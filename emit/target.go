@@ -73,7 +73,9 @@ type Prim struct {
 	// call alone until the finished target composes it with the target's run (composeThrows); Call keeps the call, which
 	// the host checks compare.
 	Throws bool
-	Call   string
+	// Implicit says the compiler may write the call: how a value of a kind ends, or how it is had twice (ADR 0292, implicit.go)
+	Implicit bool
+	Call     string
 	// Spec is a symbol of the logic, with no form and computed by nothing (ADR 0200);
 	// SpecBool says its set is Bool, read as 0..1 by χ.
 	Spec, SpecBool bool
@@ -147,6 +149,8 @@ type Prim struct {
 	// Back are the parameters, by name, whose view the call gives back, `ensure
 	// x' ↦ _`: it keeps no part of x after it returns (lent.go).
 	Back map[string]bool
+	// Holding are the parameters an answer holds, `ensure k ↦ x`, each with k's component, −1 for the whole result: x's view is out until a call takes k (ADR 0292).
+	Holding map[int]int
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what
 	// GlobalLock gave, GlobalUnlock takes (ir/taken.go).
 	Takes map[int]bool
@@ -839,6 +843,12 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	tg.closeImplements()
 	if err := tg.checkAlone(); err != nil {
+		return wrap(err)
+	}
+	if err := tg.checkHolding(); err != nil {
+		return wrap(err)
+	}
+	if err := tg.checkImplicit(); err != nil {
 		return wrap(err)
 	}
 	if err := tg.checkViews(); err != nil {
@@ -3761,7 +3771,7 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 		return Prim{}, fmt.Errorf("%s: `%s` is a literal of the language, not a name a target "+
 			"declares (docs/spec/booleans.md)", path, d.Name)
 	}
-	p := Prim{Name: d.Name, Static: d.Static, Pure: d.Pure, Variadic: d.Variadic, Throws: d.Throws, Where: d.Where, Ensures: d.Ensures, Said: d.Said, Outs: d.Outs, Over: d.Over, CallsLen: d.CallsLen}
+	p := Prim{Name: d.Name, Static: d.Static, Pure: d.Pure, Variadic: d.Variadic, Throws: d.Throws, Implicit: d.Implicit, Where: d.Where, Ensures: d.Ensures, Said: d.Said, Outs: d.Outs, Over: d.Over, CallsLen: d.CallsLen}
 	for _, i := range d.InTurn {
 		if p.InTurn == nil {
 			p.InTurn = map[int]bool{}

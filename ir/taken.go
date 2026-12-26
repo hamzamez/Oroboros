@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -27,6 +28,21 @@ import (
 // WHICH VALUES. What a call gives, `ensure p ↦ _`, of a kind that some call of the target takes: GlobalAlloc's kind too, were it to be given up by a `where`, and NewScanner's not, whom nothing takes.
 // What is taken must be such a value on every path to it: a parameter is its caller's, and a handle read out of a table has its other readers.
 
+// WHAT IT HOLDS (ADR 0292). `ensure k ↦ x`: k is new, and x, a table, is out until k is given up,
+//
+//	{x ↦ v}   k = hold(x)     {k ↦ x}  →  end(k)  {x ↦ v}
+//
+// so while k is held no store is made in x, by any of its names (out, below); x read is x as it was, for the host only reads it. That x's storage outlives k is release.go's: k is lent by x.
+//
+// IN A CELL THE HOST'S CALLS SHARE. A window's procedure keeps k from one message to a later one, in a slot of the program's state (core/slot.go). Of such a leaf the program keeps one sentence true wherever a function of its may begin, which is where each
+// of them begins and ends and at each call that may run one: *the leaf is NULL, or it has what it names* (O'Hearn 2007's resource invariant, the slot the resource). So
+//
+//	a store of what was given    is a move: the function has it no more, and what the leaf had is in hand, to be given up as anything given is
+//	giving up what a leaf names  is refused until the leaf names something else
+//	a name read out of it        is good until the next call that may run the program's functions: one of them may end it
+//
+// Every function that touches the leaf has to keep it, so it is asked of all of them, and of a leaf that no function gives anything to or takes anything from it is asked of none (cellSays).
+
 // PlantTakenIsRead reads what was taken (TestALockIsGivenUpOnce).
 var PlantTakenIsRead bool
 
@@ -50,11 +66,24 @@ var PlantTakenPart bool
 
 // CheckTaken refuses a function that breaks W19.
 func CheckTaken(tg *emit.Target, f *Func) error {
+	_, err := checkTaken(tg, f)
+	return err
+}
+
+// checkTaken is CheckTaken with how many states it walked.
+func checkTaken(tg *emit.Target, f *Func) (int, error) {
 	var made, takes []loc
+	var cells []string // the slot leaves of a kind some call takes
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op != OCall {
+				continue
+			}
+			if l, _ := leafAt(s); l != "" {
+				if v := leafValue(s); v >= 0 && len(tg.TakenBy(f.Types[v])) > 0 && !slices.Contains(cells, l) {
+					cells = append(cells, l)
+				}
 				continue
 			}
 			p, ok := tg.Prims.Get(s.Name)
@@ -72,10 +101,10 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 			}
 		}
 	})
-	if len(made)+len(takes) == 0 {
-		return nil
+	if len(made)+len(takes)+len(cells) == 0 {
+		return 0, nil
 	}
-	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}}
+	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}}
 	t.place(f.Body, loc{})
 	for a, bs := range t.w.same {
 		for _, b := range bs {
@@ -86,7 +115,7 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 	}
 	for _, at := range takes {
 		if err := t.known(stmtAt(at)); err != nil {
-			return err
+			return t.asked, err
 		}
 	}
 	for _, at := range made {
@@ -94,14 +123,247 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 		p, _ := tg.Prims.Get(s.Name)
 		for j, v := range s.Res {
 			if p.Gives(j) && len(tg.TakenBy(f.Types[v])) > 0 {
-				if err := t.paths(at, v); err != nil {
-					return err
+				if err := t.paths(at, v, t.holds(s, p, j)); err != nil {
+					return t.asked, err
 				}
 			}
 		}
 	}
+	return t.asked, t.cells(cells)
+}
+
+// holds are the names of the tables answer j of a call holds: each as it was given, and what it is a π of, which is what a store outside the π's region writes.
+func (t *takenCtx) holds(s *Stmt, p emit.Prim, j int) map[V]bool {
+	out := map[V]bool{}
+	for i, k := range p.Holding {
+		if k >= 0 && k != j || PlantHeldTableWritten {
+			continue
+		}
+		t.held = core.Spell(paramName(p, i))
+		for v, more := s.Args[i], true; more; v, more = t.alias[v] {
+			out[v] = true
+		}
+	}
+	return out
+}
+
+// PlantHeldTableWritten forgets that what a call answered holds the table it was given (TestATableIsHeldUntilItsHolderEnds).
+var PlantHeldTableWritten bool
+
+// leafAt is the slot leaf a statement reads or writes, and which.
+func leafAt(s *Stmt) (leaf, op string) {
+	if s.Op != OCall {
+		return "", ""
+	}
+	if n, k, op, ok := slotLeafOf(s.Name); ok && (op == "get" || op == "set") {
+		return core.SlotLeafName(n, k, "leaf"), op
+	}
+	return "", ""
+}
+
+// leafValue is the value it reads or writes, or −1.
+func leafValue(s *Stmt) V {
+	if _, op := leafAt(s); op == "get" && len(s.Res) == 1 {
+		return s.Res[0]
+	} else if op == "set" && len(s.Args) > 0 {
+		return s.Args[len(s.Args)-1]
+	}
+	return -1
+}
+
+// cellSays is what one function says of a slot's leaf: whether it gives it anything or takes anything out of it, and how it breaks the leaf's sentence, nil where it does not.
+type cellSays struct {
+	owns bool
+	err  error
+}
+
+// cells asks each leaf's sentence of this function, and refuses it where some function of the program rests on it and some function breaks it.
+func (t *takenCtx) cells(leaves []string) error {
+	reg := regOf(t.tg)
+	for _, l := range leaves {
+		says := cellSays{t.owns[l], t.cell(l)}
+		if PlantCellUnasked {
+			says.err = nil
+		}
+		calleeMu.Lock()
+		if reg.cells == nil {
+			reg.cells = map[string]map[string]cellSays{}
+		}
+		if reg.cells[l] == nil {
+			reg.cells[l] = map[string]cellSays{}
+		}
+		reg.cells[l][t.f.Name] = says
+		owns, err := false, error(nil)
+		for _, n := range slices.Sorted(maps.Keys(reg.cells[l])) {
+			owns = owns || reg.cells[l][n].owns
+			if e := reg.cells[l][n].err; e != nil && err == nil {
+				err = e
+			}
+		}
+		calleeMu.Unlock()
+		if owns && err != nil {
+			return err
+		}
+	}
 	return nil
 }
+
+// PlantCellUnasked asks nothing of what the program's state has (TestWhatACellHasIsGivenUpOnce).
+var PlantCellUnasked bool
+
+// cell walks f with what leaf l has.
+func (t *takenCtx) cell(l string) error {
+	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, "", "what a cell of the program's state had"
+	t.decide = nil
+	t.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if x, _ := leafAt(&r.Stmts[i]); x == l && t.kind == "" {
+				t.kind = t.f.Types[leafValue(&r.Stmts[i])]
+			}
+		}
+	})
+	h := lockState{at: loc{t.f.Body, 0}, leaf: l, is: map[V]bool{}, part: map[V]bool{}, truth: map[V]int64{}, out: map[V]bool{}, asks: map[V]int64{}, stale: map[V]bool{}}
+	if strings.HasPrefix(l, t.f.Name+"~slot") {
+		h.none, h.begun = isNone, true // the function whose cell it is: nothing was put in it, and nothing can be before its own first store, for no other function is the host's yet (eval's hold)
+	}
+	t.ask(h)
+	return t.walk()
+}
+
+// mayRun is whether a call may run a function of the program's, one the host keeps: any that is not pure, as for what is known of a cell (ADR 0133).
+func (t *takenCtx) mayRun(s *Stmt) bool {
+	if l, _ := leafAt(s); l != "" || isNull(s.Name) || strings.HasPrefix(s.Name, "#null:") {
+		return false
+	}
+	p, ok := t.tg.Prims.Get(s.Name)
+	return ok && !p.Pure && (p.HostCall() || p.Program || p.Kind == emit.ProcessKind)
+}
+
+// isNull is a test of a kind's value against the one that says none.
+func isNull(name string) bool { return emit.IsNiche(name) || strings.HasPrefix(name, "#null?:") }
+
+// put is what is stored in a leaf: whether it is NULL, and why it may not be, where it is not a gift.
+func (t *takenCtx) put(x V) (none int8, err error) {
+	none = isNone
+	for _, r := range t.roots(x) {
+		g := t.w.def[r]
+		if g != nil && (g.Op == OZero || g.Op == OCall && strings.HasPrefix(g.Name, "#null:")) {
+			continue
+		}
+		none = 0
+		if g != nil && g.Op == OCall {
+			if l, _ := leafAt(g); l != "" {
+				continue
+			}
+			if p, _ := t.tg.Prims.Get(g.Name); p.HostCall() {
+				for j, v := range g.Res {
+					if v == r && p.Gives(j) {
+						g = nil
+						break
+					}
+				}
+				if g == nil {
+					continue
+				}
+			}
+		}
+		return 0, fmt.Errorf("a cell of the program's state has what it names, to be given up by %s, and it is given what is %s (ADR 0292)", t.takers(), t.whose(r, g))
+	}
+	return none, nil
+}
+
+// What is known of whether a leaf is NULL.
+const (
+	isNone int8 = 1
+	isSome int8 = 2
+)
+
+// cellStep is a statement as a leaf's walk sees it: done where it says all there is.
+func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, err error) {
+	if s.Op != ORequire && s.Op != OAssume {
+		for _, a := range s.Args {
+			if h.stale[a] {
+				return true, fmt.Errorf("what a cell of the program's state names is read out of it, and used after a call that may run another of the program's functions, which may give it up: read the cell again, or take it out, `:= 'none`, before it is used (ADR 0292)")
+			}
+		}
+	}
+	for _, sub := range s.Sub {
+		if s.Op == OIf || s.Op == OLoop {
+			break
+		}
+		var in func(r *Region)
+		in = func(r *Region) {
+			for i := range r.Stmts {
+				if l, op := leafAt(&r.Stmts[i]); l == h.leaf && op == "set" && err == nil {
+					err = fmt.Errorf("a cell of the program's state that has a %s is written in a function run more than once, or never (ADR 0292)", core.ShowSet(t.kind))
+				}
+				for _, b := range r.Stmts[i].Sub {
+					in(b)
+				}
+			}
+			if r.T == TBranch {
+				in(r.Then)
+				in(r.Else)
+			}
+		}
+		in(sub)
+	}
+	if err != nil || s.Op != OCall {
+		return false, err
+	}
+	switch l, op := leafAt(s); {
+	case op == "get" && l == h.leaf:
+		next.is[s.Res[0]] = true
+		return true, nil
+	case op == "set" && l == h.leaf:
+		x := leafValue(s)
+		if h.is[x] {
+			return true, nil // its own again
+		}
+		none, err := t.put(x)
+		if err != nil {
+			return true, err
+		}
+		if h.none != isNone {
+			if len(h.is) == 0 {
+				return true, fmt.Errorf("a cell of the program's state is written over, and it may have a %s that is then given up by nobody: ask what it has first, `case … { 'some(p) -> …; 'none -> … }`, after the last call that may run another of the program's functions (ADR 0292)", core.ShowSet(t.kind))
+			}
+			hand := next.copy()
+			hand.leaf, hand.asks = "", map[V]int64{}
+			t.ask(hand)
+		}
+		next.is, next.part, next.asks, next.none, next.begun = map[V]bool{}, map[V]bool{}, map[V]int64{}, none, false
+		return true, nil
+	case op == "set" && h.is[leafValue(s)]:
+		return true, fmt.Errorf("what one cell of the program's state has is put in another, and is then in two: take it out of the first, `:= 'none` (ADR 0292)")
+	case isNull(s.Name) && h.is[s.Args[0]]:
+		if h.none != 0 {
+			next.truth[s.Res[0]] = truth(h.none == isNone)
+		} else {
+			next.asks[s.Res[0]] = 1
+		}
+		return true, nil
+	}
+	p, _ := t.tg.Prims.Get(s.Name)
+	for i, a := range s.Args {
+		if p.Takes[i] && h.is[a] {
+			return true, fmt.Errorf("%s takes what a cell of the program's state still names: a function the host calls may run and read it there. Take it out first, `:= 'none`, and give it up then (ADR 0292)", callText(s))
+		}
+	}
+	t.makes(s, h, next)
+	if t.mayRun(s) && !h.begun && !PlantCellNamesLast {
+		for _, m := range []map[V]bool{next.is, next.part} {
+			for v := range m {
+				next.stale[v] = true
+			}
+		}
+		next.is, next.part, next.asks, next.none = map[V]bool{}, map[V]bool{}, map[V]int64{}, 0
+	}
+	return true, nil
+}
+
+// PlantCellNamesLast takes a name read out of the program's state to be good after a call that may run its functions (TestWhatACellHasIsGivenUpOnce).
+var PlantCellNamesLast bool
 
 type takenCtx struct {
 	tg     *emit.Target
@@ -110,11 +372,17 @@ type takenCtx struct {
 	owner  map[*Region]loc      // the statement a region is of; the function's body has none
 	within map[*Stmt]map[V]bool // what is defined inside a statement
 	from   map[V][]V            // a value to those it is, by a π, a loop or a join
+	asked  int                  // how many states were walked
+	reads  *lastRead            // where each value is last read
+	decide map[V]bool           // the values that decide what becomes of what is being followed, nil where a cell is
+	alias  map[V]V              // a π to what it renames
+	owns   map[string]bool      // the slot leaves it gives something to, or takes something out of
 	said   map[V]bool           // what the function says it gives, `ensure r ↦ _`
 	seen   map[string]bool      // the states asked
 	todo   []lockState
-	source V
-	by     string // the call that gave it
+	kind   string // the set of what was given
+	held   string // the table it holds, as the declaration names it
+	by     string // it, for a message
 }
 
 // place finds each region's statement and what each statement defines inside.
@@ -131,6 +399,10 @@ func (t *takenCtx) place(r *Region, of loc) map[V]bool {
 	}
 	for _, p := range r.Pis {
 		in[p.V] = true
+		if t.alias == nil {
+			t.alias = map[V]V{}
+		}
+		t.alias[p.V] = p.Of
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
@@ -193,6 +465,12 @@ func (t *takenCtx) known(s *Stmt) error {
 			g := t.w.def[r]
 			if g != nil && g.Op == OZero {
 				continue // 'none's payload, which stands for nothing and is read on no path (sums.md): a program writes no zero of a host's kind
+			}
+			if g != nil {
+				if l, _ := leafAt(g); l != "" {
+					t.owns[l] = true // what the program's state has, if it does (cells)
+					continue
+				}
 			}
 			var gp emit.Prim
 			gives := false
@@ -266,11 +544,19 @@ type lockState struct {
 	is    map[V]bool  // the values that are it here
 	part  map[V]bool  // those made of it
 	truth map[V]int64 // what is known of a number or a truth, 0 or 1, on this path
+	out   map[V]bool  // the tables it holds, by the names they have here
+	put   bool        // taken by being put in the program's state
+	// of what a slot's leaf has, "" where it is in hand
+	leaf  string
+	begun bool        // it is before the first store of the function whose cell it is
+	none  int8        // whether the leaf is NULL, isNone, isSome or not known
+	asks  map[V]int64 // the truths that say so: its value where the leaf is NULL
+	stale map[V]bool  // the names read out of it before a call that may have run a function of the program's
 }
 
 func (h lockState) key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%p %d %s", h.at.r, h.at.i, h.taken)
+	fmt.Fprintf(&b, "%p %d %s %v %s %d %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun)
 	set := func(m map[V]bool) map[V]int64 {
 		out := map[V]int64{}
 		for v := range m {
@@ -278,7 +564,7 @@ func (h lockState) key() string {
 		}
 		return out
 	}
-	for _, m := range []map[V]int64{set(h.is), set(h.part), h.truth} {
+	for _, m := range []map[V]int64{set(h.is), set(h.part), h.truth, set(h.out), h.asks, set(h.stale)} {
 		var vs []int
 		for v := range m {
 			vs = append(vs, int(v))
@@ -294,20 +580,222 @@ func (h lockState) key() string {
 
 func (h lockState) copy() lockState {
 	h.is, h.part, h.truth = maps.Clone(h.is), maps.Clone(h.part), maps.Clone(h.truth)
+	h.out, h.asks, h.stale = maps.Clone(h.out), maps.Clone(h.asks), maps.Clone(h.stale)
 	return h
 }
 
 func (t *takenCtx) ask(h lockState) {
+	t.forget(h)
+	if h.leaf == "" && h.taken != "" && len(h.is)+len(h.part) == 0 && !(h.put && len(h.out) > 0) && !PlantTakenForgetsNothing {
+		return // taken, and nothing after reads it
+	}
 	if k := h.key(); !t.seen[k] {
 		t.seen[k] = true
+		t.asked++
 		t.todo = append(t.todo, h)
 	}
 }
 
+// lastRead says where each value is last mentioned: a place's number is its order in the function's text, and what a loop reads of outside it is read until the loop ends, by its next round.
+type lastRead struct {
+	at   map[loc]int
+	last map[V]int
+}
+
+func readLast(f *Func) *lastRead {
+	l := &lastRead{at: map[loc]int{}, last: map[V]int{}}
+	def, n := map[V]int{}, 0
+	type round struct {
+		from int
+		of   []V
+	}
+	var in []*round
+	read := func(vs ...V) {
+		for _, v := range vs {
+			l.last[v] = max(l.last[v], n)
+			for _, r := range in {
+				if def[v] < r.from {
+					r.of = append(r.of, v)
+					break
+				}
+			}
+		}
+	}
+	made := func(vs ...V) {
+		for _, v := range vs {
+			def[v] = n
+		}
+	}
+	var region func(r *Region)
+	region = func(r *Region) {
+		n++
+		made(r.Params...)
+		n++ // its π are read as its first statement is come to (step)
+		for _, p := range r.Pis {
+			read(p.Of)
+			made(p.V)
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if i > 0 {
+				n++
+			}
+			l.at[loc{r, i}] = n
+			read(s.Args...)
+			if s.Op != OIf && len(s.Sub) > 0 {
+				in = append(in, &round{from: n})
+			}
+			for _, b := range s.Sub {
+				region(b)
+			}
+			if s.Op != OIf && len(s.Sub) > 0 {
+				of := in[len(in)-1].of
+				in = in[:len(in)-1]
+				read(of...)
+			}
+			made(s.Res...)
+		}
+		if len(r.Stmts) > 0 {
+			n++
+		}
+		l.at[loc{r, len(r.Stmts)}] = n
+		read(r.Args...)
+		if r.T == TBranch {
+			read(r.Cond)
+			region(r.Then)
+			region(r.Else)
+		}
+	}
+	region(f.Body)
+	return l
+}
+
+// forget takes out of a state what no later place can ask: a value nothing reads from here on, and the truth of one that decides nothing about what was given (deciding). Two states that differ in that alone are one state, for every verdict after them is the same. Kept, they were 2^k after k choices, each choice's answer telling two apart (views-2026-12-26). What was given is not
+// forgotten before it is taken, nor what a cell has.
+func (t *takenCtx) forget(h lockState) {
+	if PlantTakenForgetsNothing {
+		return
+	}
+	if t.reads == nil {
+		t.reads = readLast(t.f)
+	}
+	n := t.reads.at[h.at]
+	dead := func(v V) bool { return t.reads.last[v] < n }
+	maps.DeleteFunc(h.truth, func(v V, _ int64) bool { return dead(v) || t.decide != nil && !t.decide[v] })
+	maps.DeleteFunc(h.asks, func(v V, _ int64) bool { return dead(v) })
+	for _, m := range []map[V]bool{h.part, h.out, h.stale} {
+		maps.DeleteFunc(m, func(v V, _ bool) bool { return dead(v) })
+	}
+	if h.leaf == "" && h.taken != "" {
+		maps.DeleteFunc(h.is, func(v V, _ bool) bool { return dead(v) })
+	}
+}
+
+// deciding are the values that decide what becomes of what was given, v, and of the tables it holds: the cone of influence of the choices about it, a least fixed point (Weiser's slice, 1981; Clarke, Grumberg and Peled, Model Checking, §13.1). A choice is about it where an arm has a name that may be its, or comes to no end, or where what the choice makes decides; and what such a choice is made on decides, with what that is computed of.
+// A choice in a loop's end is the loop's, for it says whether there is another round, and is about it always: a loop that never ends is an arm that comes to no end. So a truth outside the cone changes no verdict: whichever arm is walked, the same is done to v.
+func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
+	near := maps.Clone(holds)
+	near[v] = true
+	out := map[V]bool{}
+	more := true
+	mark := func(m map[V]bool, vs ...V) {
+		for _, v := range vs {
+			if !m[v] {
+				m[v], more = true, true
+			}
+		}
+	}
+	has := func(m map[V]bool, vs []V) bool { return slices.ContainsFunc(vs, func(v V) bool { return m[v] }) }
+	// give is a join: what was given flows down it, and what decides flows up
+	give := func(as, to []V) {
+		for i, a := range as {
+			if i < len(to) {
+				if near[a] {
+					mark(near, to[i])
+				}
+				if out[to[i]] {
+					mark(out, a)
+				}
+			}
+		}
+	}
+	// region answers whether r is about it; the choices in its end are gathered in conds
+	var region func(r *Region, yields, conts []V, conds *[]V) bool
+	region = func(r *Region, yields, conts []V, conds *[]V) bool {
+		about := has(near, r.Args) || r.T == TUnreachable
+		for _, p := range r.Pis {
+			give([]V{p.Of}, []V{p.V})
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			here := has(near, s.Args)
+			switch s.Op {
+			case OIf:
+				var in []V
+				for _, b := range s.Sub {
+					here = region(b, s.Res, nil, &in) || here
+				}
+				if here || has(out, s.Res) {
+					mark(out, s.Args[0])
+					mark(out, in...)
+				}
+			case OLoop:
+				var in []V
+				give(s.Args, s.Sub[0].Params)
+				region(s.Sub[0], s.Res, s.Sub[0].Params, &in)
+				here = true // it may come to no end, and what a walk knows of its truths says so: Weiser's slice alone keeps no such loop
+				mark(out, in...)
+			default:
+				for _, b := range s.Sub {
+					var in []V
+					here = region(b, nil, nil, &in) || here
+				}
+				if here {
+					for _, v := range s.Res {
+						if t.w.mem(v) || s.Op == OThe {
+							mark(near, v)
+						}
+					}
+				}
+				if has(out, s.Res) {
+					mark(out, s.Args...)
+				}
+			}
+			about = about || here
+		}
+		switch r.T {
+		case TYield, TBreak:
+			give(r.Args, yields)
+		case TContinue:
+			give(r.Args, conts)
+		case TBranch:
+			*conds = append(*conds, r.Cond)
+			about = region(r.Then, yields, conts, conds) || about
+			about = region(r.Else, yields, conts, conds) || about
+		}
+		return about
+	}
+	for more {
+		more = false
+		var in []V
+		region(t.f.Body, nil, nil, &in)
+		mark(out, in...)
+	}
+	return out
+}
+
+// PlantTakenForgetsNothing keeps every truth a path has met, as before (TestWhatIsTakenIsAskedOnce).
+var PlantTakenForgetsNothing bool
+
 // paths walks every path from the call at `at`, which gives v.
-func (t *takenCtx) paths(at loc, v V) error {
-	t.seen, t.todo, t.source, t.by = map[string]bool{}, nil, v, callText(stmtAt(at))
-	t.ask(lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}})
+func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
+	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], "what "+callText(stmtAt(at))+" gives"
+	t.decide = t.deciding(v, holds)
+	t.ask(lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}})
+	return t.walk()
+}
+
+func (t *takenCtx) walk() error {
 	for len(t.todo) > 0 {
 		h := t.todo[len(t.todo)-1]
 		t.todo = t.todo[:len(t.todo)-1]
@@ -368,20 +856,23 @@ func (t *takenCtx) after(h lockState, how string) error {
 	if h.taken == "" || PlantTakenIsRead {
 		return nil
 	}
-	return fmt.Errorf("what %s gives is %s after %s, which takes it, `where p ↦ _`: it is read before that call, and given up once (ADR 0261)", t.by, how, h.taken)
+	if h.put {
+		return fmt.Errorf("%s is %s after it is put in a cell of the program's state, which has it from there on: use it before, or take it out of the cell, `:= 'none` (ADR 0292)", t.by, how)
+	}
+	return fmt.Errorf("%s is %s after %s, which takes it, `where p ↦ _`: it is read before that call, and given up once (ADR 0261)", t.by, how, h.taken)
 }
 
 func (t *takenCtx) kept(h lockState) error {
 	if h.taken != "" || PlantTakenIsKept {
 		return nil
 	}
-	return fmt.Errorf("what %s gives is not given up on every path: %s takes it, `where p ↦ _` (ADR 0261)", t.by, t.takers())
+	return fmt.Errorf("%s is not given up on every path: %s takes it, `where p ↦ _` (ADR 0261)", t.by, t.takers())
 }
 
 // takers are the calls that take the kind of what was given, for a message.
 func (t *takenCtx) takers() string {
 	var out []string
-	for _, n := range t.tg.TakenBy(t.f.Types[t.source]) {
+	for _, n := range t.tg.TakenBy(t.kind) {
 		out = append(out, core.ShowName(n))
 	}
 	return strings.Join(out, " or ")
@@ -391,10 +882,13 @@ func (t *takenCtx) step(h lockState) error {
 	r := h.at.r
 	if h.at.i == 0 {
 		for _, p := range r.Pis {
-			for _, m := range []map[V]bool{h.is, h.part} {
+			for _, m := range []map[V]bool{h.is, h.part, h.out, h.stale} {
 				if m[p.Of] {
 					m[p.V] = true
 				}
+			}
+			if b, ok := h.asks[p.Of]; ok {
+				h.asks[p.V] = b
 			}
 			if b, ok := h.truth[p.Of]; ok {
 				h.truth[p.V] = b
@@ -407,6 +901,19 @@ func (t *takenCtx) step(h lockState) error {
 	s := &r.Stmts[h.at.i]
 	next := h
 	next.at.i++
+	if h.taken == "" || h.put {
+		if err := t.writesHeld(h, s); err != nil {
+			return err
+		}
+	}
+	if h.leaf != "" {
+		if done, err := t.cellStep(h.copy(), s, &next); err != nil {
+			return err
+		} else if done {
+			t.ask(next)
+			return nil
+		}
+	}
 	if h.touches(s.Args) && !(s.Op == ORequire || s.Op == OAssume) {
 		how := "read"
 		if p, ok := t.tg.Prims.Get(s.Name); ok && s.Op == OCall {
@@ -431,9 +938,19 @@ func (t *takenCtx) step(h lockState) error {
 				next.truth[s.Res[0]] = truth((a == b) == (s.Op == OEq))
 			}
 		}
+		for k := range 2 {
+			if a, ok := h.asks[s.Args[k]]; ok {
+				if b, ok := h.truth[s.Args[1-k]]; ok && (b == 0 || b == 1) {
+					next.asks[s.Res[0]] = truth((a == b) == (s.Op == OEq))
+				}
+			}
+		}
 	case ONot:
 		if b, ok := h.truth[s.Args[0]]; ok {
 			next.truth[s.Res[0]] = 1 - b
+		}
+		if b, ok := h.asks[s.Args[0]]; ok {
+			next.asks[s.Res[0]] = 1 - b
 		}
 	case OIf:
 		b, sure := h.truth[s.Args[0]]
@@ -442,7 +959,7 @@ func (t *takenCtx) step(h lockState) error {
 				continue
 			}
 			arm := h.copy()
-			arm.truth[s.Args[0]] = truth(k == 0)
+			arm.chosen(s.Args[0], truth(k == 0))
 			arm.at = loc{sub, 0}
 			t.ask(arm)
 		}
@@ -459,23 +976,28 @@ func (t *takenCtx) step(h lockState) error {
 		next.flow(h, s.Args[0], s.Res[0])
 	case OCall:
 		p, _ := t.tg.Prims.Get(s.Name)
-		if emit.IsNiche(s.Name) && h.is[s.Args[0]] {
+		if isNull(s.Name) && h.is[s.Args[0]] {
 			next.truth[s.Res[0]] = 0 // where it is the niche nothing was given, and the path owes nothing
+			break
+		}
+		if l, op := leafAt(s); op == "set" && h.is[leafValue(s)] {
+			next.taken, next.put, t.owns[l] = callText(s), true, true
 			break
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
 				next.taken = callText(s)
+				next.out = map[V]bool{} // what it held is the program's again
 			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
-				what := "what"
+				what := ""
 				if d := t.w.def[a]; d != nil && d.Op == OFn {
-					return fmt.Errorf("what %s gives is read by a function that %s keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by, callText(s))
+					return fmt.Errorf("%s is read by a function that %s keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by, callText(s))
 				}
 				if !h.is[a] {
-					what = "a part of what"
+					what = "a part of "
 				}
-				return fmt.Errorf("%s %s gives is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
+				return fmt.Errorf("%s%s is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
 					what, t.by, callText(s), core.Spell(paramName(p, i)))
 			}
 		}
@@ -484,14 +1006,16 @@ func (t *takenCtx) step(h lockState) error {
 		for _, sub := range s.Sub { // a rule's body, or a function the host calls: run as often as it is
 			reads, takes := t.mentions(sub, h)
 			if takes != nil {
-				return fmt.Errorf("%s takes what %s gives inside a function run more than once, or never: give it up where it was given (ADR 0261)", callText(takes), t.by)
+				return fmt.Errorf("%s takes %s inside a function run more than once, or never: give it up where it was given (ADR 0261)", callText(takes), t.by)
 			}
 			if reads {
 				if err := t.after(h, "read"); err != nil {
 					return err
 				}
 				for _, v := range s.Res {
-					next.part[v] = true
+					if s.Op != OTabulate || !ofNumbers(t.f.Types[v]) || PlantTableOfNumbersIsAPart {
+						next.part[v] = true
+					}
 				}
 			}
 		}
@@ -504,6 +1028,15 @@ func (t *takenCtx) step(h lockState) error {
 	return nil
 }
 
+// ofNumbers is a table whose entries are numbers or truths: filled here, it is storage of its own, and nothing of what its entries were read from is in it.
+func ofNumbers(ty string) bool {
+	e, ok := strings.CutPrefix(ty, "array ")
+	return ok && (e == "int" || strings.HasPrefix(e, "int ") || e == "bool")
+}
+
+// PlantTableOfNumbersIsAPart takes a table filled by reading what was given for a part of it, as before (TestAKindEndsItself).
+var PlantTableOfNumbersIsAPart bool
+
 func truth(b bool) int64 {
 	if b {
 		return 1
@@ -511,21 +1044,106 @@ func truth(b bool) int64 {
 	return 0
 }
 
+// PlantPartGivenBack takes an answer for a part of what the call says it gives back whole, as before (TestATableIsHeldUntilItsHolderEnds).
+var PlantPartGivenBack bool
+
 // makes marks what a statement makes of what it is given.
 func (t *takenCtx) makes(s *Stmt, h lockState, next *lockState) {
 	if !h.touches(s.Args) || PlantTakenPart {
 		return
 	}
 	p, ok := t.tg.Prims.Get(s.Name)
+	// `x' ↦ _` says that no part of x is in the answer (given.go): a device read out of what carries it is the device. A table is a window all the same (emit/window.go)
+	kept := !(s.Op == OCall && ok && p.HostCall()) || PlantPartGivenBack
+	for i, a := range s.Args {
+		kept = kept || (h.is[a] || h.part[a]) && p.Lent(i).Keeps
+	}
 	for j, v := range s.Res {
+		if !kept && !strings.HasPrefix(t.f.Types[v], "array ") {
+			continue
+		}
 		if t.w.mem(v) && !(s.Op == OCall && ok && p.Gives(j)) {
 			next.part[v] = true
 		}
 	}
 }
 
+// chosen says a truth's value on this path.
+func (h *lockState) chosen(c V, b int64) {
+	h.truth[c] = b
+	if a, ok := h.asks[c]; ok && h.leaf != "" {
+		h.none = isSome
+		if a == b {
+			h.none = isNone
+		}
+	}
+}
+
+// writesHeld refuses a store in a table that what was given holds.
+func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
+	if len(h.out) == 0 {
+		return nil
+	}
+	refuse := func(how string) error {
+		return fmt.Errorf("%s holds the table it was given, `ensure k ↦ %s`, and the table is %s before %s ends that: the host reads it until then. Write it after, or give the call a copy (ADR 0292)", t.by, t.held, how, t.takers())
+	}
+	switch s.Op {
+	case OSet, OInsert:
+		if h.out[s.Args[0]] {
+			return refuse("written")
+		}
+	case OCall:
+		p, _ := t.tg.Prims.Get(s.Name)
+		for i, a := range s.Args {
+			if h.out[a] && (p.HostCall() && p.Lent(i).Writes || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
+				return refuse("given to " + callText(s) + ", which may write it,")
+			}
+		}
+	}
+	for _, b := range s.Sub {
+		if s.Op == OIf || s.Op == OLoop {
+			break
+		}
+		var err error
+		var in func(r *Region)
+		in = func(r *Region) {
+			for i := range r.Stmts {
+				if err == nil {
+					err = t.writesHeld(h, &r.Stmts[i])
+				}
+				if op := r.Stmts[i].Op; op == OIf || op == OLoop {
+					for _, b := range r.Stmts[i].Sub {
+						in(b)
+					}
+				}
+			}
+			if r.T == TBranch {
+				in(r.Then)
+				in(r.Else)
+			}
+		}
+		in(b)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // flow says b is a, on from here.
 func (h *lockState) flow(from lockState, a, b V) {
+	delete(h.out, b)
+	delete(h.stale, b)
+	delete(h.asks, b)
+	if from.out[a] {
+		h.out[b] = true
+	}
+	if from.stale[a] {
+		h.stale[b] = true
+	}
+	if v, ok := from.asks[a]; ok {
+		h.asks[b] = v
+	}
 	delete(h.is, b)
 	delete(h.part, b)
 	delete(h.truth, b)
@@ -558,20 +1176,28 @@ func (t *takenCtx) leave(h lockState) error {
 				continue
 			}
 			arm := h.copy()
-			arm.truth[r.Cond] = truth(k == 0)
+			arm.chosen(r.Cond, truth(k == 0))
 			arm.at = loc{sub, 0}
 			t.ask(arm)
 		}
 		return nil
 	}
 	of := t.owner[r]
+	if of.r == nil && h.leaf != "" {
+		for _, a := range r.Args {
+			if h.is[a] || h.part[a] || h.stale[a] {
+				return fmt.Errorf("what a cell of the program's state has is answered by the function, and is then in two places: take it out of the cell, `:= 'none` (ADR 0292)")
+			}
+		}
+		return nil // the leaf is as every function finds it
+	}
 	if of.r == nil { // the function's answer
 		for _, a := range r.Args {
 			if h.is[a] && t.said[a] {
 				return nil
 			}
 			if h.is[a] && h.taken == "" && !PlantTakenIsKept {
-				return fmt.Errorf("what %s gives leaves the function, which does not say so: `ensure r ↦ _` tells its caller to give it up (ADR 0261)", t.by)
+				return fmt.Errorf("%s leaves the function, which does not say so: `ensure r ↦ _` tells its caller to give it up (ADR 0261)", t.by)
 			}
 		}
 		return t.kept(h)
@@ -582,6 +1208,9 @@ func (t *takenCtx) leave(h lockState) error {
 		delete(next.is, v)
 		delete(next.part, v)
 		delete(next.truth, v)
+		delete(next.out, v)
+		delete(next.stale, v)
+		delete(next.asks, v)
 	}
 	to := s.Res
 	next.at = loc{of.r, of.i + 1}
@@ -593,10 +1222,10 @@ func (t *takenCtx) leave(h lockState) error {
 			next.flow(h, a, to[j])
 		}
 	}
-	if len(next.is) == 0 && next.taken == "" {
+	if next.leaf == "" && len(next.is) == 0 && next.taken == "" {
 		return t.kept(next)
 	}
-	if len(next.is)+len(next.part) == 0 {
+	if next.leaf == "" && len(next.is)+len(next.part) == 0 && !(next.put && len(next.out) > 0) {
 		return nil // taken, and nothing of it has a name
 	}
 	t.ask(next)

@@ -60,12 +60,15 @@ func decideMemory(tg *emit.Target, f *Func) error {
 		param[p] = true
 	}
 	for _, s := range claims {
-		n := s.Claim.Subjects
+		n, m := s.Claim.Subjects, len(s.Args)-s.Claim.Held
 		of, others := s.Args[:n], map[V]bool{}
-		for _, a := range s.Args[n:] {
+		for _, a := range s.Args[n:m] {
 			if w.mem(a) {
 				others[a] = true
 			}
+		}
+		if s.Claim.Held > 0 { // `ensure k ↦ x` of a record is of what in it is given up, the device it carries being its caller's (ADR 0292)
+			of = slices.DeleteFunc(slices.Clone(of), func(v V) bool { return len(tg.TakenBy(f.Types[v])) == 0 })
 		}
 		by := back
 		if s.Claim.Memory == GivesBack {
@@ -103,7 +106,9 @@ func decideMemory(tg *emit.Target, f *Func) error {
 			case s.Claim.Memory == GivesNew && others[v]:
 				why = "it may be a part of another of its results, or of what it is given"
 			case s.Claim.Memory == GivesNew:
-				why = w.notGiven(v)
+				if why = w.notGiven(v); why == "" {
+					why = w.holdsMore(v, w.sharing(on, back, s.Args[m:]))
+				}
 			}
 			for _, u := range by[v] {
 				if !names[u] {
@@ -130,6 +135,44 @@ func decideMemory(tg *emit.Target, f *Func) error {
 	}
 	return nil
 }
+
+// sharing are the values that may be a name of one of vs, or share its memory.
+func (w *goesTo) sharing(on, back map[V][]V, vs []V) map[V]bool {
+	out := map[V]bool{}
+	todo := slices.Clone(vs)
+	for _, v := range vs {
+		out[v] = true
+	}
+	for len(todo) > 0 {
+		v := todo[0]
+		todo = todo[1:]
+		for _, u := range slices.Concat(on[v], back[v]) {
+			if !out[u] {
+				out[u] = true
+				todo = append(todo, u)
+			}
+		}
+	}
+	return out
+}
+
+// holdsMore is what the answer v of a call holds that is none of said, "" where that is nothing: a claim that k is new says too what it holds (ADR 0292).
+func (w *goesTo) holdsMore(v V, said map[V]bool) string {
+	s := w.def[v]
+	if s == nil || s.Op != OCall || PlantHoldingUnsaid {
+		return ""
+	}
+	p, _ := w.tg.Prims.Get(s.Name)
+	for i, k := range p.Holding {
+		if (k < 0 || s.Res[k] == v) && !said[s.Args[i]] {
+			return fmt.Sprintf("%s gives it holding a table, `ensure k ↦ %s`, and the header does not say that it holds one: name the parameter on the right of `↦`", callText(s), core.Spell(paramName(p, i)))
+		}
+	}
+	return ""
+}
+
+// PlantHoldingUnsaid lets a function answer what holds a table without saying so (TestATableIsHeldUntilItsHolderEnds).
+var PlantHoldingUnsaid bool
 
 // notGiven is why the memory of v may have another name where it is made, "" where it is made here.
 func (w *goesTo) notGiven(v V) string {
@@ -191,7 +234,7 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 			}
 			for k, a := range s.Args {
 				switch {
-				case !names[a] || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind:
+				case !names[a] || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind || p.Takes[k]: // what gives it up has it on a path of its own, W19's to ask
 				case ok && p.Kind == emit.ProcessKind:
 					why = "it is given to a process, which has it when this function is over"
 				case ours:

@@ -1,0 +1,58 @@
+// A SOUND THAT IS PLAYED (ADR 0292). No header's: mmeapi.h's three functions, as one thing a program holds.
+//
+// waveOutPrepareHeader, waveOutWrite and waveOutUnprepareHeader are given one WAVEHDR at one address, which says where the sound is, and the driver reads both until it is done with them. So a `Queued` is
+// that header, in memory of its own, and carries its device in `dwUser`, the word its page leaves to the program: no call can be given a header and another's device.
+//
+//     {sound ↦ v}  k = prepare(w, sound)  {k ↦ sound}      the sound may be read, and not written
+//     {k ↦ sound}  play(k)                {k ↦ sound}
+//     {k ↦ sound}  unprepare(k)           {sound ↦ v}      once the driver is done with it
+//
+// waveOutUnprepareHeader answers WAVERR_STILLPLAYING while the sound is in the queue, and nothing is given back: its page has the program wait for the driver. So unprepare waits, and a program that would not asks
+// playing first, or waits for MM_WOM_DONE, or stops the device, waveOutReset. Of a device that is closed, or whose driver is gone, nothing is in a queue: waveOutClose answers WAVERR_STILLPLAYING while something is.
+// The three host functions are not `pub`, for what they say of a header is true of those three definitions alone: that waveOutWrite gives the header back is not so of a program that then frees it.
+module windows/wave {
+    use windows/basetsd
+    use windows/heapapi
+    use windows/minwindef
+    use windows/mmeapi
+    use windows/mmsyscom
+    use windows/synchapi
+    use windows/winnt
+
+    pub set Queued = host "WAVEHDR_QUEUED__*"
+    set WAVEHDR = record { lpData ∈ basetsd.ULONG_PTR, dwBufferLength ∈ minwindef.DWORD, dwBytesRecorded ∈ minwindef.DWORD, dwUser ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwLoops ∈ minwindef.DWORD, lpNext ∈ basetsd.ULONG_PTR, reserved ∈ basetsd.ULONG_PTR }
+    repr WAVEHDR c(lpData, dwBufferLength, dwBytesRecorded, dwUser, dwFlags, dwLoops, lpNext, reserved) pack(1)
+    pub fn prepare(w ∈ mmeapi.HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Option(Queued), r ∈ mmsyscom.MMRESULT) where len(sound) <= 2^32-1 ensure k ↦ sound {
+        case header(heapapi.GetProcessHeap(), 8, 48) { // 48 bytes on 64 bits, 32 on 32
+            'none -> ('none, 7) // MMSYSERR_NOMEM
+            'some(p) -> {
+                filled(p, record { lpData : 0, dwBufferLength : len(sound), dwBytesRecorded : 0, dwUser : 0, dwFlags : 0, dwLoops : 0, lpNext : 0, reserved : 0 })
+                k = prepared(p, w, sound)
+                r = waveOutPrepareHeader(w, k, size())
+                if r == 0 { ('some(k), r) } else { ignore(unprepared(heapapi.GetProcessHeap(), 0, k)); ('none, r) }
+            }
+        }
+    }
+    pub fn play(k ∈ Queued) (mmsyscom.MMRESULT) { w = device(k); waveOutWrite(w, k, size()) }
+    pub fn playing(k ∈ Queued) (Bool) { flags(k) & mmeapi.WHDR_INQUEUE != 0 }
+    pub fn unprepare(k ∈ Queued) () {
+        w = device(k)
+        loop {
+            waveOutUnprepareHeader(w, k, size()) == mmeapi.WAVERR_STILLPLAYING -> { synchapi.Sleep(1); again() }
+            else -> ()
+        }
+        ignore(unprepared(heapapi.GetProcessHeap(), 0, k))
+    }
+    fn waveOutPrepareHeader(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutPrepareHeader stdcall lib "winmm" }
+    fn waveOutWrite(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutWrite stdcall lib "winmm" }
+    fn waveOutUnprepareHeader(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutUnprepareHeader stdcall lib "winmm" }
+    fn header(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T) (p ∈ Option(ptr)) { host expr call HeapAlloc stdcall lib "kernel32" niche NULL }
+    fn filled(p ∈ ptr, e ∈ WAVEHDR) () { host stmt call RtlMoveMemory(p, &e, size(e)) stdcall lib "kernel32" }
+    fn prepared(p ∈ ptr, w ∈ mmeapi.HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Queued) ensure k ↦ sound && sound' == sound {
+        host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr }>, ${p}, i32 0, i32 3\nstore ${w}, ptr %u${#}\n%d${#} = getelementptr inbounds i8, ${sound}, i64 8\nstore ptr %d${#}, ${p}\n${k} = getelementptr inbounds i8, ${p}, i32 0"
+    }
+    fn device(k ∈ Queued) (w ∈ mmeapi.HWAVEOUT) pure ensure k' ↦ _ { host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr }>, ${k}, i32 0, i32 3\n${w} = load ptr, ptr %u${#}" }
+    fn flags(k ∈ Queued) (r ∈ minwindef.DWORD) ensure k' ↦ _ { host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr, i32 }>, ${k}, i32 0, i32 4\n%v${#} = load volatile i32, ptr %u${#}\n${r} = zext i32 %v${#} to i64" }
+    fn size() (minwindef.UINT) pure { host expr "ptrtoint ptr getelementptr (<{ ptr, i32, i32, ptr, i32, i32, ptr, ptr }>, ptr null, i32 1) to i64" }
+    fn unprepared(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, k ∈ Queued) (r ∈ minwindef.BOOL) where k ↦ _ { host expr call HeapFree stdcall lib "kernel32" }
+}

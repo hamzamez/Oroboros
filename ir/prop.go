@@ -151,6 +151,8 @@ type Claim struct {
 	// Memory is a claim of memory (given.go), of the first Subjects of the statement's operands against the rest; P is then true
 	Memory   MemoryClaim
 	Subjects int
+	// Held is how many of its last operands are what the subjects are said to hold, `ensure k ↦ x` (ADR 0292)
+	Held int
 	// Asked is a question, and no claim: nothing after it may take it as known (fit.go).
 	Asked bool
 	// Unsought is a question no loop's invariants are searched for: what is known answers it, or nothing does (fit.go)

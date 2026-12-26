@@ -66,6 +66,7 @@ type relCtx struct {
 	objects bool
 	// collected is where the host gives storage back itself: a table is born where it is made, and no storage is written beside it
 	collected bool
+	holders   map[string]bool  // the kinds of object that hold a table (ADR 0292)
 	parent    map[*Region]loc  // the statement or terminator a region is nested in
 	chains    map[loc][]loc    // each point's chain, memoized (chain)
 	loopOf    map[*Region]bool // a loop's body
@@ -139,6 +140,11 @@ func (c *relCtx) table(v V) bool {
 		c.news && strings.HasPrefix(c.f.Types[v], "buffer") || isString(c.f.Types[v]) && !PlantStringEscapes)
 }
 
+// tracked says v's uses are followed: a table's, and those of a host's object that holds one, `ensure k ↦ x`, which is lent by it (ADR 0292).
+func (c *relCtx) tracked(v V) bool {
+	return c.table(v) || c.holders != nil && v >= 0 && int(v) < len(c.f.Types) && c.holders[c.f.Types[v]]
+}
+
 // isString says a type is the language's String, on this layer the table of its UTF-8 (llvm/str).
 func isString(ty string) bool { return ty == "string" }
 
@@ -205,6 +211,9 @@ func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
 	c := &relCtx{tg: tg, f: f, w11: of.w11, objects: of.objects, collected: of.collected, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
 	c.users, c.defOf = map[V][]*Stmt{}, map[V]*Stmt{}
+	if !c.objects {
+		c.holders = tg.Holders()
+	}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			st := &r.Stmts[i]
@@ -234,7 +243,10 @@ func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
 	edge := func(to, from V) { c.edges[to] = append(c.edges[to], root(from)) }
 	add := func(v V, u use) {
 		v = root(v)
-		if c.table(v) {
+		if c.tracked(v) {
+			if !c.table(v) && u.kind == useMove && u.to < 0 {
+				u.kind = useEscape // the function's answer, or a message's: whoever has it has what it holds
+			}
 			c.uses[v] = append(c.uses[v], u)
 			if u.kind == useMove {
 				c.moves[v] = append(c.moves[v], u)
@@ -261,7 +273,7 @@ func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
 	if !PlantPiLate {
 		f.Walk(func(r *Region) {
 			for _, pi := range r.Pis {
-				if c.table(pi.V) {
+				if c.tracked(pi.V) {
 					c.alias[pi.V] = root(pi.Of)
 				}
 			}
@@ -287,7 +299,7 @@ func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
 		}
 		for _, pi := range r.Pis {
 			c.def[pi.V] = loc{r, -1}
-			if c.table(pi.V) {
+			if c.tracked(pi.V) {
 				c.alias[pi.V] = root(pi.Of)
 			}
 		}
@@ -477,6 +489,9 @@ func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to,
 	}
 	for _, v := range m.made {
 		c.births[v] = true
+	}
+	for _, l := range m.lends {
+		c.lentBy(l.to, c.rootOf(l.of))
 	}
 	if m.lent < 0 {
 		return
@@ -858,7 +873,7 @@ func (c *relCtx) extendBorrows() {
 						continue
 					}
 					k := use{at: u.at, kind: useBorrow}
-					if u.kind == useEscape {
+					if u.kind == useEscape || !c.table(m) && c.holders != nil && !c.reaches(t, u.at) { // what holds a table outlives the arm the table was made in, and there is no name to give it back by: it is kept (ADR 0292)
 						k.kind = useEscape
 					}
 					if !c.hasUse(t, k) {
@@ -1285,6 +1300,11 @@ func (c *relCtx) mentions(v V, r *Region, i int) bool {
 		}
 	}
 	return false
+}
+
+// reaches is whether a place is in the region v is made in.
+func (c *relCtx) reaches(v V, at loc) bool {
+	return slices.ContainsFunc(c.chain(at), func(p loc) bool { return p.r == c.def[v].r })
 }
 
 // movedAt reports a move of v at statement or terminator i of r, or inside it.

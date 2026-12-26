@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -22,11 +23,12 @@ func takeTaken(p *Prim, path string) error {
 	}
 	var rest []*core.Term
 	for _, c := range conjuncts(p.Where) {
-		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Kids[0].Kind != core.KName || c.Kids[0].Name != core.GivenName {
+		x, _, given := core.Given(c)
+		if !given {
 			rest = append(rest, c)
 			continue
 		}
-		x, at := c.Kids[1].Name, -1
+		at := -1
 		for i, n := range p.Names {
 			if n == x {
 				at = i
@@ -68,6 +70,94 @@ func takeTaken(p *Prim, path string) error {
 			p.Where = rest[i]
 		} else {
 			p.Where = core.App(core.Name("if"), rest[i], p.Where, core.Bool(false))
+		}
+	}
+	return nil
+}
+
+// holding records that component at of p's answer holds its parameter x, `ensure k ↦ x` (ADR 0292):
+//
+//	{x ↦ v}   k = hold(x)      {k ↦ x}      x is out, and k has it
+//	{k ↦ x}   end(k)           {x ↦ v}      and comes back with k's end, `where k ↦ _`
+//
+// What k is, a host's object that some call takes, is asked where the target is whole (checkHolding).
+func (p *Prim) holding(x string, at int) error {
+	i := slices.Index(p.Names, x)
+	switch {
+	case i < 0:
+		return fmt.Errorf("claims that what it answers holds %s, and %s is no parameter of its (ADR 0292)", core.Spell(x), core.Spell(x))
+	case p.Pure:
+		return fmt.Errorf("is pure, and what it answers holds %s: holding is an effect (ADR 0292)", core.Spell(x))
+	case !strings.HasPrefix(p.Args[i], "array "):
+		return fmt.Errorf("claims that what it answers holds %s, and %s is no table (ADR 0292): not built", core.Spell(x), core.Spell(x))
+	}
+	held := map[int]int{i: at}
+	for k, v := range p.Holding {
+		held[k] = v
+	}
+	p.Holding = held
+	return nil
+}
+
+// Holders are the kinds of object that hold a table of the program's, `ensure k ↦ x` of some call of the target; nil where there is none.
+func (tg *Target) Holders() map[string]bool {
+	if v, ok := tg.Cache().Load(holdersKey{}); ok {
+		return v.(map[string]bool)
+	}
+	var out map[string]bool
+	for _, p := range tg.Prims.All() {
+		for _, j := range p.Holding {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[p.answer(j)] = true
+		}
+	}
+	tg.Cache().Store(holdersKey{}, out)
+	return out
+}
+
+// holdersKey is the target's cache of them.
+type holdersKey struct{}
+
+// answer is the kind of component j of what a call answers, −1 the whole, an Option's the one it may be.
+func (p Prim) answer(j int) string {
+	res := p.Results
+	if len(res) == 0 {
+		res = []string{p.Result}
+	}
+	if some := core.OptionElem(res[max(j, 0)]); some != "" {
+		return some
+	}
+	return res[max(j, 0)]
+}
+
+// checkHolding holds each answer that holds a table to be one a call takes, and the table to be left as it was and not said to be given back.
+func (tg *Target) checkHolding() error {
+	var names []string
+	for n, p := range tg.Prims.All() {
+		if len(p.Holding) > 0 {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		for i, j := range p.Holding {
+			x, name, k, taken := core.Spell(p.Names[i]), core.ShowName(n), p.answer(j), false
+			for _, q := range tg.Prims.All() {
+				for a := range q.Takes {
+					taken = taken || q.Args[a] == k
+				}
+			}
+			switch {
+			case p.Back[p.Names[i]]:
+				return fmt.Errorf("%s says that its answer holds %s and that %s is given back when it answers, `%s' ↦ _`: it is one or the other (ADR 0292)", name, x, x, x)
+			case !p.Unwritten[p.Names[i]]:
+				return fmt.Errorf("%s says that its answer holds %s, and not that it leaves %s as it was, `%s' == %s`: what the host writes while it holds a table is not built (ADR 0292)", name, x, x, x, x)
+			case !taken:
+				return fmt.Errorf("%s says that its answer holds %s, and no call takes a %s, `where k ↦ _`: %s would never come back, which is what a declaration that does not say so means (ADR 0292)", name, x, core.ShowSet(k), x)
+			}
 		}
 	}
 	return nil

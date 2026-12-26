@@ -558,6 +558,9 @@ func (n *namer) keeping(s *Stmt, p emit.Prim) {
 		}
 	}
 	for i, a := range s.Args {
+		if _, held := p.Holding[i]; held { // `ensure k ↦ x && x' == x`: the host reads x while k has it and writes none of it, so x is what it was, and that the program writes none is W19's (ADR 0292)
+			continue
+		}
 		if by >= 0 && n.plain(a) && p.Lent(i).Keeps {
 			n.keeps = append(n.keeps, tableKept{s, a, by})
 		}

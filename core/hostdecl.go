@@ -16,6 +16,7 @@ type HostDecl struct {
 	// Result is the result as the core threads it (ADR 0070): each table lent handed back first, then the host's own.
 	Result                        *Term
 	Pure, Index, Variadic, Throws bool
+	Implicit                      bool // the compiler may write the call (ADR 0292)
 	Where, Ensures                *Term
 	InPlace                       [][2]int          // the result's components that are a table written in place, each (component, parameter)
 	Said                          map[string]string // the program's name for each of its results, by the claim's (Sig.Said)
@@ -79,7 +80,7 @@ func (h *HostDecl) Header() *Term {
 	for _, m := range []struct {
 		word string
 		on   bool
-	}{{"pure", h.Pure}, {"index", h.Index}, {"variadic", h.Variadic}, {"throws", h.Throws}} {
+	}{{"pure", h.Pure}, {"index", h.Index}, {"variadic", h.Variadic}, {"throws", h.Throws}, {"implicit", h.Implicit}} {
 		if m.on {
 			t.Kids = append(t.Kids, Name(m.word))
 		}

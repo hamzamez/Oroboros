@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 206 words of the core**, and j.md §1.4's keywords.
+**Result: 207 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 182 |
+| `specified` — a spec states it | 183 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -63,7 +63,7 @@ Statuses, as the test reads them:
 
 j.md §1.4 is the list, and it is not repeated here: **reserved** words (`fn set array map var
 loop again case if else try expect assert use module provides pub export axiom true false`),
-**contextual** ones, keywords only where the grammar takes them (`where ensure invariant pure index
+**contextual** ones, keywords only where the grammar takes them (`where ensure invariant pure implicit index
 variadic inout out as host expr stmt import lib checked jump comma_ok success relevant optional`), and
 **the model's data words** of a target file (`repr`, `backend`, …, j.md §2.12).
 
@@ -230,6 +230,7 @@ and `emit/constend.go`, which load them. The whole grammar is
 | word | status | where |
 |---|---|---|
 | `pure` | specified | [effects.md](effects.md) |
+| `implicit` | specified — a host declaration whose call the compiler writes: how a value of a kind ends, or how one is had twice; at the last use on every path, and no later | [target-files.md](target-files.md), [ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md) |
 | `throws` | specified — a host declaration whose host signals failure by throwing: a Kleisli arrow A → B + E of the exception monad, its template the call alone, its result `result(B, error)`, run by the target's `repr throws host expr "…${call}…"` once the target is glued (ADR 0222) | [target-files.md](target-files.md) §3 |
 | `variadic` | specified — the host function takes a list as its last parameter, f : X × T* → B: the parameter a table, the template spreading it (`%s...`); a call's trailing arguments are the list | [variadic.md](variadic.md) |
 | `optional` | specified — after a host parameter's set: a call may leave it out, and each after it is too; the call's length says which of the family f_k it is | [target-files.md](target-files.md), [ADR 0280](../decisions/0280-a-hosts-function-may-be-given-fewer-arguments.md) |

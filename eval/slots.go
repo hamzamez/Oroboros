@@ -312,6 +312,11 @@ func (e *ev) kept(f Val, q string) Val {
 	} else if c, ok := f.(clo); ok {
 		which = fmt.Sprintf("λ%d", c.lam.id)
 	}
+	if c, ok := f.(clo); ok && !PlantKeptOfAValue {
+		if name := e.ofRun(c, 0); name != "" {
+			e.refuse("the function kept as %s reads %s, a value of the run that gives it to the host, and it runs after that, on its own: put it in a `var` of main's, which such a function finds where it is (ADR 0133)", core.ShowSet(q), name)
+		}
+	}
 	ids, held := e.statics(f, d)
 	e.prog.cbs++
 	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
@@ -341,6 +346,63 @@ func (e *ev) kept(f Val, q string) Val {
 	e.hold(ids, held)
 	return e.prim(name+core.AddrSuffix, nil)
 }
+
+// ofRun is a variable of c's text bound to what the program computes as it runs, "" where there is none. A function the host keeps is a function of its own here, whose names are its own: such a value's name is another value's in it, and it read that one, a
+// message's number for what was counted before the window was made (views-2026-12-26).
+func (e *ev) ofRun(c clo, depth int) (found string) {
+	at, ok := e.rd.lams[c.lam.id]
+	if !ok || at.t == nil || depth > 32 {
+		return ""
+	}
+	var names [][]string
+	for b := at.under; b != nil; b = b.up {
+		names = append(names, b.ps)
+	}
+	var walk func(t *core.Term, inner int)
+	walk = func(t *core.Term, inner int) {
+		if t.Kind == core.KBound && t.Depth >= inner && found == "" {
+			d := t.Depth - inner
+			var of func(v Val)
+			of = func(v Val) {
+				for _, a := range atoms(v) {
+					switch a := a.(type) {
+					case dyn, changes:
+						if found = "what it names"; d < len(names) && t.Index < len(names[d]) {
+							found = core.Spell(names[d][t.Index])
+						}
+					case clo:
+						if found == "" {
+							found = e.ofRun(a, depth+1)
+						}
+					case graph:
+						for _, x := range a.vs {
+							of(x)
+						}
+					case rule:
+						of(a.n)
+						of(a.f)
+					case seg:
+						of(a.b)
+						of(a.lo)
+						of(a.hi)
+					}
+				}
+			}
+			of(c.env.at(d, t.Index))
+		}
+		if t.Kind == core.KFn {
+			inner++
+		}
+		for _, k := range t.Kids {
+			walk(k, inner)
+		}
+	}
+	walk(at.t, 0)
+	return found
+}
+
+// PlantKeptOfAValue lets a function the host keeps read a value of the run that gave it, by a number that is another's in it, as before (TestAKeptFunctionReadsNoValueOfTheRun).
+var PlantKeptOfAValue bool
 
 // hold makes places the program's static state from here.
 func (e *ev) hold(ids []int, held map[int]slot) {

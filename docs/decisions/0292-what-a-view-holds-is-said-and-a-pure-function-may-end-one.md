@@ -1,7 +1,7 @@
 # 0292 — What a view holds is said, and a pure function may end one
 
 Date: 2026-12-24
-Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 was on trial and is amended by "Settled, 2026-12-25" below**: the word is `implicit`, not `pure` (hamza, 2026-12-25: "yes, go with implicit"). **Item 1 is amended by "Item 1, settled" below**: the right of `↦` says what is held and nothing else, and k carries its device (hamza, 2026-12-25). Not built. Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
+Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 was on trial and is amended by "Settled, 2026-12-25" below**: the word is `implicit`, not `pure` (hamza, 2026-12-25: "yes, go with implicit"). **Item 1 is amended by "Item 1, settled" below**: the right of `↦` says what is held and nothing else, and k carries its device (hamza, 2026-12-25). Built 2026-12-26 ([views](../../gauntlet/results/views-2026-12-26.md)). Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
 
 ## Context
 

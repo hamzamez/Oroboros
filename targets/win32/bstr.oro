@@ -1,0 +1,20 @@
+// A TEXT AS COM'S AUTOMATION HAS IT, A BSTR: UTF-16 with its length before it, in memory of oleaut32's own, made by one of its functions and ended by another. No header's: wtypes.h has the type and oleauto.h the functions, and here is one that a program has and never ends,
+// for the compiler writes SysFreeString where it is used for the last time (ADR 0292, `implicit`). It has one owner: nothing of Windows' has a BSTR twice, SysAllocString of one being another of equal content.
+//
+// Its bytes are UTF-16's, two for each unit, the low one first, and are copied in and out.
+module windows/bstr {
+    use windows/basetsd
+    use windows/minwindef
+
+    pub set Text = host "OLECHAR_BSTR__*"
+
+    pub fn of(units ∈ Array(0..255)) (b ∈ Option(Text)) where len(units) % 2 == 0 && len(units) <= 2^31-1 ensure b ↦ _ && units' == units && units' ↦ _ {
+        host expr call SysAllocStringByteLen(units, len(units)) stdcall lib "oleaut32" niche NULL
+    }
+    // how many bytes one has, two for each unit: a symbol of the logic, which size answers
+    pub fn extent(b ∈ Text) (basetsd.SIZE_T)
+    pub fn size(b ∈ Text) (r ∈ minwindef.UINT) pure ensure r == extent(b) && b' ↦ _ { host expr call SysStringByteLen stdcall lib "oleaut32" }
+    // the first len(d) of them
+    pub fn copy(b ∈ Text, d ∈ Array(0..255) inout) () where len(d) <= 2^31-1 && len(d) <= extent(b) ensure b' ↦ _ && d' ↦ _ { host stmt call RtlMoveMemory(d, b, len(d)) stdcall lib "kernel32" }
+    pub fn free(b ∈ Text) () implicit where b ↦ _ { host stmt call SysFreeString stdcall lib "oleaut32" }
+}

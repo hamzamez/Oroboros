@@ -98,7 +98,20 @@ type LenClaim struct {
 // GivenName is the claim `x ↦ _` as a declaration's `ensure` holds it, (#given x):
 // the call gives the memory of its result x, which no other name has (ADR 0191). In its `where`, the call takes the memory of its parameter x,
 // {x ↦ _} f {emp}: whoever calls it has it no more.
+//
+// `ensure k ↦ x`, (#given k x), says what k holds: k is new, and x, a parameter's memory, is out until the call that takes k (ADR 0292 item 1).
 const GivenName = "#given"
+
+// Given reads a claim of GivenName: of whose memory it is, and what it holds, "" where `↦ _` says nothing of that.
+func Given(t *Term) (x, holds string, ok bool) {
+	if t == nil || t.Kind != KApp || len(t.Kids) < 2 || len(t.Kids) > 3 || t.Kids[0].Kind != KName || t.Kids[0].Name != GivenName {
+		return "", "", false
+	}
+	if len(t.Kids) == 3 {
+		holds = t.Kids[2].Name
+	}
+	return t.Kids[1].Name, holds, true
+}
 
 // FixedLen is the set an inline array's length is claimed in, {n} (ADR 0136
 // item 3), and fixedLen reads it back.

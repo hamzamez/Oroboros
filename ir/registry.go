@@ -21,6 +21,8 @@ type registry struct {
 	keptLeg []KeptCount
 	// blocked are the functions Final took whose blocks wait for Outline
 	blocked []*Func
+	// cells is what each function says of a leaf of the program's state that has a host's object, by the leaf and the function (taken.go)
+	cells map[string]map[string]cellSays
 }
 
 type registryKey struct{}

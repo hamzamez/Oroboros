@@ -320,7 +320,7 @@ func (e *ev) made(sig *core.Sig, v Val) Val {
 		return v
 	}
 	for _, c := range whole(t) {
-		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Kids[0].Kind != core.KName || c.Kids[0].Name != core.GivenName {
+		if _, _, ok := core.Given(c); !ok {
 			continue
 		}
 		table := func(x Val) Val {

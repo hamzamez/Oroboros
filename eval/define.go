@@ -700,17 +700,23 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 	var rest []*core.Term
 	parts := whole(t)
 	for _, c := range parts {
-		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Kids[0].Kind != core.KName || c.Kids[0].Name != core.GivenName {
+		x, holds, given := core.Given(c)
+		if !given {
 			rest = append(rest, c)
 			continue
 		}
-		x := c.Kids[1].Name
 		shown := x
 		if s, ok := sig.Said[x]; ok {
 			shown = s
 		}
-		var of, others []ir.V
-		mode := ir.GivesNew
+		var of, others, held []ir.V
+		mode, holder := ir.GivesNew, -1
+		if holds != "" {
+			if holder = slices.IndexFunc(sig.Params, func(q core.SigParam) bool { return q.Name == holds }); holder < 0 || strings.HasSuffix(x, "'") {
+				e.refuse("%s claims %s ↦ %s: what is new, a result, holds a parameter (ADR 0292)", core.ShowName(name), shown, core.ShowName(holds))
+			}
+			held = e.memory(as[holder])
+		}
 		if p, back := strings.CutSuffix(x, "'"); back {
 			mode = ir.GivesBack
 			i := slices.IndexFunc(sig.Params, func(q core.SigParam) bool { return q.Name == p })
@@ -721,8 +727,15 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 		} else {
 			v, ok := r, x == core.ResultName
 			if u, several := r.(tup); several && !ok {
+				at := 0 // a component's place counts a variant before it as its tag and its slots; a variant's own is ResultWhole
 				for j := range u.vs {
-					if x == core.ResultComponent(j) {
+					here := x == core.ResultWhole(j) || x == core.ResultComponent(at)
+					if at++; len(sig.Results) > len(u.vs) {
+						if w, sum := u.vs[j].(tup); sum && len(w.vs) > 0 {
+							at += len(w.vs) - 1
+						}
+					}
+					if here {
 						v, ok = u.vs[j], true
 					} else { // no other name has it, another result's neither
 						others = append(others, e.memory(u.vs[j])...)
@@ -733,8 +746,10 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 				e.refuse("%s claims %s ↦ _, and %s is no result of its: a call gives the memory of its result, `r ↦ _`, or a parameter's back, `x' ↦ _` (ADR 0261)", core.ShowName(name), shown, shown)
 			}
 			of = e.memory(v)
-			for _, a := range as {
-				others = append(others, e.memory(a)...)
+			for i, a := range as {
+				if i != holder {
+					others = append(others, e.memory(a)...)
+				}
 			}
 		}
 		var end *ir.End
@@ -747,8 +762,12 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 			}
 			continue
 		}
-		e.emit(ir.Stmt{Op: ir.ORequire, Args: append(append([]ir.V(nil), of...), others...),
-			Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: name, What: shown + " ↦ _", Memory: mode, Subjects: len(of), End: end}})
+		what := " ↦ _"
+		if holds != "" {
+			what = " ↦ " + core.ShowName(holds)
+		}
+		e.emit(ir.Stmt{Op: ir.ORequire, Args: slices.Concat(of, others, held),
+			Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: name, What: shown + what, Memory: mode, Subjects: len(of), Held: len(held), End: end}})
 	}
 	if len(rest) == len(parts) {
 		return t

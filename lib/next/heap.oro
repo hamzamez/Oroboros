@@ -24,40 +24,40 @@ use order
 use sort
 
 // Whether the first n of h are a heap in c's order, and all of it below m.
-pub fn ok(h, n, m, c) { n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : c(h[(k - 1) / 2], h[k]) <= 0) }
+pub fn ok(h, size, m, c) { size <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..size - 1 : c(h[(k - 1) / 2], h[k]) <= 0) }
 
 // x put in.
-pub fn push(h ∈ Array(Nat) inout, n ∈ Nat inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
-    where ok(h, n, m, c) && n < len(h) && x < m
-    ensure ok(h', n', m, c) && n' == n + 1 && (∀ y ∈ Int : sort.count(h', n', y) == sort.count(h, n, y) + (if y == x { 1 } else { 0 }))
+pub fn push(h ∈ Array(Nat) inout, size ∈ Nat inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where ok(h, size, m, c) && size < len(h) && x < m
+    ensure ok(h', size', m, c) && size' == size + 1 && (∀ y ∈ Int : sort.count(h', size', y) == sort.count(h, size, y) + (if y == x { 1 } else { 0 }))
 {
     was = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
-    h[n] := x
-    assert sort.alike(was, h, n)
-    rise(h, n, m, c, fn(k) { (k - 1) / 2 })
-    n := n + 1
+    h[size] := x
+    assert sort.alike(was, h, size)
+    rise(h, size, m, c, fn(k) { (k - 1) / 2 })
+    size := size + 1
 }
 
 // The least of them, which is then no more in it.
-pub fn pop(h ∈ Array(Nat) inout, n ∈ Nat inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
-    where ok(h, n, m, c) && 0 < n
-    ensure ok(h', n', m, c) && n' == n - 1 && x == h[0] && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..n' - 1 : c(x, h'[k]) <= 0) &&
-        (∀ y ∈ Int : sort.count(h', n', y) == sort.count(h, n, y) - (if y == x { 1 } else { 0 }))
+pub fn pop(h ∈ Array(Nat) inout, size ∈ Nat inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
+    where ok(h, size, m, c) && 0 < size
+    ensure ok(h', size', m, c) && size' == size - 1 && x == h[0] && x < m && (∀ k ∈ 0..size - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..size' - 1 : c(x, h'[k]) <= 0) &&
+        (∀ y ∈ Int : sort.count(h', size', y) == sort.count(h, size, y) - (if y == x { 1 } else { 0 }))
 {
-    assert least(h, n, m, c, n)
+    assert least(h, size, m, c, size)
     x = h[0]
-    swap(h, 0, n - 1, n)
-    n := n - 1
-    if n > 0 { sink(h, n, x, m, c, fn(k) { (k - 1) / 2 }) }
+    swap(h, 0, size - 1, size)
+    size := size - 1
+    if size > 0 { sink(h, size, x, m, c, fn(k) { (k - 1) / 2 }) }
     x
 }
 
 // The first of a heap is before or beside every other: j of them, by the parent of the last.
-pub fn least(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
-    where ok(h, n, m, c) && j <= n
+pub fn least(h ∈ Array(Nat), size ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
+    where ok(h, size, m, c) && j <= size
     ensure ∀ k ∈ 0..j - 1 : c(h[0], h[k]) <= 0
 {
-    if j > 1 { assert least(h, n, m, c, j - 1); assert through(h, n, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(h[0], h[0]) == 0 }
+    if j > 1 { assert least(h, size, m, c, j - 1); assert through(h, size, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(h[0], h[0]) == 0 }
 }
 fn through(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), k ∈ Nat, p ∈ Nat) ()
     where ok(h, n, m, c) && p < k && k < n && c(h[0], h[p]) <= 0 && c(h[p], h[k]) <= 0

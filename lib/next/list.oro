@@ -23,27 +23,27 @@
 //
 // A list holds 2^30 - 16 things at most, and one push more ends the program, as a table does that finds no memory. `push` asks for nothing, so no header says it but this line.
 
-// ---- of numbers, lent as a table and a count: what is proven, once -----------
+// ---- of numbers, lent as a table t and the size of the list in it, the rest of t being spare room: what is proven, once ----
 
 // x behind the others.
-pub fn push(t ∈ Array(Int) inout, n ∈ Nat inout, x ∈ Int) ()
-    where n <= len(t)
-    ensure n' == n + 1 && n' <= len(t') && (len(t) <= 2^30 + 16 ⇒ len(t') <= 2^30 + 16) && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k])
-{ put(t, n, x, 0) }
+pub fn push(t ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Int) ()
+    where size <= len(t)
+    ensure size' == size + 1 && size' <= len(t') && (len(t) <= 2^30 + 16 ⇒ len(t') <= 2^30 + 16) && t'[size] == x && (∀ k ∈ 0..size - 1 : t'[k] == t[k])
+{ put(t, size, x, 0) }
 
 // `push` and `pop` are a list's and a heap's, where one end is worked at or what comes out is chosen; `put` and `take` a ring's, in at one end and out at the other.
 
 // The last of them, which is then no more there.
-pub fn pop(t ∈ Array(Int), n ∈ Nat inout) (x ∈ Int)
-    where 0 < n && n <= len(t)
-    ensure n' == n - 1 && x == t[n - 1]
-{ n := n - 1; t[n] }
+pub fn pop(t ∈ Array(Int), size ∈ Nat inout) (x ∈ Int)
+    where 0 < size && size <= len(t)
+    ensure size' == size - 1 && x == t[size - 1]
+{ size := size - 1; t[size] }
 
 // A table of them alone.
-pub fn table(t ∈ Array(Int), n ∈ Nat) (r ∈ Array(Int))
-    where n <= len(t)
-    ensure len(r) == n && (∀ k ∈ 0..n - 1 : r[k] == t[k])
-{ alloc(array { t[k] : k ∈ 0..n - 1 }) }
+pub fn table(t ∈ Array(Int), size ∈ Nat) (r ∈ Array(Int))
+    where size <= len(t)
+    ensure len(r) == size && (∀ k ∈ 0..size - 1 : r[k] == t[k])
+{ alloc(array { t[k] : k ∈ 0..size - 1 }) }
 
 // ---- of things of any set, for as long as use_it runs ------------------------
 

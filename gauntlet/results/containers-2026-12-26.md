@@ -120,5 +120,6 @@ was at the 15% in two cases of eight, both numbers on Windows (87 against 100 ms
 - **A key that changes while it is in the heap**, for the same reason. `sched` never needs it.
 - **The stretch from i to k** out of a tree whose operation has inverses: its proof did not end in 60 s. `rankings` subtracts for itself.
 - **Links by size**, which with halving is Tarjan's near-constant bound: links go to the lesser number, so that `find` gives the least of the class.
-- `changed`, `exchanged` and `swap` in `heap` are facts of `sort.count` that the module of ordered tables (`ordered.oro`) also proves: they should
-  be in one place. `fenwick.total` is a fold, and should be the folds' module's when that is merged.
+- `fenwick.total` is a fold, and should be the folds' module's.
+
+At the merge: the two lemmas `heap` shared with the module of ordered tables, a table changed at one place and one with two places exchanged, are one pair in `sort`.

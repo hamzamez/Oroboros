@@ -34,10 +34,13 @@ const fitsAsked = 24
 var PlantOneRound bool
 
 // AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
-func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) {
+func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) { return askAll(tg, f, sig, false) }
+
+// askAll is AskFits, or asks of what f's tables are allocated by and of nothing else.
+func askAll(tg *emit.Target, f *Func, sig *core.Sig, onlySizes bool) (proven int) {
 	var held map[V]bool // what two words hold, on the facts of the first round: it says how a value is asked, and no answer rests on it
 	for {
-		n, asked := askFits(tg, f, sig, &held, false)
+		n, asked := askFits(tg, f, sig, &held, onlySizes)
 		if proven += n; n < asked || asked < fitsAsked || PlantOneRound {
 			return proven
 		}
@@ -280,12 +283,7 @@ func (f *Func) withClaims() *Func {
 func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int {
 	claimTables(tg, g)
 	Decide(tg, g, checked)
-	var held map[V]bool
-	for {
-		if n, asked := askFits(tg, g, sig, &held, true); n < asked || asked < fitsAsked {
-			break
-		}
-	}
+	askAll(tg, g, sig, true)
 	said := map[V]*Stmt{}
 	g.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -313,7 +311,7 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
 func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
-	if (leg.Proven < leg.Ops || len(leg.SizeUnproven) > 0) && AskFits(tg, f, sig) > 0 {
+	if (leg.Proven < leg.Ops || len(leg.SizeUnproven) > 0) && askAll(tg, f, sig, leg.Proven == leg.Ops) > 0 { // every operation in a word: one whose interval is not was proven at each of its calls
 		leg = Decide(tg, f, checked)
 	}
 	if len(leg.SizeUnproven) > 0 && claimed != nil && sizesOfClaims(tg, f, claimed, sig, checked) > 0 {

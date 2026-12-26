@@ -139,11 +139,25 @@ fn mean(n ∈ Nat, r ∈ 1.., s ∈ Nat) () where s == (r + n / r) / 2 ensure n 
     assert (2 * (s + 1) - (r + n / r + 1)) * r >= 0
 }
 
-// Heron's: from a power of two above the root down, each time to the mean of r and n / r, and it stops where that would go no further down.
+// One step of the way to where it begins, r being n / p and m n / p², p a power of two; and that where it ends r is no less than the root
+fn halved(n ∈ Nat, m ∈ Nat, r ∈ Nat, p ∈ 1..) () where r * p <= n && n < (r + 1) * p && m * (p * p) <= n && (n == 0 || 1 <= m)
+    ensure (n > 0 ⇒ n < (r + 1) * (r + 1)) && (m >= 4 ⇒ r / 2 * (2 * p) <= n && n < (r / 2 + 1) * (2 * p) && m / 4 * (2 * p * (2 * p)) <= n)
+{
+    assert (m - 4 * (m / 4)) * (p * p) >= 0
+    assert (r - 2 * (r / 2)) * p >= 0
+    assert (2 * (r / 2) + 1 - r) * p >= 0
+    assert within(n, m, r, p)
+}
+fn within(n ∈ Nat, m ∈ Nat, r ∈ Nat, p ∈ 1..) () where n < (r + 1) * p && m * (p * p) <= n && (n == 0 || 1 <= m) ensure n > 0 ⇒ n < (r + 1) * (r + 1) {
+    assert (m - 1) * (p * p) >= 0 || m == 0
+    if p <= r { assert (r + 1) * (r + 1 - p) >= 0 } else { assert (p - r - 1) * p >= 0 }
+}
+
+// Heron's: from a number above the root and below twice of it, each time down to the mean of r and n / r, until that would go no further down.
 pub fn root(n ∈ Nat) (r ∈ Nat) ensure r * r <= n && n < (r + 1) * (r + 1) {
-    above = loop m = n, r = 1 invariant 0 <= m && 1 <= r && n < (m + 1) * (r * r) {
-        m > 0 -> { assert (4 * (m / 4 + 1) - (m + 1)) * (r * r) >= 0; again(m / 4, 2 * r) }
-        else -> r
+    above = loop m = n, r = n, p = 1 invariant 0 <= m && 0 <= r && 1 <= p && r <= n && r * p <= n && n < (r + 1) * p && m * (p * p) <= n && (n == 0 || 1 <= m) {
+        m < 4 -> { assert halved(n, m, r, p); r }
+        else -> { assert halved(n, m, r, p); again(m / 4, r / 2, 2 * p) }
     }
     loop r = above invariant 0 <= r && n < (r + 1) * (r + 1) {
         r * r <= n -> r

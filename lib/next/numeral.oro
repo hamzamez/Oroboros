@@ -21,6 +21,7 @@ pub fn digits(n ∈ Nat, b ∈ 2..) (t ∈ Array(Int))
 {
     long = loop m = n, k = 0 invariant 0 <= m && 0 <= k && n < (m + 1) * place(b, k) && m * place(b, k) <= n && (k > 0 ⇒ place(b, k - 1) <= n) {
         m <= 0 -> k
+        k >= 2^40 -> abandon("numeral.digits: a number of more than a terabyte")
         else -> {
             assert int.euclid(m, b)
             assert more(b, k)

@@ -5,9 +5,8 @@
 // 5 of 4.9999999. Where the solutions are the multiples of one, that one, brought to whole numbers with nothing in common, is the answer; where there
 // is none but nothing at all the reaction cannot be, and where there are more it is two reactions written as one.
 //
-// A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), a matrix of them (next/matrix), and lcm and gcd (use int).
+// A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (next/matrix).
 use io
-use int
 use next/matrix
 use next/ratio
 
@@ -64,8 +63,8 @@ fn balanced(s ∈ String) (String) {
             r < es -> { y = matrix.at(a, r, free); x[j] := record { n : -y.n, d : y.d }; again(r + 1, j + 1) }
             else -> ()
         })
-        // times the least number that makes all of them whole
-        all = loop j = 0, l = 1 invariant 0 <= j && 1 <= l { j >= ms -> l; else -> { d = x[j].d; m = int.lcm(l, d); again(j + 1, if m >= 1 { m } else { l }) } }
+        // times the least number that makes all of them whole: by what is still below the line of each, once those before it are whole
+        all = loop j = 0, l = 1 invariant 0 <= j { j >= ms -> l; else -> again(j + 1, l * ratio.times(x[j], ratio.whole(l)).d) }
         loop j = 0, w = "" invariant 0 <= j {
             j >= ms -> w
             else -> again(j + 1, w ++ (if j > 0 { " " } else { "" }) ++ ratio.text(ratio.times(x[j], ratio.whole(all))))

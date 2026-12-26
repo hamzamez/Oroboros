@@ -1,4 +1,6 @@
 # The sixth stage (gauntlet/results/winsix-2026-12-26.md): what a person read of what the header left unsaid, or said wrong. The words are prose.tsv's.
+authz.AuthzModifySecurityAttributes	where	pOperations == 1	its page: "This array must have only one element if the value of that element is AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE_ALL", 1; "Otherwise, the array has the same number of elements as the pAttributes array", and a program has none to give
+authz.AuthzModifySids	where	pSidOperations == 1	its page: "the array has the same number of elements as the corresponding PTOKEN_GROUPS", and "must have only one element if the value of that element is AUTHZ_SID_OPERATION_REPLACE_ALL", 1; a program has no groups to give, so one is what there is
 bluetoothapis.BLUETOOTH_DEVICE_INFO_STRUCT	size	dwSize	its page: "Size of the BLUETOOTH_DEVICE_INFO structure, in bytes"
 bluetoothapis.BLUETOOTH_DEVICE_SEARCH_PARAMS	size	dwSize	its page: "The size, in bytes, of the structure"
 bluetoothapis.BLUETOOTH_FIND_RADIO_PARAMS	size	dwSize	its page: "Size of the BLUETOOTH_FIND_RADIO_PARAMS structure, in bytes"

@@ -32,6 +32,7 @@ appmodel.VerifyPackageFullName	packageFullName	lends	C: reads a package's name	-
 appmodel.VerifyPackageRelativeApplicationId	packageRelativeApplicationId	lends	C: reads a package's name	-
 atacct.GetNetScheduleAccountInformation	pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 atacct.SetNetScheduleAccountInformation	pwszAccount,pwszPassword,pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+authz.AuthzUninstallSecurityEventSource	szEventSourceName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/api/authz/nf-authz-authzuninstallsecurityeventsource
 bcrypt.BCryptAddContextFunction	pszContext,pszFunction	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptaddcontextfunction
 bcrypt.BCryptConfigureContext	pszContext	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptconfigurecontext
 bcrypt.BCryptCreateContext	pszContext	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptcreatecontext
@@ -45,6 +46,7 @@ bcrypt.BCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers int
 bcrypt.BCryptGenerateSymmetricKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptgeneratesymmetrickey
 bcrypt.BCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptImportKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
+bcrypt.BCryptImportKey	pbInput,pszBlobType	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
 bcrypt.BCryptImportKeyPair	pbInput,pszBlobType	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkeypair
 bcrypt.BCryptOpenAlgorithmProvider	pszAlgId,pszImplementation	silent	the names are of a provider it finds and loads, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptopenalgorithmprovider
 bcrypt.BCryptQueryContextConfiguration	pszContext	lends	C: looks up	-
@@ -57,6 +59,10 @@ bcrypt.BCryptSetContextFunctionProperty	pbValue,pszContext,pszFunction,pszProper
 bcrypt.BCryptSetProperty	pbInput,pszProperty	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptsetproperty
 bcrypt.BCryptSignHash	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptVerifySignature	pbHash,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
+cfapi.CfConvertToPlaceholder	FileIdentity	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfconverttoplaceholder
+cfapi.CfGetSyncRootInfoByPath	FilePath	lends	C: looks up	-
+cfapi.CfOpenFileWithOplock	FilePath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfopenfilewithoplock
+cfapi.CfUnregisterSyncRoot	SyncRootPath	lends	P: the directory tree	https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfunregistersyncroot
 cfgmgr32.CM_Add_IDA	pszID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Add_ID_ExA	pszID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Connect_MachineA	UNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -90,10 +96,16 @@ cfgmgr32.CM_Open_Device_Interface_KeyA	pszDeviceInterface	lends	A	https://learn.
 cfgmgr32.CM_Open_Device_Interface_Key_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Register_Device_InterfaceA	pszReference	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Register_Device_Interface_ExA	pszReference	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+cfgmgr32.CM_Set_DevNode_PropertyW	PropertyBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_set_devnode_propertyw
+cfgmgr32.CM_Set_DevNode_Registry_PropertyA	Buffer	lends	P: "in the registry"	https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_set_devnode_registry_propertya
 cfgmgr32.CM_Set_HW_Prof_FlagsA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Set_HW_Prof_Flags_ExA	pDeviceID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Unregister_Device_InterfaceA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 cfgmgr32.CM_Unregister_Device_Interface_ExA	pszDeviceInterface	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+clfsw32.AddLogContainer	pwszContainerPath	lends	P: "a log volume"	https://learn.microsoft.com/en-us/windows/win32/api/clfsw32/nf-clfsw32-addlogcontainer
+clfsw32.CreateLogFile	pszLogFileName	lends	P: a log is a file	https://learn.microsoft.com/en-us/windows/win32/api/clfsw32/nf-clfsw32-createlogfile
+clfsw32.DeleteLogFile	pszLogFileName	lends	P: a log is a file	https://learn.microsoft.com/en-us/windows/win32/api/clfsw32/nf-clfsw32-deletelogfile
+clfsw32.RemoveLogContainer	pwszContainerPath	lends	P: a log's container is a file	https://learn.microsoft.com/en-us/windows/win32/api/clfsw32/nf-clfsw32-removelogcontainer
 clusapi.AddClusterGroupDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.AddClusterGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.AddClusterGroupToGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -211,6 +223,7 @@ commctrl.CreateStatusWindowA	lpszText	lends	A	https://learn.microsoft.com/en-us/
 commctrl.DrawStatusTextA	pszText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 commctrl.ImageList_LoadImageA	lpbmp	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 commdlg.GetFileTitleA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+compressapi.SetCompressorInformation	CompressInformation	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/compressapi/nf-compressapi-setcompressorinformation
 consoleapi.WriteConsoleA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.SetConsoleTitleA	lpConsoleTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi2.WriteConsoleInputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
@@ -271,6 +284,7 @@ dhcpsapi.DhcpV6SetStatelessStoreParams	ServerIpAddress	lends	P: the DHCP server,
 diagnosticdataquery.DdqIsDiagnosticRecordSampledIn	eventName,providerName	lends	C: looks up	-
 dsgetdc.DsDeregisterDnsHostRecordsA	DnsDomainName,DnsHostName,ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsGetDcOpenA	DnsForestName,DnsName,SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsGetSiteNameA	ComputerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsValidateSubnetNameA	SubnetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsparse.DsCrackSpn2A	pszSpn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsparse.DsCrackSpnA	pszSpn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -292,6 +306,10 @@ esent.JetGetTableColumnInfoA	szColumnName	lends	C: looks up	-
 esent.JetGetTableIndexInfoA	szIndexName	lends	C: looks up	-
 esent.JetOpenDatabaseA	szConnect,szFilename	silent	it opens a database already attached, and the page does not say what it does with the name	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetopendatabase-function
 esent.JetSetSystemParameterA	szParam	silent	it sets a setting to the text, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetsetsystemparameter-function
+evcoll.EcDeleteSubscription	SubscriptionName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/evcoll/nf-evcoll-ecdeletesubscription
+evcoll.EcOpenSubscription	SubscriptionName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/evcoll/nf-evcoll-ecopensubscription
+evcoll.EcRetrySubscription	EventSourceName,SubscriptionName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/evcoll/nf-evcoll-ecretrysubscription
+evntprov.EventWriteString	String	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/evntprov/nf-evntprov-eventwritestring
 evntrace.EnumerateTraceGuidsEx	InBuffer	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
 evntrace.TraceSetInformation	TraceInformation	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
 fileapi.CreateDirectory2A	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -329,10 +347,14 @@ fileapifromapp.ReplaceFileFromAppW	lpBackupFileName,lpReplacedFileName,lpReplace
 fileapifromapp.SetFileAttributesFromAppW	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 fltuser.FilterAttach	lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
 fltuser.FilterAttachAtAltitude	lpAltitude,lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterConnectCommunicationPort	lpContext,lpPortName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/fltuser/nf-fltuser-filterconnectcommunicationport
+fltuser.FilterCreate	lpFilterName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/fltuser/nf-fltuser-filtercreate
 fltuser.FilterDetach	lpFilterName,lpInstanceName,lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
 fltuser.FilterGetDosName	lpVolumeName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
 fltuser.FilterLoad	lpFilterName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+fltuser.FilterReplyMessage	lpReplyBuffer	lends	P: "a kernel-mode minifilter"	https://learn.microsoft.com/en-us/windows/win32/api/fltuser/nf-fltuser-filterreplymessage
 fltuser.FilterUnload	lpFilterName	lends	P: the filter manager, a driver	https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts
+heapapi.HeapSetInformation	HeapInformation	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapsetinformation
 hidpi.HidP_GetButtonArray	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_GetScaledUsageValue	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_GetUsageValue	Report	lends	C: reads or fills a report given beside it	-
@@ -345,11 +367,19 @@ hidpi.HidP_SetUsages	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_UnsetUsages	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_UsageListDifference	CurrentUsageList,PreviousUsageList	lends	C: reads or fills a report given beside it	-
 hlink.HlinkIsShortcut	pwzFileName	lends	C: makes a path or reads one	-
+http.HttpAddUrl	FullyQualifiedUrl	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpaddurl
+http.HttpAddUrlToUrlGroup	pFullyQualifiedUrl	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpaddurltourlgroup
+http.HttpCreateRequestQueue	Name	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpcreaterequestqueue
 http.HttpFindUrlGroupId	FullyQualifiedUrl	lends	C: looks up	-
 http.HttpQueryServiceConfiguration	pInput	lends	page: a query answered in the caller's buffer; its overlapped form is reserved	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpqueryserviceconfiguration
+http.HttpRemoveUrlFromUrlGroup	pFullyQualifiedUrl	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpremoveurlfromurlgroup
+icm.AssociateColorProfileWithDeviceA	pDeviceName,pMachineName,pProfileName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/icm/nf-icm-associatecolorprofilewithdevicea
 icm.CMCheckColorsInGamut	lpaRGBTriple	lends	C: measures	-
 icm.EnumColorProfilesA	pMachineName	lends	C: looks up	-
 icm.GetColorDirectoryA	pMachineName	lends	C: looks up	-
+icm.InstallColorProfileA	pMachineName,pProfileName	lends	P: "the COLOR directory"	https://learn.microsoft.com/en-us/windows/win32/api/icm/nf-icm-installcolorprofilea
+icm.SetStandardColorSpaceProfileA	pMachineName,pProfilename	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/icm/nf-icm-setstandardcolorspaceprofilea
+icm.UninstallColorProfileA	pMachineName,pProfileName	lends	P: "the COLOR directory"	https://learn.microsoft.com/en-us/windows/win32/api/icm/nf-icm-uninstallcolorprofilea
 icm.WcsCheckColors	pInputData	lends	C: measures	-
 icm.WcsGetDefaultColorProfile	pDeviceName	lends	C: looks up	-
 icm.WcsGetDefaultColorProfileSize	pDeviceName	lends	C: looks up	-
@@ -387,6 +417,7 @@ ktmw32.CreateTransactionManager	LogFileName	lends	P: transactions, in the kernel
 ktmw32.OpenTransactionManager	LogFileName	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
 ktmw32.SetEnlistmentRecoveryInformation	Buffer	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
 ktmw32.SetTransactionInformation	Description	lends	P: transactions, in the kernel	https://learn.microsoft.com/en-us/windows/win32/ktm/kernel-transaction-manager-portal
+libloaderapi.AddDllDirectory	NewDirectory	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-adddlldirectory
 libloaderapi.FindResourceExW	lpName,lpType	lends	C: looks up	-
 libloaderapi.FindResourceW	lpName,lpType	lends	C: looks up	-
 libloaderapi.FindStringOrdinal	lpStringSource,lpStringValue	lends	C: formats or compares by a locale	-
@@ -466,11 +497,13 @@ midles.MesDecodeBufferHandleCreate	Buffer	keeps until MesHandleFree	the handle d
 mmeapi.waveOutPrepareHeader	pwh	keeps until waveOutUnprepareHeader	the driver must be done with the buffer first	https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader
 mmeapi.waveOutWrite	pwh	keeps until waveOutUnprepareHeader	the driver must be done with the buffer first	https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader
 mmiscapi.mmioStringToFOURCCA	sz	lends	C: converts a text	-
+mmiscapi.mmioWrite	pch	silent	its page says nothing of a buffer of the program's, whose bytes may be written later	https://learn.microsoft.com/en-us/windows/win32/api/mmiscapi/nf-mmiscapi-mmiowrite
 mprapi.MprAdminInterfaceGetCredentials	lpwsInterfaceName,lpwsServer	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mprapi.MprAdminInterfaceSetCredentials	lpwsDomainName,lpwsInterfaceName,lpwsPassword,lpwsServer,lpwsUserName	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mprapi.MprAdminIsServiceRunning	lpwsServerName	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mprapi.MprAdminSendUserMessage	lpwszMessage	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mrmresourceindexer.MrmGetPriFileContentChecksum	priFile	lends	C: sums a file	-
+mscat.CryptCATAdminRemoveCatalog	pwszCatalogFile	lends	P: "the Windows catalog database"	https://learn.microsoft.com/en-us/windows/win32/api/mscat/nf-mscat-cryptcatadminremovecatalog
 mscat.IsCatalogFile	pwszFileName	lends	C: makes a path or reads one	-
 msdelta.ApplyDeltaA	lpDeltaName,lpSourceName,lpTargetName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 msdelta.GetDeltaInfoA	lpDeltaName	lends	C: sums a file	-
@@ -584,6 +617,7 @@ namedpipeapi.CallNamedPipeW	lpInBuffer,lpNamedPipeName	lends	page: connects, wri
 namedpipeapi.CreateNamedPipeW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
 namedpipeapi.TransactNamedPipe	lpInBuffer	silent	a pipe opened for overlapped work may answer before it is done	https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-transactnamedpipe
 namedpipeapi.WaitNamedPipeW	lpNamedPipeName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+namespaceapi.CreateBoundaryDescriptorW	Name	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/namespaceapi/nf-namespaceapi-createboundarydescriptorw
 ncrypt.NCryptCreatePersistedKey	pszAlgId,pszKeyName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptcreatepersistedkey
 ncrypt.NCryptDecapsulate	pbCipherText	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptDecrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
@@ -591,6 +625,7 @@ ncrypt.NCryptDeriveKey	pwszKDF	lends	C: signs, checks, hashes or ciphers into a 
 ncrypt.NCryptEncrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptImportKey	pbData,pszBlobType	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptimportkey
 ncrypt.NCryptIsAlgSupported	pszAlgId	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptOpenKey	pszKeyName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptopenkey
 ncrypt.NCryptOpenStorageProvider	pszProviderName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptopenstorageprovider
@@ -701,6 +736,13 @@ pdh.PdhValidatePathExA	szFullPathBuffer	lends	A	https://learn.microsoft.com/en-u
 pdh.PdhVerifySQLDBA	szDataSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 playsoundapi.PlaySoundA	pszSound	keeps until the sound has played	with SND_MEMORY and SND_ASYNC it is the sound itself	https://learn.microsoft.com/en-us/previous-versions/dd743680(v=vs.85)
 playsoundapi.sndPlaySoundA	pszSound	keeps until the sound has played	as PlaySoundA, whose page says it	https://learn.microsoft.com/en-us/previous-versions/dd743680(v=vs.85)
+powrprof.PowerWriteDescription	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritedescription
+powrprof.PowerWriteFriendlyName	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritefriendlyname
+powrprof.PowerWriteIconResourceSpecifier	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwriteiconresourcespecifier
+powrprof.PowerWritePossibleDescription	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritepossibledescription
+powrprof.PowerWritePossibleFriendlyName	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritepossiblefriendlyname
+powrprof.PowerWritePossibleValue	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritepossiblevalue
+powrprof.PowerWriteValueUnitsSpecifier	Buffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerwritevalueunitsspecifier
 processenv.GetEnvironmentVariableA	k	before	claimed by hand before this file, its reason not looked for again	-
 processenv.NeedCurrentDirectoryForExePathA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 processenv.SetCurrentDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -720,7 +762,9 @@ projectedfslib.PrjFileNameCompare	fileName1,fileName2	lends	C: makes a path or r
 projectedfslib.PrjFileNameMatch	fileNameToCheck,pattern	lends	C: makes a path or reads one	-
 projectedfslib.PrjGetOnDiskFileState	destinationFileName	lends	C: makes a path or reads one	-
 propsys.PSGetPropertyKeyFromName	pszName	lends	C: converts a text	-
+propsys.PSLookupPropertyHandlerCLSID	pszFilePath	lends	C: looks up	-
 propsys.PSPropertyKeyFromString	pszString	lends	C: converts a text	-
+propsys.PSRegisterPropertySchema	pszPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/propsys/nf-propsys-psregisterpropertyschema
 ras.RasCreatePhonebookEntryA	a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasDeleteEntryA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasDeleteSubEntryA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -764,6 +808,8 @@ resapi.ResUtilStopResourceService	pszServiceName	lends	P: the service control ma
 resapi.ResUtilVerifyPrivatePropertyList	pInPropertyList	lends	C: looks up	-
 resapi.ResUtilVerifyResourceService	pszServiceName	lends	C: looks up	-
 resapi.ResUtilsDeleteKeyTree	keyName	silent	it has no page	-
+restartmanager.RmAddFilter	strModuleName,strServiceShortName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmaddfilter
+restartmanager.RmJoinSession	strSessionKey	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmjoinsession
 richedit.CreateWindowExA	t	before	claimed by hand before this file, its reason not looked for again	-
 richedit.SendMessageA	s	before	claimed by hand before this file, its reason not looked for again	-
 rpcdce.RpcBindingFromStringBindingA	StringBinding	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -802,6 +848,7 @@ rpcnsi.RpcNsProfileEltRemoveA	MemberName,ProfileName	lends	A	https://learn.micro
 sddl.ConvertStringSecurityDescriptorToSecurityDescriptorA	StringSecurityDescriptor	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sddl.ConvertStringSidToSidA	StringSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 secext.TranslateNameA	lpAccountName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+securitybaseapi.AccessCheckAndAuditAlarmW	ObjectName,ObjectTypeName,SubsystemName	lends	P: "in the security event log"	https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckandauditalarmw
 securitybaseapi.AddAccessAllowedAce	pSid	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.AddAccessAllowedAceEx	pSid	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.AddAccessDeniedAce	pSid	before	claimed by hand before this file, its reason not looked for again	-
@@ -858,7 +905,9 @@ setupapi.SetupDiInstallClassExA	InfFileName	lends	A	https://learn.microsoft.com/
 setupapi.SetupDiOpenClassRegKeyExA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupDiOpenDeviceInfoA	DeviceInstanceId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupDiOpenDeviceInterfaceA	DevicePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiSetClassPropertyW	PropertyBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetclasspropertyw
 setupapi.SetupDiSetClassRegistryPropertyA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiSetDevicePropertyW	PropertyBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetdevicepropertyw
 setupapi.SetupDiSetDeviceRegistryPropertyA	PropertyBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetdeviceregistrypropertya
 setupapi.SetupFindFirstLineA	Key,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetFileCompressionInfoExA	ActualSourceFileNameBuffer,SourceFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -920,6 +969,7 @@ shellapi.SHInvokePrinterCommandA	lpBuf1,lpBuf2	lends	A	https://learn.microsoft.c
 shellapi.SHIsFileAvailableOffline	pwszPath	lends	C: makes a path or reads one	-
 shellapi.SHRemoveLocalizedName	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 shellapi.SHSetLocalizedName	pszPath,pszResModule	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shellapi.SHSetUnreadMailCountW	pszMailAddress,pszShellExecuteCommand	lends	P: "in the registry"	https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shsetunreadmailcountw
 shellapi.ShellAboutA	szApp,szOtherStuff	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shellapi.ShellExecuteA	a,d,f,op	before	claimed by hand before this file, its reason not looked for again	-
 shlobj.PathIsSlowA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -936,9 +986,11 @@ shlobj_core.SHGetFolderPathAndSubDirA	pszSubDir	lends	A	https://learn.microsoft.
 shlobj_core.SHGetIconOverlayIndexA	pszIconPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.SHPathPrepareForWriteA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.SHSetFolderPathA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+shlobj_core.SHSetKnownFolderPath	pszPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shsetknownfolderpath
 shlobj_core.SHUpdateImageA	pszHashItem	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.Shell_GetCachedImageIndexA	pszIconPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.Win32DeleteFile	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+shlwapi.AssocGetPerceivedType	pszExt	lends	C: looks up	-
 shlwapi.AssocIsDangerous	pszAssoc	lends	C: makes a path or reads one	-
 shlwapi.AssocQueryKeyA	pszAssoc,pszExtra	lends	C: makes a path or reads one	-
 shlwapi.AssocQueryStringByKeyA	pszExtra	lends	C: makes a path or reads one	-
@@ -965,6 +1017,7 @@ shlwapi.SHDeleteValueA	pszSubKey,pszValue	lends	P: the registry	https://learn.mi
 shlwapi.SHGetValueA	pszSubKey,pszValue	lends	C: looks up	-
 shlwapi.SHLoadIndirectString	pszSource	lends	C: makes a path or reads one	-
 shlwapi.SHQueryValueExA	pszValue	lends	C: looks up	-
+shlwapi.SHRegCreateUSKeyA	pszPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-shregcreateuskeya
 shlwapi.SHRegDeleteEmptyUSKeyA	pszSubKey	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
 shlwapi.SHRegDeleteUSValueA	pszValue	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
 shlwapi.SHRegGetBoolUSValueA	pszSubKey,pszValue	lends	C: looks up	-
@@ -973,11 +1026,13 @@ shlwapi.SHRegGetPathA	pcszSubKey,pcszValue	lends	C: looks up	-
 shlwapi.SHRegGetUSValueA	pszSubKey,pszValue,pvDefaultData	lends	C: looks up	-
 shlwapi.SHRegGetValueA	pszSubKey,pszValue	lends	C: looks up	-
 shlwapi.SHRegGetValueFromHKCUHKLM	pwszKey,pwszValue	lends	C: looks up	-
+shlwapi.SHRegOpenUSKeyA	pszPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-shregopenuskeya
 shlwapi.SHRegQueryUSValueA	pszValue,pvDefaultData	lends	C: looks up	-
 shlwapi.SHRegSetPathA	pcszPath,pcszSubKey,pcszValue	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
 shlwapi.SHRegSetUSValueA	pszSubKey,pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
 shlwapi.SHRegWriteUSValueA	pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
 shlwapi.SHSetValueA	pszSubKey,pszValue,pvData	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives
+shlwapi.SHStrDupA	psz	lends	page: "Makes a copy of a string in newly allocated memory"	https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-shstrdupa
 shlwapi.SHUnicodeToAnsi	pwszSrc	lends	C: converts a text	-
 shlwapi.SHUnicodeToUnicode	pwzSrc	lends	C: converts a text	-
 shlwapi.StrCatBuffA	pszSrc	lends	C: converts a text	-
@@ -987,6 +1042,7 @@ shlwapi.StrCmpLogicalW	psz1,psz2	lends	C: formats or compares by a locale	-
 shlwapi.StrCmpNCA	pszStr1,pszStr2	lends	C: formats or compares by a locale	-
 shlwapi.StrCmpNICA	pszStr1,pszStr2	lends	C: formats or compares by a locale	-
 shlwapi.StrCmpW	psz1,psz2	lends	C: formats or compares by a locale	-
+shlwapi.StrDupA	pszSrch	lends	page: "the original string is copied to the duplicate string"	https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-strdupa
 shlwapi.StrIsIntlEqualA	pszString1,pszString2	lends	C: formats or compares by a locale	-
 shlwapi.StrNCatA	psz2	lends	C: converts a text	-
 shlwapi.UrlFixupW	pcszUrl	lends	C: reads a URL	-
@@ -1019,6 +1075,7 @@ synchapi.OpenEventA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win
 synchapi.OpenMutexW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
 synchapi.OpenSemaphoreW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
 synchapi.OpenWaitableTimerW	lpTimerName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+synchapi.WaitOnAddress	Address,CompareAddress	lends	C: compares, and answers when it no longer waits	-
 sysinfoapi.DnsHostnameToComputerNameExW	Hostname	lends	C: formats or compares by a locale	-
 sysinfoapi.SetComputerNameA	lpComputerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sysinfoapi.SetComputerNameExA	lpBuffer	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1037,9 +1094,13 @@ urlmon.FindMediaTypeClass	szType	lends	C: reads a URL	-
 urlmon.GetClassFileOrMime	pBuffer,szFilename,szMime	lends	C: reads a URL	-
 urlmon.IsLoggingEnabledA	pszUrl	lends	C: reads a URL	-
 urlmon.IsValidURL	szURL	lends	C: reads a URL	-
+userenv.CreateAppContainerProfile	pszAppContainerName,pszDescription,pszDisplayName	lends	P: "folders and registry storage"	https://learn.microsoft.com/en-us/windows/win32/api/userenv/nf-userenv-createappcontainerprofile
+userenv.CreateProfile	pszUserName,pszUserSid	lends	P: "the base name for the profile directory"	https://learn.microsoft.com/en-us/windows/win32/api/userenv/nf-userenv-createprofile
+userenv.DeleteAppContainerProfile	pszAppContainerName	lends	P: "the storage locations for the profile"	https://learn.microsoft.com/en-us/windows/win32/api/userenv/nf-userenv-deleteappcontainerprofile
 userenv.DeleteProfileA	lpComputerName,lpProfilePath,lpSidString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 userenv.DeriveAppContainerSidFromAppContainerName	pszAppContainerName	lends	C: looks up	-
 userenv.ExpandEnvironmentStringsForUserA	lpSrc	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+userenv.GetAppContainerFolderPath	pszAppContainerSid	lends	C: looks up	-
 usp10.ScriptApplyLogicalWidth	piAdvance,piDx,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
 usp10.ScriptBreak	psa,pwcChars	lends	C: breaks and shapes a text	-
 usp10.ScriptGetLogicalWidths	piGlyphWidth,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
@@ -1049,14 +1110,21 @@ usp10.ScriptItemizeOpenType	pwcInChars	lends	C: breaks and shapes a text	-
 usp10.ScriptJustify	piAdvance,psva	lends	C: breaks and shapes a text	-
 usp10.ScriptLayout	pbLevel	lends	C: breaks and shapes a text	-
 usp10.ScriptXtoCP	piAdvance,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
+uxtheme.DrawThemeText	pszText	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-drawthemetext
+uxtheme.DrawThemeTextEx	pszText	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-drawthemetextex
 uxtheme.GetThemeDocumentationProperty	pszPropertyName,pszThemeName	lends	C: looks up	-
 uxtheme.GetThemeTextExtent	pszText	lends	C: measures	-
+uxtheme.OpenThemeData	pszClassList	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-openthemedata
 uxtheme.SetWindowTheme	pszSubAppName,pszSubIdList	silent	the window keeps the names for its next themes	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-setwindowtheme
 view.WriteProcessMemory	s	lends	C: copies it into a process's memory	-
+virtdisk.AddVirtualDiskParent	ParentPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/virtdisk/nf-virtdisk-addvirtualdiskparent
 virtdisk.OpenVirtualDisk	Path	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/virtdisk/nf-virtdisk-openvirtualdisk
 virtdisk.SetVirtualDiskMetadata	MetaData	lends	P: the disk's file	https://learn.microsoft.com/en-us/windows/win32/api/virtdisk/nf-virtdisk-setvirtualdiskmetadata
 webservices.WsReadXmlBufferFromBytes	bytes	lends	page: parses the entire contents and stores it into the XML buffer, allocated from the heap	https://learn.microsoft.com/en-us/windows/win32/api/webservices/nf-webservices-wsreadxmlbufferfrombytes
 webservices.WsVerifyXmlNCName	ncNameChars	lends	C: converts a text	-
+werapi.WerAddExcludedApplication	pwzExeName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/api/werapi/nf-werapi-weraddexcludedapplication
+werapi.WerRegisterFile	pwzFile	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/werapi/nf-werapi-werregisterfile
+werapi.WerRemoveExcludedApplication	pwzExeName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/api/werapi/nf-werapi-werremoveexcludedapplication
 winbase.AccessCheckAndAuditAlarmA	ObjectName,ObjectTypeName,SubsystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.AddAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.BackupEventLogA	lpBackupFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1116,6 +1184,7 @@ winbase.GlobalAddAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/window
 winbase.GlobalAddAtomExA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.GlobalFindAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.IsBadStringPtrA	lpsz	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LoadPackagedLibrary	lpwLibFileName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-loadpackagedlibrary
 winbase.LogonUserA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LogonUserExA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LookupAccountNameA	lpAccountName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1125,6 +1194,7 @@ winbase.LookupPrivilegeNameA	lpSystemName	lends	A	https://learn.microsoft.com/en
 winbase.LookupPrivilegeValueA	lpName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.MoveFileTransactedA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.MoveFileWithProgressA	lpExistingFileName,lpNewFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.ObjectOpenAuditAlarmA	ObjectName,ObjectTypeName,SubsystemName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-objectopenauditalarma
 winbase.OpenBackupEventLogA	lpFileName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.OpenEventLogA	lpSourceName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.OpenFile	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
@@ -1139,18 +1209,24 @@ winbase.RegisterEventSourceA	lpSourceName,lpUNCServerName	lends	A	https://learn.
 winbase.RemoveDirectoryTransactedA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.ReplaceFileA	lpBackupFileName,lpReplacedFileName,lpReplacementFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.ReportEventA	lpRawData	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winbase.SetCommConfig	lpCC	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setcommconfig
 winbase.SetDefaultCommConfigA	lpszName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetDefaultCommConfigA	lpCC	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setdefaultcommconfiga
 winbase.SetDllDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetEnvironmentStringsA	NewEnvironment	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetFileAttributesTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetFileSecurityA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetFileShortNameA	lpShortName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetFirmwareEnvironmentVariableA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFirmwareEnvironmentVariableA	pValue	lends	P: the firmware	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setfirmwareenvironmentvariablea
 winbase.SetFirmwareEnvironmentVariableExA	lpGuid,lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.SetFirmwareEnvironmentVariableExA	pValue	lends	P: the firmware	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setfirmwareenvironmentvariableexa
 winbase.SetVolumeLabelA	lpRootPathName,lpVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetVolumeMountPointA	lpszVolumeMountPoint,lpszVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.UpdateResourceA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.UpdateResourceA	lpData	silent	its page: it "contributes to an internal list", and it does not say whether of the bytes or of where they are	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-updateresourcea
 winbase.WaitNamedPipeA	lpNamedPipeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.WinExec	lpCmdLine	lends	P: another process	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-winexec
 winbase.WritePrivateProfileSectionA	lpAppName,lpFileName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.WritePrivateProfileStringA	lpAppName,lpFileName,lpKeyName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.WriteProfileSectionA	lpAppName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1237,7 +1313,13 @@ winefs.DuplicateEncryptionInfoFile	DstFileName,SrcFileName	lends	P: files	https:
 winefs.EncryptionDisable	DirPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 winevt.EvtArchiveExportedLog	LogFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
 winevt.EvtClearLog	ChannelPath,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winevt.EvtCreateBookmark	BookmarkXml	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtcreatebookmark
 winevt.EvtExportLog	Path,Query,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
+winevt.EvtOpenChannelConfig	ChannelPath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtopenchannelconfig
+winevt.EvtOpenLog	Path	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtopenlog
+winevt.EvtOpenPublisherMetadata	LogFilePath,PublisherId	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtopenpublishermetadata
+winevt.EvtQuery	Path,Query	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtquery
+winevt.EvtSubscribe	ChannelPath,Query	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtsubscribe
 wingdi.AddFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.AddFontResourceExW	name	silent	a private font is the process's, and the page does not say its file's name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourceexw
 wingdi.AnimatePalette	ppe	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-animatepalette
@@ -1309,11 +1391,13 @@ wingdi.UpdateICMRegKeyA	lpszCMID,lpszFileName	lends	A	https://learn.microsoft.co
 wingdi.UpdateICMRegKeyW	lpszCMID,lpszFileName	lends	P: the color profiles installed in the system	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-updateicmregkeyw
 winhttp.WinHttpAddRequestHeaders	lpszHeaders	lends	page: copies the headers	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpaddrequestheaders
 winhttp.WinHttpConnect	pswzServerName	silent	the handle needs the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpconnect
+winhttp.WinHttpConnectionDeleteProxyInfo	pwszConnectionName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpconnectiondeleteproxyinfo
 winhttp.WinHttpOpen	pszAgentW,pszProxyBypassW,pszProxyW	silent	the session uses them later, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen
 winhttp.WinHttpOpenRequest	pwszObjectName,pwszReferrer,pwszVerb,pwszVersion	silent	the page says it stores the specified parameters in the handle, and not whether that is the text or its address	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopenrequest
 winhttp.WinHttpQueryHeaders	pwszName	lends	C: looks up	-
 winhttp.WinHttpReadData	lpBuffer	keeps until the read completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreaddata
 winhttp.WinHttpSendRequest	lpOptional	keeps until WinHttpReceiveResponse or WinHttpCloseHandle	the data must be there until the response is received	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsendrequest
+winhttp.WinHttpSetCredentials	pwszPassword,pwszUserName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsetcredentials
 winhttp.WinHttpTimeToSystemTime	pwszTime	lends	C: converts a text	-
 winhttp.WinHttpWebSocketClose	pvReason	silent	a session may be asynchronous, and the page does not say when the reason has been read	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwebsocketclose
 winhttp.WinHttpWebSocketShutdown	pvReason	silent	a session may be asynchronous, and the page does not say when the reason has been read	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwebsocketshutdown
@@ -1354,6 +1438,7 @@ winldap.ldap_escape_filter_element	sourceFilterElement	lends	C: converts a text	
 winldap.ldap_escape_filter_elementA	sourceFilterElement	lends	C: converts a text	-
 winnetwk.WNetAddConnection2A	lpPassword,lpUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnetwk.WNetAddConnection3A	lpPassword,lpUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnetwk.WNetAddConnection4A	lpUseOptions,pAuthBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winnetwk/nf-winnetwk-wnetaddconnection4a
 winnetwk.WNetAddConnectionA	lpLocalName,lpPassword,lpRemoteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnetwk.WNetCancelConnection2A	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnetwk.WNetCancelConnectionA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1432,6 +1517,7 @@ winsafer.SaferRecordEventLogEntry	szTargetPath	lends	P: the event log: it "saves
 winsafer.SaferiIsExecutableFileType	szFullPathname	lends	C: makes a path or reads one	-
 winscard.SCardAddReaderToGroupA	szGroupName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardConnectA	szReader	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardControl	lpInBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardcontrol
 winscard.SCardForgetCardTypeA	szCardName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardForgetReaderA	szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardForgetReaderGroupA	szGroupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1445,12 +1531,15 @@ winscard.SCardIntroduceReaderGroupA	szGroupName	lends	A	https://learn.microsoft.
 winscard.SCardListInterfacesA	szCard	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardListReadersWithDeviceInstanceIdA	szDeviceInstanceId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardRemoveReaderFromGroupA	szGroupName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardSetAttrib	pbAttr	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardsetattrib
 winscard.SCardSetCardTypeProviderNameA	szCardName,szProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardTransmit	pbSendBuffer	lends	page: the card's answer to it is the call's answer	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardtransmit
 winscard.SCardWriteCacheA	LookupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winscard.SCardWriteCacheA	Data	lends	P: "the global cache maintained by the Smart Card Resource Manager"	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardwritecachea
 winsock2.WSAAddressToStringA	lpsaAddress	lends	C: reads an address's text or writes it	-
 winsock2.WSAConnect	name	silent	only of a blocking socket does the page say it is done at the answer	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsaconnect
 winsock2.WSAConnectByNameA	nodename,servicename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsock2.WSAIoctl	lpvInBuffer	silent	it may be told to answer before it is done	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsaioctl
 winsock2.WSASend	lpBuffers	keeps until the send completes	overlapped: valid for the whole send	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasend
 winsock2.WSAStringToAddressA	AddressString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winsock2.bind	name	lends	page: once bound, the address is no longer needed	https://learn.microsoft.com/en-us/windows/win32/winsock/binding-a-socket
@@ -1467,6 +1556,7 @@ winsvc.OpenSCManagerA	lpDatabaseName,lpMachineName	lends	A	https://learn.microso
 winternl.NtSetInformationKey	KeySetInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
 winternl.NtSetInformationThread	ThreadInformation	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
 winternl.RtlUnicodeToMultiByteSize	UnicodeString	lends	C: converts a text	-
+winusb.WinUsb_SetPipePolicy	Value	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winusb/nf-winusb-winusb_setpipepolicy
 winusb.WinUsb_WritePipe	Buffer	lends	page: without an OVERLAPPED, which no program can give, it is synchronous	https://learn.microsoft.com/en-us/windows/win32/api/winusb/nf-winusb-winusb_writepipe
 winuser.AppendMenuA	t	before	claimed by hand before this file, its reason not looked for again	-
 winuser.ChangeDisplaySettingsExA	lpszDeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1537,6 +1627,7 @@ winver.VerFindFileA	szAppDir,szFileName,szWinDir	lends	A	https://learn.microsoft
 winver.VerInstallFileA	szCurDir,szDestDir,szDestFileName,szSrcDir,szSrcFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wlanapi.WlanDeleteProfile	strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
 wlanapi.WlanDeviceServiceCommand	pInBuffer	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
+wlanapi.WlanGetProfile	strProfileName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofile
 wlanapi.WlanHostedNetworkSetProperty	pvData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
 wlanapi.WlanHostedNetworkSetSecondaryKey	pucKeyData	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
 wlanapi.WlanIhvControl	pInBuffer	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
@@ -1554,6 +1645,8 @@ wldp.WldpGetApplicationSettingBoolean	id,setting	lends	C: looks up	-
 wldp.WldpGetApplicationSettingStringList	id,setting	lends	C: looks up	-
 wldp.WldpGetApplicationSettingStringSet	id,setting	lends	C: looks up	-
 wofapi.WofIsExternalFile	FilePath	lends	C: makes a path or reads one	-
+wofapi.WofSetFileDataLocation	ExternalFileInfo	lends	P: the file	https://learn.microsoft.com/en-us/windows/win32/api/wofapi/nf-wofapi-wofsetfiledatalocation
+wofapi.WofWimAddEntry	VolumeName,WimPath	lends	P: a volume	https://learn.microsoft.com/en-us/windows/win32/api/wofapi/nf-wofapi-wofwimaddentry
 ws2spi.WSCGetApplicationCategory	Extra,Path	lends	C: looks up	-
 ws2tcpip.GetAddrInfoW	name,service	lends	C: looks up	-
 ws2tcpip.GetNameInfoW	pSockaddr	lends	C: reads an address's text or writes it	-
@@ -1568,4 +1661,5 @@ wtsapi32.WTSSendMessageA	pMessage,pTitle	lends	A	https://learn.microsoft.com/en-
 wtsapi32.WTSSetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSSetUserConfigA	pBuffer,pServerName,pUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSStartRemoteControlSessionA	pTargetServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSVirtualChannelOpen	pVirtualName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/nf-wtsapi32-wtsvirtualchannelopen
 wtsapi32.WTSVirtualChannelWrite	Buffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/nf-wtsapi32-wtsvirtualchannelwrite

@@ -102,7 +102,7 @@ export fn main() { (n, r) = h(3); io.print_int(n) }
 	)
 	logicAsk(t, []logicCase{
 		{"a definition's own", own, ""},
-		{"one more where it is 'ok", strings.Replace(own, "(k, result", "(0, result", 1), "the body does not establish its `ensure`, n <= k && (r == result.'ok(()) ⇒ n == k)"},
+		{"one more where it is 'ok", strings.Replace(own, "(k, result", "(0, result", 1), "the body does not establish its `ensure`, r == result.'ok(()) ⇒ n == k"},
 		{"of an Option, under a ∀ too", some, ""},
 		{"of an Option, false", strings.Replace(some, "k > 3 ⇒ r", "k > 2 ⇒ r", 1), "does not establish"},
 		{"the host's, relied on", hosts, ""},

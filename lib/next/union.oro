@@ -1,0 +1,120 @@
+// union: WHICH THINGS ARE CONNECTED, as pairs of them are joined.
+//
+//   use next/union
+//   union.with(300, fn(net) {              things 0 to 299, each by itself
+//       new = net.join(a, b)               a and b connected, and all that either was connected to; whether they were not before
+//       net.find(a) == net.find(b)         whether they are connected: find gives the least thing a is connected to
+//   })
+//
+// WHAT IT IS. Each thing is linked to one no greater, and the end of its links is the least of its class. `join` links the greater end to
+// the lesser. `find` halves the way it goes, so that later ones are short (Tarjan, 1975; Tarjan and van Leeuwen, 1984, for halving): with
+// links by the number of a thing, and not by the size of its class, n joins and finds take at most as n · log n, and one number a thing
+// is all it holds.
+//
+// A loop that uses it says `net.ok()` in its invariant. There it is proven that find changes nobody's class and that join connects
+// the two and what they were connected to, and nothing else (`exactly`).
+
+// ---- what a table of links says ---------------------------------------------
+
+// The least thing of x's class: where the links from x lead.
+pub fn root(p ∈ Array(Int), x ∈ Nat) (Int) { if 0 <= p[x] && p[x] < x { root(p, p[x]) } else { x } }
+
+// Every link leads to a thing no greater, the least of a class to itself.
+pub fn ok(p) { ∀ x ∈ 0..len(p) - 1 : 0 <= p[x] && p[x] <= x }
+
+// The least thing of a's class. The way there is halved: each second thing met is linked past the next.
+pub fn find(p ∈ Array(Int) inout, a ∈ Nat) (r ∈ Nat)
+    where ok(p) && a < len(p)
+    ensure ok(p') && (∀ x ∈ 0..len(p) - 1 : root(p', x) == root(p, x)) && r == root(p, a) && r <= a && p'[r] == r && (∀ x ∈ 0..len(p) - 1 : p[x] == x ⇒ p'[x] == x)
+{
+    was = alloc(array { p[k] : k ∈ 0..len(p) - 1 })
+    assert alike(was, p, len(p))
+    loop x = a invariant 0 <= x && x <= a && ok(p) && (∀ y ∈ 0..len(p) - 1 : root(p, y) == root(was, y)) && root(p, x) == root(was, a) &&
+        (∀ y ∈ 0..len(p) - 1 : was[y] == y ⇒ p[y] == y) {
+        p[x] < x -> { if p[p[x]] < p[x] { halve(p, x); again(p[x]) } else { p[x] } }
+        else -> x
+    }
+}
+
+// a's class and b's made one. Whether they were two.
+pub fn join(p ∈ Array(Int) inout, a ∈ Nat, b ∈ Nat) (new ∈ Bool)
+    where ok(p) && a < len(p) && b < len(p)
+    ensure ok(p') && (new ⇔ root(p, a) != root(p, b)) && (∀ x ∈ 0..len(p) - 1 : root(p', x) == made_one(root(p, x), root(p, a), root(p, b)))
+{
+    u = find(p, a)
+    v = find(p, b)
+    tie(p, u, v)
+}
+
+// what z is once u and v are one: the lesser of them where it is either
+pub fn made_one(z, u, v) { if z == u && v < u { v } else if z == v && u < v { u } else { z } }
+
+// two ends made one
+fn tie(p ∈ Array(Int) inout, u ∈ Nat, v ∈ Nat) (new ∈ Bool)
+    where ok(p) && u < len(p) && v < len(p) && p[u] == u && p[v] == v
+    ensure ok(p') && (new ⇔ u != v) && (∀ x ∈ 0..len(p) - 1 : root(p', x) == made_one(root(p, x), u, v))
+{
+    if u < v { link(p, v, u); true } else if v < u { link(p, u, v); true } else { false }
+}
+
+// WHAT join DOES, SAID OF ANY TWO THINGS, z and w being the least of their classes before it and u and v those of the two joined: they are
+// of one class after it where they were before, or where each was of one of the two. So the classes are the least that has the
+// pairs joined: it holds each pair, and nothing is of one class but by a chain of them.
+pub fn exactly(z ∈ Int, w ∈ Int, u ∈ Int, v ∈ Int) ()
+    ensure made_one(z, u, v) == made_one(w, u, v) ⇔ z == w || (z == u || z == v) && (w == u || w == v) { }
+
+// The classes as a thing, of n things each by itself.
+pub fn with(n ∈ Nat, use_it) {
+    var p := array { x : x ∈ 0..n - 1 }
+    use_it(record {
+        find : fn(a) { find(p, a) },
+        join : fn(a, b) { join(p, a, b) },
+        ok : fn() { len(p) == n && ok(p) },
+        root : fn(x) { root(p, x) }
+    })
+}
+
+// ---- why the classes are what is said ----------------------------------------
+
+// Something linked past the thing it was linked to.
+fn halve(p ∈ Array(Int) inout, x ∈ Nat) () where ok(p) && x < len(p) && p[x] < x
+    ensure ok(p') && p'[x] < x && p'[x] == p[p[x]] && (∀ y ∈ 0..len(p) - 1 : root(p', y) == root(p, y)) && root(p', p'[x]) == root(p, x) &&
+        (∀ y ∈ 0..len(p) - 1 : p[y] == y ⇒ p'[y] == y)
+{
+    was = alloc(array { p[k] : k ∈ 0..len(p) - 1 })
+    assert alike(was, p, len(p))
+    p[x] := p[p[x]]
+    assert halved(was, p, x, len(p))
+    ()
+}
+fn halved(p ∈ Array(Int), q ∈ Array(Int), x ∈ Nat, n ∈ Nat) ()
+    where n <= len(p) && len(q) == len(p) && x < len(p) && ok(p) && p[x] < x && q[x] == p[p[x]] && (∀ k ∈ 0..len(p) - 1 : k != x ⇒ q[k] == p[k])
+    ensure ∀ y ∈ 0..n - 1 : root(q, y) == root(p, y)
+{
+    if n > 0 { assert halved(p, q, x, n - 1) }
+}
+
+// The end h linked to a lesser one.
+fn link(p ∈ Array(Int) inout, h ∈ Nat, l ∈ Nat) () where ok(p) && l < h && h < len(p) && p[h] == h && p[l] == l
+    ensure ok(p') && (∀ y ∈ 0..len(p) - 1 : root(p', y) == (if root(p, y) == h { l } else { root(p, y) }))
+{
+    was = alloc(array { p[k] : k ∈ 0..len(p) - 1 })
+    assert alike(was, p, len(p))
+    p[h] := l
+    assert linked(was, p, h, l, len(p))
+    ()
+}
+fn linked(p ∈ Array(Int), q ∈ Array(Int), h ∈ Nat, l ∈ Nat, n ∈ Nat) ()
+    where n <= len(p) && len(q) == len(p) && l < h && h < len(p) && ok(p) && p[h] == h && p[l] == l && q[h] == l && (∀ k ∈ 0..len(p) - 1 : k != h ⇒ q[k] == p[k])
+    ensure ∀ y ∈ 0..n - 1 : root(q, y) == (if root(p, y) == h { l } else { root(p, y) })
+{
+    if n > 0 { assert linked(p, q, h, l, n - 1) }
+}
+
+// tables of the same links have the same ends
+fn alike(p ∈ Array(Int), q ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(p) && len(q) == len(p) && ok(p) && (∀ k ∈ 0..len(p) - 1 : q[k] == p[k])
+    ensure ∀ y ∈ 0..n - 1 : root(q, y) == root(p, y)
+{
+    if n > 0 { assert alike(p, q, n - 1) }
+}

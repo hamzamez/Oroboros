@@ -1,0 +1,16 @@
+// schedule FILE: sched.oro's plan of the jobs in a file.
+//
+//   oro run examples/containers/schedule.oro -- examples/containers/jobs.txt
+use sched
+use os
+use io
+use result
+export fn main() () {
+    args = os.Args()
+    if len(args) < 2 { ignore(io.print_line("a file is given")) } else {
+        case os.ReadFile(args[1]) {
+            result.'ok(b) -> ignore(io.print_line(sched.plan(b)))
+            result.'err(_) -> ignore(io.print_line("the file cannot be read"))
+        }
+    }
+}

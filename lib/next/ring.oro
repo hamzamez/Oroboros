@@ -1,0 +1,53 @@
+// ring: A QUEUE IN A TABLE. What is put in first is taken first, and the places of those taken are used again.
+//
+//   use next/ring
+//   ring.with(8, fn(waiting) {          room for 8 whole numbers
+//       waiting.put(x)                  where waiting.size() < 8
+//       x = waiting.take()              the first of them, which is then no more in it, where waiting.size() > 0
+//       waiting.nth(k)                  the one k places behind the first
+//   })
+//
+// A put into a full queue is refused by the compiler unless the program asked whether there is room, and what it does where there is
+// none is the program's to say. Both take the same time however many there are.
+//
+// A loop that uses the queue says `waiting.ok()` in its invariant. There it is proven that `put` leaves the others where they were
+// and is itself behind them, and that `take` gives nth(0) and what was nth(k + 1) is nth(k): the order of a queue, which is all of it.
+
+// Where the k-th of a queue is whose first is at `head`, in a table of cap places.
+pub fn at(head, k, cap) { if head + k < cap { head + k } else { head + k - cap } }
+
+// x behind the others.
+pub fn put(items ∈ Array(Int) inout, head ∈ Nat, n ∈ Nat inout, x ∈ Int) ()
+    where head < len(items) && n < len(items)
+    ensure n' == n + 1 && items'[at(head, n, len(items))] == x &&
+        (∀ k ∈ 0..n - 1 : items'[at(head, k, len(items))] == items[at(head, k, len(items))])
+{
+    items[at(head, n, len(items))] := x
+    n := n + 1
+}
+
+// The first of them, which is then no more in it.
+pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ Int)
+    where head < len(items) && 0 < n && n <= len(items)
+    ensure n' == n - 1 && head' < len(items) && x == items[head] &&
+        (∀ k ∈ 0..n - 2 : at(head', k, len(items)) == at(head, k + 1, len(items)))
+{
+    x = items[head]
+    head := at(head, 1, len(items))
+    n := n - 1
+    x
+}
+
+// A queue of its own, room for cap, for as long as use_it runs.
+pub fn with(cap ∈ Nat, use_it) {
+    var items := array { 0 : _ ∈ 0..cap - 1 }
+    var head := 0
+    var n := 0
+    use_it(record {
+        put : fn(x) { put(items, head, n, x) },
+        take : fn() { take(items, head, n) },
+        size : fn() { n },
+        nth : fn(k) { items[at(head, k, cap)] },
+        ok : fn() { len(items) == cap && 0 <= head && head < cap && 0 <= n && n <= cap }
+    })
+}

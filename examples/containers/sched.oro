@@ -1,0 +1,146 @@
+// sched: WHO RUNS WHEN, of jobs that come at their times, have ranks, take a while, and may wait for others, on a few workers.
+//
+// The first line of the text is how many workers there are. Each line after it is a job:
+//
+//   NAME ARRIVES RANK TAKES [NAME of a job before it, that it waits for] ...
+//
+// Whenever a worker is free, the job that starts is of those that came and wait for nothing the one of the lowest rank, of one rank the
+// first to come. A job that started is not stopped (Graham's list scheduling, 1966, in time).
+//
+// Two heaps: the jobs that may start, by rank, and those that run, by their end. A job may start when it came and every job it waits
+// for ended, counted down (Kahn, 1962). It waits for lines before its own, so no two wait for each other and every job starts.
+//
+// It prints nothing and reads no file, so it is the same on every target: schedule.oro gives it a file on Go and Windows, and a page
+// calls plan with the bytes of a text.
+use next/heap
+use sort
+use order
+
+most = 1000       // jobs at most
+never = 2^42      // later than 1000 jobs of the longest end, and never * most is a whole number in a browser too
+links = 4000      // "waits for" at most
+
+// by a, where a says nothing by b, and then by c
+fn in_turn(a, b, c) { if a != 0 { a } else if b != 0 { b } else { c } }
+
+pub export fn plan(text ∈ Array(0..255)) (String) {
+    // what the lines say, job by job
+    var from := array { 0 : _ ∈ 0..most - 1 }
+    var size := array { 0 : _ ∈ 0..most - 1 }
+    var arrives := array { 0 : _ ∈ 0..most - 1 }
+    var rank := array { 0 : _ ∈ 0..most - 1 }
+    var takes := array { 0 : _ ∈ 0..most - 1 }
+    // how much each job waits for: its arrival, and each job it is after
+    var waits := array { 0 : _ ∈ 0..most - 1 }
+    // the jobs after job j are after[first[j]], and so on by next
+    var first := array { 0 - 1 : _ ∈ 0..most - 1 }
+    var next := array { 0 - 1 : _ ∈ 0..links - 1 }
+    var after := array { 0 : _ ∈ 0..links - 1 }
+
+    (at, w0) = number(text, 0)
+    workers = if w0 >= 1 && w0 <= 64 { w0 } else { abandon("sched: the first line is how many workers there are, 1 to 64") }
+    (n, _) = loop i = next_line(text, at), n = 0, e = 0 {
+        i >= len(text) -> (n, e)
+        else -> {
+            (lo, hi) = word(text, i)
+            if hi <= lo { again(next_line(text, hi), n, e) } else if n >= most { abandon("sched: more than 1000 jobs") } else {
+                from[n] := lo
+                size[n] := hi - lo
+                (p, a) = number(text, hi)
+                (q, r) = number(text, p)
+                (s, t) = number(text, q)
+                arrives[n] := a
+                rank[n] := r
+                takes[n] := t
+                (e, w) = loop i = s, e = e, w = 1 {
+                    (lo, hi) = word(text, i)
+                    if hi <= lo { (e, w) } else if e >= links { abandon("sched: too many jobs wait for others") } else {
+                        j = named(text, lo, hi, from, size, n)
+                        after[e] := n
+                        next[e] := first[j]
+                        first[j] := e
+                        again(hi, e + 1, w + 1)
+                    }
+                }
+                waits[n] := w
+                again(next_line(text, s), n + 1, e)
+            }
+        }
+    }
+    // the jobs by arrival
+    come = sort.places(array { arrives[j] : j ∈ 0..n - 1 }, fn(x, y) { x - y })
+    // those that wait for nothing and no worker, the lowest rank first, of one rank the first to arrive, then the first written
+    before = fn(x, y) { in_turn(rank[x] - rank[y], arrives[x] - arrives[y], x - y) }
+    heap.with(most, most, before, fn(ready) {
+        // those that run, each its end and its number in one: the first to end is least
+        heap.with(workers, never * most, fn(x, y) { x - y }, fn(running) {
+            // one thing less for job f to wait for
+            less = fn(f) {
+                if f >= most || waits[f] <= 0 || ready.size() >= most { abandon("sched: a job is ready twice") } else {
+                    waits[f] := waits[f] - 1
+                    if waits[f] == 0 { ready.push(f) } else { () }
+                }
+            }
+            // now; the jobs that came, a; those that did not end, left; and the one after the last to end, e
+            loop now = 0, a = 0, left = n, e = 0 - 1, s = ""
+                invariant ready.ok() && running.ok() && 0 <= a && 0 <= now && now < never
+            {
+                e >= 0 && e < links -> {
+                    less(after[e])
+                    again(now, a, left, next[e], s)
+                }
+                left <= 0 -> s ++ "all done at " ++ decimal(now) ++ "\n"
+                running.size() > 0 && running.least() / most <= now -> { j = running.pop() mod most; again(now, a, left - 1, first[j], s) }
+                a < len(come) && arrives[come[a]] <= now -> {
+                    less(come[a])
+                    again(now, a + 1, left, e, s)
+                }
+                ready.size() > 0 && running.size() < workers -> {
+                    j = ready.pop()
+                    done = now + takes[j]
+                    if done < never { running.push(done * most + j) } else { abandon("sched: the jobs end too late to count") }
+                    again(now, a, left, e, s ++ name(text, from[j], size[j]) ++ " " ++ decimal(now) ++ " to " ++ decimal(done) ++ "\n")
+                }
+                else -> {
+                    // the time goes on to the next arrival or end
+                    end = if running.size() > 0 { running.least() / most } else { never }
+                    t = if a < len(come) && arrives[come[a]] < end { arrives[come[a]] } else { end }
+                    if t < never { again(t, a, left, e, s) } else { abandon("sched: a job that cannot start") }
+                }
+            }
+        })
+    })
+}
+
+// a job's name, its letters below 128
+fn name(text ∈ Array(0..255), a ∈ Nat, n ∈ Nat) (String) { ascii(array { if a + k < len(text) { text[a + k] mod 128 } else { 63 } : k ∈ 0..n - 1 }, 0, n) }
+
+// where the line after the one i is on begins
+fn next_line(text, i ∈ Nat) (r ∈ Nat) { loop i = i { i >= len(text) -> i; text[i] == 10 -> i + 1; else -> again(i + 1) } }
+
+// the next word of the line, from lo to before hi: none where hi is lo
+fn word(text ∈ Array(0..255), i ∈ Nat) (lo ∈ Nat, hi ∈ Nat) {
+    lo = loop i = i { i < len(text) && (text[i] == 32 || text[i] == 9 || text[i] == 13) -> again(i + 1); else -> i }
+    (lo, loop j = lo { j < len(text) && text[j] > 32 -> again(j + 1); else -> j })
+}
+
+// the next word of the line, a number, and where it ends
+fn number(text ∈ Array(0..255), i ∈ Nat) (end ∈ Nat, v ∈ 0..999999999) {
+    (lo, hi) = word(text, i)
+    if hi <= lo || hi > lo + 9 { abandon("sched: a line is NAME ARRIVES RANK TAKES and what it waits for") } else {
+        (hi, loop j = lo, v = 0 {
+            j < hi && j < len(text) -> { d = text[j]; if d >= 48 && d <= 57 && v < 100000000 { again(j + 1, v * 10 + (d - 48)) } else { abandon("sched: not a number") } }
+            else -> v
+        })
+    }
+}
+
+// the job of that name, of those before
+fn named(text, lo, hi, from, size, n) {
+    loop j = 0 {
+        j >= n || j >= most -> abandon("sched: a job waits for one that no line before it names")
+        size[j] == hi - lo && same(text, from[j], lo, hi - lo) -> j
+        else -> again(j + 1)
+    }
+}
+fn same(text, a, b, n) { loop k = 0 { k >= n -> true; a + k < len(text) && b + k < len(text) && text[a + k] == text[b + k] -> again(k + 1); else -> false } }

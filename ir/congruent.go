@@ -169,7 +169,9 @@ func (c *canon) constant(v V) string {
 	return ""
 }
 
-func (c *canon) written(s *Stmt) bool { return s != nil && s.Op == OArray && !PlantClaimsOperandsWritten }
+func (c *canon) written(s *Stmt) bool {
+	return s != nil && s.Op == OArray && !PlantClaimsOperandsWritten
+}
 
 func (c *canon) stmt(s *Stmt) {
 	if c.idle(s) || c.written(s) || len(s.Res) == 1 && c.constant(s.Res[0]) != "" {

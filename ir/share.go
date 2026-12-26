@@ -89,11 +89,16 @@ func (c *relCtx) owedShares() []put {
 	// A TABLE WHOSE OWN WORDS ARE MOVED ABOUT IN IT, `t[i] := t[j]`, a sort's, is left as it is: a share at each move and an end at each store would be two searches of the count for what changes no owner. Its
 	// words were not given back before either.
 	sent := c.wordsSent(find)
+	for _, st := range stored { // one that outlives who lent it a word likewise
+		if c.holdsPast(st) {
+			sent[find(c.rootOf(st.via))] = true
+		}
+	}
 	if !PlantSortShares {
 		for _, st := range stored {
 			cls := find(c.rootOf(st.via))
 			if sent[cls] {
-				continue // a message's table owns every word in it, so those moved about in it are shared
+				continue // such a table owns every word in it, so those moved about in it are shared
 			}
 			came := c.cameFrom(st.a)
 			for _, e := range c.elemRead {
@@ -196,18 +201,39 @@ func (c *relCtx) outlivers() map[V]bool {
 	}
 	for b, owners := range c.borrowOf {
 		for _, w := range c.onward(b)[1:] {
-			for _, o := range owners {
-				if d := c.def[o]; d.r != nil && c.def[w].r != nil {
-					at := c.chain(c.def[w])
-					if k := depth(at, d.r); k < 0 || at[k].i < d.i { // made elsewhere, or before the owner: a loop's variable
-						is[w] = true
-					}
-				}
+			if slices.ContainsFunc(owners, func(o V) bool { return c.thereBefore(w, o) }) {
+				is[w] = true
 			}
 		}
 	}
 	return is
 }
+
+// thereBefore is whether w is there where o is not yet: made elsewhere, or before it, a loop's variable.
+func (c *relCtx) thereBefore(w, o V) bool {
+	d := c.def[o]
+	if d.r == nil || c.def[w].r == nil {
+		return false
+	}
+	at := c.chain(c.def[w])
+	k := depth(at, d.r)
+	return k < 0 || at[k].i < d.i
+}
+
+// AND SO DOES A TABLE THAT OUTLIVES WHO LENDS IT A WORD: `names[i] := p[1]`, p a round's own table and names the loop's. With no word made here put in it, names was one that owes nobody anything, and read
+// after the loop it read what p had given back (W11, text-out-of-a-table-in-a-loop). holdsPast is whether st's table, by any name it has from there on, is there where who lent it the word is not.
+func (c *relCtx) holdsPast(st storedAt) bool {
+	owners := c.borrowOf[st.a]
+	if len(owners) == 0 || PlantPutPastItsOwner {
+		return false
+	}
+	return slices.ContainsFunc(c.onward(st.via), func(w V) bool {
+		return slices.ContainsFunc(owners, func(o V) bool { return c.thereBefore(w, o) })
+	})
+}
+
+// PlantPutPastItsOwner gives a table that outlives its words' owner none of them, as before (TestATableKeepsAWordOfARoundsTable: W11 refuses the program).
+var PlantPutPastItsOwner bool
 
 // PlantOutlivedUnshared gives such a join no share, as before (TestAWordOutlivesItsTable: W11 refuses the program).
 var PlantOutlivedUnshared bool

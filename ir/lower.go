@@ -2,7 +2,9 @@ package ir
 
 import (
 	"fmt"
+	"maps"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -627,10 +629,27 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 	if err != nil || !changed {
 		return changed, err
 	}
+	// BY THE VALUE, whatever an arm calls it: after `s == x || t == x` an arm says of x that it is not s, and of what it then calls x that it is not t. By the operand's name the second stayed, a fact of
+	// no comparison, and the program was refused (W6, two-equalities-of-texts). PlantDiagonalFactByName.
+	of := map[V]V{}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			of[pi.V] = pi.Of
+		}
+	})
+	value := func(v V) V {
+		for u, ok := of[v]; ok && !PlantDiagonalFactByName; u, ok = of[v] {
+			v = u
+		}
+		return v
+	}
+	for _, v := range slices.Collect(maps.Keys(gone)) {
+		gone[value(v)] = true
+	}
 	f.Walk(func(r *Region) {
 		out := r.Pis[:0]
 		for _, pi := range r.Pis {
-			if gone[pi.Of] || gone[pi.Other] {
+			if (!pi.Len || PlantDiagonalFactByName) && (gone[value(pi.Of)] || gone[value(pi.Other)]) { // a length's is of an integer comparison
 				ren[pi.V] = pi.Of
 				continue
 			}
@@ -641,6 +660,9 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 	f.rename(ren)
 	return true, nil
 }
+
+// PlantDiagonalFactByName drops what an arm says of a compared value by the name the comparison had for it, as before (TestTwoTextsAreComparedWithOne).
+var PlantDiagonalFactByName bool
 
 // PlantHostDiagonalUnread leaves `==` at a host's set of its own the integer equality, as before: IR_P then does not verify, a
 // `go.bytestring` flowing into (eq …) (TestAHostSetsDiagonalIsTheTargets).

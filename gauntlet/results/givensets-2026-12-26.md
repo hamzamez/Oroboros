@@ -35,6 +35,6 @@ asked and its grid is not. In [not-built.md](../../docs/decisions/not-built.md).
 ## Paid and bought
 
 - **Bought**: eleven forms of a false claim refused.
-- **Emitted text, refusals of the corpus**: COMPARED.
-- **Compiler**: LINES. **Language**: none; a program refused by it said something false in its header.
+- **Emitted text, refusals of the corpus**: the same for every program on Go (399), windows (299) and the browser (250), and the others refused by both; the JVM not compared.
+- **Compiler**: 147 lines, half of them comments and faults. **Language**: none; a program refused by it said something false in its header.
 - **Compile time**: not measured.

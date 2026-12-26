@@ -1,5 +1,15 @@
 // ℤ's OWN FUNCTIONS, BY THEIR PATH (ADR 0235).
 //
+//   use int
+//   int.decimal(n)             n in base ten, as text
+//   int.abs(n)                 n without its sign
+//   int.gcd(a, b)              the greatest number that divides a and b
+//   int.lcm(a, b)              the least that both divide
+//   (g, s, t) = int.bezout(a, b)       and a · s + b · t = g, their gcd
+//   int.root(n)                the greatest number whose square is not above n
+//
+// What a power is, x ^ n, the language says. All but decimal and abs are of naturals: of a number that may be negative give int.abs(n).
+//
 // decimal writes an integer in base 10: "-" and the digits of its magnitude, none of them a leading zero, "0" for 0. It is
 // a bijection of ℤ onto those numerals, so no two integers print alike, and it is defined at every size.
 //
@@ -14,4 +24,133 @@ pub fn decimal(n ∈ Int) (String) { t.numeral(n) }
 // where the name is still the one every module is given
 module text {
     pub fn numeral(n ∈ Int) (String) { decimal(n) }
+}
+
+pub fn abs(n ∈ Int) (r ∈ Nat) ensure (n >= 0 ⇒ r == n) && (n < 0 ⇒ r == -n) { if n < 0 { -n } else { n } }
+
+// ---- what is left of a division ---------------------------------------------
+//
+// d divides n where n / d · d is n: `rest(n, d) == 0`. It is written with the quotient, since that is what a proof knows of a division by a
+// number it is not told.
+
+pub fn rest(n, d) { n - n / d * d }
+
+fn fits(d ∈ 1.., n ∈ Nat, q ∈ Int) () ensure (q <= n / d ⇒ q * d <= n) && (q * d <= n ⇒ q <= n / d) { }
+
+// what is left is below the divisor (Euclid, Elements VII; what a division is)
+pub fn euclid(n ∈ Nat, d ∈ 1..) () ensure 0 <= n / d && 0 <= rest(n, d) && rest(n, d) < d {
+    assert fits(d, n, n / d)
+    assert fits(d, n, n / d + 1)
+}
+
+// and no other number of times leaves so little
+pub fn only(n ∈ Nat, d ∈ 1.., q ∈ Int, r ∈ Nat) () where n == d * q + r && r < d ensure n / d == q && rest(n, d) == r {
+    if q >= 0 { assert fits(d, n, q); assert fits(d, n, q + 1) } else { assert d * (0 - q) >= d }
+}
+
+// what divides x and y divides q · x + y, and y - q · x
+pub fn adds(d ∈ 1.., q ∈ Nat, x ∈ Nat, y ∈ Nat) () where rest(x, d) == 0 && rest(y, d) == 0 ensure rest(q * x + y, d) == 0 {
+    assert q * (x / d * d) == q * x
+    assert only(q * x + y, d, q * (x / d) + y / d, 0)
+}
+pub fn takes(d ∈ 1.., q ∈ Nat, x ∈ Nat, y ∈ Nat) () where rest(x, d) == 0 && rest(y, d) == 0 && q * x <= y ensure rest(y - q * x, d) == 0 {
+    assert q * (x / d * d) == q * x
+    assert only(y - q * x, d, y / d - q * (x / d), 0)
+}
+
+// ---- the greatest common divisor --------------------------------------------
+
+// What divides a and b is what divides a and what b leaves of it: so Euclid's steps change neither, and end at one number and 0.
+pub fn common(a ∈ Nat, b ∈ Nat) (Int) {
+    if a == 0 { b } else if 0 <= rest(b, a) && rest(b, a) < a { common(rest(b, a), a) } else { b }
+}
+pub fn step(a ∈ 1.., b ∈ Nat) () ensure common(a, b) == common(rest(b, a), a) { assert euclid(b, a) }
+
+// common(a, b) divides both; it is 0 of two zeros alone
+pub fn both(a ∈ Nat, b ∈ Nat) ()
+    ensure 0 <= common(a, b) && (common(a, b) == 0 ⇔ a == 0 && b == 0) && (common(a, b) > 0 ⇒ rest(a, common(a, b)) == 0 && rest(b, common(a, b)) == 0)
+{
+    if a > 0 {
+        assert euclid(b, a)
+        assert step(a, b)
+        assert both(rest(b, a), a)
+        assert adds(common(a, b), b / a, a, rest(b, a))
+    } else { if b > 0 { assert only(b, b, 1, 0); assert only(0, b, 0, 0) } }
+}
+
+// and what divides both divides it, which is what makes it the greatest
+pub fn greatest(a ∈ Nat, b ∈ Nat, d ∈ 1..) () where rest(a, d) == 0 && rest(b, d) == 0 ensure rest(common(a, b), d) == 0 {
+    if a > 0 {
+        assert euclid(b, a)
+        assert step(a, b)
+        assert takes(d, b / a, a, b)
+        assert greatest(rest(b, a), a, d)
+    }
+}
+
+pub fn gcd(a ∈ Nat, b ∈ Nat) (r ∈ Nat) ensure r == common(a, b) && (r > 0 ⇒ rest(a, r) == 0 && rest(b, r) == 0) && (r == 0 ⇔ a == 0 && b == 0) {
+    assert both(a, b)
+    loop x = a, y = b invariant 0 <= x && 0 <= y && common(x, y) == common(a, b) {
+        x <= 0 -> y
+        else -> {
+            assert euclid(y, x)
+            assert step(x, y)
+            again(rest(y, x), x)
+        }
+    }
+}
+
+pub fn lcm(a ∈ Nat, b ∈ Nat) (r ∈ Nat) ensure r * common(a, b) == a * b && (a > 0 ⇒ rest(r, a) == 0) && (b > 0 ⇒ rest(r, b) == 0) {
+    g = gcd(a, b)
+    if g == 0 { 0 } else { assert shared(a, b, g); a / g * b }
+}
+fn times_over(a ∈ Nat, q ∈ Int, s ∈ Nat) () where a * q == s ensure a > 0 ⇒ rest(s, a) == 0 { if a > 0 { assert only(s, a, q, 0) } }
+fn shared(a ∈ Nat, b ∈ Nat, g ∈ 1..) () where rest(a, g) == 0 && rest(b, g) == 0
+    ensure a / g * b * g == a * b && a / g * b >= 0 && (a > 0 ⇒ rest(a / g * b, a) == 0) && (b > 0 ⇒ rest(a / g * b, b) == 0)
+{
+    assert euclid(a, g)
+    assert euclid(b, g)
+    assert a / g * g * b == a * b && b / g * g * a == a * b && a / g * g * (b / g) == a * (b / g)
+    assert a / g * b >= 0
+    assert times_over(a, b / g, a / g * b)
+    assert times_over(b, a / g, a / g * b)
+}
+
+// Two numbers s and t with a · s + b · t = gcd(a, b) (Bachet 1624; Bézout 1779): Euclid's steps, done to what x and y are made of as well.
+pub fn bezout(a ∈ Nat, b ∈ Nat) (g ∈ Nat, s ∈ Int, t ∈ Int) ensure g == common(a, b) && a * s + b * t == g {
+    loop x = a, y = b, s = 1, t = 0, u = 0, v = 1
+        invariant 0 <= x && 0 <= y && common(x, y) == common(a, b) && a * s + b * t == x && a * u + b * v == y
+    {
+        x <= 0 -> (y, u, v)
+        else -> {
+            assert euclid(y, x)
+            assert step(x, y)
+            q = y / x
+            again(rest(y, x), x, u - q * s, v - q * t, s, t)
+        }
+    }
+}
+
+// ---- the root ---------------------------------------------------------------
+
+// the mean s of r and n / r, rounded down, is no less than the root: 2 (s + 1) r is above n + r · r, and at most (s + 1)² + r · r
+fn mean(n ∈ Nat, r ∈ 1.., s ∈ Nat) () where s == (r + n / r) / 2 ensure n < (s + 1) * (s + 1) {
+    assert euclid(n, r)
+    assert (s + 1 - r) * (s + 1 - r) >= 0
+    assert (2 * (s + 1) - (r + n / r + 1)) * r >= 0
+}
+
+// Heron's: from a power of two above the root down, each time to the mean of r and n / r, and it stops where that would go no further down.
+pub fn root(n ∈ Nat) (r ∈ Nat) ensure r * r <= n && n < (r + 1) * (r + 1) {
+    above = loop m = n, r = 1 invariant 0 <= m && 1 <= r && n < (m + 1) * (r * r) {
+        m > 0 -> { assert (4 * (m / 4 + 1) - (m + 1)) * (r * r) >= 0; again(m / 4, 2 * r) }
+        else -> r
+    }
+    loop r = above invariant 0 <= r && n < (r + 1) * (r + 1) {
+        r * r <= n -> r
+        else -> {
+            assert mean(n, r, (r + n / r) / 2)
+            again((r + n / r) / 2)
+        }
+    }
 }

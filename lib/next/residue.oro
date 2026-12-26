@@ -1,0 +1,235 @@
+// residue: ARITHMETIC MODULO n, for n below 2^63, in the machine's word; and what it is good for: whether a number is prime, and of which it is made.
+//
+//   use next/residue
+//   residue.plus(a, b, n)   minus   times       a and b in 0..n - 1, and so is the answer
+//   residue.power(a, e, n)                      a · a · … · a, e of them
+//   residue.inverse(a, n)                       the x with a · x = 1, or 0 where there is none
+//   residue.prime(n)                            whether n is prime: decided, not guessed
+//   residue.factors(n)                          the primes n is the product of, in no order
+//
+// WHAT IT IS. The ring ℤ/n: what n leaves of a number, `int.rest(a, n)`. That what is left of a sum or a product depends on what is left of its parts
+// (`first`) is the one law all of it rests on. Each function says which number it answers, and it is proven.
+//
+// A product goes by 126 bits and one division, never by an integer of any size: b · c is below n · n, so its quotient by n is one word.
+use int
+use next/power as p
+
+pub set Word = 0..2^63-1
+
+fn low(v ∈ Nat) (r ∈ Nat) where v < 2^63 ensure r == v { v mod 2^63 }
+
+pub fn plus(a ∈ Word, b ∈ Word, n ∈ 1..2^63-1) (r ∈ Word) where a < n && b < n ensure r < n && r == int.rest(a + b, n) {
+    if a >= n - b { assert int.only(a + b, n, 1, a + b - n); a - (n - b) } else { assert int.only(a + b, n, 0, a + b); a + b }
+}
+// the number that with b gives a
+pub fn minus(a ∈ Word, b ∈ Word, n ∈ 1..2^63-1) (r ∈ Word) where a < n && b < n ensure r < n && int.rest(r + b, n) == a {
+    if a >= b { assert int.only(a, n, 0, a); a - b } else { assert int.only(a + n, n, 1, a); n - (b - a) }
+}
+pub fn times(a ∈ Word, b ∈ Word, n ∈ 1..2^63-1) (r ∈ Word) where a < n && b < n ensure r < n && r == int.rest(a * b, n) {
+    assert a * b >= 0
+    assert int.euclid(a * b, n)
+    int.rest(a * b, n) mod 2^63
+}
+
+// a may be taken for what n leaves of it
+pub fn first(n ∈ 1.., a ∈ Nat, c ∈ Nat) () ensure int.rest(int.rest(a, n) * c, n) == int.rest(a * c, n) {
+    assert int.euclid(a, n)
+    assert int.rest(a, n) * c >= 0
+    assert int.euclid(int.rest(a, n) * c, n)
+    assert int.only(a * c, n, a / n * c + int.rest(a, n) * c / n, int.rest(int.rest(a, n) * c, n))
+}
+
+// ---- a power ----------------------------------------------------------------
+
+// u with k times b, and what n leaves of it each time
+fn upon(k ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) (Int) { if k == 0 { u } else { upon(k - 1, int.rest(u * b, n), b, n) } }
+
+// (u · b) · b is u · (b · b)
+fn grouped(n ∈ 1.., u ∈ Nat, b ∈ Nat) ()
+    ensure int.rest(int.rest(u * b, n) * b, n) == int.rest(u * int.rest(b * b, n), n) && 0 <= int.rest(u * b, n) && 0 <= int.rest(b * b, n) &&
+        0 <= int.rest(u * int.rest(b * b, n), n)
+{
+    assert u * b >= 0
+    assert b * b >= 0
+    assert int.euclid(u * b, n)
+    assert int.euclid(b * b, n)
+    assert first(n, u * b, b)
+    assert first(n, b * b, u)
+    assert u * int.rest(b * b, n) >= 0
+    assert int.euclid(u * int.rest(b * b, n), n)
+}
+// so 2 h of b are h of b · b
+fn halves(h ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () ensure upon(2 * h, u, b, n) == upon(h, u, int.rest(b * b, n), n) {
+    if h > 0 {
+        assert grouped(n, u, b)
+        assert halves(h - 1, int.rest(u * int.rest(b * b, n), n), b, n)
+        assert upon(2 * h, u, b, n) == upon(2 * h - 1, int.rest(u * b, n), b, n)
+        assert upon(2 * h - 1, int.rest(u * b, n), b, n) == upon(2 * h - 2, int.rest(int.rest(u * b, n) * b, n), b, n)
+    }
+}
+// b · b · … · b, k of them, an integer
+pub fn raised(b ∈ Int, k ∈ Nat) (Int) { if k == 0 { 1 } else { raised(b, k - 1) * b } }
+fn positive(b ∈ Nat, k ∈ Nat) () ensure raised(b, k) >= 0 { if k > 0 { assert positive(b, k - 1) } }
+// and `upon` is what n leaves of that
+fn meant(k ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () where u < n ensure upon(k, u, b, n) == int.rest(u * raised(b, k), n) {
+    if k > 0 {
+        assert u * b >= 0
+        assert int.euclid(u * b, n)
+        assert positive(b, k - 1)
+        assert meant(k - 1, int.rest(u * b, n), b, n)
+        assert first(n, u * b, raised(b, k - 1))
+        assert u * b * raised(b, k - 1) == u * raised(b, k)
+    } else { assert int.only(u, n, 0, u) }
+}
+
+pub fn power(a ∈ Word, e ∈ Nat, n ∈ 2..2^63-1) (r ∈ Word) where a < n ensure r < n && r == int.rest(raised(a, e), n) {
+    assert meant(e, 1, a, n)
+    p.by(record {
+        unit : fn() { 1 },
+        op : fn(x, y) { times(x, y, n) },
+        within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n },
+        kept : fn(r, b, k) { upon(k, r, b, n) == upon(e, 1, a, n) },
+        twice : fn(r, b, k) {
+            assert halves(k / 2, r, b, n)
+            assert halves(k / 2, int.rest(r * b, n), b, n)
+            times(b, b, n)
+        }
+    }, a, e)
+}
+
+// ---- an inverse -------------------------------------------------------------
+
+// Euclid's steps on n and a (Knuth, TAOCP vol. 2, algorithm X), with what x and y are of a: x is n's multiple less a · c, y is a · d less n's multiple,
+// where k is 0, and the other way round where it is 1. `found` is what they end at: the loop below is proven to answer it, and `closes`, by
+// induction on it, that it is the inverse.
+fn found(y ∈ Nat, x ∈ Nat, c ∈ Nat, d ∈ Nat, k ∈ Int, n ∈ 1..) (Int) {
+    if y == 0 { if x == 1 { if k == 0 { n - c } else { c } } else { 0 } }
+    else if 0 <= int.rest(x, y) && int.rest(x, y) < y { found(int.rest(x, y), y, d, c + x / y * d, 1 - k, n) } else { 0 }
+}
+// x d + y c = n is kept, so neither passes n
+fn within(n ∈ 1.., x ∈ Nat, y ∈ 1.., c ∈ Nat, d ∈ Nat, k ∈ 0..1) () where x * d + y * c == n
+    ensure int.rest(x, y) * d + y * (c + x / y * d) == n && 0 <= c + x / y * d && c + x / y * d <= n && 0 <= int.rest(x, y) && int.rest(x, y) < y && 
+     found(y, x, c, d, k, n) == found(int.rest(x, y), y, d, c + x / y * d, 1 - k, n)
+{
+    assert int.euclid(x, y)
+    assert x / y * d >= 0
+    assert int.rest(x, y) * d >= 0
+    assert y * (c + x / y * d) >= c + x / y * d
+}
+fn turn(a ∈ Int, n ∈ Int, x ∈ Int, y ∈ Int, q ∈ Int, c ∈ Int, d ∈ Int, i ∈ Int, j ∈ Int, k ∈ Int) () where a * d == n * j + k * y && a * c == n * i - k * x
+    ensure a * (c + q * d) == n * (i + q * j) - k * (x - q * y)
+{
+    assert q * (a * d) == q * (n * j + k * y)
+}
+fn no_part(n ∈ 2.., i ∈ Int) () ensure n * i != 1 { if i >= 1 { assert n * i >= n } else { assert n * (0 - i) >= 0 } }
+fn closes(y ∈ Nat, x ∈ Nat, c ∈ Nat, d ∈ Nat, k ∈ 0..1, n ∈ 2.., a ∈ Nat, i ∈ Int, j ∈ Int) ()
+    where x * d + y * c == n && a * d == n * j + (1 - 2 * k) * y && a * c == n * i - (1 - 2 * k) * x && c <= n && d <= n
+    ensure (int.common(y, x) == 1 ⇒ int.rest(a * found(y, x, c, d, k, n), n) == 1) && (int.common(y, x) != 1 ⇒ found(y, x, c, d, k, n) == 0) &&
+        0 <= found(y, x, c, d, k, n) && found(y, x, c, d, k, n) < n
+{
+    if y > 0 {
+        assert within(n, x, y, c, d, k)
+        assert int.step(y, x)
+        assert turn(a, n, x, y, x / y, c, d, i, j, 1 - 2 * k)
+        assert closes(int.rest(x, y), y, d, c + x / y * d, 1 - k, n, a, j, i + x / y * j)
+    } else { if x == 1 {
+        assert no_part(n, i)
+        assert no_part(n, a - i)
+        if k == 0 { assert a * (n - c) >= 0; assert int.only(a * (n - c), n, a - i, 1) } else { assert a * c >= 0; assert int.only(a * c, n, i, 1) } } }
+}
+pub fn inverse(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Word) where a < n
+    ensure r < n && (int.common(a, n) == 1 ⇒ int.rest(a * r, n) == 1) && (int.common(a, n) != 1 ⇒ r == 0)
+{
+    assert closes(a, n, 0, 1, 0, n, a, 1, 0)
+    loop y = a, x = n, c = 0, d = 1, k = 0
+        invariant 0 <= y && y < n && 0 <= x && x <= n && 0 <= c && c <= n && 0 <= d && d <= n && 0 <= k && k <= 1 &&
+            x * d + y * c == n && found(y, x, c, d, k, n) == found(a, n, 0, 1, 0, n)
+    {
+        y > 0 -> {
+            assert within(n, x, y, c, d, k)
+            again(low(int.rest(x, y)), y, d, low(c + x / y * d), 1 - k)
+        }
+        x != 1 -> 0
+        k == 0 -> n - c
+        else -> c
+    }
+}
+
+// ---- primes -----------------------------------------------------------------
+
+// What passes for these twelve and is no prime is at least 318665857834031151167461, above 2^64 (Sorenson and Webster, Strong pseudoprimes to twelve
+// prime bases, Math. Comp. 86, 2017, theorem 1.1): so below 2^63 the answer is right, and no luck is in it.
+TRIED = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 }
+
+// n - 1 is 2^s · d, d odd. Of a prime n, a taken d times is 1, or squared fewer than s times it comes to n - 1 (Miller 1976, Rabin 1980).
+fn passes(a ∈ Word, d ∈ Word, s ∈ Word, n ∈ 3..2^63-1) (Bool) where a < n {
+    x = power(a, d, n)
+    if x == 1 { true } else {
+        loop i = 1, y = x invariant 0 <= y && y < n {
+            y == n - 1 -> true
+            i >= s -> false
+            else -> again(i + 1, times(y, y, n))
+        }
+    }
+}
+
+pub fn prime(n ∈ Word) (Bool) {
+    small = loop i = 0 invariant 0 <= i { i >= 12 -> 0; n % TRIED[i] == 0 -> TRIED[i]; else -> again(i + 1) }
+    if small > 0 || n < 2 { n == small } else if n < 41 * 41 { true } else {
+        (d, s) = loop d = n - 1, s = 0 invariant 1 <= d && 0 <= s && s + d < n { d % 2 == 1 -> (d, s); else -> again(d / 2, s + 1) }
+        loop i = 0 invariant 0 <= i {
+            i >= 12 -> true
+            passes(TRIED[i], d, s, n) -> again(i + 1)
+            else -> false
+        }
+    }
+}
+
+// ---- what a number is made of -----------------------------------------------
+
+// A number other than 1 and n that divides n, of an n that is no prime: a small prime, or Pollard's (1975) by Brent's search (1980): y goes to
+// y · y + c each time and x is where y was at the last power of two of steps, until they differ by a multiple of a part of n; c is changed where that
+// part is n. About as many steps as the root of n's least prime, a gcd in each.
+fn part(n ∈ 4..2^63-1) (d ∈ Word) ensure 1 < d && d < n && int.rest(n, d) == 0 {
+    small = loop i = 0 invariant 0 <= i { i >= 12 -> 0; else -> { d = TRIED[i]; if d < n && int.rest(n, d) == 0 { d } else { again(i + 1) } } }
+    if small > 0 { small } else {
+        loop c = 1, x = 2, y = 2, left = 1, turn = 1 invariant 1 <= c && c < n && 0 <= x && x < n && 0 <= y && y < n && 0 <= left && left <= turn && 1 <= turn && turn <= n {
+            left <= 0 -> { longer = if turn <= n / 2 { 2 * turn } else { turn }; again(c, y, y, longer, longer) }  // no round is longer than n
+            else -> {
+                next = plus(times(y, y, n), c, n)
+                d = int.gcd(if x < next { next - x } else { x - next }, n)
+                if 1 < d && d < n { d } else if d == 1 { again(c, x, next, left - 1, turn) } else { again(if c + 1 < n { c + 1 } else { 1 }, 2, 2, 1, 1) }
+            }
+        }
+    }
+}
+fn a_prime(n ∈ 2..2^63-1) (d ∈ Word) ensure 1 < d && d <= n && int.rest(n, d) == 0 {
+    assert int.only(n, n, 1, 0)
+    loop d = n invariant 1 < d && d <= n && int.rest(n, d) == 0 {
+        d < 4 -> d
+        prime(d) -> d
+        else -> { p = part(d); assert through(n, d, p); again(p) }
+    }
+}
+// what divides a part divides the whole
+fn through(n ∈ Nat, d ∈ 1.., p ∈ 1..) () where int.rest(n, d) == 0 && int.rest(d, p) == 0 ensure int.rest(n, p) == 0 {
+    assert n / d * (d / p * p) == n
+    assert int.only(n, p, n / d * (d / p), 0)
+}
+
+// the primes n is the product of, the first m of the table
+pub fn factors(n ∈ 1..2^63-1) (t ∈ Array(Int), m ∈ Nat) ensure m <= len(t) {
+    room = loop k = 0, h = n invariant 0 <= k && 0 <= h && h + k <= n { h <= 0 -> k; else -> again(k + 1, h / 2) }
+    var t := array { 0 : _ ∈ 0..room - 1 }
+    loop m = 0, left = n invariant 0 <= m && m <= len(t) && 1 <= left && left <= n {
+        left <= 1 || m >= len(t) -> (t, m)
+        else -> {
+            d = a_prime(left)
+            assert int.euclid(left, d)
+            assert some(left / d, d)
+            t[m] := d
+            again(m + 1, left / d)
+        }
+    }
+}
+fn some(q ∈ Nat, d ∈ 1..) () where q * d >= 1 ensure 1 <= q && q <= q * d { if q >= 1 { assert q * (d - 1) >= 0 } else { assert q * d == 0 } }

@@ -1,0 +1,95 @@
+// ratio: A FRACTION IN LOWEST TERMS, of any size, that can be kept in a table and taken apart.
+//
+//   use next/ratio
+//   a = ratio.of(6, -4)                   -3/2
+//   b = ratio.plus(a, ratio.whole(2))     1/2          minus, times, over
+//   ratio.less(a, b)    ratio.equal(a, b)
+//   ratio.text(b)       "1/2"             and "2" of a whole number
+//   b.n   b.d                             what stands above and below the line
+//
+// WHAT IT IS. ℚ, the ordered field of fractions of ℤ: a pair n / d with d ≥ 1 and no number but 1 dividing both. Each operation says in its
+// `ensure` what fraction it answers, as an equation between integers (r is p / q where r.n · q = p · r.d), and that it is in lowest terms.
+//
+// THE LANGUAGE HAS ℚ TOO: `1 ÷ 3 + 1 ÷ 6 == 1 ÷ 2` is true with no module, and where what is wanted is a comparison or a rounding that is the one to
+// use. It is held as two integers never brought to lowest terms, which grow with each operation; and it stands in no table and no cell, and shows
+// neither of its two integers. These do, at a gcd an operation.
+use int
+
+pub set Ratio = record { n ∈ Int, d ∈ 1.. }
+
+// a fraction with nothing left to take out
+pub fn lowest(r) { (r.n >= 0 ⇒ int.common(r.n, r.d) == 1) && (r.n < 0 ⇒ int.common(-r.n, r.d) == 1) }
+
+// What divides both a / g and b / g divides them g times over; so with g the greatest there is only 1.
+fn out(a ∈ Nat, b ∈ 1.., g ∈ 1..) () where g == int.common(a, b)
+    ensure int.common(a / g, b / g) == 1 && int.rest(a, g) == 0 && int.rest(b, g) == 0 && b / g >= 1
+{
+    assert int.both(a, b)
+    assert int.euclid(a, g)
+    assert int.euclid(b, g)
+    assert parted(a, b, g, int.common(a / g, b / g))
+}
+fn parted(a ∈ Nat, b ∈ 1.., g ∈ 1.., c ∈ Int) () where g == int.common(a, b) && int.rest(a, g) == 0 && int.rest(b, g) == 0 && a / g >= 0 && b / g >= 1 && c == int.common(a / g, b / g)
+    ensure c == 1
+{
+    assert int.both(a / g, b / g)
+    assert a / g / c * c * g == a
+    assert b / g / c * c * g == b
+    assert c * g >= 1
+    assert int.only(a, c * g, a / g / c, 0)
+    assert int.only(b, c * g, b / g / c, 0)
+    assert int.greatest(a, b, c * g)
+    assert int.euclid(g, c * g)
+    if c >= 2 { assert g / (c * g) >= 1; assert g / (c * g) * (c * g) >= c * g; assert c * g >= 2 * g }
+}
+
+fn cross(a ∈ Nat, b ∈ Nat, g ∈ 1..) () where int.rest(a, g) == 0 && int.rest(b, g) == 0 ensure a / g * b == b / g * a {
+    assert a / g * g * b == a * b && b / g * g * a == a * b
+
+    if a / g * b - b / g * a >= 1 { assert (a / g * b - b / g * a) * g >= g } else {
+        if b / g * a - a / g * b >= 1 { assert (b / g * a - a / g * b) * g >= g } }
+}
+
+// p / q in lowest terms
+pub fn of(p ∈ Int, q ∈ Int) (r ∈ Ratio) where q != 0 ensure r.n * q == p * r.d && lowest(r) {
+    a = int.abs(p)
+    b = int.abs(q)
+    g = int.gcd(a, b)
+    assert out(a, b, g)
+    assert cross(a, b, g)
+    assert int.euclid(a, g)
+    record { n : signed(p, q, a / g, b / g), d : b / g }
+}
+fn signed(p ∈ Int, q ∈ Int, up ∈ Nat, down ∈ 1..) (r ∈ Int) where q != 0 && up * int.abs(q) == down * int.abs(p) ensure r * q == p * down && (r == up || r == -up) {
+    if q > 0 { if p >= 0 { up } else { -up } } else { if p >= 0 { -up } else { up } }
+}
+pub fn whole(n ∈ Int) (r ∈ Ratio) ensure r.n == n && r.d == 1 { record { n : n, d : 1 } }
+
+pub fn plus(a ∈ Ratio, b ∈ Ratio) (r ∈ Ratio) ensure r.n * (a.d * b.d) == (a.n * b.d + b.n * a.d) * r.d && lowest(r) {
+    assert a.d * b.d >= 1
+    of(a.n * b.d + b.n * a.d, a.d * b.d)
+}
+pub fn minus(a ∈ Ratio, b ∈ Ratio) (r ∈ Ratio) ensure r.n * (a.d * b.d) == (a.n * b.d - b.n * a.d) * r.d && lowest(r) {
+    assert a.d * b.d >= 1
+    of(a.n * b.d - b.n * a.d, a.d * b.d)
+}
+pub fn times(a ∈ Ratio, b ∈ Ratio) (r ∈ Ratio) ensure r.n * (a.d * b.d) == a.n * b.n * r.d && lowest(r) {
+    assert a.d * b.d >= 1
+    of(a.n * b.n, a.d * b.d)
+}
+pub fn over(a ∈ Ratio, b ∈ Ratio) (r ∈ Ratio) where b.n != 0 ensure r.n * (a.d * b.n) == a.n * b.d * r.d && lowest(r) {
+    if b.n > 0 { assert a.d * b.n >= 1; of(a.n * b.d, a.d * b.n) } else { assert a.d * (0 - b.n) >= 1; of(a.n * b.d, a.d * b.n) }
+}
+
+pub fn equal(a ∈ Ratio, b ∈ Ratio) (Bool) { a.n * b.d == b.n * a.d }
+pub fn less(a ∈ Ratio, b ∈ Ratio) (Bool) { a.n * b.d < b.n * a.d }
+
+// a below b and b below c is a below c
+pub fn between(a ∈ Ratio, b ∈ Ratio, c ∈ Ratio) () where less(a, b) && less(b, c) ensure less(a, c) {
+    assert (b.n * a.d - a.n * b.d - 1) * c.d >= 0
+    assert (c.n * b.d - b.n * c.d - 1) * a.d >= 0
+    assert (c.n * a.d - a.n * c.d) * b.d >= 1
+    if c.n * a.d - a.n * c.d <= 0 { assert (a.n * c.d - c.n * a.d) * b.d >= 0 }
+}
+
+pub fn text(a ∈ Ratio) (String) { if a.d == 1 { int.decimal(a.n) } else { int.decimal(a.n) ++ "/" ++ int.decimal(a.d) } }

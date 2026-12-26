@@ -1,0 +1,53 @@
+// numeral: A NUMBER'S DIGITS IN ANY BASE, AND THE NUMBER BACK.
+//
+//   use next/numeral
+//   t = numeral.digits(n, b)          t[0] the units, t[1] the b's, t[2] the b · b's; of 0 none
+//   n = numeral.read(t, b)            and back
+//
+// WHAT IT IS. Every natural number is t[0] + t[1] · b + t[2] · b² + … in one way, each t[i] in 0..b - 1 and the last not 0. `digits` promises all of
+// that, so a table it gives is the only one there is, and `read(digits(n, b), b)` is n.
+//
+// To print a number, `decimal` is the language's and far faster.
+use int
+
+// t[0] + t[1] · b + t[2] · b² + …, the first k of them: what t says in base b, the units first
+pub fn value(t ∈ Array(Int), k ∈ Nat, b ∈ Nat) (Int) { if k == 0 { 0 } else { value(t, k - 1, b) + t[k - 1] * place(b, k - 1) } }
+pub fn place(b ∈ Nat, k ∈ Nat) (Int) { if k == 0 { 1 } else { b * place(b, k - 1) } }
+fn more(b ∈ 2.., k ∈ Nat) () ensure place(b, k) >= 1 { if k > 0 { assert more(b, k - 1) } }
+
+// n's digits in base b, the units first and no 0 last; of 0 there is none
+pub fn digits(n ∈ Nat, b ∈ 2..) (t ∈ Array(Int))
+    ensure value(t, len(t), b) == n && (∀ i ∈ 0..len(t) - 1 : 0 <= t[i] && t[i] < b) && (len(t) > 0 ⇒ place(b, len(t) - 1) <= n)
+{
+    long = loop m = n, k = 0 invariant 0 <= m && 0 <= k && n < (m + 1) * place(b, k) && m * place(b, k) <= n && (k > 0 ⇒ place(b, k - 1) <= n) {
+        m <= 0 -> k
+        else -> {
+            assert int.euclid(m, b)
+            assert more(b, k)
+            assert ((m / b + 1) * b - (m + 1)) * place(b, k) >= 0
+            assert int.rest(m, b) * place(b, k) >= 0
+            assert (m - 1) * place(b, k) >= 0
+            again(m / b, k + 1)
+        }
+    }
+    var t := array { 0 : _ ∈ 0..long - 1 }
+    loop m = n, i = 0
+        invariant 0 <= m && 0 <= i && i <= long && len(t) == long && 0 <= value(t, i, b) && n == value(t, i, b) + m * place(b, i) && (∀ j ∈ 0..i - 1 : 0 <= t[j] && t[j] < b)
+    {
+        i >= long -> { assert more(b, i); assert m > 0 ⇒ (m - 1) * place(b, i) >= 0; t }
+        else -> {
+            assert int.euclid(m, b)
+            assert more(b, i)
+            assert int.rest(m, b) * place(b, i) >= 0
+            t[i] := int.rest(m, b)
+            again(m / b, i + 1)
+        }
+    }
+}
+
+pub fn read(t ∈ Array(Int), b ∈ Nat) (n ∈ Int) ensure n == value(t, len(t), b) {
+    loop i = 0, n = 0, p = 1 invariant 0 <= i && i <= len(t) && n == value(t, i, b) && p == place(b, i) {
+        i >= len(t) -> n
+        else -> again(i + 1, n + t[i] * p, b * p)
+    }
+}

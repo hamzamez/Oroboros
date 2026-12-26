@@ -92,6 +92,22 @@ func (p *Program) proveWhole(name string) bool {
 	return err == nil
 }
 
+// asWritten writes a definition with its header.
+func (p *Program) asWritten(b *strings.Builder, n string) {
+	fmt.Fprintf(b, "%s %s = %s\n", p.Logic[n], n, p.Defs[n])
+	if sig := p.Sigs[n]; sig != nil {
+		for _, q := range sig.Params {
+			fmt.Fprintf(b, "  %s : %s %v\n", q.Name, q.Type, q.Arrow)
+		}
+		fmt.Fprintf(b, "  %s %v where %v ensure %v\n", sig.Result, sig.Results, sig.Written, sig.Stated())
+	}
+}
+
+// variantWritten writes a variant.
+func (p *Program) variantWritten(b *strings.Builder, n string) {
+	fmt.Fprintf(b, "%s %+v\n", n, *p.Resolved.Sums[n])
+}
+
 // reads is everything of the program a definition's proof reads: it and each definition it names, through every other, as written, with
 // their headers, and the program's variants.
 func (p *Program) reads(name string) string {
@@ -129,13 +145,7 @@ func (p *Program) reads(name string) string {
 	sort.Strings(ns)
 	var b strings.Builder
 	for _, n := range ns {
-		fmt.Fprintf(&b, "%s %s = %s\n", p.Logic[n], n, p.Defs[n])
-		if sig := p.Sigs[n]; sig != nil {
-			for _, q := range sig.Params {
-				fmt.Fprintf(&b, "  %s : %s %v\n", q.Name, q.Type, q.Arrow)
-			}
-			fmt.Fprintf(&b, "  %s %v where %v ensure %v\n", sig.Result, sig.Results, sig.Written, sig.Stated())
-		}
+		p.asWritten(&b, n)
 	}
 	var sums []string
 	for n, s := range p.Resolved.Sums {

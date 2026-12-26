@@ -171,6 +171,7 @@ type (
 		jump
 		X             Exp
 		First, Indent int
+		src           *core.Term // the application as written, which a value kept of it is of (blockkept.go)
 	}
 	Round struct {
 		jump
@@ -551,7 +552,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.NotationName:
 		if len(args) == 3 {
 			x := r.exp(args[2])
-			return Notation{r.any(x), x, int(args[0].Int), int(args[1].Int)}
+			return Notation{r.any(x), x, int(args[0].Int), int(args[1].Int), args[2]}
 		}
 	case core.WrittenName:
 		if w, ok := core.WrittenOf(t); ok {

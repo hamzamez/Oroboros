@@ -2,6 +2,7 @@ package ir
 
 import (
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -55,6 +56,24 @@ func Theorem(tg *emit.Target, name, text string, prove func() (ok, no bool)) boo
 		writeCached(key, []byte("proven"))
 	}
 	return true
+}
+
+// Keeps is where an answer of a kind is stored, of a name and a text on this target: get gives what is there, nil where nothing is, and put writes it; put is nil where the store cannot answer. As with a theorem nothing is read or written with a fault planted,
+// but for the faults of the store's own (own).
+func Keeps(tg *emit.Target, kind, name, text string, own ...string) (get func() []byte, put func([]byte)) {
+	if on := core.ActivePlants(); on != "" && !slices.Contains(own, on) {
+		return nil, nil
+	}
+	key, ok := instanceCacheKey(tg, kind, name, text, text)
+	if !ok {
+		return nil, nil
+	}
+	return func() []byte {
+		if b, ok := readCached(key); ok {
+			return b
+		}
+		return nil
+	}, func(b []byte) { writeCached(key, b) }
 }
 
 // readCached is what is stored under key.

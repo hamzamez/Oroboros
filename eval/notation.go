@@ -45,11 +45,17 @@ func (e *ev) notation(t Notation, en *env) Val {
 	if e.prog.ran == nil {
 		e.prog.ran = map[string]map[int]bool{}
 	}
-	was := e.prog.ran[e.fname]
-	e.prog.ran[e.fname] = nil
-	v := e.notationOf(t, en)
-	ran := e.prog.ran[e.fname]
-	e.prog.ran[e.fname] = was
+	v, ran, store := e.blockKept(t)
+	if v == nil {
+		was := e.prog.ran[e.fname]
+		e.prog.ran[e.fname] = nil
+		v = e.notationOf(t, en)
+		ran = e.prog.ran[e.fname]
+		e.prog.ran[e.fname] = was
+		if store != nil && ofBlock(v) {
+			store(v, ran)
+		}
+	}
 	for n := range ran {
 		e.ranLoop(n)
 	}

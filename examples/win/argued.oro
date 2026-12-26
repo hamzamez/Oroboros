@@ -1,0 +1,24 @@
+// A command line taken apart as Windows' own programs take theirs: each argument here is one, and each of its parts a line, the program's name first.
+//
+//   oro run examples/win/argued.oro "prog a \"b c\" d\\\\e"
+//
+// A program gets one text, not a list, and takes it apart itself; 2n backslashes before a quotation mark are n of them, and one more is the mark itself. So a program that writes a line for another asks here what the other will have.
+use os
+use win/print
+use windows/shellapi
+use windows/stringapiset
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            s = a[i]
+            if nulfree(s) {
+                n = shellapi.arguments(stringapiset.wide(s), 0, fn(k, one) { ignore(print.print_str(decimal(k) ++ " [" ++ one ++ "]")); if k < 2^31 { k + 1 } else { k } })
+                ignore(print.print_str(decimal(n) ++ if n == 1 { " part" } else { " parts" }))
+            }
+            again(i + 1)
+        }
+    }
+}

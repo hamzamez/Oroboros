@@ -1,0 +1,59 @@
+// The last events of one of Windows' logs, the newest first, each as the XML Windows says it in.
+//
+//   oro run examples/win/events.oro System 5
+//   oro run examples/win/events.oro Application 20 "*[System[Level<=2]]"     those the query says, here errors and worse
+//
+// A query is Windows' own XPath over an event; a log that only an administrator may read, Security, is refused.
+use llvm/str
+use os
+use win/print
+use windows/errhandlingapi
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winerror
+use windows/winevt
+
+fn stop(why) { ignore(print.print_str("events: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn number(s ∈ String) (r ∈ 0..100000) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 { i >= len(b) && i > 0 && n <= 100000 -> n; i >= len(b) || b[i] < 48 || b[i] > 57 || n > 100000 -> { stop("no number: " ++ s); 0 }; else -> again(i + 1, n * 10 + b[i] - 48) }
+}
+
+// one event, printed: how long its text is, asked first
+fn said(e) {
+    (bytes, k, ok) = winevt.EvtRender_null('none, e, winevt.EvtRenderEventXml, 0)
+    ignore(k + ok)
+    if bytes < 2 || bytes > 2^24 { ignore(print.print_str("an event of no text")) } else {
+        var b := array { 0 : _ ∈ 0..bytes - 1 }
+        (_, _, done) = winevt.EvtRender('none, e, winevt.EvtRenderEventXml, b)
+        if done == 0 { ignore(print.print_str("not told: error " ++ decimal(errhandlingapi.GetLastError()))) } else { ignore(print.print_str(stringapiset.narrow(b, stringapiset.units(b)))) }
+    }
+}
+
+fn shown(results, most) {
+    loop n = 0 {
+        n >= most -> n
+        else -> {
+            case winevt.next(results, 10000) {
+                'none -> { if errhandlingapi.GetLastError() != winerror.ERROR_NO_MORE_ITEMS { stop("error " ++ decimal(errhandlingapi.GetLastError())) } else { n } }
+                'some(e) -> { said(e); ignore(winevt.EvtClose(e)); again(n + 1) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 3 { stop("LOG HOW-MANY [QUERY]") } else {
+        log = a[1]
+        query = if len(a) > 3 { a[3] } else { "*" }
+        most = number(a[2])
+        if !nulfree(log) || !nulfree(query) { stop("no name") } else {
+            case winevt.EvtQuery('none, stringapiset.wide(log), stringapiset.wide(query), winevt.EvtQueryChannelPath + winevt.EvtQueryReverseDirection) {
+                'none -> { stop("error " ++ decimal(errhandlingapi.GetLastError())) }
+                'some(q) -> { n = shown(q, most); ignore(winevt.EvtClose(q)); ignore(print.print_str(decimal(n) ++ if n == 1 { " event" } else { " events" })) }
+            }
+        }
+    }
+}

@@ -1,0 +1,60 @@
+// This machine's tables of its networks: where a packet to an address goes first, who is near on each link, and which addresses are its own.
+//
+//   oro run examples/win/routes.oro            every route: the network, the next machine, the interface's number and the route's cost
+//   oro run examples/win/routes.oro near       the machines of the same links: an address, the link's own address, the interface
+//   oro run examples/win/routes.oro own        this machine's addresses, how many bits are the network's, the interface
+//
+// 0.0.0.0/0 and ::/0 are every address, the route taken where no other fits. A cost is the route's alone, and Windows adds the interface's.
+use os
+use win/print
+use windows/netioapi
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/ws2def
+use windows/ws2tcpip
+use llvm/str
+
+fn stop(why) { ignore(print.print_str("routes: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+// an address of a SOCKADDR_INET: IPv4's four bytes lie where IPv6 has its flow, whose first is the lowest
+fn told(family, flow ∈ 0..2^32-1, six ∈ Array(0..255)) {
+    if family == ws2def.AF_INET { decimal(flow % 256) ++ "." ++ decimal(flow / 256 % 256) ++ "." ++ decimal(flow / 65536 % 256) ++ "." ++ decimal(flow / 16777216) }
+    else if len(six) < 16 { "" } else {
+        var t := array { 0 : _ ∈ 0..63 }
+        ignore(ws2tcpip.inet_ntop(ws2def.AF_INET6, six, t, 64))
+        n = loop i = 0 { i >= 63 || t[i] == 0 -> i; else -> again(i + 1) }
+        if utf8_valid(t[0:n]) { str.text(t[0:n]) } else { "" }
+    }
+}
+
+fn digit(k ∈ 0..15) { case { k == 10 -> "a"; k == 11 -> "b"; k == 12 -> "c"; k == 13 -> "d"; k == 14 -> "e"; k == 15 -> "f"; else -> decimal(k) } }
+
+fn link(b ∈ Array(0..255), n) { loop i = 0, s = "" { i >= n || i >= len(b) -> if s == "" { "-" } else { s }; else -> again(i + 1, s ++ (if i == 0 { "" } else { "-" }) ++ digit(b[i] / 16) ++ digit(b[i] % 16)) } }
+
+fn more(k ∈ 0..2^31) (0..2^31) { if k < 2^31 { k + 1 } else { k } }
+
+fn ended(bad, n, one, many) { if bad != 0 { stop("error " ++ decimal(bad)) } else { ignore(print.print_str(decimal(n) ++ if n == 1 { one } else { many })) } }
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 {
+        (bad, n) = netioapi.routes(0, 0, fn(k, r) {
+            ignore(print.print_str(told(r.DestinationPrefix.sin6_family, r.DestinationPrefix.sin6_flowinfo, r.DestinationPrefix.sin6_addr) ++ "/" ++ decimal(r.DestinationPrefix.PrefixLength)
+                ++ " by " ++ told(r.sin6_family, r.sin6_flowinfo, r.sin6_addr) ++ " on " ++ decimal(r.InterfaceIndex) ++ " cost " ++ decimal(r.Metric)))
+            more(k)
+        })
+        ended(bad, n, " route", " routes")
+    } else if a[1] == "near" {
+        (bad, n) = netioapi.neighbours(0, 0, fn(k, r) {
+            ignore(print.print_str(told(r.sin6_family, r.sin6_flowinfo, r.sin6_addr) ++ " " ++ link(r.PhysicalAddress, r.PhysicalAddressLength) ++ " on " ++ decimal(r.InterfaceIndex)))
+            more(k)
+        })
+        ended(bad, n, " machine", " machines")
+    } else if a[1] == "own" {
+        (bad, n) = netioapi.addresses(0, 0, fn(k, r) {
+            ignore(print.print_str(told(r.sin6_family, r.sin6_flowinfo, r.sin6_addr) ++ "/" ++ decimal(r.OnLinkPrefixLength) ++ " on " ++ decimal(r.InterfaceIndex)))
+            more(k)
+        })
+        ended(bad, n, " address", " addresses")
+    } else { stop("near, own, or nothing") }
+}

@@ -1,9 +1,17 @@
 // winevt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winevt.tsv.
 //
 // EVENTS OF THE SYSTEM'S LOGS. Every object, a query, an event, a subscription, is an EVT_HANDLE, a kind of its own that EvtClose closes. EvtNext would give a
-// table of them, which is no table of bytes, and a log's name and a query are UTF-16 text, so no log is read here yet.
+// table of them, which is no table of bytes: here it is asked for one at a time. A log's name and a query are UTF-16 text (stringapiset.wide).
 module windows/winevt {
     pub set EVT_HANDLE = host "EVT_HANDLE__*"
+}
+module windows/winevt {
+    use windows/minwindef
+
+    // THE NEXT EVENT OF A QUERY OR A SUBSCRIPTION, which EvtClose closes, or 'none: none is left (GetLastError ERROR_NO_MORE_ITEMS), or none came in `timeout` milliseconds (ERROR_TIMEOUT), of which 2^32-1 is for ever.
+    // EvtNext gives a table of handles, as many as are asked for, and here one is.
+    fn EvtNext(results ∈ EVT_HANDLE, size ∈ minwindef.DWORD, timeout ∈ minwindef.DWORD, flags ∈ minwindef.DWORD) (event ∈ Option(EVT_HANDLE), returned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where size == 1 { host expr call EvtNext(results, size, &event, timeout, flags, &returned) stdcall lib "wevtapi" }
+    pub fn next(results ∈ EVT_HANDLE, timeout ∈ minwindef.DWORD) (Option(EVT_HANDLE)) { (event, n, ok) = EvtNext(results, 1, timeout, 0); ignore(n + ok); event }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winevt {
@@ -261,4 +269,3 @@ module windows/winevt {
 }
 // left out, EVT_VARIANT: it holds a union one member of which is an address, and which one the host reads another field says: EvtSetChannelConfigProperty
 // left out, SAL says _When_ of a pointer, and no more: EvtOpenSession
-// left out, a table of handles: EvtNext

@@ -405,6 +405,7 @@ lmaccess.NetIsServiceAccount2	AccountName,ServerName	lends	NET	https://learn.mic
 lmaccess.NetLocalGroupAddMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupDel	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupDelMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupGetMembers	localgroupname	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetRemoveServiceAccount	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetUserChangePassword	domainname,newpassword,oldpassword,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetUserDel	servername,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
@@ -906,6 +907,7 @@ setupapi.SetupUninstallOEMInfA	InfFileName	lends	A	https://learn.microsoft.com/e
 setupapi.SetupVerifyInfFileA	InfName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sfc.SfcIsFileProtected	ProtFileName	lends	C: makes a path or reads one	-
 sfc.SfcIsKeyProtected	SubKeyName	lends	C: makes a path or reads one	-
+shellapi.CommandLineToArgvW	lpCmdLine	lends	page: its answer is "a block of contiguous memory for pointers to the argument strings, and for the argument strings themselves"	https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw
 shellapi.ExtractIconExA	lpszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shellapi.IsLFNDriveA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shellapi.SHEmptyRecycleBinA	pszRootPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1166,6 +1168,7 @@ wincred.CredIsMarshaledCredentialA	MarshaledCredential	lends	A	https://learn.mic
 wincred.CredIsProtectedA	pszProtectedCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredPackAuthenticationBufferA	pszPassword,pszUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredProtectA	pszCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredReadA	TargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredRenameA	NewTargetName,OldTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredUICmdLinePromptForCredentialsA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredUIConfirmCredentialsA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

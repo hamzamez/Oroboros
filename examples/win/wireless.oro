@@ -1,0 +1,30 @@
+// What Windows says of a wireless network it could not join: each argument is the number a log or a program gives as the reason, in decimal.
+//
+//   oro run examples/win/wireless.oro 229377 163851
+use llvm/str
+use os
+use win/print
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/wlanapi
+
+fn stop(why) { ignore(print.print_str("wireless: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn number(s ∈ String) (r ∈ 0..2^32-1) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 { i >= len(b) && i > 0 && n < 2^32 -> n; i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^32 -> { stop("no number: " ++ s); 0 }; else -> again(i + 1, n * 10 + b[i] - 48) }
+}
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            code = number(a[i])
+            var b := array { 0 : _ ∈ 0..2047 }
+            bad = wlanapi.WlanReasonCodeToString(code, 1024, b)
+            ignore(print.print_str(decimal(code) ++ ": " ++ if bad != 0 { "error " ++ decimal(bad) } else { stringapiset.narrow(b, stringapiset.units(b)) }))
+            again(i + 1)
+        }
+    }
+}

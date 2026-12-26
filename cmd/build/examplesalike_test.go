@@ -21,7 +21,8 @@ var (
 	useLine    = regexp.MustCompile(`(?m)^\s*use\s+(\S+)`)
 	ioName     = regexp.MustCompile(`\bio\.([a-z_]+)`)
 	entryPoint = regexp.MustCompile(`(?m)^export fn main\(\)`)
-	portable   = map[string]bool{"io": true, "num": true, "int": true, "sort": true, "order": true, "result": true, "grammar": true, "text": true}
+	portable   = map[string]bool{"io": true, "num": true, "int": true, "sort": true, "order": true, "result": true, "grammar": true, "text": true,
+		"next/heap": true, "next/ring": true, "next/fenwick": true, "next/union": true}
 )
 
 func printsOnly(src string) bool {

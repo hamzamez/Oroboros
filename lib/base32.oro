@@ -268,8 +268,8 @@ pub fn digit(l ∈ Byte, hex ∈ Bool) (0..32) {
 fn written(hex ∈ Bool) { alloc(array { letter(d, hex) : d ∈ 0..31 }) }
 fn read(hex ∈ Bool) { alloc(array { digit(l, hex) : l ∈ 0..255 }) }
 
-pub fn encode(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(false); encode_by(x, fn(d) { t[d] }) }
-pub fn encode_hex(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(true); encode_by(x, fn(d) { t[d] }) }
+pub fn encode(x ∈ Array(Byte)) (r ∈ Array(Byte)) where len(x) <= 2^40 ensure len(r) == (len(x) + 4) / 5 * 8 { t = written(false); encode_by(x, fn(d) { t[d] }) }
+pub fn encode_hex(x ∈ Array(Byte)) (r ∈ Array(Byte)) where len(x) <= 2^40 ensure len(r) == (len(x) + 4) / 5 * 8 { t = written(true); encode_by(x, fn(d) { t[d] }) }
 
 // how many of y's bytes are letters before its padding, or -1 where y is no encoding by the alphabet t reads: whole groups of eight,
 // the last's letters 2, 4, 5, 7 or 8 of them, the rest `=`

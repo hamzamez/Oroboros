@@ -24,7 +24,7 @@
 // It is begun first come, first served. How long it takes, and which of two that run at once ends first, nobody says.
 //
 // WHO BEGINS A WORKER AGAIN is the program's to say: `begin(k)` starts worker k, or one that keeps it, and answers the address of what it started. A worker
-// may die and say it is ready again as often as that lives. When the last of these has ended no work can be done, and the pool crashes, for
+// may die and say it is ready again as often as that lives. A worker is of a number below `workers`: one that says another is not heard, is given no work, and waits. When the last of these has ended no work can be done, and the pool crashes, for
 // whoever keeps the pool to decide.
 //
 // A worker ends when the pool has, once it has done what it is at.

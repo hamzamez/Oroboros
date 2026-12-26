@@ -21,7 +21,7 @@
 //
 // A table whose length is known before, or that can be counted first, is better made at once: `array { … }`. This is for what is not known until it has come.
 //
-// More than 2^30 things end the program, as a table does that finds no memory.
+// A list holds 2^30 - 16 things at most, and one push more ends the program, as a table does that finds no memory. `push` asks for nothing, so no header says it but this line.
 
 // ---- of numbers, lent as a table and a count: what is proven, once -----------
 

@@ -6,7 +6,7 @@
 //   c  = matrix.times(Z, a, b)                               as many columns in a as rows in b
 //   f  = matrix.power(Z, a, 90)                              a square one
 //   (e, rank) = matrix.reduced(Q, a)                         Gauss and Jordan, where numbers can be divided
-//   matrix.at(m, i, j)       m.rows  m.cols
+//   matrix.at(m, i, j)       m.rows  m.cols                  and `plus`, of two of one shape
 //
 // WHAT IT IS. A matrix is a map between spaces of columns, and `times` is one after the other: so (a b) c is a (b c) wherever that is so of the
 // numbers, and `power` rests on it. What the numbers are is a record of their functions, which leaves nothing in the program: a matrix of words
@@ -42,9 +42,9 @@ fn parted(k ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where k < rows * cols ensure
 
 pub fn one(r, n) { of(n, n, fn(i, j) { if i == j { r.one } else { r.zero } }) }
 
-pub fn plus(r, a, b) { of(a.rows, a.cols, fn(i, j) { r.plus(at(a, i, j), at(b, i, j)) }) }
+pub fn plus(r, a, b) where a.rows == b.rows && a.cols == b.cols { of(a.rows, a.cols, fn(i, j) { r.plus(at(a, i, j), at(b, i, j)) }) }
 
-pub fn times(r, a, b) {
+pub fn times(r, a, b) where a.cols == b.rows {
     rows = a.rows
     cols = b.cols
     var c := array { r.zero : _ ∈ 0..rows * cols - 1 }
@@ -73,7 +73,7 @@ pub fn times(r, a, b) {
 }
 
 // m · m · … · m, n of them
-pub fn power(r, m, n) { p.by(p.of(one(r, m.rows), fn(a, b) { times(r, a, b) }), m, n) }
+pub fn power(r, m, n) where m.rows == m.cols { p.by(p.of(one(r, m.rows), fn(a, b) { times(r, a, b) }), m, n) }
 
 // The same equations made plain: each row begins with a one, further right than the row above's, and that one is alone in its column. Rows of zeros
 // are last, and rank is how many are not. What x has a · x = 0 is the same as before, since each step can be taken back: two rows change places, a

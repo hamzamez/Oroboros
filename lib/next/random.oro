@@ -60,10 +60,18 @@ pub fn even(n ∈ 1.., q ∈ 1.., x ∈ Nat, y ∈ Nat) () where q == 2^32 / n &
 }
 
 // 0..n - 1 in an order, each of the n! as likely as the numbers drawn allow: Fisher and Yates's, as Knuth's algorithm P (TAOCP vol. 2 §3.4.2)
-pub fn order(n ∈ 1..2^31, s ∈ State) (p ∈ Array(Int), t ∈ State) {
+pub fn order(n ∈ 1..2^31, s ∈ State) (p ∈ Array(Int), t ∈ State) ensure len(p) == n && (∀ k ∈ 0..n - 1 : 0 <= p[k] && p[k] < n) && (∀ x ∈ 0..n - 1 : sort.count(p, n, x) == 1) {
     var p := array { i : i ∈ 0..n - 1 }
+    assert once(p, n)
     s = shuffle(p, s)
     (p, s)
+}
+
+// in a table of its own places each number is once
+fn once(t ∈ Array(Int), n ∈ Nat) () where n <= len(t) && (∀ k ∈ 0..n - 1 : t[k] == k)
+    ensure (∀ x ∈ Int : sort.count(t, n, x) == (if 0 <= x && x < n { 1 } else { 0 }))
+{
+    if n > 0 { assert once(t, n - 1) }
 }
 
 // t with its elements in another order: each is in it as often as before

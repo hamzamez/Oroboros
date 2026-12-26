@@ -556,10 +556,16 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 		return nil, false
 	}
 	outer := e.nloc
+	other := map[int]bool{} // the cells whose contents are not known, which the loop is not to name
 	for id := 1; id <= outer; id++ {
 		if v, ok := e.store[id]; ok && !static(v) {
-			return nil, false
+			if other[id] = true; PlantCellInScopeKeepsALoop {
+				return nil, false
+			}
 		}
+	}
+	if len(other) > 0 && !e.ofKnown(t.Body, en, new(int)) {
+		return nil, false
 	}
 	was := e.again
 	defer func() { e.again = was }()
@@ -626,6 +632,12 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 		next := copyStore(store)
 		for id := 1; id <= outer; id++ {
 			if v, ok := o.store[id]; ok {
+				if other[id] { // left as it was, or the round wrote it, by a function a record holds: the loop's code writes it
+					if !sameValue(v, store[id]) && !PlantRoundsWriteLost {
+						return fail()
+					}
+					continue
+				}
 				if !static(v) {
 					return fail()
 				}
@@ -653,6 +665,37 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 	}
 	return fail()
 }
+
+// ofKnown is whether a tree, under one binder, names nothing but what is known: no value of the run's, and no cell that holds one, itself or by a function it names. A LOOP OVER WHAT IS KNOWN IS RUN WHATEVER ELSE IS IN SCOPE: with any cell of the program's changed by then it
+// was left as code, and a `where` on its value refused, `called(array { 4, 5, 6 }, 5)` under a table written once (the library's rules look a name up so; prolog-2026-12-26). A loop that names one is not tried: a round staged for nothing, twice for each loop inside it.
+func (e *ev) ofKnown(x Exp, en *env, seen *int) bool {
+	ok := true
+	walkExp(x, 1, func(x Exp, d int) bool {
+		if *seen++; *seen > 4000 {
+			ok = false
+		}
+		v, is := x.(Var)
+		if !ok || !is || v.D < d {
+			return ok
+		}
+		switch v := en.at(v.D-d, v.I).(type) {
+		case place:
+			ok = static(e.store[v.l])
+		case clo:
+			ok = v.env == nil || e.ofKnown(v.lam.Body, v.env, seen)
+		default:
+			ok = static(v)
+		}
+		return ok
+	})
+	return ok
+}
+
+// PlantRoundsWriteLost runs a loop past a cell a round of it writes by a function a record holds, and loses what was written (TestAKnownLoopIsRunBesideACell).
+var PlantRoundsWriteLost bool
+
+// PlantCellInScopeKeepsALoop leaves as code any loop with a cell in scope whose contents are not known, as before (TestAKnownLoopIsRunBesideACell).
+var PlantCellInScopeKeepsALoop bool
 
 // StaticLoopFuel is the rounds a static loop's run may take at compile time (ADR 0217 item 3); 0 stages every loop as code, for a
 // test of what the decision does with a loop over literals (ORO_STATIC_FUEL says it to a process).

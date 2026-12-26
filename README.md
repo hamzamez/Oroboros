@@ -173,7 +173,8 @@ the rules written for each case can go.
    made-up platforms that promise no more than their declarations say. It found two mistakes that no test had. Comparing the old
    rules with the new, before deleting them, found five programs that answered wrongly. A text that grows in a loop is now written in place on Go and Windows
    ([concat](gauntlet/results/concat-2026-12-25.md)).
-3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program.
+3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program. Its first part is built: a long
+   question of arithmetic is asked once on a machine, so `freq` compiles after an edit in 4 seconds and not 12 ([answers](gauntlet/results/answers-2026-12-26.md)).
 4. **The standard library** is designed ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) and being built: sums and statistics in one pass over a table, files of
    rows read and written, grammars whose errors a person can read. A monoid is now a set, a record of functions with its laws, and a call that gives a wrong one is refused by the law it breaks. Each module enters with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,494 functions; and the

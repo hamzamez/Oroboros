@@ -50,6 +50,8 @@ type ev struct {
 	tabler *Lam
 	// held is each place's scope, where what is written in it is asked for (held.go)
 	held map[int]*heldScope
+	// home is the region each place was made in, where no other way joins it (inBuffer)
+	home map[int]*region
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)
@@ -843,9 +845,10 @@ func (e *ev) write(v Val, x Val) {
 
 // inBuffer is x as a buffer where p holds one and x is a table nobody else has. A `var` given a table where it is declared holds it in a buffer, and one given another later held a value: `if n >= len(t) { t := array { … } }` joined a buffer and a value, which is
 // a value, and every store after it was into a new copy (ADR 0216), so a table that grows cost its length at each store. A table that something else holds stays a value, copied where it is written. PlantAssignedIsAValue.
+// WHERE THE `var` IS DECLARED NO OTHER WAY JOINS IT, and the table stays the value it is: `b := array { n % 10, 1 }` of a lent table was copied into another by a loop, for a program that reads one entry. PlantAssignedAtHome.
 func (e *ev) inBuffer(p place, x Val) Val {
 	was, ok := e.store[p.l]
-	if !ok || p.of != nil || e.logic != nil || e.cur == nil || e.cur.closed || PlantAssignedIsAValue {
+	if !ok || p.of != nil || e.logic != nil || e.cur == nil || e.cur.closed || PlantAssignedIsAValue || e.home[p.l] == e.cur && !PlantAssignedAtHome {
 		return x
 	}
 	for _, l := range p.path {
@@ -871,6 +874,9 @@ func (e *ev) inBuffer(p place, x Val) Val {
 
 // PlantAssignedIsAValue leaves a table given to a `var` that holds a buffer a value, as before (TestATableThatGrowsIsNotCopied).
 var PlantAssignedIsAValue bool
+
+// PlantAssignedAtHome puts it in a buffer where the `var` was declared too, as before (TestALoopNothingReadsGoes).
+var PlantAssignedAtHome bool
 
 func (e *ev) get(v Val, l string) Val {
 	switch r := v.(type) {
@@ -1161,6 +1167,10 @@ func (e *ev) cell(t Cell, en *env) *env {
 		e.placeName[e.nloc] = t.Name
 	}
 	e.store[e.nloc] = v
+	if e.home == nil {
+		e.home = map[int]*region{}
+	}
+	e.home[e.nloc] = e.cur
 	e.opens(e.nloc, t.Body)
 	if e.cur == nil || !e.cur.closed {
 		e.stored(place{l: e.nloc}, v, 0, t.Init.at())

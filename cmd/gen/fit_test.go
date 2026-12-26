@@ -276,9 +276,9 @@ func TestASizeIsNotItsAllocatorsToShow(t *testing.T) {
 			t.Errorf("%s: a table of a size in -5..5: %v", target, err)
 		}
 	}
-	ir.PlantAssumedUnshown = true
+	ir.PlantAssumedUnshown, ir.PlantAllocatorInlined = true, true // called, the allocator says nothing here (TestTheAllocatorIsCalled)
 	err := made("windows")
-	ir.PlantAssumedUnshown = false
+	ir.PlantAssumedUnshown, ir.PlantAllocatorInlined = false, false
 	if err != nil {
 		t.Errorf("with the allocator's assumption put in unshown, it proves the size: %v", err)
 	}

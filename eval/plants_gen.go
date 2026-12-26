@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 363 planted faults, registered so that a memo can key on the active ones.
+// 366 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -176,6 +176,7 @@ func init() {
 		"PlantLawUncounted":             &PlantLawUncounted,
 		"PlantLemmaImpure":              &PlantLemmaImpure,
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,
+		"PlantLentHandedUnnamed":        &PlantLentHandedUnnamed,
 		"PlantLentMapUnclaimed":         &PlantLentMapUnclaimed,
 		"PlantLentNameIsAfter":          &PlantLentNameIsAfter,
 		"PlantLentOneBuffer":            &PlantLentOneBuffer,
@@ -281,6 +282,7 @@ func init() {
 		"PlantResultTagUnclaimed":       &PlantResultTagUnclaimed,
 		"PlantRoundUnasked":             &PlantRoundUnasked,
 		"PlantRowStoredInPlace":         &PlantRowStoredInPlace,
+		"PlantRowUnasked":               &PlantRowUnasked,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
 		"PlantRowsShared":               &PlantRowsShared,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,
@@ -311,6 +313,7 @@ func init() {
 		"PlantShapeAnyCall":             &PlantShapeAnyCall,
 		"PlantShapeNetOff":              &PlantShapeNetOff,
 		"PlantShapeOfOneCall":           &PlantShapeOfOneCall,
+		"PlantShapeOfThePlace":          &PlantShapeOfThePlace,
 		"PlantShapeOneInstance":         &PlantShapeOneInstance,
 		"PlantSharedClaimAsked":         &PlantSharedClaimAsked,
 		"PlantSharedTouchedApart":       &PlantSharedTouchedApart,

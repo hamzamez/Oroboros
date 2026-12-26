@@ -951,7 +951,7 @@ func (c *cand) of(i, elem, n presburger.Lin, sub map[string]presburger.Lin) *pre
 }
 
 // tableCands are the candidates of what a loop's tables hold, from what the open claims read and how the loop's variables bound it.
-func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*cand {
+func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, elems []elemGoal, root func(V) V) []*cand {
 	var out []*cand
 	seen := map[string]bool{}
 	body := s.Sub[0]
@@ -977,6 +977,11 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 				if k.Sign() > 0 && x.reads[v] == nil && v != elemVar {
 					add(presburger.Var(v).Add(e, -1), 0, 0)
 				}
+			}
+		}
+		for _, g := range elems {
+			if root(g.t) == root(p) {
+				add(g.l, 0, 0)
 			}
 		}
 		read := false

@@ -513,6 +513,73 @@ func (x *prover) terms(p *Prop, args []V, f func(presburger.Lin)) {
 	}
 }
 
+// elemGoal is what an open claim says of every element of a table: l(@) ≥ 0.
+type elemGoal struct {
+	t V
+	l presburger.Lin
+}
+
+// elemGoals are the bounds the open claims put on every element of a table, ∀ i : t[i] ≤ e where e is of no i, each a candidate of every loop that makes t. What
+// a claim read at an index was one already, and what it said of each was not, so a table filled by a loop had a result's set by its interval alone: `var t :=
+// array { 1 : _ }`, filled with 1 + i / 20, was not in Array(1..9), its storage being made of zeros.
+func (x *prover) elemGoals(open []*Stmt) []elemGoal {
+	if PlantElementsClaimUntried {
+		return nil
+	}
+	var out []elemGoal
+	one := presburger.Const(1)
+	for _, s := range open {
+		var walk func(p *Prop, bound map[string]bool)
+		walk = func(p *Prop, bound map[string]bool) {
+			if p.K == PForall {
+				in := map[string]bool{p.X: true}
+				for v := range bound {
+					in[v] = true
+				}
+				bound = in
+			}
+			for _, q := range p.Subs {
+				walk(q, bound)
+			}
+			if p.K != PCmp {
+				return
+			}
+			side := func(at, e *Expr, rel string) {
+				if at.K != EAt || at.L.K != EArg || at.R.K != EVar || !bound[at.R.X] || mentionsVar(e) || hasReads(Cmp("eq", e, e)) {
+					return
+				}
+				cs := x.term(e, s.Args, nil)
+				if len(cs) != 1 {
+					return
+				}
+				t, el := s.Args[at.L.I], presburger.Var(elemVar)
+				up, down := cs[0].l.Add(el, -1), el.Add(cs[0].l, -1)
+				switch rel {
+				case "lt":
+					out = append(out, elemGoal{t, up.Add(one, -1)})
+				case "le":
+					out = append(out, elemGoal{t, up})
+				case "gt":
+					out = append(out, elemGoal{t, down.Add(one, -1)})
+				case "ge":
+					out = append(out, elemGoal{t, down})
+				case "eq":
+					out = append(out, elemGoal{t, up}, elemGoal{t, down})
+				}
+			}
+			side(p.L, p.R, p.Rel)
+			side(p.R, p.L, map[string]string{"lt": "gt", "le": "ge", "gt": "lt", "ge": "le", "eq": "eq"}[p.Rel])
+		}
+		if s.Claim != nil {
+			walk(s.Claim.P, nil)
+		}
+	}
+	return out
+}
+
+// PlantElementsClaimUntried tries nothing of what a claim says of every element (TestATableFilledHasItsClaimedSet).
+var PlantElementsClaimUntried bool
+
 // sliced is the loops whose invariants an open claim can use: those its backward slice reaches (a loop variable, a result, a value
 // made in a body), and the loops nested in them, whose results make their state. A hypothesis over variables none of the sequent's,
 // and satisfiable, as an invariant that holds is, changes no verdict (Γ₁ ∪ Γ₂ ⊢ φ iff Γ₁ ⊢ φ when vars(Γ₂) ∩ vars(Γ₁, φ) = ∅), so
@@ -644,6 +711,7 @@ func (x *prover) houdini(open []*Stmt) {
 	for _, s := range open {
 		x.terms(s.Claim.P, s.Args, func(l presburger.Lin) { goals = append(goals, l) })
 	}
+	elems := x.elemGoals(open)
 	var loops []*Stmt
 	need := x.sliced(open)
 	x.f.Walk(func(r *Region) {
@@ -666,7 +734,7 @@ func (x *prover) houdini(open []*Stmt) {
 		}
 		n := len(tabs)
 		for _, s := range loops {
-			for _, c := range x.tableCands(s, goals, root) {
+			for _, c := range x.tableCands(s, goals, elems, root) {
 				if had[fmt.Sprint(c.tab, c.l, c.mod, c.res)] {
 					continue
 				}

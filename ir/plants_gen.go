@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 907 planted faults, registered so that a memo can key on the active ones.
+// 913 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -204,6 +204,7 @@ func init() {
 		"PlantElementFirst":                 &PlantElementFirst,
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElementUnowned":               &PlantElementUnowned,
+		"PlantElementsClaimUntried":         &PlantElementsClaimUntried,
 		"PlantElementsGiven":                &PlantElementsGiven,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
@@ -430,7 +431,9 @@ func init() {
 		"PlantMapLengthNoUse":               &PlantMapLengthNoUse,
 		"PlantMapLiteralDeclared":           &PlantMapLiteralDeclared,
 		"PlantMapNumeralsInCells":           &PlantMapNumeralsInCells,
+		"PlantMapOfTablesUntold":            &PlantMapOfTablesUntold,
 		"PlantMapReadFactLost":              &PlantMapReadFactLost,
+		"PlantMapRowsApart":                 &PlantMapRowsApart,
 		"PlantMapSplitLate":                 &PlantMapSplitLate,
 		"PlantMapStrideOne":                 &PlantMapStrideOne,
 		"PlantMapTextsInCells":              &PlantMapTextsInCells,
@@ -727,6 +730,7 @@ func init() {
 		"PlantSignedReadNatural":            &PlantSignedReadNatural,
 		"PlantSinkNothing":                  &PlantSinkNothing,
 		"PlantSinkReads":                    &PlantSinkReads,
+		"PlantSizeUnasked":                  &PlantSizeUnasked,
 		"PlantSlotClimbShort":               &PlantSlotClimbShort,
 		"PlantSlotIsItsFirstUse":            &PlantSlotIsItsFirstUse,
 		"PlantSlotOfItsFirstValue":          &PlantSlotOfItsFirstValue,
@@ -767,6 +771,7 @@ func init() {
 		"PlantStopInLemma":                  &PlantStopInLemma,
 		"PlantStorageFault":                 &PlantStorageFault,
 		"PlantStorageInlined":               &PlantStorageInlined,
+		"PlantStorageOwedTheSet":            &PlantStorageOwedTheSet,
 		"PlantStorageWidthIRA":              &PlantStorageWidthIRA,
 		"PlantStoreDropsHeld":               &PlantStoreDropsHeld,
 		"PlantStoreIsALoad":                 &PlantStoreIsALoad,
@@ -812,6 +817,7 @@ func init() {
 		"PlantTakenWhenKept":                &PlantTakenWhenKept,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,
+		"PlantTermEndRounded":               &PlantTermEndRounded,
 		"PlantTextCopied":                   &PlantTextCopied,
 		"PlantTextOldTaken":                 &PlantTextOldTaken,
 		"PlantTextPartsSwapped":             &PlantTextPartsSwapped,

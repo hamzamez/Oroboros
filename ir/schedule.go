@@ -33,6 +33,7 @@ const (
 	rowFirst = rowHead + iota - 3 // of a process that may leave a message: the first left, and the last
 	rowLast
 	rowWatch // the first to be told of its end
+	rowHand  // and the one after which it is next asked who of them has ended (forgets)
 )
 
 const (
@@ -366,7 +367,7 @@ func (w *world) measure() {
 		w.head = rowLast + 1
 	}
 	if w.watches {
-		w.head = rowWatch + 1
+		w.head = rowHand + 1
 	}
 	w.rows[word], w.msgs[word] = w.head, msgHead
 	have := func(cl string) {
@@ -1404,6 +1405,7 @@ func (w *world) watched(t *doing, p emit.Prim, args []V) {
 			second := w.keep(vs, first)
 			w.asMessage(p, t.name, fin, func(vs map[string][]V) { w.vec("put", word, w.rowV[word], at, w.keep(vs, second)) })
 		})
+		w.forgets(b)
 		return nil
 	}, func() []V { // how it ended is what is asked of those that crashed
 		types := []string{word}
@@ -1432,6 +1434,51 @@ func (w *world) watched(t *doing, p emit.Prim, args []V) {
 		return nil
 	})
 }
+
+// forgets takes out of those a process tells of its end two that have ended themselves, or passes two that have not, from where it stopped the last time: a hand that goes round. A server is watched by each that asks
+// it, for as long as the answer takes, and they were kept until the server's end: 600 MB for four million (servers-2026-12-26 §5). Each `watch` puts in one and the hand passes two, so when it has been round, those
+// that had ended when it began are out, and there are never more than about twice those that watch.
+func (w *world) forgets(b V) {
+	if PlantDeadWatchersKept {
+		return
+	}
+	zero := w.zero(word)
+	hand := w.plus(b, rowHand)
+	after := func(i V) V { return w.op(OSub, w.vec("at", word, w.links, w.op(OSub, i, w.num(1))), w.num(1)) } // where the one after i is said
+	loop := Stmt{Op: OLoop, Halts: true, Args: []V{w.num(2)}}
+	in := &Region{Params: []V{w.fresh(word)}}
+	loop.Sub = []*Region{in}
+	outer := w.r
+	w.r = in
+	left := in.Params[0]
+	w.branch(w.op(OEq, left, zero), func() { w.r.T = TBreak }, func() {
+		prev := w.vec("at", word, w.rowV[word], hand)
+		first := w.op(OEq, prev, zero)
+		i := w.either(first, []string{word}, func() []V { return []V{w.vec("at", word, w.rowV[word], w.plus(b, rowWatch))} }, func() []V { return []V{w.vec("at", word, w.links, after(prev))} })[0]
+		w.either(w.op(OEq, i, zero), nil, func() []V { w.vec("put", word, w.rowV[word], hand, zero); return nil }, func() []V {
+			fin := w.op(OSub, i, w.num(1))
+			who := w.vec("at", word, w.left[word], w.plus(w.offset(fin, w.msgs[word]), msgTo))
+			its := w.vec("at", word, w.rowV[word], w.offset(w.rowOf(who), w.rows[word]))
+			w.either(w.op(OEq, its, who), nil, func() []V { w.vec("put", word, w.rowV[word], hand, i); return nil }, func() []V {
+				bad := after(i)
+				next := w.vec("at", word, w.links, bad)
+				w.drop(w.left, fin)
+				w.drop(w.left, bad)
+				w.either(first, nil, func() []V { w.vec("put", word, w.rowV[word], w.plus(b, rowWatch), next); return nil }, func() []V { w.vec("put", word, w.links, after(prev), next); return nil })
+				w.vec("put", word, w.links, bad, w.vec("at", word, w.loose, zero))
+				w.vec("put", word, w.loose, zero, i)
+				return nil
+			})
+			return nil
+		})
+		w.r.T, w.r.Args = TContinue, []V{w.op(OSub, left, w.num(1))}
+	})
+	w.r = outer
+	w.add(loop)
+}
+
+// PlantDeadWatchersKept keeps who has ended among those told of an end (TestAWatcherThatEndsIsForgotten).
+var PlantDeadWatchersKept bool
 
 // tells sends each that watched a process what it is told of its end, and gives back where those were kept.
 func (w *world) tells(b V, crashed bool) {
@@ -1602,6 +1649,7 @@ func (w *world) dies(t *doing, crashed bool) {
 	if w.watches {
 		w.tells(b, crashed)
 		w.vec("put", word, w.rowV[word], w.plus(b, rowWatch), zero)
+		w.vec("put", word, w.rowV[word], w.plus(b, rowHand), zero)
 		if crashed {
 			w.push(word, w.crashed, t.name)
 		}

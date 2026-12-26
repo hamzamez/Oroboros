@@ -28,8 +28,8 @@ func TestAResultsLengthBoundsItsSize(t *testing.T) {
 	if err := gen("", "d = bytes.ToUpper(x)\n    "+size); err == nil || !strings.Contains(err.Error(), "a size is") {
 		t.Errorf("a result of which no length is said: want its size refused, got %v", err)
 	}
-	ir.PlantResultsLengthNoFact = true
-	defer func() { ir.PlantResultsLengthNoFact = false }()
+	ir.PlantResultsLengthNoFact, ir.PlantSizeWithoutClaims = true, true // a size is asked with its claims too, and the length is one
+	defer func() { ir.PlantResultsLengthNoFact, ir.PlantSizeWithoutClaims = false, false }()
 	if err := gen(digest, one); err == nil || !strings.Contains(err.Error(), "a size is") {
 		t.Errorf("with the length no fact, want the size refused, got %v", err)
 	}

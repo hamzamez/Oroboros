@@ -6,6 +6,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -74,4 +75,59 @@ export fn main() () receive End { c = start(w()); watch(c, 'gone); send(c, 'got(
 		return
 	}
 	withFault(t, &core.PlantEndsArithmeticLeft, src, "4", "go")
+}
+
+// A WATCHER THAT ENDS IS FORGOTTEN by the one it watches. Every process that asks a server watches it while it waits, and each was kept until the server's end. Those that live are told of its end still, the hand having
+// gone round them many times.
+func TestAWatcherThatEndsIsForgotten(t *testing.T) {
+	const src = `use go/runtime
+use go/runtime/MemStats
+use io
+set Ask = 'ask(Address(Said), 0..9) ∪ 'stop
+set Said = 'said(Int) ∪ 'over ∪ 'died
+fn server() () receive Ask { loop n = 0 { receive { 'ask(who, k) -> { send(who, 'said(k)); again(if n < 1000000 { n + 1 } else { n }) }; 'stop -> () } } }
+fn client(s ∈ Address(Ask), boss ∈ Address(Said)) () receive Said {
+    watch(s, 'died)
+    send(s, 'ask(self, 7))
+    receive { 'said(n) -> send(boss, 'said(n)); 'over -> (); 'died -> () }
+}
+export fn main() () receive Said {
+    s = start(server())
+    total = loop i = 0, t = 0 { i >= 300000 -> t; else -> {
+        ignore(start(client(s, self)))
+        receive { 'said(n) -> again(i + 1, (t + n) % 1000); 'over -> t; 'died -> t }
+    } }
+    ignore(io.print_int(total))
+    m = runtime.newMemStats()
+    runtime.GC()
+    runtime.ReadMemStats(m)
+    ignore(io.print_line(if MemStats.HeapAlloc(m) < 4000000 { "small" } else { "large" }))
+    send(s, 'ask(self, 5))
+    receive { 'said(n) -> ignore(io.print_int(n)); 'over -> (); 'died -> () }
+}
+`
+	const told = `use io
+set Ask = 'ask(Address(Said), 0..9) ∪ 'stop
+set Said = 'said(Int) ∪ 'gone(Int)
+fn server() () receive Ask { loop { receive { 'ask(who, k) -> { send(who, 'said(k)); again() }; 'stop -> () } } }
+fn client(s ∈ Address(Ask), boss ∈ Address(Said), i ∈ 0..999, stays ∈ Bool) () receive Said {
+    watch(s, 'gone(i))
+    send(s, 'ask(self, 1))
+    receive { 'said(_) -> (); 'gone(_) -> () }
+    send(boss, 'said(1))
+    if stays { receive { 'gone(n) -> send(boss, 'gone(n)); 'said(_) -> () } } else { () }
+}
+export fn main() () receive Said {
+    s = start(server())
+    loop i = 0 { i >= 1000 -> (); else -> { ignore(start(client(s, self, i, i % 100 == 7))); receive { 'said(_) -> (); 'gone(_) -> () }; again(i + 1) } }
+    send(s, 'stop)
+    ignore(io.print_int(loop n = 0, t = 0 { n >= 10 -> t; else -> receive { 'gone(k) -> again(n + 1, t + k); 'said(_) -> again(n, t) } }))
+}
+`
+	answersOn(t, src, "0 small 5", "go")
+	answersOn(t, told, "4570", "go", "windows", "browser")
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &ir.PlantDeadWatchersKept, src, "0 small 5", "go")
 }

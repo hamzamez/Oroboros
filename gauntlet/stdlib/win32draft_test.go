@@ -153,6 +153,15 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		claim         string // the claim taken away, or every claim of its name,
 		from, to      string // or what is changed in its row
 	}{
+		// a record that says how much room it has is given as the bytes it lies in, and a function that sets one is not (wineleven-2026-12-26)
+		{"tapi", "lineGetCountryA", "2^24 * lpLineCountryList[3] <= len(lpLineCountryList)", "whose direction the header does not say", "tapi.lineGetCountryA", "", ""},
+		{"tapi", "lineGetDevCapsA", "2^24 * lpLineDevCaps[3] <= len(lpLineDevCaps)", "lpLineDevCaps ∈ LINEDEVCAPS inout", "tapi.LINEDEVCAPS", "", ""},
+		{"tapi", "lineGetAgentCapsA", "filled after the call has answered", "whose direction the header does not say", "tapi.lineGetAgentCapsA", "", ""},
+		{"msacm", "acmStreamOpen", "fdwOpen / 2 % 2 == 0", "r ∈ mmsyscom.MMRESULT) { host", "msacm.acmStreamOpen where", "", ""},
+		{"tapi", "lineTranslateAddressA", "2^24 * lpTranslateOutput[3] <= len(lpTranslateOutput)", "whose direction the header does not say", "tapi.lineTranslateAddressA", "", ""},
+		{"tapi", "lineSetAgentGroup", "whose direction the header does not say", "", "", "", ""},
+		{"tapi", "lineGetNumRings", "(lpdwNumRings ∈ minwindef.DWORD, r", "whose direction the header does not say", "tapi.lineGetNumRings", "", ""},
+		{"tapi", "lineAccept", "lineAccept(hCall, lpsUserUserInfo, len(lpsUserUserInfo))", "lpsUserUserInfo ∈ String, dwSize ∈", "tapi.lineAccept", "", ""},
 		{"synchapi", "InitializeSRWLock", "neither moved nor copied", "pub fn", "winnt.RTL_SRWLOCK", "", ""},
 		{"wingdi", "PolyPolygon", "as many as its counts add to", "pub fn", "wingdi.PolyPolygon", "", ""},
 		{"ktmw32", "CreateTransaction", "niche -1", "nobody says what it answers where it fails", "ktmw32.CreateTransaction niche", "", ""},
@@ -455,7 +464,7 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 }
 
 // handHeads are the records of a person's that are what comes before a field, a union's, of the header's.
-var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}}
+var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}, "ACMSTREAMHEADER_head": {"ACMSTREAMHEADER", "dwReservedDriver"}}
 
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
 var handSaid = map[string]string{

@@ -1,0 +1,62 @@
+// What is dialled to reach a country, and which country a number is of: each with its code, and what is dialled there to call another country.
+//
+//   oro run examples/win/dial.oro france
+//   oro run examples/win/dial.oro +351
+//   oro run examples/win/dial.oro +4420794600
+//
+// A word finds the countries whose names have it, whatever its capitals; a number after + the countries whose code it begins with, the longest code there is; nothing, all of them. Windows knows them, and no line is asked for.
+// Several countries may share a code, +1 or +7: all are told.
+use os
+use win/print
+use windows/processthreadsapi
+use windows/tapi
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn small(c ∈ 0..255) { if c >= 65 && c <= 90 { c + 32 } else { c } }
+
+// whether b has a in it, capitals and small letters of ASCII alike
+fn has(b ∈ Array(0..255), a ∈ Array(0..255)) {
+    loop i = 0, j = 0 {
+        j >= len(a) -> true
+        i + j >= len(b) -> false
+        small(b[i + j]) == small(a[j]) -> again(i, j + 1)
+        else -> again(i + 1, 0)
+    }
+}
+
+// what of a rule for a call abroad is dialled before the country's code: its digits up to the first E, F or G
+fn before(rule ∈ String) {
+    b = utf8_encode(rule)
+    loop i = 0, s = "" {
+        i >= len(b) || b[i] >= 69 && b[i] <= 71 -> s
+        b[i] >= 48 && b[i] <= 57 -> again(i + 1, s ++ decimal(b[i] - 48))
+        else -> again(i + 1, s)
+    }
+}
+
+fn tell(c) { says("+" ++ decimal(c.code) ++ " " ++ c.name ++ (if before(c.abroad) == "" { "" } else { ", dials " ++ before(c.abroad) ++ " for abroad" })) }
+
+// the longest code that begins the number: as many of its digits as some country has for its code, a code having four at most
+fn code(b ∈ Array(0..255)) {
+    loop i = 1, n = 0, best = 0 {
+        i >= len(b) || n >= 1000 -> best
+        b[i] < 48 || b[i] > 57 -> best
+        else -> {
+            n = 10 * n + b[i] - 48
+            (_, there) = tapi.countries(false, fn(there, c) { there || c.code == n })
+            again(i + 1, n, if there { n } else { best })
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    word = if len(a) > 1 { utf8_encode(a[1]) } else { utf8_encode("") }
+    number = len(word) > 0 && word[0] == 43
+    k = if number { code(word) } else { 0 }
+    (bad, n) = tapi.countries(0, fn(n, c) {
+        if (if number { c.code == k && k != 0 } else { has(utf8_encode(c.name), word) }) { tell(c); if n < 2^20 { n + 1 } else { n } } else { n }
+    })
+    if bad != 0 { says("dial: Windows does not tell, error " ++ decimal(bad)); processthreadsapi.ExitProcess(1) } else if n == 0 { says("dial: no such country"); processthreadsapi.ExitProcess(1) } else { () }
+}

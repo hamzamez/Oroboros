@@ -1,0 +1,92 @@
+# The eleventh stage (gauntlet/results/wineleven-2026-12-26.md): pointers whose direction the header does not say, each settled by a page that was read. The words are README.md's.
+tapi.LINEADDRESSCAPS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINEADDRESSSTATUS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINECALLINFO	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINECALLLIST	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINECALLSTATUS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINECOUNTRYLIST	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINEDEVCAPS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINEDEVSTATUS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINEPROVIDERLIST	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINEPROXYREQUESTLIST	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINETRANSLATECAPS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.LINETRANSLATEOUTPUT	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.PHONEBUTTONINFO	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.PHONECAPS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.PHONESTATUS	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.VARSTRING	total	dwTotalSize	Variably Sized Data Structures: "set by the application in the dwTotalSize member"; "dwUsedSize and dwNeededSize members are filled in by TAPI"
+tapi.lineGetAddressCaps	sal	lpAddressCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetAddressCapsA	sal	lpAddressCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetAddressStatus	sal	lpAddressStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetAddressStatusA	sal	lpAddressStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetCallInfo	sal	lpCallInfo _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetCallInfoA	sal	lpCallInfo _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetCallStatus	sal	lpCallStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetConfRelatedCalls	sal	lpCallList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetCountry	sal	lpLineCountryList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetCountryA	sal	lpLineCountryList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetDevCaps	sal	lpLineDevCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetDevCapsA	sal	lpLineDevCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetDevConfig	sal	lpDeviceConfig _Inout_	its page: "Returns zero if the function succeeds", so it is done when it answers
+tapi.lineGetDevConfigA	sal	lpDeviceConfig _Inout_	its page: "Returns zero if the function succeeds", so it is done when it answers
+tapi.lineGetID	sal	lpDeviceID _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetIDA	sal	lpDeviceID _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetLineDevStatus	sal	lpLineDevStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetLineDevStatusA	sal	lpLineDevStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetNewCalls	sal	lpCallList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetProviderList	sal	lpProviderList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetProviderListA	sal	lpProviderList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetProxyStatus	sal	lpLineProxyReqestList _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetTranslateCaps	sal	lpTranslateCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetTranslateCapsA	sal	lpTranslateCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetButtonInfo	sal	lpButtonInfo _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetButtonInfoA	sal	lpButtonInfo _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetDevCaps	sal	lpPhoneCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetDevCapsA	sal	lpPhoneCaps _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetDisplay	sal	lpDisplay _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetID	sal	lpDeviceID _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetIDA	sal	lpDeviceID _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetStatus	sal	lpPhoneStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.phoneGetStatusA	sal	lpPhoneStatus _Inout_	its page: "Returns zero if the request succeeds", so it is done when it answers
+tapi.lineGetAgentActivityListA	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentCapsA	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentGroupListA	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentInfo	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentSessionInfo	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentSessionList	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetAgentStatusA	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetGroupListA	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineGetQueueInfo	left	the record is filled after the call has answered	its page: "Returns a request identifier if the asynchronous operation starts", and the record is filled later
+tapi.lineTranslateAddressA	sal	lpTranslateOutput _Inout_	its page: "Returns zero if the request succeeds", and "the application must set the dwTotalSize member"
+tapi.lineNegotiateAPIVersion	sal	lpdwAPIVersion _Out_	its page: "Returns zero if the request succeeds", and "contains the TAPI version number that was negotiated"
+tapi.lineNegotiateAPIVersion	sal	lpExtensionID _Out_	its page: "this structure is filled with the extension identifier"
+tapi.phoneNegotiateAPIVersion	sal	lpdwAPIVersion _Out_	its page: "Returns zero if the request succeeds", and "in which the API version number that was negotiated will be returned"
+tapi.phoneNegotiateAPIVersion	sal	lpExtensionID _Out_	its page: "this structure is filled with the extension identifier"
+tapi.lineGetNumRings	sal	lpdwNumRings _Out_	its page: "Returns zero if the request succeeds", and the number is "returned by lineGetNumRings"
+tapi.lineGetStatusMessages	sal	lpdwLineStates _Out_	its page: "Returns zero if the request succeeds", and the function has an application "query which notification messages" it is set up to receive
+tapi.lineGetStatusMessages	sal	lpdwAddressStates _Out_	its page: "Returns zero if the request succeeds", and the function has an application "query which notification messages" it is set up to receive
+tapi.phoneGetRing	sal	lpdwRingMode _Out_	its page: "Returns zero if the request succeeds", and "Ringing pattern with which the phone is ringing"
+tapi.phoneGetRing	sal	lpdwVolume _Out_	its page: "Returns zero if the request succeeds", and "Volume level with which the phone is ringing"
+tapi.phoneGetVolume	sal	lpdwVolume _Out_	its page: "Returns zero if the request succeeds", and "returns the current volume setting of the hookswitch device in this location"
+tapi.phoneGetGain	sal	lpdwGain _Out_	its page: "Returns zero if the request succeeds", and "returns the gain setting of the microphone"
+tapi.phoneGetHookSwitch	sal	lpdwHookSwitchDevs _Out_	its page: "Returns zero if the request succeeds", and "to be filled with the mode of the phone's hookswitch devices"
+tapi.phoneGetLamp	sal	lpdwLampMode _Out_	its page: "Returns zero if the request succeeds", and "returns the current lamp mode"
+usp10.ScriptCPtoX	sal	piX _Out_	its page: [out], where it "retrieves the x position of the caret"
+msiquery.MsiSummaryInfoSetPropertyA	sal	pftValue _In_	its page: [in], "Specifies the file-time value"
+iscsidsc.GetIScsiVersionInformation	sal	VersionInfo _Out_	its page: "retrieves information about the initiator version", which the structure "contains"
+dhcpsapi.DhcpGetVersion	sal	MajorVersion _Out_	its page: [out], "the major version number of the DHCP server"
+dhcpsapi.DhcpGetVersion	sal	MinorVersion _Out_	its page: [out], "the minor version number of the DHCP server"
+tapi.lineAccept	is	lpsUserUserInfo _In_reads_bytes_opt_(dwSize)	its page: dwSize is the "Size of the user-user information in lpsUserUserInfo", which the host reads whatever a zero says; "can be left NULL"
+tapi.lineAnswer	is	lpsUserUserInfo _In_reads_bytes_opt_(dwSize)	its page: dwSize is the "Size of the user-user information in lpsUserUserInfo", which the host reads whatever a zero says; "can be left NULL"
+tapi.lineDrop	is	lpsUserUserInfo _In_reads_bytes_opt_(dwSize)	its page: dwSize is the "Size of the user-user information in lpsUserUserInfo", which the host reads whatever a zero says; "can be left NULL"
+tapi.lineSendUserUserInfo	is	lpsUserUserInfo _In_reads_bytes_(dwSize)	its page: dwSize is the "Size of the user-user information in lpsUserUserInfo", which the host reads whatever a zero says
+tapi.phoneSetDisplay	is	lpsDisplay _In_reads_bytes_(dwSize)	its page: dwSize is the "Size of the information pointed to by lpsDisplay, in bytes"
+tapi.tapiRequestMediaCall	is	lpDeviceID _In_reads_bytes_(dwSize)	a device's number and how many bytes it is of, side by side in the prototype; its page is gone, and a count that is the table's own length is never past it
+tapi.tapiRequestMediaCallA	is	lpDeviceID _In_reads_bytes_(dwSize)	a device's number and how many bytes it is of, side by side in the prototype; its page is gone, and a count that is the table's own length is never past it
+oleauto.SysAllocStringByteLen	is	psz _In_reads_bytes_opt_(len)	its page: len is "The number of bytes to copy", and psz "can contain embedded null characters, and does not need to end with a Null"
+wincrypt.CryptStringToBinaryA	is	pszString _In_reads_(cchString)	the header's own, under each _When_ of its two
+winhttp.WinHttpAddRequestHeaders	is	lpszHeaders _In_reads_(dwHeadersLength)	the header's own, under its second _When_: the length in characters, -1 being for a text that ends in a zero
+winnls.GetStringScripts	is	lpString _In_reads_(cchString)	its page: cchString is the "Size, in characters, of the Unicode string indicated by lpString", -1 being for one that ends in a zero
+winnls.VerifyScripts	is	lpLocaleScripts _In_reads_(cchLocaleScripts)	its page: "Size, in characters, of the string indicated by lpLocaleScripts", -1 being for one that ends in a zero
+winnls.VerifyScripts	is	lpTestScripts _In_reads_(cchTestScripts)	its page: "Size, in characters, of the string indicated by lpTestScripts", -1 being for one that ends in a zero
+msacm.acmStreamOpen	where	fdwOpen / 2 % 2 == 0	its page: with ACM_STREAMOPENF_ASYNC a conversion goes on after the call has answered, and converted (msacm.oro) gives the memory back then

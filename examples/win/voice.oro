@@ -1,0 +1,103 @@
+// A recording of the telephone's, whose waves are eight bits by the mu-law or the A-law, made into plain waves of sixteen bits, which every program reads, or back.
+//
+//   oro run examples/win/voice.oro message.wav plain.wav pcm
+//   oro run examples/win/voice.oro plain.wav small.wav ulaw
+//
+// The kinds are pcm, ulaw and alaw. The rate and the channels stay as they are. What converts is a codec of Windows', and it says so where it has none for the two kinds.
+// A wave file is RIFF's: chunks, each its name, its length and its bytes, `fmt ` before `data`.
+use os
+use result
+use win/print
+use windows/mmeapi
+use windows/msacm
+use windows/processthreadsapi
+
+fn stop(why) { ignore(print.print_str("voice: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn two(b ∈ Array(0..255), i) { if i >= 0 && i + 1 < len(b) { b[i] + 256 * b[i + 1] } else { 0 } }
+fn four(b ∈ Array(0..255), i) { two(b, i) + 65536 * two(b, i + 2) }
+
+// where the bytes of the chunk of that name begin, and how many there are; (0, 0) where there is none. A chunk of an odd length has a byte after it.
+fn chunk(b ∈ Array(0..255), name ∈ 0..2^32-1) (0..2^30, 0..2^30) where len(b) <= 2^30 {
+    if len(b) < 12 || four(b, 0) != 1179011410 || four(b, 8) != 1163280727 { (0, 0) } else {
+        loop i = 12 {
+            i + 8 > len(b) -> (0, 0)
+            else -> {
+                n = four(b, i + 4)
+                there = len(b) - i - 8
+                if four(b, i) == name { (i + 8, if n < there { n } else { there }) } else if n + n mod 2 > there { (0, 0) } else { again(i + 8 + n + n mod 2) }
+            }
+        }
+    }
+}
+
+fn wave(tag ∈ 0..65535, channels ∈ 0..65535, rate ∈ 0..2^32-1, bits ∈ 1..16) {
+    block = channels * bits / 8 mod 65536
+    record { wFormatTag : tag, nChannels : channels, nSamplesPerSec : rate, nAvgBytesPerSec : rate * block mod 2^32, nBlockAlign : block, wBitsPerSample : bits, cbSize : 0 }
+}
+
+fn word(n ∈ 0..2^32-1, i ∈ 0..3) (0..255) { if i == 0 { n mod 256 } else if i == 1 { n / 256 mod 256 } else if i == 2 { n / 65536 mod 256 } else { n / 16777216 } }
+
+// a wave file of that sound: RIFF's 12 bytes, a format of 18, and the sound, with a byte after it where it is odd
+fn file(w, sound ∈ Array(0..255)) where len(sound) <= 2^30 {
+    n = len(sound)
+    odd = n mod 2
+    var f := array { 0 : _ ∈ 0..46 + n + odd - 1 }
+    put = fn(at, v) { loop i = 0 { i > 3 -> (); else -> { if at + i < len(f) { f[at + i] := word(v, i) } else { () }; again(i + 1) } } }
+    put(0, 1179011410)
+    put(4, 38 + n + odd)
+    put(8, 1163280727)
+    put(12, 544501094)
+    put(16, 18)
+    put(20, w.wFormatTag + 65536 * w.nChannels)
+    put(24, w.nSamplesPerSec)
+    put(28, w.nAvgBytesPerSec)
+    put(32, w.nBlockAlign + 65536 * w.wBitsPerSample)
+    put(38, 1635017060)
+    put(42, n)
+    loop i = 0 { i >= n -> (); else -> { f[46 + i] := sound[i]; again(i + 1) } }
+    f
+}
+
+fn write(path ∈ String, w, src, sound ∈ Array(0..255)) where len(sound) <= 2^30 {
+    (has, bad) = msacm.acmStreamOpen('none, src, w, 'none, 0, 0, msacm.ACM_STREAMOPENF_NONREALTIME)
+    case has {
+        'none -> stop("no codec of Windows' makes one of the other, error " ++ decimal(bad))
+        'some(s) -> {
+            (most, _) = msacm.acmStreamSize(s, len(sound), 0)
+            if most == 0 || most > 2^30 { stop("there is no sound, or too much") } else {
+                (r, used, made) = msacm.converted(s, sound, most, msacm.ACM_STREAMCONVERTF_START | msacm.ACM_STREAMCONVERTF_END)
+                ignore(msacm.acmStreamClose(s, 0))
+                if r != 0 || used < len(sound) || len(made) > 2^30 { stop("it is not all converted, error " ++ decimal(r)) } else {
+                    case os.WriteFile(path, file(w, made)) {
+                        result.'err(k) -> stop("cannot write " ++ path)
+                        result.'ok(_) -> ignore(print.print_str(decimal(len(sound)) ++ " bytes of sound are " ++ decimal(len(made))))
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 4 { stop("IN OUT pcm|ulaw|alaw") } else {
+        kind = if a[3] == "pcm" { 1 } else if a[3] == "alaw" { 6 } else if a[3] == "ulaw" { 7 } else { 0 }
+        case os.ReadFile(a[1]) {
+            result.'err(k) -> stop("cannot read " ++ a[1])
+            result.'ok(b) -> if kind == 0 { stop("no kind " ++ a[3]) } else if len(b) > 2^30 { stop("it is longer than a gibibyte") } else {
+                (f, n) = chunk(b, 544501094)
+                (d, m) = chunk(b, 1635017060)
+                if n < 16 || d == 0 { stop("it is no wave file") } else {
+                    tag = two(b, f)
+                    bits = two(b, f + 14)
+                    if tag != 1 && tag != 6 && tag != 7 || bits != 8 && bits != 16 { stop("its waves are of another kind, " ++ decimal(tag)) } else {
+                        channels = two(b, f + 2)
+                        rate = four(b, f + 4)
+                        write(a[2], wave(kind, channels, rate, if kind == 1 { 16 } else { 8 }), wave(tag, channels, rate, if bits == 8 { 8 } else { 16 }), if d + m <= len(b) { b[d:d + m] } else { b })
+                    }
+                }
+            }
+        }
+    }
+}

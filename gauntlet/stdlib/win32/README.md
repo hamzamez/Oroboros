@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,680 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,727 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -41,6 +41,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | `_Reserved_` | `NULL`, or an integer that is 0 |
 | `_In_reads_(n) T *p`, T an integer wider than a byte or a record of plain integers | its bytes, `p ∈ Array(0..255)`, `where k * n <= len(p)`, k its size: `Polygon`'s points are eight bytes each. A count of a signed type is `>= 0` too |
 | `IN`, `OUT` alone, no SAL | a direction, and not that it is one: a person says `one P`, or it is left out |
+| nothing at all | a person's row, `sal P S`, off the function's own page, which must say too that it is done when it answers: TAPI's `lineGetAgentCaps` fills its record later |
 | fields of bits | the integer that holds them, `bits`, by Microsoft's packing; a comment above the record says whose bits are which |
 | an array in a struct, of what is no byte | its bytes, `f[n]`, n bytes; of UTF-16, left out |
 | a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
@@ -55,7 +56,7 @@ What SAL does not say is not guessed: the function is left out, in a comment lin
 
 And since the third stage: `is P S`, SAL `S` in place of what the header says of `P` (`#k` where it has no name); `one P`, also that `IN` or `OUT` is of one; `lent P`, the handle `P` is the program's again; `text P`, or `text` of the answer, a C string of the host's, `Option(winnt.HostText)`; `handle`, a type whose inside is the host's own;
 `host P`, memory only the host can have made; `fixed`, a record that may be neither moved nor copied; `dll NAME`, the DLL its page names in place of the SDK's libraries'; `where E`, a domain its page states, one conjunct, in parentheses where it has an `||`; `first P`, the function keeps its name for what a program can call without table `P`, and is `F_P` with it; `left WHY`, a person read why it cannot be
-declared. `host`, `fixed` and `left` leave a function out. `address F`, a record's integer field `F` holds an address, so the record does; `number P`, an address the host asks a process about and checks itself, given as `basetsd.ULONG_PTR`;
+declared. `host`, `fixed` and `left` leave a function out. `address F`, a record's integer field `F` holds an address, so the record does; `total F`, a record's first field `F` says how many bytes of memory the record lies in, so a function that fills one is given a table that is as long as it says; `number P`, an address the host asks a process about and checks itself, given as `basetsd.ULONG_PTR`;
 `word`, a type the 32-bit header spells with a `#define`, of a pointer's width; `ordered`, a function's calls come one after another, and `ctx #k`, its context by its place.
 
 And since the fourth: `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
@@ -107,7 +108,7 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_ten.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_eleven.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s
@@ -130,6 +131,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestADraftTakesNoPrivateSet`: a record written by hand for its addresses is given to no drafted function.
 - `TestAHandlesFailureIsReadByAPerson` (`win32nine_test.go`): each drafted function that answers a handle has a row that says what it answers where it fails, and says that; the nine that said NULL for -1 are planted, and without its row each is no declaration.
 - `TestAHandDeclarationSaysWhatNoHandleIs` (`win32ten_test.go`): each hand declaration that answers a handle says what it answers where it fails, or is one of the seven listed there that do not, each with its reason; one more fails, and one mended and still listed.
+- `TestATextsLengthIsNotSaidApart` (`win32eleven_test.go`): a number right after a text is that text's own length, or a condition holds it, or it is listed there with what it is; two that were neither are planted.
 - `TestABlockIsGivenBackOnce` (`cmd/build/win32seven_test.go`): a million calls hold no more memory than one; a block not given back, given back twice, and a count read wrongly are each planted and seen. `TestEveryBlockIsDeclaredSoItCompiles`: each declaration of a block is called by a program that compiles.
 - `cmd/build/win32programs_test.go`, and `win32four_test.go` to `win32ten_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 

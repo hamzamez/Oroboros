@@ -25,13 +25,13 @@ var PlantFitOfOneWord bool
 // PlantQuestionBelieved has a question taken as known by what is asked after it, as a program's claims are, one of which unproven refuses the program: 10^30 was then in a word (TestAFitIsAClaim).
 var PlantQuestionBelieved bool
 
-// fitsAsked is how many operations of one function are asked at a time. A ROUND THAT PROVED ALL IT ASKED IS FOLLOWED BY ANOTHER, so an operation is left in no word where it, or
-// one before it, is not proven, and never for the program's length: twelve operations of a body called twice were proven, and called three times twelve of the thirty-six were asked
-// nothing and the program refused (sharedproof-2026-12-23). One that proves less is the last: what is left is refused, or an integer of any size, whatever the others are. PlantOneRound.
+// fitsAsked is how many operations of one function are asked at a time. EACH IS ASKED, whatever the others are and however long the program: a round is followed by another while there is one that was not asked. Twelve operations of a body called twice were proven, and called
+// three times twelve of the thirty-six were asked nothing and the program refused (sharedproof-2026-12-23); then the round that left one unproven was the last, so where two sums were past every word nine tables behind them were allocated by a size nobody had asked of
+// (`text/expenses`, refused on Go: modular-2026-12-26). PlantOneRound, PlantUnprovenRoundIsTheLast.
 const fitsAsked = 24
 
-// PlantOneRound asks one round and no other (TestALongerProgramIsAskedAsAShorterOne).
-var PlantOneRound bool
+// PlantOneRound asks one round and no other (TestALongerProgramIsAskedAsAShorterOne), and PlantUnprovenRoundIsTheLast none after one that left something unproven (TestASizeBehindASumIsAsked).
+var PlantOneRound, PlantUnprovenRoundIsTheLast bool
 
 // AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
 func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) { return askAll(tg, f, sig, false) }
@@ -39,16 +39,23 @@ func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) { return askA
 // askAll is AskFits, or asks of what f's tables are allocated by and of nothing else.
 func askAll(tg *emit.Target, f *Func, sig *core.Sig, onlySizes bool) (proven int) {
 	var held map[V]bool // what two words hold, on the facts of the first round: it says how a value is asked, and no answer rests on it
+	asked := map[tried]bool{}
 	for {
-		n, asked := askFits(tg, f, sig, &held, onlySizes)
-		if proven += n; n < asked || asked < fitsAsked || PlantOneRound {
+		n, of := askFits(tg, f, sig, &held, onlySizes, asked)
+		if proven += n; of < fitsAsked || PlantOneRound || n < of && PlantUnprovenRoundIsTheLast {
 			return proven
 		}
 	}
 }
 
-// askFits is one round: how many it proved, of how many; of what a table is allocated by and nothing else, where only sizes are asked.
-func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySizes bool) (n, asked int) {
+// tried is a question that was asked: of a value, or of the quotient of the remainder it is.
+type tried struct {
+	v     V
+	digit bool
+}
+
+// askFits is one round, of what was not tried before: how many it proved, of how many; of what a table is allocated by and nothing else, where only sizes are asked.
+func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySizes bool, was map[tried]bool) (n, asked int) {
 	if PlantFitUnasked || len(f.facts) != f.NV() {
 		return 0, 0
 	}
@@ -79,13 +86,13 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if !onlySizes && s.Op == ORem && len(s.Args) == 2 && len(asks) < fitsAsked && !s.Digit && HasTwoByOne(tg) && digitAsked(tg, f, s) {
+			if !onlySizes && s.Op == ORem && len(s.Args) == 2 && len(asks) < fitsAsked && !s.Digit && !was[tried{s.Res[0], true}] && HasTwoByOne(tg) && digitAsked(tg, f, s) {
 				// its quotient is a digit: 0 ≤ x < d·2⁶⁴ (a quotient's law)
 				asks = append(asks, ask{r: r, i: i, digit: true, cs: []*Claim{{Of: "a fit", What: "a digit", Asked: true, P: All(Cmp("ge", &Expr{K: EArg}, Const(0)),
 					Cmp("lt", &Expr{K: EArg}, Binary(EMul, &Expr{K: EArg, I: 1}, ConstBig(new(big.Int).Add(u64Max.big(), big.NewInt(1))))))}}})
 			}
 			size := len(s.Res) == 1 && sizes[s.Res[0]] && (s.Op == OSub || s.Op == OAdd || s.Op == OMul)
-			if !countedOp(s) && s.Op != ORem && s.Op != OMod && !size || len(s.Res) != 1 || s.Lemma || len(asks) >= fitsAsked || !isZ(f.Types[s.Res[0]]) {
+			if !countedOp(s) && s.Op != ORem && s.Op != OMod && !size || len(s.Res) != 1 || s.Lemma || len(asks) >= fitsAsked || was[tried{s.Res[0], false}] || !isZ(f.Types[s.Res[0]]) {
 				continue
 			}
 			v := f.facts[s.Res[0]].v
@@ -137,6 +144,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 	at := map[*Region]map[int][]*Claim{}
 	of := map[*Claim][]V{}
 	for _, a := range asks {
+		was[tried{a.r.Stmts[a.i].Res[0], a.digit}] = true
 		if at[a.r] == nil {
 			at[a.r] = map[int][]*Claim{}
 		}
@@ -148,9 +156,9 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 			}
 		}
 	}
-	was := map[*Region][]Stmt{}
+	stood := map[*Region][]Stmt{}
 	for r, cs := range at {
-		was[r] = r.Stmts
+		stood[r] = r.Stmts
 		var out []Stmt
 		for i, s := range r.Stmts {
 			out = append(out, s)
@@ -165,7 +173,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 	for _, s := range open {
 		left[s.Claim] = true
 	}
-	for r, ss := range was {
+	for r, ss := range stood {
 		r.Stmts = ss
 	}
 	if FitsAsked != nil {

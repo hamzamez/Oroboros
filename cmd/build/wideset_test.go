@@ -20,8 +20,8 @@ export fn main() () receive M {
     x = receive { 'a(n) -> n; 'b(n) -> 2 * n }
     y = receive { 'a(n) -> n; 'b(n) -> if n > 4 { n & 6 } else { n / 2 } }
     z = receive { 'a(n) -> n; 'b(n) -> n - 1 }
-    ignore(io.print_line(int.decimal(w - 2^90)))
-    ignore(io.print_line(int.decimal(x + y * 100 + z * 1000)))
+    io.print_line(int.decimal(w - 2^90))
+    io.print_line(int.decimal(x + y * 100 + z * 1000))
 }
 `
 	const want = "0 1406"

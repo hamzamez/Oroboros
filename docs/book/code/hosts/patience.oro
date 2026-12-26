@@ -20,6 +20,6 @@ fn ask(takes ∈ 0..10000) (String) {
 }
 
 export fn main() () {
-    ignore(io.print_line(ask(20)))
-    ignore(io.print_line(ask(900)))
+    io.print_line(ask(20))
+    io.print_line(ask(900))
 }

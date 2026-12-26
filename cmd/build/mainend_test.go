@@ -30,9 +30,9 @@ export fn main() () {
 	}
 	const back = "ignore(winuser.ReleaseDC('none, d))"
 	const why = "GetDC gives is not given up on every path"
-	kept := program("ignore(io.print_line(int.decimal(n)))")
+	kept := program("io.print_line(int.decimal(n))")
 	for _, c := range []struct{ what, src, why string }{
-		{"given back", program("ignore(io.print_line(int.decimal(n))); " + back), ""},
+		{"given back", program("io.print_line(int.decimal(n)); " + back), ""},
 		{"stops", program(`if n < 3 { abandon("a narrow screen") }; ` + back), ""},
 		{"stops with a status", program("if n < 3 { os.exit(3) }; " + back), ""},
 		{"kept to the end", kept, why},

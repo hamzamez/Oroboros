@@ -15,7 +15,7 @@ const messagesHead = `use io
 use int
 use windows/heapapi
 fn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }
-fn say(s ∈ String) () { ignore(io.print_line(s)) }
+fn say(s ∈ String) () { io.print_line(s) }
 fn text(i ∈ 0..9999) (String) { "a text of some length, " ++ int.decimal(i) }
 fn size(s ∈ String) (0..2^20) { len(utf8_encode(s)) mod 2^20 }
 set ToMain = 'n(0..2^40) ∪ 's(String)
@@ -287,7 +287,7 @@ const tablesHead = `use io
 use int
 use windows/heapapi
 fn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }
-fn say(s ∈ String) () { ignore(io.print_line(s)) }
+fn say(s ∈ String) () { io.print_line(s) }
 fn row(i ∈ 0..9999) (Array(0..1000)) { array { (i + k) mod 1000 : k ∈ 0..19 } }
 fn sum(t ∈ Array(0..1000)) (0..100000) { loop i = 0, s = 0 { i >= len(t) || i >= 100 -> s; else -> again(i + 1, s + t[i]) } }
 fn text(i ∈ 0..9999) (String) { "a text of some length, " ++ int.decimal(i) }
@@ -487,7 +487,7 @@ LATER        t = u
         a = receive { x -> x }
         b = receive { x -> x }
         again(i + 1, r + a + b + sum(t)) } }
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `
 	says := func(target, later string) (string, error) {
@@ -614,8 +614,8 @@ export fn main() () {
         t = b
         again(if i mod 3 < 2 { t[(i * 3 + a) mod 4] } else { "one" }, i + 1, m) } }
     now = live()
-    ignore(io.print_line(int.decimal(r)))
-    ignore(io.print_line(if now - was > 10000 { "lost " ++ int.decimal(now - was) } else { "kept none" }))
+    io.print_line(int.decimal(r))
+    io.print_line(if now - was > 10000 { "lost " ++ int.decimal(now - was) } else { "kept none" })
 }
 `
 	const want = "307007"

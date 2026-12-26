@@ -28,7 +28,7 @@ export fn main() {
             src = utf8_encode(av[i])
             if len(src) >= 1000 { () } else {
                 (ok, _, _) = grammar.parse(lang, src)
-                if ok == 1 { ignore(io.print_line("right")) } else { ignore(io.print_line(grammar.wrong(lang, src))) }
+                if ok == 1 { io.print_line("right") } else { io.print_line(grammar.wrong(lang, src)) }
             }
             again(i + 1)
         }

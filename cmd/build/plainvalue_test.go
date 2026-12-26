@@ -117,7 +117,7 @@ func TestATextOfOursAndTheHostsAreCompared(t *testing.T) {
 use go
 use go/strings
 fn has(o ∈ Option(go.bytestring), t ∈ String) (Bool) { case o { 'some(s) -> s == t; 'none -> false } }
-fn say(b ∈ Bool) () { ignore(io.print_line(if b { "yes" } else { "no" })) }
+fn say(b ∈ Bool) () { io.print_line(if b { "yes" } else { "no" }) }
 export fn main() {
     a = strings.Fields("one two")
     if len(a) < 2 { abandon("no") } else { () }

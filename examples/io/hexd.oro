@@ -25,12 +25,12 @@ fn line(b ∈ Array(0..255), at ∈ 0..2^30) (String) where at < len(b) && len(b
 
 export fn main() {
     av = os.Args()
-    if len(av) != 2 { ignore(io.print_line("usage: hexd FILE")); 1 } else {
+    if len(av) != 2 { io.print_line("usage: hexd FILE"); 1 } else {
         case os.ReadFile(av[1]) {
-            result.'err(e) -> { ignore(io.print_line("hexd: cannot read " ++ av[1])); 1 }
+            result.'err(e) -> { io.print_line("hexd: cannot read " ++ av[1]); 1 }
             result.'ok(b) ->
-                if len(b) > 2^30 { ignore(io.print_line("hexd: over a gigabyte")); 1 } else {
-                    loop at = 0 { at >= len(b) -> 0; else -> { ignore(io.print_line(line(b, at))); again(at + 16) } }
+                if len(b) > 2^30 { io.print_line("hexd: over a gigabyte"); 1 } else {
+                    loop at = 0 { at >= len(b) -> 0; else -> { io.print_line(line(b, at)); again(at + 16) } }
                 }
         }
     }

@@ -29,7 +29,7 @@ export fn main() () receive ToMain {
     loop count = 0, last = 2 {
         receive {
             'prime(p) -> again((count + 1) % 1000, p)
-            'done     -> ignore(io.print_line(int.decimal(count) ++ " primes, the last " ++ int.decimal(last)))
+            'done     -> io.print_line(int.decimal(count) ++ " primes, the last " ++ int.decimal(last))
         }
     }
 }

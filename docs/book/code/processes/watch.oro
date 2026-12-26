@@ -21,8 +21,8 @@ fn report(w ∈ Address(Job)) () receive ToMain {
     loop {
         receive {
             'is(n)            -> { ignore(io.print_int(n)); again() }
-            'ended('crashed)  -> ignore(io.print_line("the worker crashed"))
-            'ended('finished) -> ignore(io.print_line("the worker finished"))
+            'ended('crashed)  -> io.print_line("the worker crashed")
+            'ended('finished) -> io.print_line("the worker finished")
         }
     }
 }

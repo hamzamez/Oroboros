@@ -82,7 +82,7 @@ use os
 export fn main() () {
   c = len(os.Args()) + 2
   t = array { if k < c { b = { var b := array { 0 : _ ∈ 0..k mod 5 + 3 }; loop i = 0 { i >= 40 -> (); else -> { b[(i * 3 + k) mod len(b)] := (b[i mod len(b)] * 3 + i) mod 1000; again(i + 1) } }; b }; b[k mod len(b)] } else { b = { var b := array { 0 : _ ∈ 0..k mod 5 + 3 }; loop i = 0 { i >= 40 -> (); else -> { b[(i * 7 + k) mod len(b)] := (b[i mod len(b)] * 3 + i) mod 1000; again(i + 1) } }; b }; b[k mod len(b)] } : k ∈ 0..19 }
-  ignore(io.print_line(int.decimal(loop i = 0, n = 0 { i >= len(t) || i >= 100 -> n; else -> again(i + 1, (n * 7 + t[i]) mod 100003) })))
+  io.print_line(int.decimal(loop i = 0, n = 0 { i >= len(t) || i >= 100 -> n; else -> again(i + 1, (n * 7 + t[i]) mod 100003) }))
 }
 `
 	for _, target := range []string{"go", "windows"} {

@@ -37,5 +37,5 @@ export fn main() () {
             }
         }
     })
-    ignore(io.print_line(decimal(apart) ++ " of " ++ decimal(things * (things - 1) / 2) ++ " pairs are in another order"))
+    io.print_line(decimal(apart) ++ " of " ++ decimal(things * (things - 1) / 2) ++ " pairs are in another order")
 }

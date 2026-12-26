@@ -14,7 +14,7 @@ const bigsHead = `use io
 use int
 use windows/heapapi
 fn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }
-fn say(s ∈ String) () { ignore(io.print_line(s)) }
+fn say(s ∈ String) () { io.print_line(s) }
 set Nums = Array(0..2^200)
 set ToMain = 'n(0..2^40) ∪ 't(Nums)
 fn bigs(i ∈ 0..1000) (Nums) { array { 2^150 * (j + 1) + i * j : j ∈ 0..i mod 4 + 1 } }

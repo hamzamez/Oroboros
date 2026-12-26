@@ -46,8 +46,8 @@ fn piece(k ∈ 0..15) (String) { case k { 10 -> "-"; 11 -> "."; 12 -> "+"; 13 ->
 fn said(o) (String) { case o { 'some(n) -> decimal(n); 'none -> "none" } }
 fn told(s ∈ String) {
     b = utf8_encode(s)
-    ignore(io.print_line(s ++ "|" ++ said(int.read(s, 0..65535)) ++ "|" ++ said(int.read(s, -9007199254740991..9007199254740990)) ++ "|" ++ said(int.read(s, -20..-3)) ++ "|" ++ said(num.scaled(s, 2, -99999..123456)) ++
-        "|" ++ (if len(b) > 1 { said(int.read_in(b, 1, int.digits_end(b, 1), 0..999)) } else { "" })))
+    io.print_line(s ++ "|" ++ said(int.read(s, 0..65535)) ++ "|" ++ said(int.read(s, -9007199254740991..9007199254740990)) ++ "|" ++ said(int.read(s, -20..-3)) ++ "|" ++ said(num.scaled(s, 2, -99999..123456)) ++
+        "|" ++ (if len(b) > 1 { said(int.read_in(b, 1, int.digits_end(b, 1), 0..999)) } else { "" }))
 }
 export fn main() {
     told("")
@@ -158,7 +158,7 @@ fn two(b ∈ Array(0..255)) (r ∈ Int) where len(b) == 2 && b[0] == 52 && b[1] 
     assert int.said(b, 0, 1) == 4
     case int.read_in(b, 0, 2, 0..99) { 'some(n) -> n; 'none -> -1 }
 }
-export fn main() { ignore(io.print_line(decimal(half(decimal(time.now() mod 2 + 84))) ++ " " ++ decimal(two(array { 52, 50 })))) }
+export fn main() { io.print_line(decimal(half(decimal(time.now() mod 2 + 84))) ++ " " ++ decimal(two(array { 52, 50 }))) }
 `
 	for _, target := range codecTargets() {
 		if got, err := runOnMayFail(t, src, target); err != nil || got != "42 42" {
@@ -188,7 +188,7 @@ export fn main() {
             u = if i % 3 == 0 { p ++ t } else if i % 3 == 1 { t ++ p } else { t }
             w = utf8_encode(u)
             (lo, hi) = texts.inner(w)
-            ignore(io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u))))
+            io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u)))
             again(i + 1, next(c))
         }
     }
@@ -261,12 +261,12 @@ fn name(z) (String) { k = z / 64 % 900; if k % 7 == 0 { decimal(k) ++ "é" } els
 export fn main() {
     names.with(fn(ns) {
         loop i = 0, z = SEED, line = "" invariant 0 <= i && ns.ok() {
-            i >= 2500 -> ignore(io.print_line(line))
+            i >= 2500 -> io.print_line(line)
             i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
             else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
         }
         t = ns.all()
-        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> ignore(io.print_line(line)); else -> again(i + 1, line ++ " " ++ t[i]) }
+        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> io.print_line(line); else -> again(i + 1, line ++ " " ++ t[i]) }
     })
 }
 `
@@ -310,7 +310,7 @@ func TestANamesNumberIsWhenItCame(t *testing.T) {
 		[2]string{"t := array { if i < n { t[i] } else { \"\" }", "t := array { if i < n - 1 { t[i] } else { \"\" }"},
 		[2]string{"i < n && h[i] == a && t[i] == s", "i < n && h[i] == a"},
 		[2]string{"        n := n + 1\n        n - 1", "        n := n + 1\n        n - 2"})
-	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); ignore(io.print_line(ns.name(len(os.Args())))) }) }\n", nil, "requires k < n")
+	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }) }\n", nil, "requires k < n")
 }
 
 // A MOMENT READ IS THE ONE WRITTEN, and a text that is no date, or a day there is not, is none, as Go's time.Parse has it: random moments, days that nearly are, and one letter changed.
@@ -328,7 +328,7 @@ export fn main() {
             j = d / 1024 % 76
             w = utf8_encode(t)
             u = if j < len(w) && w[j] < 128 { ascii(array { if k == j { array { 45, 32, 58, 47, 65, 48 }[d / 64 % 6] } else { w[k] % 128 } : k ∈ 0..len(w) - 1 }, 0, len(w)) } else { t }
-            ignore(io.print_line(u ++ "|" ++ (case calendar.read(u) { 'some(m) -> calendar.text(m) ++ " " ++ decimal(m.weekday) ++ " " ++ decimal(calendar.moment(m)); 'none -> "none" })))
+            io.print_line(u ++ "|" ++ (case calendar.read(u) { 'some(m) -> calendar.text(m) ++ " " ++ decimal(m.weekday) ++ " " ++ decimal(calendar.moment(m)); 'none -> "none" }))
             again(i + 1, next(d))
         }
     }
@@ -403,7 +403,7 @@ export fn main() {
             var b := array { 0 : _ ∈ 0..n - 1 }
             z = loop i = 0, z = s invariant 0 <= i { i >= n -> z; else -> { b[i] := z / 64 % 256; again(i + 1, next(z)) } }
             x = alloc(b)
-            ignore(io.print_line(hex.text(x) ++ " " ++ base64.text(x) ++ " " ++ base64.text_url(x) ++ " " ++ base32.text(x) ++ " " ++ base32.text_hex(x)))
+            io.print_line(hex.text(x) ++ " " ++ base64.text(x) ++ " " ++ base64.text_url(x) ++ " " ++ base32.text(x) ++ " " ++ base32.text_hex(x))
             again(n + 1, z)
         }
     }
@@ -457,7 +457,7 @@ use io
             }
             (t, h, x) = (alloc(tail), alloc(head), alloc(worth))
             line = loop p = 0, line = "" invariant 0 <= p { p >= n * n -> line; else -> again(p + 1, line ++ told(t, h, n, p / n, p % n, road.shortest(x)) ++ "/" ++ told(t, h, n, p / n, p % n, road.widest(x)) ++ " ") }
-            ignore(io.print_line(line))
+            io.print_line(line)
             again(k + 1, s)
         }
     }

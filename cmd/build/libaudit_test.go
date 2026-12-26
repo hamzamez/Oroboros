@@ -23,18 +23,18 @@ R = algebra.modulo(97)
 export fn main() {
     a = matrix.of(` + a + `, fn(i, j) { i + j })
     b = matrix.of(` + b + `, fn(i, j) { i + 2 * j })
-    ignore(io.print_line(decimal(matrix.at(` + what + `, 0, 0))))
+    io.print_line(decimal(matrix.at(` + what + `, 0, 0)))
 }
 `
 	}
 	heap := func(at string) string {
-		return "use next/heap\nuse io\nexport fn main() { heap.with(4, 50, fn(x, y) { x - y }, fn(q) { q.push(7); " + at + "ignore(io.print_line(decimal(q.least()))) }) }\n"
+		return "use next/heap\nuse io\nexport fn main() { heap.with(4, 50, fn(x, y) { x - y }, fn(q) { q.push(7); " + at + "io.print_line(decimal(q.least())) }) }\n"
 	}
 	ring := func(k string) string {
-		return "use next/ring\nuse io\nexport fn main() { ring.with(4, fn(q) { q.put(5); q.put(6); ignore(io.print_line(decimal(q.at(" + k + ")))) }) }\n"
+		return "use next/ring\nuse io\nexport fn main() { ring.with(4, fn(q) { q.put(5); q.put(6); io.print_line(decimal(q.at(" + k + "))) }) }\n"
 	}
 	day := func(d string) string {
-		return "use next/calendar\nuse io\nexport fn main() { ignore(io.print_line(decimal(calendar.days(2026, 2, " + d + ")))) }\n"
+		return "use next/calendar\nuse io\nexport fn main() { io.print_line(decimal(calendar.days(2026, 2, " + d + "))) }\n"
 	}
 	for _, c := range []struct{ what, src, why string }{
 		{"two by three times three by two", matrix("2, 3", "3, 2", "matrix.times(a, b, R)"), ""},
@@ -96,7 +96,7 @@ use os
 fn draw(x ∈ 1..2147483646) (1..2147483646) { y = 48271 * x % 2147483647; if y < 1 { 1 } else { y } }
 export fn main() {
     loop i = 0, x = SEED + len(os.Args()) mod 2, bad = 0 invariant 0 <= i && 0 <= bad && bad <= i {
-        i >= 3000 -> ignore(io.print_line(decimal(bad)))
+        i >= 3000 -> io.print_line(decimal(bad))
         else -> {
             y = draw(x)
             z = draw(y)
@@ -104,7 +104,7 @@ export fn main() {
             u = t + z / 7 % (case i % 3 { 0 -> 3000; 1 -> 90000000; _ -> 40000000000 })
             a = calendar.text(calendar.of(t))
             b = calendar.text(calendar.of(u))
-            if i < 5 { ignore(io.print_line(a ++ "|" ++ b)) } else { () }
+            if i < 5 { io.print_line(a ++ "|" ++ b) } else { () }
             // of two in one second the texts are the same
             c = order.compare_strings(a, b)
             same = (t - calendar.FIRST) / 1000 == (u - calendar.FIRST) / 1000

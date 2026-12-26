@@ -270,7 +270,7 @@ Three things follow, each a refusal. They use this module, which the next sectio
 ```oro
 // a notation that prints as it reads
 pub notation loud(w ∈ String) (Int) {
-    ignore(io.print_line(w))
+    io.print_line(w)
     len(utf8_encode(w))
 }
 ```
@@ -367,7 +367,7 @@ pub notation numeral(base ∈ 2..36, w ∈ String) (Int) {
 
 // a notation that prints as it reads
 pub notation loud(w ∈ String) (Int) {
-    ignore(io.print_line(w))
+    io.print_line(w)
     len(utf8_encode(w))
 }
 ```

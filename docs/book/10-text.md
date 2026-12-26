@@ -1271,8 +1271,8 @@ use js/String
 
 export fn main() {
     s = String.slice("\u{1F600}!", 0, 1)
-    ignore(io.print_line(if js.valid(s) { "a text" } else { "no text" }))
-    ignore(io.print_line(js.text(s) ++ js.text(String.toUpperCase("abc"))))
+    io.print_line(if js.valid(s) { "a text" } else { "no text" })
+    io.print_line(js.text(s) ++ js.text(String.toUpperCase("abc")))
 }
 ```
 
@@ -1326,8 +1326,8 @@ use js/String
 
 export fn main() {
     half = String.slice("\u{1F600}!", 0, 1)
-    ignore(io.print_line(if half == "\u{FFFD}" { "equal" } else { "not equal" }))
-    ignore(io.print_line(if js.text(half) == "\u{FFFD}" { "equal" } else { "not equal" }))
+    io.print_line(if half == "\u{FFFD}" { "equal" } else { "not equal" })
+    io.print_line(if js.text(half) == "\u{FFFD}" { "equal" } else { "not equal" })
 }
 ```
 

@@ -27,7 +27,7 @@ fn values(n ∈ 0..12, seed ∈ 0..2^31-2) (Array(0..39)) {
     }
 }
 
-fn say(x ∈ Int) () { ignore(io.print_line(decimal(x))) }
+fn say(x ∈ Int) () { io.print_line(decimal(x)) }
 
 set Values = Array(0..39)
 

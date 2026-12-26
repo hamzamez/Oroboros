@@ -27,7 +27,7 @@ export fn main() {
             open <= to || open < 1 -> ()
             else -> {
                 open := open - 1
-                ignore(io.print_line(decimal(sum[open]) ++ "\t" ++ name[open]))
+                io.print_line(decimal(sum[open]) ++ "\t" ++ name[open])
                 if open > 0 { sum[open - 1] := plus(sum[open - 1], sum[open]) } else { () }
                 again(true)
             }

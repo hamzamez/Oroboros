@@ -53,8 +53,8 @@ export fn main() () receive ToMain {
     ignore(start(screen(2, r, self)))
     b = receive { 'at(_, m) -> m }
     send(a, 'typed("hello"))
-    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }; again(i + 1) } }
+    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }; again(i + 1) } }
     send(a, 'quit)
     send(b, 'typed("anyone?"))
-    receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }
+    receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }
 }

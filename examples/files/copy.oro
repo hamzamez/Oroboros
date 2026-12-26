@@ -72,7 +72,7 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
             again(i + 1)
         }
     }
-    ignore(io.print_line(decimal(count) ++ " files, " ++ decimal(bytes) ++ " bytes"))
+    io.print_line(decimal(count) ++ " files, " ++ decimal(bytes) ++ " bytes")
     !bad
 }
 

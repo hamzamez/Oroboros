@@ -72,7 +72,7 @@ export fn main() () {
     a = live()
     s = loop i = 0, s = 0 { i >= 1000 -> s; else -> again(i + 1, (s * 31 + once(w, i)) mod 1000003) }
     b = live()
-    ignore(io.print_line(int.decimal(s) ++ (if b - a > 10000 { ", lost" } else { ", kept none" })))
+    io.print_line(int.decimal(s) ++ (if b - a > 10000 { ", lost" } else { ", kept none" }))
 }
 `
 	}

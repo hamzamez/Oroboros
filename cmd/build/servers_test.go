@@ -66,7 +66,7 @@ fn slow() () receive call.To(Asked, Said, ()) {
 }
 fn say(what ∈ String, was ∈ 0..2^43-1, least ∈ 0..2000, most ∈ 0..2000) () {
     took = time.now() - was
-    ignore(io.print_line(what ++ (if took < least { " too soon" } else if took > most { " too late" } else { "" })))
+    io.print_line(what ++ (if took < least { " too soon" } else if took > most { " too late" } else { "" }))
 }
 export fn main() () receive call.Reply(Said) {
     s = start(slow())

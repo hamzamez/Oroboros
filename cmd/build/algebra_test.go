@@ -176,7 +176,7 @@ fn main_(s0) {
         }
     }
 }
-export fn main() { (m, w, q, t) = main_(SEED); ignore(io.print_line(decimal(m) ++ " " ++ decimal(w) ++ " " ++ decimal(q) ++ (if t > 300 { " and - keeps none" } else { "" }))) }
+export fn main() { (m, w, q, t) = main_(SEED); io.print_line(decimal(m) ++ " " ++ decimal(w) ++ " " ++ decimal(q) ++ (if t > 300 { " and - keeps none" } else { "" })) }
 `
 
 func TestTheLawsOfWhatCannotBeAskedAreTried(t *testing.T) {

@@ -29,8 +29,8 @@ export fn main() () {
     b = held.there()
     held.mark()
     c = held.last()
-    ignore(io.print_line(if b >= a && b - a < 1000 { "one clock" } else { "two clocks" }))
-    ignore(io.print_line(int.decimal(c)))
+    io.print_line(if b >= a && b - a < 1000 { "one clock" } else { "two clocks" })
+    io.print_line(int.decimal(c))
 }
 `
 	on := func(target string) string {
@@ -115,9 +115,9 @@ use io
 use int
 export fn main() {
     ignore(held.put(7, 'none))
-    ignore(io.print_line(int.decimal(held.at(7))))
+    io.print_line(int.decimal(held.at(7)))
     ignore(held.put(7, 'some(array { 65, 66, 0 })))
-    ignore(io.print_line(if held.at(7) > 1000 { "an address" } else { "none" }))
+    io.print_line(if held.at(7) > 1000 { "an address" } else { "none" })
 }
 `
 	const want = "0\nan address"

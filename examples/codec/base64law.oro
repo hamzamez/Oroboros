@@ -74,10 +74,10 @@ export fn main() () {
             x = alloc(array { f[i] : i ∈ 0..n - 1 })
             y = base64.encode(x)
             z = back(x, fn(d) { base64.letter(d, 45, 95) }, fn(l) { base64.digit(l, 45) })
-            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\""))
+            io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\"")
             again(n + 1)
         }
     }
     bad = alloc(array { 90, 109, 57, 33 })
-    ignore(io.print_line(case base64.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" }))
+    io.print_line(case base64.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" })
 }

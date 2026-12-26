@@ -27,13 +27,13 @@ export fn main() {
         i >= len(av) -> ()
         else -> {
             src = utf8_encode(av[i])
-            ignore(io.print_line(if len(src) >= 2^20 { "too long" } else {
+            io.print_line(if len(src) >= 2^20 { "too long" } else {
                 (ok, ne, ev) = grammar.parse(json, src)
                 if ok == 0 { grammar.wrong(json, src) } else {
                     (done, n, out) = grammar.unparse(json, src, ne, ev, "")
                     if done == 1 && utf8_valid(out[0:n]) { utf8_decode(out[0:n]) } else { "too deep, or too long" }
                 }
-            }))
+            })
             again(i + 1)
         }
     }

@@ -15,16 +15,13 @@ provides js io {
     // THE TARGET'S DECLARED API (ADR 0221): js/console's log (targets/js/namespaces.oro), WHATWG Console's
     // `log(any... data)` at one argument, in the browser and Node alike, checked against WebIDL and TypeScript's
     // (jsconsole-2026-12-11).
-    pub fn print_line(s ∈ String) (String) {
-        ignore(console.log(s))
-        s
-    }
+    pub fn print_line(s ∈ String) () { ignore(console.log(s)) }
 
     // PRINT_INT IS OVER ℤ (integers-boundary §3): its line is the integer's
     // decimal numeral, one function, realized by the value's representation:
     // the host's own formatting in the word, its integer of any size above it.
     pub fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
+        io.print_line(decimal(n))
         n
     }
 }

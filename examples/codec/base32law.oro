@@ -224,10 +224,10 @@ export fn main() () {
             y = base32.encode(x)
             z = back(x, fn(d) { base32.letter(d, false) }, fn(l) { base32.digit(l, false) % 32 })
             h = back(x, fn(d) { base32.letter(d, true) }, fn(l) { base32.digit(l, true) % 32 })
-            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\" \"" ++ text(h) ++ "\""))
+            io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\" \"" ++ text(h) ++ "\"")
             again(n + 1)
         }
     }
     bad = alloc(array { 77, 49, 88, 87, 54, 61, 61, 61 })
-    ignore(io.print_line(case base32.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" }))
+    io.print_line(case base32.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" })
 }

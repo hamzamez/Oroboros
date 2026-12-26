@@ -21,5 +21,5 @@ export fn main() () receive Int {
     receive { n -> ignore(io.print_int(n)) }
     send(w, 'divide(0))
     send(w, 'divide(5))
-    ignore(io.print_line("main goes on"))
+    io.print_line("main goes on")
 }

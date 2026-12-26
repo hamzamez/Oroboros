@@ -36,7 +36,7 @@ fn asked(name) (String) {
 
 export fn main() {
     av = os.Args()
-    if len(av) < 2 { ignore(io.print_line("usage: why FILE...")) } else {
-        loop i = 1 { i >= len(av) -> (); else -> { ignore(io.print_line(av[i] ++ ": " ++ asked(av[i]))); again(i + 1) } }
+    if len(av) < 2 { io.print_line("usage: why FILE...") } else {
+        loop i = 1 { i >= len(av) -> (); else -> { io.print_line(av[i] ++ ": " ++ asked(av[i])); again(i + 1) } }
     }
 }

@@ -54,7 +54,7 @@ fn period(n ∈ 1..2^63-1) (Word) {
 export fn main() {
     loop n = 1 invariant 1 <= n && n <= 2^63 - 1 {
         k = period(n)
-        ignore(io.print_line("1/" ++ decimal(n) ++ (if k == 0 { " ends" } else { " has a period of " ++ decimal(k) }) ++ (if residue.prime(n) { ", and is of a prime" } else { "" })))
+        io.print_line("1/" ++ decimal(n) ++ (if k == 0 { " ends" } else { " has a period of " ++ decimal(k) }) ++ (if residue.prime(n) { ", and is of a prime" } else { "" }))
         if n > 2^62 - 1 { () } else { again(2 * n + 1) }
     }
 }

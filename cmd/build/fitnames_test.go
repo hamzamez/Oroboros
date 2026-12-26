@@ -24,7 +24,7 @@ export fn main() {
             b[j] < 48 || n >= 10^29 -> 0
             else -> again(j + 1, n * 3 + 10)
         }
-        ignore(io.print_line(decimal(n)))
+        io.print_line(decimal(n))
         again(i + 1) } }
 }
 `

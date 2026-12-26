@@ -63,7 +63,7 @@ export fn main() () receive Heard {
                     }
                 }
             }
-            ignore(io.print_line(decimal(k + 1 - FIRST) ++ ": " ++ said))
+            io.print_line(decimal(k + 1 - FIRST) ++ ": " ++ said)
             again(k + 1)
         }
     }

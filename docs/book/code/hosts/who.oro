@@ -13,7 +13,7 @@ fn shown(a) { " " ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Value.String(Attr.Va
 fn handler(before ∈ String) (slog.Handler) {
     record {
         Enabled : fn(ctx, level) { true },
-        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        Handle : fn(ctx, r) { io.print_line(go.text(Record.Message(r)) ++ before); result.'ok(()) },
         WithAttrs : fn(as) {
             handler(loop i = 0, t = before { i == len(as) -> t; else -> again(i + 1, t ++ shown(as[i])) })
         },

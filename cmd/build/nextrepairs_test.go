@@ -82,7 +82,7 @@ fn join(t ∈ Array(String), sep ∈ String) (String) where fits(t, sep) {
 export fn main() {
     t = array { decimal(len(os.Args()) % 2) ++ "a", "1" }
     x = decimal(len(os.Args()) % 2)
-    ignore(io.print_line(if fits(t, "/") { join(t, "/") } else { "n" }))
+    io.print_line(if fits(t, "/") { join(t, "/") } else { "n" })
 }
 `
 	answersOn(t, src, "n", "go")
@@ -103,7 +103,7 @@ fn show(t ∈ Array(0..255)) (String) { if utf8_valid(t) { utf8_decode(t) } else
 export fn main() {
     loop n = 0 {
         n > 2 -> ()
-        else -> { ignore(io.print_line(show(alloc(array { 97 + n : _ ∈ 0..n })))); again(n + 1) }
+        else -> { io.print_line(show(alloc(array { 97 + n : _ ∈ 0..n }))); again(n + 1) }
     }
 }
 `
@@ -173,7 +173,7 @@ fn fits(t ∈ Array(String), sep ∈ String) (Bool) {
     loop i = 0 { i >= m -> true; else -> { b = utf8_encode(t[i]); if next(b, p, 0) == len(b) { again(i + 1) } else { false } } } }
 }
 fn join(t ∈ Array(String), sep ∈ String) (String) where fits(t, sep) { sep }
-export fn main() { x = decimal(len(os.Args()) % 2); t = array { x ++ "a", x }; ignore(io.print_line(if fits(t, "/") { join(t, "/") } else { "n" })); ignore(io.print_line(if fits(t, "1") { join(t, "1") } else { "n" })) }
+export fn main() { x = decimal(len(os.Args()) % 2); t = array { x ++ "a", x }; io.print_line(if fits(t, "/") { join(t, "/") } else { "n" }); io.print_line(if fits(t, "1") { join(t, "1") } else { "n" }) }
 `
 	// A linked list reversed in place, proven. A list is a table of links: the cell after k is next[k], and 8, no cell, is its end; at(next, h, k) is the k-th cell from h. reverse turns the m cells from h,
 	// a the table as it was given, and answers the last cell, now the first; up is why a table in which each cell's link is to the one above it is a list of all 8.
@@ -230,12 +230,12 @@ export fn main() () {
 func TestATableOfTextsIsReadInALoopThatIsRun(t *testing.T) {
 	const src = `use io
 use next/split
-export fn main() { ignore(io.print_line(split.join(array { "a", "b" }, ", "))) }
+export fn main() { io.print_line(split.join(array { "a", "b" }, ", ")) }
 `
 	const held = `use io
 fn fits(t ∈ Array(String), sep ∈ String) (Bool) { b = utf8_encode(t[0]); loop i = 0 { i >= len(b) -> true; b[i] == 98 -> false; else -> again(i + 1) } }
 fn join(t ∈ Array(String), sep ∈ String) (String) where fits(t, sep) { t[0] }
-export fn main() { ignore(io.print_line(join(array { "a", "b" }, ","))) }
+export fn main() { io.print_line(join(array { "a", "b" }, ",")) }
 `
 	answersOn(t, src, "a, b", "go", "windows")
 	answersOn(t, held, "a", "go")
@@ -278,7 +278,7 @@ fn parts(s ∈ String) (Array(String)) { alloc(array { s ++ "a", s ++ "b" }) }
 export fn main() {
     n = len(os.Args()) % 2
     var names := array { "" : _ ∈ 0..3 }
-    loop i = 0 invariant len(names) == 4 { i >= 3 -> ignore(io.print_line(names[1])); else -> { p = parts(decimal(i + n)); names[i] := p[1]; again(i + 1) } }
+    loop i = 0 invariant len(names) == 4 { i >= 3 -> io.print_line(names[1]); else -> { p = parts(decimal(i + n)); names[i] := p[1]; again(i + 1) } }
 }
 `
 	const moved = `use io
@@ -286,7 +286,7 @@ use os
 export fn main() {
     n = len(os.Args()) % 2
     var names := array { "" : _ ∈ 0..3 }
-    loop i = 0 invariant len(names) == 4 { i >= 3 -> ignore(io.print_line(names[1] ++ names[2])); else -> { p = alloc(array { decimal(i + n + k) ++ "a" : k ∈ 0..1 }); names[i] := p[1]; names[2] := names[0]; again(i + 1) } }
+    loop i = 0 invariant len(names) == 4 { i >= 3 -> io.print_line(names[1] ++ names[2]); else -> { p = alloc(array { decimal(i + n + k) ++ "a" : k ∈ 0..1 }); names[i] := p[1]; names[2] := names[0]; again(i + 1) } }
 }
 `
 	answersOn(t, src, "2b", "go", "windows")

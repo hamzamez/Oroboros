@@ -129,9 +129,9 @@ fn wrong(seed ∈ 1..2147483646, sep ∈ csv.Separator) (0..9) {
 export fn main() {
     (n, x) = loop i = 0, n = 0, x = SEED {
         i >= 400 -> (n, x)
-        else -> { y = some(draw(x)); r = wrong(y, if i % 3 == 0 { 59 } else { 44 }); if r > 0 { ignore(io.print_line("table " ++ decimal(y) ++ ": " ++ decimal(r))); again(i + 1, n + 1, y) } else { again(i + 1, n, y) } }
+        else -> { y = some(draw(x)); r = wrong(y, if i % 3 == 0 { 59 } else { 44 }); if r > 0 { io.print_line("table " ++ decimal(y) ++ ": " ++ decimal(r)); again(i + 1, n + 1, y) } else { again(i + 1, n, y) } }
     }
-    ignore(io.print_line(decimal(n) ++ " wrong"))
+    io.print_line(decimal(n) ++ " wrong")
 }
 `
 
@@ -186,12 +186,12 @@ export fn main() {
             result.'ok(raw) -> if len(raw) < 1 || len(raw) > 2^30 { 1 } else {
                 b = alloc(array { raw[i] : i ∈ 0..len(raw) - 1 })
                 case csv.decode(b) {
-                    result.'err(e) -> { ignore(io.print_line(csv.said(b, e))); 0 }
+                    result.'err(e) -> { io.print_line(csv.said(b, e)); 0 }
                     result.'ok(t) -> {
-                        ignore(io.print_line(loop i = 0, w = "" {
+                        io.print_line(loop i = 0, w = "" {
                             i >= csv.rows(t) -> w
                             else -> again(i + 1, loop j = 0, w = w ++ (if i == 0 { "" } else { "\n" }) { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(csv.text(t, i, j))) })
-                        }))
+                        })
                         case os.WriteFile(av[2], csv.encode(t)) { result.'ok(u) -> 0; result.'err(e) -> 1 }
                     }
                 }
@@ -326,19 +326,19 @@ export fn main() {
             w = z % 12
             b = 2 + y % 35
             sep = case z / 5 % 4 { 0 -> "a"; 1 -> "aa"; 2 -> "/"; _ -> "→" }
-            ignore(io.print_line("s " ++ shown(utf8_encode(s)) ++ " " ++ shown(utf8_encode(sep)) ++ " " ++ decimal(n) ++ " " ++ decimal(b) ++ " " ++ decimal(w)))
-            ignore(io.print_line("u " ++ units(s)))
-            ignore(io.print_line("c " ++ cut(s, sep)))
-            ignore(io.print_line("f " ++ (if split.fits(array { s, "x" }, sep) { "fits" } else { "unfit" })))
-            ignore(io.print_line("b " ++ format.in_base(n, b)))
-            ignore(io.print_line("g " ++ format.grouped(decimal(n) ++ ".5", ",")))
-            ignore(io.print_line("l " ++ shown(utf8_encode(format.left(s, w)))))
-            ignore(io.print_line("r " ++ shown(utf8_encode(format.right(s, w)))))
-            ignore(io.print_line("m " ++ shown(utf8_encode(format.center(s, w)))))
+            io.print_line("s " ++ shown(utf8_encode(s)) ++ " " ++ shown(utf8_encode(sep)) ++ " " ++ decimal(n) ++ " " ++ decimal(b) ++ " " ++ decimal(w))
+            io.print_line("u " ++ units(s))
+            io.print_line("c " ++ cut(s, sep))
+            io.print_line("f " ++ (if split.fits(array { s, "x" }, sep) { "fits" } else { "unfit" }))
+            io.print_line("b " ++ format.in_base(n, b))
+            io.print_line("g " ++ format.grouped(decimal(n) ++ ".5", ","))
+            io.print_line("l " ++ shown(utf8_encode(format.left(s, w))))
+            io.print_line("r " ++ shown(utf8_encode(format.right(s, w))))
+            io.print_line("m " ++ shown(utf8_encode(format.center(s, w))))
             again(i + 1, z)
         }
     }
-    ignore(io.print_line(format.columns(3, array { format.'left, format.'right, format.'center, format.'left }, fn(i, j) { if j == 3 { "|" } else { some(draw(1 + SEED % 1000000 + 8 * i + j)) ++ (if i == 0 && j == 0 { "............" } else { "" }) } })))
+    io.print_line(format.columns(3, array { format.'left, format.'right, format.'center, format.'left }, fn(i, j) { if j == 3 { "|" } else { some(draw(1 + SEED % 1000000 + 8 * i + j)) ++ (if i == 0 && j == 0 { "............" } else { "" }) } }))
 }
 `
 

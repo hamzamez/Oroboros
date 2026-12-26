@@ -146,7 +146,7 @@ fn told(n ∈ 1..2^63-1) () {
     (t, m) = residue.factors(n)
     // their product, how many of them are prime, and how many they are
     (p, c) = loop i = 0, p = 1, c = 0 invariant 0 <= i { i >= m -> (p, c); else -> { q = t[i]; again(i + 1, p * q, if q > 0 && q < 2^63 && residue.prime(q) { c + 1 } else { c }) } }
-    ignore(io.print_line(decimal(p) ++ " " ++ decimal(c) ++ " " ++ decimal(m) ++ (if m == 1 { " prime" } else { "" })))
+    io.print_line(decimal(p) ++ " " ++ decimal(c) ++ " " ++ decimal(m) ++ (if m == 1 { " prime" } else { "" }))
 }
 export fn main() {
     // products of primes that pass for a prime to the first few bases: 561; the least that do to 2; 2 3; 2 3 5; … 2 to 23 (OEIS A014233)

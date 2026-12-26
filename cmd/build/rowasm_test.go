@@ -41,12 +41,12 @@ const rowProducts = "use io\n\n" +
 	"            z = x * y\n" +
 	"            w = digit(k % 4, k % 19) / 4\n" +
 	"            m = 2^61 - 1\n" +
-	"            ignore(io.print_line(decimal(z % m)))\n" +
-	"            ignore(io.print_line(decimal((z + 5) / y % m)))\n" +
-	"            ignore(io.print_line(decimal((z + 5) % y % m)))\n" +
-	"            ignore(io.print_line(decimal((x + y * w) % m)))\n" +
-	"            ignore(io.print_line(decimal((x - y * w) % m)))\n" +
-	"            ignore(io.print_line(decimal(y * w % m)))\n" +
+	"            io.print_line(decimal(z % m))\n" +
+	"            io.print_line(decimal((z + 5) / y % m))\n" +
+	"            io.print_line(decimal((z + 5) % y % m))\n" +
+	"            io.print_line(decimal((x + y * w) % m))\n" +
+	"            io.print_line(decimal((x - y * w) % m))\n" +
+	"            io.print_line(decimal(y * w % m))\n" +
 	"            again(k + 1)\n" +
 	"        }\n" +
 	"    }\n" +
@@ -105,9 +105,9 @@ const rowSigned = "use io\n\n" +
 	"    }\n" +
 	"    loop i = 0 {\n" +
 	"        i >= n -> ()\n" +
-	"        else -> { ignore(io.print_line(decimal(o[i]))); again(i + 1) }\n" +
+	"        else -> { io.print_line(decimal(o[i])); again(i + 1) }\n" +
 	"    }\n" +
-	"    ignore(io.print_line(decimal(c)))\n" +
+	"    io.print_line(decimal(c))\n" +
 	"}\n\n" +
 	"export fn main() {\n" +
 	"    loop n = 0 {\n" +

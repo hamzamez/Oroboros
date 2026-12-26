@@ -15,6 +15,6 @@ fn doubler(to ∈ Address(0..2^201)) () receive Ask {
 export fn main() () receive 0..2^201 {
     d = start(doubler(self))
     send(d, 'double(2^199 + 1))
-    receive { x -> ignore(io.print_line(int.decimal(x))) }
+    receive { x -> io.print_line(int.decimal(x)) }
     send(d, 'stop)
 }

@@ -77,6 +77,6 @@ export fn main() {
         "K4FeC6N6 + KMnO4 + H2SO4 = KHSO4 + Fe2S3O12 + MnSO4 + HNO3 + CO2 + H2O", "C6H12O6 = C2H6O + CO2" }
     loop i = 0 invariant 0 <= i {
         i >= len(t) -> ()
-        else -> { ignore(io.print_line(t[i] ++ ": " ++ balanced(t[i]))); again(i + 1) }
+        else -> { io.print_line(t[i] ++ ": " ++ balanced(t[i])); again(i + 1) }
     }
 }

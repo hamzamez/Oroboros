@@ -40,10 +40,10 @@ export fn main() () receive ToScreen {
     ignore(start(supervise.keep(2, fn() { group(3, here) })))   // 15 is above what it holds: begun, and twice again
     ignore(start(supervise.keep(2, fn() { group(2, here) })))   // 10 is not
     loop begun = 0, left = 5 {
-        left == 0 -> ignore(io.print_line("begun " ++ int.decimal(begun) ++ " times"))
+        left == 0 -> io.print_line("begun " ++ int.decimal(begun) ++ " times")
         else -> receive {
             'begun(k) -> again(begun + k, left - 1)
-            'sum(n)   -> { ignore(io.print_line("the sum is " ++ int.decimal(n))); again(begun, left - 1) }
+            'sum(n)   -> { io.print_line("the sum is " ++ int.decimal(n)); again(begun, left - 1) }
         }
     }
 }

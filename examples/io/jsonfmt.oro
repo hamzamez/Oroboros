@@ -250,7 +250,7 @@ export fn main() {
             result.'ok(src) ->
                 if len(src) >= cap_in {
                     io.print_line("jsonfmt: file is larger than this tool accepts")
-                } else { io.print(os.text_of(format(src))) }
+                } else { ignore(io.print(os.text_of(format(src)))) }
             result.'err(k) -> io.print_line("jsonfmt: cannot read that file")
         }
     }

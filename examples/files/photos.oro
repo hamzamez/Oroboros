@@ -49,7 +49,7 @@ fn work(dir ∈ String, sure ∈ Bool) (Bool) {
                                     }
                                 }
                                 if to == e.name { () } else {
-                                    ignore(io.print_line(e.name ++ " -> " ++ to))
+                                    io.print_line(e.name ++ " -> " ++ to)
                                     names[to] := 1
                                     if sure && !renamed(dir, e.name, to) { bad := true } else { () }
                                 }

@@ -57,7 +57,7 @@ export fn main() {
             again(r + 1, if a < one { a } else { one }, if b < two { b } else { two }, (sum + x + m) mod 2^31)
         }
     }
-    ignore(io.print_line("pass " ++ decimal(one / 50) ++ " us"))
-    ignore(io.print_line("median " ++ decimal(two) ++ " us"))
-    ignore(io.print_line(decimal(sum)))
+    io.print_line("pass " ++ decimal(one / 50) ++ " us")
+    io.print_line("median " ++ decimal(two) ++ " us")
+    io.print_line(decimal(sum))
 }

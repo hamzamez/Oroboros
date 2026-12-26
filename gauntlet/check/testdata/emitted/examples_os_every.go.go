@@ -105,8 +105,7 @@ func GenMain() {
 						} else {
 							v137 := (big.NewInt(int64(1)))
 							v138 := (v68.Add(v66, v137))
-							v139 := (big.NewInt(int64(v6)))
-							v132 = (v138.Cmp(v139) < 0)
+							v132 = ((int(v138.Int64())) < v6)
 						}
 						if v132 {
 							v141, v142 := context.WithTimeout(v52, time.Duration(v29))
@@ -126,8 +125,7 @@ func GenMain() {
 					} else {
 						v159 := (big.NewInt(int64(1)))
 						v160 := (v68.Add(v66, v159))
-						v161 := (big.NewInt(int64(v6)))
-						v154 = (v160.Cmp(v161) < 0)
+						v154 = ((int(v160.Int64())) < v6)
 					}
 					if v154 {
 						v163, v164 := context.WithTimeout(v52, time.Duration(v29))

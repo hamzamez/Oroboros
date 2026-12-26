@@ -41,14 +41,7 @@ func GenMain() int {
 	fmt.Println(v24)
 	v29 := (strconv.Itoa(v23))
 	fmt.Println(v29)
-	v35 := (5 < 8)
-	var v36 int
-	if v35 {
-		v36 = 6
-	} else {
-		v36 = 5
-	}
-	fmt.Println((strconv.Itoa(v36)))
-	return v36
+	fmt.Println("6")
+	return 6
 }
 

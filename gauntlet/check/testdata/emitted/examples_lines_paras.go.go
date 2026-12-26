@@ -41,15 +41,17 @@ func GenMain() {
 			v44 := int(bytes.Index(v22[v26:len(v22)], v43))
 			var v47 int
 			var v48 int
-			var v49 int
+			var v49 uint64
 			if (v44 >= 0) {
 				v56 := (int(((uint64(v26) + uint64(v44)))) + 2)
-				v62 := int(((uint64(v26) + uint64(v44))))
-				v47, v48, v49 = v56, v26, v62
+				v47, v48, v49 = v56, v26, ((uint64(v26) + uint64(v44)))
 			} else {
+				var v61 int
+				var v62 int
+				var v63 int
 				if v23 {
 					if (v26 == len(v22)) {
-						v47, v48, v49 = v26, -1, 0
+						v61, v62, v63 = v26, -1, 0
 					} else {
 						var v79 int
 						if (int(v22[(len(v22) - 1)]) == 10) {
@@ -57,47 +59,48 @@ func GenMain() {
 						} else {
 							v79 = len(v22)
 						}
-						v47, v48, v49 = len(v22), v26, v79
+						v61, v62, v63 = len(v22), v26, v79
 					}
 				} else {
-					v47, v48, v49 = 0, -1, 0
+					v61, v62, v63 = 0, -1, 0
 				}
+				v47, v48, v49 = v61, v62, uint64(v63)
 			}
-			return v47, v48, v49, nil
+			return v47, v48, int(v49), nil
 		}
-		v90 := (func(f func([]byte, bool) (int, int, int, error)) bufio.SplitFunc { return func(data []byte, atEOF bool) (int, []byte, error) { n, lo, hi, err := f(data, atEOF); if lo < 0 { return n, nil, err }; return n, data[lo:hi:hi], err } }(v21))
-		v14.Split(v90)
-		v92 := (os.Stdout)
-		v93 := (bufio.NewWriter(v92))
-		var v96 int = 0
+		v92 := (func(f func([]byte, bool) (int, int, int, error)) bufio.SplitFunc { return func(data []byte, atEOF bool) (int, []byte, error) { n, lo, hi, err := f(data, atEOF); if lo < 0 { return n, nil, err }; return n, data[lo:hi:hi], err } }(v21))
+		v14.Split(v92)
+		v94 := (os.Stdout)
+		v95 := (bufio.NewWriter(v94))
+		var v98 int = 0
 		for {
-			v97 := (v14.Scan())
-			if v97 {
-				v98 := (v14.Bytes())
-				v99 := (bytes.Contains(v98, v12))
-				v100 := ((v99 == v9))
-				if v100 {
+			v99 := (v14.Scan())
+			if v99 {
+				v100 := (v14.Bytes())
+				v101 := (bytes.Contains(v100, v12))
+				v102 := ((v101 == v9))
+				if v102 {
 					continue
 				}
-				if (v96 > 0) {
-					v93.WriteString("\n")
+				if (v98 > 0) {
+					v95.WriteString("\n")
 				}
-				v108 := (v14.Text())
-				v93.WriteString(v108)
-				v93.WriteString("\n")
-				v96 = 1
+				v110 := (v14.Text())
+				v95.WriteString(v110)
+				v95.WriteString("\n")
+				v98 = 1
 				continue
 			}
 			break
 		}
-		v93.Flush()
-		v116 := (v14.Err())
-		v117 := (v116 == nil)
-		if v117 {
-			os.Exit((1 - v96))
+		v95.Flush()
+		v118 := (v14.Err())
+		v119 := (v118 == nil)
+		if v119 {
+			os.Exit((1 - v98))
 		} else {
-			v125 := (os.Stderr)
-			fmt.Fprintln(v125, "paras:", v116)
+			v127 := (os.Stderr)
+			fmt.Fprintln(v127, "paras:", v118)
 			os.Exit(2)
 		}
 	} else {

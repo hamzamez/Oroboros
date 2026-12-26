@@ -408,29 +408,18 @@ func GenMain() int {
 									v1307[v1306] = byte(int(v1130[v1306]))
 									continue
 								}
-								v1318 := len(v1307)
-								v1319 := make([]byte, v1318)
-								var v1322 int = 0
-								v1323 := v1319
-								for ; ; v1322 = (v1322 + 1) {
-									if (v1322 >= v1318) {
-										break
-									}
-									v1323[v1322] = byte(int(v1307[v1322]))
-									continue
-								}
-								v1334 := (v1210 & 4294967295)
-								var v1337 int = 0
-								v1338 := v1323
-								for ; ; v1337 = (v1337 + 1) {
-									if (v1337 < 4) {
-										v1338[(v1098 + v1337)] = byte(((v1334 >> (8 * v1337)) & 255))
+								v1318 := (v1210 & 4294967295)
+								var v1321 int = 0
+								v1322 := v1307
+								for ; ; v1321 = (v1321 + 1) {
+									if (v1321 < 4) {
+										v1322[(v1098 + v1321)] = byte(((v1318 >> (8 * v1321)) & 255))
 										continue
 									}
 									break
 								}
-								v1355 := (os.WriteFile(v2[2], v1338, os.FileMode(438)))
-								if (v1355 == nil) {
+								v1339 := (os.WriteFile(v2[2], v1322, os.FileMode(438)))
+								if (v1339 == nil) {
 								} else {
 									fmt.Println(("pe: cannot write " + v2[2]))
 								}

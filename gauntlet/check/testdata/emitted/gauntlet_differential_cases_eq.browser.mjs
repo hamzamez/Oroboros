@@ -25,33 +25,33 @@ export function genRun(v0) {
 	const v116 = Object.keys(v99).map(Number).sort((a, b) => a - b);
 	let v120;
 	if ((Object.keys(v99).length === Object.keys(v109).length)) {
-		let v123 = 0;
-		let v122;
-		for (;; v123 = (v123 + 1)) {
-			if ((v123 >= v116.length)) {
-				v122 = true;
+		let v125 = 0;
+		let v124;
+		for (;; v125 = (v125 + 1)) {
+			if ((v125 >= v116.length)) {
+				v124 = true;
 				break;
 			}
-			const v131 = v116[v123];
-			const r2 = v99[v131];
-			const v132 = r2 === undefined ? 1 : 0;
-			const v133 = r2 ?? 0;
-			let v136;
-			if ((v132 === 0)) {
-				const r3 = v109[v131];
-				const v138 = r3 === undefined ? 1 : 0;
-				const v139 = r3 ?? 0;
-				v136 = ((v138 === 0) && (v133 === v139));
+			const v133 = v116[v125];
+			const r2 = v99[v133];
+			const v134 = r2 === undefined ? 1 : 0;
+			const v135 = r2 ?? 0;
+			let v138;
+			if ((v134 === 0)) {
+				const r3 = v109[v133];
+				const v140 = r3 === undefined ? 1 : 0;
+				const v141 = r3 ?? 0;
+				v138 = ((v140 === 0) && (v135 === v141));
 			} else {
-				v136 = false;
+				v138 = false;
 			}
-			if ((!v136)) {
-				v122 = false;
+			if ((!v138)) {
+				v124 = false;
 				break;
 			}
 			continue;
 		}
-		v120 = v122;
+		v120 = v124;
 	} else {
 		v120 = false;
 	}

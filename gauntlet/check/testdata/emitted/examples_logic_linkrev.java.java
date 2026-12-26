@@ -33,37 +33,37 @@ public final class examples_logic_linkrev.java {
 			v17 = v39;
 			continue;
 		}
-		int v55 = 0;
-		int v56 = 8;
-		byte[] v57 = v5;
+		int v57 = 0;
+		int v58 = 8;
+		byte[] v59 = v5;
 		for (;;) {
-			final boolean v66 = (v55 == 8);
-			if (v66) {
+			final boolean v68 = (v57 == 8);
+			if (v68) {
 				break;
 			}
-			final int v69 = v57[v55];
-			v57[v55] = (byte) (v56);
-			v56 = v55;
-			v55 = v69;
+			final int v71 = v59[v57];
+			v59[v57] = (byte) (v58);
+			v58 = v57;
+			v57 = v71;
 			continue;
 		}
-		int v79 = v56;
-		int v80 = 0;
-		for (;; v80 = (v80 + 1)) {
-			final boolean v82 = (v79 == 8);
-			final boolean v83 = (v82 || (v80 >= 8));
-			if (v83) {
+		int v81 = v58;
+		int v82 = 0;
+		for (;; v82 = (v82 + 1)) {
+			final boolean v84 = (v81 == 8);
+			final boolean v85 = (v84 || (v82 >= 8));
+			if (v85) {
 				break;
 			}
-			final String v92 = (Long.toString(v79));
-			final String v94 = (v92.concat("\n"));
-			final byte[] v95 = (v94.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v96 = (java.lang.System.out);
-			final int v97 = v95.length;
-			v96.write(v95, 0, v97);
-			v96.flush();
-			final int v101 = v57[v79];
-			v79 = v101;
+			final String v94 = (Long.toString(v81));
+			final String v96 = (v94.concat("\n"));
+			final byte[] v97 = (v96.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v98 = (java.lang.System.out);
+			final int v99 = v97.length;
+			v98.write(v97, 0, v99);
+			v98.flush();
+			final int v103 = v59[v81];
+			v81 = v103;
 			continue;
 		}
 		return;

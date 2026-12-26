@@ -26,26 +26,26 @@ func GenMain() {
 		v17 = int(v5[v17])
 		continue
 	}
-	var v49 int = 0
-	var v50 int = 8
-	v51 := v5
+	var v51 int = 0
+	var v52 int = 8
+	v53 := v5
 	for {
-		if (v49 == 8) {
+		if (v51 == 8) {
 			break
 		}
-		v63 := int(v51[v49])
-		v51[v49] = byte(v50)
-		v49, v50 = v63, v49
+		v65 := int(v53[v51])
+		v53[v51] = byte(v52)
+		v51, v52 = v65, v51
 		continue
 	}
-	var v73 int = v50
-	var v74 int = 0
-	for ; ; v74 = (v74 + 1) {
-		if ((v73 == 8) || (v74 >= 8)) {
+	var v75 int = v52
+	var v76 int = 0
+	for ; ; v76 = (v76 + 1) {
+		if ((v75 == 8) || (v76 >= 8)) {
 			break
 		}
-		fmt.Println((strconv.Itoa(v73)))
-		v73 = int(v51[v73])
+		fmt.Println((strconv.Itoa(v75)))
+		v75 = int(v53[v75])
 		continue
 	}
 	return 

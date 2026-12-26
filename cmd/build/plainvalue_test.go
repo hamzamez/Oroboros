@@ -34,10 +34,10 @@ export fn main() {
     io.print_line(s("abc") ++ s('none))
     io.print_int(w('left) + 10 * w('by(4)) + 100 * w('some('by(2))))
     io.print_int(u(()) + 10 * u('some(())) + 100 * u('none))
-    io.print_int(at(3, 5) + both(f))
+    io.print_int(at(3, 5) + both(f) + 10 * both(fn(x) { case x { 'some(k) -> k + 1; 'none -> 10 } }))
 }
 `
-	want := "1038 -45 3 abcnone 241 211 6"
+	want := "1038 -45 3 abcnone 241 211 56"
 	for _, target := range []string{"go", "js", "windows"} {
 		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != want {
 			t.Errorf("%s: %q %v, want %q", target, got, err, want)

@@ -2404,10 +2404,14 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.domT != nil && e.logic == nil && !believed {
 			e.owesElements(f.domOf, f.domParam, f.domT, as)
 		}
-		if f.dom != nil && e.logic == nil {
+		if f.dom != nil {
 			as = append([]Val(nil), as...)
 			for j, ty := range f.dom {
-				if ty != "" {
+				if ty == "" {
+					continue
+				}
+				as[j] = e.embedded(as[j], ty) // 'some of itself, before it is asked, as at a definition's parameter
+				if e.logic == nil {
 					as[j] = e.intoSet(as[j], ty, f.domOf, fmt.Sprintf("%s(%d)", f.domParam, j+1))
 				}
 			}

@@ -807,6 +807,60 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 // PlantEnsureWhole says an `ensure` of several conjuncts whole, as before (TestAnEnsureSaysTheConjunctThatFails).
 var PlantEnsureWhole bool
 
+// PlantPartsByCount matches a condition's parts to its formula's only where there are as many of each, as before (TestARefusalNamesThePartThatFails).
+var PlantPartsByCount bool
+
+// conjunctsSaid is of each conjunct of the condition's formula p the text of the one written it comes from, nil where that is not known. THE TWO ARE NOT AS MANY WHERE ONE SAYS NOTHING: a part true at these arguments, `3 < 8`, or one the logic has
+// nothing to hold of, a function's set at a λ, is no conjunct of p, and one may be several. So where the counts differ each part is asked its own formula, and how many conjuncts it is.
+func (e *ev) conjunctsSaid(c clo, as []Val, p *ir.Prop, texts []*core.Term, show func(*core.Term) string) (parts []string) {
+	if len(texts) < 2 {
+		return nil
+	}
+	subs := 1
+	if p.K == ir.PAnd {
+		subs = len(p.Subs)
+	}
+	if p.K == ir.PAnd && subs == len(texts) {
+		for _, t := range texts {
+			parts = append(parts, part(show(t)))
+		}
+		return parts
+	}
+	qs := conjuncts(c.lam.Body)
+	if PlantPartsByCount || len(qs) != len(texts) {
+		return nil
+	}
+	cur, stmts, led := e.cur, len(e.cur.Stmts), e.prog.led.at()
+	defer e.quiet()()
+	defer func(was bool) { // asked of the text alone: the program is as it was
+		e.cur, e.assuming = cur, was
+		e.cur.Stmts = e.cur.Stmts[:stmts]
+		e.prog.led.back(led)
+	}(e.assuming)
+	e.assuming = true
+	for i, q := range qs {
+		one := c.lam
+		one.Body = q
+		r, _, _ := e.formula(func() Val { return e.apply(clo{lam: one, env: c.env}, as) })
+		n := 1
+		switch {
+		case r == nil:
+			return nil
+		case r.K == ir.PTrue:
+			n = 0
+		case r.K == ir.PAnd:
+			n = len(r.Subs)
+		}
+		for ; n > 0; n-- {
+			parts = append(parts, part(show(texts[i])))
+		}
+	}
+	if len(parts) != subs {
+		return nil
+	}
+	return parts
+}
+
 // owes is a condition's formula p owed, said as the condition is written.
 func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 	say, false_ := "", ""
@@ -817,29 +871,30 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
 		false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
 		// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)
-		if cs := termConjuncts(said); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) {
-			var parts []string
-			for _, t := range cs {
-				parts = append(parts, part(core.ShowTerm(t)))
+		if parts := e.conjunctsSaid(c, as, p, termConjuncts(said), core.ShowTerm); parts != nil {
+			sayPart := strings.ReplaceAll(core.ShowName(of), "%", "%%") + " requires %s, which does not follow here"
+			falsePart := strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%") + "%s, which does not hold"
+			if len(parts) > 1 {
+				e.requireParts(p, args, of, e.what(p, args), say, false_, parts, sayPart, falsePart)
+				return
 			}
-			e.requireParts(p, args, of, e.what(p, args), say, false_, parts,
-				strings.ReplaceAll(core.ShowName(of), "%", "%%")+" requires %s, which does not follow here",
-				strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%")+"%s, which does not hold")
-			return
+			if p.K != ir.PFalse { // the one part that is still to be asked
+				say, false_ = fmt.Sprintf(sayPart, parts[0]), fmt.Sprintf(falsePart, parts[0])
+			}
 		}
 	case k == "ensure" && c.src != nil:
 		say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
 		if who, m, ok := emit.GivenAs(of); ok {
 			say = fmt.Sprintf("%s does not establish %s's `ensure`, %s", who, m, c.shown())
-		} else if cs := termConjuncts(c.src); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) && !PlantEnsureWhole { // the one that fails, as a `where`'s
-			var parts []string
-			for _, t := range cs {
-				one := c
-				one.src = t
-				parts = append(parts, part(one.shown()))
+		} else if parts := e.conjunctsSaid(c, as, p, termConjuncts(c.src), func(t *core.Term) string { one := c; one.src = t; return one.shown() }); parts != nil && !PlantEnsureWhole { // the one that fails, as a `where`'s
+			sayPart := "the body does not establish its `ensure`, %s"
+			if len(parts) > 1 {
+				e.requireParts(p, args, of, e.what(p, args), say, false_, parts, sayPart, sayPart+", which does not hold")
+				return
 			}
-			e.requireParts(p, args, of, e.what(p, args), say, false_, parts, "the body does not establish its `ensure`, %s", "the body does not establish its `ensure`, %s, which does not hold")
-			return
+			if p.K != ir.PFalse {
+				say = fmt.Sprintf(sayPart, parts[0])
+			}
 		}
 	case strings.HasPrefix(k, "keeps:"):
 		if who, m, ok := emit.GivenAs(of); ok {

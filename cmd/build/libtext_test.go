@@ -423,3 +423,88 @@ func TestBytesAsATextAreGosLetters(t *testing.T) {
 	seen(t, src, want.String(), "../base64.oro", [2]string{"0123456789-_\"", "0123456789-+\""})
 	seen(t, src, want.String(), "../base32.oro", [2]string{"XYZ234567\")", "XYZ123456\")"})
 }
+
+// THE BEST ROAD IS THE BEST, AND A ROAD: on random maps, where some places are not come to, what `best` says a way is worth is Floyd's, by lengths and by what a way bears, and the roads it answers go from the one place
+// to the other, each from where the one before came to, and are worth it one after another.
+const roadProgram = `use next/road
+use io
+` + drawing + `
+fn told(tail, head, n, a, b, w) (String) {
+    (d, way) = road.best(tail, head, n, a, b, w)
+    (at, worth) = loop i = 0, at = a, x = w.start invariant 0 <= i { i >= len(way) -> (at, x); else -> { e = way[i]; if tail[e] != at { (-1, x) } else { again(i + 1, head[e], w.along(x, e)) } } }
+    good = if d == w.none { len(way) == 0 } else { at == b && worth == d }
+    if good { decimal(d) } else { "no way: " ++ decimal(d) }
+}
+export fn main() {
+    loop k = 0, s0 = SEED invariant 0 <= k {
+        k >= 40 -> ()
+        else -> {
+            n = 2 + s0 / 64 % 9
+            m = next(s0) / 64 % 40
+            var tail := array { 0 : _ ∈ 0..m - 1 }
+            var head := array { 0 : _ ∈ 0..m - 1 }
+            var worth := array { 0 : _ ∈ 0..m - 1 }
+            s = loop i = 0, s = next(next(s0)) invariant 0 <= i && len(tail) == m && len(head) == m && len(worth) == m && (∀ e ∈ 0..m - 1 : tail[e] < n && head[e] < n) {
+                i >= m -> s
+                else -> { a = next(s); b = next(a); c = next(b); tail[i] := a / 64 % n; head[i] := b / 64 % n; worth[i] := c / 64 % 20; again(i + 1, c) }
+            }
+            (t, h, x) = (alloc(tail), alloc(head), alloc(worth))
+            line = loop p = 0, line = "" invariant 0 <= p { p >= n * n -> line; else -> again(p + 1, line ++ told(t, h, n, p / n, p % n, road.shortest(x)) ++ "/" ++ told(t, h, n, p / n, p % n, road.widest(x)) ++ " ") }
+            ignore(io.print_line(line))
+            again(k + 1, s)
+        }
+    }
+}
+`
+
+func TestTheBestRoadIsTheBest(t *testing.T) {
+	t.Parallel()
+	seed := relateSeed(t)
+	const far = 1<<31 - 1
+	var want strings.Builder
+	none, some := 0, 0
+	s0 := seed
+	for range 40 {
+		n, m := int(2+s0/64%9), int(lehmer(s0)/64%40)
+		near, wide := make([]int, n*n), make([]int, n*n)
+		for p := range near {
+			near[p] = far
+			if p%(n+1) == 0 {
+				near[p], wide[p] = 0, far
+			}
+		}
+		s := lehmer(lehmer(s0))
+		for range m {
+			a := lehmer(s)
+			b := lehmer(a)
+			s = lehmer(b)
+			p, x := int(a/64)%n*n+int(b/64)%n, int(s/64%20)
+			near[p], wide[p] = min(near[p], x), max(wide[p], x)
+		}
+		for k := range n {
+			for p := range near {
+				i, j := p/n*n+k, k*n+p%n
+				near[p], wide[p] = min(near[p], near[i]+near[j]), max(wide[p], min(wide[i], wide[j]))
+			}
+		}
+		for p := range near {
+			if near[p] >= far {
+				near[p] = far
+				none++
+			} else {
+				some++
+			}
+			fmt.Fprintf(&want, "%d/%d ", near[p], wide[p])
+		}
+		want.WriteString("\n")
+		s0 = s
+	}
+	if none < 100 || some < 400 {
+		t.Fatalf("from %d there are %d ways and %d that are not", seed, some, none)
+	}
+	relateHolds(t, strings.ReplaceAll(roadProgram, "SEED", fmt.Sprint(seed)), want.String(), "road.oro",
+		[2]string{"if key[x] != key[y] { key[x] - key[y] }", "if key[x] != key[y] { key[y] - key[x] }"}, // what is found is looked at, and the program ends
+		[2]string{"then[e - 1] := x;", "then[e - 1] := m;"},
+		[2]string{"come[head[e]] == 1 || a == w.none || k > m", "come[head[e]] == 1 || k > m"},
+		[2]string{"w.rank(worth[j]) <= w.rank(a) { again(e + 1) }", "true { again(e + 1) }"})
+}

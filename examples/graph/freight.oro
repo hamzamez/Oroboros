@@ -3,9 +3,11 @@
 // A road has a length and the weight its weakest bridge bears. The two questions are one: of all the ways between two towns take the best, where
 // a way is its roads one after the other. For lengths the best is the least and one road after another adds; for weights the best is the most, and
 // a way bears what its weakest road does. So one function answers both, and what it asks of `either` and `then` is written with it (next/ways).
+// Which roads those are is asked of one pair, the two towns farthest apart (next/road).
 //
 // The towns and roads are made here, by a generator, so every target prints the same.
 use io
+use next/road
 use next/ways
 
 TOWNS = 240
@@ -54,8 +56,10 @@ export fn main() {
     // what a lorry of forty tonnes may drive on
     heavy = ways.close(ways.shortest, ways.table(ways.shortest, n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }), n)
 
-    (worst, at) = loop p = 0, worst = 0, at = 0 { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
+    (worst, at) = loop p = 0, worst = 0, at = 0 invariant 0 <= p && 0 <= at && at < n * n { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
     ignore(io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km"))
+    (d, way) = road.best(tail, head, n, at / n, at % n, road.shortest(km))
+    ignore(io.print_line("by the towns" ++ loop i = 0, s = "" invariant 0 <= i { i >= len(way) -> s; else -> again(i + 1, s ++ " " ++ decimal(head[way[i]])) } ++ (if d == worst { "" } else { ", WHICH IS " ++ decimal(d) ++ " km" })))
     ignore(io.print_line("the heaviest lorry from the one to the other: " ++ decimal(load[at]) ++ " tonnes"))
     ignore(io.print_line("and one of 40 tonnes: " ++ (if heavy[at] == ways.FAR { "no way" } else { decimal(heavy[at]) ++ " km" })))
     closed = loop p = 0, c = 0 { p >= len(heavy) -> c; heavy[p] == ways.FAR -> again(p + 1, c + 1); else -> again(p + 1, c) }

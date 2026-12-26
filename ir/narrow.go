@@ -22,6 +22,7 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 	}
 	type sentence struct{ args, lens []V }
 	def, param, pi := map[V]at{}, map[V]at{}, map[V]Pi{}
+	bound := map[V]*Stmt{}
 	said := map[V][]*sentence{} // what is known of a value
 	x.f.Walk(func(r *Region) {
 		for _, p := range r.Pis {
@@ -35,6 +36,12 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 			if s.Op == OLoop && len(s.Sub) == 1 {
 				for j, p := range s.Sub[0].Params {
 					param[p] = at{s, j}
+				}
+			} else { // a rule's index, below the length it is given
+				for _, sub := range s.Sub {
+					for _, p := range sub.Params {
+						bound[p] = s
+					}
 				}
 			}
 			if s.Op == ORequire && s.Claim != nil && s.Claim.P != nil && !s.Claim.Asked {
@@ -131,6 +138,11 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 				way(x.up[p.s.Sub[0]].in, nil)
 			}
 			continue
+		}
+		if s := bound[v]; s != nil {
+			for _, a := range s.Args {
+				visit(a)
+			}
 		}
 		d, ok := def[v]
 		if !ok {

@@ -2,6 +2,7 @@ package winhdr
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -79,7 +80,8 @@ func (m *Model) Draft() {
 		first = append(first, r)
 	}
 	m.draftAll(first)
-	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091), and where a page says as much of one, or that A takes less: `apart`
+	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091), be it a text, a character's number or a name in a record; and where a
+	// page says as much of one, or that A takes less: `apart`
 	done := map[string]bool{}
 	for mod, h := range m.Hand {
 		for f := range h.Fns {
@@ -94,7 +96,7 @@ func (m *Model) Draft() {
 	var alone []Row
 	for _, r := range twins {
 		_, apart := m.claim(r.Header+"."+r.Name, "apart") // `code page`, or `less`
-		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !apart && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
+		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !apart && r.Facts["dll"] != "gdi32" {
 			m.left[r.Header][r.Name] = whyTwin
 			continue
 		}
@@ -131,10 +133,16 @@ func (m *Model) draftAll(rows []Row) {
 			m.left[d.mod][d.row.Name] = why
 			continue
 		}
+		if a, ok := strings.CutSuffix(d.row.Name, "A"); ok && d.row.Facts["dll"] == "gdi32" && m.fd[a+"W"] != nil && gdiText.MatchString(d.row.Text) {
+			text = "    // its text is read in the system's code page and not as UTF-8, or written so: " + a + "W has any\n" + text
+		}
 		m.fns[d.mod] = append(m.fns[d.mod], text)
 		m.ok[d.mod] = append(m.ok[d.mod], d.row.Name)
 	}
 }
+
+// gdiText finds a text among the parameters of one of gdi32's A functions.
+var gdiText = regexp.MustCompile(`\bLPC?STR\b`)
 
 const whyTwin = "the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091)"
 

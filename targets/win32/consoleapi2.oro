@@ -14,6 +14,15 @@ module windows/consoleapi2 {
         where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) {
         host expr call ReadConsoleOutputA(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpReadRegion) stdcall lib "kernel32"
     }
+    // The same of UTF-16, a cell's first two bytes its unit, the low one first, and no code page asked of. The pages: these functions take "either Unicode characters or 8-bit characters from the console's current code page".
+    pub fn WriteConsoleOutputW(hConsoleOutput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255), dwBufferSize ∈ wincontypes.COORD, dwBufferCoord ∈ wincontypes.COORD, lpWriteRegion ∈ wincontypes.SMALL_RECT inout) (r ∈ minwindef.BOOL)
+        where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) ensure lpBuffer' == lpBuffer && lpBuffer' ↦ _ {
+        host expr call WriteConsoleOutputW(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpWriteRegion) stdcall lib "kernel32"
+    }
+    pub fn ReadConsoleOutputW(hConsoleOutput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, dwBufferSize ∈ wincontypes.COORD, dwBufferCoord ∈ wincontypes.COORD, lpReadRegion ∈ wincontypes.SMALL_RECT inout) (r ∈ minwindef.BOOL)
+        where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) {
+        host expr call ReadConsoleOutputW(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpReadRegion) stdcall lib "kernel32"
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/consoleapi2 {
@@ -59,6 +68,7 @@ module windows/consoleapi2 {
     pub fn ScrollConsoleScreenBufferW(hConsoleOutput ∈ winnt.HANDLE, lpScrollRectangle ∈ wincontypes.SMALL_RECT, lpClipRectangle ∈ Option(ptr), dwDestinationOrigin ∈ wincontypes.COORD, lpFill ∈ wincontypes.CHAR_INFO) (r ∈ minwindef.BOOL) { host expr call ScrollConsoleScreenBufferW(hConsoleOutput, &lpScrollRectangle, lpClipRectangle, dwDestinationOrigin, &lpFill) stdcall lib "kernel32" }
     pub fn ScrollConsoleScreenBufferW_lpClipRectangle(hConsoleOutput ∈ winnt.HANDLE, lpScrollRectangle ∈ wincontypes.SMALL_RECT, lpClipRectangle ∈ wincontypes.SMALL_RECT, dwDestinationOrigin ∈ wincontypes.COORD, lpFill ∈ wincontypes.CHAR_INFO) (r ∈ minwindef.BOOL) { host expr call ScrollConsoleScreenBufferW(hConsoleOutput, &lpScrollRectangle, &lpClipRectangle, dwDestinationOrigin, &lpFill) stdcall lib "kernel32" }
     pub fn GetConsoleTitleW(lpConsoleTitle ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where 2 * nSize <= len(lpConsoleTitle) { host expr call GetConsoleTitleW stdcall lib "kernel32" }
+    pub fn GetConsoleOriginalTitleW(lpConsoleTitle ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where 2 * nSize <= len(lpConsoleTitle) { host expr call GetConsoleOriginalTitleW stdcall lib "kernel32" }
     pub fn SetConsoleTitleW(lpConsoleTitle ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpConsoleTitle) >= 2 && len(lpConsoleTitle) % 2 == 0 && lpConsoleTitle[len(lpConsoleTitle)-1] == 0 && lpConsoleTitle[len(lpConsoleTitle)-2] == 0 ensure lpConsoleTitle' == lpConsoleTitle && lpConsoleTitle' ↦ _ { host expr call SetConsoleTitleW stdcall lib "kernel32" }
     pub FOREGROUND_BLUE = 1
     pub FOREGROUND_GREEN = 2
@@ -79,4 +89,3 @@ module windows/consoleapi2 {
 }
 // left out, it answers a struct by value: GetLargestConsoleWindowSize
 // left out, its page says that its text is in another code page than the program's, and its UTF-16 form is declared: SetConsoleTitleA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetConsoleOriginalTitleW, ReadConsoleOutputW, WriteConsoleOutputW

@@ -13,8 +13,9 @@ export fn main() {
     a = os.Args()
     say = fn(k, s) { ignore(print.print_str(s)); if k < 2^30 { k + 1 } else { k } }
     if len(a) < 2 { 
-        ignore(winnls.locales(winnls.LOCALE_ALL, 0, say))
-        ignore(winnls.languages(0, fn(k, s) { say(k, "speaks " ++ s) }))
+        (a, _) = winnls.locales(winnls.LOCALE_ALL, 0, say)
+        (b, _) = winnls.languages(0, fn(k, s) { say(k, "speaks " ++ s) })
+        if a != 0 || b != 0 { ignore(print.print_str("ways: they are not told")) }
     } else if nulfree(a[1]) {
         l = stringapiset.wide(a[1])
         dated = fn(k, s, c) { say(k, s ++ (if c == 1 { "" } else { ", calendar " ++ decimal(c) })) }
@@ -22,8 +23,8 @@ export fn main() {
             i >= 12 -> ()
             else -> { ignore(winnls.calendar_texts(l, winnls.CAL_GREGORIAN, winnls.CAL_SMONTHNAME1 + i, 0, fn(k, s, c) { ignore(c); say(k, s) })); again(i + 1) }
         }
-        n = winnls.date_pictures(l, winnls.DATE_LONGDATE, 0, dated)
-        h = winnls.time_pictures(l, winnls.TIME_NOSECONDS, 0, say)
-        ignore(print.print_str(decimal(n) ++ " long dates, " ++ decimal(h) ++ " hours"))
+        (bad, n) = winnls.date_pictures(l, winnls.DATE_LONGDATE, 0, dated)
+        (worse, h) = winnls.time_pictures(l, winnls.TIME_NOSECONDS, 0, say)
+        ignore(print.print_str(if bad != 0 || worse != 0 { "ways: Windows knows no " ++ a[1] ++ ", error " ++ decimal(bad) } else { decimal(n) ++ " long dates, " ++ decimal(h) ++ " hours" }))
     }
 }

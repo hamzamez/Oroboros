@@ -1,6 +1,7 @@
 // The process that started this one: its number, how many threads it has, and its program's file name, off a picture of the processes there are.
 use win/print
 use llvm/str
+use windows/errhandlingapi
 use windows/handleapi
 use windows/processthreadsapi
 use windows/tlhelp32
@@ -11,7 +12,7 @@ fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) 
 fn process(shot, p) {
     (first, any) = tlhelp32.Process32First(shot)
     loop e = first, more = any {
-        more == 0 -> 'none
+        more == 0 -> { bad = errhandlingapi.ended(18); if bad != 0 { ignore(print.print_str("not all: error " ++ decimal(bad))) }; 'none } // ERROR_NO_MORE_FILES
         e.th32ProcessID == p -> 'some(e)
         else -> { (f, m) = tlhelp32.Process32Next(shot); again(f, m) }
     }

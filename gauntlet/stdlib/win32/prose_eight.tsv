@@ -1,0 +1,51 @@
+# The eighth stage (gauntlet/results/wineight-2026-12-26.md): gdi32's UTF-16 forms, and what a person read on their pages. The words are README.md's.
+clfsw32.CreateLogFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+consoleapi2.GetConsoleOriginalTitleW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.AddConsoleAliasW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.AddConsoleAliasW	is	Target _In_opt_ _Null_terminated_	its page: "If this parameter is NULL, then the console alias is removed"
+consoleapi3.ExpungeConsoleCommandHistoryW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasExesLengthW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasExesW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasExesW	is	ExeNameBuffer _Out_writes_bytes_(ExeNameBufferLength)	its page counts the buffer in bytes, where the header says units; asked, a buffer of n units given as n is told there is more than it holds
+consoleapi3.GetConsoleAliasW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasW	is	TargetBuffer _Out_writes_bytes_(TargetBufferLength)	its page counts the buffer in bytes, where the header says units; asked, a buffer of n units given as n is told there is more than it holds
+consoleapi3.GetConsoleAliasesLengthW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasesW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleAliasesW	is	AliasBuffer _Out_writes_bytes_(AliasBufferLength)	its page counts the buffer in bytes, where the header says units; asked, a buffer of n units given as n is told there is more than it holds
+consoleapi3.GetConsoleCommandHistoryLengthW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.GetConsoleCommandHistoryW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+consoleapi3.SetConsoleNumberOfCommandsW	apart	code page	the console's page of its functions: the 8-bit ones use the OEM code page; asked, an é given to AddConsoleAliasA is two other characters to GetConsoleAliasW
+fileapi.CreateFile2	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+fileapi.CreateFile3	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+fileapifromapp.CreateFile2FromAppW	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+fileapifromapp.CreateFileFromAppW	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+fileapifromapp.FindFirstFileExFromAppW	left	its search is closed by FindClose, which is the target's own	its page: the handle is for FindNextFile and FindClose
+ktmw32.CreateTransactionManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+ktmw32.OpenTransactionManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+mscat.CryptCATOpen	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+namedpipeapi.CreateNamedPipeW	niche	-1	its page: INVALID_HANDLE_VALUE where it fails, and -1 is what it answers of a name there is none of
+tlhelp32.MODULEENTRY32W	size	dwSize	the page of Module32FirstW: "The calling application must set the dwSize member"
+tlhelp32.Module32FirstW	is	lpme _Out_	its page: a MODULEENTRY32W is copied to it, and of what it is given it reads dwSize alone, which the layout writes
+tlhelp32.Module32NextW	is	lpme _Out_	its page: a MODULEENTRY32W is copied to it, and of what it is given it reads dwSize alone, which the layout writes
+wingdi.CreateEnhMetaFileA	is	lpDesc _In_opt_ _NullNull_terminated_	its page: the application's name, a zero, the picture's, and it "must terminate with two null characters"; of a text that ends in one the host reads on
+wingdi.CreateEnhMetaFileW	is	lpDesc _In_opt_ _NullNull_terminated_	its page: the application's name, a zero, the picture's, and it "must terminate with two null characters"; of a text that ends in one the host reads on
+wingdi.CreateEnhMetaFileW	lent	hdc	its page: "A handle to a reference device for the enhanced metafile", and no word of its end
+wingdi.ExtTextOutA	where	options / 8192 % 2 == 0	its page: with ETO_PDY, 0x2000, lpDx "contains pairs of values", which is twice as many as the header counts
+wingdi.ExtTextOutW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ExtTextOutW	where	options / 8192 % 2 == 0	its page: with ETO_PDY, 0x2000, lpDx "contains pairs of values", which is twice as many as the header counts
+wingdi.GetCharABCWidthsW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetCharWidth32W	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetGlyphIndicesW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetGlyphOutlineW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetICMProfileW	lent	hdc	its page: "Specifies a device context from which to retrieve the color profile", and no word of its end
+wingdi.GetKerningPairsW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetOutlineTextMetricsW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextExtentExPointW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextExtentPoint32W	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextExtentPointW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextFaceW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextMetricsW	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.LOGCOLORSPACEW	size	lcsSize	its page: "The size of this structure."
+wingdi.ResetDCW	lent	hdc	its page: "A handle to the DC to update", and no word of its end
+wingdi.SetICMProfileW	lent	hdc	its page: "Specifies a device context in which to set the color profile", and no word of its end
+wingdi.TextOutW	lent	hdc	its page: "A handle to the device context", and no word of its end

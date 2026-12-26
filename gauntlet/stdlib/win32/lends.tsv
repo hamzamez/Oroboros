@@ -45,8 +45,8 @@ bcrypt.BCryptEnumContextFunctions	pszContext	lends	C: looks up	-
 bcrypt.BCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptGenerateSymmetricKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptgeneratesymmetrickey
 bcrypt.BCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
-bcrypt.BCryptImportKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
 bcrypt.BCryptImportKey	pbInput,pszBlobType	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
+bcrypt.BCryptImportKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
 bcrypt.BCryptImportKeyPair	pbInput,pszBlobType	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkeypair
 bcrypt.BCryptOpenAlgorithmProvider	pszAlgId,pszImplementation	silent	the names are of a provider it finds and loads, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptopenalgorithmprovider
 bcrypt.BCryptQueryContextConfiguration	pszContext	lends	C: looks up	-
@@ -233,14 +233,15 @@ consoleapi2.WriteConsoleOutputA	lpBuffer	lends	P: the console's server	https://l
 consoleapi2.WriteConsoleOutputAttribute	lpAttribute	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleOutputCharacterA	lpCharacter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi2.WriteConsoleOutputCharacterW	lpCharacter	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
-consoleapi3.AddConsoleAliasA	ExeName,Source,Target	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.ExpungeConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.GetConsoleAliasA	ExeName,Source	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.GetConsoleAliasesA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.GetConsoleAliasesLengthA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.GetConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.GetConsoleCommandHistoryLengthA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-consoleapi3.SetConsoleNumberOfCommandsA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi2.WriteConsoleOutputW	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.AddConsoleAliasW	ExeName,Source,Target	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.ExpungeConsoleCommandHistoryW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.GetConsoleAliasW	ExeName,Source	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.GetConsoleAliasesLengthW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.GetConsoleAliasesW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.GetConsoleCommandHistoryLengthW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.GetConsoleCommandHistoryW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi3.SetConsoleNumberOfCommandsW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 datetimeapi.GetDateFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
 datetimeapi.GetDateFormatW	lpFormat	lends	C: formats or compares by a locale	-
 datetimeapi.GetDurationFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
@@ -1229,8 +1230,8 @@ winbase.RemoveDirectoryTransactedA	lpPathName	lends	A	https://learn.microsoft.co
 winbase.ReplaceFileA	lpBackupFileName,lpReplacedFileName,lpReplacementFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.ReportEventA	lpRawData	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
 winbase.SetCommConfig	lpCC	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setcommconfig
-winbase.SetDefaultCommConfigA	lpszName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetDefaultCommConfigA	lpCC	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setdefaultcommconfiga
+winbase.SetDefaultCommConfigA	lpszName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetDllDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetEnvironmentStringsA	NewEnvironment	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetFileAttributesTransactedA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1242,8 +1243,8 @@ winbase.SetFirmwareEnvironmentVariableExA	lpGuid,lpName	lends	A	https://learn.mi
 winbase.SetFirmwareEnvironmentVariableExA	pValue	lends	P: the firmware	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setfirmwareenvironmentvariableexa
 winbase.SetVolumeLabelA	lpRootPathName,lpVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.SetVolumeMountPointA	lpszVolumeMountPoint,lpszVolumeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-winbase.UpdateResourceA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.UpdateResourceA	lpData	silent	its page: it "contributes to an internal list", and it does not say whether of the bytes or of where they are	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-updateresourcea
+winbase.UpdateResourceA	lpName,lpType	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.WaitNamedPipeA	lpNamedPipeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.WinExec	lpCmdLine	lends	P: another process	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-winexec
 winbase.WritePrivateProfileSectionA	lpAppName,lpFileName,lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1344,6 +1345,7 @@ winevt.EvtQuery	Path,Query	silent	its page says nothing of how long, nor where i
 winevt.EvtSubscribe	ChannelPath,Query	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winevt/nf-winevt-evtsubscribe
 wingdi.AddFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.AddFontResourceExW	name	silent	a private font is the process's, and the page does not say its file's name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourceexw
+wingdi.AddFontResourceW	a1	lends	P: the system's font table	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourcew
 wingdi.AnimatePalette	ppe	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-animatepalette
 wingdi.CheckColorsInGamut	lpRGBTriple	lends	C: measures	-
 wingdi.CopyEnhMetaFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1555,8 +1557,8 @@ winscard.SCardRemoveReaderFromGroupA	szGroupName,szReaderName	lends	A	https://le
 winscard.SCardSetAttrib	pbAttr	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardsetattrib
 winscard.SCardSetCardTypeProviderNameA	szCardName,szProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardTransmit	pbSendBuffer	lends	page: the card's answer to it is the call's answer	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardtransmit
-winscard.SCardWriteCacheA	LookupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardWriteCacheA	Data	lends	P: "the global cache maintained by the Smart Card Resource Manager"	https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardwritecachea
+winscard.SCardWriteCacheA	LookupName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winsock2.WSAAddressToStringA	lpsaAddress	lends	C: reads an address's text or writes it	-
 winsock2.WSAConnect	name	silent	only of a blocking socket does the page say it is done at the answer	https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsaconnect
 winsock2.WSAConnectByNameA	nodename,servicename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

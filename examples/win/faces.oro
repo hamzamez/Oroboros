@@ -11,14 +11,16 @@ export fn main() {
     case winuser.GetDC('none) {
         'none -> ignore(print.print_str("faces: no screen"))
         'some(d) -> {
-            n = wingdi.font_families(d, wingdi.ANSI_CHARSET, 0, fn(k, family, kind) {
+            (bad, n) = wingdi.font_families(d, wingdi.ANSI_CHARSET, 0, fn(k, family, kind) {
                 ignore(print.print_str(family ++ (if kind / 4 % 2 == 1 { "" } else { ", of points" })))
                 if k < 2^30 { k + 1 } else { k }
             })
             ignore(winuser.ReleaseDC('none, d))
-            ignore(print.print_str(decimal(n) ++ " faces"))
+            ignore(print.print_str(decimal(n) ++ " faces" ++ if bad != 0 { ", and not all: error " ++ decimal(bad) } else { "" }))
         }
     }
-    ignore(winuser.window_stations(0, fn(k, s) { ignore(print.print_str("station " ++ s)); k }))
-    ignore(winuser.desktops(0, fn(k, s) { ignore(print.print_str("desktop " ++ s)); k }))
+    (b, _) = winuser.window_stations(0, fn(k, s) { ignore(print.print_str("station " ++ s)); k })
+    if b != 0 { ignore(print.print_str("the stations are not told: error " ++ decimal(b))) }
+    (d, _) = winuser.desktops(0, fn(k, s) { ignore(print.print_str("desktop " ++ s)); k })
+    if d != 0 { ignore(print.print_str("the desktops are not told: error " ++ decimal(d))) }
 }

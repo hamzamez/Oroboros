@@ -40,8 +40,6 @@ module windows/minwinbase {
     use windows/minwindef
     pub set FILE_INFO_BY_HANDLE_CLASS = -2^31..2^31-1
     pub set FILE_INFO_BY_NAME_CLASS = -2^31..2^31-1
-    pub set FINDEX_INFO_LEVELS = -2^31..2^31-1
-    pub set FINDEX_SEARCH_OPS = -2^31..2^31-1
     pub set GET_FILEEX_INFO_LEVELS = -2^31..2^31-1
     pub set READ_DIRECTORY_NOTIFY_INFORMATION_CLASS = -2^31..2^31-1
     pub set SECURITY_ATTRIBUTES = record { lpSecurityDescriptor ∈ basetsd.ULONG_PTR, bInheritHandle ∈ minwindef.BOOL }

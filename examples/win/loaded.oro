@@ -23,15 +23,16 @@ fn number(s ∈ String) (r ∈ 0..2^32-1) {
 
 fn all(process) { imagehlp.modules(process, 0, fn(k, path, base, bytes) { ignore(print.print_str(decimal(if base < 2^63 { base } else { 0 }) ++ " " ++ decimal(bytes) ++ " " ++ path)); if k < 2^30 { k + 1 } else { k } }) }
 
+fn told(r) { (bad, n) = r; if bad != 0 { stop("not all are told, error " ++ decimal(bad)) } else { ignore(print.print_str(decimal(n) ++ " files")) } }
+
 export fn main() {
     a = os.Args()
     if len(a) < 2 {
-        n = all(processthreadsapi.GetCurrentProcess())
-        ignore(print.print_str(decimal(n) ++ " files"))
+        told(all(processthreadsapi.GetCurrentProcess()))
     } else {
         case processthreadsapi.OpenProcess(winnt.PROCESS_QUERY_INFORMATION + winnt.PROCESS_VM_READ, 0, number(a[1])) {
             'none -> stop("no such process, or not this user's")
-            'some(p) -> { n = all(p); ignore(handleapi.CloseHandle(p)); ignore(print.print_str(decimal(n) ++ " files")) }
+            'some(p) -> { r = all(p); ignore(handleapi.CloseHandle(p)); told(r) }
         }
     }
 }

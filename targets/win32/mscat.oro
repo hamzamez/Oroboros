@@ -9,7 +9,7 @@ module windows/mscat {
     pub set CATALOG_INFO = record { wszCatalogFile ∈ Array(0..255) }
     repr CATALOG_INFO c(cbStruct ∈ minwindef.DWORD = size, wszCatalogFile[520])
     pub set HCATINFO = winnt.HANDLE
-    pub fn CryptCATOpen(pwszFileName ∈ Array(0..255), fdwOpenFlags ∈ minwindef.DWORD, hProv ∈ wincrypt.HCRYPTPROV, dwPublicVersion ∈ minwindef.DWORD, dwEncodingType ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where len(pwszFileName) >= 2 && len(pwszFileName) % 2 == 0 && pwszFileName[len(pwszFileName)-1] == 0 && pwszFileName[len(pwszFileName)-2] == 0 ensure pwszFileName' == pwszFileName { host expr call CryptCATOpen stdcall lib "wintrust" niche NULL }
+    pub fn CryptCATOpen(pwszFileName ∈ Array(0..255), fdwOpenFlags ∈ minwindef.DWORD, hProv ∈ wincrypt.HCRYPTPROV, dwPublicVersion ∈ minwindef.DWORD, dwEncodingType ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where len(pwszFileName) >= 2 && len(pwszFileName) % 2 == 0 && pwszFileName[len(pwszFileName)-1] == 0 && pwszFileName[len(pwszFileName)-2] == 0 ensure pwszFileName' == pwszFileName { host expr call CryptCATOpen stdcall lib "wintrust" niche -1 }
     pub fn CryptCATClose(hCatalog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CryptCATClose stdcall lib "wintrust" }
     pub fn CryptCATPersistStore(hCatalog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CryptCATPersistStore stdcall lib "wintrust" }
     pub fn IsCatalogFile(hFile ∈ Option(winnt.HANDLE), pwszFileName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pwszFileName) >= 2 && len(pwszFileName) % 2 == 0 && pwszFileName[len(pwszFileName)-1] == 0 && pwszFileName[len(pwszFileName)-2] == 0 ensure pwszFileName' == pwszFileName && pwszFileName' ↦ _ { host expr call IsCatalogFile stdcall lib "wintrust" }

@@ -1,0 +1,59 @@
+// A line a person types, or that a file or a pipe gives, and how many characters it has: `é` is one.
+//
+//   oro run examples/win/typed.oro
+//   echo Ωμέγα| oro run examples/win/typed.oro
+//
+// A console gives its letters whole only in UTF-16 (ReadConsoleW): read as a file, it gives them in the console's code page. A file or a pipe has no such function, and gives its bytes, read as UTF-8. GetConsoleMode says which
+// the standard input is: it answers 0 where it is no console. The answer is written the same way, by WriteConsoleW where the output is a console.
+use llvm/str
+use win/print
+use windows/consoleapi
+use windows/errhandlingapi
+use windows/fileapi
+use windows/processenv
+use windows/stringapiset
+use windows/winbase
+
+most = 4096 // of units or of bytes, as many as are asked for
+
+fn console(h) { (_, ok) = consoleapi.GetConsoleMode(h); ok != 0 }
+
+fn say(s ∈ String) {
+    out = processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE)
+    if console(out) && nulfree(s) { w = stringapiset.wide(s ++ "\n"); ignore(consoleapi.WriteConsoleW(out, w, stringapiset.units(w))) } else { ignore(print.print_str(s)) }
+}
+
+fn characters(s ∈ String) { b = str.utf8(s); loop i = 0, n = 0 { i >= len(b) -> n; else -> again(i + 1, if b[i] / 64 == 2 { n } else { n + 1 }) } }
+
+// the line a console gives when Enter is pressed: units to a return and a new line, which are not of it
+fn typed(h) {
+    var b := array { 0 : _ ∈ 0..2 * most - 1 }
+    (got, ok) = consoleapi.ReadConsoleW(h, b, most, 'none)
+    if ok == 0 || got > most { (errhandlingapi.why(ok), "") } else {
+        n = loop i = 0 { i >= got -> i; b[2 * i + 1] == 0 && (b[2 * i] == 13 || b[2 * i] == 10) -> i; else -> again(i + 1) }
+        (0, stringapiset.narrow(b, n))
+    }
+}
+
+// the first line of a file, or of what a pipe gives until it ends: bytes to a new line
+fn given(h) {
+    var b := array { 0 : _ ∈ 0..most - 1 }
+    (n, bad) = loop at = 0 {
+        at >= most -> (most, 0)
+        else -> {
+            var one := array { 0 : _ ∈ 0..0 }
+            (got, ok) = fileapi.ReadFile(h, one)
+            if ok == 0 { (at, errhandlingapi.ended(109)) } // ERROR_BROKEN_PIPE, who wrote to it has ended
+            else if got == 0 || one[0] == 10 { (at, 0) }
+            else { b[at] := one[0]; again(at + 1) }
+        }
+    }
+    m = if n > 0 && b[n - 1] == 13 { n - 1 } else { n }
+    (bad, if utf8_valid(b[0:m]) { str.text(b[0:m]) } else { "" })
+}
+
+export fn main() {
+    h = processenv.GetStdHandle(winbase.STD_INPUT_HANDLE)
+    (bad, line) = if console(h) { say("a line, please"); typed(h) } else { given(h) }
+    if bad != 0 { say("typed: nothing to read, error " ++ decimal(bad)) } else { say(line ++ ": " ++ decimal(characters(line)) ++ " characters") }
+}

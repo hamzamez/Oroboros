@@ -5,6 +5,11 @@ module windows/errhandlingapi {
     use windows/minwindef
 
     pub fn GetLastError() (r ∈ minwindef.DWORD) { host expr call GetLastError stdcall lib "kernel32" }
+
+    // HOW A CALL ENDED that answers 0 where it failed: 0 where it did not, and else Windows' error, asked for at once; where it left none, ERROR_GEN_FAILURE, 31, so that a failure is never told as none.
+    // `ended(end)` is how a walk ended whose "next" answered 0: 0 where the error is `end`, the one its page has say that there is no more. The folds over what Windows lists answer `(bad, r)`, bad being one of these.
+    pub fn why(ok) (minwindef.DWORD) { if ok != 0 { 0 } else { x = GetLastError(); if x == 0 { 31 } else { x } } }
+    pub fn ended(end ∈ minwindef.DWORD) (minwindef.DWORD) { x = GetLastError(); case { x == end -> 0; x == 0 -> 31; else -> x } }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/errhandlingapi {

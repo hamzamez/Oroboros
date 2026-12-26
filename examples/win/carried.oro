@@ -12,15 +12,16 @@ use windows/stringapiset
 
 fn told(m) {
     say = fn(k, s) { ignore(print.print_str(s)); if k < 2^30 { k + 1 } else { k } }
-    n = libloaderapi.resource_types(m, 0, fn(k, kind) {
+    (bad, n) = libloaderapi.resource_types(m, 0, fn(k, kind) {
         if !nulfree(kind) { k } else {
             w = stringapiset.wide(kind)
-            libloaderapi.resource_names(m, w, k, fn(k, name) {
-                if !nulfree(name) { k } else { libloaderapi.resource_languages(m, w, stringapiset.wide(name), k, fn(k, l) { say(k, kind ++ " " ++ name ++ " " ++ decimal(l)) }) }
+            (_, k) = libloaderapi.resource_names(m, w, k, fn(k, name) {
+                if !nulfree(name) { k } else { (_, k) = libloaderapi.resource_languages(m, w, stringapiset.wide(name), k, fn(k, l) { say(k, kind ++ " " ++ name ++ " " ++ decimal(l)) }); k }
             })
+            k
         }
     })
-    ignore(print.print_str(decimal(n) ++ " resources"))
+    ignore(print.print_str(decimal(n) ++ " resources" ++ if bad != 0 { ", and not all: error " ++ decimal(bad) } else { "" }))
 }
 
 export fn main() {

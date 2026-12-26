@@ -75,7 +75,9 @@ func (s heldBy) forget(vs []V) {
 type holders struct {
 	tg    *emit.Target
 	f     *Func
-	name  map[V]V // a π, a freezing and an ascription are what they are of
+	name  map[V]V    // a π, a freezing and an ascription are what they are of
+	root  func(V) V  // a value's storage (bufRoots)
+	fluid map[V]bool // the storages written in place somewhere
 	err   error
 	loops []*heldBy // of each loop around, what its `again`s bring to its head
 	exits []*heldBy // and what its breaks take out
@@ -86,7 +88,7 @@ func CheckHeld(tg *emit.Target, f *Func) error {
 	if PlantHeldWrittenOver || !f.putsTables() {
 		return nil
 	}
-	h := &holders{tg: tg, f: f, name: map[V]V{}}
+	h := &holders{tg: tg, f: f, name: map[V]V{}, root: bufRoots(f), fluid: map[V]bool{}}
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
 			h.name[pi.V] = pi.Of
@@ -94,6 +96,11 @@ func CheckHeld(tg *emit.Target, f *Func) error {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; (s.Op == OThe || s.Op == OFreeze) && len(s.Args) == 1 && len(s.Res) == 1 {
 				h.name[s.Res[0]] = s.Args[0]
+			}
+			if b, ok := h.written(&r.Stmts[i]); ok {
+				h.fluid[h.root(b)] = true
+			} else if s := &r.Stmts[i]; h.grown(s) {
+				h.fluid[h.root(s.Args[0])] = true
 			}
 		}
 	})
@@ -145,13 +152,34 @@ func (h *holders) used(st heldBy, v V, s *Stmt) {
 	}
 }
 
-// put is x put in w.
+// written is what s writes in place.
+func (h *holders) written(s *Stmt) (V, bool) {
+	switch s.Op {
+	case OSet, OInsert:
+		return s.Args[0], true
+	case OCall:
+		if p := h.tg.Prims.At(s.Name); p.Kind == "stmt" && len(s.Args) > p.Value && (p.Result != core.UnitType || PlantUnitCallConsumes) {
+			return s.Args[p.Value], true
+		}
+	}
+	return 0, false
+}
+
+// grown is whether s answers its first argument with more room.
+func (h *holders) grown(s *Stmt) bool {
+	return s.Op == OCall && grows(storageOp(h.tg, s.Name)) && len(s.Args) > 0 && len(s.Res) == 1
+}
+
+// put is x put in w. ONLY A STORAGE THAT IS WRITTEN CAN BE WRITTEN OVER, so what holds any other is not followed: a program of tables of tables that are never changed carried each of them through every arm, a twelfth of the
+// compile of the largest program there is.
 func (h *holders) put(st heldBy, w, x V) {
 	w, x = h.of(w), h.of(x)
 	if !h.isTable(x) || w == x {
 		return
 	}
-	st.hold(w, x)
+	if x < 0 || h.fluid[h.root(x)] {
+		st.hold(w, x)
+	}
 	for y := range st.holds[x] {
 		st.hold(w, y)
 	}
@@ -255,18 +283,16 @@ func (h *holders) region(r *Region, st heldBy, yield func(heldBy, []V)) {
 			for _, a := range s.Args {
 				h.used(st, a, s)
 			}
-			if s.Op == OCall {
-				if p := h.tg.Prims.At(s.Name); p.Kind == "stmt" && len(s.Args) > p.Value && (p.Result != core.UnitType || PlantUnitCallConsumes) {
-					h.writes(st, s.Args[p.Value], s)
-					if len(s.Res) == 1 {
-						h.is(st, s.Res, []V{s.Args[p.Value]})
-					}
-					continue
+			if b, ok := h.written(s); ok {
+				h.writes(st, b, s)
+				if len(s.Res) == 1 {
+					h.is(st, s.Res, []V{b})
 				}
-				if grows(storageOp(h.tg, s.Name)) && len(s.Args) > 0 && len(s.Res) == 1 {
-					h.is(st, s.Res, s.Args[:1])
-					continue
-				}
+				continue
+			}
+			if h.grown(s) {
+				h.is(st, s.Res, s.Args[:1])
+				continue
 			}
 			// what is answered of a holder may be of what it holds
 			for _, a := range s.Args {

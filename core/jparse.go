@@ -81,6 +81,8 @@ type parser struct {
 	// eliminability: a definitional extension is conservative), so a header
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
+	// over is, in a block, each set of the enclosing module's whose definition says a name the block defines as its own (takesOver)
+	over map[string]string
 	unpub   map[string]string // the sets the modules it uses define and keep, by the name they would have here, each with its module
 	setAt   map[string]int    // the line each set of the file that is no variant is defined on
 	early   string            // what is wrong with the first one named before it
@@ -303,7 +305,7 @@ func (p *parser) scope(i int) func() {
 	if PlantBlockLeavesItsSets {
 		return func() {}
 	}
-	defs, fns, consts, at, named, own := p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own
+	defs, fns, consts, at, named, own, over := p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own, p.over
 	p.setDefs, p.setFns, p.consts = maps.Clone(defs), maps.Clone(fns), maps.Clone(consts)
 	p.namedAt, p.own, p.setAt = nil, nil, maps.Clone(at)
 	if end, _ := blockAt(p.toks, i); end > 0 {
@@ -314,8 +316,77 @@ func (p *parser) scope(i int) func() {
 			delete(p.setAt, v)
 		}
 		maps.Copy(p.setAt, definedAt(p.toks[i:end]))
+		p.over = maps.Clone(over)
+		for _, n := range blockDeclares(p.toks[i:end]) {
+			p.takesOver(n)
+		}
 	}
-	return func() { p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own = defs, fns, consts, at, named, own }
+	return func() {
+		p.setDefs, p.setFns, p.consts, p.setAt, p.namedAt, p.own, p.over = defs, fns, consts, at, named, own, over
+	}
+}
+
+// takesOver marks each set in scope whose definition names n, which the block about to be read defines for itself: unfolded there, the definition would say the block's n, and the enclosing module's has no
+// name in it, so the use is refused (setClash). An integer constant and a set are already their values (constantsIn, set).
+func (p *parser) takesOver(n string) {
+	if PlantSetReadWhereUsed {
+		return
+	}
+	const other = "#other"
+	names := func(e Expr) bool {
+		for _, m := range []string{n, Unspell(n), unsetName(n)} {
+			if out, ok := substExpr(e, map[string]Expr{m: &Var{Name: other}}); ok && exprNames(out, other) {
+				return true
+			}
+		}
+		return false
+	}
+	mark := func(set string) {
+		if p.over == nil {
+			p.over = map[string]string{}
+		}
+		p.over[set] = n
+	}
+	for set, e := range p.setDefs {
+		if names(e) {
+			mark(set)
+		}
+	}
+	for set, fn := range p.setFns {
+		if !slices.Contains(fn.params, n) && !slices.Contains(fn.params, Unspell(n)) && names(fn.body) {
+			mark(set)
+		}
+	}
+}
+
+// setClash refuses the set named where a name its definition says is another's.
+func (p *parser) setClash(set string) {
+	if n := p.over[set]; n != "" && p.early == "" {
+		p.early = fmt.Sprintf("line %d: the set %s is defined with the enclosing module's %s, and this module defines a %s of its own, which is another: give one of the two another name",
+			p.toks[max(p.i-1, 0)].line, set, n, n)
+	}
+}
+
+// blockDeclares is what the block whose `module` is toks[0] declares itself.
+func blockDeclares(toks []token) []string {
+	var out []string
+	depth := 0
+	for i := 0; i+2 < len(toks); i++ {
+		if t := toks[i]; t.kind == tSym && t.text == "{" {
+			depth++
+		} else if t.kind == tSym && t.text == "}" {
+			depth--
+		}
+		if depth != 1 || toks[i].kind != tIdent || !declStart(toks, i) {
+			continue
+		}
+		if a, b := toks[i], toks[i+1]; (a.text == "fn" || a.text == "set" || a.text == "notation") && b.kind == tIdent {
+			out = append(out, b.text)
+		} else if b.kind == tSym && (b.text == "=" || b.text == "∈") {
+			out = append(out, a.text)
+		}
+	}
+	return out
 }
 
 // defineSet is the scope's one definition of the set jn, which an enclosing scope's gives way to.
@@ -327,6 +398,7 @@ func (p *parser) defineSet(jn string) error {
 		p.own = map[string]bool{}
 	}
 	p.own[jn] = true
+	delete(p.over, jn)
 	delete(p.setDefs, jn)
 	delete(p.setFns, jn)
 	return nil
@@ -762,6 +834,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		p.defining, p.selfRef = jn, false
 		s := p.set(e)
 		p.defining = ""
+		if !PlantSetReadWhereUsed {
+			s = p.constantsIn(s)
+		}
 		// A SET MAY NOT MENTION ITSELF, as a variant may not (type-algebra.md
 		// §3.1): `set Node = record { next ∈ Node }` is μ, which the well-founded
 		// order of definitions refuses. Unrefused, it was accepted unused and
@@ -809,6 +884,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		}
 		jn := p.defining
 		if !p.own[jn] { // an enclosing scope's of the name gives way
+			delete(p.over, jn)
 			delete(p.setDefs, jn)
 			delete(p.setFns, jn)
 		}
@@ -1267,6 +1343,7 @@ func (p *parser) variant() (*VariantDecl, error) {
 			p.accept(",")
 		}
 		p.next()
+		defer p.binds(v.Params)()
 	}
 	if err := p.expect("="); err != nil {
 		return nil, err
@@ -1485,6 +1562,7 @@ func (p *parser) set(e Expr) Expr {
 			return &Apply{Fn: &Var{Name: "int"}, Args: []Expr{&Lit{T: IntLiteral("0")}, &Var{Name: "+inf"}}}
 		}
 		if d, ok := p.setDefs[e.Name]; ok {
+			p.setClash(e.Name)
 			return d
 		}
 		p.hiddenSet(e.Name)
@@ -1512,6 +1590,7 @@ func (p *parser) set(e Expr) Expr {
 				m[x] = e.Args[i]
 			}
 			if out, ok := substExpr(fn.body, m); ok {
+				p.setClash(v.Name)
 				return p.set(out)
 			}
 		}
@@ -1572,6 +1651,41 @@ func (p *parser) set(e Expr) Expr {
 	return e
 }
 
+// binds makes the names a set's own parameters for what is read until the answer is called: a parameter binds, so a set, a constant or a variant of the file by its name is not what it says.
+// `set Q = 0..100` made `set Box(Q) = 'full(Q) ∪ 'empty` hold 0..100 whatever it was given (wrong-answers.md). PlantSetsParameterCaptured.
+func (p *parser) binds(names []string) func() {
+	if PlantSetsParameterCaptured {
+		return func() {}
+	}
+	defs, fns, consts, at, sets := p.setDefs, p.setFns, p.consts, p.setAt, p.sets
+	p.setDefs, p.setFns, p.consts, p.setAt, p.sets = maps.Clone(defs), maps.Clone(fns), maps.Clone(consts), maps.Clone(at), maps.Clone(sets)
+	for _, n := range names {
+		delete(p.setDefs, n)
+		delete(p.setFns, n)
+		delete(p.consts, n)
+		delete(p.setAt, n)
+		delete(p.sets, n)
+	}
+	return func() { p.setDefs, p.setFns, p.consts, p.setAt, p.sets = defs, fns, consts, at, sets }
+}
+
+// constantsIn is e with each integer constant of the module its value, in a separation's formula as at a range's end, so that a block's own constant of the name is not read for it.
+func (p *parser) constantsIn(e Expr) Expr {
+	m := map[string]Expr{}
+	for n, v := range p.consts {
+		if mentions(e, n) {
+			m[n] = p.fold(new(big.Int).Set(v))
+		}
+	}
+	if out, ok := substExpr(e, m); ok {
+		return out
+	}
+	return e
+}
+
+// PlantSetsParameterCaptured reads a set's parameter as the file's set of its name, and PlantSetReadWhereUsed what a set's definition names as the names are where the set is used (TestASetsNamesAreItsOwn).
+var PlantSetsParameterCaptured, PlantSetReadWhereUsed bool
+
 // setFnDecl reads `set F(x̄) = e` from its `set`: F, and its parameters and
 // body as written. A body mentioning F is a set containing itself, refused as
 // `set Head`'s is.
@@ -1593,13 +1707,17 @@ func (p *parser) setFnDecl() (string, setFn, error) {
 	if err := p.expect("="); err != nil {
 		return "", setFn{}, err
 	}
+	defer p.binds(params)()
 	e, err := p.expr()
 	if err != nil {
 		return "", setFn{}, err
 	}
 	p.defining, p.selfRef = jn, false
-	_ = p.set(e)
+	closed := p.set(e) // what it names is what the names are here, not where it is applied
 	p.defining = ""
+	if !PlantSetReadWhereUsed {
+		e = p.constantsIn(closed)
+	}
 	if p.selfRef && !PlantSelfSetAccepted {
 		return "", setFn{}, fmt.Errorf("line %d: set %s mentions %s itself, so the set contains itself. That "+
 			"is a recursive type, which is refused; recursive data is a flat table plus indices "+
@@ -1677,7 +1795,7 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 			if sub.setDefs == nil {
 				sub.setDefs = map[string]Expr{}
 			}
-			sub.setDefs[jn] = sub.set(e)
+			sub.setDefs[jn] = sub.constantsIn(sub.set(e))
 		}
 		if i > 0 && toks[i-1].text == "pub" {
 			pubs = append(pubs, jn)
@@ -1712,7 +1830,7 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 	for _, jn := range pubs {
 		at := alias + "." + Unspell(jn)
 		if fn, ok := sub.setFns[jn]; ok {
-			if fn.body, ok = of(sub.set(fn.body), fn.params); ok {
+			if fn.body, ok = of(fn.body, fn.params); ok {
 				if p.setFns == nil {
 					p.setFns = map[string]setFn{}
 				}
@@ -3974,9 +4092,15 @@ func supLen(phi Expr, x string) (Expr, bool) {
 // mentions reports a variable x in e.
 func mentions(e Expr, x string) bool {
 	found := false
+	namesOf(e, func(n string) { found = found || n == x })
+	return found
+}
+
+// namesOf gives each variable's name in e.
+func namesOf(e Expr, each func(string)) {
 	var walk func(v reflect.Value)
 	walk = func(v reflect.Value) {
-		if found || !v.IsValid() {
+		if !v.IsValid() {
 			return
 		}
 		switch v.Kind() {
@@ -3984,8 +4108,8 @@ func mentions(e Expr, x string) bool {
 			if v.IsNil() {
 				return
 			}
-			if w, ok := v.Interface().(*Var); ok && w.Name == x {
-				found = true
+			if w, ok := v.Interface().(*Var); ok {
+				each(w.Name)
 				return
 			}
 			walk(v.Elem())
@@ -4002,7 +4126,6 @@ func mentions(e Expr, x string) bool {
 		}
 	}
 	walk(reflect.ValueOf(e))
-	return found
 }
 
 // PlantModuleNoClose leaves a block's close unmarked, as before: a declaration

@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // visit calls f on every expression of a tree, outermost first.
 func visit(t Tail, f func(Expr)) {
@@ -267,6 +270,34 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 		}
 		return out
 	}
+	// A BINDER THAT AN ARGUMENT NAMES IS NAMED APART: with `set Up(n) = set { x ∈ Int : x < n }`, `y ∈ Up(x)` says y < x of the caller's x, and read y < y
+	apart := func(m map[string]Expr, names ...string) (map[string]Expr, []string) {
+		in, out := drop(m, names...), append([]string(nil), names...)
+		for i, n := range names {
+			said := false
+			for _, v := range in {
+				said = said || exprNames(v, n)
+			}
+			for k := 1; said && !PlantSetsBinderCaptures; k++ {
+				to := n + "#" + strconv.Itoa(k)
+				if said = exprNames(e, to); said {
+					continue
+				}
+				for _, v := range in {
+					said = said || exprNames(v, to)
+				}
+				if !said {
+					out[i] = to
+				}
+			}
+		}
+		for i, n := range names {
+			if out[i] != n {
+				in[n] = &Var{Name: out[i]}
+			}
+		}
+		return in, out
+	}
 	switch t := e.(type) {
 	case *Var:
 		if x, ok := m[t.Name]; ok {
@@ -284,8 +315,9 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 		if t.Claim != nil {
 			return nil, false
 		}
-		body, ok := substExpr(t.Body, drop(m, t.Params...))
-		return &Lam{Params: t.Params, Body: body, Line: t.Line}, ok
+		in, params := apart(m, t.Params...)
+		body, ok := substExpr(t.Body, in)
+		return &Lam{Params: params, Body: body, Line: t.Line}, ok
 	case *Apply:
 		if v, isVar := t.Fn.(*Var); isVar && v.Name == SepName && len(t.Args) == 3 {
 			x, isX := t.Args[0].(*Var)
@@ -293,8 +325,9 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 				return nil, false
 			}
 			s, ok1 := substExpr(t.Args[1], m)
-			phi, ok2 := substExpr(t.Args[2], drop(m, x.Name))
-			return &Apply{Fn: v, Args: []Expr{x, s, phi}}, ok1 && ok2
+			in, names := apart(m, x.Name)
+			phi, ok2 := substExpr(t.Args[2], in)
+			return &Apply{Fn: v, Args: []Expr{&Var{Name: names[0]}, s, phi}}, ok1 && ok2
 		}
 		if v, isVar := t.Fn.(*Var); isVar && v.Name == ImageName { // its binders bind its formula, not their own sets
 			bound := make([]string, 0, len(t.Args)/2)
@@ -305,8 +338,12 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 				s, ok := substExpr(args[i+1], m)
 				args[i+1], good = s, good && ok
 			}
-			body, ok := substExpr(args[0], drop(m, bound...))
+			in, names := apart(m, bound...)
+			body, ok := substExpr(args[0], in)
 			args[0] = body
+			for i, n := range names {
+				args[1+2*i] = &Var{Name: n}
+			}
 			return &Apply{Fn: v, Args: args}, good && ok
 		}
 		fn, ok1 := substExpr(t.Fn, m)
@@ -332,6 +369,16 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 		return &Not{X: x}, ok
 	}
 	return nil, false
+}
+
+// PlantSetsBinderCaptures leaves a set's own binder named as it is where an argument names the same (TestASetsNamesAreItsOwn).
+var PlantSetsBinderCaptures bool
+
+// exprNames reports whether e says the name x, itself or a part of it.
+func exprNames(e Expr, x string) bool {
+	found := false
+	namesOf(e, func(n string) { found = found || n == x || strings.HasPrefix(n, x+".") })
+	return found
 }
 
 // partOf is the part of x a projection's labels say, `op` or `a.op`: x's own where x is a record as written, or else its name's.

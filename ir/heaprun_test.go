@@ -344,7 +344,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return one(u)
 	case "map-grow", "maps-grow":
 		// A MAP'S GROWTH (ADR 0215), lang.oro's mapw_grow on the heap: where its slots are more than half full, a table of twice
-		// as many, each key put again at its first free slot from its own (linear probing, a key its own hash), and t given back
+		// as many, each key put again at its first free slot from its own (linear probing, from map_home of a key), and t given back
 		texts := s.Name == "maps-grow"
 		t, s := a(0), a(1).i.Int64()
 		h.read(t, "a map's growth")
@@ -372,6 +372,8 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 				f := fnv.New32a()
 				io.WriteString(f, bytesOf(h.addrs[key.Int64()-1]))
 				key = big.NewInt(int64(f.Sum32()))
+			} else {
+				key = big.NewInt(key.Int64() * -7046029254386353131 >> 32) // map_home: the word's product, its high half
 			}
 			hk := new(big.Int).And(key, big.NewInt(m-1)).Int64()
 			x := int64(0)

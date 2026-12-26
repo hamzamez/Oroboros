@@ -29,7 +29,7 @@ map's rewrite predates both.
    capacity c to the table t of 3n cells, n = slots(c) = min{2ʲ ≥ 2c}: slot s holds the used flag
    t[3s], the key t[3s + 1] and the value t[3s + 2]. Its abstraction is
    d(t) = {(t[3s + 1], t[3s + 2]) : t[3s] = 1}, with open addressing and linear probing, hash
-   k & (n − 1), as before.
+   k & (n − 1), as before (from h(k) & (n − 1) since [mapkeys](../../gauntlet/results/mapkeys-2026-12-26.md)).
 2. **Each map operation is realized by a term, a homomorphism h on the IR** with
    d(h(op(m))) = op(d(m)) on op's domain. The terms are definitions in J on the LLVM layer
    (`targets/llvm/lang.oro`), each stated by a `realize` line:

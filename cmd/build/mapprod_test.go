@@ -125,10 +125,17 @@ func TestAProductIsAMapsValue(t *testing.T) {
 			t.Errorf("with %s: %v, want a refusal saying %q", c.name, err, c.says)
 		}
 	}
+	// sixteen keys in thirty-two slots, so that some stand side by side wherever each begins
+	const crowded = "use io\nuse os\n\nexport fn main() {\n    k = len(os.Args()) % 2\n    var m := map(16)\n" +
+		"    loop i = 0 { i >= 16 || len(m) >= 16 -> (); else -> { m[i + k] := (i, i * 2, i * 3); again(i + 1) } }\n" +
+		"    io.print_int(loop i = 0, s = 0 { i >= 16 -> s; else -> again(i + 1, case m[i + k] { 'some(p) -> { (a, b, c) = p; if a == i && b == i * 2 && c == i * 3 { s + 1 } else { s } }; 'none -> s }) })\n}\n"
+	if got, err := runOn(t, crowded, "windows"); err != nil || got != "16" {
+		t.Errorf("sixteen products in a map of sixteen: %q, %v", got, err)
+	}
 	ir.PlantMapStrideOne = true
-	got, err := runOn(t, tuples, "windows")
+	got, err := runOn(t, crowded, "windows")
 	ir.PlantMapStrideOne = false
-	if err == nil && got == wantTuples {
+	if err == nil && got == "16" {
 		t.Errorf("with windows' slots of three cells for three components the answer is still %s: the case cannot fail", got)
 	}
 }

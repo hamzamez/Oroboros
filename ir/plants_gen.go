@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 918 planted faults, registered so that a memo can key on the active ones.
+// 921 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -276,6 +276,7 @@ func init() {
 		"PlantFrozenAtEachUse":              &PlantFrozenAtEachUse,
 		"PlantFuelRefilled":                 &PlantFuelRefilled,
 		"PlantFunctionsJudgedApart":         &PlantFunctionsJudgedApart,
+		"PlantFurtherNameIsStillAPi":        &PlantFurtherNameIsStillAPi,
 		"PlantFusedKeepsItsLemma":           &PlantFusedKeepsItsLemma,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
@@ -618,6 +619,7 @@ func init() {
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientKeepsTheFact":         &PlantQuotientKeepsTheFact,
 		"PlantQuotientNoCompose":            &PlantQuotientNoCompose,
+		"PlantQuotientOfAStepUnread":        &PlantQuotientOfAStepUnread,
 		"PlantQuotientOfTheBox":             &PlantQuotientOfTheBox,
 		"PlantQuotientOfZeroFalls":          &PlantQuotientOfZeroFalls,
 		"PlantQuotientOpaque":               &PlantQuotientOpaque,
@@ -769,6 +771,7 @@ func init() {
 		"PlantStatementLineUnsaid":          &PlantStatementLineUnsaid,
 		"PlantStaticNumeralEscapes":         &PlantStaticNumeralEscapes,
 		"PlantStepMayWait":                  &PlantStepMayWait,
+		"PlantStepOfAQuotientForgotten":     &PlantStepOfAQuotientForgotten,
 		"PlantStepWithoutEnd":               &PlantStepWithoutEnd,
 		"PlantStmtArgsUnasked":              &PlantStmtArgsUnasked,
 		"PlantStmtValueApart":               &PlantStmtValueApart,

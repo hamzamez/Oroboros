@@ -247,10 +247,8 @@ pub fn follow(r, given ∈ Array(Fact), room ∈ 0..2^26) {
         (∀ i ∈ 0..room - 1 : 0 <= fp[i] && fp[i] < r.np) &&
         (∀ i ∈ 0..2 * room - 1 : 0 <= name[i] && name[i] < n) && (∀ i ∈ 0..2 * room - 1 : 0 <= older[i] && older[i] <= i) &&
         (∀ x ∈ 0..S * n - 1 : 0 <= newest[x] && newest[x] <= 2 * c) }
-    // THE KEY OF A FACT is a number of its own with its last bits stirred, b's by an odd number and the rest's added, both
-    // undone by who knows the rest: Windows' map takes a key's last bits for its
-    // place, and there every (a, b) of one b met: 90,000 pairs of 300 names took a thousand times as long.
-    key = fn(p, a, b) { h = p * 2^23 + a; h * 2^23 + (h * 5184303 + b * 3474677) % 2^23 }
+    // a fact as a number of its own
+    key = fn(p, a, b) { (p * 2^23 + a) * 2^23 + b }
     has = fn(p, a, b) { case seen[key(p, a, b)] { 'some(_) -> true; 'none -> false } }
     put = fn(p, a, b) {
         if has(p, a, b) { () } else if c < room && len(seen) < room {

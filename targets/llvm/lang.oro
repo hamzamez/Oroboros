@@ -446,7 +446,7 @@ module lang {
     // 3n cells, n = slots(c) = min{2ʲ ≥ 2c}: slot s holds the used flag t[3s],
     // the key t[3s + 1] and the value t[3s + 2]; its abstraction is
     // d(t) = {(t[3s + 1], t[3s + 2]) : t[3s] = 1}. Open addressing with linear
-    // probing, hash k & (n − 1): n is a power of two, so the mask lands in
+    // probing, from h & (n − 1), h the key's hash: n is a power of two, so the mask lands in
     // [0, n) for every k, negative ones too (ℤ's `&`, ADR 0082), and the load
     // factor is at most 1/2. Each term below is a homomorphism,
     // d(h(op(m))) = op(d(m)), substituted after the decision (ir/maps.go), so
@@ -470,8 +470,11 @@ module lang {
     // sdiv, whose domain a divisor of 3 decides (b ≠ 0, b ≠ −1), and for
     // len(t) ≥ 0 truncation is the floor, which drops the count's cell
     pub fn map_n(t ∈ Array(Int)) (Int) { llvm.sdiv(len(t), 3) }
-    // the slot for key k at probe distance i, in [0, n)
-    pub fn map_slot(n ∈ 1..2^46, k ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(k, n - 1) + i, n - 1) }
+    // WHERE AN INTEGER KEY'S PROBE BEGINS: any function of the key serves (x = y ⇒ h(x) = h(y)), and this is Knuth's multiplicative one (6.4): the product by the odd number nearest 2⁶⁴/φ, of which the
+    // HIGH half depends on every digit of the key. A key was its own hash, so keys alike in their last digits began at one slot: 90,000 pairs packed a·2²³ + b took 3.5 s (mapkeys-2026-12-26).
+    pub fn map_home(k ∈ Int) (Int) { (p, _) = llvm.smul_with_overflow(k, -7046029254386353131); llvm.ashr(p, 32) }
+    // the slot for a probe that begins at h, at distance i, in [0, n)
+    pub fn map_slot(n ∈ 1..2^46, h ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(h, n - 1) + i, n - 1) }
     // a cell, 0 off the table, where no fact places the read: a probe's slot cell is read plainly, s·slot + j < s·n <= len(t)
     // proven by `sdiv`'s and `and`'s `ensure`s with the stride s a constant (ir.InstanceAt, keystride-2026-12-08)
     pub fn map_at(t ∈ Array(Int), x ∈ Int) (Int) { if x < 0 || x >= len(t) { 0 } else { t[x] } }
@@ -482,11 +485,12 @@ module lang {
     // probe's guard since a table's length has no upper bound here.
     pub fn map_find(t ∈ Array(Int), k ∈ Int) (-1..2^63-1) {
         n = map_n(t)
+        h = map_home(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            t[3 * map_slot(n, k, i)] == 0 -> -1
-            t[3 * map_slot(n, k, i) + 1] == k -> {
-                x = 3 * map_slot(n, k, i) + 2
+            t[3 * map_slot(n, h, i)] == 0 -> -1
+            t[3 * map_slot(n, h, i) + 1] == k -> {
+                x = 3 * map_slot(n, h, i) + 2
                 if x >= 0 && x < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
@@ -511,17 +515,18 @@ module lang {
     // in place; every index is computed before the first store.
     pub fn map_put(t ∈ Array(Int) inout, k ∈ Int, v ∈ Int) {
         n = map_n(t)
+        h = map_home(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> ()
-            t[3 * map_slot(n, k, i)] == 0 -> {
-                u = 3 * map_slot(n, k, i)
+            t[3 * map_slot(n, h, i)] == 0 -> {
+                u = 3 * map_slot(n, h, i)
                 case {
                     u < 0 || u + 2 >= len(t) -> ()
                     else -> { t[u] := 1; t[u + 1] := k; t[u + 2] := v; map_more(t) }
                 }
             }
-            t[3 * map_slot(n, k, i) + 1] == k -> {
-                x = 3 * map_slot(n, k, i) + 2
+            t[3 * map_slot(n, h, i) + 1] == k -> {
+                x = 3 * map_slot(n, h, i) + 2
                 case {
                     x < 0 || x >= len(t) -> ()
                     else -> { t[x] := v; () }
@@ -622,11 +627,12 @@ module lang {
     // FIND: the first component's cell of k, or −1 when k is absent.
     pub fn mapw_find(t ∈ Array(Int), k ∈ Int, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
         n = mapw_n(t, w)
+        h = map_home(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            t[(2 + w) * map_slot(n, k, i)] == 0 -> -1
-            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
-                x = (2 + w) * map_slot(n, k, i) + 2
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> -1
+            t[(2 + w) * map_slot(n, h, i) + 1] == k -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
@@ -667,7 +673,7 @@ module lang {
     fn map_of_cell(x ∈ 0..(2 + 2^8) * 2^46, s ∈ 3..2^9) (0..2^46) { y = llvm.sdiv(x, s); if y < 0 || y > 2^46 { 0 } else { y } }
     pub fn mapw_remove(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
         x = mapw_find(t, k, w)
-        if x < 0 { () } else { map_shift(t, 2 + w, map_of_cell(x, 2 + w), fn(v) { v }) }
+        if x < 0 { () } else { map_shift(t, 2 + w, map_of_cell(x, 2 + w), map_home) }
     }
     // the removal of a map whose values are 0..|dom m| − 1, each once: the key that had the last has the one left
     fn map_renumber(t ∈ Array(Int) inout, s ∈ 3..2^9, from ∈ Int, to ∈ Int) {
@@ -684,7 +690,7 @@ module lang {
             x < 0 -> ()
             else -> {
                 j = map_at(t, x)
-                map_shift(t, 2 + w, map_of_cell(x, 2 + w), fn(v) { v })
+                map_shift(t, 2 + w, map_of_cell(x, 2 + w), map_home)
                 map_renumber(t, 2 + w, map_size(t), j)
             }
         }
@@ -696,17 +702,18 @@ module lang {
     // the cell, so it declares none (as map_put): x's set is its body's facts.
     pub fn mapw_claim(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
         n = mapw_n(t, w)
+        h = map_home(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            t[(2 + w) * map_slot(n, k, i)] == 0 -> {
-                u = (2 + w) * map_slot(n, k, i)
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> {
+                u = (2 + w) * map_slot(n, h, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := k; map_more(t); u + 2 }
                 }
             }
-            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
-                x = (2 + w) * map_slot(n, k, i) + 2
+            t[(2 + w) * map_slot(n, h, i) + 1] == k -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
@@ -719,17 +726,18 @@ module lang {
     // tag (MAPW_TAG reads it), its payload FIND's (MAPW_AT is 0 below 0), and MAPW_SLOT takes σ back for the insert.
     pub fn mapw_upsert(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
         n = mapw_n(t, w)
+        h = map_home(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            t[(2 + w) * map_slot(n, k, i)] == 0 -> {
-                u = (2 + w) * map_slot(n, k, i)
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> {
+                u = (2 + w) * map_slot(n, h, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := k; map_more(t); -u - 4 }
                 }
             }
-            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
-                x = (2 + w) * map_slot(n, k, i) + 2
+            t[(2 + w) * map_slot(n, h, i) + 1] == k -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
@@ -940,7 +948,7 @@ module lang {
             else -> again(i + 1)
         }
     }
-    // a map keyed by integers: a key is its own hash, as map_put's and mapw_claim's probes have it
+    // a map keyed by integers: its key begins where map_put's and mapw_claim's probes have it
     pub fn mapw_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
         n = llvm.sdiv(len(t), s)
         c = map_at(t, len(t) - 1)
@@ -954,7 +962,7 @@ module lang {
                     i >= n -> ()
                     map_at(t, s * i) == 0 -> again(i + 1)
                     else -> {
-                        x = map_free(u, s, m, map_at(t, s * i + 1))
+                        x = map_free(u, s, m, map_home(map_at(t, s * i + 1)))
                         loop j = 0 {
                             j >= s -> ()
                             else -> { map_w(u, s * x + j, map_at(t, s * i + j)); again(j + 1) }

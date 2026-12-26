@@ -845,11 +845,17 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 		if base(d.Args[0]) {
 			return a.quotientStep(d.Args[0], a.fs[d.Args[1]].v)
 		}
-		return a.halfSum(d, base)
+		if h := a.halfSum(d, base); h != ivTop {
+			return h
+		}
+		return a.quotientOfAStep(d.Args[0], a.fs[d.Args[1]].v, base, depth)
 	case OShr:
 		// x >> k is ⌊x / 2ᵏ⌋ on ℤ, for a k written out
-		if k, ok := a.constOf(d.Args[1]); ok && k >= 1 && k <= 62 && base(d.Args[0]) && !PlantBitStepUnread {
-			return a.quotientStep(d.Args[0], exactIV(1<<k))
+		if k, ok := a.constOf(d.Args[1]); ok && k >= 1 && k <= 62 && !PlantBitStepUnread {
+			if base(d.Args[0]) {
+				return a.quotientStep(d.Args[0], exactIV(1<<k))
+			}
+			return a.quotientOfAStep(d.Args[0], exactIV(1<<k), base, depth)
 		}
 	case OAnd:
 		// x & y has no bit that either has not: it is at most each, where neither is below 0, so x & (x − 1), x without its lowest bit, is below x
@@ -1243,6 +1249,25 @@ func (a *intervals) quotientStep(x V, b iv) iv {
 	}
 	return out.norm()
 }
+
+// quotientOfAStep is ⌊x / b⌋ − p where x is a step from p itself: (⌊x / b⌋ − x) + (x − p), so a heap's `again((i - 1) / 2)` comes nearer 0, where x is p less one and ⌊x / 2⌋ no more than x.
+func (a *intervals) quotientOfAStep(x V, b iv, base func(V) bool, depth int) iv {
+	q := a.quotientStep(x, b)
+	if q == ivTop || PlantQuotientOfAStepUnread {
+		return ivTop
+	}
+	dx := a.deltaFrom(x, base, depth-1)
+	if dx == ivTop || dx.bot {
+		return ivTop
+	}
+	if PlantStepOfAQuotientForgotten {
+		return q
+	}
+	return addIV(q, dx)
+}
+
+// PlantQuotientOfAStepUnread reads a quotient's step of the variable alone; PlantStepOfAQuotientForgotten takes the quotient's own fall for the whole step's.
+var PlantQuotientOfAStepUnread, PlantStepOfAQuotientForgotten bool
 
 // remainderStep is (x mod y) − y for the dividend x and divisor y.
 func (a *intervals) remainderStep(x, y V) iv {

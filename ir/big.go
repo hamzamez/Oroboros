@@ -979,7 +979,7 @@ func (g *bigs) takeDown() {
 	}
 	g.f.Walk(func(r *Region) {
 		var pre []Stmt
-		here := map[V]V{} // the names this arm takes down
+		here := map[V]V{} // the names this arm takes down, each with its value
 		out := r.Pis[:0]
 		for _, pi := range r.Pis {
 			of, ok := g.below[pi.V]
@@ -994,7 +994,10 @@ func (g *bigs) takeDown() {
 				if _, down := g.below[g.r(pi.V)]; down && g.bigType(g.f.Types[pi.V]) {
 					g.f.Types[pi.V] = "int" // a further name of one taken down, whose set was its source's
 				}
-				if _, down := here[pi.Of]; down {
+				if w, down := here[pi.Of]; down {
+					if !PlantFurtherNameIsStillAPi {
+						here[pi.V] = w // of `q >= 0 && q <= b`, q's second name stands below the arm's names as its first does, and b's is compared with it (TestAFurtherNameTakenDownIsNamedByNoOther)
+					}
 					pre = append(pre, Stmt{Op: OThe, Name: backName, Type: wordType(g.fs[pi.V].v), Args: []V{pi.Of}, Res: []V{pi.V}})
 					continue
 				}
@@ -1014,6 +1017,9 @@ func (g *bigs) takeDown() {
 		}
 	})
 }
+
+// PlantFurtherNameIsStillAPi forgets that a further name of a value taken down stands below the arm's names.
+var PlantFurtherNameIsStillAPi bool
 
 // anyExactable reports some input that can be held exactly: one already in B,
 // a language operation's result, or a join one of whose inputs is, the least

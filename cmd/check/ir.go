@@ -215,7 +215,10 @@ func (c *checker) ir() result {
 // 8606: examples/win/outline.oro brings 4 on windows, a number's digits as they are rendered and the lengths a text grown in place writes with `or`, as those before (hkinds-2026-12-27).
 // 8748: examples/text/alarms.oro brings 124 on its four targets, a reader's places as peg.oro's; the three programs of certificates 15 on windows, `os/host.argv`'s lengths and a number's digits; 3 of the changed ones
 // (places-2026-12-27, grammar2-2026-12-27, winthirteen-2026-12-27).
-const mostOwed = 8748
+// 9308: examples/num/lights.oro brings 182 on its four targets and examples/graph/hills.oro 20, products and quotients under a modulus and a table's places; and
+// Windows' programs of 300 statements or more hold each body once, where period.oro owes 58 more, expenses 24, signer 16 and seventy others a few each: a body's own text says less of what its callers' was read
+// off, the length it is given and a number's digits (closedwin-2026-12-27).
+const mostOwed = 9308
 
 func countEmittedN(outs []outcome) int {
 	n := 0

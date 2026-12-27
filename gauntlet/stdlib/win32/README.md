@@ -102,7 +102,7 @@ Why it lends is what the function's own page says, `page: …`, or one of six ru
 - **P**, in another place. What the call leaves behind is in the kernel, a file, a service or another machine, and an address of this process means nothing there ([Virtual Address Space](https://learn.microsoft.com/en-us/windows/win32/memory/virtual-address-space); [How RPC Works](https://learn.microsoft.com/en-us/windows/win32/rpc/how-rpc-works)). The row names the place and the page that says it is there. Not of a call that may be overlapped, which the kernel finishes later in this process's memory; nor of one that answers an object of a library inside the process, `OpenCluster`.
 - **G**, drawn at once. GDI gathers only the calls that answer a Boolean ([GdiSetBatchLimit](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit)), so one that answers a count has drawn when it answers, and what it leaves is pixels.
 - **NET**, the network management functions: what is sent is the caller's to allocate and to free ([Buffers](https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers)).
-- **COM**, its libraries' functions: what goes in is allocated and freed by the caller ([Memory Management Rules](https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules)).
+- **COM**, its libraries' functions, and each method of an interface: what goes in is allocated and freed by the caller ([Memory Management Rules](https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules)). A method has no row in `lends.tsv`, the generator saying it of every one.
 
 A rule is a judgement of a person about a family, and weaker than a sentence about the function: a row says which it has.
 

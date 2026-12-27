@@ -47,6 +47,7 @@ var translates = strings.Fields("kernel32 user32 advapi32 gdi32 setupapi cfgmgr3
 var (
 	netMods   = strings.Fields("lmjoin lmaccess lmshare lmmsg lmat atacct lmserver lmuse lmwksta lmaudit")
 	comMods   = strings.Fields("combaseapi objbase coml2api oleauto ole2")
+	reMethod  = regexp.MustCompile(`\.This\[0\]\[\d+\]$`)
 	reVerdict = regexp.MustCompile(`^(lends|keeps|keeps until \S.*|silent|before)$`)
 	reWhy     = regexp.MustCompile(`^(A|G|NET|COM|C: \S.*|P: \S.*|page: \S.*)$`)
 	reOverlap = regexp.MustCompile(`OVERLAPPED|COMPLETION_ROUTINE`)
@@ -120,6 +121,9 @@ func checkLends(ps []lentParam, lends []winhdr.Lend, back map[string]bool, evide
 		}
 	}
 	for _, p := range ps {
+		if reMethod.MatchString(p.fn) { // rule COM, of every method of an interface: the generator says it of each (winhdr/fn.go), and no method has a row
+			continue
+		}
 		if l, ok := at[key(p.fn, p.param)]; !p.keeps && !(ok && (l.Verdict == "lends" || l.Verdict == "before")) && !back[p.fn] && !back[strings.Split(p.fn, ".")[0]+"."+p.decl] {
 			say("%s: %s says it is not kept, and there is no evidence", key(p.fn, p.param), p.decl)
 		}

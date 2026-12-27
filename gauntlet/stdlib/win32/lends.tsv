@@ -687,6 +687,7 @@ ntsecapi.AuditQueryPerUserPolicy	pSubCategoryGuids	lends	C: looks up what the po
 ntsecapi.AuditSetGlobalSaclA	ObjectTypeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 objbase.CoLoadLibrary	lpszLibName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 objbase.GetClassFile	szFilename	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+object.RtlMoveMemory	d	lends	page: it copies the bytes and answers nothing	https://learn.microsoft.com/en-us/windows/win32/devnotes/rtlmovememory
 ole2.OleGetIconOfClass	lpszLabel	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 ole2.OleGetIconOfFile	lpszPath	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 ole2.OleMetafilePictFromIconAndLabel	lpszLabel,lpszSourceFile	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules

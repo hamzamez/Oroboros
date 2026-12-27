@@ -1,6 +1,6 @@
 # Assessment: one name for each state, and a library (2026-12-27)
 
-NCOMMITS commits since [assessment-2026-12-25](assessment-2026-12-25.md), in five batches, the last two merged as one, for a rule of 30: two days of several workers. ADR 0294 to 0305. The full check passed on `COMMIT`.
+418 commits since [assessment-2026-12-25](assessment-2026-12-25.md), in five batches, the last two merged as one, for a rule of 30: two days of several workers. ADR 0294 to 0305. The full check passed on `COMMIT`.
 
 ## 1. The plan, scored
 

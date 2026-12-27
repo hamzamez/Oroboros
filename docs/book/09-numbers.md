@@ -1666,13 +1666,13 @@ export fn mean_text(x ∈ Small, y ∈ Small) (String) {
 
 <!-- gen go docs/book/code/doubles/mean-text.oro -->
 ```
-note: mean-text: 62 operation(s) or conversion(s) in the unsigned word
-note: mean-text: 132 of 132 integer operations bounded; 6 of 6 loop(s) proven terminating
+note: mean-text: 12 operation(s) or conversion(s) in the unsigned word
+note: mean-text: 96 of 96 integer operations bounded; 6 of 6 loop(s) proven terminating
 ```
 
 On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
 and finds the digits by integer arithmetic, chapter 7's and chapter 8's, and the note says
-every one of its 132 operations was proven to stay in its word. No double is rounded on the
+every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this

@@ -253,17 +253,6 @@ refused: "an `assert` does not follow at its point: value(0) == 0"
 fn value(n ∈ Nat) (Int) { if n == 0 { 0 } else { value(n - 1) + 1 } }
 export fn f() (Int) { assert value(0) == 0; 1 }
 
-## option-of-a-number-with-places go
-The bounds of a number with places are lost inside an Option whose tag the run decides. An integer's are kept, and so are the number's without the Option.
-refused: "an operand of mod is [-inf, +inf]"
-use num
-export fn g(n ∈ 0..99) (String) { o = if n == 7 { 'none } else { 'some(n * 0.01) }; case o { 'some(x) -> num.decimal(x, 2); 'none -> "" } }
-
-## map-exchanged-in-an-arm go
-A map in a `var` exchanged for a larger one in one arm of a choice. A table can be.
-refused: "a choice gives a map"
-export fn f(n ∈ 0..9) (Nat) { var m := map(16); m[n] := 1; if n > 3 { m := map(32) } else { () }; len(m) }
-
 ## every-record-in-a-header go
 A ∀ over a set of records in an `ensure`.
 refused: "#recset is not bound"

@@ -339,9 +339,12 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		out = append(out, u)
 		if p.closing != nil {
 			Bodies.Entries.Inc()
+			p.closing.tellNotes(u.Name, note)
 			for _, b := range p.closing.order {
-				if note != nil && (b.leg.Ops > 0 || b.leg.Loops > 0) {
-					p.counts = append(p.counts, entryCount{b.name, *b.leg})
+				if n := len(p.counts); note != nil && n > 0 && p.counts[n-1].name == u.Name {
+					p.counts[n-1].leg.Add(*b.leg)
+				} else if note != nil && (b.leg.Ops > 0 || b.leg.Loops > 0) {
+					p.counts = append(p.counts, entryCount{u.Name, *b.leg})
 				}
 				out = append(out, Unit{Name: b.name, Local: b.name, def: b.def, Func: b.f, Leg: b.leg})
 			}
@@ -561,6 +564,9 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 	finish func(*ir.Func, *ir.Legality, func(string)) error) (*ir.Func, *ir.Legality, bool, error) {
 	say := func(f *ir.Func, note func(string)) func(ir.Note) {
 		return func(n ir.Note) {
+			if p.closing != nil && p.closing.notes.hold(n) {
+				return
+			}
 			if s := n.Say(f.Name); note != nil && s != "" {
 				note(s)
 			}

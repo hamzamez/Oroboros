@@ -958,13 +958,14 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		}
 	}
 	// closed takes the bodies of the function compiled last
-	closed := func(err error) error {
+	closed := func(name string, err error) error {
 		if p.closing == nil {
 			return err
 		}
 		if err != nil {
 			return err
 		}
+		p.closing.tellNotes(name, note)
 		for _, b := range p.closing.order {
 			beside = append(beside, b.f)
 			sum.Add(*b.leg)
@@ -974,7 +975,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	}
 	closes()
 	f, leg, staging, err := p.completed(entry, "oro-main", sigs, checked, note, legA[entry], finish)
-	if err = closed(err); err != nil {
+	if err = closed("oro-main", err); err != nil {
 		if s, ok := err.(said); ok {
 			return nil, nil, nil, "", s.error
 		}
@@ -1000,7 +1001,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 			}
 			return nil
 		})
-		if err = closed(err); err != nil {
+		if err = closed("oro-"+q[strings.LastIndex(q, ".")+1:], err); err != nil {
 			return nil, renamed(err, "oro-"+q[strings.LastIndex(q, ".")+1:], core.ShowName(q))
 		}
 		leg.Add(*l)

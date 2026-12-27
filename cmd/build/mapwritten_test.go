@@ -124,3 +124,15 @@ export fn main() {
 	answersOn(t, strings.Replace(src, "ENTRY", `io.print_line("a" ++ decimal(k))`, 1), "!holds nothing but how long it is", "go")
 	answersOn(t, strings.Replace(src, "ENTRY", "()", 1), "3", "go", "browser", "windows")
 }
+
+// A NUMBER WITH PLACES IN AN OPTION keeps its bounds where the run decides the tag, and a map in a `var` may be exchanged for another in one arm: both were refused.
+func TestWhatAnArmChooses(t *testing.T) {
+	t.Parallel()
+	answersOn(t, `use io
+use num
+use time
+fn g(n ∈ 0..99) (String) { o = if n == 7 { 'none } else { 'some(n * 0.01) }; case o { 'some(x) -> num.decimal(x, 2); 'none -> "none" } }
+fn f(n ∈ 0..9) (Nat) { var m := map(16); m[n] := 1; if n > 3 { m := map(32) } else { () }; if len(m) < 16 { m[9] := 1 } else { () }; len(m) }
+export fn main() { z = if time.unix() < 0 { 1 } else { 0 }; io.print_line(g(7 + z)); io.print_line(g(12 + z)); io.print_int(f(5 + z)); io.print_int(f(2 + z)); io.print_int(f(9 - z)) }
+`, "none 0.12 1 2 1", "go", "browser", "windows")
+}

@@ -43,6 +43,7 @@ type body struct {
 	lens, long []string   // how long each table it is given is, and each it answers
 	said       []string   // of each parameter, the set its header says
 	says       []string   // of each it answers, the set its header says, which it owes itself
+	notes      heldNotes  // how many of its operations are held past the word
 	pure       int        // 1 where a call of it does nothing but answer, -1 where it does (answers)
 	free       bool       // what it is given has no kind, and it has what it asks
 	sets       []string   // what it answers, decided
@@ -67,6 +68,7 @@ func (c *closing) related(name string) []*ir.Prop {
 
 // closing is an entry's bodies, each after those it calls.
 type closing struct {
+	notes heldNotes                  // the entry's own
 	seek  func(b *body)              // what b answers against what it is given
 	again bool                       // something was found of a body a claim rests on, and the claim is asked once more
 	root  *body                      // the entry, as staged
@@ -498,6 +500,41 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 		return r
 	})
 	return v, true
+}
+
+// heldNotes are how many operations a function has in the unsigned word and past every word: the program's are its functions' together, said once.
+type heldNotes struct {
+	word, big int
+	said      []string // a body's others
+}
+
+func (h *heldNotes) hold(n ir.Note) bool {
+	switch n.Kind {
+	case ir.NoteWord:
+		h.word = n.N
+	case ir.NoteBig:
+		h.big = n.N
+	default:
+		return false
+	}
+	return true
+}
+
+func (c *closing) tellNotes(name string, note func(string)) {
+	h := c.notes
+	for _, b := range c.order {
+		for _, s := range b.notes.said {
+			if note != nil {
+				note(s)
+			}
+		}
+		h.word, h.big = h.word+b.notes.word, h.big+b.notes.big
+	}
+	for _, n := range []ir.Note{{Kind: ir.NoteWord, N: h.word}, {Kind: ir.NoteBig, N: h.big}} {
+		if note != nil && n.N > 0 {
+			note(n.Say(name))
+		}
+	}
 }
 
 // answers says that a call of b does nothing but answer.
@@ -1457,11 +1494,16 @@ func (p *Program) decided(open map[*body]error) {
 					f.Results[j] = b.found[j]
 				}
 			}
+			b.notes = heldNotes{}
 			f.Unsaid = true                                                                                       // what does not follow is asked again with the body at its calls, and told there
 			if n, _ := ir.SizeOf(b.region.Region); n <= soughtAtOnce && !b.ensured || PlantRelationsSoughtFirst { // what a header ensures is what its writer thought a caller needs: more is sought where that is not enough
 				c.seek(b)
 			}
-			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
+			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(n ir.Note) {
+				if s := n.Say(b.name); !b.notes.hold(n) && s != "" {
+					b.notes.said = append(b.notes.said, s)
+				}
+			}); err != nil {
 				return err
 			}
 			b.sets = ir.AnswerSets(p.Target, b.f)

@@ -218,7 +218,8 @@ func (c *checker) ir() result {
 // 9308: examples/num/lights.oro brings 182 on its four targets and examples/graph/hills.oro 20, products and quotients under a modulus and a table's places; and
 // Windows' programs of 300 statements or more hold each body once, where period.oro owes 58 more, expenses 24, signer 16 and seventy others a few each: a body's own text says less of what its callers' was read
 // off, the length it is given and a number's digits (closedwin-2026-12-27).
-const mostOwed = 9308
+// 9331: examples/win/dated.oro brings 16 on windows and amounts.oro 6, `os/host.argv`'s lengths, a day's number by the host's fields and a text grown in place, as those before; one more is not found (winfifteen-2026-12-27).
+const mostOwed = 9331
 
 func countEmittedN(outs []outcome) int {
 	n := 0

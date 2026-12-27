@@ -22,18 +22,21 @@ var LawProofs tally.N
 // mostFacts is how many facts an attempt gathers before the few are asked first.
 const mostFacts = 300
 
-// wholeSides are the terms the first variable of s, a law, is asked at by its whole patterns; ok is false where it has none, and is asked as any ∀ is.
-func (x *prover) wholeSides(s *schema, syms []sym) (out []askedAt, ok bool) {
+// sidesTried is how often in a row the few are asked first and prove nothing before they are asked first no more in that function: some laws, the triangle's of a distance, are used at terms nobody wrote as a whole side.
+const sidesTried = 1
+
+// lawPats are the variables of s, a law, and its applications that have them all; ok is false where it has none.
+func (x *prover) lawPats(s *schema) (vars []string, pats []*Expr, ok bool) {
 	if s.neg || PlantLawEverywhere {
-		return nil, false
+		return nil, nil, false
 	}
-	vars, matrix := []string{s.x}, []*Prop{s.dom}
+	var matrix []*Prop
+	vars, matrix = []string{s.x}, []*Prop{s.dom}
 	body := s.body
 	for body != nil && body.K == PForall && len(body.Subs) == 2 {
 		vars, matrix, body = append(vars, body.X), append(matrix, body.Subs[0]), body.Subs[1]
 	}
 	matrix = append(matrix, body)
-	var pats []*Expr
 	plain := true
 	var free func(e *Expr) bool // it is of the law's variables, of what is known, and of functions alone
 	free = func(e *Expr) bool {
@@ -73,7 +76,13 @@ func (x *prover) wholeSides(s *schema, syms []sym) (out []askedAt, ok bool) {
 			pats = append(pats, e)
 		})
 	}
-	if !plain || len(pats) == 0 {
+	return vars, pats, plain && len(pats) > 0
+}
+
+// wholeSides are the terms the first variable of s, a law, is asked at by its whole patterns; ok is false where it has none, and is asked as any ∀ is.
+func (x *prover) wholeSides(s *schema, syms []sym) (out []askedAt, ok bool) {
+	vars, pats, ok := x.lawPats(s)
+	if !ok {
 		return nil, false
 	}
 	var match func(e *Expr, l presburger.Lin, at map[string]presburger.Lin) bool

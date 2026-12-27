@@ -691,6 +691,16 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 	case (s.Op == OEq || s.Op == ONe) && len(s.Args) == 2 && r.f.Types[s.Args[0]] == "bool":
 		truth((a(0).b == a(1).b) == (s.Op == OEq))
 		return
+	case (s.Op == OAnd || s.Op == OOr || s.Op == OXor) && two && !PlantHostRunBitsGuessed: // ADR 0082's, of ℤ as two's complements without end
+		n(map[Op]func(z, x, y *big.Int) *big.Int{OAnd: (*big.Int).And, OOr: (*big.Int).Or, OXor: (*big.Int).Xor}[s.Op](new(big.Int), number(0), number(1)))
+		return
+	case (s.Op == OShl || s.Op == OShr) && two && number(1).IsInt64() && number(1).Int64() >= 0 && number(1).Int64() < 1<<12 && !PlantHostRunBitsGuessed:
+		if k := uint(number(1).Int64()); s.Op == OShl {
+			n(new(big.Int).Lsh(number(0), k))
+		} else {
+			n(new(big.Int).Rsh(number(0), k))
+		}
+		return
 	case s.Op == ONot && r.f.Types[s.Args[0]] == "bool":
 		truth(!a(0).b)
 		return
@@ -1531,3 +1541,6 @@ func (r *hostRun) none(why string) {
 	}
 	panic(hostNone{})
 }
+
+// PlantHostRunBitsGuessed has a run guess what an operation on bits is, as before (TestAFalseRelationIsRunAway).
+var PlantHostRunBitsGuessed bool

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // WHAT A FUNCTION ANSWERS AGAINST WHAT IT IS GIVEN (modular-research §4 item 2). A body staged once answers a set to its callers, and a set is of one value: `iota(n)` was a table of 0 to 32,768 entries where it has n, `word_end(t, i)` a number from 1 to 65,535 where it is
@@ -40,7 +41,8 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 	if len(given) == 0 {
 		return nil
 	}
-	ask := func(under *Prop, cs []*Prop) (held []bool) {
+	// ask is which of cs hold wherever under does, and with run alone, which no run says no to
+	ask := func(under *Prop, cs []*Prop, run bool) (held []bool) {
 		if held = make([]bool, len(cs)); PlantRelationsUnasked {
 			for i := range held {
 				held[i] = true
@@ -80,13 +82,13 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 		for i := range held {
 			held[i] = true
 		}
-		if !PlantFalseRelationsProven {
+		if run || !PlantFalseRelationsProven {
 			no := counters(tg, g)
 			for c := range no {
 				held[at[c]] = false
 			}
 			for i := 0; ; i++ {
-				if i == len(held) {
+				if i == len(held) || run {
 					return held
 				}
 				if held[i] {
@@ -99,6 +101,11 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 					return one && !held[i]
 				})
 			})
+		}
+		for _, h := range held {
+			if h {
+				RelationsAsked.Inc()
+			}
 		}
 		Decide(tg, g, false)
 		_, open := proveWith(tg, g, nil, true, nil)
@@ -134,7 +141,7 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 	if len(cs) == 0 {
 		return nil
 	}
-	held := ask(nil, cs)
+	held := ask(nil, cs, false)
 	var out, more []*Prop
 	for i := n; i < len(cs); i++ {
 		if held[i] {
@@ -144,6 +151,28 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 	upTo := map[pair]bool{} // r ≤ t is so
 	for i, p := range of {
 		upTo[p] = held[2*i+1]
+	}
+	type below struct { // where q < t, r ≤ t
+		q *Expr
+		p pair
+	}
+	var weak []below
+	var said []*Prop
+	for i, p := range of {
+		if !held[2*i] && !upTo[p] {
+			for _, q := range given {
+				if q != p.t && !upTo[pair{p.r, q}] { // r ≤ q and q < t say it
+					weak = append(weak, below{q, p})
+					said = append(said, Implies(Cmp("lt", q, p.t), Cmp("le", p.r, p.t)))
+				}
+			}
+		}
+	}
+	may := map[below]bool{}
+	if len(said) > 0 {
+		for i, ok := range ask(nil, said, true) {
+			may[weak[i]] = ok
+		}
 	}
 	for i, p := range of {
 		ge, le := held[2*i], held[2*i+1]
@@ -156,8 +185,8 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 			more = append(more, Cmp("lt", p.r, p.t))
 		default:
 			for _, q := range given {
-				if q != p.t && !upTo[pair{p.r, q}] { // r ≤ q and q < t say it
-					if under, end := Cmp("lt", q, p.t), Cmp("le", p.r, p.t); ask(under, []*Prop{end})[0] { // known from the start, so that a loop's bound rests on it
+				if may[below{q, p}] {
+					if under, end := Cmp("lt", q, p.t), Cmp("le", p.r, p.t); ask(under, []*Prop{end}, false)[0] { // known from the start, so that a loop's bound rests on it
 						out = append(out, Implies(under, end))
 					}
 				}
@@ -171,7 +200,7 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 		}
 	}
 	if len(more) > 0 {
-		for i, ok := range ask(nil, more) {
+		for i, ok := range ask(nil, more, false) {
 			if p := more[i]; ok {
 				out = append(out, p)
 			} else if weaker[p] != nil {
@@ -223,6 +252,9 @@ func comparison(f *Func, p *Prop, args []V) (out []Stmt) {
 	c := f.fresh("bool")
 	return append(out, Stmt{Op: map[string]Op{"ge": OGe, "le": OLe, "gt": OGt, "lt": OLt, "eq": OEq}[p.Rel], Args: []V{a, b}, Res: []V{c}}, Stmt{Op: OAssume, Args: []V{c}})
 }
+
+// RelationsAsked counts what the prover was asked, for a test.
+var RelationsAsked tally.N
 
 // PlantFalseRelationsProven gives the prover what a run says no to (TestAFalseRelationIsRunAway).
 var PlantFalseRelationsProven bool

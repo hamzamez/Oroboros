@@ -38,6 +38,7 @@ type body struct {
 	like       []*body    // the bodies of its text, each at kinds of its own
 	relations  []*ir.Prop // what it answers against what it is given, proven
 	sought     bool       // relations were asked for
+	ensured    bool       // its header says what it answers against what it is given
 	lens, long []string   // how long each table it is given is, and each it answers
 	said       []string   // of each parameter, the set its header says
 	says       []string   // of each it answers, the set its header says, which it owes itself
@@ -301,6 +302,10 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 	byName := c.named()
 	was := len(open)
 	var n *ir.NotFollows
+	if given := (*ir.CallSetError)(nil); errors.As(err, &given) && byName[given.Callee] != nil && !PlantAllBlamedForOne { // it is of one call of one body, and no other body is part of it
+		open[byName[given.Callee]] = err
+		return
+	}
 	if !PlantRelationsSoughtFirst {
 		more := false
 		ask := func(b *body) {
@@ -792,6 +797,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	}()
 	in := make([]Val, len(as))
 	sig := e.p.Sigs[f.def]
+	b.ensured = sig != nil && sig.Ensures != nil
 	for i, a := range as {
 		in[i], _ = o.remade(a, nil, func(d dyn) dyn {
 			v := e.b.Fresh()
@@ -870,6 +876,12 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	if n, loops := ir.SizeOf(b.region.Region); n < OutlineAt && !loops {
 		b.bad = "it is small"
 		return
+	}
+	for _, v := range append(slices.Clone(b.params), b.outs...) { // a caller and a body would hold it as numerators over two denominators (ADR 0086)
+		if e.sorts[v] == core.NumType && !PlantNumberGiven {
+			b.bad = "a number of no grid is given, or answered"
+			return
+		}
 	}
 	q := emit.Prim{Name: b.name, Kind: "expr", Program: true, Result: "any", Form: p.Target.CallOf(b.name, len(b.params))}
 	if len(b.outs) > 1 {
@@ -1373,8 +1385,8 @@ func (p *Program) decided(open map[*body]error) {
 					f.Results[j] = b.found[j]
 				}
 			}
-			f.Unsaid = true // what does not follow is asked again with the body at its calls, and told there
-			if n, _ := ir.SizeOf(b.region.Region); n <= soughtAtOnce || PlantRelationsSoughtFirst {
+			f.Unsaid = true                                                                                       // what does not follow is asked again with the body at its calls, and told there
+			if n, _ := ir.SizeOf(b.region.Region); n <= soughtAtOnce && !b.ensured || PlantRelationsSoughtFirst { // what a header ensures is what its writer thought a caller needs: more is sought where that is not enough
 				c.seek(b)
 			}
 			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
@@ -1429,3 +1441,9 @@ const soughtAtOnce = 100
 
 // PlantRelationsSoughtFirst seeks what each body answers against what it is given before any caller asks (TestRelationsAreSoughtWhereAsked).
 var PlantRelationsSoughtFirst bool
+
+// PlantNumberGiven gives a body a number of no grid, and it is opened after (TestABodyIsGivenNoNumberOfNoGrid).
+var PlantNumberGiven bool
+
+// PlantAllBlamedForOne opens every body a function calls for what one is given (TestABodyIsGivenNoNumberOfNoGrid).
+var PlantAllBlamedForOne bool

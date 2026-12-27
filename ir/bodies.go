@@ -180,7 +180,7 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 				if t, open := strings.CutPrefix(ty, "buffer "); open && !strings.HasPrefix(t, "map ") { // read as it is now, a table as another
 					ty = "array " + t
 				}
-				if ty == "u64" { // held in the unsigned word, and a number as another
+				if ty == "u64" || ty == "big" { // held in the unsigned word or in limbs, and a number as another
 					ty = "int"
 				}
 				k := KindOf(ty)

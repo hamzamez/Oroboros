@@ -126,3 +126,30 @@ func TestARelationUnprovenIsFound(t *testing.T) {
 	}
 	t.Error("every relation is so where none was asked")
 }
+
+// WHAT IS NOT SO OF ONE RUN IS NOT ASKED OF THE PROVER, which seeks it to the end: of two numbers stirred together nothing is so, and each of their relations is said no to by a run.
+func TestAFalseRelationIsRunAway(t *testing.T) {
+	planted.Beside(t)
+	tg, f := lowerOn(t, "export fn f(a ∈ 0..2^32-1, b ∈ 0..2^32-1) (Int) { a ⊕ (b * 5 mod 2^32 >> 3) ⊕ (a << 9 mod 2^32) }")
+	asked := func() int64 {
+		was := RelationsAsked.Get()
+		if ps := Relations(tg, f.Clone()); len(ps) > 0 {
+			t.Errorf("%d relations are said of it", len(ps))
+		}
+		return int64(RelationsAsked.Get() - was)
+	}
+	few := asked()
+	if few > 2 { // one that only a rare run denies
+		t.Errorf("the prover was asked %d relations that are not so", few)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for name, p := range map[string]*bool{"PlantFalseRelationsProven": &PlantFalseRelationsProven, "PlantHostRunBitsGuessed": &PlantHostRunBitsGuessed} {
+		*p = true
+		if n := asked(); n < 2*few+2 {
+			t.Errorf("%s: the prover was asked %d, and %d without it", name, n, few)
+		}
+		*p = false
+	}
+}

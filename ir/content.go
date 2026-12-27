@@ -121,6 +121,9 @@ func (q *query) contents() bool {
 		few := false
 		if q.whole {
 			terms, few = x.wholeSides(s, syms)
+		} else if !q.lawed {
+			vars, _, ok := x.lawPats(s) // one variable has no combinations
+			q.lawed = ok && len(vars) > 1
 		}
 		if !few {
 			terms = x.matching(s, rs, syms, old, q.seen)

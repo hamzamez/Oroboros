@@ -22,14 +22,15 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	ofGoal bool // the formula being made is of the claim asked
-	tg     *emit.Target
-	f      *Func
-	def    map[V]*Stmt
-	pos    map[V]int     // the statement's place in its region
-	home   map[V]*Region // the region a value is of
-	pi     map[V]Pi
-	up     map[*Region]rgn // a region's place in the text, and
+	sidesLost int  // how often in a row the whole sides of a function's laws proved nothing
+	ofGoal    bool // the formula being made is of the claim asked
+	tg        *emit.Target
+	f         *Func
+	def       map[V]*Stmt
+	pos       map[V]int     // the statement's place in its region
+	home      map[V]*Region // the region a value is of
+	pi        map[V]Pi
+	up        map[*Region]rgn // a region's place in the text, and
 	// now is the point objects are read at (stateat.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
@@ -1826,6 +1827,7 @@ type query struct {
 	hard  bool
 	last  bool // the last attempt
 	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
+	lawed bool // a law is among what is asked, so that fewer facts may do
 	ofAll bool // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
@@ -3255,9 +3257,11 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		}
 		q := gathered(false)
 		hyps := q.known.All()
-		if k == 2 && len(hyps) > mostFacts && !PlantLawEverywhere {
+		if k == 2 && q.lawed && len(hyps) > mostFacts && x.sidesLost < sidesTried {
+			x.sidesLost++
 			if few := gathered(true).known.All(); len(few)*2 < len(hyps) {
 				if x.lastHyps = few; x.ctx.Quick(few) == presburger.Unsat {
+					x.sidesLost = 0
 					LawProofs.Inc()
 					return k/2 + 1
 				}

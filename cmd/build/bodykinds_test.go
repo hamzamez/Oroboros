@@ -73,6 +73,26 @@ func TestATableStillWrittenIsRead(t *testing.T) {
 	}
 }
 
+// A NUMBER OF NO GRID IS GIVEN TO NO BODY, for a caller and a body would hold it as numerators over two denominators; and what one body is given that it cannot be is that one's to answer for, and no other's.
+func TestABodyIsGivenNoNumberOfNoGrid(t *testing.T) {
+	closing(t)
+	if n := apart(t, decimals, "0.75 1.250", nil); n != 0 {
+		t.Errorf("%d bodies went back to their calls", n)
+	}
+	if n := apart(t, pastWords, "1011 128", nil); n != 1 {
+		t.Errorf("%d bodies went back to their calls, and one is given what is past a word", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if n := apart(t, decimals, "0.75 1.250", &eval.PlantNumberGiven); n == 0 {
+		t.Error("PlantNumberGiven: the body stands")
+	}
+	if n := apart(t, pastWords, "1011 128", &eval.PlantAllBlamedForOne); n < 2 {
+		t.Error("PlantAllBlamedForOne: one body went back")
+	}
+}
+
 // A BODY NOBODY CALLS once the kinds are known is left out: one of weblog's was given a kind too early, and a copy of the right kinds was called in its place.
 func TestABodyNobodyCallsIsLeftOut(t *testing.T) {
 	if !planted.Due(t) {
@@ -204,5 +224,26 @@ export fn main() () {
     d = pick(b, c, 3)
     b[1] := 7
     io.print_line(int.decimal(if len(d) > 1 { d[1] } else { 0 }) ++ " " ++ int.decimal(b[1]))
+}
+`
+
+const decimals = `use io
+use time
+use num
+export fn main() {
+    n = if time.unix() < 0 { 4 } else { 3 }
+    io.print_line(num.decimal(n ÷ 4, 2) ++ " " ++ num.decimal((n + 7) ÷ 8, 3))
+}
+`
+
+const pastWords = `use io
+use time
+fn runs(t ∈ Array(0..255)) (Int) { loop i = 0, c = 0 { i >= len(t) -> c; t[i] > 52 -> again(i + 1, c + 1); else -> again(i + 1, c) } }
+fn halved(n ∈ Nat) (k ∈ Int) { loop m = n, k = 0 invariant 0 <= m && 0 <= k { m == 0 || k >= 99 -> k; else -> again(m / 2, k + 1) } }
+export fn main() {
+    n = if time.unix() < 0 { 4 } else { 2^62 + 3 }
+    s = utf8_encode(decimal(n))
+    t = utf8_encode(decimal(n / 7))
+    io.print_line(decimal(runs(s) * 100 + runs(t)) ++ " " ++ decimal(halved(n / 3 * 2) + halved(n * 9)))
 }
 `

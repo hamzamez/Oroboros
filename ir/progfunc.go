@@ -395,8 +395,12 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 		form = tg.CallOf(f.Name, len(f.Params))
 	}
 	pure := (f.pure || b == "llvm" && (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f))) && len(f.ResultTok) == 0
+	made := f.made
+	if len(made) != len(f.Results) {
+		made = answersMade(tg, f)
+	}
 	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
-		Pure: pure, Program: true, Made: answersMade(tg, f), Holds: holdsOf(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
+		Pure: pure, Program: true, Made: made, Holds: holdsOf(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
 		Form: form})
 }
 

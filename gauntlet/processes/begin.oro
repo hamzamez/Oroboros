@@ -1,0 +1,20 @@
+// MANY PROCESSES BEGUN AND ENDED: n of them, a thousand at a time. Each is given its number, sends main one answer and ends; main adds what a
+// thousand say and begins the next thousand.
+use arg
+use int
+use io
+
+fn one(k ∈ 0..10^8, to ∈ Address(0..2^31-2)) () { send(to, (k * 48271 + 11) % (2^31 - 1)) }
+
+export fn main() () receive 0..2^31-2 {
+    n = arg.size()
+    loop i = 0, sum = 0 {
+        i >= n -> io.print_line(int.decimal(sum))
+        else -> {
+            to = if n - i < 1000 { n } else { i + 1000 }
+            loop k = i { k >= to -> (); else -> { ignore(start(one(k, self))); again(k + 1) } }
+            s = loop k = i, s = sum { k >= to -> s; else -> { receive { y -> again(k + 1, (s + y) % 1000003) } } }
+            again(to, s)
+        }
+    }
+}

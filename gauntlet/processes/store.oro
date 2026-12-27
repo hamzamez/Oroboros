@@ -1,0 +1,43 @@
+// A PROCESS THAT KEEPS A MAP: a hundred clients each ask one store n / 100 times to count a key, and wait for the count before they ask again. A client's keys are
+// drawn by a generator of its own, of 50,000 spread below 2^31. What is printed is the sum of all the counts, the same in any order.
+use arg
+use int
+use io
+
+set ToStore = 'count(0..2^31-2, Address(0..1000002)) ∪ 'stop
+
+fn store() () receive ToStore {
+    var m := map(65536)
+    loop {
+        receive {
+            'count(k, from) -> {
+                v = case m[k] { 'some(v) -> (v + 1) % 1000003; 'none -> 1 }
+                if len(m) < 65536 { m[k] := v } else { abandon("the store is full") }
+                send(from, v)
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+fn client(c ∈ 0..99, n ∈ 0..10^8, s ∈ Address(ToStore), main ∈ Address(0..1000002)) () receive 0..1000002 {
+    loop i = 0, r = c + 1, sum = 0 {
+        i >= n -> send(main, sum)
+        else -> {
+            q = r * 48271 % (2^31 - 1)
+            send(s, 'count(q % 50000 * 40009, self))
+            again(i + 1, q, (sum + receive { v -> v }) % 1000003)
+        }
+    }
+}
+
+export fn main() () receive 0..1000002 {
+    n = arg.size() / 100
+    s = start(store())
+    loop c = 0 { c >= 100 -> (); else -> { ignore(start(client(c, n, s, self))); again(c + 1) } }
+    loop c = 0, sum = 0 {
+        c >= 100 -> { send(s, 'stop); io.print_line(int.decimal(sum)) }
+        else -> { receive { x -> again(c + 1, (sum + x) % 1000003) } }
+    }
+}

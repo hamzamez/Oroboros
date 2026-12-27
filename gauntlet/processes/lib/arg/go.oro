@@ -1,0 +1,4 @@
+provides go arg/host {
+    use os
+    pub fn first() (String) { a = os.Args(); if len(a) < 2 { "0" } else { a[1] } }
+}

@@ -1,0 +1,21 @@
+// A MESSAGE THAT CARRIES A TABLE: main makes n tables of a thousand numbers, each from the answer to the one before, and a process adds each up.
+use arg
+use int
+use io
+
+set Numbers = set { t ∈ Array(0..2^21) : len(t) <= 1000 }
+set ToAdder = 'add(Array(0..2^21), Address(0..1000002)) ∪ 'stop
+
+fn adder() () receive ToAdder {
+    loop { receive { 'add(t, from) -> { send(from, if len(t) <= 1000 { total(t) % 1000003 } else { 0 }); again() }; 'stop -> () } }
+}
+fn total(t ∈ Numbers) (Nat) { loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, s + t[i]) } }
+
+export fn main() () receive 0..1000002 {
+    a = start(adder())
+    n = arg.size()
+    loop i = 0, x = 1 {
+        i >= n -> { send(a, 'stop); io.print_line(int.decimal(x)) }
+        else -> { send(a, 'add(array { x + j : j ∈ 0..999 }, self)); again(i + 1, receive { y -> y }) }
+    }
+}

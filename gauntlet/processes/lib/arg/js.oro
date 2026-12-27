@@ -1,0 +1,5 @@
+// A page has no arguments; the engine that times it has.
+provides js arg/host {
+    use js
+    pub fn first() (String) { host expr "String(globalThis.process?.argv?.[2] ?? \"0\")" }
+}

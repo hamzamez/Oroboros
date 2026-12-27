@@ -46,7 +46,18 @@ It is the question a message already answers. A function now says, of each table
 | the batch of closedwin | 448, 568 | **804, 34,948** |
 | now | 456, 464 | 452, 460 |
 
-So from the merge of closedwin until this one a Windows program of 300 statements or more that calls such a function often grows: 0.34 KB a call here. `TestTheWordsAFunctionAnswersAreGivenBack` runs six such functions with storage, and two faults: one that says nothing of the words, which are lost, and one that says it always, where a word answered beside its table is read after its end. That last function keeps its words: a word of two answers is neither's.
+So from the merge of closedwin until this one a Windows program of 300 statements or more that calls such a function often grows: 0.34 KB a call here. `TestTheWordsAFunctionAnswersAreGivenBack` runs six such functions with storage, and two faults: one that says nothing of the words, which are lost, and one that says it always, where the words of a table that was given are ended twice.
+
+## What a body answers of what it was given: a wrong answer
+
+`center(s, 2)` answers s where s is wide enough. The full check of the batch found the program of `TestTextsInUnitsInPiecesAndInColumns` printing `0123456789abcdef` on Windows for such a text: the body answered its caller's own s, the caller ended s, and read the answer after. In the whole form the two arms join, and a join gives its share; a body that ends in its arms joins nothing.
+
+So **what a body answers, it gives** (`ir/shareanswer.go`): a text or a table that is not made there, or is answered twice, has one owner more where it is answered. Then every text answered is its caller's, which `Made` says, and the caller's own table is no longer taken for one a part of which may have left. W13, that nothing given is answered as it is, is asked of every body.
+
+Twelve answers run with storage: of the seven that were of a text, and apart, each read what had been given back; none does now. Three more were found by them:
+- a parameter that joins a text made there had no share, for it has no place where it is made, and the other arm's text was lost;
+- whether a body keeps what it is given was asked of its finished text, where a share is a call as another, and the caller lost each text it gave;
+- a table of texts answered as it was given keeps its words: whose they are the body does not know. **Left.**
 
 ## What failed first
 

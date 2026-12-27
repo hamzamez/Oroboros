@@ -364,6 +364,7 @@ type Region struct {
 type Func struct {
 	unasked bool   // typed by what makes its values and not by what they are used as (Kinds)
 	onRung  bool   // it holds an integer past every word (selectBig)
+	holds   []bool // which of its parameters it may keep, asked there too: later a share is a call as another (holdsOf)
 	words   []bool // which of its results are tables of texts whose words are their own (answerwords.go)
 	made    []bool // which of its results it makes on every path, asked where its releases are placed (modes.go's answersMade)
 	Name    string

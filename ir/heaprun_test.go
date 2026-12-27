@@ -282,6 +282,12 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 			x.at.more++
 		}
 		return one(x)
+	case "share-table":
+		if x := a(0); x.at != nil {
+			h.read(x, "its being shared")
+			x.at.more++
+		}
+		return one(cval{b: true})
 	case "release-numeral":
 		if a(1).i.Cmp(big.NewInt(1)) != 0 { // the zero is data
 			h.empty(a(0), "a numeral's release")

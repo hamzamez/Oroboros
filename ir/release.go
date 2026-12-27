@@ -700,6 +700,9 @@ func (c *relCtx) filled() {
 					if !holds(v) && !isString(c.f.Types[v]) {
 						continue
 					}
+					if p, k := c.tg.Prims.At(s.Name), slices.Index(s.Res, v); !holds(v) && k < len(p.Made) && p.Made[k] || holds(v) && k < len(p.Words) && p.Words[k] {
+						continue // it is the caller's own, whole (shareanswer.go, answerwords.go)
+					}
 					for _, a := range s.Args {
 						if holds(a) {
 							c.unknownFill[c.rootOf(a)] = true

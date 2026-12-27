@@ -55,7 +55,7 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + copySent(tg, f) + shareSent(tg, f)
+	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + copySent(tg, f) + shareSent(tg, f) + shareAnswers(tg, f)
 }
 
 func sharePuts(tg *emit.Target, f *Func) int {
@@ -163,8 +163,8 @@ func shareJoins(tg *emit.Target, f *Func) int {
 	}
 	var ps []put
 	for _, v := range sorted(c.uses) {
-		if c.def[v].r == nil {
-			continue
+		if c.def[v].r == nil && (PlantParameterUnshared || !slices.Contains(f.Params, v)) {
+			continue // what a caller gave is the caller's, and is made nowhere here
 		}
 		times := map[loc]int{}
 		for _, u := range c.uses[v] {
@@ -192,6 +192,9 @@ func shareJoins(tg *emit.Target, f *Func) int {
 	f.facts = nil
 	return len(ps)
 }
+
+// PlantParameterUnshared gives a parameter no share where it joins a text made here, as before: that one was then nobody's (TestWhatABodyAnswersIsItsCallers: it leaks).
+var PlantParameterUnshared bool
 
 // A JOIN THAT OUTLIVES WHO LENDS IT A WORD HAS IT FOR ITS OWN: `loop last = "" { …; t = words(i); again(t[0]) }` reads a word of a round's table in the next round, when that table is gone. The table could end nowhere, and W11 refused
 // the program. outlivers are such joins: those a lent word reaches that are there where its owner is not yet.

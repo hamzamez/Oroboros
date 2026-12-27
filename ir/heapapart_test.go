@@ -83,9 +83,8 @@ func TestTheWordsAFunctionAnswersAreGivenBack(t *testing.T) {
 	run := func(form [3]string) ownedRuns {
 		return runApart(t, [3]string{form[0], written.Replace(form[1]), written.Replace(form[2])})
 	}
-	for i, form := range wordsAnswered {
-		lost := i == 4 // a word answered beside its table is of two answers, and neither is said to own it: it is kept
-		if o := run(form); len(o.faults) > 0 || len(o.leaks) > 0 != lost || o.runs < 6 {
+	for _, form := range wordsAnswered {
+		if o := run(form); len(o.faults) > 0 || len(o.leaks) > 0 || o.runs < 6 {
 			t.Errorf("%s %s: %d runs, ended %v, faults %v, leaks %v", form[0], form[1], o.runs, o.ended, o.faults, o.leaks)
 		}
 	}
@@ -98,9 +97,15 @@ func TestTheWordsAFunctionAnswersAreGivenBack(t *testing.T) {
 	if len(o.leaks) == 0 {
 		t.Errorf("PlantAnsweredWordsUnsaid: nothing leaks: %d runs, %v", o.runs, o.ended)
 	}
+	// a table of the words of one it was given, which its caller has too
+	others := [3]string{"others' words", `fn g(t ∈ Array(String), n ∈ 0..1000) (Array(String)) where len(t) == 3 { z = loop j = 0 invariant 0 <= j { j >= n % 3 -> j; else -> again(j + 1) }; alloc(array { t[k] : k ∈ 0..z }) }`,
+		`t = alloc(words(n + i)); u = g(t, n + i); d = (if len(u) > 0 { len(utf8_encode(u[0])) } else { 0 }) + len(utf8_encode(t[1]))`}
+	if o = runGiven(t, others); len(o.faults) > 0 || o.runs == 0 {
+		t.Errorf("another's words: %d runs, %v, %v", o.runs, o.ended, o.faults)
+	}
 	PlantAnsweredWordsUnasked = true
 	defer func() { PlantAnsweredWordsUnasked = false }()
-	if o = run(wordsAnswered[4]); len(o.faults) == 0 {
+	if o = runGiven(t, others); len(o.faults) == 0 {
 		t.Errorf("PlantAnsweredWordsUnasked: no fault: %d runs, %v, %v", o.runs, o.ended, o.leaks)
 	}
 }

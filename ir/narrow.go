@@ -230,12 +230,15 @@ func (x *prover) near(open []*Stmt, most int, ways *restWays) (vars map[V]bool, 
 	return vars, loops, more
 }
 
-// keptBy names a candidate of numbers or of what a table holds by what it says and of which loop, "" where it is of another kind.
+// keptBy names a candidate by what it says and of which loop: of numbers, of what a table holds, of a table's rows, or a claim whole.
 func (c *cand) keptBy() string {
-	if c.whole != nil || c.row != nil {
-		return ""
+	if c.whole != nil {
+		return fmt.Sprintf("%p whole %s", c.loop, c.head)
 	}
 	first := ""
+	if c.row != nil {
+		first = fmt.Sprintf("row %d %d %s %s", c.row.s, c.row.b, c.row.w, c.row.lo)
+	}
 	if c.first != nil {
 		first = c.first.String()
 	}
@@ -252,8 +255,8 @@ func (x *prover) keep() {
 	}
 	note := func(cs []*cand) {
 		for _, c := range cs {
-			if k := c.keptBy(); k != "" && (!c.dead || PlantDroppedTakenForKept) {
-				x.sure[k] = true
+			if !c.dead || PlantDroppedTakenForKept {
+				x.sure[c.keptBy()] = true
 			}
 		}
 	}
@@ -264,6 +267,10 @@ func (x *prover) keep() {
 		note(cs)
 	}
 }
+
+// PlantQuestionsInRounds seeks a question's answer of the nearest loops first, as a claim's proof. Most answers are no, so each round's was asked for nothing: a program's hundred questions of which word holds a number
+// were put to the whole of the prover three times (examples/num/balance.oro, 18.0 s for 14.5; TestAQuestionIsAskedOnceOfAll).
+var PlantQuestionsInRounds bool
 
 // PlantKeptAskedAgain asks a wider search of what the one before it kept, and PlantDroppedTakenForKept takes for known what was dropped too (TestTheNearestLoopsAreSearchedFirst).
 var PlantKeptAskedAgain, PlantDroppedTakenForKept bool

@@ -892,6 +892,9 @@ var PlantUnmovedAsked, PlantMovedTaken bool
 // StatesAsked counts the first and next states the loops' candidates are owed of, for tests.
 var StatesAsked tally.N
 
+// Rounds counts the searches made, of however many loops, for tests.
+var Rounds tally.N
+
 // leaves are the regions below r that end in t.
 func leaves(r *Region, t Term) []*Region {
 	if r.T == TBranch {

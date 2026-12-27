@@ -153,3 +153,36 @@ export fn f(b ∈ Array(0..255), w ∈ Array(0..255), n ∈ 0..100) (Int) where 
 		t.Errorf("claims proven again ask %d states, and once %d: the witness cannot fail", twice, once)
 	}
 }
+
+// TestAQuestionIsAskedOnceOfAll: which word holds a number is asked once of all the loops it rests on, and a claim of the nearest first.
+func TestAQuestionIsAskedOnceOfAll(t *testing.T) {
+	ir.NoCache = true
+	defer func() { ir.NoCache = false }()
+	// what each loop takes of what the one before it took is no more than it, since what is taken and what is left are all there was: a relation, which no interval says; the question is asked of all ten, whatever its answer
+	var b strings.Builder
+	b.WriteString("export fn f(n ∈ 0..100, a ∈ 0..2^40, t ∈ Array(0..2^40)) (Int) where len(t) > 100 {\n    v0 = a\n")
+	for k := 1; k <= 10; k++ {
+		fmt.Fprintf(&b, "    v%d = loop j = 0, left = v%d, took = 0 { j >= n -> took; t[j] > left -> again(j + 1, left, took); else -> again(j + 1, left - t[j], took + t[j]) }\n", k, k-1)
+	}
+	b.WriteString("    v10 * 2^20\n}\n")
+	rounds := func() int {
+		t.Helper()
+		was := ir.Rounds.Get()
+		if _, err := onGo(t, b.String()); err != nil {
+			t.Fatal(err)
+		}
+		return ir.Rounds.Get() - was
+	}
+	once := rounds()
+	if once == 0 {
+		t.Error("the question wants no invariant")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantQuestionsInRounds = true
+	defer func() { ir.PlantQuestionsInRounds = false }()
+	if n := rounds(); n <= once {
+		t.Errorf("a question in rounds makes %d searches, and at once %d: the witness cannot fail", n, once)
+	}
+}

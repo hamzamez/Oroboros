@@ -3594,6 +3594,15 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		if !PlantVariablesSliceUnread { // by the variables the claims rest on first, and what is left by all there are
 			parts, of := x.partsOf(sought)
 			ways := x.restWays()
+			var asks []*Stmt // the questions among them, sought once of all they rest on
+			if !PlantQuestionsInRounds {
+				parts = slices.DeleteFunc(parts, func(s *Stmt) bool {
+					if s.Claim.Asked {
+						asks = append(asks, s)
+					}
+					return s.Claim.Asked
+				})
+			}
 			for most, more := nearLoops, true; more && len(parts) > 0; most *= 4 {
 				if PlantAllLoopsAtOnce {
 					most = 0
@@ -3611,6 +3620,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 				})
 				x.final = false
 			}
+			parts = append(parts, asks...)
 			settle := func() {
 				left := map[*Stmt]bool{}
 				for _, s := range parts {
@@ -3629,7 +3639,10 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			settle()
 			// A QUESTION is asked last of every variable of the loops it rests on, for two that share nothing go round together, and a counter is bounded by the one beside it (examples/containers/desk.oro). A loop it does not
 			// rest on cannot answer it, and most often the answer is no: only a claim, which refuses its program, is asked of all there are
-			if asks := slices.DeleteFunc(slices.Clone(parts), func(s *Stmt) bool { return !s.Claim.Asked }); len(asks) > 0 && !PlantQuestionSoughtWide {
+			if asks = slices.DeleteFunc(slices.Clone(parts), func(s *Stmt) bool { return !s.Claim.Asked }); len(asks) > 0 && !PlantQuestionSoughtWide {
+				if !PlantQuestionsInRounds {
+					_, x.restLoops, _ = x.near(asks, 0, ways)
+				}
 				x.search(asks)
 				if !fits(func() { x.frames(asks) }) {
 					x.quick = false
@@ -4362,6 +4375,7 @@ func (x *prover) search(open []*Stmt) {
 			x.inv, x.tabs, x.joins, x.by, x.quick = map[*Stmt][]*cand{}, nil, nil, nil, false
 		}
 	}()
+	Rounds.Inc()
 	x.houdini(open)
 	x.keep()
 	if ProveSay != nil {

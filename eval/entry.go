@@ -849,6 +849,12 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	var leg *ir.Legality
 	var entry string
 	err := ran(checked, note, func(open map[string]bool) (err error) {
+		if CloseCalls && !checked && len(open) == 0 && closedly(tg, note, func(how attempt, note func(string)) (err error) {
+			f, beside, leg, entry, err = run(tg, r, checked, note, how, open)
+			return err
+		}) {
+			return nil
+		}
 		f, beside, leg, entry, err = run(tg, r, checked, note, attempt{general: true}, open)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
@@ -904,10 +910,12 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	}
 	p := New(tg, r)
 	p.checked, p.run = checked, open
-	p.led = newLedger(p)
+	if !how.closed {
+		p.led = newLedger(p)
+	}
 	p.env, p.prefix = env, "oro"
 	p.general, p.alone = p.general && how.general, how.alone
-	p.untold = p.untoldWith(how.general, checked)
+	p.untold = p.untoldWith(how.general, checked) || how.closed
 	if entry == "" {
 		var sigs []*core.Sig
 		for _, s := range r.Sigs {
@@ -947,7 +955,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		return nil, nil, nil, "", err
 	}
 	var legA map[string]*ir.Legality
-	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal && tg.Orders == nil { // a process is stopped in the middle of no function
+	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal && tg.Orders == nil && !how.closed { // a process is stopped in the middle of no function
 		if legA, err = p.factor([][2]string{{entry, "oro-main"}}, sigs, checked); err != nil {
 			return nil, nil, nil, "", err
 		}
@@ -967,8 +975,40 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		}
 		return nil
 	}
+	var beside []*ir.Func
+	sum := &ir.Legality{}
+	closes := func() {
+		if how.closed {
+			p.closing = &closing{of: map[string]*body{}, open: how.open}
+			p.closing.complete = func(root *ev, r *ir.Region) error {
+				return p.complete(root, r, sigs, func(ir.Note) {}, func(b *body) error { return finish(b.f, b.leg, note) })
+			}
+		}
+	}
+	// closed takes the bodies of the function compiled last, or says what is to be opened for it to stand
+	closed := func(err error) error {
+		if p.closing == nil {
+			return err
+		}
+		if err != nil {
+			var o *unproven
+			if errors.As(err, &o) {
+				return err
+			}
+			un := &unproven{of: map[string]error{}}
+			p.closing.blame(un, "", p.closing.root, err)
+			return un
+		}
+		for _, b := range p.closing.order {
+			beside = append(beside, b.f)
+			sum.Add(*b.leg)
+		}
+		p.closing = nil
+		return nil
+	}
+	closes()
 	f, leg, staging, err := p.completed(entry, "oro-main", sigs, checked, note, legA[entry], finish)
-	if err != nil {
+	if err = closed(err); err != nil {
 		if s, ok := err.(said); ok {
 			return nil, nil, nil, "", s.error
 		}
@@ -980,6 +1020,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	// WHAT IT STARTS is a function beside it, and may start others; the program is the one they are made into (process.go)
 	us := []Unit{{Name: "oro-main", Local: "main", def: entry, entry: true, Func: f}}
 	unit := func(q string) (*ir.Func, error) {
+		closes()
 		f, l, _, err := p.completed(q, "oro-"+q[strings.LastIndex(q, ".")+1:], sigs, checked, note, nil, func(f *ir.Func, l *ir.Legality, _ func(string)) error {
 			if err := l.RefusalUnder(q, tg, checked); err != nil {
 				return err
@@ -993,7 +1034,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 			}
 			return nil
 		})
-		if err != nil {
+		if err = closed(err); err != nil {
 			return nil, renamed(err, "oro-"+q[strings.LastIndex(q, ".")+1:], core.ShowName(q))
 		}
 		leg.Add(*l)
@@ -1018,7 +1059,6 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		ir.Canonicalize(f)
 	}
 	// AND WHAT MAKES AN OBJECT WHILE THE PROGRAM RUNS, a function of its own (maker.go)
-	var beside []*ir.Func
 	for i := 0; i < len(p.makers); i++ {
 		g, err := unit(p.makers[i])
 		if err != nil {
@@ -1034,6 +1074,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	if err := p.led.balance(); err != nil {
 		return nil, nil, nil, "", err
 	}
+	leg.Add(*sum)
 	return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
 }
 

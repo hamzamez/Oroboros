@@ -8,7 +8,6 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -69,35 +68,12 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}()
 	err = ran(checked, note, func(run map[string]bool) error {
 		if CloseCalls && !checked && len(run) == 0 {
-			// a definition whose body does not stand under its header is staged at its calls, and the others stay (modular-research §4 item 3)
-			for open := map[string]bool{}; ; {
-				var said []string
-				at := time.Now()
-				us, err = compile(tg, r, prefix, checked, func(s string) { said = append(said, s) }, attempt{closed: true, open: open}, run, nil)
-				if err == nil {
-					for _, s := range said {
-						if note != nil {
-							note(s)
-						}
-					}
-					return nil
-				}
-				var o *unproven
-				anew := false
-				if errors.As(err, &o) {
-					for d := range o.of {
-						anew = anew || !open[d]
-						open[d] = true
-					}
-				}
-				trace("closed: an attempt of %v, %d opened: %v", time.Since(at).Round(time.Millisecond), len(open), err)
-				if !anew {
-					break
-				}
-				ir.ForgetBlocked(tg)
+			if closedly(tg, note, func(how attempt, note func(string)) error {
+				us, err = compile(tg, r, prefix, checked, note, how, run, nil)
+				return err
+			}) {
+				return nil
 			}
-			Bodies.Opened.Inc()
-			ir.ForgetBlocked(tg)
 		}
 		us, err = compile(tg, r, prefix, checked, note, attempt{general: true}, run, nil)
 		var o *ir.OpenClaims

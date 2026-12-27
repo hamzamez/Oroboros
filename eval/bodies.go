@@ -71,6 +71,38 @@ func (u *unproven) Error() string {
 	return strings.Join(ss, "\n   ")
 }
 
+// closedly compiles a program with each definition's body staged once, and says whether it stands. A definition whose body does not stand under its header is staged at its calls, and the others stay
+// (modular-research §4 item 3): what is staged there only grows, so it ends, at the program with no call closed.
+func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
+	for open := map[string]bool{}; ; {
+		var said []string
+		at := time.Now()
+		err := try(attempt{closed: true, open: open}, func(s string) { said = append(said, s) })
+		if err == nil {
+			for _, s := range said {
+				if note != nil {
+					note(s)
+				}
+			}
+			return true
+		}
+		var o *unproven
+		anew := false
+		if errors.As(err, &o) {
+			for d := range o.of {
+				anew = anew || !open[d]
+				open[d] = true
+			}
+		}
+		trace("closed: an attempt of %v, %d opened: %v", time.Since(at).Round(time.Millisecond), len(open), err)
+		ir.ForgetBlocked(tg)
+		if !anew {
+			Bodies.Opened.Inc()
+			return false
+		}
+	}
+}
+
 // blame says which definitions are to be staged at their calls for a function of def, whose region r is, to stand: what a claim that does not follow is made of, and where it is no claim, the function and what it calls.
 func (c *closing) blame(un *unproven, def string, r *ir.Region, err error) {
 	byName := map[string]*body{}
@@ -92,6 +124,9 @@ func (c *closing) blame(un *unproven, def string, r *ir.Region, err error) {
 	}
 	if def != "" {
 		un.of[def] = err
+	}
+	if r == nil {
+		return
 	}
 	(&ir.Func{Body: r}).Walk(func(r *ir.Region) {
 		for i := range r.Stmts {

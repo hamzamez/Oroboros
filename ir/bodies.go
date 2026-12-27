@@ -180,7 +180,6 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 			}
 		}
 	})
-	Dbg(tg, f)
 	lens = make([]string, len(f.Results))
 	for _, y := range exitsOf(f.Body, TYield) {
 		for j, l := range lensOf(y) {

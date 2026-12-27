@@ -66,8 +66,8 @@ type Program struct {
 	// record says a block's first mark carries its call's arguments (factor.go), kept the definitions called as functions, and
 	// typesOf a kept definition's parameters' sets, where it is staged as one
 	record    bool
-	closing   *closing       // what the entry being staged calls, each body once (bodies.go)
-	bodyNames map[string]int // how many bodies of each name
+	closing   *closing        // what the entry being staged calls, each body once (bodies.go)
+	bodyNames map[string]bool // how many bodies of each name
 	kept      map[string]keptDef
 	keptBy    map[string]map[string]keptDef // each entry's kept definitions, by the entry (factor.go)
 	keptNames map[string]bool               // the names this program's kept functions took

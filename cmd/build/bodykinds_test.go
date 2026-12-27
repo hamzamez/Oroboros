@@ -322,3 +322,69 @@ export fn main() {
 		t.Errorf("PlantOverflowOfAllCalls: %d bodies are opened, and %d without it", m, n)
 	}
 }
+
+const twoEntries = `fn letters2(b ∈ Array(0..255), z ∈ 0..255) (r ∈ Nat) { loop i = 0, n = 0 { i >= len(b) -> n; b[i] == z -> again(i + 1, n); b[i] == 9 -> n; else -> again(i + 1, n + 1) } }
+export fn letters(b ∈ Array(0..255)) (Nat) { loop i = 0, n = 0 { i >= len(b) -> n; b[i] == 32 -> again(i + 1, n); b[i] == 10 -> n; else -> again(i + 1, n + 1) } }
+export fn both(b ∈ Array(0..255), c ∈ Array(0..255)) (Int) { letters(b) + letters(c) + letters2(b, 7) + letters2(c, 8) }
+d0 = array { 32, 65, 66, 32, 67 }
+d1 = array { 65, 66, 32, 67, 68, 69 }
+export fn known(k ∈ 0..3) (Int) { if k == 1 { tokens(d0) } else { 40 + tokens(d1) } }
+fn tokens(b ∈ Array(0..255)) (Int) where len(b) < 2^20 { var s := array { 0 : _ ∈ 0..31 }; loop i = 0, n = 0 { i >= len(b) || n >= 32 -> n + s[0] * 0; b[i] == 32 -> again(i + 1, n); else -> { s[n] := b[i]; again(i + 1, n + 1) } } }
+`
+
+// entriesOf is the Go text of twoEntries, every program closed, under a planted fault.
+func entriesOf(t *testing.T, plant string) string {
+	t.Helper()
+	in := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(in, []byte(twoEntries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := exec.Command(oroExe(t), "gen", "-root=../..", "-name=x", "-o", in+".go", in)
+	c.Env = append(os.Environ(), "ORO_PLANTS="+plant, planted.ReadsBy(t))
+	if b, err := c.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, b)
+	}
+	b, err := os.ReadFile(in + ".go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// A BODY'S NAME IS NO ENTRY POINT'S, nor another body's as the target spells it: the second body of letters is Letters2, and so is letters2.
+func TestABodyHasANameOfItsOwn(t *testing.T) {
+	closing(t)
+	names := func(plant string) (int, int) {
+		all, one := 0, map[string]bool{}
+		for _, l := range strings.Split(entriesOf(t, plant), "\n") {
+			if l, ok := strings.CutPrefix(l, "func "); ok {
+				all++
+				one[l[:strings.Index(l, "(")]] = true
+			}
+		}
+		return all, len(one)
+	}
+	if all, one := names(""); all != one || all < 5 {
+		t.Errorf("%d functions have %d names", all, one)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if all, _ := names("eval.PlantBodyNamedAsAnEntry"); all >= 5 {
+		t.Errorf("PlantBodyNamedAsAnEntry: %d functions, none lost to another of its name", all)
+	}
+}
+
+// A CALL OF CONSTANTS IS A VALUE, of a body that does nothing but answer, as it is where no body stands apart.
+func TestACallOfConstantsIsAValue(t *testing.T) {
+	closing(t)
+	if s := entriesOf(t, ""); !strings.Contains(s, "return 45\n") {
+		t.Errorf("known is not its value:\n%s", s)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if s := entriesOf(t, "eval.PlantConstantCallClosed"); strings.Contains(s, "return 45\n") {
+		t.Error("PlantConstantCallClosed: known is its value all the same")
+	}
+}

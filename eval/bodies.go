@@ -43,6 +43,7 @@ type body struct {
 	lens, long []string   // how long each table it is given is, and each it answers
 	said       []string   // of each parameter, the set its header says
 	says       []string   // of each it answers, the set its header says, which it owes itself
+	pure       int        // 1 where a call of it does nothing but answer, -1 where it does (answers)
 	free       bool       // what it is given has no kind, and it has what it asks
 	sets       []string   // what it answers, decided
 	found      []string   // what it answers, of all it is given, before any pass
@@ -126,14 +127,8 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 func (p *Program) closed(root *body, tail func(r *ir.Region) (*ir.Func, error)) (*ir.Func, error) {
 	c := p.closing
 	c.root, c.tail = root, tail
-	if whole, apart, called, once := c.sizes(); len(c.order) > 0 {
-		trace("closed: size: %d whole, %d apart, %d bodies of which %d called once", whole, apart, called, once)
-		if CloseFrom > 1 && apart*20 > whole*littleApart && whole >= CloseFrom {
-			return nil, errLittleApart
-		}
-	} else if CloseFrom > 1 && whole >= CloseFrom {
-		return nil, errLittleApart
-	}
+	whole, apart, called, once := c.sizes()
+	trace("closed: size: %d whole, %d apart, %d bodies of which %d called once", whole, apart, called, once)
 	// A CRASH IN A PROCESS ENDS THE PROCESS and not the program (spec/processes.md), and the end is a jump in the process's own text: a body that may crash stands at its calls there
 	if (root.e.b.Process || ir.OfAProcess(p.Target, &ir.Func{Body: root.region.Region})) && !PlantCrashInABody {
 		for _, b := range slices.Clone(c.order) { // callees first, so one that calls a crash has it by then
@@ -251,6 +246,9 @@ func (p *Program) settled_() (*ir.Func, error) {
 	c := p.closing
 	for {
 		c.drop()
+		if whole, apart, _, _ := c.sizes(); CloseFrom > 1 && (apart*20 > whole*littleApart || whole < CloseFrom) { // asked again as bodies are opened
+			return nil, errLittleApart
+		}
 		if err := p.infer(); err != nil {
 			return nil, err
 		}
@@ -485,6 +483,10 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	if b.bad != "" || e.cur.closed || open && holdsTable(b.val) && !PlantOpenTableAnswered {
 		return nil, false
 	}
+	// A CALL OF CONSTANTS, of a body that does nothing but answer, is a value: worked out where it stands, as it is where nothing is closed
+	if len(as) > 0 && !slices.ContainsFunc(as, func(a Val) bool { return !allKnown(a) }) && c.answers(b) && !PlantConstantCallClosed {
+		return nil, false
+	}
 	Bodies.Calls.Inc()
 	e.hostN++
 	res := e.b.Call(e.cur.Region, b.name, e.tg.Prims.At(b.name), args)
@@ -497,6 +499,27 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	})
 	return v, true
 }
+
+// answers says that a call of b does nothing but answer.
+func (c *closing) answers(b *body) bool {
+	if b.pure == 0 {
+		b.pure = 1
+		byName := c.named()
+		(&ir.Func{Body: b.region.Region}).Walk(func(r *ir.Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op != ir.OCall {
+					continue
+				} else if k := byName[s.Name]; k == nil && !b.e.tg.Prims.At(s.Name).Pure || k != nil && !c.answers(k) {
+					b.pure = -1
+				}
+			}
+		})
+	}
+	return b.pure > 0
+}
+
+// PlantConstantCallClosed closes a call of constants (TestACallOfConstantsIsAValue).
+var PlantConstantCallClosed bool
 
 // read is v as a call reads it: A TABLE STILL WRITTEN is read before the next store into it, and is any other table to who only reads it; open says there was one. It is no such thing to who may answer it, a table that the
 // store after would change (closedCall). PlantOpenTableAnswered.
@@ -940,16 +963,30 @@ func (e *ev) settled(v Val) Val {
 	return v
 }
 
+// bodyName is a name no function of the program has, as any target spells it: `run-2`, the second body of run, is `Run2` there, and so is a definition `run2`.
 func (p *Program) bodyName(def string) string {
-	n := p.prefix + "-" + strings.TrimSuffix(strings.NewReplacer(".", "-", "/", "-").Replace(def), core.OwnSuffix)
+	plain := func(n string) string {
+		return strings.ToLower(strings.NewReplacer("-", "", "_", "", ".", "", "/", "").Replace(n))
+	}
 	if p.bodyNames == nil {
-		p.bodyNames = map[string]int{p.prefix + "-main": 1} // the program's own function (Run)
+		p.bodyNames = map[string]bool{plain(p.prefix + "-main"): true} // the program's own function (Run)
+		if !PlantBodyNamedAsAnEntry {
+			for _, q := range p.Resolved.Exports {
+				p.bodyNames[plain(p.prefix+strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix))] = true
+			}
+		}
 	}
-	if p.bodyNames[n]++; p.bodyNames[n] > 1 {
-		return fmt.Sprintf("%s-%d", n, p.bodyNames[n])
+	base := p.prefix + "-" + strings.TrimSuffix(strings.NewReplacer(".", "-", "/", "-").Replace(def), core.OwnSuffix)
+	n := base
+	for i := 2; p.bodyNames[plain(n)]; i++ {
+		n = fmt.Sprintf("%s-%d", base, i)
 	}
+	p.bodyNames[plain(n)] = true
 	return n
 }
+
+// PlantBodyNamedAsAnEntry gives a body the name of an entry point (TestABodyHasANameOfItsOwn).
+var PlantBodyNamedAsAnEntry bool
 
 // CloseFrom is how many statements an entry has, with every call its body, for each definition's body to be compiled once: 1 of every program, 0 of none. ORO_CLOSED says another.
 //

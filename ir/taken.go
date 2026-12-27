@@ -352,7 +352,7 @@ func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, e
 	p, _ := t.tg.Prims.Get(s.Name)
 	for i, a := range s.Args {
 		if p.Takes[i] && h.is[a] {
-			return true, fmt.Errorf("%s takes what a cell of the program's state still names: a function the host calls may run and read it there. Take it out first, `:= 'none`, and give it up then (ADR 0292)", callText(s))
+			return true, fmt.Errorf("%s takes what a cell of the program's state still names: a function the host calls may run and read it there. Take it out first, `:= 'none`, and give it up then (ADR 0292)", t.named(s))
 		}
 	}
 	t.makes(s, h, next)
@@ -495,7 +495,7 @@ func (t *takenCtx) known(s *Stmt) error {
 				if PlantTakenIsAnyones {
 					continue
 				}
-				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", callText(s), x, x, t.whose(r, g))
+				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", t.named(s), x, x, t.whose(r, g))
 			}
 			// THE PAIR: what is given of an object is taken with it, GlobalLock(h) and GlobalUnlock(h, p). An argument of both, of one kind, is one value.
 			for k, b := range s.Args {
@@ -504,7 +504,7 @@ func (t *takenCtx) known(s *Stmt) error {
 						continue
 					}
 					if rb, rc := t.roots(b), t.roots(c); len(rb) != 1 || len(rc) != 1 || !t.one(rb[0], rc[0]) {
-						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", callText(s), x, callText(g),
+						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", t.named(s), x, t.named(g),
 							core.Spell(paramName(gp, m)), core.Spell(paramName(p, k)))
 					}
 				}
@@ -530,6 +530,22 @@ func (t *takenCtx) one(a, b V) bool {
 // PlantNullsApart takes each NULL for another object, as before (TestADeviceContextIsGivenBack).
 var PlantNullsApart bool
 
+// named is a call as a program knows it: a declaration its module keeps to itself is called by the host's function it is, which the program's writer may look up, `GetStdHandle` for windows/processenv's private `standard` (the book's finding 393).
+func (t *takenCtx) named(s *Stmt) string {
+	if s != nil && s.Op == OCall && !PlantPrivateNamed {
+		name := emit.CallOf(strings.TrimPrefix(s.Name, "#host:"))
+		if p, ok := t.tg.Prims.Get(s.Name); ok && p.CSym != "" {
+			if i := strings.LastIndexByte(name, '.'); i > 0 && t.tg.Hides(name[:i], name[i+1:]) {
+				return "the host's " + p.CSym
+			}
+		}
+	}
+	return callText(s)
+}
+
+// PlantPrivateNamed says a private declaration by its own name, as before (TestAPrivateDeclarationIsNamedByTheHosts).
+var PlantPrivateNamed bool
+
 // whose says where a value no call gave comes from.
 func (t *takenCtx) whose(v V, made *Stmt) string {
 	for _, p := range t.f.Params {
@@ -541,7 +557,7 @@ func (t *takenCtx) whose(v V, made *Stmt) string {
 	case made == nil:
 		return "not known to be its own"
 	case made.Op == OCall:
-		return "what " + callText(made) + " answers, which does not say it gives it"
+		return "what " + t.named(made) + " answers, which does not say it gives it"
 	case made.Op == OIndex || made.Op == ORead:
 		return "read out of a table, whose other readers have it"
 	}
@@ -816,7 +832,7 @@ var PlantTakenForgetsNothing bool
 
 // paths walks every path from the call at `at`, which gives v.
 func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
-	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], "what "+callText(stmtAt(at))+" gives"
+	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], "what "+t.named(stmtAt(at))+" gives"
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
 	if t.when != nil && !PlantGivenAlways {
@@ -957,7 +973,7 @@ func (t *takenCtx) step(h lockState) error {
 		if p, ok := t.tg.Prims.Get(s.Name); ok && s.Op == OCall {
 			for i, a := range s.Args {
 				if p.Takes[i] && h.is[a] {
-					how = "given up again, by " + callText(s) + ","
+					how = "given up again, by " + t.named(s) + ","
 				}
 			}
 		}
@@ -1019,32 +1035,32 @@ func (t *takenCtx) step(h lockState) error {
 			break
 		}
 		if l, op := leafAt(s); op == "set" && h.is[leafValue(s)] {
-			next.taken, next.put, t.owns[l] = callText(s), true, true
+			next.taken, next.put, t.owns[l] = t.named(s), true, true
 			break
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
 				if h.void {
-					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", callText(s), t.by)
+					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", t.named(s), t.by)
 				}
-				next.taken = callText(s)
+				next.taken = t.named(s)
 				next.out = map[V]bool{} // what it held is the program's again
 			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !holdsArg(p, i) && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
 				what := ""
 				if d := t.w.def[a]; d != nil && d.Op == OFn {
-					return fmt.Errorf("%s is read by a function that %s keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by, callText(s))
+					return fmt.Errorf("%s is read by a function that %s keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by, t.named(s))
 				}
 				if !h.is[a] {
 					what = "a part of "
 				}
 				return fmt.Errorf("%s%s is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
-					what, t.by, callText(s), core.Spell(paramName(p, i)))
+					what, t.by, t.named(s), core.Spell(paramName(p, i)))
 			}
 			if d := t.w.def[a]; d != nil && d.Op == OCellRef && !PlantTakenWhenKept {
 				for j, x := range d.Args {
 					if h.is[x] && t.tg.KeepsPart(p, i, j) {
-						return fmt.Errorf("%s is given to %s in a struct, which may keep it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0305)", t.by, callText(s), core.Spell(paramName(p, i)))
+						return fmt.Errorf("%s is given to %s in a struct, which may keep it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0305)", t.by, t.named(s), core.Spell(paramName(p, i)))
 					}
 				}
 			}
@@ -1054,7 +1070,7 @@ func (t *takenCtx) step(h lockState) error {
 		for _, sub := range s.Sub { // a rule's body, or a function the host calls: run as often as it is
 			reads, takes := t.mentions(sub, h)
 			if takes != nil {
-				return fmt.Errorf("%s takes %s inside a function run more than once, or never: give it up where it was given (ADR 0261)", callText(takes), t.by)
+				return fmt.Errorf("%s takes %s inside a function run more than once, or never: give it up where it was given (ADR 0261)", t.named(takes), t.by)
 			}
 			if reads {
 				if err := t.after(h, "read"); err != nil {
@@ -1170,10 +1186,10 @@ func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
 		p, _ := t.tg.Prims.Get(s.Name)
 		for i, a := range s.Args {
 			if h.out[a] && p.Takes[i] && !PlantHeldEndedFirst { // an object held, as a shortcut holds its thread's apartment
-				return fmt.Errorf("%s holds what it was made from, `ensure k ↦ %s`, and %s gives that up before %s ends what holds it (ADR 0292)", t.by, t.held, callText(s), t.takers())
+				return fmt.Errorf("%s holds what it was made from, `ensure k ↦ %s`, and %s gives that up before %s ends what holds it (ADR 0292)", t.by, t.held, t.named(s), t.takers())
 			}
 			if h.out[a] && !t.w.object(a) && (p.HostCall() && p.Lent(i).Writes || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
-				return refuse("given to " + callText(s) + ", which may write it,")
+				return refuse("given to " + t.named(s) + ", which may write it,")
 			}
 		}
 	}

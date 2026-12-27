@@ -90,3 +90,20 @@ export fn main() {
 		}
 	}
 }
+
+// A PRIVATE DECLARATION IS NAMED BY THE HOST'S FUNCTION IT IS: `standard` is processenv's own, and a program's writer has never seen it (the book's finding 393).
+func TestAPrivateDeclarationIsNamedByTheHosts(t *testing.T) {
+	planted.Beside(t)
+	const src = "use win/print\nuse windows/handleapi\nuse windows/processenv\nexport fn main() {\n    case processenv.GetStdHandle(4294967285) { 'some(out) -> print.print_int(handleapi.CloseHandle(out)); 'none -> print.print_int(0) }\n}\n"
+	if got := ownedRun(t, "windows", src, ""); !strings.Contains(got, "it is what the host's GetStdHandle answers, which does not say it gives it") || strings.Contains(got, "standard") {
+		t.Errorf("the console's handle given up: %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPrivateNamed = true
+	defer func() { ir.PlantPrivateNamed = false }()
+	if got := ownedRun(t, "windows", src, ""); !strings.Contains(got, "processenv`.standard answers") {
+		t.Errorf("PlantPrivateNamed: %s", got)
+	}
+}

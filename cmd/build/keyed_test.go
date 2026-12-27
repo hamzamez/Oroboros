@@ -161,7 +161,11 @@ func TestAKeyedHeapAsksWhatItNeeds(t *testing.T) {
 	}
 	refusedWith(t, "keyed as it is", keyedUsed, nil, "")
 	refusedWith(t, "heap as it is", heapedUsed, nil, "")
-	refusedWith(t, "a pop of one that is empty", strings.Replace(strings.Replace(keyedUsed, "        q.set(3, time.unix() mod 1000)\n", "", 1), "        q.set(3, time.unix() mod 500)\n", "", 1), nil, "0 < size")
+	const first, second = "    q.set(3, time.unix() mod 1000)\n", "    q.set(3, time.unix() mod 500)\n"
+	if strings.Count(keyedUsed, first+second) != 1 {
+		t.Fatal("the program puts nothing in where this test takes it out")
+	}
+	refusedWith(t, "a pop of one that is empty", strings.Replace(keyedUsed, first+second, "", 1), nil, "0 < size")
 	refusedWith(t, "a thing there is not", strings.Replace(keyedUsed, "q.set(3, time.unix() mod 500)", "q.set(9, time.unix() mod 500)", 1), nil, "9 < len(h)")
 	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 9, 10,", "}, 7, 10,", 1), nil, "len(h)")
 	// a Fenwick tree of the greatest, which has no way back, asked for a stretch

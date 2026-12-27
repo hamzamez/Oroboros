@@ -145,12 +145,20 @@ func (p *Program) each(n string, f func()) {
 	f()
 }
 
-// unrefused is of a definition read: refused at its own place, what reads it says nothing.
+// unrefused is of a definition read: refused at its own place, what reads it says nothing. WHOSE A REFUSAL IS does not turn on who asked first: a definition's claim is met while another
+// is decided, which opens it, and that one was marked refused where this one was left to be decided at each call, and so proven again, and said again, at every other that calls it. A heap
+// whose `child` was wrong was refused in a second and looked at for a minute more. PlantRefusedOfWhoAsked.
 func (p *Program) unrefused(n string) {
-	if p != nil && p.all != nil && p.all.defs[n] && !PlantRefusedRead {
+	if p == nil || p.all == nil || PlantRefusedRead {
+		return
+	}
+	if _, was := p.notProven[n]; p.all.defs[n] || was && !PlantRefusedOfWhoAsked {
 		panic(already{})
 	}
 }
+
+// PlantRefusedOfWhoAsked keeps a claim's refusal as the definition's that was being decided and not as its own, as before (TestARefusedClaimIsSaidOnce).
+var PlantRefusedOfWhoAsked bool
 
 // asking is whether every refusal is being asked for here: not in a formula, whose refusals are answers.
 func (e *ev) asking() bool { return e.all != nil && e.logic == nil }

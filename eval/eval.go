@@ -42,6 +42,7 @@ type ev struct {
 	zeroAt   string // a record's zero being made: what a component with none is said as
 	zeroC    bool   // a C struct's zero being made: its bytes', a table field's the empty table
 	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
+	asMap    bool   // the arms joined are maps already (asMaps)
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// versionOf is the buffer a call was lent, by the version of it the call gave back
@@ -1119,6 +1120,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			rows = append(rows, [2]Val{k, e.eval(r[1], en)})
 		}
 		e.rowsOneSort(rows)
+		e.keysApart(rows)
 		return mapLit{rows}
 	case Spread:
 		return word{e.eval(t.X, en)}
@@ -2914,6 +2916,45 @@ func (e *ev) segOwes(b, lo, hi Val) {
 	e.requireParts(p, args, "a segment", w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
 		esc+", and %s does not follow", esc+", and %s is false here")
 }
+
+// keysApart owes that a map written out is a function: its keys are not twice the same (docs/spec/maps.md §3.1). `map { j : 2, k : 5 }` at j = k had two entries by its `len` and one in the host's map, and its value at k was the first row's on Go
+// and the last one's on the browser.
+func (e *ev) keysApart(rows [][2]Val) {
+	if PlantKeysTwice {
+		return
+	}
+	for j := range rows {
+		for i := range j {
+			a, b := rows[i][0], rows[j][0]
+			label := fmt.Sprintf("a map written out has each key once, and %s and %s are two of its keys", e.showVal(a), e.showVal(b))
+			ka, isA := a.(lit)
+			kb, isB := b.(lit)
+			if isA && isB {
+				if ka.t.Equal(kb.t) {
+					e.refuse("a map written out has each key once, and %s is there twice (docs/spec/maps.md §3.1)", e.showVal(a))
+				}
+				continue
+			}
+			if e.logic != nil || e.cur.closed {
+				continue
+			}
+			p, args, _ := e.formula(func() Val { return prop{ir.Neg(e.propOf(e.logicPrim("==", []Val{a, b})))} })
+			if p == nil {
+				e.refuse("%s, and that they differ is not said", label)
+			}
+			if p.K == ir.PFalse {
+				e.refuse("%s, and they are the same", label)
+			}
+			esc := strings.ReplaceAll(label, "%", "%%")
+			w := e.what(p, args)
+			e.requireParts(p, args, "a map's keys", w, label+", and "+w+" does not follow", label+", and "+w+" is false here", nil,
+				esc+", and %s does not follow", esc+", and %s is false here")
+		}
+	}
+}
+
+// PlantKeysTwice owes a map written out nothing of its keys (TestAMapWrittenOutHasEachKeyOnce).
+var PlantKeysTwice bool
 
 // PlantSegmentUnowed owes a segment nothing of its ends (TestASegmentIsLentToADefinition).
 var PlantSegmentUnowed bool

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 408 planted faults, registered so that a memo can key on the active ones.
+// 411 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -77,6 +77,7 @@ func init() {
 		"PlantChoiceOfPlainTestOnly":    &PlantChoiceOfPlainTestOnly,
 		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantChoicesApart":             &PlantChoicesApart,
+		"PlantChosenMapPlain":           &PlantChosenMapPlain,
 		"PlantClaimCallsUnrun":          &PlantClaimCallsUnrun,
 		"PlantClaimEffectRun":           &PlantClaimEffectRun,
 		"PlantClaimHalfProven":          &PlantClaimHalfProven,
@@ -190,6 +191,7 @@ func init() {
 		"PlantKeptOfAValue":             &PlantKeptOfAValue,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
+		"PlantKeysTwice":                &PlantKeysTwice,
 		"PlantKindLeftUnasked":          &PlantKindLeftUnasked,
 		"PlantKnownIndexOwed":           &PlantKnownIndexOwed,
 		"PlantLawUncounted":             &PlantLawUncounted,
@@ -219,6 +221,7 @@ func init() {
 		"PlantMadeOfAPartUnread":        &PlantMadeOfAPartUnread,
 		"PlantMakerOwesNothing":         &PlantMakerOwesNothing,
 		"PlantMapCopyShares":            &PlantMapCopyShares,
+		"PlantMapEmptyInACallback":      &PlantMapEmptyInACallback,
 		"PlantMapLitFlat":               &PlantMapLitFlat,
 		"PlantMapReadStale":             &PlantMapReadStale,
 		"PlantMapReadTagless":           &PlantMapReadTagless,

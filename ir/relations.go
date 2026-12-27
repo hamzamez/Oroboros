@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/emit"
@@ -76,11 +77,31 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 		if under != nil {
 			g.Body.Stmts = append(comparison(g, under, g.Params), g.Body.Stmts...)
 		}
-		Decide(tg, g, false)
-		_, open := proveWith(tg, g, nil, true, nil)
 		for i := range held {
 			held[i] = true
 		}
+		if !PlantFalseRelationsProven {
+			no := counters(tg, g)
+			for c := range no {
+				held[at[c]] = false
+			}
+			for i := 0; ; i++ {
+				if i == len(held) {
+					return held
+				}
+				if held[i] {
+					break
+				}
+			}
+			g.Walk(func(r *Region) {
+				r.Stmts = slices.DeleteFunc(r.Stmts, func(s Stmt) bool {
+					i, one := at[s.Claim]
+					return one && !held[i]
+				})
+			})
+		}
+		Decide(tg, g, false)
+		_, open := proveWith(tg, g, nil, true, nil)
 		for _, s := range open {
 			held[at[s.Claim]] = false
 		}
@@ -202,3 +223,6 @@ func comparison(f *Func, p *Prop, args []V) (out []Stmt) {
 	c := f.fresh("bool")
 	return append(out, Stmt{Op: map[string]Op{"ge": OGe, "le": OLe, "gt": OGt, "lt": OLt, "eq": OEq}[p.Rel], Args: []V{a, b}, Res: []V{c}}, Stmt{Op: OAssume, Args: []V{c}})
 }
+
+// PlantFalseRelationsProven gives the prover what a run says no to (TestAFalseRelationIsRunAway).
+var PlantFalseRelationsProven bool

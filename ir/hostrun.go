@@ -93,7 +93,8 @@ type hostRun struct {
 	inFn  int
 	// claims has claims judged: once they are proven, and before they are gone
 	claims bool
-	at     *Stmt // where the run is
+	false_ map[*Claim]bool // questions this run says no to, where they are asked of it (counters)
+	at     *Stmt           // where the run is
 }
 
 // HostsOn has every function run against made-up hosts as it is compiled; ORO_RUN sets it, and as "judge:FILE" has what each run found written there and nothing refused.
@@ -146,9 +147,33 @@ func hostsFound(name, when string, ran int, err error) error {
 	return nil
 }
 
+// counters are the questions of f that a run of it says no to. A question is asked of the prover to know whether it is so of every run, and one that is not is what takes it longest, for it seeks to the end: `gcd(a, b) <= a` took seconds, and
+// gcd(0, 7) is 7. So a run may only take a question away (Ernst et al. 2001, and the guess and the check of Sharma et al. 2013), and what is left is proven as before.
+func counters(tg *emit.Target, f *Func) map[*Claim]bool {
+	no := map[*Claim]bool{}
+	for seed, last := uint64(1), uint64(0); seed <= last+counterRuns; seed++ {
+		n := len(no)
+		func() {
+			defer func() { recover() }() // a run that cannot go on says nothing
+			runAsking(tg, f, seed, false, nil, no)
+		}()
+		if len(no) > n {
+			last = seed
+		}
+	}
+	return no
+}
+
+// counterRuns is after how many runs that say nothing new the rest is left to the prover.
+const counterRuns = 12
+
 // runAgainst runs f once: whether the run came to its end, and what it found.
 func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int) (r *hostRun, ran bool, err error) {
-	r = &hostRun{claims: claims, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
+	return runAsking(tg, f, seed, claims, pool, nil)
+}
+
+func runAsking(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int, no map[*Claim]bool) (r *hostRun, ran bool, err error) {
+	r = &hostRun{false_: no, claims: claims, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
 		keeps: KeptFns(tg, f), pool: append([]*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(7)}, pool...), drawn: pool != nil, open: map[V]bool{}}
 	defer func() {
 		switch x := recover().(type) {
@@ -1090,6 +1115,12 @@ func (r *hostRun) claim(s *Stmt) {
 	if believed(s) {
 		if !r.assumed(s, 0) && !r.guess {
 			r.none("what is taken as known is not so of what was answered")
+		}
+		return
+	}
+	if r.false_ != nil && c != nil && c.Asked && !r.guess {
+		if h, said := (&hostAsk{r: r, s: s}).prop(c.P, nil); said && !h {
+			r.false_[c] = true
 		}
 		return
 	}

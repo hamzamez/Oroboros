@@ -53,6 +53,37 @@ var PlantUnitFirstJoined bool
 // says is what a truth value says where it is true and where it is false.
 type says struct{ yes, no []guard }
 
+// asMaps is vs with each map written out held as the map it is, where one is: chosen as it stood it was a value of no kind anyone knew, `len` could read it and `m[3]` was refused as no variant. One of several numbers to a key is left.
+func (e *ev) asMaps(vs []Val) ([]Val, bool) {
+	if PlantChosenMapPlain || e.asMap {
+		return nil, false
+	}
+	out, any := make([]Val, len(vs)), false
+	for i, v := range vs {
+		out[i] = v
+		m, ok := v.(mapLit)
+		if !ok {
+			continue
+		}
+		var of []Val
+		for _, r := range m.rows {
+			of = append(of, r[1])
+		}
+		var shape Val
+		if len(of) > 0 {
+			if len(atoms(e.joinShape(of))) > 1 {
+				return nil, false
+			}
+			shape = dyn{-1}
+		}
+		out[i], any = mapv{shape, m, false, nil}, true
+	}
+	return out, any
+}
+
+// PlantChosenMapPlain joins a map written out as a plain value (TestAMapWrittenOutIsChosen).
+var PlantChosenMapPlain bool
+
 // join is the value that is vs[k] where the k-th edge was taken (spec/eval.md §2): a leaf every edge has, made before mark, is
 // itself; another is a φ, its arguments a column of cols.
 func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
@@ -73,6 +104,11 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			return t
 		}
 		return first
+	}
+	if ms, ok := e.asMaps(vs); ok {
+		e.asMap = true
+		defer func() { e.asMap = false }()
+		return e.join(ms, mark, cols, res)
 	}
 	// A CHOICE'S VALUE IS OF ONE SORT: two arms giving a String and an Int are no one value (emit/check.go's tails agree). The
 	// evaluator joined them as the first's, `v3 = 3` into a Go string. PlantTailSortsUnchecked joins them so again.

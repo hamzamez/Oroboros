@@ -826,7 +826,28 @@ func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
 // touches is the places a function writes, and those it reads or writes, of the ones there are now: it is staged and thrown away.
 //
 // Of the places in left it knows nothing: a call before this one wrote them.
+//
+// A MAP IT PUTS SOMETHING IN HAS A SHAPE FROM HERE. One nothing was put in is known to be empty, `len` 0 and each read 'none, and is held so (mapv, its shape nil); a function given to a host puts something in it at one call and reads it at the next,
+// so its reads were of an empty map: `if len(m) < 4 { m[x] := 1 }` over six numbers put all of them in, and `len(m)` after was 0. PlantMapEmptyInACallback.
 func (e *ev) touches(f Val, d core.CallbackDecl, left map[int]bool) (wrote, touched []int) {
+	for {
+		found := map[int]Val{}
+		wrote, touched = e.touchesOnce(f, d, left, found)
+		if len(found) == 0 || PlantMapEmptyInACallback {
+			return wrote, touched
+		}
+		for id, shape := range found {
+			m := e.store[id].(mapv)
+			m.shape = shape
+			e.store[id] = m
+		}
+	}
+}
+
+// PlantMapEmptyInACallback reads a map a function given to a host fills as the empty one it was before the call (TestAMapAFunctionOfAHostsFills).
+var PlantMapEmptyInACallback bool
+
+func (e *ev) touchesOnce(f Val, d core.CallbackDecl, left map[int]bool, found map[int]Val) (wrote, touched []int) {
 	before, n := e.store, e.nloc
 	w := &seen{below: n, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
 	e.scratch(func() {
@@ -858,6 +879,11 @@ func (e *ev) touches(f Val, d core.CallbackDecl, left map[int]bool) (wrote, touc
 			if x, ok := e.store[id]; ok && !same(before[id], x, 1<<30) {
 				wrote = append(wrote, id)
 				w.at[id] = true
+				if m, ok := before[id].(mapv); ok && m.shape == nil {
+					if n, ok := x.(mapv); ok && n.shape != nil {
+						found[id] = n.shape
+					}
+				}
 			}
 		}
 	})
@@ -1305,6 +1331,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			rows = append(rows, [2]Val{as[i], as[i+1]})
 		}
 		e.rowsOneSort(rows)
+		e.keysApart(rows)
 		return mapLit{rows}
 	case "table-alloc":
 		return e.alloc(as[0])

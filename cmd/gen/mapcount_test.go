@@ -38,7 +38,6 @@ func asModule(t *testing.T, src, ask string) (text, said string, err error) {
 // A MAP'S COUNT GOES WHERE THE MAP GOES on JavaScript (ir/js/count.go): through a process's column, an arm's result, a copy, a literal whose keys are known only when it runs, a removal, and a store of the count itself; it is not believed of a
 // map from outside, nor handed to one. Each way it could be wrong is planted.
 func TestAMapsCountGoesWithIt(t *testing.T) {
-	planted.Beside(t)
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}
@@ -83,6 +82,11 @@ export fn main() () receive Nat {
 			"say(M.f(1), M.f(5))", "4 9", &js.PlantCountEveryStore},
 		{"a map a function given reads", "use js/Array\nexport fn f(n ∈ 0..9) (Int) { t = array { 1, 2, 1, 3, n }; var m := map(8); m[1] := 1; m[n] := 1; Array.findIndex(t, fn(x) { x > len(m) }) }",
 			"say(M.f(1), M.f(5))", "1 3", &js.PlantCountEveryStore},
+		{"a map in a map given", "export fn f(a ∈ Map(Int, Map(Int, Int)), k ∈ 0..9) (Int) { case a[k] { 'some(x) -> len(x); 'none -> 99 } }",
+			"say(M.f({ 1: { 2: 3, 4: 5 } }, 1), M.f({}, 1))", "2 99", &js.PlantCountOfHeldOutside},
+		{"a map asked after it is answered", "use browser\nuse browser/window\nuse io\nexport fn f(n ∈ 0..50) (Map(Int, Int)) { m = { var a := map(64); loop i = 0 { i >= n || len(a) >= 60 -> (); else -> { a[i / 2] := i; again(i + 1) } }; a }; " +
+			"ignore(window.requestAnimationFrame(fn(x) { ignore(x); ignore(io.print_int(len(m))) })); m }",
+			"let g; globalThis.window = globalThis; globalThis.requestAnimationFrame = (f) => { g = f; return 1 }; const m = M.f(9); g(0); say(Reflect.ownKeys(m).length)", "5 5", &js.PlantCountAskedAfter},
 		{"a map answered", "export fn f(n ∈ 0..50) (Map(Int, Int), Int) { var m := map(64); loop i = 0 { i >= n || len(m) >= 60 -> (); else -> { m[i / 2] := i; again(i + 1) } }; (m, len(m)) }",
 			"const { f0, f1 } = M.f(9); say(f1, Object.keys(f0).length, Reflect.ownKeys(f0).length)", "5 5 5", &js.PlantCountHandedOver},
 		{"the answer after it was asked", "export fn f(n ∈ 0..50) (Map(Int, Int)) { var m := map(64); m[n] := 1; if len(m) < 3 { m[60] := 2 } else { () }; m }",

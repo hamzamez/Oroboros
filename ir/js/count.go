@@ -29,6 +29,8 @@ var (
 	PlantCountBeforeStore    bool // counts a key before what is stored under it is read, `m[k] := len(m)`
 	PlantCountEveryRemoval   bool // counts out a key that was not there
 	PlantCountOfOutside      bool // believes a count of a map given from outside, which has none
+	PlantCountOfHeldOutside  bool // forgets that what is held by a map from outside is from outside too
+	PlantCountAskedAfter     bool // drops the count of an answer that a kept λ may still ask
 	PlantCountHandedOver     bool // answers a map with its count
 	PlantCountRows           bool // takes a literal's rows for its keys, two of which may be one
 	PlantCountOfCopyLost     bool // copies a map that has no count as if it had one
@@ -55,14 +57,14 @@ func (p *printer) counting() *counts {
 	}
 	c.region(p.f.Body, nil, nil)
 	for _, v := range c.answers {
-		if c.kept || !p.isMap(v) {
+		if c.kept && !PlantCountAskedAfter || !p.isMap(v) {
 			c.leaves(v)
 		} else if x, ok := c.in[c.find(v)]; ok {
 			c.leaves(x)
 		}
 	}
 	// what is held by what is outside is outside
-	for again := true; again; {
+	for again := !PlantCountOfHeldOutside; again; {
 		again = false
 		for v, x := range c.in {
 			if c.outside[c.find(v)] && !c.outside[c.find(x)] {

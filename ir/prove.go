@@ -271,12 +271,16 @@ func (x *prover) rep(v V) V {
 			}
 			x.tables[v] = v
 			if text := x.tableText(v); text != "" {
+				if x.ofConstants(v) { // it has no place, so one stands for all of them whoever asks: the least deep, what is made in a rule's body being the rule's
+					x.tables[v] = x.constantTable(text)
+					return x.tables[v]
+				}
 				before := x.waysTo(v)
 				for _, w := range x.rules {
 					if w == v {
 						break
 					}
-					if (x.isBefore(before, w) || x.ofConstants(v)) && x.tableText(w) == text {
+					if x.isBefore(before, w) && x.tableText(w) == text {
 						x.tables[v] = w
 						break
 					}
@@ -286,6 +290,26 @@ func (x *prover) rep(v V) V {
 		}
 		return v
 	}
+}
+
+// constantTable is the table that stands for every table of these constants: of the least deep the first.
+func (x *prover) constantTable(text string) V {
+	best, least := V(-1), 0
+	for _, w := range x.rules {
+		if !x.ofConstants(w) || x.tableText(w) != text {
+			continue
+		}
+		deep := 0
+		for r, ok := x.home[w], true; ok; deep++ {
+			var g rgn
+			g, ok = x.up[r]
+			r = g.in
+		}
+		if best < 0 || deep < least {
+			best, least = w, deep
+		}
+	}
+	return best
 }
 
 // pureTable says s is a pure function's table, which is one with that of any call of it alike: f(x) = f(x), its length and each element (claimtable.go).

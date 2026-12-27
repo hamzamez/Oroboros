@@ -1435,7 +1435,7 @@ func (p *Program) decided(open map[*body]error) {
 			}
 			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], b.sets, b.f.Results)
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
-				return err
+				return b.leg.Of(err)
 			}
 			if (b.leg.Exact || ir.OnRung(b.f)) && c.ways(b) > 1 && !PlantClosedExact {
 				return errExact

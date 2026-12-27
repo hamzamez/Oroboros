@@ -65,6 +65,7 @@ type Legality struct {
 	// domain of allocation (tables.md §2.3.1): below 0 on either end's side.
 	Sizes        int
 	SizeUnproven []string
+	behind       []string // whose answers what is not proven is made of, of a function whose refusal is told to nobody (NotFollows)
 	// Wide says the rung runs over the function (ADR 0034): a term asks for an integer above the word, read off its text, a dead
 	// arm's `decimal` included; Exact that legality holds an operation in ℤ (D_A, ADR 0150), what a function factored at a hull
 	// may not do where its instances did not (factor-research §2)
@@ -174,6 +175,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	// THE SIZE OF AN ALLOCATION is in [0, max-len_T]: a table's length is
 	// exactly its size, and a target realizes lengths up to max-len (Java's
 	// `new T[n]` takes an int, so 2³¹ − 1). Measured here, per end.
+	var open []*Stmt
 	maxLen := ei(tg.MaxLenOf())
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -194,6 +196,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 					ends += " above max-len"
 				}
 				rep.SizeUnproven = append(rep.SizeUnproven, fmt.Sprintf("%s size %s:%s", s.Op, termShow(n), ends))
+				open = append(open, s)
 			}
 		}
 	})
@@ -278,6 +281,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				return
 			}
 			rep.Unproven = append(rep.Unproven, unprovenLine(f, s, v))
+			open = append(open, s)
 			rep.Untrapped = append(rep.Untrapped, unprovenLine(f, s, v))
 			return
 		}
@@ -321,6 +325,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			}
 		}
 		rep.Unproven = append(rep.Unproven, unprovenLine(f, s, v))
+		open = append(open, s)
 		if v.finite() {
 			rep.Outside = true
 		}
@@ -357,6 +362,9 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	// and those an expansion took out, counted where they stood
 	rep.Ops += f.taken
 	rep.Proven += f.taken
+	if f.Unsaid && len(open) > 0 && !PlantOverflowOfAllCalls {
+		rep.behind = behind(tg, f, open)
+	}
 	return rep
 }
 

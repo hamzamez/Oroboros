@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"errors"
 	"maps"
 	"math/big"
 	"slices"
@@ -402,6 +403,17 @@ func OnRung(f *Func) bool { return f.onRung }
 
 // PlantOpenTaken takes the claims that did not follow with the others (TestAClosedBodyOwesItsAnswer).
 var PlantOpenTaken bool
+
+// Of is err with the functions whose answers what l did not prove is made of: an operation past the word, a table too long.
+func (l *Legality) Of(err error) error {
+	if n := (*NotFollows)(nil); err == nil || len(l.behind) == 0 || errors.As(err, &n) {
+		return err
+	}
+	return &NotFollows{Err: err, Calls: l.behind}
+}
+
+// PlantOverflowOfAllCalls has an operation that is not proven be of every function that its own calls (TestWhatOverflowsNamesItsCalls).
+var PlantOverflowOfAllCalls bool
 
 func (n *NotFollows) Error() string { return n.Err.Error() }
 func (n *NotFollows) Unwrap() error { return n.Err }

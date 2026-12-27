@@ -691,7 +691,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 	for {
 		g, leg, err := ir.Complete(p.Target, f, sig, sigs, checked, say(f, note))
 		if err == nil {
-			err = finish(g, leg, note)
+			err = leg.Of(finish(g, leg, note))
 		}
 		if p.closing != nil && err == nil && leg.Exact && !PlantClosedExact {
 			if h, no := p.again(errExact); no == nil {

@@ -278,3 +278,47 @@ export fn main() {
 		t.Error("PlantClosedExact: no integer of any size is held")
 	}
 }
+
+// WHAT IS NOT PROVEN NAMES THE CALLS IT IS MADE OF, a table's size as a claim does, and their bodies are opened and no other's.
+func TestWhatOverflowsNamesItsCalls(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn low(b ∈ Array(0..255)) (Int) { loop i = 0, n = 0 { i >= len(b) -> n; b[i] == 32 -> again(i + 1, n); n > 900 -> n; else -> again(i + 1, n + b[i]) } }
+fn room(b ∈ Array(0..255), k ∈ 0..2^30) (Int) { n = loop i = 0, n = 0 { i >= len(b) -> n; b[i] == 32 -> again(i + 1, n); n > 9 -> 9; else -> again(i + 1, n + 1) }; if n > 7 { k * k } else { k * k - k } }
+export fn main() {
+    late = time.unix() < 0
+    a = utf8_encode(if late { "x" } else { "ab" })
+    b = utf8_encode(if late { "yz" } else { "c" })
+    n = room(a, if late { 2^20 } else { 9 })
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    t[1] := low(a)
+    io.print_int(low(a) + low(b))
+    io.print_int(t[1] + t[0] + room(b, if late { 2^30 } else { 2 }))
+}
+`
+	opened := func(plant string) int {
+		in := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(in, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		c := exec.Command(oroExe(t), "gen", "-root=../..", "-target=windows", "-o", in+".ll", in)
+		c.Env = append(os.Environ(), "ORO_FACTOR_TRACE=1", "ORO_PLANTS="+plant, planted.ReadsBy(t))
+		b, err := c.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, b)
+		}
+		return strings.Count(string(b), " is opened: ")
+	}
+	answersOn(t, src, "294 197", "windows")
+	n := opened("")
+	if n == 0 {
+		t.Error("no body is opened, and one hides how long the table is")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if m := opened("ir.PlantOverflowOfAllCalls"); m <= n {
+		t.Errorf("PlantOverflowOfAllCalls: %d bodies are opened, and %d without it", m, n)
+	}
+}

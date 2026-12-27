@@ -83,12 +83,18 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 // probe has an entry of closeFrom statements or more left for the closed one.
 type attempt struct{ general, alone, closed, probe bool }
 
+// closesOn says a program's definitions may be compiled once on tg: not on the plain JVM, kept until Android's is run, where a table is a byte[] to its maker and a long[] to the body it is given to.
+func closesOn(tg *emit.Target) bool {
+	b, err := tg.ResolveBackend()
+	return err == nil && b != "java"
+}
+
 // attempts compiles a program by try, the ways in their order.
 //
 // A LARGE PROGRAM HAS EACH DEFINITION'S BODY ONCE (closedly) and a small one all of them at their calls, where what a call gives is known: which is said by the entry staged, so a small program is asked nothing it was not before.
 func attempts(tg *emit.Target, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
 	first := attempt{general: true}
-	closes := !checked && len(open) == 0 && CloseFrom > 0
+	closes := !checked && len(open) == 0 && CloseFrom > 0 && closesOn(tg)
 	if closes && CloseFrom == 1 {
 		if closedly(tg, note, try) {
 			return nil

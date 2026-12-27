@@ -59,6 +59,10 @@ Twelve answers run with storage: of the seven that were of a text, and apart, ea
 - whether a body keeps what it is given was asked of its finished text, where a share is a call as another, and the caller lost each text it gave;
 - a table of texts answered as it was given keeps its words: whose they are the body does not know. **Left.**
 
+## The plain JVM is left whole
+
+The library's and Windows' tests of `cmd/build`, run with every body apart, found the JVM's text of `examples/callbacks/kadane.oro` refused by `javac`: its table a `byte[]` where it is made and a `long[]` in the body it is given to, and a number past the word answered as a `long`. The batch had begun to compile bodies once there from 300 statements up. The target is kept only until Android's first program runs, so it is compiled whole, as on main (`eval.closesOn`).
+
 ## What failed first
 
 - A table that a function reads was taken for one it writes, since every table given to a function of the program was taken for a buffer.

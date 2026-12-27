@@ -564,6 +564,8 @@ cell are followed as an interval alone ([slotset](../../gauntlet/results/slotset
 
 **From the library's vocabulary** ([algebra](../../gauntlet/results/algebra-2026-12-26.md) §4, [givensets](../../gauntlet/results/givensets-2026-12-26.md)):
 - **a number that is no double, where a header says F64**: `x + 0.1` of an integer is given to `y ∈ F64` and computed exactly; its grid is not asked, and nothing false was got from it. A set of doubles asks its ends, and a set of fewer digits its digits;
+- **a false law is refused slowly** ([choices](../../gauntlet/results/choices-2026-12-27.md)): a wrong law of a group on 0..99 takes 35 s to refuse, over 50 with the bounds carried over joins; every combination of terms is tried before the refusal, where a counterexample run would say it at once;
+- **a loop run while compiling keeps all it made** (2026-12-27): `examples/num/brake.oro` with a hundred rounds in place of six takes over 3 GB, main's compiler as the next; and `brake`, its bodies apart, meets a quotient the notation's run does not compute, and is compiled whole;
 - **a set of records narrowed twice** (`set { m ∈ Monoid(S) : … }`) is refused as no set of a parameter, `core/packs.go`'s `apart` looking through one separation: a law is written out again in each set;
 - **the laws of `|`, `&` and `^`** of a record's function are undecided even over 0..3, where `ir/finite.go` could try each case;
 - a program that defines `any` cannot write a record's set in a header; `P.n` of a constant record is "not imported" in its own file;

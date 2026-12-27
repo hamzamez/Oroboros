@@ -400,7 +400,7 @@ func Proven(r *Region, open map[*Claim]bool) {
 	})
 }
 
-// PlantOpenTaken takes the claims that did not follow with the others (TestAnOpenedBodysOpenClaimIsAsked).
+// PlantOpenTaken takes the claims that did not follow with the others (TestAClosedBodyOwesItsAnswer).
 var PlantOpenTaken bool
 
 func (n *NotFollows) Error() string { return n.Err.Error() }

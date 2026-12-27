@@ -1,4 +1,4 @@
-// bench: what every program of this folder begins and ends with (gauntlet/library/main.go).
+// bench: what every program of this folder begins and ends with (gauntlet/library/harness/main.go).
 //
 //   heap 1000 200        the work on a size of 1000, 200 times; one line, the answers put together
 //

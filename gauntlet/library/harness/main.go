@@ -2,11 +2,11 @@
 
 // The library beside its hand-written equals: every form is a program that takes a size and how many times, and prints one number.
 //
-//	go run -C gauntlet/library .                 build all, check all, time all, about a quarter of an hour
-//	go run -C gauntlet/library . -smoke          build and check all at small sizes, time nothing
-//	go run -C gauntlet/library . -rough          and time one short round, which is no result
-//	go run -C gauntlet/library . -only=heap,csv  those alone
-//	go run -C gauntlet/library . -plant=heap     the Go and the C of heap by hand answer wrongly, and it must stop and say so
+//	go run -C gauntlet/library/harness .                 build all, check all, time all, about a quarter of an hour
+//	go run -C gauntlet/library/harness . -smoke          build and check all at small sizes, time nothing
+//	go run -C gauntlet/library/harness . -rough          and time one short round, which is no result
+//	go run -C gauntlet/library/harness . -only=heap,csv  those alone
+//	go run -C gauntlet/library/harness . -plant=heap     the Go and the C of heap by hand answer wrongly, and it must stop and say so
 package main
 
 import (
@@ -115,12 +115,12 @@ func run() error {
 			todo = append(todo, benches[i])
 		}
 	}
-	root, err := filepath.Abs("../..")
+	root, err := filepath.Abs("../../..")
 	if err != nil {
 		return err
 	}
 	if _, err := os.Stat(filepath.Join(root, "lib", "next")); err != nil {
-		return fmt.Errorf("run it in gauntlet/library, or with go run -C gauntlet/library: %v", err)
+		return fmt.Errorf("run it in gauntlet/library/harness, or with go run -C gauntlet/library/harness: %v", err)
 	}
 	if err := os.MkdirAll(*work, 0o755); err != nil {
 		return err
@@ -211,7 +211,7 @@ func buildAll(root string, todo []bench) error {
 			{oro, "build", "-root=.", "-target=go", "-o=" + exe(b, goLib), source},
 			{oro, "build", "-root=.", "-target=windows", "-o=" + exe(b, winLib), source},
 			// at the flags the target's own build gives its LLVM IR (emit/target.go)
-			{clang, "--target=x86_64-pc-windows-msvc", "-O2", "-std=c17", "-D_CRT_SECURE_NO_WARNINGS", define, "-o", exe(b, cHand), "gauntlet/library/hand/c/" + b.name + ".c"},
+			{clang, "--target=x86_64-pc-windows-msvc", "-O2", "-std=c17", "-D_CRT_SECURE_NO_WARNINGS", define, "-o", exe(b, cHand), "gauntlet/library/harness/hand/c/" + b.name + ".c"},
 		}
 		for _, s := range steps {
 			if err := command(root, s...); err != nil {
@@ -223,7 +223,7 @@ func buildAll(root string, todo []bench) error {
 			hand = append(hand, [2]string{exe(b, goStd), "./hand/" + b.name + "-std"})
 		}
 		for _, h := range hand {
-			if err := command(filepath.Join(root, "gauntlet", "library"), "go", "build", "-ldflags="+link, "-o", h[0], h[1]); err != nil {
+			if err := command(filepath.Join(root, "gauntlet", "library", "harness"), "go", "build", "-ldflags="+link, "-o", h[0], h[1]); err != nil {
 				return err
 			}
 		}

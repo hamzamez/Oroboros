@@ -41,97 +41,228 @@ type body struct {
 	said       []string // of each parameter, the set its header says
 	free       bool     // what it is given has no kind, and it has what it asks
 	sets       []string // what it answers, decided
+	shapes     []string // of each parameter whose kind nothing in it says, that it is a table
+	done       string   // what it was completed under
 	f          *ir.Func // as completed
 	leg        *ir.Legality
 }
 
+func rootBody(def, name string, e *ev, r *region, params []ir.V) *body {
+	return &body{def: def, name: name, e: e, region: r, params: params}
+}
+
 // closing is an entry's bodies, each after those it calls.
 type closing struct {
-	root  *ir.Region                 // the entry as staged
+	root  *body                      // the entry, as staged
 	long  func(name string) []string // how long the tables are that a body answers
-	open  map[string]bool            // the definitions staged at their calls
 	of    map[string]*body
 	order []*body
-	// complete takes them through the passes, before the entry is finished
-	complete func(root *ev, r *ir.Region) error
+	sigs  []*core.Sig
+	told  []saying // what the bodies' values were said to be since they were staged
+	// finish is what is done to a body decided, and tail makes the entry's function of its statements
+	finish func(*body) error
+	tail   func(r *ir.Region) (*ir.Func, error)
 }
 
-// Bodies counts the bodies staged and the calls closed, for a test.
-var Bodies struct{ Staged, Calls, Entries, Opened tally.N }
+// Bodies counts the bodies staged, the calls closed, the entries that stand so and the bodies opened, for a test.
+var Bodies struct{ Staged, Calls, Entries, Opened, Fell tally.N }
 
-// unproven is the definitions whose bodies do not stand under their headers, each with why.
-type unproven struct{ of map[string]error }
-
-func (u *unproven) Error() string {
-	var ss []string
-	for d, err := range u.of {
-		ss = append(ss, d+": "+err.Error())
-	}
-	sort.Strings(ss)
-	return strings.Join(ss, "\n   ")
-}
-
-// closedly compiles a program with each definition's body staged once, and says whether it stands. A definition whose body does not stand under its header is staged at its calls, and the others stay
-// (modular-research §4 item 3): what is staged there only grows, so it ends, at the program with no call closed.
+// closedly compiles a program with each definition's body staged once, and says whether it stands.
 func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
-	for open := map[string]bool{}; ; {
-		var said []string
-		at := time.Now()
-		err := try(attempt{closed: true, open: open}, func(s string) { said = append(said, s) })
-		if err == nil {
-			for _, s := range said {
-				if note != nil {
-					note(s)
+	var said []string
+	at := time.Now()
+	err := try(attempt{closed: true}, func(s string) { said = append(said, s) })
+	if err == nil {
+		for _, s := range said {
+			if note != nil {
+				note(s)
+			}
+		}
+		return true
+	}
+	trace("closed: falls back after %v: %v", time.Since(at).Round(time.Millisecond), err)
+	ir.ForgetBlocked(tg)
+	Bodies.Fell.Inc()
+	return false
+}
+
+// closed is the function of an entry staged as root, whose calls' bodies are decided first.
+//
+// A BODY THAT DOES NOT STAND UNDER ITS HEADER IS OPENED: its statements are put at its calls, where what the call gives is known, and the others stay (modular-research §4 item 3). Nothing is staged again. What is opened only
+// grows, so it ends, at the entry with every call opened. One called from one place
+// is a function too: in its place its answer is joined slot by slot in its caller's arms, half as much text again on a tool of 2,700 lines and twice the compile (4 s and 8).
+func (p *Program) closed(root *body, tail func(r *ir.Region) (*ir.Func, error)) (*ir.Func, error) {
+	c := p.closing
+	c.root, c.tail = root, tail
+	// A CRASH IN A PROCESS ENDS THE PROCESS and not the program (spec/processes.md), and the end is a jump in the process's own text: a body that may crash stands at its calls there
+	if (root.e.b.Process || ir.OfAProcess(p.Target, &ir.Func{Body: root.region.Region})) && !PlantCrashInABody {
+		for _, b := range slices.Clone(c.order) { // callees first, so one that calls a crash has it by then
+			if ir.MayCrash(b.region.Region) {
+				c.put(b)
+			}
+		}
+	}
+	return p.settled_()
+}
+
+// count is how often each body is called, by the entry and by the bodies it reaches.
+func (c *closing) count() map[*body]int {
+	n := map[*body]int{}
+	var of func(g *body)
+	of = func(g *body) {
+		c.calls(g, func(_ *ir.Stmt, b *body) {
+			if n[b]++; n[b] == 1 {
+				of(b)
+			}
+		})
+	}
+	of(c.root)
+	return n
+}
+
+// calls says each call of a body in g.
+func (c *closing) calls(g *body, f func(*ir.Stmt, *body)) {
+	byName := c.named()
+	(&ir.Func{Body: g.region.Region}).Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ir.OCall {
+				if b := byName[s.Name]; b != nil {
+					f(s, b)
 				}
 			}
-			return true
 		}
-		var o *unproven
-		anew := false
-		if errors.As(err, &o) {
-			for d := range o.of {
-				anew = anew || !open[d]
-				open[d] = true
+	})
+}
+
+func (c *closing) named() map[string]*body {
+	out := make(map[string]*body, len(c.order))
+	for _, b := range c.order {
+		out[b.name] = b
+	}
+	return out
+}
+
+// put opens b: its statements stand at its calls.
+func (c *closing) put(b *body) {
+	b.e.tellCopies()
+	for _, g := range append(slices.Clone(c.order), c.root) {
+		if g == b {
+			continue
+		}
+		g.e.tellCopies()
+		if g.e.b.PutBody(g.region.Region, b.name, b.e.b, b.params, b.region.Region) > 0 {
+			g.done, g.e.copies = "", g.e.b.CopiesOf()
+		}
+	}
+	c.order = slices.DeleteFunc(c.order, func(x *body) bool { return x == b })
+}
+
+// settled_ decides the bodies and then the entry, opening what does not stand until all does.
+func (p *Program) settled_() (*ir.Func, error) {
+	c := p.closing
+	for {
+		n := c.count()
+		c.order = slices.DeleteFunc(c.order, func(b *body) bool { return n[b] == 0 })
+		if err := p.infer(); err != nil {
+			return nil, err
+		}
+		open := map[*body]error{}
+		p.decided(open)
+		if len(open) == 0 {
+			r := ir.CloneRegion(c.root.region.Region)
+			c.tell(c.root.e, r)
+			f, err := c.tail(r)
+			if err == nil {
+				ir.KnowLens(p.Target, f, nil, c.long)
+				return f, nil
+			}
+			if c.blame(open, c.root, err); len(open) == 0 {
+				return nil, err
 			}
 		}
-		trace("closed: an attempt of %v, %d opened: %v", time.Since(at).Round(time.Millisecond), len(open), err)
-		ir.ForgetBlocked(tg)
-		if !anew {
+		c.open(open)
+	}
+}
+
+// again is the entry's function where err refused the last: what it is refused for is opened, and nil where there is nothing to open.
+func (p *Program) again(err error) (*ir.Func, error) {
+	open := map[*body]error{}
+	if p.closing.blame(open, p.closing.root, err); len(open) == 0 {
+		return nil, err
+	}
+	p.closing.open(open)
+	return p.settled_()
+}
+
+func (c *closing) open(open map[*body]error) {
+	c.unsay()
+	for _, b := range slices.Clone(c.order) { // callees first
+		if err := open[b]; err != nil {
+			trace("closed: %s is opened: %v", b.name, err)
 			Bodies.Opened.Inc()
-			return false
+			c.put(b)
 		}
 	}
 }
 
-// blame says which definitions are to be staged at their calls for a function of def, whose region r is, to stand: what a claim that does not follow is made of, and where it is no claim, the function and what it calls.
-func (c *closing) blame(un *unproven, def string, r *ir.Region, err error) {
-	byName := map[string]*body{}
-	for _, b := range c.order {
-		byName[b.name] = b
-	}
+// PlantCrashInABody leaves a body that may crash a function where its caller is a process (TestACrashInABodyEndsItsProcess).
+var PlantCrashInABody bool
+
+// blame says which bodies are to be opened for g to stand: those a claim that does not follow is made of, g by what it is given, and where it is no claim, g and what it calls.
+func (c *closing) blame(open map[*body]error, g *body, err error) {
+	byName := c.named()
+	was := len(open)
 	var n *ir.NotFollows
 	if errors.As(err, &n) {
 		for _, name := range n.Calls {
 			if b := byName[name]; b != nil {
-				un.of[b.def] = err
-			} else if name == "" && def != "" {
-				un.of[def] = err
+				open[b] = err
+			} else if name == "" && g != c.root {
+				open[g] = err
 			}
 		}
-		if len(un.of) > 0 {
+		if len(open) > was {
 			return
 		}
 	}
-	if def != "" {
-		un.of[def] = err
+	if g != c.root {
+		open[g] = err
 	}
-	if r == nil {
-		return
+	c.calls(g, func(_ *ir.Stmt, b *body) { open[b] = err })
+}
+
+// saying is that v was of the type ty before the bodies' kinds and sets were sought.
+type saying struct {
+	b  *ir.Builder
+	v  ir.V
+	ty string
+}
+
+// say declares v of ty until what the bodies are given is asked again.
+func (c *closing) say(b *ir.Builder, v ir.V, ty string) {
+	c.told = append(c.told, saying{b, v, b.Declared(v)})
+	b.Declare(v, ty)
+}
+
+// unsay is the bodies as they were staged.
+func (c *closing) unsay() {
+	for i := len(c.told) - 1; i >= 0; i-- {
+		c.told[i].b.Redeclare(c.told[i].v, c.told[i].ty)
 	}
+	c.told = nil
+}
+
+// tell gives each call in r of a body decided what it answers.
+func (c *closing) tell(e *ev, r *ir.Region) {
+	byName := c.named()
 	(&ir.Func{Body: r}).Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if b := byName[r.Stmts[i].Name]; r.Stmts[i].Op == ir.OCall && b != nil {
-				un.of[b.def] = err
+			if s := &r.Stmts[i]; s.Op == ir.OCall && byName[s.Name] != nil {
+				for j, v := range s.Res {
+					if j < len(byName[s.Name].sets) {
+						c.say(e.b, v, byName[s.Name].sets[j])
+					}
+				}
 			}
 		}
 	})
@@ -140,7 +271,7 @@ func (c *closing) blame(un *unproven, def string, r *ir.Region, err error) {
 // closedCall is a call of a definition as a call: false where its body is to be staged here.
 func (e *ev) closedCall(f clo, as []Val) (Val, bool) {
 	c := e.prog.closing
-	if c == nil || f.env != nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || e.inRun || e.byCode != nil || len(e.locks) > 0 || c.open[f.def] || core.IsLifted(f.def) || e.entryOf == "" {
+	if c == nil || f.env != nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || e.inRun || e.byCode != nil || len(e.locks) > 0 || core.IsLifted(f.def) || e.entryOf == "" {
 		return nil, false
 	}
 	if sig := e.p.Sigs[f.def]; sig != nil {
@@ -497,33 +628,17 @@ var CloseCalls = os.Getenv("ORO_CLOSED") != ""
 func init() { ir.ZeroRead = CloseCalls }
 
 // infer finds what each body is given and answers, the entry staged as root over params: the kinds first, then the sets.
-func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
+func (p *Program) infer() error {
 	c := p.closing
 	if len(c.order) == 0 {
 		return nil
 	}
-	byName := map[string]*body{}
+	byName := c.named()
 	for _, b := range c.order {
-		byName[b.name] = b
-		b.kinds, b.like = make([]string, len(b.params)), []*body{b}
+		b.kinds, b.like, b.answers, b.free = make([]string, len(b.params)), []*body{b}, nil, false
 	}
-	// one staged for a body that is itself staged at its calls may have no other
-	reached := map[*body]bool{}
-	var reach func(r *ir.Region)
-	reach = func(r *ir.Region) {
-		(&ir.Func{Body: r}).Walk(func(r *ir.Region) {
-			for i := range r.Stmts {
-				if b := byName[r.Stmts[i].Name]; r.Stmts[i].Op == ir.OCall && b != nil && !reached[b] {
-					reached[b] = true
-					reach(b.region.Region)
-				}
-			}
-		})
-	}
-	reach(r)
-	c.order = slices.DeleteFunc(c.order, func(b *body) bool { return !reached[b] })
 	callers := func() []*body {
-		out := append([]*body{{def: root.entryOf, name: root.fname, e: root, region: &region{Region: r}, params: params}}, slices.Clone(c.order)...)
+		out := append([]*body{c.root}, slices.Clone(c.order)...)
 		slices.Reverse(out[1:])
 		return out
 	}
@@ -531,7 +646,7 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 		anew := false
 		for j, v := range call.Res {
 			if j < len(results) && ir.Typed_(results[j]) && g.e.b.Declared(v) != results[j] {
-				g.e.b.Declare(v, results[j])
+				c.say(g.e.b, v, results[j])
 				anew = true
 			}
 		}
@@ -573,9 +688,12 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 		types, _ := b.e.b.Kinds(b.params, b.region.Region, true)
 		q := p.Target.Prims.At(b.name)
 		q.Args = make([]string, len(b.params))
+		b.shapes = make([]string, len(b.params))
 		for j, v := range b.params {
 			if t := ir.KindOf(types[v]); ir.Typed_(t) && !p.Target.IsEmptyInterface(t[strings.LastIndex(t, " ")+1:]) { // what it does not say, or that anything will do, is no use of it
 				q.Args[j] = t
+			} else if strings.HasSuffix(t, " any") {
+				b.shapes[j] = strings.TrimSuffix(t, "any") // a table, of what it does not say
 			}
 		}
 		p.Target.SetPrim(b.name, q)
@@ -599,19 +717,24 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 			for _, b := range c.order {
 				if !known(b) && !waits[b] {
 					b.free, anew = true, true
-					trace("closed: %s is freed: given %q, asks %q", b.name, b.kinds, p.Target.Prims.At(b.name).Args)
+					trace("closed: %s is freed: given %q, asks %q %q", b.name, b.kinds, p.Target.Prims.At(b.name).Args, b.shapes)
 					for j, k := range p.Target.Prims.At(b.name).Args {
 						if k == "" && !ir.Typed_(b.kinds[j]) { // nobody makes it and nobody reads it: the slot of a constructor not made, or a table of nothing, handed on
-							k = strings.TrimSuffix(b.kinds[j], "any") + "int"
+							in := strings.TrimSuffix(b.kinds[j], "any")
+							if in == "" {
+								in = b.shapes[j]
+							}
+							k = "int"
 							for _, t := range p.Target.Implements["any"] { // a host's operation on anything may still be told of it
 								if k == "int" && p.Target.IsEmptyInterface(t) {
 									k = t
 								}
 							}
+							k = in + k
 						}
 						if !ir.Typed_(b.kinds[j]) && k != "" {
 							b.kinds[j] = k
-							b.e.b.Declare(b.params[j], k)
+							c.say(b.e.b, b.params[j], k)
 						}
 					}
 				}
@@ -651,7 +774,7 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 				for j, t := range to {
 					trace("closed: %s gives %s %s at %d (was %q)", g.name, b.name, t, j, b.kinds[j])
 					b.kinds[j], anew = t, true
-					b.e.b.Declare(b.params[j], t)
+					c.say(b.e.b, b.params[j], t)
 				}
 			})
 		}
@@ -676,15 +799,20 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 // another is b's text again, of kinds of its own.
 func (p *Program) another(b *body) *body {
 	n := *b
-	n.name, n.kinds, n.answers, n.free = p.bodyName(b.def), make([]string, len(b.params)), nil, false
+	n.name, n.kinds, n.answers, n.free, n.done = p.bodyName(b.def), make([]string, len(b.params)), nil, false, ""
 	e := *b.e
-	e.b, e.fname = b.e.b.Clone(), n.name
+	e.b, e.fname, e.copies = b.e.b.Clone(), n.name, slices.Clone(b.e.copies)
+	for _, t := range p.closing.told { // what b was told this one was, and unsays with it
+		if t.b == b.e.b {
+			p.closing.told = append(p.closing.told, saying{e.b, t.v, t.ty})
+		}
+	}
 	n.e = &e
 	r := *b.region
 	r.Region = ir.CloneRegion(b.region.Region)
 	n.region = &r
 	for _, v := range b.params {
-		e.b.Declare(v, "any")
+		p.closing.say(e.b, v, "any")
 	}
 	q := p.Target.Prims.At(b.name)
 	q.Name, q.Form = n.name, p.Target.CallOf(n.name, len(b.params))
@@ -733,7 +861,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 		s.dirty = false
 		if g != callers[0] {
 			for j, v := range g.params {
-				g.e.b.Declare(v, s.given[j])
+				p.closing.say(g.e.b, v, s.given[j])
 			}
 		}
 		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of[b].answers) })
@@ -801,7 +929,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 				if !s.live || s.given[j] == ir.Unmade(g.kinds[j]) { // no run gives it anything that is known of
 					s.given[j] = g.kinds[j]
 				}
-				g.e.b.Declare(v, s.given[j])
+				p.closing.say(g.e.b, v, s.given[j])
 			}
 		}
 		g.lens, g.long = s.lens, s.long
@@ -860,42 +988,43 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 	return bad
 }
 
-// complete takes each body through the decision and the representations, callees first.
-func (p *Program) complete(root *ev, r *ir.Region, sigs []*core.Sig, note func(ir.Note), finish func(*body) error) error {
+// decided takes the bodies through the passes, callees first, each a function its callers call; those that do not stand are in open, with why. One decided under the same as in a round before is left.
+func (p *Program) decided(open map[*body]error) {
 	c := p.closing
-	p.closing = nil
+	p.closing = nil // what a pass stages is no call of the program's
 	defer func() { p.closing = c }()
-	byName := map[string]*body{}
-	tell := func(e *ev, r *ir.Region) {
-		(&ir.Func{Body: r}).Walk(func(r *ir.Region) {
-			for i := range r.Stmts {
-				if s := &r.Stmts[i]; s.Op == ir.OCall && byName[s.Name] != nil {
-					for j, v := range s.Res {
-						if j < len(byName[s.Name].sets) {
-							e.b.Declare(v, byName[s.Name].sets[j])
-						}
-					}
-				}
-			}
-		})
-	}
-	long := func(name string) []string {
+	byName := c.named()
+	c.long = func(name string) []string {
 		if b := byName[name]; b != nil {
 			return b.long
 		}
 		return nil
 	}
-	c.long = long
-	un := &unproven{of: map[string]error{}}
 	for _, b := range c.order {
+		under := fmt.Sprint(b.kinds, b.lens)
+		for _, v := range b.params {
+			under += b.e.b.Declared(v) + ";"
+		}
+		c.calls(b, func(_ *ir.Stmt, k *body) { under += fmt.Sprint(k.name, k.sets, k.long, k.done == "") })
+		if b.done == under {
+			ir.KeepBody(p.Target, b.f) // its kinds were sought again under its name
+			continue
+		}
+		b.done, b.sets = "", nil
+		waits := false // on what is to be opened: a round after this one asks it, with that in its place
+		c.calls(b, func(_ *ir.Stmt, k *body) { waits = waits || k.done == "" })
+		if waits {
+			continue
+		}
 		if err := func() error {
-			tell(b.e, b.region.Region)
-			f, err := p.finished(b.e, b.name, b.params, b.region.Region)
+			r := ir.CloneRegion(b.region.Region)
+			c.tell(b.e, r)
+			f, err := p.finished(b.e, b.name, b.params, r)
 			if err != nil {
 				return err
 			}
-			ir.KnowLens(p.Target, f, b.lens, long)
-			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, sigs, false, note); err != nil {
+			ir.KnowLens(p.Target, f, b.lens, c.long)
+			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
 				return err
 			}
 			b.sets = ir.AnswerSets(p.Target, b.f)
@@ -908,21 +1037,17 @@ func (p *Program) complete(root *ev, r *ir.Region, sigs []*core.Sig, note func(i
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return err
 			}
-			if err := finish(b); err != nil {
+			if err := c.finish(b); err != nil {
 				return err
 			}
 			ir.KeepBody(p.Target, b.f)
 			return nil
 		}(); err != nil {
-			c.blame(un, b.def, b.region.Region, err)
+			c.blame(open, b, err)
+			continue
 		}
-		byName[b.name] = b
+		b.done = under
 	}
-	if len(un.of) > 0 {
-		return un
-	}
-	tell(root, r)
-	return nil
 }
 
 // sizes are the bodies by how much of the program their copies were, for a trace.

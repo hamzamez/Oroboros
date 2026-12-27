@@ -50,6 +50,13 @@ func (b *Builder) Declare(v V, ty string) {
 	}
 }
 
+// Redeclare is v of ty again, of no declared type where ty is "".
+func (b *Builder) Redeclare(v V, ty string) {
+	if delete(b.decl, v); ty != "" {
+		b.decl[v] = ty
+	}
+}
+
 // Rows says v is a table of products whose components are in these sets, side by side.
 func (b *Builder) Rows(v V, sets []string) {
 	if len(sets) < 2 {

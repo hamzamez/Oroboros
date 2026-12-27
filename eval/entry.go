@@ -593,27 +593,14 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		ir.StripBlockArgsIn(body.Region)
 	}
 	e.b.Process = slices.Contains(p.started, name)
-	if p.closing != nil && p.closing.complete != nil {
-		if err := p.infer(e, params, body.Region); err != nil {
-			return nil, nil, false, err
-		}
-		if err := p.closing.complete(e, body.Region); err != nil {
-			return nil, nil, false, err
-		}
-	}
+	tail := func(r *ir.Region) (*ir.Func, error) { return p.finished(e, irName, params, r) }
 	if p.closing != nil {
-		p.closing.root = ir.CloneRegion(body.Region)
+		f, err = p.closed(rootBody(name, irName, e, body, params), tail)
+	} else {
+		f, err = tail(body.Region)
 	}
-	if f, err = p.finished(e, irName, params, body.Region); f == nil && err != nil {
-		if p.closing != nil {
-			un := &unproven{of: map[string]error{}}
-			p.closing.blame(un, "", p.closing.root, err)
-			err = un
-		}
+	if f == nil && err != nil {
 		return nil, nil, false, err
-	}
-	if p.closing != nil && p.closing.long != nil && f != nil {
-		ir.KnowLens(p.Target, f, nil, p.closing.long)
 	}
 	p.marked = nil
 	if marked != nil && err == nil {
@@ -979,25 +966,16 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	sum := &ir.Legality{}
 	closes := func() {
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, open: how.open}
-			p.closing.complete = func(root *ev, r *ir.Region) error {
-				return p.complete(root, r, sigs, func(ir.Note) {}, func(b *body) error { return finish(b.f, b.leg, note) })
-			}
+			p.closing = &closing{of: map[string]*body{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
 		}
 	}
-	// closed takes the bodies of the function compiled last, or says what is to be opened for it to stand
+	// closed takes the bodies of the function compiled last
 	closed := func(err error) error {
 		if p.closing == nil {
 			return err
 		}
 		if err != nil {
-			var o *unproven
-			if errors.As(err, &o) {
-				return err
-			}
-			un := &unproven{of: map[string]error{}}
-			p.closing.blame(un, "", p.closing.root, err)
-			return un
+			return err
 		}
 		for _, b := range p.closing.order {
 			beside = append(beside, b.f)

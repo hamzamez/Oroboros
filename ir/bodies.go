@@ -21,7 +21,13 @@ func (b *Builder) Kinds(params []V, body *Region, asked bool) (types, results []
 		is := namesOf(f)
 		f.Walk(func(r *Region) {
 			for i := range r.Stmts {
-				if s := &r.Stmts[i]; (s.Op == OEq || s.Op == ONe) && len(s.Args) == 2 {
+				s := &r.Stmts[i]
+				if s.Op == OIndex || s.Op == OLen || s.Op == ORestrict { // what is read as a table is one, of what it does not say
+					if w := is.root(s.Args[0]); f.Types[w] == "" || f.Types[w] == "any" {
+						f.Types[w] = "array any"
+					}
+				}
+				if (s.Op == OEq || s.Op == ONe) && len(s.Args) == 2 {
 					for k, v := range s.Args {
 						if w, t := is.root(v), KindOf(f.Types[s.Args[1-k]]); !Typed_(f.Types[w]) && Typed_(t) {
 							f.Types[w] = t
@@ -42,6 +48,7 @@ func (b *Builder) Clone() *Builder {
 		c.decl[v] = t
 	}
 	l.decl = c.decl
+	c.rows, c.forClaim, c.sorts, c.copies = maps.Clone(b.rows), maps.Clone(b.forClaim), slices.Clone(b.sorts), nil
 	c.l = &l
 	return &c
 }
@@ -442,4 +449,135 @@ func behind(tg *emit.Target, f *Func, open []*Stmt) []string {
 		}
 	}
 	return slices.Sorted(maps.Keys(out))
+}
+
+// CopiesOf are the copies b was told of, and those of the bodies put in what it made.
+func (b *Builder) CopiesOf() []Copy {
+	if b.copies == nil {
+		return nil
+	}
+	return b.copies.All
+}
+
+// PutBody puts the statements of a body, made by from over params, in the place of each call of name in r, and says how many there were. What the body makes is numbered past what b has made, its parameters are what the call
+// gives them, and what the call answered is what the body yields (β, on the IR). The body is as staged: no pass has read it.
+func (b *Builder) PutBody(r *Region, name string, from *Builder, params []V, body *Region) int {
+	n, as := 0, names{}
+	var put func(r *Region)
+	put = func(r *Region) {
+		if r == nil {
+			return
+		}
+		var out []Stmt
+		for i := range r.Stmts {
+			s := r.Stmts[i]
+			for _, sub := range s.Sub {
+				put(sub)
+			}
+			if s.Op != OCall || s.Name != name {
+				if out != nil {
+					out = append(out, s)
+				}
+				continue
+			}
+			if out == nil {
+				out = append(make([]Stmt, 0, len(r.Stmts)+len(body.Stmts)), r.Stmts[:i]...)
+			}
+			n++
+			at := b.l.nv
+			b.l.nv += from.l.nv
+			num := func(v V) V {
+				if v < 0 {
+					return v
+				}
+				if k := slices.Index(params, v); k >= 0 {
+					return s.Args[k]
+				}
+				return v + V(at)
+			}
+			for v, ty := range from.decl {
+				if !slices.Contains(params, v) {
+					b.decl[num(v)] = ty
+				}
+			}
+			for v, sets := range from.rows {
+				b.Rows(num(v), sets)
+			}
+			for v := range from.forClaim {
+				b.ReadForClaim(num(v))
+			}
+			for _, c := range from.sorts {
+				c.v = num(c.v)
+				b.sorts = append(b.sorts, c)
+			}
+			past := 0
+			if from.copies != nil { // the copies of definitions in it are its caller's now, after the caller's own
+				if b.copies == nil {
+					b.copies = &Copies{ProveAt: from.copies.ProveAt}
+				}
+				past = len(b.copies.All)
+				for _, k := range from.copies.renumbered(func(v V) (V, bool) { return num(v), true }).All {
+					if k.In > 0 {
+						k.In += past
+					}
+					b.copies.All = append(b.copies.All, k)
+				}
+			}
+			c := cloneRegion(body)
+			(&Func{Body: c}).Walk(func(r *Region) {
+				all := func(vs []V) {
+					for i := range vs {
+						vs[i] = num(vs[i])
+					}
+				}
+				all(r.Params)
+				all(r.Args)
+				for i, p := range r.Pis {
+					r.Pis[i].V, r.Pis[i].Of, r.Pis[i].Other = num(p.V), num(p.Of), num(p.Other)
+				}
+				if r.T == TBranch {
+					r.Cond = num(r.Cond)
+				}
+				for i := range r.Stmts {
+					t := &r.Stmts[i]
+					all(t.Args)
+					all(t.Res)
+					all(t.Store)
+					if t.Claim != nil {
+						q := *t.Claim
+						if q.Copy > 0 {
+							q.Copy += past
+						}
+						t.Claim = &q
+					}
+				}
+			})
+			for j, v := range s.Res {
+				as[v] = c.Args[j]
+			}
+			out = append(out, c.Stmts...)
+		}
+		if out != nil {
+			r.Stmts = out
+		}
+		put(r.Then)
+		put(r.Else)
+	}
+	put(r)
+	(&Func{Body: r}).rename(as)
+	for i := range b.sorts {
+		b.sorts[i].v = as.root(b.sorts[i].v)
+	}
+	return n
+}
+
+// MayCrash says that r may crash.
+func MayCrash(r *Region) bool {
+	of := false
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			of = of || r.Stmts[i].Op == OCall && r.Stmts[i].Name == "abandon"
+		}
+	})
+	return of
 }

@@ -96,10 +96,7 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 }
 
 // attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).
-type attempt struct {
-	general, alone, closed bool
-	open                   map[string]bool // the definitions staged at their calls
-}
+type attempt struct{ general, alone, closed bool }
 
 // A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
 // binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
@@ -299,19 +296,11 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return nil
 		}
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, open: how.open}
-			p.closing.complete = func(root *ev, r *ir.Region) error {
-				return p.complete(root, r, sigs, func(n ir.Note) {}, func(b *body) error { return finish(b.f, b.leg, note) })
-			}
+			p.closing = &closing{of: map[string]*body{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
 			defer func() { p.closing = nil }()
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
-			if how.closed {
-				un := &unproven{of: map[string]error{}}
-				p.closing.blame(un, "", p.closing.root, err)
-				return un
-			}
 			if p.untold {
 				return err
 			}
@@ -322,6 +311,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		if p.closing != nil {
 			Bodies.Entries.Inc()
 			for _, b := range p.closing.order {
+				if note != nil && (b.leg.Ops > 0 || b.leg.Loops > 0) {
+					p.counts = append(p.counts, entryCount{b.name, *b.leg})
+				}
 				out = append(out, Unit{Name: b.name, Local: b.name, def: b.def, Func: b.f, Leg: b.leg})
 			}
 		}
@@ -665,11 +657,18 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 	if err != nil {
 		return nil, nil, true, err
 	}
-	g, leg, err := ir.Complete(p.Target, f, sig, sigs, checked, say(f, note))
-	if err == nil {
-		err = finish(g, leg, note)
+	for {
+		g, leg, err := ir.Complete(p.Target, f, sig, sigs, checked, say(f, note))
+		if err == nil {
+			err = finish(g, leg, note)
+		}
+		if err == nil || p.closing == nil {
+			return g, leg, false, err
+		}
+		if f, err = p.again(err); err != nil {
+			return nil, nil, false, err
+		}
 	}
-	return g, leg, false, err
 }
 
 // untoldWith is whether a refusal of this compile is told to nobody: with the size dial set, one is compiled again without it, and that one's is the program's. So why it is one is not looked for. PlantUntoldExplained.

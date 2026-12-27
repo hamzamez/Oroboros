@@ -1,0 +1,7 @@
+# The twelfth stage (gauntlet/results/wintwelve-2026-12-27.md): a pseudoconsole. The words are README.md's.
+consoleapi.CreatePseudoConsole	gives	phPC	its page: "The handle created by this function must be closed with ClosePseudoConsole"
+consoleapi.CreatePseudoConsole	lent	hInput	Creating a Pseudoconsole Session: after CreateProcess "the handles given during creation should be freed from this process", and the session "closes its copy of the handles"
+consoleapi.CreatePseudoConsole	lent	hOutput	Creating a Pseudoconsole Session: after CreateProcess "the handles given during creation should be freed from this process", and the session "closes its copy of the handles"
+consoleapi.ResizePseudoConsole	lent	hPC	CreatePseudoConsole's, by rule E
+consoleapi.ReleasePseudoConsole	lent	hPC	CreatePseudoConsole's, by rule E
+consoleapi.ClosePseudoConsole	takes	hPC	its page: closes CreatePseudoConsole's

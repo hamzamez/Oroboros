@@ -7,12 +7,52 @@
 // asked of WaitForSingleObject and not of the status. What GetCurrentProcess and GetCurrentThread answer is a name for whichever process asks, and is not closed.
 // A list of attributes keeps the address of each value until it is destroyed, so UpdateProcThreadAttribute gives back nothing it is lent.
 module windows/processthreadsapi {
+    use llvm
+    use windows/basetsd
+    use windows/errhandlingapi
+    use windows/held
     use windows/minwindef
+    use windows/wincontypes
     use windows/winnt
 
     pub fn ExitProcess(a ∈ minwindef.UINT) (∅) { host expr call ExitProcess stdcall lib "kernel32" }
     // BOOL GetExitCodeProcess(_In_ HANDLE hProcess, _Out_ LPDWORD lpExitCode)
     pub fn GetExitCodeProcess(h ∈ winnt.HANDLE) (code ∈ minwindef.DWORD, r ∈ minwindef.BOOL) ensure h' ↦ _ { host expr call GetExitCodeProcess(h, &code) stdcall lib "kernel32" }
+
+    // A PROCESS ON A PSEUDOCONSOLE. That is said in a list of attributes, whose memory a program would have to hold at an address, and whose address goes in the record that begins as STARTUPINFOA does. So the list is made here, given, destroyed
+    // and its memory given back, whether the process was made or not. InitializeProcThreadAttributeList's page: asked with NULL it fails, and says how many bytes a list takes; and a list that was initialized ends by DeleteProcThreadAttributeList.
+    // UpdateProcThreadAttribute's: a value must stay until then, and this one's is the console's handle itself (Creating a Pseudoconsole Session).
+    // The process is told that it has standard handles and that they are none, or it would take this process's, a pipe or a file where this one's are, and not the console. The error is told, 0 where there is a process.
+    set STARTUPINFOA_within = record { cb ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
+    repr STARTUPINFOA_within c(cb, lpReserved ∈ ptr = 0, lpDesktop ∈ ptr = 0, lpTitle ∈ ptr = 0, dwX ∈ minwindef.DWORD = 0, dwY ∈ minwindef.DWORD = 0, dwXSize ∈ minwindef.DWORD = 0, dwYSize ∈ minwindef.DWORD = 0, dwXCountChars ∈ minwindef.DWORD = 0, dwYCountChars ∈ minwindef.DWORD = 0,
+        dwFillAttribute ∈ minwindef.DWORD = 0, dwFlags, wShowWindow ∈ minwindef.WORD = 0, cbReserved2 ∈ minwindef.WORD = 0, lpReserved2 ∈ ptr = 0, hStdInput ∈ ptr = 0, hStdOutput ∈ ptr = 0, hStdError ∈ ptr = 0)
+    set STARTUPINFOEXA = record { StartupInfo ∈ STARTUPINFOA_within, lpAttributeList ∈ ptr }
+    repr STARTUPINFOEXA c(StartupInfo, lpAttributeList)
+    fn needed(count ∈ minwindef.DWORD, flags ∈ minwindef.DWORD) (n ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) { host expr call InitializeProcThreadAttributeList(NULL, count, flags, &n) stdcall lib "kernel32" }
+    fn listed(at ∈ ptr, count ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T inout) (r ∈ minwindef.BOOL) { host expr call InitializeProcThreadAttributeList(at, count, flags, &n) stdcall lib "kernel32" }
+    fn attributed(at ∈ ptr, flags ∈ minwindef.DWORD, what ∈ basetsd.DWORD_PTR, pc ∈ wincontypes.HPCON, n ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) ensure pc' ↦ _ { host expr call UpdateProcThreadAttribute(at, flags, what, pc, n, NULL, NULL) stdcall lib "kernel32" }
+    fn unlisted(at ∈ ptr) () { host stmt call DeleteProcThreadAttributeList(at) stdcall lib "kernel32" }
+    fn started(line ∈ Array(0..255) inout, inherit ∈ minwindef.BOOL, flags ∈ minwindef.DWORD, s ∈ STARTUPINFOEXA) (p ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where len(line) >= 1 && line[len(line)-1] == 0
+        ensure (r != 0 ⇒ p.hProcess ↦ _ && p.hThread ↦ _) { host expr call CreateProcessA(NULL, line, NULL, NULL, inherit, flags, NULL, NULL, &s, &p) stdcall lib "kernel32" }
+    // (p, bad): the process and its first thread, the program's to close, or 'none twice and Windows' error
+    pub fn CreateProcessA_on(line ∈ Array(0..255) inout, pc ∈ wincontypes.HPCON) where len(line) >= 1 && line[len(line)-1] == 0 {
+        none = record { hProcess : 'none, hThread : 'none, dwProcessId : 0, dwThreadId : 0 }
+        (n, _) = needed(1, 0)
+        if n == 0 || n > 65536 { (none, errhandlingapi.why(0)) } else {
+            held.room(n, (none, 8), fn(at) {
+                var size_ := n
+                if listed(at, 1, 0, size_) == 0 { (none, errhandlingapi.why(0)) } else {
+                    given = attributed(at, 0, 131094, pc, basetsd.POINTER_BYTES)
+                    made = if given == 0 { (none, errhandlingapi.why(0)) } else {
+                        (p, r) = started(line, 0, 524288, record { StartupInfo : record { cb : if basetsd.POINTER_BYTES == 8 { 112 } else { 72 }, dwFlags : 256 }, lpAttributeList : at })
+                        if r == 0 { (none, errhandlingapi.why(0)) } else { (p, 0) }
+                    }
+                    unlisted(at)
+                    made
+                }
+            })
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/processthreadsapi {

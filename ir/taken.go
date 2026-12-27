@@ -568,13 +568,10 @@ func (t *takenCtx) named(s *Stmt) string {
 	return callText(s)
 }
 
-// PlantNothingHolds has what a call did not give hold what it would have (TestABodyGivesWhatItWasGiven).
-var PlantNothingHolds bool
-
 // PlantTakenByABodyUnasked has a body told that it is given what it gives up, and does not ask that it does on every path (TestABodyGivesWhatItWasGiven).
 var PlantTakenByABodyUnasked bool
 
-// PlantEmptySlotUnknown knows nothing of a sum's slot in the arm of another tag (TestABodyGivesWhatItWasGiven).
+// PlantEmptySlotUnknown forgets that a sum's slot is none in the arm of another tag (TestWhatABodyAnswersIsEnded).
 var PlantEmptySlotUnknown bool
 
 // pairs is whether s gives argument i up with another object, which it was given of: GlobalUnlock(h, p).
@@ -1080,10 +1077,8 @@ func (t *takenCtx) step(h lockState) error {
 	case OCall:
 		p, _ := t.tg.Prims.Get(s.Name)
 		if isNull(s.Name) && h.is[s.Args[0]] {
-			// where it is the niche nothing was given, and the path owes nothing; a sum's slot is none in the arm of another tag, so there the test says so
-			empty := h.void && t.slot && !PlantEmptySlotUnknown
-			next.learn(t, s.Res[0], truth(empty))
-			next.full = !empty
+			next.learn(t, s.Res[0], 0) // where it is the niche nothing was given, and the path owes nothing
+			next.full = true
 			break
 		}
 		if l, op := leafAt(s); op == "set" && h.is[leafValue(s)] {
@@ -1092,7 +1087,7 @@ func (t *takenCtx) step(h lockState) error {
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
-				if h.void && !(t.slot && h.full) { // an empty slot that is not none is on no path
+				if h.void && (!t.slot || !h.full || PlantEmptySlotUnknown) { // a slot that is empty and is not none is on no path
 					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", t.named(s), t.by)
 				}
 				next.taken = t.named(s)
@@ -1164,9 +1159,7 @@ func (h *lockState) learns(t *takenCtx, p Pi) {
 		return
 	}
 	h.knows = h.knows.Meet(k)
-	if h.void = h.void || t.when.Excludes(h.knows); h.void && !PlantNothingHolds {
-		h.out = map[V]bool{} // what was not given holds nothing
-	}
+	h.void = h.void || t.when.Excludes(h.knows)
 }
 
 // PlantGivenAlways hears no condition on what a call gives (TestWhatIsGivenWhereACallSucceeded).

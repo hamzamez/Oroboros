@@ -69,6 +69,7 @@ type Model struct {
 	CPath map[string]map[string]string
 	CName map[string]string
 
+	gives map[string]string   // a record to the form of it a program gives, or nothing (given.go)
 	told  map[string]string   // of each record of a block, why it is not told, or nothing
 	Asks  []Asked             // what clang is asked beside the layouts
 	notes map[string][]string // a module's lines on what a form of a function was left out for
@@ -86,7 +87,7 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 	m := &Model{R: NewReader(), Const: map[string][]Row{}, Value: map[string]string{}, Hand: hand, fd: map[string]*Decl{}, packs: map[string][2]int{}, mod: map[string]string{}, differs: map[string]bool{}, ptrs: map[string]bool{},
 		named: map[string]string{}, layouts: map[string]*rlayout{}, recs: map[string]*recSet{}, inUse: map[string]bool{}, claims: map[string][]Claim{}, Used: map[string]bool{},
 		sets: map[string]map[string]string{}, uses: map[string]map[string]bool{}, fns: map[string][]string{}, left: map[string]map[string]string{}, ok: map[string][]string{}, alln: map[string]map[string]bool{}}
-	m.told, m.notes = map[string]string{}, map[string][]string{}
+	m.told, m.notes, m.gives = map[string]string{}, map[string][]string{}, map[string]string{}
 	m.coms, m.head = map[string]Row{}, map[string]string{}
 	m.CPath, m.CName, m.home = map[string]map[string]string{}, map[string]string{}, map[string]string{}
 	for mod, h := range hand {
@@ -604,7 +605,7 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 				addrs = true
 			}
 		case cFunc:
-			addrs = true
+			addrs = addrs || !m.none(tag, f.Name)
 		case cRec:
 			a, b := m.pointers(k.Tag, deep+1)
 			strs, addrs = strs || a, addrs || b
@@ -885,6 +886,15 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				given(set, "0")
 				continue
 			}
+			if mode == giveMode {
+				if m.address(c.Tag, f.Name) {
+					out("it holds an address")
+				}
+				if t := m.countOf(c, rc, f); t != "" {
+					given(set, "len("+binder(t)+")")
+					continue
+				}
+			}
 			add(set)
 		case cHandle:
 			add("Option(" + m.ref(c.Mod, k.Mod, k.Name) + ")")
@@ -898,6 +908,14 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				out("its field %s is a struct of no name", f.Name)
 			}
 			r := m.record(k)
+			if mode == giveMode && r.why == "" && r.mode == "out" {
+				n := m.given(k)
+				if n == "" {
+					out("its field %s holds an address", f.Name)
+				}
+				add(m.ref(c.Mod, k.Mod, n))
+				continue
+			}
 			if r.why != "" && u != nil { // a struct that is one table, an IPv6 address: the table
 				var ls []leaf
 				if l := m.layout(k.Tag); l.err == nil && !m.differs[k.Tag] && catch(func() { ls = m.leaves(c, u, l, at, mode, map[string]bool{}, path+f.Name+".") }) == "" && len(ls) == 1 && strings.HasSuffix(ls[0].text, " ∈ Array(0..255)") {
@@ -911,7 +929,7 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 			if r.why != "" {
 				out("its field %s is a %s: %s", f.Name, k.Name, r.why)
 			}
-			if r.mode != "" && r.mode != mode {
+			if r.mode != "" && r.mode != mode && mode != giveMode {
 				out("its field %s holds strings, and it holds addresses", f.Name)
 			}
 			add(m.ref(c.Mod, k.Mod, k.Name))
@@ -936,8 +954,12 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 			switch {
 			case reserved(f.Name) || slices.Contains(m.claimsOf(c.Mod+"."+c.Name, "zero"), f.Name):
 				given("ptr", "0")
-			case mode == "in" && m.isString(k, f.SAL):
+			case (mode == "in" || mode == giveMode) && m.isString(k, f.SAL):
 				add("Option(String)")
+			case mode == giveMode && k.K == cPtr && m.tableOf(c, rc, f) != "":
+				add("Array(0..255)")
+			case mode == giveMode:
+				out("it holds an address")
 			default:
 				add(m.ref(c.Mod, "basetsd", "ULONG_PTR"))
 			}

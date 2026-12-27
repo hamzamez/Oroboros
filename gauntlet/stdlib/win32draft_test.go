@@ -229,6 +229,11 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"icmpapi", "IcmpSendEcho_RequestOptions", "&RequestOptions", gone, "ipexport.IP_OPTION_INFORMATION", "", ""}, // an address where nothing lies is NULL, and the record holds none
 		{"wtsapi32", "WTSEnumerateProcessesA", "hServer ∈ Option(WTSSERVER)", "hServer ∈ WTSSERVER", "wtsapi32.WTSEnumerateProcessesA sal", "", ""},
 		{"wtsapi32", "WTSEnumerateProcessesExA", "left out, Windows answers half of each name", "an address answered through a pointer", "wtsapi32.WTSEnumerateProcessesExA left", "", ""},
+		// a record that holds a table's address is given as the table (winthirteen-2026-12-27), where a person read that the host only reads it
+		{"wincrypt", "CertCompareIntegerBlob", "pInt1 ∈ CRYPT_INTEGER_BLOB_given", "it holds an address, and a program has none to give", "wincrypt.CertCompareIntegerBlob reads", "", ""},
+		{"wincrypt", "CertComparePublicKeyInfo", "pPublicKey1 ∈ CERT_PUBLIC_KEY_INFO_given", "it holds an address, and a program has none to give", "wincrypt.CRYPT_BIT_BLOB bytes", "", ""},             // whose count no annotation says
+		{"wincrypt", "CryptVerifyMessageSignature", "pVerifyPara ∈ CRYPT_VERIFY_MESSAGE_PARA", "it holds an address, and a program has none to give", "wincrypt.CRYPT_VERIFY_MESSAGE_PARA zero", "", ""}, // its callback's address
+		{"winsock2", "WSARecvDisconnect", "lpInboundDisconnectData ∈ Option(ptr)", "", "", "", ""},                                                                                                       // _In_opt_, and written through: no row, no record
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
@@ -530,7 +535,9 @@ var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
 var handSaid = map[string]string{
 	"lo": "llVal", "hi": "pRecInfo", // a VARIANT's two words, the second a record's second address
-	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOA_within": "STARTUPINFOA", "EVENT_FILE": "struct { HANDLE hFile; }", "INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
+	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOA_within": "STARTUPINFOA", "EVENT_FILE": "struct { HANDLE hFile; }", "ONE_PIECE": "struct { const BYTE *piece; }", "ONE_LENGTH": "struct { DWORD n; }", "ONE_CERTIFICATE": "struct { PCCERT_CONTEXT c; }", "ONE_USAGE": "struct { LPSTR oid; }",
+	"CTL_USAGE_one": "CTL_USAGE", "CERT_USAGE_MATCH_one": "CERT_USAGE_MATCH", "CERT_CHAIN_PARA_one": "CERT_CHAIN_PARA", "CRYPT_SIGN_MESSAGE_PARA_one": "CRYPT_SIGN_MESSAGE_PARA", "CERT_CHAIN_POLICY_PARA_ssl": "CERT_CHAIN_POLICY_PARA", "CERT_CHAIN_POLICY_STATUS_plain": "CERT_CHAIN_POLICY_STATUS",
+	"INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
 	"WINHTTP_AUTOPROXY_OPTIONS_network": "WINHTTP_AUTOPROXY_OPTIONS", "WINHTTP_AUTOPROXY_OPTIONS_script": "WINHTTP_AUTOPROXY_OPTIONS",
 	"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
 

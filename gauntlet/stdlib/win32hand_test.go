@@ -644,6 +644,12 @@ var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSa
 
 // readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
 var readByAPerson = map[string]string{
+	"CertCreateCertificateChainEngine":    "its record holds stores, which no page says it keeps; read here for an engine that ends before they do",
+	"CertVerifyCertificateChainPolicy":    "two records that hold a `void *`, what lies there chosen by the policy asked for, which the target's are of one policy",
+	"CryptQueryObject":                    "a `const void *` that is a path or a blob by its first argument, and a store and a message it gives where they are asked for",
+	"CryptSignMessage":                    "its record holds tables of addresses, and what is signed is a table of pieces: the target's are of one",
+	"CryptVerifyDetachedMessageSignature": "what was signed is a table of pieces, the target's of one, and the signer's certificate is given",
+
 	"CreateXmlReader":                   "it answers an object of the interface its first argument names, a `void **`",
 	"DuplicateHandle":                   "a handle it writes, `_Outptr_` of an LPHANDLE, which the survey reads as an address",
 	"DnsQuery_UTF8":                     "a list it makes, which DnsFree gives back, read here record by record",

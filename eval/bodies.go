@@ -437,6 +437,30 @@ func constants(v Val) bool {
 	return false
 }
 
+// ofTheCompiler says v is made while compiling: of constants, a table by a rule over what is among them.
+func ofTheCompiler(v Val) bool {
+	switch a := v.(type) {
+	case rule:
+		return a.at == nil && ofTheCompiler(a.n) && ofTheCompiler(a.f)
+	case clo:
+		for en := a.env; en != nil; en = en.up {
+			if slices.ContainsFunc(en.vs, func(x Val) bool { return !ofTheCompiler(x) }) {
+				return false
+			}
+		}
+		return true
+	case glob:
+		return true
+	case tup:
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !ofTheCompiler(x) })
+	case rec:
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !ofTheCompiler(x) })
+	case graph:
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !ofTheCompiler(x) })
+	}
+	return allKnown(v)
+}
+
 // allKnown says v is made of constants alone.
 func allKnown(v Val) bool {
 	all := func(vs []Val) bool { return !slices.ContainsFunc(vs, func(x Val) bool { return !allKnown(x) }) }

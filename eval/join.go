@@ -2,6 +2,7 @@ package eval
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -646,13 +647,12 @@ var PlantPhiUnderConditionKept bool
 // values and leave the program to work out what is known (examples/num/ybc7289.oro: 3,462 lines on windows for the 103 of its five answers, f64text-2026-12-23). Tried once for each
 // definition it is not so of. PlantConstantCallsAreCode.
 func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
-	if !e.prog.general && e.prog.closing == nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || len(as) == 0 || e.prog.coded[f.def] || PlantConstantCallsAreCode || !ir.ClosedLoopsRun {
+	if !e.prog.general && e.prog.closing == nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || len(as) == 0 && e.prog.closing == nil || e.prog.coded[f.def] || PlantConstantCallsAreCode || !ir.ClosedLoopsRun {
 		return nil, false
 	}
-	for _, a := range as {
-		if !firstOrder(a) || !static(a) {
-			return nil, false
-		}
+	made := func(v Val) bool { return firstOrder(v) && static(v) || e.prog.closing != nil && ofTheCompiler(v) }
+	if slices.ContainsFunc(as, func(a Val) bool { return !made(a) }) {
+		return nil, false
 	}
 	was, store, stmts, cur, ran, led := *e, copyStore(e.store), len(e.cur.Stmts), e.cur, maps.Clone(e.prog.ran[e.fname]), e.prog.led.at()
 	defer func() {
@@ -684,7 +684,7 @@ func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
 	e.valued = true
 	v = e.eval(f.lam.Body, &env{as, f.env})
 	e.valued = was.valued
-	return v, e.cur == cur && !cur.closed && len(cur.Stmts) == stmts && firstOrder(v) && static(v)
+	return v, e.cur == cur && !cur.closed && len(cur.Stmts) == stmts && made(v)
 }
 
 // firstOrder is of a value with no function in it.

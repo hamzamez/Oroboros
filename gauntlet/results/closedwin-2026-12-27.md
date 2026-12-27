@@ -1,0 +1,52 @@
+# A definition's body is compiled once in a large program, on Windows too
+
+2026-12-27. [modular-research](../../docs/modular-research.md) §4, items 2 to 4, after [closed](closed-2026-12-27.md), which built it on Go and in the browser and left Windows: `who` took 21.6 s factored and 37.7 s closed, 12 of its bodies opened.
+
+An entry of 300 statements or more is now compiled so on every target. A smaller one, or one whose bodies are mostly called once, is factored by shape on Windows as it was (ADR 0214).
+
+## Why its bodies were opened
+
+Windows holds more of a program in tables than the others do, the lengths of texts among them, and each cause was one word used for two things.
+
+- **A length no run has reached was "any length".** The sets of a body's parameters are found from below, and what has not been reached yet is nothing, the bottom. It was written as every length, the top, so a body was asked to stand for all of them. It is *none* now.
+- **What a caller is decided to give can be less than what it was staged to give.** The body is asked again of the larger set, where that is a set of the word, before it is opened.
+- **An integer past the words is held in a table of digits there**, and the inference read it as a table: `sales` ended in "a compiler bug: x-int-root is given 0 in array int". A number is one however it is held.
+- **The length of a part of known length, and the bytes of a constant text, were not said** to the body they were given to.
+- **An attempt given up took the target's own helpers with it**, and the program, compiled the old way, was refused: "term.lang.release is not a primitive". It takes back its bodies alone.
+
+`who`, `devices`, `folders`, `uuid`, `spelled`, `mirror`, `entries`, `catalog` and `sales` stand by these.
+
+## Measured
+
+143 programs that compile for Windows, on a machine in use. No verdict differs. 27 of 129 compiled both ways fall back, most for having little apart; the attempt costs each 0.1 to 2 s.
+
+The 102 whose bodies stand:
+
+| | factored | once |
+|---|---|---|
+| our compile, each pair one after the other | 457 s | 275 s |
+| lines of LLVM | 615,004 | 567,297 |
+
+The text grows for some: `network` 1,653 lines to 3,180, `acl` 801 to 1,136, `du` 9,863 to 11,481. Opened bodies are the usual cause, and the main reason one is opened now is a handle: a body that answers a handle, or takes one to its end, does not say so in its inferred header.
+
+`events` hung once in the sweep, no work done in 200 s, and took 1 to 3 s in every other run. It is the stall seen before and not explained.
+
+## What failed first
+
+- Two relations added to the search, for `who`, changed nothing, and were taken out. The cause was the length above.
+- Asked again of the larger set, a body was given an integer past a word, which no body may hold (`TestABodyIsGivenNoNumberOfNoGrid`). Only sets of the word are asked again.
+
+## Paid and bought
+
+| | |
+|---|---|
+| bought | 182 s of 457 s of compile time over 102 programs; 8% of their text |
+| compile time | 0.1 to 2 s more for the 27 that fall back |
+| run time, size of the programs | owed, on a quiet machine |
+| proofs, refusals | no verdict changed over 143 programs |
+| the compiler | the factoring stays for what is small or falls back, so nothing is paid back yet |
+
+## Not built
+
+- Who owns a handle a body answers or takes, inferred as its sets are.
+- The factoring taken out: first what a small program does without it.

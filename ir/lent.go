@@ -149,12 +149,13 @@ func (n *namer) viewOf(v V, p int32) *Stmt {
 	return n.def[v]
 }
 
-// writesHeld is whether a call in f may write into an object f was given, as far as its types say: what is given a cell of an object's, and a function of the program's that has such a call.
+// writesHeld is whether a call in f may write into an object f was given, as far as its types say: what is given a cell that has an object, and a function of the program's that has such a call.
 func writesHeld(tg *emit.Target, f *Func) bool {
 	n := &namer{tg: tg, f: f}
 	holds := func(v V) bool { return n.mem(v) && !n.plain(v) }
-	found := false
+	found, zero := false, map[*Stmt]map[V]bool{}
 	f.Walk(func(r *Region) {
+		emptyCells(r, zero)
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op != OCall {
@@ -165,13 +166,16 @@ func writesHeld(tg *emit.Target, f *Func) bool {
 				if ok && p.Program {
 					found = found || p.WritesHeld && holds(a)
 				} else {
-					found = found || core.IsCell(f.Types[a]) && tg.HasMemory(core.CellElem(f.Types[a]))
+					found = found || (!zero[s][a] || PlantBodysZeroHolds) && core.IsCell(f.Types[a]) && tg.HasMemory(core.CellElem(f.Types[a]))
 				}
 			}
 		}
 	})
 	return found && slices.ContainsFunc(f.Params, holds)
 }
+
+// PlantBodysZeroHolds has an empty cell that a function gives a call hold what the function was given (TestAnEmptyCellHoldsNothing).
+var PlantBodysZeroHolds bool
 
 // PlantWindowGivenAway lets a window leave the function, or go to a call that may keep it (TestAWindowEnds).
 var PlantWindowGivenAway bool

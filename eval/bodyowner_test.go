@@ -66,18 +66,28 @@ func TestABodyAnswersNoDigits(t *testing.T) {
 	}
 }
 
-// A FUNCTION WRITES NO TABLE IT READS: what Windows restored is bytes, and a body that compares it with another table is given bytes, one the call that restored it is known to have written alone.
-func TestAFunctionWritesNoTableItReads(t *testing.T) {
-	if _, n := closedOnWindows(t, "squeeze.oro"); n != 0 {
-		t.Errorf("%d bodies went back to their calls", n)
+// standsUnless is that a program's bodies stand, none opened, and that one is with the fault.
+func standsUnless(t *testing.T, program, fault string, p *bool) {
+	t.Helper()
+	if _, n := closedOnWindows(t, program); n != 0 {
+		t.Errorf("%s: %d bodies went back to their calls", program, n)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantBodyWritesWhatItReads = true
-	_, n := closedOnWindows(t, "squeeze.oro")
-	ir.PlantBodyWritesWhatItReads = false
-	if n == 0 {
-		t.Error("PlantBodyWritesWhatItReads: no body was opened")
+	*p = true
+	defer func() { *p = false }()
+	if _, n := closedOnWindows(t, program); n == 0 {
+		t.Errorf("%s: no body of %s was opened", fault, program)
 	}
+}
+
+// A FUNCTION WRITES NO TABLE IT READS: what Windows restored is bytes, and a body that compares it with another table is given bytes, one the call that restored it is known to have written alone.
+func TestAFunctionWritesNoTableItReads(t *testing.T) {
+	standsUnless(t, "squeeze.oro", "PlantBodyWritesWhatItReads", &ir.PlantBodyWritesWhatItReads)
+}
+
+// AN EMPTY CELL HOLDS NOTHING, in a function as where it is called: the events of a log are asked of the query one at a time, each put in a cell made for it, and the query's own name is not written by that.
+func TestAnEmptyCellHoldsNothing(t *testing.T) {
+	standsUnless(t, "events.oro", "PlantBodysZeroHolds", &ir.PlantBodysZeroHolds)
 }

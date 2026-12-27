@@ -373,32 +373,40 @@ func (n *namer) meetAll(as, bs []V) {
 	}
 }
 
-// reach walks r, whose yield gives out, and whose nearest loop is l.
-func (n *namer) reach(r *Region, out []V, l *Stmt) {
-	for _, pi := range r.Pis {
-		n.flows(pi.Of, pi.V)
-	}
-	zeros := map[V]bool{} // the cells made here that no call was given
+// emptyCells puts in of the cells each call of r, no region inside it, is given that hold the zero of their set: made in r, and given to no call before.
+func emptyCells(r *Region, of map[*Stmt]map[V]bool) {
+	zeros := map[V]bool{}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
-		for _, v := range s.Res {
-			n.def[v] = s
-		}
 		switch {
 		case s.Op == OCellFresh && !PlantZeroHolds:
 			zeros[s.Res[0]] = true
 		case s.Op == OCall:
 			for _, a := range s.Args {
 				if zeros[a] {
-					if n.zero[s] == nil {
-						n.zero[s] = map[V]bool{}
+					if of[s] == nil {
+						of[s] = map[V]bool{}
 					}
-					n.zero[s][a] = true
+					of[s][a] = true
 				}
 				delete(zeros, a)
 			}
 		case s.Op != OCellGet && (len(s.Sub) > 0 || slices.ContainsFunc(s.Args, func(a V) bool { return zeros[a] })):
 			clear(zeros)
+		}
+	}
+}
+
+// reach walks r, whose yield gives out, and whose nearest loop is l.
+func (n *namer) reach(r *Region, out []V, l *Stmt) {
+	for _, pi := range r.Pis {
+		n.flows(pi.Of, pi.V)
+	}
+	emptyCells(r, n.zero)
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		for _, v := range s.Res {
+			n.def[v] = s
 		}
 		switch s.Op {
 		case OCall:

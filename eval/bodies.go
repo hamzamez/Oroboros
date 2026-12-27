@@ -1651,7 +1651,7 @@ func (p *Program) decided(open map[*body]error) {
 			under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.takes, k.holds, k.done == "")
 		})
 		if b.done == under {
-			ir.KeepBody(p.Target, b.f) // its kinds were sought again under its name
+			ir.KeepBody(p.Target, b.f, !PlantStopsAreEffects && c.answers(b)) // its kinds were sought again under its name
 			continue
 		}
 		b.done, b.sets = "", nil
@@ -1705,7 +1705,7 @@ func (p *Program) decided(open map[*body]error) {
 			if err := c.finish(b); err != nil {
 				return err
 			}
-			ir.KeepBody(p.Target, b.f)
+			ir.KeepBody(p.Target, b.f, !PlantStopsAreEffects && c.answers(b))
 			return nil
 		}()
 		trace("closed: %s was decided in %v, %v", b.name, time.Since(at).Round(time.Millisecond), err == nil)
@@ -1732,6 +1732,9 @@ var PlantAnswersHostSetUnsaid bool
 
 // PlantUncalledStays decides a body that nobody calls once the kinds are known, of kinds nobody gives it (TestABodyNobodyCallsIsLeftOut).
 var PlantUncalledStays bool
+
+// PlantStopsAreEffects has a body do what its finished text does, a stop where a text would be too long among it: no claim could then speak of it (TestAClaimSpeaksOfAFunctionThatMakesTexts).
+var PlantStopsAreEffects bool
 
 // soughtAtOnce is of how many statements a body is asked what it relates as soon as it is decided: that is milliseconds, and its caller, asked twice, is the whole of a program (`freq`: 14 s).
 const soughtAtOnce = 100

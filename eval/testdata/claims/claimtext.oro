@@ -1,0 +1,25 @@
+// a function that makes a text to look at it, spoken of by a claim
+use io
+use time
+fn ends?(t ∈ Array(String), sep ∈ String) (Bool) {
+    m = len(t)
+    m > 0 && loop i = 0 {
+        i >= m -> true
+        else -> {
+            b = utf8_encode(t[i] ++ sep)
+            if len(b) > 1 && b[0] != 46 { again(i + 1) } else { false }
+        }
+    }
+}
+fn joined(t ∈ Array(String), sep ∈ String) (String) where ends?(t, sep) {
+    loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ t[i] ++ sep) }
+}
+fn said(t ∈ Array(String), more ∈ Nat) (String) {
+    p = alloc(array { t[i] ++ "." : i ∈ 0..len(t) - 1 })
+    if ends?(p, ",") { joined(p, ",") } else { if more > 1 { "blank" } else { "none" } }
+}
+export fn main() {
+    old = time.unix() < 0
+    io.print_line(said(alloc(array { if old { "a" } else { "b" }, "c" }), if old { 0 } else { 5 }))
+    io.print_line(said(alloc(array { if old { "a" } else { "" } }), if old { 0 } else { 1 }))
+}

@@ -298,6 +298,9 @@ func emptyText(d *Stmt) bool {
 // PlantAnsweredTextsUnowned reads a text a call answers as nobody's, as before: every text K(ℕ*)'s render answered was kept (TestARenderedTextIsFreed).
 var PlantAnsweredTextsUnowned bool
 
+// PlantMadeAskedLate asks what a function answers of its finished text, as before: a text that grew in place was given back by nobody (TestAGrownTextAnsweredIsGivenBack).
+var PlantMadeAskedLate bool
+
 // answersMade says of each of f's results that f makes it on every path: at each answer, a value born in f, or a join of such values. A function's own text is no birth where it may be a literal,
 // a parameter or a read, and the caller then owns nothing it is answered (the frame rule's half for texts).
 func answersMade(tg *emit.Target, f *Func) []bool {

@@ -255,12 +255,13 @@ func JoinSets(tg *emit.Target, was, now string, n int) (string, bool) {
 	return strings.TrimSuffix(k, "int") + strings.Join(a, " "), grew
 }
 
-// KeepBody makes f, completed, a function of the program its callers call.
-func KeepBody(tg *emit.Target, f *Func) {
+// KeepBody makes f, completed, a function of the program its callers call; answers says that as it was written it does nothing but answer: a text joined to another stops where it would be too long for any, and a
+// table is asked of the heap, and neither is what the function does.
+func KeepBody(tg *emit.Target, f *Func, answers bool) {
 	calleeMu.Lock()
 	regOf(tg).callees[calleeKey{f.Name, false}] = f
 	calleeMu.Unlock()
-	f.pure = funcPure(tg, f) // two calls of it at one argument are one value, which a claim says again by a call
+	f.pure = answers && endlessAt(tg, f) == "" || funcPure(tg, f) // two calls of it at one argument are one value, which a claim says again by a call
 	registerProgramFunc(tg, f)
 }
 

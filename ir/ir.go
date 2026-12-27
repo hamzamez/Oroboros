@@ -362,8 +362,9 @@ type Region struct {
 
 // Func is one exported definition.
 type Func struct {
-	unasked bool // typed by what makes its values and not by what they are used as (Kinds)
-	onRung  bool // it holds an integer past every word (selectBig)
+	unasked bool   // typed by what makes its values and not by what they are used as (Kinds)
+	onRung  bool   // it holds an integer past every word (selectBig)
+	made    []bool // which of its results it makes on every path, asked where its releases are placed (modes.go's answersMade)
 	Name    string
 	Params  []V
 	// ParamNames are its parameters' names in the program, for a refusal's `known:` (known.go); in memory only

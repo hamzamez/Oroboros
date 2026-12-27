@@ -279,3 +279,34 @@ export fn main() {
 		}
 	}
 }
+
+// A TEXT A FUNCTION GREW AND ANSWERED IS ITS CALLER'S TO GIVE BACK, whether it is read there or printed. What a function makes was asked of its finished text, where one that grew in place begins in a region
+// asked of the heap by the allocator's own calls and is no birth to be seen: 400 texts of 60,000 letters stayed until the program ended (closedwin-2026-12-27).
+func TestAGrownTextAnsweredIsGivenBack(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+use windows/heapapi
+use windows/psapi
+use windows/processthreadsapi
+fn row(n ∈ 0..20000, w ∈ String) (String) { loop i = 0, s = "" { i == n -> s; else -> again(i + 1, s ++ w) } }
+export fn main() {
+    one = if time.unix() < 0 { 0 } else { 1 }
+    loop k = 0 { k == 400 -> (); else -> { if len(utf8_encode(row(20000 * one, "abc"))) != 60000 { io.print_line("no") } else { () }; again(k + 1) } }
+    loop k = 0 { k == 3 -> (); else -> { io.print_line(row(k * one, "ab") ++ "|"); again(k + 1) } }
+    io.print_line(if heapapi.HeapValidate(heapapi.GetProcessHeap(), 0, 'none) != 0 { "whole" } else { "broken" })
+    (c, r) = psapi.K32GetProcessMemoryInfo_ex(processthreadsapi.GetCurrentProcess())
+    io.print_line(if r != 0 && c.PeakWorkingSetSize < 20000000 { "given back" } else { "kept" })
+}
+`
+	const want = "| ab| abab| whole given back"
+	answersOn(t, src, want, "windows")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantMadeAskedLate = true
+	defer func() { ir.PlantMadeAskedLate = false }()
+	if got, _ := answeredOn(t, src, want, "windows"); !strings.Contains(got, "kept") {
+		t.Errorf("PlantMadeAskedLate: the texts are given back all the same: %.200s", got)
+	}
+}

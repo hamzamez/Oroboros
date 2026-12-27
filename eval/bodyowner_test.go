@@ -12,8 +12,11 @@ import (
 // closedOnWindows compiles a program of the corpus for Windows, and is its IR and how many of its bodies went back to their calls.
 func closedOnWindows(t *testing.T, program string) (text string, opened int) {
 	t.Helper()
+	if !strings.Contains(program, "/") {
+		program = "../examples/win/" + program
+	}
 	was, fell := eval.Bodies.Opened.Get(), eval.Bodies.Fell.Get()
-	units, err := compileWith("windows", "../examples/win/"+program, "", "gen", false, nil)
+	units, err := compileWith("windows", program, "", "gen", false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,4 +93,32 @@ func TestAFunctionWritesNoTableItReads(t *testing.T) {
 // AN EMPTY CELL HOLDS NOTHING, in a function as where it is called: the events of a log are asked of the query one at a time, each put in a cell made for it, and the query's own name is not written by that.
 func TestAnEmptyCellHoldsNothing(t *testing.T) {
 	standsUnless(t, "events.oro", "PlantBodysZeroHolds", &ir.PlantBodysZeroHolds)
+}
+
+// A CLAIM SPEAKS OF A FUNCTION THAT MAKES TEXTS: what it makes them of asks the heap and stops where a text would be too long for any, and neither is what the function does. Taken for that, a call of it did
+// something, and `expenses`, whose `join` asks `fits` of what it is given, had both opened.
+func TestAClaimSpeaksOfAFunctionThatMakesTexts(t *testing.T) {
+	was := eval.CloseFrom
+	eval.CloseFrom = 1
+	defer func() { eval.CloseFrom = was }()
+	says := func() bool {
+		text, _ := closedOnWindows(t, "testdata/claims/claimtext.oro")
+		i := strings.Index(text, "(func gen-ends?")
+		if i < 0 {
+			t.Fatal("ends? is no body")
+		}
+		head, _, _ := strings.Cut(text[i:], "\n")
+		return strings.Contains(head, "(pure)")
+	}
+	if !says() {
+		t.Error("ends? is said to do more than answer")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantStopsAreEffects = true
+	defer func() { eval.PlantStopsAreEffects = false }()
+	if says() {
+		t.Error("PlantStopsAreEffects: ends? only answers all the same")
+	}
 }

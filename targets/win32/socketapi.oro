@@ -3,5 +3,5 @@
 module windows/socketapi {
     use windows/minwindef
     use windows/winnt
-    pub fn SetSocketMediaStreamingMode(value ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetSocketMediaStreamingMode stdcall lib "windows.networking" }
+    pub fn SetSocketMediaStreamingMode(value ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetSocketMediaStreamingMode stdcall lib "windows.networking.dll" }
 }

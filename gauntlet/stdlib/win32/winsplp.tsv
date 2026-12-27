@@ -3,7 +3,7 @@ fn	GetJobAttributesEx	dll=spoolss x86=24	BOOL GetJobAttributesEx(_In_ LPWSTR pPr
 fn	CreatePrinterIC	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	HANDLE CreatePrinterIC(_In_ HANDLE hPrinter, _In_opt_ LPDEVMODEW pDevMode)
 fn	PlayGdiScriptOnPrinterIC	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL PlayGdiScriptOnPrinterIC(_In_ HANDLE hPrinterIC, _In_reads_bytes_(cIn) LPBYTE pIn, _In_ DWORD cIn, _Out_writes_bytes_(cOut) LPBYTE pOut, _In_ DWORD cOut, _In_ DWORD ul)
 fn	DeletePrinterIC	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL DeletePrinterIC(_In_ HANDLE hPrinterIC)
-fn	DevQueryPrint	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL DevQueryPrint(_In_ HANDLE hPrinter, _In_ LPDEVMODE pDevMode, _Out_ DWORD *pResID)
+fn	DevQueryPrint	dll=winspool.drv x86=12	BOOL DevQueryPrint(_In_ HANDLE hPrinter, _In_ LPDEVMODE pDevMode, _Out_ DWORD *pResID)
 fn	RevertToPrinterSelf	dll=spoolss x86=0	HANDLE RevertToPrinterSelf(void)
 fn	ImpersonatePrinterClient	dll=spoolss x86=4	BOOL ImpersonatePrinterClient(_In_ HANDLE hToken)
 fn	ReplyPrinterChangeNotification	dll=spoolss x86=16	BOOL ReplyPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwChangeFlags, _Out_opt_ PDWORD pdwResult, _In_opt_ PVOID pPrinterNotifyInfo)

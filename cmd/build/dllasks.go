@@ -42,12 +42,12 @@ func asksDLLs(tg *emit.Target, code, out string) error {
 	for _, d := range defs {
 		path := ""
 		for _, dir := range dirs {
-			if p := filepath.Join(dir, d.DLL+".dll"); fileThere(p) {
+			if p := filepath.Join(dir, emit.DLLFile(d.DLL)); fileThere(p) {
 				path = p
 				break
 			}
 		}
-		if path == "" || fileThere(filepath.Join(os.Getenv("SystemRoot"), "System32", d.DLL+".dll")) {
+		if path == "" || fileThere(filepath.Join(os.Getenv("SystemRoot"), "System32", emit.DLLFile(d.DLL))) {
 			continue
 		}
 		has, machine, err := dllExports(path)
@@ -71,7 +71,7 @@ func asksDLLs(tg *emit.Target, code, out string) error {
 					near = ", and has " + h
 				}
 			}
-			return fmt.Errorf("%s.dll has no function %s%s: Windows would not start the program (%s)", d.DLL, name, near, path)
+			return fmt.Errorf("%s has no function %s%s: Windows would not start the program (%s)", emit.DLLFile(d.DLL), name, near, path)
 		}
 	}
 	return nil

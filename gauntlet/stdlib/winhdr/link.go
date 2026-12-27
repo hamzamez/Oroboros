@@ -262,6 +262,14 @@ func (lk *Linkage) Resolve(name string) (lib, why string) {
 	return "", "none"
 }
 
+// libOf is a DLL's file as a declaration's `lib` writes it: without its .dll, which the loader adds to a name with no extension, and whole where it has a dot of its own (emit.DLLFile).
+func libOf(file string) string {
+	if stem, ok := strings.CutSuffix(file, ".dll"); ok && !strings.Contains(stem, ".") {
+		return stem
+	}
+	return file
+}
+
 // DLLOf is the DLL that has the function, without its `.dll`, or why none can be named. It is Resolve's answer said as a declaration says it (ADR 0169): the
 // DLL and not the library, which are not always one name (winspool.lib is winspool.drv's), and an API set's contract where nothing else has the function, which
 // the loader resolves as it does a DLL.
@@ -304,11 +312,7 @@ func (lk *Linkage) DLLOf(name string) (dll, why string) {
 	case len(ds) > 1:
 		return "", "it is in several DLLs, " + strings.Join(ds, " and ")
 	}
-	d, ok := strings.CutSuffix(ds[0], ".dll")
-	if !ok {
-		return "", "it is in " + ds[0] + ", and a library's name ends in .dll (ADR 0169)"
-	}
-	return d, ""
+	return libOf(ds[0]), ""
 }
 
 // dllExports are the names a DLL exports, read off its export table; none where it cannot be read.

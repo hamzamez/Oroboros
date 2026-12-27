@@ -1,0 +1,39 @@
+// prnasnot.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/prnasnot.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/prnasnot {
+    use windows/guiddef
+    use windows/winnt
+    pub set PrintAsyncNotifyConversationStyle = -2^31..2^31-1
+    pub set PrintAsyncNotifyUserFilter = -2^31..2^31-1
+    pub fn UnRegisterForPrintAsyncNotifications(a1 ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call UnRegisterForPrintAsyncNotifications stdcall lib "winspool.drv" }
+    pub kPerUser = 0
+    pub kAllUsers = 1
+    pub kBiDirectional = 0
+    pub kUniDirectional = 1
+    pub CHANNEL_CLOSED_BY_SERVER = 1
+    pub CHANNEL_CLOSED_BY_ANOTHER_LISTENER = 2
+    pub CHANNEL_CLOSED_BY_SAME_LISTENER = 3
+    pub CHANNEL_RELEASED_BY_LISTENER = 4
+    pub UNIRECTIONAL_NOTIFICATION_LOST = 5
+    pub ASYNC_NOTIFICATION_FAILURE = 6
+    pub NO_LISTENERS = 7
+    pub CHANNEL_ALREADY_CLOSED = 8
+    pub CHANNEL_ALREADY_OPENED = 9
+    pub CHANNEL_WAITING_FOR_CLIENT_NOTIFICATION = 10
+    pub CHANNEL_NOT_OPENED = 11
+    pub ASYNC_CALL_ALREADY_PARKED = 12
+    pub NOT_REGISTERED = 13
+    pub ALREADY_UNREGISTERED = 14
+    pub ALREADY_REGISTERED = 15
+    pub CHANNEL_ACQUIRED = 16
+    pub ASYNC_CALL_IN_PROGRESS = 17
+    pub MAX_NOTIFICATION_SIZE_EXCEEDED = 18
+    pub INTERNAL_NOTIFICATION_QUEUE_IS_FULL = 19
+    pub INVALID_NOTIFICATION_TYPE = 20
+    pub MAX_REGISTRATION_COUNT_EXCEEDED = 21
+    pub MAX_CHANNEL_COUNT_EXCEEDED = 22
+    pub LOCAL_ONLY_REGISTRATION = 23
+    pub REMOTE_ONLY_REGISTRATION = 24
+}
+// left out, a COM interface: RegisterForPrintAsyncNotifications
+// left out, an address answered through a pointer: CreatePrintAsyncNotifyChannel

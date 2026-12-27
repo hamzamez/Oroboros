@@ -429,9 +429,9 @@ var published = map[string][]string{
 		// 166 fewer, a pointer no longer a program's value, as an argument or a result
 		// (finding 213, noaddress-2026-12-01); the SDK of hostpin-2026-12-01, and `far`, which meant nothing
 		// the structs of the headers drafted off the SDK's metadata, 921 more; a buffer of MAX_PATH and a struct beside its size, read of the annotations (2026-12-24); the structs of the third round, 63 more (winthree-2026-12-24); of the fourth's and C's floats in layouts, 70 more (winfour, float-2026-12-24); gdi32's UTF-16 records, two more (wineight-2026-12-26); three written by hand, three more (winnine-2026-12-26); COM's objects, their texts and variants, 55 more (interfaces-2026-12-26); a certificate's context and its chain, by hand, 25 more (wintwelve-2026-12-27)
-		"callable, structs the target declares: 5592 44.9%",
+		"callable, structs the target declares: 5596 45.0%",
 		"callable, every struct the SDK defines: 6024 48.4%",
-		"CALLABLE AND IT LINKS, today's model: 4849 39.0% of the flat API",
+		"CALLABLE AND IT LINKS, today's model: 4853 39.0% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11; a variadic its array since jvmthrows-2026-12-11
 		"4508 public types",

@@ -159,7 +159,7 @@ func (d *decl) read() {
 	x := d.m.fd[d.row.symbol()]
 	no := d.row.Facts["no"]
 	if ds, ok := strings.CutPrefix(no, "it is in several DLLs, "); ok { // a person says which, by its page
-		if a, ok := d.m.claim(d.mod+"."+d.row.Name, "dll"); ok && slices.Contains(strings.Split(ds, " and "), a+".dll") {
+		if a, ok := d.m.claim(d.mod+"."+d.row.Name, "dll"); ok && slices.ContainsFunc(strings.Split(ds, " and "), func(f string) bool { return libOf(f) == a }) {
 			no = ""
 		}
 	}

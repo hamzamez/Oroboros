@@ -13,6 +13,7 @@ module windows/winsplp {
     pub set UI_TYPE = -2^31..2^31-1
     pub fn GetJobAttributes(pPrinterName ∈ Array(0..255), pDevmode ∈ wingdi.DEVMODEW) (pAttributeInfo ∈ winddiui.ATTRIBUTE_INFO_3, r ∈ minwindef.BOOL) where len(pPrinterName) >= 2 && len(pPrinterName) % 2 == 0 && pPrinterName[len(pPrinterName)-1] == 0 && pPrinterName[len(pPrinterName)-2] == 0 ensure pPrinterName' == pPrinterName { host expr call GetJobAttributes(pPrinterName, &pDevmode, &pAttributeInfo) lib "spoolss" }
     pub fn GetJobAttributesEx(pPrinterName ∈ Array(0..255), pDevmode ∈ wingdi.DEVMODEW, dwLevel ∈ minwindef.DWORD, pAttributeInfo ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pPrinterName) >= 2 && len(pPrinterName) % 2 == 0 && pPrinterName[len(pPrinterName)-1] == 0 && pPrinterName[len(pPrinterName)-2] == 0 && len(pAttributeInfo) <= 2^32-1 ensure pPrinterName' == pPrinterName { host expr call GetJobAttributesEx(pPrinterName, &pDevmode, dwLevel, pAttributeInfo, len(pAttributeInfo), dwFlags) lib "spoolss" }
+    pub fn DevQueryPrint(hPrinter ∈ winnt.HANDLE, pDevMode ∈ wingdi.DEVMODEA) (pResID ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call DevQueryPrint(hPrinter, &pDevMode, &pResID) lib "winspool.drv" }
     pub fn RevertToPrinterSelf() (r ∈ Option(winnt.HANDLE)) { host expr call RevertToPrinterSelf lib "spoolss" niche NULL }
     pub fn ImpersonatePrinterClient(hToken ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ImpersonatePrinterClient lib "spoolss" }
     pub fn ReplyPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, fdwChangeFlags ∈ minwindef.DWORD, pPrinterNotifyInfo ∈ Option(ptr)) (pdwResult ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ReplyPrinterChangeNotification(hPrinter, fdwChangeFlags, &pdwResult, pPrinterNotifyInfo) lib "spoolss" }
@@ -67,4 +68,3 @@ module windows/winsplp {
 // left out, bytes, and the header does not say how many: GenerateCopyFilePaths
 // left out, it answers an address: RouterAllocBidiMem, RouterAllocBidiResponseContainer, RouterAllocPrinterNotifyInfo
 // left out, it is in several DLLs, spoolss.dll and winspool.drv: CreatePrinterIC, DeletePrinterIC, PlayGdiScriptOnPrinterIC
-// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DevQueryPrint

@@ -120,3 +120,9 @@ The survey's model counts a pointer to a declared struct callable already, so wh
 - `CertFindExtension`, `CertGetIntendedKeyUsage`, `CertVerifyTimeValidity`: they take a record inside a certificate's context, whose address a program does not hold.
 - `WTHelperProvDataFromStateData` and its like, 25 products: they answer addresses inside `WinVerifyTrust`'s state.
 - A signature's time stamp, a second signer, a certificate's chain in what `sealed` writes, and whether one was revoked, which would go to the network.
+
+## After it: a library whose file is no `.dll`
+
+The first of the walls was one rule, that a library's file is its name and `.dll`. Windows' loader has its own: `.dll` is added to a name that has no extension. A `lib` is now read so (`emit.DLLFile`), said in one place where five wrote it. `winspool.drv` is the printers', `bthprops.cpl` Bluetooth's windows, and `windows.networking`, the one declared name with a dot, is written whole. A program that calls `ClosePrinter` is built and run on both triples, and its import is `winspool.drv`'s (`TestALibrarysFileIsNamed`, with the fault that adds `.dll` to every name).
+
+7,887 functions are drafted, 67 more. Clang agrees with each, and each is held to its evidence. What ends a printer's handle is not said yet, so a program that forgets `ClosePrinter` is accepted until a person reads its page.

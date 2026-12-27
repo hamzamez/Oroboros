@@ -1,11 +1,11 @@
-fn	MatchEnumTag	x86=20 no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall MatchEnumTag(IN HANDLE hModule, IN LPCWSTR pwcArg, IN DWORD dwNumArg, IN const TOKEN_VALUE *pEnumTable, OUT PDWORD pdwValue)
-fn	MatchToken	x86=8 no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall MatchToken(IN LPCWSTR pwszUserToken, IN LPCWSTR pwszCmdToken)
-fn	PreprocessCommand	x86=36 no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall PreprocessCommand(_In_opt_ HANDLE hModule, _Inout_updates_(dwArgCount) LPWSTR *ppwcArguments, _In_ DWORD dwCurrentIndex, _In_ DWORD dwArgCount, _Inout_updates_opt_(dwTagCount) TAG_TYPE *pttTags, _In_ DWORD dwTagCount, _In_ DWORD dwMinArgs, _In_ DWORD dwMaxArgs, _Out_writes_opt_(dwArgCount - dwCurrentIndex) DWORD *pdwTagType)
-fn	PrintError	x86=c no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD PrintError(IN HANDLE hModule, OPTIONAL IN DWORD dwErrId, ...)
-fn	PrintMessageFromModule	x86=c no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD PrintMessageFromModule(IN HANDLE hModule, IN DWORD dwMsgId, ...)
-fn	PrintMessage	x86=c no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD PrintMessage(IN LPCWSTR pwszFormat, ...)
-fn	RegisterContext	x86=4 no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall RegisterContext(IN const NS_CONTEXT_ATTRIBUTES *pChildContext)
-fn	RegisterHelper	x86=8 no=it is in netsh.exe, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall RegisterHelper(IN const GUID *pguidParentContext, IN const NS_HELPER_ATTRIBUTES *pfnRegisterSubContext)
+fn	MatchEnumTag	dll=netsh.exe x86=20	DWORD __stdcall MatchEnumTag(IN HANDLE hModule, IN LPCWSTR pwcArg, IN DWORD dwNumArg, IN const TOKEN_VALUE *pEnumTable, OUT PDWORD pdwValue)
+fn	MatchToken	dll=netsh.exe x86=8	BOOL __stdcall MatchToken(IN LPCWSTR pwszUserToken, IN LPCWSTR pwszCmdToken)
+fn	PreprocessCommand	dll=netsh.exe x86=36	DWORD __stdcall PreprocessCommand(_In_opt_ HANDLE hModule, _Inout_updates_(dwArgCount) LPWSTR *ppwcArguments, _In_ DWORD dwCurrentIndex, _In_ DWORD dwArgCount, _Inout_updates_opt_(dwTagCount) TAG_TYPE *pttTags, _In_ DWORD dwTagCount, _In_ DWORD dwMinArgs, _In_ DWORD dwMaxArgs, _Out_writes_opt_(dwArgCount - dwCurrentIndex) DWORD *pdwTagType)
+fn	PrintError	dll=netsh.exe x86=c	DWORD PrintError(IN HANDLE hModule, OPTIONAL IN DWORD dwErrId, ...)
+fn	PrintMessageFromModule	dll=netsh.exe x86=c	DWORD PrintMessageFromModule(IN HANDLE hModule, IN DWORD dwMsgId, ...)
+fn	PrintMessage	dll=netsh.exe x86=c	DWORD PrintMessage(IN LPCWSTR pwszFormat, ...)
+fn	RegisterContext	dll=netsh.exe x86=4	DWORD __stdcall RegisterContext(IN const NS_CONTEXT_ATTRIBUTES *pChildContext)
+fn	RegisterHelper	dll=netsh.exe x86=8	DWORD __stdcall RegisterHelper(IN const GUID *pguidParentContext, IN const NS_HELPER_ATTRIBUTES *pfnRegisterSubContext)
 type	TOKEN_VALUE,PTOKEN_VALUE		typedef struct _TOKEN_VALUE { LPCWSTR pwszToken; DWORD dwValue; } TOKEN_VALUE, *PTOKEN_VALUE
 type	NS_CONTEXT_COMMIT_FN		typedef DWORD(__stdcall NS_CONTEXT_COMMIT_FN)(IN DWORD dwAction)
 type	PNS_CONTEXT_COMMIT_FN		typedef NS_CONTEXT_COMMIT_FN *PNS_CONTEXT_COMMIT_FN
@@ -27,3 +27,52 @@ type	CMD_ENTRY,PCMD_ENTRY		typedef struct _CMD_ENTRY { LPCWSTR pwszCmdToken; PFN
 type	CMD_GROUP_ENTRY,PCMD_GROUP_ENTRY		typedef struct _CMD_GROUP_ENTRY { LPCWSTR pwszCmdGroupToken; DWORD dwShortCmdHelpToken; ULONG ulCmdGroupSize; DWORD dwFlags; PCMD_ENTRY pCmdGroup; PNS_OSVERSIONCHECK pOsVersionCheck; } CMD_GROUP_ENTRY, *PCMD_GROUP_ENTRY
 type	NS_CONTEXT_ATTRIBUTES,PNS_CONTEXT_ATTRIBUTES		typedef struct _NS_CONTEXT_ATTRIBUTES { union { struct { DWORD dwVersion; DWORD dwReserved; }; ULONGLONG _ullAlign; }; LPWSTR pwszContext; GUID guidHelper; DWORD dwFlags; ULONG ulPriority; ULONG ulNumTopCmds; struct _CMD_ENTRY(*pTopCmds)[]; ULONG ulNumGroups; struct _CMD_GROUP_ENTRY(*pCmdGroups)[]; PNS_CONTEXT_COMMIT_FN pfnCommitFn; PNS_CONTEXT_DUMP_FN pfnDumpFn; PNS_CONTEXT_CONNECT_FN pfnConnectFn; PVOID pReserved; PNS_OSVERSIONCHECK pfnOsVersionCheck; } NS_CONTEXT_ATTRIBUTES, *PNS_CONTEXT_ATTRIBUTES
 type	TAG_TYPE,PTAG_TYPE		typedef struct _TAG_TYPE { LPCWSTR pwszTag; DWORD dwRequired; BOOL bPresent; } TAG_TYPE, *PTAG_TYPE
+const	NETSH_ERROR_BASE	15000
+const	ERROR_NO_ENTRIES	15000
+const	ERROR_INVALID_SYNTAX	15001
+const	ERROR_PROTOCOL_NOT_IN_TRANSPORT	15002
+const	ERROR_NO_CHANGE	15003
+const	ERROR_CMD_NOT_FOUND	15004
+const	ERROR_ENTRY_PT_NOT_FOUND	15005
+const	ERROR_DLL_LOAD_FAILED	15006
+const	ERROR_INIT_DISPLAY	15007
+const	ERROR_TAG_ALREADY_PRESENT	15008
+const	ERROR_INVALID_OPTION_TAG	15009
+const	ERROR_NO_TAG	15010
+const	ERROR_MISSING_OPTION	15011
+const	ERROR_TRANSPORT_NOT_PRESENT	15012
+const	ERROR_SHOW_USAGE	15013
+const	ERROR_INVALID_OPTION_VALUE	15014
+const	ERROR_OKAY	15015
+const	ERROR_CONTINUE_IN_PARENT_CONTEXT	15016
+const	ERROR_SUPPRESS_OUTPUT	15017
+const	ERROR_HELPER_ALREADY_REGISTERED	15018
+const	ERROR_CONTEXT_ALREADY_REGISTERED	15019
+const	ERROR_PARSING_FAILURE	15020
+const	NETSH_ERROR_END	15019
+const	MAX_NAME_LEN	48
+const	NETSH_VERSION_50	20480
+const	NETSH_MAX_TOKEN_LENGTH	64
+const	NETSH_MAX_CMD_TOKEN_LENGTH	128
+const	DEFAULT_CONTEXT_PRIORITY	100
+const	CMD_FLAG_PRIVATE	1
+const	CMD_FLAG_INTERACTIVE	2
+const	CMD_FLAG_LOCAL	8
+const	CMD_FLAG_ONLINE	16
+const	CMD_FLAG_HIDDEN	32
+const	CMD_FLAG_LIMIT_MASK	65535
+const	CMD_FLAG_PRIORITY	-2147483648
+const	NS_REQ_ZERO	0
+const	NS_REQ_PRESENT	1
+const	NS_REQ_ALLOW_MULTIPLE	2
+const	NS_REQ_ONE_OR_MORE	3
+const	NS_EVENT_LOOP	65536
+const	NS_EVENT_LAST_N	1
+const	NS_EVENT_LAST_SECS	2
+const	NS_EVENT_FROM_N	4
+const	NS_EVENT_FROM_START	8
+const	NETSH_COMMIT	0
+const	NETSH_UNCOMMIT	1
+const	NETSH_FLUSH	2
+const	NETSH_COMMIT_STATE	3
+const	NETSH_SAVE	4

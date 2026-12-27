@@ -446,7 +446,7 @@ func (lk *Linkage) Overruled(path string) error {
 	for s, bs := range lk.Bind {
 		have := map[string]bool{}
 		for _, b := range bs {
-			have[strings.TrimSuffix(b.DLL, ".dll")] = true
+			have[libOf(b.DLL)] = true
 		}
 		if len(have) < 2 {
 			continue
@@ -462,7 +462,7 @@ func (lk *Linkage) Overruled(path string) error {
 		}
 		var keep []Binding
 		for _, b := range bs {
-			if !out[strings.TrimSuffix(b.DLL, ".dll")] {
+			if !out[libOf(b.DLL)] {
 				keep = append(keep, b)
 			}
 		}

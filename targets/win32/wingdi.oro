@@ -322,6 +322,9 @@ module windows/wingdi {
     pub fn DeleteMetaFile(hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) { host expr call DeleteMetaFile stdcall lib "gdi32" }
     pub fn DescribePixelFormat(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(ppfd) <= 2^32-1 ensure hdc' ↦ _ { host expr call DescribePixelFormat(hdc, iPixelFormat, len(ppfd), ppfd) stdcall lib "gdi32" }
     pub fn DescribePixelFormat_null(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, nBytes ∈ minwindef.UINT) (r ∈ minwindef.INT) where nBytes == 0 ensure hdc' ↦ _ { host expr call DescribePixelFormat(hdc, iPixelFormat, nBytes, NULL) stdcall lib "gdi32" }
+    pub fn DeviceCapabilitiesA(pDevice ∈ String, pPort ∈ String, fwCapability ∈ minwindef.WORD, pOutput ∈ Option(ptr), pDevMode ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pDevice) && nulfree(pPort) { host expr call DeviceCapabilitiesA stdcall lib "winspool.drv" }
+    pub fn DeviceCapabilitiesA_null(pDevice ∈ String, fwCapability ∈ minwindef.WORD, pOutput ∈ Option(ptr), pDevMode ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pDevice) { host expr call DeviceCapabilitiesA(pDevice, NULL, fwCapability, pOutput, pDevMode) stdcall lib "winspool.drv" }
+    pub fn DeviceCapabilitiesA_pDevMode(pDevice ∈ String, pPort ∈ String, fwCapability ∈ minwindef.WORD, pOutput ∈ Option(ptr), pDevMode ∈ DEVMODEA) (r ∈ minwindef.INT) where nulfree(pDevice) && nulfree(pPort) { host expr call DeviceCapabilitiesA(pDevice, pPort, fwCapability, pOutput, &pDevMode) stdcall lib "winspool.drv" }
     pub fn DrawEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpIn ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpIn) <= 2^31-1 ensure lpIn' == lpIn && hdc' ↦ _ { host expr call DrawEscape(hdc, iEscape, len(lpIn), lpIn) stdcall lib "gdi32" }
     pub fn DrawEscape_null(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjIn ∈ minwindef.INT) (r ∈ minwindef.INT) where cjIn == 0 ensure hdc' ↦ _ { host expr call DrawEscape(hdc, iEscape, cjIn, NULL) stdcall lib "gdi32" }
     pub fn EqualRgn(hrgn1 ∈ minwindef.HRGN, hrgn2 ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call EqualRgn stdcall lib "gdi32" }
@@ -2176,7 +2179,6 @@ module windows/wingdi {
 // left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA, GetCharWidthFloatW
 // left out, it answers an address: wglGetProcAddress
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontFamiliesW, EnumFontsA, EnumFontsW, EnumICMProfilesA, EnumICMProfilesW, EnumMetaFile, EnumObjects, SetAbortProc
-// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DeviceCapabilitiesA, DeviceCapabilitiesW
 // left out, its function answers nothing, and one a program lends to C answers an integer: LineDDA
 // left out, its points are as many as its counts add to, and SAL says one: CreatePolyPolygonRgn, PolyPolygon, PolyPolyline
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): wglUseFontBitmapsW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DeviceCapabilitiesW, wglUseFontBitmapsW

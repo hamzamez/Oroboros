@@ -268,12 +268,10 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		h.end(a(0), "a text's release")
 		return one(cval{b: true})
 	case "release-word":
-		if a(1).i.Sign() > 0 {
-			h.end(a(0), "a store over it")
-		}
+		h.end(a(0), "a store over it")
 		return one(cval{b: true})
 	case "release-key":
-		if k := a(0).i.Int64(); k > 0 && len(h.addrs[k-1].arr) > 0 {
+		if k := a(0).i.Int64(); k > 0 {
 			h.end(h.addrs[k-1], "its being taken out of its map")
 		}
 		return one(cval{b: true})
@@ -293,7 +291,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		t := a(0)
 		h.read(t, "the release of its words")
 		for _, e := range t.els {
-			if len(e.arr) > 0 {
+			if e.at != nil {
 				h.end(e, "its table's release")
 			}
 		}
@@ -318,7 +316,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		h.read(t, "the release of its keys")
 		for i := int64(0); i+s < int64(len(t.arr)); i += s {
 			if t.arr[i].Sign() != 0 {
-				if e := h.addrs[t.arr[i+1].Int64()-1]; len(e.arr) > 0 {
+				if e := h.addrs[t.arr[i+1].Int64()-1]; e.at != nil {
 					h.end(e, "its map's release")
 				}
 			}

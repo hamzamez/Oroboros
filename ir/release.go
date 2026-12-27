@@ -684,6 +684,10 @@ func (c *relCtx) filled() {
 						c.received[v] = true
 						continue
 					}
+					if p := c.tg.Prims.At(s.Name); s.Op == OCall && p.Program && slices.Index(s.Res, v) < len(p.Words) && p.Words[slices.Index(s.Res, v)] {
+						c.received[v] = true // its words are its own, as a message's (answerwords.go)
+						continue
+					}
 					if s.Op != OCall || storageOp(c.tg, s.Name) != textsGrow { // what it was given, moved
 						c.unknownFill[v] = true
 					}

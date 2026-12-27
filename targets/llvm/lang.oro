@@ -284,13 +284,11 @@ module lang {
     pub fn table_share(p ∈ ptr) (Bool) { shares.add(p); true }
     pub fn text_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if shares.last(t) { release(t, n, w) } else { true } }
 
-    // a word a table held: the empty one is a literal's
-    pub fn word_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if n > 0 { text_drop(t, n, w) } else { true } }
     // a key taken out of the map t, by its address
     pub fn key_drop(p ∈ Int, t ∈ Array(Int)) (Bool) {
         if p == 0 { true } else {
             b = str.utf8(str.at(llvm.pointer(p)))
-            word_drop(llvm.pointer(p), len(b), 1)
+            text_drop(llvm.pointer(p), len(b), 1)
         }
     }
 
@@ -911,14 +909,15 @@ module lang {
     }
 
     // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7): each element is a word moved into it or the empty
-    // literal it was born full of, static data, so its release is the fold over its non-empty elements releasing each
-    // word's bytes, then its own (the release pass's next statement). An owned empty word is skipped: it leaks, none is made.
+    // literal it was born full of, static data, so its release is the fold over its elements giving up each word, which
+    // asks whether it is the program's data, then its own (the release pass's next statement). An empty word is given up as
+    // any other: a text that grew by nothing has storage.
     pub fn strs_drop(t ∈ Array(String)) (Bool) {
         loop i = 0 {
             i >= len(t) -> true
             else -> {
                 b = str.utf8(t[i])
-                r = word_drop(llvm.pointer(str.address(t[i])), len(b), 1)
+                r = text_drop(llvm.pointer(str.address(t[i])), len(b), 1)
                 again(i + 1)
             }
         }

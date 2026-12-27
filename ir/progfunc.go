@@ -395,12 +395,12 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 		form = tg.CallOf(f.Name, len(f.Params))
 	}
 	pure := (f.pure || b == "llvm" && (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f))) && len(f.ResultTok) == 0
-	made := f.made
+	made, words := f.made, f.words
 	if len(made) != len(f.Results) {
-		made = answersMade(tg, f)
+		made, words = answersMade(tg, f), answersWords(tg, f)
 	}
 	q := emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
-		Pure: pure, Program: true, Made: made, Holds: holdsOf(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
+		Pure: pure, Program: true, Made: made, Words: words, Holds: holdsOf(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
 		Form: form}
 	if was := tg.Prims.At(f.Name); was.Body { // that it is a body, and what it gives its caller and takes, which no text of it says (eval/bodies.go)
 		q.Body, q.New, q.Takes, q.Holding, q.NewUnder = true, was.New, was.Takes, was.Holding, newUnder(f, was.New)

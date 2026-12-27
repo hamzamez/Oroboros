@@ -389,7 +389,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		}
 		// WHAT IT ANSWERS IS ITS OWN TO GIVE is asked here, as what it gives back itself is: written out with the allocator's own calls a text begun in a region of the heap is no birth to be seen
 		if round == 0 && !PlantMadeAskedLate {
-			f.made = answersMade(tg, f)
+			f.made, f.words = answersMade(tg, f), answersWords(tg, f)
 		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {

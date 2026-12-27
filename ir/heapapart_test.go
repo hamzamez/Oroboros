@@ -23,23 +23,27 @@ var armsAnswered = [][3]string{
 	{"String", `{ s = grown(n); if z == 0 { s ++ "." } else { s } }`, `len(utf8_encode(X))`},
 }
 
+// runApart runs one form with storage, every body apart.
+func runApart(t *testing.T, form [3]string) ownedRuns {
+	t.Helper()
+	src := `fn grown(n ∈ 0..1000) (String) { loop i = 0, s = "" { i >= n -> s; else -> again(i + 1, s ++ "ab") } }
+fn made(n ∈ 0..100) (` + form[0] + `) { z = loop j = 0 { j >= n % 3 -> j; else -> again(j + 1) }; ` + form[1] + ` }
+export fn f(n ∈ 0..9) (Int) { loop i = 0, k = 0 { i >= 4 -> k; else -> { d = ` + strings.ReplaceAll(form[2], "X", "made(n + i)") + `; again(i + 1, if d > 0 { k + 1 } else { k }) } } }
+`
+	o, err := ownedOf(t, program(t, src), [][]cval{ints(0), ints(1), ints(5)}, nil)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, src)
+	}
+	return o
+}
+
 // Each made has a loop, or it would be staged where it is called.
 //
 // WHAT A BODY COMPILED ONCE MAKES IS GIVEN BACK ONCE, AND BY ITS CALLER. The run with storage (heaprun_test.go) on a program whose definitions' bodies are apart: until now it ran programs compiled whole, and two faults of
 // storage between a body and its caller were seen only where a program was built and run (closedwin-2026-12-27).
 func TestWhatABodyApartMakesIsGivenBackOnce(t *testing.T) {
 	defer BodiesApart(BodiesApart(1))
-	run := func(form [3]string) ownedRuns {
-		src := `fn grown(n ∈ 0..1000) (String) { loop i = 0, s = "" { i >= n -> s; else -> again(i + 1, s ++ "ab") } }
-fn made(n ∈ 0..100) (` + form[0] + `) { z = loop j = 0 { j >= n % 3 -> j; else -> again(j + 1) }; ` + form[1] + ` }
-export fn f(n ∈ 0..9) (Int) { loop i = 0, k = 0 { i >= 4 -> k; else -> { d = ` + strings.ReplaceAll(form[2], "X", "made(n + i)") + `; again(i + 1, if d > 0 { k + 1 } else { k }) } } }
-`
-		o, err := ownedOf(t, program(t, src), [][]cval{ints(0), ints(1), ints(5)}, nil)
-		if err != nil {
-			t.Fatalf("%v\n%s", err, src)
-		}
-		return o
-	}
+	run := func(form [3]string) ownedRuns { return runApart(t, form) }
 	apart := 0
 	for _, form := range armsAnswered {
 		o := run(form)
@@ -56,5 +60,47 @@ export fn f(n ∈ 0..9) (Int) { loop i = 0, k = 0 { i >= 4 -> k; else -> { d = `
 	defer func() { PlantAnsweredLiteralKept = false }()
 	if o := run(armsAnswered[0]); len(o.leaks) == 0 {
 		t.Errorf("PlantAnsweredLiteralKept: nothing leaks: %d runs, %v", o.runs, o.ended)
+	}
+}
+
+// wordsAnswered are functions that answer a table of texts, and each one's use: its words its own, a literal's, both, and beside it another text, a part of it or not.
+var wordsAnswered = [][3]string{
+	{"Array(String)", `FILLw }`, `SUM`},
+	{"Array(String)", `if z == 0 { array { "a", "b" } } else { FILLw } }`, `SUM`},
+	{"Option(Array(String))", `if z == 0 { 'none } else { FILL'some(w) } }`, `case X { 'none -> 1; 'some(w) -> SUMW }`},
+	{"(String, Array(String))", `FILL(grown(3), w) }`, `{ (s, w) = X; len(utf8_encode(s)) + SUMW }`},
+	{"(String, Array(String))", `FILLt = alloc(w); (t[0], t) }`, `{ (s, w) = X; SUMW + len(utf8_encode(s)) }`},
+	{"String", `FILLt = alloc(w); t[z] ++ "." }`, `len(utf8_encode(X))`},
+}
+
+// THE WORDS OF A TABLE A FUNCTION ANSWERS ARE GIVEN BACK WITH IT (answerwords.go): its caller gave back the table and kept each word, for it saw no one put them there.
+func TestTheWordsAFunctionAnswersAreGivenBack(t *testing.T) {
+	defer BodiesApart(BodiesApart(1))
+	written := strings.NewReplacer(
+		"FILL", `{ var w := array { "" : _ ∈ 0..z }; loop i = 0 invariant 0 <= i { i > z -> (); else -> { w[i] := grown(i + n); again(i + 1) } }; `,
+		"SUMW", `loop j = 0, m = 0 invariant 0 <= j && 0 <= m { j >= len(w) || m > 2^30 -> m; else -> again(j + 1, m + len(utf8_encode(w[j]))) }`,
+		"SUM", `{ t = X; loop j = 0, m = 0 invariant 0 <= j && 0 <= m { j >= len(t) || m > 2^30 -> m; else -> again(j + 1, m + len(utf8_encode(t[j]))) } }`)
+	run := func(form [3]string) ownedRuns {
+		return runApart(t, [3]string{form[0], written.Replace(form[1]), written.Replace(form[2])})
+	}
+	for i, form := range wordsAnswered {
+		lost := i == 4 // a word answered beside its table is of two answers, and neither is said to own it: it is kept
+		if o := run(form); len(o.faults) > 0 || len(o.leaks) > 0 != lost || o.runs < 6 {
+			t.Errorf("%s %s: %d runs, ended %v, faults %v, leaks %v", form[0], form[1], o.runs, o.ended, o.faults, o.leaks)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantAnsweredWordsUnsaid = true
+	o := run(wordsAnswered[0])
+	PlantAnsweredWordsUnsaid = false
+	if len(o.leaks) == 0 {
+		t.Errorf("PlantAnsweredWordsUnsaid: nothing leaks: %d runs, %v", o.runs, o.ended)
+	}
+	PlantAnsweredWordsUnasked = true
+	defer func() { PlantAnsweredWordsUnasked = false }()
+	if o = run(wordsAnswered[4]); len(o.faults) == 0 {
+		t.Errorf("PlantAnsweredWordsUnasked: no fault: %d runs, %v, %v", o.runs, o.ended, o.leaks)
 	}
 }

@@ -116,6 +116,9 @@ func (c *relCtx) keepReceived(find func(V) V) {
 		return
 	}
 	for _, v := range sorted(c.received) {
+		if d := c.defOf[v]; d != nil && c.tg.Prims.At(d.Name).Program {
+			continue // no other has it: what may have left it is its words alone, and it is given back without them
+		}
 		if !c.strOwns[find(c.rootOf(v))] {
 			c.uses[c.rootOf(v)] = append(c.uses[c.rootOf(v)], use{at: c.def[c.rootOf(v)], kind: useEscape})
 		}

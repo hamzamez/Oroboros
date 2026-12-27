@@ -2,6 +2,7 @@ package eval_test
 
 import (
 	"github.com/hamzamez/oroboros/planted"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -157,4 +158,85 @@ type errDiffer string
 
 func (e errDiffer) Error() string {
 	return strings.TrimSpace(string(e)) + ": the printer writes other code from the text"
+}
+
+// A PROGRAM OF PROCESSES HAS ITS BODIES (closed calls, eval/bodies.go): each is a function of the file beside the entry the processes are made into, and the file is its text's print, a call of a body that does nothing but
+// answer standing where it is read. Of 465 programs ten were told apart from their texts, and two called functions their files do not have.
+func TestAProgramOfProcessesHasItsBodies(t *testing.T) {
+	was := eval.CloseFrom
+	eval.CloseFrom = 1
+	defer func() { eval.CloseFrom = was }()
+	src := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(src, []byte(`use io
+set In = 'word(String) ∪ 'stop
+set End = 'gone ∪ 'tick
+fn dashed(s ∈ String, n ∈ 1..9) (String) {
+    b = utf8_encode(s)
+    if len(b) >= 100 { s } else {
+        var t := array { 45 : _ ∈ 0..len(b) + n - 1 }
+        loop i = 0 { i >= len(b) -> (); else -> { t[i] := if b[i] > 127 { 63 } else { b[i] }; again(i + 1) } }
+        utf8_decode(t)
+    }
+}
+fn keeper(n ∈ 1..9) () receive In { loop { receive { 'word(s) -> { io.print_line(dashed(s, n) ++ dashed(s, 1) ++ "."); again() }; 'stop -> () } } }
+export fn main() () receive End { a = start(keeper(3)); watch(a, 'gone); send(a, 'word("ab")); send(a, 'word("c")); send(a, 'stop); receive { 'gone -> io.print_line(dashed("end", 2)); 'tick -> () } }
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ask := func() error {
+		t.Helper()
+		us, err := compileWith("go", src, "", "gen", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var funcs []*ir.Func
+		code := map[string]string{}
+		for _, u := range us {
+			funcs, code[u.Name] = append(funcs, u.Func), u.Code
+		}
+		p, err := ir.Read(ir.Print(&ir.Program{Target: "go", Stage: ir.StageP, Funcs: funcs}))
+		if err != nil {
+			return err
+		}
+		fresh, err := emit.LoadTarget(filepath.Join("..", "targets", "go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := fresh.Instances(p.Calls()); err != nil {
+			return err
+		}
+		ir.RegisterProgram(fresh, p)
+		if err := ir.Verify(fresh, p); err != nil {
+			return err
+		}
+		for _, f := range p.Funcs {
+			if got, err := golang.FromFunc(fresh, f); err != nil {
+				return err
+			} else if got != code[f.Name] {
+				return errDiffer(f.Name)
+			}
+		}
+		if len(us) < 2 {
+			t.Errorf("%d functions: no body stands apart, so nothing here is asked", len(us))
+		}
+		return nil
+	}
+	if err := ask(); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for name, plant := range map[string]*bool{"PlantPureUnprinted": &ir.PlantPureUnprinted, "PlantScheduledWithoutBodies": &eval.PlantScheduledWithoutBodies} {
+		*plant = true
+		if name == "PlantScheduledWithoutBodies" {
+			us, err := compileWith("go", src, "", "gen", false, nil)
+			if err != nil || len(us) != 1 {
+				t.Errorf("%s: %d functions, %v, want the entry alone", name, len(us), err)
+			}
+		} else if err := ask(); err == nil {
+			t.Errorf("%s: the file is its text's print still, so this test cannot see it", name)
+		}
+		*plant = false
+	}
 }

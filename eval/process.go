@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/hamzamez/oroboros/core"
@@ -306,6 +307,9 @@ func scheduled(tg *emit.Target, prefix string, out []Unit) ([]Unit, error) {
 	}
 	var kept []Unit
 	for _, u := range out {
+		if u.body && !PlantScheduledWithoutBodies { // a function of the file, which a process calls as any
+			kept = append(kept, u)
+		}
 		if !u.entry {
 			continue
 		}
@@ -316,13 +320,17 @@ func scheduled(tg *emit.Target, prefix string, out []Unit) ([]Unit, error) {
 		u.Func = f
 		kept = append(kept, u)
 	}
+	i := slices.IndexFunc(kept, func(u Unit) bool { return u.entry })
 	for _, u := range out { // what was decided of each process, said once
-		if !u.entry && len(kept) > 0 {
-			kept[0].Started = append(kept[0].Started, u)
+		if !u.entry && !u.body && i >= 0 {
+			kept[i].Started = append(kept[i].Started, u)
 		}
 	}
 	return kept, nil
 }
+
+// PlantScheduledWithoutBodies leaves the bodies out of the file of a program of processes, which calls them (TestAProgramOfProcessesHasItsBodies).
+var PlantScheduledWithoutBodies bool
 
 // Unlowered is a program of processes, decided, whose functions no target runs yet: Units has them, as the world of ir/world.go runs them.
 type Unlowered struct {

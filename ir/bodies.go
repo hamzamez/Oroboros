@@ -255,11 +255,8 @@ func KeepBody(tg *emit.Target, f *Func) {
 	calleeMu.Lock()
 	regOf(tg).callees[calleeKey{f.Name, false}] = f
 	calleeMu.Unlock()
+	f.pure = funcPure(tg, f) // two calls of it at one argument are one value, which a claim says again by a call
 	registerProgramFunc(tg, f)
-	if q := tg.Prims.At(f.Name); !q.Pure && len(f.ResultTok) == 0 && funcPure(tg, f) { // two calls of it at one argument are one value, which a claim says again by a call
-		q.Pure = true
-		tg.SetPrim(f.Name, q)
-	}
 }
 
 // SizeOf is how many statements r has, but those that only say something, and whether one is a loop.

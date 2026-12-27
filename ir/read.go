@@ -106,6 +106,12 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		long = t.Kids[n-2].Kids[1:]
 		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
 	}
+	// a function whose call does nothing but answer, `(pure)`
+	pure := false
+	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "pure" && len(t.Kids[n-2].Kids) == 1 {
+		pure = true
+		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
+	}
 	// a function its module keeps internal, `(internal)`
 	internal := false
 	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "internal" && len(t.Kids[n-2].Kids) == 1 {
@@ -128,9 +134,9 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
 	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
-		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] [(long …)] (region …))")
+		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] [(pure)] [(long …)] (region …))")
 	}
-	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal, final: final}
+	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal, final: final, pure: pure}
 	rd.f = f
 	for _, pt := range t.Kids[2].Kids[1:] {
 		v, err := rd.param(pt)

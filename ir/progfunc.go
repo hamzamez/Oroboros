@@ -394,7 +394,7 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	if b != "llvm" && !PlantMakerCalledAsLLVMs {
 		form = tg.CallOf(f.Name, len(f.Params))
 	}
-	pure := b == "llvm" && (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f)) && len(f.ResultTok) == 0
+	pure := (f.pure || b == "llvm" && (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f))) && len(f.ResultTok) == 0
 	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
 		Pure: pure, Program: true, Made: answersMade(tg, f), Holds: holdsOf(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
 		Form: form})

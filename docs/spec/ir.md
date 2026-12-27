@@ -186,7 +186,7 @@ one for a **buffer** value (ADR 0018). No rewrite may copy, drop or reorder one.
 ```
 program  ::= (ir VERSION (target T) (stage A|P) (ops OPNAME…) global… func…)
 global   ::= (global NAME τ const-graph)                      §2.4
-func     ::= (func NAME (params PARAM…) (results τ…) [(callback "Q")] [(final)] [(internal)] [(long (%N lo hi)…)] region)
+func     ::= (func NAME (params PARAM…) (results τ…) [(callback "Q")] [(final)] [(internal)] [(pure)] [(long (%N lo hi)…)] region)
 PARAM    ::= (%N τ)
 region   ::= (region [(params PARAM…)] pi… stmt… term)
 pi       ::= (pi %N τ (%M REL %K))                             a guard on a value

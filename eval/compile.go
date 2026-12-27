@@ -28,6 +28,7 @@ type Unit struct {
 	// def is the definition it is of, and entry says one of the program's entry points is, where another is what a process does
 	def   string
 	entry bool
+	body  bool // a definition's body, called by its name (bodies.go), def that name: a process of the same definition is another function
 	// Leg is what the decision proved of the entry, every instance counted (`oro check` reads it)
 	Leg     *ir.Legality
 	Started []Unit // the processes made into this entry's one function, each as it was decided
@@ -346,7 +347,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 				} else if note != nil && (b.leg.Ops > 0 || b.leg.Loops > 0) {
 					p.counts = append(p.counts, entryCount{u.Name, *b.leg})
 				}
-				out = append(out, Unit{Name: b.name, Local: b.name, def: b.def, Func: b.f, Leg: b.leg})
+				out = append(out, Unit{Name: b.name, Local: b.name, def: b.name, body: true, Func: b.f, Leg: b.leg})
 			}
 		}
 		return nil

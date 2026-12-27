@@ -128,6 +128,9 @@ func funcLines(f *Func) []string {
 	if f.Internal {
 		head += " (internal)"
 	}
+	if f.pure && !PlantPureUnprinted {
+		head += " (pure)"
+	}
 	if said := f.saidLengths(); len(said) > 0 {
 		var vs []V
 		for v := range said {
@@ -545,6 +548,9 @@ var PlantFactsUnrenumbered bool
 
 // PlantNewStoreUnprinted drops a new buffer's storage from the text, as before: TestATablesStorageIsInTheText must see it.
 var PlantNewStoreUnprinted bool
+
+// PlantPureUnprinted prints no `(pure)` (TestAProgramOfProcessesHasItsBodies).
+var PlantPureUnprinted bool
 
 // PlantFinalUnprinted prints no `(final)`, as before: a function outlined with its caller's facts is finalized again where its
 // text is read, and refused without them (TestTheFileIsItsTextsPrint, words.oro).

@@ -94,3 +94,38 @@ export fn main() () {
 		t.Error("PlantRuleMadeForACall: no table is made")
 	}
 }
+
+// A LENGTH NOTHING HAS REACHED IS NONE, AND NOT ANY: a body that answers what another answers is asked before the other has answered, and a length said to be any then stays so, the hull being from below.
+func TestALengthNotReachedIsNone(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn marks(b ∈ Array(0..255)) (r ∈ Array(0..255)) {
+    var t := array { 0 : _ ∈ 0..len(b) - 1 }
+    loop i = 0 invariant 0 <= i && len(t) == len(b) {
+        i >= len(b) -> alloc(t)
+        b[i] == 49 -> { t[i] := 1; again(i + 1) }
+        else -> again(i + 1)
+    }
+}
+fn said(s ∈ String) (r ∈ Array(0..255)) { b = utf8_encode(s); t = marks(if len(b) <= 1000 { b } else { array { 0 : _ ∈ 0..0 } }); marks(array { t[i] / 2 : i ∈ 0..len(t) - 1 }) }
+export fn main() () {
+    late = time.unix() < 0
+    a = if late { "1" } else { "a1b22" }
+    b = if late { "2" } else { "2026-12-27" }
+    x = said(a)
+    y = said(b)
+    io.print_int(len(x) * 2^40 + len(y))
+}
+`
+	answersOn(t, src, "5497558138890", "go")
+	if s := emittedFor(t, src, "go", ""); strings.Contains(s, "big.") || !strings.Contains(s, "func XSaid(") {
+		t.Error("a product of a length no more than 1000 is held exactly, or `said` has no body of its own")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if s := emittedFor(t, src, "go", "ir.PlantNoLengthIsAny"); !strings.Contains(s, "big.") {
+		t.Error("PlantNoLengthIsAny: the product is still in the word")
+	}
+}

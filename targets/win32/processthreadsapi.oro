@@ -29,8 +29,8 @@ module windows/processthreadsapi {
     set STARTUPINFOEXA = record { StartupInfo ∈ STARTUPINFOA_within, lpAttributeList ∈ ptr }
     repr STARTUPINFOEXA c(StartupInfo, lpAttributeList)
     fn needed(count ∈ minwindef.DWORD, flags ∈ minwindef.DWORD) (n ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) { host expr call InitializeProcThreadAttributeList(NULL, count, flags, &n) stdcall lib "kernel32" }
-    fn listed(at ∈ ptr, count ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T inout) (r ∈ minwindef.BOOL) { host expr call InitializeProcThreadAttributeList(at, count, flags, &n) stdcall lib "kernel32" }
-    fn attributed(at ∈ ptr, flags ∈ minwindef.DWORD, what ∈ basetsd.DWORD_PTR, pc ∈ wincontypes.HPCON, n ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) ensure pc' ↦ _ { host expr call UpdateProcThreadAttribute(at, flags, what, pc, n, NULL, NULL) stdcall lib "kernel32" }
+    fn listed(at ∈ Option(ptr), count ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T inout) (r ∈ minwindef.BOOL) { host expr call InitializeProcThreadAttributeList(at, count, flags, &n) stdcall lib "kernel32" }
+    fn attributed(at ∈ ptr, flags ∈ minwindef.DWORD, what ∈ basetsd.DWORD_PTR, pc ∈ Option(wincontypes.HPCON), n ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) ensure pc' ↦ _ { host expr call UpdateProcThreadAttribute(at, flags, what, pc, n, NULL, NULL) stdcall lib "kernel32" }
     fn unlisted(at ∈ ptr) () { host stmt call DeleteProcThreadAttributeList(at) stdcall lib "kernel32" }
     fn started(line ∈ Array(0..255) inout, inherit ∈ minwindef.BOOL, flags ∈ minwindef.DWORD, s ∈ STARTUPINFOEXA) (p ∈ PROCESS_INFORMATION, r ∈ minwindef.BOOL) where len(line) >= 1 && line[len(line)-1] == 0
         ensure (r != 0 ⇒ p.hProcess ↦ _ && p.hThread ↦ _) { host expr call CreateProcessA(NULL, line, NULL, NULL, inherit, flags, NULL, NULL, &s, &p) stdcall lib "kernel32" }
@@ -41,8 +41,8 @@ module windows/processthreadsapi {
         if n == 0 || n > 65536 { (none, errhandlingapi.why(0)) } else {
             held.room(n, (none, 8), fn(at) {
                 var size_ := n
-                if listed(at, 1, 0, size_) == 0 { (none, errhandlingapi.why(0)) } else {
-                    given = attributed(at, 0, 131094, pc, basetsd.POINTER_BYTES)
+                if listed('some(at), 1, 0, size_) == 0 { (none, errhandlingapi.why(0)) } else {
+                    given = attributed(at, 0, 131094, 'some(pc), basetsd.POINTER_BYTES)
                     made = if given == 0 { (none, errhandlingapi.why(0)) } else {
                         (p, r) = started(line, 0, 524288, record { StartupInfo : record { cb : if basetsd.POINTER_BYTES == 8 { 112 } else { 72 }, dwFlags : 256 }, lpAttributeList : at })
                         if r == 0 { (none, errhandlingapi.why(0)) } else { (p, 0) }

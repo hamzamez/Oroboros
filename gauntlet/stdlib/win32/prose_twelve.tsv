@@ -1,7 +1,72 @@
-# The twelfth stage (gauntlet/results/wintwelve-2026-12-27.md): a pseudoconsole. The words are README.md's.
+# The twelfth stage (gauntlet/results/wintwelve-2026-12-27.md): a pseudoconsole; and what a certificate, a store of them and a chain are owned by. The words are README.md's.
 consoleapi.CreatePseudoConsole	gives	phPC	its page: "The handle created by this function must be closed with ClosePseudoConsole"
 consoleapi.CreatePseudoConsole	lent	hInput	Creating a Pseudoconsole Session: after CreateProcess "the handles given during creation should be freed from this process", and the session "closes its copy of the handles"
 consoleapi.CreatePseudoConsole	lent	hOutput	Creating a Pseudoconsole Session: after CreateProcess "the handles given during creation should be freed from this process", and the session "closes its copy of the handles"
 consoleapi.ResizePseudoConsole	lent	hPC	CreatePseudoConsole's, by rule E
 consoleapi.ReleasePseudoConsole	lent	hPC	CreatePseudoConsole's, by rule E
 consoleapi.ClosePseudoConsole	takes	hPC	its page: closes CreatePseudoConsole's
+wincrypt.CertOpenStore	gives	-	CertCloseStore's page: one call "for each successful call to the CertOpenStore or CertDuplicateStore functions"
+wincrypt.CertDuplicateStore	gives	-	CertCloseStore's page: one call "for each successful call to the CertOpenStore or CertDuplicateStore functions"
+wincrypt.CertDuplicateStore	lent	hCertStore	a store, by rule E
+wincrypt.CertCloseStore	takes	hCertStore	its page: closes a store's handle and reduces its reference count
+wincrypt.CertFindCertificateInStore	gives	-	its page: "must be freed by CertFreeCertificateContext or by being passed as the pPrevCertContext parameter"
+wincrypt.CertFindCertificateInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertFindCertificateInStore	takes	pPrevCertContext	its page: one that is not NULL "is always freed by CertFindCertificateInStore", even if there is an error
+wincrypt.CertGetIssuerCertificateFromStore	gives	-	its page: "Otherwise, the pointer must be explicitly freed by calling CertFreeCertificateContext"
+wincrypt.CertGetIssuerCertificateFromStore	lent	hCertStore	a store, by rule E
+wincrypt.CertGetIssuerCertificateFromStore	lent	pSubjectContext	a certificate, by rule E
+wincrypt.CertGetIssuerCertificateFromStore	takes	pPrevIssuerContext	its page: one that is not NULL "is always freed by CertGetIssuerCertificateFromStore", even if there is an error
+wincrypt.CertVerifySubjectCertificateContext	lent	pSubject	a certificate, by rule E
+wincrypt.CertVerifySubjectCertificateContext	lent	pIssuer	a certificate, by rule E
+wincrypt.CertDuplicateCertificateContext	gives	-	its page: it increments the reference count, which CertFreeCertificateContext takes one of
+wincrypt.CertDuplicateCertificateContext	lent	pCertContext	a certificate, by rule E
+wincrypt.CertCreateCertificateContext	gives	-	its page: "free it by calling the CertFreeCertificateContext function"
+wincrypt.CertFreeCertificateContext	takes	pCertContext	its page: frees a context by decrementing its reference count
+wincrypt.CertSetCertificateContextProperty	lent	pCertContext	a certificate, by rule E
+wincrypt.CertGetCertificateContextProperty	lent	pCertContext	a certificate, by rule E
+wincrypt.CertEnumCertificateContextProperties	lent	pCertContext	a certificate, by rule E
+wincrypt.CertCreateCTLEntryFromCertificateContextProperties	lent	pCertContext	a certificate, by rule E
+wincrypt.CertGetCRLFromStore	lent	hCertStore	a store, by rule E
+wincrypt.CertGetCRLFromStore	lent	pIssuerContext	a certificate, by rule E
+wincrypt.CertEnumCRLsInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertFindCRLInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertIsValidCRLForCertificate	lent	pCert	a certificate, by rule E
+wincrypt.CertAddEncodedCertificateToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCertificateContextToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCertificateContextToStore	lent	pCertContext	a certificate, by rule E
+wincrypt.CertAddSerializedElementToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertDeleteCertificateFromStore	takes	pCertContext	its page: it "always frees pCertContext by calling the CertFreeCertificateContext function, even if an error is encountered"
+wincrypt.CertAddEncodedCRLToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCRLContextToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertSerializeCertificateStoreElement	lent	pCertContext	a certificate, by rule E
+wincrypt.CertEnumCTLsInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertFindCTLInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddEncodedCTLToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCTLContextToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCertificateLinkToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCertificateLinkToStore	lent	pCertContext	a certificate, by rule E
+wincrypt.CertAddCRLLinkToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddCTLLinkToStore	lent	hCertStore	a store, by rule E
+wincrypt.CertAddStoreToCollection	lent	hCollectionStore	a store, by rule E
+wincrypt.CertAddStoreToCollection	lent	hSiblingStore	a store, by rule E
+wincrypt.CertRemoveStoreFromCollection	lent	hCollectionStore	a store, by rule E
+wincrypt.CertRemoveStoreFromCollection	lent	hSiblingStore	a store, by rule E
+wincrypt.CertControlStore	lent	hCertStore	a store, by rule E
+wincrypt.CertSetStoreProperty	lent	hCertStore	a store, by rule E
+wincrypt.CertGetStoreProperty	lent	hCertStore	a store, by rule E
+wincrypt.CertGetEnhancedKeyUsage	lent	pCertContext	a certificate, by rule E
+wincrypt.CertSetEnhancedKeyUsage	lent	pCertContext	a certificate, by rule E
+wincrypt.CertAddEnhancedKeyUsageIdentifier	lent	pCertContext	a certificate, by rule E
+wincrypt.CertRemoveEnhancedKeyUsageIdentifier	lent	pCertContext	a certificate, by rule E
+wincrypt.CryptAcquireCertificatePrivateKey	lent	pCert	a certificate, by rule E
+wincrypt.CryptFindCertificateKeyProvInfo	lent	pCert	a certificate, by rule E
+wincrypt.CertGetNameStringA	lent	pCertContext	a certificate, by rule E
+wincrypt.CertOpenSystemStoreA	gives	-	its page: "After use, the store should be closed by using CertCloseStore"
+wincrypt.CertFreeCertificateChain	takes	pChainContext	its page: frees a chain by reducing its reference count
+wincrypt.CertDuplicateCertificateChain	gives	-	its page: it increments the reference count, which CertFreeCertificateChain takes one of
+wincrypt.CertDuplicateCertificateChain	lent	pChainContext	a chain, by rule E
+wincrypt.CertFindChainInStore	gives	-	its page: freed when it is passed as pPrevChainContext, or by CertFreeCertificateChain
+wincrypt.CertFindChainInStore	lent	hCertStore	a store, by rule E
+wincrypt.CertFindChainInStore	takes	pPrevChainContext	its page: one that is not NULL is always freed, even if there is an error
+wincrypt.CertIsWeakHash	lent	pSignerChainContext	a chain, by rule E
+msi.MsiGetFileSignatureInformationA	gives	ppcCertContext	its page: "It is the responsibility of the caller to call CertFreeCertificateContext to free the certificate context when finished"

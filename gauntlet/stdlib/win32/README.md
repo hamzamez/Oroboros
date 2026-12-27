@@ -138,6 +138,8 @@ The header says `HANDLE` of an event log, a heap and a file alike, and `CloseHan
 
 A thing with no end of its own says nothing: `GetProcessHeap` answers a `HEAP` and gives none, so `HeapDestroy` of it is refused, which its page forbids; `GetWindowTheme` answers what `OpenThemeData` gave. `DeferWindowPos` takes one `HDWP` and gives another. 23 kinds have an end here and no maker, which is left out, most often since it is given a function that Windows keeps (`CreateTimerQueueTimer`, `RegisterWaitForSingleObject`, `TcRegisterClient`, the `…Subscribe…0` of fwpmu).
 
+The header has a name of its own for three more, so no row makes a kind of them, and `prose_twelve.tsv` says who ends each: a pseudoconsole (`HPCON`, `ClosePseudoConsole`), and of `wincrypt` a store (`HCERTSTORE`, `CertCloseStore`), a certificate's context (`PCCERT_CONTEXT`, `CertFreeCertificateContext`) and a chain (`PCCERT_CHAIN_CONTEXT`, `CertFreeCertificateChain`). The last three are counted, and each function that answers one gives one count; a function whose page says that it frees the one before, `CertFindCertificateInStore`, takes it. A list of revoked certificates and a list of trusted ones (`PCCRL_CONTEXT`, `PCCTL_CONTEXT`) say nothing yet.
+
 What a row cannot say:
 - **A second count of one thing.** `AddRefActCtx` gives a right to one more `ReleaseActCtx` of the same handle, so it says nothing, and a context given to it cannot be given up.
 - **An order between two kinds.** A list of the filtering platform's ends before its engine does, a stream of `peerdist` before its instance: `ensure k ↦ h` says so of what an answer holds, and under a condition, `(r == 0 ⇒ k ↦ h)`, it refused the right order too where it was tried. So neither is said, and the wrong order is accepted.
@@ -148,7 +150,7 @@ Not settled, and still a `HANDLE` that says nothing, so a handle that is now of 
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_eleven.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_twelve.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s

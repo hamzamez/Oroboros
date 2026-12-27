@@ -22,6 +22,9 @@ import (
 // and nothing else reads the table (its values are used only by stores, reads, lengths, its loops' carrying and a freeze; a
 // table that escapes keeps its Strings). The pair's reads are inside the new table by its length, 2·len; ascii's
 // precondition at the made word holds since every pair stored met it at its store, (0, 0) included.
+//
+// A NAME IS ONE VALUE AS LONG AS IT IS IN SCOPE, AND NO LONGER: b made in a loop's body is a table a round, so d is read in the b that is
+// current, and is d only while that is the b the pairs were written of (textOutlived, wintext-2026-12-27).
 
 // SegmentTables rewrites f's tables of words of one text, and reports how many.
 func SegmentTables(tg *emit.Target, f *Func) int {
@@ -72,9 +75,11 @@ func segmentTable(f *Func, born V) bool {
 	// one representation (Theorem D′). Grown only along the flow, the two arms of `if c { a table of words } else { alloc(array { … }) }` were two classes, and the join held
 	// a pair's table and a String's: a correct program refused by W5 (ownfill-2026-12-12). PlantSegmentForwardOnly grows it so.
 	class := map[V]bool{born: true}
+	flows := map[V][]V{} // each value the storage flows to: from which
 	ok := true
 	for grew := true; grew; {
 		grew = false
+		clear(flows)
 		add := func(v V) {
 			if !class[v] {
 				class[v], grew = true, true
@@ -86,6 +91,9 @@ func segmentTable(f *Func, born V) bool {
 			}
 			if class[to] && !PlantSegmentForwardOnly {
 				add(from)
+			}
+			if class[to] && class[from] {
+				flows[to] = append(flows[to], from)
 			}
 		}
 		f.Walk(func(r *Region) {
@@ -251,6 +259,13 @@ func segmentTable(f *Func, born V) bool {
 		if d := defs[k.r.Stmts[k.i].Args[2]]; d != nil && d.Op == OCall && srcOf(d.Args[0]) != text && !PlantSegmentAnyText {
 			return false
 		}
+	}
+	readAt := make([]loc, len(reads))
+	for i, k := range reads {
+		readAt[i] = loc{k.r, k.i}
+	}
+	if textOutlived(f, text, flows, readAt) && !PlantSegmentTextOutlived {
+		return false
 	}
 	fresh := func(ty string) V {
 		v := V(len(f.Types))
@@ -464,6 +479,71 @@ func segmentTable(f *Func, born V) bool {
 	f.rename(ren)
 	return true
 }
+
+// THE TABLE MAY NOT OUTLIVE THE TEXT ITS PAIRS ARE OF. A pair says where in b, so the table is its words only together with b, and a name says which b only where it is in scope: b defined in a region
+// R has one value an activation of R. Let D be the values of the class made where b is in scope. If no value outside D is given one of D, what is written of one activation's b is held by values of that
+// activation alone, and those outside D hold no word but "", which is (0, 0) in every text. If each read stands where b is in scope too, it reads the b its pairs were written of, and d is kept. A loop's
+// variable given back a table written in its body, b made there, is not in D and is given one: at the next round b is another table, and every pair would be read in it.
+//
+// Then the table holds its words, each a copy of its own, which is what ι makes (ADR 0095): no name of the text is asked again, and the text dies in its round.
+func textOutlived(f *Func, text V, flows map[V][]V, reads []loc) bool {
+	parent, def := map[*Region]loc{}, map[V]loc{}
+	f.Walk(func(r *Region) {
+		for _, p := range r.Params {
+			def[p] = loc{r, -1}
+		}
+		for _, p := range r.Pis {
+			def[p.V] = loc{r, -1}
+		}
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = loc{r, i}
+			}
+			for _, sub := range r.Stmts[i].Sub {
+				parent[sub] = loc{r, i}
+			}
+		}
+		if r.T == TBranch {
+			parent[r.Then], parent[r.Else] = loc{r, len(r.Stmts)}, loc{r, len(r.Stmts)}
+		}
+	})
+	b, ok := def[text]
+	if !ok {
+		return false // the function's own parameter: one value everywhere
+	}
+	inScope := func(at loc) bool {
+		for {
+			if at.r == b.r {
+				return at.i > b.i
+			}
+			up, ok := parent[at.r]
+			if !ok {
+				return false
+			}
+			at = up
+		}
+	}
+	for _, at := range reads {
+		if !inScope(at) {
+			return true
+		}
+	}
+	for to, from := range flows {
+		if d, ok := def[to]; ok && inScope(d) {
+			continue
+		}
+		for _, v := range from {
+			if d, ok := def[v]; ok && inScope(d) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// PlantSegmentTextOutlived holds a table of words as their places in a text it outlives, as before: each word of a round was read in the text of the round it was read in, and the program that read one after
+// the loop was refused by W11 (TestATableOutlivesTheTextOfItsWords).
+var PlantSegmentTextOutlived bool
 
 // PlantZeroAnyEmpty deletes every store of "" into a table of words, as if the table were zero wherever one is stored: a word
 // a program writes over with "" keeps the word, and the answer changes (TestATableOfWordsIsTheTableOfTheirSegments).

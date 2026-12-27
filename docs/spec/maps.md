@@ -478,8 +478,19 @@ its prototype's, `toString`, and loses a store under `__proto__`. An object with
 and 1.4× faster at a lookup; it counts its keys by listing them, and ADR 0121's guard asks `len` at each
 insert, so a word count was quadratic. `Map.size` is O(1).
 
-**A count is kept beside the object** where a loop asks the map's length (reviewfaults-2026-12-24): `Object.keys(m).length` is **O(n)**
-where `len` is O(1) elsewhere. A map handed out of the block it is made in is listed.
+**A map is the pair of its object and its count**, since `Object.keys(m).length` is **O(n)** where `len` is O(1) elsewhere, and a capacity has `len` asked at
+each store ([jsmaps-2026-12-27](../../gauntlet/results/jsmaps-2026-12-27.md)). The count is a property of the object, under a symbol, so it goes where the map goes: into a process's record, out of a block, into another map.
+
+```js
+const $size = Symbol("size");
+const m = {[$size]: 0};                                       // map(cap); a literal's is its rows' number, or its keys listed where two may be one
+const $new = m[$k] === undefined; m[$k] = v; if ($new) m[$size]++;      // m[k] := v
+if (m[$k] !== undefined) { m[$size]--; delete m[$k]; }       // remove(m, k)
+m[$size]                                                      // len(m)
+```
+
+No key is a symbol, `Object.keys` lists none, and `Object.assign` copies it with the rest. A map has a count where its length is asked and every object it may be is made in this function and written here alone. One the function answers is
+handed over without it, `delete m[$size]`; one that is given from outside, or given to a host's function, has none and is listed at each `len`.
 
 ### 8.3 Java
 

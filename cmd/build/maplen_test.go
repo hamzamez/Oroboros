@@ -10,8 +10,8 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A MAP'S LENGTH ON JAVASCRIPT is a variable beside the plain object its integer keys are held in, where a loop asks it (the browser review of 2026-12-24, 3.1): 1 more where a key is new, the same where it was there, and none for a map
-// handed out of the block it was made in, or that two paths may have made.
+// A MAP'S LENGTH ON JAVASCRIPT is kept with the plain object its integer keys are held in, where it is asked (the browser review of 2026-12-24, 3.1; ir/js/count.go): 1 more where a key is new, the same where it was there, for a map
+// handed out of the block it was made in too, and one that two paths may have made. Its faults are TestAMapsCountGoesWithIt's.
 func TestAMapsLengthIsKeptBesideIt(t *testing.T) {
 	planted.Beside(t)
 	const src = `use io
@@ -50,12 +50,6 @@ export fn main() () {
 	}
 	if !planted.Due(t) {
 		return
-	}
-	js.PlantLengthOutOfItsBlock = true
-	got, err := runOnMayFail(t, src, "browser")
-	js.PlantLengthOutOfItsBlock = false
-	if err == nil && strings.Join(strings.Fields(got), " ") == want {
-		t.Error("the length of a map handed out of its block was read there, and the run went well")
 	}
 	listed := func() int {
 		out := filepath.Join(t.TempDir(), "p.js")

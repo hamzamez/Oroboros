@@ -1,4 +1,5 @@
 // A table that grows, JavaScript's own array: what a program of processes keeps its messages and its processes in (docs/lowering-research.md §8), by the laws targets/go/proc.oro states. The compiler asks for it by name, no program does.
+// What `cut` leaves behind is popped, not cut off by `length = n`: V8 gives the storage up at `length = 0` and takes new at the next push, so a queue of three words emptied at each turn cost five times as much, and no length is faster that way (jsmaps-2026-12-27).
 module `proc/vec` {
     use js
     pub set Vec(T) = host "Array"
@@ -8,7 +9,7 @@ module `proc/vec` {
     pub fn take(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^53-1) (T) { host expr "${v}[${i}]" } }
     pub fn put(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^53-1, x ∈ T) () { host stmt "${v}[${i}] = ${x}" } }
     pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (0..2^53-1) { host expr "${v}.length" } }
-    pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^53-1) () { host stmt "${v}.length = ${n}" } }
+    pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^53-1) () { host stmt "for (let $n = ${v}.length - ${n}; $n > 0; $n--) ${v}.pop()" } }
 }
 
 // The time, as the library's `time` says it (lib/time.oro): two clocks, and the program's wait, which gives the page back until then (ir/timers.go). A page has no other: nothing

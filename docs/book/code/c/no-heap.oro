@@ -1,0 +1,10 @@
+use win/print
+use windows/handleapi
+use windows/heapapi
+
+export fn main() {
+    case heapapi.HeapCreate(0, 4096, 0) {
+        'some(heap) -> print.print_int(handleapi.CloseHandle(heap))
+        'none -> print.print_int(0)
+    }
+}

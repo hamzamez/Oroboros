@@ -161,7 +161,7 @@ entry:
   %v90 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   br label %.join55
 .join55:
-  %v93 = call ptr @"lang.reuse_fit_raw~88a26b2d12"(i64 %v13, ptr %v12)
+  %v93 = call ptr @"lang.reuse_fit_raw~e508fb55c4"(i64 %v13, ptr %v12)
   store i64 260, ptr %v93
   store i64 0, ptr %.s63
   store ptr %v93, ptr %.s64
@@ -195,7 +195,7 @@ entry:
   %v111 = getelementptr i8, ptr %v110, i64 0
   %v113 = call i64 @"win/print.write~e36a810535"(ptr %v111, ptr %v110)
   %v115 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %v118 = call ptr @"lang.reuse_fit_raw~88a26b2d12"(i64 %v15, ptr %v14)
+  %v118 = call ptr @"lang.reuse_fit_raw~e508fb55c4"(i64 %v15, ptr %v14)
   store i64 260, ptr %v118
   store i64 0, ptr %.s85
   store ptr %v118, ptr %.s86
@@ -247,7 +247,7 @@ entry:
   %v152 = call i64 @"win/print.write~e36a810535"(ptr %v150, ptr %v149)
   %v154 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v155 = call i64 @GetTickCount64()
-  %v156 = call i64 @"says~3deb5c1d51"(i64 %v17, ptr %v16, i64 %v155)
+  %v156 = call i64 @"says~b292829eaa"(i64 %v17, ptr %v16, i64 %v155)
   ret void
 }
 
@@ -1106,7 +1106,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~60807a439c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~844e24fc02"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1117,7 +1117,7 @@ entry:
   %.s25 = alloca ptr
   %.s31 = alloca ptr
   %.s45 = alloca i64
-  %v5 = call ptr @"lang.reuse_fit_raw~55f44196e0"(i64 %v0, ptr %v1)
+  %v5 = call ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 %v0, ptr %v1)
   store i64 20, ptr %v5
   store i64 0, ptr %.s4
   store ptr %v5, ptr %.s5
@@ -1418,7 +1418,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~55f44196e0"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1757,7 +1757,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit_raw~88a26b2d12"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~e508fb55c4"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -2111,16 +2111,6 @@ entry:
   ret { ptr, i64 } %.r8
 }
 
-define internal i64 @"says~3deb5c1d51"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
-entry:
-  %v3 = call ptr @"lang.render_u~60807a439c"(i64 %v0, ptr %v1, i64 %v2)
-  %v5 = call ptr @"lang.cat~0541fa85fd"(ptr %v3)
-  %v6 = getelementptr i8, ptr %v5, i64 0
-  %v8 = call i64 @"win/print.write~e36a810535"(ptr %v6, ptr %v5)
-  %v10 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  ret i64 0
-}
-
 define internal { ptr, i64, ptr, i64 } @"says~4bfe27b9f7"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %v1 = call ptr @"lang.render~40a79d4c58"(i64 %v0)
@@ -2157,6 +2147,16 @@ entry:
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v6 = call i64 @"win/print.write~e36a810535"(ptr %v4, ptr %v3)
   %v8 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
+  ret i64 0
+}
+
+define internal i64 @"says~b292829eaa"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
+entry:
+  %v3 = call ptr @"lang.render_u~844e24fc02"(i64 %v0, ptr %v1, i64 %v2)
+  %v5 = call ptr @"lang.cat~0541fa85fd"(ptr %v3)
+  %v6 = getelementptr i8, ptr %v5, i64 0
+  %v8 = call i64 @"win/print.write~e36a810535"(ptr %v6, ptr %v5)
+  %v10 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   ret i64 0
 }
 

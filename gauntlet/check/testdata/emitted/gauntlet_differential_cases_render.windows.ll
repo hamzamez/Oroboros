@@ -22,7 +22,7 @@ declare void @llvm.trap()
 @.str.2 = private unnamed_addr constant { i64, [49 x i8] } { i64 48, [49 x i8] c"bignum overflow: the declared range is too small\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"0\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~bce023d844"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~91de558038"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca ptr
   %.s6 = alloca ptr
@@ -94,7 +94,7 @@ entry:
   %v9 = load i64, ptr %.s7
   %v10 = load ptr, ptr %.s8
   %v11 = load ptr, ptr %.s9
-  %v15 = call ptr @"lang.reuse_raw~4026d2606a"(ptr %v10, i64 1)
+  %v15 = call ptr @"lang.reuse_raw~3ecf36c079"(ptr %v10, i64 1)
   store i64 9, ptr %v15
   store i64 0, ptr %.s13
   store i64 0, ptr %.s14
@@ -300,7 +300,7 @@ entry:
   %v153 = icmp eq i64 %v35, 0
   br i1 %v153, label %.then118, label %.else119
 .then118:
-  %v156 = call i64 @"lang.discard~23a8c2620f"(ptr %v11)
+  %v156 = call i64 @"lang.discard~f4712dccd4"(ptr %v11)
   store ptr %v7, ptr %.s121
   store ptr %v8, ptr %.s122
   br label %.exit4
@@ -308,12 +308,12 @@ entry:
   %v158 = icmp samesign sge i64 %v9, 32
   br i1 %v158, label %.then124, label %.else125
 .then124:
-  %v162 = call i64 @"lang.discard~e10244d3a2"(ptr %v11)
+  %v162 = call i64 @"lang.discard~10b8c1516d"(ptr %v11)
   store ptr %v7, ptr %.s121
   store ptr %v8, ptr %.s122
   br label %.exit4
 .else125:
-  %v167 = call ptr @"lang.reuse~2d10b6ba5b"(ptr %v11)
+  %v167 = call ptr @"lang.reuse~1fc5fe0364"(ptr %v11)
   store i64 9, ptr %v167
   store i64 8, ptr %.s130
   store i64 0, ptr %.s131
@@ -657,7 +657,7 @@ entry:
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fact~6ddf7f02f5"(i64 range(i64 25, 41) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fact~369ee4614d"(i64 range(i64 25, 41) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -718,11 +718,11 @@ entry:
   %v29 = icmp samesign sgt i64 %v27, %v0
   br i1 %v29, label %.then24, label %.else25
 .then24:
-  %v34 = call i64 @"lang.discard~23a8c2620f"(ptr %v28)
+  %v34 = call i64 @"lang.discard~f4712dccd4"(ptr %v28)
   store ptr %v26, ptr %.s27
   br label %.exit19
 .else25:
-  %v39 = call ptr @"lang.reuse_raw~4026d2606a"(ptr %v28, i64 4)
+  %v39 = call ptr @"lang.reuse_raw~3ecf36c079"(ptr %v28, i64 4)
   store i64 9, ptr %v39
   store i64 0, ptr %.s31
   store i64 0, ptr %.s32
@@ -841,8 +841,8 @@ entry:
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 16) %v0) #0 {
 entry:
   %v2 = add nuw nsw i64 25, %v0
-  %v3 = call ptr @"fact~6ddf7f02f5"(i64 %v2)
-  %v4 = call ptr @"render~7e638d430a"(ptr %v3)
+  %v3 = call ptr @"fact~369ee4614d"(i64 %v2)
+  %v4 = call ptr @"render~2dcd3f8ed9"(ptr %v3)
   ret ptr %v4
 }
 
@@ -1115,7 +1115,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~23a8c2620f"(ptr %v0) #0 {
+define internal i64 @"lang.discard~10b8c1516d"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1149,7 +1149,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.discard~e10244d3a2"(ptr %v0) #0 {
+define internal i64 @"lang.discard~f4712dccd4"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1332,7 +1332,7 @@ entry:
   ret ptr %v87
 }
 
-define internal ptr @"lang.reuse_raw~4026d2606a"(ptr %v0, i64 range(i64 1, 5) %v1) #0 {
+define internal ptr @"lang.reuse_raw~3ecf36c079"(ptr %v0, i64 range(i64 1, 5) %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1441,7 +1441,7 @@ entry:
   ret ptr %v12
 }
 
-define internal ptr @"lang.reuse~2d10b6ba5b"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~1fc5fe0364"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1590,7 +1590,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"render~7e638d430a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"render~2dcd3f8ed9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -1823,7 +1823,7 @@ entry:
   store ptr @.str.3, ptr %.s113
   br label %.join111
 .else110:
-  %v149 = call ptr @"digits~bce023d844"(ptr %v0)
+  %v149 = call ptr @"digits~91de558038"(ptr %v0)
   store ptr %v149, ptr %.s113
   br label %.join111
 .join111:

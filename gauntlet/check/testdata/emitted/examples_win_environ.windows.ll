@@ -295,7 +295,7 @@ entry:
   %.s12 = alloca ptr
   %.s14 = alloca ptr
   %v0 = call ptr @"os/host.Args~6d55832817"()
-  %.agg2 = call { i1, i64 } @"windows/processenv.environment~c0f87f4daf"(ptr %v0)
+  %.agg2 = call { i1, i64 } @"windows/processenv.environment~899f2e0172"(ptr %v0)
   %v1 = extractvalue { i1, i64 } %.agg2, 0
   %v2 = extractvalue { i1, i64 } %.agg2, 1
   br i1 %v1, label %.then4, label %.else5
@@ -518,7 +518,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~bf8ade7cc7"(i64 range(i64 0, 1500000002) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~04f225fbc3"(i64 range(i64 0, 1500000002) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -684,7 +684,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~ceef68e2a6"(i64 range(i64 0, 1500000002) %v0, i64 range(i64 4, 1500000002) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~af0602eb92"(i64 range(i64 0, 1500000002) %v0, i64 range(i64 4, 1500000002) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -3553,7 +3553,7 @@ entry:
   ret { i64, ptr } %.r12
 }
 
-define internal { i1, i64 } @"windows/processenv.environment~c0f87f4daf"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i1, i64 } @"windows/processenv.environment~899f2e0172"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca i1
   %.s7 = alloca i64
@@ -3596,8 +3596,8 @@ entry:
   %v25 = icmp samesign sgt i64 %v19, 1099511627776
   br i1 %v25, label %.then19, label %.else20
 .then19:
-  %v28 = call i64 @"lang.discard~bf8ade7cc7"(i64 %v21, ptr %v20)
-  %v30 = call i64 @"lang.discard~bf8ade7cc7"(i64 %v23, ptr %v22)
+  %v28 = call i64 @"lang.discard~04f225fbc3"(i64 %v21, ptr %v20)
+  %v30 = call i64 @"lang.discard~04f225fbc3"(i64 %v23, ptr %v22)
   store i64 %v18, ptr %.s23
   br label %.exit11
 .else20:
@@ -3617,22 +3617,22 @@ entry:
   %v36 = load i1, ptr %.s30
   br i1 %v36, label %.then32, label %.else33
 .then32:
-  %v44 = call i64 @"lang.discard~bf8ade7cc7"(i64 %v21, ptr %v20)
-  %v46 = call i64 @"lang.discard~bf8ade7cc7"(i64 %v23, ptr %v22)
+  %v44 = call i64 @"lang.discard~04f225fbc3"(i64 %v21, ptr %v20)
+  %v46 = call i64 @"lang.discard~04f225fbc3"(i64 %v23, ptr %v22)
   store i64 %v18, ptr %.s23
   br label %.exit11
 .else33:
   %v50 = mul nuw nsw i64 2, %v33
   %v52 = add nuw nsw i64 %v50, 1
   %v54 = add nuw nsw i64 %v52, 1
-  %v56 = call ptr @"lang.reuse_fit~ceef68e2a6"(i64 %v21, i64 %v54, ptr %v20)
+  %v56 = call ptr @"lang.reuse_fit~af0602eb92"(i64 %v21, i64 %v54, ptr %v20)
   store i64 %v54, ptr %v56
   %v58 = getelementptr inbounds i8, ptr %v1, i64 %v19
   %v60 = add nuw nsw i64 %v33, 1
   %.c42 = getelementptr inbounds i8, ptr %v56, i64 8
   %.c43 = trunc i64 %v60 to i32
   %v61 = call ptr @lstrcpynW(ptr %.c42, ptr %v58, i32 %.c43)
-  %.agg44 = call { ptr, i64, ptr, ptr, i64 } @"windows/stringapiset.narrow~b177795cdf"(i64 %v33, i64 %v23, ptr %v22, ptr %v56)
+  %.agg44 = call { ptr, i64, ptr, ptr, i64 } @"windows/stringapiset.narrow~779fb777eb"(i64 %v33, i64 %v23, ptr %v22, ptr %v56)
   %v62 = extractvalue { ptr, i64, ptr, ptr, i64 } %.agg44, 0
   %v63 = extractvalue { ptr, i64, ptr, ptr, i64 } %.agg44, 1
   %v64 = extractvalue { ptr, i64, ptr, ptr, i64 } %.agg44, 2
@@ -3706,7 +3706,7 @@ entry:
   ret { i1, i64 } %.r74
 }
 
-define internal { ptr, i64, ptr, ptr, i64 } @"windows/stringapiset.narrow~b177795cdf"(i64 range(i64 1, 500000001) %v0, i64 range(i64 0, 1000000003) %v1, ptr %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { ptr, i64, ptr, ptr, i64 } @"windows/stringapiset.narrow~779fb777eb"(i64 range(i64 1, 500000001) %v0, i64 range(i64 0, 1000000003) %v1, ptr %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.cell4 = alloca i32
   %.s19 = alloca i1
@@ -3716,7 +3716,7 @@ entry:
   %.s62 = alloca ptr
   %v5 = mul nuw nsw i64 3, %v0
   %v7 = add nuw nsw i64 %v5, 1
-  %v9 = call ptr @"lang.reuse_fit~ceef68e2a6"(i64 %v1, i64 %v7, ptr %v2)
+  %v9 = call ptr @"lang.reuse_fit~af0602eb92"(i64 %v1, i64 %v7, ptr %v2)
   store i64 %v7, ptr %v9
   store i32 0, ptr %.cell4
   %v11 = getelementptr i8, ptr %.cell4, i64 0

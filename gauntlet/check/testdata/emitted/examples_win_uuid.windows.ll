@@ -98,7 +98,7 @@ entry:
   %v21 = icmp eq i64 %v15, 0
   br i1 %v21, label %.then38, label %.else39
 .then38:
-  %v24 = call ptr @"written~ba71cebc2e"(i64 %v16, i64 %v17, i64 %v18, ptr %v19)
+  %v24 = call ptr @"written~a57fa18e77"(i64 %v16, i64 %v17, i64 %v18, ptr %v19)
   store ptr %v24, ptr %.s42
   br label %.join40
 .else39:
@@ -127,7 +127,7 @@ entry:
   %.d53 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e54 = getelementptr inbounds ptr, ptr %.d53, i64 %v38
   %v45 = load ptr, ptr %.e54
-  %v46 = call ptr @"read~d65ec4975c"(ptr %v45)
+  %v46 = call ptr @"read~4f07ef8b14"(ptr %v45)
   %v47 = getelementptr i8, ptr %v46, i64 0
   %v49 = call i64 @"win/print.write~ca71ff872c"(ptr %v47, ptr %v46)
   %v51 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -144,10 +144,10 @@ entry:
   ret void
 }
 
-define internal { ptr, ptr } @"hex~51ce1260f8"(ptr %v0, i64 range(i64 0, 256) %v1) #0 {
+define internal { ptr, ptr } @"hex~4633515872"(ptr %v0, i64 range(i64 0, 256) %v1) #0 {
 entry:
   %.s2 = alloca i64
-  %v4 = call ptr @"lang.reuse_raw~5a57da82c1"(ptr %v0)
+  %v4 = call ptr @"lang.reuse_raw~ab9ba67e3a"(ptr %v0)
   store i64 2, ptr %v4
   store i64 0, ptr %.s2
   br label %.tab3
@@ -175,40 +175,6 @@ entry:
   %v16 = getelementptr i8, ptr %v4, i64 0
   %.r19 = insertvalue { ptr, ptr } undef, ptr %v4, 0
   %.r20 = insertvalue { ptr, ptr } %.r19, ptr %v16, 1
-  ret { ptr, ptr } %.r20
-}
-
-define internal { ptr, ptr } @"hex~9d936dde32"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 65536) %v2, i64 range(i64 2, 5) %v3) #0 {
-entry:
-  %.s2 = alloca i64
-  %v5 = call ptr @"lang.reuse_fit_raw~9ae0351261"(i64 %v0, ptr %v1, i64 %v3)
-  store i64 %v3, ptr %v5
-  store i64 0, ptr %.s2
-  br label %.tab3
-.tab3:
-  %v7 = load i64, ptr %.s2
-  %.c7 = icmp slt i64 %v7, %v3
-  br i1 %.c7, label %.tabbody4, label %.tabdone6
-.tabbody4:
-  %v9 = sub nuw nsw i64 %v3, 1
-  %v10 = sub nsw i64 %v9, %v7
-  %v12 = mul nuw nsw i64 4, %v10
-  %v13 = ashr i64 %v2, %v12
-  %v15 = and i64 %v13, 15
-  %v16 = call i64 @"letter#kept"(i64 %v15)
-  %.d14 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v7
-  %.z16 = trunc i64 %v16 to i8
-  store i8 %.z16, ptr %.e15
-  br label %.tabnext5
-.tabnext5:
-  %.k17 = add nuw nsw i64 %v7, 1
-  store i64 %.k17, ptr %.s2
-  br label %.tab3
-.tabdone6:
-  %v17 = getelementptr i8, ptr %v5, i64 0
-  %.r19 = insertvalue { ptr, ptr } undef, ptr %v5, 0
-  %.r20 = insertvalue { ptr, ptr } %.r19, ptr %v17, 1
   ret { ptr, ptr } %.r20
 }
 
@@ -243,6 +209,40 @@ entry:
   %v15 = getelementptr i8, ptr %v3, i64 0
   %.r19 = insertvalue { ptr, ptr } undef, ptr %v3, 0
   %.r20 = insertvalue { ptr, ptr } %.r19, ptr %v15, 1
+  ret { ptr, ptr } %.r20
+}
+
+define internal { ptr, ptr } @"hex~bfdcff0553"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 65536) %v2, i64 range(i64 2, 5) %v3) #0 {
+entry:
+  %.s2 = alloca i64
+  %v5 = call ptr @"lang.reuse_fit_raw~b0d0af3483"(i64 %v0, ptr %v1, i64 %v3)
+  store i64 %v3, ptr %v5
+  store i64 0, ptr %.s2
+  br label %.tab3
+.tab3:
+  %v7 = load i64, ptr %.s2
+  %.c7 = icmp slt i64 %v7, %v3
+  br i1 %.c7, label %.tabbody4, label %.tabdone6
+.tabbody4:
+  %v9 = sub nuw nsw i64 %v3, 1
+  %v10 = sub nsw i64 %v9, %v7
+  %v12 = mul nuw nsw i64 4, %v10
+  %v13 = ashr i64 %v2, %v12
+  %v15 = and i64 %v13, 15
+  %v16 = call i64 @"letter#kept"(i64 %v15)
+  %.d14 = getelementptr inbounds i8, ptr %v5, i64 8
+  %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v7
+  %.z16 = trunc i64 %v16 to i8
+  store i8 %.z16, ptr %.e15
+  br label %.tabnext5
+.tabnext5:
+  %.k17 = add nuw nsw i64 %v7, 1
+  store i64 %.k17, ptr %.s2
+  br label %.tab3
+.tabdone6:
+  %v17 = getelementptr i8, ptr %v5, i64 0
+  %.r19 = insertvalue { ptr, ptr } undef, ptr %v5, 0
+  %.r20 = insertvalue { ptr, ptr } %.r19, ptr %v17, 1
   ret { ptr, ptr } %.r20
 }
 
@@ -1532,7 +1532,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~9ae0351261"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 2, 5) %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~b0d0af3483"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 2, 5) %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1871,7 +1871,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~5a57da82c1"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~ab9ba67e3a"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -3410,7 +3410,7 @@ entry:
   ret ptr %v2
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"read~d65ec4975c"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"read~4f07ef8b14"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i1
@@ -3503,7 +3503,7 @@ entry:
   %v39 = icmp eq i64 %v31, 0
   br i1 %v39, label %.then53, label %.else54
 .then53:
-  %v42 = call ptr @"written~ba71cebc2e"(i64 %v32, i64 %v33, i64 %v34, ptr %v35)
+  %v42 = call ptr @"written~a57fa18e77"(i64 %v32, i64 %v33, i64 %v34, ptr %v35)
   %v44 = call ptr @"lang.cat~3710f255cd"(ptr %v42)
   %v45 = call ptr @"lang.render~beb2520aef"(i64 %v37)
   %v46 = call ptr @"lang.cat~4b4f58a693"(ptr %v44, ptr %v45)
@@ -4674,7 +4674,7 @@ entry:
   ret { i64, ptr } %.r12
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"written~ba71cebc2e"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 0, 65536) %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"written~a57fa18e77"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 0, 65536) %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.agg1 = call { ptr, ptr } @"hex~af3da80f8a"(i64 %v0, i64 8)
   %v5 = extractvalue { ptr, ptr } %.agg1, 0
@@ -4691,7 +4691,7 @@ entry:
   %v16 = extractvalue { ptr, ptr, i64 } %.agg8, 0
   %v17 = extractvalue { ptr, ptr, i64 } %.agg8, 1
   %v18 = extractvalue { ptr, ptr, i64 } %.agg8, 2
-  %.agg10 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v14, ptr %v13, i64 %v2, i64 4)
+  %.agg10 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v14, ptr %v13, i64 %v2, i64 4)
   %v20 = extractvalue { ptr, ptr } %.agg10, 0
   %v21 = extractvalue { ptr, ptr } %.agg10, 1
   %.agg12 = call { ptr, ptr, i64 } @"lang.cat~fcbf02a638"(ptr %v16, ptr %v21, ptr %v20)
@@ -4706,7 +4706,7 @@ entry:
   %.e17 = getelementptr inbounds i8, ptr %.d16, i64 0
   %.b18 = load i8, ptr %.e17
   %v30 = zext i8 %.b18 to i64
-  %.agg19 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v18, ptr %v17, i64 %v30, i64 2)
+  %.agg19 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v18, ptr %v17, i64 %v30, i64 2)
   %v32 = extractvalue { ptr, ptr } %.agg19, 0
   %v33 = extractvalue { ptr, ptr } %.agg19, 1
   %.agg21 = call { ptr, ptr, i64, ptr } @"lang.cat~c901ba3ead"(ptr %v26, ptr %v33, ptr %v32)
@@ -4718,7 +4718,7 @@ entry:
   %.e24 = getelementptr inbounds i8, ptr %.d23, i64 1
   %.b25 = load i8, ptr %.e24
   %v39 = zext i8 %.b25 to i64
-  %.agg26 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v24, ptr %v23, i64 %v39, i64 2)
+  %.agg26 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v24, ptr %v23, i64 %v39, i64 2)
   %v41 = extractvalue { ptr, ptr } %.agg26, 0
   %v42 = extractvalue { ptr, ptr } %.agg26, 1
   %.agg28 = call { ptr, ptr, i64, ptr } @"lang.cat~c901ba3ead"(ptr %v34, ptr %v42, ptr %v41)
@@ -4734,7 +4734,7 @@ entry:
   %.e33 = getelementptr inbounds i8, ptr %.d32, i64 2
   %.b34 = load i8, ptr %.e33
   %v52 = zext i8 %.b34 to i64
-  %.agg35 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v28, ptr %v27, i64 %v52, i64 2)
+  %.agg35 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v28, ptr %v27, i64 %v52, i64 2)
   %v54 = extractvalue { ptr, ptr } %.agg35, 0
   %v55 = extractvalue { ptr, ptr } %.agg35, 1
   %v56 = call ptr @"lang.cat~23f510af6a"(ptr %v48, ptr %v55, ptr %v54)
@@ -4742,7 +4742,7 @@ entry:
   %.e39 = getelementptr inbounds i8, ptr %.d38, i64 3
   %.b40 = load i8, ptr %.e39
   %v58 = zext i8 %.b40 to i64
-  %.agg41 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v36, ptr %v35, i64 %v58, i64 2)
+  %.agg41 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v36, ptr %v35, i64 %v58, i64 2)
   %v60 = extractvalue { ptr, ptr } %.agg41, 0
   %v61 = extractvalue { ptr, ptr } %.agg41, 1
   %v62 = call ptr @"lang.cat~23f510af6a"(ptr %v56, ptr %v61, ptr %v60)
@@ -4750,7 +4750,7 @@ entry:
   %.e45 = getelementptr inbounds i8, ptr %.d44, i64 4
   %.b46 = load i8, ptr %.e45
   %v64 = zext i8 %.b46 to i64
-  %.agg47 = call { ptr, ptr } @"hex~51ce1260f8"(ptr %v37, i64 %v64)
+  %.agg47 = call { ptr, ptr } @"hex~4633515872"(ptr %v37, i64 %v64)
   %v66 = extractvalue { ptr, ptr } %.agg47, 0
   %v67 = extractvalue { ptr, ptr } %.agg47, 1
   %v68 = call ptr @"lang.cat~23f510af6a"(ptr %v62, ptr %v67, ptr %v66)
@@ -4758,7 +4758,7 @@ entry:
   %.e51 = getelementptr inbounds i8, ptr %.d50, i64 5
   %.b52 = load i8, ptr %.e51
   %v70 = zext i8 %.b52 to i64
-  %.agg53 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v45, ptr %v44, i64 %v70, i64 2)
+  %.agg53 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v45, ptr %v44, i64 %v70, i64 2)
   %v72 = extractvalue { ptr, ptr } %.agg53, 0
   %v73 = extractvalue { ptr, ptr } %.agg53, 1
   %v74 = call ptr @"lang.cat~23f510af6a"(ptr %v68, ptr %v73, ptr %v72)
@@ -4766,7 +4766,7 @@ entry:
   %.e57 = getelementptr inbounds i8, ptr %.d56, i64 6
   %.b58 = load i8, ptr %.e57
   %v76 = zext i8 %.b58 to i64
-  %.agg59 = call { ptr, ptr } @"hex~51ce1260f8"(ptr %v46, i64 %v76)
+  %.agg59 = call { ptr, ptr } @"hex~4633515872"(ptr %v46, i64 %v76)
   %v78 = extractvalue { ptr, ptr } %.agg59, 0
   %v79 = extractvalue { ptr, ptr } %.agg59, 1
   %v80 = call ptr @"lang.cat~23f510af6a"(ptr %v74, ptr %v79, ptr %v78)
@@ -4774,7 +4774,7 @@ entry:
   %.e63 = getelementptr inbounds i8, ptr %.d62, i64 7
   %.b64 = load i8, ptr %.e63
   %v82 = zext i8 %.b64 to i64
-  %.agg65 = call { ptr, ptr } @"hex~9d936dde32"(i64 %v50, ptr %v49, i64 %v82, i64 2)
+  %.agg65 = call { ptr, ptr } @"hex~bfdcff0553"(i64 %v50, ptr %v49, i64 %v82, i64 2)
   %v84 = extractvalue { ptr, ptr } %.agg65, 0
   %v85 = extractvalue { ptr, ptr } %.agg65, 1
   %v86 = call ptr @"lang.cat~23f510af6a"(ptr %v80, ptr %v85, ptr %v84)

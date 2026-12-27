@@ -102,7 +102,7 @@ entry:
   %v6 = call ptr @nat.mul_small(ptr @.num.0, i64 %v5)
   %v7 = getelementptr i8, ptr %v6, i64 0
   %v8 = load i64, ptr %v6
-  %v14 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8, ptr %v7)
+  %v14 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8, ptr %v7)
   store i64 3, ptr %v14
   store i64 0, ptr %.s6
   store ptr %v14, ptr %.s7
@@ -238,7 +238,7 @@ entry:
   %v17 = load ptr, ptr %.s11
   %v112 = call ptr @nat.mul(ptr %v17, ptr @.num.1)
   %v113 = getelementptr i8, ptr %v17, i64 0
-  %v118 = call ptr @"lang.reuse_raw~04ad668707"(ptr %v113)
+  %v118 = call ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v113)
   store i64 3, ptr %v118
   store i64 0, ptr %.s85
   store ptr %v118, ptr %.s86
@@ -448,7 +448,7 @@ entry:
   ret { i64, i64, i64 } %.r21
 }
 
-define internal ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -787,7 +787,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~04ad668707"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

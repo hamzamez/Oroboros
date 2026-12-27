@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-func GenMain() string {
+func GenMain() {
 	var n1 int = 65536
 	v1 := make([]uint16, n1)
 	for v2 := 0; v2 < n1; v2++ {
@@ -38,8 +38,7 @@ func GenMain() string {
 		v18 = (((v18 + v28) + v17) % 1000000007)
 		continue
 	}
-	v44 := (strconv.Itoa(v18))
-	fmt.Println(v44)
-	return v44
+	fmt.Println((strconv.Itoa(v18)))
+	return 
 }
 

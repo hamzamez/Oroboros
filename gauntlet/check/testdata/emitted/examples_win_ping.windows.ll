@@ -39,7 +39,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"not from it, status \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [9 x i8] } { i64 8, [9 x i8] c" bytes, \00" }, align 8
 
-define internal range(i64 0, 5) i64 @"echoes~150efd517f"(ptr %v0, i64 range(i64 0, 4294967296) %v1) #0 {
+define internal range(i64 0, 5) i64 @"echoes~2026f47bc5"(ptr %v0, i64 range(i64 0, 4294967296) %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca i64
@@ -71,12 +71,12 @@ entry:
   %v14 = icmp samesign sge i64 %v8, 4
   br i1 %v14, label %.then11, label %.else12
 .then11:
-  %v18 = call i64 @"lang.discard~3d41988702"(ptr %v10)
-  %v20 = call i64 @"lang.discard~34c7792779"(i64 %v12, ptr %v11)
+  %v18 = call i64 @"lang.discard~dec5b155c9"(ptr %v10)
+  %v20 = call i64 @"lang.discard~8671fb6947"(i64 %v12, ptr %v11)
   store i64 %v9, ptr %.s15
   br label %.exit4
 .else12:
-  %v24 = call ptr @"lang.reuse_raw~f9f08de168"(ptr %v10)
+  %v24 = call ptr @"lang.reuse_raw~e125d2bd33"(ptr %v10)
   store i64 256, ptr %v24
   store i64 0, ptr %.s19
   store ptr %v24, ptr %.s20
@@ -102,7 +102,7 @@ entry:
   %v27 = load ptr, ptr %.s24
   %v39 = sub nuw nsw i64 31, %v8
   %v41 = add nuw nsw i64 %v39, 1
-  %v42 = call i64 @"windows/icmpapi.IcmpSendEcho~a75671dd6d"(i64 %v12, i64 %v41, ptr %v11, ptr %v0, i64 %v1, ptr %v27)
+  %v42 = call i64 @"windows/icmpapi.IcmpSendEcho~44010635a1"(i64 %v12, i64 %v41, ptr %v11, ptr %v0, i64 %v1, ptr %v27)
   %v44 = icmp eq i64 %v42, 0
   br i1 %v44, label %.then33, label %.else34
 .then33:
@@ -274,7 +274,7 @@ entry:
   unreachable
 .else35:
   %v42 = call i64 @"u32~e7b7f4bab5"(ptr %v12, i64 0)
-  %v43 = call i64 @"echoes~150efd517f"(ptr %v29, i64 %v42)
+  %v43 = call i64 @"echoes~2026f47bc5"(ptr %v29, i64 %v42)
   %.c43 = call i32 @IcmpCloseHandle(ptr %v29)
   %v44 = sext i32 %.c43 to i64
   %v45 = call ptr @"lang.render~8c6236a79e"(i64 %v43)
@@ -990,7 +990,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -1024,7 +1024,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.discard~3d41988702"(ptr %v0) #0 {
+define internal i64 @"lang.discard~dec5b155c9"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1224,7 +1224,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~c805165627"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 29, 33) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~057aed6f11"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 29, 33) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1563,7 +1563,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~f9f08de168"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~e125d2bd33"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -4009,11 +4009,11 @@ entry:
   ret i64 0
 }
 
-define internal range(i64 0, 4294967296) i64 @"windows/icmpapi.IcmpSendEcho~a75671dd6d"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 29, 33) %v1, ptr %v2, ptr %v3, i64 range(i64 0, 4294967296) %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5) #0 {
+define internal range(i64 0, 4294967296) i64 @"windows/icmpapi.IcmpSendEcho~44010635a1"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 29, 33) %v1, ptr %v2, ptr %v3, i64 range(i64 0, 4294967296) %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5) #0 {
 entry:
   %.s3 = alloca i64
   %v6 = getelementptr i8, ptr null, i64 0
-  %v8 = call ptr @"lang.reuse_fit_raw~c805165627"(i64 %v0, i64 %v1, ptr %v2)
+  %v8 = call ptr @"lang.reuse_fit_raw~057aed6f11"(i64 %v0, i64 %v1, ptr %v2)
   store i64 %v1, ptr %v8
   store i64 0, ptr %.s3
   br label %.tab4

@@ -164,6 +164,6 @@ export function genMain() {
 		continue;
 	}
 	console.log(v344);
-	return v344;
+	return;
 }
 

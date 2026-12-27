@@ -1,0 +1,24 @@
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+fn combine(t ∈ Array(Int), m ∈ Monoid(Int)) (Int) {
+    loop i = 0, a = m.unit { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+fn regrouped(x ∈ Int, y ∈ Int, z ∈ Int, m ∈ Monoid(Int)) (r ∈ Int)
+    ensure r == m.op(x, m.op(y, z))
+{
+    m.op(m.op(x, y), z)
+}
+
+sum = record { unit : 0, op : fn(a, b) { a + b } }
+largest = record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 4, 5 }, sum))
+    io.print_int(combine(array { 3, 14, 5 }, largest))
+    io.print_int(regrouped(1, 2, 3, sum))
+}

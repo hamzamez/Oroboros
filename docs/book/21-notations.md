@@ -20,10 +20,10 @@ The answer is two sentences.
 > a grammar. A text the notation cannot read is refused, at its line and column.
 
 Along the way: why `"C:\new\table.txt"` is not a path, a picture drawn in dots that becomes eight
-bytes, and JSON's whole grammar in nine lines.
+bytes, JSON's whole grammar in nine lines, and a boy whose name deleted a school's records.
 
 The examples are in [code/notation/](code/notation/). `go run docs/book/check.go
-docs/book/21-notations.md` re-runs every block. Checked 2026-12-23.
+docs/book/21-notations.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
@@ -856,8 +856,29 @@ each need a backslash inside a string. In a `text #{ … }#` block they are just
 ## 21.9 A block that uses the program's names
 
 A greeting is a text with holes in it, and what goes in the holes is the program's. Every notation
-so far reads its block and answers a value, and has never heard of the program around it. One
-parameter more lets it ask:
+so far reads its block and answers a value, and has never heard of the program around it. So a
+name written in a block is seven letters and nothing more:
+
+<!-- file docs/book/code/notation/plain.oro -->
+```oro
+use io
+
+// a notation that answers its text as it is
+pub notation plain(w ∈ String) { w }
+
+fn greet(name ∈ String) (String) { plain {{name} is here} }
+
+export fn main() { io.print_line(greet("Ada")) }
+```
+
+<!-- run go docs/book/code/notation/plain.oro -->
+```
+{name} is here
+```
+
+`plain` was given the text and answered it. Nothing told it that `name` is anything, and nothing
+could: a notation is a function of its text, and `greet`'s parameter is not in the text. One
+parameter more lets the notation ask:
 
 <!-- file docs/book/code/notation/say.oro -->
 ```oro
@@ -876,7 +897,7 @@ pub notation say(w ∈ String, of) {
     }
 }
 
-fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{name} is {decimal(2026 - born)} this year} }
+export fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{name} is {decimal(2026 - born)} this year} }
 
 export fn main() {
     io.print_line(greet("Ada", 1990))
@@ -891,55 +912,160 @@ Zoé is 6 this year
 ```
 
 **`of` is the program's side of the block.** The text is `w`, as in any notation, and **`of(a, i)`
-is what the program calls the thing written at bytes `a` to `i - 1` of the text.** In `greet` the
-first hole is `name`, greet's parameter, and the second is a whole expression,
-`decimal(2026 - born)`. The compiler reads it, by the language's own rules, as if it stood where the
-block stands. `of` is an ordinary parameter, the last one, with no set, and may have any name.
+is what the program calls the thing written at bytes `a` to `i - 1` of the text.** `say` walks the
+text. At a `{` it keeps what it has passed and remembers where the hole begins, and at the `}` it
+asks for the hole. In `greet` the first hole is `name`, greet's parameter, and the second is a whole
+expression, `decimal(2026 - born)`. The compiler reads a hole by the language's own rules, as if it
+stood where the block stands. `of` is an ordinary parameter, the last one, with no set.
 
-Whatever depends on the text alone is still worked out while the program is compiled: `b`, and each
-`part`. The loop goes over the text, and so it is run then too, `s` and all. `s` holds
-`name`, which nobody knows yet, but how often the loop goes round and which hole it asks for next
-is told by the text alone. What is left of it in the program is the texts put together. If a guard
-asked about `s`, the loop would have to wait for the program to run, there would be no holes left
-to ask for, and it is refused.
+**What depends on the text alone is still worked out while the program is compiled.** That is `b`,
+each `part`, and the loop itself: how often it goes round, and which hole it asks for next, is told
+by the text. What the holes come to is told by the run. So the loop is gone from the program, and
+what is left is the pieces put together:
 
-**The names are those of the place where the block stands.** `say` has an `a`, a `b` and an `s`
-of its own, and a program whose variables are called `a`, `b` and `s` may write them in its holes:
-the two never meet. And a name that is nothing there is refused at its line and column:
+<!-- gen go docs/book/code/notation/say.oro -->
+```go
+…
+	return (((("" + v0) + " is ") + (strconv.Itoa((2026 - v1)))) + " this year")
+…
+```
 
-<!-- file docs/book/code/notation/no-say.oro -->
+A programmer who wrote `name ++ " is " ++ decimal(2026 - born) ++ " this year"` by hand would have
+the same line of Go.
+
+**The names are those of the place where the block stands.** The notation has variables of its own,
+`a`, `b` and `s`, and a program whose variables have the same names may write them in its holes.
+Here the notation's parameter is called `holes`, since any name will do, and the program's
+parameters are `a`, `b` and `s`:
+
+<!-- file docs/book/code/notation/names.oro -->
 ```oro
 use io
 
 // the text b[a..z - 1]
 fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
 
-pub notation say(w ∈ String, of) {
+pub notation say(w ∈ String, holes) {
     b = utf8_encode(w)
     loop i = 0, a = 0, s = "" {
         i >= len(b) -> s ++ part(b, a, i)
         b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))   // {
-        b[i] == 125 -> again(i + 1, i + 1, s ++ of(a, i))        // }
+        b[i] == 125 -> again(i + 1, i + 1, s ++ holes(a, i))     // }
         else -> again(i + 1, a, s)
     }
 }
 
-fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
+// the program's a, b and s, beside the notation's
+fn three(a ∈ String, b ∈ String, s ∈ String) (String) { say {{a} and {b}, then {s ++ "!"}} }
 
-export fn main() {
-    io.print_line(greet("Ada", 1990))
-    io.print_line(greet("Zoé", 2020))
-}
+export fn main() { io.print_line(three("one", "two", "three")) }
+```
+
+<!-- run go docs/book/code/notation/names.oro -->
+```
+one and two, then three!
+```
+
+The two sets of names never meet. And a name that is nothing at the block's place is refused at its
+line and column, as a misspelt name is anywhere:
+
+<!-- part docs/book/code/notation/no-say.oro -->
+```oro
+export fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
 ```
 
 <!-- gen go docs/book/code/notation/no-say.oro -->
 ```
-oro: greet, line 16: the notation's text is refused at line 16, column 65, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
+oro: greet, line 16: the notation's text is refused at line 16, column 72, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
 ```
 
-The library has a larger one. In `next/formula`, `formula { 1/2 * g * t^2 }` is arithmetic over
-numbers with units: `formula { l * w }` of two lengths is an area, and `formula { l + t }` of a
-length and a time is refused, since the `+` in the block is the notation's and not the language's.
+### Who decides what goes in a hole
+
+On Christmas Day of 1998 the hackers' magazine *Phrack* printed an article on the weaknesses of
+Windows NT's web servers, signed rain.forest.puppy. One part of it showed that a web page which
+builds its database query by putting what a visitor typed into a text can be made to run a query the
+visitor wrote. The fault has been called *SQL injection* since, and it is still found every year.
+In 2007 the comic xkcd gave it a face: a mother who named her son so that his school's database
+would lose its table of students. Here is the school's program, with `say`:
+
+<!-- part docs/book/code/notation/tables.oro -->
+```oro
+fn find(name ∈ String) (String) { say {select * from Students where name = '{name}'} }
+
+export fn main() {
+    io.print_line(find("Ada"))
+    io.print_line(find("Robert'); DROP TABLE Students;--"))
+}
+```
+
+<!-- run go docs/book/code/notation/tables.oro -->
+```
+select * from Students where name = 'Ada'
+select * from Students where name = 'Robert'); DROP TABLE Students;--'
+```
+
+The quote in the boy's name ends the text that SQL was reading, and the rest of his name is a
+command. Nothing in `say` is wrong: it puts texts together, and the query's author forgot that a
+name may hold a quote. Every author forgets it once, which is why it is found every year.
+
+A notation is asked for each hole, so a notation can decide what a hole becomes. This one puts every
+hole between quotes and doubles each quote inside it, which is how SQL writes a quote in a text:
+
+<!-- file docs/book/code/notation/quoted.oro -->
+```oro
+use io
+
+// the text b[a..z - 1]
+fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
+
+// t between quotes, each quote inside it doubled, which is how SQL writes a quote in a text
+fn quoted(t ∈ String) (String) {
+    b = utf8_encode(t)
+    loop i = 0, a = 0, s = "'" {
+        i >= len(b) -> s ++ part(b, a, i) ++ "'"
+        b[i] == 39 -> again(i + 1, i + 1, s ++ part(b, a, i) ++ "''")   // '
+        else -> again(i + 1, a, s)
+    }
+}
+
+pub notation sql(w ∈ String, of) {
+    b = utf8_encode(w)
+    loop i = 0, a = 0, s = "" {
+        i >= len(b) -> s ++ part(b, a, i)
+        b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))        // {
+        b[i] == 125 -> again(i + 1, i + 1, s ++ quoted(of(a, i)))     // }
+        else -> again(i + 1, a, s)
+    }
+}
+
+fn find(name ∈ String) (String) { sql {select * from Students where name = {name}} }
+
+export fn main() {
+    io.print_line(find("Ada"))
+    io.print_line(find("Robert'); DROP TABLE Students;--"))
+}
+```
+
+<!-- run go docs/book/code/notation/quoted.oro -->
+```
+select * from Students where name = 'Ada'
+select * from Students where name = 'Robert''); DROP TABLE Students;--'
+```
+
+The boy's whole name is one text now, quote and all, and the table is safe. The one line that
+changed is the notation's, `quoted(of(a, i))`, and the school's programmer can no longer forget: the
+query's author writes `{name}`, and has no way to put a name into the query unquoted. `quoted` runs
+when the program does, on a name nobody knew while compiling, and the loop around it was still run
+by the compiler.
+
+This is a text, and a real library would go further and hand the database the values apart from the
+query, which is the cure databases themselves offer. The design is the same: the notation is given
+the text's pieces and the program's values separately, and it decides how they meet. JavaScript's
+tagged templates, of 2015, hand a function exactly those two things.
+
+The library that is being built has a larger notation of this kind, arithmetic over numbers with
+units, where a length times a length is an area and a length plus a time is refused. Its names may
+still move, and it is not shown here.
 
 ---
 
@@ -964,7 +1090,8 @@ hardest to live with, because the result is code, and a reader must know what ea
 to before they can read the page.
 
 A notation here is deliberately less than a macro. It receives text and returns a *value*: a
-number, a table, a grammar. It cannot make new control flow or bind a name, and the words around
+number, a table, a grammar. Where it asks for the program's expressions (§21.9), it is given their
+values and never their names. It cannot make new control flow or bind a name, and the words around
 it mean what they always mean. What it shares with the compiler's own constructs is the two
 things that matter for text in another language: it is read while compiling, and what is wrong
 with it is said where it stands.
@@ -988,7 +1115,8 @@ with it is said where it stands.
   line and column of the program's file. A right text is just its answer.
 - **`text { … }`** is a string exactly as written, for paths, patterns and anything with quotes.
 - **`pub notation k(w ∈ String, of) { … }`** lets the block hold the program's expressions:
-  `of(a, e)` is what the program calls bytes `a` to `e - 1` of the text.
+  `of(a, e)` is what the program calls bytes `a` to `e - 1` of the text. What the text alone decides
+  is worked out while compiling, and the notation decides what each expression's value becomes.
 - **`peg { … }`** is a grammar: `rule`, `token` and `skip`, with `/`, `*`, `+`, `?`, `!`, `&`.
   `grammar.parse(g, bytes)` answers whether the text fits and the events of its rules, which a
   loop folds into whatever the program wants.
@@ -1021,6 +1149,12 @@ a grammar is a module a program calls, and there is no user syntax
 known is run while compiling, after its proof
 ([0250](../decisions/0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md),
 [0217](../decisions/0217-a-loop-whose-state-stays-static-is-run-by-staging.md)).
+
+The article of 1998 is rain.forest.puppy, *NT Web Technology Vulnerabilities*, Phrack 54, of 25
+December; it is widely credited with bringing the fault to the public, and nobody claims it was the
+first to know of it. The comic is xkcd 327, *Exploits of a Mom*, of October 2007. Tagged templates
+are in ECMAScript 2015. That a notation's loop may be said to refuse a guard on the program's value,
+and does not, is finding 394 in the [index](README.md).
 
 ---
 

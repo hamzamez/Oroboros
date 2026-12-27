@@ -91,7 +91,7 @@ entry:
   %.d28 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e29 = getelementptr inbounds ptr, ptr %.d28, i64 %v2
   %v29 = load ptr, ptr %.e29
-  %v30 = call i64 @"said~47acca3557"(ptr %v29)
+  %v30 = call i64 @"said~5a12e3cfba"(ptr %v29)
   br label %.join27
 .else26:
   br label %.join27
@@ -860,7 +860,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -894,7 +894,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.discard~85b5bf52cc"(ptr %v0) #0 {
+define internal i64 @"lang.discard~86ef5df956"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1060,7 +1060,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~7e944237c7"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit~75d39525fc"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1380,7 +1380,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit~bd536ba79b"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 1, 890) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~ee761a8e16"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 1, 890) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1700,7 +1700,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~3712744c0d"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~4f7868efa3"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -3137,7 +3137,7 @@ entry:
   ret ptr %v2
 }
 
-define internal i64 @"said~47acca3557"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"said~5a12e3cfba"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %v2 = call ptr @"lang.cat~9658dd7f2c"(ptr %v0)
   %v3 = getelementptr i8, ptr %v2, i64 0
@@ -3146,7 +3146,7 @@ entry:
   %v6 = extractvalue { ptr, i64 } %.agg3, 1
   %v8 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v9 = call ptr @"windows/stringapiset.wide~1dab284c1c"(ptr %v0)
-  %.agg7 = call { i64, i64 } @"windows/fileapi.streams~e6cdd23fb4"(i64 %v6, ptr %v5, ptr %v9)
+  %.agg7 = call { i64, i64 } @"windows/fileapi.streams~70bc8d0b79"(i64 %v6, ptr %v5, ptr %v9)
   %v10 = extractvalue { i64, i64 } %.agg7, 0
   %v11 = extractvalue { i64, i64 } %.agg7, 1
   %v13 = icmp eq i64 %v10, 0
@@ -4439,7 +4439,7 @@ entry:
   ret i64 %v39
 }
 
-define internal { i64, i64 } @"windows/fileapi.streams~e6cdd23fb4"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal { i64, i64 } @"windows/fileapi.streams~70bc8d0b79"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s16 = alloca i64
   %.s17 = alloca i64
@@ -4463,7 +4463,7 @@ entry:
   %.s126 = alloca i1
   %.s132 = alloca ptr
   %.s143 = alloca i64
-  %v5 = call ptr @"lang.reuse_fit~7e944237c7"(i64 %v0, ptr %v1)
+  %v5 = call ptr @"lang.reuse_fit~75d39525fc"(i64 %v0, ptr %v1)
   store i64 600, ptr %v5
   %.c2 = getelementptr inbounds i8, ptr %v2, i64 8
   %.c3 = trunc i64 0 to i32
@@ -4590,8 +4590,8 @@ entry:
   %v104 = icmp eq i64 %v102, 0
   br i1 %v104, label %.then77, label %.else78
 .then77:
-  %v107 = call i64 @"lang.discard~34c7792779"(i64 %v100, ptr %v99)
-  %v110 = call i64 @"lang.discard~85b5bf52cc"(ptr %v101)
+  %v107 = call i64 @"lang.discard~8671fb6947"(i64 %v100, ptr %v99)
+  %v110 = call i64 @"lang.discard~86ef5df956"(ptr %v101)
   %v111 = getelementptr i8, ptr %v98, i64 0
   %v112 = load i64, ptr %v98
   %v114 = call i1 @term.lang.release(ptr %v111, i64 %v112, i64 1)
@@ -4612,7 +4612,7 @@ entry:
   br label %.exit68
 .else78:
   %v123 = call i64 @"windows/stringapiset.units~9e5917766c"(ptr %v98)
-  %.agg91 = call { ptr, ptr } @"windows/stringapiset.narrow~4fff0d2b7e"(i64 %v123, i64 %v100, ptr %v99, ptr %v101, ptr %v98)
+  %.agg91 = call { ptr, ptr } @"windows/stringapiset.narrow~96c481e66c"(i64 %v123, i64 %v100, ptr %v99, ptr %v101, ptr %v98)
   %v124 = extractvalue { ptr, ptr } %.agg91, 0
   %v125 = extractvalue { ptr, ptr } %.agg91, 1
   %v126 = call i64 @"windows/fileapi.streamSize~e9878222a1"(ptr %v98)
@@ -4757,6 +4757,49 @@ entry:
   ret { i64, ptr } %.r12
 }
 
+define internal { i64, ptr } @"windows/stringapiset.WideCharToMultiByte~1ebcc8d4f8"(ptr %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 297) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr %v4) #0 {
+entry:
+  %.s3 = alloca i64
+  %v5 = getelementptr i8, ptr null, i64 0
+  %v11 = call ptr @"lang.reuse_raw~4f7868efa3"(ptr %v0)
+  store i64 592, ptr %v11
+  store i64 0, ptr %.s3
+  br label %.tab4
+.tab4:
+  %v13 = load i64, ptr %.s3
+  %.c8 = icmp slt i64 %v13, 592
+  br i1 %.c8, label %.tabbody5, label %.tabdone7
+.tabbody5:
+  %v15 = add nuw nsw i64 8, %v13
+  %.d10 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v15
+  %.b12 = load i8, ptr %.e11
+  %v16 = zext i8 %.b12 to i64
+  %.d13 = getelementptr inbounds i8, ptr %v11, i64 8
+  %.e14 = getelementptr inbounds i8, ptr %.d13, i64 %v13
+  %.z15 = trunc i64 %v16 to i8
+  store i8 %.z15, ptr %.e14
+  br label %.tabnext6
+.tabnext6:
+  %.k16 = add nuw nsw i64 %v13, 1
+  store i64 %.k16, ptr %.s3
+  br label %.tab4
+.tabdone7:
+  %.c17 = trunc i64 65001 to i32
+  %.c18 = trunc i64 0 to i32
+  %.c19 = getelementptr inbounds i8, ptr %v11, i64 8
+  %.c20 = trunc i64 %v2 to i32
+  %.c21 = getelementptr inbounds i8, ptr %v3, i64 8
+  %.c22 = load i64, ptr %v3, align 8
+  %.c23 = trunc i64 %.c22 to i32
+  %.c24 = call i32 @WideCharToMultiByte(i32 %.c17, i32 %.c18, ptr %.c19, i32 %.c20, ptr %.c21, i32 %.c23, ptr %v5, ptr %v4)
+  %v17 = sext i32 %.c24 to i64
+  %v18 = getelementptr i8, ptr %v11, i64 0
+  %.r25 = insertvalue { i64, ptr } undef, i64 %v17, 0
+  %.r26 = insertvalue { i64, ptr } %.r25, ptr %v18, 1
+  ret { i64, ptr } %.r26
+}
+
 define internal range(i64 -2147483648, 2147483648) i64 @"windows/stringapiset.WideCharToMultiByte~d09c5b8eb8"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 297) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
 entry:
   %.s3 = alloca i64
@@ -4800,50 +4843,7 @@ entry:
   ret i64 %v16
 }
 
-define internal { i64, ptr } @"windows/stringapiset.WideCharToMultiByte~ea664d6e66"(ptr %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 297) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, ptr %v4) #0 {
-entry:
-  %.s3 = alloca i64
-  %v5 = getelementptr i8, ptr null, i64 0
-  %v11 = call ptr @"lang.reuse_raw~3712744c0d"(ptr %v0)
-  store i64 592, ptr %v11
-  store i64 0, ptr %.s3
-  br label %.tab4
-.tab4:
-  %v13 = load i64, ptr %.s3
-  %.c8 = icmp slt i64 %v13, 592
-  br i1 %.c8, label %.tabbody5, label %.tabdone7
-.tabbody5:
-  %v15 = add nuw nsw i64 8, %v13
-  %.d10 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v15
-  %.b12 = load i8, ptr %.e11
-  %v16 = zext i8 %.b12 to i64
-  %.d13 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e14 = getelementptr inbounds i8, ptr %.d13, i64 %v13
-  %.z15 = trunc i64 %v16 to i8
-  store i8 %.z15, ptr %.e14
-  br label %.tabnext6
-.tabnext6:
-  %.k16 = add nuw nsw i64 %v13, 1
-  store i64 %.k16, ptr %.s3
-  br label %.tab4
-.tabdone7:
-  %.c17 = trunc i64 65001 to i32
-  %.c18 = trunc i64 0 to i32
-  %.c19 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.c20 = trunc i64 %v2 to i32
-  %.c21 = getelementptr inbounds i8, ptr %v3, i64 8
-  %.c22 = load i64, ptr %v3, align 8
-  %.c23 = trunc i64 %.c22 to i32
-  %.c24 = call i32 @WideCharToMultiByte(i32 %.c17, i32 %.c18, ptr %.c19, i32 %.c20, ptr %.c21, i32 %.c23, ptr %v5, ptr %v4)
-  %v17 = sext i32 %.c24 to i64
-  %v18 = getelementptr i8, ptr %v11, i64 0
-  %.r25 = insertvalue { i64, ptr } undef, i64 %v17, 0
-  %.r26 = insertvalue { i64, ptr } %.r25, ptr %v18, 1
-  ret { i64, ptr } %.r26
-}
-
-define internal { ptr, ptr } @"windows/stringapiset.narrow~4fff0d2b7e"(i64 range(i64 0, 297) %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, ptr %v3, ptr noalias nonnull dereferenceable(8) align 8 %v4) #0 {
+define internal { ptr, ptr } @"windows/stringapiset.narrow~96c481e66c"(i64 range(i64 0, 297) %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, ptr %v3, ptr noalias nonnull dereferenceable(8) align 8 %v4) #0 {
 entry:
   %.cell4 = alloca i32
   %.s12 = alloca i1
@@ -4853,11 +4853,11 @@ entry:
   %.s55 = alloca ptr
   %v6 = mul nuw nsw i64 3, %v0
   %v8 = add nuw nsw i64 %v6, 1
-  %v10 = call ptr @"lang.reuse_fit~bd536ba79b"(i64 %v1, i64 %v8, ptr %v2)
+  %v10 = call ptr @"lang.reuse_fit~ee761a8e16"(i64 %v1, i64 %v8, ptr %v2)
   store i64 %v8, ptr %v10
   store i32 0, ptr %.cell4
   %v12 = getelementptr i8, ptr %.cell4, i64 0
-  %.agg5 = call { i64, ptr } @"windows/stringapiset.WideCharToMultiByte~ea664d6e66"(ptr %v3, ptr %v4, i64 %v0, ptr %v10, ptr %v12)
+  %.agg5 = call { i64, ptr } @"windows/stringapiset.WideCharToMultiByte~1ebcc8d4f8"(ptr %v3, ptr %v4, i64 %v0, ptr %v10, ptr %v12)
   %v13 = extractvalue { i64, ptr } %.agg5, 0
   %v14 = extractvalue { i64, ptr } %.agg5, 1
   %v17 = icmp sge i64 %v13, 0

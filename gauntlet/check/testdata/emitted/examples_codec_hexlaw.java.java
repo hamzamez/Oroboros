@@ -112,102 +112,116 @@ public final class examples_codec_hexlaw.java {
 				}
 				final int v145 = (2 * v132);
 				final int v146 = v75[v145];
-				final boolean v148 = (v146 >= 48);
+				final boolean v148 = (48 <= v146);
 				final boolean v149 = (v148 && (v146 <= 57));
 				int v156 = 0;
 				if (v149) {
 					final int v160 = (v146 - 48);
 					v156 = v160;
 				} else {
-					final boolean v162 = (v146 >= 97);
-					final boolean v163 = (v162 && (v146 <= 102));
+					final boolean v162 = (97 <= v146);
+					final boolean v163 = (v162 && (v146 <= 122));
 					int v170 = 0;
 					if (v163) {
 						final int v174 = (v146 - 87);
 						v170 = v174;
 					} else {
-						final boolean v176 = (v146 >= 65);
-						final boolean v177 = (v176 && (v146 <= 70));
+						final boolean v176 = (65 <= v146);
+						final boolean v177 = (v176 && (v146 <= 90));
 						int v184 = 0;
 						if (v177) {
 							final int v188 = (v146 - 55);
 							v184 = v188;
 						} else {
-							v184 = 16;
+							v184 = 36;
 						}
 						v170 = v184;
 					}
 					v156 = v170;
 				}
-				final long v191 = (v156 & 15);
-				final int v193 = (2 * v132);
-				final int v195 = (v193 + 1);
-				final int v196 = v75[v195];
-				final boolean v198 = (v196 >= 48);
-				final boolean v199 = (v198 && (v196 <= 57));
-				int v206 = 0;
-				if (v199) {
-					final int v210 = (v196 - 48);
-					v206 = v210;
+				final boolean v191 = (v156 < 16);
+				int v192 = 0;
+				if (v191) {
+					v192 = v156;
 				} else {
-					final boolean v212 = (v196 >= 97);
-					final boolean v213 = (v212 && (v196 <= 102));
-					int v220 = 0;
-					if (v213) {
-						final int v224 = (v196 - 87);
-						v220 = v224;
-					} else {
-						final boolean v226 = (v196 >= 65);
-						final boolean v227 = (v226 && (v196 <= 70));
-						int v234 = 0;
-						if (v227) {
-							final int v238 = (v196 - 55);
-							v234 = v238;
-						} else {
-							v234 = 16;
-						}
-						v220 = v234;
-					}
-					v206 = v220;
+					v192 = 16;
 				}
-				final long v241 = (v206 & 15);
-				final long v243 = (16 * v191);
-				final long v244 = (v243 + v241);
-				v133[v132] = (byte) (int) (v244);
+				final long v197 = (v192 & 15);
+				final int v199 = (2 * v132);
+				final int v201 = (v199 + 1);
+				final int v202 = v75[v201];
+				final boolean v204 = (48 <= v202);
+				final boolean v205 = (v204 && (v202 <= 57));
+				int v212 = 0;
+				if (v205) {
+					final int v216 = (v202 - 48);
+					v212 = v216;
+				} else {
+					final boolean v218 = (97 <= v202);
+					final boolean v219 = (v218 && (v202 <= 122));
+					int v226 = 0;
+					if (v219) {
+						final int v230 = (v202 - 87);
+						v226 = v230;
+					} else {
+						final boolean v232 = (65 <= v202);
+						final boolean v233 = (v232 && (v202 <= 90));
+						int v240 = 0;
+						if (v233) {
+							final int v244 = (v202 - 55);
+							v240 = v244;
+						} else {
+							v240 = 36;
+						}
+						v226 = v240;
+					}
+					v212 = v226;
+				}
+				final boolean v247 = (v212 < 16);
+				int v248 = 0;
+				if (v247) {
+					v248 = v212;
+				} else {
+					v248 = 16;
+				}
+				final long v253 = (v248 & 15);
+				final long v255 = (16 * v197);
+				final long v256 = (v255 + v253);
+				v133[v132] = (byte) (int) (v256);
 				continue;
 			}
-			final boolean v249 = (((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(v17));
-			String v250 = "";
-			if (v249) {
-				final String v251 = (new String(v17, java.nio.charset.StandardCharsets.UTF_8));
-				v250 = v251;
+			final boolean v261 = (((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(v17));
+			String v262 = "";
+			if (v261) {
+				final String v263 = (new String(v17, java.nio.charset.StandardCharsets.UTF_8));
+				v262 = v263;
 			} else {
-				v250 = "?";
+				v262 = "?";
 			}
-			final String v254 = ("\"".concat(v250));
-			final String v256 = (v254.concat("\" \""));
-			final boolean v257 = (((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(v133));
-			String v258 = "";
-			if (v257) {
-				final String v259 = (new String(v133, java.nio.charset.StandardCharsets.UTF_8));
-				v258 = v259;
+			final String v266 = ("\"".concat(v262));
+			final String v268 = (v266.concat("\" \""));
+			final boolean v269 = (((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(v133));
+			String v270 = "";
+			if (v269) {
+				final String v271 = (new String(v133, java.nio.charset.StandardCharsets.UTF_8));
+				v270 = v271;
 			} else {
-				v258 = "?";
+				v270 = "?";
 			}
-			final String v261 = (v256.concat(v258));
-			final String v263 = (v261.concat("\""));
-			final String v265 = (v263.concat("\n"));
-			final byte[] v266 = (v265.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v267 = (java.lang.System.out);
-			final int v268 = v266.length;
-			v267.write(v266, 0, v268);
-			v267.flush();
+			final String v273 = (v268.concat(v270));
+			final String v275 = (v273.concat("\""));
+			final String v277 = (v275.concat("\n"));
+			final byte[] v278 = (v277.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v279 = (java.lang.System.out);
+			final int v280 = v278.length;
+			v279.write(v278, 0, v280);
+			v279.flush();
 			continue;
 		}
-		final java.io.PrintStream v275 = (java.lang.System.out);
-		final byte[] v276 = orotbl417662b42b906c02_byte__;
-		v275.write(v276, 0, 12);
-		v275.flush();
+		final java.io.PrintStream v287 = (java.lang.System.out);
+		final byte[] v288 = orotbl417662b42b906c02_byte__;
+		v287.write(v288, 0, 12);
+		v287.flush();
 		return;
 	}
 

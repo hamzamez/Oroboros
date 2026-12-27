@@ -81,58 +81,70 @@ func GenMain() {
 			}
 			v146 := int(v75[(2 * v132)])
 			var v156 int
-			if ((v146 >= 48) && (v146 <= 57)) {
+			if ((48 <= v146) && (v146 <= 57)) {
 				v156 = (v146 - 48)
 			} else {
 				var v170 int
-				if ((v146 >= 97) && (v146 <= 102)) {
+				if ((97 <= v146) && (v146 <= 122)) {
 					v170 = (v146 - 87)
 				} else {
 					var v184 int
-					if ((v146 >= 65) && (v146 <= 70)) {
+					if ((65 <= v146) && (v146 <= 90)) {
 						v184 = (v146 - 55)
 					} else {
-						v184 = 16
+						v184 = 36
 					}
 					v170 = v184
 				}
 				v156 = v170
 			}
-			v196 := int(v75[((2 * v132) + 1)])
-			var v206 int
-			if ((v196 >= 48) && (v196 <= 57)) {
-				v206 = (v196 - 48)
+			var v192 int
+			if (v156 < 16) {
+				v192 = v156
 			} else {
-				var v220 int
-				if ((v196 >= 97) && (v196 <= 102)) {
-					v220 = (v196 - 87)
-				} else {
-					var v234 int
-					if ((v196 >= 65) && (v196 <= 70)) {
-						v234 = (v196 - 55)
-					} else {
-						v234 = 16
-					}
-					v220 = v234
-				}
-				v206 = v220
+				v192 = 16
 			}
-			v133[v132] = byte(((16 * (v156 & 15)) + (v206 & 15)))
+			v202 := int(v75[((2 * v132) + 1)])
+			var v212 int
+			if ((48 <= v202) && (v202 <= 57)) {
+				v212 = (v202 - 48)
+			} else {
+				var v226 int
+				if ((97 <= v202) && (v202 <= 122)) {
+					v226 = (v202 - 87)
+				} else {
+					var v240 int
+					if ((65 <= v202) && (v202 <= 90)) {
+						v240 = (v202 - 55)
+					} else {
+						v240 = 36
+					}
+					v226 = v240
+				}
+				v212 = v226
+			}
+			var v248 int
+			if (v212 < 16) {
+				v248 = v212
+			} else {
+				v248 = 16
+			}
+			v133[v132] = byte(((16 * (v192 & 15)) + (v248 & 15)))
 			continue
 		}
-		var v250 string
+		var v262 string
 		if (utf8.Valid(v17)) {
-			v250 = (string(v17))
+			v262 = (string(v17))
 		} else {
-			v250 = "?"
+			v262 = "?"
 		}
-		var v258 string
+		var v270 string
 		if (utf8.Valid(v133)) {
-			v258 = (string(v133))
+			v270 = (string(v133))
 		} else {
-			v258 = "?"
+			v270 = "?"
 		}
-		fmt.Println((((("\"" + v250) + "\" \"") + v258) + "\""))
+		fmt.Println((((("\"" + v262) + "\" \"") + v270) + "\""))
 		continue
 	}
 	fmt.Println("no encoding")

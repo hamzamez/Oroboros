@@ -128,7 +128,7 @@ entry:
   %.c21 = load i16, ptr %.f20, align 2
   %v22 = sext i16 %.c21 to i64
   %v33 = call i64 @"told~f29f0915d9"(i64 %v22)
-  %v36 = call ptr @"lang.reuse_fit_raw~924324cfb9"(i64 %v13, ptr %v12, i64 16)
+  %v36 = call ptr @"lang.reuse_fit_raw~4dca4b001e"(i64 %v13, ptr %v12, i64 16)
   store i64 16, ptr %v36
   store i64 0, ptr %.s26
   store ptr %v36, ptr %.s27
@@ -185,7 +185,7 @@ entry:
   %v73 = getelementptr i8, ptr %v39, i64 0
   %v74 = load i64, ptr %v39
   %v76 = call i1 @term.lang.release(ptr %v73, i64 %v74, i64 1)
-  %v79 = call ptr @"lang.reuse_fit_raw~924324cfb9"(i64 %v17, ptr %v16, i64 48)
+  %v79 = call ptr @"lang.reuse_fit_raw~4dca4b001e"(i64 %v17, ptr %v16, i64 48)
   store i64 48, ptr %v79
   store i64 0, ptr %.s59
   br label %.tab60
@@ -244,7 +244,7 @@ entry:
   %v100 = load i64, ptr %v79
   %v102 = call i1 @term.lang.release(ptr %v99, i64 %v100, i64 1)
   %v107 = call i64 @"told~a347a6516f"(i64 %v98)
-  %v110 = call ptr @"lang.reuse_fit~1051a255fc"(i64 %v19, ptr %v18)
+  %v110 = call ptr @"lang.reuse_fit~f1dea2c0b1"(i64 %v19, ptr %v18)
   store i64 48, ptr %v110
   store [8 x i8] zeroinitializer, ptr %.st96, align 2
   %.c97 = trunc i64 3 to i16
@@ -1460,7 +1460,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~924324cfb9"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 16, 49) %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~4dca4b001e"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 16, 49) %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1799,7 +1799,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit~1051a255fc"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit~f1dea2c0b1"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

@@ -250,7 +250,7 @@ entry:
 
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
-  %v4 = call i64 @"step~6a0b742e1a"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
+  %v4 = call i64 @"step~f2e0e47d5d"(i64 %v1, i64 %v2, i64 %v3, ptr %v0)
   ret i64 %v4
 }
 
@@ -814,7 +814,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~d22cdf3d0b"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit~8899877b9d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1134,7 +1134,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"step~6a0b742e1a"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
+define internal i64 @"step~f2e0e47d5d"(i64 range(i64 0, 4294967296) %v0, i64 %v1, i64 %v2, ptr %v3) #0 {
 entry:
   %.st5 = alloca [80 x i8], align 8
   %.s27 = alloca i64
@@ -1166,7 +1166,7 @@ entry:
   %v26 = extractvalue { ptr, ptr, i64 } %.agg10, 2
   %v27 = getelementptr i8, ptr %v24, i64 0
   %v29 = call i64 @"win/print.write~e36a810535"(ptr %v27, ptr %v24)
-  %v32 = call ptr @"lang.reuse_fit~d22cdf3d0b"(i64 %v26, ptr %v25)
+  %v32 = call ptr @"lang.reuse_fit~8899877b9d"(i64 %v26, ptr %v25)
   store i64 64, ptr %v32
   %v34 = call i64 @"windows/lent.CreateName~3017ac30fa"(i64 %v0, i64 %v1, i64 %v2, ptr %v32)
   %v35 = call ptr @"lang.render~6709644033"(i64 %v34)

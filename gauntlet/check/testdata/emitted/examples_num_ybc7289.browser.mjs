@@ -6,6 +6,6 @@ export function genMain() {
 	console.log("30 \u00B7 1;24,51,10 is 42;25,35");
 	console.log("0;0,0,0,21,58,20");
 	console.log("the nearest below");
-	return "the nearest below";
+	return;
 }
 

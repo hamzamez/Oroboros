@@ -17,7 +17,7 @@ declare void @llvm.trap()
 
 define void @gen_main() #0 {
 entry:
-  %.agg1 = call { i64, i64, i64 } @"next/ring.with~6f0791cb5c"()
+  %.agg1 = call { i64, i64, i64 } @"next/ring.with~2fb893efe3"()
   %v1 = extractvalue { i64, i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64, i64 } %.agg1, 1
   %v3 = extractvalue { i64, i64, i64 } %.agg1, 2
@@ -653,27 +653,6 @@ entry:
   ret i64 %v4
 }
 
-define internal range(i64 0, 5) i64 @"next/ring.at~c3e01cafb3"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 5) %v1) #0 {
-entry:
-  %.s7 = alloca i64
-  %v2 = load i64, ptr %v0
-  %v4 = add nuw nsw i64 %v1, 1
-  %v5 = icmp samesign slt i64 %v4, %v2
-  br i1 %v5, label %.then3, label %.else4
-.then3:
-  %v10 = add nuw nsw i64 %v1, 1
-  store i64 %v10, ptr %.s7
-  br label %.join5
-.else4:
-  %v14 = add nuw nsw i64 %v1, 1
-  %v15 = sub nuw nsw i64 %v14, %v2
-  store i64 %v15, ptr %.s7
-  br label %.join5
-.join5:
-  %v6 = load i64, ptr %.s7
-  ret i64 %v6
-}
-
 define internal { ptr, i64 } @"next/ring.put~97282f793c"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 5) %v1, i64 range(i64 0, 5) %v2, i64 range(i64 0, 100000) %v3) #0 {
 entry:
   %.s7 = alloca i64
@@ -702,7 +681,28 @@ entry:
   ret { ptr, i64 } %.r15
 }
 
-define internal { i64, i64, i64 } @"next/ring.with~6f0791cb5c"() #0 {
+define internal range(i64 0, 5) i64 @"next/ring.slot~c3e01cafb3"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 5) %v1) #0 {
+entry:
+  %.s7 = alloca i64
+  %v2 = load i64, ptr %v0
+  %v4 = add nuw nsw i64 %v1, 1
+  %v5 = icmp samesign slt i64 %v4, %v2
+  br i1 %v5, label %.then3, label %.else4
+.then3:
+  %v10 = add nuw nsw i64 %v1, 1
+  store i64 %v10, ptr %.s7
+  br label %.join5
+.else4:
+  %v14 = add nuw nsw i64 %v1, 1
+  %v15 = sub nuw nsw i64 %v14, %v2
+  store i64 %v15, ptr %.s7
+  br label %.join5
+.join5:
+  %v6 = load i64, ptr %.s7
+  ret i64 %v6
+}
+
+define internal { i64, i64, i64 } @"next/ring.with~2fb893efe3"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -769,7 +769,7 @@ entry:
   %.e29 = getelementptr inbounds i32, ptr %.d28, i64 %v22
   %.b30 = load i32, ptr %.e29
   %v81 = zext i32 %.b30 to i64
-  %v83 = call i64 @"next/ring.at~c3e01cafb3"(ptr %v21, i64 %v22)
+  %v83 = call i64 @"next/ring.slot~c3e01cafb3"(ptr %v21, i64 %v22)
   %v85 = sub nuw nsw i64 %v23, 1
   %v86 = sub nsw i64 %v15, %v81
   %v87 = call i64 @"next#kept"(i64 %v16)

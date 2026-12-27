@@ -13,7 +13,7 @@ pub notation say(w ∈ String, of) {
     }
 }
 
-fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
+export fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
 
 export fn main() {
     io.print_line(greet("Ada", 1990))

@@ -33,8 +33,7 @@ export function genMain() {
 		v18 = (((((v18 + v28) + v17) % 1000000007) + 0));
 		continue;
 	}
-	const v44 = (String(v18));
-	console.log(v44);
-	return v44;
+	console.log((String(v18)));
+	return;
 }
 

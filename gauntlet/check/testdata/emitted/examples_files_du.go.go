@@ -688,7 +688,7 @@ func GenMain() {
 				v1098 := ([]byte(v104))
 				v1099 := len(v1098)
 				if (v1099 > 1099511627776) {
-					panic("split.of: a text of more than a terabyte")
+					panic("split.cut: a text of more than a terabyte")
 				}
 				v1109 := make([]byte, v1099)
 				var v1113 int = 0
@@ -780,7 +780,7 @@ func GenMain() {
 						if (utf8.Valid(v1259)) {
 							v1264 = (string(v1259))
 						} else {
-							panic("split: a text cut inside a character")
+							panic("a text cut inside a character")
 						}
 						v1242[v1241] = v1264
 						break
@@ -797,7 +797,7 @@ func GenMain() {
 						if (utf8.Valid(v1286)) {
 							v1291 = (string(v1286))
 						} else {
-							panic("split: a text cut inside a character")
+							panic("a text cut inside a character")
 						}
 						v1242[v1241] = v1291
 						v1240, v1241 = (v1239 + 1), (v1241 + 1)

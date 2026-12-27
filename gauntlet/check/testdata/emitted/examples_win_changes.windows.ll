@@ -100,7 +100,7 @@ entry:
   %.d34 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e35 = getelementptr inbounds ptr, ptr %.d34, i64 2
   %v37 = load ptr, ptr %.e35
-  %v38 = call i64 @"watch~b3734cd8b5"(ptr %v28, ptr %v37)
+  %v38 = call i64 @"watch~dd2c74d722"(ptr %v28, ptr %v37)
   %.c37 = call i32 @CloseHandle(ptr %v28)
   %v39 = sext i32 %.c37 to i64
   br label %.join30
@@ -298,7 +298,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~5b524adc3c"(ptr %v0) #0 {
+define internal i64 @"lang.discard~c6f8cf3bb5"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -366,7 +366,7 @@ entry:
   ret i1 %v3
 }
 
-define internal ptr @"lang.reuse~924f9930e3"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~7ee6573525"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -3145,7 +3145,7 @@ entry:
   ret ptr %v188
 }
 
-define internal i64 @"watch~b3734cd8b5"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"watch~dd2c74d722"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s7 = alloca i1
   %.s8 = alloca ptr
@@ -3172,10 +3172,10 @@ entry:
   %v11 = load ptr, ptr %.s8
   br i1 %v10, label %.then9, label %.else10
 .then9:
-  %v14 = call i64 @"lang.discard~5b524adc3c"(ptr %v11)
+  %v14 = call i64 @"lang.discard~c6f8cf3bb5"(ptr %v11)
   br label %.exit6
 .else10:
-  %v17 = call ptr @"lang.reuse~924f9930e3"(ptr %v11)
+  %v17 = call ptr @"lang.reuse~7ee6573525"(ptr %v11)
   store i64 65536, ptr %v17
   store i32 0, ptr %.cell13
   %v19 = getelementptr i8, ptr %.cell13, i64 0

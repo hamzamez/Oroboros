@@ -13,12 +13,12 @@ declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal { i64, ptr } @"count_primes~c0cccf597a"(ptr %v0) #0 {
+define internal { i64, ptr } @"count_primes~900a2b30ad"(ptr %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s9 = alloca i64
-  %v2 = call ptr @"sieve~ea2ce198dd"(ptr %v0)
+  %v2 = call ptr @"sieve~32496d9a76"(ptr %v0)
   store i64 0, ptr %.s4
   store i64 2, ptr %.s5
   br label %.head2
@@ -69,11 +69,11 @@ entry:
   %v8 = icmp samesign sge i64 %v5, 100
   br i1 %v8, label %.then8, label %.else9
 .then8:
-  %v12 = call i64 @"lang.discard~73a5adeaab"(ptr %v6)
+  %v12 = call i64 @"lang.discard~31bafbf8cb"(ptr %v6)
   store i64 %v4, ptr %.s11
   br label %.exit3
 .else9:
-  %.agg12 = call { i64, ptr } @"count_primes~c0cccf597a"(ptr %v6)
+  %.agg12 = call { i64, ptr } @"count_primes~900a2b30ad"(ptr %v6)
   %v15 = extractvalue { i64, ptr } %.agg12, 0
   %v16 = extractvalue { i64, ptr } %.agg12, 1
   %v17 = add nuw nsw i64 %v4, %v15
@@ -284,7 +284,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~73a5adeaab"(ptr %v0) #0 {
+define internal i64 @"lang.discard~31bafbf8cb"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -450,7 +450,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse~de5ec2fc6b"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~37e025401d"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -556,7 +556,7 @@ entry:
   ret ptr %v12
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sieve~ea2ce198dd"(ptr %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sieve~32496d9a76"(ptr %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -564,7 +564,7 @@ entry:
   %.s20 = alloca i64
   %.s21 = alloca ptr
   %.s29 = alloca ptr
-  %v3 = call ptr @"lang.reuse~de5ec2fc6b"(ptr %v0)
+  %v3 = call ptr @"lang.reuse~37e025401d"(ptr %v0)
   store i64 200000, ptr %v3
   store i64 2, ptr %.s4
   store ptr %v3, ptr %.s5

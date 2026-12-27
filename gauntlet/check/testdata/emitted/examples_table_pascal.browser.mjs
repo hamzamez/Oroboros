@@ -74,8 +74,7 @@ export function genMain() {
 		v97 = v104;
 		continue;
 	}
-	const v126 = (String(v97[200]));
-	console.log(v126);
-	return v126;
+	console.log((String(v97[200])));
+	return;
 }
 

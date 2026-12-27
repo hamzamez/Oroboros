@@ -90,7 +90,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.8 = private unnamed_addr constant { i64, [18 x i8] } { i64 17, [18 x i8] c", and it failed: \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c" not\00" }, align 8
 
-define internal { ptr, ptr } @"asked~036eebc3e4"(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal { ptr, ptr } @"asked~373e4415c1"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %.cell1 = alloca i32
   %.s13 = alloca i64
@@ -483,8 +483,8 @@ entry:
   %v237 = load i1, ptr %.s192
   br i1 %v237, label %.then193, label %.else194
 .then193:
-  %v244 = call i64 @"lang.discard~b837a466af"(i64 %v229, ptr %v228)
-  %v246 = call i64 @"lang.discard~b837a466af"(i64 %v231, ptr %v230)
+  %v244 = call i64 @"lang.discard~7b7622f97d"(i64 %v229, ptr %v228)
+  %v246 = call i64 @"lang.discard~7b7622f97d"(i64 %v231, ptr %v230)
   %v248 = getelementptr i8, ptr null, i64 0
   %v250 = getelementptr i8, ptr null, i64 0
   store ptr %v224, ptr %.s174
@@ -541,7 +541,7 @@ entry:
   %v283 = call ptr @"nat.add~tok"(ptr %v224, ptr @.num.0, ptr %v228, i64 %v229)
   %v284 = getelementptr i8, ptr %v224, i64 0
   %v285 = load i64, ptr %v224
-  %v289 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v285, ptr %v284)
+  %v289 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v285, ptr %v284)
   store i64 3, ptr %v289
   store i64 0, ptr %.s231
   store ptr %v289, ptr %.s232
@@ -683,8 +683,8 @@ entry:
   store i64 %v382, ptr %.s181
   br label %.head172
 .else183:
-  %v389 = call i64 @"lang.discard~b837a466af"(i64 %v229, ptr %v228)
-  %v391 = call i64 @"lang.discard~b837a466af"(i64 %v231, ptr %v230)
+  %v389 = call i64 @"lang.discard~7b7622f97d"(i64 %v229, ptr %v228)
+  %v391 = call i64 @"lang.discard~7b7622f97d"(i64 %v231, ptr %v230)
   %v392 = getelementptr i8, ptr %v227, i64 0
   %v393 = load i64, ptr %v227
   %v395 = call i1 @term.lang.release(ptr %v392, i64 %v393, i64 1)
@@ -806,7 +806,7 @@ entry:
   %v40 = icmp eq i64 %v37, 0
   br i1 %v40, label %.then27, label %.else28
 .then27:
-  %.agg30 = call { ptr, ptr } @"asked~036eebc3e4"(i64 %v38)
+  %.agg30 = call { ptr, ptr } @"asked~373e4415c1"(i64 %v38)
   %v42 = extractvalue { ptr, ptr } %.agg30, 0
   %v43 = extractvalue { ptr, ptr } %.agg30, 1
   %.c32 = trunc i64 %v38 to i32
@@ -1693,7 +1693,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -1893,7 +1893,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

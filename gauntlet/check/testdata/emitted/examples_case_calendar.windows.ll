@@ -15,7 +15,7 @@ declare void @llvm.trap()
 @.str.1 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"Friday\00" }, align 8
 @.str.2 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v5 = call i64 @"io.print_int#kept"(i64 53)
   %v6 = call i64 @"io.print_int#kept"(i64 11323)
@@ -25,7 +25,7 @@ entry:
   %v22 = getelementptr i8, ptr @.str.1, i64 0
   %v24 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v22)
   %v26 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  ret ptr @.str.1
+  ret void
 }
 
 define internal range(i64 0, 11533) i64 @"io.print_int#kept"(i64 range(i64 0, 11533) %v0) #0 {

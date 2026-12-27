@@ -66,7 +66,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.5 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"0\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~03801fb6d8"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~29ca35da5e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -806,7 +806,7 @@ entry:
   %v449 = load i64, ptr %.s337
   %v483 = load i64, ptr %v7
   %v485 = sub nsw i64 %v483, 1
-  %v487 = call ptr @"lang.reuse_fit_raw~ec41d15baa"(i64 %v10, i64 %v446, ptr %v9)
+  %v487 = call ptr @"lang.reuse_fit_raw~d8b8351ae7"(i64 %v10, i64 %v446, ptr %v9)
   store i64 %v446, ptr %v487
   %v490 = sub nuw nsw i64 %v446, 1
   store i64 %v490, ptr %.s366
@@ -1078,7 +1078,7 @@ entry:
   store i64 %v666, ptr %.s8
   br label %.head2
 .else293:
-  %v686 = call i64 @"lang.discard~b837a466af"(i64 %v10, ptr %v9)
+  %v686 = call i64 @"lang.discard~7b7622f97d"(i64 %v10, ptr %v9)
   %v687 = getelementptr i8, ptr %v7, i64 0
   %v688 = load i64, ptr %v7
   %v690 = call i1 @term.lang.release(ptr %v687, i64 %v688, i64 8)
@@ -1089,7 +1089,7 @@ entry:
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~752953f975"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~352ffddc9b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -1830,7 +1830,7 @@ entry:
   %v450 = load i64, ptr %.s338
   %v484 = load i64, ptr %v8
   %v486 = sub nsw i64 %v484, 1
-  %v488 = call ptr @"lang.reuse_fit_raw~ec41d15baa"(i64 %v11, i64 %v447, ptr %v10)
+  %v488 = call ptr @"lang.reuse_fit_raw~d8b8351ae7"(i64 %v11, i64 %v447, ptr %v10)
   store i64 %v447, ptr %v488
   %v491 = sub nuw nsw i64 %v447, 1
   store i64 %v491, ptr %.s367
@@ -2102,7 +2102,7 @@ entry:
   store i64 %v667, ptr %.s9
   br label %.head3
 .else294:
-  %v687 = call i64 @"lang.discard~b837a466af"(i64 %v11, ptr %v10)
+  %v687 = call i64 @"lang.discard~7b7622f97d"(i64 %v11, ptr %v10)
   %v688 = getelementptr i8, ptr %v8, i64 0
   %v689 = load i64, ptr %v8
   %v691 = call i1 @term.lang.release(ptr %v688, i64 %v689, i64 8)
@@ -2351,7 +2351,7 @@ entry:
   %v13 = load ptr, ptr %.s10
   %v101 = call ptr @nat.mul(ptr %v13, ptr @.num.1)
   %v102 = getelementptr i8, ptr %v13, i64 0
-  %v107 = call ptr @"lang.reuse_raw~04ad668707"(ptr %v102)
+  %v107 = call ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v102)
   store i64 3, ptr %v107
   store i64 0, ptr %.s77
   store ptr %v107, ptr %.s78
@@ -2924,7 +2924,7 @@ entry:
 .join380:
   %v534 = load i64, ptr %.s381
   %v537 = call ptr @nat.render(ptr %v198)
-  %v538 = call ptr @"written~53f5bbe42f"(ptr %v198)
+  %v538 = call ptr @"written~0649add608"(ptr %v198)
   %v539 = getelementptr i8, ptr %v537, i64 0
   %v540 = getelementptr i8, ptr %v538, i64 0
   %v541 = load i64, ptr %v539
@@ -2988,7 +2988,7 @@ entry:
   %v586 = call i1 @term.lang.text_drop(ptr %v583, i64 %v584, i64 1)
   br i1 %v544, label %.then416, label %.else417
 .then416:
-  %v589 = call ptr @"num.decimal~9716e3a061"(ptr %v198)
+  %v589 = call ptr @"num.decimal~a10c48da4d"(ptr %v198)
   %v590 = call ptr @nat.render(ptr %v198)
   %v591 = getelementptr i8, ptr %v589, i64 0
   %v592 = getelementptr i8, ptr %v590, i64 0
@@ -3556,7 +3556,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -4003,7 +4003,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~ec41d15baa"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 1, 140737488355320) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~d8b8351ae7"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 1, 140737488355320) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -4342,7 +4342,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~04ad668707"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -27338,7 +27338,7 @@ entry:
   ret ptr %v21
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~9716e3a061"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~a10c48da4d"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s10 = alloca i64
   %.s21 = alloca i64
@@ -28625,7 +28625,7 @@ entry:
   %v818 = load i64, ptr %.s613
   %v852 = load i64, ptr %v380
   %v854 = sub nsw i64 %v852, 1
-  %v856 = call ptr @"lang.reuse_fit_raw~ec41d15baa"(i64 %v760, i64 %v815, ptr %v759)
+  %v856 = call ptr @"lang.reuse_fit_raw~d8b8351ae7"(i64 %v760, i64 %v815, ptr %v759)
   store i64 %v815, ptr %v856
   %v859 = sub nuw nsw i64 %v815, 1
   store i64 %v859, ptr %.s642
@@ -29387,7 +29387,7 @@ entry:
   ret i1 %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"written~53f5bbe42f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"written~0649add608"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca i64
   %.s17 = alloca i64
@@ -29976,7 +29976,7 @@ entry:
   br i1 %v45, label %.then279, label %.else280
 .then279:
   %v378 = call ptr @nat.sub(ptr @.num.0, ptr %v0)
-  %v379 = call ptr @"digits~03801fb6d8"(ptr %v378)
+  %v379 = call ptr @"digits~29ca35da5e"(ptr %v378)
   %v381 = call ptr @"lang.cat~d5e8eb6fd1"(ptr %v379)
   store ptr %v381, ptr %.s285
   br label %.join281
@@ -30254,7 +30254,7 @@ entry:
   store ptr @.str.6, ptr %.s433
   br label %.join432
 .else431:
-  %v577 = call ptr @"digits~752953f975"(ptr %v0)
+  %v577 = call ptr @"digits~352ffddc9b"(ptr %v0)
   store ptr %v577, ptr %.s433
   br label %.join432
 .join432:

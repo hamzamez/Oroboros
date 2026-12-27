@@ -9,7 +9,7 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~5d1ecea9d9"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~0cf6e99f3d"() #0 {
 entry:
   %.s2 = alloca i64
   %.s18 = alloca ptr
@@ -52,11 +52,11 @@ entry:
   %v17 = icmp samesign sgt i64 %v14, 200
   br i1 %v17, label %.then22, label %.else23
 .then22:
-  %v21 = call i64 @"lang.discard~3c4d964b20"(ptr %v15)
+  %v21 = call i64 @"lang.discard~095a31fb15"(ptr %v15)
   store ptr %v13, ptr %.s25
   br label %.exit17
 .else23:
-  %.agg26 = call { ptr, ptr } @"bn_mul_small~897be9c19c"(ptr %v15, ptr %v13, i64 %v14)
+  %.agg26 = call { ptr, ptr } @"bn_mul_small~c48ce2e524"(ptr %v15, ptr %v13, i64 %v14)
   %v23 = extractvalue { ptr, ptr } %.agg26, 0
   %v24 = extractvalue { ptr, ptr } %.agg26, 1
   %v26 = add nuw nsw i64 %v14, 1
@@ -69,13 +69,13 @@ entry:
   ret ptr %v12
 }
 
-define internal { ptr, ptr } @"bn_mul_small~897be9c19c"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
+define internal { ptr, ptr } @"bn_mul_small~c48ce2e524"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
-  %v5 = call ptr @"lang.reuse_raw~8f11e3d556"(ptr %v0)
+  %v5 = call ptr @"lang.reuse_raw~e9feaf45b8"(ptr %v0)
   store i64 64, ptr %v5
   store i64 0, ptr %.s4
   store i64 0, ptr %.s5
@@ -118,7 +118,7 @@ entry:
 
 define i64 @gen_limb(i64 range(i64 0, 64) %v0) #0 {
 entry:
-  %v1 = call ptr @"bn_fact~5d1ecea9d9"()
+  %v1 = call ptr @"bn_fact~0cf6e99f3d"()
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i32, ptr %.d2, i64 %v0
   %.b4 = load i32, ptr %.e3
@@ -129,7 +129,7 @@ entry:
   ret i64 %v2
 }
 
-define internal i64 @"lang.discard~3c4d964b20"(ptr %v0) #0 {
+define internal i64 @"lang.discard~095a31fb15"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -163,7 +163,7 @@ entry:
   ret i64 0
 }
 
-define internal ptr @"lang.reuse_raw~8f11e3d556"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~e9feaf45b8"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

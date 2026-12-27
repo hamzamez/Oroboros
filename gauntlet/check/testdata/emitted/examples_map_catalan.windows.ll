@@ -829,7 +829,7 @@ entry:
   %v464 = load ptr, ptr %.e357
   %v465 = getelementptr i8, ptr %v464, i64 0
   %v466 = load i64, ptr %v464
-  %v468 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v466, ptr %v465)
+  %v468 = call i64 @"lang.num_free~c02b1829e3"(i64 %v466, ptr %v465)
   %.d359 = getelementptr inbounds i8, ptr %v61, i64 8
   %.e360 = getelementptr inbounds ptr, ptr %.d359, i64 %v302
   store ptr %v76, ptr %.e360
@@ -994,8 +994,8 @@ entry:
   %v586 = icmp samesign sge i64 %v580, %v473
   br i1 %v586, label %.then453, label %.else454
 .then453:
-  %v590 = call i64 @"lang.discard~b837a466af"(i64 %v583, ptr %v582)
-  %v592 = call i64 @"lang.discard~b837a466af"(i64 %v585, ptr %v584)
+  %v590 = call i64 @"lang.discard~7b7622f97d"(i64 %v583, ptr %v582)
+  %v592 = call i64 @"lang.discard~7b7622f97d"(i64 %v585, ptr %v584)
   store ptr %v581, ptr %.s457
   br label %.exit445
 .else454:
@@ -1732,7 +1732,7 @@ entry:
   %v1144 = load ptr, ptr %.e873
   %v1145 = getelementptr i8, ptr %v1144, i64 0
   %v1146 = load i64, ptr %v1144
-  %v1148 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v1146, ptr %v1145)
+  %v1148 = call i64 @"lang.num_free~c02b1829e3"(i64 %v1146, ptr %v1145)
   %.d875 = getelementptr inbounds i8, ptr %v475, i64 8
   %.e876 = getelementptr inbounds ptr, ptr %.d875, i64 %v982
   store ptr %v579, ptr %.e876
@@ -1913,7 +1913,7 @@ entry:
   %v1282 = load ptr, ptr %.e974
   %v1283 = getelementptr i8, ptr %v1282, i64 0
   %v1284 = load i64, ptr %v1282
-  %v1286 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v1284, ptr %v1283)
+  %v1286 = call i64 @"lang.num_free~c02b1829e3"(i64 %v1284, ptr %v1283)
   %v1288 = add nuw nsw i64 %v1278, 1
   store i64 %v1288, ptr %.s969
   br label %.head967
@@ -1927,7 +1927,7 @@ entry:
   ret void
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -1961,7 +1961,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.num_free~20d3e98a5c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.num_free~c02b1829e3"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v12 = icmp samesign sgt i64 %v0, 1

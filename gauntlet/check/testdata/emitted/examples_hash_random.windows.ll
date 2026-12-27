@@ -31,7 +31,7 @@ entry:
   %v11 = extractvalue { ptr, i64 } %.agg10, 1
   %v13 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v14 = call i64 @"pcg#kept"(i64 %v1)
-  %v15 = call ptr @"lang.render_u~60807a439c"(i64 %v11, ptr %v10, i64 %v14)
+  %v15 = call ptr @"lang.render_u~844e24fc02"(i64 %v11, ptr %v10, i64 %v14)
   %v16 = getelementptr i8, ptr %v15, i64 0
   %v18 = call i64 @"win/print.write~e36a810535"(ptr %v16, ptr %v15)
   %v20 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -47,7 +47,7 @@ entry:
   %v29 = extractvalue { ptr, i64 } %.agg22, 1
   %v31 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v33 = call i64 @"pcg#kept"(i64 1000000)
-  %v34 = call ptr @"lang.render_u~60807a439c"(i64 %v29, ptr %v28, i64 %v33)
+  %v34 = call ptr @"lang.render_u~844e24fc02"(i64 %v29, ptr %v28, i64 %v33)
   %v35 = getelementptr i8, ptr %v34, i64 0
   %v37 = call i64 @"win/print.write~e36a810535"(ptr %v35, ptr %v34)
   %v39 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -88,7 +88,7 @@ entry:
   ret ptr %v24
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~60807a439c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~844e24fc02"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -99,7 +99,7 @@ entry:
   %.s25 = alloca ptr
   %.s31 = alloca ptr
   %.s45 = alloca i64
-  %v5 = call ptr @"lang.reuse_fit_raw~55f44196e0"(i64 %v0, ptr %v1)
+  %v5 = call ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 %v0, ptr %v1)
   store i64 20, ptr %v5
   store i64 0, ptr %.s4
   store ptr %v5, ptr %.s5
@@ -268,7 +268,7 @@ entry:
   ret ptr %v27
 }
 
-define internal ptr @"lang.reuse_fit_raw~55f44196e0"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

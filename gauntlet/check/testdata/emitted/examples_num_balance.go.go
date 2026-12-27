@@ -58,446 +58,470 @@ func GenMain() {
 				} else {
 					v122, v123 = int(v21[v34]), (v34 + 1)
 				}
-				var v141 int = v123
-				var v142 int = 0
-				var v140 int
-				for ; ; v141 = (v141 + 1) {
-					var v150 bool
-					if (v141 < len(v21)) {
-						v153 := int(v21[v141])
-						v150 = (((v153 >= 48) && (v153 <= 57)) && (v142 < 1000))
-					} else {
-						v150 = false
-					}
-					if v150 {
-						v142 = ((v142 * 10) + (int(v21[v141]) - 48))
+				var v139 int = v123
+				for ; ; v139 = (v139 + 1) {
+					if ((v139 < len(v21)) && ((48 <= int(v21[v139])) && (int(v21[v139]) <= 57))) {
 						continue
 					}
-					var v186 int
-					if (v142 == 0) {
-						v186 = 1
-					} else {
-						v186 = v142
-					}
-					v140 = v186
 					break
 				}
-				var v192 int = 0
-				var v191 int
-				for ; ; v192 = (v192 + 1) {
-					if (v192 >= v35) {
-						v191 = v35
-						break
+				var v166 int
+				var v167 int
+				if (v123 >= v139) {
+					v166, v167 = 1, 0
+				} else {
+					var v177 int = v123
+					var v178 int = 0
+					var v175 int
+					var v176 int
+					for ; ; v177 = (v177 + 1) {
+						if (v177 >= v139) {
+							v175, v176 = 0, v178
+							break
+						}
+						v193 := (int(v21[v177]) - 48)
+						if ((v193 < 0) || ((v193 > 9) || ((v178 > 999) || ((v178 == 999) && (v193 > 9))))) {
+							v175, v176 = 1, 0
+							break
+						}
+						v178 = ((v178 * 10) + v193)
+						continue
 					}
-					if (int(v38[v192]) == v122) {
-						v191 = v192
-						break
-					}
-					continue
+					v166, v167 = v175, v176
 				}
-				if (v191 < 12) {
-					v38[v191] = uint16(v122)
-					v220 := (int(v39[((v191 * 12) + v36)]) + v140)
-					v39[((v191 * 12) + v36)] = uint32((v220 & 2147483647))
-					var v225 int
-					if (v191 == v35) {
-						v225 = (v35 + 1)
+				var v234 int
+				var v235 int
+				if (v166 == 1) {
+					v234, v235 = 1, 0
+				} else {
+					if (v167 < 1) {
+						v234, v235 = 1, 0
 					} else {
-						v225 = v35
+						v234, v235 = 0, v167
 					}
-					v34, v35 = v141, v225
+				}
+				var v249 int
+				if (v234 == 0) {
+					v249 = v235
+				} else {
+					v249 = 1
+				}
+				var v255 int = 0
+				var v254 int
+				for ; ; v255 = (v255 + 1) {
+					if (v255 >= v35) {
+						v254 = v35
+						break
+					}
+					if (int(v38[v255]) == v122) {
+						v254 = v255
+						break
+					}
 					continue
 				}
-				v34 = v141
+				if (v254 < 12) {
+					v38[v254] = uint16(v122)
+					v283 := (int(v39[((v254 * 12) + v36)]) + v249)
+					v39[((v254 * 12) + v36)] = uint32((v283 & 2147483647))
+					var v288 int
+					if (v254 == v35) {
+						v288 = (v35 + 1)
+					} else {
+						v288 = v35
+					}
+					v34, v35 = v139, v288
+					continue
+				}
+				v34 = v139
 				continue
 			}
 			v34 = (v34 + 1)
 			continue
 		}
-		v236 := (v35 * v31)
-		v237 := make([]byte, v236)
-		v238 := make([]int32, v236)
-		var v242 int = 0
-		v243 := v237
-		v244 := v238
-		for ; ; v242 = (v242 + 1) {
-			if (v242 >= v236) {
+		v299 := (v35 * v31)
+		v300 := make([]byte, v299)
+		v301 := make([]int32, v299)
+		var v305 int = 0
+		v306 := v300
+		v307 := v301
+		for ; ; v305 = (v305 + 1) {
+			if (v305 >= v299) {
 				break
 			}
-			v253 := (v242 - ((v242 / v31) * v31))
-			v257 := int(v39[(((v242 / v31) * 12) + v253)])
-			var v259 int
-			if (v253 < v37) {
-				v259 = v257
+			v316 := (v305 - ((v305 / v31) * v31))
+			v320 := int(v39[(((v305 / v31) * 12) + v316)])
+			var v322 int
+			if (v316 < v37) {
+				v322 = v320
 			} else {
-				v259 = (0 - v257)
+				v322 = (0 - v320)
 			}
-			v243[v242] = byte(1)
-			v244[v242] = int32(v259)
+			v306[v305] = byte(1)
+			v307[v305] = int32(v322)
 			continue
 		}
-		v273 := (v35 * v31)
-		v274 := make([]*big.Int, v273)
-		v275 := make([]*big.Int, v273)
-		var v279 int = 0
-		v280 := v274
-		v281 := v275
-		for ; ; v279 = (v279 + 1) {
-			if (v279 >= v273) {
+		v336 := (v35 * v31)
+		v337 := make([]*big.Int, v336)
+		v338 := make([]*big.Int, v336)
+		var v342 int = 0
+		v343 := v337
+		v344 := v338
+		for ; ; v342 = (v342 + 1) {
+			if (v342 >= v336) {
 				break
 			}
-			v290 := (big.NewInt(int64(1)))
-			v280[v279] = v290
-			v293 := (big.NewInt(int64(0)))
-			v281[v279] = v293
+			v353 := (big.NewInt(int64(1)))
+			v343[v342] = v353
+			v356 := (big.NewInt(int64(0)))
+			v344[v342] = v356
 			continue
 		}
-		var v298 int = 0
-		v299 := v280
-		v300 := v281
-		for ; ; v298 = (v298 + 1) {
-			if (v298 >= (v35 * v31)) {
+		var v361 int = 0
+		v362 := v343
+		v363 := v344
+		for ; ; v361 = (v361 + 1) {
+			if (v361 >= (v35 * v31)) {
 				break
 			}
-			v299[v298] = (big.NewInt(int64(int(v243[v298]))))
-			v300[v298] = (big.NewInt(int64(int(v244[v298]))))
+			v362[v361] = (big.NewInt(int64(int(v306[v361]))))
+			v363[v361] = (big.NewInt(int64(int(v307[v361]))))
 			continue
 		}
-		var v322 int = 0
-		var v323 int = 0
-		v324 := v299
-		v325 := v300
-		for ; ; v322 = (v322 + 1) {
-			if ((v322 >= v31) || (v323 >= v35)) {
+		var v385 int = 0
+		var v386 int = 0
+		v387 := v362
+		v388 := v363
+		for ; ; v385 = (v385 + 1) {
+			if ((v385 >= v31) || (v386 >= v35)) {
 				break
 			}
-			var v344 int = v323
-			var v343 int
-			for ; ; v344 = (v344 + 1) {
-				if (v344 >= v35) {
-					v343 = v35
+			var v407 int = v386
+			var v406 int
+			for ; ; v407 = (v407 + 1) {
+				if (v407 >= v35) {
+					v406 = v35
 					break
 				}
-				v356 := (big.NewInt(int64(0)))
-				if (v325[((v344 * v31) + v322)].Cmp(v356) == 0) {
+				v419 := (big.NewInt(int64(0)))
+				if (v388[((v407 * v31) + v385)].Cmp(v419) == 0) {
 					continue
 				}
-				v343 = v344
+				v406 = v407
 				break
 			}
-			if (v343 >= v35) {
+			if (v406 >= v35) {
 				continue
 			}
-			v368 := ((v343 * v31) + v322)
-			v369 := v324[v368]
-			v370 := v325[v368]
-			v373 := (big.NewInt(int64(0)))
-			var v376 int = 0
-			v377 := v324
-			v378 := v325
-			v379 := v373
-			for ; ; v376 = (v376 + 1) {
-				if (v376 >= v31) {
+			v431 := ((v406 * v31) + v385)
+			v432 := v387[v431]
+			v433 := v388[v431]
+			v436 := (big.NewInt(int64(0)))
+			var v439 int = 0
+			v440 := v387
+			v441 := v388
+			v442 := v436
+			for ; ; v439 = (v439 + 1) {
+				if (v439 >= v31) {
 					break
 				}
-				v388 := ((v343 * v31) + v376)
-				v389 := v377[v388]
-				v390 := v378[v388]
-				v392 := ((v343 * v31) + v376)
-				v394 := ((v323 * v31) + v376)
-				v396 := v378[v394]
-				v377[v392] = v377[v394]
-				v378[v392] = v396
-				v400 := ((v323 * v31) + v376)
-				v402 := (big.NewInt(int64(0)))
-				var v404 *big.Int
-				var v405 *big.Int
-				if (v370.Cmp(v402) > 0) {
-					v406 := (new(big.Int).Mul(v390, v369))
-					v407 := (new(big.Int).Mul(v389, v370))
-					v409 := (big.NewInt(int64(0)))
-					var v411 *big.Int
-					if (v406.Cmp(v409) < 0) {
-						v413 := (big.NewInt(int64(0)))
-						v411 = (new(big.Int).Sub(v413, v406))
+				v451 := ((v406 * v31) + v439)
+				v452 := v440[v451]
+				v453 := v441[v451]
+				v455 := ((v406 * v31) + v439)
+				v457 := ((v386 * v31) + v439)
+				v459 := v441[v457]
+				v440[v455] = v440[v457]
+				v441[v455] = v459
+				v463 := ((v386 * v31) + v439)
+				v465 := (big.NewInt(int64(0)))
+				var v467 *big.Int
+				var v468 *big.Int
+				if (v433.Cmp(v465) > 0) {
+					v469 := (new(big.Int).Mul(v453, v432))
+					v470 := (new(big.Int).Mul(v452, v433))
+					v472 := (big.NewInt(int64(0)))
+					var v474 *big.Int
+					if (v469.Cmp(v472) < 0) {
+						v476 := (big.NewInt(int64(0)))
+						v474 = (new(big.Int).Sub(v476, v469))
 					} else {
-						v411 = v406
+						v474 = v469
 					}
-					v417 := (new(big.Int).Rem(v411, v407))
-					v418 := v407
+					v480 := (new(big.Int).Rem(v474, v470))
+					v481 := v470
 					for {
-						v428 := (big.NewInt(int64(0)))
-						if (v417.Cmp(v428) <= 0) {
+						v491 := (big.NewInt(int64(0)))
+						if (v480.Cmp(v491) <= 0) {
 							break
 						}
-						v417, v418 = (new(big.Int).Rem(v418, v417)), v417
+						v480, v481 = (new(big.Int).Rem(v481, v480)), v480
 						continue
 					}
-					v404, v405 = (new(big.Int).Quo(v407, v418)), (new(big.Int).Quo(v406, v418))
+					v467, v468 = (new(big.Int).Quo(v470, v481)), (new(big.Int).Quo(v469, v481))
 				} else {
-					v433 := (v379.Mul(v390, v369))
-					v435 := (big.NewInt(int64(0)))
-					v436 := (new(big.Int).Sub(v435, v433))
-					v438 := (big.NewInt(int64(0)))
-					v439 := (v433.Sub(v438, v370))
-					v440 := (new(big.Int).Mul(v389, v439))
-					v442 := (big.NewInt(int64(0)))
-					var v444 *big.Int
-					if (v436.Cmp(v442) < 0) {
-						v446 := (big.NewInt(int64(0)))
-						v444 = (new(big.Int).Sub(v446, v436))
+					v496 := (v442.Mul(v453, v432))
+					v498 := (big.NewInt(int64(0)))
+					v499 := (new(big.Int).Sub(v498, v496))
+					v501 := (big.NewInt(int64(0)))
+					v502 := (v496.Sub(v501, v433))
+					v503 := (new(big.Int).Mul(v452, v502))
+					v505 := (big.NewInt(int64(0)))
+					var v507 *big.Int
+					if (v499.Cmp(v505) < 0) {
+						v509 := (big.NewInt(int64(0)))
+						v507 = (new(big.Int).Sub(v509, v499))
 					} else {
-						v444 = v436
+						v507 = v499
 					}
-					v450 := (new(big.Int).Rem(v444, v440))
-					v451 := v440
+					v513 := (new(big.Int).Rem(v507, v503))
+					v514 := v503
 					for {
-						v461 := (big.NewInt(int64(0)))
-						if (v450.Cmp(v461) <= 0) {
+						v524 := (big.NewInt(int64(0)))
+						if (v513.Cmp(v524) <= 0) {
 							break
 						}
-						v450, v451 = (new(big.Int).Rem(v451, v450)), v450
+						v513, v514 = (new(big.Int).Rem(v514, v513)), v513
 						continue
 					}
-					v404, v405 = (new(big.Int).Quo(v440, v451)), (new(big.Int).Quo(v436, v451))
+					v467, v468 = (new(big.Int).Quo(v503, v514)), (new(big.Int).Quo(v499, v514))
 				}
-				v377[v400] = v404
-				v378[v400] = v405
+				v440[v463] = v467
+				v441[v463] = v468
 				continue
 			}
-			var v473 int = 0
-			v474 := v377
-			v475 := v378
-			for ; ; v473 = (v473 + 1) {
-				if (v473 >= v35) {
+			var v536 int = 0
+			v537 := v440
+			v538 := v441
+			for ; ; v536 = (v536 + 1) {
+				if (v536 >= v35) {
 					break
 				}
-				if (v473 == v323) {
+				if (v536 == v386) {
 					continue
 				}
-				v491 := ((v473 * v31) + v322)
-				v492 := v474[v491]
-				v493 := v475[v491]
-				v495 := (big.NewInt(int64(0)))
-				if (v493.Cmp(v495) == 0) {
+				v554 := ((v536 * v31) + v385)
+				v555 := v537[v554]
+				v556 := v538[v554]
+				v558 := (big.NewInt(int64(0)))
+				if (v556.Cmp(v558) == 0) {
 					continue
 				}
-				v500 := (big.NewInt(int64(0)))
-				v502 := (big.NewInt(int64(0)))
-				v504 := (big.NewInt(int64(0)))
-				var v507 int = v322
-				v508 := v474
-				v509 := v475
-				v510 := v500
-				v511 := v502
-				v512 := v504
-				for ; ; v507 = (v507 + 1) {
-					if (v507 >= v31) {
+				v563 := (big.NewInt(int64(0)))
+				v565 := (big.NewInt(int64(0)))
+				v567 := (big.NewInt(int64(0)))
+				var v570 int = v385
+				v571 := v537
+				v572 := v538
+				v573 := v563
+				v574 := v565
+				v575 := v567
+				for ; ; v570 = (v570 + 1) {
+					if (v570 >= v31) {
 						break
 					}
-					v520 := ((v473 * v31) + v507)
-					v522 := ((v473 * v31) + v507)
-					v523 := v508[v522]
-					v524 := v509[v522]
-					v526 := ((v323 * v31) + v507)
-					v527 := v508[v526]
-					v528 := v509[v526]
-					v529 := (v512.Mul(v492, v527))
-					v530 := (v511.Mul(v524, v529))
-					v531 := (v529.Mul(v493, v528))
-					v532 := (v510.Mul(v531, v523))
-					v533 := (new(big.Int).Sub(v530, v532))
-					v534 := (v532.Mul(v492, v527))
-					v535 := (new(big.Int).Mul(v523, v534))
-					v537 := (big.NewInt(int64(0)))
-					var v539 *big.Int
-					if (v533.Cmp(v537) < 0) {
-						v541 := (big.NewInt(int64(0)))
-						v539 = (new(big.Int).Sub(v541, v533))
+					v583 := ((v536 * v31) + v570)
+					v585 := ((v536 * v31) + v570)
+					v586 := v571[v585]
+					v587 := v572[v585]
+					v589 := ((v386 * v31) + v570)
+					v590 := v571[v589]
+					v591 := v572[v589]
+					v592 := (v575.Mul(v555, v590))
+					v593 := (v574.Mul(v587, v592))
+					v594 := (v592.Mul(v556, v591))
+					v595 := (v573.Mul(v594, v586))
+					v596 := (new(big.Int).Sub(v593, v595))
+					v597 := (v595.Mul(v555, v590))
+					v598 := (new(big.Int).Mul(v586, v597))
+					v600 := (big.NewInt(int64(0)))
+					var v602 *big.Int
+					if (v596.Cmp(v600) < 0) {
+						v604 := (big.NewInt(int64(0)))
+						v602 = (new(big.Int).Sub(v604, v596))
 					} else {
-						v539 = v533
+						v602 = v596
 					}
-					v545 := (new(big.Int).Rem(v539, v535))
-					v546 := v535
+					v608 := (new(big.Int).Rem(v602, v598))
+					v609 := v598
 					for {
-						v556 := (big.NewInt(int64(0)))
-						if (v545.Cmp(v556) <= 0) {
+						v619 := (big.NewInt(int64(0)))
+						if (v608.Cmp(v619) <= 0) {
 							break
 						}
-						v545, v546 = (new(big.Int).Rem(v546, v545)), v545
+						v608, v609 = (new(big.Int).Rem(v609, v608)), v608
 						continue
 					}
-					v559 := (new(big.Int).Quo(v533, v546))
-					v508[v520] = (new(big.Int).Quo(v535, v546))
-					v509[v520] = v559
-					v510, v511, v512 = v531, v530, v534
+					v622 := (new(big.Int).Quo(v596, v609))
+					v571[v583] = (new(big.Int).Quo(v598, v609))
+					v572[v583] = v622
+					v573, v574, v575 = v594, v593, v597
 					continue
 				}
-				v474, v475 = v508, v509
+				v537, v538 = v571, v572
 				continue
 			}
-			v323, v324, v325 = (v323 + 1), v474, v475
+			v386, v387, v388 = (v386 + 1), v537, v538
 			continue
 		}
-		var v574 string
-		if (v323 >= v31) {
-			v574 = "cannot be"
+		var v637 string
+		if (v386 >= v31) {
+			v637 = "cannot be"
 		} else {
-			var v583 string
-			if (v323 < (v31 - 1)) {
-				v583 = "is more than one reaction"
+			var v646 string
+			if (v386 < (v31 - 1)) {
+				v646 = "is more than one reaction"
 			} else {
-				v589 := make([]*big.Int, v31)
-				v590 := make([]*big.Int, v31)
-				var v594 int = 0
-				v595 := v589
-				v596 := v590
-				for ; ; v594 = (v594 + 1) {
-					if (v594 >= v31) {
+				v652 := make([]*big.Int, v31)
+				v653 := make([]*big.Int, v31)
+				var v657 int = 0
+				v658 := v652
+				v659 := v653
+				for ; ; v657 = (v657 + 1) {
+					if (v657 >= v31) {
 						break
 					}
-					v605 := (big.NewInt(int64(1)))
-					v595[v594] = v605
-					v608 := (big.NewInt(int64(0)))
-					v596[v594] = v608
+					v668 := (big.NewInt(int64(1)))
+					v658[v657] = v668
+					v671 := (big.NewInt(int64(0)))
+					v659[v657] = v671
 					continue
 				}
-				var v613 int = 0
-				var v614 int = 0
-				var v612 int
-				for ; ; v613, v614 = (v613 + 1), (v614 + 1) {
-					if (v614 >= v31) {
-						v612 = (v31 - 1)
+				var v676 int = 0
+				var v677 int = 0
+				var v675 int
+				for ; ; v676, v677 = (v676 + 1), (v677 + 1) {
+					if (v677 >= v31) {
+						v675 = (v31 - 1)
 						break
 					}
-					if ((v613 < v35) && (!(v325[((v613 * v31) + v614)].Cmp((big.NewInt(int64(0)))) == 0))) {
+					if ((v676 < v35) && (!(v388[((v676 * v31) + v677)].Cmp((big.NewInt(int64(0)))) == 0))) {
 						continue
 					}
-					v612 = v614
+					v675 = v677
 					break
 				}
-				var v653 int = 0
-				var v654 int = 0
-				v655 := v595
-				v656 := v596
-				for ; ; v654 = (v654 + 1) {
-					if (v654 >= v31) {
+				var v716 int = 0
+				var v717 int = 0
+				v718 := v658
+				v719 := v659
+				for ; ; v717 = (v717 + 1) {
+					if (v717 >= v31) {
 						break
 					}
-					if (v654 == v612) {
-						v670 := (big.NewInt(int64(1)))
-						v655[v654] = v670
-						v673 := (big.NewInt(int64(1)))
-						v656[v654] = v673
+					if (v717 == v675) {
+						v733 := (big.NewInt(int64(1)))
+						v718[v717] = v733
+						v736 := (big.NewInt(int64(1)))
+						v719[v717] = v736
 						continue
 					}
-					if (v653 < v35) {
-						v683 := ((v653 * v31) + v612)
-						v687 := (big.NewInt(int64(0)))
-						v688 := (new(big.Int).Sub(v687, v325[v683]))
-						v655[v654] = v324[v683]
-						v656[v654] = v688
-						v653 = (v653 + 1)
+					if (v716 < v35) {
+						v746 := ((v716 * v31) + v675)
+						v750 := (big.NewInt(int64(0)))
+						v751 := (new(big.Int).Sub(v750, v388[v746]))
+						v718[v717] = v387[v746]
+						v719[v717] = v751
+						v716 = (v716 + 1)
 						continue
 					}
 					break
 				}
-				v699 := (big.NewInt(int64(1)))
-				v701 := (big.NewInt(int64(0)))
-				v703 := (big.NewInt(int64(0)))
-				var v705 int = 0
-				v706 := v699
-				v707 := v701
-				v708 := v703
-				for ; ; v705 = (v705 + 1) {
-					if (v705 >= v31) {
+				v762 := (big.NewInt(int64(1)))
+				v764 := (big.NewInt(int64(0)))
+				v766 := (big.NewInt(int64(0)))
+				var v768 int = 0
+				v769 := v762
+				v770 := v764
+				v771 := v766
+				for ; ; v768 = (v768 + 1) {
+					if (v768 >= v31) {
 						break
 					}
-					v720 := (new(big.Int).Mul(v656[v705], v706))
-					v722 := (big.NewInt(int64(1)))
-					v723 := (new(big.Int).Mul(v655[v705], v722))
-					v725 := (big.NewInt(int64(0)))
-					var v727 *big.Int
-					if (v720.Cmp(v725) < 0) {
-						v729 := (big.NewInt(int64(0)))
-						v727 = (new(big.Int).Sub(v729, v720))
+					v783 := (new(big.Int).Mul(v719[v768], v769))
+					v785 := (big.NewInt(int64(1)))
+					v786 := (new(big.Int).Mul(v718[v768], v785))
+					v788 := (big.NewInt(int64(0)))
+					var v790 *big.Int
+					if (v783.Cmp(v788) < 0) {
+						v792 := (big.NewInt(int64(0)))
+						v790 = (new(big.Int).Sub(v792, v783))
 					} else {
-						v727 = v720
+						v790 = v783
 					}
-					v733 := (new(big.Int).Rem(v727, v723))
-					v734 := v723
+					v796 := (new(big.Int).Rem(v790, v786))
+					v797 := v786
 					for {
-						v744 := (big.NewInt(int64(0)))
-						if (v733.Cmp(v744) <= 0) {
+						v807 := (big.NewInt(int64(0)))
+						if (v796.Cmp(v807) <= 0) {
 							break
 						}
-						v733, v734 = (new(big.Int).Rem(v734, v733)), v733
+						v796, v797 = (new(big.Int).Rem(v797, v796)), v796
 						continue
 					}
-					v747 := (v708.Quo(v723, v734))
-					v748 := (v707.Mul(v706, v747))
-					v706, v707, v708 = v748, v706, v747
+					v810 := (v771.Quo(v786, v797))
+					v811 := (v770.Mul(v769, v810))
+					v769, v770, v771 = v811, v769, v810
 					continue
 				}
-				v752 := (big.NewInt(int64(0)))
-				v754 := (big.NewInt(int64(0)))
-				v755 := (new(strings.Builder))
-				var v757 int = 0
-				v759 := v752
-				v760 := v754
-				var v756 string
-				for ; ; v757 = (v757 + 1) {
-					if (v757 >= v31) {
-						v766 := (v755.String())
-						v756 = v766
+				v815 := (big.NewInt(int64(0)))
+				v817 := (big.NewInt(int64(0)))
+				v818 := (new(strings.Builder))
+				var v820 int = 0
+				v822 := v815
+				v823 := v817
+				var v819 string
+				for ; ; v820 = (v820 + 1) {
+					if (v820 >= v31) {
+						v829 := (v818.String())
+						v819 = v829
 						break
 					}
-					var v773 string
-					if (v757 > 0) {
-						v773 = " "
+					var v836 string
+					if (v820 > 0) {
+						v836 = " "
 					} else {
-						v773 = ""
+						v836 = ""
 					}
-					v755.WriteString(v773)
-					v781 := (new(big.Int).Mul(v656[v757], v706))
-					v783 := (big.NewInt(int64(1)))
-					v784 := (new(big.Int).Mul(v655[v757], v783))
-					v786 := (big.NewInt(int64(0)))
-					var v788 *big.Int
-					if (v781.Cmp(v786) < 0) {
-						v790 := (big.NewInt(int64(0)))
-						v788 = (new(big.Int).Sub(v790, v781))
+					v818.WriteString(v836)
+					v844 := (new(big.Int).Mul(v719[v820], v769))
+					v846 := (big.NewInt(int64(1)))
+					v847 := (new(big.Int).Mul(v718[v820], v846))
+					v849 := (big.NewInt(int64(0)))
+					var v851 *big.Int
+					if (v844.Cmp(v849) < 0) {
+						v853 := (big.NewInt(int64(0)))
+						v851 = (new(big.Int).Sub(v853, v844))
 					} else {
-						v788 = v781
+						v851 = v844
 					}
-					v794 := (new(big.Int).Rem(v788, v784))
-					v795 := v784
+					v857 := (new(big.Int).Rem(v851, v847))
+					v858 := v847
 					for {
-						v805 := (big.NewInt(int64(0)))
-						if (v794.Cmp(v805) <= 0) {
+						v868 := (big.NewInt(int64(0)))
+						if (v857.Cmp(v868) <= 0) {
 							break
 						}
-						v794, v795 = (new(big.Int).Rem(v795, v794)), v794
+						v857, v858 = (new(big.Int).Rem(v858, v857)), v857
 						continue
 					}
-					v808 := (v760.Quo(v781, v795))
-					v809 := (v759.Quo(v784, v795))
-					v811 := (big.NewInt(int64(1)))
-					var v813 string
-					if (v809.Cmp(v811) == 0) {
-						v813 = (v808.String())
+					v871 := (v823.Quo(v844, v858))
+					v872 := (v822.Quo(v847, v858))
+					v874 := (big.NewInt(int64(1)))
+					var v876 string
+					if (v872.Cmp(v874) == 0) {
+						v876 = (v871.String())
 					} else {
-						v813 = (((v808.String()) + "/") + (v809.String()))
+						v876 = (((v871.String()) + "/") + (v872.String()))
 					}
-					v755.WriteString(v813)
-					v759, v760 = v808, v809
+					v818.WriteString(v876)
+					v822, v823 = v871, v872
 					continue
 				}
-				v583 = v756
+				v646 = v819
 			}
-			v574 = v583
+			v637 = v646
 		}
-		fmt.Println(((v9[v10] + ": ") + v574))
+		fmt.Println(((v9[v10] + ": ") + v637))
 		continue
 	}
 	return 

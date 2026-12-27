@@ -230,7 +230,7 @@ entry:
   %v98 = extractvalue { ptr, i64, ptr, i64 } %.agg83, 1
   %v99 = extractvalue { ptr, i64, ptr, i64 } %.agg83, 2
   %v100 = extractvalue { ptr, i64, ptr, i64 } %.agg83, 3
-  %v103 = call ptr @"lang.reuse_fit~f609bc747d"(i64 %v98, ptr %v97, i64 768)
+  %v103 = call ptr @"lang.reuse_fit~db71e6acc6"(i64 %v98, ptr %v97, i64 768)
   store i64 768, ptr %v103
   store [40 x i8] zeroinitializer, ptr %.st86, align 4
   %.f87 = getelementptr i8, ptr %.st86, i64 0
@@ -335,7 +335,7 @@ entry:
   %v167 = call i64 @"windows/windowsx.SelectBitmap~3a8642f259"(ptr %v135, ptr %v1)
   br label %.join155
 .join155:
-  %v170 = call ptr @"lang.reuse_fit~f609bc747d"(i64 %v100, ptr %v99, i64 3072)
+  %v170 = call ptr @"lang.reuse_fit~db71e6acc6"(i64 %v100, ptr %v99, i64 3072)
   store i64 3072, ptr %v170
   store [40 x i8] zeroinitializer, ptr %.st158, align 4
   %.f159 = getelementptr i8, ptr %.st158, i64 0
@@ -1317,7 +1317,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~f609bc747d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 768, 3073) %v2) #0 {
+define internal ptr @"lang.reuse_fit~db71e6acc6"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 768, 3073) %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

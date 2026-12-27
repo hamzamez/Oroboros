@@ -733,7 +733,7 @@ entry:
   %v275 = load ptr, ptr %.e242
   %v276 = getelementptr i8, ptr %v275, i64 0
   %v277 = load i64, ptr %v275
-  %v279 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v277, ptr %v276)
+  %v279 = call i64 @"lang.num_free~c02b1829e3"(i64 %v277, ptr %v276)
   %v281 = add nuw nsw i64 %v271, 1
   store i64 %v281, ptr %.s237
   br label %.head235
@@ -1092,7 +1092,7 @@ entry:
   %v524 = load ptr, ptr %.e435
   %v525 = getelementptr i8, ptr %v524, i64 0
   %v526 = load i64, ptr %v524
-  %v528 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v526, ptr %v525)
+  %v528 = call i64 @"lang.num_free~c02b1829e3"(i64 %v526, ptr %v525)
   %v530 = add nuw nsw i64 %v520, 1
   store i64 %v530, ptr %.s430
   br label %.head428
@@ -1583,7 +1583,7 @@ entry:
   %v865 = load ptr, ptr %.e702
   %v866 = getelementptr i8, ptr %v865, i64 0
   %v867 = load i64, ptr %v865
-  %v869 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v867, ptr %v866)
+  %v869 = call i64 @"lang.num_free~c02b1829e3"(i64 %v867, ptr %v866)
   %v871 = add nuw nsw i64 %v861, 1
   store i64 %v871, ptr %.s697
   br label %.head695
@@ -1608,7 +1608,7 @@ entry:
   ret i64 %v884
 }
 
-define internal i64 @"lang.num_free~20d3e98a5c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.num_free~c02b1829e3"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v12 = icmp samesign sgt i64 %v0, 1

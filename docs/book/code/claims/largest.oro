@@ -1,0 +1,16 @@
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+// the same loop, over the numbers from 0 up
+fn combine(t ∈ Array(Nat), m ∈ Monoid(Nat)) (Nat) {
+    loop i = 0, a = m.unit invariant a >= 0 { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+largest = record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 14, 5 }, largest))
+}

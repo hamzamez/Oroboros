@@ -420,7 +420,7 @@ entry:
   %v6 = icmp samesign sge i64 %v3, %v5
   br i1 %v6, label %.then8, label %.else9
 .then8:
-  %v11 = call i64 @"lang.discard~1339cc2bb2"(ptr %v4)
+  %v11 = call i64 @"lang.discard~2ca6f246f4"(ptr %v4)
   br label %.exit4
 .else9:
   %.d11 = getelementptr inbounds i8, ptr %v0, i64 8
@@ -455,7 +455,7 @@ entry:
   %v17 = load i1, ptr %.s20
   br i1 %v17, label %.then28, label %.else29
 .then28:
-  %v36 = call ptr @"lang.reuse~2576d36ea2"(ptr %v4)
+  %v36 = call ptr @"lang.reuse~4893f015c6"(ptr %v4)
   store i64 16, ptr %v36
   %.d31 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e32 = getelementptr inbounds ptr, ptr %.d31, i64 %v3
@@ -517,7 +517,7 @@ entry:
   store ptr %v71, ptr %.s6
   br label %.head3
 .else29:
-  %v78 = call i64 @"lang.discard~1339cc2bb2"(ptr %v4)
+  %v78 = call i64 @"lang.discard~2ca6f246f4"(ptr %v4)
   %v80 = add nuw nsw i64 %v3, 1
   %v81 = getelementptr i8, ptr null, i64 0
   store i64 %v80, ptr %.s5
@@ -1194,7 +1194,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~1339cc2bb2"(ptr %v0) #0 {
+define internal i64 @"lang.discard~2ca6f246f4"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1360,7 +1360,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse~2576d36ea2"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~4893f015c6"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

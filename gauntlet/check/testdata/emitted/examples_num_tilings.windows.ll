@@ -26,7 +26,7 @@ entry:
   %v9 = call ptr @"lang.cat~6c2ff16116"(ptr %v7)
   %v11 = call ptr @"lang.cat~560af7a006"(ptr %v9)
   %v12 = call ptr @"next/matrix.of~4a05a5c2e5"()
-  %v13 = call ptr @"next/power.by~d3c6c77da8"(ptr %v0, i64 %v2, ptr %v12)
+  %v13 = call ptr @"next/power.proven~337824e8e2"(ptr %v0, i64 %v2, ptr %v12)
   %.d10 = getelementptr inbounds i8, ptr %v13, i64 8
   %.e11 = getelementptr inbounds i32, ptr %.d10, i64 0
   %.b12 = load i32, ptr %.e11
@@ -448,7 +448,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~52402cbb2b"(ptr %v0) #0 {
+define internal i64 @"lang.discard~d8ec441bab"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -614,7 +614,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_raw~504ee1f3fd"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~a73ee47469"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -918,7 +918,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.times~88b0bdb5ee"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.times~c5188c7dfc"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -932,7 +932,7 @@ entry:
   %.s37 = alloca i64
   %.s38 = alloca ptr
   %.s42 = alloca ptr
-  %v4 = call ptr @"lang.reuse_raw~504ee1f3fd"(ptr %v0)
+  %v4 = call ptr @"lang.reuse_raw~a73ee47469"(ptr %v0)
   store i64 4096, ptr %v4
   store i64 0, ptr %.s4
   store ptr %v4, ptr %.s5
@@ -1040,7 +1040,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/power.by~d3c6c77da8"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000000000000000001) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/power.proven~337824e8e2"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000000000000000001) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s2 = alloca i64
   %.s18 = alloca ptr
@@ -1087,14 +1087,14 @@ entry:
   %v18 = icmp samesign sle i64 %v12, 0
   br i1 %v18, label %.then23, label %.else24
 .then23:
-  %v22 = call i64 @"lang.discard~52402cbb2b"(ptr %v14)
+  %v22 = call i64 @"lang.discard~d8ec441bab"(ptr %v14)
   %v23 = getelementptr i8, ptr %v11, i64 0
   %v24 = load i64, ptr %v11
   %v26 = call i1 @term.lang.release(ptr %v23, i64 %v24, i64 4)
   store ptr %v13, ptr %.s27
   br label %.exit17
 .else24:
-  %v28 = call ptr @"next/matrix.times~88b0bdb5ee"(ptr %v14, ptr %v11)
+  %v28 = call ptr @"next/matrix.times~c5188c7dfc"(ptr %v14, ptr %v11)
   %v30 = udiv i64 %v12, 2
   %v32 = urem i64 %v12, 2
   %v34 = icmp eq i64 %v32, 1

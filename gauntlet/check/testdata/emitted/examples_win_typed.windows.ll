@@ -165,7 +165,7 @@ entry:
   %v30 = call i1 @term.lang.text_drop(ptr %v27, i64 %v28, i64 1)
   br label %.join10
 .else9:
-  %.agg29 = call { i64, ptr } @"given~5421b42c7f"(ptr %v2)
+  %.agg29 = call { i64, ptr } @"given~230d25c9a1"(ptr %v2)
   %v31 = extractvalue { i64, ptr } %.agg29, 0
   %v32 = extractvalue { i64, ptr } %.agg29, 1
   %v34 = icmp eq i64 %v31, 0
@@ -226,7 +226,7 @@ entry:
   ret void
 }
 
-define internal { i64, ptr } @"given~5421b42c7f"(ptr %v0) #0 {
+define internal { i64, ptr } @"given~230d25c9a1"(ptr %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -255,13 +255,13 @@ entry:
   %v14 = icmp samesign sge i64 %v10, 4096
   br i1 %v14, label %.then9, label %.else10
 .then9:
-  %v18 = call i64 @"lang.discard~f0586340d4"(ptr %v12)
+  %v18 = call i64 @"lang.discard~0e19e63453"(ptr %v12)
   store i64 4096, ptr %.s12
   store i64 0, ptr %.s13
   store ptr %v11, ptr %.s14
   br label %.exit4
 .else10:
-  %v24 = call ptr @"lang.reuse~b520a83c4e"(ptr %v12)
+  %v24 = call ptr @"lang.reuse~f41b1a3b22"(ptr %v12)
   store i64 1, ptr %v24
   store i32 0, ptr %.cell16
   %v26 = getelementptr i8, ptr %.cell16, i64 0
@@ -990,7 +990,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~f0586340d4"(ptr %v0) #0 {
+define internal i64 @"lang.discard~0e19e63453"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1224,7 +1224,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse~b520a83c4e"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~f41b1a3b22"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

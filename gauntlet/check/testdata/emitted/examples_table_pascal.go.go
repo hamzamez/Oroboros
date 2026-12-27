@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "math/big"
 
-func GenMain() string {
+func GenMain() {
 	v1 := make([]*big.Int, 201)
 	z1 := new(big.Int)
 	for i1 := range v1 {
@@ -96,8 +96,7 @@ func GenMain() string {
 		v97 = v104
 		continue
 	}
-	v126 := (v97[200].String())
-	fmt.Println(v126)
-	return v126
+	fmt.Println((v97[200].String()))
+	return 
 }
 

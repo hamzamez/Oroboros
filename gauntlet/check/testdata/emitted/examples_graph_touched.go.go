@@ -6,7 +6,7 @@ import "fmt"
 import "strconv"
 import "strings"
 
-func GenMain() string {
+func GenMain() {
 	v1 := make([]uint16, 150000)
 	v3 := make([]uint16, 150000)
 	var v11 int = 0
@@ -170,6 +170,6 @@ func GenMain() string {
 		continue
 	}
 	fmt.Println(v344)
-	return v344
+	return 
 }
 

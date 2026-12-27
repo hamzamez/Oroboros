@@ -61,7 +61,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.4 = private unnamed_addr constant { i64, [38 x i8] } { i64 37, [38 x i8] c"not a numeral: a carry past its bound\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define internal i64 @"digits~c0445af7ef"() #0 {
+define internal i64 @"digits~87bda29f72"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -565,8 +565,8 @@ entry:
   %v301 = load i1, ptr %.s232
   br i1 %v301, label %.then234, label %.else235
 .then234:
-  %v311 = call i64 @"lang.discard~b837a466af"(i64 %v297, ptr %v296)
-  %v313 = call i64 @"lang.discard~b837a466af"(i64 %v299, ptr %v298)
+  %v311 = call i64 @"lang.discard~7b7622f97d"(i64 %v297, ptr %v296)
+  %v313 = call i64 @"lang.discard~7b7622f97d"(i64 %v299, ptr %v298)
   %v314 = getelementptr i8, ptr %v290, i64 0
   %v315 = load i64, ptr %v290
   %v317 = call i1 @term.lang.release(ptr %v314, i64 %v315, i64 8)
@@ -1250,7 +1250,7 @@ entry:
 
 define void @gen_main() #0 {
 entry:
-  %v1 = call i64 @"digits~c0445af7ef"()
+  %v1 = call i64 @"digits~87bda29f72"()
   ret void
 }
 
@@ -1352,7 +1352,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null

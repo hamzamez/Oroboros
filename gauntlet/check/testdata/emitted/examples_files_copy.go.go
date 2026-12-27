@@ -1152,7 +1152,7 @@ func GenMain() {
 						if (utf8.Valid(v2039)) {
 							v2047 = (string(v2039))
 						} else {
-							panic("path: a text cut inside a character")
+							panic("a text cut inside a character")
 						}
 						v2051 := ([]byte(v2047))
 						v2052 := len(v2051)
@@ -1423,7 +1423,7 @@ func GenMain() {
 									if (utf8.Valid(v2573)) {
 										v2581 = (string(v2573))
 									} else {
-										panic("path: a text cut inside a character")
+										panic("a text cut inside a character")
 									}
 									v2585 := ([]byte(v2581))
 									v2586 := len(v2585)

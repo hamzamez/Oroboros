@@ -5,7 +5,7 @@ public final class examples_table_sudoku.java {
     private static final byte[] orotbl9ec5ea2706316fb8_byte__ = new byte[]{53, 51, 48, 48, 55, 48, 48, 48, 48, 54, 48, 48, 49, 57, 53, 48, 48, 48, 48, 57, 56, 48, 48, 48, 48, 54, 48, 56, 48, 48, 48, 54, 48, 48, 48, 51, 52, 48, 48, 56, 48, 51, 48, 48, 49, 55, 48, 48, 48, 50, 48, 48, 48, 54, 48, 54, 48, 48, 48, 48, 50, 56, 48, 48, 48, 48, 52, 49, 57, 48, 48, 53, 48, 48, 48, 48, 56, 48, 48, 55, 57};
     private static final byte[] orotblb980b1cfb3d62327_byte__ = new byte[]{5, 3, 0, 0, 7, 0, 0, 0, 0, 6, 0, 0, 1, 9, 5, 0, 0, 0, 0, 9, 8, 0, 0, 0, 0, 6, 0, 8, 0, 0, 0, 6, 0, 0, 0, 3, 4, 0, 0, 8, 0, 3, 0, 0, 1, 7, 0, 0, 0, 2, 0, 0, 0, 6, 0, 6, 0, 0, 0, 0, 2, 8, 0, 0, 0, 0, 4, 1, 9, 0, 0, 5, 0, 0, 0, 0, 8, 0, 0, 7, 9};
 
-	public static String genMain() {
+	public static void genMain() {
 		final int n1 = 81;
 		final byte[] v1 = new byte[n1];
 		for (int v2 = 0; v2 < n1; v2++) {
@@ -318,13 +318,13 @@ public final class examples_table_sudoku.java {
 			final int v335 = v333.length;
 			v334.write(v333, 0, v335);
 			v334.flush();
-			return v328;
+		} else {
+			final java.io.PrintStream v339 = (java.lang.System.out);
+			final byte[] v340 = orotbl50ff596eecf0f849_byte__;
+			v339.write(v340, 0, 5);
+			v339.flush();
 		}
-		final java.io.PrintStream v339 = (java.lang.System.out);
-		final byte[] v340 = orotbl50ff596eecf0f849_byte__;
-		v339.write(v340, 0, 5);
-		v339.flush();
-		return "none";
+		return;
 	}
 
 }

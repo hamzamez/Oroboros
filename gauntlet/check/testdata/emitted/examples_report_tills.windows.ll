@@ -112,7 +112,7 @@ entry:
   %v21 = getelementptr i8, ptr %v3, i64 0
   %v22 = load i64, ptr %v3
   %v24 = call i1 @term.lang.release(ptr %v21, i64 %v22, i64 2)
-  %v27 = call ptr @"next/ordered.merge~e7f5ed5d5d"(ptr %v18, ptr %v6)
+  %v27 = call ptr @"next/ordered.merge~3bee6064ed"(ptr %v18, ptr %v6)
   %v38 = call ptr @term.lang.allocate_raw(i64 7, i64 8)
   store i64 7, ptr %v38
   %.d44 = getelementptr inbounds i8, ptr %v38, i64 8
@@ -1527,7 +1527,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse~67cc0d48b0"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~8200dc1cca"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1769,7 +1769,7 @@ entry:
   ret i64 %v4
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/ordered.merge~e7f5ed5d5d"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/ordered.merge~3bee6064ed"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -1777,7 +1777,7 @@ entry:
   %.s22 = alloca i1
   %.s23 = alloca i1
   %.s48 = alloca ptr
-  %v5 = call ptr @"lang.reuse~67cc0d48b0"(ptr %v0)
+  %v5 = call ptr @"lang.reuse~8200dc1cca"(ptr %v0)
   store i64 236, ptr %v5
   store i64 0, ptr %.s4
   store i64 118, ptr %.s5

@@ -44,15 +44,15 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 17 | [Failures](17-failures.md) | `Result`, `try`, `expect`, `relevant` |
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
-| 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; sound and not complete |
-| 20 | [Induction](20-induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; what a sort promises; the sieve proven |
+| 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
+| 20 | [Induction](20-induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
 | | **V. Languages and machines** | |
-| 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
+| 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
 | 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
 | 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
 | 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; an export as a C function |
+| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
 | | **VII. Many at once** | |
 | 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
 | | **VIII. Whole programs** | |
@@ -175,6 +175,8 @@ On 2026-12-25 (L213) the book followed the fourth batch, which mended its findin
 On 2026-12-26 (L214) the book followed the fifth batch, which mended its findings 380 to 382 and wrote those mends into chapter 9 itself. §13.4 says what `s ++ "*"` in a loop costs, with Shlemiel the painter and the `strings.Builder` the compiler now writes (`many-stars.oro`); §13.10 has the second limit of a loop run while compiling, a number past 2¹⁸ bits (`long.oro`). §23.3 ends with "A short name means one path", an alias given to two paths in a fragment (`code/hosts/alias/`, `code/hosts/named/`). §24.5 gained "A window read by a rule", whose entries are rounds (`no-entries.oro`, `entries.oro`), and "A function the host kept", which may run at any call that is not pure (`code/memory/todo/`, `no-kept.oro`, `no-kept-line.oro`, `kept.oro`); §24.7 shows `x' ↦ _` on a function of one's own refused where a table of the caller's keeps x, and proven with a copy (`no-first.oro`, `first.oro`). Writing them found 383 to 388, the first a wrong answer.
 
 On 2026-12-26 (L215) the book followed the sixth batch, which mended findings 383 to 388 and wrote into chapters 18 to 20 and 25 what its own steps made untrue (a monoid as a parameter's set, a function of the logic that takes a function, six of Windows' functions that answer an `Option`). §26.12 gained "Asking for another run", `oro run -orders=30` and `-order=N`, with a program of two answers (`as-they-come.oro`), one of one (`summed.oro`), and the chapter's own room, which has two: the chapter had said that every run of its programs prints the same, and the tool showed otherwise. §26.8 says what is promised of two messages for later, and what is not (`in-order.oro` under `-order=1`, `by-due.oro`). §24.2 has finding 383 as the refusal it became, "A buffer put in a table" (`no-put.oro`, `put.oro`). §24.6 gained "An answer that holds what it was given", `ensure k ↦ x` over Go's `bytes.NewReader` (`code/memory/lent/`, four programs), and §24.8 "A host's object, ended for you", `implicit` (`code/memory/ended/`), which L215 placed in chapter 23: it needs `↦`, which chapter 24 teaches. §25.9 gained "What a program owes when it ends" (`no-dc.oro`, `dc.oro`, `dc-stop.oro`) and "A text that Windows makes and the compiler frees", a BSTR (`bstr.oro`, `no-freed.oro`). The checker has a directive more, `orders TARGET PATH N`, which runs `oro run -orders=N` with a limit of a minute and asks once more where it came to no end. Chapters 24 (94 blocks), 25 (141) and 26 (91) were run; findings 389 to 391 came of it.
+
+On 2026-12-27 (L216) the book followed batches seven and eight, which made `io.print_line` answer `()` and took the `ignore` off 359 lines, mended finding 389, and wrote two sections in draft: a notation whose text holds the program's expressions, and a handle that has to be closed. Both are reworded here with their stories and more programs. §21.9 opens on the form that fails (`plain.oro`: a name in a block is letters), shows the Go that `say` leaves, one line of `+`, the two sets of names that never meet (`names.oro`), and "Who decides what goes in a hole": the *Phrack* article of 1998 and xkcd's boy of 2007, the school's query broken with `say` (`tables.oro`) and whole with a notation that quotes each hole (`quoted.oro`). The draft's sentence that a guard on the program's value is refused was not true of four programs and is out (finding 394). §25.9's section is "A handle that has to be closed", with Task Manager's column and Russinovich's seventeen million, and a third program, closing in both arms, refused (`no-both-arms.oro`); "What another function ends" follows it, on `FindClose` and the 114 kinds, with a heap closed as a file (`no-heap.oro`), destroyed (`heap.oro`), and the process's own, which is not the program's to destroy (`no-own-heap.oro`). The passages of L215 in chapters 19 and 20 have their stories: Haskell's laws on a page, the largest of a table, which is no monoid over the integers and is one over `Nat` (`no-largest.oro`, `largest.oro`), a subtraction given a unit and caught by the second law (`no-minus.oro`); and in §20.3 MapReduce and Steele's talk, with a table folded in two halves and the claim proven by calling `split` at the cut (`halves.oro`, `no-halves.oro`). §6.1 points at §2.4 for `()`, and `walk.oro` lost a `; ()`. Finding 391 has its cause, off a dump of the process that was still waiting: `-orders` read standard input to its end, and a pipe nobody closes has none. Chapters 6 (40 blocks), 19 (124), 20 (74), 21 (59), 23 (141) and 25 (155) were run with the compiler of 898c3067e, none failed. Writing them found 392 to 394.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -2014,7 +2016,7 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      loop's arm, is *oro: main: sum is , but () is required here*: the argument is named for the call, the sort
      between "is" and the comma is missing, and there is no line. Where the argument is an expression the name is
      `` `…` ``. `ignore(io.print_int(sum))` is what it wants. (`repro/finding-389/`.) *Mended 2026-12-26: it is told
-     its line, the value's set and `ignore(…)`.*
+     its line and `ignore(…)`. Of the value it says "is a value", where its set, `Int`, was promised.*
 390. **A store the rules refuse is accepted where nothing reads the buffer after it** (2026-12-26, §24.6): `k =
      lent.over(line); line[1] := 73; … lent.done(k)`, over `ensure k ↦ b`, is refused when `line` is read after `done`
      (*the table is written before lent.done ends that*) and accepted when it is not, and the Go then has no store at
@@ -2026,7 +2028,29 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `as-they-come.oro` waited over six minutes, and on `by-due.oro` 170 seconds until stopped, with no child process
      and no processor time; both were the first `-orders` run of a file just written, with another check busy on the
      machine. Asked again, each answered in 1.5 and 12 seconds, and two fresh files did not repeat it. The ten seconds
-     a run has did not end it. The book's checker gives the command a minute and asks once more.
+     a run has did not end it. The book's checker gives the command a minute and asks once more. *Its cause, read on
+     2026-12-27 off a dump of the process, which was still waiting eleven hours later: `cmd/oro/orders.go` read
+     standard input to its end before the first run, wherever it is no terminal, and a pipe that nobody closes has
+     no end. A shell started by a harness gives such a pipe. Mended on the compiler's branch, where input is read
+     only as far as a run asks; open here until that is in main.* (`repro/finding-391/`.)
+392. **A loop that folds with a given monoid's operation does not find that its total stays in the monoid's set**
+     (2026-12-27, §19.8): `fn combine(t ∈ Array(Nat), m ∈ Monoid(Nat)) (Nat) { loop i = 0, a = m.unit { … again(i +
+     1, m.op(a, t[i])) } }` is refused, *the body does not establish 0 <= result; its result is [-inf, +inf]*,
+     though `m.unit ∈ Nat` and `m.op` answers in `Nat` by the record's own set. One call of `m.op` outside a loop
+     is known to answer in `Nat`. With `invariant a >= 0` written it is proven, so the invariant is true and was
+     not sought. The chapter writes it. (`repro/finding-392/`.)
+393. **A refusal names a private definition of the declarations, which the program did not write** (2026-12-27,
+     §25.9): closing the console's handle, `handleapi.CloseHandle(out)` of `processenv.GetStdHandle(…)`'s answer, is
+     rightly refused, as *it is what `windows/processenv`.standard answers, which does not say it gives it*.
+     `standard` is the private host call under `GetStdHandle`, and the program's author has never seen the name.
+     The chapter says the fact and shows no block. (`repro/finding-393/`.)
+394. **A notation's loop whose guard asks about the program's value is accepted, where the decision and the
+     section's draft say it is refused** (2026-12-27, §21.9): ADR 0304 ("one whose guard is a value of the run is
+     refused") and the sentence the draft had ("if a guard asked about `s` … it is refused"). Four notations whose
+     loop has a guard on what `of` answered, one of them moving `i` by it, compile and give right answers on Go:
+     the guard becomes a test in the program, and the text's part is still worked out in each arm. Nothing wrong
+     was found in what they print; the sentence is what is wrong, and it is out of the section. Which of the two
+     is meant is the compiler's session's to say. (`repro/finding-394/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

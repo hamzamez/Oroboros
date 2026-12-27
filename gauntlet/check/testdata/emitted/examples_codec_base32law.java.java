@@ -793,7 +793,7 @@ public final class examples_codec_base32law.java {
 					if (v1075) {
 						final int v1079 = (8 * v1049);
 						final int v1080 = v452[v1079];
-						final boolean v1082 = (v1080 >= 65);
+						final boolean v1082 = (65 <= v1080);
 						final boolean v1083 = (v1082 && (v1080 <= 90));
 						int v1090 = 0;
 						if (v1083) {
@@ -815,7 +815,7 @@ public final class examples_codec_base32law.java {
 						final int v1113 = (8 * v1049);
 						final int v1115 = (v1113 + 1);
 						final int v1116 = v452[v1115];
-						final boolean v1118 = (v1116 >= 65);
+						final boolean v1118 = (65 <= v1116);
 						final boolean v1119 = (v1118 && (v1116 <= 90));
 						int v1126 = 0;
 						if (v1119) {
@@ -846,7 +846,7 @@ public final class examples_codec_base32law.java {
 						if (v1158) {
 							final int v1162 = (8 * v1049);
 							final int v1163 = v452[v1162];
-							final boolean v1165 = (v1163 >= 65);
+							final boolean v1165 = (65 <= v1163);
 							final boolean v1166 = (v1165 && (v1163 <= 90));
 							int v1173 = 0;
 							if (v1166) {
@@ -868,7 +868,7 @@ public final class examples_codec_base32law.java {
 							final int v1196 = (8 * v1049);
 							final int v1198 = (v1196 + 1);
 							final int v1199 = v452[v1198];
-							final boolean v1201 = (v1199 >= 65);
+							final boolean v1201 = (65 <= v1199);
 							final boolean v1202 = (v1201 && (v1199 <= 90));
 							int v1209 = 0;
 							if (v1202) {
@@ -890,7 +890,7 @@ public final class examples_codec_base32law.java {
 							final int v1232 = (8 * v1049);
 							final int v1234 = (v1232 + 2);
 							final int v1235 = v452[v1234];
-							final boolean v1237 = (v1235 >= 65);
+							final boolean v1237 = (65 <= v1235);
 							final boolean v1238 = (v1237 && (v1235 <= 90));
 							int v1245 = 0;
 							if (v1238) {
@@ -912,7 +912,7 @@ public final class examples_codec_base32law.java {
 							final int v1268 = (8 * v1049);
 							final int v1270 = (v1268 + 3);
 							final int v1271 = v452[v1270];
-							final boolean v1273 = (v1271 >= 65);
+							final boolean v1273 = (65 <= v1271);
 							final boolean v1274 = (v1273 && (v1271 <= 90));
 							int v1281 = 0;
 							if (v1274) {
@@ -952,7 +952,7 @@ public final class examples_codec_base32law.java {
 							if (v1328) {
 								final int v1332 = (8 * v1049);
 								final int v1333 = v452[v1332];
-								final boolean v1335 = (v1333 >= 65);
+								final boolean v1335 = (65 <= v1333);
 								final boolean v1336 = (v1335 && (v1333 <= 90));
 								int v1343 = 0;
 								if (v1336) {
@@ -974,7 +974,7 @@ public final class examples_codec_base32law.java {
 								final int v1366 = (8 * v1049);
 								final int v1368 = (v1366 + 1);
 								final int v1369 = v452[v1368];
-								final boolean v1371 = (v1369 >= 65);
+								final boolean v1371 = (65 <= v1369);
 								final boolean v1372 = (v1371 && (v1369 <= 90));
 								int v1379 = 0;
 								if (v1372) {
@@ -996,7 +996,7 @@ public final class examples_codec_base32law.java {
 								final int v1402 = (8 * v1049);
 								final int v1404 = (v1402 + 2);
 								final int v1405 = v452[v1404];
-								final boolean v1407 = (v1405 >= 65);
+								final boolean v1407 = (65 <= v1405);
 								final boolean v1408 = (v1407 && (v1405 <= 90));
 								int v1415 = 0;
 								if (v1408) {
@@ -1018,7 +1018,7 @@ public final class examples_codec_base32law.java {
 								final int v1438 = (8 * v1049);
 								final int v1440 = (v1438 + 3);
 								final int v1441 = v452[v1440];
-								final boolean v1443 = (v1441 >= 65);
+								final boolean v1443 = (65 <= v1441);
 								final boolean v1444 = (v1443 && (v1441 <= 90));
 								int v1451 = 0;
 								if (v1444) {
@@ -1040,7 +1040,7 @@ public final class examples_codec_base32law.java {
 								final int v1474 = (8 * v1049);
 								final int v1476 = (v1474 + 4);
 								final int v1477 = v452[v1476];
-								final boolean v1479 = (v1477 >= 65);
+								final boolean v1479 = (65 <= v1477);
 								final boolean v1480 = (v1479 && (v1477 <= 90));
 								int v1487 = 0;
 								if (v1480) {
@@ -1087,7 +1087,7 @@ public final class examples_codec_base32law.java {
 								if (v1546) {
 									final int v1550 = (8 * v1049);
 									final int v1551 = v452[v1550];
-									final boolean v1553 = (v1551 >= 65);
+									final boolean v1553 = (65 <= v1551);
 									final boolean v1554 = (v1553 && (v1551 <= 90));
 									int v1561 = 0;
 									if (v1554) {
@@ -1109,7 +1109,7 @@ public final class examples_codec_base32law.java {
 									final int v1584 = (8 * v1049);
 									final int v1586 = (v1584 + 1);
 									final int v1587 = v452[v1586];
-									final boolean v1589 = (v1587 >= 65);
+									final boolean v1589 = (65 <= v1587);
 									final boolean v1590 = (v1589 && (v1587 <= 90));
 									int v1597 = 0;
 									if (v1590) {
@@ -1131,7 +1131,7 @@ public final class examples_codec_base32law.java {
 									final int v1620 = (8 * v1049);
 									final int v1622 = (v1620 + 2);
 									final int v1623 = v452[v1622];
-									final boolean v1625 = (v1623 >= 65);
+									final boolean v1625 = (65 <= v1623);
 									final boolean v1626 = (v1625 && (v1623 <= 90));
 									int v1633 = 0;
 									if (v1626) {
@@ -1153,7 +1153,7 @@ public final class examples_codec_base32law.java {
 									final int v1656 = (8 * v1049);
 									final int v1658 = (v1656 + 3);
 									final int v1659 = v452[v1658];
-									final boolean v1661 = (v1659 >= 65);
+									final boolean v1661 = (65 <= v1659);
 									final boolean v1662 = (v1661 && (v1659 <= 90));
 									int v1669 = 0;
 									if (v1662) {
@@ -1175,7 +1175,7 @@ public final class examples_codec_base32law.java {
 									final int v1692 = (8 * v1049);
 									final int v1694 = (v1692 + 4);
 									final int v1695 = v452[v1694];
-									final boolean v1697 = (v1695 >= 65);
+									final boolean v1697 = (65 <= v1695);
 									final boolean v1698 = (v1697 && (v1695 <= 90));
 									int v1705 = 0;
 									if (v1698) {
@@ -1197,7 +1197,7 @@ public final class examples_codec_base32law.java {
 									final int v1728 = (8 * v1049);
 									final int v1730 = (v1728 + 5);
 									final int v1731 = v452[v1730];
-									final boolean v1733 = (v1731 >= 65);
+									final boolean v1733 = (65 <= v1731);
 									final boolean v1734 = (v1733 && (v1731 <= 90));
 									int v1741 = 0;
 									if (v1734) {
@@ -1219,7 +1219,7 @@ public final class examples_codec_base32law.java {
 									final int v1764 = (8 * v1049);
 									final int v1766 = (v1764 + 6);
 									final int v1767 = v452[v1766];
-									final boolean v1769 = (v1767 >= 65);
+									final boolean v1769 = (65 <= v1767);
 									final boolean v1770 = (v1769 && (v1767 <= 90));
 									int v1777 = 0;
 									if (v1770) {
@@ -1283,7 +1283,7 @@ public final class examples_codec_base32law.java {
 				}
 				final int v1853 = (8 * v1057);
 				final int v1854 = v452[v1853];
-				final boolean v1856 = (v1854 >= 65);
+				final boolean v1856 = (65 <= v1854);
 				final boolean v1857 = (v1856 && (v1854 <= 90));
 				int v1864 = 0;
 				if (v1857) {
@@ -1305,7 +1305,7 @@ public final class examples_codec_base32law.java {
 				final int v1887 = (8 * v1057);
 				final int v1889 = (v1887 + 1);
 				final int v1890 = v452[v1889];
-				final boolean v1892 = (v1890 >= 65);
+				final boolean v1892 = (65 <= v1890);
 				final boolean v1893 = (v1892 && (v1890 <= 90));
 				int v1900 = 0;
 				if (v1893) {
@@ -1327,7 +1327,7 @@ public final class examples_codec_base32law.java {
 				final int v1923 = (8 * v1057);
 				final int v1925 = (v1923 + 2);
 				final int v1926 = v452[v1925];
-				final boolean v1928 = (v1926 >= 65);
+				final boolean v1928 = (65 <= v1926);
 				final boolean v1929 = (v1928 && (v1926 <= 90));
 				int v1936 = 0;
 				if (v1929) {
@@ -1349,7 +1349,7 @@ public final class examples_codec_base32law.java {
 				final int v1959 = (8 * v1057);
 				final int v1961 = (v1959 + 3);
 				final int v1962 = v452[v1961];
-				final boolean v1964 = (v1962 >= 65);
+				final boolean v1964 = (65 <= v1962);
 				final boolean v1965 = (v1964 && (v1962 <= 90));
 				int v1972 = 0;
 				if (v1965) {
@@ -1371,7 +1371,7 @@ public final class examples_codec_base32law.java {
 				final int v1995 = (8 * v1057);
 				final int v1997 = (v1995 + 4);
 				final int v1998 = v452[v1997];
-				final boolean v2000 = (v1998 >= 65);
+				final boolean v2000 = (65 <= v1998);
 				final boolean v2001 = (v2000 && (v1998 <= 90));
 				int v2008 = 0;
 				if (v2001) {
@@ -1393,7 +1393,7 @@ public final class examples_codec_base32law.java {
 				final int v2031 = (8 * v1057);
 				final int v2033 = (v2031 + 5);
 				final int v2034 = v452[v2033];
-				final boolean v2036 = (v2034 >= 65);
+				final boolean v2036 = (65 <= v2034);
 				final boolean v2037 = (v2036 && (v2034 <= 90));
 				int v2044 = 0;
 				if (v2037) {
@@ -1415,7 +1415,7 @@ public final class examples_codec_base32law.java {
 				final int v2067 = (8 * v1057);
 				final int v2069 = (v2067 + 6);
 				final int v2070 = v452[v2069];
-				final boolean v2072 = (v2070 >= 65);
+				final boolean v2072 = (65 <= v2070);
 				final boolean v2073 = (v2072 && (v2070 <= 90));
 				int v2080 = 0;
 				if (v2073) {
@@ -1437,7 +1437,7 @@ public final class examples_codec_base32law.java {
 				final int v2103 = (8 * v1057);
 				final int v2105 = (v2103 + 7);
 				final int v2106 = v452[v2105];
-				final boolean v2108 = (v2106 >= 65);
+				final boolean v2108 = (65 <= v2106);
 				final boolean v2109 = (v2108 && (v2106 <= 90));
 				int v2116 = 0;
 				if (v2109) {
@@ -1987,7 +1987,7 @@ public final class examples_codec_base32law.java {
 					if (v2851) {
 						final int v2855 = (8 * v2825);
 						final int v2856 = v2228[v2855];
-						final boolean v2858 = (v2856 >= 48);
+						final boolean v2858 = (48 <= v2856);
 						final boolean v2859 = (v2858 && (v2856 <= 57));
 						int v2866 = 0;
 						if (v2859) {
@@ -2009,7 +2009,7 @@ public final class examples_codec_base32law.java {
 						final int v2889 = (8 * v2825);
 						final int v2891 = (v2889 + 1);
 						final int v2892 = v2228[v2891];
-						final boolean v2894 = (v2892 >= 48);
+						final boolean v2894 = (48 <= v2892);
 						final boolean v2895 = (v2894 && (v2892 <= 57));
 						int v2902 = 0;
 						if (v2895) {
@@ -2040,7 +2040,7 @@ public final class examples_codec_base32law.java {
 						if (v2934) {
 							final int v2938 = (8 * v2825);
 							final int v2939 = v2228[v2938];
-							final boolean v2941 = (v2939 >= 48);
+							final boolean v2941 = (48 <= v2939);
 							final boolean v2942 = (v2941 && (v2939 <= 57));
 							int v2949 = 0;
 							if (v2942) {
@@ -2062,7 +2062,7 @@ public final class examples_codec_base32law.java {
 							final int v2972 = (8 * v2825);
 							final int v2974 = (v2972 + 1);
 							final int v2975 = v2228[v2974];
-							final boolean v2977 = (v2975 >= 48);
+							final boolean v2977 = (48 <= v2975);
 							final boolean v2978 = (v2977 && (v2975 <= 57));
 							int v2985 = 0;
 							if (v2978) {
@@ -2084,7 +2084,7 @@ public final class examples_codec_base32law.java {
 							final int v3008 = (8 * v2825);
 							final int v3010 = (v3008 + 2);
 							final int v3011 = v2228[v3010];
-							final boolean v3013 = (v3011 >= 48);
+							final boolean v3013 = (48 <= v3011);
 							final boolean v3014 = (v3013 && (v3011 <= 57));
 							int v3021 = 0;
 							if (v3014) {
@@ -2106,7 +2106,7 @@ public final class examples_codec_base32law.java {
 							final int v3044 = (8 * v2825);
 							final int v3046 = (v3044 + 3);
 							final int v3047 = v2228[v3046];
-							final boolean v3049 = (v3047 >= 48);
+							final boolean v3049 = (48 <= v3047);
 							final boolean v3050 = (v3049 && (v3047 <= 57));
 							int v3057 = 0;
 							if (v3050) {
@@ -2146,7 +2146,7 @@ public final class examples_codec_base32law.java {
 							if (v3104) {
 								final int v3108 = (8 * v2825);
 								final int v3109 = v2228[v3108];
-								final boolean v3111 = (v3109 >= 48);
+								final boolean v3111 = (48 <= v3109);
 								final boolean v3112 = (v3111 && (v3109 <= 57));
 								int v3119 = 0;
 								if (v3112) {
@@ -2168,7 +2168,7 @@ public final class examples_codec_base32law.java {
 								final int v3142 = (8 * v2825);
 								final int v3144 = (v3142 + 1);
 								final int v3145 = v2228[v3144];
-								final boolean v3147 = (v3145 >= 48);
+								final boolean v3147 = (48 <= v3145);
 								final boolean v3148 = (v3147 && (v3145 <= 57));
 								int v3155 = 0;
 								if (v3148) {
@@ -2190,7 +2190,7 @@ public final class examples_codec_base32law.java {
 								final int v3178 = (8 * v2825);
 								final int v3180 = (v3178 + 2);
 								final int v3181 = v2228[v3180];
-								final boolean v3183 = (v3181 >= 48);
+								final boolean v3183 = (48 <= v3181);
 								final boolean v3184 = (v3183 && (v3181 <= 57));
 								int v3191 = 0;
 								if (v3184) {
@@ -2212,7 +2212,7 @@ public final class examples_codec_base32law.java {
 								final int v3214 = (8 * v2825);
 								final int v3216 = (v3214 + 3);
 								final int v3217 = v2228[v3216];
-								final boolean v3219 = (v3217 >= 48);
+								final boolean v3219 = (48 <= v3217);
 								final boolean v3220 = (v3219 && (v3217 <= 57));
 								int v3227 = 0;
 								if (v3220) {
@@ -2234,7 +2234,7 @@ public final class examples_codec_base32law.java {
 								final int v3250 = (8 * v2825);
 								final int v3252 = (v3250 + 4);
 								final int v3253 = v2228[v3252];
-								final boolean v3255 = (v3253 >= 48);
+								final boolean v3255 = (48 <= v3253);
 								final boolean v3256 = (v3255 && (v3253 <= 57));
 								int v3263 = 0;
 								if (v3256) {
@@ -2281,7 +2281,7 @@ public final class examples_codec_base32law.java {
 								if (v3322) {
 									final int v3326 = (8 * v2825);
 									final int v3327 = v2228[v3326];
-									final boolean v3329 = (v3327 >= 48);
+									final boolean v3329 = (48 <= v3327);
 									final boolean v3330 = (v3329 && (v3327 <= 57));
 									int v3337 = 0;
 									if (v3330) {
@@ -2303,7 +2303,7 @@ public final class examples_codec_base32law.java {
 									final int v3360 = (8 * v2825);
 									final int v3362 = (v3360 + 1);
 									final int v3363 = v2228[v3362];
-									final boolean v3365 = (v3363 >= 48);
+									final boolean v3365 = (48 <= v3363);
 									final boolean v3366 = (v3365 && (v3363 <= 57));
 									int v3373 = 0;
 									if (v3366) {
@@ -2325,7 +2325,7 @@ public final class examples_codec_base32law.java {
 									final int v3396 = (8 * v2825);
 									final int v3398 = (v3396 + 2);
 									final int v3399 = v2228[v3398];
-									final boolean v3401 = (v3399 >= 48);
+									final boolean v3401 = (48 <= v3399);
 									final boolean v3402 = (v3401 && (v3399 <= 57));
 									int v3409 = 0;
 									if (v3402) {
@@ -2347,7 +2347,7 @@ public final class examples_codec_base32law.java {
 									final int v3432 = (8 * v2825);
 									final int v3434 = (v3432 + 3);
 									final int v3435 = v2228[v3434];
-									final boolean v3437 = (v3435 >= 48);
+									final boolean v3437 = (48 <= v3435);
 									final boolean v3438 = (v3437 && (v3435 <= 57));
 									int v3445 = 0;
 									if (v3438) {
@@ -2369,7 +2369,7 @@ public final class examples_codec_base32law.java {
 									final int v3468 = (8 * v2825);
 									final int v3470 = (v3468 + 4);
 									final int v3471 = v2228[v3470];
-									final boolean v3473 = (v3471 >= 48);
+									final boolean v3473 = (48 <= v3471);
 									final boolean v3474 = (v3473 && (v3471 <= 57));
 									int v3481 = 0;
 									if (v3474) {
@@ -2391,7 +2391,7 @@ public final class examples_codec_base32law.java {
 									final int v3504 = (8 * v2825);
 									final int v3506 = (v3504 + 5);
 									final int v3507 = v2228[v3506];
-									final boolean v3509 = (v3507 >= 48);
+									final boolean v3509 = (48 <= v3507);
 									final boolean v3510 = (v3509 && (v3507 <= 57));
 									int v3517 = 0;
 									if (v3510) {
@@ -2413,7 +2413,7 @@ public final class examples_codec_base32law.java {
 									final int v3540 = (8 * v2825);
 									final int v3542 = (v3540 + 6);
 									final int v3543 = v2228[v3542];
-									final boolean v3545 = (v3543 >= 48);
+									final boolean v3545 = (48 <= v3543);
 									final boolean v3546 = (v3545 && (v3543 <= 57));
 									int v3553 = 0;
 									if (v3546) {
@@ -2477,7 +2477,7 @@ public final class examples_codec_base32law.java {
 				}
 				final int v3629 = (8 * v2833);
 				final int v3630 = v2228[v3629];
-				final boolean v3632 = (v3630 >= 48);
+				final boolean v3632 = (48 <= v3630);
 				final boolean v3633 = (v3632 && (v3630 <= 57));
 				int v3640 = 0;
 				if (v3633) {
@@ -2499,7 +2499,7 @@ public final class examples_codec_base32law.java {
 				final int v3663 = (8 * v2833);
 				final int v3665 = (v3663 + 1);
 				final int v3666 = v2228[v3665];
-				final boolean v3668 = (v3666 >= 48);
+				final boolean v3668 = (48 <= v3666);
 				final boolean v3669 = (v3668 && (v3666 <= 57));
 				int v3676 = 0;
 				if (v3669) {
@@ -2521,7 +2521,7 @@ public final class examples_codec_base32law.java {
 				final int v3699 = (8 * v2833);
 				final int v3701 = (v3699 + 2);
 				final int v3702 = v2228[v3701];
-				final boolean v3704 = (v3702 >= 48);
+				final boolean v3704 = (48 <= v3702);
 				final boolean v3705 = (v3704 && (v3702 <= 57));
 				int v3712 = 0;
 				if (v3705) {
@@ -2543,7 +2543,7 @@ public final class examples_codec_base32law.java {
 				final int v3735 = (8 * v2833);
 				final int v3737 = (v3735 + 3);
 				final int v3738 = v2228[v3737];
-				final boolean v3740 = (v3738 >= 48);
+				final boolean v3740 = (48 <= v3738);
 				final boolean v3741 = (v3740 && (v3738 <= 57));
 				int v3748 = 0;
 				if (v3741) {
@@ -2565,7 +2565,7 @@ public final class examples_codec_base32law.java {
 				final int v3771 = (8 * v2833);
 				final int v3773 = (v3771 + 4);
 				final int v3774 = v2228[v3773];
-				final boolean v3776 = (v3774 >= 48);
+				final boolean v3776 = (48 <= v3774);
 				final boolean v3777 = (v3776 && (v3774 <= 57));
 				int v3784 = 0;
 				if (v3777) {
@@ -2587,7 +2587,7 @@ public final class examples_codec_base32law.java {
 				final int v3807 = (8 * v2833);
 				final int v3809 = (v3807 + 5);
 				final int v3810 = v2228[v3809];
-				final boolean v3812 = (v3810 >= 48);
+				final boolean v3812 = (48 <= v3810);
 				final boolean v3813 = (v3812 && (v3810 <= 57));
 				int v3820 = 0;
 				if (v3813) {
@@ -2609,7 +2609,7 @@ public final class examples_codec_base32law.java {
 				final int v3843 = (8 * v2833);
 				final int v3845 = (v3843 + 6);
 				final int v3846 = v2228[v3845];
-				final boolean v3848 = (v3846 >= 48);
+				final boolean v3848 = (48 <= v3846);
 				final boolean v3849 = (v3848 && (v3846 <= 57));
 				int v3856 = 0;
 				if (v3849) {
@@ -2631,7 +2631,7 @@ public final class examples_codec_base32law.java {
 				final int v3879 = (8 * v2833);
 				final int v3881 = (v3879 + 7);
 				final int v3882 = v2228[v3881];
-				final boolean v3884 = (v3882 >= 48);
+				final boolean v3884 = (48 <= v3882);
 				final boolean v3885 = (v3884 && (v3882 <= 57));
 				int v3892 = 0;
 				if (v3885) {
@@ -2749,7 +2749,7 @@ public final class examples_codec_base32law.java {
 		final byte[] v4049 = new byte[n5];
 		for (int v4050 = 0; v4050 < n5; v4050++) {
 			int e6 = 0;
-			final boolean v4052 = (v4050 >= 65);
+			final boolean v4052 = (65 <= v4050);
 			final boolean v4053 = (v4052 && (v4050 <= 90));
 			int v4060 = 0;
 			if (v4053) {

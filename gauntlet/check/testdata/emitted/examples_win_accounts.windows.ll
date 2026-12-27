@@ -37,7 +37,7 @@ declare void @llvm.trap()
 define void @gen_main() #0 {
 entry:
   %.s11 = alloca ptr
-  %.agg1 = call { i64, i64, i64 } @"windows/lmaccess.NetUserEnum_null_1~d45f6677bb"()
+  %.agg1 = call { i64, i64, i64 } @"windows/lmaccess.NetUserEnum_null_1~0104f8c1fb"()
   %v2 = extractvalue { i64, i64, i64 } %.agg1, 0
   %v3 = extractvalue { i64, i64, i64 } %.agg1, 1
   %v4 = extractvalue { i64, i64, i64 } %.agg1, 2
@@ -63,11 +63,11 @@ entry:
   ret void
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"groups~d3e0e3a181"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"groups~4385134152"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %v1 = call ptr @"windows/stringapiset.wide~1dab284c1c"(ptr %v0)
-  %.agg2 = call { i64, ptr } @"windows/lmaccess.NetUserGetLocalGroups_null_0~10c81795c9"(ptr %v1)
+  %.agg2 = call { i64, ptr } @"windows/lmaccess.NetUserGetLocalGroups_null_0~5a24151e8f"(ptr %v1)
   %v4 = extractvalue { i64, ptr } %.agg2, 0
   %v5 = extractvalue { i64, ptr } %.agg2, 1
   %v7 = icmp eq i64 %v4, 0
@@ -888,7 +888,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~488bc17821"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~10a387a162"() #0 {
 entry:
   %v0 = call ptr @GetProcessHeap()
   %v3 = or i64 64, 0
@@ -1932,13 +1932,13 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/held.walk~0608aed2c1"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/held.walk~55a9c8399c"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s9 = alloca ptr
   %.st13 = alloca [8 x i8], align 8
-  %v4 = call ptr @"lang.text_new~488bc17821"()
+  %v4 = call ptr @"lang.text_new~10a387a162"()
   store i64 0, ptr %.s4
   store ptr %v4, ptr %.s5
   br label %.head2
@@ -1978,7 +1978,7 @@ entry:
   ret ptr %v5
 }
 
-define internal i64 @"windows/held.walk~405cdf9d30"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
+define internal i64 @"windows/held.walk~5e5347d5a6"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s19 = alloca ptr
@@ -2044,7 +2044,7 @@ entry:
   %v32 = load i1, ptr %.s28
   br i1 %v32, label %.then36, label %.else37
 .then36:
-  %v50 = call ptr @"groups~d3e0e3a181"(ptr %v17)
+  %v50 = call ptr @"groups~4385134152"(ptr %v17)
   store ptr %v50, ptr %.s40
   br label %.join38
 .else37:
@@ -2106,7 +2106,7 @@ entry:
   ret { i64, ptr } %.r11
 }
 
-define internal { i64, i64, i64 } @"windows/lmaccess.NetUserEnum_null_1~d45f6677bb"() #0 {
+define internal { i64, i64, i64 } @"windows/lmaccess.NetUserEnum_null_1~0104f8c1fb"() #0 {
 entry:
   %.cell1 = alloca i64
   %.cell2 = alloca i32
@@ -2169,7 +2169,7 @@ entry:
   %v34 = inttoptr i64 %v8 to ptr
   br i1 %v13, label %.then31, label %.else32
 .then31:
-  %v36 = call i64 @"windows/held.walk~405cdf9d30"(i64 %v9, ptr %v34)
+  %v36 = call i64 @"windows/held.walk~5e5347d5a6"(i64 %v9, ptr %v34)
   br label %.join33
 .else32:
   br label %.join33
@@ -2184,7 +2184,7 @@ entry:
   ret { i64, i64, i64 } %.r38
 }
 
-define internal { i64, ptr } @"windows/lmaccess.NetUserGetLocalGroups_null_0~10c81795c9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"windows/lmaccess.NetUserGetLocalGroups_null_0~5a24151e8f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell1 = alloca i64
   %.cell2 = alloca i32
@@ -2248,7 +2248,7 @@ entry:
   %v36 = inttoptr i64 %v8 to ptr
   br i1 %v13, label %.then31, label %.else32
 .then31:
-  %v39 = call ptr @"windows/held.walk~0608aed2c1"(i64 %v9, ptr %v36)
+  %v39 = call ptr @"windows/held.walk~55a9c8399c"(i64 %v9, ptr %v36)
   store ptr %v39, ptr %.s35
   br label %.join33
 .else32:

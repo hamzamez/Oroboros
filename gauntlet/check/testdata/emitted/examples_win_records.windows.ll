@@ -54,7 +54,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c"ns\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [6 x i8] } { i64 5, [6 x i8] c"cname\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"address~60e1514292"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"address~5b42a52d1a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s27 = alloca ptr
   %.s34 = alloca i64
@@ -182,7 +182,7 @@ entry:
 .exit33:
   %v37 = load i64, ptr %.s41
   %v38 = load i64, ptr %.s42
-  %v87 = call ptr @"lang.text_new~488bc17821"()
+  %v87 = call ptr @"lang.text_new~10a387a162"()
   store i64 0, ptr %.s76
   store ptr %v87, ptr %.s77
   br label %.head74
@@ -292,7 +292,7 @@ entry:
   %v173 = extractvalue { ptr, ptr, i64 } %.agg138, 1
   %v174 = extractvalue { ptr, ptr, i64 } %.agg138, 2
   %v176 = and i64 %v133, 15
-  %.agg141 = call { ptr, ptr } @"lang.ascii_of~89524eaa6d"(i64 %v176, ptr @orotbla78f9f51edf6a6fd_i8, i64 %v174, ptr %v173)
+  %.agg141 = call { ptr, ptr } @"lang.ascii_of~ebcacaa22a"(i64 %v176, ptr @orotbla78f9f51edf6a6fd_i8, i64 %v174, ptr %v173)
   %v179 = extractvalue { ptr, ptr } %.agg141, 0
   %v180 = extractvalue { ptr, ptr } %.agg141, 1
   %v181 = call i64 @"lang.cat~85bc290671"(ptr %v172, ptr %v180)
@@ -367,7 +367,7 @@ entry:
   ret ptr %v4
 }
 
-define internal { ptr, i64 } @"answer~df0bb88255"(i64 range(i64 0, 65536) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 65536) %v3, ptr nonnull dereferenceable(8) align 8 %v4, i64 range(i64 0, 4294967296) %v5, i64 range(i64 0, 4) %v6) #0 {
+define internal { ptr, i64 } @"answer~56f02f83a2"(i64 range(i64 0, 65536) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 65536) %v3, ptr nonnull dereferenceable(8) align 8 %v4, i64 range(i64 0, 4294967296) %v5, i64 range(i64 0, 4) %v6) #0 {
 entry:
   %.s5 = alloca i1
   %.s13 = alloca ptr
@@ -401,7 +401,7 @@ entry:
   %v18 = getelementptr i8, ptr %v17, i64 0
   %v19 = load i64, ptr %v17
   %v21 = call i1 @term.lang.text_drop(ptr %v18, i64 %v19, i64 1)
-  %v22 = call ptr @"address~60e1514292"(ptr %v2)
+  %v22 = call ptr @"address~5b42a52d1a"(ptr %v2)
   store ptr %v22, ptr %.s13
   br label %.join9
 .else8:
@@ -761,7 +761,7 @@ entry:
   call void @ExitProcess(i32 %.c89)
   unreachable
 .else84:
-  %.agg90 = call { i64, i64 } @"windows/windns.answers~6a5b18870c"(ptr %v26, i64 %v17)
+  %.agg90 = call { i64, i64 } @"windows/windns.answers~d553f1db9b"(ptr %v26, i64 %v17)
   %v113 = extractvalue { i64, i64 } %.agg90, 0
   %v114 = extractvalue { i64, i64 } %.agg90, 1
   %v116 = icmp eq i64 %v113, 9003
@@ -1429,10 +1429,10 @@ entry:
   ret ptr %v24
 }
 
-define internal { ptr, ptr } @"lang.ascii_of~89524eaa6d"(i64 range(i64 0, 16) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3) #0 {
+define internal { ptr, ptr } @"lang.ascii_of~ebcacaa22a"(i64 range(i64 0, 16) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3) #0 {
 entry:
   %.s2 = alloca i64
-  %v17 = call ptr @"lang.reuse_fit_raw~53677329b5"(i64 %v2, ptr %v3)
+  %v17 = call ptr @"lang.reuse_fit_raw~f637398720"(i64 %v2, ptr %v3)
   store i64 1, ptr %v17
   store i64 0, ptr %.s2
   br label %.tab3
@@ -3430,7 +3430,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -3762,7 +3762,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~53677329b5"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~f637398720"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -4101,7 +4101,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit~fe8c4ec261"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 17) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~78df1452ec"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 17) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -4421,7 +4421,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~488bc17821"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~10a387a162"() #0 {
 entry:
   %v0 = call ptr @GetProcessHeap()
   %v3 = or i64 64, 0
@@ -7857,7 +7857,7 @@ entry:
   ret ptr %v11
 }
 
-define internal { i64, i64 } @"windows/windns.answers~6a5b18870c"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 29) %v1) #0 {
+define internal { i64, i64 } @"windows/windns.answers~d553f1db9b"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 29) %v1) #0 {
 entry:
   %.cell1 = alloca i64
   %.s10 = alloca i1
@@ -7935,7 +7935,7 @@ entry:
   %v39 = load i1, ptr %.s35
   br i1 %v39, label %.then37, label %.else38
 .then37:
-  %v47 = call i64 @"lang.discard~34c7792779"(i64 %v35, ptr %v34)
+  %v47 = call i64 @"lang.discard~8671fb6947"(i64 %v35, ptr %v34)
   store i64 %v33, ptr %.s40
   br label %.exit24
 .else38:
@@ -7957,13 +7957,13 @@ entry:
   %.c50 = load i16, ptr %.f49, align 8
   %v59 = zext i16 %.c50 to i64
   %v61 = add nuw nsw i64 %v31, 1
-  %.agg52 = call { ptr, i64, i64, ptr, ptr } @"windows/windns.told~eb0365e1cb"(ptr %v50, i64 %v59, i64 %v35, ptr %v34, i64 %v56, i64 %v53)
+  %.agg52 = call { ptr, i64, i64, ptr, ptr } @"windows/windns.told~75387c5f29"(ptr %v50, i64 %v59, i64 %v35, ptr %v34, i64 %v56, i64 %v53)
   %v62 = extractvalue { ptr, i64, i64, ptr, ptr } %.agg52, 0
   %v63 = extractvalue { ptr, i64, i64, ptr, ptr } %.agg52, 1
   %v64 = extractvalue { ptr, i64, i64, ptr, ptr } %.agg52, 2
   %v65 = extractvalue { ptr, i64, i64, ptr, ptr } %.agg52, 3
   %v66 = extractvalue { ptr, i64, i64, ptr, ptr } %.agg52, 4
-  %.agg54 = call { ptr, i64 } @"answer~df0bb88255"(i64 %v59, ptr %v65, ptr %v66, i64 %v64, ptr %v62, i64 %v55, i64 %v63)
+  %.agg54 = call { ptr, i64 } @"answer~56f02f83a2"(i64 %v59, ptr %v65, ptr %v66, i64 %v64, ptr %v62, i64 %v55, i64 %v63)
   %v67 = extractvalue { ptr, i64 } %.agg54, 0
   %v68 = extractvalue { ptr, i64 } %.agg54, 1
   %v70 = icmp samesign slt i64 %v33, 1048576
@@ -7999,7 +7999,7 @@ entry:
   ret { i64, i64 } %.r65
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/windns.strings~1aa6bae64a"(ptr %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/windns.strings~076fdd59e7"(ptr %v0) #0 {
 entry:
   %.st1 = alloca [4 x i8], align 4
   %.s7 = alloca i64
@@ -8013,7 +8013,7 @@ entry:
   %.f2 = getelementptr i8, ptr %v1, i64 0
   %.c3 = load i32, ptr %.f2, align 4
   %v3 = zext i32 %.c3 to i64
-  %v6 = call ptr @"lang.text_new~488bc17821"()
+  %v6 = call ptr @"lang.text_new~10a387a162"()
   store i64 0, ptr %.s7
   store ptr %v6, ptr %.s8
   br label %.head5
@@ -8059,7 +8059,7 @@ entry:
   ret ptr %v7
 }
 
-define internal { ptr, i64, i64, ptr, ptr } @"windows/windns.told~eb0365e1cb"(ptr %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3, i64 %v4, i64 range(i64 0, 4294967296) %v5) #0 {
+define internal { ptr, i64, i64, ptr, ptr } @"windows/windns.told~75387c5f29"(ptr %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 0, 140737488355320) %v2, ptr %v3, i64 %v4, i64 range(i64 0, 4294967296) %v5) #0 {
 entry:
   %.s6 = alloca i1
   %.s11 = alloca i1
@@ -8124,7 +8124,7 @@ entry:
   br label %.join21
 .join21:
   %v30 = load i64, ptr %.s22
-  %v42 = call ptr @"lang.reuse_fit~fe8c4ec261"(i64 %v2, i64 %v30, ptr %v3)
+  %v42 = call ptr @"lang.reuse_fit~78df1452ec"(i64 %v2, i64 %v30, ptr %v3)
   store i64 %v30, ptr %v42
   %v45 = icmp samesign sgt i64 %v30, 0
   br i1 %v45, label %.then30, label %.else31
@@ -8173,7 +8173,7 @@ entry:
   %v80 = icmp eq i64 %v1, 16
   br i1 %v80, label %.then56, label %.else57
 .then56:
-  %v83 = call ptr @"windows/windns.strings~1aa6bae64a"(ptr %v7)
+  %v83 = call ptr @"windows/windns.strings~076fdd59e7"(ptr %v7)
   store ptr %v83, ptr %.s60
   br label %.join58
 .else57:

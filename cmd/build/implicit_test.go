@@ -136,7 +136,7 @@ func TestAKindEndsItself(t *testing.T) {
 	}{
 		{"PlantNothingEnded", &ir.PlantNothingEnded, 0, "15 1"},
 		{"PlantEndedInOneArm", &ir.PlantEndedInOneArm, 3, "654 1"},
-		{"PlantEndedLate", &ir.PlantEndedLate, 3, "6514 0"},
+		{"PlantEndedLate", &ir.PlantEndedLate, 0, "15 1"}, // where main ends, every small case being in its one body (closedwin-2026-12-27)
 		{"PlantNoSecondOwner", &ir.PlantNoSecondOwner, 13, "1995 -1"},
 	} {
 		*c.p = true

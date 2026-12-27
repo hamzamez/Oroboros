@@ -1183,6 +1183,9 @@ var PlantElementTop bool
 // (U's top, 2⁶⁴ − 1, included), the realization's own range for a u64, and ⊤
 // otherwise.
 func (a *intervals) rangeOf(ty string) iv {
+	if ty == unmade {
+		return ivBot
+	}
 	// A RANGE'S ENDS, an infinite one included: `Nat` is [0, +∞], which ⊤ lost,
 	// so a parameter in ℕ began knowing nothing of its sign
 	// (resultclaim-2026-11-02). An end past E is the infinity on its side.
@@ -1604,6 +1607,9 @@ func (a *intervals) stmt(s *Stmt) {
 			if p.Kind == emit.ProcessKind && numeralTableType(a.tg, a.f.Types[v]) { // and a message's table of them
 				ty = a.f.Types[v]
 			}
+			if p.Program && ty == "any" { // a body not finished, whose answer is told where it is called (bodies.go)
+				ty = a.f.Types[v]
+			}
 			a.fs[v] = a.declared(ty)
 			// A MESSAGE'S INTEGER IS IN THE WORD: `send` owes it, being refused what is past it (W5), whatever set it was said to be of
 			if op, _ := opOf(s); op == core.ReceiveName && a.tg.ValueType(ty) == "int" {
@@ -1806,6 +1812,8 @@ func (a *intervals) stmt(s *Stmt) {
 		// a slot no constructor selected, which nothing reads (Theorem R): a table of no elements, the join's unit
 		if core.ArrayElem(a.f.Types[s.Res[0]]) != "" {
 			one(fact{v: ivTop, hasLn: true, ln: ivBot, hasEl: true, el: ivBot})
+		} else if ZeroRead && (KindOf(a.f.Types[s.Res[0]]) == "int" || a.f.Types[s.Res[0]] == "any") {
+			one(fact{v: exactIV(0)})
 		} else {
 			one(topFact)
 		}

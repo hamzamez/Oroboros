@@ -66,6 +66,8 @@ type Program struct {
 	// record says a block's first mark carries its call's arguments (factor.go), kept the definitions called as functions, and
 	// typesOf a kept definition's parameters' sets, where it is staged as one
 	record    bool
+	closing   *closing       // what the entry being staged calls, each body once (bodies.go)
+	bodyNames map[string]int // how many bodies of each name
 	kept      map[string]keptDef
 	keptBy    map[string]map[string]keptDef // each entry's kept definitions, by the entry (factor.go)
 	keptNames map[string]bool               // the names this program's kept functions took
@@ -586,28 +588,24 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	// THE CALLS' ARGUMENTS ON A COPY (factor.go): the entry itself is staged as it is compiled, its marks bare, since a value a
 	// mark reads is one every pass would see
 	var marked *ir.Region
-	reads, told := e.b.ReadsOf(params, body.Region), e.b.Told(params, body.Region)
 	if p.record {
 		marked = ir.CloneRegion(body.Region)
 		ir.StripBlockArgsIn(body.Region)
 	}
-	ir.Prune(p.Target, body.Region, params)
-	if err := e.b.ReadsKept(reads, params, body.Region); err != nil {
-		return nil, nil, false, err
-	}
-	if err := e.b.ToldStill(irName, told, params, body.Region); err != nil {
-		return nil, nil, false, err
-	}
-	e.tellCopies()
 	e.b.Process = slices.Contains(p.started, name)
-	f, err = e.b.Finish(irName, params, body.Region)
-	if f != nil {
-		f.ParamNames = e.paramNames(params)
-		if p.all != nil {
-			f.Every = func(err error) { p.all.takes(err) }
+	if p.closing != nil && p.closing.complete != nil {
+		if err := p.infer(e, params, body.Region); err != nil {
+			return nil, nil, false, err
 		}
-		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
-		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
+		if err := p.closing.complete(e, body.Region); err != nil {
+			return nil, nil, false, err
+		}
+	}
+	if f, err = p.finished(e, irName, params, body.Region); f == nil && err != nil {
+		return nil, nil, false, err
+	}
+	if p.closing != nil && p.closing.long != nil && f != nil {
+		ir.KnowLens(p.Target, f, nil, p.closing.long)
 	}
 	p.marked = nil
 	if marked != nil && err == nil {
@@ -627,6 +625,29 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			Funcs: []*ir.Func{f}})), 0o644)
 	}
 	return f, sig, false, err
+}
+
+// finished is what e staged over params as a function of the IR.
+func (p *Program) finished(e *ev, name string, params []ir.V, body *ir.Region) (*ir.Func, error) {
+	reads, told := e.b.ReadsOf(params, body), e.b.Told(params, body)
+	ir.Prune(p.Target, body, params)
+	if err := e.b.ReadsKept(reads, params, body); err != nil {
+		return nil, err
+	}
+	if err := e.b.ToldStill(name, told, params, body); err != nil {
+		return nil, err
+	}
+	e.tellCopies()
+	f, err := e.b.Finish(name, params, body)
+	if f != nil {
+		f.ParamNames = e.paramNames(params)
+		if p.all != nil {
+			f.Every = func(err error) { p.all.takes(err) }
+		}
+		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
+		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
+	}
+	return f, err
 }
 
 // ev is an evaluator of the program, of a function of its own.

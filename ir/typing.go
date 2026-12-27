@@ -679,8 +679,10 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			}
 		}
 	}
-	for _, d := range demands {
-		is(d.v, d.ty)
+	if !f.unasked {
+		for _, d := range demands {
+			is(d.v, d.ty)
+		}
 	}
 	// A ZERO-FILLED ELEMENT NOTHING FIXES is an integer. No store writes the
 	// buffer and no read of it is demanded at a sort, so no element is

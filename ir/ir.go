@@ -362,8 +362,9 @@ type Region struct {
 
 // Func is one exported definition.
 type Func struct {
-	Name   string
-	Params []V
+	unasked bool // typed by what makes its values and not by what they are used as (Kinds)
+	Name    string
+	Params  []V
 	// ParamNames are its parameters' names in the program, for a refusal's `known:` (known.go); in memory only
 	ParamNames []string
 	Results    []string // canonical types

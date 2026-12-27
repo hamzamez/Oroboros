@@ -2469,6 +2469,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 				v = value
 			} else if k, ok := e.keptCall(f.def, as); ok {
 				v = k
+			} else if k, ok := e.closedCall(f, as); ok {
+				v = k
 			} else {
 				memo := e.fromMemo
 				if whole && !e.takes() {

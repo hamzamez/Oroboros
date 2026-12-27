@@ -8,6 +8,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -67,6 +68,37 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 	}()
 	err = ran(checked, note, func(run map[string]bool) error {
+		if CloseCalls && !checked && len(run) == 0 {
+			// a definition whose body does not stand under its header is staged at its calls, and the others stay (modular-research §4 item 3)
+			for open := map[string]bool{}; ; {
+				var said []string
+				at := time.Now()
+				us, err = compile(tg, r, prefix, checked, func(s string) { said = append(said, s) }, attempt{closed: true, open: open}, run, nil)
+				if err == nil {
+					for _, s := range said {
+						if note != nil {
+							note(s)
+						}
+					}
+					return nil
+				}
+				var o *unproven
+				anew := false
+				if errors.As(err, &o) {
+					for d := range o.of {
+						anew = anew || !open[d]
+						open[d] = true
+					}
+				}
+				trace("closed: an attempt of %v, %d opened: %v", time.Since(at).Round(time.Millisecond), len(open), err)
+				if !anew {
+					break
+				}
+				ir.ForgetBlocked(tg)
+			}
+			Bodies.Opened.Inc()
+			ir.ForgetBlocked(tg)
+		}
 		us, err = compile(tg, r, prefix, checked, note, attempt{general: true}, run, nil)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
@@ -88,7 +120,10 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 }
 
 // attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).
-type attempt struct{ general, alone bool }
+type attempt struct {
+	general, alone, closed bool
+	open                   map[string]bool // the definitions staged at their calls
+}
 
 // A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
 // binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
@@ -188,7 +223,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p := New(tg, r)
 	p.checked, p.run, p.unstaged = checked, run, map[string]bool{}
-	if all == nil {
+	if all == nil && !how.closed {
 		p.led = newLedger(p)
 	}
 	p.env, p.all, p.prefix = env, all, prefix
@@ -207,7 +242,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	// LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor.go): every entry's legality decided inlined, then the definitions
 	// its calls make one shape kept as functions at their hulls
 	var legA map[string]*ir.Legality
-	if Factor && p.blocks && backend == "llvm" && !p.normal && all == nil {
+	if Factor && p.blocks && backend == "llvm" && !p.normal && all == nil && !how.closed {
 		var es [][2]string
 		for _, q := range r.Exports {
 			es = append(es, [2]string{q, prefix + "-" + strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)})
@@ -287,6 +322,13 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			}
 			return nil
 		}
+		if how.closed {
+			p.closing = &closing{of: map[string]*body{}, open: how.open}
+			p.closing.complete = func(root *ev, r *ir.Region) error {
+				return p.complete(root, r, sigs, func(n ir.Note) {}, func(b *body) error { return finish(b.f, b.leg, note) })
+			}
+			defer func() { p.closing = nil }()
+		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
 			if p.untold {
@@ -296,6 +338,12 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		u.Func, u.Leg = f, leg
 		out = append(out, u)
+		if p.closing != nil {
+			Bodies.Entries.Inc()
+			for _, b := range p.closing.order {
+				out = append(out, Unit{Name: b.name, Local: b.name, def: b.def, Func: b.f, Leg: b.leg})
+			}
+		}
 		return nil
 	}
 	for _, q := range r.Exports {

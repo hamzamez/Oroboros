@@ -1,0 +1,324 @@
+package ir
+
+import (
+	"math/big"
+	"slices"
+	"strings"
+
+	"github.com/hamzamez/oroboros/core"
+
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// What a definition staged once is given and answers (eval/bodies.go): its types before it is finished, and the sets its calls' facts give.
+
+// Kinds are the types of what is staged so far, over params, and of what it yields; "any" where nothing says. asked says whether what a value is used as may say it, as it does of a function by itself.
+func (b *Builder) Kinds(params []V, body *Region, asked bool) (types, results []string) {
+	f := &Func{unasked: !asked, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process, rows: b.rows}
+	typeFunc(b.tg, f, b.decl, nil)
+	return f.Types, f.Results
+}
+
+// Clone is b, whose declarations from here are its own.
+func (b *Builder) Clone() *Builder {
+	c, l := *b, *b.l
+	c.decl = map[V]string{}
+	for v, t := range b.decl {
+		c.decl[v] = t
+	}
+	l.decl = c.decl
+	c.l = &l
+	return &c
+}
+
+// Typed_ says a type says what its values are: no part of it is what nothing typed.
+func Typed_(ty string) bool {
+	return ty != "" && !slices.Contains(strings.FieldsFunc(ty, func(r rune) bool { return strings.ContainsRune(" (),;", r) }), "any")
+}
+
+// KindOf is a type with its integers' ends left out.
+func KindOf(ty string) string {
+	switch {
+	case strings.HasPrefix(ty, "int "):
+		return "int"
+	case strings.HasPrefix(ty, "array "):
+		return "array " + KindOf(ty[len("array "):])
+	}
+	return ty
+}
+
+// setOfFact is the set a value of type ty is known to be in: ty with the ends its fact gives.
+func setOfFact(tg *emit.Target, ty string, x fact) string {
+	ends := func(v iv) string {
+		if v.bot || v.nlo && v.phi {
+			return ""
+		}
+		lo, hi := "-inf", "+inf"
+		if !v.nlo {
+			lo = v.lo.big().String()
+		}
+		if !v.phi {
+			hi = v.hi.big().String()
+		}
+		return "int " + lo + " " + hi
+	}
+	switch {
+	case ty == "int" || strings.HasPrefix(ty, "int "):
+		if t := ends(x.v); t != "" {
+			return t
+		}
+	case ty == "array int" || strings.HasPrefix(ty, "array int "):
+		if x.hasEl {
+			if t := ends(x.el); t != "" {
+				return "array " + t
+			}
+		}
+	}
+	return ty
+}
+
+// AnswerSets are the sets of what f yields, by its own analysis; of what it never yields, none is known.
+func AnswerSets(tg *emit.Target, f *Func) []string {
+	out := answerSets(tg, f, analyse(tg, f))
+	for j := range out {
+		if out[j] == Unmade(KindOf(f.Results[j])) {
+			out[j] = f.Results[j]
+		}
+	}
+	return out
+}
+
+func answerSets(tg *emit.Target, f *Func, fs []fact) []string {
+	out := append([]string(nil), f.Results...)
+	for j := range out {
+		k := KindOf(out[j])
+		if k != "int" && k != "array int" {
+			continue
+		}
+		var x fact
+		first := true
+		for _, y := range exitsOf(f.Body, TYield) {
+			if j >= len(y) || fs[y[j]].v.bot && k == "int" || fs[y[j]].hasEl && fs[y[j]].el.bot && k != "int" {
+				continue
+			}
+			if first {
+				x, first = fs[y[j]], false
+			} else {
+				x.v = joinIV(x.v, fs[y[j]].v)
+				x.hasEl = x.hasEl && fs[y[j]].hasEl
+				x.el = joinIV(x.el, fs[y[j]].el)
+			}
+		}
+		if out[j] = Unmade(k); !first {
+			out[j] = setOfFact(tg, k, x)
+		}
+	}
+	return out
+}
+
+// ZeroRead has the slot of a constructor not made be the 0 it is written as, for its set, not that no one knows it.
+var ZeroRead bool
+
+const unmade = "int 1 0"
+
+// Unmade is the set of kind of what no call has made yet: no integer.
+func Unmade(kind string) string {
+	if kind == "int" || kind == "array int" {
+		return kind + " 1 0"
+	}
+	return kind
+}
+
+// SetsIn is the sets of what f answers, and says of each call of a function of the program in f the sets of what it is given, by one analysis of f; a call no value reaches is not said.
+func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string)) (answers, lens []string) {
+	fs := analyse(tg, f)
+	lensOf := func(vs []V) []string {
+		out := make([]string, len(vs))
+		for j, v := range vs {
+			if out[j] = ""; strings.HasPrefix(f.Types[v], "array ") {
+				if out[j] = "int 0 +inf"; fs[v].hasLn {
+					out[j] = setOfFact(tg, "int", fact{v: fs[v].ln})
+				}
+			}
+		}
+		return out
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall || !tg.Prims.At(s.Name).Program {
+				continue
+			}
+			sets := make([]string, len(s.Args))
+			dead := false
+			for j, a := range s.Args {
+				k := KindOf(f.Types[a])
+				if k == "int" && fs[a].v.bot || k == "array int" && fs[a].hasEl && fs[a].el.bot {
+					dead = dead || k == "int"
+					sets[j] = Unmade(k)
+					continue
+				}
+				sets[j] = setOfFact(tg, f.Types[a], fs[a])
+			}
+			if !dead {
+				to(s.Name, sets, lensOf(s.Args))
+			}
+		}
+	})
+	Dbg(tg, f)
+	lens = make([]string, len(f.Results))
+	for _, y := range exitsOf(f.Body, TYield) {
+		for j, l := range lensOf(y) {
+			if j >= len(lens) || l == "" {
+				continue
+			}
+			if lens[j] == "" {
+				lens[j] = Unmade("int")
+			}
+			lens[j], _ = JoinSets(tg, lens[j], l, 0)
+		}
+	}
+	return answerSets(tg, f, fs), lens
+}
+
+// JoinSets is the least set that holds two of one kind, and whether it is larger than was. Where it has grown so often as n says, its end that moves goes to the word's, and then has none.
+func JoinSets(tg *emit.Target, was, now string, n int) (string, bool) {
+	k := KindOf(was)
+	if k != "int" && k != "array int" || was == k || now == Unmade(k) || was == now {
+		return was, false
+	}
+	if KindOf(now) != k { // of something nobody types: the slot of a constructor not made
+		return k, true
+	}
+	if was == Unmade(k) {
+		return now, true
+	}
+	a, b := strings.Fields(strings.TrimPrefix(was, "array ")), strings.Fields(strings.TrimPrefix(now, "array "))
+	if len(b) != 3 {
+		return k, true
+	}
+	grew := false
+	for i, sign := range []int{1: -1, 2: 1} {
+		x, okx := new(big.Int).SetString(a[i], 10)
+		y, oky := new(big.Int).SetString(b[i], 10)
+		if sign == 0 || !okx || oky && y.Cmp(x)*sign <= 0 {
+			continue
+		}
+		grew = true
+		if n > 3 && oky {
+			if e := big.NewInt([]int64{1: tg.Word.Lo, 2: tg.Word.Hi}[i]); n < 8 && y.Cmp(e)*sign <= 0 {
+				y = e
+			} else {
+				oky = false
+			}
+		}
+		if a[i] = []string{1: "-inf", 2: "+inf"}[i]; oky {
+			a[i] = y.String()
+		}
+	}
+	if a[1] == "-inf" && a[2] == "+inf" {
+		return k, grew
+	}
+	return strings.TrimSuffix(k, "int") + strings.Join(a, " "), grew
+}
+
+// KeepBody makes f, completed, a function of the program its callers call.
+func KeepBody(tg *emit.Target, f *Func) {
+	calleeMu.Lock()
+	regOf(tg).callees[calleeKey{f.Name, false}] = f
+	calleeMu.Unlock()
+	registerProgramFunc(tg, f)
+}
+
+// SizeOf is how many statements r has, but those that only say something, and whether one is a loop.
+func SizeOf(r *Region) (n int, loops bool) {
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; s.Op {
+			case ORequire, OAssume, OConst:
+			case OLoop, OTabulate:
+				n, loops = n+1, true
+			default:
+				n++
+			}
+		}
+	})
+	return
+}
+
+// Within is a set of integers, or a table of them, met with what a header says of it.
+func Within(ty, said string) string {
+	a, b := strings.Fields(strings.TrimPrefix(ty, "array ")), strings.Fields(strings.TrimPrefix(said, "array "))
+	if len(b) != 3 || b[0] != "int" || len(a) == 0 || a[0] != "int" || strings.HasPrefix(ty, "array ") != strings.HasPrefix(said, "array ") {
+		return ty
+	}
+	if len(a) != 3 {
+		return said
+	}
+	for i, sign := range []int{1: -1, 2: 1} {
+		x, okx := new(big.Int).SetString(a[i], 10)
+		y, oky := new(big.Int).SetString(b[i], 10)
+		if sign != 0 && oky && (!okx || x.Cmp(y)*sign > 0) {
+			a[i] = b[i]
+		}
+	}
+	if strings.HasPrefix(ty, "array ") {
+		return "array " + strings.Join(a, " ")
+	}
+	return strings.Join(a, " ")
+}
+
+// KnowLens says in f how long its table parameters are, and what the calls of the program's functions answer: true of each run, since the sets are of every call.
+func KnowLens(tg *emit.Target, f *Func, params []string, of func(name string) []string) {
+	say := func(v V, set string) (out []Stmt) {
+		w := strings.Fields(set)
+		if len(w) != 3 || !strings.HasPrefix(f.Types[v], "array ") {
+			return nil
+		}
+		lo, okl := new(big.Int).SetString(w[1], 10)
+		hi, okh := new(big.Int).SetString(w[2], 10)
+		if okl = okl && lo.Sign() > 0 && lo.IsInt64(); okh && (!hi.IsInt64() || hi.Int64() >= tg.Word.Hi) {
+			okh = false
+		}
+		if !okl && !okh {
+			return nil
+		}
+		n := f.fresh("int")
+		out = append(out, Stmt{Op: OLen, Args: []V{v}, Res: []V{n}})
+		end := func(op Op, at *big.Int) {
+			k, b := f.fresh("int"), f.fresh("bool")
+			out = append(out, Stmt{Op: OConst, Lit: core.Int(at.Int64()), Res: []V{k}}, Stmt{Op: op, Args: []V{n, k}, Res: []V{b}}, Stmt{Op: OAssume, Args: []V{b}})
+		}
+		if okl {
+			end(OGe, lo)
+		}
+		if okh {
+			end(OLe, hi)
+		}
+		return out
+	}
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		if r == f.Body {
+			for j, l := range params {
+				out = append(out, say(f.Params[j], l)...)
+			}
+		}
+		said := len(out)
+		for _, s := range r.Stmts {
+			out = append(out, s)
+			if s.Op == OCall {
+				for j, l := range of(s.Name) {
+					if j < len(s.Res) {
+						more := say(s.Res[j], l)
+						out, said = append(out, more...), said+len(more)
+					}
+				}
+			}
+		}
+		if said > 0 {
+			r.Stmts = out
+			f.facts = nil
+		}
+	})
+}

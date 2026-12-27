@@ -52,6 +52,18 @@ func memoryBudget(total, avail uint64) uint64 {
 	return avail - reserve
 }
 
+// availableOf is what may be taken of a machine of total bytes, with phys of its memory free and commit still to be promised: another's 21 GB left 16 free and nothing to promise, and a check died of it (2026-12-26). The
+// quarter the user keeps is memory, and of what may be promised half of that: with 14 GB free and 9.7 to promise, the system's own pools holding 7, a check had 2 GB and ended in its first minute (closedwin-2026-12-27).
+func availableOf(total, phys, commit uint64) uint64 {
+	if PlantPromiseIsMemory {
+		return min(phys, commit)
+	}
+	return min(phys, commit+total/8)
+}
+
+// PlantPromiseIsMemory keeps a quarter of the machine of what may be promised too (TestWhatMayBePromisedIsLeftToo).
+var PlantPromiseIsMemory bool
+
 // stepClaims is what each step that starts processes of its own claims, above its
 // measured peak alone (targetleak-2026-11-28: differential 5.5 GB, book 1.6,
 // tooling 1.1, and 1.6 more in the Chrome its tests ask what throws, which is held to 3). The compiler step claims none: its groups claim, one by one. The ir step holds every emitted program's text and IR in the check itself, and

@@ -156,3 +156,23 @@ func TestEveryStepSaysItsMemory(t *testing.T) {
 		}
 	}
 }
+
+// WHAT MAY STILL BE PROMISED IS NOT WHAT IS FREE: of 32 GB, with 14 free and 10 to promise, the check has 6 and leaves its user 4 to promise and 8 of memory; with none to promise it has the least.
+func TestWhatMayBePromisedIsLeftToo(t *testing.T) {
+	budget := func(phys, commit uint64) uint64 {
+		return memoryBudget(32*gigabyte, availableOf(32*gigabyte, phys*gigabyte, commit*gigabyte)) / gigabyte
+	}
+	for _, c := range [][3]uint64{{14, 10, 6}, {14, 30, 6}, {24, 10, 6}, {24, 40, 16}, {16, 0, 2}, {8, 40, 2}} {
+		if got := budget(c[0], c[1]); got != c[2] {
+			t.Errorf("%d GB free and %d to promise: %d, want %d", c[0], c[1], got, c[2])
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantPromiseIsMemory = true
+	defer func() { PlantPromiseIsMemory = false }()
+	if got := budget(14, 10); got != 2 {
+		t.Errorf("planted: %d, want the least", got)
+	}
+}

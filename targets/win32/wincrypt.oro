@@ -160,7 +160,7 @@ module windows/wincrypt {
     pub fn CryptQueryObject_file(dwObjectType ∈ minwindef.DWORD, path ∈ Array(0..255), dwExpectedContentTypeFlags ∈ minwindef.DWORD, dwExpectedFormatTypeFlags ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD)
         (phCertStore ∈ Option(HCERTSTORE), phMsg ∈ Option(HCRYPTMSG), r ∈ minwindef.BOOL)
         where dwObjectType == 1 && (dwExpectedContentTypeFlags == 256 || dwExpectedContentTypeFlags == 1024 || dwExpectedContentTypeFlags == 1280) && dwFlags == 0 && len(path) >= 2 && len(path) % 2 == 0 && path[len(path)-1] == 0 && path[len(path)-2] == 0
-        ensure path' == path && path' ↦ _ && (r != 0 ⇒ phCertStore ↦ _) && (r != 0 ⇒ phMsg ↦ _) {
+        ensure path' == path && (r != 0 ⇒ phCertStore ↦ _) && (r != 0 ⇒ phMsg ↦ _) {
         host expr call CryptQueryObject(dwObjectType, path, dwExpectedContentTypeFlags, dwExpectedFormatTypeFlags, dwFlags, NULL, NULL, NULL, &phCertStore, &phMsg, NULL) stdcall lib "crypt32"
     }
 
@@ -202,10 +202,11 @@ module windows/wincrypt {
     repr CERT_CHAIN_POLICY_PARA_ssl c(cbSize ∈ minwindef.DWORD = size, dwFlags, &pvExtraPolicyPara)
     set CERT_CHAIN_POLICY_STATUS_plain = record { dwError ∈ minwindef.DWORD, lChainIndex ∈ winnt.LONG, lElementIndex ∈ winnt.LONG }
     repr CERT_CHAIN_POLICY_STATUS_plain c(cbSize ∈ minwindef.DWORD = size, dwError, lChainIndex, lElementIndex, pvExtraPolicyStatus ∈ ptr = 0)
-    fn CertVerifyCertificateChainPolicy(policy ∈ basetsd.ULONG_PTR, chain ∈ PCCERT_CHAIN_CONTEXT, para ∈ CERT_CHAIN_POLICY_PARA_ssl) (status ∈ CERT_CHAIN_POLICY_STATUS_plain, r ∈ minwindef.BOOL)
-        where policy == 4 ensure chain' ↦ _ && para' ↦ _ { host expr call CertVerifyCertificateChainPolicy(policy, chain, &para, &status) stdcall lib "crypt32" }
+    fn ssl_policy() (ptr) pure { host expr "inttoptr i64 4 to ptr" }    // CERT_CHAIN_POLICY_SSL, `((LPCSTR) 4)`, a number where the others are a text
+    fn CertVerifyCertificateChainPolicy(policy ∈ ptr, chain ∈ PCCERT_CHAIN_CONTEXT, para ∈ CERT_CHAIN_POLICY_PARA_ssl) (status ∈ CERT_CHAIN_POLICY_STATUS_plain, r ∈ minwindef.BOOL)
+        ensure chain' ↦ _ && para' ↦ _ { host expr call CertVerifyCertificateChainPolicy(policy, chain, &para, &status) stdcall lib "crypt32" }
     pub fn serves(chain ∈ PCCERT_CHAIN_CONTEXT, name ∈ Array(0..255)) where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 {
-        (s, ok) = CertVerifyCertificateChainPolicy(4, chain, record { dwFlags : 0, pvExtraPolicyPara : record { dwAuthType : 2, fdwChecks : 0, pwszServerName : name } })
+        (s, ok) = CertVerifyCertificateChainPolicy(ssl_policy(), chain, record { dwFlags : 0, pvExtraPolicyPara : record { dwAuthType : 2, fdwChecks : 0, pwszServerName : name } })
         if ok == 0 { (false, errhandlingapi.why(0), 0) } else { (true, s.dwError, s.lElementIndex) }
     }
     // WHAT A CLIENT THAT TRUSTS `roots` AND NOTHING ELSE WOULD SAY of a certificate for a use, an object identifier: f(chain) of the chain from c to one of them, by an engine whose hExclusiveRoot is that store, or `none(error)`. The chain and the engine are ended here, in that order, while the store is still the caller's: whether an engine keeps a store open

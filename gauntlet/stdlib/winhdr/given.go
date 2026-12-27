@@ -9,7 +9,8 @@ import (
 // does, so a program gives b, and the layout writes both. It is what a block's record is told by (there, freed.go), read the other way: there the host has the pair and a program the table, here a program the table and the host the pair.
 //
 // T_given is T with each of its addresses in place: a table where the header, or a person's `bytes F N`, ties it to a count beside it, which is then the layout's; a text where it is a C string; a record that is given in its turn; and 0 where a person says `zero`.
-// Where one address is none of these, T is not given, and the reason is what it was. The host only reads a record here (`_In_`): its tables are copies the call is lent, so what it might write in one is lost, and nothing a program has is written.
+// Where one address is none of these, T is not given, and the reason is what it was.
+// `_In_` says that the host does not write the record, and nothing of the tables it points at, nor how long either is kept: a function is given a T_given only where a person read `reads P`, that the host reads what P holds in the call, writes none of it and keeps none of it.
 
 // giveMode is the mode of leaves in which a record's addresses are what a program gives.
 const giveMode = "given"

@@ -472,7 +472,10 @@ func (d *decl) draft() string {
 		d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
 	}
 	for _, a := range d.m.claimsOf(full, "reads") { // and a record of addresses, read in the call and no longer (given.go): what is lent is its tables too
-		if i := d.param(a); i >= 0 && slices.ContainsFunc(d.params, func(p string) bool { n, s, _ := strings.Cut(p, " ∈ "); return n == d.names[i] && strings.HasSuffix(s, "_"+giveMode) }) {
+		if i := d.param(a); i >= 0 && slices.ContainsFunc(d.params, func(p string) bool {
+			n, s, _ := strings.Cut(p, " ∈ ")
+			return n == d.names[i] && strings.HasSuffix(s, "_"+giveMode)
+		}) {
 			d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
 		}
 	}

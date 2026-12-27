@@ -5,7 +5,7 @@
 //   residue.power(a, e, n)                      a · a · … · a, e of them
 //   residue.inverse(a, n)                       'some of the x with a · x = 1, and 'none where there is none
 //   residue.prime(n)                            whether n is prime: decided, not guessed
-//   residue.factors(n)                          the primes n is the product of, in no order
+//   residue.factors(n)                          the primes n is the product of, in no order: product(t, m) is n, proven
 //
 // WHAT IT IS. The ring ℤ/n: what n leaves of a number, `int.rest(a, n)`. That what is left of a sum or a product depends on what is left of its parts
 // (`first`) is the one law all of it rests on. Each function says which number it answers, and it is proven.
@@ -230,19 +230,36 @@ fn through(n ∈ Nat, d ∈ 1.., p ∈ 1..) () where int.rest(n, d) == 0 && int.
     assert int.only(n, p, n / d * (d / p), 0)
 }
 
-// the primes n is the product of, the first m of the table
-pub fn factors(n ∈ 1..2^63-1) (t ∈ Array(Int), m ∈ Nat) ensure m <= len(t) {
+// t[0] · t[1] · …, the first k of them
+pub fn product(t ∈ Array(Int), k ∈ Nat) (Int) { if k == 0 { 1 } else { product(t, k - 1) * t[k - 1] } }
+
+// the primes n is the product of, the first m of the table. What their product is, is asked of them when they are found, a division for each: n = product(t, i) · left,
+// i of them taken out, and at the end left is 1. (The same asked while they are looked for is right and has not compiled in five minutes: gauntlet/results/exact-2026-12-27.md.)
+pub fn factors(n ∈ 1..2^63-1) (t ∈ Array(Int), m ∈ Nat) ensure m <= len(t) && product(t, m) == n && (∀ i ∈ 0..m - 1 : 2 <= t[i] && t[i] <= n) {
+    (t, m) = found_of(n)
+    if makes(t, m, n) { (t, m) } else { abandon("residue.factors: the product of what was found is another number") }
+}
+fn makes(t ∈ Array(Int), m ∈ Nat, n ∈ 1..2^63-1) (r ∈ Bool) where m <= len(t) ensure r ⇒ product(t, m) == n && (∀ i ∈ 0..m - 1 : 2 <= t[i] && t[i] <= n) {
+    loop i = 0, left = n invariant 0 <= i && i <= m && 1 <= left && left <= n && product(t, i) * left == n && (∀ k ∈ 0..i - 1 : 2 <= t[k] && t[k] <= n) {
+        i >= m -> left == 1
+        t[i] < 2 || t[i] > left -> false
+        int.rest(left, t[i]) != 0 -> false
+        else -> { assert taken(t, i, left, t[i], n); again(i + 1, left / t[i]) }
+    }
+}
+// d taken out of left, which is d times what is then left
+fn taken(t ∈ Array(Int), i ∈ Nat, left ∈ 2.., d ∈ 2.., n ∈ Int) () where i <= len(t) && product(t, i) * left == n && d <= left && int.rest(left, d) == 0
+    ensure product(t, i) * d * (left / d) == n && 1 <= left / d && left / d < left
+{
+    assert product(t, i) * (left / d * d) == n
+    assert int.fits(d, left, 1)
+    assert left / d * (d - 2) >= 0
+}
+fn found_of(n ∈ 1..2^63-1) (t ∈ Array(Word), m ∈ Nat) ensure m <= len(t) {
     room = loop k = 0, h = n invariant 0 <= k && 0 <= h && h + k <= n { h <= 0 -> k; else -> again(k + 1, h / 2) }
     var t := array { 0 : _ ∈ 0..room - 1 }
     loop m = 0, left = n invariant 0 <= m && m <= len(t) && 1 <= left && left <= n {
         left <= 1 || m >= len(t) -> (t, m)
-        else -> {
-            d = a_prime(left)
-            assert int.euclid(left, d)
-            assert some(left / d, d)
-            t[m] := d
-            again(m + 1, left / d)
-        }
+        else -> { d = a_prime(left); assert int.fits(d, left, 1); t[m] := d; again(m + 1, left / d) }
     }
 }
-fn some(q ∈ Nat, d ∈ 1..) () where q * d >= 1 ensure 1 <= q && q <= q * d { if q >= 1 { assert q * (d - 1) >= 0 } else { assert q * d == 0 } }

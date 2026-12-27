@@ -28,7 +28,7 @@ pub fn field(ring, is_zero, less_times, over) {
     record { plus : ring.plus, times : ring.times, add : ring.add, is_zero : is_zero, less_times : less_times, over : over }
 }
 
-fn inside(i ∈ Nat, j ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where i < rows && j < cols ensure 0 <= i * cols && i * cols + j < rows * cols {
+pub fn inside(i ∈ Nat, j ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where i < rows && j < cols ensure 0 <= i * cols && i * cols + j < rows * cols {
     assert (rows - 1 - i) * cols >= 0
     assert i * cols >= 0
 }

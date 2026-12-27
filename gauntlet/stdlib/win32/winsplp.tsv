@@ -13,7 +13,7 @@ fn	RouterAllocPrinterNotifyInfo	dll=spoolss x86=4	PPRINTER_NOTIFY_INFO RouterAll
 fn	RouterFreePrinterNotifyInfo	dll=spoolss x86=4	BOOL RouterFreePrinterNotifyInfo(_In_opt_ PPRINTER_NOTIFY_INFO pInfo)
 fn	RouterAllocBidiResponseContainer	dll=spoolss x86=4	PBIDI_RESPONSE_CONTAINER RouterAllocBidiResponseContainer(_In_ DWORD Count)
 fn	RouterAllocBidiMem	dll=spoolss x86=4	PVOID RouterAllocBidiMem(_In_ size_t NumBytes)
-fn	RouterFreeBidiResponseContainer	dll=spoolss x86=4	DWORD RouterFreeBidiResponseContainer(_In_ PBIDI_RESPONSE_CONTAINER pData)
+fn	RouterFreeBidiResponseContainer	x86=4 no=its DLL exports it by a number alone	DWORD RouterFreeBidiResponseContainer(_In_ PBIDI_RESPONSE_CONTAINER pData)
 fn	RouterFreeBidiMem	dll=spoolss x86=4	void RouterFreeBidiMem(_In_ PVOID pMemPointer)
 fn	AppendPrinterNotifyInfoData	dll=spoolss x86=12	BOOL AppendPrinterNotifyInfoData(_In_ PPRINTER_NOTIFY_INFO pInfoDest, _In_opt_ PPRINTER_NOTIFY_INFO_DATA pDataSrc, DWORD fdwFlags)
 fn	CallRouterFindFirstPrinterChangeNotification	dll=spoolss x86=20	DWORD CallRouterFindFirstPrinterChangeNotification(_In_ HANDLE hPrinterRPC, DWORD fdwFilterFlags, DWORD fdwOptions, _In_ HANDLE hNotify, _In_ PPRINTER_NOTIFY_OPTIONS pPrinterNotifyOptions)

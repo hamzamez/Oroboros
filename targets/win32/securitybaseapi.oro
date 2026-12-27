@@ -100,7 +100,8 @@ module windows/securitybaseapi {
     }
 
     // A SID MADE of its authority and its parts, 1 to 8 of them, is a MADESID, which FreeSid ends and nothing else does: FreeSid's page has it free one of AllocateAndInitializeSid's. It answers NULL, or the SID where it is not freed, and why it says nowhere; so the answer is not asked for.
-    pub fn FreeSid(pSid ∈ MADESID) () where pSid ↦ _ { host stmt call FreeSid stdcall lib "advapi32" }
+    fn FreeSid_answers(pSid ∈ MADESID) (r ∈ ptr) where pSid ↦ _ { host expr call FreeSid stdcall lib "advapi32" }
+    pub fn FreeSid(pSid ∈ MADESID) { ignore(FreeSid_answers(pSid)) }
     // THE BYTES OF A SID Windows holds, copied: b[1] of them are its parts, b[2] to b[7] its authority, high byte first, and four bytes a part from b[8], low byte first. So they say what GetSidSubAuthorityCount, GetSidIdentifierAuthority and GetSidSubAuthority answer the addresses of.
     fn SidLength(pSid ∈ winnt.PSID) (r ∈ minwindef.DWORD) ensure pSid' ↦ _ { host expr call GetLengthSid stdcall lib "advapi32" }
     fn SidCopy(b ∈ Array(0..255) inout, pSid ∈ winnt.PSID) (r ∈ minwindef.BOOL) where len(b) <= 2^32-1 ensure pSid' ↦ _ { host expr call CopySid(len(b), b, pSid) stdcall lib "advapi32" }

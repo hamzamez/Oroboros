@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,727 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,907 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-27). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -67,7 +67,7 @@ And since the seventh, **a block Windows made, which a named function gives back
 `good E`, over `r`, that the call did what it was asked, where neither `_Success_` nor the answer's type says so (an HRESULT, an NTSTATUS and a BOOL do): what is there is read only then. `made P T [many N] [when Q V]`: there is a `T` there, or `N` of them, or bytes or a text, where the parameter `Q` is `V`; SAL often says it itself, `_When_(level == 1, …)`, and is read. Of a type: `list ROWS COUNT`, it begins with how many it holds;
 and of a field that is an address, `text F` or `text F LEN`, a text to its zero or of `LEN` bytes, `bytes F N`, and `one F`, one record.
 
-And since the thirteenth, **a record that holds a table's address, given** ([winthirteen](../../results/winthirteen-2026-12-27.md)). `reads P`: the host reads the record at `P`, and what its addresses point at, in the call, writes none of it and keeps none of it. `P` is then a `T_given`, whose address is a table where SAL's `_Field_size_bytes_` or a row `bytes F N` ties it to a count, and the count is no field: the layout writes the table's length. A C string is a `String`, a record at an address is given in its turn, and `zero F` is NULL, of a callback too. `CertCompareCertificateName(1, record { pbData : a }, record { pbData : b })`. SAL's `_In_` alone does not say it: `WSARecvDisconnect` takes its record `_In_opt_` and writes the bytes it points at.
+And since the thirteenth, **a record that holds a table's address, given** ([winthirteen](../../results/winthirteen-2026-12-27.md)). `reads P`: the host reads the record at `P`, and what its addresses point at, in the call, writes none of it and keeps none of it. `P` is then a `T_given`, whose address is a table where SAL's `_Field_size_bytes_` or a row `bytes F N` ties it to a count, and the count is no field: the layout writes the table's length. A C string is a `String`, a record at an address is given in its turn, and `zero F` is NULL, of a callback too. `CertCompareCertificateName(1, record { pbData : a }, record { pbData : b })`. SAL's `_In_` alone does not say it: `WSARecvDisconnect` takes its record `_In_opt_` and writes the bytes it points at. Nor does its `_Out_` say that a record is an answer: `WSAConnect`'s `lpCalleeData` has to have an address and a length in it before the call, so it is given NULL.
 
 | what is there | the declaration |
 |---|---|
@@ -122,7 +122,7 @@ Not settled, and saying nothing: transaction and resource managers and enlistmen
 
 ## What another function ends
 
-The header says `HANDLE` of an event log, a heap and a file alike, and `CloseHandle` ends the file alone. So what another function ends is a kind of its own, 114 of them in `prose_kinds.tsv`: `winbase.EVENTLOG` is what `OpenEventLogA` gives, what the functions of a log are lent, and what `CloseEventLog` takes. A program that gives it to `CloseHandle`, or to another kind's end, is refused by the kind; one that forgets the end is refused as a file left open is.
+The header says `HANDLE` of an event log, a heap and a file alike, and `CloseHandle` ends the file alone. So what another function ends is a kind of its own, 124 of them in `prose_kinds.tsv`: `winbase.EVENTLOG` is what `OpenEventLogA` gives, what the functions of a log are lent, and what `CloseEventLog` takes. A program that gives it to `CloseHandle`, or to another kind's end, is refused by the kind; one that forgets the end is refused as a file left open is.
 
 | a row | |
 |---|---|
@@ -142,17 +142,21 @@ A thing with no end of its own says nothing: `GetProcessHeap` answers a `HEAP` a
 
 The header has a name of its own for three more, so no row makes a kind of them, and `prose_twelve.tsv` says who ends each: a pseudoconsole (`HPCON`, `ClosePseudoConsole`), and of `wincrypt` a store (`HCERTSTORE`, `CertCloseStore`), a certificate's context (`PCCERT_CONTEXT`, `CertFreeCertificateContext`) and a chain (`PCCERT_CHAIN_CONTEXT`, `CertFreeCertificateChain`). The last three are counted, and each function that answers one gives one count; a function whose page says that it frees the one before, `CertFindCertificateInStore`, takes it. A list of revoked certificates and a list of trusted ones (`PCCRL_CONTEXT`, `PCCTL_CONTEXT`) say nothing yet. By `prose_thirteen.tsv` a chain engine is ended by `CertFreeCertificateChainEngine` and a message (`HCRYPTMSG`) by `CryptMsgClose`; whether an engine keeps the stores it is made with no page says, so a store given to `CertCreateCertificateChainEngine` cannot be closed after, and `by_roots` makes one, uses it and ends it while the store is open.
 
+Since the fourteenth stage ([winfourteen](../../results/winfourteen-2026-12-27.md)) a printer is a `winspool.PRINTER`, a watch over one a `PRINTERCHANGE`, which is a `WAITABLE`, and the file a job is spooled in a `SPOOLFILE`. The two last are written by hand, for each holds its printer, `ensure r ↦ hPrinter`, so that the printer is closed after them. A SID that `AllocateAndInitializeSid` makes is a `securitybaseapi.MADESID`, a `PSID` that `FreeSid` ends.
+
 What a row cannot say:
 - **A second count of one thing.** `AddRefActCtx` gives a right to one more `ReleaseActCtx` of the same handle, so it says nothing, and a context given to it cannot be given up.
 - **An order between two kinds.** A list of the filtering platform's ends before its engine does, a stream of `peerdist` before its instance: `ensure k ↦ h` says so of what an answer holds, and under a condition, `(r == 0 ⇒ k ↦ h)`, it refused the right order too where it was tried. So neither is said, and the wrong order is accepted.
 - **What a thread is left in.** `ActivateActCtx` puts a context on the thread's stack until `DeactivateActCtx`, which is told a number and not the context: a context released between the two is accepted.
+
+`CommitSpoolData` is left out: it takes the spool file's handle and answers another, and its page does not say whose the first is where it fails. The texts and bytes given to `winspool`'s functions are not settled in `lends.tsv`, so they are taken to be kept.
 
 Not settled, and still a `HANDLE` that says nothing, so a handle that is now of a kind cannot be given to it: `CancelTimerQueueTimer`, `HttpQueryRequestProperty`, `MprConfigServerRefresh`, `ReadUrlCacheEntryStreamEx`, `WdsCliGetImageType`, `WdsCliGetImageParameter`, `WdsTransportClientCancelSessionEx`, `FaxAbort`, `FaxInitializeEventQueue`, `FaxAccessCheck`, the functions of `winineti`, `winppi` and `winsplp`, `RouterLog…` (they have no page); `NPOpenEnum`, whose end is in two DLLs and not here; a fax port (`FaxOpenPort` has none); `DsBind…`, whose end takes the handle through a pointer and is not here; the routing table manager's (`rtmv2`), not read;
 `SCardAccessStartedEvent`, whose end is told no handle; `PifMgr_CloseProperties`, which answers the handle where it fails; `DestroyPhysicalMonitor`, whose monitors come in a table; `CfDehydratePlaceholder`; the router's interfaces and transports, which nothing ends; `WSACancelAsyncRequest`; a remote machine's `HMACHINE` (`CM_Connect_MachineA`), 80 functions not read one by one, which Microsoft no longer supports.
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_thirteen.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_fourteen.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s

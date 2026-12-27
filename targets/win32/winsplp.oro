@@ -63,7 +63,6 @@ module windows/winsplp {
     pub NOTIFICATION_CONFIG_ASYNC_CHANNEL = 8
     pub kMessageBox = 0
 }
-// left out, BIDI_RESPONSE_CONTAINER: its last field, aData, is as long as the rest of it: RouterFreeBidiResponseContainer
 // left out, PRINTER_NOTIFY_INFO: its last field, aData, is as long as the rest of it: AppendPrinterNotifyInfoData, SpoolerFreePrinterNotifyInfo
 // left out, PRINTER_NOTIFY_OPTIONS: it holds an address, and a program has none to give: CallRouterFindFirstPrinterChangeNotification, SpoolerRefreshPrinterChangeNotification
 // left out, SHOWUIPARAMS: it holds an address, and a program has none to give: SplPromptUIInUsersSession
@@ -71,3 +70,4 @@ module windows/winsplp {
 // left out, bytes, and the header does not say how many: GenerateCopyFilePaths
 // left out, it answers a handle, and nobody says what it answers where it fails: CreatePrinterIC
 // left out, it answers an address: RouterAllocBidiMem, RouterAllocBidiResponseContainer, RouterAllocPrinterNotifyInfo
+// left out, its DLL exports it by a number alone: RouterFreeBidiResponseContainer

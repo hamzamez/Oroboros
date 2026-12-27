@@ -32,6 +32,22 @@ No program's outcome changed. 21 programs' text did: `expenses` 60,679 to 59,696
 
 Two of the faults of closedwin were of a table or a text a body answers, and only a Windows program built and run could show them. The run with storage (`ir/heaprun_test.go`), which says of each cell who gave it back, now runs programs with every body apart: eight forms of an arm's answer in 10 s, none used after its end, given back twice or lost, and with the fault of the kept text it says so (`TestWhatABodyApartMakesIsGivenBackOnce`).
 
+## The words of a table a body answers
+
+The same run on the whole corpus, every body apart (276 programs, 519 entries, 3,567 runs, 13 min): no storage used after its end or given back twice, and 15 programs that lose some. Twelve of them lose the words of `os.Args()`: a body that answers a table of texts, whose caller gave back the table and kept every word, for it saw no one put them there. Compiled whole, the caller saw it.
+
+It is the question a message already answers. A function now says, of each table of texts it answers, that every word in it is the table's own (`Prim.Words`, `ir/answerwords.go`): moved in or a literal's, none given to what keeps it, and nothing answered beside the table a part of it. Its caller then has the table as it has a message's. And a second loss was found under it, in the whole form too: an EMPTY text that has storage, what a loop answers that grew it by nothing, was skipped as a literal. The term that ends a word asks already whether the word is the program's data, so the test of its length is gone.
+
+100,000 calls of a function that answers a table of one to three texts, private memory before and after, KB:
+
+| compiler | whole | bodies apart |
+|---|---|---|
+| main (898c3067e) | 452, 572 | 448, 568 |
+| the batch of closedwin | 448, 568 | **804, 34,948** |
+| now | 456, 464 | 452, 460 |
+
+So from the merge of closedwin until this one a Windows program of 300 statements or more that calls such a function often grows: 0.34 KB a call here. `TestTheWordsAFunctionAnswersAreGivenBack` runs six such functions with storage, and two faults: one that says nothing of the words, which are lost, and one that says it always, where a word answered beside its table is read after its end. That last function keeps its words: a word of two answers is neither's.
+
 ## What failed first
 
 - A table that a function reads was taken for one it writes, since every table given to a function of the program was taken for a buffer.

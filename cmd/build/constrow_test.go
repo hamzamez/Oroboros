@@ -143,7 +143,7 @@ func TestAGuardsFactBoundsADivision(t *testing.T) {
 	}
 	ir.PlantQuotientOfTheBox = true
 	defer func() { ir.PlantQuotientOfTheBox = false }()
-	// of the first alone: the second's dividend has a box of its own that fits since a claim's bound is carried over the joins
+	// of the first alone: the second is accepted without the rule now, its dividend's own box found to fit
 	if _, err := runOn(t, src, "go"); err == nil || !strings.Contains(err.Error(), "its theory's kernel") {
 		t.Errorf("with a quotient bounded by its dividend's box: want the function refused, got %v, of\n%s", err, src)
 	}

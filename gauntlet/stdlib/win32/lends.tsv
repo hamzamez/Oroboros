@@ -1323,14 +1323,19 @@ wincrypt.CryptRegisterOIDFunction	pszFuncName,pszOID,pszOverrideFuncName,pwszDll
 wincrypt.CryptSetOIDFunctionValue	pbValueData,pszFuncName,pszOID,pwszValueName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
 wincrypt.CryptSetProviderA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptSetProviderExA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptSignCertificate	pbEncodedToBeSigned	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptSignHashA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptStringToBinaryA	pszString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptUnregisterDefaultOIDFunction	pszFuncName,pwszDll	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
 wincrypt.CryptUnregisterOIDFunction	pszFuncName,pszOID	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
+wincrypt.CryptVerifyCertificateSignature	pbEncoded	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptVerifyMessageSignature	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptVerifyMessageSignatureWithKey	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptVerifySignatureA	pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptVerifySignatureA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.FindCertsByIssuer	pbEncodedIssuerName,pwszPurpose	silent	it has no page, and the chains it answers hold addresses	-
+wincrypt.PFXImportCertStore	szPassword	lends	page: "When you have finished using the password, clear it from memory", after the call	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-pfximportcertstore
+wincrypt.PFXVerifyPassword	szPassword	lends	page: "When you have finished using the password, clear the password from memory", after the call	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-pfxverifypassword
 winddi.EngMultiByteToUnicodeN	MultiByteString	lends	C: converts a text	-
 winddi.EngMultiByteToWideChar	MultiByteString	lends	C: converts a text	-
 winddi.EngUnicodeToMultiByteN	UnicodeString	lends	C: converts a text	-

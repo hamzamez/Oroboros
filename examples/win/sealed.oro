@@ -1,0 +1,90 @@
+// Signs a file with a certificate's key, the signature beside it in FILE.p7s, and says whose signature is beside one and whether it is of the file as it is now.
+//
+//   oro run examples/win/sealed.oro contract.pdf me.pfx     the packet's password is in SEALED_PASSWORD, and none is an empty one
+//   oro run examples/win/sealed.oro contract.pdf            checks contract.pdf against contract.pdf.p7s
+//
+// The signature is PKCS #7's, detached, over SHA-256, with the certificate in it, which `openssl cms -verify -binary -inform DER -content contract.pdf` reads. The key is read out of the packet into this process and kept nowhere else, PKCS12_NO_PERSIST_KEY. Whether the certificate is to be trusted is not asked: `vouched` asks that.
+// The status is 0 where the file is signed, or was signed by whom is said; 1 where the signature is not of this file; and 2 where there was nothing to go by.
+use llvm/str
+use os
+use result
+use win/print
+use windows/errhandlingapi
+use windows/processenv
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/wincrypt
+use windows/winerror
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn name(c ∈ wincrypt.PCCERT_CONTEXT) (String) {
+    var b := array { 0 : _ ∈ 0..511 }
+    m = wincrypt.CertGetNameStringA(c, wincrypt.CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, 'none, b)
+    if m < 2 || m > len(b) { "no name" } else if utf8_valid(b[0:m - 1]) { str.text(b[0:m - 1]) } else { "no name" }
+}
+
+fn password() (String) {
+    var b := array { 0 : _ ∈ 0..1023 }
+    n = processenv.GetEnvironmentVariableA("SEALED_PASSWORD", b, 1024)
+    if n == 0 || n >= len(b) { "" } else if utf8_valid(b[0:n]) { str.text(b[0:n]) } else { "" }
+}
+
+// f of the bytes of a file, or 2 where it is not to be read
+fn read(path ∈ String, f) (0..2) {
+    case os.ReadFile(path) {
+        result.'err(_) -> { says("sealed: " ++ path ++ " cannot be read"); 2 }
+        result.'ok(b) -> f(b)
+    }
+}
+
+// 0 where the file's bytes are signed by c's key, and the signature written beside it
+fn sign(path ∈ String, b ∈ Array(0..255), c ∈ wincrypt.PCCERT_CONTEXT) (0..2) where len(b) <= 2^32-1 {
+    var room := array { 0 : _ ∈ 0..65535 }
+    (bad, n) = wincrypt.sign_beside(c, "2.16.840.1.101.3.4.2.1", b, room)
+    if bad != 0 || n > len(room) { says("sealed: not signed, error " ++ decimal(bad)); 2 } else {
+        case os.WriteFile(path ++ ".p7s", room[0:n]) {
+            result.'err(_) -> { says("sealed: " ++ path ++ ".p7s cannot be written"); 2 }
+            result.'ok(_) -> { says(path ++ ".p7s, signed by " ++ name(c)); 0 }
+        }
+    }
+}
+
+// with the first certificate of a packet that has its key
+fn with_key(packet ∈ Array(0..255), f) (0..2) {
+    p = password()
+    if !nulfree(p) || len(packet) > 2^32-1 { 2 } else {
+        case wincrypt.PFXImportCertStore(record { pbData : packet }, stringapiset.wide(p), wincrypt.PKCS12_NO_PERSIST_KEY | wincrypt.PKCS12_ALWAYS_CNG_KSP) {
+            'none -> { says("sealed: the packet is not opened, error " ++ decimal(errhandlingapi.why(0))); 2 }
+            'some(store) -> {
+                r = case wincrypt.CertFindCertificateInStore(store, 65537, 0, wincrypt.CERT_FIND_HAS_PRIVATE_KEY, 'none, 'none) {
+                    'none -> { says("sealed: the packet has no key"); 2 }
+                    'some(c) -> { r = f(c); ignore(wincrypt.CertFreeCertificateContext('some(c))); r }
+                }
+                ignore(wincrypt.CertCloseStore('some(store), 0))
+                r
+            }
+        }
+    }
+}
+
+// a signature that is not of these bytes: what each kind of key has Windows say, NTE_BAD_SIGNATURE, CRYPT_E_HASH_VALUE and STATUS_INVALID_SIGNATURE
+fn other(bad) { bad == winerror.NTE_BAD_SIGNATURE + 2^32 || bad == winerror.CRYPT_E_HASH_VALUE + 2^32 || bad == 3221266432 }
+
+fn check(path ∈ String, b ∈ Array(0..255), signature ∈ Array(0..255)) (0..2) where len(b) <= 2^32-1 && len(signature) <= 2^32-1 {
+    (c, bad) = wincrypt.signer_beside(signature, 0, b)
+    case c {
+        'none -> { says(path ++ if other(bad) { ": changed since it was signed, or the signature beside it is of something else" } else { ": what is beside it is no signature of it, error " ++ decimal(bad) }); 1 }
+        'some(c) -> { says(path ++ ": signed by " ++ name(c)); ignore(wincrypt.CertFreeCertificateContext('some(c))); 0 }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    r = case {
+        len(a) == 2 -> read(a[1], fn(b) { read(a[1] ++ ".p7s", fn(s) { if len(b) <= 2^32-1 && len(s) <= 2^32-1 { check(a[1], b, s) } else { 2 } }) })
+        len(a) == 3 -> read(a[1], fn(b) { read(a[2], fn(p) { with_key(p, fn(c) { if len(b) <= 2^32-1 { sign(a[1], b, c) } else { 2 } }) }) })
+        else -> { says("sealed FILE [PACKET.pfx]"); 2 }
+    }
+    processthreadsapi.ExitProcess(r)
+}

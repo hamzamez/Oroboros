@@ -471,6 +471,11 @@ func (d *decl) draft() string {
 		}
 		d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
 	}
+	for _, a := range d.m.claimsOf(full, "reads") { // and a record of addresses, read in the call and no longer (given.go): what is lent is its tables too
+		if i := d.param(a); i >= 0 && slices.ContainsFunc(d.params, func(p string) bool { n, s, _ := strings.Cut(p, " ∈ "); return n == d.names[i] && strings.HasSuffix(s, "_"+giveMode) }) {
+			d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
+		}
+	}
 	for _, a := range d.m.claimsOf(full, "gives") { // and what it answers is the program's to give up: `-`, or the parameter it is left in, or a part of that
 		p, part, _ := strings.Cut(a, ".")
 		n := res
@@ -594,7 +599,11 @@ func (d *decl) draft() string {
 		}
 		form := "_" + strings.TrimSuffix(d.names[i], "_")
 		where := slices.Concat(d.where, d.m.claimsOf(full+form, "where")) // a field of the record, which this form alone is given
-		text += write(d.row.Name+form, ps, as, where, d.ensure, false)
+		ensure := d.ensure
+		if strings.HasSuffix(set, "_"+giveMode) {
+			ensure = append(slices.Clone(ensure), n+"' ↦ _")
+		}
+		text += write(d.row.Name+form, ps, as, where, ensure, false)
 	}
 	switch { // a table that may be left out: the one there is, or each by its name, and all of them
 	case len(d.tabOpt) == 1 && len(d.strOpt) == 0:
@@ -694,6 +703,11 @@ func (d *decl) pointee(i int, c class) string {
 		}
 		if d.dirs[i].In && d.m.mayPoint(c.Tag, 0, false) {
 			out("%s: it holds a union one member of which is an address, and which one the host reads another field says", c.Name)
+		}
+		if r.mode == "out" && d.dirs[i].In && !d.dirs[i].Out && slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "reads"), d.fn.Params[i].Name) {
+			if n := d.m.given(c); n != "" {
+				return d.m.ref(d.mod, c.Mod, n)
+			}
 		}
 		if r.mode == "out" && d.dirs[i].In {
 			out("%s: it holds an address, and a program has none to give", c.Name)

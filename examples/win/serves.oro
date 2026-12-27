@@ -1,0 +1,131 @@
+// Whether a client would take a server's certificate for a name, before the server is up: a client that trusts the roots given and no other, or, with none given, what this machine trusts. Nothing is asked of the network and nothing is changed.
+//
+//   oro run examples/win/serves.oro mail.example.org server.pem                 as a browser on this machine would
+//   oro run examples/win/serves.oro mail.internal server.pem our-root.pem       as a client given our-root.pem alone would
+//
+// The first certificate of server.pem is the server's, and the others there are what it sends beside it. A file is PEM, of one or many, or DER. What is asked is what is asked of a server over TLS: that its certificate chains to a trusted root, that each of them is good today and may be used so, and that it is of that name, a `*` in it standing for
+// one label. Whether one was revoked is not asked. The status is 0 where the client would go on, 1 where it would not, and 2 where there is nothing to ask about.
+use llvm/str
+use os
+use result
+use win/print
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/wincrypt
+use windows/winerror
+
+fn says(s) { ignore(print.print_str(s)) }
+
+// where `mark` begins in b, at i or after it, or len(b)
+fn find(b ∈ Array(0..255), mark ∈ Array(0..255), i ∈ Nat) (r ∈ Nat) where i <= len(b) ensure i <= r && r <= len(b) {
+    loop i = i {
+        i + len(mark) > len(b) -> len(b)
+        loop k = 0 { k >= len(mark) -> true; i + k < len(b) && b[i + k] == mark[k] -> again(k + 1); else -> false } -> i
+        else -> again(i + 1)
+    }
+}
+
+fn begins() { str.utf8("-----BEGIN CERTIFICATE-----") }
+fn ends() { str.utf8("-----END CERTIFICATE-----") }
+
+// f of the bytes a PEM block between lo and hi is of, or z
+fn block(b ∈ Array(0..255), lo ∈ Nat, hi ∈ Nat, z, f) {
+    if lo >= hi || hi > len(b) || hi - lo > 2^24 { z } else {
+        var d := array { 0 : _ ∈ 0..hi-lo-1 }
+        var n := hi - lo
+        (_, _, ok) = wincrypt.CryptStringToBinaryA(b[lo:hi], wincrypt.CRYPT_STRING_BASE64HEADER, d, n)
+        if ok == 0 || n > len(d) { z } else { f(d[0:n]) }
+    }
+}
+fn der(b ∈ Array(0..255), z, f) { if len(b) == 0 || len(b) > 2^24 { z } else { f(b) } }
+
+// step(acc, bytes) of each certificate of a file, from z
+fn each(b ∈ Array(0..255), z, step) {
+    first = find(b, begins(), 0)
+    if first >= len(b) { der(b, z, fn(d) { step(z, d) }) } else {
+        loop i = first, acc = z {
+            i >= len(b) -> acc
+            else -> { j = find(b, ends(), i) + 25; k = if j >= len(b) { len(b) } else { find(b, begins(), j) }; again(k, block(b, i, j, acc, fn(d) { step(acc, d) })) }
+        }
+    }
+}
+
+// the certificate a file begins with, the program's to free
+fn asked(b ∈ Array(0..255)) {
+    first = find(b, begins(), 0)
+    make = fn(d) { wincrypt.CertCreateCertificateContext(wincrypt.X509_ASN_ENCODING, d) }
+    if first >= len(b) { der(b, 'none, make) } else { block(b, first, find(b, ends(), first) + 25, 'none, make) }
+}
+
+// what one file has, put with the others: how many
+fn gather(store ∈ wincrypt.HCERTSTORE, path ∈ String) (Nat) {
+    case os.ReadFile(path) {
+        result.'err(_) -> { says("serves: " ++ path ++ " cannot be read"); 0 }
+        result.'ok(b) -> {
+            n = each(b, 0, fn(n ∈ Nat, d) { if wincrypt.CertAddEncodedCertificateToStore('some(store), wincrypt.X509_ASN_ENCODING, d, wincrypt.CERT_STORE_ADD_ALWAYS) == 0 { n } else { n + 1 } })
+            if n == 0 { says("serves: " ++ path ++ " has no certificate") } else { () }
+            n
+        }
+    }
+}
+
+// what is wrong, in words
+fn wrong(e ∈ 0..2^32-1) (String) {
+    is = fn(x) { e == x + 2^32 }
+    case {
+        is(winerror.CERT_E_CN_NO_MATCH) -> "it is not of that name"
+        is(winerror.CERT_E_EXPIRED) -> "it is not good today"
+        is(winerror.CERT_E_UNTRUSTEDROOT) -> "it ends in a root the client does not trust"
+        is(winerror.CERT_E_CHAINING) -> "who vouches for it is not here"
+        is(winerror.CERT_E_WRONG_USAGE) -> "it is not for a server"
+        is(winerror.CERT_E_ROLE) -> "one in it may not vouch for others"
+        is(winerror.TRUST_E_CERT_SIGNATURE) -> "a signature in it is not its issuer's"
+        else -> "error " ++ decimal(e)
+    }
+}
+
+fn verdict(chain ∈ wincrypt.PCCERT_CHAIN_CONTEXT, host ∈ String) (0..2) where nulfree(host) {
+    (asked, e, at) = wincrypt.serves(chain, stringapiset.wide(host))
+    if !asked { says("serves: not asked, error " ++ decimal(e)); 2 } else if e == 0 { says(host ++ ": yes"); 0 } else { says(host ++ ": no, " ++ wrong(e) ++ if at > 0 { ", certificate " ++ decimal(at + 1) ++ " of the chain" } else { "" }); 1 }
+}
+fn unbuilt(e ∈ 0..2^32-1) (0..2) { says("serves: no chain, error " ++ decimal(e)); 2 }
+
+// f(store) of a store in memory, ended after it
+fn with_store(f) (0..2) {
+    case wincrypt.CertOpenStore("Memory", 0, 0, 0, 'none) {
+        'none -> { says("serves: no store"); 2 }
+        'some(s) -> { r = f(s); ignore(wincrypt.CertCloseStore('some(s), 0)); r }
+    }
+}
+
+fn judged(host ∈ String, c ∈ wincrypt.PCCERT_CONTEXT, sent ∈ wincrypt.HCERTSTORE, roots ∈ String) (0..2) where nulfree(host) {
+    flags = wincrypt.CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL | wincrypt.CERT_CHAIN_DISABLE_AIA | wincrypt.CERT_CHAIN_DISABLE_AUTH_ROOT_AUTO_UPDATE
+    server = "1.3.6.1.5.5.7.3.1" // szOID_PKIX_KP_SERVER_AUTH
+    if roots == "" {
+        (chain, e) = wincrypt.chain_for(c, 'some(sent), server, flags)
+        case chain { 'none -> unbuilt(e); 'some(it) -> { r = verdict(it, host); wincrypt.CertFreeCertificateChain(it); r } }
+    } else {
+        with_store(fn(trusted) { if gather(trusted, roots) == 0 { 2 } else { wincrypt.by_roots(c, 'some(sent), trusted, server, flags, unbuilt, fn(it) { verdict(it, host) }) } })
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    r = if len(a) != 3 && len(a) != 4 { says("serves NAME CERTIFICATE [ROOTS]"); 2 } else {
+        host = a[1]
+        if !nulfree(host) { 2 } else {
+            with_store(fn(sent) {
+                if gather(sent, a[2]) == 0 { 2 } else {
+                    case os.ReadFile(a[2]) {
+                        result.'err(_) -> 2
+                        result.'ok(b) -> case asked(b) {
+                            'none -> 2
+                            'some(c) -> { r = judged(host, c, sent, if len(a) == 4 { a[3] } else { "" }); ignore(wincrypt.CertFreeCertificateContext('some(c))); r }
+                        }
+                    }
+                }
+            })
+        }
+    }
+    processthreadsapi.ExitProcess(r)
+}

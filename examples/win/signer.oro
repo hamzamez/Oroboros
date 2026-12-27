@@ -1,0 +1,84 @@
+// Who signed each file given: whose certificate the signature in it is by, by whom that certificate was signed, the days it is good for, how long its key is, and its thumbprint.
+//
+//   oro run examples/win/signer.oro setup.exe driver.sys
+//
+// What is checked is that the signature is that certificate's. The file's bytes may have been changed since, and this machine may not trust the signer: `signed` asks both. Many of Windows' own files are signed in a catalog and not in themselves, and have no signature here. The status is how many files had none that is right, 255 at most.
+use llvm/str
+use os
+use win/print
+use windows/errhandlingapi
+use windows/fileapi
+use windows/minwindef
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/timezoneapi
+use windows/wincrypt
+use windows/winerror
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn two(n) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
+fn day(t ∈ minwindef.FILETIME) (String) {
+    (s, ok) = timezoneapi.FileTimeToSystemTime(t)
+    if ok == 0 { "?" } else { decimal(s.wYear) ++ "-" ++ two(s.wMonth) ++ "-" ++ two(s.wDay) }
+}
+
+// a certificate's name in full, "CN=…, O=…"
+fn written(name ∈ wincrypt.CRYPT_INTEGER_BLOB_given) (String) {
+    var b := array { 0 : _ ∈ 0..4095 }
+    n = wincrypt.CertNameToStrA(wincrypt.X509_ASN_ENCODING, name, wincrypt.CERT_X500_NAME_STR | wincrypt.CERT_NAME_STR_REVERSE_FLAG, b)
+    if n < 2 || n > len(b) { "no name" } else if utf8_valid(b[0:n - 1]) { str.text(b[0:n - 1]) } else { "a name that is no text" }
+}
+
+fn thumbprint(c ∈ wincrypt.PCCERT_CONTEXT) (String) {
+    digits = array { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f" }
+    var b := array { 0 : _ ∈ 0..19 }
+    var n := 20
+    ok = wincrypt.CertGetCertificateContextProperty(c, wincrypt.CERT_SHA1_HASH_PROP_ID, b, n)
+    if ok == 0 { "?" } else { loop i = 0, s = "" { i >= 20 -> s; else -> again(i + 1, s ++ digits[b[i] / 16] ++ digits[b[i] mod 16]) } }
+}
+
+fn told(path ∈ String, c ∈ wincrypt.PCCERT_CONTEXT) {
+    (from, until) = wincrypt.validity(c)
+    says(path)
+    says("  by " ++ written(wincrypt.subject(c)))
+    says("  vouched for by " ++ written(wincrypt.issuer(c)))
+    says("  from " ++ day(from) ++ " to " ++ day(until) ++ ", a key of " ++ decimal(wincrypt.CertGetPublicKeyLength(wincrypt.X509_ASN_ENCODING, wincrypt.public_key(c))) ++ " bits")
+    says("  " ++ thumbprint(c))
+}
+
+// whether the file has a signature that is right
+fn signed(path ∈ String) (0..1) where nulfree(path) {
+    (store, message, ok) = wincrypt.CryptQueryObject_file(wincrypt.CERT_QUERY_OBJECT_FILE, stringapiset.wide(path), wincrypt.CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED_EMBED, wincrypt.CERT_QUERY_FORMAT_FLAG_BINARY, 0)
+    if ok == 0 {
+        bad = errhandlingapi.why(0)
+        says(path ++ case { fileapi.GetFileAttributesA(path) == 2^32 - 1 -> ": no such file"; bad == winerror.CRYPT_E_NO_MATCH + 2^32 -> ": no signature"; else -> ": not read, error " ++ decimal(bad) })
+        0
+    } else {
+        r = case message {
+            'none -> 0
+            'some(m) -> {
+                (c, good) = wincrypt.CryptMsgGetAndVerifySigner(m, 0, 'none, 0, 'none)
+                if good == 1 {
+                    case c { 'none -> (); 'some(c) -> told(path, c) }
+                    ignore(wincrypt.CertFreeCertificateContext(c))
+                    1
+                } else { says(path ++ ": a signature that is not right"); 0 }
+            }
+        }
+        ignore(wincrypt.CryptMsgClose(message))
+        ignore(wincrypt.CertCloseStore(store, 0))
+        r
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { says("signer FILE..."); processthreadsapi.ExitProcess(255) } else {
+        n = loop i = 1, n = 0 {
+            i >= len(a) -> n
+            else -> { path = a[i]; r = if nulfree(path) { signed(path) } else { 0 }; again(i + 1, if r == 0 && n < 255 { n + 1 } else { n }) }
+        }
+        processthreadsapi.ExitProcess(n)
+    }
+}

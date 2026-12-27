@@ -1,0 +1,51 @@
+// hills: THE EASIEST WAY OVER THE HILLS, from one corner of a map to the other.
+//
+// The land is a table of heights, a hundred by a hundred. One walks from a square to one beside it: a minute, and as many more as it goes up, while down is no work. There is no
+// list of roads to give next/road; the ways out of a square are worked out where one stands. Dijkstra's search takes the nearest square not yet done with, again and again, and
+// squares that were found come nearer while they wait: so the heap's keys change (next/keyed), and it holds each square once and not each way that was found to it.
+//
+// The land is made here, by a generator, so every target prints the same.
+use io
+use next/keyed
+
+SIDE = 100
+FAR = 2^40
+
+fn next(s) { s * 48271 mod (2^31 - 1) }
+
+// the square beside p on side k: left, right, above, below; p itself where the map ends
+fn beside(p ∈ 0..SIDE * SIDE - 1, k ∈ 0..3) (q ∈ 0..SIDE * SIDE - 1) {
+    if k == 0 && p % SIDE > 0 { p - 1 }
+    else if k == 1 && p % SIDE < SIDE - 1 { p + 1 }
+    else if k == 2 && p >= SIDE { p - SIDE }
+    else if k == 3 && p < SIDE * SIDE - SIDE { p + SIDE }
+    else { p }
+}
+
+export fn main() {
+    // each square as high as those before it left and above, together, and a little more or less
+    var high := array { 0 : _ ∈ 0..SIDE * SIDE - 1 }
+    loop p = 0, s = 20261227 invariant 0 <= p && (∀ q ∈ 0..len(high) - 1 : 0 <= high[q] && high[q] < 1000) {
+        p >= SIDE * SIDE -> ()
+        else -> {
+            around = (high[beside(p, 0)] + high[beside(p, 2)]) / 2 + s / 64 % 61 - 28
+            high[p] := if around < 0 { 0 } else if around > 999 { 999 } else { around }
+            again(p + 1, next(s))
+        }
+    }
+    land = alloc(high)
+
+    minutes = keyed.with(SIDE * SIDE, FAR, fn(open) {
+        open.set(0, 0)
+        loop p = 0, k = 4 invariant 0 <= p && p < SIDE * SIDE && 0 <= k && k <= 4 && open.ok() {
+            k < 4 -> {
+                q = beside(p, k)
+                ignore(open.offer(q, open.key(p) + 1 + (if land[q] > land[p] { land[q] - land[p] } else { 0 })))
+                again(p, k + 1)
+            }
+            open.size() > 0 -> again(open.pop(), 0)
+            else -> open.key(SIDE * SIDE - 1)
+        }
+    })
+    io.print_line("the easiest way from corner to corner takes " ++ decimal(minutes) ++ " minutes")
+}

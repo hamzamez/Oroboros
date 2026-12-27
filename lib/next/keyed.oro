@@ -1,0 +1,243 @@
+// keyed: THE LEAST OF WHAT IS THERE, AGAIN AND AGAIN, WHILE WHAT IS THERE CHANGES: a queue by rank whose ranks may change.
+//
+//   use next/keyed
+//   keyed.with(len(towns), FAR, fn(open) {     things 0 to len(towns) - 1, none in it, each with the key FAR
+//       open.set(x, k)            x is in it, with the key k, whether it was before or not
+//       open.offer(x, k)          the same where k is less than the key x has, and nothing where not: whether it was
+//       x = open.pop()            one with the least key, which is then no more in it, where open.size() > 0
+//       open.least()              the same one, looked at, where open.size() > 0
+//       open.key(x)               the key x has, or had when it was last in it
+//       open.holds(x)             whether x is in it
+//   })
+//
+// next/heap holds numbers, any of them as often as it was put in, and what its order reads of one must not change while it is there. This holds each thing once at most,
+// and its key is what changes. A search that finds a better way to a place it has found before says so with `offer`, and needs room for the places and not for all the
+// ways that were found. The greatest first is a key of -k; an order that is no number is a rank, a thing's place in it (order.Preorder is the integers' order along one).
+//
+// WHAT IT IS. A key for each thing, a function, and the set of those in it. `set` changes the function at one thing and puts that in the set, `offer` puts the lesser of
+// two keys there, `pop` takes one out whose key is no greater than any there. A loop that uses it says `open.ok()` in its invariant, and there each of them is
+// proven to do that and nothing else. Of two things whose keys are the same either may come first, the same on every target.
+//
+// set, offer and pop take time as the logarithm of how many there are, and the others none.
+//
+// HOW. A heap (next/heap) that knows where each thing stands, so that one whose key changed is found at once and brought up or down from there (Dijkstra's search of
+// 1959 with Williams' heap of 1964, as Johnson has it, 1977). h is all the things, those in the heap first, and `place` its inverse: h[place[v]] = v and place[h[i]] = i.
+// So v is in it where place[v] < size, and nothing is ever looked for. The keys stand beside the things, a[i] = key[h[i]], so that two are compared where they stand.
+
+// ---- lent as its tables: what is proven, once, with `parent` given for up ----
+
+// Where the parent of the one at k stands, for k above 0. The proofs read no more of it than `Tree` says: it is before k, and none has more than two children.
+pub fn parent(k) { (k - 1) / 2 }
+pub set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k) < k && k <= 2 * up(k) + 2 }
+
+// 1 where the tables are a queue as far as its n-th place, and 0 where not: thing h[i] stands at i with its key, thing v stands at place[v], and no parent of the first `size` is
+// after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one number of it, and not what it is made of (`opened`, `closed`).
+pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ fn(k ∈ Nat) (Nat) pure) (Int) {
+    if n == 0 { if len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) { 1 } else { 0 } }
+    else if sound(a, h, place, key, size, n - 1, up) == 1 && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
+        0 <= place[n - 1] && place[n - 1] < len(h) && h[place[n - 1]] == n - 1 && (n > 1 && n <= size ⇒ a[up(n - 1)] <= a[n - 1]) { 1 } else { 0 }
+}
+
+// x has the key k from here on, whether it was there or not.
+pub fn set_key(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
+    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h)
+    ensure sound(a', h', place', key', size', len(h), up) == 1 && size' == size + (if place[x] < size { 0 } else { 1 }) && key'[x] == k &&
+        (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x)
+{
+    if place[x] < size { change(a, h, place, key, size, x, k, up) } else { put(a, h, place, key, size, x, k, up) }
+}
+
+// x has the key k from here on, if that is less than its own, and is in it then. Whether it is.
+pub fn offer(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) (less ∈ Bool)
+    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h)
+    ensure sound(a', h', place', key', size', len(h), up) == 1 && size <= size' && (less ⇔ k < key[x]) && key'[x] == (if k < key[x] { k } else { key[x] }) &&
+        (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x && k < key[x])
+{
+    if k < key[x] { set_key(a, h, place, key, size, x, k, up); true } else { false }
+}
+
+// One whose key is the least, which is then no more there.
+pub fn pop(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat inout, up ∈ Tree) (x ∈ Nat)
+    where sound(a, h, place, key, size, len(h), up) == 1 && 0 < size
+    ensure sound(a', h', place', key, size', len(h), up) == 1 && size' == size - 1 && x < len(h) && place[x] < size && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇒ key[x] <= key[v]) &&
+        (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size && v != x)
+{
+    assert opened(a, h, place, key, size, len(h), up)
+    assert first(a, size, size, up)
+    x = h[0]
+    trade(a, h, place, key, 0, size - 1)
+    size := size - 1
+    settle(a, h, place, key, size, up)
+    assert closed(a, h, place, key, size, len(h), up)
+    x
+}
+
+// ---- of its own, for as long as use_it runs: things 0 to m - 1, the key of each `far` ----
+
+pub fn with(m ∈ Nat, far ∈ Int, use_it) {
+    var a := array { far : _ ∈ 0..m - 1 }
+    var h := array { v : v ∈ 0..m - 1 }
+    var place := array { v : v ∈ 0..m - 1 }
+    var key := array { far : _ ∈ 0..m - 1 }
+    var n := 0
+    assert closed(a, h, place, key, n, m, parent)
+    use_it(record {
+        set : fn(x, k) { set_key(a, h, place, key, n, x, k, parent) },
+        offer : fn(x, k) { offer(a, h, place, key, n, x, k, parent) },
+        pop : fn() { pop(a, h, place, key, n, parent) },
+        least : fn() { h[top(n)] },
+        key : fn(x) { key[x] },
+        holds : fn(x) { place[x] < n },
+        size : fn() { n },
+        ok : fn() { sound(a, h, place, key, n, m, parent) == 1 && len(h) == m && 0 <= n && n <= m }
+    })
+}
+
+// The place of the first, of n: there is one.
+fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
+
+// ---- the tables -------------------------------------------------------------
+
+// thing h[i] stands at i and has the key a[i], and thing v stands at place[v]
+fn matched(a, h, place, key) {
+    len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && (∀ i ∈ 0..len(h) - 1 : 0 <= h[i] && h[i] < len(h) && place[h[i]] == i && a[i] == key[h[i]]) &&
+        (∀ v ∈ 0..len(h) - 1 : 0 <= place[v] && place[v] < len(h) && h[place[v]] == v)
+}
+
+// the things that stand at i and at j change places
+fn trade(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), i ∈ Nat, j ∈ Nat) ()
+    where matched(a, h, place, key) && i < len(h) && j < len(h)
+    ensure matched(a', h', place', key) && a'[i] == a[j] && a'[j] == a[i] && (∀ k ∈ 0..len(h) - 1 : k != i && k != j ⇒ a'[k] == a[k]) &&
+        h'[i] == h[j] && h'[j] == h[i] && (∀ v ∈ 0..len(h) - 1 : v != h[i] && v != h[j] ⇒ place'[v] == place[v])
+{
+    x = h[i]
+    y = h[j]
+    c = a[i]
+    a[i] := a[j]
+    a[j] := c
+    h[i] := y
+    h[j] := x
+    place[y] := i
+    place[x] := j
+}
+
+// The thing at `at` brought up to its place: it alone may be before its parent.
+fn rise(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat, at ∈ Nat, up ∈ Tree) ()
+    where matched(a, h, place, key) && size <= len(h) && at < size && (∀ k ∈ 1..size - 1 : k != at ⇒ a[up(k)] <= a[k]) &&
+        (∀ k ∈ 1..size - 1 : up(k) == at ⇒ (at > 0 ⇒ a[up(at)] <= a[k]))
+    ensure matched(a', h', place', key) && (∀ k ∈ 1..size - 1 : a'[up(k)] <= a'[k]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
+{
+    was = alloc(array { place[v] : v ∈ 0..len(place) - 1 })
+    loop i = at
+        invariant 0 <= i && i < size && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : k != i ⇒ a[up(k)] <= a[k]) &&
+            (∀ k ∈ 1..size - 1 : up(k) == i ⇒ (i > 0 ⇒ a[up(i)] <= a[k])) && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇔ was[v] < size)
+    {
+        i > 0 && a[i] < a[up(i)] -> { trade(a, h, place, key, up(i), i); again(up(i)) }
+        else -> ()
+    }
+}
+
+// The thing at `at` brought down to its place: it alone may be after a child.
+fn sink(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat, at ∈ Nat, up ∈ Tree) ()
+    where matched(a, h, place, key) && size <= len(h) && at < size && (∀ k ∈ 1..size - 1 : up(k) != at ⇒ a[up(k)] <= a[k]) &&
+        (∀ k ∈ 1..size - 1 : up(k) == at ⇒ (at > 0 ⇒ a[up(at)] <= a[k]))
+    ensure matched(a', h', place', key) && (∀ k ∈ 1..size - 1 : a'[up(k)] <= a'[k]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
+{
+    was = alloc(array { place[v] : v ∈ 0..len(place) - 1 })
+    loop i = at
+        invariant 0 <= i && i < size && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : up(k) != i ⇒ a[up(k)] <= a[k]) &&
+            (∀ k ∈ 1..size - 1 : up(k) == i ⇒ (i > 0 ⇒ a[up(i)] <= a[k])) && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇔ was[v] < size)
+    {
+        2 * i + 1 < size -> {
+            j = child(a, i, size, up)
+            if a[j] < a[i] { trade(a, h, place, key, i, j); again(j) } else { rests(a, size, i, up) }
+        }
+        else -> { rests(a, size, i, up) }
+    }
+}
+
+// the thing at `at`, whose key was `was` when all were in order, brought to its place
+fn moved(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat, at ∈ Nat, was ∈ Int, up ∈ Tree) ()
+    where matched(a, h, place, key) && size <= len(h) && at < size && (∀ k ∈ 1..size - 1 : k != at && up(k) != at ⇒ a[up(k)] <= a[k]) &&
+        (at > 0 ⇒ a[up(at)] <= was) && (∀ k ∈ 1..size - 1 : up(k) == at ⇒ was <= a[k])
+    ensure matched(a', h', place', key) && (∀ k ∈ 1..size - 1 : a'[up(k)] <= a'[k]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
+{
+    if a[at] < was { rise(a, h, place, key, size, at, up) } else { sink(a, h, place, key, size, at, up) }
+}
+
+// the first brought down, where there is one
+fn settle(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat, up ∈ Tree) ()
+    where matched(a, h, place, key) && size <= len(h) && (∀ k ∈ 1..size - 1 : up(k) != 0 ⇒ a[up(k)] <= a[k])
+    ensure matched(a', h', place', key) && (∀ k ∈ 1..size - 1 : a'[up(k)] <= a'[k]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
+{
+    if size > 0 { sink(a, h, place, key, size, 0, up) }
+}
+
+// where it stops: nothing below i is before it
+fn rests(a ∈ Array(Int), size ∈ Nat, i ∈ Nat, up ∈ Tree) ()
+    where i < size && size <= len(a) && (∀ k ∈ 1..size - 1 : up(k) != i ⇒ a[up(k)] <= a[k]) && (∀ k ∈ 1..size - 1 : up(k) == i ⇒ a[i] <= a[k])
+    ensure ∀ k ∈ 1..size - 1 : a[up(k)] <= a[k] { }
+
+// the child of i whose key is the less
+fn child(a ∈ Array(Int), i ∈ Nat, size ∈ Nat, up ∈ Tree) (j ∈ Nat)
+    where 2 * i + 1 < size && size <= len(a)
+    ensure i < j && j < size && up(j) == i && (∀ k ∈ 1..size - 1 : up(k) == i ⇒ a[j] <= a[k])
+{
+    b = 2 * i + 1
+    if b + 1 < size && a[b + 1] < a[b] { b + 1 } else { b }
+}
+
+// `sound`, read and written
+fn opened(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
+    where n <= len(h) && sound(a, h, place, key, size, n, up) == 1
+    ensure len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) &&
+        (∀ i ∈ 0..n - 1 : 0 <= h[i] && h[i] < len(h) && place[h[i]] == i && a[i] == key[h[i]]) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < len(h) && h[place[v]] == v) &&
+        (∀ k ∈ 1..n - 1 : k < size ⇒ a[up(k)] <= a[k])
+{
+    if n > 0 { assert opened(a, h, place, key, size, n - 1, up) }
+}
+fn closed(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
+    where n <= len(h) && 0 <= size && size <= len(h) && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : a[up(k)] <= a[k])
+    ensure sound(a, h, place, key, size, n, up) == 1
+{
+    if n > 0 { assert closed(a, h, place, key, size, n - 1, up) }
+}
+
+// The first is before or beside every other: the j that stand first, by the parent of the last.
+fn first(a ∈ Array(Int), size ∈ Nat, j ∈ Nat, up ∈ Tree) ()
+    where size <= len(a) && (∀ k ∈ 1..size - 1 : a[up(k)] <= a[k]) && j <= size
+    ensure ∀ k ∈ 0..j - 1 : a[0] <= a[k]
+{
+    if j > 1 { assert first(a, size, j - 1, up); assert a[up(j - 1)] <= a[j - 1] }
+}
+
+// x, which is not there, put behind the last and brought up to its place, and x, which is, moved from where it stands
+fn put(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
+    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h) && place[x] >= size
+    ensure sound(a', h', place', key', size', len(h), up) == 1 && size' == size + 1 && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
+        (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x)
+{
+    assert opened(a, h, place, key, size, len(h), up)
+    key[x] := k
+    a[place[x]] := k
+    trade(a, h, place, key, size, place[x])
+    rise(a, h, place, key, size + 1, size, up)
+    size := size + 1
+    assert closed(a, h, place, key, size, len(h), up)
+    ()
+}
+
+fn change(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
+    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h) && place[x] < size
+    ensure sound(a', h', place', key', size, len(h), up) == 1 && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
+        (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
+{
+    assert opened(a, h, place, key, size, len(h), up)
+    i = place[x]
+    was = a[i]
+    key[x] := k
+    a[i] := k
+    moved(a, h, place, key, size, i, was, up)
+    assert closed(a, h, place, key, size, len(h), up)
+    ()
+}

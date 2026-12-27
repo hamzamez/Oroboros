@@ -21,7 +21,6 @@ const piecesTool = `use io
 use next/csv
 use next/hex
 use result
-use time
 
 fn draw(x ∈ 1..2147483646) (r ∈ 1..2147483646) { y = 48271 * x % 2147483647; if y < 1 { 1 } else { y } }
 
@@ -50,6 +49,16 @@ fn sheet(x ∈ 1..2147483646) (Array(0..255)) {
     } else {
         at = if n > 0 { c / 4 % n } else { 0 }
         alloc(array { if i == at && c % 4 == 0 { case c / 64 % 4 { 0 -> 195; 1 -> 169; 2 -> 44; _ -> 34 } } else { b[i] } : i ∈ 0..n - 1 })
+    }
+}
+
+// the first five, one for each fault that is planted: whatever is drawn, each shows its own
+fn given(i ∈ 0..4) (Array(0..255)) {
+    case i {
+        0 -> array { 97, 195, 44, 169, 10 } // a character with a separator inside it
+        1 -> utf8_encode("\"\n\n\"x")
+        2 -> utf8_encode("a\n\"\n\n")
+        _ -> utf8_encode("a\nb\n")
     }
 }
 
@@ -89,13 +98,13 @@ fn whole(b ∈ Array(0..255)) (String) {
 }
 
 export fn main() {
-    loop i = 0, x = if time.unix() < 0 { 1 } else { SEED } { // a seed that is known would have the compiler draw them
+    loop i = 0, x = SEED {
         i >= 500 -> ()
         else -> {
             y = draw(x)
-            b = sheet(y)
-            longest = if y % 4 == 0 { 1 + y / 4 % 12 } else { 1000 }
-            rows = if y % 5 == 0 { 1 + y / 5 % 3 } else { 1000 }
+            b = if i < 5 { given(i) } else { sheet(y) }
+            longest = if i < 5 { 1000 } else if y % 4 == 0 { 1 + y / 4 % 12 } else { 1000 }
+            rows = if i == 4 { 1 } else if i < 5 { 1000 } else if y % 5 == 0 { 1 + y / 5 % 3 } else { 1000 }
             if len(b) > 100000 { io.print_line("?") } else {
                 io.print_line("s " ++ decimal(longest) ++ " " ++ decimal(rows) ++ " " ++ shown(b))
                 io.print_line("d" ++ whole(b))
@@ -184,12 +193,13 @@ func sheetSaid(s string, longest, rows int) string {
 	return out + " end"
 }
 
-// piecesWrong is what is wrong in what piecesTool said, or nothing.
-func piecesWrong(out string) string {
+// piecesWrong is what is wrong in what piecesTool said of its first sheets, or nothing.
+func piecesWrong(out string, sheets int) string {
 	lines := strings.Split(strings.TrimRight(out, "\n"), "\n")
 	if len(lines) != 500*6 {
 		return fmt.Sprintf("%d lines: %.300s", len(lines), out)
 	}
+	lines = lines[:sheets*6]
 	met := map[string]int{}
 	for i := 0; i < len(lines); i += 6 {
 		f := strings.Split(lines[i], " ")
@@ -220,6 +230,9 @@ func piecesWrong(out string) string {
 			}
 		}
 	}
+	if sheets < 500 {
+		return ""
+	}
 	for _, w := range []string{"a field begins", "a quote in", "a field goes", "a carriage", "the bytes", "a row longer"} {
 		n := 0
 		for k, m := range met {
@@ -242,25 +255,25 @@ func TestASheetIsItsPieces(t *testing.T) {
 		p, err := nextProgram(t, "../../lib", src, target)
 		if err != nil {
 			t.Errorf("%s: %v", target, err)
-		} else if bad := piecesWrong(p()); bad != "" {
+		} else if bad := piecesWrong(p(), 500); bad != "" {
 			t.Errorf("%s, from %s: %s", target, seed, bad)
 		}
 	}
 	if !planted.Due(t) {
 		return
 	}
-	for _, f := range [][2]string{
+	for _, f := range [][3]string{ // the last is what the program stops for, where it does not run to its end
 		{"    line := l\n", "    line := if e == 0 { line } else { l }\n"}, // the line ends within a field are lost where a piece ends in it
 		{"    quote := o\n", "    quote := l\n"},
 		{"            from := line\n", ""},
-		{"out[a] >= 128 && out[a] < 192 { false }", "out[a] >= 128 && out[a] < 192 { true }"},
+		{"out[a] >= 128 && out[a] < 192 { false }", "out[a] >= 128 && out[a] < 192 { true }", "a text cut inside a character"},
 		{"line : fn() { l } })\n", "line : fn() { l } }) || true\n"}, // whatever the visitor says
 	} {
 		p, err := nextProgram(t, changedLibrary(t, "csv.oro", f[0], f[1]), src, "go")
 		if err != nil {
 			t.Errorf("the fault %q is refused, and is to be seen: %v", f[1], err)
-		} else if piecesWrong(p()) == "" {
-			t.Errorf("with the fault %q nothing is seen", f[1])
+		} else if out := p(); f[2] != "" && !strings.Contains(out, f[2]) || f[2] == "" && (strings.Count(out, "\n") != 500*6 || piecesWrong(out, 5) == "") { // by the five that are given, and not by what was drawn
+			t.Errorf("the fault %q is not seen as it is to be: %.300s", f[1], out)
 		}
 	}
 }

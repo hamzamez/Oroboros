@@ -42,13 +42,13 @@ func TestEveryPlaceOfAPrimIsMoved(t *testing.T) {
 				}
 				x.SetMapIndex(at, el)
 			}
-			switch p := x.Addr().Interface().(type) {
-			case *[]int:
-				*p = []int{5}
-			case *[]InPlace:
-				*p = []InPlace{{Arg: 5}}
-			case *[]Made:
-				*p = []Made{{At: []int{5}}}
+			switch f.Type {
+			case reflect.TypeFor[[]int]():
+				x.Set(reflect.ValueOf([]int{5}))
+			case reflect.TypeFor[[]InPlace]():
+				x.Set(reflect.ValueOf([]InPlace{{Arg: 5}}))
+			case reflect.TypeFor[[]Made]():
+				x.Set(reflect.ValueOf([]Made{{At: []int{5}}}))
 			}
 		}
 		q = q.movedTo(func(i int) int { return i + 2 })

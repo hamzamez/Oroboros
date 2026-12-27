@@ -17,7 +17,7 @@ export fn main() {
     var t := array { 0 : _ ∈ 0..9 }
     t[len(os.Args()) % 2] := 3
     var c := len(os.Args()) % 2
-    ignore(io.print_int(asked(called(array { 4, 5, 6 }, 5)) + t[0] + t[1] + (c - c)))
+    io.print_int(asked(called(array { 4, 5, 6 }, 5)) + t[0] + t[1] + (c - c))
 }
 `
 	// the loop's own numbers are known, and a round writes a cell that is not by a function a record holds
@@ -27,7 +27,7 @@ export fn main() {
     var c := len(os.Args()) % 2
     r = record { put : fn(x) { c := x } }
     n = loop i = 0 { i >= 3 -> i; else -> { r.put(i + 5); again(i + 1) } }
-    ignore(io.print_int(n * 10 + c))
+    io.print_int(n * 10 + c)
 }
 `
 	answersOn(t, beside, "4", "go", "windows")

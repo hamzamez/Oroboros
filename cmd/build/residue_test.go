@@ -41,7 +41,7 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 	printed := strings.Replace(src,
 		"            w = array { -1, -9223372036854775808, 1 }\n"+
 			"            io.print_line(if sigma(18446744073709551615 - i * 9223372036854775807) == w[i] { \"right\" } else { \"wrong\" })\n",
-		"            ignore(io.print_int(sigma(18446744073709551615 - i * 9223372036854775807)))\n", 1)
+		"            io.print_int(sigma(18446744073709551615 - i * 9223372036854775807))\n", 1)
 	const wantPrinted = "-1 -9223372036854775808 1"
 	for _, tg := range []string{"go", "java", "windows"} {
 		got, err := runOn(t, printed, tg)
@@ -56,7 +56,7 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 		"export fn main() {\n" +
 		"    loop i = 0 {\n" +
 		"        i < 3 -> {\n" +
-		"            ignore(io.print_int(s(18446744073709551615 - i * 9223372036854775807, i)))\n" +
+		"            io.print_int(s(18446744073709551615 - i * 9223372036854775807, i))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

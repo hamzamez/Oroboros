@@ -92,12 +92,12 @@ pub notation staged(w ∈ String) {
 		out, err := program(exe).Output()
 		return strings.Join(strings.Fields(string(out)), " "), err
 	}
-	const three = "a = kind { one }\nb = kind { two }\nc = kind { other }\nexport fn main() () { ignore(io.print_int(a * 100 + b * 10 + c)) }\n"
+	const three = "a = kind { one }\nb = kind { two }\nc = kind { other }\nexport fn main() () { io.print_int(a * 100 + b * 10 + c) }\n"
 	if got, err := ask(three); err != nil || got != "123" {
 		t.Errorf("three words: want 123, got %q, %v", got, err)
 	}
 	for block, why := range map[string]string{"kind { bad }": "the notation at line 4 refuses its text: bad, of 5 bytes", "staged { ab ) }": "the notation at line 4 refuses its text: a parenthesis at byte 4"} {
-		if _, err := ask("a = " + block + "\nexport fn main() () { ignore(io.print_int(a)) }\n"); err == nil || !strings.Contains(err.Error(), why) {
+		if _, err := ask("a = " + block + "\nexport fn main() () { io.print_int(a) }\n"); err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("%s: want %q, got %v", block, why, err)
 		}
 	}
@@ -191,7 +191,7 @@ pub notation twice(w ∈ String) { var n := array { 0 : _ ∈ 0..0 }; loop i = 0
 	}
 	ask := func(block string) (string, error) {
 		path, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
-		if err := os.WriteFile(path, []byte("use io\nuse nd (digits, short, some, twice)\n\na = "+block+"\nexport fn main() () { ignore(io.print_int(a)) }\n"), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte("use io\nuse nd (digits, short, some, twice)\n\na = "+block+"\nexport fn main() () { io.print_int(a) }\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {

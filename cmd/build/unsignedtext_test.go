@@ -11,14 +11,14 @@ import (
 // refused a program that prints a value of 0..2^64-1 in no operation; FNV-1a's state and the ends of both words, one text on three targets.
 func TestAnUnsignedWordIsRendered(t *testing.T) {
 	const src = `use io
-fn h(n ∈ 0..2^64-1) () { ignore(io.print_int(n)) }
+fn h(n ∈ 0..2^64-1) () { io.print_int(n) }
 export fn main() () {
     h(0); h(7); h(10); h(2^63); h(2^64-1); h(10^19)
     loop i = 0, x = 14695981039346656037 {
         i > 2 -> ()
         else -> { y = mod(x * 1099511628211, 2^64); h(y); again(i + 1, y) }
     }
-    ignore(io.print_int(-2^63)); ignore(io.print_int(-5))
+    io.print_int(-2^63); io.print_int(-5)
 }
 `
 	const want = "0 7 10 9223372036854775808 18446744073709551615 10000000000000000000 " +

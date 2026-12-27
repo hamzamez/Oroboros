@@ -8,11 +8,11 @@ import (
 
 // AN EXIT'S COMPONENT IS EVALUATED (the book's finding 227), whether or not what takes the exit apart reads it: a selection of a loop's
 // value, or of a scope's, moves to its exits, (σ ∘ loop), and took the component it read and no other, so what the others do was lost.
-// `n == i -> { o := 2; ignore(io.print_int(n)); () }` printed nothing on every target.
+// `n == i -> { o := 2; io.print_int(n); () }` printed nothing on every target.
 func TestAnExitsComponentIsEvaluated(t *testing.T) {
 	t.Parallel()
 	f := func(b string) string { return "use io\nexport fn f(n ∈ 0..9) (Int) {\n" + b + "\n}\n" }
-	const pr = "ignore(io.print_int(n))"
+	const pr = "io.print_int(n)"
 	for what, src := range map[string]string{
 		"a cell written before":  f("    var o := 1\n    loop i = 0 { i >= 10 -> (); n == i -> { o := 2; " + pr + "; () }; else -> again(i + 1) }\n    o"),
 		"in a choice's arm":      f("    var o := 1\n    loop i = 0 { i >= 10 -> (); else -> if n == i { o := 2; " + pr + "; () } else { again(i + 1) } }\n    o"),
@@ -33,8 +33,8 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 		}
 	}
 	// and after what came before it, though it is a store's value
-	order := f("    var t := array { k : k ∈ 0..9 }\n    (u, v) = loop i = 0 { i >= 10 -> { t[7] := { ignore(io.print_int(100)); n }; " +
-		"({ ignore(io.print_int(200)); 7 }, { ignore(io.print_int(300)); 8 }) }; else -> again(i + 1) }\n    u + v + t[n]")
+	order := f("    var t := array { k : k ∈ 0..9 }\n    (u, v) = loop i = 0 { i >= 10 -> { t[7] := { io.print_int(100); n }; " +
+		"({ io.print_int(200); 7 }, { io.print_int(300); 8 }) }; else -> again(i + 1) }\n    u + v + t[n]")
 	code, err := onGo(t, order)
 	if a, b, c := strings.Index(code, "100"), strings.Index(code, "200"), strings.Index(code, "300"); err != nil || a < 0 || a > b || b > c {
 		t.Errorf("a store's value prints first: %v\n%s", err, code)

@@ -32,11 +32,11 @@ func constRowProgram() (string, string) {
 		"            a = t[i / 8]\n" +
 		"            c = s[i % 8]\n" +
 		"            n = if c < 0 { 0 } else { c }\n" +
-		"            ignore(io.print_int(word(a, n)))\n" +
-		"            ignore(io.print_int(far(a, c)))\n" +
-		"            ignore(io.print_int(below(a, c)))\n" +
-		"            ignore(io.print_int(sum(a, n)))\n" +
-		"            ignore(io.print_int(both(a, n)))\n" +
+		"            io.print_int(word(a, n))\n" +
+		"            io.print_int(far(a, c))\n" +
+		"            io.print_int(below(a, c))\n" +
+		"            io.print_int(sum(a, n))\n" +
+		"            io.print_int(both(a, n))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

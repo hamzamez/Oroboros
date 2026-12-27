@@ -26,7 +26,7 @@ func loopsProgram(seeds []int64) (src string, want []string) {
 		def, val := randloop.Loop(s, fmt.Sprintf("f%d", j))
 		b.WriteString(def)
 		vals[j] = val
-		fmt.Fprintf(&calls, "            ignore(io.print_int(f%d(n, k)))\n", j)
+		fmt.Fprintf(&calls, "            io.print_int(f%d(n, k))\n", j)
 	}
 	arm := func(of int) string {
 		t := strconv.FormatInt(points[len(points)-1][of], 10)
@@ -155,9 +155,9 @@ func TestWhatNothingReadsIsSaidSo(t *testing.T) {
 	for _, c := range []struct {
 		what, src string
 	}{
-		{"a buffer whose reads are known", "use io\nfn f(n ∈ 0..12) (Int) {\n    var p := array { 0 : _ ∈ 0..12 }\n    n + p[3] * 0\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(q))); again(q + 1) } } }\n"},
+		{"a buffer whose reads are known", "use io\nfn f(n ∈ 0..12) (Int) {\n    var p := array { 0 : _ ∈ 0..12 }\n    n + p[3] * 0\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { io.print_int(f(q)); again(q + 1) } } }\n"},
 		{"a variable handed to itself", "use io\nfn f(n ∈ 0..12, k ∈ 1..9) (Int) {\n    loop i = 0, b1 = k * 10^30, b2 = 4, b3 = k {\n        i >= n -> b1 + i - b2\n        else -> {\n" +
-			"            if b1 - b1 < 6 { x = b2 + k - (i + 1); again(i + 1, x, b2, x) } else { again(i + 1, b2 % 10^300, b3 % 10^300, b3) }\n        }\n    }\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(q, q + 1))); again(q + 1) } } }\n"},
+			"            if b1 - b1 < 6 { x = b2 + k - (i + 1); again(i + 1, x, b2, x) } else { again(i + 1, b2 % 10^300, b3 % 10^300, b3) }\n        }\n    }\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { io.print_int(f(q, q + 1)); again(q + 1) } } }\n"},
 		{"a digit of a value in two words", digit}, // as the random guards met it
 	} {
 		if _, err := buildAndRun(t, c.src, "go", ""); err != nil {
@@ -183,7 +183,7 @@ export fn main() () {
         q >= 4 -> ()
         else -> {
             last = loop i = 0, b = 4 { i >= q -> b; else -> again(i + 1, ((q + 1) % 7 - (2 + b)) % 10^300) }
-            ignore(io.print_int(last))
+            io.print_int(last)
             again(q + 1)
         }
     }
@@ -206,7 +206,7 @@ fn f(n ∈ 0..12, k ∈ 1..9) (Int) {
     }
 }
 export fn main() () {
-    loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(q, q + 3))); again(q + 1) } }
+    loop q = 0 { q >= 3 -> (); else -> { io.print_int(f(q, q + 3)); again(q + 1) } }
 }
 `
 	want := "1\n4\n5" // 4·10^30 mod 7 and 5·10^30 mod 7, 10^30 being 1

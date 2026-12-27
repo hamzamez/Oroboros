@@ -12,14 +12,14 @@ import (
 // result is an Option(HANDLE). THE PLANTED FAULT reads what was written as a handle, whatever it is, and the second answers a handle.
 func TestAHandleAHostWritesMayBeNone(t *testing.T) {
 	src := "use io\nuse windows/namedpipeapi\nuse windows/fileapi\nuse windows/handleapi\nuse windows/processthreadsapi\n\n" +
-		`export fn main() (Int) {
+		`export fn main() () {
     (from, to, ok) = namedpipeapi.CreatePipe('none, 0)
     expect 'some(r) = from else "no pipe"
     expect 'some(w) = to else "no pipe"
     (sent, a) = fileapi.WriteFile(w, array { 7, 8, 9 })
     var b := array { 0 : _ ∈ 0..15 }
     (got, c) = fileapi.ReadFile(r, b)
-    ignore(io.print_int(ok * a * c * (sent * 1000 + got * 100 + b[2])))
+    io.print_int(ok * a * c * (sent * 1000 + got * 100 + b[2]))
     ignore(handleapi.CloseHandle(w))
     p = processthreadsapi.GetCurrentProcess()
     (copy, d) = handleapi.DuplicateHandle(r, r, p, 0, 0, 2)

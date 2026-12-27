@@ -20,7 +20,7 @@ export fn main() {
             if len(src) >= 1000 { () } else {
                 (ok, ne, ev) = grammar.parse(sums, src)
                 if ok == 0 { io.print_line(grammar.wrong(sums, src)) } else {
-                    loop k = 0 { k >= ne -> (); else -> { ignore(io.print_int(ev[2 * k] * 1000 + ev[2 * k + 1])); again(k + 1) } }
+                    loop k = 0 { k >= ne -> (); else -> { io.print_int(ev[2 * k] * 1000 + ev[2 * k + 1]); again(k + 1) } }
                 }
             }
             io.print_line(".")

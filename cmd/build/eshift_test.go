@@ -29,10 +29,10 @@ func TestTheSelectionsOperationsAreTheDoubleWords(t *testing.T) {
 		"            sa = 2305843009213693952 - i * 768614336404564650\n" +
 		"            sb = 2305843009213693951 - i * 3\n" +
 		"            c = 9223372036854775807 - i * 1234567890123456789\n" +
-		"            ignore(io.print_int(shr(a, b)))\n" +
-		"            ignore(io.print_int(shru(ua, ub)))\n" +
-		"            ignore(io.print_int(shl(sa, sb)))\n" +
-		"            ignore(io.print_int(orr(sa, sb, c)))\n" +
+		"            io.print_int(shr(a, b))\n" +
+		"            io.print_int(shru(ua, ub))\n" +
+		"            io.print_int(shl(sa, sb))\n" +
+		"            io.print_int(orr(sa, sb, c))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

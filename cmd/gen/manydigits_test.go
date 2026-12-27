@@ -22,7 +22,7 @@ fn worker(to ∈ Address(Int)) () receive Job {
         }
     }
 }
-export fn main() () receive Int { w = start(worker(self)); send(w, 'add(9)); receive { n -> ignore(io.print_int(n)) } }
+export fn main() () receive Int { w = start(worker(self)); send(w, 'add(9)); receive { n -> io.print_int(n) } }
 `
 	said := func() string {
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})

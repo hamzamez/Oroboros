@@ -149,7 +149,7 @@ func TestTheCommandIsTheSameInEveryFolder(t *testing.T) {
 // A PROGRAM'S END IS THE COMMAND'S: one that stops with a status gives it, its own words on standard error, and nothing more is said of it.
 func TestRunEndsAsTheProgramEnds(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "stops.oro")
-	if err := os.WriteFile(src, []byte("use os\nuse io\n\nexport fn main() { n = len(os.Args()); assert n > 5; ignore(io.print_int(n)) }\n"), 0o644); err != nil {
+	if err := os.WriteFile(src, []byte("use os\nuse io\n\nexport fn main() { n = len(os.Args()); assert n > 5; io.print_int(n) }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	c := find("run")

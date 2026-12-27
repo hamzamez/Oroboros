@@ -151,7 +151,7 @@ func TestACFunctionAnswersAStruct(t *testing.T) {
   io.print_line(show(r.x) ++ show(r.y) ++ show(r.w) ++ show(r.h))
   m = held.mixed(record { zoom : 1.25, turns : 41, at : round(F64, 0.1) })
   io.print_line(show(m.zoom) ++ show(m.at))
-  ignore(io.print_int(m.turns))
+  io.print_int(m.turns)
   c = held.faded(record { r : 1, g : 2, b : 3, a : 200 }, 0.5)
   io.print_int(c.r * 1000000 + c.g * 10000 + c.b * 1000 + c.a)`
 	const want = "1.5 1.5 \n1.5 3 4.5 \n-0.5 -0.5 4 4 \n2.5 0.4 \n42\n1023100"

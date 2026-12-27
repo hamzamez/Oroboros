@@ -26,8 +26,8 @@ export fn main() {
     }
     ks = keys(m)
     c = loop i = 0, n = 0 { i >= len(ks) -> n; else -> again(i + 1, if m[ks[i]] == 'none { n } else { n + 1 }) }
-    ignore(io.print_int(len(m)))
-    ignore(io.print_int(c))
+    io.print_int(len(m))
+    io.print_int(c)
     io.print_int(s)
 }
 `

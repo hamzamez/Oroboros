@@ -99,7 +99,7 @@ func Program(seed int64) (string, string) {
 		want = append(want, f([]*big.Int{n, m}).String())
 	}
 	return "use io\n" +
-		"fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(" + body + ")) }\n" +
+		"fn f(n ∈ Int, m ∈ Int) () { io.print_int(" + body + ") }\n" +
 		"fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 		"export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { " + strings.Join(ns, "; ") + "; else -> 0 }; m = case { " + strings.Join(ms, "; ") +
 		"; else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }\n" +

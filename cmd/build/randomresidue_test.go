@@ -265,7 +265,7 @@ export fn main() () {
             a = if q == 0 { 2^63 - 1 } else { if q == 1 { 3 } else { 2^62 } }
             b = if q == 0 { 2^63 - 1 } else { if q == 1 { 5 } else { 2^62 + 7 } }
             c = if q == 0 { 0 } else { if q == 1 { 2^63 - 1 } else { 2^61 } }
-            ignore(io.print_int(f(a, b, c, c)))
+            io.print_int(f(a, b, c, c))
             again(q + 1)
         }
     }

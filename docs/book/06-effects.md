@@ -678,6 +678,8 @@ Three functions, compiled for Go:
 ```oro
 use io
 
+fn say(n) { io.print_int(n); n }
+
 export fn report(a ∈ 0..100, b ∈ 0..100) (Int) {
     io.print_line("adding")
     sum = a + b
@@ -688,12 +690,12 @@ export fn report(a ∈ 0..100, b ∈ 0..100) (Int) {
 
 export fn wasted(a ∈ 0..100, b ∈ 0..100) (Int) {
     product = a * b
-    shown = io.print_int(a)
+    shown = say(a)
     b
 }
 
 export fn shown_twice(a ∈ 0..100) (Int) {
-    n = io.print_int(a)
+    n = say(a)
     n + n
 }
 ```
@@ -723,12 +725,12 @@ func EffectsWasted(v0 int, v1 int) int {
 - `report`: three prints in the order written, and the sum computed once and used twice.
 - `wasted`: `product = a * b` is gone, and so is its multiplication. `shown` is read by nobody,
   and its print is there.
-- `shown_twice`: one print, and its value used twice. **The value of `io.print_int` is what it
-  printed**, so `n` is `a`, and the compiler wrote `v0 + v0`. That is a convention of host
-  operations that are statements (their value is their first argument), and `io.print_int` keeps
-  it: it is defined as printing its integer's decimal text, `strconv.Itoa` on Go, and then being
-  that integer. It is occasionally handy: `io.print_int(x)` can be dropped around any integer
-  expression to watch it go by. `io.print_line` answers `()`: a line is said and nothing is kept.
+- `shown_twice`: one print, and its value used twice. **A print has nothing to answer**:
+  `io.print_int`, `io.print` and `io.print_line` are all `()`, so `n = io.print_int(a)` would make
+  `n` the value that says nothing, and `n + n` is refused. `say` is how a program keeps the number:
+  it prints it, and then its last line is the number itself. So `n` is `a`, and the compiler wrote
+  `v0 + v0`. It is occasionally handy: `say(x)` can be put around any integer expression to watch
+  it go by.
 
 And a whole program, run on three targets:
 
@@ -738,7 +740,7 @@ use io
 
 fn second(a, b) { b }
 
-fn announce(n) { io.print_int(n) }
+fn announce(n) { io.print_int(n); n }
 
 export fn main() {
     io.print_line("start")

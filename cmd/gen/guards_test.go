@@ -84,7 +84,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	}
 	// and a conversion's chain starts at a variable it passes, or the variable is read by nothing (cmd/build's TestAConversionChainStartsAtItsVariable runs it)
 	const chain = "use io\nexport fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () { m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }; " +
-		"ignore(io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 1 })) }\n"
+		"io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 1 }) }\n"
 	unread := func(out string) (n int) {
 		for _, m := range regexp.MustCompile(`(?m)^\s*(v\d+) := `).FindAllStringSubmatch(out, -1) {
 			if len(regexp.MustCompile(`\b`+m[1]+`\b`).FindAllString(out, -1)) == 1 {

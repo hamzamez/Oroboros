@@ -156,7 +156,7 @@ Each answer is the compiler's, asked 2026-12-12.
 |---|---|
 | `x = io.print_line("a")` in a module | *"the body of x is a computation, not a value, so unfolding it would repeat its effects"*, and how to write it |
 | `io.print_line` on a line of its own | *"a statement's value is a function, io.print_line, which does nothing until it is applied"*, before a jump too |
-| `if n > 3 { io.print_int(1) }` as a block's value | refused: its one arm gives 1 and the other `()`; as a statement it is accepted |
+| `if n > 3 { n + 1 }` as a block's value | refused: its one arm gives an integer and the other `()`; as a statement it is accepted, and so is `if n > 3 { io.print_int(1) }` in either place, a print's answer being `()` (ADR 0297) |
 | a λ that prints, given to a host that may call it in any order | refused, unless the host is `ordered` ([callbacks.md](callbacks.md)) |
 | `1 / 0` in a statement nothing reads | refused: an obligation is owed where it is written, read or not ([claims.md](claims.md)) |
 

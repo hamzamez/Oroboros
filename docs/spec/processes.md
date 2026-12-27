@@ -24,7 +24,7 @@ export fn main() () receive Int {
     send(c, 'add(3))
     send(c, 'add(4))
     send(c, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }  // 7
+    receive { n -> io.print_int(n) }  // 7
 }
 ```
 

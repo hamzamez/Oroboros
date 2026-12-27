@@ -8,7 +8,7 @@ fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
     case made {
         result.'err(_) -> io.print_line("no response")
         result.'ok(r) -> {
-            ignore(io.print_int(Response.status(r)))
+            io.print_int(Response.status(r))
             io.print_line(Response.statusText(r))
             io.print_line(if Response.ok(r) { "ok" } else { "not ok" })
         }

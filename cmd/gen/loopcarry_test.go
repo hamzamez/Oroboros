@@ -51,7 +51,7 @@ export fn f(n ∈ 0..9) (Int) {
     var o := 'none
     if n == 4 {
         o := 'some(1)
-        ignore(io.print_int(case o { 'some(v) -> v; 'none -> 4 }))
+        io.print_int(case o { 'some(v) -> v; 'none -> 4 })
     } else { () }
     o := 'none
     case o { 'some(v) -> v; 'none -> 0 }
@@ -202,7 +202,7 @@ fn framed(src ∈ Array(0..255)) where len(src) == 3 {
 }
 export fn main() {
     (b, n) = framed(array { 1, 171, 255 })
-    ignore(io.print_int(n))
+    io.print_int(n)
     io.print_line(go.text(go.string_of_bytes(b)))
 }
 `

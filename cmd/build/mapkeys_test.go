@@ -17,7 +17,7 @@ export fn main() {
     var m := map(60000)
     loop i = 0 { i >= 60000 || len(m) >= 60000 -> (); else -> { m[KEY] := i; again(i + 1) } }
     s = loop i = 0, s = 0 { i >= 60000 -> s; else -> again(i + 1, case m[KEY] { 'some(v) -> if v == i && s < 2^40 { s + 1 } else { s }; 'none -> s }) }
-    ignore(io.print_int(s))
+    io.print_int(s)
 }
 `
 

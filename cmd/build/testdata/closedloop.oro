@@ -27,8 +27,8 @@ fn four() (Array(0..255)) {
 export fn main() {
     n = len(os.Args())
     t = crc_table()
-    ignore(io.print_int(t[n * 0 + 1]))
-    ignore(io.print_int(t[255 - n * 0]))
+    io.print_int(t[n * 0 + 1])
+    io.print_int(t[255 - n * 0])
     c = four()
     var a := array { 0 : _ ∈ 0..3 }
     loop i = 0 {
@@ -36,6 +36,6 @@ export fn main() {
         else -> ()
     }
     ignore(subtle.ConstantTimeCopy(1, a, array { 9, 9, 9, 9 }))
-    ignore(io.print_int(a[0]))
-    ignore(io.print_int(c[n % 4]))
+    io.print_int(a[0])
+    io.print_int(c[n % 4])
 }

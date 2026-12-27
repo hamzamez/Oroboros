@@ -17,12 +17,12 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 	planted.Beside(t)
 	down := func(guard string) string {
 		return "var left := 3\ns = bufio.NewScanner(record { Read : fn(p) {\nif " + guard + " { (0, result.'err(gio.EOF())) } else {\nleft := left - 1\np[0] := 120\np[1] := 10\n(2, result.'ok(()))\n}\n} })\n" +
-			"ignore(Scanner.Scan(s))\nignore(io.print_int(left))"
+			"ignore(Scanner.Scan(s))\nio.print_int(left)"
 	}
 	sum := "var n := 0\nw = bufio.NewWriter(record { Write : fn(p) { n := (n + len(p)) mod 1000; (len(p), result.'ok(())) } })\nignore(buffered.WriteString(w, \"seven b\"))\n" +
-		"a = n\nignore(buffered.Flush(w))\nignore(io.print_int(a))\nignore(io.print_int(n))"
-	twice := "var n := 0\nw = bufio.NewWriter(record { Write : fn(p) { n := (n + len(p)) mod 1000; (len(p), result.'ok(())) } })\nignore(buffered.Flush(w))\nignore(io.print_int(n + n))\n" +
-		"loop i = 0 { i < 3 -> { n := (n + i) mod 1000; ignore(buffered.Flush(w)); again(i + 1) } else -> () }\nignore(io.print_int(n))"
+		"a = n\nignore(buffered.Flush(w))\nio.print_int(a)\nio.print_int(n)"
+	twice := "var n := 0\nw = bufio.NewWriter(record { Write : fn(p) { n := (n + len(p)) mod 1000; (len(p), result.'ok(())) } })\nignore(buffered.Flush(w))\nio.print_int(n + n)\n" +
+		"loop i = 0 { i < 3 -> { n := (n + i) mod 1000; ignore(buffered.Flush(w)); again(i + 1) } else -> () }\nio.print_int(n)"
 	gen := func(body string) (string, error) {
 		return surfaceGen(t, "go", map[string]string{"p.oro": slotSetHead + body + "\n}\n"})
 	}
@@ -93,9 +93,9 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 	many := "use io\nuse go/bufio\nuse go/bufio/Writer as buffered\nuse result\nfn up(k ∈ 0..100000) (Int) { k }\nexport fn main() {\nvar n := 0\n" +
 		"w = bufio.NewWriter(record { Write : fn(p) { n := if n < 100000 { n + 1 } else { 0 }; (len(p), result.'ok(())) } })\n"
 	for i := 1; i < 30; i++ {
-		many += fmt.Sprintf("ignore(io.print_int(n + %d))\n", 5*i)
+		many += fmt.Sprintf("io.print_int(n + %d)\n", 5*i)
 	}
-	many += "ignore(buffered.Flush(w))\nignore(io.print_int(up(n)))\n}\n"
+	many += "ignore(buffered.Flush(w))\nio.print_int(up(n))\n}\n"
 	if err := logicGen(t, many); err != nil {
 		t.Errorf("a count with its end, beside thirty numbers: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 // THE ROUNDS THAT FIND A CELL'S SET EVALUATE WHAT READS IT. Each round analysed the whole of a function's body again, 21% of the compile of examples/lines/weblog.oro when nothing is left to prove (edits-2026-12-26); a loop that reads no cell which changed is the one it was.
 func TestTheCellsRoundsEvaluateWhatChanged(t *testing.T) {
 	src := slotSetHead + "var n := 1\nw = bufio.NewWriter(record { Write : fn(p) { loop i = 0 { i < 3 -> { n := if n > 500 { 1 } else { n * 2 }; again(i + 1) } else -> () }\n(len(p), result.'ok(())) } })\n" +
-		"ignore(io.print_int(loop i = 0, s = 0 { i < 9 -> again(i + 1, s + i); else -> s }))\nignore(buffered.Flush(w))\nignore(io.print_int(n))\n}\n"
+		"io.print_int(loop i = 0, s = 0 { i < 9 -> again(i + 1, s + i); else -> s })\nignore(buffered.Flush(w))\nio.print_int(n)\n}\n"
 	made := func() (text string, evaluated int) {
 		ir.CarriedAsked = func(hit bool) {
 			if !hit {

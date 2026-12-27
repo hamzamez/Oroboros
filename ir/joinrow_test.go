@@ -15,7 +15,7 @@ import (
 func TestAnArmsNameOfTheDoubleWordIsAWord(t *testing.T) {
 	planted.Beside(t)
 	const src = "use io\nexport fn main() () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 1 -> 0 - 7; k == 4 -> 18446744073709551614; else -> 0 }; " +
-		"ignore(io.print_int(if n > 9 { 0 } else { n * 2^70 })); again(k + 1) } } }\n"
+		"io.print_int(if n > 9 { 0 } else { n * 2^70 }); again(k + 1) } } }\n"
 	for _, tg := range []string{"windows", "go"} {
 		p, err := compiledWith(t, tg, src)
 		if err != nil {

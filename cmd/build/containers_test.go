@@ -230,7 +230,7 @@ var containerUse = map[string]string{
 use io
 export fn main() () {
     heap.with(9, 100, fn(x, y) { x - y }, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.push(i * 7 % 100); again(i + 1) }; i < 200 && q.size() > 0 -> { ignore(io.print_int(q.pop())); again(i + 3) }; else -> () }
+        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.push(i * 7 % 100); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.pop()); again(i + 3) }; else -> () }
     })
 }
 `,
@@ -238,7 +238,7 @@ export fn main() () {
 use io
 export fn main() () {
     ring.with(9, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.put(i); again(i + 1) }; i < 200 && q.size() > 0 -> { ignore(io.print_int(q.take())); again(i + 3) }; else -> () }
+        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.put(i); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.take()); again(i + 3) }; else -> () }
     })
 }
 `,
@@ -246,7 +246,7 @@ export fn main() () {
 use io
 export fn main() () {
     fenwick.with(9, 2^20, record { unit : 0, op : fn(x, y) { (x + y) mod 2^20 } }, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { q.add(i % 9, i); ignore(io.print_int(q.upto(i % 10))); again(i + 1) }; else -> () }
+        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { q.add(i % 9, i); io.print_int(q.upto(i % 10)); again(i + 1) }; else -> () }
     })
 }
 `,
@@ -254,7 +254,7 @@ export fn main() () {
 use io
 export fn main() () {
     union.with(9, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { ignore(q.join(i % 9, i * 7 % 9)); ignore(io.print_int(q.find(i % 9))); again(i + 1) }; else -> () }
+        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { ignore(q.join(i % 9, i * 7 % 9)); io.print_int(q.find(i % 9)); again(i + 1) }; else -> () }
     })
 }
 `,

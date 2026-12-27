@@ -46,7 +46,7 @@ func TestAnObjectAnswersAnother(t *testing.T) {
 		{"what is owed outside", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(n) }, WithGroup : fn(m) { h(n) } } }",
 			"slog.SetDefault(slog.New(h(12)))", []string{"!h's parameter n is declared in 0..9, and a call passes 12"}},
 		{"what it holds", "fn h(a ∈ Array(0..9)) (slog.Handler) { record { Enabled : fn(c, l) { if 0 < len(a) { a[0] == 1 } else { false } }, " + rest + "WithAttrs : fn(as) { h(a) }, WithGroup : fn(m) { h(a) } } }",
-			"var b := array { 1, 2 }; slog.SetDefault(slog.New(h(b))); b[0] := 5; ignore(io.print_int(b[0]))",
+			"var b := array { 1, 2 }; slog.SetDefault(slog.New(h(b))); b[0] := 5; io.print_int(b[0])",
 			[]string{"!a buffer is kept here as it was before a later store into it"}},
 		{"what may not be shared", "fn h(w ∈ bufio.Writer) (slog.Handler) { record { Enabled : fn(c, l) { true }, Handle : fn(c, r) { ignore(Writer.WriteString(w, \"x\")); result.'ok(()) }, WithAttrs : fn(as) { h(w) }, WithGroup : fn(m) { h(w) } } }",
 			"slog.SetDefault(slog.New(h(bufio.NewWriter(os.Stdout()))))", []string{"!its host may run two calls of it at once"}},

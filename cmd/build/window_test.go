@@ -345,7 +345,7 @@ use result
             'some(c) -> {
                 first = Text.bytes(c)
                 ignore(Tokens.Token(d))
-                if len(first) > 0 { ignore(io.print_int(first[0])) } else { () }
+                if len(first) > 0 { io.print_int(first[0]) } else { () }
             }
         }
     }

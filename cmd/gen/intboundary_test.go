@@ -70,7 +70,7 @@ func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	}
 	ir.PlantResultIntIsTheWord = false
 
-	const printed = "use io\n\nexport fn f(n ∈ 0..9) (Int) { io.print_int(n * 7) }\n" // a number not known: a constant's numeral is a constant
+	const printed = "use io\n\nexport fn f(n ∈ 0..9) () { io.print_int(n * 7) }\n" // a number not known: a constant's numeral is a constant
 	if code, err := onGo(t, printed); err != nil || !strings.Contains(code, "strconv.Itoa(") || strings.Contains(code, "big.") {
 		t.Fatalf("a word printed on Go: %v\n%s", err, code)
 	}

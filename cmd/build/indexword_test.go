@@ -12,7 +12,7 @@ export fn main() {
     loop i = 0, at = 90 {
         i > 3 -> ()
         else -> {
-            ignore(io.print_int(if at <= len(b) && 3 * i < len(b) - at { b[at + 3 * i] } else { 1000 + i }))
+            io.print_int(if at <= len(b) && 3 * i < len(b) - at { b[at + 3 * i] } else { 1000 + i })
             again(i + 1, if i == 2 { 2^63 - 1 } else { at + i })
         }
     }

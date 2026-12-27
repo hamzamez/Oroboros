@@ -26,7 +26,7 @@ set M = 'a(String) ∪ 'b(0..9)
 set In = 'go(M) ∪ 'stop
 fn keeper() () receive In {
     var q := map(4)
-    loop { receive { 'go(m) -> { if len(q) < 4 { q[1] := m }; ignore(io.print_int(case q[1] { 'some(x) -> case x { 'a(s) -> len(utf8_encode(s)); 'b(n) -> n }; 'none -> 0 - 1 })); again() }
+    loop { receive { 'go(m) -> { if len(q) < 4 { q[1] := m }; io.print_int(case q[1] { 'some(x) -> case x { 'a(s) -> len(utf8_encode(s)); 'b(n) -> n }; 'none -> 0 - 1 }); again() }
            'stop -> () } }
 }
 set End = 'gone ∪ 'tick
@@ -43,7 +43,7 @@ export fn main() () receive End { k = start(keeper()); watch(k, 'gone); send(k, 
 func TestAnAddressInTheOuterOfTwoTables(t *testing.T) {
 	const src = `use io
 set W = 'b(0..9) ∪ 'e
-fn w() () receive W { receive { 'b(n) -> ignore(io.print_int(n)); 'e -> () } }
+fn w() () receive W { receive { 'b(n) -> io.print_int(n); 'e -> () } }
 set End = 'gone ∪ 'tick
 export fn main() () receive End {
     var at := array { 'none : _ ∈ 0..3 }
@@ -66,7 +66,7 @@ func TestASetOfMessagesIsWhatItsArgumentsSay(t *testing.T) {
 N = 10
 set B = 'x(0..N - 1) ∪ 'y
 set A(T) = 'got(T) ∪ 'end
-fn w() () receive A(B) { receive { 'got(b) -> ignore(io.print_int(case b { 'x(n) -> n; 'y -> 77 })); 'end -> () } }
+fn w() () receive A(B) { receive { 'got(b) -> io.print_int(case b { 'x(n) -> n; 'y -> 77 }); 'end -> () } }
 set End = 'gone ∪ 'tick
 export fn main() () receive End { c = start(w()); watch(c, 'gone); send(c, 'got('x(4))) ; receive { 'gone -> (); 'tick -> () } }
 `
@@ -97,13 +97,13 @@ export fn main() () receive Said {
         ignore(start(client(s, self)))
         receive { 'said(n) -> again(i + 1, (t + n) % 1000); 'over -> t; 'died -> t }
     } }
-    ignore(io.print_int(total))
+    io.print_int(total)
     m = runtime.newMemStats()
     runtime.GC()
     runtime.ReadMemStats(m)
     io.print_line(if MemStats.HeapAlloc(m) < 4000000 { "small" } else { "large" })
     send(s, 'ask(self, 5))
-    receive { 'said(n) -> ignore(io.print_int(n)); 'over -> (); 'died -> () }
+    receive { 'said(n) -> io.print_int(n); 'over -> (); 'died -> () }
 }
 `
 	const told = `use io
@@ -121,7 +121,7 @@ export fn main() () receive Said {
     s = start(server())
     loop i = 0 { i >= 1000 -> (); else -> { ignore(start(client(s, self, i, i % 100 == 7))); receive { 'said(_) -> (); 'gone(_) -> () }; again(i + 1) } }
     send(s, 'stop)
-    ignore(io.print_int(loop n = 0, t = 0 { n >= 10 -> t; else -> receive { 'gone(k) -> again(n + 1, t + k); 'said(_) -> again(n, t) } }))
+    io.print_int(loop n = 0, t = 0 { n >= 10 -> t; else -> receive { 'gone(k) -> again(n + 1, t + k); 'said(_) -> again(n, t) } })
 }
 `
 	answersOn(t, src, "0 small 5", "go")

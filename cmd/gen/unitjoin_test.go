@@ -14,7 +14,7 @@ func TestAStatementsConditionalIsAJoin(t *testing.T) {
 		var b strings.Builder
 		b.WriteString("use io\nexport fn f(n ∈ 0..1000) (Int) {\n")
 		for i := 1; i <= n; i++ {
-			fmt.Fprintf(&b, "    if n > %d { ignore(io.print_int(%d)) } else { () }\n", i, i)
+			fmt.Fprintf(&b, "    if n > %d { io.print_int(%d) } else { () }\n", i, i)
 		}
 		b.WriteString("    n\n}\n")
 		return b.String()

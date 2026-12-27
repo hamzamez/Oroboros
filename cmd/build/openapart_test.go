@@ -18,10 +18,10 @@ fn f(n) {
     }
     s.x * s.x * 1000 + s.y * s.y + s.y
 }
-fn show(n ∈ 0..9) (Int) { io.print_int(f(n)) }
+fn show(n ∈ 0..9) () { io.print_int(f(n)) }
 export fn main() {
     var b := array { k : k ∈ 0..9 }
-    ignore(show(b[0] mod 10)); ignore(show(b[1] mod 10)); ignore(show(b[5] mod 10)); ignore(show(b[9] mod 10))
+    show(b[0] mod 10); show(b[1] mod 10); show(b[5] mod 10); show(b[9] mod 10)
 }
 `
 	// computed apart: f(0), f(1), f(5) and f(9)

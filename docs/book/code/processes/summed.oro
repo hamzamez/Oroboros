@@ -10,5 +10,5 @@ export fn main() () receive Int {
         k >= 2 -> s
         else -> { n = receive { n -> n }; again(k + 1, s + n) }
     }
-    ignore(io.print_int(sum))
+    io.print_int(sum)
 }

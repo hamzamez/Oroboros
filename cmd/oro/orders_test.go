@@ -73,7 +73,7 @@ export fn main() { ignore(start(p())); io.print_line("main") }
 		t.Errorf("%s: %q, then %q, and %q without it", seed, first, again, usual)
 	}
 	if out, code := oro(`fn p(to ∈ Address(0..9)) () receive 0..9 { receive { n -> send(to, n) } }
-export fn main() () receive 0..9 { x = start(p(self)); send(x, 4); receive { n -> ignore(io.print_int(n)) } }
+export fn main() () receive 0..9 { x = start(p(self)); send(x, 4); receive { n -> io.print_int(n) } }
 `, "-orders=10"); out != "p.oro: one answer in 10 orders\n" || code != 0 {
 		t.Errorf("a program of one answer: %q, %d", out, code)
 	}

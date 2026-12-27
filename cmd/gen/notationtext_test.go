@@ -15,7 +15,7 @@ func TestANotationSaysWhatItsGrammarExpected(t *testing.T) {
 	asked := func(text string) string {
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": "use grammar\nuse result\nuse io\ntext = grammar.peg {\n    skip <- [ ]*\n    rule sum <- number (\"+\" number)*\n    token number \"a number\" <- [0-9]+\n}\n" +
 			"pub notation sum(w ∈ String) {\n    src = utf8_encode(w)\n    (ok, ne, _) = grammar.parse(text, src)\n    if ok == 1 { result.'ok(ne) } else { result.'err(grammar.fault(text, src)) }\n}\n" +
-			"export fn main() { n = sum { " + text + " }; ignore(io.print_int(n)) }\n"})
+			"export fn main() { n = sum { " + text + " }; io.print_int(n) }\n"})
 		if err != nil {
 			return err.Error()
 		}

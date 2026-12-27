@@ -5,5 +5,5 @@ export fn main() () {
     var total := 0
     go.go(fn() { total := total + 1 })
     go.go(fn() { total := total + 1 })
-    ignore(io.print_int(total))
+    io.print_int(total)
 }

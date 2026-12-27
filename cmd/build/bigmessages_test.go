@@ -61,7 +61,7 @@ export fn main() () receive 0..9 {
     send(e, 'num(5))
     a = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_int(a))
+    io.print_int(a)
 }
 `, "1"},
 	{"what a process is begun with, and a total carried", `use io
@@ -134,7 +134,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_int(r))
+    io.print_int(r)
 }
 `, "687701"},
 	{"a loop begun with what the process is", `use io

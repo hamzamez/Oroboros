@@ -30,7 +30,7 @@ fn g(src ∈ Array(0..127), alt ∈ Array(0..127), n ∈ 1..9) (Int) where len(s
     io.print_line(t[3])
     if t[1] == fresh { r } else { r + 10 }
 }
-export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); z = alloc(array { 97 + k % 23 : k ∈ 0..63 }); x = loop j = 0, a = 0 { j >= 20 -> a; else -> again(j + 1, (a * 3 + g(s, z, j % 9 + 1)) % 1000007) }; ignore(io.print_int(x)) }
+export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); z = alloc(array { 97 + k % 23 : k ∈ 0..63 }); x = loop j = 0, a = 0 { j >= 20 -> a; else -> again(j + 1, (a * 3 + g(s, z, j % 9 + 1)) % 1000007) }; io.print_int(x) }
 `
 	want, err := runOn(t, src, "go")
 	if err != nil || !strings.Contains(want, "ABCDEFGH") {
@@ -82,7 +82,7 @@ fn f(src ∈ Array(0..127), q ∈ 0..9) (Int) where len(src) == 200 {
         if u[3] == u[1] { 1 } else { 2 } } } else { b[q % 3] := ascii(src, q, 3); 0 }
     if b[1] == "BCD" { r } else { r + 5 }
 }
-export fn main() () { s = alloc(array { 65 + k % 26 : k ∈ 0..199 }); loop q = 0 { q > 9 -> (); else -> { ignore(io.print_int(f(s, q))); again(q + 1) } } }
+export fn main() () { s = alloc(array { 65 + k % 26 : k ∈ 0..199 }); loop q = 0 { q > 9 -> (); else -> { io.print_int(f(s, q)); again(q + 1) } } }
 `
 	want, err := runOn(t, src, "go")
 	if got, e := runOn(t, src, "windows"); err != nil || e != nil || got != want || want != "5 0 5 5 5 5 7 7 6 6" {

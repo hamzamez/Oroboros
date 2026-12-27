@@ -18,7 +18,7 @@ fn worker(to ∈ Address(Int)) () receive Job {
 export fn main() () receive Int {
     w = start(worker(self))
     send(w, 'divide(4))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
     send(w, 'divide(0))
     send(w, 'divide(5))
     io.print_line("main goes on")

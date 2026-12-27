@@ -19,7 +19,7 @@ use next/ways
 use io
 N = 6
 fn next(s) { s * 48271 mod (2^31 - 1) }
-fn said(t) { loop k = 0 invariant 0 <= k { k >= len(t) -> (); else -> { ignore(io.print_int(t[k])); again(k + 1) } } }
+fn said(t) { loop k = 0 invariant 0 <= k { k >= len(t) -> (); else -> { io.print_int(t[k]); again(k + 1) } } }
 fn asked(w, s0) {
     var tail := array { 0 : _ ∈ 0..9 }
     var head := array { 0 : _ ∈ 0..9 }
@@ -44,7 +44,7 @@ fn stretches(s0) {
                 seen.add(a / 64 % 20, b / 64 % 1000)
                 from = c / 64 % 21
                 to = d / 64 % 21
-                if from <= to { ignore(io.print_int(seen.stretch(from, to))) }
+                if from <= to { io.print_int(seen.stretch(from, to)) }
                 again(i + 1, d)
             }
         }

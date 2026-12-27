@@ -26,7 +26,7 @@ export fn main() () receive ToMain {
     send(first, 'end)
     loop {
         receive {
-            'prime(p) -> { ignore(io.print_int(p)); again() }
+            'prime(p) -> { io.print_int(p); again() }
             'done     -> ()
         }
     }

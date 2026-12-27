@@ -83,7 +83,7 @@ fn word(n ∈ 0..999) (Int) { n }
 fn number(b ∈ Array(0..255)) (Int) {
     loop i = 0, n = 0 { i >= len(b) || i >= 3 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, ` + step + `) }
 }
-export fn main() () { ignore(io.print_int(word(number(utf8_encode(if time.unix() > 2^40 { "407" } else { "" }))))) }
+export fn main() () { io.print_int(word(number(utf8_encode(if time.unix() > 2^40 { "407" } else { "" })))) }
 `
 	}
 	steps := []string{"10 * n + (b[i] - 48)", "10 * n + b[i] - 48", "b[i] + n * 10 - 48", "b[i] - 48 + 8 * n + 2 * n", "n * 10 - 48 + b[i]"}

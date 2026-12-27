@@ -39,18 +39,18 @@ export fn main() {
         i < 3 -> {
             a = -9223372036854775807 + i
             b = 9223372036854775807 - i
-            ignore(io.print_int(cmp(a, b)))
-            ignore(io.print_int(cmp(b, a)))
-            ignore(io.print_int(cmp(a, a)))
-            ignore(io.print_int(sq(1099511627776 - i)))
-            ignore(io.print_int(q7(a)))
-            ignore(io.print_int(q7(b)))
-            ignore(io.print_int(m7(a, b)))
-            ignore(io.print_int(r7(a)))
+            io.print_int(cmp(a, b))
+            io.print_int(cmp(b, a))
+            io.print_int(cmp(a, a))
+            io.print_int(sq(1099511627776 - i))
+            io.print_int(q7(a))
+            io.print_int(q7(b))
+            io.print_int(m7(a, b))
+            io.print_int(r7(a))
             again(i + 1)
         }
         else -> ()
     }
-    ignore(io.print_int(tab(0)))
-    ignore(io.print_int(tab(9)))
+    io.print_int(tab(0))
+    io.print_int(tab(9))
 }

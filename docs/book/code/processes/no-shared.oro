@@ -6,5 +6,5 @@ export fn main() () {
     var b := array { 0, 0 }
     ignore(start(work(b)))
     ignore(start(work(b)))
-    ignore(io.print_int(b[0]))
+    io.print_int(b[0])
 }

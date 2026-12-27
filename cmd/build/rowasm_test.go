@@ -120,7 +120,7 @@ const rowSigned = "use io\n\n" +
 	"}\n"
 
 // rowPrinting is a row of naturals that prints at each digit, which no block may stand for.
-var rowPrinting = strings.NewReplacer("            o[i] := t", "            ignore(io.print_int(i))\n            o[i] := t", "-2^62..2^62", "0..2^62",
+var rowPrinting = strings.NewReplacer("            o[i] := t", "            io.print_int(i)\n            o[i] := t", "-2^62..2^62", "0..2^62",
 	"-5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12", "5, 4611686018427387904, 7, 1, 3, 4611686018427387903, 0, 1, 1, 12",
 	"(n - 1) * 4000000000000000000", "n * 2000000000000000000").Replace(rowSigned)
 

@@ -34,7 +34,7 @@ export fn main() {
         i >= len(av) -> ()
         else -> {
             src = utf8_encode(av[i])
-            ignore(io.print_int(if len(src) < 1000 { measure(src) } else { 0 - 1 }))
+            io.print_int(if len(src) < 1000 { measure(src) } else { 0 - 1 })
             again(i + 1)
         }
     }

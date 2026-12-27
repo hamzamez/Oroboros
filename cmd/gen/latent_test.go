@@ -11,8 +11,8 @@ import (
 // name bound to a λ, a function's answer, a pair's component, a parameter whose set is an arrow. Each program prints as many times as it says in its
 // source, whether or not what the calls answer is read.
 func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
-	const say = "fn(w) { ignore(io.print_int(w)) }"
-	const twice = "fn(w) { ignore(io.print_int(w)); w * 10 }"
+	const say = "fn(w) { io.print_int(w) }"
+	const twice = "fn(w) { io.print_int(w); w * 10 }"
 	const loop = "fn rep(f) () { loop a = 0 { a >= 3 -> (); else -> { f(a); again(a + 1) } } }\n"
 	main := func(b string) string { return "export fn main(m ∈ 0..9) (Int) { " + b + " }\n" }
 	progs := map[string]struct {
@@ -24,12 +24,12 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 		"an unread name":          {"fn rep(f) (Int) { y = f(1)\n 6 }\n" + main("rep("+twice+")"), 1},
 		"an ignored one":          {"fn rep(f) (Int) { ignore(f(1))\n 6 }\n" + main("rep("+twice+")"), 1},
 		"handed on":               {loop + "fn outer(f) () { rep(f); rep(f) }\n" + main("outer("+say+")\n 5"), 2},
-		"a definition's name":     {"fn out(w) () { ignore(io.print_int(w)) }\n" + loop + main("rep(out)\n 5"), 1},
+		"a definition's name":     {"fn out(w) () { io.print_int(w) }\n" + loop + main("rep(out)\n 5"), 1},
 		"a local λ":               {main("g = " + say + "\n g(1)\n g(2)\n 5"), 2},
-		"under an arrow":          {"fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }\n" + main("rep(fn(w) { ignore(io.print_int(w)); w })"), 2},
-		"with no argument":        {"fn rep(f) () { f(); f(); () }\n" + main("rep(fn() { ignore(io.print_int(5)) })\n 5"), 2},
+		"under an arrow":          {"fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }\n" + main("rep(fn(w) { io.print_int(w); w })"), 2},
+		"with no argument":        {"fn rep(f) () { f(); f(); () }\n" + main("rep(fn() { io.print_int(5) })\n 5"), 2},
 		"in a case's arm":         {"fn rep(m, f) () { case m { 1 -> { f(m); () }; _ -> () } }\n" + main("rep(m, "+say+")\n 5"), 1},
-		"what a call answers":     {"fn rep(f) () { h = f(1)\n h(2); () }\n" + main("rep(fn(a) { fn(b) { ignore(io.print_int(a + b)) } })\n 5"), 1},
+		"what a call answers":     {"fn rep(f) () { h = f(1)\n h(2); () }\n" + main("rep(fn(a) { fn(b) { io.print_int(a + b) } })\n 5"), 1},
 		"a pair's":                {"fn rep(p) () { (f, g) = p\n f(1); g(2); () }\n" + main("rep(("+say+", "+say+"))\n 5"), 2},
 		"composed":                {"fn comp(f, g) { fn(x) { f(g(x)) } }\n" + main("h = comp("+twice+", "+twice+")\n h(m)\n 3"), 2},
 		"read twice, made once":   {"fn two(f) { a = f(1)\n a + a }\n" + main("two("+twice+")"), 1},

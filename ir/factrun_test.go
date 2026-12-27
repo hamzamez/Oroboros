@@ -802,7 +802,7 @@ func TestAFactIsSoWhereTheRungReadsIt(t *testing.T) {
 		return
 	}
 	const quotient = `use io
-fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 }) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }
 `
 	from, runs := planted.Seed(t)%1e9, 0

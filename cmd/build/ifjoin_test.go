@@ -21,9 +21,9 @@ func TestAnIfInTheDoubleWordIsAJoin(t *testing.T) {
 		"        i < 3 -> {\n" +
 		"            a = 9223372036854775807 - i * 4611686018427387904\n" +
 		"            b = -9223372036854775807 + i * 9223372036854775807\n" +
-		"            ignore(io.print_int(g(a, b, 0)))\n" +
-		"            ignore(io.print_int(g(a, b, 1)))\n" +
-		"            ignore(io.print_int(g(a, b, 2)))\n" +
+		"            io.print_int(g(a, b, 0))\n" +
+		"            io.print_int(g(a, b, 1))\n" +
+		"            io.print_int(g(a, b, 2))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

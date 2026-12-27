@@ -21,8 +21,8 @@ func TestASignedQuotientReachingTheWordsEndIsTheTheorys(t *testing.T) {
 		"    loop i = 0 {\n" +
 		"        i < 3 -> {\n" +
 		"            a = -9223372036854775807 - 1 + i * 9223372036854775807\n" +
-		"            ignore(io.print_int(f(a)))\n" +
-		"            ignore(io.print_int(g(a)))\n" +
+		"            io.print_int(f(a))\n" +
+		"            io.print_int(g(a))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

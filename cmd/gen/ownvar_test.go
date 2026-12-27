@@ -18,12 +18,12 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 10 {
     (b, r) = {
         var c := array { 0 : i ∈ 0..9 }
         t = x + 1
-        ignore(io.print_int(t))
+        io.print_int(t)
         c[0] := t
         (c, t)
     }
     t = x + 200
-    ignore(io.print_int(t))
+    io.print_int(t)
     b[0] + r + p[t]
 }
 `, "< len(p) does not follow", nil},
@@ -32,7 +32,7 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 10 {
     (b, t) = {
         var c := array { 0 : i ∈ 0..9 }
         t = if x > 9 { 9 } else { x }
-        ignore(io.print_int(t))
+        io.print_int(t)
         c[0] := t
         (c, t + 200)
     }
@@ -42,7 +42,7 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 10 {
 		{"an arm's name and a name after the join", `use io
 use go/os
 export fn f(x ∈ 0..100) (Int) {
-    u = if x > 50 { t = x + 1; ignore(io.print_int(t)); ignore(io.print_int(t)); t } else { 7 }
+    u = if x > 50 { t = x + 1; io.print_int(t); io.print_int(t); t } else { 7 }
     t = os.Getpid()
     assert ∀ k ∈ 0..x : t > k
     u + (if t > 5 { 1 } else { 0 })
@@ -51,7 +51,7 @@ export fn f(x ∈ 0..100) (Int) {
 		{"a name of the value bound and the name it is bound to", `use io
 use go/os
 export fn f(x ∈ 0..100) (Int) {
-    t = if x > 50 { t = x + 1; ignore(io.print_int(t)); ignore(io.print_int(t)); os.Getpid() } else { os.Getpid() }
+    t = if x > 50 { t = x + 1; io.print_int(t); io.print_int(t); os.Getpid() } else { os.Getpid() }
     assert ∀ k ∈ 0..x : t > k
     if t > 5 { 1 } else { 0 }
 }
@@ -59,7 +59,7 @@ export fn f(x ∈ 0..100) (Int) {
 		{"a name of a loop's first value and the loop's variable", `use io
 use go/os
 export fn f(x ∈ 0..100) (Int) {
-    loop t = { t = x + 1; ignore(io.print_int(t)); ignore(io.print_int(t)); os.Getpid() }, i = 0 {
+    loop t = { t = x + 1; io.print_int(t); io.print_int(t); os.Getpid() }, i = 0 {
         i > 3 -> { assert ∀ k ∈ 0..x : t > k; t }
         else -> again(os.Getpid(), i + 1)
     }
@@ -80,7 +80,7 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 102 {
     (b, t) = {
         var c := array { 0 : i ∈ 0..9 }
         t = x + 1
-        ignore(io.print_int(t))
+        io.print_int(t)
         c[0] := t
         (c, t)
     }

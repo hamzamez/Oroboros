@@ -49,7 +49,7 @@ func TestABufferOfProductsWrittenInAnArm(t *testing.T) {
 		{"a buffer of records and a number above the word", `use io
 export fn f(n ∈ 0..9) (Int) {
     var qs := array { record { x : k, y : 2 * k } : k ∈ 0..9 }
-    ignore(io.print_int(n))
+    io.print_int(n)
     qs[n].x + qs[n].y
 }
 `, "3 9"},

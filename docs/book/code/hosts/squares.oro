@@ -8,7 +8,7 @@ export fn main() () {
     })
     loop {
         case go.receive(0..100)(c) {
-            'some(n) -> { ignore(io.print_int(n)); again() }
+            'some(n) -> { io.print_int(n); again() }
             'none    -> ()
         }
     }

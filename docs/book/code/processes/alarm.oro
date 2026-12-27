@@ -9,7 +9,7 @@ export fn main() () receive Msg {
     ignore(time.AfterFunc(60000000, fn() { send(me, 'closed) }))
     loop {
         receive {
-            'rang(n) -> { ignore(io.print_int(n)); again() }
+            'rang(n) -> { io.print_int(n); again() }
             'closed  -> io.print_line("closed")
         }
     }

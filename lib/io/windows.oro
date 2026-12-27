@@ -4,8 +4,8 @@
 // short program, as lib/win/print's are, which these reuse.
 //
 // A string is its UTF-8 bytes on this target, so it is written as it is; an
-// integer is win/print's render, its digits and a newline. `print` and
-// `print_int` answer their argument, `print_line` nothing (ADR 0297).
+// integer is win/print's render, its digits and a newline. What is said answers
+// nothing (ADR 0297).
 provides win32 io {
     use win/print
     use windows/fileapi
@@ -16,12 +16,11 @@ provides win32 io {
     pub fn print_line(s ∈ String) () { ignore(print.print_str(s)) }
 
     // the same without the newline: the bytes alone, at most one DWORD's count
-    pub fn print(s ∈ String) (String) {
+    pub fn print(s ∈ String) () {
         u = str.utf8(s)
         if len(u) <= 2^32 - 1 {
             case processenv.GetStdHandle(4294967285) { 'some(out) -> { (w, r) = fileapi.WriteFile(out, u); ignore(r) }; 'none -> () }
-        }
-        s
+        } else { () }
     }
 
     // PRINT_INT IS OVER ℤ (integers-boundary §3), and on this layer it is
@@ -29,8 +28,5 @@ provides win32 io {
     // one function the compiler keeps (ADR 0113), and above them `decimal`.
     // print_line(decimal(n)) is the same text, `decimal` of a word being
     // llvm/lang's render, a realization copied into every call.
-    pub fn print_int(n ∈ Int) (Int) {
-        ignore(print.print_int(n))
-        n
-    }
+    pub fn print_int(n ∈ Int) () { ignore(print.print_int(n)) }
 }

@@ -6,4 +6,4 @@ g = peg {
     rule a <- "x"
 }
 
-export fn main() () { ignore(io.print_int(7)) }
+export fn main() () { io.print_int(7) }

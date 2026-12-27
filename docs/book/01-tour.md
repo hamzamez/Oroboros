@@ -419,10 +419,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/mid.oro -->
 ```go
-func TourMain() int {
+func TourMain() {
     fmt.Println("6")
     fmt.Println("995")
-    return 995
+    return
 }
 ```
 
@@ -469,11 +469,11 @@ of that same limit.) Here the product is 10²⁰, exactly, on every host:
 
 <!-- gen go docs/book/code/tour/square.oro -->
 ```go
-func TourMain() *big.Int {
+func TourMain() {
     fmt.Println("144")
     v6 := (oroTourBig0.String())
     fmt.Println(v6)
-    return new(big.Int).Set(oroTourBig0)
+    return
 }
 
 func TourSquare(v0 *big.Int) *big.Int {
@@ -548,10 +548,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/grow.oro -->
 ```go
-func TourMain() *big.Int {
+func TourMain() {
     v13 := (oroTourBig0.String())
     fmt.Println(v13)
-    return new(big.Int).Set(oroTourBig0)
+    return
 }
 ```
 
@@ -768,11 +768,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/kept.oro -->
 ```go
-func TourMain() int {
+func TourMain() {
     fmt.Println("45")
     fmt.Println("4950")
     fmt.Println("10")
-    return 10
+    return
 }
 ```
 
@@ -783,19 +783,20 @@ function are the constant 10. Even the turning of 45 into the text `45` was done
 Go's `strconv.Itoa` makes the text first.)
 
 Windows has neither. There, `io.print_int` is a function written in this language, which turns an
-integer into digits and hands them to the system, and this program uses it three times:
+integer into digits and hands them to the system. Its work is the library `win/print`'s, whose name
+the emitted function has, and this program uses it three times:
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
 note: main: 1 of 1 integer operations bounded; 3 of 3 loop(s) proven terminating
 …
-define internal range(i64 10, 4951) i64 @"io.print_int#kept"(i64 range(i64 10, 4951) %v0) #0 {
+define void @tour_main() #0 {
 …
-define range(i64 10, 4951) i64 @tour_main() #0 {
+  %v2 = call i1 @"win/print.print_int#kept"(i64 45)
+  %v5 = call i1 @"win/print.print_int#kept"(i64 4950)
+  %v7 = call i1 @"win/print.print_int#kept"(i64 10)
 …
-  %v2 = call i64 @"io.print_int#kept"(i64 45)
-  %v5 = call i64 @"io.print_int#kept"(i64 4950)
-  %v7 = call i64 @"io.print_int#kept"(i64 10)
+define internal i1 @"win/print.print_int#kept"(i64 range(i64 10, 4951) %v0) #0 {
 …
 ```
 
@@ -930,11 +931,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/fact.oro -->
 ```go
-func TourMain() *big.Int {
+func TourMain() {
     fmt.Println("21")
     v8 := (oroTourBig0.String())
     fmt.Println(v8)
-    return new(big.Int).Set(oroTourBig0)
+    return
 }
 ```
 
@@ -1377,11 +1378,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/pick.oro -->
 ```go
-func TourMain() int {
+func TourMain() {
     fmt.Println("144")
     fmt.Println("0")
     fmt.Println("1200")
-    return 1200
+    return
 }
 ```
 
@@ -1582,11 +1583,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/records.oro -->
 ```go
-func TourMain() int {
+func TourMain() {
     fmt.Println("2")
     fmt.Println("1")
     fmt.Println("0")
-    return 0
+    return
 }
 ```
 
@@ -1813,10 +1814,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/year.oro -->
 ```go
-func NotationMain() int {
+func NotationMain() {
     fmt.Println("1994")
     fmt.Println("32")
-    return 32
+    return
 }
 ```
 

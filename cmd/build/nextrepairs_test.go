@@ -663,7 +663,7 @@ export fn main() {
             (s2, b) = some(s1, k + 7)
             u = rel.turned(b)
             n = case rel.compose(a, b) { 'some(t) -> len(t); 'none -> 99 }
-            ignore(io.print_int(n * 100 + len(u)))
+            io.print_int(n * 100 + len(u))
             again(k + 1, s2)
         }
     }

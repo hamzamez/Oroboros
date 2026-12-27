@@ -13,8 +13,8 @@ export fn main() () receive M {
     time.after(40, self, 'a)
     time.after(40, self, 'b)
     time.after(20, self, 'c)
-    receive { 'c -> ignore(io.print_int(if time.micros() - t >= 20000 { 1 } else { 0 })) }
-    receive { 'a -> ignore(io.print_int(if time.micros() - t >= 40000 { 2 } else { 0 })); 'b -> ignore(io.print_int(3)) }
+    receive { 'c -> io.print_int(if time.micros() - t >= 20000 { 1 } else { 0 }) }
+    receive { 'a -> io.print_int(if time.micros() - t >= 40000 { 2 } else { 0 }); 'b -> io.print_int(3) }
 }
 `
 	for _, target := range []string{"go", "browser", "windows"} {

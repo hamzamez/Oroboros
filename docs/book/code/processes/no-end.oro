@@ -17,5 +17,5 @@ fn walker(to ∈ Address(Int)) () receive ToWalker {
 export fn main() () receive Int {
     w = start(walker(self))
     send(w, 'walk(4))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }

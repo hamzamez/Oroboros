@@ -28,7 +28,7 @@ func TestARulesEffectHappensOnce(t *testing.T) {
 		{"var x := 0\n    t = array { { x := x + 1; x } : k ∈ 0..3 }\n    x", "4"},
 		{"var x := 0\n    t = alloc(array { { x := 5; k } : k ∈ 0..3 })\n    t[0] + x", "5"},
 		{"t = alloc(array { " + say + " : k ∈ 0..3 })\n    7", "0 1 2 3 7"},
-		{"t = array { io.print_int(k) : k ∈ 0..1 }\n    len(t)", "0 1 2"},
+		{"t = array { " + say + " : k ∈ 0..1 }\n    len(t)", "0 1 2"},
 		{"var x := 0\n    t = array { bump(x) : k ∈ 0..2 }\n    t[0] + t[1] + x * 2", "9"},
 		{"var x := 0\n    t = array { { io.print_int(k); x := x + 1; x } : k ∈ 0..1 }\n    t[0] + x * 2", "0 1 5"},
 		{"var x := 0\n    t = array { { x := x + 1; (k, x) } : k ∈ 0..n }\n    (a, b) = t[1]\n    a * 100 + b * 10 + x", "122"},

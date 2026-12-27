@@ -66,7 +66,7 @@ func TestAnObjectOwesItsHeaders(t *testing.T) {
 		{"a reader", turningReader, ""},
 		{"a byte that is none", with(turningReader, "p[i] := turned(p[i])", "p[i] := turned(p[i]) + 1"), "the function given as Reader's Read does not establish that what it leaves in the buffer it is lent is in Array(0..255)"},
 		{"past what it is lent", with(turningReader, "p[i] := turned(p[i])", "p[i + 1] := turned(p[i])"), "i + 1 < len("},
-		{"what the host may run twice at once", "use io\nuse go/net/http\nuse result\nexport fn main() {\n    var n := 0\n    r = http.NewRequest(\"POST\", \"http://localhost/\", record { Read : fn(p) { n := (n + 1) % 9; (0, result.'ok(())) } })\n    ignore(io.print_int(n))\n}",
+		{"what the host may run twice at once", "use io\nuse go/net/http\nuse result\nexport fn main() {\n    var n := 0\n    r = http.NewRequest(\"POST\", \"http://localhost/\", record { Read : fn(p) { n := (n + 1) % 9; (0, result.'ok(())) } })\n    io.print_int(n)\n}",
 			"a function given to a host that may run two calls of it at once"},
 	})
 	logicPlanted(t, &emit.PlantObjectOwesNothing, "a short write is taken", short, "")
@@ -128,7 +128,7 @@ export fn main() {
         Less : fn(i, j) { small[age[i]] < small[age[j]] },
         Swap : fn(i, j) { age[i] := 9; age[j] := 200 }
     }))
-    ignore(io.print_int(age[0])); ignore(io.print_int(age[3]))
+    io.print_int(age[0]); io.print_int(age[3])
 }
 `
 		cell = `use io
@@ -142,7 +142,7 @@ export fn main() {
         Less : fn(i, j) { seen := t[at]; i < j },
         Swap : fn(i, j) { at := 100 }
     }))
-    ignore(io.print_int(seen))
+    io.print_int(seen)
 }
 `
 	)
@@ -170,7 +170,7 @@ export fn main() {
         Less : fn(i, j) { if n == 1 { seen := t[i + 3] }; i < j },
         Swap : fn(i, j) { n := 1 }
     }))
-    ignore(io.print_int(seen))
+    io.print_int(seen)
 }
 `
 		counts = `use io
@@ -178,7 +178,7 @@ use go/sort
 export fn main() {
     var n := 4
     ignore(sort.Sort(record { Len : fn() { n := n - 1; n }, Less : fn(i, j) { i < j }, Swap : fn(i, j) { } }))
-    ignore(io.print_int(n))
+    io.print_int(n)
 }
 `
 	)
@@ -266,7 +266,7 @@ export fn main() {
         r = ring.New(3)
         var n := 0
         ignore(Ring.Do(r, fn(x) { n := (n + 1) % 9 }))
-        ignore(io.print_int(n))
+        io.print_int(n)
     })
     ignore(http.ListenAndServe("localhost:0", http.DefaultServeMux()))
 }

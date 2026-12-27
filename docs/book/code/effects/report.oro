@@ -1,5 +1,7 @@
 use io
 
+fn say(n) { io.print_int(n); n }
+
 export fn report(a ∈ 0..100, b ∈ 0..100) (Int) {
     io.print_line("adding")
     sum = a + b
@@ -10,11 +12,11 @@ export fn report(a ∈ 0..100, b ∈ 0..100) (Int) {
 
 export fn wasted(a ∈ 0..100, b ∈ 0..100) (Int) {
     product = a * b
-    shown = io.print_int(a)
+    shown = say(a)
     b
 }
 
 export fn shown_twice(a ∈ 0..100) (Int) {
-    n = io.print_int(a)
+    n = say(a)
     n + n
 }

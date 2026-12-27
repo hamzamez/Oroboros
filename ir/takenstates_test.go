@@ -24,7 +24,7 @@ func (g *takenText) say(f string, args ...any) { fmt.Fprintf(&g.b, f+"\n", args.
 const takenGives = `(ir 1
   (target windows)
   (stage P)
-  (ops const eq gt not call if loop yield branch break continue)
+  (ops const eq le gt not call if loop yield branch break continue)
   (func p-f (params (%0 (int 1 99))) (results int) (final)
     (region
       (val (%1 windows/windef.HWND) (call "#null:windows/windef:HWND" ))
@@ -34,6 +34,12 @@ const takenGives = `(ir 1
 // cond is a truth: of the clock, or of a flag.
 func (g *takenText) cond(flags []int) int {
 	k := g.new()
+	if g.rnd.Intn(4) == 0 { // of the parameter, which others compare too, one way round or the other
+		x, at := g.new(), 1+g.rnd.Intn(2)
+		g.say(`(val (%%%d (int %d %d)) (const %d))`, x, at, at, at)
+		g.say(`(val (%%%d bool) (%s %%0 %%%d))`, k, []string{"gt", "le"}[g.rnd.Intn(2)], x)
+		return k
+	}
 	if len(flags) == 0 || g.rnd.Intn(3) == 0 {
 		t, c := g.new(), k
 		g.say(`(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))`, t)
@@ -133,11 +139,11 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		t.Errorf("10 choices are walked in %d states, 40 in %d", a, b)
 	}
 	rnd := rand.New(rand.NewSource(planted.Seed(t)))
-	verdicts := map[bool]int{}
+	verdicts, endless := map[bool]int{}, 0
 	if !planted.Due(t) { // the other side of the comparison is the walk that forgets nothing
 		return
 	}
-	for range 400 {
+	for range 1200 {
 		g := &takenText{n: 2, rnd: rnd, left: 14}
 		g.b.WriteString(takenGives)
 		g.stmts(nil, 3)
@@ -148,19 +154,201 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		_, err := checkTaken(tg, readTaken(t, g.b.String()))
 		PlantTakenForgetsNothing = true
 		_, whole := checkTaken(tg, readTaken(t, g.b.String()))
-		PlantTakenForgetsNothing = false
+		PlantTakenForgetsNothing, PlantLoopsAllEnd = false, true
+		_, all := checkTaken(tg, readTaken(t, g.b.String()))
+		PlantLoopsAllEnd = false
+		if (all == nil) != (whole == nil) {
+			endless++
+		}
 		if (err == nil) != (whole == nil) {
 			t.Fatalf("forgetting says %v, and the whole walk %v:\n%s", err, whole, g.b.String())
 		}
 		verdicts[err == nil]++
 	}
-	if t.Logf("%d given up once on every path, %d not", verdicts[true], verdicts[false]); min(verdicts[true], verdicts[false]) < 10 {
+	if t.Logf("%d given up once on every path, %d not; %d told apart by a loop that may not end", verdicts[true], verdicts[false], endless); min(verdicts[true], verdicts[false]) < 10 {
 		t.Errorf("the draw is of one kind: %v", verdicts)
+	}
+	if endless == 0 {
+		t.Error("every loop taken for one that ends changes no verdict of the draw: whether that is asked is not seen")
 	}
 	PlantTakenForgetsNothing = true
 	a, b := states(6), states(9)
 	PlantTakenForgetsNothing = false
 	if b < 5*a {
 		t.Errorf("keeping every truth, 6 choices are walked in %d states and 9 in %d", a, b)
+	}
+}
+
+// takenRun runs a function of takenText at n, its clock the draw's: how often what it was given is given up, and whether it is read after. ends is false where the run was stopped in a loop.
+type takenRun struct {
+	val         map[V]int64
+	rnd         *rand.Rand
+	taken, left int
+	after       bool
+}
+
+type runEnd struct {
+	how Term
+	vs  []int64
+}
+
+func (r *takenRun) region(b *Region) (runEnd, bool) {
+	vals := func(vs []V) (out []int64) {
+		for _, v := range vs {
+			out = append(out, r.val[v])
+		}
+		return
+	}
+	for i := range b.Stmts {
+		s := &b.Stmts[i]
+		if r.left--; r.left < 0 {
+			return runEnd{}, false
+		}
+		a := vals(s.Args)
+		set := func(vs ...int64) {
+			for j, v := range s.Res {
+				r.val[v] = vs[j]
+			}
+		}
+		switch s.Op {
+		case OConst:
+			set(s.Lit.Int)
+		case OEq:
+			set(truth(a[0] == a[1]))
+		case OLe:
+			set(truth(a[0] <= a[1]))
+		case OGt:
+			set(truth(a[0] > a[1]))
+		case ONot:
+			set(1 - a[0])
+		case OCall:
+			switch {
+			case strings.HasSuffix(s.Name, "ReleaseDC"):
+				r.after = r.after || r.taken > 0
+				r.taken++
+			case strings.HasSuffix(s.Name, "WindowFromDC"):
+				r.after = r.after || r.taken > 0
+			}
+			set(int64(r.rnd.Intn(15)))
+		case OIf:
+			e, ok := r.region(s.Sub[1-a[0]])
+			if !ok {
+				return e, false
+			}
+			set(e.vs...)
+		case OLoop:
+			for at := a; ; {
+				for j, p := range s.Sub[0].Params {
+					r.val[p] = at[j]
+				}
+				e, ok := r.region(s.Sub[0])
+				if !ok {
+					return e, false
+				}
+				if at = e.vs; e.how == TBreak {
+					set(at...)
+					break
+				}
+			}
+		}
+	}
+	if b.T == TBranch {
+		return r.region([]*Region{b.Then, b.Else}[1-r.val[b.Cond]])
+	}
+	return runEnd{b.T, vals(b.Args)}, true
+}
+
+// WHAT IS ACCEPTED IS GIVEN UP ONCE IN EVERY RUN, and not read after: the walk beside a run of the same text, which knows nothing of propositions, of what a path forgets, or of loops that are seen to end.
+func TestWhatIsTakenIsTakenOnceInARun(t *testing.T) {
+	planted.Beside(t)
+	tg := llvmTarget(t)
+	rnd := rand.New(rand.NewSource(planted.Seed(t)))
+	accepted, asked := 0, 0
+	// wrong is a program that is accepted and a run of it that is not as the walk says
+	wrong := func(n int) string {
+		for range n {
+			g := &takenText{n: 2, rnd: rnd, left: 14}
+			g.b.WriteString(takenGives)
+			g.stmts(nil, 3)
+			if rnd.Intn(2) == 0 {
+				g.say(`(val (%%%d (int -2147483648 2147483647)) (call "#raw:windows/winuser:ReleaseDC" %%1 %%2))`, g.new())
+			}
+			g.b.WriteString("(yield %0))))\n")
+			f := readTaken(t, g.b.String())
+			if _, err := checkTaken(tg, f); err != nil {
+				continue
+			}
+			accepted++
+			for k := range 24 {
+				r := &takenRun{val: map[V]int64{f.Params[0]: int64(1 + k%4)}, rnd: rnd, left: 2000}
+				if _, ended := r.region(f.Body); r.after || ended && r.taken != 1 {
+					return fmt.Sprintf("given %d it is given up %d times, read after: %v\n%s", 1+k%4, r.taken, r.after, g.b.String())
+				} else if ended {
+					asked++
+				}
+			}
+		}
+		return ""
+	}
+	if w := wrong(1500); w != "" {
+		t.Error(w)
+	}
+	if t.Logf("%d programs accepted, %d runs of them to their end", accepted, asked); asked < 200 {
+		t.Error("too few runs came to an end")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, p := range []*bool{&PlantTakenIsKept, &PlantTakenIsRead, &PlantDenialsAgree} {
+		*p = true
+		w := wrong(3000)
+		*p = false
+		if w == "" {
+			t.Error("a fault of the walk is not seen by any run")
+		}
+	}
+}
+
+// WHAT IS HELD OVER CHOICES IS WALKED ONCE, where what they choose is a loop that is seen to end (raylib's wall 22): k conditions asked twice each, memory held over all of them, took 2^k steps.
+func TestWhatIsHeldOverChoicesIsWalkedOnce(t *testing.T) {
+	planted.Beside(t)
+	tg := llvmTarget(t)
+	states := func(k int) int {
+		var b strings.Builder
+		b.WriteString(takenGives)
+		n, conds := 3, []int{}
+		for range k {
+			fmt.Fprintf(&b, "(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))\n", n, n+1, n+2, n, n+1)
+			conds, n = append(conds, n+2), n+3
+		}
+		fmt.Fprintf(&b, "(val (%%%d (int 1 1)) (const 1))\n", n)
+		one := n
+		n++
+		for _, c := range append(conds, conds...) {
+			fmt.Fprintf(&b, `(val (%%%d (int 1 2)) (if %%%d (region
+				(val (%%%d (int 1 2)) (loop (init %%%d) (region (params (%%%d (int 1 2)))
+					(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))
+					(branch %%%d (region (break %%%d)) (region (continue %%%d))))))
+				(yield %%%d)) (region (yield %%%d))))`+"\n", n, c, n+1, one, n+2, n+3, n+4, n+5, n+3, n+4, n+5, n+2, n+2, n+1, one)
+			n += 6
+		}
+		fmt.Fprintf(&b, `(val (%%%d (int -2147483648 2147483647)) (call "#raw:windows/winuser:ReleaseDC" %%1 %%2))`+"\n(yield %%0))))\n", n)
+		asked, err := checkTaken(tg, readTaken(t, b.String()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return asked
+	}
+	if a, b := states(5), states(20); b > 5*a {
+		t.Errorf("5 choices are walked in %d states, 20 in %d", a, b)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantLoopsEndUnseen = true
+	a, b := states(5), states(8)
+	PlantLoopsEndUnseen = false
+	if b < 5*a {
+		t.Errorf("each loop one that may come to no end, 5 choices are walked in %d states and 8 in %d", a, b)
 	}
 }

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1012 planted faults, registered so that a memo can key on the active ones.
+// 1020 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -141,6 +141,7 @@ func init() {
 		"PlantClosedTableWritten":           &PlantClosedTableWritten,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
 		"PlantClosureWhole":                 &PlantClosureWhole,
+		"PlantCodomainTwoEnds":              &PlantCodomainTwoEnds,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantCoercionLate":                 &PlantCoercionLate,
 		"PlantColumnStoredElsewhere":        &PlantColumnStoredElsewhere,
@@ -189,6 +190,7 @@ func init() {
 		"PlantDecimalAtDoubleRounded":       &PlantDecimalAtDoubleRounded,
 		"PlantDecimalOneWord":               &PlantDecimalOneWord,
 		"PlantDemandShiftFree":              &PlantDemandShiftFree,
+		"PlantDenialsAgree":                 &PlantDenialsAgree,
 		"PlantDepsUnchecked":                &PlantDepsUnchecked,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalCallOpaque":           &PlantDiagonalCallOpaque,
@@ -410,6 +412,7 @@ func init() {
 		"PlantKeyNotMoved":                  &PlantKeyNotMoved,
 		"PlantKeyReadUnborrowed":            &PlantKeyReadUnborrowed,
 		"PlantKeyStrideLost":                &PlantKeyStrideLost,
+		"PlantKindAnswersPointer":           &PlantKindAnswersPointer,
 		"PlantKindsLeftToTheVerifier":       &PlantKindsLeftToTheVerifier,
 		"PlantKnownCompilersName":           &PlantKnownCompilersName,
 		"PlantKnownImplied":                 &PlantKnownImplied,
@@ -428,6 +431,7 @@ func init() {
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
 		"PlantLeavesByContinue":             &PlantLeavesByContinue,
+		"PlantLedToUnknown":                 &PlantLedToUnknown,
 		"PlantLeftInACellIsNew":             &PlantLeftInACellIsNew,
 		"PlantLeftLost":                     &PlantLeftLost,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
@@ -468,6 +472,8 @@ func init() {
 		"PlantLoopOfTwoWordsPassedOver":     &PlantLoopOfTwoWordsPassedOver,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
 		"PlantLoopUnplaced":                 &PlantLoopUnplaced,
+		"PlantLoopsAllEnd":                  &PlantLoopsAllEnd,
+		"PlantLoopsEndUnseen":               &PlantLoopsEndUnseen,
 		"PlantLowDigitRebuilt":              &PlantLowDigitRebuilt,
 		"PlantMadeAlikeIsOne":               &PlantMadeAlikeIsOne,
 		"PlantMadeIsGiven":                  &PlantMadeIsGiven,
@@ -741,6 +747,7 @@ func init() {
 		"PlantResidueRedecided":             &PlantResidueRedecided,
 		"PlantResidueRetracted":             &PlantResidueRetracted,
 		"PlantResultDemandDropped":          &PlantResultDemandDropped,
+		"PlantResultGoalKept":               &PlantResultGoalKept,
 		"PlantResultIntIsTheWord":           &PlantResultIntIsTheWord,
 		"PlantResultIntervalUnsaid":         &PlantResultIntervalUnsaid,
 		"PlantResultSetUnstated":            &PlantResultSetUnstated,
@@ -780,6 +787,7 @@ func init() {
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,
+		"PlantSaidAgainIsAnother":           &PlantSaidAgainIsAnother,
 		"PlantSaidNewPooled":                &PlantSaidNewPooled,
 		"PlantSameUnread":                   &PlantSameUnread,
 		"PlantSchemaTableUnseen":            &PlantSchemaTableUnseen,

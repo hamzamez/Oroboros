@@ -1108,7 +1108,7 @@ func (p *Program) arrows(name string) func() {
 		// ITS ANSWER IS IN THE ARROW'S SET, a fact as a host's declared result is: the ∀ of its codomain says so to the prover alone, and a table that keeps the
 		// answers, `b[i] := op(x, b[i])` with b ∈ Array(0..100), is asked it of the intervals. PlantArrowAnswerUnknown.
 		if ty := core.TypeTerm(res); owed && !PlantArrowAnswerUnknown {
-			if _, _, ranged := core.IntRangeBig(ty); ranged {
+			if lo, hi, ranged := core.RangeEnds(ty); ranged && (lo != nil && hi != nil || (lo != nil || hi != nil) && !ir.PlantCodomainTwoEnds) { // of one end too, as ℕ is
 				pr.Result = ty
 			}
 		}

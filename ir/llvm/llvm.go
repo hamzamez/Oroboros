@@ -355,35 +355,8 @@ func (p *printer) fresh(stem string) string { p.n++; return fmt.Sprintf(".%s%d",
 
 // llty is the LLVM type of a value of IR_P type t (llvm.md §3).
 func (p *printer) llty(t string) string {
-	switch {
-	case core.IsCell(t):
-		return "ptr" // a cell is its slot's address (ADR 0048, 0112)
-	case t == "bool":
-		return "i1"
-	case t == "string", ir.ElemOf(p.tg, t) != "":
-		return "ptr"
-	case strings.HasPrefix(t, "map "):
-		return "ptr" // the table of its cells (ADR 0120), a kept definition's declared result
-	}
-	if _, _, ok := core.IntRangeBig(t); ok || core.UnboundedRange(t) {
-		return "i64" // an integer held in the word, its range a fact
-	}
-	switch p.tg.ValueType(t) {
-	case "int":
-		return "i64"
-	case "bool":
-		return "i1"
-	case "f64":
-		return "double"
-	case "string":
-		return "ptr"
-	}
-	if ll := p.tg.KindRep(t); ll != "" { // `ptr` for `HWND__*`, and a number of C's that names a thing at its own width (ADR 0146 item 3, 0305)
+	if ll := ir.LLVMType(p.tg, t); ll != "" {
 		return ll
-	}
-	switch h := p.tg.HostType(t); h {
-	case "i64", "i1", "double", "ptr":
-		return h
 	}
 	p.fail("type %s has no LLVM type on target %s", t, p.tg.Name)
 	return "i64"

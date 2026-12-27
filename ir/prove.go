@@ -843,12 +843,18 @@ func (x *prover) codomain(f string, l presburger.Lin) []*presburger.Formula {
 	if !ok || !p.Pure || len(p.Results) > 1 {
 		return nil
 	}
-	lo, hi, ok := core.IntRange(p.Result)
-	if i := rangeIV(lo, hi); ok && !i.bot {
+	i, ok := saidIV(p.Result) // of a set with one end too: what a monoid of ℕ gives is at least 0
+	if PlantCodomainTwoEnds && ok && (i.nlo || i.phi) {
+		ok = false
+	}
+	if ok && !i.bot {
 		return boundsOf(i, l)
 	}
 	return nil
 }
+
+// PlantCodomainTwoEnds reads a codomain only where both its ends are numbers, as before (TestAResultsBoundIsAskedOfWhatTheLoopLeavesWith).
+var PlantCodomainTwoEnds bool
 
 // PlantSymbolNoCodomain leaves a host's function in a claim a symbol of congruence alone (TestAHostsFunctionInAClaimHasItsSet).
 var PlantSymbolNoCodomain bool

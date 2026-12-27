@@ -106,6 +106,7 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 	}
 	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}}
 	t.place(f.Body, loc{})
+	t.propositions()
 	for a, bs := range t.w.same {
 		for _, b := range bs {
 			if a != b {
@@ -342,7 +343,7 @@ func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, e
 		return true, fmt.Errorf("what one cell of the program's state has is put in another, and is then in two: take it out of the first, `:= 'none` (ADR 0292)")
 	case isNull(s.Name) && h.is[s.Args[0]]:
 		if h.none != 0 {
-			next.truth[s.Res[0]] = truth(h.none == isNone)
+			next.learn(t, s.Res[0], truth(h.none == isNone))
 		} else {
 			next.asks[s.Res[0]] = 1
 		}
@@ -378,13 +379,17 @@ type takenCtx struct {
 	from   map[V][]V            // a value to those it is, by a π, a loop or a join
 	when   emit.When            // the answers what is asked of was given under, and the name of the answer (emit/givenwhen.go)
 	answer V
-	asked  int             // how many states were walked
-	reads  *lastRead       // where each value is last read
-	decide map[V]bool      // the values that decide what becomes of what is being followed, nil where a cell is
-	alias  map[V]V         // a π to what it renames
-	owns   map[string]bool // the slot leaves it gives something to, or takes something out of
-	said   map[V]bool      // what the function says it gives, `ensure r ↦ _`
-	seen   map[string]bool // the states asked
+	asked  int                 // how many states were walked
+	reads  *lastRead           // where each value is last read
+	says   map[V]asProposition // what each comparison says, by the first that says it (takenprop.go)
+	often  map[V]int           // how many comparisons say what one does
+	uses   map[V]int           // how many times each value is read
+	ended  map[*Stmt]bool      // the loops seen to end
+	decide map[V]bool          // the values that decide what becomes of what is being followed, nil where a cell is
+	alias  map[V]V             // a π to what it renames
+	owns   map[string]bool     // the slot leaves it gives something to, or takes something out of
+	said   map[V]bool          // what the function says it gives, `ensure r ↦ _`
+	seen   map[string]bool     // the states asked
 	todo   []lockState
 	kind   string // the set of what was given
 	held   string // the table it holds, as the declaration names it
@@ -612,7 +617,7 @@ type lastRead struct {
 	last map[V]int
 }
 
-func readLast(f *Func) *lastRead {
+func readLast(f *Func, rep func(V) V) *lastRead {
 	l := &lastRead{at: map[loc]int{}, last: map[V]int{}}
 	def, n := map[V]int{}, 0
 	type round struct {
@@ -620,8 +625,12 @@ func readLast(f *Func) *lastRead {
 		of   []V
 	}
 	var in []*round
-	read := func(vs ...V) {
+	var read func(vs ...V)
+	read = func(vs ...V) {
 		for _, v := range vs {
+			if g := rep(v); g != v { // what is known of it is kept of the one it says again
+				read(g)
+			}
 			l.last[v] = max(l.last[v], n)
 			for _, r := range in {
 				if def[v] < r.from {
@@ -687,7 +696,7 @@ func (t *takenCtx) forget(h lockState) {
 		return
 	}
 	if t.reads == nil {
-		t.reads = readLast(t.f)
+		t.reads = readLast(t.f, t.rep)
 	}
 	n := t.reads.at[h.at]
 	dead := func(v V) bool { return t.reads.last[v] < n }
@@ -715,6 +724,11 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 			}
 		}
 	}
+	decides := func(vs ...V) {
+		for _, v := range vs {
+			mark(out, t.rep(v))
+		}
+	}
 	has := func(m map[V]bool, vs []V) bool { return slices.ContainsFunc(vs, func(v V) bool { return m[v] }) }
 	// give is a join: what was given flows down it, and what decides flows up
 	give := func(as, to []V) {
@@ -724,7 +738,7 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 					mark(near, to[i])
 				}
 				if out[to[i]] {
-					mark(out, a)
+					decides(a)
 				}
 			}
 		}
@@ -746,15 +760,18 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 					here = region(b, s.Res, nil, &in) || here
 				}
 				if here || has(out, s.Res) {
-					mark(out, s.Args[0])
-					mark(out, in...)
+					decides(s.Args[0])
+					decides(in...)
 				}
 			case OLoop:
 				var in []V
 				give(s.Args, s.Sub[0].Params)
-				region(s.Sub[0], s.Res, s.Sub[0].Params, &in)
-				here = true // it may come to no end, and what a walk knows of its truths says so: Weiser's slice alone keeps no such loop
-				mark(out, in...)
+				here = region(s.Sub[0], s.Res, s.Sub[0].Params, &in) || here
+				// it may come to no end, and what a walk knows of its truths says so: Weiser's slice alone keeps no such loop
+				here = here || !t.ends(s) && !PlantLoopsAllEnd
+				if here || has(out, s.Res) {
+					decides(in...)
+				}
 			default:
 				for _, b := range s.Sub {
 					var in []V
@@ -767,8 +784,8 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 						}
 					}
 				}
-				if has(out, s.Res) {
-					mark(out, s.Args...)
+				if slices.ContainsFunc(s.Res, func(v V) bool { return out[t.rep(v)] }) {
+					decides(s.Args...)
 				}
 			}
 			about = about || here
@@ -789,7 +806,7 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 		more = false
 		var in []V
 		region(t.f.Body, nil, nil, &in)
-		mark(out, in...)
+		decides(in...)
 	}
 	return out
 }
@@ -805,6 +822,7 @@ func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
 	if t.when != nil && !PlantGivenAlways {
 		h.answers[t.answer] = true
 	}
+	t.ledTo(&h)
 	t.ask(h)
 	return t.walk()
 }
@@ -910,8 +928,8 @@ func (t *takenCtx) step(h lockState) error {
 			if b, ok := h.asks[p.Of]; ok {
 				h.asks[p.V] = b
 			}
-			if b, ok := h.truth[p.Of]; ok {
-				h.truth[p.V] = b
+			if b, ok := h.truthOf(t, p.Of); ok {
+				h.learn(t, p.V, b)
 			}
 		}
 	}
@@ -953,33 +971,33 @@ func (t *takenCtx) step(h lockState) error {
 			next.truth[s.Res[0]] = s.Lit.Int
 		}
 	case OEq, ONe:
-		if a, ok := h.truth[s.Args[0]]; ok {
-			if b, ok := h.truth[s.Args[1]]; ok {
-				next.truth[s.Res[0]] = truth((a == b) == (s.Op == OEq))
+		if a, ok := h.truthOf(t, s.Args[0]); ok {
+			if b, ok := h.truthOf(t, s.Args[1]); ok {
+				next.learn(t, s.Res[0], truth((a == b) == (s.Op == OEq)))
 			}
 		}
 		for k := range 2 {
 			if a, ok := h.asks[s.Args[k]]; ok {
-				if b, ok := h.truth[s.Args[1-k]]; ok && (b == 0 || b == 1) {
+				if b, ok := h.truthOf(t, s.Args[1-k]); ok && (b == 0 || b == 1) {
 					next.asks[s.Res[0]] = truth((a == b) == (s.Op == OEq))
 				}
 			}
 		}
 	case ONot:
-		if b, ok := h.truth[s.Args[0]]; ok {
-			next.truth[s.Res[0]] = 1 - b
+		if b, ok := h.truthOf(t, s.Args[0]); ok {
+			next.learn(t, s.Res[0], 1-b)
 		}
 		if b, ok := h.asks[s.Args[0]]; ok {
 			next.asks[s.Res[0]] = 1 - b
 		}
 	case OIf:
-		b, sure := h.truth[s.Args[0]]
+		b, sure := h.truthOf(t, s.Args[0])
 		for k, sub := range s.Sub {
 			if sure && b != truth(k == 0) {
 				continue
 			}
 			arm := h.copy()
-			arm.chosen(s.Args[0], truth(k == 0))
+			arm.chosen(t, s.Args[0], truth(k == 0))
 			arm.at = loc{sub, 0}
 			t.ask(arm)
 		}
@@ -987,17 +1005,17 @@ func (t *takenCtx) step(h lockState) error {
 	case OLoop:
 		in := h.copy()
 		for j, a := range s.Args {
-			in.flow(h, a, s.Sub[0].Params[j])
+			in.flow(t, h, a, s.Sub[0].Params[j])
 		}
 		in.at = loc{s.Sub[0], 0}
 		t.ask(in)
 		return nil
 	case OThe:
-		next.flow(h, s.Args[0], s.Res[0])
+		next.flow(t, h, s.Args[0], s.Res[0])
 	case OCall:
 		p, _ := t.tg.Prims.Get(s.Name)
 		if isNull(s.Name) && h.is[s.Args[0]] {
-			next.truth[s.Res[0]] = 0 // where it is the niche nothing was given, and the path owes nothing
+			next.learn(t, s.Res[0], 0) // where it is the niche nothing was given, and the path owes nothing
 			break
 		}
 		if l, op := leafAt(s); op == "set" && h.is[leafValue(s)] {
@@ -1116,8 +1134,8 @@ func (t *takenCtx) makes(s *Stmt, h lockState, next *lockState) {
 }
 
 // chosen says a truth's value on this path.
-func (h *lockState) chosen(c V, b int64) {
-	h.truth[c] = b
+func (h *lockState) chosen(t *takenCtx, c V, b int64) {
+	h.learn(t, c, b)
 	if a, ok := h.asks[c]; ok && h.leaf != "" {
 		h.none = isSome
 		if a == b {
@@ -1190,7 +1208,7 @@ func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
 }
 
 // flow says b is a, on from here.
-func (h *lockState) flow(from lockState, a, b V) {
+func (h *lockState) flow(t *takenCtx, from lockState, a, b V) {
 	delete(h.out, b)
 	delete(h.stale, b)
 	delete(h.asks, b)
@@ -1216,8 +1234,8 @@ func (h *lockState) flow(from lockState, a, b V) {
 	if from.part[a] {
 		h.part[b] = true
 	}
-	if v, ok := from.truth[a]; ok {
-		h.truth[b] = v
+	if v, ok := from.truthOf(t, a); ok {
+		h.learn(t, b, v)
 	}
 }
 
@@ -1253,13 +1271,13 @@ func (t *takenCtx) leave(h lockState) error {
 		}
 		return t.kept(h)
 	case TBranch:
-		b, sure := h.truth[r.Cond]
+		b, sure := h.truthOf(t, r.Cond)
 		for k, sub := range []*Region{r.Then, r.Else} {
 			if sure && b != truth(k == 0) {
 				continue
 			}
 			arm := h.copy()
-			arm.chosen(r.Cond, truth(k == 0))
+			arm.chosen(t, r.Cond, truth(k == 0))
 			arm.at = loc{sub, 0}
 			t.ask(arm)
 		}
@@ -1302,7 +1320,7 @@ func (t *takenCtx) leave(h lockState) error {
 	}
 	for j, a := range r.Args {
 		if j < len(to) {
-			next.flow(h, a, to[j])
+			next.flow(t, h, a, to[j])
 		}
 	}
 	if next.leaf == "" && len(next.is) == 0 && next.taken == "" {

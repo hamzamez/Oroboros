@@ -245,7 +245,7 @@ type move struct {
 }
 
 // candidates are the loop's, from how its variables move, what its arms ask and what is claimed in it.
-func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
+func (x *prover) candidates(s *Stmt, goals, exits []presburger.Lin) []*cand {
 	var out []*cand
 	seen := map[string]bool{}
 	own := x.state(s, s.Args)
@@ -438,8 +438,73 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 			}
 		}
 	}
+	for _, g := range exits { // last, so that none of the others is crowded out
+		add(g, false)
+	}
 	return out
 }
+
+// joinGoals are the claims' bounds carried back over every join: a bound of what a choice or a loop made is one of what each way out of it hands over, and a bound of a loop's variable one of what each next round gives it (the weakest precondition
+// of a join, a conjunction of its ways in). There it is of the variables of the loops inside, and a candidate of theirs. In
+//
+//	loop k = 0, b = base + 1 { k == rows -> b; else -> again(k + 1, loop i = 0, a = b { i == len(t) -> a; … base + t[i] … }) }
+//
+// `r >= base` asks b ≥ base of the outer loop, that asks the inner one's result, and that a ≥ base, which nothing in either loop compares.
+func (x *prover) joinGoals(goals []presburger.Lin) []presburger.Lin {
+	if PlantResultGoalKept || len(goals) == 0 {
+		return nil
+	}
+	ways := map[string][]presburger.Lin{}
+	join := func(vs []V, outs [][]V) {
+		for k, v := range vs {
+			if !isZ(x.f.Types[v]) {
+				continue
+			}
+			ts := x.lin(v).Terms()
+			if len(ts) != 1 || ts[0].C.Big().Cmp(big.NewInt(1)) != 0 || x.lin(v).Len() != 1 || presburger.KOf(x.lin(v)).Sign() != 0 {
+				continue // it is known by what it is made of
+			}
+			for _, o := range outs {
+				ways[ts[0].X] = append(ways[ts[0].X], x.lin(o[k]))
+			}
+		}
+	}
+	x.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; s.Op {
+			case OLoop:
+				join(s.Res, exitsOf(s.Sub[0], TBreak))
+				join(s.Sub[0].Params, exitsOf(s.Sub[0], TContinue))
+			case OIf:
+				join(s.Res, append(exitsOf(s.Sub[0], TYield), exitsOf(s.Sub[1], TYield)...))
+			}
+		}
+	})
+	var out []presburger.Lin
+	seen := map[string]bool{}
+	all := append([]presburger.Lin{}, goals...)
+	for _, g := range goals {
+		seen[g.String()] = true
+	}
+	for i := 0; i < len(all) && len(out) < mostJoinGoals; i++ {
+		for _, t := range all[i].Terms() {
+			for _, to := range ways[t.X] {
+				l := all[i].Without(t.X).Plus(to, t.C)
+				if k := l.String(); !seen[k] && l.Len() > 0 && l.Len() < 6 {
+					seen[k] = true
+					out, all = append(out, l), append(all, l)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// mostJoinGoals bounds the bounds carried back.
+const mostJoinGoals = 32
+
+// PlantResultGoalKept leaves a claim's bound at the result it is of, as before (TestAResultsBoundIsAskedOfWhatTheLoopLeavesWith).
+var PlantResultGoalKept bool
 
 // PlantRemainderUnproposed proposes no bound of a variable that is given a remainder (TestADigitOfALongDivisionIsADigit).
 var PlantRemainderUnproposed bool
@@ -727,9 +792,10 @@ func (x *prover) houdini(open []*Stmt) {
 	})
 	x.tabs = map[V][]*cand{}
 	var tabs []*cand
+	exits := x.joinGoals(goals)
 	root := bufRoots(x.f)
 	for _, s := range loops {
-		x.inv[s] = x.ofResting(s, append(x.candidates(s, goals), x.claimed(s, open)...))
+		x.inv[s] = x.ofResting(s, append(x.candidates(s, goals, exits), x.claimed(s, open)...))
 	}
 	for round := 0; round < 3; round++ {
 		had := map[string]bool{}

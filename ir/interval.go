@@ -1189,22 +1189,31 @@ func (a *intervals) rangeOf(ty string) iv {
 	// A RANGE'S ENDS, an infinite one included: `Nat` is [0, +∞], which ⊤ lost,
 	// so a parameter in ℕ began knowing nothing of its sign
 	// (resultclaim-2026-11-02). An end past E is the infinity on its side.
-	if lo, hi, ok := core.RangeEnds(ty); ok {
-		out := iv{nlo: lo == nil, phi: hi == nil}
-		if lo != nil {
-			l, okl := fromBig(lo)
-			out.lo, out.nlo = l, !okl
-		}
-		if hi != nil {
-			h, okh := fromBig(hi)
-			out.hi, out.phi = h, !okh
-		}
-		return out.norm()
+	if i, ok := saidIV(ty); ok {
+		return i
 	}
 	if a.tg.ValueType(ty) == core.U64Type {
 		return ivU
 	}
 	return ivTop
+}
+
+// saidIV is the interval of a range as a type spells it, `int LO HI`, either end of which may be infinite.
+func saidIV(ty string) (iv, bool) {
+	lo, hi, ok := core.RangeEnds(ty)
+	if !ok {
+		return ivTop, false
+	}
+	out := iv{nlo: lo == nil, phi: hi == nil}
+	if lo != nil {
+		l, okl := fromBig(lo)
+		out.lo, out.nlo = l, !okl
+	}
+	if hi != nil {
+		h, okh := fromBig(hi)
+		out.hi, out.phi = h, !okh
+	}
+	return out.norm(), true
 }
 
 func (a *intervals) facts(vs []V) []fact {

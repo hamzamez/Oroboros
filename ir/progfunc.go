@@ -419,16 +419,18 @@ func llvmType(t string) string {
 	return "ptr"
 }
 
-// llvmTypeOn is a result's LLVM type as ir/llvm's printer has it (llty): an integer of the word or the unsigned word i64, a double,
-// a host's scalar, and every other a pointer.
-func llvmTypeOn(tg *emit.Target, t string) string {
+// LLVMType is the LLVM type of a value of type t (llvm.md §3), "" where it has none: one answer for the printer, which defines a function and calls it, and for the declaration a call of it is
+// written from. Two gave a struct's number that names a thing as `ptr` in the call and `i32` in what read it (raylib's wall 20).
+func LLVMType(tg *emit.Target, t string) string {
 	switch {
-	case core.IsCell(t), t == "string", ElemOf(tg, t) != "", strings.HasPrefix(t, "map "):
+	case core.IsCell(t): // its slot's address (ADR 0048, 0112)
 		return "ptr"
 	case t == "bool":
 		return "i1"
+	case t == "string", ElemOf(tg, t) != "", strings.HasPrefix(t, "map "): // a map is the table of its cells (ADR 0120)
+		return "ptr"
 	}
-	if _, _, ok := core.IntRangeBig(t); ok || core.UnboundedRange(t) {
+	if _, _, ok := core.IntRangeBig(t); ok || core.UnboundedRange(t) { // held in the word, its range a fact
 		return "i64"
 	}
 	switch tg.ValueType(t) {
@@ -438,10 +440,26 @@ func llvmTypeOn(tg *emit.Target, t string) string {
 		return "i1"
 	case "f64":
 		return "double"
+	case "string":
+		return "ptr"
+	}
+	if ll := tg.KindRep(t); ll != "" && !PlantKindAnswersPointer { // `ptr` for `HWND__*`, and a number of C's that names a thing at its own width (ADR 0146 item 3, 0305)
+		return ll
 	}
 	switch h := tg.HostType(t); h {
-	case "i64", "i1", "double":
+	case "i64", "i1", "double", "ptr":
 		return h
+	}
+	return ""
+}
+
+// PlantKindAnswersPointer has a value of a kind a pointer whatever its declaration says (TestAFunctionAnswersANumberThatNamesAThing).
+var PlantKindAnswersPointer bool
+
+// llvmTypeOn is a result's LLVM type: a value with none of its own is a pointer.
+func llvmTypeOn(tg *emit.Target, t string) string {
+	if ll := LLVMType(tg, t); ll != "" {
+		return ll
 	}
 	return llvmType(t)
 }

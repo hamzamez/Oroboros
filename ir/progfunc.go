@@ -780,9 +780,19 @@ var PlantNarrowNumeral bool
 type CallSetError struct {
 	Callee string // the program function's name, nat.f
 	Msg    string
+	Arg    int    // which argument
+	Set    string // the least set it is in, where that is an interval of the word
 }
 
 func (e *CallSetError) Error() string { return e.Msg }
+
+// wordSet is the set of what lies in v, a table's elements after `array `, and "" of what is not known to be of the word.
+func wordSet(tg *emit.Target, v iv, of string) string {
+	if v.bot || !v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
+		return ""
+	}
+	return of + setOfFact(tg, "int", fact{v: v})
+}
 
 // instance is the K(ℕ*) instance a program function realizes.
 // instance is the instance a failing call names, a token variant's being its
@@ -815,7 +825,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 				// A SCALAR's fact in its parameter's range
 				if lo, hi, ok := setEndsExact(tg, p.Args[j]); ok {
 					if !x.v.within(lo, hi) {
-						err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is %s, not inside its parameter's %v..%v "+
+						err = &CallSetError{Callee: s.Name, Arg: j, Set: wordSet(tg, x.v, ""), Msg: fmt.Sprintf("argument %d of %s is %s, not inside its parameter's %v..%v "+
 							"(ADR 0101: a program function is decided under its parameters' sets)", j+1, s.Name, termShow(x.v), lo, hi)}
 						return
 					}
@@ -832,7 +842,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 				// class's to refuse (final.go's fix)
 				if at := unbuffer(f.Types[a]); ElemOf(tg, at) != "" && ElemOf(tg, unbuffer(p.Args[j])) != "" &&
 					ElemBytes(tg, at) < ElemBytes(tg, unbuffer(p.Args[j])) && !PlantWidthAtKeptCall {
-					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is held %d bytes an element and its parameter %d "+
+					err = &CallSetError{Callee: s.Name, Arg: j, Msg: fmt.Sprintf("argument %d of %s is held %d bytes an element and its parameter %d "+
 						"(ADR 0187: a program function reads its tables at its parameters' widths)", j+1, s.Name,
 						ElemBytes(tg, at), ElemBytes(tg, unbuffer(p.Args[j])))}
 					return
@@ -848,7 +858,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 					if !x.hasEl {
 						els = "have no fact"
 					}
-					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is a table whose elements %s, not inside its parameter's %v..%v "+
+					err = &CallSetError{Callee: s.Name, Arg: j, Set: wordSet(tg, x.el, "array "), Msg: fmt.Sprintf("argument %d of %s is a table whose elements %s, not inside its parameter's %v..%v "+
 						"(ADR 0101: a program function is decided under its parameters' sets)", j+1, s.Name, els, lo, hi)}
 					return
 				}

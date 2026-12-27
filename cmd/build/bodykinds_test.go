@@ -388,3 +388,35 @@ func TestACallOfConstantsIsAValue(t *testing.T) {
 		t.Error("PlantConstantCallClosed: known is its value all the same")
 	}
 }
+
+// A NUMBER IS ONE HOWEVER IT IS HELD: past the words Windows holds it in a table of digits, and a body asked for a number was said to be given a table, so the whole program went back to being compiled the other way.
+func TestANumberOfDigitsIsANumber(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn vary(n ∈ 0..2^23, sum ∈ 0..2^40, squares ∈ 0..2^60) (Nat) where n > 0 && sum * sum <= n * squares { n * squares - sum * sum }
+fn half(n ∈ Nat) (r ∈ Nat) { loop r = n, k = 0 { r < 100 || k > 90 -> r; else -> again(r / 2, k + 1) } }
+fn said(n ∈ 0..2^23, q ∈ 0..2^60) () where n > 0 && n <= q { io.print_int(half(vary(n, n, q))) }
+export fn main() {
+    k = if time.unix() < 0 { 2 } else { 8 }
+    said(k, 2^50 + k)
+    said(k * 1000000, 2^60 - k)
+}
+`
+	fell := func() int {
+		was := eval.Bodies.Fell.Get()
+		answersOn(t, src, "64 61", "windows")
+		return eval.Bodies.Fell.Get() - was
+	}
+	if n := fell(); n != 0 {
+		t.Error("the program does not stand with its bodies apart")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantDigitsAreATable = true
+	defer func() { eval.PlantDigitsAreATable = false }()
+	if fell() == 0 {
+		t.Error("PlantDigitsAreATable: the program stands")
+	}
+}

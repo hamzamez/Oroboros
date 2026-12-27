@@ -129,3 +129,43 @@ export fn main() () {
 		t.Error("PlantNoLengthIsAny: the product is still in the word")
 	}
 }
+
+// A BODY IS ASKED OF WHAT ITS CALLER IS DECIDED TO GIVE, which may be more than its caller as staged was found to: `at` is no further than 96 while `at + 12 <= len(f)` stands beside it, and once decided is as far as a step goes.
+func TestABodyIsAskedOfWhatItsCallerIsDecidedToGive(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn u32(b ∈ Array(0..255), i ∈ Nat) (0..2^32-1) where i + 4 <= len(b) { b[i] + 256 * b[i + 1] + 65536 * b[i + 2] + 16777216 * b[i + 3] }
+fn walked(f ∈ Array(0..255)) (Nat) {
+    loop at = 0, n = 0 invariant 0 <= at && 0 <= n && n <= at {
+        at + 12 > len(f) -> n
+        else -> {
+            next = u32(f, at)
+            again(if next == 0 { (at / 64 + 1) * 64 } else { at + next }, n + if u32(f, at + 4) == 7 { 1 } else { 0 })
+        }
+    }
+}
+export fn main() () {
+    k = if time.unix() < 0 { 2 } else { 8 }
+    var f := array { 0 : _ ∈ 0..12 * k + 11 }
+    loop i = 0 invariant 0 <= i && len(f) == 12 * k + 12 { i > k -> (); else -> { f[12 * i] := 12; f[12 * i + 4] := 7; again(i + 1) } }
+    io.print_int(walked(alloc(f)))
+}
+`
+	opened := func() int {
+		was := eval.Bodies.Fell.Get() + eval.Bodies.Opened.Get()
+		answersOn(t, src, "9", "go")
+		return eval.Bodies.Fell.Get() + eval.Bodies.Opened.Get() - was
+	}
+	if n := opened(); n != 0 {
+		t.Errorf("%d bodies opened, where each stands of all it is given", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantGivenMoreOpens = true
+	defer func() { eval.PlantGivenMoreOpens = false }()
+	if opened() == 0 {
+		t.Error("PlantGivenMoreOpens: no body is opened")
+	}
+}

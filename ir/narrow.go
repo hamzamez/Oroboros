@@ -14,8 +14,8 @@ import (
 // PlantVariablesSliceUnread searches every variable of every loop `sliced` takes at once, as before (TestAClaimsVariablesAreSought).
 var PlantVariablesSliceUnread bool
 
-// resting is the values open rests on, and the loops they are variables of.
-func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
+// resting is the values open rests on, and the loops they are variables of: the nearest first, and no more of them once there are `most` loops, where it says there are others.
+func (x *prover) resting(open []*Stmt, most int) (map[V]bool, map[*Stmt]bool, bool) {
 	type at struct {
 		s *Stmt
 		j int
@@ -111,8 +111,11 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 		}
 	}
 	for len(work) > 0 {
-		v := work[len(work)-1]
-		work = work[:len(work)-1]
+		if most > 0 && len(need) >= most {
+			return vars, need, true
+		}
+		v := work[0] // the one met first, so that what is near is reached before what is far
+		work = work[1:]
 		for _, n := range said[v] {
 			if !seenOf[n] {
 				seenOf[n] = true
@@ -171,8 +174,43 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 			}
 		}
 	}
-	return vars, need
+	return vars, need, false
 }
+
+// partsOf is the open claims by their conjuncts, those that do not follow already: a conjunction is what its parts are, and what one of them wants searched is no matter of the others'. A part is a claim of its
+// own at the same place; of is the one it is of.
+func (x *prover) partsOf(open []*Stmt) (parts []*Stmt, of map[*Stmt]*Stmt) {
+	of = map[*Stmt]*Stmt{}
+	for _, s := range open {
+		at := x.claimAt[s]
+		cs := conjunctsOf(s.Claim.P)
+		if len(cs) == 1 || PlantConjunctsTogether {
+			parts, of[s] = append(parts, s), s
+			continue
+		}
+		for _, c := range cs {
+			if x.prove(at.r, at.at, c, s.Args) > 0 {
+				continue
+			}
+			claim, part := *s.Claim, *s
+			claim.P, part.Claim = c, &claim
+			x.claimAt[&part] = at
+			parts, of[&part] = append(parts, &part), s
+		}
+	}
+	return parts, of
+}
+
+// PlantConjunctsTogether seeks a claim whole, as before (TestTheNearestLoopsAreSearchedFirst).
+var PlantConjunctsTogether bool
+
+// NEAREST FIRST. What makes a fact of a table true is, nearly always, the loops that write it; but a value rests on the conditions on its way, those on their values, and so on, and in a `main` with ninety loops inlined
+// that is all of them: 119 loops and 17,000 questions for three facts of one hash table (nearfirst-2026-12-27). A search is sound whatever loops it is of, for what it keeps is inductive by itself. So it is of the
+// nearest first, and of four times as many where a claim is open still: iterative deepening (Korf 1985), whose failures cost a third of the last search at most, where a search's cost is the loops'.
+const nearLoops = 8
+
+// PlantAllLoopsAtOnce searches every loop the claims rest on at the first, as before (TestTheNearestLoopsAreSearchedFirst).
+var PlantAllLoopsAtOnce bool
 
 // argumentsOf is the values a formula names, and the tables it names the length of alone.
 func argumentsOf(p *Prop, as []V) (args, lens []V) {

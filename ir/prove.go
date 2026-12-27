@@ -3585,27 +3585,32 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			x.quick = false
 		}
 		if !PlantVariablesSliceUnread { // by the variables the claims rest on first, and what is left by all there are
-			x.rests, x.restLoops = x.resting(sought)
-			x.search(sought)
-			if !fits(func() { x.frames(sought) }) {
-				x.quick = false
-			}
-			x.rests = nil
-			left := sought[:0:0]
-			for _, s := range sought {
-				at := x.claimAt[s]
-				x.final = true
-				ok := x.holds(at.r, at.at, s.Claim.P, s.Args)
-				x.final = false
-				if ok {
-					x.Stats.Invariant++
-					x.Stats.Open--
-					open = slices.DeleteFunc(open, func(o *Stmt) bool { return o == s })
-				} else {
-					left = append(left, s)
+			parts, of := x.partsOf(sought)
+			for most, more := nearLoops, true; more && len(parts) > 0; most *= 4 {
+				if PlantAllLoopsAtOnce {
+					most = 0
 				}
+				x.rests, x.restLoops, more = x.resting(parts, most)
+				x.search(parts)
+				if !fits(func() { x.frames(parts) }) {
+					x.quick = false
+				}
+				x.rests = nil
+				x.final = true
+				parts = slices.DeleteFunc(parts, func(s *Stmt) bool {
+					at := x.claimAt[s]
+					return x.holds(at.r, at.at, s.Claim.P, s.Args)
+				})
+				x.final = false
 			}
-			sought = left
+			left := map[*Stmt]bool{}
+			for _, s := range parts {
+				left[of[s]] = true
+			}
+			x.Stats.Invariant += len(sought) - len(left)
+			x.Stats.Open -= len(sought) - len(left)
+			open = slices.DeleteFunc(open, func(o *Stmt) bool { return !left[o] && slices.Contains(sought, o) })
+			sought = slices.DeleteFunc(sought, func(o *Stmt) bool { return !left[o] })
 		}
 		if len(sought) > 0 {
 			SearchesWide.Inc()

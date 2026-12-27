@@ -14,13 +14,15 @@ Windows holds more of a program in tables than the others do, the lengths of tex
 - **The length of a part of known length, and the bytes of a constant text, were not said** to the body they were given to.
 - **An attempt given up took the target's own helpers with it**, and the program, compiled the old way, was refused: "term.lang.release is not a primitive". It takes back its bodies alone.
 
+- **A body was refused an address**, by the rule for an entry point, whose caller is outside and could give an address of anything. A body's callers are the program's own code. Every text Windows leaves at an address was read by code of its own at each call: over the 17 programs that do, 26 bodies were opened and now 1 is, and the text of 14 is shorter, `spelled` 1,764 lines to 1,455 and `whereis` 3,307 to 2,630.
+
 `who`, `devices`, `folders`, `uuid`, `spelled`, `mirror`, `entries`, `catalog` and `sales` stand by these.
 
 ## Measured
 
 143 programs that compile for Windows, on a machine in use. No verdict differs. 27 of 129 compiled both ways fall back, most for having little apart; the attempt costs each 0.1 to 2 s.
 
-The 102 whose bodies stand:
+The 102 whose bodies stand, before the last of these:
 
 | | factored | once |
 |---|---|---|
@@ -48,5 +50,6 @@ The text grows for some: `network` 1,653 lines to 3,180, `acl` 801 to 1,136, `du
 
 ## Not built
 
-- Who owns a handle a body answers or takes, inferred as its sets are.
+- Who owns a handle a body answers or takes, inferred as its sets are: some 24 openings in the sweep.
+- `win/squeeze` and `win/web` open every body for one refusal that names none: a text is made in a table whose elements have no range yet, asked at 8 bytes an element and given back at 1 (W11, the check that frees what was asked for). What is emitted then is right.
 - The factoring taken out: first what a small program does without it.

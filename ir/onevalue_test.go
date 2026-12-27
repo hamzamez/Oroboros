@@ -41,13 +41,13 @@ func TestOneOperationOfTheSameValuesIsOneValue(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantEachReadItsOwn = true
+	PlantEachReadItsOwn, PlantResultGoalKept = true, true // the claim's bound asked of what the loop leaves with proves these too, from the guards
 	for what, src := range same {
 		if err := compile(src); !refused(err) {
 			t.Errorf("%s: with PlantEachReadItsOwn it is to be refused, got %v", what, err)
 		}
 	}
-	PlantEachReadItsOwn = false
+	PlantEachReadItsOwn, PlantResultGoalKept = false, false
 	PlantAStoreIsNoVersion = true
 	err := compile(stored)
 	PlantAStoreIsNoVersion = false

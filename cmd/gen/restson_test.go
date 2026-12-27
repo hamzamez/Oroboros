@@ -52,8 +52,11 @@ func TestAClaimsVariablesAreSought(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	// the claim's bound carried back over the joins has candidates of its own in both, and would hide what the slice saves
+	ir.PlantResultGoalKept = true
+	defer func() { ir.PlantVariablesSliceUnread, ir.PlantResultGoalKept = false, false }()
+	n = statesOf(t)
 	ir.PlantVariablesSliceUnread = true
-	defer func() { ir.PlantVariablesSliceUnread = false }()
 	if all := statesOf(t); all < 2*n {
 		t.Errorf("every variable's candidates are owed of %d states, and those of the claim's of %d: the witness cannot fail", all, n)
 	}

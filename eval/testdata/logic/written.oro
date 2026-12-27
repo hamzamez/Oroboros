@@ -1,0 +1,5 @@
+use go/flag
+
+// the host calls what it is given, and c is 0 after: a call that may change what the claim reads is not () and nothing more
+fn rep(f ∈ fn(w ∈ 1..9) (1..9)) (Int) { f(1) + f(2) }
+export fn main(m ∈ 0..9) (Int) { rep(fn(w) { var c := w; flag.VisitAll(fn(x) { c := 0 }); c }) }

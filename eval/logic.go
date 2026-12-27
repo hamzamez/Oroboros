@@ -402,6 +402,11 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return term{&ir.Expr{K: ir.ESym, X: fmt.Sprintf("%s#%d", name, e.unknownN), Args: xs}}
 	}
 	if known && !p.Pure && !p.Spec {
+		// A CALL THAT ANSWERS () AND WRITES NOTHING IT IS GIVEN IS (): its set has one value, so a claim knows it whatever the call does, as it knows `ignore(e)`'s (Ignore, eval.go). `{ io.print_int(w); w }` answers w.
+		// One that may write a table, a cell or an object, or that calls a function, changes what the claim reads after it, and is undecided still. PlantDiscardInClaim.
+		if p.Kind == "stmt" && p.HostCall() && len(p.Results) == 0 && !PlantDiscardInClaim && onlyRead(p) {
+			return unit()
+		}
 		panic(undecided{core.ShowName(name) + " has an effect, and a claim has none"})
 	}
 	// A FACT OF ONE CALL OF A CALLBACK IS NOT KEPT TO THE NEXT (ADR 0200 item 6): a loop's invariant holds past the point it is
@@ -1224,4 +1229,22 @@ func withoutAffine(p *ir.Prop) *ir.Prop {
 		}
 	}
 	return p
+}
+
+// PlantWritingCallIsUnit takes a call that may write what it is given for one that writes nothing, in a claim (TestADiscardInAClaimIsTheUnit).
+var PlantWritingCallIsUnit bool
+
+// onlyRead reports that a host's call leaves all it is given as it was: a number, a truth value and a text are values, and of anything else the declaration says so, `ensure a' == a` (emit's Lent).
+func onlyRead(p emit.Prim) bool {
+	if PlantWritingCallIsUnit {
+		return true
+	}
+	for i, a := range p.Args {
+		switch {
+		case a == "bool", a == "string", a == "int", strings.HasPrefix(a, "int "):
+		case strings.HasPrefix(a, emit.CallbackPrefix), p.Lent(i).Writes:
+			return false
+		}
+	}
+	return true
 }

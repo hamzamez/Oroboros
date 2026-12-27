@@ -30,13 +30,25 @@ func TestAProductOfUnknownsIsAFunction(t *testing.T) {
 // and answers w, was undecided for the print. eval.PlantDiscardInClaim evaluates the discard there again.
 func TestADiscardInAClaimIsTheUnit(t *testing.T) {
 	const reason = "has an effect, and a claim has none"
-	if _, err := compileWith("go", "testdata/logic/discard.oro", "", "gen", false, nil); err != nil {
-		t.Errorf("discard.oro: %v; want it compiled", err)
+	for _, src := range []string{"discard.oro", "statement.oro"} {
+		if _, err := compileWith("go", "testdata/logic/"+src, "", "gen", false, nil); err != nil {
+			t.Errorf("%s: %v; want it compiled", src, err)
+		}
+		eval.PlantDiscardInClaim = true
+		_, err := compileWith("go", "testdata/logic/"+src, "", "gen", false, nil)
+		eval.PlantDiscardInClaim = false
+		if err == nil || !strings.Contains(err.Error(), reason) {
+			t.Errorf("eval.PlantDiscardInClaim: %s %v, so this test cannot see it", src, err)
+		}
 	}
-	eval.PlantDiscardInClaim = true
-	_, err := compileWith("go", "testdata/logic/discard.oro", "", "gen", false, nil)
-	eval.PlantDiscardInClaim = false
-	if err == nil || !strings.Contains(err.Error(), reason) {
-		t.Errorf("eval.PlantDiscardInClaim: discard.oro %v, so this test cannot see it", err)
+	// a call that calls a function of the program is not known by its set: c is 0 after it, and 1..9 is claimed
+	if _, err := compileWith("go", "testdata/logic/written.oro", "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("written.oro: %v; want it refused, %q", err, reason)
+	}
+	eval.PlantWritingCallIsUnit = true
+	_, err := compileWith("go", "testdata/logic/written.oro", "", "gen", false, nil)
+	eval.PlantWritingCallIsUnit = false
+	if err != nil {
+		t.Errorf("eval.PlantWritingCallIsUnit: written.oro %v; want the false claim taken, so this test cannot see it", err)
 	}
 }

@@ -26,7 +26,7 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 		"handed on":           {loop + "fn outer(f) () { rep(f); rep(f) }\n" + main("outer("+say+")\n 5"), 2},
 		"a definition's name": {"fn out(w) () { io.print_int(w) }\n" + loop + main("rep(out)\n 5"), 1},
 		"a local λ":           {main("g = " + say + "\n g(1)\n g(2)\n 5"), 2},
-		// its codomain is a claim, where `ignore(e)` is the unit and a statement by itself is not yet (printint-2026-12-27 §5)
+		// its codomain is a claim: a call that answers () is () there
 		"under an arrow":          {"fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }\n" + main("rep(fn(w) { io.print_int(w); w })"), 2},
 		"with no argument":        {"fn rep(f) () { f(); f(); () }\n" + main("rep(fn() { io.print_int(5) })\n 5"), 2},
 		"in a case's arm":         {"fn rep(m, f) () { case m { 1 -> { f(m); () }; _ -> () } }\n" + main("rep(m, "+say+")\n 5"), 1},

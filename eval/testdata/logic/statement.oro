@@ -1,0 +1,6 @@
+
+use io
+
+// the same of a statement: a call that answers () is (), whatever it does
+fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }
+export fn main(m ∈ 0..9) (Int) { rep(fn(w) { io.print_int(w); w }) }

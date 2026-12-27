@@ -1,0 +1,52 @@
+# What a body gives, takes and holds is found, as its sets are
+
+2026-12-27, after [closedwin](closedwin-2026-12-27.md). A definition's body is compiled once in a program of 300 statements or more, and its header is inferred: the sets of what it is given and of what it answers. That a handle it answers is its caller's to close was no part of it, so the body was refused, and opened at each of its calls.
+
+## The algebra
+
+A body's triple in separation logic has three things that no set says, and each is found where the body is refused without it:
+
+| the body | its triple | the refusal that shows it |
+|---|---|---|
+| `fn opened() (HANDLE) { … CreateFileA(…) }` | `{emp} h = opened() {h ↦ _}` | what it was given is not given up here |
+| `fn shut(h) { CloseHandle(h) }` | `{h ↦ _} shut(h) {emp}` | what it gives up is not its own |
+| `fn part(h) { … a view of h … }` | `{emp} g = part(h) {g ↦ h}` | the answer is read after what it is of has ended |
+
+What is given may be given under a tag, as a host's call gives it where it succeeds (ADR 0306): `'some(h)`, `'ok(h)`. The body then owes nothing, and its callers owe what the declaration of a host's function would have them owe. Nothing is written by a program, and a definition that writes `ensure r ↦ _` is read as it was.
+
+A body whose loop calls one that is hidden can count past every word. What the loop calls is opened first, and the body stays.
+
+## Measured
+
+142 Windows programs, before and after, on a machine in use:
+
+| | before | after |
+|---|---|---|
+| bodies opened | 95 | 36 |
+| programs compiled the old way after an attempt | 28 | 25 |
+| lines of LLVM | 832,609 | 826,634 |
+
+No program's outcome changed. 21 programs' text did: `expenses` 60,679 to 59,696 with none of its five opened, `web` 8,777 to 7,808 with none of twelve, `devices` 2,915 to 1,986, `relay` 5,975 to 5,311. `schedule`, `events`, `measure` and `squeeze` were compiled the old way and stand now. Two grew: `serves` by 242 lines and `pe` by 23.
+
+## What failed first
+
+- A table that a function reads was taken for one it writes, since every table given to a function of the program was taken for a buffer.
+- A cell at its zero was read as holding what the body had been given.
+- A text that calls something with a stop of its own was "no function", and a claim that names it was refused. Whether a body does nothing but answer is asked of it as it is written.
+
+## Paid and bought
+
+| | |
+|---|---|
+| bought | 59 openings of 95; 5,975 lines of LLVM |
+| compile time | owed, on a quiet machine: the two sweeps ran under different loads |
+| run time | owed; opened bodies are what changed |
+| proofs, refusals | no outcome changed over 142 programs |
+| the compiler | ir/bodygives.go, and eval/bodies.go's search for the three |
+| the language | nothing |
+
+## Not built
+
+- A slot *taken* under a tag: `traced`'s `named(h ∈ Option(HANDLE))`.
+- What a body asks of a text or a number it is given, found as what it answers is: `nulfree(name)`, a divisor that is not 0.
+- A judge that runs a program's bodies apart with their storage, which would have found the last fault of closedwin.

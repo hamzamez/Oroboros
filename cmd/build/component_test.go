@@ -150,7 +150,10 @@ func TestAClaimIsAFactBesideZ(t *testing.T) {
 	// the pipeline inlined: factored, the operation is proven where the program was decided inlined (ADR 0214), before the rung
 	// and the last stop of a widening at its loop's guards, which bounds the position without its claim (notationname-2026-12-20), nor what the claim gives the operation that made the position (ascribed-2026-12-26)
 	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast, ir.PlantClaimNotOfItsMaker, eval.Factor = true, true, true, false
+	from := eval.CloseFrom // and no body apart, which is the program factored
+	eval.CloseFrom = 0
 	_, err = runOnMayFail(t, byDigits(src), "windows")
+	eval.CloseFrom = from
 	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast, ir.PlantClaimNotOfItsMaker, eval.Factor = false, false, false, true
 	if !says(err, "is held in arbitrary precision|cannot be proven to stay inside the word") {
 		t.Errorf("the claim erased: want the program refused, the fault seen, got %v", err)

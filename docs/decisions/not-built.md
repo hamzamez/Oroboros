@@ -586,6 +586,7 @@ Beside it: `SOCKET` as a kind, none of whose numbers is −1; an `Option` of a n
 - **a slot taken under a tag**: `traced`'s `named(h)` closes the handle of an `Option` it is given, where the handle is there; what a body gives is said by its tag, and what it takes is not;
 - **what a caller knows of a text or a value it gives**: `nulfree(name)`, `scalar?(src[i])` where a word begins, `m` divided by `p`; a header would have to state it, and nothing seeks a premise as a body's answer is sought;
 - **two reasons that name no body** open all a function calls: a table's storage asked at two widths is refused by the check of what is given back (W11), where the refusal that names the call is lost in `finalTableTypes`.
+**A judge of bodies compiled once** ([closedwin](../../gauntlet/results/closedwin-2026-12-27.md), 2026-12-27): the run with storage (`ir/heaprun_test.go`), which says of each table who gave it back, runs programs compiled whole and no body apart, where the last fault of storage was; and what the verifier refuses of a body apart is compiled another way in silence, so a fault of the compiler that only it sees is seen by nobody.
 
 **From the book, 2026-12-26** (B84): 390, a store that `k ↦ b` forbids is dropped as dead before W19 looks, so a wrong program is accepted, and does no harm.
 

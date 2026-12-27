@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -52,6 +53,9 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	// THE FAULT: the layout taken from a copy whose ascriptions are erased, so numbered otherwise, and given up in silence. The release's checker refuses it, saying both widths.
 	ir.PlantLayoutRenumbered = true
 	defer func() { ir.PlantLayoutRenumbered = false }()
+	// asked of the program compiled whole: what the checker refuses of its bodies apart is compiled so (eval/bodies.go)
+	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
+	eval.CloseFrom = 0
 	if _, err := build(); err == nil || !strings.Contains(err.Error(), "is asked at 8 bytes an element and given back at 1") {
 		t.Fatalf("the first types kept: %v; want W11 to refuse the two widths", err)
 	}

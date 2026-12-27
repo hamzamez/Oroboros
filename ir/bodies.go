@@ -400,6 +400,9 @@ func Proven(r *Region, open map[*Claim]bool) {
 	})
 }
 
+// OnRung says that f holds an integer past every word: what it is given may be all words, its product of three held so on the way to a quotient.
+func OnRung(f *Func) bool { return f.onRung }
+
 // PlantOpenTaken takes the claims that did not follow with the others (TestAClosedBodyOwesItsAnswer).
 var PlantOpenTaken bool
 

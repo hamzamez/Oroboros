@@ -79,7 +79,7 @@ func TestABodyIsGivenNoNumberOfNoGrid(t *testing.T) {
 	if n := apart(t, decimals, "0.75 1.250", nil); n != 0 {
 		t.Errorf("%d bodies went back to their calls", n)
 	}
-	if n := apart(t, pastWords, "1011 128", nil); n != 1 {
+	if n := apart(t, pastWords, "1011 66", nil); n != 1 {
 		t.Errorf("%d bodies went back to their calls, and one is given what is past a word", n)
 	}
 	if !planted.Due(t) {
@@ -88,7 +88,7 @@ func TestABodyIsGivenNoNumberOfNoGrid(t *testing.T) {
 	if n := apart(t, decimals, "0.75 1.250", &eval.PlantNumberGiven); n == 0 {
 		t.Error("PlantNumberGiven: the body stands")
 	}
-	if n := apart(t, pastWords, "1011 128", &eval.PlantAllBlamedForOne); n < 2 {
+	if n := apart(t, pastWords, "1011 66", &eval.PlantAllBlamedForOne); n < 2 {
 		t.Error("PlantAllBlamedForOne: one body went back")
 	}
 }
@@ -244,6 +244,37 @@ export fn main() {
     n = if time.unix() < 0 { 4 } else { 2^62 + 3 }
     s = utf8_encode(decimal(n))
     t = utf8_encode(decimal(n / 7))
-    io.print_line(decimal(runs(s) * 100 + runs(t)) ++ " " ++ decimal(halved(n / 3 * 2) + halved(n * 9)))
+    io.print_line(decimal(runs(s) * 100 + runs(t)) ++ " " ++ decimal(halved(n * 9)))
 }
 `
+
+// A BODY HOLDS NO INTEGER PAST THE WORDS FOR BEING GIVEN WHAT ALL ITS CALLS GIVE: each call's product is a word's, and of the three taken together none is.
+func TestABodyIsNoCauseOfABigInteger(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn mul(x ∈ 0..2^70, y ∈ 0..2^70, z ∈ 0..2^70, b ∈ Array(0..255)) (r ∈ 0..2^210) {
+    n = loop i = 0, n = 0 { i >= len(b) -> n; b[i] == 32 -> again(i + 1, n); b[i] == 10 -> n; else -> again(i + 1, i) }
+    if n == 7 { 0 } else { if x * y * z > 2^40 + n { 5 } else { 6 } }
+}
+export fn main() {
+    late = time.unix() < 0
+    a = if late { 1 } else { 3 }
+    b = if late { 2^58 } else { 2^57 }
+    t = utf8_encode(if late { "x" } else { "ab" })
+    io.print_int(mul(a, b, a, t))
+    io.print_int(mul(b, a, a, t))
+    io.print_int(mul(a, a, b, t))
+}
+`
+	answersOn(t, src, "5 5 5", "go")
+	if s := emittedFor(t, src, "go", ""); strings.Contains(s, "math/big") {
+		t.Errorf("an integer of any size is held:\n%s", s)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if s := emittedFor(t, src, "go", "eval.PlantClosedExact"); !strings.Contains(s, "math/big") {
+		t.Error("PlantClosedExact: no integer of any size is held")
+	}
+}

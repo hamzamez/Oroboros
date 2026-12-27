@@ -117,8 +117,9 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// rows neither: the columns' sets of a definition's parameters, which the decision reads, and an instance's parameters are numerals (columns.go)
 	// nameless neither: that a call's writes have lost their names, read by the fits asked while the same compile goes on (prove.go)
 	// born neither: what the states of a program's function say, read while the same compile goes on (statename.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 46 {
-		t.Errorf("Func has %d fields where the store was written for 46: store the new one (store.go) or say why not", n)
+	// unasked neither: how its kinds are sought, asked as it is made; nor onRung, asked of a definition's body by the same compile (bodies.go)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 48 {
+		t.Errorf("Func has %d fields where the store was written for 48: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

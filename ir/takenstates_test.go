@@ -154,7 +154,8 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		_, err := checkTaken(tg, readTaken(t, g.b.String()))
 		PlantTakenForgetsNothing = true
 		_, whole := checkTaken(tg, readTaken(t, g.b.String()))
-		PlantTakenForgetsNothing, PlantLoopsAllEnd = false, true
+		PlantTakenForgetsNothing = false
+		PlantLoopsAllEnd = true
 		_, all := checkTaken(tg, readTaken(t, g.b.String()))
 		PlantLoopsAllEnd = false
 		if (all == nil) != (whole == nil) {

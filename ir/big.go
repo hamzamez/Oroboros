@@ -137,6 +137,7 @@ func selectBigSeen(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, cl
 		return 0, nil
 	}
 	g.takeDown()
+	f.onRung = len(g.b) > 0
 	g.uses = useCounts(f)
 	g.rewrite(sig)
 	if g.err != nil {

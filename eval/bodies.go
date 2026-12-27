@@ -155,6 +155,23 @@ func (c *closing) count() map[*body]int {
 	return n
 }
 
+// ways is how many times b is called in the program with every other call its body. One called once is given what its call gives, and holds what it would there.
+func (c *closing) ways(b *body) int {
+	in := map[*body]int{}
+	var of func(g *body) int
+	of = func(g *body) int {
+		if g == b {
+			return 1
+		}
+		if _, ok := in[g]; !ok {
+			in[g] = 0
+			c.calls(g, func(_ *ir.Stmt, k *body) { in[g] += of(k) })
+		}
+		return in[g]
+	}
+	return of(c.root)
+}
+
 // sizes is how many statements the program has with every call its body, and with each body apart; and how many bodies it calls, and how many of them once.
 func (c *closing) sizes() (whole, apart, called, once int) {
 	in := map[*body]int{}
@@ -1402,7 +1419,7 @@ func (p *Program) decided(open map[*body]error) {
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return err
 			}
-			if b.leg.Exact && !PlantClosedExact {
+			if (b.leg.Exact || ir.OnRung(b.f)) && c.ways(b) > 1 && !PlantClosedExact {
 				return errExact
 			}
 			if err := c.finish(b); err != nil {

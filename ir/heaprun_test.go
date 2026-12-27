@@ -25,6 +25,7 @@ type heap struct {
 	steps int              // the run's regions, every call's together (interp's budget)
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
 	addrs []cval           // the texts whose address a map's cell holds, each by its number from 1
+	kept  []cval           // what a host was given and may keep, which it reads again at the run's end
 }
 
 // heapTable is the longest table a run makes: the corpus's sieves and counters, 10^6 and their like, within a test's memory.
@@ -435,6 +436,9 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		for k := range s.Args {
 			if x := a(k); x.tab || x.at != nil {
 				h.read(x, "the host's "+p.CSym)
+				if x.at != nil && p.Lent(k).Keeps && !p.Pure {
+					h.kept = append(h.kept, x)
+				}
 			}
 		}
 		if len(s.Res) == 0 {
@@ -672,6 +676,10 @@ func runOwnedIn(tg *emit.Target, f *Func, args []cval, funcs map[string]*Func) (
 	}
 	for _, x := range o.out {
 		keep(x)
+	}
+	for _, x := range h.kept { // WHAT A HOST MAY KEEP IT READS WHENEVER IT LIKES, so at the end: alive then, and no leak
+		h.read(x, "the host that kept it")
+		has[x.at] = true
 	}
 	for _, c := range h.cells {
 		if c.freed == "" && !has[c] && c.what != "" {

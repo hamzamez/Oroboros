@@ -310,9 +310,6 @@ func (n *numberer) tail(t Tail) {
 			n.exprs(p.At)
 		}
 		n.exprs(t.Values)
-	case *BuildMap:
-		n.exprs(t.Caps)
-		n.tail(t.Body)
 	case *The:
 		if IsOut(t.Name) {
 			t.No = n.one(t.No, ClaimOfOut, "", t.Ln)

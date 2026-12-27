@@ -201,15 +201,6 @@ func (u *UsageEnv) Of(x string, t Tail, outer bool) Usage {
 			}
 		}
 		return sum.Plus(u.Of(x, t.Body, outer))
-	case *BuildMap:
-		sum := unused
-		for i, c := range t.Caps {
-			sum = sum.Plus(u.Of(x, c, outer))
-			if t.Names[i] == x {
-				return sum
-			}
-		}
-		return sum.Plus(u.Of(x, t.Body, outer))
 	case *The:
 		return u.Of(x, t.Set, outer).Plus(u.Of(x, t.E, outer))
 	case *Again:

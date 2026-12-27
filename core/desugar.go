@@ -216,6 +216,10 @@ func (d *desugarer) build(a Tail) *Term {
 	case *Local:
 		t := d.term(a.Body)
 		for i := len(a.Binds) - 1; i >= 0; i-- {
+			if a.Binds[i].Map {
+				t = localMap(a.Binds[i].Name, d.term(a.Binds[i].Init), t)
+				continue
+			}
 			if a.Binds[i].Place {
 				t = localPlace(a.Binds[i].Name, d.term(a.Binds[i].Init), t)
 				continue
@@ -225,22 +229,6 @@ func (d *desugarer) build(a Tail) *Term {
 		return t
 	case *Write:
 		return d.write(a)
-	case *BuildMap:
-		// A MAP OF CAPACITY c IS IN {m : len(m) <= c} (maps.md §6, hamza's B′),
-		// so the capacity is bound once, where the program wrote it, and the
-		// place's scope carries it: each insert S writes is marked with the
-		// binder's claim. `#cap-m` is apart along the scope chain, since a `var`
-		// may not be shadowed inside its own scope (noShadow).
-		t := d.term(a.Body)
-		for i := len(a.Names) - 1; i >= 0; i-- {
-			cv := CapacityPrefix + a.Names[i]
-			if a.Place {
-				t = &Term{Kind: KApp, Kids: []*Term{Name(MapPlaceName), Name(a.Names[i]), Fn([]string{a.Names[i]}, t), Name(cv)}}
-			}
-			t = &Term{Kind: KApp, Kids: []*Term{Name("build-map"), Name(cv), Fn([]string{a.Names[i]}, t)}}
-			t = App(Fn([]string{cv}, t), d.term(a.Caps[i]))
-		}
-		return t
 	case *The:
 		if PlantBinderNumberDropped && a.No != 0 {
 			return d.term(&The{Set: a.Set, E: a.E, Name: a.Name})
@@ -647,6 +635,15 @@ func showSetTerm(t *Term) string {
 		return showEnds(end(t.Kids[1]), end(t.Kids[2]))
 	}
 	return ShowTerm(t)
+}
+
+// localMap is the scope t of a map of capacity c. IT IS IN {m : len(m) <= c} (maps.md §6, hamza's B′), so the capacity is bound once, where the program wrote it, and the place's scope carries it: each insert is marked with the
+// binder's claim. `#cap-m` is apart along the scope chain, since a `var` may not be shadowed inside its own scope (noShadow).
+func localMap(m string, c, t *Term) *Term {
+	cv := CapacityPrefix + m
+	t = &Term{Kind: KApp, Kids: []*Term{Name(MapPlaceName), Name(m), Fn([]string{m}, t), Name(cv)}}
+	t = &Term{Kind: KApp, Kids: []*Term{Name("build-map"), Name(cv), Fn([]string{m}, t)}}
+	return App(Fn([]string{cv}, t), c)
 }
 
 // tailExpr carries a tail where Local's body is read, for D alone: D's term of a tail and of an expression are one function.

@@ -122,7 +122,7 @@ Found on the way, correct programs refused, and one that should be:
 - A process on windows that computes past the word: `nat.rem: a process has a step that is not proven to end`. Go runs it.
 - A message `'n(0..2^200-1)`: the processes' one function does not verify (W5), on both.
 - ~~**Accepted, and it leaks**: a host's object that must be given up (`where p ↦ _`), answered to the program inside a `Result` and never given up.~~ Refused (W19), as without the `Result` ([shortcut](../gauntlet/results/shortcut-2026-12-26.md)).
-- `keys(m)` of a `var` map with an `again` after it: *a map buffer around a jump*.
+- ~~`keys(m)` of a `var` map with an `again` after it: *a map buffer around a jump*.~~ Accepted ([mapjump](../gauntlet/results/mapjump-2026-12-27.md)).
 
 ## 4. The algebra
 
@@ -195,7 +195,7 @@ The steps, the wrong answers first:
 
 1. **The run sees them.** `ir/heaprun_test.go` found none of the three. It is to draw a map's keys, a function that is kept, a function of the program that keeps; and a host that keeps is modelled as one that reads the object again at the end.
    *Ends* when it finds A, B and C as they are, before anything is mended.
-   **Built in half** (2026-12-24): random programs of texts, tables, buffers, maps' keys, choices and loops (`ir/heapwords_test.go`), which find B, and the word that is one of two tables' ([lentword](../gauntlet/results/lentword-2026-12-24.md)), each planted. The run knows a map keyed by texts, and that a length is read from the storage. Left: a function that is kept, and one of the program's that keeps.
+   **Built in half** (2026-12-24): random programs of texts, tables, buffers, maps' keys, choices and loops (`ir/heapwords_test.go`), which find B, and the word that is one of two tables' ([lentword](../gauntlet/results/lentword-2026-12-24.md)), each planted. The run knows a map keyed by texts, and that a length is read from the storage. **Ended** (2026-12-27, [hostholds](../gauntlet/results/hostholds-2026-12-27.md)): a host that keeps reads again at the end, and a definition of the program's gives it what it was given. 800 runs find nothing. A function that is kept was a wrong answer of Go's, whose storage this run does not model.
 2. **◁ is transitive** (A, B). *Deletes* the condition at `release.go:434`, `consumer`'s special place, and `bigreuse`'s `holders`. *Shown by* the programs of §1 on every target, each with its planted fault, and step 1's run clean. What it may cost: a map held a little longer, and one of Go's numbers made anew where a kept function has it. Each is a change of emission, to be read.
 3. **A program function's row** (C). *Deletes* `if p.Program { return Lent{} }`, the `Program` case of `modes.go`, and `!p.Program` in `keptin.go:176`. W13 becomes the check that a body does no more than its row. *Ends* when C prints the same with and without `ORO_NOFACTOR`, and no program of the corpus that compiled is refused.
 4. **The queue and the row are containers.** **Built on windows** for texts and for tables of numbers (2026-12-25, [shares](../gauntlet/results/shares-2026-12-25.md)), of a table of texts ([sentwords](../gauntlet/results/sentwords-2026-12-25.md)) and of numbers of any size ([widetables](../gauntlet/results/widetables-2026-12-26.md)). *Deletes* the `ProcessKind` case, `PlantMessageLent`, and [not-built](decisions/not-built.md)'s line. A definition that sends is not kept as a function, which ends §3's first refusal; that half is small and can go first.

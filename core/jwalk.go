@@ -60,9 +60,6 @@ func visit(t Tail, f func(Expr)) {
 				expr(b.Init)
 			}
 			expr(e.Body)
-		case *BuildMap:
-			exprs(e.Caps)
-			expr(e.Body)
 		case *The:
 			expr(e.Set)
 			expr(e.E)

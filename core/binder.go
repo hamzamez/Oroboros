@@ -191,12 +191,6 @@ func bv(t Tail, f func(string)) {
 				expr(b.Init)
 			}
 			expr(e.Body)
-		case *BuildMap:
-			for _, n := range e.Names {
-				f(n)
-			}
-			exprs(e.Caps)
-			expr(e.Body)
 		case *The:
 			if e.Name != "" {
 				f(e.Name)

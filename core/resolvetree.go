@@ -163,11 +163,6 @@ func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 				b = with(b, lb.Name)
 			}
 			walk(x.Body, b)
-		case *BuildMap:
-			for _, c := range x.Caps {
-				walk(c, bound)
-			}
-			walk(x.Body, with(bound, x.Names...))
 		case *Loop:
 			for _, i := range x.Inits {
 				walk(i, bound)

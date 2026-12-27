@@ -312,6 +312,7 @@ type LocalBind struct {
 	Init   Expr
 	Buffer bool
 	Place  bool
+	Map    bool // a map, a place whose value is one (ADR 0058), Init its capacity
 }
 
 // Write is assignment to state, in program order (abstract.md §2.4's assign;
@@ -333,18 +334,6 @@ type Place struct {
 	Name string
 	At   []Expr
 	Path []string
-}
-
-// BuildMap is a scoped map buffer, `(build-map m cap … body)`: local state whose
-// initializer is an empty map of a capacity (maps.md).
-type BuildMap struct {
-	Pos
-	Names []string
-	Caps  []Expr
-	Body  Expr
-	// Place says the map buffers are places, written in program order
-	// (ADR 0058): only a rendering in program order builds one.
-	Place bool
 }
 
 // The is a claim: e's value lies in S (abstract.md §2.4). It is carried to the
@@ -509,7 +498,6 @@ func (*Let) tailSort()       {}
 func (*Case) tailSort()      {}
 func (*Loop) tailSort()      {}
 func (*Local) tailSort()     {}
-func (*BuildMap) tailSort()  {}
 func (*The) tailSort()       {}
 func (*EmptyList) tailSort() {}
 func (*If) tailSort()        {}
@@ -537,7 +525,6 @@ func (*Let) exprSort()       {}
 func (*Case) exprSort()      {}
 func (*Loop) exprSort()      {}
 func (*Local) exprSort()     {}
-func (*BuildMap) exprSort()  {}
 func (*The) exprSort()       {}
 func (*EmptyList) exprSort() {}
 func (*If) exprSort()        {}

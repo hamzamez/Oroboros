@@ -2279,10 +2279,14 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 			// otherwise (scope.go, adopt). Any other state binder is a cell.
 			acc = &Local{Binds: []LocalBind{{Name: s.name, Init: init, Place: freshTable(init) || writesElement(body, s.name)}}, Body: body}
 		case "mapvar":
-			if !isExpr {
+			bind := []LocalBind{{Name: s.name, Init: s.value.(Expr), Map: true}}
+			if isExpr {
+				acc = &Local{Binds: bind, Body: body}
+			} else if PlantLocalAroundJump { // a `var` around a jump, as above
 				return nil, fmt.Errorf("a map buffer around a jump")
+			} else {
+				acc = &TLocal{Binds: bind, Body: acc}
 			}
-			acc = &BuildMap{Names: []string{s.name}, Caps: []Expr{s.value.(Expr)}, Body: body, Place: true}
 		case "assert":
 			// the rest of the block under the assertion's mark, its value the
 			// rest's: (#reqw "an assertion" φ rest)

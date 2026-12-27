@@ -23,6 +23,9 @@ type wordsGen struct {
 	texts []wordsVar
 	tabs  []wordsVar // tables and buffers of three texts
 	keys  []wordsVar // keys(m), sorted
+	held  bool       // a host may be given a text to keep
+	also  []string   // what the definitions that give it one answered
+	long  int        // and their sum
 }
 
 type wordsVar struct {
@@ -60,7 +63,38 @@ func (g *wordsGen) cond() (string, bool) {
 func (g *wordsGen) say(f string, a ...any) { g.lines = append(g.lines, "    "+fmt.Sprintf(f, a...)) }
 
 func (g *wordsGen) step() {
-	switch g.r.Intn(9) {
+	of := 9
+	if g.held {
+		of = 15
+	}
+	switch g.r.Intn(of) {
+	case 9, 10: // a text the host may keep
+		a, _ := g.text()
+		v := g.fresh("h")
+		g.say("%s = %s", v, a)
+		g.say("if nulfree(%s) { ignore(held.keep(%s)) } else { () }", v, v)
+	case 13, 14: // a table of numbers, given the same way and read after
+		t, y, c, k := g.fresh("t"), g.fresh("y"), g.r.Intn(200), g.r.Intn(9)
+		g.say("%s = filled(n + %d, %d)", t, 3+k, c)
+		g.say("%s = mark(%s, n + %d) + %s[1]", y, t, k, t)
+		s := 0
+		for i := 0; i < int(g.n0)+3+k; i++ {
+			e := c
+			if i == 2 {
+				e = 7
+			}
+			s = (s*3 + e) % 1001
+		}
+		g.also, g.long = append(g.also, y), g.long+s+int(g.n0)+k+c
+	case 11, 12: // and one a definition of the program's gives it
+		a, x := g.text()
+		v, k := g.fresh("y"), g.r.Intn(9)
+		g.say("%s = note(%s, n + %d)", v, a, k)
+		s := 0
+		for i := 0; i < len(x); i++ {
+			s = (s*3 + int(x[i])) % 1001
+		}
+		g.also, g.long = append(g.also, v), g.long+s+int(g.n0)+k
 	case 0: // two texts joined end to end
 		a, x := g.text()
 		b, y := g.text()
@@ -168,8 +202,10 @@ func (g *wordsGen) step() {
 }
 
 // wordsProgram is the program of a seed, and what it answers at n: the lengths of what it named, weighed by their places.
-func wordsProgram(seed, n int64) (string, string) {
-	g := &wordsGen{r: rand.New(rand.NewSource(seed)), n0: n}
+func wordsProgram(seed, n int64) (string, string) { return wordsOf(seed, n, false) }
+
+func wordsOf(seed, n int64, held bool) (string, string) {
+	g := &wordsGen{r: rand.New(rand.NewSource(seed)), n0: n, held: held}
 	for k := 0; k < 3+int(seed%8); k++ {
 		g.step()
 	}
@@ -180,7 +216,11 @@ func wordsProgram(seed, n int64) (string, string) {
 		sum = append(sum, fmt.Sprintf("%d * len(utf8_encode(%s))", k+1, e))
 		total += (k + 1) * len(x)
 	}
-	return "export fn f(n ∈ 0..5) (Int) {\n" + strings.Join(g.lines, "\n") + "\n    " + strings.Join(sum, " + ") + "\n}\n", strconv.Itoa(total)
+	head := ""
+	if held {
+		sum, total, head = append(sum, g.also...), total+g.long, heldHead
+	}
+	return head + "export fn f(n ∈ 0..5) (Int) {\n" + strings.Join(g.lines, "\n") + "\n    " + strings.Join(sum, " + ") + "\n}\n", strconv.Itoa(total)
 }
 
 // RANDOM PROGRAMS OF TEXTS, RUN WITH STORAGE: a word read out of a table, a map's keys, one of two, handed round a loop, put in another table. No storage is read once it is given back and none is given back twice. What leaks is

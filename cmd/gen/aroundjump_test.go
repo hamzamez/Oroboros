@@ -25,4 +25,17 @@ func TestAVarStandsAroundAJump(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "local state around a jump") {
 		t.Errorf("under the planted fault want the old refusal, got %v", err)
 	}
+	// and so does a map's, which was refused in the same words for want of a node: it is a binder of a local as any other is
+	const keys = "export fn f(n ∈ 0..5) (Int) {\n    loop i = 0, s = 0 {\n        i < n -> {\n" +
+		"            var m := map(8)\n            m[\"k\" ++ decimal(i)] := i\n            m[\"j\"] := 2\n            ks = keys(m)\n            again(i + 1, s + len(ks))\n" +
+		"        }\n        else -> s\n    }\n}\n"
+	if _, err := genGo(t, keys); err != nil {
+		t.Errorf("a map around a jump: %v", err)
+	}
+	core.PlantLocalAroundJump = true
+	_, err = genGo(t, keys)
+	core.PlantLocalAroundJump = false
+	if err == nil || !strings.Contains(err.Error(), "a map buffer around a jump") {
+		t.Errorf("under the planted fault want the old refusal of a map, got %v", err)
+	}
 }

@@ -21,6 +21,10 @@ func init() {
 			eval.PlantDomainUnowed = true
 		}
 	}
+	ir.BodiesApart = func(from int) (was int) {
+		was, eval.CloseFrom = eval.CloseFrom, from
+		return was
+	}
 	// a program through the whole compiler, for a test that watches what is done inside it (factrun_test.go)
 	ir.CompileWhole = func(path, target string) error {
 		layers, err := emit.SearchPath(path, "../targets")

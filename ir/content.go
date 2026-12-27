@@ -1127,7 +1127,7 @@ func stride(l presburger.Lin) (m, res int64) {
 // over the same table given to a function proven.
 func (x *prover) ofConstants(t V) bool {
 	s := x.def[t]
-	return s != nil && !PlantConstantsHaveAPlace && x.constants(s) != ""
+	return s != nil && !PlantConstantsHaveAPlace && (s.Op == OArray || s.Op == OGlobal) && x.tableText(t) != ""
 }
 
 // PlantConstantsHaveAPlace takes a table of constants made in a rule's body for one that may differ at each index, as before (TestAFoldOfATableWrittenOut).

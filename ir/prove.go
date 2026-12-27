@@ -85,6 +85,7 @@ type prover struct {
 	monos        map[string][]string       // each product of variables, its factors in order
 	polys        map[string]presburger.Lin // each product of sums, its monomials
 	tabText      map[V]string              // each one's term
+	constantAt   map[string]V              // the one that stands for each table of constants
 	syms         map[string]sym            // a pure function at arguments
 	ranks        map[string]*rankInfo      // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
@@ -186,7 +187,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{}, place: map[*Region]*known.Place{f.Body: known.Body()},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, at: map[string]int{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}}
+		reads: map[string]*read{}, at: map[string]int{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}, constantAt: map[string]V{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -294,6 +295,9 @@ func (x *prover) rep(v V) V {
 
 // constantTable is the table that stands for every table of these constants: of the least deep the first.
 func (x *prover) constantTable(text string) V {
+	if v, ok := x.constantAt[text]; ok {
+		return v
+	}
 	best, least := V(-1), 0
 	for _, w := range x.rules {
 		if !x.ofConstants(w) || x.tableText(w) != text {
@@ -309,6 +313,7 @@ func (x *prover) constantTable(text string) V {
 			best, least = w, deep
 		}
 	}
+	x.constantAt[text] = best
 	return best
 }
 

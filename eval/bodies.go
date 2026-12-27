@@ -381,13 +381,14 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 			return nil, false
 		}
 	}
+	open := false
 	// at is the call's arguments as its body is given them, whole tables of constants among them or not
 	at := func(whole bool) (key string, vs []Val, args []ir.V, ok bool) {
 		var k strings.Builder
 		k.WriteString(f.def)
 		vs = make([]Val, len(as))
 		for i, a := range as {
-			if vs[i], ok = e.asGiven(a, whole); !ok {
+			if vs[i], ok = e.asGiven(read(a, &open), whole); !ok {
 				return
 			}
 			k.WriteString("|")
@@ -425,7 +426,7 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 			trace("closed: %s is staged at its calls: %s", f.def, b.bad)
 		}
 	}
-	if b.bad != "" || e.cur.closed {
+	if b.bad != "" || e.cur.closed || open && holdsTable(b.val) && !PlantOpenTableAnswered {
 		return nil, false
 	}
 	Bodies.Calls.Inc()
@@ -440,6 +441,47 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	})
 	return v, true
 }
+
+// read is v as a call reads it: A TABLE STILL WRITTEN is read before the next store into it, and is any other table to who only reads it; open says there was one. It is no such thing to who may answer it, a table that the
+// store after would change (closedCall). PlantOpenTableAnswered.
+func read(v Val, open *bool) Val {
+	each := func(vs []Val) []Val {
+		out := make([]Val, len(vs))
+		for i, x := range vs {
+			out[i] = read(x, open)
+		}
+		return out
+	}
+	switch a := v.(type) {
+	case tab:
+		if a.live {
+			*open, a.live = true, false
+		}
+		return a
+	case tup:
+		a.vs = each(a.vs)
+		return a
+	case rec:
+		return rec{a.labels, each(a.vs)}
+	}
+	return v
+}
+
+// holdsTable says v has a table in it.
+func holdsTable(v Val) bool {
+	switch a := v.(type) {
+	case tab, mapv:
+		return true
+	case tup:
+		return slices.ContainsFunc(a.vs, holdsTable)
+	case rec:
+		return slices.ContainsFunc(a.vs, holdsTable)
+	}
+	return false
+}
+
+// PlantOpenTableAnswered closes a call that is given a table still written and answers a table (TestATableStillWrittenIsRead).
+var PlantOpenTableAnswered bool
 
 // PlantConstantsGiven gives a table of constants to a body as any table (TestABodyKnowsTheConstantsItIsGiven).
 var PlantConstantsGiven bool
@@ -630,16 +672,16 @@ func (e *ev) remade(v Val, key *strings.Builder, to func(dyn) dyn) (Val, bool) {
 		say("[%s %d ", kind(a.shape), len(a.cols))
 		cols, ok := each(a.cols)
 		say("]")
-		return tab{shape: a.shape, cols: cols}, ok
+		return tab{shape: unsaid(a.shape), cols: cols}, ok
 	}
 	return nil, false
 }
 
 // shapeKept says a table's element's shape names no value of the evaluator's that made it.
-func shapeKept(v Val) bool {
+func shapeKept(v Val) bool { // of leaves nothing is said of, a buffer's own (unfoundOf) among them
 	switch a := v.(type) {
 	case dyn:
-		return a.v == -1
+		return unfound(a.v)
 	case tup:
 		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !shapeKept(x) })
 	case rec:
@@ -648,6 +690,27 @@ func shapeKept(v Val) bool {
 		return true
 	}
 	return false
+}
+
+// unsaid is a shape of leaves of no buffer.
+func unsaid(v Val) Val {
+	of := func(vs []Val) []Val {
+		out := make([]Val, len(vs))
+		for i, x := range vs {
+			out[i] = unsaid(x)
+		}
+		return out
+	}
+	switch a := v.(type) {
+	case dyn:
+		return dyn{-1}
+	case tup:
+		a.vs = of(a.vs)
+		return a
+	case rec:
+		return rec{a.labels, of(a.vs)}
+	}
+	return v
 }
 
 // hostOf is the host's type of v where it says more than v's sort does.

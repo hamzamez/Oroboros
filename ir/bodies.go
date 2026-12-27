@@ -65,6 +65,8 @@ func KindOf(ty string) string {
 		return "int"
 	case strings.HasPrefix(ty, "array "):
 		return "array " + KindOf(ty[len("array "):])
+	case strings.HasPrefix(ty, "buffer ") && !strings.HasPrefix(ty, "buffer map "): // a table still written, to who reads it
+		return "array " + KindOf(ty[len("buffer "):])
 	}
 	return ty
 }
@@ -157,7 +159,7 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 	lensOf := func(vs []V) []string {
 		out := make([]string, len(vs))
 		for j, v := range vs {
-			if out[j] = ""; strings.HasPrefix(f.Types[v], "array ") {
+			if out[j] = ""; strings.HasPrefix(KindOf(f.Types[v]), "array ") {
 				if out[j] = "int 0 +inf"; fs[v].hasLn {
 					out[j] = setOfFact(tg, "int", fact{v: fs[v].ln})
 				}
@@ -175,6 +177,9 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 			dead := false
 			for j, a := range s.Args {
 				ty := f.Types[a]
+				if t, open := strings.CutPrefix(ty, "buffer "); open && !strings.HasPrefix(t, "map ") { // read as it is now, a table as another
+					ty = "array " + t
+				}
 				if ty == "u64" { // held in the unsigned word, and a number as another
 					ty = "int"
 				}

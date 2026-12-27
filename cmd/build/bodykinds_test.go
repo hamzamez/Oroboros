@@ -54,6 +54,25 @@ func TestABodyIsOfTheKindsItSays(t *testing.T) {
 	}
 }
 
+// A TABLE STILL WRITTEN IS READ BY A CALL as it is then, before the next store into it; one whose answer may be that table stays where it is written, for the store after would change what it answered.
+func TestATableStillWrittenIsRead(t *testing.T) {
+	closing(t)
+	was := eval.Bodies.Calls.Get()
+	answersOn(t, writtenBetween, "3 42 9", "go", "browser")
+	if eval.Bodies.Calls.Get() == was {
+		t.Error("no call is given the table")
+	}
+	answersOn(t, writtenAfter, "!a buffer is kept here as it was before a later store into it", "go")
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantOpenTableAnswered = true
+	defer func() { eval.PlantOpenTableAnswered = false }()
+	if got, ok := answeredOn(t, writtenAfter, "7 7", "go"); !ok {
+		t.Errorf("PlantOpenTableAnswered: %s", got)
+	}
+}
+
 // A BODY NOBODY CALLS once the kinds are known is left out: one of weblog's was given a kind too early, and a copy of the right kinds was called in its place.
 func TestABodyNobodyCallsIsLeftOut(t *testing.T) {
 	if !planted.Due(t) {
@@ -152,5 +171,38 @@ export fn main() () {
         result.'ok(b) -> io.print_line(os.text_of(upper(b)))
         result.'err(_) -> io.print_line("none")
     }
+}
+`
+
+const writtenBetween = `use io
+use int
+use time
+fn sum(t ∈ Array(0..90), n ∈ Nat) (r ∈ Nat) where n <= len(t) ensure r <= 90 * n { loop i = 0, s = 0 invariant 0 <= i && i <= n && 0 <= s && s <= 90 * i { i >= n -> s; else -> again(i + 1, s + t[i]) } }
+fn longer(t ∈ Array(0..90), u ∈ Array(0..90)) (r ∈ Array(0..90)) { a = sum(t, len(t)); b = sum(u, len(u)); if a >= b { t } else { u } }
+export fn main() () {
+    k = if time.unix() < 0 { 1 } else { 2 }
+    var b := array { 1 : _ ∈ 0..k+3 }
+    var c := array { 2 : _ ∈ 0..k+1 }
+    x = sum(b, 3)
+    b[1] := 40
+    y = sum(b, 3)
+    b[1] := 7
+    z = sum(b, 3)
+    io.print_line(int.decimal(x) ++ " " ++ int.decimal(y) ++ " " ++ int.decimal(z))
+}
+`
+
+const writtenAfter = `use io
+use int
+use time
+fn pick(t ∈ Array(0..90), u ∈ Array(0..90), n ∈ Nat) where n <= len(t) { s = loop i = 0, s = 0 invariant 0 <= i && 0 <= s && s <= 90 { i >= n -> s; else -> again(i + 1, if t[i] > s { t[i] } else { s }) }; if s > 5 { t } else { u } }
+export fn main() () {
+    k = if time.unix() < 0 { 1 } else { 2 }
+    var b := array { 1 : _ ∈ 0..k+3 }
+    var c := array { 2 : _ ∈ 0..k+1 }
+    b[1] := 40
+    d = pick(b, c, 3)
+    b[1] := 7
+    io.print_line(int.decimal(if len(d) > 1 { d[1] } else { 0 }) ++ " " ++ int.decimal(b[1]))
 }
 `

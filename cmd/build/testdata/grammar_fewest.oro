@@ -1,0 +1,31 @@
+// THE PARENTHESES AN EXPRESSION NEEDS (TestTheFewestParentheses). For each argument, its tree written with the fewest parentheses, or `wrong`.
+use grammar
+use os
+use io
+
+sums = grammar.peg {
+skip <- " "*
+operators sum "an expression" <- number / "(" sum ")" {
+none less "<" more ">" prefix not "~" left plus "+" minus "-"
+left times "*" prefix neg "-" right power "^" postfix fact "!" }
+token number "a number" <- [0-9]+
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            if len(src) >= 1000 { () } else {
+                (ok, ne, ev) = grammar.parse(sums, src)
+                if ok == 0 { io.print_line("wrong") } else {
+                    (n, plain) = grammar.fewest(sums, src, 2, ne, ev)
+                    (done, m, out) = grammar.unparse(sums, src, n, plain, "")
+                    io.print_line(if done == 1 && utf8_valid(out[0:m]) { utf8_decode(out[0:m]) } else { "refused" })
+                }
+            }
+            again(i + 1)
+        }
+    }
+}

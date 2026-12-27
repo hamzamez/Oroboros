@@ -1,0 +1,37 @@
+// ALL THAT IS WRONG WITH A TEXT (TestEveryFaultOfATextIsTold). For each argument its faults, a line each, and then a point. Where there is an even number of
+// arguments a fault within a value is gone on from at the next `,`, `]` or `;`, and else after its setting.
+use grammar
+use os
+use io
+
+settings = grammar.peg {
+skip <- [ \n]*
+rule file <- one*
+rule one "a setting" <- name "=" value ";"
+rule value "a value" <- number / text / note / "[" (value ("," value)*)? "]"
+token name "a name" <- [a-z]+
+token number "a number" <- [0-9]+
+token text "a text" <- '"' [^"\n]* '"'
+token rest <- (text / [^;])* ";"?
+token bit <- (text / [^,;\]])*
+token note "a note" <- "<" [^>]* ">"
+}
+one = 3
+value = 4
+rest = 8
+bit = 9
+
+export fn main() {
+    av = os.Args()
+    n = len(av)
+    going_on = array { (one, rest), if n % 2 == 1 { (value, bit) } else { (one, rest) } }
+    loop i = 1 {
+        i >= n -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            if len(src) >= 2000 { () } else { io.print_line(grammar.wrongs(settings, src, going_on)) }
+            io.print_line(".")
+            again(i + 1)
+        }
+    }
+}

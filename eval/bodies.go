@@ -48,6 +48,7 @@ type body struct {
 	free       bool       // what it is given has no kind, and it has what it asks
 	least      []string   // of each parameter, a set a call decided was found to give it
 	more       int        // how often
+	gives      []int      // what it answers that is its caller's to give up
 	sets       []string   // what it answers, decided
 	found      []string   // what it answers, of all it is given, before any pass
 	shapes     []string   // of each parameter whose kind nothing in it says, that it is a table
@@ -341,6 +342,10 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 		} else {
 			c.again = true
 		}
+		return
+	}
+	if left := (*ir.GivesUnsaid)(nil); g != c.root && errors.As(err, &left) && g.e.prog.givesMore(g, left.At) {
+		c.again = true
 		return
 	}
 	if !PlantRelationsSoughtFirst {
@@ -1011,8 +1016,46 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	}
 	q.Body = true
 	p.Target.SetPrim(b.name, q)
+	for i := range b.region.Stmts { // as its header says
+		if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivesNew && s.Claim.Held == 0 {
+			for j, x := range b.outs {
+				if slices.Contains(s.Args[:s.Claim.Subjects], x) && len(p.Target.TakenBy(e.b.Declared(x))) > 0 {
+					b.gives = append(b.gives, j)
+				}
+			}
+		}
+	}
+	p.tellGiven(b)
 	return
 }
+
+// tellGiven has who calls b read what b gives.
+func (p *Program) tellGiven(b *body) {
+	if q := p.Target.Prims.At(b.name); len(b.gives) > 0 {
+		q.New = slices.Clone(b.gives)
+		p.Target.SetPrim(b.name, q)
+	}
+}
+
+// givesMore has b say that what it answers at j is its caller's to give up, and is false where it has said so.
+//
+// WHO GIVES UP WHAT A BODY ANSWERS IS FOUND, as its sets are. A definition at its calls needs no word of it: the handle CreateFileA gave is closed in the text it was opened in. A body
+// answers it to a caller, and is refused by W19 for a header that says nothing (ADR 0261). So what is refused is taken for what it means: the body owes `ensure r ↦ _`, decided of it as a written one is, and
+// each caller owes the end. Where either does not follow the body is opened, as before. PlantBodyGivesUnsaid.
+func (p *Program) givesMore(b *body, j int) bool {
+	if j >= len(b.outs) || slices.Contains(b.gives, j) || PlantBodyGivesUnsaid {
+		return false
+	}
+	b.gives = append(b.gives, j)
+	b.region.Stmts = append(b.region.Stmts, ir.Stmt{Op: ir.ORequire, Args: []ir.V{b.outs[j]},
+		Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: b.def, What: "r ↦ _", Memory: ir.GivesNew, Subjects: 1}})
+	b.done = ""
+	p.tellGiven(b)
+	return true
+}
+
+// PlantBodyGivesUnsaid opens each body that answers what a call gave it, as before (TestABodyGivesWhatItWasGiven).
+var PlantBodyGivesUnsaid bool
 
 // settled is v with each buffer of its own a table.
 func (e *ev) settled(v Val) Val {
@@ -1534,7 +1577,7 @@ func (p *Program) decided(open map[*body]error) {
 		for _, v := range b.params {
 			under += b.e.b.Declared(v) + ";"
 		}
-		c.calls(b, func(_ *ir.Stmt, k *body) { under += fmt.Sprint(k.name, k.sets, k.long, k.done == "") })
+		c.calls(b, func(_ *ir.Stmt, k *body) { under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.done == "") })
 		if b.done == under {
 			ir.KeepBody(p.Target, b.f) // its kinds were sought again under its name
 			continue

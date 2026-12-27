@@ -172,7 +172,7 @@ func (c *ender) region(r *Region, yields, conts []V) {
 				}
 			}
 			for j, v := range s.Res {
-				if c.kind(v) && p.HostCall() {
+				if c.kind(v) && p.Tells() {
 					c.owned[v] = p.Gives(j)
 					c.null[v] = p.Niche != "" || strings.HasPrefix(s.Name, "#raw:")
 				}

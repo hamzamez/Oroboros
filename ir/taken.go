@@ -87,7 +87,7 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 				continue
 			}
 			p, ok := tg.Prims.Get(s.Name)
-			if !ok || !p.HostCall() {
+			if !ok || !p.Tells() {
 				continue
 			}
 			if len(p.Takes) > 0 {
@@ -260,7 +260,7 @@ func (t *takenCtx) put(x V) (none int8, err error) {
 			if l, _ := leafAt(g); l != "" {
 				continue
 			}
-			if p, _ := t.tg.Prims.Get(g.Name); p.HostCall() {
+			if p, _ := t.tg.Prims.Get(g.Name); p.Tells() {
 				for j, v := range g.Res {
 					if v == r && p.Gives(j) {
 						g = nil
@@ -488,7 +488,7 @@ func (t *takenCtx) known(s *Stmt) error {
 			if g != nil && g.Op == OCall {
 				gp, _ = t.tg.Prims.Get(g.Name)
 				for j, v := range g.Res {
-					gives = gives || v == r && gp.HostCall() && gp.Gives(j)
+					gives = gives || v == r && gp.Tells() && gp.Gives(j)
 				}
 			}
 			if !gives {
@@ -1289,6 +1289,16 @@ var PlantRunsStatusStops bool
 // PlantEndOwesNothing asks nothing of what is held where a program ends by an exit, as before (TestAProgramThatEndsHasGivenBack).
 var PlantEndOwesNothing bool
 
+// GivesUnsaid is a function that answers what a call gave it, as its result At, and says nothing of it.
+type GivesUnsaid struct {
+	At int
+	by string
+}
+
+func (e *GivesUnsaid) Error() string {
+	return e.by + " leaves the function, which does not say so: `ensure r ↦ _` tells its caller to give it up (ADR 0261)"
+}
+
 // leave is the end of a region.
 func (t *takenCtx) leave(h lockState) error {
 	r := h.at.r
@@ -1326,12 +1336,12 @@ func (t *takenCtx) leave(h lockState) error {
 		return nil // the leaf is as every function finds it
 	}
 	if of.r == nil { // the function's answer
-		for _, a := range r.Args {
+		for i, a := range r.Args {
 			if h.is[a] && t.said[a] {
 				return nil
 			}
 			if h.is[a] && h.taken == "" && !PlantTakenIsKept {
-				return fmt.Errorf("%s leaves the function, which does not say so: `ensure r ↦ _` tells its caller to give it up (ADR 0261)", t.by)
+				return &GivesUnsaid{i, t.by}
 			}
 		}
 		return t.kept(h)

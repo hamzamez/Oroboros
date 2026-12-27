@@ -1,6 +1,6 @@
 # Assessment: one name for each state, and a library (2026-12-27)
 
-418 commits since [assessment-2026-12-25](assessment-2026-12-25.md), in five batches, the last two merged as one, for a rule of 30: two days of several workers. ADR 0294 to 0305. The full check passed on `COMMIT`.
+418 commits since [assessment-2026-12-25](assessment-2026-12-25.md), in five batches, the last two merged as one, for a rule of 30: two days of several workers. ADR 0294 to 0306. The full check passed on `COMMIT`.
 
 ## 1. The plan, scored
 
@@ -31,7 +31,7 @@
 
 - **The balance**, `python gauntlet/balance.py`: **9.0 → 7.2 : 1**, the first large move in the language's favour. The compiler 196,379 to 215,743 lines, the language's programs 21,786 to 30,103, the library most of the new ones; the declarations of hosts 133,088 to 138,053, counted in neither. The compiler still grew by 19,364 lines in a round that was to make it smaller, 3,539 of them tests.
 - **Proofs**: 25,656 of 25,658 operations and 6,190 of 6,382 loops before the last two batches, COUNTS after them, from 13,136 of 13,138 and 3,438 of 3,522. Runs: 2,680, from 2,244. The loops not proven went from 84 to LOOPSLEFT; which they are has not been read, and that is owed.
-- **Compile time and run time**: not judged. The last reading said 1.92 times the baseline, on a machine with other work on it, and it is not explained.
+- **Compile time and run time**: not judged. The last reading said 1.92 times the baseline, on a machine with other work on it. Two causes were found since, both of searching for what cannot help: a claim's invariants in every loop of the program ([nearfirst](../gauntlet/results/nearfirst-2026-12-27.md)), and an end for a value that has none ([hostends](../gauntlet/results/hostends-2026-12-27.md)). `who` takes 28 s where it took 76, and the largest program at hand 14 where it took 25. A reading on a quiet machine is owed still.
 - **Languages against their references**: not measured this round.
 
 ## 4. Process
@@ -48,7 +48,7 @@
 
 1. **Who closes a handle of Windows'**, said of each function that gives or takes one, by its page: then a file never closed is refused (hamza, 2026-12-27), as a device context never released is. *Built the same night, and in this merge ([ADR 0306](decisions/0306-what-a-call-gives-it-gives-where-it-succeeded.md), [handles](../gauntlet/results/handles-2026-12-27.md)): of 204 programs one forgot a handle. So is what another function ends, 114 kinds of handle ([hkinds](../gauntlet/results/hkinds-2026-12-27.md)).*
 2. **Who keeps what is asked in one place** ([ownership-research](ownership-research.md), its step 7), of memory, an object and a struct alike.
-3. **A definition decided once** ([modular-research](modular-research.md) §4): a definition's header inferred and stored, a call closed and opened where the header is not enough. It is the compiling of long programs, and `who`'s 82 s from nothing.
+3. **A definition decided once** ([modular-research](modular-research.md) §4): a definition's header inferred and stored, a call closed and opened where the header is not enough. It is the compiling of long programs, and `who`'s 28 s from nothing.
 4. **What the library asks of the language**: a part of a record lent; a set as a header's parameter; several bodies, chosen by proof. Then its names leave `next`.
 5. **What a quiet machine is owed**: the compile time of five rounds; processes against programs by hand; what each of the library's modules costs beside the same by hand.
 6. **Beside it**: the hosts, by workers; the book's findings; one resolution of names; a table of C's `float`.

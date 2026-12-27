@@ -55,13 +55,13 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.2 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v4 = call ptr @"lang.render~c72f3a19f9"()
   %v6 = call ptr @"lang.cat~6ce1ccf2f3"(ptr %v4)
   %v7 = getelementptr i8, ptr %v6, i64 0
   %v9 = call i64 @"win/print.write~e36a810535"(ptr %v7, ptr %v6)
-  ret i64 121
+  ret void
 }
 
 define nonnull dereferenceable(8) align 8 ptr @gen_value(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {

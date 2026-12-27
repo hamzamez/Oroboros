@@ -12,7 +12,7 @@ export function genMain() {
 	const v8 = new Uint16Array(n3);
 	for (let v9 = 0; v9 < n3; v9++) {
 		let e4;
-		e4 = ((((v9 * 104729) % 65536) + 0));
+		e4 = ((v9 * 104729) & 65535);
 		v8[v9] = e4;
 	}
 	let v17 = 0;

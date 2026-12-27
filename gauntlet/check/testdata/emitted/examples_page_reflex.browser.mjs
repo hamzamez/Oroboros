@@ -64,7 +64,7 @@ export async function genMain() {
 						v38.push(v59);
 						continue;
 					}
-					v16.length = 0;
+					for (let $n = v16.length - 0; $n > 0; $n--) v16.pop();
 					void v15;
 					const v65 = (Math.floor(performance.now() * 1000));
 					for (;;) {
@@ -93,7 +93,7 @@ export async function genMain() {
 						const v101 = (v11[(v98 * 3 + 0)]);
 						const v106 = (v11[((v98 * 3 + 0) + 1)]);
 						const v111 = (v11[((v98 * 3 + 0) + 2)]);
-						v11.length = (v98 * 3 + 0);
+						for (let $n = v11.length - (v98 * 3 + 0); $n > 0; $n--) v11.pop();
 						if ((v98 === 0)) {
 						} else {
 							let v117 = 0;
@@ -155,7 +155,7 @@ export async function genMain() {
 				if ((v216 === 0)) {
 					throw new Error("nothing can happen: every process waits for a message, and none is on its way");
 				}
-				v37.length = 0;
+				for (let $n = v37.length - 0; $n > 0; $n--) v37.pop();
 				v39 = 0;
 				const u1 = v37;
 				v37 = v38;
@@ -176,7 +176,7 @@ export async function genMain() {
 				v223 = v7;
 			}
 			const v228 = (v221 * 3 + 0);
-			const v232 = ((((v222 % 67108864) + 0)) * 6 + 0);
+			const v232 = ((v222 & 67108863) * 6 + 0);
 			const v233 = (v1[v232]);
 			if ((v233 === v222)) {
 				const v237 = (v1[(v232 + 1)]);
@@ -685,7 +685,7 @@ export async function genMain() {
 			} else {
 				v965.textContent = "Press to begin";
 			}
-			const v972 = ((((v42 % 67108864) + 0)) * 6 + 0);
+			const v972 = ((v42 & 67108863) * 6 + 0);
 			v1[(v972 + 4)] = v44;
 			v1[(v972 + 1)] = 3;
 			const v982 = (v1[(v972 + 2)]);
@@ -707,7 +707,7 @@ export async function genMain() {
 				v991.textContent = "Now";
 			}
 			const v995 = (Math.floor(performance.now() * 1000));
-			const v1001 = ((((v42 % 67108864) + 0)) * 6 + 0);
+			const v1001 = ((v42 & 67108863) * 6 + 0);
 			v1[(v1001 + 4)] = v44;
 			v1[(v1001 + 5)] = ((Math.trunc(v995 / 1000) + 0));
 			v1[(v1001 + 1)] = 7;
@@ -728,7 +728,7 @@ export async function genMain() {
 		} else {
 			v1019.textContent = "Too soon";
 		}
-		const v1026 = ((((v42 % 67108864) + 0)) * 6 + 0);
+		const v1026 = ((v42 & 67108863) * 6 + 0);
 		v1[(v1026 + 4)] = v44;
 		v1[(v1026 + 1)] = 6;
 		const v1036 = (v1[(v1026 + 2)]);

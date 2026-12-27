@@ -4,7 +4,7 @@ public final class examples_logic_leap.java {
     private static final byte[] orotbl2931da12104936e9_byte__ = new byte[]{(byte) 49, (byte) 10};
     private static final byte[] orotbl393d580535d2421e_byte__ = new byte[]{(byte) 48, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl393d580535d2421e_byte__;
 		v0.write(v1, 0, 2);
@@ -21,7 +21,7 @@ public final class examples_logic_leap.java {
 		final byte[] v19 = orotbl393d580535d2421e_byte__;
 		v18.write(v19, 0, 2);
 		v18.flush();
-		return 0;
+		return;
 	}
 
 }

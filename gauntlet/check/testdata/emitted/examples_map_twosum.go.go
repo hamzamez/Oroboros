@@ -7,7 +7,7 @@ import "strconv"
 
 var oroGentbl6438c6476a663ead___byte = []byte{2, 7, 11, 15, 1, 8}
 
-func GenMain() int {
+func GenMain() {
 	v1 := make(map[int]int, 16)
 	var v7 int = 0
 	v8 := v1
@@ -37,117 +37,117 @@ func GenMain() int {
 	}
 	fmt.Println((strconv.Itoa(v9)))
 	fmt.Println((strconv.Itoa(v10)))
-	var v56 int = 3
-	var v57 int = 0
-	for ; ; v56 = (v56 + 1) {
-		if (v56 <= 17) {
-			v62 := make(map[int]int, 16)
-			var v68 int = 0
-			v69 := v62
+	var v55 int = 3
+	var v56 int = 0
+	for ; ; v55 = (v55 + 1) {
+		if (v55 <= 17) {
+			v61 := make(map[int]int, 16)
+			var v67 int = 0
+			v68 := v61
+			var v69 int = -1
 			var v70 int = -1
-			var v71 int = -1
-			for ; ; v68 = (v68 + 1) {
-				if ((v68 < 6) && ((v68 < 16) && (v70 < 0))) {
-					v91 := oroGentbl6438c6476a663ead___byte
-					v95, ok94 := v69[(v56 - int(v91[v68]))]
-					v94 := 1
-					if ok94 {
-						v94 = 0
+			for ; ; v67 = (v67 + 1) {
+				if ((v67 < 6) && ((v67 < 16) && (v69 < 0))) {
+					v90 := oroGentbl6438c6476a663ead___byte
+					v94, ok93 := v68[(v55 - int(v90[v67]))]
+					v93 := 1
+					if ok93 {
+						v93 = 0
 					}
+					var v97 int
 					var v98 int
-					var v99 int
-					if (v94 == 0) {
-						v98, v99 = v95, v68
+					if (v93 == 0) {
+						v97, v98 = v94, v67
 					} else {
-						v98, v99 = v70, v71
+						v97, v98 = v69, v70
 					}
-					v102 := oroGentbl6438c6476a663ead___byte
-					v69[int(v102[v68])] = v68
-					v70, v71 = v98, v99
+					v101 := oroGentbl6438c6476a663ead___byte
+					v68[int(v101[v67])] = v67
+					v69, v70 = v97, v98
 					continue
 				}
 				break
 			}
-			var v110 int = 0
+			var v109 int = 0
+			var v107 int
 			var v108 int
-			var v109 int
-			for ; ; v110 = (v110 + 1) {
-				var v113 bool
-				if (v110 < 6) {
-					var v117 bool
-					if (v110 < 16) {
-						var v121 int = 0
-						for ; ; v121 = (v121 + 1) {
-							var v123 bool
-							if (v121 < v110) {
-								var v128 bool
-								if (v121 < 6) {
-									v130 := oroGentbl6438c6476a663ead___byte
-									v132 := oroGentbl6438c6476a663ead___byte
-									v128 = (!((int(v130[v121]) + int(v132[v110])) == v56))
+			for ; ; v109 = (v109 + 1) {
+				var v112 bool
+				if (v109 < 6) {
+					var v116 bool
+					if (v109 < 16) {
+						var v120 int = 0
+						for ; ; v120 = (v120 + 1) {
+							var v122 bool
+							if (v120 < v109) {
+								var v127 bool
+								if (v120 < 6) {
+									v129 := oroGentbl6438c6476a663ead___byte
+									v131 := oroGentbl6438c6476a663ead___byte
+									v127 = (!((int(v129[v120]) + int(v131[v109])) == v55))
 								} else {
-									v128 = false
+									v127 = false
 								}
-								v123 = v128
+								v122 = v127
 							} else {
-								v123 = false
+								v122 = false
 							}
-							if v123 {
+							if v122 {
 								continue
 							}
 							break
 						}
-						v117 = (v121 < v110)
+						v116 = (v120 < v109)
 					} else {
-						v117 = false
+						v116 = false
 					}
-					v113 = v117
+					v112 = v116
 				} else {
-					v113 = false
+					v112 = false
 				}
-				if v113 {
-					var v164 int = 0
-					for ; ; v164 = (v164 + 1) {
-						var v166 bool
-						if (v164 < v110) {
-							var v171 bool
-							if (v164 < 6) {
-								v173 := oroGentbl6438c6476a663ead___byte
-								v175 := oroGentbl6438c6476a663ead___byte
-								v171 = (!((int(v173[v164]) + int(v175[v110])) == v56))
+				if v112 {
+					var v163 int = 0
+					for ; ; v163 = (v163 + 1) {
+						var v165 bool
+						if (v163 < v109) {
+							var v170 bool
+							if (v163 < 6) {
+								v172 := oroGentbl6438c6476a663ead___byte
+								v174 := oroGentbl6438c6476a663ead___byte
+								v170 = (!((int(v172[v163]) + int(v174[v109])) == v55))
 							} else {
-								v171 = false
+								v170 = false
 							}
-							v166 = v171
+							v165 = v170
 						} else {
-							v166 = false
+							v165 = false
 						}
-						if v166 {
+						if v165 {
 							continue
 						}
 						break
 					}
-					v108, v109 = v164, v110
+					v107, v108 = v163, v109
 					break
 				}
-				if ((v110 < 6) && (v110 < 16)) {
+				if ((v109 < 6) && (v109 < 16)) {
 					continue
 				}
-				v108, v109 = -1, -1
+				v107, v108 = -1, -1
 				break
 			}
-			var v231 int
-			if ((v70 == v108) && ((v71 == v109) && (v57 < 100))) {
-				v231 = (v57 + 1)
+			var v230 int
+			if ((v69 == v107) && ((v70 == v108) && (v56 < 100))) {
+				v230 = (v56 + 1)
 			} else {
-				v231 = v57
+				v230 = v56
 			}
-			v57 = v231
+			v56 = v230
 			continue
 		}
-		fmt.Println((strconv.Itoa(v57)))
+		fmt.Println((strconv.Itoa(v56)))
 		break
 	}
-	return v57
+	return 
 }
 

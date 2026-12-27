@@ -4,6 +4,6 @@ export function genMain() {
 	console.log("5");
 	console.log("3");
 	console.log((String(3458764513820540928n)));
-	return 3458764513820540928n;
+	return;
 }
 

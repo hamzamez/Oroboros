@@ -4,53 +4,53 @@ const orotbl911ffed8f0b744f2_Uint8Array = Uint8Array.of(3, 1, 4, 1, 5, 9, 2, 6);
 const orotbl911ffed8f0b744f2_a = [3, 1, 4, 1, 5, 9, 2, 6];
 
 export function genMain() {
+	let v2 = 0;
 	let v3 = 0;
-	let v4 = 0;
-	for (;; v3 = (v3 + 1)) {
-		if ((v3 <= 10)) {
-			const v8 = orotbl911ffed8f0b744f2_a;
-			const v9 = (v10) => {
-				return (v10 > v3);
+	for (;; v2 = (v2 + 1)) {
+		if ((v2 <= 10)) {
+			const v7 = orotbl911ffed8f0b744f2_a;
+			const v8 = (v9) => {
+				return (v9 > v2);
 			};
-			const v12 = (v8.every(v9));
-			const v13 = orotbl911ffed8f0b744f2_a;
-			const v14 = (v15) => {
-				return (v15 <= v3);
+			const v11 = (v7.every(v8));
+			const v12 = orotbl911ffed8f0b744f2_a;
+			const v13 = (v14) => {
+				return (v14 <= v2);
 			};
-			const v17 = (v13.some(v14));
-			const v18 = orotbl911ffed8f0b744f2_a;
-			const v19 = (v20) => {
-				return (v20 > v3);
+			const v16 = (v12.some(v13));
+			const v17 = orotbl911ffed8f0b744f2_a;
+			const v18 = (v19) => {
+				return (v19 > v2);
 			};
-			const v22 = (v18.some(v19));
-			const v23 = orotbl911ffed8f0b744f2_a;
-			const v24 = (v25) => {
-				return (v25 > v3);
+			const v21 = (v17.some(v18));
+			const v22 = orotbl911ffed8f0b744f2_a;
+			const v23 = (v24) => {
+				return (v24 > v2);
 			};
-			const v27 = (v23.findIndex(v24));
-			const v45 = ((v22 && (v27 >= 0)) || ((!v22) && (v27 < 0)));
-			let v57 = 0;
-			let v56;
-			for (;; v57 = (v57 + 1)) {
-				let v60;
-				if ((v57 < 8)) {
-					const v62 = orotbl911ffed8f0b744f2_Uint8Array;
-					v60 = (v62[v57] <= v3);
+			const v26 = (v22.findIndex(v23));
+			const v44 = ((v21 && (v26 >= 0)) || ((!v21) && (v26 < 0)));
+			let v56 = 0;
+			let v55;
+			for (;; v56 = (v56 + 1)) {
+				let v59;
+				if ((v56 < 8)) {
+					const v61 = orotbl911ffed8f0b744f2_Uint8Array;
+					v59 = (v61[v56] <= v2);
 				} else {
-					v60 = false;
+					v59 = false;
 				}
-				if (v60) {
+				if (v59) {
 					continue;
 				}
-				v56 = ((v57 < 8) ? v57 : -1);
+				v55 = ((v56 < 8) ? v56 : -1);
 				break;
 			}
-			const v76 = (v27 === v56);
-			v4 = (((((!v12) && v17) || (v12 && (!v17))) && (v45 && (v76 && (v4 < 100)))) ? (v4 + 1) : v4);
+			const v75 = (v26 === v55);
+			v3 = (((((!v11) && v16) || (v11 && (!v16))) && (v44 && (v75 && (v3 < 100)))) ? (v3 + 1) : v3);
 			continue;
 		}
-		console.log((String(v4)));
-		return v4;
+		console.log((String(v3)));
+		return;
 	}
 }
 

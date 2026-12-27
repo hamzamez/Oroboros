@@ -4,7 +4,7 @@ public final class examples_table_magic.java {
     private static final byte[] orotbl9387462c726b83ed_byte__ = new byte[]{(byte) 56, (byte) 10};
     private static final byte[] orotblcfe263160c520d82_byte__ = new byte[]{(byte) 57, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl9387462c726b83ed_byte__;
 		v0.write(v1, 0, 2);
@@ -13,7 +13,7 @@ public final class examples_table_magic.java {
 		final byte[] v7 = orotblcfe263160c520d82_byte__;
 		v6.write(v7, 0, 2);
 		v6.flush();
-		return 9;
+		return;
 	}
 
 }

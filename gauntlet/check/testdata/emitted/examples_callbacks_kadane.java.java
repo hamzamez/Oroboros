@@ -3,7 +3,7 @@
 public final class examples_callbacks_kadane.java {
     private static final long[] orotbl487b96d52f4241d0_long__ = new long[]{-2, 1, -3, 4, -1, 2, 1, -5, 4};
 
-	public static long genMain() {
+	public static void genMain() {
 		final long[] v0 = orotbl487b96d52f4241d0_long__;
 		final long[] v2 = { 0 };
 		final long[] v4 = { 0 };
@@ -46,116 +46,114 @@ public final class examples_callbacks_kadane.java {
 		final int v60 = v58.length;
 		v59.write(v58, 0, v60);
 		v59.flush();
-		int v67 = 0;
-		long v68 = 0;
 		int v66 = 0;
-		for (;; v67 = (v67 + 1)) {
-			final boolean v70 = (v67 < 100);
-			if (v70) {
+		long v67 = 0;
+		for (;; v66 = (v66 + 1)) {
+			final boolean v69 = (v66 < 100);
+			if (v69) {
 				final int n1 = 12;
-				final long[] v73 = new long[n1];
-				for (int v74 = 0; v74 < n1; v74++) {
+				final long[] v72 = new long[n1];
+				for (int v73 = 0; v73 < n1; v73++) {
 					int e2 = 0;
-					final int v76 = (v74 * 7);
-					final int v78 = (v67 * 13);
-					final int v79 = (v76 + v78);
-					final int v81 = (v79 % 19);
-					final int v83 = (v81 - 9);
-					e2 = v83;
-					v73[v74] = e2;
+					final int v75 = (v73 * 7);
+					final int v77 = (v66 * 13);
+					final int v78 = (v75 + v77);
+					final int v80 = (v78 % 19);
+					final int v82 = (v80 - 9);
+					e2 = v82;
+					v72[v73] = e2;
 				}
-				final long[] v85 = { 0 };
-				final long[] v87 = { 0 };
-				java.util.Arrays.stream(v73).forEachOrdered((v89) -> {
-					final long v90 = v85[0];
-					final long v91 = v87[0];
-					final boolean v93 = (-1000000 < v89);
-					final boolean v94 = (v93 && ((v89 < 1000000) && ((-1000000000 < v90) && (v90 < 1000000000))));
-					long v115 = 0;
-					if (v94) {
-						final long v120 = (v90 + v89);
-						final boolean v122 = (v120 > 0);
-						long v123 = 0;
-						if (v122) {
-							final long v125 = (v90 + v89);
-							v123 = v125;
+				final long[] v84 = { 0 };
+				final long[] v86 = { 0 };
+				java.util.Arrays.stream(v72).forEachOrdered((v88) -> {
+					final long v89 = v84[0];
+					final long v90 = v86[0];
+					final boolean v92 = (-1000000 < v88);
+					final boolean v93 = (v92 && ((v88 < 1000000) && ((-1000000000 < v89) && (v89 < 1000000000))));
+					long v114 = 0;
+					if (v93) {
+						final long v119 = (v89 + v88);
+						final boolean v121 = (v119 > 0);
+						long v122 = 0;
+						if (v121) {
+							final long v124 = (v89 + v88);
+							v122 = v124;
 						} else {
-							v123 = 0;
+							v122 = 0;
 						}
-						v115 = v123;
+						v114 = v122;
 					} else {
-						v115 = v90;
+						v114 = v89;
 					}
-					final boolean v128 = (v115 > v91);
-					long v129 = 0;
-					if (v128) {
-						v129 = v115;
+					final boolean v127 = (v114 > v90);
+					long v128 = 0;
+					if (v127) {
+						v128 = v114;
 					} else {
-						v129 = v91;
+						v128 = v90;
 					}
-					v85[0] = v115;
-					v87[0] = v129;
+					v84[0] = v114;
+					v86[0] = v128;
 					return;
 				});
-				final long v137 = v87[0];
-				int v141 = 0;
-				long v142 = 0;
-				for (;; v141 = (v141 + 1)) {
-					final boolean v144 = (v141 < 12);
-					if (v144) {
-						int v148 = v141;
-						long v149 = 0;
-						long v150 = v142;
-						for (;; v148 = (v148 + 1)) {
-							final boolean v152 = (v148 < 12);
-							if (v152) {
-								final long v156 = v73[v148];
-								final long v157 = (v149 + v156);
-								final long v158 = v73[v148];
-								final long v159 = (v149 + v158);
-								final boolean v160 = (v159 > v150);
-								long v161 = 0;
-								if (v160) {
-									final long v164 = v73[v148];
-									final long v165 = (v149 + v164);
-									v161 = v165;
+				final long v136 = v86[0];
+				int v140 = 0;
+				long v141 = 0;
+				for (;; v140 = (v140 + 1)) {
+					final boolean v143 = (v140 < 12);
+					if (v143) {
+						int v147 = v140;
+						long v148 = 0;
+						long v149 = v141;
+						for (;; v147 = (v147 + 1)) {
+							final boolean v151 = (v147 < 12);
+							if (v151) {
+								final long v155 = v72[v147];
+								final long v156 = (v148 + v155);
+								final long v157 = v72[v147];
+								final long v158 = (v148 + v157);
+								final boolean v159 = (v158 > v149);
+								long v160 = 0;
+								if (v159) {
+									final long v163 = v72[v147];
+									final long v164 = (v148 + v163);
+									v160 = v164;
 								} else {
-									v161 = v150;
+									v160 = v149;
 								}
-								v149 = v157;
-								v150 = v161;
+								v148 = v156;
+								v149 = v160;
 								continue;
 							}
 							break;
 						}
-						v142 = v150;
+						v141 = v149;
 						continue;
 					}
 					break;
 				}
-				final boolean v172 = (v137 == v142);
-				final boolean v175 = (v172 && (v68 < 100));
-				long v184 = 0;
-				if (v175) {
-					final long v189 = (v68 + 1);
-					v184 = v189;
+				final boolean v171 = (v136 == v141);
+				final boolean v174 = (v171 && (v67 < 100));
+				long v183 = 0;
+				if (v174) {
+					final long v188 = (v67 + 1);
+					v183 = v188;
 				} else {
-					v184 = v68;
+					v183 = v67;
 				}
-				v68 = v184;
+				v67 = v183;
 				continue;
 			}
-			final String v191 = (Long.toString(v68));
-			final String v193 = (v191.concat("\n"));
-			final byte[] v194 = (v193.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v195 = (java.lang.System.out);
-			final int v196 = v194.length;
-			v195.write(v194, 0, v196);
-			v195.flush();
-			v66 = (int) (v68);
+			final String v190 = (Long.toString(v67));
+			final String v192 = (v190.concat("\n"));
+			final byte[] v193 = (v192.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v194 = (java.lang.System.out);
+			final int v195 = v193.length;
+			v194.write(v193, 0, v195);
+			v194.flush();
 			break;
 		}
-		return v66;
+		return;
 	}
 
 }

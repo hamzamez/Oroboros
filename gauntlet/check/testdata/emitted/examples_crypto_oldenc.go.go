@@ -14,6 +14,32 @@ import "io"
 import "os"
 import "strings"
 
+func GenBlock(v0 string, v1 []byte) (int, cipher.Block, error) {
+	if (strings.HasPrefix(v0, "des-ede3-")) {
+		v4, v5 := des.NewTripleDESCipher(v1)
+		if (v5 == nil) {
+			return 0, v4, nil
+		}
+		return 1, *new(cipher.Block), v5
+	}
+	if (strings.HasPrefix(v0, "des-")) {
+		v13, v14 := des.NewCipher(v1)
+		if (v14 == nil) {
+			return 0, v13, nil
+		}
+		return 1, *new(cipher.Block), v14
+	}
+	if (strings.HasPrefix(v0, "aes-")) {
+		v22, v23 := aes.NewCipher(v1)
+		if (v23 == nil) {
+			return 0, v22, nil
+		}
+		return 1, *new(cipher.Block), v23
+	}
+	v31 := (fmt.Errorf("%s: no such cipher", v0))
+	return 1, *new(cipher.Block), v31
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -24,328 +50,184 @@ func GenMain() {
 		fmt.Fprintln(v18, "usage: oldenc -d CIPHER KEYFILE < OLD")
 		v17 = 2
 	} else {
-		v26 := v0[3]
-		v27, v28 := os.ReadFile(v26)
-		var v30 int
-		if (v28 == nil) {
-			v34 := v0[2]
-			v36 := (strings.Fields((string(v27))))
-			var v40 int
-			if (len(v36) == 0) {
-				v43 := (errors.New("the key's file is empty"))
-				v44 := (os.Stderr)
-				fmt.Fprintln(v44, "oldenc:", v43)
-				v40 = 2
-			} else {
-				v53, v54 := hex.DecodeString(v36[0])
-				var v56 int
-				if (v54 == nil) {
-					v61 := (v34 == "rc4")
-					var v62 int
-					if v61 {
-						v63, v64 := rc4.NewCipher(v53)
-						var v66 int
-						if (v64 == nil) {
-							v69 := (cipher.Stream(v63))
-							v70 := (os.Stdout)
-							v71 := (bufio.NewWriter(v70))
-							v72 := (os.Stdin)
-							v73 := ((cipher.StreamReader{R: v72, S: v69}))
-							_, v75 := io.Copy(v71, v73)
-							v77 := (v71.Flush())
-							v78 := (v77 == nil)
-							var v79 int
-							if (v75 == nil) {
-								var v81 int
-								if v78 {
-									v81 = 0
-								} else {
-									v85 := (os.Stderr)
-									fmt.Fprintln(v85, "oldenc:", v77)
-									v81 = 1
-								}
-								v79 = v81
-							} else {
-								v92 := (os.Stderr)
-								fmt.Fprintln(v92, "oldenc:", v75)
-								v79 = 1
-							}
-							v66 = v79
-						} else {
-							v100 := (os.Stderr)
-							fmt.Fprintln(v100, "oldenc:", v64)
-							v66 = 2
-						}
-						v62 = v66
-					} else {
-						v107 := (strings.HasPrefix(v34, "des-ede3-"))
-						var v108 int
-						var v109 cipher.Block
-						var v110 error
-						if v107 {
-							v111, v112 := des.NewTripleDESCipher(v53)
-							if (v112 == nil) {
-								v108, v109, v110 = 0, v111, nil
-							} else {
-								v108, v109, v110 = 1, *new(cipher.Block), v112
-							}
-						} else {
-							v119 := (strings.HasPrefix(v34, "des-"))
-							if v119 {
-								v120, v121 := des.NewCipher(v53)
-								if (v121 == nil) {
-									v108, v109, v110 = 0, v120, nil
-								} else {
-									v108, v109, v110 = 1, *new(cipher.Block), v121
-								}
-							} else {
-								v128 := (strings.HasPrefix(v34, "aes-"))
-								if v128 {
-									v129, v130 := aes.NewCipher(v53)
-									if (v130 == nil) {
-										v108, v109, v110 = 0, v129, nil
-									} else {
-										v108, v109, v110 = 1, *new(cipher.Block), v130
-									}
-								} else {
-									v138 := (fmt.Errorf("%s: no such cipher", v34))
-									v108, v109, v110 = 1, *new(cipher.Block), v138
-								}
-							}
-						}
-						var v143 int
-						if (v108 == 1) {
-							v145 := (os.Stderr)
-							fmt.Fprintln(v145, "oldenc:", v110)
-							v143 = 2
-						} else {
-							var v155 int
-							if (len(v36) < 2) {
-								v158 := (errors.New("the key's file has no iv"))
-								v159 := (os.Stderr)
-								fmt.Fprintln(v159, "oldenc:", v158)
-								v155 = 2
-							} else {
-								v168, v169 := hex.DecodeString(v36[1])
-								var v171 int
-								if (v169 == nil) {
-									var v178 int
-									if (len(v168) == int(v109.BlockSize())) {
-										v182 := (strings.HasSuffix(v34, "-cbc"))
-										var v183 int
-										if v182 {
-											v184 := (os.Stdin)
-											v185, v186 := io.ReadAll(v184)
-											v188 := (cipher.NewCBCDecrypter(v109, v168))
-											var v189 int
-											if (v186 == nil) {
-												var v196 int
-												if ((len(v185) % int(v188.BlockSize())) == 0) {
-													v198 := len(v185)
-													v199 := make([]byte, v198)
-													var v202 int = 0
-													v203 := v199
-													for ; ; v202 = (v202 + 1) {
-														if (v202 >= v198) {
-															break
-														}
-														v203[v202] = byte(0)
-														continue
-													}
-													v188.CryptBlocks(v203, v185)
-													v215 := int(v188.BlockSize())
-													var v219 int
-													if (len(v203) > 0) {
-														v219 = int(v203[(len(v203) - 1)])
-													} else {
-														v219 = 0
-													}
-													var v242 int
-													if ((v219 < 1) || ((v219 > v215) || (v219 > len(v203)))) {
-														v242 = -1
-													} else {
-														var v250 int = (len(v203) - v219)
-														var v249 int
-														for ; ; v250 = (v250 + 1) {
-															if (v250 >= len(v203)) {
-																v249 = (len(v203) - v219)
-																break
-															}
-															if (int(v203[v250]) == v219) {
-																continue
-															}
-															v249 = -1
-															break
-														}
-														v242 = v249
-													}
-													var v270 int
-													if (v242 < 0) {
-														v273 := (errors.New("the padding is wrong: another key, or the file was changed"))
-														v274 := (os.Stderr)
-														fmt.Fprintln(v274, "oldenc:", v273)
-														v270 = 1
-													} else {
-														v281 := (os.Stdout)
-														_, v284 := v281.Write(v203[0:v242])
-														var v286 int
-														if (v284 == nil) {
-															v286 = 0
-														} else {
-															v290 := (os.Stderr)
-															fmt.Fprintln(v290, "oldenc:", v284)
-															v286 = 1
-														}
-														v270 = v286
-													}
-													v196 = v270
-												} else {
-													v298 := (errors.New("the input is not whole blocks"))
-													v299 := (os.Stderr)
-													fmt.Fprintln(v299, "oldenc:", v298)
-													v196 = 1
-												}
-												v189 = v196
-											} else {
-												v306 := (os.Stderr)
-												fmt.Fprintln(v306, "oldenc:", v186)
-												v189 = 1
-											}
-											v183 = v189
-										} else {
-											v313 := (strings.HasSuffix(v34, "-cfb"))
-											var v314 int
-											if v313 {
-												v315 := (cipher.NewCFBDecrypter(v109, v168))
-												v316 := (os.Stdout)
-												v317 := (bufio.NewWriter(v316))
-												v318 := (os.Stdin)
-												v319 := ((cipher.StreamReader{R: v318, S: v315}))
-												_, v321 := io.Copy(v317, v319)
-												v323 := (v317.Flush())
-												v324 := (v323 == nil)
-												var v325 int
-												if (v321 == nil) {
-													var v327 int
-													if v324 {
-														v327 = 0
-													} else {
-														v331 := (os.Stderr)
-														fmt.Fprintln(v331, "oldenc:", v323)
-														v327 = 1
-													}
-													v325 = v327
-												} else {
-													v338 := (os.Stderr)
-													fmt.Fprintln(v338, "oldenc:", v321)
-													v325 = 1
-												}
-												v314 = v325
-											} else {
-												v345 := (strings.HasSuffix(v34, "-ofb"))
-												var v346 int
-												if v345 {
-													v347 := (cipher.NewOFB(v109, v168))
-													v348 := (os.Stdout)
-													v349 := (bufio.NewWriter(v348))
-													v350 := (os.Stdin)
-													v351 := ((cipher.StreamReader{R: v350, S: v347}))
-													_, v353 := io.Copy(v349, v351)
-													v355 := (v349.Flush())
-													v356 := (v355 == nil)
-													var v357 int
-													if (v353 == nil) {
-														var v359 int
-														if v356 {
-															v359 = 0
-														} else {
-															v363 := (os.Stderr)
-															fmt.Fprintln(v363, "oldenc:", v355)
-															v359 = 1
-														}
-														v357 = v359
-													} else {
-														v370 := (os.Stderr)
-														fmt.Fprintln(v370, "oldenc:", v353)
-														v357 = 1
-													}
-													v346 = v357
-												} else {
-													v377 := (strings.HasSuffix(v34, "-ctr"))
-													var v378 int
-													if v377 {
-														v379 := (cipher.NewCTR(v109, v168))
-														v380 := (os.Stdout)
-														v381 := (bufio.NewWriter(v380))
-														v382 := (os.Stdin)
-														v383 := ((cipher.StreamReader{R: v382, S: v379}))
-														_, v385 := io.Copy(v381, v383)
-														v387 := (v381.Flush())
-														v388 := (v387 == nil)
-														var v389 int
-														if (v385 == nil) {
-															var v391 int
-															if v388 {
-																v391 = 0
-															} else {
-																v395 := (os.Stderr)
-																fmt.Fprintln(v395, "oldenc:", v387)
-																v391 = 1
-															}
-															v389 = v391
-														} else {
-															v402 := (os.Stderr)
-															fmt.Fprintln(v402, "oldenc:", v385)
-															v389 = 1
-														}
-														v378 = v389
-													} else {
-														v410 := (fmt.Errorf("%s: no such cipher", v34))
-														v411 := (os.Stderr)
-														fmt.Fprintln(v411, "oldenc:", v410)
-														v378 = 2
-													}
-													v346 = v378
-												}
-												v314 = v346
-											}
-											v183 = v314
-										}
-										v178 = v183
-									} else {
-										v423 := (fmt.Errorf("an iv of %d bytes and not %d", len(v168), int(v109.BlockSize())))
-										v424 := (os.Stderr)
-										fmt.Fprintln(v424, "oldenc:", v423)
-										v178 = 2
-									}
-									v171 = v178
-								} else {
-									v433 := (os.Stderr)
-									fmt.Fprintln(v433, "oldenc:", v169)
-									v171 = 2
-								}
-								v155 = v171
-							}
-							v143 = v155
-						}
-						v62 = v143
-					}
-					v56 = v62
-				} else {
-					v442 := (os.Stderr)
-					fmt.Fprintln(v442, "oldenc:", v54)
-					v56 = 2
-				}
-				v40 = v56
-			}
-			v30 = v40
+		v27 := v0[3]
+		v28, v29 := os.ReadFile(v27)
+		var v31 int
+		if (v29 == nil) {
+			v35 := v0[2]
+			v38 := int(GenUndo(v35, (strings.Fields((string(v28))))))
+			v31 = v38
 		} else {
-			v450 := (os.Stderr)
-			fmt.Fprintln(v450, "oldenc:", v28)
-			v30 = 2
+			v41 := (os.Stderr)
+			fmt.Fprintln(v41, "oldenc:", v29)
+			v31 = 2
 		}
-		v17 = v30
+		v17 = v31
 	}
 	os.Exit(v17)
+}
+
+func GenModed(v0 string, v1 cipher.Block, v2 []byte) int {
+	if (len(v2) == int(v1.BlockSize())) {
+		if (strings.HasSuffix(v0, "-cbc")) {
+			v10 := (os.Stdin)
+			v11, v12 := io.ReadAll(v10)
+			v14 := (cipher.NewCBCDecrypter(v1, v2))
+			if (v12 == nil) {
+				if ((len(v11) % int(v14.BlockSize())) == 0) {
+					v22 := len(v11)
+					v23 := make([]byte, v22)
+					var v26 int = 0
+					v27 := v23
+					for ; ; v26 = (v26 + 1) {
+						if (v26 >= v22) {
+							break
+						}
+						v27[v26] = byte(0)
+						continue
+					}
+					v14.CryptBlocks(v27, v11)
+					v39 := int(v14.BlockSize())
+					var v45 int
+					if (len(v27) > 0) {
+						v45 = int(v27[(len(v27) - 1)])
+					} else {
+						v45 = 0
+					}
+					var v68 int
+					if ((v45 < 1) || ((v45 > v39) || (v45 > len(v27)))) {
+						v68 = -1
+					} else {
+						var v76 int = (len(v27) - v45)
+						var v75 int
+						for ; ; v76 = (v76 + 1) {
+							if (v76 >= len(v27)) {
+								v75 = (len(v27) - v45)
+								break
+							}
+							if (int(v27[v76]) == v45) {
+								continue
+							}
+							v75 = -1
+							break
+						}
+						v68 = v75
+					}
+					if (v68 < 0) {
+						v98 := (errors.New("the padding is wrong: another key, or the file was changed"))
+						v99 := (os.Stderr)
+						fmt.Fprintln(v99, "oldenc:", v98)
+						return 1
+					}
+					v106 := (os.Stdout)
+					_, v110 := v106.Write(v27[0:v68])
+					if (v110 == nil) {
+						return 0
+					}
+					v115 := (os.Stderr)
+					fmt.Fprintln(v115, "oldenc:", v110)
+					return 1
+				}
+				v123 := (errors.New("the input is not whole blocks"))
+				v124 := (os.Stderr)
+				fmt.Fprintln(v124, "oldenc:", v123)
+				return 1
+			}
+			v131 := (os.Stderr)
+			fmt.Fprintln(v131, "oldenc:", v12)
+			return 1
+		}
+		if (strings.HasSuffix(v0, "-cfb")) {
+			v139 := (cipher.NewCFBDecrypter(v1, v2))
+			v140 := int(GenThrough(v139))
+			return v140
+		}
+		if (strings.HasSuffix(v0, "-ofb")) {
+			v143 := (cipher.NewOFB(v1, v2))
+			v144 := int(GenThrough(v143))
+			return v144
+		}
+		if (strings.HasSuffix(v0, "-ctr")) {
+			v147 := (cipher.NewCTR(v1, v2))
+			v148 := int(GenThrough(v147))
+			return v148
+		}
+		v151 := (fmt.Errorf("%s: no such cipher", v0))
+		v152 := (os.Stderr)
+		fmt.Fprintln(v152, "oldenc:", v151)
+		return 2
+	}
+	v164 := (fmt.Errorf("an iv of %d bytes and not %d", len(v2), int(v1.BlockSize())))
+	v165 := (os.Stderr)
+	fmt.Fprintln(v165, "oldenc:", v164)
+	return 2
+}
+
+func GenThrough(v0 cipher.Stream) int {
+	v1 := (os.Stdout)
+	v2 := (bufio.NewWriter(v1))
+	v3 := (os.Stdin)
+	v4 := ((cipher.StreamReader{R: v3, S: v0}))
+	_, v6 := io.Copy(v2, v4)
+	v8 := (v2.Flush())
+	v9 := (v8 == nil)
+	if (v6 == nil) {
+		if v9 {
+			return 0
+		}
+		v14 := (os.Stderr)
+		fmt.Fprintln(v14, "oldenc:", v8)
+		return 1
+	}
+	v21 := (os.Stderr)
+	fmt.Fprintln(v21, "oldenc:", v6)
+	return 1
+}
+
+func GenUndo(v0 string, v1 []string) int {
+	if (len(v1) == 0) {
+		v7 := (errors.New("the key's file is empty"))
+		v8 := (os.Stderr)
+		fmt.Fprintln(v8, "oldenc:", v7)
+		return 2
+	}
+	v17, v18 := hex.DecodeString(v1[0])
+	if (v18 == nil) {
+		if (v0 == "rc4") {
+			v25, v26 := rc4.NewCipher(v17)
+			if (v26 == nil) {
+				v30 := (cipher.Stream(v25))
+				v31 := int(GenThrough(v30))
+				return v31
+			}
+			v34 := (os.Stderr)
+			fmt.Fprintln(v34, "oldenc:", v26)
+			return 2
+		}
+		v40h, v41, v42 := GenBlock(v0, v17)
+		v40 := int(v40h)
+		if (v40 == 1) {
+			v46 := (os.Stderr)
+			fmt.Fprintln(v46, "oldenc:", v42)
+			return 2
+		}
+		if (len(v1) < 2) {
+			v58 := (errors.New("the key's file has no iv"))
+			v59 := (os.Stderr)
+			fmt.Fprintln(v59, "oldenc:", v58)
+			return 2
+		}
+		v68, v69 := hex.DecodeString(v1[1])
+		if (v69 == nil) {
+			v74 := int(GenModed(v0, v41, v68))
+			return v74
+		}
+		v78 := (os.Stderr)
+		fmt.Fprintln(v78, "oldenc:", v69)
+		return 2
+	}
+	v87 := (os.Stderr)
+	fmt.Fprintln(v87, "oldenc:", v18)
+	return 2
 }
 

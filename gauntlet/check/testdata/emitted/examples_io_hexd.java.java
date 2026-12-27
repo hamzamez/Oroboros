@@ -144,108 +144,142 @@ public final class examples_io_hexd.java {
 				} else {
 					v148 = v62;
 				}
-				final long v154 = (v148 >> 4);
-				final long v156 = (v148 & 15);
-				final boolean v158 = (v156 < 10);
-				long v159 = 0;
-				if (v158) {
-					final long v162 = (48 + v156);
-					v159 = v162;
+				final boolean v154 = (v62 < 0);
+				int v155 = 0;
+				if (v154) {
+					v155 = (int) (1);
 				} else {
-					final long v165 = (87 + v156);
-					v159 = v165;
+					v155 = 0;
 				}
-				final String v166 = (new String(Character.toChars((int) v159)));
-				long v168 = v154;
-				String v169 = v166;
+				final long v161 = (v148 >> 4);
+				final int v163 = (v155 + 1);
+				long v165 = v161;
+				int v166 = v163;
+				for (;; v166 = (v166 + 1)) {
+					final boolean v170 = (v165 <= 0);
+					if (v170) {
+						break;
+					}
+					final boolean v174 = (v166 >= 1073741824);
+					if (v174) {
+						throw new IllegalStateException("format.in_base: a number of a billion digits");
+					}
+					final long v180 = (v165 >> 4);
+					v165 = v180;
+					continue;
+				}
+				final byte[] v183 = new byte[v166];
+				int v186 = 0;
+				byte[] v187 = v183;
+				for (;; v186 = (v186 + 1)) {
+					final boolean v188 = (v186 >= v166);
+					if (v188) {
+						break;
+					}
+					v187[v186] = (byte) (45);
+					continue;
+				}
+				final int v198 = (v166 - 1);
+				int v200 = v198;
+				long v201 = v148;
+				byte[] v202 = v187;
 				for (;;) {
-					final boolean v171 = (v168 > 0);
-					if (v171) {
-						final long v174 = (v168 >> 4);
-						final long v176 = (v168 & 15);
-						final boolean v178 = (v176 < 10);
-						long v179 = 0;
-						if (v178) {
-							final long v182 = (48 + v176);
-							v179 = v182;
-						} else {
-							final long v185 = (87 + v176);
-							v179 = v185;
-						}
-						final String v186 = (new String(Character.toChars((int) v179)));
-						final String v187 = (v186.concat(v169));
-						v168 = v174;
-						v169 = v187;
-						continue;
-					}
-					break;
-				}
-				final boolean v190 = (v62 < 0);
-				String v191 = "";
-				if (v190) {
-					final String v194 = ("-".concat(v169));
-					v191 = v194;
-				} else {
-					v191 = v169;
-				}
-				final byte[] v196 = (v191.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				int v200 = 0;
-				int v201 = 0;
-				for (;; v200 = (v200 + 1)) {
-					final int v205 = v196.length;
-					final boolean v206 = (v200 >= v205);
-					if (v206) {
+					final boolean v203 = (v200 < v155);
+					if (v203) {
 						break;
 					}
-					final int v211 = (v196[v200] & 0xFF);
-					final boolean v213 = (v211 >= 128);
-					boolean v214 = false;
-					if (v213) {
-						final int v216 = (v196[v200] & 0xFF);
-						final boolean v218 = (v216 < 192);
-						v214 = v218;
+					final int v209 = (int) (v201 & 15);
+					final boolean v211 = (v209 < 10);
+					int v212 = 0;
+					if (v211) {
+						final int v215 = (48 + v209);
+						v212 = v215;
 					} else {
-						v214 = false;
+						final int v218 = (87 + v209);
+						v212 = v218;
 					}
-					if (v214) {
-						continue;
-					}
-					final int v227 = (v201 + 1);
-					v201 = v227;
+					v202[v200] = (byte) (v212);
+					final int v221 = (v200 - 1);
+					final long v223 = (v201 >> 4);
+					v200 = v221;
+					v201 = v223;
 					continue;
 				}
-				final int v229 = (8 - v201);
-				int v233 = 0;
-				String v234 = "";
-				for (;; v233 = (v233 + 1)) {
-					final boolean v235 = (v233 >= v229);
-					if (v235) {
+				final String v225 = (new String(v202, (int) (0), (int) (v166), java.nio.charset.StandardCharsets.US_ASCII));
+				final byte[] v226 = (v225.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				int v230 = 0;
+				int v231 = 0;
+				for (;; v230 = (v230 + 1)) {
+					final int v235 = v226.length;
+					final boolean v236 = (v230 >= v235);
+					if (v236) {
 						break;
 					}
-					final String v243 = (v234.concat("0"));
-					v234 = v243;
+					final int v241 = (v226[v230] & 0xFF);
+					final boolean v243 = (v241 >= 128);
+					boolean v244 = false;
+					if (v243) {
+						final int v246 = (v226[v230] & 0xFF);
+						final boolean v248 = (v246 < 192);
+						v244 = v248;
+					} else {
+						v244 = false;
+					}
+					if (v244) {
+						continue;
+					}
+					final int v257 = (v231 + 1);
+					v231 = v257;
 					continue;
 				}
-				final String v244 = (v234.concat(v191));
-				final String v246 = (v244.concat(" "));
-				final String v247 = (v246.concat(v75));
-				final String v249 = (v247.concat("  |"));
-				final String v250 = (v249.concat(v76));
-				final String v252 = (v250.concat("|"));
-				final String v254 = (v252.concat("\n"));
-				final byte[] v255 = (v254.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v256 = (java.lang.System.out);
-				final int v257 = v255.length;
-				v256.write(v255, 0, v257);
-				v256.flush();
+				final int v259 = (8 - v231);
+				final boolean v261 = (v259 <= 0);
+				String v262 = "";
+				if (v261) {
+					v262 = v225;
+				} else {
+					int v267 = v259;
+					String v268 = "";
+					for (;;) {
+						final boolean v270 = (v267 < 0);
+						if (v270) {
+							break;
+						}
+						final boolean v274 = (v267 == 0);
+						if (v274) {
+							final int v277 = (v267 - 1);
+							final String v278 = (v268.concat(v225));
+							v267 = v277;
+							v268 = v278;
+							continue;
+						}
+						final int v281 = (v267 - 1);
+						final String v283 = (v268.concat("0"));
+						v267 = v281;
+						v268 = v283;
+						continue;
+					}
+					v262 = v268;
+				}
+				final String v285 = (v262.concat(" "));
+				final String v286 = (v285.concat(v75));
+				final String v288 = (v286.concat("  |"));
+				final String v289 = (v288.concat(v76));
+				final String v291 = (v289.concat("|"));
+				final String v293 = (v291.concat("\n"));
+				final byte[] v294 = (v293.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				final java.io.PrintStream v295 = (java.lang.System.out);
+				final int v296 = v294.length;
+				v295.write(v294, 0, v296);
+				v295.flush();
 				continue;
 			}
 			return 0;
 		}
-		final java.io.PrintStream v265 = (java.lang.System.out);
-		final byte[] v266 = orotbl46f8e4a91f66aae9_byte__;
-		v265.write(v266, 0, 17);
-		v265.flush();
+		final java.io.PrintStream v304 = (java.lang.System.out);
+		final byte[] v305 = orotbl46f8e4a91f66aae9_byte__;
+		v304.write(v305, 0, 17);
+		v304.flush();
 		return 1;
 	}
 

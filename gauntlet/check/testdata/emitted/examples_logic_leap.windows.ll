@@ -12,19 +12,13 @@ declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define range(i64 0, 2) i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
-  %v2 = call i64 @"io.print_int#kept"(i64 0)
-  %v5 = call i64 @"io.print_int#kept"(i64 1)
-  %v8 = call i64 @"io.print_int#kept"(i64 1)
-  %v11 = call i64 @"io.print_int#kept"(i64 0)
-  ret i64 %v11
-}
-
-define internal range(i64 0, 2) i64 @"io.print_int#kept"(i64 range(i64 0, 2) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
+  %v2 = call i1 @"win/print.print_int#kept"(i64 0)
+  %v5 = call i1 @"win/print.print_int#kept"(i64 1)
+  %v8 = call i1 @"win/print.print_int#kept"(i64 1)
+  %v11 = call i1 @"win/print.print_int#kept"(i64 0)
+  ret void
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0865afbc32"(i64 range(i64 1, 20) %v0, i64 range(i64 1, 20) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {

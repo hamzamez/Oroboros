@@ -3,756 +3,91 @@
 package gauntlet
 
 import "fmt"
-import "math/big"
 import "math/bits"
 import "strconv"
 
 var oroGentbl2b532106304da6cc___byte = []byte{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
-var oroGenBig0, _ = new(big.Int).SetString("18446744073709551615", 10)
+
+func GenIntGcd(v0 int, v1 int) int {
+	var v3 int = v0
+	var v4 int = v1
+	for {
+		if (v3 <= 0) {
+			break
+		}
+		v3, v4 = (v4 - ((v4 / v3) * v3)), v3
+		continue
+	}
+	return v4
+}
 
 func GenMain() {
 	var v1 int = 1
 	for {
-		var v7 int = v1
-		for {
-			if ((v7 & 1) == 0) {
-				v7 = (v7 >> 1)
-				continue
-			}
-			break
-		}
-		var v20 int = v7
-		for {
-			if ((v20 % 5) == 0) {
-				v20 = (v20 / 5)
-				continue
-			}
-			break
-		}
-		var v34 int
-		if (v20 == 1) {
-			v34 = 0
+		v6 := int(GenPeriod(v1))
+		var v12 string
+		if (v6 == 0) {
+			v12 = " ends"
 		} else {
-			v39 := (10 % v20)
-			var v42 int = 0
-			var v43 int = v20
-			for ; ; v42 = (v42 + 1) {
-				if (v43 <= 0) {
-					break
-				}
-				v43 = (v43 >> 1)
-				continue
-			}
-			v58 := make([]int, v42)
-			var v62 int = 0
-			var v63 int = v20
-			v64 := v58
-			for ; ; v62 = (v62 + 1) {
-				if ((v63 <= 1) || (v62 >= len(v64))) {
-					break
-				}
-				var v82 int = v63
-				for {
-					if (v82 < 4) {
-						break
-					}
-					var v96 int = 0
-					var v95 int
-					for ; ; v96 = (v96 + 1) {
-						if (v96 >= 12) {
-							v95 = 0
-							break
-						}
-						v104 := oroGentbl2b532106304da6cc___byte
-						if ((v82 % int(v104[v96])) == 0) {
-							v110 := oroGentbl2b532106304da6cc___byte
-							v95 = int(v110[v96])
-							break
-						}
-						continue
-					}
-					var v124 bool
-					if ((v95 > 0) || (v82 < 2)) {
-						v124 = (v82 == v95)
-					} else {
-						var v130 bool
-						if (v82 < 1681) {
-							v130 = true
-						} else {
-							var v139 int = (v82 - 1)
-							var v140 int = 0
-							for ; ; v140 = (v140 + 1) {
-								if ((v139 & 1) == 1) {
-									break
-								}
-								v139 = (v139 >> 1)
-								continue
-							}
-							var v159 int = 0
-							var v158 bool
-							for ; ; v159 = (v159 + 1) {
-								if (v159 >= 12) {
-									v158 = true
-									break
-								}
-								v167 := oroGentbl2b532106304da6cc___byte
-								var v171 int = int(v167[v159])
-								var v172 int = v139
-								var v173 int = 1
-								for {
-									if (v172 <= 0) {
-										break
-									}
-									v200h, v200l := bits.Mul64(uint64(v171), uint64(v171))
-									var v207 uint64
-									if ((v200h < uint64(v82))) {
-										v211l := uint64(0)
-										v211h := v200h
-										v212l := (v211l | v200l)
-										v212h := (v211h | uint64(0))
-										v213q, _ := bits.Div64(v212h, v212l, uint64(uint64(v82)))
-										v213 := v213q
-										v207 = v213
-									} else {
-										panic("the double word's division by a word: its high digit is not below the divisor")
-									}
-									v219 := (int(v207) * v82)
-									var v234 int
-									if ((v172 & 1) == 1) {
-										v236h, v236l := bits.Mul64(uint64(v173), uint64(v171))
-										var v243 uint64
-										if ((v236h < uint64(v82))) {
-											v247l := uint64(0)
-											v247h := v236h
-											v248l := (v247l | v236l)
-											v248h := (v247h | uint64(0))
-											v249q, _ := bits.Div64(v248h, v248l, uint64(uint64(v82)))
-											v249 := v249q
-											v243 = v249
-										} else {
-											panic("the double word's division by a word: its high digit is not below the divisor")
-										}
-										v255 := (int(v243) * v82)
-										v234 = (int(((v236l - uint64(v255)))) & 9223372036854775807)
-									} else {
-										v234 = v173
-									}
-									v171, v172, v173 = (int(((v200l - uint64(v219)))) & 9223372036854775807), (v172 >> 1), v234
-									continue
-								}
-								var v267 bool
-								if (v173 == 1) {
-									v267 = true
-								} else {
-									var v273 int = 1
-									var v274 int = v173
-									var v272 bool
-									for ; ; v273 = (v273 + 1) {
-										if (v274 == (v82 - 1)) {
-											v272 = true
-											break
-										}
-										if (v273 >= v140) {
-											v272 = false
-											break
-										}
-										v294h, v294l := bits.Mul64(uint64(v274), uint64(v274))
-										var v301 uint64
-										if ((v294h < uint64(v82))) {
-											v305l := uint64(0)
-											v305h := v294h
-											v306l := (v305l | v294l)
-											v306h := (v305h | uint64(0))
-											v307q, _ := bits.Div64(v306h, v306l, uint64(uint64(v82)))
-											v307 := v307q
-											v301 = v307
-										} else {
-											panic("the double word's division by a word: its high digit is not below the divisor")
-										}
-										v313 := (int(v301) * v82)
-										v274 = (int(((v294l - uint64(v313)))) & 9223372036854775807)
-										continue
-									}
-									v267 = v272
-								}
-								if v267 {
-									continue
-								}
-								v158 = false
-								break
-							}
-							v130 = v158
-						}
-						v124 = v130
-					}
-					if v124 {
-						break
-					}
-					var v328 int = 0
-					var v327 int
-					for ; ; v328 = (v328 + 1) {
-						if (v328 >= 12) {
-							v327 = 0
-							break
-						}
-						v336 := oroGentbl2b532106304da6cc___byte
-						v337 := int(v336[v328])
-						v339 := ((v337 < v82) && (v82 == ((v82 / v337) * v337)))
-						if v339 {
-							v327 = v337
-							break
-						}
-						continue
-					}
-					var v355 int
-					if (v327 > 0) {
-						v355 = v327
-					} else {
-						var v364 int = 1
-						var v365 int = 2
-						var v366 int = 2
-						var v367 int = 1
-						var v368 int = 1
-						var v363 int
-						for {
-							if (v367 <= 0) {
-								var v390 int
-								if (v368 <= (v82 >> 1)) {
-									v390 = (2 * v368)
-								} else {
-									v390 = v368
-								}
-								v365, v367, v368 = v366, v390, v390
-								continue
-							}
-							v398h, v398l := bits.Mul64(uint64(v366), uint64(v366))
-							var v405 uint64
-							if ((v398h < uint64(v82))) {
-								v409l := uint64(0)
-								v409h := v398h
-								v410l := (v409l | v398l)
-								v410h := (v409h | uint64(0))
-								v411q, _ := bits.Div64(v410h, v410l, uint64(uint64(v82)))
-								v411 := v411q
-								v405 = v411
-							} else {
-								panic("the double word's division by a word: its high digit is not below the divisor")
-							}
-							v417 := (int(v405) * v82)
-							v425 := (int(((v398l - uint64(v417)))) & 9223372036854775807)
-							var v428 int
-							if (v425 >= (v82 - v364)) {
-								v428 = (v425 - (v82 - v364))
-							} else {
-								v428 = (v425 + v364)
-							}
-							var v437 int
-							if (v365 < v428) {
-								v437 = (v428 - v365)
-							} else {
-								v437 = (v365 - v428)
-							}
-							var v445 int = v437
-							var v446 int = v82
-							for {
-								if (v445 <= 0) {
-									break
-								}
-								v445, v446 = (v446 - ((v446 / v445) * v445)), v445
-								continue
-							}
-							if ((1 < v446) && (v446 < v82)) {
-								v363 = v446
-								break
-							}
-							if (v446 == 1) {
-								v366, v367 = v428, (v367 - 1)
-								continue
-							}
-							var v477 int
-							if ((v364 + 1) < v82) {
-								v477 = (v364 + 1)
-							} else {
-								v477 = 1
-							}
-							v364, v365, v366, v367, v368 = v477, 2, 2, 1, 1
-							continue
-						}
-						v355 = v363
-					}
-					v82 = v355
-					continue
-				}
-				v64[v62] = v82
-				v63 = (v63 / v82)
-				continue
-			}
-			var v496 int = 0
-			var v497 int = v20
-			for ; ; v496 = (v496 + 1) {
-				if (v496 >= v62) {
-					break
-				}
-				v508 := v64[v496]
-				var v511 int = 0
-				var v510 bool
-				for ; ; v511 = (v511 + 1) {
-					if (v511 >= v496) {
-						v510 = false
-						break
-					}
-					if (v64[v511] == v508) {
-						v510 = true
-						break
-					}
-					continue
-				}
-				if (v510 || (v508 < 2)) {
-					continue
-				}
-				v497 = ((v497 / v508) * (v508 - 1))
-				continue
-			}
-			var v545 int
-			if (v497 < 1) {
-				v545 = 0
-			} else {
-				var v551 int = 0
-				var v552 int = v497
-				for ; ; v551 = (v551 + 1) {
-					if (v552 <= 0) {
-						break
-					}
-					v552 = (v552 >> 1)
-					continue
-				}
-				v567 := make([]int, v551)
-				var v571 int = 0
-				var v572 int = v497
-				v573 := v567
-				for ; ; v571 = (v571 + 1) {
-					if ((v572 <= 1) || (v571 >= len(v573))) {
-						break
-					}
-					var v591 int = v572
-					for {
-						if (v591 < 4) {
-							break
-						}
-						var v605 int = 0
-						var v604 int
-						for ; ; v605 = (v605 + 1) {
-							if (v605 >= 12) {
-								v604 = 0
-								break
-							}
-							v613 := oroGentbl2b532106304da6cc___byte
-							if ((v591 % int(v613[v605])) == 0) {
-								v619 := oroGentbl2b532106304da6cc___byte
-								v604 = int(v619[v605])
-								break
-							}
-							continue
-						}
-						var v633 bool
-						if ((v604 > 0) || (v591 < 2)) {
-							v633 = (v591 == v604)
-						} else {
-							var v639 bool
-							if (v591 < 1681) {
-								v639 = true
-							} else {
-								var v648 int = (v591 - 1)
-								var v649 int = 0
-								for ; ; v649 = (v649 + 1) {
-									if ((v648 & 1) == 1) {
-										break
-									}
-									v648 = (v648 >> 1)
-									continue
-								}
-								var v668 int = 0
-								var v667 bool
-								for ; ; v668 = (v668 + 1) {
-									if (v668 >= 12) {
-										v667 = true
-										break
-									}
-									v676 := oroGentbl2b532106304da6cc___byte
-									var v680 int = int(v676[v668])
-									var v681 int = v648
-									var v682 int = 1
-									for {
-										if (v681 <= 0) {
-											break
-										}
-										v709h, v709l := bits.Mul64(uint64(v680), uint64(v680))
-										var v716 uint64
-										if ((v709h < uint64(v591))) {
-											v720l := uint64(0)
-											v720h := v709h
-											v721l := (v720l | v709l)
-											v721h := (v720h | uint64(0))
-											v722q, _ := bits.Div64(v721h, v721l, uint64(uint64(v591)))
-											v722 := v722q
-											v716 = v722
-										} else {
-											panic("the double word's division by a word: its high digit is not below the divisor")
-										}
-										v728 := (int(v716) * v591)
-										var v743 int
-										if ((v681 & 1) == 1) {
-											v745h, v745l := bits.Mul64(uint64(v682), uint64(v680))
-											var v752 uint64
-											if ((v745h < uint64(v591))) {
-												v756l := uint64(0)
-												v756h := v745h
-												v757l := (v756l | v745l)
-												v757h := (v756h | uint64(0))
-												v758q, _ := bits.Div64(v757h, v757l, uint64(uint64(v591)))
-												v758 := v758q
-												v752 = v758
-											} else {
-												panic("the double word's division by a word: its high digit is not below the divisor")
-											}
-											v764 := (int(v752) * v591)
-											v743 = (int(((v745l - uint64(v764)))) & 9223372036854775807)
-										} else {
-											v743 = v682
-										}
-										v680, v681, v682 = (int(((v709l - uint64(v728)))) & 9223372036854775807), (v681 >> 1), v743
-										continue
-									}
-									var v776 bool
-									if (v682 == 1) {
-										v776 = true
-									} else {
-										var v782 int = 1
-										var v783 int = v682
-										var v781 bool
-										for ; ; v782 = (v782 + 1) {
-											if (v783 == (v591 - 1)) {
-												v781 = true
-												break
-											}
-											if (v782 >= v649) {
-												v781 = false
-												break
-											}
-											v803h, v803l := bits.Mul64(uint64(v783), uint64(v783))
-											var v810 uint64
-											if ((v803h < uint64(v591))) {
-												v814l := uint64(0)
-												v814h := v803h
-												v815l := (v814l | v803l)
-												v815h := (v814h | uint64(0))
-												v816q, _ := bits.Div64(v815h, v815l, uint64(uint64(v591)))
-												v816 := v816q
-												v810 = v816
-											} else {
-												panic("the double word's division by a word: its high digit is not below the divisor")
-											}
-											v822 := (int(v810) * v591)
-											v783 = (int(((v803l - uint64(v822)))) & 9223372036854775807)
-											continue
-										}
-										v776 = v781
-									}
-									if v776 {
-										continue
-									}
-									v667 = false
-									break
-								}
-								v639 = v667
-							}
-							v633 = v639
-						}
-						if v633 {
-							break
-						}
-						var v837 int = 0
-						var v836 int
-						for ; ; v837 = (v837 + 1) {
-							if (v837 >= 12) {
-								v836 = 0
-								break
-							}
-							v845 := oroGentbl2b532106304da6cc___byte
-							v846 := int(v845[v837])
-							v848 := ((v846 < v591) && (v591 == ((v591 / v846) * v846)))
-							if v848 {
-								v836 = v846
-								break
-							}
-							continue
-						}
-						var v864 int
-						if (v836 > 0) {
-							v864 = v836
-						} else {
-							var v873 int = 1
-							var v874 int = 2
-							var v875 int = 2
-							var v876 int = 1
-							var v877 int = 1
-							var v872 int
-							for {
-								if (v876 <= 0) {
-									var v899 int
-									if (v877 <= (v591 >> 1)) {
-										v899 = (2 * v877)
-									} else {
-										v899 = v877
-									}
-									v874, v876, v877 = v875, v899, v899
-									continue
-								}
-								v907h, v907l := bits.Mul64(uint64(v875), uint64(v875))
-								var v914 uint64
-								if ((v907h < uint64(v591))) {
-									v918l := uint64(0)
-									v918h := v907h
-									v919l := (v918l | v907l)
-									v919h := (v918h | uint64(0))
-									v920q, _ := bits.Div64(v919h, v919l, uint64(uint64(v591)))
-									v920 := v920q
-									v914 = v920
-								} else {
-									panic("the double word's division by a word: its high digit is not below the divisor")
-								}
-								v926 := (int(v914) * v591)
-								v934 := (int(((v907l - uint64(v926)))) & 9223372036854775807)
-								var v937 int
-								if (v934 >= (v591 - v873)) {
-									v937 = (v934 - (v591 - v873))
-								} else {
-									v937 = (v934 + v873)
-								}
-								var v946 int
-								if (v874 < v937) {
-									v946 = (v937 - v874)
-								} else {
-									v946 = (v874 - v937)
-								}
-								var v954 int = v946
-								var v955 int = v591
-								for {
-									if (v954 <= 0) {
-										break
-									}
-									v954, v955 = (v955 - ((v955 / v954) * v954)), v954
-									continue
-								}
-								if ((1 < v955) && (v955 < v591)) {
-									v872 = v955
-									break
-								}
-								if (v955 == 1) {
-									v875, v876 = v937, (v876 - 1)
-									continue
-								}
-								var v986 int
-								if ((v873 + 1) < v591) {
-									v986 = (v873 + 1)
-								} else {
-									v986 = 1
-								}
-								v873, v874, v875, v876, v877 = v986, 2, 2, 1, 1
-								continue
-							}
-							v864 = v872
-						}
-						v591 = v864
-						continue
-					}
-					v573[v571] = v591
-					v572 = (v572 / v591)
-					continue
-				}
-				var v1005 int = 0
-				var v1006 int = v497
-				for ; ; v1005 = (v1005 + 1) {
-					if (v1005 >= v571) {
-						break
-					}
-					v1017 := v573[v1005]
-					var v1020 bool
-					if (v1017 >= 2) {
-						v1025 := (big.NewInt(int64(0)))
-						v1027 := (big.NewInt(int64(0)))
-						var v1029 int = v39
-						var v1030 int = (v1006 / v1017)
-						var v1031 int = 1
-						v1032 := v1025
-						v1033 := v1027
-						for {
-							if (v1030 <= 0) {
-								break
-							}
-							v1060h, v1060l := bits.Mul64(uint64(v1029), uint64(v1029))
-							var v1067 uint64
-							if ((v1060h < uint64(v20))) {
-								v1071l := uint64(0)
-								v1071h := v1060h
-								v1072l := (v1071l | v1060l)
-								v1072h := (v1071h | uint64(0))
-								v1073q, _ := bits.Div64(v1072h, v1072l, uint64(uint64(v20)))
-								v1073 := v1073q
-								v1067 = v1073
-							} else {
-								panic("the double word's division by a word: its high digit is not below the divisor")
-							}
-							v1079 := (int(v1067) * v20)
-							var v1094 int
-							if ((v1030 & 1) == 1) {
-								v1098 := (v1033.Mul((big.NewInt(int64(v1031))), (big.NewInt(int64(v1029)))))
-								v1100 := (v1032.Quo(v1098, (big.NewInt(int64(v20)))))
-								v1105 := (int(((new(big.Int).And(v1100, oroGenBig0)).Uint64())) * v20)
-								v1110 := (int(((new(big.Int).And(v1098, oroGenBig0)).Uint64())) - v1105)
-								v1094 = (v1110 & 9223372036854775807)
-							} else {
-								v1094 = v1031
-							}
-							v1029, v1030, v1031 = (int(((v1060l - uint64(v1079)))) & 9223372036854775807), (v1030 >> 1), v1094
-							continue
-						}
-						v1020 = (v1031 == 1)
-					} else {
-						v1020 = false
-					}
-					if v1020 {
-						v1006 = (v1006 / v1017)
-						continue
-					}
-					continue
-				}
-				v545 = v1006
-			}
-			v34 = v545
+			v12 = (" has a period of " + (strconv.Itoa(v6)))
 		}
-		var v1129 string
-		if (v34 == 0) {
-			v1129 = " ends"
-		} else {
-			v1129 = (" has a period of " + (strconv.Itoa(v34)))
-		}
-		var v1139 int = 0
-		var v1138 int
-		for ; ; v1139 = (v1139 + 1) {
-			if (v1139 >= 12) {
-				v1138 = 0
+		var v22 int = 0
+		var v21 int
+		for ; ; v22 = (v22 + 1) {
+			if (v22 >= 12) {
+				v21 = 0
 				break
 			}
-			v1147 := oroGentbl2b532106304da6cc___byte
-			if ((v1 % int(v1147[v1139])) == 0) {
-				v1153 := oroGentbl2b532106304da6cc___byte
-				v1138 = int(v1153[v1139])
+			v30 := oroGentbl2b532106304da6cc___byte
+			if ((v1 % int(v30[v22])) == 0) {
+				v36 := oroGentbl2b532106304da6cc___byte
+				v21 = int(v36[v22])
 				break
 			}
 			continue
 		}
-		var v1167 bool
-		if ((v1138 > 0) || (v1 < 2)) {
-			v1167 = (v1 == v1138)
+		var v50 bool
+		if ((v21 > 0) || (v1 < 2)) {
+			v50 = (v1 == v21)
 		} else {
-			var v1173 bool
+			var v56 bool
 			if (v1 < 1681) {
-				v1173 = true
+				v56 = true
 			} else {
-				var v1182 int = (v1 - 1)
-				var v1183 int = 0
-				for ; ; v1183 = (v1183 + 1) {
-					if ((v1182 & 1) == 1) {
+				var v65 int = (v1 - 1)
+				var v66 int = 0
+				for ; ; v66 = (v66 + 1) {
+					if ((v65 & 1) == 1) {
 						break
 					}
-					v1182 = (v1182 >> 1)
+					v65 = (v65 >> 1)
 					continue
 				}
-				var v1202 int = 0
-				var v1201 bool
-				for ; ; v1202 = (v1202 + 1) {
-					if (v1202 >= 12) {
-						v1201 = true
+				var v85 int = 0
+				var v84 bool
+				for ; ; v85 = (v85 + 1) {
+					if (v85 >= 12) {
+						v84 = true
 						break
 					}
-					v1210 := oroGentbl2b532106304da6cc___byte
-					v1214 := (big.NewInt(int64(0)))
-					v1216 := (big.NewInt(int64(0)))
-					var v1218 int = int(v1210[v1202])
-					var v1219 int = v1182
-					var v1220 int = 1
-					v1221 := v1214
-					v1222 := v1216
-					for {
-						if (v1219 <= 0) {
-							break
-						}
-						v1251 := (v1222.Mul((big.NewInt(int64(v1218))), (big.NewInt(int64(v1218)))))
-						v1253 := (v1221.Quo(v1251, (big.NewInt(int64(v1)))))
-						v1256 := ((new(big.Int).And(v1253, oroGenBig0)).Uint64())
-						v1258 := (int(v1256) * v1)
-						v1261 := ((new(big.Int).And(v1251, oroGenBig0)).Uint64())
-						v1263 := (int(v1261) - v1258)
-						var v1272 int
-						if ((v1219 & 1) == 1) {
-							v1276 := (v1251.Mul((big.NewInt(int64(v1220))), (big.NewInt(int64(v1218)))))
-							v1278 := (v1253.Quo(v1276, (big.NewInt(int64(v1)))))
-							v1283 := (int(((new(big.Int).And(v1278, oroGenBig0)).Uint64())) * v1)
-							v1288 := (int(((new(big.Int).And(v1276, oroGenBig0)).Uint64())) - v1283)
-							v1272 = (v1288 & 9223372036854775807)
-						} else {
-							v1272 = v1220
-						}
-						v1218, v1219, v1220, v1221, v1222 = (v1263 & 9223372036854775807), (v1219 >> 1), v1272, v1253, v1251
+					v93 := oroGentbl2b532106304da6cc___byte
+					if (GenNextResiduePasses(int(v93[v85]), v65, v66, v1)) {
 						continue
 					}
-					var v1294 bool
-					if (v1220 == 1) {
-						v1294 = true
-					} else {
-						v1300 := (big.NewInt(int64(0)))
-						v1302 := (big.NewInt(int64(0)))
-						var v1304 int = 1
-						var v1305 int = v1220
-						v1306 := v1300
-						v1307 := v1302
-						var v1303 bool
-						for ; ; v1304 = (v1304 + 1) {
-							if (v1305 == (v1 - 1)) {
-								v1303 = true
-								break
-							}
-							if (v1304 >= v1183) {
-								v1303 = false
-								break
-							}
-							v1329 := (v1307.Mul((big.NewInt(int64(v1305))), (big.NewInt(int64(v1305)))))
-							v1331 := (v1306.Quo(v1329, (big.NewInt(int64(v1)))))
-							v1336 := (int(((new(big.Int).And(v1331, oroGenBig0)).Uint64())) * v1)
-							v1341 := (int(((new(big.Int).And(v1329, oroGenBig0)).Uint64())) - v1336)
-							v1305, v1306, v1307 = (v1341 & 9223372036854775807), v1331, v1329
-							continue
-						}
-						v1294 = v1303
-					}
-					if v1294 {
-						continue
-					}
-					v1201 = false
+					v84 = false
 					break
 				}
-				v1173 = v1201
+				v56 = v84
 			}
-			v1167 = v1173
+			v50 = v56
 		}
-		var v1348 string
-		if v1167 {
-			v1348 = ", and is of a prime"
+		var v99 string
+		if v50 {
+			v99 = ", and is of a prime"
 		} else {
-			v1348 = ""
+			v99 = ""
 		}
-		fmt.Println(((("1/" + (strconv.Itoa(v1))) + v1129) + v1348))
+		fmt.Println(((("1/" + (strconv.Itoa(v1))) + v12) + v99))
 		if (v1 > 4611686018427387903) {
 			break
 		}
@@ -760,5 +95,586 @@ func GenMain() {
 		continue
 	}
 	return 
+}
+
+func GenNextResiduePasses(v0 int, v1 int, v2 int, v3 int) bool {
+	var v8 int = v0
+	var v9 int = v1
+	var v10 int = 1
+	for {
+		if (v9 <= 0) {
+			break
+		}
+		v39h, v39l := bits.Mul64(uint64(v8), uint64(v8))
+		var v46 uint64
+		if ((v39h < uint64(v3))) {
+			v50l := uint64(0)
+			v50h := v39h
+			v51l := (v50l | v39l)
+			v51h := (v50h | uint64(0))
+			v52q, _ := bits.Div64(v51h, v51l, uint64(uint64(v3)))
+			v52 := v52q
+			v46 = v52
+		} else {
+			panic("the double word's division by a word: its high digit is not below the divisor")
+		}
+		v58 := (int(v46) * v3)
+		var v73 int
+		if ((v9 & 1) == 1) {
+			v77h, v77l := bits.Mul64(uint64(v10), uint64(v8))
+			var v84 uint64
+			if ((v77h < uint64(v3))) {
+				v88l := uint64(0)
+				v88h := v77h
+				v89l := (v88l | v77l)
+				v89h := (v88h | uint64(0))
+				v90q, _ := bits.Div64(v89h, v89l, uint64(uint64(v3)))
+				v90 := v90q
+				v84 = v90
+			} else {
+				panic("the double word's division by a word: its high digit is not below the divisor")
+			}
+			v96 := (int(v84) * v3)
+			v73 = (int(((v77l - uint64(v96)))) & 9223372036854775807)
+		} else {
+			v73 = v10
+		}
+		v8, v9, v10 = (int(((v39l - uint64(v58)))) & 9223372036854775807), (v9 >> 1), v73
+		continue
+	}
+	if (v10 == 1) {
+		return true
+	}
+	var v113 int = 1
+	var v114 int = v10
+	var v112 bool
+	for ; ; v113 = (v113 + 1) {
+		if (v114 == (v3 - 1)) {
+			v112 = true
+			break
+		}
+		if (v113 >= v2) {
+			v112 = false
+			break
+		}
+		v136h, v136l := bits.Mul64(uint64(v114), uint64(v114))
+		var v143 uint64
+		if ((v136h < uint64(v3))) {
+			v147l := uint64(0)
+			v147h := v136h
+			v148l := (v147l | v136l)
+			v148h := (v147h | uint64(0))
+			v149q, _ := bits.Div64(v148h, v148l, uint64(uint64(v3)))
+			v149 := v149q
+			v143 = v149
+		} else {
+			panic("the double word's division by a word: its high digit is not below the divisor")
+		}
+		v155 := (int(v143) * v3)
+		v114 = (int(((v136l - uint64(v155)))) & 9223372036854775807)
+		continue
+	}
+	return v112
+}
+
+func GenNextResiduePlus(v0 int, v1 int, v2 int) int {
+	if (v0 >= (v2 - v1)) {
+		return (v0 - (v2 - v1))
+	}
+	return (v0 + v1)
+}
+
+func GenOrder(v0 int, v1 int, v2 int) int {
+	var v8 int = 0
+	var v9 int = v2
+	for ; ; v8 = (v8 + 1) {
+		if (v9 <= 0) {
+			break
+		}
+		v9 = (v9 >> 1)
+		continue
+	}
+	v24 := make([]int, v8)
+	var v28 int = 0
+	var v29 int = v2
+	v30 := v24
+	for ; ; v28 = (v28 + 1) {
+		if ((v29 <= 1) || (v28 >= len(v30))) {
+			break
+		}
+		var v48 int = v29
+		for {
+			if (v48 < 4) {
+				break
+			}
+			var v62 int = 0
+			var v61 int
+			for ; ; v62 = (v62 + 1) {
+				if (v62 >= 12) {
+					v61 = 0
+					break
+				}
+				v70 := oroGentbl2b532106304da6cc___byte
+				if ((v48 % int(v70[v62])) == 0) {
+					v76 := oroGentbl2b532106304da6cc___byte
+					v61 = int(v76[v62])
+					break
+				}
+				continue
+			}
+			var v90 bool
+			if ((v61 > 0) || (v48 < 2)) {
+				v90 = (v48 == v61)
+			} else {
+				var v96 bool
+				if (v48 < 1681) {
+					v96 = true
+				} else {
+					var v105 int = (v48 - 1)
+					var v106 int = 0
+					for ; ; v106 = (v106 + 1) {
+						if ((v105 & 1) == 1) {
+							break
+						}
+						v105 = (v105 >> 1)
+						continue
+					}
+					var v125 int = 0
+					var v124 bool
+					for ; ; v125 = (v125 + 1) {
+						if (v125 >= 12) {
+							v124 = true
+							break
+						}
+						v133 := oroGentbl2b532106304da6cc___byte
+						if (GenNextResiduePasses(int(v133[v125]), v105, v106, v48)) {
+							continue
+						}
+						v124 = false
+						break
+					}
+					v96 = v124
+				}
+				v90 = v96
+			}
+			if v90 {
+				break
+			}
+			var v141 int = 0
+			var v140 int
+			for ; ; v141 = (v141 + 1) {
+				if (v141 >= 12) {
+					v140 = 0
+					break
+				}
+				v149 := oroGentbl2b532106304da6cc___byte
+				v150 := int(v149[v141])
+				v152 := ((v150 < v48) && (v48 == ((v48 / v150) * v150)))
+				if v152 {
+					v140 = v150
+					break
+				}
+				continue
+			}
+			var v168 int
+			if (v140 > 0) {
+				v168 = v140
+			} else {
+				var v177 int = 1
+				var v178 int = 2
+				var v179 int = 2
+				var v180 int = 1
+				var v181 int = 1
+				var v176 int
+				for {
+					if (v180 <= 0) {
+						var v203 int
+						if (v181 <= (v48 >> 1)) {
+							v203 = (2 * v181)
+						} else {
+							v203 = v181
+						}
+						v178, v180, v181 = v179, v203, v203
+						continue
+					}
+					v213h, v213l := bits.Mul64(uint64(v179), uint64(v179))
+					var v220 uint64
+					if ((v213h < uint64(v48))) {
+						v224l := uint64(0)
+						v224h := v213h
+						v225l := (v224l | v213l)
+						v225h := (v224h | uint64(0))
+						v226q, _ := bits.Div64(v225h, v225l, uint64(uint64(v48)))
+						v226 := v226q
+						v220 = v226
+					} else {
+						panic("the double word's division by a word: its high digit is not below the divisor")
+					}
+					v232 := (int(v220) * v48)
+					v241 := int(GenNextResiduePlus((int(((v213l - uint64(v232)))) & 9223372036854775807), v177, v48))
+					var v243 int
+					if (v178 < v241) {
+						v243 = (v241 - v178)
+					} else {
+						v243 = (v178 - v241)
+					}
+					v250 := int(GenIntGcd(v243, v48))
+					if ((1 < v250) && (v250 < v48)) {
+						v176 = v250
+						break
+					}
+					if (v250 == 1) {
+						v179, v180 = v241, (v180 - 1)
+						continue
+					}
+					var v270 int
+					if ((v177 + 1) < v48) {
+						v270 = (v177 + 1)
+					} else {
+						v270 = 1
+					}
+					v177, v178, v179, v180, v181 = v270, 2, 2, 1, 1
+					continue
+				}
+				v168 = v176
+			}
+			v48 = v168
+			continue
+		}
+		v30[v28] = v48
+		v29 = (v29 / v48)
+		continue
+	}
+	var v289 int = 0
+	var v290 int = v2
+	var v288 bool
+	for ; ; v289 = (v289 + 1) {
+		if (v289 >= v28) {
+			v288 = (v290 == 1)
+			break
+		}
+		if ((v30[v289] < 2) || (v30[v289] > v290)) {
+			v288 = false
+			break
+		}
+		v315 := v30[v289]
+		if (!(v290 == ((v290 / v315) * v315))) {
+			v288 = false
+			break
+		}
+		v290 = (v290 / v30[v289])
+		continue
+	}
+	if v288 {
+	} else {
+		panic("residue.factors: the product of what was found is another number")
+	}
+	var v332 int = 0
+	var v333 int = v2
+	for ; ; v332 = (v332 + 1) {
+		if (v332 >= v28) {
+			break
+		}
+		v344 := v30[v332]
+		var v347 bool
+		if (v344 >= 2) {
+			var v354 int = v0
+			var v355 int = (v333 / v344)
+			var v356 int = 1
+			for {
+				if (v355 <= 0) {
+					break
+				}
+				v385h, v385l := bits.Mul64(uint64(v354), uint64(v354))
+				var v392 uint64
+				if ((v385h < uint64(v1))) {
+					v396l := uint64(0)
+					v396h := v385h
+					v397l := (v396l | v385l)
+					v397h := (v396h | uint64(0))
+					v398q, _ := bits.Div64(v397h, v397l, uint64(uint64(v1)))
+					v398 := v398q
+					v392 = v398
+				} else {
+					panic("the double word's division by a word: its high digit is not below the divisor")
+				}
+				v404 := (int(v392) * v1)
+				var v419 int
+				if ((v355 & 1) == 1) {
+					v423h, v423l := bits.Mul64(uint64(v356), uint64(v354))
+					var v430 uint64
+					if ((v423h < uint64(v1))) {
+						v434l := uint64(0)
+						v434h := v423h
+						v435l := (v434l | v423l)
+						v435h := (v434h | uint64(0))
+						v436q, _ := bits.Div64(v435h, v435l, uint64(uint64(v1)))
+						v436 := v436q
+						v430 = v436
+					} else {
+						panic("the double word's division by a word: its high digit is not below the divisor")
+					}
+					v442 := (int(v430) * v1)
+					v419 = (int(((v423l - uint64(v442)))) & 9223372036854775807)
+				} else {
+					v419 = v356
+				}
+				v354, v355, v356 = (int(((v385l - uint64(v404)))) & 9223372036854775807), (v355 >> 1), v419
+				continue
+			}
+			v347 = (v356 == 1)
+		} else {
+			v347 = false
+		}
+		if v347 {
+			v333 = (v333 / v344)
+			continue
+		}
+		continue
+	}
+	return v333
+}
+
+func GenPeriod(v0 int) int {
+	var v3 int = v0
+	for {
+		if ((v3 & 1) == 0) {
+			v3 = (v3 >> 1)
+			continue
+		}
+		break
+	}
+	var v17 int = v3
+	for {
+		if ((v17 % 5) == 0) {
+			v17 = (v17 / 5)
+			continue
+		}
+		break
+	}
+	if (v17 == 1) {
+		return 0
+	}
+	v33 := (10 % v17)
+	v34 := int(GenPhi(v17))
+	if (v34 < 1) {
+		return 0
+	}
+	v40 := int(GenOrder(v33, v17, v34))
+	return v40
+}
+
+func GenPhi(v0 int) int {
+	var v3 int = 0
+	var v4 int = v0
+	for ; ; v3 = (v3 + 1) {
+		if (v4 <= 0) {
+			break
+		}
+		v4 = (v4 >> 1)
+		continue
+	}
+	v19 := make([]int, v3)
+	var v23 int = 0
+	var v24 int = v0
+	v25 := v19
+	for ; ; v23 = (v23 + 1) {
+		if ((v24 <= 1) || (v23 >= len(v25))) {
+			break
+		}
+		var v43 int = v24
+		for {
+			if (v43 < 4) {
+				break
+			}
+			var v57 int = 0
+			var v56 int
+			for ; ; v57 = (v57 + 1) {
+				if (v57 >= 12) {
+					v56 = 0
+					break
+				}
+				v65 := oroGentbl2b532106304da6cc___byte
+				if ((v43 % int(v65[v57])) == 0) {
+					v71 := oroGentbl2b532106304da6cc___byte
+					v56 = int(v71[v57])
+					break
+				}
+				continue
+			}
+			var v85 bool
+			if ((v56 > 0) || (v43 < 2)) {
+				v85 = (v43 == v56)
+			} else {
+				var v91 bool
+				if (v43 < 1681) {
+					v91 = true
+				} else {
+					var v100 int = (v43 - 1)
+					var v101 int = 0
+					for ; ; v101 = (v101 + 1) {
+						if ((v100 & 1) == 1) {
+							break
+						}
+						v100 = (v100 >> 1)
+						continue
+					}
+					var v120 int = 0
+					var v119 bool
+					for ; ; v120 = (v120 + 1) {
+						if (v120 >= 12) {
+							v119 = true
+							break
+						}
+						v128 := oroGentbl2b532106304da6cc___byte
+						if (GenNextResiduePasses(int(v128[v120]), v100, v101, v43)) {
+							continue
+						}
+						v119 = false
+						break
+					}
+					v91 = v119
+				}
+				v85 = v91
+			}
+			if v85 {
+				break
+			}
+			var v136 int = 0
+			var v135 int
+			for ; ; v136 = (v136 + 1) {
+				if (v136 >= 12) {
+					v135 = 0
+					break
+				}
+				v144 := oroGentbl2b532106304da6cc___byte
+				v145 := int(v144[v136])
+				v147 := ((v145 < v43) && (v43 == ((v43 / v145) * v145)))
+				if v147 {
+					v135 = v145
+					break
+				}
+				continue
+			}
+			var v163 int
+			if (v135 > 0) {
+				v163 = v135
+			} else {
+				var v172 int = 1
+				var v173 int = 2
+				var v174 int = 2
+				var v175 int = 1
+				var v176 int = 1
+				var v171 int
+				for {
+					if (v175 <= 0) {
+						var v198 int
+						if (v176 <= (v43 >> 1)) {
+							v198 = (2 * v176)
+						} else {
+							v198 = v176
+						}
+						v173, v175, v176 = v174, v198, v198
+						continue
+					}
+					v208h, v208l := bits.Mul64(uint64(v174), uint64(v174))
+					var v215 uint64
+					if ((v208h < uint64(v43))) {
+						v219l := uint64(0)
+						v219h := v208h
+						v220l := (v219l | v208l)
+						v220h := (v219h | uint64(0))
+						v221q, _ := bits.Div64(v220h, v220l, uint64(uint64(v43)))
+						v221 := v221q
+						v215 = v221
+					} else {
+						panic("the double word's division by a word: its high digit is not below the divisor")
+					}
+					v227 := (int(v215) * v43)
+					v236 := int(GenNextResiduePlus((int(((v208l - uint64(v227)))) & 9223372036854775807), v172, v43))
+					var v238 int
+					if (v173 < v236) {
+						v238 = (v236 - v173)
+					} else {
+						v238 = (v173 - v236)
+					}
+					v245 := int(GenIntGcd(v238, v43))
+					if ((1 < v245) && (v245 < v43)) {
+						v171 = v245
+						break
+					}
+					if (v245 == 1) {
+						v174, v175 = v236, (v175 - 1)
+						continue
+					}
+					var v265 int
+					if ((v172 + 1) < v43) {
+						v265 = (v172 + 1)
+					} else {
+						v265 = 1
+					}
+					v172, v173, v174, v175, v176 = v265, 2, 2, 1, 1
+					continue
+				}
+				v163 = v171
+			}
+			v43 = v163
+			continue
+		}
+		v25[v23] = v43
+		v24 = (v24 / v43)
+		continue
+	}
+	var v284 int = 0
+	var v285 int = v0
+	var v283 bool
+	for ; ; v284 = (v284 + 1) {
+		if (v284 >= v23) {
+			v283 = (v285 == 1)
+			break
+		}
+		if ((v25[v284] < 2) || (v25[v284] > v285)) {
+			v283 = false
+			break
+		}
+		v310 := v25[v284]
+		if (!(v285 == ((v285 / v310) * v310))) {
+			v283 = false
+			break
+		}
+		v285 = (v285 / v25[v284])
+		continue
+	}
+	if v283 {
+	} else {
+		panic("residue.factors: the product of what was found is another number")
+	}
+	var v327 int = 0
+	var v328 int = v0
+	for ; ; v327 = (v327 + 1) {
+		if (v327 >= v23) {
+			break
+		}
+		v339 := v25[v327]
+		var v342 int = 0
+		var v341 bool
+		for ; ; v342 = (v342 + 1) {
+			if (v342 >= v327) {
+				v341 = false
+				break
+			}
+			if (v25[v342] == v339) {
+				v341 = true
+				break
+			}
+			continue
+		}
+		if (v341 || (v339 < 2)) {
+			continue
+		}
+		v328 = ((v328 / v339) * (v339 - 1))
+		continue
+	}
+	return v328
 }
 

@@ -134,62 +134,92 @@ func GenMain() int {
 				} else {
 					v118 = v28
 				}
-				v126 := (v118 & 15)
-				var v129 int
-				if (v126 < 10) {
-					v129 = (48 + v126)
-				} else {
-					v129 = (87 + v126)
-				}
-				var v138 int = (v118 >> 4)
-				v139 := (string(rune(v129)))
-				for {
-					if (v138 > 0) {
-						v146 := (v138 & 15)
-						var v149 int
-						if (v146 < 10) {
-							v149 = (48 + v146)
-						} else {
-							v149 = (87 + v146)
-						}
-						v138, v139 = (v138 >> 4), ((string(rune(v149))) + v139)
-						continue
-					}
-					break
-				}
-				var v161 string
+				var v125 int
 				if (v28 < 0) {
-					v161 = ("-" + v139)
+					v125 = 1
 				} else {
-					v161 = v139
+					v125 = 0
 				}
-				v166 := ([]byte(v161))
-				var v170 int = 0
-				var v171 int = 0
-				for ; ; v170 = (v170 + 1) {
-					if (v170 >= len(v166)) {
+				var v135 int = (v118 >> 4)
+				var v136 int = (v125 + 1)
+				for ; ; v136 = (v136 + 1) {
+					if (v135 <= 0) {
 						break
 					}
-					if ((int(v166[v170]) >= 128) && (int(v166[v170]) < 192)) {
+					if (v136 >= 1073741824) {
+						panic("format.in_base: a number of a billion digits")
+					}
+					v135 = (v135 >> 4)
+					continue
+				}
+				v153 := make([]byte, v136)
+				var v156 int = 0
+				v157 := v153
+				for ; ; v156 = (v156 + 1) {
+					if (v156 >= v136) {
+						break
+					}
+					v157[v156] = byte(45)
+					continue
+				}
+				var v170 int = (v136 - 1)
+				var v171 int = v118
+				v172 := v157
+				for {
+					if (v170 < v125) {
+						break
+					}
+					v179 := (v171 & 15)
+					var v182 int
+					if (v179 < 10) {
+						v182 = (48 + v179)
+					} else {
+						v182 = (87 + v179)
+					}
+					v172[v170] = byte(v182)
+					v170, v171 = (v170 - 1), (v171 >> 4)
+					continue
+				}
+				v195 := (string(v172[0:(0)+(v136)]))
+				v196 := ([]byte(v195))
+				var v200 int = 0
+				var v201 int = 0
+				for ; ; v200 = (v200 + 1) {
+					if (v200 >= len(v196)) {
+						break
+					}
+					if ((int(v196[v200]) >= 128) && (int(v196[v200]) < 192)) {
 						continue
 					}
-					v171 = (v171 + 1)
+					v201 = (v201 + 1)
 					continue
 				}
-				v199 := (8 - v171)
-				v202 := (new(strings.Builder))
-				var v204 int = 0
-				var v203 string
-				for ; ; v204 = (v204 + 1) {
-					if (v204 >= v199) {
-						v209 := (v202.String())
-						v203 = v209
-						break
+				v229 := (8 - v201)
+				var v232 string
+				if (v229 <= 0) {
+					v232 = v195
+				} else {
+					v236 := (new(strings.Builder))
+					var v238 int = v229
+					var v237 string
+					for {
+						if (v238 < 0) {
+							v243 := (v236.String())
+							v237 = v243
+							break
+						}
+						if (v238 == 0) {
+							v236.WriteString(v195)
+							v238 = (v238 - 1)
+							continue
+						}
+						v236.WriteString("0")
+						v238 = (v238 - 1)
+						continue
 					}
-					v202.WriteString("0")
-					continue
+					v232 = v237
 				}
-				fmt.Println(((((((v203 + v161) + " ") + v40) + "  |") + v41) + "|"))
+				fmt.Println((((((v232 + " ") + v40) + "  |") + v41) + "|"))
 				continue
 			}
 			return 0

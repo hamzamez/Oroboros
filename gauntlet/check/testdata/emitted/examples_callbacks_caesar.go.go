@@ -6,7 +6,7 @@ import "fmt"
 import "strconv"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v2 := int(strings.Count("Attack at dawn, said Caesar.", "a"))
 	v4 := (v2 % 26)
 	v5 := func(v6h int32) int32 {
@@ -88,8 +88,7 @@ func GenMain() int {
 		v195 := int(v195h)
 		return (v195 == 44)
 	}
-	v198 := int(strings.IndexFunc(v46, v194))
-	fmt.Println((strconv.Itoa(v198)))
-	return v198
+	fmt.Println((strconv.Itoa(int(strings.IndexFunc(v46, v194)))))
+	return 
 }
 

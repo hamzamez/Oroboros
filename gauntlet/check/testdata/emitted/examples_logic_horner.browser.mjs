@@ -2,7 +2,7 @@
 
 export function genMain() {
 	console.log("121");
-	return 121;
+	return;
 }
 
 export function genValue(v0, v1) {

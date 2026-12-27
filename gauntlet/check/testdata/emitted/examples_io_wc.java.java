@@ -5,7 +5,7 @@ public final class examples_io_wc.java {
     private static final byte[] orotbla1e7be2bc3a5c1db_byte__ = new byte[]{(byte) 117, (byte) 115, (byte) 97, (byte) 103, (byte) 101, (byte) 58, (byte) 32, (byte) 119, (byte) 99, (byte) 32, (byte) 70, (byte) 73, (byte) 76, (byte) 69, (byte) 10};
     private static final byte[] orotblecaa0afaecbdf63e_byte__ = new byte[]{(byte) 119, (byte) 99, (byte) 58, (byte) 32, (byte) 102, (byte) 105, (byte) 108, (byte) 101, (byte) 32, (byte) 105, (byte) 115, (byte) 32, (byte) 108, (byte) 97, (byte) 114, (byte) 103, (byte) 101, (byte) 114, (byte) 32, (byte) 116, (byte) 104, (byte) 97, (byte) 110, (byte) 32, (byte) 116, (byte) 104, (byte) 105, (byte) 115, (byte) 32, (byte) 116, (byte) 111, (byte) 111, (byte) 108, (byte) 32, (byte) 97, (byte) 99, (byte) 99, (byte) 101, (byte) 112, (byte) 116, (byte) 115, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final String[] v0 = (oroArgs);
 		final int v1 = v0.length;
 		final boolean v3 = (v1 < 2);
@@ -14,89 +14,87 @@ public final class examples_io_wc.java {
 			final byte[] v6 = orotbla1e7be2bc3a5c1db_byte__;
 			v5.write(v6, 0, 15);
 			v5.flush();
-			return 0;
-		}
-		final String v14 = v0[1];
-		final String[] v15 = new String[]{};
-		java.nio.file.Path v16;
-		Exception v17;
-		try { v16 = java.nio.file.Path.of(v14, v15); v17 = null; } catch (Exception $oroE) { v16 = null; v17 = $oroE; }
-		final boolean v18 = (v17 == null);
-		int v19 = 0;
-		byte[] v20 = null;
-		if (v18) {
-			byte[] v22;
-			Exception v23;
-			try { v22 = java.nio.file.Files.readAllBytes(v16); v23 = null; } catch (Exception $oroE) { v22 = null; v23 = $oroE; }
-			final boolean v24 = (v23 == null);
-			if (v24) {
-				v19 = 0;
-				v20 = v22;
-			} else {
-				v19 = 1;
-				v20 = null;
-			}
 		} else {
-			v19 = 1;
-			v20 = null;
-		}
-		final boolean v32 = (v19 == 0);
-		int v33 = 0;
-		byte[] v34 = null;
-		if (v32) {
-			v33 = 0;
-			v34 = v20;
-		} else {
-			v33 = 1;
-			v34 = null;
-		}
-		final boolean v41 = (v33 == 1);
-		if (v41) {
-			final java.io.PrintStream v43 = (java.lang.System.out);
-			final byte[] v44 = orotbl1b114d3c04d5fbdf_byte__;
-			v43.write(v44, 0, 26);
-			v43.flush();
-			return 0;
-		}
-		final int v51 = v34.length;
-		final boolean v53 = (v51 >= 16777216);
-		if (v53) {
-			final java.io.PrintStream v55 = (java.lang.System.out);
-			final byte[] v56 = orotblecaa0afaecbdf63e_byte__;
-			v55.write(v56, 0, 42);
-			v55.flush();
-			return 0;
-		}
-		int v66 = 0;
-		long v67 = 0;
-		int v65 = 0;
-		for (;; v66 = (v66 + 1)) {
-			final int v68 = v34.length;
-			final boolean v69 = (v66 >= v68);
-			if (v69) {
-				final String v72 = (Long.toString(v67));
-				final String v74 = (v72.concat("\n"));
-				final byte[] v75 = (v74.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v76 = (java.lang.System.out);
-				final int v77 = v75.length;
-				v76.write(v75, 0, v77);
-				v76.flush();
-				v65 = (int) (v67);
-				break;
-			}
-			final int v85 = (v34[v66] & 0xFF);
-			final boolean v87 = (v85 == 10);
-			long v88 = 0;
-			if (v87) {
-				final long v91 = (v67 + 1);
-				v88 = v91;
+			final String v13 = v0[1];
+			final String[] v14 = new String[]{};
+			java.nio.file.Path v15;
+			Exception v16;
+			try { v15 = java.nio.file.Path.of(v13, v14); v16 = null; } catch (Exception $oroE) { v15 = null; v16 = $oroE; }
+			final boolean v17 = (v16 == null);
+			int v18 = 0;
+			byte[] v19 = null;
+			if (v17) {
+				byte[] v21;
+				Exception v22;
+				try { v21 = java.nio.file.Files.readAllBytes(v15); v22 = null; } catch (Exception $oroE) { v21 = null; v22 = $oroE; }
+				final boolean v23 = (v22 == null);
+				if (v23) {
+					v18 = 0;
+					v19 = v21;
+				} else {
+					v18 = 1;
+					v19 = null;
+				}
 			} else {
-				v88 = v67;
+				v18 = 1;
+				v19 = null;
 			}
-			v67 = v88;
-			continue;
+			final boolean v31 = (v18 == 0);
+			int v32 = 0;
+			byte[] v33 = null;
+			if (v31) {
+				v32 = 0;
+				v33 = v19;
+			} else {
+				v32 = 1;
+				v33 = null;
+			}
+			final boolean v40 = (v32 == 1);
+			if (v40) {
+				final java.io.PrintStream v42 = (java.lang.System.out);
+				final byte[] v43 = orotbl1b114d3c04d5fbdf_byte__;
+				v42.write(v43, 0, 26);
+				v42.flush();
+			} else {
+				final int v49 = v33.length;
+				final boolean v51 = (v49 >= 16777216);
+				if (v51) {
+					final java.io.PrintStream v53 = (java.lang.System.out);
+					final byte[] v54 = orotblecaa0afaecbdf63e_byte__;
+					v53.write(v54, 0, 42);
+					v53.flush();
+				} else {
+					int v62 = 0;
+					long v63 = 0;
+					for (;; v62 = (v62 + 1)) {
+						final int v64 = v33.length;
+						final boolean v65 = (v62 >= v64);
+						if (v65) {
+							final String v68 = (Long.toString(v63));
+							final String v70 = (v68.concat("\n"));
+							final byte[] v71 = (v70.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+							final java.io.PrintStream v72 = (java.lang.System.out);
+							final int v73 = v71.length;
+							v72.write(v71, 0, v73);
+							v72.flush();
+							break;
+						}
+						final int v81 = (v33[v62] & 0xFF);
+						final boolean v83 = (v81 == 10);
+						long v84 = 0;
+						if (v83) {
+							final long v87 = (v63 + 1);
+							v84 = v87;
+						} else {
+							v84 = v63;
+						}
+						v63 = v84;
+						continue;
+					}
+				}
+			}
 		}
-		return v65;
+		return;
 	}
 
 }

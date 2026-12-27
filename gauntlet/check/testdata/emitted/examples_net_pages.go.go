@@ -68,6 +68,10 @@ var oroGentbl5403c23793b59047___byte = []byte{99, 111, 110, 116, 101, 110, 116, 
 var oroGentbl87a446f8596599c9___byte = []byte{104, 116, 116, 112, 58, 47, 47}
 var oroGentbla77ab89e8fc49998___byte = []byte{104, 116, 116, 112, 115, 58, 47, 47}
 
+func GenLine(v0 string, v1 string, v2 string, v3 string) string {
+	return ((((((GenNextFormatMore(v0, " ", (4 - int(GenNextFormatWidth(v0))))) + (GenNextFormatRight(v1, 9))) + "  ") + v2) + "  ") + v3)
+}
+
 func GenMain() {
 	v1 := (new([]int))
 	v2 := (new([]int))
@@ -216,330 +220,74 @@ func GenMain() {
 						}
 						v177 := v119[(v163 + 1)]
 						v178 := ([]byte(v177))
-						var v184 bool
-						if (len(v178) >= 8) {
-							var v188 int = 0
-							var v187 bool
-							for ; ; v188 = (v188 + 1) {
-								if (v188 >= 8) {
-									v187 = true
-									break
-								}
-								if (v188 >= len(v178)) {
-									v187 = false
-									break
-								}
-								v204 := oroGentbla77ab89e8fc49998___byte
-								if (!(int(v178[v188]) == int(v204[v188]))) {
-									v187 = false
-									break
-								}
-								continue
-							}
-							v184 = v187
-						} else {
-							v184 = false
-						}
-						var v224 int
+						v184 := ((len(v178) >= 8) && (GenNextWebBegins(v178)))
+						var v190 int
 						if v184 {
-							v224 = 8
+							v190 = 8
 						} else {
-							var v232 bool
+							var v198 bool
 							if (len(v178) >= 7) {
-								var v236 int = 0
-								var v235 bool
-								for ; ; v236 = (v236 + 1) {
-									if (v236 >= 7) {
-										v235 = true
-										break
-									}
-									if (v236 >= len(v178)) {
-										v235 = false
-										break
-									}
-									v252 := oroGentbl87a446f8596599c9___byte
-									if (!(int(v178[v236]) == int(v252[v236]))) {
-										v235 = false
-										break
-									}
-									continue
-								}
-								v232 = v235
+								v200 := oroGentbl87a446f8596599c9___byte
+								v198 = (GenNextWebBegins2(v178, v200))
 							} else {
-								v232 = false
+								v198 = false
 							}
-							var v272 int
-							if v232 {
-								v272 = 7
+							var v205 int
+							if v198 {
+								v205 = 7
 							} else {
-								v272 = 0
+								v205 = 0
 							}
-							v224 = v272
+							v190 = v205
 						}
-						var v277 int = v224
-						for ; ; v277 = (v277 + 1) {
-							if (v277 >= len(v178)) {
+						var v210 int = v190
+						for ; ; v210 = (v210 + 1) {
+							if (v210 >= len(v178)) {
 								break
 							}
-							if ((int(v178[v277]) == 47) || (int(v178[v277]) == 63)) {
+							if ((int(v178[v210]) == 47) || (int(v178[v210]) == 63)) {
 								break
 							}
 							continue
 						}
-						var v304 int = v224
-						var v303 int
-						for ; ; v304 = (v304 + 1) {
-							if (v304 >= v277) {
-								v303 = v277
-								break
-							}
-							if (int(v178[v304]) == 58) {
-								v303 = v304
-								break
-							}
-							continue
-						}
-						var v322 int
-						if (v303 < v277) {
-							v326 := (v303 + 1)
-							var v337 int
-							if ((v326 >= v277) || (int(v178[v326]) == 48)) {
-								v337 = 0
-							} else {
-								var v343 int = v326
-								var v344 int = 0
-								var v342 int
-								for ; ; v343 = (v343 + 1) {
-									if (v343 >= v277) {
-										v342 = v344
-										break
-									}
-									v355 := int(v178[v343])
-									if (((48 <= v355) && (v355 <= 57)) && ((((10 * v344) + int(v178[v343])) - 48) <= 65535)) {
-										v344 = (((10 * v344) + int(v178[v343])) - 48)
-										continue
-									}
-									v342 = 0
-									break
-								}
-								v337 = v342
-							}
-							v322 = v337
+						v237 := int(GenNextWebNext(v178, v190, v210, 58))
+						var v243 int
+						if (v237 < v210) {
+							v243 = int(GenNextWebPortOf(v178, (v237 + 1), v210))
 						} else {
-							var v396 int
+							var v252 int
 							if v184 {
-								v396 = 443
+								v252 = 443
 							} else {
-								v396 = 80
+								v252 = 80
 							}
-							v322 = v396
+							v243 = v252
 						}
-						var v404 bool
-						if (v224 > 0) {
-							var v410 bool
-							if (v322 > 0) {
-								var v417 int = v224
-								var v418 int = v224
-								var v419 bool = true
-								var v420 int = 0
-								var v421 int = 0
-								var v422 bool = true
-								var v416 bool
-								for ; ; v417 = (v417 + 1) {
-									if ((v417 >= v303) || (int(v178[v417]) == 46)) {
-										v443 := (v419 && ((v420 <= 255) && (((v417 - v418) == 1) || ((v417 > v418) && (!(int(v178[v418]) == 48))))))
-										if ((v417 == v418) || ((v417 - v418) > 63)) {
-											v416 = false
-											break
-										}
-										if (v417 < v303) {
-											v418, v419, v420, v421, v422 = (v417 + 1), true, 0, (v421 + 1), (v422 && v443)
-											continue
-										}
-										var v507 bool
-										if v419 {
-											v507 = ((v421 == 3) && (v422 && v443))
-										} else {
-											v507 = ((!(((v417 - v418) >= 2) && ((int(v178[v418]) == 48) && ((int(v178[(v418 + 1)]) == 120) || (int(v178[(v418 + 1)]) == 88))))) && ((v303 - v224) <= 253))
-										}
-										v416 = v507
-										break
-									}
-									v566 := int(v178[v417])
-									if ((48 <= v566) && (v566 <= 57)) {
-										var v587 int
-										if (v420 < 1000) {
-											v587 = (((10 * v420) + int(v178[v417])) - 48)
-										} else {
-											v587 = v420
-										}
-										v420 = v587
-										continue
-									}
-									v596 := int(v178[v417])
-									if ((((97 <= v596) && (v596 <= 122)) || ((65 <= v596) && (v596 <= 90))) || ((int(v178[v417]) == 45) || (int(v178[v417]) == 95))) {
-										v419 = false
-										continue
-									}
-									v416 = false
-									break
-								}
-								var v641 bool
-								if v416 {
-									var v643 int = v277
-									var v642 bool
-									for {
-										if (v643 >= len(v178)) {
-											v642 = true
-											break
-										}
-										if (int(v178[v643]) == 37) {
-											if ((((uint64(v643) + uint64(2))) >= uint64(len(v178)))) {
-												v642 = false
-												break
-											}
-											v672 := int(v178[(v643 + 1)])
-											var v685 int
-											if ((48 <= v672) && (v672 <= 57)) {
-												v685 = (v672 - 48)
-											} else {
-												var v702 int
-												if ((97 <= v672) && (v672 <= 122)) {
-													v702 = (v672 - 87)
-												} else {
-													var v719 int
-													if ((65 <= v672) && (v672 <= 90)) {
-														v719 = (v672 - 55)
-													} else {
-														v719 = 36
-													}
-													v702 = v719
-												}
-												v685 = v702
-											}
-											var v729 bool
-											if (v685 >= 16) {
-												v729 = true
-											} else {
-												v735 := int(v178[(v643 + 2)])
-												var v748 int
-												if ((48 <= v735) && (v735 <= 57)) {
-													v748 = (v735 - 48)
-												} else {
-													var v765 int
-													if ((97 <= v735) && (v735 <= 122)) {
-														v765 = (v735 - 87)
-													} else {
-														var v782 int
-														if ((65 <= v735) && (v735 <= 90)) {
-															v782 = (v735 - 55)
-														} else {
-															v782 = 36
-														}
-														v765 = v782
-													}
-													v748 = v765
-												}
-												var v792 bool
-												if (v748 >= 16) {
-													v792 = true
-												} else {
-													var v803 bool
-													if (int(v178[(v643 + 1)]) == 50) {
-														v807 := int(v178[(v643 + 2)])
-														v803 = ((v807 == 69) || (v807 == 101))
-													} else {
-														v803 = false
-													}
-													v792 = v803
-												}
-												v729 = v792
-											}
-											if v729 {
-												v642 = false
-												break
-											}
-											v643 = (v643 + 3)
-											continue
-										}
-										v826 := int(v178[v643])
-										if (((40 <= v826) && (v826 <= 59)) || (((63 <= v826) && (v826 <= 90)) || (((97 <= v826) && (v826 <= 122)) || ((v826 == 61) || ((v826 == 95) || ((v826 == 33) || ((v826 == 36) || ((v826 == 38) || (v826 == 126))))))))) {
-											v643 = (v643 + 1)
-											continue
-										}
-										v642 = false
-										break
-									}
-									var v932 bool
-									if v642 {
-										var v935 int = v277
-										var v936 int = 3
-										var v934 bool
-										for ; ; v935 = (v935 + 1) {
-											if (v935 >= len(v178)) {
-												v934 = ((v936 == 0) || (v936 == 3))
-												break
-											}
-											if (int(v178[v935]) == 63) {
-												v934 = ((v936 == 0) || (v936 == 3))
-												break
-											}
-											if (int(v178[v935]) == 47) {
-												if ((v936 == 1) || (v936 == 2)) {
-													v934 = false
-													break
-												}
-												v936 = 0
-												continue
-											}
-											if ((int(v178[v935]) == 46) && (v936 < 3)) {
-												v936 = (v936 + 1)
-												continue
-											}
-											v936 = 3
-											continue
-										}
-										v932 = v934
+						if ((v190 > 0) && ((v243 > 0) && ((GenNextWebHostName(v178, v190, v237)) && ((GenNextWebWritten(v178, v210)) && (GenNextWebNoDots(v178, v210)))))) {
+							k279_163 := v163
+							v279 := func()  {
+								v280 := (new(http.Client))
+								v280.Timeout = time.Duration(10000000000)
+								v283 := func(_ *http.Request, v285 []*http.Request) error {
+									var v291 error
+									if (len(v285) > 20) {
+										v294 := (errors.New("more than 20 redirects"))
+										v291 = v294
 									} else {
-										v932 = false
+										v291 = nil
 									}
-									v641 = v932
-								} else {
-									v641 = false
+									return v291
 								}
-								v410 = v641
-							} else {
-								v410 = false
-							}
-							v404 = v410
-						} else {
-							v404 = false
-						}
-						if v404 {
-							k1032_163 := v163
-							v1032 := func()  {
-								v1033 := (new(http.Client))
-								v1033.Timeout = time.Duration(10000000000)
-								v1036 := func(_ *http.Request, v1038 []*http.Request) error {
-									var v1044 error
-									if (len(v1038) > 20) {
-										v1047 := (errors.New("more than 20 redirects"))
-										v1044 = v1047
-									} else {
-										v1044 = nil
-									}
-									return v1044
-								}
-								v1033.CheckRedirect = v1036
-								v1051, v1052 := v1033.Get(v177)
-								if (v1052 == nil) {
-									v1056 := (io.LimitReader((v1051.Body), int64(16777217)))
-									v1057, v1058 := io.ReadAll(v1056)
-									(v1051.Body).Close()
-									if (v1058 == nil) {
-										if (len(v1057) > 16777216) {
+								v280.CheckRedirect = v283
+								v298, v299 := v280.Get(v177)
+								if (v299 == nil) {
+									v303 := (io.LimitReader((v298.Body), int64(16777217)))
+									v304, v305 := io.ReadAll(v303)
+									(v298.Body).Close()
+									if (v305 == nil) {
+										if (len(v304) > 16777216) {
 											v15.Lock()
-											*v16 = append(*v16, v105, 2, k1032_163, 3)
+											*v16 = append(*v16, v105, 2, k279_163, 3)
 											*v17 = append(*v17, nil, nil)
 											*v18 = append(*v18, "")
 											v15.Unlock()
@@ -548,201 +296,59 @@ case v15.bell <- struct{}{}:
 default:
 }
 										} else {
-											v1087 := (bytes.NewBufferString(""))
-											(v1051.Header).Write(v1087)
-											v1090 := (v1087.Bytes())
-											v1091 := int(v1051.StatusCode)
-											v1092 := len(v1090)
-											var n1093 int = v1092
-											v1093 := make([]byte, n1093)
-											for v1094 := 0; v1094 < n1093; v1094++ {
-												var e1093 int
-												e1093 = int(v1090[v1094])
-												v1093[v1094] = byte(e1093)
+											v334 := (bytes.NewBufferString(""))
+											(v298.Header).Write(v334)
+											v337 := (v334.Bytes())
+											v338 := int(v298.StatusCode)
+											v339 := len(v337)
+											var n340 int = v339
+											v340 := make([]byte, n340)
+											for v341 := 0; v341 < n340; v341++ {
+												var e340 int
+												e340 = int(v337[v341])
+												v340[v341] = byte(e340)
 											}
-											var v1135 int
-											var v1136 []byte
-											var v1137 []byte
-											var v1138 int
-											var v1139 int
-											var v1140 string
-											if ((v1091 == 301) || ((v1091 == 302) || ((v1091 == 303) || ((v1091 == 307) || (v1091 == 308))))) {
-												v1135, v1136, v1137, v1138, v1139, v1140 = 1, nil, nil, 0, 0, "a redirect that leads nowhere"
+											var v344 int
+											var v345 []byte
+											var v346 []byte
+											var v347 int
+											var v348 int
+											var v349 string
+											if (GenNextWebRedirects(v338)) {
+												v344, v345, v346, v347, v348, v349 = 1, nil, nil, 0, 0, "a redirect that leads nowhere"
 											} else {
-												var v1160 int = 0
-												var v1161 int = 0
-												var v1162 int = 0
-												var v1163 bool = false
-												var v1164 bool = false
-												var v1165 string = ""
-												for ; ; v1160 = (v1160 + 1) {
-													if (v1160 >= len(v1093)) {
-														break
-													}
-													if (int(v1093[v1160]) == 10) {
-														var v1184 bool
-														if v1163 {
-															var v1186 bool
-															if (v1162 < v1160) {
-																var v1201 bool
-																if (!((v1162 - v1161) == 16)) {
-																	v1201 = false
-																} else {
-																	var v1207 int = 0
-																	var v1206 bool
-																	for ; ; v1207 = (v1207 + 1) {
-																		if (v1207 >= 16) {
-																			v1206 = true
-																			break
-																		}
-																		v1216 := int(v1093[(v1161 + v1207)])
-																		var v1229 int
-																		if ((65 <= v1216) && (v1216 <= 90)) {
-																			v1229 = (v1216 + 32)
-																		} else {
-																			v1229 = v1216
-																		}
-																		v1234 := oroGentbl5403c23793b59047___byte
-																		v1235 := int(v1234[v1207])
-																		var v1248 int
-																		if ((65 <= v1235) && (v1235 <= 90)) {
-																			v1248 = (v1235 + 32)
-																		} else {
-																			v1248 = v1235
-																		}
-																		if (!(v1229 == v1248)) {
-																			v1206 = false
-																			break
-																		}
-																		continue
-																	}
-																	v1201 = v1206
-																}
-																v1186 = v1201
-															} else {
-																v1186 = false
-															}
-															v1184 = v1186
-														} else {
-															v1184 = false
-														}
-														v1275 := (v1160 + 1)
-														v1277 := (v1160 + 1)
-														if v1184 {
-															var v1283 int = (v1162 + 1)
-															for ; ; v1283 = (v1283 + 1) {
-																var v1287 bool
-																if (v1283 < v1160) {
-																	v1290 := int(v1093[v1283])
-																	v1287 = ((v1290 == 32) || ((v1290 == 9) || (v1290 == 13)))
-																} else {
-																	v1287 = false
-																}
-																if v1287 {
-																	continue
-																}
-																break
-															}
-															var v1317 int = v1160
-															for {
-																var v1321 bool
-																if (v1317 > v1283) {
-																	v1326 := int(v1093[(v1317 - 1)])
-																	v1321 = ((v1326 == 32) || ((v1326 == 9) || (v1326 == 13)))
-																} else {
-																	v1321 = false
-																}
-																if v1321 {
-																	v1317 = (v1317 - 1)
-																	continue
-																}
-																break
-															}
-															var n1353 int = (v1317 - v1283)
-															v1353 := make([]byte, n1353)
-															for v1354 := 0; v1354 < n1353; v1354++ {
-																var e1353 int
-																e1353 = int(v1093[int(((uint64(v1283) + uint64(v1354))))])
-																v1353[v1354] = byte(e1353)
-															}
-															var v1361 string
-															if (utf8.Valid(v1353)) {
-																v1361 = (string(v1353))
-															} else {
-																v1363 := (new(strings.Builder))
-																var v1366 int = 0
-																var v1365 string
-																for ; ; v1366 = (v1366 + 1) {
-																	if (v1366 >= len(v1353)) {
-																		v1372 := (v1363.String())
-																		v1365 = v1372
-																		break
-																	}
-																	if (int(v1353[v1366]) > 0) {
-																		v1363.WriteString((string(rune(int(v1353[v1366])))))
-																		continue
-																	}
-																	continue
-																}
-																v1361 = v1365
-															}
-															var v1389 string
-															if v1164 {
-																v1389 = ((v1165 + ", ") + v1361)
-															} else {
-																v1389 = v1361
-															}
-															v1161, v1162, v1163, v1164, v1165 = v1275, v1277, false, true, v1389
-															continue
-														}
-														v1161, v1162, v1163 = v1275, v1277, false
-														continue
-													}
-													if ((int(v1093[v1160]) == 58) && (!v1163)) {
-														v1162, v1163 = v1160, true
-														continue
-													}
-													var v1416 int
-													if v1163 {
-														v1416 = v1162
-													} else {
-														v1416 = (v1160 + 1)
-													}
-													v1162 = v1416
-													continue
-												}
-												if (v1164 && ((!((v1165 == ""))) && (!((v1165 == "identity"))))) {
-													v1135, v1136, v1137, v1138, v1139, v1140 = 1, nil, nil, 0, 0, "the page is in a coding nobody asked for"
+												if (GenNextWebCoded(v340)) {
+													v344, v345, v346, v347, v348, v349 = 1, nil, nil, 0, 0, "the page is in a coding nobody asked for"
 												} else {
-													if ((200 <= v1091) && (v1091 <= 599)) {
-														v1135, v1136, v1137, v1138, v1139, v1140 = 0, v1057, v1093, v1091, 0, ""
+													if ((200 <= v338) && (v338 <= 599)) {
+														v344, v345, v346, v347, v348, v349 = 0, v304, v340, v338, 0, ""
 													} else {
-														v1135, v1136, v1137, v1138, v1139, v1140 = 1, nil, nil, 0, 0, (("the status " + (strconv.Itoa(v1091))) + ", which there is not")
+														v344, v345, v346, v347, v348, v349 = 1, nil, nil, 0, 0, (("the status " + (strconv.Itoa(v338))) + ", which there is not")
 													}
 												}
 											}
-											var v1470 int
-											var v1471 int
-											var v1472 []byte
-											var v1473 []byte
-											var v1474 int
-											var v1475 int
-											var v1476 int
-											var v1477 string
-											if (v1135 == 0) {
-												v1470, v1471, v1472, v1473, v1474, v1475, v1476, v1477 = 0, k1032_163, v1136, v1137, v1138, 0, 0, ""
+											var v394 int
+											var v395 int
+											var v396 []byte
+											var v397 []byte
+											var v398 int
+											var v399 int
+											var v400 int
+											var v401 string
+											if (v344 == 0) {
+												v394, v395, v396, v397, v398, v399, v400, v401 = 0, k279_163, v345, v346, v347, 0, 0, ""
 											} else {
-												v1470, v1471, v1472, v1473, v1474, v1475, v1476, v1477 = 1, 0, nil, nil, 0, k1032_163, v1139, v1140
+												v394, v395, v396, v397, v398, v399, v400, v401 = 1, 0, nil, nil, 0, k279_163, v348, v349
 											}
 											v15.Lock()
-											if (v1470 == 0) {
-												*v16 = append(*v16, v105, 1, v1471, v1474)
-												*v17 = append(*v17, v1472, v1473)
+											if (v394 == 0) {
+												*v16 = append(*v16, v105, 1, v395, v398)
+												*v17 = append(*v17, v396, v397)
 												*v18 = append(*v18, "")
 											} else {
-												*v16 = append(*v16, v105, 2, v1475, v1476)
+												*v16 = append(*v16, v105, 2, v399, v400)
 												*v17 = append(*v17, nil, nil)
-												*v18 = append(*v18, v1477)
+												*v18 = append(*v18, v401)
 											}
 											v15.Unlock()
 											select {
@@ -751,20 +357,20 @@ default:
 }
 										}
 									} else {
-										v1508 := (context.DeadlineExceeded)
-										v1509 := (errors.Is(v1058, v1508))
-										v1512 := (oroGentext((fmt.Sprint(v1058))))
-										var v1513 int
-										var v1514 string
-										if v1509 {
-											v1513, v1514 = 2, ""
+										v432 := (context.DeadlineExceeded)
+										v433 := (errors.Is(v305, v432))
+										v436 := (oroGentext((fmt.Sprint(v305))))
+										var v437 int
+										var v438 string
+										if v433 {
+											v437, v438 = 2, ""
 										} else {
-											v1513, v1514 = 1, v1512
+											v437, v438 = 1, v436
 										}
 										v15.Lock()
-										*v16 = append(*v16, v105, 2, k1032_163, v1513)
+										*v16 = append(*v16, v105, 2, k279_163, v437)
 										*v17 = append(*v17, nil, nil)
-										*v18 = append(*v18, v1514)
+										*v18 = append(*v18, v438)
 										v15.Unlock()
 										select {
 case v15.bell <- struct{}{}:
@@ -772,20 +378,20 @@ default:
 }
 									}
 								} else {
-									v1533 := (context.DeadlineExceeded)
-									v1534 := (errors.Is(v1052, v1533))
-									v1537 := (oroGentext((fmt.Sprint(v1052))))
-									var v1538 int
-									var v1539 string
-									if v1534 {
-										v1538, v1539 = 2, ""
+									v457 := (context.DeadlineExceeded)
+									v458 := (errors.Is(v299, v457))
+									v461 := (oroGentext((fmt.Sprint(v299))))
+									var v462 int
+									var v463 string
+									if v458 {
+										v462, v463 = 2, ""
 									} else {
-										v1538, v1539 = 0, v1537
+										v462, v463 = 0, v461
 									}
 									v15.Lock()
-									*v16 = append(*v16, v105, 2, k1032_163, v1538)
+									*v16 = append(*v16, v105, 2, k279_163, v462)
 									*v17 = append(*v17, nil, nil)
-									*v18 = append(*v18, v1539)
+									*v18 = append(*v18, v463)
 									v15.Unlock()
 									select {
 case v15.bell <- struct{}{}:
@@ -794,11 +400,11 @@ default:
 								}
 								return
 							}
-							go v1032()
+							go v279()
 							v164 = (v164 + 1)
 							continue
 						}
-						v165[v163] = ("no             this is no address  " + v177)
+						v165[v163] = (GenLine("no", "", "this is no address", v177))
 						v166 = true
 						continue
 					}
@@ -806,294 +412,82 @@ default:
 					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v125, v164, 0, v119, v130, v166
 					continue
 				}
-				v1580 := (v107 * 2)
-				v1581 := ((*v8)[v1580])
-				v1584 := ((*v1)[(v109 + 2)])
-				v1586 := (v107 * 2)
-				v1587 := ((*v10)[v1586])
-				v1590 := ((*v1)[(v109 + 3)])
-				v1593 := ((*v1)[(v109 + 4)])
-				v1596 := ((*v8)[(v1580 + 1)])
-				v1599 := ((*v10)[(v1586 + 1)])
-				v1602 := ((*v41)[(v58 + 1)])
-				v1607 := ((*v41)[(v58 + 2)])
-				v1609 := (v47 * 2)
-				v1610 := ((*v43)[v1609])
-				v1613 := ((*v43)[(v1609 + 1)])
-				v1616 := ((*v41)[(v58 + 3)])
-				v1619 := ((*v41)[(v58 + 2)])
-				v1622 := ((*v41)[(v58 + 3)])
-				v1623 := ((*v45)[v47])
-				v1657 := (v1593 + 1)
-				if ((v1602 + -1) == 0) {
-					v1661 := (v1616 == 200)
-					var v1670 int = 0
-					var v1671 int = 0
-					var v1672 int = 0
-					var v1673 bool = false
-					var v1674 bool = false
-					var v1675 string = ""
-					for ; ; v1670 = (v1670 + 1) {
-						if (v1670 >= len(v1613)) {
-							break
-						}
-						if (int(v1613[v1670]) == 10) {
-							var v1694 bool
-							if v1673 {
-								var v1696 bool
-								if (v1672 < v1670) {
-									var v1711 bool
-									if (!((v1672 - v1671) == 12)) {
-										v1711 = false
-									} else {
-										var v1717 int = 0
-										var v1716 bool
-										for ; ; v1717 = (v1717 + 1) {
-											if (v1717 >= 12) {
-												v1716 = true
-												break
-											}
-											v1726 := int(v1613[(v1671 + v1717)])
-											var v1739 int
-											if ((65 <= v1726) && (v1726 <= 90)) {
-												v1739 = (v1726 + 32)
-											} else {
-												v1739 = v1726
-											}
-											v1744 := oroGentbl2baceabe9dfc8168___byte
-											v1745 := int(v1744[v1717])
-											var v1758 int
-											if ((65 <= v1745) && (v1745 <= 90)) {
-												v1758 = (v1745 + 32)
-											} else {
-												v1758 = v1745
-											}
-											if (!(v1739 == v1758)) {
-												v1716 = false
-												break
-											}
-											continue
-										}
-										v1711 = v1716
-									}
-									v1696 = v1711
-								} else {
-									v1696 = false
-								}
-								v1694 = v1696
-							} else {
-								v1694 = false
-							}
-							v1785 := (v1670 + 1)
-							v1787 := (v1670 + 1)
-							if v1694 {
-								var v1793 int = (v1672 + 1)
-								for ; ; v1793 = (v1793 + 1) {
-									var v1797 bool
-									if (v1793 < v1670) {
-										v1800 := int(v1613[v1793])
-										v1797 = ((v1800 == 32) || ((v1800 == 9) || (v1800 == 13)))
-									} else {
-										v1797 = false
-									}
-									if v1797 {
-										continue
-									}
-									break
-								}
-								var v1827 int = v1670
-								for {
-									var v1831 bool
-									if (v1827 > v1793) {
-										v1836 := int(v1613[(v1827 - 1)])
-										v1831 = ((v1836 == 32) || ((v1836 == 9) || (v1836 == 13)))
-									} else {
-										v1831 = false
-									}
-									if v1831 {
-										v1827 = (v1827 - 1)
-										continue
-									}
-									break
-								}
-								var n1863 int = (v1827 - v1793)
-								v1863 := make([]byte, n1863)
-								for v1864 := 0; v1864 < n1863; v1864++ {
-									var e1863 int
-									e1863 = int(v1613[int(((uint64(v1793) + uint64(v1864))))])
-									v1863[v1864] = byte(e1863)
-								}
-								var v1871 string
-								if (utf8.Valid(v1863)) {
-									v1871 = (string(v1863))
-								} else {
-									v1873 := (new(strings.Builder))
-									var v1876 int = 0
-									var v1875 string
-									for ; ; v1876 = (v1876 + 1) {
-										if (v1876 >= len(v1863)) {
-											v1882 := (v1873.String())
-											v1875 = v1882
-											break
-										}
-										if (int(v1863[v1876]) > 0) {
-											v1873.WriteString((string(rune(int(v1863[v1876])))))
-											continue
-										}
-										continue
-									}
-									v1871 = v1875
-								}
-								var v1899 string
-								if v1674 {
-									v1899 = ((v1675 + ", ") + v1871)
-								} else {
-									v1899 = v1871
-								}
-								v1671, v1672, v1673, v1674, v1675 = v1785, v1787, false, true, v1899
-								continue
-							}
-							v1671, v1672, v1673 = v1785, v1787, false
-							continue
-						}
-						if ((int(v1613[v1670]) == 58) && (!v1673)) {
-							v1672, v1673 = v1670, true
-							continue
-						}
-						var v1926 int
-						if v1673 {
-							v1926 = v1672
+				v506 := (v107 * 2)
+				v507 := ((*v8)[v506])
+				v510 := ((*v1)[(v109 + 2)])
+				v512 := (v107 * 2)
+				v513 := ((*v10)[v512])
+				v516 := ((*v1)[(v109 + 3)])
+				v519 := ((*v1)[(v109 + 4)])
+				v522 := ((*v8)[(v506 + 1)])
+				v525 := ((*v10)[(v512 + 1)])
+				v528 := ((*v41)[(v58 + 1)])
+				v533 := ((*v41)[(v58 + 2)])
+				v535 := (v47 * 2)
+				v536 := ((*v43)[v535])
+				v539 := ((*v43)[(v535 + 1)])
+				v542 := ((*v41)[(v58 + 3)])
+				v545 := ((*v41)[(v58 + 2)])
+				v548 := ((*v41)[(v58 + 3)])
+				v549 := ((*v45)[v47])
+				v583 := (v519 + 1)
+				if ((v528 + -1) == 0) {
+					v587 := (v542 == 200)
+					v588h, v589 := GenNextWebField3(v539)
+					v588 := int(v588h)
+					var v594 string
+					if (v588 == 0) {
+						v594 = v589
+					} else {
+						v594 = "of no kind it says"
+					}
+					var v599 []string
+					if (v533 < v510) {
+						var v604 string
+						if v587 {
+							v604 = "ok"
 						} else {
-							v1926 = (v1670 + 1)
+							v604 = (strconv.Itoa(v542))
 						}
-						v1672 = v1926
-						continue
-					}
-					var v1929 string
-					if v1674 {
-						v1929 = v1675
+						v522[v533] = (GenLine(v604, (strconv.Itoa(len(v536))), v594, v507[(v533 + 1)]))
+						v599 = v522
 					} else {
-						v1929 = "of no kind it says"
+						v599 = v522
 					}
-					var v1932 []string
-					if (v1607 < v1584) {
-						var v1937 string
-						if v1661 {
-							v1937 = "ok"
-						} else {
-							v1937 = (strconv.Itoa(v1616))
-						}
-						v1943 := (strconv.Itoa(len(v1610)))
-						v1946 := v1581[(v1607 + 1)]
-						v1947 := ([]byte(v1937))
-						var v1951 int = 0
-						var v1952 int = 0
-						for ; ; v1951 = (v1951 + 1) {
-							if (v1951 >= len(v1947)) {
-								break
-							}
-							if ((int(v1947[v1951]) >= 128) && (int(v1947[v1951]) < 192)) {
-								continue
-							}
-							v1952 = (v1952 + 1)
-							continue
-						}
-						v1983 := (4 - v1952)
-						v1984 := (new(strings.Builder))
-						var v1987 int = 0
-						var v1986 string
-						for ; ; v1987 = (v1987 + 1) {
-							if (v1987 >= v1983) {
-								v1992 := (v1984.String())
-								v1986 = v1992
-								break
-							}
-							v1984.WriteString(" ")
-							continue
-						}
-						v2000 := ([]byte(v1943))
-						var v2004 int = 0
-						var v2005 int = 0
-						for ; ; v2004 = (v2004 + 1) {
-							if (v2004 >= len(v2000)) {
-								break
-							}
-							if ((int(v2000[v2004]) >= 128) && (int(v2000[v2004]) < 192)) {
-								continue
-							}
-							v2005 = (v2005 + 1)
-							continue
-						}
-						v2036 := (9 - v2005)
-						v2037 := (new(strings.Builder))
-						var v2040 int = 0
-						var v2039 string
-						for ; ; v2040 = (v2040 + 1) {
-							if (v2040 >= v2036) {
-								v2045 := (v2037.String())
-								v2039 = v2045
-								break
-							}
-							v2037.WriteString(" ")
-							continue
-						}
-						v1596[v1607] = ((((((v1937 + v1986) + (v2039 + v1943)) + "  ") + v1929) + "  ") + v1946)
-						v1932 = v1596
+					var v620 bool
+					if v587 {
+						v620 = v525
 					} else {
-						v1932 = v1596
+						v620 = true
 					}
-					var v2065 bool
-					if v1661 {
-						v2065 = v1599
-					} else {
-						v2065 = true
-					}
-					(*v8)[(v1580 + 1)] = v1932
-					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v1584, v1590, v1657, v1581, v1587, v2065
+					(*v8)[(v506 + 1)] = v599
+					v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v510, v516, v583, v507, v513, v620
 					continue
 				}
-				var v2075 []string
-				if (v1619 < v1584) {
-					var v2082 string
-					if (v1622 == 0) {
-						v2082 = ("no answer: " + v1623)
-					} else {
-						var v2091 string
-						if (v1622 == 1) {
-							v2091 = ("the answer is cut short: " + v1623)
-						} else {
-							var v2100 string
-							if (v1622 == 2) {
-								v2100 = "no whole answer in time"
-							} else {
-								v2100 = "more than was asked for"
-							}
-							v2091 = v2100
-						}
-						v2082 = v2091
-					}
-					v1596[v1619] = ((("no             " + v2082) + "  ") + v1581[(v1619 + 1)])
-					v2075 = v1596
+				var v630 []string
+				if (v545 < v510) {
+					v522[v545] = (GenLine("no", "", (GenNextWebSaid(v548, v549)), v507[(v545 + 1)]))
+					v630 = v522
 				} else {
-					v2075 = v1596
+					v630 = v522
 				}
-				(*v8)[(v1580 + 1)] = v2075
-				v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v1584, v1590, v1657, v1581, v1587, true
+				(*v8)[(v506 + 1)] = v630
+				v48, v49, v50, v51, v52, v53, v54, v55 = v105, 2, v510, v516, v583, v507, v513, true
 				continue
 			}
 			v47, v49 = (v47 + 1), 0
 			continue
 		}
-		v2126 := (v48 & 2147483647)
-		v2128 := (v2126 * 2)
-		v2131 := ((*v8)[(v2128 + 1)])
+		v653 := (v48 & 2147483647)
+		v655 := (v653 * 2)
+		v658 := ((*v8)[(v655 + 1)])
 		if (v52 >= v51) {
-			var v2146 int = 0
-			for ; ; v2146 = (v2146 + 1) {
-				if (v2146 >= v50) {
+			var v673 int = 0
+			for ; ; v673 = (v673 + 1) {
+				if (v673 >= v50) {
 					break
 				}
-				fmt.Println(v2131[v2146])
+				fmt.Println(v658[v673])
 				continue
 			}
 			if v55 {
@@ -1101,18 +495,651 @@ default:
 			}
 			break
 		}
-		(*v8)[v2128] = v53
-		v2167 := (v2126 * 5)
-		(*v1)[(v2167 + 2)] = v50
-		v2172 := (v2126 * 2)
-		(*v10)[v2172] = v54
-		(*v1)[(v2167 + 3)] = v51
-		(*v1)[(v2167 + 4)] = v52
-		(*v10)[(v2172 + 1)] = v55
-		(*v1)[(v2167 + 1)] = 3
+		(*v8)[v655] = v53
+		v694 := (v653 * 5)
+		(*v1)[(v694 + 2)] = v50
+		v699 := (v653 * 2)
+		(*v10)[v699] = v54
+		(*v1)[(v694 + 3)] = v51
+		(*v1)[(v694 + 4)] = v52
+		(*v10)[(v699 + 1)] = v55
+		(*v1)[(v694 + 1)] = 3
 		v47, v49 = (v47 + 1), 0
 		continue
 	}
 	return 
+}
+
+func GenNextCharsValue(v0 int) int {
+	if ((48 <= v0) && (v0 <= 57)) {
+		return (v0 - 48)
+	}
+	if ((97 <= v0) && (v0 <= 122)) {
+		return (v0 - 87)
+	}
+	if ((65 <= v0) && (v0 <= 90)) {
+		return (v0 - 55)
+	}
+	return 36
+}
+
+func GenNextFormatBefore(v0 string, v1 int, v2 string) string {
+	v4 := (new(strings.Builder))
+	var v6 int = v1
+	var v5 string
+	for {
+		if (v6 < 0) {
+			v11 := (v4.String())
+			v5 = v11
+			break
+		}
+		if (v6 == 0) {
+			v4.WriteString(v2)
+			v6 = (v6 - 1)
+			continue
+		}
+		v4.WriteString(v0)
+		v6 = (v6 - 1)
+		continue
+	}
+	return v5
+}
+
+func GenNextFormatMore(v0 string, v1 string, v2 int) string {
+	v4 := (new(strings.Builder))
+	v4.WriteString(v0)
+	var v7 int = 0
+	var v6 string
+	for ; ; v7 = (v7 + 1) {
+		if (v7 >= v2) {
+			v12 := (v4.String())
+			v6 = v12
+			break
+		}
+		v4.WriteString(v1)
+		continue
+	}
+	return v6
+}
+
+func GenNextFormatRight(v0 string, v1 int) string {
+	v4 := (v1 - int(GenNextFormatWidth(v0)))
+	if (v4 <= 0) {
+		return v0
+	}
+	return (GenNextFormatBefore(" ", v4, v0))
+}
+
+func GenNextFormatWidth(v0 string) int {
+	v1 := ([]byte(v0))
+	var v5 int = 0
+	var v6 int = 0
+	for ; ; v5 = (v5 + 1) {
+		if (v5 >= len(v1)) {
+			break
+		}
+		if ((int(v1[v5]) >= 128) && (int(v1[v5]) < 192)) {
+			continue
+		}
+		v6 = (v6 + 1)
+		continue
+	}
+	return v6
+}
+
+func GenNextWebBegins(v0 []byte) bool {
+	var v6 int = 0
+	var v5 bool
+	for ; ; v6 = (v6 + 1) {
+		if (v6 >= 8) {
+			v5 = true
+			break
+		}
+		if (v6 >= len(v0)) {
+			v5 = false
+			break
+		}
+		v20 := oroGentbla77ab89e8fc49998___byte
+		if (!(int(v0[v6]) == int(v20[v6]))) {
+			v5 = false
+			break
+		}
+		continue
+	}
+	return v5
+}
+
+func GenNextWebBegins2(v0 []byte, v1 []byte) bool {
+	var v12 int = 0
+	var v11 bool
+	for ; ; v12 = (v12 + 1) {
+		if (v12 >= len(v1)) {
+			v11 = true
+			break
+		}
+		if (v12 >= len(v0)) {
+			v11 = false
+			break
+		}
+		if (!(int(v0[v12]) == int(v1[v12]))) {
+			v11 = false
+			break
+		}
+		continue
+	}
+	return v11
+}
+
+func GenNextWebCoded(v0 []byte) bool {
+	v1h, v2 := GenNextWebField(v0)
+	v1 := int(v1h)
+	if (v1 == 0) {
+		if (!((v2 == ""))) {
+			return (!((v2 == "identity")))
+		}
+		return false
+	}
+	return false
+}
+
+func GenNextWebField(v0 []byte) (int, string) {
+	var v9 int = 0
+	var v10 int = 0
+	var v11 int = 0
+	var v12 bool = false
+	var v13 bool = false
+	var v14 string = ""
+	for ; ; v9 = (v9 + 1) {
+		if (v9 >= len(v0)) {
+			break
+		}
+		if (int(v0[v9]) == 10) {
+			v44 := (v9 + 1)
+			v46 := (v9 + 1)
+			if (v12 && ((v11 < v9) && (GenNextWebNamed(v0, v10, v11)))) {
+				v52 := (GenNextWebValue(v0, (v11 + 1), v9))
+				var v53 string
+				if v13 {
+					v53 = ((v14 + ", ") + v52)
+				} else {
+					v53 = v52
+				}
+				v10, v11, v12, v13, v14 = v44, v46, false, true, v53
+				continue
+			}
+			v10, v11, v12 = v44, v46, false
+			continue
+		}
+		if ((int(v0[v9]) == 58) && (!v12)) {
+			v11, v12 = v9, true
+			continue
+		}
+		var v75 int
+		if v12 {
+			v75 = v11
+		} else {
+			v75 = (v9 + 1)
+		}
+		v11 = v75
+		continue
+	}
+	if v13 {
+		return 0, v14
+	}
+	return 1, ""
+}
+
+func GenNextWebField3(v0 []byte) (int, string) {
+	var v9 int = 0
+	var v10 int = 0
+	var v11 int = 0
+	var v12 bool = false
+	var v13 bool = false
+	var v14 string = ""
+	for ; ; v9 = (v9 + 1) {
+		if (v9 >= len(v0)) {
+			break
+		}
+		if (int(v0[v9]) == 10) {
+			v44 := (v9 + 1)
+			v46 := (v9 + 1)
+			if (v12 && ((v11 < v9) && (GenNextWebNamed4(v0, v10, v11)))) {
+				v52 := (GenNextWebValue2(v0, (v11 + 1), v9))
+				var v53 string
+				if v13 {
+					v53 = ((v14 + ", ") + v52)
+				} else {
+					v53 = v52
+				}
+				v10, v11, v12, v13, v14 = v44, v46, false, true, v53
+				continue
+			}
+			v10, v11, v12 = v44, v46, false
+			continue
+		}
+		if ((int(v0[v9]) == 58) && (!v12)) {
+			v11, v12 = v9, true
+			continue
+		}
+		var v75 int
+		if v12 {
+			v75 = v11
+		} else {
+			v75 = (v9 + 1)
+		}
+		v11 = v75
+		continue
+	}
+	if v13 {
+		return 0, v14
+	}
+	return 1, ""
+}
+
+func GenNextWebHostName(v0 []byte, v1 int, v2 int) bool {
+	var v11 int = v1
+	var v12 int = v1
+	var v13 bool = true
+	var v14 int = 0
+	var v15 int = 0
+	var v16 bool = true
+	var v10 bool
+	for ; ; v11 = (v11 + 1) {
+		if ((v11 >= v2) || (int(v0[v11]) == 46)) {
+			v37 := (v13 && ((v14 <= 255) && (((v11 - v12) == 1) || ((v11 > v12) && (!(int(v0[v12]) == 48))))))
+			if ((v11 == v12) || ((v11 - v12) > 63)) {
+				v10 = false
+				break
+			}
+			if (v11 < v2) {
+				v12, v13, v14, v15, v16 = (v11 + 1), true, 0, (v15 + 1), (v16 && v37)
+				continue
+			}
+			var v95 bool
+			if v13 {
+				v95 = ((v15 == 3) && (v16 && v37))
+			} else {
+				v95 = ((!(((v11 - v12) >= 2) && ((int(v0[v12]) == 48) && ((int(v0[(v12 + 1)]) == 120) || (int(v0[(v12 + 1)]) == 88))))) && ((v2 - v1) <= 253))
+			}
+			v10 = v95
+			break
+		}
+		v144 := int(v0[v11])
+		if ((48 <= v144) && (v144 <= 57)) {
+			var v160 int
+			if (v14 < 1000) {
+				v160 = (((10 * v14) + int(v0[v11])) - 48)
+			} else {
+				v160 = v14
+			}
+			v14 = v160
+			continue
+		}
+		v169 := int(v0[v11])
+		if ((((97 <= v169) && (v169 <= 122)) || ((65 <= v169) && (v169 <= 90))) || ((int(v0[v11]) == 45) || (int(v0[v11]) == 95))) {
+			v13 = false
+			continue
+		}
+		v10 = false
+		break
+	}
+	return v10
+}
+
+func GenNextWebNamed(v0 []byte, v1 int, v2 int) bool {
+	if (!((v2 - v1) == 16)) {
+		return false
+	}
+	var v22 int = 0
+	var v21 bool
+	for ; ; v22 = (v22 + 1) {
+		if (v22 >= 16) {
+			v21 = true
+			break
+		}
+		v29 := int(v0[(v1 + v22)])
+		var v39 int
+		if ((65 <= v29) && (v29 <= 90)) {
+			v39 = (v29 + 32)
+		} else {
+			v39 = v29
+		}
+		v44 := oroGentbl5403c23793b59047___byte
+		v45 := int(v44[v22])
+		var v55 int
+		if ((65 <= v45) && (v45 <= 90)) {
+			v55 = (v45 + 32)
+		} else {
+			v55 = v45
+		}
+		if (!(v39 == v55)) {
+			v21 = false
+			break
+		}
+		continue
+	}
+	return v21
+}
+
+func GenNextWebNamed4(v0 []byte, v1 int, v2 int) bool {
+	if (!((v2 - v1) == 12)) {
+		return false
+	}
+	var v22 int = 0
+	var v21 bool
+	for ; ; v22 = (v22 + 1) {
+		if (v22 >= 12) {
+			v21 = true
+			break
+		}
+		v29 := int(v0[(v1 + v22)])
+		var v39 int
+		if ((65 <= v29) && (v29 <= 90)) {
+			v39 = (v29 + 32)
+		} else {
+			v39 = v29
+		}
+		v44 := oroGentbl2baceabe9dfc8168___byte
+		v45 := int(v44[v22])
+		var v55 int
+		if ((65 <= v45) && (v45 <= 90)) {
+			v55 = (v45 + 32)
+		} else {
+			v55 = v45
+		}
+		if (!(v39 == v55)) {
+			v21 = false
+			break
+		}
+		continue
+	}
+	return v21
+}
+
+func GenNextWebNext(v0 []byte, v1 int, v2 int, v3 int) int {
+	var v8 int = v1
+	var v7 int
+	for ; ; v8 = (v8 + 1) {
+		if (v8 >= v2) {
+			v7 = v2
+			break
+		}
+		if (int(v0[v8]) == v3) {
+			v7 = v8
+			break
+		}
+		continue
+	}
+	return v7
+}
+
+func GenNextWebNoDots(v0 []byte, v1 int) bool {
+	var v6 int = v1
+	var v7 int = 3
+	var v5 bool
+	for ; ; v6 = (v6 + 1) {
+		if (v6 >= len(v0)) {
+			v5 = ((v7 == 0) || (v7 == 3))
+			break
+		}
+		if (int(v0[v6]) == 63) {
+			v5 = ((v7 == 0) || (v7 == 3))
+			break
+		}
+		if (int(v0[v6]) == 47) {
+			if ((v7 == 1) || (v7 == 2)) {
+				v5 = false
+				break
+			}
+			v7 = 0
+			continue
+		}
+		if ((int(v0[v6]) == 46) && (v7 < 3)) {
+			v7 = (v7 + 1)
+			continue
+		}
+		v7 = 3
+		continue
+	}
+	return v5
+}
+
+func GenNextWebPlain(v0 int) bool {
+	if ((40 <= v0) && (v0 <= 59)) {
+		return true
+	}
+	if ((63 <= v0) && (v0 <= 90)) {
+		return true
+	}
+	if ((97 <= v0) && (v0 <= 122)) {
+		return true
+	}
+	if (v0 == 61) {
+		return true
+	}
+	if (v0 == 95) {
+		return true
+	}
+	if (v0 == 33) {
+		return true
+	}
+	if (v0 == 36) {
+		return true
+	}
+	return ((v0 == 38) || (v0 == 126))
+}
+
+func GenNextWebPortOf(v0 []byte, v1 int, v2 int) int {
+	if ((v1 >= v2) || (int(v0[v1]) == 48)) {
+		return 0
+	}
+	var v21 int = v1
+	var v22 int = 0
+	var v20 int
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= v2) {
+			v20 = v22
+			break
+		}
+		v33 := int(v0[v21])
+		if (((48 <= v33) && (v33 <= 57)) && ((((10 * v22) + int(v0[v21])) - 48) <= 65535)) {
+			v22 = (((10 * v22) + int(v0[v21])) - 48)
+			continue
+		}
+		v20 = 0
+		break
+	}
+	return v20
+}
+
+func GenNextWebRedirects(v0 int) bool {
+	if (v0 == 301) {
+		return true
+	}
+	if (v0 == 302) {
+		return true
+	}
+	if (v0 == 303) {
+		return true
+	}
+	return ((v0 == 307) || (v0 == 308))
+}
+
+func GenNextWebSaid(v0 int, v1 string) string {
+	if (v0 == 0) {
+		return ("no answer: " + v1)
+	}
+	if (v0 == 1) {
+		return ("the answer is cut short: " + v1)
+	}
+	if (v0 == 2) {
+		return "no whole answer in time"
+	}
+	return "more than was asked for"
+}
+
+func GenNextWebValue(v0 []byte, v1 int, v2 int) string {
+	var v10 int = v1
+	for ; ; v10 = (v10 + 1) {
+		var v14 bool
+		if (v10 < v2) {
+			v17 := int(v0[v10])
+			v14 = ((v17 == 32) || ((v17 == 9) || (v17 == 13)))
+		} else {
+			v14 = false
+		}
+		if v14 {
+			continue
+		}
+		break
+	}
+	var v40 int = v2
+	for {
+		var v44 bool
+		if (v40 > v10) {
+			v49 := int(v0[(v40 - 1)])
+			v44 = ((v49 == 32) || ((v49 == 9) || (v49 == 13)))
+		} else {
+			v44 = false
+		}
+		if v44 {
+			v40 = (v40 - 1)
+			continue
+		}
+		break
+	}
+	var n72 int = (v40 - v10)
+	v72 := make([]byte, n72)
+	for v73 := 0; v73 < n72; v73++ {
+		var e72 int
+		e72 = int(v0[int(((uint64(v10) + uint64(v73))))])
+		v72[v73] = byte(e72)
+	}
+	if (utf8.Valid(v72)) {
+		return (string(v72))
+	}
+	v83 := (new(strings.Builder))
+	var v85 int = 0
+	var v84 string
+	for ; ; v85 = (v85 + 1) {
+		if (v85 >= len(v72)) {
+			v91 := (v83.String())
+			v84 = v91
+			break
+		}
+		if (int(v72[v85]) > 0) {
+			v83.WriteString((string(rune(int(v72[v85])))))
+			continue
+		}
+		continue
+	}
+	return v84
+}
+
+func GenNextWebValue2(v0 []byte, v1 int, v2 int) string {
+	var v10 int = v1
+	for ; ; v10 = (v10 + 1) {
+		var v14 bool
+		if (v10 < v2) {
+			v17 := int(v0[v10])
+			v14 = ((v17 == 32) || ((v17 == 9) || (v17 == 13)))
+		} else {
+			v14 = false
+		}
+		if v14 {
+			continue
+		}
+		break
+	}
+	var v40 int = v2
+	for {
+		var v44 bool
+		if (v40 > v10) {
+			v49 := int(v0[(v40 - 1)])
+			v44 = ((v49 == 32) || ((v49 == 9) || (v49 == 13)))
+		} else {
+			v44 = false
+		}
+		if v44 {
+			v40 = (v40 - 1)
+			continue
+		}
+		break
+	}
+	var n72 int = (v40 - v10)
+	v72 := make([]byte, n72)
+	for v73 := 0; v73 < n72; v73++ {
+		var e72 int
+		e72 = int(v0[int(((uint64(v10) + uint64(v73))))])
+		v72[v73] = byte(e72)
+	}
+	if (utf8.Valid(v72)) {
+		return (string(v72))
+	}
+	v83 := (new(strings.Builder))
+	var v85 int = 0
+	var v84 string
+	for ; ; v85 = (v85 + 1) {
+		if (v85 >= len(v72)) {
+			v91 := (v83.String())
+			v84 = v91
+			break
+		}
+		if (int(v72[v85]) > 0) {
+			v83.WriteString((string(rune(int(v72[v85])))))
+			continue
+		}
+		continue
+	}
+	return v84
+}
+
+func GenNextWebWritten(v0 []byte, v1 int) bool {
+	var v5 int = v1
+	var v4 bool
+	for {
+		if (v5 >= len(v0)) {
+			v4 = true
+			break
+		}
+		if (int(v0[v5]) == 37) {
+			if ((((uint64(v5) + uint64(2))) >= uint64(len(v0)))) {
+				v4 = false
+				break
+			}
+			var v36 bool
+			if (int(GenNextCharsValue(int(v0[(v5 + 1)]))) >= 16) {
+				v36 = true
+			} else {
+				var v46 bool
+				if (int(GenNextCharsValue(int(v0[(v5 + 2)]))) >= 16) {
+					v46 = true
+				} else {
+					var v55 bool
+					if (int(v0[(v5 + 1)]) == 50) {
+						v59 := int(v0[(v5 + 2)])
+						v55 = ((v59 == 69) || (v59 == 101))
+					} else {
+						v55 = false
+					}
+					v46 = v55
+				}
+				v36 = v46
+			}
+			if v36 {
+				v4 = false
+				break
+			}
+			v5 = (v5 + 3)
+			continue
+		}
+		if (GenNextWebPlain(int(v0[v5]))) {
+			v5 = (v5 + 1)
+			continue
+		}
+		v4 = false
+		break
+	}
+	return v4
 }
 

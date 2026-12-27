@@ -5,6 +5,21 @@ let genMain_slot3_0 = 0;
 let genMain_slot4_0 = 0;
 let genMain_slot5_0 = 0;
 
+export function genFrame(v0, v1, v2) {
+	v1.fillStyle = "white";
+	v1.fillRect(0, 0, 320, 240);
+	v1.fillStyle = "teal";
+	v1.fillRect(((10 * v2)), 100, 60, 60);
+	const v21 = (({}));
+	v21.timestamp = (40000 * v2);
+	let v23, v24;
+	try { v23 = new VideoFrame(v0, v21); v24 = null; } catch ($oroE) { v23 = null; v24 = $oroE; }
+	if ((v24 === null)) {
+		return {f0: 0, f1: v23, f2: null};
+	}
+	return {f0: 1, f1: null, f2: v24};
+}
+
 export function genMain() {
 	genMain_slot2_0 = 0;
 	genMain_slot3_0 = 0;
@@ -16,427 +31,306 @@ export function genMain() {
 	} else {
 		v10.width = 320;
 		v10.height = 240;
-		const v17 = (v10.getContext("2d"));
-		if ((v17 === null)) {
+		const v20 = (v10.getContext("2d"));
+		if ((v20 === null)) {
 		} else {
-			const v19 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v17));
-			if ((v19 === null)) {
+			const v24 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v20));
+			if ((v24 === null)) {
 			} else {
-				const v22 = (document.getElementById("vp8"));
-				if ((v22 === null)) {
+				const v30 = (document.getElementById("vp8"));
+				if ((v30 === null)) {
 				} else {
-					const v27 = (({ codec: "vp8", width: 320, height: 240 }));
-					v27.bitrate = 200000;
-					let v30, v31;
-					try { v30 = VideoEncoder.isConfigSupported(v27); v31 = null; } catch ($oroE) { v30 = null; v31 = $oroE; }
-					if ((v31 === null)) {
-						const v33 = (v34) => {
-							const v35 = ((v34.supported ?? null));
-							if (((v35 === null) ? false : ((v35 === true)))) {
-								const v41 = (v42, v43) => {
-									const v44 = (v42.byteLength);
-									const v45 = (genMain_slot2_0);
-									genMain_slot2_0 = ((v45 < 562949953421312) ? (v45 + v44) : v45);
+					const v41 = (({ codec: "vp8", width: 320, height: 240 }));
+					v41.bitrate = 200000;
+					let v44, v45;
+					try { v44 = VideoEncoder.isConfigSupported(v41); v45 = null; } catch ($oroE) { v44 = null; v45 = $oroE; }
+					if ((v45 === null)) {
+						const v49 = (v50) => {
+							const v51 = ((v50.supported ?? null));
+							if (((v51 === null) ? false : ((v51 === true)))) {
+								const v61 = (v62, v63) => {
+									const v64 = (v62.byteLength);
+									const v65 = (genMain_slot2_0);
+									genMain_slot2_0 = ((v65 < 562949953421312) ? (v65 + v64) : v65);
 									return;
 								};
-								const v54 = (v55) => {
-									v22.textContent = "failed";
+								const v74 = (v75) => {
+									v30.textContent = "failed";
 									return;
 								};
-								const v59 = (({ output: v41, error: v54 }));
-								let v60, v61;
-								try { v60 = new VideoEncoder(v59); v61 = null; } catch ($oroE) { v60 = null; v61 = $oroE; }
-								if ((v61 === null)) {
-									const v66 = (({ codec: "vp8", width: 320, height: 240 }));
-									v66.bitrate = 200000;
-									let v69;
-									try { v60.configure(v66); v69 = null; } catch ($oroE) { v69 = $oroE; }
-									let v71;
-									if ((v69 === null)) {
-										let v74 = 0;
-										let v73;
-										for (;; v74 = (v74 + 1)) {
-											if ((v74 >= 25)) {
-												v73 = 0;
-												break;
-											}
-											v19.fillStyle = "white";
-											v19.fillRect(0, 0, 320, 240);
-											v19.fillStyle = "teal";
-											v19.fillRect(((10 * v74)), 100, 60, 60);
-											const v98 = (({}));
-											v98.timestamp = (40000 * v74);
-											let v100, v101;
-											try { v100 = new VideoFrame(v10, v98); v101 = null; } catch ($oroE) { v100 = null; v101 = $oroE; }
-											let v103;
-											let v104;
-											if ((v101 === null)) {
-												v103 = v100;
-												v104 = false;
-											} else {
-												v103 = null;
-												v104 = true;
-											}
-											if (v104) {
-												v73 = 1;
-												break;
-											}
-											let v109;
-											try { v60.encode(v103); v109 = null; } catch ($oroE) { v109 = $oroE; }
-											const v110 = (v109 === null);
-											v103.close();
-											if ((!v110)) {
-												v73 = 1;
-												break;
-											}
-											continue;
-										}
-										v71 = v73;
+								const v81 = (({ output: v61, error: v74 }));
+								let v82, v83;
+								try { v82 = new VideoEncoder(v81); v83 = null; } catch ($oroE) { v82 = null; v83 = $oroE; }
+								if ((v83 === null)) {
+									const v94 = (({ codec: "vp8", width: 320, height: 240 }));
+									v94.bitrate = 200000;
+									let v97;
+									try { v82.configure(v94); v97 = null; } catch ($oroE) { v97 = $oroE; }
+									let v99;
+									if ((v97 === null)) {
+										const {f0: v101, f1: v102} = genWrite(v82, v10, v24);
+										v99 = v101;
 									} else {
-										v71 = 1;
+										v99 = 1;
 									}
-									if ((v71 === 1)) {
-										v22.textContent = "failed";
+									if ((v99 === 1)) {
+										v30.textContent = "failed";
 									} else {
-										const v125 = (v60.flush());
-										const v126 = (v127) => {
-											const v128 = (genMain_slot2_0);
-											v22.textContent = (String(v128));
-											let v131;
-											try { v60.close(); v131 = null; } catch ($oroE) { v131 = $oroE; }
+										const v113 = (v82.flush());
+										const v114 = (v115) => {
+											const v116 = (genMain_slot2_0);
+											v30.textContent = (String(v116));
+											let v119;
+											try { v82.close(); v119 = null; } catch ($oroE) { v119 = $oroE; }
 											return;
 										};
-										v125.then(v126);
+										v113.then(v114);
 									}
 								} else {
-									v22.textContent = "not here";
+									v30.textContent = "not here";
 								}
 							} else {
-								v22.textContent = "not here";
+								v30.textContent = "not here";
 							}
 							return;
 						};
-						const v139 = (v140) => {
-							v22.textContent = "no such codec";
+						const v133 = (v134) => {
+							v30.textContent = "no such codec";
 							return;
 						};
-						v30.then(v33, v139);
+						v44.then(v49, v133);
 					} else {
-						v22.textContent = "not over plain http";
+						v30.textContent = "not over plain http";
 					}
 				}
-				const v148 = (document.getElementById("vp9"));
-				if ((v148 === null)) {
+				const v149 = (document.getElementById("vp9"));
+				if ((v149 === null)) {
 				} else {
-					const v153 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
-					v153.bitrate = 200000;
-					let v156, v157;
-					try { v156 = VideoEncoder.isConfigSupported(v153); v157 = null; } catch ($oroE) { v156 = null; v157 = $oroE; }
-					if ((v157 === null)) {
-						const v159 = (v160) => {
-							const v161 = ((v160.supported ?? null));
-							if (((v161 === null) ? false : ((v161 === true)))) {
-								const v167 = (v168, v169) => {
-									const v170 = (v168.byteLength);
-									const v171 = (genMain_slot3_0);
-									genMain_slot3_0 = ((v171 < 562949953421312) ? (v171 + v170) : v171);
+					const v160 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
+					v160.bitrate = 200000;
+					let v163, v164;
+					try { v163 = VideoEncoder.isConfigSupported(v160); v164 = null; } catch ($oroE) { v163 = null; v164 = $oroE; }
+					if ((v164 === null)) {
+						const v168 = (v169) => {
+							const v170 = ((v169.supported ?? null));
+							if (((v170 === null) ? false : ((v170 === true)))) {
+								const v180 = (v181, v182) => {
+									const v183 = (v181.byteLength);
+									const v184 = (genMain_slot3_0);
+									genMain_slot3_0 = ((v184 < 562949953421312) ? (v184 + v183) : v184);
 									return;
 								};
-								const v180 = (v181) => {
-									v148.textContent = "failed";
+								const v193 = (v194) => {
+									v149.textContent = "failed";
 									return;
 								};
-								const v185 = (({ output: v167, error: v180 }));
-								let v186, v187;
-								try { v186 = new VideoEncoder(v185); v187 = null; } catch ($oroE) { v186 = null; v187 = $oroE; }
-								if ((v187 === null)) {
-									const v192 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
-									v192.bitrate = 200000;
-									let v195;
-									try { v186.configure(v192); v195 = null; } catch ($oroE) { v195 = $oroE; }
-									let v197;
-									if ((v195 === null)) {
-										let v200 = 0;
-										let v199;
-										for (;; v200 = (v200 + 1)) {
-											if ((v200 >= 25)) {
-												v199 = 0;
-												break;
-											}
-											v19.fillStyle = "white";
-											v19.fillRect(0, 0, 320, 240);
-											v19.fillStyle = "teal";
-											v19.fillRect(((10 * v200)), 100, 60, 60);
-											const v224 = (({}));
-											v224.timestamp = (40000 * v200);
-											let v226, v227;
-											try { v226 = new VideoFrame(v10, v224); v227 = null; } catch ($oroE) { v226 = null; v227 = $oroE; }
-											let v229;
-											let v230;
-											if ((v227 === null)) {
-												v229 = v226;
-												v230 = false;
-											} else {
-												v229 = null;
-												v230 = true;
-											}
-											if (v230) {
-												v199 = 1;
-												break;
-											}
-											let v235;
-											try { v186.encode(v229); v235 = null; } catch ($oroE) { v235 = $oroE; }
-											const v236 = (v235 === null);
-											v229.close();
-											if ((!v236)) {
-												v199 = 1;
-												break;
-											}
-											continue;
-										}
-										v197 = v199;
+								const v200 = (({ output: v180, error: v193 }));
+								let v201, v202;
+								try { v201 = new VideoEncoder(v200); v202 = null; } catch ($oroE) { v201 = null; v202 = $oroE; }
+								if ((v202 === null)) {
+									const v213 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
+									v213.bitrate = 200000;
+									let v216;
+									try { v201.configure(v213); v216 = null; } catch ($oroE) { v216 = $oroE; }
+									let v218;
+									if ((v216 === null)) {
+										const {f0: v220, f1: v221} = genWrite(v201, v10, v24);
+										v218 = v220;
 									} else {
-										v197 = 1;
+										v218 = 1;
 									}
-									if ((v197 === 1)) {
-										v148.textContent = "failed";
+									if ((v218 === 1)) {
+										v149.textContent = "failed";
 									} else {
-										const v251 = (v186.flush());
-										const v252 = (v253) => {
-											const v254 = (genMain_slot3_0);
-											v148.textContent = (String(v254));
-											let v257;
-											try { v186.close(); v257 = null; } catch ($oroE) { v257 = $oroE; }
+										const v232 = (v201.flush());
+										const v233 = (v234) => {
+											const v235 = (genMain_slot3_0);
+											v149.textContent = (String(v235));
+											let v238;
+											try { v201.close(); v238 = null; } catch ($oroE) { v238 = $oroE; }
 											return;
 										};
-										v251.then(v252);
+										v232.then(v233);
 									}
 								} else {
-									v148.textContent = "not here";
+									v149.textContent = "not here";
 								}
 							} else {
-								v148.textContent = "not here";
+								v149.textContent = "not here";
 							}
 							return;
 						};
-						const v265 = (v266) => {
-							v148.textContent = "no such codec";
+						const v252 = (v253) => {
+							v149.textContent = "no such codec";
 							return;
 						};
-						v156.then(v159, v265);
+						v163.then(v168, v252);
 					} else {
-						v148.textContent = "not over plain http";
+						v149.textContent = "not over plain http";
 					}
 				}
-				const v274 = (document.getElementById("av1"));
-				if ((v274 === null)) {
+				const v268 = (document.getElementById("av1"));
+				if ((v268 === null)) {
 				} else {
 					const v279 = (({ codec: "av01.0.04M.08", width: 320, height: 240 }));
 					v279.bitrate = 200000;
 					let v282, v283;
 					try { v282 = VideoEncoder.isConfigSupported(v279); v283 = null; } catch ($oroE) { v282 = null; v283 = $oroE; }
 					if ((v283 === null)) {
-						const v285 = (v286) => {
-							const v287 = ((v286.supported ?? null));
-							if (((v287 === null) ? false : ((v287 === true)))) {
-								const v293 = (v294, v295) => {
-									const v296 = (v294.byteLength);
-									const v297 = (genMain_slot4_0);
-									genMain_slot4_0 = ((v297 < 562949953421312) ? (v297 + v296) : v297);
+						const v287 = (v288) => {
+							const v289 = ((v288.supported ?? null));
+							if (((v289 === null) ? false : ((v289 === true)))) {
+								const v299 = (v300, v301) => {
+									const v302 = (v300.byteLength);
+									const v303 = (genMain_slot4_0);
+									genMain_slot4_0 = ((v303 < 562949953421312) ? (v303 + v302) : v303);
 									return;
 								};
-								const v306 = (v307) => {
-									v274.textContent = "failed";
+								const v312 = (v313) => {
+									v268.textContent = "failed";
 									return;
 								};
-								const v311 = (({ output: v293, error: v306 }));
-								let v312, v313;
-								try { v312 = new VideoEncoder(v311); v313 = null; } catch ($oroE) { v312 = null; v313 = $oroE; }
-								if ((v313 === null)) {
-									const v318 = (({ codec: "av01.0.04M.08", width: 320, height: 240 }));
-									v318.bitrate = 200000;
-									let v321;
-									try { v312.configure(v318); v321 = null; } catch ($oroE) { v321 = $oroE; }
-									let v323;
-									if ((v321 === null)) {
-										let v326 = 0;
-										let v325;
-										for (;; v326 = (v326 + 1)) {
-											if ((v326 >= 25)) {
-												v325 = 0;
-												break;
-											}
-											v19.fillStyle = "white";
-											v19.fillRect(0, 0, 320, 240);
-											v19.fillStyle = "teal";
-											v19.fillRect(((10 * v326)), 100, 60, 60);
-											const v350 = (({}));
-											v350.timestamp = (40000 * v326);
-											let v352, v353;
-											try { v352 = new VideoFrame(v10, v350); v353 = null; } catch ($oroE) { v352 = null; v353 = $oroE; }
-											let v355;
-											let v356;
-											if ((v353 === null)) {
-												v355 = v352;
-												v356 = false;
-											} else {
-												v355 = null;
-												v356 = true;
-											}
-											if (v356) {
-												v325 = 1;
-												break;
-											}
-											let v361;
-											try { v312.encode(v355); v361 = null; } catch ($oroE) { v361 = $oroE; }
-											const v362 = (v361 === null);
-											v355.close();
-											if ((!v362)) {
-												v325 = 1;
-												break;
-											}
-											continue;
-										}
-										v323 = v325;
+								const v319 = (({ output: v299, error: v312 }));
+								let v320, v321;
+								try { v320 = new VideoEncoder(v319); v321 = null; } catch ($oroE) { v320 = null; v321 = $oroE; }
+								if ((v321 === null)) {
+									const v332 = (({ codec: "av01.0.04M.08", width: 320, height: 240 }));
+									v332.bitrate = 200000;
+									let v335;
+									try { v320.configure(v332); v335 = null; } catch ($oroE) { v335 = $oroE; }
+									let v337;
+									if ((v335 === null)) {
+										const {f0: v339, f1: v340} = genWrite(v320, v10, v24);
+										v337 = v339;
 									} else {
-										v323 = 1;
+										v337 = 1;
 									}
-									if ((v323 === 1)) {
-										v274.textContent = "failed";
+									if ((v337 === 1)) {
+										v268.textContent = "failed";
 									} else {
-										const v377 = (v312.flush());
-										const v378 = (v379) => {
-											const v380 = (genMain_slot4_0);
-											v274.textContent = (String(v380));
-											let v383;
-											try { v312.close(); v383 = null; } catch ($oroE) { v383 = $oroE; }
+										const v351 = (v320.flush());
+										const v352 = (v353) => {
+											const v354 = (genMain_slot4_0);
+											v268.textContent = (String(v354));
+											let v357;
+											try { v320.close(); v357 = null; } catch ($oroE) { v357 = $oroE; }
 											return;
 										};
-										v377.then(v378);
+										v351.then(v352);
 									}
 								} else {
-									v274.textContent = "not here";
+									v268.textContent = "not here";
 								}
 							} else {
-								v274.textContent = "not here";
+								v268.textContent = "not here";
 							}
 							return;
 						};
-						const v391 = (v392) => {
-							v274.textContent = "no such codec";
+						const v371 = (v372) => {
+							v268.textContent = "no such codec";
 							return;
 						};
-						v282.then(v285, v391);
+						v282.then(v287, v371);
 					} else {
-						v274.textContent = "not over plain http";
+						v268.textContent = "not over plain http";
 					}
 				}
-				const v400 = (document.getElementById("theora"));
-				if ((v400 === null)) {
+				const v387 = (document.getElementById("theora"));
+				if ((v387 === null)) {
 				} else {
-					const v405 = (({ codec: "theora", width: 320, height: 240 }));
-					v405.bitrate = 200000;
-					let v408, v409;
-					try { v408 = VideoEncoder.isConfigSupported(v405); v409 = null; } catch ($oroE) { v408 = null; v409 = $oroE; }
-					if ((v409 === null)) {
-						const v411 = (v412) => {
-							const v413 = ((v412.supported ?? null));
-							if (((v413 === null) ? false : ((v413 === true)))) {
-								const v419 = (v420, v421) => {
-									const v422 = (v420.byteLength);
-									const v423 = (genMain_slot5_0);
-									genMain_slot5_0 = ((v423 < 562949953421312) ? (v423 + v422) : v423);
+					const v398 = (({ codec: "theora", width: 320, height: 240 }));
+					v398.bitrate = 200000;
+					let v401, v402;
+					try { v401 = VideoEncoder.isConfigSupported(v398); v402 = null; } catch ($oroE) { v401 = null; v402 = $oroE; }
+					if ((v402 === null)) {
+						const v406 = (v407) => {
+							const v408 = ((v407.supported ?? null));
+							if (((v408 === null) ? false : ((v408 === true)))) {
+								const v418 = (v419, v420) => {
+									const v421 = (v419.byteLength);
+									const v422 = (genMain_slot5_0);
+									genMain_slot5_0 = ((v422 < 562949953421312) ? (v422 + v421) : v422);
 									return;
 								};
-								const v432 = (v433) => {
-									v400.textContent = "failed";
+								const v431 = (v432) => {
+									v387.textContent = "failed";
 									return;
 								};
-								const v437 = (({ output: v419, error: v432 }));
-								let v438, v439;
-								try { v438 = new VideoEncoder(v437); v439 = null; } catch ($oroE) { v438 = null; v439 = $oroE; }
-								if ((v439 === null)) {
-									const v444 = (({ codec: "theora", width: 320, height: 240 }));
-									v444.bitrate = 200000;
-									let v447;
-									try { v438.configure(v444); v447 = null; } catch ($oroE) { v447 = $oroE; }
-									let v449;
-									if ((v447 === null)) {
-										let v452 = 0;
-										let v451;
-										for (;; v452 = (v452 + 1)) {
-											if ((v452 >= 25)) {
-												v451 = 0;
-												break;
-											}
-											v19.fillStyle = "white";
-											v19.fillRect(0, 0, 320, 240);
-											v19.fillStyle = "teal";
-											v19.fillRect(((10 * v452)), 100, 60, 60);
-											const v476 = (({}));
-											v476.timestamp = (40000 * v452);
-											let v478, v479;
-											try { v478 = new VideoFrame(v10, v476); v479 = null; } catch ($oroE) { v478 = null; v479 = $oroE; }
-											let v481;
-											let v482;
-											if ((v479 === null)) {
-												v481 = v478;
-												v482 = false;
-											} else {
-												v481 = null;
-												v482 = true;
-											}
-											if (v482) {
-												v451 = 1;
-												break;
-											}
-											let v487;
-											try { v438.encode(v481); v487 = null; } catch ($oroE) { v487 = $oroE; }
-											const v488 = (v487 === null);
-											v481.close();
-											if ((!v488)) {
-												v451 = 1;
-												break;
-											}
-											continue;
-										}
-										v449 = v451;
+								const v438 = (({ output: v418, error: v431 }));
+								let v439, v440;
+								try { v439 = new VideoEncoder(v438); v440 = null; } catch ($oroE) { v439 = null; v440 = $oroE; }
+								if ((v440 === null)) {
+									const v451 = (({ codec: "theora", width: 320, height: 240 }));
+									v451.bitrate = 200000;
+									let v454;
+									try { v439.configure(v451); v454 = null; } catch ($oroE) { v454 = $oroE; }
+									let v456;
+									if ((v454 === null)) {
+										const {f0: v458, f1: v459} = genWrite(v439, v10, v24);
+										v456 = v458;
 									} else {
-										v449 = 1;
+										v456 = 1;
 									}
-									if ((v449 === 1)) {
-										v400.textContent = "failed";
+									if ((v456 === 1)) {
+										v387.textContent = "failed";
 									} else {
-										const v503 = (v438.flush());
-										const v504 = (v505) => {
-											const v506 = (genMain_slot5_0);
-											v400.textContent = (String(v506));
-											let v509;
-											try { v438.close(); v509 = null; } catch ($oroE) { v509 = $oroE; }
+										const v470 = (v439.flush());
+										const v471 = (v472) => {
+											const v473 = (genMain_slot5_0);
+											v387.textContent = (String(v473));
+											let v476;
+											try { v439.close(); v476 = null; } catch ($oroE) { v476 = $oroE; }
 											return;
 										};
-										v503.then(v504);
+										v470.then(v471);
 									}
 								} else {
-									v400.textContent = "not here";
+									v387.textContent = "not here";
 								}
 							} else {
-								v400.textContent = "not here";
+								v387.textContent = "not here";
 							}
 							return;
 						};
-						const v517 = (v518) => {
-							v400.textContent = "no such codec";
+						const v490 = (v491) => {
+							v387.textContent = "no such codec";
 							return;
 						};
-						v408.then(v411, v517);
+						v401.then(v406, v490);
 					} else {
-						v400.textContent = "not over plain http";
+						v387.textContent = "not over plain http";
 					}
 				}
 			}
 		}
 	}
 	return;
+}
+
+export function genWrite(v0, v1, v2) {
+	let v6 = 0;
+	for (;; v6 = (v6 + 1)) {
+		if ((v6 >= 25)) {
+			return {f0: 0, f1: null};
+		}
+		const {f0: v13, f1: v14, f2: v15} = genFrame(v1, v2, v6);
+		if ((v13 === 1)) {
+			return {f0: 1, f1: v15};
+		}
+		let v21;
+		try { v0.encode(v14); v21 = null; } catch ($oroE) { v21 = $oroE; }
+		const v22 = (v21 === null);
+		let v23;
+		if (v22) {
+			v23 = null;
+		} else {
+			v23 = v21;
+		}
+		v14.close();
+		if ((!v22)) {
+			return {f0: 1, f1: v23};
+		}
+		continue;
+	}
 }
 

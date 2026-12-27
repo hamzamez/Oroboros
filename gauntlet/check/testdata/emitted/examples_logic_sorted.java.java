@@ -4,7 +4,7 @@ public final class examples_logic_sorted.java {
     private static final byte[] orotbl2931da12104936e9_byte__ = new byte[]{(byte) 49, (byte) 10};
     private static final byte[] orotbl9387462c726b83ed_byte__ = new byte[]{(byte) 56, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl2931da12104936e9_byte__;
 		v0.write(v1, 0, 2);
@@ -13,7 +13,7 @@ public final class examples_logic_sorted.java {
 		final byte[] v7 = orotbl9387462c726b83ed_byte__;
 		v6.write(v7, 0, 2);
 		v6.flush();
-		return 8;
+		return;
 	}
 
 }

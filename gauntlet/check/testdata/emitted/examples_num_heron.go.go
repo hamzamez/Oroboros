@@ -5,76 +5,76 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
+	var v10 int = 0
 	var v11 int = 0
 	var v12 int = 0
 	var v13 int = 0
-	var v14 int = 0
-	for ; ; v11 = (v11 + 1) {
-		if (v11 < 100) {
-			v19 := (v11 + 1)
-			var v23 int = 0
-			v24 := (float64(v19))
-			for ; ; v23 = (v23 + 1) {
-				if (v23 < 12) {
-					v32 := ((v24 + ((float64(v19)) / v24)) / 2.0)
-					var v36 float64
-					if (v32 < 0.5) {
-						v36 = 0.5
+	for ; ; v10 = (v10 + 1) {
+		if (v10 < 100) {
+			v18 := (v10 + 1)
+			var v22 int = 0
+			v23 := (float64(v18))
+			for ; ; v22 = (v22 + 1) {
+				if (v22 < 12) {
+					v31 := ((v23 + ((float64(v18)) / v23)) / 2.0)
+					var v35 float64
+					if (v31 < 0.5) {
+						v35 = 0.5
 					} else {
-						var v41 float64
-						if (v32 > 128.0) {
-							v41 = 128.0
+						var v40 float64
+						if (v31 > 128.0) {
+							v40 = 128.0
 						} else {
-							v41 = v32
+							v40 = v31
 						}
-						v36 = v41
+						v35 = v40
 					}
-					v24 = v36
+					v23 = v35
 					continue
 				}
 				break
 			}
-			v49 := (v11 + 1)
-			v52 := ((float64(v24 * v24)) - (float64(v49)))
-			v55 := (float64((float64(v49)) * 8.881784197001252e-16))
-			var v66 int
-			if ((v52 <= v55) && (v52 >= (0.0 - v55))) {
-				v66 = (v12 + 1)
+			v48 := (v10 + 1)
+			v51 := ((float64(v23 * v23)) - (float64(v48)))
+			v54 := (float64((float64(v48)) * 8.881784197001252e-16))
+			var v65 int
+			if ((v51 <= v54) && (v51 >= (0.0 - v54))) {
+				v65 = (v11 + 1)
 			} else {
-				v66 = v12
+				v65 = v11
 			}
-			var v76 bool
-			if ((float64(v24 * v24)) == (float64((v11 + 1)))) {
-				v81 := ((float64(v24 * v24)) - (float64((v11 + 1))))
-				v84 := (float64(0))
-				v76 = ((v81 <= v84) && (v81 >= (0.0 - v84)))
+			var v75 bool
+			if ((float64(v23 * v23)) == (float64((v10 + 1)))) {
+				v80 := ((float64(v23 * v23)) - (float64((v10 + 1))))
+				v83 := (float64(0))
+				v75 = ((v80 <= v83) && (v80 >= (0.0 - v83)))
 			} else {
-				v76 = false
+				v75 = false
 			}
-			var v96 int
-			if v76 {
-				v96 = (v13 + 1)
+			var v95 int
+			if v75 {
+				v95 = (v12 + 1)
 			} else {
-				v96 = v13
+				v95 = v12
 			}
-			v100 := (v11 + 1)
-			v103 := ((float64(v24 * v24)) - (float64(v100)))
-			v106 := (float64((float64(v100)) * 8.673617379884035e-19))
-			var v117 int
-			if ((v103 <= v106) && (v103 >= (0.0 - v106))) {
-				v117 = (v14 + 1)
+			v99 := (v10 + 1)
+			v102 := ((float64(v23 * v23)) - (float64(v99)))
+			v105 := (float64((float64(v99)) * 8.673617379884035e-19))
+			var v116 int
+			if ((v102 <= v105) && (v102 >= (0.0 - v105))) {
+				v116 = (v13 + 1)
 			} else {
-				v117 = v14
+				v116 = v13
 			}
-			v12, v13, v14 = v66, v96, v117
+			v11, v12, v13 = v65, v95, v116
 			continue
 		}
+		fmt.Println((strconv.Itoa(v11)))
 		fmt.Println((strconv.Itoa(v12)))
 		fmt.Println((strconv.Itoa(v13)))
-		fmt.Println((strconv.Itoa(v14)))
 		break
 	}
-	return v14
+	return 
 }
 

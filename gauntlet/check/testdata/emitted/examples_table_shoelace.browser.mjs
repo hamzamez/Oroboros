@@ -4,6 +4,6 @@ export function genMain() {
 	console.log("12");
 	console.log("50");
 	console.log("-50");
-	return -50;
+	return;
 }
 

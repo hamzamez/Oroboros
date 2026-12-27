@@ -59,8 +59,8 @@ export function genMain() {
 				if ((v59 === 0)) {
 					throw new Error("nothing can happen: every process waits for a message, and none is on its way");
 				}
-				v41.length = 0;
-				v43.length = 0;
+				for (let $n = v41.length - 0; $n > 0; $n--) v41.pop();
+				for (let $n = v43.length - 0; $n > 0; $n--) v43.pop();
 				v45 = 0;
 				const u1 = v41;
 				v41 = v42;
@@ -71,7 +71,7 @@ export function genMain() {
 				continue;
 			}
 			const v65 = (v41[v56]);
-			const v67 = (((v65 % 67108864) + 0));
+			const v67 = (v65 & 67108863);
 			const v69 = (v67 * 12 + 0);
 			const v70 = (v1[v69]);
 			if ((v70 === v65)) {
@@ -99,7 +99,7 @@ export function genMain() {
 						} else {
 							const v99 = (v80 - 1);
 							const v100 = (v7[v99]);
-							v7.length = v99;
+							for (let $n = v7.length - v99; $n > 0; $n--) v7.pop();
 							v82 = v100;
 						}
 						const v103 = (v82 * 12 + 0);
@@ -152,7 +152,7 @@ export function genMain() {
 							} else {
 								const v198 = (v179 - 1);
 								const v199 = (v7[v198]);
-								v7.length = v198;
+								for (let $n = v7.length - v198; $n > 0; $n--) v7.pop();
 								v181 = v199;
 							}
 							const v202 = (v181 * 12 + 0);
@@ -164,7 +164,7 @@ export function genMain() {
 							v42.push(0);
 							v42.push(0);
 							v44.push(null);
-							const v229 = ((((v203 % 67108864) + 0)) * 12 + 0);
+							const v229 = ((v203 & 67108863) * 12 + 0);
 							const v230 = (v1[v229]);
 							if ((v230 === v203)) {
 								const v233 = (v229 + 4);
@@ -511,7 +511,7 @@ export function genMain() {
 										v1[v609] = 0;
 									} else {
 										const v631 = (v8[((v615 - 1) * 4 + 0)]);
-										const v636 = (v1[((((v631 % 67108864) + 0)) * 12 + 0)]);
+										const v636 = (v1[((v631 & 67108863) * 12 + 0)]);
 										if ((v636 === v631)) {
 											v1[v609] = v615;
 										} else {
@@ -730,7 +730,7 @@ export function genMain() {
 					} else {
 						const v897 = (v878 - 1);
 						const v898 = (v7[v897]);
-						v7.length = v897;
+						for (let $n = v7.length - v897; $n > 0; $n--) v7.pop();
 						v880 = v898;
 					}
 					const v901 = (v880 * 12 + 0);
@@ -742,7 +742,7 @@ export function genMain() {
 					v42.push(0);
 					v42.push(0);
 					v44.push(null);
-					const v928 = ((((v902 % 67108864) + 0)) * 12 + 0);
+					const v928 = ((v902 & 67108863) * 12 + 0);
 					const v929 = (v1[v928]);
 					if ((v929 === v902)) {
 						const v932 = (v928 + 4);
@@ -1089,7 +1089,7 @@ export function genMain() {
 								v1[v1308] = 0;
 							} else {
 								const v1330 = (v8[((v1314 - 1) * 4 + 0)]);
-								const v1335 = (v1[((((v1330 % 67108864) + 0)) * 12 + 0)]);
+								const v1335 = (v1[((v1330 & 67108863) * 12 + 0)]);
 								if ((v1335 === v1330)) {
 									v1[v1308] = v1314;
 								} else {
@@ -1314,7 +1314,7 @@ export function genMain() {
 				v42.push(v53);
 				v42.push(((v51 <= v48) ? (v48 - v51) : 0));
 				v44.push(null);
-				const v1673 = (((v46 % 67108864) + 0));
+				const v1673 = (v46 & 67108863);
 				const v1675 = (v1673 * 12 + 0);
 				const v1678 = (v1[(v1675 + 4)]);
 				let v1679 = v1678;
@@ -1354,7 +1354,7 @@ export function genMain() {
 				v47 = 0;
 				continue;
 			}
-			const v1733 = ((((v46 % 67108864) + 0)) * 12 + 0);
+			const v1733 = ((v46 & 67108863) * 12 + 0);
 			v1[(v1733 + 6)] = v48;
 			v1[(v1733 + 7)] = v49;
 			v1[(v1733 + 8)] = v50;
@@ -1371,7 +1371,7 @@ export function genMain() {
 		v42.push(v46);
 		v42.push(0);
 		v44.push(null);
-		const v1771 = ((((v46 % 67108864) + 0)) * 12 + 0);
+		const v1771 = ((v46 & 67108863) * 12 + 0);
 		v1[(v1771 + 6)] = v48;
 		v1[(v1771 + 1)] = 8;
 		v45 = (v45 + 1);

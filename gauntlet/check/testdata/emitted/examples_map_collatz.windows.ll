@@ -13,7 +13,7 @@ declare void @llvm.trap()
 declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define range(i64 -1, 1001) i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %.s3 = alloca i64
   %.s9 = alloca i1
@@ -958,15 +958,9 @@ entry:
   br label %.join504
 .join504:
   %v665 = load i64, ptr %.s505
-  %v669 = call i64 @"io.print_int#kept"(i64 %v665)
-  %v670 = call i64 @"io.print_int#kept"(i64 %v219)
-  ret i64 %v670
-}
-
-define internal range(i64 -1, 1001) i64 @"io.print_int#kept"(i64 range(i64 -1, 1001) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
+  %v669 = call i1 @"win/print.print_int#kept"(i64 %v665)
+  %v670 = call i1 @"win/print.print_int#kept"(i64 %v219)
+  ret void
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

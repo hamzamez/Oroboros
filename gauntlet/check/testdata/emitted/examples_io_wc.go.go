@@ -56,7 +56,7 @@ func oroGentext(s string) string {
 }
 
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	var n2 int = v1
@@ -68,33 +68,33 @@ func GenMain() int {
 	}
 	if (len(v2) < 2) {
 		fmt.Println("usage: wc FILE")
-		return 0
-	}
-	v17, v18 := os.ReadFile(v2[1])
-	if (v18 == nil) {
-		if (len(v17) >= 16777216) {
-			fmt.Println("wc: file is larger than this tool accepts")
-			return 0
-		}
-		var v35 int = 0
-		var v36 int = 0
-		for ; ; v35 = (v35 + 1) {
-			if (v35 >= len(v17)) {
-				fmt.Println((strconv.Itoa(v36)))
-				break
-			}
-			var v51 int
-			if (int(v17[v35]) == 10) {
-				v51 = (v36 + 1)
+	} else {
+		v16, v17 := os.ReadFile(v2[1])
+		if (v17 == nil) {
+			if (len(v16) >= 16777216) {
+				fmt.Println("wc: file is larger than this tool accepts")
 			} else {
-				v51 = v36
+				var v32 int = 0
+				var v33 int = 0
+				for ; ; v32 = (v32 + 1) {
+					if (v32 >= len(v16)) {
+						fmt.Println((strconv.Itoa(v33)))
+						break
+					}
+					var v48 int
+					if (int(v16[v32]) == 10) {
+						v48 = (v33 + 1)
+					} else {
+						v48 = v33
+					}
+					v33 = v48
+					continue
+				}
 			}
-			v36 = v51
-			continue
+		} else {
+			fmt.Println("wc: cannot read that file")
 		}
-		return v36
 	}
-	fmt.Println("wc: cannot read that file")
-	return 0
+	return 
 }
 

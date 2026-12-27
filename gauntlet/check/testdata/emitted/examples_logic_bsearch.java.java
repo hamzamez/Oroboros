@@ -6,7 +6,7 @@ public final class examples_logic_bsearch.java {
     private static final byte[] orotbl9215c350df276456_byte__ = new byte[]{(byte) 45, (byte) 49, (byte) 10};
     private static final byte[] orotbl9b8fb03ef27930f6_byte__ = new byte[]{(byte) 53, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl58d2a85893c6e980_byte__;
 		v0.write(v1, 0, 2);
@@ -23,7 +23,7 @@ public final class examples_logic_bsearch.java {
 		final byte[] v19 = orotbl9215c350df276456_byte__;
 		v18.write(v19, 0, 3);
 		v18.flush();
-		return -1;
+		return;
 	}
 
 }

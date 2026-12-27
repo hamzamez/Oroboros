@@ -5,7 +5,7 @@ public final class examples_logic_midpoint.java {
     private static final byte[] orotbl58d2a85893c6e980_byte__ = new byte[]{(byte) 51, (byte) 10};
     private static final byte[] orotbl9b8fb03ef27930f6_byte__ = new byte[]{(byte) 53, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl9b8fb03ef27930f6_byte__;
 		v0.write(v1, 0, 2);
@@ -18,7 +18,7 @@ public final class examples_logic_midpoint.java {
 		final byte[] v13 = orotbl29416fe32c80b900_byte__;
 		v12.write(v13, 0, 20);
 		v12.flush();
-		return 3458764513820540928L;
+		return;
 	}
 
 }

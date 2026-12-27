@@ -3,12 +3,12 @@
 public final class examples_logic_horner.java {
     private static final byte[] orotble9a1da4b5d1c5f39_byte__ = new byte[]{(byte) 49, (byte) 50, (byte) 49, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotble9a1da4b5d1c5f39_byte__;
 		v0.write(v1, 0, 4);
 		v0.flush();
-		return 121;
+		return;
 	}
 
 	public static java.math.BigInteger genValue(byte[] v0, int v1) {

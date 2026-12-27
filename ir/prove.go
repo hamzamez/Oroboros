@@ -276,7 +276,7 @@ func (x *prover) rep(v V) V {
 					if w == v {
 						break
 					}
-					if x.isBefore(before, w) && x.tableText(w) == text {
+					if (x.isBefore(before, w) || x.ofConstants(v)) && x.tableText(w) == text {
 						x.tables[v] = w
 						break
 					}

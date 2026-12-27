@@ -1122,6 +1122,17 @@ func stride(l presburger.Lin) (m, res int64) {
 	return m, new(big.Int).Mod(presburger.KOf(l), big.NewInt(m)).Int64()
 }
 
+// ofConstants says t is a table of constants, WHICH HAS NO PLACE: made in a rule's body, once for each index, it is one table for all of them, and the same as any other of those constants. A table written out in
+// the program is staged where it is read, so a rule over it, `array { t[k] : … }`, makes it in its body, and what stands there at one index was asked of nobody: a sum over a table written out was refused and
+// over the same table given to a function proven.
+func (x *prover) ofConstants(t V) bool {
+	s := x.def[t]
+	return s != nil && !PlantConstantsHaveAPlace && x.constants(s) != ""
+}
+
+// PlantConstantsHaveAPlace takes a table of constants made in a rule's body for one that may differ at each index, as before (TestAFoldOfATableWrittenOut).
+var PlantConstantsHaveAPlace bool
+
 // instance is a term of a region of one index, at another: its own index and the reads at it; false where it is of more.
 func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presburger.Lin, bool) {
 	out := presburger.ConstBig(presburger.KOf(l))
@@ -1135,7 +1146,7 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 		switch r := x.reads[v]; {
 		case v == p:
 			out = out.Plus(i, k)
-		case r != nil && !in[x.home[r.t]]:
+		case r != nil && (!in[x.home[r.t]] || x.ofConstants(r.t)):
 			j, ok := x.instance(r.i, b, i)
 			if !ok {
 				return l, false

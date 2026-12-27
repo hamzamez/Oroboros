@@ -109,6 +109,74 @@ func readTaken(t *testing.T, body string) *Func {
 	return p.Funcs[0]
 }
 
+// THE CHOICES OF A ROUND ARE FORGOTTEN FIRST, where the loop holds what was given and ends it after: k cells written in the round, all read by what says whether another comes, are not 2^k states.
+func TestALoopsChoicesAreForgottenFirst(t *testing.T) {
+	planted.Beside(t)
+	tg := llvmTarget(t)
+	states := func(k int) int {
+		var b strings.Builder
+		b.WriteString(takenGives)
+		n := 3 + k + 1
+		b.WriteString("(val (%3 (int 1 1)) (const 1))\n(val")
+		for i := range k {
+			fmt.Fprintf(&b, " (%%%d (int 1 2))", n+i)
+		}
+		res := n
+		n += k
+		b.WriteString(" (loop (init")
+		for range k {
+			b.WriteString(" %3")
+		}
+		b.WriteString(") (region (params")
+		at := n
+		for i := range k {
+			fmt.Fprintf(&b, " (%%%d (int 1 2))", at+i)
+		}
+		n += k
+		b.WriteString(")")
+		next := make([]int, k)
+		for i := range k {
+			fmt.Fprintf(&b, `(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))(val (%%%d (int 1 2)) (if %%%d (region (val (%%%d (int 2 2)) (const 2))(yield %%%d)) (region (yield %%%d))))`+"\n",
+				n, n+1, n+2, n, n+1, n+3, n+2, n+4, n+4, at+i)
+			next[i] = n + 3
+			n += 5
+		}
+		sum := next[0]
+		for i := 1; i < k; i++ {
+			fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(val (%%%d (int 1 2)) (if %%%d (region (yield %%%d)) (region (yield %%%d))))", n, next[i], n+1, n, sum, next[i])
+			sum = n + 1
+			n += 2
+		}
+		fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(branch %%%d (region (continue", n, sum, n)
+		for _, v := range next {
+			fmt.Fprintf(&b, " %%%d", v)
+		}
+		b.WriteString(")) (region (break")
+		for _, v := range next {
+			fmt.Fprintf(&b, " %%%d", v)
+		}
+		n++
+		fmt.Fprintf(&b, "))))))\n(val (%%%d (int -2147483648 2147483647)) (call \"#raw:windows/winuser:ReleaseDC\" %%1 %%2))\n(val (%%%d bool) (eq %%%d %%3))(yield %%0))))\n", n, n+1, res)
+		c, err := checkTaken(tg, readTaken(t, b.String()))
+		if err != nil {
+			t.Fatal(err, "\n", b.String())
+		}
+		return c
+	}
+	if a, b := states(4), states(16); b > 6*a {
+		t.Errorf("4 cells are walked in %d states, 16 in %d", a, b)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantOneWalk = true
+	a, b := states(4), states(8)
+	PlantOneWalk = false
+	if b < 8*a {
+		t.Errorf("walked once, 4 cells take %d states and 8 take %d: the test sees nothing", a, b)
+	}
+}
+
 // WHAT A PATH FORGETS CHANGES NO VERDICT (takenCtx.deciding), and k choices that say nothing of what was given are walked in 2k steps and not in 2^k: a program of 20 such choices took a compile 21 GB (views-2026-12-26).
 func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 	planted.Beside(t)

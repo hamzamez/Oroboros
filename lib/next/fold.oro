@@ -25,7 +25,7 @@
 // `by` says it of each group's. So a claim is written once, in the smallest fold, and holds in every pass it is a part of.
 //
 // A FOLD THAT JOINS has a `join`: of the states of two tables it makes the state of the one after the other. That is what lets the
-// whole be had from the groups, `joined`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s.
+// whole be had from the groups, `joined`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s; of groups, `first` and `last` do not either, the order of the elements being theirs.
 
 use next/algebra
 
@@ -243,7 +243,8 @@ pub fn over(t, m) {
     })
 }
 
-// the states of m in t joined, the first first: of `by`'s table the state of the whole
+// the states of m in t joined, the first first: of the parts of a table cut in pieces, in their order, the state of the whole. Of `by`'s table too where the order of the elements does not matter to m;
+// `first` and `last` are of the last group that has one, for `by` brings elements side by side that were not. Nothing asks that yet.
 pub fn joined(t, m) {
     loop i = 0, a = m.start() invariant 0 <= i && i <= len(t) && m.holds(a) {
         i >= len(t) -> m.answer(a)

@@ -388,6 +388,7 @@ func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, e
 var PlantCellNamesLast bool
 
 type takenCtx struct {
+	coarse bool       // this walk forgets what a loop's end rests on (pathsOf)
 	slot   bool       // the answer is under the tag of a sum, whose slot is none in the other arms
 	has    map[V]bool // the parameters a body is given to give up (bodygives.go)
 	tg     *emit.Target
@@ -804,7 +805,7 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 	// region answers whether r is about it; the choices in its end are gathered in conds
 	var region func(r *Region, yields, conts []V, conds *[]V) bool
 	region = func(r *Region, yields, conts []V, conds *[]V) bool {
-		about := has(near, r.Args) || r.T == TUnreachable
+		about := has(near, r.Args) || r.T == TUnreachable && !t.coarse
 		for _, p := range r.Pis {
 			give([]V{p.Of}, []V{p.V})
 		}
@@ -826,8 +827,8 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 				give(s.Args, s.Sub[0].Params)
 				here = region(s.Sub[0], s.Res, s.Sub[0].Params, &in) || here
 				// it may come to no end, and what a walk knows of its truths says so: Weiser's slice alone keeps no such loop
-				here = here || !t.ends(s) && !PlantLoopsAllEnd
-				if here || has(out, s.Res) {
+				here = here || !t.ends(s) && !PlantLoopsAllEnd && !t.coarse
+				if (here || has(out, s.Res)) && !t.coarse {
 					decides(in...)
 				}
 			default:
@@ -869,6 +870,9 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 	return out
 }
 
+// PlantOneWalk walks once, keeping what every loop's end rests on, as before (TestALoopsChoicesAreForgottenFirst).
+var PlantOneWalk bool
+
 // PlantTakenForgetsNothing keeps every truth a path has met, as before (TestWhatIsTakenIsAskedOnce).
 var PlantTakenForgetsNothing bool
 
@@ -877,7 +881,25 @@ func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
 	return t.pathsOf(at, v, holds, "what "+t.named(stmtAt(at))+" gives")
 }
 
+// IT IS WALKED TWICE AT MOST, FIRST KNOWING LESS. To forget a truth adds paths and takes none away, so what holds of every path of the coarse walk holds of every path there is, and only its refusal is no answer (Clarke,
+// Grumberg, Jha, Lu and Veith, abstraction refined by a refusal, 2000). What the coarse one forgets is what a loop's end rests on, which is all that a round computes where the round decides whether another comes: ten
+// cells written while a file is held were 2^10 states and more, for a file closed after the loop whichever way they went.
 func (t *takenCtx) pathsOf(at loc, v V, holds map[V]bool, by string) error {
+	if PlantTakenForgetsNothing || PlantOneWalk {
+		return t.pathsKnowing(at, v, holds, by)
+	}
+	owns := maps.Clone(t.owns)
+	t.coarse = true
+	err := t.pathsKnowing(at, v, maps.Clone(holds), by)
+	t.coarse = false
+	if err == nil {
+		return nil
+	}
+	t.owns = owns
+	return t.pathsKnowing(at, v, holds, by)
+}
+
+func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error {
 	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], by
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}

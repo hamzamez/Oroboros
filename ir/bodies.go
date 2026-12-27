@@ -381,13 +381,39 @@ func SetIn(a, b string) bool {
 type NotFollows struct {
 	Err   error
 	Calls []string
-	Open  map[*Claim]bool // the claims that do not; every other of the function's was found to
+	Open  map[*Claim]bool // the claims that do not, as the text has them; every other of the function's was found to
+	// Unrooted is that one of them is a claim of a pass's own, and no claim of the text is known not to be it
+	Unrooted bool
 }
 
-// Proven is r with its claims, but those of open, facts: each was found to follow, of every value that the function is given (closed calls, eval/bodies.go).
-func Proven(r *Region, open map[*Claim]bool) {
-	if PlantOpenTaken {
-		open = nil
+// OfText has each claim of r, a copy of a body's text, say which of the text's it is.
+//
+// A CLAIM IS THE CLAIM OF THE TEXT IT WAS WRITTEN IN, whatever a pass writes in its place. The choice of a representation writes a claim about a number with places again, of its numerators, and one that did
+// not follow was then looked for by where the first lay: it was not found among those that do not, so it was taken with the others for proven, and a `where` nobody showed was believed: `places ∈ 0..2` of a
+// count no one bounds (closedwin-2026-12-27, docs/wrong-answers.md).
+func OfText(r *Region) {
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil {
+				c := *s.Claim
+				c.Root = s.Claim
+				s.Claim = &c
+			}
+		}
+	})
+}
+
+// PlantOpenByItsPlace looks for the claims that did not follow by where they lie, as before (TestAClaimWrittenAgainIsOwed).
+var PlantOpenByItsPlace bool
+
+// Proven is r with its claims, but those that n says do not follow, facts: each was found to follow, of every value that the function is given (closed calls, eval/bodies.go).
+func Proven(r *Region, n *NotFollows) {
+	var open map[*Claim]bool
+	if n != nil && n.Unrooted {
+		return
+	}
+	if n != nil && !PlantOpenTaken {
+		open = n.Open
 	}
 	(&Func{Body: r}).Walk(func(r *Region) {
 		for i := range r.Stmts {

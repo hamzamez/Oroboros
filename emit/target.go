@@ -87,6 +87,8 @@ type Prim struct {
 	// holds (ADR 0101, ir.md §2.5): a library instance called, not inlined. Its
 	// arguments are borrowed and its result is a birth (the frame rule).
 	Program bool
+	// Body is that it is a definition's body, compiled once for one program (eval/bodies.go): it goes with that attempt, where a function kept for every program stays.
+	Body bool
 	// Made says, of each result of a program function, that the function makes it on every path, so the caller owns what it is answered (ownheap-2026-12-15): a text is a birth of
 	// the call only where its callee says so, since another may answer a literal, which is static data.
 	Made []bool

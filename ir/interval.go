@@ -1520,6 +1520,11 @@ func (a *intervals) stmt(s *Stmt) {
 			one(out)
 			return
 		}
+		if d := a.def[slices.Concat(s.Args, []V{-1})[0]]; s.Name == "utf8-encode" && d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && len(d.Lit.Str) > 0 && !PlantConstantTextsBytesAny {
+			b := []byte(d.Lit.Str) // a text written out is its bytes, which staging reads where it is given the text and here is read where a body opened is
+			one(fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(b))), hasEl: true, el: rangeIV(int64(slices.Min(b)), int64(slices.Max(b)))})
+			return
+		}
 		// THE UNSIGNED WORD'S OPERATIONS ARE ℤ'S on the integers they hold:
 		// wordsel selected each one only where the ring homomorphism ℤ → ℤ/2⁶⁴
 		// agrees with ℤ (ADR 0026), so its transfer is ℤ's, on non-negative
@@ -4559,3 +4564,6 @@ var PlantParamlessLoopHalts bool
 // quotient is h: a table of pairs' flat length assumed one shorter than its `where` allows (ir/interval.go, narrowAssumed;
 // cmd/gen's TestAQuotientsBoundIsItsOperands).
 var PlantQuotientPreimageNarrow bool
+
+// PlantConstantTextsBytesAny knows nothing of the bytes of a text written out (TestAConstantTextsBytesAreKnown).
+var PlantConstantTextsBytesAny bool

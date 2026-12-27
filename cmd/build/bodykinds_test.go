@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -386,5 +387,126 @@ func TestACallOfConstantsIsAValue(t *testing.T) {
 	}
 	if s := entriesOf(t, "eval.PlantConstantCallClosed"); strings.Contains(s, "return 45\n") {
 		t.Error("PlantConstantCallClosed: known is its value all the same")
+	}
+}
+
+// A NUMBER IS ONE HOWEVER IT IS HELD: past the words Windows holds it in a table of digits, and a body asked for a number was said to be given a table, so the whole program went back to being compiled the other way.
+func TestANumberOfDigitsIsANumber(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn vary(n ∈ 0..2^23, sum ∈ 0..2^40, squares ∈ 0..2^60) (Nat) where n > 0 && sum * sum <= n * squares { n * squares - sum * sum }
+fn half(n ∈ Nat) (r ∈ Nat) { loop r = n, k = 0 { r < 100 || k > 90 -> r; else -> again(r / 2, k + 1) } }
+fn said(n ∈ 0..2^23, q ∈ 0..2^60) () where n > 0 && n <= q { io.print_int(half(vary(n, n, q))) }
+export fn main() {
+    k = if time.unix() < 0 { 2 } else { 8 }
+    said(k, 2^50 + k)
+    said(k * 1000000, 2^60 - k)
+}
+`
+	fell := func() int {
+		was := eval.Bodies.Fell.Get()
+		answersOn(t, src, "64 61", "windows")
+		return eval.Bodies.Fell.Get() - was
+	}
+	if n := fell(); n != 0 {
+		t.Error("the program does not stand with its bodies apart")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantDigitsAreATable = true
+	defer func() { eval.PlantDigitsAreATable = false }()
+	if fell() == 0 {
+		t.Error("PlantDigitsAreATable: the program stands")
+	}
+}
+
+// eight reads a number of 16 bytes out of a text, and its last eight are a table in C's struct, whose length the struct says.
+const eight = `use io
+use time
+use windows/rpcdce
+use windows/guiddef
+fn odd(g ∈ guiddef.GUID) (Int) {
+    (_, r) = rpcdce.UuidIsNil(g)
+    loop i = 0, n = 0 { i >= len(g.Data4) || r != 0 -> n; g.Data4[i] % 2 == 1 -> again(i + 1, n + 1); else -> again(i + 1, n) }
+}
+fn dots(n ∈ Int) (String) { loop i = 0, s = "" { i >= n || i > 9 -> s; else -> again(i + 1, s ++ ".") } }
+fn said(a ∈ String) () where nulfree(a) { (g, bad) = rpcdce.UuidFromStringA(a); io.print_line(if bad == 0 { dots(odd(g)) ++ " of " ++ a } else { "no " ++ a }) }
+export fn main() () {
+    late = time.unix() < 0
+    if late { said("6b29fc40") } else { said("6b29fc40-ca47-1067-b31d-00dd010662da") }
+    if late { said("6b29") } else { said("6b29fc40-ca47-1067-8000-000000000001") }
+}
+`
+const eightSays = ".... of 6b29fc40-ca47-1067-b31d-00dd010662da . of 6b29fc40-ca47-1067-8000-000000000001"
+
+// A PART OF WHAT THE HOST WROTE IS AS LONG AS THE STRUCT SAYS where a body is given it, too: staging knew it and folded it, and the program was not told.
+func TestABodyIsGivenAPartOfAKnownLength(t *testing.T) {
+	closing(t)
+	fell := func() int {
+		was := eval.Bodies.Fell.Get()
+		answersOn(t, eight, eightSays, "windows")
+		return eval.Bodies.Fell.Get() - was
+	}
+	if fell() != 0 {
+		t.Error("the program does not stand with its bodies apart")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantPartsLengthUnsaid = true
+	defer func() { eval.PlantPartsLengthUnsaid = false }()
+	if fell() == 0 { // and compiled the other way it says the same
+		t.Error("PlantPartsLengthUnsaid: the program stands")
+	}
+	// WHAT IS MADE ONCE FOR A TARGET STAYS where an attempt is given up: the next one was refused, `term.lang.release is not a primitive`
+	path := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(path, []byte(eight), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, faults := range []string{"eval.PlantPartsLengthUnsaid", "eval.PlantPartsLengthUnsaid,eval.PlantFallForgetsHelpers"} {
+		c := exec.Command(oroExe(t), "gen", "-root=../..", "-target=windows", "-name=x", "-o", path+".ll", path) // a compiler that has made nothing yet
+		c.Env = append(os.Environ(), "ORO_PLANTS="+faults, planted.ReadsBy(t))
+		if out, err := c.CombinedOutput(); (err == nil) == strings.Contains(faults, "Helpers") {
+			t.Errorf("with %s: %v\n%s", faults, err, out)
+		}
+	}
+}
+
+// A TEXT WRITTEN OUT IS ITS BYTES where a body opened is given it, as it is where the body is staged there.
+func TestAConstantTextsBytesAreKnown(t *testing.T) {
+	closing(t)
+	const src = `use io
+use time
+fn shown(x ∈ Array(0..255), s ∈ String) (String) where len(x) <= 1000 {
+    t = utf8_encode(s)
+    var y := array { 65 : _ ∈ 0..len(x) - 1 }
+    loop i = 0 invariant 0 <= i && len(y) == len(x) { i >= len(x) -> (); else -> { if len(t) == 64 { y[i] := t[x[i] % 64] } else { () }; again(i + 1) } }
+    ascii(y, 0, len(y))
+}
+fn bytes(s) (r ∈ Array(0..255)) ensure len(r) <= 1000 { b = utf8_encode(s); if len(b) <= 1000 { b } else { array { 0 : _ ∈ 0..0 } } }
+export fn main() {
+    a = if time.unix() < 0 { "1" } else { "a1b22" }
+    b = if time.unix() < 0 { "2" } else { "2026-12-27" }
+    io.print_line(shown(bytes(a), "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"))
+    io.print_line(shown(bytes(b), "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"))
+}
+`
+	fell := func() int {
+		was := eval.Bodies.Fell.Get()
+		answersOn(t, src, "hxiyy ywy2txyty3", "go")
+		return eval.Bodies.Fell.Get() - was
+	}
+	if fell() != 0 {
+		t.Error("the program does not stand with its bodies apart")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantConstantTextsBytesAny = true
+	defer func() { ir.PlantConstantTextsBytesAny = false }()
+	if fell() == 0 {
+		t.Error("PlantConstantTextsBytesAny: the program stands")
 	}
 }

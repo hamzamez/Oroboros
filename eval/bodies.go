@@ -46,6 +46,8 @@ type body struct {
 	notes      heldNotes  // how many of its operations are held past the word
 	pure       int        // 1 where a call of it does nothing but answer, -1 where it does (answers)
 	free       bool       // what it is given has no kind, and it has what it asks
+	least      []string   // of each parameter, a set a call decided was found to give it
+	more       int        // how often
 	sets       []string   // what it answers, decided
 	found      []string   // what it answers, of all it is given, before any pass
 	shapes     []string   // of each parameter whose kind nothing in it says, that it is a table
@@ -87,6 +89,10 @@ type closing struct {
 // Bodies counts the bodies staged, the calls closed, the entries that stand so, the bodies opened, and those asked what they relate, for a test.
 var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
 
+// PlantFallForgetsHelpers takes back every function declared in a closed attempt that did not stand, those of the storage and the realizations among them, which are made once for a target and thought to be there after
+// (TestWhatFallsBackCompiles).
+var PlantFallForgetsHelpers bool
+
 // closedly compiles a program with each definition's body staged once, and says whether it stands.
 func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
 	var said []string
@@ -94,7 +100,7 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 	made := func() []string { // the functions of the program declared
 		var ns []string
 		for n, p := range tg.Prims.All() {
-			if p.Program {
+			if p.Body || p.Program && PlantFallForgetsHelpers {
 				ns = append(ns, n)
 			}
 		}
@@ -327,7 +333,11 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 	was := len(open)
 	var n *ir.NotFollows
 	if given := (*ir.CallSetError)(nil); errors.As(err, &given) && byName[given.Callee] != nil && !PlantAllBlamedForOne { // it is of one call of one body, and no other body is part of it
-		open[byName[given.Callee]] = err
+		if b := byName[given.Callee]; !b.givenMore(c.root.e.tg, given) {
+			open[b] = err
+		} else {
+			c.again = true
+		}
 		return
 	}
 	if !PlantRelationsSoughtFirst {
@@ -382,6 +392,28 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 	}
 	c.calls(g, func(_ *ir.Stmt, b *body) { open[b] = err })
 }
+
+// givenMore has b decided of what a call was found to give it, and is false where that says nothing or has been said often enough.
+//
+// WHAT A CALL GIVES IS FOUND TWICE, of the caller as staged and of the caller decided, and the second may say less of it: its loops have been written over, its claims are gone. The body is then asked of the larger set, which
+// is of every call too, and only where it does not stand of that is it opened. What is past a word is given to no body (errExact). PlantGivenMoreOpens.
+func (b *body) givenMore(tg *emit.Target, e *ir.CallSetError) bool {
+	if e.Set == "" || e.Arg >= len(b.params) || b.more > 3 || PlantGivenMoreOpens {
+		return false
+	}
+	b.more++
+	b.least = append(slices.Clone(b.least), make([]string, len(b.params)-len(b.least))...)
+	if ir.KindOf(b.least[e.Arg]) != ir.KindOf(e.Set) {
+		b.least[e.Arg] = e.Set
+	} else if t, grew := ir.JoinSets(tg, b.least[e.Arg], e.Set, 0); grew {
+		b.least[e.Arg] = t
+	}
+	trace("closed: %s is given %s too", b.name, e.Set)
+	return true
+}
+
+// PlantGivenMoreOpens opens the body instead (TestABodyIsAskedOfWhatItsCallerIsDecidedToGive).
+var PlantGivenMoreOpens bool
 
 // saying is that v was of the type ty before the bodies' kinds and sets were sought.
 type saying struct {
@@ -974,6 +1006,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			q.Results = append(q.Results, "any")
 		}
 	}
+	q.Body = true
 	p.Target.SetPrim(b.name, q)
 	return
 }
@@ -1241,6 +1274,28 @@ func (p *Program) another(b *body) *body {
 	return &n
 }
 
+// setsIn is ir.SetsIn of g's function f, A NUMBER BEING ONE HOWEVER IT IS HELD: past the words Windows holds one in a table of digits, and who asks for a number was said to be given a table, of some length. PlantDigitsAreATable.
+func (p *Program) setsIn(f *ir.Func, g *body, byName map[string]*body, to func(name string, sets, lens []string)) (answers, lens []string) {
+	numbers := func(kinds, sets, lens []string) {
+		for j := range sets {
+			if j < len(kinds) && ir.KindOf(kinds[j]) == "int" && ir.KindOf(sets[j]) != "int" && !PlantDigitsAreATable {
+				sets[j], lens[j] = "int", ""
+			}
+		}
+	}
+	answers, lens = ir.SetsIn(p.Target, f, func(name string, sets, lens []string) {
+		if b := byName[name]; b != nil {
+			numbers(b.kinds, sets, lens)
+		}
+		to(name, sets, lens)
+	})
+	numbers(g.answers, answers, lens)
+	return answers, lens
+}
+
+// PlantDigitsAreATable reads the number as the table (TestANumberOfDigitsIsANumber).
+var PlantDigitsAreATable bool
+
 // hullsOf finds the sets of what each body is given and answers: THE LEAST THAT EVERY CALL MADE IS IN, going up from the entry's own calls, of which none is made yet. A loop of a caller gives a
 // callee what it answered, and begun from every integer that loop is a reason for itself. A set that keeps growing goes to the word's end and then has none (Cousot and Cousot 1977), and no body
 // calls itself, so it ends. Inductive, the sets are true of every run: each body's answers are found of what it is given, and each call's arguments of the answers before it.
@@ -1255,8 +1310,11 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 	of := map[*body]*sets{}
 	for i, g := range callers {
 		s := &sets{live: i == 0, dirty: i == 0, from: map[*body]bool{}}
-		for _, k := range g.kinds {
+		for j, k := range g.kinds {
 			s.given, s.lens = append(s.given, ir.Unmade(k)), append(s.lens, ir.Unmade("int"))
+			if j < len(g.least) && ir.KindOf(g.least[j]) == ir.KindOf(k) {
+				s.given[j] = g.least[j]
+			}
 		}
 		for _, k := range g.answers {
 			s.answers, s.long = append(s.answers, ir.Unmade(k)), append(s.long, ir.Unmade("int"))
@@ -1297,7 +1355,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 			return nil
 		}
 		ir.KnowLens(p.Target, f, s.lens, long)
-		answers, lens := ir.SetsIn(p.Target, f, func(name string, sets, lens []string) {
+		answers, lens := p.setsIn(f, g, byName, func(name string, sets, lens []string) {
 			b := byName[name]
 			if b == nil {
 				return
@@ -1407,7 +1465,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 				}
 			}
 		}
-		answers, lens := ir.SetsIn(p.Target, f, func(name string, sets, lens []string) {
+		answers, lens := p.setsIn(f, g, byName, func(name string, sets, lens []string) {
 			if b := byName[name]; b != nil {
 				sets = slices.Clone(sets)
 				for j := range sets {

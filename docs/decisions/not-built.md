@@ -583,6 +583,13 @@ Beside it: `SOCKET` as a kind, none of whose numbers is −1; an `Option` of a n
 
 **From the book, 2026-12-26** (B84): 390, a store that `k ↦ b` forbids is dropped as dead before W19 looks, so a wrong program is accepted, and does no harm.
 
+**From the numbers' texts and Windows' processes, 2026-12-27** ([formatnums](../../gauntlet/results/formatnums-2026-12-27.md), [wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md), [winthirteen](../../gauntlet/results/winthirteen-2026-12-27.md)):
+- **a loop that divides by a base known only as it runs** has no close bound: with b in 2..36 it ends in 62 rounds, and 2⁶² is what is known; the logarithm of a quotient's descent, asked of the base's least value;
+- **the bytes of two texts one after the other are a text's**: V is a submonoid of B\*, and it is not known of a table written in two parts; and `utf8_valid(t)` is asked as it runs where every entry of t is below 128, though `utf8_decode(t)` is taken there;
+- `hex.decode` checks its letters and then reads them, two passes where Go makes one; `places`, `sixties` and `sixtieths` of `lib/num.oro` grow a text at its front, a copy each time, as `in_base` did: a `++` whose left part is new and whose right is the text grown is not made in place (ADR 0295 does the other side);
+- **a loop that remembers a place, `last`, is not proven to end** unless it also carries a count, though its claim is enough; the smallest program is in winthirteen;
+- one form of `CreateProcessA_on` that carried `(p, bad, r)` out was refused, and three smaller programs of its shape are accepted: the cause is not found.
+
 **A notation whose text holds the program's expressions** ([0304](0304-a-notations-text-may-hold-the-programs-expressions.md), built): not in a segment yet, a `case`, a `try`, another notation's block; the tools that rename, colour and look for the unused do not ask the notation where its segments are.
 
 **An integer given where a grid is wanted**: `fn g(x ∈ 0..9) (set { k ÷ 10 : k ∈ 0..90 }) { x }` is refused, and each of those integers is a number of tenths.

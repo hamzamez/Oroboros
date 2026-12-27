@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 417 planted faults, registered so that a memo can key on the active ones.
+// 421 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -107,6 +107,7 @@ func init() {
 		"PlantCrashKeepsTheLock":        &PlantCrashKeepsTheLock,
 		"PlantDeedsOfItsOwn":            &PlantDeedsOfItsOwn,
 		"PlantDefinitionLawUnsaid":      &PlantDefinitionLawUnsaid,
+		"PlantDigitsAreATable":          &PlantDigitsAreATable,
 		"PlantDiscardInClaim":           &PlantDiscardInClaim,
 		"PlantDiscardedChoiceJoined":    &PlantDiscardedChoiceJoined,
 		"PlantDomainUnowed":             &PlantDomainUnowed,
@@ -131,6 +132,7 @@ func init() {
 		"PlantExportClaimUnasked":       &PlantExportClaimUnasked,
 		"PlantExportsNamesAlone":        &PlantExportsNamesAlone,
 		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
+		"PlantFallForgetsHelpers":       &PlantFallForgetsHelpers,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFieldUnsaid":              &PlantFieldUnsaid,
 		"PlantFillIsALoop":              &PlantFillIsALoop,
@@ -149,6 +151,7 @@ func init() {
 		"PlantFusedArmStale":            &PlantFusedArmStale,
 		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
+		"PlantGivenMoreOpens":           &PlantGivenMoreOpens,
 		"PlantGivenOfOneCall":           &PlantGivenOfOneCall,
 		"PlantGuardForgotten":           &PlantGuardForgotten,
 		"PlantGuardUnchecked":           &PlantGuardUnchecked,
@@ -275,6 +278,7 @@ func init() {
 		"PlantPartOfPartNested":         &PlantPartOfPartNested,
 		"PlantPartUnowed":               &PlantPartUnowed,
 		"PlantPartsByCount":             &PlantPartsByCount,
+		"PlantPartsLengthUnsaid":        &PlantPartsLengthUnsaid,
 		"PlantPartsNotTaken":            &PlantPartsNotTaken,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPatternShapeUnsaid":       &PlantPatternShapeUnsaid,

@@ -56,6 +56,8 @@ type closing struct {
 	root  *body                      // the entry, as staged
 	long  func(name string) []string // how long the tables are that a body answers
 	of    map[string]*body
+	first map[string]string // of a definition at a shape, the constants it was first given
+	fails map[string]int    // how often a function's claims did not follow
 	order []*body
 	sigs  []*core.Sig
 	told  []saying // what the bodies' values were said to be since they were staged
@@ -190,6 +192,9 @@ func (p *Program) again(err error) (*ir.Func, error) {
 	if p.closing.blame(open, p.closing.root, err); len(open) == 0 {
 		return nil, err
 	}
+	if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
+		ir.Proven(p.closing.root.region.Region, n.Open)
+	}
 	p.closing.open(open)
 	return p.settled_()
 }
@@ -208,15 +213,35 @@ func (c *closing) open(open map[*body]error) {
 // PlantCrashInABody leaves a body that may crash a function where its caller is a process (TestACrashInABodyEndsItsProcess).
 var PlantCrashInABody bool
 
+// PlantClosedAnswerUnowed leaves what the header of a closed body says of its answer to nobody (TestAClosedBodyOwesItsAnswer).
+var PlantClosedAnswerUnowed bool
+
 // blame says which bodies are to be opened for g to stand: those a claim that does not follow is made of, g by what it is given, and where it is no claim, g and what it calls.
+//
+// WHAT WAS PROVEN STAYS SO (ir.Proven): a claim found to follow of all that its function was given is true of what the calls gave, and those are the same calls. So a body opened brings facts to its callers and no
+// questions but those that were open. Each claim is proven at some round of what is true if every claim before it, in a run, is; the first false one of a run would so be true.
 func (c *closing) blame(open map[*body]error, g *body, err error) {
 	byName := c.named()
 	was := len(open)
 	var n *ir.NotFollows
 	if errors.As(err, &n) {
+		// ONCE MORE AND ALL THAT IS UNDER IT is opened, and a third time says that no body hides what is missing: staging does, by what it knew of the call and gave as a value
+		c.fails[g.name]++
+		if c.fails[g.name] > 2 && g == c.root {
+			return
+		}
+		var under func(b *body)
+		under = func(b *body) {
+			if open[b] != nil {
+				return
+			}
+			if open[b] = err; c.fails[g.name] > 1 {
+				c.calls(b, func(_ *ir.Stmt, k *body) { under(k) })
+			}
+		}
 		for _, name := range n.Calls {
 			if b := byName[name]; b != nil {
-				open[b] = err
+				under(b)
 			} else if name == "" && g != c.root {
 				open[g] = err
 			}
@@ -269,7 +294,7 @@ func (c *closing) tell(e *ev, r *ir.Region) {
 }
 
 // closedCall is a call of a definition as a call: false where its body is to be staged here.
-func (e *ev) closedCall(f clo, as []Val) (Val, bool) {
+func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	c := e.prog.closing
 	if c == nil || f.env != nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || e.inRun || e.byCode != nil || len(e.locks) > 0 || core.IsLifted(f.def) || e.entryOf == "" {
 		return nil, false
@@ -282,31 +307,48 @@ func (e *ev) closedCall(f clo, as []Val) (Val, bool) {
 		}
 	}
 	lent := e.modes(f.def, f)
-	var key strings.Builder
-	key.WriteString(f.def)
-	vs := make([]Val, len(as))
-	for i, a := range as {
+	for i := range as {
 		if lent != nil && lent(i) {
 			return nil, false
 		}
-		v, ok := e.asGiven(a)
-		if !ok {
-			return nil, false
-		}
-		vs[i] = v
 	}
-	var args []ir.V
-	for _, v := range vs {
-		key.WriteString("|")
-		if _, ok := e.remade(v, &key, func(d dyn) dyn { args = append(args, e.name(d.v)); return d }); !ok {
-			return nil, false
+	// at is the call's arguments as its body is given them, whole tables of constants among them or not
+	at := func(whole bool) (key string, vs []Val, args []ir.V, ok bool) {
+		var k strings.Builder
+		k.WriteString(f.def)
+		vs = make([]Val, len(as))
+		for i, a := range as {
+			if vs[i], ok = e.asGiven(a, whole); !ok {
+				return
+			}
+			k.WriteString("|")
+			if _, ok = e.remade(vs[i], &k, func(d dyn) dyn { args = append(args, e.name(d.v)); return d }); !ok {
+				return
+			}
+		}
+		return k.String(), vs, args, true
+	}
+	key, vs, args, ok := at(false)
+	if !ok {
+		return nil, false
+	}
+	// A TABLE OF CONSTANTS a call gives, a set of rules, a grammar, is known while compiling, and what the body does with it is done then. It is so for the first such table a definition is given, and a call with another has
+	// the body that is given one: at most two
+	if slices.ContainsFunc(as, constants) && !PlantConstantsGiven {
+		if k, ws, xs, ok := at(true); ok {
+			if c.first[key] == "" {
+				c.first[key] = k
+			}
+			if c.first[key] == k {
+				key, vs, args = k, ws, xs
+			}
 		}
 	}
-	b := c.of[key.String()]
+	b := c.of[key]
 	if b == nil {
-		trace("closed: at %s", key.String())
-		b = e.prog.bodyOf(e, f, vs)
-		c.of[key.String()] = b
+		trace("closed: at %s", key)
+		b = e.prog.bodyOf(e, f, vs, whole && !e.takes(), promised)
+		c.of[key] = b
 		if b.bad == "" {
 			c.order = append(c.order, b)
 			Bodies.Staged.Inc()
@@ -330,12 +372,44 @@ func (e *ev) closedCall(f clo, as []Val) (Val, bool) {
 	return v, true
 }
 
-// asGiven is an argument as a call gives it: an integer, a text and a table are values.
-func (e *ev) asGiven(v Val) (Val, bool) {
+// PlantConstantsGiven gives a table of constants to a body as any table (TestABodyKnowsTheConstantsItIsGiven).
+var PlantConstantsGiven bool
+
+// constants says v has a table of constants in it.
+func constants(v Val) bool {
+	switch a := v.(type) {
+	case graph:
+		return len(a.vs) > 0 && allKnown(a)
+	case tup:
+		return slices.ContainsFunc(a.vs, constants)
+	case rec:
+		return slices.ContainsFunc(a.vs, constants)
+	}
+	return false
+}
+
+// allKnown says v is made of constants alone.
+func allKnown(v Val) bool {
+	all := func(vs []Val) bool { return !slices.ContainsFunc(vs, func(x Val) bool { return !allKnown(x) }) }
+	switch a := v.(type) {
+	case lit, num, absent:
+		return true
+	case tup:
+		return all(a.vs)
+	case rec:
+		return all(a.vs)
+	case graph:
+		return all(a.vs)
+	}
+	return false
+}
+
+// asGiven is an argument as a call gives it: an integer, a text and a table are values, but for a table of constants where whole says so.
+func (e *ev) asGiven(v Val, whole bool) (Val, bool) {
 	each := func(vs []Val) ([]Val, bool) {
 		out := make([]Val, len(vs))
 		for i, x := range vs {
-			y, ok := e.asGiven(x)
+			y, ok := e.asGiven(x, whole)
 			if !ok {
 				return nil, false
 			}
@@ -363,7 +437,7 @@ func (e *ev) asGiven(v Val) (Val, bool) {
 		a.vs = vs
 		return a, ok && !a.part
 	case graph:
-		if len(a.vs) == 0 {
+		if len(a.vs) == 0 || whole && constants(a) {
 			return a, true
 		}
 		return e.table(a), true
@@ -438,10 +512,14 @@ func (e *ev) remade(v Val, key *strings.Builder, to func(dyn) dyn) (Val, bool) {
 		a.vs = vs
 		return a, ok
 	case graph:
-		if len(a.vs) > 0 {
+		if len(a.vs) > 0 && !constants(a) {
 			return nil, false
 		}
-		say("[]")
+		say("[")
+		if _, ok := each(a.vs); !ok {
+			return nil, false
+		}
+		say("]")
 		return a, true
 	case tab:
 		if a.live || a.strided || !shapeKept(a.shape) {
@@ -492,8 +570,8 @@ func (e *ev) knows(v ir.V, o *ev, w ir.V) {
 	}
 }
 
-// bodyOf stages f at values as.
-func (p *Program) bodyOf(o *ev, f clo, as []Val) (b *body) {
+// bodyOf stages f at values as. What its header says of its answer it owes itself, of whatever it is given, and each call of it has that; where the definition stands under its header (whole), its claims are proven there.
+func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body) {
 	b = &body{def: f.def, name: p.bodyName(f.def)}
 	e := p.ev(nil)
 	b.e, b.region = e, &region{Region: &ir.Region{T: ir.TYield}, kept: true}
@@ -534,12 +612,21 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val) (b *body) {
 		}
 	}
 	e.given(f.def, in)
+	before := e.before(f, in)
+	if whole {
+		e.believed, e.promises = true, promised
+	}
 	v := e.eval(f.lam.Body, &env{in, f.env})
+	e.believed, e.promises = false, false
+	if sig != nil && !e.cur.closed && p.claimsOf(sig) && p.claim(f.def) == each && !PlantClosedAnswerUnowed {
+		v = e.made(sig, v)
+		e.owesResult(f.lam.Body, func() { e.owesOwn(f.def, sig, in, before, v) })
+	}
 	if e.cur.closed {
 		b.bad = "it does not come back"
 		return
 	}
-	v, ok := e.asGiven(e.settled(v))
+	v, ok := e.asGiven(e.settled(v), false)
 	if ok {
 		b.val, ok = e.remade(v, nil, func(d dyn) dyn { b.outs = append(b.outs, d.v); return d })
 	}
@@ -1016,7 +1103,8 @@ func (p *Program) decided(open map[*body]error) {
 		if waits {
 			continue
 		}
-		if err := func() error {
+		at := time.Now()
+		err := func() error {
 			r := ir.CloneRegion(b.region.Region)
 			c.tell(b.e, r)
 			f, err := p.finished(b.e, b.name, b.params, r)
@@ -1042,7 +1130,14 @@ func (p *Program) decided(open map[*body]error) {
 			}
 			ir.KeepBody(p.Target, b.f)
 			return nil
-		}(); err != nil {
+		}()
+		trace("closed: %s was decided in %v, %v", b.name, time.Since(at).Round(time.Millisecond), err == nil)
+		if err == nil {
+			ir.Proven(b.region.Region, nil)
+		} else if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
+			ir.Proven(b.region.Region, n.Open)
+		}
+		if err != nil {
 			c.blame(open, b, err)
 			continue
 		}

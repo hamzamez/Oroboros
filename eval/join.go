@@ -646,7 +646,7 @@ var PlantPhiUnderConditionKept bool
 // values and leave the program to work out what is known (examples/num/ybc7289.oro: 3,462 lines on windows for the 103 of its five answers, f64text-2026-12-23). Tried once for each
 // definition it is not so of. PlantConstantCallsAreCode.
 func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
-	if !e.prog.general || e.logic != nil || e.cur.closed || e.given_ || e.valued || len(as) == 0 || e.prog.coded[f.def] || PlantConstantCallsAreCode || !ir.ClosedLoopsRun {
+	if !e.prog.general && e.prog.closing == nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || len(as) == 0 || e.prog.coded[f.def] || PlantConstantCallsAreCode || !ir.ClosedLoopsRun {
 		return nil, false
 	}
 	for _, a := range as {

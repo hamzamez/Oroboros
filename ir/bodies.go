@@ -368,7 +368,27 @@ func SetIn(a, b string) bool {
 type NotFollows struct {
 	Err   error
 	Calls []string
+	Open  map[*Claim]bool // the claims that do not; every other of the function's was found to
 }
+
+// Proven is r with its claims, but those of open, facts: each was found to follow, of every value that the function is given (closed calls, eval/bodies.go).
+func Proven(r *Region, open map[*Claim]bool) {
+	if PlantOpenTaken {
+		open = nil
+	}
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && s.Claim.Memory == 0 && !open[s.Claim] {
+				c := *s.Claim
+				c.Assumed, c.Theorem = true, true
+				s.Claim = &c
+			}
+		}
+	})
+}
+
+// PlantOpenTaken takes the claims that did not follow with the others (TestAnOpenedBodysOpenClaimIsAsked).
+var PlantOpenTaken bool
 
 func (n *NotFollows) Error() string { return n.Err.Error() }
 func (n *NotFollows) Unwrap() error { return n.Err }

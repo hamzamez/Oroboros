@@ -2456,6 +2456,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			e.prog.applied[f.def] = true
 		}
 		var v Val
+		closed := false
 		if f.def != "" && f.def != e.entryOf {
 			promised := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
 			whole := promised || e.logic == nil && (!e.inRun || e.prog.saysOfEach(f.def) || PlantNotationProven) && e.prog.shared(f.def)
@@ -2469,8 +2470,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 				v = value
 			} else if k, ok := e.keptCall(f.def, as); ok {
 				v = k
-			} else if k, ok := e.closedCall(f, as); ok {
-				v = k
+			} else if k, ok := e.closedCall(f, as, whole, promised); ok {
+				v, closed = k, true
 			} else {
 				memo := e.fromMemo
 				if whole && !e.takes() {
@@ -2502,7 +2503,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.cod != "" && e.logic == nil && !e.cur.closed {
 			v = e.intoSet(v, f.cod, f.domOf, f.domParam+"(…)")
 		}
-		return e.answers(f, as, before, e.ofVariant(f.def, v))
+		return e.answers(f, as, before, e.ofVariant(f.def, v), closed)
 	case glob:
 		return e.prim(f.name, as)
 	case threaded:

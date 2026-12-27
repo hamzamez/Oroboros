@@ -441,8 +441,8 @@ func (e *ev) saysWhich(v Val, ty, its string) {
 	}
 }
 
-// answers is what a definition gives, in the set its header says.
-func (e *ev) answers(f clo, as, before []Val, v Val) Val {
+// answers is what a definition gives, in the set its header says: owed here where the definition does not stand alone, but where its body is closed, which owes it itself.
+func (e *ev) answers(f clo, as, before []Val, v Val, closed bool) Val {
 	sig := e.p.Sigs[f.def]
 	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
 		no, _ := e.nosOf(f.def, sig)
@@ -467,7 +467,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 		return v
 	}
 	v = e.made(sig, v)
-	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed {
+	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed && !closed {
 		e.owesResult(f.lam.Body, func() { e.owesOwn(f.def, sig, as, before, v) })
 	} else if t := sig.Stated(); t != nil {
 		defer func() {

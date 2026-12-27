@@ -966,7 +966,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	sum := &ir.Legality{}
 	closes := func() {
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
+			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
 		}
 	}
 	// closed takes the bodies of the function compiled last

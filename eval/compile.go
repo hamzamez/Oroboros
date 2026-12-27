@@ -296,7 +296,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return nil
 		}
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
+			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
 			defer func() { p.closing = nil }()
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)

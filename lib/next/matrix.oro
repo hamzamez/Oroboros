@@ -7,6 +7,7 @@
 //   c  = matrix.times(a, b, Z)                               as many columns in a as rows in b
 //   f  = matrix.power(a, 90, Z)                              a square one
 //   (e, rank) = matrix.reduced(a, Q)                         Gauss and Jordan, where numbers can be divided
+//                                                            (of integers, next/exact has the determinant and the solution with no fraction, 50 times sooner)
 //   matrix.at(m, i, j)       m.rows  m.cols                  and `plus`, of two of one shape
 //
 // WHAT IT IS. A matrix is a map between spaces of columns, and `times` is one after the other: so (a b) c is a (b c) wherever that is so of the
@@ -28,7 +29,7 @@ pub fn field(ring, is_zero, less_times, over) {
     record { plus : ring.plus, times : ring.times, add : ring.add, is_zero : is_zero, less_times : less_times, over : over }
 }
 
-fn inside(i ∈ Nat, j ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where i < rows && j < cols ensure 0 <= i * cols && i * cols + j < rows * cols {
+pub fn inside(i ∈ Nat, j ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where i < rows && j < cols ensure 0 <= i * cols && i * cols + j < rows * cols {
     assert (rows - 1 - i) * cols >= 0
     assert i * cols >= 0
 }

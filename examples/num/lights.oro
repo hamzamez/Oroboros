@@ -1,0 +1,71 @@
+// lights: CAN EVERY PICTURE ON THE BOARD BE PUT OUT? A lamp on each square shows one of n colours, 0 being dark, and to press one moves it and its
+// neighbours, up, down, left and right, one colour on, the last going to 0. With two colours it is the game Lights Out.
+//
+// The order of the presses changes nothing, nor do n presses of one lamp, so what to do is a number x[j] in 0..n - 1 for each square, and a picture p is put
+// out where a · x = -p modulo n, a[i, j] being 1 where j's press moves i. That is so for every p exactly where a's determinant d shares no factor with n:
+// d = 0 is a board on which it is never so, and else it fails for the multiples of d's primes and for no other number of colours. (Of a matrix over any
+// ring in which · may be turned round: Cramer, 1750, is one half, and det(a b) = det(a) · det(b) the other.)
+//
+// So a is worked out over the integers, once, and answers for every number of colours: y with a · y = d · p, and then x = -y / d modulo n. Modulo n itself it
+// cannot be done by elimination where n is no prime: 2 is not 0 modulo 4 and nothing can be divided by it.
+//
+// A PROGRAM THAT NEEDED a determinant and a solution over the integers (next/exact), and the primes of a number (next/residue).
+use io
+use int
+use next/exact
+use next/matrix
+use next/residue
+
+fn moves(w, h) { matrix.of(w * h, w * h, fn(i, j) { r = int.abs(i / w - j / w); c = int.abs(i % w - j % w); if r + c <= 1 { 1 } else { 0 } }) }
+
+// the primes of n, each once and in order, as text
+fn primes(n ∈ 1..2^63-1) (String) {
+    (t, m) = residue.factors(n)
+    loop last = 1, w = "" invariant 1 <= last {
+        else -> {
+            next = loop i = 0, next = 0 invariant 0 <= i && 0 <= next { i >= m -> next; else -> again(i + 1, if t[i] > last && (next == 0 || t[i] < next) { t[i] } else { next }) }
+            if next <= last { w } else { again(next, w ++ (if w == "" { "" } else { " or " }) ++ decimal(next)) }
+        }
+    }
+}
+
+fn verdict(d ∈ Int) (String) {
+    n = int.abs(d)
+    if n == 0 { "not every picture, whatever the colours" } else if n == 1 { "every picture" } else if n >= 2^63 { "every picture, unless the colours share a factor with " ++ decimal(n) } else {
+        "every picture, unless the colours are a multiple of " ++ primes(n) }
+}
+
+// what to press, row by row, to put out the picture s, a row of digits for each row of the board
+fn presses(s ∈ String, n ∈ 2..9) {
+    b = utf8_encode(s)
+    w = loop i = 0 invariant 0 <= i && i <= len(b) { i < len(b) && b[i] != 32 -> again(i + 1); else -> i }
+    h = (len(b) + 1) / (w + 1)
+    io.print_line(s ++ ", " ++ decimal(n) ++ " colours:")
+    if w > 8 || h > 8 { io.print_line("    a board of 8 by 8 at most") } else {
+        (d, y) = exact.solve(moves(w, h), alloc(array { { i = k + k / w; if i < len(b) { b[i] - 48 } else { 0 } } : k ∈ 0..w * h - 1 }))
+        case residue.inverse(d mod n, n) {
+            'none -> io.print_line("    some pictures cannot be put out with so many colours")
+            'some(back) -> loop i = 0, line = "   " invariant 0 <= i {
+                i >= len(y) -> ()
+                (i + 1) % w == 0 -> { io.print_line(line ++ " " ++ decimal(-y[i] * back mod n)); again(i + 1, "   ") }
+                else -> again(i + 1, line ++ " " ++ decimal(-y[i] * back mod n))
+            }
+        }
+    }
+}
+
+export fn main() {
+    loop w = 2 invariant 2 <= w {
+        w > 8 -> ()
+        else -> {
+            loop h = w invariant 2 <= h {
+                h > 8 -> ()
+                else -> { io.print_line(decimal(w) ++ " by " ++ decimal(h) ++ ": " ++ verdict(exact.determinant(moves(w, h)))); again(h + 1) }
+            }
+            again(w + 1)
+        }
+    }
+    t = array { "111 111 111", "80000 00000 00000 00000", "012301 123012 230123 301230 012301 123012", "111 111 111" }
+    c = array { 2, 9, 4, 7 }
+    loop i = 0 invariant 0 <= i { i >= len(t) -> (); else -> { presses(t[i], c[i]); again(i + 1) } }
+}

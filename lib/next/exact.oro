@@ -1,0 +1,118 @@
+// exact: LINEAR EQUATIONS OVER THE INTEGERS, WITH NO FRACTION ON THE WAY.
+//
+//   use next/exact
+//   use next/matrix
+//   d = exact.determinant(a)         of a square matrix.of integers
+//   (d, y) = exact.solve(a, b)       a · y = d · b, d being a's determinant: so x = y / d is what a · x = b has, and y is whole
+//
+// WHAT IT IS. A square matrix a of integers takes a column of integers to another. d is how many times larger it makes what it is given; it is 0 where a
+// loses something, and then a · x = b has no answer or more than one, and y says nothing. Else the answer is one, its numbers are y[i] / d (Cramer, 1750), and modulo any
+// n that shares no factor with d it is y[i] · d⁻¹: one elimination answers for every n.
+//
+// HOW. Bareiss' elimination (Sylvester's identity and multistep integer-preserving Gaussian elimination, Math. Comp. 22, 1968). To clear a column by a row
+// that begins with p, each number m below it becomes p · m - x · y, and with nothing else done the numbers would double in length at each column. But after
+// k columns every number is a determinant of k + 1 rows and columns of a, and Sylvester's identity (1851) says that p · m - x · y is the next such
+// determinant times c, the p of the column before. So it is divided by c, and nothing is left over.
+//
+// HOW LARGE THEY GET. A determinant is at most the product of the lengths of its rows (Hadamard, 1893): of n rows of numbers up to B, B^n · n^(n/2), which is
+// n · (log₂ B + ½ · log₂ n) bits, and a number before its division twice as many and one. Of 20 rows of numbers up to 9 that is 107 bits and 215: past every word, so they are
+// integers of any size, and grow as they need. Over next/ratio the same elimination takes a gcd at each step, and this takes none.
+//
+// WHAT IS KNOWN. PROVEN: where d is not 0, a · y is d · b, row by row; it is asked of y when y is found, n · n products beside the n · n · n of finding it, since Sylvester's identity is
+// not proven here. TRIED: that d is the determinant, 0 where it is 0 and no other time, and that every division leaves nothing (cmd/build/nextexact_test.go).
+use next/matrix
+
+// row i of t, whose rows are n long, times the column y: the first k of its products, added
+pub fn along(t ∈ Array(Int), n ∈ Nat, i ∈ Nat, y ∈ Array(Int), k ∈ Nat) (Int) { if k == 0 { 0 } else { along(t, n, i, y, k - 1) + t[i * n + k - 1] * y[k - 1] } }
+
+// The first n columns of m cleared but for one number in each, a row for each column. c is that number, the same in all of them where the rows above are cleared too, and s is -1 where the
+// rows changed places an odd number of times: so the determinant is s · c, and 0 where a column has nothing left. What a column was cleared of is not written, as nothing reads it again.
+fn eliminated(m ∈ Array(Int) inout, n ∈ Nat, cols ∈ Nat, above) (c ∈ Int, s ∈ Int) where n <= cols && len(m) == n * cols {
+    loop k = 0, c = 1, s = 1 invariant 0 <= k && c != 0 {
+        k >= n -> (c, s)
+        else -> {
+            up = loop i = k invariant k <= i && i <= n {
+                i >= n -> n
+                else -> { assert matrix.inside(i, k, n, cols); if m[i * cols + k] == 0 { again(i + 1) } else { i } }
+            }
+            if up >= n { (0, 1) } else {
+                assert matrix.inside(up, k, n, cols)
+                assert matrix.inside(k, k, n, cols)
+                p = m[up * cols + k]
+                if up != k {
+                    loop j = k invariant k <= j {
+                        j >= cols -> ()
+                        else -> {
+                            assert matrix.inside(up, j, n, cols)
+                            assert matrix.inside(k, j, n, cols)
+                            x = m[up * cols + j]
+                            m[up * cols + j] := m[k * cols + j]
+                            m[k * cols + j] := x
+                            again(j + 1)
+                        }
+                    }
+                } else { () }
+                loop i = if above { 0 } else { k + 1 } invariant 0 <= i {
+                    i >= n -> ()
+                    i == k -> again(i + 1)
+                    else -> {
+                        assert matrix.inside(i, k, n, cols)
+                        x = m[i * cols + k]
+                        loop j = k + 1 invariant k < j {
+                            j >= cols -> ()
+                            else -> {
+                                assert matrix.inside(i, j, n, cols)
+                                assert matrix.inside(k, j, n, cols)
+                                m[i * cols + j] := (p * m[i * cols + j] - x * m[k * cols + j]) / c  // nothing is left over
+                                again(j + 1)
+                            }
+                        }
+                        again(i + 1)
+                    }
+                }
+                again(k + 1, p, if up == k { s } else { -s })
+            }
+        }
+    }
+}
+
+pub fn determinant(a) where a.rows == a.cols {
+    var m := array { a.t[k] : k ∈ 0..a.rows * a.cols - 1 }
+    (c, s) = eliminated(m, a.rows, a.cols, false)
+    s * c
+}
+
+pub fn solve(a, b) where a.rows == a.cols && len(b) == a.rows { solved(a.t, b, a.rows) }
+
+fn solved(t ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) (d ∈ Int, y ∈ Array(Int)) where len(t) == n * n && len(b) == n
+    ensure len(y) == n && (d != 0 ⇒ ∀ i ∈ 0..n - 1 : along(t, n, i, y, n) == d * b[i])
+{
+    cols = n + 1
+    var m := array { 0 : _ ∈ 0..n * cols - 1 }
+    loop i = 0 invariant 0 <= i {
+        i >= n -> ()
+        else -> {
+            loop j = 0 invariant 0 <= j { j >= n -> (); else -> { assert matrix.inside(i, j, n, n); assert matrix.inside(i, j, n, cols); m[i * cols + j] := t[i * n + j]; again(j + 1) } }
+            assert matrix.inside(i, n, n, cols)
+            m[i * cols + n] := b[i]
+            again(i + 1)
+        }
+    }
+    (c, s) = eliminated(m, n, cols, true)
+    var y := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0 invariant 0 <= i { i >= n -> (); else -> { assert matrix.inside(i, n, n, cols); y[i] := s * m[i * cols + n]; again(i + 1) } }
+    if c == 0 { (0, y) } else if holds(t, b, s * c, y, n) { (s * c, y) } else { abandon("exact.solve: a division left something") }
+}
+// whether a · y is d · b
+fn holds(t ∈ Array(Int), b ∈ Array(Int), d ∈ Int, y ∈ Array(Int), n ∈ Nat) (r ∈ Bool) where len(t) == n * n && len(b) == n && len(y) == n
+    ensure r ⇒ ∀ i ∈ 0..n - 1 : along(t, n, i, y, n) == d * b[i]
+{
+    loop i = 0 invariant 0 <= i && (∀ k ∈ 0..i - 1 : along(t, n, k, y, n) == d * b[k]) {
+        i >= n -> true
+        row(t, y, n, i) == d * b[i] -> again(i + 1)
+        else -> false
+    }
+}
+fn row(t ∈ Array(Int), y ∈ Array(Int), n ∈ Nat, i ∈ Nat) (s ∈ Int) where len(t) == n * n && len(y) == n && i < n ensure s == along(t, n, i, y, n) {
+    loop j = 0, s = 0 invariant 0 <= j && j <= n && s == along(t, n, i, y, j) { j >= n -> s; else -> { assert matrix.inside(i, j, n, n); again(j + 1, s + t[i * n + j] * y[j]) } }
+}

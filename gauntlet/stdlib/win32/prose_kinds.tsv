@@ -770,6 +770,9 @@ qos2.QOSStartTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
 qos2.QOSStartTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
 qos2.QOSStopTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
 qos2.QOSStopTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+securitybaseapi.AllocateAndInitializeSid	gives	pSid	its page: freed by FreeSid
+securitybaseapi.AllocateAndInitializeSid	kind	pSid MADESID	its page: freed by FreeSid, which is of its SIDs alone
+securitybaseapi.MADESID	sub	winnt.PSID	AllocateAndInitializeSid's page: it is a SID, and what takes one may be given it
 shlobj_core.SHChangeNotification_Lock	gives	-	SHChangeNotification_Unlock's page: unlocks it
 shlobj_core.SHChangeNotification_Lock	kind	- CHANGELOCK	SHChangeNotification_Unlock's page: unlocks it
 shlobj_core.SHChangeNotification_Unlock	kind	hLock CHANGELOCK	its page: SHChangeNotification_Lock's
@@ -1154,6 +1157,99 @@ winsock2.WSAResetEvent	kind	hEvent EVENT	its page: an event object's handle
 winsock2.WSAResetEvent	lent	hEvent	its page: an event object's handle, by rule E
 winsock2.WSASetEvent	kind	hEvent EVENT	its page: an event object's handle
 winsock2.WSASetEvent	lent	hEvent	its page: an event object's handle, by rule E
+winsplp.DevQueryPrint	kind	hPrinter winspool.PRINTER	by reading: it has no page, and its header calls the handle hPrinter
+winsplp.DevQueryPrint	lent	hPrinter	by reading: it has no page, and its header calls the handle hPrinter; by rule E
+winspool.AbortPrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.AbortPrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.AddJobA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.AddJobA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.AdvancedDocumentPropertiesA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.AdvancedDocumentPropertiesA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.ClosePrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.ClosePrinter	takes	hPrinter	its page: the handle is no longer valid when it answers, whether it succeeded or not
+winspool.CloseSpoolFileHandle	kind	hPrinter PRINTER	its page: the printer the file is of
+winspool.CloseSpoolFileHandle	kind	hSpoolFile SPOOLFILE	its page: GetSpoolFileHandle's
+winspool.CloseSpoolFileHandle	lent	hPrinter	its page: ClosePrinter ends it, after this
+winspool.CloseSpoolFileHandle	takes	hSpoolFile	its page: closes it
+winspool.ConnectToPrinterDlg	gives	-	by reading: its page answers a printer's handle, which DeletePrinter and GetPrinter take, and names no end; ClosePrinter ends a printer's handle
+winspool.ConnectToPrinterDlg	kind	- PRINTER	by reading: its page answers a printer's handle, which DeletePrinter and GetPrinter take, and names no end; ClosePrinter ends a printer's handle
+winspool.DeleteFormA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.DeleteFormA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.DeleteJobNamedProperty	kind	hPrinter PRINTER	by reading: it has no page, and its header calls the handle hPrinter
+winspool.DeleteJobNamedProperty	lent	hPrinter	by reading: it has no page, and its header calls the handle hPrinter; by rule E
+winspool.DeletePrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's, which it does not close
+winspool.DeletePrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, which it does not close
+winspool.DeletePrinterDataA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.DeletePrinterDataA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.DeletePrinterDataExA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.DeletePrinterDataExA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.DeletePrinterKeyA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.DeletePrinterKeyA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.DocumentPropertiesA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.DocumentPropertiesA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EndDocPrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EndDocPrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EndPagePrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EndPagePrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EnumFormsA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EnumFormsA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EnumJobsA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EnumJobsA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EnumPrinterDataA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EnumPrinterDataA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EnumPrinterDataExA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EnumPrinterDataExA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.EnumPrinterKeyA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.EnumPrinterKeyA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.FindClosePrinterChangeNotification	kind	hChange PRINTERCHANGE	its page: FindFirstPrinterChangeNotification's
+winspool.FindClosePrinterChangeNotification	takes	hChange	its page: closes it, and it is given to no call after
+winspool.FindNextPrinterChangeNotification	kind	hChange PRINTERCHANGE	its page: FindFirstPrinterChangeNotification's
+winspool.FindNextPrinterChangeNotification	lent	hChange	its page: FindFirstPrinterChangeNotification's, by rule E
+winspool.FlushPrinter	kind	hPrinter PRINTER	its page: the one WritePrinter was given
+winspool.FlushPrinter	lent	hPrinter	its page: the one WritePrinter was given, by rule E
+winspool.GetFormA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.GetFormA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.GetJobA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.GetJobA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.GetPrinterA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.GetPrinterA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.GetPrinterDataA	kind	hPrinter PRINTER	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's
+winspool.GetPrinterDataA	lent	hPrinter	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's, by rule E
+winspool.GetPrinterDataExA	kind	hPrinter PRINTER	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's
+winspool.GetPrinterDataExA	lent	hPrinter	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's, by rule E
+winspool.GetPrinterDriver2A	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.GetPrinterDriver2A	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.GetPrinterDriverA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.GetPrinterDriverA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.OpenPrinter2W	gives	phPrinter	its page: ended by ClosePrinter
+winspool.OpenPrinter2W	kind	phPrinter PRINTER	its page: ended by ClosePrinter
+winspool.OpenPrinterA	gives	phPrinter	its page: ended by ClosePrinter
+winspool.OpenPrinterA	kind	phPrinter PRINTER	its page: ended by ClosePrinter
+winspool.PRINTERCHANGE	sub	winnt.WAITABLE	FindFirstPrinterChangeNotification's page: signalled when what it watches changes
+winspool.PrinterMessageBoxA	kind	hPrinter PRINTER	by reading: it has no page, and its header calls the handle hPrinter
+winspool.PrinterMessageBoxA	lent	hPrinter	by reading: it has no page, and its header calls the handle hPrinter; by rule E
+winspool.PrinterProperties	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.PrinterProperties	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.ReadPrinter	kind	hPrinter PRINTER	its page: OpenPrinter's
+winspool.ReadPrinter	lent	hPrinter	its page: OpenPrinter's, by rule E
+winspool.ReportJobProcessingProgress	kind	printerHandle PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.ReportJobProcessingProgress	lent	printerHandle	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.ResetPrinterA	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.ResetPrinterA	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.ScheduleJob	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.ScheduleJob	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.SetPrinterDataA	kind	hPrinter PRINTER	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's
+winspool.SetPrinterDataA	lent	hPrinter	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's, by rule E
+winspool.SetPrinterDataExA	kind	hPrinter PRINTER	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's
+winspool.SetPrinterDataExA	lent	hPrinter	its page: OpenPrinter's, OpenPrinter2's or AddPrinter's, by rule E
+winspool.StartPagePrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.StartPagePrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.WaitForPrinterChange	kind	hPrinter PRINTER	by reading: it has no page, and its header calls the handle hPrinter
+winspool.WaitForPrinterChange	lent	hPrinter	by reading: it has no page, and its header calls the handle hPrinter; by rule E
+winspool.WritePrinter	kind	hPrinter PRINTER	its page: OpenPrinter's or AddPrinter's
+winspool.WritePrinter	lent	hPrinter	its page: OpenPrinter's or AddPrinter's, by rule E
+winspool.XcvDataW	kind	hXcv PRINTER	its page: OpenPrinter's
+winspool.XcvDataW	lent	hXcv	its page: OpenPrinter's, by rule E
 wintrust.HCATADMIN	handle		the header: a HANDLE by another name; its page: releases CryptCATAdminAcquireContext's
 winuser.BeginDeferWindowPos	gives	-	its page: what EndDeferWindowPos is given
 winuser.DeferWindowPos	gives	-	its page: may be another than it was given, and is what EndDeferWindowPos is given

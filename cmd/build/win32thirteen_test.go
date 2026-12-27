@@ -131,7 +131,14 @@ func TestWhoSignedAProgramIsSaid(t *testing.T) {
 		"  by CN=" + c.Subject.CommonName + ", O=" + c.Subject.Organization[0] + ", ",
 		"  vouched for by CN=" + c.Issuer.CommonName + ", O=" + c.Issuer.Organization[0] + ", ",
 		"  from " + c.NotBefore.UTC().Format(time.DateOnly) + " to " + c.NotAfter.UTC().Format(time.DateOnly) + fmt.Sprintf(", a key of %d bits", key.N.BitLen()),
+		"  good today, its key " + map[bool]string{true: "for signatures", false: "not for signatures"}[c.KeyUsage&x509.KeyUsageDigitalSignature != 0] + fmt.Sprintf(", known by %x", c.SubjectKeyId),
 		fmt.Sprintf("  %x", sha1.Sum(c.Raw)),
+	}
+	if c.KeyUsage == 0 { // the certificate has no such extension, and is good for any use
+		want[4] = strings.Replace(want[4], "not for signatures", "for any use", 1)
+	}
+	if now := time.Now(); now.After(c.NotAfter) {
+		want[4] = strings.Replace(want[4], "good today", "no longer good", 1)
 	}
 	at := bytes.Index(b, m.sig)
 	if at < 0 {

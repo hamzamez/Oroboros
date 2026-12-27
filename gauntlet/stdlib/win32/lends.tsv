@@ -1289,6 +1289,7 @@ wincrypt.CertAddEnhancedKeyUsageIdentifier	pszUsageIdentifier	silent	it adds the
 wincrypt.CertAddSerializedElementToStore	pbElement	silent	the page says it copies where no store is given, and does not say it of a store	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddserializedelementtostore
 wincrypt.CertCreateCRLContext	pbCrlEncoded	lends	page: copies the encoded CRL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatecrlcontext
 wincrypt.CertCreateCTLContext	pbCtlEncoded	lends	page: copies the encoded CTL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatectlcontext
+wincrypt.CertFindExtension	oid	lends	C: looks up	-
 wincrypt.CertIsWeakHash	pwszCNGHashAlgid,pwszFileName	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CertOIDToAlgId	pszObjId	lends	C: converts a text	-
 wincrypt.CertOpenStore	lpszStoreProvider	silent	it answers a store, and the page does not say the name of its provider is copied	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certopenstore

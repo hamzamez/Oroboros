@@ -19,3 +19,5 @@ ws2_32 over wsock32
 jscript9 over chakra
 mspatcha over mspatchc
 normaliz over kernel32
+# Their pages say Library, Winspool.lib, and DLL, Spoolss.dll: that library's import is winspool.drv's, as OpenPrinter's page has it, and spoolss.dll is the spooler's own side, which its service loads
+winspool.drv over spoolss

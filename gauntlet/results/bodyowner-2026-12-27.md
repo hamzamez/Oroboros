@@ -28,6 +28,10 @@ A body whose loop calls one that is hidden can count past every word. What the l
 
 No program's outcome changed. 21 programs' text did: `expenses` 60,679 to 59,696 with none of its five opened, `web` 8,777 to 7,808 with none of twelve, `devices` 2,915 to 1,986, `relay` 5,975 to 5,311. `schedule`, `events`, `measure` and `squeeze` were compiled the old way and stand now. Two grew: `serves` by 242 lines and `pe` by 23.
 
+## A judge of what lies between a body and its caller
+
+Two of the faults of closedwin were of a table or a text a body answers, and only a Windows program built and run could show them. The run with storage (`ir/heaprun_test.go`), which says of each cell who gave it back, now runs programs with every body apart: eight forms of an arm's answer in 10 s, none used after its end, given back twice or lost, and with the fault of the kept text it says so (`TestWhatABodyApartMakesIsGivenBackOnce`).
+
 ## What failed first
 
 - A table that a function reads was taken for one it writes, since every table given to a function of the program was taken for a buffer.
@@ -49,4 +53,3 @@ No program's outcome changed. 21 programs' text did: `expenses` 60,679 to 59,696
 
 - A slot *taken* under a tag: `traced`'s `named(h ∈ Option(HANDLE))`.
 - What a body asks of a text or a number it is given, found as what it answers is: `nulfree(name)`, a divisor that is not 0.
-- A judge that runs a program's bodies apart with their storage, which would have found the last fault of closedwin.

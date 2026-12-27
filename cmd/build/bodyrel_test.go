@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
-	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -39,43 +38,6 @@ func TestABodyAnswersWhatItIsGiven(t *testing.T) {
 	}
 	// a scan that may stay where it is: its caller's index is not proven, and the program is refused as it is with the body at its calls
 	answersOn(t, strings.Replace(scanTwice, "loop j = i + 1", "loop j = i", 1), "!does not follow", "go")
-}
-
-// THE ENTRIES OF A TABLE A BODY ANSWERS ARE WHAT IS SAID OF THEM AT THE CALL: a file's bytes are bytes to who copies them.
-func TestABodysTableIsOfWhatIsSaid(t *testing.T) {
-	closing(t)
-	const src = `use io
-use os
-use result
-fn upper(src ∈ Array(0..255)) {
-    var out := array { 0 : _ ∈ 0..len(src)-1 }
-    loop i = 0 { i >= len(out) || i >= len(src) -> out; else -> { out[i] := src[i]; again(i + 1) } }
-}
-export fn main() () {
-    case os.ReadFile("no such file") {
-        result.'ok(b) -> io.print_line(os.text_of(upper(b)))
-        result.'err(_) -> io.print_line("none")
-    }
-}
-`
-	opened := func(p *bool) int {
-		if p != nil {
-			*p = true
-			defer func() { *p = false }()
-		}
-		was := eval.Bodies.Fell.Get() + eval.Bodies.Opened.Get()
-		answersOn(t, src, "none", "go")
-		return eval.Bodies.Fell.Get() + eval.Bodies.Opened.Get() - was
-	}
-	if n := opened(nil); n != 0 {
-		t.Errorf("%d bodies opened", n)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	if opened(&ir.PlantAnswerOfItsKindAlone) == 0 {
-		t.Error("PlantAnswerOfItsKindAlone opens nothing")
-	}
 }
 
 // A TABLE KNOWN BY ITS RULE IS MADE FOR NO CALL: its reader is staged beside it, as it is with nothing closed, and no table is built to be given.

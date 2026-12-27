@@ -39,6 +39,7 @@ type body struct {
 	relations  []*ir.Prop // what it answers against what it is given, proven
 	lens, long []string   // how long each table it is given is, and each it answers
 	said       []string   // of each parameter, the set its header says
+	says       []string   // of each it answers, the set its header says, which it owes itself
 	free       bool       // what it is given has no kind, and it has what it asks
 	sets       []string   // what it answers, decided
 	found      []string   // what it answers, of all it is given, before any pass
@@ -673,7 +674,7 @@ func (e *ev) knows(v ir.V, o *ev, w ir.V) {
 
 // bodyOf stages f at values as. What its header says of its answer it owes itself, of whatever it is given, and each call of it has that; where the definition stands under its header (whole), its claims are proven there.
 //
-// PlantTablesSetUnsaid tells a body nothing of the set its header says a table is in (TestABodyKnowsItsTablesSet).
+// PlantTablesSetUnsaid tells a body nothing of the set its header says a table is in (TestABodyIsOfTheKindsItSays).
 func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body) {
 	b = &body{def: f.def, name: p.bodyName(f.def)}
 	e := p.ev(nil)
@@ -758,7 +759,8 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		}
 		if len(parts) == len(b.outs) {
 			for j, x := range b.outs {
-				switch t := p.denotes(parts[j]); {
+				b.says = append(b.says, p.denotes(parts[j]))
+				switch t := b.says[j]; {
 				case strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int":
 					e.b.Declare(x, t)
 				case e.b.Declared(x) == "" && ir.HostSet(p.Target, t) && !PlantAnswersHostSetUnsaid: // which of the host's sets hold a file and a reader both is its header's to say
@@ -1118,7 +1120,15 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 		}
 		anew := false
 		for j, x := range answers {
+			if j < len(g.says) && !PlantTablesSetUnsaid {
+				x = ir.Within(x, g.says[j])
+			}
 			y, grew := ir.JoinSets(p.Target, s.answers[j], x, s.grew)
+			if j < len(g.says) && !PlantTablesSetUnsaid { // as what is given
+				if y = ir.Within(y, g.says[j]); y == s.answers[j] {
+					grew = false
+				}
+			}
 			s.answers[j], anew = y, anew || grew
 			if lens[j] != "" {
 				y, grew = ir.JoinSets(p.Target, s.long[j], lens[j], s.grew)
@@ -1193,6 +1203,11 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 				out(b, "is given", sets, lens, of[b].given, b.lens)
 			}
 		})
+		for j := range answers {
+			if j < len(g.says) {
+				answers[j] = ir.Within(answers[j], g.says[j])
+			}
+		}
 		if i > 0 {
 			out(g, "answers", answers, lens, of[g].answers, g.long)
 		}
@@ -1289,10 +1304,10 @@ func (p *Program) decided(open map[*body]error) {
 
 var PlantTablesSetUnsaid bool
 
-// PlantAnswerHeldAsItsKind holds a table a body answers as a table of integers, whatever set they are found in (TestABodysBytesAreBytes).
+// PlantAnswerHeldAsItsKind holds a table a body answers as a table of integers, whatever set they are found in (TestABodyIsOfTheKindsItSays).
 var PlantAnswerHeldAsItsKind bool
 
-// PlantAnswersHostSetUnsaid leaves which of the host's sets a body answers to what its arms have in common, whatever its header says (TestABodyAnswersTheHostSetItSays).
+// PlantAnswersHostSetUnsaid leaves which of the host's sets a body answers to what its arms have in common, whatever its header says (TestABodyIsOfTheKindsItSays).
 var PlantAnswersHostSetUnsaid bool
 
 // PlantUncalledStays decides a body that nobody calls once the kinds are known, of kinds nobody gives it (TestABodyNobodyCallsIsLeftOut).

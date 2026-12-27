@@ -1052,6 +1052,13 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	if err := p.led.balance(); err != nil {
 		return nil, nil, nil, "", err
 	}
+	if how.closed && !p.blocks && !PlantRunNotFinal { // what refuses it once its representations are fixed is asked here too, where it may yet be compiled whole
+		for _, g := range append([]*ir.Func{f}, beside...) {
+			if err := ir.ToP(tg, g.Clone()); err != nil {
+				return nil, nil, nil, "", err
+			}
+		}
+	}
 	leg.Add(*sum)
 	return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
 }
@@ -1249,3 +1256,6 @@ var PlantParameterNamedInside bool
 
 // PlantUnitUnknownOpaque makes the unknown of () one opaque value, which no pattern `()` takes apart: a process whose one message is () was refused as a value applied to a function (TestAMessageMayBeNothing).
 var PlantUnitUnknownOpaque bool
+
+// PlantRunNotFinal leaves what refuses a program whose bodies are apart, once its representations are fixed, to its printing, where nothing compiles it again (TestABodyIsOfTheKindsItSays).
+var PlantRunNotFinal bool

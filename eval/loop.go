@@ -584,7 +584,7 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 	fail := func() (Val, bool) {
 		e.undo(start)
 		if !PlantRunWithoutBudget {
-			if e.prog != nil && e.steps > e.mostSteps { // nor is it tried again at another call, or another round of a loop round it
+			if e.prog != nil && e.steps > e.mostSteps && (e.steps-from > staticLoopSteps || PlantInnerLoopBlamed) { // it, and not the loop round it, whose budget may end inside this one; nor is it tried again at another call, or another round of a loop round it
 				if e.prog.costly == nil {
 					e.prog.costly = map[int]bool{}
 				}
@@ -779,3 +779,6 @@ func (e *ev) carried(vs []Val) {
 
 // PlantLoopVariableUnowed lets a loop's variable drop a relevant value, as before (TestAFailureDroppedBeforeAJump).
 var PlantLoopVariableUnowed bool
+
+// PlantInnerLoopBlamed leaves as code for good the loop in which the budget of one round it ended, as before (TestTheLoopThatCostsIsLeft).
+var PlantInnerLoopBlamed bool

@@ -1620,11 +1620,6 @@ func (a *intervals) stmt(s *Stmt) {
 				ty = a.f.Types[v]
 			}
 			a.fs[v] = a.declared(ty)
-			// AND OF A TABLE THE PROGRAM'S FUNCTION ANSWERS, WHAT IS SAID OF IT AT THE CALL: the function's result is held as the kind it is, `array int`, and which set its entries are in is what was proven of its body and said here
-			// (bodies.go), so a file's bytes were any integer where they were read again. PlantAnswerOfItsKindAlone.
-			if said := a.f.Types[v]; p.Program && ty != said && KindOf(said) == "array int" && !PlantAnswerOfItsKindAlone {
-				a.fs[v].el = meetIV(a.fs[v].el, a.declared(said).el)
-			}
 			// A MESSAGE'S INTEGER IS IN THE WORD: `send` owes it, being refused what is past it (W5), whatever set it was said to be of
 			if op, _ := opOf(s); op == core.ReceiveName && a.tg.ValueType(ty) == "int" {
 				a.fs[v].v = meetIV(a.fs[v].v, iv{lo: ei(a.tg.Word.Lo), hi: ei(a.tg.Word.Hi)})
@@ -4564,6 +4559,3 @@ var PlantParamlessLoopHalts bool
 // quotient is h: a table of pairs' flat length assumed one shorter than its `where` allows (ir/interval.go, narrowAssumed;
 // cmd/gen's TestAQuotientsBoundIsItsOperands).
 var PlantQuotientPreimageNarrow bool
-
-// PlantAnswerOfItsKindAlone knows a table a function of the program's answers by its kind alone (TestABodysTableIsOfWhatIsSaid).
-var PlantAnswerOfItsKindAlone bool

@@ -200,11 +200,23 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	// which backend compiles it is refused before any work is done.
 	var code string
 	var calleeIR []*ir.Func
+	// with is the program's functions as print writes each, the entry's first
+	with := func(print func(*emit.Target, *ir.Func) (string, error)) (string, error) {
+		code, err := print(tg, fA)
+		for _, f := range beside {
+			var c string
+			if err == nil {
+				c, err = print(tg, f)
+				code += "\n" + c
+			}
+		}
+		return code, err
+	}
 	switch backend {
 	case "js":
-		code, err = js.FromFunc(tg, fA)
+		code, err = with(js.FromFunc)
 	case "java":
-		code, err = java.FromFunc(tg, fA)
+		code, err = with(java.FromFunc)
 	case "llvm":
 		code, err = llvm.FromFunc(tg, fA)
 		if err == nil {
@@ -218,14 +230,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 			code = llvm.File(tg, funcs, "oro-main")
 		}
 	case "go":
-		code, err = golang.FromFunc(tg, fA)
-		for _, f := range beside {
-			var c string
-			if err == nil {
-				c, err = golang.FromFunc(tg, f)
-				code += "\n" + c
-			}
-		}
+		code, err = with(golang.FromFunc)
 	default:
 		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}

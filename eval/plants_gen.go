@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 394 planted faults, registered so that a memo can key on the active ones.
+// 399 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -83,6 +83,8 @@ func init() {
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
 		"PlantClaimsTableRun":           &PlantClaimsTableRun,
+		"PlantClosedAnswerUnowed":       &PlantClosedAnswerUnowed,
+		"PlantClosedExact":              &PlantClosedExact,
 		"PlantCompositeNameKept":        &PlantCompositeNameKept,
 		"PlantComputedEndUnread":        &PlantComputedEndUnread,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
@@ -92,7 +94,9 @@ func init() {
 		"PlantConstantCallsAreCode":     &PlantConstantCallsAreCode,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
 		"PlantConstantTextIndexed":      &PlantConstantTextIndexed,
+		"PlantConstantsGiven":           &PlantConstantsGiven,
 		"PlantCopyWithoutItsSteps":      &PlantCopyWithoutItsSteps,
+		"PlantCrashInABody":             &PlantCrashInABody,
 		"PlantCrashJoinForgets":         &PlantCrashJoinForgets,
 		"PlantCrashKeepsTheLock":        &PlantCrashKeepsTheLock,
 		"PlantDeedsOfItsOwn":            &PlantDeedsOfItsOwn,
@@ -139,6 +143,7 @@ func init() {
 		"PlantFusedArmStale":            &PlantFusedArmStale,
 		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
+		"PlantGivenOfOneCall":           &PlantGivenOfOneCall,
 		"PlantGuardForgotten":           &PlantGuardForgotten,
 		"PlantGuardUnchecked":           &PlantGuardUnchecked,
 		"PlantHandedNotGiven":           &PlantHandedNotGiven,

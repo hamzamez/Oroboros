@@ -66,7 +66,14 @@ func ExportName(s string) string { return export(s) }
 
 // CallOf is the text of a call of a function of the program, of n arguments.
 func (tg *Target) CallOf(name string, n int) string {
-	return export(name) + "(" + strings.TrimSuffix(strings.Repeat("%s, ", n), ", ") + ")"
+	spelled := export(name)
+	switch b, _ := tg.ResolveBackend(); b { // as the printer spells the function
+	case "js":
+		spelled = jsMangle(name)
+	case "java":
+		spelled = javaMangle(name)
+	}
+	return spelled + "(" + strings.TrimSuffix(strings.Repeat("%s, ", n), ", ") + ")"
 }
 
 // JSMangle is the JavaScript backend's spelling of a name, which the IR's

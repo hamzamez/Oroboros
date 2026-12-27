@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
@@ -96,6 +95,10 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 func (p *Program) closed(root *body, tail func(r *ir.Region) (*ir.Func, error)) (*ir.Func, error) {
 	c := p.closing
 	c.root, c.tail = root, tail
+	if len(c.order) > 0 {
+		whole, apart, called, once := c.sizes()
+		trace("closed: size: %d whole, %d apart, %d bodies of which %d called once", whole, apart, called, once)
+	}
 	// A CRASH IN A PROCESS ENDS THE PROCESS and not the program (spec/processes.md), and the end is a jump in the process's own text: a body that may crash stands at its calls there
 	if (root.e.b.Process || ir.OfAProcess(p.Target, &ir.Func{Body: root.region.Region})) && !PlantCrashInABody {
 		for _, b := range slices.Clone(c.order) { // callees first, so one that calls a crash has it by then
@@ -120,6 +123,29 @@ func (c *closing) count() map[*body]int {
 	}
 	of(c.root)
 	return n
+}
+
+// sizes is how many statements the program has with every call its body, and with each body apart; and how many bodies it calls, and how many of them once.
+func (c *closing) sizes() (whole, apart, called, once int) {
+	in := map[*body]int{}
+	var of func(g *body) int
+	of = func(g *body) int {
+		if n, ok := in[g]; ok {
+			return n
+		}
+		n, _ := ir.SizeOf(g.region.Region)
+		apart += n
+		c.calls(g, func(_ *ir.Stmt, b *body) { n += of(b) })
+		in[g] = n
+		return n
+	}
+	whole = of(c.root)
+	for _, n := range c.count() {
+		if called++; n == 1 {
+			once++
+		}
+	}
+	return
 }
 
 // calls says each call of a body in g.
@@ -212,6 +238,14 @@ func (c *closing) open(open map[*body]error) {
 
 // PlantCrashInABody leaves a body that may crash a function where its caller is a process (TestACrashInABodyEndsItsProcess).
 var PlantCrashInABody bool
+
+// AN INTEGER OF ANY SIZE IS NEVER THE CLOSING'S (factor-research §2's one class): where a function holds a value past the words, of what all its calls give or since a call hides how big its answer is, what it calls is opened, and
+// itself; what still is so with every call opened is the program's own. PlantClosedExact.
+var errExact = errors.New("it holds an integer past every word")
+var PlantClosedExact bool
+
+// PlantGivenOfOneCall tells a body what its first call gives and no other (TestABodyIsProvenOfAllItsCalls).
+var PlantGivenOfOneCall bool
 
 // PlantClosedAnswerUnowed leaves what the header of a closed body says of its answer to nobody (TestAClosedBodyOwesItsAnswer).
 var PlantClosedAnswerUnowed bool
@@ -701,7 +735,7 @@ func (e *ev) settled(v Val) Val {
 func (p *Program) bodyName(def string) string {
 	n := p.prefix + "-" + strings.TrimSuffix(strings.NewReplacer(".", "-", "/", "-").Replace(def), core.OwnSuffix)
 	if p.bodyNames == nil {
-		p.bodyNames = map[string]int{}
+		p.bodyNames = map[string]int{p.prefix + "-main": 1} // the program's own function (Run)
 	}
 	if p.bodyNames[n]++; p.bodyNames[n] > 1 {
 		return fmt.Sprintf("%s-%d", n, p.bodyNames[n])
@@ -970,6 +1004,9 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 			}
 			t := of[b]
 			anew := !t.live
+			if !anew && PlantGivenOfOneCall {
+				return
+			}
 			t.live = true
 			for j, x := range sets {
 				if j < len(b.said) {
@@ -1111,6 +1148,7 @@ func (p *Program) decided(open map[*body]error) {
 			if err != nil {
 				return err
 			}
+			f.Unsaid = true // what does not follow is asked again with the body at its calls, and told there
 			ir.KnowLens(p.Target, f, b.lens, c.long)
 			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
 				return err
@@ -1124,6 +1162,9 @@ func (p *Program) decided(open map[*body]error) {
 			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], b.sets, b.f.Results)
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return err
+			}
+			if b.leg.Exact && !PlantClosedExact {
+				return errExact
 			}
 			if err := c.finish(b); err != nil {
 				return err
@@ -1143,14 +1184,4 @@ func (p *Program) decided(open map[*body]error) {
 		}
 		b.done = under
 	}
-}
-
-// sizes are the bodies by how much of the program their copies were, for a trace.
-func (c *closing) sizes() string {
-	var ns []string
-	for _, b := range c.order {
-		ns = append(ns, b.name)
-	}
-	sort.Strings(ns)
-	return strings.Join(ns, " ")
 }

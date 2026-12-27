@@ -39,7 +39,7 @@ type BlockCall struct {
 	Node int
 	// ChosenBy says its value is a truth value something reads: 𝔹 = 1 + 1 is a sum, and its only use is to be chosen by, here or
 	// wherever it is yielded to, a case of a case, which fuses inlined (the outliner's chosenAfter, treeshape-2026-12-03) and a
-	// call would materialize; one nothing reads (print_int's, ignored) is no case
+	// call would materialize; one nothing reads (`win/print`'s, ignored) is no case
 	ChosenBy bool
 }
 

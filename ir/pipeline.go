@@ -437,7 +437,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 
 // A RESULT THAT CLAIMS NOTHING IS HELD AS ITS YIELDS ARE (ADR 0062 item 8; the rung's rule, big.go, one row down): where every
 // yield is proven in U and one is outside S, the result is the unsigned word's, on a target whose U is its own (a pair's is
-// the rung's, ADR 0151). A program's main, whose value is io.print_int's n, yielded 1.6·10¹⁹ into an `int` result once a
+// the rung's, ADR 0151). A program's main, whose value was then io.print_int's n, yielded 1.6·10¹⁹ into an `int` result once a
 // constant of U was U's literal (ADR 0211), refused where its value is no one's. PlantUnclaimedResultInS types it S again.
 func resultsInU(tg *emit.Target, f *Func, sig *core.Sig) {
 	if !tg.Word.Unsigned || tg.Word.Pair || PlantUnclaimedResultInS {

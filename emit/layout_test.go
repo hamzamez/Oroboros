@@ -48,7 +48,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <winsock2.h>\n#include <ws2tcpip.h>\n#include <windows.h>\n#include <wintrust.h>\n#include <winhttp.h>\n#include <lm.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <mmreg.h>\n#include <msacm.h>\n#include <msi.h>\n#include <psapi.h>\n#include <lm.h>\n#include <wincred.h>\n#include <winevt.h>\n#include <wtsapi32.h>\n#include <wlanapi.h>\n#include <windns.h>\n#include <wininet.h>\n#include <stddef.h>\n" +
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <winsock2.h>\n#include <ws2tcpip.h>\n#include <windows.h>\n#include <wintrust.h>\n#include <winhttp.h>\n#include <lm.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <mmreg.h>\n#include <msacm.h>\n#include <msi.h>\n#include <psapi.h>\n#include <lm.h>\n#include <wincred.h>\n#include <winevt.h>\n#include <wtsapi32.h>\n#include <wlanapi.h>\n#include <windns.h>\n#include <wininet.h>\n#include <winspool.h>\n#include <stddef.h>\n" +
 			// a WM_COPYDATA's struct as it is sent, its bytes a table, and as it is received, their address
 			"typedef COPYDATASTRUCT COPYDATA;\n" +
 			// what lies at an address, an address and a number (targets/win32/held.oro), which no header names

@@ -213,7 +213,9 @@ func (c *checker) ir() result {
 // 8597: 120 programs of batch5 say other ranges than they did, and the sum is three more. `expenses` holds its amounts as numerals of any size, whose products and quotients owe 29 more on Windows; six programs are new; `mirror`, `who`, `java`, `gather` and twenty-four others owe fewer.
 // 8602: examples/win/lnk.oro brings 4 on windows and schedule.oro 1, `os/host.argv`'s lengths and a number's digits as they are rendered, as those before (handles-2026-12-27).
 // 8606: examples/win/outline.oro brings 4 on windows, a number's digits as they are rendered and the lengths a text grown in place writes with `or`, as those before (hkinds-2026-12-27).
-const mostOwed = 8606
+// 8748: examples/text/alarms.oro brings 124 on its four targets, a reader's places as peg.oro's; the three programs of certificates 15 on windows, `os/host.argv`'s lengths and a number's digits; 3 of the changed ones
+// (places-2026-12-27, grammar2-2026-12-27, winthirteen-2026-12-27).
+const mostOwed = 8748
 
 func countEmittedN(outs []outcome) int {
 	n := 0

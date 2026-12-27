@@ -216,14 +216,14 @@ func TestWhatIsReadByItsAddress(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
-	const src = "use win/print\nuse windows/errhandlingapi\nuse windows/lmaccess\nuse windows/lmshare\nuse windows/stringapiset\nuse windows/winbase\nuse windows/winhttp\nuse windows/winsock2\nuse windows/winver\n" +
-		"fn say(s) { ignore(print.print_str(s)) }\nfn or(o) { case o { 'none -> \"none\"; 'some(s) -> s } }\nfn refused(n) { if n == 0 { \"done\" } else { \"refused\" } }\n" +
+	const src = "use win/print\nuse windows/errhandlingapi\nuse windows/handleapi\nuse windows/lmaccess\nuse windows/lmshare\nuse windows/stringapiset\nuse windows/winbase\nuse windows/winhttp\nuse windows/winsock2\nuse windows/winver\n" +
+		"fn say(s) { ignore(print.print_str(s)) }\nfn or(o) { case o { 'none -> \"none\"; 'some(s) -> s } }\nfn shut(h) { case h { 'some(x) -> ignore(handleapi.CloseHandle(x)); 'none -> () } }\nfn refused(n) { if n == 0 { \"done\" } else { \"refused\" } }\n" +
 		"export fn main() {\n    say(or(winver.value(\"C:\\\\Windows\\\\System32\\\\cmd.exe\", \"CompanyName\")))\n    say(or(winver.value(\"C:\\\\Windows\\\\System32\\\\cmd.exe\", \"NoSuchName\")))\n    say(or(winver.value(\"C:\\\\Windows\\\\win.ini\", \"CompanyName\")))\n" +
 		"    say(or(winsock2.service_name(53, \"udp\")))\n" + // before Winsock is started
 		"    var w := array { 0 : _ ∈ 0..407 }\n    ignore(winsock2.WSAStartup(514, w))\n    say(or(winsock2.service_name(53, \"udp\")))\n    say(case winsock2.service_port(\"https\", \"tcp\") { 'none -> \"none\"; 'some(n) -> decimal(n) })\n" +
 		"    say(case winsock2.service_port(\"no such service\", \"tcp\") { 'none -> \"none\"; 'some(n) -> decimal(n) })\n" +
 		"    (a, u) = winhttp.person()\n    (b, m) = winhttp.machine()\n    say(decimal(a) ++ decimal(b) ++ (if m.access == 1 || m.access == 3 { \" known\" } else { \" unknown\" }))\n" +
-		"    var c := stringapiset.wide(\"cmd /c exit\")\n    (_, ok) = winbase.CreateProcessWithLogonW_null(stringapiset.wide(\"no such person\"), stringapiset.wide(\".\"), stringapiset.wide(\"x\"), 0, c, 0)\n    say(decimal(ok) ++ \" \" ++ decimal(errhandlingapi.GetLastError()))\n" +
+		"    var c := stringapiset.wide(\"cmd /c exit\")\n    (p, ok) = winbase.CreateProcessWithLogonW_null(stringapiset.wide(\"no such person\"), stringapiset.wide(\".\"), stringapiset.wide(\"x\"), 0, c, 0)\n    say(decimal(ok) ++ \" \" ++ decimal(errhandlingapi.GetLastError()))\n    if ok != 0 { shut(p.hProcess); shut(p.hThread) } else { () }\n" +
 		"    e = stringapiset.wide(\"\")\n    (_, r1) = lmaccess.NetUserAdd_1(e, e, e, 1)\n    (_, r2) = lmaccess.NetLocalGroupAdd_1(e, e)\n    (_, r3) = lmshare.NetShareAdd_2(e, stringapiset.wide(\"C:\\\\no such folder\"), e, 1)\n" +
 		"    say(refused(r1) ++ \" \" ++ refused(r2) ++ \" \" ++ refused(r3) ++ \" \" ++ refused(lmaccess.NetLocalGroupAddMembers_3(stringapiset.wide(\"no such group\"), stringapiset.wide(\"no such person\"))))\n}\n"
 	want := "Microsoft Corporation none none none domain 443 none 00 known 0 1326 refused refused refused refused"

@@ -83,13 +83,13 @@ func TestADeterminedFieldIsTheDeclarations(t *testing.T) {
 func TestACellAfterAnOutCallIsACell(t *testing.T) {
 	t.Parallel()
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "empty.txt"))
-	src := "use win/print\nuse windows/fileapi\nuse windows/sysinfoapi\nuse llvm\n\n" +
+	src := "use win/print\nuse windows/fileapi\nuse windows/handleapi\nuse windows/sysinfoapi\nuse llvm\n\n" +
 		"export fn main() {\n" +
 		"    (d, u) = sysinfoapi.GetLocalTime()\n" +
 		"    expect 'some(h) = fileapi.CreateFileA(\"" + path + "\", 3221225472, 0, 'none, 2, 128, 'none) else \"no file\"\n" +
 		"    var hi := 0\n" +
 		"    lo = fileapi.SetFilePointer(h, 0, hi, 2)\n" +
-		"    ignore(print.print_int(d.wYear))\n    ignore(print.print_int(lo))\n    ignore(print.print_int(hi))\n    ignore(u)\n}\n"
+		"    ignore(print.print_int(d.wYear))\n    ignore(print.print_int(lo))\n    ignore(print.print_int(hi))\n    ignore(u)\n    ignore(handleapi.CloseHandle(h))\n}\n"
 	if n := numbers(t, src, "windows", 3); n[0] < 2026 || n[1] != 0 || n[2] != 0 {
 		t.Errorf("the year %d, the position %d, its high half %d", n[0], n[1], n[2])
 	}

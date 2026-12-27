@@ -1,0 +1,39 @@
+// Which of this machine's own groups this process acts for: each by the name it has here, its number, and whether what the group may do this process may.
+//
+//   oro run examples/win/belongs.oro
+//
+// A person in Administrators whose process is not elevated is in the group only to be denied, which here is no. The status is 0 where the process is an administrator's, and 1 where it is not.
+use win/print
+use windows/processthreadsapi
+use windows/securitybaseapi
+use windows/sddl
+use windows/winbase
+
+fn says(s) { ignore(print.print_str(s)) }
+
+// S-1-5-32-n, the groups every Windows has: winnt.h's SECURITY_NT_AUTHORITY, 5, and SECURITY_BUILTIN_DOMAIN_RID, 32
+fn with(n ∈ 0..2^32-1, z, f) {
+    (made, ok) = securitybaseapi.AllocateAndInitializeSid(record { Value : array { 0, 0, 0, 0, 0, 5 } }, 2, 32, n, 0, 0, 0, 0, 0, 0)
+    if ok == 0 { z } else { case made { 'none -> z; 'some(s) -> { r = f(s); securitybaseapi.FreeSid(s); r } } }
+}
+
+// whether this process acts for a group; what it is, said
+fn told(n ∈ 0..2^32-1) (0..1) {
+    with(n, 0, fn(s) {
+        b = securitybaseapi.sid(s)
+        case winbase.account(b) {
+            'none -> 0 // this Windows has no such group
+            'some(a) -> {
+                (is, ok) = securitybaseapi.CheckTokenMembershipEx('none, s, 0)
+                says(a.name ++ ", " ++ sddl.sid(b) ++ ": " ++ (if ok == 0 { "not told" } else if is != 0 { "yes" } else { "no" }))
+                if ok != 0 && is != 0 { 1 } else { 0 }
+            }
+        }
+    })
+}
+
+export fn main() {
+    groups = array { 544, 545, 546, 547, 551, 555, 556, 558, 559, 562, 568, 573, 578, 580 }
+    first = loop i = 0, first = 0 { i >= len(groups) -> first; else -> { r = told(groups[i]); again(i + 1, if i == 0 { r } else { first }) } }
+    processthreadsapi.ExitProcess(1 - first)
+}

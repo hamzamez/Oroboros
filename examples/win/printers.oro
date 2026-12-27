@@ -1,0 +1,75 @@
+// The printers a person has here, each with what drives it, the port it is at, how it is and what waits in its queue; or of those named alone. Nothing is printed and nothing is changed.
+//
+//   oro run examples/win/printers.oro
+//   oro run examples/win/printers.oro "Microsoft Print to PDF"
+use io
+use os
+use windows/errhandlingapi
+use windows/processthreadsapi
+use windows/winerror
+use windows/winspool
+
+// the names of the numbers in s, each a power of two, after `none` where there is none
+fn named(s, bit, name, rest) { if s & bit != 0 { (if rest == "" { name } else { rest ++ ", " ++ name }) } else { rest } }
+
+fn how(s) {
+    a = named(s, winspool.PRINTER_STATUS_PAUSED, "paused", "")
+    b = named(s, winspool.PRINTER_STATUS_ERROR, "in error", a)
+    c = named(s, winspool.PRINTER_STATUS_PAPER_JAM, "jammed", b)
+    d = named(s, winspool.PRINTER_STATUS_PAPER_OUT, "out of paper", c)
+    e = named(s, winspool.PRINTER_STATUS_OFFLINE, "offline", d)
+    f = named(s, winspool.PRINTER_STATUS_PRINTING, "printing", e)
+    g = named(s, winspool.PRINTER_STATUS_TONER_LOW, "low on toner", f)
+    if g != "" { g } else if s == 0 { "ready" } else { "status " ++ decimal(s) }
+}
+
+fn doing(s) {
+    a = named(s, winspool.JOB_STATUS_PAUSED, "paused", "")
+    b = named(s, winspool.JOB_STATUS_ERROR, "in error", a)
+    c = named(s, winspool.JOB_STATUS_DELETING, "being deleted", b)
+    d = named(s, winspool.JOB_STATUS_SPOOLING, "being written", c)
+    e = named(s, winspool.JOB_STATUS_PRINTING, "printing", d)
+    f = named(s, winspool.JOB_STATUS_PRINTED, "printed", e)
+    if f != "" { f } else if s == 0 { "waiting" } else { "status " ++ decimal(s) }
+}
+
+fn waits(h) {
+    (bad, n) = winspool.jobs(h, 0, fn(n, j) {
+        io.print_line("    " ++ decimal(j.id) ++ " " ++ j.document ++ ", of " ++ j.user ++ ": " ++ (if j.said != "" { j.said } else { doing(j.status) }) ++ ", " ++ decimal(j.printed) ++ " of " ++ decimal(j.pages) ++ " pages, " ++ decimal(j.size) ++ " bytes")
+        if n < 2^30 { n + 1 } else { n }
+    })
+    if bad != 0 { io.print_line("  its queue is not told: error " ++ decimal(bad)) } else { io.print_line("  " ++ decimal(n) ++ " waiting") }
+}
+
+// what a printer is; 1 where Windows has none of that name, or does not say
+fn told(name ∈ String) {
+    if !nulfree(name) { 1 } else {
+        (opened, ok) = winspool.OpenPrinterA(name, 'none)
+        if ok == 0 { bad = errhandlingapi.why(0); io.print_line(name ++ ": " ++ (if bad == winerror.ERROR_INVALID_PRINTER_NAME { "there is none" } else { "error " ++ decimal(bad) })); 1 } else { case opened {
+            'none -> 1
+            'some(h) -> {
+                (no, p) = winspool.printer(h)
+                r = if no != 0 { io.print_line(name ++ ": not told, error " ++ decimal(no)); 1 } else {
+                    io.print_line(p.name)
+                    (_, d) = winspool.driver(h)
+                    io.print_line("  by " ++ p.driver ++ (if d.path == "" { "" } else { ", version " ++ decimal(d.version) ++ ", " ++ d.path }))
+                    io.print_line("  at " ++ p.port ++ (if p.place == "" { "" } else { ", " ++ p.place }) ++ (if p.attributes & winspool.PRINTER_ATTRIBUTE_NETWORK != 0 { ", another machine's" } else { "" }))
+                    io.print_line("  " ++ how(p.status))
+                    waits(h)
+                    0
+                }
+                ignore(winspool.ClosePrinter(h))
+                r
+            }
+        } }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    bad = if len(a) > 1 { loop i = 1, bad = 0 { i >= len(a) -> bad; else -> { r = told(a[i]); again(i + 1, if r != 0 { 1 } else { bad }) } } } else {
+        (no, r) = winspool.printers(0, fn(r, name) { q = told(name); if q != 0 { 1 } else { r } })
+        if no != 0 { io.print_line("no list of printers: error " ++ decimal(no)); 1 } else { r }
+    }
+    if bad != 0 { processthreadsapi.ExitProcess(1) } else { () }
+}

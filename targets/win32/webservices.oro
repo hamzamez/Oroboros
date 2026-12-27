@@ -35,8 +35,6 @@ module windows/webservices {
     pub set WS_FAULT_ERROR_PROPERTY_ID = -2^31..2^31-1
     pub set WS_HEADER_TYPE = -2^31..2^31-1
     pub set WS_HEAP = host "WS_HEAP*"
-    pub set WS_HEAP_PROPERTY = record { id ∈ WS_HEAP_PROPERTY_ID, value ∈ basetsd.ULONG_PTR, valueSize ∈ minwindef.ULONG }
-    repr WS_HEAP_PROPERTY c(id, value, valueSize)
     pub set WS_HEAP_PROPERTY_ID = -2^31..2^31-1
     pub set WS_LISTENER = host "WS_LISTENER*"
     pub set WS_LISTENER_PROPERTY_ID = -2^31..2^31-1
@@ -158,7 +156,7 @@ module windows/webservices {
     pub fn WsGetFaultErrorProperty(error ∈ WS_ERROR, id ∈ WS_FAULT_ERROR_PROPERTY_ID, buffer ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 { host expr call WsGetFaultErrorProperty(error, id, buffer, len(buffer)) stdcall lib "webservices" }
     pub fn WsSetFaultErrorProperty(error ∈ WS_ERROR, id ∈ WS_FAULT_ERROR_PROPERTY_ID, value ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsSetFaultErrorProperty(error, id, value, len(value)) stdcall lib "webservices" }
     pub fn WsCreateFaultFromError(error ∈ WS_ERROR, faultErrorCode ∈ winnt.HRESULT, faultDisclosure ∈ WS_FAULT_DISCLOSURE, heap ∈ WS_HEAP) (fault ∈ WS_FAULT, r ∈ winnt.HRESULT) { host expr call WsCreateFaultFromError(error, faultErrorCode, faultDisclosure, heap, &fault) stdcall lib "webservices" }
-    pub fn WsCreateHeap(maxSize ∈ basetsd.SIZE_T, trimSize ∈ basetsd.SIZE_T, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (heap ∈ Option(WS_HEAP), r ∈ winnt.HRESULT) { host expr call WsCreateHeap(maxSize, trimSize, properties, propertyCount, &heap, error) stdcall lib "webservices" }
+    pub fn WsCreateHeap(maxSize ∈ basetsd.SIZE_T, trimSize ∈ basetsd.SIZE_T, propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (heap ∈ Option(WS_HEAP), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateHeap(maxSize, trimSize, NULL, propertyCount, &heap, error) stdcall lib "webservices" }
     pub fn WsGetHeapProperty(heap ∈ WS_HEAP, id ∈ WS_HEAP_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetHeapProperty(heap, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsResetHeap(heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetHeap stdcall lib "webservices" }
     pub fn WsFreeHeap(heap ∈ WS_HEAP) () { host stmt call WsFreeHeap stdcall lib "webservices" }

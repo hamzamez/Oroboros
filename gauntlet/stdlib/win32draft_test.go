@@ -234,6 +234,12 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"wincrypt", "CertComparePublicKeyInfo", "pPublicKey1 ∈ CERT_PUBLIC_KEY_INFO_given", "it holds an address, and a program has none to give", "wincrypt.CRYPT_BIT_BLOB bytes", "", ""},             // whose count no annotation says
 		{"wincrypt", "CryptVerifyMessageSignature", "pVerifyPara ∈ CRYPT_VERIFY_MESSAGE_PARA", "it holds an address, and a program has none to give", "wincrypt.CRYPT_VERIFY_MESSAGE_PARA zero", "", ""}, // its callback's address
 		{"winsock2", "WSARecvDisconnect", "lpInboundDisconnectData ∈ Option(ptr)", "", "", "", ""},                                                                                                       // _In_opt_, and written through: no row, no record
+		// the fourteenth stage's (winfourteen-2026-12-27)
+		{"winspool", "OpenPrinterA", "(r != 0 ⇒ phPrinter ↦ _)", "where nulfree(pPrinterName) {", "winspool.OpenPrinterA gives", "", ""},
+		{"winspool", "GetCorePrinterDriversA", "left out, ", "pub fn", "winspool.GetCorePrinterDriversA left", "", ""},                    // a String for a list that two zeros end
+		{"winsock2", "WSAConnect", "lpCallerData, NULL, lpSQOS, NULL)", "lpCalleeData ∈ ws2def.WSABUF", "winsock2.WSAConnect is", "", ""}, // written through an address nobody set
+		{"webservices", "WsCreateHeap", "where propertyCount == 0", "properties ∈ Option(ptr)", "webservices.WsCreateHeap is", "", ""},
+		{"wincrypt", "CryptImportPublicKeyInfo", "pInfo ∈ CERT_PUBLIC_KEY_INFO_given", "it holds an address, and a program has none to give", "wincrypt.CryptImportPublicKeyInfo reads", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })

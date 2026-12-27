@@ -1,0 +1,18 @@
+# The fourteenth stage (gauntlet/results/winfourteen-2026-12-27.md): the printers. What ends each of their handles is in prose_kinds.tsv. The words are README.md's.
+winspool.OpenPrinter2A	left	the ANSI version is not implemented, and always fails	its page: it answers ERROR_NOT_SUPPORTED; OpenPrinter2W is declared
+winspool.ConnectToPrinterDlg	niche	NULL	its page: NULL where it fails, or nobody chose a printer
+winspool.CommitSpoolData	left	its page does not say whose the file's handle is where it fails	its page: it takes the file's handle, and answers the one to use after; where it fails, INVALID_HANDLE_VALUE, and no more is said
+winspool.GetCorePrinterDriversA	left	a list of texts that two zeros end, and a String is given with one	its page: a multi-string of the drivers' GUIDs
+winspool.GetCorePrinterDriversW	left	a list of texts that two zeros end, and a text is given with one	its page: a multi-string of the drivers' GUIDs
+winsock2.WSAConnect	is	lpCalleeData _Reserved_	its page: the caller says in it, before the call, where the bytes go and how many there is room for, so it is no answer; NULL where none are wanted, and TCP/IP has none
+winsock2.WSAConnect	is	lpGQOS _Reserved_	its page: it must be NULL
+winsock2.WSAJoinLeaf	is	lpCalleeData _Reserved_	its page: the caller says in it, before the call, where the bytes go and how many there is room for, so it is no answer; NULL where none are wanted
+webservices.WsCreateHeap	is	properties _Reserved_	its page: reserved, and to be NULL
+webservices.WsCreateHeap	is	propertyCount _Reserved_	its page: to be 0
+wincrypt.CryptImportPublicKeyInfo	reads	pInfo	by reading, as CryptImportPublicKeyInfoEx2's: the key is imported into the provider, which has one of its own
+wincrypt.CryptImportPublicKeyInfoEx	reads	pInfo	by reading, as CryptImportPublicKeyInfoEx2's: the key is imported into the provider, which has one of its own
+wincrypt.CryptImportPublicKeyInfoEx	is	pvAuxInfo _Reserved_	its page: reserved, and to be NULL
+wincrypt.CryptVerifyMessageSignatureWithKey	reads	pPublicKeyInfo	by reading: its page has the key to verify by; it answers whether the signature is right, by rule C
+wincrypt.CryptGetKeyIdentifierProperty	reads	pKeyIdentifier	by reading: its page has the key's identifier to look up; it answers a property of it in the caller's memory, by rule C
+wincrypt.CryptGetKeyIdentifierProperty	where	dwFlags / 32768 % 2 == 0	its page: with CRYPT_KEYID_ALLOC_FLAG, 0x8000 in wincrypt.h, it makes a block of its own and writes its address where pvData says
+securitybaseapi.AllocateAndInitializeSid	where	nSubAuthorityCount >= 1 && nSubAuthorityCount <= 8	its page: from 1 to 8

@@ -16,7 +16,7 @@ fn read(reader, heap, text) {
 }
 
 export fn main() {
-    (h, _) = webservices.WsCreateHeap(65536, 1024, 'none, 0, 'none)
+    (h, _) = webservices.WsCreateHeap(65536, 1024, 0, 'none)
     case h {
         'none -> ignore(print.print_str("no heap"))
         'some(heap) -> {

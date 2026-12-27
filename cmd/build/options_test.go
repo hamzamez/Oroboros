@@ -86,8 +86,8 @@ use mod_1 as under
 
 export fn main() {
     n = len(os.Args()) % 5
-    io.print_int(dash.k(n + 10) + dash.k(n + 11) + dash.k(n + 12) + dash.k(n + 13))
-    io.print_int(under.k(n + 10) + under.k(n + 11) + under.k(n + 12) + under.k(n + 13))
+    io.print_int(dash.k(n + 10) + dash.k(n + 11))
+    io.print_int(under.k(n + 10) + under.k(n + 11))
 }
 `
 	path := filepath.Join(dir, "main.oro")

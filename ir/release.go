@@ -1824,7 +1824,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	if shared := c.shared(); termRealized(tg, releaseText) {
 		for _, at := range rels {
 			if v := relOf[at]; at.r.Stmts[at.i].Name == "release" && shared(v) {
-				return fmt.Errorf("W11: %%%d is a text that another may have, and it is released without asking who has it", v)
+				return fmt.Errorf("W11: %%%d may be another's, or nobody's, and it is released without asking who has it", v)
 			}
 		}
 	}

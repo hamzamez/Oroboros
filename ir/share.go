@@ -444,6 +444,9 @@ func (c *relCtx) sharesBefore(r *Region, i int) map[V]int {
 // PlantTableSentTwice takes every table made here for its message's alone (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
 var PlantTableSentTwice bool
 
+// PlantZeroGivenBack gives back as made what a call answers in a slot its tag may not select, the zero in the program's image (TestAnAnsweredZeroIsNobodys: W11 refuses it).
+var PlantZeroGivenBack bool
+
 // shared says, of each text of f, whether one other than its owner here may have it: given a share here, or given to or by a function of the program's, which may give it one.
 func (c *relCtx) shared() func(V) bool {
 	find := c.classes()
@@ -471,6 +474,14 @@ func (c *relCtx) shared() func(V) bool {
 			}
 			if s.Op != OCall || s.Name != shareName && !c.tg.Prims.At(s.Name).Program && c.tg.Prims.At(s.Name).Kind != emit.ProcessKind {
 				continue
+			}
+			// A TABLE A FUNCTION DOES NOT MAKE ON EVERY PATH MAY BE THE ZERO, the storage of a slot no tag selects, which lies in the program's image and is nobody's, as a literal is (literal.go)
+			if p := c.tg.Prims.At(s.Name); p.Program && !(PlantZeroGivenBack && !c.w11) {
+				for k, v := range s.Res {
+					if c.table(v) && !isString(c.f.Types[v]) && k < len(p.Made) && !p.Made[k] {
+						is[find(c.rootOf(v))] = true
+					}
+				}
 			}
 			for _, v := range append(slices.Clone(s.Args), s.Res...) {
 				if isString(c.f.Types[v]) { // by the name it goes by there: its bytes alone, given away, are given no share (asBytes)

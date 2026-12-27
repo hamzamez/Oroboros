@@ -725,6 +725,9 @@ func (c *checker) compilerStep() result {
 						err = errors.New("a test failed before the group was stopped")
 					}
 				}
+				if !stopped || g.pkg != "" {
+					c.foundTests(asked, report) // stopped.go
+				}
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}
 					if err != nil { // said when it happens: the rest runs on, and the fix need not wait for it

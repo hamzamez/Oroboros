@@ -644,26 +644,31 @@ func (a *asked) took(pkg, cwd, dir, opens string, report map[testKey]testEvent) 
 	}
 }
 
+// seen is each package's strangers, the record's and those opened so far.
+func (a *asked) seen() map[string][]string {
+	out := map[string][]string{}
+	maps.Copy(out, a.c.prior.Strangers)
+	for p, fs := range a.odd {
+		all := maps.Clone(fs)
+		for _, f := range out[p] {
+			all[f] = true
+		}
+		out[p] = slices.Sorted(maps.Keys(all))
+	}
+	return out
+}
+
 // end says what the runs read past their keys, and puts each package's strangers in the keys of its tests.
 func (a *asked) end() string {
 	_ = os.RemoveAll(a.dir)
 	c := a.c
-	c.strangers = map[string][]string{}
-	for p, fs := range c.prior.Strangers {
-		c.strangers[p] = fs
-	}
+	c.strangers = a.seen()
 	list := func(of []string) string { sort.Strings(of); return strings.Join(first(of, 6), ", ") }
 	var odd []string
 	for p, fs := range a.odd {
-		all := map[string]bool{}
-		for _, f := range c.strangers[p] {
-			all[f] = true
-		}
 		for f := range fs {
-			all[f] = true
 			odd = append(odd, strings.TrimPrefix(p, "github.com/hamzamez/oroboros/")+": "+f)
 		}
-		c.strangers[p] = slices.Sorted(maps.Keys(all))
 	}
 	for t, k := range c.testKeys {
 		p, _, _ := strings.Cut(t, " ")

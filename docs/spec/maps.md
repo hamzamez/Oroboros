@@ -136,6 +136,8 @@ literal has parenthesised pairs.** There is no collision with `js.map` or any ho
 
 **Duplicate keys are an error**, by match.md's precedent for a repeated name in one clause. A graph
 is a function; two rows for one key is not one.
+Two keys known while compiling are compared there; of any others the literal owes that they differ, a claim proven or guarded as an index's bound is: `map { a : 1, b : 2 }` stands in the arm of `a != b`
+(2026-12-27, until when nothing asked, and `len` counted one key twice). A map with keys nobody can tell apart is filled, `var m := map(2)`, where a second store replaces the first.
 
 ### 3.2 There is no rule form, and the reason is the algebra
 

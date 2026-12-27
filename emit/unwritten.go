@@ -49,10 +49,11 @@ func takeUnwritten(p *Prim, path string) error {
 	for _, u := range said {
 		c := u.c
 		if x, at, holds, ok := core.GivenPart(c); ok {
-			if holds != "" || strings.HasSuffix(x, "'") {
-				return fmt.Errorf("%s: %s: of a part of a struct is said that it is new, `%s.%s ↦ _`, and nothing else (ADR 0305)", path, core.ShowName(p.Name), core.Spell(strings.TrimSuffix(x, "'")), strings.Join(at, "."))
+			x, after := strings.CutSuffix(x, "'")
+			if holds != "" {
+				return fmt.Errorf("%s: %s: of a part of a struct is said that it is new, `%s.%s ↦ _`, and nothing else (ADR 0305)", path, core.ShowName(p.Name), core.Spell(x), strings.Join(at, "."))
 			}
-			p.Parts, claimed = append(p.Parts, StructPart{Of: x, Path: at, When: u.when}), true
+			p.Parts, claimed = append(p.Parts, StructPart{Of: x, Path: at, After: after, When: u.when}), true
 			continue
 		}
 		if _, holds, ok := core.Given(c); ok {

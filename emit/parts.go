@@ -25,6 +25,7 @@ type StructPart struct {
 	Of    string
 	Path  []string
 	Takes bool
+	After bool // of a parameter's struct as the call leaves it, `t'.id ↦ _`
 	When  When // the answers it is given under (givenwhen.go)
 }
 
@@ -86,10 +87,10 @@ var PlantStructKeepsNothing bool
 // PlantPartsOfTheRawAlone hears what a call gives in a struct where the target did not take the call apart alone (TestWhatCreateProcessGivesIsClosed).
 var PlantPartsOfTheRawAlone bool
 
-// partArg is the argument the struct of a claim crosses in, or −1: the answer's is the caller's cell too, named as the answer is or as the cell given for it.
+// partArg is the argument the struct of a claim crosses in, or −1: the answer's is the caller's cell too, named as the answer is or as the cell given for it, and a struct the call writes in place is its parameter's, after the call.
 func (p Prim) partArg(c StructPart) int {
 	i := slices.Index(p.Names, c.Of)
-	if i < 0 || slices.Contains(p.Outs, i) == c.Takes {
+	if i < 0 || slices.Contains(p.Outs, i) == (c.Takes || c.After) || c.After && !core.IsCell(p.Args[i]) {
 		return -1
 	}
 	return i

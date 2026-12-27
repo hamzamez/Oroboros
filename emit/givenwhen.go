@@ -81,8 +81,12 @@ func (p *Prim) whenGiven(c *core.Term) (when When, claims []*core.Term, err erro
 	}
 	for _, t := range claims {
 		x, _, given := core.Given(t)
-		if s, _, _, part := core.GivenPart(t); part {
+		s, _, _, part := core.GivenPart(t)
+		if part {
 			x = s
+		}
+		if part && strings.HasSuffix(x, "'") {
+			continue // of a struct it writes in place, which partSteps asks
 		}
 		if i := slices.Index(p.Names, x); !given || !slices.Contains(p.Outs, i) {
 			return nil, nil, fmt.Errorf("claims `%s` under a condition: what is given where the call succeeded is what it leaves in a cell, a result beside its answer (ADR 0306)", core.ShowTerm(t))

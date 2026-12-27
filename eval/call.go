@@ -225,19 +225,19 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 		e.write(p, e.version(e.read(p), e.later(e.read(p), parts[k])))
 	}
+	var answer Val // what the call says of whether it did what it was asked (emit/givenwhen.go)
+	if results == 1 {
+		answer = parts[len(lent)]
+	}
 	for _, r := range refs {
 		if rec := structs[r.at]; rec != "" {
 			at := r.at
-			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, nil, nil))
+			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
 			continue
 		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
 	}
 	var val []Val
-	var answer Val // what the call says of whether it did what it was asked (emit/givenwhen.go)
-	if results == 1 {
-		answer = parts[len(lent)]
-	}
 	for k, o := range outs {
 		if outRecs[k] != "" {
 			at := outAt[k]

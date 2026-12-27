@@ -22,6 +22,7 @@ func TestWhatIsGivenWhereACallSucceeded(t *testing.T) {
     pub fn both(n ∈ Word) (p ∈ Pair, r ∈ Word) ensure (r != 0 ⇒ p.a ↦ _ && p.b ↦ _) { host expr call OpenBoth(n, &p) lib "door" }
     pub fn found(n ∈ Word) (d ∈ Option(Door), r ∈ Word) ensure (r == 0 || r == 234 ⇒ d ↦ _) { host expr call FindDoor(n, &d) lib "door" }
     pub fn made(n ∈ Word) (d ∈ Option(Door), r ∈ Word) ensure (r >= 0 ⇒ d ↦ _) { host expr call MakeDoor(n, &d) lib "door" }
+    pub fn again(p ∈ Pair inout) (r ∈ Word) ensure (r != 0 ⇒ p'.a ↦ _) { host expr call AgainDoor(p) lib "door" }
     pub fn close(d ∈ Door) () where d ↦ _ { host stmt call CloseDoor(d) lib "door" }
 }
 `
@@ -35,6 +36,7 @@ func TestWhatIsGivenWhereACallSucceeded(t *testing.T) {
 	const shut, forgotten, nothing = "case d { 'some(x) -> door.close(x); 'none -> () }", "is not given up on every path: door.close takes it", "where that call says it did not succeed, and gave nothing"
 	early := "(d, r) = door.open(3); if r == 0 { io.print_line(\"no\") } else { " + shut + " }"
 	pair := "(p, r) = door.both(3); if r == 0 { () } else { case p.a { 'some(x) -> door.close(x); 'none -> () }; case p.b { 'some(x) -> door.close(x); 'none -> () } }"
+	again := "var p := record { a : 'none, b : 'none, n : 2 }; if door.again(p) == 0 { () } else { case p.a { 'some(x) -> door.close(x); 'none -> () } }"
 	var wg sync.WaitGroup
 	at := make(chan bool, 4)
 	for _, c := range [][2]string{
@@ -46,6 +48,8 @@ func TestWhatIsGivenWhereACallSucceeded(t *testing.T) {
 		{"(d, r) = door.open(3); if r != 0 { " + shut + " } else { " + shut + " }", nothing},
 		{pair, ""},
 		{strings.Replace(pair, "case p.b { 'some(x) -> door.close(x); 'none -> () }", "()", 1), forgotten},
+		{again, ""},
+		{strings.Replace(again, "case p.a { 'some(x) -> door.close(x); 'none -> () }", "()", 1), forgotten},
 		{"(d, r) = door.found(3); if r == 0 { " + shut + " } else if r == 234 { " + shut + " } else { () }", ""},
 		{"(d, r) = door.found(3); if r == 0 { " + shut + " } else { () }", forgotten},
 		{"(d, r) = door.found(3); if r != 0 && r != 234 { () } else { " + shut + " }", ""},

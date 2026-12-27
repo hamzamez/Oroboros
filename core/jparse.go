@@ -2696,6 +2696,23 @@ func (p *parser) exprAtUnlined(min int) (Expr, error) {
 	return p.binaryFrom(left, min)
 }
 
+// primedPart is `t'.id`, a part of a parameter's struct as the call leaves it (ADR 0306).
+func primedPart(e Expr) bool {
+	for {
+		switch x := e.(type) {
+		case *Var:
+			return strings.HasSuffix(x.Name, "'")
+		case *Apply:
+			if f, ok := x.Fn.(*Var); !ok || f.Name != GetName || len(x.Args) != 2 {
+				return false
+			}
+			e = x.Args[1]
+		default:
+			return false
+		}
+	}
+}
+
 // binaryFrom reads the binary operators that follow an operand already read.
 func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 	for {
@@ -2719,7 +2736,7 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 		}
 		if t.text == "↦" {
 			v, ok := left.(*Var)
-			ok = ok && v.Name != "" && (p.ensures || p.taking)
+			ok = ok && v.Name != "" && (p.ensures || p.taking) || p.ensures && primedPart(left)
 			if ok && !p.accept("_") { // WHAT IT HOLDS, and nothing else (ADR 0292): a parameter
 				x, err := p.exprAt(next)
 				held, name := x.(*Var)

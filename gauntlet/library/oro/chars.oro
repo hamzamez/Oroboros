@@ -1,0 +1,20 @@
+// chars: n bytes, each asked what it is: lib/next/chars.oro.
+use bench
+use next/chars
+
+export fn main() {
+    n = bench.given(1, 1..2^24)
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, s = 1 { i < n -> { s = bench.next(s); t[i] := s / 256 mod 128; again(i + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        t[r mod n] := (t[r mod n] + 7) mod 128
+        (letters, blanks, sum, up) = loop i = 0, letters = 0, blanks = 0, sum = 0, up = 0 invariant 0 <= i && 0 <= letters && letters <= i && 0 <= blanks && blanks <= i {
+            i < n -> {
+                c = t[i]
+                again(i + 1, if chars.letter(c) { letters + 1 } else { letters }, if chars.blank(c) { blanks + 1 } else { blanks }, (sum + chars.value(c)) mod 2^31, up ⊕ chars.upper(c))
+            }
+            else -> (letters, blanks, sum, up)
+        }
+        (letters + 3 * blanks + sum + up) mod 2^31
+    })
+}

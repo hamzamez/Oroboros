@@ -1,0 +1,12 @@
+// random: the numbers 0 to n - 1 shuffled: lib/next/random.oro, a draw below k for each k.
+use bench
+use next/random
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    bench.times(fn(r) {
+        (p, s) = random.order(n, random.seed(r mod 2^31))
+        (x, _) = random.next(s)
+        (p[0] + 3 * p[n - 1] + 5 * p[n / 2] + x) mod 2^31
+    })
+}

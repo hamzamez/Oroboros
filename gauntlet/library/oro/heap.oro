@@ -1,0 +1,19 @@
+// heap: n numbers put in and taken out again, the least first: lib/next/heap.oro by a key that is elsewhere.
+use bench
+use next/heap
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    var key := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, s = 1 { i < n -> { s = bench.next(s); key[i] := s; again(i + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        key[r mod n] := bench.next(key[r mod n])
+        heap.with(n, n, fn(x, y) { key[x] - key[y] }, fn(ready) {
+            loop i = 0 invariant 0 <= i && ready.ok() && ready.size() == i { i < n -> { ready.push(i); again(i + 1) }; else -> () }
+            loop i = 0, a = 0 invariant 0 <= i && i <= n && ready.ok() && ready.size() == n - i {
+                i < n -> { j = ready.pop(); again(i + 1, (a * 3 + j) mod 2^31) }
+                else -> a
+            }
+        })
+    })
+}

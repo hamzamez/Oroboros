@@ -1,0 +1,24 @@
+// csv: a file of n rows of five fields, one of them between quotes, read into a table, and the table written as a file: lib/next/csv.oro.
+use bench
+use next/csv
+use result
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    // a row: 123456,word,"a ""b"", c",7,2026-12-27 and the line's end, its first field from the draws
+    row = utf8_encode("000000,word,\"a \"\"b\"\", c\",7,2026-12-27\r\n")
+    w = len(row)
+    var f := array { 0 : _ ∈ 0..n * w - 1 }
+    loop i = 0 { i < n * w -> { f[i] := row[i mod w]; again(i + 1) }; else -> () }
+    loop i = 0, s = 1 invariant 0 <= i { i < n -> { s = bench.next(s); loop k = 0, x = s invariant 0 <= k { k < 6 -> { f[i * w + k] := 48 + x mod 10; again(k + 1, x / 10) }; else -> () }; again(i + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        f[r mod n * w] := 48 + (f[r mod n * w] + 3) mod 10
+        case csv.decode(f) {
+            result.'ok(t) -> {
+                b = csv.encode(t)
+                (len(b) + 100 * csv.rows(t) + (if len(b) > 0 { b[len(b) / 2] } else { 0 })) mod 2^31
+            }
+            result.'err(_) -> 0 - 1
+        }
+    })
+}

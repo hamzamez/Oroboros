@@ -1,0 +1,29 @@
+// bench: what every program of this folder begins and ends with (gauntlet/library/harness/main.go).
+//
+//   heap 1000 200        the work on a size of 1000, 200 times; one line, the answers put together
+//
+// Both numbers come from outside, so nothing of the work is done while compiling, and each round changes what the next reads, so none can
+// be left out or done once. The forms by hand draw the same numbers and put the answers together the same way.
+use int
+use io
+use os
+
+// the numbers everything here is made of: Lehmer's, from 1 to 2^31 - 2
+pub fn next(s ∈ Nat) (r ∈ 0..2147483646) { s * 48271 mod 2147483647 }
+
+// the k-th argument, a number of S
+pub fn given(k ∈ 1..2, S) (r ∈ Int) ensure inf(S) <= r && r <= sup(S) {
+    av = os.Args()
+    if k >= len(av) { abandon("a size and how many times are asked for") } else {
+        case int.read(av[k], S) { 'some(n) -> n; 'none -> abandon("a size or a count that is none") }
+    }
+}
+
+// work(r) for r from 0 on, `given` times, its answers put together
+pub fn times(work) {
+    n = given(2, 0..1000000000)
+    io.print_line(decimal(loop r = 0, a = 0 invariant 0 <= r {
+        r >= n -> a
+        else -> again(r + 1, (a * 31 + work(r)) mod 1000000007)
+    }))
+}

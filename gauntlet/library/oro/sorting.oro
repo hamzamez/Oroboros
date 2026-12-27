@@ -1,0 +1,14 @@
+// sorting: n numbers in order by what is left of them after 2^20, those of one remainder as they stood: lib/sort.oro, a merge sort that keeps ties.
+use bench
+use sort
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, s = 1 { i < n -> { s = bench.next(s); t[i] := s; again(i + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        t[r mod n] := bench.next(t[r mod n])
+        a = sort.by(t, fn(x, y) { x % 2^20 - y % 2^20 })
+        (a[0] + 3 * a[n - 1] + 5 * a[n / 2]) mod 2^31
+    })
+}

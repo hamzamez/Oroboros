@@ -1,0 +1,22 @@
+// reach: a graph of n places, three steps from each: what is reached from one, the nearest first, and a way to the last. lib/next/reach.oro.
+use bench
+use next/reach
+
+// where each step goes
+fn steps(n ∈ 1..2^20) (head ∈ Array(0..2^20-1)) ensure len(head) == 3 * n && (∀ e ∈ 0..3 * n - 1 : head[e] < n) {
+    var to := array { 0 : _ ∈ 0..3 * n - 1 }
+    loop e = 0, s = 1 invariant 0 <= e && len(to) == 3 * n && (∀ f ∈ 0..3 * n - 1 : 0 <= to[f] && to[f] < n) { e < 3 * n -> { s = bench.next(s); to[e] := s mod n; again(e + 1, s) }; else -> () }
+    to
+}
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    tail = alloc(array { e / 3 : e ∈ 0..3 * n - 1 })
+    head = steps(n)
+    bench.times(fn(r) {
+        (count, order, place, via, back) = reach.traced(tail, head, n, r mod n)
+        last = order[count - 1]
+        w = reach.way(tail, head, order, via, back, place[last])
+        (count + last + 1000 * len(w)) mod 2^31
+    })
+}

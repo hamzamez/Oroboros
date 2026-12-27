@@ -153,10 +153,18 @@ func objectsApart(tg *emit.Target, have, want string) bool {
 	if he, we := core.ArrayElem(have), core.ArrayElem(want); he != "" && we != "" {
 		return objectsApart(tg, he, we)
 	}
+	return targetTells(tg, have, want) && have != "" && want != "" && want != "any" && !tg.Agrees(have, want)
+}
+
+// targetTells says how two sets lie is the target's to say, by what it declares of them: one of the two is the host's own, or both are kinds of handle.
+func targetTells(tg *emit.Target, have, want string) bool {
 	_, _, h := tg.HostDiagonal(have)
 	_, _, w := tg.HostDiagonal(want)
-	return (h || w) && have != "" && want != "" && want != "any" && !tg.Agrees(have, want)
+	return h || w || tg.HandleKind(have) && tg.HandleKind(want) && !PlantHandlesOrderUnasked
 }
+
+// PlantHandlesOrderUnasked asks the target of two kinds of handle nothing, as before: a HANDLE out of a record, given where whatever can be waited for is, was found neither apart nor held, and a claim was asked of nobody (TestAHandleOfARecordIsOfAWiderKind).
+var PlantHandlesOrderUnasked bool
 
 // kindHeld says a value of have is of want's kind, at every depth: what is not apart is not yet of it, where one of the two is not known.
 func kindHeld(tg *emit.Target, have, want string) bool {
@@ -189,9 +197,7 @@ func kindHeld(tg *emit.Target, have, want string) bool {
 		}
 		return !PlantProductKindUnasked
 	}
-	_, _, h := tg.HostDiagonal(have)
-	_, _, w := tg.HostDiagonal(want)
-	if h || w {
+	if targetTells(tg, have, want) {
 		return !PlantHeaderTakesAnyObject && tg.Agrees(have, want)
 	}
 	hi, wi := inKind(have), inKind(want)

@@ -46,7 +46,7 @@
 
 **The compiler's middle, carried on, and the library on top of it.** By dependence:
 
-1. **Who closes a handle of Windows'**, said of each function that gives or takes one, by its page: then a file never closed is refused (hamza, 2026-12-27), as a device context never released is. *Built the same night, and in this merge ([ADR 0306](decisions/0306-what-a-call-gives-it-gives-where-it-succeeded.md), [handles](../gauntlet/results/handles-2026-12-27.md)): of 204 programs one forgot a handle. Left is what another function than `CloseHandle` ends, each a kind of its own.*
+1. **Who closes a handle of Windows'**, said of each function that gives or takes one, by its page: then a file never closed is refused (hamza, 2026-12-27), as a device context never released is. *Built the same night, and in this merge ([ADR 0306](decisions/0306-what-a-call-gives-it-gives-where-it-succeeded.md), [handles](../gauntlet/results/handles-2026-12-27.md)): of 204 programs one forgot a handle. So is what another function ends, 114 kinds of handle ([hkinds](../gauntlet/results/hkinds-2026-12-27.md)).*
 2. **Who keeps what is asked in one place** ([ownership-research](ownership-research.md), its step 7), of memory, an object and a struct alike.
 3. **A definition decided once** ([modular-research](modular-research.md) §4): a definition's header inferred and stored, a call closed and opened where the header is not enough. It is the compiling of long programs, and `who`'s 82 s from nothing.
 4. **What the library asks of the language**: a part of a record lent; a set as a header's parameter; several bodies, chosen by proof. Then its names leave `next`.

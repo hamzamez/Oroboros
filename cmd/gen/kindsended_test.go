@@ -3,6 +3,9 @@ package gen
 import (
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A HANDLE ANOTHER FUNCTION THAN CloseHandle ENDS IS A KIND OF ITS OWN (gauntlet/stdlib/win32/README.md, "What another function ends"): the program that ends it is accepted, the one that forgets it is refused for that, and so are the one that
@@ -67,5 +70,45 @@ func TestEachHandleHasItsOwnEnd(t *testing.T) {
 		if c.want == "" && got != "" || !strings.Contains(got, c.want) {
 			t.Errorf("%s: want %q, got %q, of %s", c.name, c.want, got, c.body)
 		}
+	}
+}
+
+// A HANDLE READ OUT OF A RECORD THAT WINDOWS WROTE is of every kind its own is in, and of no other: the target is asked, as of any two sets of the host's.
+func TestAHandleOfARecordIsOfAWiderKind(t *testing.T) {
+	defer func(was bool) { ir.NoCache = was }(ir.NoCache)
+	ir.NoCache = true
+	program := func(body string) string {
+		return `use io
+use windows/shellapi
+use windows/synchapi
+use windows/handleapi
+use windows/winbase
+export fn main() () {
+    var e := record { fMask : 1344, hwnd : 'none, lpVerb : 'none, lpFile : "cmd.exe", lpParameters : 'none, lpDirectory : 'none, nShow : 0, hProcess : 'none }
+    r = shellapi.ShellExecuteExA(e)
+    if r == 0 { () } else { case e.hProcess { 'some(h) -> { ` + body + `; ignore(handleapi.CloseHandle(h)) }; 'none -> () } }
+}
+`
+	}
+	const waited = "ignore(synchapi.WaitForSingleObject_any(h, 0))"
+	said := func(body string) string {
+		if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": program(body)}); err != nil {
+			return err.Error()
+		}
+		return ""
+	}
+	if got := said(waited); got != "" {
+		t.Errorf("a process's handle is waited for as anything is: %s", got)
+	}
+	if got := said("(n, q) = winbase.GetNumberOfEventLogRecords(h); ignore(n); ignore(q)"); !strings.Contains(got, "is `windows/winnt`.HANDLE, but `windows/winbase`.EVENTLOG is required here") {
+		t.Errorf("a process's handle is no log: %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	got := ""
+	planting(t, []*bool{&ir.PlantHandlesOrderUnasked}, func() { got = said(waited) })
+	if !strings.Contains(got, "asked of nobody") {
+		t.Errorf("with the order of two kinds unasked: %q, want the claim nobody is asked", got)
 	}
 }

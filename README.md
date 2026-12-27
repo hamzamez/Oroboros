@@ -164,7 +164,7 @@ The plan is **the middle of the compiler, made one design, and the library on to
 a variable has already, and the order of reads and writes, where a copy is needed and when memory is given back are being read off the names, one old
 rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 
-1. **What closes a thing of Windows'**: a program that never closes a file is refused ([handles](gauntlet/results/handles-2026-12-27.md)); a heap, an event log and the like, each ended by a function of its own, are next.
+1. **What closes a thing of Windows'**: a program that never closes a file is refused ([handles](gauntlet/results/handles-2026-12-27.md)), and so is one that never ends a heap, an event log or the like, each by the function that ends it ([kinds](gauntlet/results/hkinds-2026-12-27.md)). Built.
 2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
    Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program

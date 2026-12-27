@@ -12,20 +12,25 @@ import "math/big"
 // and nothing new reaches what reads a header. Until then each was refused, in words that were another thing's: `0..9 ∪ 20..29` *is a
 // variant*, `0..9 ∖ 5..6` *is not a parameterised variant type in scope*. Membership in such a set was a test already (member-2026-11-24).
 func algebraic(e Expr) (Expr, bool) {
-	a, ok := e.(*Apply)
-	if !ok || PlantSetAlgebraUnread {
+	if PlantSetAlgebraUnread {
 		return nil, false
 	}
-	v, ok := a.Fn.(*Var)
-	if !ok || v.Name != "∪" && v.Name != "∩" && v.Name != "∖" {
-		return nil, false
+	if op, _, _ := setOperator(e); op == "" {
+		return algebraicWithin(e)
 	}
 	r, ok := exprRegion(e)
 	if !ok {
-		return nil, false
+		if PlantSetOperatorsOfRanges {
+			return nil, false
+		}
+		base, phi, ok := formOf(e) // of any two sets of one shape (setform.go)
+		if !ok {
+			return nil, false
+		}
+		return separate(base, phi), true
 	}
 	if len(r) == 0 {
-		return rangeExpr(interval{big.NewInt(1), big.NewInt(0)}), true // ∅, refused where a header's set is (notAType)
+		return rangeExpr(emptyInterval()), true // ∅, refused where a header's set is (notAType)
 	}
 	if len(r) == 1 {
 		return rangeExpr(r[0]), true
@@ -53,6 +58,12 @@ func algebraic(e Expr) (Expr, bool) {
 
 // PlantSetAlgebraUnread leaves a set of the algebra to the readers that take it for a variant, as before (TestAUnionOfRangesIsASet).
 var PlantSetAlgebraUnread bool
+
+// PlantSetOperatorsOfRanges leaves ∪, ∩ and ∖ of any sets but ranges unread, as before (TestTheOperatorsOnSetsAreMembership).
+var PlantSetOperatorsOfRanges bool
+
+// emptyInterval is ∅ as a range whose ends are the wrong way round.
+func emptyInterval() interval { return interval{big.NewInt(1), big.NewInt(0)} }
 
 // exprRegion is a set expression over integer ranges as its maximal intervals, ok false for any other set.
 func exprRegion(e Expr) (region, bool) {

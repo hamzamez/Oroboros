@@ -33,9 +33,7 @@ const LawsName = "#laws"
 
 // holdsArrow is whether a set is a record with a function's set among its labels', at any depth.
 func holdsArrow(e Expr) bool {
-	if _, s, _, ok := separation(e); ok {
-		e = s
-	}
+	e = baseOf(e)
 	_, sets := recSet(e)
 	for _, s := range sets {
 		if isArrow(s) || holdsArrow(s) {
@@ -46,9 +44,7 @@ func holdsArrow(e Expr) bool {
 }
 
 func isArrow(e Expr) bool {
-	if _, s, _, ok := separation(e); ok {
-		e = s
-	}
+	e = baseOf(e)
 	a, ok := e.(*Apply)
 	if !ok {
 		return false
@@ -167,10 +163,7 @@ func unpack(name string, l *Lam) (*Lam, error) {
 		pack := Pack{At: i, Name: p.Name}
 		var apart func(set Expr, path []string) (Expr, error)
 		apart = func(set Expr, path []string) (Expr, error) {
-			x, s, phi, sep := separation(set)
-			if !sep {
-				s = set
-			}
+			x, s, phi, sep := flat(set)
 			labels, sets := recSet(s)
 			if labels == nil || !holdsArrow(set) && len(path) > 0 && !isArrow(set) { // a part: a function, or a value of the run
 				n := p.Name + PackMark + strings.Join(path, ".")

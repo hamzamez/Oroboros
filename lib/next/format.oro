@@ -125,9 +125,9 @@ pub fn columns(n ∈ 0..2^31, set_to ∈ Array(Align), cell) (String) where len(
                 k = i * m + j
                 b = most[j] - ws[k]
                 case set_to[j] {
-                    'left -> again(j + 1, l ++ repeated(" ", gap) ++ ts[k], b + 2)
-                    'right -> again(j + 1, l ++ repeated(" ", gap + b) ++ ts[k], 2)
-                    'center -> again(j + 1, l ++ repeated(" ", gap + b / 2) ++ ts[k], b - b / 2 + 2)
+                    'left -> again(j + 1, more(l, " ", gap) ++ ts[k], b + 2)
+                    'right -> again(j + 1, more(l, " ", gap + b) ++ ts[k], 2)
+                    'center -> again(j + 1, more(l, " ", gap + b / 2) ++ ts[k], b - b / 2 + 2)
                 }
             }
         })

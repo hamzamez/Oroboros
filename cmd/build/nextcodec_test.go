@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf16"
@@ -331,7 +333,7 @@ export fn main() {
             io.print_line("c " ++ cut(s, sep))
             io.print_line("f " ++ (if split.fits(array { s, "x" }, sep) { "fits" } else { "unfit" }))
             io.print_line("b " ++ format.in_base(n, b))
-            io.print_line("g " ++ format.grouped(decimal(n) ++ ".5", ","))
+            io.print_line("g " ++ format.grouped(decimal(n) ++ ".5", case i % 3 { 0 -> ","; 1 -> "’"; _ -> ", " }))
             io.print_line("l " ++ shown(utf8_encode(format.left(s, w))))
             io.print_line("r " ++ shown(utf8_encode(format.right(s, w))))
             io.print_line("m " ++ shown(utf8_encode(format.center(s, w))))
@@ -377,7 +379,7 @@ func textsWrong(out string) string {
 		grouped := ""
 		for k, d := range digits {
 			if k > 0 && (len(digits)-k)%3 == 0 {
-				grouped += ","
+				grouped += []string{",", "’", ", "}[i%3]
 			}
 			grouped += string(d)
 		}
@@ -421,8 +423,11 @@ func TestTextsInUnitsInPiecesAndInColumns(t *testing.T) {
 	for _, f := range [][3]string{
 		{"utf16.oro", `again(i + 4, p + 2)`, `again(i + 4, p + 1)`},
 		{"split.oro", `f == len(b) - len(p)`, `f <= len(b) - len(p)`},
-		{"format.oro", `(e - i) % 3 == 0`, `(e - i) % 3 == 1`},
-		{"format.oro", `'left -> again(j + 1, l ++ repeated(" ", gap) ++ ts[k], b + 2)`, `'left -> again(j + 1, l ++ repeated(" ", gap) ++ ts[k], 2)`},
+		{"format.oro", `(e - i) % 3 == 0`, `(e - i) % 3 == 1`}, // where the separator is no ASCII
+		{"format.oro", `x ∈ 0..127 = b[i]; t[k] := x`, `x ∈ 0..127 = b[a]; t[k] := x`},
+		{"format.oro", `t[i] := chars.digit_of(m % b)`, `t[i] := chars.digit_of(a % b)`},
+		{"format.oro", `i == 0 -> again(i - 1, r ++ s)`, `i == n -> again(i - 1, r ++ s)`},
+		{"format.oro", `'left -> again(j + 1, more(l, " ", gap) ++ ts[k], b + 2)`, `'left -> again(j + 1, more(l, " ", gap) ++ ts[k], 2)`},
 	} {
 		p, err := nextProgram(t, changedLibrary(t, f[0], f[1], f[2]), src, "go")
 		if err != nil {
@@ -443,5 +448,65 @@ func TestAJoinThatMayNotFitIsRefused(t *testing.T) {
 	}
 	if _, err := nextProgram(t, "../../lib", strings.Replace(src, "split.join(a, \",\")", "if split.fits(a, \",\") { split.join(a, \",\") } else { \"\" }", 1), "go"); err != nil {
 		t.Errorf("and one that asks first: %v", err)
+	}
+}
+
+// WHAT IS NO NUMERAL IS ITSELF, a numeral is grouped however long and whatever separates it, and a number of any size is written in any base.
+func TestGroupingAndBasesAtTheirEdges(t *testing.T) {
+	t.Parallel()
+	const src = `use io
+use next/format
+fn text(i ∈ 0..15) (String) {
+    case i {
+        0 -> ""; 1 -> "-"; 2 -> "."; 3 -> "-1."; 4 -> "1.2.3"; 5 -> "1234é"; 6 -> "1234567.89é"; 7 -> "--1234"; 8 -> ".1234"; 9 -> "+1234"
+        10 -> "1234."; 11 -> "-123456"; 12 -> "000000"; 13 -> "1234567.12345"; 14 -> "123"; _ -> format.repeated("1234567890", 200)
+    }
+}
+export fn main() {
+    loop i = 0 { i >= 16 -> (); else -> {
+        loop j = 0 { j >= 4 -> (); else -> { io.print_line("[" ++ format.grouped(text(i), case j { 0 -> ","; 1 -> ""; 2 -> "a→b"; _ -> format.repeated("-", 65) }) ++ "]"); again(j + 1) } }
+        again(i + 1)
+    } }
+    loop b = 2 { b > 36 -> (); else -> { io.print_line(format.in_base(2^62 - b, b) ++ " " ++ format.in_base(b - 2^62, b) ++ " " ++ format.in_base(b - 2, b) ++ " " ++ format.in_base(b * b, b)); again(b + 1) } }
+    io.print_line(format.in_base(loop i = 0, n = 1 { i >= 50 -> n; else -> again(i + 1, n * 4) }, 16))
+}
+`
+	texts := []string{"", "-", ".", "-1.", "1.2.3", "1234é", "1234567.89é", "--1234", ".1234", "+1234", "1234.", "-123456", "000000", "1234567.12345", "123", strings.Repeat("1234567890", 200)}
+	numeral := regexp.MustCompile(`^(-?)([0-9]+)(\.[0-9]*)?$`)
+	var want strings.Builder
+	for _, s := range texts {
+		for _, sep := range []string{",", "", "a→b", strings.Repeat("-", 65)} {
+			r := s
+			if m := numeral.FindStringSubmatch(s); m != nil {
+				r = m[1]
+				for k, d := range m[2] {
+					if k > 0 && (len(m[2])-k)%3 == 0 {
+						r += sep
+					}
+					r += string(d)
+				}
+				r += m[3]
+			}
+			fmt.Fprintf(&want, "[%s]\n", r)
+		}
+	}
+	for b := int64(2); b <= 36; b++ {
+		f := func(n int64) string { return strconv.FormatInt(n, int(b)) }
+		fmt.Fprintln(&want, f(1<<62-b), f(b-(1<<62)), f(b-2), f(b*b))
+	}
+	fmt.Fprintln(&want, new(big.Int).Lsh(big.NewInt(1), 100).Text(16))
+	for _, target := range codecTargets() {
+		p, err := nextProgram(t, "../../lib", src, target)
+		if err != nil {
+			t.Errorf("%s: %v", target, err)
+			continue
+		}
+		got, all := strings.Split(p(), "\n"), strings.Split(want.String(), "\n")
+		for i := range all {
+			if i >= len(got) || got[i] != all[i] {
+				t.Errorf("%s, line %d: %.300q, and it is %.300q", target, i+1, strings.Join(got[min(i, len(got)):min(i+1, len(got))], ""), all[i])
+				break
+			}
+		}
 	}
 }

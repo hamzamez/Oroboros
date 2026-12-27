@@ -89,6 +89,10 @@ type closing struct {
 // Bodies counts the bodies staged, the calls closed, the entries that stand so, the bodies opened, and those asked what they relate, for a test.
 var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
 
+// PlantFallForgetsHelpers takes back every function declared in a closed attempt that did not stand, those of the storage and the realizations among them, which are made once for a target and thought to be there after
+// (TestWhatFallsBackCompiles).
+var PlantFallForgetsHelpers bool
+
 // closedly compiles a program with each definition's body staged once, and says whether it stands.
 func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
 	var said []string
@@ -96,7 +100,7 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 	made := func() []string { // the functions of the program declared
 		var ns []string
 		for n, p := range tg.Prims.All() {
-			if p.Program {
+			if p.Body || p.Program && PlantFallForgetsHelpers {
 				ns = append(ns, n)
 			}
 		}
@@ -1002,6 +1006,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			q.Results = append(q.Results, "any")
 		}
 	}
+	q.Body = true
 	p.Target.SetPrim(b.name, q)
 	return
 }

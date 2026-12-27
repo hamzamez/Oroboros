@@ -199,6 +199,7 @@ func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gi
 								e.lens = map[ir.V]Val{}
 							}
 							e.lens[d.v] = integer(n)
+							e.saysLen(d, n)
 						}
 					}
 					if before != nil {
@@ -306,3 +307,16 @@ func (e *ev) partsTaken(name string, p emit.Prim, as []Val) {
 
 // PlantPartsNotTaken forgets that a call takes a part (TestWhatACStructOwns).
 var PlantPartsNotTaken bool
+
+// saysLen says in the program that d, a part of what the host wrote, is n long, where a body may be given it. Here it is known, and folded; the body has it from what its calls give, which is read off the program (ir.SetsIn).
+// PlantPartsLengthUnsaid.
+func (e *ev) saysLen(d dyn, n int64) {
+	if e.prog.closing == nil || e.logic != nil || PlantPartsLengthUnsaid {
+		return
+	}
+	is := e.one(ir.Stmt{Op: ir.OEq, Args: []ir.V{e.one(ir.Stmt{Op: ir.OLen, Args: []ir.V{d.v}}).v, e.atom(integer(n))}})
+	e.emit(ir.Stmt{Op: ir.OAssume, Args: []ir.V{is.v}})
+}
+
+// PlantPartsLengthUnsaid leaves it to staging alone (TestABodyIsGivenAPartOfAKnownLength).
+var PlantPartsLengthUnsaid bool

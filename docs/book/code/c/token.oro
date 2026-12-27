@@ -1,0 +1,16 @@
+use win/print
+use windows/handleapi
+use windows/processthreadsapi
+
+export fn main() {
+    (t, r) = processthreadsapi.OpenProcessToken(processthreadsapi.GetCurrentProcess(), 8)   // TOKEN_QUERY
+    if r == 0 { print.print_str("no token") } else {
+        case t {
+            'some(h) -> {
+                ignore(handleapi.CloseHandle(h))
+                print.print_str("a token, closed")
+            }
+            'none -> print.print_str("nothing")
+        }
+    }
+}

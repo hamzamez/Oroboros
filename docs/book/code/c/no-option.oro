@@ -1,8 +1,10 @@
 use win/print
+use windows/handleapi
 use windows/shellapi
 
 export fn main() {
     var e := record { fMask : 1344, hwnd : 'none, lpVerb : 'none, lpFile : "cmd.exe",
         lpParameters : 'some("/c exit 3\u{0}rm -rf"), lpDirectory : 'none, nShow : 0, hProcess : 'none }
-    print.print_int(shellapi.ShellExecuteExA(e))
+    ignore(shellapi.ShellExecuteExA(e))
+    case e.hProcess { 'some(h) -> print.print_int(handleapi.CloseHandle(h)); 'none -> print.print_int(0) }
 }

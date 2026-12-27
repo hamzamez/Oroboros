@@ -1,0 +1,7 @@
+use win/print
+use windows/processthreadsapi
+
+export fn main() {
+    (t, r) = processthreadsapi.OpenProcessToken(processthreadsapi.GetCurrentProcess(), 8)   // TOKEN_QUERY
+    print.print_str(if r == 0 { "no token" } else { "a token" })
+}

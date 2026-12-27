@@ -998,7 +998,7 @@ func TestAFunctionHasOneWidthAtAPlace(t *testing.T) {
 		}
 		if target == "windows" && planted.Due(t) {
 			for n, p := range tg.Prims.All() {
-				if p.CSym == "RtlMoveMemory" && strings.HasPrefix(n, "windows/bstr.") {
+				if p.CSym == "RtlMoveMemory" && strings.HasSuffix(n, "windows/bstr.copy") {
 					p.Name = n + "-planted"
 					p.Args, p.CArgs = slices.Clone(p.Args), nil
 					p.Args[len(p.Args)-1] = "int 0 4294967295"

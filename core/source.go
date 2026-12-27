@@ -125,6 +125,11 @@ func ExactFile(dir, rel string) bool {
 		_, err := os.Stat(filepath.Join(dir, rel))
 		return err == nil
 	}
+	if readsDir == "" { // a file of no spelling is told by one question, and most of a search path's folders have none; what lists says so, where that is asked (opened.go)
+		if _, err := os.Stat(filepath.Join(dir, rel)); err != nil {
+			return false
+		}
+	}
 	d := dir
 	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
 		entries, err := ListDir(d)

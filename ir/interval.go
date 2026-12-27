@@ -2789,79 +2789,86 @@ func show(a iv) string {
 // other such values: the greatest fixpoint of "every reader is an `assume`, or
 // a statement whose results are all in the set". A value a terminator, a
 // branch, a π or any other statement reads is not in it.
-func specOnly(f *Func) map[V]bool {
-	type reader struct {
-		s     *Stmt // a statement; nil for a terminator, a branch condition or a π
-		owner *Stmt // for an `if` arm's yield: the `if`, whose results it becomes
+//
+// Found from its complement, the least set closed under "read by something else, or by a statement one of whose results is in it": each value enters it once.
+func specOnly(f *Func) []bool {
+	in, read := make([]bool, f.NV()), make([]bool, f.NV())
+	for v := range in {
+		in[v] = true
 	}
-	readers := map[V][]reader{}
-	arms := map[*Region]*Stmt{}
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OIf {
-				for _, sub := range s.Sub {
-					arms[sub] = s
+	var work []V
+	drop := func(vs ...V) {
+		for _, v := range vs {
+			if v >= 0 && in[v] {
+				in[v] = false
+				work = append(work, v)
+			}
+		}
+	}
+	reads := func(vs ...V) {
+		for _, v := range vs {
+			if v >= 0 {
+				read[v] = true
+			}
+		}
+	}
+	by := make([]*Stmt, f.NV()) // the statement whose readings are its results' matter
+	yields := func(s *Stmt, do func(...V)) {
+		if s.Op == OIf {
+			for _, sub := range s.Sub {
+				if sub.T == TYield {
+					do(sub.Args...)
 				}
 			}
 		}
-	})
+	}
+	arms := map[*Region]bool{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			for _, a := range s.Args {
-				readers[a] = append(readers[a], reader{s: s})
-			}
-		}
-		for _, a := range r.Args {
-			if r.T == TYield && arms[r] != nil {
-				readers[a] = append(readers[a], reader{owner: arms[r]})
-			} else {
-				readers[a] = append(readers[a], reader{})
-			}
-		}
-		if r.T == TBranch {
-			readers[r.Cond] = append(readers[r.Cond], reader{})
-		}
-		for _, pi := range r.Pis {
-			readers[pi.Of] = append(readers[pi.Of], reader{})
-			readers[pi.Other] = append(readers[pi.Other], reader{})
-		}
-	})
-	in := map[V]bool{}
-	for v := 0; v < f.NV(); v++ {
-		in[V(v)] = len(readers[V(v)]) > 0
-	}
-	for changed := true; changed; {
-		changed = false
-		for v, ok := range in {
-			if !ok {
-				continue
-			}
-			for _, rd := range readers[v] {
-				keep := (rd.owner != nil && allIn(in, rd.owner.Res)) ||
-					(rd.s != nil && (rd.s.Op == OAssume ||
-						((len(rd.s.Sub) == 0 || rd.s.Op == OIf) && allIn(in, rd.s.Res))))
-				if !keep {
-					in[v] = false
-					changed = true
-					break
+			reads(s.Args...)
+			if s.Op == OIf {
+				for _, sub := range s.Sub {
+					arms[sub] = sub.T == TYield
 				}
 			}
+			switch {
+			case s.Op == OAssume:
+			case (len(s.Sub) == 0 || s.Op == OIf) && len(s.Res) > 0:
+				for _, v := range s.Res {
+					by[v] = s
+				}
+			default:
+				drop(s.Args...)
+				yields(s, drop)
+			}
+		}
+		reads(r.Args...)
+		if !arms[r] {
+			drop(r.Args...)
+		}
+		if r.T == TBranch {
+			reads(r.Cond)
+			drop(r.Cond)
+		}
+		for _, pi := range r.Pis {
+			reads(pi.Of, pi.Other)
+			drop(pi.Of, pi.Other)
+		}
+	})
+	for v := range in {
+		if !read[v] {
+			drop(V(v))
+		}
+	}
+	for len(work) > 0 {
+		s := by[work[len(work)-1]]
+		if work = work[:len(work)-1]; s != nil {
+			drop(s.Args...)
+			yields(s, drop)
 		}
 	}
 	return in
-}
-
-func allIn(in map[V]bool, vs []V) bool {
-	if len(vs) == 0 {
-		return false
-	}
-	for _, v := range vs {
-		if !in[v] {
-			return false
-		}
-	}
-	return true
 }
 
 // WIDENING WITH THRESHOLDS (Blanchet et al., PLDI 2003; Halbwachs's "widening

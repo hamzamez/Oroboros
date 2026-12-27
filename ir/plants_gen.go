@@ -4,14 +4,16 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1001 planted faults, registered so that a memo can key on the active ones.
+// 1009 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
 		"PlantAddedByDifference":            &PlantAddedByDifference,
+		"PlantAddendOfTheLastEdge":          &PlantAddendOfTheLastEdge,
 		"PlantAddressBorrows":               &PlantAddressBorrows,
 		"PlantAddressInferred":              &PlantAddressInferred,
 		"PlantAlikeArmsKept":                &PlantAlikeArmsKept,
+		"PlantAllLoopsAtOnce":               &PlantAllLoopsAtOnce,
 		"PlantAllocatorInlined":             &PlantAllocatorInlined,
 		"PlantAloneUnasked":                 &PlantAloneUnasked,
 		"PlantAndOfNegatives":               &PlantAndOfNegatives,
@@ -153,6 +155,7 @@ func init() {
 		"PlantConeNotClosed":                &PlantConeNotClosed,
 		"PlantConflictUnsaid":               &PlantConflictUnsaid,
 		"PlantConjunctUnnamed":              &PlantConjunctUnnamed,
+		"PlantConjunctsTogether":            &PlantConjunctsTogether,
 		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantInTwoDigits":          &PlantConstantInTwoDigits,
@@ -218,6 +221,7 @@ func init() {
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
 		"PlantDropAnyMap":                   &PlantDropAnyMap,
 		"PlantDroppedKept":                  &PlantDroppedKept,
+		"PlantDroppedTakenForKept":          &PlantDroppedTakenForKept,
 		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEachReadItsOwn":               &PlantEachReadItsOwn,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
@@ -364,6 +368,7 @@ func init() {
 		"PlantHostKeepsNoText":              &PlantHostKeepsNoText,
 		"PlantHostKeepsNothing":             &PlantHostKeepsNothing,
 		"PlantHostKind":                     &PlantHostKind,
+		"PlantHostValuesEndOpen":            &PlantHostValuesEndOpen,
 		"PlantHostWordUnread":               &PlantHostWordUnread,
 		"PlantHullOfOneCall":                &PlantHullOfOneCall,
 		"PlantHullUnasked":                  &PlantHullUnasked,
@@ -394,6 +399,7 @@ func init() {
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
 		"PlantJoinUnshared":                 &PlantJoinUnshared,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
+		"PlantKeptAskedAgain":               &PlantKeptAskedAgain,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptFnRunsNow":                &PlantKeptFnRunsNow,
 		"PlantKeptRangeUnsaid":              &PlantKeptRangeUnsaid,
@@ -659,6 +665,7 @@ func init() {
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantProofPruned":                  &PlantProofPruned,
+		"PlantProvenClaimsAskedAgain":       &PlantProvenClaimsAskedAgain,
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
@@ -671,6 +678,7 @@ func init() {
 		"PlantQuantifierWhole":              &PlantQuantifierWhole,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
+		"PlantQuestionSoughtWide":           &PlantQuestionSoughtWide,
 		"PlantQuotientAgainstNumbers":       &PlantQuotientAgainstNumbers,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientKeepsTheFact":         &PlantQuotientKeepsTheFact,

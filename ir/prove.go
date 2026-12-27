@@ -56,6 +56,7 @@ type prover struct {
 	// rests is the values the claims sought rest on, and restLoops the loops they are variables of; nil where every variable is sought (narrow.go)
 	rests        map[V]bool
 	restLoops    map[*Stmt]bool
+	sure         map[string]bool // what an earlier search kept, by what it says (keep)
 	order        []string
 	at           map[string]int // a read's place in order
 	Open         []string       // the claims not proven
@@ -269,11 +270,12 @@ func (x *prover) rep(v V) V {
 			}
 			x.tables[v] = v
 			if text := x.tableText(v); text != "" {
+				before := x.waysTo(v)
 				for _, w := range x.rules {
 					if w == v {
 						break
 					}
-					if x.computedBefore(w, v) && x.tableText(w) == text {
+					if x.isBefore(before, w) && x.tableText(w) == text {
 						x.tables[v] = w
 						break
 					}
@@ -354,22 +356,26 @@ func (x *prover) tableText(v V) string {
 // computedBefore is whether w is computed on every way to v, before it. Two tables of one term are one value wherever each is, and the one that stands
 // for both must be one whose facts v's claims can read: the first made stood for every other, and where it was in the other arm of an `if` the
 // second arm's claim was refused, its table's elements known nowhere on the way (golibtar-2026-12-12). PlantTwinOfAnotherArm.
-func (x *prover) computedBefore(w, v V) bool {
-	if PlantTwinOfAnotherArm {
-		return true
-	}
+func (x *prover) computedBefore(w, v V) bool { return x.isBefore(x.waysTo(v), w) }
+
+// waysTo is each region v stands in, and the place in it before which a value is computed on every way to v: found once for all the values asked of.
+func (x *prover) waysTo(v V) map[*Region]int {
+	out := map[*Region]int{}
 	r, at := x.home[v], x.pos[v]
 	for r != nil {
-		if x.home[w] == r {
-			return x.pos[w] < at
-		}
+		out[r] = at
 		g, ok := x.up[r]
 		if !ok {
-			return false
+			break
 		}
 		r, at = g.in, g.at
 	}
-	return false
+	return out
+}
+
+func (x *prover) isBefore(ways map[*Region]int, w V) bool {
+	at, ok := ways[x.home[w]]
+	return ok && x.pos[w] < at || PlantTwinOfAnotherArm
 }
 
 // PlantTwinOfAnotherArm lets a table stand for another of its term wherever it is, as before (TestATwinInAnotherArmIsProven).
@@ -3579,33 +3585,68 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			sought = append(sought, s)
 		}
 	}
+	closed := map[*Stmt]bool{} // questions whose answer is no
 	if len(sought) > 0 {
 		Searches.Inc()
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
 			x.quick = false
 		}
 		if !PlantVariablesSliceUnread { // by the variables the claims rest on first, and what is left by all there are
-			x.rests, x.restLoops = x.resting(sought)
-			x.search(sought)
-			if !fits(func() { x.frames(sought) }) {
-				x.quick = false
-			}
-			x.rests = nil
-			left := sought[:0:0]
-			for _, s := range sought {
-				at := x.claimAt[s]
-				x.final = true
-				ok := x.holds(at.r, at.at, s.Claim.P, s.Args)
-				x.final = false
-				if ok {
-					x.Stats.Invariant++
-					x.Stats.Open--
-					open = slices.DeleteFunc(open, func(o *Stmt) bool { return o == s })
-				} else {
-					left = append(left, s)
+			parts, of := x.partsOf(sought)
+			ways := x.restWays()
+			for most, more := nearLoops, true; more && len(parts) > 0; most *= 4 {
+				if PlantAllLoopsAtOnce {
+					most = 0
 				}
+				x.rests, x.restLoops, more = x.near(parts, most, ways)
+				x.search(parts)
+				if !fits(func() { x.frames(parts) }) {
+					x.quick = false
+				}
+				x.rests = nil
+				x.final = true
+				parts = slices.DeleteFunc(parts, func(s *Stmt) bool {
+					at := x.claimAt[s]
+					return x.holds(at.r, at.at, s.Claim.P, s.Args)
+				})
+				x.final = false
 			}
-			sought = left
+			settle := func() {
+				left := map[*Stmt]bool{}
+				for _, s := range parts {
+					left[of[s]] = true
+				}
+				n := len(sought)
+				sought = slices.DeleteFunc(sought, func(o *Stmt) bool {
+					if !left[o] {
+						open = slices.DeleteFunc(open, func(p *Stmt) bool { return p == o })
+					}
+					return !left[o]
+				})
+				x.Stats.Invariant += n - len(sought)
+				x.Stats.Open -= n - len(sought)
+			}
+			settle()
+			// A QUESTION is asked last of every variable of the loops it rests on, for two that share nothing go round together, and a counter is bounded by the one beside it (examples/containers/desk.oro). A loop it does not
+			// rest on cannot answer it, and most often the answer is no: only a claim, which refuses its program, is asked of all there are
+			if asks := slices.DeleteFunc(slices.Clone(parts), func(s *Stmt) bool { return !s.Claim.Asked }); len(asks) > 0 && !PlantQuestionSoughtWide {
+				x.search(asks)
+				if !fits(func() { x.frames(asks) }) {
+					x.quick = false
+				}
+				x.final = true
+				parts = slices.DeleteFunc(parts, func(s *Stmt) bool {
+					at := x.claimAt[s]
+					return s.Claim.Asked && x.holds(at.r, at.at, s.Claim.P, s.Args)
+				})
+				x.final = false
+				settle()
+				sought = slices.DeleteFunc(sought, func(s *Stmt) bool {
+					closed[s] = s.Claim.Asked
+					return closed[s]
+				})
+			}
+			x.restLoops = nil
 		}
 		if len(sought) > 0 {
 			SearchesWide.Inc()
@@ -3616,7 +3657,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		}
 		var still []*Stmt
 		for _, s := range open {
-			if s.Claim.Unsought && !PlantEveryQuestionSought {
+			if s.Claim.Unsought && !PlantEveryQuestionSought || closed[s] {
 				still = append(still, s)
 				continue
 			}
@@ -3818,6 +3859,9 @@ var PlantExitsUnasked bool
 // PlantStopInLemma.
 // Searches counts the searches for invariants, for a test.
 var Searches tally.N
+
+// PlantQuestionSoughtWide asks which word holds a number of every loop there is, as before (TestAQuestionIsAskedOfWhatItRestsOn).
+var PlantQuestionSoughtWide bool
 
 // SearchesWide counts those of every variable.
 var SearchesWide tally.N
@@ -4319,6 +4363,7 @@ func (x *prover) search(open []*Stmt) {
 		}
 	}()
 	x.houdini(open)
+	x.keep()
 	if ProveSay != nil {
 		for l, cs := range x.inv {
 			for _, c := range cs {

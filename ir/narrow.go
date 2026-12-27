@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/hamzamez/oroboros/presburger"
@@ -14,14 +15,23 @@ import (
 // PlantVariablesSliceUnread searches every variable of every loop `sliced` takes at once, as before (TestAClaimsVariablesAreSought).
 var PlantVariablesSliceUnread bool
 
-// resting is the values open rests on, and the loops they are variables of.
-func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
-	type at struct {
-		s *Stmt
-		j int
-	}
-	type sentence struct{ args, lens []V }
-	def, param, pi := map[V]at{}, map[V]at{}, map[V]Pi{}
+// restWays is what each value is made by: the statement it is a result of, the loop it is a variable of, what a rule's index is below, and what is said of it.
+type restWays struct {
+	def, param map[V]restAt
+	pi         map[V]Pi
+	bound      map[V]*Stmt
+	said       map[V][]*sentence
+}
+
+type restAt struct {
+	s *Stmt
+	j int
+}
+
+type sentence struct{ args, lens []V }
+
+func (x *prover) restWays() *restWays {
+	def, param, pi := map[V]restAt{}, map[V]restAt{}, map[V]Pi{}
 	bound := map[V]*Stmt{}
 	said := map[V][]*sentence{} // what is known of a value
 	x.f.Walk(func(r *Region) {
@@ -31,11 +41,11 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			for j, v := range s.Res {
-				def[v] = at{s, j}
+				def[v] = restAt{s, j}
 			}
 			if s.Op == OLoop && len(s.Sub) == 1 {
 				for j, p := range s.Sub[0].Params {
-					param[p] = at{s, j}
+					param[p] = restAt{s, j}
 				}
 			} else { // a rule's index, below the length it is given
 				for _, sub := range s.Sub {
@@ -55,6 +65,12 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 			}
 		}
 	})
+	return &restWays{def, param, pi, bound, said}
+}
+
+// resting is the values a claim rests on, and the loops they are variables of: the nearest first, and no more of them once there are `most` loops, where it says there are others.
+func (x *prover) resting(s *Stmt, most int, ways *restWays) (map[V]bool, map[*Stmt]bool, bool) {
+	def, param, pi, bound, said := ways.def, ways.param, ways.pi, ways.bound, ways.said
 	vars, need := map[V]bool{}, map[*Stmt]bool{}
 	seenOf := map[*sentence]bool{}
 	var work []V
@@ -98,21 +114,22 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 			}
 		}
 	}
-	for _, s := range open {
-		args, lens := argumentsOf(s.Claim.P, s.Args)
-		for _, a := range args {
-			visit(a)
-		}
-		for _, t := range lens {
-			long(t)
-		}
-		if at, ok := x.claimAt[s]; ok {
-			way(at.r, nil)
-		}
+	args, lens := argumentsOf(s.Claim.P, s.Args)
+	for _, a := range args {
+		visit(a)
+	}
+	for _, t := range lens {
+		long(t)
+	}
+	if at, ok := x.claimAt[s]; ok {
+		way(at.r, nil)
 	}
 	for len(work) > 0 {
-		v := work[len(work)-1]
-		work = work[:len(work)-1]
+		if most > 0 && len(need) >= most {
+			return vars, need, true
+		}
+		v := work[0] // the one met first, so that what is near is reached before what is far
+		work = work[1:]
 		for _, n := range said[v] {
 			if !seenOf[n] {
 				seenOf[n] = true
@@ -171,8 +188,96 @@ func (x *prover) resting(open []*Stmt) (map[V]bool, map[*Stmt]bool) {
 			}
 		}
 	}
-	return vars, need
+	return vars, need, false
 }
+
+// partsOf is the open claims by their conjuncts, those that do not follow already: a conjunction is what its parts are, and what one of them wants searched is no matter of the others'. A part is a claim of its
+// own at the same place; of is the one it is of.
+func (x *prover) partsOf(open []*Stmt) (parts []*Stmt, of map[*Stmt]*Stmt) {
+	of = map[*Stmt]*Stmt{}
+	defer func(was bool) { x.quick = was }(x.quick)
+	x.quick = true // a part that wants more than the arithmetic is sought with the others, and its whole budget is not spent here
+	for _, s := range open {
+		at := x.claimAt[s]
+		cs := conjunctsOf(s.Claim.P)
+		if len(cs) == 1 || PlantConjunctsTogether {
+			parts, of[s] = append(parts, s), s
+			continue
+		}
+		for _, c := range cs {
+			if x.proveTo(at.r, at.at, c, s.Args, 2) > 0 { // by all but what tables hold, which is the most of a question's cost
+				continue
+			}
+			claim, part := *s.Claim, *s
+			claim.P, part.Claim = c, &claim
+			x.claimAt[&part] = at
+			parts, of[&part] = append(parts, &part), s
+		}
+	}
+	return parts, of
+}
+
+// near is what the claims rest on, the nearest loops of each: `most` for each claim and not for all, since a claim beside others of other loops was left none of its own (examples/containers/schedule.oro, 1.9 s for 18.3). more
+// is whether one of them rests on loops that are not there.
+func (x *prover) near(open []*Stmt, most int, ways *restWays) (vars map[V]bool, loops map[*Stmt]bool, more bool) {
+	vars, loops = map[V]bool{}, map[*Stmt]bool{}
+	for _, s := range open {
+		v, l, others := x.resting(s, most, ways)
+		maps.Copy(vars, v)
+		maps.Copy(loops, l)
+		more = more || others
+	}
+	return vars, loops, more
+}
+
+// keptBy names a candidate of numbers or of what a table holds by what it says and of which loop, "" where it is of another kind.
+func (c *cand) keptBy() string {
+	if c.whole != nil || c.row != nil {
+		return ""
+	}
+	first := ""
+	if c.first != nil {
+		first = c.first.String()
+	}
+	return fmt.Sprintf("%p %d %s %t %s %d %d", c.loop, c.tab, c.l, c.eq, first, c.mod, c.res)
+}
+
+// keep takes what a search kept for known: what it keeps is so of every state by itself, whatever is sought beside it later, so a wider search asks nothing of it again.
+func (x *prover) keep() {
+	if PlantKeptAskedAgain {
+		return
+	}
+	if x.sure == nil {
+		x.sure = map[string]bool{}
+	}
+	note := func(cs []*cand) {
+		for _, c := range cs {
+			if k := c.keptBy(); k != "" && (!c.dead || PlantDroppedTakenForKept) {
+				x.sure[k] = true
+			}
+		}
+	}
+	for _, cs := range x.inv {
+		note(cs)
+	}
+	for _, cs := range x.tabs {
+		note(cs)
+	}
+}
+
+// PlantKeptAskedAgain asks a wider search of what the one before it kept, and PlantDroppedTakenForKept takes for known what was dropped too (TestTheNearestLoopsAreSearchedFirst).
+var PlantKeptAskedAgain, PlantDroppedTakenForKept bool
+
+// PlantConjunctsTogether seeks a claim whole, as before (TestTheNearestLoopsAreSearchedFirst).
+var PlantConjunctsTogether bool
+
+// NEAREST FIRST. What makes a fact of a table true is, nearly always, the loops that write it; but a value rests on the conditions on its way, those on their values, and so on, and in a `main` with ninety loops inlined
+// that is all of them: 119 loops and 17,000 questions for three facts of one hash table (nearfirst-2026-12-27). A search is sound whatever loops it is of, for what it keeps is inductive by itself. So it is of the
+// nearest first, and of four times as many where a claim is open still: iterative deepening (Korf 1985), whose failures cost a third of the last search at most, where a search's cost is the loops'.
+const nearLoops = 8
+
+// PlantAllLoopsAtOnce searches every loop the claims rest on at the first, as before (TestTheNearestLoopsAreSearchedFirst).
+var PlantAllLoopsAtOnce bool
 
 // argumentsOf is the values a formula names, and the tables it names the length of alone.
 func argumentsOf(p *Prop, as []V) (args, lens []V) {

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"sync/atomic"
+
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A LOOP'S INVARIANT IS CARRIED FROM ONE DECISION TO THE NEXT, AND ASKED (heads-2026-12-20).
@@ -108,7 +110,7 @@ func (a *intervals) heads(s *Stmt, init []fact) []fact {
 	out := make([]fact, len(init))
 	for i, p := range s.Sub[0].Params {
 		k := slices.Index(h.vs, p)
-		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open(h.ty[k]) || h.init[k] != init[i] || joinF(h.fs[k], init[i]) != h.fs[k] {
+		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open(a.tg, h.ty[k]) || h.init[k] != init[i] || joinF(h.fs[k], init[i]) != h.fs[k] {
 			return nil
 		}
 		out[i] = h.fs[k]
@@ -119,8 +121,11 @@ func (a *intervals) heads(s *Stmt, init []fact) []fact {
 // PlantTextsEndOpen takes a text, a truth, an address, or a table of them for a number whose ends are not known, as before: a loop with one among its variables was asked nothing (TestATextHasNoEndToFind).
 var PlantTextsEndOpen bool
 
-// open says a fact of a value of type ty leaves an end open, which another search might find. A text, a truth value and an address have none, nor has a table of them but its length.
-func (x fact) open(ty string) bool {
+// PlantHostValuesEndOpen takes a value of the host's own for such a number, as before: the loops over a file's text or a list of handles, and all inside them, were searched again in each decision (TestAHostsValueHasNoEndToFind).
+var PlantHostValuesEndOpen bool
+
+// open says a fact of a value of type ty leaves an end open, which another search might find. A number has ends; a text, a truth value, an address and a value of the host's own have none, nor has a table of them but its length.
+func (x fact) open(tg *emit.Target, ty string) bool {
 	base := ty
 	for {
 		in, ok := strings.CutPrefix(base, "array ")
@@ -132,7 +137,7 @@ func (x fact) open(ty string) bool {
 		}
 		base = in
 	}
-	if (base == "string" || base == "bool" || base == "ptr") && !PlantTextsEndOpen {
+	if (base == "string" || base == "bool" || base == "ptr") && !PlantTextsEndOpen || hostSet(tg, base) && !PlantHostValuesEndOpen {
 		return x.hasLn && !x.ln.bot && !x.ln.finite()
 	}
 	end := func(i iv) bool { return !i.bot && !i.finite() }

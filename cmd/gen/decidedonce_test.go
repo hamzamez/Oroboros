@@ -112,3 +112,42 @@ export fn f(n ∈ 0..50) (String) {
 		t.Errorf("the program is another:\n%s\nwas\n%s", text2, text)
 	}
 }
+
+// A VALUE OF THE HOST'S OWN HAS NONE EITHER: a loop that hands on a line of a file, or a handle, was searched in every decision, and all inside it. PlantHostValuesEndOpen.
+func TestAHostsValueHasNoEndToFind(t *testing.T) {
+	const src = `use go
+export fn f(n ∈ 0..50, s ∈ go.bytestring, u ∈ go.bytestring) (go.bytestring) {
+    loop i = 0, r = s {
+        i < n -> {
+            k = loop j = 0, k = 0 { j < 40 -> again(j + 1, (k + i) mod 100); else -> k }
+            again(i + 1, if k > 50 { r } else { u })
+        }
+        else -> r
+    }
+}
+`
+	defer func(was bool) { ir.NoCache = was }(ir.NoCache)
+	ir.NoCache = true
+	asked := func() (string, int64) {
+		ir.BodiesMade.Zero()
+		out, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out, int64(ir.BodiesMade.Get())
+	}
+	text, n := asked()
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantHostValuesEndOpen = true
+	text2, n2 := asked()
+	ir.PlantHostValuesEndOpen = false
+	if n2 < n*5/4 {
+		t.Errorf("a host's value taken for a number: %d bodies evaluated, against %d, want a quarter more", n2, n)
+	}
+	if text2 != text {
+		t.Errorf("the program is another:\n%s\nwas\n%s", text2, text)
+	}
+	t.Logf("%d bodies, %d with the fault", n, n2)
+}

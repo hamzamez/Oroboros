@@ -24,7 +24,7 @@ export fn main() () {
     late = time.unix() < 0
     a = if late { "1" } else { "a1b22" }
     b = if late { "2" } else { "2026-12-27" }
-    ignore(io.print_int(runs(bytes(a)) * 1000000 + runs(bytes(b))))
+    io.print_int(runs(bytes(a)) * 1000000 + runs(bytes(b)))
 }
 `
 
@@ -80,7 +80,7 @@ use time
 fn total(t) { loop i = 0, s = 0 { i >= len(t) || s > 100000 -> s; else -> again(i + 1, s + t[i]) } }
 export fn main() () {
     n = if time.unix() < 0 { 3 } else { 12 }
-    ignore(io.print_int(total(array { k * k : k ∈ 0..n-1 }) + total(array { k * 3 : k ∈ 0..n-1 })))
+    io.print_int(total(array { k * k : k ∈ 0..n-1 }) + total(array { k * 3 : k ∈ 0..n-1 }))
 }
 `
 	answersOn(t, src, "704", "go", "browser")

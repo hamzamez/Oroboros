@@ -971,7 +971,9 @@ func (w *world) rowOf(name V) V {
 	if w.tg.Word.Hi > 1<<60 { // a mask, where the word has its bits
 		return w.op(OAnd, name, w.num(1<<w.bits()-1))
 	}
-	return w.op(ORem, name, w.num(1<<w.bits()))
+	row := w.op(ORem, name, w.num(1<<w.bits()))
+	w.f.Types[row] = fmt.Sprintf("int 0 %d", int64(1)<<w.bits()-1) // a name is none below 0: a mask in the browser too (jsmaps-2026-12-27)
+	return row
 }
 
 // at is where the process's row begins, of class cl.

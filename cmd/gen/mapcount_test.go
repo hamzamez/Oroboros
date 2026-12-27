@@ -73,8 +73,6 @@ export fn main() () receive Nat {
 			"say(M.f(0), M.f(8), M.f(9))", "0 8 99", &js.PlantCountBeforeStore},
 		{"a key that is not there is removed", "export fn f(n ∈ 0..9) (Int) { var m := map(8); m[1] := 1; m[2] := 2; remove(m, n); if len(m) < 8 { m[7] := 1 } else { () }; len(m) }",
 			"say(M.f(1), M.f(5))", "2 3", &js.PlantCountEveryRemoval},
-		{"a literal's two keys are one", "export fn f(j ∈ 0..9, k ∈ 0..9) (Int) { m = if j < 5 { map { j : 1, k : 2 } } else { map { 1 : 1 } }; loop i = 0, s = 0 { i >= 2 -> s; else -> again(i + 1, s + len(m)) } }",
-			"say(M.f(3, 3), M.f(3, 4), M.f(6, 6))", "2 4 2", &js.PlantCountRows},
 		{"a copy of a map given", "export fn f(a ∈ Map(Int, Int), k ∈ 0..9) (Int) { if len(a) < 5 { var b := a; b[k] := 3; len(b) } else { 0 } }",
 			"say(M.f({ 1: 2, 3: 4 }, 3), M.f(Object.freeze({ 1: 2, 3: 4 }), 5))", "2 3", &js.PlantCountOfCopyLost},
 		{"a map given", "export fn f(a ∈ Map(Int, Int)) (Int) { len(a) }", "const m = { 1: 2 }; say(M.f(m)); m[4] = 5; say(M.f(m))", "1 2", &js.PlantCountOfOutside},
@@ -85,7 +83,7 @@ export fn main() () receive Nat {
 		{"a map in a map given", "export fn f(a ∈ Map(Int, Map(Int, Int)), k ∈ 0..9) (Int) { case a[k] { 'some(x) -> len(x); 'none -> 99 } }",
 			"say(M.f({ 1: { 2: 3, 4: 5 } }, 1), M.f({}, 1))", "2 99", &js.PlantCountOfHeldOutside},
 		{"a map asked after it is answered", "use browser\nuse browser/window\nuse io\nexport fn f(n ∈ 0..50) (Map(Int, Int)) { m = { var a := map(64); loop i = 0 { i >= n || len(a) >= 60 -> (); else -> { a[i / 2] := i; again(i + 1) } }; a }; " +
-			"ignore(window.requestAnimationFrame(fn(x) { ignore(x); ignore(io.print_int(len(m))) })); m }",
+			"ignore(window.requestAnimationFrame(fn(x) { ignore(x); io.print_int(len(m)) })); m }",
 			"let g; globalThis.window = globalThis; globalThis.requestAnimationFrame = (f) => { g = f; return 1 }; const m = M.f(9); g(0); say(Reflect.ownKeys(m).length)", "5 5", &js.PlantCountAskedAfter},
 		{"a map answered", "export fn f(n ∈ 0..50) (Map(Int, Int), Int) { var m := map(64); loop i = 0 { i >= n || len(m) >= 60 -> (); else -> { m[i / 2] := i; again(i + 1) } }; (m, len(m)) }",
 			"const { f0, f1 } = M.f(9); say(f1, Object.keys(f0).length, Reflect.ownKeys(f0).length)", "5 5 5", &js.PlantCountHandedOver},

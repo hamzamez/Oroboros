@@ -36,7 +36,7 @@ export fn main() () {
     a = if late { "1" } else { "a1b22" }
     b = if late { "2" } else { "" }
     c = if late { "3" } else { "2026-12-27" }
-    ignore(io.print_int(digits(utf8_encode(a)) * 10000 + digits(utf8_encode(b)) * 100 + digits(utf8_encode(c))))
+    io.print_int(digits(utf8_encode(a)) * 10000 + digits(utf8_encode(b)) * 100 + digits(utf8_encode(c)))
 }
 `
 
@@ -62,7 +62,7 @@ export fn main() () {
     late = time.unix() < 0
     a = if late { 3 } else { 12 }
     b = if late { 4 } else { 5432100 }
-    ignore(io.print_int(turned(a) * 1000 + turned(b)))
+    io.print_int(turned(a) * 1000 + turned(b))
 }
 `
 	answersOn(t, src, "33345", "go", "windows", "browser")
@@ -88,8 +88,8 @@ export fn main() () {
     late = time.unix() < 0
     a = if late { 3 } else { 12 }
 `
-	const holds = head + "    ignore(io.print_int(most(a) + most(a + 1)))\n}\n"
-	const fails = head + "    ignore(io.print_int(most(a) + most(a + 45)))\n}\n"
+	const holds = head + "    io.print_int(most(a) + most(a + 1))\n}\n"
+	const fails = head + "    io.print_int(most(a) + most(a + 45))\n}\n"
 	const why = "!does not establish its `ensure`"
 	answersOn(t, holds, "25", "go", "windows", "browser")
 	answersOn(t, fails, why, "go")
@@ -128,7 +128,7 @@ fn all(codes, n) {
 }
 export fn main() () {
     n = if time.unix() < 0 { 3 } else { 12 }
-    ignore(io.print_int(all(array { 70, 80, 90 }, n)))
+    io.print_int(all(array { 70, 80, 90 }, n))
 }
 `
 	stood := func() int { return eval.Bodies.Fell.Get() + eval.Bodies.Opened.Get() }

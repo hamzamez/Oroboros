@@ -21,7 +21,7 @@ fn taken(p ∈ SET, q ∈ SET, m ∈ algebra.Group(SET)) (r ∈ Int) ensure m.op
     m.op(m.back(p), q)
 }
 
-export fn main() { ignore(io.print_int(1)) }
+export fn main() { io.print_int(1) }
 `
 	ask := func(src string) (facts, few int, err error) {
 		n, k := ir.InstancesMade.Get(), ir.LawProofs.Get()
@@ -40,7 +40,7 @@ use io
 
 fn taken(p ∈ Nat, q ∈ Nat, m ∈ algebra.Monoid(Nat)) (r ∈ Int) ensure r == m.op(q, p) { m.op(p, q) }
 
-export fn main() { ignore(io.print_int(1)) }
+export fn main() { io.print_int(1) }
 `
 	if _, _, err := ask(wrong); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`, r == m.op(q, p)") {
 		t.Errorf("a monoid that need not commute: %v", err)

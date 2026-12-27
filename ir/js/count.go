@@ -32,7 +32,6 @@ var (
 	PlantCountOfHeldOutside  bool // forgets that what is held by a map from outside is from outside too
 	PlantCountAskedAfter     bool // drops the count of an answer that a kept λ may still ask
 	PlantCountHandedOver     bool // answers a map with its count
-	PlantCountRows           bool // takes a literal's rows for its keys, two of which may be one
 	PlantCountOfCopyLost     bool // copies a map that has no count as if it had one
 )
 
@@ -306,22 +305,10 @@ func (p *printer) empty(v ir.V) string {
 	return "[" + p.countName() + "]: 0"
 }
 
-// literalCounted is a literal with its count: its rows' number where their keys are numerals and no two are one, and else its keys' listed. It has a name, since its count is dropped where it is answered.
+// literalCounted is a literal with its count, its rows' number: a map written out has each key once (eval's keysApart). It has a name, since its count is dropped where it is answered.
 func (p *printer) literalCounted(s *ir.Stmt, rows []string) {
-	keys, sure := map[string]bool{}, true
-	for j := 0; j+1 < len(s.Args); j += 2 {
-		k := p.constOf(s.Args[j])
-		sure = sure && k != nil && !keys[k.String()]
-		if k != nil {
-			keys[k.String()] = true
-		}
-	}
-	v, n := p.name(s.Res[0]), p.countName()
-	rows = append([]string{fmt.Sprintf("[%s]: %d", n, len(rows))}, rows...)
-	p.line("const %s = {%s};", v, strings.Join(rows, ", "))
-	if !sure && !PlantCountRows {
-		p.line("%s[%s] = Object.keys(%s).length;", v, n, v)
-	}
+	rows = append([]string{fmt.Sprintf("[%s]: %d", p.countName(), len(rows))}, rows...)
+	p.line("const %s = {%s};", p.name(s.Res[0]), strings.Join(rows, ", "))
 }
 
 // insertCounted is a store into a map that has its count, or a removal from it. The key is written once.

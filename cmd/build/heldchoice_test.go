@@ -38,8 +38,8 @@ export fn main() {
     n = if time.unix() > 2^40 { 1 } else { 6 }
     a = shared(n)
     b = shared(n + 1)
-    ignore(io.print_int(held.abs(a.quot) * 1000 + a.rem))
-    ignore(io.print_int(held.abs(b.quot) * 1000 + b.rem))
+    io.print_int(held.abs(a.quot) * 1000 + a.rem)
+    io.print_int(held.abs(b.quot) * 1000 + b.rem)
 }
 `
 	const want = "13001\n26002"

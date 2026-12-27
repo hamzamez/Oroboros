@@ -200,7 +200,7 @@ func (e *ev) blockKept(t Notation) (v Val, ran map[int]bool, store func(Val, map
 }
 
 // put_ writes that a definition's claims were asked by a run of before.
-func put_(l *ledger, name string) { put(l, l.memo, name) }
+func put_(l *ledger, name string) { put(l, &l.memo, name) }
 
 // readsOf is the text of a term and of every definition it reaches, with their headers and the variants of their modules, and those definitions' names.
 func (p *Program) readsOf(t *core.Term) (string, []string) {

@@ -72,11 +72,38 @@ type ledger struct {
 	lifted  map[string][]string // the λs lifted out of each definition
 	lastOf  int64
 	log     []func() // what was written, each as it is unwritten, since the code that wrote it may yet be thrown away
+	by      writer   // who writes now: the program, or a definition's proof
+	writers writer   // and how many there have been
+	byOf    map[any]writer
 }
 
 // WHAT IS STAGED AND THROWN AWAY ASKED NOTHING: a loop's body is staged at its first values, and again with each that changes a variable, and a claim true of the first was
 // written as asked where the last lost it (claimends-2026-12-25). So the ledger is taken back with the code (snap, undo). A definition proven meanwhile is proven once, and what its proof
 // writes stays: apart. PlantThrownAwayAsked.
+
+// A THING WRITTEN STANDS WHILE ONE WRITING OF IT DOES. Of a definition tried and thrown away, inside which another was proven and kept, both had written that a claim was asked; the second found it written, and it went with the
+// first: whether a program was told "a claim was asked of nobody" hung on what was in the store (ledger-2026-12-27). So a writing is its writer's, and a second one is written too. PlantWrittenOnce.
+
+// writer is the program, 0, or a proof apart.
+type writer int
+
+// writes is what a thing already written or not, by who, becomes: written by who writes now, and unwritten with this writing, unless another came after it.
+func (l *ledger) writes(is func() (bool, writer), set func(bool, writer)) {
+	was, by := is()
+	now := l.by
+	if was && (by == now || PlantWrittenOnce) {
+		return
+	}
+	set(true, now)
+	l.log = append(l.log, func() {
+		if _, at := is(); at == now || PlantWrittenOnce {
+			set(was, by)
+		}
+	})
+}
+
+// PlantWrittenOnce writes nothing where a thing is written already (TestWhatIsWrittenStandsWhileAWritingDoes).
+var PlantWrittenOnce bool
 
 // at is how much is written.
 func (l *ledger) at() int {
@@ -102,20 +129,31 @@ func (l *ledger) apart() (end func()) {
 	if l == nil {
 		return func() {}
 	}
-	was := l.log
-	l.log = nil
-	return func() { l.log = was }
+	was, by := l.log, l.by
+	l.writers++
+	l.log, l.by = nil, l.writers
+	return func() { l.log, l.by = was, by }
 }
 
 // PlantThrownAwayAsked keeps what was asked by code that was thrown away (TestWhatIsThrownAwayAskedNothing).
 var PlantThrownAwayAsked bool
 
-// put writes that k is so in m.
-func put[K comparable](l *ledger, m map[K]bool, k K) {
-	if !m[k] {
-		m[k] = true
-		l.log = append(l.log, func() { delete(m, k) })
+// put writes that k is so in a set of the ledger's.
+func put[K comparable](l *ledger, m *map[K]bool, k K) {
+	type of struct {
+		m *map[K]bool
+		k K
 	}
+	l.writes(func() (bool, writer) { return (*m)[k], l.byOf[of{m, k}] }, func(is bool, by writer) {
+		if l.byOf == nil {
+			l.byOf = map[any]writer{}
+		}
+		if l.byOf[of{m, k}] = by; is {
+			(*m)[k] = true
+		} else {
+			delete(*m, k)
+		}
+	})
 }
 
 // hostOp is an operation called, and what it was called as.
@@ -204,7 +242,10 @@ func (l *ledger) end(k endKey) *ir.End {
 	x := l.ends[k]
 	if x == nil {
 		x = &ir.End{}
-		x.Told = func() { l.log = append(l.log, func() { x.Done = false }) }
+		by := writer(0)
+		x.Told = func() {
+			l.writes(func() (bool, writer) { return x.Done, by }, func(is bool, w writer) { x.Done, by = is, w })
+		}
 		l.ends[k] = x
 	}
 	return x
@@ -294,7 +335,7 @@ var PlantKindLeftUnasked bool
 // notReached writes that a claim is met where nothing runs.
 func (e *ev) notReached(no int64) bool {
 	if no != 0 && e.prog.led != nil && e.logic == nil && e.cur.closed {
-		put(e.prog.led, e.prog.led.seen, no)
+		put(e.prog.led, &e.prog.led.seen, no)
 		return true
 	}
 	return false
@@ -304,7 +345,7 @@ func (e *ev) notReached(no int64) bool {
 func (e *ev) notTaken(arm span) {
 	if l := e.prog.led; l != nil && e.logic == nil && arm.to > arm.from {
 		for _, no := range e.rd.marks[arm.from:arm.to] {
-			put(l, l.seen, no)
+			put(l, &l.seen, no)
 		}
 	}
 }
@@ -348,13 +389,13 @@ func (e *ev) enters(f clo) {
 		return
 	}
 	if f.def != "" {
-		put(l, l.entered, f.def)
+		put(l, &l.entered, f.def)
 		if e.fromMemo {
-			put(l, l.memo, f.def)
+			put(l, &l.memo, f.def)
 		}
 	}
 	if f.lam.marks.to > f.lam.marks.from {
-		put(l, l.ran, f.lam.id)
+		put(l, &l.ran, f.lam.id)
 	}
 }
 
@@ -377,7 +418,7 @@ func (p *Program) theorem(name, text string, prove func() bool) (ok bool) {
 	})
 	ok = held || lost // a proof that lost a claim is kept for nobody, and the end of this compile tells of the claim
 	if ok && !asked && p.led != nil {
-		put(p.led, p.led.stored, name)
+		put(p.led, &p.led.stored, name)
 	}
 	return ok
 }
@@ -400,7 +441,7 @@ func (e *ev) nosOf(name string, sig *core.Sig) (result, ensure int64) {
 		return sig.ResultNo, sig.EnsureNo
 	}
 	if !e.paid() {
-		put(l, l.used, name)
+		put(l, &l.used, name)
 	}
 	no, ok := l.given[name]
 	if !ok {
@@ -421,7 +462,7 @@ func (e *ev) nosOf(name string, sig *core.Sig) (result, ensure int64) {
 func (l *ledger) hostNo(name string, p emit.Prim, proven bool) int64 {
 	name, _, _ = strings.Cut(name, emit.LendSuffix) // one operation, however its buffers are lent it
 	if !proven {                                    // by a compile before this one
-		put(l, l.used, name)
+		put(l, &l.used, name)
 	}
 	if no, ok := l.hosts[name]; ok {
 		return no

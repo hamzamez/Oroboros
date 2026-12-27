@@ -183,18 +183,20 @@ type Claim struct {
 // End is the end of a claim, or of a part of one: Done once somebody who decides such claims has found it to hold. A claim whose End nobody wrote was asked of nobody.
 type End struct {
 	Done bool
-	Told func() // called once, as Done is written
+	Told func() // called as Done is written, each time: a second proof may stand where the first is thrown away
 }
 
 // Is writes that it holds.
 func (x *End) Is() { x.done() }
 
 func (x *End) done() {
-	if x != nil && !x.Done {
-		if x.Done = true; x.Told != nil {
-			x.Told()
-		}
+	if x == nil {
+		return
 	}
+	if x.Told != nil {
+		x.Told()
+	}
+	x.Done = true
 }
 
 // Ends are the ends a statement's own claims have.

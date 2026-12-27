@@ -1,0 +1,77 @@
+// A date as a person of a country writes it, as every program can read it: a list from a spreadsheet or a letter, whose 3/4 is March's in one country and April's in another. Windows reads it by the country's own order, months' names and clock.
+//
+//   oro run examples/win/dated.oro en-US 3/4/2026 "March 4, 2026 3:30 PM"
+//   oro run examples/win/dated.oro fr-FR 3/4/2026 "4 mars 2026 15:30"
+//   oro run examples/win/dated.oro de-DE "#46380,75"
+//
+// A line for each: the date in the order that sorts, its day of the week and of the year, and how the country writes it; and after the first, how many days it is from the one before. What begins with # is a spreadsheet's number, days since the
+// end of 1899 and the time as their part; a time alone is of the day 0, 30 December 1899.
+use int
+use next/calendar
+use next/format
+use next/texts
+use num
+use os
+use win/print
+use windows/bstr
+use windows/oleauto
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winnls
+
+fn say(s) { ignore(print.print_str(s)) }
+fn filled(n, w) (String) { format.filled(decimal(n), w, "0") }
+
+// a day by its number, 0 a Sunday, as SYSTEMTIME counts
+fn weekday(n) (String) { case { n == 0 -> "Sunday"; n == 1 -> "Monday"; n == 2 -> "Tuesday"; n == 3 -> "Wednesday"; n == 4 -> "Thursday"; n == 5 -> "Friday"; else -> "Saturday" } }
+
+// the number Windows has for the date s says to a person of `place`, or the one written after a #; how this person changed the country's way is left aside
+fn read(s ∈ String, place) {
+    b = utf8_encode(s)
+    marked = len(b) > 0 && b[0] == 35
+    t = if marked { texts.part(b, 1, len(b)) } else { s }
+    if !nulfree(t) { 'none } else {
+        w = stringapiset.wide(t)
+        (d, r) = if marked { oleauto.VarR8FromStr(w, place, winnls.LOCALE_NOUSEROVERRIDE) } else { oleauto.VarDateFromStr(w, place, winnls.LOCALE_NOUSEROVERRIDE) }
+        if r < 0 { 'none } else {
+            case num.of_double(d) { 'some(x) -> if x >= oleauto.VTDATEGRE_MIN && x < oleauto.VTDATEGRE_MAX + 1 { 'some(x) } else { 'none }; 'none -> 'none }
+        }
+    }
+}
+
+// as the country writes it, all four digits of the year
+fn written(x ∈ F64, place) (String) {
+    (t, r) = oleauto.VarBstrFromDate(x, place, winnls.LOCALE_NOUSEROVERRIDE + oleauto.VAR_FOURDIGITYEARS)
+    if r < 0 { "?" } else { case t { 'some(b) -> bstr.read(b); 'none -> "" } }
+}
+
+export fn main() {
+    x = os.Args()
+    name = if len(x) > 2 { x[1] } else { "" }
+    place = if nulfree(name) { winnls.LocaleNameToLCID(stringapiset.wide(name), 0) } else { 0 }
+    if len(x) < 3 || place == 0 {
+        say(if len(x) < 3 { "a country, en-US, and the dates to read, please" } else { name ++ ": no country Windows knows" })
+        processthreadsapi.ExitProcess(2)
+    } else {
+        missed = loop i = 2, before = 'none, missed = 0 {
+            i >= len(x) -> missed
+            else -> {
+                case read(x[i], place) {
+                    'none -> { say(x[i] ++ ": no date there"); again(i + 1, before, missed + 1) }
+                    'some(d) -> {
+                        (u, r) = oleauto.VarUdateFromDate(d, 0)
+                        if r < 0 { say(x[i] ++ ": no day of the calendar"); again(i + 1, before, missed + 1) } else {
+                            t = u.st
+                            day = if calendar.real(t.wYear, t.wMonth, t.wDay) { 'some(calendar.days(t.wYear, t.wMonth, t.wDay)) } else { 'none }
+                            say(x[i] ++ ": " ++ filled(t.wYear, 4) ++ "-" ++ filled(t.wMonth, 2) ++ "-" ++ filled(t.wDay, 2) ++ " " ++ filled(t.wHour, 2) ++ ":" ++ filled(t.wMinute, 2) ++ ":" ++ filled(t.wSecond, 2)
+                                ++ " " ++ weekday(t.wDayOfWeek) ++ ", day " ++ decimal(u.wDayOfYear) ++ " | " ++ written(d, place)
+                                ++ case before { 'some(b) -> case day { 'some(n) -> " | " ++ if n < b { decimal(b - n) ++ " days back" } else { decimal(n - b) ++ " days on" }; 'none -> "" }; 'none -> "" })
+                            again(i + 1, day, missed)
+                        }
+                    }
+                }
+            }
+        }
+        processthreadsapi.ExitProcess(if missed == 0 { 0 } else { 1 })
+    }
+}

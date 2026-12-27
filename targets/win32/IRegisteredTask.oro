@@ -23,13 +23,14 @@ module windows/taskschd/IRegisteredTask {
     pub fn get_State(This ∈ IRegisteredTask) (pState ∈ taskschd.TASK_STATE, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This, &pState) stdcall }
     pub fn get_Enabled(This ∈ IRegisteredTask) (pEnabled ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This, &pEnabled) stdcall }
     pub fn put_Enabled(This ∈ IRegisteredTask, enabled ∈ wtypes.VARIANT_BOOL) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This, enabled) stdcall }
+    pub fn get_LastRunTime(This ∈ IRegisteredTask) (pLastRunTime ∈ wtypes.DATE, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, &pLastRunTime) stdcall }
     pub fn get_LastTaskResult(This ∈ IRegisteredTask) (pLastTaskResult ∈ winnt.LONG, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][16](This, &pLastTaskResult) stdcall }
     pub fn get_NumberOfMissedRuns(This ∈ IRegisteredTask) (pNumberOfMissedRuns ∈ winnt.LONG, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][17](This, &pNumberOfMissedRuns) stdcall }
+    pub fn get_NextRunTime(This ∈ IRegisteredTask) (pNextRunTime ∈ wtypes.DATE, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][18](This, &pNextRunTime) stdcall }
     pub fn get_Xml(This ∈ IRegisteredTask) (pXml ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pXml ↦ _ { host expr call This[0][20](This, &pXml) stdcall }
     pub fn GetSecurityDescriptor(This ∈ IRegisteredTask, securityInformation ∈ winnt.LONG) (pSddl ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pSddl ↦ _ { host expr call This[0][21](This, securityInformation, &pSddl) stdcall }
     pub fn SetSecurityDescriptor(This ∈ IRegisteredTask, sddl ∈ bstr.Text, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ && sddl' ↦ _ { host expr call This[0][22](This, sddl, flags) stdcall }
     pub fn Stop(This ∈ IRegisteredTask, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][23](This, flags) stdcall }
 }
 // left out, a COM interface: GetInstances, Run, RunEx, get_Definition
-// left out, a floating-point number, which no C call takes here: get_LastRunTime, get_NextRunTime
 // left out, an address answered through a pointer: GetRunTimes

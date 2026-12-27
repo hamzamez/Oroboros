@@ -1,6 +1,7 @@
 // magnification.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/magnification.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/magnification {
+    use llvm
     use windows/minwindef
     use windows/windef
     pub fn MagInitialize() (r ∈ minwindef.BOOL) { host expr call MagInitialize stdcall lib "magnification" }
@@ -8,6 +9,8 @@ module windows/magnification {
     pub fn MagSetWindowSource(hwnd ∈ windef.HWND, rect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call MagSetWindowSource stdcall lib "magnification" }
     pub fn MagGetWindowSource(hwnd ∈ windef.HWND) (pRect ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call MagGetWindowSource(hwnd, &pRect) stdcall lib "magnification" }
     pub fn MagSetColorEffect(hwnd ∈ windef.HWND, pEffect ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call MagSetColorEffect stdcall lib "magnification" }
+    pub fn MagSetFullscreenTransform(magLevel ∈ llvm.float, xOffset ∈ minwindef.INT, yOffset ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call MagSetFullscreenTransform stdcall lib "magnification" }
+    pub fn MagGetFullscreenTransform() (pMagLevel ∈ llvm.float, pxOffset ∈ minwindef.INT, pyOffset ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call MagGetFullscreenTransform(&pMagLevel, &pxOffset, &pyOffset) stdcall lib "magnification" }
     pub fn MagSetInputTransform(fEnabled ∈ minwindef.BOOL, pRectSource ∈ windef.RECT, pRectDest ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call MagSetInputTransform(fEnabled, &pRectSource, &pRectDest) stdcall lib "magnification" }
     pub fn MagGetInputTransform() (pfEnabled ∈ minwindef.BOOL, pRectSource ∈ windef.RECT, pRectDest ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call MagGetInputTransform(&pfEnabled, &pRectSource, &pRectDest) stdcall lib "magnification" }
     pub fn MagShowSystemCursor(fShowCursor ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call MagShowSystemCursor stdcall lib "magnification" }
@@ -18,7 +21,6 @@ module windows/magnification {
     pub MW_FILTERMODE_INCLUDE = 1
 }
 // left out, MAGCOLOREFFECT: its field transform is an array of what is no byte, and only bytes are held inside a record: MagGetFullscreenColorEffect, MagSetFullscreenColorEffect
-// left out, a floating-point number, which no C call takes here: MagGetFullscreenTransform, MagSetFullscreenTransform
 // left out, a pointer whose direction the header does not say: MagGetColorEffect, MagGetWindowFilterList, MagGetWindowTransform, MagSetWindowFilterList, MagSetWindowTransform
 // left out, it answers an address: MagGetImageScalingCallback
 // left out, it is given a function, and SAL does not say until when the host calls it: MagSetImageScalingCallback

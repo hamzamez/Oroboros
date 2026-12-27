@@ -1,0 +1,7 @@
+// dcommon.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dcommon.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dcommon {
+    use windows/minwindef
+    pub set D2D_POINT_2F = record { x ∈ minwindef.FLOAT, y ∈ minwindef.FLOAT }
+    repr D2D_POINT_2F c(x, y)
+}

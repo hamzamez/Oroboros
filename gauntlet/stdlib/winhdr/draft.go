@@ -298,8 +298,8 @@ func (m *Model) classOf(t *Type) class {
 		switch t.Name {
 		case "void":
 			return class{K: cVoid, Const: t.Const}
-		case "float", "double", "long double":
-			return class{K: cFloat}
+		case "float", "double": // C's two are LLVM's, a number with NaN, the infinities and two zeros beside F64's (ADR 0291)
+			return class{K: cFloat, Mod: theLLVM, Name: t.Name, Size: baseSize[t.Name], Const: t.Const}
 		}
 		s, ok := baseSets[t.Name]
 		if !ok {
@@ -415,6 +415,8 @@ func (m *Model) classOf(t *Type) class {
 		c.Mod, c.Name = mod, n
 	case cInt:
 		c.Mod, c.Name = mod, n
+	case cFloat:
+		c.Mod, c.Name = m.alias(mod, n, c)
 	case cHandle:
 		if _, ok := m.claim(mod+"."+n, "handle"); ok { // `typedef HANDLE HPROFILE`, which a function of its own ends
 			m.ownKind(mod, n)
@@ -448,6 +450,9 @@ func (m *Model) classOf(t *Type) class {
 	}
 	return c
 }
+
+// theLLVM is the module that has C's `double` and `float`, no header's.
+const theLLVM = "../llvm"
 
 // ofKind begins the name of a type a person says is a kind of its own, where the header says HANDLE (decl.kinds).
 const ofKind = "@"
@@ -964,7 +969,7 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				add(m.ref(c.Mod, "basetsd", "ULONG_PTR"))
 			}
 		case cFloat:
-			out("its field %s is a floating-point number", f.Name)
+			add(m.ref(c.Mod, k.Mod, k.Name))
 		default:
 			out("its field %s is %s", f.Name, or(k.Why, "of a type not read"))
 		}

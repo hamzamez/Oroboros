@@ -1,9 +1,12 @@
 // interactioncontext.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/interactioncontext.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/interactioncontext {
+    use llvm
     use windows/basetsd
     use windows/winnt
     use windows/winuser
+    pub set CROSS_SLIDE_PARAMETER = record { threshold ∈ CROSS_SLIDE_THRESHOLD, distance ∈ llvm.float }
+    repr CROSS_SLIDE_PARAMETER c(threshold, distance)
     pub set CROSS_SLIDE_THRESHOLD = -2^31..2^31-1
     pub set HINTERACTIONCONTEXT = host "HINTERACTIONCONTEXT__*"
     pub set HOLD_PARAMETER = -2^31..2^31-1
@@ -21,7 +24,15 @@ module windows/interactioncontext {
     pub fn GetInteractionConfigurationInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, configurationCount ∈ basetsd.UINT32, configuration ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 8 * configurationCount <= len(configuration) { host expr call GetInteractionConfigurationInteractionContext stdcall lib "ninput" }
     pub fn SetPropertyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, contextProperty ∈ INTERACTION_CONTEXT_PROPERTY, value ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call SetPropertyInteractionContext stdcall lib "ninput" }
     pub fn GetPropertyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, contextProperty ∈ INTERACTION_CONTEXT_PROPERTY, value ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(value) >= 4 { host expr call GetPropertyInteractionContext stdcall lib "ninput" }
+    pub fn SetInertiaParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, inertiaParameter ∈ INERTIA_PARAMETER, value ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetInertiaParameterInteractionContext stdcall lib "ninput" }
     pub fn SetCrossSlideParametersInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameterCount ∈ basetsd.UINT32, crossSlideParameters ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 8 * parameterCount <= len(crossSlideParameters) ensure crossSlideParameters' == crossSlideParameters { host expr call SetCrossSlideParametersInteractionContext stdcall lib "ninput" }
+    pub fn SetTapParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ TAP_PARAMETER, value ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetTapParameterInteractionContext stdcall lib "ninput" }
+    pub fn GetTapParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ TAP_PARAMETER) (value ∈ llvm.float, r ∈ winnt.HRESULT) { host expr call GetTapParameterInteractionContext(interactionContext, parameter, &value) stdcall lib "ninput" }
+    pub fn SetHoldParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ HOLD_PARAMETER, value ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetHoldParameterInteractionContext stdcall lib "ninput" }
+    pub fn GetHoldParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ HOLD_PARAMETER) (value ∈ llvm.float, r ∈ winnt.HRESULT) { host expr call GetHoldParameterInteractionContext(interactionContext, parameter, &value) stdcall lib "ninput" }
+    pub fn SetTranslationParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ TRANSLATION_PARAMETER, value ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetTranslationParameterInteractionContext stdcall lib "ninput" }
+    pub fn GetTranslationParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ TRANSLATION_PARAMETER) (value ∈ llvm.float, r ∈ winnt.HRESULT) { host expr call GetTranslationParameterInteractionContext(interactionContext, parameter, &value) stdcall lib "ninput" }
+    pub fn SetMouseWheelParameterInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameter ∈ MOUSE_WHEEL_PARAMETER, value ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetMouseWheelParameterInteractionContext stdcall lib "ninput" }
     pub fn ResetInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ResetInteractionContext stdcall lib "ninput" }
     pub fn GetStateInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerInfo ∈ Option(ptr), state ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(state) >= 4 { host expr call GetStateInteractionContext stdcall lib "ninput" }
     pub fn GetStateInteractionContext_pointerInfo(interactionContext ∈ HINTERACTIONCONTEXT, pointerInfo ∈ winuser.POINTER_INFO, state ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(state) >= 4 { host expr call GetStateInteractionContext(interactionContext, &pointerInfo, state) stdcall lib "ninput" }
@@ -30,6 +41,7 @@ module windows/interactioncontext {
     pub fn ProcessBufferedPacketsInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ProcessBufferedPacketsInteractionContext stdcall lib "ninput" }
     pub fn ProcessInertiaInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ProcessInertiaInteractionContext stdcall lib "ninput" }
     pub fn StopInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call StopInteractionContext stdcall lib "ninput" }
+    pub fn SetPivotInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, x ∈ llvm.float, y ∈ llvm.float, radius ∈ llvm.float) (r ∈ winnt.HRESULT) { host expr call SetPivotInteractionContext stdcall lib "ninput" }
     pub INTERACTION_ID_NONE = 0
     pub INTERACTION_ID_MANIPULATION = 1
     pub INTERACTION_ID_TAP = 2
@@ -122,7 +134,6 @@ module windows/interactioncontext {
     pub MANIPULATION_RAILS_STATE_MAX = -1
 }
 // left out, POINTER_INFO: it holds an address, and a program has none to give: BufferPointerPacketsInteractionContext, ProcessPointerFramesInteractionContext
-// left out, a floating-point number, which no C call takes here: GetHoldParameterInteractionContext, GetTapParameterInteractionContext, GetTranslationParameterInteractionContext, SetHoldParameterInteractionContext, SetInertiaParameterInteractionContext, SetMouseWheelParameterInteractionContext, SetPivotInteractionContext, SetTapParameterInteractionContext, SetTranslationParameterInteractionContext
+// left out, a table of float, and a C table here is of bytes: GetCrossSlideParameterInteractionContext, GetInertiaParameterInteractionContext, GetMouseWheelParameterInteractionContext
 // left out, a table of handles: CreateInteractionContext
-// left out, a table of what is not read, and a C table here is of bytes: GetCrossSlideParameterInteractionContext, GetInertiaParameterInteractionContext, GetMouseWheelParameterInteractionContext
 // left out, it is given a function, and SAL does not say until when the host calls it: RegisterOutputCallbackInteractionContext, RegisterOutputCallbackInteractionContext2

@@ -698,11 +698,14 @@ oleauto.SysAllocStringByteLen	psz	lends	page: the string to copy	https://learn.m
 oleauto.SysAllocStringLen	strIn	lends	page: copies the characters	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringlen
 oleauto.VarBoolFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarCyFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarDateFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarDecFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI1FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI2FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI4FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI8FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarR4FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarR8FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarTokenizeFormatString	pstrFormat	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarUI1FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarUI2FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules

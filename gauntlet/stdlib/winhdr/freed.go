@@ -990,7 +990,8 @@ func (m *Model) tale(in, c class, base [2]int, prefix, path string, seen map[str
 			}
 			add(word, set, val)
 		case cFloat:
-			out("its field %s is a floating-point number", f.Name)
+			set := m.ref(in.Mod, k.Mod, k.Name)
+			add(set, set, e)
 		default:
 			out("its field %s is %s", f.Name, or(k.Why, "of a type not read"))
 		}

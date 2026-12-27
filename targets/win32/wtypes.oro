@@ -1,12 +1,18 @@
 // wtypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wtypes.tsv.
+// A BSTR is the text windows/bstr has (ADR 0292): one kind for one thing, so what a function of oleauto.h answers is read by bstr.read and is given back by the compiler, SysFreeString written at its last use.
+module windows/wtypes {
+    use windows/bstr
+    pub set BSTR = bstr.Text
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wtypes {
+    use llvm
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
-    pub set BSTR = host "BSTR__*"
     pub set CLIPFORMAT = 0..2^16-1
     pub set CY = -2^63..2^63-1
+    pub set DATE = llvm.double
     pub set DECIMAL = record { wReserved ∈ minwindef.USHORT, signscale ∈ minwindef.USHORT, Hi32 ∈ minwindef.ULONG, Lo64 ∈ winnt.ULONGLONG }
     repr DECIMAL c(wReserved, signscale, Hi32, Lo64)
     pub set HMETAFILEPICT = host "HMETAFILEPICT__*"

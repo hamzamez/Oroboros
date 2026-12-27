@@ -241,6 +241,13 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"webservices", "WsCreateHeap", "where propertyCount == 0", "properties ∈ Option(ptr)", "webservices.WsCreateHeap is", "", ""},
 		{"wincrypt", "CryptImportPublicKeyInfo", "pInfo ∈ CERT_PUBLIC_KEY_INFO_given", "it holds an address, and a program has none to give", "wincrypt.CryptImportPublicKeyInfo reads", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
+		// the fifteenth stage's (winfifteen-2026-12-27)
+		{"d2d1_1", "D2D1Vec3Length", "z ∈ minwindef.FLOAT) (r ∈ minwindef.FLOAT) {", "", "", "", ""},
+		{"wingdi", "CombineTransform", "call CombineTransform(&lpxfOut, &lpxf1, &lpxf2)", "", "", "", ""}, // a record of six floats
+		{"mfapi", "MFConvertToFP16Array", "a table of float", "", "", "", ""},                             // four bytes an entry, and a table of floats has eight
+		{"oleauto", "VarR8FromCy", "(pdblOut ∈ wtypesbase.DOUBLE, r ∈ winnt.HRESULT)", "whose direction the header does not say", "oleauto.VarR8FromCy sal", "", ""},
+		{"oleauto", "VarBstrFromDate", "ensure pbstrOut ↦ _ {", "", "", "", ""}, // on every path, for the compiler ends it on every path (planted in cmd/build/win32fifteen_test.go)
+		{"oleauto", "SysFreeString", "() where bstrString ↦ _ {", "", "", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
 	faulty := drafted(t, func(r *winhdr.Row) {

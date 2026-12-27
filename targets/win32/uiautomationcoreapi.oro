@@ -1,6 +1,7 @@
 // uiautomationcoreapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/uiautomationcoreapi.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/uiautomationcoreapi {
+    use llvm
     use windows/guiddef
     use windows/minwindef
     use windows/oaidl
@@ -26,14 +27,19 @@ module windows/uiautomationcoreapi {
     pub fn ExpandCollapsePattern_Expand(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call ExpandCollapsePattern_Expand stdcall lib "uiautomationcore" }
     pub fn GridPattern_GetItem(hobj ∈ HUIAPATTERNOBJECT, row ∈ minwindef.INT, column ∈ minwindef.INT) (pResult ∈ Option(HUIANODE), r ∈ winnt.HRESULT) { host expr call GridPattern_GetItem(hobj, row, column, &pResult) stdcall lib "uiautomationcore" }
     pub fn InvokePattern_Invoke(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call InvokePattern_Invoke stdcall lib "uiautomationcore" }
-    pub fn MultipleViewPattern_GetViewName(hobj ∈ HUIAPATTERNOBJECT, viewId ∈ minwindef.INT) (ppStr ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call MultipleViewPattern_GetViewName(hobj, viewId, &ppStr) stdcall lib "uiautomationcore" }
+    pub fn MultipleViewPattern_GetViewName(hobj ∈ HUIAPATTERNOBJECT, viewId ∈ minwindef.INT) (ppStr ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) ensure ppStr ↦ _ { host expr call MultipleViewPattern_GetViewName(hobj, viewId, &ppStr) stdcall lib "uiautomationcore" }
     pub fn MultipleViewPattern_SetCurrentView(hobj ∈ HUIAPATTERNOBJECT, viewId ∈ minwindef.INT) (r ∈ winnt.HRESULT) { host expr call MultipleViewPattern_SetCurrentView stdcall lib "uiautomationcore" }
+    pub fn RangeValuePattern_SetValue(hobj ∈ HUIAPATTERNOBJECT, val ∈ llvm.double) (r ∈ winnt.HRESULT) { host expr call RangeValuePattern_SetValue stdcall lib "uiautomationcore" }
     pub fn ScrollItemPattern_ScrollIntoView(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call ScrollItemPattern_ScrollIntoView stdcall lib "uiautomationcore" }
     pub fn ScrollPattern_Scroll(hobj ∈ HUIAPATTERNOBJECT, horizontalAmount ∈ uiautomationcore.ScrollAmount, verticalAmount ∈ uiautomationcore.ScrollAmount) (r ∈ winnt.HRESULT) { host expr call ScrollPattern_Scroll stdcall lib "uiautomationcore" }
+    pub fn ScrollPattern_SetScrollPercent(hobj ∈ HUIAPATTERNOBJECT, horizontalPercent ∈ llvm.double, verticalPercent ∈ llvm.double) (r ∈ winnt.HRESULT) { host expr call ScrollPattern_SetScrollPercent stdcall lib "uiautomationcore" }
     pub fn SelectionItemPattern_AddToSelection(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_AddToSelection stdcall lib "uiautomationcore" }
     pub fn SelectionItemPattern_RemoveFromSelection(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_RemoveFromSelection stdcall lib "uiautomationcore" }
     pub fn SelectionItemPattern_Select(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_Select stdcall lib "uiautomationcore" }
     pub fn TogglePattern_Toggle(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call TogglePattern_Toggle stdcall lib "uiautomationcore" }
+    pub fn TransformPattern_Move(hobj ∈ HUIAPATTERNOBJECT, x ∈ llvm.double, y ∈ llvm.double) (r ∈ winnt.HRESULT) { host expr call TransformPattern_Move stdcall lib "uiautomationcore" }
+    pub fn TransformPattern_Resize(hobj ∈ HUIAPATTERNOBJECT, width ∈ llvm.double, height ∈ llvm.double) (r ∈ winnt.HRESULT) { host expr call TransformPattern_Resize stdcall lib "uiautomationcore" }
+    pub fn TransformPattern_Rotate(hobj ∈ HUIAPATTERNOBJECT, degrees ∈ llvm.double) (r ∈ winnt.HRESULT) { host expr call TransformPattern_Rotate stdcall lib "uiautomationcore" }
     pub fn ValuePattern_SetValue(hobj ∈ HUIAPATTERNOBJECT, pVal ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pVal) >= 2 && len(pVal) % 2 == 0 && pVal[len(pVal)-1] == 0 && pVal[len(pVal)-2] == 0 ensure pVal' == pVal { host expr call ValuePattern_SetValue stdcall lib "uiautomationcore" }
     pub fn WindowPattern_Close(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call WindowPattern_Close stdcall lib "uiautomationcore" }
     pub fn WindowPattern_SetWindowVisualState(hobj ∈ HUIAPATTERNOBJECT, state ∈ uiautomationcore.WindowVisualState) (r ∈ winnt.HRESULT) { host expr call WindowPattern_SetWindowVisualState stdcall lib "uiautomationcore" }
@@ -44,9 +50,9 @@ module windows/uiautomationcoreapi {
     pub fn TextRange_Clone(hobj ∈ HUIATEXTRANGE) (pRetVal ∈ Option(HUIATEXTRANGE), r ∈ winnt.HRESULT) { host expr call TextRange_Clone(hobj, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_Compare(hobj ∈ HUIATEXTRANGE, range ∈ HUIATEXTRANGE) (pRetVal ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call TextRange_Compare(hobj, range, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_ExpandToEnclosingUnit(hobj ∈ HUIATEXTRANGE, unit ∈ uiautomationcore.TextUnit) (r ∈ winnt.HRESULT) { host expr call TextRange_ExpandToEnclosingUnit stdcall lib "uiautomationcore" }
-    pub fn TextRange_FindText(hobj ∈ HUIATEXTRANGE, text ∈ wtypes.BSTR, backward ∈ minwindef.BOOL, ignoreCase ∈ minwindef.BOOL) (pRetVal ∈ Option(HUIATEXTRANGE), r ∈ winnt.HRESULT) { host expr call TextRange_FindText(hobj, text, backward, ignoreCase, &pRetVal) stdcall lib "uiautomationcore" }
+    pub fn TextRange_FindText(hobj ∈ HUIATEXTRANGE, text ∈ wtypes.BSTR, backward ∈ minwindef.BOOL, ignoreCase ∈ minwindef.BOOL) (pRetVal ∈ Option(HUIATEXTRANGE), r ∈ winnt.HRESULT) ensure text' ↦ _ { host expr call TextRange_FindText(hobj, text, backward, ignoreCase, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_GetEnclosingElement(hobj ∈ HUIATEXTRANGE) (pRetVal ∈ Option(HUIANODE), r ∈ winnt.HRESULT) { host expr call TextRange_GetEnclosingElement(hobj, &pRetVal) stdcall lib "uiautomationcore" }
-    pub fn TextRange_GetText(hobj ∈ HUIATEXTRANGE, maxLength ∈ minwindef.INT) (pRetVal ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call TextRange_GetText(hobj, maxLength, &pRetVal) stdcall lib "uiautomationcore" }
+    pub fn TextRange_GetText(hobj ∈ HUIATEXTRANGE, maxLength ∈ minwindef.INT) (pRetVal ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) ensure pRetVal ↦ _ { host expr call TextRange_GetText(hobj, maxLength, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_Move(hobj ∈ HUIATEXTRANGE, unit ∈ uiautomationcore.TextUnit, count ∈ minwindef.INT) (pRetVal ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call TextRange_Move(hobj, unit, count, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_MoveEndpointByUnit(hobj ∈ HUIATEXTRANGE, endpoint ∈ uiautomationcore.TextPatternRangeEndpoint, unit ∈ uiautomationcore.TextUnit, count ∈ minwindef.INT) (pRetVal ∈ minwindef.INT, r ∈ winnt.HRESULT) { host expr call TextRange_MoveEndpointByUnit(hobj, endpoint, unit, count, &pRetVal) stdcall lib "uiautomationcore" }
     pub fn TextRange_MoveEndpointByRange(hobj ∈ HUIATEXTRANGE, endpoint ∈ uiautomationcore.TextPatternRangeEndpoint, targetRange ∈ HUIATEXTRANGE, targetEndpoint ∈ uiautomationcore.TextPatternRangeEndpoint) (r ∈ winnt.HRESULT) { host expr call TextRange_MoveEndpointByRange stdcall lib "uiautomationcore" }
@@ -127,7 +133,5 @@ module windows/uiautomationcoreapi {
     pub AsyncContentLoadedState_Progress = 1
     pub AsyncContentLoadedState_Completed = 2
 }
-// left out, UiaPoint: its field x is a floating-point number: TextPattern_RangeFromPoint
 // left out, a COM interface: UiaDisconnectProvider, UiaIAccessibleFromProvider, UiaNodeFromProvider, UiaProviderFromIAccessible, UiaRaiseActiveTextPositionChangedEvent, UiaRaiseAsyncContentLoadedEvent, UiaRaiseAutomationEvent, UiaRaiseAutomationPropertyChangedEvent, UiaRaiseChangesEvent, UiaRaiseNotificationEvent, UiaRaiseStructureChangedEvent, UiaRaiseTextEditTextChangedEvent, UiaReturnRawElementProvider
-// left out, a floating-point number, which no C call takes here: RangeValuePattern_SetValue, ScrollPattern_SetScrollPercent, TransformPattern_Move, TransformPattern_Resize, TransformPattern_Rotate, UiaNodeFromPoint
-// left out, a pointer whose direction the header does not say: ItemContainerPattern_FindItemByProperty, LegacyIAccessiblePattern_GetIAccessible, TextPattern_GetSelection, TextPattern_GetVisibleRanges, TextRange_CompareEndpoints, TextRange_FindAttribute, TextRange_GetAttributeValue, TextRange_GetBoundingRectangles, TextRange_GetChildren, UiaAddEvent, UiaFind, UiaGetErrorDescription, UiaGetPropertyValue, UiaGetReservedMixedAttributeValue, UiaGetReservedNotSupportedValue, UiaGetRootNode, UiaGetRuntimeId, UiaGetUpdatedCache, UiaHPatternObjectFromVariant, UiaHTextRangeFromVariant, UiaHUiaNodeFromVariant, UiaHostProviderFromHwnd, UiaNavigate, UiaNodeFromFocus, UiaNodeFromHandle, UiaProviderForNonClient, UiaRegisterProviderCallback
+// left out, a pointer whose direction the header does not say: ItemContainerPattern_FindItemByProperty, LegacyIAccessiblePattern_GetIAccessible, TextPattern_GetSelection, TextPattern_GetVisibleRanges, TextPattern_RangeFromPoint, TextRange_CompareEndpoints, TextRange_FindAttribute, TextRange_GetAttributeValue, TextRange_GetBoundingRectangles, TextRange_GetChildren, UiaAddEvent, UiaFind, UiaGetErrorDescription, UiaGetPropertyValue, UiaGetReservedMixedAttributeValue, UiaGetReservedNotSupportedValue, UiaGetRootNode, UiaGetRuntimeId, UiaGetUpdatedCache, UiaHPatternObjectFromVariant, UiaHTextRangeFromVariant, UiaHUiaNodeFromVariant, UiaHostProviderFromHwnd, UiaNavigate, UiaNodeFromFocus, UiaNodeFromHandle, UiaNodeFromPoint, UiaProviderForNonClient, UiaRegisterProviderCallback

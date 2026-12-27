@@ -11,6 +11,7 @@ module windows/dwmapi {
     use windows/uxtheme
     use windows/windef
     use windows/winnt
+    use windows/wtypesbase
     pub set DWMTRANSITION_OWNEDWINDOW_TARGET = -2^31..2^31-1
     pub set DWM_BLURBEHIND = record { dwFlags ∈ minwindef.DWORD, fEnable ∈ minwindef.BOOL, hRgnBlur ∈ Option(minwindef.HRGN), fTransitionOnMaximized ∈ minwindef.BOOL }
     repr DWM_BLURBEHIND c(dwFlags, fEnable, hRgnBlur, fTransitionOnMaximized) pack(1)
@@ -26,6 +27,8 @@ module windows/dwmapi {
     repr DWM_TIMING_INFO c(cbSize ∈ basetsd.UINT32 = size, rateRefresh, qpcRefreshPeriod, rateCompose, qpcVBlank, cRefresh, cDXRefresh, qpcCompose, cFrame, cDXPresent, cRefreshFrame, cFrameSubmitted, cDXPresentSubmitted, cFrameConfirmed, cDXPresentConfirmed, cRefreshConfirmed, cDXRefreshConfirmed, cFramesLate, cFramesOutstanding, cFrameDisplayed, qpcFrameDisplayed, cRefreshFrameDisplayed, cFrameComplete, qpcFrameComplete, cFramePending, qpcFramePending, cFramesDisplayed, cFramesComplete, cFramesPending, cFramesAvailable, cFramesDropped, cFramesMissed, cRefreshNextDisplayed, cRefreshNextPresented, cRefreshesDisplayed, cRefreshesPresented, cRefreshStarted, cPixelsReceived, cPixelsDrawn, cBuffersEmpty) pack(1)
     pub set GESTURE_TYPE = -2^31..2^31-1
     pub set HTHUMBNAIL = host "HTHUMBNAIL__*"
+    pub set MilMatrix3x2D = record { S_11 ∈ wtypesbase.DOUBLE, S_12 ∈ wtypesbase.DOUBLE, S_21 ∈ wtypesbase.DOUBLE, S_22 ∈ wtypesbase.DOUBLE, DX ∈ wtypesbase.DOUBLE, DY ∈ wtypesbase.DOUBLE }
+    repr MilMatrix3x2D c(S_11, S_12, S_21, S_22, DX, DY) pack(1)
     pub set QPC_TIME = 0..2^64-1
     pub set UNSIGNED_RATIO = record { uiNumerator ∈ basetsd.UINT32, uiDenominator ∈ basetsd.UINT32 }
     repr UNSIGNED_RATIO c(uiNumerator, uiDenominator) pack(1)
@@ -53,6 +56,7 @@ module windows/dwmapi {
     pub fn DwmAttachMilContent(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmAttachMilContent stdcall lib "dwmapi" }
     pub fn DwmDetachMilContent(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmDetachMilContent stdcall lib "dwmapi" }
     pub fn DwmFlush() (r ∈ winnt.HRESULT) { host expr call DwmFlush stdcall lib "dwmapi" }
+    pub fn DwmGetGraphicsStreamTransformHint(uIndex ∈ minwindef.UINT) (pTransform ∈ MilMatrix3x2D, r ∈ winnt.HRESULT) { host expr call DwmGetGraphicsStreamTransformHint(uIndex, &pTransform) stdcall lib "dwmapi" }
     pub fn DwmGetGraphicsStreamClient(uIndex ∈ minwindef.UINT) (pClientUuid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call DwmGetGraphicsStreamClient(uIndex, &pClientUuid) stdcall lib "dwmapi" }
     pub fn DwmGetTransportAttributes(pfIsRemoting ∈ Array(0..255) inout, pfIsConnected ∈ Array(0..255) inout, pDwGeneration ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pfIsRemoting) >= 4 && len(pfIsConnected) >= 4 && len(pDwGeneration) >= 4 { host expr call DwmGetTransportAttributes stdcall lib "dwmapi" }
     pub fn DwmTransitionOwnedWindow(hwnd ∈ windef.HWND, target_ ∈ DWMTRANSITION_OWNEDWINDOW_TARGET) (r ∈ winnt.HRESULT) { host expr call DwmTransitionOwnedWindow stdcall lib "dwmapi" }
@@ -156,4 +160,3 @@ module windows/dwmapi {
     pub DWMTWR_GROUP_POLICY = 256
     pub DWMTWR_APP_COMPAT = 512
 }
-// left out, MilMatrix3x2D: its field S_11 is a floating-point number: DwmGetGraphicsStreamTransformHint

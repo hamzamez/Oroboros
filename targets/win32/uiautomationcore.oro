@@ -1,6 +1,7 @@
 // uiautomationcore.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/uiautomationcore.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/uiautomationcore {
+    use llvm
     pub set DockPosition = -2^31..2^31-1
     pub set EVENTID = -2^31..2^31-1
     pub set NavigateDirection = -2^31..2^31-1
@@ -12,5 +13,7 @@ module windows/uiautomationcore {
     pub set TEXTATTRIBUTEID = -2^31..2^31-1
     pub set TextPatternRangeEndpoint = -2^31..2^31-1
     pub set TextUnit = -2^31..2^31-1
+    pub set UiaPoint = record { x ∈ llvm.double, y ∈ llvm.double }
+    repr UiaPoint c(x, y)
     pub set WindowVisualState = -2^31..2^31-1
 }

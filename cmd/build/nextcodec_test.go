@@ -188,7 +188,7 @@ export fn main() {
             result.'ok(raw) -> if len(raw) < 1 || len(raw) > 2^30 { 1 } else {
                 b = alloc(array { raw[i] : i ∈ 0..len(raw) - 1 })
                 case csv.decode(b) {
-                    result.'err(e) -> { io.print_line(csv.said(b, e)); 0 }
+                    result.'err(e) -> { io.print_line(csv.said(e)); 0 }
                     result.'ok(t) -> {
                         io.print_line(loop i = 0, w = "" {
                             i >= csv.rows(t) -> w
@@ -214,8 +214,8 @@ func TestACsvFileIsReadAsGoReadsIt(t *testing.T) {
 		"a\nb,c\"d\n":    "line 2: a quote in a field that does not begin with one\n",
 		"a\nb,\"c\"d\n":  "line 2: a field goes on after its last quote\n",
 		"a\nb\rc\n":      "line 2: a carriage return with no newline after it\n",
-		"a,\xff\n":       "the bytes are no UTF-8\n",
-		"a,\xc3\n\xa9\n": "the bytes are no UTF-8\n",
+		"a,\xff\n":       "line 1: the bytes are no UTF-8\n",
+		"a\nb,\xc3\n\xa9\n": "line 2: the bytes are no UTF-8\n",
 	}
 	for _, target := range []string{"go", "windows"} {
 		p, err := nextProgram(t, "../../lib", csvTool, target)

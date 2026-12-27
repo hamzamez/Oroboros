@@ -42,6 +42,18 @@ provides go next/files/host {
         (n, r) = gio.ReadFull(h, b)
         (n, case r { result.'ok(_) -> 'none; result.'err(e) -> if errors.Is(e, gio.EOF()) || errors.Is(e, gio.ErrUnexpectedEOF()) { 'none } else { 'some(e) } })
     }
+    // b filled from the file at p, from its byte `at` on: File.ReadAt fills it or says io.EOF
+    pub fn part(p ∈ String, at ∈ 0..2^62, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ Option(error)) ensure n <= len(b) && len(b') == len(b) {
+        case to_read(p) {
+            result.'err(e) -> (0, 'some(e))
+            result.'ok(h) -> {
+                (n, r) = File.ReadAt(h, b, at)
+                ignore(close(h))
+                e = case r { result.'ok(_) -> 'none; result.'err(e) -> if errors.Is(e, gio.EOF()) { 'none } else { 'some(e) } }
+                (case e { 'some(_) -> 0; 'none -> n }, e)
+            }
+        }
+    }
     pub fn put(h ∈ Handle, b ∈ Array(0..255)) (Option(error)) { (_, r) = File.Write(h, b); failure(r) }
 
     // file 0, folder 1, link 2, something else 3. "type FileMode uint32" (src/io/fs/fs.go), whose bits its methods do not all tell

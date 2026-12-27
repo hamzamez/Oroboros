@@ -82,6 +82,17 @@ provides win32 next/files/host {
         (n, e) = store.readinto(h, b)
         (if n <= len(b) { n } else { 0 }, if e == 0 { 'none } else { 'some(e) })
     }
+    // b filled from the file at p, from its byte `at` on
+    pub fn part(p ∈ String, at ∈ 0..2^62, b ∈ Array(0..255) inout) (n ∈ 0..2^48, e ∈ Option(error)) ensure n <= len(b) && len(b') == len(b) {
+        case to_read(p) {
+            result.'err(e) -> (0, 'some(e))
+            result.'ok(h) -> {
+                (n, e) = if fileapi.SetFilePointerEx(h, at, 'none, 0) == 0 { (0, 'some(code())) } else { fill(h, b) } // 0, FILE_BEGIN
+                ignore(close(h))
+                (case e { 'some(_) -> 0; 'none -> n }, e)
+            }
+        }
+    }
     pub fn put(h ∈ Handle, b ∈ Array(0..255)) (Option(error)) { e = store.writeall(h, b); if e == 0 { 'none } else { 'some(e) } }
 
     // the whole of it, as long as it was when it was opened; 8, ERROR_NOT_ENOUGH_MEMORY, of more than a table holds

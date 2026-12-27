@@ -48,10 +48,10 @@ export fn main() {
 ```go
 import "fmt"
 
-func HostsMain() int {
+func HostsMain() {
     fmt.Println("hello")
     fmt.Println("42")
-    return 42
+    return
 }
 ```
 
@@ -60,7 +60,7 @@ func HostsMain() int {
 export function hostsMain() {
     console.log("hello");
     console.log("42");
-    return 42;
+    return;
 }
 ```
 
@@ -151,7 +151,7 @@ func HostsShow(v0 int) {
 ```js
 export function hostsShow(v0) {
     console.log((String(v0)));
-    return v0;
+    return;
 }
 ```
 

@@ -54,19 +54,18 @@ cap_in = 2^24
 // a signed `byte` — and `(src i)` may be compared without a refusal.
 export fn main() {
     av = os.Args()
-    if len(av) < 2 { io.print_line("usage: wc FILE"); 0 } else {
+    if len(av) < 2 { io.print_line("usage: wc FILE") } else {
         // A FAILURE IS A VALUE OF A SUM (ADR 0040): the read is a `case`, and the
         // bytes exist only in its success arm, so a failed read's value cannot
         // be counted. What each host runs is its own `if err == nil`.
         case os.ReadFile(av[1]) {
-            result.'err(k) -> { io.print_line("wc: cannot read that file"); 0 }
+            result.'err(k) -> io.print_line("wc: cannot read that file")
             // TWO OUTCOMES, TWO CLAUSES. `cond` erases to the same nested `if`s in
             // the order written (ADR 0017).
             result.'ok(src) ->
                 case {
                     len(src) >= cap_in -> {
                         io.print_line("wc: file is larger than this tool accepts")
-                        0
                     }
                     else -> loop i = 0, lines = 0 {
                         i >= len(src) -> io.print_int(lines)

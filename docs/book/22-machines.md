@@ -918,10 +918,10 @@ export fn main() {
 <!-- gen go docs/book/code/machines/plan.oro -->
 ```go
 …
-func MachinesMain() int {
+func MachinesMain() {
     fmt.Println("6")
     fmt.Println("0")
-    return 0
+    return
 }
 ```
 

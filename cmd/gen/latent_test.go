@@ -19,14 +19,15 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 		src   string
 		calls int
 	}{
-		"in a loop":               {loop + main("rep("+say+")\n 5"), 1},
-		"two in a row":            {"fn rep(f) () { f(1); f(2) }\n" + main("rep("+say+")\n 5"), 2},
-		"an unread name":          {"fn rep(f) (Int) { y = f(1)\n 6 }\n" + main("rep("+twice+")"), 1},
-		"an ignored one":          {"fn rep(f) (Int) { ignore(f(1))\n 6 }\n" + main("rep("+twice+")"), 1},
-		"handed on":               {loop + "fn outer(f) () { rep(f); rep(f) }\n" + main("outer("+say+")\n 5"), 2},
-		"a definition's name":     {"fn out(w) () { io.print_int(w) }\n" + loop + main("rep(out)\n 5"), 1},
-		"a local λ":               {main("g = " + say + "\n g(1)\n g(2)\n 5"), 2},
-		"under an arrow":          {"fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }\n" + main("rep(fn(w) { io.print_int(w); w })"), 2},
+		"in a loop":           {loop + main("rep("+say+")\n 5"), 1},
+		"two in a row":        {"fn rep(f) () { f(1); f(2) }\n" + main("rep("+say+")\n 5"), 2},
+		"an unread name":      {"fn rep(f) (Int) { y = f(1)\n 6 }\n" + main("rep("+twice+")"), 1},
+		"an ignored one":      {"fn rep(f) (Int) { ignore(f(1))\n 6 }\n" + main("rep("+twice+")"), 1},
+		"handed on":           {loop + "fn outer(f) () { rep(f); rep(f) }\n" + main("outer("+say+")\n 5"), 2},
+		"a definition's name": {"fn out(w) () { io.print_int(w) }\n" + loop + main("rep(out)\n 5"), 1},
+		"a local λ":           {main("g = " + say + "\n g(1)\n g(2)\n 5"), 2},
+		// its codomain is a claim, where `ignore(e)` is the unit and a statement by itself is not yet (printint-2026-12-27 §5)
+		"under an arrow":          {"fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }\n" + main("rep(fn(w) { ignore(io.print_int(w)); w })"), 2},
 		"with no argument":        {"fn rep(f) () { f(); f(); () }\n" + main("rep(fn() { io.print_int(5) })\n 5"), 2},
 		"in a case's arm":         {"fn rep(m, f) () { case m { 1 -> { f(m); () }; _ -> () } }\n" + main("rep(m, "+say+")\n 5"), 1},
 		"what a call answers":     {"fn rep(f) () { h = f(1)\n h(2); () }\n" + main("rep(fn(a) { fn(b) { io.print_int(a + b) } })\n 5"), 1},

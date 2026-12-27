@@ -193,10 +193,10 @@ nothing.) Now look at what was compiled:
 
 <!-- gen go docs/book/code/notation/year.oro -->
 ```go
-func NotationMain() int {
+func NotationMain() {
     fmt.Println("1994")
     fmt.Println("32")
-    return 32
+    return
 }
 ```
 
@@ -418,7 +418,7 @@ var oroNotationtblc297825bacea0bba___byte = []byte{102, 102, 0, 129, 126, 0, 0, 
     fmt.Println("126")
 …
     v15 := oroNotationtblc297825bacea0bba___byte
-    v16 := int(v15[(len(v8) & 7)])
+    fmt.Println((strconv.Itoa(int(v15[(len(v8) & 7)]))))
 ```
 
 The picture is eight bytes of data. Where the row was known the answer is printed outright, and
@@ -682,7 +682,7 @@ Three lists and two texts that are not lists. And the Go, which is worth a look:
 
 <!-- gen go docs/book/code/notation/known.oro -->
 ```go
-func NotationMain() int {
+func NotationMain() {
     v15 := (strconv.Itoa(32))
     fmt.Println(v15)
     v33 := (strconv.Itoa(32))
@@ -693,7 +693,7 @@ func NotationMain() int {
     fmt.Println(v69)
     v87 := (strconv.Itoa(-1))
     fmt.Println(v87)
-    return -1
+    return
 }
 ```
 

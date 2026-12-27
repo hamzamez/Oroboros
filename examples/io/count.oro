@@ -41,13 +41,12 @@ fn space?(b) { b == 32 || b >= 9 && b <= 13 }
 
 export fn main() {
     av = os.Args()
-    if len(av) < 2 { io.print_line("usage: count FILE"); 0 } else {
+    if len(av) < 2 { io.print_line("usage: count FILE") } else {
         case os.ReadFile(av[1]) {
-            result.'err(k) -> { io.print_line("count: cannot read that file"); 0 }
+            result.'err(k) -> io.print_line("count: cannot read that file")
             result.'ok(src) ->
                 if len(src) >= cap_in {
                     io.print_line("count: file is larger than this tool accepts")
-                    0
                 } else {
                     var lines := 0
                     var words := 0

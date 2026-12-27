@@ -178,6 +178,8 @@ type Claim struct {
 	Instance string
 	// End is what the one who counts the program's claims is told of this one, by who decides it (eval's ledger, ADR 0294). In memory only.
 	End *End
+	// Root is the claim of a body's text that this one is, however often it was written again (OfText). In memory only.
+	Root *Claim
 }
 
 // End is the end of a claim, or of a part of one: Done once somebody who decides such claims has found it to hold. A claim whose End nobody wrote was asked of nobody.

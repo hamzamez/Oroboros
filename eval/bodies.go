@@ -272,6 +272,7 @@ func (p *Program) settled_() (*ir.Func, error) {
 		p.decided(open)
 		if len(open) == 0 && !c.again {
 			r := ir.CloneRegion(c.root.region.Region)
+			ir.OfText(r)
 			c.tell(c.root.e, r)
 			f, err := c.tail(r)
 			if err == nil {
@@ -297,7 +298,7 @@ func (p *Program) again(err error) (*ir.Func, error) {
 		return nil, err
 	}
 	if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
-		ir.Proven(p.closing.root.region.Region, n.Open)
+		ir.Proven(p.closing.root.region.Region, n)
 	}
 	p.closing.open(open)
 	return p.settled_()
@@ -1617,6 +1618,7 @@ func (p *Program) decided(open map[*body]error) {
 	// front is b's function as the passes are given it
 	front := func(b *body) (*ir.Func, error) {
 		r := ir.CloneRegion(b.region.Region)
+		ir.OfText(r)
 		c.tell(b.e, r)
 		f, err := p.finished(b.e, b.name, b.params, r)
 		if err == nil {
@@ -1710,7 +1712,7 @@ func (p *Program) decided(open map[*body]error) {
 		if err == nil {
 			ir.Proven(b.region.Region, nil)
 		} else if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
-			ir.Proven(b.region.Region, n.Open)
+			ir.Proven(b.region.Region, n)
 		}
 		if err != nil {
 			c.blame(open, b, err)

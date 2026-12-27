@@ -109,3 +109,18 @@ export fn main() {
 		t.Errorf("PlantChosenMapPlain: %s", got)
 	}
 }
+
+// A TABLE OF NOTHING BUT WHAT ITS ENTRIES DO is refused, where the compiler panicked at its length; one of a pure rule has a length and no storage.
+func TestATableOfTheUnit(t *testing.T) {
+	t.Parallel()
+	const src = `use io
+use time
+export fn main() {
+    n = if time.unix() < 0 { 4 } else { 3 }
+    t = array { ENTRY : k ∈ 0..n - 1 }
+    io.print_line(decimal(len(t)))
+}
+`
+	answersOn(t, strings.Replace(src, "ENTRY", `io.print_line("a" ++ decimal(k))`, 1), "!holds nothing but how long it is", "go")
+	answersOn(t, strings.Replace(src, "ENTRY", "()", 1), "3", "go", "browser", "windows")
+}

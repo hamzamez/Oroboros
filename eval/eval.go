@@ -444,6 +444,9 @@ func (e *ev) tabulate(t rule) tab {
 // fresh is a new buffer of n elements of the shape.
 func (e *ev) fresh(n Val, shape Val) tab {
 	cols := make([]Val, len(atoms(shape)))
+	if len(cols) == 0 { // it panicked, asked its length (printint-2026-12-27)
+		e.refuse("a table made of () holds nothing but how long it is, and its entries are all the one value: what each of them does is a loop's to do (`loop i = 0 { i >= n -> (); else -> { …; again(i + 1) } }`)")
+	}
 	nv := e.atom(n)
 	for i := range cols {
 		cols[i] = e.one(ir.Stmt{Op: ir.ONew, Args: []ir.V{nv}})

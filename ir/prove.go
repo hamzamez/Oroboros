@@ -4157,7 +4157,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	if len(open) > 0 {
 		if f.Unsaid && !checked {
 			*keys = nil
-			return fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What)
+			return &NotFollows{fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What), behind(tg, f, open)}
 		}
 		for i, o := range open {
 			if !checked || o.Claim.Key == "" {

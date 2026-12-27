@@ -1,11 +1,13 @@
 package eval
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -45,6 +47,7 @@ type body struct {
 
 // closing is an entry's bodies, each after those it calls.
 type closing struct {
+	root  *ir.Region                 // the entry as staged
 	long  func(name string) []string // how long the tables are that a body answers
 	open  map[string]bool            // the definitions staged at their calls
 	of    map[string]*body
@@ -66,6 +69,37 @@ func (u *unproven) Error() string {
 	}
 	sort.Strings(ss)
 	return strings.Join(ss, "\n   ")
+}
+
+// blame says which definitions are to be staged at their calls for a function of def, whose region r is, to stand: what a claim that does not follow is made of, and where it is no claim, the function and what it calls.
+func (c *closing) blame(un *unproven, def string, r *ir.Region, err error) {
+	byName := map[string]*body{}
+	for _, b := range c.order {
+		byName[b.name] = b
+	}
+	var n *ir.NotFollows
+	if errors.As(err, &n) {
+		for _, name := range n.Calls {
+			if b := byName[name]; b != nil {
+				un.of[b.def] = err
+			} else if name == "" && def != "" {
+				un.of[def] = err
+			}
+		}
+		if len(un.of) > 0 {
+			return
+		}
+	}
+	if def != "" {
+		un.of[def] = err
+	}
+	(&ir.Func{Body: r}).Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			if b := byName[r.Stmts[i].Name]; r.Stmts[i].Op == ir.OCall && b != nil {
+				un.of[b.def] = err
+			}
+		}
+	})
 }
 
 // closedCall is a call of a definition as a call: false where its body is to be staged here.
@@ -353,6 +387,19 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val) (b *body) {
 	for _, x := range b.outs {
 		b.region.Args = append(b.region.Args, e.name(x))
 	}
+	if sig != nil { // a table is held as its header says it is, an entry's or not (ADR 0079)
+		tys := sig.Results
+		if len(tys) == 0 && sig.Result != "" {
+			tys = []string{sig.Result}
+		}
+		if len(tys) == len(b.outs) {
+			for j, x := range b.outs {
+				if t := p.denotes(tys[j]); strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int" {
+					e.b.Declare(x, t)
+				}
+			}
+		}
+	}
 	e.top(b.region.Region)
 	e.binders(b.region.Region)
 	if ir.OfAProcess(p.Target, &ir.Func{Body: b.region.Region}) {
@@ -521,6 +568,11 @@ func (p *Program) infer(root *ev, params []ir.V, r *ir.Region) error {
 					for j, k := range p.Target.Prims.At(b.name).Args {
 						if k == "" && !ir.Typed_(b.kinds[j]) { // nobody makes it and nobody reads it: the slot of a constructor not made, or a table of nothing, handed on
 							k = strings.TrimSuffix(b.kinds[j], "any") + "int"
+							for _, t := range p.Target.Implements["any"] { // a host's operation on anything may still be told of it
+								if k == "int" && p.Target.IsEmptyInterface(t) {
+									k = t
+								}
+							}
 						}
 						if !ir.Typed_(b.kinds[j]) && k != "" {
 							b.kinds[j] = k
@@ -630,7 +682,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 	for _, g := range callers {
 		calls(g, func(_ *ir.Stmt, b *body) { of[b].from[g] = true })
 	}
-	n := 0
+	n, at := 0, time.Now()
 	for {
 		var g *body
 		for i := len(callers) - 1; i >= 0 && g == nil; i-- { // callees first
@@ -727,7 +779,50 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 		}
 		trace("closed: %s of %v %v answers %v %v", g.name, s.given, s.lens, s.answers, s.long)
 	}
-	return nil
+	trace("closed: the sets were sought in %v", time.Since(at).Round(time.Millisecond))
+	defer func() { trace("closed: and found and asked in %v", time.Since(at).Round(time.Millisecond)) }()
+	// ASKED AGAIN OF EACH CALL, by what each body was told in the end and nothing that found it: what a call gives is in what the body is proven under, and what a body answers in what its calls are told
+	var bad error
+	for i, g := range callers {
+		if i > 0 && !of[g].live {
+			continue
+		}
+		calls(g, func(c *ir.Stmt, b *body) { tell(g, c, of[b].answers) })
+		f, err := g.e.b.Finish(g.name, g.params, ir.CloneRegion(g.region.Region))
+		if err != nil {
+			return err
+		}
+		ir.KnowLens(p.Target, f, g.lens, func(name string) []string {
+			if b := byName[name]; b != nil {
+				return b.long
+			}
+			return nil
+		})
+		out := func(b *body, what string, sets, lens, told, long []string) {
+			for j := range sets {
+				if !ir.SetIn(sets[j], told[j]) || j < len(long) && long[j] != "" && !ir.SetIn(lens[j], long[j]) {
+					if bad == nil {
+						bad = fmt.Errorf("a compiler bug: %s %s %d in %s (%s long), and it was told %s (%s)", b.name, what, j, sets[j], lens[j], told[j], long[j])
+					}
+				}
+			}
+		}
+		answers, lens := ir.SetsIn(p.Target, f, func(name string, sets, lens []string) {
+			if b := byName[name]; b != nil {
+				sets = slices.Clone(sets)
+				for j := range sets {
+					if j < len(b.said) { // owed at the call by its header
+						sets[j] = ir.Within(sets[j], b.said[j])
+					}
+				}
+				out(b, "is given", sets, lens, of[b].given, b.lens)
+			}
+		})
+		if i > 0 {
+			out(g, "answers", answers, lens, of[g].answers, g.long)
+		}
+	}
+	return bad
 }
 
 // complete takes each body through the decision and the representations, callees first.
@@ -774,7 +869,7 @@ func (p *Program) complete(root *ev, r *ir.Region, sigs []*core.Sig, note func(i
 					b.f.Results[j] = b.sets[j]
 				}
 			}
-			trace("closed: %s : %v -> %v", b.name, f.Types[:len(f.Params)], b.sets)
+			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], b.sets, b.f.Results)
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return err
 			}
@@ -784,7 +879,7 @@ func (p *Program) complete(root *ev, r *ir.Region, sigs []*core.Sig, note func(i
 			ir.KeepBody(p.Target, b.f)
 			return nil
 		}(); err != nil {
-			un.of[b.def] = err
+			c.blame(un, b.def, b.region.Region, err)
 		}
 		byName[b.name] = b
 	}

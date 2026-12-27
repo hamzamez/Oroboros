@@ -229,7 +229,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
 	p.general, p.alone = p.general && how.general, how.alone
-	p.untold = p.untoldWith(how.general, checked) && all == nil
+	p.untold = p.untoldWith(how.general, checked) && all == nil || how.closed // a refusal of it is said by the attempt after
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)
@@ -331,6 +331,11 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
+			if how.closed {
+				un := &unproven{of: map[string]error{}}
+				p.closing.blame(un, "", p.closing.root, err)
+				return un
+			}
 			if p.untold {
 				return err
 			}

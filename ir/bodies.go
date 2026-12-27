@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"maps"
 	"math/big"
 	"slices"
 	"strings"
@@ -16,6 +17,20 @@ import (
 func (b *Builder) Kinds(params []V, body *Region, asked bool) (types, results []string) {
 	f := &Func{unasked: !asked, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process, rows: b.rows}
 	typeFunc(b.tg, f, b.decl, nil)
+	if asked { // compared with what is known, it is of its kind
+		is := namesOf(f)
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; (s.Op == OEq || s.Op == ONe) && len(s.Args) == 2 {
+					for k, v := range s.Args {
+						if w, t := is.root(v), KindOf(f.Types[s.Args[1-k]]); !Typed_(f.Types[w]) && Typed_(t) {
+							f.Types[w] = t
+						}
+					}
+				}
+			}
+		})
+	}
 	return f.Types, f.Results
 }
 
@@ -321,4 +336,111 @@ func KnowLens(tg *emit.Target, f *Func, params []string, of func(name string) []
 			f.facts = nil
 		}
 	})
+}
+
+// SetIn is whether every value of the set a is of b, of two of one kind; what nothing types is of any.
+func SetIn(a, b string) bool {
+	k := KindOf(b)
+	if a == b || b == k || a == Unmade(k) || KindOf(a) != k && a != "" {
+		return b == k || KindOf(a) == k || !Typed_(a)
+	}
+	x, y := strings.Fields(strings.TrimPrefix(a, "array ")), strings.Fields(strings.TrimPrefix(b, "array "))
+	if len(x) != 3 || len(y) != 3 {
+		return false
+	}
+	for i, sign := range []int{1: -1, 2: 1} {
+		p, okp := new(big.Int).SetString(x[i], 10)
+		q, okq := new(big.Int).SetString(y[i], 10)
+		if sign != 0 && okq && (!okp || p.Cmp(q)*sign > 0) {
+			return false
+		}
+	}
+	return true
+}
+
+// NotFollows is that a claim of a function does not follow, with the functions of the program whose answers it reads: what is known inside one may be what it needs. "" is the function itself, by what it is given.
+type NotFollows struct {
+	Err   error
+	Calls []string
+}
+
+func (n *NotFollows) Error() string { return n.Err.Error() }
+func (n *NotFollows) Unwrap() error { return n.Err }
+
+// behind is what the claims' values are made of: each call of the program's functions, and "" for a parameter.
+func behind(tg *emit.Target, f *Func, open []*Stmt) []string {
+	made, pis, exits := map[V]*Stmt{}, map[V]Pi{}, map[V][]V{}
+	join := func(to []V, sub *Region, k Term) {
+		for _, y := range exitsOf(sub, k) {
+			for j, v := range y {
+				if j < len(to) {
+					exits[to[j]] = append(exits[to[j]], v)
+				}
+			}
+		}
+	}
+	f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			pis[p.V] = p
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, v := range s.Res {
+				made[v] = s
+			}
+			switch s.Op {
+			case OIf:
+				join(s.Res, s.Sub[0], TYield)
+				join(s.Res, s.Sub[1], TYield)
+			case OLoop:
+				join(s.Res, s.Sub[0], TBreak)
+				join(s.Sub[0].Params, s.Sub[0], TContinue)
+				for j, v := range s.Sub[0].Params {
+					if j < len(s.Args) {
+						exits[v] = append(exits[v], s.Args[j])
+					}
+				}
+			case OTabulate:
+				join(s.Res, s.Sub[0], TYield)
+			}
+		}
+	})
+	param := map[V]bool{}
+	for _, v := range f.Params {
+		param[v] = true
+	}
+	seen, out := map[V]bool{}, map[string]bool{}
+	var see func(v V)
+	see = func(v V) {
+		if v < 0 || seen[v] {
+			return
+		}
+		seen[v] = true
+		if param[v] {
+			out[""] = true
+		}
+		if p, ok := pis[v]; ok {
+			see(p.Of)
+			see(p.Other)
+		}
+		for _, x := range exits[v] {
+			see(x)
+		}
+		if s := made[v]; s != nil {
+			if s.Op == OCall && tg.Prims.At(s.Name).Program {
+				out[s.Name] = true
+			}
+			if s.Op != OLoop {
+				for _, x := range s.Args {
+					see(x)
+				}
+			}
+		}
+	}
+	for _, s := range open {
+		for _, v := range s.Args {
+			see(v)
+		}
+	}
+	return slices.Sorted(maps.Keys(out))
 }

@@ -601,7 +601,15 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			return nil, nil, false, err
 		}
 	}
+	if p.closing != nil {
+		p.closing.root = ir.CloneRegion(body.Region)
+	}
 	if f, err = p.finished(e, irName, params, body.Region); f == nil && err != nil {
+		if p.closing != nil {
+			un := &unproven{of: map[string]error{}}
+			p.closing.blame(un, "", p.closing.root, err)
+			err = un
+		}
 		return nil, nil, false, err
 	}
 	if p.closing != nil && p.closing.long != nil && f != nil {

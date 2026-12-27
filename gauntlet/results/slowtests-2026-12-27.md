@@ -17,9 +17,9 @@ Each once, alone in its process, its instance store empty, on a machine others u
 
 | program | |
 |---|---|
-| the least of a table; a table of starts; a permutation and its inverse kept by a swap; the same with the step each place was come to by | accepted, 0.2 to 1 s |
+| the least of a table, for a caller that says little of it; a table of starts; a permutation and its inverse kept by a swap; the same with the step each place was come to by | accepted, 0.2 to 1 s |
 | `traced` written flat, without its record of functions | accepted, 4 to 13 s |
-| the same, its caller making its own graph, or saying some 40 more facts of its tables | accepted, 7 to 11 s |
+| the same, its caller making its own graph, or saying three to some 80 more facts of its tables | accepted, 6 to 11 s |
 | the five lines, for 2, 3 or 4 places, or for n of them | accepted, 7 to 12 s |
 | the five lines, for 10 places | refused after 41 s |
 | for 100 places | ended at 36 s with no answer |
@@ -39,13 +39,13 @@ Seconds from the last run from scratch of the worktree `lib-owed`, taken under l
 | `TestPrologAnswersWhatItsRulesDo` | 208 | three targets and six faults, a build each |
 | `TestATreesEffectIsNoLessThanItsCodes` | 203 | every example, for Go |
 | `TestTheStorageOfALoopsIntegers` | 199 | 12 random programs: the number stays |
-| `TestASortOwesAnOrderOfItsElements` | 156 | 16 to 19 programs, each with the sort's proof |
+| `TestASortOwesAnOrderOfItsElements` | 156 | 16 programs with the faults, each with the sort's proof |
 | `TestCompilesBesideEachOther` | 148 | nine compiles, twice; at night the race detector's |
 | `TestTheExamplesAnswerAlike` | 146 | every example that prints, three targets |
-| `TestAHeldTableIsGivenBackAfterItsHolder` | 135 | five or six builds over a changed copy of the targets |
+| `TestAHeldTableIsGivenBackAfterItsHolder` | 135 | five builds over a changed copy of the targets |
 | `TestAPageOfTheWebIsOneOnEveryHost` | 133 | three targets and 13 faults, a build each |
 | `TestTheStatisticsAreExact` | 129 | three targets, three refused |
-| `TestTheLibraryIsDecidedOnEveryTargetItServes` | 128 | every instance of K(ℕ\*), two targets |
+| `TestTheLibraryIsDecidedOnEveryTargetItServes` | 128 | every instance of K(ℕ\*), on each target that has them |
 | `TestWhatALibrarysFitTakesIsSo` | 125 | the same instances, run |
 | `TestAFactIsSoWhereTheRungReadsIt` | 121 | 25 programs on three whole targets |
 | `TestEachFaultFailsItsWitness` | 119 | a `go test` a witness |
@@ -54,10 +54,10 @@ Seconds from the last run from scratch of the worktree `lib-owed`, taken under l
 | `TestAResidueIsNoValueToRelate` | 102 | one program of 25 terms, three times |
 | `TestWhatAMessageHoldsIsGivenBack` | 98 | a build for each case and each fault |
 | `TestARunThatCostsTooMuchIsCode` | 98 | two programs, and two run to staging's limit |
-| `TestTheBodyMemoChangesNoFact` | 96 | a corpus analysed eight times |
+| `TestTheBodyMemoChangesNoFact` | 96 | a corpus analysed many times over |
 | `TestAnOpenClaimIsRun` | 94 | 11 claims refused, a program for each |
 | `TestTheSieveIsProven` | 92 | one proven, four refused |
-| `TestATokenVariantIsItsResultsStorage` | 90 | five instances, two targets |
+| `TestATokenVariantIsItsResultsStorage` | 90 | five instances, on each target that has them |
 
 Where a function was refused it took longer than where it was proven, since a refusal comes when every search has ended. So the first place to look is the tests of proofs refused, two of them the two heaviest.
 

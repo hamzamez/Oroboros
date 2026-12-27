@@ -38,6 +38,15 @@ The text grows for some: `network` 1,653 lines to 3,180, `acl` 801 to 1,136, `du
 - Two relations added to the search, for `who`, changed nothing, and were taken out. The cause was the length above.
 - Asked again of the larger set, a body was given an integer past a word, which no body may hold (`TestABodyIsGivenNoNumberOfNoGrid`). Only sets of the word are asked again.
 
+## What the full check found
+
+Two faults of this step, found by the check of the batch and by nothing before it, and neither in main:
+
+- **A `where` that did not follow was believed.** Where a claim of a body is refused, the body's others are known from then on to hold. The one refused was looked for by where it lay in memory, and the pass that chooses how a number with places is held writes every claim of the function again: it was not found, and was taken with the others. The book's `no-places` and `no-end`, refused since they were written, compiled. A claim now says which of the text's it is (`ir.OfText`), and where a pass's own claim fails nothing is believed. `TestAClaimWrittenAgainIsOwed`.
+- **A text that grew in a function and was answered was given back by nobody.** Whether a function makes what it answers was asked of its finished text, where a text begun in a region of the heap is the allocator's own calls and no birth to be seen. 400 texts of 60,000 letters stayed until the program ended, 36 MB where it had been 9. It is asked where the function's own releases are placed: 8.5 MB. Nine programs of the corpus give back more than they did. `TestAGrownTextAnsweredIsGivenBack`.
+
+One test asked for the whole form without saying so (`TestAClaimInsideTheWordIsKeptByTheRung`), and one line of the book's chapter 25 names a value by another number.
+
 ## Paid and bought
 
 | | |

@@ -321,6 +321,36 @@ The law to plant against: a receiver's end run on a table whose words are somebo
 
 A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone: [built](../gauntlet/results/widetables-2026-12-26.md), whoever has the table last ending its numbers with it. Tables of tables wait for the first program that sends one.
 
+### A table with one hole (2026-12-27, derived and not built)
+
+A sort of texts in place, `w[j] := w[j - 1]`, moves words about in one table. Today (share.go, `theirs`) such a table gives none of its words back, unless it is sent, and then each move is counted. Measured on Windows, 60 insertion sorts of 1,000 words: 163 to 181 ms and 5.1 MB lost as it is, 244 to 321 ms and 24 KB lost with a share at each move. Neither is needed: a sort changes the order of the words and not whose they are.
+
+**The set.** Let own(w) be the multiset of the words w is to end. A whole table has own(w) = ⨄ { w[k] : 0 ≤ k < n }. A table **with a hole at h, whose word x is held outside**, has own(w) = ⨄ { w[k] : k ≠ h }, and x is somebody's, once. What the cell h contains is nobody's: it may be read, since the word there is alive elsewhere, and it is never ended.
+
+**The operations**, each a store or no code at all:
+
+| | from | statement | to |
+|---|---|---|---|
+| open | whole, x = w[h] | none | hole(h, x) |
+| move | hole(h, x) | `w[h] := w[j]`, j ≠ h | hole(j, x) |
+| stay | hole(h, x) | `w[h] := w[h]` | hole(h, x) |
+| fill | hole(h, x) | `w[h] := x` | whole |
+| replace | hole(h, x) | `w[h] := y`, y made here | whole, and x is a word made here |
+
+**The law.** own(w) ⊎ {x} is the same before and after every row but the last, which adds y and hands x over. So no row ends a word or counts one, and a table that is whole at its end gives back each word once. Proof: each row changes one cell, and the one word it writes over is, by the state, nobody's. A store is an exchange with the hole.
+
+**Where the state is asked.** Ending the table, giving it to a call, sending it, answering it, and a store of a word at a cell that is not the hole, all ask that it is whole; reads ask nothing. A join asks for one state from all its arms. At a loop the state is an invariant whose h is a term over the loop's variables, and it needs no search beyond them: with hole(i, x) at the entry, h is one of the variables given i there, and each turn must keep it. The insertion's inner loop, `j = i` and `w[j] := w[j - 1]; again(j - 1)`, has hole(j, x): at its entry since x = w[i], and kept, the move leaving the hole at j - 1. After it `w[j] := x` fills it. A swap, `x = w[i]; w[i] := w[j]; w[j] := x`, is open, move, fill, and is right where i = j, by the row *stay*.
+
+**What it needs known**: that two indices are one, h with the store's, and that x was read of the cell h in a state whose h has not been written since. Both are questions the states of ADR 0294 answer by name; nothing is counted and nothing runs.
+
+**What it does not reach.** Words that go to another table and come back, a merge with a buffer beside it: two tables are lent each other's words, and that the last pass brings all of them back is a claim about a permutation, for the prover or not at all. Such a table keeps today's rule.
+
+**What the corpus moves** within one table, read on 2026-12-27: swaps (`next/heap`, `next/keyed`, `next/ordered`, `next/random`, `lines/merge`, `lines/teams`, `num/deal`) and shifts by one place in a loop (`next/fold`, `grammar`); the rest move numbers, which nobody owns. Each has one hole.
+
+**The literature**: Baker's exchange in place of a copy ("Lively Linear Lisp", 1992) and Minsky's types with a hole ("Towards alias-free pointers", 1996) are this rule for a cell; Rust's binary heap keeps a `Hole` by hand, in unsafe code, for the same reason. What [carried-research](carried-research.md) says of what a loop has to spare, carried round by a permutation, is the same theorem with memory for x.
+
+**The faults to plant**: the word at the hole ended by the store that writes over it; h read as a variable that is not the one moved; a table ended with its hole open.
+
 ### A table never given back (decided and [built](../gauntlet/results/keptgood-2026-12-26.md))
 
 A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *line 7: SetSomething(t) may keep a table made here, which is then never given back*, and *one at each round* in a loop. Compiling says nothing, the program being correct.

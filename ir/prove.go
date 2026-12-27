@@ -1825,6 +1825,7 @@ type query struct {
 	used  map[*Region][]bool
 	hard  bool
 	last  bool // the last attempt
+	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
 	ofAll bool // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
@@ -3237,19 +3238,31 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 				return 0
 			}
 		}
-		q := x.query(way, try.hard)
-		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
-		q.suppose(neg)
-		q.spread(try.n)
-		if try.hard {
-			for n := 0; n < 8 && q.contents(); n++ {
-				q.spread(2)
+		gathered := func(whole bool) *query {
+			q := x.query(way, try.hard)
+			q.last, q.ofAll, q.whole = k == 3, len(x.named(neg)) > 0, whole
+			q.suppose(neg)
+			q.spread(try.n)
+			if try.hard {
+				for n := 0; n < 8 && q.contents(); n++ {
+					q.spread(2)
+				}
+				for n := 0; n < 2 && q.multiplied(); n++ {
+					q.spread(1)
+				}
 			}
-			for n := 0; n < 2 && q.multiplied(); n++ {
-				q.spread(1)
+			return q
+		}
+		q := gathered(false)
+		hyps := q.known.All()
+		if k == 2 && len(hyps) > mostFacts && !PlantLawEverywhere {
+			if few := gathered(true).known.All(); len(few)*2 < len(hyps) {
+				if x.lastHyps = few; x.ctx.Quick(few) == presburger.Unsat {
+					LawProofs.Inc()
+					return k/2 + 1
+				}
 			}
 		}
-		hyps := q.known.All()
 		x.lastHyps = hyps
 		if x.Trace != nil {
 			x.Trace(fmt.Sprintf("try %d: %d hypotheses", k, len(hyps)))

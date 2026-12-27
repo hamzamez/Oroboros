@@ -117,7 +117,15 @@ func (q *query) contents() bool {
 		if !q.seen[s.mark] || x.quick && !PlantPairsSearched && nested(s.body) || q.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
 			continue
 		}
-		for _, i := range x.matching(s, rs, syms, old, q.seen) {
+		var terms []askedAt
+		few := false
+		if q.whole {
+			terms, few = x.wholeSides(s, syms)
+		}
+		if !few {
+			terms = x.matching(s, rs, syms, old, q.seen)
+		}
+		for _, i := range terms {
 			k := s.proxy + "@" + i.l.String()
 			if q.read[k] || q.known.Len() > q.x.pool() || i.gen > SpecFuel && !PlantFuelRefilled {
 				continue

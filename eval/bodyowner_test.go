@@ -65,3 +65,19 @@ func TestABodyAnswersNoDigits(t *testing.T) {
 		t.Errorf("PlantDigitsAnswered: %d opened, and the program stands", n)
 	}
 }
+
+// A FUNCTION WRITES NO TABLE IT READS: what Windows restored is bytes, and a body that compares it with another table is given bytes, one the call that restored it is known to have written alone.
+func TestAFunctionWritesNoTableItReads(t *testing.T) {
+	if _, n := closedOnWindows(t, "squeeze.oro"); n != 0 {
+		t.Errorf("%d bodies went back to their calls", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantBodyWritesWhatItReads = true
+	_, n := closedOnWindows(t, "squeeze.oro")
+	ir.PlantBodyWritesWhatItReads = false
+	if n == 0 {
+		t.Error("PlantBodyWritesWhatItReads: no body was opened")
+	}
+}

@@ -107,6 +107,11 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
 						continue
 					}
+					// A FUNCTION OF THE PROGRAM WRITES THE TABLE IT IS LENT, AND NO TABLE IT IS GIVEN TO READ: taken for a host that may write it, one that compared a table of bytes with another
+					// had put any integer in it, and was then declared of words while its caller held bytes.
+					if known && p.Program && j < len(p.Args) && !strings.HasPrefix(p.Args[j], "buffer") && !PlantBodyWritesWhatItReads {
+						continue
+					}
 					el := ivTop
 					if known && j < len(p.Args) {
 						if d := a.declared(p.Args[j]); d.hasEl {
@@ -125,6 +130,9 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 	w, ok := a.written[a.roots(b)]
 	return w, ok
 }
+
+// PlantBodyWritesWhatItReads has a function of the program write every table it is given (TestAFunctionWritesNoTableItReads).
+var PlantBodyWritesWhatItReads bool
 
 // after is the statements that follow s in its region.
 func after(f *Func, s *Stmt) []Stmt {

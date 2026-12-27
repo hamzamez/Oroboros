@@ -142,6 +142,11 @@ func (h *heap) stmt(in *interp, s *Stmt) bool {
 		return strings.HasPrefix(e, "array array") || strings.HasPrefix(e, "array string")
 	}
 	switch s.Op {
+	case OZero: // a slot no tag selects: a table's or a text's lies in the program's image, and is nobody's
+		if ty := in.f.Types[s.Res[0]]; strings.HasPrefix(ty, "array") || strings.HasPrefix(ty, "buffer") {
+			return one(cval{tab: true, none: true, at: &hcell{static: true}})
+		}
+		return false
 	case OConst:
 		if s.Lit.Kind == core.KStr {
 			return one(cval{tab: true, arr: h.text(s.Lit.Str, "").arr, at: &hcell{static: true, what: ""}})

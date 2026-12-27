@@ -8,6 +8,7 @@
 // Not here, since each answers or keeps an address: AllocateAndInitializeSid and a SECURITY_DESCRIPTOR's parts.
 module windows/securitybaseapi {
     use windows/basetsd
+    use windows/errhandlingapi
     use windows/held
     use windows/minwindef
     use windows/winnt
@@ -97,6 +98,26 @@ module windows/securitybaseapi {
         n = held.number(held.past(list, 4)) mod 65536
         loop i = 0, acc = z { i >= n -> acc; else -> { (at, ok) = ace(list, i); again(i + 1, if ok == 0 || at == 0 { acc } else { step(acc, entry(llvm.pointer_of(at))) }) } }
     }
+
+    // A SID MADE of its authority and its parts, 1 to 8 of them, is a MADESID, which FreeSid ends and nothing else does: FreeSid's page has it free one of AllocateAndInitializeSid's. It answers NULL, or the SID where it is not freed, and why it says nowhere; so the answer is not asked for.
+    pub fn FreeSid(pSid ∈ MADESID) () where pSid ↦ _ { host stmt call FreeSid stdcall lib "advapi32" }
+    // THE BYTES OF A SID Windows holds, copied: b[1] of them are its parts, b[2] to b[7] its authority, high byte first, and four bytes a part from b[8], low byte first. So they say what GetSidSubAuthorityCount, GetSidIdentifierAuthority and GetSidSubAuthority answer the addresses of.
+    fn SidLength(pSid ∈ winnt.PSID) (r ∈ minwindef.DWORD) ensure pSid' ↦ _ { host expr call GetLengthSid stdcall lib "advapi32" }
+    fn SidCopy(b ∈ Array(0..255) inout, pSid ∈ winnt.PSID) (r ∈ minwindef.BOOL) where len(b) <= 2^32-1 ensure pSid' ↦ _ { host expr call CopySid(len(b), b, pSid) stdcall lib "advapi32" }
+    pub fn sid(pSid ∈ winnt.PSID) (Array(0..255)) {
+        n = SidLength(pSid)
+        var b := array { 0 : _ ∈ 0..(if n > 68 { 68 } else { n }) - 1 }
+        ignore(SidCopy(b, pSid))
+        b
+    }
+    // THE LIST IN A DESCRIPTOR, of who may do what: `(bad, listed, r)`, r the fold of its entries from z as `entries` has it. GetSecurityDescriptorDacl's page: where there is no list, or a NULL one, everybody may do everything, and an empty one lets nobody in; the list lies in the descriptor, and is read before that is given up.
+    fn GetSecurityDescriptorDacl(pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (lpbDaclPresent ∈ minwindef.BOOL, pDacl ∈ basetsd.ULONG_PTR, lpbDaclDefaulted ∈ minwindef.BOOL, r ∈ minwindef.BOOL) ensure pSecurityDescriptor' ↦ _ {
+        host expr call GetSecurityDescriptorDacl(pSecurityDescriptor, &lpbDaclPresent, &pDacl, &lpbDaclDefaulted) stdcall lib "advapi32"
+    }
+    pub fn dacl(d ∈ winnt.PSECURITY_DESCRIPTOR, z, step) {
+        (present, list, _, ok) = GetSecurityDescriptorDacl(d)
+        if ok == 0 { (errhandlingapi.why(0), false, z) } else if present == 0 || list == 0 { (0, false, z) } else { (0, true, entries(llvm.pointer_of(list), z, step)) }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/securitybaseapi {
@@ -104,6 +125,8 @@ module windows/securitybaseapi {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
+    pub set MADESID = host "MADESID__*"
+    axiom MADESID ⊆ `windows/winnt`.PSID
     pub fn AccessCheck(pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, ClientToken ∈ winnt.HANDLE, DesiredAccess ∈ minwindef.DWORD, GenericMapping ∈ winnt.GENERIC_MAPPING, PrivilegeSet ∈ Array(0..255) inout, PrivilegeSetLength ∈ minwindef.DWORD inout) (GrantedAccess ∈ minwindef.DWORD, AccessStatus ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where PrivilegeSetLength <= len(PrivilegeSet) ensure ClientToken' ↦ _ && pSecurityDescriptor' ↦ _ { host expr call AccessCheck(pSecurityDescriptor, ClientToken, DesiredAccess, &GenericMapping, PrivilegeSet, &PrivilegeSetLength, &GrantedAccess, &AccessStatus) stdcall lib "advapi32" }
     pub fn AccessCheck_null(pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, ClientToken ∈ winnt.HANDLE, DesiredAccess ∈ minwindef.DWORD, GenericMapping ∈ winnt.GENERIC_MAPPING, PrivilegeSetLength ∈ minwindef.DWORD inout) (GrantedAccess ∈ minwindef.DWORD, AccessStatus ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where PrivilegeSetLength == 0 ensure ClientToken' ↦ _ && pSecurityDescriptor' ↦ _ { host expr call AccessCheck(pSecurityDescriptor, ClientToken, DesiredAccess, &GenericMapping, NULL, &PrivilegeSetLength, &GrantedAccess, &AccessStatus) stdcall lib "advapi32" }
     pub fn AccessCheckByType(pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, PrincipalSelfSid ∈ Option(winnt.PSID), ClientToken ∈ winnt.HANDLE, DesiredAccess ∈ minwindef.DWORD, ObjectTypeList ∈ Option(ptr), ObjectTypeListLength ∈ minwindef.DWORD, GenericMapping ∈ winnt.GENERIC_MAPPING, PrivilegeSet ∈ Array(0..255) inout, PrivilegeSetLength ∈ minwindef.DWORD inout) (GrantedAccess ∈ minwindef.DWORD, AccessStatus ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where ObjectTypeListLength == 0 && PrivilegeSetLength <= len(PrivilegeSet) ensure ClientToken' ↦ _ { host expr call AccessCheckByType(pSecurityDescriptor, PrincipalSelfSid, ClientToken, DesiredAccess, ObjectTypeList, ObjectTypeListLength, &GenericMapping, PrivilegeSet, &PrivilegeSetLength, &GrantedAccess, &AccessStatus) stdcall lib "advapi32" }
@@ -114,7 +137,7 @@ module windows/securitybaseapi {
     pub fn AdjustTokenGroups_null(TokenHandle ∈ winnt.HANDLE, ResetToDefault ∈ minwindef.BOOL, NewState ∈ Option(ptr), BufferLength ∈ minwindef.DWORD) (ReturnLength ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where BufferLength == 0 ensure TokenHandle' ↦ _ { host expr call AdjustTokenGroups(TokenHandle, ResetToDefault, NewState, BufferLength, NULL, &ReturnLength) stdcall lib "advapi32" }
     pub fn AdjustTokenPrivileges(TokenHandle ∈ winnt.HANDLE, DisableAllPrivileges ∈ minwindef.BOOL, NewState ∈ Option(ptr), PreviousState ∈ Array(0..255) inout) (ReturnLength ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PreviousState) <= 2^32-1 ensure TokenHandle' ↦ _ { host expr call AdjustTokenPrivileges(TokenHandle, DisableAllPrivileges, NewState, len(PreviousState), PreviousState, &ReturnLength) stdcall lib "advapi32" }
     pub fn AdjustTokenPrivileges_null(TokenHandle ∈ winnt.HANDLE, DisableAllPrivileges ∈ minwindef.BOOL, NewState ∈ Option(ptr), BufferLength ∈ minwindef.DWORD) (ReturnLength ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where BufferLength == 0 ensure TokenHandle' ↦ _ { host expr call AdjustTokenPrivileges(TokenHandle, DisableAllPrivileges, NewState, BufferLength, NULL, &ReturnLength) stdcall lib "advapi32" }
-    pub fn AllocateAndInitializeSid(pIdentifierAuthority ∈ winnt.SID_IDENTIFIER_AUTHORITY, nSubAuthorityCount ∈ minwindef.BYTE, nSubAuthority0 ∈ minwindef.DWORD, nSubAuthority1 ∈ minwindef.DWORD, nSubAuthority2 ∈ minwindef.DWORD, nSubAuthority3 ∈ minwindef.DWORD, nSubAuthority4 ∈ minwindef.DWORD, nSubAuthority5 ∈ minwindef.DWORD, nSubAuthority6 ∈ minwindef.DWORD, nSubAuthority7 ∈ minwindef.DWORD) (pSid ∈ Option(winnt.PSID), r ∈ minwindef.BOOL) { host expr call AllocateAndInitializeSid(&pIdentifierAuthority, nSubAuthorityCount, nSubAuthority0, nSubAuthority1, nSubAuthority2, nSubAuthority3, nSubAuthority4, nSubAuthority5, nSubAuthority6, nSubAuthority7, &pSid) stdcall lib "advapi32" }
+    pub fn AllocateAndInitializeSid(pIdentifierAuthority ∈ winnt.SID_IDENTIFIER_AUTHORITY, nSubAuthorityCount ∈ minwindef.BYTE, nSubAuthority0 ∈ minwindef.DWORD, nSubAuthority1 ∈ minwindef.DWORD, nSubAuthority2 ∈ minwindef.DWORD, nSubAuthority3 ∈ minwindef.DWORD, nSubAuthority4 ∈ minwindef.DWORD, nSubAuthority5 ∈ minwindef.DWORD, nSubAuthority6 ∈ minwindef.DWORD, nSubAuthority7 ∈ minwindef.DWORD) (pSid ∈ Option(MADESID), r ∈ minwindef.BOOL) where nSubAuthorityCount >= 1 && nSubAuthorityCount <= 8 ensure (r != 0 ⇒ pSid ↦ _) { host expr call AllocateAndInitializeSid(&pIdentifierAuthority, nSubAuthorityCount, nSubAuthority0, nSubAuthority1, nSubAuthority2, nSubAuthority3, nSubAuthority4, nSubAuthority5, nSubAuthority6, nSubAuthority7, &pSid) stdcall lib "advapi32" }
     pub fn AllocateLocallyUniqueId() (Luid ∈ winnt.LUID, r ∈ minwindef.BOOL) { host expr call AllocateLocallyUniqueId(&Luid) stdcall lib "advapi32" }
     pub fn AreAllAccessesGranted(GrantedAccess ∈ minwindef.DWORD, DesiredAccess ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AreAllAccessesGranted stdcall lib "advapi32" }
     pub fn AreAnyAccessesGranted(GrantedAccess ∈ minwindef.DWORD, DesiredAccess ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AreAnyAccessesGranted stdcall lib "advapi32" }
@@ -197,5 +220,5 @@ module windows/securitybaseapi {
 // left out, a handle of the program's written again through a pointer: DestroyPrivateObjectSecurity, SetPrivateObjectSecurity, SetPrivateObjectSecurityEx
 // left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmW, AccessCheckByTypeResultListAndAuditAlarmByHandleW, AccessCheckByTypeResultListAndAuditAlarmW, ObjectOpenAuditAlarmW, ObjectPrivilegeAuditAlarmW
 // left out, a table of handles: SetCachedSigningLevel
-// left out, an address answered through a pointer: DeriveCapabilitySidsFromName, GetSecurityDescriptorDacl, GetSecurityDescriptorSacl
-// left out, it answers an address: FreeSid, GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount
+// left out, an address answered through a pointer: DeriveCapabilitySidsFromName, GetSecurityDescriptorSacl
+// left out, it answers an address: GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount

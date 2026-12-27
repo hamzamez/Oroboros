@@ -15,3 +15,4 @@ wincrypt.CryptImportPublicKeyInfoEx	is	pvAuxInfo _Reserved_	its page: reserved, 
 wincrypt.CryptVerifyMessageSignatureWithKey	reads	pPublicKeyInfo	by reading: its page has the key to verify by; it answers whether the signature is right, by rule C
 wincrypt.CryptGetKeyIdentifierProperty	reads	pKeyIdentifier	by reading: its page has the key's identifier to look up; it answers a property of it in the caller's memory, by rule C
 wincrypt.CryptGetKeyIdentifierProperty	where	dwFlags / 32768 % 2 == 0	its page: with CRYPT_KEYID_ALLOC_FLAG, 0x8000 in wincrypt.h, it makes a block of its own and writes its address where pvData says
+securitybaseapi.AllocateAndInitializeSid	where	nSubAuthorityCount >= 1 && nSubAuthorityCount <= 8	its page: from 1 to 8

@@ -770,6 +770,9 @@ qos2.QOSStartTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
 qos2.QOSStartTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
 qos2.QOSStopTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
 qos2.QOSStopTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+securitybaseapi.AllocateAndInitializeSid	gives	pSid	its page: freed by FreeSid
+securitybaseapi.AllocateAndInitializeSid	kind	pSid MADESID	its page: freed by FreeSid, which is of its SIDs alone
+securitybaseapi.MADESID	sub	winnt.PSID	AllocateAndInitializeSid's page: it is a SID, and what takes one may be given it
 shlobj_core.SHChangeNotification_Lock	gives	-	SHChangeNotification_Unlock's page: unlocks it
 shlobj_core.SHChangeNotification_Lock	kind	- CHANGELOCK	SHChangeNotification_Unlock's page: unlocks it
 shlobj_core.SHChangeNotification_Unlock	kind	hLock CHANGELOCK	its page: SHChangeNotification_Lock's

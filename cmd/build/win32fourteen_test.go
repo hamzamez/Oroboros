@@ -281,3 +281,93 @@ func TestWhatACertificateSaysOfItsKey(t *testing.T) {
 		}
 	}
 }
+
+// Which of this machine's own groups the process acts for is what Windows says of a duplicate of its token to Go, and each group is told by its number; the status says it of the first, the administrators.
+func TestWhichGroupsAProcessActsForIsSaid(t *testing.T) {
+	if testing.Short() {
+		t.Skip("a program is built and run; -short skips it")
+	}
+	api := syscall.NewLazyDLL("advapi32.dll")
+	member := func(n uint32) bool {
+		sid, err := syscall.StringToSid(fmt.Sprintf("S-1-5-32-%d", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var is int32
+		if r, _, err := api.NewProc("CheckTokenMembership").Call(0, uintptr(unsafe.Pointer(sid)), uintptr(unsafe.Pointer(&is))); r == 0 {
+			t.Fatal(err)
+		}
+		return is != 0
+	}
+	for _, target := range bothWindows {
+		out, status := ranThirteen(t, "", sysExe(t, "belongs", target))
+		lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+		if len(lines) < 3 || (status == 0) != member(544) || status > 1 {
+			t.Fatalf("%s: status %d\n%s", target, status, out)
+		}
+		for _, l := range lines {
+			_, l, _ = strings.Cut(l, ", S-1-5-32-")
+			var n uint32
+			var is string
+			if _, err := fmt.Sscanf(l, "%d: %s", &n, &is); err != nil || is != map[bool]string{true: "yes", false: "no"}[member(n)] {
+				t.Errorf("%s: %q, and it is %v", target, l, member(n))
+			}
+		}
+		if !strings.Contains(out, "S-1-5-32-545: yes\n") { // whoever runs this is a user
+			t.Errorf("%s: %s", target, out)
+		}
+	}
+	src, err := os.ReadFile(filepath.Join("..", "..", "examples", "win", "belongs.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const end = "r = f(s); securitybaseapi.FreeSid(s); r"
+	if n := strings.Count(string(src), end); n != 1 {
+		t.Fatalf("the line is there %d times", n)
+	}
+	for new, want := range map[string]string{
+		"f(s)":                             "AllocateAndInitializeSid gives is not given up on every path",
+		"securitybaseapi.FreeSid(s); f(s)": "after",
+		"r = f(s); securitybaseapi.FreeSid(s); securitybaseapi.FreeSid(s); r": "given up again",
+	} {
+		if got := refusedOf(t, "belongs", strings.Replace(string(src), end, new, 1)); !strings.Contains(got, want) {
+			t.Errorf("%s: %q, and it is to be %q", new, got, want)
+		}
+	}
+}
+
+const readsAList = `use win/print
+use windows/sddl
+use windows/securitybaseapi
+fn told(text ∈ String) where nulfree(text) {
+    (made, _, ok) = sddl.ConvertStringSecurityDescriptorToSecurityDescriptorA(text, 1)
+    if ok == 0 { ignore(print.print_str("no descriptor")) } else { case made {
+        'none -> ()
+        'some(d) -> {
+            (bad, listed, s) = securitybaseapi.dacl(d, "", fn(s, e) { s ++ " " ++ decimal(e.kind) ++ "/" ++ decimal(e.mask) ++ "/" ++ case e.sid { 'none -> "?"; 'some(b) -> sddl.sid(b) } })
+            ignore(print.print_str(decimal(bad) ++ (if listed { " a list" ++ s } else { " no list" })))
+        }
+    } }
+}
+export fn main() { told("D:(D;;FR;;;BG)(A;;FA;;;SY)"); told("D:"); told("O:SY") }
+`
+
+// The access list in a descriptor, read there: its entries in their order, one of none, which lets nobody in, and none at all, which lets everybody.
+func TestTheListInADescriptorIsRead(t *testing.T) {
+	if testing.Short() {
+		t.Skip("a program is built and run; -short skips it")
+	}
+	at := filepath.Join(t.TempDir(), "list.oro")
+	if err := os.WriteFile(at, []byte(readsAList), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range bothWindows {
+		exe := filepath.Join(t.TempDir(), "list.exe")
+		if err := run(filepath.Join("..", "..", "targets"), at, target, exe, filepath.Join("..", "..", "lib"), false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		if out, _ := ranThirteen(t, "", exe); out != "0 a list 1/1179785/S-1-5-32-546 0/2032127/S-1-5-18\n0 a list\n0 no list\n" {
+			t.Errorf("%s: %q", target, out)
+		}
+	}
+}

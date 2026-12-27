@@ -116,9 +116,10 @@ func TestAConstantOfTwoWordsAnswers(t *testing.T) {
 // guard's, seed 866618106, since ADR 0252. The second arm divides what is negative there.
 func TestAGuardsFactBoundsADivision(t *testing.T) {
 	planted.Beside(t)
-	const src = "use io\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+	// z is 0, which no compile knows: known, each round is computed while compiling, and there is no division (ADR 0217)
+	const src = "use io\nuse time\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 		"fn f(n ∈ Int) (Int) { if n > 2147483640 { n / 3 } else { if n > -2147483640 { n / 7 } else { if n % 5 < 0 { -1 } else { 1 } } } }\n" +
-		"export fn main() {\n    t = array { 0, 1, 2, 3, 2 }\n    loop k = 0 {\n        k > 3 -> ()\n" +
+		"export fn main() {\n    z = if time.unix() < 0 { 1 } else { 0 }\n    t = array { z, 1 - z, 2 - z, 3 - z, 2 - z }\n    loop k = 0 {\n        k > 3 - z -> ()\n" +
 		"        else -> { io.print_int(f(mk(t[k], case { k == 2 -> -2^90; k == 3 -> 2147483647; k == 1 -> -700; else -> 14 }))); again(k + 1) }\n    }\n}\n"
 	const want = "2 -100 -1 715827882"
 	for _, tg := range []string{"go", "js", "java", "windows"} {
@@ -127,9 +128,9 @@ func TestAGuardsFactBoundsADivision(t *testing.T) {
 		}
 	}
 	// and a quotient the prover puts in a word, its dividend's box giving a high digit past the divisor
-	const fits = "use io\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+	const fits = "use io\nuse time\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 		"fn f(n ∈ Int, m ∈ Int) (Int) { if m >= -2^63 - 1 { (m * n - (n + m)) / 3 } else { 0 } }\n" +
-		"export fn main() {\n    t = array { 0, 1, 2, 3 }\n    loop k = 0 {\n        k > 3 -> ()\n" +
+		"export fn main() {\n    z = if time.unix() < 0 { 1 } else { 0 }\n    t = array { z, 1 - z, 2 - z, 3 - z }\n    loop k = 0 {\n        k > 3 - z -> ()\n" +
 		"        else -> {\n            n = case { k == 2 -> 8; else -> 0 }\n            m = case { k == 3 -> 2^64 - 1; k == 1 -> -1; else -> 5 }\n" +
 		"            io.print_int(f(mk(t[k], n), mk(t[k], m)))\n            again(k + 1)\n        }\n    }\n}\n"
 	for _, tg := range []string{"go", "js", "windows"} {
@@ -142,9 +143,8 @@ func TestAGuardsFactBoundsADivision(t *testing.T) {
 	}
 	ir.PlantQuotientOfTheBox = true
 	defer func() { ir.PlantQuotientOfTheBox = false }()
-	for _, src := range []string{src, fits} {
-		if _, err := runOn(t, src, "go"); err == nil || !strings.Contains(err.Error(), "its theory's kernel") {
-			t.Errorf("with a quotient bounded by its dividend's box: want the function refused, got %v", err)
-		}
+	// of the first alone: the second's dividend has a box of its own that fits since a claim's bound is carried over the joins
+	if _, err := runOn(t, src, "go"); err == nil || !strings.Contains(err.Error(), "its theory's kernel") {
+		t.Errorf("with a quotient bounded by its dividend's box: want the function refused, got %v, of\n%s", err, src)
 	}
 }

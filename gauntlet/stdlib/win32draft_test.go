@@ -477,7 +477,7 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 	for _, n := range slices.Sorted(maps.Keys(tg.Layouts)) {
 		q, ok := strings.CutPrefix(n, "windows/")
 		mod, base, _ := strings.Cut(q, ".")
-		if !ok || strings.Contains(q, "#") || drafted[n] || !headered[mod] {
+		if !ok || strings.Contains(q, "#") || drafted[n] || !headered[mod] || strings.HasSuffix(base, "Methods") { // the last is an object of the program's own, whose fields no header names
 			continue
 		}
 		c := func(s string) string {

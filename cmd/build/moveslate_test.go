@@ -48,8 +48,8 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantRoundsOfTheLoop = true
-	defer func() { ir.PlantRoundsOfTheLoop = false }()
+	ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept = true, true // and with no claim carried back over the loop (joinGoals), which would prove it too
+	defer func() { ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept = false, false }()
 	if _, err := runOn(t, src, "go"); err == nil {
 		t.Error("one count of rounds for the loop: the program is accepted")
 	}

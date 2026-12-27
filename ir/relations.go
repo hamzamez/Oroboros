@@ -1,0 +1,204 @@
+package ir
+
+import (
+	"strings"
+
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// WHAT A FUNCTION ANSWERS AGAINST WHAT IT IS GIVEN (modular-research §4 item 2). A body staged once answers a set to its callers, and a set is of one value: `iota(n)` was a table of 0 to 32,768 entries where it has n, `word_end(t, i)` a number from 1 to 65,535 where it is
+// past i, and every index through one of them was sought again by the prover of its caller, in every loop there. The relation is the abstraction of the function's graph in the octagons' form (Miné 2006), summed up at its call (Sharir and Pnueli 1981, the functional
+// approach): of an answer r, a number or how long a table is, and of a term t of what is given, a number or how long a table is, r ≤ t, r ≥ t, r < t, r > t; r ≤ t where another term is below t, which is how a scan from i ends at len(t); and each element of a table answered below t.
+//
+// Each is asked of the body as a question is, so what is false costs one attempt and no invariants of what it does not rest on, and only what is proven is said.
+
+// PlantRelationsUnasked says every relation there is of a body, proven or not (TestARelationUnprovenIsFound).
+var PlantRelationsUnasked bool
+
+// relatedMost bounds the terms and the answers taken.
+const relatedMost = 5
+
+// Relations are the formulas true of every run of f, over its parameters and then its answers.
+func Relations(tg *emit.Target, f *Func) []*Prop {
+	arg := func(i int) *Expr { return &Expr{K: EArg, I: i} }
+	number := func(ty string, i int) *Expr {
+		switch {
+		case KindOf(ty) == "int":
+			return arg(i)
+		case strings.HasPrefix(ty, "array "):
+			return &Expr{K: ELen, L: arg(i)}
+		}
+		return nil
+	}
+	var given []*Expr
+	for i, v := range f.Params {
+		if t := number(f.Types[v], i); t != nil && len(given) < relatedMost {
+			given = append(given, t)
+		}
+	}
+	if len(given) == 0 {
+		return nil
+	}
+	ask := func(under *Prop, cs []*Prop) (held []bool) {
+		if held = make([]bool, len(cs)); PlantRelationsUnasked {
+			for i := range held {
+				held[i] = true
+			}
+			return held
+		}
+		g := f.Clone()
+		g.facts = nil
+		g.Walk(func(r *Region) { // the body's own claims are asked elsewhere
+			out := r.Stmts[:0:0]
+			for _, s := range r.Stmts {
+				if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed {
+					out = append(out, s)
+				}
+			}
+			r.Stmts = out
+		})
+		at := map[*Claim]int{}
+		var put func(r *Region)
+		put = func(r *Region) {
+			switch r.T {
+			case TBranch:
+				put(r.Then)
+				put(r.Else)
+			case TYield:
+				for i, p := range cs {
+					c := &Claim{P: p, Of: "a relation", What: "a relation", Asked: true}
+					at[c] = i
+					r.Stmts = append(r.Stmts, Stmt{Op: ORequire, Claim: c, Args: append(append([]V{}, g.Params...), r.Args...)})
+				}
+			}
+		}
+		put(g.Body)
+		if under != nil {
+			g.Body.Stmts = append(comparison(g, under, g.Params), g.Body.Stmts...)
+		}
+		Decide(tg, g, false)
+		_, open := proveWith(tg, g, nil, true, nil)
+		for i := range held {
+			held[i] = true
+		}
+		for _, s := range open {
+			held[at[s.Claim]] = false
+		}
+		return held
+	}
+	type pair struct{ r, t *Expr }
+	var of []pair
+	var cs []*Prop
+	for j, ty := range f.Results {
+		if j >= relatedMost {
+			break
+		}
+		if r := number(ty, len(f.Params)+j); r != nil {
+			for _, t := range given {
+				of = append(of, pair{r, t})
+				cs = append(cs, Cmp("ge", r, t), Cmp("le", r, t))
+			}
+		}
+	}
+	n := len(cs)
+	for j, ty := range f.Results {
+		if j < relatedMost && KindOf(ty) == "array int" {
+			a := arg(len(f.Params) + j)
+			k := &Expr{K: EVar, X: "k"}
+			for _, t := range given {
+				cs = append(cs, &Prop{K: PForall, X: "k", Subs: []*Prop{All(Cmp("ge", k, Const(0)), Cmp("lt", k, &Expr{K: ELen, L: a})), Cmp("lt", &Expr{K: EAt, L: a, R: k}, t)}})
+			}
+		}
+	}
+	if len(cs) == 0 {
+		return nil
+	}
+	held := ask(nil, cs)
+	var out, more []*Prop
+	for i := n; i < len(cs); i++ {
+		if held[i] {
+			out = append(out, cs[i])
+		}
+	}
+	upTo := map[pair]bool{} // r ≤ t is so
+	for i, p := range of {
+		upTo[p] = held[2*i+1]
+	}
+	for i, p := range of {
+		ge, le := held[2*i], held[2*i+1]
+		switch {
+		case ge && le:
+			out = append(out, Cmp("eq", p.r, p.t))
+		case ge:
+			more = append(more, Cmp("gt", p.r, p.t))
+		case le:
+			more = append(more, Cmp("lt", p.r, p.t))
+		default:
+			for _, q := range given {
+				if q != p.t && !upTo[pair{p.r, q}] { // r ≤ q and q < t say it
+					if under, end := Cmp("lt", q, p.t), Cmp("le", p.r, p.t); ask(under, []*Prop{end})[0] { // known from the start, so that a loop's bound rests on it
+						out = append(out, Implies(under, end))
+					}
+				}
+			}
+		}
+	}
+	weaker := map[*Prop]*Prop{} // what is known where the sharper is not so
+	for _, p := range more {
+		if p.K == PCmp && (p.Rel == "gt" || p.Rel == "lt") {
+			weaker[p] = Cmp(map[string]string{"gt": "ge", "lt": "le"}[p.Rel], p.L, p.R)
+		}
+	}
+	if len(more) > 0 {
+		for i, ok := range ask(nil, more) {
+			if p := more[i]; ok {
+				out = append(out, p)
+			} else if weaker[p] != nil {
+				out = append(out, weaker[p])
+			}
+		}
+	}
+	return out
+}
+
+// Relate says after each call in f what its callee answers against what it is given: a comparison to be read by the intervals and the prover, and what is no comparison a formula of the prover's.
+func Relate(f *Func, of func(name string) []*Prop) {
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		said := false
+		for _, s := range r.Stmts {
+			out = append(out, s)
+			if s.Op != OCall {
+				continue
+			}
+			args := append(append([]V{}, s.Args...), s.Res...)
+			for _, p := range of(s.Name) {
+				said = true
+				if p.K != PCmp {
+					out = append(out, Stmt{Op: ORequire, Args: args, Line: s.Line, Src: s.Src, Claim: &Claim{P: p, Of: s.Name, What: "what it answers", Assumed: true, Theorem: true}})
+					continue
+				}
+				out = append(out, comparison(f, p, args)...)
+			}
+		}
+		if said {
+			r.Stmts = out
+			f.facts = nil
+		}
+	})
+}
+
+// comparison are the statements that say p, a comparison of numbers and lengths, of args.
+func comparison(f *Func, p *Prop, args []V) (out []Stmt) {
+	value := func(e *Expr) V {
+		if e.K == EArg {
+			return args[e.I]
+		}
+		n := f.fresh("int")
+		out = append(out, Stmt{Op: OLen, Args: []V{args[e.L.I]}, Res: []V{n}})
+		return n
+	}
+	a, b := value(p.L), value(p.R)
+	c := f.fresh("bool")
+	return append(out, Stmt{Op: map[string]Op{"ge": OGe, "le": OLe, "gt": OGt, "lt": OLt, "eq": OEq}[p.Rel], Args: []V{a, b}, Res: []V{c}}, Stmt{Op: OAssume, Args: []V{c}})
+}

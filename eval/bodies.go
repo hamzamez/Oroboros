@@ -35,19 +35,28 @@ type body struct {
 	bad        string // why its calls are not closed
 	kinds      []string
 	answers    []string
-	like       []*body  // the bodies of its text, each at kinds of its own
-	lens, long []string // how long each table it is given is, and each it answers
-	said       []string // of each parameter, the set its header says
-	free       bool     // what it is given has no kind, and it has what it asks
-	sets       []string // what it answers, decided
-	shapes     []string // of each parameter whose kind nothing in it says, that it is a table
-	done       string   // what it was completed under
-	f          *ir.Func // as completed
+	like       []*body    // the bodies of its text, each at kinds of its own
+	relations  []*ir.Prop // what it answers against what it is given, proven
+	lens, long []string   // how long each table it is given is, and each it answers
+	said       []string   // of each parameter, the set its header says
+	free       bool       // what it is given has no kind, and it has what it asks
+	sets       []string   // what it answers, decided
+	shapes     []string   // of each parameter whose kind nothing in it says, that it is a table
+	done       string     // what it was completed under
+	f          *ir.Func   // as completed
 	leg        *ir.Legality
 }
 
 func rootBody(def, name string, e *ev, r *region, params []ir.V) *body {
 	return &body{def: def, name: name, e: e, region: r, params: params}
+}
+
+// related is what a call of the body named so answers against what it is given.
+func (c *closing) related(name string) []*ir.Prop {
+	if b := c.named()[name]; b != nil {
+		return b.relations
+	}
+	return nil
 }
 
 // closing is an entry's bodies, each after those it calls.
@@ -217,6 +226,7 @@ func (p *Program) settled_() (*ir.Func, error) {
 			f, err := c.tail(r)
 			if err == nil {
 				ir.KnowLens(p.Target, f, nil, c.long)
+				ir.Relate(f, c.related)
 				return f, nil
 			}
 			if c.blame(open, c.root, err); len(open) == 0 {
@@ -477,6 +487,9 @@ func allKnown(v Val) bool {
 	return false
 }
 
+// PlantRuleMadeForACall closes a call that is given a table known by its rule alone, which is made for it (TestARuleIsMadeForNoCall).
+var PlantRuleMadeForACall bool
+
 // asGiven is an argument as a call gives it: an integer, a text and a table are values, but for a table of constants where whole says so.
 func (e *ev) asGiven(v Val, whole bool) (Val, bool) {
 	each := func(vs []Val) ([]Val, bool) {
@@ -513,8 +526,14 @@ func (e *ev) asGiven(v Val, whole bool) (Val, bool) {
 		if len(a.vs) == 0 || whole && constants(a) {
 			return a, true
 		}
+		if !constants(a) && !PlantRuleMadeForACall {
+			return nil, false
+		}
 		return e.table(a), true
-	case rule:
+	case rule: // A TABLE BY A RULE IS MADE NOWHERE where its reader is staged beside it, and to be given to a function it would be, at every call: two words were made as tables at each comparison of a sort (freq)
+		if !PlantRuleMadeForACall {
+			return nil, false
+		}
 		return e.table(a), true
 	}
 	return v, true
@@ -1189,6 +1208,13 @@ func (p *Program) decided(open map[*body]error) {
 			}
 			f.Unsaid = true // what does not follow is asked again with the body at its calls, and told there
 			ir.KnowLens(p.Target, f, b.lens, c.long)
+			ir.Relate(f, c.related)
+			began := time.Now()
+			b.relations = ir.Relations(p.Target, f)
+			trace("closed: %s relates %d in %v", b.name, len(b.relations), time.Since(began).Round(time.Millisecond))
+			for _, q := range b.relations {
+				trace("closed:    %s", q.Show(func(i int) string { return fmt.Sprintf("%%%d", i) }))
+			}
 			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
 				return err
 			}

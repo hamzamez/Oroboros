@@ -261,7 +261,7 @@ func SizeOf(r *Region) (n int, loops bool) {
 		for i := range r.Stmts {
 			switch s := &r.Stmts[i]; s.Op {
 			case ORequire, OAssume, OConst:
-			case OLoop, OTabulate:
+			case OLoop: // and a table's rule is none: it is what every analysis reads of the table, and a call hides it
 				n, loops = n+1, true
 			default:
 				n++

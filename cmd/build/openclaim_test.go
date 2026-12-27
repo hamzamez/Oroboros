@@ -16,7 +16,7 @@ import (
 // function of the logic. Every claim is proven, run or refused.
 func TestAnOpenClaimIsRun(t *testing.T) {
 	planted.Beside(t)
-	// n is 1, by its first argument, of which the compiler knows nothing, so no claim below is proven or false while compiling; of the count itself it knows what the arm that is chosen by it says
+	// n is 1, by its first argument, of which the compiler knows nothing, and every claim below is true of 1 and not of 0, so none is proven or false while compiling; of the count itself it knows what the arm that is chosen by it says
 	prog := func(claim string) string {
 		return "use io\nuse os\n\nfn low(t ∈ Array(0..99)) (Int) where (∀ i ∈ 0..len(t) - 1 : t[i] <= 8) { t[0] }\n" +
 			"fn half(n ∈ 0..99) (r ∈ Int) ensure 2 * r == n { n / 2 }\n" +
@@ -24,17 +24,17 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 			"export fn main() {\n    a = os.Args()\n    c = len(a)\n    n = if c > 0 && a[0] != \"?\" { 1 } else { 0 }\n    t = alloc(array { 3 * k + n : k ∈ 0..2 })\n    " + claim + "\n    io.print_int(7)\n}\n"
 	}
 	cases := []struct{ what, claim, stops string }{
-		{"a ∀", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 7", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 6"},
+		{"a ∀", "assert ∀ i ∈ 0..len(t) - 1 : t[i] != 3", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 6"},
 		{"an ∃", "assert ∃ i ∈ 0..len(t) - 1 : t[i] == 4", "assert ∃ i ∈ 0..len(t) - 1 : t[i] == 6"},
-		{"one in another", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : i < j ⇒ t[i] != t[j]", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : t[i] != t[j] + 3"},
-		{"a range with a hole", "assert ∀ i ∈ 0..2 : i != 1 ⇒ t[i] != 4", "assert ∀ i ∈ 0..2 : i != 0 ⇒ t[i] != 4"},
+		{"one in another", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : i < j ⇒ t[i] + t[j] != 3", "assert ∀ i ∈ 0..len(t) - 1 : ∀ j ∈ 0..len(t) - 1 : t[i] != t[j] + 3"},
+		{"a range with a hole", "assert ∀ i ∈ 0..2 : i != 1 ⇒ t[i] != 6", "assert ∀ i ∈ 0..2 : i != 0 ⇒ t[i] != 4"},
 		{"an element", "assert 4 ∈ elems(t)", "assert 5 ∈ elems(t)"},
 		{"a segment's element", "assert 4 ∈ elems(t[0:2])", "assert 7 ∈ elems(t[0:2])"}, // t's last is 7, past the segment
-		{"a call's", "io.print_int(low(t) - 1)", "io.print_int(low(array { 9 * n }))"},
-		{"a set's", "k ∈ 0..1 = t[0]", "k ∈ 0..3 = t[1]"},
-		{"an index", "io.print_int(t[2 * n] - 7)", "io.print_int(t[4 * n])"},
+		{"a call's", "io.print_int(low(array { 9 - n }))", "io.print_int(low(array { 9 * n }))"},
+		{"a set's", "k ∈ 1..1 = t[0]", "k ∈ 0..3 = t[1]"},
+		{"an index", "io.print_int(t[3 - n])", "io.print_int(t[4 * n])"},
 		{"a promise", "io.print_int(half(2 * n) - 1)", "io.print_int(half(t[0]))"},
-		{"an invariant", "io.print_int(up(5 * n) - 5)", "io.print_int(up(8 * n))"},
+		{"an invariant", "io.print_int(up(9 - 3 * n))", "io.print_int(up(8 * n))"},
 	}
 	// ONE PROGRAM A TARGET of those that are true, run once, and one of those that are false, each an arm of its own, whose facts are its own, that the count of arguments given it chooses: 6 builds, where a program for each was 66
 	var trues, falses strings.Builder
@@ -63,9 +63,22 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 			t.Errorf("%s, no claim chosen: %q, stopped %v; want it to go on to 7, so that the claim is what stops the others", target, out, stopped)
 		}
 	}
-	for _, c := range cases { // and without the flag, refused
-		if _, err := runOnMayFail(t, prog(c.claim), "go"); err == nil {
+	for _, c := range cases { // and without the flag, refused, each for itself: no other claim of its program is open
+		src, at := prog(c.claim), "main, line 12: "
+		if c.what == "a promise" {
+			at = "half, line 5: "
+		} else {
+			src = strings.Replace(src, "2 * r == n", "2 * r <= n", 1)
+		}
+		if c.what == "an invariant" {
+			at = "up, line 6: "
+		} else {
+			src = strings.Replace(src, "i * i <= 40", "i <= n", 1)
+		}
+		if _, err := runOnMayFail(t, src, "go"); err == nil {
 			t.Errorf("%s is proven, so nothing here is open", c.what)
+		} else if !strings.Contains(err.Error(), at) {
+			t.Errorf("%s: %v, want what is not proven at %q", c.what, err, at)
 		}
 	}
 	for what, c := range map[string][2]string{

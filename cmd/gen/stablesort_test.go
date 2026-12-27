@@ -96,21 +96,21 @@ func TestARadixSortIsProven(t *testing.T) {
 	if _, err := onGo(t, src); err != nil {
 		t.Fatal(err)
 	}
-	for what, put := range map[string][]string{
-		"the first column first": {"fn(x) { x % 10 }, fn(x) { 0 })\n    tens", "fn(x) { x / 100 }, fn(x) { 0 })\n    tens"},
-		"a column forgotten":     {"all = run(tens, fn(x) { x / 100 }, fn(x) { x % 100 })", "all = tens"},
-		"a pocket from the back": {"h[i] == v -> {", "h[n - 1 - i] == v -> {", "b[at] := a[i]", "b[at] := a[n - 1 - i]"},
-		"nine pockets":           {"v > 9 -> b", "v > 8 -> b"},
+	for what, put := range map[string][]string{ // the reason first
+		"the first column first": {"run requires ∀ p ∈ 0..len(a) - 1", "fn(x) { x % 10 }, fn(x) { 0 })\n    tens", "fn(x) { x / 100 }, fn(x) { 0 })\n    tens"},
+		"a column forgotten":     {"sorted, line 95: the body does not establish its `ensure`", "all = run(tens, fn(x) { x / 100 }, fn(x) { x % 100 })", "all = tens"},
+		"a pocket from the back": {"a loop's invariant does not hold at every iteration", "h[i] == v -> {", "h[n - 1 - i] == v -> {", "b[at] := a[i]", "b[at] := a[n - 1 - i]"},
+		"nine pockets":           {"run, line 50: the body does not establish its `ensure`", "v > 9 -> b", "v > 8 -> b"},
 	} {
-		s := src
-		for i := 0; i < len(put); i += 2 {
+		s, why := src, put[0]
+		for i := 1; i < len(put); i += 2 {
 			if !strings.Contains(s, put[i]) {
 				t.Fatalf("%s: %q is not in the program", what, put[i])
 			}
 			s = strings.Replace(s, put[i], put[i+1], 1)
 		}
-		if _, err := onGo(t, s); err == nil {
-			t.Errorf("%s: accepted", what)
+		if _, err := onGo(t, s); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("%s: %v, want %q", what, err, why)
 		}
 	}
 }

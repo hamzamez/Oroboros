@@ -47,7 +47,7 @@ Not run: `cmd/check`, the emission of the corpus, the planted faults of other te
       case wincrypt.CertOpenSystemStoreA(0, "ROOT") { 'none -> (); 'some(s) -> { (e, _) = wincrypt.certificates(s, 0, fn(n, _) { n }); ignore(e); processthreadsapi.ExitProcess(len(a) mod 3) } }
   }
   ```
-  Most programs of `examples/win` end by such a status. The rule is in `endsWell`, `ir/taken.go`. It is a leak at a process's end, and no wrong answer.
+  Most programs of `examples/win` end by such a status. The rule is in `endsWell`, `ir/taken.go`. It is a leak at a process's end, and no wrong answer. **Mended the same day**: a status whose fact holds 0 is an end, and owes what an end owes. Of the 181 programs that end by a status one was refused, `examples/win/timed.oro`, which kept its job where the command does not start.
 - **`CreateProcessA_on` could not answer CreateProcess's own `r`.** The form that carried `(p, bad, r)` out of the room of the list was refused at `CloseHandle`: "gives where that call says it did not succeed". The function now answers `'none` itself. Three smaller programs of the same shape are accepted, so the cause is not found.
 - **A constant among a host call's arguments** needs the function's own declaration in scope, in order (ADR 0141), so the private forms take their constants as parameters.
 

@@ -30,6 +30,7 @@ export fn main() () {
 	}
 	const back = "ignore(winuser.ReleaseDC('none, d))"
 	const why = "GetDC gives is not given up on every path"
+	const maybe = "if n < 3 { os.exit(n mod 3) }; "
 	kept := program("io.print_line(int.decimal(n))")
 	for _, c := range []struct{ what, src, why string }{
 		{"given back", program("io.print_line(int.decimal(n)); " + back), ""},
@@ -37,6 +38,9 @@ export fn main() () {
 		{"stops with a status", program("if n < 3 { os.exit(3) }; " + back), ""},
 		{"kept to the end", kept, why},
 		{"kept where it ends sooner", program("if n < 3 { os.exit(0) }; " + back), why},
+		{"stops with one of several", program("if n < 3 { os.exit(1 + n mod 3) }; " + back), ""},
+		{"stops with what is not 0", program("k = n & 7; if k != 0 { os.exit(k) }; " + back), ""},
+		{"kept where its status may be 0", program(maybe + back), why},
 	} {
 		if _, err := buildOnly(t, c.src, "windows"); (err == nil) != (c.why == "") || c.why != "" && !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v, want %q", c.what, err, c.why)
@@ -50,5 +54,11 @@ export fn main() () {
 	ir.PlantEndOwesNothing = false
 	if err != nil {
 		t.Errorf("with nothing asked at the end: want it built, got %v", err)
+	}
+	ir.PlantRunsStatusStops = true
+	_, err = buildOnly(t, program(maybe+back), "windows")
+	ir.PlantRunsStatusStops = false
+	if err != nil {
+		t.Errorf("PlantRunsStatusStops: want it built, got %v", err)
 	}
 }

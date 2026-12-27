@@ -20,7 +20,7 @@ A windows program's `main` leaves by `ExitProcess(0)`, a call that never returns
 
 ## Decision
 
-**A path that ends the program with status 0 is an end, and owes what a return owes. Any other that never returns is a stop, and owes nothing**: `abandon`, a trap, an exit of another status. It is the same whether the compiler wrote the exit or the program did, `os.exit(0)`.
+**A path that ends the program with status 0 is an end, and owes what a return owes. A status the run decides is an end where its fact holds 0 (2026-12-27; it was read as a stop). Any other that never returns is a stop, and owes nothing**: `abandon`, a trap, an exit of another status. It is the same whether the compiler wrote the exit or the program did, `os.exit(0)`.
 
 ## Why not
 

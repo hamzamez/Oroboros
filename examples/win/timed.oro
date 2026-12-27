@@ -32,7 +32,7 @@ fn rest(line ∈ Array(0..255)) (Nat) {
 fn run(command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
     expect 'some(job) = winbase.CreateJobObjectA_null('none) else "timed: no job"
     (p, ok) = processthreadsapi.CreateProcessA_null(command, 'none, 'none, 1, winbase.CREATE_SUSPENDED, 'none, zero(processthreadsapi.STARTUPINFOA))
-    if ok == 0 { say("timed: not started, error " ++ decimal(errhandlingapi.GetLastError())); 127 } else {
+    if ok == 0 { e = errhandlingapi.GetLastError(); ignore(handleapi.CloseHandle(job)); say("timed: not started, error " ++ decimal(e)); 127 } else {
         expect 'some(process) = p.hProcess else "timed: no process"
         expect 'some(thread) = p.hThread else "timed: no thread"
         ignore(jobapi2.AssignProcessToJobObject(job, process))

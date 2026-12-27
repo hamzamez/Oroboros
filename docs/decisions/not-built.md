@@ -426,7 +426,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **`oro run` builds what `oro gen` refuses** (the book's session, 2026-12-25): an `export fn` that `main` does not call, with a mistake of sorts in its body, since a run compiles what `main` reaches. It is to be said, as a function nothing calls is.
 
-**A computed exit status hides a leak** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)): an exit of status 0 owes what is held and any other is a stop, which owes nothing (ADR 0302); `ExitProcess(n mod 3)` is read as a stop, though n mod 3 may be 0. It is to be asked whether the status can be 0, and refused if so. Of certificates, an owner for a revocation list and a trust list, and whose name a certificate is good for.
+**Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 
 ## 9. Waiting for a program
 

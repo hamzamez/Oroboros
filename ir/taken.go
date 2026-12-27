@@ -1265,9 +1265,26 @@ func (w *goesTo) endsWell(r *Region) bool {
 	if s.Op != OCall || len(s.Args) != 1 {
 		return false
 	}
-	d := w.def[s.Args[0]]
-	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int == 0
+	v := s.Args[0]
+	if d := w.def[v]; d != nil && d.Op == OConst && d.Lit != nil {
+		return d.Lit.Kind == core.KInt && d.Lit.Int == 0
+	}
+	// A STATUS THE RUN DECIDES may be 0, unless its fact says no: `ExitProcess(n mod 3)` was read as a stop, and what was open there was told to nobody
+	if PlantRunsStatusStops || v < 0 || int(v) >= len(w.f.Types) || w.f.Types[v] != "int" && !strings.HasPrefix(w.f.Types[v], "int ") {
+		return false
+	}
+	if w.facts == nil {
+		w.facts = analyse(w.tg, w.f)
+	}
+	if int(v) >= len(w.facts) {
+		return true
+	}
+	x := w.facts[v].v
+	return !x.bot && (x.nlo || x.lo.sign() <= 0) && (x.phi || x.hi.sign() >= 0)
 }
+
+// PlantRunsStatusStops reads an exit whose status is not a constant as a stop, as before (TestAProgramThatEndsHasGivenBack).
+var PlantRunsStatusStops bool
 
 // PlantEndOwesNothing asks nothing of what is held where a program ends by an exit, as before (TestAProgramThatEndsHasGivenBack).
 var PlantEndOwesNothing bool

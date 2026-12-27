@@ -18,6 +18,7 @@ type goesTo struct {
 	flow  map[V][]V // a value to those with memory that may share its own, or hold it
 	asks  map[V][]V // a value to what a call given it answers, unless the call says it is new
 	loops []*Stmt
+	facts []fact // of f, asked where a program ends by a status that is no constant (endsWell)
 }
 
 func whereItGoes(tg *emit.Target, f *Func) *goesTo {

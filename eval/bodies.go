@@ -72,6 +72,16 @@ var Bodies struct{ Staged, Calls, Entries, Opened, Fell tally.N }
 func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
 	var said []string
 	at := time.Now()
+	made := func() []string { // the functions of the program declared
+		var ns []string
+		for n, p := range tg.Prims.All() {
+			if p.Program {
+				ns = append(ns, n)
+			}
+		}
+		return ns
+	}
+	was := made()
 	err := try(attempt{closed: true}, func(s string) { said = append(said, s) })
 	if err == nil {
 		for _, s := range said {
@@ -83,6 +93,11 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 	}
 	trace("closed: falls back after %v: %v", time.Since(at).Round(time.Millisecond), err)
 	ir.ForgetBlocked(tg)
+	for _, n := range made() { // the compile after this one is one that never closed a call
+		if !slices.Contains(was, n) {
+			tg.DeletePrim(n)
+		}
+	}
 	Bodies.Fell.Inc()
 	return false
 }
@@ -330,7 +345,7 @@ func (c *closing) tell(e *ev, r *ir.Region) {
 // closedCall is a call of a definition as a call: false where its body is to be staged here.
 func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 	c := e.prog.closing
-	if c == nil || f.env != nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || e.inRun || e.byCode != nil || len(e.locks) > 0 || core.IsLifted(f.def) || e.entryOf == "" {
+	if c == nil || f.env != nil || e.logic != nil || e.cur.closed || e.given_ || e.valued || e.inRun || len(e.locks) > 0 || core.IsLifted(f.def) || e.entryOf == "" {
 		return nil, false
 	}
 	if sig := e.p.Sigs[f.def]; sig != nil {

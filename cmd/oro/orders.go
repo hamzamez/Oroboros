@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,24 +45,27 @@ func tried(f *flags, o build.Options, words []string) error {
 	if err := build.Run(o); err != nil {
 		return err
 	}
-	var typed []byte // each run reads the same
+	typed := newTape(bytes.NewReader(nil)) // each run reads the same
 	if st, err := os.Stdin.Stat(); err == nil && st.Mode()&os.ModeCharDevice == 0 {
-		if typed, err = io.ReadAll(os.Stdin); err != nil {
-			return err
-		}
+		typed = newTape(os.Stdin)
 	}
 	run := func(out string, seed int) (answer, error) {
 		argv := f.argv(out)
 		p := exec.Command(argv[0], append(argv[1:], words[1:]...)...)
 		var said bytes.Buffer
-		p.Stdin, p.Stdout = bytes.NewReader(typed), &said
+		p.Stdout = &said
 		p.Env = append(os.Environ(), "ORO_ORDER="+strconv.Itoa(seed))
 		p.WaitDelay = time.Second
+		in, err := p.StdinPipe()
+		if err != nil {
+			return answer{}, err
+		}
 		if err := p.Start(); err != nil {
 			return answer{}, err
 		}
+		go typed.play(in) // which waits for what is typed, and nobody for it: a program that has ended took what it wanted
 		late := time.AfterFunc(runLimit, func() { p.Process.Kill() })
-		err := p.Wait()
+		err = p.Wait()
 		if !late.Stop() {
 			return answer{late: true}, nil
 		}

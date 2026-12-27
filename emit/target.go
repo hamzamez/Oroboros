@@ -4826,7 +4826,7 @@ func (tg *Target) HandsOut(ty string) bool {
 	out := map[string]bool{}
 	for _, p := range tg.Prims.All() {
 		box := false
-		if p.Kind == "stmt" { // its value is what it was given, not one got out
+		if p.Kind == "stmt" || p.Program && !PlantProgramsHandsOut { // its value is what it was given, not one got out; and what a function of the program answers it got of the host's by a call of its own
 			continue
 		}
 		for _, r := range append([]string{p.Result}, p.Results...) {
@@ -4844,6 +4844,9 @@ func (tg *Target) HandsOut(ty string) bool {
 	tg.Cache().Store(handsKey{}, out)
 	return out[ty]
 }
+
+// PlantProgramsHandsOut reads a function of the program as a host's (TestABodyIsNoCallOfTheHosts).
+var PlantProgramsHandsOut bool
 
 // SharedSet is the values the right to use which may be duplicated and is the same in every process (ADR 0267 item 2): the language's values, and a host's type
 // where `axiom T ⊆ Shared` says it, on the host's own sentence (TestEverySharedTypeIsItsHostsSentence).

@@ -67,36 +67,65 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 	}()
 	err = ran(checked, note, func(run map[string]bool) error {
-		if CloseCalls && !checked && len(run) == 0 {
-			if closedly(tg, note, func(how attempt, note func(string)) error {
-				us, err = compile(tg, r, prefix, checked, note, how, run, nil)
-				return err
-			}) {
-				return nil
+		return attempts(tg, checked, note, run, func(how attempt, note func(string)) error {
+			vs, err := compile(tg, r, prefix, checked, note, how, run, nil)
+			if err == nil {
+				us = vs
 			}
-		}
-		us, err = compile(tg, r, prefix, checked, note, attempt{general: true}, run, nil)
-		var o *ir.OpenClaims
-		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
-			ir.ForgetBlocked(tg)
-			us, err = compile(tg, r, prefix, checked, note, attempt{}, run, nil)
-		}
-		if mayStandAlone(err) {
-			ir.ForgetBlocked(tg)
-			if vs, no := compile(tg, r, prefix, checked, note, attempt{alone: true}, run, nil); no == nil { // refused again, the first refusal is the program's
-				us, err = vs, nil
-			}
-		}
-		if err != nil && byBlocks(tg) {
-			ir.ForgetBlocked(tg)
-		}
-		return err
+			return err
+		})
 	})
 	return us, err
 }
 
 // attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).
-type attempt struct{ general, alone, closed bool }
+// probe has an entry of closeFrom statements or more left for the closed one.
+type attempt struct{ general, alone, closed, probe bool }
+
+// attempts compiles a program by try, the ways in their order.
+//
+// A LARGE PROGRAM HAS EACH DEFINITION'S BODY ONCE (closedly) and a small one all of them at their calls, where what a call gives is known: which is said by the entry staged, so a small program is asked nothing it was not before.
+func attempts(tg *emit.Target, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
+	first := attempt{general: true}
+	closes := !checked && len(open) == 0 && CloseFrom > 0
+	if closes && CloseFrom == 1 {
+		if closedly(tg, note, try) {
+			return nil
+		}
+		closes = false
+	}
+	var err error
+	if first.probe = closes; closes {
+		var said []string
+		if err = try(first, func(s string) { said = append(said, s) }); errors.Is(err, errLarge) {
+			if first.probe = false; closedly(tg, note, try) {
+				return nil
+			}
+			err = try(first, note)
+		} else if note != nil {
+			for _, s := range said {
+				note(s)
+			}
+		}
+	} else {
+		err = try(first, note)
+	}
+	var o *ir.OpenClaims
+	if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
+		ir.ForgetBlocked(tg)
+		err = try(attempt{}, note)
+	}
+	if mayStandAlone(err) {
+		ir.ForgetBlocked(tg)
+		if try(attempt{alone: true}, note) == nil { // refused again, the first refusal is the program's
+			err = nil
+		}
+	}
+	if err != nil && byBlocks(tg) {
+		ir.ForgetBlocked(tg)
+	}
+	return err
+}
 
 // A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
 // binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
@@ -201,7 +230,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
-	p.general, p.alone = p.general && how.general, how.alone
+	p.general, p.alone, p.probe = p.general && how.general, how.alone, how.probe
 	p.untold = p.untoldWith(how.general, checked) && all == nil || how.closed // a refusal of it is said by the attempt after
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
@@ -405,7 +434,9 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 		p.counters[q] = [2]int{p.slots, p.cbs}
 		f, sig, err := p.Entry(q, qn[1])
 		if err != nil {
-			p.record = false
+			if p.record = false; errors.Is(err, errLarge) {
+				return nil, err
+			}
 			return nil, nil
 		}
 		// ITS CALLS' FACTS, read off a copy whose marks carry them (entry's); the entry itself decided as it is compiled

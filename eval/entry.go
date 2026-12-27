@@ -1,7 +1,6 @@
 package eval
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"math/big"
@@ -58,6 +57,7 @@ type Program struct {
 	untold     bool            // its refusal is told to nobody (untoldWith)
 	alone      bool            // each definition is asked whether it stands by itself, one called once too (attempt)
 	general    bool            // a block's integer arguments are values (general)
+	probe      bool            // an entry of CloseFrom statements is left for the closed attempt (attempts)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
 	normal     bool            // a normal form (ADR 0212): staged and read back, nothing decided or represented
@@ -594,6 +594,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	}
 	e.b.Process = slices.Contains(p.started, name)
 	tail := func(r *ir.Region) (*ir.Func, error) { return p.finished(e, irName, params, r) }
+	if n, _ := ir.SizeOf(body.Region); p.probe && n >= CloseFrom {
+		return nil, nil, false, errLarge
+	}
 	if p.closing != nil {
 		f, err = p.closed(rootBody(name, irName, e, body, params), tail)
 	} else {
@@ -835,29 +838,14 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	var beside []*ir.Func
 	var leg *ir.Legality
 	var entry string
-	err := ran(checked, note, func(open map[string]bool) (err error) {
-		if CloseCalls && !checked && len(open) == 0 && closedly(tg, note, func(how attempt, note func(string)) (err error) {
-			f, beside, leg, entry, err = run(tg, r, checked, note, how, open)
-			return err
-		}) {
-			return nil
-		}
-		f, beside, leg, entry, err = run(tg, r, checked, note, attempt{general: true}, open)
-		var o *ir.OpenClaims
-		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
-			ir.ForgetBlocked(tg)
-			f, beside, leg, entry, err = run(tg, r, checked, note, attempt{}, open)
-		}
-		if mayStandAlone(err) {
-			ir.ForgetBlocked(tg)
-			if g, others, l, e, no := run(tg, r, checked, note, attempt{alone: true}, open); no == nil {
-				f, beside, leg, entry, err = g, others, l, e, nil
+	err := ran(checked, note, func(open map[string]bool) error {
+		return attempts(tg, checked, note, open, func(how attempt, note func(string)) error {
+			g, others, l, e, err := run(tg, r, checked, note, how, open)
+			if err == nil {
+				f, beside, leg, entry = g, others, l, e
 			}
-		}
-		if err != nil && byBlocks(tg) {
-			ir.ForgetBlocked(tg)
-		}
-		return err
+			return err
+		})
 	})
 	// the IR's name for the entry, `oro-main`, is the program's `main` in what it says (its claims, decided there)
 	err = renamed(err, "oro-main", "main")
@@ -901,7 +889,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		p.led = newLedger(p)
 	}
 	p.env, p.prefix = env, "oro"
-	p.general, p.alone = p.general && how.general, how.alone
+	p.general, p.alone, p.probe = p.general && how.general, how.alone, how.probe
 	p.untold = p.untoldWith(how.general, checked) || how.closed
 	if entry == "" {
 		var sigs []*core.Sig

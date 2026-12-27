@@ -15,10 +15,10 @@ import (
 // closing has the calls of small programs closed too, until t ends. It sets what is the process's, so a test that says it stands beside no other.
 func closing(t *testing.T) {
 	t.Helper()
-	was, read := eval.CloseCalls, ir.ZeroRead
-	eval.CloseCalls, ir.ZeroRead = true, true
+	was, read := eval.CloseFrom, ir.ZeroRead
+	eval.CloseFrom, ir.ZeroRead = 1, true
 	t.Setenv("ORO_CLOSED", "1") // of the compiler run as a program
-	t.Cleanup(func() { eval.CloseCalls, ir.ZeroRead = was, read })
+	t.Cleanup(func() { eval.CloseFrom, ir.ZeroRead = was, read })
 }
 
 // digits is called at three texts none of which is known while compiling, and 47 is in its body alone.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -125,9 +126,13 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 func (p *Program) closed(root *body, tail func(r *ir.Region) (*ir.Func, error)) (*ir.Func, error) {
 	c := p.closing
 	c.root, c.tail = root, tail
-	if len(c.order) > 0 {
-		whole, apart, called, once := c.sizes()
+	if whole, apart, called, once := c.sizes(); len(c.order) > 0 {
 		trace("closed: size: %d whole, %d apart, %d bodies of which %d called once", whole, apart, called, once)
+		if CloseFrom > 1 && apart*20 > whole*littleApart && whole >= CloseFrom {
+			return nil, errLittleApart
+		}
+	} else if CloseFrom > 1 && whole >= CloseFrom {
+		return nil, errLittleApart
 	}
 	// A CRASH IN A PROCESS ENDS THE PROCESS and not the program (spec/processes.md), and the end is a jump in the process's own text: a body that may crash stands at its calls there
 	if (root.e.b.Process || ir.OfAProcess(p.Target, &ir.Func{Body: root.region.Region})) && !PlantCrashInABody {
@@ -946,10 +951,25 @@ func (p *Program) bodyName(def string) string {
 	return n
 }
 
-// CloseCalls is whether a program's calls are closed: ORO_CLOSED, while it is built.
-var CloseCalls = os.Getenv("ORO_CLOSED") != ""
+// CloseFrom is how many statements an entry has, with every call its body, for each definition's body to be compiled once: 1 of every program, 0 of none. ORO_CLOSED says another.
+//
+// Over the 465 examples on Go (2026-12-27) the 41 of 300 statements or more took 0.94 of the time compiled so, and the small ones 1.03.
+var CloseFrom = closeFrom(os.Getenv("ORO_CLOSED"))
 
-func init() { ir.ZeroRead = CloseCalls }
+func init() { ir.ZeroRead = CloseFrom > 0 } // until every compile reads it so
+
+func closeFrom(s string) int {
+	if n, err := strconv.Atoi(s); err == nil {
+		return n
+	}
+	return 0
+}
+
+// littleApart is of 20 the part of a program's statements which the bodies apart have, over which each body once saves too little of the proving for what is hidden in a call.
+const littleApart = 17
+
+var errLarge = errors.New("its definitions' bodies are to be compiled once each")
+var errLittleApart = errors.New("its definitions' bodies are called once, most of them")
 
 // infer finds what each body is given and answers, the entry staged as root over params: the kinds first, then the sets.
 func (p *Program) infer() error {

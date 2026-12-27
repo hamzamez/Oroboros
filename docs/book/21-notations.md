@@ -856,19 +856,18 @@ each need a backslash inside a string. In a `text #{ … }#` block they are just
 ## 21.9 A block that uses the program's names
 
 A greeting is a text with holes in it, and what goes in the holes is the program's. Every notation
-so far reads its block and answers a value, and has never heard of the program around it. One word
-more in its header lets it ask:
+so far reads its block and answers a value, and has never heard of the program around it. One
+parameter more lets it ask:
 
 <!-- file docs/book/code/notation/say.oro -->
 ```oro
 use io
 
-pub notation say(w ∈ String) with joined { utf8_encode(w) }
-
 // the text b[a..z - 1]
 fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
 
-fn joined(b, of) {
+pub notation say(w ∈ String, of) {
+    b = utf8_encode(w)
     loop i = 0, a = 0, s = "" {
         i >= len(b) -> s ++ part(b, a, i)
         b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))   // {
@@ -891,20 +890,20 @@ Ada is 36 this year
 Zoé is 6 this year
 ```
 
-**`with joined` names the notation's meaning**, a function of its module. `say` reads the text, as
-any notation does, while the program is compiled. Then `joined` is given two things: what `say`
-answered, and `of`. **`of(a, i)` is what the program calls the thing written at bytes `a` to
-`i - 1` of the text.** In `greet` the first hole is `name`, greet's parameter, and the second is a
-whole expression, `decimal(2026 - born)`. The compiler reads it, by the language's own rules, as if
-it stood where the block stands.
+**`of` is the program's side of the block.** The text is `w`, as in any notation, and **`of(a, i)`
+is what the program calls the thing written at bytes `a` to `i - 1` of the text.** In `greet` the
+first hole is `name`, greet's parameter, and the second is a whole expression,
+`decimal(2026 - born)`. The compiler reads it, by the language's own rules, as if it stood where the
+block stands. `of` is an ordinary parameter, the last one, with no set, and may have any name.
 
-The loop goes over the notation's text, and so it is run while compiling, `s` and all. `s` holds
+Whatever depends on the text alone is still worked out while the program is compiled: `b`, and each
+`part`. The loop goes over the text, and so it is run then too, `s` and all. `s` holds
 `name`, which nobody knows yet, but how often the loop goes round and which hole it asks for next
 is told by the text alone. What is left of it in the program is the texts put together. If a guard
 asked about `s`, the loop would have to wait for the program to run, there would be no holes left
 to ask for, and it is refused.
 
-**The names are those of the place where the block stands.** `joined` has an `a`, a `b` and an `s`
+**The names are those of the place where the block stands.** `say` has an `a`, a `b` and an `s`
 of its own, and a program whose variables are called `a`, `b` and `s` may write them in its holes:
 the two never meet. And a name that is nothing there is refused at its line and column:
 
@@ -912,12 +911,11 @@ the two never meet. And a name that is nothing there is refused at its line and 
 ```oro
 use io
 
-pub notation say(w ∈ String) with joined { utf8_encode(w) }
-
 // the text b[a..z - 1]
 fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
 
-fn joined(b, of) {
+pub notation say(w ∈ String, of) {
+    b = utf8_encode(w)
     loop i = 0, a = 0, s = "" {
         i >= len(b) -> s ++ part(b, a, i)
         b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))   // {
@@ -936,7 +934,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-say.oro -->
 ```
-oro: greet, line 17: the notation's text is refused at line 17, column 65, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
+oro: greet, line 16: the notation's text is refused at line 16, column 65, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 The library has a larger one. In `next/formula`, `formula { 1/2 * g * t^2 }` is arithmetic over
@@ -989,8 +987,8 @@ with it is said where it stands.
 - **A notation that answers a `Result` refuses a wrong text**: `'err((at, why))` is reported at the
   line and column of the program's file. A right text is just its answer.
 - **`text { … }`** is a string exactly as written, for paths, patterns and anything with quotes.
-- **`pub notation k(…) with v { … }`** lets the block hold the program's expressions: `v` is given
-  what the notation answered and `of`, and `of(a, e)` is what the program calls bytes `a` to `e - 1`.
+- **`pub notation k(w ∈ String, of) { … }`** lets the block hold the program's expressions:
+  `of(a, e)` is what the program calls bytes `a` to `e - 1` of the text.
 - **`peg { … }`** is a grammar: `rule`, `token` and `skip`, with `/`, `*`, `+`, `?`, `!`, `&`.
   `grammar.parse(g, bytes)` answers whether the text fits and the events of its rules, which a
   loop folds into whatever the program wants.
@@ -1014,7 +1012,7 @@ Not built, each waiting for a program that needs it:
 The decisions behind the chapter, each with what was rejected: a notation is a keyword applied to
 a block of text while compiling
 ([ADR 0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md));
-its text may hold the program's expressions, and its meaning is a function of their values
+its text may hold the program's expressions, and it is one function of the text and of them
 ([0304](../decisions/0304-a-notations-text-may-hold-the-programs-expressions.md));
 its name is its module's, and short only where a file asks
 ([0258](../decisions/0258-a-notations-name-is-its-modules.md));

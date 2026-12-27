@@ -157,6 +157,8 @@ type Prim struct {
 	Holding map[int]int
 	// OutNew are the results a C call leaves in a cell, `&q`, that are said to be new, `ensure q ↦ _` or `ensure q ↦ x`: each cell's argument, and what it holds.
 	OutNew map[int][]string
+	// Parts are what is said of a part of a C struct it answers or is given, `ensure t.l ↦ _` and `where t.l ↦ _` (parts.go).
+	Parts []StructPart
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what
 	// GlobalLock gave, GlobalUnlock takes (ir/taken.go).
 	Takes map[int]bool
@@ -852,6 +854,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 		return wrap(err)
 	}
 	if err := tg.givenOuts(); err != nil {
+		return wrap(err)
+	}
+	if err := tg.partSteps(); err != nil {
 		return wrap(err)
 	}
 	if err := tg.checkHolding(); err != nil {
@@ -3085,8 +3090,8 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 	// A C POINTER TYPE IS THE TRIPLE'S POINTER (ADR 0146 item 3): a host type
 	// realized as `T*`, a handle kind `HWND__*` or HANDLE's `void*`, crosses a
 	// C call as `ptr` does.
-	if h, ok := tg.Types[set]; ok && strings.HasSuffix(strings.TrimSpace(h), "*") {
-		return "ptr", "", false, true
+	if ll := tg.KindRep(set); ll != "" { // and a number that names a thing, as it is (ADR 0305 item 4)
+		return ll, "", false, true
 	}
 	// AN OUT-PARAMETER IS A CELL (ADR 0048, 0112): T* for a C integer T, the
 	// address of the slot the printer allocates.
@@ -3095,7 +3100,7 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 			return "ptr", "", false, true
 		}
 		// a handle's, HANDLE*: one word the host writes, as an integer is; a text's or a table's is an address the program would not know the bytes of
-		if h, ok := tg.Types[core.CellElem(set)]; ok && strings.HasSuffix(strings.TrimSpace(h), "*") {
+		if tg.KindRep(core.CellElem(set)) == "ptr" {
 			return "ptr", "", false, true
 		}
 		// A STRUCT'S CELL is the address of its region (llvm.md §6b).
@@ -5965,10 +5970,23 @@ var PlantFamilyUntyped bool
 // HandleKind reports a host type that is a C pointer type, `HWND__*` or
 // HANDLE's `void*` (ADR 0146): its values are names the host gives, and their
 // one operation is equality within the kind.
-func (tg *Target) HandleKind(ty string) bool {
+func (tg *Target) HandleKind(ty string) bool { return tg.KindRep(ty) != "" }
+
+// KindRep is what holds a kind's values at C and in a register alike: a pointer, or the number of C's that names the thing, a texture's `i32` (ADR 0305 item 4); "" for a set that is no kind.
+func (tg *Target) KindRep(ty string) string {
 	h, ok := tg.Types[ty]
-	return ok && strings.HasSuffix(strings.TrimSpace(h), "*")
+	switch h = strings.TrimSpace(h); {
+	case !ok || ty == "int" || ty == core.U64Type:
+	case strings.HasSuffix(h, "*"):
+		return "ptr"
+	case (h == "i8" || h == "i16" || h == "i32" || h == "i64") && !PlantNumberNoKind:
+		return h
+	}
+	return ""
 }
+
+// PlantNumberNoKind takes a kind that a number of C's names for no kind (TestANumberNamesAThing).
+var PlantNumberNoKind bool
 
 // PlantMadeSetNoHosts reads a set a constructor makes as no host set (TestAModulesOwnConstructorIsBare).
 var PlantMadeSetNoHosts bool
@@ -6063,7 +6081,7 @@ func (tg *Target) handleEqualities() {
 		}
 		// AND AN OPTION OF ITS KIND (ADR 0146, 0164), NULL its none: a kind no struct
 		// declares an Option of is one a program's own state may hold (ADR 0201)
-		if !PlantKindNoOption {
+		if !PlantKindNoOption && tg.KindRep(ty) == "ptr" { // 0 may be a number's own
 			tg.optionLeafPrims([]string{"option(" + ty + ")"})
 		}
 		n := HandleEq(ty)

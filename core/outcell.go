@@ -113,6 +113,24 @@ func Given(t *Term) (x, holds string, ok bool) {
 	return t.Kids[1].Name, holds, true
 }
 
+// GivenPart reads such a claim of a part of a struct, `t.id ↦ _`: the struct's name, the part's path, and what it holds.
+func GivenPart(t *Term) (x string, path []string, holds string, ok bool) {
+	if _, holds, ok = Given(t); !ok {
+		return "", nil, "", false
+	}
+	of := t.Kids[1]
+	if x, l, dotted := strings.Cut(of.Name, "."); of.Kind == KName && dotted { // a parameter's name has no dot
+		return x, strings.Split(l, "."), holds, true
+	}
+	for of.Kind == KApp && len(of.Kids) == 3 && of.Kids[0].Kind == KName && of.Kids[0].Name == GetName {
+		path, of = append([]string{of.Kids[1].Str}, path...), of.Kids[2]
+	}
+	if of.Kind != KName || len(path) == 0 {
+		return "", nil, "", false
+	}
+	return of.Name, path, holds, true
+}
+
 // FixedLen is the set an inline array's length is claimed in, {n} (ADR 0136
 // item 3), and fixedLen reads it back.
 func FixedLen(n int64) string { return fmt.Sprintf("int %d %d", n, n) }

@@ -236,7 +236,11 @@ func (tg *Target) retract(q string) error {
 		}
 		for _, e := range sh.niches() {
 			n := "#niche:" + strings.ReplaceAll(q, ".", ":") + ":" + strings.ReplaceAll(e, ".", ":")
-			tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Names: []string{"h"}, Result: "bool", Kind: "expr", Form: t.Form, Pure: true})
+			form := t.Form
+			if rep := tg.KindRep(e); rep != "" && rep != "ptr" { // the number itself, of its own width
+				form = "icmp eq %1, " + map[bool]string{true: "0", false: "-1"}[test == "llvm.is-null"]
+			}
+			tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Names: []string{"h"}, Result: "bool", Kind: "expr", Form: form, Pure: true})
 			tg.Names = append(tg.Names, n)
 			sh.declNiche(n)
 		}

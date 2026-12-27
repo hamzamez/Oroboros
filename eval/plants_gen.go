@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 389 planted faults, registered so that a memo can key on the active ones.
+// 392 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -48,6 +48,7 @@ func init() {
 		"PlantBigNoKind":                &PlantBigNoKind,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
 		"PlantBinderSetUnbound":         &PlantBinderSetUnbound,
+		"PlantBlockByNoParts":           &PlantBlockByNoParts,
 		"PlantBlockKeptByText":          &PlantBlockKeptByText,
 		"PlantBlockReadAgain":           &PlantBlockReadAgain,
 		"PlantBodyProvenEachCall":       &PlantBodyProvenEachCall,
@@ -257,6 +258,7 @@ func init() {
 		"PlantPartOfPartNested":         &PlantPartOfPartNested,
 		"PlantPartUnowed":               &PlantPartUnowed,
 		"PlantPartsByCount":             &PlantPartsByCount,
+		"PlantPartsNotTaken":            &PlantPartsNotTaken,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPatternShapeUnsaid":       &PlantPatternShapeUnsaid,
 		"PlantPayloadEverywhere":        &PlantPayloadEverywhere,
@@ -364,6 +366,7 @@ func init() {
 		"PlantTargetClaimEach":          &PlantTargetClaimEach,
 		"PlantTextJoinedAsBytes":        &PlantTextJoinedAsBytes,
 		"PlantTextLoopIsCode":           &PlantTextLoopIsCode,
+		"PlantTextStaged":               &PlantTextStaged,
 		"PlantTextsUncompared":          &PlantTextsUncompared,
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,

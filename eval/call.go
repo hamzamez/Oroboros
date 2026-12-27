@@ -225,7 +225,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	for _, r := range refs {
 		if rec := structs[r.at]; rec != "" {
 			at := r.at
-			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }))
+			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, nil))
 			continue
 		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
@@ -234,7 +234,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	for k, o := range outs {
 		if outRecs[k] != "" {
 			at := outAt[k]
-			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }))
+			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false)))
 			continue
 		}
 		// WHAT A HOST WRITES IS OF THE SET THE CELL IS OF, known as its answer is: a time.Time out of json.Unmarshal went to a function of another host's type, and
@@ -556,6 +556,7 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	if len(e.locks) > 0 && e.tg.IsBottom(name) {
 		e.crash()
 	}
+	whole := as
 	as = e.inStructs(name, as)
 	c := &applied{name: name, p: p}
 	if e.tg.Orders != nil && !p.Pure && p.Kind != emit.ProcessKind {
@@ -590,6 +591,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	}
 	for _, f := range c.after {
 		f()
+	}
+	if len(p.Parts) > 0 && !e.cur.closed && !PlantPartsNotTaken {
+		e.partsTaken(name, p, whole)
 	}
 	e.handing = c.handing // marked by the caller once the call's answer and `ensure` are read
 	if e.tg.IsBottom(name) {

@@ -23,6 +23,13 @@ func takeTaken(p *Prim, path string) error {
 	}
 	var rest []*core.Term
 	for _, c := range conjuncts(p.Where) {
+		if x, at, _, ok := core.GivenPart(c); ok {
+			if p.Pure {
+				return fmt.Errorf("%s: %s is pure and takes %s.%s ↦ _: taking is an effect (ADR 0261)", path, core.ShowName(p.Name), core.Spell(x), strings.Join(at, "."))
+			}
+			p.Parts = append(p.Parts, StructPart{Of: x, Path: at, Takes: true})
+			continue
+		}
 		x, _, given := core.Given(c)
 		if !given {
 			rest = append(rest, c)

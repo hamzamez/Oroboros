@@ -43,19 +43,15 @@ A_NAME = 19
 A_NUMBER = 21
 A_POWER = 23
 
-pub notation formula(w ∈ String) with value {
+// The closes of the text are the formula in postfix, and s is what its parts read so far come to, the last one s(0)
+pub notation formula(w ∈ String, of) {
     src = utf8_encode(w)
     (ok, ne, ev) = grammar.parse(FORMULA, src)
-    if ok == 1 { result.'ok(record { ne : ne, ev : array { ev[i] : i ∈ 0..2 * ne - 1 }, src : src }) } else { result.'err(grammar.fault(FORMULA, src)) }
-}
-
-// the formula f read, `of(a, e)` being what the program calls what stands at a..e - 1. s is what its parts read so far come to, the last one s(0): the closes are the formula in postfix
-fn value(f, of) {
     s = loop i = 0, a = 0, s = fn(k) { units.number(0) } {
-        i >= f.ne -> s
+        i >= ne -> s
         else -> {
-            x = f.ev[2 * i]
-            e = f.ev[2 * i + 1]
+            x = ev[2 * i]
+            e = ev[2 * i + 1]
             case {
                 x == PLUS -> again(i + 1, e, fn(k) { if k == 0 { units.plus(s(1), s(0)) } else { s(k + 1) } })
                 x == MINUS -> again(i + 1, e, fn(k) { if k == 0 { units.minus(s(1), s(0)) } else { s(k + 1) } })
@@ -64,12 +60,12 @@ fn value(f, of) {
                 x == NEGATIVE -> again(i + 1, e, fn(k) { if k == 0 { units.times(units.number(-1), s(0)) } else { s(k) } })
                 x == A_NAME -> again(i + 1, e, fn(k) { if k == 0 { of(a, e) } else { s(k - 1) } })
                 x == A_NUMBER -> again(i + 1, e, fn(k) { if k == 0 { units.number(of(a, e)) } else { s(k - 1) } })
-                x == A_POWER -> { n = if f.src[a] == 45 { 48 - f.src[a + 1] } else { f.src[a] - 48 }; again(i + 1, e, fn(k) { if k == 0 { units.power(s(0), n) } else { s(k) } }) }
+                x == A_POWER -> { n = if src[a] == 45 { 48 - src[a + 1] } else { src[a] - 48 }; again(i + 1, e, fn(k) { if k == 0 { units.power(s(0), n) } else { s(k) } }) }
                 else -> again(i + 1, e, s)
             }
         }
     }
-    s(0)
+    if ok == 1 { result.'ok(s(0)) } else { result.'err(grammar.fault(FORMULA, src)) }
 }
 
 UNIT = grammar.peg {
@@ -108,7 +104,7 @@ fn named(b, a, e) {
     }
 }
 
-pub notation unit(w ∈ String) with amount {
+pub notation unit(w ∈ String) {
     b = utf8_encode(w)
     (ok, ne, ev) = grammar.parse(UNIT, b)
     if ok != 1 { result.'err(grammar.fault(UNIT, b)) } else {
@@ -134,7 +130,6 @@ pub notation unit(w ∈ String) with amount {
                 }
             }
         }
-        if no >= 0 { result.'err((no, "no unit has this name")) } else { result.'ok(record { n : n, d : d, m : m, kg : kg, s : s }) }
+        if no >= 0 { result.'err((no, "no unit has this name")) } else { result.'ok(units.of(n ÷ d, m, kg, s)) }
     }
 }
-fn amount(u, of) { units.of(u.n ÷ u.d, u.m, u.kg, u.s) }

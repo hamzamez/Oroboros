@@ -417,6 +417,7 @@ triple (ADR 0126).
 | `ptr` | a pointer, `ptr`: only a target's own definitions have one (below) | as it is | as it is |
 | `Option(ptr)`, a pointer that may be NULL (ADR 0084 item 9) | a pointer, `ptr` | none ↦ `null`, and a program has no some | — |
 | a host type `host "T*"`, a handle kind (ADR 0146) | `T*`, `ptr` | as it is | as it is |
+| a host type `host "i32"`, or `i8`, `i16`, `i64`: a number of C's that names a thing (ADR 0305) | the integer, `iw` | as it is, held at that width | as it is |
 | `Option(K)`, K a handle kind (ADR 0146) | K, `ptr` | some(h) ↦ h, none ↦ `null` | the declaration's `niche` ↦ none, h ↦ some(h) |
 | `String`, `where nulfree(a)` | `const char *`, `ptr` | its bytes, s + 8 (§4) | — |
 | ∅, or `host stmt` | `void` | — | — |

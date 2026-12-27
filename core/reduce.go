@@ -2037,7 +2037,15 @@ func (e *Env) pureTerm(t *Term, seen map[string]bool) bool {
 		// A NOTATION'S APPLICATION IS A VALUE (ADR 0251): it is computed while compiling, by a run that refuses every host call,
 		// so unfolding it repeats no effect
 		if op.Kind == KName && op.Name == NotationName {
-			return true
+			// but what its text writes of the program is run with it (ADR 0304)
+			if call := t.Args()[len(t.Args())-1]; call.Kind == KApp && len(call.Kids) > 0 {
+				if of := call.Kids[len(call.Kids)-1]; of.Kind == KFn && IsWritten(of.Body()) {
+					t, op = call, call.Op()
+				}
+			}
+			if op.Name == NotationName {
+				return true
+			}
 		}
 		// A SLOT'S READ AND WRITE are effects in program order (core/slot.go)
 		if op.Kind == KName && (op.Name == SGetName || op.Name == SSetName || op.Name == DerefPName || op.Name == SetRefName) {

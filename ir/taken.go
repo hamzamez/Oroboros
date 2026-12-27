@@ -873,7 +873,9 @@ func (t *takenCtx) kept(h lockState) error {
 func (t *takenCtx) takers() string {
 	var out []string
 	for _, n := range t.tg.TakenBy(t.kind) {
-		out = append(out, core.ShowName(n))
+		if n := core.ShowName(emit.CallOf(n)); !slices.Contains(out, n) {
+			out = append(out, n)
+		}
 	}
 	return strings.Join(out, " or ")
 }
@@ -999,6 +1001,13 @@ func (t *takenCtx) step(h lockState) error {
 				}
 				return fmt.Errorf("%s%s is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
 					what, t.by, callText(s), core.Spell(paramName(p, i)))
+			}
+			if d := t.w.def[a]; d != nil && d.Op == OCellRef && !PlantTakenWhenKept {
+				for j, x := range d.Args {
+					if h.is[x] && t.tg.KeepsPart(p, i, j) {
+						return fmt.Errorf("%s is given to %s in a struct, which may keep it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0305)", t.by, callText(s), core.Spell(paramName(p, i)))
+					}
+				}
 			}
 		}
 		t.makes(s, h, &next)

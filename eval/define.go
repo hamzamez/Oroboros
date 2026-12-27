@@ -706,10 +706,15 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 			rest = append(rest, c)
 			continue
 		}
+		var path []string // of a part of a record it answers, `t.id ↦ _` (ADR 0305)
+		if y, at, _, part := core.GivenPart(c); part {
+			x, path = y, at
+		}
 		shown := x
 		if s, ok := sig.Said[x]; ok {
 			shown = s
 		}
+		shown = strings.Join(append([]string{shown}, path...), ".")
 		var of, others, held []ir.V
 		mode, holder := ir.GivesNew, -1
 		if holds != "" {
@@ -745,6 +750,12 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 			}
 			if !ok {
 				e.refuse("%s claims %s ↦ _, and %s is no result of its: a call gives the memory of its result, `r ↦ _`, or a parameter's back, `x' ↦ _` (ADR 0261)", core.ShowName(name), shown, shown)
+			}
+			for _, l := range path {
+				if w, is := e.read(v).(rec); !is || !slices.Contains(w.labels, l) {
+					e.refuse("%s claims %s ↦ _, and what it answers has no part of that name (ADR 0305)", core.ShowName(name), shown)
+				}
+				v = e.get(v, l)
 			}
 			of = e.memory(v)
 			for i, a := range as {

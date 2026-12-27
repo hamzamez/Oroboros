@@ -7,16 +7,26 @@ import (
 	"strings"
 )
 
-// WHAT A NOTATION'S TEXT WRITES OF THE PROGRAM (ADR 0304). A notation with a meaning, `pub notation formula(w ∈ String) with value { … }`, reads its text as any other, and `formula { l * w }` is
+// WHAT A NOTATION'S TEXT WRITES OF THE PROGRAM (ADR 0304). A notation may take, after its text, what gives the program's expressions, `pub notation formula(w ∈ String, of) { … }`, and `formula { l * w }` is
 //
-//	value(⟨the text's value⟩, fn(a, e) { ⟨the expression written at a..e - 1, in the block's scope⟩ })
+//	formula("l * w", fn(a, e) { ⟨the expression written at a..e - 1, in the block's scope⟩ })
 //
-// a call of a function given a function. Which parts are expressions is known when the text has been read, by its notation while compiling; the scope is known where the block stands, before. So the block
+// a call of a function given a function. Which parts are expressions is known when the text has been read, by the notation while compiling; the scope is known where the block stands, before. So the block
 // holds every name its text writes beside what that name is there, those that are nothing there left out by the resolution, and the evaluator reads a part when it is asked for it and closes it over them. The
 // names are the text's own and the substitution a λ's application, so none is captured.
 
-// MeaningMark is after a notation's name in the name of its meaning, `formula#with`, a definition that is the function its header names.
-const MeaningMark = "#with"
+// AsksMark is after the name of a notation that takes them, among those a file may write.
+const AsksMark = "#of"
+
+// asksOf is whether a notation's header takes them: a last parameter with no set, after the text, whose set is said.
+func asksOf(l *Lam) bool {
+	n := len(l.Params)
+	if l.Claim == nil || n < 2 || len(l.Claim.Params) != n || l.Claim.Params[n-1].Set != nil {
+		return false
+	}
+	v, ok := l.Claim.Params[n-2].Set.(*Var)
+	return ok && (v.Name == "string" || v.Name == "String")
+}
 
 // WrittenName is the form in that λ: (#written first indent text a e "l" l "w" w …).
 const WrittenName = "#written"

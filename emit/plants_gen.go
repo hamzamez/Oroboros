@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 187 planted faults, registered so that a memo can key on the active ones.
+// 190 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -127,6 +127,7 @@ func init() {
 		"PlantNotEqualUnstated":              &PlantNotEqualUnstated,
 		"PlantNulUnclaimed":                  &PlantNulUnclaimed,
 		"PlantNullTableUnread":               &PlantNullTableUnread,
+		"PlantNumberNoKind":                  &PlantNumberNoKind,
 		"PlantObjectOwesNothing":             &PlantObjectOwesNothing,
 		"PlantObserverFault":                 &PlantObserverFault,
 		"PlantOldGoLine":                     &PlantOldGoLine,
@@ -137,6 +138,7 @@ func init() {
 		"PlantOverlayWritesTheLoad":          &PlantOverlayWritesTheLoad,
 		"PlantPairKernelHost":                &PlantPairKernelHost,
 		"PlantPartNotClosed":                 &PlantPartNotClosed,
+		"PlantPartOfANumber":                 &PlantPartOfANumber,
 		"PlantPartOfItsOwnName":              &PlantPartOfItsOwnName,
 		"PlantPartOutsideKey":                &PlantPartOutsideKey,
 		"PlantPartWithoutGivers":             &PlantPartWithoutGivers,
@@ -178,6 +180,7 @@ func init() {
 		"PlantStatementAnswersAnything":      &PlantStatementAnswersAnything,
 		"PlantStatementFirst":                &PlantStatementFirst,
 		"PlantStructAnsweredUnwritten":       &PlantStructAnsweredUnwritten,
+		"PlantStructKeepsNothing":            &PlantStructKeepsNothing,
 		"PlantSymbolIsItsName":               &PlantSymbolIsItsName,
 		"PlantTableEntersBox":                &PlantTableEntersBox,
 		"PlantTableInvariant":                &PlantTableInvariant,

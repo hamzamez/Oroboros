@@ -68,6 +68,9 @@ func (tg *Target) checkImplicit() error {
 			return fmt.Errorf("%s is `implicit`, and it is not of one host object alone: the compiler writes such a call with nothing but the value it ends, or has twice (ADR 0292)", name)
 		}
 		k, x := p.Args[0], core.Spell(p.Names[0])
+		if rep := tg.KindRep(k); rep != "" && rep != "ptr" {
+			return fmt.Errorf("%s is `implicit`, and a %s is a number of C's, of which no one number says there is none: its program writes its endings (ADR 0305)", name, core.ShowSet(k))
+		}
 		of := drop
 		switch {
 		case p.Takes[0] && len(p.Results) == 0 && p.Result == core.UnitType:

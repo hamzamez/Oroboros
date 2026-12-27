@@ -325,7 +325,7 @@ A table of numbers of any size is the same definition with "copy" for "share", t
 
 A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *line 7: SetSomething(t) may keep a table made here, which is then never given back*, and *one at each round* in a loop. Compiling says nothing, the program being correct.
 
-### What a C struct owns (2026-12-26, for hamza)
+### What a C struct owns (2026-12-26, built 2026-12-27)
 
 The raylib binding's wall 19. C answers a texture, an image, a sound as a struct by value, and what has to be given back is a number or a pointer *in* it. Nothing can say so today, so a program that forgets one is accepted. Windows has the same twice over: `CreateProcess` answers a struct with two handles in it, each to be closed, and a socket is a number.
 
@@ -347,7 +347,7 @@ pub set Texture = record { id ∈ TextureId, width ∈ CInt, height ∈ CInt, mi
 ```oro
 fn LoadTexture(file ∈ String) (t ∈ Texture) ensure t.id ↦ _
 fn UnloadTexture(t ∈ Texture) () where t.id ↦ _
-fn UpdateTexture(t ∈ Texture, pixels ∈ Array(0..255)) ()          // lent, as anything is of which nothing is said
+fn UpdateTexture(t ∈ Texture, pixels ∈ Array(0..255)) () ensure t' ↦ _          // lent, and nothing of it kept
 ```
 
 A font is a texture and two tables, and one can be given back without the others only by naming it:
@@ -367,9 +367,7 @@ Where 0 is C's word for *it failed*, the kind says it (`niche 0`), and the heade
 - *A token named by the number*, which stays a number. The analysis would have to follow it through arithmetic, two textures with the number 5 would be one, and nothing would be bought: no program computes with it.
 - *Nothing is said, and the binding wraps each in a record of its own.* It is what it does today, and the program keeps count.
 
-**To build it**: a kind over a C number, in the target's reader and the LLVM printer (its values are pointers alone today); `x.l ↦ _` in a host's header, where `&q`'s owner is said already ([shortcut](../gauntlet/results/shortcut-2026-12-26.md)); then `SOCKET` and `PROCESS_INFORMATION` of ours, with a program that starts another and waits for it, and raylib's binding as the second.
-
-**For hamza.** *Is a texture's `id` to stop being a number in the program's eyes?* It is the one thing a program could notice, and none of raylib's examples and games reads it. **Recommended: yes**, and the claim said of the leaf.
+**Decided** (hamza, 2026-12-27: "sure") and built: [ADR 0305](decisions/0305-a-c-struct-owns-what-its-parts-own.md), [structowns](../gauntlet/results/structowns-2026-12-27.md). What the build corrected: a call that says nothing of a struct may keep what its parts name, as it may a handle given alone, so `UpdateTexture` says `ensure t' ↦ _`.
 
 ## References
 

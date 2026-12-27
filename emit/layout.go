@@ -111,7 +111,9 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 	case lt == "bool":
 		ll, zero = "i1", "false"
 	case tg.HandleKind(lt) && !PlantHandleNoState:
-		ll, zero = "ptr", "null" // a handle, the host's pointer (ADR 0146)
+		if ll = tg.KindRep(lt); ll == "ptr" { // a handle, the host's pointer (ADR 0146), or its number
+			zero = "null"
+		}
 	case core.ArrayElem(lt) != "":
 		return tg.registerSlotTable(n, k, lt)
 	case !strings.HasPrefix(lt, "int"):

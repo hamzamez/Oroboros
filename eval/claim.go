@@ -1492,7 +1492,7 @@ func (e *ev) ensures(name string, p emit.Prim, as []Val, v Val) {
 			continue
 		}
 		if _, r, isStruct := e.tg.CStruct(el); isStruct {
-			vs[i] = e.readBack(d, r, nil, nil)
+			vs[i] = e.readBack(d, r, nil, nil, nil)
 		} else {
 			vs[i] = e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(d.v)}})
 		}

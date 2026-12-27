@@ -33,6 +33,13 @@ func takeUnwritten(p *Prim, path string) error {
 	var rest []*core.Term
 	claimed := false
 	for _, c := range conjuncts(p.Ensures) {
+		if x, at, holds, ok := core.GivenPart(c); ok {
+			if holds != "" || strings.HasSuffix(x, "'") {
+				return fmt.Errorf("%s: %s: of a part of a struct is said that it is new, `%s.%s ↦ _`, and nothing else (ADR 0305)", path, core.ShowName(p.Name), core.Spell(strings.TrimSuffix(x, "'")), strings.Join(at, "."))
+			}
+			p.Parts, claimed = append(p.Parts, StructPart{Of: x, Path: at}), true
+			continue
+		}
 		if _, holds, ok := core.Given(c); ok {
 			if i := p.outNamed(c.Kids[1]); i >= 0 {
 				claimed = true

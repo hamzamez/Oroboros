@@ -133,6 +133,9 @@ type ev struct {
 	owesBody  bool                // and its body's claims are owed there, all of them (whole),
 	believed  bool                // and taken at a call of it
 	inRun     bool                // a notation's application is staged, which is run and not printed (notation.go)
+	ofText    int                 // the notations given the program's expressions whose bodies are being staged (written.go)
+	notRun    string              // why the last part of such a body was not run
+	wasRun    bool                // the application to be staged is the block itself, whose run has failed
 	promises  bool                // where its `ensure` is all the call has of the proof (unneeded)
 	owning    bool                // a table's own elements are being stated (ownElements),
 	saidElems map[ir.V]bool       // and these tables' are, at the head
@@ -974,6 +977,21 @@ func (e *ev) eval(t Exp, en *env) Val {
 }
 
 func (e *ev) evalAt(t Exp, en *env) Val {
+	if e.ofText > 0 {
+		try := false
+		switch t := t.(type) {
+		case App:
+			_, binds := t.F.(Lam)
+			try = !binds // a block of bindings is entered, and each value it binds is asked of alone
+		case Loop, Cell, Build:
+			try = true
+		}
+		if try {
+			if v, ok := e.textAlone(t, en); ok {
+				return v
+			}
+		}
+	}
 	switch t := t.(type) {
 	case Lit:
 		return lit{t.T}

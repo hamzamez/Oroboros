@@ -272,7 +272,7 @@ func (e *ev) slotOf(l int, set, host string) slot {
 	s := slot{name: name, rec: set}
 	s.leaves(func(k int, lf core.Leaf) {
 		lt := lf.Type
-		if x := core.OptionElem(lt); x == "ptr" || e.tg.HandleKind(x) {
+		if x := core.OptionElem(lt); x == "ptr" || e.tg.KindRep(x) == "ptr" {
 			lt = x // NULL its 'none (ADR 0164)
 		}
 		if err := e.tg.RegisterSlotLeaf(name, k, lt); err != nil {

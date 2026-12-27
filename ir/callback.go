@@ -117,12 +117,18 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 		if !ok || ll == "void" {
 			return info, fmt.Errorf("%s's parameter %s is %s, no C type (ADR 0126)", core.ShowSet(q), o, core.ShowSet(d.Params[i]))
 		}
+		if tg.HandleKind(d.Params[i]) && ll != "ptr" {
+			return info, fmt.Errorf("%s's parameter %s is %s, a thing a number names: a callback given one is not built (ADR 0305)", core.ShowSet(q), o, core.ShowSet(d.Params[i]))
+		}
 		info.Order = append(info.Order, i)
 		info.CParams = append(info.CParams, CScalar{ll, signed})
 	}
 	ll, _, signed, ok := tg.CType(d.Result)
 	if !ok {
 		return info, fmt.Errorf("%s's result is %s, no C type (ADR 0126)", core.ShowSet(q), core.ShowSet(d.Result))
+	}
+	if tg.HandleKind(d.Result) && ll != "ptr" {
+		return info, fmt.Errorf("%s answers %s, a thing a number names: a callback that answers one is not built (ADR 0305)", core.ShowSet(q), core.ShowSet(d.Result))
 	}
 	info.CResult = CScalar{ll, signed}
 	return info, nil

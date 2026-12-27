@@ -32,6 +32,9 @@ func (e *ev) notation(t Notation, en *env) Val {
 		defer func(was *claimant) { e.logic = was }(e.logic)
 		e.logic = nil
 	}
+	if asksText(a) {
+		return e.notationAsking(t, en)
+	}
 	if en != nil || a.node == 0 || PlantBlockReadAgain {
 		return e.notationOf(t, en)
 	}
@@ -129,6 +132,38 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	if PlantNotationLeftAsCode {
 		return e.eval(t.X, en)
 	}
+	led := e.prog.led.at()
+	v, vals, whole, closed, err := e.runWhole(t.X, en)
+	if whole { // staging knew it, with nothing written down
+		return e.answered(v, t, func(v Val) Val { return v }, func(Val) {})
+	}
+	if ab, ok := err.(ir.Abandoned); ok {
+		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
+	}
+	if f, ok := err.(ir.ClaimFalse); ok { // a claim of its own, in the claim's words
+		e.refuse("%s, in the notation at line %d", f.Why, t.First)
+	}
+	if closed { // it ends in `abandon`, whose words the run has said above, or nowhere
+		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
+	}
+	if err != nil {
+		e.prog.led.back(led) // what that run was to ask, it did not
+		if v, ok := e.byParts(t, en); ok {
+			return e.answered(v, t, func(v Val) Val { return v }, func(Val) {})
+		}
+		e.refuse("the notation at line %d is not computed while compiling: %v (ADR 0251)", t.First, err)
+	}
+	k := 0
+	next := func() ir.Static {
+		s := vals[k]
+		k++
+		return s
+	}
+	return e.answered(v, t, func(v Val) Val { return e.staticOf(v, next, t.First) }, func(v Val) { k += len(given(v)) })
+}
+
+// runWhole stages x in a region of its own and runs it: x's value, with what the run gave for its atoms, or whole where staging knew it with nothing written down. closed is that it ends nowhere.
+func (e *ev) runWhole(x Exp, en *env) (v Val, vals []ir.Static, whole, closed bool, err error) {
 	defer func(was bool) { e.inRun = was }(e.inRun)
 	e.inRun = true
 	r := &region{Region: &ir.Region{T: ir.TYield}}
@@ -136,7 +171,7 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	kinds := e.b.Sorts()
 	written := 0 // what the application wrote down, before its value's atoms are lifted for the run
 	e.within(r, func() {
-		v = e.eval(t.X, en)
+		v = e.eval(x, en)
 		written = len(e.cur.Stmts)
 		if !e.cur.closed && !(static(v) && (written == 0 || PlantNotationEffectDropped)) {
 			r.Args = e.atoms(given(v))
@@ -146,7 +181,7 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	// A VALUE STAGING KNEW, WITH NOTHING WRITTEN DOWN, is the value; a region that holds a statement is run even so, since a
 	// statement may be an effect, which the run refuses and dropping it would have lost (shout's print)
 	if static(v) && (written == 0 || PlantNotationEffectDropped) {
-		return e.answered(v, t, func(v Val) Val { return v }, func(Val) {})
+		return v, nil, true, r.closed, nil
 	}
 	outside := []*ir.Region{e.cur.Region}
 	for _, o := range e.outer {
@@ -157,26 +192,8 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	for _, o := range append([]*region{e.cur}, e.outer...) {
 		extra = append(extra, o.pending...)
 	}
-	vals, err := ir.RunRegion(e.tg, e.b, kinds, r.Region, int(e.b.Next()), outside, extra)
-	if ab, ok := err.(ir.Abandoned); ok {
-		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
-	}
-	if f, ok := err.(ir.ClaimFalse); ok { // a claim of its own, in the claim's words
-		e.refuse("%s, in the notation at line %d", f.Why, t.First)
-	}
-	if r.closed { // it ends in `abandon`, whose words the run has said above, or nowhere
-		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
-	}
-	if err != nil {
-		e.refuse("the notation at line %d is not computed while compiling: %v (ADR 0251)", t.First, err)
-	}
-	k := 0
-	next := func() ir.Static {
-		s := vals[k]
-		k++
-		return s
-	}
-	return e.answered(v, t, func(v Val) Val { return e.staticOf(v, next, t.First) }, func(v Val) { k += len(given(v)) })
+	vals, err = ir.RunRegion(e.tg, e.b, kinds, r.Region, int(e.b.Next()), outside, extra)
+	return v, vals, false, r.closed, err
 }
 
 // given are v's atoms but the slots its constructor does not write, which the run has no value of.
@@ -202,6 +219,9 @@ func (e *ev) answered(v Val, t Notation, know func(Val) Val, pass func(Val)) Val
 		return know(v)
 	}
 	n, ok := intOf(know(tp.vs[0]))
+	if !ok && asksText(t.X) {
+		e.refuse("whether the notation at line %d refuses its text is known only when the program runs, and a text is refused while it is compiled: the text is to say it, and what the program works out is no part of that%s", t.First, e.notRun)
+	}
 	if !ok || !n.IsInt64() || n.Sign() < 0 || n.Int64() >= int64(len(s.Variants)) {
 		e.refuse("the notation at line %d answers a tag of %s that is none of its constructors", t.First, s.Name)
 	}
@@ -278,6 +298,9 @@ func (t Notation) text() (string, bool) {
 		return "", false
 	}
 	l, ok := a.Args[len(a.Args)-1].(Lit)
+	if asksText(a) {
+		l, ok = a.Args[len(a.Args)-2].(Lit)
+	}
 	if !ok || l.T.Kind != core.KStr {
 		return "", false
 	}

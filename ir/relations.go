@@ -17,6 +17,9 @@ import (
 // PlantRelationsUnasked says every relation there is of a body, proven or not (TestARelationUnprovenIsFound).
 var PlantRelationsUnasked bool
 
+// PlantConstantRelated asks an answer against a constant too, as at first (TestAConstantIsNoRelation).
+var PlantConstantRelated bool
+
 // relatedMost bounds the terms and the answers taken.
 const relatedMost = 5
 
@@ -34,6 +37,10 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 	}
 	var given []*Expr
 	for i, v := range f.Params {
+		// a number every call gives alike is a constant, and r ≤ c is an end of the set r is answered in, not a relation
+		if s, ok := saidIV(f.Types[v]); ok && !s.nlo && !s.phi && s.lo == s.hi && !PlantConstantRelated {
+			continue
+		}
 		if t := number(f.Types[v], i); t != nil && len(given) < relatedMost {
 			given = append(given, t)
 		}

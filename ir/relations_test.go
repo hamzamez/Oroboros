@@ -3,6 +3,8 @@ package ir
 import (
 	"math/big"
 	"math/rand"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/planted"
@@ -151,5 +153,32 @@ func TestAFalseRelationIsRunAway(t *testing.T) {
 			t.Errorf("%s: the prover was asked %d, and %d without it", name, n, few)
 		}
 		*p = false
+	}
+}
+
+// A NUMBER THAT EVERY CALL GIVES ALIKE IS NO TERM OF A RELATION: an answer at most 9 is what its set says, and next/rules' search of a relation, given a width of 4 and a capacity of 2^20, was asked three such for 13 of its 15 s.
+func TestAConstantIsNoRelation(t *testing.T) {
+	planted.Beside(t)
+	tg, f := lowerOn(t, "export fn f(t ∈ Array(0..9), c ∈ 9..9) (Int) { loop k = 0 { k >= len(t) -> 0; k >= c -> k; t[k] == 3 -> k; else -> again(k + 1) } }")
+	said := func() (of, all int) {
+		ps := Relations(tg, f.Clone())
+		for _, p := range ps {
+			if strings.Contains(p.Show(func(i int) string { return "%" + strconv.Itoa(i) }), "%1") {
+				of++
+			}
+		}
+		return of, len(ps)
+	}
+	if of, all := said(); of != 0 || all == 0 {
+		t.Errorf("%d relations, %d of them with the constant; want some, and none", all, of)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantConstantRelated = true
+	of, _ := said()
+	PlantConstantRelated = false
+	if of == 0 {
+		t.Error("PlantConstantRelated: none of the constant is said still, so this test cannot see it")
 	}
 }

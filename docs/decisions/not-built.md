@@ -590,6 +590,10 @@ Beside it: `SOCKET` as a kind, none of whose numbers is −1; an `Option` of a n
 
 **A table of texts answered in one arm, beside a constant table or `'none` in the other**, is given back by nobody on Windows, however the program is compiled ([closedwin](../../gauntlet/results/closedwin-2026-12-27.md), 2026-12-27): the words of the one arm's are its own and of the other's nobody's. Two forms, 30,000 calls each.
 
+**A table whose words are moved about in it gives none of them back** on Windows (`ir/share.go`, [shares](../../gauntlet/results/shares-2026-12-25.md)): `w[n] := w[i]`, a sort's or a list's made compact, on main too. A share at each move was argued too dear and left out; measured on 2026-12-27, 60 insertion sorts of 1,000 words: 163 to 181 ms and 5.1 MB lost as it is, 244 to 321 ms and 24 KB with the shares (`PlantSortShares`). Neither is right. A sort is a permutation, which changes no owner and owes no count: with x taken out, the table has ONE HOLE, a move fills it and opens another, and x is put in the last. That is a claim on the state of the table (middle-research), the hole's place a loop variable's; and where it is not proven, `w[n] := w[i]` of a list made compact, a word is of two places and the share is owed.
+
+**A table of tables loses its rows** where a body answers it, `examples/table/sudoku.oro`'s nine (the run with storage, bodies apart, 2026-12-27); what the whole form does is not known, its run never coming to an end in that judge.
+
 **From the book, 2026-12-26** (B84): 390, a store that `k ↦ b` forbids is dropped as dead before W19 looks, so a wrong program is accepted, and does no harm.
 
 **From the numbers' texts and Windows' processes, 2026-12-27** ([formatnums](../../gauntlet/results/formatnums-2026-12-27.md), [wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md), [winthirteen](../../gauntlet/results/winthirteen-2026-12-27.md)):

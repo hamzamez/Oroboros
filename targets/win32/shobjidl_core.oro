@@ -10,7 +10,7 @@ module windows/shobjidl_core {
     use windows/winnt
     pub set ASSOC_FILTER = -2^31..2^31-1
     fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
-    pub set HTHEME = winnt.HANDLE
+    pub set HTHEME = host "HTHEME__*"
     pub set SFGAOF = 0..2^32-1
     pub set SIGDN = -2^31..2^31-1
     pub fn SHSimpleIDListFromPath(pszPath ∈ Array(0..255)) (r ∈ Option(shtypes.LPITEMIDLIST)) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call SHSimpleIDListFromPath stdcall lib "shell32" niche NULL }

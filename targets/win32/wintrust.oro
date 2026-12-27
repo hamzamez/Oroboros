@@ -31,7 +31,7 @@ module windows/wintrust {
     repr CRYPT_REGISTER_ACTIONID c(cbStruct ∈ minwindef.DWORD = size, sInitProvider, sObjectProvider, sSignatureProvider, sCertificateProvider, sCertificatePolicyProvider, sFinalPolicyProvider, sTestPolicyProvider, sCleanupProvider)
     pub set CRYPT_TRUST_REG_ENTRY = record { pwszDLLName ∈ basetsd.ULONG_PTR, pwszFunctionName ∈ basetsd.ULONG_PTR }
     repr CRYPT_TRUST_REG_ENTRY c(cbStruct ∈ minwindef.DWORD = size, pwszDLLName, pwszFunctionName)
-    pub set HCATADMIN = winnt.HANDLE
+    pub set HCATADMIN = host "HCATADMIN__*"
     pub fn WintrustGetRegPolicyFlags() (pdwPolicyFlags ∈ minwindef.DWORD) { host stmt call WintrustGetRegPolicyFlags(&pdwPolicyFlags) stdcall lib "wintrust" }
     pub fn WintrustSetRegPolicyFlags(dwPolicyFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WintrustSetRegPolicyFlags stdcall lib "wintrust" }
     pub fn WintrustRemoveActionID(pgActionID ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call WintrustRemoveActionID(&pgActionID) stdcall lib "wintrust" }

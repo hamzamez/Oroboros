@@ -5,20 +5,26 @@ module windows/avrt {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
+    pub set ANYTHREADORDER = host "ANYTHREADORDER__*"
     pub set AVRT_PRIORITY = -2^31..2^31-1
-    pub fn AvSetMmThreadCharacteristicsA(TaskName ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(TaskName) { host expr call AvSetMmThreadCharacteristicsA(TaskName, &TaskIndex) stdcall lib "avrt" niche NULL }
-    pub fn AvSetMmMaxThreadCharacteristicsA(FirstTask ∈ String, SecondTask ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(FirstTask) && nulfree(SecondTask) { host expr call AvSetMmMaxThreadCharacteristicsA(FirstTask, SecondTask, &TaskIndex) stdcall lib "avrt" niche NULL }
-    pub fn AvRevertMmThreadCharacteristics(AvrtHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRevertMmThreadCharacteristics stdcall lib "avrt" }
-    pub fn AvSetMmThreadPriority(AvrtHandle ∈ winnt.HANDLE, Priority ∈ AVRT_PRIORITY) (r ∈ minwindef.BOOL) { host expr call AvSetMmThreadPriority stdcall lib "avrt" }
-    pub fn AvRtCreateThreadOrderingGroup(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr)) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, Timeout) stdcall lib "avrt" }
-    pub fn AvRtCreateThreadOrderingGroup_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, &Timeout) stdcall lib "avrt" }
-    pub fn AvRtCreateThreadOrderingGroupExA(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr), TaskName ∈ String) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(TaskName) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, Timeout, TaskName) stdcall lib "avrt" }
-    pub fn AvRtCreateThreadOrderingGroupExA_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout, TaskName ∈ String) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(TaskName) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, &Timeout, TaskName) stdcall lib "avrt" }
-    pub fn AvRtJoinThreadOrderingGroup(ThreadOrderingGuid ∈ guiddef.GUID, Before ∈ minwindef.BOOL) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtJoinThreadOrderingGroup(&Context, &ThreadOrderingGuid, Before) stdcall lib "avrt" }
-    pub fn AvRtWaitOnThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtWaitOnThreadOrderingGroup stdcall lib "avrt" }
-    pub fn AvRtLeaveThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtLeaveThreadOrderingGroup stdcall lib "avrt" }
-    pub fn AvRtDeleteThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtDeleteThreadOrderingGroup stdcall lib "avrt" }
-    pub fn AvQuerySystemResponsiveness(AvrtHandle ∈ winnt.HANDLE) (SystemResponsivenessValue ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call AvQuerySystemResponsiveness(AvrtHandle, &SystemResponsivenessValue) stdcall lib "avrt" }
+    pub set MMTASK = host "MMTASK__*"
+    pub set THREADORDER = host "THREADORDER__*"
+    axiom THREADORDER ⊆ ANYTHREADORDER
+    pub set THREADORDERJOINED = host "THREADORDERJOINED__*"
+    axiom THREADORDERJOINED ⊆ ANYTHREADORDER
+    pub fn AvSetMmThreadCharacteristicsA(TaskName ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(MMTASK)) where nulfree(TaskName) ensure r ↦ _ { host expr call AvSetMmThreadCharacteristicsA(TaskName, &TaskIndex) stdcall lib "avrt" niche NULL }
+    pub fn AvSetMmMaxThreadCharacteristicsA(FirstTask ∈ String, SecondTask ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(MMTASK)) where nulfree(FirstTask) && nulfree(SecondTask) ensure r ↦ _ { host expr call AvSetMmMaxThreadCharacteristicsA(FirstTask, SecondTask, &TaskIndex) stdcall lib "avrt" niche NULL }
+    pub fn AvRevertMmThreadCharacteristics(AvrtHandle ∈ MMTASK) (r ∈ minwindef.BOOL) where AvrtHandle ↦ _ { host expr call AvRevertMmThreadCharacteristics stdcall lib "avrt" }
+    pub fn AvSetMmThreadPriority(AvrtHandle ∈ MMTASK, Priority ∈ AVRT_PRIORITY) (r ∈ minwindef.BOOL) ensure AvrtHandle' ↦ _ { host expr call AvSetMmThreadPriority stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroup(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr)) (Context ∈ Option(THREADORDER), r ∈ minwindef.BOOL) ensure (r != 0 ⇒ Context ↦ _) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, Timeout) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroup_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout) (Context ∈ Option(THREADORDER), r ∈ minwindef.BOOL) ensure (r != 0 ⇒ Context ↦ _) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, &Timeout) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroupExA(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr), TaskName ∈ String) (Context ∈ Option(THREADORDER), r ∈ minwindef.BOOL) where nulfree(TaskName) ensure (r != 0 ⇒ Context ↦ _) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, Timeout, TaskName) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroupExA_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout, TaskName ∈ String) (Context ∈ Option(THREADORDER), r ∈ minwindef.BOOL) where nulfree(TaskName) ensure (r != 0 ⇒ Context ↦ _) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, &Timeout, TaskName) stdcall lib "avrt" }
+    pub fn AvRtJoinThreadOrderingGroup(ThreadOrderingGuid ∈ guiddef.GUID, Before ∈ minwindef.BOOL) (Context ∈ Option(THREADORDERJOINED), r ∈ minwindef.BOOL) ensure (r != 0 ⇒ Context ↦ _) { host expr call AvRtJoinThreadOrderingGroup(&Context, &ThreadOrderingGuid, Before) stdcall lib "avrt" }
+    pub fn AvRtWaitOnThreadOrderingGroup(Context ∈ ANYTHREADORDER) (r ∈ minwindef.BOOL) ensure Context' ↦ _ { host expr call AvRtWaitOnThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvRtLeaveThreadOrderingGroup(Context ∈ THREADORDERJOINED) (r ∈ minwindef.BOOL) where Context ↦ _ { host expr call AvRtLeaveThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvRtDeleteThreadOrderingGroup(Context ∈ THREADORDER) (r ∈ minwindef.BOOL) where Context ↦ _ { host expr call AvRtDeleteThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvQuerySystemResponsiveness(AvrtHandle ∈ MMTASK) (SystemResponsivenessValue ∈ minwindef.ULONG, r ∈ minwindef.BOOL) ensure AvrtHandle' ↦ _ { host expr call AvQuerySystemResponsiveness(AvrtHandle, &SystemResponsivenessValue) stdcall lib "avrt" }
     pub THREAD_ORDER_GROUP_INFINITE_TIMEOUT = -1
     pub AVRT_PRIORITY_VERYLOW = -2
     pub AVRT_PRIORITY_LOW = -1

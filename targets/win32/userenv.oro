@@ -43,6 +43,7 @@ module windows/userenv {
     repr GROUP_POLICY_OBJECTA c(dwOptions, dwVersion, lpDSPath, lpFileSysPath, lpDisplayName, szGPOName[50], GPOLink, lParam, pNext, pPrev, lpExtensions, lParam2, lpLink)
     pub set GROUP_POLICY_OBJECTW = record { dwOptions ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, lpDSPath ∈ basetsd.ULONG_PTR, lpFileSysPath ∈ basetsd.ULONG_PTR, lpDisplayName ∈ basetsd.ULONG_PTR, szGPOName ∈ Array(0..255), GPOLink ∈ GPO_LINK, lParam ∈ minwindef.LPARAM, pNext ∈ basetsd.ULONG_PTR, pPrev ∈ basetsd.ULONG_PTR, lpExtensions ∈ basetsd.ULONG_PTR, lParam2 ∈ minwindef.LPARAM, lpLink ∈ basetsd.ULONG_PTR }
     repr GROUP_POLICY_OBJECTW c(dwOptions, dwVersion, lpDSPath, lpFileSysPath, lpDisplayName, szGPOName[100], GPOLink, lParam, pNext, pPrev, lpExtensions, lParam2, lpLink)
+    pub set POLICYSECTION = host "POLICYSECTION__*"
     pub fn LoadUserProfileA(hToken ∈ winnt.HANDLE, lpProfileInfo ∈ profinfo.PROFILEINFOA inout) (r ∈ minwindef.BOOL) { host expr call LoadUserProfileA(hToken, &lpProfileInfo) stdcall lib "userenv" }
     pub fn UnloadUserProfile(hToken ∈ winnt.HANDLE, hProfile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call UnloadUserProfile stdcall lib "userenv" }
     pub fn GetProfilesDirectoryA(lpProfileDir ∈ Array(0..255) inout, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize <= len(lpProfileDir) { host expr call GetProfilesDirectoryA(lpProfileDir, &lpcchSize) stdcall lib "userenv" }
@@ -60,8 +61,8 @@ module windows/userenv {
     pub fn ExpandEnvironmentStringsForUserA(hToken ∈ Option(winnt.HANDLE), lpSrc ∈ String, lpDest ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpSrc) && len(lpDest) <= 2^32-1 ensure lpSrc' ↦ _ && hToken' ↦ _ { host expr call ExpandEnvironmentStringsForUserA(hToken, lpSrc, lpDest, len(lpDest)) stdcall lib "userenv" }
     pub fn RefreshPolicy(bMachine ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call RefreshPolicy stdcall lib "userenv" }
     pub fn RefreshPolicyEx(bMachine ∈ minwindef.BOOL, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call RefreshPolicyEx stdcall lib "userenv" }
-    pub fn EnterCriticalPolicySection(bMachine ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) { host expr call EnterCriticalPolicySection stdcall lib "userenv" niche NULL }
-    pub fn LeaveCriticalPolicySection(hSection ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call LeaveCriticalPolicySection stdcall lib "userenv" }
+    pub fn EnterCriticalPolicySection(bMachine ∈ minwindef.BOOL) (r ∈ Option(POLICYSECTION)) ensure r ↦ _ { host expr call EnterCriticalPolicySection stdcall lib "userenv" niche NULL }
+    pub fn LeaveCriticalPolicySection(hSection ∈ POLICYSECTION) (r ∈ minwindef.BOOL) where hSection ↦ _ { host expr call LeaveCriticalPolicySection stdcall lib "userenv" }
     pub fn RegisterGPNotification(hEvent ∈ winnt.HANDLE, bMachine ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call RegisterGPNotification stdcall lib "userenv" }
     pub fn UnregisterGPNotification(hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call UnregisterGPNotification stdcall lib "userenv" }
     pub fn ProcessGroupPolicyCompleted(extensionId ∈ guiddef.GUID, pAsyncHandle ∈ ASYNCCOMPLETIONHANDLE, dwStatus ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call ProcessGroupPolicyCompleted(&extensionId, pAsyncHandle, dwStatus) stdcall lib "userenv" }

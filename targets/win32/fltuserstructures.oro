@@ -10,7 +10,7 @@ module windows/fltuserstructures {
     pub set FILTER_REPLY_HEADER = record { Status ∈ bcrypt.NTSTATUS, MessageId ∈ winnt.ULONGLONG }
     repr FILTER_REPLY_HEADER c(Status, MessageId)
     pub set FILTER_VOLUME_INFORMATION_CLASS = -2^31..2^31-1
-    pub set HFILTER = winnt.HANDLE
-    pub set HFILTER_INSTANCE = winnt.HANDLE
+    pub set HFILTER = host "HFILTER__*"
+    pub set HFILTER_INSTANCE = host "HFILTER_INSTANCE__*"
     pub set INSTANCE_INFORMATION_CLASS = -2^31..2^31-1
 }

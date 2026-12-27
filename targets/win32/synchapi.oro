@@ -36,7 +36,7 @@ module windows/synchapi {
     // DWORD WaitForSingleObject(_In_ HANDLE hHandle, _In_ DWORD
     // dwMilliseconds): WAIT_OBJECT_0, 0, when the object is signalled, a
     // process when it ends; INFINITE is 2³² − 1.
-    pub fn WaitForSingleObject(h ∈ winnt.HANDLE, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForSingleObject stdcall lib "kernel32" }
+    pub fn WaitForSingleObject(h ∈ winnt.WAITABLE, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForSingleObject stdcall lib "kernel32" }
 
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -49,7 +49,7 @@ module windows/synchapi {
     pub fn ReleaseSemaphore(hSemaphore ∈ winnt.HANDLE, lReleaseCount ∈ winnt.LONG) (lpPreviousCount ∈ winnt.LONG, r ∈ minwindef.BOOL) ensure hSemaphore' ↦ _ { host expr call ReleaseSemaphore(hSemaphore, lReleaseCount, &lpPreviousCount) stdcall lib "kernel32" }
     pub fn ReleaseMutex(hMutex ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) ensure hMutex' ↦ _ { host expr call ReleaseMutex stdcall lib "kernel32" }
     pub fn SleepEx(dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call SleepEx stdcall lib "kernel32" }
-    pub fn WaitForSingleObjectEx(hHandle ∈ winnt.HANDLE, dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) ensure hHandle' ↦ _ { host expr call WaitForSingleObjectEx stdcall lib "kernel32" }
+    pub fn WaitForSingleObjectEx(hHandle ∈ winnt.WAITABLE, dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) ensure hHandle' ↦ _ { host expr call WaitForSingleObjectEx stdcall lib "kernel32" }
     pub fn CreateMutexA(lpMutexAttributes ∈ Option(ptr), bInitialOwner ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) ensure lpName' ↦ _ && r ↦ _ { host expr call CreateMutexA stdcall lib "kernel32" niche NULL }
     pub fn CreateMutexA_null(lpMutexAttributes ∈ Option(ptr), bInitialOwner ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) ensure r ↦ _ { host expr call CreateMutexA(lpMutexAttributes, bInitialOwner, NULL) stdcall lib "kernel32" niche NULL }
     pub fn CreateEventA(lpEventAttributes ∈ Option(ptr), bManualReset ∈ minwindef.BOOL, bInitialState ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) ensure lpName' ↦ _ && r ↦ _ { host expr call CreateEventA stdcall lib "kernel32" niche NULL }
@@ -64,7 +64,7 @@ module windows/synchapi {
     pub fn CreateEventExA_null(lpEventAttributes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) ensure r ↦ _ { host expr call CreateEventExA(lpEventAttributes, NULL, dwFlags, dwDesiredAccess) stdcall lib "kernel32" niche NULL }
     pub fn Sleep(dwMilliseconds ∈ minwindef.DWORD) () { host stmt call Sleep stdcall lib "kernel32" }
     pub fn WaitOnAddress(Address ∈ Array(0..255), CompareAddress ∈ Array(0..255), AddressSize ∈ basetsd.SIZE_T, dwMilliseconds ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where AddressSize <= len(Address) && AddressSize <= len(CompareAddress) ensure Address' == Address && CompareAddress' == CompareAddress && Address' ↦ _ && CompareAddress' ↦ _ { host expr call WaitOnAddress stdcall lib "api-ms-win-core-synch-l1-2-0" }
-    pub fn SignalObjectAndWait(hObjectToSignal ∈ winnt.HANDLE, hObjectToWaitOn ∈ winnt.HANDLE, dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) ensure hObjectToSignal' ↦ _ && hObjectToWaitOn' ↦ _ { host expr call SignalObjectAndWait stdcall lib "kernel32" }
+    pub fn SignalObjectAndWait(hObjectToSignal ∈ winnt.HANDLE, hObjectToWaitOn ∈ winnt.WAITABLE, dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) ensure hObjectToSignal' ↦ _ && hObjectToWaitOn' ↦ _ { host expr call SignalObjectAndWait stdcall lib "kernel32" }
     pub fn OpenMutexW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ && r ↦ _ { host expr call OpenMutexW stdcall lib "kernel32" niche NULL }
     pub fn OpenSemaphoreW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ && r ↦ _ { host expr call OpenSemaphoreW stdcall lib "kernel32" niche NULL }
     pub fn OpenWaitableTimerW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpTimerName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpTimerName) >= 2 && len(lpTimerName) % 2 == 0 && lpTimerName[len(lpTimerName)-1] == 0 && lpTimerName[len(lpTimerName)-2] == 0 ensure lpTimerName' == lpTimerName && lpTimerName' ↦ _ && r ↦ _ { host expr call OpenWaitableTimerW stdcall lib "kernel32" niche NULL }

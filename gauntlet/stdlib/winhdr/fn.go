@@ -278,11 +278,8 @@ func (d *decl) kinds() {
 	fn.Params, d.fn = slices.Clone(fn.Params), &fn
 	for _, a := range said {
 		p, k, _ := strings.Cut(a, " ")
-		mod, name, far := strings.Cut(k, ".")
-		if !far {
-			mod, name = d.mod, k
-		}
-		d.m.handle(mod, name, name+"__*")
+		mod, name := kindOf(d.mod, k)
+		d.m.ownKind(mod, name)
 		at := &fn.Result
 		if p != "-" {
 			i := d.param(p)
@@ -301,6 +298,30 @@ func (d *decl) kinds() {
 			out("a claim says %s is of a kind, and it is no handle", p)
 		}
 	}
+}
+
+// kindOf reads the name of a kind, one of module mod's own or `mod.K`.
+func kindOf(mod, k string) (string, string) {
+	if of, name, far := strings.Cut(k, "."); far {
+		return of, name
+	}
+	return mod, k
+}
+
+// ownKind declares a kind of handle, and what a person says it is one of, `K sub S`: a change notification is something to wait for, and no HANDLE. S's functions take it, and K's ender takes nothing else that is an S.
+func (m *Model) ownKind(mod, name string) {
+	text := "    pub set " + name + " = host \"" + name + "__*\"\n"
+	for _, s := range m.claimsOf(mod+"."+name, "sub") {
+		of, sup := kindOf(mod, s)
+		if m.Hand[of] == nil || m.Hand[of].Sets[sup] == "" {
+			m.handle(of, sup, sup+"__*")
+		}
+		if of != mod {
+			sup = "`windows/" + of + "`." + sup
+		}
+		text += "    axiom " + name + " ⊆ " + sup + "\n"
+	}
+	m.set(mod, name, text)
 }
 
 func isConst(m *Model, t *Type) bool {

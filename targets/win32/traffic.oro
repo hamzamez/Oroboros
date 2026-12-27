@@ -6,20 +6,24 @@ module windows/traffic {
     use windows/minwindef
     use windows/qos
     use windows/winnt
+    pub set TCCLIENT = host "TCCLIENT__*"
+    pub set TCFILTER = host "TCFILTER__*"
+    pub set TCFLOW = host "TCFLOW__*"
+    pub set TCINTERFACE = host "TCINTERFACE__*"
     pub set TCI_CLIENT_FUNC_LIST = record { ClNotifyHandler ∈ basetsd.ULONG_PTR, ClAddFlowCompleteHandler ∈ basetsd.ULONG_PTR, ClModifyFlowCompleteHandler ∈ basetsd.ULONG_PTR, ClDeleteFlowCompleteHandler ∈ basetsd.ULONG_PTR }
     repr TCI_CLIENT_FUNC_LIST c(ClNotifyHandler, ClAddFlowCompleteHandler, ClModifyFlowCompleteHandler, ClDeleteFlowCompleteHandler)
     pub set TC_GEN_FILTER = record { AddressType ∈ minwindef.USHORT, PatternSize ∈ minwindef.ULONG, Pattern ∈ basetsd.ULONG_PTR, Mask ∈ basetsd.ULONG_PTR }
     repr TC_GEN_FILTER c(AddressType, PatternSize, Pattern, Mask)
-    pub fn TcOpenInterfaceA(pInterfaceName ∈ String, ClientHandle ∈ winnt.HANDLE, ClIfcCtx ∈ winnt.HANDLE) (pIfcHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.ULONG) where nulfree(pInterfaceName) { host expr call TcOpenInterfaceA(pInterfaceName, ClientHandle, ClIfcCtx, &pIfcHandle) stdcall lib "traffic" }
-    pub fn TcCloseInterface(IfcHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcCloseInterface stdcall lib "traffic" }
-    pub fn TcQueryInterface(IfcHandle ∈ winnt.HANDLE, pGuidParam ∈ guiddef.GUID, NotifyChange ∈ winnt.BOOLEAN, pBufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where pBufferSize <= len(Buffer) { host expr call TcQueryInterface(IfcHandle, &pGuidParam, NotifyChange, &pBufferSize, Buffer) stdcall lib "traffic" }
-    pub fn TcSetInterface(IfcHandle ∈ winnt.HANDLE, pGuidParam ∈ guiddef.GUID, Buffer ∈ Array(0..255)) (r ∈ minwindef.ULONG) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call TcSetInterface(IfcHandle, &pGuidParam, len(Buffer), Buffer) stdcall lib "traffic" }
+    pub fn TcOpenInterfaceA(pInterfaceName ∈ String, ClientHandle ∈ TCCLIENT, ClIfcCtx ∈ winnt.HANDLE) (pIfcHandle ∈ Option(TCINTERFACE), r ∈ minwindef.ULONG) where nulfree(pInterfaceName) ensure ClientHandle' ↦ _ && (r == 0 ⇒ pIfcHandle ↦ _) { host expr call TcOpenInterfaceA(pInterfaceName, ClientHandle, ClIfcCtx, &pIfcHandle) stdcall lib "traffic" }
+    pub fn TcCloseInterface(IfcHandle ∈ TCINTERFACE) (r ∈ minwindef.ULONG) where IfcHandle ↦ _ { host expr call TcCloseInterface stdcall lib "traffic" }
+    pub fn TcQueryInterface(IfcHandle ∈ TCINTERFACE, pGuidParam ∈ guiddef.GUID, NotifyChange ∈ winnt.BOOLEAN, pBufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where pBufferSize <= len(Buffer) ensure IfcHandle' ↦ _ { host expr call TcQueryInterface(IfcHandle, &pGuidParam, NotifyChange, &pBufferSize, Buffer) stdcall lib "traffic" }
+    pub fn TcSetInterface(IfcHandle ∈ TCINTERFACE, pGuidParam ∈ guiddef.GUID, Buffer ∈ Array(0..255)) (r ∈ minwindef.ULONG) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer && IfcHandle' ↦ _ { host expr call TcSetInterface(IfcHandle, &pGuidParam, len(Buffer), Buffer) stdcall lib "traffic" }
     pub fn TcQueryFlowA(pFlowName ∈ String, pGuidParam ∈ guiddef.GUID, pBufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where nulfree(pFlowName) && pBufferSize <= len(Buffer) { host expr call TcQueryFlowA(pFlowName, &pGuidParam, &pBufferSize, Buffer) stdcall lib "traffic" }
     pub fn TcSetFlowA(pFlowName ∈ String, pGuidParam ∈ guiddef.GUID, Buffer ∈ Array(0..255)) (r ∈ minwindef.ULONG) where nulfree(pFlowName) && len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call TcSetFlowA(pFlowName, &pGuidParam, len(Buffer), Buffer) stdcall lib "traffic" }
-    pub fn TcGetFlowNameA(FlowHandle ∈ winnt.HANDLE, pFlowName ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(pFlowName) <= 2^32-1 { host expr call TcGetFlowNameA(FlowHandle, len(pFlowName), pFlowName) stdcall lib "traffic" }
-    pub fn TcDeregisterClient(ClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeregisterClient stdcall lib "traffic" }
-    pub fn TcDeleteFlow(FlowHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeleteFlow stdcall lib "traffic" }
-    pub fn TcDeleteFilter(FilterHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call TcDeleteFilter stdcall lib "traffic" }
+    pub fn TcGetFlowNameA(FlowHandle ∈ TCFLOW, pFlowName ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(pFlowName) <= 2^32-1 ensure FlowHandle' ↦ _ { host expr call TcGetFlowNameA(FlowHandle, len(pFlowName), pFlowName) stdcall lib "traffic" }
+    pub fn TcDeregisterClient(ClientHandle ∈ TCCLIENT) (r ∈ minwindef.ULONG) where ClientHandle ↦ _ { host expr call TcDeregisterClient stdcall lib "traffic" }
+    pub fn TcDeleteFlow(FlowHandle ∈ TCFLOW) (r ∈ minwindef.ULONG) where FlowHandle ↦ _ { host expr call TcDeleteFlow stdcall lib "traffic" }
+    pub fn TcDeleteFilter(FilterHandle ∈ TCFILTER) (r ∈ minwindef.ULONG) where FilterHandle ↦ _ { host expr call TcDeleteFilter stdcall lib "traffic" }
     pub CURRENT_TCI_VERSION = 2
     pub TC_NOTIFY_IFC_UP = 1
     pub TC_NOTIFY_IFC_CLOSE = 2

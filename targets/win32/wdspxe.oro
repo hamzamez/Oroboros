@@ -4,6 +4,7 @@ module windows/wdspxe {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set PXEPROVIDERS = host "PXEPROVIDERS__*"
     pub set PXE_ADDRESS = record { uFlags ∈ minwindef.ULONG, bAddress ∈ Array(0..255), uAddrLen ∈ minwindef.ULONG, uPort ∈ minwindef.USHORT }
     repr PXE_ADDRESS c(uFlags, bAddress[16], uAddrLen, uPort)
     pub set PXE_BOOT_ACTION = 0..2^32-1
@@ -17,8 +18,8 @@ module windows/wdspxe {
     pub fn PxeProviderRegister(pszProviderName ∈ Array(0..255), pszModulePath ∈ Array(0..255), Index ∈ PXE_REG_INDEX, bIsCritical ∈ minwindef.BOOL) (phProviderKey ∈ Option(minwindef.HKEY), r ∈ minwindef.DWORD) where len(pszProviderName) >= 2 && len(pszProviderName) % 2 == 0 && pszProviderName[len(pszProviderName)-1] == 0 && pszProviderName[len(pszProviderName)-2] == 0 && len(pszModulePath) >= 2 && len(pszModulePath) % 2 == 0 && pszModulePath[len(pszModulePath)-1] == 0 && pszModulePath[len(pszModulePath)-2] == 0 ensure pszProviderName' == pszProviderName && pszModulePath' == pszModulePath { host expr call PxeProviderRegister(pszProviderName, pszModulePath, Index, bIsCritical, &phProviderKey) stdcall lib "wdspxe" }
     pub fn PxeProviderUnRegister(pszProviderName ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pszProviderName) >= 2 && len(pszProviderName) % 2 == 0 && pszProviderName[len(pszProviderName)-1] == 0 && pszProviderName[len(pszProviderName)-2] == 0 ensure pszProviderName' == pszProviderName { host expr call PxeProviderUnRegister stdcall lib "wdspxe" }
     pub fn PxeProviderQueryIndex(pszProviderName ∈ Array(0..255)) (puIndex ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pszProviderName) >= 2 && len(pszProviderName) % 2 == 0 && pszProviderName[len(pszProviderName)-1] == 0 && pszProviderName[len(pszProviderName)-2] == 0 ensure pszProviderName' == pszProviderName { host expr call PxeProviderQueryIndex(pszProviderName, &puIndex) stdcall lib "wdspxe" }
-    pub fn PxeProviderEnumFirst() (phEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call PxeProviderEnumFirst(&phEnum) stdcall lib "wdspxe" }
-    pub fn PxeProviderEnumClose(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call PxeProviderEnumClose stdcall lib "wdspxe" }
+    pub fn PxeProviderEnumFirst() (phEnum ∈ Option(PXEPROVIDERS), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ phEnum ↦ _) { host expr call PxeProviderEnumFirst(&phEnum) stdcall lib "wdspxe" }
+    pub fn PxeProviderEnumClose(hEnum ∈ PXEPROVIDERS) (r ∈ minwindef.DWORD) where hEnum ↦ _ { host expr call PxeProviderEnumClose stdcall lib "wdspxe" }
     pub fn PxeSendReply(hClientRequest ∈ winnt.HANDLE, pPacket ∈ Array(0..255), pAddress ∈ PXE_ADDRESS) (r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call PxeSendReply(hClientRequest, pPacket, len(pPacket), &pAddress) stdcall lib "wdspxe" }
     pub fn PxeAsyncRecvDone(hClientRequest ∈ winnt.HANDLE, Action ∈ PXE_BOOT_ACTION) (r ∈ minwindef.DWORD) { host expr call PxeAsyncRecvDone stdcall lib "wdspxe" }
     pub fn PxeProviderSetAttribute(hProvider ∈ winnt.HANDLE, Attribute ∈ PXE_PROVIDER_ATTRIBUTE, pParameterBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pParameterBuffer) <= 2^32-1 ensure pParameterBuffer' == pParameterBuffer { host expr call PxeProviderSetAttribute(hProvider, Attribute, pParameterBuffer, len(pParameterBuffer)) stdcall lib "wdspxe" }

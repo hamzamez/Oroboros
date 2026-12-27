@@ -137,10 +137,10 @@ module windows/wincrypt {
     repr CTL_INFO c(dwVersion, SubjectUsage, ListIdentifier, SequenceNumber, ThisUpdate, NextUpdate, SubjectAlgorithm, cCTLEntry, rgCTLEntry, cExtension, rgExtension)
     pub set CTL_USAGE = record { cUsageIdentifier ∈ minwindef.DWORD, rgpszUsageIdentifier ∈ basetsd.ULONG_PTR }
     repr CTL_USAGE c(cUsageIdentifier, rgpszUsageIdentifier)
-    pub set HCERTCHAINENGINE = winnt.HANDLE
+    pub set HCERTCHAINENGINE = host "HCERTCHAINENGINE__*"
     pub set HCERTSTORE = host "HCERTSTORE__*"
     pub set HCERT_SERVER_OCSP_RESPONSE = host "HCERT_SERVER_OCSP_RESPONSE__*"
-    pub set HCRYPTASYNC = winnt.HANDLE
+    pub set HCRYPTASYNC = host "HCRYPTASYNC__*"
     pub set HCRYPTDEFAULTCONTEXT = host "HCRYPTDEFAULTCONTEXT__*"
     pub set HCRYPTHASH = basetsd.ULONG_PTR
     pub set HCRYPTKEY = basetsd.ULONG_PTR
@@ -340,15 +340,15 @@ module windows/wincrypt {
     pub fn FindCertsByIssuer_null_pCertChains_pbEncodedIssuerName(pcbCertChains ∈ minwindef.DWORD inout, cbEncodedIssuerName ∈ minwindef.DWORD, pwszPurpose ∈ Array(0..255), dwKeySpec ∈ minwindef.DWORD) (pcCertChains ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where pcbCertChains == 0 && cbEncodedIssuerName == 0 && len(pwszPurpose) >= 2 && len(pwszPurpose) % 2 == 0 && pwszPurpose[len(pwszPurpose)-1] == 0 && pwszPurpose[len(pwszPurpose)-2] == 0 ensure pwszPurpose' == pwszPurpose { host expr call FindCertsByIssuer(NULL, &pcbCertChains, &pcCertChains, NULL, cbEncodedIssuerName, pwszPurpose, dwKeySpec) stdcall lib "wintrust" }
     pub fn FindCertsByIssuer_null_tables(pcbCertChains ∈ minwindef.DWORD inout, cbEncodedIssuerName ∈ minwindef.DWORD, dwKeySpec ∈ minwindef.DWORD) (pcCertChains ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where pcbCertChains == 0 && cbEncodedIssuerName == 0 { host expr call FindCertsByIssuer(NULL, &pcbCertChains, &pcCertChains, NULL, cbEncodedIssuerName, NULL, dwKeySpec) stdcall lib "wintrust" }
     pub fn CryptMemFree(pv ∈ Option(ptr)) () { host stmt call CryptMemFree stdcall lib "crypt32" }
-    pub fn CryptCreateAsyncHandle(dwFlags ∈ minwindef.DWORD) (phAsync ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call CryptCreateAsyncHandle(dwFlags, &phAsync) stdcall lib "crypt32" }
-    pub fn CryptGetAsyncParam(hAsync ∈ HCRYPTASYNC, pszParamOid ∈ String, ppvParam ∈ Option(ptr), ppfnFree ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(pszParamOid) { host expr call CryptGetAsyncParam stdcall lib "crypt32" }
-    pub fn CryptCloseAsyncHandle(hAsync ∈ Option(HCRYPTASYNC)) (r ∈ minwindef.BOOL) { host expr call CryptCloseAsyncHandle stdcall lib "crypt32" }
+    pub fn CryptCreateAsyncHandle(dwFlags ∈ minwindef.DWORD) (phAsync ∈ Option(HCRYPTASYNC), r ∈ minwindef.BOOL) ensure (r != 0 ⇒ phAsync ↦ _) { host expr call CryptCreateAsyncHandle(dwFlags, &phAsync) stdcall lib "crypt32" }
+    pub fn CryptGetAsyncParam(hAsync ∈ HCRYPTASYNC, pszParamOid ∈ String, ppvParam ∈ Option(ptr), ppfnFree ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(pszParamOid) ensure hAsync' ↦ _ { host expr call CryptGetAsyncParam stdcall lib "crypt32" }
+    pub fn CryptCloseAsyncHandle(hAsync ∈ Option(HCRYPTASYNC)) (r ∈ minwindef.BOOL) where hAsync ↦ _ { host expr call CryptCloseAsyncHandle stdcall lib "crypt32" }
     pub fn CryptUninstallCancelRetrieval(dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptUninstallCancelRetrieval(dwFlags, NULL) stdcall lib "cryptnet" }
     pub fn CryptCreateKeyIdentifierFromCSP(dwCertEncodingType ∈ minwindef.DWORD, pszPubKeyOID ∈ String, pPubKeyStruc ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, pbHash ∈ Array(0..255) inout, pcbHash ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pszPubKeyOID) && len(pPubKeyStruc) <= 2^32-1 && pcbHash <= len(pbHash) ensure pPubKeyStruc' == pPubKeyStruc && pszPubKeyOID' ↦ _ && pPubKeyStruc' ↦ _ { host expr call CryptCreateKeyIdentifierFromCSP(dwCertEncodingType, pszPubKeyOID, pPubKeyStruc, len(pPubKeyStruc), dwFlags, NULL, pbHash, &pcbHash) stdcall lib "crypt32" }
     pub fn CryptCreateKeyIdentifierFromCSP_null(dwCertEncodingType ∈ minwindef.DWORD, pPubKeyStruc ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, pbHash ∈ Array(0..255) inout, pcbHash ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pPubKeyStruc) <= 2^32-1 && pcbHash <= len(pbHash) ensure pPubKeyStruc' == pPubKeyStruc && pPubKeyStruc' ↦ _ { host expr call CryptCreateKeyIdentifierFromCSP(dwCertEncodingType, NULL, pPubKeyStruc, len(pPubKeyStruc), dwFlags, NULL, pbHash, &pcbHash) stdcall lib "crypt32" }
     pub fn CryptCreateKeyIdentifierFromCSP_null_pbHash(dwCertEncodingType ∈ minwindef.DWORD, pszPubKeyOID ∈ String, pPubKeyStruc ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, pcbHash ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pszPubKeyOID) && len(pPubKeyStruc) <= 2^32-1 && pcbHash == 0 ensure pPubKeyStruc' == pPubKeyStruc && pszPubKeyOID' ↦ _ && pPubKeyStruc' ↦ _ { host expr call CryptCreateKeyIdentifierFromCSP(dwCertEncodingType, pszPubKeyOID, pPubKeyStruc, len(pPubKeyStruc), dwFlags, NULL, NULL, &pcbHash) stdcall lib "crypt32" }
-    pub fn CertFreeCertificateChainEngine(hChainEngine ∈ Option(HCERTCHAINENGINE)) () { host stmt call CertFreeCertificateChainEngine stdcall lib "crypt32" }
-    pub fn CertResyncCertificateChainEngine(hChainEngine ∈ Option(HCERTCHAINENGINE)) (r ∈ minwindef.BOOL) { host expr call CertResyncCertificateChainEngine stdcall lib "crypt32" }
+    pub fn CertFreeCertificateChainEngine(hChainEngine ∈ Option(HCERTCHAINENGINE)) () where hChainEngine ↦ _ { host stmt call CertFreeCertificateChainEngine stdcall lib "crypt32" }
+    pub fn CertResyncCertificateChainEngine(hChainEngine ∈ Option(HCERTCHAINENGINE)) (r ∈ minwindef.BOOL) ensure hChainEngine' ↦ _ { host expr call CertResyncCertificateChainEngine stdcall lib "crypt32" }
     pub fn CertFreeCertificateChain(pChainContext ∈ PCCERT_CHAIN_CONTEXT) () { host stmt call CertFreeCertificateChain stdcall lib "crypt32" }
     pub fn CertDuplicateCertificateChain(pChainContext ∈ PCCERT_CHAIN_CONTEXT) (r ∈ Option(PCCERT_CHAIN_CONTEXT)) { host expr call CertDuplicateCertificateChain stdcall lib "crypt32" niche NULL }
     pub fn CertFindChainInStore(hCertStore ∈ HCERTSTORE, dwCertEncodingType ∈ minwindef.DWORD, dwFindFlags ∈ minwindef.DWORD, dwFindType ∈ minwindef.DWORD, pvFindPara ∈ Option(ptr), pPrevChainContext ∈ Option(PCCERT_CHAIN_CONTEXT)) (r ∈ Option(PCCERT_CHAIN_CONTEXT)) { host expr call CertFindChainInStore stdcall lib "crypt32" niche NULL }

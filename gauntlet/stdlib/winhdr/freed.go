@@ -147,6 +147,9 @@ func (d *decl) success(e, res string) string {
 			b.WriteString(strconv.Itoa(n))
 		}
 	}
+	if b.String() == res { // `_Success_(return)`, which C asks of a number
+		return res + " != 0"
+	}
 	return b.String()
 }
 

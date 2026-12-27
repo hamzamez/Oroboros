@@ -14,6 +14,7 @@ module windows/shlobj_core {
     // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
     pub set CABINETSTATE = record { nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
     repr CABINETSTATE c(cLength ∈ minwindef.WORD = size, nVersion, bits, fMenuEnumFilter) pack(1)
+    pub set CHANGELOCK = host "CHANGELOCK__*"
     fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set GPFIDL_FLAGS = -2^31..2^31-1
     pub set HPSXA = host "HPSXA__*"
@@ -75,8 +76,8 @@ module windows/shlobj_core {
     pub fn SHHandleUpdateImage(pidlExtra ∈ shtypes.LPCITEMIDLIST) (r ∈ minwindef.INT) { host expr call SHHandleUpdateImage stdcall lib "shell32" }
     pub fn SHUpdateImageA(pszHashItem ∈ String, iIndex ∈ minwindef.INT, uFlags ∈ minwindef.UINT, iImageIndex ∈ minwindef.INT) () where nulfree(pszHashItem) ensure pszHashItem' ↦ _ { host stmt call SHUpdateImageA stdcall lib "shell32" }
     pub fn SHChangeNotifyDeregister(ulID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHChangeNotifyDeregister stdcall lib "shell32" }
-    pub fn SHChangeNotification_Lock(hChange ∈ winnt.HANDLE, dwProcId ∈ minwindef.DWORD, pppidl ∈ Option(ptr)) (plEvent ∈ winnt.LONG, r ∈ Option(winnt.HANDLE)) { host expr call SHChangeNotification_Lock(hChange, dwProcId, pppidl, &plEvent) stdcall lib "shell32" niche NULL }
-    pub fn SHChangeNotification_Unlock(hLock ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SHChangeNotification_Unlock stdcall lib "shell32" }
+    pub fn SHChangeNotification_Lock(hChange ∈ winnt.HANDLE, dwProcId ∈ minwindef.DWORD, pppidl ∈ Option(ptr)) (plEvent ∈ winnt.LONG, r ∈ Option(CHANGELOCK)) ensure r ↦ _ { host expr call SHChangeNotification_Lock(hChange, dwProcId, pppidl, &plEvent) stdcall lib "shell32" niche NULL }
+    pub fn SHChangeNotification_Unlock(hLock ∈ CHANGELOCK) (r ∈ minwindef.BOOL) where hLock ↦ _ { host expr call SHChangeNotification_Unlock stdcall lib "shell32" }
     pub fn RestartDialog(hwnd ∈ Option(windef.HWND), pszPrompt ∈ Array(0..255), dwReturn ∈ minwindef.DWORD) (r ∈ minwindef.INT) where len(pszPrompt) >= 2 && len(pszPrompt) % 2 == 0 && pszPrompt[len(pszPrompt)-1] == 0 && pszPrompt[len(pszPrompt)-2] == 0 ensure pszPrompt' == pszPrompt { host expr call RestartDialog stdcall lib "shell32" }
     pub fn RestartDialog_null(hwnd ∈ Option(windef.HWND), dwReturn ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call RestartDialog(hwnd, NULL, dwReturn) stdcall lib "shell32" }
     pub fn RestartDialogEx(hwnd ∈ Option(windef.HWND), pszPrompt ∈ Array(0..255), dwReturn ∈ minwindef.DWORD, dwReasonCode ∈ minwindef.DWORD) (r ∈ minwindef.INT) where len(pszPrompt) >= 2 && len(pszPrompt) % 2 == 0 && pszPrompt[len(pszPrompt)-1] == 0 && pszPrompt[len(pszPrompt)-2] == 0 ensure pszPrompt' == pszPrompt { host expr call RestartDialogEx stdcall lib "shell32" }

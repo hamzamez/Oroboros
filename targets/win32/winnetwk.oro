@@ -4,7 +4,6 @@ module windows/winnetwk {
     use windows/basetsd
     use windows/minwindef
     use windows/windef
-    use windows/winnt
     pub set CONNECTDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
     repr CONNECTDLGSTRUCTA c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
     pub set CONNECTDLGSTRUCTW = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
@@ -13,6 +12,7 @@ module windows/winnetwk {
     repr DISCDLGSTRUCTA c(cbStructure ∈ minwindef.DWORD = size, hwndOwner, lpLocalName, lpRemoteName, dwFlags)
     pub set NETCONNECTINFOSTRUCT = record { dwFlags ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwDelay ∈ minwindef.DWORD, dwOptDataSize ∈ minwindef.DWORD }
     repr NETCONNECTINFOSTRUCT c(cbStructure ∈ minwindef.DWORD = size, dwFlags, dwSpeed, dwDelay, dwOptDataSize)
+    pub set NETENUM = host "NETENUM__*"
     pub set NETINFOSTRUCT = record { dwProviderVersion ∈ minwindef.DWORD, dwStatus ∈ minwindef.DWORD, dwCharacteristics ∈ minwindef.DWORD, dwHandle ∈ basetsd.ULONG_PTR, wNetType ∈ minwindef.WORD, dwPrinters ∈ minwindef.DWORD, dwDrives ∈ minwindef.DWORD }
     repr NETINFOSTRUCT c(cbStructure ∈ minwindef.DWORD = size, dwProviderVersion, dwStatus, dwCharacteristics, dwHandle, wNetType, dwPrinters, dwDrives)
     pub set NETRESOURCEA = record { dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwDisplayType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), lpComment ∈ Option(String), lpProvider ∈ Option(String) }
@@ -44,10 +44,10 @@ module windows/winnetwk {
     pub fn WNetConnectionDialog(hwnd ∈ windef.HWND, dwType ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetConnectionDialog stdcall lib "mpr" }
     pub fn WNetDisconnectDialog(hwnd ∈ Option(windef.HWND), dwType ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WNetDisconnectDialog stdcall lib "mpr" }
     pub fn WNetDisconnectDialog1A(lpConnDlgStruct ∈ DISCDLGSTRUCTA) (r ∈ minwindef.DWORD) { host expr call WNetDisconnectDialog1A(&lpConnDlgStruct) stdcall lib "mpr" }
-    pub fn WNetOpenEnumA(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ Option(ptr)) (lphEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WNetOpenEnumA(dwScope, dwType, dwUsage, lpNetResource, &lphEnum) stdcall lib "mpr" }
-    pub fn WNetOpenEnumA_lpNetResource(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ NETRESOURCEA) (lphEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WNetOpenEnumA(dwScope, dwType, dwUsage, &lpNetResource, &lphEnum) stdcall lib "mpr" }
-    pub fn WNetEnumResourceA(hEnum ∈ winnt.HANDLE, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) { host expr call WNetEnumResourceA(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "mpr" }
-    pub fn WNetCloseEnum(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WNetCloseEnum stdcall lib "mpr" }
+    pub fn WNetOpenEnumA(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ Option(ptr)) (lphEnum ∈ Option(NETENUM), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ lphEnum ↦ _) { host expr call WNetOpenEnumA(dwScope, dwType, dwUsage, lpNetResource, &lphEnum) stdcall lib "mpr" }
+    pub fn WNetOpenEnumA_lpNetResource(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ NETRESOURCEA) (lphEnum ∈ Option(NETENUM), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ lphEnum ↦ _) { host expr call WNetOpenEnumA(dwScope, dwType, dwUsage, &lpNetResource, &lphEnum) stdcall lib "mpr" }
+    pub fn WNetEnumResourceA(hEnum ∈ NETENUM, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) ensure hEnum' ↦ _ { host expr call WNetEnumResourceA(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "mpr" }
+    pub fn WNetCloseEnum(hEnum ∈ NETENUM) (r ∈ minwindef.DWORD) where hEnum ↦ _ { host expr call WNetCloseEnum stdcall lib "mpr" }
     pub fn WNetGetResourceParentA(lpNetResource ∈ NETRESOURCEA, lpBuffer ∈ Array(0..255) inout, lpcbBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpcbBuffer <= len(lpBuffer) { host expr call WNetGetResourceParentA(&lpNetResource, lpBuffer, &lpcbBuffer) stdcall lib "mpr" }
     pub fn WNetGetUniversalNameA(lpLocalPath ∈ String, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(lpLocalPath) && lpBufferSize <= len(lpBuffer) ensure lpLocalPath' ↦ _ { host expr call WNetGetUniversalNameA(lpLocalPath, dwInfoLevel, lpBuffer, &lpBufferSize) stdcall lib "mpr" }
     pub fn WNetGetUserA(lpName ∈ String, lpUserName ∈ Array(0..255) inout, lpnLength ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where nulfree(lpName) && lpnLength <= len(lpUserName) ensure lpName' ↦ _ { host expr call WNetGetUserA(lpName, lpUserName, &lpnLength) stdcall lib "mpr" }

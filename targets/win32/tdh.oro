@@ -11,7 +11,7 @@ module windows/tdh {
     pub set TDH_CONTEXT = record { ParameterValue ∈ winnt.ULONGLONG, ParameterType ∈ TDH_CONTEXT_TYPE, ParameterSize ∈ minwindef.ULONG }
     repr TDH_CONTEXT c(ParameterValue, ParameterType, ParameterSize)
     pub set TDH_CONTEXT_TYPE = -2^31..2^31-1
-    pub set TDH_HANDLE = winnt.HANDLE
+    pub set TDH_HANDLE = host "TDH_HANDLE__*"
     pub set TEMPLATE_FLAGS = -2^31..2^31-1
     pub fn TdhEnumerateProviders(pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviders(pBuffer, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateProviders_null(pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize == 0 { host expr call TdhEnumerateProviders(NULL, &pBufferSize) stdcall lib "tdh" }
@@ -25,8 +25,8 @@ module windows/tdh {
     pub fn TdhLoadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhLoadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhUnloadManifest(Manifest ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(Manifest) >= 2 && len(Manifest) % 2 == 0 && Manifest[len(Manifest)-1] == 0 && Manifest[len(Manifest)-2] == 0 ensure Manifest' == Manifest { host expr call TdhUnloadManifest stdcall lib "tdh" }
     pub fn TdhUnloadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhUnloadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
-    pub fn TdhOpenDecodingHandle() (Handle ∈ Option(winnt.HANDLE), r ∈ TDHSTATUS) { host expr call TdhOpenDecodingHandle(&Handle) stdcall lib "tdh" }
-    pub fn TdhCloseDecodingHandle(Handle ∈ TDH_HANDLE) (r ∈ TDHSTATUS) { host expr call TdhCloseDecodingHandle stdcall lib "tdh" }
+    pub fn TdhOpenDecodingHandle() (Handle ∈ Option(TDH_HANDLE), r ∈ TDHSTATUS) ensure (r == 0 ⇒ Handle ↦ _) { host expr call TdhOpenDecodingHandle(&Handle) stdcall lib "tdh" }
+    pub fn TdhCloseDecodingHandle(Handle ∈ TDH_HANDLE) (r ∈ TDHSTATUS) where Handle ↦ _ { host expr call TdhCloseDecodingHandle stdcall lib "tdh" }
     pub fn TdhLoadManifestFromBinary(BinaryPath ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(BinaryPath) >= 2 && len(BinaryPath) % 2 == 0 && BinaryPath[len(BinaryPath)-1] == 0 && BinaryPath[len(BinaryPath)-2] == 0 ensure BinaryPath' == BinaryPath { host expr call TdhLoadManifestFromBinary stdcall lib "tdh" }
     pub fn TdhEnumerateManifestProviderEvents(ProviderGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, Buffer, &BufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateManifestProviderEvents_null(ProviderGuid ∈ guiddef.GUID, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize == 0 { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, NULL, &BufferSize) stdcall lib "tdh" }

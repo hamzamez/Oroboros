@@ -13,6 +13,7 @@ module windows/ntsecapi {
     fn AUDIT_POLICY_INFORMATION_at(p ∈ ptr) (e ∈ AUDIT_POLICY_INFORMATION) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
     pub fn AUDIT_POLICY_INFORMATION_read(p ∈ ptr) (AUDIT_POLICY_INFORMATION) { AUDIT_POLICY_INFORMATION_at(p) }
     fn AuditFree_block(a1 ∈ ptr) () { host stmt call AuditFree stdcall lib "advapi32" }
+    pub set LSALOGON = host "LSALOGON__*"
     pub set LSA_ENUMERATION_INFORMATION_told = record { Sid ∈ Option(Array(0..255)) }
     pub set LSA_ENUMERATION_INFORMATION_raw = record { Sid ∈ basetsd.ULONG_PTR }
     repr LSA_ENUMERATION_INFORMATION_raw c(Sid)
@@ -76,9 +77,9 @@ module windows/ntsecapi {
     pub fn TRUSTED_DOMAIN_INFORMATION_EX_read(p ∈ ptr) (TRUSTED_DOMAIN_INFORMATION_EX_told) { e = TRUSTED_DOMAIN_INFORMATION_EX_at(p); TRUSTED_DOMAIN_INFORMATION_EX_tell(e) }
     pub fn TRUSTED_DOMAIN_INFORMATION_EX_tell(e ∈ TRUSTED_DOMAIN_INFORMATION_EX_raw) (TRUSTED_DOMAIN_INFORMATION_EX_told) { record { Name : lsalookup.LSA_UNICODE_STRING_tell(e.Name), FlatName : lsalookup.LSA_UNICODE_STRING_tell(e.FlatName), Sid : held.sid(e.Sid), TrustDirection : e.TrustDirection, TrustType : e.TrustType, TrustAttributes : e.TrustAttributes } }
     pub set TRUSTED_INFORMATION_CLASS = -2^31..2^31-1
-    pub fn LsaCallAuthenticationPackage(LsaHandle ∈ winnt.HANDLE, AuthenticationPackage ∈ minwindef.ULONG, ProtocolSubmitBuffer ∈ Array(0..255), ProtocolReturnBuffer ∈ Option(ptr)) (ReturnBufferLength ∈ minwindef.ULONG, ProtocolStatus ∈ bcrypt.NTSTATUS, r ∈ bcrypt.NTSTATUS) where len(ProtocolSubmitBuffer) <= 2^32-1 ensure ProtocolSubmitBuffer' == ProtocolSubmitBuffer { host expr call LsaCallAuthenticationPackage(LsaHandle, AuthenticationPackage, ProtocolSubmitBuffer, len(ProtocolSubmitBuffer), ProtocolReturnBuffer, &ReturnBufferLength, &ProtocolStatus) stdcall lib "secur32" }
-    pub fn LsaDeregisterLogonProcess(LsaHandle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDeregisterLogonProcess stdcall lib "secur32" }
-    pub fn LsaConnectUntrusted() (LsaHandle ∈ Option(winnt.HANDLE), r ∈ bcrypt.NTSTATUS) { host expr call LsaConnectUntrusted(&LsaHandle) stdcall lib "secur32" }
+    pub fn LsaCallAuthenticationPackage(LsaHandle ∈ LSALOGON, AuthenticationPackage ∈ minwindef.ULONG, ProtocolSubmitBuffer ∈ Array(0..255), ProtocolReturnBuffer ∈ Option(ptr)) (ReturnBufferLength ∈ minwindef.ULONG, ProtocolStatus ∈ bcrypt.NTSTATUS, r ∈ bcrypt.NTSTATUS) where len(ProtocolSubmitBuffer) <= 2^32-1 ensure ProtocolSubmitBuffer' == ProtocolSubmitBuffer && LsaHandle' ↦ _ { host expr call LsaCallAuthenticationPackage(LsaHandle, AuthenticationPackage, ProtocolSubmitBuffer, len(ProtocolSubmitBuffer), ProtocolReturnBuffer, &ReturnBufferLength, &ProtocolStatus) stdcall lib "secur32" }
+    pub fn LsaDeregisterLogonProcess(LsaHandle ∈ LSALOGON) (r ∈ bcrypt.NTSTATUS) where LsaHandle ↦ _ { host expr call LsaDeregisterLogonProcess stdcall lib "secur32" }
+    pub fn LsaConnectUntrusted() (LsaHandle ∈ Option(LSALOGON), r ∈ bcrypt.NTSTATUS) ensure (r >= 0 ⇒ LsaHandle ↦ _) { host expr call LsaConnectUntrusted(&LsaHandle) stdcall lib "secur32" }
     pub fn LsaFreeMemory(Buffer ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaFreeMemory stdcall lib "advapi32" }
     pub fn LsaClose(ObjectHandle ∈ LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaClose stdcall lib "advapi32" }
     fn LsaEnumerateLogonSessions_made() (LogonSessionCount ∈ minwindef.ULONG, LogonSessionList ∈ basetsd.ULONG_PTR, r ∈ bcrypt.NTSTATUS) { host expr call LsaEnumerateLogonSessions(&LogonSessionCount, &LogonSessionList) stdcall lib "secur32" }

@@ -3,9 +3,11 @@
 module windows/namespaceapi {
     use windows/minwindef
     use windows/winnt
-    pub fn ClosePrivateNamespace(Handle ∈ winnt.HANDLE, Flags ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) { host expr call ClosePrivateNamespace stdcall lib "kernel32" }
-    pub fn DeleteBoundaryDescriptor(BoundaryDescriptor ∈ winnt.HANDLE) () { host stmt call DeleteBoundaryDescriptor stdcall lib "kernel32" }
-    pub fn CreateBoundaryDescriptorW(Name ∈ Array(0..255), Flags ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) where len(Name) >= 2 && len(Name) % 2 == 0 && Name[len(Name)-1] == 0 && Name[len(Name)-2] == 0 ensure Name' == Name { host expr call CreateBoundaryDescriptorW stdcall lib "kernel32" niche NULL }
+    pub set BOUNDARY = host "BOUNDARY__*"
+    pub set PRIVATENAMESPACE = host "PRIVATENAMESPACE__*"
+    pub fn ClosePrivateNamespace(Handle ∈ PRIVATENAMESPACE, Flags ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) where Handle ↦ _ { host expr call ClosePrivateNamespace stdcall lib "kernel32" }
+    pub fn DeleteBoundaryDescriptor(BoundaryDescriptor ∈ BOUNDARY) () where BoundaryDescriptor ↦ _ { host stmt call DeleteBoundaryDescriptor stdcall lib "kernel32" }
+    pub fn CreateBoundaryDescriptorW(Name ∈ Array(0..255), Flags ∈ minwindef.ULONG) (r ∈ Option(BOUNDARY)) where len(Name) >= 2 && len(Name) % 2 == 0 && Name[len(Name)-1] == 0 && Name[len(Name)-2] == 0 ensure Name' == Name && r ↦ _ { host expr call CreateBoundaryDescriptorW stdcall lib "kernel32" niche NULL }
     pub PRIVATE_NAMESPACE_FLAG_DESTROY = 1
 }
 // left out, a handle of the program's written again through a pointer: AddSIDToBoundaryDescriptor

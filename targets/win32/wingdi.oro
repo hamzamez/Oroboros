@@ -249,6 +249,7 @@ module windows/wingdi {
     repr LOGPEN c(lopnStyle, lopnWidth, lopnColor)
     pub set MAT2 = record { eM11 ∈ FIXED, eM12 ∈ FIXED, eM21 ∈ FIXED, eM22 ∈ FIXED }
     repr MAT2 c(eM11, eM12, eM21, eM22)
+    pub set MEMORYFONT = host "MEMORYFONT__*"
     pub set METAFILEPICT = record { mm ∈ winnt.LONG, xExt ∈ winnt.LONG, yExt ∈ winnt.LONG, hMF ∈ Option(minwindef.HMETAFILE) }
     repr METAFILEPICT c(mm, xExt, yExt, hMF)
     pub set OUTLINETEXTMETRICA = record { otmSize ∈ minwindef.UINT, otmTextMetrics ∈ TEXTMETRICA, otmFiller ∈ minwindef.BYTE, otmPanoseNumber ∈ PANOSE, otmfsSelection ∈ minwindef.UINT, otmfsType ∈ minwindef.UINT, otmsCharSlopeRise ∈ minwindef.INT, otmsCharSlopeRun ∈ minwindef.INT, otmItalicAngle ∈ minwindef.INT, otmEMSquare ∈ minwindef.UINT, otmAscent ∈ minwindef.INT, otmDescent ∈ minwindef.INT, otmLineGap ∈ minwindef.UINT, otmsCapEmHeight ∈ minwindef.UINT, otmsXHeight ∈ minwindef.UINT, otmrcFontBox ∈ windef.RECT, otmMacAscent ∈ minwindef.INT, otmMacDescent ∈ minwindef.INT, otmMacLineGap ∈ minwindef.UINT, otmusMinimumPPEM ∈ minwindef.UINT, otmptSubscriptSize ∈ windef.POINT, otmptSubscriptOffset ∈ windef.POINT, otmptSuperscriptSize ∈ windef.POINT, otmptSuperscriptOffset ∈ windef.POINT, otmsStrikeoutSize ∈ minwindef.UINT, otmsStrikeoutPosition ∈ minwindef.INT, otmsUnderscoreSize ∈ minwindef.INT, otmsUnderscorePosition ∈ minwindef.INT, otmpFamilyName ∈ basetsd.ULONG_PTR, otmpFaceName ∈ basetsd.ULONG_PTR, otmpStyleName ∈ basetsd.ULONG_PTR, otmpFullName ∈ basetsd.ULONG_PTR }
@@ -405,8 +406,8 @@ module windows/wingdi {
     pub fn AddFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.INT) where nulfree(name) ensure name' ↦ _ { host expr call AddFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
     // its text is read in the system's code page and not as UTF-8, or written so: RemoveFontResourceExW has any
     pub fn RemoveFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(name) ensure name' ↦ _ { host expr call RemoveFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
-    pub fn AddFontMemResourceEx(pFileView ∈ Array(0..255), pNumFonts ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where len(pFileView) <= 2^32-1 ensure pFileView' == pFileView && pFileView' ↦ _ { host expr call AddFontMemResourceEx(pFileView, len(pFileView), NULL, &pNumFonts) stdcall lib "gdi32" niche NULL }
-    pub fn RemoveFontMemResourceEx(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RemoveFontMemResourceEx stdcall lib "gdi32" }
+    pub fn AddFontMemResourceEx(pFileView ∈ Array(0..255), pNumFonts ∈ minwindef.DWORD inout) (r ∈ Option(MEMORYFONT)) where len(pFileView) <= 2^32-1 ensure pFileView' == pFileView && pFileView' ↦ _ && r ↦ _ { host expr call AddFontMemResourceEx(pFileView, len(pFileView), NULL, &pNumFonts) stdcall lib "gdi32" niche NULL }
+    pub fn RemoveFontMemResourceEx(h ∈ MEMORYFONT) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call RemoveFontMemResourceEx stdcall lib "gdi32" }
     pub fn CreateFontIndirectExA(a1 ∈ ENUMLOGFONTEXDVA) (r ∈ Option(windef.HFONT)) { host expr call CreateFontIndirectExA(&a1) stdcall lib "gdi32" niche NULL }
     pub fn GetViewportExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportExtEx(hdc, &lpsize) stdcall lib "gdi32" }
     pub fn GetViewportOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportOrgEx(hdc, &lppoint) stdcall lib "gdi32" }

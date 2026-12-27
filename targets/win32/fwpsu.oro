@@ -2,11 +2,13 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/fwpsu {
     use windows/basetsd
+    use windows/fwpmu
     use windows/minwindef
     use windows/winnt
-    pub fn FwpsAleEndpointCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpsAleEndpointCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
-    pub fn FwpsAleEndpointDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpsAleEndpointDestroyEnumHandle0 stdcall lib "fwpuclnt" }
-    pub fn FwpsAleEndpointSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpsAleEndpointSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub set FWPSALEENDPOINTENUM = host "FWPSALEENDPOINTENUM__*"
+    pub fn FwpsAleEndpointCreateEnumHandle0(engineHandle ∈ fwpmu.FWPENGINE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(FWPSALEENDPOINTENUM), r ∈ minwindef.DWORD) ensure engineHandle' ↦ _ && (r == 0 ⇒ enumHandle ↦ _) { host expr call FwpsAleEndpointCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpsAleEndpointDestroyEnumHandle0(engineHandle ∈ fwpmu.FWPENGINE, enumHandle ∈ FWPSALEENDPOINTENUM) (r ∈ minwindef.DWORD) where enumHandle ↦ _ ensure engineHandle' ↦ _ { host expr call FwpsAleEndpointDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpsAleEndpointSetSecurityInfo0(engineHandle ∈ fwpmu.FWPENGINE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) ensure engineHandle' ↦ _ { host expr call FwpsAleEndpointSetSecurityInfo0 stdcall lib "fwpuclnt" }
     pub FWPS_BUILTIN_KM_LAYER_MAX = 87
     pub FWPS_FIELD_INBOUND_TRANSPORT_V4_ICMP_TYPE = 4
     pub FWPS_FIELD_INBOUND_TRANSPORT_V4_ICMP_CODE = 5

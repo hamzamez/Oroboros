@@ -412,7 +412,7 @@ module windows/winuser {
     pub set GUITHREADINFO = record { flags ∈ minwindef.DWORD, hwndActive ∈ Option(windef.HWND), hwndFocus ∈ Option(windef.HWND), hwndCapture ∈ Option(windef.HWND), hwndMenuOwner ∈ Option(windef.HWND), hwndMoveSize ∈ Option(windef.HWND), hwndCaret ∈ Option(windef.HWND), rcCaret ∈ windef.RECT }
     repr GUITHREADINFO c(cbSize ∈ minwindef.DWORD = size, flags, hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret, rcCaret)
     pub set HDEVNOTIFY = host "HDEVNOTIFY__*"
-    pub set HDWP = winnt.HANDLE
+    pub set HDWP = host "HDWP__*"
     pub set HGESTUREINFO = host "HGESTUREINFO__*"
     pub set HOOKPROC = fn(code ∈ minwindef.INT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
     repr HOOKPROC c(code, wParam, lParam) stdcall
@@ -578,9 +578,9 @@ module windows/winuser {
     pub fn SetWindowPlacement(hWnd ∈ windef.HWND, lpwndpl ∈ WINDOWPLACEMENT) (r ∈ minwindef.BOOL) { host expr call SetWindowPlacement(hWnd, &lpwndpl) stdcall lib "user32" }
     pub fn GetWindowDisplayAffinity(hWnd ∈ windef.HWND) (pdwAffinity ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetWindowDisplayAffinity(hWnd, &pdwAffinity) stdcall lib "user32" }
     pub fn SetWindowDisplayAffinity(hWnd ∈ windef.HWND, dwAffinity ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetWindowDisplayAffinity stdcall lib "user32" }
-    pub fn BeginDeferWindowPos(nNumWindows ∈ minwindef.INT) (r ∈ Option(HDWP)) { host expr call BeginDeferWindowPos stdcall lib "user32" niche NULL }
-    pub fn DeferWindowPos(hWinPosInfo ∈ HDWP, hWnd ∈ windef.HWND, hWndInsertAfter ∈ Option(windef.HWND), x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, uFlags ∈ minwindef.UINT) (r ∈ Option(HDWP)) { host expr call DeferWindowPos stdcall lib "user32" niche NULL }
-    pub fn EndDeferWindowPos(hWinPosInfo ∈ HDWP) (r ∈ minwindef.BOOL) { host expr call EndDeferWindowPos stdcall lib "user32" }
+    pub fn BeginDeferWindowPos(nNumWindows ∈ minwindef.INT) (r ∈ Option(HDWP)) ensure r ↦ _ { host expr call BeginDeferWindowPos stdcall lib "user32" niche NULL }
+    pub fn DeferWindowPos(hWinPosInfo ∈ HDWP, hWnd ∈ windef.HWND, hWndInsertAfter ∈ Option(windef.HWND), x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, uFlags ∈ minwindef.UINT) (r ∈ Option(HDWP)) where hWinPosInfo ↦ _ ensure r ↦ _ { host expr call DeferWindowPos stdcall lib "user32" niche NULL }
+    pub fn EndDeferWindowPos(hWinPosInfo ∈ HDWP) (r ∈ minwindef.BOOL) where hWinPosInfo ↦ _ { host expr call EndDeferWindowPos stdcall lib "user32" }
     pub fn IsIconic(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsIconic stdcall lib "user32" }
     pub fn AnyPopup() (r ∈ minwindef.BOOL) { host expr call AnyPopup stdcall lib "user32" }
     pub fn BringWindowToTop(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call BringWindowToTop stdcall lib "user32" }

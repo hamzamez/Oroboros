@@ -5,7 +5,11 @@
 module windows/winnt {
     use windows/basetsd
 
-    pub set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146)
+    pub set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146), and what handleapi.CloseHandle ends
+    // WHAT CAN BE WAITED FOR, which the wait functions take: a HANDLE, and the kinds another function than CloseHandle ends that their pages say are signalled, a change notification, a socket's event. Each is one of these and no
+    // other is it, so a wait takes them all and CloseHandle none of those (gauntlet/stdlib/win32/README.md, "What another function ends").
+    pub set WAITABLE = host "WAITABLE__*"
+    axiom HANDLE ⊆ WAITABLE
     // A C STRING THE HOST MADE OR KEEPS, which a program reads by winbase.HostTextLength and HostTextCopy alone: the functions that answer one are those whose page a person read (the claim `text`).
     // Its memory is given back by a function its page names, and none is declared: what is answered through an address cannot be owned (ADR 0191), and a block freed twice corrupts the heap.
     pub set HostText = host "HOSTTEXT__*"

@@ -6,11 +6,11 @@ module windows/waits {
     // WaitForMultipleObjects waits for a table of handles, which no table here is of: so it is one declaration a count, its handles a record's fields, which lie as an
     // array's do. all 0 waits for one of them, and the answer is its place, the least where several are; 128 and its place a mutex left by one who died, 258 the time gone,
     // 2^32-1 a failure, as where two are one handle. While a wait goes on none of them is closed, and a program of one thread has nobody to do it.
-    pub set HANDLES_2 = record { a ∈ winnt.HANDLE, b ∈ winnt.HANDLE }
+    pub set HANDLES_2 = record { a ∈ winnt.WAITABLE, b ∈ winnt.WAITABLE }
     repr HANDLES_2 c(a, b)
-    pub set HANDLES_3 = record { a ∈ winnt.HANDLE, b ∈ winnt.HANDLE, c ∈ winnt.HANDLE }
+    pub set HANDLES_3 = record { a ∈ winnt.WAITABLE, b ∈ winnt.WAITABLE, c ∈ winnt.WAITABLE }
     repr HANDLES_3 c(a, b, c)
-    pub set HANDLES_4 = record { a ∈ winnt.HANDLE, b ∈ winnt.HANDLE, c ∈ winnt.HANDLE, d ∈ winnt.HANDLE }
+    pub set HANDLES_4 = record { a ∈ winnt.WAITABLE, b ∈ winnt.WAITABLE, c ∈ winnt.WAITABLE, d ∈ winnt.WAITABLE }
     repr HANDLES_4 c(a, b, c, d)
     fn WaitForMultipleObjects(n ∈ minwindef.DWORD, h ∈ ptr, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForMultipleObjects stdcall lib "kernel32" }
     pub fn WaitForMultipleObjects_2(h ∈ HANDLES_2, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForMultipleObjects(2, &h, all, ms) stdcall lib "kernel32" }

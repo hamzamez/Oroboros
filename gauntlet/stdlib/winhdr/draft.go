@@ -415,7 +415,12 @@ func (m *Model) classOf(t *Type) class {
 	case cInt:
 		c.Mod, c.Name = mod, n
 	case cHandle:
-		c.Mod, c.Name = m.alias(mod, n, c)
+		if _, ok := m.claim(mod+"."+n, "handle"); ok { // `typedef HANDLE HPROFILE`, which a function of its own ends
+			m.ownKind(mod, n)
+			c.Mod, c.Name = mod, n
+		} else {
+			c.Mod, c.Name = m.alias(mod, n, c)
+		}
 	case cRec:
 		c.Name, c.Mod = n, mod
 		if m.named[c.Tag] != "" {

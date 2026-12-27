@@ -58,6 +58,7 @@ module windows/windns {
     use windows/windnsdef
     use windows/winnt
     use windows/ws2def
+    pub set DNSCREDENTIALS = host "DNSCREDENTIALS__*"
     pub set DNS_CONFIG_TYPE = -2^31..2^31-1
     pub set DNS_CONNECTION_IFINDEX_LIST = record { pConnectionIfIndexEntries ∈ basetsd.ULONG_PTR, nEntries ∈ minwindef.DWORD }
     repr DNS_CONNECTION_IFINDEX_LIST c(pConnectionIfIndexEntries, nEntries)
@@ -92,10 +93,10 @@ module windows/windns {
     pub fn DnsQueryConfig_null_pwsAdapterName(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsQueryConfig_null_pBuffer(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Array(0..255), pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where len(pwsAdapterName) >= 2 && len(pwsAdapterName) % 2 == 0 && pwsAdapterName[len(pwsAdapterName)-1] == 0 && pwsAdapterName[len(pwsAdapterName)-2] == 0 && pBufLen == 0 ensure pwsAdapterName' == pwsAdapterName && pwsAdapterName' ↦ _ { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsQueryConfig_null_tables(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen == 0 { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
-    pub fn DnsAcquireContextHandle_A(CredentialFlags ∈ minwindef.DWORD, Credentials ∈ Option(ptr)) (pContext ∈ Option(winnt.HANDLE), r ∈ windnsdef.DNS_STATUS) { host expr call DnsAcquireContextHandle_A(CredentialFlags, Credentials, &pContext) stdcall lib "dnsapi" }
-    pub fn DnsReleaseContextHandle(hContext ∈ winnt.HANDLE) () { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
-    pub fn DnsModifyRecordsInSet_A(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_A stdcall lib "dnsapi" }
-    pub fn DnsModifyRecordsInSet_UTF8(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_UTF8 stdcall lib "dnsapi" }
+    pub fn DnsAcquireContextHandle_A(CredentialFlags ∈ minwindef.DWORD, Credentials ∈ Option(ptr)) (pContext ∈ Option(DNSCREDENTIALS), r ∈ windnsdef.DNS_STATUS) ensure (r == 0 ⇒ pContext ↦ _) { host expr call DnsAcquireContextHandle_A(CredentialFlags, Credentials, &pContext) stdcall lib "dnsapi" }
+    pub fn DnsReleaseContextHandle(hContext ∈ DNSCREDENTIALS) () where hContext ↦ _ { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
+    pub fn DnsModifyRecordsInSet_A(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(DNSCREDENTIALS), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) ensure hCredentials' ↦ _ { host expr call DnsModifyRecordsInSet_A stdcall lib "dnsapi" }
+    pub fn DnsModifyRecordsInSet_UTF8(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(DNSCREDENTIALS), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) ensure hCredentials' ↦ _ { host expr call DnsModifyRecordsInSet_UTF8 stdcall lib "dnsapi" }
     pub fn DnsValidateName_A(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) ensure pszName' ↦ _ { host expr call DnsValidateName_A lib "dnsapi" }
     pub fn DnsValidateName_UTF8(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) ensure pszName' ↦ _ { host expr call DnsValidateName_UTF8 lib "dnsapi" }
     pub fn DnsValidateServerStatus(server ∈ ws2def.SOCKADDR, queryName ∈ Array(0..255)) (serverStatus ∈ minwindef.DWORD, r ∈ windnsdef.DNS_STATUS) where len(queryName) >= 2 && len(queryName) % 2 == 0 && queryName[len(queryName)-1] == 0 && queryName[len(queryName)-2] == 0 ensure queryName' == queryName { host expr call DnsValidateServerStatus(&server, queryName, &serverStatus) lib "dnsapi" }

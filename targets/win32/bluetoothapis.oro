@@ -6,12 +6,16 @@ module windows/bluetoothapis {
     use windows/winnt
     // THE RADIOS OF THIS MACHINE: step(acc, radio), from z, and `(bad, r)`, bad 0 or Windows' error, and each radio's handle closed after its step. Their pages: ERROR_NO_MORE_ITEMS, 259, where there is no more, or none.
     // BLUETOOTH_FIND_RADIO_PARAMS is its own size and nothing else: 4.
-    fn BluetoothFindFirstRadio(p ∈ minwindef.DWORD inout) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) where p == 4 ensure phRadio ↦ _ { host expr call BluetoothFindFirstRadio(&p, &phRadio) stdcall lib "bluetoothapis" niche NULL }
+    fn BluetoothFindFirstRadio(p ∈ minwindef.DWORD inout) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) where p == 4 ensure phRadio ↦ _ && r ↦ _ { host expr call BluetoothFindFirstRadio(&p, &phRadio) stdcall lib "bluetoothapis" niche NULL }
     pub fn radios(z, step) {
         var p := 4
         (first, found) = BluetoothFindFirstRadio(p)
         case found {
-            'none -> (errhandlingapi.ended(259), z)
+            'none -> {
+                bad = errhandlingapi.ended(259)
+                case first { 'some(x) -> ignore(handleapi.CloseHandle(x)); 'none -> () } // none, as none was found: its cell began as NULL
+                (bad, z)
+            }
             'some(h) -> {
                 (bad, r) = loop acc = z, radio = first {
                     else -> {
@@ -61,20 +65,20 @@ module windows/bluetoothapis {
     repr BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT c(Enabled, btAddr, szName[512], szDeviceString[512])
     pub set BLUETOOTH_RADIO_INFO = record { address ∈ BLUETOOTH_ADDRESS_STRUCT, szName ∈ Array(0..255), ulClassofDevice ∈ minwindef.ULONG, lmpSubversion ∈ minwindef.USHORT, manufacturer ∈ minwindef.USHORT }
     repr BLUETOOTH_RADIO_INFO c(dwSize ∈ minwindef.DWORD = size, address, szName[496], ulClassofDevice, lmpSubversion, manufacturer)
-    pub set HBLUETOOTH_AUTHENTICATION_REGISTRATION = winnt.HANDLE
+    pub set HBLUETOOTH_AUTHENTICATION_REGISTRATION = host "HBLUETOOTH_AUTHENTICATION_REGISTRATION__*"
     pub set HBLUETOOTH_CONTAINER_ELEMENT = winnt.HANDLE
-    pub set HBLUETOOTH_DEVICE_FIND = winnt.HANDLE
-    pub set HBLUETOOTH_RADIO_FIND = winnt.HANDLE
+    pub set HBLUETOOTH_DEVICE_FIND = host "HBLUETOOTH_DEVICE_FIND__*"
+    pub set HBLUETOOTH_RADIO_FIND = host "HBLUETOOTH_RADIO_FIND__*"
     pub set SDP_ELEMENT_DATA = record { type ∈ bthsdpdef.SDP_TYPE, specificType ∈ bthsdpdef.SDP_SPECIFICTYPE, LowPart ∈ winnt.ULONGLONG, HighPart ∈ winnt.LONGLONG }
     repr SDP_ELEMENT_DATA c(type, specificType, LowPart, HighPart)
     pub set SDP_STRING_TYPE_DATA = record { encoding ∈ minwindef.USHORT, mibeNum ∈ minwindef.USHORT, attributeId ∈ minwindef.USHORT }
     repr SDP_STRING_TYPE_DATA c(encoding, mibeNum, attributeId)
-    pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
-    pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) ensure hFind' ↦ _ && (r != 0 ⇒ phRadio ↦ _) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) where hFind ↦ _ { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
     pub fn BluetoothGetRadioInfo(hRadio ∈ winnt.HANDLE, pRadioInfo ∈ BLUETOOTH_RADIO_INFO inout) (r ∈ minwindef.DWORD) ensure hRadio' ↦ _ { host expr call BluetoothGetRadioInfo(hRadio, &pRadioInfo) stdcall lib "bluetoothapis" }
-    pub fn BluetoothFindFirstDevice(pbtsp ∈ BLUETOOTH_DEVICE_SEARCH_PARAMS) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ Option(HBLUETOOTH_DEVICE_FIND)) { host expr call BluetoothFindFirstDevice(&pbtsp, &pbtdi) stdcall lib "bluetoothapis" niche NULL }
-    pub fn BluetoothFindNextDevice(hFind ∈ HBLUETOOTH_DEVICE_FIND) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ minwindef.BOOL) { host expr call BluetoothFindNextDevice(hFind, &pbtdi) stdcall lib "bluetoothapis" }
-    pub fn BluetoothFindDeviceClose(hFind ∈ HBLUETOOTH_DEVICE_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindDeviceClose stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindFirstDevice(pbtsp ∈ BLUETOOTH_DEVICE_SEARCH_PARAMS) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ Option(HBLUETOOTH_DEVICE_FIND)) ensure r ↦ _ { host expr call BluetoothFindFirstDevice(&pbtsp, &pbtdi) stdcall lib "bluetoothapis" niche NULL }
+    pub fn BluetoothFindNextDevice(hFind ∈ HBLUETOOTH_DEVICE_FIND) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ minwindef.BOOL) ensure hFind' ↦ _ { host expr call BluetoothFindNextDevice(hFind, &pbtdi) stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindDeviceClose(hFind ∈ HBLUETOOTH_DEVICE_FIND) (r ∈ minwindef.BOOL) where hFind ↦ _ { host expr call BluetoothFindDeviceClose stdcall lib "bluetoothapis" }
     pub fn BluetoothGetDeviceInfo(hRadio ∈ Option(winnt.HANDLE), pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT inout) (r ∈ minwindef.DWORD) ensure hRadio' ↦ _ { host expr call BluetoothGetDeviceInfo(hRadio, &pbtdi) stdcall lib "bluetoothapis" }
     pub fn BluetoothUpdateDeviceRecord(pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT) (r ∈ minwindef.DWORD) { host expr call BluetoothUpdateDeviceRecord(&pbtdi) stdcall lib "bluetoothapis" }
     pub fn BluetoothRemoveDevice(pAddress ∈ BLUETOOTH_ADDRESS_STRUCT) (r ∈ minwindef.DWORD) { host expr call BluetoothRemoveDevice(&pAddress) stdcall lib "bluetoothapis" }
@@ -85,11 +89,11 @@ module windows/bluetoothapis {
     pub fn BluetoothIsDiscoverable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) ensure hRadio' ↦ _ { host expr call BluetoothIsDiscoverable stdcall lib "bluetoothapis" }
     pub fn BluetoothEnableIncomingConnections(hRadio ∈ Option(winnt.HANDLE), fEnabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) ensure hRadio' ↦ _ { host expr call BluetoothEnableIncomingConnections stdcall lib "bluetoothapis" }
     pub fn BluetoothIsConnectable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) ensure hRadio' ↦ _ { host expr call BluetoothIsConnectable stdcall lib "bluetoothapis" }
-    pub fn BluetoothRegisterForAuthentication(pbtdi ∈ Option(ptr), pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthentication(pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
-    pub fn BluetoothRegisterForAuthentication_pbtdi(pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthentication(&pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
-    pub fn BluetoothRegisterForAuthenticationEx(pbtdiIn ∈ Option(ptr), pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthenticationEx(pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
-    pub fn BluetoothRegisterForAuthenticationEx_pbtdiIn(pbtdiIn ∈ BLUETOOTH_DEVICE_INFO_STRUCT, pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthenticationEx(&pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
-    pub fn BluetoothUnregisterAuthentication(hRegHandle ∈ HBLUETOOTH_AUTHENTICATION_REGISTRATION) (r ∈ minwindef.BOOL) { host expr call BluetoothUnregisterAuthentication stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthentication(pbtdi ∈ Option(ptr), pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ phRegHandle ↦ _) { host expr call BluetoothRegisterForAuthentication(pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthentication_pbtdi(pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ phRegHandle ↦ _) { host expr call BluetoothRegisterForAuthentication(&pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthenticationEx(pbtdiIn ∈ Option(ptr), pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ phRegHandleOut ↦ _) { host expr call BluetoothRegisterForAuthenticationEx(pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthenticationEx_pbtdiIn(pbtdiIn ∈ BLUETOOTH_DEVICE_INFO_STRUCT, pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) ensure (r == 0 ⇒ phRegHandleOut ↦ _) { host expr call BluetoothRegisterForAuthenticationEx(&pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothUnregisterAuthentication(hRegHandle ∈ HBLUETOOTH_AUTHENTICATION_REGISTRATION) (r ∈ minwindef.BOOL) where hRegHandle ↦ _ { host expr call BluetoothUnregisterAuthentication stdcall lib "bluetoothapis" }
     pub fn BluetoothSendAuthenticationResponse(hRadio ∈ Option(winnt.HANDLE), pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, pszPasskey ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pszPasskey) >= 2 && len(pszPasskey) % 2 == 0 && pszPasskey[len(pszPasskey)-1] == 0 && pszPasskey[len(pszPasskey)-2] == 0 ensure pszPasskey' == pszPasskey && hRadio' ↦ _ { host expr call BluetoothSendAuthenticationResponse(hRadio, &pbtdi, pszPasskey) stdcall lib "bluetoothapis" }
     pub fn BluetoothSendAuthenticationResponseEx(hRadioIn ∈ Option(winnt.HANDLE), pauthResponse ∈ BLUETOOTH_AUTHENTICATE_RESPONSE) (r ∈ minwindef.DWORD) ensure hRadioIn' ↦ _ { host expr call BluetoothSendAuthenticationResponseEx(hRadioIn, &pauthResponse) stdcall lib "bluetoothapis" }
     pub fn BluetoothSdpGetElementData(pSdpStream ∈ Array(0..255)) (pData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pSdpStream) <= 2^32-1 ensure pSdpStream' == pSdpStream { host expr call BluetoothSdpGetElementData(pSdpStream, len(pSdpStream), &pData) stdcall lib "bluetoothapis" }

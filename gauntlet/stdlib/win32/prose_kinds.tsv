@@ -1,0 +1,1310 @@
+# The handles another function than CloseHandle ends, each family a kind of its own: rule E of README.md, "What another function ends", and what a page says itself.
+avrt.AvQuerySystemResponsiveness	kind	AvrtHandle MMTASK	its page: AvSetMmThreadCharacteristics's
+avrt.AvQuerySystemResponsiveness	lent	AvrtHandle	its page: AvSetMmThreadCharacteristics's, by rule E
+avrt.AvRevertMmThreadCharacteristics	kind	AvrtHandle MMTASK	its page: AvSetMmThreadCharacteristics's
+avrt.AvRevertMmThreadCharacteristics	takes	AvrtHandle	its page: AvSetMmThreadCharacteristics's
+avrt.AvRtCreateThreadOrderingGroup	gives	Context	its page: deleted by AvRtDeleteThreadOrderingGroup
+avrt.AvRtCreateThreadOrderingGroup	kind	Context THREADORDER	its page: deleted by AvRtDeleteThreadOrderingGroup
+avrt.AvRtCreateThreadOrderingGroupExA	gives	Context	its page: deleted by AvRtDeleteThreadOrderingGroup
+avrt.AvRtCreateThreadOrderingGroupExA	kind	Context THREADORDER	its page: deleted by AvRtDeleteThreadOrderingGroup
+avrt.AvRtDeleteThreadOrderingGroup	kind	Context THREADORDER	its page: AvRtCreateThreadOrderingGroup's
+avrt.AvRtDeleteThreadOrderingGroup	takes	Context	its page: AvRtCreateThreadOrderingGroup's
+avrt.AvRtJoinThreadOrderingGroup	gives	Context	AvRtLeaveThreadOrderingGroup's page: leaves it
+avrt.AvRtJoinThreadOrderingGroup	kind	Context THREADORDERJOINED	AvRtLeaveThreadOrderingGroup's page: leaves it
+avrt.AvRtLeaveThreadOrderingGroup	kind	Context THREADORDERJOINED	its page: AvRtJoinThreadOrderingGroup's
+avrt.AvRtLeaveThreadOrderingGroup	takes	Context	its page: AvRtJoinThreadOrderingGroup's
+avrt.AvRtWaitOnThreadOrderingGroup	kind	Context ANYTHREADORDER	its page: the maker's or the joiner's
+avrt.AvRtWaitOnThreadOrderingGroup	lent	Context	its page: the maker's or the joiner's, by rule E
+avrt.AvSetMmMaxThreadCharacteristicsA	gives	-	its page: ended by AvRevertMmThreadCharacteristics
+avrt.AvSetMmMaxThreadCharacteristicsA	kind	- MMTASK	its page: ended by AvRevertMmThreadCharacteristics
+avrt.AvSetMmThreadCharacteristicsA	gives	-	its page: ended by AvRevertMmThreadCharacteristics
+avrt.AvSetMmThreadCharacteristicsA	kind	- MMTASK	its page: ended by AvRevertMmThreadCharacteristics
+avrt.AvSetMmThreadPriority	kind	AvrtHandle MMTASK	its page: AvSetMmThreadCharacteristics's
+avrt.AvSetMmThreadPriority	lent	AvrtHandle	its page: AvSetMmThreadCharacteristics's, by rule E
+avrt.THREADORDER	sub	ANYTHREADORDER	AvRtWaitOnThreadOrderingGroup's page: takes the maker's and the joiner's
+avrt.THREADORDERJOINED	sub	ANYTHREADORDER	AvRtWaitOnThreadOrderingGroup's page: takes the maker's and the joiner's
+bcrypt.BCryptRegisterConfigChangeNotify	gives	phEvent	its page: ended by BCryptUnregisterConfigChangeNotify
+bcrypt.BCryptRegisterConfigChangeNotify	kind	phEvent CONFIGCHANGE	its page: ended by BCryptUnregisterConfigChangeNotify
+bcrypt.BCryptUnregisterConfigChangeNotify	kind	hEvent CONFIGCHANGE	its page: BCryptRegisterConfigChangeNotify's
+bcrypt.BCryptUnregisterConfigChangeNotify	takes	hEvent	its page: BCryptRegisterConfigChangeNotify's
+bcrypt.CONFIGCHANGE	sub	winnt.WAITABLE	BCryptRegisterConfigChangeNotify's page: signalled when the configuration changes
+bluetoothapis.BluetoothFindDeviceClose	takes	hFind	its page: closes BluetoothFindFirstDevice's
+bluetoothapis.BluetoothFindFirstDevice	gives	-	closed by BluetoothFindDeviceClose, by the page of one of the two
+bluetoothapis.BluetoothFindNextDevice	lent	hFind	its page: BluetoothFindFirstDevice's, by rule E
+bluetoothapis.BluetoothFindNextRadio	gives	phRadio	its page: the radio's handle, closed by CloseHandle
+bluetoothapis.BluetoothFindNextRadio	lent	hFind	its page: BluetoothFindFirstRadio's, by rule E
+bluetoothapis.BluetoothFindRadioClose	takes	hFind	its page: closes BluetoothFindFirstRadio's
+bluetoothapis.BluetoothRegisterForAuthentication	gives	phRegHandle	closed by BluetoothUnregisterAuthentication, by the page of one of the two
+bluetoothapis.BluetoothRegisterForAuthentication	good	r == 0	0 is success, by its page
+bluetoothapis.BluetoothRegisterForAuthenticationEx	gives	phRegHandleOut	closed by BluetoothUnregisterAuthentication, by the page of one of the two
+bluetoothapis.BluetoothRegisterForAuthenticationEx	good	r == 0	0 is success, by its page
+bluetoothapis.BluetoothUnregisterAuthentication	takes	hRegHandle	its page: ends BluetoothRegisterForAuthentication's
+bluetoothapis.HBLUETOOTH_AUTHENTICATION_REGISTRATION	handle		the header: a HANDLE by another name; its page: ends BluetoothRegisterForAuthentication's
+bluetoothapis.HBLUETOOTH_DEVICE_FIND	handle		the header: a HANDLE by another name; its page: closes BluetoothFindFirstDevice's
+bluetoothapis.HBLUETOOTH_RADIO_FIND	handle		the header: a HANDLE by another name; its page: closes BluetoothFindFirstRadio's
+cfapi.CfCloseHandle	kind	FileHandle PROTECTED	CfOpenFileWithOplock's page: closes it
+cfapi.CfCloseHandle	takes	FileHandle	CfOpenFileWithOplock's page: closes it
+cfapi.CfConvertToPlaceholder	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfConvertToPlaceholder	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetCorrelationVector	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfGetCorrelationVector	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetPlaceholderInfo	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfGetPlaceholderInfo	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetPlaceholderRangeInfo	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfGetPlaceholderRangeInfo	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetSyncRootInfoByHandle	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfGetSyncRootInfoByHandle	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetTransferKey	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfGetTransferKey	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfGetWin32HandleFromProtectedHandle	kind	ProtectedHandle PROTECTED	its page: a protected handle
+cfapi.CfGetWin32HandleFromProtectedHandle	lent	ProtectedHandle	its page: a protected handle, by rule E
+cfapi.CfHydratePlaceholder	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfHydratePlaceholder	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfOpenFileWithOplock	gives	ProtectedHandle	its page: closed by CfCloseHandle, no handle of Win32's
+cfapi.CfOpenFileWithOplock	kind	ProtectedHandle PROTECTED	its page: closed by CfCloseHandle, no handle of Win32's
+cfapi.CfReferenceProtectedHandle	kind	ProtectedHandle PROTECTED	its page: a protected handle
+cfapi.CfReferenceProtectedHandle	lent	ProtectedHandle	its page: a protected handle, by rule E
+cfapi.CfReleaseProtectedHandle	kind	ProtectedHandle PROTECTED	its page: a protected handle
+cfapi.CfReleaseProtectedHandle	lent	ProtectedHandle	its page: a protected handle, by rule E
+cfapi.CfReleaseTransferKey	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfReleaseTransferKey	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfRevertPlaceholder	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfRevertPlaceholder	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfSetCorrelationVector	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfSetCorrelationVector	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfSetInSyncState	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfSetInSyncState	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfSetPinState	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfSetPinState	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.CfUpdatePlaceholder	kind	FileHandle CFFILE	CfOpenFileWithOplock's page: a file's handle or a protected one
+cfapi.CfUpdatePlaceholder	lent	FileHandle	CfOpenFileWithOplock's page: a file's handle or a protected one, by rule E
+cfapi.PROTECTED	sub	CFFILE	CfOpenFileWithOplock's page: given to the functions here that take a file
+davclnt.DavDeleteConnection	kind	ConnectionHandle DAVCONNECTION	its page: DavAddConnection's
+davclnt.DavDeleteConnection	takes	ConnectionHandle	its page: DavAddConnection's
+dsgetdc.DsGetDcCloseW	kind	GetDcContextHandle GETDC	its page: closes DsGetDcOpen's
+dsgetdc.DsGetDcCloseW	takes	GetDcContextHandle	its page: closes DsGetDcOpen's
+dsgetdc.DsGetDcNextA	kind	GetDcContextHandle GETDC	its page: DsGetDcOpen's
+dsgetdc.DsGetDcNextA	lent	GetDcContextHandle	its page: DsGetDcOpen's, by rule E
+dsgetdc.DsGetDcOpenA	gives	RetGetDcContext	its page: closed by DsGetDcClose
+dsgetdc.DsGetDcOpenA	good	r == 0	0 is success, by its page
+dsgetdc.DsGetDcOpenA	kind	RetGetDcContext GETDC	its page: closed by DsGetDcClose
+dwmapi.DwmQueryThumbnailSourceSize	lent	hThumbnail	its page: DwmRegisterThumbnail's, by rule E
+dwmapi.DwmRegisterThumbnail	gives	phThumbnailId	closed by DwmUnregisterThumbnail, by the page of one of the two
+dwmapi.DwmUnregisterThumbnail	takes	hThumbnailId	its page: DwmRegisterThumbnail's
+dwmapi.DwmUpdateThumbnailProperties	lent	hThumbnailId	its page: DwmRegisterThumbnail's, by rule E
+dwmapi.HTHUMBNAIL	handle		the header: a HANDLE by another name; its page: DwmRegisterThumbnail's
+evcoll.EC_HANDLE	handle		the header: a HANDLE by another name; its page: closes any handle of the event collector's
+evcoll.EcClose	takes	Object	its page: closes any handle of the event collector's
+evcoll.EcEnumNextSubscription	lent	SubscriptionEnum	its page: a subscription's or an enumeration's, by rule E
+evcoll.EcGetSubscriptionProperty	lent	Subscription	its page: a subscription's or an enumeration's, by rule E
+evcoll.EcOpenSubscription	gives	-	closed by EcClose, by the page of one of the two
+evcoll.EcOpenSubscriptionEnum	gives	-	closed by EcClose, by the page of one of the two
+evcoll.EcSaveSubscription	lent	Subscription	its page: a subscription's or an enumeration's, by rule E
+fileapi.CHANGENOTIFICATION	sub	winnt.WAITABLE	FindFirstChangeNotification's page: given to the wait functions
+fileapi.FindCloseChangeNotification	kind	hChangeHandle CHANGENOTIFICATION	its page: closes FindFirstChangeNotification's
+fileapi.FindCloseChangeNotification	takes	hChangeHandle	its page: closes FindFirstChangeNotification's
+fileapi.FindFirstChangeNotificationA	gives	-	its page: closed by FindCloseChangeNotification
+fileapi.FindFirstChangeNotificationA	kind	- CHANGENOTIFICATION	its page: closed by FindCloseChangeNotification
+fileapi.FindNextChangeNotification	kind	hChangeHandle CHANGENOTIFICATION	its page: FindFirstChangeNotification's
+fileapi.FindNextChangeNotification	lent	hChangeHandle	its page: FindFirstChangeNotification's, by rule E
+fltuser.FilterClose	takes	hFilter	its page: closes FilterCreate's
+fltuser.FilterCreate	gives	hFilter	closed by FilterClose, by the page of one of the two
+fltuser.FilterFindClose	kind	hFilterFind FILTERFIND	its page: FilterFindFirst's
+fltuser.FilterFindClose	takes	hFilterFind	its page: FilterFindFirst's
+fltuser.FilterFindFirst	gives	lpFilterFind	its page: closed by FilterFindClose
+fltuser.FilterFindFirst	kind	lpFilterFind FILTERFIND	its page: closed by FilterFindClose
+fltuser.FilterFindNext	kind	hFilterFind FILTERFIND	its page: FilterFindFirst's
+fltuser.FilterFindNext	lent	hFilterFind	its page: FilterFindFirst's, by rule E
+fltuser.FilterGetInformation	lent	hFilter	its page: FilterCreate's, by rule E
+fltuser.FilterInstanceClose	takes	hInstance	its page: closes FilterInstanceCreate's
+fltuser.FilterInstanceCreate	gives	hInstance	closed by FilterInstanceClose, by the page of one of the two
+fltuser.FilterInstanceFindClose	kind	hFilterInstanceFind FILTERINSTANCEFIND	its page: FilterInstanceFindFirst's
+fltuser.FilterInstanceFindClose	takes	hFilterInstanceFind	its page: FilterInstanceFindFirst's
+fltuser.FilterInstanceFindFirst	gives	lpFilterInstanceFind	its page: closed by FilterInstanceFindClose
+fltuser.FilterInstanceFindFirst	kind	lpFilterInstanceFind FILTERINSTANCEFIND	its page: closed by FilterInstanceFindClose
+fltuser.FilterInstanceFindNext	kind	hFilterInstanceFind FILTERINSTANCEFIND	its page: FilterInstanceFindFirst's
+fltuser.FilterInstanceFindNext	lent	hFilterInstanceFind	its page: FilterInstanceFindFirst's, by rule E
+fltuser.FilterInstanceGetInformation	lent	hInstance	its page: FilterInstanceCreate's, by rule E
+fltuser.FilterVolumeFindClose	kind	hVolumeFind FILTERVOLUMEFIND	its page: FilterVolumeFindFirst's
+fltuser.FilterVolumeFindClose	takes	hVolumeFind	its page: FilterVolumeFindFirst's
+fltuser.FilterVolumeFindFirst	gives	lpVolumeFind	its page: closed by FilterVolumeFindClose
+fltuser.FilterVolumeFindFirst	kind	lpVolumeFind FILTERVOLUMEFIND	its page: closed by FilterVolumeFindClose
+fltuser.FilterVolumeFindNext	kind	hVolumeFind FILTERVOLUMEFIND	its page: FilterVolumeFindFirst's
+fltuser.FilterVolumeFindNext	lent	hVolumeFind	its page: FilterVolumeFindFirst's, by rule E
+fltuser.FilterVolumeInstanceFindClose	kind	hVolumeInstanceFind FILTERVOLUMEINSTANCEFIND	its page: FilterVolumeInstanceFindFirst's
+fltuser.FilterVolumeInstanceFindClose	takes	hVolumeInstanceFind	its page: FilterVolumeInstanceFindFirst's
+fltuser.FilterVolumeInstanceFindFirst	gives	lpVolumeInstanceFind	its page: closed by FilterVolumeInstanceFindClose
+fltuser.FilterVolumeInstanceFindFirst	kind	lpVolumeInstanceFind FILTERVOLUMEINSTANCEFIND	its page: closed by FilterVolumeInstanceFindClose
+fltuser.FilterVolumeInstanceFindNext	kind	hVolumeInstanceFind FILTERVOLUMEINSTANCEFIND	its page: FilterVolumeInstanceFindFirst's
+fltuser.FilterVolumeInstanceFindNext	lent	hVolumeInstanceFind	its page: FilterVolumeInstanceFindFirst's, by rule E
+fltuserstructures.HFILTER	handle		the header: a HANDLE by another name; its page: closes FilterCreate's
+fltuserstructures.HFILTER_INSTANCE	handle		the header: a HANDLE by another name; its page: closes FilterInstanceCreate's
+fwpmu.FwpmCalloutCreateEnumHandle0	gives	enumHandle	FwpmCalloutDestroyEnumHandle0's page: frees it
+fwpmu.FwpmCalloutCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmCalloutCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutCreateEnumHandle0	kind	enumHandle FWPMCALLOUTENUM	FwpmCalloutDestroyEnumHandle0's page: frees it
+fwpmu.FwpmCalloutCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutDeleteById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutDeleteById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutDestroyEnumHandle0	kind	enumHandle FWPMCALLOUTENUM	its page: FwpmCalloutCreateEnumHandle0's
+fwpmu.FwpmCalloutDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutDestroyEnumHandle0	takes	enumHandle	its page: FwpmCalloutCreateEnumHandle0's
+fwpmu.FwpmCalloutEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutEnum0	kind	enumHandle FWPMCALLOUTENUM	its page: FwpmCalloutCreateEnumHandle0's
+fwpmu.FwpmCalloutEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutEnum0	lent	enumHandle	its page: FwpmCalloutCreateEnumHandle0's, by rule E
+fwpmu.FwpmCalloutGetById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutGetById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutGetByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutGetByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutUnsubscribeChanges0	kind	changeHandle FWPMCALLOUTCHANGES	its page: FwpmCalloutSubscribeChanges0's
+fwpmu.FwpmCalloutUnsubscribeChanges0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmCalloutUnsubscribeChanges0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmCalloutUnsubscribeChanges0	takes	changeHandle	its page: FwpmCalloutSubscribeChanges0's
+fwpmu.FwpmConnectionCreateEnumHandle0	gives	enumHandle	FwpmConnectionDestroyEnumHandle0's page: frees it
+fwpmu.FwpmConnectionCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmConnectionCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionCreateEnumHandle0	kind	enumHandle FWPMCONNECTIONENUM	FwpmConnectionDestroyEnumHandle0's page: frees it
+fwpmu.FwpmConnectionCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionDestroyEnumHandle0	kind	enumHandle FWPMCONNECTIONENUM	its page: FwpmConnectionCreateEnumHandle0's
+fwpmu.FwpmConnectionDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionDestroyEnumHandle0	takes	enumHandle	its page: FwpmConnectionCreateEnumHandle0's
+fwpmu.FwpmConnectionGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionPolicyDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionPolicyDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionUnsubscribe0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmConnectionUnsubscribe0	kind	eventsHandle FWPMCONNECTIONEVENTS	its page: FwpmConnectionSubscribe0's
+fwpmu.FwpmConnectionUnsubscribe0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmConnectionUnsubscribe0	takes	eventsHandle	its page: FwpmConnectionSubscribe0's
+fwpmu.FwpmDynamicKeywordUnsubscribe0	kind	subscriptionHandle FWPMKEYWORDS	its page: FwpmDynamicKeywordSubscribe0's
+fwpmu.FwpmDynamicKeywordUnsubscribe0	takes	subscriptionHandle	its page: FwpmDynamicKeywordSubscribe0's
+fwpmu.FwpmEngineClose0	kind	engineHandle FWPENGINE	its page: closes FwpmEngineOpen0's
+fwpmu.FwpmEngineClose0	takes	engineHandle	its page: closes FwpmEngineOpen0's
+fwpmu.FwpmEngineGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmEngineGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmEngineOpen0	gives	engineHandle	its page: closed by FwpmEngineClose0
+fwpmu.FwpmEngineOpen0	good	r == 0	0 is success, by its page
+fwpmu.FwpmEngineOpen0	kind	engineHandle FWPENGINE	its page: closed by FwpmEngineClose0
+fwpmu.FwpmEngineSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmEngineSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterCreateEnumHandle0	gives	enumHandle	FwpmFilterDestroyEnumHandle0's page: frees it
+fwpmu.FwpmFilterCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmFilterCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterCreateEnumHandle0	kind	enumHandle FWPMFILTERENUM	FwpmFilterDestroyEnumHandle0's page: frees it
+fwpmu.FwpmFilterCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterDeleteById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterDeleteById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterDestroyEnumHandle0	kind	enumHandle FWPMFILTERENUM	its page: FwpmFilterCreateEnumHandle0's
+fwpmu.FwpmFilterDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterDestroyEnumHandle0	takes	enumHandle	its page: FwpmFilterCreateEnumHandle0's
+fwpmu.FwpmFilterGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterUnsubscribeChanges0	kind	changeHandle FWPMFILTERCHANGES	its page: FwpmFilterSubscribeChanges0's
+fwpmu.FwpmFilterUnsubscribeChanges0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmFilterUnsubscribeChanges0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmFilterUnsubscribeChanges0	takes	changeHandle	its page: FwpmFilterSubscribeChanges0's
+fwpmu.FwpmIPsecTunnelDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmIPsecTunnelDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerCreateEnumHandle0	gives	enumHandle	FwpmLayerDestroyEnumHandle0's page: frees it
+fwpmu.FwpmLayerCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmLayerCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerCreateEnumHandle0	kind	enumHandle FWPMLAYERENUM	FwpmLayerDestroyEnumHandle0's page: frees it
+fwpmu.FwpmLayerCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerDestroyEnumHandle0	kind	enumHandle FWPMLAYERENUM	its page: FwpmLayerCreateEnumHandle0's
+fwpmu.FwpmLayerDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerDestroyEnumHandle0	takes	enumHandle	its page: FwpmLayerCreateEnumHandle0's
+fwpmu.FwpmLayerEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerEnum0	kind	enumHandle FWPMLAYERENUM	its page: FwpmLayerCreateEnumHandle0's
+fwpmu.FwpmLayerEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerEnum0	lent	enumHandle	its page: FwpmLayerCreateEnumHandle0's, by rule E
+fwpmu.FwpmLayerGetById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerGetById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerGetByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerGetByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmLayerSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmLayerSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventCreateEnumHandle0	gives	enumHandle	FwpmNetEventDestroyEnumHandle0's page: frees it
+fwpmu.FwpmNetEventCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmNetEventCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventCreateEnumHandle0	kind	enumHandle FWPMNETEVENTENUM	FwpmNetEventDestroyEnumHandle0's page: frees it
+fwpmu.FwpmNetEventCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventDestroyEnumHandle0	kind	enumHandle FWPMNETEVENTENUM	its page: FwpmNetEventCreateEnumHandle0's
+fwpmu.FwpmNetEventDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventDestroyEnumHandle0	takes	enumHandle	its page: FwpmNetEventCreateEnumHandle0's
+fwpmu.FwpmNetEventSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventUnsubscribe0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventUnsubscribe0	kind	eventsHandle FWPMNETEVENTS	its page: FwpmNetEventSubscribe0's
+fwpmu.FwpmNetEventUnsubscribe0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventUnsubscribe0	takes	eventsHandle	its page: FwpmNetEventSubscribe0's
+fwpmu.FwpmNetEventsGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventsGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmNetEventsSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmNetEventsSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextCreateEnumHandle0	gives	enumHandle	FwpmProviderContextDestroyEnumHandle0's page: frees it
+fwpmu.FwpmProviderContextCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmProviderContextCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextCreateEnumHandle0	kind	enumHandle FWPMPROVIDERCONTEXTENUM	FwpmProviderContextDestroyEnumHandle0's page: frees it
+fwpmu.FwpmProviderContextCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextDeleteById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextDeleteById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextDestroyEnumHandle0	kind	enumHandle FWPMPROVIDERCONTEXTENUM	its page: FwpmProviderContextCreateEnumHandle0's
+fwpmu.FwpmProviderContextDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextDestroyEnumHandle0	takes	enumHandle	its page: FwpmProviderContextCreateEnumHandle0's
+fwpmu.FwpmProviderContextGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextUnsubscribeChanges0	kind	changeHandle FWPMPROVIDERCONTEXTCHANGES	its page: FwpmProviderContextSubscribeChanges0's
+fwpmu.FwpmProviderContextUnsubscribeChanges0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderContextUnsubscribeChanges0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderContextUnsubscribeChanges0	takes	changeHandle	its page: FwpmProviderContextSubscribeChanges0's
+fwpmu.FwpmProviderCreateEnumHandle0	gives	enumHandle	FwpmProviderDestroyEnumHandle0's page: frees it
+fwpmu.FwpmProviderCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmProviderCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderCreateEnumHandle0	kind	enumHandle FWPMPROVIDERENUM	FwpmProviderDestroyEnumHandle0's page: frees it
+fwpmu.FwpmProviderCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderDestroyEnumHandle0	kind	enumHandle FWPMPROVIDERENUM	its page: FwpmProviderCreateEnumHandle0's
+fwpmu.FwpmProviderDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderDestroyEnumHandle0	takes	enumHandle	its page: FwpmProviderCreateEnumHandle0's
+fwpmu.FwpmProviderEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderEnum0	kind	enumHandle FWPMPROVIDERENUM	its page: FwpmProviderCreateEnumHandle0's
+fwpmu.FwpmProviderEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderEnum0	lent	enumHandle	its page: FwpmProviderCreateEnumHandle0's, by rule E
+fwpmu.FwpmProviderGetByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderGetByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderUnsubscribeChanges0	kind	changeHandle FWPMPROVIDERCHANGES	its page: FwpmProviderSubscribeChanges0's
+fwpmu.FwpmProviderUnsubscribeChanges0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmProviderUnsubscribeChanges0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmProviderUnsubscribeChanges0	takes	changeHandle	its page: FwpmProviderSubscribeChanges0's
+fwpmu.FwpmSessionCreateEnumHandle0	gives	enumHandle	FwpmSessionDestroyEnumHandle0's page: frees it
+fwpmu.FwpmSessionCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmSessionCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSessionCreateEnumHandle0	kind	enumHandle FWPMSESSIONENUM	FwpmSessionDestroyEnumHandle0's page: frees it
+fwpmu.FwpmSessionCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSessionDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSessionDestroyEnumHandle0	kind	enumHandle FWPMSESSIONENUM	its page: FwpmSessionCreateEnumHandle0's
+fwpmu.FwpmSessionDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSessionDestroyEnumHandle0	takes	enumHandle	its page: FwpmSessionCreateEnumHandle0's
+fwpmu.FwpmSessionEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSessionEnum0	kind	enumHandle FWPMSESSIONENUM	its page: FwpmSessionCreateEnumHandle0's
+fwpmu.FwpmSessionEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSessionEnum0	lent	enumHandle	its page: FwpmSessionCreateEnumHandle0's, by rule E
+fwpmu.FwpmSubLayerCreateEnumHandle0	gives	enumHandle	FwpmSubLayerDestroyEnumHandle0's page: frees it
+fwpmu.FwpmSubLayerCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.FwpmSubLayerCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerCreateEnumHandle0	kind	enumHandle FWPMSUBLAYERENUM	FwpmSubLayerDestroyEnumHandle0's page: frees it
+fwpmu.FwpmSubLayerCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerDeleteByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerDeleteByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerDestroyEnumHandle0	kind	enumHandle FWPMSUBLAYERENUM	its page: FwpmSubLayerCreateEnumHandle0's
+fwpmu.FwpmSubLayerDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerDestroyEnumHandle0	takes	enumHandle	its page: FwpmSubLayerCreateEnumHandle0's
+fwpmu.FwpmSubLayerEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerEnum0	kind	enumHandle FWPMSUBLAYERENUM	its page: FwpmSubLayerCreateEnumHandle0's
+fwpmu.FwpmSubLayerEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerEnum0	lent	enumHandle	its page: FwpmSubLayerCreateEnumHandle0's, by rule E
+fwpmu.FwpmSubLayerGetByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerGetByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerUnsubscribeChanges0	kind	changeHandle FWPMSUBLAYERCHANGES	its page: FwpmSubLayerSubscribeChanges0's
+fwpmu.FwpmSubLayerUnsubscribeChanges0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSubLayerUnsubscribeChanges0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSubLayerUnsubscribeChanges0	takes	changeHandle	its page: FwpmSubLayerSubscribeChanges0's
+fwpmu.FwpmSystemPortsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSystemPortsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSystemPortsUnsubscribe0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmSystemPortsUnsubscribe0	kind	sysPortsHandle FWPMSYSTEMPORTS	its page: FwpmSystemPortsSubscribe0's
+fwpmu.FwpmSystemPortsUnsubscribe0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmSystemPortsUnsubscribe0	takes	sysPortsHandle	its page: FwpmSystemPortsSubscribe0's
+fwpmu.FwpmTransactionAbort0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmTransactionAbort0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmTransactionBegin0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmTransactionBegin0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmTransactionCommit0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmTransactionCommit0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmvSwitchEventUnsubscribe0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmvSwitchEventUnsubscribe0	kind	subscriptionHandle FWPMVSWITCHEVENTS	its page: FwpmvSwitchEventSubscribe0's
+fwpmu.FwpmvSwitchEventUnsubscribe0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmvSwitchEventUnsubscribe0	takes	subscriptionHandle	its page: FwpmvSwitchEventSubscribe0's
+fwpmu.FwpmvSwitchEventsGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmvSwitchEventsGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.FwpmvSwitchEventsSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.FwpmvSwitchEventsSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospGetStatistics0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospGetStatistics0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospStateCreateEnumHandle0	gives	enumHandle	IPsecDospStateDestroyEnumHandle0's page: frees it
+fwpmu.IPsecDospStateCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.IPsecDospStateCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospStateCreateEnumHandle0	kind	enumHandle IPSECDOSPSTATEENUM	IPsecDospStateDestroyEnumHandle0's page: frees it
+fwpmu.IPsecDospStateCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospStateDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospStateDestroyEnumHandle0	kind	enumHandle IPSECDOSPSTATEENUM	its page: IPsecDospStateCreateEnumHandle0's
+fwpmu.IPsecDospStateDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospStateDestroyEnumHandle0	takes	enumHandle	its page: IPsecDospStateCreateEnumHandle0's
+fwpmu.IPsecDospStateEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecDospStateEnum0	kind	enumHandle IPSECDOSPSTATEENUM	its page: IPsecDospStateCreateEnumHandle0's
+fwpmu.IPsecDospStateEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecDospStateEnum0	lent	enumHandle	its page: IPsecDospStateCreateEnumHandle0's, by rule E
+fwpmu.IPsecGetStatistics0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecGetStatistics0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecGetStatistics1	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecGetStatistics1	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecKeyManagerGetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecKeyManagerGetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecKeyManagerSetSecurityInfoByKey0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecKeyManagerSetSecurityInfoByKey0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecKeyManagerUnregisterAndDelete0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecKeyManagerUnregisterAndDelete0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecKeyManagersGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecKeyManagersGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextCreate0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextCreate0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextCreate1	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextCreate1	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextCreateEnumHandle0	gives	enumHandle	IPsecSaContextDestroyEnumHandle0's page: frees it
+fwpmu.IPsecSaContextCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.IPsecSaContextCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextCreateEnumHandle0	kind	enumHandle IPSECSACONTEXTENUM	IPsecSaContextDestroyEnumHandle0's page: frees it
+fwpmu.IPsecSaContextCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextDeleteById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextDeleteById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextDestroyEnumHandle0	kind	enumHandle IPSECSACONTEXTENUM	its page: IPsecSaContextCreateEnumHandle0's
+fwpmu.IPsecSaContextDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextDestroyEnumHandle0	takes	enumHandle	its page: IPsecSaContextCreateEnumHandle0's
+fwpmu.IPsecSaContextEnum0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextEnum0	kind	enumHandle IPSECSACONTEXTENUM	its page: IPsecSaContextCreateEnumHandle0's
+fwpmu.IPsecSaContextEnum0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextEnum0	lent	enumHandle	its page: IPsecSaContextCreateEnumHandle0's, by rule E
+fwpmu.IPsecSaContextEnum1	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextEnum1	kind	enumHandle IPSECSACONTEXTENUM	its page: IPsecSaContextCreateEnumHandle0's
+fwpmu.IPsecSaContextEnum1	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextEnum1	lent	enumHandle	its page: IPsecSaContextCreateEnumHandle0's, by rule E
+fwpmu.IPsecSaContextExpire0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextExpire0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextGetById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextGetById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextGetById1	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextGetById1	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextSubscriptionsGet0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextSubscriptionsGet0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextUnsubscribe0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaContextUnsubscribe0	kind	eventsHandle IPSECSACONTEXTEVENTS	its page: IPsecSaContextSubscribe0's
+fwpmu.IPsecSaContextUnsubscribe0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaContextUnsubscribe0	takes	eventsHandle	its page: IPsecSaContextSubscribe0's
+fwpmu.IPsecSaCreateEnumHandle0	gives	enumHandle	IPsecSaDestroyEnumHandle0's page: frees it
+fwpmu.IPsecSaCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.IPsecSaCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaCreateEnumHandle0	kind	enumHandle IPSECSAENUM	IPsecSaDestroyEnumHandle0's page: frees it
+fwpmu.IPsecSaCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaDbGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaDbGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaDbSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaDbSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IPsecSaDestroyEnumHandle0	kind	enumHandle IPSECSAENUM	its page: IPsecSaCreateEnumHandle0's
+fwpmu.IPsecSaDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IPsecSaDestroyEnumHandle0	takes	enumHandle	its page: IPsecSaCreateEnumHandle0's
+fwpmu.IkeextGetStatistics0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextGetStatistics0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextGetStatistics1	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextGetStatistics1	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaCreateEnumHandle0	gives	enumHandle	IkeextSaDestroyEnumHandle0's page: frees it
+fwpmu.IkeextSaCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpmu.IkeextSaCreateEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextSaCreateEnumHandle0	kind	enumHandle IKEEXTSAENUM	IkeextSaDestroyEnumHandle0's page: frees it
+fwpmu.IkeextSaCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaDbGetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextSaDbGetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaDbSetSecurityInfo0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextSaDbSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaDeleteById0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextSaDeleteById0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaDestroyEnumHandle0	kind	engineHandle FWPENGINE	its page: FwpmEngineOpen0's
+fwpmu.IkeextSaDestroyEnumHandle0	kind	enumHandle IKEEXTSAENUM	its page: IkeextSaCreateEnumHandle0's
+fwpmu.IkeextSaDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpmu.IkeextSaDestroyEnumHandle0	takes	enumHandle	its page: IkeextSaCreateEnumHandle0's
+fwpsu.FwpsAleEndpointCreateEnumHandle0	gives	enumHandle	its destroyer's page: frees it
+fwpsu.FwpsAleEndpointCreateEnumHandle0	good	r == 0	0 is success, by its page
+fwpsu.FwpsAleEndpointCreateEnumHandle0	kind	engineHandle fwpmu.FWPENGINE	its page: FwpmEngineOpen0's
+fwpsu.FwpsAleEndpointCreateEnumHandle0	kind	enumHandle FWPSALEENDPOINTENUM	its destroyer's page: frees it
+fwpsu.FwpsAleEndpointCreateEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpsu.FwpsAleEndpointDestroyEnumHandle0	kind	engineHandle fwpmu.FWPENGINE	its page: FwpmEngineOpen0's
+fwpsu.FwpsAleEndpointDestroyEnumHandle0	kind	enumHandle FWPSALEENDPOINTENUM	its page: FwpsAleEndpointCreateEnumHandle0's
+fwpsu.FwpsAleEndpointDestroyEnumHandle0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+fwpsu.FwpsAleEndpointDestroyEnumHandle0	takes	enumHandle	its page: FwpsAleEndpointCreateEnumHandle0's
+fwpsu.FwpsAleEndpointSetSecurityInfo0	kind	engineHandle fwpmu.FWPENGINE	its page: FwpmEngineOpen0's
+fwpsu.FwpsAleEndpointSetSecurityInfo0	lent	engineHandle	its page: FwpmEngineOpen0's, by rule E
+heapapi.HeapCompact	kind	hHeap HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapCompact	lent	hHeap	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapCreate	gives	-	its page: ended by HeapDestroy
+heapapi.HeapCreate	kind	- HEAP	its page: ended by HeapDestroy
+heapapi.HeapDestroy	kind	hHeap HEAP	its page: HeapCreate's, and never the process's
+heapapi.HeapDestroy	takes	hHeap	its page: HeapCreate's, and never the process's
+heapapi.HeapLock	kind	hHeap HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapLock	lent	hHeap	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapQueryInformation	kind	HeapHandle HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapQueryInformation	lent	HeapHandle	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapSetInformation	kind	HeapHandle HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapSetInformation	lent	HeapHandle	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapSummary	kind	hHeap HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapSummary	lent	hHeap	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapUnlock	kind	hHeap HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapUnlock	lent	hHeap	its page: HeapCreate's or GetProcessHeap's, by rule E
+heapapi.HeapValidate	kind	hHeap HEAP	its page: HeapCreate's or GetProcessHeap's
+heapapi.HeapValidate	lent	hHeap	its page: HeapCreate's or GetProcessHeap's, by rule E
+http.HttpAddUrl	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpAddUrl	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpCancelHttpRequest	kind	RequestQueueHandle HTTPQUEUE	its page: a request queue, and not which maker's
+http.HttpCancelHttpRequest	lent	RequestQueueHandle	its page: a request queue, and not which maker's, by rule E
+http.HttpCloseRequestQueue	kind	RequestQueueHandle REQUESTQUEUE	its page: HttpCreateRequestQueue's, and not CloseHandle's
+http.HttpCloseRequestQueue	takes	RequestQueueHandle	its page: HttpCreateRequestQueue's, and not CloseHandle's
+http.HttpCreateRequestQueue	gives	RequestQueueHandle	its page: closed by HttpCloseRequestQueue
+http.HttpCreateRequestQueue	good	r == 0	0 is success, by its page
+http.HttpCreateRequestQueue	kind	RequestQueueHandle REQUESTQUEUE	its page: closed by HttpCloseRequestQueue
+http.HttpDeclarePush	kind	RequestQueueHandle REQUESTQUEUE	its page: HttpCreateRequestQueue's
+http.HttpDeclarePush	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, by rule E
+http.HttpFindUrlGroupId	kind	RequestQueueHandle HTTPQUEUE	its page: a request queue, and not which maker's
+http.HttpFindUrlGroupId	lent	RequestQueueHandle	its page: a request queue, and not which maker's, by rule E
+http.HttpFlushResponseCache	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpFlushResponseCache	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpQueryRequestQueueProperty	kind	RequestQueueHandle HTTPQUEUE	its page: a request queue, and not which maker's
+http.HttpQueryRequestQueueProperty	lent	RequestQueueHandle	its page: a request queue, and not which maker's, by rule E
+http.HttpReadFragmentFromCache	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpReadFragmentFromCache	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpReceiveClientCertificate	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpReceiveClientCertificate	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpReceiveHttpRequest	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpReceiveHttpRequest	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpReceiveRequestEntityBody	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpReceiveRequestEntityBody	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpRemoveUrl	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpRemoveUrl	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpSendResponseEntityBody	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpSendResponseEntityBody	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpSetRequestQueueProperty	kind	RequestQueueHandle REQUESTQUEUE	its page: HttpCreateRequestQueue's
+http.HttpSetRequestQueueProperty	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, by rule E
+http.HttpShutdownRequestQueue	kind	RequestQueueHandle REQUESTQUEUE	its page: HttpCreateRequestQueue's
+http.HttpShutdownRequestQueue	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, by rule E
+http.HttpWaitForDemandStart	kind	RequestQueueHandle REQUESTQUEUE	its page: HttpCreateRequestQueue's
+http.HttpWaitForDemandStart	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, by rule E
+http.HttpWaitForDisconnect	kind	RequestQueueHandle HTTPQUEUE	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's
+http.HttpWaitForDisconnect	lent	RequestQueueHandle	its page: HttpCreateRequestQueue's, or HttpCreateHttpHandle's, by rule E
+http.HttpWaitForDisconnectEx	kind	RequestQueueHandle HTTPQUEUE	its page: a request queue, and not which maker's
+http.HttpWaitForDisconnectEx	lent	RequestQueueHandle	its page: a request queue, and not which maker's, by rule E
+http.REQUESTQUEUE	sub	HTTPQUEUE	its functions' pages: HttpCreateRequestQueue's, or before it HttpCreateHttpHandle's
+icm.CMCheckColorsInGamut	lent	hcmTransform	its page: a color transform, by rule E
+icm.CMDeleteTransform	takes	hcmTransform	its page: deletes a transform and its memory
+icm.CMGetNamedProfileInfo	lent	hProfile	its page: an open profile, by rule E
+icm.CMIsProfileValid	lent	hProfile	its page: an open profile, by rule E
+icm.CMTranslateRGB	lent	hcmTransform	its page: a color transform, by rule E
+icm.CloseColorProfile	takes	hProfile	its page: closes an open profile
+icm.CreateColorTransformA	gives	-	closed by DeleteColorTransform, by the page of one of the two
+icm.CreateColorTransformA	lent	hDestProfile	its page: an open profile, by rule E
+icm.CreateColorTransformA	lent	hTargetProfile	its page: an open profile, by rule E
+icm.DeleteColorTransform	takes	hxform	its page: deletes a transform
+icm.GetCMMInfo	lent	hColorTransform	its page: a color transform, by rule E
+icm.GetColorProfileElement	lent	hProfile	its page: an open profile, by rule E
+icm.GetColorProfileElementTag	lent	hProfile	its page: an open profile, by rule E
+icm.GetColorProfileFromHandle	lent	hProfile	its page: an open profile, by rule E
+icm.GetColorProfileHeader	lent	hProfile	its page: an open profile, by rule E
+icm.GetCountColorProfileElements	lent	hProfile	its page: an open profile, by rule E
+icm.GetNamedProfileInfo	lent	hProfile	its page: an open profile, by rule E
+icm.GetPS2ColorRenderingDictionary	lent	hProfile	its page: an open profile, by rule E
+icm.GetPS2ColorRenderingIntent	lent	hProfile	its page: an open profile, by rule E
+icm.GetPS2ColorSpaceArray	lent	hProfile	its page: an open profile, by rule E
+icm.HCMTRANSFORM	handle		the header: a HANDLE by another name; its page: deletes a transform and its memory
+icm.HPROFILE	handle		the header: a HANDLE by another name; its page: closes an open profile
+icm.HTRANSFORM	handle		the header: a HANDLE by another name; its page: deletes a transform
+icm.IsColorProfileTagPresent	lent	hProfile	its page: an open profile, by rule E
+icm.IsColorProfileValid	lent	hProfile	its page: an open profile, by rule E
+icm.SetColorProfileElementReference	lent	hProfile	its page: an open profile, by rule E
+icm.SetColorProfileElementSize	lent	hProfile	its page: an open profile, by rule E
+icm.SetColorProfileHeader	lent	hProfile	its page: an open profile, by rule E
+icm.WcsCheckColors	lent	hColorTransform	its page: a color transform, by rule E
+icm.WcsCreateIccProfile	gives	-	closed by CloseColorProfile, by the page of one of the two
+icm.WcsCreateIccProfile	lent	hWcsProfile	its page: an open profile, by rule E
+icm.WcsTranslateColors	lent	hColorTransform	its page: a color transform, by rule E
+icmpapi.Icmp6CreateFile	gives	-	IcmpCloseHandle's page: closes it
+icmpapi.Icmp6CreateFile	kind	- ICMP	IcmpCloseHandle's page: closes it
+icmpapi.Icmp6SendEcho2	kind	IcmpHandle ICMP	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.Icmp6SendEcho2	lent	IcmpHandle	its page: IcmpCreateFile's or Icmp6CreateFile's, by rule E
+icmpapi.IcmpCloseHandle	kind	IcmpHandle ICMP	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.IcmpCloseHandle	takes	IcmpHandle	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.IcmpCreateFile	gives	-	IcmpCloseHandle's page: closes it
+icmpapi.IcmpCreateFile	kind	- ICMP	IcmpCloseHandle's page: closes it
+icmpapi.IcmpSendEcho	kind	IcmpHandle ICMP	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.IcmpSendEcho	lent	IcmpHandle	its page: IcmpCreateFile's or Icmp6CreateFile's, by rule E
+icmpapi.IcmpSendEcho2	kind	IcmpHandle ICMP	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.IcmpSendEcho2	lent	IcmpHandle	its page: IcmpCreateFile's or Icmp6CreateFile's, by rule E
+icmpapi.IcmpSendEcho2Ex	kind	IcmpHandle ICMP	its page: IcmpCreateFile's or Icmp6CreateFile's
+icmpapi.IcmpSendEcho2Ex	lent	IcmpHandle	its page: IcmpCreateFile's or Icmp6CreateFile's, by rule E
+mprapi.MIB_SERVER_HANDLE	handle		the header: a HANDLE by another name; its page: MprAdminMIBServerConnect's
+mprapi.MPR_SERVER_HANDLE	handle		the header: a HANDLE by another name; its page: MprAdminServerConnect's
+mprapi.MprAdminDeregisterConnectionNotification	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceConnect	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceDelete	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceDisconnect	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceEnum	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceGetCustomInfoEx	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceGetHandle	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceQueryUpdateResult	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceTransportRemove	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceUpdatePhonebookInfo	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminInterfaceUpdateRoutes	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminMIBServerConnect	gives	phMibServer	closed by MprAdminMIBServerDisconnect, by the page of one of the two
+mprapi.MprAdminMIBServerConnect	good	r == 0	0 is success, by its page
+mprapi.MprAdminMIBServerDisconnect	takes	hMibServer	its page: MprAdminMIBServerConnect's
+mprapi.MprAdminRegisterConnectionNotification	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminSendUserMessage	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminServerConnect	gives	phMprServer	closed by MprAdminServerDisconnect, by the page of one of the two
+mprapi.MprAdminServerConnect	good	r == 0	0 is success, by its page
+mprapi.MprAdminServerDisconnect	takes	hMprServer	its page: MprAdminServerConnect's
+mprapi.MprAdminServerGetInfo	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminServerGetInfoEx	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminTransportGetInfo	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprAdminTransportSetInfo	lent	hMprServer	its page: MprAdminServerConnect's, by rule E
+mprapi.MprConfigGetFriendlyName	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigGetFriendlyName	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigGetGuidName	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigGetGuidName	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceDelete	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceDelete	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceEnum	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceEnum	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceGetCustomInfoEx	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceGetCustomInfoEx	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceGetHandle	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceGetHandle	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportAdd	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportAdd	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportEnum	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportEnum	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportGetHandle	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportGetHandle	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportGetInfo	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportGetInfo	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportRemove	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportRemove	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigInterfaceTransportSetInfo	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigInterfaceTransportSetInfo	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigServerBackup	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigServerBackup	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigServerConnect	gives	phMprConfig	MprConfigServerDisconnect's page: ends it
+mprapi.MprConfigServerConnect	good	r == 0	0 is success, by its page
+mprapi.MprConfigServerConnect	kind	phMprConfig MPRCONFIG	MprConfigServerDisconnect's page: ends it
+mprapi.MprConfigServerDisconnect	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigServerDisconnect	takes	hMprConfig	its page: MprConfigServerConnect's
+mprapi.MprConfigServerGetInfo	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigServerGetInfo	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigServerGetInfoEx	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigServerGetInfoEx	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigServerRestore	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigServerRestore	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportCreate	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportCreate	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportDelete	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportDelete	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportEnum	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportEnum	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportGetHandle	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportGetHandle	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportGetInfo	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportGetInfo	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mprapi.MprConfigTransportSetInfo	kind	hMprConfig MPRCONFIG	its page: MprConfigServerConnect's
+mprapi.MprConfigTransportSetInfo	lent	hMprConfig	its page: MprConfigServerConnect's, by rule E
+mscat.CryptCATAdminAcquireContext	gives	phCatAdmin	closed by CryptCATAdminReleaseContext, by the page of one of the two
+mscat.CryptCATAdminAcquireContext2	gives	phCatAdmin	closed by CryptCATAdminReleaseContext, by the page of one of the two
+mscat.CryptCATAdminAddCatalog	gives	-	closed by CryptCATAdminReleaseCatalogContext, by the page of one of the two
+mscat.CryptCATAdminAddCatalog	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATAdminCalcHashFromFileHandle2	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATAdminEnumCatalogFromHash	gives	-	closed by CryptCATAdminReleaseCatalogContext, by the page of one of the two
+mscat.CryptCATAdminEnumCatalogFromHash	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATAdminReleaseCatalogContext	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATAdminReleaseCatalogContext	takes	hCatInfo	its page: releases CryptCATAdminAddCatalog's or CryptCATAdminEnumCatalogFromHash's
+mscat.CryptCATAdminReleaseContext	takes	hCatAdmin	its page: releases CryptCATAdminAcquireContext's
+mscat.CryptCATAdminRemoveCatalog	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATAdminResolveCatalogPath	lent	hCatAdmin	its page: CryptCATAdminAcquireContext's, by rule E
+mscat.CryptCATCatalogInfoFromContext	lent	hCatInfo	its page: a catalog's, by rule E
+mscat.CryptCATClose	kind	hCatalog CATALOG	its page: CryptCATOpen's
+mscat.CryptCATClose	takes	hCatalog	its page: CryptCATOpen's
+mscat.CryptCATOpen	gives	-	CryptCATClose's page: closes it
+mscat.CryptCATOpen	kind	- CATALOG	CryptCATClose's page: closes it
+mscat.CryptCATPersistStore	kind	hCatalog CATALOG	its page: a catalog's handle
+mscat.CryptCATPersistStore	lent	hCatalog	its page: a catalog's handle, by rule E
+mscat.HCATINFO	handle		the header: a HANDLE by another name; its page: releases CryptCATAdminAddCatalog's or CryptCATAdminEnumCatalogFromHash's
+namespaceapi.ClosePrivateNamespace	kind	Handle PRIVATENAMESPACE	its page: CreatePrivateNamespace's or OpenPrivateNamespace's
+namespaceapi.ClosePrivateNamespace	takes	Handle	its page: CreatePrivateNamespace's or OpenPrivateNamespace's
+namespaceapi.CreateBoundaryDescriptorW	gives	-	DeleteBoundaryDescriptor's page: deletes it
+namespaceapi.CreateBoundaryDescriptorW	kind	- BOUNDARY	DeleteBoundaryDescriptor's page: deletes it
+namespaceapi.DeleteBoundaryDescriptor	kind	BoundaryDescriptor BOUNDARY	its page: CreateBoundaryDescriptor's
+namespaceapi.DeleteBoundaryDescriptor	takes	BoundaryDescriptor	its page: CreateBoundaryDescriptor's
+ntsecapi.LsaCallAuthenticationPackage	kind	LsaHandle LSALOGON	its page: LsaRegisterLogonProcess's or LsaConnectUntrusted's
+ntsecapi.LsaCallAuthenticationPackage	lent	LsaHandle	its page: LsaRegisterLogonProcess's or LsaConnectUntrusted's, by rule E
+ntsecapi.LsaConnectUntrusted	gives	LsaHandle	its page: closed by LsaDeregisterLogonProcess
+ntsecapi.LsaConnectUntrusted	kind	LsaHandle LSALOGON	its page: closed by LsaDeregisterLogonProcess
+ntsecapi.LsaDeregisterLogonProcess	kind	LsaHandle LSALOGON	its page: closes the two makers'
+ntsecapi.LsaDeregisterLogonProcess	takes	LsaHandle	its page: closes the two makers'
+peerdist.PEERDIST_CONTENTINFO_HANDLE	handle		the header: a HANDLE by another name; its page: closes PeerDistServerOpenContentInformation's
+peerdist.PEERDIST_CONTENT_HANDLE	handle		the header: a HANDLE by another name; its page: closes PeerDistClientOpenContent's
+peerdist.PEERDIST_INSTANCE_HANDLE	handle		the header: a HANDLE by another name; its page: closes PeerDistStartup's
+peerdist.PEERDIST_STREAM_HANDLE	handle		the header: a HANDLE by another name; its page: closes PeerDistServerPublishStream's
+peerdist.PeerDistClientCancelAsyncOperation	lent	hContentHandle	its page: PeerDistClientOpenContent's, by rule E
+peerdist.PeerDistClientCancelAsyncOperation	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistClientCloseContent	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistClientCloseContent	takes	hContentHandle	its page: closes PeerDistClientOpenContent's
+peerdist.PeerDistClientGetInformationByHandle	lent	hContentHandle	its page: PeerDistClientOpenContent's, by rule E
+peerdist.PeerDistClientGetInformationByHandle	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistClientOpenContent	gives	phContentHandle	closed by PeerDistClientCloseContent, by the page of one of the two
+peerdist.PeerDistClientOpenContent	good	r == 0	0 is success, by its page
+peerdist.PeerDistClientOpenContent	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistGetStatus	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistGetStatusEx	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerCloseContentInformation	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerCloseContentInformation	takes	hContentInfo	its page: closes PeerDistServerOpenContentInformation's
+peerdist.PeerDistServerCloseStreamHandle	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerCloseStreamHandle	takes	hStream	its page: closes PeerDistServerPublishStream's
+peerdist.PeerDistServerOpenContentInformation	gives	phContentInfo	closed by PeerDistServerCloseContentInformation, by the page of one of the two
+peerdist.PeerDistServerOpenContentInformation	good	r == 0	0 is success, by its page
+peerdist.PeerDistServerOpenContentInformation	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerOpenContentInformationEx	gives	phContentInfo	closed by PeerDistServerCloseContentInformation, by the page of one of the two
+peerdist.PeerDistServerOpenContentInformationEx	good	r == 0	0 is success, by its page
+peerdist.PeerDistServerOpenContentInformationEx	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerPublishStream	gives	phStream	closed by PeerDistServerCloseStreamHandle, by the page of one of the two
+peerdist.PeerDistServerPublishStream	good	r == 0	0 is success, by its page
+peerdist.PeerDistServerPublishStream	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistServerUnpublish	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+peerdist.PeerDistShutdown	takes	hPeerDist	its page: closes PeerDistStartup's
+peerdist.PeerDistStartup	gives	phPeerDist	closed by PeerDistShutdown, by the page of one of the two
+peerdist.PeerDistStartup	good	r == 0	0 is success, by its page
+peerdist.PeerDistUnregisterForStatusChangeNotification	lent	hPeerDist	its page: PeerDistStartup's, by rule E
+perflib.PerfAddCounters	kind	hQuery PERFQUERY	its page: a query's handle
+perflib.PerfAddCounters	lent	hQuery	its page: a query's handle, by rule E
+perflib.PerfCloseQueryHandle	kind	hQuery PERFQUERY	its page: closes a query's
+perflib.PerfCloseQueryHandle	takes	hQuery	its page: closes a query's
+perflib.PerfDeleteCounters	kind	hQuery PERFQUERY	its page: a query's handle
+perflib.PerfDeleteCounters	lent	hQuery	its page: a query's handle, by rule E
+perflib.PerfOpenQueryHandle	gives	phQuery	its page: closed by PerfCloseQueryHandle
+perflib.PerfOpenQueryHandle	good	r == 0	0 is success, by its page
+perflib.PerfOpenQueryHandle	kind	phQuery PERFQUERY	its page: closed by PerfCloseQueryHandle
+perflib.PerfQueryCounterData	kind	hQuery PERFQUERY	its page: a query's handle
+perflib.PerfQueryCounterData	lent	hQuery	its page: a query's handle, by rule E
+perflib.PerfQueryCounterInfo	kind	hQuery PERFQUERY	its page: a query's handle
+perflib.PerfQueryCounterInfo	lent	hQuery	its page: a query's handle, by rule E
+perflib.PerfSetCounterSetInfo	kind	ProviderHandle PERFPROVIDER	its page: the provider's handle
+perflib.PerfSetCounterSetInfo	lent	ProviderHandle	its page: the provider's handle, by rule E
+perflib.PerfStartProvider	gives	phProvider	PerfStopProvider's page: ends it
+perflib.PerfStartProvider	good	r == 0	0 is success, by its page
+perflib.PerfStartProvider	kind	phProvider PERFPROVIDER	PerfStopProvider's page: ends it
+perflib.PerfStartProviderEx	gives	Provider	its page: PerfStopProvider releases it
+perflib.PerfStartProviderEx	good	r == 0	0 is success, by its page
+perflib.PerfStartProviderEx	kind	Provider PERFPROVIDER	its page: PerfStopProvider releases it
+perflib.PerfStopProvider	kind	ProviderHandle PERFPROVIDER	its page: PerfStartProvider's
+perflib.PerfStopProvider	takes	ProviderHandle	its page: PerfStartProvider's
+qos2.QOSAddSocketToFlow	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSAddSocketToFlow	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSCloseHandle	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSCloseHandle	takes	QOSHandle	its page: QOSCreateHandle's
+qos2.QOSCreateHandle	gives	QOSHandle	QOSCloseHandle's page: closes it
+qos2.QOSCreateHandle	kind	QOSHandle QOS	QOSCloseHandle's page: closes it
+qos2.QOSEnumerateFlows	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSEnumerateFlows	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSNotifyFlow	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSNotifyFlow	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSQueryFlow	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSQueryFlow	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSRemoveSocketFromFlow	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSRemoveSocketFromFlow	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSSetFlow	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSSetFlow	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSStartTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSStartTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+qos2.QOSStopTrackingClient	kind	QOSHandle QOS	its page: QOSCreateHandle's
+qos2.QOSStopTrackingClient	lent	QOSHandle	its page: QOSCreateHandle's, by rule E
+shlobj_core.SHChangeNotification_Lock	gives	-	SHChangeNotification_Unlock's page: unlocks it
+shlobj_core.SHChangeNotification_Lock	kind	- CHANGELOCK	SHChangeNotification_Unlock's page: unlocks it
+shlobj_core.SHChangeNotification_Unlock	kind	hLock CHANGELOCK	its page: SHChangeNotification_Lock's
+shlobj_core.SHChangeNotification_Unlock	takes	hLock	its page: SHChangeNotification_Lock's
+shlwapi.HUSKEY	handle		the header: a HANDLE by another name; its page: closes an open key of a person's
+shlwapi.SHAllocShared	gives	-	its page: freed by SHFreeShared
+shlwapi.SHAllocShared	kind	- SHAREDMEMORY	its page: freed by SHFreeShared
+shlwapi.SHFreeShared	kind	hData SHAREDMEMORY	SHAllocShared's page: frees it
+shlwapi.SHFreeShared	takes	hData	SHAllocShared's page: frees it
+shlwapi.SHRegCloseUSKey	takes	hUSKey	its page: closes an open key of a person's
+shlwapi.SHRegCreateUSKeyA	gives	phNewUSKey	closed by SHRegCloseUSKey, by the page of one of the two
+shlwapi.SHRegCreateUSKeyA	good	r == 0	0 is success, by its page
+shlwapi.SHRegCreateUSKeyA	lent	hRelativeUSKey	its page: an open key, by rule E
+shlwapi.SHRegDeleteEmptyUSKeyA	lent	hUSKey	its page: an open key, by rule E
+shlwapi.SHRegDeleteUSValueA	lent	hUSKey	its page: an open key, by rule E
+shlwapi.SHRegEnumUSKeyA	lent	hUSKey	its page: an open key, by rule E
+shlwapi.SHRegEnumUSValueA	lent	hUSkey	its page: an open key, by rule E
+shlwapi.SHRegOpenUSKeyA	gives	phNewUSKey	closed by SHRegCloseUSKey, by the page of one of the two
+shlwapi.SHRegOpenUSKeyA	good	r == 0	0 is success, by its page
+shlwapi.SHRegOpenUSKeyA	lent	hRelativeUSKey	its page: an open key, by rule E
+shlwapi.SHRegQueryInfoUSKeyA	lent	hUSKey	its page: an open key, by rule E
+shlwapi.SHRegQueryUSValueA	lent	hUSKey	its page: an open key, by rule E
+shlwapi.SHRegWriteUSValueA	lent	hUSKey	its page: an open key, by rule E
+shobjidl_core.HTHEME	handle		the header: a HANDLE by another name; its page: closes OpenThemeData's
+synchapi.SignalObjectAndWait	kind	hObjectToWaitOn winnt.WAITABLE	its page: any object that can be waited for, change notifications among them
+synchapi.WaitForSingleObjectEx	kind	hHandle winnt.WAITABLE	its page: any object that can be waited for, change notifications among them
+tdh.TDH_HANDLE	handle		the header: a HANDLE by another name; its page: frees TdhOpenDecodingHandle's
+tdh.TdhCloseDecodingHandle	takes	Handle	its page: frees TdhOpenDecodingHandle's
+tdh.TdhOpenDecodingHandle	gives	Handle	its page: freed by TdhCloseDecodingHandle
+tdh.TdhOpenDecodingHandle	good	r == 0	0 is success, by its page
+tdh.TdhOpenDecodingHandle	kind	Handle TDH_HANDLE	its page: freed by TdhCloseDecodingHandle
+threadpoolapiset.SetThreadpoolWait	kind	h winnt.WAITABLE	its page: a handle to wait for
+threadpoolapiset.SetThreadpoolWaitEx	kind	h winnt.WAITABLE	its page: a handle to wait for
+threadpoollegacyapiset.ChangeTimerQueueTimer	kind	Timer QUEUETIMER	its page: CreateTimerQueueTimer's
+threadpoollegacyapiset.ChangeTimerQueueTimer	kind	TimerQueue TIMERQUEUE	its page: CreateTimerQueue's
+threadpoollegacyapiset.ChangeTimerQueueTimer	lent	Timer	its page: CreateTimerQueueTimer's, by rule E
+threadpoollegacyapiset.ChangeTimerQueueTimer	lent	TimerQueue	its page: CreateTimerQueue's, by rule E
+threadpoollegacyapiset.CreateTimerQueue	gives	-	its page: deleted by DeleteTimerQueueEx
+threadpoollegacyapiset.CreateTimerQueue	kind	- TIMERQUEUE	its page: deleted by DeleteTimerQueueEx
+threadpoollegacyapiset.DeleteTimerQueue	kind	TimerQueue TIMERQUEUE	its page: deletes CreateTimerQueue's
+threadpoollegacyapiset.DeleteTimerQueue	takes	TimerQueue	its page: deletes CreateTimerQueue's
+threadpoollegacyapiset.DeleteTimerQueueEx	kind	TimerQueue TIMERQUEUE	its page: deletes CreateTimerQueue's
+threadpoollegacyapiset.DeleteTimerQueueEx	takes	TimerQueue	its page: deletes CreateTimerQueue's
+threadpoollegacyapiset.DeleteTimerQueueTimer	kind	Timer QUEUETIMER	its page: removes CreateTimerQueueTimer's
+threadpoollegacyapiset.DeleteTimerQueueTimer	kind	TimerQueue TIMERQUEUE	its page: CreateTimerQueue's
+threadpoollegacyapiset.DeleteTimerQueueTimer	lent	TimerQueue	its page: CreateTimerQueue's, by rule E
+threadpoollegacyapiset.DeleteTimerQueueTimer	takes	Timer	its page: removes CreateTimerQueueTimer's
+threadpoollegacyapiset.UnregisterWaitEx	kind	WaitHandle REGISTEREDWAIT	its page: RegisterWaitForSingleObject's, which is no object handle
+threadpoollegacyapiset.UnregisterWaitEx	takes	WaitHandle	its page: RegisterWaitForSingleObject's, which is no object handle
+traffic.TcCloseInterface	kind	IfcHandle TCINTERFACE	its page: TcOpenInterface's
+traffic.TcCloseInterface	takes	IfcHandle	its page: TcOpenInterface's
+traffic.TcDeleteFilter	kind	FilterHandle TCFILTER	its page: TcAddFilter's
+traffic.TcDeleteFilter	takes	FilterHandle	its page: TcAddFilter's
+traffic.TcDeleteFlow	kind	FlowHandle TCFLOW	its page: TcAddFlow's
+traffic.TcDeleteFlow	takes	FlowHandle	its page: TcAddFlow's
+traffic.TcDeregisterClient	kind	ClientHandle TCCLIENT	its page: TcRegisterClient's
+traffic.TcDeregisterClient	takes	ClientHandle	its page: TcRegisterClient's
+traffic.TcGetFlowNameA	kind	FlowHandle TCFLOW	its page: a flow's handle
+traffic.TcGetFlowNameA	lent	FlowHandle	its page: a flow's handle, by rule E
+traffic.TcOpenInterfaceA	gives	pIfcHandle	its page: closed by TcCloseInterface
+traffic.TcOpenInterfaceA	good	r == 0	0 is success, by its page
+traffic.TcOpenInterfaceA	kind	ClientHandle TCCLIENT	its page: TcRegisterClient's
+traffic.TcOpenInterfaceA	kind	pIfcHandle TCINTERFACE	its page: closed by TcCloseInterface
+traffic.TcOpenInterfaceA	lent	ClientHandle	its page: TcRegisterClient's, by rule E
+traffic.TcQueryInterface	kind	IfcHandle TCINTERFACE	its page: TcOpenInterface's
+traffic.TcQueryInterface	lent	IfcHandle	its page: TcOpenInterface's, by rule E
+traffic.TcSetInterface	kind	IfcHandle TCINTERFACE	its page: TcOpenInterface's
+traffic.TcSetInterface	lent	IfcHandle	its page: TcOpenInterface's, by rule E
+userenv.EnterCriticalPolicySection	gives	-	its page: closed by LeaveCriticalPolicySection, used by nothing else
+userenv.EnterCriticalPolicySection	kind	- POLICYSECTION	its page: closed by LeaveCriticalPolicySection, used by nothing else
+userenv.LeaveCriticalPolicySection	kind	hSection POLICYSECTION	its page: closes EnterCriticalPolicySection's
+userenv.LeaveCriticalPolicySection	takes	hSection	its page: closes EnterCriticalPolicySection's
+uxtheme.BeginBufferedAnimation	gives	-	closed by EndBufferedAnimation, by the page of one of the two
+uxtheme.BeginBufferedPaint	gives	-	closed by EndBufferedPaint, by the page of one of the two
+uxtheme.BufferedPaintClear	lent	hBufferedPaint	its page: BeginBufferedPaint's, by rule E
+uxtheme.BufferedPaintSetAlpha	lent	hBufferedPaint	its page: BeginBufferedPaint's, by rule E
+uxtheme.CloseThemeData	takes	hTheme	its page: closes OpenThemeData's
+uxtheme.DrawThemeBackground	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.DrawThemeBackgroundEx	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.DrawThemeEdge	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.DrawThemeIcon	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.DrawThemeText	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.DrawThemeTextEx	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.EndBufferedAnimation	takes	hbpAnimation	its page: BeginBufferedAnimation's
+uxtheme.EndBufferedPaint	takes	hBufferedPaint	its page: ends BeginBufferedPaint's and frees it
+uxtheme.GetBufferedPaintDC	lent	hBufferedPaint	its page: BeginBufferedPaint's, by rule E
+uxtheme.GetBufferedPaintTargetDC	lent	hBufferedPaint	its page: BeginBufferedPaint's, by rule E
+uxtheme.GetBufferedPaintTargetRect	lent	hBufferedPaint	its page: BeginBufferedPaint's, by rule E
+uxtheme.GetThemeAnimationProperty	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeAnimationTransform	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeBackgroundContentRect	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeBackgroundExtent	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeBackgroundRegion	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeBitmap	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeBool	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeColor	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeEnumValue	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeFilename	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeFont	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeInt	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeIntList	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeMargins	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeMetric	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemePartSize	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemePosition	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemePropertyOrigin	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeRect	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeString	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysBool	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysColor	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysColorBrush	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysFont	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysInt	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysSize	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeSysString	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeTextExtent	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeTextMetrics	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeTimingFunction	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.GetThemeTransitionDuration	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.HANIMATIONBUFFER	handle		the header: a HANDLE by another name; its page: BeginBufferedAnimation's
+uxtheme.HPAINTBUFFER	handle		the header: a HANDLE by another name; its page: ends BeginBufferedPaint's and frees it
+uxtheme.HitTestThemeBackground	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.IsThemeBackgroundPartiallyTransparent	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.IsThemePartDefined	lent	hTheme	its page: a window's theme data, by rule E
+uxtheme.OpenThemeData	gives	-	closed by CloseThemeData, by the page of one of the two
+uxtheme.OpenThemeDataEx	gives	-	closed by CloseThemeData, by the page of one of the two
+uxtheme.OpenThemeDataForDpi	gives	-	closed by CloseThemeData, by the page of one of the two
+vfw.DrawDibBegin	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibChangePalette	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibClose	takes	hdd	its page: closes a DrawDib DC
+vfw.DrawDibDraw	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibEnd	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibGetPalette	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibOpen	gives	-	closed by DrawDibClose, by the page of one of the two
+vfw.DrawDibRealize	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibSetPalette	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibStart	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibStop	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.DrawDibTime	lent	hdd	its page: a DrawDib DC, by rule E
+vfw.HDRAWDIB	handle		the header: a HANDLE by another name; its page: closes a DrawDib DC
+wdsbp.WdsBpAddOption	kind	hHandle WDSPACKET	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's
+wdsbp.WdsBpAddOption	lent	hHandle	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's, by rule E
+wdsbp.WdsBpCloseHandle	kind	hHandle WDSPACKET	its page: WdsBpInitialize's or WdsBpParseInitialize's
+wdsbp.WdsBpCloseHandle	takes	hHandle	its page: WdsBpInitialize's or WdsBpParseInitialize's
+wdsbp.WdsBpGetOptionBuffer	kind	hHandle WDSPACKET	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's
+wdsbp.WdsBpGetOptionBuffer	lent	hHandle	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's, by rule E
+wdsbp.WdsBpInitialize	gives	phHandle	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpInitialize	good	r == 0	0 is success, by its page
+wdsbp.WdsBpInitialize	kind	phHandle WDSPACKET	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpParseInitialize	gives	phHandle	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpParseInitialize	good	r == 0	0 is success, by its page
+wdsbp.WdsBpParseInitialize	kind	phHandle WDSPACKET	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpParseInitializev6	gives	phHandle	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpParseInitializev6	good	r == 0	0 is success, by its page
+wdsbp.WdsBpParseInitializev6	kind	phHandle WDSPACKET	WdsBpCloseHandle's page: closes it
+wdsbp.WdsBpQueryOption	kind	hHandle WDSPACKET	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's
+wdsbp.WdsBpQueryOption	lent	hHandle	its page: a packet's, WdsBpInitialize's or WdsBpParseInitialize's, by rule E
+wdsclientapi.WDSFIND	sub	WDSHANDLE	the makers' pages and WdsCliClose's: it closes each
+wdsclientapi.WDSIMAGE	sub	WDSHANDLE	the makers' pages and WdsCliClose's: it closes each
+wdsclientapi.WDSSESSION	sub	WDSHANDLE	the makers' pages and WdsCliClose's: it closes each
+wdsclientapi.WDSTRANSFER	sub	WDSHANDLE	the makers' pages and WdsCliClose's: it closes each
+wdsclientapi.WdsCliAuthorizeSession	kind	hSession WDSSESSION	its page: WdsCliCreateSession's
+wdsclientapi.WdsCliAuthorizeSession	lent	hSession	its page: WdsCliCreateSession's, by rule E
+wdsclientapi.WdsCliCancelTransfer	kind	hTransfer WDSTRANSFER	its page: WdsCliTransferImage's or WdsCliTransferFile's
+wdsclientapi.WdsCliCancelTransfer	lent	hTransfer	its page: WdsCliTransferImage's or WdsCliTransferFile's, by rule E
+wdsclientapi.WdsCliClose	kind	Handle WDSHANDLE	its page, and its makers': any of the four
+wdsclientapi.WdsCliClose	takes	Handle	its page, and its makers': any of the four
+wdsclientapi.WdsCliCreateSession	gives	phSession	WdsCliClose's page: closes it
+wdsclientapi.WdsCliCreateSession	kind	phSession WDSSESSION	WdsCliClose's page: closes it
+wdsclientapi.WdsCliFindFirstImage	gives	phFindHandle	WdsCliClose's page: closes it
+wdsclientapi.WdsCliFindFirstImage	kind	hSession WDSSESSION	its page: WdsCliCreateSession's
+wdsclientapi.WdsCliFindFirstImage	kind	phFindHandle WDSFIND	WdsCliClose's page: closes it
+wdsclientapi.WdsCliFindFirstImage	lent	hSession	its page: WdsCliCreateSession's, by rule E
+wdsclientapi.WdsCliFindNextImage	kind	Handle WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliFindNextImage	lent	Handle	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetEnumerationFlags	kind	Handle WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetEnumerationFlags	lent	Handle	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetImageArchitecture	kind	hIfh WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetImageArchitecture	lent	hIfh	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetImageHandleFromFindHandle	gives	phImageHandle	its page: closed by WdsCliClose
+wdsclientapi.WdsCliGetImageHandleFromFindHandle	kind	FindHandle WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetImageHandleFromFindHandle	kind	phImageHandle WDSIMAGE	its page: closed by WdsCliClose
+wdsclientapi.WdsCliGetImageHandleFromFindHandle	lent	FindHandle	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetImageHandleFromTransferHandle	gives	phImageHandle	its page: closed by WdsCliClose
+wdsclientapi.WdsCliGetImageHandleFromTransferHandle	kind	hTransfer WDSTRANSFER	its page: WdsCliTransferImage's or WdsCliTransferFile's
+wdsclientapi.WdsCliGetImageHandleFromTransferHandle	kind	phImageHandle WDSIMAGE	its page: closed by WdsCliClose
+wdsclientapi.WdsCliGetImageHandleFromTransferHandle	lent	hTransfer	its page: WdsCliTransferImage's or WdsCliTransferFile's, by rule E
+wdsclientapi.WdsCliGetImageIndex	kind	hIfh WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetImageIndex	lent	hIfh	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetImageSize	kind	hIfh WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetImageSize	lent	hIfh	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliGetTransferSize	kind	hIfh WDSFIND	its page: WdsCliFindFirstImage's
+wdsclientapi.WdsCliGetTransferSize	lent	hIfh	its page: WdsCliFindFirstImage's, by rule E
+wdsclientapi.WdsCliInitializeLog	kind	hSession WDSSESSION	its page: WdsCliCreateSession's
+wdsclientapi.WdsCliInitializeLog	lent	hSession	its page: WdsCliCreateSession's, by rule E
+wdsclientapi.WdsCliTransferFile	gives	phTransfer	its page: closed by WdsCliClose
+wdsclientapi.WdsCliTransferFile	kind	phTransfer WDSTRANSFER	its page: closed by WdsCliClose
+wdsclientapi.WdsCliTransferImage	gives	phTransfer	its page: closed by WdsCliClose
+wdsclientapi.WdsCliTransferImage	kind	hImage WDSIMAGE	its page: an image's handle
+wdsclientapi.WdsCliTransferImage	kind	phTransfer WDSTRANSFER	its page: closed by WdsCliClose
+wdsclientapi.WdsCliTransferImage	lent	hImage	its page: an image's handle, by rule E
+wdsclientapi.WdsCliWaitForTransfer	kind	hTransfer WDSTRANSFER	its page: WdsCliTransferImage's or WdsCliTransferFile's
+wdsclientapi.WdsCliWaitForTransfer	lent	hTransfer	its page: WdsCliTransferImage's or WdsCliTransferFile's, by rule E
+wdspxe.PxeProviderEnumClose	kind	hEnum PXEPROVIDERS	PxeProviderEnumFirst's page: closes it
+wdspxe.PxeProviderEnumClose	takes	hEnum	PxeProviderEnumFirst's page: closes it
+wdspxe.PxeProviderEnumFirst	gives	phEnum	its page: closed by PxeProviderEnumClose
+wdspxe.PxeProviderEnumFirst	good	r == 0	0 is success, by its page
+wdspxe.PxeProviderEnumFirst	kind	phEnum PXEPROVIDERS	its page: closed by PxeProviderEnumClose
+wdstci.WdsTransportClientCancelSession	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientCancelSession	lent	hSessionKey	its page: WdsTransportClientInitializeSession's, by rule E
+wdstci.WdsTransportClientCloseSession	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientCloseSession	takes	hSessionKey	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientCompleteReceive	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientCompleteReceive	lent	hSessionKey	its page: WdsTransportClientInitializeSession's, by rule E
+wdstci.WdsTransportClientQueryStatus	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientQueryStatus	lent	hSessionKey	its page: WdsTransportClientInitializeSession's, by rule E
+wdstci.WdsTransportClientStartSession	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientStartSession	lent	hSessionKey	its page: WdsTransportClientInitializeSession's, by rule E
+wdstci.WdsTransportClientWaitForCompletion	kind	hSessionKey TRANSPORTSESSION	its page: WdsTransportClientInitializeSession's
+wdstci.WdsTransportClientWaitForCompletion	lent	hSessionKey	its page: WdsTransportClientInitializeSession's, by rule E
+werapi.HREPORT	handle		the header: a HANDLE by another name; its page: closes WerReportCreate's
+werapi.WerReportAddDump	lent	hReportHandle	its page: WerReportCreate's, by rule E
+werapi.WerReportAddFile	lent	hReportHandle	its page: WerReportCreate's, by rule E
+werapi.WerReportCloseHandle	takes	hReportHandle	its page: closes WerReportCreate's
+werapi.WerReportCreate	gives	phReportHandle	closed by WerReportCloseHandle, by the page of one of the two
+werapi.WerReportSetParameter	lent	hReportHandle	its page: WerReportCreate's, by rule E
+werapi.WerReportSetUIOption	lent	hReportHandle	its page: WerReportCreate's, by rule E
+werapi.WerReportSubmit	lent	hReportHandle	its page: WerReportCreate's, by rule E
+winbase.ActivateActCtx	kind	hActCtx ACTCTX	its page: an activation context
+winbase.ActivateActCtx	lent	hActCtx	its page: an activation context, by rule E
+winbase.AddRefActCtx	kind	hActCtx ACTCTX	its page: an activation context, counted once more, which nothing here can say
+winbase.BackupEventLogA	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.BackupEventLogA	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.BeginUpdateResourceA	gives	-	its page: ended by EndUpdateResource
+winbase.BeginUpdateResourceA	kind	- UPDATERESOURCE	its page: ended by EndUpdateResource
+winbase.ClearEventLogA	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.ClearEventLogA	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.CloseEventLog	kind	hEventLog EVENTLOG	its page: closes OpenEventLog's or OpenBackupEventLog's
+winbase.CloseEventLog	takes	hEventLog	its page: closes OpenEventLog's or OpenBackupEventLog's
+winbase.CreateActCtxA	gives	-	ReleaseActCtx's page: counted, no object of the kernel's
+winbase.CreateActCtxA	kind	- ACTCTX	ReleaseActCtx's page: counted, no object of the kernel's
+winbase.CreateBoundaryDescriptorA	gives	-	DeleteBoundaryDescriptor's page: deletes it
+winbase.CreateBoundaryDescriptorA	kind	- namespaceapi.BOUNDARY	DeleteBoundaryDescriptor's page: deletes it
+winbase.DeregisterEventSource	kind	hEventLog EVENTSOURCE	its page: closes RegisterEventSource's
+winbase.DeregisterEventSource	takes	hEventLog	its page: closes RegisterEventSource's
+winbase.DisableThreadProfiling	kind	PerformanceDataHandle THREADPROFILING	its page: EnableThreadProfiling's
+winbase.DisableThreadProfiling	takes	PerformanceDataHandle	its page: EnableThreadProfiling's
+winbase.EVENTLOG	sub	ANYEVENTLOG	GetEventLogInformation's page: OpenEventLog's or RegisterEventSource's
+winbase.EVENTSOURCE	sub	ANYEVENTLOG	GetEventLogInformation's page: OpenEventLog's or RegisterEventSource's
+winbase.EnableThreadProfiling	gives	PerformanceDataHandle	its page: disabled by DisableThreadProfiling
+winbase.EnableThreadProfiling	good	r == 0	0 is success, by its page
+winbase.EnableThreadProfiling	kind	PerformanceDataHandle THREADPROFILING	its page: disabled by DisableThreadProfiling
+winbase.EndUpdateResourceA	kind	hUpdate UPDATERESOURCE	its page: BeginUpdateResource's, written or let go
+winbase.EndUpdateResourceA	takes	hUpdate	its page: BeginUpdateResource's, written or let go
+winbase.FindFirstVolumeMountPointA	gives	-	its page: closed by FindVolumeMountPointClose
+winbase.FindFirstVolumeMountPointA	kind	- FINDMOUNTPOINT	its page: closed by FindVolumeMountPointClose
+winbase.FindNextVolumeMountPointA	kind	hFindVolumeMountPoint FINDMOUNTPOINT	its page: FindFirstVolumeMountPoint's
+winbase.FindNextVolumeMountPointA	lent	hFindVolumeMountPoint	its page: FindFirstVolumeMountPoint's, by rule E
+winbase.FindVolumeMountPointClose	kind	hFindVolumeMountPoint FINDMOUNTPOINT	its page: closes FindFirstVolumeMountPoint's
+winbase.FindVolumeMountPointClose	takes	hFindVolumeMountPoint	its page: closes FindFirstVolumeMountPoint's
+winbase.GetCurrentActCtx	gives	lphActCtx	its page: the caller releases it with ReleaseActCtx
+winbase.GetCurrentActCtx	kind	lphActCtx ACTCTX	its page: the caller releases it with ReleaseActCtx
+winbase.GetEventLogInformation	kind	hEventLog ANYEVENTLOG	its page: OpenEventLog's or RegisterEventSource's
+winbase.GetEventLogInformation	lent	hEventLog	its page: OpenEventLog's or RegisterEventSource's, by rule E
+winbase.GetNumberOfEventLogRecords	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.GetNumberOfEventLogRecords	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.GetOldestEventLogRecord	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.GetOldestEventLogRecord	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.NotifyChangeEventLog	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.NotifyChangeEventLog	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.OpenBackupEventLogA	gives	-	CloseEventLog's page: closes OpenBackupEventLog's too
+winbase.OpenBackupEventLogA	kind	- EVENTLOG	CloseEventLog's page: closes OpenBackupEventLog's too
+winbase.OpenEventLogA	gives	-	its page: closed by CloseEventLog
+winbase.OpenEventLogA	kind	- EVENTLOG	its page: closed by CloseEventLog
+winbase.QueryActCtxSettingsW	kind	hActCtx ACTCTX	its page: an activation context
+winbase.QueryActCtxSettingsW	lent	hActCtx	its page: an activation context, by rule E
+winbase.QueryActCtxW	kind	hActCtx ACTCTX	its page: an activation context
+winbase.QueryActCtxW	lent	hActCtx	its page: an activation context, by rule E
+winbase.ReadEventLogA	kind	hEventLog EVENTLOG	its page: a log OpenEventLog opened
+winbase.ReadEventLogA	lent	hEventLog	its page: a log OpenEventLog opened, by rule E
+winbase.ReadThreadProfilingData	kind	PerformanceDataHandle THREADPROFILING	its page: EnableThreadProfiling's
+winbase.ReadThreadProfilingData	lent	PerformanceDataHandle	its page: EnableThreadProfiling's, by rule E
+winbase.RegisterEventSourceA	gives	-	its page: closed by DeregisterEventSource
+winbase.RegisterEventSourceA	kind	- EVENTSOURCE	its page: closed by DeregisterEventSource
+winbase.ReleaseActCtx	kind	hActCtx ACTCTX	its page: gives one count back
+winbase.ReleaseActCtx	takes	hActCtx	its page: gives one count back
+winbase.ReportEventA	kind	hEventLog EVENTSOURCE	its page: RegisterEventSource's
+winbase.ReportEventA	lent	hEventLog	its page: RegisterEventSource's, by rule E
+winbase.UnregisterWait	kind	WaitHandle threadpoollegacyapiset.REGISTEREDWAIT	its page: RegisterWaitForSingleObject's
+winbase.UnregisterWait	takes	WaitHandle	its page: RegisterWaitForSingleObject's
+winbase.UpdateResourceA	kind	hUpdate UPDATERESOURCE	its page: BeginUpdateResource's
+winbase.UpdateResourceA	lent	hUpdate	its page: BeginUpdateResource's, by rule E
+winbase.ZombifyActCtx	kind	hActCtx ACTCTX	its page: an activation context
+winbase.ZombifyActCtx	lent	hActCtx	its page: an activation context, by rule E
+wincrypt.CertFreeCertificateChainEngine	takes	hChainEngine	its page: frees an engine
+wincrypt.CertResyncCertificateChainEngine	lent	hChainEngine	its page: an engine, by rule E
+wincrypt.CryptCloseAsyncHandle	takes	hAsync	its page: closes an async handle
+wincrypt.CryptCreateAsyncHandle	gives	phAsync	CryptCloseAsyncHandle's page: closes it
+wincrypt.CryptCreateAsyncHandle	kind	phAsync HCRYPTASYNC	CryptCloseAsyncHandle's page: closes it
+wincrypt.CryptGetAsyncParam	lent	hAsync	its page: an async handle, by rule E
+wincrypt.HCERTCHAINENGINE	handle		the header: a HANDLE by another name; its page: frees an engine
+wincrypt.HCRYPTASYNC	handle		the header: a HANDLE by another name; its page: closes an async handle
+windns.DnsAcquireContextHandle_A	gives	pContext	DnsReleaseContextHandle's page: releases it
+windns.DnsAcquireContextHandle_A	good	r == 0	0 is success, by its page
+windns.DnsAcquireContextHandle_A	kind	pContext DNSCREDENTIALS	DnsReleaseContextHandle's page: releases it
+windns.DnsModifyRecordsInSet_A	kind	hCredentials DNSCREDENTIALS	its page: DnsAcquireContextHandle's
+windns.DnsModifyRecordsInSet_A	lent	hCredentials	its page: DnsAcquireContextHandle's, by rule E
+windns.DnsModifyRecordsInSet_UTF8	kind	hCredentials DNSCREDENTIALS	its page: DnsAcquireContextHandle's
+windns.DnsModifyRecordsInSet_UTF8	lent	hCredentials	its page: DnsAcquireContextHandle's, by rule E
+windns.DnsReleaseContextHandle	kind	hContext DNSCREDENTIALS	its page: DnsAcquireContextHandle's
+windns.DnsReleaseContextHandle	takes	hContext	its page: DnsAcquireContextHandle's
+winfax.FaxClose	kind	FaxHandle FAXSERVER	FaxConnectFaxServer's page: closes it
+winfax.FaxClose	takes	FaxHandle	FaxConnectFaxServer's page: closes it
+winfax.FaxConnectFaxServerA	gives	FaxHandle	its page: closed by FaxClose
+winfax.FaxConnectFaxServerA	kind	FaxHandle FAXSERVER	its page: closed by FaxClose
+winfax.FaxEnumGlobalRoutingInfoA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxEnumGlobalRoutingInfoA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxEnumJobsA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxEnumJobsA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxEnumPortsA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxEnumPortsA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxGetConfigurationA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxGetConfigurationA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxGetJobA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxGetJobA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxGetLoggingCategoriesA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxGetLoggingCategoriesA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxSetConfigurationA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxSetConfigurationA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxSetGlobalRoutingInfoA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxSetGlobalRoutingInfoA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+winfax.FaxSetJobA	kind	FaxHandle FAXSERVER	its page: FaxConnectFaxServer's
+winfax.FaxSetJobA	lent	FaxHandle	its page: FaxConnectFaxServer's, by rule E
+wingdi.AddFontMemResourceEx	gives	-	RemoveFontMemResourceEx's page: removes it
+wingdi.AddFontMemResourceEx	kind	- MEMORYFONT	RemoveFontMemResourceEx's page: removes it
+wingdi.RemoveFontMemResourceEx	kind	h MEMORYFONT	its page: AddFontMemResourceEx's
+wingdi.RemoveFontMemResourceEx	takes	h	its page: AddFontMemResourceEx's
+wininet.FindCloseUrlCache	kind	hEnumHandle URLCACHEFIND	its page: closes a search of the cache
+wininet.FindCloseUrlCache	takes	hEnumHandle	its page: closes a search of the cache
+wininet.FindFirstUrlCacheEntryA	gives	-	FindCloseUrlCache's page: closes it
+wininet.FindFirstUrlCacheEntryA	kind	- URLCACHEFIND	FindCloseUrlCache's page: closes it
+wininet.FindFirstUrlCacheEntryExA	gives	-	FindCloseUrlCache's page: closes it
+wininet.FindFirstUrlCacheEntryExA	kind	- URLCACHEFIND	FindCloseUrlCache's page: closes it
+wininet.FindFirstUrlCacheGroup	gives	-	FindCloseUrlCache's page: closes it
+wininet.FindFirstUrlCacheGroup	kind	- URLCACHEFIND	FindCloseUrlCache's page: closes it
+wininet.FindNextUrlCacheEntryA	kind	hEnumHandle URLCACHEFIND	its page: FindFirstUrlCacheEntry's
+wininet.FindNextUrlCacheEntryA	lent	hEnumHandle	its page: FindFirstUrlCacheEntry's, by rule E
+wininet.FindNextUrlCacheEntryExA	kind	hEnumHandle URLCACHEFIND	its page: FindFirstUrlCacheEntry's
+wininet.FindNextUrlCacheEntryExA	lent	hEnumHandle	its page: FindFirstUrlCacheEntry's, by rule E
+wininet.FindNextUrlCacheGroup	kind	hFind URLCACHEFIND	its page: FindFirstUrlCacheGroup's
+wininet.FindNextUrlCacheGroup	lent	hFind	its page: FindFirstUrlCacheGroup's, by rule E
+wininet.InternetLockRequestFile	gives	lphLockRequestInfo	its page: unlocked by InternetUnlockRequestFile
+wininet.InternetLockRequestFile	kind	lphLockRequestInfo REQUESTLOCK	its page: unlocked by InternetUnlockRequestFile
+wininet.InternetUnlockRequestFile	kind	hLockRequestInfo REQUESTLOCK	its page: InternetLockRequestFile's
+wininet.InternetUnlockRequestFile	takes	hLockRequestInfo	its page: InternetLockRequestFile's
+wininet.ReadUrlCacheEntryStream	kind	hUrlCacheStream URLCACHESTREAM	its page: RetrieveUrlCacheEntryStream's
+wininet.ReadUrlCacheEntryStream	lent	hUrlCacheStream	its page: RetrieveUrlCacheEntryStream's, by rule E
+wininet.RetrieveUrlCacheEntryStreamA	gives	-	its page: ended by UnlockUrlCacheEntryStream
+wininet.RetrieveUrlCacheEntryStreamA	kind	- URLCACHESTREAM	its page: ended by UnlockUrlCacheEntryStream
+wininet.UnlockUrlCacheEntryStream	kind	hUrlCacheStream URLCACHESTREAM	its page: RetrieveUrlCacheEntryStream's
+wininet.UnlockUrlCacheEntryStream	takes	hUrlCacheStream	its page: RetrieveUrlCacheEntryStream's
+winnetwk.WNetCloseEnum	kind	hEnum NETENUM	its page: closes WNetOpenEnum's
+winnetwk.WNetCloseEnum	takes	hEnum	its page: closes WNetOpenEnum's
+winnetwk.WNetEnumResourceA	kind	hEnum NETENUM	its page: WNetOpenEnum's
+winnetwk.WNetEnumResourceA	lent	hEnum	its page: WNetOpenEnum's, by rule E
+winnetwk.WNetOpenEnumA	gives	lphEnum	its page: closed by WNetCloseEnum
+winnetwk.WNetOpenEnumA	good	r == 0	0 is success, by its page
+winnetwk.WNetOpenEnumA	kind	lphEnum NETENUM	its page: closed by WNetCloseEnum
+winsock2.WSACloseEvent	kind	hEvent WSAEVENT	its page: closes an open event object
+winsock2.WSACloseEvent	takes	hEvent	its page: closes an open event object
+winsock2.WSACreateEvent	gives	-	its page: closed by WSACloseEvent
+winsock2.WSACreateEvent	kind	- WSAEVENT	its page: closed by WSACloseEvent
+winsock2.WSAEVENT	sub	EVENT	WSASetEvent's page: an event object's handle, CreateEvent's too
+winsock2.WSAEVENT	sub	winnt.WAITABLE	WSACreateEvent's page: an event object of Windows, given to any function for one
+winsock2.WSAEnumNetworkEvents	kind	hEventObject EVENT	its page: an event object's handle
+winsock2.WSAEnumNetworkEvents	lent	hEventObject	its page: an event object's handle, by rule E
+winsock2.WSAEventSelect	kind	hEventObject EVENT	its page: an event object's handle
+winsock2.WSAEventSelect	lent	hEventObject	its page: an event object's handle, by rule E
+winsock2.WSALookupServiceEnd	kind	hLookup LOOKUP	its page: WSALookupServiceBegin's
+winsock2.WSALookupServiceEnd	takes	hLookup	its page: WSALookupServiceBegin's
+winsock2.WSALookupServiceNextA	kind	hLookup LOOKUP	its page: WSALookupServiceBegin's
+winsock2.WSALookupServiceNextA	lent	hLookup	its page: WSALookupServiceBegin's, by rule E
+winsock2.WSANSPIoctl	kind	hLookup LOOKUP	its page: WSALookupServiceBegin's
+winsock2.WSANSPIoctl	lent	hLookup	its page: WSALookupServiceBegin's, by rule E
+winsock2.WSAResetEvent	kind	hEvent EVENT	its page: an event object's handle
+winsock2.WSAResetEvent	lent	hEvent	its page: an event object's handle, by rule E
+winsock2.WSASetEvent	kind	hEvent EVENT	its page: an event object's handle
+winsock2.WSASetEvent	lent	hEvent	its page: an event object's handle, by rule E
+wintrust.HCATADMIN	handle		the header: a HANDLE by another name; its page: releases CryptCATAdminAcquireContext's
+winuser.BeginDeferWindowPos	gives	-	its page: what EndDeferWindowPos is given
+winuser.DeferWindowPos	gives	-	its page: may be another than it was given, and is what EndDeferWindowPos is given
+winuser.DeferWindowPos	takes	hWinPosInfo	its page: the one it answers is used from here on
+winuser.EndDeferWindowPos	takes	hWinPosInfo	its page: places the windows, and it is over
+winuser.HDWP	handle		the header: a HANDLE by another name; its page: ended by EndDeferWindowPos
+wlanapi.WFDCancelOpenSession	kind	hSessionHandle WFDSESSION	its page: WFDStartOpenSession's
+wlanapi.WFDCancelOpenSession	takes	hSessionHandle	its page: WFDStartOpenSession's
+wlanapi.WFDCloseHandle	kind	hClientHandle WFD	its page: WFDOpenHandle's
+wlanapi.WFDCloseHandle	takes	hClientHandle	its page: WFDOpenHandle's
+wlanapi.WFDCloseSession	kind	hSessionHandle WFDSESSION	its page: WFDStartOpenSession's
+wlanapi.WFDCloseSession	takes	hSessionHandle	its page: WFDStartOpenSession's
+wlanapi.WFDOpenHandle	gives	phClientHandle	its page: closed by WFDCloseHandle
+wlanapi.WFDOpenHandle	good	r == 0	0 is success, by its page
+wlanapi.WFDOpenHandle	kind	phClientHandle WFD	its page: closed by WFDCloseHandle
+wlanapi.WlanCloseHandle	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanCloseHandle	takes	hClientHandle	its page: WlanOpenHandle's
+wlanapi.WlanDeleteProfile	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanDeleteProfile	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanDeviceServiceCommand	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanDeviceServiceCommand	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanDisconnect	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanDisconnect	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanEnumInterfaces	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanEnumInterfaces	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetAvailableNetworkList	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetAvailableNetworkList	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetInterfaceCapability	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetInterfaceCapability	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetNetworkBssList	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetNetworkBssList	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetProfile	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetProfile	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetProfileCustomUserData	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetProfileCustomUserData	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetProfileList	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetProfileList	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetSecuritySettings	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetSecuritySettings	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanGetSupportedDeviceServices	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanGetSupportedDeviceServices	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkForceStart	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkForceStart	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkForceStop	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkForceStop	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkInitSettings	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkInitSettings	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkQueryProperty	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkQueryProperty	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkQuerySecondaryKey	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkQuerySecondaryKey	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkRefreshSecuritySettings	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkRefreshSecuritySettings	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkSetProperty	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkSetProperty	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkSetSecondaryKey	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkSetSecondaryKey	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkStartUsing	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkStartUsing	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanHostedNetworkStopUsing	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanHostedNetworkStopUsing	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanIhvControl	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanIhvControl	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanOpenHandle	gives	phClientHandle	its page: closed by WlanCloseHandle
+wlanapi.WlanOpenHandle	good	r == 0	0 is success, by its page
+wlanapi.WlanOpenHandle	kind	phClientHandle WLAN	its page: closed by WlanCloseHandle
+wlanapi.WlanQueryInterface	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanQueryInterface	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanRegisterDeviceServiceNotification	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanRegisterDeviceServiceNotification	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanRegisterNotification	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanRegisterNotification	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanRegisterVirtualStationNotification	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanRegisterVirtualStationNotification	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanRenameProfile	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanRenameProfile	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSaveTemporaryProfile	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSaveTemporaryProfile	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanScan	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanScan	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetAutoConfigParameter	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetAutoConfigParameter	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetFilterList	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetFilterList	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetInterface	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetInterface	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetProfile	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetProfile	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetProfileCustomUserData	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetProfileCustomUserData	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetProfileEapUserData	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetProfileEapUserData	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetProfileEapXmlUserData	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetProfileEapXmlUserData	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetProfilePosition	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetProfilePosition	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetPsdIEDataList	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetPsdIEDataList	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wlanapi.WlanSetSecuritySettings	kind	hClientHandle WLAN	its page: WlanOpenHandle's
+wlanapi.WlanSetSecuritySettings	lent	hClientHandle	its page: WlanOpenHandle's, by rule E
+wtsapi32.WTSCloseServer	kind	hServer WTSSERVER	its page: closes WTSOpenServer's or WTSOpenServerEx's
+wtsapi32.WTSCloseServer	takes	hServer	its page: closes WTSOpenServer's or WTSOpenServerEx's
+wtsapi32.WTSCreateListenerA	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSDisconnectSession	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSDisconnectSession	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSEnumerateListenersA	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSEnumerateProcessesA	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSEnumerateProcessesA	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSEnumerateProcessesExW	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSEnumerateProcessesExW	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSEnumerateSessionsExA	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSEnumerateSessionsExA	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSGetListenerSecurityA	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSLogoffSession	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSLogoffSession	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSOpenServerA	gives	-	its page: closed by WTSCloseServer
+wtsapi32.WTSOpenServerA	kind	- WTSSERVER	its page: closed by WTSCloseServer
+wtsapi32.WTSOpenServerExA	gives	-	its page: closed by WTSCloseServer
+wtsapi32.WTSOpenServerExA	kind	- WTSSERVER	its page: closed by WTSCloseServer
+wtsapi32.WTSQueryListenerConfigA	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSRegisterSessionNotificationEx	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSRegisterSessionNotificationEx	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSSendMessageA	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSSendMessageA	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSSetListenerSecurityA	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSShutdownSystem	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSShutdownSystem	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSTerminateProcess	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSTerminateProcess	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSUnRegisterSessionNotificationEx	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSUnRegisterSessionNotificationEx	lent	hServer	its page: WTSOpenServer's, by rule E
+wtsapi32.WTSVirtualChannelClose	kind	hChannelHandle WTSCHANNEL	its page: closes WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelClose	takes	hChannelHandle	its page: closes WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelOpen	gives	-	its page: closed by WTSVirtualChannelClose
+wtsapi32.WTSVirtualChannelOpen	is	hServer _Reserved_	its page: always WTS_CURRENT_SERVER_HANDLE, which is NULL
+wtsapi32.WTSVirtualChannelOpen	kind	- WTSCHANNEL	its page: closed by WTSVirtualChannelClose
+wtsapi32.WTSVirtualChannelOpenEx	gives	-	its page: closed by WTSVirtualChannelClose
+wtsapi32.WTSVirtualChannelOpenEx	kind	- WTSCHANNEL	its page: closed by WTSVirtualChannelClose
+wtsapi32.WTSVirtualChannelPurgeInput	kind	hChannelHandle WTSCHANNEL	its page: WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelPurgeInput	lent	hChannelHandle	its page: WTSVirtualChannelOpen's, by rule E
+wtsapi32.WTSVirtualChannelPurgeOutput	kind	hChannelHandle WTSCHANNEL	its page: WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelPurgeOutput	lent	hChannelHandle	its page: WTSVirtualChannelOpen's, by rule E
+wtsapi32.WTSVirtualChannelQuery	kind	hChannelHandle WTSCHANNEL	its page: WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelQuery	lent	hChannelHandle	its page: WTSVirtualChannelOpen's, by rule E
+wtsapi32.WTSVirtualChannelRead	kind	hChannelHandle WTSCHANNEL	its page: WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelRead	lent	hChannelHandle	its page: WTSVirtualChannelOpen's, by rule E
+wtsapi32.WTSVirtualChannelWrite	kind	hChannelHandle WTSCHANNEL	its page: WTSVirtualChannelOpen's
+wtsapi32.WTSVirtualChannelWrite	lent	hChannelHandle	its page: WTSVirtualChannelOpen's, by rule E
+wtsapi32.WTSWaitSystemEvent	kind	hServer WTSSERVER	its page: WTSOpenServer's
+wtsapi32.WTSWaitSystemEvent	lent	hServer	its page: WTSOpenServer's, by rule E

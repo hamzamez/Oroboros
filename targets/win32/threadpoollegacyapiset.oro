@@ -3,11 +3,14 @@
 module windows/threadpoollegacyapiset {
     use windows/minwindef
     use windows/winnt
-    pub fn UnregisterWaitEx(WaitHandle ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call UnregisterWaitEx stdcall lib "kernel32" }
-    pub fn CreateTimerQueue() (r ∈ Option(winnt.HANDLE)) { host expr call CreateTimerQueue stdcall lib "kernel32" niche NULL }
-    pub fn ChangeTimerQueueTimer(TimerQueue ∈ Option(winnt.HANDLE), Timer ∈ winnt.HANDLE, DueTime ∈ minwindef.ULONG, Period ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call ChangeTimerQueueTimer stdcall lib "kernel32" }
-    pub fn DeleteTimerQueueTimer(TimerQueue ∈ Option(winnt.HANDLE), Timer ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueueTimer stdcall lib "kernel32" }
-    pub fn DeleteTimerQueue(TimerQueue ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueue stdcall lib "kernel32" }
-    pub fn DeleteTimerQueueEx(TimerQueue ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueueEx stdcall lib "kernel32" }
+    pub set QUEUETIMER = host "QUEUETIMER__*"
+    pub set REGISTEREDWAIT = host "REGISTEREDWAIT__*"
+    pub set TIMERQUEUE = host "TIMERQUEUE__*"
+    pub fn UnregisterWaitEx(WaitHandle ∈ REGISTEREDWAIT, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) where WaitHandle ↦ _ { host expr call UnregisterWaitEx stdcall lib "kernel32" }
+    pub fn CreateTimerQueue() (r ∈ Option(TIMERQUEUE)) ensure r ↦ _ { host expr call CreateTimerQueue stdcall lib "kernel32" niche NULL }
+    pub fn ChangeTimerQueueTimer(TimerQueue ∈ Option(TIMERQUEUE), Timer ∈ QUEUETIMER, DueTime ∈ minwindef.ULONG, Period ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) ensure Timer' ↦ _ && TimerQueue' ↦ _ { host expr call ChangeTimerQueueTimer stdcall lib "kernel32" }
+    pub fn DeleteTimerQueueTimer(TimerQueue ∈ Option(TIMERQUEUE), Timer ∈ QUEUETIMER, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) where Timer ↦ _ ensure TimerQueue' ↦ _ { host expr call DeleteTimerQueueTimer stdcall lib "kernel32" }
+    pub fn DeleteTimerQueue(TimerQueue ∈ TIMERQUEUE) (r ∈ minwindef.BOOL) where TimerQueue ↦ _ { host expr call DeleteTimerQueue stdcall lib "kernel32" }
+    pub fn DeleteTimerQueueEx(TimerQueue ∈ TIMERQUEUE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) where TimerQueue ↦ _ { host expr call DeleteTimerQueueEx stdcall lib "kernel32" }
 }
 // left out, it is given a function, and SAL does not say until when the host calls it: CreateTimerQueueTimer, QueueUserWorkItem

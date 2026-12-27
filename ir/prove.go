@@ -56,6 +56,7 @@ type prover struct {
 	// rests is the values the claims sought rest on, and restLoops the loops they are variables of; nil where every variable is sought (narrow.go)
 	rests        map[V]bool
 	restLoops    map[*Stmt]bool
+	sure         map[string]bool // what an earlier search kept, by what it says (keep)
 	order        []string
 	at           map[string]int // a read's place in order
 	Open         []string       // the claims not proven
@@ -3579,6 +3580,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			sought = append(sought, s)
 		}
 	}
+	closed := map[*Stmt]bool{} // questions whose answer is no
 	if len(sought) > 0 {
 		Searches.Inc()
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
@@ -3586,11 +3588,12 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		}
 		if !PlantVariablesSliceUnread { // by the variables the claims rest on first, and what is left by all there are
 			parts, of := x.partsOf(sought)
+			ways := x.restWays()
 			for most, more := nearLoops, true; more && len(parts) > 0; most *= 4 {
 				if PlantAllLoopsAtOnce {
 					most = 0
 				}
-				x.rests, x.restLoops, more = x.resting(parts, most)
+				x.rests, x.restLoops, more = x.near(parts, most, ways)
 				x.search(parts)
 				if !fits(func() { x.frames(parts) }) {
 					x.quick = false
@@ -3603,14 +3606,42 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 				})
 				x.final = false
 			}
-			left := map[*Stmt]bool{}
-			for _, s := range parts {
-				left[of[s]] = true
+			settle := func() {
+				left := map[*Stmt]bool{}
+				for _, s := range parts {
+					left[of[s]] = true
+				}
+				n := len(sought)
+				sought = slices.DeleteFunc(sought, func(o *Stmt) bool {
+					if !left[o] {
+						open = slices.DeleteFunc(open, func(p *Stmt) bool { return p == o })
+					}
+					return !left[o]
+				})
+				x.Stats.Invariant += n - len(sought)
+				x.Stats.Open -= n - len(sought)
 			}
-			x.Stats.Invariant += len(sought) - len(left)
-			x.Stats.Open -= len(sought) - len(left)
-			open = slices.DeleteFunc(open, func(o *Stmt) bool { return !left[o] && slices.Contains(sought, o) })
-			sought = slices.DeleteFunc(sought, func(o *Stmt) bool { return !left[o] })
+			settle()
+			// A QUESTION is asked last of every variable of the loops it rests on, for two that share nothing go round together, and a counter is bounded by the one beside it (examples/containers/desk.oro). A loop it does not
+			// rest on cannot answer it, and most often the answer is no: only a claim, which refuses its program, is asked of all there are
+			if asks := slices.DeleteFunc(slices.Clone(parts), func(s *Stmt) bool { return !s.Claim.Asked }); len(asks) > 0 && !PlantQuestionSoughtWide {
+				x.search(asks)
+				if !fits(func() { x.frames(asks) }) {
+					x.quick = false
+				}
+				x.final = true
+				parts = slices.DeleteFunc(parts, func(s *Stmt) bool {
+					at := x.claimAt[s]
+					return s.Claim.Asked && x.holds(at.r, at.at, s.Claim.P, s.Args)
+				})
+				x.final = false
+				settle()
+				sought = slices.DeleteFunc(sought, func(s *Stmt) bool {
+					closed[s] = s.Claim.Asked
+					return closed[s]
+				})
+			}
+			x.restLoops = nil
 		}
 		if len(sought) > 0 {
 			SearchesWide.Inc()
@@ -3621,7 +3652,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		}
 		var still []*Stmt
 		for _, s := range open {
-			if s.Claim.Unsought && !PlantEveryQuestionSought {
+			if s.Claim.Unsought && !PlantEveryQuestionSought || closed[s] {
 				still = append(still, s)
 				continue
 			}
@@ -3823,6 +3854,9 @@ var PlantExitsUnasked bool
 // PlantStopInLemma.
 // Searches counts the searches for invariants, for a test.
 var Searches tally.N
+
+// PlantQuestionSoughtWide asks which word holds a number of every loop there is, as before (TestAQuestionIsAskedOfWhatItRestsOn).
+var PlantQuestionSoughtWide bool
 
 // SearchesWide counts those of every variable.
 var SearchesWide tally.N
@@ -4324,6 +4358,7 @@ func (x *prover) search(open []*Stmt) {
 		}
 	}()
 	x.houdini(open)
+	x.keep()
 	if ProveSay != nil {
 		for l, cs := range x.inv {
 			for _, c := range cs {

@@ -714,9 +714,9 @@ func (x *prover) houdini(open []*Stmt) {
 	}
 	elems := x.elemGoals(open)
 	var loops []*Stmt
-	need := x.sliced(open)
-	if x.rests != nil {
-		need = x.restLoops
+	var need map[*Stmt]bool
+	if need = x.restLoops; need == nil {
+		need = x.sliced(open)
 	}
 	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -780,6 +780,9 @@ func (x *prover) houdini(open []*Stmt) {
 	for _, s := range loops {
 		body, in := s.Sub[0], x.up[s.Sub[0]]
 		for _, c := range x.inv[s] {
+			if x.sure[c.keptBy()] {
+				continue
+			}
 			c, s := c, s
 			owe(c, func() bool { return x.follows(in.in, in.at, x.candAt(c, s.Args)) })
 			for _, r := range leaves(body, TContinue) {
@@ -792,6 +795,9 @@ func (x *prover) houdini(open []*Stmt) {
 		}
 	}
 	for _, c := range tabs {
+		if x.sure[c.keptBy()] {
+			continue
+		}
 		c := c
 		body, in := c.loop.Sub[0], x.up[c.loop.Sub[0]]
 		owe(c, func() bool { return x.keeps(c, in.in, in.at, c.loop.Args) })

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1003 planted faults, registered so that a memo can key on the active ones.
+// 1007 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -220,6 +220,7 @@ func init() {
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
 		"PlantDropAnyMap":                   &PlantDropAnyMap,
 		"PlantDroppedKept":                  &PlantDroppedKept,
+		"PlantDroppedTakenForKept":          &PlantDroppedTakenForKept,
 		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEachReadItsOwn":               &PlantEachReadItsOwn,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
@@ -396,6 +397,7 @@ func init() {
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
 		"PlantJoinUnshared":                 &PlantJoinUnshared,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
+		"PlantKeptAskedAgain":               &PlantKeptAskedAgain,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptFnRunsNow":                &PlantKeptFnRunsNow,
 		"PlantKeptRangeUnsaid":              &PlantKeptRangeUnsaid,
@@ -661,6 +663,7 @@ func init() {
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantProofPruned":                  &PlantProofPruned,
+		"PlantProvenClaimsAskedAgain":       &PlantProvenClaimsAskedAgain,
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
@@ -673,6 +676,7 @@ func init() {
 		"PlantQuantifierWhole":              &PlantQuantifierWhole,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
+		"PlantQuestionSoughtWide":           &PlantQuestionSoughtWide,
 		"PlantQuotientAgainstNumbers":       &PlantQuotientAgainstNumbers,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientKeepsTheFact":         &PlantQuotientKeepsTheFact,

@@ -303,6 +303,17 @@ func (f *Func) withClaims() *Func {
 
 // sizesOfClaims asks of g, f with its claims, what f's tables are allocated by, and says in f what is proven.
 func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int {
+	if !checked && !PlantProvenClaimsAskedAgain { // they were proven after g was made, or the program was refused: facts, each at its point
+		g.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && s.Claim.Memory == 0 {
+					c := *s.Claim
+					c.Assumed, c.Theorem = true, true
+					s.Claim = &c
+				}
+			}
+		})
+	}
 	claimTables(tg, g)
 	Decide(tg, g, checked)
 	askAll(tg, g, sig, true)
@@ -339,6 +350,9 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 	})
 	return n
 }
+
+// PlantProvenClaimsAskedAgain proves the claims a second time to ask a size beside them, as before (TestAQuestionIsAskedOfWhatItRestsOn).
+var PlantProvenClaimsAskedAgain bool
 
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
 func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) *Legality {

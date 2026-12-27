@@ -1,4 +1,14 @@
 // ioapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ioapiset.tsv.
+module windows/ioapiset {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+
+    // A PORT OF ITS OWN, tied to the file: given a port, CreateIoCompletionPort answers that one, which has its owner, so its own form gives none (ADR 0306). Its page: a port is closed by CloseHandle.
+    pub fn CreateIoCompletionPort_null(FileHandle ∈ winnt.HANDLE, CompletionKey ∈ basetsd.ULONG_PTR, NumberOfConcurrentThreads ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) ensure FileHandle' ↦ _ && r ↦ _ {
+        host expr call CreateIoCompletionPort(FileHandle, NULL, CompletionKey, NumberOfConcurrentThreads) stdcall lib "kernel32" niche NULL
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ioapiset {
     use windows/basetsd

@@ -120,7 +120,7 @@ module windows/winbase {
         dwXCountChars ∈ minwindef.DWORD = 0, dwYCountChars ∈ minwindef.DWORD = 0, dwFillAttribute ∈ minwindef.DWORD = 0, dwFlags, wShowWindow, cbReserved2 ∈ minwindef.WORD = 0, lpReserved2 ∈ ptr = 0, hStdInput ∈ ptr = 0, hStdOutput ∈ ptr = 0, hStdError ∈ ptr = 0)
     fn start_as(lpUsername ∈ Array(0..255), lpDomain ∈ Array(0..255), lpPassword ∈ Array(0..255), dwLogonFlags ∈ minwindef.DWORD, program ∈ Option(ptr), lpCommandLine ∈ Array(0..255) inout, dwCreationFlags ∈ minwindef.DWORD, environment ∈ Option(ptr), directory ∈ Option(ptr), lpStartupInfo ∈ STARTUPINFOW_shown)
         (lpProcessInformation ∈ processthreadsapi.PROCESS_INFORMATION, r ∈ minwindef.BOOL)
-        ensure lpUsername' == lpUsername && lpDomain' == lpDomain && lpPassword' == lpPassword {
+        ensure lpUsername' == lpUsername && lpDomain' == lpDomain && lpPassword' == lpPassword && (r != 0 ⇒ lpProcessInformation.hProcess ↦ _ && lpProcessInformation.hThread ↦ _) {
         host expr call CreateProcessWithLogonW(lpUsername, lpDomain, lpPassword, dwLogonFlags, program, lpCommandLine, dwCreationFlags, environment, directory, &lpStartupInfo, &lpProcessInformation) stdcall lib "advapi32"
     }
     pub fn CreateProcessWithLogonW_null(user ∈ Array(0..255), domain ∈ Array(0..255), password ∈ Array(0..255), flags ∈ minwindef.DWORD, command ∈ Array(0..255) inout, creation ∈ minwindef.DWORD) (processthreadsapi.PROCESS_INFORMATION, minwindef.BOOL)

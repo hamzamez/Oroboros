@@ -140,7 +140,8 @@ module go/strconv {
 | `ensure x' == x` | leaves x as it was |
 | `ensure x' ↦ _` | keeps no part of x |
 | `where x ↦ _` | takes x, a host object, and does not give it back: a program gives it up once, on every path, and reads it no more ([lock](../../gauntlet/results/lock-2026-12-22.md)) |
-| `ensure t.l ↦ _`, `where t.l ↦ _` | the same, said of a part of a C struct that it answers or is given: a texture's `id`; the part is of a kind ([ADR 0305](../decisions/0305-a-c-struct-owns-what-its-parts-own.md)) |
+| `ensure t.l ↦ _`, `where t.l ↦ _` | the same, said of a part of a C struct that it answers or is given: a texture's `id`; the part is of a kind ([ADR 0305](../decisions/0305-a-c-struct-owns-what-its-parts-own.md)); `t'.l ↦ _` of a struct it writes in place |
+| `ensure (r != 0 ⇒ h ↦ _)` | gives what it leaves in the cell h, or in a struct's part, where its answer r is so: a comparison of r with a number, or several with `&&` and `\|\|`. A path that knows r is not owes nothing, and has nothing to give up ([ADR 0306](../decisions/0306-what-a-call-gives-it-gives-where-it-succeeded.md)) |
 | `ensure k ↦ x && x' == x` | gives k, a host object that holds the table x: the host reads x until a call takes k ([ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)), as below |
 | `ensure r ↦ _` | gives memory no one writes after; without it a table it answers is a **window**, the host's to write again ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)) |
 

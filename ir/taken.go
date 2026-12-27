@@ -1194,6 +1194,10 @@ func (h *lockState) flow(from lockState, a, b V) {
 	delete(h.out, b)
 	delete(h.stale, b)
 	delete(h.asks, b)
+	delete(h.answers, b)
+	if from.answers[a] {
+		h.answers[b] = true
+	}
 	if from.out[a] {
 		h.out[b] = true
 	}

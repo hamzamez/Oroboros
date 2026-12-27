@@ -100,9 +100,9 @@ func TestAFileThatIsNotThereIsNone(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
-	const src = "use win/print\nuse windows/fileapi\nuse windows/namedpipeapi\nuse windows/stringapiset\nexport fn main() {\n    p = stringapiset.wide(\"C:\\\\no\\\\such\\\\place.txt\")\n" +
-		"    case fileapi.CreateFile2(p, 2147483648, 1, 3, 'none) { 'none -> ignore(print.print_str(\"none\")); 'some(h) -> ignore(print.print_str(\"a file\")) }\n" +
-		"    case namedpipeapi.CreateNamedPipeW(p, 3, 0, 1, 0, 0, 0, 'none) { 'none -> ignore(print.print_str(\"none\")); 'some(h) -> ignore(print.print_str(\"a pipe\")) }\n}\n"
+	const src = "use win/print\nuse windows/fileapi\nuse windows/handleapi\nuse windows/namedpipeapi\nuse windows/stringapiset\nexport fn main() {\n    p = stringapiset.wide(\"C:\\\\no\\\\such\\\\place.txt\")\n" +
+		"    case fileapi.CreateFile2(p, 2147483648, 1, 3, 'none) { 'none -> ignore(print.print_str(\"none\")); 'some(h) -> { ignore(print.print_str(\"a file\")); ignore(handleapi.CloseHandle(h)) } }\n" +
+		"    case namedpipeapi.CreateNamedPipeW(p, 3, 0, 1, 0, 0, 0, 'none) { 'none -> ignore(print.print_str(\"none\")); 'some(h) -> { ignore(print.print_str(\"a pipe\")); ignore(handleapi.CloseHandle(h)) } }\n}\n"
 	if got := ranWith(t, filepath.Join("..", "..", "targets"), src); got != "none none" {
 		t.Errorf("a file that is not there, and a pipe of no such name: %q", got)
 	}

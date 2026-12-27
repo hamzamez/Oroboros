@@ -27,7 +27,7 @@ func TestWhatIsGivenWhereACallSucceeded(t *testing.T) {
 }
 `
 	asked := func(decl, body string) string {
-		_, err := surfaceGen(t, "windows", map[string]string{"door/windows.oro": decl, "p.oro": "use door\nuse io\nfn shut(d ∈ Option(door.Door)) () { case d { 'some(x) -> door.close(x); 'none -> () } }\nexport fn main() () { " + body + " }\n"})
+		_, err := surfaceGen(t, "windows", map[string]string{"door/windows.oro": decl, "p.oro": "use door\nuse io\nfn opened(n ∈ 0..9) (Option(door.Door), door.Word) { door.open(n) }\nexport fn main() () { " + body + " }\n"})
 		if err != nil {
 			return err.Error()
 		}
@@ -48,6 +48,9 @@ func TestWhatIsGivenWhereACallSucceeded(t *testing.T) {
 		{"(d, r) = door.open(3); if r != 0 { " + shut + " } else { " + shut + " }", nothing},
 		{pair, ""},
 		{strings.Replace(pair, "case p.b { 'some(x) -> door.close(x); 'none -> () }", "()", 1), forgotten},
+		{"(d, r) = opened(3); if r == 0 { () } else { " + shut + " }", ""},
+		{"(d, r) = opened(3); if r == 0 { " + shut + " } else { () }", forgotten},
+		{"(d, r) = door.open(3); no = r == 0; if no { () } else { " + shut + " }", ""},
 		{again, ""},
 		{strings.Replace(again, "case p.a { 'some(x) -> door.close(x); 'none -> () }", "()", 1), forgotten},
 		{"(d, r) = door.found(3); if r == 0 { " + shut + " } else if r == 234 { " + shut + " } else { () }", ""},

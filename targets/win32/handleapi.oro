@@ -1,9 +1,18 @@
 // handleapi.h (ADR 0126): a handle's end.
 module windows/handleapi {
     use windows/minwindef
+    use windows/processthreadsapi
     use windows/winnt
 
     pub fn CloseHandle(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call CloseHandle stdcall lib "kernel32" }
+
+    // A SECOND HANDLE OF WHAT h NAMES, this process's own and closed as any (ADR 0306). DuplicateHandle's own form gives none, since the duplicate is the target process's, which is this one only where the program says so.
+    // dwOptions 2, DUPLICATE_SAME_ACCESS, has it do what h does, and access is unread; 1 closes h, which here is lent.
+    fn duplicate(source ∈ winnt.HANDLE, h ∈ winnt.HANDLE, target ∈ winnt.HANDLE, access ∈ minwindef.DWORD, inherit ∈ minwindef.BOOL, options ∈ minwindef.DWORD) (copy ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL)
+        ensure source' ↦ _ && h' ↦ _ && target' ↦ _ && (r != 0 ⇒ copy ↦ _) { host expr call DuplicateHandle(source, h, target, &copy, access, inherit, options) stdcall lib "kernel32" }
+    pub fn DuplicateHandle_own(h ∈ winnt.HANDLE, access ∈ minwindef.DWORD, inherit ∈ minwindef.BOOL, options ∈ minwindef.DWORD) (Option(winnt.HANDLE), minwindef.BOOL) where options % 2 == 0 {
+        duplicate(processthreadsapi.GetCurrentProcess(), h, processthreadsapi.GetCurrentProcess(), access, inherit, options)
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/handleapi {

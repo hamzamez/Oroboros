@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A HANDLE A HOST WRITES IS A RESULT, AND MAY BE NONE (windows-2026-12-24): CreatePipe answers its two ends, each written by `&r`, and what is put in one comes out of the other; DuplicateHandle of what is no handle of the process writes none. A cell starts NULL, and NULL is no handle, so the
+// A HANDLE A HOST WRITES IS A RESULT, AND MAY BE NONE (windows-2026-12-24): CreatePipe answers its two ends, each written by `&r`, and what is put in one comes out of the other; DuplicateHandle out of a pipe, which is no process, writes none. A cell starts NULL, and NULL is no handle, so the
 // result is an Option(HANDLE). THE PLANTED FAULT reads what was written as a handle, whatever it is, and the second answers a handle.
 func TestAHandleAHostWritesMayBeNone(t *testing.T) {
 	src := "use io\nuse windows/namedpipeapi\nuse windows/fileapi\nuse windows/handleapi\nuse windows/processthreadsapi\n\n" +
@@ -22,8 +22,8 @@ func TestAHandleAHostWritesMayBeNone(t *testing.T) {
     ignore(io.print_int(ok * a * c * (sent * 1000 + got * 100 + b[2])))
     ignore(handleapi.CloseHandle(w))
     p = processthreadsapi.GetCurrentProcess()
+    (copy, d) = handleapi.DuplicateHandle(r, r, p, 0, 0, 2)
     ignore(handleapi.CloseHandle(r))
-    (copy, d) = handleapi.DuplicateHandle(p, r, p, 0, 0, 2)
     io.print_int(case copy { 'none -> d; 'some(_) -> 50 + d })
 }
 `

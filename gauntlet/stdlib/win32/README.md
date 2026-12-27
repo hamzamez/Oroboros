@@ -106,6 +106,17 @@ Why it lends is what the function's own page says, `page: …`, or one of six ru
 
 A rule is a judgement of a person about a family, and weaker than a sentence about the function: a row says which it has.
 
+## A handle of the kernel's
+
+`CloseHandle` takes the handle it is given ([ADR 0306](../../../docs/decisions/0306-what-a-call-gives-it-gives-where-it-succeeded.md)), so what gives one says so, `gives P` in `prose_handles.tsv`, and what is given one and keeps nothing of it says that, `lent P`. `gives` is of `-`, the function's own answer, of a parameter it is left in, or of a field, `P.f`; where it is left in one, the generator writes the condition the call succeeded under, `r != 0 ⇒`, from `_Success_`, the answer's type or a `good E`. Two rules beside the pages:
+
+- **K**, resolved at the call. A handle is an index in the process's own table, and the kernel finds its object when it is called and keeps, if it keeps anything, a reference to the object ([Life Cycle of an Object](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/life-cycle-of-an-object), [Object Interface](https://learn.microsoft.com/en-us/windows/win32/sysinfo/object-interface)). So a call that has answered keeps no handle: closing it ends the name, and what the kernel is doing goes on.
+  Not of a library inside the process, which may keep the number and use it later: the thread pool (`SetThreadpoolWait`, the functions of its callbacks, `UnregisterWaitEx`), `SetStdHandle`, dbghelp's `Sym…`, `CreatePseudoConsole`, `RegNotifyChangeKeyValue` and the like. Those say nothing, and a handle given to one cannot then be closed.
+- **G**, one of the kinds [CloseHandle](https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-closehandle)'s page lists: an access token, a communications device, a console's input or screen buffer, an event, a file, a file mapping, an I/O completion port, a job, a mailslot, a memory resource notification, a mutex, a pipe, a process, a semaphore, a thread, a transaction, a waitable timer. What makes or opens one of them gives it.
+
+Neither is said of a function that answers what is not the caller's (`GetStdHandle`, `GetCurrentProcess`), or answers it in some cases only: `CreateIoCompletionPort` answers the port it is given, and `DuplicateHandle`'s duplicate is the target process's. Each has a form by hand for the case that does, `CreateIoCompletionPort_null` and `DuplicateHandle_own`.
+Not settled, and saying nothing: transaction and resource managers and enlistments, `MsiBeginTransaction`'s event, `GetNotifyEventHandle`, `FindExecutableImage` and its like, whose pages do not say. What another function ends (`HeapDestroy`, `WSACloseEvent`, `ReleaseActCtx`) is still a `HANDLE`, and to be a kind of its own.
+
 ## Writing
 
 A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_eleven.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then

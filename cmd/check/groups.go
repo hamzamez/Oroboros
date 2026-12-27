@@ -951,6 +951,10 @@ func (c *checker) linkTests(groups []group) (map[string]string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
+	code, err := compilerCode(c.root, filepath.Join(dir, "oro.exe"))
+	if err != nil {
+		return nil, err
+	}
 	for _, g := range groups {
 		if _, asked := bins[g.pkg]; asked || g.pkg == "" || cached(g, c.memoized()) {
 			continue
@@ -962,7 +966,7 @@ func (c *checker) linkTests(groups []group) (map[string]string, error) {
 			defer wg.Done()
 			four <- struct{}{}
 			defer func() { <-four }()
-			cmd := exec.Command("go", "test", "-c", "-o", bin, g.pkg)
+			cmd := exec.Command("go", append(append([]string{"test", "-c"}, code...), "-o", bin, g.pkg)...)
 			cmd.Dir = c.root
 			if b, err := cmd.CombinedOutput(); err != nil {
 				mu.Lock()

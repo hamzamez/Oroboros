@@ -68,7 +68,7 @@ func oroExe(t *testing.T) string {
 			t.Fatal(err)
 		}
 		exe := filepath.Join(dir, "oro.exe")
-		if b, err := exec.Command("go", "build", "-tags", "tree", "-o", exe, "../oro").CombinedOutput(); err != nil {
+		if b, err := exec.Command("go", "build", "-tags", "tree", "-buildvcs=false", "-o", exe, "../oro").CombinedOutput(); err != nil {
 			t.Fatalf("%v: %s", err, b)
 		}
 		oroBuilt = exe

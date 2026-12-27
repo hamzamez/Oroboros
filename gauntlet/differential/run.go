@@ -697,7 +697,7 @@ func main() {
 	// THE COMPILER IS BUILT ONCE, not by `go run` at every case × target: some
 	// 300 builds, each paying a link (differential-2026-11-13).
 	buildBin = filepath.Join(work, "oro-build.exe")
-	gb := exec.Command("go", "build", "-tags", "tree", "-o", buildBin, "./cmd/oro")
+	gb := exec.Command("go", "build", "-tags", "tree", "-buildvcs=false", "-o", buildBin, "./cmd/oro")
 	gb.Dir = repoRoot()
 	if out, err := gb.CombinedOutput(); err != nil {
 		fmt.Fprintf(os.Stderr, "building cmd/oro: %v\n%s", err, out)

@@ -713,6 +713,25 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	return err
 }
 
+// compilerCode is the linker's flags that write into a test program which compiler it holds, by the build ID of the command of the same tree, built at oro: what one of them proved, the others and the sweep read
+// (ir.codeIs). PlantCodeUnsaid.
+func compilerCode(root, oro string) ([]string, error) {
+	if PlantCodeUnsaid {
+		return nil, nil
+	}
+	if err := buildGenerator(root, oro); err != nil {
+		return nil, err
+	}
+	id, err := exec.Command("go", "tool", "buildid", oro).Output()
+	if err != nil {
+		return nil, fmt.Errorf("the build ID of %s: %v", oro, err)
+	}
+	return []string{"-ldflags", "-X github.com/hamzamez/oroboros/ir.codeIs=" + strings.TrimSpace(string(id))}, nil
+}
+
+// PlantCodeUnsaid says none, and each test program keeps a store of its own (TestATestProgramReadsTheCommandsStore).
+var PlantCodeUnsaid bool
+
 // buildGenerator builds the compiler of this tree at gen: cmd/oro carrying no library (`-tags tree`), so that what it keeps by its own code (the instances) outlives an edit of `lib/`, and with no version control stamp: the sweep's memo
 // keys each run on the generator's bytes (sweepmemo.go), and `go build` writes the commit and whether the tree is modified into every binary, so a commit or an edit of a
 // Markdown file moved every key and the memo read nothing (checktrim-2026-12-18). PlantGeneratorStamped builds it stamped.

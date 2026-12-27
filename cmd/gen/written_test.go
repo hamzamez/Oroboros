@@ -13,8 +13,8 @@ import (
 // a word of the text that is not asked for is nobody's name, one that is asked for is the block's scope's, whatever the notation's own names are, and what is wrong with one is said at its place.
 func TestATextHoldsTheProgramsExpressions(t *testing.T) {
 	planted.Beside(t)
-	const sum = `// a sum of what stands between semicolons, as far as a "|", behind which are words
-pub notation sum(w ∈ String, of) {
+	// a sum of what stands between semicolons, as far as a "|", behind which are words
+	const sum = `pub notation sum(w ∈ String, of) {
     b = utf8_encode(w)
     n = loop i = 0 { i >= len(b) || b[i] == 124 -> i; else -> again(i + 1) }
     f = loop i = 0, a = 0, f = fn() { 0 } {

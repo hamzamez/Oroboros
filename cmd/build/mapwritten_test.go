@@ -105,7 +105,7 @@ export fn main() {
 	}
 	eval.PlantChosenMapPlain = true
 	defer func() { eval.PlantChosenMapPlain = false }()
-	if got, ok := answeredOn(t, src, "!which is no variant", "go"); !ok {
+	if got, ok := answeredOn(t, src, "!a choice gives a map", "go"); !ok {
 		t.Errorf("PlantChosenMapPlain: %s", got)
 	}
 }

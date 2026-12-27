@@ -41,6 +41,9 @@ func TestALoopThatNeverGoesRoundKeepsItsWord(t *testing.T) {
 		{"true at its entry", program("1"), ""},
 		{"false at its entry", program("2"), "a loop's invariant does not hold on entry: 2 < d && d <= n"},
 	})
+	if !planted.Due(t) {
+		return
+	}
 	planting(t, []*bool{&core.PlantInvariantOfNoRoundUnasked}, func() {
 		if err := logicGen(t, program("2")); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("core.PlantInvariantOfNoRoundUnasked: %v, want %q", err, askedOfNobody)

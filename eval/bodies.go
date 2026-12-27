@@ -37,6 +37,7 @@ type body struct {
 	answers    []string
 	like       []*body    // the bodies of its text, each at kinds of its own
 	relations  []*ir.Prop // what it answers against what it is given, proven
+	sought     bool       // relations were asked for
 	lens, long []string   // how long each table it is given is, and each it answers
 	said       []string   // of each parameter, the set its header says
 	says       []string   // of each it answers, the set its header says, which it owes itself
@@ -63,6 +64,8 @@ func (c *closing) related(name string) []*ir.Prop {
 
 // closing is an entry's bodies, each after those it calls.
 type closing struct {
+	seek  func(b *body)              // what b answers against what it is given
+	again bool                       // something was found of a body a claim rests on, and the claim is asked once more
 	root  *body                      // the entry, as staged
 	long  func(name string) []string // how long the tables are that a body answers
 	of    map[string]*body
@@ -76,8 +79,8 @@ type closing struct {
 	tail   func(r *ir.Region) (*ir.Func, error)
 }
 
-// Bodies counts the bodies staged, the calls closed, the entries that stand so and the bodies opened, for a test.
-var Bodies struct{ Staged, Calls, Entries, Opened, Fell tally.N }
+// Bodies counts the bodies staged, the calls closed, the entries that stand so, the bodies opened, and those asked what they relate, for a test.
+var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
 
 // closedly compiles a program with each definition's body staged once, and says whether it stands.
 func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
@@ -229,8 +232,9 @@ func (p *Program) settled_() (*ir.Func, error) {
 			return nil, err
 		}
 		open := map[*body]error{}
+		c.again = false
 		p.decided(open)
-		if len(open) == 0 {
+		if len(open) == 0 && !c.again {
 			r := ir.CloneRegion(c.root.region.Region)
 			c.tell(c.root.e, r)
 			f, err := c.tail(r)
@@ -239,7 +243,7 @@ func (p *Program) settled_() (*ir.Func, error) {
 				ir.Relate(f, c.related)
 				return f, nil
 			}
-			if c.blame(open, c.root, err); len(open) == 0 {
+			if c.blame(open, c.root, err); len(open) == 0 && !c.again {
 				return nil, err
 			}
 		}
@@ -250,7 +254,8 @@ func (p *Program) settled_() (*ir.Func, error) {
 // again is the entry's function where err refused the last: what it is refused for is opened, and nil where there is nothing to open.
 func (p *Program) again(err error) (*ir.Func, error) {
 	open := map[*body]error{}
-	if p.closing.blame(open, p.closing.root, err); len(open) == 0 {
+	p.closing.again = false
+	if p.closing.blame(open, p.closing.root, err); len(open) == 0 && !p.closing.again {
 		return nil, err
 	}
 	if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
@@ -289,10 +294,34 @@ var PlantClosedAnswerUnowed bool
 //
 // WHAT WAS PROVEN STAYS SO (ir.Proven): a claim found to follow of all that its function was given is true of what the calls gave, and those are the same calls. So a body opened brings facts to its callers and no
 // questions but those that were open. Each claim is proven at some round of what is true if every claim before it, in a run, is; the first false one of a run would so be true.
+//
+// AND FIRST WHAT IT RESTS ON IS ASKED FOR MORE: what a body answers against what it is given, r <= len(t), is sought where a caller's claim fails for it and not before, since each is a proof of the whole body (`who`'s two largest were asked 32 s
+// of relations nobody wanted). Where there is one the caller is asked again, and where there is none the body is opened. PlantRelationsSoughtFirst.
 func (c *closing) blame(open map[*body]error, g *body, err error) {
 	byName := c.named()
 	was := len(open)
 	var n *ir.NotFollows
+	if !PlantRelationsSoughtFirst {
+		more := false
+		ask := func(b *body) {
+			if b != nil && !b.sought && b.done != "" {
+				if c.seek(b); len(b.relations) > 0 {
+					more = true
+				}
+			}
+		}
+		if errors.As(err, &n) {
+			for _, name := range n.Calls {
+				ask(byName[name])
+			}
+		} else {
+			c.calls(g, func(_ *ir.Stmt, b *body) { ask(b) })
+		}
+		if more {
+			c.again = true
+			return
+		}
+	}
 	if errors.As(err, &n) {
 		// ONCE MORE AND ALL THAT IS UNDER IT is opened, and a third time says that no body hides what is missing: staging does, by what it knew of the call and gave as a value
 		c.fails[g.name]++
@@ -1290,6 +1319,32 @@ func (p *Program) decided(open map[*body]error) {
 		}
 		return nil
 	}
+	// front is b's function as the passes are given it
+	front := func(b *body) (*ir.Func, error) {
+		r := ir.CloneRegion(b.region.Region)
+		c.tell(b.e, r)
+		f, err := p.finished(b.e, b.name, b.params, r)
+		if err == nil {
+			ir.KnowLens(p.Target, f, b.lens, c.long)
+			ir.Relate(f, c.related)
+		}
+		return f, err
+	}
+	c.seek = func(b *body) {
+		defer func(was *closing) { p.closing = was }(p.closing)
+		p.closing = nil
+		began := time.Now()
+		if f, err := front(b); err == nil {
+			b.relations = ir.Relations(p.Target, f)
+		}
+		b.sought = true
+		Bodies.Sought.Inc()
+		n, _ := ir.SizeOf(b.region.Region)
+		trace("closed: %s, of %d statements, relates %d in %v", b.name, n, len(b.relations), time.Since(began).Round(time.Millisecond))
+		for _, q := range b.relations {
+			trace("closed:    %s", q.Show(func(i int) string { return fmt.Sprintf("%%%d", i) }))
+		}
+	}
 	for _, b := range c.order {
 		under := fmt.Sprint(b.kinds, b.lens)
 		for _, v := range b.params {
@@ -1308,9 +1363,7 @@ func (p *Program) decided(open map[*body]error) {
 		}
 		at := time.Now()
 		err := func() error {
-			r := ir.CloneRegion(b.region.Region)
-			c.tell(b.e, r)
-			f, err := p.finished(b.e, b.name, b.params, r)
+			f, err := front(b)
 			if err != nil {
 				return err
 			}
@@ -1321,13 +1374,8 @@ func (p *Program) decided(open map[*body]error) {
 				}
 			}
 			f.Unsaid = true // what does not follow is asked again with the body at its calls, and told there
-			ir.KnowLens(p.Target, f, b.lens, c.long)
-			ir.Relate(f, c.related)
-			began := time.Now()
-			b.relations = ir.Relations(p.Target, f)
-			trace("closed: %s relates %d in %v", b.name, len(b.relations), time.Since(began).Round(time.Millisecond))
-			for _, q := range b.relations {
-				trace("closed:    %s", q.Show(func(i int) string { return fmt.Sprintf("%%%d", i) }))
+			if n, _ := ir.SizeOf(b.region.Region); n <= soughtAtOnce || PlantRelationsSoughtFirst {
+				c.seek(b)
 			}
 			if b.f, b.leg, err = ir.Complete(p.Target, f, nil, c.sigs, false, func(ir.Note) {}); err != nil {
 				return err
@@ -1375,3 +1423,9 @@ var PlantAnswersHostSetUnsaid bool
 
 // PlantUncalledStays decides a body that nobody calls once the kinds are known, of kinds nobody gives it (TestABodyNobodyCallsIsLeftOut).
 var PlantUncalledStays bool
+
+// soughtAtOnce is of how many statements a body is asked what it relates as soon as it is decided: that is milliseconds, and its caller, asked twice, is the whole of a program (`freq`: 14 s).
+const soughtAtOnce = 100
+
+// PlantRelationsSoughtFirst seeks what each body answers against what it is given before any caller asks (TestRelationsAreSoughtWhereAsked).
+var PlantRelationsSoughtFirst bool

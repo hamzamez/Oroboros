@@ -1,6 +1,7 @@
 package build
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -38,6 +39,37 @@ func TestABodyAnswersWhatItIsGiven(t *testing.T) {
 	}
 	// a scan that may stay where it is: its caller's index is not proven, and the program is refused as it is with the body at its calls
 	answersOn(t, strings.Replace(scanTwice, "loop j = i + 1", "loop j = i", 1), "!does not follow", "go")
+}
+
+// AND A LARGE ONE IS ASKED WHERE A CALLER'S CLAIM FAILS FOR IT, and not before: each such question is a proof of the whole body.
+func TestRelationsAreSoughtWhereAsked(t *testing.T) {
+	closing(t)
+	var not strings.Builder
+	for i := range 60 {
+		not.WriteString(" && t[j] != " + strconv.Itoa(180+i))
+	}
+	long := strings.Replace(scanTwice, "t[j] < 58", "t[j] < 58"+not.String(), 1)
+	unasked := strings.Replace(long, "runs(bytes(a)) * 1000000 + runs(bytes(b))", "past(bytes(a), 0) * 1000000 + past(bytes(b), 1)", 1)
+	sought := func(src, want string) int {
+		was, fell := eval.Bodies.Sought.Get(), eval.Bodies.Fell.Get()+eval.Bodies.Opened.Get()
+		answersOn(t, src, want, "go")
+		if eval.Bodies.Fell.Get()+eval.Bodies.Opened.Get() != fell {
+			t.Errorf("the program does not stand with its bodies apart:\n%s", src)
+		}
+		return eval.Bodies.Sought.Get() - was
+	}
+	few, more := sought(unasked, "2000004"), sought(long, "2099003159")
+	if more <= few {
+		t.Errorf("%d asked where a caller needs one, and %d where none does", more, few)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantRelationsSoughtFirst = true
+	defer func() { eval.PlantRelationsSoughtFirst = false }()
+	if n := sought(unasked, "2000004"); n <= few {
+		t.Errorf("PlantRelationsSoughtFirst: %d asked, and %d without it", n, few)
+	}
 }
 
 // A TABLE KNOWN BY ITS RULE IS MADE FOR NO CALL: its reader is staged beside it, as it is with nothing closed, and no table is built to be given.

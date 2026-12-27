@@ -28,6 +28,9 @@ var PlantFactorsWhole bool
 
 // claimSorts reports that a yield of type got meets a declared result want.
 func claimSorts(tg *emit.Target, got, want string) bool {
+	if got == Unmade("int") { // of no value yet: any set of integers holds it
+		got = "int 0 0"
+	}
 	if got == "" || want == "" || got == "any" || want == "any" || tg.Agrees(got, want) {
 		return true
 	}

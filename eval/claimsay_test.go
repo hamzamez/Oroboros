@@ -49,9 +49,9 @@ func TestAClaimSaysItsKind(t *testing.T) {
 func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
 	// asked with factoring off (ADR 0214 keeps the definition first, and its program reaches this rule only inlined); the check
 	// had run none of eval's own tests, and the witness was lost unseen (storagecall-2026-12-07's follow-up)
-	was := eval.Factor
-	eval.Factor = false
-	defer func() { eval.Factor = was }()
+	was, from := eval.Factor, eval.CloseFrom
+	eval.Factor, eval.CloseFrom = false, 0 // nor its bodies apart, for the same reason
+	defer func() { eval.Factor, eval.CloseFrom = was, from }()
 	const reason = "cannot be proven to stay inside the word"
 	if _, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("tail.oro: %v; want it compiled", err)

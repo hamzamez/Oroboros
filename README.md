@@ -157,34 +157,24 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-26.* [docs/assessment-2026-12-25.md](docs/assessment-2026-12-25.md) scored the last round and set this plan. Each
+*Updated 2026-12-27.* [docs/assessment-2026-12-27.md](docs/assessment-2026-12-27.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
-The plan is **the middle of the compiler, made one design**. Most wrong answers of the last weeks were one mistake: something was read as it
-was before it changed, because the compiler has one name for a thing before and after a change. It is to have a new name at each change, as
-a variable has already. The order of reads and writes, where a copy is needed and when memory is given back then follow from the names, and
-the rules written for each case can go.
+The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
+a variable has already, and the order of reads and writes, where a copy is needed and when memory is given back are being read off the names, one old
+rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 
-1. **The new names** are built, with one check beside the old rules, and every program of the repository is asked it
-   ([states](gauntlet/results/states-2026-12-25.md)): 15 of the 26 known faults are caught by it, 8 only refuse more than they should, and 3 are no question
-   of order. It found a wrong answer and a false claim. A claim of a program can no longer be lost unseen, and twelve more wrong answers were found by that
-   ([claimends](gauntlet/results/claimends-2026-12-25.md)); loops inside loops are analysed once.
-2. **The old rules go**, one at a time. Five are gone ([epochs](gauntlet/results/epochs-2026-12-25.md), [oneowner](gauntlet/results/oneowner-2026-12-25.md)), and a second judge stands in their place: each function is run against
-   made-up platforms that promise no more than their declarations say. It found two mistakes that no test had. Comparing the old
-   rules with the new, before deleting them, found five programs that answered wrongly. A text that grows in a loop is now written in place on Go and Windows
-   ([concat](gauntlet/results/concat-2026-12-25.md)).
-3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program. Its first part is built: a long
-   question of arithmetic is asked once on a machine, so `freq` compiles after an edit in 4 seconds and not 12 ([answers](gauntlet/results/answers-2026-12-26.md));
-   and a proof looks only at what its claim rests on, so a program over the Prolog of the library compiles in 25 seconds and not 103 ([modular](gauntlet/results/modular-2026-12-26.md)).
-4. **The standard library** is designed ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) and being built: sums and statistics in one pass over a table, files of
-   rows read and written, heaps and other containers with their laws proven, relations asked by rules, the shortest ways of a graph, grammars whose errors a person can read, Prolog with its steps counted, texts cut into their parts, dates read, the ring, the matrix and the power said over one module of algebra. A monoid is now a set, a record of functions with its laws, and a call that gives a wrong one is refused by the law it breaks. Each module enters with a program that needed it.
+1. **Who closes a file of Windows'** is to be said of each function that opens or uses one, and a program that never closes it refused.
+2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
+   Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
+3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program
+   ([modular](docs/modular-research.md)). Its first parts are built: `freq` compiles after an edit in 4 seconds and not 12, and a program over the library's Prolog in 25 and not 103.
+4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) asks for a part of a record to be lent, and for a header that takes
+   a set. Built of it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices, in `lib/next`, each with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,727 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 
-The round that ended said **who owns a thing** ([ownership](docs/ownership-research.md)). 610 of the browser's functions that may throw answer
-that they failed ([throws](gauntlet/results/throws-2026-12-24.md)); a text on Windows may have two owners, and the last gives it back
-([shares](gauntlet/results/shares-2026-12-25.md)), as may a table sent to two processes; a click, a timer and a thread of the platform's send a process messages; and C's `float`
-is a set of the language's.
+The round that ended found and mended 47 wrong answers, 26 of them in programs main compiled ([wrong-answers](docs/wrong-answers.md)).
 
 ## Try it
 

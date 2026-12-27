@@ -13,6 +13,7 @@ var maySkip = map[string]bool{
 	"TestRhoDoubleWordPredicted": true, "TestRhoFactsAcrossThePasses": true, "TestWhatIsProvenIsTrue": true,
 	"TestTheCompilesRaced": true, "TestWhoMayRunBeside": true, "TestTheLoadMemoChangesNoEmission": true,
 	"TestReadsHelperA": true, "TestReadsHelperBuilt": true, "TestReadsHelperChild": true, "TestReadsHelperLists": true, // run by TestWhatATestReadsOfItsTargets, each in a process of its own
+	"TestCompilesBesideEachOther": true, "TestWhatThrowsSaysSoOfAll": true, // planted.Nightly, where the merge changes none of what they ask of
 	"TestReadsHelperOnce": true, "TestReadsHelperOpens": true, "TestReadsHelperWhole": true,
 }
 

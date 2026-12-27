@@ -210,7 +210,8 @@ func (c *checker) ir() result {
 // 8446: twenty programs join with 473, examples/num/balance.oro 115 of them on windows, a reader's and a printer's places, period.oro 40 on a target and infer.oro 29 or fewer; the rest are thirty programs of
 // Windows' whose blocks are read through `held` (reread-2026-12-26).
 // 8594: ten programs join, examples/net/pages.oro with 75 on two targets, examples/page/links.oro 26, six of Windows' the rest of 122; and examples/types/infer.oro on windows was not read back before and has its 21; five are not found, the programs looked at owing what they did (the batch's changed ones).
-const mostOwed = 8594
+// 8597: 120 programs of batch5 say other ranges than they did, and the sum is three more. `expenses` holds its amounts as numerals of any size, whose products and quotients owe 29 more on Windows; six programs are new; `mirror`, `who`, `java`, `gather` and twenty-four others owe fewer.
+const mostOwed = 8597
 
 func countEmittedN(outs []outcome) int {
 	n := 0

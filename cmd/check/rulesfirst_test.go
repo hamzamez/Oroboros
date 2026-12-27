@@ -74,7 +74,7 @@ func TestB(t *testing.T) {
 }
 func TestC(t *testing.T) { mark("C") }
 `)
-	write("gauntlet/check/testtimes.txt", "stopcheck/p TestA 0\nstopcheck/p TestB 10\nstopcheck/p TestC 0\n") // one group
+	write("gauntlet/check/testtimes.txt", "stopcheck/p TestA 0\nstopcheck/p TestB 1\nstopcheck/p TestC 0\n") // one group, all of them short
 	t.Setenv("STOP_MARKS", marks)
 	old := compilerPackages
 	compilerPackages = []string{"./p/"}

@@ -2013,7 +2013,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      wrong name** (2026-12-26, §26.12): `export fn main() () { … io.print_int(sum) }`, as a function's last line or a
      loop's arm, is *oro: main: sum is , but () is required here*: the argument is named for the call, the sort
      between "is" and the comma is missing, and there is no line. Where the argument is an expression the name is
-     `` `…` ``. `ignore(io.print_int(sum))` is what it wants. (`repro/finding-389/`.)
+     `` `…` ``. `ignore(io.print_int(sum))` is what it wants. (`repro/finding-389/`.) *Mended 2026-12-26: it is told
+     its line, the value's set and `ignore(…)`.*
 390. **A store the rules refuse is accepted where nothing reads the buffer after it** (2026-12-26, §24.6): `k =
      lent.over(line); line[1] := 73; … lent.done(k)`, over `ensure k ↦ b`, is refused when `line` is read after `done`
      (*the table is written before lent.done ends that*) and accepted when it is not, and the Go then has no store at

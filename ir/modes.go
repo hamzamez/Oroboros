@@ -316,12 +316,25 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 	for _, y := range yieldsOf(f.Body) {
 		for j, a := range y.Args {
 			if j < len(out) {
-				out[j] = out[j] && c.table(c.rootOf(a)) && made(a)
+				out[j] = out[j] && (c.table(c.rootOf(a)) && made(a) || c.textNobodys(a))
 			}
 		}
 	}
 	return out
 }
+
+// textNobodys says a is a text of the program's image, a literal's or the zero's: who is answered one gives it back as any other, by the release that asks (literal.go), so an arm that answers it is no reason that what
+// the others make is nobody's. Where arms join it is the join's rule, and a body that ends in its arms joins nothing.
+func (c *relCtx) textNobodys(a V) bool {
+	if int(a) >= len(c.f.Types) || !isString(c.f.Types[a]) || !termRealized(c.tg, releaseText) || PlantAnsweredLiteralKept {
+		return false
+	}
+	d := c.defOf[a]
+	return c.nobodys(a) || d != nil && d.Op == OZero
+}
+
+// PlantAnsweredLiteralKept has a text that is a literal in one arm be nobody's in all (TestATextAnsweredInAnArmIsGivenBack).
+var PlantAnsweredLiteralKept bool
 
 // holdsOf says of each of f's parameters that f may keep it, or a part of it: that it is where no one of f follows it, a host's or a message's, put in a table, or another name's that is. What f answers is no such
 // place: a table answered is none of f's parameters (W13), and what one answered holds of a parameter's is the caller's to ask (filled).

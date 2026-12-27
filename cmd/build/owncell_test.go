@@ -37,6 +37,10 @@ func TestABlockAnswersFunctionsOverItsCell(t *testing.T) {
 			"a = names(); b = names()\na.put(\"x\"); a.put(\"y\"); b.put(\"y\")\nio.print_int(a.get(\"y\") * 10 + b.get(\"y\") + b.get(\"x\") + z)", "9"},
 		{"fn held(n) { var t := array { k : k ∈ 0..n }; record { put : fn(i, x) { if 0 <= i && i < len(t) { t[i] := x } else { } }, table : fn() { alloc(t) } } }\n",
 			"a = held(3); b = held(3)\na.put(z, 9); b.put(1, 8); u = a.table(); v = b.table(); a.put(z, 1)\nio.print_int(u[0] * 100 + v[1] * 10 + a.table()[0])", "981"},
+		{counterOf + "fn deep(n) { fn(x) { var c := n; fn(y) { c := c + x + y; c } } }\n", // in an 'some, of a function of a function, in a product, and with one part another
+			"o = { var c := 5 + z; 'some(fn() { c := c + 1; c }) }\nr = case o { 'some(f) -> { ignore(f()); f() }; 'none -> 0 }\nh = deep(5 + z)(10); ignore(h(1))\n" +
+				"(a, b) = { x = counter(1); y = counter(2); (x, y) }; a.bump(); b.bump(); b.bump()\ne = a with { value : fn() { 100 + a.value() } }; e.bump()\n" +
+				"io.print_int(r); io.print_int(h(2)); io.print_int(e.value() * 10 + b.value())", "7 28 1034"},
 	} {
 		answersOn(t, ownCell(c.defs, c.body), c.want, "go", "browser", "windows")
 	}

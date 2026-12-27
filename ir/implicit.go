@@ -174,7 +174,7 @@ func (c *ender) region(r *Region, yields, conts []V) {
 			for j, v := range s.Res {
 				if c.kind(v) && p.Tells() {
 					c.owned[v] = p.Gives(j)
-					c.null[v] = p.Niche != "" || strings.HasPrefix(s.Name, "#raw:")
+					c.null[v] = p.Niche != "" || p.Program || strings.HasPrefix(s.Name, "#raw:")
 				}
 			}
 		}
@@ -209,7 +209,7 @@ func (c *ender) made(s *Stmt) {
 	host := s.Op == OCall && ok && p.HostCall()
 	for k, a := range s.Args {
 		for j, v := range s.Res {
-			if at, ok := p.Holding[k]; host && ok && (at < 0 || at == j) && !PlantHeldForgotten { // v holds a, which is live while v is, and is ended after it
+			if at, ok := p.Holding[k]; s.Op == OCall && ok && (at < 0 || at == j) && !PlantHeldForgotten { // v holds a, which is live while v is, and is ended after it
 				c.parts[a] = append(c.parts[a], v)
 				continue
 			}

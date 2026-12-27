@@ -72,11 +72,15 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 
 // checkTaken is CheckTaken with how many states it walked.
 func checkTaken(tg *emit.Target, f *Func) (int, error) {
-	var made, takes []loc
+	var made, takes, mine []loc
+	has := map[V]bool{}
 	var cells []string // the slot leaves of a kind some call takes
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if s.Op == ORequire && s.Claim != nil && s.Claim.Memory == GivenIt {
+				mine, has[s.Args[0]] = append(mine, loc{r, i}), true
+			}
 			if s.Op != OCall {
 				continue
 			}
@@ -101,10 +105,10 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 			}
 		}
 	})
-	if len(made)+len(takes)+len(cells) == 0 {
+	if len(made)+len(takes)+len(cells)+len(mine) == 0 {
 		return 0, nil
 	}
-	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}}
+	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}, has: has}
 	t.place(f.Body, loc{})
 	t.propositions()
 	for a, bs := range t.w.same {
@@ -112,6 +116,13 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 			if a != b {
 				t.from[b] = append(t.from[b], a)
 			}
+		}
+	}
+	for _, at := range mine {
+		s := stmtAt(at)
+		t.when = nil
+		if err := t.pathsOf(at, s.Args[0], nil, "what it is given to give up"); err != nil {
+			return t.asked, err
 		}
 	}
 	for _, at := range takes {
@@ -124,9 +135,12 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 		p, _ := tg.Prims.Get(s.Name)
 		for j, v := range s.Res {
 			if p.Gives(j) && len(tg.TakenBy(f.Types[v])) > 0 {
-				t.when, t.answer = p.When, 0
+				t.when, t.answer, t.slot = p.When, 0, false
 				if p.When != nil {
 					t.answer = s.Args[len(s.Args)-1]
+				}
+				if u, ok := p.NewUnder[j]; ok && !PlantBodyGivesAlways {
+					t.when, t.answer, t.slot = u.When, s.Res[u.Answer], true
 				}
 				if err := t.paths(at, v, t.holds(s, p, j)); err != nil {
 					return t.asked, err
@@ -371,6 +385,8 @@ func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, e
 var PlantCellNamesLast bool
 
 type takenCtx struct {
+	slot   bool       // the answer is under the tag of a sum, whose slot is none in the other arms
+	has    map[V]bool // the parameters a body is given to give up (bodygives.go)
 	tg     *emit.Target
 	f      *Func
 	w      *goesTo
@@ -495,6 +511,12 @@ func (t *takenCtx) known(s *Stmt) error {
 				if PlantTakenIsAnyones {
 					continue
 				}
+				if at := slices.Index(t.f.Params, r); at >= 0 && !t.pairs(s, i) {
+					if t.has[r] {
+						continue
+					}
+					return &TakesUnsaid{at, fmt.Sprintf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", t.named(s), x, x, t.whose(r, g))}
+				}
 				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", t.named(s), x, x, t.whose(r, g))
 			}
 			// THE PAIR: what is given of an object is taken with it, GlobalLock(h) and GlobalUnlock(h, p). An argument of both, of one kind, is one value.
@@ -543,6 +565,22 @@ func (t *takenCtx) named(s *Stmt) string {
 	return callText(s)
 }
 
+// PlantNothingHolds has what a call did not give hold what it would have (TestABodyGivesWhatItWasGiven).
+var PlantNothingHolds bool
+
+// PlantEmptySlotUnknown knows nothing of a sum's slot in the arm of another tag (TestABodyGivesWhatItWasGiven).
+var PlantEmptySlotUnknown bool
+
+// pairs is whether s gives argument i up with another object, which it was given of: GlobalUnlock(h, p).
+func (t *takenCtx) pairs(s *Stmt, i int) bool {
+	for k, b := range s.Args {
+		if k != i && t.w.object(b) {
+			return true
+		}
+	}
+	return false
+}
+
 // PlantPrivateNamed says a private declaration by its own name, as before (TestAPrivateDeclarationIsNamedByTheHosts).
 var PlantPrivateNamed bool
 
@@ -583,11 +621,12 @@ type lockState struct {
 	answers map[V]bool // the names of the call's answer here
 	knows   emit.When  // what this path has learned of it
 	void    bool       // the call gave nothing here
+	full    bool       // it was asked whether it is none, and is not
 }
 
 func (h lockState) key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows)
+	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows, h.full)
 	set := func(m map[V]bool) map[V]int64 {
 		out := map[V]int64{}
 		for v := range m {
@@ -729,8 +768,8 @@ func (t *takenCtx) forget(h lockState) {
 // deciding are the values that decide what becomes of what was given, v, and of the tables it holds: the cone of influence of the choices about it, a least fixed point (Weiser's slice, 1981; Clarke, Grumberg and Peled, Model Checking, §13.1). A choice is about it where an arm has a name that may be its, or comes to no end, or where what the choice makes decides; and what such a choice is made on decides, with what that is computed of.
 // A choice in a loop's end is the loop's, for it says whether there is another round, and is about it always: a loop that never ends is an arm that comes to no end. So a truth outside the cone changes no verdict: whichever arm is walked, the same is done to v.
 func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
-	near := maps.Clone(holds)
-	near[v] = true
+	near := map[V]bool{v: true}
+	maps.Copy(near, holds)
 	out := map[V]bool{}
 	more := true
 	mark := func(m map[V]bool, vs ...V) {
@@ -832,7 +871,11 @@ var PlantTakenForgetsNothing bool
 
 // paths walks every path from the call at `at`, which gives v.
 func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
-	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], "what "+t.named(stmtAt(at))+" gives"
+	return t.pathsOf(at, v, holds, "what "+t.named(stmtAt(at))+" gives")
+}
+
+func (t *takenCtx) pathsOf(at loc, v V, holds map[V]bool, by string) error {
+	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], by
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
 	if t.when != nil && !PlantGivenAlways {
@@ -1031,7 +1074,10 @@ func (t *takenCtx) step(h lockState) error {
 	case OCall:
 		p, _ := t.tg.Prims.Get(s.Name)
 		if isNull(s.Name) && h.is[s.Args[0]] {
-			next.learn(t, s.Res[0], 0) // where it is the niche nothing was given, and the path owes nothing
+			// where it is the niche nothing was given, and the path owes nothing; a sum's slot is none in the arm of another tag, so there the test says so
+			empty := h.void && t.slot && !PlantEmptySlotUnknown
+			next.learn(t, s.Res[0], truth(empty))
+			next.full = !empty
 			break
 		}
 		if l, op := leafAt(s); op == "set" && h.is[leafValue(s)] {
@@ -1040,7 +1086,7 @@ func (t *takenCtx) step(h lockState) error {
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
-				if h.void {
+				if h.void && !(t.slot && h.full) { // an empty slot that is not none is on no path
 					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", t.named(s), t.by)
 				}
 				next.taken = t.named(s)
@@ -1112,7 +1158,9 @@ func (h *lockState) learns(t *takenCtx, p Pi) {
 		return
 	}
 	h.knows = h.knows.Meet(k)
-	h.void = h.void || t.when.Excludes(h.knows)
+	if h.void = h.void || t.when.Excludes(h.knows); h.void && !PlantNothingHolds {
+		h.out = map[V]bool{} // what was not given holds nothing
+	}
 }
 
 // PlantGivenAlways hears no condition on what a call gives (TestWhatIsGivenWhereACallSucceeded).
@@ -1288,16 +1336,6 @@ var PlantRunsStatusStops bool
 
 // PlantEndOwesNothing asks nothing of what is held where a program ends by an exit, as before (TestAProgramThatEndsHasGivenBack).
 var PlantEndOwesNothing bool
-
-// GivesUnsaid is a function that answers what a call gave it, as its result At, and says nothing of it.
-type GivesUnsaid struct {
-	At int
-	by string
-}
-
-func (e *GivesUnsaid) Error() string {
-	return e.by + " leaves the function, which does not say so: `ensure r ↦ _` tells its caller to give it up (ADR 0261)"
-}
 
 // leave is the end of a region.
 func (t *takenCtx) leave(h lockState) error {

@@ -60,8 +60,14 @@ func (p Prim) HostCall() bool {
 	return !p.Program && (p.Form != "" || p.CSym != "") && (p.Kind == "expr" || p.Kind == "stmt")
 }
 
-// Tells reports a call that says what it gives: the host's, by its declaration, and a body's of the program, by its header or by what was found of it (eval/bodies.go).
-func (p Prim) Tells() bool { return p.HostCall() || p.Program && len(p.New) > 0 }
+// Under is a place among a call's answers, and what is known of the number there.
+type Under struct {
+	Answer int
+	When   When
+}
+
+// Tells reports a call that says what it gives or takes: the host's, by its declaration, and a body's of the program, by its header or by what was found of it (eval/bodies.go).
+func (p Prim) Tells() bool { return p.HostCall() || p.Program && len(p.New)+len(p.Takes) > 0 }
 
 // PlantUnsaidIsNothing reads a parameter a declaration does not name as neither written nor kept, the bottom of the order for its top.
 var PlantUnsaidIsNothing bool

@@ -3,6 +3,7 @@ package eval
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -36,24 +37,26 @@ type body struct {
 	bad        string // why its calls are not closed
 	kinds      []string
 	answers    []string
-	like       []*body    // the bodies of its text, each at kinds of its own
-	relations  []*ir.Prop // what it answers against what it is given, proven
-	sought     bool       // relations were asked for
-	ensured    bool       // its header says what it answers against what it is given
-	lens, long []string   // how long each table it is given is, and each it answers
-	said       []string   // of each parameter, the set its header says
-	says       []string   // of each it answers, the set its header says, which it owes itself
-	notes      heldNotes  // how many of its operations are held past the word
-	pure       int        // 1 where a call of it does nothing but answer, -1 where it does (answers)
-	free       bool       // what it is given has no kind, and it has what it asks
-	least      []string   // of each parameter, a set a call decided was found to give it
-	more       int        // how often
-	gives      []int      // what it answers that is its caller's to give up
-	sets       []string   // what it answers, decided
-	found      []string   // what it answers, of all it is given, before any pass
-	shapes     []string   // of each parameter whose kind nothing in it says, that it is a table
-	done       string     // what it was completed under
-	f          *ir.Func   // as completed
+	like       []*body     // the bodies of its text, each at kinds of its own
+	relations  []*ir.Prop  // what it answers against what it is given, proven
+	sought     bool        // relations were asked for
+	ensured    bool        // its header says what it answers against what it is given
+	lens, long []string    // how long each table it is given is, and each it answers
+	said       []string    // of each parameter, the set its header says
+	says       []string    // of each it answers, the set its header says, which it owes itself
+	notes      heldNotes   // how many of its operations are held past the word
+	pure       int         // 1 where a call of it does nothing but answer, -1 where it does (answers)
+	free       bool        // what it is given has no kind, and it has what it asks
+	least      []string    // of each parameter, a set a call decided was found to give it
+	more       int         // how often
+	gives      []int       // what it answers that is its caller's to give up
+	takes      []int       // what it is given that it gives up
+	holds      map[int]int // what it is given that what it answers holds
+	sets       []string    // what it answers, decided
+	found      []string    // what it answers, of all it is given, before any pass
+	shapes     []string    // of each parameter whose kind nothing in it says, that it is a table
+	done       string      // what it was completed under
+	f          *ir.Func    // as completed
 	leg        *ir.Legality
 }
 
@@ -317,6 +320,34 @@ var PlantCrashInABody bool
 // AN INTEGER OF ANY SIZE IS NEVER THE CLOSING'S (factor-research §2's one class): where a function holds a value past the words, of what all its calls give or since a call hides how big its answer is, what it calls is opened, and
 // itself; what still is so with every call opened is the program's own. PlantClosedExact.
 var errExact = errors.New("it holds an integer past every word")
+
+// errDigits is why a body is opened, and it alone, that answers a number held in a table of digits: its caller would be given a table and read a number (ir.checkKinds). What the body's loops call is opened first:
+// a count is past every word where nothing says how often it is raised, and that the loop goes on is said by what it calls, which finds the next place.
+var errDigits = errors.New("it answers a number in a table of its digits")
+
+// PlantLoopsCallsKept opens the body and none that its loops call (TestABodyAnswersNoDigits).
+var PlantLoopsCallsKept bool
+
+// inLoops is each body that a loop of b calls.
+func (c *closing) inLoops(b *body, each func(*body)) {
+	byName := c.named()
+	(&ir.Func{Body: b.region.Region}).Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ir.OLoop {
+				(&ir.Func{Body: s.Sub[0]}).Walk(func(r *ir.Region) {
+					for j := range r.Stmts {
+						if k := byName[r.Stmts[j].Name]; r.Stmts[j].Op == ir.OCall && k != nil {
+							each(k)
+						}
+					}
+				})
+			}
+		}
+	})
+}
+
+// PlantDigitsAnswered has a body answer one (TestABodyAnswersNoDigits).
+var PlantDigitsAnswered bool
 var PlantClosedExact bool
 
 // PlantGivenOfOneCall tells a body what its first call gives and no other (TestABodyIsProvenOfAllItsCalls).
@@ -344,7 +375,18 @@ func (c *closing) blame(open map[*body]error, g *body, err error) {
 		}
 		return
 	}
-	if left := (*ir.GivesUnsaid)(nil); g != c.root && errors.As(err, &left) && g.e.prog.givesMore(g, left.At) {
+	if g != c.root && errors.Is(err, errDigits) {
+		c.inLoops(g, func(b *body) {
+			if slices.ContainsFunc(b.found, func(t string) bool { return ir.KindOf(t) == "int" }) && !PlantLoopsCallsKept {
+				open[b] = err
+			}
+		})
+		if len(open) == was {
+			open[g] = err
+		}
+		return
+	}
+	if g != c.root && g.e.prog.ownsMore(g, err) {
 		c.again = true
 		return
 	}
@@ -1029,26 +1071,52 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	return
 }
 
-// tellGiven has who calls b read what b gives.
+// tellGiven has who calls b read what b gives, takes and holds.
 func (p *Program) tellGiven(b *body) {
-	if q := p.Target.Prims.At(b.name); len(b.gives) > 0 {
-		q.New = slices.Clone(b.gives)
-		p.Target.SetPrim(b.name, q)
+	if len(b.gives)+len(b.takes)+len(b.holds) == 0 {
+		return
 	}
+	q := p.Target.Prims.At(b.name)
+	q.New, q.Takes, q.Holding = slices.Clone(b.gives), nil, maps.Clone(b.holds)
+	for _, i := range b.takes {
+		if q.Takes == nil {
+			q.Takes = map[int]bool{}
+		}
+		q.Takes[i] = true
+	}
+	p.Target.SetPrim(b.name, q)
 }
 
-// givesMore has b say that what it answers at j is its caller's to give up, and is false where it has said so.
+// ownsMore has b say who gives up what it answers or is given, where err is a refusal for not saying it, and is false where it is none or that was said.
 //
-// WHO GIVES UP WHAT A BODY ANSWERS IS FOUND, as its sets are. A definition at its calls needs no word of it: the handle CreateFileA gave is closed in the text it was opened in. A body
-// answers it to a caller, and is refused by W19 for a header that says nothing (ADR 0261). So what is refused is taken for what it means: the body owes `ensure r ↦ _`, decided of it as a written one is, and
-// each caller owes the end. Where either does not follow the body is opened, as before. PlantBodyGivesUnsaid.
-func (p *Program) givesMore(b *body, j int) bool {
-	if j >= len(b.outs) || slices.Contains(b.gives, j) || PlantBodyGivesUnsaid {
+// WHO GIVES UP WHAT A BODY ANSWERS AND WHAT IT IS GIVEN IS FOUND, as its sets are (ir/bodygives.go): the body owes what it says as a written header owes it, and each caller what a host's call asks.
+func (p *Program) ownsMore(b *body, err error) bool {
+	if PlantBodyGivesUnsaid {
 		return false
 	}
-	b.gives = append(b.gives, j)
-	b.region.Stmts = append(b.region.Stmts, ir.Stmt{Op: ir.ORequire, Args: []ir.V{b.outs[j]},
-		Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: b.def, What: "r ↦ _", Memory: ir.GivesNew, Subjects: 1}})
+	claim := func(m ir.MemoryClaim, what string, held int, args ...ir.V) ir.Stmt {
+		return ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: b.def, What: what, Memory: m, Subjects: 1, Held: held}}
+	}
+	var gives *ir.GivesUnsaid
+	var takes *ir.TakesUnsaid
+	var holds *ir.HoldsUnsaid
+	switch {
+	case errors.As(err, &gives) && gives.At < len(b.outs) && !slices.Contains(b.gives, gives.At):
+		b.gives = append(b.gives, gives.At)
+		b.region.Stmts = append(b.region.Stmts, claim(ir.GivesNew, "r ↦ _", 0, b.outs[gives.At]))
+	case errors.As(err, &takes) && takes.At < len(b.params) && !slices.Contains(b.takes, takes.At):
+		b.takes = append(b.takes, takes.At)
+		b.region.Stmts = slices.Insert(b.region.Stmts, 0, claim(ir.GivenIt, "p ↦ _", 0, b.params[takes.At]))
+	case errors.As(err, &holds) && holds.Of >= 0 && holds.Of < len(b.params) && b.holds == nil && len(b.gives) == 1 && p.Target.Object(b.e.b.Declared(b.params[holds.Of])):
+		b.holds = map[int]int{holds.Of: b.gives[0]}
+		for i := range b.region.Stmts {
+			if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivesNew {
+				*s = claim(ir.GivesNew, "r ↦ x", 1, b.outs[b.gives[0]], b.params[holds.Of])
+			}
+		}
+	default:
+		return false
+	}
 	b.done = ""
 	p.tellGiven(b)
 	return true
@@ -1577,7 +1645,9 @@ func (p *Program) decided(open map[*body]error) {
 		for _, v := range b.params {
 			under += b.e.b.Declared(v) + ";"
 		}
-		c.calls(b, func(_ *ir.Stmt, k *body) { under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.done == "") })
+		c.calls(b, func(_ *ir.Stmt, k *body) {
+			under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.takes, k.holds, k.done == "")
+		})
 		if b.done == under {
 			ir.KeepBody(p.Target, b.f) // its kinds were sought again under its name
 			continue
@@ -1621,6 +1691,11 @@ func (p *Program) decided(open map[*body]error) {
 			trace("closed: %s : %v -> %v, typed %v", b.name, f.Types[:len(f.Params)], b.sets, b.f.Results)
 			if err := b.leg.Refusal(b.name, p.Target); err != nil {
 				return b.leg.Of(err)
+			}
+			for j, t := range b.f.Results {
+				if j < len(b.found) && ir.KindOf(b.found[j]) == "int" && strings.HasPrefix(t, "array ") && !PlantDigitsAnswered {
+					return errDigits
+				}
 			}
 			if (b.leg.Exact || ir.OnRung(b.f)) && c.ways(b) > 1 && !PlantClosedExact {
 				return errExact

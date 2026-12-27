@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1032 planted faults, registered so that a memo can key on the active ones.
+// 1035 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -69,6 +69,7 @@ func init() {
 		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
 		"PlantBitsOneNumber":                &PlantBitsOneNumber,
 		"PlantBodiesForgotten":              &PlantBodiesForgotten,
+		"PlantBodyGivesAlways":              &PlantBodyGivesAlways,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
@@ -240,6 +241,7 @@ func init() {
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
 		"PlantEmptyProofStays":              &PlantEmptyProofStays,
+		"PlantEmptySlotUnknown":             &PlantEmptySlotUnknown,
 		"PlantEndFollowed":                  &PlantEndFollowed,
 		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndInFull":                    &PlantEndInFull,
@@ -576,6 +578,7 @@ func init() {
 		"PlantNoWitness":                    &PlantNoWitness,
 		"PlantNoWordsOnImage":               &PlantNoWordsOnImage,
 		"PlantNothingEnded":                 &PlantNothingEnded,
+		"PlantNothingHolds":                 &PlantNothingHolds,
 		"PlantNothingSaidAgain":             &PlantNothingSaidAgain,
 		"PlantNullsApart":                   &PlantNullsApart,
 		"PlantNumberReturned":               &PlantNumberReturned,

@@ -233,6 +233,9 @@ func (tg *Target) TakenBy(kind string) []string {
 			}
 			n = d
 		}
+		if p.Body { // of a kind that a host's call takes, or it would take nothing
+			continue
+		}
 		for i := range p.Takes {
 			out[p.Args[i]] = append(out[p.Args[i]], n)
 		}

@@ -23,6 +23,8 @@ type MemoryClaim uint8
 const (
 	GivesNew MemoryClaim = 1 + iota
 	GivesBack
+	// GivenIt is no claim but what a body is told of a parameter: it is given up here, `where p ↦ _` (bodygives.go)
+	GivenIt
 )
 
 // decideMemory refuses f where what it says of memory does not follow from its body.
@@ -30,7 +32,7 @@ func decideMemory(tg *emit.Target, f *Func) error {
 	var claims []*Stmt
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && s.Claim.Memory != 0 {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && s.Claim.Memory != 0 && s.Claim.Memory != GivenIt {
 				claims = append(claims, s)
 			}
 		}
@@ -94,7 +96,7 @@ func decideMemory(tg *emit.Target, f *Func) error {
 				todo = append(todo, v)
 			}
 		}
-		why := ""
+		why, holds := "", (*HoldsUnsaid)(nil)
 		for len(todo) > 0 && why == "" {
 			v := todo[0]
 			todo = todo[1:]
@@ -107,7 +109,9 @@ func decideMemory(tg *emit.Target, f *Func) error {
 				why = "it may be a part of another of its results, or of what it is given"
 			case s.Claim.Memory == GivesNew:
 				if why = w.notGiven(v); why == "" {
-					why = w.holdsMore(v, w.sharing(on, back, s.Args[m:]))
+					if holds = w.holdsMore(v, w.sharing(on, back, s.Args[m:])); holds != nil {
+						why = holds.why
+					}
 				}
 			}
 			for _, u := range by[v] {
@@ -127,6 +131,9 @@ func decideMemory(tg *emit.Target, f *Func) error {
 			for v := range names {
 				f.saidNew[v] = true
 			}
+		}
+		if holds != nil {
+			return fmt.Errorf("%s: the body does not establish its `ensure`, %s: %w (ADR 0261)", f.at(s), s.Claim.What, holds)
 		}
 		if why != "" {
 			return fmt.Errorf("%s: the body does not establish its `ensure`, %s: %s (ADR 0261)", f.at(s), s.Claim.What, why)
@@ -157,18 +164,21 @@ func (w *goesTo) sharing(on, back map[V][]V, vs []V) map[V]bool {
 }
 
 // holdsMore is what the answer v of a call holds that is none of said, "" where that is nothing: a claim that k is new says too what it holds (ADR 0292).
-func (w *goesTo) holdsMore(v V, said map[V]bool) string {
+func (w *goesTo) holdsMore(v V, said map[V]bool) *HoldsUnsaid {
 	s := w.def[v]
 	if s == nil || s.Op != OCall || PlantHoldingUnsaid {
-		return ""
+		return nil
 	}
 	p, _ := w.tg.Prims.Get(s.Name)
 	for i, k := range p.Holding {
 		if (k < 0 || s.Res[k] == v) && !said[s.Args[i]] {
-			return fmt.Sprintf("%s gives it holding a table, `ensure k ↦ %s`, and the header does not say that it holds one: name the parameter on the right of `↦`", callText(s), core.Spell(paramName(p, i)))
+			if d := w.def[s.Args[i]]; d != nil && d.Op == OGlobal { // a table of constants is written by no one, and never given back
+				continue
+			}
+			return &HoldsUnsaid{Of: slices.Index(w.f.Params, s.Args[i]), why: fmt.Sprintf("%s gives it holding a table, `ensure k ↦ %s`, and the header does not say that it holds one: name the parameter on the right of `↦`", callText(s), core.Spell(paramName(p, i)))}
 		}
 	}
-	return ""
+	return nil
 }
 
 // PlantHoldingUnsaid lets a function answer what holds a table without saying so (TestATableIsHeldUntilItsHolderEnds).
@@ -226,7 +236,7 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 			}
 			p, ok := w.tg.Prims.Get(s.Name)
 			ours := ok && (p.Program || p.Kind == emit.ProcessKind) && !PlantOnlyHostsKeep
-			if ok && !p.HostCall() && !ours || emit.IsNiche(s.Name) && !PlantNicheKeeps {
+			if ok && !p.HostCall() && !ours || isNull(s.Name) && !PlantNicheKeeps {
 				continue // a niche's test compares an address and keeps nothing
 			}
 			if slices.ContainsFunc(s.Res, func(v V) bool { return names[v] }) {
@@ -234,7 +244,7 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 			}
 			for k, a := range s.Args {
 				switch {
-				case !names[a] || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind || p.Takes[k]: // what gives it up has it on a path of its own, W19's to ask
+				case !names[a] || holdsArg(p, k) || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind || p.Takes[k]: // what gives it up has it on a path of its own, W19's to ask
 				case ok && p.Kind == emit.ProcessKind:
 					why = "it is given to a process, which has it when this function is over"
 				case ours:

@@ -161,6 +161,8 @@ type Prim struct {
 	OutNew map[int][]string
 	// OutWhen are those of them given under a condition on the answer, `ensure (r != 0 ⇒ q ↦ _)`, and When a step's own, of its last argument (givenwhen.go).
 	OutWhen map[int]When
+	// NewUnder says of an answer that is new that another of the answers tells where it is there, as a sum's tag does of its slot: a body of the program's alone, read off its text (ir/bodygives.go).
+	NewUnder map[int]Under
 	When    When
 	// Parts are what is said of a part of a C struct it answers or is given, `ensure t.l ↦ _` and `where t.l ↦ _` (parts.go).
 	Parts []StructPart

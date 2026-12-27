@@ -12,11 +12,12 @@ import (
 func TestEveryPlaceOfAPrimIsMoved(t *testing.T) {
 	planted.Beside(t)
 	none := map[string]string{
-		"New":     "the answer's components",
-		"Arity":   "how many it answers",
-		"CAt":     "words of memory",
-		"SegAt":   "of the declaration's own segment call, which the derived one has taken (restricted)",
-		"LendArg": "made after, of a declaration that is no segment's (lendVariant)", "LendN": "how many are lent",
+		"New":      "the answer's components",
+		"NewUnder": "the answer's components, and one of them again",
+		"Arity":    "how many it answers",
+		"CAt":      "words of memory",
+		"SegAt":    "of the declaration's own segment call, which the derived one has taken (restricted)",
+		"LendArg":  "made after, of a declaration that is no segment's (lendVariant)", "LendN": "how many are lent",
 	}
 	ints := func(ty reflect.Type) bool {
 		return ty.Kind() == reflect.Int || ty.Kind() == reflect.Slice && ty.Elem().Kind() == reflect.Int || ty.Kind() == reflect.Map && ty.Key().Kind() == reflect.Int ||

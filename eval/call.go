@@ -61,6 +61,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	if g, ok := f.(glob); ok {
 		n := e.byBuffer(g.name, args)
 		if p, ok := e.tg.Prims.Get(n); ok {
+			if !PlantOwedBeforeCounted {
+				e.counted(name, p, len(args))
+			}
 			e.owes(n, p, given[:len(as)])
 		}
 	}
@@ -665,13 +668,21 @@ type applied struct {
 	after   []func()
 }
 
+// counted refuses a call of more or fewer arguments than its declaration has. It is asked before what the declaration states of them: a condition over one left out was "not decided: n is not bound", a name the program never wrote.
+func (e *ev) counted(name string, p emit.Prim, n int) {
+	if len(p.Args) > 0 && n != len(p.Args) {
+		e.refuse("%s takes %d argument(s), given %d", core.ShowName(name), len(p.Args), n)
+	}
+}
+
+// PlantOwedBeforeCounted owes a call's condition before its arguments are counted, as before (TestALeftOutArgumentIsCounted).
+var PlantOwedBeforeCounted bool
+
 // hostArgs reifies a call's arguments, a function the host applies during it a region of it (ADR 0143).
 func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 	p := c.p
 	cb := ir.CallbackParams(p)
-	if len(p.Args) > 0 && len(as) != len(p.Args) {
-		e.refuse("%s takes %d argument(s), given %d", core.ShowName(c.name), len(p.Args), len(as))
-	}
+	e.counted(c.name, p, len(as))
 	vs := make([]ir.V, len(as))
 	c.args = as
 	e.shares(c, cb, as)

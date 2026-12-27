@@ -444,3 +444,25 @@ func TestAnEnsureSaysTheConjunctThatFails(t *testing.T) {
 		t.Errorf("said whole, as before: %v; the test sees nothing", err)
 	}
 }
+
+// AN ARGUMENT LEFT OUT IS COUNTED, before what a declaration states of its arguments is asked: `bstr.copy(t, d)`, whose third bounds the others, was told "n is not bound", a name the program never wrote (2026-12-27).
+func TestALeftOutArgumentIsCounted(t *testing.T) {
+	planted.Beside(t)
+	src := `use windows/bstr
+export fn main() () {
+    case bstr.of(array { 104, 0 }) { 'some(t) -> { var d := array { 0 : _ ∈ 0..3 }; bstr.copy(t, d) }; 'none -> () }
+}
+`
+	_, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
+	if err == nil || !strings.Contains(err.Error(), "copy takes 3 argument(s), given 2") {
+		t.Fatalf("%v; want its arguments counted", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantOwedBeforeCounted = true
+	defer func() { eval.PlantOwedBeforeCounted = false }()
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), "n is not bound") {
+		t.Errorf("with the condition asked first: %v; want it told of n", err)
+	}
+}

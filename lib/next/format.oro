@@ -11,7 +11,7 @@
 //
 // What each says of its answer is tried on random values (cmd/build/nextcodec_test.go):
 //   width(right(s, w)) == max(w, width(s)), and s is its end; `left`, its beginning. A text wider than w is never cut.
-//   the digits of in_base(n, b), read in base b, are n.
+//   the digits of in_base(n, b), read in base b, are n, of n of any size below b^(2^30).
 //   grouped(s, sep) with its separators taken out is s.
 //   what stands after the columns of `columns` begins at one place in every line.
 //
@@ -41,7 +41,8 @@ pub fn filled(s ∈ String, w ∈ Nat, fill ∈ String) (String) { n = w - width
 // fill, n times, and then s
 fn before(fill ∈ String, n ∈ Nat, s ∈ String) (String) { loop i = n, r = "" { i < 0 -> r; i == 0 -> again(i - 1, r ++ s); else -> again(i - 1, r ++ fill) } }
 
-// n in base b, its digits 0 to 9 and then the small letters
+// n in base b, its digits 0 to 9 and then the small letters: its digits are counted, h with the sign, and written from the last. A table ends at 2^31 on the JVM, and
+// no program lives to divide a number of 2^30 digits so often.
 pub fn in_base(n ∈ Int, b ∈ 2..36) (String) {
     a = if n < 0 { 0 - n } else { n }
     o = if n < 0 { 1 } else { 0 }
@@ -66,6 +67,7 @@ pub fn grouped(s ∈ String, sep ∈ String) (String) {
         p = utf8_encode(sep)
         w = len(p)
         plain = loop j = 0 invariant 0 <= j && (∀ i ∈ 0..j - 1 : p[i] < 128) { j >= w || p[j] >= 128 -> j; else -> again(j + 1) }
+        // written at once where the separator is ASCII, and otherwise piece by piece: "’" is several bytes, and nothing here proves that digits and it together are UTF-8
         if n <= 2^24 && w <= 64 && plain >= w { threes(b, a, e, p) } else {
             loop i = 0, r = "" {
                 i >= n || b[i] > 127 -> r

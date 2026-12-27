@@ -175,12 +175,12 @@ module windows/wincrypt {
     // extension is the extension of that object identifier, 'some((critical, bytes)): whether who does not know it is to refuse the certificate, and its value in DER, copied; 'none where there is none. CertFindExtension's page: what it answers is one of those it was given, so it is read before the context is given up.
     set CERT_EXTENSION = record { pszObjId ∈ basetsd.ULONG_PTR, fCritical ∈ minwindef.BOOL, Value ∈ CRYPT_INTEGER_BLOB }
     repr CERT_EXTENSION c(pszObjId, fCritical, Value)
-    fn CertFindExtension(oid ∈ String, n ∈ minwindef.DWORD, all ∈ ptr) (at ∈ basetsd.ULONG_PTR) where nulfree(oid) ensure oid' ↦ _ { host expr call CertFindExtension(oid, n, all) stdcall lib "crypt32" }
+    fn CertFindExtension(oid ∈ String, n ∈ minwindef.DWORD, all ∈ ptr) (r ∈ Option(ptr)) where nulfree(oid) ensure oid' ↦ _ { host expr call CertFindExtension(oid, n, all) stdcall lib "crypt32" niche NULL }
     fn extension_read(p ∈ ptr) (e ∈ CERT_EXTENSION) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
     pub fn extension(c ∈ PCCERT_CONTEXT, oid ∈ String) where nulfree(oid) {
         info(c, 'none, fn(i) {
             if i.cExtension == 0 || i.rgExtension == 0 { 'none } else {
-                case held.one(CertFindExtension(oid, i.cExtension, llvm.pointer_of(i.rgExtension)), fn(p) { extension_read(p) }) { 'none -> 'none; 'some(e) -> 'some((e.fCritical != 0, some_bytes(e.Value.pbData, e.Value.cbData))) }
+                case CertFindExtension(oid, i.cExtension, llvm.pointer_of(i.rgExtension)) { 'none -> 'none; 'some(p) -> { e = extension_read(p); 'some((e.fCritical != 0, some_bytes(e.Value.pbData, e.Value.cbData))) } }
             }
         })
     }

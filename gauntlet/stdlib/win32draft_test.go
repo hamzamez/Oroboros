@@ -235,7 +235,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"wincrypt", "CryptVerifyMessageSignature", "pVerifyPara ∈ CRYPT_VERIFY_MESSAGE_PARA", "it holds an address, and a program has none to give", "wincrypt.CRYPT_VERIFY_MESSAGE_PARA zero", "", ""}, // its callback's address
 		{"winsock2", "WSARecvDisconnect", "lpInboundDisconnectData ∈ Option(ptr)", "", "", "", ""},                                                                                                       // _In_opt_, and written through: no row, no record
 		// the fourteenth stage's (winfourteen-2026-12-27)
-		{"winspool", "OpenPrinterA", "(r != 0 ⇒ phPrinter ↦ _)", "phPrinter ∈ Option(PRINTER), r ∈ minwindef.BOOL) where nulfree(pPrinterName) ensure pPrinterName' ↦ _ {", "winspool.OpenPrinterA gives", "", ""},
+		{"winspool", "OpenPrinterA", "(r != 0 ⇒ phPrinter ↦ _)", "where nulfree(pPrinterName) {", "winspool.OpenPrinterA gives", "", ""},
 		{"winspool", "GetCorePrinterDriversA", "left out, ", "pub fn", "winspool.GetCorePrinterDriversA left", "", ""},                    // a String for a list that two zeros end
 		{"winsock2", "WSAConnect", "lpCallerData, NULL, lpSQOS, NULL)", "lpCalleeData ∈ ws2def.WSABUF", "winsock2.WSAConnect is", "", ""}, // written through an address nobody set
 		{"webservices", "WsCreateHeap", "where propertyCount == 0", "properties ∈ Option(ptr)", "webservices.WsCreateHeap is", "", ""},

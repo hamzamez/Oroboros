@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -27,7 +28,7 @@ func TestAPrintersRowsAreAsLongAsTheyAre(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, s := range sums {
-			_, _, size, _, err := tg.FieldLayout("windows/winspool." + s[1])
+			_, _, size, _, err := tg.FieldLayout("windows/winspool." + core.Unspell(s[1]))
 			if err != nil {
 				t.Fatal(err)
 			}

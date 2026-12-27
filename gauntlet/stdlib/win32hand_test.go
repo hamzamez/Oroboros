@@ -151,7 +151,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		t.Fatal(err)
 	}
 	evident := map[string]bool{}
-	dll := map[string]string{} // the DLL exports.py found a function in, for one no import library of the SDK's names
+	dll := map[string]string{} // the DLL each function is in, by the import library that binds it, or by exports.py where none of the SDK's names it
 	for _, r := range rows {
 		if r.Kind == "fn" {
 			evident["windows/"+r.Header+"."+r.Name] = true
@@ -171,8 +171,9 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		case lacksPrototype(tg, n):
 			t.Errorf("%s is declared by hand and the SDK's %s declares no such function", n, moduleOfName(n))
 		default:
-			if g.Lib == "" {
-				g.Lib = dll["windows/"+strings.TrimPrefix(moduleOfName(n), "windows/")+"."+g.CSym]
+			// the evidence has the DLL, which a declaration names, and the survey the import library, whose name may be another: winspool.lib is winspool.drv's
+			if d := dll["windows/"+strings.TrimPrefix(moduleOfName(n), "windows/")+"."+g.CSym]; g.Lib == "" || d != "" {
+				g.Lib = d
 			}
 			if err := agreeC(tg, n, prim(n), g); err != nil {
 				t.Error(err)

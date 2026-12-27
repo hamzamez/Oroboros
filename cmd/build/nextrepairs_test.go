@@ -675,6 +675,9 @@ export fn main() {
 		return
 	}
 	defer func() { ir.PlantHeldByHostType, ir.PlantHandedWidthUnchecked = false, false }()
+	// asked of the program compiled whole, where the storage of the table handed on is chosen in one function (eval/bodies.go)
+	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
+	eval.CloseFrom = 0
 	ir.PlantHeldByHostType = true
 	answersOn(t, src, want, "windows") // the verifier refuses the form, and another is taken
 	ir.PlantHandedWidthUnchecked = true

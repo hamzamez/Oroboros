@@ -47,7 +47,9 @@ Four faults of this step, found by the check of the batch and by nothing before 
 - **A slot no tag selects was given back to the heap.** A body that answers `'none` answers the zero table with it, which lies in the program's image, and its caller gave it back as made there: `ls`, `du` and `next/rules` ended in 0xc0000374. It is given back by the release that asks whose a table is, `release-text`, and W11 refuses the other (`TestAnAnsweredZeroIsNobodys`). The 142 Windows programs had been compiled and compared, and 7 of them run against hosts made up: no judge read the end of a slot. The run with storage (`ir/heaprun_test.go`) reads it now, of programs compiled whole; of bodies apart it is owed.
 - **A text answered in one arm was kept for what the other answers.** `'none` in one arm and a text made in the other: the zero's text is nobody's, and the function was taken to make no text. A million texts of `StrDupA` stayed, 185 MB. A literal in an arm is what it is at a join, the unit of who owns. `TestATextAnsweredInAnArmIsGivenBack` calls a function of each of seven such forms thirty thousand times.
 
-Three tests asked for the whole form without saying so (`TestAClaimInsideTheWordIsKeptByTheRung`, `TestAClaimIsAFactBesideZ`, `TestAFileReadIsReleasedByItsOwnLayout`), and two faults were given smaller programs to be seen by: what the verifier refuses of a body apart is compiled another way, and nobody is told. One line of the book's chapter 25 names a value by another number.
+No case of the differential suite has 300 statements, so none had been compiled so. With `ORO_CLOSED=1` its 131 cases answer alike on Go and Windows, after these.
+
+Four tests asked for the whole form without saying so (`TestAClaimInsideTheWordIsKeptByTheRung`, `TestAClaimIsAFactBesideZ`, `TestAFileReadIsReleasedByItsOwnLayout`, `TestATableHandedOnIsReadAtOneWidth`), and two faults were given smaller programs to be seen by: what the verifier refuses of a body apart is compiled another way, and nobody is told. One line of the book's chapter 25 names a value by another number.
 
 ## Paid and bought
 

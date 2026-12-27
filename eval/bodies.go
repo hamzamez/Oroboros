@@ -86,6 +86,9 @@ type closing struct {
 	tail   func(r *ir.Region) (*ir.Func, error)
 }
 
+// PlantBodysAddressRefused refuses a body an address its caller gives, as an entry point's parameter is refused one (TestABodyIsGivenAnAddress).
+var PlantBodysAddressRefused bool
+
 // Bodies counts the bodies staged, the calls closed, the entries that stand so, the bodies opened, and those asked what they relate, for a test.
 var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
 

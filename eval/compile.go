@@ -282,14 +282,17 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			}
 			return nil
 		}
-		finish := func(f *ir.Func, leg *ir.Legality, note func(string)) error {
+		finishAs := func(f *ir.Func, leg *ir.Legality, note func(string), body bool) error {
 			// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)
 			if d := os.Getenv("ORO_IRC_DIR"); d != "" {
 				os.WriteFile(filepath.Join(d, f.Name+".ir"), []byte(ir.Print(&ir.Program{Target: tg.Name, Stage: ir.StageA,
 					Funcs: []*ir.Func{f}})), 0o644)
 			}
-			if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
-				return err
+			// An entry point's caller is outside, and could give an address of anything; a body's are the program's own calls, each giving what its own code was given (closedwin-2026-12-27)
+			if !body || PlantBodysAddressRefused {
+				if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
+					return err
+				}
 			}
 			if err := leg.RefusalUnder(u.Name, tg, checked); err != nil {
 				return err
@@ -325,8 +328,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			}
 			return nil
 		}
+		finish := func(f *ir.Func, leg *ir.Legality, note func(string)) error { return finishAs(f, leg, note, false) }
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
+			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finishAs(b.f, b.leg, nil, true) }}
 			defer func() { p.closing = nil }()
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)

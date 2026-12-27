@@ -15,9 +15,9 @@ h = counts {
 
 export fn main() {
     k = len(os.Args()) % 10
-    ignore(io.print_int(total))
-    ignore(io.print_int(digits.sum #{ 9 } 9 }#))
-    ignore(io.print_int(h[5]))
-    ignore(io.print_int(h[k]))
-    ignore(io.print_int(len(h)))
+    io.print_int(total)
+    io.print_int(digits.sum #{ 9 } 9 }#)
+    io.print_int(h[5])
+    io.print_int(h[k])
+    io.print_int(len(h))
 }

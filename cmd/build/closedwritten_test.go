@@ -12,7 +12,7 @@ import (
 // all three.
 func TestAClosedLoopReadsWhatAHostWrote(t *testing.T) {
 	const head = "use io\nuse go/encoding/hex\n\nexport fn main() {\n    var c := array { 0 : _ ∈ 0..9 }\n"
-	count := "    ignore(io.print_int(loop i = 0 { i >= len(c) -> i; c[i] == 0 -> i; else -> again(i + 1) }))\n"
+	count := "    io.print_int(loop i = 0 { i >= len(c) -> i; c[i] == 0 -> i; else -> again(i + 1) })\n"
 	cases := []struct{ what, body, want string }{
 		{"the table lent", "    ignore(hex.Encode(c, array { 18, 52 }))\n" + count, "4"},
 		{"a part of it lent", "    c[0] := 7\n    ignore(hex.Encode(c[1:], array { 18, 52 }))\n" + count, "5"},

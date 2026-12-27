@@ -80,7 +80,7 @@ fn report(names ∈ Array(String), counts ∈ Array(0..most), sums ∈ Array(Sum
             _ -> if i == 0 { "Share" } else if all == 0 { "" } else { num.decimal(100 * sum ÷ all, 1) ++ "%" }
         }
     }
-    ignore(io.print(format.columns(m + 2, array { format.'left, format.'right, format.'right, format.'right }, cell)))
+    io.print(format.columns(m + 2, array { format.'left, format.'right, format.'right, format.'right }, cell))
 }
 
 // row i of t written again with one field more

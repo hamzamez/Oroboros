@@ -13,5 +13,5 @@ export fn main() () receive Int {
     to_q = start(q())
     send(to_p, 1)
     send(to_q, to_p)
-    loop k = 0 { k >= 2 -> (); else -> { receive { n -> ignore(io.print_int(n)) }; again(k + 1) } }
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> io.print_int(n) }; again(k + 1) } }
 }

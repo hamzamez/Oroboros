@@ -30,16 +30,16 @@ fn made(n ∈ 0..100) (Map(Int, Int)) {
     a
 }
 export fn main() () {
-    ignore(io.print_int(grown(40, 1))); ignore(io.print_int(grown(100, 2))); ignore(io.print_int(grown(0, 3)))
+    io.print_int(grown(40, 1)); io.print_int(grown(100, 2)); io.print_int(grown(0, 3))
     loop k = 0 {
         if k < 3 {
             m = if k == 1 { abandon("no") } else { made(20 + k) }
             t = loop i = 0, s = 0 { if i < 3 { again(i + 1, s + len(m)) } else { s } }
-            ignore(io.print_int(t)); again(k + 2)
+            io.print_int(t); again(k + 2)
         }
     }
     n = loop j = 0 { m = made(j + 9); if len(m) > 7 || j >= 50 { m } else { again(j + 1) } }
-    ignore(loop i = 0, s = 0 { if i < 3 { again(i + 1, s + len(n)) } else { ignore(io.print_int(s)); s } })
+    ignore(loop i = 0, s = 0 { if i < 3 { again(i + 1, s + len(n)) } else { io.print_int(s); s } })
 }
 `
 	const want = "20 60 0 30 33 24"

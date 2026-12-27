@@ -42,13 +42,13 @@ func TestAMonoidIsASet(t *testing.T) {
     var b := array { 0 : _ ∈ 0..2 }
     var n := 4
     raise(top, b, 9, n)
-    ignore(io.print_int(twice(array { 3, 4, 5 }, sums)))
-    ignore(io.print_int(combine(array { 3, 4, 5 }, products)))
-    ignore(io.print_int(regroup(1, 2, 3, sums)))
-    ignore(io.print_int(dot(record { plus : sums, times : products }, array { 1, 2, 3 }, array { 4, 5, 6 })))
-    ignore(io.print_int(there(record { to : fn(x) { 255 - x }, from : fn(y) { 255 - y } }, 41)))
-    ignore(io.print_int(b[0] + b[2] + n))
-    ignore(io.print_int(pick(sums)))
+    io.print_int(twice(array { 3, 4, 5 }, sums))
+    io.print_int(combine(array { 3, 4, 5 }, products))
+    io.print_int(regroup(1, 2, 3, sums))
+    io.print_int(dot(record { plus : sums, times : products }, array { 1, 2, 3 }, array { 4, 5, 6 }))
+    io.print_int(there(record { to : fn(x) { 255 - x }, from : fn(y) { 255 - y } }, 41))
+    io.print_int(b[0] + b[2] + n)
+    io.print_int(pick(sums))
 }
 `
 	const want = "24 60 6 32 41 27 6"
@@ -59,7 +59,7 @@ func TestAMonoidIsASet(t *testing.T) {
 	}
 	refused := func(call, why string) {
 		t.Helper()
-		_, err := gone(t, monoidSet+"export fn main() () { ignore(io.print_int("+call+")) }\n")
+		_, err := gone(t, monoidSet+"export fn main() () { io.print_int("+call+") }\n")
 		if err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("%s: %v, want %s", call, err, why)
 		}
@@ -72,14 +72,14 @@ func TestAMonoidIsASet(t *testing.T) {
 	refused("combine(array { 3, 4 })", "a function of 2 argument(s) is given 1")
 	refused("there(record { to : fn(x) { x / 2 }, from : fn(y) { y } }, 4)", "there requires c.from(c.to(1)) == 1, which is false")
 	refused("there(record { to : fn(x) { x + 1 }, from : fn(y) { if y > 0 { y - 1 } else { 0 } } }, 4)", "there requires c.to(255) <= 255, which is false")
-	refused("there(record { to : fn(x) { ignore(io.print_int(x)); x }, from : fn(y) { y } }, 4)", "at its pure arrow c.to, runs an effect")
+	refused("there(record { to : fn(x) { io.print_int(x); x }, from : fn(y) { y } }, 4)", "at its pure arrow c.to, runs an effect")
 	refused("dot(record { plus : products, times : sums }, array { 1 }, array { 2 })", "dot requires ")
 	if !planted.Due(t) {
 		return
 	}
 	core.PlantTheoryLawsDropped = true
 	defer func() { core.PlantTheoryLawsDropped = false }()
-	if _, err := gone(t, monoidSet+"export fn main() () { ignore(io.print_int("+minus+")) }\n"); err != nil && strings.Contains(err.Error(), "combine requires") {
+	if _, err := gone(t, monoidSet+"export fn main() () { io.print_int("+minus+") }\n"); err != nil && strings.Contains(err.Error(), "combine requires") {
 		t.Errorf("PlantTheoryLawsDropped: the law is still owed: %v", err)
 	}
 }
@@ -87,9 +87,9 @@ func TestAMonoidIsASet(t *testing.T) {
 // A RECORD OF FUNCTIONS IS A PARAMETER'S SET ALONE, and a refusal says so where it is written elsewhere.
 func TestARecordOfFunctionsIsAParameters(t *testing.T) {
 	srcs := []string{
-		"fn f(x ∈ Int) (Monoid(Int)) { sums }\nexport fn main() () { ignore(io.print_int(f(1).unit)) }\n",
-		"fn f(t ∈ Array(Monoid(Int))) (Int) { t[0].unit }\nexport fn main() () { ignore(io.print_int(f(array { sums }))) }\n",
-		"fn f(m ∈ Monoid(Int) inout) () { m := sums }\nexport fn main() () { var m := sums; f(m); ignore(io.print_int(m.unit)) }\n",
+		"fn f(x ∈ Int) (Monoid(Int)) { sums }\nexport fn main() () { io.print_int(f(1).unit) }\n",
+		"fn f(t ∈ Array(Monoid(Int))) (Int) { t[0].unit }\nexport fn main() () { io.print_int(f(array { sums })) }\n",
+		"fn f(m ∈ Monoid(Int) inout) () { m := sums }\nexport fn main() () { var m := sums; f(m); io.print_int(m.unit) }\n",
 	}
 	const why = "a record of functions is the set of a definition's parameter alone"
 	for _, src := range srcs {
@@ -111,7 +111,7 @@ func TestARecordOfFunctionsIsAParameters(t *testing.T) {
 func TestALawOverARangeIsItsCases(t *testing.T) {
 	law := func(op string) error {
 		_, err := gone(t, monoidSet+"fn three(m ∈ Monoid(0..100), x ∈ 0..100) (0..100) { m.op(x, m.op(x, x)) }\n"+
-			"export fn main() () { ignore(io.print_int(three(record { unit : 1, op : fn(a, b) { "+op+" } }, 7))) }\n")
+			"export fn main() () { io.print_int(three(record { unit : 1, op : fn(a, b) { "+op+" } }, 7)) }\n")
 		return err
 	}
 	if err := law("(a * b) mod 101"); err != nil {
@@ -138,7 +138,7 @@ fn fill(b ∈ Array(0..100) inout, op ∈ fn(a ∈ 0..100, b ∈ 0..100) (0..100
 export fn main() () {
     var b := array { 0 : _ ∈ 0..2 }
     fill(b, fn(a, b) { if a >= b { a } else { b } }, `+given+`)
-    ignore(io.print_int(b[0]))
+    io.print_int(b[0])
 }
 `)
 		return err

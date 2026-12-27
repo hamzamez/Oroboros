@@ -30,11 +30,11 @@ func TestAShiftOfTwoWordsByACountOfTheRun(t *testing.T) {
 		"            a = t[i / 128 / 6]\n" +
 		"            b = t[i / 128 % 6]\n" +
 		"            k = i % 128\n" +
-		"            ignore(io.print_int(kept(a, b, k)))\n" +
+		"            io.print_int(kept(a, b, k))\n" +
 		"            u = if a < 0 { 0 - (a + 1) } else { a }\n" +
 		"            v = if b < 0 { 0 - (b + 1) } else { b }\n" +
-		"            ignore(io.print_int(nat(u * 2 + 1, v * 2 + 1, k)))\n" +
-		"            ignore(io.print_int(if k >= 64 { read(a, b, k) } else { 0 }))\n" +
+		"            io.print_int(nat(u * 2 + 1, v * 2 + 1, k))\n" +
+		"            io.print_int(if k >= 64 { read(a, b, k) } else { 0 })\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

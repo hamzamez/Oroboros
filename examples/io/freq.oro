@@ -411,7 +411,7 @@ export fn main() {
             result.'ok(src) ->
                 if len(src) >= cap_in {
                     io.print_line("freq: file is larger than this tool accepts")
-                } else { ignore(io.print(os.text_of(freq(src)))) }
+                } else { io.print(os.text_of(freq(src))) }
             result.'err(k) -> io.print_line("freq: cannot read that file")
         }
     }

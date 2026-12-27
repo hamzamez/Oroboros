@@ -34,6 +34,6 @@ export fn main() () {
     p = partitions()
     loop i = 1 {
         i > top -> ()
-        else -> { ignore(io.print_int(p[i])); again(i * 10) }
+        else -> { io.print_int(p[i]); again(i * 10) }
     }
 }

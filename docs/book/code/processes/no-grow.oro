@@ -15,5 +15,5 @@ export fn main() () receive Int {
     c = start(count())
     send(c, 'add(3))
     send(c, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }

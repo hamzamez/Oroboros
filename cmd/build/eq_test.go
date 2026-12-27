@@ -212,12 +212,12 @@ export fn main() {
     var m := map(4)
     m[1] := 2^100
     made = if len(m) > 5 { 'some(2^100 + 1) } else { 'none }
-    ignore(io.print_int(bit(m[2] == made)))
-    ignore(io.print_int(bit(made == m[2])))
-    ignore(io.print_int(bit(m[2] == m[3])))
-    ignore(io.print_int(bit(m[1] == made)))
-    ignore(io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99 * 2) } else { 'none })))
-    ignore(io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99) } else { 'none })))
+    io.print_int(bit(m[2] == made))
+    io.print_int(bit(made == m[2]))
+    io.print_int(bit(m[2] == m[3]))
+    io.print_int(bit(m[1] == made))
+    io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99 * 2) } else { 'none }))
+    io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99) } else { 'none }))
     k = loop i = 0, c = 0 { i > 24 -> c; else -> again(i + 1, if same(shape(i / 5), shape(i % 5)) { c + 1 } else { c }) }
     io.print_int(k)
 }
@@ -246,8 +246,8 @@ fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
 fn at(m ∈ Map(Int, 0..2^100), k ∈ Int, c ∈ Bool) (Bool) { case m[k] { 'some(v) -> v == (if c { 2^99 } else { 0 }); 'none -> false } }
 export fn main() {
     m = { var m := map(4); m[1] := 2^99; m[2] := 0; m }
-    ignore(io.print_int(bit(at(m, 1, len(m) == 2))))
-    ignore(io.print_int(bit(at(m, 1, len(m) == 3))))
+    io.print_int(bit(at(m, 1, len(m) == 2)))
+    io.print_int(bit(at(m, 1, len(m) == 3)))
     io.print_int(bit(at(m, 2, len(m) == 3)))
 }
 `

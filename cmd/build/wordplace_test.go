@@ -100,7 +100,7 @@ export fn main() {
     var m := map(16)
     loop i = 0 { i >= 4 -> (); else -> { m[name(i)] := i; again(i + 1) } }
     loop i = 4, bad = 0 {
-        i >= 20000 -> ignore(io.print_int(bad))
+        i >= 20000 -> io.print_int(bad)
         else -> {
             if len(m) < 16 { again(i + 1, if turn(m, i) { bad } else { bad + 1 }) } else { again(i + 1, bad + 1) }
         }

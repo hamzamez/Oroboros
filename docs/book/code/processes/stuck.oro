@@ -6,5 +6,5 @@ fn quiet() () receive Ping { receive { 'ping -> (); 'pong -> () } }
 
 export fn main() () receive Int {
     ignore(start(quiet()))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }

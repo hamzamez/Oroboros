@@ -22,8 +22,8 @@ func TestADivisionByAWordIsTheDoubleWords(t *testing.T) {
 		"        i < 3 -> {\n" +
 		"            a = 9223372036854775807 - i * 3074457345618258602\n" +
 		"            w = 4 + i * 3074457345618258601\n" +
-		"            ignore(io.print_int(q(a, w)))\n" +
-		"            ignore(io.print_int(qr(a, w)))\n" +
+		"            io.print_int(q(a, w))\n" +
+		"            io.print_int(qr(a, w))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

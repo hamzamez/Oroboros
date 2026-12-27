@@ -93,7 +93,7 @@ func ringProgram(seed int64, n int) (string, []string) {
 		fmt.Fprintf(&b, "            %s = %s\n", v, text)
 	}
 	for k := range ts {
-		fmt.Fprintf(&b, "            ignore(io.print_int(f%d(a, b, c)))\n", k)
+		fmt.Fprintf(&b, "            io.print_int(f%d(a, b, c))\n", k)
 	}
 	b.WriteString("            again(q + 1)\n        }\n    }\n}\n")
 	var want []string
@@ -143,7 +143,7 @@ func TestATermOfTheRingIsItsValue(t *testing.T) {
 		ir.PlantRingReadByAny = true
 		defer func() { ir.PlantRingReadByAny = false }()
 		out, err := buildAndRun(t, "use io\nfn f(a ∈ 0..2^63-1, b ∈ 1..2^40) (Int) { x = a * b; if x > 2^62 { x - x + 1 } else { 0 } }\n"+
-			"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(2^62 + q, q + 8))); again(q + 1) } } }\n", "go", "")
+			"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(f(2^62 + q, q + 8)); again(q + 1) } } }\n", "go", "")
 		if err == nil && strings.Join(strings.Fields(out), " ") == "1 1 1" {
 			t.Error("with a product read by a comparison in the ring, its answer is to be wrong")
 		}
@@ -155,8 +155,8 @@ func TestARemainderByAWordOfTheRun(t *testing.T) {
 	t.Parallel()
 	const src = "use io\nfn p(a ∈ 0..2^63-1, w ∈ 1..2^63-1) (Int) { (a * 3) % w }\nfn s(a ∈ -2^62..2^62, b ∈ -2^62..2^62, w ∈ 1..2^62) (Int) { (a * b) % w }\n" +
 		"fn g(n ∈ 0..9, k ∈ 1..9) (Int) { b = k * 10^40 + 7; b % ((n - k) * (n - k) + 3) }\nfn h(n ∈ 0..4) (Int) { b = 0 - n * 10^40 - 7; b % (n - 5) + b / (n - 5) }\n" +
-		"export fn main() () { loop q = 0 { q >= 4 -> (); else -> { ignore(io.print_int(p(2^63 - 1 - q, 2^62 + q))); ignore(io.print_int(s(0 - 2^62 + q, 2^61 + 7, 2^40 + q))); " +
-		"ignore(io.print_int(g(q + 3, q + 1))); ignore(io.print_int(h(q))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 4 -> (); else -> { io.print_int(p(2^63 - 1 - q, 2^62 + q)); io.print_int(s(0 - 2^62 + q, 2^61 + 7, 2^40 + q)); " +
+		"io.print_int(g(q + 3, q + 1)); io.print_int(h(q)); again(q + 1) } } }\n"
 	var want []string
 	b := func(n int64) *big.Int { return big.NewInt(n) }
 	mul := func(x, y *big.Int) *big.Int { return new(big.Int).Mul(x, y) }

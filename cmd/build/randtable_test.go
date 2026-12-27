@@ -85,7 +85,7 @@ func (g *tgen) stmts(ts []string, k int, deep bool) []string {
 		switch c := g.r.Intn(10); {
 		case c < 4: // a table that dies in its scope
 			u, r := g.name("u"), g.name("r")
-			out = append(out, fmt.Sprintf("%s = { %s = %s; if %s[%d] == %s[%d] { 1 } else { 2 } }; ignore(io.print_int(%s))", r, u, g.table(ts, true), u, g.r.Intn(tabN), u, g.r.Intn(tabN), r))
+			out = append(out, fmt.Sprintf("%s = { %s = %s; if %s[%d] == %s[%d] { 1 } else { 2 } }; io.print_int(%s)", r, u, g.table(ts, true), u, g.r.Intn(tabN), u, g.r.Intn(tabN), r))
 		case c < 5:
 			t := g.name("t")
 			out = append(out, t+" = "+g.table(ts, true))

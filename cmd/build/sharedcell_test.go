@@ -12,7 +12,7 @@ import (
 // first function's calls, so it is refused; without the read it runs. Before, the program printed 2 where Go's own prints 4.
 func TestTwoFunctionsOfOneCallShareACell(t *testing.T) {
 	planted.Beside(t)
-	const src = "use io\nuse go/strings\nuse go\nexport fn main() {\n    var seen := 0\n    strings.FieldsFuncSeq(\"a1b2c3d\", fn(r) { r == 48 + seen + 1 }, fn(w) { if seen < 9 { seen := seen + 1 } else { () }; true })\n    ignore(io.print_int(seen))\n}\n"
+	const src = "use io\nuse go/strings\nuse go\nexport fn main() {\n    var seen := 0\n    strings.FieldsFuncSeq(\"a1b2c3d\", fn(r) { r == 48 + seen + 1 }, fn(w) { if seen < 9 { seen := seen + 1 } else { () }; true })\n    io.print_int(seen)\n}\n"
 	if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "reads seen, which another function given to the same call writes") {
 		t.Errorf("%v; want it refused", err)
 	}

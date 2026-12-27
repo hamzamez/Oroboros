@@ -52,7 +52,7 @@ func TestAConversionChainStartsAtItsVariable(t *testing.T) {
 	const src = `use io
 fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () {
     m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }
-    ignore(io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 2 }))
+    io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 2 })
 }
 export fn run(q ∈ 0..2, k ∈ 0..1) () { f(2^63 - 1, q, k); f(2^63, q, k) }
 export fn main() () { run(2, 0); run(1, 1) }

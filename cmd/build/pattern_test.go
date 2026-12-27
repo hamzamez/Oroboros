@@ -301,7 +301,7 @@ export fn main() {
         i >= len(t) -> ()
         else -> {
             s = shape(t[i])
-            ignore(io.print_int(f(s) * 10000 + g(s) * 100 + fizz(t[i])))
+            io.print_int(f(s) * 10000 + g(s) * 100 + fizz(t[i]))
             again(i + 1)
         }
     }

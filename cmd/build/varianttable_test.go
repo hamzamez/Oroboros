@@ -23,20 +23,20 @@ func TestATableOfAVariantIsASet(t *testing.T) {
 		{"a part of a record", "fn f(r ∈ record { a ∈ Array(Step) }) (Int) { case r.a[0] { 'go(n) -> n; else -> 0 } }\n", "f(record { a : array { 'go(5) } })", "5"},
 	} {
 		for _, target := range []string{"go", "js"} {
-			got, err := runOn(t, steps+c.defs+"export fn main() { ignore(io.print_int("+c.main+")) }\n", target)
+			got, err := runOn(t, steps+c.defs+"export fn main() { io.print_int("+c.main+") }\n", target)
 			if err != nil || strings.TrimSpace(got) != c.want {
 				t.Errorf("%s on %s: %q, %v; want %s", c.what, target, got, err, c.want)
 			}
 		}
 	}
-	lent := steps + "fn turn(t ∈ Array(Step) inout) () { t[0] := 'back(%) }\nexport fn main() { var t := array { 'go(1), 'stay }; turn(t); case t[0] { 'back(n) -> ignore(io.print_int(n)); else -> () } }\n"
+	lent := steps + "fn turn(t ∈ Array(Step) inout) () { t[0] := 'back(%) }\nexport fn main() { var t := array { 'go(1), 'stay }; turn(t); case t[0] { 'back(n) -> io.print_int(n); else -> () } }\n"
 	if got, err := runOn(t, strings.Replace(lent, "%", "2", 1), "go"); err != nil || strings.TrimSpace(got) != "2" {
 		t.Errorf("lent: %q, %v", got, err)
 	}
 	refused := []struct{ what, src, want string }{
-		{"a payload outside its set", steps + walk + "export fn main() { ignore(io.print_int(run(array { 'go(12), 'stay }))) }\n", "run's parameter t is in Array(Step), and is given a value outside it"},
-		{"integers", steps + walk + "export fn main() { ignore(io.print_int(run(array { 1, 2 }))) }\n", "in entry 1 of a table: an integer literal is Int, but Step is required here"},
-		{"an answer outside it", steps + "fn made(n ∈ 0..20) (Array(Step)) { array { 'go(k) : k ∈ 0..n } }\nexport fn main() { ignore(io.print_int(len(made(15)))) }\n", "the body does not establish that its result is in Array(Step)"},
+		{"a payload outside its set", steps + walk + "export fn main() { io.print_int(run(array { 'go(12), 'stay })) }\n", "run's parameter t is in Array(Step), and is given a value outside it"},
+		{"integers", steps + walk + "export fn main() { io.print_int(run(array { 1, 2 })) }\n", "in entry 1 of a table: an integer literal is Int, but Step is required here"},
+		{"an answer outside it", steps + "fn made(n ∈ 0..20) (Array(Step)) { array { 'go(k) : k ∈ 0..n } }\nexport fn main() { io.print_int(len(made(15))) }\n", "the body does not establish that its result is in Array(Step)"},
 		{"written outside it", strings.Replace(lent, "%", "12", 1), "what it leaves in the buffer it is lent is in Array(Step)"},
 		{"an entry point's parameter", steps + "export fn f(t ∈ Array(Step)) (Int) { len(t) }\nexport fn main() { () }\n", "f's parameter t ∈ Array(Step) is a table of a variant, and f is an entry point"},
 		{"of bare tags", steps + "export fn f(t ∈ Array(Light)) (Int) { len(t) }\nexport fn main() { () }\n", "f's parameter t ∈ Array(Light) is a table of a variant, and f is an entry point"},
@@ -51,7 +51,7 @@ func TestATableOfAVariantIsASet(t *testing.T) {
 		return
 	}
 	core.PlantVariantTableNoSet = true
-	_, err := buildOnly(t, steps+walk+"export fn main() { ignore(io.print_int(run(array { 'go(3) }))) }\n", "go")
+	_, err := buildOnly(t, steps+walk+"export fn main() { io.print_int(run(array { 'go(3) })) }\n", "go")
 	core.PlantVariantTableNoSet = false
 	if err == nil {
 		t.Error("planted, no set read: accepted")

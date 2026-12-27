@@ -143,7 +143,7 @@ export fn main() {
     path = "` + path + `"
     case os.WriteFile(path, array { 104, 105, 10 }) { result.'err(k) -> io.print_line(kind_name(k)); result.'ok(_) -> io.print_line("w") }
     case os.ReadFile(path) { result.'err(k) -> io.print_line(kind_name(k)); result.'ok(src) -> io.print_line("r") }
-    case os.ReadFile(path) { result.'err(k) -> io.print_line(kind_name(k)); result.'ok(src) -> ignore(io.print(os.text_of(src))) }
+    case os.ReadFile(path) { result.'err(k) -> io.print_line(kind_name(k)); result.'ok(src) -> io.print(os.text_of(src)) }
     io.print_line(os.Getenv("ORO_KEEP_WITNESS_UNSET"))
     (buf, read) = os.ReadAt(path, 1, out set { t ∈ Array(0..255) : len(t) <= 4 })
     (n, r) = read

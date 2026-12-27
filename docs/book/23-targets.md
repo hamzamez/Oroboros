@@ -48,10 +48,10 @@ export fn main() {
 ```go
 import "fmt"
 
-func HostsMain() int {
+func HostsMain() {
     fmt.Println("hello")
     fmt.Println("42")
-    return 42
+    return
 }
 ```
 
@@ -60,7 +60,7 @@ func HostsMain() int {
 export function hostsMain() {
     console.log("hello");
     console.log("42");
-    return 42;
+    return;
 }
 ```
 
@@ -99,7 +99,7 @@ provides go io {
     use io
 …
     use go/fmt
-    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3). A line said answers nothing (ADR 0297).
+    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3). What is said answers nothing (ADR 0297).
     pub fn print_line(s ∈ String) () { fmt.Println(s); () }
 ```
 
@@ -122,14 +122,11 @@ imports it.
 provides js io {
     use io
 …
-    pub fn print_int(n ∈ Int) (Int) {
-        io.print_line(decimal(n))
-        n
-    }
+    pub fn print_int(n ∈ Int) () { io.print_line(decimal(n)) }
 }
 ```
 
-Print the integer's `decimal` text, chapter 7's rendering of any integer, and be that integer. `decimal`
+Print the integer's `decimal` text, chapter 7's rendering of any integer, and answer nothing. `decimal`
 is the target's in turn: on a value its facts keep in the word it is the host's own formatting,
 `strconv.Itoa` and `String`, and on a value above the word the host's big integer's. One name,
 `n ∈ Int`, prints every integer. The 42 above was known while compiling, so its text was too. A number
@@ -144,9 +141,9 @@ export fn show(n ∈ 0..1000) { io.print_int(n) }
 
 <!-- gen go docs/book/code/hosts/count-of.oro -->
 ```go
-func HostsShow(v0 int) int {
+func HostsShow(v0 int) {
     fmt.Println((strconv.Itoa(v0)))
-    return v0
+    return
 }
 ```
 
@@ -154,7 +151,7 @@ func HostsShow(v0 int) int {
 ```js
 export function hostsShow(v0) {
     console.log((String(v0)));
-    return v0;
+    return;
 }
 ```
 
@@ -1743,7 +1740,7 @@ export fn main() () {
     var total := 0
     go.go(fn() { total := total + 1 })
     go.go(fn() { total := total + 1 })
-    ignore(io.print_int(total))
+    io.print_int(total)
 }
 ```
 
@@ -1767,7 +1764,7 @@ export fn main() () {
     })
     loop {
         case go.receive(0..100)(c) {
-            'some(n) -> { ignore(io.print_int(n)); again() }
+            'some(n) -> { io.print_int(n); again() }
             'none    -> ()
         }
     }
@@ -2282,7 +2279,7 @@ fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
     case made {
         result.'err(_) -> io.print_line("no response")
         result.'ok(r) -> {
-            ignore(io.print_int(Response.status(r)))
+            io.print_int(Response.status(r))
             io.print_line(Response.statusText(r))
             io.print_line(if Response.ok(r) { "ok" } else { "not ok" })
         }
@@ -2312,7 +2309,7 @@ fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
     case made {
         result.'err(_) -> io.print_line("no response")
         result.'ok(r) -> {
-            ignore(io.print_int(Response.status(r)))
+            io.print_int(Response.status(r))
             io.print_line(Response.statusText(r))
             io.print_line(if Response.ok(r) { "ok" } else { "not ok" })
         }

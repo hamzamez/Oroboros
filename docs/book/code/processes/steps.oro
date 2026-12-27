@@ -20,7 +20,7 @@ export fn main() () receive ToMain {
     w = start(walker(self))
     watch(w, 'ended)
     send(w, 'walk(4))
-    receive { 'at(n) -> ignore(io.print_int(n)) }
+    receive { 'at(n) -> io.print_int(n) }
     send(w, 'walk(3))
     send(w, 'stop)
     receive { 'ended(_) -> io.print_line("stopped on its way") }

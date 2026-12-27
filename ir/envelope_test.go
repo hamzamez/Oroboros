@@ -25,7 +25,7 @@ func TestAnEnvelopePastTheProceduresIsNoFact(t *testing.T) {
 		"    }\n" +
 		"    last\n" +
 		"}\n" +
-		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f7(q * 2, q + 1))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(f7(q * 2, q + 1)); again(q + 1) } } }\n"
 	if _, err := compiledWith(t, "go", src); err != nil {
 		t.Fatalf("a square plus 3 as a divisor: %v", err)
 	}

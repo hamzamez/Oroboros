@@ -34,7 +34,7 @@ func TestAQuotientByAPowerPastTheShift(t *testing.T) {
 				for n := 0; n < 13; n++ {
 					e = append(e, fmt.Sprintf("(m %s 2^%d) * %d", op, j+n+1, 2*n+1))
 				}
-				prints = append(prints, "ignore(io.print_int("+strings.Join(e, " + ")+"))")
+				prints = append(prints, "io.print_int("+strings.Join(e, " + ")+")")
 				for a, at := range s.at {
 					total := new(big.Int)
 					for n := 0; n < 13; n++ {

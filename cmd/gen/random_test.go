@@ -86,7 +86,7 @@ func (g *rgen) e(d int) rval[int] {
 	switch g.r.Intn(k) {
 	case 11: // a value that prints, wherever one may stand
 		x, y := g.m(d+1), g.e(d+1)
-		return of("{ ignore(io.print_int("+x.text+")); "+y.text+" }", func(s *rstate) int {
+		return of("{ io.print_int("+x.text+"); "+y.text+" }", func(s *rstate) int {
 			s.out = append(s.out, strconv.Itoa(x.val(s)))
 			return y.val(s)
 		})
@@ -276,7 +276,7 @@ func (g *rgen) st(d int) rstmt {
 		return set("r := "+x.text, func(s *rstate) { s.r = x.val(s) })
 	case 6:
 		x := g.m(0)
-		return set("ignore(io.print_int("+x.text+"))", func(s *rstate) { s.out = append(s.out, strconv.Itoa(x.val(s))) })
+		return set("io.print_int("+x.text+")", func(s *rstate) { s.out = append(s.out, strconv.Itoa(x.val(s))) })
 	case 7:
 		if g.r.Intn(10) < 4 {
 			return set("o := 'none", func(s *rstate) { s.o = ropt{} })

@@ -2,7 +2,7 @@ use io
 
 fn second(a, b) { b }
 
-fn announce(n) { io.print_int(n) }
+fn announce(n) { io.print_int(n); n }
 
 export fn main() {
     io.print_line("start")

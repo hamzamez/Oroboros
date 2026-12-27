@@ -13,7 +13,7 @@ import (
 func TestASettledTestOfAPastValue(t *testing.T) {
 	planted.Beside(t)
 	src := func(f, ns, ms string) string {
-		return "use io\nfn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(" + f + ")) }\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+		return "use io\nfn f(n ∈ Int, m ∈ Int) () { io.print_int(" + f + ") }\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
 			"export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { " + ns + " }; m = case { " + ms + " }; f(mk(q, n), mk(q, m)); again(k + 1) } } }\nexport fn main() () { run(2) }\n"
 	}
 	wide := "k == 0 -> 2^64 - 1; k == 1 -> 2^63 - 1; k == 2 -> 0 - 2^70; else -> 0"
@@ -52,7 +52,7 @@ func TestASettledTestOfAPastValue(t *testing.T) {
 func TestAWordNamedAgainstADoubleWord(t *testing.T) {
 	planted.Beside(t)
 	const src = `use io
-fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if n == 2^100 { v = m / 7; if v >= m && v < 0 { m } else { n } } else { 1 })) }
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if n == 2^100 { v = m / 7; if v >= m && v < 0 { m } else { n } } else { 1 }) }
 fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { m = case { k == 0 -> 0 - 70; k == 1 -> 2^63; else -> 0 - 3 }; f(mk(q, if k == 3 { 7 } else { 2^100 }), mk(q, m)); again(k + 1) } } }
 export fn main() () { run(2) }
@@ -77,7 +77,7 @@ export fn main() () { run(2) }
 func TestAChoiceBetweenTwoWords(t *testing.T) {
 	planted.Beside(t)
 	const src = `use io
-fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m > -2^63 { m - 1 } else { n - 1 })) }
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if m > -2^63 { m - 1 } else { n - 1 }) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 1 -> (); else -> { n = case { k == 0 -> 2^64 - 1; k == 1 -> -8; else -> 0 }; m = case { k == 0 -> -2^63 - 1; k == 1 -> 2^63; else -> 0 }; f(n, m); again(k + 1) } } }
 export fn main() () { run(2) }
 `
@@ -102,7 +102,7 @@ export fn main() () { run(2) }
 func TestAQuotientsFactIsItsOwn(t *testing.T) {
 	planted.Beside(t)
 	const src = `use io
-fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 }) }
 export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }
 export fn main() () { run(2) }
 `

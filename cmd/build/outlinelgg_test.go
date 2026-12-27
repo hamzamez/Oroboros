@@ -26,7 +26,7 @@ fn digit(l ∈ 0..255, hex ∈ Bool) (0..32) {
 export fn main() () {
     s = alloc(array { digit(l, false) : l ∈ 0..255 })
     h = alloc(array { digit(l, true) : l ∈ 0..255 })
-    ignore(io.print_int(s[66] + s[51] * 100 + h[57] * 10000 + h[70] * 1000000))
+    io.print_int(s[66] + s[51] * 100 + h[57] * 10000 + h[70] * 1000000)
 }
 `
 	// B is 1 and 3 is 27 in the standard alphabet; 9 is 9 and F is 15 in the hex one

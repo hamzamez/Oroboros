@@ -42,7 +42,7 @@ func TestADLLIsAskedForWhatIsCalledInIt(t *testing.T) {
 		for p, text := range map[string]string{
 			"own/" + target + ".oro": "provides " + target + " own {\n    pub fn twice(n ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr call " + name + "(n) lib \"ownlib\" }\n" +
 				"    pub fn thrice(n ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr call Thrice(n) stdcall lib \"ownlib\" }\n}\n",
-			"p.oro": "use own\nuse io\nexport fn main() () { ignore(io.print_int(own.twice(4) + own.thrice(5))) }\n",
+			"p.oro": "use own\nuse io\nexport fn main() () { io.print_int(own.twice(4) + own.thrice(5)) }\n",
 		} {
 			if err := os.WriteFile(filepath.Join(dir, p), []byte(text), 0o644); err != nil {
 				t.Fatal(err)

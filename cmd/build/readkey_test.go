@@ -24,7 +24,7 @@ export fn main() () {
             e = at[i]
             big = if e < 0 { 0 - 2^200 } else { 2^e }
             io.print_line(name(m, big + 1) ++ name(m, 1 - big) ++ name(m, big * 4) ++ name(m, big))
-            ignore(io.print_int(both(n, big)))
+            io.print_int(both(n, big))
             again(i + 1)
         }
     }
@@ -51,8 +51,8 @@ func TestAMapLiteralsKeyIsItsValue(t *testing.T) {
 fn f(n ∈ 0..9, k ∈ -9..99) (Int) { m = map { n + 1 : 10, n : 20, -1 : 30, 50 : 40 }; case m[k] { 'some(v) -> v; 'none -> 0 } }
 export fn main() () {
     t = array { 3, 4, -1, 50, 5 }
-    loop i = 0 { i > 4 -> (); else -> { ignore(io.print_int(f(if t[0] == 3 { 3 } else { 4 }, t[i]))); again(i + 1) } }
-    loop n = 2 { n > 3 -> (); else -> { ignore(io.print_int(f(n, 3))); again(n + 1) } }
+    loop i = 0 { i > 4 -> (); else -> { io.print_int(f(if t[0] == 3 { 3 } else { 4 }, t[i])); again(i + 1) } }
+    loop n = 2 { n > 3 -> (); else -> { io.print_int(f(n, 3)); again(n + 1) } }
 }
 `
 	const want = "20 10 30 40 0 10 20"

@@ -44,7 +44,7 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		{"nothing between", one + "ignore(P.size(y))" + same, true},
 		{"another written", one + "ignore(P.put(y, 3))" + same, true},
 		{"another written in a loop", one + "loop i = 0 { i >= 9 -> (); else -> { ignore(P.put(y, i)); assert P.size(x) == a; again(i + 1) } }" + same, true},
-		{"a line printed", one + "ignore(io.print_int(3))" + same, true},
+		{"a line printed", one + "io.print_int(3)" + same, true},
 		{"itself written", one + "ignore(P.put(x, 3))" + same, false},
 		{"itself written in one arm", one + "if P.size(y) > 3 { ignore(P.put(x, 3)) } else { () }" + same, false},
 		{"another it was given with", one + "ignore(P.tie(y, x)); a = P.size(x); ignore(P.put(y, 3))" + same, false},
@@ -56,10 +56,10 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		{"another written by each entry", one + "t = array { { ignore(P.put(y, j)); assert P.size(x) == a; j } : j ∈ 0..4 }; ignore(t)" + same, true},
 		{"itself written by the entry before", one + "t = array { { assert P.size(x) == a; ignore(P.put(x, j)); j } : j ∈ 0..4 }; io.print_int(t[4]) }", false},
 		{"a view the entry before wrote", "export fn main() { x = P.of(array { 97, 98 }); v = P.view(x); " +
-			"if len(v) > 0 { t = array { { c = v[0]; ignore(P.put(x, j)); c } : j ∈ 0..4 }; ignore(io.print_int(t[4])) } else { () } }", false},
+			"if len(v) > 0 { t = array { { c = v[0]; ignore(P.put(x, j)); c } : j ∈ 0..4 }; io.print_int(t[4]) } else { () } }", false},
 		{"a fresh cell: a host keeps a table, and a call fills a cell others may then reach", "use go\nuse go/bytes\nuse go/errors\nuse go/encoding/gob\nuse go/encoding/gob/Encoder\nuse go/encoding/gob/Decoder\n" +
 			"export fn main() { b = bytes.NewBufferString(\"\"); w = gob.NewEncoder(b); ignore(Encoder.Encode(w, go.ints(array { 5, 300 }))); r = gob.NewDecoder(b); " +
-			"(z, e) = Decoder.Decode(r, out go.Bytes); ignore(e); ignore(z); ignore(io.print_int(1)) }", true},
+			"(z, e) = Decoder.Decode(r, out go.Bytes); ignore(e); ignore(z); io.print_int(1) }", true},
 		{"a window: kept by a pure call, and a line printed after", "use go/fmt\nuse go/crypto/x509/pkix\nuse go/reflect\nuse go/reflect/StructField\nuse go/reflect/StructTag\nuse go/reflect/Type\nfn told(f) {\n    kept = StructTag.Lookup(StructField.Tag(f), \"asn1\")\n    case kept { 'some(v) -> ignore(fmt.Println(\"asn1\", v)); 'none -> () }\n}\nfn fields(t) {\n    if Type.Kind(t) != reflect.Struct { () } else {\n        all = reflect.VisibleFields(t)\n        loop i = 0 { i < len(all) -> { told(Type.FieldByIndex(t, StructField.Index(all[i]))); again(i + 1) }; else -> () }\n    }\n}\nexport fn main() { fields(reflect.TypeFor(pkix.Extension)()) }", true},
 	}
 	ask := func(body string) error {

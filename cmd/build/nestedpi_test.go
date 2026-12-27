@@ -24,7 +24,7 @@ export fn main() () { run(2) }
 		{"once", "if m >= 0 - 2^63 && m < 10 { if m >= 0 - 2^63 - 1 && m < 0 - 1 { 1 } else { m } } else { 0 }", "0 9 1 0 0 1"},
 		{"twice", "if m >= 0 - 2^63 && m < 10 { if m < 0 - 1 { if m < 0 - 8 { m + 1 } else { m } } else { m } } else { 0 }", "0 9 -9223372036854775807 0 0 -7"},
 	}
-	src := func(f string) string { return "use io\nfn f(m ∈ Int) () { ignore(io.print_int(" + f + ")) }" + rest }
+	src := func(f string) string { return "use io\nfn f(m ∈ Int) () { io.print_int(" + f + ") }" + rest }
 	for _, c := range cases {
 		for _, target := range []string{"windows", "go"} {
 			if got, err := runOn(t, src(c.f), target); err != nil || got != c.want {

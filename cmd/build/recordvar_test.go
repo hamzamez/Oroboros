@@ -9,13 +9,14 @@ import (
 func TestAStoredRecordKeepsItsVariables(t *testing.T) {
 	t.Parallel()
 	const src = `use io
-fn k(a) { x = io.print_int(a + 1); a * 100 + x }
+fn say(n) { io.print_int(n); n }
+fn k(a) { x = say(a + 1); a * 100 + x }
 export fn main() {
     var ps := array { record { p : 1, q : 2 }, record { p : 3, q : 4 } }
-    x = io.print_int(7)
+    x = say(7)
     n = k(x)
     ps[1] := record { p : n, q : 5 }
-    ignore(io.print_int(ps[1].p))
+    io.print_int(ps[1].p)
 }
 `
 	for _, target := range []string{"go", "browser", "java", "windows"} {

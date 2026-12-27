@@ -13,8 +13,8 @@ import (
 func TestAStatementThatWritesIsAJoin(t *testing.T) {
 	t.Parallel()
 	shapes := []struct{ name, stmt string }{
-		{"a cell, then an effect", "if n > %d { k := k + 1; ignore(io.print_int(k)) } else { () }"},
-		{"a buffer, then an effect", "if n > %d { b[1] := n; ignore(io.print_int(n)) } else { () }"},
+		{"a cell, then an effect", "if n > %d { k := k + 1; io.print_int(k) } else { () }"},
+		{"a buffer, then an effect", "if n > %d { b[1] := n; io.print_int(n) } else { () }"},
 		{"a cell and a buffer", "if n > %d { k := k + 1; b[1] := k } else { () }"},
 		{"a record and a cell", "if n > %d { r.x := n; k := k + 1 } else { r.y := k }"},
 		{"a record whole, and a cell", "if n > %d { r := record { x : k, y : n }; k := n } else { r.y := 3 }"},

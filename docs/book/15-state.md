@@ -405,10 +405,10 @@ written. Here is everything that is left of the program above:
 
 <!-- gen go docs/book/code/state/closure.oro -->
 ```go
-func StateMain() int {
+func StateMain() {
     fmt.Println("1")
     fmt.Println("3")
-    return 3
+    return
 }
 ```
 
@@ -694,7 +694,7 @@ export fn main() {
 ```go
 var oroStatetbl18f098605a65f40e___byte = []byte{0, 1, 4, 9, 16, 25, 36, 49, 64, 81}
 …
-    v17 := int(v2[(len(v10) % 10)])
+    fmt.Println((strconv.Itoa(int(v2[(len(v10) % 10)]))))
 ```
 
 No `make`, no loop and no store are left. The ten stores were done by the compiler, and the

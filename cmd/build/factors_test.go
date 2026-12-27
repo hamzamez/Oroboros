@@ -14,7 +14,7 @@ func TestAProductStandsWhereARecordDoes(t *testing.T) {
 	on := []string{"go", "windows"}
 	const head = "use os\nuse io\n"
 	main := func(e string) string {
-		return "export fn main() () { k = len(os.Args()) % 2; ignore(io.print_int(" + e + ")) }\n"
+		return "export fn main() () { k = len(os.Args()) % 2; io.print_int(" + e + ") }\n"
 	}
 	cases := []struct{ what, src, want string }{
 		{"at a parameter, one in another", head + "fn g(m ∈ ((0..9, 0..9), 0..9)) (Int) { (q, n) = m; (a, b) = q; a * 100 + b * 10 + n }\n" + main("g(((k, 7), 3))"), "173"},
@@ -24,7 +24,7 @@ func TestAProductStandsWhereARecordDoes(t *testing.T) {
 			main("{ var m := map(4); m[k] := (k, 6); g(m, 1) * 10 + g(m, 2) }"), "167"},
 		{"a table's entries, answered", head + "fn made(n ∈ 0..1) (Array(((0..9, 0..5), 0..9))) { array { ((i, i + n), i * i) : i ∈ 0..3 } }\n" + main("{ t = made(k); (q, s) = t[2]; (a, b) = q; a * 100 + b * 10 + s }"), "234"},
 		{"a message", head + "set Reply = 'said((0..9, 0..9), 0..9) ∪ 'no\nset To = 'ask((0..8, 0..9), Address(Reply)) ∪ 'stop\nfn w() () receive To { receive { 'ask(q, back) -> { (a, b) = q; send(back, 'said((a + 1, b), 5)) }; 'stop -> () } }\n" +
-			"export fn main() () receive Reply {\n    k = len(os.Args()) % 2\n    send(start(w()), 'ask((k, 8), self))\n    receive { 'said(q, n) -> { (a, b) = q; ignore(io.print_int(a * 100 + b * 10 + n)) }; 'no -> () }\n}\n", "285"},
+			"export fn main() () receive Reply {\n    k = len(os.Args()) % 2\n    send(start(w()), 'ask((k, 8), self))\n    receive { 'said(q, n) -> { (a, b) = q; io.print_int(a * 100 + b * 10 + n) }; 'no -> () }\n}\n", "285"},
 		{"each part owed its set", head + "fn g(m ∈ ((Int, 0..9), Int)) (Int) { 1 }\n" + main("g(((1, 10 + k), 3))"), "!0..9"},
 		{"each part answered owed its", head + "fn g(n ∈ 0..9) (((0..9, 0..5), Int)) { ((n, n), n) }\n" + main("{ (q, n) = g(k); n }"), "!does not establish"},
 	}

@@ -20,7 +20,7 @@ func TestAClaimFoldsItsNumerals(t *testing.T) {
 	loop := func(inv string) string {
 		return "use io\nfn f(n ∈ 0..1000) (Int) {\n    loop i = 0, a = 1000.000\n        invariant " + inv + "\n    {\n        i >= n -> round(Int, a)\n" +
 			"        else -> again(i + 1, round(D(3, 0..10^4), a - 0.0056, 'down))\n    }\n}\n" +
-			"export fn main() () { loop q = 0 { q > 2 -> (); else -> { ignore(io.print_int(f(q * 500))); again(q + 1) } } }\n"
+			"export fn main() () { loop q = 0 { q > 2 -> (); else -> { io.print_int(f(q * 500)); again(q + 1) } } }\n"
 	}
 	src := loop("1000 - i * 0.02 <= a && a <= 1000")
 	for _, target := range []string{"go", "windows"} {
@@ -37,7 +37,7 @@ func TestAClaimFoldsItsNumerals(t *testing.T) {
 		}
 	}
 	// a sum and an order of numerals the prover's grid has too (ir/dgrid.go); a product of two is folded or is nothing
-	product := "use io\nexport fn main() () { x = round(F64, 0.75); assert x <= 0.5 * 1.5; ignore(io.print_int(1)) }\n"
+	product := "use io\nexport fn main() () { x = round(F64, 0.75); assert x <= 0.5 * 1.5; io.print_int(1) }\n"
 	if got, err := runOnMayFail(t, product, "go"); err != nil || strings.TrimSpace(got) != "1" {
 		t.Errorf("a product of numerals: %q (%v)", got, err)
 	}

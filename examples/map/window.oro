@@ -30,7 +30,7 @@ fn most_distinct(a ∈ Array(0..999), k ∈ 1..64) (Int) {
 
 export fn main() {
     a = array { (i * i + 7 * (i / 5)) mod 97 : i ∈ 0..1999 }
-    ignore(io.print_int(most_distinct(a, 1)))
-    ignore(io.print_int(most_distinct(a, 10)))
+    io.print_int(most_distinct(a, 1))
+    io.print_int(most_distinct(a, 10))
     io.print_int(most_distinct(a, 64))
 }

@@ -15,7 +15,7 @@ func TestAProgramWhoseStepMayNotEndIsRefused(t *testing.T) {
 	src := func(loop string) string {
 		return "use io\nset Job = 'spin(0..100) ∪ 'stop\nfn spin(k ∈ 0..100) (Int) { " + loop + " }\nfn worker(to ∈ Address(Int)) () receive Job {\n    loop {\n        receive {\n" +
 			"            'spin(k) -> { send(to, spin(k)); again() }\n            'stop -> ()\n        }\n    }\n}\n" +
-			"export fn main() () receive Int { w = start(worker(self)); send(w, 'spin(4)); receive { n -> ignore(io.print_int(n)) } }\n"
+			"export fn main() () receive Int { w = start(worker(self)); send(w, 'spin(4)); receive { n -> io.print_int(n) } }\n"
 	}
 	const never, ends = "loop i = k { i == 50 -> i; else -> again(i + 2) }", "loop i = k { i >= 50 -> i; else -> again(i + 2) }"
 	if _, err := genGo(t, src(ends)); err != nil {

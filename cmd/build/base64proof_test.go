@@ -247,8 +247,8 @@ func TestTheLibrarysBase64IsTheRFCs(t *testing.T) {
 // done, and nothing was said. A cell for one call stands beside them.
 func TestAProgramsOutIsItsOwn(t *testing.T) {
 	planted.Beside(t)
-	const src = "use io\n\nfn out(b) { ignore(io.print_int(b)); 0 }\n\n" +
-		"export fn main() {\n    ignore(out(7))\n    { out = fn(x) { x * 2 }; ignore(io.print_int(out(21))) }\n}\n"
+	const src = "use io\n\nfn out(b) { io.print_int(b); 0 }\n\n" +
+		"export fn main() {\n    ignore(out(7))\n    { out = fn(x) { x * 2 }; io.print_int(out(21)) }\n}\n"
 	for _, tg := range []string{"go", "js", "windows"} {
 		if got, err := runOn(t, src, tg); err != nil || got != "7 42" {
 			t.Errorf("%s: want 7 42, got %q, %v", tg, got, err)

@@ -27,7 +27,7 @@ fn g(n ∈ 0..12, k ∈ 1..9) (Int) {
     }
     last + p[3] - 7 * p[7]
 }
-export fn main() () { ignore(io.print_int(g(0, 3))); ignore(io.print_int(g(2, 9))); ignore(io.print_int(g(5, 2) mod 1000000)) }
+export fn main() () { io.print_int(g(0, 3)); io.print_int(g(2, 9)); io.print_int(g(5, 2) mod 1000000) }
 `
 	path := filepath.Join(t.TempDir(), "p.oro")
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {

@@ -64,7 +64,7 @@ export fn main() () {
     var b := array { 0, 0 }
     ignore(start(work(b)))
     ignore(start(work(b)))
-    ignore(io.print_int(b[0]))
+    io.print_int(b[0])
 }
 ```
 
@@ -91,7 +91,7 @@ use io
 
 fn wait() (Int) { receive { n -> n } }
 
-export fn main() () { ignore(io.print_int(wait())) }
+export fn main() () { io.print_int(wait()) }
 ```
 
 <!-- gen go docs/book/code/processes/no-receive.oro -->
@@ -122,7 +122,7 @@ export fn main() () receive Int {
     send(c, 'add(3))
     send(c, 'add(4))
     send(c, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -274,7 +274,7 @@ export fn main() () receive Int {
     c = start(count())
     send(c, 'add(3))
     send(c, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -486,7 +486,7 @@ fn worker(to ∈ Address(Int)) () receive Job {
 export fn main() () receive Int {
     w = start(worker(self))
     send(w, 'divide(4))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
     send(w, 'divide(0))
     send(w, 'divide(5))
     io.print_line("main goes on")
@@ -535,7 +535,7 @@ fn report(w ∈ Address(Job)) () receive ToMain {
     watch(w, 'ended)
     loop {
         receive {
-            'is(n)            -> { ignore(io.print_int(n)); again() }
+            'is(n)            -> { io.print_int(n); again() }
             'ended('crashed)  -> io.print_line("the worker crashed")
             'ended('finished) -> io.print_line("the worker finished")
         }
@@ -593,7 +593,7 @@ fn quiet() () receive Ping { receive { 'ping -> (); 'pong -> () } }
 
 export fn main() () receive Int {
     ignore(start(quiet()))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -1111,7 +1111,7 @@ export fn main() () receive Msg {
     ignore(time.AfterFunc(60000000, fn() { send(me, 'closed) }))
     loop {
         receive {
-            'rang(n) -> { ignore(io.print_int(n)); again() }
+            'rang(n) -> { io.print_int(n); again() }
             'closed  -> io.print_line("closed")
         }
     }
@@ -1151,7 +1151,7 @@ export fn main() () receive Msg {
         else -> { go.go(fn() { send(me, 'square(k * k)) }); again(k + 1) }
     }
     loop sum = 0, n = 0 {
-        n >= 3 -> ignore(io.print_int(sum))
+        n >= 3 -> io.print_int(sum)
         else -> receive { 'square(s) -> again(sum + s, n + 1) }
     }
 }
@@ -1298,7 +1298,7 @@ export fn main() () receive 0..100 {
     send(m, 'score(85))
     send(m, 'score(91))
     send(m, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -1337,7 +1337,7 @@ export fn main() () receive 0..100 {
     send(m, 'score(85))
     send(m, 'score(91))
     send(m, 'ask(self))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -1395,7 +1395,7 @@ fn walker(to ∈ Address(Int)) () receive ToWalker {
 export fn main() () receive Int {
     w = start(walker(self))
     send(w, 'walk(4))
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -1439,8 +1439,8 @@ export fn main() () receive Int {
     w = start(walker(self))
     send(w, 'walk(4))
     send(w, 'walk(3))
-    receive { n -> ignore(io.print_int(n)) }
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
+    receive { n -> io.print_int(n) }
 }
 ```
 
@@ -1485,7 +1485,7 @@ export fn main() () receive ToMain {
     w = start(walker(self))
     watch(w, 'ended)
     send(w, 'walk(4))
-    receive { 'at(n) -> ignore(io.print_int(n)) }
+    receive { 'at(n) -> io.print_int(n) }
     send(w, 'walk(3))
     send(w, 'stop)
     receive { 'ended(_) -> io.print_line("stopped on its way") }
@@ -1551,7 +1551,7 @@ export fn main() () receive ToMain {
     send(first, 'end)
     loop {
         receive {
-            'prime(p) -> { ignore(io.print_int(p)); again() }
+            'prime(p) -> { io.print_int(p); again() }
             'done     -> ()
         }
     }
@@ -1740,7 +1740,7 @@ export fn main() () receive Int {
     to_q = start(q())
     send(to_p, 1)
     send(to_q, to_p)
-    loop k = 0 { k >= 2 -> (); else -> { receive { n -> ignore(io.print_int(n)) }; again(k + 1) } }
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> io.print_int(n) }; again(k + 1) } }
 }
 ```
 
@@ -1865,7 +1865,7 @@ export fn main() () receive Int {
         k >= 2 -> s
         else -> { n = receive { n -> n }; again(k + 1, s + n) }
     }
-    ignore(io.print_int(sum))
+    io.print_int(sum)
 }
 ```
 

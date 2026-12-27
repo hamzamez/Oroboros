@@ -68,7 +68,7 @@ func TestADigitOfALongDivisionIsADigit(t *testing.T) {
 func TestALibrarysFactsGoWithItsCopy(t *testing.T) {
 	planted.Beside(t)
 	const src = "use io\nfn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b = 10^40 { i >= n -> b; else -> again(i + 1, b / k) } }\n" +
-		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(q, q + 1))); again(q + 1) } } }"
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(f(q, q + 1)); again(q + 1) } } }"
 	if _, err := genWin(t, src); err != nil {
 		t.Fatal(err)
 	}

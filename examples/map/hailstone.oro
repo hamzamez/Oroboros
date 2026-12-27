@@ -36,8 +36,8 @@ export fn main() () {
         }
         m
     }
-    ignore(io.print_int(steps(m, 27)))            // 111, the famous long one
-    ignore(io.print_int(steps(m, 2^100 + 1)))
-    ignore(io.print_int(steps(m, 3^200)))
-    ignore(io.print_int(steps(m, 2^64 - 1)))
+    io.print_int(steps(m, 27))            // 111, the famous long one
+    io.print_int(steps(m, 2^100 + 1))
+    io.print_int(steps(m, 3^200))
+    io.print_int(steps(m, 2^64 - 1))
 }

@@ -18,6 +18,6 @@ export fn main() () receive Int {
     w = start(walker(self))
     send(w, 'walk(4))
     send(w, 'walk(3))
-    receive { n -> ignore(io.print_int(n)) }
-    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> io.print_int(n) }
+    receive { n -> io.print_int(n) }
 }

@@ -211,7 +211,7 @@ fn run() {
             result.'ok(src) ->
                 if len(src) >= cap_in {
                     io.print_line("tally: file is larger than this tool accepts")
-                } else { ignore(io.print(tally(av[1], os.text_of(src)))) }
+                } else { io.print(tally(av[1], os.text_of(src))) }
             result.'err(k) -> io.print_line("tally: cannot read that file")
         }
     }

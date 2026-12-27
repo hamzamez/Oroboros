@@ -50,7 +50,7 @@ export fn main() {
 	// a small constant held as its numeral, read by the last pass as a word: windows32's digits are below 2^32, and nothing says these are
 	ir.PlantSmallNumeralAWord = true
 	_, err = runOn(t, "use io\nuse os\nexport fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * 3) }; y = x + 7; if y > 5 { 1 } else { 2 } }\n"+
-		"export fn main() () { n = len(os.Args()); ignore(io.print_int(f(if n < 1 { 1 } else { if n > 300 { 300 } else { n } }))) }\n", "windows32")
+		"export fn main() () { n = len(os.Args()); io.print_int(f(if n < 1 { 1 } else { if n > 300 { 300 } else { n } })) }\n", "windows32")
 	ir.PlantSmallNumeralAWord = false
 	if err == nil || !strings.Contains(err.Error(), "its elements are only known to lie in") {
 		t.Errorf("planted: a small numeral read as a word: %v", err)

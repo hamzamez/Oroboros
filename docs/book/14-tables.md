@@ -1764,10 +1764,10 @@ export fn main() {
 <!-- gen go docs/book/code/tables/squares.oro -->
 ```go
 …
-func TablesMain() int {
+func TablesMain() {
     fmt.Println("49")
     fmt.Println("285")
-    return 285
+    return
 }
 ```
 
@@ -2017,7 +2017,7 @@ fn show(p ∈ Array((String, Int))) {
         else -> {
             (name, moons) = p[i]
             io.print_line(name)
-            ignore(io.print_int(moons))
+            io.print_int(moons)
             again(i + 1)
         }
     }

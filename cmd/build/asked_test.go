@@ -30,7 +30,7 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 			set, body := planted.Asked(r, "50") // within JavaScript's word: a value with no bound may not pass a set declared above it there (ADR 0152 item 2)
 			fmt.Fprintf(&fs, "fn f%d(a ∈ %s, b ∈ 0..2^50, m ∈ 0..6) (0..2^41) { %s }\n", k, set, body)
 			of := map[string]string{"0..2^50": "a", "-2^50..2^50": "0 - a", "0..1000": "a mod 1001"}[set]
-			fmt.Fprintf(&calls, "ignore(io.print_int(f%d(%s, b, q))); ", k, of)
+			fmt.Fprintf(&calls, "io.print_int(f%d(%s, b, q)); ", k, of)
 		}
 		return "use io\n" + fs.String() + "export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; " + calls.String() + "again(q + 1) } } }\n"
 	}
@@ -64,7 +64,7 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 	}
 	// what is read back of two words by their low digits (ir/expanddouble.go): the ring's operations alone, as before, and Go refuses this one
 	const or = "use io\nfn f(a ∈ 0..2^50, b ∈ 0..2^50) (0..2^32-1) { x = loop s = a * b, i = 0 { i >= 3 -> s; else -> again(a * a - i, i + 1) }; ((x >> 70) mod 2^20) + ((x | a) mod 2^30) }\n" +
-		"export fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(2^49 + q, 2^48 + 3 * q))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 2 -> (); else -> { io.print_int(f(2^49 + q, 2^48 + 3 * q)); again(q + 1) } } }\n"
 	want, err := runOnMayFail(t, or, "js")
 	if got, err2 := runOnMayFail(t, or, "go"); err != nil || err2 != nil || got != want {
 		t.Errorf("a bit operation of two words: %q %v, want %q %v", got, err2, want, err)
@@ -77,10 +77,10 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 	}
 	// and two wrong answers JavaScript gave, an integer past its word rounded before its low bits were taken: one held exactly, read by an operation modulo 2^32, and a pair of digits put back into a word
 	const low = "use io\nfn g(a ∈ 0..2^50, b ∈ 0..2^50) (0..2^32-1) { x = 12345 + b; (b * ((x * b) mod 2^64)) mod 2^32 }\n" +
-		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(g(q, 2^50 - 1 - q * 225179981368524))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(g(q, 2^50 - 1 - q * 225179981368524)); again(q + 1) } } }\n"
 	// nor is what was proven of an integer said of its residue: b | 2^40 is no 32 bits' at least 2^40, and the live value was taken for dead
 	const said = "use io\nfn h(a ∈ -2^50..2^50, b ∈ 0..2^50, m ∈ 0..6) (Int) { x = if ((a ⊕ 255) mod 4) < 2 { (a * a) >> 2 } else { 1103515245 * a + (b | (2^40 + 1)) }; y = loop s = a << 17, i = 0 { i >= m -> s; else -> again(s * b, i + 1) }; (x & 4095) + (y >> 40) mod 2 }\n" +
-		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(h(0 - q * 281474976710655, 2^50 - 1 - q * 225179981368524, q))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(h(0 - q * 281474976710655, 2^50 - 1 - q * 225179981368524, q)); again(q + 1) } } }\n"
 	for _, c := range []struct {
 		src   string
 		plant *bool
@@ -105,7 +105,7 @@ func TestAnErasedAscriptionKeepsItsRange(t *testing.T) {
 	planted.Beside(t)
 	src := "use io\nfn f6(a ∈ 0..2^50, b ∈ 0..2^50, m ∈ 0..6) (0..2^41) { x2 = loop s = 0, i = 0 { i >= m -> s; else -> again((b ⊕ i) mod 2^70, i + 1) }; " +
 		"x4 = loop s = (x2 << 17), i = 0 { i >= m -> s; else -> again((a * s) & (a * i), i + 1) }; (x4 >> 8) mod 2^16 }\n" +
-		"export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; ignore(io.print_int(f6(a, b, q))); again(q + 1) } } }\n"
+		"export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; io.print_int(f6(a, b, q)); again(q + 1) } } }\n"
 	want, err := runOnMayFail(t, src, "go")
 	if err != nil {
 		t.Fatal(err)

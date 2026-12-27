@@ -27,9 +27,9 @@ export fn main() {
         at := n
         (len(p), result.'ok(()))
     } }, "%d-%d", 12, 345))
-    ignore(io.print_int(at))
-    ignore(io.print_int(b[2]))
-    ignore(io.print_int(b[5]))
+    io.print_int(at)
+    io.print_int(b[2])
+    io.print_int(b[5])
 }
 `, "6 45 53"},
 		{"a Writer the host keeps: it is asked at the flush", `use io
@@ -43,8 +43,8 @@ export fn main() {
     ignore(buffered.WriteString(w, "seven b"))
     a = n
     ignore(buffered.Flush(w))
-    ignore(io.print_int(a))
-    ignore(io.print_int(n))
+    io.print_int(a)
+    io.print_int(n)
 }
 `, "0 7"},
 		{"a Reader, which writes what it is lent", `use go/io
@@ -75,7 +75,7 @@ export fn main() {
         Less : fn(i, j) { age[i] < age[j] },
         Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
     }))
-    ignore(io.print_int(age[0])); ignore(io.print_int(age[3]))
+    io.print_int(age[0]); io.print_int(age[3])
 }
 `, "17 42"},
 		{"over two, kept in step, and asked again after", `use io
@@ -89,8 +89,8 @@ export fn main() {
         Less : fn(i, j) { age[i] < age[j] },
         Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t; w = who[i]; who[i] := who[j]; who[j] := w }
     }))
-    if sort.IsSorted(record { Len : fn() { len(age) }, Less : fn(i, j) { age[i] < age[j] }, Swap : fn(i, j) { } }) { ignore(io.print_int(100)) } else { () }
-    loop i = 0 { i < 4 -> { ignore(io.print_int(who[i])); again(i + 1) }; else -> () }
+    if sort.IsSorted(record { Len : fn() { len(age) }, Less : fn(i, j) { age[i] < age[j] }, Swap : fn(i, j) { } }) { io.print_int(100) } else { () }
+    loop i = 0 { i < 4 -> { io.print_int(who[i]); again(i + 1) }; else -> () }
 }
 `, "100 2 3 0 1"},
 		{"heap's five, over a table and a cell", `use go
@@ -111,7 +111,7 @@ export fn main() {
     }
     loop i = 0 { i < len(given) -> { heap.Push(small, go.value(given[i])); again(i + 1) }; else -> () }
     loop k = 0 {
-        k < 6 && n >= 1 -> { case go.as(go.Value, Int)(heap.Pop(small)) { 'some(v) -> ignore(io.print_int(v)); 'none -> () }; again(k + 1) }
+        k < 6 && n >= 1 -> { case go.as(go.Value, Int)(heap.Pop(small)) { 'some(v) -> io.print_int(v); 'none -> () }; again(k + 1) }
         else -> ()
     }
 }
@@ -126,7 +126,7 @@ export fn main() {
     var bytes := 0
     report(os.Stdout(), 3)
     report(record { Write : fn(p) { bytes := len(p); (len(p), result.'ok(())) } }, 4)
-    ignore(io.print_int(bytes))
+    io.print_int(bytes)
 }
 `, "3|2"},
 	} {
@@ -174,7 +174,7 @@ export fn main() {
     var m := 0
     r = ring.New(3)
     ignore(Ring.Do(r, fn(x) { if n == 0 { n := 1 } else { m := 5 } }))
-    ignore(io.print_int(n)); io.print_int(m)
+    io.print_int(n); io.print_int(m)
 }
 `,
 	"js": `use io
@@ -184,7 +184,7 @@ export fn main() {
     var n := 0
     var m := 0
     ignore(Array.forEach(t, fn(x) { if n == 0 { n := 1 } else { m := 5 } }))
-    ignore(io.print_int(n)); ignore(io.print_int(m))
+    io.print_int(n); io.print_int(m)
 }
 `,
 }

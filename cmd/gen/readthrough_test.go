@@ -26,7 +26,7 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 		"        i < n -> {\n" +
 		"            a = 9223372036854775807 - i * 4611686018427387904\n" +
 		"            b = -9223372036854775807 + i * 9223372036854775807\n" +
-		"            ignore(io.print_int(g(a, b)))\n" +
+		"            io.print_int(g(a, b))\n" +
 		"            again(i + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +

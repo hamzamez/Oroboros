@@ -112,7 +112,7 @@ export fn main() {
     q = made(n)
     var s := 0
     loop k = 0 { k > 1 -> (); else -> { var w := q; if len(w) > 0 { w[0] := (of(w) + k) % 9; s := s % 50 + w[0] } else { () }; again(k + 1) } }
-    ignore(io.print_int(of(y) * 10000000 + of(u) * 1000000 + of(p.t) * 100000 + of(v) * 10000 + a * 1000 + b * 100 + s))
+    io.print_int(of(y) * 10000000 + of(u) * 1000000 + of(p.t) * 100000 + of(v) * 10000 + a * 1000 + b * 100 + s)
 }
 `
 

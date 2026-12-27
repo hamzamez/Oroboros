@@ -316,7 +316,9 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		return u
 	}
 	most := new(big.Int) // the greatest addend of any continue
+	stepping := false    // whether a factor's bound is another at each edge
 	for _, f := range fs {
+		stepping = stepping || f.par >= 0
 		if f.add.Cmp(most) > 0 {
 			most = f.add
 		}
@@ -341,6 +343,12 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		}
 		prod = new(big.Int).Add(prod, new(big.Int).Mul(most, best))
 		prod.Mul(prod, new(big.Int).Exp(u, best, nil))
+	} else if u := bound(0); u != nil && !stepping && !PlantLastProductIsTheLargest {
+		at, ok := afterEdges(prod, u, most, best.Int64())
+		if !ok {
+			return out.norm()
+		}
+		prod = at
 	} else {
 		for i := int64(0); i < best.Int64(); i++ {
 			u := bound(i)
@@ -361,6 +369,37 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		out.hi, out.phi = v, false
 	}
 	return out.norm()
+}
+
+// PlantAddendOfTheLastEdge counts the addend of the last edge alone (TestAProductAlongALoopIsItsClosedForm).
+var PlantAddendOfTheLastEdge bool
+
+// afterEdges is the greatest of M₀ … M_B, M₀ = z and M_{i+1} = max(M_i, M_i·u + g), of one factor u and one addend g, all in ℕ: where u ≥ 1 it is the last, z·u^B + g·(u^B − 1)/(u − 1), and where u = 0 the greater of
+// z and g. It is log B squarings, where the edges are B products of a number that grows at each: a hash of 65,536 bytes was a fifth of its program's compile (nearfirst-2026-12-27). False where it has endCap bits or more.
+func afterEdges(z, u, g *big.Int, b int64) (*big.Int, bool) {
+	one := big.NewInt(1)
+	out := new(big.Int)
+	switch {
+	case b <= 0 || z.Sign() == 0 && g.Sign() == 0:
+		out.Set(z)
+	case u.Sign() == 0:
+		if out.Set(z); g.Cmp(z) > 0 {
+			out.Set(g)
+		}
+	case u.Cmp(one) == 0:
+		out.Add(z, out.Mul(g, big.NewInt(b)))
+	default:
+		if least := new(big.Int).Mul(big.NewInt(int64(u.BitLen()-1)), big.NewInt(b-1)); least.Cmp(big.NewInt(endCap)) >= 0 { // u^(B−1) ≤ M_B has more
+			return nil, false
+		}
+		pow := new(big.Int).Exp(u, big.NewInt(b), nil)
+		sum := new(big.Int).Sub(pow, one)
+		if sum.Mul(sum.Quo(sum, new(big.Int).Sub(u, one)), g); PlantAddendOfTheLastEdge {
+			sum = g
+		}
+		out.Add(out.Mul(z, pow), sum)
+	}
+	return out, out.BitLen() < endCap
 }
 
 // horner reads a value as p · f + rest, off its linear form, so that where the sum's

@@ -67,7 +67,12 @@ type Under struct {
 }
 
 // Tells reports a call that says what it gives or takes: the host's, by its declaration, and a body's of the program, by its header or by what was found of it (eval/bodies.go).
-func (p Prim) Tells() bool { return p.HostCall() || p.Program && len(p.New)+len(p.Takes) > 0 }
+func (p Prim) Tells() bool {
+	return p.HostCall() || p.Program && len(p.New)+len(p.Takes) > 0 && !PlantBodyUnheard
+}
+
+// PlantBodyUnheard asks nothing of a caller for what a body gives it (TestABodyGivesWhatItWasGiven).
+var PlantBodyUnheard bool
 
 // PlantUnsaidIsNothing reads a parameter a declaration does not name as neither written nor kept, the bottom of the order for its top.
 var PlantUnsaidIsNothing bool

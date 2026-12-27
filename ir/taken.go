@@ -119,6 +119,9 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 		}
 	}
 	for _, at := range mine {
+		if PlantTakenByABodyUnasked {
+			break
+		}
 		s := stmtAt(at)
 		t.when = nil
 		if err := t.pathsOf(at, s.Args[0], nil, "what it is given to give up"); err != nil {
@@ -567,6 +570,9 @@ func (t *takenCtx) named(s *Stmt) string {
 
 // PlantNothingHolds has what a call did not give hold what it would have (TestABodyGivesWhatItWasGiven).
 var PlantNothingHolds bool
+
+// PlantTakenByABodyUnasked has a body told that it is given what it gives up, and does not ask that it does on every path (TestABodyGivesWhatItWasGiven).
+var PlantTakenByABodyUnasked bool
 
 // PlantEmptySlotUnknown knows nothing of a sum's slot in the arm of another tag (TestABodyGivesWhatItWasGiven).
 var PlantEmptySlotUnknown bool

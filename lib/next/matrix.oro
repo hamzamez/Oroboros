@@ -7,6 +7,7 @@
 //   c  = matrix.times(a, b, Z)                               as many columns in a as rows in b
 //   f  = matrix.power(a, 90, Z)                              a square one
 //   (e, rank) = matrix.reduced(a, Q)                         Gauss and Jordan, where numbers can be divided
+//                                                            (of integers, next/exact has the determinant and the solution with no fraction, 50 times sooner)
 //   matrix.at(m, i, j)       m.rows  m.cols                  and `plus`, of two of one shape
 //
 // WHAT IT IS. A matrix is a map between spaces of columns, and `times` is one after the other: so (a b) c is a (b c) wherever that is so of the

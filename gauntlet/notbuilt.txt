@@ -265,3 +265,9 @@ What a loop's one exit knows is lost where another arm ends the program and the 
 refused: "does not establish its `ensure`, n <= 9"
 fn small(n ∈ 0..99) () ensure n <= 9 { loop i = 0 invariant 0 <= i && i <= 9 && i <= n { i >= n -> (); i < 9 -> again(i + 1); else -> abandon("too long") } }
 export fn f(n ∈ 0..99) (0..9) { small(n); n }
+
+## loop-that-never-goes-round go
+A loop with an invariant and no `again`: nobody asks the invariant's range, and the compiler says so of itself.
+refused: "a claim was asked of nobody"
+fn f(n ∈ 2..99, c ∈ Bool) (d ∈ 0..99) ensure 1 < d { loop d = n invariant 1 < d && d <= n { c -> d; else -> d } }
+export fn main(n ∈ 2..99) (Int) { f(n, n % 7 == 2) }

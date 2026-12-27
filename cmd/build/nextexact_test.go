@@ -11,11 +11,11 @@ import (
 
 // EXACT NUMBERS: next/exact's determinant and solution held on random matrices to elimination over math/big's fractions, which shares nothing with Bareiss' but the answer; and residue.factors' product.
 
+// It draws numbers of a few digits, a third of them 0, and in every fourth matrix of up to 47 bits; every third matrix has a row that is the sum of two others.
 const exactProgram = `use next/exact
 use next/matrix
 use io
 ` + wording + `
-// numbers of a few digits, a third of them 0, and in every fourth matrix of up to 47 bits; every third matrix has a row that is the sum of two others, or twice another
 fn drawn(k ∈ Nat, rows ∈ 1..7, cols ∈ 1..8, s0 ∈ 1..2147483646) {
     var t := array { 0 : _ ∈ 0..rows * cols - 1 }
     s = loop i = 0, s = s0 invariant 0 <= i {
@@ -93,7 +93,7 @@ func TestADeterminantAndASolutionAreMathBigs(t *testing.T) {
 		t.Fatalf("%d matrices of 40 have the determinant 0 and %d change rows: this tries too little", singular, exchanged)
 	}
 	relateHolds(t, strings.Replace(exactProgram, "SEED", fmt.Sprint(seed), 1), w.String(), "exact.oro",
-		[2]string{"again(k + 1, p, if up == k { s } else { -s })", "again(k + 1, p, s)"},                         // two rows changed places, and the sign is as it was
+		[2]string{"again(k + 1, p, if up == k { s } else { -s })", "again(k + 1, p, s)"},                            // two rows changed places, and the sign is as it was
 		[2]string{"again(k + 1, p, if up == k { s } else { -s })", "again(k + 1, 1, if up == k { s } else { -s })"}, // divided by 1 and not by the number before
 		[2]string{"(p * m[i * cols + j] - x * m[k * cols + j]) / c", "(p * m[i * cols + j] - x * m[k * cols + j]) / p"})
 }

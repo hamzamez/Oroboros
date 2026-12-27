@@ -70,18 +70,17 @@ fn say(what ∈ String, was ∈ 0..2^43-1, least ∈ 0..2000, most ∈ 0..2000) 
 }
 export fn main() () receive call.Reply(Said) {
     s = start(slow())
-    call.with(1000, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
-        to = me.knows(s)
-        ask = fn(k, least, most) {
-            was = time.now()
-            say(case to.ask('wait(k)) { call.'is(a) -> (case a { 'waited(x) -> if x == k { "its own" } else { "another's" }; 'neither -> "none" }); call.'late -> "late"; call.'dead -> "dead"; else -> "?" }, was, least, most)
-        }
-        ask(50, 50, 900)
-        ask(1500, 1000, 1490)
-        ask(700, 700, 990)
-        ask(2000, 0, 900)
-        ask(50, 0, 900)
-    })
+    me = call.new(1000, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })
+    to = me.knows(s)
+    ask = fn(k, least, most) {
+        was = time.now()
+        say(case to.ask('wait(k)) { call.'is(a) -> (case a { 'waited(x) -> if x == k { "its own" } else { "another's" }; 'neither -> "none" }); call.'late -> "late"; call.'dead -> "dead"; else -> "?" }, was, least, most)
+    }
+    ask(50, 50, 900)
+    ask(1500, 1000, 1490)
+    ask(700, 700, 990)
+    ask(2000, 0, 900)
+    ask(50, 0, 900)
 }
 `
 

@@ -29,14 +29,13 @@ export fn main() () {
         else -> ()
     }
     shortest = sort.places(long, fn(x, y) { x - y })
-    (built, total) = union.with(towns, fn(net) {
-        loop i = 0, built = 0, total = 0 invariant 0 <= i && net.ok() {
-            i >= roads -> (built, total)
-            else -> {
-                r = shortest[i]
-                if net.join(from[r], to[r]) { again(i + 1, built + 1, total + long[r]) } else { again(i + 1, built, total) }
-            }
+    net = union.new(towns)
+    (built, total) = loop i = 0, built = 0, total = 0 invariant 0 <= i && net.ok() {
+        i >= roads -> (built, total)
+        else -> {
+            r = shortest[i]
+            if net.join(from[r], to[r]) { again(i + 1, built + 1, total + long[r]) } else { again(i + 1, built, total) }
         }
-    })
+    }
     io.print_line(decimal(built) ++ " of " ++ decimal(roads) ++ " roads, " ++ decimal(total) ++ " long, leave " ++ decimal(towns - built) ++ " piece(s)")
 }

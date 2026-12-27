@@ -107,61 +107,57 @@ fn next(s) { s * 48271 mod 2147483647 }
 export fn main() () {
     // a heap of numbers below 50 in the order of their last digit and then of themselves, and how often each is there
     var there := array { 0 : _ ∈ 0..49 }
-    a = heap.with(40, 50, fn(x, y) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } }, fn(q) {
-        loop i = 0, s = SEED, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 {
-            i >= 3000 -> bad
-            q.size() < 40 && s % 5 < 3 -> { x = s % 50; q.push(x); if there[x] < 100 { there[x] := there[x] + 1 } else { () }; again(i + 1, next(s), bad) }
-            q.size() > 0 -> {
-                x = q.pop()
-                least = loop k = 0, m = 99 { k >= 50 -> m; there[k] > 0 && (m == 99 || k % 10 < m % 10) -> again(k + 1, k); else -> again(k + 1, m) }
-                if there[x] > 0 { there[x] := there[x] - 1 } else { () }
-                again(i + 1, next(s), if x == least { bad } else { bad + 1 })
-            }
-            else -> again(i + 1, next(s), bad)
+    q = heap.new(40, 50, fn(x, y) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } })
+    a = loop i = 0, s = SEED, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 {
+        i >= 3000 -> bad
+        q.size() < 40 && s % 5 < 3 -> { x = s % 50; q.push(x); if there[x] < 100 { there[x] := there[x] + 1 } else { () }; again(i + 1, next(s), bad) }
+        q.size() > 0 -> {
+            x = q.pop()
+            least = loop k = 0, m = 99 { k >= 50 -> m; there[k] > 0 && (m == 99 || k % 10 < m % 10) -> again(k + 1, k); else -> again(k + 1, m) }
+            if there[x] > 0 { there[x] := there[x] - 1 } else { () }
+            again(i + 1, next(s), if x == least { bad } else { bad + 1 })
         }
-    })
+        else -> again(i + 1, next(s), bad)
+    }
     // a queue of 7, and everything put into it one after another
     var all := array { 0 : _ ∈ 0..2999 }
-    b = ring.with(7, fn(q) {
-        loop i = 0, s = SEED, put = 0, taken = 0, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 && 0 <= put && 0 <= taken {
-            i >= 3000 || put >= 3000 || taken >= 3000 -> bad
-            q.size() < 7 && s % 2 == 0 -> { q.put(s); all[put] := s; again(i + 1, next(s), put + 1, taken, bad) }
-            q.size() > 0 -> { x = q.take(); again(i + 1, next(s), put, taken + 1, if x == all[taken] { bad } else { bad + 1 }) }
-            else -> again(i + 1, next(s), put, taken, bad)
-        }
-    })
+    q = ring.new(7)
+    b = loop i = 0, s = SEED, put = 0, taken = 0, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 && 0 <= put && 0 <= taken {
+        i >= 3000 || put >= 3000 || taken >= 3000 -> bad
+        q.size() < 7 && s % 2 == 0 -> { q.put(s); all[put] := s; again(i + 1, next(s), put + 1, taken, bad) }
+        q.size() > 0 -> { x = q.take(); again(i + 1, next(s), put, taken + 1, if x == all[taken] { bad } else { bad + 1 }) }
+        else -> again(i + 1, next(s), put, taken, bad)
+    }
     // the greatest of the first k, of 100 things
     var said := array { 0 : _ ∈ 0..99 }
-    c = fenwick.with(100, 1000, record { unit : 0, op : fn(x, y) { if x > y { x } else { y } } }, fn(f) {
-        loop i = 0, s = SEED, bad = 0 invariant 0 <= i && f.ok() && 0 <= s && s < 2147483647 {
-            i >= 400 -> bad
-            else -> {
-                k = s % 100
-                x = next(s) % (i + 1)
-                f.add(k, x)
-                if x > said[k] { said[k] := x } else { () }
-                n = next(next(s)) % 101
-                most = loop k = 0, m = 0 { k >= n -> m; said[k] > m -> again(k + 1, said[k]); else -> again(k + 1, m) }
-                again(i + 1, next(next(s)), if f.upto(n) == most { bad } else { bad + 1 })
-            }
+    f = fenwick.new(100, 1000, record { unit : 0, op : fn(x, y) { if x > y { x } else { y } } })
+    c = loop i = 0, s = SEED, bad = 0 invariant 0 <= i && f.ok() && 0 <= s && s < 2147483647 {
+        i >= 400 -> bad
+        else -> {
+            k = s % 100
+            x = next(s) % (i + 1)
+            f.add(k, x)
+            if x > said[k] { said[k] := x } else { () }
+            n = next(next(s)) % 101
+            most = loop k = 0, m = 0 { k >= n -> m; said[k] > m -> again(k + 1, said[k]); else -> again(k + 1, m) }
+            again(i + 1, next(next(s)), if f.upto(n) == most { bad } else { bad + 1 })
         }
-    })
+    }
     // 60 things, each with the least of its class
     var class := array { x : x ∈ 0..59 }
-    d = union.with(60, fn(u) {
-        loop i = 0, s = SEED, bad = 0 invariant 0 <= i && u.ok() && 0 <= s && s < 2147483647 {
-            i >= 80 -> bad
-            else -> {
-                x = s % 60
-                y = next(s) % 60
-                (p, q) = if class[x] < class[y] { (class[x], class[y]) } else { (class[y], class[x]) }
-                loop k = 0 { k >= 60 -> (); class[k] == q -> { class[k] := p; again(k + 1) }; else -> again(k + 1) }
-                new = u.join(x, y)
-                z = next(next(s)) % 60
-                again(i + 1, next(next(s)), if new == (p != q) && u.find(z) == class[z] { bad } else { bad + 1 })
-            }
+    u = union.new(60)
+    d = loop i = 0, s = SEED, bad = 0 invariant 0 <= i && u.ok() && 0 <= s && s < 2147483647 {
+        i >= 80 -> bad
+        else -> {
+            x = s % 60
+            y = next(s) % 60
+            (p, q) = if class[x] < class[y] { (class[x], class[y]) } else { (class[y], class[x]) }
+            loop k = 0 { k >= 60 -> (); class[k] == q -> { class[k] := p; again(k + 1) }; else -> again(k + 1) }
+            new = u.join(x, y)
+            z = next(next(s)) % 60
+            again(i + 1, next(next(s)), if new == (p != q) && u.find(z) == class[z] { bad } else { bad + 1 })
         }
-    })
+    }
     io.print_line(decimal(a) ++ " " ++ decimal(b) ++ " " ++ decimal(c) ++ " " ++ decimal(d))
 }
 `
@@ -229,33 +225,29 @@ var containerUse = map[string]string{
 	"heap": `use next/heap
 use io
 export fn main() () {
-    heap.with(9, 100, fn(x, y) { x - y }, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.push(i * 7 % 100); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.pop()); again(i + 3) }; else -> () }
-    })
+    q = heap.new(9, 100, fn(x, y) { x - y })
+    loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.push(i * 7 % 100); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.pop()); again(i + 3) }; else -> () }
 }
 `,
 	"ring": `use next/ring
 use io
 export fn main() () {
-    ring.with(9, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.put(i); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.take()); again(i + 3) }; else -> () }
-    })
+    q = ring.new(9)
+    loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.put(i); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.take()); again(i + 3) }; else -> () }
 }
 `,
 	"fenwick": `use next/fenwick
 use io
 export fn main() () {
-    fenwick.with(9, 2^20, record { unit : 0, op : fn(x, y) { (x + y) mod 2^20 } }, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { q.add(i % 9, i); io.print_int(q.upto(i % 10)); again(i + 1) }; else -> () }
-    })
+    q = fenwick.new(9, 2^20, record { unit : 0, op : fn(x, y) { (x + y) mod 2^20 } })
+    loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { q.add(i % 9, i); io.print_int(q.upto(i % 10)); again(i + 1) }; else -> () }
 }
 `,
 	"union": `use next/union
 use io
 export fn main() () {
-    union.with(9, fn(q) {
-        loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { ignore(q.join(i % 9, i * 7 % 9)); io.print_int(q.find(i % 9)); again(i + 1) }; else -> () }
-    })
+    q = union.new(9)
+    loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { ignore(q.join(i % 9, i * 7 % 9)); io.print_int(q.find(i % 9)); again(i + 1) }; else -> () }
 }
 `,
 }

@@ -68,15 +68,15 @@ pub fn made(f) {
     record { start : f.start, step : f.step, join : f.join, full : f.full, holds : f.holds, says : f.says, answer : f.answer, open : opened(f) }
 }
 
-// the state in a cell of the pass, for as long as it is used
-fn opened(f) { fn(use_it) {
+// the state in a cell of its own, one for each pass that is opened
+fn opened(f) { fn() {
     var a := f.start()
-    use_it(record {
+    record {
         put : fn(x) { a := f.step(a, x) },
         full : fn() { f.full(a) },
         says : fn(s) { f.holds(a) && f.says(a, s) },
         answer : fn() { f.answer(a) }
-    })
+    }
 } }
 
 // A fold of a program's own, from where it starts and how it takes an element in. It says nothing and does not join.
@@ -151,12 +151,16 @@ pub fn both(m, n) {
         holds : fn(a) { (p, q) = a; m.holds(p) && n.holds(q) },
         says : fn(a, s) { (p, q) = a; m.says(p, s) && n.says(q, s) },
         answer : fn(a) { (p, q) = a; (m.answer(p), n.answer(q)) },
-        open : fn(use_it) { m.open(fn(p) { n.open(fn(q) { use_it(record {
-            put : fn(x) { p.put(x); q.put(x) },
-            full : fn() { p.full() && q.full() },
-            says : fn(s) { p.says(s) && q.says(s) },
-            answer : fn() { (p.answer(), q.answer()) }
-        }) }) }) }
+        open : fn() {
+            p = m.open()
+            q = n.open()
+            record {
+                put : fn(x) { p.put(x); q.put(x) },
+                full : fn() { p.full() && q.full() },
+                says : fn(s) { p.says(s) && q.says(s) },
+                answer : fn() { (p.answer(), q.answer()) }
+            }
+        }
     }
 }
 
@@ -165,10 +169,13 @@ pub fn mapping(f) { fn(m) {
     m with {
         step : fn(a, x) { m.step(a, f(x)) },
         says : fn(a, s) { m.says(a, s with { at : fn(k) { f(s.at(k)) } }) },
-        open : fn(use_it) { m.open(fn(p) { use_it(p with {
-            put : fn(x) { p.put(f(x)) },
-            says : fn(s) { p.says(s with { at : fn(k) { f(s.at(k)) } }) }
-        }) }) }
+        open : fn() {
+            p = m.open()
+            p with {
+                put : fn(x) { p.put(f(x)) },
+                says : fn(s) { p.says(s with { at : fn(k) { f(s.at(k)) } }) }
+            }
+        }
     }
 } }
 
@@ -177,10 +184,13 @@ pub fn keeping(p) { fn(m) {
     m with {
         step : fn(a, x) { if p(x) { m.step(a, x) } else { a } },
         says : fn(a, s) { m.says(a, s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) },
-        open : fn(use_it) { m.open(fn(q) { use_it(q with {
-            put : fn(x) { if p(x) { q.put(x) } else { () } },
-            says : fn(s) { q.says(s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) }
-        }) }) }
+        open : fn() {
+            q = m.open()
+            q with {
+                put : fn(x) { if p(x) { q.put(x) } else { () } },
+                says : fn(s) { q.says(s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) }
+            }
+        }
     }
 } }
 
@@ -189,24 +199,24 @@ pub fn then(s, t) { fn(m) { s(t(m)) } }
 
 // m for each of the groups 0..n - 1, the element x being in group key(x): the table of their answers
 pub fn by(n, key, m) {
-    record { open : fn(use_it) {
+    record { open : fn() {
         var a := array { m.start() : _ ∈ 0..n - 1 }
-        use_it(record {
+        record {
             put : fn(x) { g = key(x); a[g] := m.step(a[g], x) },
             full : fn() { false },
             says : fn(s) { ∀ g ∈ 0..n - 1 : m.holds(a[g]) && m.says(a[g], s with { parted : true, group : fn(k) { key(s.at(k)) }, g : g }) },
             answer : fn() { alloc(array { m.answer(a[g]) : g ∈ 0..n - 1 }) }
-        })
+        }
     } }
 }
 
 // the first k in c's order, the first first, of two beside each other the one that came first; all of them where there are fewer.
 // For a k that is small: an element that is among the first so far moves each it comes before.
 pub fn top(k, c) {
-    record { open : fn(use_it) {
+    record { open : fn() {
         var b := array { 0 : _ ∈ 0..k - 1 }
         var n := 0
-        use_it(record {
+        record {
             put : fn(x) {
                 if n < k || c(x, b[k - 1]) < 0 {
                     last = if n < k { n } else { k - 1 }
@@ -224,7 +234,7 @@ pub fn top(k, c) {
             full : fn() { false },
             says : fn(s) { 0 <= n && n <= k && (∀ p ∈ 0..n - 1 : ∀ q ∈ 0..n - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) },
             answer : fn() { alloc(array { b[p] : p ∈ 0..n - 1 }) }
-        })
+        }
     } }
 }
 
@@ -232,15 +242,14 @@ pub fn top(k, c) {
 
 // m over t's elements, the first first
 pub fn over(t, m) {
-    m.open(fn(a) {
-        loop i = 0 invariant 0 <= i && i <= len(t) &&
-            a.says(record { size : len(t), upto : i, at : fn(k) { t[k] }, has : fn(k) { true }, parted : false, sifted : false, group : fn(k) { 0 }, g : 0 })
-        {
-            i >= len(t) -> a.answer()
-            a.full() -> a.answer()
-            else -> { a.put(t[i]); again(i + 1) }
-        }
-    })
+    a = m.open()
+    loop i = 0 invariant 0 <= i && i <= len(t) &&
+        a.says(record { size : len(t), upto : i, at : fn(k) { t[k] }, has : fn(k) { true }, parted : false, sifted : false, group : fn(k) { 0 }, g : 0 })
+    {
+        i >= len(t) -> a.answer()
+        a.full() -> a.answer()
+        else -> { a.put(t[i]); again(i + 1) }
+    }
 }
 
 // the states of m in t joined, the first first: of the parts of a table cut in pieces, in their order, the state of the whole. Of `by`'s table too where the order of the elements does not matter to m;

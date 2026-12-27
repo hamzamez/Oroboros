@@ -26,16 +26,15 @@ export fn main() () {
     var place := array { 0 : _ ∈ 0..things - 1 }
     loop i = 0 { i < things -> { place[other[i]] := i; again(i + 1) }; else -> () }
     // of each thing in turn, how many before it here are after it there
-    apart = fenwick.with(things, 2^32, algebra.modulo(2^32).plus, fn(seen) {
-        loop i = 0, apart = 0 invariant 0 <= i && i <= things && seen.ok() {
-            i >= things -> apart
-            else -> {
-                p = place[one[i]]
-                before = seen.upto(p + 1)
-                seen.add(p, 1)
-                again(i + 1, apart + (i - before))
-            }
+    seen = fenwick.new(things, 2^32, algebra.modulo(2^32).plus)
+    apart = loop i = 0, apart = 0 invariant 0 <= i && i <= things && seen.ok() {
+        i >= things -> apart
+        else -> {
+            p = place[one[i]]
+            before = seen.upto(p + 1)
+            seen.add(p, 1)
+            again(i + 1, apart + (i - before))
         }
-    })
+    }
     io.print_line(decimal(apart) ++ " of " ++ decimal(things * (things - 1) / 2) ++ " pairs are in another order")
 }

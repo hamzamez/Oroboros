@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 Status: Accepted (hamza, [rewrite-research.md](../rewrite-research.md) L2, L3). Built with the evaluator; item 4 on 2026-12-08
-([aroundjump](../../gauntlet/results/aroundjump-2026-12-08.md)), the reader having still refused it.
+([aroundjump](../../gauntlet/results/aroundjump-2026-12-08.md)), the reader having still refused it. P1 amended by [0307](0307-a-blocks-cell-lives-with-what-reaches-it.md): a place goes with a function that reaches it.
 
 ## Context
 

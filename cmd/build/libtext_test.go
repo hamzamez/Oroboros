@@ -258,15 +258,14 @@ use io
 ` + drawing + `
 fn name(z) (String) { k = z / 64 % 900; if k % 7 == 0 { decimal(k) ++ "é" } else if k % 11 == 0 { "" } else if k % 13 == 0 { "costarring" } else if k % 17 == 0 { "liquid" } else { "n" ++ decimal(k) } }
 export fn main() {
-    names.with(fn(ns) {
-        loop i = 0, z = SEED, line = "" invariant 0 <= i && ns.ok() {
-            i >= 2500 -> io.print_line(line)
-            i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
-            else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
-        }
-        t = ns.all()
-        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> io.print_line(line); else -> again(i + 1, line ++ " " ++ t[i]) }
-    })
+    ns = names.new()
+    loop i = 0, z = SEED, line = "" invariant 0 <= i && ns.ok() {
+        i >= 2500 -> io.print_line(line)
+        i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
+        else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
+    }
+    t = ns.all()
+    loop i = 0, line = decimal(ns.size()) { i >= len(t) -> io.print_line(line); else -> again(i + 1, line ++ " " ++ t[i]) }
 }
 `
 
@@ -309,7 +308,7 @@ func TestANamesNumberIsWhenItCame(t *testing.T) {
 		[2]string{"t := array { if i < n { t[i] } else { \"\" }", "t := array { if i < n - 1 { t[i] } else { \"\" }"},
 		[2]string{"i < n && h[i] == a && t[i] == s", "i < n && h[i] == a"},
 		[2]string{"        n := n + 1\n        n - 1", "        n := n + 1\n        n - 2"})
-	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }) }\n", nil, "requires k < n")
+	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { ns = names.new(); ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }\n", nil, "requires k < n")
 }
 
 // A MOMENT READ IS THE ONE WRITTEN, and a text that is no date, or a day there is not, is none, as Go's time.Parse has it: random moments, days that nearly are, and one letter changed.

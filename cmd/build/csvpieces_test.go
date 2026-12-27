@@ -68,23 +68,22 @@ fn shown(b ∈ Array(0..255)) (String) { if len(b) > 100000 { "?" } else { h = h
 fn seen(b ∈ Array(0..255), x ∈ 1..2147483646, most ∈ 0..100, longest ∈ 1..2^20, rows ∈ Nat) (String) where len(b) <= 100000 {
     var w := ""
     var n := 0
-    csv.with(44, longest, fn(row) {
+    sheet = csv.new(44, longest, fn(row) {
         w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.text(j)))) })
         n := (n + 1) mod 2^30
         n < rows
-    }, fn(sheet) {
-        loop i = 0, z = x invariant 0 <= i && i <= len(b) && sheet.ok() {
-            i >= len(b) -> ()
-            else -> {
-                v = draw(z)
-                h = if most == 0 { len(b) } else { i + v / 17 % (most + 1) }
-                e = if h > len(b) { len(b) } else { h }
-                ignore(sheet.put(b[i:e]))
-                again(e, v)
-            }
-        }
-        case sheet.end() { 'none -> w ++ " end"; 'some(e) -> w ++ " " ++ csv.said(e) }
     })
+    loop i = 0, z = x invariant 0 <= i && i <= len(b) && sheet.ok() {
+        i >= len(b) -> ()
+        else -> {
+            v = draw(z)
+            h = if most == 0 { len(b) } else { i + v / 17 % (most + 1) }
+            e = if h > len(b) { len(b) } else { h }
+            ignore(sheet.put(b[i:e]))
+            again(e, v)
+        }
+    }
+    case sheet.end() { 'none -> w ++ " end"; 'some(e) -> w ++ " " ++ csv.said(e) }
 }
 
 // and by decode, which says no lines
@@ -294,9 +293,10 @@ export fn main() {
     if len(a) != 3 { () } else {
         size = case int.read(a[2], 1..100000) { 'some(n) -> n; 'none -> 1 }
         var w := ""
-        said = csv.with(44, 1000, fn(row) { w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.text(j)))) }); true }, fn(sheet) {
+        sheet = csv.new(44, 1000, fn(row) { w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.text(j)))) }); true })
+        said = {
             case files.reading_into(a[1], size, sheet) { result.'err(f) -> files.said(f); result.'ok(_) -> case sheet.end() { 'none -> "end"; 'some(e) -> csv.said(e) } }
-        })
+        }
         io.print_line(w ++ " " ++ said)
     }
 }
@@ -405,10 +405,9 @@ use next/csv
 use os
 export fn main() {
     a = os.Args()
-    csv.with(44, 100, fn(row) { io.print_line(if row.width() > 1 { row.text(1) } else { "" }); true }, fn(sheet) {
-        loop i = 0 invariant 0 <= i && sheet.ok() { i >= len(a) -> (); else -> { b = utf8_encode(a[i]); if len(b) < 1000 { ignore(sheet.put(b)) } else { () }; again(i + 1) } }
-        case sheet.end() { 'none -> (); 'some(e) -> io.print_line(csv.said(e)) }
-    })
+    sheet = csv.new(44, 100, fn(row) { io.print_line(if row.width() > 1 { row.text(1) } else { "" }); true })
+    loop i = 0 invariant 0 <= i && sheet.ok() { i >= len(a) -> (); else -> { b = utf8_encode(a[i]); if len(b) < 1000 { ignore(sheet.put(b)) } else { () }; again(i + 1) } }
+    case sheet.end() { 'none -> (); 'some(e) -> io.print_line(csv.said(e)) }
 }
 `
 	for _, src := range []string{law, reader} {

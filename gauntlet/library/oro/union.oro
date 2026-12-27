@@ -9,12 +9,11 @@ export fn main() {
     loop i = 0, s = 1 { i < 2 * n -> { x = bench.next(s); y = bench.next(x); a[i] := x mod n; b[i] := y mod n; again(i + 1, y) }; else -> () }
     bench.times(fn(r) {
         a[r mod n] := bench.next(a[r mod n] + 1) mod n
-        union.with(n, fn(net) {
-            fresh = loop i = 0, fresh = 0 invariant 0 <= i && 0 <= fresh && net.ok() {
-                i < 2 * n -> { again(i + 1, if net.join(a[i], b[i]) { fresh + 1 } else { fresh }) }
-                else -> fresh
-            }
-            loop i = 0, c = fresh invariant 0 <= i && net.ok() { i < n -> again(i + 1, (c * 3 + net.find(i)) mod 2^31); else -> c }
-        })
+        net = union.new(n)
+        fresh = loop i = 0, fresh = 0 invariant 0 <= i && 0 <= fresh && net.ok() {
+            i < 2 * n -> { again(i + 1, if net.join(a[i], b[i]) { fresh + 1 } else { fresh }) }
+            else -> fresh
+        }
+        loop i = 0, c = fresh invariant 0 <= i && net.ok() { i < n -> again(i + 1, (c * 3 + net.find(i)) mod 2^31); else -> c }
     })
 }

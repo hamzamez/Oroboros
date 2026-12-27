@@ -18,15 +18,14 @@ const keyedDrawn = `use next/keyed
 use io
 fn next(s) { s * 48271 mod 2147483647 }
 export fn main() () {
-    keyed.with(40, 20000, fn(q) {
-        loop i = 0, s = SEED invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 {
-            i >= 600 -> ()
-            s % 8 < 2 -> { x = s / 64 % 40; q.set(x, next(s) / 64 % 1000 * 40 + x); io.print_int(q.size()); again(i + 1, next(next(s))) }
-            s % 8 < 5 -> { x = s / 64 % 40; io.print_int(if q.offer(x, next(s) / 64 % 1000 * 40 + x) { 1 } else { 0 }); again(i + 1, next(next(s))) }
-            q.size() > 0 -> { io.print_int(q.key(q.pop())); again(i + 1, next(next(s))) }
-            else -> { io.print_int(if q.holds(s / 64 % 40) { 1 } else { 0 }); again(i + 1, next(next(s))) }
-        }
-    })
+    q = keyed.new(40, 20000)
+    loop i = 0, s = SEED invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 {
+        i >= 600 -> ()
+        s % 8 < 2 -> { x = s / 64 % 40; q.set(x, next(s) / 64 % 1000 * 40 + x); io.print_int(q.size()); again(i + 1, next(next(s))) }
+        s % 8 < 5 -> { x = s / 64 % 40; io.print_int(if q.offer(x, next(s) / 64 % 1000 * 40 + x) { 1 } else { 0 }); again(i + 1, next(next(s))) }
+        q.size() > 0 -> { io.print_int(q.key(q.pop())); again(i + 1, next(next(s))) }
+        else -> { io.print_int(if q.holds(s / 64 % 40) { 1 } else { 0 }); again(i + 1, next(next(s))) }
+    }
 }
 `
 
@@ -37,10 +36,9 @@ use time
 export fn main() () {
     s = if time.unix() < 0 { 1 } else { SEED }
     t = array { (k + 1) * s / 7 % 100 : k ∈ 0..59 }
-    heap.of(t, 61, 100, fn(x, y) { y - x }, fn(q) {
-        q.push(34)
-        loop i = 0 invariant 0 <= i && q.ok() { q.size() > 0 -> { io.print_int(q.pop()); again(i + 1) }; else -> () }
-    })
+    q = heap.of(t, 61, 100, fn(x, y) { y - x })
+    q.push(34)
+    loop i = 0 invariant 0 <= i && q.ok() { q.size() > 0 -> { io.print_int(q.pop()); again(i + 1) }; else -> () }
 }
 `
 
@@ -112,18 +110,18 @@ const keyedUsed = `use next/keyed
 use io
 use time
 export fn main() () {
-    keyed.with(9, 1000, fn(q) {
-        q.set(3, time.unix() mod 1000)
-        q.set(3, time.unix() mod 500)
-        io.print_int(q.pop())
-    })
+    q = keyed.new(9, 1000)
+    q.set(3, time.unix() mod 1000)
+    q.set(3, time.unix() mod 500)
+    io.print_int(q.pop())
 }
 `
 const heapedUsed = `use next/heap
 use io
 use time
 export fn main() () {
-    heap.of(array { (k + 1) * (time.unix() mod 100 + 1) % 10 : k ∈ 0..7 }, 9, 10, fn(x, y) { x - y }, fn(q) { io.print_int(q.pop()) })
+    q = heap.of(array { (k + 1) * (time.unix() mod 100 + 1) % 10 : k ∈ 0..7 }, 9, 10, fn(x, y) { x - y })
+    io.print_int(q.pop())
 }
 `
 
@@ -167,5 +165,5 @@ func TestAKeyedHeapAsksWhatItNeeds(t *testing.T) {
 	refusedWith(t, "a thing there is not", strings.Replace(keyedUsed, "q.set(3, time.unix() mod 500)", "q.set(9, time.unix() mod 500)", 1), nil, "9 < len(h)")
 	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 9, 10,", "}, 7, 10,", 1), nil, "len(h)")
 	// a Fenwick tree of the greatest, which has no way back, asked for a stretch
-	refusedWith(t, "a stretch of the greatest", "use next/fenwick\nuse io\nexport fn main() () {\n    fenwick.with(9, 100, record { op : fn(x, y) { if x > y { x } else { y } }, unit : 0 }, fn(q) { q.add(3, 5); io.print_int(q.stretch(2, 4)) })\n}\n", nil, "back")
+	refusedWith(t, "a stretch of the greatest", "use next/fenwick\nuse io\nexport fn main() () {\n    q = fenwick.new(9, 100, record { op : fn(x, y) { if x > y { x } else { y } }, unit : 0 })\n    q.add(3, 5); io.print_int(q.stretch(2, 4))\n}\n", nil, "back")
 }

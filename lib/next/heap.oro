@@ -1,12 +1,11 @@
 // heap: THE LEAST OF WHAT IS THERE, AGAIN AND AGAIN, while more is put in: a queue by rank.
 //
 //   use next/heap
-//   heap.with(100, len(jobs), fn(x, y) { jobs[x].rank - jobs[y].rank }, fn(ready) {       room for 100 of the numbers 0..len(jobs) - 1
-//       ready.push(j)          where ready.size() < 100
-//       j = ready.pop()        the least, which is then no more in it, where ready.size() > 0
-//       ready.least()          the least, looked at, where ready.size() > 0
-//   })
-//   heap.of(t, 100, m, c, fn(ready) { … })      the same with the numbers of t in it at first, in time as there are of them
+//   ready = heap.new(100, len(jobs), fn(x, y) { jobs[x].rank - jobs[y].rank })    room for 100 of the numbers 0..len(jobs) - 1
+//   ready.push(j)          where ready.size() < 100
+//   j = ready.pop()        the least, which is then no more in it, where ready.size() > 0
+//   ready.least()          the least, looked at, where ready.size() > 0
+//   ready = heap.of(t, 100, m, c)      the same with the numbers of t in it at first, in time as there are of them
 //
 // IT HOLDS NUMBERS below an m it is given: the places of things in a table, which the order reads, as sort.places sorts by, or keys
 // that are numbers. The order is sort.by's: c(x, y) is above 0, 0 or below 0 as x comes after, beside or before y, asked only of
@@ -73,31 +72,31 @@ fn through(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1
     where ok(h, n, m, c) && p < k && k < n && c(h[0], h[p]) <= 0 && c(h[p], h[k]) <= 0
     ensure c(h[0], h[k]) <= 0 { }
 
-// A heap of its own, room for cap numbers below m in c's order, for as long as use_it runs.
-pub fn with(cap ∈ Nat, m ∈ Nat, c, use_it) {
+// A heap of its own, room for cap numbers below m in c's order, which lives as long as the block it is made in.
+pub fn new(cap ∈ Nat, m ∈ Nat, c) {
     var h := array { 0 : _ ∈ 0..cap - 1 }
     var n := 0
-    use_it(record {
+    record {
         push : fn(x) { push(h, n, x, m, c) },
         pop : fn() { pop(h, n, m, c) },
         least : fn() { h[top(n)] },
         size : fn() { n },
         ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
-    })
+    }
 }
 
 // The same, with the numbers of t in it at first, as `arrange` puts them, and room for cap.
-pub fn of(t ∈ Array(Nat), cap ∈ Nat, m ∈ Nat, c, use_it) {
+pub fn of(t ∈ Array(Nat), cap ∈ Nat, m ∈ Nat, c) {
     var h := array { if k < len(t) { t[k] } else { 0 } : k ∈ 0..cap - 1 }
     var n := len(t)
     arrange(h, n, m, c)
-    use_it(record {
+    record {
         push : fn(x) { push(h, n, x, m, c) },
         pop : fn() { pop(h, n, m, c) },
         least : fn() { h[top(n)] },
         size : fn() { n },
         ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
-    })
+    }
 }
 
 // The place of the first, of n: there is one.

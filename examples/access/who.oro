@@ -30,26 +30,25 @@ fn lasts(s ∈ String, now ∈ Int) (Bool) { case calendar.read(s) { 'some(m) ->
 
 // The policy read: its names, each number's, who is in what and who reads what of those lines that hold, and the one line `editors in staff`.
 fn read(now ∈ Int) (all ∈ Array(String), member ∈ rel.Relation, granted ∈ rel.Relation, editors ∈ rel.Relation) {
-    names.with(fn(ns) {
-        lines = split.cut(policy, "\n")
-        var member := array { 0 : _ ∈ 0..len(lines) - 1 }
-        var granted := array { 0 : _ ∈ 0..len(lines) - 1 }
-        var m := 0
-        var g := 0
-        loop i = 0 invariant 0 <= i && 0 <= m && m <= i && 0 <= g && g <= i && len(member) == len(lines) && len(granted) == len(lines) && ns.ok() {
-            i >= len(lines) -> ()
-            else -> {
-                w = split.cut(lines[i], " ")
-                if len(w) >= 3 {
-                    row = rel.row(ns.number(w[0]), ns.number(w[2]))
-                    if len(w) >= 5 && !lasts(w[4], now) { () } else if w[1] == "in" { member[m] := row; m := m + 1 } else { granted[g] := row; g := g + 1 }
-                } else { () }
-                again(i + 1)
-            }
+    ns = names.new()
+    lines = split.cut(policy, "\n")
+    var member := array { 0 : _ ∈ 0..len(lines) - 1 }
+    var granted := array { 0 : _ ∈ 0..len(lines) - 1 }
+    var m := 0
+    var g := 0
+    loop i = 0 invariant 0 <= i && 0 <= m && m <= i && 0 <= g && g <= i && len(member) == len(lines) && len(granted) == len(lines) && ns.ok() {
+        i >= len(lines) -> ()
+        else -> {
+            w = split.cut(lines[i], " ")
+            if len(w) >= 3 {
+                row = rel.row(ns.number(w[0]), ns.number(w[2]))
+                if len(w) >= 5 && !lasts(w[4], now) { () } else if w[1] == "in" { member[m] := row; m := m + 1 } else { granted[g] := row; g := g + 1 }
+            } else { () }
+            again(i + 1)
         }
-        editors = rel.row(ns.number("editors"), ns.number("staff"))
-        (ns.all(), rel.of(alloc(member[0:m])), rel.of(alloc(granted[0:g])), rel.of(array { editors }))
-    })
+    }
+    editors = rel.row(ns.number("editors"), ns.number("staff"))
+    (ns.all(), rel.of(alloc(member[0:m])), rel.of(alloc(granted[0:g])), rel.of(array { editors }))
 }
 
 // WHO READS WHAT, by rules.

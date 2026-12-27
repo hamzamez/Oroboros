@@ -106,7 +106,7 @@ gone from what is emitted, and one a loop changes is a variable of the loop: nev
 
 | | rule | why |
 |---|---|---|
-| P1 | a place does not leave its scope | outside it there is no store to read |
+| P1 | a place does not leave its scope, but with a function that reaches it, and then it is the enclosing block's (ADR 0307) | outside it there is no store to read |
 | P2 | two places lent to one call do not overlap | writing one would change the other, and which is written last is not the program's to say |
 | P3 | a buffer's contents are not kept once written over | one storage holds one of the two |
 
@@ -220,7 +220,9 @@ Each answer is the compiler's, asked 2026-12-12.
 |---|---|
 | `x = 3; x := 4` | *"`:=` writes a `var` … a name bound with `=` is a value, which never changes"* |
 | `b[n] := 7`, where `len(b) == n` | *"b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here"* |
-| `{ var c := n; fn() { c } }()` | *"a place is read out of its scope (ADR 0205, P1)"* |
+| `{ var c := n; fn() { c } }()` | **accepted**: n. The cell lives with the function (ADR 0307) |
+| `c = if b { counter(1) } else { counter(2) }`, b known when it runs | *"which function a choice gives is not known before the program runs, and a function is a value of staging …: apply it in each arm"* |
+| `loop i = 0, k = counter(7) { …; else -> again(i + 1, counter(i)) }` | *"a variable of this loop is a function, and another after a round: … Call it in the round, and carry what it answers"* |
 | `two(b, b)`, two `inout` parameters | *"one place is lent to one call of two twice (ADR 0205, P2)"* |
 | `c = b; b[0] := 8; c[0]` | *"a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)"* |
 | `c = b; b[0] := 8; (b, c)` | *"a buffer is kept here as it was before a later store into it, and that store wrote over it: copy it before the store, `c = alloc(b)`"* |

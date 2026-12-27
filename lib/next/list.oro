@@ -1,14 +1,13 @@
 // list: THINGS ONE AFTER ANOTHER, AND ALWAYS ROOM FOR ONE MORE, where how many there will be is not known before.
 //
 //   use next/list
-//   list.with("", fn(names) {           a list of texts; "" is any text, and stands where nothing is yet
-//       names.push(s)                   s behind the others
-//       names.at(k)                     the k-th, from 0, where k < names.size()
-//       names.set(k, s)                 s in its place, where k < names.size()
-//       names.pop()                     the last, which is then no more in it, where names.size() > 0
-//       names.cut(n)                    the first n are kept, where n <= names.size()
-//       names.table()                   a table of them, for whoever wants one
-//   })
+//   names = list.new("")            a list of texts; "" is any text, and stands where nothing is yet
+//   names.push(s)                   s behind the others
+//   names.at(k)                     the k-th, from 0, where k < names.size()
+//   names.set(k, s)                 s in its place, where k < names.size()
+//   names.pop()                     the last, which is then no more in it, where names.size() > 0
+//   names.cut(n)                    the first n are kept, where n <= names.size()
+//   names.table()                   a table of them, for whoever wants one
 //
 // A loop that uses a list says `names.ok()` in its invariant. What is asked of a place that is not there is refused by the compiler.
 //
@@ -45,13 +44,13 @@ pub fn table(t ∈ Array(Int), size ∈ Nat) (r ∈ Array(Int))
     ensure len(r) == size && (∀ k ∈ 0..size - 1 : r[k] == t[k])
 { alloc(array { t[k] : k ∈ 0..size - 1 }) }
 
-// ---- of things of any set, for as long as use_it runs ------------------------
+// ---- of things of any set, for as long as the block it is made in ------------
 
 // e is any thing of the set.
-pub fn with(e, use_it) {
+pub fn new(e) {
     var t := array { e : _ ∈ 0..15 }
     var n := 0
-    use_it(record {
+    record {
         push : fn(x) { put(t, n, x, e) },
         at : fn(k) { t[one(k, n)] },
         set : fn(k, x) { t[one(k, n)] := x },
@@ -60,7 +59,7 @@ pub fn with(e, use_it) {
         size : fn() { n },
         table : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
         ok : fn() { 0 <= n && n <= len(t) && len(t) <= 2^30 + 16 }
-    })
+    }
 }
 
 fn put(t inout, n inout, x, e) {

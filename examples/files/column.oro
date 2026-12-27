@@ -34,7 +34,7 @@ fn added(p ∈ String, name ∈ String) (String) {
     var least := 0
     var most := 0
     var bad := ""
-    csv.with(44, LONGEST, fn(row) {
+    sheet = csv.new(44, LONGEST, fn(row) {
         wrong = fn(why) { bad := "line " ++ decimal(row.line()) ++ ": " ++ why; false }
         if at < 0 {
             case row.column(name) { 'some(j) -> { at := j; true }; 'none -> wrong("no column is named " ++ name) }
@@ -53,18 +53,17 @@ fn added(p ∈ String, name ∈ String) (String) {
                 }
             }
         }
-    }, fn(sheet) {
-        case files.reading_into(p, PIECE, sheet) {
-            result.'err(f) -> p ++ ": " ++ files.said(f)
-            result.'ok(_) -> case sheet.end() {
-                'some(w) -> csv.said(w)
-                'none -> if bad != "" { bad } else if at < 0 { p ++ " is empty" } else {
-                    io.print_line(decimal(n) ++ " amounts, " ++ money(sum) ++ " in all" ++ (if n > 0 { ", from " ++ money(least) ++ " to " ++ money(most) } else { "" }))
-                    ""
-                }
+    })
+    case files.reading_into(p, PIECE, sheet) {
+        result.'err(f) -> p ++ ": " ++ files.said(f)
+        result.'ok(_) -> case sheet.end() {
+            'some(w) -> csv.said(w)
+            'none -> if bad != "" { bad } else if at < 0 { p ++ " is empty" } else {
+                io.print_line(decimal(n) ++ " amounts, " ++ money(sum) ++ " in all" ++ (if n > 0 { ", from " ++ money(least) ++ " to " ++ money(most) } else { "" }))
+                ""
             }
         }
-    })
+    }
 }
 
 export fn main() {

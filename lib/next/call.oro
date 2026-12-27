@@ -2,16 +2,15 @@
 //
 //   use next/call
 //   fn customer(shop ∈ Address(Shop)) () receive call.Reply(Said) {
-//       call.with(500, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {     no answer is waited for longer than 500 ms
-//           to = me.knows(shop)
-//           case to.ask('price(3)) {
-//               call.'is(said) -> …         the answer
-//               call.'refused -> …          nothing was done of it: it may be asked again
-//               call.'lost    -> …          it was begun, and who did it died
-//               call.'late    -> …          nothing came in time: it may be done, or not, or be done yet
-//               call.'dead    -> …          who was asked has ended: the same
-//           }
-//       })
+//       me = call.new(500, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })    no answer is waited for longer than 500 ms
+//       to = me.knows(shop)
+//       case to.ask('price(3)) {
+//           call.'is(said) -> …         the answer
+//           call.'refused -> …          nothing was done of it: it may be asked again
+//           call.'lost    -> …          it was begun, and who did it died
+//           call.'late    -> …          nothing came in time: it may be done, or not, or be done yet
+//           call.'dead    -> …          who was asked has ended: the same
+//       }
 //   }
 //
 // Who is asked takes `call.To(Q, A, T)`: what is asked and what is answered, and what it is told that wants no answer. next/server writes
@@ -25,7 +24,7 @@
 // 'late AND 'dead ARE NOT "it was not done". No one who only waits can tell (Birrell and Nelson, 1984): a question that may be done twice may be
 // asked again, and one that may not carries a name of its own that who does it can look at.
 //
-// A process has one `with`, which counts its questions, and knows thirty others at most. It waits: what it is asked itself, meanwhile, waits too. Two that ask each
+// A process has one `new`, which counts its questions, and knows thirty others at most. It waits: what it is asked itself, meanwhile, waits too. Two that ask each
 // other wait until the time is over.
 //
 // THREE THINGS OF THE PROCESS ARE GIVEN here and in next/server and next/pool, because a library's function cannot say `receive`: its own address, how it
@@ -43,12 +42,12 @@ pub set To(Q, A, T) = 'ask(0..FAR, Q, Address(Reply(A))) ∪ 'tell(T) ∪ 'stop
 
 pub set Answer(A) = 'is(A) ∪ 'refused ∪ 'lost ∪ 'late ∪ 'dead
 
-pub fn with(ms ∈ 0..2^31-1, me, take, hear, use_it) {
+pub fn new(ms ∈ 0..2^31-1, me, take, hear) {
     var n := 0             // the number of the last question
     var ringing := false   // an alarm is on its way: one at most, whatever is asked
     var known := 0
     var dead := 0          // a bit for each one known that has ended
-    use_it(record { knows : fn(who) {
+    record { knows : fn(who) {
         k = place(known)
         known := known + 1
         hear(who, 'ended(k))
@@ -72,6 +71,6 @@ pub fn with(ms ∈ 0..2^31-1, me, take, hear, use_it) {
                 }
             }
         } }
-    } })
+    } }
 }
 fn place(k ∈ 0..29) (0..29) { k }

@@ -13,7 +13,8 @@ fn next(s) { s * 48271 mod 2147483647 }
 
 export fn main() () {
     // who waits, by the second each came
-    (served, away, longest) = ring.with(chairs, fn(waiting) {
+    waiting = ring.new(chairs)
+    (served, away, longest) = {
         // the desk is free from the second `free` on
         loop now = 0, s = 1, free = 0, served = 0, away = 0, longest = 0
             invariant 0 <= now && now <= seconds && waiting.ok() && 0 <= longest && longest <= seconds &&
@@ -35,6 +36,6 @@ export fn main() () {
                 else { again(now + 1, t, free, served, away + 1, longest) }
             }
         }
-    })
+    }
     io.print_line(decimal(served) ++ " served, " ++ decimal(away) ++ " turned away, the longest wait " ++ decimal(longest) ++ " s")
 }

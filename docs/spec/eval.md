@@ -136,7 +136,9 @@ the call's region with the claim's unknowns (ADR 0143, 0171), or into a function
 
 A place is a value of the compiler, as a closure is: named, captured, passed, returned by a definition to the scope it came from. Three rules (ADR 0205):
 
-- **P1** a place does not leave its scope: not in its block's value, a table, or what a host keeps.
+- **P1** a place does not leave its scope: not in its block's value, a table, or what a host keeps. **A function that reaches it takes it along** (ADR 0307): where a block answers functions, the places their text names, themselves or
+  by a function they call, are the enclosing block's from there, `{ c = { var n := 0; R }; rest }` being `{ var n := 0; c = R; rest }`. A buffer whose place goes on is not frozen at the block's end. A function that leaves a loop by its one exit has what it
+  names of the loop given on beside it, as the loop's value is.
 - **P2** two places lent to one call do not overlap: not the same path, nor one a prefix of the other, nor two segments of one buffer unless proven disjoint.
 - **P3** a buffer's version is not read once it is written over (ir.md W7), and the message names the write.
 

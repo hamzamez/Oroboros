@@ -73,46 +73,46 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
     come = sort.places(array { arrives[j] : j ∈ 0..n - 1 }, fn(x, y) { x - y })
     // those that wait for nothing and no worker, the lowest rank first, of one rank the first to arrive, then the first written
     before = fn(x, y) { in_turn(rank[x] - rank[y], arrives[x] - arrives[y], x - y) }
-    (s, now) = heap.with(most, most, before, fn(ready) {
+    ready = heap.new(most, most, before)
+    (s, now) = {
         // those that run, each its end and its number in one: the first to end is least
-        heap.with(workers, never * most, fn(x, y) { x - y }, fn(running) {
-            // one thing less for job f to wait for
-            less = fn(f) {
-                if f >= most || waits[f] <= 0 || ready.size() >= most { abandon("sched: a job is ready twice") } else {
-                    waits[f] := waits[f] - 1
-                    if waits[f] == 0 { ready.push(f) } else { () }
-                }
+        running = heap.new(workers, never * most, fn(x, y) { x - y })
+        // one thing less for job f to wait for
+        less = fn(f) {
+            if f >= most || waits[f] <= 0 || ready.size() >= most { abandon("sched: a job is ready twice") } else {
+                waits[f] := waits[f] - 1
+                if waits[f] == 0 { ready.push(f) } else { () }
             }
-            // now; the jobs that came, a; those that did not end, left; and the one after the last to end, e
-            loop now = 0, a = 0, left = n, e = 0 - 1, s = ""
-                invariant ready.ok() && running.ok() && 0 <= a && 0 <= now && now < never
-            {
-                e >= 0 && e < links -> {
-                    less(after[e])
-                    again(now, a, left, next[e], s)
-                }
-                left <= 0 -> (s, now)
-                running.size() > 0 && running.least() / most <= now -> { j = running.pop() mod most; again(now, a, left - 1, first[j], s) }
-                a < len(come) && arrives[come[a]] <= now -> {
-                    less(come[a])
-                    again(now, a + 1, left, e, s)
-                }
-                ready.size() > 0 && running.size() < workers -> {
-                    j = ready.pop()
-                    done = now + takes[j]
-                    if now >= arrives[j] { waited[j] := now - arrives[j] } else { () }
-                    if done < never { running.push(done * most + j) } else { abandon("sched: the jobs end too late to count") }
-                    again(now, a, left, e, s ++ name(text, from[j], size[j]) ++ " " ++ decimal(now) ++ " to " ++ decimal(done) ++ "\n")
-                }
-                else -> {
-                    // the time goes on to the next arrival or end
-                    end = if running.size() > 0 { running.least() / most } else { never }
-                    t = if a < len(come) && arrives[come[a]] < end { arrives[come[a]] } else { end }
-                    if t < never { again(t, a, left, e, s) } else { abandon("sched: a job that cannot start") }
-                }
+        }
+        // now; the jobs that came, a; those that did not end, left; and the one after the last to end, e
+        loop now = 0, a = 0, left = n, e = 0 - 1, s = ""
+            invariant ready.ok() && running.ok() && 0 <= a && 0 <= now && now < never
+        {
+            e >= 0 && e < links -> {
+                less(after[e])
+                again(now, a, left, next[e], s)
             }
-        })
-    })
+            left <= 0 -> (s, now)
+            running.size() > 0 && running.least() / most <= now -> { j = running.pop() mod most; again(now, a, left - 1, first[j], s) }
+            a < len(come) && arrives[come[a]] <= now -> {
+                less(come[a])
+                again(now, a + 1, left, e, s)
+            }
+            ready.size() > 0 && running.size() < workers -> {
+                j = ready.pop()
+                done = now + takes[j]
+                if now >= arrives[j] { waited[j] := now - arrives[j] } else { () }
+                if done < never { running.push(done * most + j) } else { abandon("sched: the jobs end too late to count") }
+                again(now, a, left, e, s ++ name(text, from[j], size[j]) ++ " " ++ decimal(now) ++ " to " ++ decimal(done) ++ "\n")
+            }
+            else -> {
+                // the time goes on to the next arrival or end
+                end = if running.size() > 0 { running.least() / most } else { never }
+                t = if a < len(come) && arrives[come[a]] < end { arrives[come[a]] } else { end }
+                if t < never { again(t, a, left, e, s) } else { abandon("sched: a job that cannot start") }
+            }
+        }
+    }
     (sum, longest) = loop j = 0, sum = 0, longest = 0 { j < n && j < most -> again(j + 1, sum + waited[j], if waited[j] > longest { waited[j] } else { longest }); else -> (sum, longest) }
     s ++ "all done at " ++ decimal(now) ++ ", waited " ++ decimal(sum) ++ " in all and " ++ decimal(longest) ++ " at most\n"
 }

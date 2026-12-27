@@ -175,49 +175,47 @@ fn by_name(names ∈ Array(String)) (p ∈ Array(Int)) ensure len(p) == len(name
 
 // what is in the folder p
 pub fn list(p ∈ String) {
-    lists.with(record { name : "", kind : 'file, size : 0, changed : 0 }, fn(t) {
-        q = host.place(p)
-        (unsaid, e) = host.scan(q, t.ok, fn(name, k, size, changed) { t.push(record { name : name, kind : kind(k), size : size, changed : changed }) })
-        case e {
-            'some(e) -> result.'err(refused(q, 1, e))
-            'none -> {
-                p = by_name(alloc(array { t.at(i).name : i ∈ 0..t.size() - 1 }))
-                result.'ok(record { entries : alloc(array { t.at(p[i]) : i ∈ 0..t.size() - 1 }), unsaid : unsaid })
-            }
+    t = lists.new(record { name : "", kind : 'file, size : 0, changed : 0 })
+    q = host.place(p)
+    (unsaid, e) = host.scan(q, t.ok, fn(name, k, size, changed) { t.push(record { name : name, kind : kind(k), size : size, changed : changed }) })
+    case e {
+        'some(e) -> result.'err(refused(q, 1, e))
+        'none -> {
+            p = by_name(alloc(array { t.at(i).name : i ∈ 0..t.size() - 1 }))
+            result.'ok(record { entries : alloc(array { t.at(p[i]) : i ∈ 0..t.size() - 1 }), unsaid : unsaid })
         }
-    })
+    }
 }
 
 // THE FOLDER root AND EVERY FOLDER IN IT, each once: visit(path, place, r) with its path from root, "" for root itself, its place, and what `list` said of it. A folder comes before those in it, and
 // those in their order, which is the order a person reads a tree in. A link is an entry and is not gone into, so the walk ends. What `visit` puts into a folder after its list was made is not visited.
 pub fn folders(root ∈ String, visit) {
-    lists.with("", fn(wait) {
-        wait.push("")
-        loop more = true invariant wait.ok() {
-            !more || wait.size() < 1 -> ()
-            else -> {
-                p = wait.pop()
-                place = if path.inside(p) { path.under(root, p) } else { root }
-                r = list(place)
-                // the last is put first, so that the first comes off first
-                case r {
-                    result.'ok(l) -> loop i = len(l.entries) invariant 0 <= i && i <= len(l.entries) && wait.ok() {
-                        i < 1 -> ()
-                        else -> {
-                            case l.entries[i - 1].kind {
-                                'folder -> wait.push(if p == "" { l.entries[i - 1].name } else { p ++ "/" ++ l.entries[i - 1].name })
-                                else -> ()
-                            }
-                            again(i - 1)
+    wait = lists.new("")
+    wait.push("")
+    loop more = true invariant wait.ok() {
+        !more || wait.size() < 1 -> ()
+        else -> {
+            p = wait.pop()
+            place = if path.inside(p) { path.under(root, p) } else { root }
+            r = list(place)
+            // the last is put first, so that the first comes off first
+            case r {
+                result.'ok(l) -> loop i = len(l.entries) invariant 0 <= i && i <= len(l.entries) && wait.ok() {
+                    i < 1 -> ()
+                    else -> {
+                        case l.entries[i - 1].kind {
+                            'folder -> wait.push(if p == "" { l.entries[i - 1].name } else { p ++ "/" ++ l.entries[i - 1].name })
+                            else -> ()
                         }
+                        again(i - 1)
                     }
-                    result.'err(_) -> ()
                 }
-                visit(p, place, r)
-                again(true)
+                result.'err(_) -> ()
             }
+            visit(p, place, r)
+            again(true)
         }
-    })
+    }
 }
 
 // --- what is changed -------------------------------------------------------------------------------------------------------------------------

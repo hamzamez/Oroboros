@@ -2,7 +2,7 @@
 //
 //   use next/algebra
 //   fold.over(t, fold.of(algebra.sum))                      a whole table added up; algebra.product, greatest(lo), least(hi)
-//   fenwick.with(n, 2^32, algebra.modulo(2^32).plus, …)     the first k of one that changes
+//   fenwick.new(n, 2^32, algebra.modulo(2^32).plus)          the first k of one that changes
 //   power.by(x, n, algebra.modulo(1000).times)              one thing with itself, n times
 //   matrix.times(a, b, algebra.numbers)                     and two ways at once, one within the other: + and ·
 //

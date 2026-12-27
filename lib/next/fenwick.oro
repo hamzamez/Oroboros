@@ -2,11 +2,10 @@
 //
 //   use next/fenwick
 //   use next/algebra
-//   fenwick.with(1000, 2^32, algebra.modulo(2^32).plus, fn(seen) {        1000 things, each `unit` at first
-//       seen.add(i, 1)          1 put with thing i
-//       n = seen.upto(k)        things 0 to k - 1 put together, here added up
-//       n = seen.stretch(i, k)  things i to k - 1, where i <= k and what is put in can be taken out
-//   })
+//   seen = fenwick.new(1000, 2^32, algebra.modulo(2^32).plus)    1000 things, each `unit` at first
+//   seen.add(i, 1)          1 put with thing i
+//   n = seen.upto(k)        things 0 to k - 1 put together, here added up
+//   n = seen.stretch(i, k)  things i to k - 1, where i <= k and what is put in can be taken out
 //
 // A table answers the one in a step and the other in k; this answers both in as many steps as k has digits in base 2 that are 1, or
 // n digits in all (Peter M. Fenwick, 1994).
@@ -123,19 +122,19 @@ pub fn ok(t, a, size, m) {
 }
 
 // A tree of its own and what it is the tree of.
-pub fn with(n ∈ Nat, size ∈ Nat, m, use_it) {
+pub fn new(n ∈ Nat, size ∈ Nat, m) {
     var t := array { m.unit : _ ∈ 0..n - 1 }
     var a := array { m.unit : _ ∈ 0..n - 1 }
     assert empty(t, n, size, m)
     assert empty(a, n, size, m)
-    use_it(record {
+    record {
         add : fn(i, x) { put_in(t, a, i, x, size, m) },
         upto : fn(k) { upto(t, k, size, m) },
         stretch : fn(i, k) { stretch(t, i, k, size, m) },
         ok : fn() { len(t) == n && ok(t, a, size, m) },
         total : fn(k) { algebra.folded(a, k, m) },
         at : fn(i) { a[i] }
-    })
+    }
 }
 fn put_in(t ∈ Array(Int) inout, a ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
     where i < len(t) && x < size && ok(t, a, size, m)

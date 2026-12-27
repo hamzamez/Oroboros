@@ -210,11 +210,11 @@ func TestACsvFileIsReadAsGoReadsIt(t *testing.T) {
 	r := rand.New(rand.NewSource(planted.Seed(t)))
 	pieces := []string{",", "\"", "\r", "\n", "\r\n", "é", "𝄞", " ", ";", "a", "bc", "\\.", "\t"}
 	faults := map[string]string{
-		"a,\"b\nc":       "line 1: a field begins with a quote and has no other\n",
-		"a\nb,c\"d\n":    "line 2: a quote in a field that does not begin with one\n",
-		"a\nb,\"c\"d\n":  "line 2: a field goes on after its last quote\n",
-		"a\nb\rc\n":      "line 2: a carriage return with no newline after it\n",
-		"a,\xff\n":       "line 1: the bytes are no UTF-8\n",
+		"a,\"b\nc":          "line 1: a field begins with a quote and has no other\n",
+		"a\nb,c\"d\n":       "line 2: a quote in a field that does not begin with one\n",
+		"a\nb,\"c\"d\n":     "line 2: a field goes on after its last quote\n",
+		"a\nb\rc\n":         "line 2: a carriage return with no newline after it\n",
+		"a,\xff\n":          "line 1: the bytes are no UTF-8\n",
 		"a\nb,\xc3\n\xa9\n": "line 2: the bytes are no UTF-8\n",
 	}
 	for _, target := range []string{"go", "windows"} {

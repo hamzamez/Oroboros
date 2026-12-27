@@ -20,13 +20,12 @@ use next/list
 use os
 
 pub fn read_line() (Option(String)) {
-    list.with(0, fn(b) {
-        last = loop c = host.byte() invariant b.ok() { c < 0 -> true; c == 10 -> false; else -> { b.push(c); again(host.byte()) } }
-        if last && b.size() == 0 { 'none } else {
-            if b.size() > 0 && b.at(b.size() - 1) == 13 { b.cut(b.size() - 1) } else { () }
-            'some(os.text_of(b.table()))
-        }
-    })
+    b = list.new(0)
+    last = loop c = host.byte() invariant b.ok() { c < 0 -> true; c == 10 -> false; else -> { b.push(c); again(host.byte()) } }
+    if last && b.size() == 0 { 'none } else {
+        if b.size() > 0 && b.at(b.size() - 1) == 13 { b.cut(b.size() - 1) } else { () }
+        'some(os.text_of(b.table()))
+    }
 }
 
 pub fn complain(s ∈ String) () { host.complain(s) }

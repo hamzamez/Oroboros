@@ -4,7 +4,7 @@
 //   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(e)) }
 //   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.rows(t) rows, csv.width(t, i) fields
 //   case csv.column(t, "Amount") { 'some(j) -> …; 'none -> … }    // which field of the first row says so
-//   csv.with(44, 65536, fn(row) { … }, fn(sheet) { … })           // a sheet by pieces, its rows one after another, however large it is
+//   sheet = csv.new(44, 65536, fn(row) { … })                     // a sheet by pieces, its rows one after another, however large it is
 //   w = w ++ csv.row(array { "Rent, December", "950" })           // `"Rent, December",950` and the line's end
 //
 // WHAT IT IS. A field holding a separator, a line's end or a quote is written between quotes, each quote of its own twice, so nothing in a field is taken for what divides them:
@@ -268,13 +268,12 @@ pub fn row(fields ∈ Array(String)) (String) where len(fields) >= 1 { row_by(fi
 
 // --- a sheet by pieces ---------------------------------------------------------------------------------------------------------------------
 
-//   csv.with(44, 65536, fn(row) {                                 // rows whose fields are commas apart, and none longer than 65536
+//   sheet = csv.new(44, 65536, fn(row) {                                 // rows whose fields are commas apart, and none longer than 65536
 //       row.width()  row.text(j)  row.column("Amount")  row.line()       // as of a table's row; the line it begins in, from 1
 //       true                                                             // go on
-//   }, fn(sheet) {
-//       files.reading_into(p, 2^20, sheet)                        // sheet.put(b) of each piece b, from wherever they come
-//       case sheet.end() { 'none -> …; 'some(e) -> io.print_line(csv.said(e)) }
 //   })
+//   files.reading_into(p, 2^20, sheet)                            // sheet.put(b) of each piece b, from wherever they come
+//   case sheet.end() { 'none -> …; 'some(e) -> io.print_line(csv.said(e)) }
 //
 // WHAT IT IS. A sheet may be longer than memory; a row of it is not. A reader stands somewhere (`turn`), and holds the row that is not whole yet and the number of its line, and that is all it knows of what
 // came before. So bytes act on it: who read x and reads y from there is where he would be who read x and y as one, and wherever a sheet is cut, inside a field, between a quote and its second, between CR
@@ -377,8 +376,8 @@ fn readable(out ∈ Array(Byte), p ∈ Nat, ends ∈ Array(Place), k ∈ Nat) (B
 // what `taken` and the reader number
 fn wrong(e ∈ 2..7, line ∈ Nat) (Fault) { case e { 2 -> 'open(line); 3 -> 'inside(line); 4 -> 'after(line); 5 -> 'alone(line); 6 -> 'long(line); _ -> 'no_text(line) } }
 
-// The rows of a sheet given by pieces, each to `visit`; the answer is use_it's.
-pub fn with(sep ∈ Separator, most ∈ 1..2^30, visit, use_it) {
+// The rows of a sheet given by pieces, each to `visit`: what is answered takes the pieces.
+pub fn new(sep ∈ Separator, most ∈ 1..2^30, visit) {
     var out := array { 0 : _ ∈ 0..most - 1 }
     var ends := array { 0 : _ ∈ 0..most - 1 }
     var one := array { 1 }
@@ -406,7 +405,7 @@ pub fn with(sep ∈ Separator, most ∈ 1..2^30, visit, use_it) {
             from := line
         } else { stop(7, from) }
     }
-    use_it(record {
+    record {
         put : fn(b) {
             loop i = 0 invariant 0 <= i && i <= len(b) && sound() {
                 i >= len(b) -> on
@@ -431,5 +430,5 @@ pub fn with(sep ∈ Separator, most ∈ 1..2^30, visit, use_it) {
             } else { () }
             if bad < 2 { 'none } else { 'some(wrong(bad, from)) }
         }
-    })
+    }
 }

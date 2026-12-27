@@ -1,14 +1,13 @@
 // keyed: THE LEAST OF WHAT IS THERE, AGAIN AND AGAIN, WHILE WHAT IS THERE CHANGES: a queue by rank whose ranks may change.
 //
 //   use next/keyed
-//   keyed.with(len(towns), FAR, fn(open) {     things 0 to len(towns) - 1, none in it, each with the key FAR
-//       open.set(x, k)            x is in it, with the key k, whether it was before or not
-//       open.offer(x, k)          the same where k is less than the key x has, and nothing where not: whether it was
-//       x = open.pop()            one with the least key, which is then no more in it, where open.size() > 0
-//       open.least()              the same one, looked at, where open.size() > 0
-//       open.key(x)               the key x has, or had when it was last in it
-//       open.holds(x)             whether x is in it
-//   })
+//   open = keyed.new(len(towns), FAR)    things 0 to len(towns) - 1, none in it, each with the key FAR
+//   open.set(x, k)            x is in it, with the key k, whether it was before or not
+//   open.offer(x, k)          the same where k is less than the key x has, and nothing where not: whether it was
+//   x = open.pop()            one with the least key, which is then no more in it, where open.size() > 0
+//   open.least()              the same one, looked at, where open.size() > 0
+//   open.key(x)               the key x has, or had when it was last in it
+//   open.holds(x)             whether x is in it
 //
 // next/heap holds numbers, any of them as often as it was put in, and what its order reads of one must not change while it is there. This holds each thing once at most,
 // and its key is what changes. A search that finds a better way to a place it has found before says so with `offer`, and needs room for the places and not for all the
@@ -72,16 +71,16 @@ pub fn pop(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) 
     x
 }
 
-// ---- of its own, for as long as use_it runs: things 0 to m - 1, the key of each `far` ----
+// ---- of its own, for as long as the block it is made in: things 0 to m - 1, the key of each `far` ----
 
-pub fn with(m ∈ Nat, far ∈ Int, use_it) {
+pub fn new(m ∈ Nat, far ∈ Int) {
     var a := array { far : _ ∈ 0..m - 1 }
     var h := array { v : v ∈ 0..m - 1 }
     var place := array { v : v ∈ 0..m - 1 }
     var key := array { far : _ ∈ 0..m - 1 }
     var n := 0
     assert closed(a, h, place, key, n, m, parent)
-    use_it(record {
+    record {
         set : fn(x, k) { set_key(a, h, place, key, n, x, k, parent) },
         offer : fn(x, k) { offer(a, h, place, key, n, x, k, parent) },
         pop : fn() { pop(a, h, place, key, n, parent) },
@@ -90,7 +89,7 @@ pub fn with(m ∈ Nat, far ∈ Int, use_it) {
         holds : fn(x) { place[x] < n },
         size : fn() { n },
         ok : fn() { sound(a, h, place, key, n, m, parent) == 1 && len(h) == m && 0 <= n && n <= m }
-    })
+    }
 }
 
 // The place of the first, of n: there is one.

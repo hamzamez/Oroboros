@@ -36,19 +36,18 @@ fn asked(w, s0) {
     said(array { fold.over(t, fold.by(4, fn(x) { x % 4 }, fold.of(w.plus)))[k] : k ∈ 0..3 })
 }
 fn stretches(s0) {
-    fenwick.with(20, 1000, algebra.modulo(1000).plus, fn(seen) {
-        loop i = 0, s = s0 invariant 0 <= i && seen.ok() {
-            i >= 60 -> ()
-            else -> {
-                a = next(s); b = next(a); c = next(b); d = next(c)
-                seen.add(a / 64 % 20, b / 64 % 1000)
-                from = c / 64 % 21
-                to = d / 64 % 21
-                if from <= to { io.print_int(seen.stretch(from, to)) }
-                again(i + 1, d)
-            }
+    seen = fenwick.new(20, 1000, algebra.modulo(1000).plus)
+    loop i = 0, s = s0 invariant 0 <= i && seen.ok() {
+        i >= 60 -> ()
+        else -> {
+            a = next(s); b = next(a); c = next(b); d = next(c)
+            seen.add(a / 64 % 20, b / 64 % 1000)
+            from = c / 64 % 21
+            to = d / 64 % 21
+            if from <= to { io.print_int(seen.stretch(from, to)) }
+            again(i + 1, d)
         }
-    })
+    }
 }
 export fn main() {
     loop k = 0, s = SEED { k >= 30 -> (); else -> { asked(ways.shortest, s); asked(ways.widest, s); again(k + 1, next(s)) } }

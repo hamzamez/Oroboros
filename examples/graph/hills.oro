@@ -35,7 +35,8 @@ export fn main() {
     }
     land = alloc(high)
 
-    minutes = keyed.with(SIDE * SIDE, FAR, fn(open) {
+    open = keyed.new(SIDE * SIDE, FAR)
+    minutes = {
         open.set(0, 0)
         loop p = 0, k = 4 invariant 0 <= p && p < SIDE * SIDE && 0 <= k && k <= 4 && open.ok() {
             k < 4 -> {
@@ -46,6 +47,6 @@ export fn main() {
             open.size() > 0 -> again(open.pop(), 0)
             else -> open.key(SIDE * SIDE - 1)
         }
-    })
+    }
     io.print_line("the easiest way from corner to corner takes " ++ decimal(minutes) ++ " minutes")
 }

@@ -1,11 +1,10 @@
 // ring: A QUEUE IN A TABLE. What is put in first is taken first, and the places of those taken are used again.
 //
 //   use next/ring
-//   ring.with(8, fn(waiting) {          room for 8 whole numbers
-//       waiting.put(x)                  where waiting.size() < 8
-//       x = waiting.take()              the first of them, which is then no more in it, where waiting.size() > 0
-//       waiting.at(k)                   the one k places behind the first, where k < waiting.size()
-//   })
+//   waiting = ring.new(8)           room for 8 whole numbers
+//   waiting.put(x)                  where waiting.size() < 8
+//   x = waiting.take()              the first of them, which is then no more in it, where waiting.size() > 0
+//   waiting.at(k)                   the one k places behind the first, where k < waiting.size()
 //
 // A put into a full queue is refused by the compiler unless the program asked whether there is room, and what it does where there is
 // none is the program's to say. Both take the same time however many there are.
@@ -41,16 +40,16 @@ pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ In
 // k, one of the n there are.
 fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
 
-// A queue of its own, room for cap, for as long as use_it runs.
-pub fn with(cap ∈ Nat, use_it) {
+// A queue of its own, room for cap, which lives as long as the block it is made in.
+pub fn new(cap ∈ Nat) {
     var items := array { 0 : _ ∈ 0..cap - 1 }
     var head := 0
     var n := 0
-    use_it(record {
+    record {
         put : fn(x) { put(items, head, n, x) },
         take : fn() { take(items, head, n) },
         size : fn() { n },
         at : fn(k) { items[slot(head, one(k, n), cap)] },
         ok : fn() { len(items) == cap && 0 <= head && head < cap && 0 <= n && n <= cap }
-    })
+    }
 }

@@ -15,16 +15,17 @@ import (
 func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	planted.Beside(t)
 	const with = "use next/heap\nuse io\n" +
-		"fn last_digit(x ∈ Nat, y ∈ Nat) (Int) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } }\n"
+		"fn last_digit(x ∈ Nat, y ∈ Nat) (Int) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } }\n" +
+		"fn lent(use_it) { use_it(heap.new(9, 100, last_digit)) }\n" // the part that is staged is a function that is given
 	const loop = "        q.push(34)\n        q.push(7)\n        loop i = 0 invariant 0 <= i && q.ok() { q.size() > 0 -> { io.print_int(q.pop()); again(i + 1) }; else -> () }\n"
 	program := func(at string) string {
 		return with + "export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {\n    var r := 0\n" +
-			"    heap.with(9, 100, last_digit, fn(q) { q.push(3); q.push(4); io.print_int(q.pop()) })\n" +
-			"    heap.with(9, 100, last_digit, fn(q) {\n" + strings.Replace(loop, " invariant 0 <= i && q.ok()", "", 1) + "        r := t[" + at + "]\n    })\n    r\n}"
+			"    lent(fn(q) { q.push(3); q.push(4); io.print_int(q.pop()) })\n" +
+			"    lent(fn(q) {\n" + strings.Replace(loop, " invariant 0 <= i && q.ok()", "", 1) + "        r := t[" + at + "]\n    })\n    r\n}"
 	}
 	logicAsk(t, []logicCase{
 		{"an index past the table's end, after the loop", program("n + 50"), "t[n + 50] is an indexing, and n + 50 < len(t) is false here"},
-		{"a heap emptied by a loop, in an order of two parts", with + "export fn f() () {\n    heap.with(9, 100, last_digit, fn(q) {\n" + loop + "    })\n}", ""},
+		{"a heap emptied by a loop, in an order of two parts", with + "export fn f() () {\n    lent(fn(q) {\n" + loop + "    })\n}", ""},
 	})
 	logicPlanted(t, &eval.PlantGivenUpHolds, "with what held left to what is staged next", program("n + 50"), "")
 }

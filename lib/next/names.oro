@@ -1,13 +1,12 @@
 // names: A NUMBER FOR EACH NAME, the smallest that is free, for whatever counts in numbers: a relation's rows, a fold's keys, a map's towns.
 //
 //   use next/names
-//   names.with(fn(ns) {
-//       ns.number(s)                    s's number: the one it has, or the next, from 0
-//       ns.known(s)                     'some(its number), or 'none where s was never numbered
-//       ns.name(k)                      the name whose number is k, where k < ns.size()
-//       ns.size()                       how many names there are
-//       ns.all()                        a table of them, the k-th that whose number is k
-//   })
+//   ns = names.new()
+//   ns.number(s)                    s's number: the one it has, or the next, from 0
+//   ns.known(s)                     'some(its number), or 'none where s was never numbered
+//   ns.name(k)                      the name whose number is k, where k < ns.size()
+//   ns.size()                       how many names there are
+//   ns.all()                        a table of them, the k-th that whose number is k
 //
 // A loop that numbers says `ns.ok()` in its invariant. What is asked of a number no name has is refused by the compiler.
 //
@@ -24,19 +23,19 @@
 // It holds 2^23 names at most, as many as next/relation has room for, and one more ends the program.
 use next/names/host
 
-pub fn with(use_it) {
+pub fn new() {
     var t := array { "" : _ ∈ 0..15 }       // the names,
     var h := array { 0 : _ ∈ 0..15 }        // their hashes,
     var slot := array { -1 : _ ∈ 0..31 }    // and where they are found: a name's number, or -1
     var n := 0
-    use_it(record {
+    record {
         number : fn(s) { number(t, h, slot, n, s) },
         known : fn(s) { a = host.hash(s); k = slot[place(t, h, slot, n, s, a)]; if k < 0 { 'none } else { 'some(held(k, n)) } },
         name : fn(k) { t[one(k, n)] },
         size : fn() { n },
         all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
         ok : fn() { 0 <= n && n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t) }
-    })
+    }
 }
 
 fn number(t ∈ Array(String) inout, h ∈ Array(0..2^32-1) inout, slot ∈ Array(-1..2^23-1) inout, n ∈ Nat inout, s ∈ String) (r ∈ 0..2^23-1)

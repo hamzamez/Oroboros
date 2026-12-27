@@ -75,24 +75,23 @@ fn press() () receive Press {
 
 // orders is who wants n seats in a name: its k-th line is said to main, whatever happens
 fn orders(k ∈ 0..9, name ∈ String, n ∈ 1..SEATS, to_office ∈ Address(Office), to_press ∈ Address(Press), main ∈ Address(ToMain)) () receive call.Reply(Said) {
-    call.with(10000, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
-        office = me.knows(to_office)
-        press = me.knows(to_press)
-        send(main, 'line(k, case office.ask('hold(n)) {
-            call.'is(said) -> case said {
-                'held(b) -> case press.ask('print(name, n)) {
-                    call.'is(said) -> case said { 'ticket(text) -> text; else -> "no ticket" }
-                    why -> {
-                        ignore(office.ask('give_back(b)))
-                        int.decimal(n) ++ " seats given back: " ++ (case why { call.'lost -> "the ticket was lost with its printer"; call.'refused -> "the press has too much to do"; else -> "nothing was heard of the ticket" })
-                    }
+    me = call.new(10000, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })
+    office = me.knows(to_office)
+    press = me.knows(to_press)
+    send(main, 'line(k, case office.ask('hold(n)) {
+        call.'is(said) -> case said {
+            'held(b) -> case press.ask('print(name, n)) {
+                call.'is(said) -> case said { 'ticket(text) -> text; else -> "no ticket" }
+                why -> {
+                    ignore(office.ask('give_back(b)))
+                    int.decimal(n) ++ " seats given back: " ++ (case why { call.'lost -> "the ticket was lost with its printer"; call.'refused -> "the press has too much to do"; else -> "nothing was heard of the ticket" })
                 }
-                'too_few(free) -> "not " ++ int.decimal(n) ++ ", only " ++ int.decimal(free) ++ " are free"
-                else -> "the office says another thing"
             }
-            else -> "the office is closed"
-        }))
-    })
+            'too_few(free) -> "not " ++ int.decimal(n) ++ ", only " ++ int.decimal(free) ++ " are free"
+            else -> "the office says another thing"
+        }
+        else -> "the office is closed"
+    }))
 }
 
 export fn main() () receive ToMain {

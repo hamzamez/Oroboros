@@ -1,10 +1,9 @@
 // union: WHICH THINGS ARE CONNECTED, as pairs of them are joined.
 //
 //   use next/union
-//   union.with(300, fn(net) {              things 0 to 299, each by itself
-//       new = net.join(a, b)               a and b connected, and all that either was connected to; whether they were not before
-//       net.find(a) == net.find(b)         whether they are connected: find gives the least thing a is connected to
-//   })
+//   net = union.new(300)               things 0 to 299, each by itself
+//   new = net.join(a, b)               a and b connected, and all that either was connected to; whether they were not before
+//   net.find(a) == net.find(b)         whether they are connected: find gives the least thing a is connected to
 //
 // WHAT IT IS. Each thing is linked to one no greater, and the end of its links is the least of its class. `join` links the greater end to
 // the lesser. `find` halves the way it goes, so that later ones are short (Tarjan, 1975; Tarjan and van Leeuwen, 1984, for halving): with
@@ -67,14 +66,14 @@ pub fn exactly(z ∈ Int, w ∈ Int, u ∈ Int, v ∈ Int) ()
     ensure made_one(z, u, v) == made_one(w, u, v) ⇔ z == w || (z == u || z == v) && (w == u || w == v) { }
 
 // The classes as a thing, of n things each by itself.
-pub fn with(n ∈ Nat, use_it) {
+pub fn new(n ∈ Nat) {
     var p := array { x : x ∈ 0..n - 1 }
-    use_it(record {
+    record {
         find : fn(a) { find(p, a) },
         join : fn(a, b) { join(p, a, b) },
         ok : fn() { len(p) == n && ok(p) },
         root : fn(x) { root(p, x) }
-    })
+    }
 }
 
 // ---- why the classes are what is said ----------------------------------------

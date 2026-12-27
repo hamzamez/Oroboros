@@ -282,32 +282,31 @@ export fn main() {
 RULES    }
     go = prolog.called(r, "go")
     f = prolog.called(r, "f")
-    prolog.with(r, 2^14, fn(p) {
-        loop i = 0 invariant 0 <= i {
-            i >= SETS -> ()
-            else -> {
-                p.clear()
-                x = p.any()
-                y = p.any()
-                z = p.any()
-                a = p.term(f, array { x, y })
-                w = if i / 6 == 2 { a } else { x }
-                it = p.list(array { x, y, z })
-                p.ask(go, array { p.number(i mod 6), w, if i / 6 == 1 { x } else if i / 6 == 2 { p.list(array { z, x }) } else { y } })
-                loop k = 0, steps = 0 invariant 0 <= k && 0 <= steps && steps <= 10000 {
-                    k >= 8 || steps > 1000 -> io.print_line("enough")
-                    // a few steps at a time: where it was stopped is nothing it remembers
-                    else -> case p.next(37) {
-                        prolog.'yes -> { io.print_line(p.text(it)); again(k + 1, steps + 37) }
-                        prolog.'no -> io.print_line("no more")
-                        prolog.'out_of_steps -> again(k, steps + 37)
-                        prolog.'out_of_room -> io.print_line("enough")
-                    }
+    p = prolog.new(r, 2^14)
+    loop i = 0 invariant 0 <= i {
+        i >= SETS -> ()
+        else -> {
+            p.clear()
+            x = p.any()
+            y = p.any()
+            z = p.any()
+            a = p.term(f, array { x, y })
+            w = if i / 6 == 2 { a } else { x }
+            it = p.list(array { x, y, z })
+            p.ask(go, array { p.number(i mod 6), w, if i / 6 == 1 { x } else if i / 6 == 2 { p.list(array { z, x }) } else { y } })
+            loop k = 0, steps = 0 invariant 0 <= k && 0 <= steps && steps <= 10000 {
+                k >= 8 || steps > 1000 -> io.print_line("enough")
+                // a few steps at a time: where it was stopped is nothing it remembers
+                else -> case p.next(37) {
+                    prolog.'yes -> { io.print_line(p.text(it)); again(k + 1, steps + 37) }
+                    prolog.'no -> io.print_line("no more")
+                    prolog.'out_of_steps -> again(k, steps + 37)
+                    prolog.'out_of_room -> io.print_line("enough")
                 }
-                again(i + 1)
             }
+            again(i + 1)
         }
-    })
+    }
 }
 `
 
@@ -488,32 +487,31 @@ TEXTFACTS        what(0, x, y) if two(x, y)
         what(4, x, y) if ring(x, y)
     }
     what = prolog.called(r, "what")
-    prolog.with(r, 2^14, fn(p) {
-        loop i = 0 invariant 0 <= i {
-            i >= 5 -> ()
-            else -> {
-                p.clear()
-                x = p.any()
-                y = p.any()
-                p.ask(what, array { p.number(i mod 5), x, y })
-                var m := array { 0 : _ ∈ 0..63 }
-                loop k = 0 invariant 0 <= k && k <= 10000 {
-                    k >= 10000 -> io.print_line("never")
-                    else -> case p.next(100000) {
-                        prolog.'yes -> {
-                            of = fn(w) { case p.look(w) { prolog.'number(n) -> n mod 8; prolog.'thing(_) -> 0; prolog.'anything(_) -> 0 } }
-                            m[8 * of(x) + of(y)] := 1
-                            again(k + 1)
-                        }
-                        prolog.'no -> io.print_line(said(alloc(m)))
-                        prolog.'out_of_steps -> io.print_line("out of steps")
-                        prolog.'out_of_room -> io.print_line("out of room")
+    p = prolog.new(r, 2^14)
+    loop i = 0 invariant 0 <= i {
+        i >= 5 -> ()
+        else -> {
+            p.clear()
+            x = p.any()
+            y = p.any()
+            p.ask(what, array { p.number(i mod 5), x, y })
+            var m := array { 0 : _ ∈ 0..63 }
+            loop k = 0 invariant 0 <= k && k <= 10000 {
+                k >= 10000 -> io.print_line("never")
+                else -> case p.next(100000) {
+                    prolog.'yes -> {
+                        of = fn(w) { case p.look(w) { prolog.'number(n) -> n mod 8; prolog.'thing(_) -> 0; prolog.'anything(_) -> 0 } }
+                        m[8 * of(x) + of(y)] := 1
+                        again(k + 1)
                     }
+                    prolog.'no -> io.print_line(said(alloc(m)))
+                    prolog.'out_of_steps -> io.print_line("out of steps")
+                    prolog.'out_of_room -> io.print_line("out of room")
                 }
-                again(i + 1)
             }
+            again(i + 1)
         }
-    })
+    }
 }
 `
 
@@ -599,7 +597,7 @@ func TestAPrologTextIsRefusedForWhatIsWrong(t *testing.T) {
 	}
 	asks := func(name, args string) string {
 		return "use next/prolog (prolog)\nuse io\nexport fn main() {\n    r = prolog { p('a, x) }\n    o = prolog.called(r, \"" + name + "\")\n" +
-			"    prolog.with(r, 100, fn(p) {\n        x = p.any()\n        p.ask(o, array { " + args + " })\n        case p.next(100) { prolog.'yes -> io.print_line(p.text(x)); prolog.'no -> io.print_line(\"-\"); prolog.'out_of_steps -> io.print_line(\"-\"); prolog.'out_of_room -> io.print_line(\"-\") }\n    })\n}\n"
+			"    p = prolog.new(r, 100)\n        x = p.any()\n        p.ask(o, array { " + args + " })\n        case p.next(100) { prolog.'yes -> io.print_line(p.text(x)); prolog.'no -> io.print_line(\"-\"); prolog.'out_of_steps -> io.print_line(\"-\"); prolog.'out_of_room -> io.print_line(\"-\") }\n}\n"
 	}
 	refusedWith(t, "a question of the relation's two things", asks("p", "x, x"), nil, "")
 	refusedWith(t, "a question of one thing", asks("p", "x"), nil, "it_is_of = 2, n = 1")

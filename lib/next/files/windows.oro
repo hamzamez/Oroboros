@@ -257,25 +257,24 @@ provides win32 next/files/host {
         case e {
             'some(_) -> e
             'none -> if k != 1 { remove(p) } else {
-                lists.with("", fn(dirs) {
-                    dirs.push(marked(p))
-                    var bad := 0
-                    keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }
-                    loop i = 0 invariant 0 <= i && dirs.ok() {
-                        i >= dirs.size() -> ()
-                        else -> {
-                            dir = dirs.at(i)
-                            (_, e) = scanned(dir, fn(s) { s != "" }, dirs.ok, fn(name, k, _, _) {
-                                q = dir ++ "\\" ++ name
-                                if k != 1 { keep(remove(q)) } else { dirs.push(q) }
-                            })
-                            keep(e)
-                            again(i + 1)
-                        }
+                dirs = lists.new("")
+                dirs.push(marked(p))
+                var bad := 0
+                keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }
+                loop i = 0 invariant 0 <= i && dirs.ok() {
+                    i >= dirs.size() -> ()
+                    else -> {
+                        dir = dirs.at(i)
+                        (_, e) = scanned(dir, fn(s) { s != "" }, dirs.ok, fn(name, k, _, _) {
+                            q = dir ++ "\\" ++ name
+                            if k != 1 { keep(remove(q)) } else { dirs.push(q) }
+                        })
+                        keep(e)
+                        again(i + 1)
                     }
-                    loop more = true invariant dirs.ok() { !more || dirs.size() < 1 -> (); else -> { keep(remove(dirs.pop())); again(true) } }
-                    if bad == 0 { 'none } else { 'some(bad) }
-                })
+                }
+                loop more = true invariant dirs.ok() { !more || dirs.size() < 1 -> (); else -> { keep(remove(dirs.pop())); again(true) } }
+                if bad == 0 { 'none } else { 'some(bad) }
             }
         }
     }

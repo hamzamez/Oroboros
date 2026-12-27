@@ -154,8 +154,8 @@ hits a wall that needs language work, stop, research it, design it.
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 since [f64text](gauntlet/results/f64text-2026-12-23.md). The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
 - **Provability**, once a definition: **26,572 of 26,574** integer operations proven inside their target's word, the two left a host map's count; **6,581 of 6,777** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 45.0%. Declared by hand and checked against the host: 9,307 of the 9,439 names of 171 Go packages
-  (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 7,907 drafted from the SDK's headers.
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 45.1%. Declared by hand and checked against the host: 9,307 of the 9,439 names of 171 Go packages
+  (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 8,029 drafted from the SDK's headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
 - **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 9.0 : 1 in the latest. The largest program is `examples/lines/weblog.oro`, 307 lines. **Write programs, and let them demand the analysis.**

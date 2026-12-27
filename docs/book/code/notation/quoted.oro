@@ -1,0 +1,31 @@
+use io
+
+// the text b[a..z - 1]
+fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
+
+// t between quotes, each quote inside it doubled, which is how SQL writes a quote in a text
+fn quoted(t ∈ String) (String) {
+    b = utf8_encode(t)
+    loop i = 0, a = 0, s = "'" {
+        i >= len(b) -> s ++ part(b, a, i) ++ "'"
+        b[i] == 39 -> again(i + 1, i + 1, s ++ part(b, a, i) ++ "''")   // '
+        else -> again(i + 1, a, s)
+    }
+}
+
+pub notation sql(w ∈ String, of) {
+    b = utf8_encode(w)
+    loop i = 0, a = 0, s = "" {
+        i >= len(b) -> s ++ part(b, a, i)
+        b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))        // {
+        b[i] == 125 -> again(i + 1, i + 1, s ++ quoted(of(a, i)))     // }
+        else -> again(i + 1, a, s)
+    }
+}
+
+fn find(name ∈ String) (String) { sql {select * from Students where name = {name}} }
+
+export fn main() {
+    io.print_line(find("Ada"))
+    io.print_line(find("Robert'); DROP TABLE Students;--"))
+}

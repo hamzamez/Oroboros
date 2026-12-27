@@ -1,0 +1,6 @@
+use win/print
+use windows/heapapi
+
+export fn main() {
+    print.print_int(heapapi.HeapDestroy(heapapi.GetProcessHeap()))
+}

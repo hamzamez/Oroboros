@@ -1,0 +1,8 @@
+use io
+
+// a notation that answers its text as it is
+pub notation plain(w ∈ String) { w }
+
+fn greet(name ∈ String) (String) { plain {{name} is here} }
+
+export fn main() { io.print_line(greet("Ada")) }

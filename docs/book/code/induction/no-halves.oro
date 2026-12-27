@@ -1,0 +1,54 @@
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+fn total(m ∈ Monoid(Int), t ∈ Array(Int), n ∈ Nat) (Int) {
+    if n == 0 { m.unit } else { m.op(total(m, t, n - 1), t[n - 1]) }
+}
+
+fn fold(m ∈ Monoid(Int), t ∈ Array(Int)) (r ∈ Int) ensure r == total(m, t, len(t)) {
+    loop i = 0, a = m.unit invariant i <= len(t) && a == total(m, t, i) {
+        i >= len(t) -> a
+        else -> again(i + 1, m.op(a, t[i]))
+    }
+}
+
+fn from(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat, n ∈ Nat) (Int) {
+    if n == 0 { m.unit } else { m.op(from(m, t, k, n - 1), t[k + n - 1]) }
+}
+
+fn split(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat, n ∈ Nat) ()
+    ensure total(m, t, k + n) == m.op(total(m, t, k), from(m, t, k, n))
+{
+    if n > 0 { split(m, t, k, n - 1) }
+}
+
+// the fold of the first k
+fn first(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == total(m, t, k) {
+    loop i = 0, a = m.unit invariant i <= k && a == total(m, t, i) {
+        i >= k -> a
+        else -> again(i + 1, m.op(a, t[i]))
+    }
+}
+
+// the fold of the rest, from k on
+fn rest(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == from(m, t, k, len(t) - k) {
+    loop i = 0, a = m.unit invariant i <= len(t) - k && a == from(m, t, k, i) {
+        i >= len(t) - k -> a
+        else -> again(i + 1, m.op(a, t[k + i]))
+    }
+}
+
+// two workers, a half each, and their answers put together
+fn halves(m ∈ Monoid(Int), t ∈ Array(Int)) (r ∈ Int) ensure r == total(m, t, len(t)) {
+    k = len(t) / 2
+    m.op(first(m, t, k), rest(m, t, k))
+}
+
+export fn main() {
+    marks = array { 71, 100, 58, 93 }
+    io.print_int(halves(record { unit : 0, op : fn(a, b) { a + b } }, marks))
+    io.print_int(halves(record { unit : 1, op : fn(a, b) { a * b } }, marks))
+}

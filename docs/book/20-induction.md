@@ -33,7 +33,7 @@ number to a power that is older than zero, what a sort promises, a machine that 
 comparing, and the sieve of Eratosthenes with nothing left to trust.
 
 The examples are in [code/induction/](code/induction/). `go run docs/book/check.go
-docs/book/20-induction.md` re-runs every block. Checked 2026-12-23.
+docs/book/20-induction.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
@@ -552,6 +552,67 @@ export fn main() {
 
 `split` is the theorem worth having. The fold of a table is the operation of the folds of its two parts, wherever it is cut, so two workers may take a half each. It is proven once, of every monoid there is and
 of those no one has thought of, by an induction whose step is the law of grouping.
+
+Two papers lean on this theorem without stating it. In 2004 Jeffrey Dean and Sanjay Ghemawat
+described *MapReduce*, the way Google folded more text than one machine holds on thousands of
+machines: each machine folds its part, and the parts' answers are folded together. The paper asks
+one thing of the operation where machines combine partial answers, that it be associative and
+commutative. In 2009 Guy Steele told a conference of functional programmers that the fold from left
+to right, the first loop they all learn, was "slightly harmful" for the same reason: it fixes an
+order that an associative operation does not need, and a machine with many processors wants the
+table cut. Both ask the programmer to see to the law. Here the law is the record's set, and the
+cutting is a theorem a definition may use:
+
+<!-- part docs/book/code/induction/halves.oro -->
+```oro
+// the fold of the first k
+fn first(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == total(m, t, k) {
+    loop i = 0, a = m.unit invariant i <= k && a == total(m, t, i) {
+        i >= k -> a
+        else -> again(i + 1, m.op(a, t[i]))
+    }
+}
+
+// the fold of the rest, from k on
+fn rest(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == from(m, t, k, len(t) - k) {
+    loop i = 0, a = m.unit invariant i <= len(t) - k && a == from(m, t, k, i) {
+        i >= len(t) - k -> a
+        else -> again(i + 1, m.op(a, t[k + i]))
+    }
+}
+
+// two workers, a half each, and their answers put together
+fn halves(m ∈ Monoid(Int), t ∈ Array(Int)) (r ∈ Int) ensure r == total(m, t, len(t)) {
+    k = len(t) / 2
+    split(m, t, k, len(t) - k)
+    m.op(first(m, t, k), rest(m, t, k))
+}
+
+export fn main() {
+    marks = array { 71, 100, 58, 93 }
+    io.print_int(halves(record { unit : 0, op : fn(a, b) { a + b } }, marks))
+    io.print_int(halves(record { unit : 1, op : fn(a, b) { a * b } }, marks))
+}
+```
+
+<!-- run go docs/book/code/induction/halves.oro -->
+```
+322
+38297400
+```
+
+`first` and `rest` are the two workers, and each promises what it folded, in `total`'s and `from`'s
+words. `halves` claims that their two answers, put together, are the fold of the whole table. The
+line `split(m, t, k, len(t) - k)` is the theorem called at the cut, and it is the proof. Take the
+line out, and the claim is what it would be in any other language, a hope:
+
+<!-- gen go docs/book/code/induction/no-halves.oro -->
+```
+oro: halves, line 47: the body does not establish its `ensure`, r == total(m, t, len(t))
+```
+
+Nothing here runs on two processors: the halves are folded one after the other. What is proven is
+that they may be, for every monoid, and that is the part the two papers left to the programmer.
 
 The two parts keep their order, and a claim that forgets it says too much:
 
@@ -1166,6 +1227,11 @@ header's sets only, and a proof may be by cases
 ([0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)); no axioms in a program
 ([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)). The rules and every
 refusal are in [spec/claims.md](../spec/claims.md) §7 and §8.
+
+MapReduce is Dean and Ghemawat, *MapReduce: Simplified Data Processing on Large Clusters*, OSDI 2004;
+its section on the combiner function is where the operation is asked to be commutative and
+associative. Steele's talk is *Organizing Functional Code for Parallel Execution; or, foldl and foldr
+Considered Slightly Harmful*, ICFP 2009.
 
 ---
 

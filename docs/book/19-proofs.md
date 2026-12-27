@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-23.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
@@ -1239,6 +1239,77 @@ product = record { unit : 0, op : fn(a, b) { a * b } }
 oro: main, line 22: combine's `where` is false at a call: combine requires ∀ a ∈ Int : m.op(m.unit, a) == a && m.op(a, m.unit) == a, which does not hold
 ```
 
+The word is algebra's, and programmers took it with the thing. Haskell's library has a class called
+`Monoid`, an operation and a unit, and its page lists the same two laws under the words "instances
+should satisfy the following". They are sentences on a page. No compiler reads them, and a programmer
+who declares a monoid that is none is told nothing. Here the laws are the set, so they are asked of
+each record at the call that gives it.
+
+The laws catch the operations that only look like the others. The largest of a table is a loop of the
+same shape, and it is tempting to start it at 0:
+
+<!-- part docs/book/code/claims/no-largest.oro -->
+```oro
+largest = record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } } }
+```
+
+<!-- gen go docs/book/code/claims/no-largest.oro -->
+```
+oro: main, line 22: combine's `where` is false at a call: combine requires ∀ a ∈ Int : m.op(m.unit, a) == a && m.op(a, m.unit) == a, which does not hold
+```
+
+It is the first law again, and it is right: the larger of 0 and −5 is 0, so 0 changes something. A
+table of debts would have answered 0 for its largest, a number that is not in it. Over all the
+integers the larger of two has no unit at all, since there is no smallest integer to start from. Over
+the numbers from 0 up it has one, and `Monoid` takes the set as its argument for exactly this:
+
+<!-- file docs/book/code/claims/largest.oro -->
+```oro
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+// the same loop, over the numbers from 0 up
+fn combine(t ∈ Array(Nat), m ∈ Monoid(Nat)) (Nat) {
+    loop i = 0, a = m.unit invariant a >= 0 { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+largest = record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 14, 5 }, largest))
+}
+```
+
+<!-- run go docs/book/code/claims/largest.oro -->
+```
+14
+```
+
+The same record, refused as a `Monoid(Int)`, is a `Monoid(Nat)`: whether a thing is a monoid depends
+on the set it is one over. (The loop says `invariant a >= 0`, which the record's own header, an answer
+in `Nat`, ought to have told it.)
+
+The second law has its own catch. Subtraction has no unit on the left, since 0 − 5 is not 5. Give it
+one by hand, so that 0 on either side changes nothing, and the first law holds:
+
+<!-- part docs/book/code/claims/no-minus.oro -->
+```oro
+minus = record { unit : 0, op : fn(a, b) { if a == 0 { b } else { if b == 0 { a } else { a - b } } } }
+```
+
+<!-- gen go docs/book/code/claims/no-minus.oro -->
+```
+oro: main, line 22: combine requires ∀ a ∈ Int : ∀ b ∈ Int : ∀ c ∈ Int : m.op(m.op(a, b), c) == m.op(a, m.op(b, c)), which does not follow here
+```
+
+(5 − 3) − 1 is 1 and 5 − (3 − 1) is 3, so the grouping is not free, and a total would depend on which
+end of the table the loop began at. The message says *does not follow* where the first said *does
+not hold*: there the compiler had a number that breaks the law, and here it has no proof of it, which
+is as much of a refusal (§19.10).
+
 Such a record is given to a definition and is nothing more: it is no value of the running program, so it goes in no table and no definition gives one back. Nothing is paid for it either. Where the table is
 known only while the program runs, the Go that `combine` becomes is a loop with an addition in it, and no record, no function and no call.
 
@@ -1871,6 +1942,9 @@ be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-
 property inside another, and a set by its elements' formula
 ([0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md),
 [0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)).
+
+Haskell's laws for `Monoid` are in the documentation of `Data.Monoid`, in its `base` library. That the
+loop over a `Monoid(Nat)` has to say `a >= 0` is finding 392 in the [index](README.md).
 
 ---
 

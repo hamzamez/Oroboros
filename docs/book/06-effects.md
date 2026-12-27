@@ -44,7 +44,7 @@ two
 
 Ask what `io.print_line("one")` *is*. In chapters 2 to 5 the answer to that question was always a
 value: `3 < 4` is `true`, `h(1, 2)` is whatever `h` gives for 1 and 2. This call has a value too
-(it is `()`, the value that says nothing, §5.9). But nobody wrote it for its value. It was written because,
+(it is `()`, which is what "nothing" is here, §2.4). But nobody wrote it for its value. It was written because,
 when it is evaluated, a line appears on a screen.
 
 > **An effect is anything an expression does besides having a value.** Printing is one. So is

@@ -1160,7 +1160,7 @@ export fn main() {
             walk(filepath.Join(dir, "nowhere"))
             ignore(os.RemoveAll(dir))
         }
-        result.'err(e) -> { ignore(e); io.print_line("no directory"); () }
+        result.'err(e) -> { ignore(e); io.print_line("no directory") }
     }
 }
 ```

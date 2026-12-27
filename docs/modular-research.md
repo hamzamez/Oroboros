@@ -68,6 +68,8 @@ and it is what Go does with a package's export data.
 
 Each is a step with its own result, and 3 is of use without 4: the decision is smaller where the text is not.
 
+**Items 2 to 4 are built on Go and in the browser for an entry of 300 statements or more** ([closed](../gauntlet/results/closed-2026-12-27.md)), where a body's own relation of its answer to what it is given is sought where a caller's claim wants it. Left are windows, whose factoring they replace, an opened body's call kept in the text, and item 5.
+
 ## 5. What is measured first
 
 - **M1**: hamza's brother's program: its inlined size, π of its definitions, how many have a header, the phase its memory peaks in.

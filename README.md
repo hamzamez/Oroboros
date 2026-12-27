@@ -168,7 +168,9 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
    Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program
-   ([modular](docs/modular-research.md)). Its first parts are built: `freq` compiles after an edit in 4 seconds and not 12, and a program over the library's Prolog in 25 and not 103.
+   ([modular](docs/modular-research.md)). Its first parts are built: `freq` compiles after an edit in 4 seconds and not 12, and a program over the library's Prolog in 25 and not 103;
+   and a large program has each definition's body once, so a tool of 2,700 lines is 272 KB of Go and not 941, which Go builds in 0.8 seconds and not 4.6
+   ([closed](gauntlet/results/closed-2026-12-27.md)).
 4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) asks for a part of a record to be lent, and for a header that takes
    a set. Built of it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices, in `lib/next`, each with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,727 functions drafted and 131 by hand; and the

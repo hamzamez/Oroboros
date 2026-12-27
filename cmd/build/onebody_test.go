@@ -46,9 +46,27 @@ func TestABodyIsStagedOnce(t *testing.T) {
 	if n := strings.Count(emittedFor(t, digitsThrice, "go", ""), " > 47)"); n != 1 {
 		t.Errorf("the body stands %d times in the text", n)
 	}
-	t.Setenv("ORO_CLOSED", "")
+	t.Setenv("ORO_CLOSED", "0")
 	if n := strings.Count(emittedFor(t, digitsThrice, "go", ""), " > 47)"); n != 3 {
 		t.Errorf("with no call closed the body stands %d times, and there are 3 calls: the count above says nothing", n)
+	}
+}
+
+// A LARGE PROGRAM HAS EACH BODY ONCE, and a small one, or one whose bodies are called once, none apart.
+func TestALargeProgramHasEachBodyOnce(t *testing.T) {
+	closing(t)
+	bodies := func(from, src string) int {
+		t.Setenv("ORO_CLOSED", from)
+		return strings.Count(emittedFor(t, src, "go", ""), "func ")
+	}
+	once := strings.Replace(digitsThrice, "digits(utf8_encode(a)) * 10000 + digits(utf8_encode(b)) * 100 + digits(utf8_encode(c))", "digits(utf8_encode(a ++ b ++ c))", 1)
+	for _, c := range []struct {
+		from, src string
+		n         int
+	}{{"10", digitsThrice, 2}, {"10000", digitsThrice, 1}, {"", digitsThrice, 1}, {"0", digitsThrice, 1}, {"10", once, 1}, {"1", once, 2}} {
+		if n := bodies(c.from, c.src); n != c.n {
+			t.Errorf("from %q statements: %d functions, want %d, of\n%s", c.from, n, c.n, c.src)
+		}
 	}
 }
 

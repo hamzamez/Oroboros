@@ -960,7 +960,7 @@ func closeFrom(s string) int {
 	if n, err := strconv.Atoi(s); err == nil {
 		return n
 	}
-	return 0
+	return 300
 }
 
 // littleApart is of 20 the part of a program's statements which the bodies apart have, over which each body once saves too little of the proving for what is hidden in a call.

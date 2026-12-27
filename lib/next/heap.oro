@@ -77,7 +77,13 @@ fn through(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1
 pub fn with(cap ∈ Nat, m ∈ Nat, c, use_it) {
     var h := array { 0 : _ ∈ 0..cap - 1 }
     var n := 0
-    lent(h, n, cap, m, c, use_it)
+    use_it(record {
+        push : fn(x) { push(h, n, x, m, c) },
+        pop : fn() { pop(h, n, m, c) },
+        least : fn() { h[top(n)] },
+        size : fn() { n },
+        ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
+    })
 }
 
 // The same, with the numbers of t in it at first, as `arrange` puts them, and room for cap.
@@ -85,10 +91,6 @@ pub fn of(t ∈ Array(Nat), cap ∈ Nat, m ∈ Nat, c, use_it) {
     var h := array { if k < len(t) { t[k] } else { 0 } : k ∈ 0..cap - 1 }
     var n := len(t)
     arrange(h, n, m, c)
-    lent(h, n, cap, m, c, use_it)
-}
-
-fn lent(h inout, n inout, cap, m, c, use_it) {
     use_it(record {
         push : fn(x) { push(h, n, x, m, c) },
         pop : fn() { pop(h, n, m, c) },

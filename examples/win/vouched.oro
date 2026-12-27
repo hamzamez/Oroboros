@@ -1,0 +1,139 @@
+// Who vouches for a certificate, one after another to the root, as this machine sees it: each one's name, the days it is good for, and what is wrong with it. Nothing is asked of the network and nothing is changed.
+//
+//   oro run examples/win/vouched.oro server.pem intermediate.pem
+//
+// The first certificate of the first file is the one asked about; the others, there and in the files after it, are what a server sends beside its own, used where the chain needs them and trusted no more than any. A file is PEM, of one or
+// many, or DER. The status is 0 where this machine trusts the certificate, for whatever use, 1 where it does not, and 2 where there is none to ask about. Whether it has been revoked is not asked, and nor is whose name it is good for.
+use llvm/str
+use os
+use result
+use win/print
+use windows/minwindef
+use windows/processthreadsapi
+use windows/timezoneapi
+use windows/wincrypt
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn name(c) (String) {
+    var b := array { 0 : _ ∈ 0..511 }
+    m = wincrypt.CertGetNameStringA(c, wincrypt.CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, 'none, b)
+    if m < 2 || m > len(b) { "no name" } else if utf8_valid(b[0:m - 1]) { str.text(b[0:m - 1]) } else { "no name" }
+}
+
+fn two(n) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
+fn day(t ∈ minwindef.FILETIME) (String) {
+    (s, ok) = timezoneapi.FileTimeToSystemTime(t)
+    if ok == 0 { "?" } else { decimal(s.wYear) ++ "-" ++ two(s.wMonth) ++ "-" ++ two(s.wDay) }
+}
+
+// what the numbers of CERT_TRUST_STATUS's page say is wrong, by commas
+fn wrongs(status ∈ 0..2^32-1) (String) {
+    bits = array { 1, 4, 8, 16, 32, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 1048576, 67108864, 134217728 }
+    words = array { "not good today", "revoked", "its signature is not its issuer's", "not for this use", "a root this machine does not trust", "it vouches for itself by others", "an extension that cannot be read", "against a policy",
+        "its issuer may not vouch for others", "a name its issuer may not vouch for", "a limit on names Windows does not know", "a name no limit speaks of", "a name its issuer may not vouch for", "a name its issuer excludes", "who vouches for it is not here",
+        "a signature too weak", "distrusted by name", "something critical Windows does not know" }
+    loop i = 0, s = "", rest = status {
+        i >= 18 -> if rest == 0 { s } else if s == "" { "error " ++ decimal(rest) } else { s ++ ", error " ++ decimal(rest) }
+        status & bits[i] != 0 -> again(i + 1, if s == "" { words[i] } else { s ++ ", " ++ words[i] }, rest & (2^32 - 1 - bits[i]))
+        else -> again(i + 1, s, rest)
+    }
+}
+
+// where `mark` begins in b, at i or after it, or len(b)
+fn find(b ∈ Array(0..255), mark ∈ Array(0..255), i ∈ Nat) (Nat) {
+    loop i = i {
+        i + len(mark) > len(b) -> len(b)
+        loop k = 0 { k >= len(mark) -> true; i + k < len(b) && b[i + k] == mark[k] -> again(k + 1); else -> false } -> i
+        else -> again(i + 1)
+    }
+}
+
+fn begins() { str.utf8("-----BEGIN CERTIFICATE-----") }
+fn ends() { str.utf8("-----END CERTIFICATE-----") }
+
+// f of the bytes a PEM block between lo and hi is of, or z
+fn block(b ∈ Array(0..255), lo ∈ Nat, hi ∈ Nat, z, f) {
+    if lo >= hi || hi > len(b) || hi - lo > 2^24 { z } else {
+        var d := array { 0 : _ ∈ 0..hi-lo-1 }
+        var n := hi - lo
+        (_, _, ok) = wincrypt.CryptStringToBinaryA(b[lo:hi], wincrypt.CRYPT_STRING_BASE64HEADER, d, n)
+        if ok == 0 || n > len(d) { z } else { f(d[0:n]) }
+    }
+}
+fn der(b ∈ Array(0..255), z, f) { if len(b) == 0 || len(b) > 2^24 { z } else { f(b) } }
+
+// step(acc, bytes) of each certificate of a file, from z
+fn each(b ∈ Array(0..255), z, step) {
+    first = find(b, begins(), 0)
+    if first >= len(b) { der(b, z, fn(d) { step(z, d) }) } else {
+        loop i = first, acc = z {
+            i >= len(b) -> acc
+            else -> { j = find(b, ends(), i) + 25; next = block(b, i, j, acc, fn(d) { step(acc, d) }); again(if j >= len(b) { len(b) } else { find(b, begins(), j) }, next) }
+        }
+    }
+}
+
+// the certificate a file begins with, the program's to free
+fn asked(b ∈ Array(0..255)) {
+    first = find(b, begins(), 0)
+    make = fn(d) { wincrypt.CertCreateCertificateContext(wincrypt.X509_ASN_ENCODING, d) }
+    if first >= len(b) { der(b, 'none, make) } else { block(b, first, find(b, ends(), first) + 25, 'none, make) }
+}
+
+// what one file has, put with the others: how many
+fn gather(store ∈ wincrypt.HCERTSTORE, path ∈ String) (Nat) {
+    case os.ReadFile(path) {
+        result.'err(_) -> { says("vouched: " ++ path ++ " cannot be read"); 0 }
+        result.'ok(b) -> {
+            n = each(b, 0, fn(n ∈ Nat, d) { if wincrypt.CertAddEncodedCertificateToStore('some(store), wincrypt.X509_ASN_ENCODING, d, wincrypt.CERT_STORE_ADD_ALWAYS) == 0 { n } else { n + 1 } })
+            if n == 0 { says("vouched: " ++ path ++ " has no certificate") } else { () }
+            n
+        }
+    }
+}
+
+// each certificate of the chain, a line, and what is wrong with the whole
+fn told(c ∈ wincrypt.PCCERT_CONTEXT, store ∈ wincrypt.HCERTSTORE) (0..2) {
+    flags = wincrypt.CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL | wincrypt.CERT_CHAIN_DISABLE_AIA | wincrypt.CERT_CHAIN_DISABLE_AUTH_ROOT_AUTO_UPDATE
+    (chain, bad) = wincrypt.chain_of(c, 'some(store), flags)
+    case chain {
+        'none -> { says("vouched: no chain, error " ++ decimal(bad)); 2 }
+        'some(chain) -> {
+            wincrypt.links(chain, (), fn(_, c, wrong, _) {
+                (from, until) = wincrypt.validity(c)
+                says(name(c) ++ ", " ++ day(from) ++ " to " ++ day(until) ++ if wrong == 0 { "" } else { ": " ++ wrongs(wrong) })
+                ()
+            })
+            (wrong, _) = wincrypt.trust(chain)
+            says(if wrong == 0 { "trusted" } else { "not trusted: " ++ wrongs(wrong) })
+            wincrypt.CertFreeCertificateChain(chain)
+            if wrong == 0 { 0 } else { 1 }
+        }
+    }
+}
+
+fn about(path ∈ String, store ∈ wincrypt.HCERTSTORE) (0..2) {
+    case os.ReadFile(path) {
+        result.'err(_) -> 2
+        result.'ok(b) -> case asked(b) {
+            'none -> 2
+            'some(c) -> { r = told(c, store); ignore(wincrypt.CertFreeCertificateContext('some(c))); r }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { says("vouched CERTIFICATE [MORE...]"); processthreadsapi.ExitProcess(2) } else {
+        case wincrypt.CertOpenStore("Memory", 0, 0, 0, 'none) {
+            'none -> { says("vouched: no store"); processthreadsapi.ExitProcess(2) }
+            'some(store) -> {
+                loop i = 1 { i >= len(a) -> (); else -> { ignore(gather(store, a[i])); again(i + 1) } }
+                r = about(a[1], store)
+                ignore(wincrypt.CertCloseStore('some(store), 0))
+                processthreadsapi.ExitProcess(r)
+            }
+        }
+    }
+}

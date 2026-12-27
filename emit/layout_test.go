@@ -58,6 +58,8 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			// handles one after another, a table's in C (targets/win32/waits.oro), and a credential as it is written, its fields CREDENTIALA's
 			"typedef struct { HANDLE a, b; } HANDLES_2;\ntypedef struct { HANDLE a, b, c; } HANDLES_3;\ntypedef struct { HANDLE a, b, c, d; } HANDLES_4;\ntypedef struct { HANDLE a, b; } WAITABLES_2;\ntypedef struct { HANDLE a, b, c; } WAITABLES_3;\ntypedef struct { HANDLE a, b, c, d; } WAITABLES_4;\n" +
 			"typedef CREDENTIALA Written;\n" +
+			// the file of a debug event that has one, the first field of its union's two (targets/win32/debugapi.oro)
+			"typedef struct { HANDLE hFile; } EVENT_FILE;\n" +
 			// a VARIANT's union by its two words, of which i686 has the first two halves (targets/win32/oaidl.oro)
 			"#define lo llVal\n#define hi pRecInfo\n" +
 			// a hash of four numbers, an array's in C

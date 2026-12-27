@@ -1,6 +1,43 @@
 // debugapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/debugapi.tsv.
 //
 // DEBUGGING ANOTHER PROCESS: an event waited for, and the process let go on. Only the thread that made the debugged process may wait for its events.
+//
+// WHAT HAPPENED, DEBUG_EVENT, is a union that its first number tells apart, so an event is read in memory of its own and answered as numbers: `code`, whose it is, and what one of its kinds has, 0 where it is of another. `status` is an ended
+// process's, EXIT_PROCESS_DEBUG_EVENT 5; `exception`, `first` and `address` are of EXCEPTION_DEBUG_EVENT 1: its code, whether no handler of the program's has seen it yet, and where; `base` is where a library lies, LOAD_DLL_DEBUG_EVENT 6 and UNLOAD_DLL_DEBUG_EVENT 7.
+// ONE HANDLE IS THE DEBUGGER'S, by WaitForDebugEvent's page: the file of a process or of a library just loaded, 3 and 6, which it should close by CloseHandle, and which its struct's page says may be NULL. The event's handles of the process and of
+// its threads Windows closes itself, in ContinueDebugEvent after their end, so none is answered here: a program has CreateProcess's two, which are others.
+// Where the fields are: three numbers of four bytes, then the union, at a multiple of an address's size. EXCEPTION_RECORD is two numbers, two addresses, a number, and fifteen of an address's size, and dwFirstChance follows it.
+module windows/debugapi {
+    use llvm
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/winnt
+
+    fn wait(p ∈ ptr, ms ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WaitForDebugEvent(p, ms) stdcall lib "kernel32" }
+    // the file of an event that has one: read once of an event, for it is given each time it is read
+    set EVENT_FILE = record { hFile ∈ Option(winnt.HANDLE) }
+    repr EVENT_FILE c(hFile)
+    fn file_at(p ∈ ptr) (e ∈ EVENT_FILE) ensure e.hFile ↦ _ { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+
+    pub fn WaitForDebugEvent(ms ∈ minwindef.DWORD) {
+        wide = basetsd.POINTER_BYTES == 8
+        u = if wide { 16 } else { 12 }
+        held.room(176, (record { code : 0, process : 0, thread : 0, status : 0, exception : 0, first : false, address : 0, base : 0, hFile : 'none }, 0), fn(p) {
+            r = wait(p, ms)
+            code = if r == 0 { 0 } else { held.number(p) }
+            x = held.past(p, u)
+            (record {
+                code : code, process : held.number(held.past(p, 4)), thread : held.number(held.past(p, 8)),
+                status : if code == 5 { held.number(x) } else { 0 },
+                exception : if code == 1 { held.number(x) } else { 0 },
+                first : code == 1 && held.number(held.past(x, if wide { 152 } else { 80 })) != 0,
+                address : if code == 1 { held.address(held.past(x, if wide { 16 } else { 12 })) } else { 0 },
+                base : if code == 6 { held.address(held.past(x, basetsd.POINTER_BYTES)) } else if code == 7 { held.address(x) } else { 0 },
+                hFile : if code == 3 || code == 6 { file_at(x).hFile } else { 'none } }, r)
+        })
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/debugapi {
     use windows/minwindef
@@ -14,5 +51,5 @@ module windows/debugapi {
     pub fn DebugActiveProcessStop(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DebugActiveProcessStop stdcall lib "kernel32" }
     pub fn CheckRemoteDebuggerPresent(hProcess ∈ winnt.HANDLE) (pbDebuggerPresent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) ensure hProcess' ↦ _ { host expr call CheckRemoteDebuggerPresent(hProcess, &pbDebuggerPresent) stdcall lib "kernel32" }
 }
-// left out, DEBUG_EVENT: its field ExceptionRecord is a EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: WaitForDebugEvent, WaitForDebugEventEx
+// left out, DEBUG_EVENT: its field ExceptionRecord is a EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: WaitForDebugEventEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): OutputDebugStringW

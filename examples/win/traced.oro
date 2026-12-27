@@ -1,0 +1,119 @@
+// What a command does as Windows sees it: each process it starts, and those start, each library each of them loads and from where, a fault nobody caught, and how each ended.
+//
+//   oro run examples/win/traced.oro cmd.exe /c dir
+//
+// A line each, to standard error, the process's number first, so what the command writes is its own. The status is the command's; 125 where it could not be started. A library that is taken from another folder than one thinks, a helper
+// that ends with an error nobody tells, a program that stops before it says why: each is a line here. Windows tells a debugger all of it, and this is one that only listens. A program of 32 bits may trace no other than such a one.
+use llvm/str
+use next/hex
+use windows/debugapi
+use windows/errhandlingapi
+use windows/fileapi
+use windows/handleapi
+use windows/minwinbase
+use windows/processenv
+use windows/processthreadsapi
+use windows/winbase
+use windows/winnt
+
+fn say(s ∈ String) {
+    line = str.utf8(s ++ "\n")
+    case processenv.GetStdHandle(winbase.STD_ERROR_HANDLE) { 'some(to) -> if len(line) <= 2^32-1 { ignore(fileapi.WriteFile(to, line)) } else { () }; 'none -> () }
+}
+
+// where the command begins in the line that started this one: past the first word, which quotes may hold, and the spaces after it
+fn rest(line ∈ Array(0..255)) (Nat) {
+    end = loop i = 0, quoted = false {
+        i >= len(line) || line[i] == 0 -> i
+        line[i] == 34 -> again(i + 1, !quoted)
+        line[i] == 32 && !quoted -> i
+        else -> again(i + 1, quoted)
+    }
+    loop i = end { i >= len(line) -> i; line[i] == 32 -> again(i + 1); else -> i }
+}
+
+// a number of 32 bits, as Windows' own lists of errors write it
+fn hexadecimal(n ∈ 0..2^32-1) { "0x" ++ hex.text(array { n / 16777216, n / 65536 mod 256, n / 256 mod 256, n mod 256 }) }
+
+// the file a handle is of, and the handle closed
+fn named(h) {
+    case h {
+        'none -> "a file Windows does not name"
+        'some(f) -> {
+            var b := array { 0 : _ ∈ 0..32767 }
+            n = fileapi.GetFinalPathNameByHandleA(f, b, 0)
+            ignore(handleapi.CloseHandle(f))
+            from = if n >= 7 && b[0] == 92 && b[1] == 92 && b[2] == 63 && b[5] == 58 { 4 } else { 0 } // \\?\C:
+            if from < n && n < len(b) && utf8_valid(b[from:n]) { str.text(b[from:n]) } else { "a file Windows does not name" }
+        }
+    }
+}
+
+// what a fault is: those a person meets most
+fn fault(code ∈ 0..2^32-1) {
+    hexadecimal(code) ++ case {
+        code == 3221225477 -> ", memory it may not touch"
+        code == 3221225620 -> ", a division by zero"
+        code == 3221225725 -> ", its stack is full"
+        code == 3221225501 -> ", no instruction of this processor's"
+        code == 3221226505 -> ", it found itself damaged"
+        code == 3762504530 -> ", an exception of C++ nobody caught"
+        else -> ""
+    }
+}
+
+// Each event, until every process has ended: the status of the first. A process stops once at a breakpoint of Windows' own before its first instruction, and one of 32 bits on a machine of 64 twice; any other fault is the program's to
+// handle, and goes to it.
+fn follow(first ∈ 0..2^32-1) {
+    var begun := map(65536)
+    loop alive = 0, status = 0 {
+        else -> {
+            (e, ok) = debugapi.WaitForDebugEvent(winbase.INFINITE)
+            error = errhandlingapi.GetLastError()
+            file = named(e.hFile)
+            who = decimal(e.process) ++ " "
+            if ok == 0 { say("traced: no more is told, error " ++ decimal(error)); 125 } else {
+                case {
+                    e.code == minwinbase.CREATE_PROCESS_DEBUG_EVENT -> say(who ++ "starts " ++ file)
+                    e.code == minwinbase.LOAD_DLL_DEBUG_EVENT -> say(who ++ "loads " ++ file)
+                    e.code == minwinbase.EXIT_PROCESS_DEBUG_EVENT -> say(who ++ "ends with " ++ if e.status < 2^31 { decimal(e.status) } else { fault(e.status) })
+                    e.code == minwinbase.EXCEPTION_DEBUG_EVENT && !e.first -> say(who ++ "stops, " ++ fault(e.exception))
+                    else -> ()
+                }
+                fresh = case begun[e.process] { 'some(_) -> false; 'none -> true }
+                ours = e.code == minwinbase.EXCEPTION_DEBUG_EVENT && (e.exception == 1073741855 || e.exception == 2147483651 && fresh)
+                if ours && e.exception == 2147483651 && len(begun) < 65536 { begun[e.process] := 1 } else { () }
+                if e.code == minwinbase.EXIT_PROCESS_DEBUG_EVENT { remove(begun, e.process) } else { () } // Windows gives a number again
+                ignore(debugapi.ContinueDebugEvent(e.process, e.thread, if ours { winnt.DBG_CONTINUE } else { winnt.DBG_EXCEPTION_NOT_HANDLED }))
+                status = if e.code == minwinbase.EXIT_PROCESS_DEBUG_EVENT && e.process == first { e.status } else { status }
+                alive = if e.code == minwinbase.CREATE_PROCESS_DEBUG_EVENT { alive + 1 } else if e.code == minwinbase.EXIT_PROCESS_DEBUG_EVENT { alive - 1 } else { alive }
+                if alive <= 0 || alive > 1000000 { status } else { again(alive, status) }
+            }
+        }
+    }
+}
+
+fn run(command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
+    (p, ok) = processthreadsapi.CreateProcessA_null(command, 'none, 'none, 1, winbase.DEBUG_PROCESS, 'none, zero(processthreadsapi.STARTUPINFOA))
+    if ok == 0 { say("traced: not started, error " ++ decimal(errhandlingapi.GetLastError())); 125 } else {
+        expect 'some(process) = p.hProcess else "traced: no process"
+        expect 'some(thread) = p.hThread else "traced: no thread"
+        ignore(handleapi.CloseHandle(thread))
+        ignore(handleapi.CloseHandle(process))
+        follow(p.dwProcessId)
+    }
+}
+
+export fn main() {
+    p = processenv.GetCommandLineA()
+    n = winbase.lstrlenA(p)
+    if n >= 0 && n <= 32767 {
+        var line := array { 0 : _ ∈ 0..n }
+        ignore(winbase.lstrcpynA(line, p, n + 1))
+        at = rest(line)
+        if at >= n { say("traced COMMAND [ARG...]"); processthreadsapi.ExitProcess(2) } else {
+            var command := array { if k < n - at { line[at + k] } else { 0 } : k ∈ 0..n-at }
+            processthreadsapi.ExitProcess(run(command))
+        }
+    } else { say("traced: the line is too long"); processthreadsapi.ExitProcess(2) }
+}

@@ -1,0 +1,134 @@
+// A command run as it runs on a console, what it writes there kept in a file: its colours, its progress, and the lines it writes nowhere else, which many a program leaves out when its output is a file or a pipe.
+//
+//   oro run examples/win/recorded.oro session.txt git log --stat
+//
+// What is written is shown too. The file is what a terminal is sent, UTF-8 and its sequences, so `type session.txt` shows it again. The status is the command's; 125 where nothing could be run. The console is as wide as this one, or 120 by 30
+// where this one is none. No key is sent to the command, so one that asks waits; what is still running when the command ends is ended with its console.
+use llvm/str
+use windows/consoleapi
+use windows/consoleapi2
+use windows/errhandlingapi
+use windows/fileapi
+use windows/handleapi
+use windows/namedpipeapi
+use windows/processenv
+use windows/processthreadsapi
+use windows/synchapi
+use windows/winbase
+use windows/winerror
+use windows/winnt
+
+fn say(s ∈ String) {
+    line = str.utf8(s ++ "\n")
+    case processenv.GetStdHandle(winbase.STD_ERROR_HANDLE) { 'some(to) -> if len(line) <= 2^32-1 { ignore(fileapi.WriteFile(to, line)) } else { () }; 'none -> () }
+}
+
+// where the word at i ends, which quotes may hold, and where the next begins
+fn word(line ∈ Array(0..255), i ∈ Nat) (Nat) {
+    loop i = i, quoted = false {
+        i >= len(line) || line[i] == 0 -> i
+        line[i] == 34 -> again(i + 1, !quoted)
+        line[i] == 32 && !quoted -> i
+        else -> again(i + 1, quoted)
+    }
+}
+fn past(line ∈ Array(0..255), i ∈ Nat) (Nat) { loop i = i { i >= len(line) -> i; line[i] == 32 -> again(i + 1); else -> i } }
+
+fn both(b ∈ Array(0..255), n ∈ Nat, to ∈ winnt.HANDLE) () where n <= len(b) && n <= 2^32-1 {
+    ignore(fileapi.WriteFile(to, b[0:n]))
+    case processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE) { 'some(out) -> ignore(fileapi.WriteFile(out, b[0:n])); 'none -> () }
+}
+
+// What comes through the pipe, shown and kept: until there is none for now, or, `whole`, until the console has let go of its end. Whether it has.
+fn drain(from ∈ winnt.HANDLE, to ∈ winnt.HANDLE, whole ∈ Bool) (Bool) {
+    var b := array { 0 : _ ∈ 0..65535 }
+    var one := array { 0 : _ ∈ 0..0 }
+    loop {
+        else -> {
+            (_, avail, _, ok) = namedpipeapi.PeekNamedPipe(from, one)
+            if ok == 0 { true } else if avail == 0 && !whole { false } else {
+                (got, read) = fileapi.ReadFile(from, b)
+                if read == 0 { true } else { both(b, got, to); again() }
+            }
+        }
+    }
+}
+
+// the console's columns and rows
+fn size() {
+    case processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE) {
+        'none -> (120, 30)
+        'some(out) -> {
+            (i, ok) = consoleapi2.GetConsoleScreenBufferInfo(out)
+            w = i.srWindow.Right - i.srWindow.Left + 1
+            h = i.srWindow.Bottom - i.srWindow.Top + 1
+            if ok != 0 && w >= 1 && w <= 32767 && h >= 1 && h <= 32767 { (w, h) } else { (120, 30) }
+        }
+    }
+}
+
+// the command to its end, its console's writing taken as it comes, or both would wait: it for room, and this for it
+fn follow(process ∈ winnt.HANDLE, from ∈ winnt.HANDLE, to ∈ winnt.HANDLE) (0..2^32-1) {
+    loop { else -> if drain(from, to, false) || synchapi.WaitForSingleObject(process, 10) != winerror.WAIT_TIMEOUT { () } else { again() } }
+    ignore(synchapi.WaitForSingleObject(process, winbase.INFINITE))
+    (code, ok) = processthreadsapi.GetExitCodeProcess(process)
+    if ok == 0 { 125 } else { code }
+}
+
+fn run(command ∈ Array(0..255) inout, to ∈ winnt.HANDLE) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
+    (a, b, _) = namedpipeapi.CreatePipe('none, 0)
+    expect 'some(input) = a else "recorded: no pipe"
+    expect 'some(typed) = b else "recorded: no pipe"
+    (c, d, _) = namedpipeapi.CreatePipe('none, 1048576) // room for the last of what a console says, which an older Windows writes before ClosePseudoConsole answers
+    expect 'some(from) = c else "recorded: no pipe"
+    expect 'some(into) = d else "recorded: no pipe"
+    (w, h) = size()
+    (console, made) = consoleapi.CreatePseudoConsole(record { X : w, Y : h }, input, into, 0)
+    code = if made < 0 { say("recorded: no console, error " ++ decimal(made)); ignore(handleapi.CloseHandle(input)); ignore(handleapi.CloseHandle(into)); 125 } else {
+        expect 'some(pc) = console else "recorded: no console"
+        (p, bad) = processthreadsapi.CreateProcessA_on(command, pc)
+        // the console has its own of these two, and the pipe would not end while this has one
+        ignore(handleapi.CloseHandle(input))
+        ignore(handleapi.CloseHandle(into))
+        case p.hThread { 'some(thread) -> ignore(handleapi.CloseHandle(thread)); 'none -> () }
+        code = case p.hProcess {
+            'none -> { say("recorded: not started, error " ++ decimal(bad)); 125 }
+            'some(process) -> { code = follow(process, from, to); ignore(handleapi.CloseHandle(process)); code }
+        }
+        consoleapi.ClosePseudoConsole(pc)
+        ignore(drain(from, to, true))
+        code
+    }
+    ignore(handleapi.CloseHandle(typed))
+    ignore(handleapi.CloseHandle(from))
+    code
+}
+
+fn record_to(path ∈ String, command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
+    if !nulfree(path) { say("recorded: no name"); 2 } else {
+        case fileapi.CreateFileA(path, winnt.GENERIC_WRITE, winnt.FILE_SHARE_READ, 'none, fileapi.CREATE_ALWAYS, winnt.FILE_ATTRIBUTE_NORMAL, 'none) {
+            'none -> { say("recorded: " ++ path ++ " is not written, error " ++ decimal(errhandlingapi.GetLastError())); 125 }
+            'some(to) -> { code = run(command, to); ignore(handleapi.CloseHandle(to)); code }
+        }
+    }
+}
+
+export fn main() {
+    p = processenv.GetCommandLineA()
+    n = winbase.lstrlenA(p)
+    if n >= 0 && n <= 32767 {
+        var line := array { 0 : _ ∈ 0..n }
+        ignore(winbase.lstrcpynA(line, p, n + 1))
+        i = past(line, word(line, 0))
+        j = word(line, i)
+        at = past(line, j)
+        quoted = i < j && j <= n && line[i] == 34
+        lo = if quoted { i + 1 } else { i }
+        hi = if quoted && j >= 1 { j - 1 } else { j }
+        if at >= n || lo >= hi || hi > n || !utf8_valid(line[lo:hi]) { say("recorded FILE COMMAND [ARG...]"); processthreadsapi.ExitProcess(2) } else {
+            path = str.text(line[lo:hi])
+            var command := array { if k < n - at { line[at + k] } else { 0 } : k ∈ 0..n-at }
+            processthreadsapi.ExitProcess(record_to(path, command))
+        }
+    } else { say("recorded: the line is too long"); processthreadsapi.ExitProcess(2) }
+}

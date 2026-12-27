@@ -80,6 +80,5 @@ Lines of Go, tests apart, comments included:
 
 ## What is about to change
 
-- **A large program's functions compiled once.** On `main`, a function's body is compiled again at each call. A finished batch, not merged yet,
-  compiles it once in programs of 300 statements or more ([compiler.md](compiler.md#5-one-body-or-many)).
-- **What the check runs before a merge.** A proposal, not decided ([check.md](check.md#8-what-is-wrong-with-it)).
+- **What the check runs before a merge.** Decided on 2026-12-27, and being built ([check.md](check.md#8-what-is-wrong-with-it)).
+- **One evaluator.** An experiment, begun on 2026-12-28: the evaluator would also find the ranges, ask the proofs and choose the representations, and write IR that is ready to print. It is in a folder of its own, and may end in nothing.

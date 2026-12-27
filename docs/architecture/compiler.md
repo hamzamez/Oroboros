@@ -112,10 +112,10 @@ You can see both: `ORO_IRA_DIR=DIR` writes stage A, and `oro gen -ir=FILE` write
 
 ## 5. One body or many
 
-On `main`, a call is replaced by the function's body, which the evaluator runs there. That gives the best code, because each copy knows its own
+In a small program, a call is replaced by the function's body, which the evaluator runs there. That gives the best code, because each copy knows its own
 arguments. In a large program it is also the largest cost: in one tool of 2,700 lines, 92% of the values were second and later copies.
 
-The batch waiting to be merged compiles each body **once** in a program of 300 statements or more. If a proof needs to see inside a function, that
+A program of 300 statements or more has each body compiled **once** instead (since 2026-12-28; the plain JVM not). If a proof needs to see inside a function, that
 function is opened again at its calls. If it still fails, the whole program is compiled the old way, so no program is refused because of this.
 
 ## 6. Prove or refuse

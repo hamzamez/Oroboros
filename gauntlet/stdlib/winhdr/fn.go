@@ -435,7 +435,7 @@ func (d *decl) draft() string {
 	case cRec:
 		out("it answers a struct by value")
 	case cFloat:
-		out("a floating-point number, which no C call takes here")
+		outs = append(outs, res+" ∈ "+d.m.ref(d.mod, rc.Mod, rc.Name))
 	default:
 		out("it answers %s", or(rc.Why, "a type not read"))
 	}
@@ -492,7 +492,7 @@ func (d *decl) draft() string {
 			n += "." + part
 		}
 		claim := n + " ↦ _"
-		if p != "-" { // left in a cell, it is there where the call did what it was asked (ADR 0306)
+		if p != "-" && !d.endsItself(p) { // left in a cell, it is there where the call did what it was asked (ADR 0306)
 			if when := d.good(res, rd); when != "true" {
 				claim = "(" + when + " ⇒ " + claim + ")"
 			}
@@ -584,7 +584,7 @@ func (d *decl) draft() string {
 		if why := catch(func() { set = d.pointee(i, c) }); why != "" {
 			continue
 		}
-		if cell || c.K == cInt {
+		if cell || c.K == cInt || c.K == cFloat {
 			set += " inout"
 		}
 		var ps, as []string
@@ -633,6 +633,16 @@ func (d *decl) draft() string {
 	return text
 }
 
+// endsItself says that what parameter p is left is of the kind the compiler ends, a BSTR (ADR 0292). It is ended on every path, so it is given on every path: where the call failed it is 'none, which owes nothing, COM's rules having a call that fails leave NULL.
+func (d *decl) endsItself(p string) bool {
+	i := d.param(p)
+	if i < 0 || d.cls[i].K != cPtr {
+		return false
+	}
+	c := d.m.classOf(d.cls[i].To)
+	return c.K == cHandle && c.Mod == "wtypes" && c.Name == "BSTR"
+}
+
 // check86 holds the arguments to what the 32-bit libraries say of them.
 func (d *decl) check86() {
 	said := strings.Split(d.row.Facts["x86"], "/")
@@ -675,7 +685,7 @@ func (d *decl) hostText(n string, p class) string {
 
 // pointee is the set of what a pointer points at, one of it.
 func (d *decl) pointee(i int, c class) string {
-	if d.dirs[i].Word && !d.dirs[i].Said && (c.K == cInt || c.K == cRec || c.K == cHandle) && !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "one"), d.fn.Params[i].Name) {
+	if d.dirs[i].Word && !d.dirs[i].Said && (c.K == cInt || c.K == cFloat || c.K == cRec || c.K == cHandle) && !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "one"), d.fn.Params[i].Name) {
 		out("the header says IN or OUT of it, and not that it is one")
 	}
 	switch c.K {
@@ -729,7 +739,7 @@ func (d *decl) pointee(i int, c class) string {
 	case cVoid:
 		out("a pointer to what the header does not say")
 	case cFloat:
-		out("a floating-point number, which no C call takes here")
+		return d.m.ref(d.mod, c.Mod, c.Name)
 	}
 	out("%s", or(c.Why, "a pointer to a type not read"))
 	return ""
@@ -816,7 +826,10 @@ func (d *decl) parameter(i int) {
 		}
 		return
 	case cFloat:
-		out("a floating-point number, which no C call takes here")
+		d.bytes86 += max86(c.Size.S86)
+		d.add(n, m.ref(d.mod, c.Mod, c.Name))
+		d.arg(n)
+		return
 	case cVoid, cArray, cOther:
 		out("%s", or(c.Why, "a parameter of a type not read"))
 	}
@@ -1033,7 +1046,7 @@ func (d *decl) parameter(i int) {
 	default:
 		try(func() {
 			set := d.pointee(i, p)
-			if dir.Out || p.K == cInt {
+			if dir.Out || p.K == cInt || p.K == cFloat {
 				set += " inout"
 			}
 			for t := range d.gone { // how many bytes the table left out has, asked by its address: none

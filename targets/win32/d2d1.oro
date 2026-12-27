@@ -1,9 +1,10 @@
 // d2d1.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d2d1.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d2d1 {
+    use windows/dcommon
     use windows/guiddef
+    use windows/minwindef
     pub set D2D1_FACTORY_TYPE = -2^31..2^31-1
 }
-// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: D2D1InvertMatrix, D2D1IsMatrixInvertible
-// left out, a floating-point number, which no C call takes here: D2D1MakeRotateMatrix, D2D1MakeSkewMatrix
+// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: D2D1InvertMatrix, D2D1IsMatrixInvertible, D2D1MakeRotateMatrix, D2D1MakeSkewMatrix
 // left out, an address answered through a pointer: D2D1CreateFactory

@@ -1,6 +1,7 @@
 // d3dkmthk.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3dkmthk.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d3dkmthk {
+    use llvm
     use windows/basetsd
     use windows/bcrypt
     use windows/d3dkmdt
@@ -13,6 +14,8 @@ module windows/d3dkmthk {
     repr D3DKMT_ACQUIREKEYEDMUTEX c(hKeyedMutex, Key, pTimeout, FenceValue)
     pub set D3DKMT_ACQUIREKEYEDMUTEX2 = record { hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE, Key ∈ basetsd.UINT64, pTimeout ∈ basetsd.ULONG_PTR, FenceValue ∈ basetsd.UINT64, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT }
     repr D3DKMT_ACQUIREKEYEDMUTEX2 c(hKeyedMutex, Key, pTimeout, FenceValue, pPrivateRuntimeData, PrivateRuntimeDataSize)
+    pub set D3DKMT_ADJUSTFULLSCREENGAMMA = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, Scale ∈ d3dukmdt.D3DDDI_DXGI_RGB, Offset ∈ d3dukmdt.D3DDDI_DXGI_RGB }
+    repr D3DKMT_ADJUSTFULLSCREENGAMMA c(hAdapter, VidPnSourceId, Scale, Offset)
     pub set D3DKMT_CANCEL_PRESENTS = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_CANCEL_PRESENTS_FLAGS, Operation ∈ D3DKMT_CANCEL_PRESENTS_OPERATION, CancelFromPresentId ∈ basetsd.UINT64, CompSurfaceLuid ∈ winnt.LUID, BindId ∈ basetsd.UINT64, hFlipManagerProcessedEvent ∈ Option(winnt.HANDLE) }
     repr D3DKMT_CANCEL_PRESENTS c(cbSize ∈ minwindef.UINT = size, hDevice, Flags, Operation, CancelFromPresentId, CompSurfaceLuid, BindId, hFlipManagerProcessedEvent)
     pub set D3DKMT_CANCEL_PRESENTS_FLAGS = record { Value ∈ minwindef.UINT }
@@ -155,6 +158,10 @@ module windows/d3dkmthk {
     repr D3DKMT_GETSHAREDRESOURCEADAPTERLUID c(hGlobalShare, hNtHandle, AdapterLuid)
     pub set D3DKMT_GETVERTICALBLANKEVENT = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, phEvent ∈ basetsd.ULONG_PTR }
     repr D3DKMT_GETVERTICALBLANKEVENT c(hAdapter, hDevice, VidPnSourceId, phEvent)
+    pub set D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, MaxPlanes ∈ minwindef.UINT, MaxRGBPlanes ∈ minwindef.UINT, MaxYUVPlanes ∈ minwindef.UINT, OverlayCaps ∈ D3DKMT_MULTIPLANE_OVERLAY_CAPS, MaxStretchFactor ∈ llvm.float, MaxShrinkFactor ∈ llvm.float }
+    repr D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS c(hAdapter, VidPnSourceId, MaxPlanes, MaxRGBPlanes, MaxYUVPlanes, OverlayCaps, MaxStretchFactor, MaxShrinkFactor)
+    pub set D3DKMT_GET_POST_COMPOSITION_CAPS = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, MaxStretchFactor ∈ llvm.float, MaxShrinkFactor ∈ llvm.float }
+    repr D3DKMT_GET_POST_COMPOSITION_CAPS c(hAdapter, VidPnSourceId, MaxStretchFactor, MaxShrinkFactor)
     pub set D3DKMT_INVALIDATEACTIVEVIDPN = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT }
     repr D3DKMT_INVALIDATEACTIVEVIDPN c(hAdapter, pPrivateDriverData, PrivateDriverDataSize)
     pub set D3DKMT_INVALIDATECACHE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hAllocation ∈ d3dukmdt.D3DKMT_HANDLE, Offset ∈ d3dukmdt.D3DKMT_SIZE_T, Length ∈ d3dukmdt.D3DKMT_SIZE_T }
@@ -438,6 +445,7 @@ module windows/d3dkmthk {
     pub fn D3DKMTSetStablePowerState(a1 ∈ D3DKMT_SETSTABLEPOWERSTATE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetStablePowerState(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryClockCalibration(a1 ∈ d3dkmdt.D3DKMT_QUERYCLOCKCALIBRATION inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryClockCalibration(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryVidPnExclusiveOwnership(a1 ∈ D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryVidPnExclusiveOwnership(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTAdjustFullscreenGamma(a1 ∈ D3DKMT_ADJUSTFULLSCREENGAMMA) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTAdjustFullscreenGamma(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetVidPnSourceHwProtection(a1 ∈ D3DKMT_SETVIDPNSOURCEHWPROTECTION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetVidPnSourceHwProtection(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTMarkDeviceAsError(a1 ∈ D3DKMT_MARKDEVICEASERROR) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTMarkDeviceAsError(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTFlushHeapTransitions(a1 ∈ D3DKMT_FLUSHHEAPTRANSITIONS) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTFlushHeapTransitions(&a1) stdcall lib "gdi32" }
@@ -449,6 +457,8 @@ module windows/d3dkmthk {
     pub fn D3DKMTQueryFSEBlock(a1 ∈ D3DKMT_QUERYFSEBLOCK inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryFSEBlock(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyHwContext(a1 ∈ D3DKMT_DESTROYHWCONTEXT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyHwContext(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyHwQueue(a1 ∈ D3DKMT_DESTROYHWQUEUE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyHwQueue(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTGetMultiPlaneOverlayCaps(a1 ∈ D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetMultiPlaneOverlayCaps(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTGetPostCompositionCaps(a1 ∈ D3DKMT_GET_POST_COMPOSITION_CAPS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetPostCompositionCaps(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyProtectedSession(a1 ∈ D3DKMT_DESTROYPROTECTEDSESSION inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyProtectedSession(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryProtectedSessionStatus(a1 ∈ D3DKMT_QUERYPROTECTEDSESSIONSTATUS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryProtectedSessionStatus(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenProtectedSessionFromNtHandle(a1 ∈ D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenProtectedSessionFromNtHandle(&a1) stdcall lib "gdi32" }
@@ -1012,7 +1022,6 @@ module windows/d3dkmthk {
 // left out, D3DDDI_MAKERESIDENT: it holds an address, and a program has none to give: D3DKMTMakeResident
 // left out, D3DKMT_ACQUIREKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTAcquireKeyedMutex2
 // left out, D3DKMT_ACQUIREKEYEDMUTEX: it holds an address, and a program has none to give: D3DKMTAcquireKeyedMutex
-// left out, D3DKMT_ADJUSTFULLSCREENGAMMA: its field Scale is a D3DDDI_DXGI_RGB: its field Red is a floating-point number: D3DKMTAdjustFullscreenGamma
 // left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport2
 // left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport3
 // left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport
@@ -1044,8 +1053,6 @@ module windows/d3dkmthk {
 // left out, D3DKMT_GETPRESENTHISTORY: it holds an address, and a program has none to give: D3DKMTGetPresentHistory
 // left out, D3DKMT_GETRUNTIMEDATA: it holds an address, and a program has none to give: D3DKMTGetRuntimeData
 // left out, D3DKMT_GETVERTICALBLANKEVENT: it holds an address, and a program has none to give: D3DKMTGetDWMVerticalBlankEvent
-// left out, D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS: its field MaxStretchFactor is a floating-point number: D3DKMTGetMultiPlaneOverlayCaps
-// left out, D3DKMT_GET_POST_COMPOSITION_CAPS: its field MaxStretchFactor is a floating-point number: D3DKMTGetPostCompositionCaps
 // left out, D3DKMT_INVALIDATEACTIVEVIDPN: it holds an address, and a program has none to give: D3DKMTInvalidateActiveVidPn
 // left out, D3DKMT_LOCK2: it holds an address, and a program has none to give: D3DKMTLock2
 // left out, D3DKMT_LOCK: it holds an address, and a program has none to give: D3DKMTLock

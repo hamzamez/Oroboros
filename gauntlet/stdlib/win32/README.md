@@ -1,13 +1,13 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,907 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-27). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 8,029 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-27). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, `prose_six.tsv` the sixth's, `prose_seven.tsv` the seventh's, who frees what a function answers, and `prose_eight.tsv` the eighth's, `prose_nine.tsv` the ninth's, what a handle is where the call failed, `prose_ten.tsv` the tenth's, what four programs needed; `prose_twins.tsv` has the UTF-16 forms that say more than the other |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, `prose_six.tsv` the sixth's, `prose_seven.tsv` the seventh's, who frees what a function answers, and `prose_eight.tsv` the eighth's, `prose_nine.tsv` the ninth's, what a handle is where the call failed, `prose_ten.tsv` the tenth's, what four programs needed, and so on to `prose_fifteen.tsv`; `prose_twins.tsv` has the UTF-16 forms that say more than the other |
 | `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
@@ -22,6 +22,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 |---|---|
 | a type's name, `DWORD`, `HANDLE` | a set of that name, once, in the module of the header that defines it: `minwindef.DWORD` |
 | an enum | `-2^31..2^31-1`, and its members constants |
+| `double`, `float` | LLVM's two, `pub set DATE = llvm.double`: given, answered, left at an address and in a record; `num.of_double` reads one. A table of `float` is left out, for a table's entry is a double ([ADR 0291](../../../docs/decisions/0291-a-format-within-f64-is-a-set-held-as-a-double.md)) |
 | a pointer to a struct nobody defines, a `void*` typedef named as a handle | a host set, a handle |
 | a `HANDLE` that another function than `CloseHandle` ends | a host set of its own, by `prose_kinds.tsv` |
 | `_In_` an integer, a handle | a parameter; `_In_opt_` a handle, `Option(HANDLE)` |
@@ -144,6 +145,8 @@ The header has a name of its own for three more, so no row makes a kind of them,
 
 Since the fourteenth stage ([winfourteen](../../results/winfourteen-2026-12-27.md)) a printer is a `winspool.PRINTER`, a watch over one a `PRINTERCHANGE`, which is a `WAITABLE`, and the file a job is spooled in a `SPOOLFILE`. The two last are written by hand, for each holds its printer, `ensure r ↦ hPrinter`, so that the printer is closed after them. A SID that `AllocateAndInitializeSid` makes is a `securitybaseapi.MADESID`, a `PSID` that `FreeSid` ends.
 
+Since the fifteenth ([winfifteen](../../results/winfifteen-2026-12-27.md)) a BSTR is `bstr.Text`, by a line a person wrote above the line in `wtypes.oro`: what a function of `oleauto.h` leaves is read by `bstr.read` and the compiler writes its `SysFreeString` (ADR 0292). `gives P` of one has no condition: the compiler ends it on every path, so it is given on every path, `'none` where the call failed, for COM's rules have a call that fails leave NULL. `SysAddRefString` and `SysReleaseString` say nothing.
+
 What a row cannot say:
 - **A second count of one thing.** `AddRefActCtx` gives a right to one more `ReleaseActCtx` of the same handle, so it says nothing, and a context given to it cannot be given up.
 - **An order between two kinds.** A list of the filtering platform's ends before its engine does, a stream of `peerdist` before its instance: `ensure k ↦ h` says so of what an answer holds, and under a condition, `(r == 0 ⇒ k ↦ h)`, it refused the right order too where it was tried. So neither is said, and the wrong order is accepted.
@@ -156,7 +159,7 @@ Not settled, and still a `HANDLE` that says nothing, so a handle that is now of 
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_fourteen.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_fifteen.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s

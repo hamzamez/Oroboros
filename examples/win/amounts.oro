@@ -1,0 +1,77 @@
+// Amounts as a person of a country writes them, added up: a column of a bank's statement or of an invoice, whose 1.234,56 is over a thousand in Germany and 1.234 in the United States is less than two.
+//
+//   oro run examples/win/amounts.oro de-DE "1.234,56 €" "-34,56" 0,10 0,20
+//   oro run examples/win/amounts.oro en-US "$1,234.56" "(34.56)" 0.1 0.2
+//
+// Each amount and its share of the whole, then the sum and the mean as the country writes them, and the sum once more as a program reads it. They are kept as decimals of 28 digits, so 0.1 and 0.2 are 0.3; a sum with more
+// digits is rounded to those, and one too large is said.
+use int
+use os
+use win/print
+use windows/bstr
+use windows/oleauto
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winnls
+use windows/wtypes
+
+NONE = record { wReserved : 0, signscale : 0, Hi32 : 0, Lo64 : 0 }
+PLAIN = 127 // no country's, LOCALE_INVARIANT
+
+fn say(s) { ignore(print.print_str(s)) }
+
+// the amount s says to a person of `place`
+fn read(s ∈ String, place) {
+    if !nulfree(s) { 'none } else {
+        (d, r) = oleauto.VarDecFromStr(stringapiset.wide(s), place, winnls.LOCALE_NOUSEROVERRIDE)
+        if r < 0 { 'none } else { 'some(d) }
+    }
+}
+// and as one is written there
+fn written(d ∈ wtypes.DECIMAL, place) (String) {
+    (t, r) = oleauto.VarBstrFromDec(d, place, winnls.LOCALE_NOUSEROVERRIDE)
+    if r < 0 { "?" } else { case t { 'some(b) -> bstr.read(b); 'none -> "" } }
+}
+// a hundred times d / whole, one place after the point
+fn share(d ∈ wtypes.DECIMAL, whole ∈ wtypes.DECIMAL, place) (String) {
+    (q, r) = oleauto.VarDecDiv(d, whole)
+    (hundred, _) = oleauto.VarDecFromI4(100)
+    (h, s) = oleauto.VarDecMul(q, hundred)
+    (y, e) = oleauto.VarDecRound(h, 1)
+    if r < 0 || s < 0 || e < 0 { "?" } else { written(y, place) }
+}
+
+export fn main() {
+    x = os.Args()
+    name = if len(x) > 2 { x[1] } else { "" }
+    place = if nulfree(name) { winnls.LocaleNameToLCID(stringapiset.wide(name), 0) } else { 0 }
+    if len(x) < 3 || place == 0 {
+        say(if len(x) < 3 { "a country, en-US, and the amounts to add, please" } else { name ++ ": no country Windows knows" })
+        processthreadsapi.ExitProcess(2)
+    } else {
+        // the sum, how many there are, and whether each was an amount and the sum one Windows can hold
+        (sum, n, good) = loop i = 2, sum = NONE, n = 0, good = true {
+            i >= len(x) -> (sum, n, good)
+            else -> {
+                case read(x[i], place) {
+                    'none -> { say(x[i] ++ ": no amount there"); again(i + 1, sum, n, false) }
+                    'some(d) -> {
+                        (more, r) = oleauto.VarDecAdd(sum, d)
+                        if r < 0 { say(x[i] ++ ": the sum is too large with this"); again(i + 1, sum, n, false) } else { again(i + 1, more, n + 1, good) }
+                    }
+                }
+            }
+        }
+        (count, _) = oleauto.VarDecFromI4(n)
+        (mean, r) = if n > 0 { oleauto.VarDecDiv(sum, count) } else { (NONE, 0) }
+        loop i = 2 {
+            i >= len(x) -> ()
+            else -> {
+                case read(x[i], place) { 'some(d) -> say(written(d, place) ++ " | " ++ share(d, sum, place) ++ " %"); 'none -> () }
+                again(i + 1)
+            }
+        }
+        say("sum " ++ written(sum, place) ++ " | mean " ++ if r < 0 { "?" } else { written(mean, place) } ++ " | " ++ written(sum, PLAIN))
+        processthreadsapi.ExitProcess(if good { 0 } else { 1 })
+    }
+}

@@ -27,6 +27,7 @@ module windows/sysinfoapi {
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sysinfoapi {
+    use llvm
     use windows/basetsd
     use windows/minwinbase
     use windows/minwindef
@@ -77,6 +78,7 @@ module windows/sysinfoapi {
     pub fn GetProcessorSystemCycleTime(Group ∈ minwindef.USHORT, Buffer ∈ Array(0..255) inout, ReturnedLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where ReturnedLength <= len(Buffer) { host expr call GetProcessorSystemCycleTime(Group, Buffer, &ReturnedLength) stdcall lib "kernel32" }
     pub fn GetProcessorSystemCycleTime_null(Group ∈ minwindef.USHORT, ReturnedLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where ReturnedLength == 0 { host expr call GetProcessorSystemCycleTime(Group, NULL, &ReturnedLength) stdcall lib "kernel32" }
     pub fn GetOsManufacturingMode() (pbEnabled ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetOsManufacturingMode(&pbEnabled) stdcall lib "api-ms-win-core-sysinfo-l1-2-3" }
+    pub fn GetIntegratedDisplaySize() (sizeInInches ∈ llvm.double, r ∈ winnt.HRESULT) { host expr call GetIntegratedDisplaySize(&sizeInInches) stdcall lib "api-ms-win-core-sysinfo-l1-2-3" }
     pub fn SetComputerNameA(lpComputerName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpComputerName) ensure lpComputerName' ↦ _ { host expr call SetComputerNameA stdcall lib "kernel32" }
     pub fn SetComputerNameExA(NameType ∈ COMPUTER_NAME_FORMAT, lpBuffer ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpBuffer) ensure lpBuffer' ↦ _ { host expr call SetComputerNameExA stdcall lib "kernel32" }
     pub fn GetDeveloperDriveEnablementState() (r ∈ DEVELOPER_DRIVE_ENABLEMENT_STATE) { host expr call GetDeveloperDriveEnablementState stdcall lib "api-ms-win-core-sysinfo-l1-2-7" }
@@ -103,6 +105,5 @@ module windows/sysinfoapi {
     pub DeveloperDriveDisabledBySystemPolicy = 2
     pub DeveloperDriveDisabledByGroupPolicy = 3
 }
-// left out, a floating-point number, which no C call takes here: GetIntegratedDisplaySize
 // left out, no DLL of this Windows exports it where the SDK says: GetSystemLeapSecondInformation
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetComputerNameExW, GetSystemDirectoryW, GetSystemWindowsDirectoryW, GetVersionExW, GetWindowsDirectoryW, SetComputerNameExW, SetComputerNameW

@@ -1,6 +1,7 @@
 // d3dukmdt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3dukmdt.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d3dukmdt {
+    use llvm
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
@@ -26,6 +27,8 @@ module windows/d3dukmdt {
     repr D3DDDI_CREATEHWQUEUEFLAGS c(Value)
     pub set D3DDDI_DESTROYPAGINGQUEUE = record { hPagingQueue ∈ D3DKMT_HANDLE }
     repr D3DDDI_DESTROYPAGINGQUEUE c(hPagingQueue)
+    pub set D3DDDI_DXGI_RGB = record { Red ∈ llvm.float, Green ∈ llvm.float, Blue ∈ llvm.float }
+    repr D3DDDI_DXGI_RGB c(Red, Green, Blue)
     pub set D3DDDI_ESCAPEFLAGS = record { Value ∈ minwindef.UINT }
     repr D3DDDI_ESCAPEFLAGS c(Value)
     pub set D3DDDI_EVICT_FLAGS = record { Value ∈ minwindef.UINT }

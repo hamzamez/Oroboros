@@ -170,6 +170,8 @@ module windows/wingdi {
     use windows/winnt
     pub set ABC = record { abcA ∈ minwindef.INT, abcB ∈ minwindef.UINT, abcC ∈ minwindef.INT }
     repr ABC c(abcA, abcB, abcC)
+    pub set ABCFLOAT = record { abcfA ∈ minwindef.FLOAT, abcfB ∈ minwindef.FLOAT, abcfC ∈ minwindef.FLOAT }
+    repr ABCFLOAT c(abcfA, abcfB, abcfC)
     pub set ABORTPROC = fn(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ minwindef.BOOL)
     repr ABORTPROC c(a1, a2) stdcall
     pub set BITMAP = record { bmType ∈ winnt.LONG, bmWidth ∈ winnt.LONG, bmHeight ∈ winnt.LONG, bmWidthBytes ∈ winnt.LONG, bmPlanes ∈ minwindef.WORD, bmBitsPixel ∈ minwindef.WORD, bmBits ∈ basetsd.ULONG_PTR }
@@ -276,6 +278,8 @@ module windows/wingdi {
     repr TEXTMETRICW c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
     pub set TRIVERTEX = record { x ∈ winnt.LONG, y ∈ winnt.LONG, Red ∈ COLOR16, Green ∈ COLOR16, Blue ∈ COLOR16, Alpha ∈ COLOR16 }
     repr TRIVERTEX c(x, y, Red, Green, Blue, Alpha)
+    pub set XFORM = record { eM11 ∈ minwindef.FLOAT, eM12 ∈ minwindef.FLOAT, eM21 ∈ minwindef.FLOAT, eM22 ∈ minwindef.FLOAT, eDx ∈ minwindef.FLOAT, eDy ∈ minwindef.FLOAT }
+    repr XFORM c(eM11, eM12, eM21, eM22, eDx, eDy)
     // its text is read in the system's code page and not as UTF-8, or written so: AddFontResourceW has any
     pub fn AddFontResourceA(a1 ∈ String) (r ∈ minwindef.INT) where nulfree(a1) ensure a1' ↦ _ { host expr call AddFontResourceA stdcall lib "gdi32" }
     pub fn AnimatePalette(hPal ∈ windef.HPALETTE, iStartIndex ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, ppe ∈ Array(0..255)) (r ∈ minwindef.BOOL) where 4 * cEntries <= len(ppe) ensure ppe' == ppe { host expr call AnimatePalette stdcall lib "gdi32" }
@@ -336,6 +340,7 @@ module windows/wingdi {
     pub fn ExtEscape_null_tables(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjInput ∈ minwindef.INT, cjOutput ∈ minwindef.INT) (r ∈ minwindef.INT) where cjInput == 0 && cjOutput == 0 ensure hdc' ↦ _ { host expr call ExtEscape(hdc, iEscape, cjInput, NULL, cjOutput, NULL) stdcall lib "gdi32" }
     pub fn ExcludeClipRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call ExcludeClipRect stdcall lib "gdi32" }
     pub fn ExtCreateRegion(lpx ∈ Option(ptr), lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HRGN)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call ExtCreateRegion(lpx, len(lpData), lpData) stdcall lib "gdi32" niche NULL }
+    pub fn ExtCreateRegion_lpx(lpx ∈ XFORM, lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HRGN)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call ExtCreateRegion(&lpx, len(lpData), lpData) stdcall lib "gdi32" niche NULL }
     pub fn ExtFloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF, type ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ExtFloodFill stdcall lib "gdi32" }
     pub fn FloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FloodFill stdcall lib "gdi32" }
     pub fn FrameRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, hbr ∈ windef.HBRUSH, w ∈ minwindef.INT, h ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FrameRgn stdcall lib "gdi32" }
@@ -491,7 +496,12 @@ module windows/wingdi {
     pub fn SetWinMetaFileBits(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ Option(ptr)) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data && lpMeta16Data' ↦ _ && hdcRef' ↦ _ { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, lpMFP) stdcall lib "gdi32" niche NULL }
     pub fn SetWinMetaFileBits_lpMFP(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ METAFILEPICT) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data && lpMeta16Data' ↦ _ && hdcRef' ↦ _ { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, &lpMFP) stdcall lib "gdi32" niche NULL }
     pub fn GdiComment(hdc ∈ windef.HDC, lpData ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpData) <= 2^32-1 ensure lpData' == lpData && lpData' ↦ _ && hdc' ↦ _ { host expr call GdiComment(hdc, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn AngleArc(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, r ∈ minwindef.DWORD, StartAngle ∈ minwindef.FLOAT, SweepAngle ∈ minwindef.FLOAT) (r_ ∈ minwindef.BOOL) { host expr call AngleArc stdcall lib "gdi32" }
+    pub fn GetWorldTransform(hdc ∈ windef.HDC) (lpxf ∈ XFORM, r ∈ minwindef.BOOL) { host expr call GetWorldTransform(hdc, &lpxf) stdcall lib "gdi32" }
+    pub fn SetWorldTransform(hdc ∈ windef.HDC, lpxf ∈ XFORM) (r ∈ minwindef.BOOL) { host expr call SetWorldTransform(hdc, &lpxf) stdcall lib "gdi32" }
     pub fn ModifyWorldTransform(hdc ∈ windef.HDC, lpxf ∈ Option(ptr), mode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ModifyWorldTransform stdcall lib "gdi32" }
+    pub fn ModifyWorldTransform_lpxf(hdc ∈ windef.HDC, lpxf ∈ XFORM, mode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ModifyWorldTransform(hdc, &lpxf, mode) stdcall lib "gdi32" }
+    pub fn CombineTransform(lpxf1 ∈ XFORM, lpxf2 ∈ XFORM) (lpxfOut ∈ XFORM, r ∈ minwindef.BOOL) { host expr call CombineTransform(&lpxfOut, &lpxf1, &lpxf2) stdcall lib "gdi32" }
     pub fn GetDIBColorTable(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, prgbq ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 4 * cEntries <= len(prgbq) { host expr call GetDIBColorTable stdcall lib "gdi32" }
     pub fn SetDIBColorTable(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, prgbq ∈ Array(0..255)) (r ∈ minwindef.UINT) where 4 * cEntries <= len(prgbq) ensure prgbq' == prgbq { host expr call SetDIBColorTable stdcall lib "gdi32" }
     pub fn SetColorAdjustment(hdc ∈ windef.HDC, lpca ∈ COLORADJUSTMENT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
@@ -513,11 +523,13 @@ module windows/wingdi {
     pub fn PolyDraw(hdc ∈ windef.HDC, apt ∈ Array(0..255), aj ∈ Array(0..255), cpt ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cpt >= 0 && 8 * cpt <= len(apt) && cpt >= 0 && cpt <= len(aj) ensure apt' == apt && aj' == aj { host expr call PolyDraw stdcall lib "gdi32" }
     pub fn SelectClipPath(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SelectClipPath stdcall lib "gdi32" }
     pub fn SetArcDirection(hdc ∈ windef.HDC, dir ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetArcDirection stdcall lib "gdi32" }
+    pub fn SetMiterLimit(hdc ∈ windef.HDC, limit ∈ minwindef.FLOAT) (old ∈ minwindef.FLOAT, r ∈ minwindef.BOOL) { host expr call SetMiterLimit(hdc, limit, &old) stdcall lib "gdi32" }
     pub fn StrokeAndFillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokeAndFillPath stdcall lib "gdi32" }
     pub fn StrokePath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokePath stdcall lib "gdi32" }
     pub fn WidenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call WidenPath stdcall lib "gdi32" }
     pub fn ExtCreatePen(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD, pstyle ∈ Array(0..255)) (r ∈ Option(windef.HPEN)) where 4 * cStyle <= len(pstyle) && plbrush.lbStyle <= 3 ensure pstyle' == pstyle { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, pstyle) stdcall lib "gdi32" niche NULL }
     pub fn ExtCreatePen_null(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD) (r ∈ Option(windef.HPEN)) where cStyle == 0 && plbrush.lbStyle <= 3 { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn GetMiterLimit(hdc ∈ windef.HDC) (plimit ∈ minwindef.FLOAT, r ∈ minwindef.BOOL) { host expr call GetMiterLimit(hdc, &plimit) stdcall lib "gdi32" }
     pub fn GetArcDirection(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetArcDirection stdcall lib "gdi32" }
     // its text is read in the system's code page and not as UTF-8, or written so: ExtTextOutW has any
     pub fn ExtTextOutA(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where c <= len(lpString) && 4 * c <= len(lpDx) && options / 8192 % 2 == 0 ensure lpString' == lpString && lpDx' == lpDx && lpString' ↦ _ && hdc' ↦ _ { host expr call ExtTextOutA stdcall lib "gdi32" }
@@ -2171,12 +2183,10 @@ module windows/wingdi {
 // left out, HANDLETABLE: it holds an address, and a program has none to give: PlayEnhMetaFileRecord, PlayMetaFileRecord
 // left out, POLYTEXTA: it holds an address, and a program has none to give: PolyTextOutA
 // left out, POLYTEXTW: it holds an address, and a program has none to give: PolyTextOutW
-// left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
 // left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
-// left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA, wglUseFontOutlinesW
 // left out, a pointer to what the header does not say: CreateDIBPatternBrushPt
-// left out, a pointer whose direction the header does not say: wglGetLayerPaletteEntries
-// left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA, GetCharWidthFloatW
+// left out, a pointer whose direction the header does not say: wglGetLayerPaletteEntries, wglUseFontOutlinesA, wglUseFontOutlinesW
+// left out, a table of FLOAT, and a C table here is of bytes: GetCharWidthFloatA, GetCharWidthFloatW
 // left out, it answers an address: wglGetProcAddress
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontFamiliesW, EnumFontsA, EnumFontsW, EnumICMProfilesA, EnumICMProfilesW, EnumMetaFile, EnumObjects, SetAbortProc
 // left out, its function answers nothing, and one a program lends to C answers an integer: LineDDA

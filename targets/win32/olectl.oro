@@ -9,7 +9,7 @@ module windows/olectl {
     use windows/winnt
     use windows/wtypes
     pub fn OleTranslateColor(clr ∈ ocidl.OLE_COLOR, hpal ∈ Option(windef.HPALETTE)) (lpcolorref ∈ windef.COLORREF, r ∈ winnt.HRESULT) { host expr call OleTranslateColor(clr, hpal, &lpcolorref) stdcall lib "oleaut32" }
-    pub fn OleSavePictureFile(lpdispPicture ∈ Option(ptr), bstrFileName ∈ wtypes.BSTR) (r ∈ winnt.HRESULT) { host expr call OleSavePictureFile stdcall lib "oleaut32" }
+    pub fn OleSavePictureFile(lpdispPicture ∈ Option(ptr), bstrFileName ∈ wtypes.BSTR) (r ∈ winnt.HRESULT) ensure bstrFileName' ↦ _ { host expr call OleSavePictureFile stdcall lib "oleaut32" }
     pub fn OleIconToCursor(hinstExe ∈ minwindef.HINSTANCE, hIcon ∈ windef.HICON) (r ∈ Option(windef.HCURSOR)) { host expr call OleIconToCursor stdcall lib "oleaut32" niche NULL }
     pub PICTYPE_UNINITIALIZED = -1
     pub PICTYPE_NONE = 0

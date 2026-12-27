@@ -1,0 +1,36 @@
+# The fifteenth stage (gauntlet/results/winfifteen-2026-12-27.md): C's float and double at a call, and whose a BSTR is. The words are README.md's.
+oleauto.SysFreeString	takes	bstrString	oleauto.h's SAL: `_Frees_ptr_opt_`, the pointer invalid after
+oleauto.SysAllocString	gives	-	oleauto.h, "BSTR API": it is what SysFreeString frees; windows/bstr's `of` is the last of the three, and has said so since com was built
+oleauto.SysAllocStringLen	gives	-	oleauto.h, "BSTR API": it is what SysFreeString frees; windows/bstr's `of` is the last of the three, and has said so since com was built
+oleauto.SysAllocStringByteLen	gives	-	oleauto.h, "BSTR API": it is what SysFreeString frees; windows/bstr's `of` is the last of the three, and has said so since com was built
+oleauto.VarBstrFromUI1	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromI2	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromI4	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromI8	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromR4	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromR8	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromCy	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromDate	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromBool	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromI1	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromUI2	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromUI4	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromUI8	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrFromDec	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarBstrCat	gives	pbstrResult	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarWeekdayName	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.VarMonthName	gives	pbstrOut	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.QueryPathOfRegTypeLib	gives	lpbstrPathName	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+uiautomationcoreapi.MultipleViewPattern_GetViewName	gives	ppStr	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+uiautomationcoreapi.TextRange_GetText	gives	pRetVal	by rule COM: what a call leaves is new, and the caller's to give back; a BSTR is, by SysFreeString
+oleauto.SysStringLen	lent	pbstr	by rule COM: what goes in is the caller's before and after
+oleauto.SysStringByteLen	lent	bstr	by rule COM: what goes in is the caller's before and after
+oleauto.VarBstrCat	lent	bstrLeft	by rule COM: what goes in is the caller's before and after
+oleauto.VarBstrCat	lent	bstrRight	by rule COM: what goes in is the caller's before and after
+oleauto.VarBstrCmp	lent	bstrLeft	by rule COM: what goes in is the caller's before and after
+oleauto.VarBstrCmp	lent	bstrRight	by rule COM: what goes in is the caller's before and after
+olectl.OleSavePictureFile	lent	bstrFileName	by rule COM: what goes in is the caller's before and after
+uiautomationcoreapi.TextRange_FindText	lent	text	by rule COM: what goes in is the caller's before and after
+oleauto.VarR4FromCy	sal	pfltOut _Out_	a reading: oleauto.h writes no SAL on this one's last parameter, and `_Out_` on that of each of the coercions beside it, VarR8FromI2, VarR8FromI4; VarI2FromCy's page has it "The resulting value"
+oleauto.VarR8FromCy	sal	pdblOut _Out_	a reading: oleauto.h writes no SAL on this one's last parameter, and `_Out_` on that of each of the coercions beside it, VarR8FromI2, VarR8FromI4; VarI2FromCy's page has it "The resulting value"
+oleauto.VarR8FromI1	sal	pdblOut _Out_	a reading: oleauto.h writes no SAL on this one's last parameter, and `_Out_` on that of each of the coercions beside it, VarR8FromI2, VarR8FromI4; VarI2FromCy's page has it "The resulting value"

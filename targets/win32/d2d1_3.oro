@@ -1,0 +1,6 @@
+// d2d1_3.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d2d1_3.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1_3 {
+    use windows/dcommon
+    pub fn D2D1GetGradientMeshInteriorPointsFromCoonsPatch(pPoint0 ∈ dcommon.D2D_POINT_2F, pPoint1 ∈ dcommon.D2D_POINT_2F, pPoint2 ∈ dcommon.D2D_POINT_2F, pPoint3 ∈ dcommon.D2D_POINT_2F, pPoint4 ∈ dcommon.D2D_POINT_2F, pPoint5 ∈ dcommon.D2D_POINT_2F, pPoint6 ∈ dcommon.D2D_POINT_2F, pPoint7 ∈ dcommon.D2D_POINT_2F, pPoint8 ∈ dcommon.D2D_POINT_2F, pPoint9 ∈ dcommon.D2D_POINT_2F, pPoint10 ∈ dcommon.D2D_POINT_2F, pPoint11 ∈ dcommon.D2D_POINT_2F) (pTensorPoint11 ∈ dcommon.D2D_POINT_2F, pTensorPoint12 ∈ dcommon.D2D_POINT_2F, pTensorPoint21 ∈ dcommon.D2D_POINT_2F, pTensorPoint22 ∈ dcommon.D2D_POINT_2F) { host stmt call D2D1GetGradientMeshInteriorPointsFromCoonsPatch(&pPoint0, &pPoint1, &pPoint2, &pPoint3, &pPoint4, &pPoint5, &pPoint6, &pPoint7, &pPoint8, &pPoint9, &pPoint10, &pPoint11, &pTensorPoint11, &pTensorPoint12, &pTensorPoint21, &pTensorPoint22) stdcall lib "d2d1" }
+}

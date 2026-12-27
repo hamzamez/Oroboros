@@ -1,2 +1,2 @@
-fn	PdfCreateRenderer	dll=windows.data.pdf x86=8	HRESULT __stdcall PdfCreateRenderer(_In_ IDXGIDevice *pDevice, _Out_ IPdfRendererNative **ppRenderer)
+fn	PdfCreateRenderer	dll=windows.data.pdf.dll x86=8	HRESULT __stdcall PdfCreateRenderer(_In_ IDXGIDevice *pDevice, _Out_ IPdfRendererNative **ppRenderer)
 type	IPdfRendererNative		typedef struct IPdfRendererNative IPdfRendererNative

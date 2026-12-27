@@ -2,9 +2,511 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winspool {
     use windows/basetsd
+    use windows/guiddef
     use windows/minwindef
+    use windows/windef
+    use windows/wingdi
+    use windows/winnt
+    pub set CORE_PRINTER_DRIVERA = record { CoreDriverGUID ∈ guiddef.GUID, ftDriverDate ∈ minwindef.FILETIME, dwlDriverVersion ∈ winnt.DWORDLONG, szPackageID ∈ Array(0..255) }
+    repr CORE_PRINTER_DRIVERA c(CoreDriverGUID, ftDriverDate, dwlDriverVersion, szPackageID[260])
+    pub set PRINTER_DEFAULTSA = record { pDatatype ∈ basetsd.ULONG_PTR, pDevMode ∈ basetsd.ULONG_PTR, DesiredAccess ∈ winnt.ACCESS_MASK }
+    repr PRINTER_DEFAULTSA c(pDatatype, pDevMode, DesiredAccess)
     pub set PRINTER_NOTIFY_OPTIONS = record { Version ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, Count ∈ minwindef.DWORD, pTypes ∈ basetsd.ULONG_PTR }
     repr PRINTER_NOTIFY_OPTIONS c(Version, Flags, Count, pTypes)
+    pub set PRINTER_OPTIONSA = record { dwFlags ∈ minwindef.DWORD }
+    repr PRINTER_OPTIONSA c(cbSize ∈ minwindef.UINT = size, dwFlags)
+    pub set PRINT_EXECUTION_CONTEXT = -2^31..2^31-1
+    pub set PRINT_EXECUTION_DATA = record { context ∈ PRINT_EXECUTION_CONTEXT, clientAppPID ∈ minwindef.DWORD }
+    repr PRINT_EXECUTION_DATA c(context, clientAppPID)
+    pub fn EnumPrintersA(Flags ∈ minwindef.DWORD, Name ∈ String, Level ∈ minwindef.DWORD, pPrinterEnum ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(Name) && len(pPrinterEnum) <= 2^32-1 { host expr call EnumPrintersA(Flags, Name, Level, pPrinterEnum, len(pPrinterEnum), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintersA_null(Flags ∈ minwindef.DWORD, Level ∈ minwindef.DWORD, pPrinterEnum ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pPrinterEnum) <= 2^32-1 { host expr call EnumPrintersA(Flags, NULL, Level, pPrinterEnum, len(pPrinterEnum), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintersA_null_pPrinterEnum(Flags ∈ minwindef.DWORD, Name ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(Name) && cbBuf == 0 { host expr call EnumPrintersA(Flags, Name, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn CloseSpoolFileHandle(hPrinter ∈ winnt.HANDLE, hSpoolFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseSpoolFileHandle stdcall lib "winspool.drv" }
+    pub fn OpenPrinterA(pPrinterName ∈ String, pDefault ∈ Option(ptr)) (phPrinter ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(pPrinterName) { host expr call OpenPrinterA(pPrinterName, &phPrinter, pDefault) stdcall lib "winspool.drv" }
+    pub fn OpenPrinterA_null(pDefault ∈ Option(ptr)) (phPrinter ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call OpenPrinterA(NULL, &phPrinter, pDefault) stdcall lib "winspool.drv" }
+    pub fn ResetPrinterA(hPrinter ∈ winnt.HANDLE, pDefault ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ResetPrinterA stdcall lib "winspool.drv" }
+    pub fn GetJobA(hPrinter ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD, Level ∈ minwindef.DWORD, pJob ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pJob) <= 2^32-1 { host expr call GetJobA(hPrinter, JobId, Level, pJob, len(pJob), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetJobA_null(hPrinter ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBuf == 0 { host expr call GetJobA(hPrinter, JobId, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn EnumJobsA(hPrinter ∈ winnt.HANDLE, FirstJob ∈ minwindef.DWORD, NoJobs ∈ minwindef.DWORD, Level ∈ minwindef.DWORD, pJob ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pJob) <= 2^32-1 { host expr call EnumJobsA(hPrinter, FirstJob, NoJobs, Level, pJob, len(pJob), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumJobsA_null(hPrinter ∈ winnt.HANDLE, FirstJob ∈ minwindef.DWORD, NoJobs ∈ minwindef.DWORD, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBuf == 0 { host expr call EnumJobsA(hPrinter, FirstJob, NoJobs, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn GetPrinterA(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, pPrinter ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pPrinter) <= 2^32-1 { host expr call GetPrinterA(hPrinter, Level, pPrinter, len(pPrinter), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterA_null(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBuf == 0 { host expr call GetPrinterA(hPrinter, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDriversA(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && len(pDriverInfo) <= 2^32-1 { host expr call EnumPrinterDriversA(pName, pEnvironment, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDriversA_null(Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pDriverInfo) <= 2^32-1 { host expr call EnumPrinterDriversA(NULL, NULL, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDriversA_null_pDriverInfo(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && cbBuf == 0 { host expr call EnumPrinterDriversA(pName, pEnvironment, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverA(hPrinter ∈ winnt.HANDLE, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pEnvironment) && len(pDriverInfo) <= 2^32-1 { host expr call GetPrinterDriverA(hPrinter, pEnvironment, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverA_null(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pDriverInfo) <= 2^32-1 { host expr call GetPrinterDriverA(hPrinter, NULL, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverA_null_pDriverInfo(hPrinter ∈ winnt.HANDLE, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pEnvironment) && cbBuf == 0 { host expr call GetPrinterDriverA(hPrinter, pEnvironment, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverDirectoryA(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pDriverDirectory ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && len(pDriverDirectory) <= 2^32-1 { host expr call GetPrinterDriverDirectoryA(pName, pEnvironment, Level, pDriverDirectory, len(pDriverDirectory), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverDirectoryA_null(Level ∈ minwindef.DWORD, pDriverDirectory ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pDriverDirectory) <= 2^32-1 { host expr call GetPrinterDriverDirectoryA(NULL, NULL, Level, pDriverDirectory, len(pDriverDirectory), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverDirectoryA_null_pDriverDirectory(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && cbBuf == 0 { host expr call GetPrinterDriverDirectoryA(pName, pEnvironment, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverA(pName ∈ String, pEnvironment ∈ String, pDriverName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pDriverName) { host expr call DeletePrinterDriverA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverA_null(pDriverName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pDriverName) { host expr call DeletePrinterDriverA(NULL, NULL, pDriverName) stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverExA(pName ∈ String, pEnvironment ∈ String, pDriverName ∈ String, dwDeleteFlag ∈ minwindef.DWORD, dwVersionFlag ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pDriverName) { host expr call DeletePrinterDriverExA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverExA_null(pDriverName ∈ String, dwDeleteFlag ∈ minwindef.DWORD, dwVersionFlag ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pDriverName) { host expr call DeletePrinterDriverExA(NULL, NULL, pDriverName, dwDeleteFlag, dwVersionFlag) stdcall lib "winspool.drv" }
+    pub fn AddPrintProcessorA(pName ∈ String, pEnvironment ∈ String, pPathName ∈ String, pPrintProcessorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pPathName) && nulfree(pPrintProcessorName) { host expr call AddPrintProcessorA stdcall lib "winspool.drv" }
+    pub fn AddPrintProcessorA_null(pPathName ∈ String, pPrintProcessorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pPathName) && nulfree(pPrintProcessorName) { host expr call AddPrintProcessorA(NULL, NULL, pPathName, pPrintProcessorName) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorsA(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pPrintProcessorInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && len(pPrintProcessorInfo) <= 2^32-1 { host expr call EnumPrintProcessorsA(pName, pEnvironment, Level, pPrintProcessorInfo, len(pPrintProcessorInfo), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorsA_null(Level ∈ minwindef.DWORD, pPrintProcessorInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pPrintProcessorInfo) <= 2^32-1 { host expr call EnumPrintProcessorsA(NULL, NULL, Level, pPrintProcessorInfo, len(pPrintProcessorInfo), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorsA_null_pPrintProcessorInfo(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && cbBuf == 0 { host expr call EnumPrintProcessorsA(pName, pEnvironment, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn GetPrintProcessorDirectoryA(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pPrintProcessorInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && len(pPrintProcessorInfo) <= 2^32-1 { host expr call GetPrintProcessorDirectoryA(pName, pEnvironment, Level, pPrintProcessorInfo, len(pPrintProcessorInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrintProcessorDirectoryA_null(Level ∈ minwindef.DWORD, pPrintProcessorInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pPrintProcessorInfo) <= 2^32-1 { host expr call GetPrintProcessorDirectoryA(NULL, NULL, Level, pPrintProcessorInfo, len(pPrintProcessorInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrintProcessorDirectoryA_null_pPrintProcessorInfo(pName ∈ String, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && cbBuf == 0 { host expr call GetPrintProcessorDirectoryA(pName, pEnvironment, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorDatatypesA(pName ∈ String, pPrintProcessorName ∈ String, Level ∈ minwindef.DWORD, pDatatypes ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pPrintProcessorName) && len(pDatatypes) <= 2^32-1 { host expr call EnumPrintProcessorDatatypesA(pName, pPrintProcessorName, Level, pDatatypes, len(pDatatypes), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorDatatypesA_null(pPrintProcessorName ∈ String, Level ∈ minwindef.DWORD, pDatatypes ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pPrintProcessorName) && len(pDatatypes) <= 2^32-1 { host expr call EnumPrintProcessorDatatypesA(NULL, pPrintProcessorName, Level, pDatatypes, len(pDatatypes), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPrintProcessorDatatypesA_null_pDatatypes(pName ∈ String, pPrintProcessorName ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pPrintProcessorName) && cbBuf == 0 { host expr call EnumPrintProcessorDatatypesA(pName, pPrintProcessorName, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn DeletePrintProcessorA(pName ∈ String, pEnvironment ∈ String, pPrintProcessorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pPrintProcessorName) { host expr call DeletePrintProcessorA stdcall lib "winspool.drv" }
+    pub fn DeletePrintProcessorA_null(pPrintProcessorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pPrintProcessorName) { host expr call DeletePrintProcessorA(NULL, NULL, pPrintProcessorName) stdcall lib "winspool.drv" }
+    pub fn AddJobA(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, pData ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pData) <= 2^32-1 { host expr call AddJobA(hPrinter, Level, pData, len(pData), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn AddJobA_null(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBuf == 0 { host expr call AddJobA(hPrinter, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn PrinterProperties(hWnd ∈ windef.HWND, hPrinter ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call PrinterProperties stdcall lib "winspool.drv" }
+    pub fn DocumentPropertiesA(hWnd ∈ Option(windef.HWND), hPrinter ∈ winnt.HANDLE, pDeviceName ∈ String, pDevModeInput ∈ Option(ptr), fMode ∈ minwindef.DWORD) (pDevModeOutput ∈ wingdi.DEVMODEA, r ∈ winnt.LONG) where nulfree(pDeviceName) { host expr call DocumentPropertiesA(hWnd, hPrinter, pDeviceName, &pDevModeOutput, pDevModeInput, fMode) stdcall lib "winspool.drv" }
+    pub fn DocumentPropertiesA_pDevModeInput(hWnd ∈ Option(windef.HWND), hPrinter ∈ winnt.HANDLE, pDeviceName ∈ String, pDevModeInput ∈ wingdi.DEVMODEA, fMode ∈ minwindef.DWORD) (pDevModeOutput ∈ wingdi.DEVMODEA, r ∈ winnt.LONG) where nulfree(pDeviceName) { host expr call DocumentPropertiesA(hWnd, hPrinter, pDeviceName, &pDevModeOutput, &pDevModeInput, fMode) stdcall lib "winspool.drv" }
+    pub fn AdvancedDocumentPropertiesA(hWnd ∈ windef.HWND, hPrinter ∈ winnt.HANDLE, pDeviceName ∈ String, pDevModeOutput ∈ Option(ptr), pDevModeInput ∈ Option(ptr)) (r ∈ winnt.LONG) where nulfree(pDeviceName) { host expr call AdvancedDocumentPropertiesA stdcall lib "winspool.drv" }
+    pub fn AdvancedDocumentPropertiesA_pDevModeOutput(hWnd ∈ windef.HWND, hPrinter ∈ winnt.HANDLE, pDeviceName ∈ String, pDevModeOutput ∈ wingdi.DEVMODEA inout, pDevModeInput ∈ Option(ptr)) (r ∈ winnt.LONG) where nulfree(pDeviceName) { host expr call AdvancedDocumentPropertiesA(hWnd, hPrinter, pDeviceName, &pDevModeOutput, pDevModeInput) stdcall lib "winspool.drv" }
+    pub fn AdvancedDocumentPropertiesA_pDevModeInput(hWnd ∈ windef.HWND, hPrinter ∈ winnt.HANDLE, pDeviceName ∈ String, pDevModeOutput ∈ Option(ptr), pDevModeInput ∈ wingdi.DEVMODEA) (r ∈ winnt.LONG) where nulfree(pDeviceName) { host expr call AdvancedDocumentPropertiesA(hWnd, hPrinter, pDeviceName, pDevModeOutput, &pDevModeInput) stdcall lib "winspool.drv" }
+    pub fn ExtDeviceMode(hWnd ∈ Option(windef.HWND), hInst ∈ Option(winnt.HANDLE), pDevModeOutput ∈ Option(ptr), pDeviceName ∈ String, pPort ∈ String, pDevModeInput ∈ Option(ptr), pProfile ∈ String, fMode ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(pDeviceName) && nulfree(pPort) && nulfree(pProfile) { host expr call ExtDeviceMode lib "winspool.drv" }
+    pub fn ExtDeviceMode_null(hWnd ∈ Option(windef.HWND), hInst ∈ Option(winnt.HANDLE), pDevModeOutput ∈ Option(ptr), pDevModeInput ∈ Option(ptr), fMode ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ExtDeviceMode(hWnd, hInst, pDevModeOutput, NULL, NULL, pDevModeInput, NULL, fMode) lib "winspool.drv" }
+    pub fn ExtDeviceMode_pDevModeOutput(hWnd ∈ Option(windef.HWND), hInst ∈ Option(winnt.HANDLE), pDevModeOutput ∈ wingdi.DEVMODEA inout, pDeviceName ∈ String, pPort ∈ String, pDevModeInput ∈ Option(ptr), pProfile ∈ String, fMode ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(pDeviceName) && nulfree(pPort) && nulfree(pProfile) { host expr call ExtDeviceMode(hWnd, hInst, &pDevModeOutput, pDeviceName, pPort, pDevModeInput, pProfile, fMode) lib "winspool.drv" }
+    pub fn ExtDeviceMode_pDevModeInput(hWnd ∈ Option(windef.HWND), hInst ∈ Option(winnt.HANDLE), pDevModeOutput ∈ Option(ptr), pDeviceName ∈ String, pPort ∈ String, pDevModeInput ∈ wingdi.DEVMODEA, pProfile ∈ String, fMode ∈ minwindef.DWORD) (r ∈ winnt.LONG) where nulfree(pDeviceName) && nulfree(pPort) && nulfree(pProfile) { host expr call ExtDeviceMode(hWnd, hInst, pDevModeOutput, pDeviceName, pPort, &pDevModeInput, pProfile, fMode) lib "winspool.drv" }
+    pub fn GetPrinterDataA(hPrinter ∈ winnt.HANDLE, pValueName ∈ String, pData ∈ Array(0..255) inout) (pType ∈ minwindef.DWORD, pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pValueName) && len(pData) <= 2^32-1 { host expr call GetPrinterDataA(hPrinter, pValueName, &pType, pData, len(pData), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDataA_null(hPrinter ∈ winnt.HANDLE, pValueName ∈ String, nSize ∈ minwindef.DWORD) (pType ∈ minwindef.DWORD, pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pValueName) && nSize == 0 { host expr call GetPrinterDataA(hPrinter, pValueName, &pType, NULL, nSize, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDataExA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pValueName ∈ String, pData ∈ Array(0..255) inout) (pType ∈ minwindef.DWORD, pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && nulfree(pValueName) && len(pData) <= 2^32-1 { host expr call GetPrinterDataExA(hPrinter, pKeyName, pValueName, &pType, pData, len(pData), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDataExA_null(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pValueName ∈ String, nSize ∈ minwindef.DWORD) (pType ∈ minwindef.DWORD, pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && nulfree(pValueName) && nSize == 0 { host expr call GetPrinterDataExA(hPrinter, pKeyName, pValueName, &pType, NULL, nSize, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDataA(hPrinter ∈ winnt.HANDLE, dwIndex ∈ minwindef.DWORD, pValueName ∈ Array(0..255) inout, pData ∈ Array(0..255) inout) (pcbValueName ∈ minwindef.DWORD, pType ∈ minwindef.DWORD, pcbData ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pValueName) <= 2^32-1 && len(pData) <= 2^32-1 { host expr call EnumPrinterDataA(hPrinter, dwIndex, pValueName, len(pValueName), &pcbValueName, &pType, pData, len(pData), &pcbData) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDataA_null(hPrinter ∈ winnt.HANDLE, dwIndex ∈ minwindef.DWORD, pValueName ∈ Array(0..255) inout, cbData ∈ minwindef.DWORD) (pcbValueName ∈ minwindef.DWORD, pType ∈ minwindef.DWORD, pcbData ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pValueName) <= 2^32-1 && cbData == 0 { host expr call EnumPrinterDataA(hPrinter, dwIndex, pValueName, len(pValueName), &pcbValueName, &pType, NULL, cbData, &pcbData) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDataExA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pEnumValues ∈ Array(0..255) inout) (pcbEnumValues ∈ minwindef.DWORD, pnEnumValues ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && len(pEnumValues) <= 2^32-1 { host expr call EnumPrinterDataExA(hPrinter, pKeyName, pEnumValues, len(pEnumValues), &pcbEnumValues, &pnEnumValues) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterDataExA_null(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, cbEnumValues ∈ minwindef.DWORD) (pcbEnumValues ∈ minwindef.DWORD, pnEnumValues ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && cbEnumValues == 0 { host expr call EnumPrinterDataExA(hPrinter, pKeyName, NULL, cbEnumValues, &pcbEnumValues, &pnEnumValues) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterKeyA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pSubkey ∈ Array(0..255) inout) (pcbSubkey ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && len(pSubkey) <= 2^32-1 { host expr call EnumPrinterKeyA(hPrinter, pKeyName, pSubkey, len(pSubkey), &pcbSubkey) stdcall lib "winspool.drv" }
+    pub fn EnumPrinterKeyA_null(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, cbSubkey ∈ minwindef.DWORD) (pcbSubkey ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(pKeyName) && cbSubkey == 0 { host expr call EnumPrinterKeyA(hPrinter, pKeyName, NULL, cbSubkey, &pcbSubkey) stdcall lib "winspool.drv" }
+    pub fn SetPrinterDataA(hPrinter ∈ winnt.HANDLE, pValueName ∈ String, Type ∈ minwindef.DWORD, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where nulfree(pValueName) && len(pData) <= 2^32-1 ensure pData' == pData { host expr call SetPrinterDataA(hPrinter, pValueName, Type, pData, len(pData)) stdcall lib "winspool.drv" }
+    pub fn SetPrinterDataExA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pValueName ∈ String, Type ∈ minwindef.DWORD, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where nulfree(pKeyName) && nulfree(pValueName) && len(pData) <= 2^32-1 ensure pData' == pData { host expr call SetPrinterDataExA(hPrinter, pKeyName, pValueName, Type, pData, len(pData)) stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDataA(hPrinter ∈ winnt.HANDLE, pValueName ∈ String) (r ∈ minwindef.DWORD) where nulfree(pValueName) { host expr call DeletePrinterDataA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDataExA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String, pValueName ∈ String) (r ∈ minwindef.DWORD) where nulfree(pKeyName) && nulfree(pValueName) { host expr call DeletePrinterDataExA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterKeyA(hPrinter ∈ winnt.HANDLE, pKeyName ∈ String) (r ∈ minwindef.DWORD) where nulfree(pKeyName) { host expr call DeletePrinterKeyA stdcall lib "winspool.drv" }
+    pub fn FindNextPrinterChangeNotification(hChange ∈ winnt.HANDLE, pvReserved ∈ Option(ptr), ppPrinterNotifyInfo ∈ Option(ptr)) (pdwChange ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call FindNextPrinterChangeNotification(hChange, &pdwChange, pvReserved, ppPrinterNotifyInfo) stdcall lib "winspool.drv" }
+    pub fn PrinterMessageBoxA(hPrinter ∈ winnt.HANDLE, Error ∈ minwindef.DWORD, hWnd ∈ windef.HWND, pText ∈ String, pCaption ∈ String, dwType ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pText) && nulfree(pCaption) { host expr call PrinterMessageBoxA stdcall lib "winspool.drv" }
+    pub fn DeleteFormA(hPrinter ∈ winnt.HANDLE, pFormName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pFormName) { host expr call DeleteFormA stdcall lib "winspool.drv" }
+    pub fn GetFormA(hPrinter ∈ winnt.HANDLE, pFormName ∈ String, Level ∈ minwindef.DWORD, pForm ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pFormName) && len(pForm) <= 2^32-1 { host expr call GetFormA(hPrinter, pFormName, Level, pForm, len(pForm), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetFormA_null(hPrinter ∈ winnt.HANDLE, pFormName ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pFormName) && cbBuf == 0 { host expr call GetFormA(hPrinter, pFormName, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn EnumFormsA(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, pForm ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pForm) <= 2^32-1 { host expr call EnumFormsA(hPrinter, Level, pForm, len(pForm), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumFormsA_null(hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBuf == 0 { host expr call EnumFormsA(hPrinter, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumMonitorsA(pName ∈ String, Level ∈ minwindef.DWORD, pMonitor ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && len(pMonitor) <= 2^32-1 { host expr call EnumMonitorsA(pName, Level, pMonitor, len(pMonitor), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumMonitorsA_null(Level ∈ minwindef.DWORD, pMonitor ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pMonitor) <= 2^32-1 { host expr call EnumMonitorsA(NULL, Level, pMonitor, len(pMonitor), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumMonitorsA_null_pMonitor(pName ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && cbBuf == 0 { host expr call EnumMonitorsA(pName, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn AddMonitorA(pName ∈ String, Level ∈ minwindef.DWORD, pMonitors ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(pName) { host expr call AddMonitorA stdcall lib "winspool.drv" }
+    pub fn AddMonitorA_null(Level ∈ minwindef.DWORD, pMonitors ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AddMonitorA(NULL, Level, pMonitors) stdcall lib "winspool.drv" }
+    pub fn DeleteMonitorA(pName ∈ String, pEnvironment ∈ String, pMonitorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pMonitorName) { host expr call DeleteMonitorA stdcall lib "winspool.drv" }
+    pub fn DeleteMonitorA_null(pMonitorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMonitorName) { host expr call DeleteMonitorA(NULL, NULL, pMonitorName) stdcall lib "winspool.drv" }
+    pub fn EnumPortsA(pName ∈ String, Level ∈ minwindef.DWORD, pPort ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && len(pPort) <= 2^32-1 { host expr call EnumPortsA(pName, Level, pPort, len(pPort), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPortsA_null(Level ∈ minwindef.DWORD, pPort ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pPort) <= 2^32-1 { host expr call EnumPortsA(NULL, Level, pPort, len(pPort), &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn EnumPortsA_null_pPort(pName ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, pcReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pName) && cbBuf == 0 { host expr call EnumPortsA(pName, Level, NULL, cbBuf, &pcbNeeded, &pcReturned) stdcall lib "winspool.drv" }
+    pub fn AddPortA(pName ∈ String, hWnd ∈ windef.HWND, pMonitorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pMonitorName) { host expr call AddPortA stdcall lib "winspool.drv" }
+    pub fn AddPortA_null(hWnd ∈ windef.HWND, pMonitorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMonitorName) { host expr call AddPortA(NULL, hWnd, pMonitorName) stdcall lib "winspool.drv" }
+    pub fn ConfigurePortA(pName ∈ String, hWnd ∈ windef.HWND, pPortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pPortName) { host expr call ConfigurePortA stdcall lib "winspool.drv" }
+    pub fn ConfigurePortA_null(hWnd ∈ windef.HWND, pPortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pPortName) { host expr call ConfigurePortA(NULL, hWnd, pPortName) stdcall lib "winspool.drv" }
+    pub fn DeletePortA(pName ∈ String, hWnd ∈ windef.HWND, pPortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pPortName) { host expr call DeletePortA stdcall lib "winspool.drv" }
+    pub fn DeletePortA_null(hWnd ∈ windef.HWND, pPortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pPortName) { host expr call DeletePortA(NULL, hWnd, pPortName) stdcall lib "winspool.drv" }
+    pub fn GetDefaultPrinterA(pszBuffer ∈ Array(0..255) inout, pcchBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcchBuffer <= len(pszBuffer) { host expr call GetDefaultPrinterA(pszBuffer, &pcchBuffer) stdcall lib "winspool.drv" }
+    pub fn GetDefaultPrinterA_null(pcchBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcchBuffer == 0 { host expr call GetDefaultPrinterA(NULL, &pcchBuffer) stdcall lib "winspool.drv" }
+    pub fn SetDefaultPrinterA(pszPrinter ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPrinter) { host expr call SetDefaultPrinterA stdcall lib "winspool.drv" }
+    pub fn SetDefaultPrinterA_null() (r ∈ minwindef.BOOL) { host expr call SetDefaultPrinterA(NULL) stdcall lib "winspool.drv" }
+    pub fn AddPrinterConnectionA(pName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) { host expr call AddPrinterConnectionA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterConnectionA(pName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) { host expr call DeletePrinterConnectionA stdcall lib "winspool.drv" }
+    pub fn DeletePrintProvidorA(pName ∈ String, pEnvironment ∈ String, pPrintProvidorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName) && nulfree(pEnvironment) && nulfree(pPrintProvidorName) { host expr call DeletePrintProvidorA stdcall lib "winspool.drv" }
+    pub fn DeletePrintProvidorA_null(pPrintProvidorName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pPrintProvidorName) { host expr call DeletePrintProvidorA(NULL, NULL, pPrintProvidorName) stdcall lib "winspool.drv" }
+    pub fn IsValidDevmodeA(pDevmode ∈ Option(ptr), DevmodeSize ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call IsValidDevmodeA stdcall lib "winspool.drv" }
+    pub fn IsValidDevmodeA_pDevmode(pDevmode ∈ wingdi.DEVMODEA, DevmodeSize ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call IsValidDevmodeA(&pDevmode, DevmodeSize) stdcall lib "winspool.drv" }
+    pub fn OpenPrinter2A(pPrinterName ∈ String, pDefault ∈ Option(ptr), pOptions ∈ Option(ptr)) (phPrinter ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(pPrinterName) { host expr call OpenPrinter2A(pPrinterName, &phPrinter, pDefault, pOptions) stdcall lib "winspool.drv" }
+    pub fn OpenPrinter2A_null(pDefault ∈ Option(ptr), pOptions ∈ Option(ptr)) (phPrinter ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call OpenPrinter2A(NULL, &phPrinter, pDefault, pOptions) stdcall lib "winspool.drv" }
+    pub fn OpenPrinter2A_pOptions(pPrinterName ∈ String, pDefault ∈ Option(ptr), pOptions ∈ PRINTER_OPTIONSA) (phPrinter ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(pPrinterName) { host expr call OpenPrinter2A(pPrinterName, &phPrinter, pDefault, &pOptions) stdcall lib "winspool.drv" }
+    pub fn InstallPrinterDriverFromPackageA(pszServer ∈ String, pszInfPath ∈ String, pszDriverName ∈ String, pszEnvironment ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszInfPath) && nulfree(pszDriverName) && nulfree(pszEnvironment) { host expr call InstallPrinterDriverFromPackageA stdcall lib "winspool.drv" }
+    pub fn InstallPrinterDriverFromPackageA_null(pszDriverName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszDriverName) { host expr call InstallPrinterDriverFromPackageA(NULL, NULL, pszDriverName, NULL, dwFlags) stdcall lib "winspool.drv" }
+    pub fn UploadPrinterDriverPackageA(pszServer ∈ String, pszInfPath ∈ String, pszEnvironment ∈ String, dwFlags ∈ minwindef.DWORD, hwnd ∈ windef.HWND, pszDestInfPath ∈ Array(0..255) inout, pcchDestInfPath ∈ minwindef.ULONG inout) (r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszInfPath) && nulfree(pszEnvironment) && pcchDestInfPath <= len(pszDestInfPath) { host expr call UploadPrinterDriverPackageA(pszServer, pszInfPath, pszEnvironment, dwFlags, hwnd, pszDestInfPath, &pcchDestInfPath) stdcall lib "winspool.drv" }
+    pub fn UploadPrinterDriverPackageA_null(pszInfPath ∈ String, dwFlags ∈ minwindef.DWORD, hwnd ∈ windef.HWND, pszDestInfPath ∈ Array(0..255) inout, pcchDestInfPath ∈ minwindef.ULONG inout) (r ∈ winnt.HRESULT) where nulfree(pszInfPath) && pcchDestInfPath <= len(pszDestInfPath) { host expr call UploadPrinterDriverPackageA(NULL, pszInfPath, NULL, dwFlags, hwnd, pszDestInfPath, &pcchDestInfPath) stdcall lib "winspool.drv" }
+    pub fn GetCorePrinterDriversA(pszServer ∈ String, pszEnvironment ∈ String, pszzCoreDriverDependencies ∈ String, cCorePrinterDrivers ∈ minwindef.DWORD, pCorePrinterDrivers ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszEnvironment) && nulfree(pszzCoreDriverDependencies) && 296 * cCorePrinterDrivers <= len(pCorePrinterDrivers) { host expr call GetCorePrinterDriversA stdcall lib "winspool.drv" }
+    pub fn GetCorePrinterDriversA_null(pszzCoreDriverDependencies ∈ String, cCorePrinterDrivers ∈ minwindef.DWORD, pCorePrinterDrivers ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where nulfree(pszzCoreDriverDependencies) && 296 * cCorePrinterDrivers <= len(pCorePrinterDrivers) { host expr call GetCorePrinterDriversA(NULL, NULL, pszzCoreDriverDependencies, cCorePrinterDrivers, pCorePrinterDrivers) stdcall lib "winspool.drv" }
+    pub fn CorePrinterDriverInstalledA(pszServer ∈ String, pszEnvironment ∈ String, CoreDriverGUID ∈ guiddef.GUID, ftDriverDate ∈ minwindef.FILETIME, dwlDriverVersion ∈ winnt.DWORDLONG) (pbDriverInstalled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszEnvironment) { host expr call CorePrinterDriverInstalledA(pszServer, pszEnvironment, CoreDriverGUID, ftDriverDate, dwlDriverVersion, &pbDriverInstalled) stdcall lib "winspool.drv" }
+    pub fn CorePrinterDriverInstalledA_null(CoreDriverGUID ∈ guiddef.GUID, ftDriverDate ∈ minwindef.FILETIME, dwlDriverVersion ∈ winnt.DWORDLONG) (pbDriverInstalled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call CorePrinterDriverInstalledA(NULL, NULL, CoreDriverGUID, ftDriverDate, dwlDriverVersion, &pbDriverInstalled) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverPackagePathA(pszServer ∈ String, pszEnvironment ∈ String, pszLanguage ∈ String, pszPackageID ∈ String, pszDriverPackageCab ∈ Array(0..255) inout) (pcchRequiredSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszEnvironment) && nulfree(pszLanguage) && nulfree(pszPackageID) && len(pszDriverPackageCab) >= 1 && pszDriverPackageCab[len(pszDriverPackageCab)-1] == 0 && len(pszDriverPackageCab) <= 2^32-1 { host expr call GetPrinterDriverPackagePathA(pszServer, pszEnvironment, pszLanguage, pszPackageID, pszDriverPackageCab, len(pszDriverPackageCab), &pcchRequiredSize) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverPackagePathA_null(pszPackageID ∈ String, pszDriverPackageCab ∈ Array(0..255) inout) (pcchRequiredSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(pszPackageID) && len(pszDriverPackageCab) >= 1 && pszDriverPackageCab[len(pszDriverPackageCab)-1] == 0 && len(pszDriverPackageCab) <= 2^32-1 { host expr call GetPrinterDriverPackagePathA(NULL, NULL, NULL, pszPackageID, pszDriverPackageCab, len(pszDriverPackageCab), &pcchRequiredSize) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriverPackagePathA_null_pszDriverPackageCab(pszServer ∈ String, pszEnvironment ∈ String, pszLanguage ∈ String, pszPackageID ∈ String, cchDriverPackageCab ∈ minwindef.DWORD) (pcchRequiredSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszEnvironment) && nulfree(pszLanguage) && nulfree(pszPackageID) && cchDriverPackageCab == 0 { host expr call GetPrinterDriverPackagePathA(pszServer, pszEnvironment, pszLanguage, pszPackageID, NULL, cchDriverPackageCab, &pcchRequiredSize) stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverPackageA(pszServer ∈ String, pszInfPath ∈ String, pszEnvironment ∈ String) (r ∈ winnt.HRESULT) where nulfree(pszServer) && nulfree(pszInfPath) && nulfree(pszEnvironment) { host expr call DeletePrinterDriverPackageA stdcall lib "winspool.drv" }
+    pub fn DeletePrinterDriverPackageA_null(pszInfPath ∈ String) (r ∈ winnt.HRESULT) where nulfree(pszInfPath) { host expr call DeletePrinterDriverPackageA(NULL, pszInfPath, NULL) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriver2A(hWnd ∈ Option(windef.HWND), hPrinter ∈ winnt.HANDLE, pEnvironment ∈ String, Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pEnvironment) && len(pDriverInfo) <= 2^32-1 { host expr call GetPrinterDriver2A(hWnd, hPrinter, pEnvironment, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriver2A_null(hWnd ∈ Option(windef.HWND), hPrinter ∈ winnt.HANDLE, Level ∈ minwindef.DWORD, pDriverInfo ∈ Array(0..255) inout) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pDriverInfo) <= 2^32-1 { host expr call GetPrinterDriver2A(hWnd, hPrinter, NULL, Level, pDriverInfo, len(pDriverInfo), &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrinterDriver2A_null_pDriverInfo(hWnd ∈ Option(windef.HWND), hPrinter ∈ winnt.HANDLE, pEnvironment ∈ String, Level ∈ minwindef.DWORD, cbBuf ∈ minwindef.DWORD) (pcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pEnvironment) && cbBuf == 0 { host expr call GetPrinterDriver2A(hWnd, hPrinter, pEnvironment, Level, NULL, cbBuf, &pcbNeeded) stdcall lib "winspool.drv" }
+    pub fn GetPrintExecutionData() (pData ∈ PRINT_EXECUTION_DATA, r ∈ minwindef.BOOL) { host expr call GetPrintExecutionData(&pData) stdcall lib "winspool.drv" }
+    pub fn FreePrintNamedPropertyArray(cProperties ∈ minwindef.DWORD, ppProperties ∈ Option(ptr)) () { host stmt call FreePrintNamedPropertyArray stdcall lib "winspool.drv" }
+    pub DSPRINT_PUBLISH = 1
+    pub DSPRINT_UPDATE = 2
+    pub DSPRINT_UNPUBLISH = 4
+    pub DSPRINT_REPUBLISH = 8
+    pub DSPRINT_PENDING = 2147483648
+    pub PRINTER_CONTROL_PAUSE = 1
+    pub PRINTER_CONTROL_RESUME = 2
+    pub PRINTER_CONTROL_PURGE = 3
+    pub PRINTER_CONTROL_SET_STATUS = 4
+    pub PRINTER_STATUS_PAUSED = 1
+    pub PRINTER_STATUS_ERROR = 2
+    pub PRINTER_STATUS_PENDING_DELETION = 4
+    pub PRINTER_STATUS_PAPER_JAM = 8
+    pub PRINTER_STATUS_PAPER_OUT = 16
+    pub PRINTER_STATUS_MANUAL_FEED = 32
+    pub PRINTER_STATUS_PAPER_PROBLEM = 64
+    pub PRINTER_STATUS_OFFLINE = 128
+    pub PRINTER_STATUS_IO_ACTIVE = 256
+    pub PRINTER_STATUS_BUSY = 512
+    pub PRINTER_STATUS_PRINTING = 1024
+    pub PRINTER_STATUS_OUTPUT_BIN_FULL = 2048
+    pub PRINTER_STATUS_NOT_AVAILABLE = 4096
+    pub PRINTER_STATUS_WAITING = 8192
+    pub PRINTER_STATUS_PROCESSING = 16384
+    pub PRINTER_STATUS_INITIALIZING = 32768
+    pub PRINTER_STATUS_WARMING_UP = 65536
+    pub PRINTER_STATUS_TONER_LOW = 131072
+    pub PRINTER_STATUS_NO_TONER = 262144
+    pub PRINTER_STATUS_PAGE_PUNT = 524288
+    pub PRINTER_STATUS_USER_INTERVENTION = 1048576
+    pub PRINTER_STATUS_OUT_OF_MEMORY = 2097152
+    pub PRINTER_STATUS_DOOR_OPEN = 4194304
+    pub PRINTER_STATUS_SERVER_UNKNOWN = 8388608
+    pub PRINTER_STATUS_POWER_SAVE = 16777216
+    pub PRINTER_STATUS_SERVER_OFFLINE = 33554432
+    pub PRINTER_STATUS_DRIVER_UPDATE_NEEDED = 67108864
+    pub PRINTER_ATTRIBUTE_QUEUED = 1
+    pub PRINTER_ATTRIBUTE_DIRECT = 2
+    pub PRINTER_ATTRIBUTE_DEFAULT = 4
+    pub PRINTER_ATTRIBUTE_SHARED = 8
+    pub PRINTER_ATTRIBUTE_NETWORK = 16
+    pub PRINTER_ATTRIBUTE_HIDDEN = 32
+    pub PRINTER_ATTRIBUTE_LOCAL = 64
+    pub PRINTER_ATTRIBUTE_ENABLE_DEVQ = 128
+    pub PRINTER_ATTRIBUTE_KEEPPRINTEDJOBS = 256
+    pub PRINTER_ATTRIBUTE_DO_COMPLETE_FIRST = 512
+    pub PRINTER_ATTRIBUTE_WORK_OFFLINE = 1024
+    pub PRINTER_ATTRIBUTE_ENABLE_BIDI = 2048
+    pub PRINTER_ATTRIBUTE_RAW_ONLY = 4096
+    pub PRINTER_ATTRIBUTE_PUBLISHED = 8192
+    pub PRINTER_ATTRIBUTE_FAX = 16384
+    pub PRINTER_ATTRIBUTE_TS = 32768
+    pub PRINTER_ATTRIBUTE_PUSHED_USER = 131072
+    pub PRINTER_ATTRIBUTE_PUSHED_MACHINE = 262144
+    pub PRINTER_ATTRIBUTE_MACHINE = 524288
+    pub PRINTER_ATTRIBUTE_FRIENDLY_NAME = 1048576
+    pub PRINTER_ATTRIBUTE_TS_GENERIC_DRIVER = 2097152
+    pub PRINTER_ATTRIBUTE_PER_USER = 4194304
+    pub PRINTER_ATTRIBUTE_ENTERPRISE_CLOUD = 8388608
+    pub NO_PRIORITY = 0
+    pub MAX_PRIORITY = 99
+    pub MIN_PRIORITY = 1
+    pub DEF_PRIORITY = 1
+    pub JOB_CONTROL_PAUSE = 1
+    pub JOB_CONTROL_RESUME = 2
+    pub JOB_CONTROL_CANCEL = 3
+    pub JOB_CONTROL_RESTART = 4
+    pub JOB_CONTROL_DELETE = 5
+    pub JOB_CONTROL_SENT_TO_PRINTER = 6
+    pub JOB_CONTROL_LAST_PAGE_EJECTED = 7
+    pub JOB_CONTROL_RETAIN = 8
+    pub JOB_CONTROL_RELEASE = 9
+    pub JOB_CONTROL_SEND_TOAST = 10
+    pub JOB_CONTROL_PENDING_ON_DEVICE = 11
+    pub JOB_STATUS_PAUSED = 1
+    pub JOB_STATUS_ERROR = 2
+    pub JOB_STATUS_DELETING = 4
+    pub JOB_STATUS_SPOOLING = 8
+    pub JOB_STATUS_PRINTING = 16
+    pub JOB_STATUS_OFFLINE = 32
+    pub JOB_STATUS_PAPEROUT = 64
+    pub JOB_STATUS_PRINTED = 128
+    pub JOB_STATUS_DELETED = 256
+    pub JOB_STATUS_BLOCKED_DEVQ = 512
+    pub JOB_STATUS_USER_INTERVENTION = 1024
+    pub JOB_STATUS_RESTART = 2048
+    pub JOB_STATUS_COMPLETE = 4096
+    pub JOB_STATUS_RETAINED = 8192
+    pub JOB_STATUS_RENDERING_LOCALLY = 16384
+    pub JOB_POSITION_UNSPECIFIED = 0
+    pub PRINTER_DRIVER_PACKAGE_AWARE = 1
+    pub PRINTER_DRIVER_XPS = 2
+    pub PRINTER_DRIVER_SANDBOX_ENABLED = 4
+    pub PRINTER_DRIVER_CLASS = 8
+    pub PRINTER_DRIVER_DERIVED = 16
+    pub PRINTER_DRIVER_NOT_SHAREABLE = 32
+    pub PRINTER_DRIVER_CATEGORY_FAX = 64
+    pub PRINTER_DRIVER_CATEGORY_FILE = 128
+    pub PRINTER_DRIVER_CATEGORY_VIRTUAL = 256
+    pub PRINTER_DRIVER_CATEGORY_SERVICE = 512
+    pub PRINTER_DRIVER_SOFT_RESET_REQUIRED = 1024
+    pub PRINTER_DRIVER_SANDBOX_DISABLED = 2048
+    pub PRINTER_DRIVER_CATEGORY_3D = 4096
+    pub PRINTER_DRIVER_CATEGORY_CLOUD = 8192
+    pub DRIVER_KERNELMODE = 1
+    pub DRIVER_USERMODE = 2
+    pub DPD_DELETE_UNUSED_FILES = 1
+    pub DPD_DELETE_SPECIFIC_VERSION = 2
+    pub DPD_DELETE_ALL_FILES = 4
+    pub APD_STRICT_UPGRADE = 1
+    pub APD_STRICT_DOWNGRADE = 2
+    pub APD_COPY_ALL_FILES = 4
+    pub APD_COPY_NEW_FILES = 8
+    pub APD_COPY_FROM_DIRECTORY = 16
+    pub STRING_NONE = 1
+    pub STRING_MUIDLL = 2
+    pub STRING_LANGPAIR = 4
+    pub MAX_FORM_KEYWORD_LENGTH = 64
+    pub DI_CHANNEL = 1
+    pub DI_READ_SPOOL_JOB = 3
+    pub DI_MEMORYMAP_WRITE = 1
+    pub FORM_USER = 0
+    pub FORM_BUILTIN = 1
+    pub FORM_PRINTER = 2
+    pub NORMAL_PRINT = 0
+    pub REVERSE_PRINT = 1
+    pub PPCAPS_RIGHT_THEN_DOWN = 1
+    pub PPCAPS_DOWN_THEN_RIGHT = 2
+    pub PPCAPS_LEFT_THEN_DOWN = 4
+    pub PPCAPS_DOWN_THEN_LEFT = 8
+    pub PPCAPS_BORDER_PRINT = 1
+    pub PPCAPS_BOOKLET_EDGE = 1
+    pub PPCAPS_REVERSE_PAGES_FOR_REVERSE_DUPLEX = 1
+    pub PPCAPS_DONT_SEND_EXTRA_PAGES_FOR_DUPLEX = 2
+    pub PPCAPS_SQUARE_SCALING = 1
+    pub PORT_TYPE_WRITE = 1
+    pub PORT_TYPE_READ = 2
+    pub PORT_TYPE_REDIRECTED = 4
+    pub PORT_TYPE_NET_ATTACHED = 8
+    pub PORT_STATUS_TYPE_ERROR = 1
+    pub PORT_STATUS_TYPE_WARNING = 2
+    pub PORT_STATUS_TYPE_INFO = 3
+    pub PORT_STATUS_OFFLINE = 1
+    pub PORT_STATUS_PAPER_JAM = 2
+    pub PORT_STATUS_PAPER_OUT = 3
+    pub PORT_STATUS_OUTPUT_BIN_FULL = 4
+    pub PORT_STATUS_PAPER_PROBLEM = 5
+    pub PORT_STATUS_NO_TONER = 6
+    pub PORT_STATUS_DOOR_OPEN = 7
+    pub PORT_STATUS_USER_INTERVENTION = 8
+    pub PORT_STATUS_OUT_OF_MEMORY = 9
+    pub PORT_STATUS_TONER_LOW = 10
+    pub PORT_STATUS_WARMING_UP = 11
+    pub PORT_STATUS_POWER_SAVE = 12
+    pub PRINTER_ENUM_DEFAULT = 1
+    pub PRINTER_ENUM_LOCAL = 2
+    pub PRINTER_ENUM_CONNECTIONS = 4
+    pub PRINTER_ENUM_FAVORITE = 4
+    pub PRINTER_ENUM_NAME = 8
+    pub PRINTER_ENUM_REMOTE = 16
+    pub PRINTER_ENUM_SHARED = 32
+    pub PRINTER_ENUM_NETWORK = 64
+    pub PRINTER_ENUM_EXPAND = 16384
+    pub PRINTER_ENUM_CONTAINER = 32768
+    pub PRINTER_ENUM_ICONMASK = 16711680
+    pub PRINTER_ENUM_ICON1 = 65536
+    pub PRINTER_ENUM_ICON2 = 131072
+    pub PRINTER_ENUM_ICON3 = 262144
+    pub PRINTER_ENUM_ICON4 = 524288
+    pub PRINTER_ENUM_ICON5 = 1048576
+    pub PRINTER_ENUM_ICON6 = 2097152
+    pub PRINTER_ENUM_ICON7 = 4194304
+    pub PRINTER_ENUM_ICON8 = 8388608
+    pub PRINTER_ENUM_HIDE = 16777216
+    pub PRINTER_ENUM_CATEGORY_ALL = 33554432
+    pub PRINTER_ENUM_CATEGORY_3D = 67108864
+    pub SPOOL_FILE_PERSISTENT = 1
+    pub SPOOL_FILE_TEMPORARY = 2
+    pub PRINTER_NOTIFY_TYPE = 0
+    pub JOB_NOTIFY_TYPE = 1
+    pub SERVER_NOTIFY_TYPE = 2
+    pub PRINTER_NOTIFY_FIELD_SERVER_NAME = 0
+    pub PRINTER_NOTIFY_FIELD_PRINTER_NAME = 1
+    pub PRINTER_NOTIFY_FIELD_SHARE_NAME = 2
+    pub PRINTER_NOTIFY_FIELD_PORT_NAME = 3
+    pub PRINTER_NOTIFY_FIELD_DRIVER_NAME = 4
+    pub PRINTER_NOTIFY_FIELD_COMMENT = 5
+    pub PRINTER_NOTIFY_FIELD_LOCATION = 6
+    pub PRINTER_NOTIFY_FIELD_DEVMODE = 7
+    pub PRINTER_NOTIFY_FIELD_SEPFILE = 8
+    pub PRINTER_NOTIFY_FIELD_PRINT_PROCESSOR = 9
+    pub PRINTER_NOTIFY_FIELD_PARAMETERS = 10
+    pub PRINTER_NOTIFY_FIELD_DATATYPE = 11
+    pub PRINTER_NOTIFY_FIELD_SECURITY_DESCRIPTOR = 12
+    pub PRINTER_NOTIFY_FIELD_ATTRIBUTES = 13
+    pub PRINTER_NOTIFY_FIELD_PRIORITY = 14
+    pub PRINTER_NOTIFY_FIELD_DEFAULT_PRIORITY = 15
+    pub PRINTER_NOTIFY_FIELD_START_TIME = 16
+    pub PRINTER_NOTIFY_FIELD_UNTIL_TIME = 17
+    pub PRINTER_NOTIFY_FIELD_STATUS = 18
+    pub PRINTER_NOTIFY_FIELD_STATUS_STRING = 19
+    pub PRINTER_NOTIFY_FIELD_CJOBS = 20
+    pub PRINTER_NOTIFY_FIELD_AVERAGE_PPM = 21
+    pub PRINTER_NOTIFY_FIELD_TOTAL_PAGES = 22
+    pub PRINTER_NOTIFY_FIELD_PAGES_PRINTED = 23
+    pub PRINTER_NOTIFY_FIELD_TOTAL_BYTES = 24
+    pub PRINTER_NOTIFY_FIELD_BYTES_PRINTED = 25
+    pub PRINTER_NOTIFY_FIELD_OBJECT_GUID = 26
+    pub PRINTER_NOTIFY_FIELD_FRIENDLY_NAME = 27
+    pub PRINTER_NOTIFY_FIELD_BRANCH_OFFICE_PRINTING = 28
+    pub JOB_NOTIFY_FIELD_PRINTER_NAME = 0
+    pub JOB_NOTIFY_FIELD_MACHINE_NAME = 1
+    pub JOB_NOTIFY_FIELD_PORT_NAME = 2
+    pub JOB_NOTIFY_FIELD_USER_NAME = 3
+    pub JOB_NOTIFY_FIELD_NOTIFY_NAME = 4
+    pub JOB_NOTIFY_FIELD_DATATYPE = 5
+    pub JOB_NOTIFY_FIELD_PRINT_PROCESSOR = 6
+    pub JOB_NOTIFY_FIELD_PARAMETERS = 7
+    pub JOB_NOTIFY_FIELD_DRIVER_NAME = 8
+    pub JOB_NOTIFY_FIELD_DEVMODE = 9
+    pub JOB_NOTIFY_FIELD_STATUS = 10
+    pub JOB_NOTIFY_FIELD_STATUS_STRING = 11
+    pub JOB_NOTIFY_FIELD_SECURITY_DESCRIPTOR = 12
+    pub JOB_NOTIFY_FIELD_DOCUMENT = 13
+    pub JOB_NOTIFY_FIELD_PRIORITY = 14
+    pub JOB_NOTIFY_FIELD_POSITION = 15
+    pub JOB_NOTIFY_FIELD_SUBMITTED = 16
+    pub JOB_NOTIFY_FIELD_START_TIME = 17
+    pub JOB_NOTIFY_FIELD_UNTIL_TIME = 18
+    pub JOB_NOTIFY_FIELD_TIME = 19
+    pub JOB_NOTIFY_FIELD_TOTAL_PAGES = 20
+    pub JOB_NOTIFY_FIELD_PAGES_PRINTED = 21
+    pub JOB_NOTIFY_FIELD_TOTAL_BYTES = 22
+    pub JOB_NOTIFY_FIELD_BYTES_PRINTED = 23
+    pub JOB_NOTIFY_FIELD_REMOTE_JOB_ID = 24
+    pub SERVER_NOTIFY_FIELD_PRINT_DRIVER_ISOLATION_GROUP = 0
+    pub PRINTER_NOTIFY_CATEGORY_ALL = 4096
+    pub PRINTER_NOTIFY_CATEGORY_3D = 8192
+    pub PRINTER_NOTIFY_OPTIONS_REFRESH = 1
+    pub PRINTER_NOTIFY_INFO_DISCARDED = 1
+    pub BIDI_ACCESS_ADMINISTRATOR = 1
+    pub BIDI_ACCESS_USER = 2
+    pub ERROR_BIDI_STATUS_OK = 0
+    pub ERROR_BIDI_NOT_SUPPORTED = 50
+    pub ERROR_BIDI_ERROR_BASE = 13000
+    pub ERROR_BIDI_STATUS_WARNING = 13001
+    pub ERROR_BIDI_SCHEMA_READ_ONLY = 13002
+    pub ERROR_BIDI_SERVER_OFFLINE = 13003
+    pub ERROR_BIDI_DEVICE_OFFLINE = 13004
+    pub ERROR_BIDI_SCHEMA_NOT_SUPPORTED = 13005
+    pub ERROR_BIDI_SET_DIFFERENT_TYPE = 13006
+    pub ERROR_BIDI_SET_MULTIPLE_SCHEMAPATH = 13007
+    pub ERROR_BIDI_SET_INVALID_SCHEMAPATH = 13008
+    pub ERROR_BIDI_SET_UNKNOWN_FAILURE = 13009
+    pub ERROR_BIDI_SCHEMA_WRITE_ONLY = 13010
+    pub ERROR_BIDI_GET_REQUIRES_ARGUMENT = 13011
+    pub ERROR_BIDI_GET_ARGUMENT_NOT_SUPPORTED = 13012
+    pub ERROR_BIDI_GET_MISSING_ARGUMENT = 13013
+    pub ERROR_BIDI_DEVICE_CONFIG_UNCHANGED = 13014
+    pub ERROR_BIDI_NO_LOCALIZED_RESOURCES = 13015
+    pub ERROR_BIDI_NO_BIDI_SCHEMA_EXTENSIONS = 13016
+    pub ERROR_BIDI_UNSUPPORTED_CLIENT_LANGUAGE = 13017
+    pub ERROR_BIDI_UNSUPPORTED_RESOURCE_FORMAT = 13018
+    pub PRINTER_CHANGE_ADD_PRINTER = 1
+    pub PRINTER_CHANGE_SET_PRINTER = 2
+    pub PRINTER_CHANGE_DELETE_PRINTER = 4
+    pub PRINTER_CHANGE_FAILED_CONNECTION_PRINTER = 8
+    pub PRINTER_CHANGE_PRINTER = 255
+    pub PRINTER_CHANGE_ADD_JOB = 256
+    pub PRINTER_CHANGE_SET_JOB = 512
+    pub PRINTER_CHANGE_DELETE_JOB = 1024
+    pub PRINTER_CHANGE_WRITE_JOB = 2048
+    pub PRINTER_CHANGE_JOB = 65280
+    pub PRINTER_CHANGE_ADD_FORM = 65536
+    pub PRINTER_CHANGE_SET_FORM = 131072
+    pub PRINTER_CHANGE_DELETE_FORM = 262144
+    pub PRINTER_CHANGE_FORM = 458752
+    pub PRINTER_CHANGE_ADD_PORT = 1048576
+    pub PRINTER_CHANGE_CONFIGURE_PORT = 2097152
+    pub PRINTER_CHANGE_DELETE_PORT = 4194304
+    pub PRINTER_CHANGE_PORT = 7340032
+    pub PRINTER_CHANGE_ADD_PRINT_PROCESSOR = 16777216
+    pub PRINTER_CHANGE_DELETE_PRINT_PROCESSOR = 67108864
+    pub PRINTER_CHANGE_PRINT_PROCESSOR = 117440512
+    pub PRINTER_CHANGE_SERVER = 134217728
+    pub PRINTER_CHANGE_ADD_PRINTER_DRIVER = 268435456
+    pub PRINTER_CHANGE_SET_PRINTER_DRIVER = 536870912
+    pub PRINTER_CHANGE_DELETE_PRINTER_DRIVER = 1073741824
+    pub PRINTER_CHANGE_PRINTER_DRIVER = 1879048192
+    pub PRINTER_CHANGE_TIMEOUT = 2147483648
+    pub PRINTER_CHANGE_ALL = 2138570751
+    pub PRINTER_ERROR_INFORMATION = 2147483648
+    pub PRINTER_ERROR_WARNING = 1073741824
+    pub PRINTER_ERROR_SEVERE = 536870912
+    pub PRINTER_ERROR_OUTOFPAPER = 1
+    pub PRINTER_ERROR_JAM = 2
+    pub PRINTER_ERROR_OUTOFTONER = 4
+    pub SPLREG_PRINT_DRIVER_ISOLATION_GROUPS_SEPARATOR = 92
+    pub SERVER_ACCESS_ADMINISTER = 1
+    pub SERVER_ACCESS_ENUMERATE = 2
+    pub PRINTER_ACCESS_ADMINISTER = 4
+    pub PRINTER_ACCESS_USE = 8
+    pub JOB_ACCESS_ADMINISTER = 16
+    pub JOB_ACCESS_READ = 32
+    pub PRINTER_ACCESS_MANAGE_LIMITED = 64
+    pub SERVER_ALL_ACCESS = 983043
+    pub SERVER_READ = 131074
+    pub SERVER_WRITE = 131075
+    pub SERVER_EXECUTE = 131074
+    pub PRINTER_ALL_ACCESS = 983052
+    pub PRINTER_READ = 131080
+    pub PRINTER_WRITE = 131080
+    pub PRINTER_EXECUTE = 131080
+    pub JOB_ALL_ACCESS = 983088
+    pub JOB_READ = 131104
+    pub JOB_WRITE = 131088
+    pub JOB_EXECUTE = 131088
+    pub PRINTER_CONNECTION_MISMATCH = 32
+    pub PRINTER_CONNECTION_NO_UI = 64
+    pub IPDFP_COPY_ALL_FILES = 1
+    pub UPDP_SILENT_UPLOAD = 1
+    pub UPDP_UPLOAD_ALWAYS = 2
+    pub UPDP_CHECK_DRIVERSTORE = 4
+    pub BIDI_NULL = 0
+    pub BIDI_INT = 1
+    pub BIDI_FLOAT = 2
+    pub BIDI_BOOL = 3
+    pub BIDI_STRING = 4
+    pub BIDI_TEXT = 5
+    pub BIDI_ENUM = 6
+    pub BIDI_BLOB = 7
+    pub PRINTER_OPTION_NO_CACHE = 1
+    pub PRINTER_OPTION_CACHE = 2
+    pub PRINTER_OPTION_CLIENT_CHANGE = 4
+    pub PRINTER_OPTION_NO_CLIENT_DATA = 8
+    pub kPropertyTypeString = 1
+    pub kPropertyTypeInt32 = 2
+    pub kPropertyTypeInt64 = 3
+    pub kPropertyTypeByte = 4
+    pub kPropertyTypeTime = 5
+    pub kPropertyTypeDevMode = 6
+    pub kPropertyTypeSD = 7
+    pub kPropertyTypeNotificationReply = 8
+    pub kPropertyTypeNotificationOptions = 9
+    pub kPropertyTypeBuffer = 10
+    pub kAddingDocumentSequence = 0
+    pub kDocumentSequenceAdded = 1
+    pub kAddingFixedDocument = 2
+    pub kFixedDocumentAdded = 3
+    pub kAddingFixedPage = 4
+    pub kFixedPageAdded = 5
+    pub kResourceAdded = 6
+    pub kFontAdded = 7
+    pub kImageAdded = 8
+    pub kXpsDocumentCommitted = 9
+    pub kJobProduction = 1
+    pub kJobConsumption = 2
+    pub PRINT_EXECUTION_CONTEXT_APPLICATION = 0
+    pub PRINT_EXECUTION_CONTEXT_SPOOLER_SERVICE = 1
+    pub PRINT_EXECUTION_CONTEXT_SPOOLER_ISOLATION_HOST = 2
+    pub PRINT_EXECUTION_CONTEXT_FILTER_PIPELINE = 3
+    pub PRINT_EXECUTION_CONTEXT_WOW64 = 4
 }
-// left out, it is in several DLLs, spoolss.dll and winspool.drv: AbortPrinter, AddFormW, AddJobW, AddMonitorW, AddPortW, AddPrintProcessorW, AddPrintProvidorW, AddPrinterConnectionW, AddPrinterDriverExW, AddPrinterDriverW, AddPrinterW, ClosePrinter, ConfigurePortW, DeleteFormW, DeleteJobNamedProperty, DeleteMonitorW, DeletePortW, DeletePrintProcessorW, DeletePrintProvidorW, DeletePrinter, DeletePrinterConnectionW, DeletePrinterDataExW, DeletePrinterDataW, DeletePrinterDriverExW, DeletePrinterDriverW, DeletePrinterKeyW, EndDocPrinter, EndPagePrinter, EnumFormsW, EnumJobsW, EnumMonitorsW, EnumPortsW, EnumPrintProcessorDatatypesW, EnumPrintProcessorsW, EnumPrinterDataExW, EnumPrinterDataW, EnumPrinterDriversW, EnumPrinterKeyW, EnumPrintersW, FindClosePrinterChangeNotification, FlushPrinter, FreePrintPropertyValue, GetFormW, GetJobNamedPropertyValue, GetJobW, GetPrintProcessorDirectoryW, GetPrinterDataExW, GetPrinterDataW, GetPrinterDriverDirectoryW, GetPrinterDriverW, GetPrinterW, OpenPrinter2W, OpenPrinterW, PrinterMessageBoxW, ReadPrinter, ReportJobProcessingProgress, ResetPrinterW, ScheduleJob, SetFormW, SetJobNamedProperty, SetJobW, SetPortW, SetPrinterDataExW, SetPrinterDataW, SetPrinterW, StartDocPrinterW, StartPagePrinter, WaitForPrinterChange, WritePrinter, XcvDataW
-// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): AddFormA, AddJobA, AddMonitorA, AddPortA, AddPrintProcessorA, AddPrintProvidorA, AddPrinterA, AddPrinterConnection2A, AddPrinterConnection2W, AddPrinterConnectionA, AddPrinterDriverA, AddPrinterDriverExA, AdvancedDocumentPropertiesA, AdvancedDocumentPropertiesW, CloseSpoolFileHandle, CommitSpoolData, ConfigurePortA, ConnectToPrinterDlg, CorePrinterDriverInstalledA, CorePrinterDriverInstalledW, DeleteFormA, DeleteMonitorA, DeletePortA, DeletePrintProcessorA, DeletePrintProvidorA, DeletePrinterConnectionA, DeletePrinterDataA, DeletePrinterDataExA, DeletePrinterDriverA, DeletePrinterDriverExA, DeletePrinterDriverPackageA, DeletePrinterDriverPackageW, DeletePrinterKeyA, DocumentPropertiesA, DocumentPropertiesW, EnumFormsA, EnumJobNamedProperties, EnumJobsA, EnumMonitorsA, EnumPortsA, EnumPrintProcessorDatatypesA, EnumPrintProcessorsA, EnumPrinterDataA, EnumPrinterDataExA, EnumPrinterDriversA, EnumPrinterKeyA, EnumPrintersA, ExtDeviceMode, FindFirstPrinterChangeNotification, FindNextPrinterChangeNotification, FreePrintNamedPropertyArray, FreePrinterNotifyInfo, GetCorePrinterDriversA, GetCorePrinterDriversW, GetDefaultPrinterA, GetDefaultPrinterW, GetFormA, GetJobA, GetPrintExecutionData, GetPrintOutputInfo, GetPrintProcessorDirectoryA, GetPrinterA, GetPrinterDataA, GetPrinterDataExA, GetPrinterDriver2A, GetPrinterDriver2W, GetPrinterDriverA, GetPrinterDriverDirectoryA, GetPrinterDriverPackagePathA, GetPrinterDriverPackagePathW, GetSpoolFileHandle, InstallPrinterDriverFromPackageA, InstallPrinterDriverFromPackageW, IsValidDevmodeA, IsValidDevmodeW, OpenPrinter2A, OpenPrinterA, PrinterMessageBoxA, PrinterProperties, ResetPrinterA, SetDefaultPrinterA, SetDefaultPrinterW, SetFormA, SetJobA, SetPortA, SetPrinterA, SetPrinterDataA, SetPrinterDataExA, StartDocPrinterA, UploadPrinterDriverPackageA, UploadPrinterDriverPackageW
+// left out, PRINTER_NOTIFY_INFO: its last field, aData, is as long as the rest of it: FreePrinterNotifyInfo
+// left out, SAL says _When_ of a pointer, and no more: AddFormA, AddPrinterA, AddPrinterDriverExA, SetFormA, SetJobA, SetPrinterA, StartDocPrinterA
+// left out, a count written sizeof(PORT_INFO_3): SetPortA
+// left out, a pointer to what the header does not say: AddPrinterConnection2A, AddPrinterConnection2W
+// left out, an address answered through a pointer: EnumJobNamedProperties, GetPrintOutputInfo
+// left out, bytes, and the header does not say how many: AddPrintProvidorA, AddPrinterDriverA
+// left out, it answers a handle, and nobody says what it answers where it fails: CommitSpoolData, ConnectToPrinterDlg, FindFirstPrinterChangeNotification, GetSpoolFileHandle
+// left out, it is in several DLLs, spoolss.dll and winspool.drv: AbortPrinter, AddFormW, AddPrintProvidorW, AddPrinterDriverExW, AddPrinterDriverW, AddPrinterW, ClosePrinter, DeleteJobNamedProperty, DeletePrinter, EndDocPrinter, EndPagePrinter, FindClosePrinterChangeNotification, FlushPrinter, FreePrintPropertyValue, GetJobNamedPropertyValue, ReadPrinter, ReportJobProcessingProgress, ScheduleJob, SetFormW, SetJobNamedProperty, SetJobW, SetPortW, SetPrinterW, StartDocPrinterW, StartPagePrinter, WaitForPrinterChange, WritePrinter, XcvDataW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddJobW, AddMonitorW, AddPortW, AddPrintProcessorW, AddPrinterConnectionW, AdvancedDocumentPropertiesW, ConfigurePortW, CorePrinterDriverInstalledW, DeleteFormW, DeleteMonitorW, DeletePortW, DeletePrintProcessorW, DeletePrintProvidorW, DeletePrinterConnectionW, DeletePrinterDataExW, DeletePrinterDataW, DeletePrinterDriverExW, DeletePrinterDriverPackageW, DeletePrinterDriverW, DeletePrinterKeyW, DocumentPropertiesW, EnumFormsW, EnumJobsW, EnumMonitorsW, EnumPortsW, EnumPrintProcessorDatatypesW, EnumPrintProcessorsW, EnumPrinterDataExW, EnumPrinterDataW, EnumPrinterDriversW, EnumPrinterKeyW, EnumPrintersW, GetCorePrinterDriversW, GetDefaultPrinterW, GetFormW, GetJobW, GetPrintProcessorDirectoryW, GetPrinterDataExW, GetPrinterDataW, GetPrinterDriver2W, GetPrinterDriverDirectoryW, GetPrinterDriverPackagePathW, GetPrinterDriverW, GetPrinterW, InstallPrinterDriverFromPackageW, IsValidDevmodeW, OpenPrinter2W, OpenPrinterW, PrinterMessageBoxW, ResetPrinterW, SetDefaultPrinterW, SetPrinterDataExW, SetPrinterDataW, UploadPrinterDriverPackageW

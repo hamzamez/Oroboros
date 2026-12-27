@@ -33,8 +33,9 @@ type rfn struct {
 }
 
 type runner struct {
-	deep  int  // the specs being computed
-	kept  bool // a kept definition's value was made up, or a host's that promises something of it: a theorem may rest on what the made-up value breaks
+	deep  int             // the specs being computed
+	said  map[ir.V]string // what the caller reads each answer of a program's function as (host)
+	kept  bool            // a kept definition's value was made up, or a host's that promises something of it: a theorem may rest on what the made-up value breaks
 	tg    *emit.Target
 	rnd   *rand.Rand
 	f     *ir.Func
@@ -411,6 +412,9 @@ func show(v any) string {
 	return fmt.Sprint(v)
 }
 
+// plantAnswerOfAnySet answers for a function of the program with any value of its type (TestAnAnswerIsOfItsConstructor).
+var plantAnswerOfAnySet bool
+
 // token is a host's value, whose kind has no values of a program's.
 type token struct{ n int }
 
@@ -431,8 +435,21 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 	if r.tg.IsBottom(s.Name) {
 		r.stop("the program's end")
 	}
-	if _, known := r.tg.Prims.Get(s.Name); !known {
+	_, known := r.tg.Prims.Get(s.Name)
+	if !known {
 		r.kept = true // a definition kept as a function of its own, which this model answers for with any value
+	}
+	// A FUNCTION'S ANSWER THAT IS A SUM holds its constructor and each one's payload, and the set of a payload is said where the constructor is it: a day in 1..31 of a date read, and -1 where none was. The caller reads it as of
+	// that set (`the`), which its function owes where it answers, and the model, which knows no constructor from another, answers inside it: with any answer of the type `who` was told a date was found, of day -1.
+	if !known && r.said == nil && !plantAnswerOfAnySet {
+		r.said = map[ir.V]string{}
+		r.f.Walk(func(g *ir.Region) {
+			for i := range g.Stmts {
+				if t := &g.Stmts[i]; t.Op == ir.OThe && len(t.Args) > 0 && strings.HasPrefix(t.Type, "int ") {
+					r.said[t.Args[0]] = t.Type
+				}
+			}
+		})
 	}
 	// A HOST'S PROMISE IS NOT KEPT BY A MADE-UP ANSWER, and a definition proven once is copied without the promises its body met (modular-research §6), so
 	// its theorem, false of this answer, says nothing of the proof: order.compare_strings over Go's strings.Compare (sharedproof-2026-12-23).
@@ -473,6 +490,9 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 	p := r.tg.Prims.At(s.Name)
 	for j, v := range s.Res {
 		ty := r.f.Types[v]
+		if t := r.said[v]; t != "" && !known {
+			ty = t
+		}
 		x, ok := value(r.rnd, ty)
 		if !ok {
 			x = token{r.rnd.Intn(3)}
@@ -814,5 +834,42 @@ func TestWhatIsProvenIsTrue(t *testing.T) {
 		if n > 40 {
 			t.Log(n, e)
 		}
+	}
+}
+
+// An answer of a program's function is of the set its caller reads it as: `read` finds a day or none, and a run that is told of a day has one of 1..31.
+func TestAnAnswerIsOfItsConstructor(t *testing.T) {
+	const text = `(ir 1 (target go) (stage A) (ops)
+  (func main (params (%0 string)) (results int)
+    (region
+      (val (%1 (int 0 1)) (%2 (int -1 31)) (call gen-read %0))
+      (val (%3 int) (the (int 1 31) %2))
+      (do (require (claim (of "day") (what "a day") (cmp ge (arg 0) (const "1"))) %3))
+      (yield %3))))
+`
+	tg, err := emit.LoadTarget("../targets/go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := ir.Read(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := func() (seen int, bad string) {
+		r := rand.New(rand.NewSource(7))
+		for k := 0; k < 200 && bad == ""; k++ {
+			var n int
+			n, _, bad = runOnce(tg, p.Funcs[0], r)
+			seen += n
+		}
+		return
+	}
+	if n, b := bad(); n < 200 || b != "" {
+		t.Errorf("%d claims seen, %q; want 200, and none false", n, b)
+	}
+	plantAnswerOfAnySet = true
+	defer func() { plantAnswerOfAnySet = false }()
+	if _, b := bad(); b == "" {
+		t.Error("plantAnswerOfAnySet: no claim is false of an answer of any set, so this test cannot see it")
 	}
 }

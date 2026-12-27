@@ -159,7 +159,9 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 		for j, v := range vs {
 			if out[j] = ""; strings.HasPrefix(KindOf(f.Types[v]), "array ") {
 				if out[j] = "int 0 +inf"; fs[v].hasLn {
-					out[j] = setOfFact(tg, "int", fact{v: fs[v].ln})
+					if out[j] = setOfFact(tg, "int", fact{v: fs[v].ln}); fs[v].ln.bot && !PlantNoLengthIsAny {
+						out[j] = Unmade("int") // of no table that is there yet
+					}
 				}
 			}
 		}
@@ -208,6 +210,9 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 	}
 	return answerSets(tg, f, fs), lens
 }
+
+// PlantNoLengthIsAny says of the length of a table no run has made yet that it is any (TestALengthNotReachedIsNone).
+var PlantNoLengthIsAny bool
 
 // JoinSets is the least set that holds two of one kind, and whether it is larger than was. Where it has grown so often as n says, its end that moves goes to the word's, and then has none.
 func JoinSets(tg *emit.Target, was, now string, n int) (string, bool) {

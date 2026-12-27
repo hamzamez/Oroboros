@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -95,8 +96,7 @@ func (tg *Target) restricted(q Prim, i int) (Prim, bool) {
 			cargs = append(cargs, CArg{Kind: CParam, I: k})
 		}
 	}
-	v := q
-	v.Value = shift(q.Value)
+	v := q.movedTo(shift)
 	s := q.Names[i]
 	lo, hi := s+"#lo", s+"#hi"
 	word := fmt.Sprintf("int 0 %d", tg.Word.Hi)
@@ -129,36 +129,9 @@ func (tg *Target) restricted(q Prim, i int) (Prim, bool) {
 			}
 			v.Form = restrictForm(q.Form, i, form)
 		}
-		for _, m := range []*map[int][]int{&v.Over, &v.CallsLen} {
-			var out map[int][]int
-			for k, ts := range *m {
-				if out == nil {
-					out = map[int][]int{}
-				}
-				for _, t := range ts {
-					if t >= 0 {
-						t = shift(t)
-					}
-					out[shift(k)] = append(out[shift(k)], t)
-				}
-			}
-			*m = out
-		}
 	}
-	remap := func(xs []int) []int {
-		var out []int
-		for _, x := range xs {
-			out = append(out, shift(x))
-		}
-		return out
-	}
-	v.InStructs, v.ByValue, v.Outs, v.OptArgs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs), remap(q.OptArgs)
 	if PlantSegmentOptionLost {
 		v.OptArgs = q.OptArgs
-	}
-	v.InPlace = nil
-	for _, ip := range q.InPlace {
-		v.InPlace = append(v.InPlace, InPlace{Result: ip.Result, Arg: shift(ip.Arg)})
 	}
 	diff := core.App(core.Name("-"), core.Name(hi), core.Name(lo))
 	formed := core.App(core.Name("if"), core.App(core.Name("<="), core.Int(0), core.Name(lo)),
@@ -285,7 +258,6 @@ func handedBack(q Prim, i int) string {
 // two ranges are disjoint, [l₁, h₁) ∩ [l₂, h₂) = ∅: one ends before the other begins,
 // or is empty.
 func together(q Prim, as, of int) Prim {
-	v := q
 	drop := func(j int) int {
 		switch {
 		case j == of:
@@ -298,6 +270,7 @@ func together(q Prim, as, of int) Prim {
 			return j
 		}
 	}
+	v := q.movedTo(drop)
 	v.Args = append(append([]string(nil), q.Args[:of]...), q.Args[of+1:]...)
 	v.Names = append(append([]string(nil), q.Names[:of]...), q.Names[of+1:]...)
 	v.CArgs = nil
@@ -309,20 +282,13 @@ func together(q Prim, as, of int) Prim {
 		}
 		v.CArgs = append(v.CArgs, d)
 	}
-	remap := func(xs []int) []int {
-		var out []int
-		for _, x := range xs {
-			out = append(out, drop(x))
-		}
-		return out
-	}
-	v.InStructs, v.ByValue, v.Outs, v.OptArgs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs), remap(q.OptArgs)
-	v.Value = drop(q.Value)
-	v.InPlace = nil
-	for _, ip := range q.InPlace {
-		v.InPlace = append(v.InPlace, InPlace{Result: ip.Result, Arg: drop(ip.Arg)})
-	}
 	x, y := q.Names[as], q.Names[of]
+	for k, held := range v.OutNew { // what a handle given holds, by its name
+		if j := slices.Index(held, y); j >= 0 {
+			v.OutNew[k] = slices.Clone(held)
+			v.OutNew[k][j] = x
+		}
+	}
 	same := map[string]*core.Term{y: core.Name(x)}
 	v.Where = core.Rename2(q.Where, same)
 	if q.Ensures != nil {

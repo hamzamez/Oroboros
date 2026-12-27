@@ -60,6 +60,8 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			"typedef CREDENTIALA Written;\n" +
 			// the file of a debug event that has one, the first field of its union's two (targets/win32/debugapi.oro)
 			"typedef struct { HANDLE hFile; } EVENT_FILE;\n" +
+			// a table of one entry, as wincrypt.h takes the pieces of what is signed, their lengths, the certificates put beside a signature and the uses a chain is asked for (targets/win32/wincrypt.oro)
+			"typedef struct { const BYTE *piece; } ONE_PIECE;\ntypedef struct { DWORD n; } ONE_LENGTH;\ntypedef struct { PCCERT_CONTEXT c; } ONE_CERTIFICATE;\ntypedef struct { LPSTR oid; } ONE_USAGE;\n" +
 			// a VARIANT's union by its two words, of which i686 has the first two halves (targets/win32/oaidl.oro)
 			"#define lo llVal\n#define hi pRecInfo\n" +
 			// a hash of four numbers, an array's in C

@@ -226,10 +226,22 @@ func stdcallBytes(params string) (int, error) {
 	return n, nil
 }
 
+// DLLFile is the file a declaration's `lib` names, by the rule of Windows' loader: .dll is added to a name that has no extension, and one that has one is the file's own, so `winspool.drv` is the
+// printers' and Windows.Networking's is written whole.
+func DLLFile(lib string) string {
+	if strings.Contains(lib, ".") && !PlantEveryLibraryIsDll {
+		return lib
+	}
+	return lib + ".dll"
+}
+
+// PlantEveryLibraryIsDll adds .dll to a name that has an extension: the program asks Windows for winspool.drv.dll, which is no file (TestALibrarysFileIsNamed).
+var PlantEveryLibraryIsDll bool
+
 // DefText is a DLL's module-definition file, as llvm-dlltool reads it.
 func (d ImportDef) DefText() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "LIBRARY %s.dll\nEXPORTS\n", d.DLL)
+	fmt.Fprintf(&b, "LIBRARY %s\nEXPORTS\n", DLLFile(d.DLL))
 	for _, e := range d.Exports {
 		fmt.Fprintf(&b, "  %s\n", e)
 	}

@@ -1,0 +1,43 @@
+# The thirteenth stage (gauntlet/results/winthirteen-2026-12-27.md): a record that holds addresses, given, `reads P`; a message, an engine that builds chains, and what a packet of keys is opened into. The words are README.md's.
+wincrypt.CRYPT_BIT_BLOB	bytes	pbData cbData	its page: cbData is "The number of bytes in the pbData array"
+wincrypt.CertCompareIntegerBlob	reads	pInt1	its page: a structure that contains an integer of the comparison; it answers whether they are one, by rule C
+wincrypt.CertCompareIntegerBlob	reads	pInt2	its page: a structure that contains an integer of the comparison; it answers whether they are one, by rule C
+wincrypt.CertCompareCertificateName	reads	pCertName1	its page: a name of the comparison; it answers whether they are one, by rule C
+wincrypt.CertCompareCertificateName	reads	pCertName2	its page: a name of the comparison; it answers whether they are one, by rule C
+wincrypt.CertNameToStrA	reads	pName	its page: the structure to be converted, to a text in the caller's memory, by rule C
+wincrypt.CertRDNValueToStrA	reads	pValue	its page: a value to be converted, to a text in the caller's memory, by rule C
+wincrypt.PFXIsPFXBlob	reads	pPFX	its page: a structure that it "will attempt to decode"; it answers whether it could, by rule C
+wincrypt.PFXVerifyPassword	reads	pPFX	its page: "No data from the BLOB is imported", by rule C
+wincrypt.CertGetPublicKeyLength	reads	pPublicKey	its page: it answers how long the key is, in bits, by rule C
+wincrypt.CertComparePublicKeyInfo	reads	pPublicKey1	its page: a key of the comparison; it answers whether they are one, by rule C
+wincrypt.CertComparePublicKeyInfo	reads	pPublicKey2	its page: a key of the comparison; it answers whether they are one, by rule C
+wincrypt.CryptHashPublicKeyInfo	reads	pInfo	its page: the key "to be encoded and hashed", into the caller's memory, by rule C
+wincrypt.CryptVerifyCertificateSignature	reads	pPublicKey	its page: the key "to use when verifying the signature"; it answers whether it is right, by rule C
+wincrypt.CryptSignCertificate	reads	pSignatureAlgorithm	its page: the algorithm of a signature left in the caller's memory, by rule C
+wincrypt.PFXImportCertStore	reads	pPFX	its page: a packet decoded into "a temporary store"
+wincrypt.PFXImportCertStore	niche	NULL	its page: "the function returns NULL" where the password is not the packet's, or it cannot be decoded
+wincrypt.PFXImportCertStore	gives	-	its page: "you should close the handle to the store by calling the CertCloseStore function"
+wincrypt.CertCreateSelfSignCertificate	reads	pSubjectIssuerBlob	its page: the subject's name, which is encoded into the certificate it makes
+wincrypt.CertCreateSelfSignCertificate	reads	pSignatureAlgorithm	its page: the algorithm the certificate is signed by, which is encoded into it
+wincrypt.CertCreateSelfSignCertificate	niche	NULL	its page: "If the function fails, it returns NULL"
+wincrypt.CertCreateSelfSignCertificate	gives	-	CertFreeCertificateContext's page: a context of a "get, duplicate, or create function" is freed by it
+wincrypt.CERT_CHAIN_ENGINE_CONFIG	zero	cAdditionalStore	its page: a count of additional stores, and there is none: a store that is a collection says as much
+wincrypt.CERT_CHAIN_ENGINE_CONFIG	zero	rghAdditionalStore	its page: the table of the additional stores, and there is none
+wincrypt.CertCreateCertificateChainEngine	gives	phChainEngine	its page: "release the chain engine by calling the CertFreeCertificateChainEngine function"
+wincrypt.CryptMsgOpenToDecode	gives	-	its page: the message "remains open until the CryptMsgClose function is called"
+wincrypt.CryptMsgDuplicate	gives	-	CryptMsgClose's page: each call takes one of the reference count, which this adds one to
+wincrypt.CryptMsgDuplicate	lent	hCryptMsg	a message, by rule E
+wincrypt.CryptMsgClose	takes	hCryptMsg	its page: "Handle of the cryptographic message to be closed"
+wincrypt.CryptMsgUpdate	lent	hCryptMsg	a message, by rule E
+wincrypt.CryptMsgGetParam	lent	hCryptMsg	a message, by rule E
+wincrypt.CryptMsgControl	lent	hCryptMsg	a message, by rule E
+wincrypt.CryptMsgGetAndVerifySigner	lent	hCryptMsg	a message, by rule E
+wincrypt.CryptGetMessageCertificates	gives	-	its page: it "calls CertOpenStore", each call of which has one CertCloseStore
+wincrypt.CryptImportPublicKeyInfoEx2	reads	pInfo	its page: the key "to import into the provider"; what is kept is the key the provider made of it
+wincrypt.CryptImportPublicKeyInfoEx2	is	pvAuxInfo _Reserved_	its page: "reserved for future use and must be set to NULL"
+wincrypt.CRYPT_VERIFY_MESSAGE_PARA	zero	pfnGetSignerCertificate	its page: "If NULL, the default callback is used", which looks for the signer's certificate in the message
+wincrypt.CRYPT_VERIFY_MESSAGE_PARA	zero	pvGetArg	its page: what the callback is passed, and there is none
+wincrypt.CryptVerifyMessageSignature	is	ppSignerCert _Outptr_result_maybenull_	its page: a pointer to the signer's certificate context; it may be left out, and is always asked for here
+wincrypt.CryptVerifyMessageSignature	gives	ppSignerCert	its page: "free it by calling the CertFreeCertificateContext function"
+wincrypt.CryptMsgGetAndVerifySigner	is	ppSigner _Outptr_result_maybenull_	its page: "If the signature is verified, ppSigner is updated to point to the signer's certificate context"; it may be left out, and is always asked for here
+wincrypt.CryptMsgGetAndVerifySigner	gives	ppSigner	its page: "free the context by calling the CertFreeCertificateContext function"

@@ -264,6 +264,8 @@ func (p *Program) settled_() (*ir.Func, error) {
 			if err == nil {
 				ir.KnowLens(p.Target, f, nil, c.long)
 				ir.Relate(f, c.related)
+				_, apart, called, _ := c.sizes()
+				trace("closed: stands with %d apart, %d bodies", apart, called)
 				return f, nil
 			}
 			if c.blame(open, c.root, err); len(open) == 0 && !c.again {

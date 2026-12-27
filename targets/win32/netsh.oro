@@ -1,0 +1,59 @@
+// netsh.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/netsh.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/netsh {
+    use windows/minwindef
+    use windows/winnt
+    pub fn MatchToken(pwszUserToken ∈ Array(0..255), pwszCmdToken ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pwszUserToken) >= 2 && len(pwszUserToken) % 2 == 0 && pwszUserToken[len(pwszUserToken)-1] == 0 && pwszUserToken[len(pwszUserToken)-2] == 0 && len(pwszCmdToken) >= 2 && len(pwszCmdToken) % 2 == 0 && pwszCmdToken[len(pwszCmdToken)-1] == 0 && pwszCmdToken[len(pwszCmdToken)-2] == 0 ensure pwszUserToken' == pwszUserToken && pwszCmdToken' == pwszCmdToken { host expr call MatchToken stdcall lib "netsh.exe" }
+    pub NETSH_ERROR_BASE = 15000
+    pub ERROR_NO_ENTRIES = 15000
+    pub ERROR_INVALID_SYNTAX = 15001
+    pub ERROR_PROTOCOL_NOT_IN_TRANSPORT = 15002
+    pub ERROR_NO_CHANGE = 15003
+    pub ERROR_CMD_NOT_FOUND = 15004
+    pub ERROR_ENTRY_PT_NOT_FOUND = 15005
+    pub ERROR_DLL_LOAD_FAILED = 15006
+    pub ERROR_INIT_DISPLAY = 15007
+    pub ERROR_TAG_ALREADY_PRESENT = 15008
+    pub ERROR_INVALID_OPTION_TAG = 15009
+    pub ERROR_NO_TAG = 15010
+    pub ERROR_MISSING_OPTION = 15011
+    pub ERROR_TRANSPORT_NOT_PRESENT = 15012
+    pub ERROR_SHOW_USAGE = 15013
+    pub ERROR_INVALID_OPTION_VALUE = 15014
+    pub ERROR_OKAY = 15015
+    pub ERROR_CONTINUE_IN_PARENT_CONTEXT = 15016
+    pub ERROR_SUPPRESS_OUTPUT = 15017
+    pub ERROR_HELPER_ALREADY_REGISTERED = 15018
+    pub ERROR_CONTEXT_ALREADY_REGISTERED = 15019
+    pub ERROR_PARSING_FAILURE = 15020
+    pub NETSH_ERROR_END = 15019
+    pub MAX_NAME_LEN = 48
+    pub NETSH_VERSION_50 = 20480
+    pub NETSH_MAX_TOKEN_LENGTH = 64
+    pub NETSH_MAX_CMD_TOKEN_LENGTH = 128
+    pub DEFAULT_CONTEXT_PRIORITY = 100
+    pub CMD_FLAG_PRIVATE = 1
+    pub CMD_FLAG_INTERACTIVE = 2
+    pub CMD_FLAG_LOCAL = 8
+    pub CMD_FLAG_ONLINE = 16
+    pub CMD_FLAG_HIDDEN = 32
+    pub CMD_FLAG_LIMIT_MASK = 65535
+    pub CMD_FLAG_PRIORITY = -2147483648
+    pub NS_REQ_ZERO = 0
+    pub NS_REQ_PRESENT = 1
+    pub NS_REQ_ALLOW_MULTIPLE = 2
+    pub NS_REQ_ONE_OR_MORE = 3
+    pub NS_EVENT_LOOP = 65536
+    pub NS_EVENT_LAST_N = 1
+    pub NS_EVENT_LAST_SECS = 2
+    pub NS_EVENT_FROM_N = 4
+    pub NS_EVENT_FROM_START = 8
+    pub NETSH_COMMIT = 0
+    pub NETSH_UNCOMMIT = 1
+    pub NETSH_FLUSH = 2
+    pub NETSH_COMMIT_STATE = 3
+    pub NETSH_SAVE = 4
+}
+// left out, a table of addresses: PreprocessCommand
+// left out, it takes any number of arguments: PrintError, PrintMessage, PrintMessageFromModule
+// left out, the header says IN or OUT of it, and not that it is one: MatchEnumTag, RegisterContext, RegisterHelper

@@ -1,9 +1,12 @@
 // winddiui.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winddiui.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winddiui {
+    use windows/basetsd
     use windows/minwindef
     use windows/winnt
     pub set ATTRIBUTE_INFO_3 = record { dwJobNumberOfPagesPerSide ∈ minwindef.DWORD, dwDrvNumberOfPagesPerSide ∈ minwindef.DWORD, dwNupBorderFlags ∈ minwindef.DWORD, dwJobPageOrderFlags ∈ minwindef.DWORD, dwDrvPageOrderFlags ∈ minwindef.DWORD, dwJobNumberOfCopies ∈ minwindef.DWORD, dwDrvNumberOfCopies ∈ minwindef.DWORD, dwColorOptimization ∈ minwindef.DWORD, dmPrintQuality ∈ winnt.SHORT, dmYResolution ∈ winnt.SHORT }
     repr ATTRIBUTE_INFO_3 c(dwJobNumberOfPagesPerSide, dwDrvNumberOfPagesPerSide, dwNupBorderFlags, dwJobPageOrderFlags, dwDrvPageOrderFlags, dwJobNumberOfCopies, dwDrvNumberOfCopies, dwColorOptimization, dmPrintQuality, dmYResolution)
+    pub set DEVQUERYPRINT_INFO = record { cbSize ∈ minwindef.WORD, Level ∈ minwindef.WORD, hPrinter ∈ Option(winnt.HANDLE), pDevMode ∈ basetsd.ULONG_PTR, pszErrorStr ∈ basetsd.ULONG_PTR, cchErrorStr ∈ minwindef.DWORD, cchNeeded ∈ minwindef.DWORD }
+    repr DEVQUERYPRINT_INFO c(cbSize, Level, hPrinter, pDevMode, pszErrorStr, cchErrorStr, cchNeeded)
 }
-// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DevQueryPrintEx
+// left out, DEVQUERYPRINT_INFO: it holds an address, and a program has none to give: DevQueryPrintEx

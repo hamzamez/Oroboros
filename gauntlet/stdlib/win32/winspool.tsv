@@ -1,50 +1,50 @@
-fn	EnumPrintersA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	_Success_(return != 0) BOOL __stdcall EnumPrintersA(_In_ DWORD Flags, _In_opt_ LPSTR Name, DWORD Level, _Out_writes_bytes_to_opt_(cbBuf, *pcbNeeded) LPBYTE pPrinterEnum, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumPrintersA	dll=winspool.drv x86=28	_Success_(return != 0) BOOL __stdcall EnumPrintersA(_In_ DWORD Flags, _In_opt_ LPSTR Name, DWORD Level, _Out_writes_bytes_to_opt_(cbBuf, *pcbNeeded) LPBYTE pPrinterEnum, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumPrintersW	x86=28 no=it is in several DLLs, spoolss.dll and winspool.drv	_Success_(return != 0) BOOL __stdcall EnumPrintersW(_In_ DWORD Flags, _In_opt_ LPWSTR Name, DWORD Level, _Out_writes_bytes_to_opt_(cbBuf, *pcbNeeded) LPBYTE pPrinterEnum, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	GetSpoolFileHandle	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HANDLE __stdcall GetSpoolFileHandle(_In_ HANDLE hPrinter)
-fn	CommitSpoolData	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HANDLE __stdcall CommitSpoolData(_In_ HANDLE hPrinter, _In_ HANDLE hSpoolFile, DWORD cbCommit)
-fn	CloseSpoolFileHandle	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall CloseSpoolFileHandle(_In_ HANDLE hPrinter, _In_ HANDLE hSpoolFile)
-fn	OpenPrinterA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall OpenPrinterA(_In_opt_ LPSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ LPPRINTER_DEFAULTSA pDefault)
+fn	GetSpoolFileHandle	dll=winspool.drv x86=4	HANDLE __stdcall GetSpoolFileHandle(_In_ HANDLE hPrinter)
+fn	CommitSpoolData	dll=winspool.drv x86=12	HANDLE __stdcall CommitSpoolData(_In_ HANDLE hPrinter, _In_ HANDLE hSpoolFile, DWORD cbCommit)
+fn	CloseSpoolFileHandle	dll=winspool.drv x86=8	BOOL __stdcall CloseSpoolFileHandle(_In_ HANDLE hPrinter, _In_ HANDLE hSpoolFile)
+fn	OpenPrinterA	dll=winspool.drv x86=12	BOOL __stdcall OpenPrinterA(_In_opt_ LPSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ LPPRINTER_DEFAULTSA pDefault)
 fn	OpenPrinterW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall OpenPrinterW(_In_opt_ LPWSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ LPPRINTER_DEFAULTSW pDefault)
-fn	ResetPrinterA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall ResetPrinterA(_In_ HANDLE hPrinter, _In_opt_ LPPRINTER_DEFAULTSA pDefault)
+fn	ResetPrinterA	dll=winspool.drv x86=8	BOOL __stdcall ResetPrinterA(_In_ HANDLE hPrinter, _In_opt_ LPPRINTER_DEFAULTSA pDefault)
 fn	ResetPrinterW	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall ResetPrinterW(_In_ HANDLE hPrinter, _In_opt_ LPPRINTER_DEFAULTSW pDefault)
-fn	SetJobA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetJobA(_In_ HANDLE hPrinter, DWORD JobId, _In_range_(0, 4) DWORD Level, _When_(Level == 0, _Reserved_) _When_(Level == 1, _In_reads_bytes_opt_(sizeof(JOB_INFO_1))) _When_(Level == 2, _In_reads_bytes_opt_(sizeof(JOB_INFO_2))) _When_(Level == 4, _In_reads_bytes_opt_(sizeof(JOB_INFO_4))) _When_(Level == 3, _In_reads_bytes_opt_(sizeof(JOB_INFO_3))) LPBYTE pJob, DWORD Command)
+fn	SetJobA	dll=winspool.drv x86=20	BOOL __stdcall SetJobA(_In_ HANDLE hPrinter, DWORD JobId, _In_range_(0, 4) DWORD Level, _When_(Level == 0, _Reserved_) _When_(Level == 1, _In_reads_bytes_opt_(sizeof(JOB_INFO_1))) _When_(Level == 2, _In_reads_bytes_opt_(sizeof(JOB_INFO_2))) _When_(Level == 4, _In_reads_bytes_opt_(sizeof(JOB_INFO_4))) _When_(Level == 3, _In_reads_bytes_opt_(sizeof(JOB_INFO_3))) LPBYTE pJob, DWORD Command)
 fn	SetJobW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall SetJobW(_In_ HANDLE hPrinter, DWORD JobId, _In_range_(0, 4) DWORD Level, _When_(Level == 0, _Reserved_) _When_(Level == 1, _In_reads_bytes_opt_(sizeof(JOB_INFO_1))) _When_(Level == 2, _In_reads_bytes_opt_(sizeof(JOB_INFO_2))) _When_(Level == 4, _In_reads_bytes_opt_(sizeof(JOB_INFO_4))) _When_(Level == 3, _In_reads_bytes_opt_(sizeof(JOB_INFO_3))) LPBYTE pJob, DWORD Command)
-fn	GetJobA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetJobA(_In_ HANDLE hPrinter, DWORD JobId, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetJobA	dll=winspool.drv x86=24	BOOL __stdcall GetJobA(_In_ HANDLE hPrinter, DWORD JobId, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetJobW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetJobW(_In_ HANDLE hPrinter, DWORD JobId, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	EnumJobsA	x86=32 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumJobsA(_In_ HANDLE hPrinter, DWORD FirstJob, DWORD NoJobs, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumJobsA	dll=winspool.drv x86=32	BOOL __stdcall EnumJobsA(_In_ HANDLE hPrinter, DWORD FirstJob, DWORD NoJobs, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumJobsW	x86=32 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumJobsW(_In_ HANDLE hPrinter, DWORD FirstJob, DWORD NoJobs, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pJob, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	AddPrinterA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HANDLE __stdcall AddPrinterA(_In_opt_ LPSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) LPBYTE pPrinter)
+fn	AddPrinterA	dll=winspool.drv x86=12	HANDLE __stdcall AddPrinterA(_In_opt_ LPSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) LPBYTE pPrinter)
 fn	AddPrinterW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	HANDLE __stdcall AddPrinterW(_In_opt_ LPWSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) LPBYTE pPrinter)
 fn	DeletePrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrinter(_Inout_ HANDLE hPrinter)
-fn	SetPrinterA	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetPrinterA(_In_ HANDLE hPrinter, _In_range_(0, 9) DWORD Level, _When_(Level == 0 && Command == 4, _In_reads_bytes_(sizeof(DWORD))) _When_(Level == 0 && Command != 4, _In_opt_) _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(PRINTER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(PRINTER_INFO_4))) _When_(Level == 5, _In_reads_bytes_(sizeof(PRINTER_INFO_5))) _When_(Level == 6, _In_reads_bytes_(sizeof(PRINTER_INFO_6))) _When_(Level == 7, _In_reads_bytes_(sizeof(PRINTER_INFO_7))) _When_(Level == 8, _In_reads_bytes_(sizeof(PRINTER_INFO_8))) _When_(Level == 9, _In_reads_bytes_(sizeof(PRINTER_INFO_9))) LPBYTE pPrinter, _In_ DWORD Command)
+fn	SetPrinterA	dll=winspool.drv x86=16	BOOL __stdcall SetPrinterA(_In_ HANDLE hPrinter, _In_range_(0, 9) DWORD Level, _When_(Level == 0 && Command == 4, _In_reads_bytes_(sizeof(DWORD))) _When_(Level == 0 && Command != 4, _In_opt_) _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(PRINTER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(PRINTER_INFO_4))) _When_(Level == 5, _In_reads_bytes_(sizeof(PRINTER_INFO_5))) _When_(Level == 6, _In_reads_bytes_(sizeof(PRINTER_INFO_6))) _When_(Level == 7, _In_reads_bytes_(sizeof(PRINTER_INFO_7))) _When_(Level == 8, _In_reads_bytes_(sizeof(PRINTER_INFO_8))) _When_(Level == 9, _In_reads_bytes_(sizeof(PRINTER_INFO_9))) LPBYTE pPrinter, _In_ DWORD Command)
 fn	SetPrinterW	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall SetPrinterW(_In_ HANDLE hPrinter, _In_range_(0, 9) DWORD Level, _When_(Level == 0 && Command == 4, _In_reads_bytes_(sizeof(DWORD))) _When_(Level == 0 && Command != 4, _In_opt_) _When_(Level == 1, _In_reads_bytes_(sizeof(PRINTER_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PRINTER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(PRINTER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(PRINTER_INFO_4))) _When_(Level == 5, _In_reads_bytes_(sizeof(PRINTER_INFO_5))) _When_(Level == 6, _In_reads_bytes_(sizeof(PRINTER_INFO_6))) _When_(Level == 7, _In_reads_bytes_(sizeof(PRINTER_INFO_7))) _When_(Level == 8, _In_reads_bytes_(sizeof(PRINTER_INFO_8))) _When_(Level == 9, _In_reads_bytes_(sizeof(PRINTER_INFO_9))) LPBYTE pPrinter, _In_ DWORD Command)
-fn	GetPrinterA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrinterA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrinter, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrinterA	dll=winspool.drv x86=20	BOOL __stdcall GetPrinterA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrinter, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetPrinterW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetPrinterW(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrinter, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	AddPrinterDriverA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrinterDriverA(_In_opt_ LPSTR pName, DWORD Level, _In_ LPBYTE pDriverInfo)
+fn	AddPrinterDriverA	dll=winspool.drv x86=12	BOOL __stdcall AddPrinterDriverA(_In_opt_ LPSTR pName, DWORD Level, _In_ LPBYTE pDriverInfo)
 fn	AddPrinterDriverW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPrinterDriverW(_In_opt_ LPWSTR pName, DWORD Level, _In_ LPBYTE pDriverInfo)
-fn	AddPrinterDriverExA	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrinterDriverExA(_In_opt_ LPSTR pName, _In_range_(2, 8) DWORD Level, _When_(Level == 2, _In_reads_bytes_(sizeof(DRIVER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(DRIVER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(DRIVER_INFO_4))) _When_(Level == 6, _In_reads_bytes_(sizeof(DRIVER_INFO_6))) _When_(Level == 8, _In_reads_bytes_(sizeof(DRIVER_INFO_8))) PBYTE lpbDriverInfo, _In_ DWORD dwFileCopyFlags)
+fn	AddPrinterDriverExA	dll=winspool.drv x86=16	BOOL __stdcall AddPrinterDriverExA(_In_opt_ LPSTR pName, _In_range_(2, 8) DWORD Level, _When_(Level == 2, _In_reads_bytes_(sizeof(DRIVER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(DRIVER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(DRIVER_INFO_4))) _When_(Level == 6, _In_reads_bytes_(sizeof(DRIVER_INFO_6))) _When_(Level == 8, _In_reads_bytes_(sizeof(DRIVER_INFO_8))) PBYTE lpbDriverInfo, _In_ DWORD dwFileCopyFlags)
 fn	AddPrinterDriverExW	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPrinterDriverExW(_In_opt_ LPWSTR pName, _In_range_(2, 8) DWORD Level, _When_(Level == 2, _In_reads_bytes_(sizeof(DRIVER_INFO_2))) _When_(Level == 3, _In_reads_bytes_(sizeof(DRIVER_INFO_3))) _When_(Level == 4, _In_reads_bytes_(sizeof(DRIVER_INFO_4))) _When_(Level == 6, _In_reads_bytes_(sizeof(DRIVER_INFO_6))) _When_(Level == 8, _In_reads_bytes_(sizeof(DRIVER_INFO_8))) PBYTE lpbDriverInfo, _In_ DWORD dwFileCopyFlags)
-fn	EnumPrinterDriversA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumPrinterDriversA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumPrinterDriversA	dll=winspool.drv x86=28	BOOL __stdcall EnumPrinterDriversA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumPrinterDriversW	x86=28 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumPrinterDriversW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	GetPrinterDriverA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrinterDriverA(_In_ HANDLE hPrinter, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrinterDriverA	dll=winspool.drv x86=24	BOOL __stdcall GetPrinterDriverA(_In_ HANDLE hPrinter, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetPrinterDriverW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetPrinterDriverW(_In_ HANDLE hPrinter, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	GetPrinterDriverDirectoryA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrinterDriverDirectoryA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverDirectory, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrinterDriverDirectoryA	dll=winspool.drv x86=24	BOOL __stdcall GetPrinterDriverDirectoryA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverDirectory, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetPrinterDriverDirectoryW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetPrinterDriverDirectoryW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverDirectory, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	DeletePrinterDriverA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePrinterDriverA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pDriverName)
+fn	DeletePrinterDriverA	dll=winspool.drv x86=12	BOOL __stdcall DeletePrinterDriverA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pDriverName)
 fn	DeletePrinterDriverW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrinterDriverW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pDriverName)
-fn	DeletePrinterDriverExA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePrinterDriverExA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pDriverName, DWORD dwDeleteFlag, DWORD dwVersionFlag)
+fn	DeletePrinterDriverExA	dll=winspool.drv x86=20	BOOL __stdcall DeletePrinterDriverExA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pDriverName, DWORD dwDeleteFlag, DWORD dwVersionFlag)
 fn	DeletePrinterDriverExW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrinterDriverExW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pDriverName, DWORD dwDeleteFlag, DWORD dwVersionFlag)
-fn	AddPrintProcessorA	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrintProcessorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPathName, _In_ LPSTR pPrintProcessorName)
+fn	AddPrintProcessorA	dll=winspool.drv x86=16	BOOL __stdcall AddPrintProcessorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPathName, _In_ LPSTR pPrintProcessorName)
 fn	AddPrintProcessorW	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPrintProcessorW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pPathName, _In_ LPWSTR pPrintProcessorName)
-fn	EnumPrintProcessorsA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumPrintProcessorsA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumPrintProcessorsA	dll=winspool.drv x86=28	BOOL __stdcall EnumPrintProcessorsA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumPrintProcessorsW	x86=28 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumPrintProcessorsW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	GetPrintProcessorDirectoryA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrintProcessorDirectoryA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrintProcessorDirectoryA	dll=winspool.drv x86=24	BOOL __stdcall GetPrintProcessorDirectoryA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetPrintProcessorDirectoryW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetPrintProcessorDirectoryW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPrintProcessorInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	EnumPrintProcessorDatatypesA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	_Success_(return != 0) BOOL __stdcall EnumPrintProcessorDatatypesA(_In_opt_ LPSTR pName, _In_ LPSTR pPrintProcessorName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDatatypes, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumPrintProcessorDatatypesA	dll=winspool.drv x86=28	_Success_(return != 0) BOOL __stdcall EnumPrintProcessorDatatypesA(_In_opt_ LPSTR pName, _In_ LPSTR pPrintProcessorName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDatatypes, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumPrintProcessorDatatypesW	x86=28 no=it is in several DLLs, spoolss.dll and winspool.drv	_Success_(return != 0) BOOL __stdcall EnumPrintProcessorDatatypesW(_In_opt_ LPWSTR pName, _In_ LPWSTR pPrintProcessorName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDatatypes, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	DeletePrintProcessorA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePrintProcessorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPrintProcessorName)
+fn	DeletePrintProcessorA	dll=winspool.drv x86=12	BOOL __stdcall DeletePrintProcessorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPrintProcessorName)
 fn	DeletePrintProcessorW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrintProcessorW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pPrintProcessorName)
-fn	StartDocPrinterA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall StartDocPrinterA(_In_ HANDLE hPrinter, _In_range_(1, 3) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(DOC_INFO_1))) _When_(Level == 3, _In_reads_bytes_(sizeof(DOC_INFO_3))) LPBYTE pDocInfo)
+fn	StartDocPrinterA	dll=winspool.drv x86=12	DWORD __stdcall StartDocPrinterA(_In_ HANDLE hPrinter, _In_range_(1, 3) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(DOC_INFO_1))) _When_(Level == 3, _In_reads_bytes_(sizeof(DOC_INFO_3))) LPBYTE pDocInfo)
 fn	StartDocPrinterW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall StartDocPrinterW(_In_ HANDLE hPrinter, _In_range_(1, 3) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(DOC_INFO_1))) _When_(Level == 3, _In_reads_bytes_(sizeof(DOC_INFO_3))) LPBYTE pDocInfo)
 fn	StartPagePrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall StartPagePrinter(_In_ HANDLE hPrinter)
 fn	WritePrinter	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall WritePrinter(_In_ HANDLE hPrinter, _In_reads_bytes_(cbBuf) LPVOID pBuf, DWORD cbBuf, _Out_ LPDWORD pcWritten)
@@ -53,112 +53,112 @@ fn	EndPagePrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	B
 fn	AbortPrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AbortPrinter(_In_ HANDLE hPrinter)
 fn	ReadPrinter	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall ReadPrinter(_In_ HANDLE hPrinter, _Out_writes_bytes_(cbBuf) LPVOID pBuf, DWORD cbBuf, _Out_ LPDWORD pNoBytesRead)
 fn	EndDocPrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EndDocPrinter(_In_ HANDLE hPrinter)
-fn	AddJobA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddJobA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pData, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	AddJobA	dll=winspool.drv x86=20	BOOL __stdcall AddJobA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pData, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	AddJobW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddJobW(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pData, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	ScheduleJob	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall ScheduleJob(_In_ HANDLE hPrinter, DWORD JobId)
-fn	PrinterProperties	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall PrinterProperties(_In_ HWND hWnd, _In_ HANDLE hPrinter)
-fn	DocumentPropertiesA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	_When_(fMode == 0, _Post_satisfies_(return >= sizeof(DEVMODE))) LONG __stdcall DocumentPropertiesA(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPSTR pDeviceName, _Out_opt_ PDEVMODEA pDevModeOutput, _In_opt_ PDEVMODEA pDevModeInput, DWORD fMode)
-fn	DocumentPropertiesW	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	_When_(fMode == 0, _Post_satisfies_(return >= sizeof(DEVMODE))) LONG __stdcall DocumentPropertiesW(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPWSTR pDeviceName, _Out_opt_ PDEVMODEW pDevModeOutput, _In_opt_ PDEVMODEW pDevModeInput, DWORD fMode)
-fn	AdvancedDocumentPropertiesA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	LONG __stdcall AdvancedDocumentPropertiesA(_In_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPSTR pDeviceName, _Inout_opt_ PDEVMODEA pDevModeOutput, _In_opt_ PDEVMODEA pDevModeInput)
-fn	AdvancedDocumentPropertiesW	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	LONG __stdcall AdvancedDocumentPropertiesW(_In_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPWSTR pDeviceName, _Inout_opt_ PDEVMODEW pDevModeOutput, _In_opt_ PDEVMODEW pDevModeInput)
-fn	ExtDeviceMode	x86=32 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	LONG ExtDeviceMode(_In_opt_ HWND hWnd, _In_opt_ HANDLE hInst, _Inout_opt_ LPDEVMODEA pDevModeOutput, _In_opt_ LPSTR pDeviceName, _In_opt_ LPSTR pPort, _In_opt_ LPDEVMODEA pDevModeInput, _In_opt_ LPSTR pProfile, DWORD fMode)
-fn	GetPrinterDataA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall GetPrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
+fn	PrinterProperties	dll=winspool.drv x86=8	BOOL __stdcall PrinterProperties(_In_ HWND hWnd, _In_ HANDLE hPrinter)
+fn	DocumentPropertiesA	dll=winspool.drv x86=24	_When_(fMode == 0, _Post_satisfies_(return >= sizeof(DEVMODE))) LONG __stdcall DocumentPropertiesA(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPSTR pDeviceName, _Out_opt_ PDEVMODEA pDevModeOutput, _In_opt_ PDEVMODEA pDevModeInput, DWORD fMode)
+fn	DocumentPropertiesW	dll=winspool.drv x86=24	_When_(fMode == 0, _Post_satisfies_(return >= sizeof(DEVMODE))) LONG __stdcall DocumentPropertiesW(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPWSTR pDeviceName, _Out_opt_ PDEVMODEW pDevModeOutput, _In_opt_ PDEVMODEW pDevModeInput, DWORD fMode)
+fn	AdvancedDocumentPropertiesA	dll=winspool.drv x86=20	LONG __stdcall AdvancedDocumentPropertiesA(_In_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPSTR pDeviceName, _Inout_opt_ PDEVMODEA pDevModeOutput, _In_opt_ PDEVMODEA pDevModeInput)
+fn	AdvancedDocumentPropertiesW	dll=winspool.drv x86=20	LONG __stdcall AdvancedDocumentPropertiesW(_In_ HWND hWnd, _In_ HANDLE hPrinter, _In_ LPWSTR pDeviceName, _Inout_opt_ PDEVMODEW pDevModeOutput, _In_opt_ PDEVMODEW pDevModeInput)
+fn	ExtDeviceMode	dll=winspool.drv x86=32	LONG ExtDeviceMode(_In_opt_ HWND hWnd, _In_opt_ HANDLE hInst, _Inout_opt_ LPDEVMODEA pDevModeOutput, _In_opt_ LPSTR pDeviceName, _In_opt_ LPSTR pPort, _In_opt_ LPDEVMODEA pDevModeInput, _In_opt_ LPSTR pProfile, DWORD fMode)
+fn	GetPrinterDataA	dll=winspool.drv x86=24	DWORD __stdcall GetPrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
 fn	GetPrinterDataW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall GetPrinterDataW(_In_ HANDLE hPrinter, _In_ LPWSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
-fn	GetPrinterDataExA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall GetPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
+fn	GetPrinterDataExA	dll=winspool.drv x86=28	DWORD __stdcall GetPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
 fn	GetPrinterDataExW	x86=28 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall GetPrinterDataExW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName, _In_ LPCWSTR pValueName, _Out_opt_ LPDWORD pType, _Out_writes_bytes_opt_(nSize) LPBYTE pData, DWORD nSize, _Out_ LPDWORD pcbNeeded)
-fn	EnumPrinterDataA	x86=36 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall EnumPrinterDataA(_In_ HANDLE hPrinter, DWORD dwIndex, _Out_writes_bytes_(cbValueName) LPSTR pValueName, DWORD cbValueName, _Out_ LPDWORD pcbValueName, _Out_opt_ LPDWORD pType, _Out_writes_to_opt_(cbData, *pcbData) LPBYTE pData, DWORD cbData, _When_(pData != ((void *) 0), _Pre_notnull_) _Out_opt_ LPDWORD pcbData)
+fn	EnumPrinterDataA	dll=winspool.drv x86=36	DWORD __stdcall EnumPrinterDataA(_In_ HANDLE hPrinter, DWORD dwIndex, _Out_writes_bytes_(cbValueName) LPSTR pValueName, DWORD cbValueName, _Out_ LPDWORD pcbValueName, _Out_opt_ LPDWORD pType, _Out_writes_to_opt_(cbData, *pcbData) LPBYTE pData, DWORD cbData, _When_(pData != ((void *) 0), _Pre_notnull_) _Out_opt_ LPDWORD pcbData)
 fn	EnumPrinterDataW	x86=36 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall EnumPrinterDataW(_In_ HANDLE hPrinter, DWORD dwIndex, _Out_writes_bytes_(cbValueName) LPWSTR pValueName, DWORD cbValueName, _Out_ LPDWORD pcbValueName, _Out_opt_ LPDWORD pType, _Out_writes_to_opt_(cbData, *pcbData) LPBYTE pData, DWORD cbData, _When_(pData != ((void *) 0), _Pre_notnull_) _Out_opt_ LPDWORD pcbData)
-fn	EnumPrinterDataExA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall EnumPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _Out_writes_bytes_opt_(cbEnumValues) LPBYTE pEnumValues, DWORD cbEnumValues, _Out_ LPDWORD pcbEnumValues, _Out_ LPDWORD pnEnumValues)
+fn	EnumPrinterDataExA	dll=winspool.drv x86=24	DWORD __stdcall EnumPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _Out_writes_bytes_opt_(cbEnumValues) LPBYTE pEnumValues, DWORD cbEnumValues, _Out_ LPDWORD pcbEnumValues, _Out_ LPDWORD pnEnumValues)
 fn	EnumPrinterDataExW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall EnumPrinterDataExW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName, _Out_writes_bytes_opt_(cbEnumValues) LPBYTE pEnumValues, DWORD cbEnumValues, _Out_ LPDWORD pcbEnumValues, _Out_ LPDWORD pnEnumValues)
-fn	EnumPrinterKeyA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall EnumPrinterKeyA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _Out_writes_bytes_opt_(cbSubkey) LPSTR pSubkey, DWORD cbSubkey, _Out_ LPDWORD pcbSubkey)
+fn	EnumPrinterKeyA	dll=winspool.drv x86=20	DWORD __stdcall EnumPrinterKeyA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _Out_writes_bytes_opt_(cbSubkey) LPSTR pSubkey, DWORD cbSubkey, _Out_ LPDWORD pcbSubkey)
 fn	EnumPrinterKeyW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall EnumPrinterKeyW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName, _Out_writes_bytes_opt_(cbSubkey) LPWSTR pSubkey, DWORD cbSubkey, _Out_ LPDWORD pcbSubkey)
-fn	SetPrinterDataA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall SetPrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
+fn	SetPrinterDataA	dll=winspool.drv x86=20	DWORD __stdcall SetPrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
 fn	SetPrinterDataW	x86=20 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall SetPrinterDataW(_In_ HANDLE hPrinter, _In_ LPWSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
-fn	SetPrinterDataExA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall SetPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
+fn	SetPrinterDataExA	dll=winspool.drv x86=24	DWORD __stdcall SetPrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
 fn	SetPrinterDataExW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall SetPrinterDataExW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName, _In_ LPCWSTR pValueName, DWORD Type, _In_reads_bytes_(cbData) LPBYTE pData, DWORD cbData)
-fn	DeletePrinterDataA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall DeletePrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName)
+fn	DeletePrinterDataA	dll=winspool.drv x86=8	DWORD __stdcall DeletePrinterDataA(_In_ HANDLE hPrinter, _In_ LPSTR pValueName)
 fn	DeletePrinterDataW	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall DeletePrinterDataW(_In_ HANDLE hPrinter, _In_ LPWSTR pValueName)
-fn	DeletePrinterDataExA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall DeletePrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName)
+fn	DeletePrinterDataExA	dll=winspool.drv x86=12	DWORD __stdcall DeletePrinterDataExA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName, _In_ LPCSTR pValueName)
 fn	DeletePrinterDataExW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall DeletePrinterDataExW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName, _In_ LPCWSTR pValueName)
-fn	DeletePrinterKeyA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall DeletePrinterKeyA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName)
+fn	DeletePrinterKeyA	dll=winspool.drv x86=8	DWORD __stdcall DeletePrinterKeyA(_In_ HANDLE hPrinter, _In_ LPCSTR pKeyName)
 fn	DeletePrinterKeyW	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall DeletePrinterKeyW(_In_ HANDLE hPrinter, _In_ LPCWSTR pKeyName)
 fn	WaitForPrinterChange	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall WaitForPrinterChange(_In_ HANDLE hPrinter, DWORD Flags)
-fn	FindFirstPrinterChangeNotification	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HANDLE __stdcall FindFirstPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwFilter, DWORD fdwOptions, _In_opt_ PVOID pPrinterNotifyOptions)
-fn	FindNextPrinterChangeNotification	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall FindNextPrinterChangeNotification(_In_ HANDLE hChange, _Out_opt_ PDWORD pdwChange, _In_opt_ LPVOID pvReserved, _Out_opt_ LPVOID *ppPrinterNotifyInfo)
-fn	FreePrinterNotifyInfo	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall FreePrinterNotifyInfo(_In_ PPRINTER_NOTIFY_INFO pPrinterNotifyInfo)
+fn	FindFirstPrinterChangeNotification	dll=winspool.drv x86=16	HANDLE __stdcall FindFirstPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwFilter, DWORD fdwOptions, _In_opt_ PVOID pPrinterNotifyOptions)
+fn	FindNextPrinterChangeNotification	dll=winspool.drv x86=16	BOOL __stdcall FindNextPrinterChangeNotification(_In_ HANDLE hChange, _Out_opt_ PDWORD pdwChange, _In_opt_ LPVOID pvReserved, _Out_opt_ LPVOID *ppPrinterNotifyInfo)
+fn	FreePrinterNotifyInfo	dll=winspool.drv x86=4	BOOL __stdcall FreePrinterNotifyInfo(_In_ PPRINTER_NOTIFY_INFO pPrinterNotifyInfo)
 fn	FindClosePrinterChangeNotification	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall FindClosePrinterChangeNotification(_In_ HANDLE hChange)
-fn	PrinterMessageBoxA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall PrinterMessageBoxA(_In_ HANDLE hPrinter, DWORD Error, _In_ HWND hWnd, _In_ LPSTR pText, _In_ LPSTR pCaption, DWORD dwType)
+fn	PrinterMessageBoxA	dll=winspool.drv x86=24	DWORD __stdcall PrinterMessageBoxA(_In_ HANDLE hPrinter, DWORD Error, _In_ HWND hWnd, _In_ LPSTR pText, _In_ LPSTR pCaption, DWORD dwType)
 fn	PrinterMessageBoxW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall PrinterMessageBoxW(_In_ HANDLE hPrinter, DWORD Error, _In_ HWND hWnd, _In_ LPWSTR pText, _In_ LPWSTR pCaption, DWORD dwType)
 fn	ClosePrinter	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall ClosePrinter(_In_ HANDLE hPrinter)
-fn	AddFormA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddFormA(_In_ HANDLE hPrinter, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1A))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2A))) LPBYTE pForm)
+fn	AddFormA	dll=winspool.drv x86=12	BOOL __stdcall AddFormA(_In_ HANDLE hPrinter, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1A))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2A))) LPBYTE pForm)
 fn	AddFormW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddFormW(_In_ HANDLE hPrinter, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1W))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2W))) LPBYTE pForm)
-fn	DeleteFormA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeleteFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName)
+fn	DeleteFormA	dll=winspool.drv x86=8	BOOL __stdcall DeleteFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName)
 fn	DeleteFormW	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeleteFormW(_In_ HANDLE hPrinter, _In_ LPWSTR pFormName)
-fn	GetFormA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetFormA	dll=winspool.drv x86=24	BOOL __stdcall GetFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
 fn	GetFormW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall GetFormW(_In_ HANDLE hPrinter, _In_ LPWSTR pFormName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	SetFormA	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1A))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2A))) LPBYTE pForm)
+fn	SetFormA	dll=winspool.drv x86=16	BOOL __stdcall SetFormA(_In_ HANDLE hPrinter, _In_ LPSTR pFormName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1A))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2A))) LPBYTE pForm)
 fn	SetFormW	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall SetFormW(_In_ HANDLE hPrinter, _In_ LPWSTR pFormName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(FORM_INFO_1W))) _When_(Level == 2, _In_reads_bytes_(sizeof(FORM_INFO_2W))) LPBYTE pForm)
-fn	EnumFormsA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumFormsA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumFormsA	dll=winspool.drv x86=24	BOOL __stdcall EnumFormsA(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumFormsW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumFormsW(_In_ HANDLE hPrinter, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pForm, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	EnumMonitorsA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumMonitorsA(_In_opt_ LPSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pMonitor, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumMonitorsA	dll=winspool.drv x86=24	BOOL __stdcall EnumMonitorsA(_In_opt_ LPSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pMonitor, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumMonitorsW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumMonitorsW(_In_opt_ LPWSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pMonitor, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	AddMonitorA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddMonitorA(_In_opt_ LPSTR pName, DWORD Level, _In_reads_bytes_opt_(sizeof(MONITOR_INFO_2)) LPBYTE pMonitors)
+fn	AddMonitorA	dll=winspool.drv x86=12	BOOL __stdcall AddMonitorA(_In_opt_ LPSTR pName, DWORD Level, _In_reads_bytes_opt_(sizeof(MONITOR_INFO_2)) LPBYTE pMonitors)
 fn	AddMonitorW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddMonitorW(_In_opt_ LPWSTR pName, DWORD Level, _In_reads_bytes_opt_(sizeof(MONITOR_INFO_2)) LPBYTE pMonitors)
-fn	DeleteMonitorA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeleteMonitorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pMonitorName)
+fn	DeleteMonitorA	dll=winspool.drv x86=12	BOOL __stdcall DeleteMonitorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pMonitorName)
 fn	DeleteMonitorW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeleteMonitorW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pMonitorName)
-fn	EnumPortsA	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall EnumPortsA(_In_opt_ LPSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPort, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
+fn	EnumPortsA	dll=winspool.drv x86=24	BOOL __stdcall EnumPortsA(_In_opt_ LPSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPort, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
 fn	EnumPortsW	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall EnumPortsW(_In_opt_ LPWSTR pName, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pPort, DWORD cbBuf, _Out_ LPDWORD pcbNeeded, _Out_ LPDWORD pcReturned)
-fn	AddPortA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pMonitorName)
+fn	AddPortA	dll=winspool.drv x86=12	BOOL __stdcall AddPortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pMonitorName)
 fn	AddPortW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPortW(_In_opt_ LPWSTR pName, _In_ HWND hWnd, _In_ LPWSTR pMonitorName)
-fn	ConfigurePortA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall ConfigurePortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pPortName)
+fn	ConfigurePortA	dll=winspool.drv x86=12	BOOL __stdcall ConfigurePortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pPortName)
 fn	ConfigurePortW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall ConfigurePortW(_In_opt_ LPWSTR pName, _In_ HWND hWnd, _In_ LPWSTR pPortName)
-fn	DeletePortA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pPortName)
+fn	DeletePortA	dll=winspool.drv x86=12	BOOL __stdcall DeletePortA(_In_opt_ LPSTR pName, _In_ HWND hWnd, _In_ LPSTR pPortName)
 fn	DeletePortW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePortW(_In_opt_ LPWSTR pName, _In_ HWND hWnd, _In_ LPWSTR pPortName)
 fn	XcvDataW	x86=32 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall XcvDataW(_In_ HANDLE hXcv, _In_ PCWSTR pszDataName, _In_reads_bytes_opt_(cbInputData) PBYTE pInputData, DWORD cbInputData, _Out_writes_bytes_opt_(cbOutputData) PBYTE pOutputData, DWORD cbOutputData, _Out_ PDWORD pcbOutputNeeded, _Out_opt_ PDWORD pdwStatus)
-fn	GetDefaultPrinterA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetDefaultPrinterA(_Out_writes_opt_(*pcchBuffer) LPSTR pszBuffer, _Inout_ LPDWORD pcchBuffer)
-fn	GetDefaultPrinterW	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetDefaultPrinterW(_Out_writes_opt_(*pcchBuffer) LPWSTR pszBuffer, _Inout_ LPDWORD pcchBuffer)
-fn	SetDefaultPrinterA	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetDefaultPrinterA(_In_opt_ LPCSTR pszPrinter)
-fn	SetDefaultPrinterW	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetDefaultPrinterW(_In_opt_ LPCWSTR pszPrinter)
-fn	SetPortA	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall SetPortA(_In_opt_ LPSTR pName, _In_ LPSTR pPortName, DWORD dwLevel, _In_reads_bytes_(sizeof(PORT_INFO_3)) LPBYTE pPortInfo)
+fn	GetDefaultPrinterA	dll=winspool.drv x86=8	BOOL __stdcall GetDefaultPrinterA(_Out_writes_opt_(*pcchBuffer) LPSTR pszBuffer, _Inout_ LPDWORD pcchBuffer)
+fn	GetDefaultPrinterW	dll=winspool.drv x86=8	BOOL __stdcall GetDefaultPrinterW(_Out_writes_opt_(*pcchBuffer) LPWSTR pszBuffer, _Inout_ LPDWORD pcchBuffer)
+fn	SetDefaultPrinterA	dll=winspool.drv x86=4	BOOL __stdcall SetDefaultPrinterA(_In_opt_ LPCSTR pszPrinter)
+fn	SetDefaultPrinterW	dll=winspool.drv x86=4	BOOL __stdcall SetDefaultPrinterW(_In_opt_ LPCWSTR pszPrinter)
+fn	SetPortA	dll=winspool.drv x86=16	BOOL __stdcall SetPortA(_In_opt_ LPSTR pName, _In_ LPSTR pPortName, DWORD dwLevel, _In_reads_bytes_(sizeof(PORT_INFO_3)) LPBYTE pPortInfo)
 fn	SetPortW	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall SetPortW(_In_opt_ LPWSTR pName, _In_ LPWSTR pPortName, DWORD dwLevel, _In_reads_bytes_(sizeof(PORT_INFO_3)) LPBYTE pPortInfo)
-fn	AddPrinterConnectionA	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrinterConnectionA(_In_ LPSTR pName)
+fn	AddPrinterConnectionA	dll=winspool.drv x86=4	BOOL __stdcall AddPrinterConnectionA(_In_ LPSTR pName)
 fn	AddPrinterConnectionW	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPrinterConnectionW(_In_ LPWSTR pName)
-fn	DeletePrinterConnectionA	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePrinterConnectionA(_In_ LPSTR pName)
+fn	DeletePrinterConnectionA	dll=winspool.drv x86=4	BOOL __stdcall DeletePrinterConnectionA(_In_ LPSTR pName)
 fn	DeletePrinterConnectionW	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrinterConnectionW(_In_ LPWSTR pName)
-fn	ConnectToPrinterDlg	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HANDLE __stdcall ConnectToPrinterDlg(_In_ HWND hwnd, DWORD Flags)
-fn	AddPrintProvidorA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrintProvidorA(_In_opt_ LPSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PROVIDOR_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PROVIDOR_INFO_2))) _In_ LPBYTE pProvidorInfo)
+fn	ConnectToPrinterDlg	dll=winspool.drv x86=8	HANDLE __stdcall ConnectToPrinterDlg(_In_ HWND hwnd, DWORD Flags)
+fn	AddPrintProvidorA	dll=winspool.drv x86=12	BOOL __stdcall AddPrintProvidorA(_In_opt_ LPSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PROVIDOR_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PROVIDOR_INFO_2))) _In_ LPBYTE pProvidorInfo)
 fn	AddPrintProvidorW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall AddPrintProvidorW(_In_opt_ LPWSTR pName, _In_range_(1, 2) DWORD Level, _When_(Level == 1, _In_reads_bytes_(sizeof(PROVIDOR_INFO_1))) _When_(Level == 2, _In_reads_bytes_(sizeof(PROVIDOR_INFO_2))) _In_ LPBYTE pProvidorInfo)
-fn	DeletePrintProvidorA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall DeletePrintProvidorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPrintProvidorName)
+fn	DeletePrintProvidorA	dll=winspool.drv x86=12	BOOL __stdcall DeletePrintProvidorA(_In_opt_ LPSTR pName, _In_opt_ LPSTR pEnvironment, _In_ LPSTR pPrintProvidorName)
 fn	DeletePrintProvidorW	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall DeletePrintProvidorW(_In_opt_ LPWSTR pName, _In_opt_ LPWSTR pEnvironment, _In_ LPWSTR pPrintProvidorName)
-fn	IsValidDevmodeA	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall IsValidDevmodeA(_In_opt_ PDEVMODEA pDevmode, size_t DevmodeSize)
-fn	IsValidDevmodeW	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall IsValidDevmodeW(_In_opt_ PDEVMODEW pDevmode, size_t DevmodeSize)
-fn	OpenPrinter2A	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall OpenPrinter2A(_In_opt_ LPCSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ PPRINTER_DEFAULTSA pDefault, _In_opt_ PPRINTER_OPTIONSA pOptions)
+fn	IsValidDevmodeA	dll=winspool.drv x86=8	BOOL __stdcall IsValidDevmodeA(_In_opt_ PDEVMODEA pDevmode, size_t DevmodeSize)
+fn	IsValidDevmodeW	dll=winspool.drv x86=8	BOOL __stdcall IsValidDevmodeW(_In_opt_ PDEVMODEW pDevmode, size_t DevmodeSize)
+fn	OpenPrinter2A	dll=winspool.drv x86=16	BOOL __stdcall OpenPrinter2A(_In_opt_ LPCSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ PPRINTER_DEFAULTSA pDefault, _In_opt_ PPRINTER_OPTIONSA pOptions)
 fn	OpenPrinter2W	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL __stdcall OpenPrinter2W(_In_opt_ LPCWSTR pPrinterName, _Out_ LPHANDLE phPrinter, _In_opt_ PPRINTER_DEFAULTSW pDefault, _In_opt_ PPRINTER_OPTIONSW pOptions)
-fn	AddPrinterConnection2A	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrinterConnection2A(_In_opt_ HWND hWnd, _In_ LPCSTR pszName, DWORD dwLevel, _In_ PVOID pConnectionInfo)
-fn	AddPrinterConnection2W	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall AddPrinterConnection2W(_In_opt_ HWND hWnd, _In_ LPCWSTR pszName, DWORD dwLevel, _In_ PVOID pConnectionInfo)
-fn	InstallPrinterDriverFromPackageA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall InstallPrinterDriverFromPackageA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszInfPath, _In_ LPCSTR pszDriverName, _In_opt_ LPCSTR pszEnvironment, _In_ DWORD dwFlags)
-fn	InstallPrinterDriverFromPackageW	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall InstallPrinterDriverFromPackageW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszInfPath, _In_ LPCWSTR pszDriverName, _In_opt_ LPCWSTR pszEnvironment, _In_ DWORD dwFlags)
-fn	UploadPrinterDriverPackageA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall UploadPrinterDriverPackageA(_In_opt_ LPCSTR pszServer, _In_ LPCSTR pszInfPath, _In_opt_ LPCSTR pszEnvironment, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_writes_(*pcchDestInfPath) LPSTR pszDestInfPath, _Inout_ PULONG pcchDestInfPath)
-fn	UploadPrinterDriverPackageW	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall UploadPrinterDriverPackageW(_In_opt_ LPCWSTR pszServer, _In_ LPCWSTR pszInfPath, _In_opt_ LPCWSTR pszEnvironment, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_writes_(*pcchDestInfPath) LPWSTR pszDestInfPath, _Inout_ PULONG pcchDestInfPath)
-fn	GetCorePrinterDriversA	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall GetCorePrinterDriversA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_ LPCSTR pszzCoreDriverDependencies, _In_ DWORD cCorePrinterDrivers, _Out_writes_(cCorePrinterDrivers) PCORE_PRINTER_DRIVERA pCorePrinterDrivers)
-fn	GetCorePrinterDriversW	x86=20 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall GetCorePrinterDriversW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_ LPCWSTR pszzCoreDriverDependencies, _In_ DWORD cCorePrinterDrivers, _Out_writes_(cCorePrinterDrivers) PCORE_PRINTER_DRIVERW pCorePrinterDrivers)
-fn	CorePrinterDriverInstalledA	x86=44 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall CorePrinterDriverInstalledA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_ GUID CoreDriverGUID, _In_ FILETIME ftDriverDate, _In_ DWORDLONG dwlDriverVersion, _Out_ BOOL *pbDriverInstalled)
-fn	CorePrinterDriverInstalledW	x86=44 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall CorePrinterDriverInstalledW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_ GUID CoreDriverGUID, _In_ FILETIME ftDriverDate, _In_ DWORDLONG dwlDriverVersion, _Out_ BOOL *pbDriverInstalled)
-fn	GetPrinterDriverPackagePathA	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall GetPrinterDriverPackagePathA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_opt_ LPCSTR pszLanguage, _In_ LPCSTR pszPackageID, _Inout_updates_opt_(cchDriverPackageCab) LPSTR pszDriverPackageCab, _In_opt_ DWORD cchDriverPackageCab, _Out_ LPDWORD pcchRequiredSize)
-fn	GetPrinterDriverPackagePathW	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall GetPrinterDriverPackagePathW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_opt_ LPCWSTR pszLanguage, _In_ LPCWSTR pszPackageID, _Inout_updates_opt_(cchDriverPackageCab) LPWSTR pszDriverPackageCab, _In_opt_ DWORD cchDriverPackageCab, _Out_ LPDWORD pcchRequiredSize)
-fn	DeletePrinterDriverPackageA	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall DeletePrinterDriverPackageA(_In_opt_ LPCSTR pszServer, _In_ LPCSTR pszInfPath, _In_opt_ LPCSTR pszEnvironment)
-fn	DeletePrinterDriverPackageW	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall DeletePrinterDriverPackageW(_In_opt_ LPCWSTR pszServer, _In_ LPCWSTR pszInfPath, _In_opt_ LPCWSTR pszEnvironment)
+fn	AddPrinterConnection2A	dll=winspool.drv x86=16	BOOL __stdcall AddPrinterConnection2A(_In_opt_ HWND hWnd, _In_ LPCSTR pszName, DWORD dwLevel, _In_ PVOID pConnectionInfo)
+fn	AddPrinterConnection2W	dll=winspool.drv x86=16	BOOL __stdcall AddPrinterConnection2W(_In_opt_ HWND hWnd, _In_ LPCWSTR pszName, DWORD dwLevel, _In_ PVOID pConnectionInfo)
+fn	InstallPrinterDriverFromPackageA	dll=winspool.drv x86=20	HRESULT __stdcall InstallPrinterDriverFromPackageA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszInfPath, _In_ LPCSTR pszDriverName, _In_opt_ LPCSTR pszEnvironment, _In_ DWORD dwFlags)
+fn	InstallPrinterDriverFromPackageW	dll=winspool.drv x86=20	HRESULT __stdcall InstallPrinterDriverFromPackageW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszInfPath, _In_ LPCWSTR pszDriverName, _In_opt_ LPCWSTR pszEnvironment, _In_ DWORD dwFlags)
+fn	UploadPrinterDriverPackageA	dll=winspool.drv x86=28	HRESULT __stdcall UploadPrinterDriverPackageA(_In_opt_ LPCSTR pszServer, _In_ LPCSTR pszInfPath, _In_opt_ LPCSTR pszEnvironment, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_writes_(*pcchDestInfPath) LPSTR pszDestInfPath, _Inout_ PULONG pcchDestInfPath)
+fn	UploadPrinterDriverPackageW	dll=winspool.drv x86=28	HRESULT __stdcall UploadPrinterDriverPackageW(_In_opt_ LPCWSTR pszServer, _In_ LPCWSTR pszInfPath, _In_opt_ LPCWSTR pszEnvironment, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_writes_(*pcchDestInfPath) LPWSTR pszDestInfPath, _Inout_ PULONG pcchDestInfPath)
+fn	GetCorePrinterDriversA	dll=winspool.drv x86=20	HRESULT __stdcall GetCorePrinterDriversA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_ LPCSTR pszzCoreDriverDependencies, _In_ DWORD cCorePrinterDrivers, _Out_writes_(cCorePrinterDrivers) PCORE_PRINTER_DRIVERA pCorePrinterDrivers)
+fn	GetCorePrinterDriversW	dll=winspool.drv x86=20	HRESULT __stdcall GetCorePrinterDriversW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_ LPCWSTR pszzCoreDriverDependencies, _In_ DWORD cCorePrinterDrivers, _Out_writes_(cCorePrinterDrivers) PCORE_PRINTER_DRIVERW pCorePrinterDrivers)
+fn	CorePrinterDriverInstalledA	dll=winspool.drv x86=44	HRESULT __stdcall CorePrinterDriverInstalledA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_ GUID CoreDriverGUID, _In_ FILETIME ftDriverDate, _In_ DWORDLONG dwlDriverVersion, _Out_ BOOL *pbDriverInstalled)
+fn	CorePrinterDriverInstalledW	dll=winspool.drv x86=44	HRESULT __stdcall CorePrinterDriverInstalledW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_ GUID CoreDriverGUID, _In_ FILETIME ftDriverDate, _In_ DWORDLONG dwlDriverVersion, _Out_ BOOL *pbDriverInstalled)
+fn	GetPrinterDriverPackagePathA	dll=winspool.drv x86=28	HRESULT __stdcall GetPrinterDriverPackagePathA(_In_opt_ LPCSTR pszServer, _In_opt_ LPCSTR pszEnvironment, _In_opt_ LPCSTR pszLanguage, _In_ LPCSTR pszPackageID, _Inout_updates_opt_(cchDriverPackageCab) LPSTR pszDriverPackageCab, _In_opt_ DWORD cchDriverPackageCab, _Out_ LPDWORD pcchRequiredSize)
+fn	GetPrinterDriverPackagePathW	dll=winspool.drv x86=28	HRESULT __stdcall GetPrinterDriverPackagePathW(_In_opt_ LPCWSTR pszServer, _In_opt_ LPCWSTR pszEnvironment, _In_opt_ LPCWSTR pszLanguage, _In_ LPCWSTR pszPackageID, _Inout_updates_opt_(cchDriverPackageCab) LPWSTR pszDriverPackageCab, _In_opt_ DWORD cchDriverPackageCab, _Out_ LPDWORD pcchRequiredSize)
+fn	DeletePrinterDriverPackageA	dll=winspool.drv x86=12	HRESULT __stdcall DeletePrinterDriverPackageA(_In_opt_ LPCSTR pszServer, _In_ LPCSTR pszInfPath, _In_opt_ LPCSTR pszEnvironment)
+fn	DeletePrinterDriverPackageW	dll=winspool.drv x86=12	HRESULT __stdcall DeletePrinterDriverPackageW(_In_opt_ LPCWSTR pszServer, _In_ LPCWSTR pszInfPath, _In_opt_ LPCWSTR pszEnvironment)
 fn	ReportJobProcessingProgress	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	HRESULT __stdcall ReportJobProcessingProgress(_In_ HANDLE printerHandle, ULONG jobId, EPrintXPSJobOperation jobOperation, EPrintXPSJobProgress jobProgress)
-fn	GetPrinterDriver2A	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrinterDriver2A(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	GetPrinterDriver2W	x86=28 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrinterDriver2W(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
-fn	GetPrintExecutionData	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL __stdcall GetPrintExecutionData(_Out_ PRINT_EXECUTION_DATA *pData)
+fn	GetPrinterDriver2A	dll=winspool.drv x86=28	BOOL __stdcall GetPrinterDriver2A(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_opt_ LPSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrinterDriver2W	dll=winspool.drv x86=28	BOOL __stdcall GetPrinterDriver2W(_In_opt_ HWND hWnd, _In_ HANDLE hPrinter, _In_opt_ LPWSTR pEnvironment, DWORD Level, _Out_writes_bytes_opt_(cbBuf) LPBYTE pDriverInfo, DWORD cbBuf, _Out_ LPDWORD pcbNeeded)
+fn	GetPrintExecutionData	dll=winspool.drv x86=4	BOOL __stdcall GetPrintExecutionData(_Out_ PRINT_EXECUTION_DATA *pData)
 fn	GetJobNamedPropertyValue	x86=16 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall GetJobNamedPropertyValue(_In_ HANDLE hPrinter, _In_ DWORD JobId, _In_ PCWSTR pszName, _Out_ PrintPropertyValue *pValue)
 fn	FreePrintPropertyValue	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	void __stdcall FreePrintPropertyValue(_Inout_ PrintPropertyValue *pValue)
-fn	FreePrintNamedPropertyArray	x86=8 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	void __stdcall FreePrintNamedPropertyArray(_In_ DWORD cProperties, _Inout_opt_ _At_(*ppProperties, _Pre_readable_size_(cProperties) _Post_null_) PrintNamedProperty **ppProperties)
+fn	FreePrintNamedPropertyArray	dll=winspool.drv x86=8	void __stdcall FreePrintNamedPropertyArray(_In_ DWORD cProperties, _Inout_opt_ _At_(*ppProperties, _Pre_readable_size_(cProperties) _Post_null_) PrintNamedProperty **ppProperties)
 fn	SetJobNamedProperty	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall SetJobNamedProperty(_In_ HANDLE hPrinter, _In_ DWORD JobId, _In_ const PrintNamedProperty *pProperty)
 fn	DeleteJobNamedProperty	x86=12 no=it is in several DLLs, spoolss.dll and winspool.drv	DWORD __stdcall DeleteJobNamedProperty(_In_ HANDLE hPrinter, _In_ DWORD JobId, _In_ PCWSTR pszName)
-fn	EnumJobNamedProperties	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	DWORD __stdcall EnumJobNamedProperties(_In_ HANDLE hPrinter, _In_ DWORD JobId, _Out_ DWORD *pcProperties, _Outptr_result_buffer_(*pcProperties) PrintNamedProperty **ppProperties)
-fn	GetPrintOutputInfo	x86=16 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall GetPrintOutputInfo(_In_ HWND hWnd, _In_ PCWSTR pszPrinter, _Outptr_ HANDLE *phFile, _Outptr_ PWSTR *ppszOutputFile)
+fn	EnumJobNamedProperties	dll=winspool.drv x86=16	DWORD __stdcall EnumJobNamedProperties(_In_ HANDLE hPrinter, _In_ DWORD JobId, _Out_ DWORD *pcProperties, _Outptr_result_buffer_(*pcProperties) PrintNamedProperty **ppProperties)
+fn	GetPrintOutputInfo	dll=winspool.drv x86=16	HRESULT __stdcall GetPrintOutputInfo(_In_ HWND hWnd, _In_ PCWSTR pszPrinter, _Outptr_ HANDLE *phFile, _Outptr_ PWSTR *ppszOutputFile)
 type	PRINTER_DEFAULTSA,PPRINTER_DEFAULTSA,LPPRINTER_DEFAULTSA		typedef struct _PRINTER_DEFAULTSA { LPSTR pDatatype; LPDEVMODEA pDevMode; ACCESS_MASK DesiredAccess; } PRINTER_DEFAULTSA, *PPRINTER_DEFAULTSA, *LPPRINTER_DEFAULTSA
 type	PRINTER_DEFAULTSW,PPRINTER_DEFAULTSW,LPPRINTER_DEFAULTSW		typedef struct _PRINTER_DEFAULTSW { LPWSTR pDatatype; LPDEVMODEW pDevMode; ACCESS_MASK DesiredAccess; } PRINTER_DEFAULTSW, *PPRINTER_DEFAULTSW, *LPPRINTER_DEFAULTSW
 type	PRINTER_NOTIFY_OPTIONS_TYPE,PPRINTER_NOTIFY_OPTIONS_TYPE,LPPRINTER_NOTIFY_OPTIONS_TYPE		typedef struct _PRINTER_NOTIFY_OPTIONS_TYPE { WORD Type; WORD Reserved0; DWORD Reserved1; DWORD Reserved2; DWORD Count; PWORD pFields; } PRINTER_NOTIFY_OPTIONS_TYPE, *PPRINTER_NOTIFY_OPTIONS_TYPE, *LPPRINTER_NOTIFY_OPTIONS_TYPE
@@ -180,3 +180,365 @@ type	PrintPropertyValue		typedef struct { EPrintPropertyType ePropertyType; unio
 type	PrintNamedProperty		typedef struct { WCHAR *propertyName; PrintPropertyValue propertyValue; } PrintNamedProperty
 type	PRINT_EXECUTION_CONTEXT		typedef enum { PRINT_EXECUTION_CONTEXT_APPLICATION = 0, PRINT_EXECUTION_CONTEXT_SPOOLER_SERVICE = 1, PRINT_EXECUTION_CONTEXT_SPOOLER_ISOLATION_HOST = 2, PRINT_EXECUTION_CONTEXT_FILTER_PIPELINE = 3, PRINT_EXECUTION_CONTEXT_WOW64 = 4 } PRINT_EXECUTION_CONTEXT
 type	PRINT_EXECUTION_DATA		typedef struct { PRINT_EXECUTION_CONTEXT context; DWORD clientAppPID; } PRINT_EXECUTION_DATA
+const	DSPRINT_PUBLISH	1
+const	DSPRINT_UPDATE	2
+const	DSPRINT_UNPUBLISH	4
+const	DSPRINT_REPUBLISH	8
+const	DSPRINT_PENDING	2147483648
+const	PRINTER_CONTROL_PAUSE	1
+const	PRINTER_CONTROL_RESUME	2
+const	PRINTER_CONTROL_PURGE	3
+const	PRINTER_CONTROL_SET_STATUS	4
+const	PRINTER_STATUS_PAUSED	1
+const	PRINTER_STATUS_ERROR	2
+const	PRINTER_STATUS_PENDING_DELETION	4
+const	PRINTER_STATUS_PAPER_JAM	8
+const	PRINTER_STATUS_PAPER_OUT	16
+const	PRINTER_STATUS_MANUAL_FEED	32
+const	PRINTER_STATUS_PAPER_PROBLEM	64
+const	PRINTER_STATUS_OFFLINE	128
+const	PRINTER_STATUS_IO_ACTIVE	256
+const	PRINTER_STATUS_BUSY	512
+const	PRINTER_STATUS_PRINTING	1024
+const	PRINTER_STATUS_OUTPUT_BIN_FULL	2048
+const	PRINTER_STATUS_NOT_AVAILABLE	4096
+const	PRINTER_STATUS_WAITING	8192
+const	PRINTER_STATUS_PROCESSING	16384
+const	PRINTER_STATUS_INITIALIZING	32768
+const	PRINTER_STATUS_WARMING_UP	65536
+const	PRINTER_STATUS_TONER_LOW	131072
+const	PRINTER_STATUS_NO_TONER	262144
+const	PRINTER_STATUS_PAGE_PUNT	524288
+const	PRINTER_STATUS_USER_INTERVENTION	1048576
+const	PRINTER_STATUS_OUT_OF_MEMORY	2097152
+const	PRINTER_STATUS_DOOR_OPEN	4194304
+const	PRINTER_STATUS_SERVER_UNKNOWN	8388608
+const	PRINTER_STATUS_POWER_SAVE	16777216
+const	PRINTER_STATUS_SERVER_OFFLINE	33554432
+const	PRINTER_STATUS_DRIVER_UPDATE_NEEDED	67108864
+const	PRINTER_ATTRIBUTE_QUEUED	1
+const	PRINTER_ATTRIBUTE_DIRECT	2
+const	PRINTER_ATTRIBUTE_DEFAULT	4
+const	PRINTER_ATTRIBUTE_SHARED	8
+const	PRINTER_ATTRIBUTE_NETWORK	16
+const	PRINTER_ATTRIBUTE_HIDDEN	32
+const	PRINTER_ATTRIBUTE_LOCAL	64
+const	PRINTER_ATTRIBUTE_ENABLE_DEVQ	128
+const	PRINTER_ATTRIBUTE_KEEPPRINTEDJOBS	256
+const	PRINTER_ATTRIBUTE_DO_COMPLETE_FIRST	512
+const	PRINTER_ATTRIBUTE_WORK_OFFLINE	1024
+const	PRINTER_ATTRIBUTE_ENABLE_BIDI	2048
+const	PRINTER_ATTRIBUTE_RAW_ONLY	4096
+const	PRINTER_ATTRIBUTE_PUBLISHED	8192
+const	PRINTER_ATTRIBUTE_FAX	16384
+const	PRINTER_ATTRIBUTE_TS	32768
+const	PRINTER_ATTRIBUTE_PUSHED_USER	131072
+const	PRINTER_ATTRIBUTE_PUSHED_MACHINE	262144
+const	PRINTER_ATTRIBUTE_MACHINE	524288
+const	PRINTER_ATTRIBUTE_FRIENDLY_NAME	1048576
+const	PRINTER_ATTRIBUTE_TS_GENERIC_DRIVER	2097152
+const	PRINTER_ATTRIBUTE_PER_USER	4194304
+const	PRINTER_ATTRIBUTE_ENTERPRISE_CLOUD	8388608
+const	NO_PRIORITY	0
+const	MAX_PRIORITY	99
+const	MIN_PRIORITY	1
+const	DEF_PRIORITY	1
+const	JOB_CONTROL_PAUSE	1
+const	JOB_CONTROL_RESUME	2
+const	JOB_CONTROL_CANCEL	3
+const	JOB_CONTROL_RESTART	4
+const	JOB_CONTROL_DELETE	5
+const	JOB_CONTROL_SENT_TO_PRINTER	6
+const	JOB_CONTROL_LAST_PAGE_EJECTED	7
+const	JOB_CONTROL_RETAIN	8
+const	JOB_CONTROL_RELEASE	9
+const	JOB_CONTROL_SEND_TOAST	10
+const	JOB_CONTROL_PENDING_ON_DEVICE	11
+const	JOB_STATUS_PAUSED	1
+const	JOB_STATUS_ERROR	2
+const	JOB_STATUS_DELETING	4
+const	JOB_STATUS_SPOOLING	8
+const	JOB_STATUS_PRINTING	16
+const	JOB_STATUS_OFFLINE	32
+const	JOB_STATUS_PAPEROUT	64
+const	JOB_STATUS_PRINTED	128
+const	JOB_STATUS_DELETED	256
+const	JOB_STATUS_BLOCKED_DEVQ	512
+const	JOB_STATUS_USER_INTERVENTION	1024
+const	JOB_STATUS_RESTART	2048
+const	JOB_STATUS_COMPLETE	4096
+const	JOB_STATUS_RETAINED	8192
+const	JOB_STATUS_RENDERING_LOCALLY	16384
+const	JOB_POSITION_UNSPECIFIED	0
+const	PRINTER_DRIVER_PACKAGE_AWARE	1
+const	PRINTER_DRIVER_XPS	2
+const	PRINTER_DRIVER_SANDBOX_ENABLED	4
+const	PRINTER_DRIVER_CLASS	8
+const	PRINTER_DRIVER_DERIVED	16
+const	PRINTER_DRIVER_NOT_SHAREABLE	32
+const	PRINTER_DRIVER_CATEGORY_FAX	64
+const	PRINTER_DRIVER_CATEGORY_FILE	128
+const	PRINTER_DRIVER_CATEGORY_VIRTUAL	256
+const	PRINTER_DRIVER_CATEGORY_SERVICE	512
+const	PRINTER_DRIVER_SOFT_RESET_REQUIRED	1024
+const	PRINTER_DRIVER_SANDBOX_DISABLED	2048
+const	PRINTER_DRIVER_CATEGORY_3D	4096
+const	PRINTER_DRIVER_CATEGORY_CLOUD	8192
+const	DRIVER_KERNELMODE	1
+const	DRIVER_USERMODE	2
+const	DPD_DELETE_UNUSED_FILES	1
+const	DPD_DELETE_SPECIFIC_VERSION	2
+const	DPD_DELETE_ALL_FILES	4
+const	APD_STRICT_UPGRADE	1
+const	APD_STRICT_DOWNGRADE	2
+const	APD_COPY_ALL_FILES	4
+const	APD_COPY_NEW_FILES	8
+const	APD_COPY_FROM_DIRECTORY	16
+const	STRING_NONE	1
+const	STRING_MUIDLL	2
+const	STRING_LANGPAIR	4
+const	MAX_FORM_KEYWORD_LENGTH	64
+const	DI_CHANNEL	1
+const	DI_READ_SPOOL_JOB	3
+const	DI_MEMORYMAP_WRITE	1
+const	FORM_USER	0
+const	FORM_BUILTIN	1
+const	FORM_PRINTER	2
+const	NORMAL_PRINT	0
+const	REVERSE_PRINT	1
+const	PPCAPS_RIGHT_THEN_DOWN	1
+const	PPCAPS_DOWN_THEN_RIGHT	2
+const	PPCAPS_LEFT_THEN_DOWN	4
+const	PPCAPS_DOWN_THEN_LEFT	8
+const	PPCAPS_BORDER_PRINT	1
+const	PPCAPS_BOOKLET_EDGE	1
+const	PPCAPS_REVERSE_PAGES_FOR_REVERSE_DUPLEX	1
+const	PPCAPS_DONT_SEND_EXTRA_PAGES_FOR_DUPLEX	2
+const	PPCAPS_SQUARE_SCALING	1
+const	PORT_TYPE_WRITE	1
+const	PORT_TYPE_READ	2
+const	PORT_TYPE_REDIRECTED	4
+const	PORT_TYPE_NET_ATTACHED	8
+const	PORT_STATUS_TYPE_ERROR	1
+const	PORT_STATUS_TYPE_WARNING	2
+const	PORT_STATUS_TYPE_INFO	3
+const	PORT_STATUS_OFFLINE	1
+const	PORT_STATUS_PAPER_JAM	2
+const	PORT_STATUS_PAPER_OUT	3
+const	PORT_STATUS_OUTPUT_BIN_FULL	4
+const	PORT_STATUS_PAPER_PROBLEM	5
+const	PORT_STATUS_NO_TONER	6
+const	PORT_STATUS_DOOR_OPEN	7
+const	PORT_STATUS_USER_INTERVENTION	8
+const	PORT_STATUS_OUT_OF_MEMORY	9
+const	PORT_STATUS_TONER_LOW	10
+const	PORT_STATUS_WARMING_UP	11
+const	PORT_STATUS_POWER_SAVE	12
+const	PRINTER_ENUM_DEFAULT	1
+const	PRINTER_ENUM_LOCAL	2
+const	PRINTER_ENUM_CONNECTIONS	4
+const	PRINTER_ENUM_FAVORITE	4
+const	PRINTER_ENUM_NAME	8
+const	PRINTER_ENUM_REMOTE	16
+const	PRINTER_ENUM_SHARED	32
+const	PRINTER_ENUM_NETWORK	64
+const	PRINTER_ENUM_EXPAND	16384
+const	PRINTER_ENUM_CONTAINER	32768
+const	PRINTER_ENUM_ICONMASK	16711680
+const	PRINTER_ENUM_ICON1	65536
+const	PRINTER_ENUM_ICON2	131072
+const	PRINTER_ENUM_ICON3	262144
+const	PRINTER_ENUM_ICON4	524288
+const	PRINTER_ENUM_ICON5	1048576
+const	PRINTER_ENUM_ICON6	2097152
+const	PRINTER_ENUM_ICON7	4194304
+const	PRINTER_ENUM_ICON8	8388608
+const	PRINTER_ENUM_HIDE	16777216
+const	PRINTER_ENUM_CATEGORY_ALL	33554432
+const	PRINTER_ENUM_CATEGORY_3D	67108864
+const	SPOOL_FILE_PERSISTENT	1
+const	SPOOL_FILE_TEMPORARY	2
+const	PRINTER_NOTIFY_TYPE	0
+const	JOB_NOTIFY_TYPE	1
+const	SERVER_NOTIFY_TYPE	2
+const	PRINTER_NOTIFY_FIELD_SERVER_NAME	0
+const	PRINTER_NOTIFY_FIELD_PRINTER_NAME	1
+const	PRINTER_NOTIFY_FIELD_SHARE_NAME	2
+const	PRINTER_NOTIFY_FIELD_PORT_NAME	3
+const	PRINTER_NOTIFY_FIELD_DRIVER_NAME	4
+const	PRINTER_NOTIFY_FIELD_COMMENT	5
+const	PRINTER_NOTIFY_FIELD_LOCATION	6
+const	PRINTER_NOTIFY_FIELD_DEVMODE	7
+const	PRINTER_NOTIFY_FIELD_SEPFILE	8
+const	PRINTER_NOTIFY_FIELD_PRINT_PROCESSOR	9
+const	PRINTER_NOTIFY_FIELD_PARAMETERS	10
+const	PRINTER_NOTIFY_FIELD_DATATYPE	11
+const	PRINTER_NOTIFY_FIELD_SECURITY_DESCRIPTOR	12
+const	PRINTER_NOTIFY_FIELD_ATTRIBUTES	13
+const	PRINTER_NOTIFY_FIELD_PRIORITY	14
+const	PRINTER_NOTIFY_FIELD_DEFAULT_PRIORITY	15
+const	PRINTER_NOTIFY_FIELD_START_TIME	16
+const	PRINTER_NOTIFY_FIELD_UNTIL_TIME	17
+const	PRINTER_NOTIFY_FIELD_STATUS	18
+const	PRINTER_NOTIFY_FIELD_STATUS_STRING	19
+const	PRINTER_NOTIFY_FIELD_CJOBS	20
+const	PRINTER_NOTIFY_FIELD_AVERAGE_PPM	21
+const	PRINTER_NOTIFY_FIELD_TOTAL_PAGES	22
+const	PRINTER_NOTIFY_FIELD_PAGES_PRINTED	23
+const	PRINTER_NOTIFY_FIELD_TOTAL_BYTES	24
+const	PRINTER_NOTIFY_FIELD_BYTES_PRINTED	25
+const	PRINTER_NOTIFY_FIELD_OBJECT_GUID	26
+const	PRINTER_NOTIFY_FIELD_FRIENDLY_NAME	27
+const	PRINTER_NOTIFY_FIELD_BRANCH_OFFICE_PRINTING	28
+const	JOB_NOTIFY_FIELD_PRINTER_NAME	0
+const	JOB_NOTIFY_FIELD_MACHINE_NAME	1
+const	JOB_NOTIFY_FIELD_PORT_NAME	2
+const	JOB_NOTIFY_FIELD_USER_NAME	3
+const	JOB_NOTIFY_FIELD_NOTIFY_NAME	4
+const	JOB_NOTIFY_FIELD_DATATYPE	5
+const	JOB_NOTIFY_FIELD_PRINT_PROCESSOR	6
+const	JOB_NOTIFY_FIELD_PARAMETERS	7
+const	JOB_NOTIFY_FIELD_DRIVER_NAME	8
+const	JOB_NOTIFY_FIELD_DEVMODE	9
+const	JOB_NOTIFY_FIELD_STATUS	10
+const	JOB_NOTIFY_FIELD_STATUS_STRING	11
+const	JOB_NOTIFY_FIELD_SECURITY_DESCRIPTOR	12
+const	JOB_NOTIFY_FIELD_DOCUMENT	13
+const	JOB_NOTIFY_FIELD_PRIORITY	14
+const	JOB_NOTIFY_FIELD_POSITION	15
+const	JOB_NOTIFY_FIELD_SUBMITTED	16
+const	JOB_NOTIFY_FIELD_START_TIME	17
+const	JOB_NOTIFY_FIELD_UNTIL_TIME	18
+const	JOB_NOTIFY_FIELD_TIME	19
+const	JOB_NOTIFY_FIELD_TOTAL_PAGES	20
+const	JOB_NOTIFY_FIELD_PAGES_PRINTED	21
+const	JOB_NOTIFY_FIELD_TOTAL_BYTES	22
+const	JOB_NOTIFY_FIELD_BYTES_PRINTED	23
+const	JOB_NOTIFY_FIELD_REMOTE_JOB_ID	24
+const	SERVER_NOTIFY_FIELD_PRINT_DRIVER_ISOLATION_GROUP	0
+const	PRINTER_NOTIFY_CATEGORY_ALL	4096
+const	PRINTER_NOTIFY_CATEGORY_3D	8192
+const	PRINTER_NOTIFY_OPTIONS_REFRESH	1
+const	PRINTER_NOTIFY_INFO_DISCARDED	1
+const	BIDI_ACCESS_ADMINISTRATOR	1
+const	BIDI_ACCESS_USER	2
+const	ERROR_BIDI_STATUS_OK	0
+const	ERROR_BIDI_NOT_SUPPORTED	50
+const	ERROR_BIDI_ERROR_BASE	13000
+const	ERROR_BIDI_STATUS_WARNING	13001
+const	ERROR_BIDI_SCHEMA_READ_ONLY	13002
+const	ERROR_BIDI_SERVER_OFFLINE	13003
+const	ERROR_BIDI_DEVICE_OFFLINE	13004
+const	ERROR_BIDI_SCHEMA_NOT_SUPPORTED	13005
+const	ERROR_BIDI_SET_DIFFERENT_TYPE	13006
+const	ERROR_BIDI_SET_MULTIPLE_SCHEMAPATH	13007
+const	ERROR_BIDI_SET_INVALID_SCHEMAPATH	13008
+const	ERROR_BIDI_SET_UNKNOWN_FAILURE	13009
+const	ERROR_BIDI_SCHEMA_WRITE_ONLY	13010
+const	ERROR_BIDI_GET_REQUIRES_ARGUMENT	13011
+const	ERROR_BIDI_GET_ARGUMENT_NOT_SUPPORTED	13012
+const	ERROR_BIDI_GET_MISSING_ARGUMENT	13013
+const	ERROR_BIDI_DEVICE_CONFIG_UNCHANGED	13014
+const	ERROR_BIDI_NO_LOCALIZED_RESOURCES	13015
+const	ERROR_BIDI_NO_BIDI_SCHEMA_EXTENSIONS	13016
+const	ERROR_BIDI_UNSUPPORTED_CLIENT_LANGUAGE	13017
+const	ERROR_BIDI_UNSUPPORTED_RESOURCE_FORMAT	13018
+const	PRINTER_CHANGE_ADD_PRINTER	1
+const	PRINTER_CHANGE_SET_PRINTER	2
+const	PRINTER_CHANGE_DELETE_PRINTER	4
+const	PRINTER_CHANGE_FAILED_CONNECTION_PRINTER	8
+const	PRINTER_CHANGE_PRINTER	255
+const	PRINTER_CHANGE_ADD_JOB	256
+const	PRINTER_CHANGE_SET_JOB	512
+const	PRINTER_CHANGE_DELETE_JOB	1024
+const	PRINTER_CHANGE_WRITE_JOB	2048
+const	PRINTER_CHANGE_JOB	65280
+const	PRINTER_CHANGE_ADD_FORM	65536
+const	PRINTER_CHANGE_SET_FORM	131072
+const	PRINTER_CHANGE_DELETE_FORM	262144
+const	PRINTER_CHANGE_FORM	458752
+const	PRINTER_CHANGE_ADD_PORT	1048576
+const	PRINTER_CHANGE_CONFIGURE_PORT	2097152
+const	PRINTER_CHANGE_DELETE_PORT	4194304
+const	PRINTER_CHANGE_PORT	7340032
+const	PRINTER_CHANGE_ADD_PRINT_PROCESSOR	16777216
+const	PRINTER_CHANGE_DELETE_PRINT_PROCESSOR	67108864
+const	PRINTER_CHANGE_PRINT_PROCESSOR	117440512
+const	PRINTER_CHANGE_SERVER	134217728
+const	PRINTER_CHANGE_ADD_PRINTER_DRIVER	268435456
+const	PRINTER_CHANGE_SET_PRINTER_DRIVER	536870912
+const	PRINTER_CHANGE_DELETE_PRINTER_DRIVER	1073741824
+const	PRINTER_CHANGE_PRINTER_DRIVER	1879048192
+const	PRINTER_CHANGE_TIMEOUT	2147483648
+const	PRINTER_CHANGE_ALL	2138570751
+const	PRINTER_ERROR_INFORMATION	2147483648
+const	PRINTER_ERROR_WARNING	1073741824
+const	PRINTER_ERROR_SEVERE	536870912
+const	PRINTER_ERROR_OUTOFPAPER	1
+const	PRINTER_ERROR_JAM	2
+const	PRINTER_ERROR_OUTOFTONER	4
+const	SPLREG_PRINT_DRIVER_ISOLATION_GROUPS_SEPARATOR	92
+const	SERVER_ACCESS_ADMINISTER	1
+const	SERVER_ACCESS_ENUMERATE	2
+const	PRINTER_ACCESS_ADMINISTER	4
+const	PRINTER_ACCESS_USE	8
+const	JOB_ACCESS_ADMINISTER	16
+const	JOB_ACCESS_READ	32
+const	PRINTER_ACCESS_MANAGE_LIMITED	64
+const	SERVER_ALL_ACCESS	983043
+const	SERVER_READ	131074
+const	SERVER_WRITE	131075
+const	SERVER_EXECUTE	131074
+const	PRINTER_ALL_ACCESS	983052
+const	PRINTER_READ	131080
+const	PRINTER_WRITE	131080
+const	PRINTER_EXECUTE	131080
+const	JOB_ALL_ACCESS	983088
+const	JOB_READ	131104
+const	JOB_WRITE	131088
+const	JOB_EXECUTE	131088
+const	PRINTER_CONNECTION_MISMATCH	32
+const	PRINTER_CONNECTION_NO_UI	64
+const	IPDFP_COPY_ALL_FILES	1
+const	UPDP_SILENT_UPLOAD	1
+const	UPDP_UPLOAD_ALWAYS	2
+const	UPDP_CHECK_DRIVERSTORE	4
+const	BIDI_NULL	0
+const	BIDI_INT	1
+const	BIDI_FLOAT	2
+const	BIDI_BOOL	3
+const	BIDI_STRING	4
+const	BIDI_TEXT	5
+const	BIDI_ENUM	6
+const	BIDI_BLOB	7
+const	PRINTER_OPTION_NO_CACHE	1
+const	PRINTER_OPTION_CACHE	2
+const	PRINTER_OPTION_CLIENT_CHANGE	4
+const	PRINTER_OPTION_NO_CLIENT_DATA	8
+const	kPropertyTypeString	1
+const	kPropertyTypeInt32	2
+const	kPropertyTypeInt64	3
+const	kPropertyTypeByte	4
+const	kPropertyTypeTime	5
+const	kPropertyTypeDevMode	6
+const	kPropertyTypeSD	7
+const	kPropertyTypeNotificationReply	8
+const	kPropertyTypeNotificationOptions	9
+const	kPropertyTypeBuffer	10
+const	kAddingDocumentSequence	0
+const	kDocumentSequenceAdded	1
+const	kAddingFixedDocument	2
+const	kFixedDocumentAdded	3
+const	kAddingFixedPage	4
+const	kFixedPageAdded	5
+const	kResourceAdded	6
+const	kFontAdded	7
+const	kImageAdded	8
+const	kXpsDocumentCommitted	9
+const	kJobProduction	1
+const	kJobConsumption	2
+const	PRINT_EXECUTION_CONTEXT_APPLICATION	0
+const	PRINT_EXECUTION_CONTEXT_SPOOLER_SERVICE	1
+const	PRINT_EXECUTION_CONTEXT_SPOOLER_ISOLATION_HOST	2
+const	PRINT_EXECUTION_CONTEXT_FILTER_PIPELINE	3
+const	PRINT_EXECUTION_CONTEXT_WOW64	4

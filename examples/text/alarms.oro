@@ -1,0 +1,125 @@
+// alarms: WHEN TO TELL SOMEBODY ABOUT AN ORDER, AS A PERSON WROTE IT DOWN.
+//
+//   fields days, amount, country;
+//   late = ((days > 30)) or (days > 7 and amount > 1000);
+//   far = not (country == "FR" or country == "BE");
+//
+// A sheet that is right is written back plainly, a condition a line, with the parentheses that `or`, `and` and `not` need and no other. Of one that is
+// wrong, ALL that is wrong is said in one go, so that its writer mends it once: what is no sheet by its grammar, and the names nobody has given.
+//
+//   line 2, column 15: expected a value, found `or amount > 1000;`
+//   line 3, column 8: nothing above has the name `dayz`
+//
+// The grammar says where to go on after a fault: a condition that is wrong ends before its `;` or the `)` around it, and anything else after the next `;`.
+use grammar
+use io
+
+sheet = grammar.peg {
+    skip <- [ \t\r\n]*
+    rule file <- fields condition*
+    rule fields "the fields" <- "fields" field ("," field)* ";"
+    rule condition "a condition" <- given "=" test ";"
+    operators test "a test" <- compared / name / "(" test ")" {
+        left either "or"
+        left both "and"
+        prefix other "not"
+    }
+    rule compared <- name by (number / text)
+    token by "a comparison" <- "==" / "!=" / "<=" / ">=" / "<" / ">"
+    token name "a name" <- !((("or" / "and" / "not" / "fields") ![a-z_])) [a-z_]+
+    token given "a name" <- !((("or" / "and" / "not" / "fields") ![a-z_])) [a-z_]+
+    token field "a name" <- [a-z_]+
+    token number "a value" <- "-"? [0-9]+
+    token text "a value" <- '"' [^"\n]* '"'
+    // what is passed over after a fault
+    token rest <- (text / [^;])* ";"?
+    token bad <- (text / within / [^;)])*
+    token within <- "(" (text / within / [^;)])* ")"
+}
+// the rules by their numbers, from 2 as they are written
+fields = 3
+condition = 4
+test = 5
+name = 11
+given = 12
+field = 13
+number = 14
+text = 15
+rest = 16
+bad = 17
+going_on = array { (test, bad), (condition, rest), (fields, rest) }
+
+sheets = array {
+    "fields days, amount, country;\nlate = ((days > 30)) or (days > 7 and (amount > 1000));\nfar = not (country == \"FR\" or (country == \"BE\"));\nboth = (late and far) and not late;",
+    "fields days, amount, country;\nlate = days > or amount > 1000;\nold = (dayz > 30) and (days 7 or late);\nfar = country = \"DE\";\nold = far or late or (amount == \"1;2\";\nsoon = not late and days < 2",
+    "fields days amount;\nlate is days > 30;\nold = late and days > ;\ndays = 1;"
+}
+
+// the text from a to b
+fn part(src ∈ Array(0..255), a ∈ Nat, b ∈ Nat) (String) where b <= len(src) {
+    if a >= b { "" } else { t = src[a:b]; if utf8_valid(t) { utf8_decode(t) } else { "?" } }
+}
+
+// whether the bytes of two stretches of the text are the same
+fn same?(src, a, b, c, d) {
+    b - a == d - c && (loop i = 0 { i >= b - a || a + i >= len(src) || c + i >= len(src) -> true; src[a + i] != src[c + i] -> false; else -> again(i + 1) })
+}
+
+fn at_place(src ∈ Array(0..255), at ∈ Nat, why ∈ String) (String) where at <= len(src) && len(src) < 2^10 {
+    (line, column) = grammar.spot(src, at)
+    "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why ++ "\n"
+}
+
+// a line for each condition, and nothing between a parenthesis, a `,` or a `;` and what it holds to: spaces are one everywhere but there
+fn laid(out ∈ Array(0..255), n ∈ Nat) (String) where n <= len(out) && n < 2^16 {
+    loop i = 0, s = "", quoted = false {
+        i >= n -> s
+        else -> {
+            c = out[i]
+            after = if i + 1 < n { out[i + 1] } else { 0 }
+            before = if i > 0 { out[i - 1] } else { 0 }
+            tight = c == 32 && !quoted && (after == 44 || after == 59 || after == 41 || before == 40)
+            again(i + 1, if tight { s } else if c == 32 && before == 59 && !quoted { s ++ "\n" } else { s ++ part(out, i, i + 1) }, if c == 34 { !quoted } else { quoted })
+        }
+    }
+}
+
+fn answer(sheet_text ∈ String) (String) {
+    src = utf8_encode(sheet_text)
+    if len(src) >= 2^10 { "a sheet of more than a thousand letters" } else {
+        (nf, at, why, whole, ne, ev) = grammar.faults(sheet, src, going_on)
+        // the names met: a name is wrong where none above, a field's or a condition's own, is the same. What was passed over whole may have given a
+        // name that is not in the tree: after it no name is said to be missing
+        (s, i) = loop k = 0, i = 0, s = "", lost = false invariant 0 <= i {
+            k + 1 >= ne -> (s, i)
+            i < nf && at[i] <= ev[2 * k + 1] -> again(k, i + 1, s ++ at_place(src, at[i], why[i]), lost)
+            else -> {
+                r = ev[2 * k] / 2
+                a = ev[2 * k + 1]
+                b = ev[2 * k + 3]
+                if ev[2 * k] % 2 == 1 || r != name && r != given && r != field { again(k + 1, i, s, lost || r == rest) } else {
+                    known = loop j = 0 {
+                        j >= k -> false
+                        ev[2 * j] == 2 * given || ev[2 * j] == 2 * field -> if same?(src, ev[2 * j + 1], ev[2 * j + 3], a, b) { true } else { again(j + 1) }
+                        else -> again(j + 1)
+                    }
+                    again(k + 1, i, case {
+                        r == name && !known && !lost -> s ++ at_place(src, a, "nothing above has the name `" ++ part(src, a, b) ++ "`")
+                        r != name && known -> s ++ at_place(src, a, "`" ++ part(src, a, b) ++ "` is given above already")
+                        else -> s
+                    }, lost)
+                }
+            }
+        }
+        all = loop i = i, s = s invariant 0 <= i { i >= nf -> s; else -> again(i + 1, s ++ at_place(src, at[i], why[i])) }
+        if all != "" { all } else {
+            (n, plain) = grammar.fewest(sheet, src, test, ne, ev)
+            if n >= 2^20 { "too long" } else {
+                (done, m, out) = grammar.unparse(sheet, src, n, plain, " ")
+                if done == 1 && m < 2^16 { laid(out, m) ++ "\n" } else { "too long" }
+            }
+        }
+    }
+}
+
+export fn main() { loop i = 0 { i >= len(sheets) -> (); else -> { io.print_line(answer(sheets[i])); again(i + 1) } } }

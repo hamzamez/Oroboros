@@ -1,8 +1,36 @@
-fn	RegisterForPrintAsyncNotifications	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall RegisterForPrintAsyncNotifications(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_ IPrintAsyncNotifyCallback *pCallback, _Out_ HANDLE *phNotify)
-fn	UnRegisterForPrintAsyncNotifications	x86=4 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall UnRegisterForPrintAsyncNotifications(_In_ HANDLE)
-fn	CreatePrintAsyncNotifyChannel	x86=24 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	HRESULT __stdcall CreatePrintAsyncNotifyChannel(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_opt_ IPrintAsyncNotifyCallback *pCallback, _Out_ IPrintAsyncNotifyChannel **ppIAsynchNotification)
+fn	RegisterForPrintAsyncNotifications	dll=winspool.drv x86=24	HRESULT __stdcall RegisterForPrintAsyncNotifications(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_ IPrintAsyncNotifyCallback *pCallback, _Out_ HANDLE *phNotify)
+fn	UnRegisterForPrintAsyncNotifications	dll=winspool.drv x86=4	HRESULT __stdcall UnRegisterForPrintAsyncNotifications(_In_ HANDLE)
+fn	CreatePrintAsyncNotifyChannel	dll=winspool.drv x86=24	HRESULT __stdcall CreatePrintAsyncNotifyChannel(_In_opt_ PCWSTR pszName, _In_ PrintAsyncNotificationType *pNotificationType, PrintAsyncNotifyUserFilter eUserFilter, PrintAsyncNotifyConversationStyle eConversationStyle, _In_opt_ IPrintAsyncNotifyCallback *pCallback, _Out_ IPrintAsyncNotifyChannel **ppIAsynchNotification)
 type	PrintAsyncNotifyUserFilter		typedef enum { kPerUser, kAllUsers, } PrintAsyncNotifyUserFilter
 type	PrintAsyncNotifyConversationStyle		typedef enum { kBiDirectional, kUniDirectional } PrintAsyncNotifyConversationStyle
 type	PrintAsyncNotificationType		typedef GUID PrintAsyncNotificationType
 type	IPrintAsyncNotifyCallback		typedef struct IPrintAsyncNotifyCallback IPrintAsyncNotifyCallback
 type	IPrintAsyncNotifyChannel		typedef struct IPrintAsyncNotifyChannel { struct IPrintAsyncNotifyChannelVtbl *lpVtbl; } IPrintAsyncNotifyChannel
+const	kPerUser	0
+const	kAllUsers	1
+const	kBiDirectional	0
+const	kUniDirectional	1
+const	CHANNEL_CLOSED_BY_SERVER	1
+const	CHANNEL_CLOSED_BY_ANOTHER_LISTENER	2
+const	CHANNEL_CLOSED_BY_SAME_LISTENER	3
+const	CHANNEL_RELEASED_BY_LISTENER	4
+const	UNIRECTIONAL_NOTIFICATION_LOST	5
+const	ASYNC_NOTIFICATION_FAILURE	6
+const	NO_LISTENERS	7
+const	CHANNEL_ALREADY_CLOSED	8
+const	CHANNEL_ALREADY_OPENED	9
+const	CHANNEL_WAITING_FOR_CLIENT_NOTIFICATION	10
+const	CHANNEL_NOT_OPENED	11
+const	ASYNC_CALL_ALREADY_PARKED	12
+const	NOT_REGISTERED	13
+const	ALREADY_UNREGISTERED	14
+const	ALREADY_REGISTERED	15
+const	CHANNEL_ACQUIRED	16
+const	ASYNC_CALL_IN_PROGRESS	17
+const	MAX_NOTIFICATION_SIZE_EXCEEDED	18
+const	INTERNAL_NOTIFICATION_QUEUE_IS_FULL	19
+const	INVALID_NOTIFICATION_TYPE	20
+const	MAX_REGISTRATION_COUNT_EXCEEDED	21
+const	MAX_CHANNEL_COUNT_EXCEEDED	22
+const	LOCAL_ONLY_REGISTRATION	23
+const	REMOTE_ONLY_REGISTRATION	24

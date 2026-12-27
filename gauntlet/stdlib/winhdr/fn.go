@@ -183,6 +183,7 @@ func (d *decl) read() {
 	if d.fn.Variadic {
 		out("it takes any number of arguments")
 	}
+	d.kinds()
 	taken := map[string]bool{}
 	said := map[int][]Ann{}   // SAL a person says where the header has none: `lppe _Inout_`
 	instead := map[int]bool{} // and SAL a person says in the header's place
@@ -263,6 +264,41 @@ func (d *decl) read() {
 	for k, i := range tables {
 		if uses[k] == 1 {
 			d.folded[k] = i
+		}
+	}
+}
+
+// kinds puts a kind of its own where the header says HANDLE and a person that a function of its own ends it: `kind P K`, of the answer where P is `-`, and of what P points at where it points at one. K is a name of the module's, or `mod.K`.
+func (d *decl) kinds() {
+	said := d.m.claimsOf(d.mod+"."+d.row.Name, "kind")
+	if len(said) == 0 {
+		return
+	}
+	fn := *d.fn
+	fn.Params, d.fn = slices.Clone(fn.Params), &fn
+	for _, a := range said {
+		p, k, _ := strings.Cut(a, " ")
+		mod, name, far := strings.Cut(k, ".")
+		if !far {
+			mod, name = d.mod, k
+		}
+		d.m.handle(mod, name, name+"__*")
+		at := &fn.Result
+		if p != "-" {
+			i := d.param(p)
+			if i < 0 {
+				out("a claim says what kind %s is of, no parameter of its", p)
+			}
+			at = &fn.Params[i]
+		}
+		is := &Type{K: KName, Name: ofKind + mod + "." + name}
+		switch c := d.m.classOf(at.Type); {
+		case c.K == cHandle:
+			at.Type = is
+		case c.K == cPtr && d.m.classOf(c.To).K == cHandle:
+			at.Type = &Type{K: KPtr, To: is}
+		default:
+			out("a claim says %s is of a kind, and it is no handle", p)
 		}
 	}
 }
@@ -433,6 +469,13 @@ func (d *decl) draft() string {
 			}
 		}
 		d.ensure = append(d.ensure, claim)
+	}
+	for _, a := range d.m.claimsOf(full, "takes") { // and it is what ends the one it is given
+		i := d.param(a)
+		if i < 0 || d.cls[i].K != cHandle || d.dirs[i].Reserved {
+			out("a claim says it takes %s, no handle of its", a)
+		}
+		d.where = append(d.where, d.names[i]+" ↦ _")
 	}
 	d.where = append(d.where, d.m.claimsOf(full, "where")...) // a domain its page states
 	result := "(" + strings.Join(outs, ", ") + ")"

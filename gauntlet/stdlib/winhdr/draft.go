@@ -351,6 +351,10 @@ func (m *Model) classOf(t *Type) class {
 		return class{K: cRec, Mod: mod, Name: name, Tag: t.Name, Const: t.Const}
 	}
 	n := t.Name
+	if k, ok := strings.CutPrefix(n, ofKind); ok {
+		mod, name, _ := strings.Cut(k, ".")
+		return class{K: cHandle, Mod: mod, Name: name, Const: t.Const}
+	}
 	if signed, ok := ptrSized[n]; ok {
 		name := n
 		switch n {
@@ -438,6 +442,9 @@ func (m *Model) classOf(t *Type) class {
 	}
 	return c
 }
+
+// ofKind begins the name of a type a person says is a kind of its own, where the header says HANDLE (decl.kinds).
+const ofKind = "@"
 
 // generic are the names of `void*` that say nothing of what is there.
 var generic = map[string]bool{"PVOID": true, "LPVOID": true, "LPCVOID": true, "PCVOID": true, "PVOID64": true}

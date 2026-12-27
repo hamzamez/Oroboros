@@ -490,6 +490,10 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 			e.refuseArms(vals[0], v)
 		}
 	}
+	var on map[int]bool
+	if len(open) == 1 && e.shaping == 0 && holdsFunction(vals[0]) {
+		vals[0], on = e.across(vals[0], open[0].store, outer, mark, &cols, &res)
+	}
 	v := e.join(vals, mark, &cols, &res)
 	// THE EMPTY JOIN (ADR 0090): where every other edge crashes, what follows is the open arm's, so a value it knows under a π
 	// leaves it through a φ of that one edge, and the decision gives the φ the arm's fact (room's c ≤ ml after its abandon)
@@ -508,6 +512,12 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		st[id] = e.join(vals, mark, &cols, &res)
 		if crashed {
 			st[id] = e.refined(st[id], open[0].ren, &cols, &res)
+		}
+	}
+	for id := 1; id <= e.nloc && len(on) > 0; id++ {
+		if on[id] {
+			st[id] = e.join([]Val{open[0].store[id]}, mark, &cols, &res)
+			e.home[id] = e.cur
 		}
 	}
 	ren := e.ren

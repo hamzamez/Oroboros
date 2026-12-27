@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 427 planted faults, registered so that a memo can key on the active ones.
+// 431 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -71,6 +71,8 @@ func init() {
 		"PlantCasePartsOwed":            &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCaseWithoutItsNegation":   &PlantCaseWithoutItsNegation,
+		"PlantCellEndsWithItsBlock":     &PlantCellEndsWithItsBlock,
+		"PlantCellFrozenWithItsBlock":   &PlantCellFrozenWithItsBlock,
 		"PlantCellInScopeKeepsALoop":    &PlantCellInScopeKeepsALoop,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
 		"PlantCellLentUnclaimed":        &PlantCellLentUnclaimed,
@@ -148,6 +150,7 @@ func init() {
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFrozenMapWritten":         &PlantFrozenMapWritten,
 		"PlantFunctionAtAnySet":         &PlantFunctionAtAnySet,
+		"PlantFunctionLeavesAsItIs":     &PlantFunctionLeavesAsItIs,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantFunctionWhereWritten":     &PlantFunctionWhereWritten,
 		"PlantFunctionsShareNothing":    &PlantFunctionsShareNothing,
@@ -222,6 +225,7 @@ func init() {
 		"PlantLiteralElemsLost":         &PlantLiteralElemsLost,
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
 		"PlantLogicRationalSymbol":      &PlantLogicRationalSymbol,
+		"PlantLoopCellsForgotten":       &PlantLoopCellsForgotten,
 		"PlantLoopNeverRun":             &PlantLoopNeverRun,
 		"PlantLoopPartsShut":            &PlantLoopPartsShut,
 		"PlantLoopSortsUnchecked":       &PlantLoopSortsUnchecked,

@@ -523,9 +523,9 @@ func TestAScopesProductStaged(t *testing.T) {
     case o { 'some(t) -> 7; 'none -> 0 }
 }`, ""},
 		{"a closure out of a scope", `export fn f(n ∈ 0..3) (Int) {
-    g = { var b := array { 0 : _ ∈ 0..3 }; fn(i) { b[i] := n; b } }
-    g[0]
-}`, "out of its scope"},
+    g = { var b := array { 0 : _ ∈ 0..3 }; fn(i) { b[i] := n; b[i] } }
+    g(0)
+}`, ""}, // its cell goes with it (ADR 0307)
 		{"the same buffer twice", "export fn f(n ∈ 0..100) (Int) {\n    (p, q) = {\n        var b := array { 0 : _ ∈ 0..3 }\n" +
 			"        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n; again(i + 1) } }\n    }\n    p[0] + q[0]\n}", ""},
 		// b[i] := i makes b[3] = 3 < 6, which the old layer proved by its per-index content facts and the compiler that ships

@@ -1246,22 +1246,28 @@ func (e *ev) whole(l int) {
 	e.slotOK[l] = ok
 }
 
-// scoped evaluates a scope: at its end its places are gone, and a buffer in its value is the table it holds.
+// scoped evaluates a scope: at its end its places are gone but those a function of its value reaches (outlive), and a buffer in its value is the table it holds.
 func (e *ev) scoped(f func() Val) Val {
 	first := e.nloc + 1
 	v := f()
 	if e.cur.closed {
 		return absent{}
 	}
-	v = e.leave(v, first)
+	on := e.outlive(v, first)
+	v = e.leave(v, first, on)
 	for id := first; id <= e.nloc; id++ {
-		delete(e.store, id)
+		if !on[id] {
+			delete(e.store, id)
+		}
 	}
 	return v
 }
 
-// leave is a value as it leaves a scope: a live buffer in it frozen.
-func (e *ev) leave(v Val, first int) Val {
+// leave is a value as it leaves a scope: a live buffer in it frozen, but where its place goes on.
+func (e *ev) leave(v Val, first int, on map[int]bool) Val {
+	if e.holdsStorage(v, on) {
+		return v // a buffer still, its place going on
+	}
 	switch v := v.(type) {
 	case tab:
 		return e.freeze(v)
@@ -1273,13 +1279,13 @@ func (e *ev) leave(v Val, first int) Val {
 	case tup:
 		vs := make([]Val, len(v.vs))
 		for i, x := range v.vs {
-			vs[i] = e.leave(x, first)
+			vs[i] = e.leave(x, first, on)
 		}
 		return v.with(vs)
 	case rec:
 		vs := make([]Val, len(v.vs))
 		for i, x := range v.vs {
-			vs[i] = e.leave(x, first)
+			vs[i] = e.leave(x, first, on)
 		}
 		return rec{v.labels, vs}
 	case place:

@@ -237,7 +237,16 @@ func (e *ev) textLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 				st[id] = v
 			}
 		}
-		e.store, e.nloc = st, outer
+		on := e.reachedPast(o, outer)
+		if len(on) > 0 && len(xs) == 0 {
+			return fail()
+		}
+		if e.store = st; len(on) == 0 {
+			e.nloc = outer
+		}
+		for id := range on {
+			e.store[id] = o.store[id]
+		}
 		if len(xs) == 1 {
 			e.ranLoop(t.node)
 			return o.val, true

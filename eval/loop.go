@@ -479,6 +479,10 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 			return all(g)
 		}
 	}
+	if isFunction(assumed) && isFunction(got) {
+		e.refuse("a variable of this loop is a function, and another after a round: which one is not known before the program runs, and a function is no value of the run " +
+			"(closures-direction.md). Call it in the round, and carry what it answers")
+	}
 	e.refuse("a loop's state is %s and then %s", e.kindSaid(assumed), e.kindSaid(got))
 	return nil
 }
@@ -667,10 +671,23 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 				next[id] = v
 			}
 		}
-		e.nloc = start.nloc
+		on := e.reachedPast(o, outer)
+		if len(on) > 0 && cont {
+			return fail() // a variable that is a function over a place of the round before
+		}
+		if len(on) == 0 {
+			e.nloc = start.nloc
+		}
 		if !cont {
 			if !static(o.val) {
 				return fail()
+			}
+			for id := range on {
+				if !static(o.store[id]) {
+					return fail()
+				}
+				next[id] = o.store[id]
+				e.store[id] = next[id]
 			}
 			for id := 1; id <= outer; id++ {
 				if v, ok := next[id]; ok {

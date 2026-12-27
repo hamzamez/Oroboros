@@ -9,12 +9,25 @@
 # memory: more memory than there is.
 # chrome: Chrome is not yet, or no longer, what the standard says; another browser may be.
 # wall: the compiler cannot say it: a call that throws and writes a table, and answers nothing.
+CharacterData.after	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).after(new Text("a")) })()	HierarchyRequestError
+CharacterData.after_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).after("a") })()	HierarchyRequestError
+CharacterData.before	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).before(new Text("a")) })()	HierarchyRequestError
+CharacterData.before_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).before("a") })()	HierarchyRequestError
+CharacterData.replaceWith	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).replaceWith(new Text("a")) })()	HierarchyRequestError
+CharacterData.replaceWith_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.insertBefore(d.createComment("a"), d.documentElement).replaceWith("a") })()	HierarchyRequestError
 DocumentFragment.append	tree	document.createDocumentFragment().append(...[document.createElement("tr"), window.document])	HierarchyRequestError
 DocumentFragment.prepend	tree	(new DocumentFragment()).prepend(...[document.createAttribute("a")])	HierarchyRequestError
 DocumentFragment.replaceChildren	tree	document.createDocumentFragment().replaceChildren(...[document])	HierarchyRequestError
+DocumentType.after	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.doctype.after(new Text("a")) })()	HierarchyRequestError
+DocumentType.after_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.doctype.after("a") })()	HierarchyRequestError
+DocumentType.before_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.doctype.before("a") })()	HierarchyRequestError
+DocumentType.replaceWith	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.doctype.replaceWith(new Text("a")) })()	HierarchyRequestError
+DocumentType.replaceWith_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.doctype.replaceWith("a") })()	HierarchyRequestError
 Element.after	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.after(d.createElement("p")) })()	HierarchyRequestError
+Element.after_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.after("a") })()	HierarchyRequestError
 Element.append	tree	document.body.append(document.createElement("div").attachShadow({mode: "open"}), document)	HierarchyRequestError
 Element.before	tree	document.documentElement.before(document.createElement("p"))	HierarchyRequestError
+Element.before_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.before("a") })()	HierarchyRequestError
 Element.insertAdjacentElement	tree	document.documentElement.insertAdjacentElement("afterend", document.createElement("p"))	HierarchyRequestError
 Element.prepend	tree	document.createElement("font").prepend(...[document])	HierarchyRequestError
 Element.replaceChildren	tree	((new AudioContext()).createMediaElementSource(document.createElement("audio")).mediaElement).replaceChildren(...[Document.parseHTML("a").createAttributeNS("http://a.test/", "a"), document.createElementNS("http://www.w3.org/2000/svg", "feDiffuseLighting")])	HierarchyRequestError

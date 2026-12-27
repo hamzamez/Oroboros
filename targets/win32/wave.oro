@@ -46,7 +46,7 @@ module windows/wave {
     fn waveOutPrepareHeader(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutPrepareHeader stdcall lib "winmm" }
     fn waveOutWrite(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutWrite stdcall lib "winmm" }
     fn waveOutUnprepareHeader(hwo ∈ mmeapi.HWAVEOUT, pwh ∈ Queued, cbwh ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) ensure pwh' ↦ _ { host expr call waveOutUnprepareHeader stdcall lib "winmm" }
-    fn header(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T) (p ∈ Option(ptr)) { host expr call HeapAlloc stdcall lib "kernel32" niche NULL }
+    fn header(h ∈ heapapi.HEAP, f ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T) (p ∈ Option(ptr)) { host expr call HeapAlloc stdcall lib "kernel32" niche NULL }
     fn filled(p ∈ ptr, e ∈ WAVEHDR) () { host stmt call RtlMoveMemory(p, &e, size(e)) stdcall lib "kernel32" }
     fn prepared(p ∈ ptr, w ∈ mmeapi.HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Queued) ensure k ↦ sound && sound' == sound {
         host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr }>, ${p}, i32 0, i32 3\nstore ${w}, ptr %u${#}\n%d${#} = getelementptr inbounds i8, ${sound}, i64 8\nstore ptr %d${#}, ${p}\n${k} = getelementptr inbounds i8, ${p}, i32 0"
@@ -54,5 +54,5 @@ module windows/wave {
     fn device(k ∈ Queued) (w ∈ mmeapi.HWAVEOUT) pure ensure k' ↦ _ { host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr }>, ${k}, i32 0, i32 3\n${w} = load ptr, ptr %u${#}" }
     fn flags(k ∈ Queued) (r ∈ minwindef.DWORD) ensure k' ↦ _ { host expr "%u${#} = getelementptr inbounds <{ ptr, i32, i32, ptr, i32 }>, ${k}, i32 0, i32 4\n%v${#} = load volatile i32, ptr %u${#}\n${r} = zext i32 %v${#} to i64" }
     fn size() (minwindef.UINT) pure { host expr "ptrtoint ptr getelementptr (<{ ptr, i32, i32, ptr, i32, i32, ptr, ptr }>, ptr null, i32 1) to i64" }
-    fn unprepared(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, k ∈ Queued) (r ∈ minwindef.BOOL) where k ↦ _ { host expr call HeapFree stdcall lib "kernel32" }
+    fn unprepared(h ∈ heapapi.HEAP, f ∈ minwindef.DWORD, k ∈ Queued) (r ∈ minwindef.BOOL) where k ↦ _ { host expr call HeapFree stdcall lib "kernel32" }
 }

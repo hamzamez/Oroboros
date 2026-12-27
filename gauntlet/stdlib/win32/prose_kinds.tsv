@@ -794,15 +794,11 @@ shlwapi.SHRegQueryInfoUSKeyA	lent	hUSKey	its page: an open key, by rule E
 shlwapi.SHRegQueryUSValueA	lent	hUSKey	its page: an open key, by rule E
 shlwapi.SHRegWriteUSValueA	lent	hUSKey	its page: an open key, by rule E
 shobjidl_core.HTHEME	handle		the header: a HANDLE by another name; its page: closes OpenThemeData's
-synchapi.SignalObjectAndWait	kind	hObjectToWaitOn winnt.WAITABLE	its page: any object that can be waited for, change notifications among them
-synchapi.WaitForSingleObjectEx	kind	hHandle winnt.WAITABLE	its page: any object that can be waited for, change notifications among them
 tdh.TDH_HANDLE	handle		the header: a HANDLE by another name; its page: frees TdhOpenDecodingHandle's
 tdh.TdhCloseDecodingHandle	takes	Handle	its page: frees TdhOpenDecodingHandle's
 tdh.TdhOpenDecodingHandle	gives	Handle	its page: freed by TdhCloseDecodingHandle
 tdh.TdhOpenDecodingHandle	good	r == 0	0 is success, by its page
 tdh.TdhOpenDecodingHandle	kind	Handle TDH_HANDLE	its page: freed by TdhCloseDecodingHandle
-threadpoolapiset.SetThreadpoolWait	kind	h winnt.WAITABLE	its page: a handle to wait for
-threadpoolapiset.SetThreadpoolWaitEx	kind	h winnt.WAITABLE	its page: a handle to wait for
 threadpoollegacyapiset.ChangeTimerQueueTimer	kind	Timer QUEUETIMER	its page: CreateTimerQueueTimer's
 threadpoollegacyapiset.ChangeTimerQueueTimer	kind	TimerQueue TIMERQUEUE	its page: CreateTimerQueue's
 threadpoollegacyapiset.ChangeTimerQueueTimer	lent	Timer	its page: CreateTimerQueueTimer's, by rule E

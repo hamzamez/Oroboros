@@ -227,7 +227,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"wingdi", "ExtTextOutA", "options / 8192 % 2 == 0", "pub fn", "wingdi.ExtTextOutA where", "", ""},                                                  // pairs, of which SAL counts half
 		{"consoleapi3", "GetConsoleAliasesW", "len(AliasBuffer) <= 2^32-1", "2 * AliasBufferLength <= len(AliasBuffer)", "consoleapi3.GetConsoleAliasesW is", "", ""},
 		{"icmpapi", "IcmpSendEcho_RequestOptions", "&RequestOptions", gone, "ipexport.IP_OPTION_INFORMATION", "", ""}, // an address where nothing lies is NULL, and the record holds none
-		{"wtsapi32", "WTSEnumerateProcessesA", "hServer ∈ Option(winnt.HANDLE)", "hServer ∈ winnt.HANDLE", "wtsapi32.WTSEnumerateProcessesA sal", "", ""},
+		{"wtsapi32", "WTSEnumerateProcessesA", "hServer ∈ Option(WTSSERVER)", "hServer ∈ WTSSERVER", "wtsapi32.WTSEnumerateProcessesA sal", "", ""},
 		{"wtsapi32", "WTSEnumerateProcessesExA", "left out, Windows answers half of each name", "an address answered through a pointer", "wtsapi32.WTSEnumerateProcessesExA left", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}

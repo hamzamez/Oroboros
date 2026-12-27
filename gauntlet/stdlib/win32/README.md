@@ -23,6 +23,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a type's name, `DWORD`, `HANDLE` | a set of that name, once, in the module of the header that defines it: `minwindef.DWORD` |
 | an enum | `-2^31..2^31-1`, and its members constants |
 | a pointer to a struct nobody defines, a `void*` typedef named as a handle | a host set, a handle |
+| a `HANDLE` that another function than `CloseHandle` ends | a host set of its own, by `prose_kinds.tsv` |
 | `_In_` an integer, a handle | a parameter; `_In_opt_` a handle, `Option(HANDLE)` |
 | `_In_z_`, `LPCSTR` | `String where nulfree(s)` |
 | `LPCWSTR`, `LPCOLESTR`, a text in UTF-16 | its bytes, the lower of each unit first, `s ∈ Array(0..255)`, an even number of them, the last two 0. `stringapiset.wide(t)` is a program's text so, and the declaration's `where` follows from it |
@@ -115,7 +116,35 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 - **G**, one of the kinds [CloseHandle](https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-closehandle)'s page lists: an access token, a communications device, a console's input or screen buffer, an event, a file, a file mapping, an I/O completion port, a job, a mailslot, a memory resource notification, a mutex, a pipe, a process, a semaphore, a thread, a transaction, a waitable timer. What makes or opens one of them gives it.
 
 Neither is said of a function that answers what is not the caller's (`GetStdHandle`, `GetCurrentProcess`), or answers it in some cases only: `CreateIoCompletionPort` answers the port it is given, and `DuplicateHandle`'s duplicate is the target process's. Each has a form by hand for the case that does, `CreateIoCompletionPort_null` and `DuplicateHandle_own`.
-Not settled, and saying nothing: transaction and resource managers and enlistments, `MsiBeginTransaction`'s event, `GetNotifyEventHandle`, `FindExecutableImage` and its like, whose pages do not say. What another function ends (`HeapDestroy`, `WSACloseEvent`, `ReleaseActCtx`) is still a `HANDLE`, and to be a kind of its own.
+Not settled, and saying nothing: transaction and resource managers and enlistments, `MsiBeginTransaction`'s event, `GetNotifyEventHandle`, `FindExecutableImage` and its like, whose pages do not say.
+
+## What another function ends
+
+The header says `HANDLE` of an event log, a heap and a file alike, and `CloseHandle` ends the file alone. So what another function ends is a kind of its own, 114 of them in `prose_kinds.tsv`: `winbase.EVENTLOG` is what `OpenEventLogA` gives, what the functions of a log are lent, and what `CloseEventLog` takes. A program that gives it to `CloseHandle`, or to another kind's end, is refused by the kind; one that forgets the end is refused as a file left open is.
+
+| a row | |
+|---|---|
+| `F kind P K` | `P`, or `-` the answer, or what `P` points at, is of the kind `K` of this module, or `mod.K` |
+| `mod.K sub S` | `K` is one of `S`, a set several kinds are in: a function that takes any of them takes `S`, and each kind keeps its own end |
+| `mod.T handle` | the header has a name for it, `typedef HANDLE HTHEME`: the name is the kind's |
+| `F takes P` | `F` ends the one it is given, `where P ↦ _` |
+| `F is P _Reserved_` | its page says that `P` is always NULL |
+
+`gives`, `lent` and `good` are as above. Rule beside the pages:
+
+- **E**, until its end. A page that names the function that ends a handle says how long the handle is good, until then. So a function its library has for such a handle is lent it for the call. The row names whose handle the function's page says it takes. It is a judgement, not a sentence of the page's: a library inside the process may keep what it is given, and the row is not written where its page says so.
+
+**What can be waited for** is `winnt.WAITABLE`: a `HANDLE` is one, and so are a change notification, a socket's event and `BCryptRegisterConfigChangeNotify`'s, whose pages say that they are signalled. `WaitForSingleObject_any` and the `_any` forms of `waits.oro` take a `WAITABLE`, and `CloseHandle` still takes a `HANDLE`, which none of the three is. They are forms beside the plain ones for one reason: a `HANDLE` read out of a record Windows wrote, a process of `ShellExecuteExA`'s, is refused by the compiler where a set above `HANDLE` is asked (`kindHeld` in `ir/sorts.go`), and is taken where `HANDLE` is. The same way `winsock2.EVENT`, `http.HTTPQUEUE` and `cfapi.CFFILE` have a `HANDLE` in them, by an axiom a person wrote above the line, and `wdsclientapi.WDSHANDLE` is four kinds with one end.
+
+A thing with no end of its own says nothing: `GetProcessHeap` answers a `HEAP` and gives none, so `HeapDestroy` of it is refused, which its page forbids; `GetWindowTheme` answers what `OpenThemeData` gave. `DeferWindowPos` takes one `HDWP` and gives another. 23 kinds have an end here and no maker, which is left out, most often since it is given a function that Windows keeps (`CreateTimerQueueTimer`, `RegisterWaitForSingleObject`, `TcRegisterClient`, the `…Subscribe…0` of fwpmu).
+
+What a row cannot say:
+- **A second count of one thing.** `AddRefActCtx` gives a right to one more `ReleaseActCtx` of the same handle, so it says nothing, and a context given to it cannot be given up.
+- **An order between two kinds.** A list of the filtering platform's ends before its engine does, a stream of `peerdist` before its instance: `ensure k ↦ h` says so of what an answer holds, and under a condition, `(r == 0 ⇒ k ↦ h)`, it refused the right order too where it was tried. So neither is said, and the wrong order is accepted.
+- **What a thread is left in.** `ActivateActCtx` puts a context on the thread's stack until `DeactivateActCtx`, which is told a number and not the context: a context released between the two is accepted.
+
+Not settled, and still a `HANDLE` that says nothing, so a handle that is now of a kind cannot be given to it: `CancelTimerQueueTimer`, `HttpQueryRequestProperty`, `MprConfigServerRefresh`, `ReadUrlCacheEntryStreamEx`, `WdsCliGetImageType`, `WdsCliGetImageParameter`, `WdsTransportClientCancelSessionEx`, `FaxAbort`, `FaxInitializeEventQueue`, `FaxAccessCheck`, the functions of `winineti`, `winppi` and `winsplp`, `RouterLog…` (they have no page); `NPOpenEnum`, whose end is in two DLLs and not here; a fax port (`FaxOpenPort` has none); `DsBind…`, whose end takes the handle through a pointer and is not here; the routing table manager's (`rtmv2`), not read;
+`SCardAccessStartedEvent`, whose end is told no handle; `PifMgr_CloseProperties`, which answers the handle where it fails; `DestroyPhysicalMonitor`, whose monitors come in a table; `CfDehydratePlaceholder`; the router's interfaces and transports, which nothing ends; `WSACancelAsyncRequest`; a remote machine's `HMACHINE` (`CM_Connect_MachineA`), 80 functions not read one by one, which Microsoft no longer supports.
 
 ## Writing
 
@@ -140,6 +169,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWhatIsLentMayBeTakenAway` (`win32lends_windows_test.go`): twelve functions, the page they were given made inaccessible once they answer, and what they left used. It refutes, and proves nothing.
 - `TestWhatFreesTakesNoTable` (`win32five_test.go`): a function whose name says it frees takes no text or table of the program's, which was made on another heap or on none.
 - `TestADraftTakesNoPrivateSet`: a record written by hand for its addresses is given to no drafted function.
+- `TestEveryKindGivenHasItsEnd` (`win32kinds_test.go`): what is given of a kind of `prose_kinds.tsv`'s another declaration takes, and none of these kinds is a `HANDLE`. `TestEachHandleHasItsOwnEnd` (`cmd/gen/kindsended_test.go`): programs that end one, forget it, and give it to the wrong end.
 - `TestAHandlesFailureIsReadByAPerson` (`win32nine_test.go`): each drafted function that answers a handle has a row that says what it answers where it fails, and says that; the nine that said NULL for -1 are planted, and without its row each is no declaration.
 - `TestAHandDeclarationSaysWhatNoHandleIs` (`win32ten_test.go`): each hand declaration that answers a handle says what it answers where it fails, or is one of the seven listed there that do not, each with its reason; one more fails, and one mended and still listed.
 - `TestATextsLengthIsNotSaidApart` (`win32eleven_test.go`): a number right after a text is that text's own length, or a condition holds it, or it is listed there with what it is; two that were neither are planted.

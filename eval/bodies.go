@@ -41,6 +41,7 @@ type body struct {
 	said       []string   // of each parameter, the set its header says
 	free       bool       // what it is given has no kind, and it has what it asks
 	sets       []string   // what it answers, decided
+	found      []string   // what it answers, of all it is given, before any pass
 	shapes     []string   // of each parameter whose kind nothing in it says, that it is a table
 	done       string     // what it was completed under
 	f          *ir.Func   // as completed
@@ -663,6 +664,8 @@ func (e *ev) knows(v ir.V, o *ev, w ir.V) {
 }
 
 // bodyOf stages f at values as. What its header says of its answer it owes itself, of whatever it is given, and each call of it has that; where the definition stands under its header (whole), its claims are proven there.
+//
+// PlantTablesSetUnsaid tells a body nothing of the set its header says a table is in (TestABodyKnowsItsTablesSet).
 func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body) {
 	b = &body{def: f.def, name: p.bodyName(f.def)}
 	e := p.ev(nil)
@@ -695,7 +698,11 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			e.knows(v, o, d.v)
 			return dyn{v}
 		})
-		if d, ok := in[i].(dyn); ok && i < len(f.lam.Params) {
+		d, ok := in[i].(dyn)
+		if t, is := in[i].(tab); is && len(t.cols) == 1 && !PlantTablesSetUnsaid { // a table of numbers is its one column, and its header's set is said of it as a number's is
+			d, ok = t.cols[0].(dyn)
+		}
+		if ok && i < len(f.lam.Params) {
 			e.nameBound(d.v, f.lam.Params[i])
 			if sig != nil && len(sig.Params) == len(as) { // owed at each call, and so known here (header)
 				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
@@ -1071,6 +1078,11 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 					x = ir.Within(x, b.said[j])
 				}
 				y, grew := ir.JoinSets(p.Target, t.given[j], x, t.grew)
+				if j < len(b.said) && !PlantTablesSetUnsaid { // each is inside it, and so is their join, widened or not
+					if y = ir.Within(y, b.said[j]); y == t.given[j] {
+						grew = false
+					}
+				}
 				t.given[j], anew = y, anew || grew
 				if lens[j] != "" {
 					y, grew = ir.JoinSets(p.Target, t.lens[j], lens[j], t.grew)
@@ -1114,7 +1126,7 @@ func (p *Program) hullsOf(callers []*body, byName map[string]*body, calls func(*
 				p.closing.say(g.e.b, v, s.given[j])
 			}
 		}
-		g.lens, g.long = s.lens, s.long
+		g.lens, g.long, g.found = s.lens, s.long, slices.Clone(s.answers)
 		for _, t := range [][]string{g.lens, g.long} {
 			for j := range t {
 				if t[j] == ir.Unmade("int") {
@@ -1206,6 +1218,12 @@ func (p *Program) decided(open map[*body]error) {
 			if err != nil {
 				return err
 			}
+			// A TABLE ANSWERED IS HELD AS ITS SET IS, as one given is, or a file's bytes come as a table of integers to who takes bytes
+			for j, t := range f.Results {
+				if ir.KindOf(t) == "array int" && j < len(b.found) && len(strings.Fields(b.found[j])) == 4 && !PlantAnswerHeldAsItsKind {
+					f.Results[j] = b.found[j]
+				}
+			}
 			f.Unsaid = true // what does not follow is asked again with the body at its calls, and told there
 			ir.KnowLens(p.Target, f, b.lens, c.long)
 			ir.Relate(f, c.related)
@@ -1250,3 +1268,8 @@ func (p *Program) decided(open map[*body]error) {
 		b.done = under
 	}
 }
+
+var PlantTablesSetUnsaid bool
+
+// PlantAnswerHeldAsItsKind holds a table a body answers as a table of integers, whatever set they are found in (TestABodysBytesAreBytes).
+var PlantAnswerHeldAsItsKind bool

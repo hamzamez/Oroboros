@@ -1,0 +1,25 @@
+// MANY MESSAGES BETWEEN TWO: main asks a process n times, each question made of the answer before, and prints the last answer.
+// The one asked keeps how many it has answered, modulo 1000, so an answer is a function of its state and of what it is asked.
+use arg
+use int
+use io
+
+set ToServer = 'ask(0..2^31-2, Address(0..2^31-2)) ∪ 'stop
+
+fn server() () receive ToServer {
+    loop c = 0 {
+        receive {
+            'ask(x, from) -> { send(from, (x * 48271 + c) % (2^31 - 1)); again((c + 1) % 1000) }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive 0..2^31-2 {
+    s = start(server())
+    n = arg.size()
+    loop i = 0, x = 1 {
+        i >= n -> { send(s, 'stop); io.print_line(int.decimal(x)) }
+        else -> { send(s, 'ask(x, self)); again(i + 1, receive { y -> y }) }
+    }
+}

@@ -1,0 +1,35 @@
+// FAN OUT AND FAN IN: n pieces of work done by eight workers. A worker is given a piece, sends what came of it, and is given the next, so none has a
+// second while another waits. A piece k is fifty steps of a generator modulo 2^31 - 1 begun at k + 1, some hundred nanoseconds.
+use arg
+use int
+use io
+
+set ToWorker = 'job(0..10^8) ∪ 'stop
+set ToMain   = 'ready(Address(ToWorker)) ∪ 'done(0..2^31-2, Address(ToWorker))
+
+fn worker(boss ∈ Address(ToMain)) () receive ToWorker {
+    send(boss, 'ready(self))
+    loop {
+        receive {
+            'job(k) -> { send(boss, 'done(work(k), self)); again() }
+            'stop -> ()
+        }
+    }
+}
+fn work(k ∈ 0..10^8) (0..2^31-2) { loop i = 0, x = k + 1 { i == 50 -> x; else -> again(i + 1, x * 48271 % (2^31 - 1)) } }
+
+export fn main() () receive ToMain {
+    n = arg.size()
+    loop i = 0 { i == 8 -> (); else -> { ignore(start(worker(self))); again(i + 1) } }
+    // given: the pieces given out; done: those answered
+    loop given = 0, done = 0, sum = 0 {
+        done >= n -> io.print_line(int.decimal(sum))
+        else -> receive {
+            'ready(w)   -> if given < n { send(w, 'job(given)); again(given + 1, done, sum) } else { send(w, 'stop); again(given, done, sum) }
+            'done(x, w) -> {
+                s = (sum + x) % 1000003
+                if given < n { send(w, 'job(given)); again(given + 1, done + 1, s) } else { send(w, 'stop); again(given, done + 1, s) }
+            }
+        }
+    }
+}

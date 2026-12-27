@@ -1,0 +1,5 @@
+// arg: the size a program of gauntlet/processes is run at, its first argument, a number of 0..10^8; 0 where there is none.
+use arg/host
+use int
+
+pub fn size() (0..10^8) { case int.read(host.first(), 0..10^8) { 'some(n) -> n; 'none -> 0 } }

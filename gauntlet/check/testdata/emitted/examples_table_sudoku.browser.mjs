@@ -172,11 +172,10 @@ export function genMain() {
 			v257 = (v257 + 1);
 			continue;
 		}
-		const v322 = (v254 ? "solved" : "not solved");
-		console.log(v322);
-		return v322;
+		console.log((v254 ? "solved" : "not solved"));
+	} else {
+		console.log("none");
 	}
-	console.log("none");
-	return "none";
+	return;
 }
 

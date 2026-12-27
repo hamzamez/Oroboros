@@ -120,7 +120,7 @@ entry:
 
 define void @gen_main() #0 {
 entry:
-  %v0 = call i64 @"windows/fileapi.volumes~c76dc183ae"()
+  %v0 = call i64 @"windows/fileapi.volumes~bf6cd9e860"()
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then3, label %.else4
 .then3:
@@ -517,7 +517,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~9384aa87f2"(i64 range(i64 0, 782) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~d9396530f5"(i64 range(i64 0, 782) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -683,7 +683,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~979040b36d"(i64 range(i64 0, 782) %v0, i64 range(i64 1, 782) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~d15019d689"(i64 range(i64 0, 782) %v0, i64 range(i64 1, 782) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1911,7 +1911,7 @@ entry:
   ret i64 %v3
 }
 
-define internal range(i64 0, 4294967296) i64 @"windows/fileapi.volumes~c76dc183ae"() #0 {
+define internal range(i64 0, 4294967296) i64 @"windows/fileapi.volumes~bf6cd9e860"() #0 {
 entry:
   %.s14 = alloca i64
   %.s15 = alloca i64
@@ -1960,7 +1960,7 @@ entry:
   %v30 = icmp eq i64 %v25, 0
   br i1 %v30, label %.then24, label %.else25
 .then24:
-  %v33 = call i64 @"lang.discard~9384aa87f2"(i64 %v28, ptr %v27)
+  %v33 = call i64 @"lang.discard~d9396530f5"(i64 %v28, ptr %v27)
   %v34 = getelementptr i8, ptr %v26, i64 0
   %v35 = load i64, ptr %v26
   %v37 = call i1 @term.lang.release(ptr %v34, i64 %v35, i64 1)
@@ -1969,7 +1969,7 @@ entry:
   br label %.exit18
 .else25:
   %v41 = call i64 @"windows/stringapiset.units~624143e84a"(ptr %v26)
-  %.agg31 = call { ptr, ptr, i64 } @"windows/stringapiset.narrow~42f4d208dd"(i64 %v41, i64 %v28, ptr %v27, ptr %v26)
+  %.agg31 = call { ptr, ptr, i64 } @"windows/stringapiset.narrow~26b5805ac1"(i64 %v41, i64 %v28, ptr %v27, ptr %v26)
   %v42 = extractvalue { ptr, ptr, i64 } %.agg31, 0
   %v43 = extractvalue { ptr, ptr, i64 } %.agg31, 1
   %v44 = extractvalue { ptr, ptr, i64 } %.agg31, 2
@@ -2025,7 +2025,7 @@ entry:
   ret { i64, ptr } %.r12
 }
 
-define internal { ptr, ptr, i64 } @"windows/stringapiset.narrow~42f4d208dd"(i64 range(i64 0, 261) %v0, i64 range(i64 0, 782) %v1, ptr %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { ptr, ptr, i64 } @"windows/stringapiset.narrow~26b5805ac1"(i64 range(i64 0, 261) %v0, i64 range(i64 0, 782) %v1, ptr %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.cell4 = alloca i32
   %.s19 = alloca i1
@@ -2035,7 +2035,7 @@ entry:
   %.s62 = alloca ptr
   %v5 = mul nuw nsw i64 3, %v0
   %v7 = add nuw nsw i64 %v5, 1
-  %v9 = call ptr @"lang.reuse_fit~979040b36d"(i64 %v1, i64 %v7, ptr %v2)
+  %v9 = call ptr @"lang.reuse_fit~d15019d689"(i64 %v1, i64 %v7, ptr %v2)
   store i64 %v7, ptr %v9
   store i32 0, ptr %.cell4
   %v11 = getelementptr i8, ptr %.cell4, i64 0

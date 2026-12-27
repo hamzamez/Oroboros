@@ -3,7 +3,7 @@
 public final class examples_graph_freight.java {
     private static final byte[] orotbld584451eb7223ac8_byte__ = new byte[]{3, 7, 12, 26, 40, 60};
 
-	public static String genMain() {
+	public static void genMain() {
 		final byte[] v1 = new byte[2400];
 		final byte[] v3 = new byte[2400];
 		final byte[] v5 = new byte[2400];
@@ -518,102 +518,645 @@ public final class examples_graph_freight.java {
 		int v581 = 0;
 		int v582 = 0;
 		for (;; v580 = (v580 + 1)) {
-			final int v583 = v269.length;
-			final boolean v584 = (v580 >= v583);
-			if (v584) {
+			final int v589 = v269.length;
+			final boolean v590 = (v580 >= v589);
+			if (v590) {
 				break;
 			}
-			final int v589 = v269[v580];
-			final boolean v590 = (v589 > v581);
-			boolean v591 = false;
-			if (v590) {
-				final int v594 = v269[v580];
-				final boolean v596 = (v594 < 2147483647);
-				v591 = v596;
+			final int v595 = v269[v580];
+			final boolean v596 = (v595 > v581);
+			boolean v597 = false;
+			if (v596) {
+				final int v600 = v269[v580];
+				final boolean v602 = (v600 < 2147483647);
+				v597 = v602;
 			} else {
-				v591 = false;
+				v597 = false;
 			}
-			if (v591) {
-				final int v604 = v269[v580];
-				v581 = v604;
+			if (v597) {
+				final int v610 = v269[v580];
+				v581 = v610;
 				v582 = v580;
 				continue;
 			}
 			continue;
 		}
-		final int v608 = (v582 / 240);
-		final String v609 = (Long.toString(v608));
-		final String v611 = ("farthest apart: town ".concat(v609));
-		final String v613 = (v611.concat(" and town "));
-		final int v615 = (v582 % 240);
-		final String v616 = (Long.toString(v615));
-		final String v617 = (v613.concat(v616));
-		final String v619 = (v617.concat(", "));
-		final String v620 = (Long.toString(v581));
-		final String v621 = (v619.concat(v620));
-		final String v623 = (v621.concat(" km"));
-		final String v625 = (v623.concat("\n"));
-		final byte[] v626 = (v625.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v627 = (java.lang.System.out);
-		final int v628 = v626.length;
-		v627.write(v626, 0, v628);
-		v627.flush();
-		final int v632 = v416[v582];
-		final String v633 = (Long.toString(v632));
-		final String v635 = ("the heaviest lorry from the one to the other: ".concat(v633));
-		final String v637 = (v635.concat(" tonnes"));
-		final String v639 = (v637.concat("\n"));
-		final byte[] v640 = (v639.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v641 = (java.lang.System.out);
-		final int v642 = v640.length;
-		v641.write(v640, 0, v642);
-		v641.flush();
-		final int v646 = v572[v582];
-		final boolean v648 = (v646 == 2147483647);
-		String v649 = "";
-		if (v648) {
-			v649 = "no way";
-		} else {
-			final int v653 = v572[v582];
-			final String v654 = (Long.toString(v653));
-			final String v656 = (v654.concat(" km"));
-			v649 = v656;
-		}
-		final String v658 = ("and one of 40 tonnes: ".concat(v649));
-		final String v660 = (v658.concat("\n"));
-		final byte[] v661 = (v660.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v662 = (java.lang.System.out);
-		final int v663 = v661.length;
-		v662.write(v661, 0, v663);
-		v662.flush();
-		int v670 = 0;
-		long v671 = 0;
-		for (;; v670 = (v670 + 1)) {
-			final int v672 = v572.length;
-			final boolean v673 = (v670 >= v672);
-			if (v673) {
+		final int v614 = (v582 / 240);
+		final String v615 = (Long.toString(v614));
+		final String v617 = ("farthest apart: town ".concat(v615));
+		final String v619 = (v617.concat(" and town "));
+		final int v621 = (v582 % 240);
+		final String v622 = (Long.toString(v621));
+		final String v623 = (v619.concat(v622));
+		final String v625 = (v623.concat(", "));
+		final String v626 = (Long.toString(v581));
+		final String v627 = (v625.concat(v626));
+		final String v629 = (v627.concat(" km"));
+		final String v631 = (v629.concat("\n"));
+		final byte[] v632 = (v631.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v633 = (java.lang.System.out);
+		final int v634 = v632.length;
+		v633.write(v632, 0, v634);
+		v633.flush();
+		final int v639 = (v582 / 240);
+		final int v641 = (v582 % 240);
+		final int v642 = v108.length;
+		final int v643 = v108.length;
+		final short[] v645 = new short[240];
+		int v648 = 0;
+		short[] v649 = v645;
+		for (;; v648 = (v648 + 1)) {
+			final boolean v651 = (v648 >= 240);
+			if (v651) {
 				break;
 			}
-			final int v678 = v572[v670];
-			final boolean v680 = (v678 == 2147483647);
-			if (v680) {
-				final long v685 = (v671 + 1);
-				v671 = v685;
+			v649[v648] = (short) (v643);
+			continue;
+		}
+		final short[] v657 = new short[v643];
+		int v660 = 0;
+		short[] v661 = v657;
+		for (;; v660 = (v660 + 1)) {
+			final boolean v662 = (v660 >= v643);
+			if (v662) {
+				break;
+			}
+			v661[v660] = (short) (v643);
+			continue;
+		}
+		int v672 = v643;
+		short[] v673 = v649;
+		short[] v674 = v661;
+		for (;;) {
+			final boolean v684 = (v672 == 0);
+			if (v684) {
+				break;
+			}
+			final int v688 = (v672 - 1);
+			final int v689 = (v108[v688] & 0xFF);
+			final int v690 = v673[v689];
+			final int v692 = (v672 - 1);
+			v674[v692] = (short) (v690);
+			final int v695 = (v672 - 1);
+			v673[v689] = (short) (v695);
+			final int v698 = (v672 - 1);
+			v672 = v698;
+			continue;
+		}
+		final short[] v702 = new short[240];
+		int v705 = 0;
+		short[] v706 = v702;
+		for (;; v705 = (v705 + 1)) {
+			final boolean v708 = (v705 >= 240);
+			if (v708) {
+				break;
+			}
+			v706[v705] = (short) (v642);
+			continue;
+		}
+		final int[] v715 = new int[240];
+		int v718 = 0;
+		int[] v719 = v715;
+		for (;; v718 = (v718 + 1)) {
+			final boolean v721 = (v718 >= 240);
+			if (v721) {
+				break;
+			}
+			v719[v718] = 2147483647;
+			continue;
+		}
+		final byte[] v729 = new byte[240];
+		final int v731 = (v642 + 1);
+		final short[] v732 = new short[v731];
+		int v735 = 0;
+		short[] v736 = v732;
+		for (;; v735 = (v735 + 1)) {
+			final boolean v737 = (v735 >= v731);
+			if (v737) {
+				break;
+			}
+			v736[v735] = (short) (v642);
+			continue;
+		}
+		final int v746 = (v642 + 1);
+		final int[] v747 = new int[v746];
+		int v750 = 0;
+		int[] v751 = v747;
+		for (;; v750 = (v750 + 1)) {
+			final boolean v752 = (v750 >= v746);
+			if (v752) {
+				break;
+			}
+			v751[v750] = 2147483647;
+			continue;
+		}
+		final int v762 = (v642 + 1);
+		final int[] v763 = new int[v762];
+		final int v765 = (v642 + 1);
+		final short[] v766 = new short[v765];
+		v729[v639] = (byte) (1);
+		v719[v639] = 0;
+		final int v771 = v673[v639];
+		int v777 = 1;
+		int v778 = v771;
+		short[] v779 = v706;
+		int[] v780 = v719;
+		byte[] v781 = v729;
+		short[] v782 = v736;
+		int[] v783 = v751;
+		int[] v784 = v763;
+		short[] v785 = v766;
+		long v786 = 0;
+		int v787 = 1;
+		for (;;) {
+			final boolean v822 = (v778 < v642);
+			if (v822) {
+				final int v825 = (v108[v778] & 0xFF);
+				final int v826 = v780[v825];
+				final int v827 = v116[v778];
+				final long v828 = (((long) v826) + v827);
+				final boolean v830 = (v828 >= 2147483647);
+				int v831 = 0;
+				if (v830) {
+					v831 = 2147483647;
+				} else {
+					final int v835 = v116[v778];
+					final int v836 = (v826 + v835);
+					v831 = v836;
+				}
+				final int v837 = (v112[v778] & 0xFF);
+				final int v838 = v781[v837];
+				final boolean v840 = (v838 == 1);
+				final boolean v841 = (v840 || ((v831 == 2147483647) || (v787 > v642)));
+				if (v841) {
+					final int v853 = v674[v778];
+					v778 = v853;
+					continue;
+				}
+				v782[v787] = (short) (v778);
+				v783[v787] = v831;
+				v784[v787] = v831;
+				v785[(int) v786] = (short) (v787);
+				long v865 = v786;
+				short[] v866 = v785;
+				for (;;) {
+					final boolean v871 = (v865 > 0);
+					boolean v872 = false;
+					if (v871) {
+						final int v874 = v866[(int) v865];
+						final long v876 = (v865 - 1);
+						final int v878 = (int) (v876 >> 1);
+						final int v879 = v866[v878];
+						final int v880 = v784[v874];
+						final int v881 = v784[v879];
+						final boolean v882 = (v880 == v881);
+						int v883 = 0;
+						if (v882) {
+							final int v886 = (v874 - v879);
+							v883 = v886;
+						} else {
+							final int v889 = v784[v874];
+							final int v890 = v784[v879];
+							final int v891 = (v889 - v890);
+							v883 = v891;
+						}
+						final boolean v893 = (v883 < 0);
+						v872 = v893;
+					} else {
+						v872 = false;
+					}
+					if (v872) {
+						final long v898 = (v865 - 1);
+						final int v900 = (int) (v898 >> 1);
+						final int v902 = v866[v900];
+						final int v903 = v866[(int) v865];
+						v866[v900] = (short) (v903);
+						v866[(int) v865] = (short) (v902);
+						final long v907 = (v865 - 1);
+						final long v909 = (v907 >> 1);
+						v865 = v909;
+						continue;
+					}
+					break;
+				}
+				final long v911 = (v786 + 1);
+				final int v913 = (v787 + 1);
+				final int v914 = v674[v778];
+				v778 = v914;
+				v785 = v866;
+				v786 = v911;
+				v787 = v913;
+				continue;
+			}
+			final boolean v918 = (v786 == 0);
+			final boolean v919 = (v918 || (v777 >= 240));
+			if (v919) {
+				break;
+			}
+			final int v929 = v785[0];
+			final int v931 = (int) ((v786 - 1));
+			final int v933 = v785[0];
+			final int v934 = v785[v931];
+			v785[0] = (short) (v934);
+			v785[v931] = (short) (v933);
+			final int v939 = (int) ((v786 - 1));
+			final boolean v941 = (v939 > 0);
+			short[] v942 = null;
+			if (v941) {
+				int v946 = 0;
+				short[] v947 = v785;
+				for (;;) {
+					final int v952 = (2 * v946);
+					final int v954 = (v952 + 1);
+					final boolean v955 = (v954 < v939);
+					if (v955) {
+						final int v959 = (2 * v946);
+						final int v961 = (v959 + 1);
+						final int v963 = (v961 + 1);
+						final boolean v964 = (v963 < v939);
+						boolean v965 = false;
+						if (v964) {
+							final int v969 = (v961 + 1);
+							final int v970 = v947[v969];
+							final int v971 = v947[v961];
+							final int v972 = v784[v970];
+							final int v973 = v784[v971];
+							final boolean v974 = (v972 == v973);
+							int v975 = 0;
+							if (v974) {
+								final int v978 = (v970 - v971);
+								v975 = v978;
+							} else {
+								final int v981 = v784[v970];
+								final int v982 = v784[v971];
+								final int v983 = (v981 - v982);
+								v975 = v983;
+							}
+							final boolean v985 = (v975 < 0);
+							v965 = v985;
+						} else {
+							v965 = false;
+						}
+						int v989 = 0;
+						if (v965) {
+							final int v993 = (v961 + 1);
+							v989 = v993;
+						} else {
+							v989 = v961;
+						}
+						final int v994 = v947[v989];
+						final int v995 = v947[v946];
+						final int v996 = v784[v994];
+						final int v997 = v784[v995];
+						final boolean v998 = (v996 == v997);
+						int v999 = 0;
+						if (v998) {
+							final int v1002 = (v994 - v995);
+							v999 = v1002;
+						} else {
+							final int v1005 = v784[v994];
+							final int v1006 = v784[v995];
+							final int v1007 = (v1005 - v1006);
+							v999 = v1007;
+						}
+						final boolean v1009 = (v999 < 0);
+						if (v1009) {
+							final int v1011 = v947[v946];
+							final int v1012 = v947[v989];
+							v947[v946] = (short) (v1012);
+							v947[v989] = (short) (v1011);
+							v946 = v989;
+							continue;
+						}
+						break;
+					}
+					break;
+				}
+				v942 = v947;
+			} else {
+				v942 = v785;
+			}
+			final int v1019 = v782[v929];
+			final boolean v1020 = (v1019 >= v642);
+			if (v1020) {
+				v778 = v642;
+				v785 = v942;
+				v786 = v939;
+				continue;
+			}
+			final int v1025 = (v112[v1019] & 0xFF);
+			final int v1026 = v781[v1025];
+			final boolean v1028 = (v1026 == 1);
+			if (v1028) {
+				v778 = v642;
+				v785 = v942;
+				v786 = v939;
+				continue;
+			}
+			v781[v1025] = (byte) (1);
+			final int v1033 = v783[v929];
+			v780[v1025] = v1033;
+			v779[v777] = (short) (v1019);
+			final int v1037 = (v777 + 1);
+			final int v1038 = v673[v1025];
+			v777 = v1037;
+			v778 = v1038;
+			v785 = v942;
+			v786 = v939;
+			continue;
+		}
+		final int v1039 = v779.length;
+		final int n21 = v1039;
+		final short[] v1040 = new short[n21];
+		for (int v1041 = 0; v1041 < n21; v1041++) {
+			int e22 = 0;
+			final int v1042 = v779[v1041];
+			e22 = v1042;
+			v1040[v1041] = (short) (e22);
+		}
+		final byte[] v1044 = new byte[240];
+		int v1047 = 0;
+		byte[] v1048 = v1044;
+		for (;; v1047 = (v1047 + 1)) {
+			final boolean v1050 = (v1047 >= 240);
+			if (v1050) {
+				break;
+			}
+			v1048[v1047] = (byte) v1047;
+			continue;
+		}
+		final byte[] v1057 = new byte[240];
+		int v1060 = 0;
+		byte[] v1061 = v1057;
+		for (;; v1060 = (v1060 + 1)) {
+			final boolean v1063 = (v1060 >= 240);
+			if (v1063) {
+				break;
+			}
+			v1061[v1060] = (byte) v1060;
+			continue;
+		}
+		final int v1069 = (v1048[v639] & 0xFF);
+		final int v1071 = (v1061[0] & 0xFF);
+		v1061[0] = (byte) v639;
+		v1061[v1069] = (byte) v1071;
+		v1048[v1071] = (byte) v1069;
+		v1048[v639] = (byte) 0;
+		final short[] v1079 = new short[240];
+		final byte[] v1081 = new byte[240];
+		final int[] v1083 = new int[240];
+		int v1086 = 0;
+		int[] v1087 = v1083;
+		for (;; v1086 = (v1086 + 1)) {
+			final boolean v1089 = (v1086 >= 240);
+			if (v1089) {
+				break;
+			}
+			v1087[v1086] = 0;
+			continue;
+		}
+		int v1101 = 1;
+		byte[] v1102 = v1048;
+		byte[] v1103 = v1061;
+		short[] v1104 = v1079;
+		byte[] v1105 = v1081;
+		int[] v1106 = v1087;
+		for (;; v1101 = (v1101 + 1)) {
+			final boolean v1126 = (v1101 >= v777);
+			if (v1126) {
+				break;
+			}
+			final int v1131 = v1040[v1101];
+			final int v1132 = v108.length;
+			final boolean v1133 = (v1131 >= v1132);
+			if (v1133) {
+				throw new IllegalStateException("road: a place come to by no road");
+			}
+			final int v1140 = (v108[v1131] & 0xFF);
+			final int v1141 = (v1102[v1140] & 0xFF);
+			final boolean v1142 = (v1141 >= v1101);
+			boolean v1143 = false;
+			if (v1142) {
+				v1143 = true;
+			} else {
+				final int v1149 = (v112[v1131] & 0xFF);
+				final int v1150 = (v1102[v1149] & 0xFF);
+				final boolean v1151 = (v1150 < v1101);
+				v1143 = v1151;
+			}
+			if (v1143) {
+				throw new IllegalStateException("road: a road from nowhere");
+			}
+			final int v1156 = (v112[v1131] & 0xFF);
+			final int v1157 = (v1102[v1156] & 0xFF);
+			final int v1158 = (v1103[v1101] & 0xFF);
+			v1103[v1101] = (byte) v1156;
+			v1103[v1157] = (byte) v1158;
+			v1102[v1158] = (byte) v1157;
+			v1102[v1156] = (byte) v1101;
+			v1104[v1101] = (short) (v1131);
+			v1105[v1101] = (byte) v1141;
+			final int v1165 = v1106[v1141];
+			final int v1166 = v116[v1131];
+			final long v1167 = (((long) v1165) + v1166);
+			final boolean v1169 = (v1167 >= 2147483647);
+			int v1170 = 0;
+			if (v1169) {
+				v1170 = 2147483647;
+			} else {
+				final int v1174 = v116[v1131];
+				final int v1175 = (v1165 + v1174);
+				v1170 = v1175;
+			}
+			v1106[v1101] = v1170;
+			continue;
+		}
+		int v1185 = 0;
+		boolean v1184 = false;
+		for (;; v1185 = (v1185 + 1)) {
+			final int v1190 = v108.length;
+			final boolean v1191 = (v1185 >= v1190);
+			if (v1191) {
+				v1184 = true;
+				break;
+			}
+			final int v1197 = (v108[v1185] & 0xFF);
+			final int v1198 = (v1102[v1197] & 0xFF);
+			final int v1199 = (v112[v1185] & 0xFF);
+			final int v1200 = (v1102[v1199] & 0xFF);
+			final boolean v1201 = (v1198 >= v777);
+			if (v1201) {
+				continue;
+			}
+			final int v1208 = v1106[v1198];
+			final int v1209 = v116[v1185];
+			final long v1210 = (((long) v1208) + v1209);
+			final boolean v1212 = (v1210 >= 2147483647);
+			int v1213 = 0;
+			if (v1212) {
+				v1213 = 2147483647;
+			} else {
+				final int v1217 = v116[v1185];
+				final int v1218 = (v1208 + v1217);
+				v1213 = v1218;
+			}
+			final boolean v1220 = (v1213 == 2147483647);
+			boolean v1221 = false;
+			if (v1220) {
+				v1221 = true;
+			} else {
+				final boolean v1225 = (v1200 < v777);
+				boolean v1226 = false;
+				if (v1225) {
+					final int v1229 = v1106[v1200];
+					final boolean v1230 = (v1229 <= v1213);
+					v1226 = v1230;
+				} else {
+					v1226 = false;
+				}
+				v1221 = v1226;
+			}
+			if (v1221) {
+				continue;
+			}
+			v1184 = false;
+			break;
+		}
+		if (v1184) {
+		} else {
+			throw new IllegalStateException("road: a better way was not seen");
+		}
+		final int v1240 = (v1102[v641] & 0xFF);
+		final boolean v1241 = (v1240 < v777);
+		int v1242 = 0;
+		int v1243 = 0;
+		if (v1241) {
+			final int v1246 = (v1102[v641] & 0xFF);
+			final int v1247 = v1106[v1246];
+			final int v1248 = (v1102[v641] & 0xFF);
+			v1242 = v1247;
+			v1243 = v1248;
+		} else {
+			v1242 = 2147483647;
+			v1243 = 0;
+		}
+		final short[] v1253 = new short[v1243];
+		int v1257 = v1243;
+		int v1258 = 0;
+		short[] v1259 = v1253;
+		for (;; v1258 = (v1258 + 1)) {
+			final boolean v1269 = (v1257 == 0);
+			if (v1269) {
+				break;
+			}
+			final int v1272 = (v1243 - v1258);
+			final int v1274 = (v1272 - 1);
+			final int v1275 = v1104[v1257];
+			v1259[v1274] = (short) (v1275);
+			final int v1277 = (v1105[v1257] & 0xFF);
+			v1257 = v1277;
+			continue;
+		}
+		final int n23 = v1258;
+		final short[] v1280 = new short[n23];
+		for (int v1281 = 0; v1281 < n23; v1281++) {
+			int e24 = 0;
+			final int v1282 = (v1243 - v1258);
+			final int v1283 = (v1282 + v1281);
+			final int v1284 = v1259[v1283];
+			e24 = v1284;
+			v1280[v1281] = (short) (e24);
+		}
+		int v1288 = 0;
+		String v1289 = "";
+		for (;; v1288 = (v1288 + 1)) {
+			final int v1292 = v1280.length;
+			final boolean v1293 = (v1288 >= v1292);
+			if (v1293) {
+				break;
+			}
+			final String v1301 = (v1289.concat(" "));
+			final int v1302 = v1280[v1288];
+			final int v1303 = (v112[v1302] & 0xFF);
+			final String v1304 = (Long.toString(v1303));
+			final String v1305 = (v1301.concat(v1304));
+			v1289 = v1305;
+			continue;
+		}
+		final String v1307 = ("by the towns".concat(v1289));
+		final boolean v1308 = (v1242 == v581);
+		String v1309 = "";
+		if (v1308) {
+			v1309 = "";
+		} else {
+			final String v1315 = (Long.toString(v1242));
+			final String v1317 = (", WHICH IS ".concat(v1315));
+			final String v1319 = (v1317.concat(" km"));
+			v1309 = v1319;
+		}
+		final String v1320 = (v1307.concat(v1309));
+		final String v1322 = (v1320.concat("\n"));
+		final byte[] v1323 = (v1322.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v1324 = (java.lang.System.out);
+		final int v1325 = v1323.length;
+		v1324.write(v1323, 0, v1325);
+		v1324.flush();
+		final int v1329 = v416[v582];
+		final String v1330 = (Long.toString(v1329));
+		final String v1332 = ("the heaviest lorry from the one to the other: ".concat(v1330));
+		final String v1334 = (v1332.concat(" tonnes"));
+		final String v1336 = (v1334.concat("\n"));
+		final byte[] v1337 = (v1336.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v1338 = (java.lang.System.out);
+		final int v1339 = v1337.length;
+		v1338.write(v1337, 0, v1339);
+		v1338.flush();
+		final int v1343 = v572[v582];
+		final boolean v1345 = (v1343 == 2147483647);
+		String v1346 = "";
+		if (v1345) {
+			v1346 = "no way";
+		} else {
+			final int v1350 = v572[v582];
+			final String v1351 = (Long.toString(v1350));
+			final String v1353 = (v1351.concat(" km"));
+			v1346 = v1353;
+		}
+		final String v1355 = ("and one of 40 tonnes: ".concat(v1346));
+		final String v1357 = (v1355.concat("\n"));
+		final byte[] v1358 = (v1357.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v1359 = (java.lang.System.out);
+		final int v1360 = v1358.length;
+		v1359.write(v1358, 0, v1360);
+		v1359.flush();
+		int v1367 = 0;
+		long v1368 = 0;
+		for (;; v1367 = (v1367 + 1)) {
+			final int v1369 = v572.length;
+			final boolean v1370 = (v1367 >= v1369);
+			if (v1370) {
+				break;
+			}
+			final int v1375 = v572[v1367];
+			final boolean v1377 = (v1375 == 2147483647);
+			if (v1377) {
+				final long v1382 = (v1368 + 1);
+				v1368 = v1382;
 				continue;
 			}
 			continue;
 		}
-		final String v689 = (Long.toString(v671));
-		final String v691 = ("pairs a lorry of 40 tonnes cannot do: ".concat(v689));
-		final String v693 = (v691.concat(" of "));
-		final String v695 = (v693.concat("57600"));
-		final String v697 = (v695.concat("\n"));
-		final byte[] v698 = (v697.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v699 = (java.lang.System.out);
-		final int v700 = v698.length;
-		v699.write(v698, 0, v700);
-		v699.flush();
-		return v695;
+		final String v1386 = (Long.toString(v1368));
+		final String v1388 = ("pairs a lorry of 40 tonnes cannot do: ".concat(v1386));
+		final String v1390 = (v1388.concat(" of "));
+		final String v1392 = (v1390.concat("57600"));
+		final String v1394 = (v1392.concat("\n"));
+		final byte[] v1395 = (v1394.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v1396 = (java.lang.System.out);
+		final int v1397 = v1395.length;
+		v1396.write(v1395, 0, v1397);
+		v1396.flush();
+		return;
 	}
 
 }

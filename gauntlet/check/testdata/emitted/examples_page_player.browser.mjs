@@ -100,115 +100,126 @@ export function genMain() {
 				return;
 			};
 			v6.addEventListener("error", v189);
-			const v222 = (document.getElementById("go"));
-			if ((v222 === null)) {
+			const v221 = (v6.error);
+			if ((v221 === null)) {
 			} else {
-				const v227 = (v228) => {
-					const v229 = (v6.paused);
-					if (v229) {
-						const v230 = (v6.play());
-						const v231 = (v232) => {
-							const v234 = (document.getElementById("why"));
-							if ((v234 === null)) {
+				const v225 = (v221.code);
+				const v228 = ((v225 === (MediaError.MEDIA_ERR_NETWORK)) ? "the network stopped" : ((v225 === (MediaError.MEDIA_ERR_DECODE)) ? "the file is damaged" : "no sound this browser reads"));
+				const v244 = (document.getElementById("why"));
+				if ((v244 === null)) {
+				} else {
+					v244.textContent = v228;
+				}
+			}
+			const v250 = (document.getElementById("go"));
+			if ((v250 === null)) {
+			} else {
+				const v255 = (v256) => {
+					const v257 = (v6.paused);
+					if (v257) {
+						const v258 = (v6.play());
+						const v259 = (v260) => {
+							const v262 = (document.getElementById("why"));
+							if ((v262 === null)) {
 							} else {
-								v234.textContent = "";
+								v262.textContent = "";
 							}
 							return;
 						};
-						const v241 = (v242) => {
-							const v243 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v242));
-							if ((v243 === null)) {
+						const v269 = (v270) => {
+							const v271 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v270));
+							if ((v271 === null)) {
 							} else {
-								const v247 = (String(v243?.name ?? ""));
-								if (((v247 === "NotAllowedError"))) {
-									const v251 = (document.getElementById("why"));
-									if ((v251 === null)) {
+								const v275 = (String(v271?.name ?? ""));
+								if (((v275 === "NotAllowedError"))) {
+									const v279 = (document.getElementById("why"));
+									if ((v279 === null)) {
 									} else {
-										v251.textContent = "press the button to hear it";
+										v279.textContent = "press the button to hear it";
 									}
 								}
 							}
 							return;
 						};
-						v230.then(v231, v241);
+						v258.then(v259, v269);
 					} else {
 						v6.pause();
 					}
 					return;
 				};
-				v222.addEventListener("click", v227);
+				v250.addEventListener("click", v255);
 			}
-			const v262 = (window.navigator);
-			const v263 = (v262.mediaSession);
-			const v264 = (document.title);
-			const v265 = (({}));
-			v265.title = v264;
-			let v267, v268;
-			try { v267 = new MediaMetadata(v265); v268 = null; } catch ($oroE) { v267 = null; v268 = $oroE; }
-			if ((v268 === null)) {
-				v263.metadata = v267;
+			const v290 = (window.navigator);
+			const v291 = (v290.mediaSession);
+			const v292 = (document.title);
+			const v293 = (({}));
+			v293.title = v292;
+			let v295, v296;
+			try { v295 = new MediaMetadata(v293); v296 = null; } catch ($oroE) { v295 = null; v296 = $oroE; }
+			if ((v296 === null)) {
+				v291.metadata = v295;
 			}
-			const v274 = (v275) => {
-				const v276 = (v6.play());
-				const v277 = (v278) => {
-					const v280 = (document.getElementById("why"));
-					if ((v280 === null)) {
+			const v302 = (v303) => {
+				const v304 = (v6.play());
+				const v305 = (v306) => {
+					const v308 = (document.getElementById("why"));
+					if ((v308 === null)) {
 					} else {
-						v280.textContent = "";
+						v308.textContent = "";
 					}
 					return;
 				};
-				const v287 = (v288) => {
-					const v289 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v288));
-					if ((v289 === null)) {
+				const v315 = (v316) => {
+					const v317 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v316));
+					if ((v317 === null)) {
 					} else {
-						const v293 = (String(v289?.name ?? ""));
-						if (((v293 === "NotAllowedError"))) {
-							const v297 = (document.getElementById("why"));
-							if ((v297 === null)) {
+						const v321 = (String(v317?.name ?? ""));
+						if (((v321 === "NotAllowedError"))) {
+							const v325 = (document.getElementById("why"));
+							if ((v325 === null)) {
 							} else {
-								v297.textContent = "press the button to hear it";
+								v325.textContent = "press the button to hear it";
 							}
 						}
 					}
 					return;
 				};
-				v276.then(v277, v287);
+				v304.then(v305, v315);
 				return;
 			};
-			let v306;
-			try { v263.setActionHandler(("play"), v274); v306 = null; } catch ($oroE) { v306 = $oroE; }
-			const v308 = (v309) => {
+			let v334;
+			try { v291.setActionHandler(("play"), v302); v334 = null; } catch ($oroE) { v334 = $oroE; }
+			const v336 = (v337) => {
 				v6.pause();
 				return;
 			};
-			let v312;
-			try { v263.setActionHandler(("pause"), v308); v312 = null; } catch ($oroE) { v312 = $oroE; }
-			const v313 = (v6.currentTime);
-			const v315 = (Math.floor((v313 + 0)));
-			let v317;
-			if ((Number.isSafeInteger(v315))) {
-				const v318 = (v315 + 0);
-				const v321 = ((v318 < 0) ? "-" : ((((String(((Math.trunc(v318 / 60) + 0)))) + ":") + (((((v318 % 60) + 0)) < 10) ? "0" : "")) + (String((((v318 % 60) + 0))))));
-				v317 = v321;
+			let v340;
+			try { v291.setActionHandler(("pause"), v336); v340 = null; } catch ($oroE) { v340 = $oroE; }
+			const v341 = (v6.currentTime);
+			const v343 = (Math.floor((v341 + 0)));
+			let v345;
+			if ((Number.isSafeInteger(v343))) {
+				const v346 = (v343 + 0);
+				const v349 = ((v346 < 0) ? "-" : ((((String(((Math.trunc(v346 / 60) + 0)))) + ":") + (((((v346 % 60) + 0)) < 10) ? "0" : "")) + (String((((v346 % 60) + 0))))));
+				v345 = v349;
 			} else {
-				v317 = "-";
+				v345 = "-";
 			}
-			const v347 = (v6.duration);
-			const v348 = (Math.floor(v347));
-			let v350;
-			if ((Number.isSafeInteger(v348))) {
-				const v351 = (v348 + 0);
-				const v354 = ((v351 < 0) ? "-" : ((((String(((Math.trunc(v351 / 60) + 0)))) + ":") + (((((v351 % 60) + 0)) < 10) ? "0" : "")) + (String((((v351 % 60) + 0))))));
-				v350 = v354;
+			const v375 = (v6.duration);
+			const v376 = (Math.floor(v375));
+			let v378;
+			if ((Number.isSafeInteger(v376))) {
+				const v379 = (v376 + 0);
+				const v382 = ((v379 < 0) ? "-" : ((((String(((Math.trunc(v379 / 60) + 0)))) + ":") + (((((v379 % 60) + 0)) < 10) ? "0" : "")) + (String((((v379 % 60) + 0))))));
+				v378 = v382;
 			} else {
-				v350 = "-";
+				v378 = "-";
 			}
-			const v378 = ((v317 + " of ") + v350);
-			const v380 = (document.getElementById("time"));
-			if ((v380 === null)) {
+			const v406 = ((v345 + " of ") + v378);
+			const v408 = (document.getElementById("time"));
+			if ((v408 === null)) {
 			} else {
-				v380.textContent = v378;
+				v408.textContent = v406;
 			}
 		}
 	}

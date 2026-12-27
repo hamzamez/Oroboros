@@ -4,12 +4,12 @@ package gauntlet
 
 import "fmt"
 
-func GenMain() string {
+func GenMain() {
 	fmt.Println("1;24,51,10")
 	fmt.Println("1.414212963")
 	fmt.Println("30 \u00B7 1;24,51,10 is 42;25,35")
 	fmt.Println("0;0,0,0,21,58,20")
 	fmt.Println("the nearest below")
-	return "the nearest below"
+	return 
 }
 

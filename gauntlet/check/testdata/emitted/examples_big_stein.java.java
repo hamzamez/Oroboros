@@ -5,7 +5,7 @@ public final class examples_big_stein.java {
     private static final java.math.BigInteger oroBig0 = new java.math.BigInteger("354224848179261915075");
     private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("7896325826131730509282738943634332893686268675876375");
 
-	public static String genMain() {
+	public static void genMain() {
 		final String v5 = (oroBig0.toString());
 		final String v7 = (v5.concat("\n"));
 		final byte[] v8 = (v7.getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -24,7 +24,7 @@ public final class examples_big_stein.java {
 		final byte[] v37 = orotbl2931da12104936e9_byte__;
 		v36.write(v37, 0, 2);
 		v36.flush();
-		return "1";
+		return;
 	}
 
 	public static java.math.BigInteger genRun(int v0, int v1) {

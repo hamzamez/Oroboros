@@ -52,7 +52,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"e\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"f\00" }, align 8
 
-define internal i64 @"asked~81751d2c07"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 5) %v2) #0 {
+define internal i64 @"asked~58d21c9abd"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 5) %v2) #0 {
 entry:
   %.s5 = alloca i1
   %.s9 = alloca i1
@@ -99,7 +99,7 @@ entry:
 .else16:
   %v21 = call ptr @"windows/stringapiset.wide~a09e9fd819"(ptr %v0)
   %v22 = call ptr @"windows/stringapiset.wide~a09e9fd819"(ptr %v1)
-  %.agg24 = call { i64, i64 } @"windows/ws2tcpip.addresses~33e05e5459"(ptr %v21, ptr %v22, i64 %v2)
+  %.agg24 = call { i64, i64 } @"windows/ws2tcpip.addresses~5ad249f306"(ptr %v21, ptr %v22, i64 %v2)
   %v25 = extractvalue { i64, i64 } %.agg24, 0
   %v26 = extractvalue { i64, i64 } %.agg24, 1
   %v28 = icmp eq i64 %v25, 0
@@ -231,7 +231,7 @@ entry:
   %v0 = extractvalue { ptr, i64, ptr } %.agg1, 0
   %v1 = extractvalue { ptr, i64, ptr } %.agg1, 1
   %v2 = extractvalue { ptr, i64, ptr } %.agg1, 2
-  %v5 = call ptr @"lang.reuse_fit~ac92347239"(i64 %v1, ptr %v0)
+  %v5 = call ptr @"lang.reuse_fit~a8f189003e"(i64 %v1, ptr %v0)
   store i64 408, ptr %v5
   %.c4 = trunc i64 514 to i16
   %.c5 = getelementptr inbounds i8, ptr %v5, i64 8
@@ -262,7 +262,7 @@ entry:
   %.d22 = getelementptr inbounds i8, ptr %v2, i64 8
   %.e23 = getelementptr inbounds ptr, ptr %.d22, i64 2
   %v32 = load ptr, ptr %.e23
-  %v34 = call i64 @"asked~81751d2c07"(ptr %v30, ptr %v32, i64 0)
+  %v34 = call i64 @"asked~58d21c9abd"(ptr %v30, ptr %v32, i64 0)
   br label %.join19
 .else18:
   %v36 = load i64, ptr %v2
@@ -340,7 +340,7 @@ entry:
   %.d65 = getelementptr inbounds i8, ptr %v2, i64 8
   %.e66 = getelementptr inbounds ptr, ptr %.d65, i64 3
   %v88 = load ptr, ptr %.e66
-  %v90 = call i64 @"asked~81751d2c07"(ptr %v86, ptr %v88, i64 4)
+  %v90 = call i64 @"asked~58d21c9abd"(ptr %v86, ptr %v88, i64 4)
   br label %.join62
 .else61:
   %v92 = getelementptr i8, ptr @.str.12, i64 0
@@ -1553,7 +1553,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -1885,7 +1885,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~33c2667e5c"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~9d942a428e"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -2205,7 +2205,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit~ac92347239"(i64 range(i64 1, 32769) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit~a8f189003e"(i64 range(i64 1, 32769) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -2525,7 +2525,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~488bc17821"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~10a387a162"() #0 {
 entry:
   %v0 = call ptr @GetProcessHeap()
   %v3 = or i64 64, 0
@@ -5128,7 +5128,7 @@ entry:
   ret i1 %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"told~0e6cfbded5"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"told~0529f9ef31"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca i1
   %.s43 = alloca ptr
@@ -5198,7 +5198,7 @@ entry:
   %v47 = icmp samesign sge i64 %v45, 28
   br i1 %v47, label %.then45, label %.else46
 .then45:
-  %v52 = call ptr @"lang.text_new~488bc17821"()
+  %v52 = call ptr @"lang.text_new~10a387a162"()
   store i64 0, ptr %.s51
   store ptr %v52, ptr %.s52
   br label %.head49
@@ -5589,7 +5589,7 @@ entry:
   ret ptr %v5
 }
 
-define internal { i64, i64 } @"windows/ws2tcpip.addresses~33e05e5459"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 5) %v2) #0 {
+define internal { i64, i64 } @"windows/ws2tcpip.addresses~5ad249f306"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 5) %v2) #0 {
 entry:
   %.cell1 = alloca i64
   %.st2 = alloca [48 x i8], align 8
@@ -5656,7 +5656,7 @@ entry:
   %v37 = icmp eq i64 %v32, %v36
   br i1 %v37, label %.then33, label %.else34
 .then33:
-  %v40 = call i64 @"lang.discard~34c7792779"(i64 %v34, ptr %v33)
+  %v40 = call i64 @"lang.discard~8671fb6947"(i64 %v34, ptr %v33)
   store i64 %v31, ptr %.s36
   br label %.exit26
 .else34:
@@ -5685,7 +5685,7 @@ entry:
   %v56 = load i1, ptr %.s47
   br i1 %v56, label %.then50, label %.else51
 .then50:
-  %v65 = call i64 @"lang.discard~34c7792779"(i64 %v34, ptr %v33)
+  %v65 = call i64 @"lang.discard~8671fb6947"(i64 %v34, ptr %v33)
   %v66 = getelementptr i8, ptr null, i64 0
   store i64 %v31, ptr %.s27
   store i64 %v50, ptr %.s28
@@ -5694,13 +5694,13 @@ entry:
   br label %.head25
 .else51:
   %v70 = or i64 %v46, 0
-  %v72 = call ptr @"lang.reuse_fit~33c2667e5c"(i64 %v34, i64 %v70, ptr %v33)
+  %v72 = call ptr @"lang.reuse_fit~9d942a428e"(i64 %v34, i64 %v70, ptr %v33)
   store i64 %v70, ptr %v72
   %v74 = inttoptr i64 %v45 to ptr
   %.c57 = getelementptr inbounds i8, ptr %v72, i64 8
   %.c58 = load i64, ptr %v72, align 8
   call void @RtlMoveMemory(ptr %.c57, ptr %v74, i64 %.c58)
-  %v76 = call ptr @"told~0e6cfbded5"(ptr %v72)
+  %v76 = call ptr @"told~0529f9ef31"(ptr %v72)
   %v77 = getelementptr i8, ptr %v76, i64 0
   %.agg61 = call { ptr, i64 } @"win/print.write~b7b7add898"(ptr %v77, ptr %v76)
   %v79 = extractvalue { ptr, i64 } %.agg61, 0

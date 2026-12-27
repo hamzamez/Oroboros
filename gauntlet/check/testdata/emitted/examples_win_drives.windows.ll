@@ -29,7 +29,7 @@ declare void @llvm.trap()
 @.str.7 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c" \00" }, align 8
 @.str.8 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"?\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"describe~c58a7e2988"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"describe~92a728241f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell4 = alloca i32
   %.cell5 = alloca i32
@@ -117,10 +117,10 @@ entry:
   %v59 = extractvalue { ptr, ptr, i64 } %.agg43, 0
   %v60 = extractvalue { ptr, ptr, i64 } %.agg43, 1
   %v61 = extractvalue { ptr, ptr, i64 } %.agg43, 2
-  %v62 = call ptr @"lang.render_u~60807a439c"(i64 %v54, ptr %v53, i64 %v26)
+  %v62 = call ptr @"lang.render_u~844e24fc02"(i64 %v54, ptr %v53, i64 %v26)
   %v63 = call ptr @"lang.cat~4b4f58a693"(ptr %v59, ptr %v62)
   %v65 = call ptr @"lang.cat~c07fb9470e"(ptr %v63)
-  %v66 = call ptr @"lang.render_u~60807a439c"(i64 %v61, ptr %v60, i64 %v27)
+  %v66 = call ptr @"lang.render_u~844e24fc02"(i64 %v61, ptr %v60, i64 %v27)
   %v67 = call ptr @"lang.cat~4b4f58a693"(ptr %v65, ptr %v66)
   store ptr %v67, ptr %.s50
   br label %.join39
@@ -156,10 +156,10 @@ entry:
   %v7 = icmp samesign sgt i64 %v4, 90
   br i1 %v7, label %.then9, label %.else10
 .then9:
-  %v11 = call i64 @"lang.discard~5a80cd90f2"(ptr %v5)
+  %v11 = call i64 @"lang.discard~3eb3f92f47"(ptr %v5)
   br label %.exit4
 .else10:
-  %v17 = call ptr @"lang.reuse_raw~5ef6657f84"(ptr %v5)
+  %v17 = call ptr @"lang.reuse_raw~96630bb36b"(ptr %v5)
   store i64 3, ptr %v17
   %.d13 = getelementptr inbounds i8, ptr %v17, i64 8
   %.e14 = getelementptr inbounds i8, ptr %.d13, i64 0
@@ -188,7 +188,7 @@ entry:
   %v24 = load i1, ptr %.s29
   br i1 %v24, label %.then30, label %.else31
 .then30:
-  %v30 = call ptr @"describe~c58a7e2988"(ptr %v19)
+  %v30 = call ptr @"describe~92a728241f"(ptr %v19)
   %v31 = getelementptr i8, ptr %v30, i64 0
   %v33 = call i64 @"win/print.write~e36a810535"(ptr %v31, ptr %v30)
   %v35 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -968,7 +968,7 @@ entry:
   ret { ptr, ptr, i64 } %.r52
 }
 
-define internal i64 @"lang.discard~5a80cd90f2"(ptr %v0) #0 {
+define internal i64 @"lang.discard~3eb3f92f47"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -1036,7 +1036,7 @@ entry:
   ret i1 %v3
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~60807a439c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render_u~844e24fc02"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1047,7 +1047,7 @@ entry:
   %.s25 = alloca ptr
   %.s31 = alloca ptr
   %.s45 = alloca i64
-  %v5 = call ptr @"lang.reuse_fit_raw~55f44196e0"(i64 %v0, ptr %v1)
+  %v5 = call ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 %v0, ptr %v1)
   store i64 20, ptr %v5
   store i64 0, ptr %.s4
   store ptr %v5, ptr %.s5
@@ -1126,7 +1126,7 @@ entry:
   ret ptr %v29
 }
 
-define internal ptr @"lang.reuse_fit_raw~55f44196e0"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0d52eabf81"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1465,7 +1465,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~5ef6657f84"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~96630bb36b"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

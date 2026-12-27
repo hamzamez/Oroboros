@@ -234,10 +234,10 @@ entry:
   %.d90 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e91 = getelementptr inbounds ptr, ptr %.d90, i64 2
   %v113 = load ptr, ptr %.e91
-  %.agg92 = call { i64, ptr } @"os/host.ReadFile~a6b0b55145"(ptr %v113)
+  %.agg92 = call { i64, ptr } @"os/host.ReadFile~698a3bbe29"(ptr %v113)
   %v114 = extractvalue { i64, ptr } %.agg92, 0
   %v115 = extractvalue { i64, ptr } %.agg92, 1
-  %.agg94 = call { i64, ptr } @"result.err_map~b1dadf4dac"(i64 %v114, ptr %v115)
+  %.agg94 = call { i64, ptr } @"result.err_map~9ec57cefc1"(i64 %v114, ptr %v115)
   %v116 = extractvalue { i64, ptr } %.agg94, 0
   %v117 = extractvalue { i64, ptr } %.agg94, 1
   %v119 = icmp eq i64 %v116, 1
@@ -339,7 +339,7 @@ entry:
   %v167 = load i1, ptr %.s153
   br i1 %v167, label %.then154, label %.else155
 .then154:
-  %.agg157 = call { ptr, i1 } @"windows/dpapi.through~7c7a3373b0"(ptr %v117, ptr %v137)
+  %.agg157 = call { ptr, i1 } @"windows/dpapi.through~5b58a8c4f3"(ptr %v117, ptr %v137)
   %v200 = extractvalue { ptr, i1 } %.agg157, 0
   %v201 = extractvalue { ptr, i1 } %.agg157, 1
   br i1 %v201, label %.then159, label %.else160
@@ -387,7 +387,7 @@ entry:
   %v242 = call i1 @term.lang.release(ptr %v239, i64 %v240, i64 1)
   br label %.join156
 .else155:
-  %.agg188 = call { ptr, i1 } @"windows/dpapi.through~f7412cef15"(ptr %v117, ptr %v137)
+  %.agg188 = call { ptr, i1 } @"windows/dpapi.through~99ffa07dca"(ptr %v117, ptr %v137)
   %v243 = extractvalue { ptr, i1 } %.agg188, 0
   %v244 = extractvalue { ptr, i1 } %.agg188, 1
   br i1 %v244, label %.then190, label %.else191
@@ -1080,7 +1080,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1497,7 +1497,7 @@ entry:
   ret ptr %v27
 }
 
-define internal { i64, ptr } @"os/host.ReadFile~a6b0b55145"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"os/host.ReadFile~698a3bbe29"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s7 = alloca ptr
   %.s9 = alloca i64
@@ -1513,7 +1513,7 @@ entry:
   %v10 = getelementptr i8, ptr %v1, i64 0
   %v11 = load i64, ptr %v1
   %v15 = load i64, ptr @oro.zerotable
-  %v17 = call ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 %v11, i64 %v15, ptr %v10)
+  %v17 = call ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 %v11, i64 %v15, ptr %v10)
   store i64 %v15, ptr %v17
   store i64 0, ptr %.s9
   br label %.tab10
@@ -3300,7 +3300,7 @@ entry:
   ret i64 %v3
 }
 
-define internal { i64, ptr } @"result.err_map~b1dadf4dac"(i64 range(i64 0, 4294967296) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { i64, ptr } @"result.err_map~9ec57cefc1"(i64 range(i64 0, 4294967296) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -3315,7 +3315,7 @@ entry:
   %v9 = getelementptr i8, ptr %v1, i64 0
   %v10 = load i64, ptr %v1
   %v14 = load i64, ptr @oro.zerotable
-  %v16 = call ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 %v10, i64 %v14, ptr %v9)
+  %v16 = call ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 %v10, i64 %v14, ptr %v9)
   store i64 %v14, ptr %v16
   store i64 0, ptr %.s8
   br label %.tab9
@@ -4212,7 +4212,7 @@ entry:
   ret i64 0
 }
 
-define internal { ptr, i1 } @"windows/dpapi.through~7c7a3373b0"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, i1 } @"windows/dpapi.through~5b58a8c4f3"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s11 = alloca i64
   %.s21 = alloca ptr
@@ -4351,7 +4351,7 @@ entry:
   ret { ptr, i1 } %.r68
 }
 
-define internal { ptr, i1 } @"windows/dpapi.through~f7412cef15"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, i1 } @"windows/dpapi.through~99ffa07dca"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s11 = alloca i64
   %.s21 = alloca ptr

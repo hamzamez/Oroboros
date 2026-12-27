@@ -795,9 +795,9 @@ entry:
   %v132 = extractvalue { ptr, i64, ptr, i64 } %.agg517, 2
   %v133 = extractvalue { ptr, i64, ptr, i64 } %.agg517, 3
   %v134 = call ptr @GetCurrentProcess()
-  %v137 = call ptr @"lang.reuse_fit~13e5f2421b"(i64 %v131, ptr %v130, i64 48)
+  %v137 = call ptr @"lang.reuse_fit~2e0355d56b"(i64 %v131, ptr %v130, i64 48)
   store i64 48, ptr %v137
-  %v141 = call ptr @"lang.reuse_fit~13e5f2421b"(i64 %v133, ptr %v132, i64 24)
+  %v141 = call ptr @"lang.reuse_fit~2e0355d56b"(i64 %v133, ptr %v132, i64 24)
   store i64 24, ptr %v141
   store i32 0, ptr %.cell521
   %v143 = getelementptr i8, ptr %.cell521, i64 0
@@ -2186,7 +2186,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~13e5f2421b"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 24, 49) %v2) #0 {
+define internal ptr @"lang.reuse_fit~2e0355d56b"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 24, 49) %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

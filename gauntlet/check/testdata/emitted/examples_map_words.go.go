@@ -57,7 +57,7 @@ func oroGentext(s string) string {
 }
 
 
-func GenMain() string {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	var n2 int = v1
@@ -69,180 +69,179 @@ func GenMain() string {
 	}
 	if (len(v2) < 2) {
 		fmt.Println("usage: words FILE")
-		return "usage: words FILE"
-	}
-	v17, v18 := os.ReadFile(v2[1])
-	if (v18 == nil) {
-		if (len(v17) > 16777216) {
-			fmt.Println("words: file is larger than this tool accepts")
-			return "words: file is larger than this tool accepts"
-		}
-		v31 := len(v17)
-		var n32 int = v31
-		v32 := make([]byte, n32)
-		for v33 := 0; v33 < n32; v33++ {
-			var e32 int
-			v34 := int(v17[v33])
-			var v44 int
-			if ((v34 >= 65) && (v34 <= 90)) {
-				v44 = (v34 + 32)
+	} else {
+		v16, v17 := os.ReadFile(v2[1])
+		if (v17 == nil) {
+			if (len(v16) > 16777216) {
+				fmt.Println("words: file is larger than this tool accepts")
 			} else {
-				var v51 int
-				if (v34 < 128) {
-					v51 = v34
-				} else {
-					v51 = 32
+				v29 := len(v16)
+				var n30 int = v29
+				v30 := make([]byte, n30)
+				for v31 := 0; v31 < n30; v31++ {
+					var e30 int
+					v32 := int(v16[v31])
+					var v42 int
+					if ((v32 >= 65) && (v32 <= 90)) {
+						v42 = (v32 + 32)
+					} else {
+						var v49 int
+						if (v32 < 128) {
+							v49 = v32
+						} else {
+							v49 = 32
+						}
+						v42 = v49
+					}
+					e30 = v42
+					v30[v31] = byte(e30)
 				}
-				v44 = v51
-			}
-			e32 = v44
-			v32[v33] = byte(e32)
-		}
-		v56 := make(map[string]int, 256)
-		var v59 int = 0
-		v60 := v56
-		for {
-			if ((v59 < 0) || ((v59 >= v31) || (len(v60) >= 1048576))) {
-				break
-			}
-			v82 := int(v17[v59])
-			if (((v82 >= 65) && (v82 <= 90)) || ((v82 >= 97) && (v82 <= 122))) {
-				var v107 int = (v59 + 1)
-				for ; ; v107 = (v107 + 1) {
-					if ((v107 < 0) || (v107 >= len(v17))) {
+				v54 := make(map[string]int, 256)
+				var v57 int = 0
+				v58 := v54
+				for {
+					if ((v57 < 0) || ((v57 >= v29) || (len(v58) >= 1048576))) {
 						break
 					}
-					v117 := int(v17[v107])
-					if (((v117 >= 65) && (v117 <= 90)) || ((v117 >= 97) && (v117 <= 122))) {
+					v80 := int(v16[v57])
+					if (((v80 >= 65) && (v80 <= 90)) || ((v80 >= 97) && (v80 <= 122))) {
+						var v105 int = (v57 + 1)
+						for ; ; v105 = (v105 + 1) {
+							if ((v105 < 0) || (v105 >= len(v16))) {
+								break
+							}
+							v115 := int(v16[v105])
+							if (((v115 >= 65) && (v115 <= 90)) || ((v115 >= 97) && (v115 <= 122))) {
+								continue
+							}
+							break
+						}
+						v140 := (string(v30[v57:(v57)+((v105 - v57))]))
+						v142, ok141 := v58[v140]
+						v141 := 1
+						if ok141 {
+							v141 = 0
+						}
+						var v145 int
+						if (v141 == 0) {
+							v145 = v142
+						} else {
+							v145 = 0
+						}
+						v58[v140] = (v145 + 1)
+						v57 = v105
 						continue
 					}
-					break
+					v57 = (v57 + 1)
+					continue
 				}
-				v142 := (string(v32[v59:(v59)+((v107 - v59))]))
-				v144, ok143 := v60[v142]
-				v143 := 1
-				if ok143 {
-					v143 = 0
+				v155 := make([]string, 0, len(v58))
+				for k := range v58 {
+					v155 = append(v155, k)
 				}
-				var v147 int
-				if (v143 == 0) {
-					v147 = v144
-				} else {
-					v147 = 0
+				sort.Slice(v155, func(i, j int) bool { return v155[i] < v155[j] })
+				v156 := len(v155)
+				var n157 int = v156
+				v157 := make([]uint32, n157)
+				for v158 := 0; v158 < n157; v158++ {
+					var e157 int
+					v161, ok160 := v58[v155[v158]]
+					v160 := 1
+					if ok160 {
+						v160 = 0
+					}
+					var v164 int
+					if (v160 == 0) {
+						v164 = v161
+					} else {
+						v164 = 0
+					}
+					e157 = v164
+					v157[v158] = uint32(e157)
 				}
-				v60[v142] = (v147 + 1)
-				v59 = v107
-				continue
-			}
-			v59 = (v59 + 1)
-			continue
-		}
-		v157 := make([]string, 0, len(v60))
-		for k := range v60 {
-			v157 = append(v157, k)
-		}
-		sort.Slice(v157, func(i, j int) bool { return v157[i] < v157[j] })
-		v158 := len(v157)
-		var n159 int = v158
-		v159 := make([]uint32, n159)
-		for v160 := 0; v160 < n159; v160++ {
-			var e159 int
-			v163, ok162 := v60[v157[v160]]
-			v162 := 1
-			if ok162 {
-				v162 = 0
-			}
-			var v166 int
-			if (v162 == 0) {
-				v166 = v163
-			} else {
-				v166 = 0
-			}
-			e159 = v166
-			v159[v160] = uint32(e159)
-		}
-		v170 := make([]int, v158)
-		var v173 int = 0
-		v174 := v170
-		for ; ; v173 = (v173 + 1) {
-			if (v173 >= v158) {
-				break
-			}
-			v174[v173] = v173
-			continue
-		}
-		v183 := make([]int, v158)
-		var v187 int = 1
-		v188 := v174
-		v189 := v183
-		for {
-			if (v187 >= v158) {
-				break
-			}
-			var v203 int = 0
-			v204 := v189
-			for {
-				if (v203 >= v158) {
-					break
+				v168 := make([]int, v156)
+				var v171 int = 0
+				v172 := v168
+				for ; ; v171 = (v171 + 1) {
+					if (v171 >= v156) {
+						break
+					}
+					v172[v171] = v171
+					continue
 				}
-				var v215 int
-				if (v187 < (v158 - v203)) {
-					v215 = (v203 + v187)
-				} else {
-					v215 = v158
-				}
-				var v223 int
-				if (v187 < (v158 - v215)) {
-					v223 = (v215 + v187)
-				} else {
-					v223 = v158
-				}
-				var v230 int = v203
-				var v231 int = v215
-				v232 := v204
+				v181 := make([]int, v156)
+				var v185 int = 1
+				v186 := v172
+				v187 := v181
 				for {
-					if ((v230 < v215) && ((v231 < v223) && (int(v159[v188[v230]]) < int(v159[v188[v231]])))) {
-						v232[(v230 + (v231 - v215))] = v188[v231]
-						v231 = (v231 + 1)
+					if (v185 >= v156) {
+						break
+					}
+					var v201 int = 0
+					v202 := v187
+					for {
+						if (v201 >= v156) {
+							break
+						}
+						var v213 int
+						if (v185 < (v156 - v201)) {
+							v213 = (v201 + v185)
+						} else {
+							v213 = v156
+						}
+						var v221 int
+						if (v185 < (v156 - v213)) {
+							v221 = (v213 + v185)
+						} else {
+							v221 = v156
+						}
+						var v228 int = v201
+						var v229 int = v213
+						v230 := v202
+						for {
+							if ((v228 < v213) && ((v229 < v221) && (int(v157[v186[v228]]) < int(v157[v186[v229]])))) {
+								v230[(v228 + (v229 - v213))] = v186[v229]
+								v229 = (v229 + 1)
+								continue
+							}
+							if (v228 < v213) {
+								v230[(v228 + (v229 - v213))] = v186[v228]
+								v228 = (v228 + 1)
+								continue
+							}
+							if (v229 < v221) {
+								v230[v229] = v186[v229]
+								v229 = (v229 + 1)
+								continue
+							}
+							break
+						}
+						v201, v202 = v221, v230
 						continue
 					}
-					if (v230 < v215) {
-						v232[(v230 + (v231 - v215))] = v188[v230]
-						v230 = (v230 + 1)
-						continue
+					var v287 int
+					if (v185 < (v156 - v185)) {
+						v287 = (2 * v185)
+					} else {
+						v287 = v156
 					}
-					if (v231 < v223) {
-						v232[v231] = v188[v231]
-						v231 = (v231 + 1)
-						continue
-					}
-					break
+					v185, v186, v187 = v287, v202, v186
+					continue
 				}
-				v203, v204 = v223, v232
-				continue
+				var v296 int = 0
+				for ; ; v296 = (v296 + 1) {
+					if ((v296 >= v156) || (v296 >= 20)) {
+						break
+					}
+					fmt.Println((((strconv.Itoa(int(v157[v186[v296]]))) + "\t") + v155[v186[v296]]))
+					continue
+				}
+				fmt.Println(((strconv.Itoa(v156)) + " distinct words"))
 			}
-			var v289 int
-			if (v187 < (v158 - v187)) {
-				v289 = (2 * v187)
-			} else {
-				v289 = v158
-			}
-			v187, v188, v189 = v289, v204, v188
-			continue
+		} else {
+			fmt.Println("words: cannot read that file")
 		}
-		var v298 int = 0
-		for ; ; v298 = (v298 + 1) {
-			if ((v298 >= v158) || (v298 >= 20)) {
-				break
-			}
-			fmt.Println((((strconv.Itoa(int(v159[v188[v298]]))) + "\t") + v157[v188[v298]]))
-			continue
-		}
-		v326 := ((strconv.Itoa(v158)) + " distinct words")
-		fmt.Println(v326)
-		return v326
 	}
-	fmt.Println("words: cannot read that file")
-	return "words: cannot read that file"
+	return 
 }
 

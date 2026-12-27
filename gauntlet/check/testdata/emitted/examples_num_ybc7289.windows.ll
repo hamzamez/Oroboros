@@ -11,7 +11,7 @@ declare dllimport ptr @GetStdHandle(i32)
 @.str.3 = private unnamed_addr constant { i64, [17 x i8] } { i64 16, [17 x i8] c"0;0,0,0,21,58,20\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [18 x i8] } { i64 17, [18 x i8] c"the nearest below\00" }, align 8
 
-define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v6 = getelementptr i8, ptr @.str.0, i64 0
   %v8 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v6)
@@ -28,7 +28,7 @@ entry:
   %v34 = getelementptr i8, ptr @.str.4, i64 0
   %v36 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v34)
   %v38 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  ret ptr @.str.4
+  ret void
 }
 
 define internal i64 @"win/print.write~ad0336c7e0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

@@ -5,6 +5,6 @@ export function genMain() {
 	console.log("11323");
 	console.log("Monday");
 	console.log("Friday");
-	return "Friday";
+	return;
 }
 

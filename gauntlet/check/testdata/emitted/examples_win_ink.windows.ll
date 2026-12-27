@@ -281,7 +281,7 @@ entry:
   %.c123 = call i32 @FillPath(ptr %v1)
   %v145 = sext i32 %.c123 to i64
   %v146 = call i64 @"told~b99c9a0b5a"(ptr %v1)
-  %v149 = call ptr @"lang.reuse_fit_raw~4a68c4efa5"(i64 %v127, ptr %v126, i64 24)
+  %v149 = call ptr @"lang.reuse_fit_raw~512ad61d39"(i64 %v127, ptr %v126, i64 24)
   store i64 24, ptr %v149
   store i64 0, ptr %.s126
   br label %.tab127
@@ -337,7 +337,7 @@ entry:
   %v182 = getelementptr i8, ptr %v181, i64 0
   %v184 = call i64 @"win/print.write~e36a810535"(ptr %v182, ptr %v181)
   %v186 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %v189 = call ptr @"lang.reuse_fit_raw~4a68c4efa5"(i64 %v129, ptr %v128, i64 16)
+  %v189 = call ptr @"lang.reuse_fit_raw~512ad61d39"(i64 %v129, ptr %v128, i64 16)
   store i64 16, ptr %v189
   store i64 0, ptr %.s168
   br label %.tab169
@@ -1770,7 +1770,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~4a68c4efa5"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 16, 25) %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~512ad61d39"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 16, 25) %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

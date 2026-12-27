@@ -26,7 +26,7 @@ entry:
   %.s39 = alloca i64
   %.s43 = alloca i64
   %v1 = call ptr @"sieve~9fea3657e6"()
-  %v4 = call ptr @"lang.text_new~488bc17821"()
+  %v4 = call ptr @"lang.text_new~10a387a162"()
   store i64 2, ptr %.s5
   store ptr %v4, ptr %.s6
   br label %.head3
@@ -85,7 +85,7 @@ entry:
   %v43 = extractvalue { ptr, i64 } %.agg32, 0
   %v44 = extractvalue { ptr, i64 } %.agg32, 1
   %v46 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %v48 = call ptr @"sieve~89590145d4"(i64 %v44, ptr %v43)
+  %v48 = call ptr @"sieve~11dfdd447e"(i64 %v44, ptr %v43)
   store i64 2, ptr %.s38
   store i64 0, ptr %.s39
   br label %.head36
@@ -445,7 +445,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~80b86cae98"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~2e38569a9a"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -784,7 +784,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~488bc17821"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~10a387a162"() #0 {
 entry:
   %v0 = call ptr @GetProcessHeap()
   %v3 = or i64 64, 0
@@ -805,7 +805,7 @@ entry:
   ret ptr %v15
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sieve~89590145d4"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sieve~11dfdd447e"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -816,7 +816,7 @@ entry:
   %.s33 = alloca i64
   %.s34 = alloca ptr
   %.s38 = alloca ptr
-  %v4 = call ptr @"lang.reuse_fit_raw~80b86cae98"(i64 %v0, ptr %v1)
+  %v4 = call ptr @"lang.reuse_fit_raw~2e38569a9a"(i64 %v0, ptr %v1)
   store i64 1000000, ptr %v4
   store i64 0, ptr %.s4
   store ptr %v4, ptr %.s5

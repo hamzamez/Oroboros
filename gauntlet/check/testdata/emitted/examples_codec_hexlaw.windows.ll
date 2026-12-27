@@ -54,12 +54,12 @@ entry:
   %v15 = icmp samesign sgt i64 %v7, 6
   br i1 %v15, label %.then14, label %.else15
 .then14:
-  %v18 = call i64 @"lang.discard~34c7792779"(i64 %v9, ptr %v8)
-  %v20 = call i64 @"lang.discard~34c7792779"(i64 %v11, ptr %v10)
-  %v22 = call i64 @"lang.discard~34c7792779"(i64 %v13, ptr %v12)
+  %v18 = call i64 @"lang.discard~8671fb6947"(i64 %v9, ptr %v8)
+  %v20 = call i64 @"lang.discard~8671fb6947"(i64 %v11, ptr %v10)
+  %v22 = call i64 @"lang.discard~8671fb6947"(i64 %v13, ptr %v12)
   br label %.exit5
 .else15:
-  %v25 = call ptr @"lang.reuse_fit_raw~d0198f966f"(i64 %v9, i64 %v7, ptr %v8)
+  %v25 = call ptr @"lang.reuse_fit_raw~0fe4cb8ec8"(i64 %v9, i64 %v7, ptr %v8)
   store i64 %v7, ptr %v25
   store i64 0, ptr %.s20
   br label %.tab21
@@ -82,12 +82,12 @@ entry:
   store i64 %.k32, ptr %.s20
   br label %.tab21
 .tabdone24:
-  %v30 = call ptr @"next/hex.encode_by~c72dd2b397"(ptr %v25, i64 %v11, ptr %v10)
-  %.agg34 = call { ptr, i64, ptr } @"next/hex.encode_by~092d67221a"(ptr %v25, i64 %v13, ptr %v12)
+  %v30 = call ptr @"next/hex.encode_by~68d85cdde4"(ptr %v25, i64 %v11, ptr %v10)
+  %.agg34 = call { ptr, i64, ptr } @"next/hex.encode_by~56354b14bd"(ptr %v25, i64 %v13, ptr %v12)
   %v31 = extractvalue { ptr, i64, ptr } %.agg34, 0
   %v32 = extractvalue { ptr, i64, ptr } %.agg34, 1
   %v33 = extractvalue { ptr, i64, ptr } %.agg34, 2
-  %v34 = call ptr @"next/hex.decode_by~c9894f77d0"(ptr %v33, i64 %v32, ptr %v31)
+  %v34 = call ptr @"next/hex.decode_by~0e189ad42c"(ptr %v33, i64 %v32, ptr %v31)
   %v35 = call ptr @"text~c2e732087a"(ptr %v30)
   %v37 = call ptr @"lang.cat~97e31baee8"(ptr %v35)
   %v39 = call ptr @"lang.cat~d608be7d9b"(ptr %v37)
@@ -115,6 +115,7 @@ entry:
   store i64 %v43, ptr %.s12
   br label %.head4
 .exit5:
+  %v56 = call i64 @"next/hex.read~9e0f935098"()
   %v58 = getelementptr i8, ptr @.str.0, i64 0
   %v60 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v58)
   %v62 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -505,7 +506,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -539,7 +540,7 @@ entry:
   ret i64 0
 }
 
-define internal ptr @"lang.reuse_fit_raw~d0198f966f"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~0fe4cb8ec8"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -878,7 +879,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit_raw~dded2d3caa"(i64 range(i64 0, 7) %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~e8c3b7d651"(i64 range(i64 0, 7) %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1217,7 +1218,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_fit~a030b13589"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 13) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~0c959111c3"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 13) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -1537,6 +1538,74 @@ entry:
   ret ptr %v17
 }
 
+define internal range(i64 48, 123) i64 @"next/chars.digit_of#kept"(i64 range(i64 0, 16) %v0) #0 {
+entry:
+  %v2 = icmp samesign slt i64 %v0, 10
+  br i1 %v2, label %.then2, label %.else3
+.then2:
+  %v5 = add nuw nsw i64 48, %v0
+  ret i64 %v5
+.else3:
+  %v8 = add nuw nsw i64 87, %v0
+  ret i64 %v8
+}
+
+define internal range(i64 0, 37) i64 @"next/chars.value#kept"(i64 range(i64 0, 256) %v0) #0 {
+entry:
+  %.s6 = alloca i1
+  %.s15 = alloca i1
+  %.s24 = alloca i1
+  %v2 = icmp samesign sle i64 48, %v0
+  br i1 %v2, label %.then2, label %.else3
+.then2:
+  %v6 = icmp samesign sle i64 %v0, 57
+  store i1 %v6, ptr %.s6
+  br label %.join4
+.else3:
+  store i1 false, ptr %.s6
+  br label %.join4
+.join4:
+  %v3 = load i1, ptr %.s6
+  br i1 %v3, label %.then7, label %.else8
+.then7:
+  %v13 = sub nuw nsw i64 %v0, 48
+  ret i64 %v13
+.else8:
+  %v15 = icmp samesign sle i64 97, %v0
+  br i1 %v15, label %.then11, label %.else12
+.then11:
+  %v19 = icmp samesign sle i64 %v0, 122
+  store i1 %v19, ptr %.s15
+  br label %.join13
+.else12:
+  store i1 false, ptr %.s15
+  br label %.join13
+.join13:
+  %v16 = load i1, ptr %.s15
+  br i1 %v16, label %.then16, label %.else17
+.then16:
+  %v26 = sub nuw nsw i64 %v0, 87
+  ret i64 %v26
+.else17:
+  %v28 = icmp samesign sle i64 65, %v0
+  br i1 %v28, label %.then20, label %.else21
+.then20:
+  %v32 = icmp samesign sle i64 %v0, 90
+  store i1 %v32, ptr %.s24
+  br label %.join22
+.else21:
+  store i1 false, ptr %.s24
+  br label %.join22
+.join22:
+  %v29 = load i1, ptr %.s24
+  br i1 %v29, label %.then25, label %.else26
+.then25:
+  %v39 = sub nuw nsw i64 %v0, 55
+  ret i64 %v39
+.else26:
+  ret i64 36
+}
+
 define internal range(i64 48, 71) i64 @"next/hex.capital#kept"(i64 range(i64 0, 16) %v0) #0 {
 entry:
   %v2 = icmp samesign slt i64 %v0, 10
@@ -1549,14 +1618,16 @@ entry:
   ret i64 %v8
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.decode_by~c9894f77d0"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.decode_by~0e189ad42c"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 7) %v1, ptr %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
+  %.s20 = alloca i64
+  %.s32 = alloca i64
   %v3 = load i64, ptr %v0
   %v5 = udiv i64 %v3, 2
-  %v7 = call ptr @"lang.reuse_fit_raw~dded2d3caa"(i64 %v1, i64 %v5, ptr %v2)
+  %v7 = call ptr @"lang.reuse_fit_raw~e8c3b7d651"(i64 %v1, i64 %v5, ptr %v2)
   store i64 %v5, ptr %v7
   store i64 0, ptr %.s5
   store ptr %v7, ptr %.s6
@@ -1575,98 +1646,62 @@ entry:
   %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v24
   %.b14 = load i8, ptr %.e13
   %v25 = zext i8 %.b14 to i64
-  %v26 = call i64 @"next/hex.digit#kept"(i64 %v25)
-  %v28 = urem i64 %v26, 16
-  %v30 = mul nuw nsw i64 2, %v11
-  %v32 = add nuw nsw i64 %v30, 1
-  %.d19 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e20 = getelementptr inbounds i8, ptr %.d19, i64 %v32
-  %.b21 = load i8, ptr %.e20
-  %v33 = zext i8 %.b21 to i64
-  %v34 = call i64 @"next/hex.digit#kept"(i64 %v33)
-  %v36 = urem i64 %v34, 16
-  %v38 = mul nuw nsw i64 16, %v28
-  %v39 = add nuw nsw i64 %v38, %v36
-  %.d26 = getelementptr inbounds i8, ptr %v12, i64 8
-  %.e27 = getelementptr inbounds i8, ptr %.d26, i64 %v11
-  %.z28 = trunc i64 %v39 to i8
-  store i8 %.z28, ptr %.e27
-  %v42 = add nuw nsw i64 %v11, 1
-  store i64 %v42, ptr %.s5
+  %v26 = call i64 @"next/chars.value#kept"(i64 %v25)
+  %v28 = icmp samesign slt i64 %v26, 16
+  br i1 %v28, label %.then17, label %.else18
+.then17:
+  store i64 %v26, ptr %.s20
+  br label %.join19
+.else18:
+  store i64 16, ptr %.s20
+  br label %.join19
+.join19:
+  %v29 = load i64, ptr %.s20
+  %v34 = urem i64 %v29, 16
+  %v36 = mul nuw nsw i64 2, %v11
+  %v38 = add nuw nsw i64 %v36, 1
+  %.d24 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e25 = getelementptr inbounds i8, ptr %.d24, i64 %v38
+  %.b26 = load i8, ptr %.e25
+  %v39 = zext i8 %.b26 to i64
+  %v40 = call i64 @"next/chars.value#kept"(i64 %v39)
+  %v42 = icmp samesign slt i64 %v40, 16
+  br i1 %v42, label %.then29, label %.else30
+.then29:
+  store i64 %v40, ptr %.s32
+  br label %.join31
+.else30:
+  store i64 16, ptr %.s32
+  br label %.join31
+.join31:
+  %v43 = load i64, ptr %.s32
+  %v48 = urem i64 %v43, 16
+  %v50 = mul nuw nsw i64 16, %v34
+  %v51 = add nuw nsw i64 %v50, %v48
+  %.d36 = getelementptr inbounds i8, ptr %v12, i64 8
+  %.e37 = getelementptr inbounds i8, ptr %.d36, i64 %v11
+  %.z38 = trunc i64 %v51 to i8
+  store i8 %.z38, ptr %.e37
+  %v54 = add nuw nsw i64 %v11, 1
+  store i64 %v54, ptr %.s5
   store ptr %v12, ptr %.s6
   br label %.head3
 .exit4:
   %v10 = load ptr, ptr %.s10
-  %v43 = getelementptr i8, ptr %v0, i64 0
-  %v44 = load i64, ptr %v0
-  %v46 = call i1 @term.lang.release(ptr %v43, i64 %v44, i64 1)
+  %v55 = getelementptr i8, ptr %v0, i64 0
+  %v56 = load i64, ptr %v0
+  %v58 = call i1 @term.lang.release(ptr %v55, i64 %v56, i64 1)
   ret ptr %v10
 }
 
-define internal range(i64 0, 17) i64 @"next/hex.digit#kept"(i64 range(i64 0, 256) %v0) #0 {
-entry:
-  %.s6 = alloca i1
-  %.s15 = alloca i1
-  %.s24 = alloca i1
-  %v2 = icmp samesign sge i64 %v0, 48
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 57
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  br i1 %v3, label %.then7, label %.else8
-.then7:
-  %v13 = sub nuw nsw i64 %v0, 48
-  ret i64 %v13
-.else8:
-  %v15 = icmp samesign sge i64 %v0, 97
-  br i1 %v15, label %.then11, label %.else12
-.then11:
-  %v19 = icmp samesign sle i64 %v0, 102
-  store i1 %v19, ptr %.s15
-  br label %.join13
-.else12:
-  store i1 false, ptr %.s15
-  br label %.join13
-.join13:
-  %v16 = load i1, ptr %.s15
-  br i1 %v16, label %.then16, label %.else17
-.then16:
-  %v26 = sub nuw nsw i64 %v0, 87
-  ret i64 %v26
-.else17:
-  %v28 = icmp samesign sge i64 %v0, 65
-  br i1 %v28, label %.then20, label %.else21
-.then20:
-  %v32 = icmp samesign sle i64 %v0, 70
-  store i1 %v32, ptr %.s24
-  br label %.join22
-.else21:
-  store i1 false, ptr %.s24
-  br label %.join22
-.join22:
-  %v29 = load i1, ptr %.s24
-  br i1 %v29, label %.then25, label %.else26
-.then25:
-  %v39 = sub nuw nsw i64 %v0, 55
-  ret i64 %v39
-.else26:
-  ret i64 16
-}
-
-define internal { ptr, i64, ptr } @"next/hex.encode_by~092d67221a"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
+define internal { ptr, i64, ptr } @"next/hex.encode_by~56354b14bd"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
   %v3 = load i64, ptr %v0
   %v5 = mul nuw nsw i64 2, %v3
-  %v7 = call ptr @"lang.reuse_fit~a030b13589"(i64 %v1, i64 %v5, ptr %v2)
+  %v7 = call ptr @"lang.reuse_fit~0c959111c3"(i64 %v1, i64 %v5, ptr %v2)
   store i64 %v5, ptr %v7
   store i64 0, ptr %.s5
   store ptr %v7, ptr %.s6
@@ -1686,13 +1721,13 @@ entry:
   %.b13 = load i8, ptr %.e12
   %v28 = zext i8 %.b13 to i64
   %v30 = udiv i64 %v28, 16
-  %v31 = call i64 @"next/hex.letter#kept"(i64 %v30)
+  %v31 = call i64 @"next/chars.digit_of#kept"(i64 %v30)
   %.d16 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e17 = getelementptr inbounds i8, ptr %.d16, i64 %v11
   %.b18 = load i8, ptr %.e17
   %v32 = zext i8 %.b18 to i64
   %v34 = urem i64 %v32, 16
-  %v35 = call i64 @"next/hex.letter#kept"(i64 %v34)
+  %v35 = call i64 @"next/chars.digit_of#kept"(i64 %v34)
   %v37 = mul nuw nsw i64 2, %v11
   %.d22 = getelementptr inbounds i8, ptr %v12, i64 8
   %.e23 = getelementptr inbounds i8, ptr %.d22, i64 %v37
@@ -1718,14 +1753,14 @@ entry:
   ret { ptr, i64, ptr } %.r33
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode_by~c72dd2b397"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode_by~68d85cdde4"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
   %v3 = load i64, ptr %v0
   %v5 = mul nuw nsw i64 2, %v3
-  %v7 = call ptr @"lang.reuse_fit~a030b13589"(i64 %v1, i64 %v5, ptr %v2)
+  %v7 = call ptr @"lang.reuse_fit~0c959111c3"(i64 %v1, i64 %v5, ptr %v2)
   store i64 %v5, ptr %v7
   store i64 0, ptr %.s5
   store ptr %v7, ptr %.s6
@@ -1772,16 +1807,44 @@ entry:
   ret ptr %v10
 }
 
-define internal range(i64 48, 103) i64 @"next/hex.letter#kept"(i64 range(i64 0, 16) %v0) #0 {
+define internal i64 @"next/hex.read~9e0f935098"() #0 {
 entry:
-  %v2 = icmp samesign slt i64 %v0, 10
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v5 = add nuw nsw i64 48, %v0
-  ret i64 %v5
-.else3:
-  %v8 = add nuw nsw i64 87, %v0
-  ret i64 %v8
+  %.s2 = alloca i64
+  %.s13 = alloca i64
+  %v2 = call ptr @term.lang.allocate_raw(i64 256, i64 1)
+  store i64 256, ptr %v2
+  store i64 0, ptr %.s2
+  br label %.tab3
+.tab3:
+  %v4 = load i64, ptr %.s2
+  %.c7 = icmp slt i64 %v4, 256
+  br i1 %.c7, label %.tabbody4, label %.tabdone6
+.tabbody4:
+  %v5 = call i64 @"next/chars.value#kept"(i64 %v4)
+  %v7 = icmp samesign slt i64 %v5, 16
+  br i1 %v7, label %.then10, label %.else11
+.then10:
+  store i64 %v5, ptr %.s13
+  br label %.join12
+.else11:
+  store i64 16, ptr %.s13
+  br label %.join12
+.join12:
+  %v8 = load i64, ptr %.s13
+  %.d14 = getelementptr inbounds i8, ptr %v2, i64 8
+  %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v4
+  %.z16 = trunc i64 %v8 to i8
+  store i8 %.z16, ptr %.e15
+  br label %.tabnext5
+.tabnext5:
+  %.k17 = add nuw nsw i64 %v4, 1
+  store i64 %.k17, ptr %.s2
+  br label %.tab3
+.tabdone6:
+  %v12 = getelementptr i8, ptr %v2, i64 0
+  %v13 = load i64, ptr %v2
+  %v15 = call i1 @term.lang.release(ptr %v12, i64 %v13, i64 1)
+  ret i64 0
 }
 
 define internal ptr @term.lang.allocate_raw(i64 %v0, i64 range(i64 1, 17) %v1) #0 {

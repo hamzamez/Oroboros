@@ -589,21 +589,21 @@ public final class examples_codec_base64law.java {
 					if (v683) {
 						final int v687 = (4 * v657);
 						final int v688 = v248[v687];
-						final boolean v690 = (v688 >= 97);
+						final boolean v690 = (97 <= v688);
 						final boolean v691 = (v690 && (v688 <= 122));
 						int v698 = 0;
 						if (v691) {
 							final int v702 = (v688 - 71);
 							v698 = v702;
 						} else {
-							final boolean v704 = (v688 >= 65);
+							final boolean v704 = (65 <= v688);
 							final boolean v705 = (v704 && (v688 <= 90));
 							int v712 = 0;
 							if (v705) {
 								final int v716 = (v688 - 65);
 								v712 = v716;
 							} else {
-								final boolean v718 = (v688 >= 48);
+								final boolean v718 = (48 <= v688);
 								final boolean v719 = (v718 && (v688 <= 57));
 								int v726 = 0;
 								if (v719) {
@@ -626,21 +626,21 @@ public final class examples_codec_base64law.java {
 						final int v739 = (4 * v657);
 						final int v741 = (v739 + 1);
 						final long v742 = v248[v741];
-						final boolean v744 = (v742 >= 97);
+						final boolean v744 = (97 <= v742);
 						final boolean v745 = (v744 && (v742 <= 122));
 						long v752 = 0;
 						if (v745) {
 							final long v756 = (v742 - 71);
 							v752 = v756;
 						} else {
-							final boolean v758 = (v742 >= 65);
+							final boolean v758 = (65 <= v742);
 							final boolean v759 = (v758 && (v742 <= 90));
 							long v766 = 0;
 							if (v759) {
 								final long v770 = (v742 - 65);
 								v766 = v770;
 							} else {
-								final boolean v772 = (v742 >= 48);
+								final boolean v772 = (48 <= v742);
 								final boolean v773 = (v772 && (v742 <= 57));
 								long v780 = 0;
 								if (v773) {
@@ -673,21 +673,21 @@ public final class examples_codec_base64law.java {
 							final int v808 = (4 * v657);
 							final int v810 = (v808 + 2);
 							final int v811 = v248[v810];
-							final boolean v813 = (v811 >= 97);
+							final boolean v813 = (97 <= v811);
 							final boolean v814 = (v813 && (v811 <= 122));
 							int v821 = 0;
 							if (v814) {
 								final int v825 = (v811 - 71);
 								v821 = v825;
 							} else {
-								final boolean v827 = (v811 >= 65);
+								final boolean v827 = (65 <= v811);
 								final boolean v828 = (v827 && (v811 <= 90));
 								int v835 = 0;
 								if (v828) {
 									final int v839 = (v811 - 65);
 									v835 = v839;
 								} else {
-									final boolean v841 = (v811 >= 48);
+									final boolean v841 = (48 <= v811);
 									final boolean v842 = (v841 && (v811 <= 57));
 									int v849 = 0;
 									if (v842) {
@@ -727,21 +727,21 @@ public final class examples_codec_base64law.java {
 				}
 				final int v878 = (4 * v665);
 				final int v879 = v248[v878];
-				final boolean v881 = (v879 >= 97);
+				final boolean v881 = (97 <= v879);
 				final boolean v882 = (v881 && (v879 <= 122));
 				int v889 = 0;
 				if (v882) {
 					final int v893 = (v879 - 71);
 					v889 = v893;
 				} else {
-					final boolean v895 = (v879 >= 65);
+					final boolean v895 = (65 <= v879);
 					final boolean v896 = (v895 && (v879 <= 90));
 					int v903 = 0;
 					if (v896) {
 						final int v907 = (v879 - 65);
 						v903 = v907;
 					} else {
-						final boolean v909 = (v879 >= 48);
+						final boolean v909 = (48 <= v879);
 						final boolean v910 = (v909 && (v879 <= 57));
 						int v917 = 0;
 						if (v910) {
@@ -764,21 +764,21 @@ public final class examples_codec_base64law.java {
 				final int v930 = (4 * v665);
 				final int v932 = (v930 + 1);
 				final long v933 = v248[v932];
-				final boolean v935 = (v933 >= 97);
+				final boolean v935 = (97 <= v933);
 				final boolean v936 = (v935 && (v933 <= 122));
 				long v943 = 0;
 				if (v936) {
 					final long v947 = (v933 - 71);
 					v943 = v947;
 				} else {
-					final boolean v949 = (v933 >= 65);
+					final boolean v949 = (65 <= v933);
 					final boolean v950 = (v949 && (v933 <= 90));
 					long v957 = 0;
 					if (v950) {
 						final long v961 = (v933 - 65);
 						v957 = v961;
 					} else {
-						final boolean v963 = (v933 >= 48);
+						final boolean v963 = (48 <= v933);
 						final boolean v964 = (v963 && (v933 <= 57));
 						long v971 = 0;
 						if (v964) {
@@ -801,21 +801,21 @@ public final class examples_codec_base64law.java {
 				final int v984 = (4 * v665);
 				final int v986 = (v984 + 2);
 				final long v987 = v248[v986];
-				final boolean v989 = (v987 >= 97);
+				final boolean v989 = (97 <= v987);
 				final boolean v990 = (v989 && (v987 <= 122));
 				long v997 = 0;
 				if (v990) {
 					final long v1001 = (v987 - 71);
 					v997 = v1001;
 				} else {
-					final boolean v1003 = (v987 >= 65);
+					final boolean v1003 = (65 <= v987);
 					final boolean v1004 = (v1003 && (v987 <= 90));
 					long v1011 = 0;
 					if (v1004) {
 						final long v1015 = (v987 - 65);
 						v1011 = v1015;
 					} else {
-						final boolean v1017 = (v987 >= 48);
+						final boolean v1017 = (48 <= v987);
 						final boolean v1018 = (v1017 && (v987 <= 57));
 						long v1025 = 0;
 						if (v1018) {
@@ -838,21 +838,21 @@ public final class examples_codec_base64law.java {
 				final int v1038 = (4 * v665);
 				final int v1040 = (v1038 + 3);
 				final int v1041 = v248[v1040];
-				final boolean v1043 = (v1041 >= 97);
+				final boolean v1043 = (97 <= v1041);
 				final boolean v1044 = (v1043 && (v1041 <= 122));
 				int v1051 = 0;
 				if (v1044) {
 					final int v1055 = (v1041 - 71);
 					v1051 = v1055;
 				} else {
-					final boolean v1057 = (v1041 >= 65);
+					final boolean v1057 = (65 <= v1041);
 					final boolean v1058 = (v1057 && (v1041 <= 90));
 					int v1065 = 0;
 					if (v1058) {
 						final int v1069 = (v1041 - 65);
 						v1065 = v1069;
 					} else {
-						final boolean v1071 = (v1041 >= 48);
+						final boolean v1071 = (48 <= v1041);
 						final boolean v1072 = (v1071 && (v1041 <= 57));
 						int v1079 = 0;
 						if (v1072) {
@@ -937,21 +937,21 @@ public final class examples_codec_base64law.java {
 		final byte[] v1176 = new byte[n5];
 		for (int v1177 = 0; v1177 < n5; v1177++) {
 			int e6 = 0;
-			final boolean v1179 = (v1177 >= 97);
+			final boolean v1179 = (97 <= v1177);
 			final boolean v1180 = (v1179 && (v1177 <= 122));
 			int v1187 = 0;
 			if (v1180) {
 				final int v1191 = (v1177 - 71);
 				v1187 = v1191;
 			} else {
-				final boolean v1193 = (v1177 >= 65);
+				final boolean v1193 = (65 <= v1177);
 				final boolean v1194 = (v1193 && (v1177 <= 90));
 				int v1201 = 0;
 				if (v1194) {
 					final int v1205 = (v1177 - 65);
 					v1201 = v1205;
 				} else {
-					final boolean v1207 = (v1177 >= 48);
+					final boolean v1207 = (48 <= v1177);
 					final boolean v1208 = (v1207 && (v1177 <= 57));
 					int v1215 = 0;
 					if (v1208) {
@@ -977,21 +977,21 @@ public final class examples_codec_base64law.java {
 			if (v1229) {
 				v1241 = 64;
 			} else {
-				final boolean v1246 = (v1177 >= 97);
+				final boolean v1246 = (97 <= v1177);
 				final boolean v1247 = (v1246 && (v1177 <= 122));
 				int v1254 = 0;
 				if (v1247) {
 					final int v1258 = (v1177 - 71);
 					v1254 = v1258;
 				} else {
-					final boolean v1260 = (v1177 >= 65);
+					final boolean v1260 = (65 <= v1177);
 					final boolean v1261 = (v1260 && (v1177 <= 90));
 					int v1268 = 0;
 					if (v1261) {
 						final int v1272 = (v1177 - 65);
 						v1268 = v1272;
 					} else {
-						final boolean v1274 = (v1177 >= 48);
+						final boolean v1274 = (48 <= v1177);
 						final boolean v1275 = (v1274 && (v1177 <= 57));
 						int v1282 = 0;
 						if (v1275) {

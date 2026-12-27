@@ -41,36 +41,47 @@ export function genMain() {
 							} else {
 								let v63;
 								if ((v47.length === 32)) {
-									const n1 = 64;
+									const n1 = 16;
 									const v66 = new Uint8Array(n1);
 									for (let v67 = 0; v67 < n1; v67++) {
 										let e2;
-										const v72 = (((v67 & 1) === 0) ? (v47[(v67 >> 1)] >> 4) : (v47[(v67 >> 1)] & 15));
-										e2 = ((v72 < 10) ? (48 + v72) : (87 + v72));
+										e2 = ((v67 < 10) ? (48 + v67) : (87 + v67));
 										v66[v67] = e2;
 									}
-									v63 = (oro_utf8.decode(v66.subarray(0, (0) + (64))));
+									const v80 = new Uint8Array((2 * v47.length));
+									let v83 = 0;
+									let v84 = v80;
+									for (;; v83 = (v83 + 1)) {
+										if ((v83 >= v47.length)) {
+											break;
+										}
+										const v104 = v47[v83];
+										v84[(2 * v83)] = v66[(v47[v83] >> 4)];
+										v84[((2 * v83) + 1)] = v66[(v104 & 15)];
+										continue;
+									}
+									v63 = (oro_utf8.decode(v84.subarray(0, (0) + (v84.length))));
 								} else {
 									v63 = "no hash";
 								}
-								const v100 = (document.getElementById("hash"));
-								if ((v100 === null)) {
+								const v125 = (document.getElementById("hash"));
+								if ((v125 === null)) {
 								} else {
-									v100.textContent = v63;
+									v125.textContent = v63;
 								}
 							}
 						}
 						return;
 					};
-					const v108 = (v109) => {
-						const v111 = (document.getElementById("hash"));
-						if ((v111 === null)) {
+					const v133 = (v134) => {
+						const v136 = (document.getElementById("hash"));
+						if ((v136 === null)) {
 						} else {
-							v111.textContent = "no hash";
+							v136.textContent = "no hash";
 						}
 						return;
 					};
-					v40.then(v41, v108);
+					v40.then(v41, v133);
 				}
 				return;
 			};

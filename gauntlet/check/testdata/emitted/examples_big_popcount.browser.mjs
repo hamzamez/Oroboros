@@ -12,9 +12,8 @@ export function genMain() {
 		v360 = ((v360 + (BigInt(1))));
 		continue;
 	}
-	const v371 = (String(v360));
-	console.log(v371);
-	return v371;
+	console.log((String(v360)));
+	return;
 }
 
 export function genRun(v0, v1) {

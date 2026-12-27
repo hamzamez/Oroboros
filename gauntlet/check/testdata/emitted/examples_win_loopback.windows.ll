@@ -94,7 +94,7 @@ entry:
   %.agg11 = call { ptr, i64 } @"told~561e6975bc"(i64 %v10)
   %v11 = extractvalue { ptr, i64 } %.agg11, 0
   %v12 = extractvalue { ptr, i64 } %.agg11, 1
-  %v15 = call ptr @"lang.reuse_fit~f9079af3b0"(i64 %v12, ptr %v11)
+  %v15 = call ptr @"lang.reuse_fit~3a5ca7b7fb"(i64 %v12, ptr %v11)
   store i64 257, ptr %v15
   store i64 %v3, ptr %.cell14
   %v17 = getelementptr i8, ptr %.cell14, i64 0
@@ -1696,7 +1696,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit~f9079af3b0"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit~3a5ca7b7fb"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

@@ -29,13 +29,13 @@ entry:
   ret i64 %v14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_div_small~acd403ac74"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_div_small~84d55ccef3"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
-  %v4 = call ptr @"lang.reuse~8c8572633a"(ptr %v0)
+  %v4 = call ptr @"lang.reuse~6bf75b2323"(ptr %v0)
   store i64 3, ptr %v4
   store i64 2, ptr %.s4
   store i64 0, ptr %.s5
@@ -187,7 +187,7 @@ entry:
   %.agg3 = call { ptr, ptr } @"bn_sub~29cfc3438b"(ptr %v2, ptr %v4)
   %v5 = extractvalue { ptr, ptr } %.agg3, 0
   %v6 = extractvalue { ptr, ptr } %.agg3, 1
-  %v7 = call ptr @"bn_div_small~acd403ac74"(ptr %v5, ptr %v6)
+  %v7 = call ptr @"bn_div_small~84d55ccef3"(ptr %v5, ptr %v6)
   %v8 = call i64 @"at#kept"(ptr %v7, i64 %v0)
   %v10 = add nuw nsw i64 %v0, 1
   %v11 = call i64 @"at#kept"(ptr %v7, i64 %v10)
@@ -199,7 +199,7 @@ entry:
   ret i64 %v18
 }
 
-define internal ptr @"lang.reuse~8c8572633a"(ptr %v0) #0 {
+define internal ptr @"lang.reuse~6bf75b2323"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

@@ -75,7 +75,7 @@ entry:
   %v28 = call i1 @term.lang.release(ptr %v25, i64 %v26, i64 2)
   %v29 = getelementptr i8, ptr %v17, i64 0
   %v30 = load i64, ptr %v17
-  %v33 = call ptr @"sort.by~c8c62cb54a"(ptr %v20, i64 %v30, ptr %v29)
+  %v33 = call ptr @"sort.by~d401eaa85d"(ptr %v20, i64 %v30, ptr %v29)
   store i64 1, ptr %.s40
   store i64 0, ptr %.s41
   br label %.head38
@@ -134,7 +134,7 @@ entry:
   ret i64 %v36
 }
 
-define internal ptr @"lang.reuse_fit_raw~ac79424696"(i64 range(i64 1, 62) %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~e311adb6b7"(i64 range(i64 1, 62) %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -718,7 +718,7 @@ entry:
   ret ptr %v22
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~c8c62cb54a"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~d401eaa85d"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -741,7 +741,7 @@ entry:
   %.s119 = alloca ptr
   %.s126 = alloca i64
   %v3 = load i64, ptr %v0
-  %v5 = call ptr @"lang.reuse_fit_raw~ac79424696"(i64 %v1, i64 %v3, ptr %v2)
+  %v5 = call ptr @"lang.reuse_fit_raw~e311adb6b7"(i64 %v1, i64 %v3, ptr %v2)
   store i64 %v3, ptr %v5
   store i64 0, ptr %.s4
   store ptr %v5, ptr %.s5

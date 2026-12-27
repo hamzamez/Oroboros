@@ -56,7 +56,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.2 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~bae077adb2"(i64 range(i64 1, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~c446235407"(i64 range(i64 1, 1001) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -354,7 +354,7 @@ entry:
   %v198 = icmp samesign sge i64 %v195, %v0
   br i1 %v198, label %.then152, label %.else153
 .then152:
-  %v202 = call i64 @"lang.discard~b837a466af"(i64 %v197, ptr %v196)
+  %v202 = call i64 @"lang.discard~7b7622f97d"(i64 %v197, ptr %v196)
   %v203 = getelementptr i8, ptr %v194, i64 0
   %v204 = load i64, ptr %v194
   %v206 = call i1 @term.lang.release(ptr %v203, i64 %v204, i64 8)
@@ -376,7 +376,7 @@ entry:
   ret ptr %v192
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"gcd~028f351eab"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"gcd~65452c8181"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
   %.s14 = alloca i64
@@ -1344,7 +1344,7 @@ entry:
   %v443 = load i1, ptr %.s467
   br i1 %v443, label %.then468, label %.else469
 .then468:
-  %v623 = call i64 @"lang.discard~b837a466af"(i64 %v419, ptr %v418)
+  %v623 = call i64 @"lang.discard~7b7622f97d"(i64 %v419, ptr %v418)
   %v624 = getelementptr i8, ptr %v417, i64 0
   %v625 = load i64, ptr %v417
   %v627 = call ptr @"nat.mul~tok"(ptr %v402, ptr %v416, ptr %v624, i64 %v625)
@@ -1914,7 +1914,7 @@ entry:
   store i64 %v1034, ptr %.s312
   br label %.head307
 .else781:
-  %v1038 = call i64 @"lang.discard~b837a466af"(i64 %v419, ptr %v418)
+  %v1038 = call i64 @"lang.discard~7b7622f97d"(i64 %v419, ptr %v418)
   %v1039 = call ptr @nat.sub(ptr %v417, ptr %v416)
   %v1040 = getelementptr i8, ptr %v417, i64 0
   %v1041 = load i64, ptr %v417
@@ -1945,58 +1945,58 @@ entry:
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v5 = call ptr @"fib~bae077adb2"(i64 300)
-  %v7 = call ptr @"fib~bae077adb2"(i64 200)
-  %v8 = call ptr @"gcd~028f351eab"(ptr %v5, ptr %v7)
+  %v5 = call ptr @"fib~c446235407"(i64 300)
+  %v7 = call ptr @"fib~c446235407"(i64 200)
+  %v8 = call ptr @"gcd~65452c8181"(ptr %v5, ptr %v7)
   ret ptr %v8
 .else3:
   %v11 = icmp eq i64 %v0, 1
   br i1 %v11, label %.then8, label %.else9
 .then8:
-  %v14 = call ptr @"fib~bae077adb2"(i64 1000)
-  %v16 = call ptr @"fib~bae077adb2"(i64 750)
-  %v17 = call ptr @"gcd~028f351eab"(ptr %v14, ptr %v16)
+  %v14 = call ptr @"fib~c446235407"(i64 1000)
+  %v16 = call ptr @"fib~c446235407"(i64 750)
+  %v17 = call ptr @"gcd~65452c8181"(ptr %v14, ptr %v16)
   ret ptr %v17
 .else9:
   %v20 = icmp eq i64 %v0, 2
   br i1 %v20, label %.then14, label %.else15
 .then14:
-  %v23 = call ptr @"fib~bae077adb2"(i64 999)
-  %v25 = call ptr @"fib~bae077adb2"(i64 333)
-  %v26 = call ptr @"gcd~028f351eab"(ptr %v23, ptr %v25)
+  %v23 = call ptr @"fib~c446235407"(i64 999)
+  %v25 = call ptr @"fib~c446235407"(i64 333)
+  %v26 = call ptr @"gcd~65452c8181"(ptr %v23, ptr %v25)
   ret ptr %v26
 .else15:
   %v29 = icmp eq i64 %v0, 3
   br i1 %v29, label %.then20, label %.else21
 .then20:
-  %v32 = call ptr @"fib~bae077adb2"(i64 97)
-  %v34 = call ptr @"fib~bae077adb2"(i64 89)
-  %v35 = call ptr @"gcd~028f351eab"(ptr %v32, ptr %v34)
+  %v32 = call ptr @"fib~c446235407"(i64 97)
+  %v34 = call ptr @"fib~c446235407"(i64 89)
+  %v35 = call ptr @"gcd~65452c8181"(ptr %v32, ptr %v34)
   ret ptr %v35
 .else21:
   %v38 = icmp eq i64 %v0, 4
   br i1 %v38, label %.then26, label %.else27
 .then26:
-  %v41 = call ptr @"fib~bae077adb2"(i64 1000)
-  %v43 = call ptr @"fib~bae077adb2"(i64 1000)
-  %v44 = call ptr @"gcd~028f351eab"(ptr %v41, ptr %v43)
+  %v41 = call ptr @"fib~c446235407"(i64 1000)
+  %v43 = call ptr @"fib~c446235407"(i64 1000)
+  %v44 = call ptr @"gcd~65452c8181"(ptr %v41, ptr %v43)
   ret ptr %v44
 .else27:
   %v47 = icmp eq i64 %v0, 5
   br i1 %v47, label %.then32, label %.else33
 .then32:
-  %v50 = call ptr @"fib~bae077adb2"(i64 1)
-  %v52 = call ptr @"fib~bae077adb2"(i64 1)
-  %v53 = call ptr @"gcd~028f351eab"(ptr %v50, ptr %v52)
+  %v50 = call ptr @"fib~c446235407"(i64 1)
+  %v52 = call ptr @"fib~c446235407"(i64 1)
+  %v53 = call ptr @"gcd~65452c8181"(ptr %v50, ptr %v52)
   ret ptr %v53
 .else33:
-  %v56 = call ptr @"fib~bae077adb2"(i64 512)
-  %v58 = call ptr @"fib~bae077adb2"(i64 256)
-  %v59 = call ptr @"gcd~028f351eab"(ptr %v56, ptr %v58)
+  %v56 = call ptr @"fib~c446235407"(i64 512)
+  %v58 = call ptr @"fib~c446235407"(i64 256)
+  %v59 = call ptr @"gcd~65452c8181"(ptr %v56, ptr %v58)
   ret ptr %v59
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null

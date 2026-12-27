@@ -14,7 +14,7 @@ declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal { ptr, ptr } @"csort~b8704cd014"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr %v2) #0 {
+define internal { ptr, ptr } @"csort~6456269c94"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr %v2) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca i64
@@ -22,10 +22,10 @@ entry:
   %.s9 = alloca ptr
   %.s13 = alloca ptr
   %.s22 = alloca i1
-  %v5 = call ptr @"lang.reuse~6d7a28b576"(ptr %v0, i64 16)
+  %v5 = call ptr @"lang.reuse~0cf0288376"(ptr %v0, i64 16)
   store i64 16, ptr %v5
   %v7 = call ptr @"each~a2f55e97b0"(ptr %v5, ptr %v1)
-  %v11 = call ptr @"lang.reuse~6d7a28b576"(ptr %v2, i64 20)
+  %v11 = call ptr @"lang.reuse~0cf0288376"(ptr %v2, i64 20)
   store i64 20, ptr %v11
   store i64 0, ptr %.s6
   store i64 0, ptr %.s7
@@ -220,7 +220,7 @@ entry:
   %v31 = icmp samesign slt i64 %v25, 100
   br i1 %v31, label %.then23, label %.else24
 .then23:
-  %v35 = call ptr @"lang.reuse_raw~2e37d11d5a"(ptr %v27)
+  %v35 = call ptr @"lang.reuse_raw~d17d3442cb"(ptr %v27)
   store i64 20, ptr %v35
   store i64 0, ptr %.s26
   br label %.tab27
@@ -243,7 +243,7 @@ entry:
   store i64 %.k39, ptr %.s26
   br label %.tab27
 .tabdone30:
-  %.agg40 = call { ptr, ptr } @"csort~b8704cd014"(ptr %v28, ptr %v35, ptr %v29)
+  %.agg40 = call { ptr, ptr } @"csort~6456269c94"(ptr %v28, ptr %v35, ptr %v29)
   %v45 = extractvalue { ptr, ptr } %.agg40, 0
   %v46 = extractvalue { ptr, ptr } %.agg40, 1
   store i64 1, ptr %.s44
@@ -324,9 +324,9 @@ entry:
   store ptr %v70, ptr %.s21
   br label %.head15
 .else24:
-  %v90 = call i64 @"lang.discard~f0431450a3"(ptr %v27, i64 20)
-  %v93 = call i64 @"lang.discard~f0431450a3"(ptr %v28, i64 16)
-  %v96 = call i64 @"lang.discard~f0431450a3"(ptr %v29, i64 20)
+  %v90 = call i64 @"lang.discard~c22666c1a7"(ptr %v27, i64 20)
+  %v93 = call i64 @"lang.discard~c22666c1a7"(ptr %v28, i64 16)
+  %v96 = call i64 @"lang.discard~c22666c1a7"(ptr %v29, i64 20)
   %v97 = call i64 @"io.print_int#kept"(i64 %v26)
   store i64 %v97, ptr %.s83
   br label %.exit16
@@ -534,7 +534,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~f0431450a3"(ptr %v0, i64 range(i64 16, 21) %v1) #0 {
+define internal i64 @"lang.discard~c22666c1a7"(ptr %v0, i64 range(i64 16, 21) %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v0, null
@@ -700,7 +700,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_raw~2e37d11d5a"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~d17d3442cb"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -809,7 +809,7 @@ entry:
   ret ptr %v12
 }
 
-define internal ptr @"lang.reuse~6d7a28b576"(ptr %v0, i64 range(i64 16, 21) %v1) #0 {
+define internal ptr @"lang.reuse~0cf0288376"(ptr %v0, i64 range(i64 16, 21) %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64

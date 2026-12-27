@@ -66,11 +66,11 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_value(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {
 entry:
-  %v5 = call ptr @"horner~27d21b08e1"(ptr %v0, i64 %v1)
+  %v5 = call ptr @"horner~41cd11ee2f"(ptr %v0, i64 %v1)
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"horner~27d21b08e1"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"horner~41cd11ee2f"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 -9, 10) %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -253,13 +253,13 @@ entry:
   %v111 = icmp samesign sle i64 %v101, 0
   br i1 %v111, label %.then82, label %.else83
 .then82:
-  %v115 = call i64 @"lang.discard~05b238691f"(ptr %v103)
-  %v117 = call i64 @"lang.discard~b837a466af"(i64 %v105, ptr %v104)
+  %v115 = call i64 @"lang.discard~9b1831fed7"(ptr %v103)
+  %v117 = call i64 @"lang.discard~7b7622f97d"(i64 %v105, ptr %v104)
   store ptr %v102, ptr %.s86
   br label %.exit75
 .else83:
   %v120 = sub nuw nsw i64 %v101, 1
-  %v123 = call ptr @"lang.reuse_raw~04ad668707"(ptr %v103)
+  %v123 = call ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v103)
   store i64 3, ptr %v123
   store i64 0, ptr %.s91
   store ptr %v123, ptr %.s92
@@ -396,7 +396,7 @@ entry:
   %.e162 = getelementptr inbounds i8, ptr %.d161, i64 %v222
   %.b163 = load i8, ptr %.e162
   %v223 = sext i8 %.b163 to i64
-  %v226 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v216, ptr %v215)
+  %v226 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v216, ptr %v215)
   store i64 3, ptr %v226
   store i64 0, ptr %.s167
   store ptr %v226, ptr %.s168
@@ -731,17 +731,17 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~05b238691f"(ptr %v0) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
-  %v11 = icmp eq ptr %v0, null
+  %v11 = icmp eq ptr %v1, null
   br i1 %v11, label %.then2, label %.else3
 .then2:
   br label %.join4
 .else3:
   %v13 = call ptr @GetProcessHeap()
   %.c5 = trunc i64 0 to i32
-  %.c6 = call i32 @HeapFree(ptr %v13, i32 %.c5, ptr %v0)
+  %.c6 = call i32 @HeapFree(ptr %v13, i32 %.c5, ptr %v1)
   %v15 = sext i32 %.c6 to i64
   %v17 = icmp eq i64 %v15, 0
   br i1 %v17, label %.then8, label %.else9
@@ -765,17 +765,17 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~9b1831fed7"(ptr %v0) #0 {
 entry:
   %.s11 = alloca i1
-  %v11 = icmp eq ptr %v1, null
+  %v11 = icmp eq ptr %v0, null
   br i1 %v11, label %.then2, label %.else3
 .then2:
   br label %.join4
 .else3:
   %v13 = call ptr @GetProcessHeap()
   %.c5 = trunc i64 0 to i32
-  %.c6 = call i32 @HeapFree(ptr %v13, i32 %.c5, ptr %v1)
+  %.c6 = call i32 @HeapFree(ptr %v13, i32 %.c5, ptr %v0)
   %v15 = sext i32 %.c6 to i64
   %v17 = icmp eq i64 %v15, 0
   br i1 %v17, label %.then8, label %.else9
@@ -931,7 +931,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1270,7 +1270,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~04ad668707"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64

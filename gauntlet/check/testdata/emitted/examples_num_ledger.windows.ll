@@ -85,12 +85,12 @@ entry:
   %.d9 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e10 = getelementptr inbounds ptr, ptr %.d9, i64 1
   %v14 = load ptr, ptr %.e10
-  %.agg11 = call { i64, i64, ptr, i64 } @"os/host.ReadFile~bae98c3617"(ptr %v14)
+  %.agg11 = call { i64, i64, ptr, i64 } @"os/host.ReadFile~e9d8f604cc"(ptr %v14)
   %v15 = extractvalue { i64, i64, ptr, i64 } %.agg11, 0
   %v16 = extractvalue { i64, i64, ptr, i64 } %.agg11, 1
   %v17 = extractvalue { i64, i64, ptr, i64 } %.agg11, 2
   %v18 = extractvalue { i64, i64, ptr, i64 } %.agg11, 3
-  %.agg13 = call { i64, ptr } @"result.err_map~b970703d27"(i64 %v15, ptr %v17, i64 %v18)
+  %.agg13 = call { i64, ptr } @"result.err_map~53fa03a0ca"(i64 %v15, ptr %v17, i64 %v18)
   %v20 = extractvalue { i64, ptr } %.agg13, 0
   %v21 = extractvalue { i64, ptr } %.agg13, 1
   %v23 = icmp eq i64 %v20, 1
@@ -1560,7 +1560,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -2083,7 +2083,7 @@ entry:
   ret ptr %v27
 }
 
-define internal { i64, i64, ptr, i64 } @"os/host.ReadFile~bae98c3617"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, i64, ptr, i64 } @"os/host.ReadFile~e9d8f604cc"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s7 = alloca ptr
   %.s8 = alloca i64
@@ -2101,7 +2101,7 @@ entry:
   %v11 = getelementptr i8, ptr %v1, i64 0
   %v12 = load i64, ptr %v1
   %v16 = load i64, ptr @oro.zerotable
-  %v18 = call ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 %v12, i64 %v16, ptr %v11)
+  %v18 = call ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 %v12, i64 %v16, ptr %v11)
   store i64 %v16, ptr %v18
   store i64 0, ptr %.s10
   br label %.tab11
@@ -3788,7 +3788,7 @@ entry:
   ret i64 %v4
 }
 
-define internal { i64, ptr } @"result.err_map~b970703d27"(i64 range(i64 0, 4294967296) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4294967296) %v2) #0 {
+define internal { i64, ptr } @"result.err_map~53fa03a0ca"(i64 range(i64 0, 4294967296) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4294967296) %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -3803,7 +3803,7 @@ entry:
   %v10 = getelementptr i8, ptr %v1, i64 0
   %v11 = load i64, ptr %v1
   %v16 = load i64, ptr @oro.zerotable
-  %v18 = call ptr @"lang.reuse_fit_raw~e6f33e9bbc"(i64 %v11, i64 %v16, ptr %v10)
+  %v18 = call ptr @"lang.reuse_fit_raw~7b7c66e0a8"(i64 %v11, i64 %v16, ptr %v10)
   store i64 %v16, ptr %v18
   store i64 0, ptr %.s8
   br label %.tab9

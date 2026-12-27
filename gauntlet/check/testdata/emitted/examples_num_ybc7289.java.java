@@ -7,7 +7,7 @@ public final class examples_num_ybc7289.java {
     private static final byte[] orotblcf4c8cf36c01fc13_byte__ = new byte[]{(byte) 51, (byte) 48, (byte) 32, (byte) 194, (byte) 183, (byte) 32, (byte) 49, (byte) 59, (byte) 50, (byte) 52, (byte) 44, (byte) 53, (byte) 49, (byte) 44, (byte) 49, (byte) 48, (byte) 32, (byte) 105, (byte) 115, (byte) 32, (byte) 52, (byte) 50, (byte) 59, (byte) 50, (byte) 53, (byte) 44, (byte) 51, (byte) 53, (byte) 10};
     private static final byte[] orotblfca3e56bc7db88a8_byte__ = new byte[]{(byte) 48, (byte) 59, (byte) 48, (byte) 44, (byte) 48, (byte) 44, (byte) 48, (byte) 44, (byte) 50, (byte) 49, (byte) 44, (byte) 53, (byte) 56, (byte) 44, (byte) 50, (byte) 48, (byte) 10};
 
-	public static String genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl740fd51b19d9888f_byte__;
 		v0.write(v1, 0, 11);
@@ -28,7 +28,7 @@ public final class examples_num_ybc7289.java {
 		final byte[] v25 = orotbl2ce6db1e9ef421e4_byte__;
 		v24.write(v25, 0, 18);
 		v24.flush();
-		return "the nearest below";
+		return;
 	}
 
 }

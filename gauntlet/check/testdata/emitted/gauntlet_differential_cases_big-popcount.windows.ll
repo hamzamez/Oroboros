@@ -80,14 +80,14 @@ entry:
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v5 = call ptr @"pow3~ec125facc2"(i64 1000)
-  %v6 = call ptr @"ones~521aa9ea95"(ptr %v5)
+  %v5 = call ptr @"pow3~b8617a80be"(i64 1000)
+  %v6 = call ptr @"ones~b4964ed598"(ptr %v5)
   ret ptr %v6
 .else3:
   %v9 = icmp eq i64 %v0, 1
   br i1 %v9, label %.then7, label %.else8
 .then7:
-  %v11 = call ptr @"ones~ae62a2c0de"()
+  %v11 = call ptr @"ones~5d295742da"()
   ret ptr %v11
 .else8:
   %v14 = icmp eq i64 %v0, 2
@@ -360,15 +360,15 @@ entry:
   %v213 = icmp eq i64 %v0, 4
   br i1 %v213, label %.then162, label %.else163
 .then162:
-  %v216 = call ptr @"pow3~ec125facc2"(i64 4999)
-  %v217 = call ptr @"ones~521aa9ea95"(ptr %v216)
+  %v216 = call ptr @"pow3~b8617a80be"(i64 4999)
+  %v217 = call ptr @"ones~b4964ed598"(ptr %v216)
   ret ptr %v217
 .else163:
-  %v219 = call ptr @"ones~c42d2198e5"()
+  %v219 = call ptr @"ones~b241ca6489"()
   ret ptr %v219
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -402,7 +402,7 @@ entry:
   ret i64 0
 }
 
-define internal ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -741,7 +741,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.reuse_raw~04ad668707"(ptr %v0) #0 {
+define internal ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v0) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -21362,517 +21362,7 @@ entry:
   ret ptr %v601
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"ones~521aa9ea95"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s4 = alloca i64
-  %.s5 = alloca ptr
-  %.s9 = alloca ptr
-  %.s18 = alloca i64
-  %.s23 = alloca i64
-  %.cell34 = alloca i32
-  %.cell40 = alloca i32
-  %.s51 = alloca i64
-  %.s53 = alloca i64
-  %.s68 = alloca i64
-  %.s76 = alloca ptr
-  %.s77 = alloca ptr
-  %.s78 = alloca ptr
-  %.s79 = alloca i64
-  %.s80 = alloca ptr
-  %.s81 = alloca i64
-  %.s87 = alloca i64
-  %.s95 = alloca i64
-  %.s109 = alloca i64
-  %.s122 = alloca i64
-  %.s127 = alloca i64
-  %.s132 = alloca i64
-  %.s143 = alloca i64
-  %.s148 = alloca i64
-  %.s153 = alloca i64
-  %.s158 = alloca i64
-  %.s164 = alloca i64
-  %.s168 = alloca i64
-  %.s173 = alloca i64
-  %.s178 = alloca i64
-  %.s185 = alloca i64
-  %.s190 = alloca i64
-  %.s200 = alloca i64
-  %.s205 = alloca i64
-  %.s212 = alloca i64
-  %.s217 = alloca i64
-  %.s225 = alloca i1
-  %.s231 = alloca ptr
-  %v4 = call ptr @term.lang.allocate_raw(i64 3, i64 8)
-  store i64 3, ptr %v4
-  store i64 0, ptr %.s4
-  store ptr %v4, ptr %.s5
-  br label %.head2
-.head2:
-  %v8 = load i64, ptr %.s4
-  %v9 = load ptr, ptr %.s5
-  %v11 = icmp samesign sge i64 %v8, 3
-  br i1 %v11, label %.then7, label %.else8
-.then7:
-  store ptr %v9, ptr %.s9
-  br label %.exit3
-.else8:
-  %v15 = icmp eq i64 %v8, 2
-  br i1 %v15, label %.then11, label %.else12
-.then11:
-  %v18 = icmp samesign slt i64 0, 0
-  %v20 = icmp eq i64 0, 0
-  br i1 %v20, label %.then15, label %.else16
-.then15:
-  store i64 0, ptr %.s18
-  br label %.join17
-.else16:
-  store i64 1, ptr %.s18
-  br label %.join17
-.join17:
-  %v21 = load i64, ptr %.s18
-  %v27 = icmp samesign slt i64 %v21, 1
-  br i1 %v27, label %.then20, label %.else21
-.then20:
-  store i64 0, ptr %.s23
-  br label %.join22
-.else21:
-  %v33 = icmp sgt i64 %v21, 2147483647
-  br i1 %v33, label %.then25, label %.else26
-.then25:
-  %v37 = getelementptr i8, ptr @.str.0, i64 0
-  %v38 = load i64, ptr %v37
-  %v40 = icmp sle i64 %v38, 4294967295
-  br i1 %v40, label %.then30, label %.else31
-.then30:
-  %.c33 = trunc i64 4294967284 to i32
-  %v43 = call ptr @GetStdHandle(i32 %.c33)
-  store i32 0, ptr %.cell34
-  %v44 = getelementptr i8, ptr %.cell34, i64 0
-  %.c35 = getelementptr inbounds i8, ptr %v37, i64 8
-  %.c36 = load i64, ptr %v37, align 8
-  %.c37 = trunc i64 %.c36 to i32
-  %.c38 = call i32 @WriteFile(ptr %v43, ptr %.c35, i32 %.c37, ptr %v44, ptr null)
-  %v45 = sext i32 %.c38 to i64
-  br label %.join32
-.else31:
-  br label %.join32
-.join32:
-  %.c39 = trunc i64 4294967284 to i32
-  %v51 = call ptr @GetStdHandle(i32 %.c39)
-  store i32 0, ptr %.cell40
-  %v52 = getelementptr i8, ptr %.cell40, i64 0
-  %.c41 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
-  %.c42 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
-  %.c43 = trunc i64 %.c42 to i32
-  %.c44 = call i32 @WriteFile(ptr %v51, ptr %.c41, i32 %.c43, ptr %v52, ptr null)
-  %v54 = sext i32 %.c44 to i64
-  %.c45 = trunc i64 1 to i32
-  call void @ExitProcess(i32 %.c45)
-  unreachable
-.else26:
-  br i1 %v18, label %.then46, label %.else47
-.then46:
-  %v63 = mul nsw i64 2, %v21
-  %v65 = add nsw i64 %v63, 1
-  store i64 %v65, ptr %.s51
-  br label %.join48
-.else47:
-  %v68 = mul nsw i64 2, %v21
-  store i64 %v68, ptr %.s51
-  br label %.join48
-.join48:
-  %v60 = load i64, ptr %.s51
-  store i64 %v60, ptr %.s53
-  br label %.join27
-.join27:
-  %v34 = load i64, ptr %.s53
-  store i64 %v34, ptr %.s23
-  br label %.join22
-.join22:
-  %v28 = load i64, ptr %.s23
-  %.d54 = getelementptr inbounds i8, ptr %v9, i64 8
-  %.e55 = getelementptr inbounds i64, ptr %.d54, i64 %v8
-  store i64 %v28, ptr %.e55
-  %v74 = add nuw nsw i64 %v8, 1
-  store i64 %v74, ptr %.s4
-  store ptr %v9, ptr %.s5
-  br label %.head2
-.else12:
-  %v77 = icmp eq i64 %v8, 1
-  br i1 %v77, label %.then58, label %.else59
-.then58:
-  %.d60 = getelementptr inbounds i8, ptr %v9, i64 8
-  %.e61 = getelementptr inbounds i64, ptr %.d60, i64 %v8
-  store i64 0, ptr %.e61
-  %v82 = add nuw nsw i64 %v8, 1
-  store i64 %v82, ptr %.s4
-  store ptr %v9, ptr %.s5
-  br label %.head2
-.else59:
-  %v85 = icmp samesign slt i64 0, 0
-  br i1 %v85, label %.then64, label %.else65
-.then64:
-  %v89 = sub nuw nsw i64 0, 0
-  store i64 %v89, ptr %.s68
-  br label %.join66
-.else65:
-  store i64 0, ptr %.s68
-  br label %.join66
-.join66:
-  %v86 = load i64, ptr %.s68
-  %.d69 = getelementptr inbounds i8, ptr %v9, i64 8
-  %.e70 = getelementptr inbounds i64, ptr %.d69, i64 %v8
-  store i64 %v86, ptr %.e70
-  %v93 = add nuw nsw i64 %v8, 1
-  store i64 %v93, ptr %.s4
-  store ptr %v9, ptr %.s5
-  br label %.head2
-.exit3:
-  %v7 = load ptr, ptr %.s9
-  %v95 = getelementptr i8, ptr null, i64 0
-  %v97 = getelementptr i8, ptr null, i64 0
-  store ptr %v0, ptr %.s76
-  store ptr %v7, ptr %.s77
-  store ptr %v95, ptr %.s78
-  store i64 0, ptr %.s79
-  store ptr %v97, ptr %.s80
-  store i64 0, ptr %.s81
-  br label %.head74
-.head74:
-  %v100 = load ptr, ptr %.s76
-  %v101 = load ptr, ptr %.s77
-  %v102 = load ptr, ptr %.s78
-  %v103 = load i64, ptr %.s79
-  %v104 = load ptr, ptr %.s80
-  %v105 = load i64, ptr %.s81
-  %v108 = load i64, ptr %v100
-  %v110 = icmp samesign slt i64 %v108, 1
-  br i1 %v110, label %.then83, label %.else84
-.then83:
-  %v114 = or i64 0, 0
-  store i64 %v114, ptr %.s87
-  br label %.join85
-.else84:
-  %v117 = sub nsw i64 %v108, 1
-  %.d89 = getelementptr inbounds i8, ptr %v100, i64 8
-  %.e90 = getelementptr inbounds i64, ptr %.d89, i64 %v117
-  %v118 = load i64, ptr %.e90
-  store i64 %v118, ptr %.s87
-  br label %.join85
-.join85:
-  %v111 = load i64, ptr %.s87
-  %v119 = load i64, ptr @.num.0
-  %v121 = icmp samesign slt i64 %v119, 1
-  br i1 %v121, label %.then92, label %.else93
-.then92:
-  store i64 0, ptr %.s95
-  br label %.join94
-.else93:
-  %v127 = sub nuw nsw i64 %v119, 1
-  %.d97 = getelementptr inbounds i8, ptr @.num.0, i64 8
-  %.e98 = getelementptr inbounds i64, ptr %.d97, i64 %v127
-  %v128 = load i64, ptr %.e98
-  store i64 %v128, ptr %.s95
-  br label %.join94
-.join94:
-  %v122 = load i64, ptr %.s95
-  %v129 = or i64 %v122, 0
-  %v130 = icmp eq i64 %v111, %v129
-  br i1 %v130, label %.then101, label %.else102
-.then101:
-  %v134 = load i64, ptr %v100
-  %v135 = load i64, ptr %v100
-  %v137 = icmp samesign slt i64 %v135, 1
-  br i1 %v137, label %.then105, label %.else106
-.then105:
-  %v141 = or i64 0, 0
-  store i64 %v141, ptr %.s109
-  br label %.join107
-.else106:
-  %v144 = sub nsw i64 %v135, 1
-  %.d111 = getelementptr inbounds i8, ptr %v100, i64 8
-  %.e112 = getelementptr inbounds i64, ptr %.d111, i64 %v144
-  %v145 = load i64, ptr %.e112
-  store i64 %v145, ptr %.s109
-  br label %.join107
-.join107:
-  %v138 = load i64, ptr %.s109
-  %v147 = or i64 2, 0
-  %v148 = udiv i64 %v138, %v147
-  %v149 = or i64 %v148, 0
-  %v151 = sub nsw i64 %v134, 1
-  %v152 = icmp sgt i64 %v149, %v151
-  br i1 %v152, label %.then118, label %.else119
-.then118:
-  %v157 = sub nsw i64 %v134, 1
-  store i64 %v157, ptr %.s122
-  br label %.join120
-.else119:
-  store i64 %v149, ptr %.s122
-  br label %.join120
-.join120:
-  %v153 = load i64, ptr %.s122
-  %v161 = icmp slt i64 %v153, 0
-  br i1 %v161, label %.then124, label %.else125
-.then124:
-  store i64 0, ptr %.s127
-  br label %.join126
-.else125:
-  store i64 %v153, ptr %.s127
-  br label %.join126
-.join126:
-  %v162 = load i64, ptr %.s127
-  %v166 = load i64, ptr @.num.0
-  %v167 = load i64, ptr @.num.0
-  %v169 = icmp samesign slt i64 %v167, 1
-  br i1 %v169, label %.then129, label %.else130
-.then129:
-  store i64 0, ptr %.s132
-  br label %.join131
-.else130:
-  %v175 = sub nuw nsw i64 %v167, 1
-  %.d134 = getelementptr inbounds i8, ptr @.num.0, i64 8
-  %.e135 = getelementptr inbounds i64, ptr %.d134, i64 %v175
-  %v176 = load i64, ptr %.e135
-  store i64 %v176, ptr %.s132
-  br label %.join131
-.join131:
-  %v170 = load i64, ptr %.s132
-  %v178 = udiv i64 %v170, 2
-  %v180 = sub nuw nsw i64 %v166, 1
-  %v181 = icmp samesign sgt i64 %v178, %v180
-  br i1 %v181, label %.then139, label %.else140
-.then139:
-  %v186 = sub nuw nsw i64 %v166, 1
-  store i64 %v186, ptr %.s143
-  br label %.join141
-.else140:
-  store i64 %v178, ptr %.s143
-  br label %.join141
-.join141:
-  %v182 = load i64, ptr %.s143
-  %v190 = icmp samesign slt i64 %v182, 0
-  br i1 %v190, label %.then145, label %.else146
-.then145:
-  store i64 0, ptr %.s148
-  br label %.join147
-.else146:
-  store i64 %v182, ptr %.s148
-  br label %.join147
-.join147:
-  %v191 = load i64, ptr %.s148
-  %v195 = icmp samesign slt i64 %v162, %v191
-  br i1 %v195, label %.then150, label %.else151
-.then150:
-  store i64 -1, ptr %.s153
-  br label %.join152
-.else151:
-  %v202 = icmp samesign sgt i64 %v162, %v191
-  br i1 %v202, label %.then155, label %.else156
-.then155:
-  store i64 1, ptr %.s158
-  br label %.join157
-.else156:
-  %v209 = load i64, ptr %v100
-  %v211 = sub nsw i64 %v209, 1
-  %v212 = load i64, ptr @.num.0
-  %v214 = sub nuw nsw i64 %v212, 1
-  %v216 = sub nsw i64 %v162, 1
-  store i64 %v216, ptr %.s164
-  br label %.head162
-.head162:
-  %v218 = load i64, ptr %.s164
-  %v220 = icmp slt i64 %v218, 0
-  br i1 %v220, label %.then166, label %.else167
-.then166:
-  store i64 0, ptr %.s168
-  br label %.exit163
-.else167:
-  %v225 = icmp slt i64 %v218, 0
-  br i1 %v225, label %.then170, label %.else171
-.then170:
-  store i64 0, ptr %.s173
-  br label %.join172
-.else171:
-  %v230 = icmp sge i64 %v218, %v211
-  br i1 %v230, label %.then175, label %.else176
-.then175:
-  store i64 0, ptr %.s178
-  br label %.join177
-.else176:
-  %.d179 = getelementptr inbounds i8, ptr %v100, i64 8
-  %.e180 = getelementptr inbounds i64, ptr %.d179, i64 %v218
-  %v237 = load i64, ptr %.e180
-  store i64 %v237, ptr %.s178
-  br label %.join177
-.join177:
-  %v231 = load i64, ptr %.s178
-  store i64 %v231, ptr %.s173
-  br label %.join172
-.join172:
-  %v226 = load i64, ptr %.s173
-  %v239 = icmp slt i64 %v218, 0
-  br i1 %v239, label %.then182, label %.else183
-.then182:
-  store i64 0, ptr %.s185
-  br label %.join184
-.else183:
-  %v244 = icmp sge i64 %v218, %v214
-  br i1 %v244, label %.then187, label %.else188
-.then187:
-  store i64 0, ptr %.s190
-  br label %.join189
-.else188:
-  %.d191 = getelementptr inbounds i8, ptr @.num.0, i64 8
-  %.e192 = getelementptr inbounds i64, ptr %.d191, i64 %v218
-  %v251 = load i64, ptr %.e192
-  store i64 %v251, ptr %.s190
-  br label %.join189
-.join189:
-  %v245 = load i64, ptr %.s190
-  store i64 %v245, ptr %.s185
-  br label %.join184
-.join184:
-  %v240 = load i64, ptr %.s185
-  %v252 = icmp slt i64 %v226, %v240
-  br i1 %v252, label %.then194, label %.else195
-.then194:
-  store i64 -1, ptr %.s168
-  br label %.exit163
-.else195:
-  %v259 = icmp slt i64 %v218, 0
-  br i1 %v259, label %.then197, label %.else198
-.then197:
-  store i64 0, ptr %.s200
-  br label %.join199
-.else198:
-  %v264 = icmp sge i64 %v218, %v211
-  br i1 %v264, label %.then202, label %.else203
-.then202:
-  store i64 0, ptr %.s205
-  br label %.join204
-.else203:
-  %.d206 = getelementptr inbounds i8, ptr %v100, i64 8
-  %.e207 = getelementptr inbounds i64, ptr %.d206, i64 %v218
-  %v271 = load i64, ptr %.e207
-  store i64 %v271, ptr %.s205
-  br label %.join204
-.join204:
-  %v265 = load i64, ptr %.s205
-  store i64 %v265, ptr %.s200
-  br label %.join199
-.join199:
-  %v260 = load i64, ptr %.s200
-  %v273 = icmp slt i64 %v218, 0
-  br i1 %v273, label %.then209, label %.else210
-.then209:
-  store i64 0, ptr %.s212
-  br label %.join211
-.else210:
-  %v278 = icmp sge i64 %v218, %v214
-  br i1 %v278, label %.then214, label %.else215
-.then214:
-  store i64 0, ptr %.s217
-  br label %.join216
-.else215:
-  %.d218 = getelementptr inbounds i8, ptr @.num.0, i64 8
-  %.e219 = getelementptr inbounds i64, ptr %.d218, i64 %v218
-  %v285 = load i64, ptr %.e219
-  store i64 %v285, ptr %.s217
-  br label %.join216
-.join216:
-  %v279 = load i64, ptr %.s217
-  store i64 %v279, ptr %.s212
-  br label %.join211
-.join211:
-  %v274 = load i64, ptr %.s212
-  %v286 = icmp sgt i64 %v260, %v274
-  br i1 %v286, label %.then221, label %.else222
-.then221:
-  store i64 1, ptr %.s168
-  br label %.exit163
-.else222:
-  %v293 = sub nsw i64 %v218, 1
-  store i64 %v293, ptr %.s164
-  br label %.head162
-.exit163:
-  %v217 = load i64, ptr %.s168
-  store i64 %v217, ptr %.s158
-  br label %.join157
-.join157:
-  %v203 = load i64, ptr %.s158
-  store i64 %v203, ptr %.s153
-  br label %.join152
-.join152:
-  %v196 = load i64, ptr %.s153
-  %v295 = icmp eq i64 %v196, 0
-  store i1 %v295, ptr %.s225
-  br label %.join103
-.else102:
-  store i1 false, ptr %.s225
-  br label %.join103
-.join103:
-  %v131 = load i1, ptr %.s225
-  br i1 %v131, label %.then226, label %.else227
-.then226:
-  %v300 = call i64 @"lang.discard~b837a466af"(i64 %v103, ptr %v102)
-  %v302 = call i64 @"lang.discard~b837a466af"(i64 %v105, ptr %v104)
-  %v303 = getelementptr i8, ptr %v100, i64 0
-  %v304 = load i64, ptr %v100
-  %v306 = call i1 @term.lang.release(ptr %v303, i64 %v304, i64 8)
-  store ptr %v101, ptr %.s231
-  br label %.exit75
-.else227:
-  %v309 = call ptr @"nat.sub~tok"(ptr %v100, ptr @.num.1, ptr %v102, i64 %v103)
-  %v310 = call ptr @"nat.band~tok"(ptr %v100, ptr %v309, ptr %v104, i64 %v105)
-  %v311 = getelementptr i8, ptr %v100, i64 0
-  %v312 = load i64, ptr %v100
-  %v314 = getelementptr i8, ptr %v309, i64 0
-  %v315 = load i64, ptr %v309
-  %v319 = call ptr @"nat.add~tok"(ptr %v101, ptr @.num.1, ptr %v311, i64 %v312)
-  %v320 = getelementptr i8, ptr %v101, i64 0
-  %v321 = load i64, ptr %v101
-  store ptr %v310, ptr %.s76
-  store ptr %v319, ptr %.s77
-  store ptr %v320, ptr %.s78
-  store i64 %v321, ptr %.s79
-  store ptr %v314, ptr %.s80
-  store i64 %v315, ptr %.s81
-  br label %.head74
-.exit75:
-  %v99 = load ptr, ptr %.s231
-  ret ptr %v99
-}
-
-define internal range(i64 0, 2) i64 @"ones~9e3818ba4e"(i64 range(i64 1, 2) %v0) #0 {
-entry:
-  %.s3 = alloca i64
-  %.s4 = alloca i64
-  %.s8 = alloca i64
-  store i64 %v0, ptr %.s3
-  store i64 0, ptr %.s4
-  br label %.head1
-.head1:
-  %v3 = load i64, ptr %.s3
-  %v4 = load i64, ptr %.s4
-  %v6 = icmp eq i64 %v3, 0
-  br i1 %v6, label %.then6, label %.else7
-.then6:
-  store i64 %v4, ptr %.s8
-  br label %.exit2
-.else7:
-  %v10 = sub nuw nsw i64 %v3, 1
-  %v11 = and i64 %v3, %v10
-  %v13 = add nuw nsw i64 %v4, 1
-  store i64 %v11, ptr %.s3
-  store i64 %v13, ptr %.s4
-  br label %.head1
-.exit2:
-  %v2 = load i64, ptr %.s8
-  ret i64 %v2
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"ones~ae62a2c0de"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"ones~5d295742da"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -23060,7 +22550,7 @@ entry:
   %v542 = getelementptr i8, ptr %v358, i64 0
   %v545 = getelementptr i8, ptr %v453, i64 0
   %v546 = load i64, ptr %v453
-  %v552 = call ptr @"lang.reuse_raw~04ad668707"(ptr %v542)
+  %v552 = call ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v542)
   store i64 3, ptr %v552
   store i64 0, ptr %.s147
   store ptr %v552, ptr %.s148
@@ -23192,7 +22682,7 @@ entry:
   %v645 = load i64, ptr %v541
   %v647 = getelementptr i8, ptr %v555, i64 0
   %v648 = load i64, ptr %v555
-  %v654 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v645, ptr %v644)
+  %v654 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v645, ptr %v644)
   store i64 3, ptr %v654
   store i64 0, ptr %.s219
   store ptr %v654, ptr %.s220
@@ -23324,7 +22814,7 @@ entry:
   %v747 = load i64, ptr %v643
   %v749 = getelementptr i8, ptr %v657, i64 0
   %v750 = load i64, ptr %v657
-  %v756 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v747, ptr %v746)
+  %v756 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v747, ptr %v746)
   store i64 3, ptr %v756
   store i64 0, ptr %.s291
   store ptr %v756, ptr %.s292
@@ -23456,7 +22946,7 @@ entry:
   %v849 = load i64, ptr %v745
   %v851 = getelementptr i8, ptr %v759, i64 0
   %v852 = load i64, ptr %v759
-  %v858 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v849, ptr %v848)
+  %v858 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v849, ptr %v848)
   store i64 3, ptr %v858
   store i64 0, ptr %.s363
   store ptr %v858, ptr %.s364
@@ -23588,7 +23078,7 @@ entry:
   %v951 = load i64, ptr %v847
   %v953 = getelementptr i8, ptr %v861, i64 0
   %v954 = load i64, ptr %v861
-  %v960 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v951, ptr %v950)
+  %v960 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v951, ptr %v950)
   store i64 3, ptr %v960
   store i64 0, ptr %.s435
   store ptr %v960, ptr %.s436
@@ -23720,7 +23210,7 @@ entry:
   %v1053 = load i64, ptr %v949
   %v1055 = getelementptr i8, ptr %v963, i64 0
   %v1056 = load i64, ptr %v963
-  %v1062 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1053, ptr %v1052)
+  %v1062 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1053, ptr %v1052)
   store i64 3, ptr %v1062
   store i64 0, ptr %.s507
   store ptr %v1062, ptr %.s508
@@ -23852,7 +23342,7 @@ entry:
   %v1155 = load i64, ptr %v1051
   %v1157 = getelementptr i8, ptr %v1065, i64 0
   %v1158 = load i64, ptr %v1065
-  %v1164 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1155, ptr %v1154)
+  %v1164 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1155, ptr %v1154)
   store i64 3, ptr %v1164
   store i64 0, ptr %.s579
   store ptr %v1164, ptr %.s580
@@ -23984,7 +23474,7 @@ entry:
   %v1257 = load i64, ptr %v1153
   %v1259 = getelementptr i8, ptr %v1167, i64 0
   %v1260 = load i64, ptr %v1167
-  %v1266 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1257, ptr %v1256)
+  %v1266 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1257, ptr %v1256)
   store i64 3, ptr %v1266
   store i64 0, ptr %.s651
   store ptr %v1266, ptr %.s652
@@ -24116,7 +23606,7 @@ entry:
   %v1359 = load i64, ptr %v1255
   %v1361 = getelementptr i8, ptr %v1269, i64 0
   %v1362 = load i64, ptr %v1269
-  %v1368 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1359, ptr %v1358)
+  %v1368 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1359, ptr %v1358)
   store i64 3, ptr %v1368
   store i64 0, ptr %.s723
   store ptr %v1368, ptr %.s724
@@ -24248,7 +23738,7 @@ entry:
   %v1461 = load i64, ptr %v1357
   %v1463 = getelementptr i8, ptr %v1371, i64 0
   %v1464 = load i64, ptr %v1371
-  %v1470 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1461, ptr %v1460)
+  %v1470 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1461, ptr %v1460)
   store i64 3, ptr %v1470
   store i64 0, ptr %.s795
   store ptr %v1470, ptr %.s796
@@ -24380,7 +23870,7 @@ entry:
   %v1563 = load i64, ptr %v1459
   %v1565 = getelementptr i8, ptr %v1473, i64 0
   %v1566 = load i64, ptr %v1473
-  %v1572 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1563, ptr %v1562)
+  %v1572 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1563, ptr %v1562)
   store i64 3, ptr %v1572
   store i64 0, ptr %.s867
   store ptr %v1572, ptr %.s868
@@ -24512,7 +24002,7 @@ entry:
   %v1665 = load i64, ptr %v1561
   %v1667 = getelementptr i8, ptr %v1575, i64 0
   %v1668 = load i64, ptr %v1575
-  %v1674 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1665, ptr %v1664)
+  %v1674 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1665, ptr %v1664)
   store i64 3, ptr %v1674
   store i64 0, ptr %.s939
   store ptr %v1674, ptr %.s940
@@ -24644,7 +24134,7 @@ entry:
   %v1767 = load i64, ptr %v1663
   %v1769 = getelementptr i8, ptr %v1677, i64 0
   %v1770 = load i64, ptr %v1677
-  %v1776 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1767, ptr %v1766)
+  %v1776 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1767, ptr %v1766)
   store i64 3, ptr %v1776
   store i64 0, ptr %.s1011
   store ptr %v1776, ptr %.s1012
@@ -24776,7 +24266,7 @@ entry:
   %v1869 = load i64, ptr %v1765
   %v1871 = getelementptr i8, ptr %v1779, i64 0
   %v1872 = load i64, ptr %v1779
-  %v1878 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1869, ptr %v1868)
+  %v1878 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1869, ptr %v1868)
   store i64 3, ptr %v1878
   store i64 0, ptr %.s1083
   store ptr %v1878, ptr %.s1084
@@ -24908,7 +24398,7 @@ entry:
   %v1971 = load i64, ptr %v1867
   %v1973 = getelementptr i8, ptr %v1881, i64 0
   %v1974 = load i64, ptr %v1881
-  %v1980 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1971, ptr %v1970)
+  %v1980 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1971, ptr %v1970)
   store i64 3, ptr %v1980
   store i64 0, ptr %.s1155
   store ptr %v1980, ptr %.s1156
@@ -25040,7 +24530,7 @@ entry:
   %v2073 = load i64, ptr %v1969
   %v2075 = getelementptr i8, ptr %v1983, i64 0
   %v2076 = load i64, ptr %v1983
-  %v2082 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2073, ptr %v2072)
+  %v2082 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2073, ptr %v2072)
   store i64 3, ptr %v2082
   store i64 0, ptr %.s1227
   store ptr %v2082, ptr %.s1228
@@ -25172,7 +24662,7 @@ entry:
   %v2175 = load i64, ptr %v2071
   %v2177 = getelementptr i8, ptr %v2085, i64 0
   %v2178 = load i64, ptr %v2085
-  %v2184 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2175, ptr %v2174)
+  %v2184 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2175, ptr %v2174)
   store i64 3, ptr %v2184
   store i64 0, ptr %.s1299
   store ptr %v2184, ptr %.s1300
@@ -25304,7 +24794,7 @@ entry:
   %v2277 = load i64, ptr %v2173
   %v2279 = getelementptr i8, ptr %v2187, i64 0
   %v2280 = load i64, ptr %v2187
-  %v2286 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2277, ptr %v2276)
+  %v2286 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2277, ptr %v2276)
   store i64 3, ptr %v2286
   store i64 0, ptr %.s1371
   store ptr %v2286, ptr %.s1372
@@ -25436,7 +24926,7 @@ entry:
   %v2379 = load i64, ptr %v2275
   %v2381 = getelementptr i8, ptr %v2289, i64 0
   %v2382 = load i64, ptr %v2289
-  %v2388 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2379, ptr %v2378)
+  %v2388 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2379, ptr %v2378)
   store i64 3, ptr %v2388
   store i64 0, ptr %.s1443
   store ptr %v2388, ptr %.s1444
@@ -25568,7 +25058,7 @@ entry:
   %v2481 = load i64, ptr %v2377
   %v2483 = getelementptr i8, ptr %v2391, i64 0
   %v2484 = load i64, ptr %v2391
-  %v2490 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2481, ptr %v2480)
+  %v2490 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2481, ptr %v2480)
   store i64 3, ptr %v2490
   store i64 0, ptr %.s1515
   store ptr %v2490, ptr %.s1516
@@ -25700,7 +25190,7 @@ entry:
   %v2583 = load i64, ptr %v2479
   %v2585 = getelementptr i8, ptr %v2493, i64 0
   %v2586 = load i64, ptr %v2493
-  %v2592 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2583, ptr %v2582)
+  %v2592 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2583, ptr %v2582)
   store i64 3, ptr %v2592
   store i64 0, ptr %.s1587
   store ptr %v2592, ptr %.s1588
@@ -25832,7 +25322,7 @@ entry:
   %v2685 = load i64, ptr %v2581
   %v2687 = getelementptr i8, ptr %v2595, i64 0
   %v2688 = load i64, ptr %v2595
-  %v2694 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2685, ptr %v2684)
+  %v2694 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2685, ptr %v2684)
   store i64 3, ptr %v2694
   store i64 0, ptr %.s1659
   store ptr %v2694, ptr %.s1660
@@ -25964,7 +25454,7 @@ entry:
   %v2787 = load i64, ptr %v2683
   %v2789 = getelementptr i8, ptr %v2697, i64 0
   %v2790 = load i64, ptr %v2697
-  %v2796 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2787, ptr %v2786)
+  %v2796 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2787, ptr %v2786)
   store i64 3, ptr %v2796
   store i64 0, ptr %.s1731
   store ptr %v2796, ptr %.s1732
@@ -26096,7 +25586,7 @@ entry:
   %v2889 = load i64, ptr %v2785
   %v2891 = getelementptr i8, ptr %v2799, i64 0
   %v2892 = load i64, ptr %v2799
-  %v2898 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2889, ptr %v2888)
+  %v2898 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2889, ptr %v2888)
   store i64 3, ptr %v2898
   store i64 0, ptr %.s1803
   store ptr %v2898, ptr %.s1804
@@ -26228,7 +25718,7 @@ entry:
   %v2991 = load i64, ptr %v2887
   %v2993 = getelementptr i8, ptr %v2901, i64 0
   %v2994 = load i64, ptr %v2901
-  %v3000 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2991, ptr %v2990)
+  %v3000 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2991, ptr %v2990)
   store i64 3, ptr %v3000
   store i64 0, ptr %.s1875
   store ptr %v3000, ptr %.s1876
@@ -26360,7 +25850,7 @@ entry:
   %v3093 = load i64, ptr %v2989
   %v3095 = getelementptr i8, ptr %v3003, i64 0
   %v3096 = load i64, ptr %v3003
-  %v3102 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3093, ptr %v3092)
+  %v3102 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3093, ptr %v3092)
   store i64 3, ptr %v3102
   store i64 0, ptr %.s1947
   store ptr %v3102, ptr %.s1948
@@ -26492,7 +25982,7 @@ entry:
   %v3195 = load i64, ptr %v3091
   %v3197 = getelementptr i8, ptr %v3105, i64 0
   %v3198 = load i64, ptr %v3105
-  %v3204 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3195, ptr %v3194)
+  %v3204 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3195, ptr %v3194)
   store i64 3, ptr %v3204
   store i64 0, ptr %.s2019
   store ptr %v3204, ptr %.s2020
@@ -26624,7 +26114,7 @@ entry:
   %v3297 = load i64, ptr %v3193
   %v3299 = getelementptr i8, ptr %v3207, i64 0
   %v3300 = load i64, ptr %v3207
-  %v3306 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3297, ptr %v3296)
+  %v3306 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3297, ptr %v3296)
   store i64 3, ptr %v3306
   store i64 0, ptr %.s2091
   store ptr %v3306, ptr %.s2092
@@ -26756,7 +26246,7 @@ entry:
   %v3399 = load i64, ptr %v3295
   %v3401 = getelementptr i8, ptr %v3309, i64 0
   %v3402 = load i64, ptr %v3309
-  %v3408 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3399, ptr %v3398)
+  %v3408 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3399, ptr %v3398)
   store i64 3, ptr %v3408
   store i64 0, ptr %.s2163
   store ptr %v3408, ptr %.s2164
@@ -26888,7 +26378,7 @@ entry:
   %v3501 = load i64, ptr %v3397
   %v3503 = getelementptr i8, ptr %v3411, i64 0
   %v3504 = load i64, ptr %v3411
-  %v3510 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3501, ptr %v3500)
+  %v3510 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3501, ptr %v3500)
   store i64 3, ptr %v3510
   store i64 0, ptr %.s2235
   store ptr %v3510, ptr %.s2236
@@ -27020,7 +26510,7 @@ entry:
   %v3603 = load i64, ptr %v3499
   %v3605 = getelementptr i8, ptr %v3513, i64 0
   %v3606 = load i64, ptr %v3513
-  %v3612 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3603, ptr %v3602)
+  %v3612 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3603, ptr %v3602)
   store i64 3, ptr %v3612
   store i64 0, ptr %.s2307
   store ptr %v3612, ptr %.s2308
@@ -27152,7 +26642,7 @@ entry:
   %v3705 = load i64, ptr %v3601
   %v3707 = getelementptr i8, ptr %v3615, i64 0
   %v3708 = load i64, ptr %v3615
-  %v3714 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3705, ptr %v3704)
+  %v3714 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3705, ptr %v3704)
   store i64 3, ptr %v3714
   store i64 0, ptr %.s2379
   store ptr %v3714, ptr %.s2380
@@ -27284,7 +26774,7 @@ entry:
   %v3807 = load i64, ptr %v3703
   %v3809 = getelementptr i8, ptr %v3717, i64 0
   %v3810 = load i64, ptr %v3717
-  %v3816 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3807, ptr %v3806)
+  %v3816 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3807, ptr %v3806)
   store i64 3, ptr %v3816
   store i64 0, ptr %.s2451
   store ptr %v3816, ptr %.s2452
@@ -27416,7 +26906,7 @@ entry:
   %v3909 = load i64, ptr %v3805
   %v3911 = getelementptr i8, ptr %v3819, i64 0
   %v3912 = load i64, ptr %v3819
-  %v3918 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3909, ptr %v3908)
+  %v3918 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3909, ptr %v3908)
   store i64 3, ptr %v3918
   store i64 0, ptr %.s2523
   store ptr %v3918, ptr %.s2524
@@ -27548,7 +27038,7 @@ entry:
   %v4011 = load i64, ptr %v3907
   %v4013 = getelementptr i8, ptr %v3921, i64 0
   %v4014 = load i64, ptr %v3921
-  %v4020 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4011, ptr %v4010)
+  %v4020 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4011, ptr %v4010)
   store i64 3, ptr %v4020
   store i64 0, ptr %.s2595
   store ptr %v4020, ptr %.s2596
@@ -27680,7 +27170,7 @@ entry:
   %v4113 = load i64, ptr %v4009
   %v4115 = getelementptr i8, ptr %v4023, i64 0
   %v4116 = load i64, ptr %v4023
-  %v4122 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4113, ptr %v4112)
+  %v4122 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4113, ptr %v4112)
   store i64 3, ptr %v4122
   store i64 0, ptr %.s2667
   store ptr %v4122, ptr %.s2668
@@ -27812,7 +27302,7 @@ entry:
   %v4215 = load i64, ptr %v4111
   %v4217 = getelementptr i8, ptr %v4125, i64 0
   %v4218 = load i64, ptr %v4125
-  %v4224 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4215, ptr %v4214)
+  %v4224 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4215, ptr %v4214)
   store i64 3, ptr %v4224
   store i64 0, ptr %.s2739
   store ptr %v4224, ptr %.s2740
@@ -27944,7 +27434,7 @@ entry:
   %v4317 = load i64, ptr %v4213
   %v4319 = getelementptr i8, ptr %v4227, i64 0
   %v4320 = load i64, ptr %v4227
-  %v4326 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4317, ptr %v4316)
+  %v4326 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4317, ptr %v4316)
   store i64 3, ptr %v4326
   store i64 0, ptr %.s2811
   store ptr %v4326, ptr %.s2812
@@ -28076,7 +27566,7 @@ entry:
   %v4419 = load i64, ptr %v4315
   %v4421 = getelementptr i8, ptr %v4329, i64 0
   %v4422 = load i64, ptr %v4329
-  %v4428 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4419, ptr %v4418)
+  %v4428 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4419, ptr %v4418)
   store i64 3, ptr %v4428
   store i64 0, ptr %.s2883
   store ptr %v4428, ptr %.s2884
@@ -28208,7 +27698,7 @@ entry:
   %v4521 = load i64, ptr %v4417
   %v4523 = getelementptr i8, ptr %v4431, i64 0
   %v4524 = load i64, ptr %v4431
-  %v4530 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4521, ptr %v4520)
+  %v4530 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4521, ptr %v4520)
   store i64 3, ptr %v4530
   store i64 0, ptr %.s2955
   store ptr %v4530, ptr %.s2956
@@ -28340,7 +27830,7 @@ entry:
   %v4623 = load i64, ptr %v4519
   %v4625 = getelementptr i8, ptr %v4533, i64 0
   %v4626 = load i64, ptr %v4533
-  %v4632 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4623, ptr %v4622)
+  %v4632 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4623, ptr %v4622)
   store i64 3, ptr %v4632
   store i64 0, ptr %.s3027
   store ptr %v4632, ptr %.s3028
@@ -28472,7 +27962,7 @@ entry:
   %v4725 = load i64, ptr %v4621
   %v4727 = getelementptr i8, ptr %v4635, i64 0
   %v4728 = load i64, ptr %v4635
-  %v4734 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4725, ptr %v4724)
+  %v4734 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4725, ptr %v4724)
   store i64 3, ptr %v4734
   store i64 0, ptr %.s3099
   store ptr %v4734, ptr %.s3100
@@ -28604,7 +28094,7 @@ entry:
   %v4827 = load i64, ptr %v4723
   %v4829 = getelementptr i8, ptr %v4737, i64 0
   %v4830 = load i64, ptr %v4737
-  %v4836 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4827, ptr %v4826)
+  %v4836 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4827, ptr %v4826)
   store i64 3, ptr %v4836
   store i64 0, ptr %.s3171
   store ptr %v4836, ptr %.s3172
@@ -28736,7 +28226,7 @@ entry:
   %v4929 = load i64, ptr %v4825
   %v4931 = getelementptr i8, ptr %v4839, i64 0
   %v4932 = load i64, ptr %v4839
-  %v4938 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4929, ptr %v4928)
+  %v4938 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4929, ptr %v4928)
   store i64 3, ptr %v4938
   store i64 0, ptr %.s3243
   store ptr %v4938, ptr %.s3244
@@ -28868,7 +28358,7 @@ entry:
   %v5031 = load i64, ptr %v4927
   %v5033 = getelementptr i8, ptr %v4941, i64 0
   %v5034 = load i64, ptr %v4941
-  %v5040 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5031, ptr %v5030)
+  %v5040 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5031, ptr %v5030)
   store i64 3, ptr %v5040
   store i64 0, ptr %.s3315
   store ptr %v5040, ptr %.s3316
@@ -29000,7 +28490,7 @@ entry:
   %v5133 = load i64, ptr %v5029
   %v5135 = getelementptr i8, ptr %v5043, i64 0
   %v5136 = load i64, ptr %v5043
-  %v5142 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5133, ptr %v5132)
+  %v5142 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5133, ptr %v5132)
   store i64 3, ptr %v5142
   store i64 0, ptr %.s3387
   store ptr %v5142, ptr %.s3388
@@ -29132,7 +28622,7 @@ entry:
   %v5235 = load i64, ptr %v5131
   %v5237 = getelementptr i8, ptr %v5145, i64 0
   %v5238 = load i64, ptr %v5145
-  %v5244 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5235, ptr %v5234)
+  %v5244 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5235, ptr %v5234)
   store i64 3, ptr %v5244
   store i64 0, ptr %.s3459
   store ptr %v5244, ptr %.s3460
@@ -29264,7 +28754,7 @@ entry:
   %v5337 = load i64, ptr %v5233
   %v5339 = getelementptr i8, ptr %v5247, i64 0
   %v5340 = load i64, ptr %v5247
-  %v5346 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5337, ptr %v5336)
+  %v5346 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5337, ptr %v5336)
   store i64 3, ptr %v5346
   store i64 0, ptr %.s3531
   store ptr %v5346, ptr %.s3532
@@ -29396,7 +28886,7 @@ entry:
   %v5439 = load i64, ptr %v5335
   %v5441 = getelementptr i8, ptr %v5349, i64 0
   %v5442 = load i64, ptr %v5349
-  %v5448 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5439, ptr %v5438)
+  %v5448 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5439, ptr %v5438)
   store i64 3, ptr %v5448
   store i64 0, ptr %.s3603
   store ptr %v5448, ptr %.s3604
@@ -29528,7 +29018,7 @@ entry:
   %v5541 = load i64, ptr %v5437
   %v5543 = getelementptr i8, ptr %v5451, i64 0
   %v5544 = load i64, ptr %v5451
-  %v5550 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5541, ptr %v5540)
+  %v5550 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5541, ptr %v5540)
   store i64 3, ptr %v5550
   store i64 0, ptr %.s3675
   store ptr %v5550, ptr %.s3676
@@ -29660,7 +29150,7 @@ entry:
   %v5643 = load i64, ptr %v5539
   %v5645 = getelementptr i8, ptr %v5553, i64 0
   %v5646 = load i64, ptr %v5553
-  %v5652 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5643, ptr %v5642)
+  %v5652 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5643, ptr %v5642)
   store i64 3, ptr %v5652
   store i64 0, ptr %.s3747
   store ptr %v5652, ptr %.s3748
@@ -29792,7 +29282,7 @@ entry:
   %v5745 = load i64, ptr %v5641
   %v5747 = getelementptr i8, ptr %v5655, i64 0
   %v5748 = load i64, ptr %v5655
-  %v5754 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5745, ptr %v5744)
+  %v5754 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5745, ptr %v5744)
   store i64 3, ptr %v5754
   store i64 0, ptr %.s3819
   store ptr %v5754, ptr %.s3820
@@ -29924,7 +29414,7 @@ entry:
   %v5847 = load i64, ptr %v5743
   %v5849 = getelementptr i8, ptr %v5757, i64 0
   %v5850 = load i64, ptr %v5757
-  %v5856 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5847, ptr %v5846)
+  %v5856 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5847, ptr %v5846)
   store i64 3, ptr %v5856
   store i64 0, ptr %.s3891
   store ptr %v5856, ptr %.s3892
@@ -30056,7 +29546,7 @@ entry:
   %v5949 = load i64, ptr %v5845
   %v5951 = getelementptr i8, ptr %v5859, i64 0
   %v5952 = load i64, ptr %v5859
-  %v5958 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5949, ptr %v5948)
+  %v5958 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5949, ptr %v5948)
   store i64 3, ptr %v5958
   store i64 0, ptr %.s3963
   store ptr %v5958, ptr %.s3964
@@ -30188,7 +29678,7 @@ entry:
   %v6051 = load i64, ptr %v5947
   %v6053 = getelementptr i8, ptr %v5961, i64 0
   %v6054 = load i64, ptr %v5961
-  %v6060 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6051, ptr %v6050)
+  %v6060 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6051, ptr %v6050)
   store i64 3, ptr %v6060
   store i64 0, ptr %.s4035
   store ptr %v6060, ptr %.s4036
@@ -30320,7 +29810,7 @@ entry:
   %v6153 = load i64, ptr %v6049
   %v6155 = getelementptr i8, ptr %v6063, i64 0
   %v6156 = load i64, ptr %v6063
-  %v6162 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6153, ptr %v6152)
+  %v6162 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6153, ptr %v6152)
   store i64 3, ptr %v6162
   store i64 0, ptr %.s4107
   store ptr %v6162, ptr %.s4108
@@ -30452,7 +29942,7 @@ entry:
   %v6255 = load i64, ptr %v6151
   %v6257 = getelementptr i8, ptr %v6165, i64 0
   %v6258 = load i64, ptr %v6165
-  %v6264 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6255, ptr %v6254)
+  %v6264 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6255, ptr %v6254)
   store i64 3, ptr %v6264
   store i64 0, ptr %.s4179
   store ptr %v6264, ptr %.s4180
@@ -30584,7 +30074,7 @@ entry:
   %v6357 = load i64, ptr %v6253
   %v6359 = getelementptr i8, ptr %v6267, i64 0
   %v6360 = load i64, ptr %v6267
-  %v6366 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6357, ptr %v6356)
+  %v6366 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6357, ptr %v6356)
   store i64 3, ptr %v6366
   store i64 0, ptr %.s4251
   store ptr %v6366, ptr %.s4252
@@ -30716,7 +30206,7 @@ entry:
   %v6459 = load i64, ptr %v6355
   %v6461 = getelementptr i8, ptr %v6369, i64 0
   %v6462 = load i64, ptr %v6369
-  %v6468 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6459, ptr %v6458)
+  %v6468 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6459, ptr %v6458)
   store i64 3, ptr %v6468
   store i64 0, ptr %.s4323
   store ptr %v6468, ptr %.s4324
@@ -30848,7 +30338,7 @@ entry:
   %v6561 = load i64, ptr %v6457
   %v6563 = getelementptr i8, ptr %v6471, i64 0
   %v6564 = load i64, ptr %v6471
-  %v6570 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6561, ptr %v6560)
+  %v6570 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6561, ptr %v6560)
   store i64 3, ptr %v6570
   store i64 0, ptr %.s4395
   store ptr %v6570, ptr %.s4396
@@ -30980,7 +30470,7 @@ entry:
   %v6663 = load i64, ptr %v6559
   %v6665 = getelementptr i8, ptr %v6573, i64 0
   %v6666 = load i64, ptr %v6573
-  %v6672 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6663, ptr %v6662)
+  %v6672 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6663, ptr %v6662)
   store i64 3, ptr %v6672
   store i64 0, ptr %.s4467
   store ptr %v6672, ptr %.s4468
@@ -31112,7 +30602,7 @@ entry:
   %v6765 = load i64, ptr %v6661
   %v6767 = getelementptr i8, ptr %v6675, i64 0
   %v6768 = load i64, ptr %v6675
-  %v6774 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6765, ptr %v6764)
+  %v6774 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6765, ptr %v6764)
   store i64 3, ptr %v6774
   store i64 0, ptr %.s4539
   store ptr %v6774, ptr %.s4540
@@ -31244,7 +30734,7 @@ entry:
   %v6867 = load i64, ptr %v6763
   %v6869 = getelementptr i8, ptr %v6777, i64 0
   %v6870 = load i64, ptr %v6777
-  %v6876 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6867, ptr %v6866)
+  %v6876 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6867, ptr %v6866)
   store i64 3, ptr %v6876
   store i64 0, ptr %.s4611
   store ptr %v6876, ptr %.s4612
@@ -31376,7 +30866,7 @@ entry:
   %v6969 = load i64, ptr %v6865
   %v6971 = getelementptr i8, ptr %v6879, i64 0
   %v6972 = load i64, ptr %v6879
-  %v6978 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6969, ptr %v6968)
+  %v6978 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6969, ptr %v6968)
   store i64 3, ptr %v6978
   store i64 0, ptr %.s4683
   store ptr %v6978, ptr %.s4684
@@ -31508,7 +30998,7 @@ entry:
   %v7071 = load i64, ptr %v6967
   %v7073 = getelementptr i8, ptr %v6981, i64 0
   %v7074 = load i64, ptr %v6981
-  %v7080 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7071, ptr %v7070)
+  %v7080 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7071, ptr %v7070)
   store i64 3, ptr %v7080
   store i64 0, ptr %.s4755
   store ptr %v7080, ptr %.s4756
@@ -31640,7 +31130,7 @@ entry:
   %v7173 = load i64, ptr %v7069
   %v7175 = getelementptr i8, ptr %v7083, i64 0
   %v7176 = load i64, ptr %v7083
-  %v7182 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7173, ptr %v7172)
+  %v7182 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7173, ptr %v7172)
   store i64 3, ptr %v7182
   store i64 0, ptr %.s4827
   store ptr %v7182, ptr %.s4828
@@ -31772,7 +31262,7 @@ entry:
   %v7275 = load i64, ptr %v7171
   %v7277 = getelementptr i8, ptr %v7185, i64 0
   %v7278 = load i64, ptr %v7185
-  %v7284 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7275, ptr %v7274)
+  %v7284 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7275, ptr %v7274)
   store i64 3, ptr %v7284
   store i64 0, ptr %.s4899
   store ptr %v7284, ptr %.s4900
@@ -31904,7 +31394,7 @@ entry:
   %v7377 = load i64, ptr %v7273
   %v7379 = getelementptr i8, ptr %v7287, i64 0
   %v7380 = load i64, ptr %v7287
-  %v7386 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7377, ptr %v7376)
+  %v7386 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7377, ptr %v7376)
   store i64 3, ptr %v7386
   store i64 0, ptr %.s4971
   store ptr %v7386, ptr %.s4972
@@ -32036,7 +31526,7 @@ entry:
   %v7479 = load i64, ptr %v7375
   %v7481 = getelementptr i8, ptr %v7389, i64 0
   %v7482 = load i64, ptr %v7389
-  %v7488 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7479, ptr %v7478)
+  %v7488 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7479, ptr %v7478)
   store i64 3, ptr %v7488
   store i64 0, ptr %.s5043
   store ptr %v7488, ptr %.s5044
@@ -32168,7 +31658,7 @@ entry:
   %v7581 = load i64, ptr %v7477
   %v7583 = getelementptr i8, ptr %v7491, i64 0
   %v7584 = load i64, ptr %v7491
-  %v7590 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7581, ptr %v7580)
+  %v7590 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7581, ptr %v7580)
   store i64 3, ptr %v7590
   store i64 0, ptr %.s5115
   store ptr %v7590, ptr %.s5116
@@ -32300,7 +31790,7 @@ entry:
   %v7683 = load i64, ptr %v7579
   %v7685 = getelementptr i8, ptr %v7593, i64 0
   %v7686 = load i64, ptr %v7593
-  %v7692 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7683, ptr %v7682)
+  %v7692 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7683, ptr %v7682)
   store i64 3, ptr %v7692
   store i64 0, ptr %.s5187
   store ptr %v7692, ptr %.s5188
@@ -32432,7 +31922,7 @@ entry:
   %v7785 = load i64, ptr %v7681
   %v7787 = getelementptr i8, ptr %v7695, i64 0
   %v7788 = load i64, ptr %v7695
-  %v7794 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7785, ptr %v7784)
+  %v7794 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7785, ptr %v7784)
   store i64 3, ptr %v7794
   store i64 0, ptr %.s5259
   store ptr %v7794, ptr %.s5260
@@ -32564,7 +32054,7 @@ entry:
   %v7887 = load i64, ptr %v7783
   %v7889 = getelementptr i8, ptr %v7797, i64 0
   %v7890 = load i64, ptr %v7797
-  %v7896 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7887, ptr %v7886)
+  %v7896 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7887, ptr %v7886)
   store i64 3, ptr %v7896
   store i64 0, ptr %.s5331
   store ptr %v7896, ptr %.s5332
@@ -32696,7 +32186,7 @@ entry:
   %v7989 = load i64, ptr %v7885
   %v7991 = getelementptr i8, ptr %v7899, i64 0
   %v7992 = load i64, ptr %v7899
-  %v7998 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7989, ptr %v7988)
+  %v7998 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7989, ptr %v7988)
   store i64 3, ptr %v7998
   store i64 0, ptr %.s5403
   store ptr %v7998, ptr %.s5404
@@ -32828,7 +32318,7 @@ entry:
   %v8091 = load i64, ptr %v7987
   %v8093 = getelementptr i8, ptr %v8001, i64 0
   %v8094 = load i64, ptr %v8001
-  %v8100 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8091, ptr %v8090)
+  %v8100 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8091, ptr %v8090)
   store i64 3, ptr %v8100
   store i64 0, ptr %.s5475
   store ptr %v8100, ptr %.s5476
@@ -32960,7 +32450,7 @@ entry:
   %v8193 = load i64, ptr %v8089
   %v8195 = getelementptr i8, ptr %v8103, i64 0
   %v8196 = load i64, ptr %v8103
-  %v8202 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8193, ptr %v8192)
+  %v8202 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8193, ptr %v8192)
   store i64 3, ptr %v8202
   store i64 0, ptr %.s5547
   store ptr %v8202, ptr %.s5548
@@ -33092,7 +32582,7 @@ entry:
   %v8295 = load i64, ptr %v8191
   %v8297 = getelementptr i8, ptr %v8205, i64 0
   %v8298 = load i64, ptr %v8205
-  %v8304 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8295, ptr %v8294)
+  %v8304 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8295, ptr %v8294)
   store i64 3, ptr %v8304
   store i64 0, ptr %.s5619
   store ptr %v8304, ptr %.s5620
@@ -33224,7 +32714,7 @@ entry:
   %v8397 = load i64, ptr %v8293
   %v8399 = getelementptr i8, ptr %v8307, i64 0
   %v8400 = load i64, ptr %v8307
-  %v8406 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8397, ptr %v8396)
+  %v8406 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8397, ptr %v8396)
   store i64 3, ptr %v8406
   store i64 0, ptr %.s5691
   store ptr %v8406, ptr %.s5692
@@ -33356,7 +32846,7 @@ entry:
   %v8499 = load i64, ptr %v8395
   %v8501 = getelementptr i8, ptr %v8409, i64 0
   %v8502 = load i64, ptr %v8409
-  %v8508 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8499, ptr %v8498)
+  %v8508 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8499, ptr %v8498)
   store i64 3, ptr %v8508
   store i64 0, ptr %.s5763
   store ptr %v8508, ptr %.s5764
@@ -33488,7 +32978,7 @@ entry:
   %v8601 = load i64, ptr %v8497
   %v8603 = getelementptr i8, ptr %v8511, i64 0
   %v8604 = load i64, ptr %v8511
-  %v8610 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8601, ptr %v8600)
+  %v8610 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8601, ptr %v8600)
   store i64 3, ptr %v8610
   store i64 0, ptr %.s5835
   store ptr %v8610, ptr %.s5836
@@ -33620,7 +33110,7 @@ entry:
   %v8703 = load i64, ptr %v8599
   %v8705 = getelementptr i8, ptr %v8613, i64 0
   %v8706 = load i64, ptr %v8613
-  %v8712 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8703, ptr %v8702)
+  %v8712 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8703, ptr %v8702)
   store i64 3, ptr %v8712
   store i64 0, ptr %.s5907
   store ptr %v8712, ptr %.s5908
@@ -33752,7 +33242,7 @@ entry:
   %v8805 = load i64, ptr %v8701
   %v8807 = getelementptr i8, ptr %v8715, i64 0
   %v8808 = load i64, ptr %v8715
-  %v8814 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8805, ptr %v8804)
+  %v8814 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8805, ptr %v8804)
   store i64 3, ptr %v8814
   store i64 0, ptr %.s5979
   store ptr %v8814, ptr %.s5980
@@ -33884,7 +33374,7 @@ entry:
   %v8907 = load i64, ptr %v8803
   %v8909 = getelementptr i8, ptr %v8817, i64 0
   %v8910 = load i64, ptr %v8817
-  %v8916 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8907, ptr %v8906)
+  %v8916 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8907, ptr %v8906)
   store i64 3, ptr %v8916
   store i64 0, ptr %.s6051
   store ptr %v8916, ptr %.s6052
@@ -34016,7 +33506,7 @@ entry:
   %v9009 = load i64, ptr %v8905
   %v9011 = getelementptr i8, ptr %v8919, i64 0
   %v9012 = load i64, ptr %v8919
-  %v9018 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9009, ptr %v9008)
+  %v9018 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9009, ptr %v9008)
   store i64 3, ptr %v9018
   store i64 0, ptr %.s6123
   store ptr %v9018, ptr %.s6124
@@ -34148,7 +33638,7 @@ entry:
   %v9111 = load i64, ptr %v9007
   %v9113 = getelementptr i8, ptr %v9021, i64 0
   %v9114 = load i64, ptr %v9021
-  %v9120 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9111, ptr %v9110)
+  %v9120 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9111, ptr %v9110)
   store i64 3, ptr %v9120
   store i64 0, ptr %.s6195
   store ptr %v9120, ptr %.s6196
@@ -34280,7 +33770,7 @@ entry:
   %v9213 = load i64, ptr %v9109
   %v9215 = getelementptr i8, ptr %v9123, i64 0
   %v9216 = load i64, ptr %v9123
-  %v9222 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9213, ptr %v9212)
+  %v9222 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9213, ptr %v9212)
   store i64 3, ptr %v9222
   store i64 0, ptr %.s6267
   store ptr %v9222, ptr %.s6268
@@ -34412,7 +33902,7 @@ entry:
   %v9315 = load i64, ptr %v9211
   %v9317 = getelementptr i8, ptr %v9225, i64 0
   %v9318 = load i64, ptr %v9225
-  %v9324 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9315, ptr %v9314)
+  %v9324 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9315, ptr %v9314)
   store i64 3, ptr %v9324
   store i64 0, ptr %.s6339
   store ptr %v9324, ptr %.s6340
@@ -34545,7 +34035,7 @@ entry:
   %v9419 = getelementptr i8, ptr %v9327, i64 0
   %v9420 = load i64, ptr %v9327
   %v9422 = call i1 @term.lang.release(ptr %v9419, i64 %v9420, i64 8)
-  %v9426 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9417, ptr %v9416)
+  %v9426 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9417, ptr %v9416)
   store i64 3, ptr %v9426
   store i64 0, ptr %.s6412
   store ptr %v9426, ptr %.s6413
@@ -34958,8 +34448,8 @@ entry:
   %v9553 = load i1, ptr %.s6633
   br i1 %v9553, label %.then6634, label %.else6635
 .then6634:
-  %v9722 = call i64 @"lang.discard~b837a466af"(i64 %v9525, ptr %v9524)
-  %v9724 = call i64 @"lang.discard~b837a466af"(i64 %v9527, ptr %v9526)
+  %v9722 = call i64 @"lang.discard~7b7622f97d"(i64 %v9525, ptr %v9524)
+  %v9724 = call i64 @"lang.discard~7b7622f97d"(i64 %v9527, ptr %v9526)
   %v9725 = getelementptr i8, ptr %v9522, i64 0
   %v9726 = load i64, ptr %v9522
   %v9728 = call i1 @term.lang.release(ptr %v9725, i64 %v9726, i64 8)
@@ -34987,7 +34477,35 @@ entry:
   ret ptr %v9521
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"ones~c42d2198e5"() #0 {
+define internal range(i64 0, 2) i64 @"ones~9e3818ba4e"(i64 range(i64 1, 2) %v0) #0 {
+entry:
+  %.s3 = alloca i64
+  %.s4 = alloca i64
+  %.s8 = alloca i64
+  store i64 %v0, ptr %.s3
+  store i64 0, ptr %.s4
+  br label %.head1
+.head1:
+  %v3 = load i64, ptr %.s3
+  %v4 = load i64, ptr %.s4
+  %v6 = icmp eq i64 %v3, 0
+  br i1 %v6, label %.then6, label %.else7
+.then6:
+  store i64 %v4, ptr %.s8
+  br label %.exit2
+.else7:
+  %v10 = sub nuw nsw i64 %v3, 1
+  %v11 = and i64 %v3, %v10
+  %v13 = add nuw nsw i64 %v4, 1
+  store i64 %v11, ptr %.s3
+  store i64 %v13, ptr %.s4
+  br label %.head1
+.exit2:
+  %v2 = load i64, ptr %.s8
+  ret i64 %v2
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @"ones~b241ca6489"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -36295,7 +35813,7 @@ entry:
   %v590 = getelementptr i8, ptr %v406, i64 0
   %v593 = getelementptr i8, ptr %v501, i64 0
   %v594 = load i64, ptr %v501
-  %v600 = call ptr @"lang.reuse_raw~04ad668707"(ptr %v590)
+  %v600 = call ptr @"lang.reuse_raw~c04ffa8d42"(ptr %v590)
   store i64 3, ptr %v600
   store i64 0, ptr %.s147
   store ptr %v600, ptr %.s148
@@ -36427,7 +35945,7 @@ entry:
   %v693 = load i64, ptr %v589
   %v695 = getelementptr i8, ptr %v603, i64 0
   %v696 = load i64, ptr %v603
-  %v702 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v693, ptr %v692)
+  %v702 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v693, ptr %v692)
   store i64 3, ptr %v702
   store i64 0, ptr %.s219
   store ptr %v702, ptr %.s220
@@ -36559,7 +36077,7 @@ entry:
   %v795 = load i64, ptr %v691
   %v797 = getelementptr i8, ptr %v705, i64 0
   %v798 = load i64, ptr %v705
-  %v804 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v795, ptr %v794)
+  %v804 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v795, ptr %v794)
   store i64 3, ptr %v804
   store i64 0, ptr %.s291
   store ptr %v804, ptr %.s292
@@ -36691,7 +36209,7 @@ entry:
   %v897 = load i64, ptr %v793
   %v899 = getelementptr i8, ptr %v807, i64 0
   %v900 = load i64, ptr %v807
-  %v906 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v897, ptr %v896)
+  %v906 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v897, ptr %v896)
   store i64 3, ptr %v906
   store i64 0, ptr %.s363
   store ptr %v906, ptr %.s364
@@ -36823,7 +36341,7 @@ entry:
   %v999 = load i64, ptr %v895
   %v1001 = getelementptr i8, ptr %v909, i64 0
   %v1002 = load i64, ptr %v909
-  %v1008 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v999, ptr %v998)
+  %v1008 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v999, ptr %v998)
   store i64 3, ptr %v1008
   store i64 0, ptr %.s435
   store ptr %v1008, ptr %.s436
@@ -36955,7 +36473,7 @@ entry:
   %v1101 = load i64, ptr %v997
   %v1103 = getelementptr i8, ptr %v1011, i64 0
   %v1104 = load i64, ptr %v1011
-  %v1110 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1101, ptr %v1100)
+  %v1110 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1101, ptr %v1100)
   store i64 3, ptr %v1110
   store i64 0, ptr %.s507
   store ptr %v1110, ptr %.s508
@@ -37087,7 +36605,7 @@ entry:
   %v1203 = load i64, ptr %v1099
   %v1205 = getelementptr i8, ptr %v1113, i64 0
   %v1206 = load i64, ptr %v1113
-  %v1212 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1203, ptr %v1202)
+  %v1212 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1203, ptr %v1202)
   store i64 3, ptr %v1212
   store i64 0, ptr %.s579
   store ptr %v1212, ptr %.s580
@@ -37219,7 +36737,7 @@ entry:
   %v1305 = load i64, ptr %v1201
   %v1307 = getelementptr i8, ptr %v1215, i64 0
   %v1308 = load i64, ptr %v1215
-  %v1314 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1305, ptr %v1304)
+  %v1314 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1305, ptr %v1304)
   store i64 3, ptr %v1314
   store i64 0, ptr %.s651
   store ptr %v1314, ptr %.s652
@@ -37351,7 +36869,7 @@ entry:
   %v1407 = load i64, ptr %v1303
   %v1409 = getelementptr i8, ptr %v1317, i64 0
   %v1410 = load i64, ptr %v1317
-  %v1416 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1407, ptr %v1406)
+  %v1416 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1407, ptr %v1406)
   store i64 3, ptr %v1416
   store i64 0, ptr %.s723
   store ptr %v1416, ptr %.s724
@@ -37483,7 +37001,7 @@ entry:
   %v1509 = load i64, ptr %v1405
   %v1511 = getelementptr i8, ptr %v1419, i64 0
   %v1512 = load i64, ptr %v1419
-  %v1518 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1509, ptr %v1508)
+  %v1518 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1509, ptr %v1508)
   store i64 3, ptr %v1518
   store i64 0, ptr %.s795
   store ptr %v1518, ptr %.s796
@@ -37615,7 +37133,7 @@ entry:
   %v1611 = load i64, ptr %v1507
   %v1613 = getelementptr i8, ptr %v1521, i64 0
   %v1614 = load i64, ptr %v1521
-  %v1620 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1611, ptr %v1610)
+  %v1620 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1611, ptr %v1610)
   store i64 3, ptr %v1620
   store i64 0, ptr %.s867
   store ptr %v1620, ptr %.s868
@@ -37747,7 +37265,7 @@ entry:
   %v1713 = load i64, ptr %v1609
   %v1715 = getelementptr i8, ptr %v1623, i64 0
   %v1716 = load i64, ptr %v1623
-  %v1722 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1713, ptr %v1712)
+  %v1722 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1713, ptr %v1712)
   store i64 3, ptr %v1722
   store i64 0, ptr %.s939
   store ptr %v1722, ptr %.s940
@@ -37879,7 +37397,7 @@ entry:
   %v1815 = load i64, ptr %v1711
   %v1817 = getelementptr i8, ptr %v1725, i64 0
   %v1818 = load i64, ptr %v1725
-  %v1824 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1815, ptr %v1814)
+  %v1824 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1815, ptr %v1814)
   store i64 3, ptr %v1824
   store i64 0, ptr %.s1011
   store ptr %v1824, ptr %.s1012
@@ -38011,7 +37529,7 @@ entry:
   %v1917 = load i64, ptr %v1813
   %v1919 = getelementptr i8, ptr %v1827, i64 0
   %v1920 = load i64, ptr %v1827
-  %v1926 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v1917, ptr %v1916)
+  %v1926 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v1917, ptr %v1916)
   store i64 3, ptr %v1926
   store i64 0, ptr %.s1083
   store ptr %v1926, ptr %.s1084
@@ -38143,7 +37661,7 @@ entry:
   %v2019 = load i64, ptr %v1915
   %v2021 = getelementptr i8, ptr %v1929, i64 0
   %v2022 = load i64, ptr %v1929
-  %v2028 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2019, ptr %v2018)
+  %v2028 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2019, ptr %v2018)
   store i64 3, ptr %v2028
   store i64 0, ptr %.s1155
   store ptr %v2028, ptr %.s1156
@@ -38275,7 +37793,7 @@ entry:
   %v2121 = load i64, ptr %v2017
   %v2123 = getelementptr i8, ptr %v2031, i64 0
   %v2124 = load i64, ptr %v2031
-  %v2130 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2121, ptr %v2120)
+  %v2130 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2121, ptr %v2120)
   store i64 3, ptr %v2130
   store i64 0, ptr %.s1227
   store ptr %v2130, ptr %.s1228
@@ -38407,7 +37925,7 @@ entry:
   %v2223 = load i64, ptr %v2119
   %v2225 = getelementptr i8, ptr %v2133, i64 0
   %v2226 = load i64, ptr %v2133
-  %v2232 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2223, ptr %v2222)
+  %v2232 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2223, ptr %v2222)
   store i64 3, ptr %v2232
   store i64 0, ptr %.s1299
   store ptr %v2232, ptr %.s1300
@@ -38539,7 +38057,7 @@ entry:
   %v2325 = load i64, ptr %v2221
   %v2327 = getelementptr i8, ptr %v2235, i64 0
   %v2328 = load i64, ptr %v2235
-  %v2334 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2325, ptr %v2324)
+  %v2334 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2325, ptr %v2324)
   store i64 3, ptr %v2334
   store i64 0, ptr %.s1371
   store ptr %v2334, ptr %.s1372
@@ -38671,7 +38189,7 @@ entry:
   %v2427 = load i64, ptr %v2323
   %v2429 = getelementptr i8, ptr %v2337, i64 0
   %v2430 = load i64, ptr %v2337
-  %v2436 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2427, ptr %v2426)
+  %v2436 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2427, ptr %v2426)
   store i64 3, ptr %v2436
   store i64 0, ptr %.s1443
   store ptr %v2436, ptr %.s1444
@@ -38803,7 +38321,7 @@ entry:
   %v2529 = load i64, ptr %v2425
   %v2531 = getelementptr i8, ptr %v2439, i64 0
   %v2532 = load i64, ptr %v2439
-  %v2538 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2529, ptr %v2528)
+  %v2538 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2529, ptr %v2528)
   store i64 3, ptr %v2538
   store i64 0, ptr %.s1515
   store ptr %v2538, ptr %.s1516
@@ -38935,7 +38453,7 @@ entry:
   %v2631 = load i64, ptr %v2527
   %v2633 = getelementptr i8, ptr %v2541, i64 0
   %v2634 = load i64, ptr %v2541
-  %v2640 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2631, ptr %v2630)
+  %v2640 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2631, ptr %v2630)
   store i64 3, ptr %v2640
   store i64 0, ptr %.s1587
   store ptr %v2640, ptr %.s1588
@@ -39067,7 +38585,7 @@ entry:
   %v2733 = load i64, ptr %v2629
   %v2735 = getelementptr i8, ptr %v2643, i64 0
   %v2736 = load i64, ptr %v2643
-  %v2742 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2733, ptr %v2732)
+  %v2742 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2733, ptr %v2732)
   store i64 3, ptr %v2742
   store i64 0, ptr %.s1659
   store ptr %v2742, ptr %.s1660
@@ -39199,7 +38717,7 @@ entry:
   %v2835 = load i64, ptr %v2731
   %v2837 = getelementptr i8, ptr %v2745, i64 0
   %v2838 = load i64, ptr %v2745
-  %v2844 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2835, ptr %v2834)
+  %v2844 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2835, ptr %v2834)
   store i64 3, ptr %v2844
   store i64 0, ptr %.s1731
   store ptr %v2844, ptr %.s1732
@@ -39331,7 +38849,7 @@ entry:
   %v2937 = load i64, ptr %v2833
   %v2939 = getelementptr i8, ptr %v2847, i64 0
   %v2940 = load i64, ptr %v2847
-  %v2946 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v2937, ptr %v2936)
+  %v2946 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v2937, ptr %v2936)
   store i64 3, ptr %v2946
   store i64 0, ptr %.s1803
   store ptr %v2946, ptr %.s1804
@@ -39463,7 +38981,7 @@ entry:
   %v3039 = load i64, ptr %v2935
   %v3041 = getelementptr i8, ptr %v2949, i64 0
   %v3042 = load i64, ptr %v2949
-  %v3048 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3039, ptr %v3038)
+  %v3048 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3039, ptr %v3038)
   store i64 3, ptr %v3048
   store i64 0, ptr %.s1875
   store ptr %v3048, ptr %.s1876
@@ -39595,7 +39113,7 @@ entry:
   %v3141 = load i64, ptr %v3037
   %v3143 = getelementptr i8, ptr %v3051, i64 0
   %v3144 = load i64, ptr %v3051
-  %v3150 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3141, ptr %v3140)
+  %v3150 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3141, ptr %v3140)
   store i64 3, ptr %v3150
   store i64 0, ptr %.s1947
   store ptr %v3150, ptr %.s1948
@@ -39727,7 +39245,7 @@ entry:
   %v3243 = load i64, ptr %v3139
   %v3245 = getelementptr i8, ptr %v3153, i64 0
   %v3246 = load i64, ptr %v3153
-  %v3252 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3243, ptr %v3242)
+  %v3252 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3243, ptr %v3242)
   store i64 3, ptr %v3252
   store i64 0, ptr %.s2019
   store ptr %v3252, ptr %.s2020
@@ -39859,7 +39377,7 @@ entry:
   %v3345 = load i64, ptr %v3241
   %v3347 = getelementptr i8, ptr %v3255, i64 0
   %v3348 = load i64, ptr %v3255
-  %v3354 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3345, ptr %v3344)
+  %v3354 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3345, ptr %v3344)
   store i64 3, ptr %v3354
   store i64 0, ptr %.s2091
   store ptr %v3354, ptr %.s2092
@@ -39991,7 +39509,7 @@ entry:
   %v3447 = load i64, ptr %v3343
   %v3449 = getelementptr i8, ptr %v3357, i64 0
   %v3450 = load i64, ptr %v3357
-  %v3456 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3447, ptr %v3446)
+  %v3456 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3447, ptr %v3446)
   store i64 3, ptr %v3456
   store i64 0, ptr %.s2163
   store ptr %v3456, ptr %.s2164
@@ -40123,7 +39641,7 @@ entry:
   %v3549 = load i64, ptr %v3445
   %v3551 = getelementptr i8, ptr %v3459, i64 0
   %v3552 = load i64, ptr %v3459
-  %v3558 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3549, ptr %v3548)
+  %v3558 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3549, ptr %v3548)
   store i64 3, ptr %v3558
   store i64 0, ptr %.s2235
   store ptr %v3558, ptr %.s2236
@@ -40255,7 +39773,7 @@ entry:
   %v3651 = load i64, ptr %v3547
   %v3653 = getelementptr i8, ptr %v3561, i64 0
   %v3654 = load i64, ptr %v3561
-  %v3660 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3651, ptr %v3650)
+  %v3660 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3651, ptr %v3650)
   store i64 3, ptr %v3660
   store i64 0, ptr %.s2307
   store ptr %v3660, ptr %.s2308
@@ -40387,7 +39905,7 @@ entry:
   %v3753 = load i64, ptr %v3649
   %v3755 = getelementptr i8, ptr %v3663, i64 0
   %v3756 = load i64, ptr %v3663
-  %v3762 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3753, ptr %v3752)
+  %v3762 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3753, ptr %v3752)
   store i64 3, ptr %v3762
   store i64 0, ptr %.s2379
   store ptr %v3762, ptr %.s2380
@@ -40519,7 +40037,7 @@ entry:
   %v3855 = load i64, ptr %v3751
   %v3857 = getelementptr i8, ptr %v3765, i64 0
   %v3858 = load i64, ptr %v3765
-  %v3864 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3855, ptr %v3854)
+  %v3864 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3855, ptr %v3854)
   store i64 3, ptr %v3864
   store i64 0, ptr %.s2451
   store ptr %v3864, ptr %.s2452
@@ -40651,7 +40169,7 @@ entry:
   %v3957 = load i64, ptr %v3853
   %v3959 = getelementptr i8, ptr %v3867, i64 0
   %v3960 = load i64, ptr %v3867
-  %v3966 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v3957, ptr %v3956)
+  %v3966 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v3957, ptr %v3956)
   store i64 3, ptr %v3966
   store i64 0, ptr %.s2523
   store ptr %v3966, ptr %.s2524
@@ -40783,7 +40301,7 @@ entry:
   %v4059 = load i64, ptr %v3955
   %v4061 = getelementptr i8, ptr %v3969, i64 0
   %v4062 = load i64, ptr %v3969
-  %v4068 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4059, ptr %v4058)
+  %v4068 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4059, ptr %v4058)
   store i64 3, ptr %v4068
   store i64 0, ptr %.s2595
   store ptr %v4068, ptr %.s2596
@@ -40915,7 +40433,7 @@ entry:
   %v4161 = load i64, ptr %v4057
   %v4163 = getelementptr i8, ptr %v4071, i64 0
   %v4164 = load i64, ptr %v4071
-  %v4170 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4161, ptr %v4160)
+  %v4170 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4161, ptr %v4160)
   store i64 3, ptr %v4170
   store i64 0, ptr %.s2667
   store ptr %v4170, ptr %.s2668
@@ -41047,7 +40565,7 @@ entry:
   %v4263 = load i64, ptr %v4159
   %v4265 = getelementptr i8, ptr %v4173, i64 0
   %v4266 = load i64, ptr %v4173
-  %v4272 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4263, ptr %v4262)
+  %v4272 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4263, ptr %v4262)
   store i64 3, ptr %v4272
   store i64 0, ptr %.s2739
   store ptr %v4272, ptr %.s2740
@@ -41179,7 +40697,7 @@ entry:
   %v4365 = load i64, ptr %v4261
   %v4367 = getelementptr i8, ptr %v4275, i64 0
   %v4368 = load i64, ptr %v4275
-  %v4374 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4365, ptr %v4364)
+  %v4374 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4365, ptr %v4364)
   store i64 3, ptr %v4374
   store i64 0, ptr %.s2811
   store ptr %v4374, ptr %.s2812
@@ -41311,7 +40829,7 @@ entry:
   %v4467 = load i64, ptr %v4363
   %v4469 = getelementptr i8, ptr %v4377, i64 0
   %v4470 = load i64, ptr %v4377
-  %v4476 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4467, ptr %v4466)
+  %v4476 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4467, ptr %v4466)
   store i64 3, ptr %v4476
   store i64 0, ptr %.s2883
   store ptr %v4476, ptr %.s2884
@@ -41443,7 +40961,7 @@ entry:
   %v4569 = load i64, ptr %v4465
   %v4571 = getelementptr i8, ptr %v4479, i64 0
   %v4572 = load i64, ptr %v4479
-  %v4578 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4569, ptr %v4568)
+  %v4578 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4569, ptr %v4568)
   store i64 3, ptr %v4578
   store i64 0, ptr %.s2955
   store ptr %v4578, ptr %.s2956
@@ -41575,7 +41093,7 @@ entry:
   %v4671 = load i64, ptr %v4567
   %v4673 = getelementptr i8, ptr %v4581, i64 0
   %v4674 = load i64, ptr %v4581
-  %v4680 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4671, ptr %v4670)
+  %v4680 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4671, ptr %v4670)
   store i64 3, ptr %v4680
   store i64 0, ptr %.s3027
   store ptr %v4680, ptr %.s3028
@@ -41707,7 +41225,7 @@ entry:
   %v4773 = load i64, ptr %v4669
   %v4775 = getelementptr i8, ptr %v4683, i64 0
   %v4776 = load i64, ptr %v4683
-  %v4782 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4773, ptr %v4772)
+  %v4782 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4773, ptr %v4772)
   store i64 3, ptr %v4782
   store i64 0, ptr %.s3099
   store ptr %v4782, ptr %.s3100
@@ -41839,7 +41357,7 @@ entry:
   %v4875 = load i64, ptr %v4771
   %v4877 = getelementptr i8, ptr %v4785, i64 0
   %v4878 = load i64, ptr %v4785
-  %v4884 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4875, ptr %v4874)
+  %v4884 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4875, ptr %v4874)
   store i64 3, ptr %v4884
   store i64 0, ptr %.s3171
   store ptr %v4884, ptr %.s3172
@@ -41971,7 +41489,7 @@ entry:
   %v4977 = load i64, ptr %v4873
   %v4979 = getelementptr i8, ptr %v4887, i64 0
   %v4980 = load i64, ptr %v4887
-  %v4986 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v4977, ptr %v4976)
+  %v4986 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v4977, ptr %v4976)
   store i64 3, ptr %v4986
   store i64 0, ptr %.s3243
   store ptr %v4986, ptr %.s3244
@@ -42103,7 +41621,7 @@ entry:
   %v5079 = load i64, ptr %v4975
   %v5081 = getelementptr i8, ptr %v4989, i64 0
   %v5082 = load i64, ptr %v4989
-  %v5088 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5079, ptr %v5078)
+  %v5088 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5079, ptr %v5078)
   store i64 3, ptr %v5088
   store i64 0, ptr %.s3315
   store ptr %v5088, ptr %.s3316
@@ -42235,7 +41753,7 @@ entry:
   %v5181 = load i64, ptr %v5077
   %v5183 = getelementptr i8, ptr %v5091, i64 0
   %v5184 = load i64, ptr %v5091
-  %v5190 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5181, ptr %v5180)
+  %v5190 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5181, ptr %v5180)
   store i64 3, ptr %v5190
   store i64 0, ptr %.s3387
   store ptr %v5190, ptr %.s3388
@@ -42367,7 +41885,7 @@ entry:
   %v5283 = load i64, ptr %v5179
   %v5285 = getelementptr i8, ptr %v5193, i64 0
   %v5286 = load i64, ptr %v5193
-  %v5292 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5283, ptr %v5282)
+  %v5292 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5283, ptr %v5282)
   store i64 3, ptr %v5292
   store i64 0, ptr %.s3459
   store ptr %v5292, ptr %.s3460
@@ -42499,7 +42017,7 @@ entry:
   %v5385 = load i64, ptr %v5281
   %v5387 = getelementptr i8, ptr %v5295, i64 0
   %v5388 = load i64, ptr %v5295
-  %v5394 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5385, ptr %v5384)
+  %v5394 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5385, ptr %v5384)
   store i64 3, ptr %v5394
   store i64 0, ptr %.s3531
   store ptr %v5394, ptr %.s3532
@@ -42631,7 +42149,7 @@ entry:
   %v5487 = load i64, ptr %v5383
   %v5489 = getelementptr i8, ptr %v5397, i64 0
   %v5490 = load i64, ptr %v5397
-  %v5496 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5487, ptr %v5486)
+  %v5496 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5487, ptr %v5486)
   store i64 3, ptr %v5496
   store i64 0, ptr %.s3603
   store ptr %v5496, ptr %.s3604
@@ -42763,7 +42281,7 @@ entry:
   %v5589 = load i64, ptr %v5485
   %v5591 = getelementptr i8, ptr %v5499, i64 0
   %v5592 = load i64, ptr %v5499
-  %v5598 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5589, ptr %v5588)
+  %v5598 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5589, ptr %v5588)
   store i64 3, ptr %v5598
   store i64 0, ptr %.s3675
   store ptr %v5598, ptr %.s3676
@@ -42895,7 +42413,7 @@ entry:
   %v5691 = load i64, ptr %v5587
   %v5693 = getelementptr i8, ptr %v5601, i64 0
   %v5694 = load i64, ptr %v5601
-  %v5700 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5691, ptr %v5690)
+  %v5700 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5691, ptr %v5690)
   store i64 3, ptr %v5700
   store i64 0, ptr %.s3747
   store ptr %v5700, ptr %.s3748
@@ -43027,7 +42545,7 @@ entry:
   %v5793 = load i64, ptr %v5689
   %v5795 = getelementptr i8, ptr %v5703, i64 0
   %v5796 = load i64, ptr %v5703
-  %v5802 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5793, ptr %v5792)
+  %v5802 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5793, ptr %v5792)
   store i64 3, ptr %v5802
   store i64 0, ptr %.s3819
   store ptr %v5802, ptr %.s3820
@@ -43159,7 +42677,7 @@ entry:
   %v5895 = load i64, ptr %v5791
   %v5897 = getelementptr i8, ptr %v5805, i64 0
   %v5898 = load i64, ptr %v5805
-  %v5904 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5895, ptr %v5894)
+  %v5904 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5895, ptr %v5894)
   store i64 3, ptr %v5904
   store i64 0, ptr %.s3891
   store ptr %v5904, ptr %.s3892
@@ -43291,7 +42809,7 @@ entry:
   %v5997 = load i64, ptr %v5893
   %v5999 = getelementptr i8, ptr %v5907, i64 0
   %v6000 = load i64, ptr %v5907
-  %v6006 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v5997, ptr %v5996)
+  %v6006 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v5997, ptr %v5996)
   store i64 3, ptr %v6006
   store i64 0, ptr %.s3963
   store ptr %v6006, ptr %.s3964
@@ -43423,7 +42941,7 @@ entry:
   %v6099 = load i64, ptr %v5995
   %v6101 = getelementptr i8, ptr %v6009, i64 0
   %v6102 = load i64, ptr %v6009
-  %v6108 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6099, ptr %v6098)
+  %v6108 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6099, ptr %v6098)
   store i64 3, ptr %v6108
   store i64 0, ptr %.s4035
   store ptr %v6108, ptr %.s4036
@@ -43555,7 +43073,7 @@ entry:
   %v6201 = load i64, ptr %v6097
   %v6203 = getelementptr i8, ptr %v6111, i64 0
   %v6204 = load i64, ptr %v6111
-  %v6210 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6201, ptr %v6200)
+  %v6210 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6201, ptr %v6200)
   store i64 3, ptr %v6210
   store i64 0, ptr %.s4107
   store ptr %v6210, ptr %.s4108
@@ -43687,7 +43205,7 @@ entry:
   %v6303 = load i64, ptr %v6199
   %v6305 = getelementptr i8, ptr %v6213, i64 0
   %v6306 = load i64, ptr %v6213
-  %v6312 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6303, ptr %v6302)
+  %v6312 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6303, ptr %v6302)
   store i64 3, ptr %v6312
   store i64 0, ptr %.s4179
   store ptr %v6312, ptr %.s4180
@@ -43819,7 +43337,7 @@ entry:
   %v6405 = load i64, ptr %v6301
   %v6407 = getelementptr i8, ptr %v6315, i64 0
   %v6408 = load i64, ptr %v6315
-  %v6414 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6405, ptr %v6404)
+  %v6414 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6405, ptr %v6404)
   store i64 3, ptr %v6414
   store i64 0, ptr %.s4251
   store ptr %v6414, ptr %.s4252
@@ -43951,7 +43469,7 @@ entry:
   %v6507 = load i64, ptr %v6403
   %v6509 = getelementptr i8, ptr %v6417, i64 0
   %v6510 = load i64, ptr %v6417
-  %v6516 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6507, ptr %v6506)
+  %v6516 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6507, ptr %v6506)
   store i64 3, ptr %v6516
   store i64 0, ptr %.s4323
   store ptr %v6516, ptr %.s4324
@@ -44083,7 +43601,7 @@ entry:
   %v6609 = load i64, ptr %v6505
   %v6611 = getelementptr i8, ptr %v6519, i64 0
   %v6612 = load i64, ptr %v6519
-  %v6618 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6609, ptr %v6608)
+  %v6618 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6609, ptr %v6608)
   store i64 3, ptr %v6618
   store i64 0, ptr %.s4395
   store ptr %v6618, ptr %.s4396
@@ -44215,7 +43733,7 @@ entry:
   %v6711 = load i64, ptr %v6607
   %v6713 = getelementptr i8, ptr %v6621, i64 0
   %v6714 = load i64, ptr %v6621
-  %v6720 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6711, ptr %v6710)
+  %v6720 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6711, ptr %v6710)
   store i64 3, ptr %v6720
   store i64 0, ptr %.s4467
   store ptr %v6720, ptr %.s4468
@@ -44347,7 +43865,7 @@ entry:
   %v6813 = load i64, ptr %v6709
   %v6815 = getelementptr i8, ptr %v6723, i64 0
   %v6816 = load i64, ptr %v6723
-  %v6822 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6813, ptr %v6812)
+  %v6822 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6813, ptr %v6812)
   store i64 3, ptr %v6822
   store i64 0, ptr %.s4539
   store ptr %v6822, ptr %.s4540
@@ -44479,7 +43997,7 @@ entry:
   %v6915 = load i64, ptr %v6811
   %v6917 = getelementptr i8, ptr %v6825, i64 0
   %v6918 = load i64, ptr %v6825
-  %v6924 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v6915, ptr %v6914)
+  %v6924 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v6915, ptr %v6914)
   store i64 3, ptr %v6924
   store i64 0, ptr %.s4611
   store ptr %v6924, ptr %.s4612
@@ -44611,7 +44129,7 @@ entry:
   %v7017 = load i64, ptr %v6913
   %v7019 = getelementptr i8, ptr %v6927, i64 0
   %v7020 = load i64, ptr %v6927
-  %v7026 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7017, ptr %v7016)
+  %v7026 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7017, ptr %v7016)
   store i64 3, ptr %v7026
   store i64 0, ptr %.s4683
   store ptr %v7026, ptr %.s4684
@@ -44743,7 +44261,7 @@ entry:
   %v7119 = load i64, ptr %v7015
   %v7121 = getelementptr i8, ptr %v7029, i64 0
   %v7122 = load i64, ptr %v7029
-  %v7128 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7119, ptr %v7118)
+  %v7128 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7119, ptr %v7118)
   store i64 3, ptr %v7128
   store i64 0, ptr %.s4755
   store ptr %v7128, ptr %.s4756
@@ -44875,7 +44393,7 @@ entry:
   %v7221 = load i64, ptr %v7117
   %v7223 = getelementptr i8, ptr %v7131, i64 0
   %v7224 = load i64, ptr %v7131
-  %v7230 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7221, ptr %v7220)
+  %v7230 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7221, ptr %v7220)
   store i64 3, ptr %v7230
   store i64 0, ptr %.s4827
   store ptr %v7230, ptr %.s4828
@@ -45007,7 +44525,7 @@ entry:
   %v7323 = load i64, ptr %v7219
   %v7325 = getelementptr i8, ptr %v7233, i64 0
   %v7326 = load i64, ptr %v7233
-  %v7332 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7323, ptr %v7322)
+  %v7332 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7323, ptr %v7322)
   store i64 3, ptr %v7332
   store i64 0, ptr %.s4899
   store ptr %v7332, ptr %.s4900
@@ -45139,7 +44657,7 @@ entry:
   %v7425 = load i64, ptr %v7321
   %v7427 = getelementptr i8, ptr %v7335, i64 0
   %v7428 = load i64, ptr %v7335
-  %v7434 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7425, ptr %v7424)
+  %v7434 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7425, ptr %v7424)
   store i64 3, ptr %v7434
   store i64 0, ptr %.s4971
   store ptr %v7434, ptr %.s4972
@@ -45271,7 +44789,7 @@ entry:
   %v7527 = load i64, ptr %v7423
   %v7529 = getelementptr i8, ptr %v7437, i64 0
   %v7530 = load i64, ptr %v7437
-  %v7536 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7527, ptr %v7526)
+  %v7536 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7527, ptr %v7526)
   store i64 3, ptr %v7536
   store i64 0, ptr %.s5043
   store ptr %v7536, ptr %.s5044
@@ -45403,7 +44921,7 @@ entry:
   %v7629 = load i64, ptr %v7525
   %v7631 = getelementptr i8, ptr %v7539, i64 0
   %v7632 = load i64, ptr %v7539
-  %v7638 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7629, ptr %v7628)
+  %v7638 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7629, ptr %v7628)
   store i64 3, ptr %v7638
   store i64 0, ptr %.s5115
   store ptr %v7638, ptr %.s5116
@@ -45535,7 +45053,7 @@ entry:
   %v7731 = load i64, ptr %v7627
   %v7733 = getelementptr i8, ptr %v7641, i64 0
   %v7734 = load i64, ptr %v7641
-  %v7740 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7731, ptr %v7730)
+  %v7740 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7731, ptr %v7730)
   store i64 3, ptr %v7740
   store i64 0, ptr %.s5187
   store ptr %v7740, ptr %.s5188
@@ -45667,7 +45185,7 @@ entry:
   %v7833 = load i64, ptr %v7729
   %v7835 = getelementptr i8, ptr %v7743, i64 0
   %v7836 = load i64, ptr %v7743
-  %v7842 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7833, ptr %v7832)
+  %v7842 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7833, ptr %v7832)
   store i64 3, ptr %v7842
   store i64 0, ptr %.s5259
   store ptr %v7842, ptr %.s5260
@@ -45799,7 +45317,7 @@ entry:
   %v7935 = load i64, ptr %v7831
   %v7937 = getelementptr i8, ptr %v7845, i64 0
   %v7938 = load i64, ptr %v7845
-  %v7944 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v7935, ptr %v7934)
+  %v7944 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v7935, ptr %v7934)
   store i64 3, ptr %v7944
   store i64 0, ptr %.s5331
   store ptr %v7944, ptr %.s5332
@@ -45931,7 +45449,7 @@ entry:
   %v8037 = load i64, ptr %v7933
   %v8039 = getelementptr i8, ptr %v7947, i64 0
   %v8040 = load i64, ptr %v7947
-  %v8046 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8037, ptr %v8036)
+  %v8046 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8037, ptr %v8036)
   store i64 3, ptr %v8046
   store i64 0, ptr %.s5403
   store ptr %v8046, ptr %.s5404
@@ -46063,7 +45581,7 @@ entry:
   %v8139 = load i64, ptr %v8035
   %v8141 = getelementptr i8, ptr %v8049, i64 0
   %v8142 = load i64, ptr %v8049
-  %v8148 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8139, ptr %v8138)
+  %v8148 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8139, ptr %v8138)
   store i64 3, ptr %v8148
   store i64 0, ptr %.s5475
   store ptr %v8148, ptr %.s5476
@@ -46195,7 +45713,7 @@ entry:
   %v8241 = load i64, ptr %v8137
   %v8243 = getelementptr i8, ptr %v8151, i64 0
   %v8244 = load i64, ptr %v8151
-  %v8250 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8241, ptr %v8240)
+  %v8250 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8241, ptr %v8240)
   store i64 3, ptr %v8250
   store i64 0, ptr %.s5547
   store ptr %v8250, ptr %.s5548
@@ -46327,7 +45845,7 @@ entry:
   %v8343 = load i64, ptr %v8239
   %v8345 = getelementptr i8, ptr %v8253, i64 0
   %v8346 = load i64, ptr %v8253
-  %v8352 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8343, ptr %v8342)
+  %v8352 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8343, ptr %v8342)
   store i64 3, ptr %v8352
   store i64 0, ptr %.s5619
   store ptr %v8352, ptr %.s5620
@@ -46459,7 +45977,7 @@ entry:
   %v8445 = load i64, ptr %v8341
   %v8447 = getelementptr i8, ptr %v8355, i64 0
   %v8448 = load i64, ptr %v8355
-  %v8454 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8445, ptr %v8444)
+  %v8454 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8445, ptr %v8444)
   store i64 3, ptr %v8454
   store i64 0, ptr %.s5691
   store ptr %v8454, ptr %.s5692
@@ -46591,7 +46109,7 @@ entry:
   %v8547 = load i64, ptr %v8443
   %v8549 = getelementptr i8, ptr %v8457, i64 0
   %v8550 = load i64, ptr %v8457
-  %v8556 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8547, ptr %v8546)
+  %v8556 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8547, ptr %v8546)
   store i64 3, ptr %v8556
   store i64 0, ptr %.s5763
   store ptr %v8556, ptr %.s5764
@@ -46723,7 +46241,7 @@ entry:
   %v8649 = load i64, ptr %v8545
   %v8651 = getelementptr i8, ptr %v8559, i64 0
   %v8652 = load i64, ptr %v8559
-  %v8658 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8649, ptr %v8648)
+  %v8658 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8649, ptr %v8648)
   store i64 3, ptr %v8658
   store i64 0, ptr %.s5835
   store ptr %v8658, ptr %.s5836
@@ -46855,7 +46373,7 @@ entry:
   %v8751 = load i64, ptr %v8647
   %v8753 = getelementptr i8, ptr %v8661, i64 0
   %v8754 = load i64, ptr %v8661
-  %v8760 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8751, ptr %v8750)
+  %v8760 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8751, ptr %v8750)
   store i64 3, ptr %v8760
   store i64 0, ptr %.s5907
   store ptr %v8760, ptr %.s5908
@@ -46987,7 +46505,7 @@ entry:
   %v8853 = load i64, ptr %v8749
   %v8855 = getelementptr i8, ptr %v8763, i64 0
   %v8856 = load i64, ptr %v8763
-  %v8862 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8853, ptr %v8852)
+  %v8862 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8853, ptr %v8852)
   store i64 3, ptr %v8862
   store i64 0, ptr %.s5979
   store ptr %v8862, ptr %.s5980
@@ -47119,7 +46637,7 @@ entry:
   %v8955 = load i64, ptr %v8851
   %v8957 = getelementptr i8, ptr %v8865, i64 0
   %v8958 = load i64, ptr %v8865
-  %v8964 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v8955, ptr %v8954)
+  %v8964 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v8955, ptr %v8954)
   store i64 3, ptr %v8964
   store i64 0, ptr %.s6051
   store ptr %v8964, ptr %.s6052
@@ -47251,7 +46769,7 @@ entry:
   %v9057 = load i64, ptr %v8953
   %v9059 = getelementptr i8, ptr %v8967, i64 0
   %v9060 = load i64, ptr %v8967
-  %v9066 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9057, ptr %v9056)
+  %v9066 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9057, ptr %v9056)
   store i64 3, ptr %v9066
   store i64 0, ptr %.s6123
   store ptr %v9066, ptr %.s6124
@@ -47383,7 +46901,7 @@ entry:
   %v9159 = load i64, ptr %v9055
   %v9161 = getelementptr i8, ptr %v9069, i64 0
   %v9162 = load i64, ptr %v9069
-  %v9168 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9159, ptr %v9158)
+  %v9168 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9159, ptr %v9158)
   store i64 3, ptr %v9168
   store i64 0, ptr %.s6195
   store ptr %v9168, ptr %.s6196
@@ -47515,7 +47033,7 @@ entry:
   %v9261 = load i64, ptr %v9157
   %v9263 = getelementptr i8, ptr %v9171, i64 0
   %v9264 = load i64, ptr %v9171
-  %v9270 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9261, ptr %v9260)
+  %v9270 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9261, ptr %v9260)
   store i64 3, ptr %v9270
   store i64 0, ptr %.s6267
   store ptr %v9270, ptr %.s6268
@@ -47647,7 +47165,7 @@ entry:
   %v9363 = load i64, ptr %v9259
   %v9365 = getelementptr i8, ptr %v9273, i64 0
   %v9366 = load i64, ptr %v9273
-  %v9372 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9363, ptr %v9362)
+  %v9372 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9363, ptr %v9362)
   store i64 3, ptr %v9372
   store i64 0, ptr %.s6339
   store ptr %v9372, ptr %.s6340
@@ -47779,7 +47297,7 @@ entry:
   %v9465 = load i64, ptr %v9361
   %v9467 = getelementptr i8, ptr %v9375, i64 0
   %v9468 = load i64, ptr %v9375
-  %v9474 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9465, ptr %v9464)
+  %v9474 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9465, ptr %v9464)
   store i64 3, ptr %v9474
   store i64 0, ptr %.s6411
   store ptr %v9474, ptr %.s6412
@@ -47911,7 +47429,7 @@ entry:
   %v9567 = load i64, ptr %v9463
   %v9569 = getelementptr i8, ptr %v9477, i64 0
   %v9570 = load i64, ptr %v9477
-  %v9576 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9567, ptr %v9566)
+  %v9576 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9567, ptr %v9566)
   store i64 3, ptr %v9576
   store i64 0, ptr %.s6483
   store ptr %v9576, ptr %.s6484
@@ -48043,7 +47561,7 @@ entry:
   %v9669 = load i64, ptr %v9565
   %v9671 = getelementptr i8, ptr %v9579, i64 0
   %v9672 = load i64, ptr %v9579
-  %v9678 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9669, ptr %v9668)
+  %v9678 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9669, ptr %v9668)
   store i64 3, ptr %v9678
   store i64 0, ptr %.s6555
   store ptr %v9678, ptr %.s6556
@@ -48175,7 +47693,7 @@ entry:
   %v9771 = load i64, ptr %v9667
   %v9773 = getelementptr i8, ptr %v9681, i64 0
   %v9774 = load i64, ptr %v9681
-  %v9780 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9771, ptr %v9770)
+  %v9780 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9771, ptr %v9770)
   store i64 3, ptr %v9780
   store i64 0, ptr %.s6627
   store ptr %v9780, ptr %.s6628
@@ -48307,7 +47825,7 @@ entry:
   %v9873 = load i64, ptr %v9769
   %v9875 = getelementptr i8, ptr %v9783, i64 0
   %v9876 = load i64, ptr %v9783
-  %v9882 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9873, ptr %v9872)
+  %v9882 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9873, ptr %v9872)
   store i64 3, ptr %v9882
   store i64 0, ptr %.s6699
   store ptr %v9882, ptr %.s6700
@@ -48439,7 +47957,7 @@ entry:
   %v9975 = load i64, ptr %v9871
   %v9977 = getelementptr i8, ptr %v9885, i64 0
   %v9978 = load i64, ptr %v9885
-  %v9984 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v9975, ptr %v9974)
+  %v9984 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v9975, ptr %v9974)
   store i64 3, ptr %v9984
   store i64 0, ptr %.s6771
   store ptr %v9984, ptr %.s6772
@@ -48571,7 +48089,7 @@ entry:
   %v10077 = load i64, ptr %v9973
   %v10079 = getelementptr i8, ptr %v9987, i64 0
   %v10080 = load i64, ptr %v9987
-  %v10086 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10077, ptr %v10076)
+  %v10086 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10077, ptr %v10076)
   store i64 3, ptr %v10086
   store i64 0, ptr %.s6843
   store ptr %v10086, ptr %.s6844
@@ -48703,7 +48221,7 @@ entry:
   %v10179 = load i64, ptr %v10075
   %v10181 = getelementptr i8, ptr %v10089, i64 0
   %v10182 = load i64, ptr %v10089
-  %v10188 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10179, ptr %v10178)
+  %v10188 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10179, ptr %v10178)
   store i64 3, ptr %v10188
   store i64 0, ptr %.s6915
   store ptr %v10188, ptr %.s6916
@@ -48835,7 +48353,7 @@ entry:
   %v10281 = load i64, ptr %v10177
   %v10283 = getelementptr i8, ptr %v10191, i64 0
   %v10284 = load i64, ptr %v10191
-  %v10290 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10281, ptr %v10280)
+  %v10290 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10281, ptr %v10280)
   store i64 3, ptr %v10290
   store i64 0, ptr %.s6987
   store ptr %v10290, ptr %.s6988
@@ -48967,7 +48485,7 @@ entry:
   %v10383 = load i64, ptr %v10279
   %v10385 = getelementptr i8, ptr %v10293, i64 0
   %v10386 = load i64, ptr %v10293
-  %v10392 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10383, ptr %v10382)
+  %v10392 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10383, ptr %v10382)
   store i64 3, ptr %v10392
   store i64 0, ptr %.s7059
   store ptr %v10392, ptr %.s7060
@@ -49099,7 +48617,7 @@ entry:
   %v10485 = load i64, ptr %v10381
   %v10487 = getelementptr i8, ptr %v10395, i64 0
   %v10488 = load i64, ptr %v10395
-  %v10494 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10485, ptr %v10484)
+  %v10494 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10485, ptr %v10484)
   store i64 3, ptr %v10494
   store i64 0, ptr %.s7131
   store ptr %v10494, ptr %.s7132
@@ -49231,7 +48749,7 @@ entry:
   %v10587 = load i64, ptr %v10483
   %v10589 = getelementptr i8, ptr %v10497, i64 0
   %v10590 = load i64, ptr %v10497
-  %v10596 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10587, ptr %v10586)
+  %v10596 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10587, ptr %v10586)
   store i64 3, ptr %v10596
   store i64 0, ptr %.s7203
   store ptr %v10596, ptr %.s7204
@@ -49364,7 +48882,7 @@ entry:
   %v10691 = getelementptr i8, ptr %v10599, i64 0
   %v10692 = load i64, ptr %v10599
   %v10694 = call i1 @term.lang.release(ptr %v10691, i64 %v10692, i64 8)
-  %v10698 = call ptr @"lang.reuse_fit_raw~94a22bcff8"(i64 %v10689, ptr %v10688)
+  %v10698 = call ptr @"lang.reuse_fit_raw~0635a88aaf"(i64 %v10689, ptr %v10688)
   store i64 3, ptr %v10698
   store i64 0, ptr %.s7276
   store ptr %v10698, ptr %.s7277
@@ -49777,8 +49295,8 @@ entry:
   %v10825 = load i1, ptr %.s7497
   br i1 %v10825, label %.then7498, label %.else7499
 .then7498:
-  %v10994 = call i64 @"lang.discard~b837a466af"(i64 %v10797, ptr %v10796)
-  %v10996 = call i64 @"lang.discard~b837a466af"(i64 %v10799, ptr %v10798)
+  %v10994 = call i64 @"lang.discard~7b7622f97d"(i64 %v10797, ptr %v10796)
+  %v10996 = call i64 @"lang.discard~7b7622f97d"(i64 %v10799, ptr %v10798)
   %v10997 = getelementptr i8, ptr %v10794, i64 0
   %v10998 = load i64, ptr %v10794
   %v11000 = call i1 @term.lang.release(ptr %v10997, i64 %v10998, i64 8)
@@ -49804,6 +49322,488 @@ entry:
 .exit7347:
   %v10793 = load ptr, ptr %.s7503
   ret ptr %v10793
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @"ones~b4964ed598"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+entry:
+  %.s4 = alloca i64
+  %.s5 = alloca ptr
+  %.s9 = alloca ptr
+  %.s18 = alloca i64
+  %.s23 = alloca i64
+  %.cell34 = alloca i32
+  %.cell40 = alloca i32
+  %.s51 = alloca i64
+  %.s53 = alloca i64
+  %.s68 = alloca i64
+  %.s76 = alloca ptr
+  %.s77 = alloca ptr
+  %.s78 = alloca ptr
+  %.s79 = alloca i64
+  %.s80 = alloca ptr
+  %.s81 = alloca i64
+  %.s87 = alloca i64
+  %.s95 = alloca i64
+  %.s109 = alloca i64
+  %.s122 = alloca i64
+  %.s127 = alloca i64
+  %.s132 = alloca i64
+  %.s143 = alloca i64
+  %.s148 = alloca i64
+  %.s153 = alloca i64
+  %.s158 = alloca i64
+  %.s164 = alloca i64
+  %.s168 = alloca i64
+  %.s173 = alloca i64
+  %.s178 = alloca i64
+  %.s185 = alloca i64
+  %.s190 = alloca i64
+  %.s200 = alloca i64
+  %.s205 = alloca i64
+  %.s212 = alloca i64
+  %.s217 = alloca i64
+  %.s225 = alloca i1
+  %.s231 = alloca ptr
+  %v4 = call ptr @term.lang.allocate_raw(i64 3, i64 8)
+  store i64 3, ptr %v4
+  store i64 0, ptr %.s4
+  store ptr %v4, ptr %.s5
+  br label %.head2
+.head2:
+  %v8 = load i64, ptr %.s4
+  %v9 = load ptr, ptr %.s5
+  %v11 = icmp samesign sge i64 %v8, 3
+  br i1 %v11, label %.then7, label %.else8
+.then7:
+  store ptr %v9, ptr %.s9
+  br label %.exit3
+.else8:
+  %v15 = icmp eq i64 %v8, 2
+  br i1 %v15, label %.then11, label %.else12
+.then11:
+  %v18 = icmp samesign slt i64 0, 0
+  %v20 = icmp eq i64 0, 0
+  br i1 %v20, label %.then15, label %.else16
+.then15:
+  store i64 0, ptr %.s18
+  br label %.join17
+.else16:
+  store i64 1, ptr %.s18
+  br label %.join17
+.join17:
+  %v21 = load i64, ptr %.s18
+  %v27 = icmp samesign slt i64 %v21, 1
+  br i1 %v27, label %.then20, label %.else21
+.then20:
+  store i64 0, ptr %.s23
+  br label %.join22
+.else21:
+  %v33 = icmp sgt i64 %v21, 2147483647
+  br i1 %v33, label %.then25, label %.else26
+.then25:
+  %v37 = getelementptr i8, ptr @.str.0, i64 0
+  %v38 = load i64, ptr %v37
+  %v40 = icmp sle i64 %v38, 4294967295
+  br i1 %v40, label %.then30, label %.else31
+.then30:
+  %.c33 = trunc i64 4294967284 to i32
+  %v43 = call ptr @GetStdHandle(i32 %.c33)
+  store i32 0, ptr %.cell34
+  %v44 = getelementptr i8, ptr %.cell34, i64 0
+  %.c35 = getelementptr inbounds i8, ptr %v37, i64 8
+  %.c36 = load i64, ptr %v37, align 8
+  %.c37 = trunc i64 %.c36 to i32
+  %.c38 = call i32 @WriteFile(ptr %v43, ptr %.c35, i32 %.c37, ptr %v44, ptr null)
+  %v45 = sext i32 %.c38 to i64
+  br label %.join32
+.else31:
+  br label %.join32
+.join32:
+  %.c39 = trunc i64 4294967284 to i32
+  %v51 = call ptr @GetStdHandle(i32 %.c39)
+  store i32 0, ptr %.cell40
+  %v52 = getelementptr i8, ptr %.cell40, i64 0
+  %.c41 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %.c42 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
+  %.c43 = trunc i64 %.c42 to i32
+  %.c44 = call i32 @WriteFile(ptr %v51, ptr %.c41, i32 %.c43, ptr %v52, ptr null)
+  %v54 = sext i32 %.c44 to i64
+  %.c45 = trunc i64 1 to i32
+  call void @ExitProcess(i32 %.c45)
+  unreachable
+.else26:
+  br i1 %v18, label %.then46, label %.else47
+.then46:
+  %v63 = mul nsw i64 2, %v21
+  %v65 = add nsw i64 %v63, 1
+  store i64 %v65, ptr %.s51
+  br label %.join48
+.else47:
+  %v68 = mul nsw i64 2, %v21
+  store i64 %v68, ptr %.s51
+  br label %.join48
+.join48:
+  %v60 = load i64, ptr %.s51
+  store i64 %v60, ptr %.s53
+  br label %.join27
+.join27:
+  %v34 = load i64, ptr %.s53
+  store i64 %v34, ptr %.s23
+  br label %.join22
+.join22:
+  %v28 = load i64, ptr %.s23
+  %.d54 = getelementptr inbounds i8, ptr %v9, i64 8
+  %.e55 = getelementptr inbounds i64, ptr %.d54, i64 %v8
+  store i64 %v28, ptr %.e55
+  %v74 = add nuw nsw i64 %v8, 1
+  store i64 %v74, ptr %.s4
+  store ptr %v9, ptr %.s5
+  br label %.head2
+.else12:
+  %v77 = icmp eq i64 %v8, 1
+  br i1 %v77, label %.then58, label %.else59
+.then58:
+  %.d60 = getelementptr inbounds i8, ptr %v9, i64 8
+  %.e61 = getelementptr inbounds i64, ptr %.d60, i64 %v8
+  store i64 0, ptr %.e61
+  %v82 = add nuw nsw i64 %v8, 1
+  store i64 %v82, ptr %.s4
+  store ptr %v9, ptr %.s5
+  br label %.head2
+.else59:
+  %v85 = icmp samesign slt i64 0, 0
+  br i1 %v85, label %.then64, label %.else65
+.then64:
+  %v89 = sub nuw nsw i64 0, 0
+  store i64 %v89, ptr %.s68
+  br label %.join66
+.else65:
+  store i64 0, ptr %.s68
+  br label %.join66
+.join66:
+  %v86 = load i64, ptr %.s68
+  %.d69 = getelementptr inbounds i8, ptr %v9, i64 8
+  %.e70 = getelementptr inbounds i64, ptr %.d69, i64 %v8
+  store i64 %v86, ptr %.e70
+  %v93 = add nuw nsw i64 %v8, 1
+  store i64 %v93, ptr %.s4
+  store ptr %v9, ptr %.s5
+  br label %.head2
+.exit3:
+  %v7 = load ptr, ptr %.s9
+  %v95 = getelementptr i8, ptr null, i64 0
+  %v97 = getelementptr i8, ptr null, i64 0
+  store ptr %v0, ptr %.s76
+  store ptr %v7, ptr %.s77
+  store ptr %v95, ptr %.s78
+  store i64 0, ptr %.s79
+  store ptr %v97, ptr %.s80
+  store i64 0, ptr %.s81
+  br label %.head74
+.head74:
+  %v100 = load ptr, ptr %.s76
+  %v101 = load ptr, ptr %.s77
+  %v102 = load ptr, ptr %.s78
+  %v103 = load i64, ptr %.s79
+  %v104 = load ptr, ptr %.s80
+  %v105 = load i64, ptr %.s81
+  %v108 = load i64, ptr %v100
+  %v110 = icmp samesign slt i64 %v108, 1
+  br i1 %v110, label %.then83, label %.else84
+.then83:
+  %v114 = or i64 0, 0
+  store i64 %v114, ptr %.s87
+  br label %.join85
+.else84:
+  %v117 = sub nsw i64 %v108, 1
+  %.d89 = getelementptr inbounds i8, ptr %v100, i64 8
+  %.e90 = getelementptr inbounds i64, ptr %.d89, i64 %v117
+  %v118 = load i64, ptr %.e90
+  store i64 %v118, ptr %.s87
+  br label %.join85
+.join85:
+  %v111 = load i64, ptr %.s87
+  %v119 = load i64, ptr @.num.0
+  %v121 = icmp samesign slt i64 %v119, 1
+  br i1 %v121, label %.then92, label %.else93
+.then92:
+  store i64 0, ptr %.s95
+  br label %.join94
+.else93:
+  %v127 = sub nuw nsw i64 %v119, 1
+  %.d97 = getelementptr inbounds i8, ptr @.num.0, i64 8
+  %.e98 = getelementptr inbounds i64, ptr %.d97, i64 %v127
+  %v128 = load i64, ptr %.e98
+  store i64 %v128, ptr %.s95
+  br label %.join94
+.join94:
+  %v122 = load i64, ptr %.s95
+  %v129 = or i64 %v122, 0
+  %v130 = icmp eq i64 %v111, %v129
+  br i1 %v130, label %.then101, label %.else102
+.then101:
+  %v134 = load i64, ptr %v100
+  %v135 = load i64, ptr %v100
+  %v137 = icmp samesign slt i64 %v135, 1
+  br i1 %v137, label %.then105, label %.else106
+.then105:
+  %v141 = or i64 0, 0
+  store i64 %v141, ptr %.s109
+  br label %.join107
+.else106:
+  %v144 = sub nsw i64 %v135, 1
+  %.d111 = getelementptr inbounds i8, ptr %v100, i64 8
+  %.e112 = getelementptr inbounds i64, ptr %.d111, i64 %v144
+  %v145 = load i64, ptr %.e112
+  store i64 %v145, ptr %.s109
+  br label %.join107
+.join107:
+  %v138 = load i64, ptr %.s109
+  %v147 = or i64 2, 0
+  %v148 = udiv i64 %v138, %v147
+  %v149 = or i64 %v148, 0
+  %v151 = sub nsw i64 %v134, 1
+  %v152 = icmp sgt i64 %v149, %v151
+  br i1 %v152, label %.then118, label %.else119
+.then118:
+  %v157 = sub nsw i64 %v134, 1
+  store i64 %v157, ptr %.s122
+  br label %.join120
+.else119:
+  store i64 %v149, ptr %.s122
+  br label %.join120
+.join120:
+  %v153 = load i64, ptr %.s122
+  %v161 = icmp slt i64 %v153, 0
+  br i1 %v161, label %.then124, label %.else125
+.then124:
+  store i64 0, ptr %.s127
+  br label %.join126
+.else125:
+  store i64 %v153, ptr %.s127
+  br label %.join126
+.join126:
+  %v162 = load i64, ptr %.s127
+  %v166 = load i64, ptr @.num.0
+  %v167 = load i64, ptr @.num.0
+  %v169 = icmp samesign slt i64 %v167, 1
+  br i1 %v169, label %.then129, label %.else130
+.then129:
+  store i64 0, ptr %.s132
+  br label %.join131
+.else130:
+  %v175 = sub nuw nsw i64 %v167, 1
+  %.d134 = getelementptr inbounds i8, ptr @.num.0, i64 8
+  %.e135 = getelementptr inbounds i64, ptr %.d134, i64 %v175
+  %v176 = load i64, ptr %.e135
+  store i64 %v176, ptr %.s132
+  br label %.join131
+.join131:
+  %v170 = load i64, ptr %.s132
+  %v178 = udiv i64 %v170, 2
+  %v180 = sub nuw nsw i64 %v166, 1
+  %v181 = icmp samesign sgt i64 %v178, %v180
+  br i1 %v181, label %.then139, label %.else140
+.then139:
+  %v186 = sub nuw nsw i64 %v166, 1
+  store i64 %v186, ptr %.s143
+  br label %.join141
+.else140:
+  store i64 %v178, ptr %.s143
+  br label %.join141
+.join141:
+  %v182 = load i64, ptr %.s143
+  %v190 = icmp samesign slt i64 %v182, 0
+  br i1 %v190, label %.then145, label %.else146
+.then145:
+  store i64 0, ptr %.s148
+  br label %.join147
+.else146:
+  store i64 %v182, ptr %.s148
+  br label %.join147
+.join147:
+  %v191 = load i64, ptr %.s148
+  %v195 = icmp samesign slt i64 %v162, %v191
+  br i1 %v195, label %.then150, label %.else151
+.then150:
+  store i64 -1, ptr %.s153
+  br label %.join152
+.else151:
+  %v202 = icmp samesign sgt i64 %v162, %v191
+  br i1 %v202, label %.then155, label %.else156
+.then155:
+  store i64 1, ptr %.s158
+  br label %.join157
+.else156:
+  %v209 = load i64, ptr %v100
+  %v211 = sub nsw i64 %v209, 1
+  %v212 = load i64, ptr @.num.0
+  %v214 = sub nuw nsw i64 %v212, 1
+  %v216 = sub nsw i64 %v162, 1
+  store i64 %v216, ptr %.s164
+  br label %.head162
+.head162:
+  %v218 = load i64, ptr %.s164
+  %v220 = icmp slt i64 %v218, 0
+  br i1 %v220, label %.then166, label %.else167
+.then166:
+  store i64 0, ptr %.s168
+  br label %.exit163
+.else167:
+  %v225 = icmp slt i64 %v218, 0
+  br i1 %v225, label %.then170, label %.else171
+.then170:
+  store i64 0, ptr %.s173
+  br label %.join172
+.else171:
+  %v230 = icmp sge i64 %v218, %v211
+  br i1 %v230, label %.then175, label %.else176
+.then175:
+  store i64 0, ptr %.s178
+  br label %.join177
+.else176:
+  %.d179 = getelementptr inbounds i8, ptr %v100, i64 8
+  %.e180 = getelementptr inbounds i64, ptr %.d179, i64 %v218
+  %v237 = load i64, ptr %.e180
+  store i64 %v237, ptr %.s178
+  br label %.join177
+.join177:
+  %v231 = load i64, ptr %.s178
+  store i64 %v231, ptr %.s173
+  br label %.join172
+.join172:
+  %v226 = load i64, ptr %.s173
+  %v239 = icmp slt i64 %v218, 0
+  br i1 %v239, label %.then182, label %.else183
+.then182:
+  store i64 0, ptr %.s185
+  br label %.join184
+.else183:
+  %v244 = icmp sge i64 %v218, %v214
+  br i1 %v244, label %.then187, label %.else188
+.then187:
+  store i64 0, ptr %.s190
+  br label %.join189
+.else188:
+  %.d191 = getelementptr inbounds i8, ptr @.num.0, i64 8
+  %.e192 = getelementptr inbounds i64, ptr %.d191, i64 %v218
+  %v251 = load i64, ptr %.e192
+  store i64 %v251, ptr %.s190
+  br label %.join189
+.join189:
+  %v245 = load i64, ptr %.s190
+  store i64 %v245, ptr %.s185
+  br label %.join184
+.join184:
+  %v240 = load i64, ptr %.s185
+  %v252 = icmp slt i64 %v226, %v240
+  br i1 %v252, label %.then194, label %.else195
+.then194:
+  store i64 -1, ptr %.s168
+  br label %.exit163
+.else195:
+  %v259 = icmp slt i64 %v218, 0
+  br i1 %v259, label %.then197, label %.else198
+.then197:
+  store i64 0, ptr %.s200
+  br label %.join199
+.else198:
+  %v264 = icmp sge i64 %v218, %v211
+  br i1 %v264, label %.then202, label %.else203
+.then202:
+  store i64 0, ptr %.s205
+  br label %.join204
+.else203:
+  %.d206 = getelementptr inbounds i8, ptr %v100, i64 8
+  %.e207 = getelementptr inbounds i64, ptr %.d206, i64 %v218
+  %v271 = load i64, ptr %.e207
+  store i64 %v271, ptr %.s205
+  br label %.join204
+.join204:
+  %v265 = load i64, ptr %.s205
+  store i64 %v265, ptr %.s200
+  br label %.join199
+.join199:
+  %v260 = load i64, ptr %.s200
+  %v273 = icmp slt i64 %v218, 0
+  br i1 %v273, label %.then209, label %.else210
+.then209:
+  store i64 0, ptr %.s212
+  br label %.join211
+.else210:
+  %v278 = icmp sge i64 %v218, %v214
+  br i1 %v278, label %.then214, label %.else215
+.then214:
+  store i64 0, ptr %.s217
+  br label %.join216
+.else215:
+  %.d218 = getelementptr inbounds i8, ptr @.num.0, i64 8
+  %.e219 = getelementptr inbounds i64, ptr %.d218, i64 %v218
+  %v285 = load i64, ptr %.e219
+  store i64 %v285, ptr %.s217
+  br label %.join216
+.join216:
+  %v279 = load i64, ptr %.s217
+  store i64 %v279, ptr %.s212
+  br label %.join211
+.join211:
+  %v274 = load i64, ptr %.s212
+  %v286 = icmp sgt i64 %v260, %v274
+  br i1 %v286, label %.then221, label %.else222
+.then221:
+  store i64 1, ptr %.s168
+  br label %.exit163
+.else222:
+  %v293 = sub nsw i64 %v218, 1
+  store i64 %v293, ptr %.s164
+  br label %.head162
+.exit163:
+  %v217 = load i64, ptr %.s168
+  store i64 %v217, ptr %.s158
+  br label %.join157
+.join157:
+  %v203 = load i64, ptr %.s158
+  store i64 %v203, ptr %.s153
+  br label %.join152
+.join152:
+  %v196 = load i64, ptr %.s153
+  %v295 = icmp eq i64 %v196, 0
+  store i1 %v295, ptr %.s225
+  br label %.join103
+.else102:
+  store i1 false, ptr %.s225
+  br label %.join103
+.join103:
+  %v131 = load i1, ptr %.s225
+  br i1 %v131, label %.then226, label %.else227
+.then226:
+  %v300 = call i64 @"lang.discard~7b7622f97d"(i64 %v103, ptr %v102)
+  %v302 = call i64 @"lang.discard~7b7622f97d"(i64 %v105, ptr %v104)
+  %v303 = getelementptr i8, ptr %v100, i64 0
+  %v304 = load i64, ptr %v100
+  %v306 = call i1 @term.lang.release(ptr %v303, i64 %v304, i64 8)
+  store ptr %v101, ptr %.s231
+  br label %.exit75
+.else227:
+  %v309 = call ptr @"nat.sub~tok"(ptr %v100, ptr @.num.1, ptr %v102, i64 %v103)
+  %v310 = call ptr @"nat.band~tok"(ptr %v100, ptr %v309, ptr %v104, i64 %v105)
+  %v311 = getelementptr i8, ptr %v100, i64 0
+  %v312 = load i64, ptr %v100
+  %v314 = getelementptr i8, ptr %v309, i64 0
+  %v315 = load i64, ptr %v309
+  %v319 = call ptr @"nat.add~tok"(ptr %v101, ptr @.num.1, ptr %v311, i64 %v312)
+  %v320 = getelementptr i8, ptr %v101, i64 0
+  %v321 = load i64, ptr %v101
+  store ptr %v310, ptr %.s76
+  store ptr %v319, ptr %.s77
+  store ptr %v320, ptr %.s78
+  store i64 %v321, ptr %.s79
+  store ptr %v314, ptr %.s80
+  store i64 %v315, ptr %.s81
+  br label %.head74
+.exit75:
+  %v99 = load ptr, ptr %.s231
+  ret ptr %v99
 }
 
 define internal range(i64 0, 1) i64 @"ones~f63ac9a42b"() #0 {
@@ -49859,7 +49859,7 @@ entry:
   ret i64 %v3
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"pow3~ec125facc2"(i64 range(i64 1000, 5000) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"pow3~b8617a80be"(i64 range(i64 1000, 5000) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -50017,7 +50017,7 @@ entry:
   %v103 = icmp samesign sge i64 %v100, %v0
   br i1 %v103, label %.then80, label %.else81
 .then80:
-  %v107 = call i64 @"lang.discard~b837a466af"(i64 %v102, ptr %v101)
+  %v107 = call i64 @"lang.discard~7b7622f97d"(i64 %v102, ptr %v101)
   store ptr %v99, ptr %.s83
   br label %.exit74
 .else81:

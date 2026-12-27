@@ -249,219 +249,222 @@ func GenMain() {
 				}
 				break
 			}
-			var v422 int = 0
-			var v423 int = (v275 + 1)
+			var v420 int = v275
+			var v421 int = v275
 			for {
-				if ((v423 - v422) <= 1) {
+				if (v420 < 4) {
 					break
 				}
-				v440 := (v422 + ((v423 - v422) >> 1))
-				v441h, v441l := bits.Mul64(uint64(v440), uint64(v440))
-				if (!(((uint64(0) < v441h)) || ((0 == (int(v441h))) && ((uint64(v275) < v441l))))) {
-					v422 = v440
-					continue
-				}
-				v423 = v440
+				v420, v421 = (v420 >> 2), (v421 >> 1)
 				continue
 			}
-			v468 := (v422 * 100)
-			v470 := (v468 % 100)
-			v472 := ((v468 - v470) / 100)
-			v475 := (v470 * 2)
-			v477 := (v475 == 100)
-			var v478 int
-			if (v475 > 100) {
-				v478 = (v472 + 1)
-			} else {
-				var v480 int
-				if v477 {
-					v480 = (v472 + (v472 & 1))
-				} else {
-					v480 = v472
+			var v447 int = v421
+			for {
+				v452h, v452l := bits.Mul64(uint64(v447), uint64(v447))
+				if (!(((uint64(0) < v452h)) || ((0 == (int(v452h))) && ((uint64(v275) < v452l))))) {
+					break
 				}
-				v478 = v480
+				v447 = ((v447 + (v275 / v447)) >> 1)
+				continue
 			}
-			var v486 int
-			if (v478 < 0) {
-				v486 = (0 - v478)
+			v484 := (v447 * 100)
+			v486 := (v484 % 100)
+			v488 := ((v484 - v486) / 100)
+			v491 := (v486 * 2)
+			v493 := (v491 == 100)
+			var v494 int
+			if (v491 > 100) {
+				v494 = (v488 + 1)
 			} else {
-				v486 = v478
+				var v496 int
+				if v493 {
+					v496 = (v488 + (v488 & 1))
+				} else {
+					v496 = v488
+				}
+				v494 = v496
 			}
-			var v493 string
-			if (v478 < 0) {
-				v493 = "-"
+			var v502 int
+			if (v494 < 0) {
+				v502 = (0 - v494)
 			} else {
-				v493 = ""
+				v502 = v494
 			}
-			var v509 int = 0
-			var v510 int = (v486 % 100)
-			var v511 string = ""
-			for ; ; v509 = (v509 + 1) {
-				if (v509 < 2) {
-					v510, v511 = (v510 / 10), ((string(rune((48 + (v510 % 10))))) + v511)
+			var v509 string
+			if (v494 < 0) {
+				v509 = "-"
+			} else {
+				v509 = ""
+			}
+			var v525 int = 0
+			var v526 int = (v502 % 100)
+			var v527 string = ""
+			for ; ; v525 = (v525 + 1) {
+				if (v525 < 2) {
+					v526, v527 = (v526 / 10), ((string(rune((48 + (v526 % 10))))) + v527)
 					continue
 				}
 				break
 			}
-			fmt.Println(((((((((v257 + ": ") + (strconv.Itoa(v247))) + " sales, ") + (((v310 + (strconv.Itoa((v303 / 100)))) + ".") + v328)) + ", mean ") + (((v381 + (strconv.Itoa((v374 / 100)))) + ".") + v399)) + ", deviation ") + (((v493 + (strconv.Itoa((v486 / 100)))) + ".") + v511)))
+			fmt.Println(((((((((v257 + ": ") + (strconv.Itoa(v247))) + " sales, ") + (((v310 + (strconv.Itoa((v303 / 100)))) + ".") + v328)) + ", mean ") + (((v381 + (strconv.Itoa((v374 / 100)))) + ".") + v399)) + ", deviation ") + (((v509 + (strconv.Itoa((v502 / 100)))) + ".") + v527)))
 		} else {
 			fmt.Println((v257 + ": none"))
 		}
 		continue
 	}
 	if (len(v25) > 0) {
-		v543 := (len(v25) >> 1)
-		v544 := len(v25)
-		v545 := make([]uint32, v544)
-		var v548 int = 0
-		v549 := v545
-		for ; ; v548 = (v548 + 1) {
-			if (v548 >= v544) {
+		v559 := (len(v25) >> 1)
+		v560 := len(v25)
+		v561 := make([]uint32, v560)
+		var v564 int = 0
+		v565 := v561
+		for ; ; v564 = (v564 + 1) {
+			if (v564 >= v560) {
 				break
 			}
-			v549[v548] = uint32(int(v25[v548]))
+			v565[v564] = uint32(int(v25[v564]))
 			continue
 		}
-		var v561 int = 0
-		var v562 int = v544
-		v563 := v549
-		var v560 []uint32
+		var v577 int = 0
+		var v578 int = v560
+		v579 := v565
+		var v576 []uint32
 		for {
-			if ((v562 - v561) <= 1) {
-				v560 = v563
+			if ((v578 - v577) <= 1) {
+				v576 = v579
 				break
 			}
-			v579 := (v561 + ((v562 - v561) >> 1))
-			v580 := int(v563[v561])
-			v563[v561] = uint32(int(v563[v579]))
-			v563[v579] = uint32(v580)
-			v584 := int(v563[v561])
-			var v590 int = v561
-			var v591 int = (v561 + 1)
-			var v592 int = v562
-			v593 := v563
+			v595 := (v577 + ((v578 - v577) >> 1))
+			v596 := int(v579[v577])
+			v579[v577] = uint32(int(v579[v595]))
+			v579[v595] = uint32(v596)
+			v600 := int(v579[v577])
+			var v606 int = v577
+			var v607 int = (v577 + 1)
+			var v608 int = v578
+			v609 := v579
 			for {
-				if (v591 >= v592) {
+				if (v607 >= v608) {
 					break
 				}
-				v605 := int(v593[v591])
-				if (v605 < v584) {
-					v608 := int(v593[v590])
-					v593[v590] = uint32(int(v593[v591]))
-					v593[v591] = uint32(v608)
-					v590, v591 = (v590 + 1), (v591 + 1)
+				v621 := int(v609[v607])
+				if (v621 < v600) {
+					v624 := int(v609[v606])
+					v609[v606] = uint32(int(v609[v607]))
+					v609[v607] = uint32(v624)
+					v606, v607 = (v606 + 1), (v607 + 1)
 					continue
 				}
-				if (v605 == v584) {
-					v591 = (v591 + 1)
+				if (v621 == v600) {
+					v607 = (v607 + 1)
 					continue
 				}
-				v621 := (v592 - 1)
-				v622 := int(v593[v591])
-				v593[v591] = uint32(int(v593[v621]))
-				v593[v621] = uint32(v622)
-				v592 = (v592 - 1)
+				v637 := (v608 - 1)
+				v638 := int(v609[v607])
+				v609[v607] = uint32(int(v609[v637]))
+				v609[v637] = uint32(v638)
+				v608 = (v608 - 1)
 				continue
 			}
-			if ((v543 < v590) && (v590 < v562)) {
-				v562, v563 = v590, v593
+			if ((v559 < v606) && (v606 < v578)) {
+				v578, v579 = v606, v609
 				continue
 			}
-			if ((v543 >= v592) && (v592 > v561)) {
-				v561, v563 = v592, v593
+			if ((v559 >= v608) && (v608 > v577)) {
+				v577, v579 = v608, v609
 				continue
 			}
-			v560 = v593
+			v576 = v609
 			break
 		}
-		v656 := (int(v560[v543]) * 100)
-		v658 := (v656 % 100)
-		v660 := ((v656 - v658) / 100)
-		v663 := (v658 * 2)
-		v665 := (v663 == 100)
-		var v666 int
-		if (v663 > 100) {
-			v666 = (v660 + 1)
+		v672 := (int(v576[v559]) * 100)
+		v674 := (v672 % 100)
+		v676 := ((v672 - v674) / 100)
+		v679 := (v674 * 2)
+		v681 := (v679 == 100)
+		var v682 int
+		if (v679 > 100) {
+			v682 = (v676 + 1)
 		} else {
-			var v668 int
-			if v665 {
-				v668 = (v660 + (v660 & 1))
+			var v684 int
+			if v681 {
+				v684 = (v676 + (v676 & 1))
 			} else {
-				v668 = v660
+				v684 = v676
 			}
-			v666 = v668
+			v682 = v684
 		}
-		var v674 int
-		if (v666 < 0) {
-			v674 = (0 - v666)
+		var v690 int
+		if (v682 < 0) {
+			v690 = (0 - v682)
 		} else {
-			v674 = v666
+			v690 = v682
 		}
-		var v681 string
-		if (v666 < 0) {
-			v681 = "-"
+		var v697 string
+		if (v682 < 0) {
+			v697 = "-"
 		} else {
-			v681 = ""
+			v697 = ""
 		}
-		var v697 int = 0
-		var v698 int = (v674 % 100)
-		var v699 string = ""
-		for ; ; v697 = (v697 + 1) {
-			if (v697 < 2) {
-				v698, v699 = (v698 / 10), ((string(rune((48 + (v698 % 10))))) + v699)
+		var v713 int = 0
+		var v714 int = (v690 % 100)
+		var v715 string = ""
+		for ; ; v713 = (v713 + 1) {
+			if (v713 < 2) {
+				v714, v715 = (v714 / 10), ((string(rune((48 + (v714 % 10))))) + v715)
 				continue
 			}
 			break
 		}
-		fmt.Println(("median: " + (((v681 + (strconv.Itoa((v674 / 100)))) + ".") + v699)))
+		fmt.Println(("median: " + (((v697 + (strconv.Itoa((v690 / 100)))) + ".") + v715)))
 	}
-	v729 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
-	var v730 int = 0
-	for ; ; v730 = (v730 + 1) {
-		if (v730 >= len(v85)) {
+	v745 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
+	var v746 int = 0
+	for ; ; v746 = (v746 + 1) {
+		if (v746 >= len(v85)) {
 			break
 		}
-		v737 := int(v85[v730])
-		v755 := (int(v25[v737]) * 100)
-		v757 := (v755 % 100)
-		v759 := ((v755 - v757) / 100)
-		v762 := (v757 * 2)
-		v764 := (v762 == 100)
-		var v765 int
-		if (v762 > 100) {
-			v765 = (v759 + 1)
+		v753 := int(v85[v746])
+		v771 := (int(v25[v753]) * 100)
+		v773 := (v771 % 100)
+		v775 := ((v771 - v773) / 100)
+		v778 := (v773 * 2)
+		v780 := (v778 == 100)
+		var v781 int
+		if (v778 > 100) {
+			v781 = (v775 + 1)
 		} else {
-			var v767 int
-			if v764 {
-				v767 = (v759 + (v759 & 1))
+			var v783 int
+			if v780 {
+				v783 = (v775 + (v775 & 1))
 			} else {
-				v767 = v759
+				v783 = v775
 			}
-			v765 = v767
+			v781 = v783
 		}
-		var v773 int
-		if (v765 < 0) {
-			v773 = (0 - v765)
+		var v789 int
+		if (v781 < 0) {
+			v789 = (0 - v781)
 		} else {
-			v773 = v765
+			v789 = v781
 		}
-		var v780 string
-		if (v765 < 0) {
-			v780 = "-"
+		var v796 string
+		if (v781 < 0) {
+			v796 = "-"
 		} else {
-			v780 = ""
+			v796 = ""
 		}
-		var v796 int = 0
-		var v797 int = (v773 % 100)
-		var v798 string = ""
-		for ; ; v796 = (v796 + 1) {
-			if (v796 < 2) {
-				v797, v798 = (v797 / 10), ((string(rune((48 + (v797 % 10))))) + v798)
+		var v812 int = 0
+		var v813 int = (v789 % 100)
+		var v814 string = ""
+		for ; ; v812 = (v812 + 1) {
+			if (v812 < 2) {
+				v813, v814 = (v813 / 10), ((string(rune((48 + (v813 % 10))))) + v814)
 				continue
 			}
 			break
 		}
-		fmt.Println((((((((strconv.Itoa((v730 + 1))) + ". sale ") + (strconv.Itoa(v737))) + ", ") + v729[int(v26[v737])]) + ", ") + (((v780 + (strconv.Itoa((v773 / 100)))) + ".") + v798)))
+		fmt.Println((((((((strconv.Itoa((v746 + 1))) + ". sale ") + (strconv.Itoa(v753))) + ", ") + v745[int(v26[v753])]) + ", ") + (((v796 + (strconv.Itoa((v789 / 100)))) + ".") + v814)))
 		continue
 	}
 	return 

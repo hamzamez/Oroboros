@@ -117,10 +117,10 @@ entry:
   %v18 = icmp samesign sgt i64 %v8, 12
   br i1 %v18, label %.then12, label %.else13
 .then12:
-  %v21 = call i64 @"lang.discard~d451914b4f"(i64 %v14, ptr %v13, i64 1)
+  %v21 = call i64 @"lang.discard~804aa01d06"(i64 %v14, ptr %v13, i64 1)
   br label %.exit3
 .else13:
-  %v24 = call ptr @"lang.reuse_fit_raw~27a8631a7f"(i64 %v14, i64 %v8, ptr %v13)
+  %v24 = call ptr @"lang.reuse_fit_raw~206214df94"(i64 %v14, i64 %v8, ptr %v13)
   store i64 %v8, ptr %v24
   store i64 0, ptr %.s18
   store ptr %v24, ptr %.s19
@@ -234,7 +234,7 @@ entry:
   %v100 = call ptr @"num.decimal~85fce32b7a"(i64 %v40)
   %v101 = call ptr @"lang.cat~4b4f58a693"(ptr %v97, ptr %v100)
   %v103 = call ptr @"lang.cat~4ee5b184cc"(ptr %v101)
-  %v104 = call ptr @"none_own~03632ef70d"(i64 %v8)
+  %v104 = call ptr @"none_own~a3226b5de4"(i64 %v8)
   %v105 = call ptr @nat.render(ptr %v104)
   %v106 = getelementptr i8, ptr %v104, i64 0
   %v107 = load i64, ptr %v104
@@ -1238,7 +1238,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~d451914b4f"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 1, 9) %v2) #0 {
+define internal i64 @"lang.discard~804aa01d06"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 1, 9) %v2) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -1553,7 +1553,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~27a8631a7f"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 2, 13) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~206214df94"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 2, 13) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -18211,7 +18211,7 @@ entry:
   ret { i64, i64, i64, i64, ptr } %.r54
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"none_own~03632ef70d"(i64 range(i64 2, 13) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"none_own~a3226b5de4"(i64 range(i64 2, 13) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -18509,7 +18509,7 @@ entry:
   %v198 = icmp samesign sge i64 %v193, %v0
   br i1 %v198, label %.then152, label %.else153
 .then152:
-  %v202 = call i64 @"lang.discard~d451914b4f"(i64 %v197, ptr %v196, i64 8)
+  %v202 = call i64 @"lang.discard~804aa01d06"(i64 %v197, ptr %v196, i64 8)
   %v203 = getelementptr i8, ptr %v195, i64 0
   %v204 = load i64, ptr %v195
   %v206 = call i1 @term.lang.release(ptr %v203, i64 %v204, i64 8)

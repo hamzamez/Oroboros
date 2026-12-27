@@ -633,7 +633,7 @@ entry:
   %v333 = load i1, ptr %.s258
   br i1 %v333, label %.then266, label %.else267
 .then266:
-  %.agg269 = call { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.search~de87a6638b"(ptr %v330, i64 %v304, ptr %v305, ptr %v306, ptr %v307, ptr %v308, ptr %v328)
+  %.agg269 = call { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.search~fda7271017"(ptr %v330, i64 %v304, ptr %v305, ptr %v306, ptr %v307, ptr %v308, ptr %v328)
   %v355 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg269, 0
   %v356 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg269, 1
   %v357 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg269, 2
@@ -1853,7 +1853,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.discard~34c7792779"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~8671fb6947"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null
@@ -2019,7 +2019,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~b87691677e"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 261) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~667b70a032"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 261) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -22519,7 +22519,7 @@ entry:
   ret i64 0
 }
 
-define internal { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.search~de87a6638b"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 4097) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
+define internal { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.search~fda7271017"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 4097) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr noalias nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
 entry:
   %.s2 = alloca i64
   %.s13 = alloca i64
@@ -22937,7 +22937,7 @@ entry:
   store ptr %v5, ptr %.s289
   br label %.join277
 .else276:
-  %.agg290 = call { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.walked~de84572846"(ptr %v40, i64 %v41, i64 %v1, ptr %v2, ptr %v3, ptr %v4, ptr %v5, ptr %v6, i64 %v50, i64 %v51, i64 %v48, i64 %v49, ptr %v31)
+  %.agg290 = call { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.walked~78a1866c74"(ptr %v40, i64 %v41, i64 %v1, ptr %v2, ptr %v3, ptr %v4, ptr %v5, ptr %v6, i64 %v50, i64 %v51, i64 %v48, i64 %v49, ptr %v31)
   %v65 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg290, 0
   %v66 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg290, 1
   %v67 = extractvalue { i64, i64, ptr, ptr, ptr, ptr } %.agg290, 2
@@ -22970,7 +22970,7 @@ entry:
   ret { i64, i64, ptr, ptr, ptr, ptr } %.r298
 }
 
-define internal { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.walked~de84572846"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1, i64 range(i64 1, 4097) %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr noalias nonnull dereferenceable(8) align 8 %v6, ptr nonnull dereferenceable(8) align 8 %v7, i64 range(i64 0, 4294967296) %v8, i64 range(i64 0, 4294967296) %v9, i64 range(i64 0, 4294967296) %v10, i64 range(i64 0, 4294967296) %v11, ptr %v12) #0 {
+define internal { i64, i64, ptr, ptr, ptr, ptr } @"windows/fileapi.walked~78a1866c74"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1, i64 range(i64 1, 4097) %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr noalias nonnull dereferenceable(8) align 8 %v6, ptr nonnull dereferenceable(8) align 8 %v7, i64 range(i64 0, 4294967296) %v8, i64 range(i64 0, 4294967296) %v9, i64 range(i64 0, 4294967296) %v10, i64 range(i64 0, 4294967296) %v11, ptr %v12) #0 {
 entry:
   %.s4 = alloca i64
   %.s25 = alloca i64
@@ -23691,7 +23691,7 @@ entry:
   %v439 = icmp eq i64 %v433, 0
   br i1 %v439, label %.then326, label %.else327
 .then326:
-  %v442 = call i64 @"lang.discard~34c7792779"(i64 %v437, ptr %v436)
+  %v442 = call i64 @"lang.discard~8671fb6947"(i64 %v437, ptr %v436)
   store i64 %v434, ptr %.s329
   store i64 %v429, ptr %.s330
   store ptr %v430, ptr %.s331
@@ -24086,7 +24086,7 @@ entry:
   %v487 = icmp eq i64 %v468, 0
   br i1 %v487, label %.then609, label %.else610
 .then609:
-  %v490 = call i64 @"lang.discard~34c7792779"(i64 %v437, ptr %v436)
+  %v490 = call i64 @"lang.discard~8671fb6947"(i64 %v437, ptr %v436)
   %v491 = getelementptr i8, ptr %v474, i64 0
   %v492 = load i64, ptr %v474
   %.c612 = call i32 @GetLastError()
@@ -24114,7 +24114,7 @@ entry:
 .else610:
   %v503 = call i64 @"end~3ef4c7331c"(ptr %v474)
   %v505 = sub nuw nsw i64 %v503, 0
-  %v507 = call ptr @"lang.reuse_fit_raw~b87691677e"(i64 %v437, i64 %v505, ptr %v436)
+  %v507 = call ptr @"lang.reuse_fit_raw~667b70a032"(i64 %v437, i64 %v505, ptr %v436)
   store i64 %v505, ptr %v507
   store i64 0, ptr %.s621
   br label %.tab622

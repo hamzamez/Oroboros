@@ -8,13 +8,13 @@ import "math/big"
 var oroGenBig0, _ = new(big.Int).SetString("354224848179261915075", 10)
 var oroGenBig1, _ = new(big.Int).SetString("7896325826131730509282738943634332893686268675876375", 10)
 
-func GenMain() string {
+func GenMain() {
 	v5 := (oroGenBig0.String())
 	fmt.Println(v5)
 	v21 := (oroGenBig1.String())
 	fmt.Println(v21)
 	fmt.Println("1")
-	return "1"
+	return 
 }
 
 func GenRun(v0 int, v1 int) *big.Int {

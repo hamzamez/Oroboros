@@ -76,7 +76,7 @@ entry:
   %v36 = getelementptr i8, ptr @.str.1, i64 0
   %v38 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v36)
   %v40 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %.agg19 = call { i64, i64, ptr, ptr, ptr, i64 } @"windows/wtsapi32.WTSEnumerateProcessesExW~e77bc9e38e"(ptr %v2, ptr %v9, ptr %v22, ptr %v26)
+  %.agg19 = call { i64, i64, ptr, ptr, ptr, i64 } @"windows/wtsapi32.WTSEnumerateProcessesExW~02029a533e"(ptr %v2, ptr %v9, ptr %v22, ptr %v26)
   %v42 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg19, 0
   %v43 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg19, 1
   %v44 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg19, 2
@@ -1606,7 +1606,7 @@ entry:
   ret ptr %v7
 }
 
-define internal ptr @"lang.reuse_fit_raw~2857d8c801"(i64 range(i64 0, 1025) %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit_raw~95b3a1e750"(i64 range(i64 0, 1025) %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s23 = alloca i64
@@ -1945,7 +1945,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~488bc17821"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.text_new~10a387a162"() #0 {
 entry:
   %v0 = call ptr @GetProcessHeap()
   %v3 = or i64 64, 0
@@ -1966,14 +1966,14 @@ entry:
   ret ptr %v15
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"left~1e409876a0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"left~380792a785"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s7 = alloca i64
   %.s11 = alloca ptr
   %v2 = getelementptr i8, ptr %v0, i64 0
   %v3 = load i64, ptr %v2
-  %v4 = call ptr @"lang.text_new~488bc17821"()
+  %v4 = call ptr @"lang.text_new~10a387a162"()
   %v5 = call ptr @term.lang.text_add(ptr %v4, ptr %v0)
   store ptr %v5, ptr %.s6
   store i64 %v3, ptr %.s7
@@ -3585,7 +3585,7 @@ entry:
   ret i1 true
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"whose~5e49d45863"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"whose~aec95d1db1"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s10 = alloca ptr
   %.s19 = alloca i64
@@ -3593,7 +3593,7 @@ entry:
   %.s34 = alloca i1
   %.s38 = alloca i1
   %.s42 = alloca ptr
-  %.agg1 = call { i64, ptr, ptr } @"windows/winbase.account~947a9eac4d"(ptr %v0)
+  %.agg1 = call { i64, ptr, ptr } @"windows/winbase.account~d50b73011f"(ptr %v0)
   %v1 = extractvalue { i64, ptr, ptr } %.agg1, 0
   %v2 = extractvalue { i64, ptr, ptr } %.agg1, 1
   %v3 = extractvalue { i64, ptr, ptr } %.agg1, 2
@@ -3604,7 +3604,7 @@ entry:
   %v9 = getelementptr i8, ptr %v8, i64 0
   %v10 = load i64, ptr %v8
   %v12 = call i1 @term.lang.text_drop(ptr %v9, i64 %v10, i64 1)
-  %v13 = call ptr @"windows/sddl.sid~4014fc5766"(ptr %v0)
+  %v13 = call ptr @"windows/sddl.sid~fe0065897b"(ptr %v0)
   store ptr %v13, ptr %.s10
   br label %.join6
 .else5:
@@ -3943,7 +3943,7 @@ entry:
   ret { i64, ptr } %.r32
 }
 
-define internal { i64, ptr, ptr, ptr, i64 } @"windows/held.walk~f9c04cc352"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 0, 4294967296) %v4, ptr %v5) #0 {
+define internal { i64, ptr, ptr, ptr, i64 } @"windows/held.walk~45db340fff"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 0, 4294967296) %v4, ptr %v5) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -4114,7 +4114,7 @@ entry:
   br label %.head69
 .exit70:
   %v93 = load ptr, ptr %.s76
-  %v109 = call ptr @"whose~5e49d45863"(ptr %v61)
+  %v109 = call ptr @"whose~aec95d1db1"(ptr %v61)
   %.d87 = getelementptr inbounds i8, ptr %v17, i64 8
   %.e88 = getelementptr inbounds ptr, ptr %.d87, i64 %v20
   %v110 = load ptr, ptr %.e88
@@ -4284,7 +4284,7 @@ entry:
   %v215 = call ptr @"right~ac57e52526"(ptr %v213, i64 9)
   %v216 = call ptr @"lang.cat~4b4f58a693"(ptr %v209, ptr %v215)
   %v218 = call ptr @"lang.cat~a71bd58483"(ptr %v216)
-  %v220 = call ptr @"left~1e409876a0"(ptr %v169)
+  %v220 = call ptr @"left~380792a785"(ptr %v169)
   %v221 = call ptr @"lang.cat~4b4f58a693"(ptr %v218, ptr %v220)
   %v223 = call ptr @"lang.cat~a71bd58483"(ptr %v221)
   br i1 %v51, label %.then181, label %.else182
@@ -4368,7 +4368,7 @@ entry:
   ret { i64, ptr } %.r12
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/sddl.sid~4014fc5766"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/sddl.sid~fe0065897b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca ptr
   %.s15 = alloca ptr
@@ -4439,7 +4439,7 @@ entry:
   %v55 = call ptr @"lang.cat~56ab58894f"(ptr %v53)
   %v56 = call ptr @"lang.render~19d17aad33"(i64 %v48)
   %v57 = call i64 @"lang.cat~85bc290671"(ptr %v55, ptr %v56)
-  %v59 = call ptr @"lang.text_new~488bc17821"()
+  %v59 = call ptr @"lang.text_new~10a387a162"()
   %v60 = call ptr @term.lang.text_add(ptr %v59, ptr @.str.4)
   %v61 = call ptr @term.lang.text_add(ptr %v60, ptr %v51)
   %v62 = getelementptr i8, ptr %v51, i64 0
@@ -4698,7 +4698,7 @@ entry:
   ret ptr %v11
 }
 
-define internal { i64, ptr, ptr } @"windows/winbase.account~947a9eac4d"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr, ptr } @"windows/winbase.account~d50b73011f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -4762,7 +4762,7 @@ entry:
   %v54 = extractvalue { ptr, i64, ptr } %.agg34, 0
   %v55 = extractvalue { ptr, i64, ptr } %.agg34, 1
   %v56 = extractvalue { ptr, i64, ptr } %.agg34, 2
-  %v57 = call ptr @"windows/winbase.first_text~e923cbf521"(ptr %v29, i64 %v55, ptr %v54)
+  %v57 = call ptr @"windows/winbase.first_text~89f3deb0c5"(ptr %v29, i64 %v55, ptr %v54)
   store i64 0, ptr %.s31
   store ptr %v56, ptr %.s32
   store ptr %v57, ptr %.s33
@@ -4791,7 +4791,7 @@ entry:
   ret { i64, ptr, ptr } %.r41
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/winbase.first_text~e923cbf521"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/winbase.first_text~89f3deb0c5"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1025) %v1, ptr %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s8 = alloca i1
@@ -4830,7 +4830,7 @@ entry:
 .exit2:
   %v4 = load i64, ptr %.s15
   %v22 = sub nuw nsw i64 %v4, 0
-  %v24 = call ptr @"lang.reuse_fit_raw~2857d8c801"(i64 %v1, i64 %v22, ptr %v2)
+  %v24 = call ptr @"lang.reuse_fit_raw~95b3a1e750"(i64 %v1, i64 %v22, ptr %v2)
   store i64 %v22, ptr %v24
   store i64 0, ptr %.s19
   br label %.tab20
@@ -5003,7 +5003,7 @@ entry:
   ret { ptr, i64, ptr } %.r57
 }
 
-define internal { i64, i64, ptr, ptr, ptr, i64 } @"windows/wtsapi32.WTSEnumerateProcessesExW~e77bc9e38e"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { i64, i64, ptr, ptr, ptr, i64 } @"windows/wtsapi32.WTSEnumerateProcessesExW~02029a533e"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.cell1 = alloca i32
   %.cell3 = alloca i64
@@ -5080,7 +5080,7 @@ entry:
   %v46 = inttoptr i64 %v12 to ptr
   br i1 %v16, label %.then34, label %.else35
 .then34:
-  %.agg37 = call { i64, ptr, ptr, ptr, i64 } @"windows/held.walk~f9c04cc352"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, i64 %v13, ptr %v46)
+  %.agg37 = call { i64, ptr, ptr, ptr, i64 } @"windows/held.walk~45db340fff"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, i64 %v13, ptr %v46)
   %v53 = extractvalue { i64, ptr, ptr, ptr, i64 } %.agg37, 0
   %v54 = extractvalue { i64, ptr, ptr, ptr, i64 } %.agg37, 1
   %v55 = extractvalue { i64, ptr, ptr, ptr, i64 } %.agg37, 2

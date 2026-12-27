@@ -63,7 +63,7 @@ define void @gen_main() #0 {
 entry:
   %.s4 = alloca i64
   %.s17 = alloca i64
-  %v0 = call ptr @"partitions~4a4c9f771c"()
+  %v0 = call ptr @"partitions~bbc1bb565d"()
   store i64 1, ptr %.s4
   br label %.head2
 .head2:
@@ -99,7 +99,7 @@ entry:
   %v22 = load ptr, ptr %.e22
   %v23 = getelementptr i8, ptr %v22, i64 0
   %v24 = load i64, ptr %v22
-  %v26 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v24, ptr %v23)
+  %v26 = call i64 @"lang.num_free~c02b1829e3"(i64 %v24, ptr %v23)
   %v28 = add nuw nsw i64 %v18, 1
   store i64 %v28, ptr %.s17
   br label %.head15
@@ -204,7 +204,7 @@ entry:
   ret ptr %v9
 }
 
-define internal i64 @"lang.num_free~20d3e98a5c"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.num_free~c02b1829e3"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v12 = icmp samesign sgt i64 %v0, 1
@@ -17373,7 +17373,7 @@ entry:
   ret ptr %v425
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"partitions~4a4c9f771c"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"partitions~bbc1bb565d"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -17563,7 +17563,7 @@ entry:
   %v109 = load ptr, ptr %.e85
   %v110 = getelementptr i8, ptr %v109, i64 0
   %v111 = load i64, ptr %v109
-  %v113 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v111, ptr %v110)
+  %v113 = call i64 @"lang.num_free~c02b1829e3"(i64 %v111, ptr %v110)
   %.d87 = getelementptr inbounds i8, ptr %v6, i64 8
   %.e88 = getelementptr inbounds ptr, ptr %.d87, i64 0
   store ptr %v21, ptr %.e88
@@ -17779,7 +17779,7 @@ entry:
   %v275 = load ptr, ptr %.e208
   %v276 = getelementptr i8, ptr %v275, i64 0
   %v277 = load i64, ptr %v275
-  %v279 = call i64 @"lang.num_free~20d3e98a5c"(i64 %v277, ptr %v276)
+  %v279 = call i64 @"lang.num_free~c02b1829e3"(i64 %v277, ptr %v276)
   %.d210 = getelementptr inbounds i8, ptr %v118, i64 8
   %.e211 = getelementptr inbounds ptr, ptr %.d210, i64 %v117
   store ptr %v219, ptr %.e211

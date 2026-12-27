@@ -64,7 +64,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.3 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [43 x i8] } { i64 42, [43 x i8] c"not a numeral: its size is past its digits\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~bae077adb2"(i64 range(i64 1, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~c446235407"(i64 range(i64 1, 1001) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -362,7 +362,7 @@ entry:
   %v198 = icmp samesign sge i64 %v195, %v0
   br i1 %v198, label %.then152, label %.else153
 .then152:
-  %v202 = call i64 @"lang.discard~b837a466af"(i64 %v197, ptr %v196)
+  %v202 = call i64 @"lang.discard~7b7622f97d"(i64 %v197, ptr %v196)
   %v203 = getelementptr i8, ptr %v194, i64 0
   %v204 = load i64, ptr %v194
   %v206 = call i1 @term.lang.release(ptr %v203, i64 %v204, i64 8)
@@ -384,7 +384,7 @@ entry:
   ret ptr %v192
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"gcd~028f351eab"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"gcd~65452c8181"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
   %.s14 = alloca i64
@@ -1352,7 +1352,7 @@ entry:
   %v443 = load i1, ptr %.s467
   br i1 %v443, label %.then468, label %.else469
 .then468:
-  %v623 = call i64 @"lang.discard~b837a466af"(i64 %v419, ptr %v418)
+  %v623 = call i64 @"lang.discard~7b7622f97d"(i64 %v419, ptr %v418)
   %v624 = getelementptr i8, ptr %v417, i64 0
   %v625 = load i64, ptr %v417
   %v627 = call ptr @"nat.mul~tok"(ptr %v402, ptr %v416, ptr %v624, i64 %v625)
@@ -1922,7 +1922,7 @@ entry:
   store i64 %v1034, ptr %.s312
   br label %.head307
 .else781:
-  %v1038 = call i64 @"lang.discard~b837a466af"(i64 %v419, ptr %v418)
+  %v1038 = call i64 @"lang.discard~7b7622f97d"(i64 %v419, ptr %v418)
   %v1039 = call ptr @nat.sub(ptr %v417, ptr %v416)
   %v1040 = getelementptr i8, ptr %v417, i64 0
   %v1041 = load i64, ptr %v417
@@ -1948,7 +1948,7 @@ entry:
   ret ptr %v195
 }
 
-define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v7 = call ptr @nat.render(ptr @.num.1)
   %v8 = getelementptr i8, ptr %v7, i64 0
@@ -1961,18 +1961,18 @@ entry:
   %v37 = getelementptr i8, ptr @.str.1, i64 0
   %v39 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v37)
   %v41 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  ret ptr @.str.1
+  ret void
 }
 
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 1, 1001) %v0, i64 range(i64 1, 1001) %v1) #0 {
 entry:
-  %v2 = call ptr @"fib~bae077adb2"(i64 %v0)
-  %v3 = call ptr @"fib~bae077adb2"(i64 %v1)
-  %v4 = call ptr @"gcd~028f351eab"(ptr %v2, ptr %v3)
+  %v2 = call ptr @"fib~c446235407"(i64 %v0)
+  %v3 = call ptr @"fib~c446235407"(i64 %v1)
+  %v4 = call ptr @"gcd~65452c8181"(ptr %v2, ptr %v3)
   ret ptr %v4
 }
 
-define internal i64 @"lang.discard~b837a466af"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
+define internal i64 @"lang.discard~7b7622f97d"(i64 range(i64 0, 140737488355320) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v11 = icmp eq ptr %v1, null

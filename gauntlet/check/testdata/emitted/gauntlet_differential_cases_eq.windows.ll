@@ -263,7 +263,7 @@ entry:
   %v99 = mul nuw nsw i64 8, %v97
   %v100 = add nuw nsw i64 %v91, %v99
   %v102 = srem i64 %v0, 3
-  %v104 = call ptr @"mk~9ecd486b93"(i64 %v73, ptr %v72, i64 %v102)
+  %v104 = call ptr @"mk~99d2222cbf"(i64 %v73, ptr %v72, i64 %v102)
   %v106 = srem i64 %v0, 3
   %v108 = call ptr @"mk~937a8c4d0a"(i64 %v106)
   %v109 = load i64, ptr %v104
@@ -1683,7 +1683,7 @@ entry:
   ret i64 %v992
 }
 
-define internal ptr @"lang.reuse_fit~4491978d76"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 49, 92) %v1, ptr %v2) #0 {
+define internal ptr @"lang.reuse_fit~36b5b1b2b0"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 49, 92) %v1, ptr %v2) #0 {
 entry:
   %.s10 = alloca i1
   %.s22 = alloca i64
@@ -2700,7 +2700,7 @@ entry:
   ret ptr %v230
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"mk~9ecd486b93"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 3) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"mk~99d2222cbf"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 3) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s9 = alloca i1
@@ -2801,7 +2801,7 @@ entry:
   %v28 = load i64, ptr %.s19
   %v52 = mul nuw nsw i64 3, %v28
   %v54 = add nuw nsw i64 %v52, 1
-  %v56 = call ptr @"lang.reuse_fit~4491978d76"(i64 %v0, i64 %v54, ptr %v1)
+  %v56 = call ptr @"lang.reuse_fit~36b5b1b2b0"(i64 %v0, i64 %v54, ptr %v1)
   store i64 %v54, ptr %v56
   %v60 = call ptr @term.lang.mapw_grow(ptr %v56, i64 3)
   %v61 = load i64, ptr %v60

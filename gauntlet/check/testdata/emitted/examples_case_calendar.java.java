@@ -6,7 +6,7 @@ public final class examples_case_calendar.java {
     private static final byte[] orotbl6e1f496df51a34aa_byte__ = new byte[]{(byte) 53, (byte) 51, (byte) 10};
     private static final byte[] orotblbcdc8992ea74f01c_byte__ = new byte[]{(byte) 77, (byte) 111, (byte) 110, (byte) 100, (byte) 97, (byte) 121, (byte) 10};
 
-	public static String genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl6e1f496df51a34aa_byte__;
 		v0.write(v1, 0, 3);
@@ -23,7 +23,7 @@ public final class examples_case_calendar.java {
 		final byte[] v19 = orotbl41a591ef9e50cff0_byte__;
 		v18.write(v19, 0, 7);
 		v18.flush();
-		return "Friday";
+		return;
 	}
 
 }

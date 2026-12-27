@@ -1,7 +1,9 @@
 package js
 
 import (
+	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -74,3 +76,36 @@ func literal(x *big.Int) string {
 	}
 	return x.String()
 }
+
+// maskOf is what a remainder by a power of two is, where it is never negative: its low bits. ECMAScript's ToInt32 and ToUint32 (ECMA-262 §7.1.6, §7.1.7) take an integer modulo 2³², whatever its size, so for 0 ≤ k ≤ 31
+//
+//	x rem 2ᵏ = x & (2ᵏ − 1)   and   x rem 2³² = x >>> 0   where x rem 2ᵏ ≥ 0,
+//
+// which is where x ≥ 0, or 2ᵏ divides x and both are 0. V8 divides two doubles for `%`, and a `&` it does on the machine's word (jsmaps-2026-12-27). That it is not negative is the type's to say, the dividend's or the
+// remainder's. Below 2³¹ the IR has taken it already (ir/shift.go).
+func (p *printer) maskOf(s *ir.Stmt, args []string) (string, bool) {
+	if s.Op != ir.ORem || s.Mode == ir.MTrap || len(s.Args) != 2 || len(s.Res) != 1 || !p.number(s.Args[0]) || !p.number(s.Res[0]) || PlantRemainderDivided {
+		return "", false
+	}
+	c := p.constOf(s.Args[1])
+	if c == nil || c.Sign() <= 0 || c.TrailingZeroBits() != uint(c.BitLen()-1) || !p.neverNegative(s.Args[0]) && !p.neverNegative(s.Res[0]) && !PlantMaskOfAnySign {
+		return "", false
+	}
+	switch k := c.BitLen() - 1; {
+	case k == 32:
+		return "(" + args[0] + " >>> 0)", true
+	case 1 <= k && k <= 31 || k > 32 && PlantMaskPastTheWidth:
+		return "(" + args[0] + " & " + new(big.Int).Sub(c, big.NewInt(1)).String() + ")", true
+	}
+	return "", false
+}
+
+// neverNegative says v's type is a range from 0 or above.
+func (p *printer) neverNegative(v ir.V) bool {
+	var lo, hi string
+	n, _ := fmt.Sscan(strings.TrimPrefix(p.f.Types[v], "int "), &lo, &hi)
+	return n == 2 && !strings.HasPrefix(lo, "-")
+}
+
+// PlantRemainderDivided leaves every remainder to `%`, PlantMaskOfAnySign takes one of a number below zero for its low bits, and PlantMaskPastTheWidth one by more than 2³² (TestARemainderByAPowerOfTwoIsAMask).
+var PlantRemainderDivided, PlantMaskOfAnySign, PlantMaskPastTheWidth bool

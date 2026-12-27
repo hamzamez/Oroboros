@@ -422,6 +422,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.define(s.Res[0], p.ref(other))
 			return
 		}
+		if e, ok := p.maskOf(s, p.refs(s.Args)); ok {
+			p.define(s.Res[0], e)
+			return
+		}
 		form := p.pl.Form(s)
 		f := form[0]
 		if s.Mode == ir.MTrap {
@@ -887,6 +891,9 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 				return args[j]
 			}
 		}
+	}
+	if e, ok := p.maskOf(s, args); ok {
+		return e
 	}
 	f := p.pl.ExprForm(s)
 	if f == "" {

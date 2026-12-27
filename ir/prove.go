@@ -270,11 +270,12 @@ func (x *prover) rep(v V) V {
 			}
 			x.tables[v] = v
 			if text := x.tableText(v); text != "" {
+				before := x.waysTo(v)
 				for _, w := range x.rules {
 					if w == v {
 						break
 					}
-					if x.computedBefore(w, v) && x.tableText(w) == text {
+					if x.isBefore(before, w) && x.tableText(w) == text {
 						x.tables[v] = w
 						break
 					}
@@ -355,22 +356,26 @@ func (x *prover) tableText(v V) string {
 // computedBefore is whether w is computed on every way to v, before it. Two tables of one term are one value wherever each is, and the one that stands
 // for both must be one whose facts v's claims can read: the first made stood for every other, and where it was in the other arm of an `if` the
 // second arm's claim was refused, its table's elements known nowhere on the way (golibtar-2026-12-12). PlantTwinOfAnotherArm.
-func (x *prover) computedBefore(w, v V) bool {
-	if PlantTwinOfAnotherArm {
-		return true
-	}
+func (x *prover) computedBefore(w, v V) bool { return x.isBefore(x.waysTo(v), w) }
+
+// waysTo is each region v stands in, and the place in it before which a value is computed on every way to v: found once for all the values asked of.
+func (x *prover) waysTo(v V) map[*Region]int {
+	out := map[*Region]int{}
 	r, at := x.home[v], x.pos[v]
 	for r != nil {
-		if x.home[w] == r {
-			return x.pos[w] < at
-		}
+		out[r] = at
 		g, ok := x.up[r]
 		if !ok {
-			return false
+			break
 		}
 		r, at = g.in, g.at
 	}
-	return false
+	return out
+}
+
+func (x *prover) isBefore(ways map[*Region]int, w V) bool {
+	at, ok := ways[x.home[w]]
+	return ok && x.pos[w] < at || PlantTwinOfAnotherArm
 }
 
 // PlantTwinOfAnotherArm lets a table stand for another of its term wherever it is, as before (TestATwinInAnotherArmIsProven).

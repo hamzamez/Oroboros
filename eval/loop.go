@@ -602,12 +602,14 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 		// words (an invariant false at a state the run reached is not kept by every `again`)
 		refused := false
 		func() {
+			held := e.during
 			defer e.quiet()()
 			defer func() {
 				if x := recover(); x != nil {
 					if _, ok := x.(refusal); !ok {
 						panic(x)
 					}
+					e.back(held)
 					refused = true
 				}
 			}()

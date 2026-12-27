@@ -76,7 +76,7 @@ type undecided struct{ what string }
 
 // formula is t as a formula, and its operands; ok is false where the logic has no form for it.
 func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
-	was, around := e.logic, e.around
+	was, around, held := e.logic, e.around, e.during
 	e.logic = &claimant{base: e.nloc}
 	if was != nil { // a formula inside a formula writes none of the outer's places either
 		e.logic.base = was.base
@@ -85,13 +85,14 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 		e.logic.n = around.n
 	}
 	e.around = e.logic
-	cur, st, outer, depth, defs, n := e.cur, e.store, len(e.outer), e.depth, e.defs, len(e.cur.Stmts)
+	cur, st, outer, n := e.cur, e.store, len(e.outer), len(e.cur.Stmts)
 	closed := e.cur.closed
 	defer func() {
 		c := e.logic
 		e.logic, e.around = was, around
 		if x := recover(); x != nil {
-			e.cur, e.store, e.outer, e.depth, e.defs = cur, st, e.outer[:outer], depth, defs
+			e.cur, e.store, e.outer = cur, st, e.outer[:outer]
+			e.back(held)
 			e.cur.Stmts = e.cur.Stmts[:n]
 			e.cur.closed = closed
 			switch x := x.(type) {
@@ -404,7 +405,8 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	if known && !p.Pure && !p.Spec {
 		// A CALL THAT ANSWERS () AND WRITES NOTHING IT IS GIVEN IS (): its set has one value, so a claim knows it whatever the call does, as it knows `ignore(e)`'s (Ignore, eval.go). `{ io.print_int(w); w }` answers w.
 		// One that may write a table, a cell or an object, or that calls a function, changes what the claim reads after it, and is undecided still. PlantDiscardInClaim.
-		if p.Kind == "stmt" && p.HostCall() && len(p.Results) == 0 && !PlantDiscardInClaim && onlyRead(p) {
+		// And one into ∅ never answers: it is no value at all, `abandon` or a host's exit, so nothing is known of it (ADR 0090).
+		if p.Kind == "stmt" && p.HostCall() && len(p.Results) == 0 && !PlantDiscardInClaim && onlyRead(p) && !e.tg.IsBottom(name) {
 			return unit()
 		}
 		panic(undecided{core.ShowName(name) + " has an effect, and a claim has none"})
@@ -737,11 +739,13 @@ func (e *ev) quantified(name string, as []Val) Val {
 	var p *ir.Prop
 	var no any // what has no formula, where something has none
 	func() {
+		held := e.during
 		defer func() {
 			if x := recover(); x != nil {
 				if _, ok := x.(undecided); !ok {
 					panic(x)
 				}
+				e.back(held)
 				no = x
 			}
 		}()

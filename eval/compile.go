@@ -88,7 +88,7 @@ type attempt struct{ general, alone, closed, probe bool }
 // A LARGE PROGRAM HAS EACH DEFINITION'S BODY ONCE (closedly) and a small one all of them at their calls, where what a call gives is known: which is said by the entry staged, so a small program is asked nothing it was not before.
 func attempts(tg *emit.Target, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
 	first := attempt{general: true}
-	closes := !checked && len(open) == 0 && CloseFrom > 0 && (CloseFrom == 1 || !byBlocks(tg)) // a target that factors its blocks has the shapes once already (factor.go)
+	closes := !checked && len(open) == 0 && CloseFrom > 0
 	if closes && CloseFrom == 1 {
 		if closedly(tg, note, try) {
 			return nil

@@ -1032,6 +1032,14 @@ func (e *ev) where(t Where, en *env) {
 		// FALSE AT ITS VALUE: the arms the value can meet leave it out, `case n % 7` at n = 3 (the old compiler's sentence)
 		e.requireSaying(p, args, t.Def, e.what(p, args), say, "a case has no arm for its value: what its other arms leave is not inside its last arm")
 		return
+	case core.LoopInvariantDef: // of a loop that never goes round (core/desugar.go)
+		at := e.what(p, args)
+		if t.Src != nil {
+			at = core.ShowTerm(t.Src)
+		}
+		at = "a loop's invariant does not hold on entry: " + at
+		e.requireSaying(p, args, t.Def, e.what(p, args), at, at)
+		return
 	case core.AssertDef:
 		// said as written (`2 * 6 == 3 + 10`), where its value folds (`false`); false where its negation follows
 		at := e.what(p, args)
@@ -1539,13 +1547,14 @@ func conjuncts(t Exp) []Exp {
 
 // assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
 func (e *ev) assumed(c clo, as []Val) {
-	cur, n, st, depth, defs, outer, line, led := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer), e.line, e.prog.led.at()
+	cur, n, st, held, outer, line, led := e.cur, len(e.cur.Stmts), e.store, e.during, len(e.outer), e.line, e.prog.led.at()
 	defer e.quiet()()
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
 		case refusal, ir.Refused:
-			e.cur, e.store, e.depth, e.defs, e.outer, e.line = cur, st, depth, defs, e.outer[:outer], line
+			e.cur, e.store, e.outer, e.line = cur, st, e.outer[:outer], line
+			e.back(held)
 			e.cur.Stmts = e.cur.Stmts[:n]
 			e.prog.led.back(led)
 		default:
@@ -2109,11 +2118,12 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 		ok := true
 		var v Val
 		func() {
-			line := e.line
+			line, held := e.line, e.during
 			defer e.quiet()()
 			defer func() {
 				if r := recover(); r != nil {
 					ok, e.line = false, line
+					e.back(held)
 				}
 			}()
 			c := clo{lam: e.rd.exp(core.Fn(ns, core.ProjectBound(core.Unspec(u, e.tg.Spec), bound))).(Lam)}

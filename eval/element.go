@@ -25,7 +25,7 @@ func (e *ev) byElements(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) (wh
 	if PlantClaimCallsUnrun || e.logic != nil || e.takes() || e.prog.normal || e.cur.closed {
 		return loopInFormula
 	}
-	was, by := e.byCode, e.byPromise
+	was, by, held := e.byCode, e.byPromise, e.during
 	e.byCode, e.byPromise = &coded{}, false
 	defer func() { e.byCode, e.byPromise = was, by }()
 	defer func() {
@@ -34,6 +34,7 @@ func (e *ev) byElements(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) (wh
 			if !ok {
 				panic(r)
 			}
+			e.back(held)
 			why = u.what
 		}
 	}()

@@ -13,12 +13,55 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 )
 
+// during is what holds while a part of a program is staged, and ends with it: set where the part begins and set back where it is done. A PART GIVEN UP IS DONE TOO (2026-12-27): a panic passes every line that
+// sets it back, and who catches it goes on with another try. So a catch puts back the whole of it, and never a list of its own: staticLoop's had none, and a loop whose first try was given up inside a body proven
+// whole was staged again with every claim believed, and all after it (wrong-answers.md). TestEveryCatchPutsBackWhatHeld reads that each does.
+type during struct {
+	node        int    // the application being applied, its node in the program's text (factor.go)
+	zeroAt      string // a record's zero being made: what a component with none is said as
+	zeroC       bool   // a C struct's zero being made: its bytes', a table field's the empty table
+	shaping     int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
+	asMap       bool   // the arms joined are maps already (asMaps)
+	depth       int
+	logic       *claimant // the formula being made, where a tree means one (logic.go)
+	around      *claimant // the claim being made, where its table is made before it too (ruled)
+	inInvariant bool      // a loop's invariant is being decided (ADR 0200 item 6)
+	on          asked     // the claim being asked, and its part in hand (ledger.go)
+	deep        bool      // and what is owed next is everything of that part
+	fromMemo    bool      // in a body a proof of before stands for
+	defs        int       // how many definitions the point is in, the entry point not counted
+	valued      bool      // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
+	given_      bool      // a definition's body at unknowns: what it owes is its calls'
+	owesBody    bool      // and its body's claims are owed there, all of them (whole),
+	believed    bool      // and taken at a call of it
+	inRun       bool      // a notation's application is staged, which is run and not printed (notation.go)
+	promises    bool      // where its `ensure` is all the call has of the proof (unneeded)
+	owning      bool      // a table's own elements are being stated (ownElements),
+	assuming    bool      // a formula being made is assumed, not owed (elems: logic.go)
+	byCode      *coded    // a claim being proven at its elements, its calls run (element.go)
+	copy        int       // the one being, 0 the function's own
+	byPromise   bool      // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
+	theorem     bool      // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
+	unkMod      string    // the module a target definition at its unknowns names its sets in
+}
+
+// back is during as it was when a part was tried, for who catches it given up. PlantGivenUpHolds leaves what held.
+func (e *ev) back(was during) {
+	if !PlantGivenUpHolds {
+		e.during = was
+	}
+}
+
+// PlantGivenUpHolds leaves what a part of a program set, where it is given up, to whatever is staged next (TestWhatIsGivenUpHoldsNoMore).
+var PlantGivenUpHolds bool
+
 // ev evaluates one entry point.
 type ev struct {
+	during
+
 	inOne int        // how many of the target's own definitions the call being made is inside of (oneThing)
 	wrote *core.Term // the last call that may write, as the program says it
 	anew  bool       // a table made here is one a header says is new (made)
-	node  int        // the application being applied, its node in the program's text (factor.go)
 	line  int32      // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
 	tg    *emit.Target
 	p     *core.Resolved
@@ -39,10 +82,6 @@ type ev struct {
 	claimPart int
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
 	unknownN int
-	zeroAt   string // a record's zero being made: what a component with none is said as
-	zeroC    bool   // a C struct's zero being made: its bytes', a table field's the empty table
-	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
-	asMap    bool   // the arms joined are maps already (asMaps)
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// versionOf is the buffer a call was lent, by the version of it the call gave back
@@ -69,19 +108,13 @@ type ev struct {
 	partOf      map[ir.V]seg  // a length's part of a table (part.go)
 	shape       map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	builds      []int         // the buffers' scopes being evaluated, innermost last
-	depth       int
-	textAt      string // where in a notation's text the name being looked up stands, "" for one of the program's own
-	writing     int    // how many expressions of notations' texts are being evaluated, each inside the last (written.go)
+	textAt      string        // where in a notation's text the name being looked up stands, "" for one of the program's own
+	writing     int           // how many expressions of notations' texts are being evaluated, each inside the last (written.go)
 	steps       int
 	mostSteps   int // what steps may come to in a loop's run (staticLoop), 0 where none is made
-	// logic is the formula being made, where a tree means one (logic.go)
-	logic  *claimant
-	around *claimant // the claim being made, where its table is made before it too (ruled)
 	// all is where every refusal is kept, and at the entry they are said of (others.go)
 	all     *refusals
 	ofEntry string
-	// inInvariant is whether a loop's invariant is being decided (ADR 0200 item 6)
-	inInvariant bool
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
 	inv       *clo
 	again     func([]Val)
@@ -103,11 +136,7 @@ type ev struct {
 	hostN     int
 	locks     []taken // the shared places the step staged now has (step.go)
 	entryOf   string
-	on        asked                   // the claim being asked, and its part in hand (ledger.go)
-	deep      bool                    // and what is owed next is everything of that part
-	fromMemo  bool                    // in a body a proof of before stands for
 	messages  string                  // what the process of the code being staged takes, "" where nothing is said (process.go)
-	defs      int                     // how many definitions the point is in, the entry point not counted
 	run       map[int]bool            // the places that are for the whole run
 	slotOK    map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
 	binder    map[ir.V]string         // the name each value was first bound to (ADR 0212)
@@ -127,26 +156,13 @@ type ev struct {
 	literalOf map[ir.V]graph      // the literal a table of the program was made of (materialize)
 	unknowns  *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
 	rounds    int                 // and how many loops the proof is inside
-	valued    bool                // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
-	given_    bool                // a definition's body at unknowns: what it owes is its calls'
 	saidClaim map[string]int      // under -checked, how many claims have said each thing (keyOf)
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
-	owesBody  bool                // and its body's claims are owed there, all of them (whole),
-	believed  bool                // and taken at a call of it
-	inRun     bool                // a notation's application is staged, which is run and not printed (notation.go)
 	ofText    int                 // the notations given the program's expressions whose bodies are being staged (written.go)
 	notRun    string              // why the last part of such a body was not run
 	wasRun    bool                // the application to be staged is the block itself, whose run has failed
-	promises  bool                // where its `ensure` is all the call has of the proof (unneeded)
-	owning    bool                // a table's own elements are being stated (ownElements),
 	saidElems map[ir.V]bool       // and these tables' are, at the head
-	assuming  bool                // a formula being made is assumed, not owed (elems: logic.go)
-	byCode    *coded              // a claim being proven at its elements, its calls run (element.go)
 	copies    []ir.Copy           // the definitions' bodies staged here, each at its call (copies.go)
-	copy      int                 // the one being, 0 the function's own
-	byPromise bool                // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
-	theorem   bool                // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
-	unkMod    string              // the module a target definition at its unknowns names its sets in
 	names     map[ir.V]*core.Term // how a message shows a value
 	conds     map[string]clo      // a condition over names, read
 }
@@ -1628,7 +1644,7 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 		again := false
 		func() {
 			gone := len(e.log)
-			cur, st, ren, outer, depth, defs, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.depth, e.defs, e.snap()
+			cur, st, ren, outer, held, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.during, e.snap()
 			defer func() {
 				if x := recover(); x != nil {
 					r, ok := x.(reshape)
@@ -1646,7 +1662,8 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 						}
 						e.refuse("%s holds %s, and what is stored in it here is %s: it holds values of one set (data.md)", what, e.shapeSaid(old), e.shapeSaid(r.shape))
 					}
-					e.cur, e.store, e.ren, e.outer, e.depth, e.defs = cur, st, ren, e.outer[:outer], depth, defs
+					e.cur, e.store, e.ren, e.outer = cur, st, ren, e.outer[:outer]
+					e.back(held)
 					e.undo(s)
 					e.forget(gone)
 					e.shape[t.id] = r.shape

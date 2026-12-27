@@ -541,7 +541,12 @@ func (d *desugarer) loop(a *Loop) *Term {
 			bodies[i] = renameFree(d.term(arm.Body), binds)
 		}
 	}
-	t := loopOrLet(a.Vars, chain(guards, bodies), d.terms(a.Inits))
+	body := chain(guards, bodies)
+	if a.Invariant != nil && !hasAgain(body) && !PlantInvariantOfNoRoundUnasked {
+		// one that never goes round is a binding, and I a claim of what it binds, at its head: over a loop's state it was asked of nobody
+		return loopOrLet(a.Vars, &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), numberedStr(LoopInvariantDef, a.No), d.term(a.Invariant), body}}, d.terms(a.Inits))
+	}
+	t := loopOrLet(a.Vars, body, d.terms(a.Inits))
 	if a.Invariant != nil {
 		// HOARE'S RULE (j.md §2.8): `invariant I` is the mark of a claim over the
 		// loop's state, I as a λ over its variables, decided by the refinement
@@ -551,6 +556,9 @@ func (d *desugarer) loop(a *Loop) *Term {
 	}
 	return t
 }
+
+// PlantInvariantOfNoRoundUnasked leaves the invariant of a loop that never goes round to the loop that it is not (TestALoopThatNeverGoesRoundKeepsItsWord).
+var PlantInvariantOfNoRoundUnasked bool
 
 // LoopInvariantDef labels a loop's invariant's mark, whose condition is the
 // invariant as a λ over the loop's variables (j.md §2.8).

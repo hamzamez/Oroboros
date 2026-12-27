@@ -158,9 +158,9 @@ func (tg *Target) checkGivenHasMemory() error {
 				struck = tg.Layouts[ty].Fields != nil
 			}
 			if (struck || strings.HasPrefix(ty, "int ") || ty == "bool") && !PlantGivenOfAStruct {
-				what := "a value and no memory"
+				what := "a value and no memory (a number that names a thing is of a kind, `set K = host \"i32\"`, ADR 0305)"
 				if struck {
-					what = "a C struct answered by value, whose parts are copied where the call returns"
+					what = "a C struct answered by value, whose parts are copied where the call returns (say it of the part that names the thing, `ensure r.id ↦ _`, ADR 0305)"
 				}
 				said = append(said, fmt.Sprintf("%s claims that what it answers is given, `ensure r ↦ _`, and %s is %s: nothing would hold the program to giving it back, so the claim is refused and not ignored (ADR 0191)", core.ShowName(n), core.ShowSet(ty), what))
 			}

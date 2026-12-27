@@ -26,7 +26,7 @@ func TestAStructIsNotGiven(t *testing.T) {
 			t.Errorf("%s %s: want it refused, %q, got %v", result, claim, want, err)
 		}
 	}
-	refused("Image", "ensure image ↦ _", "a C struct answered by value")
+	refused("Image", "ensure image ↦ _", "say it of the part that names the thing, `ensure r.id ↦ _`")
 	refused("Word", "ensure image ↦ _", "a value and no memory")
 	if _, err := surfaceGen(t, "windows", held("Image", "")); err != nil {
 		t.Errorf("with nothing claimed: %v", err)

@@ -1,9 +1,10 @@
 // csv: a table of texts as a file, a row to a line and commas between a row's fields (RFC 4180), and back.
 //
 //   use next/csv
-//   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(b, e)) }
+//   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(e)) }
 //   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.rows(t) rows, csv.width(t, i) fields
 //   case csv.column(t, "Amount") { 'some(j) -> …; 'none -> … }    // which field of the first row says so
+//   csv.with(44, 65536, fn(row) { … }, fn(sheet) { … })           // a sheet by pieces, its rows one after another, however large it is
 //   w = w ++ csv.row(array { "Rent, December", "950" })           // `"Rent, December",950` and the line's end
 //
 // WHAT IT IS. A field holding a separator, a line's end or a quote is written between quotes, each quote of its own twice, so nothing in a field is taken for what divides them:
@@ -14,7 +15,7 @@
 // and in CRLF. What is written has quotes only where they are needed and lines that end in CRLF.
 //
 // AN EMPTY LINE IS A ROW OF ONE EMPTY FIELD, since a table of one column has such rows; `row` writes it `""`, which readers that pass over empty lines read too. A line's end within a
-// field is kept as it is. The last row may lack its line's end. What is refused is said in `Fault`, with the byte it was met at.
+// field is kept as it is. The last row may lack its line's end. What is refused is said in `Fault`, with its line.
 //
 // A table is held as three tables: the bytes of all fields one after another, where each field ends, and up to which field each row goes. `decode` proves it makes one, so `text`
 // needs no more than i and j in their ranges.
@@ -37,9 +38,9 @@ pub set Table = set { t ∈ Flat : len(t.bytes) <= 2^40 && len(t.ends) <= 2^42 &
     (∀ k ∈ 0..len(t.rows) - 1 : 1 <= t.rows[k] && t.rows[k] <= len(t.ends)) &&
     (∀ i ∈ 0..len(t.rows) - 1 : ∀ j ∈ 0..len(t.rows) - 1 : i < j ⇒ t.rows[i] < t.rows[j]) }
 
-// what is no table: a quote with no other, a quote in a field that begins without one, more after a field's last quote, a carriage return alone, bytes that are no UTF-8; each at
-// the place in the file where it was met
-pub set Fault = 'open(Nat) ∪ 'inside(Nat) ∪ 'after(Nat) ∪ 'alone(Nat) ∪ 'no_text
+// what is no table, each with its line, from 1: a quote with no other, a quote in a field that begins without one, more after a field's last quote, a carriage return alone, bytes that are no
+// UTF-8; and of a sheet read by pieces, a row longer than was said
+pub set Fault = 'open(Nat) ∪ 'inside(Nat) ∪ 'after(Nat) ∪ 'alone(Nat) ∪ 'no_text(Nat) ∪ 'long(Nat)
 
 // the field whose first quote is at i, its text to out from p: the place after its last quote, or i where it has none, and where its text ends
 fn quoted(b ∈ Array(Byte), i ∈ Nat, out ∈ Array(Byte) inout, p ∈ Nat) (j ∈ Nat, q ∈ Nat) where i < len(b) && p <= i && len(out) == len(b)
@@ -115,15 +116,26 @@ fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
     }
 }
 
+// the line of b's byte i, from 1, and of the first line that is no UTF-8: a newline is in no character, so b is one where each line is
+fn line_of(b ∈ Array(Byte), i ∈ Nat) (Nat) { loop k = 0, n = 1 { k >= len(b) || k >= i -> n; else -> again(k + 1, if b[k] == 10 { n + 1 } else { n }) } }
+fn no_text_at(b ∈ Array(Byte)) (Nat) {
+    loop a = 0, i = 0, n = 1 invariant 0 <= a && a <= i && i <= len(b) {
+        i >= len(b) -> n
+        b[i] != 10 -> again(a, i + 1, n)
+        utf8_valid(b[a:i]) -> again(i + 1, i + 1, n + 1)
+        else -> n
+    }
+}
+
 // b's table, its fields divided by sep
 pub fn decode_by(b ∈ Array(Byte), sep ∈ Separator) (result.Result(Table, Fault)) where len(b) <= 2^40 {
     r = parsed(b, sep)
     case {
-        r.bad == 1 -> result.'err('open(r.at))
-        r.bad == 2 -> result.'err('inside(r.at))
-        r.bad == 3 -> result.'err('after(r.at))
-        r.bad == 4 -> result.'err('alone(r.at))
-        !utf8_valid(b) -> result.'err('no_text)
+        r.bad == 1 -> result.'err('open(line_of(b, r.at)))
+        r.bad == 2 -> result.'err('inside(line_of(b, r.at)))
+        r.bad == 3 -> result.'err('after(line_of(b, r.at)))
+        r.bad == 4 -> result.'err('alone(line_of(b, r.at)))
+        !utf8_valid(b) -> result.'err('no_text(no_text_at(b)))
         else -> result.'ok(r.t)
     }
 }
@@ -155,15 +167,16 @@ pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) ensure ∀ j ∈
     }
 }
 
-// what is wrong, and in which line of b, for a person to read
-pub fn said(b ∈ Array(Byte), e ∈ Fault) (String) {
-    at = fn(i) { "line " ++ decimal(loop k = 0, n = 1 { k >= len(b) || k >= i -> n; else -> again(k + 1, if b[k] == 10 { n + 1 } else { n }) }) ++ ": " }
+// what is wrong, and in which line, for a person to read
+pub fn said(e ∈ Fault) (String) {
+    line = fn(n, s) { "line " ++ decimal(n) ++ ": " ++ s }
     case e {
-        'open(i) -> at(i) ++ "a field begins with a quote and has no other"
-        'inside(i) -> at(i) ++ "a quote in a field that does not begin with one"
-        'after(i) -> at(i) ++ "a field goes on after its last quote"
-        'alone(i) -> at(i) ++ "a carriage return with no newline after it"
-        'no_text -> "the bytes are no UTF-8"
+        'open(n) -> line(n, "a field begins with a quote and has no other")
+        'inside(n) -> line(n, "a quote in a field that does not begin with one")
+        'after(n) -> line(n, "a field goes on after its last quote")
+        'alone(n) -> line(n, "a carriage return with no newline after it")
+        'no_text(n) -> line(n, "the bytes are no UTF-8")
+        'long(n) -> line(n, "a row longer than this program takes, or a quote that has no other")
     }
 }
 
@@ -252,3 +265,171 @@ pub fn row_by(fields ∈ Array(String), sep ∈ Separator) (String) where len(fi
 }
 
 pub fn row(fields ∈ Array(String)) (String) where len(fields) >= 1 { row_by(fields, 44) }
+
+// --- a sheet by pieces ---------------------------------------------------------------------------------------------------------------------
+
+//   csv.with(44, 65536, fn(row) {                                 // rows whose fields are commas apart, and none longer than 65536
+//       row.width()  row.text(j)  row.column("Amount")  row.line()       // as of a table's row; the line it begins in, from 1
+//       true                                                             // go on
+//   }, fn(sheet) {
+//       files.reading_into(p, 2^20, sheet)                        // sheet.put(b) of each piece b, from wherever they come
+//       case sheet.end() { 'none -> …; 'some(e) -> io.print_line(csv.said(e)) }
+//   })
+//
+// WHAT IT IS. A sheet may be longer than memory; a row of it is not. A reader stands somewhere (`turn`), and holds the row that is not whole yet and the number of its line, and that is all it knows of what
+// came before. So bytes act on it: who read x and reads y from there is where he would be who read x and y as one, and wherever a sheet is cut, inside a field, between a quote and its second, between CR
+// and LF, inside a character, its rows are the same, and the same as `decode`'s. Of where the reader stands that is proven (`taken`'s ensure, and `cut`); of the rows, the lines and what is wrong it is tried
+// (cmd/build/csvpieces_test.go).
+//
+// A ROW'S LENGTH is the bytes of its fields, without the quotes about them, and one for each field. A longer one than was said is 'long, with the line it begins in, and nothing is ever cut off in silence.
+// A quote that has no other makes a row of the rest of the sheet: it is 'open where the sheet ends first, and 'long where it does not.
+//
+// The first thing wrong ends it: `put` answers false from there on, the rows before it were seen, and `end` says what it was. `decode` looks for bytes that are no text last of all, and this in each row as
+// it ends, so of a sheet with two faults each may name another; and of such bytes this names the line their row begins in. A visitor that answers false ends it too, and then `end` finds nothing wrong.
+// Where the source itself failed the sheet has no end, and nobody asks `end`.
+//
+// A loop of a program's own that gives pieces says `sheet.ok()` in its invariant.
+
+// Where a reader stands between two bytes:
+//   0 a row may begin; 1 a field begins, after a separator; 2 in a field; 3 between a field's quotes; 4 after a quote there, its last or the first of two; 5 after a carriage return;
+//   6 what came is no sheet
+fn turn(q ∈ Int, c ∈ Int, sep ∈ Int) (r ∈ Int) {
+    case {
+        q == 3 -> if c == 34 { 4 } else { 3 }
+        q == 5 -> if c == 10 { 0 } else { 6 }
+        q < 0 || q > 5 -> 6
+        c == 34 -> if q <= 1 { 3 } else if q == 4 { 3 } else { 6 }
+        c == sep -> 1
+        c == 10 -> 0
+        c == 13 -> 5
+        q == 4 -> 6
+        else -> 2
+    }
+}
+
+// where it stands after the bytes a to h - 1 of b, if it stood at q
+pub fn after(q ∈ Int, b ∈ Array(Int), a ∈ Nat, h ∈ Nat, sep ∈ Int) (Int) { if h <= a { q } else { turn(after(q, b, a, h - 1, sep), b[h - 1], sep) } }
+
+// THE LAW: where t is x and then y, whoever read x and reads y from there stands where he would who read t.
+pub fn cut(q ∈ Int, t ∈ Array(Int), x ∈ Array(Int), y ∈ Array(Int), n ∈ Nat, sep ∈ Int) ()
+    where len(t) == len(x) + len(y) && n <= len(y) && (∀ i ∈ 0..len(x) - 1 : t[i] == x[i]) && (∀ i ∈ 0..len(y) - 1 : t[len(x) + i] == y[i])
+    ensure after(q, t, 0, len(x) + n, sep) == after(after(q, x, 0, len(x), sep), y, 0, n, sep)
+{
+    if n > 0 { assert cut(q, t, x, y, n - 1, sep) } else { assert same(q, t, x, len(x), sep) }
+}
+fn same(q ∈ Int, t ∈ Array(Int), x ∈ Array(Int), n ∈ Nat, sep ∈ Int) ()
+    where n <= len(x) && n <= len(t) && (∀ i ∈ 0..n - 1 : t[i] == x[i])
+    ensure after(q, t, 0, n, sep) == after(q, x, 0, n, sep)
+{
+    if n > 0 { assert same(q, t, x, n - 1, sep) }
+}
+
+// How far b was read from i on, and why there: 0 at its end, 1 behind a row, and from 2 on what is wrong, by the number `Wrong` has for it. The row's bytes are out[0..p - 1], and its k fields end at ends[0..k - 1].
+fn taken(b ∈ Array(Byte), i ∈ Nat, sep ∈ Separator, out ∈ Array(Byte) inout, ends ∈ Array(Place) inout, q ∈ 0..5 inout, p ∈ Nat inout, k ∈ Nat inout, line ∈ Nat inout, quote ∈ Nat inout) (j ∈ Nat, e ∈ 0..6)
+    where i < len(b) && len(ends) == len(out) && len(out) <= 2^40 && p + k <= len(out) && line <= 2^51 && len(b) <= 2^40 && (∀ u ∈ 0..k - 1 : ends[u] <= p) &&
+        (∀ u ∈ 0..k - 1 : ∀ v ∈ 0..k - 1 : u <= v ⇒ ends[u] <= ends[v]) && (q == 5 ⇒ k >= 1)
+    ensure len(out') == len(out) && len(ends') == len(ends) && i < j && j <= len(b) && p' + k' <= len(out) && (∀ u ∈ 0..k' - 1 : ends'[u] <= p') &&
+        (∀ u ∈ 0..k' - 1 : ∀ v ∈ 0..k' - 1 : u <= v ⇒ ends'[u] <= ends'[v]) && (e == 0 ⇒ j == len(b)) && (e == 1 ⇒ k' >= 1) && (q' == 5 ⇒ k' >= 1) &&
+        (e <= 1 ⇒ q' == after(q, b, i, j, sep))
+{
+    n = len(b)
+    most = len(out)
+    (j, e, r, u, v, l, o) = loop j = i, r = q, u = p, v = k, l = line, o = quote
+        invariant i <= j && j <= n && 0 <= r && r <= 5 && 0 <= u && 0 <= v && u + v <= most && len(out) == most && len(ends) == most && r == after(q, b, i, j, sep) && 0 <= l && l <= line + (j - i) && 0 <= o && (r == 5 ⇒ v >= 1) &&
+            (∀ x ∈ 0..v - 1 : ends[x] <= u) && (∀ x ∈ 0..v - 1 : ∀ y ∈ 0..v - 1 : x <= y ⇒ ends[x] <= ends[y])
+    {
+        j >= n -> (j, 0, r, u, v, l, o)
+        else -> {
+            c = b[j]
+            case {
+                r == 3 && c == 34 -> again(j + 1, 4, u, v, l, o)
+                r == 5 -> if c == 10 { (j + 1, 1, 0, u, v, l + 1, o) } else { (j + 1, 5, r, u, v, l, o) }
+                c == 34 && r < 2 -> again(j + 1, 3, u, v, l, l)
+                c == 34 && r == 2 -> (j + 1, 3, r, u, v, l, o)
+                r == 4 && c != 34 && c != sep && c != 10 && c != 13 -> (j + 1, 4, r, u, v, l, o)
+                u + v >= most -> (j + 1, 6, r, u, v, l, o)
+                r == 3 || c != sep && c != 10 && c != 13 -> { out[u] := c; again(j + 1, if r >= 3 { 3 } else { 2 }, u + 1, v, if c == 10 { l + 1 } else { l }, o) }
+                else -> {
+                    ends[v] := u
+                    if c == 10 { (j + 1, 1, 0, u, v + 1, l + 1, o) } else { again(j + 1, if c == 13 { 5 } else { 1 }, u, v + 1, l, o) }
+                }
+            }
+        }
+    }
+    q := r
+    p := u
+    k := v
+    line := l
+    quote := o
+    (j, e)
+}
+
+// whether each of k fields is a text: that they are one together, and none begins inside a character
+fn readable(out ∈ Array(Byte), p ∈ Nat, ends ∈ Array(Place), k ∈ Nat) (Bool) where p <= len(out) && k <= len(ends) {
+    // most rows are ASCII, and of those nothing is copied
+    small = loop u = 0 { u >= p -> true; out[u] >= 128 -> false; else -> again(u + 1) }
+    small || utf8_valid(out[0:p]) && (loop u = 0 {
+        u >= k -> true
+        else -> { a = ends[u]; if a < p && a < len(out) && out[a] >= 128 && out[a] < 192 { false } else { again(u + 1) } }
+    })
+}
+
+// what `taken` and the reader number
+fn wrong(e ∈ 2..7, line ∈ Nat) (Fault) { case e { 2 -> 'open(line); 3 -> 'inside(line); 4 -> 'after(line); 5 -> 'alone(line); 6 -> 'long(line); _ -> 'no_text(line) } }
+
+// The rows of a sheet given by pieces, each to `visit`; the answer is use_it's.
+pub fn with(sep ∈ Separator, most ∈ 1..2^30, visit, use_it) {
+    var out := array { 0 : _ ∈ 0..most - 1 }
+    var ends := array { 0 : _ ∈ 0..most - 1 }
+    var one := array { 1 }
+    var q := 0
+    var p := 0
+    var k := 0
+    var line := 1
+    var quote := 1
+    var from := 1
+    var bad := 0
+    var on := true
+    stop = fn(e, l) { bad := e; from := l; on := false }
+    sound = fn() {
+        len(out) == most && len(ends) == most && len(one) == 1 && 0 <= q && q <= 5 && 0 <= p && 0 <= k && p + k <= most && (∀ u ∈ 0..k - 1 : ends[u] <= p) &&
+            (∀ u ∈ 0..k - 1 : ∀ v ∈ 0..k - 1 : u <= v ⇒ ends[u] <= ends[v]) && (q == 5 ⇒ k >= 1) && 0 <= line && 0 <= from && 0 <= quote && 0 <= bad && bad <= 7
+    }
+    row = fn() {
+        if readable(out, p, ends, k) {
+            one[0] := k
+            t ∈ Table = record { bytes : out[0:p], ends : ends[0:k], rows : one }
+            l = from
+            on := visit(record { width : fn() { width(t, 0) }, text : fn(j) { text(t, 0, j) }, column : fn(name) { column(t, name) }, line : fn() { l } })
+            p := 0
+            k := 0
+            from := line
+        } else { stop(7, from) }
+    }
+    use_it(record {
+        put : fn(b) {
+            loop i = 0 invariant 0 <= i && i <= len(b) && sound() {
+                i >= len(b) -> on
+                !on -> false
+                line > 2^50 -> abandon("csv: more than 2^50 lines")
+                else -> {
+                    (j, e) = taken(b, i, sep, out, ends, q, p, k, line, quote)
+                    case e { 0 -> (); 1 -> row(); _ -> stop(e, if e == 6 { from } else { line }) }
+                    again(j)
+                }
+            }
+        },
+        ok : sound,
+        end : fn() {
+            if on && q != 0 {
+                case {
+                    q == 3 -> stop(2, quote)
+                    q == 5 -> stop(5, line)
+                    p + k >= most -> stop(6, from)
+                    else -> { ends[k] := p; k := k + 1; row() }
+                }
+            } else { () }
+            if bad < 2 { 'none } else { 'some(wrong(bad, from)) }
+        }
+    })
+}

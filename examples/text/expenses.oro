@@ -142,7 +142,7 @@ export fn main() {
                     b = utf8_encode(s)
                     if len(b) > 2^40 { say("more than a terabyte") } else {
                         case csv.decode_by(b, separator(b)) {
-                            result.'err(e) -> say(csv.said(b, e))
+                            result.'err(e) -> say(csv.said(e))
                             result.'ok(t) -> read(t, av[2])
                         }
                     }

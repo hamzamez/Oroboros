@@ -1,0 +1,74 @@
+// column FILE NAME: A COLUMN OF A SHEET ADDED UP, however large the file is: how many amounts, their sum, the least and the greatest.
+//
+//   $ column payments.csv Amount
+//   3 amounts, -1298.50 in all, from -950.00 to -62.40
+//
+// The file is read a megabyte at a time and one row of it is held, so a sheet of a hundred gigabytes takes the memory of a small one. Its first row says which column is Amount. An amount has two decimals at
+// most, and is counted in hundredths, exactly.
+//
+// WHAT IT IS. A sum is a fold, and a fold over the rows of a file is one whether the rows are held together or come one after another (next/csv, `with`): where the pieces are cut changes nothing.
+//
+// Status 1 where the file is not read, is no sheet, has no such column, or holds a row whose amount is none: that is said with the row's line, and no sum is printed, since a sum with a hole in it is none.
+use io
+use next/console
+use next/csv
+use next/files
+use num
+use os
+use result
+
+PIECE = 1048576
+LONGEST = 65536 // the longest row there may be, its bytes and one for each of its fields
+MOST = 10^17 // in hundredths, of one amount and of the sum
+
+fn money(c) (String) { num.decimal(c * 0.01, 2) }
+
+// the hundredths a field says
+fn cents(s ∈ String) (Option(-MOST..MOST)) { num.scaled(s, 2, -MOST..MOST) }
+
+// what is wrong, or nothing after the sum was printed
+fn added(p ∈ String, name ∈ String) (String) {
+    var at := -1 // the column, once the first row is read
+    var n := 0
+    var sum := 0
+    var least := 0
+    var most := 0
+    var bad := ""
+    csv.with(44, LONGEST, fn(row) {
+        wrong = fn(why) { bad := "line " ++ decimal(row.line()) ++ ": " ++ why; false }
+        if at < 0 {
+            case row.column(name) { 'some(j) -> { at := j; true }; 'none -> wrong("no column is named " ++ name) }
+        } else if at >= row.width() { wrong("the row has " ++ decimal(row.width()) ++ " fields, and " ++ name ++ " is field " ++ decimal(at + 1)) } else {
+            case cents(row.text(at)) {
+                'none -> wrong(name ++ " is no amount: " ++ row.text(at))
+                'some(v) -> {
+                    all = sum + v
+                    if all < -MOST || all > MOST || n >= 2^50 { wrong("the sum is larger than this program counts") } else {
+                        least := if n == 0 || v < least { v } else { least }
+                        most := if n == 0 || v > most { v } else { most }
+                        sum := all
+                        n := n + 1
+                        true
+                    }
+                }
+            }
+        }
+    }, fn(sheet) {
+        case files.reading_into(p, PIECE, sheet) {
+            result.'err(f) -> p ++ ": " ++ files.said(f)
+            result.'ok(_) -> case sheet.end() {
+                'some(w) -> csv.said(w)
+                'none -> if bad != "" { bad } else if at < 0 { p ++ " is empty" } else {
+                    io.print_line(decimal(n) ++ " amounts, " ++ money(sum) ++ " in all" ++ (if n > 0 { ", from " ++ money(least) ++ " to " ++ money(most) } else { "" }))
+                    ""
+                }
+            }
+        }
+    })
+}
+
+export fn main() {
+    a = os.Args()
+    bad = if len(a) != 3 { "usage: column FILE NAME" } else { added(a[1], a[2]) }
+    if bad != "" { console.complain("column: " ++ bad); console.finish(1) } else { () }
+}

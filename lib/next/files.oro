@@ -7,6 +7,7 @@
 //   files.list(dir)                                              // what is in it, sorted by name
 //   files.folders(dir, fn(path, place, r) { … })                 // dir and every folder in it, each with its list
 //   files.reading(p, 65536, fn(b, n) { …; true })                // a file by parts, closed after, whatever happened
+//   files.reading_into(p, 1048576, sheet)                        // the same into what has a state, a sheet's reader (next/csv)
 //   files.writing(p, fn(f) { … f.put(b[0:n]) … })                // and writing_new, of a file that is not there yet
 //   files.make(p)  files.remove(p)  files.rename(a, b)
 //   files.temporary(fn(dir) { … })                               // a new folder, gone after
@@ -128,6 +129,23 @@ pub fn reading(p ∈ String, size ∈ 1..2^30, visit) {
             case bad { 'some(e) -> result.'err(refused(q, 0, e)); 'none -> result.'ok(()) }
         }
     }
+}
+
+// THE SAME INTO SOMETHING THAT HAS A STATE, as csv.with's reader of rows: into.put(part) with each part, whose answer is whether to go on, and into.ok() what it keeps true between two parts, as a loop
+// says it in its invariant. The file is opened again for each part and is not held between two, so what another program puts in its place meanwhile is read from there on; parts of a megabyte make
+// nothing of the opening. That is for the compiler of Windows' programs, which asks of a file that is held what every choice made meanwhile was (pieces-2026-12-27 §4).
+pub fn reading_into(p ∈ String, size ∈ 1..2^30, into) {
+    q = host.place(p)
+    var b := array { 0 : _ ∈ 0..size - 1 }
+    var bad := 'none
+    loop at = 0 invariant 0 <= at && into.ok() {
+        else -> {
+            (n, e) = host.part(q, at, b)
+            bad := e
+            if n < 1 { () } else { if into.put(b[0:n]) && n == size && at < 2^61 { again(at + n) } else { () } }
+        }
+    }
+    case bad { 'some(e) -> result.'err(refused(q, 0, e)); 'none -> result.'ok(()) }
 }
 
 // use(f) is run with the file at p open and empty; f.put(b) writes b after what was written. After a failure nothing more is written, f.good() is false, and `writing` answers the failure, that of

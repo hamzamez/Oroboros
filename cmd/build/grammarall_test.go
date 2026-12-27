@@ -87,12 +87,22 @@ func TestTheFewestParentheses(t *testing.T) {
 		e.a, e.b = draw(k), draw(ops-1-k)
 		return e
 	}
+	// a tree for each fault below, which a draw may miss, and then random ones
+	num := func(n int) *expr { return &expr{n: n} }
+	of := func(i int, a, b *expr) *expr { return &expr{op: &operators[i], a: a, b: b} }
+	const less, not, minus, times, power = 0, 2, 4, 5, 7
+	fixed := []*expr{of(power, of(power, num(1), num(2)), num(3)), of(less, of(less, num(1), num(2)), num(3)), of(minus, of(times, num(2), of(not, num(1), nil)), num(3)),
+		of(times, of(power, num(2), of(times, num(1), of(not, num(3), nil))), num(4)), of(minus, num(1), of(minus, num(2), num(3))), of(less, num(1), of(less, num(2), num(3)))}
+	sizes := []int{2, 2, 3, 4, 2, 2}
 	const trees = 1000
 	var texts, tree []string
 	var least []int
 	for len(texts) < trees {
 		n := 1 + r.Intn(6)
 		e := draw(n)
+		if i := len(texts); i < len(fixed) {
+			e, n = fixed[i], sizes[i]
+		}
 		at := 0
 		all := e.write(1<<n-1, &at)
 		want := postfix(all)

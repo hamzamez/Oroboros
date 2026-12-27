@@ -956,8 +956,6 @@ func (p *Program) bodyName(def string) string {
 // Over the 465 examples on Go (2026-12-27) the 41 of 300 statements or more took 0.94 of the time compiled so, and the small ones 1.03.
 var CloseFrom = closeFrom(os.Getenv("ORO_CLOSED"))
 
-func init() { ir.ZeroRead = CloseFrom > 0 } // until every compile reads it so
-
 func closeFrom(s string) int {
 	if n, err := strconv.Atoi(s); err == nil {
 		return n

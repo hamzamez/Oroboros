@@ -140,9 +140,6 @@ func answerSets(tg *emit.Target, f *Func, fs []fact) []string {
 	return out
 }
 
-// ZeroRead has the slot of a constructor not made be the 0 it is written as, for its set, not that no one knows it.
-var ZeroRead bool
-
 const unmade = "int 1 0"
 
 // Unmade is the set of kind of what no call has made yet: no integer.

@@ -1821,7 +1821,7 @@ func (a *intervals) stmt(s *Stmt) {
 		// a slot no constructor selected, which nothing reads (Theorem R): a table of no elements, the join's unit
 		if core.ArrayElem(a.f.Types[s.Res[0]]) != "" {
 			one(fact{v: ivTop, hasLn: true, ln: ivBot, hasEl: true, el: ivBot})
-		} else if ZeroRead && (KindOf(a.f.Types[s.Res[0]]) == "int" || a.f.Types[s.Res[0]] == "any") {
+		} else if KindOf(a.f.Types[s.Res[0]]) == "int" || a.f.Types[s.Res[0]] == "any" { // written as 0 on every target
 			one(fact{v: exactIV(0)})
 		} else {
 			one(topFact)

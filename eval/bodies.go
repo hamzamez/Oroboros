@@ -210,12 +210,20 @@ func (c *closing) put(b *body) {
 	c.order = slices.DeleteFunc(c.order, func(x *body) bool { return x == b })
 }
 
+// drop leaves out the bodies nobody calls.
+func (c *closing) drop() {
+	for was := -1; was != len(c.order); {
+		was = len(c.order)
+		n := c.count()
+		c.order = slices.DeleteFunc(c.order, func(b *body) bool { return n[b] == 0 })
+	}
+}
+
 // settled_ decides the bodies and then the entry, opening what does not stand until all does.
 func (p *Program) settled_() (*ir.Func, error) {
 	c := p.closing
 	for {
-		n := c.count()
-		c.order = slices.DeleteFunc(c.order, func(b *body) bool { return n[b] == 0 })
+		c.drop()
 		if err := p.infer(); err != nil {
 			return nil, err
 		}
@@ -744,9 +752,16 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		if len(tys) == 0 && sig.Result != "" {
 			tys = []string{sig.Result}
 		}
-		if len(tys) == len(b.outs) {
+		var parts []string
+		for _, t := range tys {
+			parts = append(parts, p.resultLeaves(t)...)
+		}
+		if len(parts) == len(b.outs) {
 			for j, x := range b.outs {
-				if t := p.denotes(tys[j]); strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int" {
+				switch t := p.denotes(parts[j]); {
+				case strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int":
+					e.b.Declare(x, t)
+				case e.b.Declared(x) == "" && ir.HostSet(p.Target, t) && !PlantAnswersHostSetUnsaid: // which of the host's sets hold a file and a reader both is its header's to say
 					e.b.Declare(x, t)
 				}
 			}
@@ -978,6 +993,9 @@ func (p *Program) infer() error {
 				}
 			}
 		}
+	}
+	if !PlantUncalledStays { // a body was given a kind before what its caller called had one, and a copy of the right kinds was made in its place
+		p.closing.drop()
 	}
 	return p.hullsOf(callers(), byName, calls, tell)
 }
@@ -1273,3 +1291,9 @@ var PlantTablesSetUnsaid bool
 
 // PlantAnswerHeldAsItsKind holds a table a body answers as a table of integers, whatever set they are found in (TestABodysBytesAreBytes).
 var PlantAnswerHeldAsItsKind bool
+
+// PlantAnswersHostSetUnsaid leaves which of the host's sets a body answers to what its arms have in common, whatever its header says (TestABodyAnswersTheHostSetItSays).
+var PlantAnswersHostSetUnsaid bool
+
+// PlantUncalledStays decides a body that nobody calls once the kinds are known, of kinds nobody gives it (TestABodyNobodyCallsIsLeftOut).
+var PlantUncalledStays bool

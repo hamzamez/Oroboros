@@ -174,13 +174,17 @@ func SetsIn(tg *emit.Target, f *Func, to func(name string, sets, lens []string))
 			sets := make([]string, len(s.Args))
 			dead := false
 			for j, a := range s.Args {
-				k := KindOf(f.Types[a])
+				ty := f.Types[a]
+				if ty == "u64" { // held in the unsigned word, and a number as another
+					ty = "int"
+				}
+				k := KindOf(ty)
 				if k == "int" && fs[a].v.bot || k == "array int" && fs[a].hasEl && fs[a].el.bot {
 					dead = dead || k == "int"
 					sets[j] = Unmade(k)
 					continue
 				}
-				sets[j] = setOfFact(tg, f.Types[a], fs[a])
+				sets[j] = setOfFact(tg, ty, fs[a])
 			}
 			if !dead {
 				to(s.Name, sets, lensOf(s.Args))
@@ -605,3 +609,6 @@ func MayCrash(r *Region) bool {
 	})
 	return of
 }
+
+// HostSet reports a set of the host's own, whose values only the host makes.
+func HostSet(tg *emit.Target, ty string) bool { return hostSet(tg, ty) }

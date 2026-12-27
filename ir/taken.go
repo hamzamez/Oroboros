@@ -123,6 +123,10 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 		p, _ := tg.Prims.Get(s.Name)
 		for j, v := range s.Res {
 			if p.Gives(j) && len(tg.TakenBy(f.Types[v])) > 0 {
+				t.when, t.answer = p.When, 0
+				if p.When != nil {
+					t.answer = s.Args[len(s.Args)-1]
+				}
 				if err := t.paths(at, v, t.holds(s, p, j)); err != nil {
 					return t.asked, err
 				}
@@ -372,13 +376,15 @@ type takenCtx struct {
 	owner  map[*Region]loc      // the statement a region is of; the function's body has none
 	within map[*Stmt]map[V]bool // what is defined inside a statement
 	from   map[V][]V            // a value to those it is, by a π, a loop or a join
-	asked  int                  // how many states were walked
-	reads  *lastRead            // where each value is last read
-	decide map[V]bool           // the values that decide what becomes of what is being followed, nil where a cell is
-	alias  map[V]V              // a π to what it renames
-	owns   map[string]bool      // the slot leaves it gives something to, or takes something out of
-	said   map[V]bool           // what the function says it gives, `ensure r ↦ _`
-	seen   map[string]bool      // the states asked
+	when   emit.When            // the answers what is asked of was given under, and the name of the answer (emit/givenwhen.go)
+	answer V
+	asked  int             // how many states were walked
+	reads  *lastRead       // where each value is last read
+	decide map[V]bool      // the values that decide what becomes of what is being followed, nil where a cell is
+	alias  map[V]V         // a π to what it renames
+	owns   map[string]bool // the slot leaves it gives something to, or takes something out of
+	said   map[V]bool      // what the function says it gives, `ensure r ↦ _`
+	seen   map[string]bool // the states asked
 	todo   []lockState
 	kind   string // the set of what was given
 	held   string // the table it holds, as the declaration names it
@@ -552,11 +558,15 @@ type lockState struct {
 	none  int8        // whether the leaf is NULL, isNone, isSome or not known
 	asks  map[V]int64 // the truths that say so: its value where the leaf is NULL
 	stale map[V]bool  // the names read out of it before a call that may have run a function of the program's
+	// of what is given where the call succeeded alone (emit/givenwhen.go)
+	answers map[V]bool // the names of the call's answer here
+	knows   emit.When  // what this path has learned of it
+	void    bool       // the call gave nothing here
 }
 
 func (h lockState) key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%p %d %s %v %s %d %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun)
+	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows)
 	set := func(m map[V]bool) map[V]int64 {
 		out := map[V]int64{}
 		for v := range m {
@@ -564,7 +574,7 @@ func (h lockState) key() string {
 		}
 		return out
 	}
-	for _, m := range []map[V]int64{set(h.is), set(h.part), h.truth, set(h.out), h.asks, set(h.stale)} {
+	for _, m := range []map[V]int64{set(h.is), set(h.part), h.truth, set(h.out), h.asks, set(h.stale), set(h.answers)} {
 		var vs []int
 		for v := range m {
 			vs = append(vs, int(v))
@@ -580,7 +590,7 @@ func (h lockState) key() string {
 
 func (h lockState) copy() lockState {
 	h.is, h.part, h.truth = maps.Clone(h.is), maps.Clone(h.part), maps.Clone(h.truth)
-	h.out, h.asks, h.stale = maps.Clone(h.out), maps.Clone(h.asks), maps.Clone(h.stale)
+	h.out, h.asks, h.stale, h.answers = maps.Clone(h.out), maps.Clone(h.asks), maps.Clone(h.stale), maps.Clone(h.answers)
 	return h
 }
 
@@ -791,7 +801,11 @@ var PlantTakenForgetsNothing bool
 func (t *takenCtx) paths(at loc, v V, holds map[V]bool) error {
 	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], "what "+callText(stmtAt(at))+" gives"
 	t.decide = t.deciding(v, holds)
-	t.ask(lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}})
+	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
+	if t.when != nil && !PlantGivenAlways {
+		h.answers[t.answer] = true
+	}
+	t.ask(h)
 	return t.walk()
 }
 
@@ -863,7 +877,7 @@ func (t *takenCtx) after(h lockState, how string) error {
 }
 
 func (t *takenCtx) kept(h lockState) error {
-	if h.taken != "" || PlantTakenIsKept {
+	if h.taken != "" || h.void || PlantTakenIsKept {
 		return nil
 	}
 	return fmt.Errorf("%s is not given up on every path: %s takes it, `where p ↦ _` (ADR 0261)", t.by, t.takers())
@@ -888,6 +902,10 @@ func (t *takenCtx) step(h lockState) error {
 				if m[p.Of] {
 					m[p.V] = true
 				}
+			}
+			if h.answers[p.Of] {
+				h.answers[p.V] = true
+				h.learns(t, p)
 			}
 			if b, ok := h.asks[p.Of]; ok {
 				h.asks[p.V] = b
@@ -988,6 +1006,9 @@ func (t *takenCtx) step(h lockState) error {
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
+				if h.void {
+					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", callText(s), t.by)
+				}
 				next.taken = callText(s)
 				next.out = map[V]bool{} // what it held is the program's again
 			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !holdsArg(p, i) && !PlantTakenWhenKept {
@@ -1045,6 +1066,23 @@ func ofNumbers(ty string) bool {
 
 // PlantTableOfNumbersIsAPart takes a table filled by reading what was given for a part of it, as before (TestAKindEndsItself).
 var PlantTableOfNumbersIsAPart bool
+
+// learns takes what a choice says of the answer: where it is none that the claim is under, nothing was given (ADR 0306).
+func (h *lockState) learns(t *takenCtx, p Pi) {
+	c := t.w.def[p.Other]
+	if p.Len || c == nil || c.Op != OConst || c.Lit == nil || c.Lit.Kind != core.KInt {
+		return
+	}
+	k, ok := emit.Known(p.Rel, c.Lit.Int)
+	if !ok {
+		return
+	}
+	h.knows = h.knows.Meet(k)
+	h.void = h.void || t.when.Excludes(h.knows)
+}
+
+// PlantGivenAlways hears no condition on what a call gives (TestWhatIsGivenWhereACallSucceeded).
+var PlantGivenAlways bool
 
 func truth(b bool) int64 {
 	if b {

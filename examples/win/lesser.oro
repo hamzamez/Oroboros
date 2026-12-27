@@ -27,7 +27,7 @@ fn on(token, privilege ∈ 0..255) {
                 (yes, ok) = securitybaseapi.PrivilegeCheck(copy, b)
                 ignore(handleapi.CloseHandle(copy))
                 if ok == 0 { 0-1 } else { yes }
-            } else { 0-1 }
+            } else { ignore(handleapi.CloseHandle(copy)); 0-1 }
         }
     }
 }

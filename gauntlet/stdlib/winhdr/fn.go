@@ -407,12 +407,32 @@ func (d *decl) draft() string {
 			}
 		}
 	}
-	for _, a := range d.m.claimsOf(full, "lent") { // and a handle lent is
+	for _, a := range d.m.claimsOf(full, "lent") { // and a handle lent is, or a struct with some in it
 		i := d.param(a)
-		if i < 0 || d.cls[i].K != cHandle || d.dirs[i].Reserved {
-			out("a claim says it is lent %s, no handle of its", a)
+		if i < 0 || d.cls[i].K != cHandle && !(d.cls[i].K == cPtr && d.m.classOf(d.cls[i].To).K == cRec) || d.dirs[i].Reserved {
+			out("a claim says it is lent %s, no handle of its and no struct", a)
 		}
 		d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
+	}
+	for _, a := range d.m.claimsOf(full, "gives") { // and what it answers is the program's to give up: `-`, or the parameter it is left in, or a part of that
+		p, part, _ := strings.Cut(a, ".")
+		n := res
+		if i := d.param(p); p != "-" {
+			if i < 0 || !slices.ContainsFunc(outs, func(o string) bool { return strings.HasPrefix(o, d.names[i]+" ∈ ") }) {
+				out("a claim says it gives %s, which it does not answer", p)
+			}
+			n = d.names[i]
+		}
+		if part != "" {
+			n += "." + part
+		}
+		claim := n + " ↦ _"
+		if p != "-" { // left in a cell, it is there where the call did what it was asked (ADR 0306)
+			if when := d.good(res, rd); when != "true" {
+				claim = "(" + when + " ⇒ " + claim + ")"
+			}
+		}
+		d.ensure = append(d.ensure, claim)
 	}
 	d.where = append(d.where, d.m.claimsOf(full, "where")...) // a domain its page states
 	result := "(" + strings.Join(outs, ", ") + ")"

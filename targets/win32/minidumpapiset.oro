@@ -11,7 +11,7 @@ module windows/minidumpapiset {
     pub set MINIDUMP_TYPE = -2^31..2^31-1
     pub set MINIDUMP_USER_STREAM_INFORMATION = record { UserStreamCount ∈ minwindef.ULONG, UserStreamArray ∈ basetsd.ULONG_PTR }
     repr MINIDUMP_USER_STREAM_INFORMATION c(UserStreamCount, UserStreamArray) pack(4)
-    pub fn MiniDumpWriteDump(hProcess ∈ winnt.HANDLE, ProcessId ∈ minwindef.DWORD, hFile ∈ winnt.HANDLE, DumpType ∈ MINIDUMP_TYPE, ExceptionParam ∈ Option(ptr), UserStreamParam ∈ Option(ptr), CallbackParam ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call MiniDumpWriteDump stdcall lib "dbghelp" }
+    pub fn MiniDumpWriteDump(hProcess ∈ winnt.HANDLE, ProcessId ∈ minwindef.DWORD, hFile ∈ winnt.HANDLE, DumpType ∈ MINIDUMP_TYPE, ExceptionParam ∈ Option(ptr), UserStreamParam ∈ Option(ptr), CallbackParam ∈ Option(ptr)) (r ∈ minwindef.BOOL) ensure hFile' ↦ _ && hProcess' ↦ _ { host expr call MiniDumpWriteDump stdcall lib "dbghelp" }
     pub MINIDUMP_SIGNATURE = 1347241037
     pub MINIDUMP_VERSION = 42899
     pub MINIDUMP_MISC1_PROCESS_ID = 1

@@ -44,7 +44,7 @@ module windows/shellapi {
     // BOOL ShellExecuteExA(_Inout_ SHELLEXECUTEINFOA *pExecInfo): with
     // SEE_MASK_NOCLOSEPROCESS (0x40) the started process's handle in
     // hProcess, and SEE_MASK_NOASYNC (0x100) | SEE_MASK_FLAG_NO_UI (0x400).
-    pub fn ShellExecuteExA(e ∈ SHELLEXECUTEINFOA inout) (r ∈ minwindef.BOOL) where nulfree(e.lpFile) { host expr call ShellExecuteExA stdcall lib "shell32" }
+    pub fn ShellExecuteExA(e ∈ SHELLEXECUTEINFOA inout) (r ∈ minwindef.BOOL) where nulfree(e.lpFile) ensure (r != 0 ⇒ e'.hProcess ↦ _) { host expr call ShellExecuteExA stdcall lib "shell32" }
 }
 module windows/shellapi {
     use llvm
@@ -140,7 +140,7 @@ module windows/shellapi {
     pub fn SHGetUnreadMailCountW_null_pszShellExecuteCommand(hKeyUser ∈ Option(minwindef.HKEY), pszMailAddress ∈ Array(0..255), cchShellExecuteCommand ∈ minwindef.INT) (pdwCount ∈ minwindef.DWORD, pFileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) where len(pszMailAddress) >= 2 && len(pszMailAddress) % 2 == 0 && pszMailAddress[len(pszMailAddress)-1] == 0 && pszMailAddress[len(pszMailAddress)-2] == 0 && cchShellExecuteCommand == 0 ensure pszMailAddress' == pszMailAddress && pszMailAddress' ↦ _ { host expr call SHGetUnreadMailCountW(hKeyUser, pszMailAddress, &pdwCount, &pFileTime, NULL, cchShellExecuteCommand) stdcall lib "shell32" }
     pub fn SHGetUnreadMailCountW_null_tables(hKeyUser ∈ Option(minwindef.HKEY), cchShellExecuteCommand ∈ minwindef.INT) (pdwCount ∈ minwindef.DWORD, pFileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) where cchShellExecuteCommand == 0 { host expr call SHGetUnreadMailCountW(hKeyUser, NULL, &pdwCount, &pFileTime, NULL, cchShellExecuteCommand) stdcall lib "shell32" }
     pub fn SHSetUnreadMailCountW(pszMailAddress ∈ Array(0..255), dwCount ∈ minwindef.DWORD, pszShellExecuteCommand ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszMailAddress) >= 2 && len(pszMailAddress) % 2 == 0 && pszMailAddress[len(pszMailAddress)-1] == 0 && pszMailAddress[len(pszMailAddress)-2] == 0 && len(pszShellExecuteCommand) >= 2 && len(pszShellExecuteCommand) % 2 == 0 && pszShellExecuteCommand[len(pszShellExecuteCommand)-1] == 0 && pszShellExecuteCommand[len(pszShellExecuteCommand)-2] == 0 ensure pszMailAddress' == pszMailAddress && pszShellExecuteCommand' == pszShellExecuteCommand && pszMailAddress' ↦ _ && pszShellExecuteCommand' ↦ _ { host expr call SHSetUnreadMailCountW stdcall lib "shell32" }
-    pub fn SHTestTokenMembership(hToken ∈ Option(winnt.HANDLE), ulRID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHTestTokenMembership stdcall lib "shell32" }
+    pub fn SHTestTokenMembership(hToken ∈ Option(winnt.HANDLE), ulRID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) ensure hToken' ↦ _ { host expr call SHTestTokenMembership stdcall lib "shell32" }
     pub fn InitNetworkAddressControl() (r ∈ minwindef.BOOL) { host expr call InitNetworkAddressControl stdcall lib "shell32" }
     pub fn SHGetDriveMedia(pszDrive ∈ Array(0..255)) (pdwMediaContent ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(pszDrive) >= 2 && len(pszDrive) % 2 == 0 && pszDrive[len(pszDrive)-1] == 0 && pszDrive[len(pszDrive)-2] == 0 ensure pszDrive' == pszDrive && pszDrive' ↦ _ { host expr call SHGetDriveMedia(pszDrive, &pdwMediaContent) stdcall lib "shell32" }
     pub ABM_NEW = 0

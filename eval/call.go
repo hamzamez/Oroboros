@@ -228,16 +228,20 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	for _, r := range refs {
 		if rec := structs[r.at]; rec != "" {
 			at := r.at
-			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, nil))
+			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, nil, nil))
 			continue
 		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
 	}
 	var val []Val
+	var answer Val // what the call says of whether it did what it was asked (emit/givenwhen.go)
+	if results == 1 {
+		answer = parts[len(lent)]
+	}
 	for k, o := range outs {
 		if outRecs[k] != "" {
 			at := outAt[k]
-			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false)))
+			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
 			continue
 		}
 		// WHAT A HOST WRITES IS OF THE SET THE CELL IS OF, known as its answer is: a time.Time out of json.Unmarshal went to a function of another host's type, and
@@ -251,6 +255,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				s := ir.Stmt{Op: ir.OCall, Name: g.Name, Args: []ir.V{got.v}}
 				for _, i := range from {
 					s.Args = append(s.Args, e.atom(args[i]))
+				}
+				if g.When != nil {
+					s.Args = append(s.Args, e.atom(answer))
 				}
 				got = e.one(s)
 			}

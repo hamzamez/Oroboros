@@ -1,0 +1,494 @@
+# Who is lent a handle of the kernel's, and who gives one that CloseHandle ends: rules K and G of README.md, "A handle of the kernel's", and what a page says itself.
+aclapi.GetSecurityInfo	lent	handle	an object of the kernel, by rule K
+aclapi.SetSecurityInfo	lent	handle	an object of the kernel, by rule K
+appmodel.AppPolicyGetClrCompat	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetCreateFileAccess	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetLifecycleManagement	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetMediaFoundationCodecLoading	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetProcessTerminationMethod	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetShowDeveloperDiagnostic	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetThreadInitializationType	lent	processToken	an access token, by rule K
+appmodel.AppPolicyGetWindowingModel	lent	processToken	an access token, by rule K
+appmodel.GetApplicationUserModelId	lent	hProcess	a process, by rule K
+appmodel.GetPackageFamilyName	lent	hProcess	a process, by rule K
+appmodel.GetPackageFullName	lent	hProcess	a process, by rule K
+appmodel.GetPackageId	lent	hProcess	a process, by rule K
+bluetoothapis.BluetoothEnableDiscovery	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothEnableIncomingConnections	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothEnumerateInstalledServices	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothGetDeviceInfo	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothGetRadioInfo	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothIsConnectable	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothIsDiscoverable	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothSendAuthenticationResponse	lent	hRadio	a radio's device, by rule K
+bluetoothapis.BluetoothSendAuthenticationResponseEx	lent	hRadioIn	a radio's device, by rule K
+bluetoothapis.BluetoothSetLocalServiceInfo	lent	hRadioIn	a radio's device, by rule K
+bluetoothapis.BluetoothSetServiceState	lent	hRadio	a radio's device, by rule K
+bluetoothleapis.BluetoothGATTAbortReliableWrite	lent	hDevice	a device, by rule K
+bluetoothleapis.BluetoothGATTBeginReliableWrite	lent	hDevice	a device, by rule K
+bluetoothleapis.BluetoothGATTEndReliableWrite	lent	hDevice	a device, by rule K
+bluetoothleapis.BluetoothGATTGetCharacteristics	lent	hDevice	a device, by rule K
+bluetoothleapis.BluetoothGATTGetIncludedServices	lent	hDevice	a device, by rule K
+bluetoothleapis.BluetoothGATTGetServices	lent	hDevice	a device, by rule K
+clfsw32.AddLogContainer	lent	hLog	a log's file, by rule K
+clfsw32.CreateLogFile	gives	-	its page: the log is closed by CloseHandle
+clfsw32.DeleteLogByHandle	lent	hLog	a log's file, by rule K
+clfsw32.GetLogContainerName	lent	hLog	a log's file, by rule K
+clfsw32.GetLogIoStatistics	lent	hLog	a log's file, by rule K
+clfsw32.RemoveLogContainer	lent	hLog	a log's file, by rule K
+clfsw32.SetLogArchiveMode	lent	hLog	a log's file, by rule K
+clfsw32.SetLogArchiveTail	lent	hLog	a log's file, by rule K
+consoleapi.GetConsoleMode	lent	hConsoleHandle	a console's buffer, by rule K
+consoleapi.GetNumberOfConsoleInputEvents	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.PeekConsoleInputA	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.PeekConsoleInputW	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.ReadConsoleA	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.ReadConsoleInputA	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.ReadConsoleInputW	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.ReadConsoleW	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi.SetConsoleMode	lent	hConsoleHandle	a console's buffer, by rule K
+consoleapi.WriteConsoleA	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi.WriteConsoleW	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.CreateConsoleScreenBuffer	gives	-	a console screen buffer, by rule G
+consoleapi2.FillConsoleOutputAttribute	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.FillConsoleOutputCharacterA	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.FillConsoleOutputCharacterW	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.FlushConsoleInputBuffer	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi2.GetConsoleCursorInfo	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.GetConsoleScreenBufferInfo	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.GetConsoleScreenBufferInfoEx	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.ReadConsoleOutputAttribute	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.ReadConsoleOutputCharacterA	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.ReadConsoleOutputCharacterW	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.ScrollConsoleScreenBufferA	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.ScrollConsoleScreenBufferW	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleActiveScreenBuffer	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleCursorInfo	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleCursorPosition	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleScreenBufferInfoEx	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleScreenBufferSize	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleTextAttribute	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.SetConsoleWindowInfo	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.WriteConsoleInputA	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi2.WriteConsoleInputW	lent	hConsoleInput	a console's buffer, by rule K
+consoleapi2.WriteConsoleOutputAttribute	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.WriteConsoleOutputCharacterA	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi2.WriteConsoleOutputCharacterW	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi3.GetCurrentConsoleFont	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi3.GetCurrentConsoleFontEx	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi3.SetConsoleDisplayMode	lent	hConsoleOutput	a console's buffer, by rule K
+consoleapi3.SetCurrentConsoleFontEx	lent	hConsoleOutput	a console's buffer, by rule K
+debugapi.CheckRemoteDebuggerPresent	lent	hProcess	a process, by rule K
+fileapi.AreShortNamesEnabled	lent	Handle	a file, by rule K
+fileapi.CreateDirectory2A	gives	-	a file, by rule G
+fileapi.CreateFile2	gives	-	a file, by rule G
+fileapi.CreateFile3	gives	-	a file, by rule G
+fileapi.FlushFileBuffers	lent	hFile	a file, by rule K
+fileapi.GetFileInformationByHandle	lent	hFile	a file, by rule K
+fileapi.GetFileTime	lent	hFile	a file, by rule K
+fileapi.GetFileType	lent	hFile	a file, by rule K
+fileapi.GetFinalPathNameByHandleA	lent	hFile	a file, by rule K
+fileapi.GetVolumeInformationByHandleW	lent	hFile	a file, by rule K
+fileapi.LockFile	lent	hFile	a file, by rule K
+fileapi.SetEndOfFile	lent	hFile	a file, by rule K
+fileapi.SetFileInformationByHandle	lent	hFile	a file, by rule K
+fileapi.SetFileValidData	lent	hFile	a file, by rule K
+fileapi.UnlockFile	lent	hFile	a file, by rule K
+fileapifromapp.CreateFile2FromAppW	gives	-	a file, by rule G
+fileapifromapp.CreateFileFromAppW	gives	-	a file, by rule G
+fltuser.FilterConnectCommunicationPort	gives	hPort	its page: released by CloseHandle
+fltuser.FilterGetMessage	lent	hPort	a filter's port, by rule K
+fltuser.FilterReplyMessage	lent	hPort	a filter's port, by rule K
+fltuser.FilterSendMessage	lent	hPort	a filter's port, by rule K
+handleapi.DuplicateHandle	lent	hSourceHandle	an object of the kernel, by rule K
+handleapi.DuplicateHandle	lent	hSourceProcessHandle	a process, by rule K
+handleapi.DuplicateHandle	lent	hTargetProcessHandle	a process, by rule K
+handleapi.DuplicateHandle	where	dwOptions % 2 == 0	its page: DUPLICATE_CLOSE_SOURCE closes the source, whatever it answers, and here it is only lent
+handleapi.GetHandleInformation	lent	hObject	an object of the kernel, by rule K
+handleapi.SetHandleInformation	lent	hObject	an object of the kernel, by rule K
+hidsdi.HidD_FlushQueue	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetAttributes	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetConfiguration	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetFeature	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetIndexedString	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetInputReport	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetManufacturerString	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetMsGenreDescriptor	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetNumInputBuffers	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetPhysicalDescriptor	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetPreparsedData	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetProductString	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_GetSerialNumberString	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_SetFeature	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_SetNumInputBuffers	lent	HidDeviceObject	a device's file, by rule K
+hidsdi.HidD_SetOutputReport	lent	HidDeviceObject	a device's file, by rule K
+http.HttpCreateHttpHandle	gives	RequestQueueHandle	its page: closed by CloseHandle
+http.HttpCreateHttpHandle	good	r == 0	its page: NO_ERROR where it succeeds
+ioapiset.CancelIo	lent	hFile	a file, by rule K
+ioapiset.CancelIoEx	lent	hFile	a file, by rule K
+ioapiset.CancelSynchronousIo	lent	hThread	a thread, by rule K
+ioapiset.CreateIoCompletionPort	lent	ExistingCompletionPort	a completion port, by rule K
+ioapiset.CreateIoCompletionPort	lent	FileHandle	a file, by rule K
+ioapiset.DeviceIoControl	lent	hDevice	a device, by rule K
+ioapiset.PostQueuedCompletionStatus	lent	CompletionPort	a completion port, by rule K
+jobapi.IsProcessInJob	lent	JobHandle	a job, by rule K
+jobapi.IsProcessInJob	lent	ProcessHandle	a process, by rule K
+jobapi2.AssignProcessToJobObject	lent	hJob	a job, by rule K
+jobapi2.AssignProcessToJobObject	lent	hProcess	a process, by rule K
+jobapi2.CreateJobObjectW	gives	-	a job, by rule G
+jobapi2.OpenJobObjectW	gives	-	a job, by rule G
+jobapi2.QueryIoRateControlInformationJobObject	lent	hJob	a job, by rule K
+jobapi2.TerminateJobObject	lent	hJob	a job, by rule K
+ktmw32.CommitComplete	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.CommitEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.CommitTransaction	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.CreateEnlistment	lent	ResourceManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.CreateEnlistment	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.CreateResourceManager	lent	TmHandle	a transaction or what it is made of, by rule K
+ktmw32.CreateTransaction	gives	-	its page: closed by CloseHandle
+ktmw32.GetCurrentClockTransactionManager	lent	TransactionManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.GetEnlistmentId	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.GetEnlistmentRecoveryInformation	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.GetTransactionId	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.GetTransactionInformation	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.GetTransactionManagerId	lent	TransactionManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.OpenEnlistment	lent	ResourceManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.OpenResourceManager	lent	TmHandle	a transaction or what it is made of, by rule K
+ktmw32.OpenTransaction	gives	-	its page: closed by CloseHandle
+ktmw32.PrePrepareComplete	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.PrePrepareEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.PrepareComplete	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.PrepareEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.ReadOnlyEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.RecoverEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.RecoverResourceManager	lent	ResourceManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.RecoverTransactionManager	lent	TransactionManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.RollbackComplete	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.RollbackEnlistment	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.RollbackTransaction	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.RollforwardTransactionManager	lent	TransactionManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.SetEnlistmentRecoveryInformation	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+ktmw32.SetResourceManagerCompletionPort	lent	ResourceManagerHandle	a transaction or what it is made of, by rule K
+ktmw32.SetTransactionInformation	lent	TransactionHandle	a transaction or what it is made of, by rule K
+ktmw32.SinglePhaseReject	lent	EnlistmentHandle	a transaction or what it is made of, by rule K
+memoryapi.CreateFileMapping2	gives	-	a file mapping, by rule G
+memoryapi.CreateFileMappingFromApp	gives	-	a file mapping, by rule G
+memoryapi.CreateFileMappingFromApp	lent	hFile	a file, by rule K
+memoryapi.CreateFileMappingNumaW	gives	-	a file mapping, by rule G
+memoryapi.CreateFileMappingNumaW	lent	hFile	a file, by rule K
+memoryapi.CreateFileMappingW	gives	-	a file mapping, by rule G
+memoryapi.CreateFileMappingW	lent	hFile	a file, by rule K
+memoryapi.CreateMemoryResourceNotification	gives	-	its page: closed by CloseHandle
+memoryapi.GetProcessWorkingSetSize	lent	hProcess	a process, by rule K
+memoryapi.GetProcessWorkingSetSizeEx	lent	hProcess	a process, by rule K
+memoryapi.OpenFileMappingFromApp	gives	-	a file mapping, by rule G
+memoryapi.OpenFileMappingW	gives	-	a file mapping, by rule G
+memoryapi.QueryMemoryResourceNotification	lent	ResourceNotificationHandle	a memory notification, by rule K
+memoryapi.ReadProcessMemory	lent	hProcess	a process, by rule K
+memoryapi.SetProcessWorkingSetSize	lent	hProcess	a process, by rule K
+memoryapi.SetProcessWorkingSetSizeEx	lent	hProcess	a process, by rule K
+memoryapi.VirtualQueryEx	lent	hProcess	a process, by rule K
+minidumpapiset.MiniDumpWriteDump	lent	hFile	a file, by rule K
+minidumpapiset.MiniDumpWriteDump	lent	hProcess	a process, by rule K
+namedpipeapi.ConnectNamedPipe	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.CreateNamedPipeW	gives	-	a named pipe, by rule G
+namedpipeapi.CreatePipe	gives	hReadPipe	a pipe, by rule G
+namedpipeapi.CreatePipe	gives	hWritePipe	a pipe, by rule G
+namedpipeapi.DisconnectNamedPipe	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.GetNamedPipeClientComputerNameW	lent	Pipe	a pipe, by rule K
+namedpipeapi.GetNamedPipeHandleStateW	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.GetNamedPipeInfo	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.ImpersonateNamedPipeClient	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.SetNamedPipeHandleState	lent	hNamedPipe	a pipe, by rule K
+namedpipeapi.TransactNamedPipe	lent	hNamedPipe	a pipe, by rule K
+ntsecapi.AuditComputeEffectivePolicyByToken	lent	hTokenHandle	an access token, by rule K
+processsnapshot.PssCaptureSnapshot	lent	ProcessHandle	a process, by rule K
+processsnapshot.PssDuplicateSnapshot	lent	SourceProcessHandle	a process, by rule K
+processsnapshot.PssDuplicateSnapshot	lent	TargetProcessHandle	a process, by rule K
+processthreadsapi.CreateProcessA	gives	lpProcessInformation.hProcess	a process and its first thread, by rule G
+processthreadsapi.CreateProcessA	gives	lpProcessInformation.hThread	a process and its first thread, by rule G
+processthreadsapi.CreateProcessA	lent	lpStartupInfo	its page, and "Creating a Child Process with Redirected Input and Output", whose program closes its three handles as soon as the process is made: the process has its own of what it inherits
+processthreadsapi.CreateProcessAsUserA	gives	lpProcessInformation.hProcess	a process and its first thread, by rule G
+processthreadsapi.CreateProcessAsUserA	gives	lpProcessInformation.hThread	a process and its first thread, by rule G
+processthreadsapi.CreateProcessAsUserA	lent	hToken	an access token, by rule K
+processthreadsapi.CreateProcessAsUserA	lent	lpStartupInfo	as CreateProcessA
+processthreadsapi.FlushInstructionCache	lent	hProcess	a process, by rule K
+processthreadsapi.GetExitCodeThread	lent	hThread	a thread, by rule K
+processthreadsapi.GetPriorityClass	lent	hProcess	a process, by rule K
+processthreadsapi.GetProcessDefaultCpuSetMasks	lent	Process	a process, by rule K
+processthreadsapi.GetProcessDefaultCpuSets	lent	Process	a process, by rule K
+processthreadsapi.GetProcessHandleCount	lent	hProcess	a process, by rule K
+processthreadsapi.GetProcessId	lent	Process	a process, by rule K
+processthreadsapi.GetProcessIdOfThread	lent	Thread	a thread, by rule K
+processthreadsapi.GetProcessInformation	lent	hProcess	a process, by rule K
+processthreadsapi.GetProcessMitigationPolicy	lent	hProcess	a process, by rule K
+processthreadsapi.GetProcessPriorityBoost	lent	hProcess	a process, by rule K
+processthreadsapi.GetProcessTimes	lent	hProcess	a process, by rule K
+processthreadsapi.GetSystemCpuSetInformation	lent	Process	a process, by rule K
+processthreadsapi.GetThreadDescription	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadIOPendingFlag	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadId	lent	Thread	a thread, by rule K
+processthreadsapi.GetThreadIdealProcessorEx	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadInformation	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadPriority	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadPriorityBoost	lent	hThread	a thread, by rule K
+processthreadsapi.GetThreadSelectedCpuSetMasks	lent	Thread	a thread, by rule K
+processthreadsapi.GetThreadSelectedCpuSets	lent	Thread	a thread, by rule K
+processthreadsapi.GetThreadTimes	lent	hThread	a thread, by rule K
+processthreadsapi.IsProcessCritical	lent	hProcess	a process, by rule K
+processthreadsapi.OpenProcess	gives	-	a process, by rule G
+processthreadsapi.OpenProcessToken	gives	TokenHandle	its page: closed by CloseHandle
+processthreadsapi.OpenProcessToken	lent	ProcessHandle	a process, by rule K
+processthreadsapi.OpenThread	gives	-	a thread, by rule G
+processthreadsapi.OpenThreadToken	gives	TokenHandle	its page: closed by CloseHandle
+processthreadsapi.OpenThreadToken	lent	ThreadHandle	a thread, by rule K
+processthreadsapi.QueryProcessAffinityUpdateMode	lent	hProcess	a process, by rule K
+processthreadsapi.ResumeThread	lent	hThread	a thread, by rule K
+processthreadsapi.SetPriorityClass	lent	hProcess	a process, by rule K
+processthreadsapi.SetProcessAffinityUpdateMode	lent	hProcess	a process, by rule K
+processthreadsapi.SetProcessDefaultCpuSetMasks	lent	Process	a process, by rule K
+processthreadsapi.SetProcessDefaultCpuSets	lent	Process	a process, by rule K
+processthreadsapi.SetProcessInformation	lent	hProcess	a process, by rule K
+processthreadsapi.SetProcessPriorityBoost	lent	hProcess	a process, by rule K
+processthreadsapi.SetThreadDescription	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadIdealProcessor	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadIdealProcessorEx	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadInformation	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadPriority	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadPriorityBoost	lent	hThread	a thread, by rule K
+processthreadsapi.SetThreadSelectedCpuSetMasks	lent	Thread	a thread, by rule K
+processthreadsapi.SetThreadSelectedCpuSets	lent	Thread	a thread, by rule K
+processthreadsapi.SetThreadToken	lent	Token	an access token, by rule K
+processthreadsapi.SuspendThread	lent	hThread	a thread, by rule K
+processthreadsapi.TerminateProcess	lent	hProcess	a process, by rule K
+processthreadsapi.TerminateThread	lent	hThread	a thread, by rule K
+processtopologyapi.GetProcessGroupAffinity	lent	hProcess	a process, by rule K
+processtopologyapi.GetThreadGroupAffinity	lent	hThread	a thread, by rule K
+processtopologyapi.SetThreadGroupAffinity	lent	hThread	a thread, by rule K
+psapi.K32EmptyWorkingSet	lent	hProcess	a process, by rule K
+psapi.K32EnumProcessModules	lent	hProcess	a process, by rule K
+psapi.K32EnumProcessModulesEx	lent	hProcess	a process, by rule K
+psapi.K32GetMappedFileNameA	lent	hProcess	a process, by rule K
+psapi.K32GetModuleBaseNameA	lent	hProcess	a process, by rule K
+psapi.K32GetModuleFileNameExA	lent	hProcess	a process, by rule K
+psapi.K32GetProcessImageFileNameA	lent	hProcess	a process, by rule K
+psapi.K32GetWsChanges	lent	hProcess	a process, by rule K
+psapi.K32GetWsChangesEx	lent	hProcess	a process, by rule K
+psapi.K32InitializeProcessForWsWatch	lent	hProcess	a process, by rule K
+psapi.K32QueryWorkingSet	lent	hProcess	a process, by rule K
+psapi.K32QueryWorkingSetEx	lent	hProcess	a process, by rule K
+realtimeapiset.QueryProcessCycleTime	lent	ProcessHandle	a process, by rule K
+realtimeapiset.QueryThreadCycleTime	lent	ThreadHandle	a thread, by rule K
+securityappcontainer.GetAppContainerNamedObjectPath	lent	Token	an access token, by rule K
+securitybaseapi.AccessCheck	lent	ClientToken	an access token, by rule K
+securitybaseapi.AccessCheckByType	lent	ClientToken	an access token, by rule K
+securitybaseapi.AccessCheckByTypeResultList	lent	ClientToken	an access token, by rule K
+securitybaseapi.AdjustTokenGroups	lent	TokenHandle	an access token, by rule K
+securitybaseapi.AdjustTokenPrivileges	lent	TokenHandle	an access token, by rule K
+securitybaseapi.CheckTokenCapability	lent	TokenHandle	an access token, by rule K
+securitybaseapi.CheckTokenMembershipEx	lent	TokenHandle	an access token, by rule K
+securitybaseapi.CreatePrivateObjectSecurity	lent	Token	an access token, by rule K
+securitybaseapi.CreatePrivateObjectSecurityEx	lent	Token	an access token, by rule K
+securitybaseapi.CreatePrivateObjectSecurityWithMultipleInheritance	lent	Token	an access token, by rule K
+securitybaseapi.CreateRestrictedToken	gives	NewTokenHandle	an access token, by rule G
+securitybaseapi.CreateRestrictedToken	lent	ExistingTokenHandle	an access token, by rule K
+securitybaseapi.DuplicateToken	gives	DuplicateTokenHandle	its page: closed by CloseHandle
+securitybaseapi.DuplicateToken	lent	ExistingTokenHandle	an access token, by rule K
+securitybaseapi.DuplicateTokenEx	gives	phNewToken	its page: closed by CloseHandle
+securitybaseapi.DuplicateTokenEx	lent	hExistingToken	an access token, by rule K
+securitybaseapi.GetCachedSigningLevel	lent	File	a file, by rule K
+securitybaseapi.GetKernelObjectSecurity	lent	Handle	an object of the kernel, by rule K
+securitybaseapi.GetTokenInformation	lent	TokenHandle	an access token, by rule K
+securitybaseapi.ImpersonateAnonymousToken	lent	ThreadHandle	a thread, by rule K
+securitybaseapi.ImpersonateLoggedOnUser	lent	hToken	an access token, by rule K
+securitybaseapi.IsTokenRestricted	lent	TokenHandle	an access token, by rule K
+securitybaseapi.SetKernelObjectSecurity	lent	Handle	an object of the kernel, by rule K
+securitybaseapi.SetTokenInformation	lent	TokenHandle	an access token, by rule K
+shellapi.SHTestTokenMembership	lent	hToken	an access token, by rule K
+shlobj_core.SHGetFolderLocation	lent	hToken	an access token, by rule K
+shlobj_core.SHGetFolderPathA	lent	hToken	an access token, by rule K
+shlobj_core.SHGetFolderPathAndSubDirA	lent	hToken	an access token, by rule K
+shlobj_core.SHGetKnownFolderIDList	lent	hToken	an access token, by rule K
+shlobj_core.SHGetKnownFolderPath	lent	hToken	an access token, by rule K
+shlobj_core.SHSetFolderPathA	lent	hToken	an access token, by rule K
+shlobj_core.SHSetKnownFolderPath	lent	hToken	an access token, by rule K
+srpapi.SrpGetEnterpriseIds	lent	tokenHandle	an access token, by rule K
+srpapi.SrpGetEnterprisePolicy	lent	tokenHandle	an access token, by rule K
+srpapi.SrpIsTokenService	lent	TokenHandle	an access token, by rule K
+srpapi.SrpSetTokenEnterpriseId	lent	tokenHandle	an access token, by rule K
+synchapi.CancelWaitableTimer	lent	hTimer	a waitable timer, by rule K
+synchapi.CreateEventA	gives	-	an event, by rule G
+synchapi.CreateEventExA	gives	-	an event, by rule G
+synchapi.CreateMutexA	gives	-	a mutex, by rule G
+synchapi.CreateMutexExA	gives	-	a mutex, by rule G
+synchapi.CreateSemaphoreExW	gives	-	a semaphore, by rule G
+synchapi.CreateSemaphoreW	gives	-	a semaphore, by rule G
+synchapi.CreateWaitableTimerExW	gives	-	a waitable timer, by rule G
+synchapi.CreateWaitableTimerW	gives	-	a waitable timer, by rule G
+synchapi.OpenEventA	gives	-	an event, by rule G
+synchapi.OpenMutexW	gives	-	a mutex, by rule G
+synchapi.OpenSemaphoreW	gives	-	a semaphore, by rule G
+synchapi.OpenWaitableTimerW	gives	-	a waitable timer, by rule G
+synchapi.ReleaseMutex	lent	hMutex	a mutex, by rule K
+synchapi.ReleaseSemaphore	lent	hSemaphore	a semaphore, by rule K
+synchapi.ResetEvent	lent	hEvent	an event, by rule K
+synchapi.SetEvent	lent	hEvent	an event, by rule K
+synchapi.SetWaitableTimer	lent	hTimer	a waitable timer, by rule K
+synchapi.SetWaitableTimerEx	lent	hTimer	a waitable timer, by rule K
+synchapi.SignalObjectAndWait	lent	hObjectToSignal	an object waited for, by rule K
+synchapi.SignalObjectAndWait	lent	hObjectToWaitOn	an object waited for, by rule K
+synchapi.WaitForSingleObjectEx	lent	hHandle	an object waited for, by rule K
+sysinfoapi.InstallELAMCertificateInfo	lent	ELAMFile	a file, by rule K
+tlhelp32.CreateToolhelp32Snapshot	gives	-	its page: the snapshot is destroyed by CloseHandle
+tlhelp32.Heap32ListFirst	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Heap32ListNext	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Module32First	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Module32FirstW	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Module32Next	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Module32NextW	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Process32First	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Process32FirstW	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Process32Next	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Process32NextW	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Thread32First	lent	hSnapshot	a snapshot, by rule K
+tlhelp32.Thread32Next	lent	hSnapshot	a snapshot, by rule K
+userenv.ExpandEnvironmentStringsForUserA	lent	hToken	an access token, by rule K
+userenv.GetUserProfileDirectoryA	lent	hToken	an access token, by rule K
+virtdisk.AddVirtualDiskParent	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.ApplySnapshotVhdSet	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.AttachVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.BreakMirrorVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.CompactVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.CompleteForkVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.DeleteSnapshotVhdSet	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.DeleteVirtualDiskMetadata	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.DetachVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.EnumerateVirtualDiskMetadata	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.ExpandVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.GetVirtualDiskInformation	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.GetVirtualDiskMetadata	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.GetVirtualDiskPhysicalPath	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.MergeVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.OpenVirtualDisk	gives	Handle	its page: closed by CloseHandle
+virtdisk.OpenVirtualDisk	good	r == 0	its page: ERROR_SUCCESS and a valid object handle where it succeeds
+virtdisk.QueryChangesVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.ResizeVirtualDisk	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.SetVirtualDiskMetadata	lent	VirtualDiskHandle	a virtual disk, by rule K
+virtdisk.TakeSnapshotVhdSet	lent	VirtualDiskHandle	a virtual disk, by rule K
+werapi.WerGetFlags	lent	hProcess	a process, by rule K
+winbase.CancelDeviceWakeupRequest	lent	hDevice	a device, by rule K
+winbase.ClearCommBreak	lent	hFile	a file, by rule K
+winbase.ClearCommError	lent	hFile	a file, by rule K
+winbase.CopyFileTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.CreateDirectoryTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.CreateFileMappingA	gives	-	a file mapping, by rule G
+winbase.CreateFileMappingA	lent	hFile	a file, by rule K
+winbase.CreateFileMappingNumaA	gives	-	a file mapping, by rule G
+winbase.CreateFileMappingNumaA	lent	hFile	a file, by rule K
+winbase.CreateFileTransactedA	gives	-	its page: CloseHandle closes it
+winbase.CreateFileTransactedA	lent	hTemplateFile	a file, by rule K
+winbase.CreateFileTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.CreateHardLinkTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.CreateJobObjectA	gives	-	a job, by rule G
+winbase.CreateMailslotA	gives	-	its page: closed by CloseHandle
+winbase.CreateNamedPipeA	gives	-	a named pipe, by rule G
+winbase.CreateSemaphoreA	gives	-	a semaphore, by rule G
+winbase.CreateSemaphoreExA	gives	-	a semaphore, by rule G
+winbase.CreateSymbolicLinkTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.CreateTapePartition	lent	hDevice	a device, by rule K
+winbase.CreateWaitableTimerA	gives	-	a waitable timer, by rule G
+winbase.CreateWaitableTimerExA	gives	-	a waitable timer, by rule G
+winbase.DebugBreakProcess	lent	Process	a process, by rule K
+winbase.DeleteFileTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.EraseTape	lent	hDevice	a device, by rule K
+winbase.EscapeCommFunction	lent	hFile	a file, by rule K
+winbase.GetApplicationRestartSettings	lent	hProcess	a process, by rule K
+winbase.GetCommConfig	lent	hCommDev	a device, by rule K
+winbase.GetCommMask	lent	hFile	a file, by rule K
+winbase.GetCommModemStatus	lent	hFile	a file, by rule K
+winbase.GetCommState	lent	hFile	a file, by rule K
+winbase.GetCommTimeouts	lent	hFile	a file, by rule K
+winbase.GetCompressedFileSizeTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.GetDevicePowerState	lent	hDevice	a device, by rule K
+winbase.GetFileBandwidthReservation	lent	hFile	a file, by rule K
+winbase.GetFileInformationByHandleEx	lent	hFile	a file, by rule K
+winbase.GetFullPathNameTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.GetLongPathNameTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.GetMailslotInfo	lent	hMailslot	a mailslot, by rule K
+winbase.GetNamedPipeClientComputerNameA	lent	Pipe	a pipe, by rule K
+winbase.GetNamedPipeClientProcessId	lent	Pipe	a pipe, by rule K
+winbase.GetNamedPipeClientSessionId	lent	Pipe	a pipe, by rule K
+winbase.GetNamedPipeHandleStateA	lent	hNamedPipe	a pipe, by rule K
+winbase.GetNamedPipeServerProcessId	lent	Pipe	a pipe, by rule K
+winbase.GetNamedPipeServerSessionId	lent	Pipe	a pipe, by rule K
+winbase.GetNumaNodeNumberFromHandle	lent	hFile	a file, by rule K
+winbase.GetProcessAffinityMask	lent	hProcess	a process, by rule K
+winbase.GetProcessDEPPolicy	lent	hProcess	a process, by rule K
+winbase.GetProcessIoCounters	lent	hProcess	a process, by rule K
+winbase.GetTapeParameters	lent	hDevice	a device, by rule K
+winbase.GetTapePosition	lent	hDevice	a device, by rule K
+winbase.GetTapeStatus	lent	hDevice	a device, by rule K
+winbase.IsTokenUntrusted	lent	TokenHandle	an access token, by rule K
+winbase.LogonUserA	gives	phToken	its page: closed by CloseHandle
+winbase.MoveFileTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.ObjectOpenAuditAlarmA	lent	ClientToken	an access token, by rule K
+winbase.OpenCommPort	gives	-	its page: CloseHandle closes it
+winbase.OpenFileMappingA	gives	-	a file mapping, by rule G
+winbase.OpenJobObjectA	gives	-	a job, by rule G
+winbase.OpenMutexA	gives	-	a mutex, by rule G
+winbase.OpenSemaphoreA	gives	-	a semaphore, by rule G
+winbase.OpenWaitableTimerA	gives	-	a waitable timer, by rule G
+winbase.PrepareTape	lent	hDevice	a device, by rule K
+winbase.PulseEvent	lent	hEvent	an event, by rule K
+winbase.PurgeComm	lent	hFile	a file, by rule K
+winbase.QueryFullProcessImageNameA	lent	hProcess	a process, by rule K
+winbase.ReOpenFile	gives	-	a file, by rule G
+winbase.ReOpenFile	lent	hOriginalFile	an object of the kernel, by rule K
+winbase.ReadDirectoryChangesExW	lent	hDirectory	an object of the kernel, by rule K
+winbase.RemoveDirectoryTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.RequestDeviceWakeup	lent	hDevice	a device, by rule K
+winbase.SetCommBreak	lent	hFile	a file, by rule K
+winbase.SetCommConfig	lent	hCommDev	a device, by rule K
+winbase.SetCommMask	lent	hFile	a file, by rule K
+winbase.SetCommState	lent	hFile	a file, by rule K
+winbase.SetCommTimeouts	lent	hFile	a file, by rule K
+winbase.SetFileAttributesTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winbase.SetFileBandwidthReservation	lent	hFile	a file, by rule K
+winbase.SetFileCompletionNotificationModes	lent	FileHandle	a file, by rule K
+winbase.SetFileShortNameA	lent	hFile	a file, by rule K
+winbase.SetMailslotInfo	lent	hMailslot	a mailslot, by rule K
+winbase.SetMessageWaitingIndicator	lent	hMsgIndicator	an object of the kernel, by rule K
+winbase.SetProcessAffinityMask	lent	hProcess	a process, by rule K
+winbase.SetTapePosition	lent	hDevice	a device, by rule K
+winbase.SetThreadAffinityMask	lent	hThread	a thread, by rule K
+winbase.SetupComm	lent	hFile	a file, by rule K
+winbase.TransmitCommChar	lent	hFile	a file, by rule K
+winbase.WaitCommEvent	lent	hFile	a file, by rule K
+winbase.Wow64GetThreadSelectorEntry	lent	hThread	a thread, by rule K
+winbase.WriteTapemark	lent	hDevice	a device, by rule K
+winreg.RegCreateKeyTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winreg.RegDeleteKeyTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winreg.RegOpenKeyTransactedA	lent	hTransaction	a transaction or what it is made of, by rule K
+winreg.RegOpenUserClassesRoot	lent	hToken	an access token, by rule K
+winsafer.SaferComputeTokenFromLevel	gives	OutAccessToken	an access token, by rule G
+winsafer.SaferComputeTokenFromLevel	lent	InAccessToken	an access token, by rule K
+winternl.NtQueryInformationProcess	lent	ProcessHandle	a process, by rule K
+winternl.NtQueryInformationThread	lent	ThreadHandle	a thread, by rule K
+winternl.NtQueryObject	lent	Handle	an object of the kernel, by rule K
+winternl.NtSetInformationThread	lent	ThreadHandle	a thread, by rule K
+winternl.NtWaitForSingleObject	lent	Handle	an object of the kernel, by rule K
+winuser.GetDpiAwarenessContextForProcess	lent	hProcess	a process, by rule K
+winuser.GetGuiResources	lent	hProcess	a process, by rule K
+winuser.GetSystemDpiForProcess	lent	hProcess	a process, by rule K
+winuser.IsImmersiveProcess	lent	hProcess	a process, by rule K
+winuser.WaitForInputIdle	lent	hProcess	a process, by rule K
+wldp.WldpCanExecuteFile	lent	fileHandle	an object of the kernel, by rule K
+wldp.WldpCanExecuteFileFromDetachedSignature	lent	contentFileHandle	an object of the kernel, by rule K
+wldp.WldpCanExecuteFileFromDetachedSignature	lent	signatureFileHandle	an object of the kernel, by rule K
+wldp.WldpSetDynamicCodeTrust	lent	fileHandle	an object of the kernel, by rule K
+wow64apiset.IsWow64Process	lent	hProcess	a process, by rule K
+wow64apiset.IsWow64Process2	lent	hProcess	a process, by rule K
+wow64apiset.Wow64GetThreadContext	lent	hThread	a thread, by rule K
+wow64apiset.Wow64SetThreadContext	lent	hThread	a thread, by rule K
+wow64apiset.Wow64SuspendThread	lent	hThread	a thread, by rule K
+wtsapi32.WTSQueryUserToken	gives	phToken	its page: CloseHandle must be called

@@ -904,6 +904,10 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 			r.env[v] = r.env[s.Args[p.LendArg+j]]
 			continue
 		}
+		if p.Kind == "stmt" && core.IsBuffer(r.f.Types[v]) && p.Value < len(s.Args) && core.IsBuffer(r.f.Types[s.Args[p.Value]]) && !PlantStatementsTableIsNew {
+			r.env[v] = r.env[s.Args[p.Value]] // what a statement over a table answers is the table (emit/inplace.go)
+			continue
+		}
 		g := (*hostGroup)(nil)
 		if ty := r.f.Types[v]; !p.Gives(j) && (r.tg.HasMemory(ty) || r.tg.Object(ty)) {
 			for _, h := range given {
@@ -1005,6 +1009,9 @@ func (r *hostRun) apply(fn, by *Stmt, p emit.Prim, c *rand.Rand, key string) {
 }
 
 // ---- what the host answers, and what is claimed
+
+// PlantStatementsTableIsNew answers a table of any length where a statement was given one to write, as before (TestTheHostsRunTakesItsPromises).
+var PlantStatementsTableIsNew bool
 
 // answer chooses vs, and what else is asked of the host at once, so that what is assumed right after holds.
 func (r *hostRun) answer(vs []V, key string, b *Region, at int) {

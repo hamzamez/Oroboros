@@ -25,6 +25,7 @@ type StructPart struct {
 	Of    string
 	Path  []string
 	Takes bool
+	When  When // the answers it is given under (givenwhen.go)
 }
 
 // PartStep is the name of the step of q's claim on a part.
@@ -49,9 +50,12 @@ func CallOf(name string) string {
 	return name
 }
 
-// StructParts are the claims q makes of the struct at its argument i, each path with its step.
+// StructParts are the claims q makes of the struct at its argument i, each path with its step. What q gives is asked for by its name, or by its raw call's where the target took it apart (retract.go), as GivenOut is.
 func (tg *Target) StructParts(q string, i int, takes bool) map[string]Prim {
 	p, ok := tg.Prims.Get(q)
+	if !ok && !takes && !PlantPartsOfTheRawAlone {
+		p, ok = tg.Prims.Get(RawName(q))
+	}
 	if !ok || len(p.Parts) == 0 {
 		return nil
 	}
@@ -78,6 +82,9 @@ func (tg *Target) KeepsPart(p Prim, i, j int) bool {
 
 // PlantStructKeepsNothing takes a call for one that keeps nothing of what a struct it is given names (TestWhatACStructOwns).
 var PlantStructKeepsNothing bool
+
+// PlantPartsOfTheRawAlone hears what a call gives in a struct where the target did not take the call apart alone (TestWhatCreateProcessGivesIsClosed).
+var PlantPartsOfTheRawAlone bool
 
 // partArg is the argument the struct of a claim crosses in, or −1: the answer's is the caller's cell too, named as the answer is or as the cell given for it.
 func (p Prim) partArg(c StructPart) int {
@@ -128,6 +135,9 @@ func (tg *Target) partSteps() error {
 				g.Result, g.Kind, g.Form, g.Takes = core.UnitType, "stmt", "; given back", map[int]bool{0: true}
 			} else {
 				g.Result, g.Kind, g.Form, g.New = kind, "expr", "select i1 true, %1, %1", []int{-1}
+				if err := p.under(&g, c.When); err != nil {
+					return err
+				}
 			}
 			tg.SetPrim(g.Name, g)
 			tg.Names = append(tg.Names, g.Name)

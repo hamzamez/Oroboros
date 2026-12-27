@@ -60,7 +60,9 @@ func (tg *Target) GivenOut(q string, i int) (step Prim, from []int, ok bool) {
 		p = tg.Prims.At(RawName(q))
 	}
 	for _, x := range step.Names[1:] {
-		from = append(from, slices.Index(p.Names, x))
+		if x != core.ResultName {
+			from = append(from, slices.Index(p.Names, x))
+		}
 	}
 	return step, from, true
 }
@@ -95,6 +97,9 @@ func (tg *Target) givenOuts() error {
 					g.Unwritten[x] = true
 				}
 				g.Args, g.Names = append(g.Args, p.Args[at]), append(g.Names, x)
+			}
+			if err := p.under(&g, p.OutWhen[i]); err != nil {
+				return err
 			}
 			tg.SetPrim(g.Name, g)
 			tg.Names = append(tg.Names, g.Name)

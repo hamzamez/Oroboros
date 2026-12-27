@@ -3,14 +3,14 @@ module windows/handleapi {
     use windows/minwindef
     use windows/winnt
 
-    pub fn CloseHandle(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseHandle stdcall lib "kernel32" }
+    pub fn CloseHandle(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call CloseHandle stdcall lib "kernel32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/handleapi {
     use windows/minwindef
     use windows/winnt
-    pub fn DuplicateHandle(hSourceProcessHandle ∈ winnt.HANDLE, hSourceHandle ∈ winnt.HANDLE, hTargetProcessHandle ∈ winnt.HANDLE, dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwOptions ∈ minwindef.DWORD) (lpTargetHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call DuplicateHandle(hSourceProcessHandle, hSourceHandle, hTargetProcessHandle, &lpTargetHandle, dwDesiredAccess, bInheritHandle, dwOptions) stdcall lib "kernel32" }
+    pub fn DuplicateHandle(hSourceProcessHandle ∈ winnt.HANDLE, hSourceHandle ∈ winnt.HANDLE, hTargetProcessHandle ∈ winnt.HANDLE, dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwOptions ∈ minwindef.DWORD) (lpTargetHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where dwOptions % 2 == 0 ensure hSourceHandle' ↦ _ && hSourceProcessHandle' ↦ _ && hTargetProcessHandle' ↦ _ { host expr call DuplicateHandle(hSourceProcessHandle, hSourceHandle, hTargetProcessHandle, &lpTargetHandle, dwDesiredAccess, bInheritHandle, dwOptions) stdcall lib "kernel32" }
     pub fn CompareObjectHandles(hFirstObjectHandle ∈ winnt.HANDLE, hSecondObjectHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CompareObjectHandles stdcall lib "api-ms-win-core-handle-l1-1-0" }
-    pub fn GetHandleInformation(hObject ∈ winnt.HANDLE) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetHandleInformation(hObject, &lpdwFlags) stdcall lib "kernel32" }
-    pub fn SetHandleInformation(hObject ∈ winnt.HANDLE, dwMask ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetHandleInformation stdcall lib "kernel32" }
+    pub fn GetHandleInformation(hObject ∈ winnt.HANDLE) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) ensure hObject' ↦ _ { host expr call GetHandleInformation(hObject, &lpdwFlags) stdcall lib "kernel32" }
+    pub fn SetHandleInformation(hObject ∈ winnt.HANDLE, dwMask ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hObject' ↦ _ { host expr call SetHandleInformation stdcall lib "kernel32" }
 }

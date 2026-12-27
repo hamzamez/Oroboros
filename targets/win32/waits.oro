@@ -13,7 +13,7 @@ module windows/waits {
     pub set HANDLES_4 = record { a ∈ winnt.HANDLE, b ∈ winnt.HANDLE, c ∈ winnt.HANDLE, d ∈ winnt.HANDLE }
     repr HANDLES_4 c(a, b, c, d)
     fn WaitForMultipleObjects(n ∈ minwindef.DWORD, h ∈ ptr, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForMultipleObjects stdcall lib "kernel32" }
-    pub fn WaitForMultipleObjects_2(h ∈ HANDLES_2, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForMultipleObjects(2, &h, all, ms) stdcall lib "kernel32" }
-    pub fn WaitForMultipleObjects_3(h ∈ HANDLES_3, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForMultipleObjects(3, &h, all, ms) stdcall lib "kernel32" }
-    pub fn WaitForMultipleObjects_4(h ∈ HANDLES_4, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForMultipleObjects(4, &h, all, ms) stdcall lib "kernel32" }
+    pub fn WaitForMultipleObjects_2(h ∈ HANDLES_2, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForMultipleObjects(2, &h, all, ms) stdcall lib "kernel32" }
+    pub fn WaitForMultipleObjects_3(h ∈ HANDLES_3, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForMultipleObjects(3, &h, all, ms) stdcall lib "kernel32" }
+    pub fn WaitForMultipleObjects_4(h ∈ HANDLES_4, all ∈ minwindef.BOOL, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call WaitForMultipleObjects(4, &h, all, ms) stdcall lib "kernel32" }
 }

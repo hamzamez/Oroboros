@@ -65,6 +65,19 @@ func TestAHostSaysNoMore(t *testing.T) {
 		t.Errorf("a call that prints is taken out, want the run to stop, got %v", err)
 	}
 	ir.PlantLatentEffectUnread = false
+	// a statement that writes a table hands back that table, as long as it was
+	moves := map[string]string{
+		"p.oro":          "use mv\nfn f(n ∈ 0..2^20) (d ∈ Array(0..255)) ensure len(d) == n { var d := array { 1 : _ ∈ 0..n-1 }; mv.fill(d, n); d }\nexport fn g(n ∈ 0..1000) (Int) { d = f(n); if len(d) > 3 { d[3] } else { 0 } }\n",
+		"mv/windows.oro": "provides windows mv {\n    use windows/minwindef\n    pub fn fill(d ∈ Array(0..255) inout, n ∈ minwindef.DWORD) () where n <= len(d) ensure d' ↦ _ { host stmt call RtlZeroMemory(d, n) stdcall lib \"kernel32\" }\n}\n",
+	}
+	if _, err := surfaceGen(t, "windows", moves); err != nil {
+		t.Errorf("a statement over a table: a right program is stopped: %v", err)
+	}
+	ir.PlantStatementsTableIsNew = true
+	if _, err := surfaceGen(t, "windows", moves); err == nil || !strings.Contains(err.Error(), stops) {
+		t.Errorf("PlantStatementsTableIsNew is not seen: %v", err)
+	}
+	ir.PlantStatementsTableIsNew = false
 	// what the host promises in words the run has no reading for is not taken as unsaid
 	text, err := os.ReadFile("../../examples/callbacks/once.oro")
 	if err != nil {

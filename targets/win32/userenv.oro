@@ -9,7 +9,7 @@ module windows/userenv {
     use windows/winnt
     // THE ENVIRONMENT A PERSON'S PROGRAMS START WITH, whose token is given, or with 'none the system's alone: step(acc, "NAME=value") for each, from z, and `(bad, r)`, bad 0 or Windows' error. `inherit` other than 0 adds this process's.
     // CreateEnvironmentBlock's page: "an array of null-terminated Unicode strings. The list ends with two nulls", and DestroyEnvironmentBlock frees it.
-    fn CreateEnvironmentBlock(token ∈ Option(winnt.HANDLE), inherit ∈ minwindef.BOOL) (at ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call CreateEnvironmentBlock(&at, token, inherit) stdcall lib "userenv" }
+    fn CreateEnvironmentBlock(token ∈ Option(winnt.HANDLE), inherit ∈ minwindef.BOOL) (at ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) ensure token' ↦ _ { host expr call CreateEnvironmentBlock(&at, token, inherit) stdcall lib "userenv" }
     fn DestroyEnvironmentBlock(p ∈ ptr) (r ∈ minwindef.BOOL) { host expr call DestroyEnvironmentBlock stdcall lib "userenv" }
     pub fn environment(token, inherit, z, step) {
         (at, ok) = CreateEnvironmentBlock(token, inherit)
@@ -55,9 +55,9 @@ module windows/userenv {
     pub fn GetDefaultUserProfileDirectoryA_null(lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize == 0 { host expr call GetDefaultUserProfileDirectoryA(NULL, &lpcchSize) stdcall lib "userenv" }
     pub fn GetAllUsersProfileDirectoryA(lpProfileDir ∈ Array(0..255) inout, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize <= len(lpProfileDir) { host expr call GetAllUsersProfileDirectoryA(lpProfileDir, &lpcchSize) stdcall lib "userenv" }
     pub fn GetAllUsersProfileDirectoryA_null(lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize == 0 { host expr call GetAllUsersProfileDirectoryA(NULL, &lpcchSize) stdcall lib "userenv" }
-    pub fn GetUserProfileDirectoryA(hToken ∈ winnt.HANDLE, lpProfileDir ∈ Array(0..255) inout, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize <= len(lpProfileDir) { host expr call GetUserProfileDirectoryA(hToken, lpProfileDir, &lpcchSize) stdcall lib "userenv" }
-    pub fn GetUserProfileDirectoryA_null(hToken ∈ winnt.HANDLE, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize == 0 { host expr call GetUserProfileDirectoryA(hToken, NULL, &lpcchSize) stdcall lib "userenv" }
-    pub fn ExpandEnvironmentStringsForUserA(hToken ∈ Option(winnt.HANDLE), lpSrc ∈ String, lpDest ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpSrc) && len(lpDest) <= 2^32-1 ensure lpSrc' ↦ _ { host expr call ExpandEnvironmentStringsForUserA(hToken, lpSrc, lpDest, len(lpDest)) stdcall lib "userenv" }
+    pub fn GetUserProfileDirectoryA(hToken ∈ winnt.HANDLE, lpProfileDir ∈ Array(0..255) inout, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize <= len(lpProfileDir) ensure hToken' ↦ _ { host expr call GetUserProfileDirectoryA(hToken, lpProfileDir, &lpcchSize) stdcall lib "userenv" }
+    pub fn GetUserProfileDirectoryA_null(hToken ∈ winnt.HANDLE, lpcchSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcchSize == 0 ensure hToken' ↦ _ { host expr call GetUserProfileDirectoryA(hToken, NULL, &lpcchSize) stdcall lib "userenv" }
+    pub fn ExpandEnvironmentStringsForUserA(hToken ∈ Option(winnt.HANDLE), lpSrc ∈ String, lpDest ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpSrc) && len(lpDest) <= 2^32-1 ensure lpSrc' ↦ _ && hToken' ↦ _ { host expr call ExpandEnvironmentStringsForUserA(hToken, lpSrc, lpDest, len(lpDest)) stdcall lib "userenv" }
     pub fn RefreshPolicy(bMachine ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call RefreshPolicy stdcall lib "userenv" }
     pub fn RefreshPolicyEx(bMachine ∈ minwindef.BOOL, dwOptions ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call RefreshPolicyEx stdcall lib "userenv" }
     pub fn EnterCriticalPolicySection(bMachine ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) { host expr call EnterCriticalPolicySection stdcall lib "userenv" niche NULL }

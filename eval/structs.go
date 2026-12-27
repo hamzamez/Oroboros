@@ -170,7 +170,7 @@ func (e *ev) retraction(h Val, x string) Val {
 }
 
 // readBack is the record a struct's region holds, each leaf read; a leaf the host only reads is what was written.
-func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gives map[string]emit.Prim) Val {
+func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gives map[string]emit.Prim, answer Val) Val {
 	j := 0
 	var build func(ty string, path []string) Val
 	build = func(ty string, path []string) Val {
@@ -186,7 +186,11 @@ func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gi
 				d := e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(r.v)}, Lit: core.Int(int64(j))})
 				if g, given := gives[strings.Join(p, ".")]; given { // said to be new (emit/parts.go)
 					e.b.Declare(d.v, g.Result)
-					d = e.one(ir.Stmt{Op: ir.OCall, Name: g.Name, Args: []ir.V{d.v}})
+					s := ir.Stmt{Op: ir.OCall, Name: g.Name, Args: []ir.V{d.v}}
+					if g.When != nil {
+						s.Args = append(s.Args, e.atom(answer))
+					}
+					d = e.one(s)
 				}
 				if core.ArrayElem(t) != "" { // the copy the call was given, of the length it had
 					if lens != nil {

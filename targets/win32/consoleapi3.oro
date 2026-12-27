@@ -5,7 +5,7 @@ module windows/consoleapi3 {
     use windows/minwindef
     use windows/winnt
     // THE SIZE OF A FONT of a console's, by the number GetCurrentConsoleFont gives, in dots across and down: `(x, y)`, and (0, 0) where it fails, by its page. It answers a COORD by value, two SHORTs, which both ABIs give in one register: the first in its lower half.
-    fn GetConsoleFontSize_pair(h ∈ winnt.HANDLE, font ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetConsoleFontSize(h, font) stdcall lib "kernel32" }
+    fn GetConsoleFontSize_pair(h ∈ winnt.HANDLE, font ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure h' ↦ _ { host expr call GetConsoleFontSize(h, font) stdcall lib "kernel32" }
     pub fn GetConsoleFontSize(h ∈ winnt.HANDLE, font ∈ minwindef.DWORD) (0..65535, 0..65535) { r = GetConsoleFontSize_pair(h, font); (r mod 65536, r / 65536) }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -21,14 +21,14 @@ module windows/consoleapi3 {
     pub set CONSOLE_SELECTION_INFO = record { dwFlags ∈ minwindef.DWORD, dwSelectionAnchor ∈ wincontypes.COORD, srSelection ∈ wincontypes.SMALL_RECT }
     repr CONSOLE_SELECTION_INFO c(dwFlags, dwSelectionAnchor, srSelection)
     pub fn GetNumberOfConsoleMouseButtons() (lpNumberOfMouseButtons ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNumberOfConsoleMouseButtons(&lpNumberOfMouseButtons) stdcall lib "kernel32" }
-    pub fn GetCurrentConsoleFont(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFont ∈ wincontypes.CONSOLE_FONT_INFO, r ∈ minwindef.BOOL) { host expr call GetCurrentConsoleFont(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFont) stdcall lib "kernel32" }
-    pub fn GetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX, r ∈ minwindef.BOOL) { host expr call GetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
-    pub fn SetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL, lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX) (r ∈ minwindef.BOOL) { host expr call SetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
+    pub fn GetCurrentConsoleFont(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFont ∈ wincontypes.CONSOLE_FONT_INFO, r ∈ minwindef.BOOL) ensure hConsoleOutput' ↦ _ { host expr call GetCurrentConsoleFont(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFont) stdcall lib "kernel32" }
+    pub fn GetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX, r ∈ minwindef.BOOL) ensure hConsoleOutput' ↦ _ { host expr call GetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
+    pub fn SetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL, lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX) (r ∈ minwindef.BOOL) ensure hConsoleOutput' ↦ _ { host expr call SetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
     pub fn GetConsoleSelectionInfo() (lpConsoleSelectionInfo ∈ CONSOLE_SELECTION_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleSelectionInfo(&lpConsoleSelectionInfo) stdcall lib "kernel32" }
     pub fn GetConsoleHistoryInfo() (lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
     pub fn SetConsoleHistoryInfo(lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO) (r ∈ minwindef.BOOL) { host expr call SetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
     pub fn GetConsoleDisplayMode() (lpModeFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetConsoleDisplayMode(&lpModeFlags) stdcall lib "kernel32" }
-    pub fn SetConsoleDisplayMode(hConsoleOutput ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (lpNewScreenBufferDimensions ∈ wincontypes.COORD, r ∈ minwindef.BOOL) { host expr call SetConsoleDisplayMode(hConsoleOutput, dwFlags, &lpNewScreenBufferDimensions) stdcall lib "kernel32" }
+    pub fn SetConsoleDisplayMode(hConsoleOutput ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (lpNewScreenBufferDimensions ∈ wincontypes.COORD, r ∈ minwindef.BOOL) ensure hConsoleOutput' ↦ _ { host expr call SetConsoleDisplayMode(hConsoleOutput, dwFlags, &lpNewScreenBufferDimensions) stdcall lib "kernel32" }
     pub fn GetConsoleWindow() (r ∈ Option(windef.HWND)) { host expr call GetConsoleWindow stdcall lib "kernel32" niche NULL }
     pub fn GetConsoleAliasExesLengthA() (r ∈ minwindef.DWORD) { host expr call GetConsoleAliasExesLengthA stdcall lib "kernel32" }
     pub fn GetConsoleAliasExesA(ExeNameBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(ExeNameBuffer) <= 2^32-1 { host expr call GetConsoleAliasExesA(ExeNameBuffer, len(ExeNameBuffer)) stdcall lib "kernel32" }

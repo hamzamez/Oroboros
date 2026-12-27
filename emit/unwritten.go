@@ -32,12 +32,27 @@ func takeUnwritten(p *Prim, path string) error {
 	}
 	var rest []*core.Term
 	claimed := false
+	type underWhen struct {
+		c    *core.Term
+		when When
+	}
+	var said []underWhen
 	for _, c := range conjuncts(p.Ensures) {
+		when, claims, err := p.whenGiven(c)
+		if err != nil {
+			return fmt.Errorf("%s: %s: %w", path, core.ShowName(p.Name), err)
+		}
+		for _, c := range claims {
+			said = append(said, underWhen{c, when})
+		}
+	}
+	for _, u := range said {
+		c := u.c
 		if x, at, holds, ok := core.GivenPart(c); ok {
 			if holds != "" || strings.HasSuffix(x, "'") {
 				return fmt.Errorf("%s: %s: of a part of a struct is said that it is new, `%s.%s ↦ _`, and nothing else (ADR 0305)", path, core.ShowName(p.Name), core.Spell(strings.TrimSuffix(x, "'")), strings.Join(at, "."))
 			}
-			p.Parts, claimed = append(p.Parts, StructPart{Of: x, Path: at}), true
+			p.Parts, claimed = append(p.Parts, StructPart{Of: x, Path: at, When: u.when}), true
 			continue
 		}
 		if _, holds, ok := core.Given(c); ok {
@@ -45,6 +60,12 @@ func takeUnwritten(p *Prim, path string) error {
 				claimed = true
 				if p.OutNew == nil {
 					p.OutNew = map[int][]string{}
+				}
+				if u.when != nil {
+					if p.OutWhen == nil {
+						p.OutWhen = map[int]When{}
+					}
+					p.OutWhen[i] = u.when
 				}
 				if p.OutNew[i] = append([]string{}, p.OutNew[i]...); holds != "" {
 					p.OutNew[i] = append(p.OutNew[i], holds)

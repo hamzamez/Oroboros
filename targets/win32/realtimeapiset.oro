@@ -3,8 +3,8 @@
 module windows/realtimeapiset {
     use windows/minwindef
     use windows/winnt
-    pub fn QueryThreadCycleTime(ThreadHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call QueryThreadCycleTime(ThreadHandle, &CycleTime) stdcall lib "kernel32" }
-    pub fn QueryProcessCycleTime(ProcessHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call QueryProcessCycleTime(ProcessHandle, &CycleTime) stdcall lib "kernel32" }
+    pub fn QueryThreadCycleTime(ThreadHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) ensure ThreadHandle' ↦ _ { host expr call QueryThreadCycleTime(ThreadHandle, &CycleTime) stdcall lib "kernel32" }
+    pub fn QueryProcessCycleTime(ProcessHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) ensure ProcessHandle' ↦ _ { host expr call QueryProcessCycleTime(ProcessHandle, &CycleTime) stdcall lib "kernel32" }
     pub fn QueryIdleProcessorCycleTime(BufferLength ∈ minwindef.ULONG inout, ProcessorIdleCycleTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where BufferLength <= len(ProcessorIdleCycleTime) { host expr call QueryIdleProcessorCycleTime(&BufferLength, ProcessorIdleCycleTime) stdcall lib "kernel32" }
     pub fn QueryIdleProcessorCycleTime_null(BufferLength ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) where BufferLength == 0 { host expr call QueryIdleProcessorCycleTime(&BufferLength, NULL) stdcall lib "kernel32" }
     pub fn QueryIdleProcessorCycleTimeEx(Group ∈ minwindef.USHORT, BufferLength ∈ minwindef.ULONG inout, ProcessorIdleCycleTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where BufferLength <= len(ProcessorIdleCycleTime) { host expr call QueryIdleProcessorCycleTimeEx(Group, &BufferLength, ProcessorIdleCycleTime) stdcall lib "kernel32" }

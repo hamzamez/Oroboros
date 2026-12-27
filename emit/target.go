@@ -157,6 +157,9 @@ type Prim struct {
 	Holding map[int]int
 	// OutNew are the results a C call leaves in a cell, `&q`, that are said to be new, `ensure q ↦ _` or `ensure q ↦ x`: each cell's argument, and what it holds.
 	OutNew map[int][]string
+	// OutWhen are those of them given under a condition on the answer, `ensure (r != 0 ⇒ q ↦ _)`, and When a step's own, of its last argument (givenwhen.go).
+	OutWhen map[int]When
+	When    When
 	// Parts are what is said of a part of a C struct it answers or is given, `ensure t.l ↦ _` and `where t.l ↦ _` (parts.go).
 	Parts []StructPart
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what

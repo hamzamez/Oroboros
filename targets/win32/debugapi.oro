@@ -12,7 +12,7 @@ module windows/debugapi {
     pub fn ContinueDebugEvent(dwProcessId ∈ minwindef.DWORD, dwThreadId ∈ minwindef.DWORD, dwContinueStatus ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ContinueDebugEvent stdcall lib "kernel32" }
     pub fn DebugActiveProcess(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DebugActiveProcess stdcall lib "kernel32" }
     pub fn DebugActiveProcessStop(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DebugActiveProcessStop stdcall lib "kernel32" }
-    pub fn CheckRemoteDebuggerPresent(hProcess ∈ winnt.HANDLE) (pbDebuggerPresent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call CheckRemoteDebuggerPresent(hProcess, &pbDebuggerPresent) stdcall lib "kernel32" }
+    pub fn CheckRemoteDebuggerPresent(hProcess ∈ winnt.HANDLE) (pbDebuggerPresent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) ensure hProcess' ↦ _ { host expr call CheckRemoteDebuggerPresent(hProcess, &pbDebuggerPresent) stdcall lib "kernel32" }
 }
 // left out, DEBUG_EVENT: its field ExceptionRecord is a EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: WaitForDebugEvent, WaitForDebugEventEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): OutputDebugStringW

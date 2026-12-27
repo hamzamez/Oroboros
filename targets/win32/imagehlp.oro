@@ -9,7 +9,7 @@ module windows/imagehlp {
     // THE MODULES A PROCESS HAS LOADED, its program among them: step(acc, path, address, bytes), from z, and `(bad, r)`, bad 0 or Windows' error where it could not. typedef BOOL (CALLBACK *PENUMLOADED_MODULES_CALLBACKW64)(PCWSTR ModuleName, DWORD64 ModuleBase, ULONG ModuleSize, PVOID UserContext)
     set EACH_MODULE = fn(name ∈ winnt.HostWide, base ∈ basetsd.DWORD64, bytes ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) ordered
     repr EACH_MODULE c(name, base, bytes, ctx) stdcall
-    fn EnumerateLoadedModulesW64(process ∈ winnt.HANDLE, f ∈ EACH_MODULE) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumerateLoadedModulesW64(process, f, ctx(f)) stdcall lib "dbghelp" }
+    fn EnumerateLoadedModulesW64(process ∈ winnt.HANDLE, f ∈ EACH_MODULE) (r ∈ minwindef.BOOL) ensure f' ↦ _ && process' ↦ _ { host expr call EnumerateLoadedModulesW64(process, f, ctx(f)) stdcall lib "dbghelp" }
     pub fn modules(process, z, step) {
         var acc := z
         ok = EnumerateLoadedModulesW64(process, fn(name, base, bytes) { acc := step(acc, stringapiset.read(name), base, bytes); 1 })

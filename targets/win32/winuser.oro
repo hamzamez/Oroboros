@@ -549,7 +549,7 @@ module windows/winuser {
     pub fn AttachThreadInput(idAttach ∈ minwindef.DWORD, idAttachTo ∈ minwindef.DWORD, fAttach ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call AttachThreadInput stdcall lib "user32" }
     pub fn ReplyMessage(lResult ∈ minwindef.LRESULT) (r ∈ minwindef.BOOL) { host expr call ReplyMessage stdcall lib "user32" }
     pub fn WaitMessage() (r ∈ minwindef.BOOL) { host expr call WaitMessage stdcall lib "user32" }
-    pub fn WaitForInputIdle(hProcess ∈ winnt.HANDLE, dwMilliseconds ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForInputIdle stdcall lib "user32" }
+    pub fn WaitForInputIdle(hProcess ∈ winnt.HANDLE, dwMilliseconds ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure hProcess' ↦ _ { host expr call WaitForInputIdle stdcall lib "user32" }
     pub fn InSendMessage() (r ∈ minwindef.BOOL) { host expr call InSendMessage stdcall lib "user32" }
     pub fn InSendMessageEx() (r ∈ minwindef.DWORD) { host expr call InSendMessageEx(NULL) stdcall lib "user32" }
     pub fn SetDoubleClickTime(a1 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SetDoubleClickTime stdcall lib "user32" }
@@ -916,7 +916,7 @@ module windows/winuser {
     pub fn CascadeWindows_lpRect(hwndParent ∈ Option(windef.HWND), wHow ∈ minwindef.UINT, lpRect ∈ windef.RECT, cKids ∈ minwindef.UINT, lpKids ∈ Option(ptr)) (r ∈ minwindef.WORD) where cKids == 0 { host expr call CascadeWindows(hwndParent, wHow, &lpRect, cKids, lpKids) stdcall lib "user32" }
     pub fn WinHelpA(hWndMain ∈ Option(windef.HWND), lpszHelp ∈ String, uCommand ∈ minwindef.UINT, dwData ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(lpszHelp) ensure lpszHelp' ↦ _ { host expr call WinHelpA stdcall lib "user32" }
     pub fn WinHelpA_null(hWndMain ∈ Option(windef.HWND), uCommand ∈ minwindef.UINT, dwData ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call WinHelpA(hWndMain, NULL, uCommand, dwData) stdcall lib "user32" }
-    pub fn GetGuiResources(hProcess ∈ winnt.HANDLE, uiFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetGuiResources stdcall lib "user32" }
+    pub fn GetGuiResources(hProcess ∈ winnt.HANDLE, uiFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure hProcess' ↦ _ { host expr call GetGuiResources stdcall lib "user32" }
     pub fn ChangeDisplaySettingsA(lpDevMode ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ChangeDisplaySettingsA stdcall lib "user32" }
     pub fn ChangeDisplaySettingsA_lpDevMode(lpDevMode ∈ wingdi.DEVMODEA, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ChangeDisplaySettingsA(&lpDevMode, dwFlags) stdcall lib "user32" }
     pub fn ChangeDisplaySettingsExA(lpszDeviceName ∈ String, lpDevMode ∈ Option(ptr), dwflags ∈ minwindef.DWORD, lParam ∈ Option(ptr)) (r ∈ winnt.LONG) where nulfree(lpszDeviceName) ensure lpszDeviceName' ↦ _ { host expr call ChangeDisplaySettingsExA(lpszDeviceName, lpDevMode, NULL, dwflags, lParam) stdcall lib "user32" }
@@ -960,11 +960,11 @@ module windows/winuser {
     pub fn IsValidDpiAwarenessContext(value ∈ windef.DPI_AWARENESS_CONTEXT) (r ∈ minwindef.BOOL) { host expr call IsValidDpiAwarenessContext stdcall lib "user32" }
     pub fn GetDpiForWindow(hwnd ∈ windef.HWND) (r ∈ minwindef.UINT) { host expr call GetDpiForWindow stdcall lib "user32" }
     pub fn GetDpiForSystem() (r ∈ minwindef.UINT) { host expr call GetDpiForSystem stdcall lib "user32" }
-    pub fn GetSystemDpiForProcess(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.UINT) { host expr call GetSystemDpiForProcess stdcall lib "user32" }
+    pub fn GetSystemDpiForProcess(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.UINT) ensure hProcess' ↦ _ { host expr call GetSystemDpiForProcess stdcall lib "user32" }
     pub fn EnableNonClientDpiScaling(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call EnableNonClientDpiScaling stdcall lib "user32" }
     pub fn InheritWindowMonitor(hwnd ∈ windef.HWND, hwndInherit ∈ Option(windef.HWND)) (r ∈ minwindef.BOOL) { host expr call InheritWindowMonitor stdcall lib "user32" }
     pub fn SetProcessDpiAwarenessContext(value ∈ windef.DPI_AWARENESS_CONTEXT) (r ∈ minwindef.BOOL) { host expr call SetProcessDpiAwarenessContext stdcall lib "user32" }
-    pub fn GetDpiAwarenessContextForProcess(hProcess ∈ winnt.HANDLE) (r ∈ Option(windef.DPI_AWARENESS_CONTEXT)) { host expr call GetDpiAwarenessContextForProcess stdcall lib "user32" niche NULL }
+    pub fn GetDpiAwarenessContextForProcess(hProcess ∈ winnt.HANDLE) (r ∈ Option(windef.DPI_AWARENESS_CONTEXT)) ensure hProcess' ↦ _ { host expr call GetDpiAwarenessContextForProcess stdcall lib "user32" niche NULL }
     pub fn SetThreadDpiHostingBehavior(value ∈ windef.DPI_HOSTING_BEHAVIOR) (r ∈ windef.DPI_HOSTING_BEHAVIOR) { host expr call SetThreadDpiHostingBehavior stdcall lib "user32" }
     pub fn GetThreadDpiHostingBehavior() (r ∈ windef.DPI_HOSTING_BEHAVIOR) { host expr call GetThreadDpiHostingBehavior stdcall lib "user32" }
     pub fn GetWindowDpiHostingBehavior(hwnd ∈ windef.HWND) (r ∈ windef.DPI_HOSTING_BEHAVIOR) { host expr call GetWindowDpiHostingBehavior stdcall lib "user32" }
@@ -1019,7 +1019,7 @@ module windows/winuser {
     pub fn GetAutoRotationState() (pState ∈ AR_STATE, r ∈ minwindef.BOOL) { host expr call GetAutoRotationState(&pState) stdcall lib "user32" }
     pub fn GetDisplayAutoRotationPreferences() (pOrientation ∈ ORIENTATION_PREFERENCE, r ∈ minwindef.BOOL) { host expr call GetDisplayAutoRotationPreferences(&pOrientation) stdcall lib "user32" }
     pub fn SetDisplayAutoRotationPreferences(orientation ∈ ORIENTATION_PREFERENCE) (r ∈ minwindef.BOOL) { host expr call SetDisplayAutoRotationPreferences stdcall lib "user32" }
-    pub fn IsImmersiveProcess(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call IsImmersiveProcess stdcall lib "user32" }
+    pub fn IsImmersiveProcess(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) ensure hProcess' ↦ _ { host expr call IsImmersiveProcess stdcall lib "user32" }
     pub fn SetProcessRestrictionExemption(fEnableExemption ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetProcessRestrictionExemption stdcall lib "user32" }
     pub fn ConvertToInterceptWindow(topLevelWindow ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call ConvertToInterceptWindow stdcall lib "user32" }
     pub fn IsInterceptWindow(topLevelWindow ∈ windef.HWND) (isIntercept ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsInterceptWindow(topLevelWindow, &isIntercept) stdcall lib "user32" }

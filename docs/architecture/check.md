@@ -124,7 +124,7 @@ priority, so the machine stays usable.
 
 ## 8. What is wrong with it
 
-The run of 2026-12-27 took 2 hours 25 minutes. What it measured:
+The run of 2026-12-27 took 2 hours 25 minutes. (Continued that night, with room for 14 GB where it had begun with 2.9, what was left took 59 minutes and used 62% of the processors.) What it measured:
 
 - **It used 29% of the processors.** Added up over all of them, its processes waited 54 hours for memory. It began with room for 2.9 GB, and was
   never given more than 8 of the machine's 32.
@@ -133,7 +133,7 @@ The run of 2026-12-27 took 2 hours 25 minutes. What it measured:
 - **It runs far more than the change can have affected.** This batch gave 396 differences in 2,824 compiles. The programs behind the other results
   were built, run and proven again, and nothing about them had changed.
 
-What could be done, in the order I would do it. These are proposals: hamza has not decided them, and only a part of the first exists (an ordinary
+What will be done, in this order (hamza, 2026-12-27: "I agree to the proposals in check.md, implement them"). Only a part of the first exists on `main` (an ordinary
 run already keeps the result of a host build or of `clang` where its input is the same):
 
 1. **Ask what the compiler produces, and not whether the compiler changed.** Where a program's code is the same as before, do not run the program.

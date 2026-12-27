@@ -27,7 +27,8 @@
 // a stack (tower-research §3.3); no tree is made unless the semantics makes one.
 //
 // WHAT ELSE IS HERE: `wrong(g, bytes)` says where a text is no text of the grammar and what was expected there, by the names that
-// `add_named` and `add_token` give a rule; `unparse` writes a text of a parse; and `grammar.peg { … }` is a grammar as people write one,
+// `add_named` and `add_token` give a rule, and `wrongs` says all that is wrong with it in one go; `unparse` writes a text of a parse, `fewest` with no more parentheses than its
+// operators need; and `grammar.peg { … }` is a grammar as people write one,
 // with its operators by levels.
 
 use next/chars
@@ -153,6 +154,14 @@ fn added(g, b, f) {
 // past a byte there is, or back to a saved one; a saved count of events is an ne, and ne stops at evcap.
 stackcap = 1024
 
+// where the call of rule r at a place goes on instead, of a grammar that is mended (THE SAME GRAMMAR, MENDED, below); -1 of any other
+fn past(starts, r, place) {
+    if len(starts) == 256 { 0 - 1 } else if starts[256 + r] < 0 { 0 - 1 } else {
+        s = place()
+        loop i = 512 { i + 2 >= len(starts) -> 0 - 1; starts[i] == r && starts[i + 1] == s -> starts[i + 2]; else -> again(i + 3) }
+    }
+}
+
 pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
     ensure 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
     (code, cls, starts, _, _, _) = g
@@ -193,7 +202,8 @@ pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(In
                 kpc[sp] := pc + 1
                 kpos[sp] := 0 - 1 - r
                 kev[sp] := ne
-                again(starts[r], pos, sp + 1, ne, 0)
+                to = past(starts, r, fn() { pos })
+                if to >= 0 && to <= len(src) { again(starts[starts[256 + r]], to, sp + 1, ne, 0) } else { again(starts[r], pos, sp + 1, ne, 0) }
             }
             'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
             'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
@@ -236,7 +246,10 @@ fn token?(names, at, r) { at[r + 1] > at[r] && at[r] < len(names) && names[at[r]
 // 2 the events'
 wantcap = 64
 
-fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) where len(src) < 2^24 ensure far <= len(src) && nw <= len(want) {
+// `on` is told of what happens in the run by a reader that goes on past a fault, and `alone` by none
+alone = record { stopped : fn(kpos, kat, sp, quiet, w, goal) { () }, undo : fn(r, s) { () }, ended : fn() { () }, right? : fn() { false } }
+
+fn trace(g, src ∈ Array(0..255), on) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) where len(src) < 2^24 ensure far <= len(src) && nw <= len(want) {
     (code, cls, starts, _, names, at) = g
     evcap = 4 * len(src) + 64
     // a frame of the stack: a backtrack point its instruction, place, events and whether it is in a not-predicate; a return its
@@ -258,8 +271,10 @@ fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Arr
                 (∀ i ∈ 0..sp - 1 : 0 <= kw[i] && kw[i] <= wantcap) && (∀ i ∈ 0..sp - 1 : 0 <= kat[i] && kat[i] <= len(src)) {
             // the run is over: the first says how far, and the second, with that as its goal, what was expected there
         fail >= 4 && goal != none -> (goal, nw, full)
+        on.right?() -> (far, 0, 0)
         fail >= 4 -> again(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, far, fail - 4)
         fail >= 2 -> {
+                on.stopped(kpos, kat, sp, quiet, w, goal)
                 f = if quiet == 0 && w > far { w } else { far }
                 if quiet == 0 && w == goal && x >= 0 && nw < wantcap && !held(want, nw, x) {
                     want[nw] := x
@@ -272,7 +287,7 @@ fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Arr
                 if p >= 0 { again(kpc[sp - 1], p, sp - 1, kev[sp - 1], 0, kq[sp - 1], w, x, far, nw, goal, full) } else {
                     // rule -1 - p has failed: of the place it was called at, its name is what was expected
                     r = 0 - 1 - p
-                    if quiet == 0 && at[r + 1] > at[r] && kat[sp - 1] == goal {
+                    if past(starts, r, fn() { kat[sp - 1] }) >= 0 { on.undo(r, kat[sp - 1]); again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full) } else if quiet == 0 && at[r + 1] > at[r] && kat[sp - 1] == goal {
                         again(pc, pos, sp - 1, ne, 2, quiet, kat[sp - 1], 65536 + r, far, kw[sp - 1], goal, full)
                     } else { again(pc, pos, sp - 1, ne, 1, quiet, w, x, far, nw, goal, full) }
                 }
@@ -308,16 +323,23 @@ fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Arr
                     kev[sp] := ne
                     kw[sp] := nw
                     kat[sp] := pos
-                    again(starts[r], pos, sp + 1, ne, 0, quiet, w, x, far, nw, goal, full)
+                    to = past(starts, r, fn() { pos })
+                    if to >= 0 && to <= len(src) {
+                        // what is read past a fault is none of it, and is logged nowhere
+                        kq[sp] := quiet
+                        again(starts[starts[256 + r]], to, sp + 1, ne, 0, 1, w, x, far, nw, goal, full)
+                    } else { again(starts[r], pos, sp + 1, ne, 0, quiet, w, x, far, nw, goal, full) }
                 }
                 'ret -> if sp > 0 && kpos[sp - 1] < 0 {
                     r = 0 - 1 - kpos[sp - 1]
-                    again(kpc[sp - 1], pos, sp - 1, ne, 0, quiet, w, x, far, if quiet == 0 && pos == goal && token?(names, at, r) { kw[sp - 1] } else { nw }, goal, full)
+                    if past(starts, r, fn() { kat[sp - 1] }) >= 0 {
+                        if pos > kat[sp - 1] { again(kpc[sp - 1], pos, sp - 1, ne, 0, kq[sp - 1], w, x, far, nw, goal, full) } else { on.undo(r, pos); again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full) }
+                    } else { again(kpc[sp - 1], pos, sp - 1, ne, 0, quiet, w, x, far, if quiet == 0 && pos == goal && token?(names, at, r) { kw[sp - 1] } else { nw }, goal, full) }
                 } else { again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full) }
                 'level(q) -> again(if sp > 0 && 0 - 1 - kpos[sp - 1] > q { pc + 1 } else { pc + 2 }, pos, sp, ne, 0, quiet, w, x, far, nw, goal, full)
                 'open(r) -> again(pc + 1, pos, sp, ne + 1, 0, quiet, w, x, far, nw, goal, full)
                 'close(r) -> again(pc + 1, pos, sp, ne + 1, 0, quiet, w, x, far, nw, goal, full)
-                'end -> if pos == len(src) { again(0, 0, 0, 0, 4, 0, w, x, pos, nw, goal, full) } else { again(pc, pos, 0, ne, 2, quiet, pos, pc, far, nw, goal, full) }
+                'end -> if pos == len(src) { on.ended(); again(0, 0, 0, 0, 4, 0, w, x, pos, nw, goal, full) } else { again(pc, pos, 0, ne, 2, quiet, pos, pc, far, nw, goal, full) }
             }
         }
     (far, nw, want, full)
@@ -440,7 +462,11 @@ pub fn failure(g, src ∈ Array(0..255)) (at ∈ Nat, why ∈ String) where len(
 pub fn fault(g, src ∈ Array(0..255)) (at ∈ Nat, why ∈ String) where len(src) < 2^24 ensure at <= len(src) { (p, _, why) = missed(g, src); (p, why) }
 
 fn missed(g, src ∈ Array(0..255)) (at ∈ Nat, full ∈ Bool, why ∈ String) where len(src) < 2^24 ensure at <= len(src) {
-    (far, nw, want, full) = trace(g, src)
+    (far, nw, want, full) = trace(g, src, alone)
+    told(g, src, far, nw, want, full)
+}
+// a failure's place, whether its words are all there is to say, and the words
+fn told(g, src, far, nw, want, full) {
     // at a letter's first byte
     p = loop p = far { p > 0 && p < len(src) && src[p] >= 128 && src[p] < 192 -> again(p - 1); else -> p }
     (p, full != 0, case {
@@ -467,10 +493,124 @@ pub fn wrong(g, src ∈ Array(0..255)) (String) where len(src) < 2^24 {
     "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why
 }
 
+// --- all that is wrong with a text, in one reading ---------------------------------------------------------------------
+//
+//   grammar.wrongs(g, src, array { (SETTING, REST) })      a line for each fault of the text: where, what was expected, what stands there
+//   grammar.faults(g, src, array { (SETTING, REST) })      the same for a program, and the tree of what is right
+//
+// (r, rest) says WHERE TO GO ON from a fault within rule r: the text that rule `rest` matches from the fault's place is passed over, and r ends
+// after it; and from a token that is broken off, a text whose quote is missing, from the token's first letter. `rest` is a token of the grammar that no other rule need name, `token rest <- (string / [^;])* ";"?`, so that a `;` inside a
+// string is not taken for the end of a setting. Where a fault is within several such rules, the one begun last is taken, and of those begun at one
+// place the innermost; where none is, the reading ends there.
+//
+// WHAT IT IS. A rule means a partial function from places to places, where it begins and where it ends, and a text is wrong where that of the
+// whole is undefined. To go on from p is to define one of them at one place: the rule begun at s now ends where `rest`, begun
+// at p, does. THE GRAMMAR SO MENDED IS A GRAMMAR, and what `parse` and `failure` say of any they say of it. So the next fault is the failure of the
+// grammar mended once, and so on until there is none.
+//
+// SO A TEXT THAT IS RIGHT IS READ AS IT WAS, whatever the pairs: nothing is mended before the whole of it has failed. (An error production, r <- e / rest, and
+// a label at a place of the grammar, Medeiros and Mascarenhas 2018, are taken as soon as e fails, where a failure may be what ends a repetition, and it is
+// for the grammar's writer to see that it is not.) The first fault found is the one `failure` finds. A rule mended at a place ends past
+// it, or the mend is taken back and another rule is tried, and none is mended there twice, so the reading ends. The price is a reading of the text from its start for each fault.
+//
+// The mends are written past the 256 of `starts`: 256 + r the rule to go on by, or -1; then r, s and p of each, r -1 where there is none and p -2 of one
+// that was taken back.
+mostfaults = 32
+
+pub fn faults(g, src ∈ Array(0..255), on) (n ∈ 0..mostfaults, at ∈ Array(Int), why ∈ Array(String), whole ∈ Bool, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
+    ensure n <= len(at) && n <= len(why) && (∀ i ∈ 0..n - 1 : 0 <= at[i] && at[i] <= len(src)) && 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
+    (code, cls, starts, rules, names, places) = g
+    mends = 2 * mostfaults
+    var to := array { case { j < 256 -> starts[j]; j < 512 -> loop i = 0 { i >= len(on) -> 0 - 1; else -> { (r, rest) = on[i]; if r == j - 256 { rest } else { again(i + 1) } } }; else -> 0 - 1 } : j ∈ 0..512 + 3 * mends - 1 }
+    var at := array { 0 : _ ∈ 0..mostfaults - 1 }
+    var why := array { "" : _ ∈ 0..mostfaults - 1 }
+    var right := false
+    // the rule to mend, where it began and where to go on from, and the mend to take back: r -1 where there is none
+    var fr := 0 - 1
+    var fs := 0 - 1
+    var fp := 0
+    var ur := 0 - 1
+    var us := 0 - 1
+    // a round mends a rule or takes a mend back, and each is done once
+    (n, whole) = loop turn = 0, n = 0, m = 0, last = 0 - 1 invariant 0 <= n && n <= mostfaults && 0 <= m && 0 <= turn && (∀ i ∈ 0..mostfaults - 1 : 0 <= at[i] && at[i] <= len(src)) {
+        turn > 2 * mends -> (n, false)
+        else -> {
+            fr := 0 - 1
+            fs := 0 - 1
+            ur := 0 - 1
+            (far, nw, want, full) = trace((code, cls, to, rules, names, places), src, record {
+                ended : fn() { right := true }, right? : fn() { right },
+                undo : fn(r, s) { ur := r; us := s },
+                stopped : fn(kpos, kat, sp, quiet, w, goal) {
+                    if quiet == 0 && w == goal {
+                        // the calls the fault is within, the innermost first; from is where the token it is in began
+                        loop i = sp, from = goal {
+                            i <= 0 -> ()
+                            else -> {
+                                r = 0 - 1 - kpos[i - 1]
+                                case {
+                                    r < 0 || r > 255 -> again(i - 1, from)
+                                    to[256 + r] < 0 || mended?(to, r, kat[i - 1]) -> again(i - 1, if token?(names, places, r) { kat[i - 1] } else { from })
+                                    kat[i - 1] > fs -> { fr := r; fs := kat[i - 1]; fp := from }
+                                    else -> ()
+                                }
+                            }
+                        }
+                    } else { () }
+                }
+            })
+            case {
+                right -> (n, true)
+                ur >= 0 -> {
+                    loop i = 512 { i + 2 >= len(to) -> (); to[i] == ur && to[i + 1] == us -> { to[i + 2] := 0 - 2 }; else -> again(i + 3) }
+                    again(turn + 1, n, m, last)
+                }
+                else -> {
+                    more = if far != last && n < mostfaults {
+                        (p, words) = one_fault(g, src, far, nw, want, full)
+                        // a token broken off is found where it ends, past what may be wrong before that: the faults are put in the text's order
+                        j = loop j = n invariant 0 <= j && j <= n { j <= 0 -> 0; at[j - 1] <= p -> j; else -> { at[j] := at[j - 1]; why[j] := why[j - 1]; again(j - 1) } }
+                        at[j] := p
+                        why[j] := words
+                        n + 1
+                    } else { n }
+                    if full != 0 || fr < 0 || m >= mends || more >= mostfaults { (more, false) } else {
+                        to[512 + 3 * m] := fr
+                        to[513 + 3 * m] := fs
+                        to[514 + 3 * m] := fp
+                        again(turn + 1, more, m + 1, far)
+                    }
+                }
+            }
+        }
+    }
+    (_, ne, ev) = parse((code, cls, to, rules, names, places), src)
+    (n, at, why, whole, if whole { ne } else { 0 }, ev)
+}
+fn one_fault(g, src ∈ Array(0..255), far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) (at ∈ Nat, why ∈ String) where far <= len(src) && len(src) < 2^24 && nw <= len(want) ensure at <= len(src) {
+    (p, all, words) = told(g, src, far, nw, want, full)
+    (p, if all { words } else { words ++ ", " ++ standing(src, p) })
+}
+// whether rule r at s is mended, or was
+fn mended?(to, r, s) { loop i = 512 { i + 2 >= len(to) -> false; to[i] == r && to[i + 1] == s -> true; else -> again(i + 3) } }
+
+// each fault of a text in a sentence, a line each, as `wrong` says the first; "" of a text that is right
+pub fn wrongs(g, src ∈ Array(0..255), on) (String) where len(src) < 2^24 {
+    (n, at, why, whole, _, _) = faults(g, src, on)
+    said = loop i = 0, s = "" {
+        i >= n -> s
+        else -> {
+            (line, column) = spot(src, at[i])
+            again(i + 1, s ++ (if i == 0 { "" } else { "\n" }) ++ "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why[i])
+        }
+    }
+    if whole { said } else { said ++ "\nand what comes after it was not read" }
+}
+
 // parse, and the place the text is wrong at, the farthest a match failed; of a text in the grammar, its end
 pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 {
     (ok, ne, ev) = parse(g, src)
-    (ok, ne, ev, if ok == 1 { len(src) } else { (p, _, _, _) = trace(g, src); p })
+    (ok, ne, ev, if ok == 1 { len(src) } else { (p, _, _, _) = trace(g, src, alone); p })
 }
 
 // a place of a text in words: its line, from 1, and what stands there to the line's end
@@ -625,6 +765,149 @@ fn put(out inout, space ∈ Array(0..255), n ∈ Nat, wait, c ∈ 0..255) (m ∈
 fn predicate?(code, i) { i >= 0 && i < len(code) && (case code[i] { 'failtwice -> true; _ -> false }) }
 // whether a rule leaves no event of its own
 fn untold?(code, i) { i >= 0 && i < len(code) && (case code[i] { 'open(_) -> false; _ -> true }) }
+
+// --- the parentheses an expression needs ---------------------------------------------------------------------------------
+//
+//   (n, ev2) = grammar.fewest(g, src, SUM, ne, ev)
+//   grammar.unparse(g, src, n, ev2, " ")
+//
+// is a tree written with the parentheses that the operators of the rule SUM, `operators sum <- … / "(" sum ")" { … }`, ask, and no other. The
+// tree says which operator is over which, and it is the same tree without its parentheses' nodes and with them: a node of SUM that is the whole
+// of an operand says nothing else. So those that are there are dropped, and one is put round an operand
+//
+//   whose own operator, no prefix one, is looser than its place reads: at the left of an operator of level k a level below k, or k itself where the
+//   level is `right` or `none`; at its right, below k + 1, or below k where it is `right`; after a prefix operator of level k, below k
+//   at the left of an operator of level m, that ends in a prefix operator of level m or looser, which would take that operator for its own:
+//   (2 ^ -1) ^ 3, and (- 1) ^ 3
+//
+// (the question is Ramsey's, 1998). FEWER WOULD READ AS ANOTHER TREE: in the first case the rule of the
+// place returns before the operator, and in the second the operator after it is read first; and one pair does where both hold, the outer.
+//
+// WHAT IT PROMISES, tried on random trees: what `unparse` writes of it reads as the tree it was given, parentheses apart, and no choice of parentheses
+// that does so has fewer. It asks of the grammar that the parentheses are an alternative of the operand and have no node of their own.
+
+// the operators of rule r, as their code has them (pg_climb): the level of each and how it stands, 0 of what is no operator of r
+AT_LEFT = 1
+AT_RIGHT = 2
+ALONE = 3
+BEFORE = 4
+AFTER = 5
+fn ranks(g, r) {
+    (code, _, starts, _, _, _) = g
+    var lev := array { 0 : _ ∈ 0..255 }
+    var how := array { 0 : _ ∈ 0..255 }
+    ins = fn(i) { if 0 <= i && i < len(code) { code[i] } else { 'end } }
+    at = starts[r]
+    q = case ins(at + 2) { 'call(q) -> q; _ -> 256 }
+    // the first instruction of a rule of no operators is its node's
+    if q < 256 && starts[q % 256] == at + 5 && (case ins(at + 5) { 'open(_) -> false; _ -> true }) {
+        // k the level, 0 among the prefix operators; o the operator whose code this is, or -1; c the operand it calls, or -1
+        loop i = at + 5, k = 0, o = 0 - 1, c = 0 - 1, leans = 0 {
+            i >= len(code) -> ()
+            else -> case code[i] {
+                // after a level's word its return, and then the choice, whose end goes back where the level leans to the left
+                'level(x) -> again(i + 2, x - q + 1, 0 - 1, 0 - 1, case ins(i + 2) { 'choice(d) -> case ins(i + 1 + d) { 'commit(e) -> if e < 0 { AT_LEFT } else { ALONE }; _ -> ALONE }; _ -> ALONE })
+                'ret -> ()
+                'open(x) -> again(i + 1, k, x, 0 - 1, leans)
+                'call(x) -> again(i + 1, k, o, if o >= 0 && x >= q { x } else { c }, leans)
+                'close(x) -> {
+                    lev[x] := if k == 0 { c - q + 1 } else { k }
+                    how[x] := case { k == 0 -> BEFORE; c < 0 -> AFTER; c == q + k - 1 -> AT_RIGHT; else -> leans }
+                    again(i + 1, k, 0 - 1, 0 - 1, leans)
+                }
+                _ -> again(i + 1, k, o, c, leans)
+            }
+        }
+    } else { () }
+    (lev, how)
+}
+
+pub fn fewest(g, src ∈ Array(0..255), r ∈ 0..255, ne ∈ Nat, ev ∈ Array(Int)) (n ∈ Nat, out ∈ Array(Int))
+    where len(src) < 2^24 && ne < 2^27 && 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src))
+    ensure 2 * n <= len(out) && (∀ k ∈ 0..n - 1 : 0 <= out[2 * k + 1] && out[2 * k + 1] <= len(src)) {
+    (lev, how) = ranks(g, r)
+    // an event's rule, and whether it closes
+    rule = fn(k) { if 0 <= k && k < ne && 0 <= ev[2 * k] && ev[2 * k] < 512 { ev[2 * k] / 2 } else { 0 } }
+    shut? = fn(k) { ev[2 * k] % 2 == 1 }
+    // an operator that stands after its operand
+    tail? = fn(k) { how[rule(k)] > 0 && how[rule(k)] != BEFORE }
+    // of the nodes that are open, the event each began with, the first event within it, the level of the expression that is there so far, 256 where
+    // that has none, and the loosest prefix operator it ends in, or 256
+    var began := array { 0 : _ ∈ 0..ne }
+    var first := array { 0 : _ ∈ 0..ne }
+    var level := array { 0 : _ ∈ 0..ne }
+    var edge := array { 0 : _ ∈ 0..ne }
+    // whether an event is a parenthesis' that is there; how many begin before it, or below 0 end
+    var gone := array { 0 : _ ∈ 0..ne }
+    var put := array { 0 : _ ∈ 0..ne }
+    // the parentheses that are there: a node of r that is all of an operand
+    loop k = 0, d = 0 {
+        k >= ne || d > ne -> ()
+        !shut?(k) -> { began[d] := k; again(k + 1, d + 1) }
+        d <= 0 -> ()
+        else -> {
+            b = began[d - 1]
+            if rule(k) == r && b > 0 && k + 1 < ne {
+                over = rule(b - 1)
+                if !shut?(b - 1) && (over == r || how[over] > 0) && (shut?(k + 1) || tail?(k + 1)) { gone[b] := 1; gone[k] := 1 } else { () }
+            } else { () }
+            again(k + 1, d - 1)
+        }
+    }
+    // the parentheses that are needed
+    round_it = fn(a, z) { put[a] := put[a] + 1; put[z] := put[z] - 1 }
+    loop k = 0, d = 0 {
+        k >= ne || d >= ne -> ()
+        gone[k] == 1 -> again(k + 1, d)
+        !shut?(k) -> {
+            if d > 0 {
+                if first[d - 1] < 0 { first[d - 1] := k } else if tail?(k) {
+                    m = lev[rule(k)]
+                    tie = if how[rule(k)] == AT_RIGHT || how[rule(k)] == ALONE { m } else { m - 1 }
+                    if level[d - 1] <= tie || edge[d - 1] <= m { round_it(first[d - 1], k) } else { () }
+                } else { () }
+            } else { () }
+            first[d] := 0 - 1
+            level[d] := 256
+            edge[d] := 256
+            again(k + 1, d + 1)
+        }
+        d <= 0 -> ()
+        else -> {
+            h = how[rule(k)]
+            m = lev[rule(k)]
+            open? = h == BEFORE || h > 0 && h != AFTER
+            need = open? && first[d - 1] >= 0 && level[d - 1] < (if h == AT_LEFT || h == ALONE { m + 1 } else { m })
+            if need { round_it(first[d - 1], k) } else { () }
+            if d > 1 {
+                level[d - 2] := if h == 0 || h == BEFORE { 256 } else { m }
+                e = if need || !open? { 256 } else { edge[d - 1] }
+                edge[d - 2] := if h == BEFORE && m < e { m } else { e }
+            } else { () }
+            again(k + 1, d - 1)
+        }
+    }
+    // an operator has two operands at most, so there are no more parentheses than events, and each is two
+    room = 3 * ne + 1
+    var out := array { 0 : _ ∈ 0..2 * room - 1 }
+    n = loop k = 0, n = 0, p = (if ne > 0 { put[0] } else { 0 }) invariant 0 <= k && 0 <= n && n <= room && (∀ i ∈ 0..room - 1 : 0 <= out[2 * i + 1] && out[2 * i + 1] <= len(src)) {
+        k >= ne || n >= room -> n
+        p != 0 -> {
+            out[2 * n] := if p > 0 { 2 * r } else { 2 * r + 1 }
+            out[2 * n + 1] := ev[2 * k + 1]
+            again(k, n + 1, if p > 0 { p - 1 } else { p + 1 })
+        }
+        else -> {
+            next = if k + 1 < ne { put[k + 1] } else { 0 }
+            if gone[k] == 1 { again(k + 1, n, next) } else {
+                out[2 * n] := ev[2 * k]
+                out[2 * n + 1] := ev[2 * k + 1]
+                again(k + 1, n + 1, next)
+            }
+        }
+    }
+    (n, out)
+}
 
 // --- grammar.peg { … }: a grammar written as a notation (ADR 0251 item 7) ---------------------------------------------------
 //

@@ -1,0 +1,32 @@
+// texts: n lines, each without its blanks, in small letters, and asked how it begins and ends: lib/next/texts.oro.
+use bench
+use next/texts
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    // a line of 40: blanks, words of capitals and small letters, blanks. All lines are cut from one table: a text of a table made in the loop
+    // that keeps it is refused on Windows (W11, nextcodec-2026-12-26 finding 2)
+    var all := array { 32 : _ ∈ 0..40 * n - 1 }
+    loop i = 0, s = 1 invariant 0 <= i {
+        i < n -> {
+            s = bench.next(s)
+            a = s / 8 mod 6
+            h = 40 - s / 64 mod 6
+            loop k = a invariant 0 <= k { k < h -> { all[40 * i + k] := (if (s / 2^(k mod 24)) mod 2 == 0 { 65 } else { 97 }) + (s + k) mod 26; again(k + 1) }; else -> () }
+            again(i + 1, s)
+        }
+        else -> ()
+    }
+    var line := array { "" : _ ∈ 0..n - 1 }
+    loop i = 0 invariant 0 <= i { i < n -> { line[i] := ascii(all, 40 * i, 40); again(i + 1) }; else -> () }
+    bench.times(fn(r) {
+        loop i = 0, x = r mod 1000 invariant 0 <= i {
+            i < n -> {
+                t = texts.small(texts.trimmed(line[i]))
+                b = utf8_encode(t)
+                again(i + 1, (x * 3 + len(b) + (if len(b) > 7 { b[7] } else { 0 }) + (if texts.begins(t, "ab") { 1 } else { 0 }) + (if texts.ends(t, "yz") { 2 } else { 0 })) mod 2^31)
+            }
+            else -> x
+        }
+    })
+}

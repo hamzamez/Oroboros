@@ -1,0 +1,20 @@
+// matrix: the product of two matrices of n rows and columns, of numbers modulo a prime: lib/next/matrix.oro.
+use bench
+use next/algebra
+use next/matrix
+
+P = 1000003
+
+export fn main() {
+    n = bench.given(1, 1..512)
+    var t := array { 0 : _ ∈ 0..n * n - 1 }
+    loop i = 0, s = 1 { i < n * n -> { s = bench.next(s); t[i] := s mod P; again(i + 1, s) }; else -> () }
+    R = algebra.modulo(P)
+    bench.times(fn(r) {
+        t[r mod n] := bench.next(t[r mod n] + 1) mod P
+        a = matrix.of(n, n, fn(i, j) { t[i * n + j] })
+        b = matrix.of(n, n, fn(i, j) { t[j * n + i] })
+        c = matrix.times(a, b, R)
+        loop k = 0, x = 0 invariant 0 <= k { k < len(c.t) -> again(k + 1, (x * 3 + c.t[k]) mod 2^31); else -> x }
+    })
+}

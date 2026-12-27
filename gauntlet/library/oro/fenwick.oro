@@ -1,0 +1,19 @@
+// fenwick: how many of n numbers come before a smaller one, counted as they come: lib/next/fenwick.oro, an ask and an add for each.
+use bench
+use next/algebra
+use next/fenwick
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    var place := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, s = 1 { i < n -> { s = bench.next(s); place[i] := s mod n; again(i + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        place[r mod n] := bench.next(place[r mod n] + 1) mod n
+        fenwick.with(n, 2^32, algebra.modulo(2^32).plus, fn(seen) {
+            loop i = 0, a = 0 invariant 0 <= i && 0 <= a && seen.ok() {
+                i < n -> { p = place[i]; k = seen.upto(p + 1); seen.add(p, 1); again(i + 1, (a + (i - k) mod 2^32) mod 2^31) }
+                else -> a
+            }
+        })
+    })
+}

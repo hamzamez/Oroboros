@@ -1,0 +1,19 @@
+// relation: two relations of n rows made, and of them the union, what the first has and the second has not, and one after the other:
+// lib/next/relation.oro.
+use bench
+use next/relation as rel
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    var t := array { rel.row(0, 0) : _ ∈ 0..2 * n - 1 }
+    loop i = 0, s = 1 { i < 2 * n -> { x = bench.next(s); y = bench.next(x); t[i] := rel.row(x mod n, y mod n); again(i + 1, y) }; else -> () }
+    bench.times(fn(k) {
+        t[k mod n] := rel.row(rel.second(t[k mod n]), rel.first(t[k mod n]))
+        r = rel.of(t[0:n])
+        s = rel.of(t[n:2 * n])
+        u = rel.union(r, s)
+        d = rel.minus(r, s)
+        c = case rel.compose(r, s) { 'some(c) -> (len(c) + (if len(c) > 0 { c[len(c) / 2] } else { 0 })) mod 2^31; 'none -> 0 }
+        (len(u) + 3 * len(d) + (if len(u) > 0 { u[len(u) / 2] } else { 0 }) + c) mod 2^31
+    })
+}

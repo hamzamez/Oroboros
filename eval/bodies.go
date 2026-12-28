@@ -1045,6 +1045,8 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
 				b.said[len(b.params)-1] = p.denotes(sig.Params[i].Type)
 			}
+		} else if r, is := in[i].(rec); is && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid {
+			p.saidOfParts(b, r, sig.Params[i].Type)
 		}
 	}
 	e.given(f.def, in)
@@ -1133,6 +1135,33 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	}
 	p.tellGiven(b)
 	return
+}
+
+// saidOfParts has b say of each number, text and table in r, a record it is given, the set its header says of that part: A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is. Left out, a part that a loop gives
+// back was widened to the word while the claims it was proven by were still taken for proven: the function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-28).
+func (p *Program) saidOfParts(b *body, r rec, ty string) {
+	ty = p.denotes(ty)
+	if !core.IsRecord(ty) {
+		return
+	}
+	labels, sets := core.RecordFields(ty)
+	if !slices.Equal(labels, r.labels) || len(sets) != len(r.vs) {
+		return
+	}
+	for i, v := range r.vs {
+		switch v := v.(type) {
+		case rec:
+			p.saidOfParts(b, v, sets[i])
+		case dyn:
+			j := slices.Index(b.params, v.v)
+			for len(b.said) <= j {
+				b.said = append(b.said, "")
+			}
+			if j >= 0 {
+				b.said[j] = p.denotes(sets[i])
+			}
+		}
+	}
 }
 
 // tellGiven has who calls b read what b gives, takes and holds.
@@ -1788,6 +1817,9 @@ func (p *Program) decided(open map[*body]error) {
 }
 
 var PlantTablesSetUnsaid bool
+
+// PlantRecordsSetUnsaid says of a record that a body is given nothing its header says of its parts, as before (TestARecordsPartsAreOfTheirSets).
+var PlantRecordsSetUnsaid bool
 
 // PlantAnswerHeldAsItsKind holds a table a body answers as a table of integers, whatever set they are found in (TestABodyIsOfTheKindsItSays).
 var PlantAnswerHeldAsItsKind bool

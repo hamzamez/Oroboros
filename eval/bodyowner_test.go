@@ -1,6 +1,8 @@
 package eval_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -84,6 +86,60 @@ func standsUnless(t *testing.T, program, fault string, p *bool) {
 		t.Errorf("%s: no body of %s was opened", fault, program)
 	}
 }
+
+// A RECORD A BODY IS GIVEN IS ITS PARTS, each of the set the header says (partsaid-2026-12-28). `step` is given what it answered, by a loop that goes on for as many turns as a file has bytes: what its calls give it was
+// widened to the word, and its text said less than its claims had been proven by.
+func TestARecordsPartsAreOfTheirSets(t *testing.T) {
+	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
+	eval.CloseFrom = 1
+	path := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(path, []byte(recordGivenBack), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	given := func() string {
+		units, err := compileWith("go", path, "", "gen", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, u := range units {
+			if strings.Contains(u.Func.Name, "step") {
+				var tys []string
+				for _, p := range u.Func.Params {
+					tys = append(tys, u.Func.Types[p])
+				}
+				return strings.Join(tys, ", ")
+			}
+		}
+		return "no body of step"
+	}
+	const want = "int 0 1000, int 0 70, int 0 9"
+	if got := given(); got != want {
+		t.Errorf("step is given %s; want %s", got, want)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantRecordsSetUnsaid = true
+	got := given()
+	eval.PlantRecordsSetUnsaid = false
+	if got == want {
+		t.Error("PlantRecordsSetUnsaid: a record's parts are said to be of their sets all the same")
+	}
+}
+
+const recordGivenBack = `use io
+use os
+set Sums = record { a ∈ 0..1000, b ∈ record { c ∈ 0..70 } }
+fn step(s ∈ Sums, k ∈ 0..9) (Sums) {
+    n = loop i = 0, x = s.a { i >= k -> x; else -> again(i + 1, if x + i <= 1000 { x + i } else { 1000 }) }
+    record { a : n, b : record { c : if s.b.c < 70 { s.b.c + 1 } else { 0 } } }
+}
+export fn main() () {
+    n = len(os.Args())
+    s = loop i = 0, s = record { a : 0, b : record { c : 0 } } { i >= n -> s; else -> again(i + 1, step(step(s, i mod 10), 3)) }
+    io.print_int(s.a + s.b.c)
+}
+`
 
 // A FUNCTION WRITES NO TABLE IT READS: what Windows restored is bytes, and a body that compares it with another table is given bytes, one the call that restored it is known to have written alone.
 func TestAFunctionWritesNoTableItReads(t *testing.T) {

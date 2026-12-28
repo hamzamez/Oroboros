@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -20,6 +21,9 @@ func TestEverySearchDrawsFromPlantedSeed(t *testing.T) {
 	root := filepath.Join("..", "..")
 	n := 0
 	err := filepath.WalkDir(root, func(p string, e fs.DirEntry, err error) error {
+		if errors.Is(err, fs.ErrNotExist) && p != root {
+			return nil // another test's folder, ended while this one walks
+		}
 		if err != nil {
 			return err
 		}

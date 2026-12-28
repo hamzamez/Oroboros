@@ -7,6 +7,7 @@ import (
 	"math/bits"
 	"sort"
 	"strconv"
+	"time"
 )
 
 // THE QUICK DECISION: the simplex method with bounds that are asserted and retracted (Dutertre and de Moura 2006), under DPLL's search,
@@ -451,9 +452,34 @@ type Context struct {
 	ints  int
 	local []int32 // where a form is in the decision in hand
 	used  []int
-	most  int    // how many choices a search may make, 0 for no bound (Within)
-	want  bool   // the values a search ends with are asked for (lazy.go),
-	found *model // and are these
+	most  int                   // how many choices a search may make, 0 for no bound (Within)
+	want  bool                  // the values a search ends with are asked for (lazy.go),
+	found *model                // and are these
+	known func() (Result, bool) // where a question that has gone long may have been answered before (Remembering),
+	since time.Time             // and when it began
+}
+
+// Remembering is Quick, and once the question has taken long it asks known, one time, whether it has an answer already: that is the answer then, and the search ends. A short question asks nobody, a look costing more than its search.
+// An answer is a function of the question and of this package's text (code.go), so what is known changes how long it takes and nothing else.
+func (c *Context) Remembering(fs []*Formula, long time.Duration, known func() (Result, bool)) Result {
+	c.known, c.since = known, time.Now().Add(long)
+	defer func() { c.known = nil }()
+	return c.Quick(fs)
+}
+
+// errKnown ends a search whose answer is known.
+type errKnown struct{ r Result }
+
+// look asks for the answer where the question has gone long.
+func (c *Context) look() {
+	if c.known == nil || time.Now().Before(c.since) {
+		return
+	}
+	known := c.known
+	c.known = nil // once
+	if r, ok := known(); ok {
+		panic(errKnown{r})
+	}
 }
 
 // MemoBound is how many formulas a context's conversion memo holds before it starts afresh; 0 holds every one, as before.
@@ -938,6 +964,7 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 		}
 	}
 	ors = work // the last round's disjunctions
+	q.look()
 	if ok, why := q.check(); !ok {
 		return true, why
 	}
@@ -1205,6 +1232,10 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 		}
 		c.used = c.used[:0]
 		if e := recover(); e != nil {
+			if k, ok := e.(errKnown); ok {
+				r, cut = k.r, false // whole, and not to be asked again without a limit
+				return
+			}
 			if e != errOverflow && e != errBudget {
 				panic(e)
 			}
@@ -1221,6 +1252,7 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	for _, f := range fs {
 		g := c.conv(f, false)
 		q.place(g)
+		c.look()
 		all = append(all, due{f: g})
 	}
 	q.props, q.pdep, q.said = make([]int8, len(c.ps)), make([]uint64, len(c.ps)), make([]int32, len(c.ps))

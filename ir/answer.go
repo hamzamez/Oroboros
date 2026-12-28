@@ -34,21 +34,24 @@ var PlantAnswerKeyNoFacts bool
 // PlantAnswerOfTheCompiler keys it by the whole compiler as well, as before (TestAnAnswerIsOfTheProcedures); PlantAnswerOfAnyCode by no text of the procedures, so that what an older one answered is read (the same).
 var PlantAnswerOfTheCompiler, PlantAnswerOfAnyCode bool
 
-// refuted says the facts have no model, by a search of few choices and then of what a counterexample breaks (lazy.go); last, that no other attempt follows.
-func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
-	ask := func() bool {
-		return x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, last) == presburger.Unsat
-	}
-	if NoCache || cacheDir() == "" {
-		return ask()
-	}
-	trimOne.Do(trimCache)
+// lookWorth is how long a quick question must have gone before it looks for its answer, and quickWorth how long it must have taken for its answer to be stored. A million of them are asked in a run of 240 tests and nineteen in twenty end
+// within a millisecond: a look at each would cost more than the asking (dearquestions-2026-12-28).
+var lookWorth, quickWorth = 2 * time.Millisecond, 5 * time.Millisecond
+
+// PlantAnswerOfAnyKind keys a question without the procedure it was asked of (TestAnAnswerIsOfItsProcedure).
+var PlantAnswerOfAnyKind bool
+
+// answerPath is where the answer of a question to a procedure is, a file of one byte.
+func answerPath(kind string, hyps []*presburger.Formula, last bool) (dir, path string) {
 	code := presburger.Code()
 	if PlantAnswerOfAnyCode {
 		code = "any"
 	}
+	if PlantAnswerOfAnyKind {
+		kind = "answer"
+	}
 	h := sha256.New()
-	fmt.Fprintf(h, "answer\x00%s\x00%s\x00%d %d %v %d %d %v %d\x00", code, core.ActivePlantsOf("presburger"), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
+	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%d %d %v %d %d %v %d\x00", kind, code, core.ActivePlantsOf("presburger"), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
 	if PlantAnswerOfTheCompiler {
 		h.Write([]byte(exeHash()))
 	}
@@ -59,13 +62,39 @@ func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 			h.Write(b)
 		}
 	}
-	dir, key := filepath.Join(cacheDir(), "answers-"+code[:min(16, len(code))]), hex.EncodeToString(h.Sum(nil))
-	p := filepath.Join(dir, key[:2], key)
-	if b, err := os.ReadFile(p); err == nil && len(b) == 1 {
-		AnswerStats.Hits.Inc()
-		now := time.Now()
-		_ = os.Chtimes(dir, now, now) // the trim keeps what was read last
-		return b[0] == '1'
+	key := hex.EncodeToString(h.Sum(nil))
+	dir = filepath.Join(cacheDir(), "answers-"+code[:min(16, len(code))])
+	return dir, filepath.Join(dir, key[:2], key)
+}
+
+// answered is the byte stored at a path.
+func answered(dir, path string) (byte, bool) {
+	b, err := os.ReadFile(path)
+	if err != nil || len(b) != 1 {
+		return 0, false
+	}
+	AnswerStats.Hits.Inc()
+	now := time.Now()
+	_ = os.Chtimes(dir, now, now) // the trim keeps what was read last
+	return b[0], true
+}
+
+// refuted says the facts have no model, by a search of few choices and then of what a counterexample breaks (lazy.go); last, that no other attempt follows.
+func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
+	return x.stored("answer", hyps, last, func() bool {
+		return x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, last) == presburger.Unsat
+	})
+}
+
+// stored is the answer of a question that is long mostly, looked for before it is asked.
+func (x *prover) stored(kind string, hyps []*presburger.Formula, last bool, ask func() bool) bool {
+	if NoCache || cacheDir() == "" {
+		return ask()
+	}
+	trimOne.Do(trimCache)
+	dir, path := answerPath(kind, hyps, last)
+	if b, ok := answered(dir, path); ok {
+		return b == '1'
 	}
 	from := time.Now()
 	yes := ask()
@@ -74,8 +103,31 @@ func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 		if yes {
 			b[0] = '1'
 		}
-		writeEntry(p, b)
+		writeEntry(path, b)
 		AnswerStats.Stores.Inc()
 	}
 	return yes
+}
+
+// quickly is the quick procedure's answer, which looks for itself once the question has gone long, and is stored where it took long.
+func (x *prover) quickly(hyps []*presburger.Formula) presburger.Result {
+	if NoCache || cacheDir() == "" {
+		return x.ctx.Quick(hyps)
+	}
+	var path string
+	known := false
+	from := time.Now()
+	r := x.ctx.Remembering(hyps, lookWorth, func() (presburger.Result, bool) {
+		trimOne.Do(trimCache)
+		var dir string
+		dir, path = answerPath("quick", hyps, false)
+		b, ok := answered(dir, path)
+		known = ok && b >= '0' && b <= '2'
+		return presburger.Result(b - '0'), known
+	})
+	if path != "" && !known && time.Since(from) >= quickWorth {
+		writeEntry(path, []byte{'0' + byte(r)})
+		AnswerStats.Stores.Inc()
+	}
+	return r
 }

@@ -107,3 +107,57 @@ func TestAnAnswerIsOfTheProcedures(t *testing.T) {
 		t.Error("PlantAnswerOfAnyCode: not read, so this test cannot see it")
 	}
 }
+
+// A QUICK QUESTION THAT HAS GONE LONG LOOKS FOR ITS ANSWER, whichever of the three it is, and gets the one a search gives. And an answer is of the procedure it was asked of: to the long search a question is refuted or not, and to the quick one
+// it may have a model too, so what is stored of the one is not said by the other.
+func TestAnAnswerIsOfItsProcedure(t *testing.T) {
+	t.Setenv("ORO_CACHE_DIR", t.TempDir())
+	defer func(d bool, a, l, q time.Duration) { NoCache, answerWorth, lookWorth, quickWorth = d, a, l, q }(NoCache, answerWorth, lookWorth, quickWorth)
+	NoCache, answerWorth, lookWorth, quickWorth = false, 0, 0, 0
+	x, y := presburger.Var("x"), presburger.Var("y")
+	for what, c := range map[string]struct {
+		fs   []*presburger.Formula
+		want presburger.Result
+	}{
+		"none": {[]*presburger.Formula{presburger.Ge(x), presburger.Ge(presburger.Const(-1).Add(x, -1))}, presburger.Unsat},
+		"one":  {[]*presburger.Formula{presburger.Ge(x), presburger.Ge(presburger.Const(5).Add(x, -1))}, presburger.Sat},
+		"a ∀":  {[]*presburger.Formula{presburger.Ge(x), presburger.Forall("y", presburger.Ge(y.Add(x, -1)))}, presburger.Unknown},
+	} {
+		ask := func(stored bool) (presburger.Result, int) {
+			NoCache = !stored
+			h := AnswerStats.Hits.Get()
+			r := (&prover{ctx: presburger.NewContext()}).quickly(c.fs)
+			return r, AnswerStats.Hits.Get() - h
+		}
+		if r, _ := ask(false); r != c.want {
+			t.Fatalf("%s: %v with no store, want %v", what, r, c.want)
+		}
+		if r, h := ask(true); r != c.want || h != 0 {
+			t.Errorf("%s: %v, %d read, the first time", what, r, h)
+		}
+		if r, h := ask(true); r != c.want || h != 1 {
+			t.Errorf("%s: %v, %d read, asked again; want %v of the store", what, r, h, c.want)
+		}
+	}
+	// one question to both: what the long search says of it is not the quick one's
+	fs := []*presburger.Formula{presburger.Ge(x), presburger.Ge(presburger.Const(7).Add(x, -1))}
+	both := func() presburger.Result {
+		t.Setenv("ORO_CACHE_DIR", t.TempDir())
+		NoCache = false
+		p := &prover{ctx: presburger.NewContext()}
+		p.refuted(fs, false)
+		return p.quickly(fs)
+	}
+	if r := both(); r != presburger.Sat {
+		t.Errorf("after another procedure's answer the quick one says %v", r)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantAnswerOfAnyKind = true
+	r := both()
+	PlantAnswerOfAnyKind = false
+	if r == presburger.Sat {
+		t.Error("PlantAnswerOfAnyKind: the quick procedure answers for itself, so this test cannot see it")
+	}
+}

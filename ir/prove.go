@@ -3301,7 +3301,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if k == 2 && q.lawed && len(hyps) > mostFacts && x.sidesLost < sidesTried {
 			x.sidesLost++
 			if few := gathered(true).known.All(); len(few)*2 < len(hyps) {
-				if x.lastHyps = few; x.ctx.Quick(few) == presburger.Unsat {
+				if x.lastHyps = few; x.quickly(few) == presburger.Unsat {
 					x.sidesLost = 0
 					LawProofs.Inc()
 					return k/2 + 1
@@ -3333,7 +3333,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if many || again && PlantModelForgotten {
 			quick = presburger.Unknown
 		} else if !again {
-			quick = x.ctx.Quick(hyps)
+			quick = x.quickly(hyps)
 		}
 		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
 		// would find one. A false claim's every round asked it, where the products' envelopes made it the cost of the refusal. PlantModelUnbelieved.
@@ -3353,7 +3353,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 			}
 			return k/2 + 1
 		}
-		if !many && x.final && k >= 2 && len(hyps) > 40 && !PlantNoLazy && x.ctx.Lazily(hyps, true) == presburger.Unsat {
+		if !many && x.final && k >= 2 && len(hyps) > 40 && !PlantNoLazy && x.stored("lazily", hyps, true, func() bool { return x.ctx.Lazily(hyps, true) == presburger.Unsat }) {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick || x.asked {
@@ -3437,7 +3437,7 @@ func (x *prover) curved(hyps []*presburger.Formula) bool {
 		if !cut {
 			return false
 		}
-		if x.ctx.Quick(hyps) == presburger.Unsat {
+		if x.quickly(hyps) == presburger.Unsat {
 			return true
 		}
 	}

@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"fmt"
 	"math/big"
 	"math/rand"
 	"slices"
@@ -26,13 +27,15 @@ var PlantClaimsUnrun bool
 // PlantUnsaidBelieved takes a promise the run cannot check as kept (TestARunSaysNothingOfWhatItCannotCheck).
 var PlantUnsaidBelieved bool
 
+// PlantSymbolsMadeUp answers a function in a claim with a value made up, as a run of the judge's own does (the same test).
+var PlantSymbolsMadeUp bool
+
 const (
-	falseSteps  = 60000 // the statements of all the runs of a function
-	falseRuns   = 4000
-	falseLonger = 20                     // times that in a search that goes on: a day that is wrong one year in 400 is met then
-	falseAfter  = 300 * time.Millisecond // of a search, after which it goes on
-	falseWide   = 1024                   // the values a ∀ is asked at
-	falseIdle   = 60                     // after so many runs that ask nothing, nothing is asked
+	falseSteps = 300000 // the statements of all the runs of a function's claims: a day that is wrong one year in 400 is met then
+	falseSlice = 6000   // and of those made at once
+	falseShare = 5      // what a proof takes for each part that the runs take beside it
+	falseWide  = 1024   // the values a ∀ is asked at
+	falseIdle  = 60     // after so many runs that ask nothing, nothing is asked
 )
 
 // ranFalse is where a claim is false: the values, and which part of it, -1 where it has none.
@@ -41,68 +44,133 @@ type ranFalse struct {
 	part int
 }
 
-// runs are the runs of a function's claims, a short one and a longer, each made once and when it is time: the short one where a claim does not follow from what is known at its point, before anything is sought, and the longer before the search of all
-// there is. AND A PROOF THAT GOES ON asks for them on its way, once it has cost about as much, a single question of arithmetic too: what is false then ends it.
+// runs are the runs of a function's claims, made a slice at a time: one before anything is sought, and the others WHILE A PROOF GOES ON, a fifth of its time, within a single question of arithmetic too. What is false then ends it. So who is right pays
+// little for them; and all are made before a claim is refused.
 //
-// WHEN THEY ARE ASKED IS THE CLOCK'S, AND NOTHING ELSE IS: a run is drawn from the function alone, and is asked of every claim that a proof is owed, whatever has been proven by then, since a claim proven is false in none. So the refusal and its values
-// are the same whenever that is.
+// WHEN A SLICE IS MADE IS THE CLOCK'S, AND NOTHING ELSE IS: the runs are drawn from the function alone, one after another, and asked of every claim that a proof is owed, whatever has been proven by then, since a claim proven is false in none. So the
+// refusal and its values are the same whenever they are made.
 type runs struct {
-	x           *prover
-	claims      []*Stmt
-	short, long map[*Claim]ranFalse
-	asked       int       // 0 of neither, 1 of the short one, 2 of both
-	at          time.Time // from when a proof that goes on asks for them
-	one         bool      // one that is false refuses the program, whatever the others are
-	now         *Claim    // what is being proven
+	x     *prover
+	left  map[*Claim]bool // the claims not found false
+	no    map[*Claim]ranFalse
+	near  []*big.Int
+	laws  map[string]bool // whether a closed law is proven
+	seed  uint64          // of the last run
+	steps int             // what the runs may still take
+	idle  int             // how many said nothing of any claim since one did
+	one   bool            // one that is false refuses the program, whatever the others are
+	now   *Claim          // what is being proven
+	began time.Time
+	spent time.Duration // by the runs, since then
+	busy  bool
 }
 
 func newRuns(x *prover) *runs {
-	u := &runs{x: x, at: time.Now().Add(falseAfter), one: x.f.Every == nil && !x.f.Unsaid}
+	u := &runs{x: x, left: map[*Claim]bool{}, no: map[*Claim]ranFalse{}, near: []*big.Int{big.NewInt(3)}, laws: map[string]bool{}, steps: falseSteps, one: x.f.Every == nil && !x.f.Unsaid, began: time.Now()}
 	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !s.Claim.Unsought && s.Claim.Memory == 0 {
-				u.claims = append(u.claims, s)
+				u.left[s.Claim] = true
 			}
 		}
 	})
-	if len(u.claims) == 0 || PlantClaimsUnrun {
+	if len(u.left) == 0 || PlantClaimsUnrun {
 		return nil
 	}
-	x.ctx.Long = u.look
+	constantsOf(x.f.Body, func(n int64) {
+		if len(u.near) < 64 {
+			u.near = append(u.near, big.NewInt(n))
+		}
+	})
 	return u
 }
 
-// found are the claims a run is false at: of the short one, and where it finds none, of the longer. One that refuses the program ends its proof.
-func (u *runs) found(longer bool) map[*Claim]ranFalse {
-	if u.asked == 0 {
-		u.asked = 1
-		u.short = u.x.foundFalse(u.claims, 1)
-	}
-	if longer && u.asked == 1 && len(u.short) == 0 {
-		u.long = u.x.foundFalse(u.claims, falseLonger)
-	}
-	if longer {
-		u.asked = 2
-	}
-	no := u.short
-	if len(no) == 0 {
-		no = u.long
-	}
-	if u.x.Stats.no = no; len(no) > 0 && u.one {
-		panic(ranOut{})
-	}
-	return no
+// done is whether no run is left to make.
+func (u *runs) done() bool {
+	return u.steps <= 0 || len(u.left) == 0 || u.idle >= falseIdle || len(u.no) > 0 && (u.one || len(u.x.f.Params) == 0)
 }
 
-// look asks for them where the proof has gone on, and ends that of a claim that is false.
-func (u *runs) look() {
-	if u == nil || u.asked == 2 || time.Now().Before(u.at) {
-		return
+// slice makes the runs that come next, of so many statements in all.
+func (u *runs) slice(steps int) {
+	from := time.Now()
+	u.busy = true
+	for steps > 0 && !u.done() {
+		u.seed++
+		r := newRun(u.x.tg, u.x.f, u.seed, u.near)
+		r.asks, r.law, r.left = u.left, u.law, hostSteps
+		if len(u.x.f.Params) == 0 { // it has little to draw, and is one run mostly: each goes twice as far as the last
+			r.left <<= min(u.seed-1, 5)
+		}
+		was := r.left
+		runSaid(r)
+		took := was - max(r.left, 0) + 20
+		steps, u.steps = steps-took, u.steps-took
+		if u.idle++; r.decided > 0 {
+			u.idle = 0
+		}
+		if r.no != nil {
+			u.no[r.no.Claim] = ranFalse{u.x.valuesOf(r, r.no), r.part}
+			delete(u.left, r.no.Claim)
+		}
 	}
-	u.at = time.Now().Add(time.Hour) // once, and not from within
-	if _, ran := u.found(true)[u.now]; ran {
+	u.busy = false
+	u.spent += time.Since(from)
+}
+
+func (u *runs) law(p *Prop) bool {
+	key := p.Show(func(int) string { return "?" })
+	is, asked := u.laws[key]
+	if !asked {
+		is = lawHolds(u.x.tg, p)
+		u.laws[key] = is
+	}
+	return is
+}
+
+// found are the claims a run is false at, after a slice of so many statements more. One that refuses the program ends its proof.
+func (u *runs) found(steps int) map[*Claim]ranFalse {
+	u.slice(steps)
+	if u.x.Stats.no = u.no; len(u.no) > 0 && u.one {
 		panic(ranOut{})
 	}
+	return u.no
+}
+
+// look makes a slice where the proof has gone on for long enough, and ends that of a claim that is false.
+func (u *runs) look() {
+	if u == nil || u.busy || u.done() || time.Since(u.began) < falseShare*u.spent+10*time.Millisecond {
+		return
+	}
+	if _, ran := u.found(falseSlice)[u.now]; ran {
+		panic(ranOut{})
+	}
+}
+
+// falseJudged asks, where the second judge is asked of (hostrun.go), that no run is false at a claim that is proven: the one or the other is wrong then, and a right program would be refused where the clock had the run come first.
+func falseJudged(tg *emit.Target, f *Func) error {
+	if !HostsOn || len(f.spared) > 0 {
+		return nil
+	}
+	_, open := proveWith(tg, f, nil, false, nil)
+	x := newProver(tg, f)
+	u := newRuns(x)
+	if u == nil {
+		return nil
+	}
+	for _, s := range open {
+		delete(u.left, s.Claim)
+	}
+	u.slice(falseSteps)
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if no, ran := u.no[s.Claim]; ran && s.Op == ORequire && err == nil {
+				err = &Judged{fmt.Errorf("%s: %s is proven, and a run is false at %s", f.at(s), s.Claim.P.Show(func(i int) string { return fmt.Sprintf("%%%d", s.Args[i]) }), no.at)}
+			}
+		}
+	})
+	return hostsFound(f.Name, "false", int(u.seed), err)
 }
 
 // falseFirst are the claims of a proof that was ended: those a run is false at, and then every other, which nothing is said of.
@@ -117,10 +185,7 @@ func (u *runs) falseFirst() []*Stmt {
 					continue
 				}
 				u.x.claimAt[s] = step{r, i}
-				if no, ran := u.x.Stats.no[s.Claim]; ran == first {
-					if ran {
-						s.Claim.Known, s.Claim.Instance = "", no.at
-					}
+				if _, ran := u.x.Stats.no[s.Claim]; ran == first {
 					out = append(out, s)
 				}
 			}
@@ -143,56 +208,17 @@ func (x *prover) proveRun(r *Region, at int, s *Stmt) (how int) {
 	return how
 }
 
-// foundFalse are the claims of asks that a run of f is false at, longer the times the usual work it may take.
-func (x *prover) foundFalse(asks []*Stmt, longer int) map[*Claim]ranFalse {
-	if PlantClaimsUnrun || len(asks) == 0 {
-		return nil
-	}
-	left := map[*Claim]bool{}
-	for _, s := range asks {
-		if s.Claim.Memory == 0 && !s.Claim.Asked {
-			left[s.Claim] = true
-		}
-	}
-	near := []*big.Int{big.NewInt(3)}
-	constantsOf(x.f.Body, func(n int64) {
-		if len(near) < 64 {
-			near = append(near, big.NewInt(n))
-		}
-	})
-	out := map[*Claim]ranFalse{}
-	laws := map[string]bool{}
-	law := func(p *Prop) bool {
-		key := p.Show(func(int) string { return "?" })
-		is, asked := laws[key]
-		if !asked {
-			is = lawHolds(x.tg, p)
-			laws[key] = is
-		}
-		return is
-	}
-	steps, idle := falseSteps*longer, 0
-	for seed := uint64(longer); seed <= uint64(falseRuns*longer) && steps > 0 && len(left) > 0 && idle < falseIdle; seed++ {
-		r := newRun(x.tg, x.f, seed, near)
-		r.asks, r.left, r.law = left, min(hostSteps, steps), law
-		if len(x.f.Params) == 0 {
-			r.left = steps // it has little to draw, and is one run
-		}
-		was := r.left
-		runSaid(r)
-		steps -= was - max(r.left, 0) + 20
-		if idle++; r.decided > 0 {
-			idle = 0
-		}
-		if r.no != nil {
-			out[r.no.Claim] = ranFalse{x.valuesOf(r, r.no), r.part}
-			delete(left, r.no.Claim)
-			if len(x.f.Params) == 0 {
-				break
-			}
-		}
-	}
-	return out
+// quickSource is a source of numbers that is one word (Steele, Lea and Flood 2014, SplitMix).
+type quickSource struct{ at uint64 }
+
+func (s *quickSource) Seed(n int64) { s.at = uint64(n) }
+func (s *quickSource) Int63() int64 { return int64(s.Uint64() >> 1) }
+func (s *quickSource) Uint64() uint64 {
+	s.at += 0x9e3779b97f4a7c15
+	z := s.at
+	z = (z ^ z>>30) * 0xbf58476d1ce4e5b9
+	z = (z ^ z>>27) * 0x94d049bb133111eb
+	return z ^ z>>31
 }
 
 // ranOut is the panic of a search for the proof of what a run is false at.
@@ -441,6 +467,13 @@ func lawHolds(tg *emit.Target, p *Prop) (yes bool) {
 
 // known is an application of a function the run can compute: one of the logic, by its definition, or one that is given. is is false where it is neither.
 func (q *hostAsk) known(e *Expr, at *hostBound) (x hval, ok, is bool) {
+	if e.Spec == nil && len(e.Args) == 2 && bitwise(e.X) && !PlantSymbolsMadeUp {
+		a, b := q.number(e.Args[0], at), q.number(e.Args[1], at)
+		if a == nil || b == nil {
+			return x, false, true
+		}
+		return hval{i: map[Op]func(z, x, y *big.Int) *big.Int{OAnd: (*big.Int).And, OOr: (*big.Int).Or, OXor: (*big.Int).Xor}[LanguageOp[e.X]](new(big.Int), a, b)}, true, true
+	}
 	spec := e.Spec
 	for _, s := range q.r.specs { // in its own body it stands by its name
 		if spec == nil && s.Name == e.X {

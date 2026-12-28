@@ -3741,7 +3741,9 @@ func proveRunning(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int, r
 		return &x.Stats, all
 	}
 	if refuses {
-		x.runs = newRuns(x)
+		if x.runs = newRuns(x); x.runs != nil {
+			x.ctx.Long = x.runs.look
+		}
 		if out := x.ranOut(func() { x.provenClaims(f, only) }); !out {
 			x.runs, x.ctx.Long = nil, nil
 			return &x.Stats, x.openClaims
@@ -3786,10 +3788,10 @@ func (x *prover) provenClaims(f *Func, only *Stmt) {
 			sought = append(sought, s)
 		}
 	}
-	closed := map[*Stmt]bool{}     // questions whose answer is no
-	falseAt := func(longer bool) { // what a run is false at is sought no more
+	closed := map[*Stmt]bool{}   // questions whose answer is no
+	falseAt := func(steps int) { // what a run is false at is sought no more
 		if len(sought) > 0 && x.runs != nil {
-			no := x.runs.found(longer)
+			no := x.runs.found(steps)
 			sought = slices.DeleteFunc(sought, func(s *Stmt) bool {
 				_, ran := no[s.Claim]
 				closed[s] = closed[s] || ran
@@ -3797,7 +3799,7 @@ func (x *prover) provenClaims(f *Func, only *Stmt) {
 			})
 		}
 	}
-	falseAt(false)
+	falseAt(falseSlice)
 	if len(sought) > 0 {
 		Searches.Inc()
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
@@ -3873,7 +3875,7 @@ func (x *prover) provenClaims(f *Func, only *Stmt) {
 			}
 			x.restLoops = nil
 		}
-		falseAt(true)
+		falseAt(0)
 		if len(sought) > 0 {
 			SearchesWide.Inc()
 			x.search(sought)
@@ -3916,6 +3918,9 @@ func (x *prover) provenClaims(f *Func, only *Stmt) {
 	}
 	if len(open) > 0 {
 		x.Stats.of = x
+		if x.runs != nil { // all that are left, before anything is refused
+			x.runs.found(falseSteps)
+		}
 	}
 }
 
@@ -4365,6 +4370,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		return err
 	}
 	takeCopies(tg, f)
+	if err := falseJudged(tg, f); err != nil {
+		return err
+	}
 	st, open := proveRunning(tg, f, nil, false, nil, !checked)
 	proved(st)
 	for _, s := range open {
@@ -4433,6 +4441,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				}}
 			}
 			if no, ran := st.no[c]; ran {
+				whole, wholeAt = "", no.at
 				// said as below, of the part that the run is false at, and nothing is sought again. False of every run, by what is known at its point alone, is said false
 				p, part := c.P, ""
 				if p.K == PAnd && no.part >= 0 && len(c.Parts) == len(p.Subs) && !PlantConjunctUnnamed {

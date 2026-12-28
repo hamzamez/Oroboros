@@ -361,6 +361,9 @@ func (r *hostRun) stop(s *Stmt, format string, args ...any) {
 func (r *hostRun) rnd(key string, try int) *rand.Rand {
 	h := fnv.New64a()
 	fmt.Fprintf(h, "%d %s %d", r.seed, key, try)
+	if r.asks != nil { // thousands of runs, and a source of the library's own is 600 words to begin
+		return rand.New(&quickSource{h.Sum64()})
+	}
 	return rand.New(rand.NewSource(int64(h.Sum64())))
 }
 
@@ -1435,7 +1438,25 @@ type hostBound struct {
 	is   *hval // where it is a parameter of a function of the logic, and may be a table
 }
 
-// settle gives what is open the value an equation says.
+// PlantSettledOutside gives it whatever the equation says, in its set or not: of `n == d * q + r` a natural number was a negative one (TestARunSaysNothingOfWhatItCannotCheck).
+var PlantSettledOutside bool
+
+// within is whether n is in the set a value of type ty is drawn from.
+func (r *hostRun) within(ty string, n *big.Int) bool {
+	ty = r.tg.UnfoldType("", ty)
+	lo, hi, _ := core.RangeEnds(ty)
+	if ty == core.U64Type {
+		lo, hi = new(big.Int), new(big.Int).SetUint64(math.MaxUint64)
+	}
+	return PlantSettledOutside || (lo == nil || n.Cmp(lo) >= 0) && (hi == nil || n.Cmp(hi) <= 0)
+}
+
+func (r *hostRun) answers(prim string) string {
+	p, _ := r.tg.Prims.Get(prim)
+	return p.Result
+}
+
+// settle gives what is open the value an equation says, where that is in its set.
 func (q *hostAsk) settle(p *Prop) {
 	switch {
 	case p == nil:
@@ -1446,7 +1467,7 @@ func (q *hostAsk) settle(p *Prop) {
 	case p.K == PCmp && p.Rel == "eq":
 		for _, e := range [2][2]*Expr{{p.L, p.R}, {p.R, p.L}} {
 			if e[0].K == EArg && q.r.open[q.s.Args[e[0].I]] {
-				if y, ok := q.expr(e[1], nil); ok && y.i != nil {
+				if y, ok := q.expr(e[1], nil); ok && y.i != nil && q.r.within(q.r.f.Types[q.s.Args[e[0].I]], y.i) {
 					v := q.s.Args[e[0].I]
 					q.r.env[v] = hval{i: y.i, key: q.r.env[v].key}
 					delete(q.r.open, v)
@@ -1462,7 +1483,7 @@ func (q *hostAsk) settle(p *Prop) {
 			if e[0].K == ESym && e[0].Spec == nil {
 				if key, ok := q.symbol(e[0], nil); ok {
 					if _, is := q.r.said[key]; !is {
-						if y, ok := q.expr(e[1], nil); ok {
+						if y, ok := q.expr(e[1], nil); ok && (y.i == nil || q.r.within(q.r.answers(e[0].X), y.i)) {
 							q.r.says(key, y)
 							return
 						}
@@ -1578,6 +1599,9 @@ func (q *hostAsk) expr(e *Expr, at *hostBound) (hval, bool) {
 			return hval{}, false
 		}
 		x, ok := q.r.said[key]
+		if !ok && q.r.asks != nil && !PlantSymbolsMadeUp { // what the run has not asked of it nobody knows here, and the prover may
+			return hval{}, false
+		}
 		if !ok {
 			x = q.r.make(p.Result, key, nil, q.r.rnd(key, q.try))
 			q.r.says(key, x)

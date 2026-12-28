@@ -71,16 +71,16 @@ func GenMain() {
 			}
 			v182 := (100 + (((int(v33[(v109 + v158)]) * 7919) + 13) % 4900))
 			var v187 int
-			if (v182 < v161) {
-				v187 = v182
-			} else {
+			if (v161 <= v182) {
 				v187 = v161
+			} else {
+				v187 = v182
 			}
 			var v193 int
-			if (v182 > v162) {
-				v193 = v182
-			} else {
+			if (v162 >= v182) {
 				v193 = v162
+			} else {
+				v193 = v182
 			}
 			v160, v161, v162 = (v160 + v182), v187, v193
 			continue

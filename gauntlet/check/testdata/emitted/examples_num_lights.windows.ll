@@ -1700,7 +1700,7 @@ entry:
   br label %.join802
 .join802:
   %v1114 = load i64, ptr %.s807
-  %.agg812 = call { i64, ptr } @"next/residue.factors~8396963d7c"(i64 %v1114)
+  %.agg812 = call { i64, ptr } @"next/residue.factors~64d6cfdf99"(i64 %v1114)
   %v1131 = extractvalue { i64, ptr } %.agg812, 0
   %v1132 = extractvalue { i64, ptr } %.agg812, 1
   store i64 1, ptr %.s816
@@ -53411,7 +53411,7 @@ entry:
   ret i64 %v4
 }
 
-define internal { i64, ptr } @"next/residue.factors~8396963d7c"(i64 %v0) #0 {
+define internal { i64, ptr } @"next/residue.factors~64d6cfdf99"(i64 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca i64

@@ -412,21 +412,20 @@ func GenSchedPlan(v0 []byte) string {
 							v427 := int(v419[v418])
 							v432 := int(v419[((v418 - 1) >> 1)])
 							v435 := (int(v81[v427]) - int(v81[v432]))
-							v438 := (int(v80[v427]) - int(v80[v432]))
-							v439 := (v427 - v432)
-							var v442 int
+							var v438 int
 							if (v435 == 0) {
-								var v446 int
-								if (v438 == 0) {
-									v446 = v439
+								v442 := (int(v80[v427]) - int(v80[v432]))
+								var v445 int
+								if (v442 == 0) {
+									v445 = (v427 - v432)
 								} else {
-									v446 = v438
+									v445 = v442
 								}
-								v442 = v446
+								v438 = v445
 							} else {
-								v442 = v435
+								v438 = v435
 							}
-							v425 = (v442 < 0)
+							v425 = (v438 < 0)
 						} else {
 							v425 = false
 						}
@@ -511,21 +510,20 @@ func GenSchedPlan(v0 []byte) string {
 							v619 := int(v611[v610])
 							v624 := int(v611[((v610 - 1) >> 1)])
 							v627 := (int(v81[v619]) - int(v81[v624]))
-							v630 := (int(v80[v619]) - int(v80[v624]))
-							v631 := (v619 - v624)
-							var v634 int
+							var v630 int
 							if (v627 == 0) {
-								var v638 int
-								if (v630 == 0) {
-									v638 = v631
+								v634 := (int(v80[v619]) - int(v80[v624]))
+								var v637 int
+								if (v634 == 0) {
+									v637 = (v619 - v624)
 								} else {
-									v638 = v630
+									v637 = v634
 								}
-								v634 = v638
+								v630 = v637
 							} else {
-								v634 = v627
+								v630 = v627
 							}
-							v617 = (v634 < 0)
+							v617 = (v630 < 0)
 						} else {
 							v617 = false
 						}
@@ -566,21 +564,20 @@ func GenSchedPlan(v0 []byte) string {
 							v720 := int(v697[(v711 + 1)])
 							v721 := int(v697[v711])
 							v724 := (int(v81[v720]) - int(v81[v721]))
-							v727 := (int(v80[v720]) - int(v80[v721]))
-							v728 := (v720 - v721)
-							var v731 int
+							var v727 int
 							if (v724 == 0) {
-								var v735 int
-								if (v727 == 0) {
-									v735 = v728
+								v731 := (int(v80[v720]) - int(v80[v721]))
+								var v734 int
+								if (v731 == 0) {
+									v734 = (v720 - v721)
 								} else {
-									v735 = v727
+									v734 = v731
 								}
-								v731 = v735
+								v727 = v734
 							} else {
-								v731 = v724
+								v727 = v724
 							}
-							v715 = (v731 < 0)
+							v715 = (v727 < 0)
 						} else {
 							v715 = false
 						}
@@ -593,21 +590,20 @@ func GenSchedPlan(v0 []byte) string {
 						v749 := int(v697[v744])
 						v750 := int(v697[v696])
 						v753 := (int(v81[v749]) - int(v81[v750]))
-						v756 := (int(v80[v749]) - int(v80[v750]))
-						v757 := (v749 - v750)
-						var v760 int
+						var v756 int
 						if (v753 == 0) {
-							var v764 int
-							if (v756 == 0) {
-								v764 = v757
+							v760 := (int(v80[v749]) - int(v80[v750]))
+							var v763 int
+							if (v760 == 0) {
+								v763 = (v749 - v750)
 							} else {
-								v764 = v756
+								v763 = v760
 							}
-							v760 = v764
+							v756 = v763
 						} else {
-							v760 = v753
+							v756 = v753
 						}
-						if (v760 < 0) {
+						if (v756 < 0) {
 							v771 := int(v697[v696])
 							v697[v696] = uint16(int(v697[v744]))
 							v697[v744] = uint16(v771)

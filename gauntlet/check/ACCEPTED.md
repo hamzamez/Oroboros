@@ -17465,3 +17465,82 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `lib/next/files.oro java`
 - emitted text changed — `lib/num/u128.oro windows`
 - emitted text changed — `lib/win/print.oro windows`
+
+## 2026-12-28 — on 771966e69, with uncommitted changes
+
+**Reason:** laws said once and asked by name; orders by their laws; what is proven carried past the exact numbers; three new examples
+
+2840 runs: 1518 emitted, 1322 refused; 30581 of 30583 integer operations bounded, 10152 of 10390 loops proven. compiler pass, differential pass, tooling pass.
+
+70 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- new source — `examples/codec/codefile.oro browser`
+- new source — `examples/codec/codefile.oro go`
+- new source — `examples/codec/codefile.oro java`
+- new source — `examples/codec/codefile.oro windows`
+- new source — `examples/codec/huffman.oro browser`
+- new source — `examples/codec/huffman.oro go`
+- new source — `examples/codec/huffman.oro java`
+- new source — `examples/codec/huffman.oro windows`
+- emitted text changed — `examples/containers/sched.oro browser`
+- compiler output changed — `examples/containers/sched.oro browser`
+- emitted text changed — `examples/containers/sched.oro go`
+- compiler output changed — `examples/containers/sched.oro go`
+- emitted text changed — `examples/containers/sched.oro java`
+- compiler output changed — `examples/containers/sched.oro java`
+- emitted text changed — `examples/containers/sched.oro windows`
+- compiler output changed — `examples/containers/sched.oro windows`
+- emitted text changed — `examples/containers/schedule.oro go`
+- compiler output changed — `examples/containers/schedule.oro go`
+- emitted text changed — `examples/containers/schedule.oro java`
+- compiler output changed — `examples/containers/schedule.oro java`
+- emitted text changed — `examples/containers/schedule.oro windows`
+- compiler output changed — `examples/containers/schedule.oro windows`
+- compiler output changed — `examples/hash/near.oro browser`
+- compiler output changed — `examples/hash/near.oro java`
+- compiler output changed — `examples/hash/near.oro windows`
+- compiler output changed — `examples/lines/byhour.oro browser`
+- emitted text changed — `examples/lines/byhour.oro go`
+- compiler output changed — `examples/lines/byhour.oro java`
+- compiler output changed — `examples/lines/byhour.oro windows`
+- compiler output changed — `examples/lines/occur.oro browser`
+- emitted text changed — `examples/lines/occur.oro go`
+- compiler output changed — `examples/lines/occur.oro java`
+- compiler output changed — `examples/lines/occur.oro windows`
+- compiler output changed — `examples/lines/sums.oro browser`
+- emitted text changed — `examples/lines/sums.oro go`
+- compiler output changed — `examples/lines/sums.oro go`
+- compiler output changed — `examples/lines/sums.oro java`
+- compiler output changed — `examples/lines/sums.oro windows`
+- emitted text changed — `examples/lines/weblog.oro go`
+- compiler output changed — `examples/lines/weblog.oro go`
+- emitted text changed — `examples/num/calc.oro go`
+- compiler output changed — `examples/num/calc.oro go`
+- emitted text changed — `examples/num/calc.oro java`
+- compiler output changed — `examples/num/calc.oro java`
+- emitted text changed — `examples/num/lights.oro windows`
+- compiler output changed — `examples/os/dups.oro browser`
+- emitted text changed — `examples/os/dups.oro go`
+- compiler output changed — `examples/os/dups.oro java`
+- compiler output changed — `examples/os/dups.oro windows`
+- compiler output changed — `examples/page/sorted.oro go`
+- compiler output changed — `examples/page/sorted.oro java`
+- compiler output changed — `examples/page/sorted.oro windows`
+- emitted text renamed (α) — `examples/report/sales.oro browser`
+- compiler output changed — `examples/report/sales.oro browser`
+- emitted text renamed (α) — `examples/report/sales.oro go`
+- compiler output changed — `examples/report/sales.oro go`
+- emitted text renamed (α) — `examples/report/sales.oro java`
+- compiler output changed — `examples/report/sales.oro java`
+- emitted text changed — `examples/report/sales.oro windows`
+- emitted text changed — `examples/report/tills.oro browser`
+- emitted text changed — `examples/report/tills.oro go`
+- emitted text changed — `examples/report/tills.oro java`
+- emitted text changed — `examples/report/tills.oro windows`
+- emitted text changed — `examples/text/expenses.oro windows`
+- emitted text changed — `examples/win/schedule.oro windows`
+- compiler output changed — `examples/win/schedule.oro windows`
+- new source — `examples/win/sheet.oro browser`
+- new source — `examples/win/sheet.oro go`
+- new source — `examples/win/sheet.oro java`
+- new source — `examples/win/sheet.oro windows`

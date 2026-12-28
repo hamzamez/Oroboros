@@ -202,33 +202,7 @@ func GenMain() {
 				var v172 int = v156
 				v173 := v145
 				for {
-					var v179 bool
-					if (v171 < v156) {
-						var v183 bool
-						if (v172 < v164) {
-							v186 := int(v129[v172])
-							v187 := int(v129[v171])
-							var v191 int
-							if (v21[v186] < v21[v187]) {
-								v191 = -1
-							} else {
-								var v200 int
-								if (v21[v186] > v21[v187]) {
-									v200 = 1
-								} else {
-									v200 = 0
-								}
-								v191 = v200
-							}
-							v183 = (v191 < 0)
-						} else {
-							v183 = false
-						}
-						v179 = v183
-					} else {
-						v179 = false
-					}
-					if v179 {
+					if ((v171 < v156) && ((v172 < v164) && (v21[int(v129[v172])] < v21[int(v129[v171])]))) {
 						v173[(v171 + (v172 - v156))] = uint32(int(v129[v172]))
 						v172 = (v172 + 1)
 						continue
@@ -248,130 +222,130 @@ func GenMain() {
 				v144, v145 = v164, v173
 				continue
 			}
-			var v247 int
+			var v230 int
 			if (v128 < (v92 - v128)) {
-				v247 = (2 * v128)
+				v230 = (2 * v128)
 			} else {
-				v247 = v92
+				v230 = v92
 			}
-			v128, v129, v130 = v247, v145, v129
+			v128, v129, v130 = v230, v145, v129
 			continue
 		}
-		v256 := make([]string, 100000)
+		v239 := make([]string, 100000)
+		var v242 int = 0
+		v243 := v239
+		for ; ; v242 = (v242 + 1) {
+			if (v242 >= 100000) {
+				break
+			}
+			v251 := v0[1]
+			v243[v242] = v251
+			continue
+		}
+		v254 := make([]byte, 100000)
 		var v259 int = 0
-		v260 := v256
-		for ; ; v259 = (v259 + 1) {
-			if (v259 >= 100000) {
-				break
-			}
-			v268 := v0[1]
-			v260[v259] = v268
-			continue
-		}
-		v271 := make([]byte, 100000)
-		var v276 int = 0
-		v277 := v260
-		v278 := v271
+		v260 := v243
+		v261 := v254
 		for {
-			if (v276 >= v92) {
+			if (v259 >= v92) {
 				break
 			}
-			var v287 int = (v276 + 1)
-			for ; ; v287 = (v287 + 1) {
-				if ((v287 < v92) && (v21[int(v129[v287])] == v21[int(v129[v276])])) {
+			var v270 int = (v259 + 1)
+			for ; ; v270 = (v270 + 1) {
+				if ((v270 < v92) && (v21[int(v129[v270])] == v21[int(v129[v259])])) {
 					continue
 				}
 				break
 			}
-			if ((v287 - v276) >= 2) {
-				var v309 int = v276
-				v310 := v277
-				for ; ; v309 = (v309 + 1) {
-					if (v309 >= v287) {
+			if ((v270 - v259) >= 2) {
+				var v292 int = v259
+				v293 := v260
+				for ; ; v292 = (v292 + 1) {
+					if (v292 >= v270) {
 						break
 					}
-					v318 := v10[int(v129[v309])]
-					v319, v320 := os.Open(v318)
-					var v322 string
-					if (v320 == nil) {
-						v325 := (sha256.New())
-						_, v327 := io.Copy(v325, v319)
-						v319.Close()
-						var v330 string
-						if (v327 == nil) {
-							v333 := make([]byte, 0)
-							v334 := (v325.Sum(v333))
-							v335 := (hex.EncodeToString(v334))
-							v330 = v335
+					v301 := v10[int(v129[v292])]
+					v302, v303 := os.Open(v301)
+					var v305 string
+					if (v303 == nil) {
+						v308 := (sha256.New())
+						_, v310 := io.Copy(v308, v302)
+						v302.Close()
+						var v313 string
+						if (v310 == nil) {
+							v316 := make([]byte, 0)
+							v317 := (v308.Sum(v316))
+							v318 := (hex.EncodeToString(v317))
+							v313 = v318
 						} else {
-							v337 := (os.Stderr)
-							fmt.Fprintln(v337, (("dups: " + (oroGentext(v318))) + ": read failed"))
-							v346 := []byte{}
-							v330 = (hex.EncodeToString(v346))
+							v320 := (os.Stderr)
+							fmt.Fprintln(v320, (("dups: " + (oroGentext(v301))) + ": read failed"))
+							v329 := []byte{}
+							v313 = (hex.EncodeToString(v329))
 						}
-						v322 = v330
+						v305 = v313
 					} else {
-						v350 := (os.Stderr)
-						fmt.Fprintln(v350, (("dups: " + (oroGentext(v318))) + ": cannot be read"))
-						v359 := []byte{}
-						v322 = (hex.EncodeToString(v359))
+						v333 := (os.Stderr)
+						fmt.Fprintln(v333, (("dups: " + (oroGentext(v301))) + ": cannot be read"))
+						v342 := []byte{}
+						v305 = (hex.EncodeToString(v342))
 					}
-					v310[int(v129[v309])] = v322
+					v293[int(v129[v292])] = v305
 					continue
 				}
-				var v365 int = v276
-				v366 := v278
-				for ; ; v365 = (v365 + 1) {
-					if (v365 >= v287) {
+				var v348 int = v259
+				v349 := v261
+				for ; ; v348 = (v348 + 1) {
+					if (v348 >= v270) {
 						break
 					}
-					var v376 bool
-					if (int(v366[int(v129[v365])]) == 0) {
-						v380 := []byte{}
-						v376 = (!(int(strings.Compare(v310[int(v129[v365])], (hex.EncodeToString(v380)))) == 0))
+					var v359 bool
+					if (int(v349[int(v129[v348])]) == 0) {
+						v363 := []byte{}
+						v359 = (!(int(strings.Compare(v293[int(v129[v348])], (hex.EncodeToString(v363)))) == 0))
 					} else {
-						v376 = false
+						v359 = false
 					}
-					var v392 []byte
-					if v376 {
-						var v399 int = (v365 + 1)
-						var v400 int = 0
-						v401 := v366
-						for ; ; v399 = (v399 + 1) {
-							if (v399 >= v287) {
+					var v375 []byte
+					if v359 {
+						var v382 int = (v348 + 1)
+						var v383 int = 0
+						v384 := v349
+						for ; ; v382 = (v382 + 1) {
+							if (v382 >= v270) {
 								break
 							}
-							if ((int(v401[int(v129[v399])]) == 0) && (int(strings.Compare(v310[int(v129[v365])], v310[int(v129[v399])])) == 0)) {
-								if (v400 == 0) {
-									fmt.Println(v10[int(v129[v365])])
+							if ((int(v384[int(v129[v382])]) == 0) && (int(strings.Compare(v293[int(v129[v348])], v293[int(v129[v382])])) == 0)) {
+								if (v383 == 0) {
+									fmt.Println(v10[int(v129[v348])])
 								}
-								fmt.Println(v10[int(v129[v399])])
-								v401[int(v129[v399])] = byte(1)
-								v400 = (v400 + 1)
+								fmt.Println(v10[int(v129[v382])])
+								v384[int(v129[v382])] = byte(1)
+								v383 = (v383 + 1)
 								continue
 							}
 							continue
 						}
-						if (v400 > 0) {
+						if (v383 > 0) {
 							fmt.Println("")
 						}
-						v392 = v401
+						v375 = v384
 					} else {
-						v392 = v366
+						v375 = v349
 					}
-					v366 = v392
+					v349 = v375
 					continue
 				}
-				v276, v277, v278 = v287, v310, v366
+				v259, v260, v261 = v270, v293, v349
 				continue
 			}
-			v276 = v287
+			v259 = v270
 			continue
 		}
 		os.Exit(v94)
 	} else {
-		v454 := (os.Stderr)
-		fmt.Fprintln(v454, "usage: dups DIR")
+		v437 := (os.Stderr)
+		fmt.Fprintln(v437, "usage: dups DIR")
 		os.Exit(2)
 	}
 }

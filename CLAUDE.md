@@ -120,7 +120,7 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-28.md](docs/assessment-2026-12-28.md).** How the compiler and the check work is written in [docs/architecture/](docs/architecture/).
+**The current assessment is [assessment-2026-12-28b.md](docs/assessment-2026-12-28b.md).** How the compiler and the check work is written in [docs/architecture/](docs/architecture/).
 
 ### The plan in force, set 2026-12-28: the check asks less, the middle carried on, and the library on top of it
 
@@ -159,7 +159,7 @@ hits a wall that needs language work, stop, research it, design it.
   (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 8,028 drafted from the SDK's headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
-- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 7.1 : 1 in the latest. The largest program is `examples/lines/weblog.oro`, 308 lines. **Write programs, and let them demand the analysis.**
+- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 7.0 : 1 in the latest. The largest program is `examples/lines/weblog.oro`, 308 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler
 

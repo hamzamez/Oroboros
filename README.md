@@ -157,7 +157,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-28.* [docs/assessment-2026-12-28.md](docs/assessment-2026-12-28.md) scored the last round and set this plan. Each
+*Updated 2026-12-28.* [docs/assessment-2026-12-28b.md](docs/assessment-2026-12-28b.md) scored the last round, and [the one before](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as

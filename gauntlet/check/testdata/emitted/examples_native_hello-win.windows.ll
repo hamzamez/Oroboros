@@ -18,8 +18,8 @@ entry:
 define internal i1 @"win/print.write~687ec3a783"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell7 = alloca i32
-  %.s17 = alloca i1
-  %.s18 = alloca i1
+  %.s15 = alloca i1
+  %.s16 = alloca i1
   %.agg1 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
   %v2 = extractvalue { i64, ptr } %.agg1, 0
   %v3 = extractvalue { i64, ptr } %.agg1, 1
@@ -35,22 +35,16 @@ entry:
   %.c12 = call i32 @WriteFile(ptr %v3, ptr %.c9, i32 %.c11, ptr %v8, ptr null)
   %v11 = sext i32 %.c12 to i64
   %v14 = icmp eq i64 %v11, 0
-  br i1 %v14, label %.then14, label %.else15
-.then14:
-  store i1 false, ptr %.s17
-  br label %.join16
-.else15:
-  store i1 true, ptr %.s17
-  br label %.join16
-.join16:
-  %v15 = load i1, ptr %.s17
-  store i1 %v15, ptr %.s18
+  %.sel14 = select i1 %v14, i1 false, i1 true
+  store i1 %.sel14, ptr %.s15
+  %v15 = load i1, ptr %.s15
+  store i1 %v15, ptr %.s16
   br label %.join6
 .else5:
-  store i1 false, ptr %.s18
+  store i1 false, ptr %.s16
   br label %.join6
 .join6:
-  %v6 = load i1, ptr %.s18
+  %v6 = load i1, ptr %.s16
   ret i1 %v6
 }
 

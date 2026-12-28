@@ -198,58 +198,34 @@ entry:
 
 define i64 @gen_run(i64 range(i64 0, 12) %v0) #0 {
 entry:
-  %.s5 = alloca i64
+  %.s3 = alloca i64
+  %.s9 = alloca i64
   %.s13 = alloca i64
-  %.s19 = alloca i64
-  %.s28 = alloca i64
+  %.s20 = alloca i64
   %v2 = icmp samesign slt i64 %v0, 7
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  store i64 %v0, ptr %.s5
-  br label %.join4
-.else3:
-  store i64 7, ptr %.s5
-  br label %.join4
-.join4:
-  %v3 = load i64, ptr %.s5
+  %.sel2 = select i1 %v2, i64 %v0, i64 7
+  store i64 %.sel2, ptr %.s3
+  %v3 = load i64, ptr %.s3
   %v7 = call i64 @"digits~59c50e1673"(i64 %v3)
   %v8 = call i64 @"two~20db12974c"(i64 %v0)
   %v9 = add nuw nsw i64 %v7, %v8
   %v11 = icmp samesign slt i64 %v0, 9
-  br i1 %v11, label %.then10, label %.else11
-.then10:
-  store i64 %v0, ptr %.s13
-  br label %.join12
-.else11:
-  store i64 9, ptr %.s13
-  br label %.join12
-.join12:
-  %v12 = load i64, ptr %.s13
+  %.sel8 = select i1 %v11, i64 %v0, i64 9
+  store i64 %.sel8, ptr %.s9
+  %v12 = load i64, ptr %.s9
   %v16 = call i64 @"sum~575c2d5259"(i64 %v12)
   %v18 = icmp samesign sgt i64 %v0, 1
-  br i1 %v18, label %.then16, label %.else17
-.then16:
-  store i64 1, ptr %.s19
-  br label %.join18
-.else17:
-  store i64 0, ptr %.s19
-  br label %.join18
-.join18:
-  %v19 = load i64, ptr %.s19
+  %.sel12 = select i1 %v18, i64 1, i64 0
+  store i64 %.sel12, ptr %.s13
+  %v19 = load i64, ptr %.s13
   %v25 = call i64 @"sum~38913a02a7"(i64 %v19, i64 %v12)
   %v26 = add nuw nsw i64 %v16, %v25
   %v27 = call i64 @"find~18e5573343"(i64 %v0)
   %v29 = mul nsw i64 %v27, 100
   %v31 = icmp samesign slt i64 %v0, 7
-  br i1 %v31, label %.then25, label %.else26
-.then25:
-  store i64 %v0, ptr %.s28
-  br label %.join27
-.else26:
-  store i64 7, ptr %.s28
-  br label %.join27
-.join27:
-  %v32 = load i64, ptr %.s28
+  %.sel19 = select i1 %v31, i64 %v0, i64 7
+  store i64 %.sel19, ptr %.s20
+  %v32 = load i64, ptr %.s20
   %v36 = call i64 @"find~4ae29146f1"(i64 %v32, i64 %v0)
   %v37 = add nsw i64 %v29, %v36
   %v39 = mul nuw nsw i64 %v9, 1000003
@@ -269,8 +245,8 @@ entry:
   %.s5 = alloca i64
   %.s6 = alloca i64
   %.s10 = alloca i64
+  %.s24 = alloca i64
   %.s26 = alloca i64
-  %.s27 = alloca i64
   store i64 0, ptr %.s3
   store i64 %v0, ptr %.s4
   store i64 0, ptr %.s5
@@ -304,19 +280,13 @@ entry:
 .else14:
   %v32 = sub nsw i64 %v8, %v7
   %v34 = icmp sgt i64 %v32, 1
-  br i1 %v34, label %.then22, label %.else23
-.then22:
   %v39 = add nuw nsw i64 %v7, 1
-  store i64 %v39, ptr %.s26
-  store i64 %v8, ptr %.s27
-  br label %.join24
-.else23:
-  store i64 0, ptr %.s26
-  store i64 %v0, ptr %.s27
-  br label %.join24
-.join24:
-  %v35 = load i64, ptr %.s26
-  %v36 = load i64, ptr %.s27
+  %.sel23 = select i1 %v34, i64 %v39, i64 0
+  store i64 %.sel23, ptr %.s24
+  %.sel25 = select i1 %v34, i64 %v8, i64 %v0
+  store i64 %.sel25, ptr %.s26
+  %v35 = load i64, ptr %.s24
+  %v36 = load i64, ptr %.s26
   %v43 = add nuw nsw i64 %v9, 1
   %v45 = mul nsw i64 %v10, 10
   %v47 = srem i64 %v45, 99991

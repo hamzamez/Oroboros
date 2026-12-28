@@ -5,59 +5,29 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 101) %v0) #0 {
 entry:
+  %.s3 = alloca i1
   %.s5 = alloca i1
   %.s9 = alloca i1
-  %.s15 = alloca i1
-  %.s19 = alloca i64
-  %.s23 = alloca i64
+  %.s11 = alloca i64
+  %.s13 = alloca i64
   %v2 = icmp eq i64 %v0, 2
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  store i1 false, ptr %.s5
-  br label %.join4
-.else3:
-  store i1 true, ptr %.s5
-  br label %.join4
-.join4:
-  %v6 = load i1, ptr %.s5
-  br i1 %v6, label %.then6, label %.else7
-.then6:
-  store i1 false, ptr %.s9
-  br label %.join8
-.else7:
-  store i1 true, ptr %.s9
-  br label %.join8
-.join8:
-  %v11 = load i1, ptr %.s9
+  %.sel2 = select i1 %v2, i1 false, i1 true
+  store i1 %.sel2, ptr %.s3
+  %v6 = load i1, ptr %.s3
+  %.sel4 = select i1 %v6, i1 false, i1 true
+  store i1 %.sel4, ptr %.s5
+  %v11 = load i1, ptr %.s5
   %v19 = srem i64 %v0, 10
   %v21 = icmp eq i64 %v0, 2
-  br i1 %v21, label %.then12, label %.else13
-.then12:
-  store i1 false, ptr %.s15
-  br label %.join14
-.else13:
-  store i1 true, ptr %.s15
-  br label %.join14
-.join14:
-  %v22 = load i1, ptr %.s15
-  br i1 %v22, label %.then16, label %.else17
-.then16:
-  store i64 10, ptr %.s19
-  br label %.join18
-.else17:
-  store i64 0, ptr %.s19
-  br label %.join18
-.join18:
-  %v27 = load i64, ptr %.s19
-  br i1 %v11, label %.then20, label %.else21
-.then20:
-  store i64 100, ptr %.s23
-  br label %.join22
-.else21:
-  store i64 0, ptr %.s23
-  br label %.join22
-.join22:
-  %v32 = load i64, ptr %.s23
+  %.sel8 = select i1 %v21, i1 false, i1 true
+  store i1 %.sel8, ptr %.s9
+  %v22 = load i1, ptr %.s9
+  %.sel10 = select i1 %v22, i64 10, i64 0
+  store i64 %.sel10, ptr %.s11
+  %v27 = load i64, ptr %.s11
+  %.sel12 = select i1 %v11, i64 100, i64 0
+  store i64 %.sel12, ptr %.s13
+  %v32 = load i64, ptr %.s13
   %v37 = add nuw nsw i64 %v27, %v32
   %v38 = add nuw nsw i64 %v37, %v19
   ret i64 %v38

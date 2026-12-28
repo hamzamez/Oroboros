@@ -6,22 +6,16 @@ target triple = "x86_64-pc-windows-msvc"
 
 define internal range(i64 0, 4294967296) i64 @"arm~1a8f7e70e6"(i64 range(i64 0, -9223372036854775808) %v0, i64 range(i64 0, -9223372036854775808) %v1) #0 {
 entry:
-  %.s7 = alloca i64
+  %.s8 = alloca i64
   %v2 = icmp samesign slt i64 %v0, %v1
-  br i1 %v2, label %.then2, label %.else3
-.then2:
   %v6 = mul i64 %v0, %v1
   %v7 = mul i64 %v6, %v0
-  store i64 %v7, ptr %.s7
-  br label %.join4
-.else3:
   %v10 = mul i64 %v0, %v0
   %v11 = mul i64 %v10, %v1
   %v12 = sub i64 %v1, %v11
-  store i64 %v12, ptr %.s7
-  br label %.join4
-.join4:
-  %v3 = load i64, ptr %.s7
+  %.sel7 = select i1 %v2, i64 %v7, i64 %v12
+  store i64 %.sel7, ptr %.s8
+  %v3 = load i64, ptr %.s8
   %v14 = and i64 %v3, 4294967295
   ret i64 %v14
 }
@@ -169,17 +163,11 @@ entry:
   %v3 = mul i64 %v2, %v0
   %v5 = and i64 %v3, 1
   %v7 = icmp eq i64 %v5, 0
-  br i1 %v7, label %.then5, label %.else6
-.then5:
   %v11 = and i64 %v3, 4294967295
-  store i64 %v11, ptr %.s9
-  br label %.join7
-.else6:
   %v14 = add i64 %v3, 1
   %v16 = and i64 %v14, 4294967295
-  store i64 %v16, ptr %.s9
-  br label %.join7
-.join7:
+  %.sel8 = select i1 %v7, i64 %v11, i64 %v16
+  store i64 %.sel8, ptr %.s9
   %v8 = load i64, ptr %.s9
   ret i64 %v8
 }

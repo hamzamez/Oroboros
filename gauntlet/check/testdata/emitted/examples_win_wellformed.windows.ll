@@ -73,7 +73,7 @@ entry:
 define internal range(i64 0, 1) i64 @gen_read(ptr %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.cell7 = alloca ptr
-  %.s21 = alloca ptr
+  %.s19 = alloca ptr
   %v3 = getelementptr i8, ptr %v2, i64 0
   %v4 = load i64, ptr %v3
   %v6 = icmp samesign sgt i64 %v4, 65536
@@ -95,15 +95,9 @@ entry:
   %v16 = sext i32 %.c15 to i64
   %v19 = call ptr @"lang.cat~39a3a106f1"(ptr %v2)
   %v21 = icmp eq i64 %v16, 0
-  br i1 %v21, label %.then18, label %.else19
-.then18:
-  store ptr @.str.4, ptr %.s21
-  br label %.join20
-.else19:
-  store ptr @.str.5, ptr %.s21
-  br label %.join20
-.join20:
-  %v22 = load ptr, ptr %.s21
+  %.sel18 = select i1 %v21, ptr @.str.4, ptr @.str.5
+  store ptr %.sel18, ptr %.s19
+  %v22 = load ptr, ptr %.s19
   %v27 = call ptr @"lang.cat~45bd993759"(ptr %v19, ptr %v22)
   %v28 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v27)
   br label %.join5

@@ -18,16 +18,16 @@ func GenHeader(v0 []byte) (int, int, int) {
 	v10h, v11h := GenNumber(v0, 2)
 	v10 := int(v10h)
 	v11 := int(v11h)
-	v15h, v16h := GenNumber(v0, v11)
+	v12h, v13h := GenNumber(v0, v11)
+	v12 := int(v12h)
+	v13 := int(v13h)
+	v14h, v15h := GenNumber(v0, v13)
+	v14 := int(v14h)
 	v15 := int(v15h)
-	v16 := int(v16h)
-	v20h, v21h := GenNumber(v0, v16)
-	v20 := int(v20h)
-	v21 := int(v21h)
-	if ((v10 < 1) || ((v15 < 1) || ((!(v20 == 255)) || (v21 >= len(v0))))) {
+	if ((v10 < 1) || ((v12 < 1) || ((!(v14 == 255)) || (v15 >= len(v0))))) {
 		return 0, 0, 0
 	}
-	return v10, v15, (v21 + 1)
+	return v10, v12, (v15 + 1)
 }
 
 func GenMain() {
@@ -42,24 +42,24 @@ func GenMain() {
 			v15 := int(v15h)
 			v16 := int(v16h)
 			if (v14 == 0) {
-				v23 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
-				v9, v10, v11 = 1, nil, v23
+				v21 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
+				v9, v10, v11 = 1, nil, v21
 			} else {
-				v30 := (image.NewRGBA((image.Rect(0, 0, v14, v15))))
-				var v33 int = 0
-				var v34 int = v16
-				for ; ; v33, v34 = (v33 + 1), (v34 + 3) {
-					if ((v33 >= (v14 * v15)) || ((len(v6) - v34) < 3)) {
+				v28 := (image.NewRGBA((image.Rect(0, 0, v14, v15))))
+				var v31 int = 0
+				var v32 int = v16
+				for ; ; v31, v32 = (v31 + 1), (v32 + 3) {
+					if ((v31 >= (v14 * v15)) || ((len(v6) - v32) < 3)) {
 						break
 					}
-					v30.SetRGBA((v33 % v14), (v33 / v14), ((color.RGBA{R: uint8(int(v6[v34])), G: uint8(int(v6[(v34 + 1)])), B: uint8(int(v6[(v34 + 2)])), A: uint8(255)})))
+					v28.SetRGBA((v31 % v14), (v31 / v14), ((color.RGBA{R: uint8(int(v6[v32])), G: uint8(int(v6[(v32 + 1)])), B: uint8(int(v6[(v32 + 2)])), A: uint8(255)})))
 					continue
 				}
-				if (v33 < (v14 * v15)) {
-					v69 := (io.ErrUnexpectedEOF)
-					v9, v10, v11 = 1, nil, v69
+				if (v31 < (v14 * v15)) {
+					v67 := (io.ErrUnexpectedEOF)
+					v9, v10, v11 = 1, nil, v67
 				} else {
-					v9, v10, v11 = 0, v30, nil
+					v9, v10, v11 = 0, v28, nil
 				}
 			}
 		} else {
@@ -68,111 +68,111 @@ func GenMain() {
 		if (v9 == 0) {
 			return v10, nil
 		}
-		v85 := (*new(image.Image))
-		return v85, v11
+		v83 := (*new(image.Image))
+		return v83, v11
 	}
-	v86 := func(v87 io.Reader) (image.Config, error) {
-		v88, v89 := io.ReadAll(v87)
-		var v91 int
-		var v92 image.Config
-		var v93 error
-		if (v89 == nil) {
-			v96h, v97h, _ := GenHeader(v88)
-			v96 := int(v96h)
-			v97 := int(v97h)
-			if (v96 == 0) {
-				v105 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
-				v91, v92, v93 = 1, *new(image.Config), v105
+	v84 := func(v85 io.Reader) (image.Config, error) {
+		v86, v87 := io.ReadAll(v85)
+		var v89 int
+		var v90 image.Config
+		var v91 error
+		if (v87 == nil) {
+			v94h, v95h, _ := GenHeader(v86)
+			v94 := int(v94h)
+			v95 := int(v95h)
+			if (v94 == 0) {
+				v101 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
+				v89, v90, v91 = 1, *new(image.Config), v101
 			} else {
-				v109 := (color.RGBAModel)
-				v91, v92, v93 = 0, (image.Config{ColorModel: v109, Width: v96, Height: v97}), nil
+				v105 := (color.RGBAModel)
+				v89, v90, v91 = 0, (image.Config{ColorModel: v105, Width: v94, Height: v95}), nil
 			}
 		} else {
-			v91, v92, v93 = 1, *new(image.Config), v89
+			v89, v90, v91 = 1, *new(image.Config), v87
 		}
-		if (v91 == 0) {
-			return v92, nil
+		if (v89 == 0) {
+			return v90, nil
 		}
-		v122 := (*new(image.Config))
-		return v122, v93
+		v118 := (*new(image.Config))
+		return v118, v91
 	}
-	image.RegisterFormat("ppm", "P6", v4, v86)
-	v124 := (os.Args)
-	v125 := len(v124)
-	v127 := (v125 == 2)
-	var v128 int
-	if v127 {
-		v131 := v124[1]
-		v132, v133 := os.ReadFile(v131)
-		var v135 int
-		if (v133 == nil) {
-			v138 := (bytes.NewReader(v132))
-			v139, v140, v141 := image.Decode(v138)
-			v142 := (v139 == nil)
-			var v144 int
-			if (v141 == nil) {
-				var v147 int
-				if v142 {
-					v147 = 2
+	image.RegisterFormat("ppm", "P6", v4, v84)
+	v120 := (os.Args)
+	v121 := len(v120)
+	v123 := (v121 == 2)
+	var v124 int
+	if v123 {
+		v127 := v120[1]
+		v128, v129 := os.ReadFile(v127)
+		var v131 int
+		if (v129 == nil) {
+			v134 := (bytes.NewReader(v128))
+			v135, v136, v137 := image.Decode(v134)
+			v138 := (v135 == nil)
+			var v140 int
+			if (v137 == nil) {
+				var v143 int
+				if v138 {
+					v143 = 2
 				} else {
-					v151 := (os.Stdout)
-					v152 := (png.Encode(v151, v139))
-					var v154 int
-					if (v152 == nil) {
-						v154 = 0
+					v147 := (os.Stdout)
+					v148 := (png.Encode(v147, v135))
+					var v150 int
+					if (v148 == nil) {
+						v150 = 0
 					} else {
-						v160 := (os.Stderr)
-						fmt.Fprintln(v160, "topng:", v152)
-						v154 = 1
+						v156 := (os.Stderr)
+						fmt.Fprintln(v156, "topng:", v148)
+						v150 = 1
 					}
-					v147 = v154
+					v143 = v150
 				}
-				v144 = v147
+				v140 = v143
 			} else {
-				v168 := (os.Stderr)
-				v170 := v124[1]
-				fmt.Fprintln(v168, "topng:", v170, v140, v141)
-				v144 = 2
+				v164 := (os.Stderr)
+				v166 := v120[1]
+				fmt.Fprintln(v164, "topng:", v166, v136, v137)
+				v140 = 2
 			}
-			v135 = v144
+			v131 = v140
 		} else {
-			v178 := (os.Stderr)
-			fmt.Fprintln(v178, "topng:", v133)
-			v135 = 2
+			v174 := (os.Stderr)
+			fmt.Fprintln(v174, "topng:", v129)
+			v131 = 2
 		}
-		v128 = v135
+		v124 = v131
 	} else {
-		v185 := (os.Stderr)
-		fmt.Fprintln(v185, "usage: topng FILE > OUT.png")
-		v128 = 2
+		v181 := (os.Stderr)
+		fmt.Fprintln(v181, "usage: topng FILE > OUT.png")
+		v124 = 2
 	}
-	os.Exit(v128)
+	os.Exit(v124)
 }
 
 func GenNumber(v0 []byte, v1 int) (int, int) {
 	v7 := int(GenPast(v0, v1))
-	var v14 int = v7
-	var v15 int = 0
-	var v12 int
-	for ; ; v14 = (v14 + 1) {
-		if ((v14 >= len(v0)) || ((int(v0[v14]) < 48) || (int(v0[v14]) > 57))) {
-			var v35 int
-			if (v14 == v7) {
-				v35 = -1
+	var v11 int = v7
+	var v12 int = 0
+	var v9 int
+	for ; ; v11 = (v11 + 1) {
+		if ((v11 >= len(v0)) || ((int(v0[v11]) < 48) || (int(v0[v11]) > 57))) {
+			var v32 int
+			if (v11 == v7) {
+				v32 = -1
 			} else {
-				v35 = v15
+				v32 = v12
 			}
-			v12 = v35
+			v9 = v32
 			break
 		}
-		if ((((v15 * 10) + int(v0[v14])) - 48) > 65536) {
-			v12 = -1
+		if ((((v12 * 10) + int(v0[v11])) - 48) > 65536) {
+			v9 = -1
 			break
 		}
-		v15 = (((v15 * 10) + int(v0[v14])) - 48)
+		v12 = (((v12 * 10) + int(v0[v11])) - 48)
 		continue
 	}
-	return v12, v14
+	return v9, v11
 }
 
 func GenPast(v0 []byte, v1 int) int {

@@ -217,18 +217,12 @@ entry:
 
 define internal range(i64 0, 1) i64 @gen_say(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 2) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
-  %.s6 = alloca ptr
+  %.s4 = alloca ptr
   %v4 = call ptr @"lang.cat~39a3a106f1"(ptr %v0)
   %v6 = icmp eq i64 %v1, 1
-  br i1 %v6, label %.then3, label %.else4
-.then3:
-  store ptr @.str.13, ptr %.s6
-  br label %.join5
-.else4:
-  store ptr %v2, ptr %.s6
-  br label %.join5
-.join5:
-  %v7 = load ptr, ptr %.s6
+  %.sel3 = select i1 %v6, ptr @.str.13, ptr %v2
+  store ptr %.sel3, ptr %.s4
+  %v7 = load ptr, ptr %.s4
   %v11 = call ptr @"lang.cat~45bd993759"(ptr %v4, ptr %v7)
   %v12 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v11)
   ret i64 0

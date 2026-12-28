@@ -10,25 +10,19 @@ declare void @llvm.trap()
 
 define internal { i64, i1 } @"bytes.check~e26a7aa3bd"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.s9 = alloca i1
+  %.s7 = alloca i1
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds i8, ptr %.d1, i64 3
   %.b3 = load i8, ptr %.e2
   %v2 = zext i8 %.b3 to i64
   %v4 = icmp samesign sle i64 0, %v2
-  br i1 %v4, label %.then5, label %.else6
-.then5:
   %v8 = icmp samesign sle i64 %v2, 9
-  store i1 %v8, ptr %.s9
-  br label %.join7
-.else6:
-  store i1 false, ptr %.s9
-  br label %.join7
-.join7:
-  %v5 = load i1, ptr %.s9
-  %.r10 = insertvalue { i64, i1 } undef, i64 %v2, 0
-  %.r11 = insertvalue { i64, i1 } %.r10, i1 %v5, 1
-  ret { i64, i1 } %.r11
+  %.sel6 = select i1 %v4, i1 %v8, i1 false
+  store i1 %.sel6, ptr %.s7
+  %v5 = load i1, ptr %.s7
+  %.r8 = insertvalue { i64, i1 } undef, i64 %v2, 0
+  %.r9 = insertvalue { i64, i1 } %.r8, i1 %v5, 1
+  ret { i64, i1 } %.r9
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~7f596544dc"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -333,8 +327,8 @@ entry:
 
 define range(i64 0, 4294967296) i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s30 = alloca i64
-  %.s38 = alloca i64
+  %.s28 = alloca i64
+  %.s36 = alloca i64
   %v1 = call ptr @"fill~0eb1c99c35"(i64 %v0)
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i8, ptr %.d2, i64 0
@@ -366,29 +360,23 @@ entry:
   %.agg25 = call { i64, i1 } @"bytes.check~e26a7aa3bd"(ptr %v1)
   %v24 = extractvalue { i64, i1 } %.agg25, 0
   %v25 = extractvalue { i64, i1 } %.agg25, 1
-  br i1 %v25, label %.then27, label %.else28
-.then27:
-  store i64 %v24, ptr %.s30
-  br label %.join29
-.else28:
-  store i64 77, ptr %.s30
-  br label %.join29
-.join29:
-  %v27 = load i64, ptr %.s30
+  %.sel27 = select i1 %v25, i64 %v24, i64 77
+  store i64 %.sel27, ptr %.s28
+  %v27 = load i64, ptr %.s28
   %v29 = call i64 @"sum~cd36a1e4e2"(ptr %v1)
   %v30 = call i64 @"copies~9c6323a0b5"(ptr %v1)
   %v35 = icmp samesign sle i64 32, 63
-  br i1 %v35, label %.then34, label %.else35
-.then34:
+  br i1 %v35, label %.then32, label %.else33
+.then32:
   %v38 = lshr i64 %v23, 32
-  store i64 %v38, ptr %.s38
-  br label %.join36
-.else35:
+  store i64 %v38, ptr %.s36
+  br label %.join34
+.else33:
   %v41 = or i64 0, 0
-  store i64 %v41, ptr %.s38
-  br label %.join36
-.join36:
-  %v36 = load i64, ptr %.s38
+  store i64 %v41, ptr %.s36
+  br label %.join34
+.join34:
+  %v36 = load i64, ptr %.s36
   %v42 = or i64 %v36, 0
   %v43 = xor i64 %v22, %v42
   %v45 = or i64 %v23, 0

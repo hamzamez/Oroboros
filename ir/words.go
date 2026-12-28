@@ -91,6 +91,8 @@ type words struct {
 	// continue's arguments are received in; region rebuilds one region.
 	loopParams [][]V
 	region     func(r *Region, recv []int)
+	// answers is the values the region being rebuilt answers to, a choice's or a loop's; none where a declaration receives it
+	answers []V
 	// convOf is each conversion's source. The residue maps between U and S
 	// are mutually inverse bijections, so a conversion of a conversion back is
 	// its source: u64-of ∘ int-of-u64 is the identity on U, and the reverse on
@@ -420,7 +422,11 @@ func (w *words) rewrite() {
 		},
 		exit: func(a V, recv []int, j int, what string) V {
 			if j < len(recv) && recv[j] != rowE {
-				return w.conv(a, recv[j], true, what)
+				to := w.answers
+				if what == loopVariable {
+					to = w.loopParams[len(w.loopParams)-1]
+				}
+				return w.conv(a, recv[j], j >= len(to) || !w.holds(to[j], recv[j]), what)
 			}
 			return a
 		},
@@ -435,6 +441,23 @@ func (w *words) rewrite() {
 	region(w.f.Body, resU)
 	w.wholeWordsIntoTwo()
 }
+
+// holds is whether the facts say that every value of the join v is in row r.
+//
+// What flows into a join lies in its set (big.go, flows), so where that is in the word the join is held in, each conversion into it is the identity, whatever is known of the value alone: `if n - m >= -1 { n } else { n + m }` of two words, their
+// difference in the double word, was refused as the rung's was (pastrung-2026-12-28 §4). PlantFlowAskedAlone.
+func (w *words) holds(v V, r int) bool {
+	if PlantFlowAskedAlone || int(v) >= len(w.fs) {
+		return false
+	}
+	if r == rowU {
+		return w.inU(v)
+	}
+	return r == rowS && w.inS(v)
+}
+
+// PlantFlowAskedAlone asks each value that flows into a join of its own set, as before (TestWhatFlowsIntoAChoiceOfWords).
+var PlantFlowAskedAlone bool
 
 // wholeWordsIntoTwo widens the type of a variable of two words that an unsigned word flows into, to hold every one: a word's type says no more of it, and −3·10¹⁵..1.4·10¹⁹, the hull of what comes in,
 // held not all of them, so the verifier refused a correct program on windows (demand-2026-12-20). PlantNarrowPairKept.
@@ -677,9 +700,12 @@ func (w *words) stmt(s *Stmt) {
 			// element hull, the body's image, not by the table value itself
 			recv = []int{rowOf(w.elemU(s))}
 		}
+		outer := w.answers
+		w.answers = nil // a table's elements, which are not its set
 		for _, sub := range s.Sub {
 			w.region(sub, recv)
 		}
+		w.answers = outer
 	case s.Op == OIf:
 		recv := w.recvOf(s.Res)
 		for _, v := range s.Res {
@@ -688,9 +714,12 @@ func (w *words) stmt(s *Stmt) {
 			}
 		}
 		w.stmts = append(w.stmts, *s)
+		outer := w.answers
+		w.answers = s.Res
 		for _, sub := range s.Sub {
 			w.region(sub, recv)
 		}
+		w.answers = outer
 	case s.Op == OLoop:
 		body := s.Sub[0]
 		for j, a := range s.Args {
@@ -710,7 +739,10 @@ func (w *words) stmt(s *Stmt) {
 		}
 		w.stmts = append(w.stmts, *s)
 		w.loopParams = append(w.loopParams, body.Params)
+		outer := w.answers
+		w.answers = s.Res
 		w.region(body, w.recvOf(s.Res))
+		w.answers = outer
 		w.loopParams = w.loopParams[:len(w.loopParams)-1]
 	case s.Op == OFn && len(s.Sub) == 1 && !PlantFnRegionUnworded:
 		// A λ DURING A CALL IS A REGION OF THE CALL (ADR 0143), its statements the program's: every flow in it into a
@@ -731,10 +763,10 @@ func (w *words) stmt(s *Stmt) {
 				recv = []int{rowOf(r == upper)}
 			}
 		}
-		outer := w.loopParams
-		w.loopParams = nil
+		outer, answers := w.loopParams, w.answers
+		w.loopParams, w.answers = nil, nil
 		w.region(s.Sub[0], recv)
-		w.loopParams = outer
+		w.loopParams, w.answers = outer, answers
 	default:
 		w.stmts = append(w.stmts, *s)
 	}

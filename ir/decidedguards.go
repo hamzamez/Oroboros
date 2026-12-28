@@ -34,9 +34,6 @@ var PlantPastTheWordTested bool
 // PlantUnequalUnread leaves x = c under x ≠ c a test (TestASettledTestOfAPastValue).
 var PlantUnequalUnread bool
 
-// PlantDeadArmYields hands on what is written in an arm no execution enters (TestASettledTestOfAPastValue).
-var PlantDeadArmYields bool
-
 // decideGuards writes each such test's answer and drops the arms ruled out; f is renumbered, its facts gone, where it found one.
 func decideGuards(tg *emit.Target, f *Func) bool {
 	fs := f.facts
@@ -140,9 +137,8 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		}
 		return false
 	}
-	// AN ARM NO EXECUTION ENTERS COMPUTES NOTHING AND HANDS NOTHING ON, in a function with a value past the words: a choice's is the zeros it would hand on, and in an arm that leaves a loop what is computed of a number that may be no word is any number, so 0. The test stays the host's, since what it says is read
-	// after the rung (examples/big/render.oro); but then nothing says the arm is dead, and what stands in it was decided as if it ran: the `a * k` under `b < 0` of a b from 10^30 up (pidigits-2026-12-13, PlantPastValueAlive). And the value after a choice is
-	// held as what the other arm yields is: `v = m % 7; if v == 2^53 { n } else { 1 }` was refused, n being no word (PlantDeadArmYields).
+	// AN ARM NO EXECUTION ENTERS COMPUTES NOTHING, in a function with a value past the words: what is computed of a number that may be no word is any number, so 0. The test stays the host's, since what it says is read
+	// after the rung (examples/big/render.oro); but then nothing says the arm is dead, and what stands in it was decided as if it ran: the `a * k` under `b < 0` of a b from 10^30 up (pidigits-2026-12-13, PlantPastValueAlive). What it hands on is of the choice's set as any arm's is (big.go, flows).
 	ruled := map[*Region]bool{}
 	// AND BY WHICH TEST: one of two words the decision after the rung reads again, and knows the arm dead by it; one of a value past them is the host's then, and nothing knows. So of an arm such a test rules out no operation is left that the facts give no value,
 	// one of words alone too: the `a * k` above, a and k words (nightly-2026-12-22).
@@ -214,45 +210,6 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		}
 		return false
 	}
-	// nothing is an arm of what is any number: its choice's results, each 0; nil where one is no integer. A truth value's arm stays, since what a guard implies is read through it (Theorem E).
-	nothing := func(res []V) *Region {
-		r := &Region{T: TYield}
-		for _, v := range res {
-			if !holdsAnInteger(tg, f, v) {
-				return nil
-			}
-			f.Types = append(f.Types, "int")
-			z := V(len(f.Types) - 1)
-			r.Stmts, r.Args = append(r.Stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{z}}), append(r.Args, z)
-		}
-		return r
-	}
-	// readsPast is whether a number that may be no word is read in r: an arm of words alone is the host's to compute, and stays as it is written.
-	var readsPast func(r *Region) bool
-	readsPast = func(r *Region) bool {
-		any := func(vs []V) bool {
-			for _, v := range vs {
-				if int(v) < len(fs) && holdsAnInteger(tg, f, v) && leaves(v) {
-					return true
-				}
-			}
-			return false
-		}
-		if any(r.Args) {
-			return true
-		}
-		for i := range r.Stmts {
-			if any(r.Stmts[i].Args) {
-				return true
-			}
-			for _, q := range r.Stmts[i].Sub {
-				if readsPast(q) {
-					return true
-				}
-			}
-		}
-		return r.T == TBranch && (readsPast(r.Then) || readsPast(r.Else))
-	}
 	var hands func(r *Region, never, hidden bool)
 	hands = func(r *Region, never, hidden bool) {
 		ruled[r] = never && !PlantPastValueAlive
@@ -264,12 +221,6 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 				if s.Op == OIf && len(s.Sub) == 2 {
 					if is, ok := truth(s.Args[0], 8); ok && is == (k == 1) {
 						dies, hid = true, hidden || tested(s.Args[0], 8)
-					}
-				}
-				if s.Op == OIf && dies && !PlantDeadArmYields && readsPast(q) {
-					if n := nothing(s.Res); n != nil {
-						s.Sub[k], dead = n, true
-						continue
 					}
 				}
 				hands(q, dies, hid)

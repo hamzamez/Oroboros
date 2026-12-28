@@ -180,6 +180,9 @@ type rowWalk struct {
 	held  func(p V) int                               // a loop variable's row
 }
 
+// loopVariable is what an exit is into where it goes round.
+const loopVariable = "a loop variable"
+
 func (w *rowWalk) region(r *Region, recv []int) {
 	for _, pi := range r.Pis {
 		w.pi(pi.V)
@@ -204,7 +207,7 @@ func (w *rowWalk) region(r *Region, recv []int) {
 			}
 			for j, a := range r.Args {
 				if j < len(ps) {
-					r.Args[j] = w.exit(a, pr, j, "a loop variable")
+					r.Args[j] = w.exit(a, pr, j, loopVariable)
 				}
 			}
 		}

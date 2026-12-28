@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1075 planted faults, registered so that a memo can key on the active ones.
+// 1078 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -204,7 +204,6 @@ func init() {
 		"PlantCrossesUnasked":               &PlantCrossesUnasked,
 		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
 		"PlantCutsOfTheWordOnly":            &PlantCutsOfTheWordOnly,
-		"PlantDeadArmYields":                &PlantDeadArmYields,
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadPastTheRung":              &PlantDeadPastTheRung,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
@@ -329,6 +328,8 @@ func init() {
 		"PlantFitOfOneWord":                 &PlantFitOfOneWord,
 		"PlantFitUnasked":                   &PlantFitUnasked,
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
+		"PlantFlowAskedAlone":               &PlantFlowAskedAlone,
+		"PlantFlowForgotten":                &PlantFlowForgotten,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
@@ -387,6 +388,7 @@ func init() {
 		"PlantHeldUnnamed":                  &PlantHeldUnnamed,
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
 		"PlantHeldWrittenOver":              &PlantHeldWrittenOver,
+		"PlantHighPartWhole":                &PlantHighPartWhole,
 		"PlantHoldingUnsaid":                &PlantHoldingUnsaid,
 		"PlantHornerByShape":                &PlantHornerByShape,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
@@ -997,6 +999,7 @@ func init() {
 		"PlantTwinOfAnotherArm":             &PlantTwinOfAnotherArm,
 		"PlantTwinProvenAgain":              &PlantTwinProvenAgain,
 		"PlantTwinsFactsLost":               &PlantTwinsFactsLost,
+		"PlantTwoWordsOneDeep":              &PlantTwoWordsOneDeep,
 		"PlantTwoWordsUnjoined":             &PlantTwoWordsUnjoined,
 		"PlantTwoWordsUnwritten":            &PlantTwoWordsUnwritten,
 		"PlantU64NoInteger":                 &PlantU64NoInteger,

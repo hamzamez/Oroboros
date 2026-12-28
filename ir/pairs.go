@@ -815,8 +815,20 @@ func (p *pairs) toWord(hi, lo, r V) V {
 	}
 	q := func(x *big.Int) *big.Int { return new(big.Int).Div(x, pairB) } // Euclid's, the floor for B > 0
 	hs = p.the(hs, q(L), q(H))
+	// ITS HIGH PART ALONE MAY BE NO WORD: ⌊v/B⌋·B is up to B − 1 below v, so −2⁵³ for a v just above it, one past what JavaScript's word holds exactly, and a right program was refused for a product the program has not (pastrung-2026-12-28 §3).
+	// By halves, (⌊v/B⌋·2³¹ + l) + ⌊v/B⌋·2³¹, each step is in the word: v's own set is, and a half of the product is far inside it.
+	if new(big.Int).Mul(q(L), pairB).Cmp(big.NewInt(p.tg.Word.Lo)) < 0 && !PlantHighPartWhole {
+		half := p.mul(hs, p.k(1<<31))
+		v := p.emit(OAdd, MExact, p.add(half, lo), half)
+		sum := &p.out[len(p.out)-1] // an interval does not know the halves for one number: that the sum is v is the theorem above
+		sum.Lemma, sum.Type = true, "int "+L.String()+" "+H.String()
+		return p.the(v, L, H)
+	}
 	return p.the(p.add(p.mul(hs, p.k(1<<32)), lo), L, H)
 }
+
+// PlantHighPartWhole multiplies the high digit by 2³² whatever it is, as before (TestAPairJustAboveTheLeastWord).
+var PlantHighPartWhole bool
 
 // the is v ascribed [lo, hi], in the word.
 func (p *pairs) the(v V, lo, hi *big.Int) V {

@@ -9,7 +9,7 @@ import (
 )
 
 // A TEST OF A NAME OF A VALUE PAST THE WORDS IS ANSWERED WHERE THE TESTS ABOVE IT ANSWER IT (ir/decidedguards.go; deadarms-2026-12-22): the arm it rules out is no part of the program. Left a test, the arm was compiled as if it ran, of facts the rung and the
-// double word had lost: a result in the unsigned word that nothing claims, an operation of nothing asked for a proof. By an interval (PlantDeadArmYields), and by the one thing said of a number that no interval says, x ≠ c (PlantUnequalUnread).
+// double word had lost: a result in the unsigned word that nothing claims, an operation of nothing asked for a proof. By an interval (PlantFlowForgotten and PlantFlowAskedAlone, together), and by the one thing said of a number that no interval says, x ≠ c (PlantUnequalUnread).
 func TestASettledTestOfAPastValue(t *testing.T) {
 	planted.Beside(t)
 	src := func(f, ns, ms string) string {
@@ -31,11 +31,17 @@ func TestASettledTestOfAPastValue(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantFlowForgotten, ir.PlantFlowAskedAlone = true, true
+	_, err := runOn(t, between, "windows")
+	ir.PlantFlowForgotten, ir.PlantFlowAskedAlone = false, false
+	if err == nil {
+		t.Error("PlantFlowForgotten and PlantFlowAskedAlone: unseen")
+	}
 	for _, p := range []struct {
 		name string
 		on   *bool
 		src  string
-	}{{"PlantDeadArmYields", &ir.PlantDeadArmYields, between}, {"PlantUnequalUnread", &ir.PlantUnequalUnread, unequal}, {"PlantPiFault", &ir.PlantPiFault, copied}} {
+	}{{"PlantUnequalUnread", &ir.PlantUnequalUnread, unequal}, {"PlantPiFault", &ir.PlantPiFault, copied}} {
 		*p.on = true
 		_, err := runOn(t, p.src, "windows")
 		if err == nil {
@@ -199,5 +205,103 @@ export fn main() () { run(2) }
 		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
 			t.Errorf("with the operation kept it should be refused, got %v", err)
 		}
+	}
+}
+
+// A VALUE JUST ABOVE THE LEAST WORD IS PUT TOGETHER FROM ITS HALVES INSIDE THE WORD (ir/pairs.go, toWord; pastrung-2026-12-28 §3): drawn by TestRandomGuards, refused on the browser for `mul [-9007199254740992, …]`, which no program says.
+func TestAPairJustAboveTheLeastWord(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int({ (m + (((m - 2147483648)) * (0 - 1))) }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 1267650600228229401496703205376; k == 1 -> (0 - 9223372036854775807); k == 2 -> 0; k == 3 -> (0 - 7); k == 4 -> 1; k == 5 -> 18446744073709551615; k == 6 -> (0 - 1237940039285380274899124225); k == 7 -> 9; else -> 0 }; m = case { k == 0 -> 2; k == 1 -> 7; k == 2 -> 9007199254740992; k == 3 -> 9007199254740992; k == 4 -> 7; k == 5 -> 2147483648; k == 6 -> 4294967296; k == 7 -> 10; else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	if got, err := runOn(t, src, "browser"); err != nil || strings.Join(strings.Fields(got), " ") != "2147483648 2147483648 2147483648 2147483648 2147483648 2147483648 2147483648 2147483648" {
+		t.Errorf("%q, %v", got, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantHighPartWhole = true
+	_, err := runOn(t, src, "browser")
+	ir.PlantHighPartWhole = false
+	if err == nil || !strings.Contains(err.Error(), "mul [-9007199254740992") {
+		t.Errorf("with the high part taken whole it should be refused, got %v", err)
+	}
+}
+
+// WHAT FLOWS INTO A CHOICE IS IN THE SET OF THE CHOICE (ir/words.go, holds; pastrung-2026-12-28 §4): n is handed on only where it is at least m - 1, of an m from 2^63 - 1 up, so the choice is a natural, and n alone, which may be negative, was refused there.
+func TestWhatFlowsIntoAChoiceOfWords(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if m < 2^63 - 1 { 2^31 } else { if n - m >= 0 - 1 { n } else { n + m - 10 } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { k == 0 -> 2^62 - 1; k == 1 -> 2; k == 2 -> 0 - 6; else -> 2^63 - 1 }; m = case { k == 0 -> 7; k == 1 -> 2^63; k == 2 -> 2^62; else -> 0 - 2^90 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "2147483648 9223372036854775800 2147483648 2147483648" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFlowAskedAlone = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantFlowAskedAlone = false
+	if err == nil || !strings.Contains(err.Error(), "not inside [0, 18446744073709551615]") {
+		t.Errorf("with the value asked alone it should be refused, got %v", err)
+	}
+}
+
+// A CHOICE BETWEEN TWO WORDS MAY STAND IN ANOTHER (ir/big.go, ofTwoWords; pastrung-2026-12-28 §5): drawn by TestRandomGuards, refused on windows as an unsigned word at an `Int`.
+func TestAChoiceOfTwoWordsInAnother(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int({ if m >= (0 - 1237940039285380274899124224) && m < 9223372036854775807 { 2147483648 } else { if ((n - m)) >= (0 - 1) { n } else { ((n + m) - 10) } } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 4611686018427387903; k == 1 -> 2; k == 2 -> (0 - 6); k == 3 -> 9; k == 4 -> 10; k == 5 -> (0 - 8); k == 6 -> (0 - 8); k == 7 -> 9223372036854775807; else -> 0 }; m = case { k == 0 -> 7; k == 1 -> 9223372036854775808; k == 2 -> 4611686018427387904; k == 3 -> (0 - 1237940039285380274899124224); k == 4 -> 7; k == 5 -> 7; k == 6 -> 2; k == 7 -> (0 - 1237940039285380274899124224); else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "2147483648 9223372036854775800 2147483648 2147483648 2147483648 2147483648 2147483648 2147483648" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTwoWordsOneDeep = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantTwoWordsOneDeep = false
+	if err == nil || !strings.Contains(err.Error(), "held in the UNSIGNED word") {
+		t.Errorf("with the inner choice of neither it should be refused, got %v", err)
+	}
+}
+
+// AN ARM THAT A TEST OF A NUMBER PAST THE WORDS RULES OUT HANDS ON WHAT THE CHOICE IS (ir/big.go, flows; pastrung-2026-12-28 §4): after the rung nothing says that no execution enters it, and n was handed on where the choice had been a natural. Drawn by TestRandomGuards.
+func TestAnUnseenArmHandsOnTheChoice(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int({ if m >= (0 - 9223372036854775809) { if m >= (0 - 1237940039285380274899124224) && m < 9223372036854775807 { 2147483648 } else { if ((n - (m * m))) >= (0 - 1) { n } else { ((n + m) - 10) } } } else { 7 } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 4611686018427387903; k == 1 -> 2; k == 2 -> (0 - 6); k == 3 -> 9; k == 4 -> 10; k == 5 -> (0 - 8); k == 6 -> (0 - 8); k == 7 -> 9223372036854775807; else -> 0 }; m = case { k == 0 -> 7; k == 1 -> 9223372036854775808; k == 2 -> 4611686018427387904; k == 3 -> (0 - 1237940039285380274899124224); k == 4 -> 7; k == 5 -> 7; k == 6 -> 2; k == 7 -> (0 - 1237940039285380274899124224); else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "2147483648 9223372036854775800 2147483648 7 2147483648 2147483648 2147483648 7" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFlowForgotten = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantFlowForgotten = false
+	if err == nil || !strings.Contains(err.Error(), "held in the UNSIGNED word") {
+		t.Errorf("with n handed on it should be refused, got %v", err)
 	}
 }

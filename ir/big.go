@@ -206,6 +206,7 @@ type bigs struct {
 	resDem []V
 	// exact are the values that can be held exactly (anyExactable), once
 	exact map[V]bool
+	twos  map[V]bool // the joins of two words (ofTwoWords)
 	bits  int
 	fit   string
 	// the constraints, collected once
@@ -1082,18 +1083,33 @@ func (g *bigs) anyExactable(in []V, promotable map[V]bool) bool {
 
 // ofTwoWords is a join in neither word whose every input is in one: −2^63 ≤ m − 1 in the signed and n − 1 < 2^64 in the unsigned, the choice between them in ℤ alone, by S ↪ ℤ and U ↪ ℤ (widen). Each arm there is a word's residue with its set said (exact.go), no operation held
 // exactly, and it was taken for a join of a host's results and refused as an unsigned word at an `Int` (tworows-2026-12-22). A host's value of unknown size is in neither, and keeps the join its host's. PlantTwoWordsUnjoined.
+// Such a choice may stand in another, or go round a loop: the greatest set of joins each of whose inputs is in a word or is of the set, so one value of unknown size takes out every join it reaches (pastrung-2026-12-28 §5). PlantTwoWordsOneDeep.
 func (g *bigs) ofTwoWords(j bigJoin) bool {
-	inU := func(v V) bool { return g.fact(v).v.within(ep{}, u64Max) }
-	if PlantTwoWordsUnjoined || g.fits(j.v) || inU(j.v) {
+	if PlantTwoWordsUnjoined {
 		return false
 	}
-	for _, u := range j.in {
-		if !g.fits(u) && !inU(u) {
-			return false
+	inU := func(v V) bool { return g.fact(v).v.within(ep{}, u64Max) }
+	if g.twos == nil {
+		g.twos = map[V]bool{}
+		for _, j := range g.joins {
+			g.twos[g.r(j.v)] = !g.fits(j.v) && !inU(j.v)
+		}
+		for fell := true; fell; {
+			fell = false
+			for _, j := range g.joins {
+				if g.twos[g.r(j.v)] && slices.ContainsFunc(j.in, func(u V) bool {
+					return !g.fits(u) && !inU(u) && (!g.twos[g.r(u)] || PlantTwoWordsOneDeep)
+				}) {
+					g.twos[g.r(j.v)], fell = false, true
+				}
+			}
 		}
 	}
-	return true
+	return g.twos[g.r(j.v)]
 }
+
+// PlantTwoWordsOneDeep has a choice in another be of neither (TestAChoiceOfTwoWordsInAnother).
+var PlantTwoWordsOneDeep bool
 
 // PlantTwoWordsUnjoined leaves a choice between a signed word and an unsigned one a word (TestAChoiceBetweenTwoWords).
 var PlantTwoWordsUnjoined bool
@@ -1414,6 +1430,42 @@ func (g *bigs) carried(s *Stmt) {
 		s.Lemma, s.Type = true, rangeText(x)
 	}
 }
+
+// flows states, of each value that leaves r for a join held in the word, the set proven of the join, where the value's own does not say it.
+//
+// WHAT FLOWS INTO A JOIN LIES IN ITS SET, by what that set is: it holds every value that comes. So a value handed on is of it where it is handed on, whatever is known of the value elsewhere. In `if n - m >= -1 { n } else { n + m }` of an m from 2^63 up,
+// n is at least m - 1 there, by a relation, and the choice a natural; the rung takes m out of the relation, and n, of [-8, 2^63 - 1], was then refused in it (pastrung-2026-12-28 §4).
+func (g *bigs) flows(r *Region, t Term, joins []V) {
+	if PlantFlowForgotten {
+		return
+	}
+	if r.T == TBranch {
+		g.flows(r.Then, t, joins)
+		g.flows(r.Else, t, joins)
+	}
+	if r.T != t {
+		return
+	}
+	for j, a := range r.Args {
+		if j >= len(joins) || g.isB(joins[j]) || a < 0 || !holdsAnInteger(g.tg, g.f, a) || !holdsAnInteger(g.tg, g.f, joins[j]) {
+			continue
+		}
+		is, x := g.fs[a].v, g.fs[joins[j]].v
+		if is.bot || x.bot || !x.finite() || is.within(x.lo, x.hi) || !x.within(g.sLo, g.sHi) && !(g.tg.Word.Unsigned && x.within(ep{}, u64Max)) {
+			continue
+		}
+		v := g.fresh(g.f.Types[a])
+		g.fs[v] = fact{v: x}
+		if g.isB(a) {
+			g.b[v] = true
+		}
+		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Name: backName, Type: rangeText(x), Args: []V{a}, Res: []V{v}})
+		r.Args[j] = v
+	}
+}
+
+// PlantFlowForgotten leaves a value handed on what it is known to be alone (TestAnUnseenArmHandsOnTheChoice).
+var PlantFlowForgotten bool
 
 func (g *bigs) put(s Stmt) {
 	g.carried(&s)
@@ -1916,6 +1968,9 @@ func (g *bigs) stmt(s *Stmt) {
 		g.stmts = append(g.stmts, *s)
 	case s.Op == OIf:
 		recv := g.recvOf(s.Res)
+		for _, sub := range s.Sub {
+			g.flows(sub, TYield, s.Res)
+		}
 		g.stmts = append(g.stmts, *s)
 		for _, sub := range s.Sub {
 			g.region(sub, recv)
@@ -1933,6 +1988,8 @@ func (g *bigs) stmt(s *Stmt) {
 			}
 		}
 		recv := g.recvOf(s.Res)
+		g.flows(body, TBreak, s.Res)
+		g.flows(body, TContinue, body.Params)
 		g.stmts = append(g.stmts, *s)
 		g.loopParams = append(g.loopParams, body.Params)
 		g.region(body, recv)

@@ -82,3 +82,25 @@ func TestACallOfTwoValuesSaysTheLoopsInvariant(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantClaimOfTwoUntried, "with a claim of two values tried by no part", loop("t", "0"), "add requires")
 }
+
+// WHAT A DEFINITION ENSURES OF THE ANSWER OF ITS LOOP IS THE LOOP'S INVARIANT, read at each way out (ir/invariant.go, leaving; winvar-2026-12-28). What the steps ensure of the next state stands in the loop as
+// what is known, and nothing in the loop asks it.
+func TestAnAnswersClaimIsTheLoopsInvariant(t *testing.T) {
+	planted.Beside(t)
+	loop := func(first, step, out string) string {
+		return "set Part = record { a ∈ 0..9, b ∈ 0..9 }\n" +
+			"fn turn(s ∈ Part, x ∈ 0..9) (t ∈ Part) ensure t.a == 0 || t.b == 0 { if s.a == 0 { record { a : x, b : 0 } } else { record { a : 0, b : x } } }\n" +
+			"fn all(k ∈ 0..9, u ∈ 0..9) (t ∈ Part) ensure t.a == 0 || t.b == 0 {\n    loop i = 0, s = record { a : " + first + ", b : u } {\n        i >= k -> " + out + "\n" +
+			"        else -> again(i + 1, " + step + ")\n    }\n}\n" +
+			"export fn f(k ∈ 0..9, u ∈ 0..9) (Int) { t = all(k, u); t.a + t.b }\n"
+	}
+	right := loop("0", "turn(s, (u + i) mod 10)", "s")
+	logicAsk(t, []logicCase{
+		{"what each step ensures", right, ""},
+		{"one of two ways out", loop("0", "turn(s, (u + i) mod 10)", "if s.a > 3 { s } else { record { a : 0, b : 5 } }"), ""},
+		{"not true at first", loop("u", "turn(s, (u + i) mod 10)", "s"), "does not establish its `ensure`"},
+		{"not kept", loop("0", "turn(s, (u + i) mod 10) with { a : 1, b : 1 }", "s"), "does not establish its `ensure`"},
+		{"kept, and not what is answered", loop("0", "turn(s, (u + i) mod 10)", "s with { a : 1, b : 1 }"), "does not establish its `ensure`"},
+	})
+	logicPlanted(t, &ir.PlantAnswersClaimNoInvariant, "with an answer's claim no invariant", right, "does not establish its `ensure`")
+}

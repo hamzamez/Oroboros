@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/presburger"
 	"github.com/hamzamez/oroboros/tally"
@@ -56,47 +57,84 @@ func (x *prover) claimed(s *Stmt, open []*Stmt) []*cand {
 		if o.Claim == nil || !plain(o.Claim.P) || len(out) == 8 {
 			continue
 		}
-		at, ok := make([]int, len(o.Args)), make([]bool, len(o.Args)) // which variable, and whether it is one or the same at every state
-		for i, a := range o.Args {
-			at[i] = x.varOf(s, a)
-			ok[i] = at[i] >= 0 || x.apartFrom(s, a)
-		}
-		try := func(p *Prop, all bool) bool {
-			its, able := false, true
-			of := func(i int) { its, able = its || at[i] >= 0, able && ok[i] }
-			if all {
-				for i := range at {
-					of(i)
+		for _, args := range x.leaving(s, o.Args) {
+			at, ok := make([]int, len(args)), make([]bool, len(args)) // which variable, and whether it is one or the same at every state
+			for i, a := range args {
+				at[i] = x.varOf(s, a)
+				ok[i] = at[i] >= 0 || x.apartFrom(s, a)
+			}
+			try := func(p *Prop, all bool) bool {
+				its, able := false, true
+				of := func(i int) { its, able = its || at[i] >= 0, able && ok[i] }
+				if all {
+					for i := range at {
+						of(i)
+					}
+				} else {
+					p.argsOf(of)
 				}
-			} else {
-				p.argsOf(of)
+				if !its || !able {
+					return able
+				}
+				w := o
+				if !all || !slices.Equal(args, o.Args) {
+					w = &Stmt{Op: o.Op, Args: args, Claim: &Claim{P: p}}
+				}
+				c := &cand{loop: s, whole: w, vars: at}
+				c.head = x.candAt(c, s.Sub[0].Params)
+				if k := fmt.Sprint(c.head); !seen[k] {
+					seen[k] = true
+					out = append(out, c)
+				}
+				return true
 			}
-			if !its || !able {
-				return able
-			}
-			w := o
-			if !all {
-				w = &Stmt{Op: o.Op, Args: o.Args, Claim: &Claim{P: p}}
-			}
-			c := &cand{loop: s, whole: w, vars: at}
-			c.head = x.candAt(c, s.Sub[0].Params)
-			if k := fmt.Sprint(c.head); !seen[k] {
-				seen[k] = true
-				out = append(out, c)
-			}
-			return true
-		}
-		// ONE THAT SPEAKS OF ANOTHER VALUE TOO IS TRIED BY ITS SENTENCES: `VarAdd(s, x)` asks one thing of the loop's s and one of x, and what it asks of s was tried of no one (winvar-2026-12-28)
-		if whole := try(o.Claim.P, true); !whole && !PlantClaimOfTwoUntried {
-			for _, p := range conjunctsOf(o.Claim.P) {
-				if len(out) < 8 {
-					try(p, false)
+			// ONE THAT SPEAKS OF ANOTHER VALUE TOO IS TRIED BY ITS SENTENCES: `VarAdd(s, x)` asks one thing of the loop's s and one of x, and what it asks of s was tried of no one (winvar-2026-12-28)
+			if whole := try(o.Claim.P, true); !whole && !PlantClaimOfTwoUntried {
+				for _, p := range conjunctsOf(o.Claim.P) {
+					if len(out) < 8 {
+						try(p, false)
+					}
 				}
 			}
 		}
 	}
 	return out
 }
+
+// leaving is a claim's arguments as a loop has them: as they are, and, of a claim of what the loop answers, as each way out of it gives them. What is asked of the answer is asked there of the loop's own
+// variables, so a definition that ends in a loop and ensures of its answer what its steps ensure of theirs has its invariant written already (winvar-2026-12-28).
+func (x *prover) leaving(s *Stmt, args []V) [][]V {
+	out := [][]V{args}
+	if PlantAnswersClaimNoInvariant {
+		return out
+	}
+	through := func(as []V, d *Stmt) { // as at each of d's exits
+		x.exits(d, func(e, _ *Region) {
+			if len(out) >= 8 {
+				return
+			}
+			bs := slices.Clone(as)
+			for i, a := range bs {
+				if x.def[a] == d && x.nth[a] < len(e.Args) {
+					bs[i] = e.Args[x.nth[a]]
+				}
+			}
+			out = append(out, bs)
+		})
+	}
+	if slices.ContainsFunc(args, func(a V) bool { return x.def[a] == s }) {
+		through(args, s)
+	}
+	for k := 1; k < len(out); k++ { // a choice in a way out is two ways out
+		if i := slices.IndexFunc(out[k], func(a V) bool { return x.def[a] != nil && x.def[a].Op == OIf }); i >= 0 {
+			through(out[k], x.def[out[k][i]])
+		}
+	}
+	return out
+}
+
+// PlantAnswersClaimNoInvariant tries a claim of what a loop answers as no invariant of it, as before (TestAnAnswersClaimIsTheLoopsInvariant).
+var PlantAnswersClaimNoInvariant bool
 
 // PlantClaimOfTwoUntried drops a claim one of whose values is neither the loop's nor the same at every state, as before (TestACallOfTwoValuesSaysTheLoopsInvariant).
 var PlantClaimOfTwoUntried bool

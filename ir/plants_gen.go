@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1048 planted faults, registered so that a memo can key on the active ones.
+// 1060 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -21,6 +21,8 @@ func init() {
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
 		"PlantAnswerHoldsNothing":           &PlantAnswerHoldsNothing,
 		"PlantAnswerKeyNoFacts":             &PlantAnswerKeyNoFacts,
+		"PlantAnswerOfAnyCode":              &PlantAnswerOfAnyCode,
+		"PlantAnswerOfTheCompiler":          &PlantAnswerOfTheCompiler,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnswerTakenForNew":            &PlantAnswerTakenForNew,
 		"PlantAnswerUnasked":                &PlantAnswerUnasked,
@@ -33,6 +35,7 @@ func init() {
 		"PlantAnyRemovedKey":                &PlantAnyRemovedKey,
 		"PlantAnyRoundAStep":                &PlantAnyRoundAStep,
 		"PlantAnyWordEnded":                 &PlantAnyWordEnded,
+		"PlantAnyWordIsSigned":              &PlantAnyWordIsSigned,
 		"PlantAppliedSetBare":               &PlantAppliedSetBare,
 		"PlantArgumentUnsolved":             &PlantArgumentUnsolved,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
@@ -74,6 +77,7 @@ func init() {
 		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
 		"PlantBitsOneNumber":                &PlantBitsOneNumber,
 		"PlantBodiesForgotten":              &PlantBodiesForgotten,
+		"PlantBodyAnswerMade":               &PlantBodyAnswerMade,
 		"PlantBodyGivesAlways":              &PlantBodyGivesAlways,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
@@ -86,6 +90,7 @@ func init() {
 		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundaryTableUnasked":         &PlantBoundaryTableUnasked,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
+		"PlantBufferGoesOn":                 &PlantBufferGoesOn,
 		"PlantBufferOutlined":               &PlantBufferOutlined,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
 		"PlantCacheKeyNoPlants":             &PlantCacheKeyNoPlants,
@@ -179,6 +184,7 @@ func init() {
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsOfALoopAlone":        &PlantConstantsOfALoopAlone,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
+		"PlantCopyOfAnyLength":              &PlantCopyOfAnyLength,
 		"PlantCopyTwice":                    &PlantCopyTwice,
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
@@ -387,6 +393,7 @@ func init() {
 		"PlantHostRunBitsGuessed":           &PlantHostRunBitsGuessed,
 		"PlantHostValuesEndOpen":            &PlantHostValuesEndOpen,
 		"PlantHostWordUnread":               &PlantHostWordUnread,
+		"PlantHostsWordProven":              &PlantHostsWordProven,
 		"PlantHullOfOneCall":                &PlantHullOfOneCall,
 		"PlantHullUnasked":                  &PlantHullUnasked,
 		"PlantHullUnproven":                 &PlantHullUnproven,
@@ -430,6 +437,7 @@ func init() {
 		"PlantKindsLeftToTheVerifier":       &PlantKindsLeftToTheVerifier,
 		"PlantKnownCompilersName":           &PlantKnownCompilersName,
 		"PlantKnownImplied":                 &PlantKnownImplied,
+		"PlantKnownOfAnswerUnasked":         &PlantKnownOfAnswerUnasked,
 		"PlantKnownUnfiltered":              &PlantKnownUnfiltered,
 		"PlantKnownUnsaid":                  &PlantKnownUnsaid,
 		"PlantLargeUnrounded":               &PlantLargeUnrounded,
@@ -899,6 +907,7 @@ func init() {
 		"PlantStringEscapes":                &PlantStringEscapes,
 		"PlantStringUnescaped":              &PlantStringUnescaped,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
+		"PlantSymbolChanges":                &PlantSymbolChanges,
 		"PlantSymbolNoCodomain":             &PlantSymbolNoCodomain,
 		"PlantTableActsDropped":             &PlantTableActsDropped,
 		"PlantTableAnywhere":                &PlantTableAnywhere,
@@ -941,6 +950,7 @@ func init() {
 		"PlantTextPartsSwapped":             &PlantTextPartsSwapped,
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
+		"PlantTextsAlike":                   &PlantTextsAlike,
 		"PlantTextsAreBooleans":             &PlantTextsAreBooleans,
 		"PlantTextsCalleesUnread":           &PlantTextsCalleesUnread,
 		"PlantTextsEndOpen":                 &PlantTextsEndOpen,
@@ -961,6 +971,7 @@ func init() {
 		"PlantTrapWordUnmet":                &PlantTrapWordUnmet,
 		"PlantTrialFailedForgotten":         &PlantTrialFailedForgotten,
 		"PlantTrimRemovesNothing":           &PlantTrimRemovesNothing,
+		"PlantTrimWaitedFor":                &PlantTrimWaitedFor,
 		"PlantTruthArmsForgotten":           &PlantTruthArmsForgotten,
 		"PlantTruthOfAnyIndex":              &PlantTruthOfAnyIndex,
 		"PlantTruthPromiseUnseen":           &PlantTruthPromiseUnseen,
@@ -1013,6 +1024,7 @@ func init() {
 		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantW5DoubleJoinRange":            &PlantW5DoubleJoinRange,
 		"PlantWayOutIsARound":               &PlantWayOutIsARound,
+		"PlantWholeCopiesMade":              &PlantWholeCopiesMade,
 		"PlantWideInTheWords":               &PlantWideInTheWords,
 		"PlantWideLiteralKept":              &PlantWideLiteralKept,
 		"PlantWideTableInTheWords":          &PlantWideTableInTheWords,

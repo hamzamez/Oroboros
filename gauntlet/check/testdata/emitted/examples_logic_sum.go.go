@@ -5,10 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (strconv.Itoa(322))
 	fmt.Println(v3)
-	return 322
+	return 
 }
 
 func GenMark(v0 []byte) int {

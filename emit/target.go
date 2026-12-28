@@ -1321,10 +1321,7 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 		if d == "" {
 			continue
 		}
-		err := core.WalkPaths(d, func(fp string, info os.FileInfo, err error) error {
-			if err != nil || info.IsDir() || !strings.HasSuffix(fp, ".oro") {
-				return nil
-			}
+		err := fragmentsIn(d, func(fp, src string, err error) error {
 			key := fp
 			if abs, err := filepath.Abs(fp); err == nil {
 				key = abs
@@ -1338,15 +1335,10 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 			// reported either, and the program was told `(use m)` matched no file.
 			// A bad escape in lib/os/java.oro made every Java program say `os` did
 			// not exist (hoststring-2026-09-24).
-			src, frag, err := fragmentText(fp, fs.FileInfoToDirEntry(info))
 			if err != nil {
 				return fmt.Errorf("%s: a library file on the search path cannot be read: %w", fp, err)
 			}
-			// Cheap reject before parsing: most library files have none, and a file
-			// that declares no `provides` is the module loader's to read and judge.
-			if !frag {
-				return nil
-			}
+			// A file that declares no `provides` is the module loader's to read and judge (fragmentsIn).
 			// ITS PACKAGE, read off its header lines before any parse: a file out
 			// of the package of every module it provides is no fragment of them
 			pkg := filePackage(d, fp)
@@ -2680,11 +2672,11 @@ func (tg *Target) ResolveBackend() (string, error) {
 // halves of target loading agree.
 func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	var files []string
-	err := core.WalkPaths(dir, func(fp string, info os.FileInfo, err error) error {
+	err := core.WalkDir(dir, func(fp string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if !info.IsDir() && strings.HasSuffix(fp, ".oro") && !im.Without[fp] {
+		if !e.IsDir() && strings.HasSuffix(fp, ".oro") && !im.Without[fp] {
 			files = append(files, fp)
 		}
 		return nil

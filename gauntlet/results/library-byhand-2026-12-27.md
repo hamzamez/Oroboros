@@ -1,6 +1,6 @@
 # The library beside the same algorithms by hand
 
-**Status: the measurement is prepared and not taken.** The numbers of §2 are written by the command of §1, on a quiet machine. Nothing here is a time but where it is said, and then it is of a busy day and no result.
+**Timed on a quiet machine on 2026-12-28.** The geometric mean of the library to the same algorithm by hand is 1.03 on Go and 1.15 on Windows. Five rows are over by more than a third: `csv` and `grammar` on Go, `texts` (4.2 times), `chars` (2.0) and `format` (1.6) on Windows; §3 says what each slower row is owed to.
 
 ## 1. The method
 
@@ -24,13 +24,50 @@ go run -C gauntlet/library/harness . -work C:/d/oroboros-tmp/w/bench-lib/run -in
 
 <!-- numbers -->
 
-*(not taken yet)*
+Taken 2026-12-28 01:15, on processor 7 alone, 11 rounds, 9 minutes in all. The calibration took 726 ms before and 726 after; its reference is 687.
+
+Microseconds for the work done once, the least / the median. A ratio is of the leasts, to the same algorithm by hand in the same column's language, and in brackets the median of the rounds' own; above 1.15 it is set **bold**, and `?` says that the two do not agree on that.
+
+| module | size | times | Go by hand | the library on Go | ratio | Go's own library, ratio | C by hand | the library on Windows | ratio | Windows to Go |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `next/heap` | 1000 | 15700 | 47.5 / 47.6 | 40.9 / 40.9 | 0.86 (0.86) | **2.07** (2.07) | 29.7 / 29.7 | 19.1 / 19.1 | 0.64 (0.64) | 0.47 |
+| `next/ring` | 1000 | 17687 | 24.9 / 25.0 | 16.6 / 16.7 | 0.67 (0.67) |  | 17.5 / 17.5 | 23.3 / 23.3 | **1.34** (1.33) | 1.40 |
+| `next/fenwick` | 10000 | 2065 | 161 / 161 | 160 / 160 | 0.99 (0.99) |  | 142 / 143 | 143 / 144 | 1.01 (1.00) | 0.90 |
+| `next/union` | 100000 | 172 | 2177 / 2181 | 1887 / 1888 | 0.87 (0.87) |  | 1871 / 1885 | 1712 / 1715 | 0.91 (0.91) | 0.91 |
+| `next/relation` | 10000 | 115 | 2681 / 2687 | 2700 / 2702 | 1.01 (1.01) | 0.94 (0.94) | 2712 / 2716 | 2789 / 2818 | 1.03 (1.03) | 1.03 |
+| `next/reach` | 100000 | 218 | 1690 / 1710 | 1779 / 1791 | 1.05 (1.05) |  | 1285 / 1293 | 1371 / 1373 | 1.07 (1.06) | 0.77 |
+| `next/fold` | 100000 | 3740 | 92.5 / 92.6 | 97.4 / 98.9 | 1.05 (1.07) |  | 80.7 / 80.7 | 82.1 / 82.3 | 1.02 (1.02) | 0.84 |
+| `next/list` | 10000 | 6395 | 45.0 / 45.5 | 55.8 / 56.1 | **1.24** (1.24) | 1.00 (0.99) | 40.6 / 40.6 | 51.3 / 51.7 | **1.26** (1.27) | 0.92 |
+| `next/matrix` | 64 | 1488 | 262 / 263 | 321 / 324 | **1.23** (1.23) |  | 208 / 210 | 187 / 200 | 0.90 (0.94) | 0.58 |
+| `next/hex` | 100000 | 2730 | 204 / 205 | 204 / 206 | 1.00 (1.00) | 0.67 (0.68) | 110 / 110 | 116 / 116 | 1.05 (1.05) | 0.57 |
+| `next/csv` | 2000 | 1961 | 143 / 147 | 216 / 219 | **1.51** (1.50) | **3.43** (3.37) | 202 / 205 | 178 / 180 | 0.88 (0.87) | 0.82 |
+| `next/format` | 1000 | 3146 | 87.0 / 87.2 | 101 / 102 | **1.16** (1.17) | **1.72** (1.72) | 136 / 136 | 213 / 215 | **1.57** (1.58) | 2.10 |
+| `next/texts` | 1000 | 7860 | 129 / 130 | 104 / 104 | 0.80 (0.80) | **1.51** (1.51) | 38.0 / 38.1 | 160 / 160 | **4.21** (4.20) | 1.54 |
+| `next/chars` | 100000 | 1134 | 525 / 527 | 427 / 428 | 0.81 (0.81) |  | 257 / 258 | 507 / 508 | **1.97** (1.97) | 1.19 |
+| `next/random` | 10000 | 8203 | 48.6 / 48.6 | 48.5 / 48.5 | 1.00 (1.00) |  | 36.7 / 36.7 | 36.6 / 36.6 | 1.00 (1.00) | 0.76 |
+| `sort` | 10000 | 719 | 490 / 491 | 533 / 533 | 1.09 (1.09) | **2.52** (2.53) | 443 / 443 | 416 / 417 | 0.94 (0.94) | 0.78 |
+| `grammar` | 200 | 1821 | 203 / 203 | 323 / 324 | **1.59** (1.59) |  | 164 / 165 | 201 / 201 | **1.22** (1.22) | 0.62 |
+| `int` | 1000 | 3198 | 116 / 116 | 119 / 119 | 1.03 (1.03) |  | 98.7 / 98.8 | 94.0 / 94.0 | 0.95 (0.95) | 0.79 |
+
+Geometric mean of the ratios: Go 1.030, Windows 1.154. The start of a program, and the making of what it reads, is taken off each time; it is under 5% of a run, or what it is is said.
 
 <!-- /numbers -->
 
 ## 3. What a slower row is owed to
 
-*(for each bold ratio, after a profile: the memory model, something not built, or the compiler)*
+Each row above 1.15, after a profile of 2026-12-28 (`gauntlet/windows/sample.go`, which now gives the program its arguments, and Go's own). None is owed to the memory model but the third of `texts` that §4 measured.
+
+| row | what it is | whose |
+|---|---|---|
+| `texts` on Windows, 4.2 | two thirds of the time is the system's heap. A line takes four regions where C takes one: a text made of a table copied the table and gave it back. **Mended** (`ir/wholecopy.go`): a copy of the whole of a table is that table. 1,354 ms to 974 for the row's work, two regions left | the compiler, mended in part; the part `trimmed` cuts is a copy (the memory model); asking whether it is UTF-8 (nothing proves it) |
+| `format` on Windows, 1.6 | three quarters is the heap. The same mend, and a number's digits written once into a text of their length where they were written into 20 places of the heap and copied ([render](render-2026-12-28.md)): 484 ms, from 643 | the compiler's library of terms, **mended**; what is left is texts put together one after another |
+| `chars` on Windows, 2.0 | three counts, each `if p { n + 1 } else { n }`, of letters that no processor foresees. By hand `n += p` adds 0 or 1; ours are branches, and LLVM threads one into the next | the compiler: such a sum is printed as a branch |
+| `ring` on Windows, 1.3 | the place after the last was found as `head + 1 - cap`, five steps each waiting for the one before, where C writes 0: at the end it is met exactly | the library, one line, **mended**: 499 ms to 402 |
+| `list` on Windows, 1.3 | a fifth is the growing: `t := array { if i < n { t[i] } else { e } : … }` asks of each entry which side it is on. A rule on a split domain is two loops (ADR 0108), but one that fills a `var` is made a loop of stores before that pass sees it. C has `realloc` besides, which may copy nothing | the compiler |
+| `grammar` on both, 1.6 and 1.2 | the machine that reads the grammar's table asks at each step whether its place is inside, which is not proven, and Go asks four times more | the library: an invariant of the program's table, not found |
+| `csv` on Go, 1.5 | a field's end is found and then the field is copied, two loops where by hand there is one | the library's algorithm |
+| `matrix` on Go, 1.2 | the row's beginning `i * n` is computed for each entry and the entry's place asked again. Go's compiler takes nothing out of a loop | the compiler: what a loop does not change is not taken out of it on Go; a row as a part would end both |
+| `list` and `format` on Go, 1.2 | not profiled again; of `format`, §4 | |
 
 ## 4. Found while preparing
 
@@ -78,5 +115,5 @@ So **`hex` near 1 on Windows says that the compiler does two passes as C does, n
 | proofs | each of the 18 is proven on Go and on Windows, no `-checked` |
 | compiler, library, emission | nothing changed; `gauntlet/library/harness` is a module of its own and no step of the check compiles it |
 | compile time | all 80 programs and the compiler in 185 and 219 s, two builds on a busy machine |
-| owed | the numbers, and §3 |
+| owed | the numbers again after the mends |
 | not built | the browser; more than one size a bench; a form by hand of what waits on the outside |

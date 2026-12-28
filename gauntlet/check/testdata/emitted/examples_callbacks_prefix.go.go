@@ -9,7 +9,7 @@ import "strconv"
 var oroGentbl311f1f779b764a8b___int = []int{3, 1, 4, 1, 5, 8, 2, 6}
 var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
 
-func GenMain() int {
+func GenMain() {
 	var v3c int
 	v0 := oroGentbl911ffed8f0b744f2___int
 	v1 := oroGentbl311f1f779b764a8b___int
@@ -42,6 +42,6 @@ func GenMain() int {
 	v29 := (strconv.Itoa(v23))
 	fmt.Println(v29)
 	fmt.Println("6")
-	return 6
+	return 
 }
 

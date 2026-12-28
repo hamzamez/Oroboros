@@ -11,6 +11,8 @@ import "github.com/hamzamez/oroboros/emit"
 // stayed reachable: a test process loads one per compile.
 type registry struct {
 	callees map[calleeKey]*Func
+	// written is each body of the program (eval/bodies.go) as its claims are asked of it, for a run to go into (hostrun.go); nothing where no run is asked
+	written map[string]*Func
 	// text is the functions of the program read from its text last (RegisterProgram), whose guards the verifier reads as it does those of one it compiled
 	text     map[string]*Func
 	calleeEr map[calleeKey]error

@@ -67,6 +67,6 @@ export function genMain() {
 	const v181 = r2 ?? 0;
 	console.log((String(((v180 === 0) ? v181 : -1))));
 	console.log((String(v10)));
-	return v10;
+	return;
 }
 

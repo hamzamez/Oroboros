@@ -369,6 +369,17 @@ func recordTimes(base, sweep map[timeKey]time.Duration, slow, cleared, fast []sl
 	return out
 }
 
+// knownTimes is the times of the compiles the table has.
+func knownTimes(base, now map[timeKey]time.Duration) map[timeKey]time.Duration {
+	out := map[timeKey]time.Duration{}
+	for k, t := range now {
+		if _, known := base[k]; known {
+			out[k] = t
+		}
+	}
+	return out
+}
+
 // confirmFaster decides, for -accept, which of the screen's faster compiles are
 // real: faster in both sweeps, the machine's speed taken out, and faster in a pair
 // against the baseline's own binary. Only those are recorded.

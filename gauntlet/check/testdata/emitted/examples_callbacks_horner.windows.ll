@@ -67,13 +67,13 @@ entry:
   ret i64 %v4
 }
 
-define range(i64 0, 90) i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s17 = alloca i1
   %.s22 = alloca i64
-  %v2 = call i64 @"io.print_int#kept"(i64 89)
+  %v2 = call i1 @"win/print.print_int#kept"(i64 89)
   store i64 0, ptr %.s4
   store i64 0, ptr %.s5
   br label %.head2
@@ -111,18 +111,12 @@ entry:
   store i64 %v26, ptr %.s5
   br label %.head2
 .else8:
-  %v33 = call i64 @"io.print_int#kept"(i64 %v6)
+  %v33 = call i1 @"win/print.print_int#kept"(i64 %v6)
   br label %.exit3
 .exit3:
-  %v35 = call i64 @"io.print_int#kept"(i64 7)
-  %v37 = call i64 @"io.print_int#kept"(i64 2)
-  ret i64 %v37
-}
-
-define internal range(i64 0, 90) i64 @"io.print_int#kept"(i64 range(i64 0, 90) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
+  %v35 = call i1 @"win/print.print_int#kept"(i64 7)
+  %v37 = call i1 @"win/print.print_int#kept"(i64 2)
+  ret void
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

@@ -315,6 +315,8 @@ type printer struct {
 	f       *ir.Func
 	pl      *plan.Plan
 	b       strings.Builder
+	choice  map[*ir.Stmt]bool      // chosen's answers
+	steered map[ir.V][]func() bool // of a truth value, whether each that reads it goes by it
 	allocas []string
 	slots   map[ir.V]string // a joined value's alloca
 	names   map[ir.V]string // a value spelled other than %vN: a new table's pointer
@@ -861,8 +863,9 @@ func (p *printer) region(r *ir.Region, x exits) {
 	case ir.TContinue:
 		p.send(x.cont, r.Args)
 	case ir.TBranch:
-		if x.cont != nil && p.speculable(r.Then) && p.speculable(r.Else) {
-			p.selects(r, x.cont)
+		if x.cont != nil && p.speculable(r.Then, ir.TContinue) && p.speculable(r.Else, ir.TContinue) {
+			p.selects(p.val(r.Cond), r.Then, r.Else, x.cont)
+			p.line("br label %%%s", x.cont.label)
 			return
 		}
 		th, el := p.fresh("then"), p.fresh("else")
@@ -878,11 +881,11 @@ func (p *printer) region(r *ir.Region, x exits) {
 	}
 }
 
-// speculable reports an arm that goes round its loop computing only
+// speculable reports an arm that ends so, computing only
 // operations that are pure and have no undefined behaviour, only poison: so
 // computing it when it is not taken changes nothing.
-func (p *printer) speculable(r *ir.Region) bool {
-	if r.T != ir.TContinue {
+func (p *printer) speculable(r *ir.Region, end ir.Term) bool {
+	if r.T != end {
 		return false
 	}
 	for i := range r.Stmts {
@@ -893,12 +896,72 @@ func (p *printer) speculable(r *ir.Region) bool {
 			if s.Mode == ir.MTrap {
 				return false
 			}
+		case ir.OIf:
+			if !p.chosen(s) {
+				return false
+			}
+		case ir.ODiv:
+			if !PlantAnyArmComputed {
+				return false
+			}
 		default:
 			return false
 		}
 	}
 	return true
 }
+
+// chosen is whether an `if` whose value is read is a choice of two values, both computed. A CHOICE IS DATA OR CONTROL BY WHO READS IT: a truth value that only says where to go is made by
+// going there, the sooner the better (`c == 32 || c == 9 || …` before a branch: the tokenizer was 1.28 times slower with each comparison made), and a number, or a truth value that
+// chooses one, is computed, so that no branch is guessed (three counts of letters: 0.54; choice-2026-12-28).
+func (p *printer) chosen(s *ir.Stmt) bool {
+	if PlantChoiceBranches {
+		return false
+	}
+	if is, ok := p.choice[s]; ok {
+		return is
+	}
+	is := p.speculable(s.Sub[0], ir.TYield) && p.speculable(s.Sub[1], ir.TYield) && !slices.ContainsFunc(s.Res, p.steers)
+	if p.choice == nil {
+		p.choice = map[*ir.Stmt]bool{}
+	}
+	p.choice[s] = is
+	return is
+}
+
+// steers is whether a branch is taken by v: it is the condition of one, or what an `if` answers that one is taken by.
+func (p *printer) steers(v ir.V) bool {
+	if p.steered == nil {
+		p.steered = map[ir.V][]func() bool{}
+		at := func(v ir.V, is func() bool) { v = p.pl.Res(v); p.steered[v] = append(p.steered[v], is) }
+		p.f.Walk(func(r *ir.Region) {
+			if r.T == ir.TBranch {
+				at(r.Cond, func() bool { return !p.speculable(r.Then, ir.TContinue) || !p.speculable(r.Else, ir.TContinue) })
+			}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				if s.Op != ir.OIf {
+					continue
+				}
+				at(s.Args[0], func() bool { return !p.chosen(s) })
+				for _, q := range s.Sub {
+					if q.T == ir.TYield {
+						for k, a := range q.Args {
+							if p.f.Types[s.Res[k]] == "bool" {
+								at(a, func() bool { return p.steers(s.Res[k]) })
+							}
+						}
+					}
+				}
+			}
+		})
+	}
+	return !PlantControlComputed && p.f.Types[v] == "bool" && slices.ContainsFunc(p.steered[p.pl.Res(v)], func(is func() bool) bool { return is() })
+}
+
+// PlantChoiceBranches prints each such `if` as a branch, as before; PlantControlComputed computes a truth value that only steers one; PlantAnyArmComputed computes an arm that divides, where
+// it is not taken too (TestAChoiceIsDataOrControl).
+var PlantChoiceBranches, PlantControlComputed, PlantAnyArmComputed bool
 
 // selects prints a branch both of whose arms go round the loop as ONE back
 // edge whose arguments are chosen (ADR 0080 item 2, backend-2026-10-26 §4):
@@ -908,23 +971,25 @@ func (p *printer) speculable(r *ir.Region) bool {
 // sieve's count of unmarked bytes, a branch that mispredicts on the primes'
 // pattern, ran at 0.63 of MASM so and at 0.99 as a branch, which clang -O2 did
 // not if-convert.
-func (p *printer) selects(r *ir.Region, cont *target) {
-	for _, arm := range []*ir.Region{r.Then, r.Else} {
+func (p *printer) selects(cond string, then, els *ir.Region, cont *target) {
+	for _, arm := range []*ir.Region{then, els} {
 		for i := range arm.Stmts {
 			p.stmt(&arm.Stmts[i], exits{})
 		}
 	}
-	for i := range r.Then.Args {
+	for i := range then.Args {
+		if cont.unread(p, i) {
+			continue
+		}
 		ty := p.ty(cont.slots[i])
-		a, b := p.asTo(r.Then.Args[i], ty, cont.slots[i]), p.asTo(r.Else.Args[i], ty, cont.slots[i])
+		a, b := p.asTo(then.Args[i], ty, cont.slots[i]), p.asTo(els.Args[i], ty, cont.slots[i])
 		v := a
 		if a != b {
 			v = "%" + p.fresh("sel")
-			p.line("%s = select i1 %s, %s %s, %s %s", v, p.val(r.Cond), ty, a, ty, b)
+			p.line("%s = select i1 %s, %s %s, %s %s", v, cond, ty, a, ty, b)
 		}
 		p.line("store %s %s, ptr %s", ty, v, p.slot(cont.slots[i]))
 	}
-	p.line("br label %%%s", cont.label)
 }
 
 // inner is the exits of a region an operation owns: its yield goes to the
@@ -980,6 +1045,11 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 	case ir.OSet:
 		p.store(s.Args[0], s.Args[1], s.Args[2])
 	case ir.OIf:
+		if p.chosen(s) {
+			p.selects(p.val(s.Args[0]), s.Sub[0], s.Sub[1], &target{slots: s.Res, ends: true})
+			p.load(p.read(s.Res))
+			break
+		}
 		th, el, join := p.fresh("then"), p.fresh("else"), p.fresh("join")
 		p.line("br i1 %s, label %%%s, label %%%s", p.val(s.Args[0]), th, el)
 		y := &target{slots: s.Res, label: join, ends: true}

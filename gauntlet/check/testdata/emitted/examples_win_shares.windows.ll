@@ -24,12 +24,12 @@ declare dllimport ptr @lstrcpynW(ptr, ptr, i32)
 declare dllimport void @RtlMoveMemory(ptr, ptr, i64)
 declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
-@.str.0 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"a machine of no name\00" }, align 8
-@.str.1 = private unnamed_addr constant { i64, [18 x i8] } { i64 17, [18 x i8] c"in the workgroup \00" }, align 8
+@.str.0 = private unnamed_addr constant { i64, [18 x i8] } { i64 17, [18 x i8] c"in the workgroup \00" }, align 8
+@.str.1 = private unnamed_addr constant { i64, [15 x i8] } { i64 14, [15 x i8] c"in the domain \00" }, align 8
 @.str.10 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"-\00" }, align 8
-@.str.11 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [15 x i8] } { i64 14, [15 x i8] c"in the domain \00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c"in neither \00" }, align 8
+@.str.11 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"a machine of no name\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c"in neither \00" }, align 8
+@.str.3 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c".\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c", kind \00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [11 x i8] } { i64 10, [11 x i8] c", Windows \00" }, align 8
@@ -39,96 +39,385 @@ declare void @llvm.trap()
 
 define void @gen_main() #0 {
 entry:
-  %.cell1 = alloca i64
+  %.s26 = alloca ptr
   %.s31 = alloca ptr
-  %.s36 = alloca ptr
-  %.s50 = alloca ptr
+  %.s43 = alloca ptr
+  %.agg1 = call { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } @gen_windows_lmwksta_NetWkstaGetInfo_null_100()
+  %v0 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 0
+  %v1 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 1
+  %v2 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 2
+  %v3 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 3
+  %v4 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 4
+  %v5 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 5
+  %v6 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 6
+  %v7 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 7
+  %v8 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.agg1, 8
+  %v9 = getelementptr i8, ptr %v4, i64 0
+  %v10 = getelementptr i8, ptr %v9, i64 0
+  %v11 = load i64, ptr %v9
+  %v13 = call i1 @term.lang.text_drop(ptr %v10, i64 %v11, i64 1)
+  %v15 = icmp eq i64 %v0, 0
+  br i1 %v15, label %.then6, label %.else7
+.then6:
+  %v17 = call ptr @"or~588a17cb86"(i64 %v1, ptr %v2)
+  %v19 = call ptr @"lang.cat~45933d966a"(ptr %v17)
+  %v20 = call ptr @"lang.render~8c6236a79e"(i64 %v6)
+  %v21 = call ptr @"lang.cat~4b4f58a693"(ptr %v19, ptr %v20)
+  %v23 = call ptr @"lang.cat~33b9e38740"(ptr %v21)
+  %v24 = call ptr @"lang.render~8c6236a79e"(i64 %v7)
+  %v25 = call ptr @"lang.cat~4b4f58a693"(ptr %v23, ptr %v24)
+  %v26 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v25)
+  br label %.join8
+.else7:
+  %v28 = getelementptr i8, ptr %v2, i64 0
+  %v29 = getelementptr i8, ptr %v28, i64 0
+  %v30 = load i64, ptr %v28
+  %v32 = call i1 @term.lang.text_drop(ptr %v29, i64 %v30, i64 1)
+  %v34 = call i64 @"win/print.print_str~188254af00"()
+  br label %.join8
+.join8:
+  %.agg20 = call { i64, ptr, i64, i64 } @gen_windows_lmjoin_NetGetJoinInformation_null()
+  %v35 = extractvalue { i64, ptr, i64, i64 } %.agg20, 0
+  %v36 = extractvalue { i64, ptr, i64, i64 } %.agg20, 1
+  %v37 = extractvalue { i64, ptr, i64, i64 } %.agg20, 2
+  %v38 = extractvalue { i64, ptr, i64, i64 } %.agg20, 3
+  %v40 = icmp eq i64 %v37, 2
+  br i1 %v40, label %.then23, label %.else24
+.then23:
+  store ptr @.str.0, ptr %.s26
+  br label %.join25
+.else24:
+  %v46 = icmp eq i64 %v37, 3
+  br i1 %v46, label %.then28, label %.else29
+.then28:
+  store ptr @.str.1, ptr %.s31
+  br label %.join30
+.else29:
+  store ptr @.str.2, ptr %.s31
+  br label %.join30
+.join30:
+  %v47 = load ptr, ptr %.s31
+  store ptr %v47, ptr %.s26
+  br label %.join25
+.join25:
+  %v41 = load ptr, ptr %.s26
+  %v52 = call ptr @"or~588a17cb86"(i64 %v35, ptr %v36)
+  %v53 = call ptr @"lang.cat~7ff908f25b"(ptr %v41, ptr %v52)
+  %v54 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v53)
+  %.agg35 = call { i64, i64 } @"windows/lmshare.NetShareEnum_null_1~6a2298aab1"()
+  %v56 = extractvalue { i64, i64 } %.agg35, 0
+  %v57 = extractvalue { i64, i64 } %.agg35, 1
+  %v59 = icmp eq i64 %v56, 0
+  br i1 %v59, label %.then38, label %.else39
+.then38:
+  %v62 = call ptr @"lang.render~8c6236a79e"(i64 %v57)
+  %v64 = call ptr @"lang.cat~b4f85f7477"(ptr %v62)
+  store ptr %v64, ptr %.s43
+  br label %.join40
+.else39:
+  %v66 = call ptr @"lang.render~8c6236a79e"(i64 %v56)
+  %v68 = call ptr @"lang.cat~81be2300a6"(ptr %v66)
+  store ptr %v68, ptr %.s43
+  br label %.join40
+.join40:
+  %v60 = load ptr, ptr %.s43
+  %v69 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v60)
+  ret void
+}
+
+define internal i1 @gen_win_print_write(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
+entry:
+  %.s5 = alloca i1
+  %.s10 = alloca i1
+  %.cell23 = alloca i32
+  %v7 = icmp samesign slt i64 %v1, 0
+  br i1 %v7, label %.then2, label %.else3
+.then2:
+  store i1 true, ptr %.s5
+  br label %.join4
+.else3:
+  %v13 = icmp samesign slt i64 %v2, 0
+  br i1 %v13, label %.then7, label %.else8
+.then7:
+  store i1 true, ptr %.s10
+  br label %.join9
+.else8:
+  %v19 = icmp samesign sgt i64 %v2, 4294967295
+  store i1 %v19, ptr %.s10
+  br label %.join9
+.join9:
+  %v14 = load i1, ptr %.s10
+  store i1 %v14, ptr %.s5
+  br label %.join4
+.join4:
+  %v8 = load i1, ptr %.s5
+  br i1 %v8, label %.then12, label %.else13
+.then12:
+  ret i1 false
+.else13:
+  %v26 = add nuw nsw i64 %v1, %v2
+  %v27 = load i64, ptr %v0
+  %v28 = icmp samesign sgt i64 %v26, %v27
+  br i1 %v28, label %.then16, label %.else17
+.then16:
+  ret i1 false
+.else17:
+  %.agg18 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967285)
+  %v35 = extractvalue { i64, ptr } %.agg18, 0
+  %v36 = extractvalue { i64, ptr } %.agg18, 1
+  %v38 = icmp eq i64 %v35, 0
+  br i1 %v38, label %.then21, label %.else22
+.then21:
+  store i32 0, ptr %.cell23
+  %v40 = getelementptr i8, ptr %.cell23, i64 0
+  %.c24 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c25 = getelementptr inbounds i8, ptr %.c24, i64 %v1
+  %.c26 = sub i64 %v26, %v1
+  %.c27 = trunc i64 %.c26 to i32
+  %.c28 = call i32 @WriteFile(ptr %v36, ptr %.c25, i32 %.c27, ptr %v40, ptr null)
+  %v41 = sext i32 %.c28 to i64
+  %v44 = icmp eq i64 %v41, 0
+  br i1 %v44, label %.then30, label %.else31
+.then30:
+  ret i1 false
+.else31:
+  ret i1 true
+.else22:
+  ret i1 false
+}
+
+define internal i1 @gen_win_print_write_2(i64 range(i64 0, 1) %v0, i64 range(i64 1, 2) %v1) #0 {
+entry:
+  %.s5 = alloca i1
+  %.s10 = alloca i1
+  %.cell23 = alloca i32
+  %v3 = icmp samesign slt i64 %v0, 0
+  br i1 %v3, label %.then2, label %.else3
+.then2:
+  store i1 true, ptr %.s5
+  br label %.join4
+.else3:
+  %v9 = icmp samesign slt i64 %v1, 0
+  br i1 %v9, label %.then7, label %.else8
+.then7:
+  store i1 true, ptr %.s10
+  br label %.join9
+.else8:
+  %v15 = icmp samesign sgt i64 %v1, 4294967295
+  store i1 %v15, ptr %.s10
+  br label %.join9
+.join9:
+  %v10 = load i1, ptr %.s10
+  store i1 %v10, ptr %.s5
+  br label %.join4
+.join4:
+  %v4 = load i1, ptr %.s5
+  br i1 %v4, label %.then12, label %.else13
+.then12:
+  ret i1 false
+.else13:
+  %v22 = add nuw nsw i64 %v0, %v1
+  %v24 = icmp samesign sgt i64 %v22, 1
+  br i1 %v24, label %.then16, label %.else17
+.then16:
+  ret i1 false
+.else17:
+  %.agg18 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967285)
+  %v29 = extractvalue { i64, ptr } %.agg18, 0
+  %v30 = extractvalue { i64, ptr } %.agg18, 1
+  %v32 = icmp eq i64 %v29, 0
+  br i1 %v32, label %.then21, label %.else22
+.then21:
+  store i32 0, ptr %.cell23
+  %v34 = getelementptr i8, ptr %.cell23, i64 0
+  %.c24 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %.c25 = getelementptr inbounds i8, ptr %.c24, i64 %v0
+  %.c26 = sub i64 %v22, %v0
+  %.c27 = trunc i64 %.c26 to i32
+  %.c28 = call i32 @WriteFile(ptr %v30, ptr %.c25, i32 %.c27, ptr %v34, ptr null)
+  %v36 = sext i32 %.c28 to i64
+  %v39 = icmp eq i64 %v36, 0
+  br i1 %v39, label %.then30, label %.else31
+.then30:
+  ret i1 false
+.else31:
+  ret i1 true
+.else22:
+  ret i1 false
+}
+
+define internal { i64, i64, ptr, i64, ptr, i64, i64, i64 } @gen_windows_held_one(i64 %v0) #0 {
+entry:
+  %v2 = or i64 0, 0
+  %v3 = icmp eq i64 %v0, %v2
+  br i1 %v3, label %.then3, label %.else4
+.then3:
+  %.r5 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } undef, i64 1, 0
+  %.r6 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r5, i64 0, 1
+  %.r7 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r6, ptr @.str.3, 2
+  %.r8 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r7, i64 0, 3
+  %.r9 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r8, ptr @.str.3, 4
+  %.r10 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r9, i64 0, 5
+  %.r11 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r10, i64 0, 6
+  %.r12 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r11, i64 0, 7
+  ret { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r12
+.else4:
+  %v14 = inttoptr i64 %v0 to ptr
+  %.agg14 = call { i64, ptr, i64, ptr, i64, i64, i64 } @gen_windows_lmwksta_WKSTA_INFO_100_read(ptr %v14)
+  %v15 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 0
+  %v16 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 1
+  %v17 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 2
+  %v18 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 3
+  %v19 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 4
+  %v20 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 5
+  %v21 = extractvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.agg14, 6
+  %.r16 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } undef, i64 0, 0
+  %.r17 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r16, i64 %v15, 1
+  %.r18 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r17, ptr %v16, 2
+  %.r19 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r18, i64 %v17, 3
+  %.r20 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r19, ptr %v18, 4
+  %.r21 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r20, i64 %v19, 5
+  %.r22 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r21, i64 %v20, 6
+  %.r23 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r22, i64 %v21, 7
+  ret { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r23
+}
+
+define internal { i64, ptr, i64, i64 } @gen_windows_lmjoin_NetGetJoinInformation_null() #0 {
+entry:
+  %.cell1 = alloca i64
+  %.cell2 = alloca i32
+  store i64 0, ptr %.cell1
+  %v0 = getelementptr i8, ptr %.cell1, i64 0
+  store i32 0, ptr %.cell2
+  %v1 = getelementptr i8, ptr %.cell2, i64 0
+  %.c3 = call i32 @NetGetJoinInformation(ptr null, ptr %v0, ptr %v1)
+  %v2 = zext i32 %.c3 to i64
+  %v3 = load i64, ptr %v0
+  %.c4 = load i32, ptr %v1
+  %v4 = sext i32 %.c4 to i64
+  %.agg5 = call { i64, ptr } @"windows/held.once~0d5021209b"(i64 %v2, i64 %v3)
+  %v7 = extractvalue { i64, ptr } %.agg5, 0
+  %v8 = extractvalue { i64, ptr } %.agg5, 1
+  %.r7 = insertvalue { i64, ptr, i64, i64 } undef, i64 %v7, 0
+  %.r8 = insertvalue { i64, ptr, i64, i64 } %.r7, ptr %v8, 1
+  %.r9 = insertvalue { i64, ptr, i64, i64 } %.r8, i64 %v4, 2
+  %.r10 = insertvalue { i64, ptr, i64, i64 } %.r9, i64 %v2, 3
+  ret { i64, ptr, i64, i64 } %.r10
+}
+
+define internal { i64, ptr, i64, ptr, i64 } @gen_windows_lmshare_SHARE_INFO_1_read(ptr %v0) #0 {
+entry:
+  %.st1 = alloca [24 x i8], align 8
+  store [24 x i8] zeroinitializer, ptr %.st1, align 8
+  %v1 = getelementptr i8, ptr %.st1, i64 0
+  call void @RtlMoveMemory(ptr %v1, ptr %v0, i64 24)
+  %.f2 = getelementptr i8, ptr %v1, i64 0
+  %v3 = load i64, ptr %.f2, align 8
+  %.f3 = getelementptr i8, ptr %v1, i64 16
+  %v4 = load i64, ptr %.f3, align 8
+  %.f4 = getelementptr i8, ptr %v1, i64 8
+  %.c5 = load i32, ptr %.f4, align 8
+  %v5 = zext i32 %.c5 to i64
+  %.agg6 = call { i64, ptr } @"windows/held.wide~1189998475"(i64 %v3)
+  %v6 = extractvalue { i64, ptr } %.agg6, 0
+  %v7 = extractvalue { i64, ptr } %.agg6, 1
+  %.agg8 = call { i64, ptr } @"windows/held.wide~1189998475"(i64 %v4)
+  %v8 = extractvalue { i64, ptr } %.agg8, 0
+  %v9 = extractvalue { i64, ptr } %.agg8, 1
+  %.r10 = insertvalue { i64, ptr, i64, ptr, i64 } undef, i64 %v6, 0
+  %.r11 = insertvalue { i64, ptr, i64, ptr, i64 } %.r10, ptr %v7, 1
+  %.r12 = insertvalue { i64, ptr, i64, ptr, i64 } %.r11, i64 %v8, 2
+  %.r13 = insertvalue { i64, ptr, i64, ptr, i64 } %.r12, ptr %v9, 3
+  %.r14 = insertvalue { i64, ptr, i64, ptr, i64 } %.r13, i64 %v5, 4
+  ret { i64, ptr, i64, ptr, i64 } %.r14
+}
+
+define internal { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } @gen_windows_lmwksta_NetWkstaGetInfo_null_100() #0 {
+entry:
+  %.cell1 = alloca i64
   store i64 0, ptr %.cell1
   %v0 = getelementptr i8, ptr %.cell1, i64 0
   %.c2 = trunc i64 100 to i32
   %.c3 = call i32 @NetWkstaGetInfo(ptr null, i32 %.c2, ptr %v0)
   %v2 = zext i32 %.c3 to i64
   %v3 = load i64, ptr %v0
-  %.agg4 = call { i64, i64, ptr, i64, i64 } @"windows/held.once~d77f815883"(i64 %v2, i64 %v3)
-  %v6 = extractvalue { i64, i64, ptr, i64, i64 } %.agg4, 0
-  %v7 = extractvalue { i64, i64, ptr, i64, i64 } %.agg4, 1
-  %v8 = extractvalue { i64, i64, ptr, i64, i64 } %.agg4, 2
-  %v9 = extractvalue { i64, i64, ptr, i64, i64 } %.agg4, 3
-  %v10 = extractvalue { i64, i64, ptr, i64, i64 } %.agg4, 4
-  %v12 = icmp eq i64 %v6, 0
-  br i1 %v12, label %.then7, label %.else8
-.then7:
-  %v14 = call ptr @"or~588a17cb86"(i64 %v7, ptr %v8)
-  %v16 = call ptr @"lang.cat~45933d966a"(ptr %v14)
-  %v17 = call ptr @"lang.render~8c6236a79e"(i64 %v9)
-  %v18 = call ptr @"lang.cat~4b4f58a693"(ptr %v16, ptr %v17)
-  %v20 = call ptr @"lang.cat~33b9e38740"(ptr %v18)
-  %v21 = call ptr @"lang.render~8c6236a79e"(i64 %v10)
-  %v22 = call ptr @"lang.cat~4b4f58a693"(ptr %v20, ptr %v21)
-  %v23 = getelementptr i8, ptr %v22, i64 0
-  %v25 = call i64 @"win/print.write~e36a810535"(ptr %v23, ptr %v22)
-  %v27 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join9
-.else8:
-  %v29 = getelementptr i8, ptr %v8, i64 0
-  %v30 = getelementptr i8, ptr %v29, i64 0
-  %v31 = load i64, ptr %v29
-  %v33 = call i1 @term.lang.text_drop(ptr %v30, i64 %v31, i64 1)
-  %v35 = getelementptr i8, ptr @.str.0, i64 0
-  %v37 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v35)
-  %v39 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join9
-.join9:
-  %.agg25 = call { i64, i64, ptr } @"windows/lmjoin.NetGetJoinInformation_null~cf38ed546a"()
-  %v40 = extractvalue { i64, i64, ptr } %.agg25, 0
-  %v41 = extractvalue { i64, i64, ptr } %.agg25, 1
-  %v42 = extractvalue { i64, i64, ptr } %.agg25, 2
-  %v44 = icmp eq i64 %v40, 2
-  br i1 %v44, label %.then28, label %.else29
-.then28:
-  store ptr @.str.1, ptr %.s31
-  br label %.join30
-.else29:
-  %v50 = icmp eq i64 %v40, 3
-  br i1 %v50, label %.then33, label %.else34
-.then33:
-  store ptr @.str.2, ptr %.s36
-  br label %.join35
-.else34:
-  store ptr @.str.3, ptr %.s36
-  br label %.join35
-.join35:
-  %v51 = load ptr, ptr %.s36
-  store ptr %v51, ptr %.s31
-  br label %.join30
-.join30:
-  %v45 = load ptr, ptr %.s31
-  %v56 = call ptr @"or~588a17cb86"(i64 %v41, ptr %v42)
-  %v57 = call ptr @"lang.cat~7ff908f25b"(ptr %v45, ptr %v56)
-  %v58 = getelementptr i8, ptr %v57, i64 0
-  %v60 = call i64 @"win/print.write~e36a810535"(ptr %v58, ptr %v57)
-  %v62 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %.agg42 = call { i64, i64 } @"windows/lmshare.NetShareEnum_null_1~9c3bf17978"()
-  %v64 = extractvalue { i64, i64 } %.agg42, 0
-  %v65 = extractvalue { i64, i64 } %.agg42, 1
-  %v67 = icmp eq i64 %v64, 0
-  br i1 %v67, label %.then45, label %.else46
-.then45:
-  %v70 = call ptr @"lang.render~8c6236a79e"(i64 %v65)
-  %v72 = call ptr @"lang.cat~b4f85f7477"(ptr %v70)
-  store ptr %v72, ptr %.s50
-  br label %.join47
-.else46:
-  %v74 = call ptr @"lang.render~8c6236a79e"(i64 %v64)
-  %v76 = call ptr @"lang.cat~81be2300a6"(ptr %v74)
-  store ptr %v76, ptr %.s50
-  br label %.join47
-.join47:
-  %v68 = load ptr, ptr %.s50
-  %v77 = getelementptr i8, ptr %v68, i64 0
-  %v79 = call i64 @"win/print.write~e36a810535"(ptr %v77, ptr %v68)
-  %v81 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  ret void
+  %.agg4 = call { i64, i64, ptr, i64, ptr, i64, i64, i64 } @"windows/held.once~624074bbf4"(i64 %v2, i64 %v3)
+  %v6 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 0
+  %v7 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 1
+  %v8 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 2
+  %v9 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 3
+  %v10 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 4
+  %v11 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 5
+  %v12 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 6
+  %v13 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg4, 7
+  %.r6 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } undef, i64 %v6, 0
+  %.r7 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r6, i64 %v7, 1
+  %.r8 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r7, ptr %v8, 2
+  %.r9 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r8, i64 %v9, 3
+  %.r10 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r9, ptr %v10, 4
+  %.r11 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r10, i64 %v11, 5
+  %.r12 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r11, i64 %v12, 6
+  %.r13 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r12, i64 %v13, 7
+  %.r14 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r13, i64 %v2, 8
+  ret { i64, i64, ptr, i64, ptr, i64, i64, i64, i64 } %.r14
+}
+
+define internal { i64, ptr, i64, ptr, i64, i64, i64 } @gen_windows_lmwksta_WKSTA_INFO_100_read(ptr %v0) #0 {
+entry:
+  %.st1 = alloca [32 x i8], align 8
+  store [32 x i8] zeroinitializer, ptr %.st1, align 8
+  %v1 = getelementptr i8, ptr %.st1, i64 0
+  call void @RtlMoveMemory(ptr %v1, ptr %v0, i64 32)
+  %.f2 = getelementptr i8, ptr %v1, i64 8
+  %v3 = load i64, ptr %.f2, align 8
+  %.f3 = getelementptr i8, ptr %v1, i64 16
+  %v4 = load i64, ptr %.f3, align 8
+  %.f4 = getelementptr i8, ptr %v1, i64 0
+  %.c5 = load i32, ptr %.f4, align 8
+  %v5 = zext i32 %.c5 to i64
+  %.f6 = getelementptr i8, ptr %v1, i64 24
+  %.c7 = load i32, ptr %.f6, align 8
+  %v6 = zext i32 %.c7 to i64
+  %.f8 = getelementptr i8, ptr %v1, i64 28
+  %.c9 = load i32, ptr %.f8, align 4
+  %v7 = zext i32 %.c9 to i64
+  %.agg10 = call { i64, ptr } @"windows/held.wide~1189998475"(i64 %v3)
+  %v8 = extractvalue { i64, ptr } %.agg10, 0
+  %v9 = extractvalue { i64, ptr } %.agg10, 1
+  %.agg12 = call { i64, ptr } @"windows/held.wide~1189998475"(i64 %v4)
+  %v10 = extractvalue { i64, ptr } %.agg12, 0
+  %v11 = extractvalue { i64, ptr } %.agg12, 1
+  %.r14 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } undef, i64 %v8, 0
+  %.r15 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r14, ptr %v9, 1
+  %.r16 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r15, i64 %v10, 2
+  %.r17 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r16, ptr %v11, 3
+  %.r18 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r17, i64 %v5, 4
+  %.r19 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r18, i64 %v6, 5
+  %.r20 = insertvalue { i64, ptr, i64, ptr, i64, i64, i64 } %.r19, i64 %v7, 6
+  ret { i64, ptr, i64, ptr, i64, i64, i64 } %.r20
+}
+
+define internal { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 range(i64 4294967285, 4294967286) %v0) #0 {
+entry:
+  %.c1 = trunc i64 %v0 to i32
+  %v1 = call ptr @GetStdHandle(i32 %.c1)
+  %v2 = icmp eq ptr %v1, inttoptr (i64 -1 to ptr)
+  br i1 %v2, label %.then3, label %.else4
+.then3:
+  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
+  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
+  ret { i64, ptr } %.r6
+.else4:
+  %v9 = icmp eq ptr %v1, null
+  br i1 %v9, label %.then8, label %.else9
+.then8:
+  %.r10 = insertvalue { i64, ptr } undef, i64 1, 0
+  %.r11 = insertvalue { i64, ptr } %.r10, ptr null, 1
+  ret { i64, ptr } %.r11
+.else9:
+  %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
+  %.r13 = insertvalue { i64, ptr } %.r12, ptr %v1, 1
+  ret { i64, ptr } %.r13
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -1935,139 +2224,29 @@ entry:
   ret i1 %v5
 }
 
-define internal i64 @"win/print.write~ad0336c7e0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"win/print.print_str~188254af00"() #0 {
 entry:
-  %.cell7 = alloca i32
-  %.agg1 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v2 = extractvalue { i64, ptr } %.agg1, 0
-  %v3 = extractvalue { i64, ptr } %.agg1, 1
-  %v5 = icmp eq i64 %v2, 0
-  br i1 %v5, label %.then4, label %.else5
-.then4:
-  store i32 0, ptr %.cell7
-  %v7 = getelementptr i8, ptr %.cell7, i64 0
-  %.c8 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c9 = getelementptr inbounds i8, ptr %.c8, i64 0
-  %.c10 = sub i64 1, 0
-  %.c11 = trunc i64 %.c10 to i32
-  %.c12 = call i32 @WriteFile(ptr %v3, ptr %.c9, i32 %.c11, ptr %v7, ptr null)
-  %v10 = sext i32 %.c12 to i64
-  br label %.join6
-.else5:
-  br label %.join6
-.join6:
+  %v1 = getelementptr i8, ptr @.str.11, i64 0
+  %v2 = load i64, ptr %v1
+  %v4 = call i1 @gen_win_print_write(ptr %v1, i64 0, i64 %v2)
+  %v9 = call i1 @gen_win_print_write_2(i64 0, i64 1)
   ret i64 0
 }
 
-define internal i64 @"win/print.write~d64eb6c2b4"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"win/print.print_str~37e2a8c2ea"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
-  %v1 = load i64, ptr %v0
-  %v3 = icmp samesign slt i64 %v1, 0
-  br i1 %v3, label %.then2, label %.else3
-.then2:
-  store i1 true, ptr %.s5
-  br label %.join4
-.else3:
-  %v9 = icmp samesign sgt i64 %v1, 4294967295
-  store i1 %v9, ptr %.s5
-  br label %.join4
-.join4:
-  %v4 = load i1, ptr %.s5
-  br i1 %v4, label %.then7, label %.else8
-.then7:
-  br label %.join9
-.else8:
-  %v15 = add nuw nsw i64 0, %v1
-  %v16 = load i64, ptr %v0
-  %v17 = icmp samesign sgt i64 %v15, %v16
-  br i1 %v17, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v24 = extractvalue { i64, ptr } %.agg15, 0
-  %v25 = extractvalue { i64, ptr } %.agg15, 1
-  %v27 = icmp eq i64 %v24, 0
-  br i1 %v27, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v29 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v15, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v25, ptr %.c23, i32 %.c25, ptr %v29, ptr null)
-  %v31 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
-  br label %.join9
-.join9:
+  %v1 = getelementptr i8, ptr %v0, i64 0
+  %v2 = load i64, ptr %v1
+  %v4 = call i1 @gen_win_print_write(ptr %v1, i64 0, i64 %v2)
+  %v5 = getelementptr i8, ptr %v0, i64 0
+  %v6 = getelementptr i8, ptr %v5, i64 0
+  %v7 = load i64, ptr %v5
+  %v9 = call i1 @term.lang.release(ptr %v6, i64 %v7, i64 1)
+  %v14 = call i1 @gen_win_print_write_2(i64 0, i64 1)
   ret i64 0
 }
 
-define internal i64 @"win/print.write~e36a810535"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
-  %v2 = load i64, ptr %v0
-  %v4 = icmp samesign slt i64 %v2, 0
-  br i1 %v4, label %.then2, label %.else3
-.then2:
-  store i1 true, ptr %.s5
-  br label %.join4
-.else3:
-  %v10 = icmp samesign sgt i64 %v2, 4294967295
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
-  br i1 %v5, label %.then7, label %.else8
-.then7:
-  br label %.join9
-.else8:
-  %v16 = add nuw nsw i64 0, %v2
-  %v17 = load i64, ptr %v0
-  %v18 = icmp samesign sgt i64 %v16, %v17
-  br i1 %v18, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v25 = extractvalue { i64, ptr } %.agg15, 0
-  %v26 = extractvalue { i64, ptr } %.agg15, 1
-  %v28 = icmp eq i64 %v25, 0
-  br i1 %v28, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v30 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v16, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v26, ptr %.c23, i32 %.c25, ptr %v30, ptr null)
-  %v32 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
-  br label %.join9
-.join9:
-  %v37 = getelementptr i8, ptr %v1, i64 0
-  %v38 = getelementptr i8, ptr %v37, i64 0
-  %v39 = load i64, ptr %v37
-  %v41 = call i1 @term.lang.release(ptr %v38, i64 %v39, i64 1)
-  ret i64 0
-}
-
-define internal { i64, ptr } @"windows/held.once~422c2d655a"(i64 range(i64 0, 4294967296) %v0, i64 %v1) #0 {
+define internal { i64, ptr } @"windows/held.once~0d5021209b"(i64 range(i64 0, 4294967296) %v0, i64 %v1) #0 {
 entry:
   %.s7 = alloca i1
   %.s11 = alloca i1
@@ -2099,12 +2278,12 @@ entry:
   br i1 %v7, label %.then12, label %.else13
 .then12:
   store i64 1, ptr %.s15
-  store ptr @.str.11, ptr %.s16
+  store ptr @.str.3, ptr %.s16
   br label %.join14
 .else13:
   br i1 %v3, label %.then17, label %.else18
 .then17:
-  %.agg20 = call { i64, ptr } @"windows/held.wide~4e39609d49"(i64 %v1)
+  %.agg20 = call { i64, ptr } @"windows/held.wide~d3349b4140"(i64 %v1)
   %v25 = extractvalue { i64, ptr } %.agg20, 0
   %v26 = extractvalue { i64, ptr } %.agg20, 1
   store i64 %v25, ptr %.s22
@@ -2112,7 +2291,7 @@ entry:
   br label %.join19
 .else18:
   store i64 1, ptr %.s22
-  store ptr @.str.11, ptr %.s23
+  store ptr @.str.3, ptr %.s23
   br label %.join19
 .join19:
   %v22 = load i64, ptr %.s22
@@ -2131,7 +2310,7 @@ entry:
   ret { i64, ptr } %.r27
 }
 
-define internal { i64, i64, ptr, i64, i64 } @"windows/held.once~d77f815883"(i64 range(i64 0, 4294967296) %v0, i64 %v1) #0 {
+define internal { i64, i64, ptr, i64, ptr, i64, i64, i64 } @"windows/held.once~624074bbf4"(i64 range(i64 0, 4294967296) %v0, i64 %v1) #0 {
 entry:
   %.s7 = alloca i1
   %.s11 = alloca i1
@@ -2139,12 +2318,18 @@ entry:
   %.s16 = alloca i64
   %.s17 = alloca ptr
   %.s18 = alloca i64
-  %.s19 = alloca i64
-  %.s25 = alloca i64
-  %.s26 = alloca i64
-  %.s27 = alloca ptr
+  %.s19 = alloca ptr
+  %.s20 = alloca i64
+  %.s21 = alloca i64
+  %.s22 = alloca i64
   %.s28 = alloca i64
   %.s29 = alloca i64
+  %.s30 = alloca ptr
+  %.s31 = alloca i64
+  %.s32 = alloca ptr
+  %.s33 = alloca i64
+  %.s34 = alloca i64
+  %.s35 = alloca i64
   %v3 = icmp eq i64 %v0, 0
   %v5 = or i64 0, 0
   %v6 = icmp eq i64 %v1, %v5
@@ -2170,109 +2355,88 @@ entry:
 .then12:
   store i64 1, ptr %.s15
   store i64 0, ptr %.s16
-  store ptr @.str.11, ptr %.s17
+  store ptr @.str.3, ptr %.s17
   store i64 0, ptr %.s18
-  store i64 0, ptr %.s19
+  store ptr @.str.3, ptr %.s19
+  store i64 0, ptr %.s20
+  store i64 0, ptr %.s21
+  store i64 0, ptr %.s22
   br label %.join14
 .else13:
-  br i1 %v3, label %.then20, label %.else21
-.then20:
-  %.agg23 = call { i64, i64, ptr, i64, i64 } @"windows/held.one~67159dbafe"(i64 %v1)
-  %v34 = extractvalue { i64, i64, ptr, i64, i64 } %.agg23, 0
-  %v35 = extractvalue { i64, i64, ptr, i64, i64 } %.agg23, 1
-  %v36 = extractvalue { i64, i64, ptr, i64, i64 } %.agg23, 2
-  %v37 = extractvalue { i64, i64, ptr, i64, i64 } %.agg23, 3
-  %v38 = extractvalue { i64, i64, ptr, i64, i64 } %.agg23, 4
-  store i64 %v34, ptr %.s25
-  store i64 %v35, ptr %.s26
-  store ptr %v36, ptr %.s27
-  store i64 %v37, ptr %.s28
-  store i64 %v38, ptr %.s29
-  br label %.join22
-.else21:
-  store i64 1, ptr %.s25
-  store i64 0, ptr %.s26
-  store ptr @.str.11, ptr %.s27
-  store i64 0, ptr %.s28
+  br i1 %v3, label %.then23, label %.else24
+.then23:
+  %.agg26 = call { i64, i64, ptr, i64, ptr, i64, i64, i64 } @gen_windows_held_one(i64 %v1)
+  %v43 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 0
+  %v44 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 1
+  %v45 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 2
+  %v46 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 3
+  %v47 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 4
+  %v48 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 5
+  %v49 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 6
+  %v50 = extractvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.agg26, 7
+  store i64 %v43, ptr %.s28
+  store i64 %v44, ptr %.s29
+  store ptr %v45, ptr %.s30
+  store i64 %v46, ptr %.s31
+  store ptr %v47, ptr %.s32
+  store i64 %v48, ptr %.s33
+  store i64 %v49, ptr %.s34
+  store i64 %v50, ptr %.s35
+  br label %.join25
+.else24:
+  store i64 1, ptr %.s28
   store i64 0, ptr %.s29
-  br label %.join22
-.join22:
-  %v28 = load i64, ptr %.s25
-  %v29 = load i64, ptr %.s26
-  %v30 = load ptr, ptr %.s27
-  %v31 = load i64, ptr %.s28
-  %v32 = load i64, ptr %.s29
-  %v45 = inttoptr i64 %v1 to ptr
-  %.c31 = call i32 @NetApiBufferFree(ptr %v45)
-  %v46 = zext i32 %.c31 to i64
-  store i64 %v28, ptr %.s15
-  store i64 %v29, ptr %.s16
-  store ptr %v30, ptr %.s17
-  store i64 %v31, ptr %.s18
-  store i64 %v32, ptr %.s19
+  store ptr @.str.3, ptr %.s30
+  store i64 0, ptr %.s31
+  store ptr @.str.3, ptr %.s32
+  store i64 0, ptr %.s33
+  store i64 0, ptr %.s34
+  store i64 0, ptr %.s35
+  br label %.join25
+.join25:
+  %v34 = load i64, ptr %.s28
+  %v35 = load i64, ptr %.s29
+  %v36 = load ptr, ptr %.s30
+  %v37 = load i64, ptr %.s31
+  %v38 = load ptr, ptr %.s32
+  %v39 = load i64, ptr %.s33
+  %v40 = load i64, ptr %.s34
+  %v41 = load i64, ptr %.s35
+  %v60 = inttoptr i64 %v1 to ptr
+  %.c37 = call i32 @NetApiBufferFree(ptr %v60)
+  %v61 = zext i32 %.c37 to i64
+  store i64 %v34, ptr %.s15
+  store i64 %v35, ptr %.s16
+  store ptr %v36, ptr %.s17
+  store i64 %v37, ptr %.s18
+  store ptr %v38, ptr %.s19
+  store i64 %v39, ptr %.s20
+  store i64 %v40, ptr %.s21
+  store i64 %v41, ptr %.s22
   br label %.join14
 .join14:
   %v16 = load i64, ptr %.s15
   %v17 = load i64, ptr %.s16
   %v18 = load ptr, ptr %.s17
   %v19 = load i64, ptr %.s18
-  %v20 = load i64, ptr %.s19
-  %.r32 = insertvalue { i64, i64, ptr, i64, i64 } undef, i64 %v16, 0
-  %.r33 = insertvalue { i64, i64, ptr, i64, i64 } %.r32, i64 %v17, 1
-  %.r34 = insertvalue { i64, i64, ptr, i64, i64 } %.r33, ptr %v18, 2
-  %.r35 = insertvalue { i64, i64, ptr, i64, i64 } %.r34, i64 %v19, 3
-  %.r36 = insertvalue { i64, i64, ptr, i64, i64 } %.r35, i64 %v20, 4
-  ret { i64, i64, ptr, i64, i64 } %.r36
+  %v20 = load ptr, ptr %.s19
+  %v21 = load i64, ptr %.s20
+  %v22 = load i64, ptr %.s21
+  %v23 = load i64, ptr %.s22
+  %.r38 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } undef, i64 %v16, 0
+  %.r39 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r38, i64 %v17, 1
+  %.r40 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r39, ptr %v18, 2
+  %.r41 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r40, i64 %v19, 3
+  %.r42 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r41, ptr %v20, 4
+  %.r43 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r42, i64 %v21, 5
+  %.r44 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r43, i64 %v22, 6
+  %.r45 = insertvalue { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r44, i64 %v23, 7
+  ret { i64, i64, ptr, i64, ptr, i64, i64, i64 } %.r45
 }
 
-define internal { i64, i64, ptr, i64, i64 } @"windows/held.one~67159dbafe"(i64 %v0) #0 {
-entry:
-  %.s6 = alloca i64
-  %.s7 = alloca i64
-  %.s8 = alloca ptr
-  %.s9 = alloca i64
-  %.s10 = alloca i64
-  %v2 = or i64 0, 0
-  %v3 = icmp eq i64 %v0, %v2
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  store i64 1, ptr %.s6
-  store i64 0, ptr %.s7
-  store ptr @.str.11, ptr %.s8
-  store i64 0, ptr %.s9
-  store i64 0, ptr %.s10
-  br label %.join5
-.else4:
-  %v16 = inttoptr i64 %v0 to ptr
-  %.agg12 = call { i64, i64, i64, ptr } @"windows/lmwksta.WKSTA_INFO_100_read~a239446c35"(ptr %v16)
-  %v17 = extractvalue { i64, i64, i64, ptr } %.agg12, 0
-  %v18 = extractvalue { i64, i64, i64, ptr } %.agg12, 1
-  %v19 = extractvalue { i64, i64, i64, ptr } %.agg12, 2
-  %v20 = extractvalue { i64, i64, i64, ptr } %.agg12, 3
-  store i64 0, ptr %.s6
-  store i64 %v19, ptr %.s7
-  store ptr %v20, ptr %.s8
-  store i64 %v17, ptr %.s9
-  store i64 %v18, ptr %.s10
-  br label %.join5
-.join5:
-  %v4 = load i64, ptr %.s6
-  %v5 = load i64, ptr %.s7
-  %v6 = load ptr, ptr %.s8
-  %v7 = load i64, ptr %.s9
-  %v8 = load i64, ptr %.s10
-  %.r14 = insertvalue { i64, i64, ptr, i64, i64 } undef, i64 %v4, 0
-  %.r15 = insertvalue { i64, i64, ptr, i64, i64 } %.r14, i64 %v5, 1
-  %.r16 = insertvalue { i64, i64, ptr, i64, i64 } %.r15, ptr %v6, 2
-  %.r17 = insertvalue { i64, i64, ptr, i64, i64 } %.r16, i64 %v7, 3
-  %.r18 = insertvalue { i64, i64, ptr, i64, i64 } %.r17, i64 %v8, 4
-  ret { i64, i64, ptr, i64, i64 } %.r18
-}
-
-define internal i64 @"windows/held.walk~b2a2564949"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
+define internal i64 @"windows/held.walk~864969ad0d"(i64 range(i64 0, 4294967296) %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
-  %.st10 = alloca [24 x i8], align 8
   store i64 0, ptr %.s3
   br label %.head1
 .head1:
@@ -2285,127 +2449,144 @@ entry:
   %v10 = add nuw nsw i64 %v3, 1
   %v12 = mul nuw nsw i64 %v3, 24
   %v13 = getelementptr inbounds i8, ptr %v1, i64 %v12
-  store [24 x i8] zeroinitializer, ptr %.st10, align 8
-  %v14 = getelementptr i8, ptr %.st10, i64 0
-  call void @RtlMoveMemory(ptr %v14, ptr %v13, i64 24)
-  %.f11 = getelementptr i8, ptr %v14, i64 0
-  %v16 = load i64, ptr %.f11, align 8
-  %.f12 = getelementptr i8, ptr %v14, i64 16
-  %v17 = load i64, ptr %.f12, align 8
-  %.f13 = getelementptr i8, ptr %v14, i64 8
-  %.c14 = load i32, ptr %.f13, align 8
-  %v18 = zext i32 %.c14 to i64
-  %.agg15 = call { i64, ptr } @"windows/held.wide~72e4fea7c4"(i64 %v16)
-  %v19 = extractvalue { i64, ptr } %.agg15, 0
-  %v20 = extractvalue { i64, ptr } %.agg15, 1
-  %.agg17 = call { i64, ptr } @"windows/held.wide~72e4fea7c4"(i64 %v17)
-  %v21 = extractvalue { i64, ptr } %.agg17, 0
-  %v22 = extractvalue { i64, ptr } %.agg17, 1
-  %v23 = call ptr @"or~588a17cb86"(i64 %v19, ptr %v20)
-  %v25 = call ptr @"lang.cat~3be549f603"(ptr %v23)
-  %v27 = urem i64 %v18, 256
-  %v28 = call ptr @"lang.render~8c6236a79e"(i64 %v27)
-  %v29 = call ptr @"lang.cat~4b4f58a693"(ptr %v25, ptr %v28)
-  %v31 = call ptr @"lang.cat~ebe2f9b628"(ptr %v29)
-  %v32 = call ptr @"or~588a17cb86"(i64 %v21, ptr %v22)
-  %v33 = call ptr @"lang.cat~a2d8955c6c"(ptr %v31, ptr %v32)
-  %v34 = getelementptr i8, ptr %v33, i64 0
-  %v36 = call i64 @"win/print.write~e36a810535"(ptr %v34, ptr %v33)
-  %v38 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
+  %.agg10 = call { i64, ptr, i64, ptr, i64 } @gen_windows_lmshare_SHARE_INFO_1_read(ptr %v13)
+  %v14 = extractvalue { i64, ptr, i64, ptr, i64 } %.agg10, 0
+  %v15 = extractvalue { i64, ptr, i64, ptr, i64 } %.agg10, 1
+  %v16 = extractvalue { i64, ptr, i64, ptr, i64 } %.agg10, 2
+  %v17 = extractvalue { i64, ptr, i64, ptr, i64 } %.agg10, 3
+  %v18 = extractvalue { i64, ptr, i64, ptr, i64 } %.agg10, 4
+  %v19 = call ptr @"or~588a17cb86"(i64 %v14, ptr %v15)
+  %v21 = call ptr @"lang.cat~3be549f603"(ptr %v19)
+  %v23 = urem i64 %v18, 256
+  %v24 = call ptr @"lang.render~8c6236a79e"(i64 %v23)
+  %v25 = call ptr @"lang.cat~4b4f58a693"(ptr %v21, ptr %v24)
+  %v27 = call ptr @"lang.cat~ebe2f9b628"(ptr %v25)
+  %v28 = call ptr @"or~588a17cb86"(i64 %v16, ptr %v17)
+  %v29 = call ptr @"lang.cat~a2d8955c6c"(ptr %v27, ptr %v28)
+  %v30 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v29)
   store i64 %v10, ptr %.s3
   br label %.head1
 .exit2:
   ret i64 0
 }
 
-define internal i64 @"windows/held.wide~39f378e98a"(i64 %v0) #0 {
-entry:
-  %v2 = or i64 0, 0
-  %v3 = icmp eq i64 %v0, %v2
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  br label %.join5
-.else4:
-  %v7 = inttoptr i64 %v0 to ptr
-  %v8 = call i64 @"windows/stringapiset.read_at~c399c2b313"(ptr %v7)
-  br label %.join5
-.join5:
-  ret i64 0
-}
-
-define internal { i64, ptr } @"windows/held.wide~4e39609d49"(i64 %v0) #0 {
+define internal { i64, ptr } @"windows/held.wide~1189998475"(i64 %v0) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
+  %.s14 = alloca i1
+  %.s19 = alloca ptr
   %v2 = or i64 0, 0
   %v3 = icmp eq i64 %v0, %v2
   br i1 %v3, label %.then3, label %.else4
 .then3:
   store i64 1, ptr %.s6
-  store ptr @.str.11, ptr %.s7
+  store ptr @.str.3, ptr %.s7
   br label %.join5
 .else4:
   %v10 = inttoptr i64 %v0 to ptr
-  %v11 = call ptr @"windows/stringapiset.read_at~379aa6ba16"(ptr %v10)
+  %.c9 = call i32 @lstrlenW(ptr %v10)
+  %v11 = sext i32 %.c9 to i64
+  %v13 = icmp slt i64 %v11, 0
+  br i1 %v13, label %.then11, label %.else12
+.then11:
+  store i1 true, ptr %.s14
+  br label %.join13
+.else12:
+  %v19 = icmp samesign sgt i64 %v11, 500000000
+  store i1 %v19, ptr %.s14
+  br label %.join13
+.join13:
+  %v14 = load i1, ptr %.s14
+  br i1 %v14, label %.then16, label %.else17
+.then16:
+  store ptr @.str.3, ptr %.s19
+  br label %.join18
+.else17:
+  %v26 = mul nuw nsw i64 2, %v11
+  %v28 = add nuw nsw i64 %v26, 1
+  %v30 = add nuw nsw i64 %v28, 1
+  %v32 = call ptr @term.lang.allocate(i64 %v30, i64 1)
+  store i64 %v30, ptr %v32
+  %v35 = add nuw nsw i64 %v11, 1
+  %.c25 = getelementptr inbounds i8, ptr %v32, i64 8
+  %.c26 = trunc i64 %v35 to i32
+  %v36 = call ptr @lstrcpynW(ptr %.c25, ptr %v10, i32 %.c26)
+  %v37 = call ptr @"windows/stringapiset.narrow~7687ab791a"(i64 %v11, ptr %v32)
+  store ptr %v37, ptr %.s19
+  br label %.join18
+.join18:
+  %v21 = load ptr, ptr %.s19
   store i64 0, ptr %.s6
-  store ptr %v11, ptr %.s7
+  store ptr %v21, ptr %.s7
   br label %.join5
 .join5:
   %v4 = load i64, ptr %.s6
   %v5 = load ptr, ptr %.s7
-  %.r10 = insertvalue { i64, ptr } undef, i64 %v4, 0
-  %.r11 = insertvalue { i64, ptr } %.r10, ptr %v5, 1
-  ret { i64, ptr } %.r11
+  %.r28 = insertvalue { i64, ptr } undef, i64 %v4, 0
+  %.r29 = insertvalue { i64, ptr } %.r28, ptr %v5, 1
+  ret { i64, ptr } %.r29
 }
 
-define internal { i64, ptr } @"windows/held.wide~72e4fea7c4"(i64 %v0) #0 {
+define internal { i64, ptr } @"windows/held.wide~d3349b4140"(i64 %v0) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
+  %.s14 = alloca i1
+  %.s19 = alloca ptr
   %v2 = or i64 0, 0
   %v3 = icmp eq i64 %v0, %v2
   br i1 %v3, label %.then3, label %.else4
 .then3:
   store i64 1, ptr %.s6
-  store ptr @.str.11, ptr %.s7
+  store ptr @.str.3, ptr %.s7
   br label %.join5
 .else4:
   %v10 = inttoptr i64 %v0 to ptr
-  %v11 = call ptr @"windows/stringapiset.read_at~379aa6ba16"(ptr %v10)
+  %.c9 = call i32 @lstrlenW(ptr %v10)
+  %v11 = sext i32 %.c9 to i64
+  %v13 = icmp slt i64 %v11, 0
+  br i1 %v13, label %.then11, label %.else12
+.then11:
+  store i1 true, ptr %.s14
+  br label %.join13
+.else12:
+  %v19 = icmp samesign sgt i64 %v11, 500000000
+  store i1 %v19, ptr %.s14
+  br label %.join13
+.join13:
+  %v14 = load i1, ptr %.s14
+  br i1 %v14, label %.then16, label %.else17
+.then16:
+  store ptr @.str.3, ptr %.s19
+  br label %.join18
+.else17:
+  %v26 = mul nuw nsw i64 2, %v11
+  %v28 = add nuw nsw i64 %v26, 1
+  %v30 = add nuw nsw i64 %v28, 1
+  %v32 = call ptr @term.lang.allocate(i64 %v30, i64 1)
+  store i64 %v30, ptr %v32
+  %v35 = add nuw nsw i64 %v11, 1
+  %.c25 = getelementptr inbounds i8, ptr %v32, i64 8
+  %.c26 = trunc i64 %v35 to i32
+  %v36 = call ptr @lstrcpynW(ptr %.c25, ptr %v10, i32 %.c26)
+  %v37 = call ptr @"windows/stringapiset.narrow~7687ab791a"(i64 %v11, ptr %v32)
+  store ptr %v37, ptr %.s19
+  br label %.join18
+.join18:
+  %v21 = load ptr, ptr %.s19
   store i64 0, ptr %.s6
-  store ptr %v11, ptr %.s7
+  store ptr %v21, ptr %.s7
   br label %.join5
 .join5:
   %v4 = load i64, ptr %.s6
   %v5 = load ptr, ptr %.s7
-  %.r10 = insertvalue { i64, ptr } undef, i64 %v4, 0
-  %.r11 = insertvalue { i64, ptr } %.r10, ptr %v5, 1
-  ret { i64, ptr } %.r11
+  %.r28 = insertvalue { i64, ptr } undef, i64 %v4, 0
+  %.r29 = insertvalue { i64, ptr } %.r28, ptr %v5, 1
+  ret { i64, ptr } %.r29
 }
 
-define internal { i64, i64, ptr } @"windows/lmjoin.NetGetJoinInformation_null~cf38ed546a"() #0 {
-entry:
-  %.cell1 = alloca i64
-  %.cell2 = alloca i32
-  store i64 0, ptr %.cell1
-  %v0 = getelementptr i8, ptr %.cell1, i64 0
-  store i32 0, ptr %.cell2
-  %v1 = getelementptr i8, ptr %.cell2, i64 0
-  %.c3 = call i32 @NetGetJoinInformation(ptr null, ptr %v0, ptr %v1)
-  %v2 = zext i32 %.c3 to i64
-  %v3 = load i64, ptr %v0
-  %.c4 = load i32, ptr %v1
-  %v4 = sext i32 %.c4 to i64
-  %.agg5 = call { i64, ptr } @"windows/held.once~422c2d655a"(i64 %v2, i64 %v3)
-  %v7 = extractvalue { i64, ptr } %.agg5, 0
-  %v8 = extractvalue { i64, ptr } %.agg5, 1
-  %.r7 = insertvalue { i64, i64, ptr } undef, i64 %v4, 0
-  %.r8 = insertvalue { i64, i64, ptr } %.r7, i64 %v7, 1
-  %.r9 = insertvalue { i64, i64, ptr } %.r8, ptr %v8, 2
-  ret { i64, i64, ptr } %.r9
-}
-
-define internal { i64, i64 } @"windows/lmshare.NetShareEnum_null_1~9c3bf17978"() #0 {
+define internal { i64, i64 } @"windows/lmshare.NetShareEnum_null_1~6a2298aab1"() #0 {
 entry:
   %.cell1 = alloca i64
   %.cell2 = alloca i32
@@ -2414,18 +2595,18 @@ entry:
   %.s20 = alloca i1
   %.s24 = alloca i1
   store i64 0, ptr %.cell1
-  %v1 = getelementptr i8, ptr %.cell1, i64 0
+  %v0 = getelementptr i8, ptr %.cell1, i64 0
   store i32 0, ptr %.cell2
-  %v2 = getelementptr i8, ptr %.cell2, i64 0
+  %v1 = getelementptr i8, ptr %.cell2, i64 0
   store i32 0, ptr %.cell3
-  %v3 = getelementptr i8, ptr %.cell3, i64 0
-  %v4 = getelementptr i8, ptr null, i64 0
+  %v2 = getelementptr i8, ptr %.cell3, i64 0
+  %v3 = getelementptr i8, ptr null, i64 0
   %.c5 = trunc i64 1 to i32
   %.c6 = trunc i64 4294967295 to i32
-  %.c7 = call i32 @NetShareEnum(ptr null, i32 %.c5, ptr %v1, i32 %.c6, ptr %v2, ptr %v3, ptr %v4)
+  %.c7 = call i32 @NetShareEnum(ptr null, i32 %.c5, ptr %v0, i32 %.c6, ptr %v1, ptr %v2, ptr %v3)
   %v6 = zext i32 %.c7 to i64
-  %v7 = load i64, ptr %v1
-  %.c8 = load i32, ptr %v2
+  %v7 = load i64, ptr %v0
+  %.c8 = load i32, ptr %v1
   %v8 = zext i32 %.c8 to i64
   %v11 = icmp eq i64 %v6, 0
   br i1 %v11, label %.then10, label %.else11
@@ -2438,9 +2619,9 @@ entry:
   br label %.join12
 .join12:
   %v12 = load i1, ptr %.s13
-  %v19 = or i64 0, 0
-  %v20 = icmp eq i64 %v7, %v19
-  br i1 %v20, label %.then17, label %.else18
+  %v20 = or i64 0, 0
+  %v21 = icmp eq i64 %v7, %v20
+  br i1 %v21, label %.then17, label %.else18
 .then17:
   store i1 true, ptr %.s20
   br label %.join19
@@ -2453,88 +2634,30 @@ entry:
   store i1 true, ptr %.s24
   br label %.join23
 .join23:
-  %v27 = load i1, ptr %.s24
-  store i1 %v27, ptr %.s20
+  %v28 = load i1, ptr %.s24
+  store i1 %v28, ptr %.s20
   br label %.join19
 .join19:
-  %v21 = load i1, ptr %.s20
-  br i1 %v21, label %.then25, label %.else26
+  %v22 = load i1, ptr %.s20
+  br i1 %v22, label %.then25, label %.else26
 .then25:
   br label %.join27
 .else26:
-  %v33 = inttoptr i64 %v7 to ptr
+  %v34 = inttoptr i64 %v7 to ptr
   br i1 %v12, label %.then29, label %.else30
 .then29:
-  %v35 = call i64 @"windows/held.walk~b2a2564949"(i64 %v8, ptr %v33)
+  %v37 = call i64 @"windows/held.walk~864969ad0d"(i64 %v8, ptr %v34)
   br label %.join31
 .else30:
   br label %.join31
 .join31:
-  %.c33 = call i32 @NetApiBufferFree(ptr %v33)
-  %v38 = zext i32 %.c33 to i64
+  %.c33 = call i32 @NetApiBufferFree(ptr %v34)
+  %v40 = zext i32 %.c33 to i64
   br label %.join27
 .join27:
   %.r34 = insertvalue { i64, i64 } undef, i64 %v6, 0
   %.r35 = insertvalue { i64, i64 } %.r34, i64 %v8, 1
   ret { i64, i64 } %.r35
-}
-
-define internal { i64, i64, i64, ptr } @"windows/lmwksta.WKSTA_INFO_100_read~a239446c35"(ptr %v0) #0 {
-entry:
-  %.st1 = alloca [32 x i8], align 8
-  store [32 x i8] zeroinitializer, ptr %.st1, align 8
-  %v1 = getelementptr i8, ptr %.st1, i64 0
-  call void @RtlMoveMemory(ptr %v1, ptr %v0, i64 32)
-  %.f2 = getelementptr i8, ptr %v1, i64 8
-  %v3 = load i64, ptr %.f2, align 8
-  %.f3 = getelementptr i8, ptr %v1, i64 16
-  %v4 = load i64, ptr %.f3, align 8
-  %.f4 = getelementptr i8, ptr %v1, i64 24
-  %.c5 = load i32, ptr %.f4, align 8
-  %v6 = zext i32 %.c5 to i64
-  %.f6 = getelementptr i8, ptr %v1, i64 28
-  %.c7 = load i32, ptr %.f6, align 4
-  %v7 = zext i32 %.c7 to i64
-  %.agg8 = call { i64, ptr } @"windows/held.wide~72e4fea7c4"(i64 %v3)
-  %v8 = extractvalue { i64, ptr } %.agg8, 0
-  %v9 = extractvalue { i64, ptr } %.agg8, 1
-  %v10 = call i64 @"windows/held.wide~39f378e98a"(i64 %v4)
-  %.r11 = insertvalue { i64, i64, i64, ptr } undef, i64 %v6, 0
-  %.r12 = insertvalue { i64, i64, i64, ptr } %.r11, i64 %v7, 1
-  %.r13 = insertvalue { i64, i64, i64, ptr } %.r12, i64 %v8, 2
-  %.r14 = insertvalue { i64, i64, i64, ptr } %.r13, ptr %v9, 3
-  ret { i64, i64, i64, ptr } %.r14
-}
-
-define internal { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"() #0 {
-entry:
-  %.s6 = alloca i64
-  %.s7 = alloca ptr
-  %.c1 = trunc i64 4294967285 to i32
-  %v1 = call ptr @GetStdHandle(i32 %.c1)
-  %v2 = icmp eq ptr %v1, inttoptr (i64 -1 to ptr)
-  br i1 %v2, label %.then3, label %.else4
-.then3:
-  store i64 1, ptr %.s6
-  store ptr null, ptr %.s7
-  br label %.join5
-.else4:
-  %v11 = icmp eq ptr %v1, null
-  br i1 %v11, label %.then9, label %.else10
-.then9:
-  store i64 1, ptr %.s6
-  store ptr null, ptr %.s7
-  br label %.join5
-.else10:
-  store i64 0, ptr %.s6
-  store ptr %v1, ptr %.s7
-  br label %.join5
-.join5:
-  %v5 = load i64, ptr %.s6
-  %v6 = load ptr, ptr %.s7
-  %.r11 = insertvalue { i64, ptr } undef, i64 %v5, 0
-  %.r12 = insertvalue { i64, ptr } %.r11, ptr %v6, 1
-  ret { i64, ptr } %.r12
 }
 
 define internal range(i64 -2147483648, 2147483648) i64 @"windows/stringapiset.WideCharToMultiByte~0c660d61f0"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
@@ -2553,27 +2676,6 @@ entry:
   %v9 = load i64, ptr %v0
   %v11 = call i1 @term.lang.release(ptr %v8, i64 %v9, i64 1)
   ret i64 %v7
-}
-
-define internal i64 @"windows/stringapiset.WideCharToMultiByte~921431af7b"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 500000001) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr %v3) #0 {
-entry:
-  %v4 = getelementptr i8, ptr null, i64 0
-  %.c2 = trunc i64 65001 to i32
-  %.c3 = trunc i64 0 to i32
-  %.c4 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c5 = trunc i64 %v1 to i32
-  %.c6 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.c7 = load i64, ptr %v2, align 8
-  %.c8 = trunc i64 %.c7 to i32
-  %.c9 = call i32 @WideCharToMultiByte(i32 %.c2, i32 %.c3, ptr %.c4, i32 %.c5, ptr %.c6, i32 %.c8, ptr %v4, ptr %v3)
-  %v7 = sext i32 %.c9 to i64
-  %v8 = getelementptr i8, ptr %v0, i64 0
-  %v9 = load i64, ptr %v0
-  %v11 = call i1 @term.lang.release(ptr %v8, i64 %v9, i64 1)
-  %v12 = getelementptr i8, ptr %v2, i64 0
-  %v13 = load i64, ptr %v2
-  %v15 = call i1 @term.lang.release(ptr %v12, i64 %v13, i64 1)
-  ret i64 0
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.narrow~7687ab791a"(i64 range(i64 0, 500000001) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
@@ -2665,14 +2767,14 @@ entry:
   store ptr %v47, ptr %.s53
   br label %.join35
 .else34:
-  store ptr @.str.11, ptr %.s53
+  store ptr @.str.3, ptr %.s53
   br label %.join35
 .join35:
   %v36 = load ptr, ptr %.s53
   store ptr %v36, ptr %.s54
   br label %.join14
 .else13:
-  store ptr @.str.11, ptr %.s54
+  store ptr @.str.3, ptr %.s54
   br label %.join14
 .join14:
   %v20 = load ptr, ptr %.s54
@@ -2680,93 +2782,6 @@ entry:
   %v51 = load i64, ptr %v7
   %v53 = call i1 @term.lang.release(ptr %v50, i64 %v51, i64 1)
   ret ptr %v20
-}
-
-define internal i64 @"windows/stringapiset.narrow~c3c266b497"(i64 range(i64 0, 500000001) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
-entry:
-  %.cell4 = alloca i32
-  %v3 = mul nuw nsw i64 3, %v0
-  %v5 = add nuw nsw i64 %v3, 1
-  %v7 = call ptr @term.lang.allocate(i64 %v5, i64 1)
-  store i64 %v5, ptr %v7
-  store i32 0, ptr %.cell4
-  %v9 = getelementptr i8, ptr %.cell4, i64 0
-  %v10 = call i64 @"windows/stringapiset.WideCharToMultiByte~921431af7b"(ptr %v1, i64 %v0, ptr %v7, ptr %v9)
-  ret i64 0
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/stringapiset.read_at~379aa6ba16"(ptr %v0) #0 {
-entry:
-  %.s6 = alloca i1
-  %.s11 = alloca ptr
-  %.c1 = call i32 @lstrlenW(ptr %v0)
-  %v1 = sext i32 %.c1 to i64
-  %v3 = icmp slt i64 %v1, 0
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  store i1 true, ptr %.s6
-  br label %.join5
-.else4:
-  %v9 = icmp samesign sgt i64 %v1, 500000000
-  store i1 %v9, ptr %.s6
-  br label %.join5
-.join5:
-  %v4 = load i1, ptr %.s6
-  br i1 %v4, label %.then8, label %.else9
-.then8:
-  store ptr @.str.11, ptr %.s11
-  br label %.join10
-.else9:
-  %v16 = mul nuw nsw i64 2, %v1
-  %v18 = add nuw nsw i64 %v16, 1
-  %v20 = add nuw nsw i64 %v18, 1
-  %v22 = call ptr @term.lang.allocate(i64 %v20, i64 1)
-  store i64 %v20, ptr %v22
-  %v25 = add nuw nsw i64 %v1, 1
-  %.c17 = getelementptr inbounds i8, ptr %v22, i64 8
-  %.c18 = trunc i64 %v25 to i32
-  %v26 = call ptr @lstrcpynW(ptr %.c17, ptr %v0, i32 %.c18)
-  %v27 = call ptr @"windows/stringapiset.narrow~7687ab791a"(i64 %v1, ptr %v22)
-  store ptr %v27, ptr %.s11
-  br label %.join10
-.join10:
-  %v11 = load ptr, ptr %.s11
-  ret ptr %v11
-}
-
-define internal i64 @"windows/stringapiset.read_at~c399c2b313"(ptr %v0) #0 {
-entry:
-  %.s6 = alloca i1
-  %.c1 = call i32 @lstrlenW(ptr %v0)
-  %v1 = sext i32 %.c1 to i64
-  %v3 = icmp slt i64 %v1, 0
-  br i1 %v3, label %.then3, label %.else4
-.then3:
-  store i1 true, ptr %.s6
-  br label %.join5
-.else4:
-  %v9 = icmp samesign sgt i64 %v1, 500000000
-  store i1 %v9, ptr %.s6
-  br label %.join5
-.join5:
-  %v4 = load i1, ptr %.s6
-  br i1 %v4, label %.then8, label %.else9
-.then8:
-  br label %.join10
-.else9:
-  %v15 = mul nuw nsw i64 2, %v1
-  %v17 = add nuw nsw i64 %v15, 1
-  %v19 = add nuw nsw i64 %v17, 1
-  %v21 = call ptr @term.lang.allocate(i64 %v19, i64 1)
-  store i64 %v19, ptr %v21
-  %v24 = add nuw nsw i64 %v1, 1
-  %.c16 = getelementptr inbounds i8, ptr %v21, i64 8
-  %.c17 = trunc i64 %v24 to i32
-  %v25 = call ptr @lstrcpynW(ptr %.c16, ptr %v0, i32 %.c17)
-  %v26 = call i64 @"windows/stringapiset.narrow~c3c266b497"(i64 %v1, ptr %v21)
-  br label %.join10
-.join10:
-  ret i64 0
 }
 
 attributes #0 = { nounwind "no-builtins" }

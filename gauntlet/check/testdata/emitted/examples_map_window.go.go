@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v1 := make(map[int]int, 66)
 	var v5 int = 0
 	var v6 int = 0
@@ -198,6 +198,6 @@ func GenMain() int {
 		continue
 	}
 	fmt.Println((strconv.Itoa(v190)))
-	return v190
+	return 
 }
 

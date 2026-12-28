@@ -84,6 +84,20 @@ func capJob(budget uint64, lowPriority bool) (uintptr, error) {
 
 const capMargin = 256 << 20
 
+// newJob is a job within this process's own, of no limit but that its processes end with it.
+func newJob() (uintptr, error) {
+	h, _, e := createJobObject.Call(0, 0)
+	if h == 0 {
+		return 0, fmt.Errorf("CreateJobObject: %v", e)
+	}
+	l := jobLimits{flags: limitKillOnClose}
+	if r, _, e := setInformationJobObject.Call(h, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l)); r == 0 {
+		closeJob(h)
+		return 0, fmt.Errorf("SetInformationJobObject: %v", e)
+	}
+	return h, nil
+}
+
 // raiseCap lets the job's processes commit budget and the margin, and says whether it may.
 func raiseCap(job uintptr, budget uint64) bool {
 	var l jobLimits

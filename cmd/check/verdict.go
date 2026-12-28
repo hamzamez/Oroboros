@@ -63,6 +63,9 @@ type runRecord struct {
 	Resumable string `json:",omitempty"`
 	// Draws is what each package's random searches drew from in that run, which its continuations draw from too (draw.go).
 	Draws map[string]string `json:",omitempty"`
+	// Stopped says the run did not end, and this is what it had found; Follows is when the record it began from was written (stopped.go).
+	Stopped bool   `json:",omitempty"`
+	Follows string `json:",omitempty"`
 }
 
 // resumes says a run asked from scratch continues the last one, which failed less than a day ago: it takes what passed there under its key, and runs every other test, heavy ones too, as a run from scratch does.
@@ -126,7 +129,11 @@ func (c *checker) writeVerdict(v runRecord) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(c.verdictPath(), b, 0o644)
+	if err := os.WriteFile(c.verdictPath(), b, 0o644); err != nil {
+		return err
+	}
+	_ = os.Remove(c.soFarPath()) // of a run before this one, or this one's own
+	return nil
 }
 
 // reusable says whether record v decides an accept of the tree whose keys

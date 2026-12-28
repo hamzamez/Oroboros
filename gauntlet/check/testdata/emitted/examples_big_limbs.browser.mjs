@@ -19,7 +19,7 @@ export function genLimb(v0) {
 				break;
 			}
 			const v27 = ((v7[v18] * v8) + v19);
-			v20[v18] = (((v27 % 16777216) + 0));
+			v20[v18] = (v27 & 16777215);
 			v19 = ((Math.trunc(v27 / 16777216) + 0));
 			continue;
 		}

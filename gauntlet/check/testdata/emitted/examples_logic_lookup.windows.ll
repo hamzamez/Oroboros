@@ -102,17 +102,17 @@ entry:
   ret i64 %v4
 }
 
-define range(i64 -1, 12) i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v1 = call ptr @"sort.by~c6fcfbd600"(ptr @orotbl9e4f253df84fc472_i16)
   %v3 = call i64 @"find#kept"(ptr %v1, i64 170)
-  %v4 = call i64 @"io.print_int#kept"(i64 %v3)
+  %v4 = call i1 @"win/print.print_int#kept"(i64 %v3)
   %v6 = call i64 @"find#kept"(ptr %v1, i64 500)
   %v7 = getelementptr i8, ptr %v1, i64 0
   %v8 = load i64, ptr %v1
   %v10 = call i1 @term.lang.release(ptr %v7, i64 %v8, i64 2)
-  %v11 = call i64 @"io.print_int#kept"(i64 %v6)
-  ret i64 %v11
+  %v11 = call i1 @"win/print.print_int#kept"(i64 %v6)
+  ret void
 }
 
 define i64 @gen_rank(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1001) %v1) #0 {
@@ -120,12 +120,6 @@ entry:
   %v5 = call ptr @"sort.by~98c6396ea5"(ptr %v0)
   %v6 = call i64 @"find~09168c7c4b"(ptr %v5, i64 %v1)
   ret i64 %v6
-}
-
-define internal range(i64 -1, 12) i64 @"io.print_int#kept"(i64 range(i64 -1, 12) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

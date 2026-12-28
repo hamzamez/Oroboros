@@ -16,6 +16,8 @@ func capJob(budget uint64, lowPriority bool) (uintptr, error) {
 	return 0, errors.New("a memory cap is built for Windows")
 }
 
+func newJob() (uintptr, error) { return 0, errors.New("a job is Windows'") }
+
 func startIn(job uintptr, cmd *exec.Cmd) error { return cmd.Start() }
 
 func endJob(job uintptr) {}

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 )
 
 // A RUN OF THE SWEEP IS A FUNCTION OF WHAT IT READS (checktrim-2026-12-18). outcome(p, t) = gen(the compiler, the target files, the
@@ -33,6 +34,7 @@ type sweepMemo struct {
 // memoEntry is what a run made: its outcome, and the three files beside it.
 type memoEntry struct {
 	Outcome outcome
+	When    time.Time // when it was compiled
 }
 
 // newSweepMemo is the memo of a sweep whose generator is gen, or nil where no memo is read (a run from scratch, -timing).
@@ -74,8 +76,23 @@ func (c *checker) runFiles(dir, source, target string) [3]string {
 		filepath.Join(claimsDir(c.work), emittedName(source, target)+".claims")}
 }
 
-// recall is the run's outcome under key, its files restored, and whether there was one.
-func (m *sweepMemo) recall(key string, files [3]string) (outcome, bool) {
+// memoSince is the time from which a run compiled is this one's, and whether any is: a plain run reads every entry, a run from scratch and -timing none, and a run that continues one from scratch what was compiled within the day a verdict
+// from scratch is trusted for. Until 2026-12-28 a continued run compiled all 2,824 again and said it had read them (stopped-2026-12-28). PlantContinuedReadsAny.
+func (c *checker) memoSince(now time.Time) (time.Time, bool) {
+	switch {
+	case c.timing || !c.incremental:
+		return time.Time{}, false
+	case c.resuming && !PlantContinuedReadsAny:
+		return now.Add(-scratchAge), true
+	}
+	return time.Time{}, true
+}
+
+// PlantContinuedReadsAny has it read an entry of any age (TestTheSweepReusesARunOfTheSameInputs).
+var PlantContinuedReadsAny bool
+
+// recall is the run's outcome under key where one was compiled since then, its files restored, and whether there was one.
+func (m *sweepMemo) recall(key string, files [3]string, since time.Time) (outcome, bool) {
 	if m == nil {
 		return outcome{}, false
 	}
@@ -85,7 +102,7 @@ func (m *sweepMemo) recall(key string, files [3]string) (outcome, bool) {
 		return outcome{}, false
 	}
 	var e memoEntry
-	if json.Unmarshal(b, &e) != nil {
+	if json.Unmarshal(b, &e) != nil || e.When.Before(since) {
 		return outcome{}, false
 	}
 	for i, f := range files {
@@ -119,7 +136,7 @@ func (m *sweepMemo) store(key string, o outcome, files [3]string) {
 			copyFile(f, filepath.Join(at, fmt.Sprint(i)))
 		}
 	}
-	b, _ := json.Marshal(memoEntry{o})
+	b, _ := json.Marshal(memoEntry{o, time.Now()})
 	os.WriteFile(filepath.Join(at, "outcome.json"), b, 0o644)
 	m.mu.Lock()
 	m.used[key] = true

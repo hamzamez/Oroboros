@@ -122,6 +122,7 @@ type checker struct {
 	fast      []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime    bool          // -retime: re-record the time baseline though nothing crossed the rule
 	retest    bool          // -retest: re-record the compiler step's test weights from this run
+	slowOnes  []testKey     // those tests
 	slowTests bool          // the compiler step's review is its tests' times alone (groups.go, slowTests)
 	timing    bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
 	unquiet   string        // in -timing, why the machine is not quiet, and so nothing was judged
@@ -150,6 +151,7 @@ type checker struct {
 	packageRuns     map[string]bool     // each compiler package run, and whether its tests all passed
 	chapterRuns     map[string]chapterRecord
 	chaptersReused  int
+	found           *soFar        // what has ended, written as it does (stopped.go)
 	medianMovedBy   float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
 	calibration     time.Duration // in -timing, the calibration's CPU on one P-core
 	timeNote        string
@@ -416,6 +418,10 @@ func main() {
 	began := keys.tree
 	c.keys = keys
 	prior, havePrior := c.readVerdict()
+	onDisk := prior.When
+	if v, ok := c.readSoFar(onDisk); ok && resumes(v, *full, *night, time.Now()) {
+		prior, havePrior = v, true // stopped.go
+	}
 	c.prior = prior
 	if c32 != nil {
 		c32.keys, c32.prior = keys, prior
@@ -427,7 +433,14 @@ func main() {
 	c.everything = len(only) == 0 && len(skipped) == 0 && !*timing && !*witnesses
 	if c.everything && hashErr == nil && havePrior && resumes(prior, *full, *night, time.Now()) {
 		c.resuming, c.incremental, scratchWhy = true, true, ""
-		fmt.Printf("── the run from scratch that ended %s failed, and is continued: what passed there under its key passed, and the rest runs\n", prior.Attempt)
+		how := "that ended " + prior.Attempt + " failed"
+		if prior.Stopped {
+			how = "stopped after " + prior.When
+		}
+		fmt.Printf("── the run from scratch %s, and is continued: what passed there under its key passed, and the rest runs\n", how)
+	}
+	if c.everything && hashErr == nil && (c.resuming || *full || *night) {
+		c.saves(onDisk, *tier2)
 	}
 	switch {
 	case hashErr != nil || *accept != "" || *timing || c.resuming:
@@ -476,6 +489,7 @@ func main() {
 		r.took = time.Since(start).Round(time.Second)
 		mu.Lock()
 		c.results[s.name] = r
+		c.foundStep(s.name, r)
 		fmt.Printf("── %s\n", s.name)
 		if r.log != "" {
 			fmt.Println(r.log)
@@ -588,6 +602,9 @@ func main() {
 		}()
 	}
 	wg.Wait()
+
+	c.saved()
+	c.askSlowAgain()
 
 	// A REUSED VERDICT HOLDS ONLY IF THE EMISSION IS THE ONE IT REVIEWED
 	if reused != nil {

@@ -4,8 +4,8 @@ package gauntlet
 
 import "fmt"
 
-func GenMain() int {
+func GenMain() {
 	fmt.Println("9")
-	return 9
+	return 
 }
 

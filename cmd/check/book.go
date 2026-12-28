@@ -54,7 +54,7 @@ func (c *checker) buildBookTools() (checker string, tools string, err error) {
 		}
 		return filepath.Join(dir, n)
 	}
-	builds := [][]string{{"-o", exe("bookcheck"), filepath.FromSlash("docs/book/check.go")}, {"-tags", "tree", "-o", exe("oro"), "./cmd/oro"}}
+	builds := [][]string{{"-o", exe("bookcheck"), filepath.FromSlash("docs/book/check.go")}, {"-tags", "tree", "-buildvcs=false", "-o", exe("oro"), "./cmd/oro"}}
 	for _, b := range builds {
 		cmd := exec.Command("go", append([]string{"build"}, b...)...)
 		cmd.Dir = c.root

@@ -12,13 +12,13 @@ declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %v3 = call ptr @"lang.render~a76db23ae1"()
   %v5 = call ptr @"lang.cat~6ce1ccf2f3"(ptr %v3)
   %v6 = getelementptr i8, ptr %v5, i64 0
   %v8 = call i64 @"win/print.write~e36a810535"(ptr %v6, ptr %v5)
-  ret i64 322
+  ret void
 }
 
 define range(i64 0, 100001) i64 @gen_mark(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

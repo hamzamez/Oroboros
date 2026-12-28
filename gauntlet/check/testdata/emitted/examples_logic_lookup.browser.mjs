@@ -104,7 +104,7 @@ export function genMain() {
 		continue;
 	}
 	console.log((String(v176)));
-	return v176;
+	return;
 }
 
 export function genRank(v0, v1) {

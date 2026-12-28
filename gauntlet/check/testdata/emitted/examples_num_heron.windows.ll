@@ -12,7 +12,7 @@ declare i64 @llvm.ctlz.i64(i64, i1)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -24,124 +24,115 @@ entry:
   %.s45 = alloca i64
   %.s58 = alloca i1
   %.s63 = alloca i64
-  %.s67 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   store i64 0, ptr %.s5
   store i64 0, ptr %.s6
   br label %.head1
 .head1:
-  %v11 = load i64, ptr %.s3
-  %v12 = load i64, ptr %.s4
-  %v13 = load i64, ptr %.s5
-  %v14 = load i64, ptr %.s6
-  %v16 = icmp samesign slt i64 %v11, 100
-  br i1 %v16, label %.then8, label %.else9
+  %v10 = load i64, ptr %.s3
+  %v11 = load i64, ptr %.s4
+  %v12 = load i64, ptr %.s5
+  %v13 = load i64, ptr %.s6
+  %v15 = icmp samesign slt i64 %v10, 100
+  br i1 %v15, label %.then8, label %.else9
 .then8:
-  %v19 = add nuw nsw i64 %v11, 1
-  %v20 = call double @"root~adca9f6a0b"(i64 %v19)
-  %v22 = add nuw nsw i64 %v11, 1
-  %v24 = add nuw nsw i64 %v11, 1
-  %v25 = fmul double %v20, %v20
-  %v26 = sitofp i64 %v24 to double
-  %v27 = fsub double %v25, %v26
-  %v28 = sitofp i64 %v24 to double
-  %v30 = fmul double %v28, 0x3CD0000000000000
-  %v31 = fcmp ole double %v27, %v30
-  br i1 %v31, label %.then20, label %.else21
+  %v18 = add nuw nsw i64 %v10, 1
+  %v19 = call double @"root~adca9f6a0b"(i64 %v18)
+  %v21 = add nuw nsw i64 %v10, 1
+  %v23 = add nuw nsw i64 %v10, 1
+  %v24 = fmul double %v19, %v19
+  %v25 = sitofp i64 %v23 to double
+  %v26 = fsub double %v24, %v25
+  %v27 = sitofp i64 %v23 to double
+  %v29 = fmul double %v27, 0x3CD0000000000000
+  %v30 = fcmp ole double %v26, %v29
+  br i1 %v30, label %.then20, label %.else21
 .then20:
-  %v36 = fsub double 0x0000000000000000, %v30
-  %v37 = fcmp oge double %v27, %v36
-  store i1 %v37, ptr %.s25
+  %v35 = fsub double 0x0000000000000000, %v29
+  %v36 = fcmp oge double %v26, %v35
+  store i1 %v36, ptr %.s25
   br label %.join22
 .else21:
   store i1 false, ptr %.s25
   br label %.join22
 .join22:
-  %v32 = load i1, ptr %.s25
-  br i1 %v32, label %.then26, label %.else27
+  %v31 = load i1, ptr %.s25
+  br i1 %v31, label %.then26, label %.else27
 .then26:
-  %v45 = add nuw nsw i64 %v12, 1
-  store i64 %v45, ptr %.s30
+  %v44 = add nuw nsw i64 %v11, 1
+  store i64 %v44, ptr %.s30
   br label %.join28
 .else27:
-  store i64 %v12, ptr %.s30
+  store i64 %v11, ptr %.s30
   br label %.join28
 .join28:
-  %v41 = load i64, ptr %.s30
-  %v46 = fmul double %v20, %v20
-  %v48 = add nuw nsw i64 %v11, 1
-  %v49 = sitofp i64 %v48 to double
-  %v50 = fcmp oeq double %v46, %v49
-  br i1 %v50, label %.then35, label %.else36
+  %v40 = load i64, ptr %.s30
+  %v45 = fmul double %v19, %v19
+  %v47 = add nuw nsw i64 %v10, 1
+  %v48 = sitofp i64 %v47 to double
+  %v49 = fcmp oeq double %v45, %v48
+  br i1 %v49, label %.then35, label %.else36
 .then35:
-  %v53 = add nuw nsw i64 %v11, 1
-  %v54 = call i1 @"near~90bb66c3c9"(double %v20, i64 %v53)
-  store i1 %v54, ptr %.s40
+  %v52 = add nuw nsw i64 %v10, 1
+  %v53 = call i1 @"near~90bb66c3c9"(double %v19, i64 %v52)
+  store i1 %v53, ptr %.s40
   br label %.join37
 .else36:
   store i1 false, ptr %.s40
   br label %.join37
 .join37:
-  %v51 = load i1, ptr %.s40
-  br i1 %v51, label %.then41, label %.else42
+  %v50 = load i1, ptr %.s40
+  br i1 %v50, label %.then41, label %.else42
 .then41:
-  %v58 = add nuw nsw i64 %v13, 1
-  store i64 %v58, ptr %.s45
+  %v57 = add nuw nsw i64 %v12, 1
+  store i64 %v57, ptr %.s45
   br label %.join43
 .else42:
-  store i64 %v13, ptr %.s45
+  store i64 %v12, ptr %.s45
   br label %.join43
 .join43:
-  %v56 = load i64, ptr %.s45
-  %v60 = add nuw nsw i64 %v11, 1
-  %v61 = fmul double %v20, %v20
-  %v62 = sitofp i64 %v60 to double
-  %v63 = fsub double %v61, %v62
-  %v64 = sitofp i64 %v60 to double
-  %v66 = fmul double %v64, 0x3C30000000000000
-  %v67 = fcmp ole double %v63, %v66
-  br i1 %v67, label %.then53, label %.else54
+  %v55 = load i64, ptr %.s45
+  %v59 = add nuw nsw i64 %v10, 1
+  %v60 = fmul double %v19, %v19
+  %v61 = sitofp i64 %v59 to double
+  %v62 = fsub double %v60, %v61
+  %v63 = sitofp i64 %v59 to double
+  %v65 = fmul double %v63, 0x3C30000000000000
+  %v66 = fcmp ole double %v62, %v65
+  br i1 %v66, label %.then53, label %.else54
 .then53:
-  %v72 = fsub double 0x0000000000000000, %v66
-  %v73 = fcmp oge double %v63, %v72
-  store i1 %v73, ptr %.s58
+  %v71 = fsub double 0x0000000000000000, %v65
+  %v72 = fcmp oge double %v62, %v71
+  store i1 %v72, ptr %.s58
   br label %.join55
 .else54:
   store i1 false, ptr %.s58
   br label %.join55
 .join55:
-  %v68 = load i1, ptr %.s58
-  br i1 %v68, label %.then59, label %.else60
+  %v67 = load i1, ptr %.s58
+  br i1 %v67, label %.then59, label %.else60
 .then59:
-  %v81 = add nuw nsw i64 %v14, 1
-  store i64 %v81, ptr %.s63
+  %v80 = add nuw nsw i64 %v13, 1
+  store i64 %v80, ptr %.s63
   br label %.join61
 .else60:
-  store i64 %v14, ptr %.s63
+  store i64 %v13, ptr %.s63
   br label %.join61
 .join61:
-  %v77 = load i64, ptr %.s63
-  store i64 %v22, ptr %.s3
-  store i64 %v41, ptr %.s4
-  store i64 %v56, ptr %.s5
-  store i64 %v77, ptr %.s6
+  %v76 = load i64, ptr %.s63
+  store i64 %v21, ptr %.s3
+  store i64 %v40, ptr %.s4
+  store i64 %v55, ptr %.s5
+  store i64 %v76, ptr %.s6
   br label %.head1
 .else9:
-  %v83 = call i64 @"io.print_int#kept"(i64 %v12)
-  %v84 = call i64 @"io.print_int#kept"(i64 %v13)
-  %v85 = call i64 @"io.print_int#kept"(i64 %v14)
-  store i64 %v85, ptr %.s67
+  %v82 = call i1 @"win/print.print_int#kept"(i64 %v11)
+  %v83 = call i1 @"win/print.print_int#kept"(i64 %v12)
+  %v84 = call i1 @"win/print.print_int#kept"(i64 %v13)
   br label %.exit2
 .exit2:
-  %v10 = load i64, ptr %.s67
-  ret i64 %v10
-}
-
-define internal range(i64 0, 101) i64 @"io.print_int#kept"(i64 range(i64 0, 101) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
+  ret void
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

@@ -3,12 +3,12 @@
 public final class examples_logic_maximum.java {
     private static final byte[] orotblcfe263160c520d82_byte__ = new byte[]{(byte) 57, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotblcfe263160c520d82_byte__;
 		v0.write(v1, 0, 2);
 		v0.flush();
-		return 9;
+		return;
 	}
 
 }

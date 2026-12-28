@@ -42,7 +42,7 @@ export function genMain() {
 					v42 = false;
 					break;
 				}
-				v42 = ((((v40.length % 2) + 0)) === 0);
+				v42 = ((v40.length & 1) === 0);
 				break;
 			}
 			if (v42) {

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -64,7 +65,7 @@ func TestTheSweepReusesARunOfTheSameInputs(t *testing.T) {
 	for _, f := range out[:2] {
 		os.Remove(f)
 	}
-	o, ok := m.recall(k, out)
+	o, ok := m.recall(k, out, time.Time{})
 	if !ok || o.Hash != "h" {
 		t.Fatalf("a stored run is not recalled: %v %+v", ok, o)
 	}
@@ -76,9 +77,36 @@ func TestTheSweepReusesARunOfTheSameInputs(t *testing.T) {
 	if _, err := os.Stat(out[2]); err == nil {
 		t.Error("a file the run did not make is made by its recall")
 	}
+	// A CONTINUED RUN READS WHAT WAS COMPILED TODAY, and a run from scratch nothing
+	reads := func(c *checker, days int) bool {
+		since, any := c.memoSince(time.Now().AddDate(0, 0, days))
+		_, ok := m.recall(k, out, since)
+		return any && ok
+	}
+	for _, c := range []struct {
+		what string
+		c    checker
+		days int
+		want bool
+	}{
+		{"a plain run, two days after", checker{incremental: true}, 2, true},
+		{"a run that continues another, at once", checker{incremental: true, resuming: true}, 0, true},
+		{"a run that continues another, two days after", checker{incremental: true, resuming: true}, 2, false},
+		{"a run from scratch", checker{}, 0, false},
+		{"-timing", checker{incremental: true, timing: true}, 0, false},
+	} {
+		if got := reads(&c.c, c.days); got != c.want {
+			t.Errorf("%s: read %v, want %v", c.what, got, c.want)
+		}
+	}
 	if !planted.Due(t) {
 		return
 	}
+	PlantContinuedReadsAny = true
+	if !reads(&checker{incremental: true, resuming: true}, 2) {
+		t.Error("PlantContinuedReadsAny: an old entry is not read still, so this test cannot see it")
+	}
+	PlantContinuedReadsAny = false
 	PlantSweepMemoNoFolder = true
 	defer func() { PlantSweepMemoNoFolder = false }()
 	_, p0 := memoWith(nil, "gen 1")

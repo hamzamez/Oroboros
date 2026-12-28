@@ -41,7 +41,7 @@ func TestAServerKeepsWhatItSays(t *testing.T) {
 		{"more are held than there are", "if n <= free && next < BOOKS", "if next < BOOKS", "m.holds(s)"},
 		{"it begins with more than the hall has", "first : SEATS,", "first : SEATS + 1,", "m.holds("},
 		{"a pool of nobody", "pool.run(2, 50,", "pool.run(0, 50,", "parameter workers is declared in"},
-		{"thirty-one known", "        office = me.knows(to_office)\n", "        loop i = 0 { i >= 31 -> (); else -> { ignore(me.knows(to_office).ask('hold(1))); again(i + 1) } }\n        office = me.knows(to_office)\n", "0..29"},
+		{"thirty-one known", "    office = me.knows(to_office)\n", "    loop i = 0 { i >= 31 -> (); else -> { ignore(me.knows(to_office).ask('hold(1))); again(i + 1) } }\n    office = me.knows(to_office)\n", "0..29"},
 	} {
 		if strings.Count(src, c.of) != 1 {
 			t.Fatalf("%s: the program has %q %d times", c.what, c.of, strings.Count(src, c.of))

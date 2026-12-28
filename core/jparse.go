@@ -448,6 +448,8 @@ type Imports struct {
 	path  []string
 	roots map[string]rootAt
 	files map[string]*importedFile
+	// listed is what each folder an import may be in holds, by a listing of it (holds)
+	listed map[string]map[string]bool
 	// Without are the target's files the load leaves out, which its program does not mention (emit/loadpart.go)
 	Without map[string]bool
 	// Text is what it reads of a file instead of the whole, by file (emit/loadpart.go)
@@ -498,6 +500,33 @@ var ImportReads tally.N
 
 func (im *Imports) memo() bool { return im != nil && !PlantImportsUnshared }
 
+// holds is ExactFile of one name, ONE LISTING OF A FOLDER ANSWERING EVERY NAME ASKED OF IT: a target's files use its other modules, `use windows/windef`, and each was looked for in the library,
+// where it is not, by a question of the system's own (loadwalk-2026-12-28). PlantFolderAskedEach.
+func (im *Imports) holds(dir, name string) bool {
+	if !im.memo() || PlantCaseBlind || PlantFolderAskedEach {
+		return ExactFile(dir, name)
+	}
+	names, ok := im.listed[dir]
+	if !ok {
+		es, _ := ListDir(dir) // none where there is no such folder
+		FoldersListed.Inc()
+		names = make(map[string]bool, len(es))
+		for _, e := range es {
+			names[e.Name()] = true
+		}
+		if im.listed == nil {
+			im.listed = map[string]map[string]bool{}
+		}
+		im.listed[dir] = names
+	}
+	return names[name]
+}
+
+// PlantFolderAskedEach asks the system of each file, as before; FoldersListed counts the folders listed (TestAFolderIsListedOnceALoad).
+var PlantFolderAskedEach bool
+
+var FoldersListed tally.N
+
 func (im *Imports) root(dir string) (string, bool) {
 	if !im.memo() {
 		return rootAbove(dir)
@@ -518,6 +547,23 @@ func (im *Imports) Root(dir string) string {
 	return "."
 }
 
+// source is a file's text as the load reads it: THE PART THE LOAD HAS OF IT IS WHAT ANOTHER FILE'S `use` HAS TOO, and of one left out, nothing. A program that prints a line lexed a megabyte of
+// Win32's, whole files for the sets they declare, of which the load had a tenth (loadwalk-2026-12-28). PlantImportsWhole.
+func (im *Imports) source(path string) ([]byte, error) {
+	if im.memo() && !PlantImportsWhole {
+		if s, ok := im.Text[path]; ok {
+			return []byte(s), nil
+		}
+		if im.Without[path] {
+			return nil, nil
+		}
+	}
+	return ReadSource(path)
+}
+
+// PlantImportsWhole reads the whole of each file a target's file uses, as before (TestAnImportIsReadInThePart).
+var PlantImportsWhole bool
+
 func (im *Imports) file(path string) *importedFile {
 	if im.memo() {
 		if f, ok := im.files[path]; ok {
@@ -525,8 +571,8 @@ func (im *Imports) file(path string) *importedFile {
 		}
 	}
 	f := &importedFile{}
-	if ExactFile(filepath.Dir(path), filepath.Base(path)) {
-		if b, err := ReadSource(path); err == nil {
+	if im.holds(filepath.Dir(path), filepath.Base(path)) {
+		if b, err := im.source(path); err == nil {
 			ImportReads.Inc()
 			f.present = true
 			f.notations = declaredNotations(string(b))

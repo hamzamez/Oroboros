@@ -2,7 +2,7 @@
 
 export function genMain() {
 	console.log((String(322)));
-	return 322;
+	return;
 }
 
 export function genMark(v0) {

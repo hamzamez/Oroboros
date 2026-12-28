@@ -5,7 +5,7 @@ public final class examples_table_shoelace.java {
     private static final byte[] orotbl78f43c0bc7e5a308_byte__ = new byte[]{(byte) 53, (byte) 48, (byte) 10};
     private static final byte[] orotbl890addfa4d244189_byte__ = new byte[]{(byte) 45, (byte) 53, (byte) 48, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotbl39f60deb69989d08_byte__;
 		v0.write(v1, 0, 3);
@@ -18,7 +18,7 @@ public final class examples_table_shoelace.java {
 		final byte[] v13 = orotbl890addfa4d244189_byte__;
 		v12.write(v13, 0, 4);
 		v12.flush();
-		return -50;
+		return;
 	}
 
 }

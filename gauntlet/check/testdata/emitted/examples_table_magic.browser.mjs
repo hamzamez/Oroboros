@@ -3,6 +3,6 @@
 export function genMain() {
 	console.log("8");
 	console.log("9");
-	return 9;
+	return;
 }
 

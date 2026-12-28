@@ -32,7 +32,7 @@ pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ In
         (∀ k ∈ 0..n - 2 : slot(head', k, len(items)) == slot(head, k + 1, len(items)))
 {
     x = items[head]
-    head := slot(head, 1, len(items))
+    head := if head + 1 < len(items) { head + 1 } else { 0 } // `slot(head, 1, len(items))`, which is 0 where it comes round
     n := n - 1
     x
 }

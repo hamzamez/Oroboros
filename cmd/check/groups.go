@@ -367,6 +367,12 @@ func readTestTimes(path string) map[testKey]float64 {
 }
 
 func writeTestTimes(path string, times map[testKey]float64) error {
+	return writeTestTable(path, "# gauntlet/check/testtimes.txt — each compiler test's seconds, the weights the compiler\n"+
+		"# step schedules by (cmd/check/groups.go). Written by -accept -retest. Do not edit by hand.\n", times)
+}
+
+// writeTestTable writes "package test number" lines under their head, as readTestTimes reads them.
+func writeTestTable(path, head string, times map[testKey]float64) error {
 	var keys []testKey
 	for k := range times {
 		keys = append(keys, k)
@@ -378,8 +384,7 @@ func writeTestTimes(path string, times map[testKey]float64) error {
 		return keys[i].test < keys[j].test
 	})
 	var b strings.Builder
-	b.WriteString("# gauntlet/check/testtimes.txt — each compiler test's seconds, the weights the compiler\n" +
-		"# step schedules by (cmd/check/groups.go). Written by -accept -retest. Do not edit by hand.\n")
+	b.WriteString(head)
 	for _, k := range keys {
 		fmt.Fprintf(&b, "%s %s %.2f\n", k.pkg, k.test, times[k])
 	}
@@ -600,6 +605,9 @@ func (c *checker) compilerStep() result {
 		took   time.Duration
 	}
 	runs := make([]ran, len(groups))
+	held := readTestTimes(c.memoryPath())
+	var measured sync.Mutex
+	mostHeld := maps.Clone(held)
 	bins, err := c.linkTests(groups)
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
@@ -613,7 +621,7 @@ func (c *checker) compilerStep() result {
 	inOrder(groups)
 	for i, g := range groups {
 		wg.Add(1)
-		place := c.pool.ask(g.claim())
+		place := c.pool.ask(g.claimOf(held))
 		go func() {
 			defer wg.Done()
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
@@ -654,42 +662,29 @@ func (c *checker) compilerStep() result {
 					}
 				}
 				cmd.WaitDelay = 10 * time.Second // a stopped group's children hold its output
-				// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
-				// test's CPU, and with every processor taken that is the step's time
-				// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
-				limit := "GOMEMLIMIT=1200MiB"
-				if g.wide > 0 {
-					limit = "GOMEMLIMIT=2000MiB"
-				}
-				cmd.Env = append(os.Environ(), "GOGC=400", limit)
-				// EACH RANDOM SEARCH DRAWS A QUARTER, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
-				if !c.night {
-					cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
-					// drawn from the key of what the tests read, so that a verdict is a function of it (planted.Seed)
-					from := g.pkg
-					if from == "" {
-						from = "github.com/hamzamez/oroboros/cmd/build" // which reads the whole compiler
-					}
-					cmd.Env = append(cmd.Env, "ORO_DRAW="+c.drawOf(from, c.keys.pkgCode(from, false)))
-				}
-				if !everyFault { // faults.go; planted.Due asks it
-					cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
-				}
+				cmd.Env = c.testEnv(g, faultsOf, everyFault, changed)
 				if reads != "" {
 					cmd.Env = askedEnv(cmd.Env, reads)
 				}
-				var out bytes.Buffer
-				cmd.Stdout = &out
-				cmd.Stderr = &out
+				var out running
 				t0 := time.Now()
-				if err = cmd.Start(); err != nil {
+				done, err2 := watched(cmd, &out)
+				if err = err2; err != nil {
 					return
 				}
 				w := yields.enter(func() { stopTree(cmd.Process) })
 				err = cmd.Wait()
+				done()
 				stopped = yields.leave(w)
+				if g.pkg != "" && !stopped && !cached(g, c.memoized()) { // one stopped did not come to its most, and one answered from Go's cache ran nothing
+					measured.Lock()
+					for t, mb := range out.most {
+						mostHeld[testKey{g.pkg, t}] = mb
+					}
+					measured.Unlock()
+				}
 				took = time.Since(t0).Round(time.Second)
-				text, report = readTestJSON(out.Bytes())
+				text, report = readTestJSON(out.said.Bytes())
 				if stopped {
 					dropAfter(yields.at(w), report)
 				}
@@ -703,7 +698,7 @@ func (c *checker) compilerStep() result {
 			said := map[testKey]testEvent{}
 			var spent time.Duration
 			again := 0
-			for claim := g.claim(); ; claim *= 2 {
+			for claim := g.claimOf(held); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
 				if err != nil && !stopped && again < 2 && diedForMemory(text) {
 					again++
@@ -724,6 +719,9 @@ func (c *checker) compilerStep() result {
 					if err == nil && anyFailed(said) {
 						err = errors.New("a test failed before the group was stopped")
 					}
+				}
+				if !stopped || g.pkg != "" {
+					c.foundTests(asked, report) // stopped.go
 				}
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}
@@ -748,6 +746,7 @@ func (c *checker) compilerStep() result {
 		}()
 	}
 	wg.Wait()
+	_ = writeTestTable(c.memoryPath(), "# the megabytes each test's group held at most while it ran (cmd/check/testmemory.go), of this machine.\n", mostHeld)
 	readsSaid := asked.end()
 
 	// every listed test reports, in exactly the group it was planned in
@@ -869,7 +868,7 @@ func (c *checker) compilerStep() result {
 	// A TEST'S TIME IS JUDGED (hamza, 2026-12-15): one that took past its budget is a review, kept only by re-recording the weights, `-accept "why" -retest`. A test of the claims' prover took 25 minutes
 	// in a check that passed, and nothing asked why (polybox-2026-12-15)
 	if slow := slowTests(observed, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))); len(slow) > 0 {
-		c.slowTests = true
+		c.slowTests, c.slowOnes = true, slowKeys(observed, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt")))
 		return result{status: review, detail: fmt.Sprintf("%d test(s) past their budget (%s, and %d times their recorded weight): %s; keep their times with -accept \"why\" -retest — %s",
 			len(slow), testBudget, testBudgetRatio, strings.Join(first(slow, 6), "; "), detail)}
 	}
@@ -886,6 +885,71 @@ func (c *checker) compilerStep() result {
 		detail += "; " + readsSaid
 	}
 	return result{status: pass, detail: detail}
+}
+
+// testEnv is the environment of the run of group g.
+func (c *checker) testEnv(g group, faultsOf string, everyFault bool, changed string) []string {
+	// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
+	// test's CPU, and with every processor taken that is the step's time
+	// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
+	limit := "GOMEMLIMIT=1200MiB"
+	if g.wide > 0 {
+		limit = "GOMEMLIMIT=2000MiB"
+	}
+	env := append(os.Environ(), "GOGC=400", limit)
+	// EACH RANDOM SEARCH DRAWS A QUARTER, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
+	if !c.night {
+		env = append(env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
+		// drawn from the key of what the tests read, so that a verdict is a function of it (planted.Seed)
+		from := g.pkg
+		if from == "" {
+			from = "github.com/hamzamez/oroboros/cmd/build" // which reads the whole compiler
+		}
+		env = append(env, "ORO_DRAW="+c.drawOf(from, c.keys.pkgCode(from, false)))
+	}
+	if !everyFault { // faults.go; planted.Due asks it
+		env = append(env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
+	}
+	return env
+}
+
+// askSlowAgain times the tests past their budget again, by themselves, once every step has ended: beside a sweep and nine other groups a test takes three to six times what it takes alone, and one such time was enough to refuse an
+// accept, whose run then began again (stopped-2026-12-28). One that is past its budget still is a review. PlantSlowOnce.
+func (c *checker) askSlowAgain() {
+	r := c.results["compiler"]
+	if !c.slowTests || c.retest || r.status != review || PlantSlowOnce {
+		return
+	}
+	faultsOf, everyFault := c.faultFiles()
+	diff, _ := c.sinceMain()
+	again := map[testKey]float64{}
+	for _, k := range c.slowOnes {
+		g := group{pkg: k.pkg, tests: []string{k.test}}
+		cmd := linkedTest(c.root, g, c.testBin(k.pkg), g.tests, "")
+		cmd.Env = c.testEnv(g, faultsOf, everyFault, strings.Join(diff, ";"))
+		t0 := time.Now()
+		if cmd.Run() != nil {
+			fmt.Printf("── %s, asked for its time again, failed\n", k.test)
+			return // it stays what it was, a review
+		}
+		again[k] = time.Since(t0).Seconds()
+	}
+	if slow := slowTests(again, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))); len(slow) > 0 {
+		r.detail = "alone, still: " + strings.Join(slow, "; ") + " — " + r.detail
+		c.results["compiler"] = r
+		return
+	}
+	c.slowTests = false
+	c.results["compiler"] = result{status: pass, took: r.took, detail: fmt.Sprintf("%d test(s) slow beside the rest and within their budget alone; %s", len(again), r.detail)}
+	fmt.Printf("── compiler: %d test(s) past their budget beside the rest are within it alone\n", len(again))
+}
+
+// PlantSlowOnce leaves them judged by the time they took beside the rest (TestASlowTestIsTimedAlone).
+var PlantSlowOnce bool
+
+// testBin is where the test program of package pkg is linked.
+func (c *checker) testBin(pkg string) string {
+	return filepath.Join(c.work, "tests", strings.ReplaceAll(strings.TrimPrefix(pkg, "github.com/hamzamez/oroboros/"), "/", "-")+".test.exe")
 }
 
 // only is the pattern of these tests alone.
@@ -948,18 +1012,25 @@ func (c *checker) linkTests(groups []group) (map[string]string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
+	var code []string
+	if isDir(filepath.Join(c.root, "cmd", "oro")) { // a tree of a test's own has no compiler for its programs to say they hold
+		var err error
+		if code, err = compilerCode(c.root, filepath.Join(dir, "oro.exe")); err != nil {
+			return nil, err
+		}
+	}
 	for _, g := range groups {
 		if _, asked := bins[g.pkg]; asked || g.pkg == "" || cached(g, c.memoized()) {
 			continue
 		}
-		bin := filepath.Join(dir, strings.ReplaceAll(strings.TrimPrefix(g.pkg, "github.com/hamzamez/oroboros/"), "/", "-")+".test.exe")
+		bin := c.testBin(g.pkg)
 		bins[g.pkg] = bin
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			four <- struct{}{}
 			defer func() { <-four }()
-			cmd := exec.Command("go", "test", "-c", "-o", bin, g.pkg)
+			cmd := exec.Command("go", append(append([]string{"test", "-c"}, code...), "-o", bin, g.pkg)...)
 			cmd.Dir = c.root
 			if b, err := cmd.CombinedOutput(); err != nil {
 				mu.Lock()
@@ -1003,15 +1074,22 @@ const (
 
 // slowTests are the tests observed past their budget, the slowest first: past the floor, and past the ratio over their recorded weight, or with none recorded.
 func slowTests(observed, recorded map[testKey]float64) []string {
+	var names []string
+	for _, k := range slowKeys(observed, recorded) {
+		w := "none recorded"
+		if was := recorded[k]; was > 0 {
+			w = fmt.Sprintf("%.0f s recorded", was)
+		}
+		names = append(names, fmt.Sprintf("%s.%s %.0f s, %s", path.Base(k.pkg), k.test, observed[k], w))
+	}
+	return names
+}
+
+func slowKeys(observed, recorded map[testKey]float64) []testKey {
 	if PlantTestTimesUnjudged {
 		return nil
 	}
-	type slow struct {
-		k   testKey
-		s   float64
-		was float64
-	}
-	var out []slow
+	var out []testKey
 	for k, s := range observed {
 		if s < testBudget.Seconds() {
 			continue
@@ -1019,18 +1097,10 @@ func slowTests(observed, recorded map[testKey]float64) []string {
 		if was, ok := recorded[k]; ok && s <= testBudgetRatio*was {
 			continue
 		}
-		out = append(out, slow{k, s, recorded[k]})
+		out = append(out, k)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].s > out[j].s })
-	var names []string
-	for _, x := range out {
-		w := "none recorded"
-		if x.was > 0 {
-			w = fmt.Sprintf("%.0f s recorded", x.was)
-		}
-		names = append(names, fmt.Sprintf("%s.%s %.0f s, %s", path.Base(x.k.pkg), x.k.test, x.s, w))
-	}
-	return names
+	sort.Slice(out, func(i, j int) bool { return observed[out[i]] > observed[out[j]] })
+	return out
 }
 
 // addedTests says what the tests cost that have no recorded weight, the ones written since the weights were last recorded: how many, their time together, and each of longTest or more by its name. THE CHECK GROWS BY ITS NEW TESTS, and each step that adds some should read what they

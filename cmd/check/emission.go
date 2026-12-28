@@ -159,7 +159,7 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	if !c.sweepUnmemoized {
 		memo = c.newSweepMemo(gen)
 	}
-	reads := c.memoized() && !c.timing // a run from scratch, the memo's oracle, and -timing read none
+	since, reads := c.memoSince(time.Now())
 	pool := func(jobs []job) []outcome {
 		outs := make([]outcome, len(jobs))
 		work := make(chan job)
@@ -178,9 +178,11 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 					if memo != nil {
 						k = memo.key(j.source, j.target, j.checked)
 					}
-					if o, ok := memo.recall(k, files); ok && reads {
-						outs[j.i] = o
-						continue
+					if reads {
+						if o, ok := memo.recall(k, files, since); ok {
+							outs[j.i] = o
+							continue
+						}
 					}
 					outs[j.i] = c.compile(gen, dir, j.source, j.target, j.checked)
 					if memo != nil {
@@ -635,8 +637,14 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	// under positive noise, and a baseline that happens to be slow HIDES a
 	// regression (at the 1.21x measured between identical sweeps, a single slow
 	// baseline would let freq's 1.67x through the 1.5 rule).
-	if err := c.secondSweep(c.emitted); err != nil {
-		return err
+	// Without -timing, which alone judges them, no compile is run for its time and no entry is made of one: every program was compiled again at each accept, seven minutes, for a table nobody read
+	// (stopped-2026-12-28). A program that is new has its entry from the next -timing accept.
+	if c.timing || c.noTimeBaseline {
+		if err := c.secondSweep(c.emitted); err != nil {
+			return err
+		}
+	} else {
+		c.times = knownTimes(c.timeBase, c.times)
 	}
 	recorded := recordTimes(c.timeBase, c.times, c.slow, c.cleared, c.fast, c.medDrift, c.retime)
 	// THE CALIBRATION'S REFERENCE, recorded by a timing accept on a quiet machine
@@ -712,6 +720,25 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	_, err = f.WriteString(b.String())
 	return err
 }
+
+// compilerCode is the linker's flags that write into a test program which compiler it holds, by the build ID of the command of the same tree, built at oro: what one of them proved, the others and the sweep read
+// (ir.codeIs). PlantCodeUnsaid.
+func compilerCode(root, oro string) ([]string, error) {
+	if PlantCodeUnsaid {
+		return nil, nil
+	}
+	if err := buildGenerator(root, oro); err != nil {
+		return nil, err
+	}
+	id, err := exec.Command("go", "tool", "buildid", oro).Output()
+	if err != nil {
+		return nil, fmt.Errorf("the build ID of %s: %v", oro, err)
+	}
+	return []string{"-ldflags", "-X github.com/hamzamez/oroboros/ir.codeIs=" + strings.TrimSpace(string(id))}, nil
+}
+
+// PlantCodeUnsaid says none, and each test program keeps a store of its own (TestATestProgramReadsTheCommandsStore).
+var PlantCodeUnsaid bool
 
 // buildGenerator builds the compiler of this tree at gen: cmd/oro carrying no library (`-tags tree`), so that what it keeps by its own code (the instances) outlives an edit of `lib/`, and with no version control stamp: the sweep's memo
 // keys each run on the generator's bytes (sweepmemo.go), and `go build` writes the commit and whether the tree is modified into every binary, so a commit or an edit of a

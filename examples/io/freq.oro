@@ -393,7 +393,7 @@ fn freq(src) {
     ord = sort.by(iota(nw), fn(u, v) { wcmp(src, sp, u, v) })
     nd = ndist(src, sp, ord, nw)
     dt = dists(src, sp, ord, nw, nd)
-    ord2 = sort.by(iota(nd), fn(u, v) { dcount(dt, v) - dcount(dt, u) })
+    ord2 = sort.by(iota(nd), order.reversed(order.key(fn(d) { dcount(dt, d) })))
     // A GUARD on each word index, which is a value read out of the sort's own
     // permutation table: that it lies in [0, nw) is an invariant over the table's
     // slots, and no analysis here states one (frozen-2026-08-28). Unchecked until

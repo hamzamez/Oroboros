@@ -21,6 +21,7 @@ use go/hash/Hash
 use go/encoding/hex
 use go/strings
 use go/fmt
+use order
 use sort
 use result
 
@@ -96,7 +97,7 @@ export fn main() {
         // the places, sorted by size
         files = n
         sz = array { sizes[k] : k ∈ 0..files-1 }
-        by = sort.by(array { k : k ∈ 0..files-1 }, fn(u, v) { if sz[u] < sz[v] { -1 } else if sz[u] > sz[v] { 1 } else { 0 } })
+        by = sort.by(array { k : k ∈ 0..files-1 }, order.key(fn(k) { sz[k] }))
         // each run of equal sizes, from i to j, its digests compared within it
         var digs := array { av[1] : _ ∈ 0..cap-1 }
         var done := array { 0 : _ ∈ 0..cap-1 }

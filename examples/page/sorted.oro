@@ -39,11 +39,13 @@ fn arrange(body ∈ browser.Element, column ∈ 0..1000, numbers ∈ Bool, down 
     words = array { case all[k] { 'none -> ""; 'some(r) -> text(r, column) } : k ∈ 0..len(all) - 1 }
     counts = array { if numbers { number(words[k]) } else { 0 } : k ∈ 0..len(words) - 1 }
     at = array { k : k ∈ 0..len(all) - 1 }
+    by_count = order.key(fn(k) { counts[k] })
+    by_word = fn(a, b) { order.compare_strings(words[a], words[b]) }
     sorted = case {
-        numbers && down -> sort.by(at, fn(a, b) { counts[b] - counts[a] })
-        numbers -> sort.by(at, fn(a, b) { counts[a] - counts[b] })
-        down -> sort.by(at, fn(a, b) { order.compare_strings(words[b], words[a]) })
-        else -> sort.by(at, fn(a, b) { order.compare_strings(words[a], words[b]) })
+        numbers && down -> sort.by(at, order.reversed(by_count))
+        numbers -> sort.by(at, by_count)
+        down -> sort.by(at, order.reversed(by_word))
+        else -> sort.by(at, by_word)
     }
     loop k = 0 {
         k >= len(sorted) -> ()

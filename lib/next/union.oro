@@ -9,6 +9,8 @@
 // the lesser. `find` halves the way it goes, so that later ones are short (Tarjan, 1975; Tarjan and van Leeuwen, 1984, for halving): with
 // links by the number of a thing, and not by the size of its class, n joins and finds take at most as n · log n, and one number a thing
 // is all it holds.
+// Links by size were measured beside it and are not here (libmore-2026-12-28): with the least of each class kept beside them they were slower in
+// every order tried, and without it faster only where things are joined in an order against this one, a long chain from its end.
 //
 // A loop that uses it says `net.ok()` in its invariant. There it is proven that find changes nobody's class and that join connects
 // the two and what they were connected to, and nothing else (`exactly`).

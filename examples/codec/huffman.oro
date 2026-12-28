@@ -11,9 +11,8 @@
 use next/heap
 use next/fold
 use next/format
-use next/chars
 
-pub ALL = 2^31      // letters at most
+pub ALL = 2^31  // letters at most
 NODES = 512     // 256 letters, and one less of what is made of two
 
 pub export fn table(text ∈ Array(0..255)) (String) where len(text) < ALL {
@@ -38,6 +37,7 @@ pub export fn table(text ∈ Array(0..255)) (String) where len(text) < ALL {
             up[b mod NODES] := made
             bit[b mod NODES] := 1
             both = a / NODES + b / NODES
+            // two of them are never more than all the letters, which nothing here proves
             if both < ALL { rare.push(both * NODES + made) } else { abandon("huffman: more letters than the text has") }
             again(made + 1, bits + both)
         }

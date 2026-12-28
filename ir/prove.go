@@ -2493,6 +2493,9 @@ func (x *prover) worded(p *Prop, args []V) string {
 
 // quantified is formula of ∀ or ∃.
 func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	if q := x.unnamedIn(p, args); q != nil {
+		return x.formula(q, no, args, env)
+	}
 	all := (p.K == PForall) != no
 	if !all {
 		k := x.newVar(nil)
@@ -2536,6 +2539,34 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 	return presburger.Prop(s.proxy)
 }
 
+// unnamedIn is a quantifier over lo..hi whose body does not name its variable, without it: ∀ x ∈ lo..hi : φ is lo ≤ hi ⇒ φ, and ∃ is lo ≤ hi ∧ φ. nil for any other. "Nothing was found" is
+// such a sentence, ∀ k ∈ 0..i - 1 : r is not 'none, and left a quantifier it is one the quick decision does not read: the greatest of a table was proven alone and not beside a sum. Over ℤ
+// alone: between two doubles there may be none. PlantIdleQuantifier.
+func (x *prover) unnamedIn(p *Prop, args []V) *Prop {
+	if PlantIdleQuantifier || len(p.Subs) != 2 || p.Subs[0].K != PAnd || len(p.Subs[0].Subs) != 2 {
+		return nil
+	}
+	named := false
+	p.Subs[1].exprs(func(e *Expr) { named = named || e.mentions(p.X) })
+	lo, hi := p.Subs[0].Subs[0], p.Subs[0].Subs[1]
+	is := func(e *Expr) bool { return e != nil && e.K == EVar && e.X == p.X }
+	if named || lo.K != PCmp || hi.K != PCmp || lo.Rel != "le" || hi.Rel != "le" || !is(lo.R) || !is(hi.L) || lo.L.mentions(p.X) || hi.R.mentions(p.X) ||
+		x.sortOf(lo.L, args) != sortZ || x.sortOf(hi.R, args) != sortZ {
+		return nil
+	}
+	some := Cmp("le", lo.L, hi.R)
+	if PlantIdleOfNone {
+		some = True
+	}
+	if p.K == PForall {
+		return Implies(some, p.Subs[1])
+	}
+	return All(some, p.Subs[1])
+}
+
+// PlantIdleQuantifier leaves it a quantifier, as before; PlantIdleOfNone forgets that there may be nothing in lo..hi (TestAQuantifierWhoseVariableIsUnread).
+var PlantIdleQuantifier, PlantIdleOfNone bool
+
 func groundEnv(map[string]presburger.Lin) bool { return true }
 
 func extend(env map[string]presburger.Lin, n string, l presburger.Lin) map[string]presburger.Lin {
@@ -2567,6 +2598,9 @@ func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presb
 		}
 		return presburger.Or(fs...)
 	case PForall, PExists:
+		if q := x.unnamedIn(p, args); q != nil {
+			return x.native(q, args, env)
+		}
 		x.fresh++
 		bv := fmt.Sprintf("x%d", x.fresh)
 		e := extend(env, p.X, presburger.Var(bv))

@@ -1,5 +1,6 @@
 // fold: one pass over n numbers with four answers, one of them for each of eight groups: lib/next/fold.oro.
 use bench
+use next/algebra
 use next/fold
 
 export fn main() {
@@ -10,7 +11,7 @@ export fn main() {
         t[r mod n] := bench.next(t[r mod n])
         (one, two) = fold.over(t, fold.both(
             fold.both(fold.keeping(fn(x) { x > 1000000000 })(fold.count()), fold.mapping(fn(x) { x mod 1000 })(fold.sum())),
-            fold.both(fold.most(0), fold.by(8, fn(x) { x / 1024 mod 8 }, fold.count()))))
+            fold.both(fold.of(algebra.greatest(0)), fold.by(8, fn(x) { x / 1024 mod 8 }, fold.count()))))
         (large, sum) = one
         (most, by) = two
         (large + sum + most + 7 * by[3] + 11 * by[6]) mod 2^31

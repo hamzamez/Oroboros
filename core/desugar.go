@@ -91,6 +91,28 @@ func (d *desugarer) terms(as []Expr) []*Term {
 	return out
 }
 
+// suchThat is { x ∈ S : φ } where a value stands, (#such S (fn (x) φ)): a set is its membership (ADR 0308), and the logic holds one as its base and its condition. nil where s is no
+// separation.
+func (d *desugarer) suchThat(s Expr) *Term {
+	a, ok := s.(*Apply)
+	if !ok || len(a.Args) != 3 {
+		return nil
+	}
+	h, ok := a.Fn.(*Var)
+	x, isVar := a.Args[0].(*Var)
+	if !ok || !isVar || h.Name != SepName {
+		return nil
+	}
+	base := d.suchThat(a.Args[1])
+	if base == nil {
+		base = d.term(a.Args[1])
+	}
+	return App(Name(SuchName), base, Fn([]string{x.Name}, d.term(a.Args[2])))
+}
+
+// PlantConditionUngiven leaves a set with a condition the tree of its text where a law is given it, whose binder nothing binds (TestALawIsSaidOnce).
+var PlantConditionUngiven bool
+
 // PlantBinderSetDropped reads a binder's separation as a type's spelling, as before (TestABindersSetIsOwed).
 var PlantBinderSetDropped bool
 
@@ -162,7 +184,16 @@ func (d *desugarer) build(a Tail) *Term {
 		if a.No != 0 {
 			fn = numberedName(fn.Name, a.No)
 		}
-		return &Term{Kind: KApp, Kids: append([]*Term{fn}, d.terms(a.Args)...)}
+		args := d.terms(a.Args)
+		// A SET WITH A CONDITION, GIVEN: to a law, whose parameter it is, or to a quantifier, once a set of sets is read at one, `Commutative(Even)` (suchThat).
+		if v, ok := a.Fn.(*Var); ok && !PlantConditionUngiven && (v.Name == ForallName || v.Name == ExistsName || isWord(v.Name) && langSets[v.Name] == "") {
+			for i, x := range a.Args {
+				if s := d.suchThat(x); s != nil {
+					args[i] = s
+				}
+			}
+		}
+		return &Term{Kind: KApp, Kids: append([]*Term{fn}, args...)}
 	case *Index:
 		return &Term{Kind: KApp, Kids: []*Term{d.term(a.Table), d.term(a.At)}}
 	case *Let:

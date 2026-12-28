@@ -932,9 +932,13 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 			if strings.HasSuffix(c.key, "#where") {
 				// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
 				// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
-				if inst := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
+				if inst, law := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
+					said := core.ShowTerm(inst)
+					if law != nil { // the law by its name, and where it breaks
+						said = core.ShowTerm(law) + ": " + said
+					}
 					e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
-						core.ShowTerm(inst), atWith(at)) // by its parameters' names, and what they are here
+						said, atWith(at)) // by its parameters' names, and what they are here
 				}
 				e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), atWith(at))
 			}
@@ -2108,10 +2112,10 @@ var PlantBinderMarkUnread bool
 var PlantInstanceUnsaid bool
 
 // falseInstance is the first part of a formula false at the arguments: a conjunct, and inside a ∀ over a range whose ends are
-// known, the first instance false there; nil where none is found.
-func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core.Term {
-	if t == nil || depth > 4 {
-		return nil
+// known, the first instance false there; nil where none is found. A law, a function whose body is a formula, is read through, and is the second answer where the instance is within it.
+func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) (inst, law *core.Term) {
+	if t == nil || depth > 5 {
+		return nil, nil
 	}
 	bound := map[string]*core.Term{}
 	for _, n := range ns {
@@ -2160,19 +2164,31 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 					for n, k := min(ir.CasesOf(l.Int64(), h.Int64()), 4097), l.Int64(); n > 0; n, k = n-1, k+1 {
 						inst := fn.OpenWith([]*core.Term{core.Int(k)})
 						if isFalse(inst) {
-							if deeper := e.falseInstance(inst, ns, as, depth+1); deeper != nil {
-								return deeper
+							if deeper, law := e.falseInstance(inst, ns, as, depth+1); deeper != nil {
+								return deeper, law
 							}
-							return inst
+							return inst, nil
 						}
 					}
 				}
 			}
 		}
-		return conj
+		if conj.Kind == core.KApp && conj.Kids[0].Kind == core.KName && !PlantLawNotReadThrough {
+			d := e.p.Defs[conj.Kids[0].Name]
+			if d != nil && d.Kind == core.KFn && len(d.Params) == len(conj.Kids)-1 && core.HasFormula(d) && e.prog.logicKind(conj.Kids[0].Name) == "" {
+				body := d.OpenWith(conj.Kids[1:])
+				if inst, _ := e.falseInstance(body, ns, as, depth+1); inst != nil && !core.HasFormula(inst) {
+					return inst, conj
+				}
+			}
+		}
+		return conj, nil
 	}
-	return nil
+	return nil, nil
 }
+
+// PlantLawNotReadThrough says a law that is broken by its name alone, and not where (TestALawIsSaidOnce).
+var PlantLawNotReadThrough bool
 
 // PlantModeTakesValue lets a moded parameter take a value, refused only where it is written (TestAModeIsKept).
 var PlantModeTakesValue bool

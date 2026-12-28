@@ -23,28 +23,40 @@
 // all numbers; and of products modulo n where n is at most 256, by trying every three. It is not decided of a product modulo a large n, nor of & and |; and matrices and fractions
 // are no set of numbers. So next/power and next/matrix, which are for those, ask nothing, and say so; the records given to them are tried instead (cmd/build/algebra_test.go).
 
+// ---- the laws, each said once ------------------------------------------------
+
+// Of a set S and what is done in it. A set below is its record and the names of its laws, and a refusal says the name of the one that is broken.
+
+// unit changes nothing, on either side
+pub fn neutral(S, unit, op) { ∀ a ∈ S : op(unit, a) == a && op(a, unit) == a }
+// it does not matter which two are put together first
+pub fn associative(S, op) { ∀ a, b, c ∈ S : op(op(a, b), c) == op(a, op(b, c)) }
+// nor in which order they stand
+pub fn commuting(S, op) { ∀ a, b ∈ S : op(a, b) == op(b, a) }
+// back(a) takes a out again
+pub fn undone(S, unit, op, back) { ∀ a ∈ S : op(back(a), a) == unit && op(a, back(a)) == unit }
+// `times` goes into a sum piece by piece, from the left and from the right
+pub fn distributive(S, plus, times) { ∀ a, b, c ∈ S : times(a, plus(b, c)) == plus(times(a, b), times(a, c)) && times(plus(a, b), c) == plus(times(a, c), times(b, c)) }
+// `add` is the one step of a sum of products
+pub fn one_step(S, plus, times, add) { ∀ c, x, y ∈ S : add(c, x, y) == plus(c, times(x, y)) }
+// `zero` ends a product
+pub fn ending(S, zero, times) { ∀ a ∈ S : times(zero, a) == zero && times(a, zero) == zero }
+
 // ---- the sets ---------------------------------------------------------------
 
 // a way with nothing asked of it but that it stays in S
 pub set Way(S) = record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure }
 
-pub set Monoid(S) = set { m ∈ Way(S) :
-    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+pub set Monoid(S) = set { m ∈ Way(S) : neutral(S, m.unit, m.op) && associative(S, m.op) }
 
-pub set Commutative(S) = set { m ∈ Monoid(S) : ∀ a ∈ S : ∀ b ∈ S : m.op(a, b) == m.op(b, a) }
+pub set Commutative(S) = set { m ∈ Monoid(S) : commuting(S, m.op) }
 
 // (a record's labels are its own, so one with a label more is written out)
 pub set Group(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure, back ∈ fn(a ∈ S) (S) pure } :
-    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) &&
-    (∀ a ∈ S : m.op(m.back(a), a) == m.unit && m.op(a, m.back(a)) == m.unit) }
+    neutral(S, m.unit, m.op) && associative(S, m.op) && undone(S, m.unit, m.op, m.back) }
 
 pub set Semiring(S) = set { r ∈ record { plus ∈ Commutative(S), times ∈ Monoid(S), add ∈ fn(c ∈ S, x ∈ S, y ∈ S) (S) pure } :
-    (∀ a ∈ S : r.times.op(r.plus.unit, a) == r.plus.unit && r.times.op(a, r.plus.unit) == r.plus.unit) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : r.times.op(a, r.plus.op(b, c)) == r.plus.op(r.times.op(a, b), r.times.op(a, c))) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : r.times.op(r.plus.op(a, b), c) == r.plus.op(r.times.op(a, c), r.times.op(b, c))) &&
-    (∀ c ∈ S : ∀ x ∈ S : ∀ y ∈ S : r.add(c, x, y) == r.plus.op(c, r.times.op(x, y))) }
+    ending(S, r.plus.unit, r.times.op) && distributive(S, r.plus.op, r.times.op) && one_step(S, r.plus.op, r.times.op, r.add) }
 
 pub set Codec(A, B) = set { c ∈ record { to ∈ fn(a ∈ A) (B) pure, from ∈ fn(b ∈ B) (A) pure } : ∀ a ∈ A : c.from(c.to(a)) == a }
 

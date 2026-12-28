@@ -105,8 +105,8 @@ fn or(a, z) { case a { 'none -> z; 'some(x) -> x } }
 fn alone(t ∈ Array(-4..4)) () {
     say(fold.over(t, fold.sum()))
     say(fold.over(t, fold.count()))
-    say(fold.over(t, fold.most(-9)))
-    say(fold.over(t, fold.least(9)))
+    say(or(fold.over(t, fold.most()), -9))
+    say(or(fold.over(t, fold.least()), 9))
     yes(fold.over(t, fold.any(fn(x) { x == 3 })))
     yes(fold.over(t, fold.all(fn(x) { x != 3 })))
     say(or(fold.over(t, fold.first()), 9))
@@ -114,13 +114,13 @@ fn alone(t ∈ Array(-4..4)) () {
 }
 
 fn paired(t ∈ Array(-4..4)) () {
-    (p, q) = fold.over(t, fold.both(fold.both(fold.sum(), fold.count()), fold.both(fold.most(-9), fold.least(9))))
+    (p, q) = fold.over(t, fold.both(fold.both(fold.sum(), fold.count()), fold.both(fold.most(), fold.least())))
     (a, b) = p
     (c, d) = q
     say(a)
     say(b)
-    say(c)
-    say(d)
+    say(or(c, -9))
+    say(or(d, 9))
     (u, v) = fold.over(t, fold.both(fold.any(fn(x) { x == 3 }), fold.all(fn(x) { x != 3 })))
     yes(u)
     yes(v)
@@ -136,8 +136,8 @@ fn parts(t ∈ Array(-4..4), h ∈ Nat, m) {
 fn halves(t ∈ Array(-4..4), h ∈ 0..12) () {
     say(parts(t, h, fold.sum()))
     say(parts(t, h, fold.count()))
-    say(parts(t, h, fold.most(-9)))
-    say(parts(t, h, fold.least(9)))
+    say(or(parts(t, h, fold.most()), -9))
+    say(or(parts(t, h, fold.least()), 9))
     yes(parts(t, h, fold.any(fn(x) { x == 3 })))
     yes(parts(t, h, fold.all(fn(x) { x != 3 })))
     c = if h <= len(t) { h } else { len(t) }
@@ -221,8 +221,8 @@ func foldAnswers(seed int) []string {
 //   - a stage before a fold is the fold of the changed table, and `then` is one stage after the other.
 //
 // THE PLANTED FAULTS, in the library's text: `both` gives the second fold nothing once the first is full (`first` is, at once);
-// the join of two lasts is the first's; the sum's join forgets the second; `then` puts its stages the other way round. Nothing that is
-// claimed is false of them, so only the run sees them. A fold whose step is wrong, a count by two, is refused by what it says.
+// the join of two lasts is the first's; `then` puts its stages the other way round. Nothing that is
+// claimed is false of them, so only the run sees them. A sum whose join forgets the second is refused by the law `joined` asks, and a fold whose step is wrong, a count by two, by what it says.
 func TestTheFoldsLaws(t *testing.T) {
 	t.Parallel()
 	seed := 1 + rand.New(rand.NewSource(planted.Seed(t))).Intn(1<<31-10)
@@ -239,7 +239,7 @@ func TestTheFoldsLaws(t *testing.T) {
 	for _, f := range []struct{ what, old, new, refused string }{
 		{"the second fold is not given what the first has no use for", "put : fn(x) { p.put(x); q.put(x) }", "put : fn(x) { if p.full() { () } else { p.put(x); q.put(x) } }", ""},
 		{"the last of two tables is the first's", "fn(a, b) { either(b, a) }", "fn(a, b) { either(a, b) }", ""},
-		{"a sum's join forgets the second", "pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }", "pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a }", ""},
+		{"a sum's join forgets the second", "pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }", "pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a }", "m.join(m.start(), t(i)) == t(i)"},
 		{"the stages the other way round", "s(t(m))", "t(s(m))", ""},
 		{"a count that counts by two", "pub fn count() { plain(0, fn(a, x) { a + 1 }", "pub fn count() { plain(0, fn(a, x) { a + 2 }", "is not kept by every `again`"},
 	} {
@@ -266,7 +266,7 @@ fn sums(t ∈ Array(0..90000), group ∈ Array(0..7)) (r ∈ Array(Int)) where l
     fold.over(array { i : i ∈ 0..len(t) - 1 }, fold.by(8, fn(i) { group[i] }, fold.mapping(fn(i) { t[i] })(fold.sum())))
 }
 
-fn greatest(t ∈ Array(0..90000)) (r ∈ Int) ensure ∀ i ∈ 0..len(t) - 1 : t[i] <= r { fold.over(t, fold.most(0)) }
+fn greatest(t ∈ Array(0..90000)) (r ∈ Int) where len(t) > 0 ensure ∀ i ∈ 0..len(t) - 1 : t[i] <= r { case fold.over(t, fold.most()) { 'none -> -1; 'some(m) -> m } }
 
 export fn main() {
     t = array { 5, 7, 9 }
@@ -358,5 +358,52 @@ func TestTheStatisticsAreExact(t *testing.T) {
 	}
 	if _, err := seeded(t, plantOnce(t, statAnswers, "q = sum * sum +", "q = 1 +"), "go", "../../lib", seed); !says(err, "does not follow") {
 		t.Errorf("a variance of sums no table has: want its where refused; got %v", err)
+	}
+}
+
+// PUT TOGETHER OF PARTS (ADR 0308; hamza, 2026-12-28): pieces that follow each other ask that grouping does not matter, and groups that the order does not either. So the last of the pieces is the
+// last of the whole, the last of the groups is refused, and a way in which grouping matters is refused of both, each by the law it breaks. THE PLANTED FAULT: groups that ask nothing of the
+// order, and the last of the last group is answered, which is not the last of the table.
+func TestPartsArePutTogetherByTheirLaws(t *testing.T) {
+	t.Parallel()
+	of := func(call string) string {
+		return `use os
+use io
+use next/algebra
+use next/fold
+fn told(a) { case a { 'none -> io.print_line("none"); 'some(x) -> io.print_line(decimal(x)) } }
+fn say(x) { io.print_line(decimal(x)) }
+export fn main() () {
+    n = len(os.Args()) mod 2 + 5
+    t = alloc(array { k * k mod 7 : k ∈ 0..n })
+    m = fold.` + call + `
+}
+`
+	}
+	by := func(m string) string { return "over(t, fold.by(3, fn(x) { x mod 3 }, " + m + "))" }
+	n := 6 // of a program run with no arguments
+	sum, most, last := 0, 0, 0
+	groups := [3]int{-1, -1, -1}
+	for k := 0; k <= n; k++ {
+		x := k * k % 7
+		sum, most, last = sum+x, max(most, x), x
+		groups[x%3] = x
+	}
+	if groups[2] == last || groups[2] < 0 {
+		t.Fatal("the last of the last group is the last of the table, and the case says nothing")
+	}
+	for _, c := range []struct{ name, src, want string }{
+		{"a sum of groups", of(by("fold.sum()") + "\n    say(fold.of_groups(m, fold.sum()))"), fmt.Sprint(sum)},
+		{"the greatest of groups", of(by("fold.most()") + "\n    told(fold.of_groups(m, fold.most()))"), fmt.Sprint(most)},
+		{"the last of pieces", of("last()\n    p = array { fold.over(t[0:3], m), fold.over(t[3:3], m), fold.over(t[3:len(t)], m) }\n    told(fold.joined(p, m))"), fmt.Sprint(last)},
+		{"the last of groups", of(by("fold.last()") + "\n    told(fold.of_groups(m, fold.last()))"), "!also(a, t(i))"},
+		{"a difference", of("of(algebra.monoid(0, fn(a, b) { a - b }))\n    say(fold.joined(t, m))"), "!m.join(m.start(), t(i)) == t(i)"},
+	} {
+		answersOn(t, c.src, c.want, "go")
+	}
+	const asked = "fn(a, b) { m.join(a, b) == m.join(b, a) }"
+	lib := libWith(t, "next/fold.oro", asked, "fn(a, b) { true }")
+	if got := relateRun(t, lib, of(by("fold.last()")+"\n    told(fold.of_groups(m, fold.last()))"), "go"); strings.TrimSpace(got) != fmt.Sprint(groups[2]) {
+		t.Errorf("with groups that ask nothing of the order, the last of them is %d; got %s", groups[2], got)
 	}
 }

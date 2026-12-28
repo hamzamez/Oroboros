@@ -278,6 +278,9 @@ func (e *ev) termOf(v Val) *ir.Expr {
 	case seg, rule, graph, shifted:
 		panic(undecided{"a table of the compiler's, as a value"})
 	}
+	if t, ok := v.(tup); ok && len(t.vs) == 2 { // a range in a formula is the pair of its ends
+		panic(undecided{"a pair, or a range, stands where a number does"})
+	}
 	panic(undecided{"a term is " + kind(v)})
 }
 
@@ -314,6 +317,8 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 			return elemsOf{as[0]}
 		}
 		return prop{e.isElement(as[0], as[1])}
+	case core.SuchName:
+		return suchThat{as[0], as[1]}
 	case core.ForallName, core.ExistsName:
 		return e.quantified(name, as)
 	case core.MemberName:
@@ -679,6 +684,9 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 		switch x := a.(type) {
 		case tup:
 			if y, ok := b.(tup); ok && len(x.vs) == len(y.vs) {
+				if by := e.slotsOf(x, y); by != nil && !PlantAbsenceComparedInAClaim {
+					return prop{e.sameInjectionSaid(x, y, by)}
+				}
 				var ps []*ir.Prop
 				for i := range x.vs {
 					ps = append(ps, e.propOf(e.logicCompare(rel, x.vs[i], y.vs[i])))
@@ -714,6 +722,37 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 	}
 	return prop{ir.Cmp(rel, e.termOf(a), e.termOf(b))}
 }
+
+// sameInjectionSaid is Δ of a sum as a formula, sameInjection's (call.go): the tags are the same, and the payloads where the tag selects one.
+func (e *ev) sameInjectionSaid(x, y tup, by [][]int64) *ir.Prop {
+	tag := x.vs[0]
+	if _, ok := intOf(e.read(tag)); !ok {
+		if _, ok := intOf(e.read(y.vs[0])); ok {
+			tag = y.vs[0]
+		}
+	}
+	ps := []*ir.Prop{e.propOf(e.logicCompare("eq", x.vs[0], y.vs[0]))}
+	for j, tags := range by {
+		p, q := e.read(x.vs[j+1]), e.read(y.vs[j+1])
+		_, no1 := p.(absent)
+		_, no2 := q.(absent)
+		if no1 || no2 {
+			continue // a side that never wrote the slot has no tag that selects it
+		}
+		var selected []*ir.Prop
+		for _, t := range tags {
+			selected = append(selected, e.propOf(e.logicCompare("eq", tag, integer(t))))
+		}
+		if on := ir.Any(selected...); on.K != ir.PFalse {
+			ps = append(ps, ir.Implies(on, e.propOf(e.logicCompare("eq", p, q))))
+		}
+	}
+	return ir.All(ps...)
+}
+
+// PlantAbsenceComparedInAClaim compares every slot of two values of a variant in a claim, as before: `either(a, 'none) == a` did not follow of an a read from a table, whose 'none's slot
+// holds what it holds (TestTwoAbsencesAreOneInAClaim).
+var PlantAbsenceComparedInAClaim bool
 
 // quantified is ∀ x ∈ S : φ or ∃.
 func (e *ev) quantified(name string, as []Val) Val {
@@ -826,6 +865,11 @@ func (e *ev) member(v Val, s Val) *ir.Prop {
 		return e.inSet(v, s.ty)
 	case elemsOf:
 		return e.isElement(s.t, v)
+	case suchThat:
+		if PlantConditionUnread {
+			return e.member(v, s.base)
+		}
+		return ir.All(e.member(v, s.base), e.propOf(e.apply(s.phi, []Val{v})))
 	case lit:
 		if s.t.Kind == core.KStr {
 			return e.inSet(v, s.t.Str)
@@ -870,6 +914,12 @@ var PlantLiteralByIndex bool
 
 // elemsOf is a table's elements, as a set.
 type elemsOf struct{ t Val }
+
+// suchThat is a set with a condition, { x ∈ base : phi(x) }.
+type suchThat struct{ base, phi Val }
+
+// PlantConditionUnread takes such a set for its base (TestALawIsSaidOnce).
+var PlantConditionUnread bool
 
 // isElement is u ∈ elems(t), a predicate the logic knows of what it is told: an element read of t is one (elementsOf), and what is moved is.
 func (e *ev) isElement(t, u Val) *ir.Prop {
@@ -1098,6 +1148,22 @@ func (e *ev) logicIf(c Val, a, b func() Val) Val {
 	return e.logicChoice(p, x, y)
 }
 
+// ofBoth is the variant two arms of a choice in a claim are of, where they are not of two.
+func (e *ev) ofBoth(x, y tup) string {
+	s, t := x.variantOf(e), y.variantOf(e)
+	switch {
+	case PlantChoiceOfNoVariant:
+	case s == t || t == "":
+		return s
+	case s == "":
+		return t
+	}
+	return ""
+}
+
+// PlantChoiceOfNoVariant forgets it, as before, and two absences are compared by what is beside them (TestTwoAbsencesAreOneInAClaim).
+var PlantChoiceOfNoVariant bool
+
 func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
 	switch u := x.(type) {
 	case tup:
@@ -1106,7 +1172,7 @@ func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
 			for i := range vs {
 				vs[i] = e.logicChoice(p, u.vs[i], w.vs[i])
 			}
-			return tup{vs: vs}
+			return tup{vs: vs, of: e.ofBoth(u, w)}
 		}
 	case rec:
 		if w, ok := y.(rec); ok && len(u.vs) == len(w.vs) {

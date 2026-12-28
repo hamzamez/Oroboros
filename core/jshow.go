@@ -595,6 +595,12 @@ func showApp(t *Term, min int) string {
 			return "elems(" + ShowTerm(args[0]) + ")"
 		case (n == ElemsName || n == "elems") && len(args) == 2:
 			return paren(showAt(args[1], pCmp+1)+" ∈ elems("+ShowTerm(args[0])+")", pCmp, min)
+		case n == SuchName && len(args) == 2 && args[1].Kind == KFn && len(args[1].Params) == 1: // a set with a condition, given to a law
+			base := ShowTerm(args[0])
+			if s := args[0]; s.Kind == KApp && len(s.Kids) == 3 && s.Kids[0].Kind == KName && s.Kids[0].Name == "int" {
+				base = ShowSet(TypeName(s))
+			}
+			return "set { " + ShowName(args[1].Params[0]) + " ∈ " + base + " : " + ShowTerm(args[1].Body()) + " }"
 		case n == ImpliesName && len(args) == 2:
 			return paren(showAt(args[0], pImp+1)+" ⇒ "+showAt(args[1], pImp), pImp, min)
 		case n == IffName && len(args) == 2:
@@ -647,7 +653,13 @@ func showApp(t *Term, min int) string {
 				"; " + showBody(args[3]) + " }"
 		}
 	}
-	return showAt(head, pPost) + "(" + ShowTerms(args) + ")"
+	shown := make([]string, len(args))
+	for i, a := range args {
+		if shown[i] = ShowTerm(a); a != nil && a.Kind == KName && isLangSpelling(a.Name) { // the language's set, given to a law
+			shown[i] = a.Name
+		}
+	}
+	return showAt(head, pPost) + "(" + strings.Join(shown, ", ") + ")"
 }
 
 // showIf is a conditional: a connective where D made one, `!c`, `c && a`,

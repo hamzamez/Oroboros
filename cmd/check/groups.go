@@ -705,6 +705,11 @@ func (c *checker) compilerStep() result {
 					stopped = true
 					fmt.Printf("── memory: a group died for want of it, and runs again: %s\n", g.name())
 				}
+				if err != nil && !stopped && g.pkg != "" && outOfTime(text) {
+					stopped = true
+					claim /= 2 // it did not want for memory
+					fmt.Printf("── time: a group came to the end of its forty minutes with no test stuck, and goes on: %s\n", g.name())
+				}
 				if g.pkg != "" {
 					if stopped {
 						dropKilled(text, report)
@@ -1247,3 +1252,26 @@ func diedForMemory(text string) bool {
 	}
 	return strings.Contains(text, "fatal error: runtime: cannot allocate memory") || strings.Contains(text, "fatal error: out of memory") || strings.Contains(text, "runtime: out of memory")
 }
+
+// outOfTime says a group came to its time limit with work done and no test stuck, which says nothing of its tests: 252 tests went past forty minutes on a crowded machine, and a check of 89 minutes
+// ended FAIL for 41 that had not begun, naming one that had run for two seconds (2026-12-28). A test that ran for stuckAfter of it is stuck, and is the failure.
+func outOfTime(text string) bool {
+	_, after, timed := strings.Cut(text, "panic: test timed out after ")
+	if !timed || !strings.Contains(text, "--- PASS: ") || PlantOutOfTimeIsFailed {
+		return false
+	}
+	list, _, _ := strings.Cut(after, "\n\n")
+	for l := range strings.Lines(list) {
+		if name, for_, ok := strings.Cut(strings.TrimSpace(l), " ("); ok && strings.HasPrefix(name, "Test") {
+			if d, err := time.ParseDuration(strings.TrimSuffix(for_, ")")); err != nil || d >= stuckAfter {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+const stuckAfter = 20 * time.Minute
+
+// PlantOutOfTimeIsFailed takes a group's time limit for a failure of whatever test was running, as before (TestAGroupOutOfTimeGoesOn).
+var PlantOutOfTimeIsFailed bool

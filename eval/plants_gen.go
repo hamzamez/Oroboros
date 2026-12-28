@@ -4,9 +4,10 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 438 planted faults, registered so that a memo can key on the active ones.
+// 442 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
+		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
 		"PlantAbsentUnequal":            &PlantAbsentUnequal,
@@ -80,6 +81,7 @@ func init() {
 		"PlantCheckStagedOver":          &PlantCheckStagedOver,
 		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
 		"PlantChoiceOfFunctionsRefused": &PlantChoiceOfFunctionsRefused,
+		"PlantChoiceOfNoVariant":        &PlantChoiceOfNoVariant,
 		"PlantChoiceOfPlainTestOnly":    &PlantChoiceOfPlainTestOnly,
 		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantChoicesApart":             &PlantChoicesApart,
@@ -98,6 +100,7 @@ func init() {
 		"PlantComputedEndUnread":        &PlantComputedEndUnread,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
 		"PlantConditionForgotten":       &PlantConditionForgotten,
+		"PlantConditionUnread":          &PlantConditionUnread,
 		"PlantConstChoiceTested":        &PlantConstChoiceTested,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantCallClosed":       &PlantConstantCallClosed,
@@ -211,6 +214,7 @@ func init() {
 		"PlantKeysTwice":                &PlantKeysTwice,
 		"PlantKindLeftUnasked":          &PlantKindLeftUnasked,
 		"PlantKnownIndexOwed":           &PlantKnownIndexOwed,
+		"PlantLawNotReadThrough":        &PlantLawNotReadThrough,
 		"PlantLawUncounted":             &PlantLawUncounted,
 		"PlantLemmaImpure":              &PlantLemmaImpure,
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,

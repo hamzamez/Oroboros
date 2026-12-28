@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // A PROGRAM AS THE LOADER GIVES IT TO THE EVALUATOR: its definitions, D's core terms (desugar.go), resolved against its modules
@@ -295,6 +297,7 @@ const (
 	ExistsName  = "#exists"
 	ImpliesName = "#implies"
 	IffName     = "#iff"
+	SuchName    = "#such" // (#such S (fn (x) φ)), the set { x ∈ S : φ } as what a law is given
 )
 
 // ElemsName is THE SET OF A TABLE'S ELEMENTS, elems(t) = {t[k] : k ∈ 0..len(t) - 1}, t's image (j.md §2.4, ADR 0231): (#elems t) the set, and
@@ -307,7 +310,7 @@ const AssertDef = "an assertion"
 
 // IsFormulaHead reports one of the logic's four formers.
 func IsFormulaHead(n string) bool {
-	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName || n == MemberName || n == ElemsName
+	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName || n == MemberName || n == ElemsName || n == SuchName
 }
 
 // HasFormula reports whether a term holds one of the logic's formers: a
@@ -2790,6 +2793,19 @@ func setOperatorIn(t *Term) string {
 	if t.Kind == KApp && len(kids) == 3 && kids[0].Kind == KName && (kids[0].Name == ForallName || kids[0].Name == ExistsName) {
 		kids = kids[2:]
 	}
+	// A LAW'S SET IS GIVEN IT, `associative(0..99, m.op)`: a function of the logic whose parameter is a set, which its body's quantifier ranges over (ADR 0308 item 4).
+	// A range is a static value (ADR 0213), and what takes it for a number refuses it there.
+	if t.Kind == KApp && len(kids) > 1 && kids[0].Kind == KName && isWord(kids[0].Name) && !PlantLawTakesNoRange {
+		var rest []*Term
+		for _, k := range kids[1:] {
+			if k.Kind == KApp && len(k.Kids) == 3 && k.Kids[0].Kind == KName && k.Kids[0].Name == ".." {
+				rest = append(rest, k.Kids[1:]...)
+				continue
+			}
+			rest = append(rest, k)
+		}
+		kids = rest
+	}
 	for _, k := range kids {
 		if n := setOperatorIn(k); n != "" {
 			return n
@@ -2797,6 +2813,15 @@ func setOperatorIn(t *Term) string {
 	}
 	return ""
 }
+
+// isWord reports a name that is spelled as a word, and is no operator.
+func isWord(n string) bool {
+	r, _ := utf8.DecodeRuneInString(n)
+	return unicode.IsLetter(r)
+}
+
+// PlantLawTakesNoRange refuses a range given to a function in a claim, as before (TestALawIsSaidOnce).
+var PlantLawTakesNoRange bool
 
 // PlantFieldInClaimUnread leaves p.lo a name nothing binds, as before (TestASetOfRecordsIsAPayload).
 var PlantFieldInClaimUnread bool

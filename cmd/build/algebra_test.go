@@ -197,13 +197,13 @@ func TestAWayThatBreaksALawIsRefused(t *testing.T) {
 	for _, c := range []struct{ name, set, record, says string }{
 		{"a sum", "Commutative(Int)", "algebra.sum", ""},
 		{"a sum that stops at an end", "Commutative(0..100)", "algebra.monoid(0, fn(a, b) { if a + b > 100 { 100 } else { a + b } })", ""},
-		{"a sum that stops at two ends", "Monoid(-9..9)", "algebra.monoid(0, fn(a, b) { if a + b > 9 { 9 } else if a + b < -9 { -9 } else { a + b } })", "m.op(m.op(-9, -9), 1) == m.op(-9, m.op(-9, 1)), which is false"},
-		{"a difference", "Monoid(Int)", "algebra.monoid(0, fn(a, b) { a - b })", "m.op(m.unit, a) == a"},
-		{"the first of two", "Commutative(Int)", "algebra.monoid(0, fn(a, b) { if a == 0 { b } else { a } })", "m.op(a, b) == m.op(b, a)"},
-		{"the greater, taken out again", "Group(0..9)", "record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } }, back : fn(a) { a } }", "m.op(m.back(1), 1) == m.unit, which is false"},
+		{"a sum that stops at two ends", "Monoid(-9..9)", "algebra.monoid(0, fn(a, b) { if a + b > 9 { 9 } else if a + b < -9 { -9 } else { a + b } })", "associative(-9..9, m.op): m.op(m.op(-9, -9), 1) == m.op(-9, m.op(-9, 1)), which is false"},
+		{"a difference", "Monoid(Int)", "algebra.monoid(0, fn(a, b) { a - b })", "neutral(Int, 0, m.op), which does not hold"},
+		{"the first of two", "Commutative(Int)", "algebra.monoid(0, fn(a, b) { if a == 0 { b } else { a } })", "commuting(Int, m.op), which does not hold"},
+		{"the greater, taken out again", "Group(0..9)", "record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } }, back : fn(a) { a } }", "undone(0..9, m.unit, m.op, m.back): m.op(m.back(1), 1) == m.unit, which is false"},
 		{"what is not in the set", "Monoid(0..9)", "algebra.monoid(0, fn(a, b) { a + b })", "m.op"},
 		{"numbers modulo 97", "Semiring(0..96)", "algebra.modulo(97)", ""},
-		{"a longest way", "Semiring(0..100)", "algebra.semiring(algebra.greatest(0), algebra.monoid(0, fn(a, b) { if a + b > 100 { 100 } else { a + b } }))", "m.times.op(m.plus.unit, 1) == m.plus.unit, which is false"},
+		{"a longest way", "Semiring(0..100)", "algebra.semiring(algebra.greatest(0), algebra.monoid(0, fn(a, b) { if a + b > 100 { 100 } else { a + b } }))", "ending(0..100, m.plus.unit, m.times.op): m.times.op(m.plus.unit, 1) == m.plus.unit, which is false"},
 	} {
 		got := relateRun(t, "../../lib", "use next/algebra\nuse io\nfn lawful(m ∈ algebra."+c.set+") () { }\nexport fn main() { lawful("+c.record+"); io.print_int(3) }\n", "go")
 		if c.says == "" && got != "3\n" {

@@ -12,6 +12,7 @@
 use io
 use num
 use order
+use next/algebra
 use next/fold
 use next/ordered
 
@@ -54,7 +55,7 @@ export fn main() {
             d = minute[ledger[i]] / DAY
             end = ordered.run(ledger, i, order.key(fn(i) { minute[i] / DAY }))
             (whole, ends) = fold.over(ledger[i:end],
-                fold.mapping(fn(k) { amount[k] })(fold.both(fold.both(fold.count(), fold.sum()), fold.both(fold.least(5000), fold.most(0)))))
+                fold.mapping(fn(k) { amount[k] })(fold.both(fold.both(fold.count(), fold.sum()), fold.both(fold.of(algebra.least(5000)), fold.of(algebra.greatest(0))))))
             (n, sum) = whole
             (least, most) = ends
             io.print_line(day(d) ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", from " ++ money(least) ++ " to " ++ money(most))

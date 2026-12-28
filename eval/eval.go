@@ -2053,6 +2053,11 @@ func (e *ev) global(n string) Val {
 			e.refuse("elems(t) is the set of t's elements, and stands in a claim: in a computation a set has no representation (ADR 0049)")
 		}
 		return glob{n}
+	case core.SuchName:
+		if e.logic == nil {
+			e.refuse("a set with a condition, { x ∈ S : φ }, is given to a law, in a claim: in a computation a set has no representation (ADR 0049)")
+		}
+		return glob{n}
 	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", core.TableName, "len", "alloc", "abandon",
 		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName, core.AfterName:
 		return glob{n}

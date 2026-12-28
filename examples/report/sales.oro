@@ -59,7 +59,7 @@ export fn main() {
         fold.top(10, order.reversed(order.key(amount)))))
     // each region's sum is that of its own sales and of no other
     assert ∀ g ∈ Region : regions[g].sum == fold.total_in(array { t[i].amount : i ∈ 0..len(t) - 1 }, array { t[i].region : i ∈ 0..len(t) - 1 }, g, len(t))
-    all = fold.joined(regions, stat.moments())
+    all = fold.of_groups(regions, stat.moments())
     loop g = 0 {
         g > REGIONS -> ()
         else -> {

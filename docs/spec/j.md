@@ -19,7 +19,7 @@ What is built and what is not, read off the reader by a probe of each form throu
 | §2.7 expressions | application, indexing, a segment `b[lo:hi]` and `b[lo:]`, tags, tuples, a record `record { l : e }`, `r.l`, `r with { p : e }` and `zero(T)` (ADR 0128), `++`, `!=`, `out S` (G1; on a set of tables, a fresh region, ADR 0084), `xs...` (G2), `fn(a, b) { e }` and its header, a claimed parameter or result on an anonymous `fn` (ADR 0158: lifted to a definition), `inf(S)` and `sup(S)` of a range; `round(S, e)`, `round(S, e, 'mode)`, `a ÷ b` (`\div`) at a rounding's root, and the scope `round(S) { … }` (ADR 0086, numbers.md §3), membership `e ∈ S` and `e ∉ S` as a test on a set of integers, χ_S(e) (ADR 0061) | **membership in a set of tags or of products**, refused with what it is |
 | §2.8 choice and iteration | `case` with and without a scrutinee, a pattern a tag, `_`, a name, an integer or Boolean literal, `x ∈ S`, a tag with a pattern on its payload, a tuple of patterns, a tag or a tuple at any depth, any of them under a guard `p if φ` (ADR 0162), or `else`; `loop`, `again`; a case in a tail (ADR 0076); `try` without a handler, with several binds; `invariant`, Hoare's rule (a cell in scope only as its `len`), a formula invariant over a frozen table's elements (ADR 0145 stage 3) and over a buffer the loop writes, its version at the head (ADR 0177) | **an obligation before a jump** (ADR 0162); **`try`'s handlers** (`else`, ADR 0057); **an invariant over a cell's value** |
 | §2.9 sets | names, ranges, `Array`, `Map`, `∪`, `×`, `array { … }` both shapes, `map { k : v }`, `map(cap)`, separation `set { x ∈ S : φ }` (ADR 0061, 0084), inside a tuple, a record, a variant and a table its predicate lifted (ADR 0228), and F64 by constant bounds its interval, F64 ∩ [lo, hi] (numbers.md §2); replacement `set { e : x ∈ S, … }`, e of integers or a grid's (ADR 0229) | a separation **among a map's values, and in a variant's own constructor** (ADR 0228 item 4) |
-| §2.10 formulas | the computation's boolean expressions; `∀ x ∈ S : φ`, `∃`, `⇒`, `⇔` in `where`, `ensure`, `assert` and `invariant`, a table's reads under a `∀` (ADR 0145 stages 2–3), and in a host declaration's `ensure`, believed with its evidence (L5) | **a quantifier with several binders**, `∀ i, j ∈ S` |
+| §2.10 formulas | the computation's boolean expressions; `∀ x ∈ S : φ`, `∃`, `⇒`, `⇔` in `where`, `ensure`, `assert` and `invariant`, a table's reads under a `∀` (ADR 0145 stages 2–3), and in a host declaration's `ensure`, believed with its evidence (L5); several binders, `∀ a, b ∈ S, c ∈ T : φ` (2026-12-28) | |
 | §6 printing | §6.1, show_J for messages | **print_J**, the lossless printer: it was the translator's and went with it |
 
 Not built either: static argument inference (ADR 0066 item 2). Each waits for a program that needs it.
@@ -512,6 +512,12 @@ formula     ::= expr                                   a boolean expression
               | quantified | formula "⇒" formula | formula "⇔" formula
 quantified  ::= ( "∀" | "∃" ) binder,+ ":" formula
 ```
+
+`∀ a, b ∈ S, c ∈ T : φ` is `∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ T : φ`: a set may name an earlier binder, `∀ a ∈ 0..n, b ∈ 0..a : φ`, and the one set of
+several names names none of them. A name is bound once.
+
+**A set is an argument of the logic's functions**, `associative(S, op)` with S a range, a named set, a union or a separation: the
+parameter is written with no `∈`, and stands after `∈` in the body (ADR 0308). In a computation it is refused, a set having no representation.
 
 A formula's own forms (quantifiers, `⇒`, `⇔`, membership in a set the computation cannot decide, a
 call of a function of the logic, `==` at a sort the computation cannot compare, and a primed name) stand only in a claim

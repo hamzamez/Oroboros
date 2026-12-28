@@ -1692,7 +1692,7 @@ func (p *parser) set(e Expr) Expr {
 		if fn, ok := p.setFns[v.Name]; ok && len(fn.params) == len(e.Args) && !PlantSetFnUnfolded {
 			m := map[string]Expr{}
 			for i, x := range fn.params {
-				m[x] = e.Args[i]
+				m[x] = p.given(e.Args[i])
 			}
 			if out, ok := substExpr(fn.body, m); ok {
 				p.setClash(v.Name)
@@ -1872,6 +1872,9 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 			if e, err := sub.expr(); err == nil { // a range's end is a number where the program is read: the constant's, read in its module
 				sub.constant(toks[i].text, e)
 			}
+		}
+		if toks[i].kind == tIdent && toks[i].text == "fn" && toks[i+1].kind == tIdent && declStart(toks, i) && !p.target && !PlantLawLostWithItsSet {
+			its[Unspell(toks[i+1].text)] = true // a law the set names is its module's (ADR 0308 item 4)
 		}
 		if toks[i].kind != tIdent || toks[i].text != "set" || toks[i+1].kind != tIdent || !declStart(toks, i) {
 			continue
@@ -2976,25 +2979,62 @@ func (p *parser) unaryUnlined() (Expr, error) {
 		if p.next().text == "∃" {
 			q = ExistsName
 		}
-		x := p.name()
-		if x == "" {
-			return nil, p.errorf("a quantifier binds a name, `∀ x ∈ S : φ` (ADR 0145)")
+		// SEVERAL BINDERS are quantifiers one in another, ∀ a, b ∈ S, c ∈ T : φ being ∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ T : φ, as in TLA+; a later set may name an
+		// earlier binder, and the one set of several names none of them (TestAQuantifierBindsSeveralNames).
+		type bound struct {
+			x   string
+			set Expr
 		}
-		if err := p.expect("∈"); err != nil {
-			return nil, p.errorf("a quantifier ranges over a set, `∀ %s ∈ S : φ` (ADR 0145 L2)", x)
-		}
-		set, err := p.exprAt(pCmp + 1)
-		if err != nil {
-			return nil, err
+		var bounds []bound
+		for {
+			var xs []string
+			for {
+				x := p.name()
+				if x == "" {
+					return nil, p.errorf("a quantifier binds a name, `∀ x ∈ S : φ` (ADR 0145)")
+				}
+				if slices.Contains(xs, x) || slices.ContainsFunc(bounds, func(b bound) bool { return b.x == x }) {
+					return nil, p.errorf("a quantifier binds %s twice", x)
+				}
+				xs = append(xs, x)
+				if !p.is(",") {
+					break
+				}
+				p.next()
+			}
+			if err := p.expect("∈"); err != nil {
+				return nil, p.errorf("a quantifier ranges over a set, `∀ %s ∈ S : φ` (ADR 0145 L2)", strings.Join(xs, ", "))
+			}
+			// the set is read once for each name, so that no two share a tree
+			from := p.i
+			for _, x := range xs {
+				p.i = from
+				set, err := p.exprAt(pCmp + 1)
+				if err != nil {
+					return nil, err
+				}
+				if len(xs) > 1 && !PlantOneSetNamesItsNames {
+					for _, y := range xs {
+						if mentions(set, y) {
+							return nil, p.errorf("the one set of %s names %s: give each its own, `∀ %s ∈ S, %s ∈ T : φ`", strings.Join(xs, ", "), y, xs[0], xs[1])
+						}
+					}
+				}
+				bounds = append(bounds, bound{x, set})
+			}
+			if !p.is(",") {
+				break
+			}
+			p.next()
 		}
 		if err := p.expect(":"); err != nil {
-			return nil, p.errorf("a quantifier's body follows a colon, `∀ %s ∈ S : φ` (ADR 0145 L1)", x)
+			return nil, p.errorf("a quantifier's body follows a colon, `∀ %s ∈ S : φ` (ADR 0145 L1)", bounds[len(bounds)-1].x)
 		}
 		body, err := p.expr()
-		if err != nil {
-			return nil, err
+		for i := len(bounds) - 1; i >= 0 && err == nil; i-- {
+			body, err = p.quantified(q, bounds[i].x, bounds[i].set, body)
 		}
-		return p.quantified(q, x, set, body)
+		return body, err
 	case p.is("~"):
 		// not on ℤ, −x − 1 (ADR 0082), folded on a literal as `-` is.
 		p.next()
@@ -3078,6 +3118,11 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			// a and b. A pattern is read as an expression first, so 'c(x, y) takes the pair apart (consargs-2026-12-23). PlantTagOfOneArgument.
 			if c, ok := e.(*Var); ok && c.Tag && len(args) > 1 && !PlantTagOfOneArgument {
 				args = []Expr{&Apply{Fn: &Var{Name: "tuple"}, Args: args}}
+			}
+			if v, ok := e.(*Var); ok && isWord(v.Name) && langSets[v.Name] == "" {
+				for i := range args {
+					args[i] = p.given(args[i])
+				}
 			}
 			e = &Apply{Fn: e, Args: args}
 			if why := formatOutside(e); why != "" {
@@ -4243,6 +4288,43 @@ func supLen(phi Expr, x string) (Expr, bool) {
 	}
 	return nil, false
 }
+
+// given is what a call is given, a set with a condition as itself where a name or an operator says it, `commuting(Even, op)`: a law ranges over it, and no name of a set is
+// known where a formula is staged but a range's. Any other argument is what it is.
+func (p *parser) given(x Expr) Expr {
+	switch s := x.(type) {
+	case *Var:
+		if _, ok := p.setDefs[s.Name]; !ok {
+			return x
+		}
+	case *Apply:
+		v, ok := s.Fn.(*Var)
+		if !ok || v.Name != SepName && v.Name != ImageName && v.Name != "∪" && v.Name != "∩" && v.Name != "∖" {
+			return x
+		}
+	default:
+		return x
+	}
+	s := p.set(x)
+	if args, ok := isImage(s); ok {
+		if n, err := p.imageSet(args); err == nil {
+			s = n
+		}
+	}
+	if n, ok := algebraic(s); ok {
+		s = n
+	}
+	if _, _, _, ok := separation(s); ok {
+		return s
+	}
+	return x
+}
+
+// PlantLawLostWithItsSet leaves the name of a law in an imported set as its module writes it, which nothing binds here (TestALawIsSaidOnce).
+var PlantLawLostWithItsSet bool
+
+// PlantOneSetNamesItsNames lets the one set of `∀ i, j ∈ 0..i` name its own binders: j's would be up to the new i, and i's up to an i outside (TestAQuantifierBindsSeveralNames).
+var PlantOneSetNamesItsNames bool
 
 // mentions reports a variable x in e.
 func mentions(e Expr, x string) bool {

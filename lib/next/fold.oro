@@ -2,7 +2,7 @@
 //
 //   use next/fold
 //   total         = fold.over(t, fold.sum())
-//   (n, most)     = fold.over(t, fold.both(fold.count(), fold.most(0)))                            one pass, two answers
+//   (n, most)     = fold.over(t, fold.both(fold.count(), fold.most()))                             one pass, two answers
 //   large         = fold.over(sales, fold.keeping(fn(s) { s.amount > 500 })(fold.count()))         a stage before a fold is a fold
 //   longest       = fold.over(roads, fold.of(algebra.greatest(0)))                           any way to put two together (next/algebra)
 //   by_region     = fold.over(sales, fold.by(8, fn(s) { s.region }, fold.count()))           a fold for each group
@@ -25,7 +25,7 @@
 // `by` says it of each group's. So a claim is written once, in the smallest fold, and holds in every pass it is a part of.
 //
 // A FOLD THAT JOINS has a `join`: of the states of two tables it makes the state of the one after the other. That is what lets the
-// whole be had from the groups, `joined`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s; of groups, `first` and `last` do not either, the order of the elements being theirs.
+// whole be had from its pieces, `joined`, or from groups, `of_groups`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s; of groups, `first` and `last` do not either.
 
 use next/algebra
 
@@ -90,7 +90,7 @@ fn plain(start, step, join, says) {
 }
 
 // Any way to put two together, a record of next/algebra's: from what changes nothing, each element put with those before it. In groups 0..n - 1, and what `keeping` leaves
-// out counts for nothing. Whoever takes the states of two tables together, `joined`, rests on it that grouping does not matter.
+// out counts for nothing. Whoever puts the states of two tables together, `joined`, asks that grouping does not matter.
 pub fn of(m) { plain(m.unit, m.op, m.op, fn(a, s) { a == together(s, m) }) }
 
 pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { x }) }) }
@@ -98,18 +98,23 @@ pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }, fn(a, s) { a == 
 // how many
 pub fn count() { plain(0, fn(a, x) { a + 1 }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { 1 }) }) }
 
-// the greatest, or lo where none is above it
-pub fn most(lo) {
-    plain(lo, fn(a, x) { if x > a { x } else { a } }, fn(a, b) { if b > a { b } else { a } }, fn(a, s) {
-        lo <= a && (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ s.at(k) <= a) && (a == lo || (∃ k ∈ 0..s.upto - 1 : there(s, k) && s.at(k) == a))
-    })
-}
+// the greatest, and the least, 'none where there is none. (Of numbers from lo on, with lo for none, it is of(algebra.greatest(lo)).)
+pub fn most() { best(fn(x, y) { x > y }, fn(x, y) { x <= y }) }
+pub fn least() { best(fn(x, y) { x < y }, fn(x, y) { x >= y }) }
 
-// the least, or hi where none is below it
-pub fn least(hi) {
-    plain(hi, fn(a, x) { if x < a { x } else { a } }, fn(a, b) { if b < a { b } else { a } }, fn(a, s) {
-        a <= hi && (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ a <= s.at(k)) && (a == hi || (∃ k ∈ 0..s.upto - 1 : there(s, k) && s.at(k) == a))
-    })
+// the one that none is better than, the first of those that are alike; `under(x, y)` is that x is no better than y
+fn best(better, under) {
+    m = record {
+        start : fn() { 'none },
+        step : fn(a, x) { case a { 'none -> 'some(x); 'some(y) -> 'some(if better(x, y) { x } else { y }) } },
+        join : fn(a, b) { case b { 'none -> a; 'some(y) -> case a { 'none -> 'some(y); 'some(x) -> 'some(if better(y, x) { y } else { x }) } } },
+        full : fn(a) { false }, holds : fn(a) { true }, answer : fn(a) { a },
+        says : fn(a, s) {
+            (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ (case a { 'none -> false; 'some(x) -> under(s.at(k), x) })) &&
+                (case a { 'none -> true; 'some(x) -> ∃ k ∈ 0..s.upto - 1 : there(s, k) && s.at(k) == x })
+        }
+    }
+    made(m)
 }
 
 // whether p is so of one of them, and of every one. The pass stops where it is known.
@@ -252,11 +257,23 @@ pub fn over(t, m) {
     }
 }
 
-// the states of m in t joined, the first first: of the parts of a table cut in pieces, in their order, the state of the whole. Of `by`'s table too where the order of the elements does not matter to m;
-// `first` and `last` are of the last group that has one, for `by` brings elements side by side that were not. Nothing asks that yet.
-pub fn joined(t, m) {
+// WHAT WAS TAKEN IN PARTS, PUT TOGETHER: t holds what m came to in each part.
+//
+// `joined` is of pieces of one table that follow each other, and rests on it that it does not matter which two are put together first, and that a part with nothing in it adds nothing.
+// `of_groups` is of groups, `by`'s table, and rests also on it that the order does not matter: a group brings together elements that were not side by side. A sum has both,
+// texts one after another only the first, and so `last` of groups is refused: the last group with one in it need not have the last. Each asks its laws of m where it is used.
+pub fn joined(t, m) { together_by(t, m, fn(a, b) { true }) }
+pub fn of_groups(t, m) { together_by(t, m, fn(a, b) { m.join(a, b) == m.join(b, a) }) }
+
+// `also` is what is asked of two states beside the laws of `joined`
+fn together_by(t, m, also) {
     loop i = 0, a = m.start() invariant 0 <= i && i <= len(t) && m.holds(a) {
         i >= len(t) -> m.answer(a)
-        else -> again(i + 1, m.join(a, t[i]))
+        else -> {
+            assert m.join(m.start(), t[i]) == t[i] && m.join(t[i], m.start()) == t[i]
+            assert also(a, t[i])
+            assert ∀ k ∈ 0..len(t) - 1 : m.join(m.join(a, t[i]), t[k]) == m.join(a, m.join(t[i], t[k]))
+            again(i + 1, m.join(a, t[i]))
+        }
     }
 }

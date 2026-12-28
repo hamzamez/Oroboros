@@ -29,7 +29,10 @@ use next/algebra
 pub set Weight = 0..2^31-1
 
 // a choice of ways: see above. An algebra.Semiring(S) and one law more.
-pub set Choice(S) = set { w ∈ algebra.Semiring(S) : ∀ a ∈ S : w.plus.op(w.times.unit, a) == w.times.unit }
+pub set Choice(S) = set { w ∈ algebra.Semiring(S) : none_better(S, w.times.unit, w.plus.op) }
+
+// to stay where one is is as good as any way
+pub fn none_better(S, stay, plus) { ∀ a ∈ S : plus(stay, a) == stay }
 
 // Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does.
 pub FAR = 2^31 - 1
@@ -61,7 +64,10 @@ pub fn close(e ∈ Array(Weight), n ∈ 0..2^12, w ∈ Choice(0..2^31-1)) (d ∈
 // ROADS THAT ONLY GO ON, each to a later place. Then a way has an end, and `plus` need not be bounded: what is asked is only that a road
 // after a choice is a choice of the road after each.
 pub set Onward(S) = set { w ∈ record { plus ∈ algebra.Commutative(S), along ∈ fn(a ∈ S, x ∈ S) (S) pure } :
-    ∀ a ∈ S : ∀ b ∈ S : ∀ x ∈ S : w.along(w.plus.op(a, b), x) == w.plus.op(w.along(a, x), w.along(b, x)) }
+    goes_after_each(S, w.plus.op, w.along) }
+
+// a road after a choice is a choice of the road after each
+pub fn goes_after_each(S, plus, along) { ∀ a, b, x ∈ S : along(plus(a, b), x) == plus(along(a, x), along(b, x)) }
 
 // the most of what comes before with what the road takes; and how many ways there are, FAR where they are that many or more
 pub longest = record { plus : algebra.greatest(0), along : fn(a, x) { capped(a, x) } }

@@ -34,8 +34,8 @@ pub set Weight = 0..2^31-1
 
 pub set Journey(E) = set { w ∈ record { none ∈ Weight, start ∈ Weight, rank ∈ fn(a ∈ Weight) (Weight) pure, along ∈ fn(a ∈ Weight, e ∈ E) (Weight) pure } :
     (∀ a ∈ Weight : a != w.none ⇒ w.rank(a) < w.rank(w.none)) &&
-    (∀ a ∈ Weight : ∀ e ∈ E : w.rank(a) <= w.rank(w.along(a, e))) &&
-    (∀ a ∈ Weight : ∀ b ∈ Weight : ∀ e ∈ E : w.rank(a) <= w.rank(b) ⇒ w.rank(w.along(a, e)) <= w.rank(w.along(b, e))) }
+    (∀ a ∈ Weight, e ∈ E : w.rank(a) <= w.rank(w.along(a, e))) &&
+    (∀ a, b ∈ Weight, e ∈ E : w.rank(a) <= w.rank(b) ⇒ w.rank(w.along(a, e)) <= w.rank(w.along(b, e))) }
 
 // Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does, and one that bears 0 is none.
 pub FAR = 2^31 - 1

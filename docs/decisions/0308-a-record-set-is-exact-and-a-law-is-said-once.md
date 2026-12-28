@@ -24,10 +24,10 @@ Burstall 1992).
 3. **∪, ∩, ∖ and separation have one meaning on every kind of set**, by membership. ∩ adds laws and never labels: two sets of records with different labels meet in ∅. A union of two sorts stays refused, saying that it needs a tag when the program runs (`'a(T) ∪ 'b(U)`).
 4. **A law is a function of the logic, said once, and a set is its record and its laws by name**; a refusal names the law:
 
-       fn commuting(S, op) = ∀ a ∈ S : ∀ b ∈ S : op(a, b) == op(b, a)
+       fn commuting(S, op) { ∀ a, b ∈ S : op(a, b) == op(b, a) }
        set Commutative(S) = set { m ∈ Monoid(S) : commuting(S, m.op) }
 
-   The form of the law's header, and so of a set as its parameter, is still to be settled with hamza before it is built.
+   Its header is a definition's own (hamza, 2026-12-28): `S` has no `∈`, as any parameter that takes whatever it is given; `∀ a, b ∈ S` is `∀ a ∈ S : ∀ b ∈ S`. The set given may be a range, a union or a separation, `set { x ∈ 0..8 : x mod 2 == 0 }`.
 5. **A way to write the open set is left for later** (CDuce's `{ a = Int .. }`). Adding one changes no program written before; closing an open one would.
 
 ## Why not
@@ -40,4 +40,5 @@ Burstall 1992).
 ## Consequences
 
 - Built (2026-12-28, [setops](../../gauntlet/results/setops-2026-12-28.md)): items 1, 2 and 3, and item 4's laws over `Int` by name in one file. What is given to a lent parameter is not cut, since it would come back without the rest, and a failure nobody looked at is not cut away, it is refused.
-- **Owed**: a law's set as a parameter, whose form hamza is to be shown first, and a law's name found where its set is used from another module ([not-built.md](not-built.md)).
+- Built (2026-12-28, [laws](../../gauntlet/results/laws-2026-12-28.md)): item 4 whole, the laws of `next/algebra` and `next/ways` said once each. A refusal says the law's name and, where it finds one, the instance that breaks it.
+- **Owed**: an operation given over a set with a condition is asked to stay in it at the elements of the set it was cut from ([not-built.md](not-built.md)).

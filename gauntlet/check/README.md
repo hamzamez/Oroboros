@@ -172,8 +172,9 @@ T = t(c) · m · κ · (1 + ε), and a verdict on it is only as good as the cond
 
 - **`go run ./cmd/check`** judges correctness. It sweeps once, and **notes** the compile times: the
   median against the table, and how many compiles read past the rule. It never runs a second sweep or a
-  pair, never fails on time, and its `-accept` moves no entry of the table; a new compile gets its first
-  entry.
+  pair, never fails on time, and its `-accept` moves no entry of the table and writes none: a new
+  compile gets its first from the next `-timing -accept`, whose store is off (a plain accept's was on, and
+  `freight` stood at 6 s where it takes 141, [timing](../results/timing-2026-12-28.md)).
 - **`go run ./cmd/check -timing`** judges compile time, the emission step alone, by the rule below. It
   first asks whether the machine is quiet: a fixed integer workload pinned to one P-core
   (`cmd/check/quiet.go`, about 0.7 s, steady to 2%) within 1.15× of its recorded reference

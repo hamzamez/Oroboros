@@ -26,7 +26,7 @@ The rule is applied after the texts' operations are their terms and before any t
 | proofs, refusals | none changed |
 | compiler | +226 lines |
 | checked | the corpus compiled with both judges on; the storage judge over it; the differential suite on Go and Windows; `TestAWholeCopyIsTheTable`, with a part taken for the whole and with every copy made |
-| compile time | owed |
+| compile time | of the whole batch, not of this alone: the corpus 0.988 of `main`'s, the median program 0.965 ([timing](timing-2026-12-28.md)) |
 
 ## Not built
 

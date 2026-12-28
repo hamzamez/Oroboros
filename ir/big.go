@@ -1346,6 +1346,42 @@ func (g *bigs) lowerRing(s *Stmt) {
 		s.Args[k] = g.word(a, "an operand of a target's own operator")
 	}
 	g.stmts = append(g.stmts, *s)
+	g.carried(&g.stmts[len(g.stmts)-1])
+}
+
+// PlantRungForgets leaves an operation of the word beside the rung to be proven again of its operands alone (TestWhatIsProvenIsCarriedPastTheRung).
+var PlantRungForgets bool
+
+// carried states on an operation that stays in the word what was proven of it, where its operands' own sets do not say it.
+//
+// WHAT IS KNOWN IS CARRIED, as the ring's demand carries it (demand.go). A fit had by a relation, that v = (m + n) − (c + n) is m − c and so −(v / 5) a word's, is of a term the rung takes apart: v / 5 is then a call answering
+// some word, whose least has no negation, and a right program was refused by the decision after the rung, which decides no verdict (ADR 0210; marks-2026-12-28 §4).
+func (g *bigs) carried(s *Stmt) {
+	if PlantRungForgets || !countedOp(s) || s.Lemma || s.Type != "" || s.Held || s.Mode == MTrap || s.Mode == MWrap || s.Mode == MWrapPair {
+		return
+	}
+	in := func(v iv) bool { return v.within(g.sLo, g.sHi) || g.tg.Word.Unsigned && v.within(ep{}, u64Max) }
+	x := g.fs[s.Res[0]].v
+	if x.bot || !x.finite() || !in(x) {
+		return
+	}
+	of := func(k int) iv { return g.fs[s.Args[k]].v }
+	var box iv
+	switch s.Op {
+	case OAdd:
+		box = addIV(of(0), of(1))
+	case OSub:
+		box = subIV(of(0), of(1))
+	case OMul:
+		box = mulIV(of(0), of(1))
+	case ONeg:
+		box = negIV(of(0))
+	default:
+		return
+	}
+	if !in(box) {
+		s.Lemma, s.Type = true, rangeText(x)
+	}
 }
 
 func (g *bigs) put(s Stmt) { g.stmts = append(g.stmts, s) }

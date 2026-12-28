@@ -121,3 +121,30 @@ export fn main() () { run(2) }
 		t.Error("with the fact left on m / 5, windows still prints 0 7 0")
 	}
 }
+
+// WHAT IS PROVEN IS CARRIED PAST THE RUNG (ir/big.go, carried; marks-2026-12-28 §4): that v = (m + n) − (2^31 + n) is m − 2^31, so v / −5 a word's, is had by a relation of terms the rung computes exactly. Beside it, −(v / 5) was judged again by the
+// set v / 5 is read back in, whose least has no negation: a right program was refused, drawn by TestRandomGuards.
+func TestWhatIsProvenIsCarriedPastTheRung(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if m > 10 && m <= 2^64 - 1 { v = (m + n) - (2^31 + n); (v / (0 - 5)) - (9 + v) } else { 0 }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { k == 0 -> 2^100; k == 1 -> 11; k == 2 -> 0 - 2^90; else -> 5 }; m = case { k == 0 -> 2^64 - 1; k == 1 -> 11; k == 2 -> 2^31 + 5; else -> 2^64 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	const want = "-22136092885874481569 2576980355 -15 0"
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != want {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantRungForgets = true
+	_, err := runOn(t, src, "go")
+	ir.PlantRungForgets = false
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("with the proof forgotten it should be refused, got %v", err)
+	}
+}

@@ -99,6 +99,7 @@ type hostRun struct {
 	claims bool
 	into   bool            // a call of the program's own is run, and nothing of its answer made up
 	base   int32           // when the function the run is in began
+	after  *Func           // the body whose call was last, while what is known of its answer is said
 	given  bool            // that function was called in the run, and what it takes as known is of what it was given
 	false_ map[*Claim]bool // questions this run says no to, where they are asked of it (counters)
 	at     *Stmt           // where the run is
@@ -220,12 +221,13 @@ func (r *hostRun) enter(s *Stmt, g *Func) {
 		env[p] = r.env[s.Args[k]]
 	}
 	was := *r
-	r.f, r.env, r.state, r.fns, r.keeps, r.kept, r.open, r.base, r.given, r.calls = g, env, map[State]int32{}, map[V]*Stmt{}, KeptFns(r.tg, g), nil, map[V]bool{}, r.tick, true, 0
+	r.f, r.env, r.state, r.fns, r.keeps, r.kept, r.open, r.base, r.given, r.calls, r.after = g, env, map[State]int32{}, map[V]*Stmt{}, KeptFns(r.tg, g), nil, map[V]bool{}, r.tick, true, 0, nil
 	out := r.region(g.Body).args
 	r.f, r.env, r.state, r.fns, r.keeps, r.kept, r.open, r.base, r.given, r.calls, r.at = was.f, was.env, was.state, was.fns, was.keeps, was.kept, was.open, was.base, was.given, was.calls+1, s
 	for k, v := range s.Res {
 		r.env[v] = out[k]
 	}
+	r.after = g
 }
 
 // runAgainst runs f once: whether the run came to its end, and what it found.
@@ -619,6 +621,11 @@ func (r *hostRun) stmt(b *Region, i int) {
 	s := &b.Stmts[i]
 	r.at = s
 	r.reads(s)
+	switch s.Op {
+	case OLen, OConst, OLt, OLe, OGt, OGe, OEq, OAssume, ORequire:
+	default:
+		r.after = nil
+	}
 	a := func(k int) hval { return r.env[s.Args[k]] }
 	defer func() { r.reach(s.To) }()
 	switch s.Op {
@@ -1265,10 +1272,16 @@ func (r *hostRun) believed(s *Stmt) bool {
 // PlantHostsWordProven asks every one of its own, as before (TestARunGoesIntoABody).
 var PlantHostsWordProven bool
 
+// PlantKnownOfAnswerUnasked ends a run where what is known of a body's answer is false, as where a host does not keep its word (TestARunGoesIntoABody).
+var PlantKnownOfAnswerUnasked bool
+
 func (r *hostRun) claim(s *Stmt) {
 	c, mark := s.Claim, len(r.names)
 	if r.believed(s) {
 		if !r.assumed(s, 0) && !r.guess {
+			if r.after != nil && r.claims && !PlantKnownOfAnswerUnasked && !r.couldBe(s, mark) {
+				r.stop(s, "is taken as known of what %s answers, and is false", r.after.Name)
+			}
 			if r.given && r.calls == 0 && r.claims && !r.couldBe(s, mark) {
 				r.stop(s, "is taken as known of what %s is given, and is false", r.f.Name)
 			}

@@ -172,6 +172,24 @@ module dbl/e {
         r
     }
 
+    // ⌊x / d⌋ KEPT IN E, for any natural x and constant d > 0 (Knuth's short division, two digits by one): with h = q₁·d + r, r < d, x = q₁·d·B + (r·B + l), so
+    // the quotient's digits are q₁ and ⌊(r·B + l) / d⌋, a digit since r < d. No premise on x: the 2-by-1 division's own, h < d, holds of r by the remainder's set
+    pub fn equo(d, h, l) {
+        (h / d, divq(d, h % d, l))
+    }
+
+    // the same by d's reciprocal
+    pub fn equor(d, s, h, l) {
+        (h / d, divqr(d, s, h % d, l))
+    }
+
+    // the sign put back on a magnitude of two digits: (q ⊕ s) − s for s = −[x < 0], as abs takes it off
+    pub fn esgn(h, qh, ql) {
+        s = (0 - (h >> (width - 1))) mod b
+        (rh, rl) = sub(qh ⊕ s, ql ⊕ s, s, s)
+        (rh, rl)
+    }
+
     fn qrr(d, s, h, l) {
         n = d * (1 << s)
         v = (b * b - 1) / n - b

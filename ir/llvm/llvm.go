@@ -2436,6 +2436,12 @@ func (p *printer) divMagnitude(s *ir.Stmt, x string, d int64) {
 	}
 	w, v := "%"+p.fresh("dq"), "%"+p.fresh("dqv")
 	p.line("%s = %s i128 %s, %d", w, op, mag, d)
+	if s.Mode == ir.MDouble { // a quotient kept in two words: the sign put back on both
+		n := "%" + p.fresh("dvn")
+		p.line("%s = sub i128 0, %s", n, w)
+		p.line("%s = select i1 %s, i128 %s, i128 %s", fmt.Sprintf("%%v%d", s.Res[0]), neg, n, w)
+		return
+	}
 	p.line("%s = trunc i128 %s to i64", v, w)
 	res := fmt.Sprintf("%%v%d", s.Res[0])
 	n := "%" + p.fresh("dvn")

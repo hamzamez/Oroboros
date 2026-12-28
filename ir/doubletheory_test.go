@@ -177,6 +177,44 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+		// a quotient kept in two digits, of any dividend, by the kernel's division and by the reciprocal; the sign put back on two digits
+		for _, d := range []int64{1, 3, 7, 1000000007, 1<<62 - 1} {
+			for _, fn := range []string{"equo", "equor"} {
+				f, err := doubleCallee(tg, fmt.Sprintf("%s~%d", fn, d))
+				if err != nil {
+					t.Errorf("%s: %s~%d: %v", target, fn, d, err)
+					continue
+				}
+				if target == "windows" {
+					continue
+				}
+				for _, x := range vals {
+					xh, xl := digits(x)
+					h, l := digits(new(big.Int).Quo(x, big.NewInt(d)))
+					out, err := runResults(f, []cval{{i: xh}, {i: xl}})
+					if err != nil || len(out) != 2 || out[0].i.Cmp(h) != 0 || out[1].i.Cmp(l) != 0 {
+						t.Fatalf("%s: %s~%d(%v) is %v (%v), want %v %v", target, fn, d, x, out, err, h, l)
+					}
+				}
+			}
+		}
+		if f, err := doubleCallee(tg, "esgn"); err != nil {
+			t.Errorf("%s: esgn: %v", target, err)
+		} else if target != "windows" {
+			for _, x := range vals {
+				qh, ql := digits(x)
+				for _, high := range []*big.Int{big.NewInt(0), new(big.Int).Sub(B, big.NewInt(1))} {
+					h, l := qh, ql
+					if high.Sign() > 0 {
+						h, l = digits(new(big.Int).Mod(new(big.Int).Neg(x), new(big.Int).Mul(B, B)))
+					}
+					out, err := runResults(f, []cval{{i: high}, {i: qh}, {i: ql}})
+					if err != nil || len(out) != 2 || out[0].i.Cmp(h) != 0 || out[1].i.Cmp(l) != 0 {
+						t.Fatalf("%s: esgn(%v, %v) is %v (%v), want %v %v", target, high, x, out, err, h, l)
+					}
+				}
+			}
+		}
 		// a digit read signed
 		if f, err := doubleCallee(tg, "sread"); err != nil {
 			t.Errorf("%s: sread: %v", target, err)

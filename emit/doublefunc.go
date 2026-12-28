@@ -42,6 +42,10 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	// divqr~d and remqr~d: the same, by d's reciprocal; the instance's second constant, s, is d's leading zeros (doubleFunc)
 	"divqr": {[]string{"", digitSet}, []string{digitSet}},
 	"remqr": {[]string{"", digitSet}, []string{""}},
+	// equo~d and equor~d: a quotient by d kept in two digits, any dividend; esgn its sign put back
+	"equo":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	"equor": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	"esgn":  {[]string{digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
 	"sgn":   {[]string{digitSet, "int 0 9223372036854775807"}, []string{"int -9223372036854775807 9223372036854775807"}},
 	"sgnr":  {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 	"mods":  {[]string{digitSet, ""}, []string{""}},
@@ -225,7 +229,7 @@ func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 		pre = append(pre, core.Int(k))
 		// A NORMALIZED DIVISOR'S SHIFT, s = clz(d), the instance's second constant: no operation of the language counts a
 		// word's leading zeros, and s is a constant wherever d is
-		if (fn == "divqr" || fn == "remqr") && k > 0 {
+		if (fn == "divqr" || fn == "remqr" || fn == "equor") && k > 0 {
 			pre = append(pre, core.Int(int64(bits.LeadingZeros64(uint64(k))-(64-DigitWidth(tgt)))))
 		}
 	}

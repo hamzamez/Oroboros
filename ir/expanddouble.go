@@ -398,6 +398,39 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	return out
 }
 
+// keptQuotient is s, x / d of a value of E by a constant d, its quotient past both words and so two digits (Doubles): the magnitude's digits, the theory's shift by d = 2^k or its division by d, no premise
+// on either, and the sign put back on both digits where x may be negative. PlantWideSignDropped.
+func (x *dexp) keptQuotient(out []Stmt, s *Stmt) []Stmt {
+	_, nat := x.natural(s.Args[0])
+	out, h, l := x.digits(out, s.Args[0])
+	m := []V{h, l}
+	if !nat {
+		out, m = x.callTo(out, "abs", m, []V{-1, -1})
+	}
+	var fn string
+	if d, ok := x.divisor(s.Args[1]); ok {
+		fn = fmt.Sprintf("equo~%d", d)
+		if Reciprocal(x.tg) {
+			fn = fmt.Sprintf("equor~%d", d)
+		}
+	} else {
+		k, _ := x.pow2(s.Args[1])
+		fn = fmt.Sprintf("eshru~%d", k)
+	}
+	var q []V
+	out, q = x.callTo(out, fn, m, []V{-1, -1})
+	if !nat && !PlantWideSignDropped {
+		out, q = x.callTo(out, "esgn", []V{h, q[0], q[1]}, []V{-1, -1})
+	}
+	if x.err != nil {
+		return out
+	}
+	return x.split(out, s.Res[0], q[0], q[1])
+}
+
+// PlantWideSignDropped leaves a negative dividend's quotient of two digits its magnitude (TestAQuotientOfTwoWordsIsTwoWords).
+var PlantWideSignDropped bool
+
 // provenAt says s's result was proven in the word by the decision before the expansion.
 func (x *dexp) provenAt(s *Stmt) bool {
 	if len(s.Res) != 1 || int(s.Res[0]) >= len(x.fs) {
@@ -626,6 +659,13 @@ func (x *dexp) expandable(r *Region) bool {
 			// a shift by a constant kept in E (eshapes-research §3), or a shift right by a count of the run
 			if k, ok := x.constInt(s.Args[1]); (!ok || k < 1 || k > 127) && !x.runShift(s) || s.Name != "" || len(s.Res) != 1 {
 				return false
+			}
+		case s.Mode == MDouble && s.Op == ODiv && len(s.Args) == 2:
+			// a quotient by a constant kept in E (keptQuotient)
+			if _, ok := x.divisor(s.Args[1]); !ok {
+				if _, ok := x.pow2(s.Args[1]); !ok {
+					return false
+				}
 			}
 		case s.Mode == MDouble:
 			if _, ok := dexpOps[s.Op]; !ok || s.Name != "" || len(s.Res) != 1 || s.Op == OOr && PlantDoubleShiftsPrinted {
@@ -1075,6 +1115,8 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		out, m = x.callTo(out, "ones", nil, []V{-1})
 		out, l = x.emit(out, Stmt{Op: OAnd, Mode: MExact, Args: []V{s.Res[0], m[0]}, Res: []V{x.fresh(core.U64Type)}})
 		return x.split(out, s.Res[0], h, l)
+	case s.Mode == MDouble && s.Op == ODiv:
+		return x.keptQuotient(out, &s)
 	case s.Mode == MDouble:
 		var args []V
 		for _, a := range s.Args {

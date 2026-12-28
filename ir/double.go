@@ -178,11 +178,19 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		d := def[v]
 		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int >= 0 && d.Lit.Int <= 127
 	}
+	positive := func(v V, max int64) bool {
+		d := def[v]
+		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int > 0 && d.Lit.Int <= max
+	}
 	// THE DIGITS' COMPOSITION (iota-research §3.1): h·2⁶⁴ + l is (h << 64) | l, the inverse of the read-backs, U × U ≅ E; a shift
 	// left by a constant is x·2^c and `|` is ℤ's 2-adic or, each the same on its i128 residue, and printed on two digits as a
 	// renaming and an or with a zero digit
+	// A QUOTIENT BY A CONSTANT KEPT IN TWO WORDS (widequotient-2026-12-28): |⌊x / d⌋| ≤ |x|, so where x is in E its quotient is, and the short division of two digits by one asks nothing of it
+	kept := func(s *Stmt) bool {
+		return s.Op == ODiv && len(s.Args) == 2 && positive(s.Args[1], 1<<62) && !PlantQuotientInAWord
+	}
 	ring := func(s *Stmt) bool {
-		return (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == OShr || s.Op == OOr && !PlantDoubleNoCompose ||
+		return (kept(s) || s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == OShr || s.Op == OOr && !PlantDoubleNoCompose ||
 			s.Op == OShl && len(s.Args) == 2 && constCount(s.Args[1]) && !PlantDoubleNoCompose) && s.Name == "" && len(s.Res) == 1
 	}
 	cand := map[V]bool{}
@@ -220,10 +228,6 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	}
 	if len(cand) == 0 {
 		return 0
-	}
-	positive := func(v V, max int64) bool {
-		d := def[v]
-		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int > 0 && d.Lit.Int <= max
 	}
 	// an operand of a double-word computation: a word, signed or unsigned
 	// (a natural's zero extension is exact), or a candidate
@@ -301,7 +305,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			// BY A CONSTANT, on every host: a shift by 2ᵏ; any other d LLVM's
 			// unsigned division of the magnitude (ir/llvm, divMagnitude), Go's and
 			// the JVM's 2-by-1 division with Horner's rule for a remainder
-			return u.j == 0 && positive(s.Args[1], 1<<62) && back(s.Res[0])
+			return u.j == 0 && positive(s.Args[1], 1<<62) && (back(s.Res[0]) || kept(s) && inE(s.Res[0]))
 		case OAnd:
 			// t & m for m >= 0, a word or the unsigned word's (2⁶⁴ − 1 is no
 			// literal): in [0, m] whatever m, and t mod 2ᵏ where m = 2ᵏ − 1;
@@ -489,6 +493,9 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// the facts stay: nothing is renumbered, and each value marked keeps its integer (rhotrace-2026-12-02)
 	return len(cand)
 }
+
+// PlantQuotientInAWord keeps a quotient of two words in a word or nowhere, as before: past one, it and its dividend were numbers of any size (TestAQuotientOfTwoWordsIsTwoWords).
+var PlantQuotientInAWord bool
 
 // PlantNameIsAValue reads a test's name for a candidate of the double word as no candidate (TestATestsNameIsItsValue).
 var PlantNameIsAValue bool

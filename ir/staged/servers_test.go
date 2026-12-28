@@ -260,10 +260,9 @@ fn answers() () receive call.To(Asked, Did, ()) {
 }
 export fn main() () receive call.Reply(Did) {
     s = start(answers())
-    call.with(%d, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
-        to = me.knows(s)
-%s    })
-}
+    me = call.new(%d, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })
+    to = me.knows(s)
+%s}
 `, ms, asks), kinds
 }
 
@@ -351,17 +350,15 @@ fn machine(to ∈ Address(Told)) () receive server.To(Asked, Now, 0..9) {
     send(to, 'stopped)
 }
 fn said(who ∈ 0..1, i ∈ 0..2, a ∈ call.Answer(Now)) () { fmt.Println(who, i, case a { call.'is(n) -> (case n { 'now(x) -> x; 'neither -> 2000 }); else -> 2001 }) }
-fn first(m ∈ Address(server.To(Asked, Now, 0..9)), to ∈ Address(Told)) () receive call.Reply(Now) {
-    call.with(1, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
-        to = me.knows(m)
-%s    })
-    send(to, 'nobody)
+fn first(m ∈ Address(server.To(Asked, Now, 0..9)), over ∈ Address(Told)) () receive call.Reply(Now) {
+    me = call.new(1, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })
+    to = me.knows(m)
+%s    send(over, 'nobody)
 }
-fn second(m ∈ Address(server.To(Asked, Now, 0..9)), to ∈ Address(Told)) () receive call.Reply(Now) {
-    call.with(1, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
-        to = me.knows(m)
-%s    })
-    send(to, 'nobody)
+fn second(m ∈ Address(server.To(Asked, Now, 0..9)), over ∈ Address(Told)) () receive call.Reply(Now) {
+    me = call.new(1, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) })
+    to = me.knows(m)
+%s    send(over, 'nobody)
 }
 export fn main() () receive Told {
     m = start(machine(self))

@@ -1513,12 +1513,16 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		x.at[n] = len(x.order)
 		x.order = append(x.order, n)
 	}
-	defer func() { x.vars[n].home = x.home[t] }() // what its elements are is known where it is
+	defer func() { // what its elements are is known where it is, and of constants everywhere: another table of these may stand for this one, in an arm not taken
+		if x.vars[n].home = x.home[t]; x.ofConstants(t) && !PlantConstantsKnownWhereMade {
+			x.vars[n].home = nil
+		}
+	}()
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
-		var out []*presburger.Formula
 		if isBits(x.f.Types[t]) {
 			return []*presburger.Formula{presburger.Ge(l), presburger.Ge(presburger.Const(1).Add(l, -1))}
 		}
+		out := x.amongConstants(t, i, l)
 		if e := x.fact(t); e.hasEl && !e.el.bot {
 			out = append(out, ofTable(e.el, l)...)
 			w := x.width(t)

@@ -415,8 +415,10 @@ func TestWhatIsHeldOverChoicesIsWalkedOnce(t *testing.T) {
 		return
 	}
 	PlantLoopsEndUnseen = true
+	PlantOneWalk = true // the walk that knows less first ends it too, for what is held here needs none of the loops' ends
 	a, b := states(5), states(8)
 	PlantLoopsEndUnseen = false
+	PlantOneWalk = false
 	if b < 5*a {
 		t.Errorf("each loop one that may come to no end, 5 choices are walked in %d states and 8 in %d", a, b)
 	}

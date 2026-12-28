@@ -44,7 +44,7 @@ export fn main() {
 // an arm that divides by what the other says is 0, and one whose number is past the word where the other is taken
 const choiceOfWhatFails = `use io
 use time
-fn over(a ∈ 0..1000, b ∈ 0..1000) (r ∈ 0..1000) { if b > 0 { a / b } else { 7 } }
+fn over(a ∈ 0..1000, b ∈ 0..1000) (r ∈ 0..1001) { (if b > 0 { a / b } else { 6 }) + 1 }
 fn twice(a ∈ 0..2^63-1) (r ∈ 0..2^63-1) { if a < 2^62 { a * 2 } else { 5 } }
 export fn main() {
     z = if time.unix() < 0 { 1 } else { 0 }
@@ -63,7 +63,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	}
 	answersOn(t, choiceOfData, itoa(letters), "windows")
 	answersOn(t, choiceOfControl, "25", "windows")
-	answersOn(t, choiceOfWhatFails, "30 7 5 9223372036854775806", "windows", "windows32")
+	answersOn(t, choiceOfWhatFails, "31 7 5 9223372036854775806", "windows", "windows32")
 	// the choices a program's own function computes
 	computed := func(src, f string) int {
 		in := filepath.Join(t.TempDir(), "p.oro")

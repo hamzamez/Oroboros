@@ -8,10 +8,10 @@ import (
 )
 
 // AN EXACT VALUE COMES BACK INTO THE UNSIGNED WORD (integers.md §1a, u128lang-2026-12-13): ℤ ⇀ U where the value is proven in it, as ℤ ⇀ S since 2026-11-15; and what no word holds
-// divided by an unsigned word is such a value.
+// divided by an unsigned word is such a value, where two words do not hold it either (widequotient-2026-12-28).
 func TestAnExactValueComesBackIntoTheUnsignedWord(t *testing.T) {
 	const back = "export fn f(a ∈ 0..2^200-1) (0..2^64-1) { a / 2^136 }\n"
-	const rem = "export fn f(a ∈ 0..2^64-1, b ∈ 0..2^64-1, y ∈ 1..2^64-1) (0..2^64-1) { (a * 2^64 + b) % y }\n"
+	const rem = "export fn f(a ∈ 0..2^64-1, b ∈ 0..2^64-1, y ∈ 1..2^64-1) (0..2^64-1) { (a * 2^100 + b) % y }\n"
 	for _, c := range []struct {
 		what, src string
 		plant     *bool

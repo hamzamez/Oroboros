@@ -229,24 +229,10 @@ func (w *words) choose() {
 	w.any = len(w.at) > 0 || w.retyped > 0 || w.keep || w.asked()
 }
 
-// asked is whether a declaration asks for the unsigned word where no value of the function is one: its own result's, or a parameter's of what it calls. `n / 7` answered in 0..2^63 was written `return v0 / 7`, an int, from a Go function of a uint64
-// (pastrung-2026-12-28 §7).
+// asked is whether the function's own declared result asks for the unsigned word where no value of it is one: `n / 7` answered in 0..2^63 was written `return v0 / 7`, an int, from a Go function of a uint64 (pastrung-2026-12-28 §7). What a call is given
+// the printer converts.
 func (w *words) asked() bool {
-	if PlantOnlyValuesAsk {
-		return false
-	}
-	if slices.ContainsFunc(w.f.Results, w.isU) {
-		return true
-	}
-	asks := false
-	w.f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; !asks && s.Op == OCall {
-				asks = slices.ContainsFunc(w.tg.Prims.At(s.Name).Args, w.isU)
-			}
-		}
-	})
-	return asks
+	return !PlantOnlyValuesAsk && slices.ContainsFunc(w.f.Results, w.isU)
 }
 
 // PlantOnlyValuesAsk converts nothing where no value is of the unsigned word (TestAWordAnsweredAsTheUnsignedOne).

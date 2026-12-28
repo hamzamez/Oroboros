@@ -30,7 +30,7 @@
 ## 3. The measures
 
 - **The balance**, `python gauntlet/balance.py`: **9.0 → 7.2 : 1**, the first large move in the language's favour. The compiler 196,379 to 215,743 lines, the language's programs 21,786 to 30,103, the library most of the new ones; the declarations of hosts 133,088 to 138,053, counted in neither. The compiler still grew by 19,364 lines in a round that was to make it smaller, 3,539 of them tests.
-- **Proofs**: 25,656 of 25,658 operations and 6,190 of 6,382 loops before the last two batches, 26,572 of 26,574 and 6,581 of 6,777 after them, from 13,136 of 13,138 and 3,438 of 3,522. Runs: 2,680, from 2,244. The loops not proven went from 84 to 196; which they are has not been read, and that is owed.
+- **Proofs**: 25,656 of 25,658 operations and 6,190 of 6,382 loops before the last two batches, 26,572 of 26,574 and 6,581 of 6,777 after them (29,747 of 29,749 and 7,034 of 7,268 with the batch merged on 2026-12-28, of 2,824 runs), from 13,136 of 13,138 and 3,438 of 3,522. Runs: 2,680, from 2,244. The loops not proven went from 84 to 196; which they are has not been read, and that is owed.
 - **Compile time and run time**: not judged. The last reading said 1.92 times the baseline, on a machine with other work on it. Two causes were found since, both of searching for what cannot help: a claim's invariants in every loop of the program ([nearfirst](../gauntlet/results/nearfirst-2026-12-27.md)), and an end for a value that has none ([hostends](../gauntlet/results/hostends-2026-12-27.md)). `who` takes 28 s where it took 76, and the largest program at hand 14 where it took 25. A reading on a quiet machine is owed still.
 - **Languages against their references**: not measured this round.
 

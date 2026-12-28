@@ -6,7 +6,7 @@ public final class examples_callbacks_horner.java {
     private static final byte[] orotblcef1671a06574f07_byte__ = new byte[]{3, -2, 0, 5, -1, 7};
     private static final byte[] orotblcf69eacf58531479_byte__ = new byte[]{(byte) 56, (byte) 57, (byte) 10};
 
-	public static long genMain() {
+	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
 		final byte[] v1 = orotblcf69eacf58531479_byte__;
 		v0.write(v1, 0, 3);
@@ -95,7 +95,7 @@ public final class examples_callbacks_horner.java {
 		final byte[] v120 = orotbl86ed7d44e8131d53_byte__;
 		v119.write(v120, 0, 2);
 		v119.flush();
-		return 2;
+		return;
 	}
 
 }

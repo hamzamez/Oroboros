@@ -30,7 +30,7 @@ entry:
   %.e8 = getelementptr inbounds i8, ptr %.d7, i64 %v5
   %.b9 = load i8, ptr %.e8
   %v10 = zext i8 %.b9 to i64
-  %v11 = call i64 @"io.print_int#kept"(i64 %v10)
+  %v11 = call i1 @"win/print.print_int#kept"(i64 %v10)
   %v13 = add nuw nsw i64 %v5, 1
   store i64 %v13, ptr %.s3
   br label %.head1
@@ -49,7 +49,7 @@ entry:
   %.e19 = getelementptr inbounds i8, ptr %.d18, i64 %v21
   %.b20 = load i8, ptr %.e19
   %v26 = zext i8 %.b20 to i64
-  %v27 = call i64 @"io.print_int#kept"(i64 %v26)
+  %v27 = call i1 @"win/print.print_int#kept"(i64 %v26)
   %v29 = add nuw nsw i64 %v21, 1
   store i64 %v29, ptr %.s14
   br label %.head12
@@ -57,12 +57,6 @@ entry:
   br label %.exit13
 .exit13:
   ret void
-}
-
-define internal range(i64 0, 32) i64 @"io.print_int#kept"(i64 range(i64 0, 32) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

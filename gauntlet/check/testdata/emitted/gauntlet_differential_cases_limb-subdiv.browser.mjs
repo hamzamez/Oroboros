@@ -9,7 +9,7 @@ export function genRun(v0) {
 		if ((v6 >= 3)) {
 			break;
 		}
-		v8[v6] = (((v7 % 16777216) + 0));
+		v8[v6] = (v7 & 16777215);
 		v7 = ((Math.trunc(v7 / 16777216) + 0));
 		continue;
 	}

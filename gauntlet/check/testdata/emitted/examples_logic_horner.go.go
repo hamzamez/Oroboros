@@ -5,9 +5,9 @@ package gauntlet
 import "fmt"
 import "math/big"
 
-func GenMain() int {
+func GenMain() {
 	fmt.Println("121")
-	return 121
+	return 
 }
 
 func GenValue(v0 []int8, v1 int) *big.Int {

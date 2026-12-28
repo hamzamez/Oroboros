@@ -7,7 +7,7 @@ import "strconv"
 
 var oroGentbl9e4f253df84fc472___uint16 = []uint16{503, 87, 512, 61, 908, 170, 897, 275}
 
-func GenMain() int {
+func GenMain() {
 	v1 := make([]uint16, 8)
 	var v4 int = 0
 	v5 := v1
@@ -122,7 +122,7 @@ func GenMain() int {
 		continue
 	}
 	fmt.Println((strconv.Itoa(v176)))
-	return v176
+	return 
 }
 
 func GenRank(v0 []uint16, v1 int) int {

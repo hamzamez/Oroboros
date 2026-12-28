@@ -28,7 +28,7 @@ export function genMain() {
 			if ((v29 === 0)) {
 				throw new Error("nothing can happen: every process waits for a message, and none is on its way");
 			}
-			v22.length = 0;
+			for (let $n = v22.length - 0; $n > 0; $n--) v22.pop();
 			v24 = 0;
 			const u1 = v22;
 			v22 = v23;
@@ -36,7 +36,7 @@ export function genMain() {
 			continue;
 		}
 		const v34 = (v22[v26]);
-		const v36 = (((v34 % 67108864) + 0));
+		const v36 = (v34 & 67108863);
 		const v38 = (v36 * 4 + 0);
 		const v39 = (v1[v38]);
 		if ((v39 === v34)) {
@@ -56,7 +56,7 @@ export function genMain() {
 					} else {
 						const v59 = (v48 - 1);
 						const v60 = (v4[v59]);
-						v4.length = v59;
+						for (let $n = v4.length - v59; $n > 0; $n--) v4.pop();
 						v50 = v60;
 					}
 					const v63 = (v50 * 4 + 0);
@@ -137,7 +137,7 @@ export function genMain() {
 				} else {
 					const v227 = (v216 - 1);
 					const v228 = (v4[v227]);
-					v4.length = v227;
+					for (let $n = v4.length - v227; $n > 0; $n--) v4.pop();
 					v218 = v228;
 				}
 				const v231 = (v218 * 4 + 0);

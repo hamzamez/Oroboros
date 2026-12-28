@@ -56,7 +56,7 @@ func oroGentext(s string) string {
 }
 
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	var n2 int = v1
@@ -68,49 +68,46 @@ func GenMain() int {
 	}
 	if (len(v2) < 2) {
 		fmt.Println("usage: count FILE")
-		return 0
-	}
-	v17, v18 := os.ReadFile(v2[1])
-	if (v18 == nil) {
-		if (len(v17) >= 16777216) {
-			fmt.Println("count: file is larger than this tool accepts")
-			return 0
-		}
-		var v37 int = 0
-		var v38 int = 0
-		var v39 int = 0
-		var v40 bool = false
-		var v36 int
-		for ; ; v37 = (v37 + 1) {
-			if (v37 >= len(v17)) {
-				fmt.Println((strconv.Itoa(v38)))
-				fmt.Println((strconv.Itoa(v39)))
-				v51 := len(v17)
-				fmt.Println((strconv.Itoa(v51)))
-				v36 = v51
-				break
-			}
-			v57 := int(v17[v37])
-			var v62 int
-			if (v57 == 10) {
-				v62 = (v38 + 1)
+	} else {
+		v16, v17 := os.ReadFile(v2[1])
+		if (v17 == nil) {
+			if (len(v16) >= 16777216) {
+				fmt.Println("count: file is larger than this tool accepts")
 			} else {
-				v62 = v38
+				var v34 int = 0
+				var v35 int = 0
+				var v36 int = 0
+				var v37 bool = false
+				for ; ; v34 = (v34 + 1) {
+					if (v34 >= len(v16)) {
+						fmt.Println((strconv.Itoa(v35)))
+						fmt.Println((strconv.Itoa(v36)))
+						fmt.Println((strconv.Itoa(len(v16))))
+						break
+					}
+					v54 := int(v16[v34])
+					var v59 int
+					if (v54 == 10) {
+						v59 = (v35 + 1)
+					} else {
+						v59 = v35
+					}
+					if ((v54 == 32) || ((v54 >= 9) && (v54 <= 13))) {
+						v35, v37 = v59, false
+						continue
+					}
+					if v37 {
+						v35 = v59
+						continue
+					}
+					v35, v36, v37 = v59, (v36 + 1), true
+					continue
+				}
 			}
-			if ((v57 == 32) || ((v57 >= 9) && (v57 <= 13))) {
-				v38, v40 = v62, false
-				continue
-			}
-			if v40 {
-				v38 = v62
-				continue
-			}
-			v38, v39, v40 = v62, (v39 + 1), true
-			continue
+		} else {
+			fmt.Println("count: cannot read that file")
 		}
-		return v36
 	}
-	fmt.Println("count: cannot read that file")
-	return 0
+	return 
 }
 

@@ -7,7 +7,7 @@ import "strconv"
 
 var oroGentblcef1671a06574f07___int8 = []int8{3, -2, 0, 5, -1, 7}
 
-func GenMain() int {
+func GenMain() {
 	fmt.Println("89")
 	var v5 int = 0
 	var v6 int = 0
@@ -63,6 +63,6 @@ func GenMain() int {
 	}
 	fmt.Println("7")
 	fmt.Println("2")
-	return 2
+	return 
 }
 

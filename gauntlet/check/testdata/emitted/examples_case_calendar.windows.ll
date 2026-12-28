@@ -17,8 +17,8 @@ declare void @llvm.trap()
 
 define void @gen_main() #0 {
 entry:
-  %v5 = call i64 @"io.print_int#kept"(i64 53)
-  %v6 = call i64 @"io.print_int#kept"(i64 11323)
+  %v5 = call i1 @"win/print.print_int#kept"(i64 53)
+  %v6 = call i1 @"win/print.print_int#kept"(i64 11323)
   %v12 = getelementptr i8, ptr @.str.0, i64 0
   %v14 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v12)
   %v16 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -26,12 +26,6 @@ entry:
   %v24 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v22)
   %v26 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   ret void
-}
-
-define internal range(i64 0, 11533) i64 @"io.print_int#kept"(i64 range(i64 0, 11533) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

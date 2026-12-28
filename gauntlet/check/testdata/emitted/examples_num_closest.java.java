@@ -4,56 +4,56 @@ public final class examples_num_closest.java {
     private static final int[] orotbl446ceaa8763b872b_int__ = new int[]{9, 30000000, -20, -33554432, 5, -700};
     private static final int[] orotblf04cb1f58d8a463_int__ = new int[]{3, -30000000, 17, 33554431, -4, 600};
 
-	public static long genMain() {
-		int v3 = 0;
-		long v4 = 9007199254740991L;
-		for (;; v3 = (v3 + 1)) {
-			final boolean v6 = (v3 < 6);
-			if (v6) {
-				final int v9 = (v3 + 1);
-				int v11 = v9;
-				long v12 = v4;
-				for (;; v11 = (v11 + 1)) {
-					final boolean v14 = (v11 < 6);
-					if (v14) {
-						final int[] v18 = orotblf04cb1f58d8a463_int__;
-						final int v19 = v18[v3];
-						final int[] v20 = orotbl446ceaa8763b872b_int__;
-						final int v21 = v20[v3];
-						final int[] v22 = orotblf04cb1f58d8a463_int__;
-						final int v23 = v22[v11];
-						final int[] v24 = orotbl446ceaa8763b872b_int__;
-						final int v25 = v24[v11];
-						final int v26 = (v19 - v23);
-						final int v27 = (v21 - v25);
+	public static void genMain() {
+		int v2 = 0;
+		long v3 = 9007199254740991L;
+		for (;; v2 = (v2 + 1)) {
+			final boolean v5 = (v2 < 6);
+			if (v5) {
+				final int v8 = (v2 + 1);
+				int v10 = v8;
+				long v11 = v3;
+				for (;; v10 = (v10 + 1)) {
+					final boolean v13 = (v10 < 6);
+					if (v13) {
+						final int[] v17 = orotblf04cb1f58d8a463_int__;
+						final int v18 = v17[v2];
+						final int[] v19 = orotbl446ceaa8763b872b_int__;
+						final int v20 = v19[v2];
+						final int[] v21 = orotblf04cb1f58d8a463_int__;
+						final int v22 = v21[v10];
+						final int[] v23 = orotbl446ceaa8763b872b_int__;
+						final int v24 = v23[v10];
+						final int v25 = (v18 - v22);
+						final int v26 = (v20 - v24);
+						final long v27 = (((long) v25) * v25);
 						final long v28 = (((long) v26) * v26);
-						final long v29 = (((long) v27) * v27);
-						final long v30 = (v28 + v29);
-						final boolean v31 = (v12 < v30);
-						long v32 = 0;
-						if (v31) {
-							v32 = v12;
+						final long v29 = (v27 + v28);
+						final boolean v30 = (v11 < v29);
+						long v31 = 0;
+						if (v30) {
+							v31 = v11;
 						} else {
-							v32 = v30;
+							v31 = v29;
 						}
-						v12 = v32;
+						v11 = v31;
 						continue;
 					}
 					break;
 				}
-				v4 = v12;
+				v3 = v11;
 				continue;
 			}
-			final String v41 = (Long.toString(v4));
-			final String v43 = (v41.concat("\n"));
-			final byte[] v44 = (v43.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v45 = (java.lang.System.out);
-			final int v46 = v44.length;
-			v45.write(v44, 0, v46);
-			v45.flush();
+			final String v40 = (Long.toString(v3));
+			final String v42 = (v40.concat("\n"));
+			final byte[] v43 = (v42.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v44 = (java.lang.System.out);
+			final int v45 = v43.length;
+			v44.write(v43, 0, v45);
+			v44.flush();
 			break;
 		}
-		return v4;
+		return;
 	}
 
 }

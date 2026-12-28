@@ -8,39 +8,39 @@ import "strconv"
 var oroGentbl446ceaa8763b872b___int32 = []int32{9, 30000000, -20, -33554432, 5, -700}
 var oroGentblf04cb1f58d8a463___int32 = []int32{3, -30000000, 17, 33554431, -4, 600}
 
-func GenMain() int {
-	var v3 int = 0
-	var v4 int = 9007199254740991
-	for ; ; v3 = (v3 + 1) {
-		if (v3 < 6) {
-			var v11 int = (v3 + 1)
-			var v12 int = v4
-			for ; ; v11 = (v11 + 1) {
-				if (v11 < 6) {
-					v18 := oroGentblf04cb1f58d8a463___int32
-					v20 := oroGentbl446ceaa8763b872b___int32
-					v22 := oroGentblf04cb1f58d8a463___int32
-					v24 := oroGentbl446ceaa8763b872b___int32
-					v26 := (int(v18[v3]) - int(v22[v11]))
-					v27 := (int(v20[v3]) - int(v24[v11]))
-					v30 := ((v26 * v26) + (v27 * v27))
-					var v32 int
-					if (v12 < v30) {
-						v32 = v12
+func GenMain() {
+	var v2 int = 0
+	var v3 int = 9007199254740991
+	for ; ; v2 = (v2 + 1) {
+		if (v2 < 6) {
+			var v10 int = (v2 + 1)
+			var v11 int = v3
+			for ; ; v10 = (v10 + 1) {
+				if (v10 < 6) {
+					v17 := oroGentblf04cb1f58d8a463___int32
+					v19 := oroGentbl446ceaa8763b872b___int32
+					v21 := oroGentblf04cb1f58d8a463___int32
+					v23 := oroGentbl446ceaa8763b872b___int32
+					v25 := (int(v17[v2]) - int(v21[v10]))
+					v26 := (int(v19[v2]) - int(v23[v10]))
+					v29 := ((v25 * v25) + (v26 * v26))
+					var v31 int
+					if (v11 < v29) {
+						v31 = v11
 					} else {
-						v32 = v30
+						v31 = v29
 					}
-					v12 = v32
+					v11 = v31
 					continue
 				}
 				break
 			}
-			v4 = v12
+			v3 = v11
 			continue
 		}
-		fmt.Println((strconv.Itoa(v4)))
+		fmt.Println((strconv.Itoa(v3)))
 		break
 	}
-	return v4
+	return 
 }
 

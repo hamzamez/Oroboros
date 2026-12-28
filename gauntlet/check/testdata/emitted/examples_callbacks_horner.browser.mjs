@@ -46,6 +46,6 @@ export function genMain() {
 	}
 	console.log("7");
 	console.log("2");
-	return 2;
+	return;
 }
 

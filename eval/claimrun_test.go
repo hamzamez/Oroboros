@@ -17,7 +17,10 @@ import (
 // WHAT IS PROVEN IS TRUE: every function is run on values of its sets, and every claim the prover proved is evaluated where the run
 // reaches it. The run is over ℤ, the claim's quantifiers by enumeration, and neither knows the prover.
 
-type rtab struct{ els []any }
+type rtab struct {
+	els []any
+	of  []*rtab // the tables of the answer it was made up in, of a function of the program's
+}
 
 type stuck struct{ why string }
 
@@ -68,6 +71,11 @@ func (r *runner) at(v any, i *big.Int) any {
 		r.stop(fmt.Sprintf("a table is %T", v))
 	}
 	if i.Sign() < 0 || !i.IsInt64() || i.Int64() >= int64(len(t.els)) {
+		for _, u := range t.of {
+			if i.Sign() >= 0 && i.IsInt64() && i.Int64() < int64(len(u.els)) {
+				r.stop("a table's columns made up apart")
+			}
+		}
 		panic(falseClaim{fmt.Sprintf("an index %v of a table of %d", i, len(t.els))})
 	}
 	return t.els[i.Int64()]
@@ -515,7 +523,37 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 		}
 		e[v] = x
 	}
+	if !known && !plantColumnsApart {
+		r.columns(s, e)
+	}
 }
+
+// A TABLE OF RECORDS IS ONE TABLE FOR EACH FIELD, of one length, and the model, which has the caller's text alone, does not know the tables of a function's answer that are one table's from two of the program's own. Made up apart,
+// one had an entry at a place where the next had none, which no run gives (ls on Windows, whose `files.list` is compiled once). So half the time they are made of one length; and an index inside one and past another says nothing
+// of the proof. What this cannot see is a proof that takes the length of one table of an answer for the length of another that is its own.
+func (r *runner) columns(s *ir.Stmt, e renv) {
+	var ts []*rtab
+	for _, v := range s.Res {
+		if t, ok := e[v].(*rtab); ok {
+			ts = append(ts, t)
+		}
+	}
+	if len(ts) < 2 {
+		return
+	}
+	least := len(ts[0].els)
+	for _, t := range ts {
+		least, t.of = min(least, len(t.els)), ts
+	}
+	if r.rnd.Intn(2) == 0 {
+		for _, t := range ts {
+			t.els = t.els[:least:least]
+		}
+	}
+}
+
+// plantColumnsApart makes them up apart, as before (TestTheTablesOfAnAnswerMayBeOne).
+var plantColumnsApart bool
 
 // any is a value of the same kind and shape, a bit of it as it was.
 func (r *runner) any(v any) any {
@@ -871,5 +909,54 @@ func TestAnAnswerIsOfItsConstructor(t *testing.T) {
 	defer func() { plantAnswerOfAnySet = false }()
 	if _, b := bad(); b == "" {
 		t.Error("plantAnswerOfAnySet: no claim is false of an answer of any set, so this test cannot see it")
+	}
+}
+
+// The columns of a table a function of the program answers are of one length: an index inside the first is no false claim where the model made the second shorter, and one past both is.
+func TestTheTablesOfAnAnswerMayBeOne(t *testing.T) {
+	const text = `(ir 1 (target go) (stage A) (ops)
+  (func main (params (%0 int)) (results int)
+    (region
+      (val (%1 (array (int 0 9))) (%2 (array (int 0 9))) (call gen-pairs %0))
+      (val (%3 int) (len %1))
+      (val (%4 int) (const LESS))
+      (val (%5 int) (sub exact %3 %4))
+      (val (%6 int) (const 0))
+      (val (%7 bool) (ge %5 %6))
+      (branch %7
+        (region
+          (val (%8 int) (index %2 %5))
+          (yield %8))
+        (region
+          (yield %6))))))
+`
+	tg, err := emit.LoadTarget("../targets/go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := func(less string) (ends int, bad string) {
+		p, err := ir.Read(strings.ReplaceAll(text, "LESS", less))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := rand.New(rand.NewSource(7))
+		for k := 0; k < 200 && bad == ""; k++ {
+			var end string
+			if _, end, bad = runOnce(tg, p.Funcs[0], r); end == "" && bad == "" {
+				ends++
+			}
+		}
+		return
+	}
+	if n, b := bad("1"); n < 100 || b != "" {
+		t.Errorf("the last entry: %d runs to the end, %q; want 100 or more, and none false", n, b)
+	}
+	if _, b := bad("0"); !strings.Contains(b, "an index") {
+		t.Errorf("the entry after the last: %q; want an index past its table", b)
+	}
+	plantColumnsApart = true
+	defer func() { plantColumnsApart = false }()
+	if _, b := bad("1"); !strings.Contains(b, "an index") {
+		t.Errorf("plantColumnsApart: %q; want an index past its table, or this test cannot see it", b)
 	}
 }

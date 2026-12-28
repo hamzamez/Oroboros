@@ -686,82 +686,73 @@ entry:
   ret i64 %v4
 }
 
-define i64 @gen_main() #0 {
+define void @gen_main() #0 {
 entry:
   %.s7 = alloca i64
   %.s8 = alloca i64
   %.s26 = alloca i1
   %.s27 = alloca i1
   %.s32 = alloca i64
-  %.s34 = alloca i64
   %.agg1 = call { i64, i64 } @"by_map#kept"(ptr @orotbl6438c6476a663ead_i8, i64 9)
   %v2 = extractvalue { i64, i64 } %.agg1, 0
   %v3 = extractvalue { i64, i64 } %.agg1, 1
-  %v4 = call i64 @"io.print_int#kept"(i64 %v2)
-  %v5 = call i64 @"io.print_int#kept"(i64 %v3)
+  %v4 = call i1 @"win/print.print_int#kept"(i64 %v2)
+  %v5 = call i1 @"win/print.print_int#kept"(i64 %v3)
   store i64 3, ptr %.s7
   store i64 0, ptr %.s8
   br label %.head5
 .head5:
-  %v9 = load i64, ptr %.s7
-  %v10 = load i64, ptr %.s8
-  %v12 = icmp samesign sle i64 %v9, 17
-  br i1 %v12, label %.then10, label %.else11
+  %v8 = load i64, ptr %.s7
+  %v9 = load i64, ptr %.s8
+  %v11 = icmp samesign sle i64 %v8, 17
+  br i1 %v11, label %.then10, label %.else11
 .then10:
-  %.agg12 = call { i64, i64 } @"by_map#kept"(ptr @orotbl6438c6476a663ead_i8, i64 %v9)
-  %v15 = extractvalue { i64, i64 } %.agg12, 0
-  %v16 = extractvalue { i64, i64 } %.agg12, 1
-  %.agg14 = call { i64, i64 } @"by_search~d807e21d09"(ptr @orotbl6438c6476a663ead_i8, i64 %v9)
-  %v18 = extractvalue { i64, i64 } %.agg14, 0
-  %v19 = extractvalue { i64, i64 } %.agg14, 1
-  %v21 = add nuw nsw i64 %v9, 1
-  %v22 = icmp eq i64 %v15, %v18
-  br i1 %v22, label %.then18, label %.else19
+  %.agg12 = call { i64, i64 } @"by_map#kept"(ptr @orotbl6438c6476a663ead_i8, i64 %v8)
+  %v14 = extractvalue { i64, i64 } %.agg12, 0
+  %v15 = extractvalue { i64, i64 } %.agg12, 1
+  %.agg14 = call { i64, i64 } @"by_search~d807e21d09"(ptr @orotbl6438c6476a663ead_i8, i64 %v8)
+  %v17 = extractvalue { i64, i64 } %.agg14, 0
+  %v18 = extractvalue { i64, i64 } %.agg14, 1
+  %v20 = add nuw nsw i64 %v8, 1
+  %v21 = icmp eq i64 %v14, %v17
+  br i1 %v21, label %.then18, label %.else19
 .then18:
-  %v26 = icmp eq i64 %v16, %v19
-  br i1 %v26, label %.then22, label %.else23
+  %v25 = icmp eq i64 %v15, %v18
+  br i1 %v25, label %.then22, label %.else23
 .then22:
-  %v31 = icmp samesign slt i64 %v10, 100
-  store i1 %v31, ptr %.s26
+  %v30 = icmp samesign slt i64 %v9, 100
+  store i1 %v30, ptr %.s26
   br label %.join24
 .else23:
   store i1 false, ptr %.s26
   br label %.join24
 .join24:
-  %v27 = load i1, ptr %.s26
-  store i1 %v27, ptr %.s27
+  %v26 = load i1, ptr %.s26
+  store i1 %v26, ptr %.s27
   br label %.join20
 .else19:
   store i1 false, ptr %.s27
   br label %.join20
 .join20:
-  %v23 = load i1, ptr %.s27
-  br i1 %v23, label %.then28, label %.else29
+  %v22 = load i1, ptr %.s27
+  br i1 %v22, label %.then28, label %.else29
 .then28:
-  %v46 = add nuw nsw i64 %v10, 1
-  store i64 %v46, ptr %.s32
+  %v45 = add nuw nsw i64 %v9, 1
+  store i64 %v45, ptr %.s32
   br label %.join30
 .else29:
-  store i64 %v10, ptr %.s32
+  store i64 %v9, ptr %.s32
   br label %.join30
 .join30:
-  %v39 = load i64, ptr %.s32
-  store i64 %v21, ptr %.s7
-  store i64 %v39, ptr %.s8
+  %v38 = load i64, ptr %.s32
+  store i64 %v20, ptr %.s7
+  store i64 %v38, ptr %.s8
   br label %.head5
 .else11:
-  %v48 = call i64 @"io.print_int#kept"(i64 %v10)
-  store i64 %v48, ptr %.s34
+  %v47 = call i1 @"win/print.print_int#kept"(i64 %v9)
   br label %.exit6
 .exit6:
-  %v8 = load i64, ptr %.s34
-  ret i64 %v8
-}
-
-define internal range(i64 -1, 16) i64 @"io.print_int#kept"(i64 range(i64 -1, 16) %v0) #0 {
-entry:
-  %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
-  ret i64 %v0
+  ret void
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

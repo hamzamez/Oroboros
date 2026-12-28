@@ -11,390 +11,192 @@ import "image/png"
 import "io"
 import "os"
 
+func GenHeader(v0 []byte) (int, int, int) {
+	if (len(v0) < 2) {
+		return 0, 0, 0
+	}
+	v10h, v11h := GenNumber(v0, 2)
+	v10 := int(v10h)
+	v11 := int(v11h)
+	v15h, v16h := GenNumber(v0, v11)
+	v15 := int(v15h)
+	v16 := int(v16h)
+	v20h, v21h := GenNumber(v0, v16)
+	v20 := int(v20h)
+	v21 := int(v21h)
+	if ((v10 < 1) || ((v15 < 1) || ((!(v20 == 255)) || (v21 >= len(v0))))) {
+		return 0, 0, 0
+	}
+	return v10, v15, (v21 + 1)
+}
+
 func GenMain() {
-	v2 := func(v3 io.Reader) (image.Image, error) {
-		v4, v5 := io.ReadAll(v3)
-		var v7 int
-		var v8 *image.RGBA
-		var v9 error
-		if (v5 == nil) {
-			var v15 int
-			var v16 int
-			var v17 int
-			if (len(v4) < 2) {
-				v15, v16, v17 = 0, 0, 0
+	v4 := func(v5 io.Reader) (image.Image, error) {
+		v6, v7 := io.ReadAll(v5)
+		var v9 int
+		var v10 *image.RGBA
+		var v11 error
+		if (v7 == nil) {
+			v14h, v15h, v16h := GenHeader(v6)
+			v14 := int(v14h)
+			v15 := int(v15h)
+			v16 := int(v16h)
+			if (v14 == 0) {
+				v23 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
+				v9, v10, v11 = 1, nil, v23
 			} else {
-				var v26 int = 2
-				var v27 bool = false
-				for ; ; v26 = (v26 + 1) {
-					if (v26 >= len(v4)) {
+				v30 := (image.NewRGBA((image.Rect(0, 0, v14, v15))))
+				var v33 int = 0
+				var v34 int = v16
+				for ; ; v33, v34 = (v33 + 1), (v34 + 3) {
+					if ((v33 >= (v14 * v15)) || ((len(v6) - v34) < 3)) {
 						break
 					}
-					if v27 {
-						v27 = (!(int(v4[v26]) == 10))
-						continue
-					}
-					if (int(v4[v26]) == 35) {
-						v27 = true
-						continue
-					}
-					v52 := int(v4[v26])
-					if ((v52 == 32) || ((9 <= v52) && (v52 <= 13))) {
-						v27 = false
-						continue
-					}
-					break
-				}
-				var v74 int = v26
-				var v75 int = 0
-				var v72 int
-				for ; ; v74 = (v74 + 1) {
-					if ((v74 >= len(v4)) || ((int(v4[v74]) < 48) || (int(v4[v74]) > 57))) {
-						var v95 int
-						if (v74 == v26) {
-							v95 = -1
-						} else {
-							v95 = v75
-						}
-						v72 = v95
-						break
-					}
-					if ((((v75 * 10) + int(v4[v74])) - 48) > 65536) {
-						v72 = -1
-						break
-					}
-					v75 = (((v75 * 10) + int(v4[v74])) - 48)
+					v30.SetRGBA((v33 % v14), (v33 / v14), ((color.RGBA{R: uint8(int(v6[v34])), G: uint8(int(v6[(v34 + 1)])), B: uint8(int(v6[(v34 + 2)])), A: uint8(255)})))
 					continue
 				}
-				var v124 int = v74
-				var v125 bool = false
-				for ; ; v124 = (v124 + 1) {
-					if (v124 >= len(v4)) {
-						break
-					}
-					if v125 {
-						v125 = (!(int(v4[v124]) == 10))
-						continue
-					}
-					if (int(v4[v124]) == 35) {
-						v125 = true
-						continue
-					}
-					v150 := int(v4[v124])
-					if ((v150 == 32) || ((9 <= v150) && (v150 <= 13))) {
-						v125 = false
-						continue
-					}
-					break
-				}
-				var v172 int = v124
-				var v173 int = 0
-				var v170 int
-				for ; ; v172 = (v172 + 1) {
-					if ((v172 >= len(v4)) || ((int(v4[v172]) < 48) || (int(v4[v172]) > 57))) {
-						var v193 int
-						if (v172 == v124) {
-							v193 = -1
-						} else {
-							v193 = v173
-						}
-						v170 = v193
-						break
-					}
-					if ((((v173 * 10) + int(v4[v172])) - 48) > 65536) {
-						v170 = -1
-						break
-					}
-					v173 = (((v173 * 10) + int(v4[v172])) - 48)
-					continue
-				}
-				var v222 int = v172
-				var v223 bool = false
-				for ; ; v222 = (v222 + 1) {
-					if (v222 >= len(v4)) {
-						break
-					}
-					if v223 {
-						v223 = (!(int(v4[v222]) == 10))
-						continue
-					}
-					if (int(v4[v222]) == 35) {
-						v223 = true
-						continue
-					}
-					v248 := int(v4[v222])
-					if ((v248 == 32) || ((9 <= v248) && (v248 <= 13))) {
-						v223 = false
-						continue
-					}
-					break
-				}
-				var v270 int = v222
-				var v271 int = 0
-				var v268 int
-				for ; ; v270 = (v270 + 1) {
-					if ((v270 >= len(v4)) || ((int(v4[v270]) < 48) || (int(v4[v270]) > 57))) {
-						var v291 int
-						if (v270 == v222) {
-							v291 = -1
-						} else {
-							v291 = v271
-						}
-						v268 = v291
-						break
-					}
-					if ((((v271 * 10) + int(v4[v270])) - 48) > 65536) {
-						v268 = -1
-						break
-					}
-					v271 = (((v271 * 10) + int(v4[v270])) - 48)
-					continue
-				}
-				if ((v72 < 1) || ((v170 < 1) || ((!(v268 == 255)) || (v270 >= len(v4))))) {
-					v15, v16, v17 = 0, 0, 0
+				if (v33 < (v14 * v15)) {
+					v69 := (io.ErrUnexpectedEOF)
+					v9, v10, v11 = 1, nil, v69
 				} else {
-					v15, v16, v17 = v72, v170, (v270 + 1)
-				}
-			}
-			if (v15 == 0) {
-				v357 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
-				v7, v8, v9 = 1, nil, v357
-			} else {
-				v364 := (image.NewRGBA((image.Rect(0, 0, v15, v16))))
-				var v367 int = 0
-				var v368 int = v17
-				for ; ; v367, v368 = (v367 + 1), (v368 + 3) {
-					if ((v367 >= (v15 * v16)) || ((len(v4) - v368) < 3)) {
-						break
-					}
-					v364.SetRGBA((v367 % v15), (v367 / v15), ((color.RGBA{R: uint8(int(v4[v368])), G: uint8(int(v4[(v368 + 1)])), B: uint8(int(v4[(v368 + 2)])), A: uint8(255)})))
-					continue
-				}
-				if (v367 < (v15 * v16)) {
-					v403 := (io.ErrUnexpectedEOF)
-					v7, v8, v9 = 1, nil, v403
-				} else {
-					v7, v8, v9 = 0, v364, nil
+					v9, v10, v11 = 0, v30, nil
 				}
 			}
 		} else {
-			v7, v8, v9 = 1, nil, v5
+			v9, v10, v11 = 1, nil, v7
 		}
-		if (v7 == 0) {
-			return v8, nil
+		if (v9 == 0) {
+			return v10, nil
 		}
-		v419 := (*new(image.Image))
-		return v419, v9
+		v85 := (*new(image.Image))
+		return v85, v11
 	}
-	v420 := func(v421 io.Reader) (image.Config, error) {
-		v422, v423 := io.ReadAll(v421)
-		var v425 int
-		var v426 image.Config
-		var v427 error
-		if (v423 == nil) {
-			var v433 int
-			var v434 int
-			if (len(v422) < 2) {
-				v433, v434 = 0, 0
+	v86 := func(v87 io.Reader) (image.Config, error) {
+		v88, v89 := io.ReadAll(v87)
+		var v91 int
+		var v92 image.Config
+		var v93 error
+		if (v89 == nil) {
+			v96h, v97h, _ := GenHeader(v88)
+			v96 := int(v96h)
+			v97 := int(v97h)
+			if (v96 == 0) {
+				v105 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
+				v91, v92, v93 = 1, *new(image.Config), v105
 			} else {
-				var v443 int = 2
-				var v444 bool = false
-				for ; ; v443 = (v443 + 1) {
-					if (v443 >= len(v422)) {
-						break
-					}
-					if v444 {
-						v444 = (!(int(v422[v443]) == 10))
-						continue
-					}
-					if (int(v422[v443]) == 35) {
-						v444 = true
-						continue
-					}
-					v469 := int(v422[v443])
-					if ((v469 == 32) || ((9 <= v469) && (v469 <= 13))) {
-						v444 = false
-						continue
-					}
-					break
-				}
-				var v491 int = v443
-				var v492 int = 0
-				var v489 int
-				for ; ; v491 = (v491 + 1) {
-					if ((v491 >= len(v422)) || ((int(v422[v491]) < 48) || (int(v422[v491]) > 57))) {
-						var v512 int
-						if (v491 == v443) {
-							v512 = -1
-						} else {
-							v512 = v492
-						}
-						v489 = v512
-						break
-					}
-					if ((((v492 * 10) + int(v422[v491])) - 48) > 65536) {
-						v489 = -1
-						break
-					}
-					v492 = (((v492 * 10) + int(v422[v491])) - 48)
-					continue
-				}
-				var v541 int = v491
-				var v542 bool = false
-				for ; ; v541 = (v541 + 1) {
-					if (v541 >= len(v422)) {
-						break
-					}
-					if v542 {
-						v542 = (!(int(v422[v541]) == 10))
-						continue
-					}
-					if (int(v422[v541]) == 35) {
-						v542 = true
-						continue
-					}
-					v567 := int(v422[v541])
-					if ((v567 == 32) || ((9 <= v567) && (v567 <= 13))) {
-						v542 = false
-						continue
-					}
-					break
-				}
-				var v589 int = v541
-				var v590 int = 0
-				var v587 int
-				for ; ; v589 = (v589 + 1) {
-					if ((v589 >= len(v422)) || ((int(v422[v589]) < 48) || (int(v422[v589]) > 57))) {
-						var v610 int
-						if (v589 == v541) {
-							v610 = -1
-						} else {
-							v610 = v590
-						}
-						v587 = v610
-						break
-					}
-					if ((((v590 * 10) + int(v422[v589])) - 48) > 65536) {
-						v587 = -1
-						break
-					}
-					v590 = (((v590 * 10) + int(v422[v589])) - 48)
-					continue
-				}
-				var v639 int = v589
-				var v640 bool = false
-				for ; ; v639 = (v639 + 1) {
-					if (v639 >= len(v422)) {
-						break
-					}
-					if v640 {
-						v640 = (!(int(v422[v639]) == 10))
-						continue
-					}
-					if (int(v422[v639]) == 35) {
-						v640 = true
-						continue
-					}
-					v665 := int(v422[v639])
-					if ((v665 == 32) || ((9 <= v665) && (v665 <= 13))) {
-						v640 = false
-						continue
-					}
-					break
-				}
-				var v687 int = v639
-				var v688 int = 0
-				var v685 int
-				for ; ; v687 = (v687 + 1) {
-					if ((v687 >= len(v422)) || ((int(v422[v687]) < 48) || (int(v422[v687]) > 57))) {
-						var v708 int
-						if (v687 == v639) {
-							v708 = -1
-						} else {
-							v708 = v688
-						}
-						v685 = v708
-						break
-					}
-					if ((((v688 * 10) + int(v422[v687])) - 48) > 65536) {
-						v685 = -1
-						break
-					}
-					v688 = (((v688 * 10) + int(v422[v687])) - 48)
-					continue
-				}
-				if ((v489 < 1) || ((v587 < 1) || ((!(v685 == 255)) || (v687 >= len(v422))))) {
-					v433, v434 = 0, 0
-				} else {
-					v433, v434 = v489, v587
-				}
-			}
-			if (v433 == 0) {
-				v773 := (errors.New("ppm: not a P6 of 1 to 65536 pixels by 1 to 65536, and 255 its greatest value"))
-				v425, v426, v427 = 1, *new(image.Config), v773
-			} else {
-				v777 := (color.RGBAModel)
-				v425, v426, v427 = 0, (image.Config{ColorModel: v777, Width: v433, Height: v434}), nil
+				v109 := (color.RGBAModel)
+				v91, v92, v93 = 0, (image.Config{ColorModel: v109, Width: v96, Height: v97}), nil
 			}
 		} else {
-			v425, v426, v427 = 1, *new(image.Config), v423
+			v91, v92, v93 = 1, *new(image.Config), v89
 		}
-		if (v425 == 0) {
-			return v426, nil
+		if (v91 == 0) {
+			return v92, nil
 		}
-		v790 := (*new(image.Config))
-		return v790, v427
+		v122 := (*new(image.Config))
+		return v122, v93
 	}
-	image.RegisterFormat("ppm", "P6", v2, v420)
-	v792 := (os.Args)
-	v793 := len(v792)
-	v795 := (v793 == 2)
-	var v796 int
-	if v795 {
-		v799 := v792[1]
-		v800, v801 := os.ReadFile(v799)
-		var v803 int
-		if (v801 == nil) {
-			v806 := (bytes.NewReader(v800))
-			v807, v808, v809 := image.Decode(v806)
-			v810 := (v807 == nil)
-			var v812 int
-			if (v809 == nil) {
-				var v815 int
-				if v810 {
-					v815 = 2
+	image.RegisterFormat("ppm", "P6", v4, v86)
+	v124 := (os.Args)
+	v125 := len(v124)
+	v127 := (v125 == 2)
+	var v128 int
+	if v127 {
+		v131 := v124[1]
+		v132, v133 := os.ReadFile(v131)
+		var v135 int
+		if (v133 == nil) {
+			v138 := (bytes.NewReader(v132))
+			v139, v140, v141 := image.Decode(v138)
+			v142 := (v139 == nil)
+			var v144 int
+			if (v141 == nil) {
+				var v147 int
+				if v142 {
+					v147 = 2
 				} else {
-					v819 := (os.Stdout)
-					v820 := (png.Encode(v819, v807))
-					var v822 int
-					if (v820 == nil) {
-						v822 = 0
+					v151 := (os.Stdout)
+					v152 := (png.Encode(v151, v139))
+					var v154 int
+					if (v152 == nil) {
+						v154 = 0
 					} else {
-						v828 := (os.Stderr)
-						fmt.Fprintln(v828, "topng:", v820)
-						v822 = 1
+						v160 := (os.Stderr)
+						fmt.Fprintln(v160, "topng:", v152)
+						v154 = 1
 					}
-					v815 = v822
+					v147 = v154
 				}
-				v812 = v815
+				v144 = v147
 			} else {
-				v836 := (os.Stderr)
-				v838 := v792[1]
-				fmt.Fprintln(v836, "topng:", v838, v808, v809)
-				v812 = 2
+				v168 := (os.Stderr)
+				v170 := v124[1]
+				fmt.Fprintln(v168, "topng:", v170, v140, v141)
+				v144 = 2
 			}
-			v803 = v812
+			v135 = v144
 		} else {
-			v846 := (os.Stderr)
-			fmt.Fprintln(v846, "topng:", v801)
-			v803 = 2
+			v178 := (os.Stderr)
+			fmt.Fprintln(v178, "topng:", v133)
+			v135 = 2
 		}
-		v796 = v803
+		v128 = v135
 	} else {
-		v853 := (os.Stderr)
-		fmt.Fprintln(v853, "usage: topng FILE > OUT.png")
-		v796 = 2
+		v185 := (os.Stderr)
+		fmt.Fprintln(v185, "usage: topng FILE > OUT.png")
+		v128 = 2
 	}
-	os.Exit(v796)
+	os.Exit(v128)
+}
+
+func GenNumber(v0 []byte, v1 int) (int, int) {
+	v7 := int(GenPast(v0, v1))
+	var v14 int = v7
+	var v15 int = 0
+	var v12 int
+	for ; ; v14 = (v14 + 1) {
+		if ((v14 >= len(v0)) || ((int(v0[v14]) < 48) || (int(v0[v14]) > 57))) {
+			var v35 int
+			if (v14 == v7) {
+				v35 = -1
+			} else {
+				v35 = v15
+			}
+			v12 = v35
+			break
+		}
+		if ((((v15 * 10) + int(v0[v14])) - 48) > 65536) {
+			v12 = -1
+			break
+		}
+		v15 = (((v15 * 10) + int(v0[v14])) - 48)
+		continue
+	}
+	return v12, v14
+}
+
+func GenPast(v0 []byte, v1 int) int {
+	var v9 int = v1
+	var v10 bool = false
+	for ; ; v9 = (v9 + 1) {
+		if (v9 >= len(v0)) {
+			break
+		}
+		if v10 {
+			v10 = (!(int(v0[v9]) == 10))
+			continue
+		}
+		if (int(v0[v9]) == 35) {
+			v10 = true
+			continue
+		}
+		v35 := int(v0[v9])
+		if ((v35 == 32) || ((9 <= v35) && (v35 <= 13))) {
+			v10 = false
+			continue
+		}
+		break
+	}
+	return v9
 }
 

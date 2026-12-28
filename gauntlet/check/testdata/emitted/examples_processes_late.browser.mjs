@@ -90,7 +90,7 @@ export async function genMain() {
 							const v99 = (v14[(v96 * 3 + 0)]);
 							const v104 = (v14[((v96 * 3 + 0) + 1)]);
 							const v109 = (v14[((v96 * 3 + 0) + 2)]);
-							v14.length = (v96 * 3 + 0);
+							for (let $n = v14.length - (v96 * 3 + 0); $n > 0; $n--) v14.pop();
 							if ((v96 === 0)) {
 							} else {
 								let v115 = 0;
@@ -148,8 +148,8 @@ export async function genMain() {
 				if ((v211 === 0)) {
 					throw new Error("nothing can happen: every process waits for a message, and none is on its way");
 				}
-				v37.length = 0;
-				v39.length = 0;
+				for (let $n = v37.length - 0; $n > 0; $n--) v37.pop();
+				for (let $n = v39.length - 0; $n > 0; $n--) v39.pop();
 				v41 = 0;
 				const u1 = v37;
 				v37 = v38;
@@ -160,7 +160,7 @@ export async function genMain() {
 				continue;
 			}
 			const v217 = (v37[v47]);
-			const v219 = (((v217 % 67108864) + 0));
+			const v219 = (v217 & 67108863);
 			const v221 = (v219 * 5 + 0);
 			const v222 = (v1[v221]);
 			if ((v222 === v217)) {
@@ -182,7 +182,7 @@ export async function genMain() {
 						} else {
 							const v247 = (v234 - 1);
 							const v248 = (v8[v247]);
-							v8.length = v247;
+							for (let $n = v8.length - v247; $n > 0; $n--) v8.pop();
 							v236 = v248;
 						}
 						const v251 = (v236 * 5 + 0);
@@ -210,7 +210,7 @@ export async function genMain() {
 						} else {
 							const v286 = (v273 - 1);
 							const v287 = (v8[v286]);
-							v8.length = v286;
+							for (let $n = v8.length - v286; $n > 0; $n--) v8.pop();
 							v275 = v287;
 						}
 						const v290 = (v275 * 5 + 0);
@@ -238,7 +238,7 @@ export async function genMain() {
 						} else {
 							const v325 = (v312 - 1);
 							const v326 = (v8[v325]);
-							v8.length = v325;
+							for (let $n = v8.length - v325; $n > 0; $n--) v8.pop();
 							v314 = v326;
 						}
 						const v329 = (v314 * 5 + 0);
@@ -284,7 +284,7 @@ export async function genMain() {
 					} else {
 						const v397 = (v384 - 1);
 						const v398 = (v8[v397]);
-						v8.length = v397;
+						for (let $n = v8.length - v397; $n > 0; $n--) v8.pop();
 						v386 = v398;
 					}
 					const v401 = (v386 * 5 + 0);
@@ -587,7 +587,7 @@ export async function genMain() {
 		if ((v44 >= 3)) {
 			return;
 		}
-		const v895 = ((((v42 % 67108864) + 0)) * 5 + 0);
+		const v895 = ((v42 & 67108863) * 5 + 0);
 		v1[(v895 + 2)] = v44;
 		v1[(v895 + 1)] = 3;
 		v41 = (v41 + 1);

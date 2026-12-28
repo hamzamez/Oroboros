@@ -4,31 +4,31 @@ const orotbl446ceaa8763b872b_Int32Array = Int32Array.of(9, 30000000, -20, -33554
 const orotblf04cb1f58d8a463_Int32Array = Int32Array.of(3, -30000000, 17, 33554431, -4, 600);
 
 export function genMain() {
-	let v3 = 0;
-	let v4 = 9007199254740991;
-	for (;; v3 = (v3 + 1)) {
-		if ((v3 < 6)) {
-			let v11 = (v3 + 1);
-			let v12 = v4;
-			for (;; v11 = (v11 + 1)) {
-				if ((v11 < 6)) {
-					const v18 = orotblf04cb1f58d8a463_Int32Array;
-					const v20 = orotbl446ceaa8763b872b_Int32Array;
-					const v22 = orotblf04cb1f58d8a463_Int32Array;
-					const v24 = orotbl446ceaa8763b872b_Int32Array;
-					const v26 = (v18[v3] - v22[v11]);
-					const v27 = (v20[v3] - v24[v11]);
-					const v30 = ((v26 * v26 + 0) + (v27 * v27 + 0));
-					v12 = ((v12 < v30) ? v12 : v30);
+	let v2 = 0;
+	let v3 = 9007199254740991;
+	for (;; v2 = (v2 + 1)) {
+		if ((v2 < 6)) {
+			let v10 = (v2 + 1);
+			let v11 = v3;
+			for (;; v10 = (v10 + 1)) {
+				if ((v10 < 6)) {
+					const v17 = orotblf04cb1f58d8a463_Int32Array;
+					const v19 = orotbl446ceaa8763b872b_Int32Array;
+					const v21 = orotblf04cb1f58d8a463_Int32Array;
+					const v23 = orotbl446ceaa8763b872b_Int32Array;
+					const v25 = (v17[v2] - v21[v10]);
+					const v26 = (v19[v2] - v23[v10]);
+					const v29 = ((v25 * v25 + 0) + (v26 * v26 + 0));
+					v11 = ((v11 < v29) ? v11 : v29);
 					continue;
 				}
 				break;
 			}
-			v4 = v12;
+			v3 = v11;
 			continue;
 		}
-		console.log((String(v4)));
-		return v4;
+		console.log((String(v3)));
+		return;
 	}
 }
 

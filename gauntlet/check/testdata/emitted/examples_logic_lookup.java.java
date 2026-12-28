@@ -3,7 +3,7 @@
 public final class examples_logic_lookup.java {
     private static final short[] orotbl9e4f253df84fc472_short__ = new short[]{503, 87, 512, 61, 908, 170, 897, 275};
 
-	public static long genMain() {
+	public static void genMain() {
 		final short[] v1 = new short[8];
 		int v4 = 0;
 		short[] v5 = v1;
@@ -189,7 +189,7 @@ public final class examples_logic_lookup.java {
 		final int v216 = v214.length;
 		v215.write(v214, 0, v216);
 		v215.flush();
-		return v182;
+		return;
 	}
 
 	public static long genRank(short[] v0, int v1) {

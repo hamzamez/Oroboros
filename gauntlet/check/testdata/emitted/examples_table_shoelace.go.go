@@ -4,10 +4,10 @@ package gauntlet
 
 import "fmt"
 
-func GenMain() int {
+func GenMain() {
 	fmt.Println("12")
 	fmt.Println("50")
 	fmt.Println("-50")
-	return -50
+	return 
 }
 

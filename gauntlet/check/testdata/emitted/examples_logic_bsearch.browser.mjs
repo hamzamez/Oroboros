@@ -5,6 +5,6 @@ export function genMain() {
 	console.log("0");
 	console.log("5");
 	console.log("-1");
-	return -1;
+	return;
 }
 

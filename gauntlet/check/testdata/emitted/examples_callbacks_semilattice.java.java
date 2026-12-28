@@ -3,92 +3,90 @@
 public final class examples_callbacks_semilattice.java {
     private static final long[] orotbl911ffed8f0b744f2_long__ = new long[]{3, 1, 4, 1, 5, 9, 2, 6};
 
-	public static long genMain() {
+	public static void genMain() {
+		long v2 = 0;
 		long v3 = 0;
-		long v4 = 0;
-		int v2 = 0;
-		for (;; v3 = (v3 + 1)) {
-			final boolean v6 = (v3 < 100);
-			if (v6) {
-				final long v9 = (v3 / 10);
-				final long v11 = (v3 % 10);
-				final long[] v12 = orotbl911ffed8f0b744f2_long__;
-				final long v9f13 = v9;
-				final long v11f13 = v11;
-				final boolean v23 = (java.util.Arrays.stream(v12).allMatch((v14) -> {
-					final boolean v15 = (v14 > v9f13);
-					final boolean v16 = (v15 && (v14 < v11f13));
-					return v16;
+		for (;; v2 = (v2 + 1)) {
+			final boolean v5 = (v2 < 100);
+			if (v5) {
+				final long v8 = (v2 / 10);
+				final long v10 = (v2 % 10);
+				final long[] v11 = orotbl911ffed8f0b744f2_long__;
+				final long v8f12 = v8;
+				final long v10f12 = v10;
+				final boolean v22 = (java.util.Arrays.stream(v11).allMatch((v13) -> {
+					final boolean v14 = (v13 > v8f12);
+					final boolean v15 = (v14 && (v13 < v10f12));
+					return v15;
 				}));
-				final long[] v24 = orotbl911ffed8f0b744f2_long__;
-				final long v9f25 = v9;
-				final boolean v28 = (java.util.Arrays.stream(v24).allMatch((v26) -> {
-					final boolean v27 = (v26 > v9f25);
-					return v27;
+				final long[] v23 = orotbl911ffed8f0b744f2_long__;
+				final long v8f24 = v8;
+				final boolean v27 = (java.util.Arrays.stream(v23).allMatch((v25) -> {
+					final boolean v26 = (v25 > v8f24);
+					return v26;
 				}));
-				boolean v29 = false;
-				if (v28) {
-					final long[] v30 = orotbl911ffed8f0b744f2_long__;
-					final long v11f31 = v11;
-					final boolean v34 = (java.util.Arrays.stream(v30).allMatch((v32) -> {
-						final boolean v33 = (v32 < v11f31);
-						return v33;
+				boolean v28 = false;
+				if (v27) {
+					final long[] v29 = orotbl911ffed8f0b744f2_long__;
+					final long v10f30 = v10;
+					final boolean v33 = (java.util.Arrays.stream(v29).allMatch((v31) -> {
+						final boolean v32 = (v31 < v10f30);
+						return v32;
 					}));
-					v29 = v34;
+					v28 = v33;
 				} else {
-					v29 = false;
+					v28 = false;
 				}
-				final long[] v36 = orotbl911ffed8f0b744f2_long__;
-				final long v9f37 = v9;
-				final long v11f37 = v11;
-				final boolean v47 = (java.util.Arrays.stream(v36).anyMatch((v38) -> {
-					final boolean v39 = (v38 > v9f37);
-					final boolean v40 = (v39 || (v38 < v11f37));
-					return v40;
+				final long[] v35 = orotbl911ffed8f0b744f2_long__;
+				final long v8f36 = v8;
+				final long v10f36 = v10;
+				final boolean v46 = (java.util.Arrays.stream(v35).anyMatch((v37) -> {
+					final boolean v38 = (v37 > v8f36);
+					final boolean v39 = (v38 || (v37 < v10f36));
+					return v39;
 				}));
-				final long[] v48 = orotbl911ffed8f0b744f2_long__;
-				final long v9f49 = v9;
-				final boolean v52 = (java.util.Arrays.stream(v48).anyMatch((v50) -> {
-					final boolean v51 = (v50 > v9f49);
-					return v51;
+				final long[] v47 = orotbl911ffed8f0b744f2_long__;
+				final long v8f48 = v8;
+				final boolean v51 = (java.util.Arrays.stream(v47).anyMatch((v49) -> {
+					final boolean v50 = (v49 > v8f48);
+					return v50;
 				}));
-				boolean v53 = false;
-				if (v52) {
-					v53 = true;
+				boolean v52 = false;
+				if (v51) {
+					v52 = true;
 				} else {
-					final long[] v55 = orotbl911ffed8f0b744f2_long__;
-					final long v11f56 = v11;
-					final boolean v59 = (java.util.Arrays.stream(v55).anyMatch((v57) -> {
-						final boolean v58 = (v57 < v11f56);
-						return v58;
+					final long[] v54 = orotbl911ffed8f0b744f2_long__;
+					final long v10f55 = v10;
+					final boolean v58 = (java.util.Arrays.stream(v54).anyMatch((v56) -> {
+						final boolean v57 = (v56 < v10f55);
+						return v57;
 					}));
-					v53 = v59;
+					v52 = v58;
 				}
-				final boolean v60 = (v23 && v29);
-				final boolean v62 = (v60 || ((!v23) && (!v29)));
-				final boolean v72 = (v62 && ((v47 && v53) || ((!v47) && (!v53))));
-				final boolean v88 = (v72 && (v4 < 1000));
-				long v93 = 0;
-				if (v88) {
-					final long v96 = (v4 + 1);
-					v93 = v96;
+				final boolean v59 = (v22 && v28);
+				final boolean v61 = (v59 || ((!v22) && (!v28)));
+				final boolean v71 = (v61 && ((v46 && v52) || ((!v46) && (!v52))));
+				final boolean v87 = (v71 && (v3 < 1000));
+				long v92 = 0;
+				if (v87) {
+					final long v95 = (v3 + 1);
+					v92 = v95;
 				} else {
-					v93 = v4;
+					v92 = v3;
 				}
-				v4 = v93;
+				v3 = v92;
 				continue;
 			}
-			final String v98 = (Long.toString(v4));
-			final String v100 = (v98.concat("\n"));
-			final byte[] v101 = (v100.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v102 = (java.lang.System.out);
-			final int v103 = v101.length;
-			v102.write(v101, 0, v103);
-			v102.flush();
-			v2 = (int) (v4);
+			final String v97 = (Long.toString(v3));
+			final String v99 = (v97.concat("\n"));
+			final byte[] v100 = (v99.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v101 = (java.lang.System.out);
+			final int v102 = v100.length;
+			v101.write(v100, 0, v102);
+			v101.flush();
 			break;
 		}
-		return v2;
+		return;
 	}
 
 }

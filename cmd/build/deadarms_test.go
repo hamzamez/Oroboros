@@ -138,13 +138,52 @@ export fn main() () { run(2) }
 			t.Errorf("%s: %q, %v", target, got, err)
 		}
 	}
+	// a quotient of what two words hold: n past 2^53 is no round where m is −2^90
+	const quotient = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if n <= 2^53 { n } else { v2 = (1 - n) - (m - 2); if v2 >= 2^62 { m / (0 - 5) } else { v2 } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^62; k == 1 -> 1; else -> 2^100 }; m = case { k == 0 -> 2^63 - 1; k == 1 -> 0 - 2^90; else -> 7 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	if got, err := runOn(t, quotient, "windows"); err != nil || strings.Join(strings.Fields(got), " ") != "-13835058055282163708 1 -1267650600228229401496703205380" {
+		t.Errorf("the quotient: %q, %v", got, err)
+	}
 	if !planted.Due(t) {
 		return
 	}
 	ir.PlantRungForgets = true
 	_, err := runOn(t, src, "go")
+	_, err2 := runOn(t, quotient, "windows")
 	ir.PlantRungForgets = false
+	for _, err := range []error{err, err2} {
+		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+			t.Errorf("with the proof forgotten it should be refused, got %v", err)
+		}
+	}
+}
+
+// A DEAD OPERATION THAT READS WHAT IS PAST THE WORD IS 0 (ir/decidedguards.go; pastrung-2026-12-28 §2): n is no 9 where the last arm would run, and (n + 1)·n was left there as 0·n, which gives a word and reads an n held exactly. After the rung the test
+// is the host's, nothing says the arm is dead, and the product is any number. Three of four such programs were drawn by TestRandomGuards, one on each target.
+func TestADeadOperationThatReadsPastTheWord(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int(if n >= 5 && n < 2^100 { m } else { if n == 9 { 10 * ((n + 1) * n) } else { n } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 3 -> (); else -> { n = case { k == 0 -> 9; k == 1 -> 2^100; k == 2 -> 0 - 2^70; else -> 6 }; f(mk(q, n), mk(q, k)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "0 1267650600228229401496703205376 -1180591620717411303424 3" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantDeadReadsPast = true
+	_, err := runOn(t, src, "browser")
+	ir.PlantDeadReadsPast = false
 	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
-		t.Errorf("with the proof forgotten it should be refused, got %v", err)
+		t.Errorf("with the operation kept it should be refused, got %v", err)
 	}
 }

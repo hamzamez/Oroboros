@@ -1376,6 +1376,8 @@ func (g *bigs) carried(s *Stmt) {
 		box = mulIV(of(0), of(1))
 	case ONeg:
 		box = negIV(of(0))
+	case ODiv: // of a value two words hold, which the rung leaves to them
+		box = divIV(of(0), of(1))
 	default:
 		return
 	}
@@ -1384,7 +1386,10 @@ func (g *bigs) carried(s *Stmt) {
 	}
 }
 
-func (g *bigs) put(s Stmt) { g.stmts = append(g.stmts, s) }
+func (g *bigs) put(s Stmt) {
+	g.carried(&s)
+	g.stmts = append(g.stmts, s)
+}
 
 func (g *bigs) into(v V, r int, where string) V {
 	if r == upper {

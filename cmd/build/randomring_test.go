@@ -68,16 +68,21 @@ func cancels(r *rand.Rand) rterm {
 	return ringOp("-", ringOp("+", leaf, t), u)
 }
 
-// ringProgram is one program of n such functions, each at each point, and the answers.
-func ringProgram(seed int64, n int) (string, []string) {
+// ringTerms is the first n terms of a seed.
+func ringTerms(seed int64, n int) (ts []rterm) {
 	r := rand.New(rand.NewSource(seed))
+	for range n {
+		ts = append(ts, cancels(r))
+	}
+	return ts
+}
+
+// ringProgram is one program of the terms, a function each, each at each point, and the answers.
+func ringProgram(ts []rterm) (string, []string) {
 	points := [][3]int64{{0, 1, 0}, {1<<63 - 1, 1<<40 - 1, -(1 << 62)}, {1<<63 - 1, 1, 1 << 62}, {12345678901234567, 1 << 39, -7}, {1 << 62, 1<<40 - 1, 1 << 62}}
 	var b strings.Builder
 	b.WriteString("use io\n")
-	var ts []rterm
-	for k := 0; k < n; k++ {
-		t := cancels(r)
-		ts = append(ts, t)
+	for k, t := range ts {
 		fmt.Fprintf(&b, "fn f%d(a ∈ 0..2^63-1, b ∈ 1..2^40, c ∈ -2^62..2^62) (Int) { %s }\n", k, t.text)
 	}
 	b.WriteString("export fn main() () {\n    loop q = 0 {\n        q >= " + fmt.Sprint(len(points)) + " -> ()\n        else -> {\n")
@@ -106,9 +111,10 @@ func ringProgram(seed int64, n int) (string, []string) {
 	return b.String(), want
 }
 
-func ringWrong(t *testing.T, target string, seed int64, n int) (wrong []string) {
+func ringWrong(t *testing.T, target string, seed int64, ts []rterm) (wrong []string) {
 	t.Helper()
-	src, want := ringProgram(seed, n)
+	n := len(ts)
+	src, want := ringProgram(ts)
 	out, err := buildAndRun(t, src, target, "")
 	if err != nil {
 		t.Fatalf("%s, seed %d: %.1200s\n%s", target, seed, err, src)
@@ -131,14 +137,15 @@ func TestATermOfTheRingIsItsValue(t *testing.T) {
 	if v, err := strconv.Atoi(os.Getenv("ORO_SEEDS")); err == nil {
 		rounds = v
 	}
+	n := planted.Sample(25)
 	for k := 0; k < rounds; k++ {
 		for _, target := range []string{"go", "windows"} {
-			for _, w := range ringWrong(t, target, seed+int64(k), 25) {
+			for _, w := range ringWrong(t, target, seed+int64(k), ringTerms(seed+int64(k), n)) {
 				t.Error(w)
 			}
 		}
 	}
-	t.Logf("%d terms from seed %d", 25*rounds, seed)
+	t.Logf("%d terms from seed %d", n*rounds, seed)
 	if planted.Due(t) {
 		ir.PlantRingReadByAny = true
 		defer func() { ir.PlantRingReadByAny = false }()
@@ -183,8 +190,13 @@ func TestARemainderByAWordOfTheRun(t *testing.T) {
 func TestAResidueIsNoValueToRelate(t *testing.T) {
 	planted.Beside(t)
 	const seed = 263022816689
+	ts := ringTerms(seed, 25)
+	one := ts[15:16] // the term that was wrong, asked in every run; the 24 others at night
+	if planted.Sample(len(ts)) < len(ts) {
+		ts = one
+	}
 	for _, target := range []string{"go", "windows"} {
-		for _, w := range ringWrong(t, target, seed, 25) {
+		for _, w := range ringWrong(t, target, seed, ts) {
 			t.Error(w)
 		}
 	}
@@ -193,7 +205,7 @@ func TestAResidueIsNoValueToRelate(t *testing.T) {
 	}
 	ir.PlantResidueReadThrough = true
 	defer func() { ir.PlantResidueReadThrough = false }()
-	if w := ringWrong(t, "go", seed, 25); len(w) == 0 {
-		t.Error("with a residue read through, the terms answer right: the test cannot see the wrong answer")
+	if len(ringWrong(t, "go", seed, one)) == 0 {
+		t.Error("with a residue read through, the term answers right: the test cannot see the wrong answer")
 	}
 }

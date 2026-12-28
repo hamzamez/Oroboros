@@ -78,7 +78,7 @@ func bigLoopsWrong(t *testing.T, target string, seeds []int64) map[int64]string 
 
 func TestALoopsIntegersGoRound(t *testing.T) {
 	planted.Beside(t)
-	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, the fixed 20 whole
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, and the fixed 20, which the faults below are seen by, where those are due
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
@@ -92,10 +92,13 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 	for k := int64(0); k < count; k++ {
 		seeds = append(seeds, fresh+k)
 	}
-	for _, w := range bigLoopsWrong(t, "go", append(seeds, fixed...)) {
+	if planted.Due(t) {
+		seeds = append(seeds, fixed...)
+	}
+	for _, w := range bigLoopsWrong(t, "go", seeds) {
 		t.Error(w)
 	}
-	t.Logf("%d programs, from seed %d", len(seeds)+len(fixed), fresh)
+	t.Logf("%d programs, from seed %d", len(seeds), fresh)
 	if !planted.Due(t) {
 		return
 	}

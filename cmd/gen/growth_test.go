@@ -160,10 +160,11 @@ func TestATablesGrowthHoldsOfEveryRun(t *testing.T) {
 		}
 		return
 	}
-	if bad, bounded, first := outside(60, false); bad > 0 {
+	n := planted.Sample(60)
+	if bad, bounded, first := outside(n, false); bad > 0 {
 		t.Errorf("%d of %d: %s", bad, bounded, first)
-	} else if bounded < 30 {
-		t.Errorf("only %d of 60 had a bound: it asks little", bounded)
+	} else if t.Logf("%d of %d had a bound", bounded, n); bounded < n/3 {
+		t.Errorf("only %d of %d had a bound: it asks little", bounded, n)
 	}
 	if !planted.Due(t) {
 		return

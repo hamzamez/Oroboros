@@ -2,8 +2,10 @@ package eval
 
 import (
 	"io/fs"
+	"math/rand"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -19,10 +21,25 @@ import (
 func TestATreesEffectIsNoLessThanItsCodes(t *testing.T) {
 	asked, both, more, missed, fault := 0, 0, 0, 0, planted.Due(t)
 	defer func() { onUnknowns = nil }()
+	var programs []string
 	err := filepath.WalkDir(filepath.Join("..", "examples"), func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".oro") {
-			return err
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".oro") {
+			programs = append(programs, p)
 		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// a quarter of them in a plain run, drawn from the code; that the fault is seen, and that enough was asked, is of them all
+	all := len(programs)
+	if n := planted.Sample(all); n < all && !fault {
+		rand.New(rand.NewSource(planted.Seed(t))).Shuffle(all, func(i, j int) { programs[i], programs[j] = programs[j], programs[i] })
+		programs = programs[:n]
+		sort.Strings(programs)
+		t.Logf("%d of %d programs: %v", n, all, programs)
+	}
+	ask := func(p string) error {
 		src, err := os.ReadFile(p)
 		if err != nil {
 			return err
@@ -67,12 +84,14 @@ func TestATreesEffectIsNoLessThanItsCodes(t *testing.T) {
 		}
 		Compile(tg, r, "a", false, nil)
 		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
+	}
+	for _, p := range programs {
+		if err := ask(p); err != nil {
+			t.Fatal(err)
+		}
 	}
 	t.Logf("%d definitions, %d with an effect by both, %d by the tree alone", asked, both, more)
-	if asked < 400 || both < 60 {
+	if len(programs) == all && (asked < 400 || both < 60) || asked == 0 {
 		t.Errorf("%d definitions asked and %d with an effect: too few to say that the two agree", asked, both)
 	}
 	if fault && missed == 0 {

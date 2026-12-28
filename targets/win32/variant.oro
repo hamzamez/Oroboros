@@ -1,0 +1,78 @@
+// A VALUE WITH ITS KIND BESIDE IT, AS COM'S AUTOMATION HAS IT, A VARIANT THAT IS THE PROGRAM'S. No header's: oaidl.h has the struct and oleauto.h the functions, and here is what one is. It is an element of the sum
+//
+//     Σ vt ∈ kinds : value(vt)        value(0) = {empty}, value(3) = LONG, value(5) = the doubles, value(8) = the texts, value(12 + 8192) = the arrays of VARIANTs, …
+//
+// which C writes as vt and two words, and what those are is vt's to say. It owns what its value owns (ADR 0305): a text or an array is its own, and a number is nobody's.
+//
+//     {emp}         v = int(n)            {v.held ↦ _}      and so for each function of oleauto.h that leaves one
+//     {b ↦ _}       v = text(b)           {v.held ↦ _}      the text is the VARIANT's from here
+//     {v.held ↦ _}  b = taken(v)          {b ↦ _}           and from here the program's again, and there is no VARIANT
+//     {v.held ↦ _}  VariantClear(v)       {emp}
+//
+// So each is ended once on every path, by VariantClear or by one that takes it. The compiler does not write the end, since it needs vt and `held` alone dies (ADR 0305 item 5).
+//
+// kind(held, hi) is the kind those two words are of, a symbol of the logic. Every function here and in oleauto that leaves one says `v.vt == kind(v.held, v.hi)`, and each that is given one asks it: so a program that
+// writes another vt over a number, which Windows would then free as an address, is refused.
+module windows/variant {
+    use llvm
+    use windows/basetsd
+    use windows/bstr
+    use windows/minwindef
+    use windows/oaidl
+    use windows/safearray
+    use windows/winnt
+    use windows/wtypes
+
+    // the first word: an address, or a number, 0 too, so none of them says that there is none
+    pub set Held = host "VARIANT_HELD__*"
+    pub set VARIANT_owned = record { vt ∈ wtypes.VARTYPE, wReserved1 ∈ minwindef.WORD, wReserved2 ∈ minwindef.WORD, wReserved3 ∈ minwindef.WORD, held ∈ Held, hi ∈ basetsd.ULONG_PTR }
+    repr VARIANT_owned c(vt, wReserved1, wReserved2, wReserved3, held, hi)
+    pub fn kind(h ∈ Held, hi ∈ basetsd.ULONG_PTR) (wtypes.VARTYPE)
+
+    pub EMPTY = 0
+    pub INT = 3
+    pub REAL = 5
+    pub DATE = 7
+    pub TEXT = 8
+    pub TRUTH = 11
+    pub ANY = 12
+    pub DECIMAL = 14
+    pub ARRAY = 8192
+
+    // what oaidl.VARIANT has of each kind that holds no address, a decimal too, whose digits begin in the reserved words
+    fn number(vt ∈ wtypes.VARTYPE, lo ∈ basetsd.ULONG_PTR, hi ∈ basetsd.ULONG_PTR) (h ∈ Held) where (vt <= 7 || vt == 10 || vt == 11 || vt == 14 || 16 <= vt && vt <= 23) ensure h ↦ _ && kind(h, hi) == vt { host expr "inttoptr ${lo} to ptr" }
+    fn word(h ∈ Held) (basetsd.ULONG_PTR) pure ensure h' ↦ _ { host expr "ptrtoint ${h} to i64" }
+    fn moved(b ∈ bstr.Text) (h ∈ Held) where b ↦ _ ensure h ↦ _ && kind(h, 0) == 8 { host expr "getelementptr inbounds i8, ${b}, i64 0" }
+    fn text_of(h ∈ Held, hi ∈ basetsd.ULONG_PTR) (b ∈ Option(bstr.Text)) where kind(h, hi) == 8 && h ↦ _ ensure b ↦ _ { host expr "getelementptr inbounds i8, ${h}, i64 0" niche NULL }
+    fn moved_array(a ∈ safearray.SAFEARRAY) (h ∈ Held) where a ↦ _ ensure h ↦ _ && kind(h, 0) == 8192 + safearray.vartype(a) { host expr "getelementptr inbounds i8, ${a}, i64 0" }
+    fn array_of(h ∈ Held, hi ∈ basetsd.ULONG_PTR) (a ∈ Option(safearray.SAFEARRAY)) where 8192 <= kind(h, hi) && kind(h, hi) < 12288 && h ↦ _ ensure a ↦ _ && safearray.vartype(a) == kind(h, hi) - 8192 { host expr "getelementptr inbounds i8, ${h}, i64 0" niche NULL }
+
+    // one of the kinds that hold no address, as oaidl.VARIANT has it
+    pub fn of(w ∈ oaidl.VARIANT) (v ∈ VARIANT_owned) where (w.vt <= 7 || w.vt == 10 || w.vt == 11 || w.vt == 14 || 16 <= w.vt && w.vt <= 23) {
+        record { vt : w.vt, wReserved1 : w.wReserved1, wReserved2 : w.wReserved2, wReserved3 : w.wReserved3, held : number(w.vt, w.lo, w.hi), hi : w.hi }
+    }
+    // its words, of any kind: an address is a number here, and nothing takes it for one
+    pub fn words(v ∈ VARIANT_owned) (oaidl.VARIANT) { record { vt : v.vt, wReserved1 : v.wReserved1, wReserved2 : v.wReserved2, wReserved3 : v.wReserved3, lo : word(v.held), hi : v.hi } }
+    // eight bytes in the two words, on i686 half in each
+    fn eight(vt ∈ wtypes.VARTYPE, n ∈ 0..2^64-1) (oaidl.VARIANT) {
+        if basetsd.POINTER_BYTES == 8 { oaidl.empty with { vt : vt, lo : n } } else { oaidl.empty with { vt : vt, lo : n mod 2^32, hi : n / 2^32 } }
+    }
+    fn eight_of(v ∈ VARIANT_owned) (0..2^64-1) { if basetsd.POINTER_BYTES == 8 { word(v.held) } else { word(v.held) + 2^32 * (v.hi mod 2^32) } }
+
+    pub fn empty() (VARIANT_owned) { of(oaidl.empty) }
+    pub fn int(n ∈ winnt.LONG) (VARIANT_owned) { of(oaidl.int(n)) }
+    pub fn real(x ∈ llvm.double) (VARIANT_owned) { of(eight(REAL, llvm.to_bits(x))) }
+    pub fn date(d ∈ wtypes.DATE) (VARIANT_owned) { of(eight(DATE, llvm.to_bits(d))) }
+    pub fn truth(b ∈ Bool) (VARIANT_owned) { of(eight(TRUTH, if b { 65535 } else { 0 })) }
+    pub fn decimal(d ∈ wtypes.DECIMAL) (VARIANT_owned) { of(eight(DECIMAL, d.Lo64) with { wReserved1 : d.signscale, wReserved2 : d.Hi32 mod 65536, wReserved3 : d.Hi32 / 65536 }) }
+    pub fn text(b ∈ bstr.Text) (v ∈ VARIANT_owned) { record { vt : TEXT, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, held : moved(b), hi : 0 } }
+    pub fn of_array(a ∈ safearray.SAFEARRAY, vt ∈ wtypes.VARTYPE) (v ∈ VARIANT_owned) where vt == safearray.vartype(a) && vt < 4096 { record { vt : ARRAY + vt, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, held : moved_array(a), hi : 0 } }
+    // what is in one, the VARIANT gone: its text or its array, 'none where it is an empty text or no array at all
+    pub fn taken(v ∈ VARIANT_owned) (b ∈ Option(bstr.Text)) where v.vt == 8 && v.vt == `windows/variant`.kind(v.held, v.hi) { text_of(v.held, v.hi) }
+    pub fn taken_array(v ∈ VARIANT_owned) (a ∈ Option(safearray.SAFEARRAY)) where 8192 <= v.vt && v.vt < 12288 && v.vt == `windows/variant`.kind(v.held, v.hi) { array_of(v.held, v.hi) }
+    // and a number, the VARIANT as it was
+    pub fn to_int(v ∈ VARIANT_owned) (winnt.LONG) where v.vt == 3 { n = word(v.held) mod 2^32; if n < 2^31 { n } else { n - 2^32 } }
+    pub fn to_real(v ∈ VARIANT_owned) (llvm.double) where v.vt == 5 || v.vt == 7 { llvm.from_bits(eight_of(v)) }
+    pub fn to_truth(v ∈ VARIANT_owned) (Bool) where v.vt == 11 { word(v.held) mod 65536 != 0 }
+    pub fn to_decimal(v ∈ VARIANT_owned) (wtypes.DECIMAL) where v.vt == 14 { record { wReserved : 0, signscale : v.wReserved1, Hi32 : v.wReserved2 + 65536 * v.wReserved3, Lo64 : eight_of(v) } }
+}

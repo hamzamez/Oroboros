@@ -1,0 +1,134 @@
+// A sheet of values, each of whatever kind it is, as a person of a country writes them: what a spreadsheet makes of what is typed into it.
+//
+//   oro run examples/win/sheet.oro en-US 3 tea 2.5 12/24/2026 milk 1.25 12/31/2026 salt 40 1/2/2027
+//   oro run examples/win/sheet.oro fr-FR 3 thé 2,5 24/12/2026 lait 1,25 31/12/2026
+//
+// The columns' number, then the cells, a row after another. Each is a number, a date, a truth or a text, the first of these that the country's writing makes of it. Two rows are added below: the sum of each column's numbers,
+// and its greatest value, among those of the kind of its first cell. Then every row is printed as the country writes it.
+//
+// A cell may own a text, and no table of the program's holds what must be given back, so the sheet is Windows' own, a SAFEARRAY of VARIANTs, which ends each cell with itself. Its rows are its last dimension, the one that can grow.
+use os
+use win/print
+use windows/bstr
+use windows/oleauto
+use windows/processthreadsapi
+use windows/safearray
+use windows/stringapiset
+use windows/variant
+use windows/winnls
+use windows/winnt
+
+THEIRS = 4 // the country's writing, and not what this machine's person has changed of it: VARIANT_NOUSEROVERRIDE
+ITS_NAME = 2 // True, and not -1: VARIANT_ALPHABOOL
+MOST = 1000000
+
+fn say(s) { ignore(print.print_str(s)) }
+fn cell(c, r) { record { first : c, second : r } }
+// that v is what its kind says is what each of these functions asks: said of a loop's state by itself, it is what the loop keeps
+fn whole(v ∈ variant.VARIANT_owned) () where v.vt == variant.kind(v.held, v.hi) { () }
+fn done(v ∈ variant.VARIANT_owned) () where v.vt == variant.kind(v.held, v.hi) { ignore(oleauto.VariantClear(v)) }
+
+// s as a number, a date or a truth, or as the text it is
+fn typed(s ∈ String) (v ∈ variant.VARIANT_owned) ensure v.vt == variant.kind(v.held, v.hi) {
+    case if nulfree(s) { bstr.from(s) } else { 'none } { 'some(b) -> variant.text(b); 'none -> variant.empty() }
+}
+fn read(s ∈ String, place ∈ winnt.LCID) (v ∈ variant.VARIANT_owned) ensure v.vt == variant.kind(v.held, v.hi) {
+    t = typed(s)
+    kinds = array { variant.DECIMAL, variant.DATE, variant.TRUTH }
+    loop k = 0 {
+        k >= len(kinds) -> t
+        else -> {
+            (v, r) = oleauto.VariantChangeTypeEx(t, place, THEIRS, kinds[k])
+            if r >= 0 { done(t); v } else { done(v); again(k + 1) }
+        }
+    }
+}
+// and as one is written there
+fn written(v ∈ variant.VARIANT_owned, place ∈ winnt.LCID) (String) where v.vt == variant.kind(v.held, v.hi) {
+    (t, r) = oleauto.VariantChangeTypeEx(v, place, THEIRS + ITS_NAME, variant.TEXT)
+    if t.vt == variant.TEXT { case variant.taken(t) { 'some(b) -> bstr.read(b); 'none -> "" } } else { done(t); if r < 0 { "?" } else { "" } }
+}
+
+fn at(sheet ∈ safearray.SAFEARRAY, c ∈ winnt.LONG, r ∈ winnt.LONG) (v ∈ variant.VARIANT_owned) where safearray.vartype(sheet) == variant.ANY && safearray.dims(sheet) == 2 ensure v.vt == variant.kind(v.held, v.hi) && sheet' ↦ _ {
+    (v, _) = oleauto.SafeArrayGetElement_variant(sheet, cell(c, r))
+    v
+}
+// the numbers of a column together, whatever else is in it, from the cell they go to, which is empty yet
+fn total(sheet ∈ safearray.SAFEARRAY, c ∈ winnt.LONG, rows ∈ winnt.LONG) (t ∈ variant.VARIANT_owned) where safearray.vartype(sheet) == variant.ANY && safearray.dims(sheet) == 2 ensure sheet' ↦ _ {
+    loop r = 0, sum = at(sheet, c, rows) {
+        r >= rows -> sum
+        else -> {
+            whole(sum)
+            v = at(sheet, c, r)
+            if v.vt == variant.DECIMAL { (more, _) = oleauto.VarAdd(sum, v); done(sum); done(v); again(r + 1, more) } else { done(v); again(r + 1, sum) }
+        }
+    }
+}
+// and the greatest of those that are of the first one's kind
+fn greatest(sheet ∈ safearray.SAFEARRAY, c ∈ winnt.LONG, rows ∈ winnt.LONG, place ∈ winnt.LCID) (t ∈ variant.VARIANT_owned) where safearray.vartype(sheet) == variant.ANY && safearray.dims(sheet) == 2 ensure sheet' ↦ _ {
+    loop r = 0, most = at(sheet, c, 0) {
+        r >= rows -> most
+        else -> {
+            whole(most)
+            v = at(sheet, c, r)
+            if v.vt == most.vt && oleauto.VarCmp(v, most, place, 0) == oleauto.VARCMP_GT { done(most); again(r + 1, v) } else { done(v); again(r + 1, most) }
+        }
+    }
+}
+
+export fn main() {
+    x = os.Args()
+    name = if len(x) > 2 { x[1] } else { "" }
+    place = if nulfree(name) { winnls.LocaleNameToLCID(stringapiset.wide(name), 0) } else { 0 }
+    wanted = if len(x) > 2 && nulfree(x[2]) { oleauto.VarI4FromStr(stringapiset.wide(x[2]), place, THEIRS) } else { (0, 0) }
+    (cols, r) = wanted
+    if len(x) < 4 || len(x) > MOST || place == 0 || r < 0 || cols < 1 || cols > MOST {
+        say("a country, en-US, how many columns, and the cells, please")
+        processthreadsapi.ExitProcess(2)
+    } else {
+        rows = (len(x) - 3 + cols - 1) / cols
+        case oleauto.SafeArrayCreate_2(variant.ANY, record { first : safearray.bound(cols, 0), second : safearray.bound(rows, 0) }) {
+            'none -> say("no memory for the sheet")
+            'some(sheet) -> {
+                loop i = 3 {
+                    i >= len(x) -> ()
+                    else -> {
+                        v = read(x[i], place)
+                        ignore(oleauto.SafeArrayPutElement_variant(sheet, cell((i - 3) % cols, (i - 3) / cols), v))
+                        done(v)
+                        again(i + 1)
+                    }
+                }
+                ignore(oleauto.SafeArrayRedim(sheet, safearray.bound(rows + 2, 0)))
+                loop c = 0 {
+                    c >= cols -> ()
+                    else -> {
+                        sum = total(sheet, c, rows)
+                        most = greatest(sheet, c, rows, place)
+                        ignore(oleauto.SafeArrayPutElement_variant(sheet, cell(c, rows), sum))
+                        ignore(oleauto.SafeArrayPutElement_variant(sheet, cell(c, rows + 1), most))
+                        done(sum)
+                        done(most)
+                        again(c + 1)
+                    }
+                }
+                loop r = 0 {
+                    r >= rows + 2 -> ()
+                    else -> {
+                        line = loop c = 0, line = if r == rows { "sum" } else if r == rows + 1 { "most" } else { "" } {
+                            c >= cols -> line
+                            else -> {
+                                (v, _) = oleauto.SafeArrayGetElement_variant(sheet, cell(c, r))
+                                t = written(v, place)
+                                done(v)
+                                again(c + 1, line ++ " | " ++ t)
+                            }
+                        }
+                        say(line)
+                        again(r + 1)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -10,17 +10,17 @@ module windows/oaidl {
     repr VARIANT c(vt, wReserved1, wReserved2, wReserved3, lo, hi)
     pub empty = record { vt : 0, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, lo : 0, hi : 0 }
     pub fn int(n ∈ winnt.LONG) (VARIANT) { record { vt : 3, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, lo : n mod 2^32, hi : 0 } }
+    // a dimension of a SAFEARRAY (windows/safearray): how many, and the least index
+    pub set SAFEARRAYBOUND = record { cElements ∈ minwindef.ULONG, lLbound ∈ winnt.LONG }
+    repr SAFEARRAYBOUND c(cElements, lLbound)
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/oaidl {
     use windows/basetsd
     use windows/minwindef
-    use windows/winnt
     pub set CALLCONV = -2^31..2^31-1
     pub set DISPPARAMS = record { rgvarg ∈ basetsd.ULONG_PTR, rgdispidNamedArgs ∈ basetsd.ULONG_PTR, cArgs ∈ minwindef.UINT, cNamedArgs ∈ minwindef.UINT }
     repr DISPPARAMS c(rgvarg, rgdispidNamedArgs, cArgs, cNamedArgs)
-    pub set SAFEARRAYBOUND = record { cElements ∈ minwindef.ULONG, lLbound ∈ winnt.LONG }
-    repr SAFEARRAYBOUND c(cElements, lLbound)
     pub set SYSKIND = -2^31..2^31-1
     pub FADF_AUTO = 1
     pub FADF_STATIC = 2

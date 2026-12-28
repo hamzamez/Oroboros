@@ -693,6 +693,11 @@ ole2.OleGetIconOfFile	lpszPath	lends	COM	https://learn.microsoft.com/en-us/windo
 ole2.OleMetafilePictFromIconAndLabel	lpszLabel,lpszSourceFile	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 ole2.WriteFmtUserTypeStg	lpszUserType	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.LHashValOfNameSysA	szName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.SafeArrayCreate	rgsabound	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.SafeArrayCreateEx	rgsabound	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.SafeArrayGetElement	rgIndices	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.SafeArrayPutElement	pv	lends	page: the data to assign, which the function copies	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-safearrayputelement
+oleauto.SafeArrayPutElement	rgIndices	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.SysAllocString	psz	lends	page: copies the string	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstring
 oleauto.SysAllocStringByteLen	psz	lends	page: the string to copy	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringbytelen
 oleauto.SysAllocStringLen	strIn	lends	page: copies the characters	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringlen
@@ -700,6 +705,9 @@ oleauto.VarBoolFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows
 oleauto.VarCyFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarDateFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarDecFromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarFormat	pstrFormat	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarFormatFromTokens	pbTokCur	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
+oleauto.VarFormatFromTokens	pstrFormat	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI1FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI2FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 oleauto.VarI4FromStr	strIn	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
@@ -872,6 +880,7 @@ rpcnsi.RpcNsProfileDeleteA	ProfileName	lends	A	https://learn.microsoft.com/en-us
 rpcnsi.RpcNsProfileEltAddA	Annotation,MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 rpcnsi.RpcNsProfileEltInqBeginA	MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 rpcnsi.RpcNsProfileEltRemoveA	MemberName,ProfileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+safearray.RtlMoveMemory	s	lends	page: it copies the bytes and answers nothing	https://learn.microsoft.com/en-us/windows/win32/devnotes/rtlmovememory
 sddl.ConvertStringSecurityDescriptorToSecurityDescriptorA	StringSecurityDescriptor	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sddl.ConvertStringSidToSidA	StringSid	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 secext.TranslateNameA	lpAccountName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

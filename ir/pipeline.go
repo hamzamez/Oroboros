@@ -353,6 +353,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			leg = Decide(tg, f, checked)
 		}
 	}
+	// A copy of the whole of a table of its own is that table, before either has storage (wholecopy.go)
+	if Textual(tg) && WholeCopies(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
 	// A TABLE'S STORAGE AS AN OPERATION (ADR 0092), before ι substitutes the
 	// allocator's term into it; and again for the tables a substituted term
 	// makes (a crash's newline), until none is left: the allocator's own term

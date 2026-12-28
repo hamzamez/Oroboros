@@ -144,7 +144,7 @@ export fn main() () { run(2) }
 			t.Errorf("%s: %q, %v", target, got, err)
 		}
 	}
-	// a quotient of what two words hold: n past 2^53 is no round where m is −2^90
+	// a quotient of what two words hold: n past 2^53 is no round where m is −2^90. It is had with the fault too since two words are divided by any word (ADR 0309)
 	const quotient = `use io
 fn f(n ∈ Int, m ∈ Int) () { io.print_int(if n <= 2^53 { n } else { v2 = (1 - n) - (m - 2); if v2 >= 2^62 { m / (0 - 5) } else { v2 } }) }
 fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
@@ -159,12 +159,9 @@ export fn main() () { run(2) }
 	}
 	ir.PlantRungForgets = true
 	_, err := runOn(t, src, "go")
-	_, err2 := runOn(t, quotient, "windows")
 	ir.PlantRungForgets = false
-	for _, err := range []error{err, err2} {
-		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
-			t.Errorf("with the proof forgotten it should be refused, got %v", err)
-		}
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("with the proof forgotten it should be refused, got %v", err)
 	}
 }
 

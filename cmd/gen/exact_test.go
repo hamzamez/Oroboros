@@ -86,9 +86,9 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 }
 
 // A RESULT PROVEN A WORD'S IS HELD IN ONE (ADR 0079, ir/big.go), whatever its operands are held in: a quotient of two integers past every word, claimed below 2^60, and what is computed of it. Where what is held exactly reads it, it stays there
-// and nothing is converted back. The fault holds all of it exactly.
+// and nothing is converted back. The fault holds all of it exactly. The divisor is past a word, for one that is a word divides the two words and no big integer is asked (ADR 0309): the same with n to 2^20.
 func TestAResultProvenAWordsIsAWord(t *testing.T) {
-	const src = "export fn f(n ∈ 1..2^20, s ∈ 0..2^40, q ∈ 0..2^60) (0..2^60) where s * s <= n * q { v ∈ 0..2^60 = (n * q - s * s) / (n * n) + LATER; v / 2 + 1 }\n"
+	const src = "export fn f(n ∈ 1..2^40, s ∈ 0..2^40, q ∈ 0..2^60) (0..2^60) where s * s <= n * q { v ∈ 0..2^60 = (n * q - s * s) / (n * n) + LATER; v / 2 + 1 }\n"
 	last := func(code string) string { // the statement that answers, after its quotient
 		_, after, _ := strings.Cut(code, "Quo(")
 		return after
@@ -100,6 +100,14 @@ func TestAResultProvenAWordsIsAWord(t *testing.T) {
 	}
 	if !strings.Contains(code, "big.Int") || strings.Contains(last(code), "Quo(") || !strings.Contains(last(code), ">> 1") {
 		t.Errorf("half of a quotient that is a word is not a word's:\n%s", code)
+	}
+	// n to 2^20, and n·n is a word
+	words, err := onGo(t, strings.Replace(plain, "1..2^40", "1..2^20", 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(words, "big.") || !strings.Contains(words, "bits.Div64(") {
+		t.Errorf("two words by a word ask a big integer:\n%s", words)
 	}
 	// read by a product past every word, it is held as that is
 	kept, err := onGo(t, "export fn f(n ∈ 1..2^20, a ∈ 0..2^62, b ∈ 0..2^62, c ∈ 1..2^62) (Int) { x = a * b * c - a * b * 7; y = x - x + n; if y * a * b * c > 5 { 1 } else { 0 } }\n")

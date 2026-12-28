@@ -433,6 +433,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **A planted fault that nothing shows**: with `PlantHeadsUnderChecked` on, `TestAPowerPastTheWordIsHeldInZ` finds its program compiled where it is to be refused, on `main` at 53b392e46 too. A merge plants the faults of the files it touches, and the run of every fault, `cmd/check -night`, has not been made since the count began. The program is to be found again, or the rule shown needless.
 
+**The examples compiled twice in a check.** `TestTheExamplesAnswerAlike` (322 s of a check from scratch) builds some sixty programs on three targets that the emission step has compiled. It cannot take that step's text as it is: a sweep's text is a package of the program's exports under names of their own, with no `main`, and a build's is the program. One of the two would have to be the other's: the sweep compiling what has a `main` as a build does, which changes the baseline's text for each, or a printer given both. Blocked by nothing.
+
 **Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 
 ## 9. Waiting for a program

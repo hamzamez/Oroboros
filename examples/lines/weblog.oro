@@ -159,12 +159,12 @@ fn answer(status) { fmt.Sprintf("%d %s", status, http.StatusText(status)) }
 
 // --- the report ---------------------------------------------------------------------
 
-// the keys of m, those of most requests first and equals by name: sorted by name and then by count, a sort that keeps what is equal in its order
+// the keys of m, those of most requests first and equals by name
 fn ranked(m ∈ Map(String, Tally)) {
     ks = keys(m)
-    names = sort.by(array { i : i ∈ 0..len(ks) - 1 }, fn(i, j) { order.compare_strings(ks[i], ks[j]) })
     counts = alloc(array { of(m, ks[i]).count : i ∈ 0..len(ks) - 1 })
-    places = sort.by(names, order.reversed(order.key(fn(i) { counts[i] })))
+    most_first = order.reversed(order.key(fn(i) { counts[i] }))
+    places = sort.by(array { i : i ∈ 0..len(ks) - 1 }, order.then(most_first, fn(i, j) { order.compare_strings(ks[i], ks[j]) }))
     array { ks[places[i]] : i ∈ 0..len(ks) - 1 }
 }
 

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1048 planted faults, registered so that a memo can key on the active ones.
+// 1055 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -21,6 +21,8 @@ func init() {
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
 		"PlantAnswerHoldsNothing":           &PlantAnswerHoldsNothing,
 		"PlantAnswerKeyNoFacts":             &PlantAnswerKeyNoFacts,
+		"PlantAnswerOfAnyCode":              &PlantAnswerOfAnyCode,
+		"PlantAnswerOfTheCompiler":          &PlantAnswerOfTheCompiler,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnswerTakenForNew":            &PlantAnswerTakenForNew,
 		"PlantAnswerUnasked":                &PlantAnswerUnasked,
@@ -33,6 +35,7 @@ func init() {
 		"PlantAnyRemovedKey":                &PlantAnyRemovedKey,
 		"PlantAnyRoundAStep":                &PlantAnyRoundAStep,
 		"PlantAnyWordEnded":                 &PlantAnyWordEnded,
+		"PlantAnyWordIsSigned":              &PlantAnyWordIsSigned,
 		"PlantAppliedSetBare":               &PlantAppliedSetBare,
 		"PlantArgumentUnsolved":             &PlantArgumentUnsolved,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
@@ -74,6 +77,7 @@ func init() {
 		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
 		"PlantBitsOneNumber":                &PlantBitsOneNumber,
 		"PlantBodiesForgotten":              &PlantBodiesForgotten,
+		"PlantBodyAnswerMade":               &PlantBodyAnswerMade,
 		"PlantBodyGivesAlways":              &PlantBodyGivesAlways,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
@@ -387,6 +391,7 @@ func init() {
 		"PlantHostRunBitsGuessed":           &PlantHostRunBitsGuessed,
 		"PlantHostValuesEndOpen":            &PlantHostValuesEndOpen,
 		"PlantHostWordUnread":               &PlantHostWordUnread,
+		"PlantHostsWordProven":              &PlantHostsWordProven,
 		"PlantHullOfOneCall":                &PlantHullOfOneCall,
 		"PlantHullUnasked":                  &PlantHullUnasked,
 		"PlantHullUnproven":                 &PlantHullUnproven,
@@ -899,6 +904,7 @@ func init() {
 		"PlantStringEscapes":                &PlantStringEscapes,
 		"PlantStringUnescaped":              &PlantStringUnescaped,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
+		"PlantSymbolChanges":                &PlantSymbolChanges,
 		"PlantSymbolNoCodomain":             &PlantSymbolNoCodomain,
 		"PlantTableActsDropped":             &PlantTableActsDropped,
 		"PlantTableAnywhere":                &PlantTableAnywhere,
@@ -941,6 +947,7 @@ func init() {
 		"PlantTextPartsSwapped":             &PlantTextPartsSwapped,
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
+		"PlantTextsAlike":                   &PlantTextsAlike,
 		"PlantTextsAreBooleans":             &PlantTextsAreBooleans,
 		"PlantTextsCalleesUnread":           &PlantTextsCalleesUnread,
 		"PlantTextsEndOpen":                 &PlantTextsEndOpen,

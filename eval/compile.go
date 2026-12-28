@@ -96,8 +96,8 @@ func attempts(tg *emit.Target, checked bool, note func(string), open map[string]
 	first := attempt{general: true}
 	closes := !checked && len(open) == 0 && CloseFrom > 0 && closesOn(tg)
 	if closes && CloseFrom == 1 {
-		if closedly(tg, note, try) {
-			return nil
+		if stands, judged := closedly(tg, note, try); stands || judged != nil {
+			return judged
 		}
 		closes = false
 	}
@@ -105,8 +105,9 @@ func attempts(tg *emit.Target, checked bool, note func(string), open map[string]
 	if first.probe = closes; closes {
 		var said []string
 		if err = try(first, func(s string) { said = append(said, s) }); errors.Is(err, errLarge) {
-			if first.probe = false; closedly(tg, note, try) {
-				return nil
+			first.probe = false
+			if stands, judged := closedly(tg, note, try); stands || judged != nil {
+				return judged
 			}
 			err = try(first, note)
 		} else if note != nil {
@@ -656,7 +657,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 				return g, &out, false, nil
 			}
 		}
-		if PlantShapeNetOff {
+		if PlantShapeNetOff || errors.As(err, new(*ir.Judged)) && !PlantJudgeOpens {
 			return nil, nil, false, err
 		}
 		trace("factor %s: falls back: %v", name, err)

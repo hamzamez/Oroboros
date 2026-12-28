@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"errors"
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
 	"math/big"
@@ -333,8 +334,8 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 		}
 		trace("factor: %s at %v: %v", def, k.types, err)
 		if err != nil {
-			if PlantShapeNetOff {
-				return fmt.Errorf("%s kept at %v: %v", core.ShowName(def), k.types, err)
+			if PlantShapeNetOff || errors.As(err, new(*ir.Judged)) && !PlantJudgeOpens {
+				return fmt.Errorf("%s kept at %v: %w", core.ShowName(def), k.types, err)
 			}
 			ir.ForgetDefinition(p.Target, k.name)
 			continue

@@ -74,17 +74,18 @@ func (c *closing) related(name string) []*ir.Prop {
 
 // closing is an entry's bodies, each after those it calls.
 type closing struct {
-	notes heldNotes                  // the entry's own
-	seek  func(b *body)              // what b answers against what it is given
-	again bool                       // something was found of a body a claim rests on, and the claim is asked once more
-	root  *body                      // the entry, as staged
-	long  func(name string) []string // how long the tables are that a body answers
-	of    map[string]*body
-	first map[string]string // of a definition at a shape, the constants it was first given
-	fails map[string]int    // how often a function's claims did not follow
-	order []*body
-	sigs  []*core.Sig
-	told  []saying // what the bodies' values were said to be since they were staged
+	judged error                      // what a run of one of them found: the compiler at fault, and the compile over
+	notes  heldNotes                  // the entry's own
+	seek   func(b *body)              // what b answers against what it is given
+	again  bool                       // something was found of a body a claim rests on, and the claim is asked once more
+	root   *body                      // the entry, as staged
+	long   func(name string) []string // how long the tables are that a body answers
+	of     map[string]*body
+	first  map[string]string // of a definition at a shape, the constants it was first given
+	fails  map[string]int    // how often a function's claims did not follow
+	order  []*body
+	sigs   []*core.Sig
+	told   []saying // what the bodies' values were said to be since they were staged
 	// finish is what is done to a body decided, and tail makes the entry's function of its statements
 	finish func(*body) error
 	tail   func(r *ir.Region) (*ir.Func, error)
@@ -101,7 +102,7 @@ var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
 var PlantFallForgetsHelpers bool
 
 // closedly compiles a program with each definition's body staged once, and says whether it stands.
-func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) bool {
+func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) (bool, error) {
 	var said []string
 	at := time.Now()
 	made := func() []string { // the functions of the program declared
@@ -121,7 +122,10 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 				note(s)
 			}
 		}
-		return true
+		return true, nil
+	}
+	if errors.As(err, new(*ir.Judged)) && !PlantJudgeOpens {
+		return false, err
 	}
 	trace("closed: falls back after %v: %v", time.Since(at).Round(time.Millisecond), err)
 	ir.ForgetBlocked(tg)
@@ -131,7 +135,7 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 		}
 	}
 	Bodies.Fell.Inc()
-	return false
+	return false, nil
 }
 
 // closed is the function of an entry staged as root, whose calls' bodies are decided first.
@@ -270,6 +274,9 @@ func (p *Program) settled_() (*ir.Func, error) {
 		open := map[*body]error{}
 		c.again = false
 		p.decided(open)
+		if c.judged != nil {
+			return nil, c.judged
+		}
 		if len(open) == 0 && !c.again {
 			r := ir.CloneRegion(c.root.region.Region)
 			ir.OfText(r)
@@ -357,6 +364,9 @@ var PlantGivenOfOneCall bool
 // PlantClosedAnswerUnowed leaves what the header of a closed body says of its answer to nobody (TestAClosedBodyOwesItsAnswer).
 var PlantClosedAnswerUnowed bool
 
+// PlantJudgeOpens opens a body where a run of it found the compiler at fault, as before (TestARunGoesIntoABody).
+var PlantJudgeOpens bool
+
 // blame says which bodies are to be opened for g to stand: those a claim that does not follow is made of, g by what it is given, and where it is no claim, g and what it calls.
 //
 // WHAT WAS PROVEN STAYS SO (ir.Proven): a claim found to follow of all that its function was given is true of what the calls gave, and those are the same calls. So a body opened brings facts to its callers and no
@@ -365,6 +375,10 @@ var PlantClosedAnswerUnowed bool
 // AND FIRST WHAT IT RESTS ON IS ASKED FOR MORE: what a body answers against what it is given, r <= len(t), is sought where a caller's claim fails for it and not before, since each is a proof of the whole body (`who`'s two largest were asked 32 s
 // of relations nobody wanted). Where there is one the caller is asked again, and where there is none the body is opened. PlantRelationsSoughtFirst.
 func (c *closing) blame(open map[*body]error, g *body, err error) {
+	if errors.As(err, new(*ir.Judged)) && !PlantJudgeOpens {
+		c.judged = err
+		return
+	}
 	byName := c.named()
 	was := len(open)
 	var n *ir.NotFollows
@@ -1672,6 +1686,7 @@ func (p *Program) decided(open map[*body]error) {
 					f.Results[j] = b.found[j]
 				}
 			}
+			ir.KeepWritten(p.Target, f)
 			b.notes = heldNotes{}
 			f.Unsaid = true                                                                                       // what does not follow is asked again with the body at its calls, and told there
 			if n, _ := ir.SizeOf(b.region.Region); n <= soughtAtOnce && !b.ensured || PlantRelationsSoughtFirst { // what a header ensures is what its writer thought a caller needs: more is sought where that is not enough

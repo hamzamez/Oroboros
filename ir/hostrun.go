@@ -3,9 +3,11 @@ package ir
 import (
 	"fmt"
 	"hash/fnv"
+	"math"
 	"math/big"
 	"math/rand"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -66,7 +68,9 @@ type hval struct {
 	mem  *hostObj // a table's own storage, once an object keeps it
 	lies []hostLie
 	cell *hval
-	key  string // what it is, for a host to answer the same of the same
+	key  string  // what it is, for a host to answer the same of the same
+	text *string // a text the program writes
+	made bool    // on the host's word, or a caller's
 }
 
 type hostRun struct {
@@ -93,6 +97,9 @@ type hostRun struct {
 	inFn  int
 	// claims has claims judged: once they are proven, and before they are gone
 	claims bool
+	into   bool            // a call of the program's own is run, and nothing of its answer made up
+	base   int32           // when the function the run is in began
+	given  bool            // that function was called in the run, and what it takes as known is of what it was given
 	false_ map[*Claim]bool // questions this run says no to, where they are asked of it (counters)
 	at     *Stmt           // where the run is
 }
@@ -124,7 +131,7 @@ func hostJudged(tg *emit.Target, f *Func, when string) error {
 	var err error
 	ran := 0
 	for seed := uint64(1); seed <= hosts && err == nil; seed++ {
-		_, r, e := runAgainst(tg, f, seed, when == "proven", nil)
+		_, r, e := runInto(tg, f, seed, when == "proven", when != "moved")
 		if err = e; r {
 			ran++
 		}
@@ -167,13 +174,75 @@ func counters(tg *emit.Target, f *Func) map[*Claim]bool {
 // counterRuns is after how many runs that say nothing new the rest is left to the prover.
 const counterRuns = 12
 
+// JUDGED IS WHAT A RUN FOUND: a fault of the compiler's and none of the program's. So it ends the compile, where a claim that does not follow has the body it is of opened at its calls (eval/bodies.go). Until 2026-12-28 a run's stop opened
+// them too, and said nothing: in the check, where the runs are, 62 programs were compiled otherwise than for who uses them, and what the runs would have found of those bodies nobody was told (judgeopens-2026-12-28).
+type Judged struct{ err error }
+
+func (j *Judged) Error() string { return j.err.Error() }
+func (j *Judged) Unwrap() error { return j.err }
+
+// KeepWritten keeps f, a body whose claims are about to be asked, for the runs of who calls it.
+func KeepWritten(tg *emit.Target, f *Func) {
+	if !HostsOn {
+		return
+	}
+	g := f.Clone()
+	calleeMu.Lock()
+	defer calleeMu.Unlock()
+	reg := regOf(tg)
+	if reg.written == nil {
+		reg.written = map[string]*Func{}
+	}
+	reg.written[g.Name] = g
+}
+
+// PlantBodyAnswerMade has the run make up what a function of the program answers, as before (TestARunGoesIntoABody).
+var PlantBodyAnswerMade bool
+
+// callee is the body that s calls, where the run goes into one.
+func (r *hostRun) callee(s *Stmt) *Func {
+	if !r.into || PlantBodyAnswerMade {
+		return nil
+	}
+	calleeMu.Lock()
+	g := regOf(r.tg).written[s.Name]
+	calleeMu.Unlock()
+	if g == nil || len(g.Params) != len(s.Args) || len(g.Results) != len(s.Res) {
+		return nil
+	}
+	return g
+}
+
+// enter runs g, a body of the program, given what s gives it. What g takes as known of that was found true of every call of it, so it is asked here and not drawn.
+func (r *hostRun) enter(s *Stmt, g *Func) {
+	env := make([]hval, len(g.Types))
+	for k, p := range g.Params {
+		env[p] = r.env[s.Args[k]]
+	}
+	was := *r
+	r.f, r.env, r.state, r.fns, r.keeps, r.kept, r.open, r.base, r.given, r.calls = g, env, map[State]int32{}, map[V]*Stmt{}, KeptFns(r.tg, g), nil, map[V]bool{}, r.tick, true, 0
+	out := r.region(g.Body).args
+	r.f, r.env, r.state, r.fns, r.keeps, r.kept, r.open, r.base, r.given, r.calls, r.at = was.f, was.env, was.state, was.fns, was.keeps, was.kept, was.open, was.base, was.given, was.calls+1, s
+	for k, v := range s.Res {
+		r.env[v] = out[k]
+	}
+}
+
 // runAgainst runs f once: whether the run came to its end, and what it found.
 func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int) (r *hostRun, ran bool, err error) {
-	return runAsking(tg, f, seed, claims, pool, nil)
+	return runAsked(tg, f, seed, claims, pool, nil, false)
+}
+
+func runInto(tg *emit.Target, f *Func, seed uint64, claims, into bool) (r *hostRun, ran bool, err error) {
+	return runAsked(tg, f, seed, claims, nil, nil, into)
 }
 
 func runAsking(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int, no map[*Claim]bool) (r *hostRun, ran bool, err error) {
-	r = &hostRun{false_: no, claims: claims, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
+	return runAsked(tg, f, seed, claims, pool, no, false)
+}
+
+func runAsked(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int, no map[*Claim]bool, into bool) (r *hostRun, ran bool, err error) {
+	r = &hostRun{false_: no, claims: claims, into: into, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
 		keeps: KeptFns(tg, f), pool: append([]*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(7)}, pool...), drawn: pool != nil, open: map[V]bool{}}
 	defer func() {
 		switch x := recover().(type) {
@@ -183,7 +252,7 @@ func runAsking(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.I
 		case hostNone:
 			ran = false
 		case hostStop:
-			ran, err = true, fmt.Errorf("a run against a host: %s", x.why)
+			ran, err = true, &Judged{fmt.Errorf("a run against a host: %s", x.why)}
 		default:
 			panic(fmt.Sprintf("%v at %s: %s", x, f.at(r.at), fmt.Sprint(r.at.Op, r.at.Name, r.at.Args, r.at.Res)))
 		}
@@ -267,7 +336,7 @@ func (b *Builder) ToldStill(name string, was *hostTolds, params []V, body *Regio
 				z = is.said[i]
 			}
 			if a != z {
-				err = fmt.Errorf("a run against a host: %s told it %s, and with statements taken out %s", name, a, z)
+				err = &Judged{fmt.Errorf("a run against a host: %s told it %s, and with statements taken out %s", name, a, z)}
 			}
 		}
 	}
@@ -352,7 +421,7 @@ func (r *hostRun) thing(v V, key string, g *hostGroup) hval {
 
 func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	key = brief(key)
-	x := hval{key: key}
+	x := hval{key: key, made: true}
 	switch {
 	case ty == "bool":
 		x.b = c.Intn(2) == 0
@@ -373,6 +442,8 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	default:
 		if lo, hi, ok := core.RangeEnds(r.tg.UnfoldType("", ty)); ok {
 			x.i = r.number(lo, hi, c)
+		} else if ty == core.U64Type && !PlantAnyWordIsSigned {
+			x.i = r.number(new(big.Int), new(big.Int).SetUint64(math.MaxUint64), c)
 		} else if ty == "int" || ty == core.U64Type || ty == core.BigType {
 			x.i = r.number(nil, nil, c)
 		} else {
@@ -381,6 +452,9 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	}
 	return x
 }
+
+// PlantAnyWordIsSigned draws a number of the unsigned word below 0 too, as before (TestARunGoesIntoABody).
+var PlantAnyWordIsSigned bool
 
 func (r *hostRun) number(lo, hi *big.Int, c *rand.Rand) *big.Int {
 	in := func(n *big.Int) bool { return (lo == nil || lo.Cmp(n) <= 0) && (hi == nil || n.Cmp(hi) <= 0) }
@@ -410,12 +484,15 @@ func brief(key string) string {
 }
 
 // is says what v is, and of an object how it is: a pure call of the same is answered the same. Two objects that one pure call gave are two, and alike until either is changed.
-func (r *hostRun) is(v hval) string {
+func (r *hostRun) is(v hval) string { return r.named(v, false) }
+
+// named is v's word, of a thing which one it is, and how often it has changed but where that is no part of the question (still).
+func (r *hostRun) named(v hval, still bool) string {
 	switch {
 	case v.cell != nil:
-		return "&" + r.is(*v.cell)
+		return "&" + r.named(*v.cell, still)
 	case v.obj != nil:
-		if v.obj.changed == 0 {
+		if v.obj.changed == 0 || still {
 			return v.key
 		}
 		return fmt.Sprintf("%s~%d", v.key, v.obj.times)
@@ -423,9 +500,11 @@ func (r *hostRun) is(v hval) string {
 		var out strings.Builder
 		out.WriteString("[")
 		for _, e := range v.arr {
-			out.WriteString(r.is(e) + " ")
+			out.WriteString(r.named(e, still) + " ")
 		}
 		return brief(out.String() + v.key + "]")
+	case v.text != nil && !PlantTextsAlike:
+		return brief(strconv.Quote(*v.text))
 	case v.i != nil:
 		return v.i.String()
 	}
@@ -487,7 +566,7 @@ func (r *hostRun) reads(s *Stmt) {
 	if s.Op == OLen || s.Op == OThe {
 		return
 	}
-	at, named := int32(0), len(s.At) > 0
+	at, named := r.base, len(s.At) > 0
 	for _, k := range s.At {
 		at = max(at, r.state[k])
 	}
@@ -544,8 +623,21 @@ func (r *hostRun) stmt(b *Region, i int) {
 	defer func() { r.reach(s.To) }()
 	switch s.Op {
 	case OCall:
+		if g := r.callee(s); g != nil {
+			r.enter(s, g)
+			return
+		}
+		if x, ok := r.ofText(s.Name, s.Args); ok {
+			r.env[s.Res[0]] = x
+			r.answer(nil, s.Name, b, i+1)
+			return
+		}
 		key := r.call(s)
+		if key == "" && s.Name == encodes && !PlantTextsAlike { // a value, though it is a table
+			key = s.Name + " " + r.is(a(0))
+		}
 		if x, ok := r.said[key]; ok && key != "" { // asked before, of the same
+			x.arr = slices.Clone(x.arr)
 			r.env[s.Res[0]] = x
 			r.answer(nil, key, b, i+1)
 			return
@@ -636,6 +728,36 @@ func (r *hostRun) stmt(b *Region, i int) {
 	}
 }
 
+const encodes = "utf8-encode"
+
+// PlantTextsAlike has every text the program writes be the same, of bytes made up, as before (TestARunGoesIntoABody).
+var PlantTextsAlike bool
+
+// ofText is what the operation answers of a text the program writes, which is known.
+func (r *hostRun) ofText(name string, args []V) (hval, bool) {
+	if len(args) != 1 {
+		return hval{}, false
+	}
+	return textWord(name, r.env[args[0]])
+}
+
+func textWord(name string, x hval) (hval, bool) {
+	if x.text == nil || PlantTextsAlike {
+		return hval{}, false
+	}
+	switch name {
+	case encodes:
+		out := hval{tab: true, key: name + " " + x.key}
+		for _, b := range []byte(*x.text) {
+			out.arr = append(out.arr, hval{i: big.NewInt(int64(b))})
+		}
+		return out, true
+	case "nulfree":
+		return hval{b: !strings.Contains(*x.text, "\x00")}, true
+	}
+	return hval{}, false
+}
+
 // compute is a statement of the language's own: what is known of it is done, and the rest is a guess.
 func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 	if len(s.Res) == 0 {
@@ -663,7 +785,7 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 			n(x)
 			return
 		case core.KStr:
-			one(hval{i: new(big.Int), key: strconv.Quote(s.Lit.Str)})
+			one(hval{i: new(big.Int), key: strconv.Quote(s.Lit.Str), text: &s.Lit.Str})
 			return
 		}
 	case s.Op == OAdd && two:
@@ -1051,7 +1173,7 @@ var PlantStatementsTableIsNew bool
 // answer chooses vs, and what else is asked of the host at once, so that what is assumed right after holds.
 func (r *hostRun) answer(vs []V, key string, b *Region, at int) {
 	end := at
-	for end < len(b.Stmts) && believed(&b.Stmts[end]) {
+	for end < len(b.Stmts) && r.believed(&b.Stmts[end]) {
 		end++
 	}
 	var all []*Stmt
@@ -1103,6 +1225,19 @@ func (r *hostRun) answer(vs []V, key string, b *Region, at int) {
 	r.none("no answer keeps what is promised")
 }
 
+// couldBe is whether s holds by some answer of what it alone has asked, the names from mark on: a symbol of a value that the compiler read, and no run has.
+func (r *hostRun) couldBe(s *Stmt, mark int) bool {
+	for try := 1; try < 20; try++ {
+		for _, n := range r.names[mark:] {
+			delete(r.said, n)
+		}
+		if r.names = r.names[:mark]; r.assumed(s, try) {
+			return true
+		}
+	}
+	return false
+}
+
 // assumed is whether what s says holds, or can be made to by what is not chosen yet.
 func (r *hostRun) assumed(s *Stmt, try int) bool {
 	c := s.Claim
@@ -1115,15 +1250,28 @@ func (r *hostRun) assumed(s *Stmt, try int) bool {
 	return h || !said
 }
 
-// believed is what is taken as known where it stands on the host's word, or a caller's.
-func believed(s *Stmt) bool {
-	return s.Op == OAssume || s.Op == ORequire && s.Claim != nil && s.Claim.Assumed && !s.Claim.Theorem
+// believed is what is taken as known where it stands on the host's word, or a caller's. What is proven of a function elsewhere stands on its own, but where what it says is of an answer that was made up: what a host
+// ensures is said so too within a function proven whole.
+func (r *hostRun) believed(s *Stmt) bool {
+	if s.Op == OAssume {
+		return true
+	}
+	if s.Op != ORequire || s.Claim == nil || !s.Claim.Assumed {
+		return false
+	}
+	return !s.Claim.Theorem || !PlantHostsWordProven && slices.ContainsFunc(s.Args, func(a V) bool { return r.env[a].made })
 }
 
+// PlantHostsWordProven asks every one of its own, as before (TestARunGoesIntoABody).
+var PlantHostsWordProven bool
+
 func (r *hostRun) claim(s *Stmt) {
-	c := s.Claim
-	if believed(s) {
+	c, mark := s.Claim, len(r.names)
+	if r.believed(s) {
 		if !r.assumed(s, 0) && !r.guess {
+			if r.given && r.calls == 0 && r.claims && !r.couldBe(s, mark) {
+				r.stop(s, "is taken as known of what %s is given, and is false", r.f.Name)
+			}
 			r.none("what is taken as known is not so of what was answered")
 		}
 		return
@@ -1137,7 +1285,7 @@ func (r *hostRun) claim(s *Stmt) {
 	if r.guess || !r.claims {
 		return
 	}
-	if r.calls == 0 && len(r.f.Params) > 0 { // what a caller owes
+	if r.calls == 0 && len(r.f.Params) > 0 && !r.given { // what a caller owes
 		if !r.assumed(s, 0) {
 			r.none("a caller does not give this")
 		}
@@ -1183,7 +1331,7 @@ func (q *hostAsk) settle(p *Prop) {
 			if e[0].K == EArg && q.r.open[q.s.Args[e[0].I]] {
 				if y, ok := q.expr(e[1], nil); ok && y.i != nil {
 					v := q.s.Args[e[0].I]
-					q.r.env[v] = hval{i: y.i, key: q.r.env[v].key}
+					q.r.env[v] = hval{i: y.i, key: q.r.env[v].key, made: true}
 					delete(q.r.open, v)
 					return
 				}
@@ -1233,15 +1381,20 @@ func (r *hostRun) near(x *big.Int) {
 	}
 }
 
+// PlantSymbolChanges has a call change what a declaration's own symbol says of a thing, as before (TestARunGoesIntoABody).
+var PlantSymbolChanges bool
+
 // symbol is the question a host's function at its operands is.
 func (q *hostAsk) symbol(e *Expr, at *hostBound) (string, bool) {
 	key := e.X
+	h, ok := q.r.tg.Prims.Get(e.X)
+	still := ok && h.Spec && !PlantSymbolChanges // of what never changes, as the prover reads it
 	for _, a := range e.Args {
 		x, ok := q.expr(a, at)
 		if !ok {
 			return "", false
 		}
-		key += " " + q.r.is(x)
+		key += " " + q.r.named(x, still)
 	}
 	return key, true
 }
@@ -1287,6 +1440,13 @@ func (q *hostAsk) expr(e *Expr, at *hostBound) (hval, bool) {
 		p, ok := q.r.tg.Prims.Get(e.X)
 		if e.Spec != nil || !ok {
 			return hval{}, false
+		}
+		if len(e.Args) == 1 {
+			if x, ok := q.expr(e.Args[0], at); ok {
+				if y, ok := textWord(e.X, x); ok {
+					return y, true
+				}
+			}
 		}
 		key, ok := q.symbol(e, at)
 		if !ok {

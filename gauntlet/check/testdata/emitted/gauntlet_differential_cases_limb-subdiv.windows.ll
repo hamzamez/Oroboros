@@ -117,8 +117,8 @@ entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
   %.s10 = alloca ptr
-  %.s20 = alloca i64
-  %.s29 = alloca i64
+  %.s18 = alloca i64
+  %.s25 = alloca i64
   %v4 = call ptr @term.lang.allocate_raw(i64 3, i64 4)
   store i64 3, ptr %v4
   store i64 0, ptr %.s4
@@ -140,31 +140,19 @@ entry:
   %v18 = sub nsw i64 %v16, %v17
   %v19 = sub nsw i64 %v18, %v10
   %v21 = icmp slt i64 %v19, 0
-  br i1 %v21, label %.then16, label %.else17
-.then16:
   %v25 = add nsw i64 %v19, 16777216
-  store i64 %v25, ptr %.s20
-  br label %.join18
-.else17:
-  store i64 %v19, ptr %.s20
-  br label %.join18
-.join18:
-  %v22 = load i64, ptr %.s20
-  %.d21 = getelementptr inbounds i8, ptr %v11, i64 8
-  %.e22 = getelementptr inbounds i32, ptr %.d21, i64 %v9
-  %.z23 = trunc i64 %v22 to i32
-  store i32 %.z23, ptr %.e22
+  %.sel17 = select i1 %v21, i64 %v25, i64 %v19
+  store i64 %.sel17, ptr %.s18
+  %v22 = load i64, ptr %.s18
+  %.d19 = getelementptr inbounds i8, ptr %v11, i64 8
+  %.e20 = getelementptr inbounds i32, ptr %.d19, i64 %v9
+  %.z21 = trunc i64 %v22 to i32
+  store i32 %.z21, ptr %.e20
   %v29 = add nuw nsw i64 %v9, 1
   %v31 = icmp slt i64 %v19, 0
-  br i1 %v31, label %.then26, label %.else27
-.then26:
-  store i64 1, ptr %.s29
-  br label %.join28
-.else27:
-  store i64 0, ptr %.s29
-  br label %.join28
-.join28:
-  %v32 = load i64, ptr %.s29
+  %.sel24 = select i1 %v31, i64 1, i64 0
+  store i64 %.sel24, ptr %.s25
+  %v32 = load i64, ptr %.s25
   store i64 %v29, ptr %.s4
   store i64 %v32, ptr %.s5
   store ptr %v11, ptr %.s6
@@ -175,9 +163,9 @@ entry:
   %v40 = getelementptr i8, ptr %v1, i64 0
   %v41 = load i64, ptr %v1
   %v43 = call i1 @term.lang.release(ptr %v40, i64 %v41, i64 4)
-  %.r31 = insertvalue { ptr, ptr } undef, ptr %v37, 0
-  %.r32 = insertvalue { ptr, ptr } %.r31, ptr %v8, 1
-  ret { ptr, ptr } %.r32
+  %.r27 = insertvalue { ptr, ptr } undef, ptr %v37, 0
+  %.r28 = insertvalue { ptr, ptr } %.r27, ptr %v8, 1
+  ret { ptr, ptr } %.r28
 }
 
 define i64 @gen_run(i64 range(i64 0, 3) %v0) #0 {

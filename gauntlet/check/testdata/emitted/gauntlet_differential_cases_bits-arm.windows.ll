@@ -7,10 +7,10 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 4) %v0) #0 {
 entry:
-  %.s12 = alloca i64
+  %.s10 = alloca i64
+  %.s14 = alloca i64
   %.s18 = alloca i64
-  %.s24 = alloca i64
-  %.s31 = alloca i64
+  %.s23 = alloca i64
   %.d1 = getelementptr inbounds i8, ptr @orotbld63adfdaa5a7f70a_i64, i64 8
   %.e2 = getelementptr inbounds i64, ptr %.d1, i64 %v0
   %v2 = load i64, ptr %.e2
@@ -20,50 +20,26 @@ entry:
   %v6 = and i64 %v2, 4294967295
   %v8 = and i64 %v4, 4294967295
   %v10 = icmp samesign sgt i64 %v6, 3
-  br i1 %v10, label %.then8, label %.else9
-.then8:
   %v13 = and i64 %v6, %v8
-  store i64 %v13, ptr %.s12
-  br label %.join10
-.else9:
-  store i64 7, ptr %.s12
-  br label %.join10
-.join10:
-  %v11 = load i64, ptr %.s12
+  %.sel9 = select i1 %v10, i64 %v13, i64 7
+  store i64 %.sel9, ptr %.s10
+  %v11 = load i64, ptr %.s10
   %v16 = icmp samesign sgt i64 %v2, %v4
-  br i1 %v16, label %.then14, label %.else15
-.then14:
   %v20 = or i64 %v2, %v4
-  store i64 %v20, ptr %.s18
-  br label %.join16
-.else15:
-  store i64 11, ptr %.s18
-  br label %.join16
-.join16:
-  %v17 = load i64, ptr %.s18
+  %.sel13 = select i1 %v16, i64 %v20, i64 11
+  store i64 %.sel13, ptr %.s14
+  %v17 = load i64, ptr %.s14
   %v24 = icmp samesign sgt i64 %v2, %v4
-  br i1 %v24, label %.then20, label %.else21
-.then20:
   %v28 = xor i64 %v2, %v4
-  store i64 %v28, ptr %.s24
-  br label %.join22
-.else21:
-  store i64 13, ptr %.s24
-  br label %.join22
-.join22:
-  %v25 = load i64, ptr %.s24
+  %.sel17 = select i1 %v24, i64 %v28, i64 13
+  store i64 %.sel17, ptr %.s18
+  %v25 = load i64, ptr %.s18
   %v33 = icmp samesign sgt i64 %v6, 3
-  br i1 %v33, label %.then26, label %.else27
-.then26:
   %v36 = mul i64 %v6, %v8
   %v38 = and i64 %v36, 4294967295
-  store i64 %v38, ptr %.s31
-  br label %.join28
-.else27:
-  store i64 17, ptr %.s31
-  br label %.join28
-.join28:
-  %v34 = load i64, ptr %.s31
+  %.sel22 = select i1 %v33, i64 %v38, i64 17
+  store i64 %.sel22, ptr %.s23
+  %v34 = load i64, ptr %.s23
   %v42 = srem i64 %v17, 1000003
   %v43 = add i64 %v11, %v42
   %v45 = srem i64 %v25, 1000033

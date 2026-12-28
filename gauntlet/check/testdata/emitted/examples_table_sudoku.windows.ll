@@ -80,7 +80,7 @@ define void @gen_main() #0 {
 entry:
   %.s7 = alloca i64
   %.s14 = alloca i64
-  %.s37 = alloca ptr
+  %.s35 = alloca ptr
   %.agg1 = call { i1, ptr } @"solve~b927144f13"()
   %v0 = extractvalue { i1, ptr } %.agg1, 0
   %v1 = extractvalue { i1, ptr } %.agg1, 1
@@ -131,15 +131,9 @@ entry:
 .tabdone11:
   %v16 = call i64 @"show~8fa6a3e42e"(ptr %v4)
   %v17 = call i1 @"solved~5be80a1e13"(ptr %v4)
-  br i1 %v17, label %.then34, label %.else35
-.then34:
-  store ptr @.str.0, ptr %.s37
-  br label %.join36
-.else35:
-  store ptr @.str.1, ptr %.s37
-  br label %.join36
-.join36:
-  %v18 = load ptr, ptr %.s37
+  %.sel34 = select i1 %v17, ptr @.str.0, ptr @.str.1
+  store ptr %.sel34, ptr %.s35
+  %v18 = load ptr, ptr %.s35
   %v21 = getelementptr i8, ptr %v18, i64 0
   %v23 = call i64 @"win/print.write~d64eb6c2b4"(ptr %v21)
   %v25 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
@@ -632,10 +626,10 @@ entry:
   %.s58 = alloca i1
   %.s59 = alloca ptr
   %.s64 = alloca i1
-  %.s85 = alloca i1
-  %.s97 = alloca i64
-  %.s103 = alloca ptr
-  %.s106 = alloca i64
+  %.s83 = alloca i1
+  %.s94 = alloca i64
+  %.s99 = alloca ptr
+  %.s102 = alloca i64
   %v2 = call ptr @term.lang.allocate_raw(i64 81, i64 1)
   store i64 81, ptr %v2
   store i64 0, ptr %.s2
@@ -770,39 +764,27 @@ entry:
   %.z80 = trunc i64 %v76 to i8
   store i8 %.z80, ptr %.e79
   %v79 = icmp eq i64 %v76, 0
-  br i1 %v79, label %.then82, label %.else83
-.then82:
-  store i1 false, ptr %.s85
-  br label %.join84
-.else83:
-  store i1 true, ptr %.s85
-  br label %.join84
-.join84:
-  %v80 = load i1, ptr %.s85
+  %.sel82 = select i1 %v79, i1 false, i1 true
+  store i1 %.sel82, ptr %.s83
+  %v80 = load i1, ptr %.s83
   %v87 = add nuw nsw i64 %v49, 1
   %v89 = sub nuw nsw i64 %v51, 1
   %v93 = sub nsw i64 %v49, 1
   %v95 = sub nuw nsw i64 %v51, 1
-  %.sel90 = select i1 %v80, i64 %v87, i64 %v93
-  store i64 %.sel90, ptr %.s51
-  %.sel91 = select i1 %v80, i1 true, i1 false
-  store i1 %.sel91, ptr %.s52
-  %.sel92 = select i1 %v80, i64 %v89, i64 %v95
-  store i64 %.sel92, ptr %.s53
+  %.sel88 = select i1 %v80, i64 %v87, i64 %v93
+  store i64 %.sel88, ptr %.s51
+  %.sel89 = select i1 %v80, i1 true, i1 false
+  store i1 %.sel89, ptr %.s52
+  %.sel90 = select i1 %v80, i64 %v89, i64 %v95
+  store i64 %.sel90, ptr %.s53
   store ptr %v52, ptr %.s54
   br label %.head49
 .else73:
-  br i1 %v50, label %.then93, label %.else94
-.then93:
   %v100 = add nuw nsw i64 %v49, 1
-  store i64 %v100, ptr %.s97
-  br label %.join95
-.else94:
   %v102 = sub nsw i64 %v49, 1
-  store i64 %v102, ptr %.s97
-  br label %.join95
-.join95:
-  %v98 = load i64, ptr %.s97
+  %.sel93 = select i1 %v50, i64 %v100, i64 %v102
+  store i64 %.sel93, ptr %.s94
+  %v98 = load i64, ptr %.s94
   %v104 = sub nuw nsw i64 %v51, 1
   store i64 %v98, ptr %.s51
   store i1 %v50, ptr %.s52
@@ -812,45 +794,45 @@ entry:
 .exit50:
   %v47 = load i1, ptr %.s58
   %v48 = load ptr, ptr %.s59
-  br i1 %v47, label %.then100, label %.else101
-.then100:
-  store ptr %v48, ptr %.s103
-  br label %.join102
-.else101:
+  br i1 %v47, label %.then96, label %.else97
+.then96:
+  store ptr %v48, ptr %.s99
+  br label %.join98
+.else97:
   %v107 = getelementptr i8, ptr %v48, i64 0
   %v108 = load i64, ptr %v48
   %v110 = call i1 @term.lang.release(ptr %v107, i64 %v108, i64 1)
   %v113 = load i64, ptr @oro.zerotable
   %v115 = call ptr @term.lang.allocate_raw(i64 %v113, i64 1)
   store i64 %v113, ptr %v115
-  store i64 0, ptr %.s106
-  br label %.tab107
-.tab107:
-  %v117 = load i64, ptr %.s106
-  %.c111 = icmp slt i64 %v117, %v113
-  br i1 %.c111, label %.tabbody108, label %.tabdone110
-.tabbody108:
-  %.d112 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
-  %.e113 = getelementptr inbounds i8, ptr %.d112, i64 %v117
-  %.b114 = load i8, ptr %.e113
-  %v118 = zext i8 %.b114 to i64
-  %.d115 = getelementptr inbounds i8, ptr %v115, i64 8
-  %.e116 = getelementptr inbounds i8, ptr %.d115, i64 %v117
-  %.z117 = trunc i64 %v118 to i8
-  store i8 %.z117, ptr %.e116
-  br label %.tabnext109
-.tabnext109:
-  %.k118 = add nuw nsw i64 %v117, 1
-  store i64 %.k118, ptr %.s106
-  br label %.tab107
-.tabdone110:
-  store ptr %v115, ptr %.s103
-  br label %.join102
-.join102:
-  %v105 = load ptr, ptr %.s103
-  %.r119 = insertvalue { i1, ptr } undef, i1 %v47, 0
-  %.r120 = insertvalue { i1, ptr } %.r119, ptr %v105, 1
-  ret { i1, ptr } %.r120
+  store i64 0, ptr %.s102
+  br label %.tab103
+.tab103:
+  %v117 = load i64, ptr %.s102
+  %.c107 = icmp slt i64 %v117, %v113
+  br i1 %.c107, label %.tabbody104, label %.tabdone106
+.tabbody104:
+  %.d108 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
+  %.e109 = getelementptr inbounds i8, ptr %.d108, i64 %v117
+  %.b110 = load i8, ptr %.e109
+  %v118 = zext i8 %.b110 to i64
+  %.d111 = getelementptr inbounds i8, ptr %v115, i64 8
+  %.e112 = getelementptr inbounds i8, ptr %.d111, i64 %v117
+  %.z113 = trunc i64 %v118 to i8
+  store i8 %.z113, ptr %.e112
+  br label %.tabnext105
+.tabnext105:
+  %.k114 = add nuw nsw i64 %v117, 1
+  store i64 %.k114, ptr %.s102
+  br label %.tab103
+.tabdone106:
+  store ptr %v115, ptr %.s99
+  br label %.join98
+.join98:
+  %v105 = load ptr, ptr %.s99
+  %.r115 = insertvalue { i1, ptr } undef, i1 %v47, 0
+  %.r116 = insertvalue { i1, ptr } %.r115, ptr %v105, 1
+  ret { i1, ptr } %.r116
 }
 
 define internal ptr @term.lang.allocate_raw(i64 %v0, i64 range(i64 1, 17) %v1) #0 {

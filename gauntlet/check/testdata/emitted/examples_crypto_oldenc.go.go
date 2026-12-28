@@ -40,6 +40,50 @@ func GenBlock(v0 string, v1 []byte) (int, cipher.Block, error) {
 	return 1, *new(cipher.Block), v31
 }
 
+func GenChained(v0 cipher.Block, v1 []byte) int {
+	v5 := (os.Stdin)
+	v6, v7 := io.ReadAll(v5)
+	v9 := (cipher.NewCBCDecrypter(v0, v1))
+	if (v7 == nil) {
+		if ((len(v6) % int(v9.BlockSize())) == 0) {
+			v17 := len(v6)
+			v18 := make([]byte, v17)
+			var v21 int = 0
+			v22 := v18
+			for ; ; v21 = (v21 + 1) {
+				if (v21 >= v17) {
+					break
+				}
+				v22[v21] = byte(0)
+				continue
+			}
+			v9.CryptBlocks(v22, v6)
+			v35 := int(GenUnpadded(v22, int(v9.BlockSize())))
+			if (v35 < 0) {
+				v42 := (errors.New("the padding is wrong: another key, or the file was changed"))
+				v43 := (os.Stderr)
+				fmt.Fprintln(v43, "oldenc:", v42)
+				return 1
+			}
+			v50 := (os.Stdout)
+			_, v54 := v50.Write(v22[0:v35])
+			if (v54 == nil) {
+				return 0
+			}
+			v59 := (os.Stderr)
+			fmt.Fprintln(v59, "oldenc:", v54)
+			return 1
+		}
+		v67 := (errors.New("the input is not whole blocks"))
+		v68 := (os.Stderr)
+		fmt.Fprintln(v68, "oldenc:", v67)
+		return 1
+	}
+	v75 := (os.Stderr)
+	fmt.Fprintln(v75, "oldenc:", v7)
+	return 1
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -70,96 +114,32 @@ func GenMain() {
 func GenModed(v0 string, v1 cipher.Block, v2 []byte) int {
 	if (len(v2) == int(v1.BlockSize())) {
 		if (strings.HasSuffix(v0, "-cbc")) {
-			v10 := (os.Stdin)
-			v11, v12 := io.ReadAll(v10)
-			v14 := (cipher.NewCBCDecrypter(v1, v2))
-			if (v12 == nil) {
-				if ((len(v11) % int(v14.BlockSize())) == 0) {
-					v22 := len(v11)
-					v23 := make([]byte, v22)
-					var v26 int = 0
-					v27 := v23
-					for ; ; v26 = (v26 + 1) {
-						if (v26 >= v22) {
-							break
-						}
-						v27[v26] = byte(0)
-						continue
-					}
-					v14.CryptBlocks(v27, v11)
-					v39 := int(v14.BlockSize())
-					var v45 int
-					if (len(v27) > 0) {
-						v45 = int(v27[(len(v27) - 1)])
-					} else {
-						v45 = 0
-					}
-					var v68 int
-					if ((v45 < 1) || ((v45 > v39) || (v45 > len(v27)))) {
-						v68 = -1
-					} else {
-						var v76 int = (len(v27) - v45)
-						var v75 int
-						for ; ; v76 = (v76 + 1) {
-							if (v76 >= len(v27)) {
-								v75 = (len(v27) - v45)
-								break
-							}
-							if (int(v27[v76]) == v45) {
-								continue
-							}
-							v75 = -1
-							break
-						}
-						v68 = v75
-					}
-					if (v68 < 0) {
-						v98 := (errors.New("the padding is wrong: another key, or the file was changed"))
-						v99 := (os.Stderr)
-						fmt.Fprintln(v99, "oldenc:", v98)
-						return 1
-					}
-					v106 := (os.Stdout)
-					_, v110 := v106.Write(v27[0:v68])
-					if (v110 == nil) {
-						return 0
-					}
-					v115 := (os.Stderr)
-					fmt.Fprintln(v115, "oldenc:", v110)
-					return 1
-				}
-				v123 := (errors.New("the input is not whole blocks"))
-				v124 := (os.Stderr)
-				fmt.Fprintln(v124, "oldenc:", v123)
-				return 1
-			}
-			v131 := (os.Stderr)
-			fmt.Fprintln(v131, "oldenc:", v12)
-			return 1
+			v10 := int(GenChained(v1, v2))
+			return v10
 		}
 		if (strings.HasSuffix(v0, "-cfb")) {
-			v139 := (cipher.NewCFBDecrypter(v1, v2))
-			v140 := int(GenThrough(v139))
-			return v140
+			v15 := (cipher.NewCFBDecrypter(v1, v2))
+			v16 := int(GenThrough(v15))
+			return v16
 		}
 		if (strings.HasSuffix(v0, "-ofb")) {
-			v143 := (cipher.NewOFB(v1, v2))
-			v144 := int(GenThrough(v143))
-			return v144
+			v19 := (cipher.NewOFB(v1, v2))
+			v20 := int(GenThrough(v19))
+			return v20
 		}
 		if (strings.HasSuffix(v0, "-ctr")) {
-			v147 := (cipher.NewCTR(v1, v2))
-			v148 := int(GenThrough(v147))
-			return v148
+			v23 := (cipher.NewCTR(v1, v2))
+			v24 := int(GenThrough(v23))
+			return v24
 		}
-		v151 := (fmt.Errorf("%s: no such cipher", v0))
-		v152 := (os.Stderr)
-		fmt.Fprintln(v152, "oldenc:", v151)
+		v27 := (fmt.Errorf("%s: no such cipher", v0))
+		v28 := (os.Stderr)
+		fmt.Fprintln(v28, "oldenc:", v27)
 		return 2
 	}
-	v164 := (fmt.Errorf("an iv of %d bytes and not %d", len(v2), int(v1.BlockSize())))
-	v165 := (os.Stderr)
-	fmt.Fprintln(v165, "oldenc:", v164)
+	v40 := (fmt.Errorf("an iv of %d bytes and not %d", len(v2), int(v1.BlockSize())))
+	v41 := (os.Stderr)
+	fmt.Fprintln(v41, "oldenc:", v40)
 	return 2
 }
 
@@ -229,5 +209,31 @@ func GenUndo(v0 string, v1 []string) int {
 	v87 := (os.Stderr)
 	fmt.Fprintln(v87, "oldenc:", v18)
 	return 2
+}
+
+func GenUnpadded(v0 []byte, v1 int) int {
+	var v7 int
+	if (len(v0) > 0) {
+		v7 = int(v0[(len(v0) - 1)])
+	} else {
+		v7 = 0
+	}
+	if ((v7 < 1) || ((v7 > v1) || (v7 > len(v0)))) {
+		return -1
+	}
+	var v37 int = (len(v0) - v7)
+	var v36 int
+	for ; ; v37 = (v37 + 1) {
+		if (v37 >= len(v0)) {
+			v36 = (len(v0) - v7)
+			break
+		}
+		if (int(v0[v37]) == v7) {
+			continue
+		}
+		v36 = -1
+		break
+	}
+	return v36
 }
 

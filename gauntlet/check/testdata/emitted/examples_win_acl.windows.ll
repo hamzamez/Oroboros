@@ -41,7 +41,7 @@ entry:
   %.s47 = alloca i1
   %.s71 = alloca i1
   %.s96 = alloca i1
-  %.s130 = alloca ptr
+  %.s128 = alloca ptr
   %v2 = call ptr @term.lang.allocate_raw(i64 72, i64 1)
   store i64 72, ptr %v2
   store i64 0, ptr %.s4
@@ -227,15 +227,9 @@ entry:
   %.c125 = call i32 @AddAccessAllowedAce(ptr %.c121, i32 %.c122, i32 %.c123, ptr %.c124)
   %v130 = sext i32 %.c125 to i64
   %v132 = icmp eq i64 %v130, 0
-  br i1 %v132, label %.then127, label %.else128
-.then127:
-  store ptr @.str.0, ptr %.s130
-  br label %.join129
-.else128:
-  store ptr @.str.1, ptr %.s130
-  br label %.join129
-.join129:
-  %v133 = load ptr, ptr %.s130
+  %.sel127 = select i1 %v132, ptr @.str.0, ptr @.str.1
+  store ptr %.sel127, ptr %.s128
+  %v133 = load ptr, ptr %.s128
   %v138 = call i64 @"win/print.print_str~720ae93863"(ptr %v133)
   br label %.join116
 .join116:
@@ -255,9 +249,9 @@ entry:
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_next_hex_text(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %v9 = call ptr @"next/hex.encode~e6f92e7a5a"(ptr %v0)
-  %v12 = call ptr @"lang.ascii_of~0d8edc5729"(ptr %v9)
-  ret ptr %v12
+  %v9 = call ptr @"next/hex.encode~94a5721039"(ptr %v0)
+  %v23 = getelementptr i8, ptr %v9, i64 0
+  ret ptr %v23
 }
 
 define internal i1 @gen_win_print_write(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
@@ -404,42 +398,7 @@ entry:
   ret { i64, ptr } %.r13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d8edc5729"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s2 = alloca i64
-  %v1 = load i64, ptr %v0
-  %v15 = call ptr @term.lang.allocate_raw(i64 %v1, i64 1)
-  store i64 %v1, ptr %v15
-  store i64 0, ptr %.s2
-  br label %.tab3
-.tab3:
-  %v17 = load i64, ptr %.s2
-  %.c7 = icmp slt i64 %v17, %v1
-  br i1 %.c7, label %.tabbody4, label %.tabdone6
-.tabbody4:
-  %v18 = add nuw nsw i64 0, %v17
-  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e10 = getelementptr inbounds i8, ptr %.d9, i64 %v18
-  %.b11 = load i8, ptr %.e10
-  %v19 = zext i8 %.b11 to i64
-  %.d12 = getelementptr inbounds i8, ptr %v15, i64 8
-  %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v17
-  %.z14 = trunc i64 %v19 to i8
-  store i8 %.z14, ptr %.e13
-  br label %.tabnext5
-.tabnext5:
-  %.k15 = add nuw nsw i64 %v17, 1
-  store i64 %.k15, ptr %.s2
-  br label %.tab3
-.tabdone6:
-  %v20 = getelementptr i8, ptr %v0, i64 0
-  %v21 = load i64, ptr %v0
-  %v23 = call i1 @term.lang.release(ptr %v20, i64 %v21, i64 1)
-  %v24 = getelementptr i8, ptr %v15, i64 0
-  ret ptr %v24
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode_by~f6cb8a69ab"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode_by~921c7e5a2e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -502,7 +461,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode~e6f92e7a5a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode~94a5721039"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s14 = alloca i64
@@ -564,7 +523,7 @@ entry:
   store i64 %.k33, ptr %.s19
   br label %.tab20
 .tabdone23:
-  %v15 = call ptr @"next/hex.encode_by~f6cb8a69ab"(ptr %v0, ptr %v3)
+  %v15 = call ptr @"next/hex.encode_by~921c7e5a2e"(ptr %v0, ptr %v3)
   ret ptr %v15
 }
 

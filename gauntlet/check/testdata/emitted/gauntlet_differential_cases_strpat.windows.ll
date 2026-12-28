@@ -2,82 +2,52 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@.str.0 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
-@.str.1 = private unnamed_addr constant { i64, [4 x i8] } { i64 3, [4 x i8] c"get\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\00\00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [36 x i8] } { i64 35, [36 x i8] c"a much longer word than eight bytes\00" }, align 8
-@.str.4 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c"\F0\9D\94\B9\00" }, align 8
-@.str.5 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c"ge\00" }, align 8
+@.str.0 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c"\F0\9D\94\B9\00" }, align 8
+@.str.1 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c"ge\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [36 x i8] } { i64 35, [36 x i8] c"a much longer word than eight bytes\00" }, align 8
+@.str.3 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\00\00" }, align 8
+@.str.4 = private unnamed_addr constant { i64, [4 x i8] } { i64 3, [4 x i8] c"get\00" }, align 8
+@.str.5 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
 
 define i64 @gen_run(i64 range(i64 0, 7) %v0) #0 {
 entry:
-  %.s5 = alloca ptr
-  %.s10 = alloca ptr
+  %.s7 = alloca ptr
+  %.s9 = alloca ptr
+  %.s11 = alloca ptr
+  %.s13 = alloca ptr
   %.s15 = alloca ptr
-  %.s20 = alloca ptr
-  %.s25 = alloca ptr
   %v2 = icmp eq i64 %v0, 0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  store ptr @.str.0, ptr %.s5
-  br label %.join4
-.else3:
   %v8 = icmp eq i64 %v0, 1
-  br i1 %v8, label %.then7, label %.else8
-.then7:
-  store ptr @.str.1, ptr %.s10
-  br label %.join9
-.else8:
   %v14 = icmp eq i64 %v0, 2
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  store ptr @.str.2, ptr %.s15
-  br label %.join14
-.else13:
   %v20 = icmp eq i64 %v0, 3
-  br i1 %v20, label %.then17, label %.else18
-.then17:
-  store ptr @.str.3, ptr %.s20
-  br label %.join19
-.else18:
   %v26 = icmp eq i64 %v0, 4
-  br i1 %v26, label %.then22, label %.else23
-.then22:
-  store ptr @.str.4, ptr %.s25
-  br label %.join24
-.else23:
-  store ptr @.str.5, ptr %.s25
-  br label %.join24
-.join24:
-  %v27 = load ptr, ptr %.s25
-  store ptr %v27, ptr %.s20
-  br label %.join19
-.join19:
-  %v21 = load ptr, ptr %.s20
-  store ptr %v21, ptr %.s15
-  br label %.join14
-.join14:
-  %v15 = load ptr, ptr %.s15
-  store ptr %v15, ptr %.s10
-  br label %.join9
-.join9:
-  %v9 = load ptr, ptr %.s10
-  store ptr %v9, ptr %.s5
-  br label %.join4
-.join4:
-  %v3 = load ptr, ptr %.s5
+  %.sel6 = select i1 %v26, ptr @.str.0, ptr @.str.1
+  store ptr %.sel6, ptr %.s7
+  %v27 = load ptr, ptr %.s7
+  %.sel8 = select i1 %v20, ptr @.str.2, ptr %v27
+  store ptr %.sel8, ptr %.s9
+  %v21 = load ptr, ptr %.s9
+  %.sel10 = select i1 %v14, ptr @.str.3, ptr %v21
+  store ptr %.sel10, ptr %.s11
+  %v15 = load ptr, ptr %.s11
+  %.sel12 = select i1 %v8, ptr @.str.4, ptr %v15
+  store ptr %.sel12, ptr %.s13
+  %v9 = load ptr, ptr %.s13
+  %.sel14 = select i1 %v2, ptr @.str.5, ptr %v9
+  store ptr %.sel14, ptr %.s15
+  %v3 = load ptr, ptr %.s15
   %v33 = icmp eq i64 %v0, 6
-  br i1 %v33, label %.then27, label %.else28
-.then27:
+  br i1 %v33, label %.then17, label %.else18
+.then17:
   ret i64 0
-.else28:
+.else18:
   %v39 = icmp eq i64 %v0, 5
-  br i1 %v39, label %.then30, label %.else31
-.then30:
+  br i1 %v39, label %.then20, label %.else21
+.then20:
   %v41 = call i64 @"verb~cadb64b105"(ptr %v3, i64 %v0)
   %v43 = add nuw nsw i64 %v41, 1
   ret i64 %v43
-.else31:
+.else21:
   %v45 = call i64 @"verb~cadb64b105"(ptr %v3, i64 %v0)
   ret i64 %v45
 }
@@ -108,9 +78,9 @@ entry:
   %.s141 = alloca i1
   %.s152 = alloca i1
   %.s156 = alloca i1
-  %.s160 = alloca i64
+  %.s158 = alloca i64
   %v3 = getelementptr i8, ptr %v0, i64 0
-  %v4 = getelementptr i8, ptr @.str.0, i64 0
+  %v4 = getelementptr i8, ptr @.str.5, i64 0
   %v5 = load i64, ptr %v3
   %v6 = load i64, ptr %v4
   %v7 = icmp eq i64 %v5, %v6
@@ -168,7 +138,7 @@ entry:
   br label %.join31
 .else30:
   %v44 = getelementptr i8, ptr %v0, i64 0
-  %v45 = getelementptr i8, ptr @.str.1, i64 0
+  %v45 = getelementptr i8, ptr @.str.4, i64 0
   %v46 = load i64, ptr %v44
   %v47 = load i64, ptr %v45
   %v48 = icmp eq i64 %v46, %v47
@@ -226,7 +196,7 @@ entry:
   br label %.join63
 .else62:
   %v85 = getelementptr i8, ptr %v0, i64 0
-  %v86 = getelementptr i8, ptr @.str.2, i64 0
+  %v86 = getelementptr i8, ptr @.str.3, i64 0
   %v87 = load i64, ptr %v85
   %v88 = load i64, ptr %v86
   %v89 = icmp eq i64 %v87, %v88
@@ -284,7 +254,7 @@ entry:
   br label %.join95
 .else94:
   %v126 = getelementptr i8, ptr %v0, i64 0
-  %v127 = getelementptr i8, ptr @.str.3, i64 0
+  %v127 = getelementptr i8, ptr @.str.2, i64 0
   %v128 = load i64, ptr %v126
   %v129 = load i64, ptr %v127
   %v130 = icmp eq i64 %v128, %v129
@@ -342,7 +312,7 @@ entry:
   br label %.join127
 .else126:
   %v167 = getelementptr i8, ptr %v0, i64 0
-  %v168 = getelementptr i8, ptr @.str.4, i64 0
+  %v168 = getelementptr i8, ptr @.str.0, i64 0
   %v169 = load i64, ptr %v167
   %v170 = load i64, ptr %v168
   %v171 = icmp eq i64 %v169, %v170
@@ -394,15 +364,9 @@ entry:
   br label %.join134
 .join134:
   %v172 = load i1, ptr %.s156
-  br i1 %v172, label %.then157, label %.else158
-.then157:
-  store i64 5, ptr %.s160
-  br label %.join159
-.else158:
-  store i64 %v1, ptr %.s160
-  br label %.join159
-.join159:
-  %v205 = load i64, ptr %.s160
+  %.sel157 = select i1 %v172, i64 5, i64 %v1
+  store i64 %.sel157, ptr %.s158
+  %v205 = load i64, ptr %.s158
   store i64 %v205, ptr %.s128
   br label %.join127
 .join127:

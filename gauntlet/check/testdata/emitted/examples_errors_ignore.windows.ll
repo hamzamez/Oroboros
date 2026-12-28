@@ -61,28 +61,16 @@ entry:
 define internal i1 @"os/host.exists?~be814c77a4"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 2, 81) %v1, i64 range(i64 3, 184) %v2, i64 range(i64 53, 146) %v3) #0 {
 entry:
   %.s5 = alloca i1
-  %.s10 = alloca i1
+  %.s7 = alloca i1
   %v4 = icmp eq i64 %v0, %v1
-  br i1 %v4, label %.then2, label %.else3
-.then2:
-  store i1 true, ptr %.s5
-  br label %.join4
-.else3:
   %v9 = icmp eq i64 %v0, %v2
-  br i1 %v9, label %.then7, label %.else8
-.then7:
-  store i1 true, ptr %.s10
-  br label %.join9
-.else8:
   %v14 = icmp eq i64 %v0, %v3
-  store i1 %v14, ptr %.s10
-  br label %.join9
-.join9:
-  %v10 = load i1, ptr %.s10
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
+  %.sel4 = select i1 %v9, i1 true, i1 %v14
+  store i1 %.sel4, ptr %.s5
+  %v10 = load i1, ptr %.s5
+  %.sel6 = select i1 %v4, i1 true, i1 %v10
+  store i1 %.sel6, ptr %.s7
+  %v5 = load i1, ptr %.s7
   ret i1 %v5
 }
 
@@ -102,11 +90,11 @@ entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s12 = alloca i64
-  %.s21 = alloca i64
-  %.s26 = alloca i64
-  %.cell28 = alloca i32
-  %.s41 = alloca i64
-  %.s46 = alloca i64
+  %.s20 = alloca i64
+  %.s22 = alloca i64
+  %.cell24 = alloca i32
+  %.s37 = alloca i64
+  %.s40 = alloca i64
   store i64 0, ptr %.s3
   store i64 1, ptr %.s4
   store i64 0, ptr %.s5
@@ -134,59 +122,41 @@ entry:
   %v24 = load i64, ptr %v0
   %v25 = sub nsw i64 %v24, %v6
   %v27 = icmp samesign sgt i64 %v25, 1073741824
-  br i1 %v27, label %.then18, label %.else19
-.then18:
-  store i64 1073741824, ptr %.s21
-  br label %.join20
-.else19:
   %v33 = icmp samesign slt i64 %v25, 1
-  br i1 %v33, label %.then23, label %.else24
-.then23:
-  store i64 0, ptr %.s26
-  br label %.join25
-.else24:
-  store i64 %v25, ptr %.s26
-  br label %.join25
-.join25:
-  %v34 = load i64, ptr %.s26
-  store i64 %v34, ptr %.s21
-  br label %.join20
-.join20:
-  %v28 = load i64, ptr %.s21
+  %.sel19 = select i1 %v33, i64 0, i64 %v25
+  store i64 %.sel19, ptr %.s20
+  %v34 = load i64, ptr %.s20
+  %.sel21 = select i1 %v27, i64 1073741824, i64 %v34
+  store i64 %.sel21, ptr %.s22
+  %v28 = load i64, ptr %.s22
   %v38 = add nuw nsw i64 %v6, %v28
-  store i32 0, ptr %.cell28
-  %v39 = getelementptr i8, ptr %.cell28, i64 0
-  %.c29 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c30 = getelementptr inbounds i8, ptr %.c29, i64 %v6
-  %.c31 = sub i64 %v38, %v6
-  %.c32 = trunc i64 %.c31 to i32
-  %.c33 = call i32 @WriteFile(ptr %v1, ptr %.c30, i32 %.c32, ptr %v39, ptr null)
-  %v40 = sext i32 %.c33 to i64
-  %.c34 = load i32, ptr %v39
-  %v41 = zext i32 %.c34 to i64
+  store i32 0, ptr %.cell24
+  %v39 = getelementptr i8, ptr %.cell24, i64 0
+  %.c25 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c26 = getelementptr inbounds i8, ptr %.c25, i64 %v6
+  %.c27 = sub i64 %v38, %v6
+  %.c28 = trunc i64 %.c27 to i32
+  %.c29 = call i32 @WriteFile(ptr %v1, ptr %.c26, i32 %.c28, ptr %v39, ptr null)
+  %v40 = sext i32 %.c29 to i64
+  %.c30 = load i32, ptr %v39
+  %v41 = zext i32 %.c30 to i64
   %v43 = icmp eq i64 %v40, 0
-  br i1 %v43, label %.then36, label %.else37
-.then36:
-  %.c39 = call i32 @GetLastError()
-  %v46 = zext i32 %.c39 to i64
+  br i1 %v43, label %.then32, label %.else33
+.then32:
+  %.c35 = call i32 @GetLastError()
+  %v46 = zext i32 %.c35 to i64
   %v47 = call i64 @"os/host.failed#kept"(i64 %v46)
-  store i64 %v47, ptr %.s41
-  br label %.join38
-.else37:
-  store i64 0, ptr %.s41
-  br label %.join38
-.join38:
-  %v44 = load i64, ptr %.s41
+  store i64 %v47, ptr %.s37
+  br label %.join34
+.else33:
+  store i64 0, ptr %.s37
+  br label %.join34
+.join34:
+  %v44 = load i64, ptr %.s37
   %v50 = icmp samesign sgt i64 %v41, %v28
-  br i1 %v50, label %.then43, label %.else44
-.then43:
-  store i64 %v28, ptr %.s46
-  br label %.join45
-.else44:
-  store i64 %v41, ptr %.s46
-  br label %.join45
-.join45:
-  %v51 = load i64, ptr %.s46
+  %.sel39 = select i1 %v50, i64 %v28, i64 %v41
+  store i64 %.sel39, ptr %.s40
+  %v51 = load i64, ptr %.s40
   %v56 = add nuw nsw i64 %v6, %v51
   store i64 %v56, ptr %.s3
   store i64 %v51, ptr %.s4

@@ -217,10 +217,10 @@ entry:
   %.s23 = alloca ptr
   %.s27 = alloca ptr
   %.cell42 = alloca i32
-  %.s53 = alloca i1
-  %.s58 = alloca i1
-  %.s62 = alloca i64
-  %.s63 = alloca i64
+  %.s51 = alloca i1
+  %.s54 = alloca i1
+  %.s56 = alloca i64
+  %.s57 = alloca i64
   %v1 = call ptr @GlobalLock(ptr %v0)
   %v2 = icmp eq ptr %v1, null
   br i1 %v2, label %.then2, label %.else3
@@ -296,41 +296,23 @@ entry:
   %.c48 = load i32, ptr %v53
   %v56 = zext i32 %.c48 to i64
   %v58 = icmp eq i64 %v55, 0
-  br i1 %v58, label %.then50, label %.else51
-.then50:
-  store i1 false, ptr %.s53
-  br label %.join52
-.else51:
-  store i1 true, ptr %.s53
-  br label %.join52
-.join52:
-  %v59 = load i1, ptr %.s53
-  br i1 %v59, label %.then54, label %.else55
-.then54:
+  %.sel50 = select i1 %v58, i1 false, i1 true
+  store i1 %.sel50, ptr %.s51
+  %v59 = load i1, ptr %.s51
   %v66 = icmp eq i64 %v56, %v9
-  store i1 %v66, ptr %.s58
-  br label %.join56
-.else55:
-  store i1 false, ptr %.s58
-  br label %.join56
-.join56:
-  %v64 = load i1, ptr %.s58
-  br i1 %v64, label %.then59, label %.else60
-.then59:
-  store i64 0, ptr %.s62
-  br label %.join61
-.else60:
-  store i64 1, ptr %.s62
-  br label %.join61
-.join61:
-  %v69 = load i64, ptr %.s62
-  store i64 %v69, ptr %.s63
+  %.sel53 = select i1 %v59, i1 %v66, i1 false
+  store i1 %.sel53, ptr %.s54
+  %v64 = load i1, ptr %.s54
+  %.sel55 = select i1 %v64, i64 0, i64 1
+  store i64 %.sel55, ptr %.s56
+  %v69 = load i64, ptr %.s56
+  store i64 %v69, ptr %.s57
   br label %.join41
 .else40:
-  store i64 1, ptr %.s63
+  store i64 1, ptr %.s57
   br label %.join41
 .join41:
-  %v51 = load i64, ptr %.s63
+  %v51 = load i64, ptr %.s57
   %v77 = getelementptr i8, ptr %v30, i64 0
   %v78 = load i64, ptr %v30
   %v80 = call i1 @term.lang.release(ptr %v77, i64 %v78, i64 1)

@@ -320,40 +320,44 @@ module lang {
     // limbs is the limb library's (ir/limbs.go), this layer having no bignum.
     // A realization is a term over the host's operations (ADR 0089), so the
     // quotient and remainder by 10 are LLVM's `sdiv` and `srem`, inside their
-    // domain (10 is neither 0 nor −1) and ℤ's truncated division on S. A word
-    // has at most 19 digits: digit k at 19 − k, `top` the most significant,
-    // every index linear in k. −2⁶³ has no negation in the word and is its own
-    // numeral; every other negative n is a sign and the digits of −n. The
-    // digits are ASCII, so the text is ι of them, taken while b is live.
+    // domain (10 is neither 0 nor −1) and ℤ's truncated division on S.
+    // A NUMERAL IS A TABLE OF ITS LENGTH, MADE ONCE: the digits are counted, and
+    // then written from the last to the first into the table that is the text.
+    // They were written into 20 places of another, all 19 of them, and copied out
+    // (render-2026-12-28). −2⁶³ has no negation in the word and is its own
+    // numeral; every other negative n is a sign and the digits of −n.
     pub fn render(n ∈ -2^63..2^63-1) (String) {
         case {
             // a copy, as every other numeral is a table made here: of a choice of one and a literal, the program's one copy, neither is the choice's to release
             n < -9223372036854775807 -> ascii(utf8_encode("-9223372036854775808"), 0, 20)
-            else -> {
-                var b := array { 48 : _ ∈ 0..19 }
-                loop m = if n < 0 { 0 - n } else { n }, k = 0, top = 19 invariant 1 <= top {
-                    k > 18 && n < 0 -> { b[top - 1] := 45; ascii(b, top - 1, 21 - top) }
-                    k > 18 -> ascii(b, top, 20 - top)
-                    else -> {
-                        b[19 - k] := 48 + llvm.srem(m, 10)
-                        again(llvm.sdiv(m, 10), k + 1, if m > 0 { 19 - k } else { top })
-                    }
-                }
-            }
+            n < 0 -> numeral(1, 0 - n)
+            else -> numeral(0, n)
+        }
+    }
+
+    // how many digits m has: the least d with m < 10^d, and 1 of 0
+    fn width(m ∈ 0..2^63-1) (d ∈ 1..19) {
+        loop d = 1 { d > 18 -> 19; m < tens[d - 1] -> d; else -> again(d + 1) }
+    }
+    tens = array { 10, 10^2, 10^3, 10^4, 10^5, 10^6, 10^7, 10^8, 10^9, 10^10, 10^11, 10^12, 10^13, 10^14, 10^15, 10^16, 10^17, 10^18 }
+
+    // `-` s times, and m's digits
+    fn numeral(s ∈ 0..1, m ∈ 0..2^63-1) (String) {
+        var b := array { 45 : _ ∈ 0..s + width(m) - 1 }
+        loop q = m, k = len(b) - 1 {
+            k < s -> str.text_ascii(alloc(array { b[i] : i ∈ 0..len(b) - 1 }))
+            else -> { b[k] := 48 + llvm.srem(q, 10); again(llvm.sdiv(q, 10), k - 1) }
         }
     }
 
     // AT THE UNSIGNED WORD: the last digit by LLVM's unsigned division, and what is
     // left, below 2⁶⁴ / 10, is the signed word's. At most 20 digits, no sign.
     pub fn render_u(n ∈ u64) (String) {
-        var b := array { 48 : _ ∈ 0..19 }
-        b[19] := 48 + llvm.urem_by(n, 10)
-        loop m = llvm.udiv_by(n, 10), k = 1, top = 19 invariant 0 <= top {
-            k > 19 -> ascii(b, top, 20 - top)
-            else -> {
-                b[19 - k] := 48 + llvm.srem(m, 10)
-                again(llvm.sdiv(m, 10), k + 1, if m > 0 { 19 - k } else { top })
-            }
+        m = llvm.udiv_by(n, 10)
+        var b := array { 48 + llvm.urem_by(n, 10) : _ ∈ 0..(if m > 0 { width(m) } else { 0 }) }
+        loop q = m, k = len(b) - 2 {
+            k < 0 -> str.text_ascii(alloc(array { b[i] : i ∈ 0..len(b) - 1 }))
+            else -> { b[k] := 48 + llvm.srem(q, 10); again(llvm.sdiv(q, 10), k - 1) }
         }
     }
 

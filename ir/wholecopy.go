@@ -2,6 +2,7 @@ package ir
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -20,6 +21,9 @@ import (
 
 // PlantCopyOfAnyLength takes a part from the beginning for the whole, and PlantWholeCopiesMade makes every copy, as before (TestAWholeCopyIsTheTable).
 var PlantCopyOfAnyLength, PlantWholeCopiesMade bool
+
+// PlantBufferGoesOn makes a buffer the table where it is named again (TestAWholeCopyIsTheTable).
+var PlantBufferGoesOn bool
 
 // WholeCopies makes each such copy its table, and reports how many.
 func WholeCopies(tg *emit.Target, f *Func) int {
@@ -79,17 +83,25 @@ func WholeCopies(tg *emit.Target, f *Func) int {
 	}
 	closed := 0
 	var gone []V
-	f.Walk(func(r *Region) {
+	var walk func(r *Region, after func(func(V) bool) bool)
+	walk = func(r *Region, after func(func(V) bool) bool) {
+		if r == nil {
+			return
+		}
 		keep := make([]Stmt, 0, len(r.Stmts)) // def points into the old ones
-		for _, s := range r.Stmts {
-			if b, ok := wholeOf(&s, def, root); ok && def[b] != nil && oneWidth(s.Res[0], b) {
+		for i, s := range r.Stmts {
+			behind := func(is func(V) bool) bool { return namedFrom(r, i+1, is) || after(is) }
+			if b, ok := wholeOf(&s, def, root); ok && oneWidth(s.Res[0], b) {
 				c, d := s.Res[0], def[b]
 				switch {
 				case strings.HasPrefix(f.Types[b], "buffer "):
+					if behind(func(v V) bool { return root(v) == b }) && !PlantBufferGoesOn {
+						break
+					}
 					keep = append(keep, Stmt{Op: OFreeze, Args: []V{b}, Res: []V{c}, Line: s.Line, Src: s.Src})
 					closed++
 					continue
-				case d.Op == OTabulate || d.Op == OFreeze:
+				case d != nil && (d.Op == OTabulate || d.Op == OFreeze):
 					of[c] = b
 					if len(strings.Fields(f.Types[b])) == 2 {
 						f.Types[b] = f.Types[c] // its entries are the copy's, so they lie in the set that was said of those
@@ -104,14 +116,39 @@ func WholeCopies(tg *emit.Target, f *Func) int {
 					continue
 				}
 			}
+			for _, q := range s.Sub {
+				walk(q, behind)
+			}
 			keep = append(keep, s)
 		}
+		walk(r.Then, after)
+		walk(r.Else, after)
 		r.Stmts = keep
-	})
+	}
+	walk(f.Body, func(func(V) bool) bool { return false })
 	for _, c := range gone {
 		renameIn(f.Body, c, root(c))
 	}
 	return len(gone) + closed
+}
+
+// namedFrom is whether r from its i-th statement on, or its end, names what is asked for. A BUFFER BECOMES THE TABLE WHERE NOTHING NAMES IT AGAIN, there or behind any block it stands in:
+// one that goes on, to a store, out of its loop, into the next round or back to who lent it, may be stored into, and the table is what it was. The rule of copying (contract.go) makes a
+// second one of a text; of a table read as one it does not, and the program was refused by W7 (render-2026-12-28). PlantBufferGoesOn.
+func namedFrom(r *Region, i int, is func(V) bool) bool {
+	if r == nil {
+		return false
+	}
+	if slices.ContainsFunc(r.Args, is) || r.T == TBranch && is(r.Cond) || namedFrom(r.Then, 0, is) || namedFrom(r.Else, 0, is) {
+		return true
+	}
+	for ; i < len(r.Stmts); i++ {
+		s := &r.Stmts[i]
+		if slices.ContainsFunc(s.Args, is) || slices.ContainsFunc(s.Store, is) || slices.ContainsFunc(s.Sub, func(q *Region) bool { return namedFrom(q, 0, is) }) {
+			return true
+		}
+	}
+	return false
 }
 
 // wholeOf is the table that s copies whole.

@@ -145,7 +145,7 @@ proven programs of the corpus (`examples/logic/`).
 **The standing goal** (hamza) is **the Go standard library, package by package, program first**: a program in the language that needs a package, its algebra, and exactly the declarations it calls, checked. When a package
 hits a wall that needs language work, stop, research it, design it.
 
-**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. On integers of any size, since a row is two carry chains ([rowasm](gauntlet/results/rowasm-2026-12-19.md), [rows](gauntlet/results/rows-2026-12-19.md)): π at 6,000 digits 0.88 times Go by hand, Catalan's numbers 0.84 to 0.91 ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)); what was postponed is in
+**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. On integers of any size: π at 6,000 digits 0.88 times Go by hand, Catalan's numbers 0.84 to 0.91 ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured
@@ -194,8 +194,7 @@ trees, and D (`core/desugar.go`) makes the core term; `LoadResolved` resolves mo
 `try` and `expect`. **The evaluator** (`eval/`, [spec/eval.md](docs/spec/eval.md), ADR 0203) stages each
 entry point: ⟦·⟧ out of the trees into values and code, places static values (ADR 0205), claims statements,
 and writes **the IR** (ADR 0032, [spec/ir.md](docs/spec/ir.md)), structured SSA with π-parameters, which
-every analysis and every backend reads. The β/δ reducer, the old type checker and the refinement layer were
-deleted at step 5's exit (reducerdel-2026-12-06); what below still names them is the old compiler's history.
+every analysis and every backend reads.
 
 **On the IR**: `ir.Decide` proves each operation inside its set (intervals over ℤ̄, thresholds, trip
 bounds, the relational difference) and refuses the program or, under `-checked`, traps; size-change
@@ -217,8 +216,7 @@ postconditions and a definition's claim
 **The IR's text is the printers' whole input** (ADR 0038): `gen -ir` writes IR_P, and `cmd/check`
 reprints every program from that text alone, byte for byte. Four printers, `ir/golang`, `ir/js`,
 `ir/java` and `ir/llvm` (LLVM IR, ADR 0080, [llvm.md](docs/spec/llvm.md): a join a slot that mem2reg
-makes a φ, and a flag only where the IR proved it), sharing `ir/plan`. The term backends, the term
-interval analysis and `ir/x86` (MASM) are deleted (irstep4a, irstep4j, mastretire-2026-11-03).
+makes a φ, and a flag only where the IR proved it), sharing `ir/plan`.
 
 ## The language today
 
@@ -242,8 +240,7 @@ option (b), jswitch5b-2026-10-16).
   are D's (ADR 0017); a guard chain costs nothing ([cond-2026-09-19](gauntlet/results/cond-2026-09-19.md)).
 - **Effects are evaluated in program order** (ADR 0010, [effects.md](docs/spec/effects.md), [eval.md](docs/spec/eval.md)):
   a purity bit per primitive, impure by default; the evaluator emits each impure call once, where it is written, and binds a
-  value where the residual needs it, so **work stays where it was written** (ADR 0071). ADR 0010's side condition on β was
-  this for the deleted reducer.
+  value where the residual needs it, so **work stays where it was written** (ADR 0071).
 - **Iteration is `loop x = z { φ -> again(…); else -> r }`** (ADR 0015); a loop whose state stays static is run by staging, its run its proof (ADR 0217). `again` is a jump in a tail: an
   arm's body, a block's end, a host call's continuation (ADR 0027), a `try` or `expect` success arm
   (ADR 0041), each arm of a `case` or an `if` in a tail (ADR 0076, 0202), the body of a tuple pattern over a loop in a

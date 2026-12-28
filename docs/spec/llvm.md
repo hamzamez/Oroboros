@@ -698,6 +698,12 @@ statement's value is an SSA register `%vN`, its IR_P number.
   (ADR 0080 item 2). It is sound under poison, since `select` takes none from the operand it does not
   choose (LangRef). It is printed by hand because clang `-O2` does not make it: the sieve's count of
   unmarked bytes ran at 0.99 of MASM as a branch and 0.63 as selects (backend-2026-10-26 §4).
+- **An `if` whose value is data, both arms computing only such operations**, is that `select` too, and one
+  that only says where to go is a branch: a truth value is control where a branch is taken by it, alone or
+  through another such `if`, and any other value is data
+  ([choice](../../gauntlet/results/choice-2026-12-28.md): three counts of letters in 0.52 of the time,
+  and the tokenizer 1.28 times slower where every truth value was computed). A flag of an arm not chosen
+  may be false, and says nothing, by the same rule of poison.
 - **`branch c`** at a region's end is `br i1`.
 - **`unreachable`** is LLVM's `unreachable`, after the call to `abandon`.
 - **A π-parameter** is its source renamed (L9): it prints nothing, and reads of it read its source.

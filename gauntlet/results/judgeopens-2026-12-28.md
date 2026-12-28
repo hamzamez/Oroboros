@@ -24,3 +24,16 @@ The last one is no false alarm but a blind spot: a relation between what a funct
 - `ir/hostrun.go`: a run enters a body at its call (`enter`), with its own values, states and reckoning of what has changed. What the body takes as known of what it is given is asked there.
 - `ir.Judged`: what a run finds is a fault of the compiler's and none of the program's. It ends the compile, and no body is opened for it.
 - `TestARunGoesIntoABody` (cmd/gen), with eight faults: each of the six above, the false relation, and the opening that says nothing.
+
+**Every program is now compiled as its user's is**: of the corpus, 1,275 programs and targets compiled with the judges and without have one text, all 1,275.
+
+## Paid and bought
+
+| | |
+|---|---|
+| bought | the check asks of the code that is used; 62 runs' functions are judged and not opened |
+| compiler | `ir/hostrun.go`, the run into a body; `eval/bodies.go`, that what a run finds is told |
+| emitted text | none for a user; the baseline's, 62 runs, at the batch's accept |
+| run time, code size, language | nothing |
+| compile time | a user's none; the check's, not measured apart |
+| made less general | nothing |

@@ -1,6 +1,6 @@
 package main
 
-// WHAT A STOPPED RUN HAD FOUND STANDS (stopped-2026-12-27). A run from scratch wrote its record when it ended, so one that was stopped, by a person, a restart or a crash, left nothing, and two hours were run again.
+// WHAT A STOPPED RUN HAD FOUND STANDS (stopped-2026-12-28). A run from scratch wrote its record when it ended, so one that was stopped, by a person, a restart or a crash, left nothing, and two hours were run again.
 // A verdict is a statement of its key, "under key K, test t passed", true when it is computed and not when the run ends: so each group's tests and each step are written down as they end, in .check/sofar.json, and the next
 // run from scratch within the day continues from there, as it continues one that failed (resumes). The run's own record, once written, replaces it.
 //

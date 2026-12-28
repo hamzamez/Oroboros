@@ -429,6 +429,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **A relation answers whether an operation is in the word, not by how much** ([pastrung](../../gauntlet/results/pastrung-2026-12-28.md)), so what follows from it is known less well than it could be.
 
+**What makes `emit`'s test process grow to 6.4 GB in a check.** Twice on 2026-12-28 it did, near the end of the compiler step, and the check ended itself; `emit`'s groups held 1.2 to 2.7 GB when it was continued, and 3.7 at the most outside a check, with every processor busy, an empty store, or the check's settings. Not found. A watcher that notes each process's tests and memory caught only the good run; it is to run beside the next full check. To be tried with it: a test's room as what lives and at most 1 GB more, not twice it, which was no slower for `emit`'s largest tests and held 0.7 GB less.
+
 **A planted fault that nothing shows**: with `PlantHeadsUnderChecked` on, `TestAPowerPastTheWordIsHeldInZ` finds its program compiled where it is to be refused, on `main` at 53b392e46 too. A merge plants the faults of the files it touches, and the run of every fault, `cmd/check -night`, has not been made since the count began. The program is to be found again, or the rule shown needless.
 
 **Two words where they cross a loop or a quotient, on Go.** Such a value is held in `*big.Int`. The one-walk trial holds it in two words, and its worker measured `gauntlet/differential/cases/big-divmod.oro` at 0.04 of the time and `mod64.oro` at 0.01 (branch `onewalk`, onewalk-held-2026-12-28 §4, a shared machine). Not measured again by the compiler's side. Blocked by nothing.

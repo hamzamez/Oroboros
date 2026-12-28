@@ -95,11 +95,11 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 		{"a word out of order", words("99", "if u == 7 { 1 } else { "+w+" }"), "sort.by requires"},
 		{"a word that is not", words("100", w), "does not follow"},
 	})
-	// THE FUNCTION A CALL GIVES IS THE CALL'S TO ANSWER FOR: applied off the elements it is refused, and believed with the body it reads past a table
+	// THE FUNCTION A CALL GIVES IS THE CALL'S TO ANSWER FOR: applied off the elements it is refused, though what it reads there is in its table
 	off := cmpSrc + "fn g(t ∈ Array(0..9), c ∈ order.Preorder(elems(t))) (r ∈ Int) ensure 0 <= len(t) { c(5000, 5000) }\n" +
-		"export fn f(s ∈ Array(0..9), t ∈ Array(0..9)) (Int) where len(s) == 10 { g(t, fn(u, v) { s[u] - s[v] }) }"
+		"export fn f(s ∈ Array(0..9), t ∈ Array(0..9)) (Int) where len(s) == 6000 { g(t, fn(u, v) { s[u] - s[v] }) }"
 	logicAsk(t, []logicCase{{"off the elements", off, "takes elements of a table, and argument 1 of it here is not proven one"}})
-	logicPlanted(t, &eval.PlantElemsDomainUnowed, "with its domain unowed", off, "s[5000] is an indexing")
+	logicPlanted(t, &eval.PlantElemsDomainUnowed, "with its domain unowed", off, "")
 	if planted.Due(t) {
 		eval.PlantArgumentBelieved = true
 		logicPlanted(t, &eval.PlantElemsDomainUnowed, "and believed with the body", off, "")

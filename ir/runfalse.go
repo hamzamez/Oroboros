@@ -31,17 +31,21 @@ var PlantUnsaidBelieved bool
 var PlantSymbolsMadeUp bool
 
 const (
-	falseSteps = 300000 // the statements of all the runs of a function's claims: a day that is wrong one year in 400 is met then
-	falseSlice = 6000   // and of those made at once
-	falseShare = 5      // what a proof takes for each part that the runs take beside it
-	falseWide  = 1024   // the values a ∀ is asked at
-	falseIdle  = 60     // after so many runs that ask nothing, nothing is asked
+	falseSteps   = 300000 // the statements of all the runs of a function's claims: a day that is wrong one year in 400 is met then
+	falseSlice   = 6000   // and of those made at once
+	falseShare   = 5      // what a proof takes for each part that the runs take beside it
+	falseWide    = 1024   // the values a ∀ is asked at
+	falseIdle    = 60     // after so many runs that ask nothing, nothing is asked
+	falseSeen    = 48     // the values nearest a claim that are asked of the prover
+	falseEntries = 8      // of a table, those whose values are asked of the prover
+	falseUnmet   = 8      // and after so many whose values are none the prover allows, that claim is left to it
 )
 
 // ranFalse is where a claim is false: the values, and which part of it, -1 where it has none.
 type ranFalse struct {
 	at   string
 	part int
+	sure bool // nothing in the run was drawn: it is what the program does
 }
 
 // runs are the runs of a function's claims, made a slice at a time: one before anything is sought, and the others WHILE A PROOF GOES ON, a fifth of its time, within a single question of arithmetic too. What is false then ends it. So who is right pays
@@ -52,6 +56,8 @@ type ranFalse struct {
 type runs struct {
 	x     *prover
 	left  map[*Claim]bool // the claims not found false
+	unmet map[*Claim]int  // how many runs were false at one with values that cannot be
+	asker *prover         // the one that is asked whether they can
 	no    map[*Claim]ranFalse
 	near  []*big.Int
 	laws  map[string]bool // whether a closed law is proven
@@ -66,7 +72,7 @@ type runs struct {
 }
 
 func newRuns(x *prover) *runs {
-	u := &runs{x: x, left: map[*Claim]bool{}, no: map[*Claim]ranFalse{}, near: []*big.Int{big.NewInt(3)}, laws: map[string]bool{}, steps: falseSteps, one: x.f.Every == nil && !x.f.Unsaid, began: time.Now()}
+	u := &runs{x: x, left: map[*Claim]bool{}, unmet: map[*Claim]int{}, no: map[*Claim]ranFalse{}, near: []*big.Int{big.NewInt(3)}, laws: map[string]bool{}, steps: falseSteps, one: x.f.Every == nil && !x.f.Unsaid, began: time.Now()}
 	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !s.Claim.Unsought && s.Claim.Memory == 0 {
@@ -74,7 +80,7 @@ func newRuns(x *prover) *runs {
 			}
 		}
 	})
-	if len(u.left) == 0 || PlantClaimsUnrun {
+	if len(u.left) == 0 || PlantClaimsUnrun || faultElsewhere() {
 		return nil
 	}
 	constantsOf(x.f.Body, func(n int64) {
@@ -83,6 +89,26 @@ func newRuns(x *prover) *runs {
 		}
 	})
 	return u
+}
+
+// faultElsewhere is whether a rule other than those of the runs is planted with its fault. No run is made then: what such a rule wrongly proves is false, and a run that says so first
+// would hide that nothing else does.
+func faultElsewhere() bool {
+	on := core.ActivePlants()
+	if on == "" {
+		return false
+	}
+	for _, p := range strings.Split(on, ",") {
+		if !ofTheRuns[p] {
+			return true
+		}
+	}
+	return false
+}
+
+var ofTheRuns = map[string]bool{
+	"ir.PlantConstantsGuessed": true, "ir.PlantUnsaidBelieved": true, "ir.PlantSymbolsMadeUp": true, "ir.PlantSettledOutside": true, "ir.PlantUnmetRefuses": true,
+	"ir.PlantProvenElsewhereUnread": true, "ir.PlantBrokenLawUnsaid": true, "ir.PlantNameOfTwo": true, "eval.PlantDefinitionUnnamed": true,
 }
 
 // done is whether no run is left to make.
@@ -108,8 +134,12 @@ func (u *runs) slice(steps int) {
 		if u.idle++; r.decided > 0 {
 			u.idle = 0
 		}
-		if r.no != nil {
-			u.no[r.no.Claim] = ranFalse{u.x.valuesOf(r, r.no), r.part}
+		if r.no != nil && !u.meets(r) {
+			if u.unmet[r.no.Claim]++; u.unmet[r.no.Claim] >= falseUnmet {
+				delete(u.left, r.no.Claim)
+			}
+		} else if r.no != nil {
+			u.no[r.no.Claim] = ranFalse{u.x.valuesOf(r, r.no), r.part, !r.drew}
 			delete(u.left, r.no.Claim)
 		}
 	}
@@ -117,6 +147,113 @@ func (u *runs) slice(steps int) {
 	u.spent += time.Since(from)
 }
 
+// PlantUnmetRefuses refuses a claim that a run is false at, whatever is known there of the run's values (TestARunSaysNothingOfWhatItCannotCheck).
+var PlantUnmetRefuses bool
+
+// meets is whether the values of r, where it is false, are ones that what is known there allows.
+//
+// A RUN KNOWS A PROGRAM BY WHAT ITS STATEMENTS SAY, AND THE PROVER BY MORE: that the entries of a table a host wrote are in the set it is declared to write, that what 'some holds is
+// in its set where the tag is 'some's. Each such fact told to the run by itself would leave the next one out. So the two are asked to agree: the numbers of the run that are seen
+// from this point are given to it, and where no more follows than that this cannot be, it is no value of the program's.
+func (u *runs) meets(r *hostRun) (yes bool) {
+	if PlantUnmetRefuses {
+		return true
+	}
+	if u.asker == nil {
+		u.asker = newProver(u.x.tg, u.x.f)
+		u.asker.asked = true
+		u.asker.claimSteps()
+	}
+	y, s := u.asker, r.no
+	at, ok := y.claimAt[s]
+	if !ok {
+		return false
+	}
+	y.within(func() {
+		seen := visible(u.x.f, s)
+		args := slices.Clone(s.Args) // which the claim speaks of by their places
+		for _, a := range seen[max(0, len(seen)-falseSeen):] {
+			if !slices.Contains(args, a) {
+				args = append(args, a)
+			}
+		}
+		var are []*Prop
+		is := func(e *Expr, v hval, ty string) {
+			if n := r.numberOf(v, ty); n != nil {
+				are = append(are, Cmp("eq", e, &Expr{K: EConst, N: n}))
+			}
+		}
+		for k, a := range args {
+			e, v, ty := &Expr{K: EArg, I: k}, r.env[a], r.f.Types[a]
+			if is(e, v, ty); !v.tab {
+				continue
+			}
+			are = append(are, Cmp("eq", &Expr{K: ELen, L: e}, Const(int64(len(v.arr)))))
+			for i := 0; i < min(len(v.arr), falseEntries); i++ {
+				is(Binary(EAt, e, Const(int64(i))), v.arr[i], elemType(ty))
+			}
+		}
+		p := s.Claim.P
+		if len(are) > 0 {
+			p = &Prop{K: POr, Subs: []*Prop{Neg(&Prop{K: PAnd, Subs: are}), p}}
+		}
+		yes = y.prove(at.r, at.at, p, args) == 0
+	})
+	return yes
+}
+
+// visible are the values that may be spoken of at s, in the order they are made.
+func visible(f *Func, s *Stmt) (out []V) {
+	var in func(b *Region, seen []V) bool
+	in = func(b *Region, seen []V) bool {
+		for ; b != nil; b = b.Else {
+			seen = append(seen[:len(seen):len(seen)], b.Params...)
+			for _, pi := range b.Pis {
+				seen = append(seen, pi.V)
+			}
+			for i := range b.Stmts {
+				q := &b.Stmts[i]
+				if q == s {
+					out = seen
+					return true
+				}
+				for _, c := range q.Sub {
+					if in(c, seen) {
+						return true
+					}
+				}
+				seen = append(seen, q.Res...)
+			}
+			if b.T != TBranch {
+				break
+			}
+			if in(b.Then, seen) {
+				return true
+			}
+		}
+		return false
+	}
+	in(f.Body, f.Params)
+	return out
+}
+
+// elemType is the type of an entry of a table of type ty.
+func elemType(ty string) string {
+	if e := core.ArrayElem(ty); e != "" {
+		return e
+	}
+	return strings.TrimPrefix(ty, "buffer ")
+}
+
+// numberOf is the number that v is, nil where it is none.
+func (r *hostRun) numberOf(v hval, ty string) *big.Int {
+	if v.tab || v.obj != nil || v.cell != nil || v.text != nil || r.tg.ValueType(ty) == "f64" || !r.ofIntegers(ty) && !isInt(ty) {
+		return nil
+	}
+	return v.i
+}
+
+// law is whether a closed formula is proven.
 func (u *runs) law(p *Prop) bool {
 	key := p.Show(func(int) string { return "?" })
 	is, asked := u.laws[key]
@@ -127,10 +264,29 @@ func (u *runs) law(p *Prop) bool {
 	return is
 }
 
+// PlantBrokenLawUnsaid asks a ∀ over more values than are tried of none, so that a law the function given breaks is not known to be, and what rests on it is refused in its place (TestAFalseClaimIsRunFirst).
+var PlantBrokenLawUnsaid bool
+
+// everFalse is whether no run finds claim c to hold, of those that say.
+func (u *runs) everFalse(c *Claim) bool {
+	u.steps = falseSlice
+	for u.steps > 0 {
+		u.seed++
+		r := newRun(u.x.tg, u.x.f, u.seed, u.near)
+		r.asks, r.law, r.left = map[*Claim]bool{c: true}, u.law, hostSteps
+		was := r.left
+		runSaid(r)
+		if u.steps -= was - max(r.left, 0) + 20; r.held > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // found are the claims a run is false at, after a slice of so many statements more. One that refuses the program ends its proof.
 func (u *runs) found(steps int) map[*Claim]ranFalse {
 	u.slice(steps)
-	if u.x.Stats.no = u.no; len(u.no) > 0 && u.one {
+	if u.x.Stats.no, u.x.Stats.runs = u.no, u; len(u.no) > 0 && u.one {
 		panic(ranOut{})
 	}
 	return u.no
@@ -176,6 +332,7 @@ func falseJudged(tg *emit.Target, f *Func) error {
 // falseFirst are the claims of a proof that was ended: those a run is false at, and then every other, which nothing is said of.
 func (u *runs) falseFirst() []*Stmt {
 	u.x.Stats.of = u.x
+	u.x.claimSteps()
 	var out []*Stmt
 	for _, first := range []bool{true, false} {
 		u.x.f.Walk(func(r *Region) {
@@ -184,7 +341,6 @@ func (u *runs) falseFirst() []*Stmt {
 				if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed {
 					continue
 				}
-				u.x.claimAt[s] = step{r, i}
 				if _, ran := u.x.Stats.no[s.Claim]; ran == first {
 					out = append(out, s)
 				}
@@ -192,6 +348,17 @@ func (u *runs) falseFirst() []*Stmt {
 		})
 	}
 	return out
+}
+
+// claimSteps says where each claim stands.
+func (x *prover) claimSteps() {
+	x.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil {
+				x.claimAt[s] = step{r, i}
+			}
+		}
+	})
 }
 
 // proveRun is prove of s's claim, which ends where a run is false at it.
@@ -262,7 +429,9 @@ func (r *hostRun) asksOf(s *Stmt) {
 	}
 	h, said := (&hostAsk{r: r, s: s}).prop(s.Claim.P, nil)
 	if said {
-		r.decided++
+		if r.decided++; h {
+			r.held++
+		}
 	}
 	if said && !h {
 		r.no, r.part = s, -1
@@ -342,10 +511,35 @@ func (q *hostAsk) endsOf(d *Prop, x string, at *hostBound) (lo, hi *big.Int) {
 	return lo, hi
 }
 
+// some are values between lo and hi, of a domain with too many to try each.
+func (q *hostAsk) some(lo, hi *big.Int) (out []*big.Int) {
+	if PlantBrokenLawUnsaid {
+		return nil
+	}
+	c := q.r.rnd("some", 0)
+	from := []*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(-1), big.NewInt(7), lo, hi, wide(lo, hi, c), wide(lo, hi, c)}
+	for _, n := range from {
+		if n != nil && (lo == nil || lo.Cmp(n) <= 0) && (hi == nil || n.Cmp(hi) <= 0) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
 // overAll decides p, a ∀ or an ∃, over every value its domain has, where that is few.
 func (q *hostAsk) overAll(p *Prop, at *hostBound) (holds, said bool) {
 	lo, hi := q.endsOf(p.Subs[0], p.X, at)
 	if lo == nil || hi == nil || new(big.Int).Sub(hi, lo).Cmp(big.NewInt(falseWide)) > 0 {
+		for _, n := range q.some(lo, hi) { // one that breaks it is enough
+			q.r.step()
+			there := &hostBound{x: p.X, n: n, next: at}
+			if d, ok := q.prop(p.Subs[0], there); !ok || !d {
+				continue
+			}
+			if h, ok := q.prop(p.Subs[1], there); ok && h == (p.K == PExists) {
+				return h, true
+			}
+		}
 		if at == nil && p.K == PForall && q.r.law != nil { // a law of a function that is given: proven of the one that this run is given, or not known
 			if of, closed := q.r.ofGiven(p); closed && q.r.law(of) {
 				return true, true

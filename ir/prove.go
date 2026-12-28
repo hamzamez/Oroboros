@@ -105,8 +105,10 @@ type prover struct {
 	searching  bool  // the invariants' search, whose candidates are not yet facts
 	runs       *runs // of the claims, where one left open refuses the program (runfalse.go)
 	openClaims []*Stmt
-	left       *int // how many attempts at a question it may still make, nil where as many as it needs (explainLeast)
-	asked      bool // its claims are questions, which may be left unanswered (fit.go)
+	unstored   bool         // no answer stored is read (within)
+	owns       map[string]V // whose a name is, of two values that have it: a loop's variable at this round and at the next (knownAt)
+	left       *int         // how many attempts at a question it may still make, nil where as many as it needs (explainLeast)
+	asked      bool         // its claims are questions, which may be left unanswered (fit.go)
 	shownVars  map[string]string
 	saidVars   map[string]bool // the variables of the facts the last `known:` line said (known.go)
 	binders    map[V]string
@@ -118,6 +120,7 @@ type ProveStats struct {
 	Claims, Near, Far, Arrays, Invariant, Open int
 	of                                         *prover             // what left a claim open, its invariants found: one more question of the function is asked of it (isFalse)
 	no                                         map[*Claim]ranFalse // the claims a run is false at (runfalse.go)
+	runs                                       *runs               // that say so
 	Tries                                      int                 // the attempts at a question, a proof's work whatever the machine (explainLeast)
 }
 
@@ -3695,18 +3698,83 @@ func (st *ProveStats) isFalse(tg *emit.Target, f *Func, o *Stmt) bool {
 	return follows
 }
 
-// follows is whether p follows at o from what is known there, asked at a question's cost.
+// loops is whether f has a loop.
+func loops(f *Func) (is bool) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			is = is || r.Stmts[i].Op == OLoop
+		}
+	})
+	return is
+}
+
+// knownAt is what is known at o of what its claim names, and values where that is so and the claim false.
+func (st *ProveStats) knownAt(o *Stmt) (out, where string) {
+	x := st.of
+	func() {
+		x.owns, x.shownVars = map[string]V{}, nil
+		for _, v := range o.Args {
+			if n := x.sourceName(v); n != "" {
+				x.owns[n] = x.rootOf(v)
+			}
+		}
+		defer func() { x.owns, x.shownVars = nil, nil }()
+		x.lastHyps = nil
+		at := x.claimAt[o]
+		x.within(func() {
+			was := x.asked
+			x.asked = true // a refusal by the sets alone gathers no facts, and there would be none to say
+			defer func() { x.asked = was }()
+			x.prove(at.r, at.at, o.Claim.P, o.Args)
+		})
+		out, where = x.known(x.lastHyps), x.falseAt(x.lastHyps)
+	}()
+	return out, where
+}
+
+// negated is whether o's claim is proven false, its invariants sought too.
+func (st *ProveStats) negated(tg *emit.Target, f *Func, o *Stmt, p *Prop) (yes bool) {
+	was := o.Claim.P
+	defer func() { o.Claim.P = was }()
+	o.Claim.P = Neg(p)
+	left := saidTries
+	fits(func() {
+		y := newProver(tg, f)
+		y.asked, y.left = true, &left
+		y.within(func() {
+			y.provenClaims(f, o)
+			yes = !slices.Contains(y.openClaims, o)
+		})
+	})
+	return yes
+}
+
+// follows is whether p follows at o from what is known there, as far as a proof of so much work says.
 func (st *ProveStats) follows(o *Stmt, p *Prop) (yes bool) {
 	x := st.of
-	at, ok := x.claimAt[o]
-	if !ok {
-		return false
-	}
-	was := x.asked
-	x.asked = true
-	defer func() { x.asked = was }()
-	fits(func() { yes = x.proveTo(at.r, at.at, p, o.Args, 1) > 0 })
+	at := x.claimAt[o]
+	x.within(func() { yes = x.prove(at.r, at.at, p, o.Args) > 0 })
 	return yes
+}
+
+// saidWork is how many steps of arithmetic a refusal's words may take for each question they ask. A count and no time, and of answers stored none is read, so that the words are the same on every machine.
+const saidWork = 3000
+
+// saidTries is how many attempts are made at the proof that a claim is false.
+const saidTries = 60
+
+// within makes a proof that ends after saidWork.
+func (x *prover) within(proof func()) {
+	steps := 0
+	ctx, was := x.ctx, x.unstored
+	x.ctx, x.unstored = presburger.NewContext(), true
+	x.ctx.Long = func() {
+		if steps++; steps > saidWork {
+			panic(ranOut{})
+		}
+	}
+	defer func() { x.ctx, x.unstored = ctx, was }()
+	x.ranOut(func() { fits(proof) })
 }
 
 // PlantEveryClaimAsked proves the function again for each question of a refusal (TestARefusalAsksOneClaim).
@@ -4441,13 +4509,22 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				}}
 			}
 			if no, ran := st.no[c]; ran {
-				whole, wholeAt = "", no.at
+				// OF NO LOOP, what is known has a model that is what the function is given, and the least of them says it best; of a loop it may be no round there is
+				if whole, wholeAt = st.knownAt(o); wholeAt == "" || loops(f) {
+					wholeAt = no.at
+				}
 				// said as below, of the part that the run is false at, and nothing is sought again. False of every run, by what is known at its point alone, is said false
 				p, part := c.P, ""
 				if p.K == PAnd && no.part >= 0 && len(c.Parts) == len(p.Subs) && !PlantConjunctUnnamed {
 					p, part = p.Subs[no.part], c.Parts[no.part]
 				}
-				ever := !PlantRefutationUntried && st.follows(o, Neg(p))
+				ever := !PlantRefutationUntried && (no.sure || st.follows(o, Neg(p)) || st.runs != nil && st.runs.everFalse(c) && st.negated(tg, f, o, p))
+				asFalse := func(what string) error {
+					if no.sure && no.at != "" && loops(f) { // which round it is
+						what += "\n  false at: " + no.at
+					}
+					return fmt.Errorf("%s: %s", at, what)
+				}
 				switch {
 				case c.Say == "":
 					of := core.ShowName(c.Of)
@@ -4458,16 +4535,16 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 						part = c.What
 					}
 					if ever {
-						return fmt.Errorf("%s: %s requires %s, which is false here", at, of, part)
+						return asFalse(fmt.Sprintf("%s requires %s, which is false here", of, part))
 					}
 					return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", at, of, part), whole, wholeAt)
 				case part != "" && c.SayPart != "":
 					if ever && c.FalsePart != "" {
-						return fmt.Errorf("%s: %s", at, fmt.Sprintf(c.FalsePart, part))
+						return asFalse(fmt.Sprintf(c.FalsePart, part))
 					}
 					return knownSaid(fmt.Sprintf("%s: %s", at, fmt.Sprintf(c.SayPart, part)), whole, wholeAt)
 				case ever && c.False != "":
-					return fmt.Errorf("%s: %s", at, c.False)
+					return asFalse(c.False)
 				}
 				return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, o)), whole, wholeAt)
 			}

@@ -111,6 +111,8 @@ type hostRun struct {
 	decided int
 	no      *Stmt
 	part    int
+	drew    bool                // something was made up
+	held    int                 // of those it said, how many held
 	law     func(p *Prop) bool  // whether a closed law is proven
 	specs   []*Spec             // the functions of the logic being computed
 	knew    map[string]*big.Int // what they were of integers
@@ -433,6 +435,7 @@ func (r *hostRun) thing(v V, key string, g *hostGroup) hval {
 }
 
 func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
+	r.drew = true
 	key = brief(key)
 	x := hval{key: key}
 	fs := r.fields(ty)
@@ -1301,6 +1304,7 @@ func (r *hostRun) answer(vs []V, key string, b *Region, at int) {
 		clear(r.open)
 		if r.asks != nil {
 			r.guess = guess
+			r.left -= len(all) // a draw is work as a statement is
 		}
 		for _, v := range vs {
 			r.env[v] = was[v]
@@ -1363,13 +1367,16 @@ func (r *hostRun) believed(s *Stmt) bool {
 	if s.Op != ORequire || s.Claim == nil || !s.Claim.Assumed {
 		return false
 	}
-	if !s.Claim.Theorem {
+	if !s.Claim.Theorem || r.asks != nil && !PlantProvenElsewhereUnread { // of the answer of a function that is not run, it is what the answer is drawn by
 		return true
 	}
 	of, _, _ := strings.Cut(s.Claim.Of, "#")
 	_, host := r.tg.Prims.Get(of)
 	return host && !PlantHostsWordProven
 }
+
+// PlantProvenElsewhereUnread has a run of claims draw what a function of the program answers whatever is proven of it (TestARunSaysNothingOfWhatItCannotCheck).
+var PlantProvenElsewhereUnread bool
 
 // PlantHostsWordProven asks every one of its own, as before (TestARunGoesIntoABody).
 var PlantHostsWordProven bool

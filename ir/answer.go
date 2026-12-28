@@ -88,7 +88,7 @@ func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 
 // stored is the answer of a question that is long mostly, looked for before it is asked.
 func (x *prover) stored(kind string, hyps []*presburger.Formula, last bool, ask func() bool) bool {
-	if NoCache || cacheDir() == "" {
+	if NoCache || x.unstored || cacheDir() == "" {
 		return ask()
 	}
 	trimOne.Do(trimCache)
@@ -111,7 +111,7 @@ func (x *prover) stored(kind string, hyps []*presburger.Formula, last bool, ask 
 
 // quickly is the quick procedure's answer, which looks for itself once the question has gone long, and is stored where it took long.
 func (x *prover) quickly(hyps []*presburger.Formula) presburger.Result {
-	if NoCache || cacheDir() == "" {
+	if NoCache || x.unstored || cacheDir() == "" {
 		return x.ctx.Quick(hyps)
 	}
 	var path string

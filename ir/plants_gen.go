@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1092 planted faults, registered so that a memo can key on the active ones.
+// 1096 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -92,6 +92,7 @@ func init() {
 		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundaryTableUnasked":         &PlantBoundaryTableUnasked,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
+		"PlantBrokenLawUnsaid":              &PlantBrokenLawUnsaid,
 		"PlantBufferGoesOn":                 &PlantBufferGoesOn,
 		"PlantBufferOutlined":               &PlantBufferOutlined,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
@@ -567,6 +568,7 @@ func init() {
 		"PlantNameAgainstEUnnamed":          &PlantNameAgainstEUnnamed,
 		"PlantNameBelowKeepsRow":            &PlantNameBelowKeepsRow,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
+		"PlantNameOfTwo":                    &PlantNameOfTwo,
 		"PlantNamedRangeAnyInteger":         &PlantNamedRangeAnyInteger,
 		"PlantNamesCounted":                 &PlantNamesCounted,
 		"PlantNamesGoneBeforeFits":          &PlantNamesGoneBeforeFits,
@@ -726,6 +728,7 @@ func init() {
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantProofPruned":                  &PlantProofPruned,
 		"PlantProvenClaimsAskedAgain":       &PlantProvenClaimsAskedAgain,
+		"PlantProvenElsewhereUnread":        &PlantProvenElsewhereUnread,
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
@@ -1028,6 +1031,7 @@ func init() {
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnitUnwritten":                &PlantUnitUnwritten,
 		"PlantUnknownIsConstant":            &PlantUnknownIsConstant,
+		"PlantUnmetRefuses":                 &PlantUnmetRefuses,
 		"PlantUnmovedAsked":                 &PlantUnmovedAsked,
 		"PlantUnprovenRoundIsTheLast":       &PlantUnprovenRoundIsTheLast,
 		"PlantUnreachedOwed":                &PlantUnreachedOwed,

@@ -38,6 +38,21 @@ export fn main() { io.print_int(total(array { 1, 0, 0, 5 })) }
 			t.Errorf("the refusal does not say %q: %s", c.says, said)
 		}
 	}
+	// AND WHAT IS KNOWN IS SAID OF THE SAME VALUES: `lo < hi` was of the round before, beside `lo = 3, hi = 3` of the next
+	const halves = `use io
+export fn find(a ∈ Array(Int), t ∈ Int) (r ∈ Int) where 0 < len(a) && len(a) <= 1000000 ensure r <= len(a) {
+    loop lo = 0, hi = len(a) invariant 0 <= lo && lo <= hi && hi <= len(a) && (hi == len(a) || t < a[hi]) {
+        lo >= hi -> lo
+        a[lo] < t -> again(lo + 1, hi)
+        else -> again(lo, hi - 1)
+    }
+}
+export fn main() { io.print_int(find(array { 1, 3, 5, 8 }, 5)) }
+`
+	round := func() string { said, _ := asked(halves); return said }
+	if said := round(); strings.Contains(said, "lo < hi") || !strings.Contains(said, "false at: a = array { ") {
+		t.Errorf("what is known is of the round before: %s", said)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -46,6 +61,13 @@ export fn main() { io.print_int(total(array { 1, 0, 0, 5 })) }
 		defer func() { ir.PlantClaimsUnrun = false }()
 		if said, n := asked(adds); n == 0 {
 			t.Errorf("no claim is run, and no proof is sought: %s", said)
+		}
+	}()
+	func() {
+		ir.PlantNameOfTwo = true
+		defer func() { ir.PlantNameOfTwo = false }()
+		if said := round(); !strings.Contains(said, "lo < hi") {
+			t.Errorf("a name is of two values, and the other is not said: %s", said)
 		}
 	}()
 	func() {
@@ -64,9 +86,9 @@ export fn main() { io.print_int(total(array { 1, 0, 0, 5 })) }
 	}()
 }
 
-// A RUN SAYS NOTHING OF WHAT IT CANNOT CHECK: that a function given answers 5 of every integer is no question a run can ask, and none of those a run gives is so; the claim that follows is true.
+// A RUN SAYS NOTHING OF WHAT IT CANNOT CHECK: that something is so of every integer it can only try at some, so what it is given may not keep it; the claim that follows is true.
 func TestARunSaysNothingOfWhatItCannotCheck(t *testing.T) {
-	const src = "fn at(c ∈ fn(x ∈ Int) (Int) pure) (r ∈ Int) where (∀ x ∈ Int : c(x) == 5) ensure r == 5 { c(1) }\nexport fn main() (Int) { at(fn(x) { 5 }) }\n"
+	const src = "export fn f(n ∈ Int) (r ∈ Int) where (∀ k ∈ Int : k != 4 || n <= k + 1) ensure r <= 5 { n }\n"
 	was := ir.HostsOn
 	ir.HostsOn = true
 	defer func() { ir.HostsOn = was }()
@@ -81,27 +103,49 @@ func TestARunSaysNothingOfWhatItCannotCheck(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	func() {
-		ir.PlantSymbolsMadeUp = true
-		defer func() { ir.PlantSymbolsMadeUp = false }()
-		if err := logicGen(t, bits); err == nil || !strings.Contains(err.Error(), "and a run is false at") {
-			t.Errorf("a function in a claim is made up, and nothing is found: %v", err)
-		}
-	}()
-	const whole = "use int\nexport fn f(n ∈ 0..1000) (r ∈ Int) ensure r == n { assert int.only(n, 7, n / 7, n % 7); n }\n"
+	const whole = "export fn f(n ∈ Nat, q ∈ Int) (r ∈ Int) where n == 7 * q ensure 7 * r >= 0 { q }\n"
 	if err := logicGen(t, whole); err != nil {
 		t.Fatal(err)
 	}
-	func() {
-		ir.PlantSettledOutside = true
-		defer func() { ir.PlantSettledOutside = false }()
-		if err := logicGen(t, whole); err == nil || !strings.Contains(err.Error(), "and a run is false at") {
-			t.Errorf("an unknown is given a value outside its set, and nothing is found: %v", err)
-		}
-	}()
-	ir.PlantUnsaidBelieved = true
-	defer func() { ir.PlantUnsaidBelieved = false }()
-	if err := logicGen(t, src); err == nil || !strings.Contains(err.Error(), "and a run is false at") {
-		t.Errorf("what a run cannot check is believed, and nothing is found: %v", err)
+	// what a function of the program answers, where it is not run, is drawn by what is proven of it
+	const day = "fn odd(t ∈ Array(0..9)) (r ∈ 0..1000, k ∈ 0..2000) ensure r < k { loop i = 0, s = 0 { i >= len(t) -> (s, 2 * s + 1 - s); else -> again(i + 1, (s + t[i] * 3) mod 900) } }\n" +
+		"fn small(n ∈ Int, k ∈ Int) (Int) where n < k { k - n }\nexport fn f(t ∈ Array(0..9)) (Int) { (r, k) = odd(t); small(r, k) }\n"
+	from := eval.CloseFrom
+	eval.CloseFrom = 1
+	defer func() { eval.CloseFrom = from }()
+	if err := logicGen(t, day); err != nil {
+		t.Fatal(err)
 	}
+	// Each fault makes up a run that is none of the program's. The prover knows its values cannot be, and the run is nothing; where it is not asked, a claim that is proven is called false.
+	for _, c := range []struct {
+		what, src string
+		p         *bool
+		known     bool // to the prover, whose own values they are not
+	}{
+		{"a function in a claim is made up", bits, &ir.PlantSymbolsMadeUp, true},
+		{"an unknown is given a value outside its set", whole, &ir.PlantSettledOutside, true},
+		{"what a run cannot check is believed", src, &ir.PlantUnsaidBelieved, false},
+		{"what is proven of an answer is not read", day, &ir.PlantProvenElsewhereUnread, true},
+	} {
+		func() {
+			*c.p = true
+			defer func() { *c.p, ir.PlantUnmetRefuses = false, false }()
+			if err := logicGen(t, c.src); c.known && err != nil {
+				t.Errorf("%s, and the prover is not asked whether it can be: %v", c.what, err)
+			}
+			ir.PlantUnmetRefuses = true
+			if err := logicGen(t, c.src); err == nil || !strings.Contains(err.Error(), "and a run is false at") {
+				t.Errorf("%s, and nothing is found: %v", c.what, err)
+			}
+		}()
+	}
+}
+
+// A LAW THAT A GIVEN FUNCTION BREAKS IS REFUSED AS THAT LAW, and not as what rests on it further on.
+func TestALawIsRefusedAsTheLaw(t *testing.T) {
+	const src = "fn sum(t ∈ Array(0..9), op ∈ fn(x ∈ Int, y ∈ Int) (Int) pure) (r ∈ Int) where len(t) == 3 {\n" +
+		"    assert ∀ x ∈ Int : ∀ y ∈ Int : op(x, y) == op(y, x)\n    assert op(t[0], 5) == op(5, t[0])\n    op(t[0], t[1])\n}\n" +
+		"export fn f(t ∈ Array(0..9)) (Int) where len(t) == 3 { sum(t, fn(x, y) { x - y }) }\n"
+	logicAsk(t, []logicCase{{"a difference", src, "∀ x"}})
+	logicPlanted(t, &ir.PlantBrokenLawUnsaid, "nothing said of a law that is broken", src, "op")
 }

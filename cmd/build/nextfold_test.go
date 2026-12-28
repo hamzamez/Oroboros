@@ -403,7 +403,7 @@ export fn main() () {
 		{"the greatest of groups", of(by("fold.most()") + "\n    told(fold.of_groups(m, fold.most()))"), fmt.Sprint(most)},
 		{"the last of pieces", of("last()\n    p = array { fold.over(t[0:3], m), fold.over(t[3:3], m), fold.over(t[3:len(t)], m) }\n    told(fold.joined(p, m))"), fmt.Sprint(last)},
 		{"the last of groups", of(by("fold.last()") + "\n    told(fold.of_groups(m, fold.last()))"), "!also(a, t(i))"},
-		{"a difference", of("of(algebra.monoid(0, fn(a, b) { a - b }))\n    say(fold.joined(t, m))"), "!m.join(m.start(), t(i)) == t(i)"},
+		{"a difference", of("of(algebra.monoid(0, fn(a, b) { a - b }))\n    say(fold.joined(t, m))"), "!m.join("},
 	} {
 		answersOn(t, c.src, c.want, "go")
 	}

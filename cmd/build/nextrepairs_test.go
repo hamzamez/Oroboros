@@ -403,7 +403,7 @@ export fn main() {
 }
 `
 	answersOn(t, src, "5", "go", "windows", "browser")
-	answersOn(t, wrong, "!head's parameter r is in Array(0..255), which is not proven here", "go")
+	answersOn(t, wrong, "!head's parameter r is in Array(0..255), and is given a value outside it", "go")
 	if !planted.Due(t) {
 		return
 	}

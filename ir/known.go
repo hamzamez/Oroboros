@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -22,6 +23,9 @@ const knownMax = 8
 
 // PlantKnownUnsaid says no `known:` line, as the evaluator's refusals had none (TestARefusalSaysWhatIsKnown).
 var PlantKnownUnsaid bool
+
+// PlantNameOfTwo says what is known of either value that has a name, a loop's variable at this round and at the next, beside the values of one: `lo < hi` beside `lo = 3, hi = 3` (TestAFalseClaimIsRunFirst).
+var PlantNameOfTwo bool
 
 // PlantKnownUnfiltered says every fact of the last attempt, connected to the goal or not (TestARefusalSaysWhatIsKnown).
 var PlantKnownUnfiltered bool
@@ -358,6 +362,9 @@ func (x *prover) varName(v string) string {
 	var id int
 	if _, err := fmt.Sscanf(v, "v%d", &id); err == nil && fmt.Sprintf("v%d", id) == v {
 		n = x.sourceName(V(id))
+		if is, two := x.owns[n]; two && is != x.rootOf(V(id)) && !slices.Contains(x.f.Params, x.rootOf(V(id))) && !PlantNameOfTwo {
+			n = ""
+		}
 	} else if _, err := fmt.Sscanf(v, "n%d", &id); err == nil && fmt.Sprintf("n%d", id) == v {
 		if t := x.sourceName(V(id)); t != "" {
 			n = "len(" + t + ")"
@@ -365,6 +372,18 @@ func (x *prover) varName(v string) string {
 	}
 	x.shownVars[v] = n
 	return n
+}
+
+// rootOf is what v renames, through every π.
+func (x *prover) rootOf(v V) V {
+	for i := 0; i < 64; i++ {
+		of, ok := x.piOf[v]
+		if !ok {
+			break
+		}
+		v = of
+	}
+	return v
 }
 
 // sourceName is a value in the program's names: its binder (a parameter's, a loop variable's), or the application it computes,

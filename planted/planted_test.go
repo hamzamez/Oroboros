@@ -146,6 +146,11 @@ func TestASearchDrawsFromTheCodeItReads(t *testing.T) {
 	if Seed(t) == a {
 		t.Error("other code draws the same")
 	}
+	t.Setenv("ORO_SEED", "17")
+	if Seed(t) != 17 {
+		t.Error("a seed said by hand is not the one drawn from")
+	}
+	t.Setenv("ORO_SEED", "")
 	if !DueAt(t, 0) {
 		return
 	}

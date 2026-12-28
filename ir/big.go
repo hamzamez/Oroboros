@@ -1355,7 +1355,7 @@ var PlantRungForgets bool
 // carried states on an operation that stays in the word what was proven of it, where its operands' own sets do not say it.
 //
 // WHAT IS KNOWN IS CARRIED, as the ring's demand carries it (demand.go). A fit had by a relation, that v = (m + n) − (c + n) is m − c and so −(v / 5) a word's, is of a term the rung takes apart: v / 5 is then a call answering
-// some word, whose least has no negation, and a right program was refused by the decision after the rung, which decides no verdict (ADR 0210; marks-2026-12-28 §4).
+// some word, whose least has no negation, and a right program was refused by the decision after the rung, which decides no verdict (ADR 0210; pastrung-2026-12-28).
 func (g *bigs) carried(s *Stmt) {
 	if PlantRungForgets || !countedOp(s) || s.Lemma || s.Type != "" || s.Held || s.Mode == MTrap || s.Mode == MWrap || s.Mode == MWrapPair {
 		return

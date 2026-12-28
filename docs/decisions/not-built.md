@@ -425,6 +425,10 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **`oro run` builds what `oro gen` refuses** (the book's session, 2026-12-25): an `export fn` that `main` does not call, with a mistake of sorts in its body, since a run compiles what `main` reaches. It is to be said, as a function nothing calls is.
 
+**A program's own folder is searched to its bottom** (2026-12-28), for the files that give a module to a target (`provides T M`), up to three times a compile. The smallest program takes 0.1 to 0.2 s in a folder of its own, and 1.5 s beside 5,845 folders. A file that gives M can only stand at M's place, so the search could follow the modules a program names; what is lost is the refusal of one that stands elsewhere.
+
+**A relation answers whether an operation is in the word, not by how much** ([pastrung](../../gauntlet/results/pastrung-2026-12-28.md)), so what follows from it is known less well than it could be.
+
 **Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 
 ## 9. Waiting for a program

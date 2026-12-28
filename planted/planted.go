@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -83,6 +84,9 @@ func Sample(full int) int {
 // Seed is what a random search draws from: of the code it reads (ORO_DRAW, the check's key of the test's package) and the test's name, so that a verdict is a function of its key as every other test's is, and each change of the compiler
 // draws again; by hand, the clock's. A draw from the clock made a merge's verdict luck, once in eighty runs for one test (resume-2026-12-23). PlantSeedOfTheClock.
 func Seed(t testing.TB) int64 {
+	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil { // said by hand, to draw again what failed: half the searches read it and half did not, and a program one drew was lost (pastrung-2026-12-28)
+		return v
+	}
 	key := os.Getenv("ORO_DRAW")
 	if key == "" || PlantSeedOfTheClock {
 		return time.Now().UnixNano()

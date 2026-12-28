@@ -122,7 +122,7 @@ export fn main() () { run(2) }
 	}
 }
 
-// WHAT IS PROVEN IS CARRIED PAST THE RUNG (ir/big.go, carried; marks-2026-12-28 §4): that v = (m + n) − (2^31 + n) is m − 2^31, so v / −5 a word's, is had by a relation of terms the rung computes exactly. Beside it, −(v / 5) was judged again by the
+// WHAT IS PROVEN IS CARRIED PAST THE RUNG (ir/big.go, carried; pastrung-2026-12-28): that v = (m + n) − (2^31 + n) is m − 2^31, so v / −5 a word's, is had by a relation of terms the rung computes exactly. Beside it, −(v / 5) was judged again by the
 // set v / 5 is read back in, whose least has no negation: a right program was refused, drawn by TestRandomGuards.
 func TestWhatIsProvenIsCarriedPastTheRung(t *testing.T) {
 	planted.Beside(t)

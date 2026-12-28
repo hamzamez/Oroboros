@@ -184,6 +184,9 @@ func TestAQuestionIsLeft(t *testing.T) {
 		t.Errorf("held %v after %v, %v", h, time.Since(t0), err)
 	}
 	left := asked() - n
+	if !planted.Due(t) {
+		return
+	}
 	steps, rows := presburger.DecisionBudget, presburger.RowBudget
 	presburger.DecisionBudget, presburger.RowBudget, n = 200, 2000, asked() // small, or it is the minute
 	ir.PlantQuestionPursued = true

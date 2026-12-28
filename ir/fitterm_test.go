@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // fitHost is the stated meaning of the hosts' bignum operations the fits'
@@ -154,6 +155,9 @@ func TestAQuestionOfTwoWordsIsNotSearchedFor(t *testing.T) {
 	}
 	if n := searched("int"); n != 0 {
 		t.Errorf("a product of two words in two words: %d searches", n)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantEveryQuestionSought = true
 	n := searched("int")

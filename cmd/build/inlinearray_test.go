@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // fontRoundTrip makes the font a LOGFONTA names and asks GDI for it back: the
@@ -99,6 +100,9 @@ export fn main() {
 	}
 	if t.Failed() {
 		return // a planted fault says nothing where the program does not run
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for name, plant := range map[string]*bool{"laid out as a pointer": &emit.PlantInlineAsPointer,
 		"unwritten": &llvm.PlantInlineUnwritten, "unread": &llvm.PlantInlineUnread} {

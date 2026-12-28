@@ -102,6 +102,9 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 			t.Errorf("%q: refused %v, want the reason %q", src.prog, err, src.why)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	func() { // the evaluator's: a program with no main refused for that before what it says is decided
 		eval.PlantNoEntryFirst = true
 		defer func() { eval.PlantNoEntryFirst = false }()

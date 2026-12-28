@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/js"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A MAP IS READ AT ANY KEY (the book's finding 111, ADR 0234 item 8; ir/readkey.go): every key of a map is a word's, so at an integer no word holds the read is 'none, whatever its
@@ -36,6 +37,9 @@ export fn main() () {
 		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != want {
 			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantReadKeyUntested = true
 	_, err := runOn(t, src, "go")

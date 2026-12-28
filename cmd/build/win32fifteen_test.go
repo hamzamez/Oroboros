@@ -219,7 +219,7 @@ export fn main() {
 // A TEXT OF COM'S THAT A CALL LEAVES IS GIVEN BACK, and the program says nothing: half a million of them hold no more memory than one. Planted, the sentence that it is the program's taken away, each is kept, as each was before this stage. Ended by hand it is ended once,
 // by SysFreeString and by no other's end, and not used after.
 func TestATextOfAutomationsIsGivenBack(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("programs are built and run; -short skips it")
 	}
@@ -243,9 +243,6 @@ func TestATextOfAutomationsIsGivenBack(t *testing.T) {
 			t.Errorf("%s: %d bytes of text, and there are %d; the process holds %d KiB more", target, k, units, kib)
 		}
 	}
-	if _, kib := grew(ranWith(t, changedTargets(t, "oleauto", " ensure pbstrOut ↦ _ {", " {"), textsAgain)); kib < 8000 {
-		t.Errorf("planted, a text that is nobody's: the process holds %d KiB more", kib)
-	}
 	const free = "oleauto.SysFreeString(b)"
 	for _, c := range []struct{ what, body, want string }{
 		{"left to the compiler", "ignore(print.print_str(bstr.read(b)))", ""},
@@ -259,6 +256,12 @@ func TestATextOfAutomationsIsGivenBack(t *testing.T) {
 			t.Errorf("%s: %q, and it is to be %q", c.what, got, c.want)
 		}
 		t.Logf("%s: %s", c.what, filepath.ToSlash(got))
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if _, kib := grew(ranWith(t, changedTargets(t, "oleauto", " ensure pbstrOut ↦ _ {", " {"), textsAgain)); kib < 8000 {
+		t.Errorf("planted, a text that is nobody's: the process holds %d KiB more", kib)
 	}
 }
 

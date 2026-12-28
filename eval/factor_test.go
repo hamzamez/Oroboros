@@ -10,6 +10,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // factored compiles src for windows and says how many entries were staged again calling kept definitions, how many fell back,
@@ -99,6 +100,9 @@ func TestTheSecondStagingDecidesNothing(t *testing.T) {
 		n, back, code, err := factored(t, src)
 		if err != nil || n == 0 || back != 0 {
 			t.Fatalf("%s: factored %d, fell back %d, %v", c.src, n, back, err)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		*c.plant, ir.PlantFitUnasked = true, true // asked of the prover, what is decided again is proven again, its relations being its to know
 		n2, back2, code2, err := factored(t, src)

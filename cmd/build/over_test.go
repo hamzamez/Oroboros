@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // overHist is the histogram of π's first eleven digits through host, with no
@@ -69,6 +70,9 @@ func TestACallbackOverATable(t *testing.T) {
 	twice := countEq("        k := k + 2\n", "    io.print_int(k * 1152921504606846976)\n")
 	if out, err := runOn(t, twice, "go"); err != nil || out != "9223372036854775808" {
 		t.Errorf("two a call times 2^60: %q, %v; want 9223372036854775808", out, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantCellStepUnit = true
 	out, err := runOn(t, twice, "go")

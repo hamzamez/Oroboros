@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // onNode compiles src for Node and answers what its first export gives at n = 3.
@@ -64,7 +65,7 @@ func TestAComponentsWriteIsItsOwn(t *testing.T) {
 		if got, err := onNode(t, src); err != nil || got != c.want {
 			t.Errorf("%s: %q, %v; want %s", c.what, got, err, c.want)
 		}
-		if c.plant == nil {
+		if c.plant == nil || !planted.Due(t) {
 			continue
 		}
 		*c.plant = true
@@ -82,6 +83,9 @@ func TestAComponentsWriteIsItsOwn(t *testing.T) {
 		src := head + c.body + "\n}\n"
 		if _, err := onNode(t, src); err == nil || !strings.Contains(err.Error(), "is written twice in one assignment") {
 			t.Errorf("want a refusal of a place written twice, got %v of\n%s", err, c.body)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		core.PlantPlaceWrittenTwice = true
 		got, err := onNode(t, src)

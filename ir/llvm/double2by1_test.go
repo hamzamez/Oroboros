@@ -2,6 +2,7 @@ package llvm_test
 
 import (
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 )
@@ -33,6 +34,9 @@ func TestASignedQuotientOfEIsTheMagnitudes(t *testing.T) {
 		}
 		if signedBySeven(ll) || !strings.Contains(ll, "div i128") && !strings.Contains(ll, "rem i128") {
 			t.Errorf("by 7: want the magnitude's unsigned division and no signed i128 one:\n%s", ll)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		llvm.PlantDivTI3(true)
 		ll, err = compile(t, src)

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // segWordsSrc cuts a text's words into a table, then counts the distinct words through a map keyed by them, and how
@@ -88,6 +89,9 @@ func TestATableOfWordsIsTheTableOfTheirSegments(t *testing.T) {
 	}
 	if want, _ := runOn(t, segWordsSrc, "go"); !strings.HasPrefix(want, "512") {
 		t.Errorf("the words' count: Go printed %q, want 512 \"the\" and 2 distinct words", want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantSegmentAnyText = true
 	got, err := runOn(t, twoTextsSrc, "windows")

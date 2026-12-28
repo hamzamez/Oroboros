@@ -8,6 +8,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // called is the program functions an entry point calls whose names begin with a definition's.
@@ -63,6 +64,9 @@ func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
 	defer func() { ir.ClosedLoopsRun, eval.PlantStaticWordNarrowest, eval.PlantEntryIsCode = true, false, false }()
 	if _, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil); err != nil {
 		t.Fatal(err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	eval.PlantGeneralVerdict = true
 	defer func() { eval.PlantGeneralVerdict = false }()

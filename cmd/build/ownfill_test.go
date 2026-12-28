@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE OWNS WHAT WAS MOVED INTO IT (containment-research §7; ir/release.go's filled): u is t's words in another order, or two words of its own, and the two arms are one
@@ -41,12 +42,6 @@ export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); z = alloc(
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}
 	}
-	ir.PlantFillUnread = true
-	_, err = runOn(t, src, "windows")
-	ir.PlantFillUnread = false
-	if err == nil || !strings.Contains(err.Error(), "W11") {
-		t.Errorf("with a rule's elements unread: want W11's refusal, got %v", err)
-	}
 	// a word listed twice is neither place's, and a call's answer may be a word of what it was given
 	const twice = `use io
 fn pick(t ∈ Array(String), n ∈ 1..9) (String) where len(t) == 3 { if n > 4 { t[0] } else { t[1] } }
@@ -67,6 +62,15 @@ export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); g(s, 3); g
 	want, err = runOn(t, twice, "go")
 	if got, e := runOn(t, twice, "windows"); err != nil || e != nil || got != want {
 		t.Errorf("a word at two places: %q, %v; want %q, %v", got, e, want, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFillUnread = true
+	_, err = runOn(t, src, "windows")
+	ir.PlantFillUnread = false
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("with a rule's elements unread: want W11's refusal, got %v", err)
 	}
 }
 

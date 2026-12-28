@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A WINDOWS EXPORT'S INTEGERS ARE C'S (finding 113, ADR 0147 item 4, assessment-2026-12-03 §5 item 1). An entry point of a
@@ -53,6 +54,9 @@ func TestAWindowsExportsIntegersAreCs(t *testing.T) {
 	// on Go the parameter is the host's integer of any size: no refusal
 	if err := gen(refused[1].src, "go"); err != nil {
 		t.Errorf("go: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantEntryIntegersUnchecked = true
 	defer func() { ir.PlantEntryIntegersUnchecked = false }()

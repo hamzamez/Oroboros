@@ -134,6 +134,9 @@ export fn main() {
 		t.Errorf("a window answered: %v", err)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantNoWindows = true
 	out, err := runOn(t, prog(late), "go")
 	emit.PlantNoWindows = false

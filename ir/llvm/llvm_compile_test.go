@@ -12,6 +12,7 @@ import (
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE LLVM PRINTER ON PROGRAMS THE COMPILER THAT SHIPS COMPILES (step 4b, reducerdel-2026-12-06): until then these tests lowered
@@ -119,6 +120,9 @@ func TestACallIntoTheEmptySetNeverReturns(t *testing.T) {
 	}
 	if !strings.Contains(out, "call void @llvm.trap()\n  unreachable") {
 		t.Errorf("the trap should end its block:\n%s", out)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantBottomFault = true
 	defer func() { emit.PlantBottomFault = false }()

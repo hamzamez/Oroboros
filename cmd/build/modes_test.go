@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A MODE IS KEPT (spec/local.md §5): `inout` and `linear` are read at a call, so a
@@ -66,20 +67,6 @@ export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() {
 			t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
 		}
 	}
-	eval.PlantModeTakesValue = true
-	_, err := buildOnly(t, inc+"fn app(k) { var n := 0; k(n); n }\nexport fn main() { io.print_int(app(fn(x) { inc(x) })) }", "go")
-	eval.PlantModeTakesValue = false
-	if err == nil || strings.Contains(err.Error(), "takes a cell in scope") {
-		t.Errorf("eval.PlantModeTakesValue: want it refused without the mode's sentence, got %v", err)
-	}
-	// P2: one place lent to one call twice, refused above, compiles under its fault; the evaluator then answers it by
-	// reference, 11, since a place is a static value (ADR 0205)
-	eval.PlantPlaceLentTwice = true
-	out, err := runOnMayFail(t, two+`export fn main() { var n := 0; both(n, n); io.print_int(n) }`, "go")
-	eval.PlantPlaceLentTwice = false
-	if err != nil {
-		t.Errorf("eval.PlantPlaceLentTwice: want both(n, n) built, got %q, %v", out, err)
-	}
 	// WHAT STAYS: two cells, a value beside a cell, one cell lent twice in turn, a
 	// λ that reads another cell.
 	for src, want := range map[string]string{
@@ -95,5 +82,22 @@ export fn main() { var n := 0; var m := 5; m := 6; inc(n, fn() { m }); io.print_
 				t.Errorf("%s on %s: %q, %v; want %q", src, target, out, err, want)
 			}
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantModeTakesValue = true
+	_, err := buildOnly(t, inc+"fn app(k) { var n := 0; k(n); n }\nexport fn main() { io.print_int(app(fn(x) { inc(x) })) }", "go")
+	eval.PlantModeTakesValue = false
+	if err == nil || strings.Contains(err.Error(), "takes a cell in scope") {
+		t.Errorf("eval.PlantModeTakesValue: want it refused without the mode's sentence, got %v", err)
+	}
+	// P2: one place lent to one call twice, refused above, compiles under its fault; the evaluator then answers it by
+	// reference, 11, since a place is a static value (ADR 0205)
+	eval.PlantPlaceLentTwice = true
+	out, err := runOnMayFail(t, two+`export fn main() { var n := 0; both(n, n); io.print_int(n) }`, "go")
+	eval.PlantPlaceLentTwice = false
+	if err != nil {
+		t.Errorf("eval.PlantPlaceLentTwice: want both(n, n) built, got %q, %v", out, err)
 	}
 }

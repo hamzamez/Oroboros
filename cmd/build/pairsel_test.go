@@ -54,6 +54,58 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
 		}
 	}
+	// A WORD DIVIDED BY A PAIR ABOVE IT is the identity: |a| < b, so a rem b = a
+	// and a / b = 0, and no digit of the divisor is read. The Mersenne hash's
+	// first step, (0·K + 0) % (2⁶¹ − 1), meets it. The step after reads
+	// h = (2⁴¹ − 1)·2²⁰ + 5, past JavaScript's word, made by arithmetic: a
+	// table's element is a word by storage.
+	const mersenne = "use io\n\n" +
+		"fn step(h ∈ 0..2^61-2, i ∈ 0..1000) (0..2^61-2) { (h * 1234567890123456789 + i % 251) % (2^61 - 1) }\n\n" +
+		"export fn main() {\n" +
+		"    t = array { 0, 7, 2199023255551 }\n" +
+		"    loop i = 0 {\n" +
+		"        i < 1 -> {\n" +
+		"            io.print_int(t[i + 1] % (2^61 - 1))\n" +
+		"            io.print_int(t[i + 1] / (2^61 - 1))\n" +
+		"            io.print_int(step(t[i + 2] * 2^20 + 5, t[i + 1]))\n" +
+		"            again(i + 1)\n" +
+		"        }\n" +
+		"        else -> ()\n" +
+		"    }\n" +
+		"}\n"
+	const wantM = "7 0 1694627943690564991"
+	for _, tg := range []string{"js", "go"} {
+		if got, err := runOn(t, mersenne, tg); err != nil || got != wantM {
+			t.Errorf("the Mersenne step on %s: want %s, got %q, %v", tg, wantM, got, err)
+		}
+	}
+
+	// A VALUE OF U HELD EXACTLY LEAVES AS U DOES: at a host's any, the decimal
+	// string `pair-box` would give (console.log prints it so), and the
+	// division's value reaches it unrefused
+	const logged = "use js/console\n\n" +
+		"fn third(a ∈ 0..2^32-1) (Int) { a * a / 3 }\n\n" +
+		"export fn main() {\n" +
+		"    t = array { 4294967295 }\n" +
+		"    loop i = 0 {\n" +
+		"        i < 1 -> { console.log(third(t[i])); again(i + 1) }\n" +
+		"        else -> ()\n" +
+		"    }\n" +
+		"}\n"
+	if got, err := runOn(t, logged, "js"); err != nil || got != "6148914688373205675" {
+		t.Errorf("a division of U logged on JavaScript: want 6148914688373205675, got %q, %v", got, err)
+	}
+	// and in a list of many, a product a pair holds beside it
+	const many = "use js/console\n\n" +
+		"fn show(a ∈ 0..2^32-1) () { console.log(\"at\", a * a, a * a / 3, a) }\n\n" +
+		"export fn main() {\n    t = array { 4294967295 }\n    loop i = 0 { i < 1 -> { show(t[i]); again(i + 1) }; else -> () }\n}\n"
+	const wantMany = "at 18446744065119617025 6148914688373205675 4294967295"
+	if got, err := runOn(t, many, "js"); err != nil || got != wantMany {
+		t.Errorf("a list of U's values logged on JavaScript: want %s, got %q, %v", wantMany, got, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	// the operations' faults answer wrongly
 	for name, plant := range map[string]*bool{
 		"PlantPairCompareLowOnly":  &ir.PlantPairCompareLowOnly,
@@ -86,60 +138,11 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 		}
 	}
 
-	// A WORD DIVIDED BY A PAIR ABOVE IT is the identity: |a| < b, so a rem b = a
-	// and a / b = 0, and no digit of the divisor is read. The Mersenne hash's
-	// first step, (0·K + 0) % (2⁶¹ − 1), meets it. The step after reads
-	// h = (2⁴¹ − 1)·2²⁰ + 5, past JavaScript's word, made by arithmetic: a
-	// table's element is a word by storage.
-	const mersenne = "use io\n\n" +
-		"fn step(h ∈ 0..2^61-2, i ∈ 0..1000) (0..2^61-2) { (h * 1234567890123456789 + i % 251) % (2^61 - 1) }\n\n" +
-		"export fn main() {\n" +
-		"    t = array { 0, 7, 2199023255551 }\n" +
-		"    loop i = 0 {\n" +
-		"        i < 1 -> {\n" +
-		"            io.print_int(t[i + 1] % (2^61 - 1))\n" +
-		"            io.print_int(t[i + 1] / (2^61 - 1))\n" +
-		"            io.print_int(step(t[i + 2] * 2^20 + 5, t[i + 1]))\n" +
-		"            again(i + 1)\n" +
-		"        }\n" +
-		"        else -> ()\n" +
-		"    }\n" +
-		"}\n"
-	const wantM = "7 0 1694627943690564991"
-	for _, tg := range []string{"js", "go"} {
-		if got, err := runOn(t, mersenne, tg); err != nil || got != wantM {
-			t.Errorf("the Mersenne step on %s: want %s, got %q, %v", tg, wantM, got, err)
-		}
-	}
 	ir.PlantPairSmallByLarge, ir.PlantPairOpStays = true, true
 	_, err := runJSMayFail(t, mersenne)
 	ir.PlantPairSmallByLarge, ir.PlantPairOpStays = false, false
 	if err == nil || !strings.Contains(err.Error(), "not a power of two") {
 		t.Errorf("with PlantPairSmallByLarge: want 7 %% (2^61 - 1) refused on JavaScript, got %v", err)
-	}
-
-	// A VALUE OF U HELD EXACTLY LEAVES AS U DOES: at a host's any, the decimal
-	// string `pair-box` would give (console.log prints it so), and the
-	// division's value reaches it unrefused
-	const logged = "use js/console\n\n" +
-		"fn third(a ∈ 0..2^32-1) (Int) { a * a / 3 }\n\n" +
-		"export fn main() {\n" +
-		"    t = array { 4294967295 }\n" +
-		"    loop i = 0 {\n" +
-		"        i < 1 -> { console.log(third(t[i])); again(i + 1) }\n" +
-		"        else -> ()\n" +
-		"    }\n" +
-		"}\n"
-	if got, err := runOn(t, logged, "js"); err != nil || got != "6148914688373205675" {
-		t.Errorf("a division of U logged on JavaScript: want 6148914688373205675, got %q, %v", got, err)
-	}
-	// and in a list of many, a product a pair holds beside it
-	const many = "use js/console\n\n" +
-		"fn show(a ∈ 0..2^32-1) () { console.log(\"at\", a * a, a * a / 3, a) }\n\n" +
-		"export fn main() {\n    t = array { 4294967295 }\n    loop i = 0 { i < 1 -> { show(t[i]); again(i + 1) }; else -> () }\n}\n"
-	const wantMany = "at 18446744065119617025 6148914688373205675 4294967295"
-	if got, err := runOn(t, many, "js"); err != nil || got != wantMany {
-		t.Errorf("a list of U's values logged on JavaScript: want %s, got %q, %v", wantMany, got, err)
 	}
 	ir.PlantListOfAnyApart = true
 	if got, err := runJSMayFail(t, many); err == nil && got == wantMany {

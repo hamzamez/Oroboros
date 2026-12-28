@@ -16,6 +16,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE TENTH STAGE (winten-2026-12-26): four programs a person asks for and a Windows tool answers, each held to the tool, and the fold of what is in the cache.
@@ -77,6 +79,9 @@ func TestTheHopsAreTracerts(t *testing.T) {
 		if got, want := hops("192.0.2.1", "1"), first[0]+"\nhops: not come to\n"; got != want {
 			t.Errorf("%s: %q, and tracert has %q", target, got, want)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: the time to live where the kind of service is
 	if got := exampleOf(t, "windows", "hops", [3]string{"ipexport", "c(Ttl, Tos, Flags, OptionsSize", "c(Tos, Ttl, Flags, OptionsSize"})("192.0.2.1", "1"); len(first) > 0 && strings.Contains(got, first[0]) {
@@ -144,6 +149,9 @@ func TestWhoIsAllowedIsIcaclss(t *testing.T) {
 	}
 	if got := exampleOf(t, "windows", "allowed", [3]string{})(filepath.Join(dir, "none")); !strings.Contains(got, "not told, error 2") {
 		t.Errorf("of a file there is none of, %q", got)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: the mask read where the entry's kind is
 	if got, _ := said("windows", [3]string{"securitybaseapi", "mask : held.number(held.past(p, 4))", "mask : held.number(p)"}); fmt.Sprint(got) == fmt.Sprint(want) {
@@ -226,6 +234,9 @@ func TestTheTasksAreTasklists(t *testing.T) {
 			t.Errorf("%s: %d wrong, %q", target, len(bad), bad[:min(len(bad), 5)])
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	// PLANTED: rows as long as the shorter structure's
 	if bad := wrong("windows", [3]string{"wtsapi32", "pCount, 2 * basetsd.POINTER_BYTES + 48", "pCount, 2 * basetsd.POINTER_BYTES + 40"}); len(bad) == 0 {
 		t.Error("rows of another length are not seen")
@@ -268,7 +279,7 @@ func TestTheRecordsAreNslookups(t *testing.T) {
 			}
 		}
 		// PLANTED: a server's preference read where its name is
-		if c.kind == "mx" {
+		if c.kind == "mx" && planted.Due(t) {
 			if _, want, ok := fits(exampleOf(t, "windows", "records", [3]string{"windns", "held.number(held.past(d, basetsd.POINTER_BYTES)) mod 65536", "held.number(d) mod 65536"})); ok && len(want) > 0 {
 				t.Error("a preference read elsewhere is not seen")
 			}
@@ -310,6 +321,9 @@ export fn main() { both("*.*"); both("visited:") }
 		if got = strings.Join(strings.Fields(got), " "); err != nil || !regexp.MustCompile(`^0 alike (some|few) 0 alike (some|few)$`).MatchString(got) {
 			t.Errorf("%s: %v %q", target, err, got)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	if !strings.Contains(ranWith(t, at, src), "some") {
 		t.Skip("the cache of this machine holds nothing to tell a fault by")

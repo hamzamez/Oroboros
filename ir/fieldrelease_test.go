@@ -5,6 +5,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // menuSrc lends a struct with a table field to GetMenuItemInfoA and reads the
@@ -37,17 +38,6 @@ func TestATableFieldsCopyIsReleased(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	PlantFieldCopyEscapes = true
-	leaked, err := releaseEntry(t, menuSrc)
-	PlantFieldCopyEscapes = false
-	if err != nil {
-		t.Fatal(err)
-	}
-	// counted in the text, a release on each arm it dies on (the kept lang.release, viagen-2026-12-06): more, not one more
-	if frees <= leaked {
-		t.Errorf("want the copy released, more frees than with it escaping: %d against %d", frees, leaked)
-	}
-
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
@@ -66,14 +56,27 @@ func TestATableFieldsCopyIsReleased(t *testing.T) {
 	if _, ok := c.fieldRead(twice, 0, 1); ok {
 		t.Error("a field read twice: want no move, its two reads one storage")
 	}
+	yielded := &Region{Stmts: []Stmt{ref, call, read(3)}, T: TYield, Args: []V{2}}
+	if _, ok := c.fieldRead(yielded, 0, 1); ok {
+		t.Error("a cell yielded on: want no move, the cell reaching past the region")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantFieldCopyEscapes = true
+	leaked, err := releaseEntry(t, menuSrc)
+	PlantFieldCopyEscapes = false
+	if err != nil {
+		t.Fatal(err)
+	}
+	// counted in the text, a release on each arm it dies on (the kept lang.release, viagen-2026-12-06): more, not one more
+	if frees <= leaked {
+		t.Errorf("want the copy released, more frees than with it escaping: %d against %d", frees, leaked)
+	}
 	PlantFieldReadTwice = true
 	_, ok := c.fieldRead(twice, 0, 1)
 	PlantFieldReadTwice = false
 	if !ok {
 		t.Error("with the condition planted away the twice-read field should move, so the condition is what refuses it")
-	}
-	yielded := &Region{Stmts: []Stmt{ref, call, read(3)}, T: TYield, Args: []V{2}}
-	if _, ok := c.fieldRead(yielded, 0, 1); ok {
-		t.Error("a cell yielded on: want no move, the cell reaching past the region")
 	}
 }

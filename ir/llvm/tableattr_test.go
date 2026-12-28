@@ -2,6 +2,7 @@ package llvm_test
 
 import (
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"regexp"
 	"strconv"
@@ -46,6 +47,9 @@ func TestATablesPointerIsARegions(t *testing.T) {
 		if n > 8 {
 			t.Errorf("dereferenceable(%d) claims more than a region's length word", n)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	llvm.PlantTableAttrWide = true
 	wide := claims()

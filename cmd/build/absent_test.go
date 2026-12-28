@@ -9,6 +9,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // runFrag builds and runs src for target beside a fragment of its own, hx.
@@ -87,11 +88,6 @@ export fn main() {
 			t.Errorf("%s: r ∘ s: %q, %v; want %s", target, out, err, want)
 		}
 	}
-	golang.PlantZeroUntyped = true
-	if _, err := runFrag(t, goFrag, prog, "go"); err == nil {
-		t.Error("with the zero untyped Go should refuse a template that has no type for it, the fault seen")
-	}
-	golang.PlantZeroUntyped = false
 
 	// a niche at a point that is not the zero, a code's −1, whose zero is 0
 	dir := t.TempDir()
@@ -117,6 +113,14 @@ export fn main() {
 	if err := run(layers, p, "go", art, "../../lib", false, false, ""); err == nil || !strings.Contains(err.Error(), "is no test for that zero") {
 		t.Errorf("a niche at −1: want the refusal of its section, got %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantZeroUntyped = true
+	if _, err := runFrag(t, goFrag, prog, "go"); err == nil {
+		t.Error("with the zero untyped Go should refuse a template that has no type for it, the fault seen")
+	}
+	golang.PlantZeroUntyped = false
 	emit.PlantAbsentUnchecked = true
 	if err := run(layers, p, "go", art, "../../lib", false, false, ""); err != nil {
 		t.Errorf("with the point unchecked the declaration should load, the fault seen: %v", err)
@@ -175,6 +179,27 @@ export fn main() {
 	refused("an Option of another set", head+"'some(3)"+tail, "error is required here")
 	refused("an Option of another variant", head+"result.'ok(())"+tail, "two variants are two sets")
 	refused("too few parameters", strings.Replace(head, "fn(p, d, err)", "fn(p, d)", 1)+"'none"+tail, "")
+	// a type named and nothing of its package called
+	const named = `use io
+use go/path/filepath as fp
+use go/io/fs/DirEntry as de
+use result
+
+export fn main() {
+    var n := 0
+    r = fp.WalkDir("absent_test.go", fn(p, d, err) {
+        case d { 'some(x) -> { n := if de.IsDir(x) { 1 } else { 2 }; err }; 'none -> err }
+    })
+    io.print_int(n)
+    case r { result.'ok(u) -> io.print_int(1); result.'err(e) -> { ignore(e); io.print_int(0) } }
+}
+`
+	if out, err := runOn(t, named, "go"); err != nil || out != "2 1" {
+		t.Errorf("a walk of one file: %q, %v; want 2 1", out, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	// the evaluator's faults: a case's eliminator given what it cannot take apart, the arities said alone; the answer unread
 	eval.PlantCaseShapeUnsaid = true
 	if _, err := buildAndRunNoExec(t, head+"fs.SkipAll()"+tail, "go"); says(err, "written as such") {
@@ -197,24 +222,6 @@ export fn main() {
 		t.Error("with a claim's set unread the function should be given uncomposed, the fault seen")
 	}
 	emit.PlantClaimSetUnread = false
-	// a type named and nothing of its package called
-	const named = `use io
-use go/path/filepath as fp
-use go/io/fs/DirEntry as de
-use result
-
-export fn main() {
-    var n := 0
-    r = fp.WalkDir("absent_test.go", fn(p, d, err) {
-        case d { 'some(x) -> { n := if de.IsDir(x) { 1 } else { 2 }; err }; 'none -> err }
-    })
-    io.print_int(n)
-    case r { result.'ok(u) -> io.print_int(1); result.'err(e) -> { ignore(e); io.print_int(0) } }
-}
-`
-	if out, err := runOn(t, named, "go"); err != nil || out != "2 1" {
-		t.Errorf("a walk of one file: %q, %v; want 2 1", out, err)
-	}
 	golang.PlantTypePackageUnimported = true
 	if _, err := buildAndRunNoExec(t, named, "go"); err == nil || !strings.Contains(err.Error(), "go build") {
 		t.Errorf("with a type's package unimported Go should refuse it, the fault seen: %v", err)

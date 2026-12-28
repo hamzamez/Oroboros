@@ -101,6 +101,10 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 		if err := holds(c.src); err != nil {
 			t.Errorf("%s: %v", c.src, err)
 		}
+		if !planted.Due(t) {
+			ir.PlantTextsCalleesUnread = false
+			continue
+		}
 		*c.plant = true
 		err := holds(c.src)
 		*c.plant, ir.PlantTextsCalleesUnread = false, false

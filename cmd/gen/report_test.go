@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE REPORT IS D_A ITSELF (ADR 0150's report, hamza: "report is enough"):
@@ -37,13 +38,6 @@ func TestTheReportNamesEveryOperation(t *testing.T) {
 	if n < 5 {
 		t.Errorf("want more than four operations named, so the first four's cut can show: %q", line)
 	}
-	ir.PlantReportFirstFour = true
-	planted := lineWith(note("go", six), "held exactly:")
-	ir.PlantReportFirstFour = false
-	if !strings.Contains(planted, "…") {
-		t.Errorf("with the first four kept, the report still names every operation: %q", planted)
-	}
-
 	// a rounding of a value the run decides (the book's ring.oro is of constants, its numerals computed while compiling since
 	// ratfold-2026-12-08): 1 − 0.9 at 18 places, its operations past JavaScript's word held exactly
 	ring := "use io\nuse num\n\nexport fn main() {\n    t = alloc(array { 1 })\n    one = t[0]\n" +
@@ -51,6 +45,15 @@ func TestTheReportNamesEveryOperation(t *testing.T) {
 	got = lineWith(note("js", ring), "held exactly:")
 	if !strings.Contains(got, "sub in round(") || !strings.Contains(got, "div in round(") {
 		t.Errorf("ring on JavaScript: want the rounding's operations named in it, got %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantReportFirstFour = true
+	planted := lineWith(note("go", six), "held exactly:")
+	ir.PlantReportFirstFour = false
+	if !strings.Contains(planted, "…") {
+		t.Errorf("with the first four kept, the report still names every operation: %q", planted)
 	}
 	ir.PlantSrcNotInherited = true
 	planted = lineWith(note("js", ring), "held exactly:")

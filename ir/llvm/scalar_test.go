@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 func loadTarget32(t *testing.T) *emit.Target {
@@ -70,6 +71,9 @@ func TestAScalarIsHeldWhereItsRangeIs(t *testing.T) {
 		t.Errorf("windows prints at 32 bits, and declares no scalar:\n%s", code64)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	llvm.PlantNoScalar = true
 	code, err = compileOn(t, loadTarget32(t), scalarSrc)
 	llvm.PlantNoScalar = false

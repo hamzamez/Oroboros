@@ -181,6 +181,9 @@ func TestAMapValueIntoAVarIsACopy(t *testing.T) {
 			t.Errorf("chapter 16's map value on %s: %q, %v; want 2 3 3 4", target, got, err)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	eval.PlantMapCopyShares = true
 	got, err := runOnMayFail(t, copyIntsSrc, "go")
 	eval.PlantMapCopyShares = false

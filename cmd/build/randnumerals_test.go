@@ -159,10 +159,14 @@ export fn main() () { loop q = 0 { q > 5 -> (); else -> { run(q); again(q + 1) }
 		if got, err := runOn(t, src, target); err != nil || got != want {
 			t.Errorf("on %s: %v\ngot  %.300s\nwant %.300s", target, err, got, want)
 		}
-		ir.PlantPutOwnedByShape = true
-		_, err = runOn(t, src, target)
-		ir.PlantPutOwnedByShape = false
-		if err == nil || !strings.Contains(err.Error(), "W11") {
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPutOwnedByShape = true
+	defer func() { ir.PlantPutOwnedByShape = false }()
+	for _, target := range []string{"windows", "windows32"} {
+		if _, err := runOn(t, src, target); err == nil || !strings.Contains(err.Error(), "W11") {
 			t.Errorf("on %s: with a put's owner read by shape, W11 is to refuse it, got %v", target, err)
 		}
 	}

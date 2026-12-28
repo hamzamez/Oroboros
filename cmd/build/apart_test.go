@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A PROGRAM'S DEFINITION IS A FRESH SYMBOL, WHATEVER ITS SPELLING (ADR 0161). Each
@@ -50,6 +51,9 @@ func TestADefinitionIsNotTheTargetsRealization(t *testing.T) {
 	const captured = "use io\n\nfn big_of(x) { x + 1 }\n\nexport fn main() { io.print_line(decimal(big_of(5))) }\n"
 	if got, err := runOnMayFail(t, captured, "go"); err != nil || got != "6" {
 		t.Errorf("want 6, got %q, %v", got, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantRealizationCaptures = true
 	got, err := runOnMayFail(t, captured, "go")

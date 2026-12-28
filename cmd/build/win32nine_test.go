@@ -12,13 +12,15 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE NINTH STAGE (winnine-2026-12-26): each function that answers 0 for the end and for a failure has a fold beside it, and what a person reads of a service, a held file, a log and a program's version.
 
 // TestAFoldSaysWhyItEnded holds the folds of this stage to `(bad, r)`: Windows' error where it could not go on, and 0 where it came to the end, of a list of nothing too.
 func TestAFoldSaysWhyItEnded(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
@@ -47,6 +49,9 @@ func TestAFoldSaysWhyItEnded(t *testing.T) {
 	want := "3 none 6 none 6 none 87 none 0 some 1004 none 0 some 1004 none 0 some 0 some 5 none 0 some 0 some 0 some 0 some 0 none 0 some 0 none"
 	if got := ranWith(t, at, uses+"export fn main() {\n"+asked+"}\n"); got != want && got != strings.Replace(want, "0 some 0 some 0 some 0 some 0 none", "0 some 0 some 0 none 0 some 0 none", 1) { // a machine of no page file
 		t.Errorf("got  %q\nwant %q", got, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: a failure told as the end, and the end told as a failure
 	for _, c := range []struct{ header, from, to, asked, want, faulty string }{

@@ -751,13 +751,17 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}
-	// the faults below are each seen by one of these
-	seeds := []int64{100, 101, 102, 103, 105, 106, 108, 113, 116, 118, 120, 130}
+	// 102 and 113 see the fault below; the ten others saw faults of the old reducer's, and are asked whole at night
+	seen := []int64{102, 113}
+	seeds := []int64{100, 101, 103, 105, 106, 108, 116, 118, 120, 130}[:planted.Sample(10)]
+	if planted.Due(t) {
+		seeds = append(seeds, seen...)
+	}
 	fresh := planted.Seed(t) % (1 << 40)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
-	for k := int64(0); k < 16; k++ {
+	for k := int64(0); k < int64(planted.Sample(16)); k++ {
 		seeds = append(seeds, fresh+k)
 	}
 	// EVERY ONE ANSWERS (rewrite-research §6; stepbound-2026-12-03): each must answer what it means and be refused by nothing
@@ -769,6 +773,9 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		t.Errorf("seed %d: refused, %.200s", seed, m)
 	}
 	t.Logf("%d programs, %d refused, from seed %d", len(seeds), len(refused), fresh)
+	if !planted.Due(t) {
+		return
+	}
 	for _, f := range []struct {
 		what   string
 		seeds  []int64
@@ -776,7 +783,7 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	}{
 		// a place read before its component's value, which the evaluator's reading of places meets; the old reducer's two
 		// faults beside it (an exit's unread component dropped, a pattern's value read as a call) went with it at 5(e1)
-		{"a place read before its component's value", []int64{102, 113}, []*bool{&core.PlantPlaceReadFirst}},
+		{"a place read before its component's value", seen, []*bool{&core.PlantPlaceReadFirst}},
 	} {
 		for _, p := range f.plants {
 			*p = true

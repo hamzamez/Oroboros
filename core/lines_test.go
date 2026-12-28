@@ -7,20 +7,25 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // EVERY NODE THE READER MAKES HAS ITS LINE (frontend-research step 1): walked by reflection over every tree of every program
 // of the corpus, each node with a Pos has a line, so a meaning out of the trees can say where. A census of the kinds without
 // one is the failure. Planted: PlantLinesUnmarked, and the census is every kind.
 func TestEveryNodeHasItsLine(t *testing.T) {
+	if n := unlined(t); n > 0 {
+		t.Errorf("%d nodes without a line", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	PlantLinesUnmarked = true
 	if n := unlined(t); n == 0 {
 		t.Error("PlantLinesUnmarked: every node still has a line, so this test cannot see the reader's")
 	}
 	PlantLinesUnmarked = false
-	if n := unlined(t); n > 0 {
-		t.Errorf("%d nodes without a line", n)
-	}
 }
 
 // A NODE'S LINE IS ITS FIRST TOKEN'S: each literal of a program written over five lines is on its own.

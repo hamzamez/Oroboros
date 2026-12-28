@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A WINDOW'S CLASS IS A KIND (ADR 0201, finding 216). A message's number from WM_USER up is its class's: 1078 asks a
@@ -74,6 +75,9 @@ export fn main() {
 		if c.why == "" && err != nil || c.why != "" && (err == nil || !strings.Contains(err.Error(), c.why)) {
 			t.Errorf("%s: want %q, got %v", c.args, c.why, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// planted: a kind no struct holds an Option of has none, and the program's own state cannot hold its window
 	emit.PlantKindNoOption = true

@@ -12,6 +12,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/gauntlet/stdlib/winhdr"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A HOST STRUCT'S LAYOUT IS CHECKED, NEVER TRUSTED (llvm.md §6b, ADR 0128 item
@@ -113,6 +114,9 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		if n < 5 {
 			t.Errorf("%s declares %d structs; the check checks nothing it does not read", c.target, n)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantNestedByValue = true
 	_, err := check("windows", "x86_64-pc-windows-msvc")

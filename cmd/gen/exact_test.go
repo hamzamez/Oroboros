@@ -54,6 +54,17 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 	if code, err := onGo(t, volume); err != nil || !strings.Contains(code, "big.Int") {
 		t.Errorf("on Go, want the product a *big.Int: %v\n%s", err, code)
 	}
+	store := "use go\nexport fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Int) { go.wadd(a * b * c, 1) }\n"
+	_, err := onGo(t, store)
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
+		t.Errorf("a product handed to a host: want it refused for its size, got %v", err)
+	}
+	if _, err := genChecked(t, "go", store); err != nil {
+		t.Errorf("a product handed to a host, -checked: want it trapped where it leaves the word, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	for name, plant := range map[string]*bool{
 		"PlantExactDemandOff":    &ir.PlantExactDemandOff,
 		"WordsOnly":              &ir.WordsOnly,
@@ -65,15 +76,6 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
 			t.Errorf("with %s, a·b·c should be refused for its size, so the witness can fail: %v", name, err)
 		}
-	}
-
-	store := "use go\nexport fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Int) { go.wadd(a * b * c, 1) }\n"
-	_, err := onGo(t, store)
-	if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
-		t.Errorf("a product handed to a host: want it refused for its size, got %v", err)
-	}
-	if _, err := genChecked(t, "go", store); err != nil {
-		t.Errorf("a product handed to a host, -checked: want it trapped where it leaves the word, got %v", err)
 	}
 	ir.PlantTaintIgnored = true
 	_, err = genChecked(t, "go", store)

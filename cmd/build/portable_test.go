@@ -13,6 +13,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // EVERY PORTABLE NAME RUNS ON EVERY HOST THAT PROVIDES IT (lib/os/README.md).
@@ -208,6 +209,9 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 		out := filepath.Join(t.TempDir(), "readat.go")
 		if err := run("../../targets", witness, target, out, "../../lib", false, false, ""); err != nil {
 			t.Errorf("%s: the count scaled is in the word by ReadAt's ensure: %v", target, err)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		ir.PlantComponentEnsuresIgnored = true
 		err := run("../../targets", witness, target, out, "../../lib", false, false, "")

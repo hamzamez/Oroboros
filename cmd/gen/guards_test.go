@@ -11,6 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/golang"
 	"github.com/hamzamez/oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -56,7 +57,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		if err := ask(c.src, c.target); err != nil {
 			t.Errorf("%s, on %s: %v", c.what, c.target, err)
 		}
-		if c.plant == nil {
+		if c.plant == nil || !planted.Due(t) {
 			continue
 		}
 		for _, p := range append(c.with, c.plant) {
@@ -76,12 +77,6 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	if out, err := genGo(t, closed); err != nil || unused(out) {
 		t.Errorf("math/bits imported and not used: %v\n%s", err, out)
 	}
-	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = true, true, true, true // with no double word chosen there is nothing to import for
-	out, err := genGo(t, closed)
-	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = false, false, false, false
-	if err != nil || !unused(out) {
-		t.Errorf("with an import the text does not name kept, want it unused: %v\n%s", err, out)
-	}
 	// and a conversion's chain starts at a variable it passes, or the variable is read by nothing (cmd/build's TestAConversionChainStartsAtItsVariable runs it)
 	const chain = "use io\nexport fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () { m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }; " +
 		"io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 1 }) }\n"
@@ -95,6 +90,15 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	}
 	if out, err := genGo(t, chain); err != nil || unread(out) != 0 {
 		t.Errorf("a variable nothing reads: %v\n%s", err, out)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = true, true, true, true // with no double word chosen there is nothing to import for
+	out, err := genGo(t, closed)
+	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = false, false, false, false
+	if err != nil || !unused(out) {
+		t.Errorf("with an import the text does not name kept, want it unused: %v\n%s", err, out)
 	}
 	golang.PlantChainPastAVariable, golang.PlantUnreadLeft, plan.PlantUnreadReads = true, true, true
 	out, err = genGo(t, chain)

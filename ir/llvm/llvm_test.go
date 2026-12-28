@@ -11,6 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 func loadTarget(t *testing.T) *emit.Target {
@@ -174,6 +175,9 @@ func TestATargetStatesItsRealizations(t *testing.T) {
 // THE PLANTED FAULT: names found by spelling on a stating target, so `<<` is
 // LLVM's `shl`, partial past 63. TestATargetStatesItsRealizations must see it.
 func TestASpelledRealizationIsCaught(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantSpellingFault = true
 	defer func() { emit.PlantSpellingFault = false }()
 	if unstated(loadTarget(t)) == "" {

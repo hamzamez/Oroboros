@@ -83,7 +83,7 @@ func TestRandomBitTermsAnswer(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}
-	fresh, count := planted.Seed(t)%(1<<40), int64(24)
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(24))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
@@ -92,8 +92,11 @@ func TestRandomBitTermsAnswer(t *testing.T) {
 	}
 	// 33, 73, 104 to 107: a product fused under `mod 2^k` in an arm, which the fault below answers wrongly; 89042008345: a pair's
 	// digit shifted past the word (TestAFusedLiteralIsItsResidue)
-	seeds := []int64{0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 33, 73, 104, 106, 107, 89042008345}
-	fixed := len(seeds)
+	fused := []int64{33, 73, 104, 106, 107}
+	seeds := append([]int64{89042008345}, []int64{0, 1, 2, 3, 5, 6, 7, 8, 9, 10}[:planted.Sample(10)]...)
+	if planted.Due(t) {
+		seeds = append(seeds, fused...)
+	}
 	for k := int64(0); k < count; k++ {
 		seeds = append(seeds, fresh+k)
 	}
@@ -105,9 +108,12 @@ func TestRandomBitTermsAnswer(t *testing.T) {
 		t.Errorf("seed %d: %s", seed, w)
 	}
 	t.Logf("%d programs, from seed %d", len(seeds), fresh)
+	if !planted.Due(t) {
+		return
+	}
 	plan.PlantExprDefaultForm = true
 	defer func() { plan.PlantExprDefaultForm = false }()
-	if _, wrong := runBits(t, seeds[:fixed]); len(wrong) == 0 {
+	if _, wrong := runBits(t, fused); len(wrong) == 0 {
 		t.Error("with an arm's operation written by its default form no program answers wrongly: the test cannot fail")
 	}
 }

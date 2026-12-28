@@ -8,6 +8,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A FAMILY IS ONE DECLARATION PER MEMBER (ADR 0084's P5, ADR 0141):
@@ -32,18 +33,6 @@ func TestAFamilyIsOneDeclarationPerMember(t *testing.T) {
 			t.Errorf("%s: got %q, %v; want %q", target, got, err, want)
 		}
 	}
-	llvm.PlantFamilyConstWord = true
-	got, err := runOnMayFail(t, string(src), "windows32")
-	llvm.PlantFamilyConstWord = false
-	if err == nil && got == want {
-		t.Errorf("with a constant typed as the word, windows32 should not run right; it printed %q", got)
-	}
-	emit.PlantFamilyUntyped = true
-	_, err = buildOnly(t, string(src), "windows")
-	emit.PlantFamilyUntyped = false
-	if err == nil || !strings.Contains(err.Error(), "'s family (ADR 0141)") {
-		t.Errorf("with the family untyped every member should be refused naming it, got %v", err)
-	}
 	// a constant outside the prototype's set: UINT's 2^32
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "windows"), 0o755); err != nil {
@@ -56,5 +45,20 @@ func TestAFamilyIsOneDeclarationPerMember(t *testing.T) {
 	}
 	if _, err := emit.LoadTargetLayers("windows", []string{dir, "../../targets"}); err == nil || !strings.Contains(err.Error(), "not in SendMessageA's parameter set") {
 		t.Errorf("a constant outside UINT should be refused naming the set, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	llvm.PlantFamilyConstWord = true
+	got, err := runOnMayFail(t, string(src), "windows32")
+	llvm.PlantFamilyConstWord = false
+	if err == nil && got == want {
+		t.Errorf("with a constant typed as the word, windows32 should not run right; it printed %q", got)
+	}
+	emit.PlantFamilyUntyped = true
+	_, err = buildOnly(t, string(src), "windows")
+	emit.PlantFamilyUntyped = false
+	if err == nil || !strings.Contains(err.Error(), "'s family (ADR 0141)") {
+		t.Errorf("with the family untyped every member should be refused naming it, got %v", err)
 	}
 }

@@ -224,7 +224,7 @@ func foldAnswers(seed int) []string {
 // the join of two lasts is the first's; the sum's join forgets the second; `then` puts its stages the other way round. Nothing that is
 // claimed is false of them, so only the run sees them. A fold whose step is wrong, a count by two, is refused by what it says.
 func TestTheFoldsLaws(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := 1 + rand.New(rand.NewSource(planted.Seed(t))).Intn(1<<31-10)
 	want := foldAnswers(seed)
 	for _, target := range []string{"go", "browser", "windows"} {
@@ -235,6 +235,9 @@ func TestTheFoldsLaws(t *testing.T) {
 		if d := differs(got, want); d != "" {
 			t.Errorf("%s, seed %d: %s", target, seed, d)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, f := range []struct{ what, old, new, refused string }{
 		{"the second fold is not given what the first has no use for", "put : fn(x) { p.put(x); q.put(x) }", "put : fn(x) { if p.full() { () } else { p.put(x); q.put(x) } }", ""},
@@ -326,7 +329,7 @@ export fn main() {
 // THE PLANTED FAULTS: a mean of a sum below nought cut toward it, and a variance over n for n², each refused by its own promise.
 // A variance asked of sums no table has is refused: sum² above n · squares.
 func TestTheStatisticsAreExact(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := 1 + rand.New(rand.NewSource(planted.Seed(t))).Intn(1<<31-10)
 	var want []string
 	s := seed
@@ -348,6 +351,12 @@ func TestTheStatisticsAreExact(t *testing.T) {
 			t.Errorf("%s, seed %d: %s", target, seed, d)
 		}
 	}
+	if _, err := seeded(t, plantOnce(t, statAnswers, "q = sum * sum +", "q = 1 +"), "go", "../../lib", seed); !says(err, "does not follow") {
+		t.Errorf("a variance of sums no table has: want its where refused; got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	for _, f := range [][3]string{
 		{"-share(n, -s + (n - 1))", "-share(n, -s)", "mean"},
 		{"v = share(n * n, n * q - s * s)", "v = share(n * n, n * q)", "variance"},
@@ -355,8 +364,5 @@ func TestTheStatisticsAreExact(t *testing.T) {
 		if _, err := seeded(t, statAnswers, "go", libWith(t, "next/stat.oro", f[0], f[1]), seed); !says(err, "does not establish its `ensure`|does not follow") || !says(err, f[2]) {
 			t.Errorf("%s: want %s refused; got %v", f[1], f[2], err)
 		}
-	}
-	if _, err := seeded(t, plantOnce(t, statAnswers, "q = sum * sum +", "q = 1 +"), "go", "../../lib", seed); !says(err, "does not follow") {
-		t.Errorf("a variance of sums no table has: want its where refused; got %v", err)
 	}
 }

@@ -71,11 +71,6 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	if out, err := runOn(t, stale, "go"); err != nil || out != "9223372036854775808" {
 		t.Errorf("a count after the call times 2^62: %q, %v; want 9223372036854775808", out, err)
 	}
-	ir.PlantLentSuccessorStale = true
-	if out, err := runOn(t, stale, "go"); err != nil || out != "-9223372036854775808" {
-		t.Errorf("with b′ stale the product should be proven in the word and wrap, the fault seen: %q, %v", out, err)
-	}
-	ir.PlantLentSuccessorStale = false
 	// THE REGION'S FIXPOINT: the buffer's elements are the join of its fill and
 	// every activation's stores, [0, 1000000] under the guard, which chooses
 	// its representation, a Uint32Array on JavaScript; without the fixpoint the
@@ -84,6 +79,14 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	if out, err := runOn(t, js, "js"); err != nil || out != "2 3 0" || !strings.Contains(lastCode, "new Uint32Array(16)") {
 		t.Errorf("the histogram's table by its fixpoint should be a Uint32Array: %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantLentSuccessorStale = true
+	if out, err := runOn(t, stale, "go"); err != nil || out != "-9223372036854775808" {
+		t.Errorf("with b′ stale the product should be proven in the word and wrap, the fault seen: %q, %v", out, err)
+	}
+	ir.PlantLentSuccessorStale = false
 
 	for _, fault := range []struct {
 		name string

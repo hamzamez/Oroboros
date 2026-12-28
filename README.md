@@ -173,7 +173,7 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    and a large program has each definition's body once, so a tool of 2,700 lines is 272 KB of Go and not 941, which Go builds in 0.8 seconds and not 4.6
    ([closed](gauntlet/results/closed-2026-12-27.md)), and the same on Windows ([closedwin](gauntlet/results/closedwin-2026-12-27.md)).
 4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) asks for a part of a record to be lent, and for a header that takes
-   a set. Built of it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices, in `lib/next`, each with a program that needed it.
+   a set. A law, as that an operation may be grouped anyhow, is said once and asked by its name ([laws](gauntlet/results/laws-2026-12-28.md)). Built of it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices, in `lib/next`, each with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,028 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 

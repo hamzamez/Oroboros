@@ -146,4 +146,4 @@ and how far a test may fill its memory ([testmemory](../../gauntlet/results/test
    few batches, to see that the short one misses nothing the full one finds.
    Built of it: a full check says at its end which of its tests the short one would have run, and which failure it would have missed (`cmd/check/short.go`).
    So nothing is run twice to compare them. When each test is asked is written in `gauntlet/check/when.txt`: in each merge, only where the files it is about
-   or the code made from them change, or at night.
+   or the code made from them change, or at night. Reckoned for the first batch it leaves out 11% of the tests' time ([short](../../gauntlet/results/short-2026-12-28.md)): most of the time is 2,400 small tests, asked in each merge.

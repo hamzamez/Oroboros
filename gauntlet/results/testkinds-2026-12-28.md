@@ -1,7 +1,7 @@
 # What each slow test is for
 
 2026-12-28. The slowest tests, down to 80% of the time of a full run, were read one by one: 593 entries of the time table, 581 of which are tests that
-still exist. The question was hamza's: are there checks we do not need? **Nothing was changed and nothing deleted.**
+still exist. The question was hamza's: are there checks we do not need? The survey changed nothing; what was then done of it is [below](#what-was-done), and nothing is deleted.
 
 ## In short
 
@@ -36,7 +36,7 @@ is tests that a merge cannot have affected, and work done several times inside o
   programs of `examples/`, the differential cases and each library file by itself. So it needs [check.md §8](../../docs/architecture/check.md)'s first item.
 - **Waste inside tests, about 3,100 s**, a quarter of the time, in 266 tests. Four causes are most of it:
   1. **Programs the emission step has just compiled are compiled again to be run**, about 450 s in two tests (2 and 4). They should take its text, build and run it, and only where it changed.
-  2. **93 tests plant their faults in every merge**, about 540 s, since they do not ask `planted.Due`. Two lines a test; the faults are then planted when their files change and each night. Nothing is lost.
+  2. **93 tests plant their faults in every merge**, about 540 s, since they do not ask `planted.Due`. Two lines a test; a merge then plants the faults of a test whose file it changes, or that names a fault declared in a `.go` file it changes, and the night plants all. **A fault that is a changed copy of a library or a declaration is not asked for by a change of that `.oro` file**, only by the test's own or at night.
   3. **Small programs are built one by one**, each with a host build of its own, where one program a target would do: 36 tests, 22, 67, 74 and 99 the largest.
   4. **Searches drawn whole in a merge**, or fixed cases kept for faults that no longer exist (7, 11, 14, 25, 30, 113, 114, 118). Test 14 asks 25 terms for the one that was wrong.
 - **What repeats, 242 s.** In full: `TestKNStarsInstancesByTheEvaluator` (62, in a merge without its faults), `TestASquareIsPolarizations` (227) and `TestPrintingIsATreeOfDivisions` (469), each the
@@ -44,12 +44,12 @@ is tests that a merge cannot have affected, and work done several times inside o
 
 If all of it were done, a merge that touches none of the own files would have about 3,900 of these 13,292 s left.
 
-**For hamza to decide: what could be deleted.** Only four, about 30 s together, and three of them only after what they alone ask is put elsewhere:
+**For hamza to decide: what could be deleted.** Only four, about 22 s together, and two of them only after what they alone ask is put elsewhere:
 - 573 plants no fault, and the book step runs the same program and compares the same line (docs/book/28-words.md:94).
 - 479 and 467 are the `ir` step's (cmd/check/ir.go:97-102, 274) but for five programs the sweep does not compile and one question, that no value of Go or Java is left without a type: ask that in the step, keep the five in 467, delete 479.
-- 420 and 392 plant nothing any more; what they compute fits in two existing cases of the differential step.
+- 420 plants nothing any more; what it computes fits in an existing case of the differential step. (392 was the fourth; its fault is planted again.)
 
-**Tests that promise what they do not do.** Read in the source, and worth more than the seconds:
+**Tests that promised what they did not do**, as the survey found them; each is mended or says what is true now:
 - 531 ends in an empty block where its fault was: nothing shows that it can fail. 360 the same.
 - 179, 225, 392, 420, 424, 472, 473, 478 and 584 name a planted fault in their comment and plant none. The faults named by 179, 478 and 584 (`PlantKeptCallSink`, `PlantInvariantUnchecked`, `PlantMapNotEmpty`, `PlantNoMapTemplate`) exist only in those comments.
 - 488 compares nothing unless its faults are due: in an ordinary merge its 7 s ask nothing.
@@ -59,12 +59,70 @@ If all of it were done, a merge that touches none of the own files would have ab
 ## What was read and what is guessed
 
 - **Read**: every test's source, its comment and its helpers; its log in the run (what it built, whether its faults were planted). What is called a repeat was compared with the other place, file by file.
-- **The times** are of one full run, that of `wt-lib-exact` at c6e6d68f9, which ended at 04:55 on 2026-12-28. It was a merge's run, not a night's: random tests drew a quarter, and faults
+- **The times** are of one full run, that of `wt-lib-exact`, which ended at 04:55 on 2026-12-28, of a commit before c6e6d68f9, which is from 08:04. It was a merge's run, not a night's: random tests drew a quarter, and faults
   were planted only where a file of the branch declares or tests them. Up to six tests share a process, so the seconds contain waiting; several `emit` tests wait for one load and each counts it.
-- **The run failed**, in 10 tests. Two are in this table, `TestEachRowHoldsAtItsCorners` (44; `x mod y` on windows near 2⁶³) and `TestAValueOfTheWrongSetIsRefused` (90), and I leave both in each merge.
-  The other eight took from 0.1 to 5.5 s: the short tests found most of what was wrong.
-- **Guessed**: how a test's time divides between its parts, and so the shares of the kinds; every saving. Those marked *guess* are weaker still. No test was run for this document.
+- **The run failed**, in 10 tests. Two are in this table. `TestEachRowHoldsAtItsCorners` (44) asked too much: it wanted a fault where `x mod y` makes a value nobody reads, each answer being right
+  ([choice](choice-2026-12-28.md), mended at 05:13), so it found no wrong answer, and it passes now. `TestAValueOfTheWrongSetIsRefused` (90) is the other. The other eight took from 0.1 to 5.5 s.
+- **Guessed**: how a test's time divides between its parts, and so the shares of the kinds; every saving. Those marked *guess* are weaker still. No test was run for the survey; what was run for the work after it is said there.
 - **Not read**: the other 2,509 entries, 3,411 s, the longest of them about 5.5 s.
+
+## What was done
+
+The same day, in test files alone, on this branch. No test was deleted, none was merged with another, and the two tests that run the examples are as they were.
+
+**1. 96 tests ask whether their faults are due.** Each asks first what it asks without a fault, then `if !planted.Due(t) { return }`, or `continue` in a table's loop. A merge plants the faults of the test files it changes, and of those that name a
+fault of a `.go` file it changes; the night plants all. **A fault that is a line changed in a copy of a library is asked for only by its test's own file or at night**, for a change of the `.oro` file is not looked at. The census's `ungatedMost` is 370,
+from 422: the rest of the 96 had one gate already and other faults outside it. 10 tests said `t.Parallel()` and set a variable: they say `planted.Beside(t)` now. **`TestASpelledRealizationIsCaught` (230) is nothing but a fault**, and in a
+merge that does not ask for it says it passed having asked nothing; the project already has such tests, 18, 52, 135 and 155 among them.
+
+**2. Tests that promised what they did not do.**
+
+| # | now |
+|---|---|
+| 392, 424, 584 | plant a fault of today's compiler, and fail with it: `ir.PlantSignFault`, `ir.PlantInvariantUnassumed`, `ir.PlantInsertUnbounded` |
+| 360, 420, 472, 531 | plant nothing, and the comment says so and why. 360 was given `ir.PlantNeverIsTop` and passed with it: that fault is seen elsewhere, by `TestALoopWhoseExitsAreInfeasibleNeverYields` |
+| 179, 225, 473, 478, 551 | the comment named faults of the old compiler, which are gone; it no longer does. 179 passes with `ir.PlantTaintThroughAWord` on |
+| 488 | a chain's memo is compared in every run, on the program of Catalan's numbers |
+| 43 | chooses by `planted.Seed`, not by the process's number |
+| 269 and its like | four helpers, `relateHolds`, `seen`, `planting` and `askedHost`, ask for the file of the test that calls them |
+
+**Three things found on the way**, each by a fault that was planted and not seen:
+
+- 392's program was of constants, so its sums were folded and no sum of the group's was made: the fault it had once named could not have been seen by it. Its operands are the run's now.
+- 41, `TestANumberIsReadAsItWasWritten`, saw two of its seven faults only by the luck of its draw: a text ending in its point and one beginning with it. An edit of its file changed the draw, and they were unseen. `12.`, `.5` and `-.5` are asked in every
+  run now.
+- 14, `TestAResidueIsNoValueToRelate`: the one term that was wrong answers right alone, with the fault on; it is wrong only among the others. So its draw is **not** cut, against what the table proposed.
+
+**3. Searches.** 7, 11, 25, 30, 113, 127 and 574 draw a quarter in a merge and the whole at night; the fixed cases of 25, 114, 118 and 574, kept for a fault, run where it is due. Each named fault was then planted with the quarter alone, and seen; 7 is whole wherever its fault is due, and 127 plants none:
+
+| # | test | asked by day | s, faults not due | s, due |
+|---|---|---|---|---|
+| 7 | `TestATreesEffectIsNoLessThanItsCodes` | a quarter of the corpus; the whole where its faults are due | 69 | 208 |
+| 11 | `TestWhatIsAskedIsAnswered` | 7 of 30 programs | 25 | 34 |
+| 25 | `TestRandomProgramsAnswer` | 4 of 16 fresh, 2 of 10 fixed | 33 | 61 |
+| 30 | `TestATermOfTheRingIsItsValue` | 6 of 25 terms | 34 | 35 |
+| 113 | `TestATablesGrowthHoldsOfEveryRun` | 15 of 60 | 3 | 3 |
+| 114 | `TestALoopsIntegersGoRound` | its 20 fixed where due | 4 | 30 |
+| 118 | `TestRandomResiduesAnswer` | its 5 fixed where due | 3 | 20 |
+| 127 | `TestRandomTermsAnswerOnGoAndWindows` | 2 of 8 fixed, no fault is planted | 6 | 7 |
+| 574 | `TestRandomBitTermsAnswer` | 6 of 24 fresh, 5 fixed for the fault | 1 | 2 |
+
+**4. When each test is to be asked** is [gauntlet/check/when.txt](../check/when.txt), 274 rows, 43 of them at night, for the full check to say what a short one would have run. They are 7,600 of the run's 17,000 s, the most it could leave out. Every path and every test in it is there, by a program and then by `TestEveryRowOfWhenNamesWhatIsThere`, which is given ten false rows and refuses each. Of the 274, the table had named something that is no path in 8; and 82 were given files the table
+had not, for this reason: **a library's own file emits nothing**, a stub of 63 bytes on Go, since what it defines is static, and so does a host module's. A change of the compiler would never have asked for its test. Such a row names the programs of `examples/`
+that use the library, and a row about a refusal names the prover. 15 tests the table called *own files* or *night* are left out, and so stay in every merge: 9 that no program of the corpus stands for, 2 whose files are not known, 1 a guess, 2 that any pass
+can turn red (467, 479), and `TestNoFalseClaimIsProven`. The two that failed in the run were in every merge already.
+
+**What a row does not promise**: a library's test may use a function no example uses, and a change of the compiler that touches only that is seen at night.
+
+### Paid and bought
+
+- **Tests**: the 115 test functions changed were each run plain and with every fault due, and pass, after two that did not were mended (360, 392); so were 50 whose helper or comment alone changed, and the nine above by the quarter. The faults of all of them were seen. None was left out. `cmd/check` itself was not run, so the whole of it is owed to the merge. The builds of the test programs went on beside a test now and then, against the rule of one process at a time.
+- **Time**: measured on a machine with a full check and two others running, so no saving is claimed from it: the 115 took 2,478 s plain and 1,799 s after it with every fault planted, the load being larger than the difference. One after the other, in the
+  same minutes, 22 of the 96 took 104 s with their faults not due and 155 s with them. The estimate stays the table's, a guess: about 980 s of the 17,000.
+- **At night** the ten tests that say `planted.Beside` run alone where they ran beside others: not measured, owed.
+- **Lines**: 1,001 added and 484 taken away of test code, 94 of them the new test; none of the compiler or the language. No emitted text, proof count, refusal, code size or compile time changed.
+- **Less general**: a merge no longer plants 96 tests' faults, so a test that has lost its power to fail is found the next night and not at the merge, unless its file or its fault's file changed.
+- **Not built**: the small programs merged into one; the examples' own text given to the two tests that run them; `.oro` files in what makes a fault due.
 
 ## The table
 
@@ -666,23 +724,23 @@ may count one thing: 21 and 58, 258 and the four it names.
 |---|---|---|---|---|
 | 2 | 250 | 385 | `TestTheLibrarysExamplesAnswerAlike` | the emission step has already compiled the same 14 programs on the same targets: give the test that text (`.check/emitted`) and only build and run it, and only where it differs from the baseline, ~250 s (guess: compiling is most of it); no fault here |
 | 4 | 200 | 277 | `TestTheExamplesAnswerAlike` | as test 2: the emission step compiled these 144 already; build and run its text, only where it differs from the baseline, ~200 s (guess); the fault keeps its own two compiles, so it is still caught |
-| 7 | 125 | 192 | `TestATreesEffectIsNoLessThanItsCodes` | walks every program in a merge: `sampleOf` as its neighbours use, ~125 s; its fault (off here) is seen in a program of its own |
+| 7 | 125 | 192 | `TestATreesEffectIsNoLessThanItsCodes` | walks every program in a merge: `sampleOf` as its neighbours use, ~125 s; its fault (off here) is seen in a program of its own **Done: its draw cut.** |
 | 14 | 120 | 132 | `TestAResidueIsNoValueToRelate` | only one of the 25 terms was wrong: write that term as a small program, ~120 s; its fault is caught by that same term |
-| 11 | 90 | 156 | `TestWhatIsAskedIsAnswered` | all 30 in a merge: planted.Sample(30), ~90 s (guess: the four builds stay); a fault here, off, has its own function |
+| 11 | 90 | 156 | `TestWhatIsAskedIsAnswered` | all 30 in a merge: planted.Sample(30), ~90 s (guess: the four builds stay); a fault here, off, has its own function **Done: its draw cut.** |
 | 17 | 80 | 118 | `TestHowAKindEndsIsItsModules` | each case writes a layer of its own and so loads windows afresh, 18 times: put the wrong modules on a small target, ~80 s (guess); what is refused is a rule of the loader, so the same |
 | 5 | 75 | 260 | `TestABrokenContainerIsRefused` | the whole library is copied and compiled once for each of four modules though the copy is the same: one control, ~75 s; the six refusals are untouched |
 | 1 | 70 | 418 | `TestARadixSortIsProven` | the unchanged program is examples/logic/cards.oro, which the emission step compiles and whose proof counts it compares on four targets: drop that compile, ~70 s (guess, one of five proofs); the refusals keep their own check of the reason |
 | 6 | 70 | 251 | `TestTheLoadMemoChangesNoEmission` | under the fault stop at the first difference, ~70 s (guess); still caught, since the first difference is what the test asks for |
-| 25 | 63 | 81 | `TestRandomProgramsAnswer` | only seeds 102 and 113 serve a fault that still exists: drop the other ten, ~28 s, and planted.Sample(16) of the new, ~35 s more; the fault is still caught by the two seeds |
+| 25 | 63 | 81 | `TestRandomProgramsAnswer` | only seeds 102 and 113 serve a fault that still exists: drop the other ten, ~28 s, and planted.Sample(16) of the new, ~35 s more; the fault is still caught by the two seeds **Done: its draw cut.** |
 | 16 | 60 | 128 | `TestCompilesBesideEachOther` | three programs × three targets × 2, of which eratosthenes is the slow one: a cheaper program with a loop, ~60 s (guess); PlantAliasWritesShared should still be seen (guess) |
 | 22 | 50 | 94 | `TestWhatAMessageHoldsIsGivenBack` | 33 programs built one by one: one program with a case a function, ~50 s (guess); each case's count is printed apart, so a fault still names its case |
 | 37 | 50 | 67 | `TestTheMeetIsAntitone` | `meet` is asked of the four sets and again of three of them, and loads every target of each: keep the first answers and load each target once, ~50 s (guess); no fault |
 | 21 | 48 | 95 | `TestWhatALibrarysFitTakesIsSo` | it builds the same steps as test 58 and drops the error: one pass asks both, ~48 s; 58's fault kept as it is |
-| 33 | 47 | 71 | `TestTheEvaluatorsRelevanceIsUsages` | the corpus is walked again for each of two faults, in every merge: planted.Due, ~47 s; still caught when due |
+| 33 | 47 | 71 | `TestTheEvaluatorsRelevanceIsUsages` | the corpus is walked again for each of two faults, in every merge: planted.Due, ~47 s; still caught when due **Done: its faults ask now.** |
 | 62 | 47 | 47 | `TestKNStarsInstancesByTheEvaluator` | these 25 are among those test 32 asks of the same function (eval/theorycheck_test.go:34-42, eval/theory_test.go:254): only when its faults are due, ~47 s; the faults, off here, stay in it |
-| 8 | 45 | 186 | `TestTheContainersAreWhatTheyAreSaidToBe` | the wrong version is planted in every merge: behind planted.Due, ~45 s; still caught when its file changes and each night |
-| 19 | 40 | 101 | `TestTheStatisticsAreExact` | the three changed copies in every merge: planted.Due, ~40 s; still caught when stat.oro or its test changes and each night |
-| 30 | 40 | 73 | `TestATermOfTheRingIsItsValue` | all 25 in a merge: planted.Sample(25), ~40 s (guess) |
+| 8 | 45 | 186 | `TestTheContainersAreWhatTheyAreSaidToBe` | the wrong version is planted in every merge: behind planted.Due, ~45 s; still caught when its file changes and each night **Done: its faults ask now.** |
+| 19 | 40 | 101 | `TestTheStatisticsAreExact` | the three changed copies in every merge: planted.Due, ~40 s; still caught when stat.oro or its test changes and each night **Done: its faults ask now.** |
+| 30 | 40 | 73 | `TestATermOfTheRingIsItsValue` | all 25 in a merge: planted.Sample(25), ~40 s (guess) **Done: its draw cut.** |
 | 12 | 35 | 143 | `TestTheSieveOfTruthValuesIsProven` | its two mistakes are those of test 23 written over booleans (guess): keep one, ~35 s; the fault is planted on the true program |
 | 24 | 35 | 84 | `TestEachFaultFailsItsWitness` | `go test` links the package again for each of 21: build each test program once, ~35 s (guess) |
 | 67 | 30 | 43 | `TestARecordIsAResultBesideOthers` | 48 builds of small programs: one program a target, ~30 s; no fault |
@@ -690,202 +748,202 @@ may count one thing: 21 and 58, 258 and the four it names.
 | 258 | 25 | 13 | `TestEveryTargetHasTheLanguagesConstructs` | loads whole targets for one lookup; with 264 289 345 377 one test, one load: guess ~25 s for the five (LoadTarget is memoized within a process, so less where they share one); no fault |
 | 99 | 22 | 30 | `TestADoubleOfAnIntegerOnJavaScript` | 30 builds: one program a target, ~22 s; the fault is refused by the same program |
 | 86 | 20 | 34 | `TestALibrarysFactsAreOfItsSets` | loads every target and uses the first: load that one, ~20 s (guess); no fault here |
-| 68 | 19 | 43 | `TestAProductIsAMapsValue` | the two as one program, ~12 s; the fault behind planted.Due, ~7 s; both still seen when due |
+| 68 | 19 | 43 | `TestAProductIsAMapsValue` | the two as one program, ~12 s; the fault behind planted.Due, ~7 s; both still seen when due **Done: its faults ask now.** |
 | 23 | 18 | 93 | `TestTheSieveIsProven` | the unchanged program is examples/logic/eratosthenes.oro, compiled and its counts compared by the emission step: drop it, ~18 s |
 | 82 | 18 | 36 | `TestATableOfTextsInAMessageIsGivenBack` | 16 builds: one program a target with a case a function, ~18 s (guess) |
 | 102 | 18 | 29 | `TestACallThroughAnAddressSaysWhatItReads` | seven loads of windows, one a wrong module: a small target, ~18 s (guess) |
-| 113 | 18 | 27 | `TestATablesGrowthHoldsOfEveryRun` | all 60 in a merge: planted.Sample(60), ~18 s; the fault is off here |
-| 118 | 18 | 25 | `TestRandomResiduesAnswer` | the 5 fixed serve the faults alone: only when due, ~18 s; still caught when due |
+| 113 | 18 | 27 | `TestATablesGrowthHoldsOfEveryRun` | all 60 in a merge: planted.Sample(60), ~18 s; the fault is off here **Done: its draw cut.** |
+| 118 | 18 | 25 | `TestRandomResiduesAnswer` | the 5 fixed serve the faults alone: only when due, ~18 s; still caught when due **Done: its draw cut.** |
 | 157 | 18 | 18 | `TestTheContainerProgramsAnswerAlike` | TestTheExamplesAnswerAlike (cmd/build/examplesalike_test.go:51, 82) already builds and runs the same three on go, js, windows and compares them with each other: put the three wanted lines there and drop this, ~18 s (whole test); no fault here |
 | 170 | 16 | 18 | `TestEachFaultChangesItsCorpusWitness` | any one file's change runs all 18: run only the witnesses whose fault's file changed, ~12 s; it links cmd/oro again where oroExe (cmd/build/shared_test.go:62) keeps one a process, ~4 s; every fault still caught at night |
-| 56 | 15 | 49 | `TestASymbolTheCodeGeneratorNeedsIsADLLs` | the fault in every merge: planted.Due, ~8 s; examples/num/heron.oro on go and js is built by test 4 too: windows alone, ~7 s |
+| 56 | 15 | 49 | `TestASymbolTheCodeGeneratorNeedsIsADLLs` | the fault in every merge: planted.Due, ~8 s; examples/num/heron.oro on go and js is built by test 4 too: windows alone, ~7 s **Done: its faults ask now.** |
 | 60 | 15 | 48 | `TestTheProgramsOfProcesses` | on go, js and windows the emission step compiled the six: as test 4, ~15 s (guess) |
 | 88 | 15 | 34 | `TestAMessageAPacketAndAnEngineAreGivenUp` | 11 whole programs compiled for one refusal each: cut them down to the functions that hold the thing, ~15 s (guess); each states its reason |
 | 92 | 15 | 32 | `TestAMessageHoldsATableOfNumbersPastTheWord` | 28 builds: one program a target, ~15 s (guess) |
 | 106 | 15 | 28 | `TestEveryCorpusFileReadsInJ` | its own comment says the gate compiles them; the examples are compiled by the emission step, the chapters by the book step: read only lib/ and targets/ files no program uses, ~15 s (guess); no fault |
-| 114 | 15 | 26 | `TestALoopsIntegersGoRound` | the 20 fixed serve the faults alone: run them only when due, ~15 s; still caught when due |
-| 69 | 14 | 41 | `TestARationalOfAnySize` | the two wrong copies behind planted.Due like the third, ~14 s; still caught when due |
-| 89 | 14 | 33 | `TestTablesInOrder` | the wrong copies behind planted.Due, ~14 s; still caught when due |
-| 122 | 14 | 25 | `TestTheFoldsLaws` | the wrong copies in every merge: planted.Due, ~14 s; still caught when due |
-| 187 | 14 | 16 | `TestAMapsKeysAreReleasedWithIt` | keysSrc is compiled clean three times: once, ~2.7 s; the 8 faults are in every run: behind planted.Due, ~11 s; all still caught when due |
+| 114 | 15 | 26 | `TestALoopsIntegersGoRound` | the 20 fixed serve the faults alone: run them only when due, ~15 s; still caught when due **Done: its draw cut.** |
+| 69 | 14 | 41 | `TestARationalOfAnySize` | the two wrong copies behind planted.Due like the third, ~14 s; still caught when due **Done: its faults ask now.** |
+| 89 | 14 | 33 | `TestTablesInOrder` | the wrong copies behind planted.Due, ~14 s; still caught when due **Done: its faults ask now.** |
+| 122 | 14 | 25 | `TestTheFoldsLaws` | the wrong copies in every merge: planted.Due, ~14 s; still caught when due **Done: its faults ask now.** |
+| 187 | 14 | 16 | `TestAMapsKeysAreReleasedWithIt` | keysSrc is compiled clean three times: once, ~2.7 s; the 8 faults are in every run: behind planted.Due, ~11 s; all still caught when due **Done: its faults ask now.** |
 | 227 | 14 | 14 | `TestASquareIsPolarizations` | put the clean run behind planted.Due with the fault, ~13.5 s in a merge that does not plant it; the fault caught when due |
-| 230 | 14 | 14 | `TestASpelledRealizationIsCaught` | not behind planted.Due: ~13.5 s of an ordinary merge; caught when due |
-| 115 | 13 | 26 | `TestAScalarIsHeldWhereItsRangeIs` | the fault in every merge: planted.Due, ~13 s; still caught when due |
-| 119 | 12 | 25 | `TestABlockIsGivenBackOnce` | the fault in every merge: planted.Due, ~12 s; still caught when due |
+| 230 | 14 | 14 | `TestASpelledRealizationIsCaught` | not behind planted.Due: ~13.5 s of an ordinary merge; caught when due **Done: its faults ask now.** |
+| 115 | 13 | 26 | `TestAScalarIsHeldWhereItsRangeIs` | the fault in every merge: planted.Due, ~13 s; still caught when due **Done: its faults ask now.** |
+| 119 | 12 | 25 | `TestABlockIsGivenBackOnce` | the fault in every merge: planted.Due, ~12 s; still caught when due **Done: its faults ask now.** |
 | 133 | 12 | 23 | `TestTheBooksFindings100And101` | four of the five are built and run by test 4 (cmd/build/examplesalike_test.go:51), which compares hosts with each other: put the wanted answers there, ~12 s; its comment names faults that no longer exist |
 | 167 | 12 | 18 | `TestABodyAnswersNoDigits` | guess: a small program in place of vouched.oro (a whole Win32 program compiled three times), ~12 s; the faults must be seen to show on it first |
 | 178 | 12 | 17 | `TestAFileIsCompressedAndRestored` | winRunWith builds squeeze.oro anew for each of 5 files on 2 triples, 10 builds of 2 programs (win_sums_test.go:12): build once with sysExe, ~12 s; no fault here |
 | 204 | 12 | 15 | `TestATargetsCPUIsInItsModule` | guess: the time is the load of a whole second windows target to read one attribute; a target file of three lines asks the same, ~12 s; fault caught |
-| 26 | 11 | 81 | `TestAKeyThatChangesIsFollowed` | the wrong copies in every merge: planted.Due, ~11 s; still caught when due |
+| 26 | 11 | 81 | `TestAKeyThatChangesIsFollowed` | the wrong copies in every merge: planted.Due, ~11 s; still caught when due **Done: its faults ask now.** |
 | 64 | 11 | 45 | `TestTheRealizationsByTheEvaluator` | crc32 and words on windows are the emission step's: ~11 s; the faults are on other programs |
 | 152 | 11 | 20 | `TestTheBitOperationsAreSound` | the 4,000 fixed draws find nothing new a second time: planted.Sample and planted.Seed, ~3 s; TestARuleHoldsAtItsCorners (ir/corners_test.go:124) asks the same law of and, or, xor, mod, shl, shr at other intervals, so the small ones could go from [-6,6] to [-4,4], ~8 s; no fault here |
-| 215 | 11 | 15 | `TestAFoldSaysWhyItEnded` | the four planted cases first build clean what the big program has asked already, and all four plant in every run, each a copy and reload of targets: planted.Due for the whole loop, ~11 s; caught when due |
+| 215 | 11 | 15 | `TestAFoldSaysWhyItEnded` | the four planted cases first build clean what the big program has asked already, and all four plant in every run, each a copy and reload of targets: planted.Due for the whole loop, ~11 s; caught when due **Done: its faults ask now.** |
 | 352 | 11 | 10 | `TestALoopLeavesWhatItDoesNotWrite` | the true programs in one per target, 16 builds to 2 ~5 s; faults ask all 14 with no stop at the first found ~6 s when due; still caught |
 | 130 | 10 | 23 | `TestAnObjectOfTheProgramsOwn` | one program, ~10 s; no fault |
 | 132 | 10 | 23 | `TestALineSaidAnswersNothing` | the prints of one target in one program, ~10 s; no fault |
 | 356 | 9.7 | 10 | `TestTheCalibrationIsStable` | two whole calibrations on a P-core, and without ORO_QUIET only > 0 is asked: skip unless ORO_QUIET or quiet.go changed ~9.7 s; no fault |
 | 121 | 9.0 | 25 | `TestAResultInASetOfNumbersIsOwed` | 12 right programs, 12 builds: one program, ~9 s; the fault is a refusal of its own |
-| 146 | 9.0 | 20 | `TestAJoinOfReadsPutInATableIsCopied` | the fault in every merge: planted.Due, ~9 s; still caught when due |
+| 146 | 9.0 | 20 | `TestAJoinOfReadsPutInATableIsCopied` | the fault in every merge: planted.Due, ~9 s; still caught when due **Done: its faults ask now.** |
 | 188 | 9.0 | 16 | `TestAFalseRangeIsNotBelieved` | no planted.Sample: 3 functions in a merge (its floor of 50 asked lowered to match), ~9 s |
 | 223 | 9.0 | 14 | `TestOrdersOfProgramsDrawn` | no planted.Sample: hold 4 in a merge, ~9 s; no fault here |
 | 243 | 9.0 | 13 | `TestNoProgramOfHostCallsReachesTheVerifier` | no planted.Sample: 37 in a merge, ~9 s; the faults are of the eleven, caught |
 | 311 | 9.0 | 11 | `TestEveryValueIsInsideItsFact` | planted.Sample(40) ~2 s; the fault runs 120 programs with no stop at the first found ~7 s; still caught |
-| 392 | 8.9 | 9 | `TestASignedSumIsTheGroupCompletions` | comment promises a planted fault the body does not plant; the two values could be two inputs of gauntlet/differential/cases/big-sign.oro, asked on 4 targets; ~8.9; no faults |
-| 174 | 8.5 | 17 | `TestTwoSegmentsOfOneBuffer` | whether two parts are apart is decided before the triple: the 15 cases on windows, two on windows32, ~6 s; four faults in every run: planted.Due, ~2.5 s; all faults are on windows and still caught |
+| 392 | 8.9 | 9 | `TestASignedSumIsTheGroupCompletions` | comment promises a planted fault the body does not plant; the two values could be two inputs of gauntlet/differential/cases/big-sign.oro, asked on 4 targets; ~8.9; no faults **Done: mended.** |
+| 174 | 8.5 | 17 | `TestTwoSegmentsOfOneBuffer` | whether two parts are apart is decided before the triple: the 15 cases on windows, two on windows32, ~6 s; four faults in every run: planted.Due, ~2.5 s; all faults are on windows and still caught **Done: its faults ask now.** |
 | 297 | 8.5 | 11 | `TestTheBitOperationsAboveTheWordRun` | four of five builds are the differential's cases, the same functions and inputs on four targets: keep the `mod` program, on go ~8.5 s; its faults are gone, none lost |
-| 420 | 8.3 | 8 | `TestAMapsLengthIsReadWhereItIsWritten` | the faults its comment names are no longer planted (an empty tail after Due): add size(m) and the last length to map-len-order.oro and delete; ~8.3; no fault lost |
+| 420 | 8.3 | 8 | `TestAMapsLengthIsReadWhereItIsWritten` | the faults its comment names are no longer planted (an empty tail after Due): add size(m) and the last length to map-len-order.oro and delete; ~8.3; no fault lost **Done: mended.** |
 | 46 | 8.0 | 58 | `TestAListIsReversedInPlace` | the control under no fault is the first compile again, ~8 s; the faults are untouched |
 | 96 | 8.0 | 31 | `TestAFactIsKeptOnce` | compiles examples/native/dot.oro and throws it away, and loads every target for one: ~8 s; its fault is on the step it keeps |
-| 190 | 8.0 | 16 | `TestTheRunWithStorageFindsTheFaultsOfOwnership` | two faulty compiles in every run: planted.Due, ~8 s |
+| 190 | 8.0 | 16 | `TestTheRunWithStorageFindsTheFaultsOfOwnership` | two faulty compiles in every run: planted.Due, ~8 s **Done: its faults ask now.** |
 | 192 | 8.0 | 16 | `TestAProgramOfFilesIsRefusedInAPage` | which target lacks files/host is one fact, and js is glued under browser: the four examples on browser alone, `alone` on all three, ~8 s; no fault here |
 | 242 | 8.0 | 13 | `TestANegationOfADoubleIsOne` | five programs of one line each: one printing the five, 12 of 15 builds, ~8 s; the fault is of the first alone, asked apart, caught |
 | 328 | 8.0 | 10 | `TestAWrittenDeclarationsRow` | eleven loads of a target: one module of eleven functions, one load ~8 s; no fault |
-| 348 | 8.0 | 10 | `TestAPoolAnswersEachPieceOnce` | six library faults without planted.Due ~6 s, planted.Sample(12) ~2 s; still caught when due |
+| 348 | 8.0 | 10 | `TestAPoolAnswersEachPieceOnce` | six library faults without planted.Due ~6 s, planted.Sample(12) ~2 s; still caught when due **Done: its faults ask now.** |
 | 406 | 8.0 | 9 | `TestAProvenClaimGoesWithItsCall` | needs one declared call of the target, not all of windows: a small target, or beside others where the load is shared; ~8 (guess); fault still caught |
 | 421 | 8.0 | 8 | `TestAParametersOneEndIsAssumed` | as 406: a small target or a shared load; ~8 (guess); still caught |
-| 197 | 7.5 | 16 | `TestTheCountriesAreTheRegistrys` | two faults in every run, each a copy and reload of all targets: planted.Due, ~7.5 s |
-| 201 | 7.5 | 16 | `TestEveryNodeHasItsLine` | the fault reads the whole corpus a second time, in every run: planted.Due, or ten files, ~7.5 s; caught by the first file |
+| 197 | 7.5 | 16 | `TestTheCountriesAreTheRegistrys` | two faults in every run, each a copy and reload of all targets: planted.Due, ~7.5 s **Done: its faults ask now.** |
+| 201 | 7.5 | 16 | `TestEveryNodeHasItsLine` | the fault reads the whole corpus a second time, in every run: planted.Due, or ten files, ~7.5 s; caught by the first file **Done: its faults ask now.** |
 | 438 | 7.5 | 8 | `TestASlotReadBackHoldsAllItsUses` | as 406: a small target or a shared load; ~7.5 (guess); still caught |
 | 469 | 7.3 | 7 | `TestPrintingIsATreeOfDivisions` | return where the fault is not due; ~7.3 in a merge that does not edit it; still caught at night |
-| 81 | 7.0 | 36 | `TestAStructsLayoutIsTheCCompilers` | the fault in every merge: planted.Due, ~7 s; still caught when due |
-| 127 | 7.0 | 24 | `TestRandomTermsAnswerOnGoAndWindows` | the 8 fixed serve no fault any more: ~7 s |
+| 81 | 7.0 | 36 | `TestAStructsLayoutIsTheCCompilers` | the fault in every merge: planted.Due, ~7 s; still caught when due **Done: its faults ask now.** |
+| 127 | 7.0 | 24 | `TestRandomTermsAnswerOnGoAndWindows` | the 8 fixed serve no fault any more: ~7 s **Done: its draw cut.** |
 | 161 | 7.0 | 18 | `TestTheHostsSystemPackagesDoWhatTheyAreSaidTo` | guess: the 8 accepted programs as two (one per head) save 6 go builds, ~7 s; no fault here |
 | 200 | 7.0 | 16 | `TestABlockAnswersFunctionsOverItsCell` | staging answers this before the target: all 12 on go, three on browser and windows, 18 of 37 builds, ~7 s; the fault is on go, caught |
-| 202 | 7.0 | 16 | `TestWhoIsAllowedIsIcaclss` | allowed.oro is built a third time unchanged to ask of a missing file: use the first, ~3 s; the fault in every run: planted.Due, ~4 s |
+| 202 | 7.0 | 16 | `TestWhoIsAllowedIsIcaclss` | allowed.oro is built a third time unchanged to ask of a missing file: use the first, ~3 s; the fault in every run: planted.Due, ~4 s **Done: its faults ask now.** |
 | 221 | 7.0 | 15 | `TestNarrowIsSound` | TestARuleHoldsAtItsCorners asks narrowIV's law of the same six relations (ir/corners_test.go:124, cornerRels) at the words' ends: small intervals [-4,4] here, ~7 s |
-| 229 | 7.0 | 14 | `TestAWindowProcedureReadsWhatItIsLent` | the 8 refusals on windows alone, one on windows32, ~4 s; the faults, two with a linked cmd/oro, in every run: planted.Due, ~3 s |
+| 229 | 7.0 | 14 | `TestAWindowProcedureReadsWhatItIsLent` | the 8 refusals on windows alone, one on windows32, ~4 s; the faults, two with a linked cmd/oro, in every run: planted.Due, ~3 s **Done: its faults ask now.** |
 | 257 | 7.0 | 13 | `TestWhatAHostKeepsIsAliveAtTheEnd` | each fault runs 12 seeds with no stop at the first found: stop there ~7 s; both still caught |
 | 375 | 7.0 | 9 | `TestATermPastItsHostDomainIsCaught` | guess: its own load and instance; joined to 351 ~7 s; still caught |
 | 379 | 7.0 | 9 | `TestACheckedFormTrappingTheWrongWayIsCaught` | guess: joined to 366 ~7 s; still caught |
 | 391 | 7.0 | 9 | `TestADefinitionsHeaderIsItsOwn` | a small target of two layers in place of all of windows; ~7 (guess); fault still caught |
 | 479 | 7.0 | 7 | `TestCorpusLowersAndVerifies` | ask `any` in the ir step, of every program, keep the 5 the sweep lacks in TestRoundTrip, and delete; ~7; no faults |
-| 488 | 7.0 | 7 | `TestAChainIsItsPoints` | BY DAY IT ASKS NOTHING: with the faults off it compiles both programs once and `continue`s before comparing (chain_test.go), so its 7 s buy only that a function reached ownership. Put planted.Due at the top and skip, or planted.Nightly(ir/release.go): 7 s; the comparison is unchanged at night. Both compiles are also made by others (roundtrip by the emission step) |
-| 210 | 6.5 | 15 | `TestTheFileIsItsTextsPrint` | three of four faults are in every run: planted.Due, ~6.5 s |
-| 296 | 6.5 | 11 | `TestTheSecondStagingDecidesNothing` | jsonfmt factored unplanted twice ~1.5 s; faults unconditional: planted.Due ~5 s; still caught when due |
+| 488 | 7.0 | 7 | `TestAChainIsItsPoints` | BY DAY IT ASKS NOTHING: with the faults off it compiles both programs once and `continue`s before comparing (chain_test.go), so its 7 s buy only that a function reached ownership. Put planted.Due at the top and skip, or planted.Nightly(ir/release.go): 7 s; the comparison is unchanged at night. Both compiles are also made by others (roundtrip by the emission step) **Done: mended.** |
+| 210 | 6.5 | 15 | `TestTheFileIsItsTextsPrint` | three of four faults are in every run: planted.Due, ~6.5 s **Done: its faults ask now.** |
+| 296 | 6.5 | 11 | `TestTheSecondStagingDecidesNothing` | jsonfmt factored unplanted twice ~1.5 s; faults unconditional: planted.Due ~5 s; still caught when due **Done: its faults ask now.** |
 | 506 | 6.5 | 7 | `TestTheLimbsHoldASignedSetByTheGroupCompletion` | the answers are TestASignedSumIsTheGroupCompletions' and the differential's, by its own comment (emit/decision_ir_test.go:264); what it alone asks is the printed type, which the emission baseline of examples/big holds byte for byte. Could go into that test: 6.7 s |
-| 531 | 6.3 | 6 | `TestADroppedValuesRangeIsDecidedOnTheIR` | its fault is gone: the block after planted.Due is empty (setclaim_test.go), so nothing shows it can fail, and what is left, a dropped host result, is in many programs of the sweep: restore a fault or delete, 6.3 s |
-| 140 | 6.0 | 21 | `TestTheTasksAreTasklists` | the fault in every merge: planted.Due, ~6 s; a busy loop of 3 s that a shorter one would do |
+| 531 | 6.3 | 6 | `TestADroppedValuesRangeIsDecidedOnTheIR` | its fault is gone: the block after planted.Due is empty (setclaim_test.go), so nothing shows it can fail, and what is left, a dropped host result, is in many programs of the sweep: restore a fault or delete, 6.3 s **Done: mended.** |
+| 140 | 6.0 | 21 | `TestTheTasksAreTasklists` | the fault in every merge: planted.Due, ~6 s; a busy loop of 3 s that a shorter one would do **Done: its faults ask now.** |
 | 195 | 6.0 | 16 | `TestAFunctionGivenToAHostAnswersSeveral` | 8 go builds of one-line programs: one program printing the eight, ~6 s; fault caught as before |
 | 217 | 6.0 | 15 | `TestTheUnsignedTransfersAreTheResidueMap` | TestARuleHoldsAtItsCorners (ir/corners_test.go:124, "u64+" to "u64%", u64-of, int-of-u64) asks the same law at the words' ends: small intervals [-4,4] here, ~6 s |
-| 225 | 6.0 | 14 | `TestAConstantInAClaimsCopyIsItsValue` | staging answers it before the target: 6 on go, one on each other, 10 of 20 builds, ~6 s; it plants no fault though its comment names one |
-| 234 | 6.0 | 13 | `TestGuardsOverTheIntegers` | nine faults and two more are in every run: planted.Due, ~6 s |
+| 225 | 6.0 | 14 | `TestAConstantInAClaimsCopyIsItsValue` | staging answers it before the target: 6 on go, one on each other, 10 of 20 builds, ~6 s; it plants no fault though its comment names one **Done: mended.** |
+| 234 | 6.0 | 13 | `TestGuardsOverTheIntegers` | nine faults and two more are in every run: planted.Due, ~6 s **Done: its faults ask now.** |
 | 282 | 6.0 | 12 | `TestAnEnsureNamesAComponent` | four true programs in one per target, 16 builds to 4 ~5 s; false ones on go alone ~1 s; still caught |
 | 287 | 6.0 | 11 | `TestUUIDsAreMadeAndRead` | winRun/winRunWith build at each call, 6 builds of 2 programs: build once, run thrice ~6 s; no fault |
 | 292 | 6.0 | 11 | `TestAnEntryIsOfItsTablesKind` | the rule comes before any target: all on go, two on the others ~6 s; still caught on go |
-| 317 | 6.0 | 11 | `TestATableOfNumerals` | 5 of 6 faults unconditional: planted.Due ~6 s; still caught when due |
-| 323 | 6.0 | 10 | `TestAListSaysHowItEnded` | faults unconditional, 2 target copies and 4 builds: planted.Due ~6 s; still caught when due |
+| 317 | 6.0 | 11 | `TestATableOfNumerals` | 5 of 6 faults unconditional: planted.Due ~6 s; still caught when due **Done: its faults ask now.** |
+| 323 | 6.0 | 10 | `TestAListSaysHowItEnded` | faults unconditional, 2 target copies and 4 builds: planted.Due ~6 s; still caught when due **Done: its faults ask now.** |
 | 353 | 6.0 | 10 | `TestWhichTextsAreWrittenInPlace` | each form its own compile, by a process: all forms as exports of one file ~6 s; still caught |
-| 472 | 6.0 | 7 | `TestATableIsNamedBeforeItIsRead` | the fault its comment names is no longer planted (empty tail after Due); the program could be a differential case; ~6; no fault lost |
+| 472 | 6.0 | 7 | `TestATableIsNamedBeforeItIsRead` | the fault its comment names is no longer planted (empty tail after Due); the program could be a differential case; ~6; no fault lost **Done: mended.** |
 | 476 | 6.0 | 7 | `TestAWrapIsTheTargetsWidth` | the loads are the whole time: beside others that share them; ~6 (guess); still caught |
 | 443 | 5.8 | 8 | `TestAReadIsPrintedBeforeTheStoreThatFollowsIt` | put the loop in read-order.oro, keep the browser alone here for the fault: 4 builds to 1; ~5.8; still caught (browser) |
 | 573 | 5.7 | 6 | `TestALengthIsNotReadAfterItsTable` | its own comment says the fault it was written for is now witnessed in ir's TestALengthIsMadeAgainOnlyWhereItsTableLives, and it plants nothing (t.Parallel): delete, 5.7 s; nothing uncaught |
-| 171 | 5.5 | 18 | `TestACallbackOverATable` | the js program is compiled twice, the second for `lastCode` alone: read it in the loop, ~1.5 s; four faults in every run: behind planted.Due, ~4 s |
-| 450 | 5.5 | 8 | `TestAnInlineArrayIsTheStructsOwn` | three programs are one main (6 builds to 2) and faults planted without planted.Due, so every merge pays them: ~3 + ~2.5; faults use the font part, still caught at night |
-| 470 | 5.5 | 7 | `TestTheTreesScanIsOneSwitch` | faults planted without planted.Due, so every merge pays them (3 of 4 compiles of tree.oro): behind Due; ~5.5; still caught at night |
-| 137 | 5.0 | 22 | `TestWhoADirectoryHasIsWritten` | the fault in every merge: planted.Due, ~5 s; still caught when due |
-| 219 | 5.0 | 15 | `TestASignedQuotientOfEIsTheMagnitudes` | the fault is in every run, on all three programs: planted.Due and one program, ~5 s; caught |
+| 171 | 5.5 | 18 | `TestACallbackOverATable` | the js program is compiled twice, the second for `lastCode` alone: read it in the loop, ~1.5 s; four faults in every run: behind planted.Due, ~4 s **Done: its faults ask now.** |
+| 450 | 5.5 | 8 | `TestAnInlineArrayIsTheStructsOwn` | three programs are one main (6 builds to 2) and faults planted without planted.Due, so every merge pays them: ~3 + ~2.5; faults use the font part, still caught at night **Done: its faults ask now.** |
+| 470 | 5.5 | 7 | `TestTheTreesScanIsOneSwitch` | faults planted without planted.Due, so every merge pays them (3 of 4 compiles of tree.oro): behind Due; ~5.5; still caught at night **Done: its faults ask now.** |
+| 137 | 5.0 | 22 | `TestWhoADirectoryHasIsWritten` | the fault in every merge: planted.Due, ~5 s; still caught when due **Done: its faults ask now.** |
+| 219 | 5.0 | 15 | `TestASignedQuotientOfEIsTheMagnitudes` | the fault is in every run, on all three programs: planted.Due and one program, ~5 s; caught **Done: its faults ask now.** |
 | 228 | 5.0 | 14 | `TestAVariantsTagIsNoOthers` | a clash of two variants is refused while staging: 10 on go, one on each other, 36 compiles, ~5 s; its faults are on go, caught |
-| 232 | 5.0 | 14 | `TestAQuestionIsLeft` | the pursued half is in every run: planted.Due, ~5 s |
-| 268 | 5.0 | 12 | `TestACellWrittenInACallbackOnEveryTarget` | 4 faults unconditional: planted.Due ~5 s; still caught when due |
+| 232 | 5.0 | 14 | `TestAQuestionIsLeft` | the pursued half is in every run: planted.Due, ~5 s **Done: its faults ask now.** |
+| 268 | 5.0 | 12 | `TestACellWrittenInACallbackOnEveryTarget` | 4 faults unconditional: planted.Due ~5 s; still caught when due **Done: its faults ask now.** |
 | 284 | 5.0 | 12 | `TestAnExitsComponentIsEvaluated` | the rule is the evaluator's, before any target: nine on go, one each on java and browser ~5 s; no fault |
-| 291 | 5.0 | 11 | `TestAGoalDisequalityIsItsAtom` | fault unconditional: planted.Due ~5 s; still caught when due |
-| 303 | 5.0 | 11 | `TestATargetIsFreed` | fault unconditional: planted.Due ~5 s; still caught when due |
+| 291 | 5.0 | 11 | `TestAGoalDisequalityIsItsAtom` | fault unconditional: planted.Due ~5 s; still caught when due **Done: its faults ask now.** |
+| 303 | 5.0 | 11 | `TestATargetIsFreed` | fault unconditional: planted.Due ~5 s; still caught when due **Done: its faults ask now.** |
 | 335 | 5.0 | 10 | `TestATableAClaimNamesIsTheCalls` | the claims on go, one true one on the others ~5 s; still caught on go |
 | 336 | 5.0 | 10 | `TestATableOfTablesIsReadAtItsRowsWidth` | four programs in one per target, 16 builds to 4 ~5 s; still caught |
 | 341 | 5.0 | 10 | `TestAFormatIsAsked` | seven programs built one by one: one program ~5 s; the faults use others, still caught |
-| 343 | 5.0 | 10 | `TestAConstantsNumeralIsAConstant` | 13 compiles: four expressions as four exports of one file ~5 s; fault unconditional; still caught |
+| 343 | 5.0 | 10 | `TestAConstantsNumeralIsAConstant` | 13 compiles: four expressions as four exports of one file ~5 s; fault unconditional; still caught **Done: its faults ask now.** |
 | 384 | 5.0 | 9 | `TestASearchSaysHowItEnded` | five programs that differ in a string: one program, 5 builds to 1 ~5 s; no fault |
 | 388 | 5.0 | 9 | `TestTheSignedReadingOfAnUnsignedWordCompiles` | three programs on three targets are one main with three loops: 9 builds to 3; ~5; the fault (compiled on go) is still caught, its program part of the same source |
 | 389 | 5.0 | 9 | `TestATableALoopCarriesIsKnown` | its comment says the residual program is two prints, so the target is not asked: go and browser are enough (5 builds to 2); ~5; no faults |
 | 444 | 5.0 | 8 | `TestAReadNamedBeforeAStore` | three programs are one main: 12 builds to 4; ~5; no faults |
 | 446 | 5.0 | 8 | `TestAJoinOfTwoHostTypesIsAboveBoth` | 8 programs built and run: the seven that share a head are one main; ~5; the faults compile four sources, unchanged |
-| 486 | 5.0 | 7 | `TestAStructsSizeIsItsLayouts` | compiles all of examples/native/listview-win.oro four times for one number: a ten-line program with one copy of NMHDR, and the fault on one triple behind planted.Due, ~5 s; caught. The unplanted x86_64 half is also held by the emission baseline |
+| 486 | 5.0 | 7 | `TestAStructsSizeIsItsLayouts` | compiles all of examples/native/listview-win.oro four times for one number: a ten-line program with one copy of NMHDR, and the fault on one triple behind planted.Due, ~5 s; caught. The unplanted x86_64 half is also held by the emission baseline **Done: its faults ask now.** |
 | 559 | 5.0 | 6 | `TestALengthIsMadeAgainOnlyWhereItsTableLives` | no program compiled: the 5.8 s are loading windows whole (guess); a target of a few operations would do, ~5 s |
-| 494 | 4.9 | 7 | `TestAPolynomialIdentityIsDecided` | the wrong cube is refused five times (once in the table, `rows` twice, `asked` twice): rows(nil) and asked(nil) are one run read twice, ~1.2 s; the table's case is that run too, ~1.2 s; the two counters' faults are not behind planted.Due, ~2.5 s; all caught |
+| 494 | 4.9 | 7 | `TestAPolynomialIdentityIsDecided` | the wrong cube is refused five times (once in the table, `rows` twice, `asked` twice): rows(nil) and asked(nil) are one run read twice, ~1.2 s; the table's case is that run too, ~1.2 s; the two counters' faults are not behind planted.Due, ~2.5 s; all caught **Done: its faults ask now.** |
 | 467 | 4.7 | 7 | `TestRoundTrip` | keep the 5 the sweep does not have; ~4.7; no fault planted here |
-| 267 | 4.5 | 12 | `TestAnIntermediatePastEIsTheIntegersOwn` | `volume` on go compiled twice ~1 s; 4 faults unconditional: planted.Due ~3.5 s; still caught when due |
-| 290 | 4.5 | 11 | `TestACaseOverAChoiceIsDecidedInItsArms` | 9 faults unconditional: planted.Due ~4.5 s; still caught when due |
+| 267 | 4.5 | 12 | `TestAnIntermediatePastEIsTheIntegersOwn` | `volume` on go compiled twice ~1 s; 4 faults unconditional: planted.Due ~3.5 s; still caught when due **Done: its faults ask now.** |
+| 290 | 4.5 | 11 | `TestACaseOverAChoiceIsDecidedInItsArms` | 9 faults unconditional: planted.Due ~4.5 s; still caught when due **Done: its faults ask now.** |
 | 305 | 4.5 | 11 | `TestALentBuffersEnsure` | the true bodies in one program per target, 8 builds to 2 ~4 s; `after` built twice ~0.5 s; an empty `if`; no fault |
-| 312 | 4.5 | 11 | `TestAWindowsExportsIntegersAreCs` | 4 plants of one switch, unconditional: one, under planted.Due ~2.5 s; windows32 on one of each ~2 s; still caught |
-| 473 | 4.5 | 7 | `TestASequenceOfKeptCallsTakesTheMaximumDepth` | comment promises a cost measured and a fault, neither in the body: roundtrip.oro run by TestEveryPortableNameRunsOnEveryHost (cmd/build/portable_test.go:18) covers most of the first program; ~4.5 for it (guess) |
-| 489 | 4.5 | 7 | `TestAnAnswerIsMovedToTheCaller` | two faults not behind planted.Due, ~4.5 s; caught |
-| 511 | 4.3 | 7 | `TestAPairLeavesForTheIntegers` | eight faults, each a JS compile and a run, not behind planted.Due: ~3.5 s; the main program on Java too, whose pair this is not, ~0.8 s; caught |
+| 312 | 4.5 | 11 | `TestAWindowsExportsIntegersAreCs` | 4 plants of one switch, unconditional: one, under planted.Due ~2.5 s; windows32 on one of each ~2 s; still caught **Done: its faults ask now.** |
+| 473 | 4.5 | 7 | `TestASequenceOfKeptCallsTakesTheMaximumDepth` | comment promises a cost measured and a fault, neither in the body: roundtrip.oro run by TestEveryPortableNameRunsOnEveryHost (cmd/build/portable_test.go:18) covers most of the first program; ~4.5 for it (guess) **Done: mended.** |
+| 489 | 4.5 | 7 | `TestAnAnswerIsMovedToTheCaller` | two faults not behind planted.Due, ~4.5 s; caught **Done: its faults ask now.** |
+| 511 | 4.3 | 7 | `TestAPairLeavesForTheIntegers` | eight faults, each a JS compile and a run, not behind planted.Due: ~3.5 s; the main program on Java too, whose pair this is not, ~0.8 s; caught **Done: its faults ask now.** |
 | 143 | 4.0 | 21 | `TestTheSchedulerPlansAFile` | the browser's program is compiled once a file: once, ~4 s |
-| 196 | 4.0 | 16 | `TestTheRecordsAreNslookups` | the fault in every run copies and reloads all targets: planted.Due, ~4 s |
-| 224 | 4.0 | 14 | `TestTheHopsAreTracerts` | the fault in every run copies and reloads all targets: planted.Due, ~4 s |
+| 196 | 4.0 | 16 | `TestTheRecordsAreNslookups` | the fault in every run copies and reloads all targets: planted.Due, ~4 s **Done: its faults ask now.** |
+| 224 | 4.0 | 14 | `TestTheHopsAreTracerts` | the fault in every run copies and reloads all targets: planted.Due, ~4 s **Done: its faults ask now.** |
 | 254 | 4.0 | 13 | `TestAStructsFieldsAreClaimed` | the 7 true uses in one program ~4 s; no fault |
-| 256 | 4.0 | 13 | `TestAVoiceIsG711s` | fault unconditional (targets copied, a third build): planted.Due ~4 s; still caught when due |
-| 262 | 4.0 | 12 | `TestATableOfWordsIsTheTableOfTheirSegments` | segWordsSrc built on Go twice ~1 s; two faults unconditional: planted.Due ~3 s; still caught when due |
-| 275 | 4.0 | 12 | `TestAQuotientIsExact` | 4 faults unconditional: planted.Due ~4 s; still caught when due |
+| 256 | 4.0 | 13 | `TestAVoiceIsG711s` | fault unconditional (targets copied, a third build): planted.Due ~4 s; still caught when due **Done: its faults ask now.** |
+| 262 | 4.0 | 12 | `TestATableOfWordsIsTheTableOfTheirSegments` | segWordsSrc built on Go twice ~1 s; two faults unconditional: planted.Due ~3 s; still caught when due **Done: its faults ask now.** |
+| 275 | 4.0 | 12 | `TestAQuotientIsExact` | 4 faults unconditional: planted.Due ~4 s; still caught when due **Done: its faults ask now.** |
 | 333 | 4.0 | 10 | `TestTheParallelDifferentialStillFails` | guess: go and js alone instead of four targets ~4 s; still caught |
-| 367 | 4.0 | 9 | `TestAWindowEnds` | 7 faults unconditional and linked by Go: gen and planted.Due ~4 s; still caught when due |
+| 367 | 4.0 | 9 | `TestAWindowEnds` | 7 faults unconditional and linked by Go: gen and planted.Due ~4 s; still caught when due **Done: its faults ask now.** |
 | 402 | 4.0 | 9 | `TestAFlowNoRunTakesIsNoDenial` | the fault is the judge's and not the compiler's, yet the program is compiled a second time: judge the same .ir twice; ~4; still caught |
 | 410 | 4.0 | 9 | `TestACallThatMayOverlapHoldsWhatIsShared` | 31 compiles each start the compiler as a process that loads Go's target anew (genOut, shared_test.go:35): compile in this process as cmd/gen's surfaceGen does; ~4; faults set by variable, still caught |
-| 418 | 4.0 | 8 | `TestACallIntoTheEmptySetNeverReturns` | faults planted without planted.Due, so every merge pays them: behind Due; ~4; still caught at night |
-| 426 | 4.0 | 8 | `TestABufferHoldingACStringIsOne` | faults planted without planted.Due, so every merge pays them (4 compiles): behind Due; ~4; still caught at night |
-| 430 | 4.0 | 8 | `TestAWordIsReadThroughItsText` | faults planted without planted.Due, so every merge pays them (2 builds of windows): behind Due; ~4; still caught at night |
+| 418 | 4.0 | 8 | `TestACallIntoTheEmptySetNeverReturns` | faults planted without planted.Due, so every merge pays them: behind Due; ~4; still caught at night **Done: its faults ask now.** |
+| 426 | 4.0 | 8 | `TestABufferHoldingACStringIsOne` | faults planted without planted.Due, so every merge pays them (4 compiles): behind Due; ~4; still caught at night **Done: its faults ask now.** |
+| 430 | 4.0 | 8 | `TestAWordIsReadThroughItsText` | faults planted without planted.Due, so every merge pays them (2 builds of windows): behind Due; ~4; still caught at night **Done: its faults ask now.** |
 | 436 | 4.0 | 8 | `TestAConstantPastTheWordIsRounded` | 4 constants are 4 programs built and run: one program of four prints; ~4; fault asked of 2^70 alone, still caught |
-| 483 | 4.0 | 7 | `TestTheCacheIsFoldedToItsEnd` | the unchanged program is built a third time for x86_64 only to see whether the cache holds something (the loop already ran it: keep its answer), ~1.5 s; and the fault (a copy of all targets) is not behind planted.Due, ~2.5 s more by day; fault still caught |
-| 485 | 4.0 | 7 | `TestEqualityIsTheDiagonal` | its five faults (four builds) are not behind planted.Due, ~3 s; PlantDiagonalDerivedEverywhere on Java asks what Go's already does (guess: the derived term is one for both), ~1 s; caught |
+| 483 | 4.0 | 7 | `TestTheCacheIsFoldedToItsEnd` | the unchanged program is built a third time for x86_64 only to see whether the cache holds something (the loop already ran it: keep its answer), ~1.5 s; and the fault (a copy of all targets) is not behind planted.Due, ~2.5 s more by day; fault still caught **Done: its faults ask now.** |
+| 485 | 4.0 | 7 | `TestEqualityIsTheDiagonal` | its five faults (four builds) are not behind planted.Due, ~3 s; PlantDiagonalDerivedEverywhere on Java asks what Go's already does (guess: the derived term is one for both), ~1 s; caught **Done: its faults ask now.** |
 | 499 | 4.0 | 7 | `TestANumeralReadIsAWordsHoweverItsSumIsWritten` | five spellings built and run on Go and windows: what is asked is a proof, the same on both. One built and run on each, the other four compiled only (no host build): ~4 s; both faults are asked on Go by compiling, still caught |
 | 532 | 4.0 | 6 | `TestAPiIsJustifiedByItsBranch` | dot is compiled five times (plant compiles anew each time, by cmd/oro as a program): compile once and clone, ~4 s; all five still caught |
-| 571 | 4.0 | 6 | `TestTheSizeDialKeepsTheVerdict` | the fault is not behind planted.Due; the whole ledger for one call of num.decimal(x, 2): a small program, ~4 s; caught (guess) |
+| 571 | 4.0 | 6 | `TestTheSizeDialKeepsTheVerdict` | the fault is not behind planted.Due; the whole ledger for one call of num.decimal(x, 2): a small program, ~4 s; caught (guess) **Done: its faults ask now.** |
 | 589 | 4.0 | 6 | `TestLoopsInsideLoopsAreNotAPower` | only the count at eight is asserted: the depths two to seven are logged, fourteen compiles where two do: ~4 s; the fault (five deep) still caught |
-| 441 | 3.9 | 8 | `TestATermsHostWhereIsDecided` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.9; still caught at night |
-| 456 | 3.7 | 7 | `TestATablesPointerIsARegions` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.7; still caught at night |
-| 463 | 3.7 | 7 | `TestAModeIsKept` | the 4 accepted programs are one main (12 builds to 3), and 2 faults without Due; ~3 + ~0.7; still caught at night |
+| 441 | 3.9 | 8 | `TestATermsHostWhereIsDecided` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.9; still caught at night **Done: its faults ask now.** |
+| 456 | 3.7 | 7 | `TestATablesPointerIsARegions` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.7; still caught at night **Done: its faults ask now.** |
+| 463 | 3.7 | 7 | `TestAModeIsKept` | the 4 accepted programs are one main (12 builds to 3), and 2 faults without Due; ~3 + ~0.7; still caught at night **Done: its faults ask now.** |
 | 154 | 3.5 | 19 | `TestTheStoreAnswersAsACompileFromNothing` | the unedited text is compiled fresh 7 times (`answer(text, false)` in the loop, edited_test.go:11 on): once, ~3.5 s of 34 compiles; the fault still caught |
 | 158 | 3.5 | 18 | `TestWhatAHostWroteIsNoZero` | the Go build asks nothing of a rule about windows' buffer: drop it, ~3.5 s; fault caught (windows) |
 | 160 | 3.5 | 18 | `TestTheStepRunsWhatReadsTheEdit` | the faulty run asks one edit of the test that hides alone, but first runs all three again: only TestHides, ~3.5 s; fault caught |
-| 249 | 3.5 | 13 | `TestABufferWrittenInAnOrderedHost` | the js program is built twice, the second for `lastCode` alone: read it in the loop, ~1.5 s; two faults in every run: planted.Due, ~2 s |
-| 394 | 3.5 | 9 | `TestAFamilyIsOneDeclarationPerMember` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.5; caught at night or when the file is edited |
-| 435 | 3.5 | 8 | `TestACallbacksOptionIsItsHostsPoint` | faults planted without planted.Due, so every merge pays them (5 compiles): behind Due; ~3.5; still caught at night |
-| 482 | 3.5 | 7 | `TestALatentEffectKeepsTheCall` | fault planted in every run, not behind planted.Due: gate it; ~3.5 s; still caught at night |
-| 503 | 3.5 | 7 | `TestAMapsTableGrowsWithItsContents` | two faults not behind planted.Due, two windows compiles, one of them linked and run, ~3.5 s; caught |
+| 249 | 3.5 | 13 | `TestABufferWrittenInAnOrderedHost` | the js program is built twice, the second for `lastCode` alone: read it in the loop, ~1.5 s; two faults in every run: planted.Due, ~2 s **Done: its faults ask now.** |
+| 394 | 3.5 | 9 | `TestAFamilyIsOneDeclarationPerMember` | faults planted without planted.Due, so every merge pays them: behind Due; ~3.5; caught at night or when the file is edited **Done: its faults ask now.** |
+| 435 | 3.5 | 8 | `TestACallbacksOptionIsItsHostsPoint` | faults planted without planted.Due, so every merge pays them (5 compiles): behind Due; ~3.5; still caught at night **Done: its faults ask now.** |
+| 482 | 3.5 | 7 | `TestALatentEffectKeepsTheCall` | fault planted in every run, not behind planted.Due: gate it; ~3.5 s; still caught at night **Done: its faults ask now.** |
+| 503 | 3.5 | 7 | `TestAMapsTableGrowsWithItsContents` | two faults not behind planted.Due, two windows compiles, one of them linked and run, ~3.5 s; caught **Done: its faults ask now.** |
 | 159 | 3.0 | 18 | `TestARegionLeavesWhatIsOutsideAsItWas` | the 25 random programs are the same seeds 0..24 each run, not drawn by planted.Sample: 6 fresh ones in a merge, ~3 s; the fault keeps its 25 |
 | 206 | 3.0 | 15 | `TestAProductStandsWhereARecordDoes` | guess: the 6 rewritten for the browser are asked by staging; two of them there, ~3 s |
 | 251 | 3.0 | 13 | `TestATableAnObjectKeepsIsWrittenThroughIt` | the true programs each their own Go build: one program ~3 s; faults still caught |
 | 252 | 3.0 | 13 | `TestAProgramIsRunInAnotherOrder` | guess: program `two` compiled 5 times, a new oro run each; build once ~3 s; no fault |
 | 293 | 3.0 | 11 | `TestAWordReadOutlivesItsPlace` | guess: the programs joined in one per target, 12 builds to 2 ~3 s; still caught |
 | 300 | 3.0 | 11 | `TestWhatAHostSaysOfADoubleIsKnown` | four programs in one, 4 builds to 1 ~3 s; the fault then by a compile a case, still caught |
-| 306 | 3.0 | 11 | `TestAnAbsentPointIsTheZero` | two faults unconditional: planted.Due ~3 s; still caught when due |
+| 306 | 3.0 | 11 | `TestAnAbsentPointIsTheZero` | two faults unconditional: planted.Due ~3 s; still caught when due **Done: its faults ask now.** |
 | 326 | 3.0 | 10 | `TestAnObjectsFactOutlivesACallThatCannotReachIt` | the true cases are linked by Go and never run, 7 links: gen ~3 s; the targets copied whole for one file; still caught |
 | 339 | 3.0 | 10 | `TestAClaimComputesNothing` | the fault asked six times, once is enough ~3 s; still caught |
 | 400 | 3.0 | 9 | `TestASharedPlaceIsTouchedByItsSteps` | the kept-lock fault waits its whole patience of 4s to be called stuck: 1s; ~3; still caught (guess: the healthy run ends inside it, else use 2s) |
-| 415 | 3.0 | 8 | `TestAComponentsWriteIsItsOwn` | faults planted without planted.Due, so every merge pays them (8 of 23 compiles): behind Due; ~3; caught at night or when edited |
+| 415 | 3.0 | 8 | `TestAComponentsWriteIsItsOwn` | faults planted without planted.Due, so every merge pays them (8 of 23 compiles): behind Due; ~3; caught at night or when edited **Done: its faults ask now.** |
 | 419 | 3.0 | 8 | `TestATableANameHoldsIsCopied` | three programs are one main: 6 builds to 2; ~3; faults are compiled on go, each on its own source, still caught |
-| 424 | 3.0 | 8 | `TestATablesPropertyIsDecided` | leave js and windows to the other: 16 builds to 10; ~3; no faults are planted, though its comment says so |
+| 424 | 3.0 | 8 | `TestATablesPropertyIsDecided` | leave js and windows to the other: 16 builds to 10; ~3; no faults are planted, though its comment says so **Done: mended.** |
 | 425 | 3.0 | 8 | `TestALengthAskedInAnAndIsKnown` | the claim is proven before any target matters: go alone; ~3; fault still caught (go) |
 | 445 | 3.0 | 8 | `TestASkipIsACheckedClaim` | 4 cases on all 4 targets, 16 builds: the wrong skips need the skipped target and one other (run.go -targets, if it allows it); ~3 (guess); each still caught |
-| 461 | 3.0 | 7 | `TestATableFieldsCopyIsReleased` | faults planted without planted.Due, so every merge pays them (one whole compile): behind Due; ~3; still caught at night |
+| 461 | 3.0 | 7 | `TestATableFieldsCopyIsReleased` | faults planted without planted.Due, so every merge pays them (one whole compile): behind Due; ~3; still caught at night **Done: its faults ask now.** |
 | 493 | 3.0 | 7 | `TestAQuestionsAnswerIsItsRows` | where no driver is installed the test builds both programs and then skips (guess: it is here for one word size only); ask for the driver first, ~3 s |
 | 524 | 3.0 | 6 | `TestTheCounterInABrowser` | one page with the three click lists in one start of Chrome, and the half second's sleep: ~3 s; TestAKeptFunctionsStateIsTheEntryPoints asks the state in Node |
 | 530 | 3.0 | 6 | `TestABufferLentToAStatementIsGivenBack` | both triples: the rule is ir/modes.go's, one for both; i686 asks the same, ~3 s; the fault is on x86_64 |
-| 539 | 3.0 | 6 | `TestAModOfTheUnsignedWordIsItsRemainder` | two faults on two targets not behind planted.Due, ~3 s; caught |
-| 544 | 3.0 | 6 | `TestAComparisonTheFactsDecideIsItsValue` | two faults not behind planted.Due, ~3 s; caught |
+| 539 | 3.0 | 6 | `TestAModOfTheUnsignedWordIsItsRemainder` | two faults on two targets not behind planted.Due, ~3 s; caught **Done: its faults ask now.** |
+| 544 | 3.0 | 6 | `TestAComparisonTheFactsDecideIsItsValue` | two faults not behind planted.Due, ~3 s; caught **Done: its faults ask now.** |
 | 547 | 3.0 | 6 | `TestARoundingsObligationsAreDecided` | - (18 compiles by a program started each time; one instance of cmd/oro asked of all would save ~3 s, guess) |
 | 560 | 3.0 | 6 | `TestAGenericTypeIsGos` | two programs of go/types, this and TestTypesMadeAreGos, one file, one library: one program of both, ~3 s (guess; the build is the cost) |
-| 561 | 3.0 | 6 | `TestReflectWritesNoTable` | the fault copies all of targets/go and builds again in every run, not behind planted.Due: ~3 s; caught at night |
-| 581 | 3.0 | 6 | `TestAFileReadIsReleasedByItsOwnLayout` | two faults not behind planted.Due, one built, linked and run again: ~3 s; the second (PlantReleaseWidthUnread) shows the program still answers, so it is no fault caught but a claim that the rule is not needed: could go |
+| 561 | 3.0 | 6 | `TestReflectWritesNoTable` | the fault copies all of targets/go and builds again in every run, not behind planted.Due: ~3 s; caught at night **Done: its faults ask now.** |
+| 581 | 3.0 | 6 | `TestAFileReadIsReleasedByItsOwnLayout` | two faults not behind planted.Due, one built, linked and run again: ~3 s; the second (PlantReleaseWidthUnread) shows the program still answers, so it is no fault caught but a claim that the rule is not needed: could go **Done: its faults ask now.** |
 | 586 | 3.0 | 6 | `TestALentBufferIsNoalias` | emittedLL starts `go run ./cmd/oro` (a link of the compiler) for text cmd/build can keep (lastCode, run_test.go): ~3 s; caught |
 | 593 | 3.0 | 6 | `TestTypesMadeAreGos` | see TestAGenericTypeIsGos: one program of both, ~3 s, counted there |
 | 404 | 2.8 | 9 | `TestACallHasASortsPromise` | the third compile (PlantPairsSearched) asks only that a slower search is still right: night; ~2.8; it is the one fault that is not required to be seen |
-| 563 | 2.8 | 6 | `TestTheLogicIsErased` | two faults not behind planted.Due, two proofs of msort again, ~2.8 s; caught. The unplanted shape is the emission baseline's of examples/logic/msort.oro |
-| 169 | 2.7 | 18 | `TestAMapValueIntoAVarIsACopy` | the three faults are planted in every run: behind planted.Due, ~2.7 s |
-| 574 | 2.7 | 6 | `TestRandomBitTermsAnswer` | draw planted.Sample(24) by day, 18 fewer, ~1.7 s; the fault recompiles all sixteen fixed though the comment names five that see it (33, 73, 104, 106, 107), and is not behind planted.Due, ~1 s; caught |
-| 295 | 2.5 | 11 | `TestATextOfAutomationsIsGivenBack` | fault unconditional (targets copied, built, run): planted.Due ~2.5 s; still caught when due |
+| 563 | 2.8 | 6 | `TestTheLogicIsErased` | two faults not behind planted.Due, two proofs of msort again, ~2.8 s; caught. The unplanted shape is the emission baseline's of examples/logic/msort.oro **Done: its faults ask now.** |
+| 169 | 2.7 | 18 | `TestAMapValueIntoAVarIsACopy` | the three faults are planted in every run: behind planted.Due, ~2.7 s **Done: its faults ask now.** |
+| 574 | 2.7 | 6 | `TestRandomBitTermsAnswer` | draw planted.Sample(24) by day, 18 fewer, ~1.7 s; the fault recompiles all sixteen fixed though the comment names five that see it (33, 73, 104, 106, 107), and is not behind planted.Due, ~1 s; caught **Done: its faults ask now, its draw cut.** |
+| 295 | 2.5 | 11 | `TestATextOfAutomationsIsGivenBack` | fault unconditional (targets copied, built, run): planted.Due ~2.5 s; still caught when due **Done: its faults ask now.** |
 | 355 | 2.5 | 10 | `TestAnInstallersDatabaseKeepsWhatItIsGiven` | catalog built for windows twice: one binary run twice ~2.5 s; no fault |
-| 372 | 2.5 | 9 | `TestARawRegionsZeroByteIsAtItsLayout` | fault unconditional: planted.Due ~2.5 s; still caught when due |
+| 372 | 2.5 | 9 | `TestARawRegionsZeroByteIsAtItsLayout` | fault unconditional: planted.Due ~2.5 s; still caught when due **Done: its faults ask now.** |
 | 433 | 2.5 | 8 | `TestAParametersSetIsOwedAtTheCall` | the refusal is the evaluator's logic: on go alone (8 refused compiles to 2); ~2.5; fault (go) still caught |
 | 495 | 2.5 | 7 | `TestATableLentIsWrittenWhole` | five bodies on three hosts, 15 builds: the rule is the evaluator's (eval/object.go), before any target. All five on Go, two on the other two: ~2.5 s; both faults are Go's and stay caught |
 | 513 | 2.5 | 7 | `TestAPowersClaimAboveTheWordIsDecided` | the rule is an interval's, one for every target: Go alone for both, JS for one: three of seven compiles, ~2.5 s |
 | 541 | 2.5 | 6 | `TestATargetsDefinitionNamesItsSiblingBare` | the program is built three times for three patterns: take the pattern from the command line or run three searches in one, ~2.5 s; fault caught |
 | 546 | 2.5 | 6 | `TestWhatIsKnownAfterAnArmThatEnds` | seven programs on three targets: the rule is eval/join.go's, before any target: all on Go, one on each other: 12 compiles fewer, ~2.5 s; faults are Go's, caught |
 | 548 | 2.5 | 6 | `TestAProductIntoItsSum` | compiled twice, once to count the calls and once to run (ownedOf keeps every function): count in the one, ~2.5 s; the fault still caught |
-| 557 | 2.5 | 6 | `TestTheReportNamesEveryOperation` | two faults not behind planted.Due, ~2.5 s; caught |
-| 440 | 2.3 | 8 | `TestTheRungsRemainderIsKnown` | faults planted without planted.Due, so every merge pays them (2 compiles): behind Due; ~2.3; still caught at night |
+| 557 | 2.5 | 6 | `TestTheReportNamesEveryOperation` | two faults not behind planted.Due, ~2.5 s; caught **Done: its faults ask now.** |
+| 440 | 2.3 | 8 | `TestTheRungsRemainderIsKnown` | faults planted without planted.Due, so every merge pays them (2 compiles): behind Due; ~2.3; still caught at night **Done: its faults ask now.** |
 | 166 | 2.2 | 18 | `TestTheRowIsTwoCarryChains` | the skip probe compiles and runs `rowProducts` on "adx" and the loop does it again (rowasm_test.go:148): keep the first answer, ~2.2 s; faults still caught |
-| 337 | 2.2 | 10 | `TestAKeptFunctionsStateIsTheEntryPoints` | counter and loop programs built twice, only the clicks differ ~1.5 s; a fault unconditional ~0.7 s; still caught |
+| 337 | 2.2 | 10 | `TestAKeptFunctionsStateIsTheEntryPoints` | counter and loop programs built twice, only the clicks differ ~1.5 s; a fault unconditional ~0.7 s; still caught **Done: its faults ask now.** |
 | 468 | 2.2 | 7 | `TestATheoryInstanceIsStagedByTheEvaluator` | the fault is a sum without its carry, yet all 16 operations are staged and run under it: `add` alone (and behind Due); ~2.2; still caught |
 | 189 | 2.0 | 16 | `TestANumeralIsMadeAtItsLength` | the fault copies all of targets/ and loads it again for one line: behind Due already; guess: a layer of one file in front, as TestAHostsWalkGivesItsBufferBack does, ~2 s |
 | 271 | 2.0 | 12 | `TestTheDoubleWordsTheoryIsTheIntegers` | guess: java on the edges alone, it is one theory ~2 s; both faults are asked on go, still caught |
@@ -894,50 +952,50 @@ may count one thing: 21 and 58, 258 and the four it names.
 | 385 | 2.0 | 9 | `TestADialogIsAValue` | print both forms from one program: 4 builds to 2; ~2; no faults |
 | 455 | 2.0 | 7 | `TestRoundingIsTheSpecifications` | the grid -2000..2000 is 20 tie periods of 100 on each side: -300..300 has every tie and sign; ~2 (guess); no fault planted |
 | 487 | 2.0 | 7 | `TestAStatementThatWritesIsAJoin` | 2, 4 and 8 in place of 16 show the same line law; guess: ~2 s |
-| 518 | 2.0 | 6 | `TestCmpComparesOnEveryHost` | the witness on Go is built with the host twice (`go build`) though only the compile is asked, and is not behind planted.Due: ~2 s; caught |
+| 518 | 2.0 | 6 | `TestCmpComparesOnEveryHost` | the witness on Go is built with the host twice (`go build`) though only the compile is asked, and is not behind planted.Due: ~2 s; caught **Done: its faults ask now.** |
 | 520 | 2.0 | 6 | `TestAnEmptySlotsStorageIsItsOwn` | Go is run only for the answer to compare: the sums could be written down, ~2 s |
 | 564 | 2.0 | 6 | `TestADivisorKnownNotToBeZero` | three are built and run on Go though only acceptance is read: compile alone, ~2 s |
 | 567 | 2.0 | 6 | `TestAProgramHasNoAddresses` | thirteen programs refused on both triples: the rule is core's, before any triple: x86_64 for all, i686 for two, ~2 s; both faults on x86_64, caught |
 | 569 | 2.0 | 6 | `TestWhatACallTakes` | each `probe` copies the whole of targets/ (five times): a target folder of the test's own in front, as bothTriples does (segments_test.go:16), ~2 s; four faults caught |
-| 459 | 1.9 | 7 | `TestAListOfCStringsIsAPrefixCode` | faults planted without planted.Due, so every merge pays them (2 builds): behind Due; ~1.9; still caught at night |
-| 497 | 1.7 | 7 | `TestAHandleIsAHostTypeAndItsFailureANiche` | three faults not behind planted.Due, ~1.7 s; caught |
-| 551 | 1.7 | 6 | `TestAClaimAboveTheWordIsDecided` | the two faults not behind planted.Due, ~1 s; `50! under 2^300` is built and run beside `50! exactly`, one program under two claims, compile alone, ~0.7 s; the comment names three faults the test no longer plants |
-| 590 | 1.7 | 6 | `TestTheTriplesRuntimeDivides` | the fault is not behind planted.Due, a compile and a failed link: ~1.7 s; caught |
-| 198 | 1.5 | 16 | `TestACheckedFormIsATerm` | two faults in every run: planted.Due, ~1.5 s |
+| 459 | 1.9 | 7 | `TestAListOfCStringsIsAPrefixCode` | faults planted without planted.Due, so every merge pays them (2 builds): behind Due; ~1.9; still caught at night **Done: its faults ask now.** |
+| 497 | 1.7 | 7 | `TestAHandleIsAHostTypeAndItsFailureANiche` | three faults not behind planted.Due, ~1.7 s; caught **Done: its faults ask now.** |
+| 551 | 1.7 | 6 | `TestAClaimAboveTheWordIsDecided` | the two faults not behind planted.Due, ~1 s; `50! under 2^300` is built and run beside `50! exactly`, one program under two claims, compile alone, ~0.7 s; the comment names three faults the test no longer plants **Done: its faults ask now, mended.** |
+| 590 | 1.7 | 6 | `TestTheTriplesRuntimeDivides` | the fault is not behind planted.Due, a compile and a failed link: ~1.7 s; caught **Done: its faults ask now.** |
+| 198 | 1.5 | 16 | `TestACheckedFormIsATerm` | two faults in every run: planted.Due, ~1.5 s **Done: its faults ask now.** |
 | 273 | 1.5 | 12 | `TestATablePutInATableStaysWhatItWas` | the refusal asked on 3 targets, go is enough ~1.5 s; still caught |
 | 344 | 1.5 | 10 | `TestMirrorInABrowser` | inMedia builds at each call: one build ~1.5 s; no fault |
 | 405 | 1.5 | 9 | `TestAProductGrowsWithItsFactor` | 4 faults are planted on 9 claims: one claim a fault; ~1.5; each still caught |
-| 478 | 1.5 | 7 | `TestALoopsInvariantIsHoaresRule` | its comment lists 4 planted faults and none is planted (PlantInvariantUnchecked is not in the tree); refusals are the prover's, on go alone; ~1.5; no fault lost |
+| 478 | 1.5 | 7 | `TestALoopsInvariantIsHoaresRule` | its comment lists 4 planted faults and none is planted (PlantInvariantUnchecked is not in the tree); refusals are the prover's, on go alone; ~1.5; no fault lost **Done: mended.** |
 | 498 | 1.5 | 7 | `TestATableKeepsAWordOfARoundsTable` | run on Go too, where the collector owns every table and the question does not arise: `want` is written, so windows alone would do, ~1.5 s; caught |
 | 509 | 1.5 | 7 | `TestANotationSaysWhatItsGrammarExpected` | four texts, each compiling the grammar again; the end-of-text case and `1 2` ask one thing (guess), ~1.5 s |
-| 442 | 1.3 | 8 | `TestADefinitionIsNotTheTargetsRealization` | faults planted without planted.Due, so every merge pays them: behind Due; ~1.3; still caught at night |
-| 538 | 1.3 | 6 | `TestASegmentIsLentToADefinition` | eval.PlantSegmentUnowed not behind planted.Due, ~0.3 s; three `runOnMayFail` on Go that print what the assert already proves could be compiles only, ~1 s |
-| 471 | 1.2 | 7 | `TestATableOwnsWhatWasMovedIn` | faults planted without planted.Due, so every merge pays them (1 compile): behind Due; ~1.2; still caught at night |
-| 173 | 1.0 | 17 | `TestANumeralInABase` | the fault in every run: planted.Due, ~1 s |
+| 442 | 1.3 | 8 | `TestADefinitionIsNotTheTargetsRealization` | faults planted without planted.Due, so every merge pays them: behind Due; ~1.3; still caught at night **Done: its faults ask now.** |
+| 538 | 1.3 | 6 | `TestASegmentIsLentToADefinition` | eval.PlantSegmentUnowed not behind planted.Due, ~0.3 s; three `runOnMayFail` on Go that print what the assert already proves could be compiles only, ~1 s **Done: its faults ask now.** |
+| 471 | 1.2 | 7 | `TestATableOwnsWhatWasMovedIn` | faults planted without planted.Due, so every merge pays them (1 compile): behind Due; ~1.2; still caught at night **Done: its faults ask now.** |
+| 173 | 1.0 | 17 | `TestANumeralInABase` | the fault in every run: planted.Due, ~1 s **Done: its faults ask now.** |
 | 182 | 1.0 | 17 | `TestAPrinterAWatchAndASpoolFileAreGivenUp` | the three accepted go on to clang and a link nobody runs: guess ~1 s |
-| 255 | 1.0 | 13 | `TestAWindowsClassIsAKind` | fault unconditional: behind planted.Due ~1 s; still caught when due |
+| 255 | 1.0 | 13 | `TestAWindowsClassIsAKind` | fault unconditional: behind planted.Due ~1 s; still caught when due **Done: its faults ask now.** |
 | 298 | 1.0 | 11 | `TestAFunctionAnswersANegation` | guess: genOut starts a process a compile, in process ~1 s; still caught |
 | 324 | 1.0 | 10 | `TestAMapOfEveryKeyWithAnEquality` | the refusal on four targets, two are enough ~1 s; still caught |
-| 360 | 1.0 | 10 | `TestWhatFollowsALoopThatNeverExitsIsUnreachable` | genGo runs `go run ../oro`: in process ~1 s; an empty planted.Due at its end, no fault left |
-| 363 | 1.0 | 10 | `TestACellWrittenInACallbackIsThreadedInTheHostsOrder` | fault unconditional: planted.Due ~1 s; still caught when due |
+| 360 | 1.0 | 10 | `TestWhatFollowsALoopThatNeverExitsIsUnreachable` | genGo runs `go run ../oro`: in process ~1 s; an empty planted.Due at its end, no fault left **Done: mended.** |
+| 363 | 1.0 | 10 | `TestACellWrittenInACallbackIsThreadedInTheHostsOrder` | fault unconditional: planted.Due ~1 s; still caught when due **Done: its faults ask now.** |
 | 399 | 1.0 | 9 | `TestADLLIsAskedForWhatIsCalledInIt` | one DLL a triple in place of one a case (5 clang + link runs to 2); ~1; fault still caught |
 | 401 | 1.0 | 9 | `TestARuleThatIsNoneIsRefusedWhereItIsWrong` | the cases without `if`, `a(x)`, `a(x) when b(x)` ask one refusal, "expected `if`": drop one; ~1; no faults |
 | 517 | 1.0 | 7 | `TestASignatureIsWhatPowerShellSays` | PowerShell is started three times for three files: one start for all, ~1 s (guess) |
 | 529 | 1.0 | 6 | `TestATraversalAndAStackFoldOneTree` | tree.oro is built twice for two arguments (the helper `out` builds and runs): build once, ~1 s; the two are kept byte for byte by the emission step |
 | 537 | 1.0 | 6 | `TestARefusalNamesWhatEndedItsFact` | refusal texts only; the eight named writes include four plain stores; two would do, ~1 s |
 | 585 | 1.0 | 6 | `TestTheLanguagesSortTakesATableOfAnyLength` | JavaScript's compile is made twice (the loop's text thrown away, then asked again): keep it, ~1 s; caught |
-| 584 | 0.8 | 6 | `TestAMapsCapacityIsAClaimOnLen` | its comment names four planted faults and the test plants none (t.Parallel); PlantMapNotEmpty and PlantNoMapTemplate are in no Go file but this comment: the rule has no witness by them, and the comment is stale. The refusal is one rule for both targets: two compiles fewer, ~0.8 s |
+| 584 | 0.8 | 6 | `TestAMapsCapacityIsAClaimOnLen` | its comment names four planted faults and the test plants none (t.Parallel); PlantMapNotEmpty and PlantNoMapTemplate are in no Go file but this comment: the rule has no witness by them, and the comment is stale. The refusal is one rule for both targets: two compiles fewer, ~0.8 s **Done: mended.** |
 | 272 | 0.5 | 12 | `TestAValueGivenAndKeptIsCopied` | one source compiled a third time for a count ~0.5 s; still caught |
-| 540 | 0.5 | 6 | `TestAMapIsReadAtAnyKey` | fault not behind planted.Due but only a refusal, ~0.5 s |
-| 592 | 0.4 | 6 | `TestARoundedQuotientIsEveryTargets` | the fault not behind planted.Due but only a refusal, ~0.4 s |
+| 540 | 0.5 | 6 | `TestAMapIsReadAtAnyKey` | fault not behind planted.Due but only a refusal, ~0.5 s **Done: its faults ask now.** |
+| 592 | 0.4 | 6 | `TestARoundedQuotientIsEveryTargets` | the fault not behind planted.Due but only a refusal, ~0.4 s **Done: its faults ask now.** |
 
 **Noted, with no seconds to give**
 
 - 3, `TestPrologAnswersWhatItsRulesDo`: the six are behind planted.Due, and were planted since the branch edits the file; in another merge they are left out, and the test is 3 builds
 - 18, `TestAKeyedHeapThatBrokeItsWordIsRefused`: the whole test is behind planted.Due
 - 32, `TestTheTheoriesAreCheckedOnceOnTheirTargets`: its half about integers of any size is asked whole by test 58 at night
-- 43, `TestNamesByModuleIsNamesUnder`: what is asked depends on the process number (`os.Getpid()`), so the verdict is not a function of its key, and it plants no fault: planted.Sample with planted.Seed; no seconds
-- 44, `TestEachRowHoldsAtItsCorners`: it FAILED in this run, on windows: `x mod y` near 2⁶³; it finds real faults
+- 43, `TestNamesByModuleIsNamesUnder`: what is asked depends on the process number (`os.Getpid()`), so the verdict is not a function of its key, and it plants no fault: planted.Sample with planted.Seed; no seconds **Done: mended.**
+- 44, `TestEachRowHoldsAtItsCorners`: its failure in this run was the test asking too much (mended since)
 - 52, `TestARowFindsTheWrongAnswers`: behind planted.Due
 - 53, `TestASortsProofReadsItsElements`: behind planted.Due; redundant-2026-12-20 names a quicker witness for its neighbour, test 73, not for this one
 - 58, `TestTheLibraryIsDecidedOnEveryTargetItServes`: see test 21, which builds the same steps
@@ -952,7 +1010,7 @@ may count one thing: 21 and 58, 258 and the four it names.
 - 162, `TestEveryTargetProvidesTheLanguageOperators`: its time is waiting for one shared load of four targets (six such tests ran at once, group 27: 16.1, 15.2, 15.2, 16.1, 18.2, 18.1 s): about 80 of the 99 s are counted six times and cost nothing; merging the tests would only mend the table
 - 164, `TestTargetCannotDeclareTheConditional`: as 162: the shared load, counted again
 - 168, `TestEveryFaultOfATextIsTold`: (the time is one compile of the grammar library)
-- 179, `TestAKeptParameterIsNoSink`: the fault its comment names, PlantKeptCallSink, exists nowhere in the tree (checked_test.go:203): the witness was lost, no time
+- 179, `TestAKeptParameterIsNoSink`: the fault its comment names, PlantKeptCallSink, exists nowhere in the tree (checked_test.go:203): the witness was lost, no time **Done: mended.**
 - 191, `TestADeclarationsLibraryNamesAreTheLibrarys`: as 162, mostly the shared load
 - 193, `TestTheLanguagesArithmeticIsTypedByTheLanguage`: as 162: the shared load, counted again
 - 194, `TestNoTargetDeclaresTheAscription`: as 162: the shared load, counted again
@@ -963,7 +1021,7 @@ may count one thing: 21 and 58, 258 and the four it names.
 - 237, `TestEveryNameAPromiseSaysIsBound`: as 162, partly the shared load
 - 247, `TestSumCrossesEveryBoundary`: the time is loading four targets
 - 264, `TestTheTargetSaysWhichBackendCompilesIt`: see 258
-- 269, `TestAPrimeIsDecidedAndANumberParted`: none in time; relateHolds asks planted.Due of its own file, so an edit of nextnumbers_test.go plants nothing: use DueAt
+- 269, `TestAPrimeIsDecidedAndANumberParted`: none in time; relateHolds asks planted.Due of its own file, so an edit of nextnumbers_test.go plants nothing: use DueAt **Done: mended.**
 - 289, `TestATargetWithNoAllocatorIsTold`: see 258
 - 334, `TestWeblogIsItsFold`: none in time; the seed is fixed at 1, so a merge asks the same two each time: planted.Seed
 - 345, `TestTheTargetChoosesTheRepresentation`: see 258
@@ -982,7 +1040,7 @@ may count one thing: 21 and 58, 258 and the four it names.
 - 512, `TestACrashInABodyEndsItsProcess`: the program is a book's/sweep's example compiled again under CloseFrom = 1, which nothing else does: keep
 - 521, `TestTheFewestParentheses`: one build; the cases cost little. A change that is not in lib/grammar.oro and leaves the program's code as it was cannot change the answer. At night each of five faults copies the whole library and builds again
 - 522, `TestHashInABrowser`: the emission step holds the page's code on the browser; only a changed page, declaration or Chrome matters
-- 523, `TestAQuestionOfTwoWordsIsNotSearchedFor`: the question is of cost, so only its own files; the fault is not behind planted.Due (cheap, guess: the time is loading windows)
+- 523, `TestAQuestionOfTwoWordsIsNotSearchedFor`: the question is of cost, so only its own files; the fault is not behind planted.Due (cheap, guess: the time is loading windows) **Done: its faults ask now.**
 - 534, `TestACellsTableIsItsOwn`: a third fault is ir/'s; nothing to cut
 - 556, `TestTheRunWithStorageFindsWhoHasAWord`: a test of the test's instrument, so only its own files matter
 - 576, `TestABodyIsGivenAPartOfAKnownLength`: two of the faults start cmd/oro, built for it (`go build` once a run of cmd/build)

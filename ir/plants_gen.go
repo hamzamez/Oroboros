@@ -206,7 +206,7 @@ func init() {
 		"PlantCutsOfTheWordOnly":            &PlantCutsOfTheWordOnly,
 		"PlantDeadArmYields":                &PlantDeadArmYields,
 		"PlantDeadComputed":                 &PlantDeadComputed,
-		"PlantDeadReadsPast":                &PlantDeadReadsPast,
+		"PlantDeadPastTheRung":              &PlantDeadPastTheRung,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDeadWatchersKept":             &PlantDeadWatchersKept,
 		"PlantDeathToldEarly":               &PlantDeathToldEarly,

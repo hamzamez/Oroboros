@@ -162,8 +162,8 @@ export fn main() () { run(2) }
 	}
 }
 
-// A DEAD OPERATION THAT READS WHAT IS PAST THE WORD IS 0 (ir/decidedguards.go; pastrung-2026-12-28 §2): n is no 9 where the last arm would run, and (n + 1)·n was left there as 0·n, which gives a word and reads an n held exactly. After the rung the test
-// is the host's, nothing says the arm is dead, and the product is any number. Three of four such programs were drawn by TestRandomGuards, one on each target.
+// A DEAD OPERATION THAT READS WHAT IS PAST THE WORD IS 0 (ir/big.go, never; pastrung-2026-12-28 §2): n is no 9 where the last arm would run, and what no execution computes is in the empty set, which lies in every word. So (n + 1)·n was read back into one,
+// and after the rung the test is the host's, nothing says the arm is dead, and the product is any number. The second is found dead by the last decision alone, after decideGuards has written those it saw. TestRandomGuards drew one such program in some hundreds.
 func TestADeadOperationThatReadsPastTheWord(t *testing.T) {
 	planted.Beside(t)
 	const src = `use io
@@ -177,13 +177,27 @@ export fn main() () { run(2) }
 			t.Errorf("%s: %q, %v", target, got, err)
 		}
 	}
+	const late = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int({ if m == 18446744073709551616 { m } else { if m >= (0 - 9223372036854775809) && m < 18446744073709551616 { v2 = ((n * 2147483648) - n); if v2 == 18446744073709551615 { ((v2 - m) - (v2 - m)) } else { n } } else { m } } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 18446744073709551616; k == 1 -> (0 - 1237940039285380274899124224); k == 2 -> (0 - 9223372036854775809); k == 3 -> 18446744073709551617; k == 4 -> 0; k == 5 -> 6; k == 6 -> (0 - 9223372036854775808); k == 7 -> 18446744073709551615; else -> 0 }; m = case { k == 0 -> (0 - 1); k == 1 -> (0 - 7); k == 2 -> 9007199254740992; k == 3 -> 9223372036854775808; k == 4 -> 1; k == 5 -> 9007199254740992; k == 6 -> (0 - 9223372036854775809); k == 7 -> 9223372036854775807; else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, late, target); err != nil || strings.Join(strings.Fields(got), " ") != "18446744073709551616 -1237940039285380274899124224 -9223372036854775809 18446744073709551617 0 6 -9223372036854775808 18446744073709551615" {
+			t.Errorf("found dead late, %s: %q, %v", target, got, err)
+		}
+	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantDeadReadsPast = true
+	ir.PlantDeadPastTheRung = true
 	_, err := runOn(t, src, "browser")
-	ir.PlantDeadReadsPast = false
-	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
-		t.Errorf("with the operation kept it should be refused, got %v", err)
+	_, err2 := runOn(t, late, "browser")
+	ir.PlantDeadPastTheRung = false
+	for _, err := range []error{err, err2} {
+		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+			t.Errorf("with the operation kept it should be refused, got %v", err)
+		}
 	}
 }

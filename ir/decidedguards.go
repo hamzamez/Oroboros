@@ -19,9 +19,6 @@ import (
 // PlantDeadComputed leaves what no execution computes an operation (TestGuardsOverTheIntegers).
 var PlantDeadComputed bool
 
-// PlantDeadReadsPast keeps a dead operation that would give a word, whatever it reads: n + 1 was 0 by then, so 0 · n stayed, of an n past every word, and after the rung nothing says its arm is dead (TestADeadOperationThatReadsPastTheWord).
-var PlantDeadReadsPast bool
-
 // PlantDividedByNegative divides by a negative constant as it is written: windows refuses `x % -5` of a numeral (TestGuardsOverTheIntegers).
 var PlantDividedByNegative bool
 
@@ -300,7 +297,7 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 				if c, ok := ConstValue(s.Lit); ok {
 					g.konst[s.Res[0]] = c
 				}
-			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && !closed(s) && !PlantDeadComputed && (fs[s.Res[0]].v.bot && (leaves(s.Res[0]) || unseen[r] || wide(s) && !PlantDeadReadsPast) || ruled[r] && wide(s)):
+			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && !closed(s) && !PlantDeadComputed && (fs[s.Res[0]].v.bot && (leaves(s.Res[0]) || unseen[r]) || ruled[r] && wide(s)):
 				*s = Stmt{Op: OConst, Lit: core.Int(0), Res: s.Res, Src: s.Src}
 				dead = true
 			case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && len(s.Args) == 2 && s.Mode != MWrap && s.Mode != MWrapPair:

@@ -1349,6 +1349,35 @@ func (g *bigs) lowerRing(s *Stmt) {
 	g.carried(&g.stmts[len(g.stmts)-1])
 }
 
+// PlantDeadPastTheRung computes a dead operation of what is held exactly, as before (TestADeadOperationThatReadsPastTheWord).
+var PlantDeadPastTheRung bool
+
+// never is whether s computes, of a number held exactly, what the facts give no value: an operation no execution comes to.
+//
+// THAT IT IS NEVER COMPUTED IS KNOWN OF IT TOO, and is carried as what it answers is (carried). The empty set lies in every word, so what such an operation answers was read back into one, and the test that rules its arm out is the host's after the rung:
+// 0·n was then any number and what was computed of it refused. It is 0 (pastrung-2026-12-28 §2).
+func (g *bigs) never(s *Stmt) bool {
+	return len(s.Res) == 1 && s.Name == "" && (s.Op.IsArith() || s.Op.IsBit()) && g.fs[s.Res[0]].v.bot && slices.ContainsFunc(s.Args, g.isB) && !PlantDeadPastTheRung
+}
+
+// nothing writes s as 0, held as s's result is.
+func (g *bigs) nothing(s *Stmt) {
+	v := s.Res[0]
+	if !g.isB(v) {
+		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{v}, Src: s.Src})
+		return
+	}
+	zero := g.fresh("int")
+	g.fs[zero] = fact{v: exactIV(0)}
+	g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}})
+	if w, last := g.widen(zero, "nothing"), &g.stmts[len(g.stmts)-1]; len(last.Res) == 1 && last.Res[0] == w {
+		last.Res = []V{v}
+		g.f.Types[v] = core.BigType
+		return
+	}
+	g.err = fmt.Errorf("nothing defines the 0 a dead operation is (ir/big.go)")
+}
+
 // PlantRungForgets leaves an operation of the word beside the rung to be proven again of its operands alone (TestWhatIsProvenIsCarriedPastTheRung).
 var PlantRungForgets bool
 
@@ -1776,6 +1805,8 @@ func (g *bigs) stmt(s *Stmt) {
 			return
 		}
 		g.err = fmt.Errorf("a constant held exactly, %d, has no spine defining it (ir/big.go)", s.Lit.Int)
+	case g.never(s):
+		g.nothing(s)
 	case ringOfTheWord(s):
 		for j, a := range s.Args {
 			if s.Op == OShl && j == 1 {

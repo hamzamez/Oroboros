@@ -4,6 +4,7 @@ import (
 	"maps"
 	"strings"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -15,8 +16,10 @@ import (
 //
 // How wide the entries are is chosen after this, once for a table, by all that reads it (ADR 0083), so what a host's functions ask of the two has to be one width. b is a table of this function's own, made by a rule or a buffer closed, so that what is handed on is its to give; a table given to it is another's.
 
-// PlantCopyOfAnyLength takes a part from the beginning for the whole, and PlantCopyOfALiveBuffer takes a buffer that is stored into later (TestAWholeCopyIsTheTable). PlantWholeCopiesMade makes every copy, as before.
-var PlantCopyOfAnyLength, PlantCopyOfALiveBuffer, PlantWholeCopiesMade bool
+// OF A BUFFER it is the buffer closed there (`ascii(t, 0, len(t))`, the end of a numeral's writing). One that is stored into again is copied by the rule of copying, as any closed one is.
+
+// PlantCopyOfAnyLength takes a part from the beginning for the whole, and PlantWholeCopiesMade makes every copy, as before (TestAWholeCopyIsTheTable).
+var PlantCopyOfAnyLength, PlantWholeCopiesMade bool
 
 // WholeCopies makes each such copy its table, and reports how many.
 func WholeCopies(tg *emit.Target, f *Func) int {
@@ -65,8 +68,8 @@ func WholeCopies(tg *emit.Target, f *Func) int {
 	oneWidth := func(c, b V) bool {
 		all := map[int]bool{}
 		for _, v := range []V{c, b} {
-			if t := strings.Fields(f.Types[v]); len(t) != 2 && (len(t) != 4 || t[1] != "int") || t[0] != "array" || t[1] == "string" || t[1] == "bool" {
-				return PlantCopyOfALiveBuffer && t[0] == "buffer"
+			if t := strings.Fields(f.Types[v]); len(t) != 2 && len(t) != 4 || t[1] != "int" || v == c && t[0] != "array" {
+				return false
 			} else if len(t) == 4 {
 				all[ElemBytes(tg, f.Types[v])] = true
 			}
@@ -74,15 +77,19 @@ func WholeCopies(tg *emit.Target, f *Func) int {
 		}
 		return len(all) <= 1
 	}
+	closed := 0
 	var gone []V
 	f.Walk(func(r *Region) {
 		keep := make([]Stmt, 0, len(r.Stmts)) // def points into the old ones
 		for _, s := range r.Stmts {
-			if b, ok := wholeOf(&s, def, root); ok {
-				c := s.Res[0]
-				d := def[b]
-				own := d != nil && (d.Op == OTabulate || d.Op == OFreeze) || PlantCopyOfALiveBuffer && strings.HasPrefix(f.Types[b], "buffer ")
-				if own && oneWidth(c, b) {
+			if b, ok := wholeOf(&s, def, root); ok && def[b] != nil && oneWidth(s.Res[0], b) {
+				c, d := s.Res[0], def[b]
+				switch {
+				case strings.HasPrefix(f.Types[b], "buffer "):
+					keep = append(keep, Stmt{Op: OFreeze, Args: []V{b}, Res: []V{c}, Line: s.Line, Src: s.Src})
+					closed++
+					continue
+				case d.Op == OTabulate || d.Op == OFreeze:
 					of[c] = b
 					if len(strings.Fields(f.Types[b])) == 2 {
 						f.Types[b] = f.Types[c] // its entries are the copy's, so they lie in the set that was said of those
@@ -104,7 +111,7 @@ func WholeCopies(tg *emit.Target, f *Func) int {
 	for _, c := range gone {
 		renameIn(f.Body, c, root(c))
 	}
-	return len(gone)
+	return len(gone) + closed
 }
 
 // wholeOf is the table that s copies whole.
@@ -117,11 +124,20 @@ func wholeOf(s *Stmt, def map[V]*Stmt, root func(V) V) (V, bool) {
 		return 0, false
 	}
 	at := def[root(k.Args[0])]
-	if at == nil || at.Op != OIndex || len(at.Args) != 2 || root(at.Args[1]) != k.Params[0] {
+	if at == nil || at.Op != OIndex || len(at.Args) != 2 {
 		return 0, false
 	}
+	zero := func(v V) bool {
+		d := def[root(v)]
+		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int == 0
+	}
+	if j := root(at.Args[1]); j != k.Params[0] { // b[0 + k], as a part from its beginning is read
+		if d := def[j]; d == nil || d.Op != OAdd || len(d.Args) != 2 || !(zero(d.Args[0]) && root(d.Args[1]) == k.Params[0] || zero(d.Args[1]) && root(d.Args[0]) == k.Params[0]) {
+			return 0, false
+		}
+	}
 	for i := range k.Stmts {
-		if t := &k.Stmts[i]; t != at && t.Op != ORequire && t.Op != OAssume && t.Op != OLen && t.Op != OConst && t.Op != OLt && t.Op != OLe {
+		if t := &k.Stmts[i]; t != at && t.Op != OAdd && t.Op != ORequire && t.Op != OAssume && t.Op != OLen && t.Op != OConst && t.Op != OLt && t.Op != OLe {
 			return 0, false
 		}
 	}
@@ -130,8 +146,81 @@ func wholeOf(s *Stmt, def map[V]*Stmt, root func(V) V) (V, bool) {
 	switch {
 	case d != nil && d.Op == OLen && root(d.Args[0]) == b, PlantCopyOfAnyLength:
 	case made != nil && made.Op == OTabulate && len(made.Args) == 1 && root(made.Args[0]) == n: // as long as it was made
+	case lengthOf(b, def, root, 0) == n:
 	default:
 		return 0, false
 	}
 	return b, true
+}
+
+// lengthOf is the number b was made with, a buffer's kept by each store and by each loop that hands it round, -1 where it is not found.
+func lengthOf(b V, def map[V]*Stmt, root func(V) V, deep int) V {
+	d := def[b]
+	if d == nil || deep > 20 {
+		return -1
+	}
+	switch d.Op {
+	case ONew, OTabulate:
+		if len(d.Args) > 0 {
+			return root(d.Args[0])
+		}
+	case OFreeze, OSet:
+		return lengthOf(root(d.Args[0]), def, root, deep+1)
+	case OLoop: // its state at that place, where every round and every end hands on that state or it stored into
+		for i, v := range d.Res {
+			if v == b {
+				return loopLength(d, i, def, root, deep)
+			}
+		}
+	}
+	return -1
+}
+
+// loopLength is the length of the i-th result of a loop, which is a state of it that is stored into and never exchanged.
+func loopLength(l *Stmt, i int, def map[V]*Stmt, root func(V) V, deep int) V {
+	params := l.Sub[0].Params
+	var state func(v V) int // the place of the state v is, or was stored into from
+	state = func(v V) int {
+		for v = root(v); ; v = root(def[v].Args[0]) {
+			for k, p := range params {
+				if p == v {
+					return k
+				}
+			}
+			if d := def[v]; d == nil || d.Op != OSet {
+				return -1
+			}
+		}
+	}
+	at := -1
+	ok := true
+	var ends func(r *Region)
+	ends = func(r *Region) {
+		switch r.T {
+		case TBranch:
+			ends(r.Then)
+			ends(r.Else)
+		case TBreak:
+			k := state(r.Args[i])
+			ok = ok && k >= 0 && (at < 0 || at == k)
+			at = k
+		}
+	}
+	if ends(l.Sub[0]); !ok || at < 0 {
+		return -1
+	}
+	var rounds func(r *Region)
+	rounds = func(r *Region) {
+		switch r.T {
+		case TBranch:
+			rounds(r.Then)
+			rounds(r.Else)
+		case TContinue:
+			ok = ok && state(r.Args[at]) == at
+		}
+	}
+	if rounds(l.Sub[0]); !ok {
+		return -1
+	}
+	return lengthOf(root(l.Args[at]), def, root, deep+1)
 }

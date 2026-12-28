@@ -41,6 +41,10 @@ export fn main() {
     io.print_int(most(array { 3, if time.unix() > 0 { 14 } else { 1 }, 5 }, largest))
 }
 `
+	// what the function answers decides an arm of the loop's
+	once := strings.Replace(most, "loop i = 0, a = m.unit { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }",
+		"loop i = 0, a = m.unit, s = 0 { i == len(t) -> s; else -> { b = m.op(a, t[i]); again(i + 1, b, if b >= 0 { b } else { -5 }) } }", 1)
+	answersOn(t, once, "14", "go")
 	answersOn(t, far, "12", "go", "windows")
 	answersOn(t, most, "14", "go", "windows")
 	answersOn(t, strings.Replace(far, "base + t[i]", "base + t[i] - 1", 1), "11", "go")
@@ -53,6 +57,6 @@ export fn main() {
 	notWithout(t, far, "12", "go")
 	ir.PlantResultGoalKept = false
 	ir.PlantCodomainTwoEnds = true
-	notWithout(t, most, "14", "go")
+	notWithout(t, once, "14", "go") // (with a loop round it, what the definition ensures is the loop's invariant by itself: laws-2026-12-28)
 	ir.PlantCodomainTwoEnds = false
 }

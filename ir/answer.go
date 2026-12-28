@@ -18,8 +18,9 @@ import (
 // them one law of a sort's comparator asked again of the same facts. So the answer of a question that took long is stored on the machine, as an instance is (instcache.go): the refutation found, and that none was,
 // which a refusal pays for as dearly. What it holds is one bit and no fact of the program.
 //
-// It is a memo and changes no verdict: the key holds the compiler, its faults and every bound of the search, and the facts as they stand, their order with them, since where a bound ends the search the order may
-// decide it.
+// It is a memo and changes no verdict: the key holds the procedures' own text, their faults and every bound of the search, and the facts as they stand, their order with them, since where a bound ends the search the order may
+// decide it. IT IS OF THE PROCEDURES AND NOT OF THE COMPILER: they read nothing else of it (presburger/code.go), so a compiler changed anywhere else asks no question again. Until 2026-12-28 the key held the whole executable, and an
+// edit of a printer had every one searched for anew.
 
 // answerWorth is how long a question must have taken for its answer to be stored: a read of the store is about a tenth of a millisecond.
 var answerWorth = 20 * time.Millisecond
@@ -30,17 +31,27 @@ var AnswerStats struct{ Hits, Stores tally.N }
 // PlantAnswerKeyNoFacts keys a question by how many facts it has (TestAnAnswerIsOfItsQuestion).
 var PlantAnswerKeyNoFacts bool
 
+// PlantAnswerOfTheCompiler keys it by the whole compiler as well, as before (TestAnAnswerIsOfTheProcedures); PlantAnswerOfAnyCode by no text of the procedures, so that what an older one answered is read (the same).
+var PlantAnswerOfTheCompiler, PlantAnswerOfAnyCode bool
+
 // refuted says the facts have no model, by a search of few choices and then of what a counterexample breaks (lazy.go); last, that no other attempt follows.
 func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 	ask := func() bool {
 		return x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, last) == presburger.Unsat
 	}
-	exe := exeHash()
-	if NoCache || exe == "" || cacheDir() == "" {
+	if NoCache || cacheDir() == "" {
 		return ask()
 	}
+	trimOne.Do(trimCache)
+	code := presburger.Code()
+	if PlantAnswerOfAnyCode {
+		code = "any"
+	}
 	h := sha256.New()
-	fmt.Fprintf(h, "answer\x00%s\x00%s\x00%d %d %v %d %d %v %d\x00", exe, core.ActivePlants(), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
+	fmt.Fprintf(h, "answer\x00%s\x00%s\x00%d %d %v %d %d %v %d\x00", code, core.ActivePlantsOf("presburger"), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
+	if PlantAnswerOfTheCompiler {
+		h.Write([]byte(exeHash()))
+	}
 	if !PlantAnswerKeyNoFacts {
 		var b []byte
 		for _, f := range hyps {
@@ -48,11 +59,12 @@ func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 			h.Write(b)
 		}
 	}
-	p := cachePath(hex.EncodeToString(h.Sum(nil)))
+	dir, key := filepath.Join(cacheDir(), "answers-"+code[:min(16, len(code))]), hex.EncodeToString(h.Sum(nil))
+	p := filepath.Join(dir, key[:2], key)
 	if b, err := os.ReadFile(p); err == nil && len(b) == 1 {
 		AnswerStats.Hits.Inc()
 		now := time.Now()
-		_ = os.Chtimes(filepath.Join(cacheDir(), exeDir()), now, now)
+		_ = os.Chtimes(dir, now, now) // the trim keeps what was read last
 		return b[0] == '1'
 	}
 	from := time.Now()
@@ -62,7 +74,7 @@ func (x *prover) refuted(hyps []*presburger.Formula, last bool) bool {
 		if yes {
 			b[0] = '1'
 		}
-		writeCached(filepath.Base(p), b)
+		writeEntry(p, b)
 		AnswerStats.Stores.Inc()
 	}
 	return yes

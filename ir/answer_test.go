@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
@@ -59,4 +60,49 @@ func TestAnAnswerIsOfItsQuestion(t *testing.T) {
 	t.Setenv("ORO_CACHE_DIR", t.TempDir())
 	want("the fault: a circle", chain(false), true, 0, 1)
 	want("the fault: the chain is given its answer", chain(true), true, 1, 0)
+}
+
+// AN ANSWER IS OF THE PROCEDURES AND OF NO MORE OF THE COMPILER: one that another compiler stored is read, and one that other procedures stored is not.
+func TestAnAnswerIsOfTheProcedures(t *testing.T) {
+	defer func(d bool, w time.Duration, exe string, code func() string) {
+		NoCache, answerWorth, exeSum, presburger.Code = d, w, exe, code
+	}(NoCache, answerWorth, exeHash(), presburger.Code)
+	NoCache, answerWorth = false, 0
+	x := presburger.Var("x")
+	none := []*presburger.Formula{presburger.Ge(x), presburger.Ge(presburger.Const(-1).Add(x, -1))} // 0 ≤ x and x ≤ -1
+	// again says whether an answer stored is read once what is given it has changed
+	again := func(change func()) bool {
+		t.Setenv("ORO_CACHE_DIR", t.TempDir())
+		ask := func() {
+			if !(&prover{ctx: presburger.NewContext()}).refuted(none, true) {
+				t.Error("a number of none is not refuted")
+			}
+		}
+		ask()
+		change()
+		h := AnswerStats.Hits.Get()
+		ask()
+		return AnswerStats.Hits.Get() > h
+	}
+	n := 0
+	compiler := func() { n++; exeSum = fmt.Sprint("another ", n) }
+	procedures := func() { n++; s := fmt.Sprint("another ", n); presburger.Code = func() string { return s } }
+	if !again(compiler) {
+		t.Error("another compiler with the same procedures asks again")
+	}
+	if again(procedures) {
+		t.Error("other procedures read what these answered")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantAnswerOfTheCompiler = true
+	if again(compiler) {
+		t.Error("PlantAnswerOfTheCompiler: read still, so this test cannot see it")
+	}
+	PlantAnswerOfTheCompiler, PlantAnswerOfAnyCode = false, true
+	defer func() { PlantAnswerOfAnyCode = false }()
+	if !again(procedures) {
+		t.Error("PlantAnswerOfAnyCode: not read, so this test cannot see it")
+	}
 }

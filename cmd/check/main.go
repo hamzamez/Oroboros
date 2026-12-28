@@ -122,6 +122,7 @@ type checker struct {
 	fast      []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime    bool          // -retime: re-record the time baseline though nothing crossed the rule
 	retest    bool          // -retest: re-record the compiler step's test weights from this run
+	slowOnes  []testKey     // those tests
 	slowTests bool          // the compiler step's review is its tests' times alone (groups.go, slowTests)
 	timing    bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
 	unquiet   string        // in -timing, why the machine is not quiet, and so nothing was judged
@@ -603,6 +604,7 @@ func main() {
 	wg.Wait()
 
 	c.saved()
+	c.askSlowAgain()
 
 	// A REUSED VERDICT HOLDS ONLY IF THE EMISSION IS THE ONE IT REVIEWED
 	if reused != nil {

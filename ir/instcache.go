@@ -308,8 +308,9 @@ func cachedBuild(key string, stored bool, dirs []string, build func(*depRec) (*F
 }
 
 // writeCached writes b under key through a temporary file and a rename, so no reader sees a part of it.
-func writeCached(key string, b []byte) {
-	p := cachePath(key)
+func writeCached(key string, b []byte) { writeEntry(cachePath(key), b) }
+
+func writeEntry(p string, b []byte) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return
 	}

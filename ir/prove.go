@@ -86,6 +86,7 @@ type prover struct {
 	polys        map[string]presburger.Lin // each product of sums, its monomials
 	tabText      map[V]string              // each one's term
 	constantAt   map[string]V              // the one that stands for each table of constants
+	alike        map[V][]V                 // the other calls of the pure function a table is the answer of (twinsOf)
 	syms         map[string]sym            // a pure function at arguments
 	ranks        map[string]*rankInfo      // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
@@ -153,6 +154,7 @@ type pvar struct {
 	of    []string // what it is computed of
 	sides []*presburger.Formula
 	late  []*presburger.Formula // and what is taken at a claim's last attempt alone (chosenAt)
+	twins []pvar                // what is known of the other calls of the function it is an answer of, each at its home (twinsOf)
 	free  bool                  // a name the question gives to any value, of nothing the program makes
 	s     *Stmt                 // the conditional or the loop it is a result of
 	ss    []*Stmt               // those it is a result of, computed alike
@@ -187,7 +189,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{}, place: map[*Region]*known.Place{f.Body: known.Body()},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, at: map[string]int{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}, constantAt: map[string]V{}}
+		reads: map[string]*read{}, at: map[string]int{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}, constantAt: map[string]V{}, alike: map[V][]V{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -274,6 +276,10 @@ func (x *prover) rep(v V) V {
 			if text := x.tableText(v); text != "" {
 				if x.ofConstants(v) { // it has no place, so one stands for all of them whoever asks: the least deep, what is made in a rule's body being the rule's
 					x.tables[v] = x.constantTable(text)
+					return x.tables[v]
+				}
+				if x.pureTable(s) && !PlantAnswerNamedApart {
+					x.tables[v] = x.spelled(v)
 					return x.tables[v]
 				}
 				before := x.waysTo(v)
@@ -828,6 +834,46 @@ func (x *prover) spelled(v V) V {
 	}
 	return v
 }
+
+// twinsOf are the other calls of what r is the answer of, r the one that stands for them all.
+//
+// A PURE FUNCTION'S TABLE IS ONE WHEREVER IT IS ASKED FOR, IN AN ARM OR OUT OF IT: f(a) = f(a). One made in another arm stood for no other, what is known of it being known in that arm alone
+// (computedBefore), so two orders of one text, one of them asked in an arm, were of two texts, and an order by a number and then by a text was refused (laws-2026-12-28). What is known of each of them is
+// known of the one table, where that call was come to.
+func (x *prover) twinsOf(r V) []V {
+	if d := x.def[r]; d == nil || !x.pureTable(d) || PlantAnswerNamedApart || PlantTwinsFactsLost {
+		return nil
+	}
+	if out, ok := x.alike[r]; ok {
+		return out
+	}
+	out := []V{}
+	if text := x.tableText(r); text != "" {
+		for _, w := range x.rules {
+			if w != r && x.tableText(w) == text {
+				out = append(out, w)
+			}
+		}
+	}
+	x.alike[r] = out
+	return out
+}
+
+// ofTwins says of the variable n what is known of r's twins, each where it was made.
+func (x *prover) ofTwins(n string, r V, says func(f fact) []*presburger.Formula) {
+	if x.vars[n].twins != nil {
+		return
+	}
+	x.vars[n].twins = []pvar{}
+	for _, w := range x.twinsOf(r) {
+		if fs := says(x.fact(w)); len(fs) > 0 {
+			x.vars[n].twins = append(x.vars[n].twins, pvar{home: x.home[w], sides: fs})
+		}
+	}
+}
+
+// PlantAnswerNamedApart has a pure function's table in one arm be no other's, as before, and PlantTwinsFactsLost knows of them what is known of the one that stands for them (TestAnOrderByANumberAndThenByAText, TestALengthAskedInAnAndIsKnown).
+var PlantAnswerNamedApart, PlantTwinsFactsLost bool
 
 // PlantTwinNamedApart names a table made in an arm by itself, and one of its term after the arm by another name, as before (TestAGuardOfASegmentIsKnown).
 var PlantTwinNamedApart bool
@@ -1418,14 +1464,15 @@ func (x *prover) length(t V) presburger.Lin {
 		if f := x.fact(r); f.hasLn {
 			out = append(out, ofTable(f.ln, l)...)
 		}
-		if s != nil && x.pureTable(s) && !PlantTwinsLengthApart { // `len(utf8_encode(b)) > 0` asked in the arm of an `&&` is of the b read after it, whose bytes are made again
-			if w := x.spelled(r); w != r {
-				out = append(out, presburger.EqF(x.length(w).Add(l, -1)))
-			}
-		}
 		return out
 	})
 	x.vars[n].v = -1
+	x.ofTwins(n, r, func(f fact) []*presburger.Formula {
+		if !f.hasLn {
+			return nil
+		}
+		return ofTable(f.ln, l)
+	})
 	if s != nil && (s.Op == OIf || s.Op == OLoop) {
 		x.vars[n].s = s
 	}
@@ -1517,6 +1564,12 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		if x.vars[n].home = x.home[t]; x.ofConstants(t) && !PlantConstantsKnownWhereMade {
 			x.vars[n].home = nil
 		}
+		x.ofTwins(n, t, func(f fact) []*presburger.Formula {
+			if !f.hasEl || f.el.bot {
+				return nil
+			}
+			return ofTable(f.el, presburger.Var(n))
+		})
 	}()
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
 		if isBits(x.f.Types[t]) {
@@ -2084,6 +2137,15 @@ func (q *query) spread(n int) {
 					q.stated(q.x.home[c])
 				}
 				q.stated(p.home)
+			}
+			for _, w := range p.twins {
+				if _, in := q.way[w.home]; !in {
+					q.operand(w.home, w.sides)
+					continue
+				}
+				for _, f := range w.sides {
+					q.add(known.Said(q.x.place[w.home].Head(), f))
+				}
 			}
 			if _, in := q.way[p.home]; !in && p.home != nil {
 				continue
@@ -4594,9 +4656,6 @@ func (x *prover) cellRead(s *Stmt) string {
 // PlantCellCountedHalf names a table while the calls given each cell are being counted, and PlantTwinNamedOnce leaves a table under the name it first had. Either alone is mended by the other: a table's text asked for another's name while the
 // other's was being found, and one table by one rule had two names, by the order of the questions (TestATableHasOneNameWhoeverAsksFirst).
 var PlantCellCountedHalf, PlantTwinNamedOnce bool
-
-// PlantTwinsLengthApart gives a table made again after an arm that made it a length of its own, as before (TestALengthAskedInAnAndIsKnown).
-var PlantTwinsLengthApart bool
 
 // PlantIntervalOfAName says of a table's elements the interval of a name their rule reads (TestAnEntryAnswersATableOfPairs).
 var PlantIntervalOfAName bool

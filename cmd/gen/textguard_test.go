@@ -54,9 +54,9 @@ func TestALengthAskedInAnAndIsKnown(t *testing.T) {
 			t.Errorf("%s: a is asked only where b is empty: want it refused", target)
 		}
 	}
-	planting(t, []*bool{&ir.PlantTwinsLengthApart}, func() {
+	planting(t, []*bool{&ir.PlantAnswerNamedApart}, func() {
 		if err := guarded(t, "go", some, "one(a) && one(b)"); err == nil {
-			t.Error("with each its own length the claim still follows: this test sees nothing")
+			t.Error("with each a table of its own the claim still follows: this test sees nothing")
 		}
 	})
 }

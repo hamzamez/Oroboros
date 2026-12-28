@@ -1027,16 +1027,21 @@ func BitsLow(v0 int, v1 int) int {
 
 <!-- gen go docs/book/code/bits/third.oro -->
 ```go
-note: third: 2 operation(s) past every word and the double word, held exactly: a * b; a * b / 3
-note: third: 2 operation(s) in arbitrary precision
+note: third: 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
+…
+    v2h, v2l := bits.Mul64(uint64(v0), uint64(v1))
+…
+    v20q, _ := bits.Div64(v18h, v18l, uint64(3))
 …
 ```
 
 The first product reaches 2⁸⁰ and compiles to one multiply, because nothing but the `mod` reads
 it, and the residue of a product is the product of the residues. The second is the same product,
 read by a division, and a third of a number is not the third of its residue: the division needs
-the whole product, so the product is held as the integer it is, and only then reduced (chapter 7,
-§7.9). A C compiler accepts both, and the second quietly computes a third of the wrong number.
+the whole product. Its 80 bits are held in two words, `v2h` the upper one and `v2l` the lower, and
+divided there, and only then is it reduced. A number that two words do not hold is held as the
+integer it is (chapter 7, §7.9). A C compiler accepts both, and the second quietly computes a third
+of the wrong number.
 
 **A right shift is in between.** It does not commute either, since the bits it brings down were
 above the low 32. But it brings down a number of them that is known, and no more:

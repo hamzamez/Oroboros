@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -69,6 +70,11 @@ func (e *ev) parts(f Val, as []Val) []Val {
 		v := e.read(as[p.At])
 		if _, ok := v.(rec); !ok {
 			e.refuse("%s's parameter %s is a record of functions, `record { %s }`, and is given %s", core.ShowName(f.(clo).def), core.Spell(p.Name), labelled(p), e.setShownOf(v))
+		}
+		for i, l := range v.(rec).labels {
+			if !slices.ContainsFunc(p.Paths, func(path []string) bool { return path[0] == l }) {
+				e.unasked(v.(rec).vs[i], l, core.ShowPart(f.(clo).def, p.Name))
+			}
 		}
 		for _, path := range p.Paths {
 			x := v

@@ -143,6 +143,34 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	return ty
 }
 
+func isSetOperator(s string) bool { return s == "∪" || s == "∩" || s == "∖" }
+
+// setOperatorIn is the set in ty that is written with the operator, which no normal form was found of (core/setform.go), and the two sets it is of; "" where there is none.
+func setOperatorIn(ty, op string) (string, string, string) {
+	if !isSetOperator(op) {
+		return "", "", ""
+	}
+	at := strings.Index(ty, op+"(")
+	if at < 0 {
+		return "", "", ""
+	}
+	depth := 0
+	for i := at; i < len(ty); i++ {
+		switch ty[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth--; depth == 0 {
+				if _, args, ok := core.Applied(ty[at : i+1]); ok && len(args) == 2 {
+					return op, args[0], args[1]
+				}
+				return "", "", ""
+			}
+		}
+	}
+	return "", "", ""
+}
+
 // HeaderSets refuses a header that names a set Γ_T does not bind, the compiler that ships's entry to headerSets, as the old
 // checker asked it: the target's manifest sets unfolded first (ADR 0112), a derived header (a variant's, a lifted λ's) not asked,
 // and a callback's named claim a set, the arrow it names (the evaluator reads it so; finding 162's refusal was the old compiler's).
@@ -184,6 +212,24 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 			return fmt.Errorf("%s: its header's %s names the callback claim %s, which a host's declaration names: a "+
 				"definition's parameter takes the arrow it is, fn(%s) %s (ADR 0178)", core.ShowName(name), where,
 				core.ShowName(strings.TrimPrefix(ty, core.CallbackPrefix)), strings.Join(ps, ", "), r)
+		}
+		if op, a, b := setOperatorIn(ty, atom); op != "" {
+			for _, s := range []string{a, b} { // a name of nothing is what to say first
+				if u := tg.unboundSet(s, sums); u != "" && !isSetOperator(u) {
+					atom, op = u, ""
+					break
+				}
+			}
+			a, b = core.ShowSet(a), core.ShowSet(b)
+			switch op {
+			case "∪":
+				return fmt.Errorf("%s: its header's %s is a value of %s or of %s, and those are sets of different kinds: which of them it is of has to be said when the program runs, "+
+					"by a constructor each, `set Either = 'one(%s) ∪ 'other(%s)` (ADR 0308)", core.ShowName(name), where, a, b, a, b)
+			case "∩":
+				return fmt.Errorf("%s: its header's %s is in both %s and %s, and nothing is: they are sets of different kinds, so the set is empty (ADR 0308)", core.ShowName(name), where, a, b)
+			case "∖":
+				return fmt.Errorf("%s: its header's %s is in %s and not in %s, which takes nothing away or leaves nothing: name the set that is meant (ADR 0308)", core.ShowName(name), where, a, b)
+			}
 		}
 		if r, ok := core.MapKeyRange(ty); ok {
 			return fmt.Errorf("%s: its header's %s has its map's keys in %s, and a map's keys are claimed of Int or of String alone: that each "+

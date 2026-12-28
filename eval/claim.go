@@ -583,11 +583,14 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			return v
 		}
 		if core.IsRecord(ty) {
+			ls, ts := core.RecordFields(ty)
+			if def != "" && def != core.ClaimDef && !PlantRecordGivenWhole { // given at a call: of what it has, the labels that are asked (ADR 0308 item 2)
+				w = e.cutTo(w, ls, core.ShowPart(def, param))
+			}
 			if e.logic == nil {
 				e.labels(w, ty, "")
 				e.ended(kind_)
 			}
-			ls, ts := core.RecordFields(ty)
 			vs := append([]Val(nil), w.vs...)
 			for i, l := range ls {
 				for j, n := range w.labels {
@@ -2195,3 +2198,32 @@ func isRange(ty string) bool {
 	_, _, ok := core.IntRangeBig(ty)
 	return ok || ty == "int" || strings.HasPrefix(ty, "int ")
 }
+
+// cutTo is a record's restriction to the labels asked, in its own order; one it has not is left for labels to refuse. A record is a function on its labels, and what holds of a part of it
+// holds of the whole, so nothing is owed for the cut. The value itself is not of the smaller set: a claim, `p ∈ Point = record { … }`, a definition's answer and a table's entries are
+// of exactly the labels said.
+func (e *ev) cutTo(r rec, ls []string, where string) rec {
+	out := rec{}
+	for i, l := range r.labels {
+		if has(ls, l) {
+			out.labels, out.vs = append(out.labels, l), append(out.vs, r.vs[i])
+		} else {
+			e.unasked(r.vs[i], l, where)
+		}
+	}
+	return out
+}
+
+// unasked refuses a label a call was not asked for whose value has to be looked at.
+func (e *ev) unasked(v Val, l, where string) {
+	if e.logic == nil && !PlantCutForgets && len(owes(v)) > 0 {
+		e.refuse("%s is given a record with a label it does not ask for, %s, whose value is of a relevant type (spec/errors.md §7) and would be used by nobody: give a record of the labels asked, "+
+			"and use %[2]s, or discard it with ignore(…)", where, core.Spell(l))
+	}
+}
+
+// PlantCutForgets lets a call's argument lose a failure that nobody looked at (TestALargerRecordIsCutWhereItIsGiven).
+var PlantCutForgets bool
+
+// PlantRecordGivenWhole gives a call a record with the labels it was not asked for, which refuses it, as before (TestALargerRecordIsCutWhereItIsGiven).
+var PlantRecordGivenWhole bool

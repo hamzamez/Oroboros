@@ -28,15 +28,13 @@
 // a way with nothing asked of it but that it stays in S
 pub set Way(S) = record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure }
 
-pub set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+pub set Monoid(S) = set { m ∈ Way(S) :
     (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
 
-pub set Commutative(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
-    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) &&
-    (∀ a ∈ S : ∀ b ∈ S : m.op(a, b) == m.op(b, a)) }
+pub set Commutative(S) = set { m ∈ Monoid(S) : ∀ a ∈ S : ∀ b ∈ S : m.op(a, b) == m.op(b, a) }
 
+// (a record's labels are its own, so one with a label more is written out)
 pub set Group(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure, back ∈ fn(a ∈ S) (S) pure } :
     (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) &&

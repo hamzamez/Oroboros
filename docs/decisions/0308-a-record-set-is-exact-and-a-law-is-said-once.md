@@ -39,5 +39,5 @@ Burstall 1992).
 
 ## Consequences
 
-- Built: item 1 of data, item 2 of functions (0298), item 3 of ranges, item 4's laws over `Int` by name in one file. **Owed**: a set with laws narrowed again, ∩ ∪ ∖ of the other kinds, the cut of data, a law's set as a parameter, a law's name found where its set is used from another module, and the words of three
-  refusals ([not-built.md](not-built.md)).
+- Built (2026-12-28, [setops](../../gauntlet/results/setops-2026-12-28.md)): items 1, 2 and 3, and item 4's laws over `Int` by name in one file. What is given to a lent parameter is not cut, since it would come back without the rest, and a failure nobody looked at is not cut away, it is refused.
+- **Owed**: a law's set as a parameter, whose form hamza is to be shown first, and a law's name found where its set is used from another module ([not-built.md](not-built.md)).

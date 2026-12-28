@@ -152,6 +152,8 @@ A record is a function on its label set. Each rule below is what that sentence m
   each point.
 - **A value gives every label** (X2). A record is *total* on its labels; a partial one would be a
   map. A default is written `zero(T) with` (§4.6), never as an omitted label.
+- **A record with more labels, given to a call, is cut to those its parameter asks** ([ADR 0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md)), of data as of functions, and inside a record that is given too. The set is exact all the same: a claim
+  `p ∈ S = …`, an answer, a table's entry and what is lent have its labels and no more. A label cut away whose value is of a relevant type is refused.
 - **Projection of a label not in the set is refused** (X3). It is application outside the domain,
   and the domain is known statically.
 - **A label is an identifier, never computed** (X4). A label computed at run time would be a dynamic

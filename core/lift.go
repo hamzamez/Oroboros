@@ -109,7 +109,15 @@ func showMemberSet(args []*Term) string {
 		phi := args[i+1]
 		said := "set { x ∈ " + ShowSet(args[i].Str) + " : … }"
 		if phi.Kind == KFn && len(phi.Params) == 1 {
-			said = "set { " + ShowName(phi.Params[0]) + " ∈ " + ShowSet(args[i].Str) + " : " + ShowTerm(phi.Body()) + " }"
+			x, body := phi.Params[0], phi.Body()
+			if x == setBinder { // of a set with no name for its element, `Even ∩ Third`: a letter that its condition says nothing by
+				names := map[string]bool{}
+				namesIn(body, names)
+				for x = "n"; names[x]; x += "'" {
+				}
+				body = subst(body, map[string]*Term{setBinder: Name(x)})
+			}
+			said = "set { " + ShowName(x) + " ∈ " + ShowSet(args[i].Str) + " : " + ShowTerm(body) + " }"
 			if phi.Params[0] == endBinder {
 				said = shownRange(args[i].Str, phi.Body())
 			}

@@ -28,13 +28,8 @@ use next/algebra
 
 pub set Weight = 0..2^31-1
 
-// a choice of ways: see above. An algebra.Semiring(S) and one law more, written out whole, since a set of records is not narrowed by a second set yet.
-pub set Choice(S) = set { w ∈ record { plus ∈ algebra.Commutative(S), times ∈ algebra.Monoid(S), add ∈ fn(c ∈ S, x ∈ S, y ∈ S) (S) pure } :
-    (∀ a ∈ S : w.plus.op(w.times.unit, a) == w.times.unit) &&
-    (∀ a ∈ S : w.times.op(w.plus.unit, a) == w.plus.unit && w.times.op(a, w.plus.unit) == w.plus.unit) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.times.op(a, w.plus.op(b, c)) == w.plus.op(w.times.op(a, b), w.times.op(a, c))) &&
-    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.times.op(w.plus.op(a, b), c) == w.plus.op(w.times.op(a, c), w.times.op(b, c))) &&
-    (∀ c ∈ S : ∀ x ∈ S : ∀ y ∈ S : w.add(c, x, y) == w.plus.op(c, w.times.op(x, y))) }
+// a choice of ways: see above. An algebra.Semiring(S) and one law more.
+pub set Choice(S) = set { w ∈ algebra.Semiring(S) : ∀ a ∈ S : w.plus.op(w.times.unit, a) == w.times.unit }
 
 // Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does.
 pub FAR = 2^31 - 1

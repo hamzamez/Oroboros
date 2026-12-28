@@ -1655,6 +1655,9 @@ var PlantSetNamedEarly bool
 func (p *parser) set(e Expr) Expr {
 	switch e := e.(type) {
 	case *Var:
+		if e.Tag { // a constructor names no set, and one of its name is another's: `Color ∖ 'blue` (formOf)
+			return e
+		}
 		if p.defining != "" && e.Name == p.defining {
 			p.selfRef = true
 		}

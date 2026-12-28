@@ -31,6 +31,10 @@ func formOf(e Expr) (base, phi Expr, ok bool) {
 	if r, ok := exprRegion(e); ok && len(r) == 1 {
 		return rangeExpr(r[0]), nil, true
 	}
+	if ts := tagsOf(b); ts != nil && op != "∪" && tagsOf(a) == nil && !PlantConstructorIsNoSet { // `Color ∖ 'blue`, `Color ∩ ('red ∪ 'green)`: the constructors are its values
+		base, phi, ok = formOf(a)
+		return base, bothOf(phi, isOneOf(ts, op == "∩")), ok && mayHoldTags(base)
+	}
 	aBase, aPhi, ok1 := formOf(a)
 	bBase, bPhi, ok2 := formOf(b)
 	if !ok1 || !ok2 {
@@ -62,6 +66,50 @@ func formOf(e Expr) (base, phi Expr, ok bool) {
 	return aBase, bothOf(aPhi, &Not{X: out}), true
 }
 
+// tagsOf are the constructors a set is written of, `'red` or `'red ∪ 'green`, nil where it is any other. One with a payload is no value but many, and is not read here.
+func tagsOf(e Expr) []Expr {
+	if v, ok := e.(*Var); ok && v.Tag {
+		return []Expr{e}
+	}
+	if op, a, b := setOperator(e); op == "∪" {
+		if as, bs := tagsOf(a), tagsOf(b); as != nil && bs != nil {
+			return append(as[:len(as):len(as)], bs...)
+		}
+	}
+	return nil
+}
+
+// PlantConstructorIsNoSet leaves `Color ∖ 'blue` unread, as before (TestTheOperatorsOnSetsAreMembership).
+var PlantConstructorIsNoSet bool
+
+// mayHoldTags is whether a base may be a variant's: it is by its name, or by its name at its sets.
+func mayHoldTags(b Expr) bool {
+	if v, ok := b.(*Var); ok {
+		return v.Name != "int" && v.Name != "string" && v.Name != "bool" && v.Name != F64Name
+	}
+	_, parts, _ := partsOf(b)
+	return !isInts(b) && parts == nil && !isArrow(b)
+}
+
+// isOneOf is whether setBinder is one of the values, or is none of them.
+func isOneOf(vs []Expr, one bool) Expr {
+	var out []Expr
+	for _, v := range vs {
+		var is Expr = &Apply{Fn: &Var{Name: "="}, Args: []Expr{&Var{Name: setBinder}, v}}
+		if !one {
+			is = &Not{X: is}
+		}
+		out = append(out, is)
+	}
+	switch {
+	case len(out) == 1:
+		return out[0]
+	case one:
+		return &Or{Xs: out}
+	}
+	return &And{Xs: out}
+}
+
 // algebraicWithin is a set made of others, a table's, a record's, a function's or a variant's at its sets, with each operator inside it as its normal form; ok false where there is none.
 func algebraicWithin(e Expr) (Expr, bool) {
 	a, ok := e.(*Apply)
@@ -80,12 +128,17 @@ func algebraicWithin(e Expr) (Expr, bool) {
 			args[i] = n
 		}
 	}
-	if !some {
-		return nil, false
-	}
 	out := *a
 	out.Args = args
-	return &out, true
+	if x, s, phi, sep := separation(&out); sep && !PlantLawfulSetOnce { // one of a separation is one, so that what is asked is asked of the parameter and named by it
+		if y, base, psi, more := separation(s); more {
+			if q, ok := substExpr(psi, map[string]Expr{y: &Var{Name: x}}); ok {
+				out.Args = []Expr{args[0], base, bothOf(q, phi)}
+				return &out, true
+			}
+		}
+	}
+	return &out, some
 }
 
 // baseOf is what a set's separations and operators are of.
@@ -244,8 +297,11 @@ func meetOf(a, b Expr) (base, asks Expr, ok bool) {
 	return of(out), nil, true
 }
 
+// PlantOperatorsBaseAlone keeps a set's base and forgets what else is asked of its elements (TestTheOperatorsOnSetsAreMembership).
+var PlantOperatorsBaseAlone bool
+
 func separate(base, phi Expr) Expr {
-	if phi == nil {
+	if phi == nil || PlantOperatorsBaseAlone {
 		return base
 	}
 	return &Apply{Fn: &Var{Name: SepName}, Args: []Expr{&Var{Name: setBinder}, base, phi}}

@@ -80,6 +80,27 @@ export fn divide(total ∈ 0..99, d ∈ -9..9 ∖ 0..0) (Int) { total / d }
 export fn twice(c ∈ Coin) (2..50) { 2 * c }
 ```
 
+**The operators are membership on every kind of set** ([ADR 0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), `core/setform.go`). A set is a base and one condition, {x ∈ B : φ}, and each operator gives another:
+
+| | |
+|---|---|
+| `{x ∈ A : φ} ∩ {x ∈ B : ψ}` | {x ∈ A ∩ B : φ ∧ ψ} |
+| `{x ∈ A : φ} ∪ {x ∈ B : ψ}` | {x ∈ C : (x ∈ A ∧ φ) ∨ (x ∈ B ∧ ψ)}, C the least base above A and B |
+| `{x ∈ A : φ} ∖ {x ∈ B : ψ}` | {x ∈ A : φ ∧ ¬(x ∈ B ∧ ψ)} |
+| `{x ∈ {x ∈ B : φ} : ψ}` | {x ∈ B : φ ∧ ψ} |
+
+Two bases of one shape, tuples, records of the same labels, tables, meet and are joined part by part. A constructor with nothing in it is a value, and stands for the set of it alone after ∩ and ∖. Two bases of different kinds have no element in common, and an operator between them is refused, saying so.
+
+```oro
+set Color = 'red ∪ 'green ∪ 'blue
+set Even = set { n ∈ Int : n mod 2 == 0 }
+set Third = set { n ∈ Int : n mod 3 == 0 }
+
+export fn sixth(n ∈ 0..100 ∩ Even ∩ Third) (0..16) { n / 6 }
+fn warm(c ∈ Color ∖ 'blue) (Bool) { c == 'red }
+export fn f() (Bool) { warm('green) }
+```
+
 **Law S.** Erasing every set from what staging leaves changes nothing it computes, since a set has no meaning there. So what staging leaves
 may hold none: a set bound, passed, or carried unchanged by a loop is gone, as is one chosen by a test staging decides; one that a run-time
 test chooses, or a loop changes, is refused. Sets as data at run time, which would be reflection, are not the language's.
@@ -186,9 +207,8 @@ Each answer is the compiler's, asked 2026-12-12.
 
 ## 10. Not built
 
-- **The algebra of sorts** past ranges: a set that is a union of two sorts, `String ∪ Int`, or of a range with a separation
-  ([settypes-research.md](../settypes-research.md)), and a union inside a former, `Array(0..9 ∪ 20..29)`, whose claim is a ∀ over the
-  table. The first program that states one asks for it.
+- **A union of two sorts**, `String ∪ Int`: which it is of has to be known when the program runs, so it needs a constructor each (ADR 0308).
+- **A `case` in a set's condition**: `set { p ∈ Int × Int : (case p { (a, b) -> a < b }) }` is refused, `case` being bound by nothing there.
 - **A static set claimed of a definition's own binder**: in `fn id(E) { fn(v) { x ∈ E = v; x } }` E is read as a set's name and refused as
   none.
 - **Inference of a static argument**: `slices.Max(xs)`, its set xs's elements'.

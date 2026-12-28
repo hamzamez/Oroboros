@@ -31,7 +31,7 @@ var PlantOldGoLine bool
 
 // installedGo is the version of the `go` a build runs: the VERSION file beside it, or its own answer where there is none.
 func installedGo() string {
-	bin, err := exec.LookPath("go")
+	bin, err := ToolPath("go")
 	if err != nil {
 		return ""
 	}

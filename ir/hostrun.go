@@ -437,12 +437,16 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 		if e == "" {
 			e = strings.TrimPrefix(ty, "buffer ")
 		}
-		for k := c.Intn(4); k > 0; k-- {
-			x.arr = append(x.arr, r.make(e, key+"."+strconv.Itoa(k), g, c))
-		}
+		x.arr = r.entries(c.Intn(4), e, key, g, c)
 	case len(fs) > 0:
-		for _, l := range fs {
-			x.arr = append(x.arr, r.make(core.CLeafType(l.Type), key+"."+l.PathOf(), g, c))
+		name, _, _ := r.tg.CStruct(ty)
+		lay, err := r.tg.Layout(name)
+		for k, l := range fs {
+			y := r.make(core.CLeafType(l.Type), key+"."+l.PathOf(), g, c)
+			if err == nil && k < len(lay.Leaves) && lay.Leaves[k].Inline > 0 && !PlantInlineOfAnyLength {
+				y.arr = r.entries(int(lay.Leaves[k].Inline), core.ArrayElem(l.Type), y.key, g, c)
+			}
+			x.arr = append(x.arr, y)
 		}
 	case r.object1(ty):
 		x.obj = r.object(g)
@@ -459,6 +463,17 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	}
 	return x
 }
+
+// entries are the n of a table made up.
+func (r *hostRun) entries(n int, elem, key string, g *hostGroup, c *rand.Rand) (out []hval) {
+	for k := n; k > 0; k-- {
+		out = append(out, r.make(elem, key+"."+strconv.Itoa(k), g, c))
+	}
+	return out
+}
+
+// PlantInlineOfAnyLength makes a struct's own table, `CHAR szDevice[32]`, of a few entries as any other, as before (TestAStructsTableIsAsLongAsDeclared).
+var PlantInlineOfAnyLength bool
 
 // fields are the parts of a C struct, WHICH IS THE PRODUCT OF THEM: the thing one names is no part of a number beside it. One value stood for a whole struct, and every field read of it was that, so a VARIANT's
 // second word, a number, was read as a thing the call that gives its first had changed (laws-2026-12-28). PlantStructIsOneThing.

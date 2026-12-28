@@ -8,12 +8,13 @@ import (
 	"io/fs"
 	"math/rand"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A HOST BUILD IS A FUNCTION OF WHAT IT READS (checktrim-2026-12-18). The host's toolchain turns the work directory the compiler
@@ -88,7 +89,7 @@ func hostKey(build, work string, tools []string) (string, bool) {
 		h.Write(b)
 	}
 	for _, t := range tools {
-		p, err := exec.LookPath(t)
+		p, err := emit.ToolPath(t)
 		if err != nil {
 			fmt.Fprintf(h, "tool %q absent\x00", t)
 			continue

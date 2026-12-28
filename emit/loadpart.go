@@ -14,6 +14,7 @@ import (
 	"unicode"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // A COMPILE LOADS THE PART OF ITS TARGET THAT ITS PROGRAM MENTIONS (loadpart-2026-12-22). A target is the glue of its files, T = ⊔ f, and a module of a host is named by its whole path, `go/io`, wherever it is named (ADR 0025). So the files are
@@ -916,10 +917,17 @@ func mentions(text string) []string {
 
 // libTexts are texts and those of each module along dirs that they use and those use, each file once.
 type libTexts struct {
-	dirs []string
-	read map[string]bool
-	said []string
+	dirs   []string
+	read   map[string]bool
+	sought map[string]bool // the modules looked for along dirs, each once
+	said   []string
 }
+
+// ModulesSought counts the modules looked for along the folders; PlantModuleSoughtEach looks at each `use` for a module that one before it named, as before (TestAModuleIsSoughtOnceALoad).
+var (
+	ModulesSought         tally.N
+	PlantModuleSoughtEach bool
+)
 
 func (r *libTexts) file(p string) {
 	if r.read[p] {
@@ -939,6 +947,14 @@ func (r *libTexts) text(s string) {
 			continue
 		}
 		m := strings.Trim(f[1], "`;")
+		if r.sought[m] && !PlantModuleSoughtEach {
+			continue
+		}
+		if r.sought == nil {
+			r.sought = map[string]bool{}
+		}
+		r.sought[m] = true
+		ModulesSought.Inc()
 		for _, d := range r.dirs {
 			if d != "" && core.ExactFile(d, m+".oro") {
 				r.file(filepath.Join(d, filepath.FromSlash(m)+".oro"))

@@ -42,3 +42,30 @@ export fn f(n ∈ 1..9) (Int) {
 		t.Errorf("with one thing for a struct it is to be stopped by the run, got %v", err)
 	}
 }
+
+// A STRUCT'S OWN TABLE IS AS LONG AS DECLARED: a monitor's name is 32 bytes whatever it says, which the program's search of its end rests on. The run made up a table of three bytes or none, and stopped examples/win/monitors.oro.
+func TestAStructsTableIsAsLongAsDeclared(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	defer func(states, hosts bool, from int) { ir.StatesOn, ir.HostsOn, eval.CloseFrom = states, hosts, from }(ir.StatesOn, ir.HostsOn, eval.CloseFrom)
+	ir.StatesOn, ir.HostsOn, eval.CloseFrom = false, true, 0
+	const src = `use windows/winuser
+
+export fn f() (Int) {
+    ok = winuser.EnumDisplayMonitors('none, 'none, fn(m, d, rc) {
+        (i, known) = winuser.GetMonitorInfoA(m)
+        if known != 0 { loop k = 0 { k >= 32 -> 1; i.szDevice[k] == 0 -> 1; else -> again(k + 1) } } else { 1 }
+    })
+    ok
+}
+`
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err != nil {
+		t.Fatalf("a right program is stopped: %v", err)
+	}
+	ir.PlantInlineOfAnyLength = true
+	defer func() { ir.PlantInlineOfAnyLength = false }()
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), "a run against a host") {
+		t.Errorf("with a table of any length it is to be stopped by the run, got %v", err)
+	}
+}

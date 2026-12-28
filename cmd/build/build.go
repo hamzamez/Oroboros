@@ -312,7 +312,13 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	}
 	if tg.Build != "" {
 		argv := buildArgs(tg.Build, out, work)
-		cmd := exec.Command(argv[0], argv[1:]...)
+		tool := argv[0]
+		if !strings.ContainsAny(tool, `/\:`) { // one of a folder is found from work, as the system does
+			if p, err := emit.ToolPath(tool); err == nil {
+				tool = p
+			}
+		}
+		cmd := exec.Command(tool, argv[1:]...)
 		cmd.Dir = work
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr // a toolchain's words are no output of the program's
 		t0 := time.Now()

@@ -18,13 +18,12 @@ import (
 // relation outside Houdini's templates (s ≤ 2·i, whose coefficient none has)
 // proves an index the program could not prove before.
 //
-// Four planted faults:
-//   - the stated invariant read as kept whatever Houdini found
-//     (PlantInvariantUnchecked);
-//   - the invariant's mark read as a closure over the state (PlantMarkIsAClosure);
-//   - a buffer written in place by the host without its argument's length, so its
-//     version at the loop head has none (PlantInPlaceNoLength);
-//   - an out cell's value without its cell's set (PlantCellValueUnbounded).
+// No fault is planted here: the four that were (a stated invariant kept unasked,
+// its mark a closure over the state, a buffer written in place without its
+// length, an out cell's value without its set) were the old compiler's. What
+// this test can see of the rule is its refusals: each false invariant below is
+// refused by the side it breaks. That a proven invariant is assumed is planted
+// in TestATablesPropertyIsDecided.
 func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 	t.Parallel()
 	// s rises by 1 or 2 a step, so s ≤ 2·i, and t[s] is inside a table of 201.
@@ -51,8 +50,7 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 	// constant function 0 on [0, 4) (Theorem S), the base of McCarthy's chain,
 	// and the one store at 0 writes 0, so b[0] == 0 holds at every iteration.
 	// An invariant reading a buffer's elements is the array theory's formula,
-	// quantified or not. THE PLANTED FAULTS: the zero fill's read an unknown,
-	// and the invariant sent to the linear facts, which read b(0) opaquely.
+	// quantified or not.
 	const elem = "use io\n\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..3 }\n" +
 		"    loop i = 0 invariant b[0] == 0 {\n        i >= 4 -> io.print_int(b[0])\n" +
 		"        else -> { b[i] := i; again(i + 1) }\n    }\n}\n"

@@ -61,7 +61,7 @@ func relateHolds(t *testing.T, src, want, file string, faults ...[2]string) {
 			t.Errorf("%s: %s", target, firstDifference(got, want))
 		}
 	}
-	if !planted.Due(t) {
+	if !planted.DueAt(t, 1) { // the file that calls this, not this one
 		return
 	}
 	for _, f := range faults {

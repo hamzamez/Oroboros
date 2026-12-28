@@ -5,23 +5,27 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A MAP'S CAPACITY IS A CLAIM ON ITS len (maps.md §6, hamza's B′). A map of
 // capacity c is in {m ∈ Map(K, V) : len(m) <= c}, so an insert m[k ↦ v] stays
 // in it when len(m) < c; S marks each insert with that claim (core/cell.go), and
-// it is decided from four laws, each with a planted fault:
-//   - a fresh map is empty, |dom m| = 0 at map(c) (PlantMapNotEmpty);
-//   - an insert adds at most one key, len(m) ≤ len(m′) ≤ len(m) + 1
-//     (PlantInsertUnbounded);
-//   - Houdini's |dom m| ≤ v for a loop threading a map (PlantNoMapTemplate);
-//   - a length is an atom of its subject, not split inside (PlantSplitInsideLen).
+// it is decided from four laws:
+//   - a fresh map is empty, |dom m| = 0 at map(c);
+//   - an insert adds at most one key, len(m) ≤ len(m′) ≤ len(m) + 1;
+//   - Houdini's |dom m| ≤ v for a loop threading a map;
+//   - a length is an atom of its subject, not split inside.
+//
+// THE PLANTED FAULT is the second's, ir.PlantInsertUnbounded, and the tally is refused. The other three's were the old
+// compiler's and went with it; nothing plants those laws here.
 //
 // A program within its capacity builds and answers as on Go; one past it is
 // refused on every target, where before Go grew the map and windows dropped
 // the key.
 func TestAMapsCapacityIsAClaimOnLen(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	const tally = "use io\n\nfn look(m, k) { case m[k] { 'some(v) -> v; 'none -> 0 } }\n\n" +
 		"export fn main() {\n    t = array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }\n" +
 		"    m = {\n        var m := map(16)\n        loop i = 0 {\n            i >= len(t) -> m\n" +
@@ -50,5 +54,14 @@ func TestAMapsCapacityIsAClaimOnLen(t *testing.T) {
 				t.Errorf("%s, %s: want it refused for the map's capacity, got %v", target, what, err)
 			}
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantInsertUnbounded = true
+	_, err := buildAndRunNoExec(t, tally, "go")
+	ir.PlantInsertUnbounded = false
+	if err == nil || !strings.Contains(err.Error(), core.MapCapacityDef) {
+		t.Errorf("with an insert's length bounded by nothing the tally should be refused for the map's capacity, got %v", err)
 	}
 }

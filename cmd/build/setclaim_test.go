@@ -154,9 +154,10 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 
 // A DROPPED VALUE'S RANGE IS DECIDED WHERE THE RANGE WAS, on the IR's interval of it:
 // `ignore(os.WriteFile(…))` keeps what its reading owed, three predicates over windows'
-// error, 0..2^32-1, which is a loop's result.
+// error, 0..2^32-1, which is a loop's result. No fault is planted: the one that was here was the
+// old compiler's (step 5(e1)), and what is asked is that the program is accepted and runs.
 func TestADroppedValuesRangeIsDecidedOnTheIR(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	src := `use io
 use os
 export fn main() {
@@ -166,9 +167,6 @@ export fn main() {
 `
 	if out, err := runOn(t, src, "windows"); err != nil || out != "7" {
 		t.Errorf("accepted: %q, %v", out, err)
-	}
-	if !planted.Due(t) {
-		return
 	}
 }
 

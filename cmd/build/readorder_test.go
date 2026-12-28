@@ -68,17 +68,15 @@ export fn main() {
 
 // A MAP'S LENGTH IS READ WHERE IT IS WRITTEN: |m ⊕ {k ↦ v}| = |dom m ∪ {k}|, so an insert
 // changes it, where no store changes a table's. β moved it past the inserts and W7
-// exempted it from order, so three targets printed 3 for 1. The faults: β alone, which W7
-// refuses; W7's exemption with it, the wrong answer that shipped.
+// exempted it from order, so three targets printed 3 for 1. No fault is planted here: β is
+// deleted, and the evaluator never writes such a read, so W7's exemption is planted on the IR's
+// text (ir's TestAMapsLengthAfterItsInsertIsAUse).
 func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, mapLengthProgram, target); err != nil || out != "1 1 3" {
 			t.Errorf("%s: printed %q, %v; want 1 1 3", target, out, err)
 		}
-	}
-	if !planted.Due(t) {
-		return
 	}
 }
 
@@ -173,10 +171,11 @@ export fn main() {
 `
 
 // A TABLE IS NAMED BEFORE IT IS READ (finding 174): (E i) is (let E (fn (t) (t i))), so an
-// index into what a scope, a loop or a call makes owes its domain as any does. The fault
-// leaves it, refused at lowering; and an index past the table's end is refused by name.
+// index into what a scope, a loop or a call makes owes its domain as any does, and one
+// past the table's end is refused by name. No fault is planted: what left it unnamed went with the
+// old lowering.
 func TestATableIsNamedBeforeItIsRead(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, readWhereMade, target); err != nil || out != "49 7" {
 			t.Errorf("%s: printed %q, %v; want 49 7", target, out, err)
@@ -185,8 +184,5 @@ func TestATableIsNamedBeforeItIsRead(t *testing.T) {
 	past := strings.Replace(readWhereMade, "squares(12)[7]", "squares(12)[13]", 1)
 	if _, err := runOn(t, past, "go"); err == nil || !strings.Contains(err.Error(), "is an indexing") {
 		t.Errorf("an index past the table's end: %v; want it refused by name", err)
-	}
-	if !planted.Due(t) {
-		return
 	}
 }

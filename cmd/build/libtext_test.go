@@ -25,7 +25,7 @@ func lehmer(s int64) int64 { return max(1, s*48271%2147483647) }
 // seen plants each fault in a copy of the library, one line of a file changed, and asks that src's answer on Go is another or none.
 func seen(t *testing.T, src, want, file string, faults ...[2]string) {
 	t.Helper()
-	if !planted.Due(t) {
+	if !planted.DueAt(t, 1) {
 		return
 	}
 	for _, f := range faults {
@@ -66,7 +66,7 @@ export fn main() {
 `
 
 func TestANumberIsReadAsItWasWritten(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	whole, point := regexp.MustCompile(`^-?[0-9]+$`), regexp.MustCompile(`^(-?[0-9]+)(?:\.([0-9]{1,2}))?$`)
 	in := func(s string, lo, hi int64) string {
@@ -409,7 +409,7 @@ export fn main() {
 `
 
 func TestBytesAsATextAreGosLetters(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	var want strings.Builder
 	z := seed

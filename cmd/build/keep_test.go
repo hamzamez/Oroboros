@@ -118,11 +118,9 @@ func buildAndRunNoExec(t *testing.T, src, target string) (string, error) {
 // Proposition A): inlined, each continuation nests at the previous body's
 // tails and the depths add. Six of windows' os calls in sequence, J over
 // kernel32 (ADR 0112), reduce with the os cell's definitions kept, and the
-// program prints what Go's does. What K buys is a cost, so the cost is measured:
-// the most steps one reduction takes. THE PLANTED FAULT is K = ∅, and it takes
-// several times as many. (It once passed the step limit, 1,000,000, most of it
-// definitions reduced again at each occurrence, delta-2026-11-28; tabulated, it
-// ends, and is refused by W5, a word at an unsigned argument: owed there.)
+// program prints what Go's does. What K buys is a cost, and it is measured by
+// nothing here: the count of the most steps one reduction takes, and its fault
+// K = ∅, were the reducer's and went with it.
 func TestASequenceOfKeptCallsTakesTheMaximumDepth(t *testing.T) {
 	t.Parallel()
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "rt.txt"))

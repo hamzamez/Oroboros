@@ -16,7 +16,7 @@ func askedHost(t *testing.T, frag, src, want string, fault *bool) {
 	if out, err := runWith(t, frag, src); err != nil || out != want {
 		t.Errorf("want %q, got %q, %v", want, out, err)
 	}
-	if fault == nil || !planted.Due(t) {
+	if fault == nil || !planted.DueAt(t, 1) {
 		return
 	}
 	*fault = true

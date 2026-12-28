@@ -108,7 +108,8 @@ type checker struct {
 	// What the emission step found, for -accept to act on once every step has run.
 	emitted     []outcome
 	changes     []change
-	summary     string // the sweep's counts, without any verdict
+	testsSeen   map[testKey]seenTest // and what the compiler step found of each test it ran, for sayShort
+	summary     string               // the sweep's counts, without any verdict
 	noBaseline  bool
 	emissionRan bool
 
@@ -654,6 +655,7 @@ func main() {
 		lastFaults = v.Faults
 	}
 	fmt.Println("\n── " + faultsSaid(lastFaults, time.Now()))
+	c.sayShort()
 	fmt.Println("── summary")
 	code := 0
 	for _, name := range stepNames {

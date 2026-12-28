@@ -144,3 +144,6 @@ and how far a test may fill its memory ([testmemory](../../gauntlet/results/test
 4. **Use less memory in each test process**, so that more can run at once.
 5. **Decide a merge by what the change affects**, and leave the random tests and the run from scratch to the night. First, both run side by side for a
    few batches, to see that the short one misses nothing the full one finds.
+   Built of it: a full check says at its end which of its tests the short one would have run, and which failure it would have missed (`cmd/check/short.go`).
+   So nothing is run twice to compare them. When each test is asked is written in `gauntlet/check/when.txt`: in each merge, only where the files it is about
+   or the code made from them change, or at night.

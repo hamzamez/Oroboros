@@ -767,6 +767,10 @@ func (c *checker) compilerStep() result {
 			seen[k] = true
 			if e.Action == "pass" || e.Action == "fail" {
 				observed[k] = e.Elapsed
+				if c.testsSeen == nil {
+					c.testsSeen = map[testKey]seenTest{}
+				}
+				c.testsSeen[k] = seenTest{e.Elapsed, e.Action == "fail"}
 			}
 			if c.testsPassed == nil {
 				c.testsPassed = map[string]bool{}

@@ -20,8 +20,6 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-const module = "github.com/hamzamez/oroboros/"
-
 // THE EVIDENCE IS THE SURVEYS' ALONE (keys.go's surveys, measured). A line of it edited moves the steps and the packages that read it and no other; and no package whose key leaves it out names a file of it, by the strings of its own Go and by what it calls of the surveys'. The faults: everything keyed on it, as
 // before; and the gauntlet's programs taken for evidence too, which tests do name.
 func TestTheEvidenceIsTheSurveysAlone(t *testing.T) {

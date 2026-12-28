@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT THE RANDOM TERMS FOUND (randombits-2026-12-12), each as the smallest program that shows it, with the fault that brings it
@@ -64,16 +65,19 @@ func TestAModOfTheUnsignedWordIsItsRemainder(t *testing.T) {
 		if err != nil || !strings.Contains(out, want) {
 			t.Errorf("%s: want %q, got %v\n%s", target, want, err, out)
 		}
+		// BY 2^64 IT IS THE MASK, the same function on every integer, where the dividend is no fused term: a shift's, or a quotient's (the book's 34)
+		const low = "export fn f(a ∈ 0..2^64-1, b ∈ 0..2^64-1) (0..2^64-1) { ((a * b) >> 1) mod 2^64 }\n"
+		if out, err := surfaceGen(t, target, map[string]string{"p.oro": low}); err != nil || strings.Contains(out, "math/big") || strings.Contains(out, "nat.") {
+			t.Errorf("%s: want it in words: %v", target, err)
+		}
+		if !planted.Due(t) {
+			continue
+		}
 		ir.PlantModOutsideU = true
 		_, err = surfaceGen(t, target, map[string]string{"p.oro": src})
 		ir.PlantModOutsideU = false
 		if err == nil || !strings.Contains(err.Error(), "UNSIGNED word") {
 			t.Errorf("%s: with the mod left to the signed word: want it refused, got %v", target, err)
-		}
-		// BY 2^64 IT IS THE MASK, the same function on every integer, where the dividend is no fused term: a shift's, or a quotient's (the book's 34)
-		const low = "export fn f(a ∈ 0..2^64-1, b ∈ 0..2^64-1) (0..2^64-1) { ((a * b) >> 1) mod 2^64 }\n"
-		if out, err := surfaceGen(t, target, map[string]string{"p.oro": low}); err != nil || strings.Contains(out, "math/big") || strings.Contains(out, "nat.") {
-			t.Errorf("%s: want it in words: %v", target, err)
 		}
 		ir.PlantMod64Kept = true
 		out, err = surfaceGen(t, target, map[string]string{"p.oro": low})

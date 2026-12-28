@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // wordMapSrc counts the words of a text in a map keyed by strings, on windows: each word's reads (its hash, its
@@ -47,6 +48,9 @@ func TestAWordIsReadThroughItsText(t *testing.T) {
 	}
 	if got != want || !strings.Contains(want, "512002") {
 		t.Fatalf("windows printed %q, Go %q; want both 512002", got, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, c := range []struct {
 		name  string

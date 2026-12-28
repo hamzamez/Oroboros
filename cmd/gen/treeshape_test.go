@@ -9,6 +9,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE WINDOWS JSON TREE'S SCAN, THE OLD COMPILER'S LOOP AGAIN (treeshape-2026-12-03, assessment-2026-12-03 §5 item 3). The
@@ -53,6 +54,9 @@ func TestTheTreesScanIsOneSwitch(t *testing.T) {
 		t.Errorf("the measured parser releases %d times, where its loop's exits share one release", n)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	ir.PlantCaseOfCaseOutlined = true
 	if !predicate.MatchString(gen()) {
 		t.Errorf("PlantCaseOfCaseOutlined: space? is still no function, so this test cannot see the fault")

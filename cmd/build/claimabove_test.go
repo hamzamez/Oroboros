@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -31,10 +32,10 @@ func claimProgram(header, body, call string) string {
 // −2²⁰⁰ − 2²⁰⁰ ≥ −2²⁰⁰. A linear term whose arithmetic leaves int64 is now no
 // linear term (the old layer's emit/linear.go, deleted, readers-2026-12-10).
 //
-// THE PLANTED FAULTS: a linear term wrapping (the false claim proven again);
-// the claim's far end dropped (it compiles again); the
-// claim left to the run time (it compiles again); the ends saturating at 2¹⁹⁰
-// (sq refused); no product bound (fact refused).
+// THE PLANTED FAULTS: the ends saturating at 2¹⁹⁰ (sq refused); no product
+// bound (fact refused). Those of a linear term that wraps, of a far end dropped
+// and of a claim left to the run time were the old layer's and went with it: the
+// false claims below are refused, and nothing plants why.
 func TestAClaimAboveTheWordIsDecided(t *testing.T) {
 	square := claimProgram("fn h(n ∈ Nat) (0..2^80)", "n * n", "h(2^41)")
 	wide := claimProgram("fn wide(n ∈ 0..2^40) (0..2^80)", "n * n", "wide(2^40)")
@@ -75,6 +76,9 @@ func TestAClaimAboveTheWordIsDecided(t *testing.T) {
 		t.Errorf("fact claimed under 2^200 should be refused: %v", err)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	for _, f := range []struct {
 		name   string
 		on     *bool

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A λ'S LATENT EFFECT IS ITS CALL'S (Lucassen and Gifford 1988; Talpin and
@@ -23,6 +24,9 @@ func TestALatentEffectKeepsTheCall(t *testing.T) {
 	for _, c := range []struct{ src, target, want string }{{gos, "go", "4"}, {js, "js", "3"}} {
 		if out, err := runOn(t, c.src, c.target); err != nil || out != c.want {
 			t.Errorf("%s: an unread call whose λ writes a cell: %q, %v; want %s", c.target, out, err, c.want)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		ir.PlantLatentEffectUnread = true
 		out, err := runOnMayFail(t, c.src, c.target)

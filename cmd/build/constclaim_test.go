@@ -11,7 +11,8 @@ import (
 // name there and the program was refused, "not in normal form: few". A
 // condition with a definition's name left in it is reduced again. The controls
 // are false, a constant of another sort and a `where` the constant breaks, each
-// refused for that; THE FAULT is the program as it shipped.
+// refused for that. No fault is planted: the reducer that left the name is
+// deleted, and the first case is the program that it refused.
 func TestAConstantInAClaimsCopyIsItsValue(t *testing.T) {
 	t.Parallel()
 	prog := func(defs, call string) string {

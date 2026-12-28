@@ -200,7 +200,8 @@ func TestAnUntrappedOperationIsRefused(t *testing.T) {
 // answer (ADR 0102), so the argument's use is the body's, and P4 inlines it.
 // Stored into a table, whose element is a word, the same squares must stay
 // words and trap on every target: the guard that the first half is not
-// vacuous. PlantKeptCallSink reads the kept parameter as a sink again.
+// vacuous. The fault that read the kept parameter as a sink was the old
+// compiler's and went with it; none is planted here.
 func TestAKeptParameterIsNoSink(t *testing.T) {
 	wordTables(t)
 	if testing.Short() {

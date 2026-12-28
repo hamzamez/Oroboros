@@ -34,8 +34,9 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 		}
 		return "use io\n" + fs.String() + "export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; " + calls.String() + "again(q + 1) } } }\n"
 	}
+	n := planted.Sample(30)
 	for k := int64(0); k < int64(rounds); k++ {
-		src := program(seed+k, 30)
+		src := program(seed+k, n)
 		want, err := runOnMayFail(t, src, "js")
 		if err != nil { // one in some hundred functions it refuses, an integer past its word it finds no row for (not-built.md)
 			t.Logf("seed %d, on the browser's engine: %.300s", seed+k, err)
@@ -53,7 +54,7 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 			g, w := strings.Fields(got), strings.Fields(want)
 			for i := range w {
 				if i >= len(g) || g[i] != w[i] {
-					t.Errorf("seed %d, %s: f%d at q = %d answers %v, want %s\n%s", seed+k, target, i%30, i/30, g[min(i, len(g)-1)], w[i], strings.Split(src, "\n")[1+i%30])
+					t.Errorf("seed %d, %s: f%d at q = %d answers %v, want %s\n%s", seed+k, target, i%n, i/n, g[min(i, len(g)-1)], w[i], strings.Split(src, "\n")[1+i%n])
 					break
 				}
 			}

@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -120,9 +122,11 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 //     table) from sortedness and the invariant's two quantified sides: 3 0 5 -1.
 //
 // And what must be refused: an unsorted table at least's call; a maximum whose
-// step keeps the smaller; each of the procedure's faults on a program.
+// step keeps the smaller. THE PLANTED FAULT is ir.PlantInvariantUnassumed: the
+// invariant is assumed nowhere, and the maximum's claim does not follow. The
+// instances' and the congruence's faults are planted by the tests of their own.
 func TestATablesPropertyIsDecided(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	read := func(f string) string {
 		src, err := os.ReadFile("../../examples/logic/" + f + ".oro")
 		if err != nil {
@@ -176,6 +180,15 @@ func TestATablesPropertyIsDecided(t *testing.T) {
 		"    ensure ∀ k ∈ 0..len(a)-1 : k == i ⇒ a[k] == r\n{\n    a[i]\n}\n" +
 		"export fn main() { io.print_int(at(array { 4, 7, 2 }, 1)) }\n"
 	accept("a read at an index proven equal", congruent)
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantInvariantUnassumed = true
+	_, err := buildOnly(t, maximum, "go")
+	ir.PlantInvariantUnassumed = false
+	if err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("with a loop's invariant assumed nowhere the maximum's claim should be refused, got %v", err)
+	}
 }
 
 // A HOST'S QUANTIFIED PROMISE (ADR 0145's L5): GetWindowTextA's, that the text

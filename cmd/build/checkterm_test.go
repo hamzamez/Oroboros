@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // checkedProducts stores four products into a table, a sink, so each is a
@@ -57,6 +58,9 @@ func TestACheckedFormIsATerm(t *testing.T) {
 	}
 	if out, _, err := runChecked(t, checkedProgram("3", "p * p", 5, "p"), "go"); err != nil || out != "1853020188851841" {
 		t.Errorf("3^32 on go under -checked: %q, %v; want 1853020188851841", out, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// on Go and JavaScript, whose checked forms are each a term (lang.oro,
 	// terms.oro: on JavaScript over fl(a · b) and χ_W, Lemma S)

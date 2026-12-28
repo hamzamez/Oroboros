@@ -39,6 +39,9 @@ export fn main() {
 	if got, err := runOn(t, bounded, "go"); err != nil || got != "305470" {
 		t.Errorf("a numeral in base 60 where a word is asked: %q, %v; want 305470", got, err)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	ir.PlantNoHornerBound = true
 	defer func() { ir.PlantNoHornerBound = false }()
 	if _, err := buildAndRunNoExec(t, bounded, "go"); err == nil || !strings.Contains(err.Error(), "word") {

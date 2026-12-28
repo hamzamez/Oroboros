@@ -2,11 +2,12 @@ package emit
 
 import (
 	"maps"
-	"os"
 	"slices"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A LOAD WALKS THE LIBRARY ONCE for each list of roots, whatever the target glues: the fragments of every name of the chain are of one walk.
@@ -58,7 +59,7 @@ func TestNamesByModuleIsNamesUnder(t *testing.T) {
 		by := namesByModule(tg)
 		mods := slices.Sorted(maps.Keys(by))
 		step := max(len(mods)/300, 1) // the browser's 1,400 and Win32's, each scan a walk of all the target declares
-		for i := os.Getpid() % step; i < len(mods); i += step {
+		for i := int(planted.Seed(t) % int64(step)); i < len(mods); i += step {
 			mod := mods[i]
 			got := by[mod]
 			if want := namesUnder(tg, mod); !slices.Equal(got, want) {

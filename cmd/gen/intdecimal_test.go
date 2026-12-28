@@ -111,6 +111,9 @@ func TestAConstantsNumeralIsAConstant(t *testing.T) {
 	if got := code("go", "decimal(2^70)"); !strings.Contains(got, "SetString(") {
 		t.Errorf("2^70 past the word: want Go's constant of any size\n%s", got)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	eval.PlantNumeralAtRunTime = true
 	defer func() { eval.PlantNumeralAtRunTime = false }()
 	if got := code("go", "decimal(42)"); strings.Contains(got, `"42"`) {

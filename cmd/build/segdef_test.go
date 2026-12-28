@@ -63,12 +63,6 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 			t.Errorf("%s, [%s:%s]: want refused with %q, got %v", c.v, c.lo, c.hi, c.why, err)
 		}
 	}
-	eval.PlantSegmentUnowed = true
-	_, err := runOnMayFail(t, prog("5", "3", "5"), "go")
-	eval.PlantSegmentUnowed = false
-	if err != nil && strings.Contains(err.Error(), "is a segment") {
-		t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
-	}
 	// what it ensures of b' is its caller's of the segment after, and of nothing beside it
 	const fill = "use io\nfn fill(b ∈ Array(0..9) inout, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {\n" +
 		"    loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {\n" +
@@ -86,6 +80,12 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
+	}
+	eval.PlantSegmentUnowed = true
+	_, err := runOnMayFail(t, prog("5", "3", "5"), "go")
+	eval.PlantSegmentUnowed = false
+	if err != nil && strings.Contains(err.Error(), "is a segment") {
+		t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
 	}
 	// the segment's elements owed at the call, as a whole table's are (eval.tableIn)
 	eval.PlantElementClaimUnowed = true

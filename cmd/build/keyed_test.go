@@ -43,7 +43,7 @@ export fn main() () {
 `
 
 func TestAKeyThatChangesIsFollowed(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds and runs a program of random operations on three targets")
 	}
@@ -99,6 +99,9 @@ func TestAKeyThatChangesIsFollowed(t *testing.T) {
 		if got := relateRun(t, "../../lib", heap, target); got != sorted.String() {
 			t.Errorf("seed %d on %s, a heap of a table: %s", seed, target, firstDifference(got, sorted.String()))
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// the comparison can fail: other keys offered
 	if got := relateRun(t, "../../lib", strings.Replace(keyed, "q.offer(x, next(s)", "q.offer(x, 40 + next(s)", 1), "go"); got == want.String() || strings.HasPrefix(got, "refused") {

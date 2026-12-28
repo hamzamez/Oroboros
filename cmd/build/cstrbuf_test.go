@@ -91,13 +91,6 @@ func TestABufferHoldingACStringIsOne(t *testing.T) {
 	if !says(err, "argument 1 is a table where a C string is wanted|requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0") || !strings.Contains(err.Error(), "CreateFileA") {
 		t.Fatalf("the buffer with no promised NUL: want the refusal naming CreateFileA's argument 1, got %v", err)
 	}
-	emit.PlantNulUnclaimed = true
-	_, err = buildAndRunNoExec(t, unguarded, "windows")
-	emit.PlantNulUnclaimed = false
-	if err != nil {
-		t.Errorf("the variant owing nothing should pass the unguarded program, so the obligation is what refuses it: %v", err)
-	}
-
 	const dialog = `use win/print
 use windows/fileapi
 use windows/handleapi
@@ -116,6 +109,15 @@ export fn main() {
 `
 	if err := besideDialogsErr(t, dialog, "windows32"); err != nil {
 		t.Errorf("the open dialog's path at CreateFileA: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantNulUnclaimed = true
+	_, err = buildAndRunNoExec(t, unguarded, "windows")
+	emit.PlantNulUnclaimed = false
+	if err != nil {
+		t.Errorf("the variant owing nothing should pass the unguarded program, so the obligation is what refuses it: %v", err)
 	}
 	func() { // the evaluator's: a schema over the payload sees nothing of the join that made it, and the dialog's 0 is not known.
 		// Since a condition on a claim's way is taken whatever it touches (reducerdel-2026-12-06 §4c), the case's tag test sees

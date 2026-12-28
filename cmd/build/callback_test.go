@@ -10,6 +10,7 @@ import (
 	"github.com/hamzamez/oroboros/ir/java"
 	"github.com/hamzamez/oroboros/ir/js"
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A CALLBACK DURING A CALL IS DECIDED UNDER ITS CLAIM (ADR 0143, ADR 0053
@@ -128,6 +129,9 @@ export fn main() {
 `
 	if _, err := buildOnly(t, joined, "go"); err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
 		t.Errorf("k · 2⁶² after the call: want refused, k reaching 10⁶, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantCellReadUnjoined = true
 	_, err = buildOnly(t, joined, "go")
@@ -274,12 +278,7 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 	if got, err := runOn(t, string(src), "js"); err != nil || strings.TrimSpace(got) != "14 256" {
 		t.Errorf("dyck on js: want 14 256, got %q, %v", got, err)
 	}
-	js.PlantCellWriteLocal = true
-	got, err := runOn(t, string(src), "js")
-	js.PlantCellWriteLocal = false
-	if err == nil && strings.TrimSpace(got) == "14 256" {
-		t.Error("with the arrow writing a copy of its own the answer should change, so the witness can fail")
-	}
+	dyck := string(src)
 	src, err = os.ReadFile("../../examples/callbacks/kadane.oro")
 	if err != nil {
 		t.Fatal(err)
@@ -287,12 +286,7 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 	if got, err := runOn(t, string(src), "java"); err != nil || strings.TrimSpace(got) != "6 100" {
 		t.Errorf("kadane on java: want 6 100, got %q, %v", got, err)
 	}
-	java.PlantJavaHolderCopied = true
-	got, err = runOn(t, string(src), "java")
-	java.PlantJavaHolderCopied = false
-	if err == nil && strings.TrimSpace(got) == "6 100" {
-		t.Error("with the lambda given a clone of the holder the answer should change, so the witness can fail")
-	}
+	kadane := string(src)
 	src, err = os.ReadFile("../../examples/callbacks/once.oro")
 	if err != nil {
 		t.Fatal(err)
@@ -301,6 +295,21 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 		if got, err := runOnMayFail(t, string(src), tg); err != nil || strings.TrimSpace(got) != "1 1 1 2 0 0" {
 			t.Errorf("once on %s: want 1 1 1 2 0 0, got %q, %v", tg, got, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	js.PlantCellWriteLocal = true
+	got, err := runOn(t, dyck, "js")
+	js.PlantCellWriteLocal = false
+	if err == nil && strings.TrimSpace(got) == "14 256" {
+		t.Error("with the arrow writing a copy of its own the answer should change, so the witness can fail")
+	}
+	java.PlantJavaHolderCopied = true
+	got, err = runOn(t, kadane, "java")
+	java.PlantJavaHolderCopied = false
+	if err == nil && strings.TrimSpace(got) == "6 100" {
+		t.Error("with the lambda given a clone of the holder the answer should change, so the witness can fail")
 	}
 	llvm.PlantCellSetDropped = true
 	got, err = runOnMayFail(t, string(src), "windows")

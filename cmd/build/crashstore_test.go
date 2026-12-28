@@ -106,8 +106,11 @@ func crashOn(t *testing.T, src, target string) (string, error) {
 // result is the join of no exits, ⊥, and every operation after it is proven. Read
 // as ⊤, windows refused the program and Go computed n + n in ℤ. Both loops below
 // only leave by their crash; each program stops with its reason on four targets.
+// No fault is planted: ir.PlantNeverIsTop, the rule's, leaves the first of these
+// in the word on Go (tried 2026-12-28); it is seen by cmd/gen's
+// TestALoopWhoseExitsAreInfeasibleNeverYields.
 func TestWhatFollowsALoopThatNeverExitsIsUnreachable(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -150,9 +153,6 @@ export fn main() {
 	code, err := genGo(t, sum)
 	if err != nil || strings.Contains(code, "big.Int") {
 		t.Errorf("on Go n + n should be in the word: %v\n%s", err, code)
-	}
-	if !planted.Due(t) {
-		return
 	}
 }
 

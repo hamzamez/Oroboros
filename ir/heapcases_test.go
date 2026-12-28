@@ -171,6 +171,9 @@ export fn f(n ∈ 0..12, k ∈ 1..9) (0..999999) { g(n, k) mod 1000000 }
 		if err != nil || len(o.faults)+len(o.leaks) > 0 || o.runs == 0 {
 			t.Errorf("%s: %v, %v %v, %d runs %v", c.what, err, o.faults, o.leaks, o.runs, o.ended)
 		}
+		if !planted.Due(t) {
+			continue
+		}
 		for _, p := range c.plants {
 			*p = true
 		}
@@ -324,6 +327,9 @@ export fn f(n ∈ 0..12, k ∈ 1..9) (0..999999) { g(n, k) mod 1000000 }
 	}
 	if o := run(nil); len(o.leaks) > 0 {
 		t.Errorf("leaks: %v", o.leaks)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	if o := run(&PlantAnswerEscapes); len(o.leaks) == 0 {
 		t.Error("with the answer an escape, the negative modulus leaks nothing: the test sees nothing")

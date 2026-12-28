@@ -15,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // EVERY DECLARATION OF targets/go/reflect.oro OVER A TYPE, CALLED, AND ITS ANSWER GO'S.
@@ -326,7 +328,7 @@ func TestReflectsValuesAreGos(t *testing.T) {
 // A TABLE OF THE PROGRAM'S IS WHAT IT WAS, whatever reflect is asked to write: in a struct in a box, behind a pointer, in a box, and Set into an object whose own method exchanges its elements
 // (golib3-refl-2026-12-23, a wrong answer). With Go's own Index in the declaration's place the first two are changed, so the test can fail.
 func TestReflectWritesNoTable(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	const src = "testdata/golib-reflect/tables.oro"
 	sameLines(t, golibEncoding(t, src)(""), `an element is a place: false
 appended: 2
@@ -343,6 +345,9 @@ the table: b a
 the object: [a b]
 the table: b a
 `)
+	if !planted.Due(t) {
+		return
+	}
 	dir := t.TempDir()
 	targets := filepath.Join(dir, "targets")
 	for _, d := range []string{"go", "theory"} { // the target and what it glues

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TARGET IS FREED when nothing of its compile is in use (registry.go): a
@@ -41,6 +42,9 @@ func TestATargetIsFreed(t *testing.T) {
 	}
 	if done, of := freed(); done != of {
 		t.Errorf("%d of %d targets freed after their compile", done, of)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantTargetKept = true
 	defer func() { PlantTargetKept, keptTargets = false, []*emit.Target(nil) }()

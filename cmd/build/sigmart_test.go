@@ -15,6 +15,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // freeSymbols are what an object compiled from the module ll at the build's
@@ -325,13 +326,6 @@ export fn main() {
 				t.Errorf("%s: %s: imports ntdll: %v, want %v", target, c.name, has, c.imports)
 			}
 		}
-		emit.PlantRuntimeDLLUnlinked = true
-		for name, src := range map[string]string{"a frame past a page": frame, "a double known at run time": double} {
-			if _, _, err := build(src, target); err == nil {
-				t.Errorf("%s: %s: with the symbols out of the libraries the linker should refuse it, the fault seen", target, name)
-			}
-		}
-		emit.PlantRuntimeDLLUnlinked = false
 	}
 	for _, target := range []string{"go", "js", "java"} {
 		if got, err := runOn(t, string(heron), target); err != nil || got != "100 49 49" {
@@ -347,5 +341,17 @@ export fn main() {
 	}
 	if _, err := emit.LoadTargetLayers("t", []string{two, "../../targets"}, []string{"../../lib"}); err == nil || !strings.Contains(err.Error(), "__chkstk is declared as ntdll and as kernel32") {
 		t.Errorf("a symbol with two DLLs: want it refused, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantRuntimeDLLUnlinked = true
+	defer func() { emit.PlantRuntimeDLLUnlinked = false }()
+	for _, target := range []string{"windows", "windows32"} {
+		for name, src := range map[string]string{"a frame past a page": frame, "a double known at run time": double} {
+			if _, _, err := build(src, target); err == nil {
+				t.Errorf("%s: %s: with the symbols out of the libraries the linker should refuse it, the fault seen", target, name)
+			}
+		}
 	}
 }

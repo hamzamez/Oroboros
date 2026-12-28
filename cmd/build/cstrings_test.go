@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A LIST OF C STRINGS IS A PREFIX CODE'S CONCATENATION (ADR 0163):
@@ -64,6 +65,17 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 				gone(a), b, c, gone(b), gone(c))
 		}
 	}
+	_, a, _ := two()
+	empty := src(lit(a), `""`)
+	if _, err := buildAndRunNoExec(t, empty, "windows"); err == nil || !strings.Contains(err.Error(), `!= ""`) {
+		t.Errorf("a list with an empty part: %v, want a refusal naming its claim", err)
+	}
+	if _, err := buildAndRunNoExec(t, src(lit(a), `"x\u{0}y"`), "windows"); err == nil || !strings.Contains(err.Error(), "nulfree") {
+		t.Errorf("a part holding a NUL: %v, want a refusal naming nulfree", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	core.PlantCStringNulDropped = true
 	defer func() { core.PlantCStringNulDropped = false }()
 	_, a, b := two()
@@ -76,20 +88,12 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 	if gone(a) || gone(b) {
 		t.Errorf("with each part's NUL dropped a file is still deleted: the case cannot fail")
 	}
-	_, a, _ = two()
-	empty := src(lit(a), `""`)
-	if _, err := buildAndRunNoExec(t, empty, "windows"); err == nil || !strings.Contains(err.Error(), `!= ""`) {
-		t.Errorf("a list with an empty part: %v, want a refusal naming its claim", err)
-	}
 	core.PlantCStringPartUnclaimed = true
 	defer func() { core.PlantCStringPartUnclaimed = false }()
 	_, err = buildAndRunNoExec(t, empty, "windows")
 	core.PlantCStringPartUnclaimed = false
 	if err != nil {
 		t.Errorf("with the parts unclaimed the empty part is still refused (%v): the case cannot fail", err)
-	}
-	if _, err := buildAndRunNoExec(t, src(lit(a), `"x\u{0}y"`), "windows"); err == nil || !strings.Contains(err.Error(), "nulfree") {
-		t.Errorf("a part holding a NUL: %v, want a refusal naming nulfree", err)
 	}
 }
 

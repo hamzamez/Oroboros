@@ -67,6 +67,9 @@ func TestAQuotientIsExact(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, quotientsWant)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	for name, plant := range map[string]*bool{"lcm as max": &ir.PlantLcmAsMax,
 		"a product by lcm": &ir.PlantProductByLcm, "an lcm one short": &ir.PlantLcmOneShort, "the sign": &ir.PlantQuotientSign} {
 		*plant = true
@@ -102,6 +105,9 @@ export fn main() {
 		if out, err := runOn(t, src, target); err != nil || out != want {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, want)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantNegationUnspelled = true
 	defer func() { ir.PlantNegationUnspelled = false }()

@@ -138,7 +138,7 @@ func orderedAnswers(seed int) []string {
 // two beside each other, and that `top` leaves out nothing that comes before what it keeps. THE PLANTED FAULTS are those two: a
 // merge that takes the second part's first, and a `top` that looks at nothing once it is full. Both compile, every promise kept.
 func TestTablesInOrder(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := 1 + rand.New(rand.NewSource(planted.Seed(t))).Intn(1<<31-10)
 	want := orderedAnswers(seed)
 	for _, target := range []string{"go", "browser", "windows"} {
@@ -149,6 +149,9 @@ func TestTablesInOrder(t *testing.T) {
 		if d := differs(got, want); d != "" {
 			t.Errorf("%s, seed %d: %s", target, seed, d)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, f := range [][3]string{
 		{"next/ordered.oro", "i < mid && j < len(t) && c(t[j], t[i]) < 0 ->", "i < mid && j < len(t) && c(t[j], t[i]) <= 0 ->"},

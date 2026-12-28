@@ -8,6 +8,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -439,6 +440,9 @@ func TestATermsHostWhereIsDecided(t *testing.T) {
 	if _, err := Instance(load(), "lang.cat"); err != nil {
 		t.Fatalf("lang.cat: %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	PlantTableRulesOpaque = true
 	defer func() { PlantTableRulesOpaque = false }()
 	if _, err := Instance(load(), "lang.cat"); err == nil || !strings.Contains(err.Error(), "utf8_valid") {
@@ -461,6 +465,9 @@ func TestAGoalDisequalityIsItsAtom(t *testing.T) {
 	}
 	if _, err := Instance(load(), "lang.div"); err != nil {
 		t.Fatalf("lang.div: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// the rule is the Omega test's on the compiler that ships, ¬(T = 0) read as T > 0 ∨ T < 0 (presburger's
 	// PlantDisequalityOpaque); the old layer's emit.PlantNeGoalUnmatched is the census's (reducerdel-2026-12-06)

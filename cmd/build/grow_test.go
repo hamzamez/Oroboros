@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // growSrc fills two maps of capacity 2^20 far past the 16 slots a map starts with: 3,001 integer keys, and the distinct
@@ -65,6 +66,9 @@ func TestAMapsTableGrowsWithItsContents(t *testing.T) {
 	}
 	if got != want {
 		t.Fatalf("windows printed %q, Go %q", got, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantMapGrowNone = true
 	got, err = runOn(t, growSrc, "windows")

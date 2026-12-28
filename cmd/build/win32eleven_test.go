@@ -16,6 +16,8 @@ import (
 	"syscall"
 	"testing"
 	"unsafe"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE ELEVENTH STAGE (wineleven-2026-12-26): three programs that call what a header gives a pointer and no direction, each held to what Windows keeps, to a recommendation, or to a server of the test's own.
@@ -126,6 +128,9 @@ func TestTheCountriesAreTheRegistrys(t *testing.T) {
 				t.Errorf("%s: of %s %q", target, none, got)
 			}
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: the rule for a call far off read where the rule for one abroad is
 	if got := told(exampleOf(t, "windows", "dial", [3]string{"tapi", "abroad : said(t, number(t, p + 40), number(t, p + 36))", "abroad : said(t, number(t, p + 32), number(t, p + 28))"})()); slices.Equal(got, every) {
@@ -268,6 +273,9 @@ func TestAVoiceIsG711s(t *testing.T) {
 		if got := voice(in, out, "pcm"); got != "voice: it is no wave file\n" {
 			t.Errorf("%s: of no wave file, %q", target, got)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: what was converted copied from where the sound is
 	if wrong(exampleOf(t, "windows", "voice", [3]string{"msacm", "winnt.Copy(b, llvm.offset(p, to), n)", "winnt.Copy(b, llvm.offset(p, at), n)"}), 7, 1, every, ulaw) == "" {
@@ -434,6 +442,9 @@ func TestWhoADirectoryHasIsWritten(t *testing.T) {
 		if got, want := entries("127.0.0.1:99999", "dc=example"), "entries: no server's name, or no port\n"; got != want {
 			t.Errorf("%s: of no port %q", target, got)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED: half of each value
 	if got := exampleOf(t, "windows", "entries", [3]string{"winldap", "held.number(v))", "held.number(v) / 2)"})(at, "dc=example"); got == ldif(people...) {

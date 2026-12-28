@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A STRUCT'S SIZE IS ITS LAYOUT'S ON THE TRIPLE (ADR 0200): NMHDR is 24 bytes on x86_64 and 12 on i686, by one
@@ -35,6 +36,9 @@ func TestAStructsSizeIsItsLayouts(t *testing.T) {
 		}
 		if !has(text(tg)) {
 			t.Errorf("%s: no RtlMoveMemory of %s", tg, n)
+		}
+		if !planted.Due(t) {
+			continue
 		}
 		emit.PlantSizeWrong = true
 		s := text(tg)

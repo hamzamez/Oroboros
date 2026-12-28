@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A RAW REGION'S ZERO BYTE IS AT ITS LAYOUT (ADR 0097, 0117; ir.CheckStorageLayout,
@@ -54,6 +55,9 @@ func TestARawRegionsZeroByteIsAtItsLayout(t *testing.T) {
 				t.Errorf("%s, a path of %d bytes: %q, %v; want %s", target, len(p), got, err, want)
 			}
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// A table is asked at its final width since guards-2026-12-13, so a narrowed one is the fault that gives the final width up, and W11, which compares the two widths at the release, is off
 	ir.PlantW15Strict, ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = true, true, true

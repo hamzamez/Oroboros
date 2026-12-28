@@ -33,6 +33,9 @@ func TestTheLogicIsErased(t *testing.T) {
 		!strings.Contains(err.Error(), "invariant does not hold") {
 		t.Errorf("msort with the larger head taken: want its merge's invariant refused, got %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	for _, c := range []struct {
 		plant        *bool
 		makes, loops int

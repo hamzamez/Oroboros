@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT A WINDOW PROCEDURE IS LENT (ADR 0200). message(m, w, l) is a symbol of the logic that only Windows gives, in the
@@ -61,6 +62,21 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 	if got, err := runOnMayFail(t, silent, "windows"); err != nil || got != want {
 		t.Errorf("not stated in the header: want %s, got %q, %v", want, got, err)
 	}
+	// a pointer carried by an integer, passed as the integer: where the two are of one size the machine takes it, and LLVM is told that no address is given
+	asInteger := func(plants string) bool {
+		for _, l := range strings.Split(emittedFor(t, src, "windows32", plants), "\n") {
+			if strings.Contains(l, "call") && strings.Contains(l, "@RtlMoveMemory(ptr %") && strings.Contains(l, ", i32 %.c") && !strings.Contains(l, ", ptr ") {
+				return true
+			}
+		}
+		return false
+	}
+	if asInteger("") {
+		t.Error("an address a message carries is given to RtlMoveMemory as an integer")
+	}
+	if !planted.Due(t) {
+		return
+	}
 	// THE FAULTS
 	for _, p := range []struct {
 		name  string
@@ -75,18 +91,6 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		if err == nil {
 			t.Errorf("with %s the program should be refused, so the witness can fail", p.name)
 		}
-	}
-	// a pointer carried by an integer, passed as the integer: where the two are of one size the machine takes it, and LLVM is told that no address is given
-	asInteger := func(plants string) bool {
-		for _, l := range strings.Split(emittedFor(t, src, "windows32", plants), "\n") {
-			if strings.Contains(l, "call") && strings.Contains(l, "@RtlMoveMemory(ptr %") && strings.Contains(l, ", i32 %.c") && !strings.Contains(l, ", ptr ") {
-				return true
-			}
-		}
-		return false
-	}
-	if asInteger("") {
-		t.Error("an address a message carries is given to RtlMoveMemory as an integer")
 	}
 	if !asInteger("emit.PlantAddressUncarried") {
 		t.Error("with an address uncarried none is given as an integer, so the witness cannot fail")

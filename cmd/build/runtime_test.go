@@ -154,6 +154,9 @@ export fn main() {
 	if got := strings.ReplaceAll(strings.TrimSpace(out), "\r\n", "\n"); got != want {
 		t.Errorf("windows32 divides: got\n%s\nwant\n%s", got, want)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantRuntimeUnlinked = true
 	_, err = buildAndRunNoExec(t, src, "windows32")
 	emit.PlantRuntimeUnlinked = false

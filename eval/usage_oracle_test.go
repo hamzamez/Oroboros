@@ -10,6 +10,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // usageAgreement compares, for every parameter of every definition of every program that loads on Go, the spec's usage 𝒰 on
@@ -214,6 +215,9 @@ func TestTheEvaluatorsRelevanceIsUsages(t *testing.T) {
 	}
 	if programs < 40 || n < 400 {
 		t.Fatalf("only %d programs and %d parameters: the walk found too little to test", programs, n)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantFillIsALoop = true
 	bad, _, _ = check()

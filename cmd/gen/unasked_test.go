@@ -11,9 +11,9 @@ import (
 
 const askedOfNobody = "a claim was asked of nobody"
 
-// planting switches faults on for one question, where they are due.
+// planting switches faults on for one question, where its caller's are due.
 func planting(t *testing.T, ps []*bool, ask func()) {
-	if !planted.Due(t) {
+	if !planted.DueAt(t, 1) { // where the file that calls this changed
 		return
 	}
 	for _, p := range ps {

@@ -32,25 +32,6 @@ func TestATableOfNumerals(t *testing.T) {
 		return strings.Count(ll, "num_free") + releasesIn(ll) // the term is a function of the module where it is called often
 	}
 	all := frees()
-	for _, p := range []struct {
-		what  string
-		plant *bool
-	}{{"nothing a table holds freed", &ir.PlantNumeralsUnowned}, {"what a store writes over kept", &ir.PlantOverwrittenKept}} {
-		*p.plant = true
-		n := frees()
-		*p.plant = false
-		if n >= all {
-			t.Errorf("%s: want fewer release sites than %d, got %d", p.what, all, n)
-		}
-	}
-	if planted.Due(t) {
-		ir.PlantRowDigitsUnread = true
-		_, err := genWin(t, pascal)
-		ir.PlantRowDigitsUnread = false
-		if err == nil {
-			t.Error("with no range of a row's digits the program should be refused")
-		}
-	}
 	// a read used past a store to its place, and what is put in a table that is not the function's to give
 	const kept = `fn pick(t ∈ Array(Int), i ∈ 0..3) (Int) where len(t) == 4 { t[i] }
 export fn f(n ∈ 1..200) (Bool) {
@@ -63,6 +44,26 @@ export fn f(n ∈ 1..200) (Bool) {
 `
 	if _, err := genWin(t, kept); err != nil {
 		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, p := range []struct {
+		what  string
+		plant *bool
+	}{{"nothing a table holds freed", &ir.PlantNumeralsUnowned}, {"what a store writes over kept", &ir.PlantOverwrittenKept}} {
+		*p.plant = true
+		n := frees()
+		*p.plant = false
+		if n >= all {
+			t.Errorf("%s: want fewer release sites than %d, got %d", p.what, all, n)
+		}
+	}
+	ir.PlantRowDigitsUnread = true
+	_, err := genWin(t, pascal)
+	ir.PlantRowDigitsUnread = false
+	if err == nil {
+		t.Error("with no range of a row's digits the program should be refused")
 	}
 	for _, p := range []struct {
 		what  string

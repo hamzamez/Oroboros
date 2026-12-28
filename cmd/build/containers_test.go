@@ -163,7 +163,7 @@ export fn main() () {
 `
 
 func TestTheContainersAreWhatTheyAreSaidToBe(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("builds and runs a program of random operations")
 	}
@@ -176,6 +176,9 @@ func TestTheContainersAreWhatTheyAreSaidToBe(t *testing.T) {
 		if got, err := runOnMayFail(t, src, target); err != nil || got != "0 0 0 0" {
 			t.Errorf("seed %d on %s: %v, %q", seed, target, err, got)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// the comparison can fail: each definition a little wrong
 	for _, c := range []struct{ of, to string }{{"k % 10 < m % 10", "k % 10 <= m % 10"}, {"x == all[taken]", "x == all[if taken > 0 { taken - 1 } else { 0 }]"}, {"% 101", "% 50 + 51"}, {"class[k] == q ->", "k % 2 == 1 && class[k] == q ->"}} {

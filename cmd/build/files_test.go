@@ -9,6 +9,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE'S STORAGE IS ITS FINAL LAYOUT, across a kept function's boundary
@@ -49,6 +50,9 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	}
 	if out, err := build(); err != nil || out != string(want) {
 		t.Fatalf("8 191 bytes read and printed: %v, %d bytes back; want the file", err, len(out))
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// THE FAULT: the layout taken from a copy whose ascriptions are erased, so numbered otherwise, and given up in silence. The release's checker refuses it, saying both widths.
 	ir.PlantLayoutRenumbered = true

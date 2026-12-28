@@ -25,7 +25,7 @@ func lehmer(s int64) int64 { return max(1, s*48271%2147483647) }
 // seen plants each fault in a copy of the library, one line of a file changed, and asks that src's answer on Go is another or none.
 func seen(t *testing.T, src, want, file string, faults ...[2]string) {
 	t.Helper()
-	if !planted.Due(t) {
+	if !planted.DueAt(t, 1) {
 		return
 	}
 	for _, f := range faults {
@@ -52,7 +52,7 @@ fn told(s ∈ String) {
 export fn main() {
     told("")
     told("65535"); told("65536"); told("99999"); told("9007199254740990"); told("9007199254740991"); told("-9007199254740991"); told("-9007199254740992")
-    told("90071992547409900"); told("18446744073709551616"); told("-3"); told("-2"); told("-20"); told("-21"); told("1234.56"); told("1234.57"); told("-999.99"); told("-1000"); told("-0"); told("000000000000000000000000000007")
+    told("90071992547409900"); told("18446744073709551616"); told("-3"); told("-2"); told("-20"); told("-21"); told("1234.56"); told("1234.57"); told("12."); told(".5"); told("-.5"); told("-999.99"); told("-1000"); told("-0"); told("000000000000000000000000000007")
     loop i = 0, s = SEED invariant 0 <= i {
         i >= 700 -> ()
         else -> {
@@ -66,7 +66,7 @@ export fn main() {
 `
 
 func TestANumberIsReadAsItWasWritten(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	whole, point := regexp.MustCompile(`^-?[0-9]+$`), regexp.MustCompile(`^(-?[0-9]+)(?:\.([0-9]{1,2}))?$`)
 	in := func(s string, lo, hi int64) string {
@@ -99,7 +99,7 @@ func TestANumberIsReadAsItWasWritten(t *testing.T) {
 		}
 		fmt.Fprintf(&want, "%s|%s|%s|%s|%s|%s\n", s, in(s, 0, 65535), in(s, -9007199254740991, 9007199254740990), in(s, -20, -3), scaled(s), after)
 	}
-	for _, s := range strings.Split(",65535,65536,99999,9007199254740990,9007199254740991,-9007199254740991,-9007199254740992,90071992547409900,18446744073709551616,-3,-2,-20,-21,1234.56,1234.57,-999.99,-1000,-0,000000000000000000000000000007", ",") {
+	for _, s := range strings.Split(",65535,65536,99999,9007199254740990,9007199254740991,-9007199254740991,-9007199254740992,90071992547409900,18446744073709551616,-3,-2,-20,-21,1234.56,1234.57,12.,.5,-.5,-999.99,-1000,-0,000000000000000000000000000007", ",") {
 		told(s)
 	}
 	piece := []string{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", ".", "+", "a", " ", "é"}
@@ -409,7 +409,7 @@ export fn main() {
 `
 
 func TestBytesAsATextAreGosLetters(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	var want strings.Builder
 	z := seed

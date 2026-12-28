@@ -207,7 +207,7 @@ func poolLaw(kinds []int, room int) func([][]int64, error) error {
 }
 
 func TestAPoolAnswersEachPieceOnce(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := planted.Seed(t)
 	draw := rand.New(rand.NewSource(seed))
 	for range 12 {
@@ -215,6 +215,9 @@ func TestAPoolAnswersEachPieceOnce(t *testing.T) {
 		if err := saysOf(t, src, nil, seed, 60, true, poolLaw(kinds, room)); err != nil {
 			t.Errorf("seed %d, %d workers, room for %d, pieces of kinds %v: %v", seed, workers, room, kinds, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, c := range []struct{ what, of, to string }{
 		{"a worker does not say it begins", "{ send(pool, call.'tell('begun(k))); a = act(w);", "{ a = act(w);"},

@@ -11,6 +11,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir/js"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // pageHost is a page's host for Node: a document of five elements, Node's own
@@ -146,21 +147,6 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %s", what, got, err, c[2])
 		}
 	}
-	for what, c := range map[string]struct {
-		plant     *bool
-		src, want string
-		clicks    string
-	}{
-		"the variable captured": {&js.PlantKeptCapturesVariable, loop, "1", "a"},
-	} {
-		*c.plant = true
-		got, err := onPage(t, c.src, c.clicks)
-		*c.plant = false
-		t.Logf("%s: %q, %v", what, got, err)
-		if err == nil && got == c.want {
-			t.Errorf("%s: want another answer, the fault seen", what)
-		}
-	}
 	on := func(body string) string {
 		return `    case document.getElementById("up") {
         'none -> ()
@@ -192,6 +178,24 @@ export fn main() {
 	} {
 		if _, err := onPage(t, src, ""); err != nil {
 			t.Errorf("%s: %v", what, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for what, c := range map[string]struct {
+		plant     *bool
+		src, want string
+		clicks    string
+	}{
+		"the variable captured": {&js.PlantKeptCapturesVariable, loop, "1", "a"},
+	} {
+		*c.plant = true
+		got, err := onPage(t, c.src, c.clicks)
+		*c.plant = false
+		t.Logf("%s: %q, %v", what, got, err)
+		if err == nil && got == c.want {
+			t.Errorf("%s: want another answer, the fault seen", what)
 		}
 	}
 }

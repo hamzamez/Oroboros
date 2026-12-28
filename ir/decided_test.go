@@ -3,6 +3,8 @@ package ir
 import (
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A COMPARISON THE FACTS DECIDE IS ITS VALUE (llvm64-2026-11-06). On a target
@@ -23,6 +25,9 @@ func TestAComparisonTheFactsDecideIsItsValue(t *testing.T) {
 		t.Errorf("a U value against a negative constant is decided by the facts, and the program verifies; got %v", err)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	// THE PLANTED FAULT: the comparison refused, as the pass did.
 	PlantDecidedFault, PlantOrderOfTwoWords = true, true // an order of the two words is built since (ADR 0254)
 	defer func() { PlantDecidedFault, PlantOrderOfTwoWords = false, false }()

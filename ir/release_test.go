@@ -3,6 +3,8 @@ package ir
 import (
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // releaseSrc carries a table round a loop, makes a fresh one from it each
@@ -355,6 +357,12 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := releaseEntry(t, callersKeySrc); err != nil {
+		t.Fatalf("a caller's key, without the fault: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	for _, c := range []struct {
 		name  string
 		plant *bool
@@ -381,9 +389,6 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 		{"a key read out as no one's", &PlantKeyReadUnborrowed, keysSrc},
 		{"a release at the exit that moved the word", &PlantLoopExitAnyRelease, keysSrc},
 	} {
-		if _, err := releaseEntry(t, c.src); err != nil {
-			t.Fatalf("%s, without the fault: %v", c.name, err)
-		}
 		*c.plant = true
 		PlantNoShareOfKeys = c.src == callersKeySrc
 		_, err := releaseEntry(t, c.src)

@@ -8,6 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A HANDLE IS A HOST TYPE, AND A FAILED CALL'S HANDLE A NICHE (ADR 0146, P3).
@@ -82,6 +83,9 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 	}
 	refuse("a text where an Option is wanted, said as the text's index before", strings.Replace(missing, "128, 'none)", `128, "x")`, 1), "which is no variant")
 
+	if !planted.Due(t) {
+		return
+	}
 	// the evaluator's: two kinds of handle compared, by a definition nothing calls (Kinds, ADR 0204)
 	func() {
 		eval.PlantHandleKindsEqual = true

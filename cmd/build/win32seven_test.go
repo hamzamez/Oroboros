@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"testing"
 	"unsafe"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE SEVENTH STAGE'S PROGRAMS (winseven-2026-12-26): what a function answers in a block a named function gives back, `freed by G`, copied out by the declaration. Each is held to what Go reads of the same block by itself, or to
@@ -225,6 +227,17 @@ func TestABlockIsGivenBackOnce(t *testing.T) {
 		}
 		t.Logf("%s: %d KiB more", target, kib)
 	}
+	src, err := os.ReadFile(filepath.Join("..", "..", "examples", "win", "suites.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	well, err := ran(t, "windows", string(src), "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	out, err := ran(t, "windows", again, once, "            v\n")
 	if err != nil {
 		t.Fatal(err)
@@ -238,14 +251,6 @@ func TestABlockIsGivenBackOnce(t *testing.T) {
 		t.Errorf("planted, given back twice, and it ended well: %s", out)
 	} else {
 		t.Logf("planted, given back twice: %v", err)
-	}
-	src, err := os.ReadFile(filepath.Join("..", "..", "examples", "win", "suites.oro"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	well, err := ran(t, "windows", string(src), "", "")
-	if err != nil {
-		t.Fatal(err)
 	}
 	if bad, err := ran(t, "windows", string(src), "walk(llvm.pointer_of(a), many(p), wide", "walk(llvm.pointer_of(a), many(p) / 2, wide"); err == nil && bad == well {
 		t.Error("planted, a count read by half, and the list is the same")

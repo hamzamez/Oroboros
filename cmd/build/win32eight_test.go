@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE EIGHTH STAGE (wineight-2026-12-26): what a call answers where it failed, and a line of any letters.
@@ -56,7 +58,7 @@ func changedTargets(t *testing.T, header, from, to string) string {
 // TestAListSaysHowItEnded holds what Windows lists to `(bad, r)`: Windows' error where it could not tell them, and 0 where it came to the end, of a list of nothing too. Until 2026-12-26 each answered r alone, and a list that failed
 // was a short one. Go asked each of these calls by itself for its error (wineight §3).
 func TestAListSaysHowItEnded(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
@@ -78,6 +80,9 @@ func TestAListSaysHowItEnded(t *testing.T) {
 	at := filepath.Join("..", "..", "targets")
 	if got := ranWith(t, at, all); got != want {
 		t.Errorf("got %q, and not %q", got, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// PLANTED, the bug that shipped, in two families: a failure told as the end
 	for _, c := range []struct{ header, from, to, asked, want string }{

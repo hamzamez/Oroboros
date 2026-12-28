@@ -50,13 +50,11 @@ func TestAChainIsItsPoints(t *testing.T) {
 		}
 		return texts
 	}
-	for _, path := range []string{"../examples/io/roundtrip.oro", cat} {
+	// Catalan's in every run; roundtrip, the larger, where the faults are due
+	for _, path := range []string{cat, "../examples/io/roundtrip.oro"} {
 		memo := owned(path)
 		if len(memo) == 0 {
 			t.Fatalf("%s: no function reached ownership: the test sees nothing", path)
-		}
-		if !planted.Due(t) {
-			continue
 		}
 		PlantChainUnmemoized = true
 		each := owned(path)
@@ -77,6 +75,9 @@ func TestAChainIsItsPoints(t *testing.T) {
 		}
 		if !own {
 			t.Errorf("%s: the program's own functions compared by neither side: %v", path, both)
+		}
+		if !planted.Due(t) {
+			return
 		}
 	}
 }

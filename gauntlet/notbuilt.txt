@@ -60,11 +60,6 @@ refused: "\">\" begins no expression"
 fn inc(x ∈ 0..9) (Int) { x + 1 }
 export fn f(n ∈ 0..9) (Int) { n |> inc }
 
-## quantifier-of-two go
-A quantifier with several binders (ADR 0145).
-refused: "a quantifier ranges over a set"
-export fn f(t ∈ Array(0..9)) (Int) where ∀ i, j ∈ 0..len(t) - 1 : t[i] <= t[j] { 1 }
-
 ## variant-at-an-entry-point go
 A variant as an entry point's parameter (ADR 0165).
 refused: "as a parameter it is not built"

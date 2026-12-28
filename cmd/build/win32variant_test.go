@@ -174,7 +174,7 @@ export fn main() {
 
 // AN ARRAY IS WHERE ITS INDICES SAY, by its elements and by its memory; it does not change while it is locked; and one put in a VARIANT ends with it, what was pinned of it kept.
 func TestASafeArrayIsWhereItsIndicesSay(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if testing.Short() {
 		t.Skip("a program is built and run; -short skips it")
 	}
@@ -268,7 +268,7 @@ func TestAVariantAndAnArrayAreGivenBack(t *testing.T) {
 
 // EACH IS USED IN ITS STATE: a VARIANT is ended once, by what its kind says, and an array not while it is locked. Each body is a program's own, the first of a kind the right one, and what is wrong with each other is said.
 func TestAVariantAndAnArrayAreUsedInTheirStates(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	const clear, end = "ignore(oleauto.VariantClear(v))", "ignore(oleauto.SafeArrayDestroy(a))"
 	array := func(vt, body string) string {
 		return "case oleauto.SafeArrayCreateVector(" + vt + ", 0, 2) { 'none -> (); 'some(a) -> { " + body + " } }"

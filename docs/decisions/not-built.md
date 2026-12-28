@@ -78,7 +78,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0049](0049-types-are-sets-and-the-logic-never-prints.md) | the algebra of sorts, past types as static values' step 1 (ADR 0063) | **trigger**: "when a program states a set it cannot write" (CLAUDE.md) |
-| [0145](0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md) | a quantifier with several binders, `∀ i, j ∈ S` (stages 1 to 6 built, ADR 0230, 0231, 0232) | **trigger**: a program that reads better for it |
+| [0145](0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md) | ~~a quantifier with several binders, `∀ i, j ∈ S`~~ **built** ([laws](../../gauntlet/results/laws-2026-12-28.md)) | |
 
 ### Data, storage and the memory model
 
@@ -208,7 +208,7 @@ code or a result before it was kept.
 | outparams-research.md | the JVM's out-cell as a holder the escape analysis replaces | **trigger**: a JDK or Android API that needs it |
 | integers-boundary-research.md §8 | an export's parameter above the word accepting the host's word | **hamza** |
 | design-direction.md §1 | `i32`/`u8` as sugar for ranges, and wrapping operations as a type ℤ/2ⁿ | deliberately **not next** (ADR 0082: wrapping is the residue map) |
-| inventory.md, j.md | §1.4's reservation of J's words; a quantifier with several binders; `print_J`, the lossless printer; static argument inference (ADR 0066 item 2) | **trigger** |
+| inventory.md, j.md | §1.4's reservation of J's words; `print_J`, the lossless printer; static argument inference (ADR 0066 item 2) | **trigger** |
 
 ## 6. Stale lines corrected, 2026-11-24
 
@@ -355,8 +355,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   reduction's step limit (lib/os's `open`, eliminated at its introduction instead); the book's
   finding 107, a wrong argument refused first by the facts;
 - logic3: a C string from Win32 into a `String`, the code page's
-  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); ~~reads over writes under a ∀ (an invariant over a buffer written in the loop)~~ (ADR 0177); a
-  quantifier with several binders; a read and a literal table printed as J writes them (finding 104);
+  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); ~~reads over writes under a ∀ (an invariant over a buffer written in the loop)~~ (ADR 0177); a read and a literal table printed as J writes them (finding 104);
 - callbacks (ADR 0133): a slot's facts between two reads; the words audit's full pass ([words-audit.md](../words-audit.md): `inout`, `jump`,
   `underlying`, `cdecl` for hamza);
 - ccall: a local buffer lent to a host in a scope that ends in further host statements is refused

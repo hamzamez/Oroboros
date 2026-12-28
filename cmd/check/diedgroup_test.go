@@ -3,6 +3,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A GROUP THE SYSTEM GAVE NO MEMORY RUNS AGAIN, and one with a test that failed does not, whatever else it says.
@@ -39,6 +41,9 @@ func TestAGroupOutOfTimeGoesOn(t *testing.T) {
 	}
 	if outOfTime(passed + "panic: runtime error: index out of range [3] with length 3\n") {
 		t.Error("a crash is taken for the end of a group's time")
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantOutOfTimeIsFailed = true
 	defer func() { PlantOutOfTimeIsFailed = false }()

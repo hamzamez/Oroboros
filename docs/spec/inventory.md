@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 184 |
+| `specified` — a spec states it | 187 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -213,6 +213,7 @@ and `emit/constend.go`, which load them. The whole grammar is
 | `host` | specified — the only clause carrying host text, J's `{ host expr "t" }`; also `repr big host`, `repr map host` | [target-files.md](target-files.md) |
 | `repr` | specified | [target-files.md](target-files.md), [theories.md](theories.md) |
 | `c`, `pack` | specified — `repr NAME c(l, …) [pack(p)]`, the record set NAME's representation at a C boundary, its labels in the C definition's order: `l[N]` N bytes of the struct itself, `&l` a nested struct by its address (ADR 0128, 0136); of a callback's claim, its C signature and convention | [llvm.md](llvm.md) §6b, §6c |
+| `∪`, `∩`, `∖` | specified — membership on every kind of set: x ∈ S ∪ T is x ∈ S or x ∈ T, `∩` and, `∖` and not (ADR 0308 item 3); in a computation refused, a set having no representation | [state.md](state.md) |
 | `axiom` | specified — a formula true of every element of a set, `axiom ∀ a ∈ Array(A) : len(a) <= N`; of two sets, `axiom T ⊆ I`, checked as a view | [theories.md](theories.md) |
 | `underlying` | specified — a host fact the hand-declaration checker reads; the compiler ignores it | [target-files.md §2a](target-files.md) |
 | `backend` | specified | [target-files.md](target-files.md) |

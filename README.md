@@ -124,8 +124,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **29,747 of 29,749** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **7,034 of 7,268** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **30,022 of 30,024** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **9,936 of 10,174** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 127 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -157,14 +157,15 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-27.* [docs/assessment-2026-12-27.md](docs/assessment-2026-12-27.md) scored the last round and set this plan. Each
+*Updated 2026-12-28.* [docs/assessment-2026-12-28.md](docs/assessment-2026-12-28.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
 a variable has already, and the order of reads and writes, where a copy is needed and when memory is given back are being read off the names, one old
 rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 
-1. **What closes a thing of Windows'**: a program that never closes a file is refused ([handles](gauntlet/results/handles-2026-12-27.md)), and so is one that never ends a heap, an event log or the like, each by the function that ends it ([kinds](gauntlet/results/hkinds-2026-12-27.md)). Built.
+1. **The check asks less**: it takes an hour or more, and much of that is asked twice or cannot have changed ([how it works](docs/architecture/check.md)). A run that is stopped goes on where it was, and six tests
+   that spent 1,772 seconds now spend 291 ([testroom](gauntlet/results/testroom-2026-12-28.md)).
 2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
    Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program
@@ -176,7 +177,7 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,029 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 
-The round that ended found and mended 47 wrong answers, 26 of them in programs main compiled ([wrong-answers](docs/wrong-answers.md)).
+The round that ended found and mended one wrong answer ([wrong-answers](docs/wrong-answers.md)), and on Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
 
 ## Try it
 

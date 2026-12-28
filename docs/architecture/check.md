@@ -133,8 +133,9 @@ The run of 2026-12-27 took 2 hours 25 minutes. (Continued that night, with room 
 - **It runs far more than the change can have affected.** This batch gave 396 differences in 2,824 compiles. The programs behind the other results
   were built, run and proven again, and nothing about them had changed.
 
-What will be done, in this order (hamza, 2026-12-27: "I agree to the proposals in check.md, implement them"). Only a part of the first exists on `main` (an ordinary
-run already keeps the result of a host build or of `clang` where its input is the same):
+What will be done, in this order (hamza, 2026-12-27: "I agree to the proposals in check.md, implement them"). Built so far: a part of the first (an ordinary
+run keeps the result of a host build or of `clang` where its input is the same), the second ([stopped](../../gauntlet/results/stopped-2026-12-28.md)), and of the fourth what each group asks for
+and how far a test may fill its memory ([testmemory](../../gauntlet/results/testmemory-2026-12-28.md), [testroom](../../gauntlet/results/testroom-2026-12-28.md)):
 
 1. **Ask what the compiler produces, and not whether the compiler changed.** Where a program's code is the same as before, do not run the program.
    Where a proof's question is the same and the prover did not change, do not prove it again. This removes work.

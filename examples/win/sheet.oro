@@ -24,8 +24,6 @@ MOST = 1000000
 
 fn say(s) { ignore(print.print_str(s)) }
 fn cell(c, r) { record { first : c, second : r } }
-// that v is what its kind says is what each of these functions asks: said of a loop's state by itself, it is what the loop keeps
-fn whole(v ∈ variant.VARIANT_owned) () where v.vt == variant.kind(v.held, v.hi) { () }
 fn done(v ∈ variant.VARIANT_owned) () where v.vt == variant.kind(v.held, v.hi) { ignore(oleauto.VariantClear(v)) }
 
 // s as a number, a date or a truth, or as the text it is
@@ -58,7 +56,6 @@ fn total(sheet ∈ safearray.SAFEARRAY, c ∈ winnt.LONG, rows ∈ winnt.LONG) (
     loop r = 0, sum = at(sheet, c, rows) {
         r >= rows -> sum
         else -> {
-            whole(sum)
             v = at(sheet, c, r)
             if v.vt == variant.DECIMAL { (more, _) = oleauto.VarAdd(sum, v); done(sum); done(v); again(r + 1, more) } else { done(v); again(r + 1, sum) }
         }
@@ -69,7 +66,6 @@ fn greatest(sheet ∈ safearray.SAFEARRAY, c ∈ winnt.LONG, rows ∈ winnt.LONG
     loop r = 0, most = at(sheet, c, 0) {
         r >= rows -> most
         else -> {
-            whole(most)
             v = at(sheet, c, r)
             if v.vt == most.vt && oleauto.VarCmp(v, most, place, 0) == oleauto.VARCMP_GT { done(most); again(r + 1, v) } else { done(v); again(r + 1, most) }
         }

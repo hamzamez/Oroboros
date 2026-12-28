@@ -397,6 +397,15 @@ func (x *Expr) placed(at func(int) int) *Expr {
 	return &y
 }
 
+// argsOf visits the arguments a formula speaks of.
+func (p *Prop) argsOf(f func(i int)) {
+	p.exprs(func(e *Expr) {
+		if e.K == EArg {
+			f(e.I)
+		}
+	})
+}
+
 // exprs visits a formula's terms.
 func (p *Prop) exprs(f func(*Expr)) {
 	var ex func(x *Expr)

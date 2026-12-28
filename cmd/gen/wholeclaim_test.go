@@ -64,3 +64,21 @@ export fn f(k ∈ 0..9) (Int) {
 	logicPlanted(t, &ir.PlantClaimNotWhole, "by its terms alone it is not found", lock(kept, free, "false"), "step requires")
 	logicPlanted(t, &ir.PlantVariableByName, "with the state's part known by one name, the next state is half the last", flag("true"), "")
 }
+
+// A CALL OF TWO VALUES SAYS THE LOOP'S INVARIANT TOO, by the sentence that speaks of the loop's (ir/invariant.go, claimed; winvar-2026-12-28): the other is made anew at each turn, or is no number.
+func TestACallOfTwoValuesSaysTheLoopsInvariant(t *testing.T) {
+	planted.Beside(t)
+	loop := func(leaves, first string) string {
+		return "set Part = record { a ∈ 0..9, b ∈ 0..9 }\n" +
+			"fn add(s ∈ Part, x ∈ Part) (t ∈ Part) where (s.a == 0 || s.b == 0) && (x.a == 0 || x.b == 0) ensure t.a == 0 || t.b == 0 {\n" +
+			"    if s.a == 0 { record { a : (s.b + x.b) mod 10, b : 0 } } else { record { a : 0, b : (s.a + x.a) mod 10 } }\n}\n" +
+			"export fn f(k ∈ 0..9, u ∈ 0..9) (Int) {\n    loop i = 0, s = record { a : " + first + ", b : 1 } {\n        i >= k -> s.b\n" +
+			"        else -> { x = if (u + i) mod 2 == 0 { record { a : 0, b : (u + i) mod 10 } } else { record { a : (u + i) mod 10, b : 0 } }; t = add(s, x); again(i + 1, " + leaves + ") }\n    }\n}\n"
+	}
+	logicAsk(t, []logicCase{
+		{"what is asked of the loop's, kept", loop("t", "0"), ""},
+		{"not true at first", loop("t", "1"), "add"},
+		{"not kept", loop("t with { a : 1, b : 1 }", "0"), "add requires"},
+	})
+	logicPlanted(t, &ir.PlantClaimOfTwoUntried, "with a claim of two values tried by no part", loop("t", "0"), "add requires")
+}

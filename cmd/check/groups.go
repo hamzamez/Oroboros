@@ -892,11 +892,12 @@ func (c *checker) testEnv(g group, faultsOf string, everyFault bool, changed str
 	// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
 	// test's CPU, and with every processor taken that is the step's time
 	// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
-	limit := "GOMEMLIMIT=1200MiB"
+	room := "1200"
 	if g.wide > 0 {
-		limit = "GOMEMLIMIT=2000MiB"
+		room = "2000"
 	}
-	env := append(os.Environ(), "GOGC=400", limit)
+	// the test program says the bound again as more lives in it (planted/room.go); what it starts, and one of the few that read no planted fault, keep it
+	env := append(os.Environ(), "GOGC=400", "GOMEMLIMIT="+room+"MiB", planted.RoomEnv+"="+room)
 	// EACH RANDOM SEARCH DRAWS A QUARTER, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
 	if !c.night {
 		env = append(env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)

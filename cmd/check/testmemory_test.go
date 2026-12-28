@@ -64,7 +64,7 @@ func TestATestsMemoryIsMeasured(t *testing.T) {
 	}
 }
 
-// A GROUP CLAIMS WHAT ITS TESTS HELD, the most of them and the margin; its package's claim where one was not measured, and never more than that.
+// A GROUP CLAIMS WHAT ITS TESTS HELD, the most of them and the margin; its package's claim where one was not measured, and more than that where they held more.
 func TestAGroupClaimsWhatItsTestsHeld(t *testing.T) {
 	const pkg = "github.com/hamzamez/oroboros/cmd/build"
 	held := map[testKey]float64{{pkg, "A"}: 200, {pkg, "B"}: 400, {pkg, "C"}: 9000, {pkg, "D"}: 10}
@@ -73,7 +73,7 @@ func TestAGroupClaimsWhatItsTestsHeld(t *testing.T) {
 	ask := func() [5]uint64 {
 		return [5]uint64{claims("A", "B"), claims("A", "new"), claims("C", "B"), claims("D"), group{pkgs: []string{pkg}}.claimOf(held) >> 20}
 	}
-	if got, want := ask(), ([5]uint64{540, whole, whole, 256, groupClaim("") >> 20}); got != want {
+	if got, want := ask(), ([5]uint64{540, whole, 12150, 256, groupClaim("") >> 20}); got != want {
 		t.Errorf("the claims are %v MB, want %v", got, want)
 	}
 	if !planted.Due(t) {

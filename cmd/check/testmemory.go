@@ -13,7 +13,7 @@ import (
 // A GROUP CLAIMS WHAT ITS TESTS WERE MEASURED TO HOLD (testmemory-2026-12-28). A claim is a measurement (memory.go), and it was one of a package: every group of cmd/build claimed the 1.6 GB of its
 // heaviest process, where most of its tests hold a third of that, so seven ran where sixteen processors were. Each group's processes are a job of their own within the check's, looked at while they
 // run, and what they hold is said of the tests running then. The next run's claim is the most of its tests, and a margin; a test nobody measured claims its package's. What is wrong of a measurement the
-// yielder mends: the group begun last is stopped, and runs again on twice the claim.
+// yielder mends: the group begun last is stopped, and runs again on twice the claim. A claim may be more than its package's: one that said less than it held was let in where there was no room (testroom-2026-12-28).
 
 // memoryMargin is what a claim adds to the measurement: a sample misses the peak between two looks, and what a process keeps depends on the tests before.
 const memoryMargin = 1.35
@@ -37,7 +37,7 @@ func (g group) claimOf(held map[testKey]float64) uint64 {
 		}
 		most = max(most, mb)
 	}
-	return min(whole, max(leastClaim, uint64(most*memoryMargin*(1<<20))))
+	return max(leastClaim, uint64(most*memoryMargin*(1<<20)))
 }
 
 // running reads a group's events as they are written, and knows which of its tests run.

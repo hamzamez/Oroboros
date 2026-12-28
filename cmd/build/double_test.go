@@ -46,10 +46,14 @@ func TestATableOfWordsIsStaticData(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	// a definition's own table: a constant's is the program's, made once and apart from the code that reads it (constgraph-2026-12-28), and no fault of that code is in it
+	const local = "fn at(i ∈ 0..9) (0..2^64-1) { if i > 3 { 2^64 - 1 - i } else { 2^63 + i } }\nexport fn f(k ∈ 0..9) (0..2^64-1) { ts = array { at(i) : i ∈ 0..9 }; ts[k] }\n"
+	if data := "i64 -9223372036854775808, i64 -9223372036854775807,"; !strings.Contains(emittedFor(t, local, "windows", ""), data) || strings.Contains(emittedFor(t, local, "windows", "eval.PlantEntryIsCode"), data) {
+		t.Error("PlantEntryIsCode: windows holds the table all the same, or holds none without it")
+	}
 	for _, c := range []struct{ target, data, plant string }{
 		{"go", "= []uint64{9223372036854775808,", "eval.PlantStaticWordNarrowest"},
 		{"go", "= []uint64{9223372036854775808,", "eval.PlantCalledChoiceUnseen"},
-		{"windows", "i64 -9223372036854775808, i64 -9223372036854775807,", "eval.PlantEntryIsCode"},
 	} {
 		if g := emittedFor(t, src, c.target, c.plant); strings.Contains(g, c.data) {
 			t.Errorf("%s: %s holds the table all the same", c.plant, c.target)

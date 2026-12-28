@@ -2,6 +2,7 @@ package gen
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"math/big"
@@ -745,6 +746,9 @@ const long = v => w.push(typeof v !== 'bigint' ? 'not_a_bigint:' + v : '' + v);
 
 var (
 	flagged  = regexp.MustCompile(`^(\s*)(%[\w.]+) = (add|sub|mul|shl)( nuw)?( nsw)? (i\d+) ([^ ,]+), ([^ ,]+)(.*)$`)
+	named    = regexp.MustCompile(`%[\w.]+`)
+	defines  = regexp.MustCompile(`^\s*(%[\w.]+) = (\w+)`)
+	choice   = regexp.MustCompile(`^\s*(%[\w.]+) = select i1 ([^ ,]+), \S+ ([^ ,]+), \S+ ([^ ,]+)$`)
 	samesign = regexp.MustCompile(`^(\s*)(%[\w.]+) = icmp samesign (\w+) (i\d+) ([^ ,]+), ([^ ,]+)(.*)$`)
 	shifted  = regexp.MustCompile(`^(\s*)(%[\w.]+) = (lshr|ashr) (i\d+) ([^ ,]+), ([^ ,]+)(.*)$`)
 )
@@ -755,22 +759,36 @@ var (
 	ranged  = regexp.MustCompile(`(i\d+) range\(i\d+ (-?\d+), (-?\d+)\) (%[\w.]+)`)
 )
 
+// pure are the instructions that make of none none, and are not told of it.
+var pure = map[string]bool{"add": true, "sub": true, "mul": true, "shl": true, "lshr": true, "ashr": true, "and": true, "or": true, "xor": true, "icmp": true,
+	"zext": true, "sext": true, "trunc": true, "bitcast": true, "getelementptr": true, "insertvalue": true, "extractvalue": true}
+
 // askFlags is the text of a module with each premise of an instruction made a question: `nuw` and `nsw` of a sum, a difference, a product and a shift, a shift's count below its width, and samesign. The instruction is left with no
 // flag, and where a premise is false the driver is told the line.
 func askFlags(ll string) (string, int) {
 	var out strings.Builder
 	asked, decl, params := 0, map[string]bool{}, ""
+	poison := map[string]string{} // the values that may be none, each with the bit that says so
 	for i, line := range strings.Split(ll, "\n") {
 		n := 0
-		ask := func(cond string) { fmt.Fprintf(&out, "  call void @corner_flag(i1 %s, i32 %d)\n", cond, i+1); asked++ }
+		tell := func(cond string) { fmt.Fprintf(&out, "  call void @corner_flag(i1 %s, i32 %d)\n", cond, i+1) }
 		tmp := func(f string, as ...any) string {
 			n++
 			v := fmt.Sprintf("%%corner.%d.%d", i, n)
 			fmt.Fprintf(&out, "  %s = %s\n", v, fmt.Sprintf(f, as...))
 			return v
 		}
+		// ask is that v is none where cond holds, told where v is read and not here
+		ask := func(v, cond string) {
+			asked++
+			if was := poison[v]; was != "" {
+				cond = tmp("or i1 %s, %s", was, cond)
+			}
+			poison[v] = cond
+		}
 		if strings.HasPrefix(line, "define ") {
 			params = line
+			clear(poison)
 			out.WriteString(line + "\n")
 			continue
 		}
@@ -780,24 +798,50 @@ func askFlags(ll string) (string, int) {
 				continue
 			}
 			for _, m := range nonnull.FindAllStringSubmatch(params, -1) {
-				ask(tmp("icmp eq ptr %s, null", m[1]))
+				tell(tmp("icmp eq ptr %s, null", m[1]))
+				asked++
 			}
 			for _, m := range ranged.FindAllStringSubmatch(params, -1) { // lo ≤ v < hi on the circle of the width
 				ty, v := m[1], m[4]
-				ask(tmp("icmp uge %s %s, %s", ty, tmp("sub %s %s, %s", ty, v, m[2]), tmp("sub %s %s, %s", ty, m[3], m[2])))
+				asked++
+				tell(tmp("icmp uge %s %s, %s", ty, tmp("sub %s %s, %s", ty, v, m[2]), tmp("sub %s %s, %s", ty, m[3], m[2])))
 			}
 			params = ""
+		}
+		// WHAT IS MADE OF NONE IS NONE, and a choice is none where what it chooses is (LangRef, poison values): an arm that is computed and not taken says nothing. Whatever else reads
+		// one is told: a store, an answer, a branch, a call, a division
+		if m := choice.FindStringSubmatch(line); m != nil {
+			or := func(v string) string { return cmp.Or(poison[v], "false") }
+			if poison[m[2]]+poison[m[3]]+poison[m[4]] != "" {
+				poison[m[1]] = tmp("or i1 %s, %s", or(m[2]), tmp("select i1 %s, i1 %s, i1 %s", m[2], or(m[3]), or(m[4])))
+			}
+		} else {
+			d := defines.FindStringSubmatch(line)
+			makes := d != nil && pure[d[2]]
+			for _, v := range named.FindAllString(line, -1) {
+				switch {
+				case poison[v] == "" || d != nil && v == d[1]:
+				case makes:
+					if poison[d[1]] == "" {
+						poison[d[1]] = poison[v]
+					} else {
+						poison[d[1]] = tmp("or i1 %s, %s", poison[d[1]], poison[v])
+					}
+				default:
+					tell(poison[v])
+				}
+			}
 		}
 		if m := flagged.FindStringSubmatch(line); m != nil {
 			op, nuw, nsw, ty, a, b := m[3], m[4] != "", m[5] != "", m[6], m[7], m[8]
 			fmt.Fprintf(&out, "%s%s = %s %s %s, %s%s\n", m[1], m[2], op, ty, a, b, m[9])
 			if op == "shl" {
-				ask(tmp("icmp uge %s %s, %s", ty, b, ty[1:]))
+				ask(m[2], tmp("icmp uge %s %s, %s", ty, b, ty[1:]))
 				if nuw {
-					ask(tmp("icmp ne %s %s, %s", ty, tmp("lshr %s %s, %s", ty, m[2], b), a))
+					ask(m[2], tmp("icmp ne %s %s, %s", ty, tmp("lshr %s %s, %s", ty, m[2], b), a))
 				}
 				if nsw {
-					ask(tmp("icmp ne %s %s, %s", ty, tmp("ashr %s %s, %s", ty, m[2], b), a))
+					ask(m[2], tmp("icmp ne %s %s, %s", ty, tmp("ashr %s %s, %s", ty, m[2], b), a))
 				}
 				continue
 			}
@@ -808,19 +852,19 @@ func askFlags(ll string) (string, int) {
 				if k.on {
 					f := fmt.Sprintf("@llvm.%s%s.with.overflow.%s", k.sign, op, ty)
 					decl[fmt.Sprintf("declare {%s, i1} %s(%s, %s)", ty, f, ty, ty)] = true
-					ask(tmp("extractvalue {%s, i1} %s, 1", ty, tmp("call {%s, i1} %s(%s %s, %s %s)", ty, f, ty, a, ty, b)))
+					ask(m[2], tmp("extractvalue {%s, i1} %s, 1", ty, tmp("call {%s, i1} %s(%s %s, %s %s)", ty, f, ty, a, ty, b)))
 				}
 			}
 			continue
 		}
 		if m := samesign.FindStringSubmatch(line); m != nil {
 			fmt.Fprintf(&out, "%s%s = icmp %s %s %s, %s%s\n", m[1], m[2], m[3], m[4], m[5], m[6], m[7])
-			ask(tmp("icmp slt %s %s, 0", m[4], tmp("xor %s %s, %s", m[4], m[5], m[6])))
+			ask(m[2], tmp("icmp slt %s %s, 0", m[4], tmp("xor %s %s, %s", m[4], m[5], m[6])))
 			continue
 		}
 		out.WriteString(line + "\n")
 		if m := shifted.FindStringSubmatch(line); m != nil {
-			ask(tmp("icmp uge %s %s, %s", m[4], m[6], m[4][1:]))
+			ask(m[2], tmp("icmp uge %s %s, %s", m[4], m[6], m[4][1:]))
 		}
 	}
 	for d := range decl {

@@ -1133,6 +1133,9 @@ func (x *prover) ofConstants(t V) bool {
 // PlantConstantsHaveAPlace takes a table of constants made in a rule's body for one that may differ at each index, as before (TestAFoldOfATableWrittenOut).
 var PlantConstantsHaveAPlace bool
 
+// PlantConstantsKnownWhereMade knows what a table of constants holds where the one that stands for it is made, and nowhere else (TestAConstantIsKnownEverywhere).
+var PlantConstantsKnownWhereMade bool
+
 // instance is a term of a region of one index, at another: its own index and the reads at it; false where it is of more.
 func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presburger.Lin, bool) {
 	out := presburger.ConstBig(presburger.KOf(l))

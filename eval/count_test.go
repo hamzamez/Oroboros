@@ -38,8 +38,9 @@ func TestAProofIsCountedOnceADefinition(t *testing.T) {
 	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
 	defer func() { ir.ClosedLoopsRun = true }()
 	per := counts(t, "windows", "testdata/blocks.oro")
-	if per != [4]int{8, 8, 3, 3} {
-		t.Errorf("blocks.oro counts %v, want 8 of 8 operations and 3 of 3 loops", per)
+	// its own three loops, and four of the numeral it prints: how long it is, and its digits, each written for two sizes of number (render-2026-12-28)
+	if per != [4]int{8, 8, 7, 7} {
+		t.Errorf("blocks.oro counts %v, want 8 of 8 operations and 7 of 7 loops", per)
 	}
 	ir.PlantCountedPerInstance = true
 	defer func() { ir.PlantCountedPerInstance = false }()

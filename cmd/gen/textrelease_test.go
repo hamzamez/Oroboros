@@ -22,10 +22,10 @@ func TestATextMadeIsReleased(t *testing.T) {
 		what, src string
 		want      int // releases: one at least for each text and buffer made on a way
 	}{
-		{"a numeral, its buffer and its text", "export fn f(i ∈ 0..1000) (Int) { len(utf8_encode(decimal(i))) }\n", 2},
-		{"a numeral and what it is joined to", "export fn f(i ∈ 0..1000) (Int) { len(utf8_encode(decimal(i) ++ \"x\")) }\n", 3},
+		{"a numeral, one table that is its text", "export fn f(i ∈ 0..1000) (Int) { len(utf8_encode(decimal(i))) }\n", 1},
+		{"a numeral and what it is joined to", "export fn f(i ∈ 0..1000) (Int) { len(utf8_encode(decimal(i) ++ \"x\")) }\n", 2},
 		{"a scalar's text", "export fn f(i ∈ 0..1000) (Int) { len(utf8_encode(string_of(i))) }\n", 1},
-		{"an unsigned word's numeral", "export fn f(i ∈ 0..2^64-1) (Int) { len(utf8_encode(decimal(i))) }\n", 2},
+		{"an unsigned word's numeral", "export fn f(i ∈ 0..2^64-1) (Int) { len(utf8_encode(decimal(i))) }\n", 1},
 	} {
 		makes, owned := frees(c.src)
 		if owned < c.want {

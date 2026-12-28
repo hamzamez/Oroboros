@@ -70,9 +70,9 @@ var setPlaces = []struct{ name, result, body, takes string }{
 	{"arm", "", "if n > 1 { 1 } else { □ }", "int"},
 	{"arm of text", "", `if (if n > 1 { "a" } else { □ }) == "b" { 1 } else { 2 }`, "text"},
 	{"arm unread", "", "x = if n > 1 { 1 } else { □ }; 0", "int|num"},
-	{"map key", "", "m = map { 1 : 2, □ : 3 }; len(m)", "int"},
+	{"map key", "", "m = map { 1000 : 2, □ : 3 }; len(m)", "int"}, // no □ is 1000: a key said twice is refused for that
 	{"map value", "", "m = map { 1 : 2, 2 : □ }; len(m)", "int|num"},
-	{"map key text", "", `m = map { "a" : 2, □ : 3 }; len(m)`, "text"},
+	{"insert key text", "", `var m := map(8); m["a"] := 2; m[□] := 3; len(m)`, "text"},
 	{"insert key", "", "var m := map(8); m[1] := 1; m[□] := 2; len(m)", "int"},
 	{"insert value", "", "var m := map(8); m[1] := 1; m[2] := □; len(m)", "int|num"},
 	{"map read", "", "m = map { 1 : 2, 2 : 3 }; case m[□] { 'some(x) -> x; 'none -> 0 }", "int"},

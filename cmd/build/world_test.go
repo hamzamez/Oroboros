@@ -32,9 +32,9 @@ export fn main() {
             again(d + 1, s, if ok { bad } else { bad + 1 })
         }
     }
-    // the numbers that are a day, of the first of the years: each is made to be one and no other is
-    n = loop y = 1601, n = 0 invariant 1601 <= y && 0 <= n {
-        y > 2001 -> n
+    // the numbers that are a day, of the year before the first and the 400 from it on: each is made to be one and no other is
+    n = loop y = 0, n = 0 invariant 0 <= y && 0 <= n {
+        y > 400 -> n
         else -> {
             k = loop i = 0, k = 0 invariant 0 <= i && 0 <= k && k <= i { i >= 14 * 33 -> k; else -> again(i + 1, if calendar.real(y, i / 33, i % 33) { k + 1 } else { k }) }
             again(y + 1, n + k)
@@ -45,10 +45,10 @@ export fn main() {
 }
 `
 
-// EVERY DAY FROM 1601 TO 9999 is the date that Go says it is, and the way back is the way back: 3,067,671 days, so of the date nothing is left to chance. Of the times of a day, one each day.
+// EVERY DAY OF THE YEARS 1 TO 9999 is the date that Go says it is, and the way back is the way back: 3,652,059 days, so of the date nothing is left to chance. Of the times of a day, one each day.
 func TestTheCalendarIsGos(t *testing.T) {
 	planted.Beside(t)
-	const first, last = -134774, 2932896
+	const first, last = -719162, 2932896
 	sum := int64(0)
 	for d := int64(first); d <= last; d++ {
 		m := time.UnixMilli(d*86400000 + (d-first)*7919%86400000).UTC()
@@ -56,8 +56,8 @@ func TestTheCalendarIsGos(t *testing.T) {
 			sum = (sum*31 + int64(v)) % 1000000007
 		}
 	}
-	// 401 years from 1601, of which 97 are leap ones
-	want := fmt.Sprintf("%d 0 %d\n2000-02-29 00:00:00 1601-01-01 00:00:00 9999-12-31 23:59:59\n", sum, 401*365+97)
+	// 400 years, of which 97 are leap ones
+	want := fmt.Sprintf("%d 0 %d\n2000-02-29 00:00:00 0001-01-01 00:00:00 9999-12-31 23:59:59\n", sum, 400*365+97)
 	src := strings.ReplaceAll(strings.ReplaceAll(calendarLaw, "BEGIN", fmt.Sprint(first)), "END", fmt.Sprint(last+1))
 	for _, target := range codecTargets() {
 		p, err := nextProgram(t, "../../lib", src, target)

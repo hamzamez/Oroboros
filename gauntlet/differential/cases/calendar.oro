@@ -1,11 +1,11 @@
 // A MOMENT IS ITS DATE AND ITS TIME OF DAY, AND BACK (next/calendar): the days beside the ends of leap years, of a century that is one and of one that is not, of the years there are, and a moment
 // before 1970, whose thousandths count up from the second's beginning all the same.
-// inputs: 0 1 2 3 4 5 6 7
-// expect: 19700101 20000229 21000301 16010101 99991231 19691231 20240229 20241231
+// inputs: 0 1 2 3 4 5 6 7 8 9
+// expect: 19700101 20000229 21000301 16010101 99991231 19691231 20240229 20241231 10101 4760904
 // opaque
 use next/calendar
-fn run(k ∈ 0..7) (Int) {
-    t = case k { 0 -> 0; 1 -> 951868799999; 2 -> 4107542400000; 3 -> -11644473600000; 4 -> 253402300799999; 5 -> -1; 6 -> 1709164800000; _ -> 1735603200000 }
+fn run(k ∈ 0..9) (Int) {
+    t = case k { 0 -> 0; 1 -> 951868799999; 2 -> 4107542400000; 3 -> -11644473600000; 4 -> 253402300799999; 5 -> -1; 6 -> 1709164800000; 7 -> 1735603200000; 8 -> -62135596800000; _ -> -47124720000000 }
     m = calendar.of(t)
     if calendar.moment(m) != t || !calendar.real(m.year, m.month, m.day) || calendar.real(m.year, m.month, m.day + 31) { 0 } else { m.year * 10000 + m.month * 100 + m.day }
 }

@@ -321,8 +321,9 @@ export fn main() {
         i >= 900 -> ()
         else -> {
             a = next(s); b = next(a); c = next(b); d = next(c)
-            day = decimal(1590 + a / 64 % 8420) ++ "-" ++ two(b / 64 % 14) ++ "-" ++ two(27 + c / 64 % 6)
-            t = if i % 3 == 0 { m = calendar.of((a * 2^31 + b) % 265046774400000 - 11644473600000); if i % 2 == 0 { calendar.text(m) } else { calendar.date(m) } } else if i % 3 == 1 { day } else { day ++ " " ++ two(b / 64 % 25) ++ ":" ++ two(c / 64 % 61) ++ ":" ++ two(d / 64 % 61) }
+            y = if b / 1024 % 16 == 0 { a / 64 % 3 } else { a / 64 % 10000 }
+            day = two(y / 100) ++ two(y) ++ "-" ++ two(b / 64 % 14) ++ "-" ++ two(27 + c / 64 % 6)
+            t = if i % 3 == 0 { m = calendar.of((a * 2^31 + b) % 315537897600000 - 62135596800000); if i % 2 == 0 { calendar.text(m) } else { calendar.date(m) } } else if i % 3 == 1 { day } else { day ++ " " ++ two(b / 64 % 25) ++ ":" ++ two(c / 64 % 61) ++ ":" ++ two(d / 64 % 61) }
             j = d / 1024 % 76
             w = utf8_encode(t)
             u = if j < len(w) && w[j] < 128 { ascii(array { if k == j { array { 45, 32, 58, 47, 65, 48 }[d / 64 % 6] } else { w[k] % 128 } : k ∈ 0..len(w) - 1 }, 0, len(w)) } else { t }
@@ -336,7 +337,7 @@ export fn main() {
 func TestADateIsReadAsGoReadsIt(t *testing.T) {
 	t.Parallel()
 	seed := relateSeed(t)
-	const asked = "%d-%02d-%02d"
+	const asked = "%04d-%02d-%02d"
 	var want strings.Builder
 	days, none := 0, 0
 	s := seed
@@ -345,11 +346,15 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 		b := lehmer(a)
 		c := lehmer(b)
 		d := lehmer(c)
-		day := fmt.Sprintf(asked, 1590+a/64%8420, b/64%14, 27+c/64%6)
+		y := a / 64 % 10000
+		if b/1024%16 == 0 { // the years beside the first
+			y = a / 64 % 3
+		}
+		day := fmt.Sprintf(asked, y, b/64%14, 27+c/64%6)
 		var u string
 		switch i % 3 {
 		case 0:
-			m := time.UnixMilli((a<<31+b)%265046774400000 - 11644473600000).UTC()
+			m := time.UnixMilli((a<<31+b)%315537897600000 - 62135596800000).UTC()
 			if u = m.Format(time.DateOnly); i%2 == 0 {
 				u = m.Format(time.DateTime)
 			}
@@ -368,7 +373,7 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 		}
 		said := "none"
 		// Go reads an hour of one figure, and more spaces than one, so that what it read is asked to be what is written
-		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 && m.Format(layout) == string(w) {
+		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1 && m.Format(layout) == string(w) {
 			days++
 			said = fmt.Sprintf("%s %d %d", m.Format(time.DateTime), (int(m.Weekday())+6)%7+1, m.UnixMilli())
 		} else {
@@ -385,7 +390,9 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 		[2]string{"b[4] != 45 || b[7] != 45", "b[4] != 45"},
 		[2]string{"i < 0 || i > 59", "i < 0 || i > 60"},
 		[2]string{"(number(b, 11, 13), number(b, 14, 16), number(b, 17, 19))", "(number(b, 11, 13), number(b, 14, 16), number(b, 18, 19))"},
-		[2]string{"if !real(y, m, d) ||", "if m < 1 || m > 12 || d < 1 || d > 31 || y < 1601 ||"})
+		[2]string{"if !real(y, m, d) ||", "if m < 1 || m > 12 || d < 1 || d > 31 || y < 1 ||"},
+		[2]string{"y > 9999 || m < 1", "y > 9999 || y == 1 || m < 1"},
+		[2]string{"{ two(m.year / 100) ++ two(m.year % 100) ++", "{ decimal(m.year) ++"})
 }
 
 // BYTES THAT ARE LETTERS, AS A TEXT, are Go's hex, base64 and base32 of them, of every length from none to forty.

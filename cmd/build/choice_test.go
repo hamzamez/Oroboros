@@ -1,0 +1,111 @@
+package build
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/cmd/gen"
+	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// how many letters t has, each counted by a sum that adds one or nothing
+const choiceOfData = `use io
+use time
+fn letters(t ∈ Array(0..127)) (r ∈ Nat) {
+    loop i = 0, n = 0 invariant 0 <= n && n <= i {
+        i >= len(t) -> n
+        else -> { c = t[i]; again(i + 1, if 97 <= c && c <= 122 || 65 <= c && c <= 90 { n + 1 } else { n }) }
+    }
+}
+export fn main() {
+    k = if time.unix() < 0 { 2 } else { 1 }
+    io.print_int(letters(array { (i * 7 + k) mod 128 : i ∈ 0..999 }))
+}
+`
+
+// how many letters t begins with
+const choiceOfControl = `use io
+use time
+fn begins(t ∈ Array(0..127)) (r ∈ Nat) {
+    loop i = 0 {
+        i >= len(t) -> i
+        else -> { c = t[i]; if 97 <= c && c <= 122 || 65 <= c && c <= 90 { again(i + 1) } else { i } }
+    }
+}
+export fn main() {
+    k = if time.unix() < 0 { 2 } else { 1 }
+    io.print_int(begins(array { 65 + (i + k) mod 40 : i ∈ 0..999 }))
+}
+`
+
+// an arm that divides by what the other says is 0, and one whose number is past the word where the other is taken
+const choiceOfWhatFails = `use io
+use time
+fn over(a ∈ 0..1000, b ∈ 0..1000) (r ∈ 0..1000) { if b > 0 { a / b } else { 7 } }
+fn twice(a ∈ 0..2^63-1) (r ∈ 0..2^63-1) { if a < 2^62 { a * 2 } else { 5 } }
+export fn main() {
+    z = if time.unix() < 0 { 1 } else { 0 }
+    io.print_line(decimal(over(900 + z, 30)) ++ " " ++ decimal(over(900, z)) ++ " " ++ decimal(twice(2^62 + z)) ++ " " ++ decimal(twice(2^62 - 1 - z)))
+}
+`
+
+// A CHOICE IS DATA OR CONTROL BY WHO READS IT (ir/llvm, chosen): a number chosen, and the truth value that chooses it, are computed; a truth value that only says where to go is made by going
+// there; and an arm that may fail is computed where it is taken.
+func TestAChoiceIsDataOrControl(t *testing.T) {
+	letters := 0
+	for i := 0; i < 1000; i++ {
+		if c := (i*7 + 1) % 128; 97 <= c && c <= 122 || 65 <= c && c <= 90 {
+			letters++
+		}
+	}
+	answersOn(t, choiceOfData, itoa(letters), "windows")
+	answersOn(t, choiceOfControl, "25", "windows")
+	answersOn(t, choiceOfWhatFails, "30 7 5 9223372036854775806", "windows", "windows32")
+	// the choices a program's own function computes
+	computed := func(src, f string) int {
+		in := filepath.Join(t.TempDir(), "p.oro")
+		os.WriteFile(in, []byte(src), 0o644)
+		if err := gen.Run(gen.Options{Targets: "../../targets", Path: "../../lib", Src: in, Target: "windows", Name: "x", Package: "x", Out: in + ".ll"}); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(in + ".ll")
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, part := range strings.Split(string(b), "\ndefine ")[1:] {
+			if head, _, _ := strings.Cut(part, "\n"); strings.Contains(head, "main") || strings.Contains(head, f) {
+				body, _, _ := strings.Cut(part, "\n}")
+				n += strings.Count(body, " = select i1")
+			}
+		}
+		return n
+	}
+	if n := computed(choiceOfData, "letters"); n < 4 {
+		t.Errorf("a count's choice and the three of its test are computed, and %d are", n)
+	}
+	control := computed(choiceOfControl, "begins")
+	if !planted.Due(t) {
+		return
+	}
+	for _, c := range []struct {
+		name   string
+		fault  *bool
+		src, f string
+		wrong  func(int) bool
+	}{
+		{"PlantChoiceBranches", &llvm.PlantChoiceBranches, choiceOfData, "letters", func(n int) bool { return n < 4 }},
+		{"PlantControlComputed", &llvm.PlantControlComputed, choiceOfControl, "begins", func(n int) bool { return n > control }},
+	} {
+		*c.fault = true
+		n := computed(c.src, c.f)
+		*c.fault = false
+		if !c.wrong(n) {
+			t.Errorf("%s went unnoticed: %d choices computed", c.name, n)
+		}
+	}
+	withFault(t, &llvm.PlantAnyArmComputed, choiceOfWhatFails, "30 7 5 9223372036854775806", "windows")
+}

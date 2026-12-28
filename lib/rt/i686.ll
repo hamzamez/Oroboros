@@ -150,8 +150,8 @@ define internal i64 @"rt/i686.udiv~2fe8eb49a4"(i64 %v0, i64 %v1) #0 {
 entry:
   %.s18 = alloca i64
   %.s38 = alloca i64
-  %.s67 = alloca i64
-  %.s78 = alloca i64
+  %.s65 = alloca i64
+  %.s74 = alloca i64
   %v3 = or i64 4294967296, 0
   %v4 = icmp ult i64 %v0, %v3
   br i1 %v4, label %.then3, label %.else4
@@ -221,32 +221,20 @@ entry:
   %v81 = mul nuw nsw i64 %v78, %v80
   %v83 = udiv i64 %v81, 2147483648
   %v85 = icmp samesign sgt i64 %v83, 0
-  br i1 %v85, label %.then63, label %.else64
-.then63:
   %v89 = sub nuw nsw i64 %v83, 1
-  store i64 %v89, ptr %.s67
-  br label %.join65
-.else64:
-  store i64 0, ptr %.s67
-  br label %.join65
-.join65:
-  %v86 = load i64, ptr %.s67
+  %.sel64 = select i1 %v85, i64 %v89, i64 0
+  store i64 %.sel64, ptr %.s65
+  %v86 = load i64, ptr %.s65
   %v92 = or i64 %v0, 0
   %v93 = mul i64 %v86, %v92
   %v94 = or i64 %v1, 0
   %v95 = sub i64 %v94, %v93
   %v96 = or i64 %v95, 0
   %v97 = icmp uge i64 %v96, %v0
-  br i1 %v97, label %.then74, label %.else75
-.then74:
   %v102 = add nuw nsw i64 %v86, 1
-  store i64 %v102, ptr %.s78
-  br label %.join76
-.else75:
-  store i64 %v86, ptr %.s78
-  br label %.join76
-.join76:
-  %v98 = load i64, ptr %.s78
+  %.sel73 = select i1 %v97, i64 %v102, i64 %v86
+  store i64 %.sel73, ptr %.s74
+  %v98 = load i64, ptr %.s74
   %v105 = or i64 %v98, 0
   store i64 %v105, ptr %.s38
   br label %.join5
@@ -259,8 +247,8 @@ define internal i64 @"rt/i686.udiv~dff1bbb68f"(i64 %v0, i64 %v1) #0 {
 entry:
   %.s18 = alloca i64
   %.s38 = alloca i64
-  %.s67 = alloca i64
-  %.s78 = alloca i64
+  %.s65 = alloca i64
+  %.s74 = alloca i64
   %v3 = or i64 4294967296, 0
   %v4 = icmp ult i64 %v0, %v3
   br i1 %v4, label %.then3, label %.else4
@@ -330,32 +318,20 @@ entry:
   %v81 = mul nuw nsw i64 %v78, %v80
   %v83 = udiv i64 %v81, 2147483648
   %v85 = icmp samesign sgt i64 %v83, 0
-  br i1 %v85, label %.then63, label %.else64
-.then63:
   %v89 = sub nuw nsw i64 %v83, 1
-  store i64 %v89, ptr %.s67
-  br label %.join65
-.else64:
-  store i64 0, ptr %.s67
-  br label %.join65
-.join65:
-  %v86 = load i64, ptr %.s67
+  %.sel64 = select i1 %v85, i64 %v89, i64 0
+  store i64 %.sel64, ptr %.s65
+  %v86 = load i64, ptr %.s65
   %v92 = or i64 %v0, 0
   %v93 = mul i64 %v86, %v92
   %v94 = or i64 %v1, 0
   %v95 = sub i64 %v94, %v93
   %v96 = or i64 %v95, 0
   %v97 = icmp uge i64 %v96, %v0
-  br i1 %v97, label %.then74, label %.else75
-.then74:
   %v102 = add nuw nsw i64 %v86, 1
-  store i64 %v102, ptr %.s78
-  br label %.join76
-.else75:
-  store i64 %v86, ptr %.s78
-  br label %.join76
-.join76:
-  %v98 = load i64, ptr %.s78
+  %.sel73 = select i1 %v97, i64 %v102, i64 %v86
+  store i64 %.sel73, ptr %.s74
+  %v98 = load i64, ptr %.s74
   %v105 = or i64 %v98, 0
   store i64 %v105, ptr %.s38
   br label %.join5

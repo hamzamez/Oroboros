@@ -11,10 +11,10 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// ofTwoWords runs the definitions defs and main's calls on every target with two words, its answers the want: with the sign dropped they are not.
-func ofTwoWords(t *testing.T, defs, calls string, want []string) {
+// ofTwoWords runs the definitions defs and main's calls on each target, its answers the want: with the sign dropped they are not.
+func ofTwoWords(t *testing.T, defs, calls string, want []string, targets ...string) {
 	src := "use io\nuse time\n" + defs + "export fn main() () {\n    z = time.unix() < 0\n" + calls + "}\n"
-	for _, target := range []string{"go", "java", "windows", "windows32"} {
+	for _, target := range targets {
 		answersOn(t, src, strings.Join(want, " "), target)
 	}
 	if !planted.Due(t) {
@@ -95,7 +95,7 @@ func TestAQuotientOfTwoWordsIsTwoWords(t *testing.T) {
 			want = append(want, part(q, 0, 30), part(q, 30, 40), part(q, 70, 50), sign+part(new(big.Int).Quo(q, big.NewInt(e)), 20, 45))
 		}
 	}
-	ofTwoWords(t, defs.String(), calls.String(), want)
+	ofTwoWords(t, defs.String(), calls.String(), want, "go", "java", "windows", "windows32")
 }
 
 // The same by a word of the run.
@@ -153,7 +153,7 @@ func TestTwoWordsAreDividedByAnyWord(t *testing.T) {
 			want = append(want, half(rem), new(big.Int).Rem(rem, big.NewInt(1000)).String(), half(new(big.Int).Mod(x, w)), digit)
 		}
 	}
-	ofTwoWords(t, defs.String(), calls.String(), want)
+	ofTwoWords(t, defs.String(), calls.String(), want, "go", "java", "windows") // i686 has no division of two words by one of 64 bits: numerals, tested on their own
 }
 
 // The same is asked of the text: on Go no integer of any size is left, and one 2-by-1 division where the quotient is one digit.

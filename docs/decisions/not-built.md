@@ -386,8 +386,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
   word as results; strings and maps in a closed loop.
 - rows ([rows](../../gauntlet/results/rows-2026-12-19.md), ADR 0249): the sum's and the difference's chain unrolled; ~~Catalan's C(1500), 1.18 times Go, short rows~~ **built** (0.84 to 0.91 times, [tokenpath](../../gauntlet/results/tokenpath-2026-12-20.md)).
-- constrow ([constrow](../../gauntlet/results/constrow-2026-12-19.md), ADR 0252): the double word's quotient by a constant kept in two
-  words where it passes both (`x / 2⁶² < 2⁶³`, x a product of two words); the ring's `x + c − c` on Go's digits.
+- constrow ([constrow](../../gauntlet/results/constrow-2026-12-19.md), ADR 0252): ~~the double word's quotient by a constant kept in two
+  words~~ **built** ([widequotient](../../gauntlet/results/widequotient-2026-12-28.md), ADR 0309; by a word of the run not on i686); the ring's `x + c − c` on Go's digits.
 - golibsha ([golibsha](../../gauntlet/results/golibsha-2026-12-18.md)): the decode of a host string, `go.text`, printed once a file as a
   helper on Go, not as a closure at each use (three times in `sha256sum`).
 - checktrim ([checktrim](../../gauntlet/results/checktrim-2026-12-18.md)): the light tier's time warm on a compiler commit; compile time
@@ -432,8 +432,6 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 **What makes `emit`'s test process grow to 6.4 GB in a check.** Twice on 2026-12-28 it did, near the end of the compiler step, and the check ended itself; `emit`'s groups held 1.2 to 2.7 GB when it was continued, and 3.7 at the most outside a check, with every processor busy, an empty store, or the check's settings. Not found. A watcher that notes each process's tests and memory caught only the good run; it is to run beside the next full check. To be tried with it: a test's room as what lives and at most 1 GB more, not twice it, which was no slower for `emit`'s largest tests and held 0.7 GB less.
 
 **A planted fault that nothing shows**: with `PlantHeadsUnderChecked` on, `TestAPowerPastTheWordIsHeldInZ` finds its program compiled where it is to be refused, on `main` at 53b392e46 too. A merge plants the faults of the files it touches, and the run of every fault, `cmd/check -night`, has not been made since the count began. The program is to be found again, or the rule shown needless.
-
-**Two words where they cross a loop or a quotient, on Go.** Such a value is held in `*big.Int`. The one-walk trial holds it in two words, and its worker measured `gauntlet/differential/cases/big-divmod.oro` at 0.04 of the time and `mod64.oro` at 0.01 (branch `onewalk`, onewalk-held-2026-12-28 §4, a shared machine). Not measured again by the compiler's side. Blocked by nothing.
 
 **Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 

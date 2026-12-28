@@ -23,7 +23,7 @@
 // and both of these emitted cleanly.
 //
 //	go run run.go            # every case, every target
-//	go run run.go match      # only cases whose name contains "match"
+//	go run run.go match      # only cases whose name contains "match", or any other word given
 //	go run run.go -keep      # leave the work directories for inspection
 package main
 
@@ -641,7 +641,7 @@ func skipsOf(src string) (map[string]string, error) {
 }
 
 func main() {
-	filter, keep, jobs := "", false, max(runtime.NumCPU()/2, 1)
+	filter, keep, jobs := []string(nil), false, max(runtime.NumCPU()/2, 1)
 	for i := 1; i < len(os.Args); i++ {
 		switch a := os.Args[i]; {
 		case a == "-keep":
@@ -670,7 +670,11 @@ func main() {
 			}
 			i++
 		default:
-			filter = a
+			if strings.HasPrefix(a, "-") {
+				fmt.Fprintf(os.Stderr, "%s is no flag, or wants its value\n", a)
+				os.Exit(2)
+			}
+			filter = append(filter, a)
 		}
 	}
 	cases, err := filepath.Glob(filepath.Join(caseDir, "*.oro"))
@@ -711,7 +715,7 @@ func main() {
 	var todo []string
 	left := 0
 	for _, c := range cases {
-		if name := strings.TrimSuffix(filepath.Base(c), ".oro"); filter != "" && !strings.Contains(name, filter) {
+		if name := strings.TrimSuffix(filepath.Base(c), ".oro"); len(filter) > 0 && !slices.ContainsFunc(filter, func(w string) bool { return strings.Contains(name, w) }) {
 			continue
 		}
 		if literal {
@@ -722,6 +726,10 @@ func main() {
 			}
 		}
 		todo = append(todo, c)
+	}
+	if len(todo) == 0 { // agreement of no case is no agreement
+		fmt.Fprintf(os.Stderr, "no case is named so: %s\n", strings.Join(filter, ", "))
+		exit(1)
 	}
 	if left > 0 {
 		fmt.Printf("%d cases of more than %d inputs are not called at literals, each call a copy of the program\n", left, literalAtMost)

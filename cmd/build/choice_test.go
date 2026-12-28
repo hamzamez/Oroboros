@@ -87,7 +87,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	if n := computed(choiceOfData, "letters"); n < 4 {
 		t.Errorf("a count's choice and the three of its test are computed, and %d are", n)
 	}
-	control := computed(choiceOfControl, "begins")
+	control, fails := computed(choiceOfControl, "begins"), computed(choiceOfWhatFails, "over")
 	if !planted.Due(t) {
 		return
 	}
@@ -99,6 +99,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	}{
 		{"PlantChoiceBranches", &llvm.PlantChoiceBranches, choiceOfData, "letters", func(n int) bool { return n < 4 }},
 		{"PlantControlComputed", &llvm.PlantControlComputed, choiceOfControl, "begins", func(n int) bool { return n > control }},
+		{"PlantAnyArmComputed", &llvm.PlantAnyArmComputed, choiceOfWhatFails, "over", func(n int) bool { return n > fails }}, // LLVM may put it behind a branch again, so its text is asked and not its answer
 	} {
 		*c.fault = true
 		n := computed(c.src, c.f)
@@ -107,5 +108,4 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 			t.Errorf("%s went unnoticed: %d choices computed", c.name, n)
 		}
 	}
-	withFault(t, &llvm.PlantAnyArmComputed, choiceOfWhatFails, "30 7 5 9223372036854775806", "windows")
 }

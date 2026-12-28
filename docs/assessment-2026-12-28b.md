@@ -1,6 +1,6 @@
 # Assessment: a law said once, and what a short check would save (2026-12-28, the day's second)
 
-40 commits since the merge that carried [assessment-2026-12-28](assessment-2026-12-28.md), one batch, for a rule of 30. No new ADR: 0308's fourth item is built. *Written before the batch's full check; its verdict is in the merge.*
+40 commits since the merge that carried [assessment-2026-12-28](assessment-2026-12-28.md), one batch, for a rule of 30. No new ADR: 0308's fourth item is built. *The batch's full check passed, in four runs of about 68, 25, 59 and 23 minutes, each continuing the one before. The first and the third were ended for the memory one test process held; between the second and the third the compiler was mended, which began most of it again (§4).*
 
 ## 1. The plan, scored
 
@@ -25,7 +25,7 @@
 ## 3. The measures
 
 - **The balance**, `python gauntlet/balance.py`: **7.1 → 7.0 : 1**. The compiler 224,827 to 225,766 lines, 47,385 of them tests; the language's programs 31,842 to 32,026; the declarations of hosts 139,675.
-- **Proofs**: PROOFS
+- **Proofs**: **30,581 of 30,583** integer operations, from 30,022 of 30,024, the two a host map's count as before; **10,152 of 10,390** loops, from 9,936 of 10,174. Three new programs bring 562 operations and 214 loops of the rise. 238 loops are left, as before.
 - **Compile time**, from an empty store, both compilers at once, the programs both compile: 384 → 362 s on Go, 682 → 636 on Windows.
 - **False claims**: 655 drawn, none proven.
 - **Languages against their references**: the gauntlet not run this round.

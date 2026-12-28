@@ -151,7 +151,7 @@ entry:
   %v48 = zext i16 %.b66 to i64
   %v50 = sdiv i64 %v48, 1440
   %v51 = call i64 @"next/ordered.run~255c632331"(i64 %v40, ptr %v27, ptr %v14)
-  %.agg69 = call { i64, i64, i64, i64 } @"next/fold.over~9a3f5b06b6"(i64 %v51, i64 %v40, ptr %v27)
+  %.agg69 = call { i64, i64, i64, i64 } @"next/fold.over~6836e9cc95"(i64 %v51, i64 %v40, ptr %v27)
   %v52 = extractvalue { i64, i64, i64, i64 } %.agg69, 0
   %v53 = extractvalue { i64, i64, i64, i64 } %.agg69, 1
   %v54 = extractvalue { i64, i64, i64, i64 } %.agg69, 2
@@ -1695,7 +1695,7 @@ entry:
   ret ptr %v7
 }
 
-define internal { i64, i64, i64, i64 } @"next/fold.over~9a3f5b06b6"(i64 range(i64 1, 237) %v0, i64 range(i64 0, 236) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal { i64, i64, i64, i64 } @"next/fold.over~6836e9cc95"(i64 range(i64 1, 237) %v0, i64 range(i64 0, 236) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -1741,12 +1741,12 @@ entry:
   %v36 = add nuw nsw i64 100, %v34
   %v38 = add nuw nsw i64 %v13, 1
   %v39 = add nuw nsw i64 %v14, %v36
-  %v40 = icmp samesign slt i64 %v36, %v15
-  %.sel27 = select i1 %v40, i64 %v36, i64 %v15
+  %v40 = icmp samesign sle i64 %v15, %v36
+  %.sel27 = select i1 %v40, i64 %v15, i64 %v36
   store i64 %.sel27, ptr %.s28
   %v41 = load i64, ptr %.s28
-  %v46 = icmp samesign sgt i64 %v36, %v16
-  %.sel30 = select i1 %v46, i64 %v36, i64 %v16
+  %v46 = icmp samesign sge i64 %v16, %v36
+  %.sel30 = select i1 %v46, i64 %v16, i64 %v36
   store i64 %.sel30, ptr %.s31
   %v47 = load i64, ptr %.s31
   %v53 = add nuw nsw i64 %v12, 1

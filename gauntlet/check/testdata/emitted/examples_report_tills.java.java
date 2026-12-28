@@ -124,19 +124,19 @@ public final class examples_report_tills.java {
 				final int v180 = (v178 % 4900);
 				final int v182 = (100 + v180);
 				final int v185 = (v160 + v182);
-				final boolean v186 = (v182 < v161);
+				final boolean v186 = (v161 <= v182);
 				int v187 = 0;
 				if (v186) {
-					v187 = v182;
-				} else {
 					v187 = v161;
+				} else {
+					v187 = v182;
 				}
-				final boolean v192 = (v182 > v162);
+				final boolean v192 = (v162 >= v182);
 				int v193 = 0;
 				if (v192) {
-					v193 = v182;
-				} else {
 					v193 = v162;
+				} else {
+					v193 = v182;
 				}
 				v160 = v185;
 				v161 = v187;

@@ -182,33 +182,7 @@ func GenMain() {
 				var v241 int = v225
 				v242 := v214
 				for {
-					var v248 bool
-					if (v240 < v225) {
-						var v252 bool
-						if (v241 < v233) {
-							v255 := v198[v241]
-							v256 := v198[v240]
-							var v258 int
-							if (v255 < v256) {
-								v258 = -1
-							} else {
-								var v265 int
-								if (v255 > v256) {
-									v265 = 1
-								} else {
-									v265 = 0
-								}
-								v258 = v265
-							}
-							v252 = (v258 < 0)
-						} else {
-							v252 = false
-						}
-						v248 = v252
-					} else {
-						v248 = false
-					}
-					if v248 {
+					if ((v240 < v225) && ((v241 < v233) && (v198[v241] < v198[v240]))) {
 						v242[(v240 + (v241 - v225))] = v198[v241]
 						v241 = (v241 + 1)
 						continue
@@ -228,79 +202,79 @@ func GenMain() {
 				v213, v214 = v233, v242
 				continue
 			}
-			var v312 int
+			var v297 int
 			if (v197 < (v178 - v197)) {
-				v312 = (2 * v197)
+				v297 = (2 * v197)
 			} else {
-				v312 = v178
+				v297 = v178
 			}
-			v197, v198, v199 = v312, v214, v198
+			v197, v198, v199 = v297, v214, v198
 			continue
 		}
-		v320 := (os.Stdout)
-		v321 := int(tabwriter.AlignRight)
-		v327 := (tabwriter.NewWriter(v320, 0, 8, 2, uint8(32), uint(uint64(v321))))
-		fmt.Fprintln(v327, "hour\tlines\tbytes\t")
-		var v337 int = 0
-		var v338 int = 0
-		var v339 int = 0
-		for ; ; v337 = (v337 + 1) {
-			if (v337 >= len(v198)) {
+		v305 := (os.Stdout)
+		v306 := int(tabwriter.AlignRight)
+		v312 := (tabwriter.NewWriter(v305, 0, 8, 2, uint8(32), uint(uint64(v306))))
+		fmt.Fprintln(v312, "hour\tlines\tbytes\t")
+		var v322 int = 0
+		var v323 int = 0
+		var v324 int = 0
+		for ; ; v322 = (v322 + 1) {
+			if (v322 >= len(v198)) {
 				break
 			}
-			r347, ok347 := v24[v198[v337]]
-			v347 := 1
-			if ok347 {
-				v347 = 0
+			r332, ok332 := v24[v198[v322]]
+			v332 := 1
+			if ok332 {
+				v332 = 0
 			}
-			v348 := r347.c0
-			v349 := r347.c1
-			var v352 int
-			var v353 int
-			if (v347 == 0) {
-				v352, v353 = v348, v349
+			v333 := r332.c0
+			v334 := r332.c1
+			var v337 int
+			var v338 int
+			if (v332 == 0) {
+				v337, v338 = v333, v334
 			} else {
-				v352, v353 = 0, 0
+				v337, v338 = 0, 0
 			}
-			fmt.Fprintf(v327, "%s\t%d\t%d\t\n", (((time.Unix(int64(v198[v337]), int64(0))).UTC()).Format("2006-01-02 15:04")), v352, v353)
-			v370 := (v338 + v352)
-			var v373 int
-			if (v370 <= 4611686018427387903) {
-				v373 = v370
+			fmt.Fprintf(v312, "%s\t%d\t%d\t\n", (((time.Unix(int64(v198[v322]), int64(0))).UTC()).Format("2006-01-02 15:04")), v337, v338)
+			v355 := (v323 + v337)
+			var v358 int
+			if (v355 <= 4611686018427387903) {
+				v358 = v355
 			} else {
-				v373 = 4611686018427387903
+				v358 = 4611686018427387903
 			}
-			v377 := (v339 + v353)
-			var v380 int
-			if (v377 <= 4611686018427387903) {
-				v380 = v377
+			v362 := (v324 + v338)
+			var v365 int
+			if (v362 <= 4611686018427387903) {
+				v365 = v362
 			} else {
-				v380 = 4611686018427387903
+				v365 = 4611686018427387903
 			}
-			v338, v339 = v373, v380
+			v323, v324 = v358, v365
 			continue
 		}
-		fmt.Fprintf(v327, "in all\t%d\t%d\t\n", v338, v339)
+		fmt.Fprintf(v312, "in all\t%d\t%d\t\n", v323, v324)
 		if (v22 > 0) {
-			fmt.Fprintf(v327, "no time\t%d\t\t\n", v22)
+			fmt.Fprintf(v312, "no time\t%d\t\t\n", v22)
 		}
-		v396 := (v327.Flush())
-		v397 := (v396 == nil)
-		var v398 int
-		if v397 {
-			var v401 int
+		v381 := (v312.Flush())
+		v382 := (v381 == nil)
+		var v383 int
+		if v382 {
+			var v386 int
 			if v23 {
-				v401 = 1
+				v386 = 1
 			} else {
-				v401 = 0
+				v386 = 0
 			}
-			v398 = v401
+			v383 = v386
 		} else {
-			v406 := (os.Stderr)
-			fmt.Fprintln(v406, "byhour:", "the output:", v396)
-			v398 = 2
+			v391 := (os.Stderr)
+			fmt.Fprintln(v391, "byhour:", "the output:", v381)
+			v383 = 2
 		}
-		v4 = v398
+		v4 = v383
 	}
 	os.Exit(v4)
 }

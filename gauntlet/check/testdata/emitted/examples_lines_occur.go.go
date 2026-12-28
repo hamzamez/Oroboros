@@ -122,33 +122,7 @@ func GenMain() {
 							var v188 int = v172
 							v189 := v161
 							for {
-								var v195 bool
-								if (v187 < v172) {
-									var v199 bool
-									if (v188 < v180) {
-										v202 := v145[v188]
-										v203 := v145[v187]
-										var v205 int
-										if (v202 < v203) {
-											v205 = -1
-										} else {
-											var v212 int
-											if (v202 > v203) {
-												v212 = 1
-											} else {
-												v212 = 0
-											}
-											v205 = v212
-										}
-										v199 = (v205 < 0)
-									} else {
-										v199 = false
-									}
-									v195 = v199
-								} else {
-									v195 = false
-								}
-								if v195 {
+								if ((v187 < v172) && ((v188 < v180) && (v145[v188] < v145[v187]))) {
 									v189[(v187 + (v188 - v172))] = v145[v188]
 									v188 = (v188 + 1)
 									continue
@@ -168,63 +142,63 @@ func GenMain() {
 							v160, v161 = v180, v189
 							continue
 						}
-						var v259 int
+						var v244 int
 						if (v144 < (v125 - v144)) {
-							v259 = (2 * v144)
+							v244 = (2 * v144)
 						} else {
-							v259 = v125
+							v244 = v125
 						}
-						v144, v145, v146 = v259, v161, v145
+						v144, v145, v146 = v244, v161, v145
 						continue
 					}
 					fmt.Fprintf(v112, "%s: %d\n", (string(v122)), len(v145))
-					var v274 int = 0
-					for ; ; v274 = (v274 + 1) {
-						if (v274 >= len(v145)) {
+					var v259 int = 0
+					for ; ; v259 = (v259 + 1) {
+						if (v259 >= len(v145)) {
 							break
 						}
-						v281 := v145[v274]
-						var v284 int = 0
-						var v285 int = v57
-						var v283 int
+						v266 := v145[v259]
+						var v269 int = 0
+						var v270 int = v57
+						var v268 int
 						for {
-							if ((v285 - v284) <= 1) {
-								v283 = (v284 + 1)
+							if ((v270 - v269) <= 1) {
+								v268 = (v269 + 1)
 								break
 							}
-							v304 := (v284 + ((v285 - v284) >> 1))
-							if (v79[v304] <= v281) {
-								v284 = v304
+							v289 := (v269 + ((v270 - v269) >> 1))
+							if (v79[v289] <= v266) {
+								v269 = v289
 								continue
 							}
-							v285 = v304
+							v270 = v289
 							continue
 						}
-						v313 := v79[(v283 - 1)]
-						v314 := v79[v283]
-						fmt.Fprintf(v112, "  %d:%d: ", v283, ((v281 - v313) + 1))
-						v112.Write(v15[v313:(v314 - 1)])
+						v298 := v79[(v268 - 1)]
+						v299 := v79[v268]
+						fmt.Fprintf(v112, "  %d:%d: ", v268, ((v266 - v298) + 1))
+						v112.Write(v15[v298:(v299 - 1)])
 						v112.WriteByte(uint8(10))
 						continue
 					}
 					continue
 				}
-				v332 := (v112.Flush())
-				v333 := (v332 == nil)
-				var v334 int
-				if v333 {
-					v334 = 0
+				v317 := (v112.Flush())
+				v318 := (v317 == nil)
+				var v319 int
+				if v318 {
+					v319 = 0
 				} else {
-					v340 := (os.Stderr)
-					fmt.Fprintln(v340, "occur:", v332)
-					v334 = 2
+					v325 := (os.Stderr)
+					fmt.Fprintln(v325, "occur:", v317)
+					v319 = 2
 				}
-				v24 = v334
+				v24 = v319
 			}
 			v18 = v24
 		} else {
-			v348 := (os.Stderr)
-			fmt.Fprintln(v348, "occur:", v16)
+			v333 := (os.Stderr)
+			fmt.Fprintln(v333, "occur:", v16)
 			v18 = 2
 		}
 		v4 = v18

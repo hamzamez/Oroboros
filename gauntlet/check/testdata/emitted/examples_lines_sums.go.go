@@ -124,7 +124,7 @@ func GenMain() {
 			if v97 {
 				v99 := (maps.Keys(v13))
 				v100 := func(v101 string, v102 string) int {
-					v104, ok103 := v13[v101]
+					v104, ok103 := v13[v102]
 					v103 := 1
 					if ok103 {
 						v103 = 0
@@ -135,7 +135,7 @@ func GenMain() {
 					} else {
 						v107 = 0
 					}
-					v112, ok111 := v13[v102]
+					v112, ok111 := v13[v101]
 					v111 := 1
 					if ok111 {
 						v111 = 0
@@ -146,56 +146,51 @@ func GenMain() {
 					} else {
 						v115 = 0
 					}
-					var v120 int
-					if (v107 > v115) {
-						v120 = -1
+					v119 := (v107 - v115)
+					var v122 int
+					if (v119 == 0) {
+						v122 = int(strings.Compare(v101, v102))
 					} else {
-						var v127 int
-						if (v107 < v115) {
-							v127 = 1
-						} else {
-							v127 = int(strings.Compare(v101, v102))
-						}
-						v120 = v127
+						v122 = v119
 					}
-					return v120
+					return v122
 				}
-				v134 := (slices.SortedFunc(v99, v100))
-				v98 = v134
+				v126 := (slices.SortedFunc(v99, v100))
+				v98 = v126
 			} else {
-				v135 := (maps.Keys(v13))
-				v136 := (slices.Sorted(v135))
-				v98 = v136
+				v127 := (maps.Keys(v13))
+				v128 := (slices.Sorted(v127))
+				v98 = v128
 			}
-			var v138 int = 0
-			for ; ; v138 = (v138 + 1) {
-				if (v138 < len(v98)) {
-					v146, ok145 := v13[v98[v138]]
-					v145 := 1
-					if ok145 {
-						v145 = 0
+			var v130 int = 0
+			for ; ; v130 = (v130 + 1) {
+				if (v130 < len(v98)) {
+					v138, ok137 := v13[v98[v130]]
+					v137 := 1
+					if ok137 {
+						v137 = 0
 					}
-					var v149 int
-					if (v145 == 0) {
-						v149 = v146
+					var v141 int
+					if (v137 == 0) {
+						v141 = v138
 					} else {
-						v149 = 0
+						v141 = 0
 					}
-					fmt.Printf("%s\t%d\n", v98[v138], v149)
+					fmt.Printf("%s\t%d\n", v98[v130], v141)
 					continue
 				}
 				break
 			}
 			v94 = 0
 		} else {
-			v163 := (os.Stderr)
-			fmt.Fprintln(v163, "sums:", v92)
+			v155 := (os.Stderr)
+			fmt.Fprintln(v155, "sums:", v92)
 			v94 = 1
 		}
 		v90 = v94
 	} else {
-		v173 := (os.Stderr)
-		fmt.Fprintln(v173, "sums:", (fmt.Sprintf("line %d is not KEY AMOUNT", v10)))
+		v165 := (os.Stderr)
+		fmt.Fprintln(v165, "sums:", (fmt.Sprintf("line %d is not KEY AMOUNT", v10)))
 		v90 = 1
 	}
 	os.Exit(v90)

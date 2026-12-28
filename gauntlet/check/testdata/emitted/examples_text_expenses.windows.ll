@@ -418,7 +418,7 @@ entry:
   ret i64 1
 .else34:
   %v77 = call i64 @gen_separator(ptr %v56)
-  %.agg41 = call { i64, ptr, ptr, i64, ptr, i64, i64, i64 } @"next/csv.decode_by~91c8665f99"(ptr %v56, i64 %v77, ptr %v34)
+  %.agg41 = call { i64, ptr, ptr, i64, ptr, i64, i64, i64 } @"next/csv.decode_by~5934d51785"(ptr %v56, i64 %v77, ptr %v34)
   %v78 = extractvalue { i64, ptr, ptr, i64, ptr, i64, i64, i64 } %.agg41, 0
   %v79 = extractvalue { i64, ptr, ptr, i64, ptr, i64, i64, i64 } %.agg41, 1
   %v80 = extractvalue { i64, ptr, ptr, i64, ptr, i64, i64, i64 } %.agg41, 2
@@ -451,7 +451,7 @@ entry:
   %.d54 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e55 = getelementptr inbounds ptr, ptr %.d54, i64 2
   %v113 = load ptr, ptr %.e55
-  %v114 = call i64 @"read~d6b9a080e5"(i64 %v83, i64 %v81, ptr %v82, ptr %v80, ptr %v79, ptr %v113, ptr %v0)
+  %v114 = call i64 @"read~9e23ab9f88"(i64 %v83, i64 %v81, ptr %v82, ptr %v80, ptr %v79, ptr %v113, ptr %v0)
   ret i64 %v114
 .else4:
   %v116 = call i1 @term.lang.strs_drop(ptr %v0)
@@ -49213,7 +49213,7 @@ entry:
   ret { i64, i64 } %.r55
 }
 
-define internal { i64, ptr, ptr, i64, ptr, i64, i64, i64 } @"next/csv.decode_by~91c8665f99"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 9, 60) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal { i64, ptr, ptr, i64, ptr, i64, i64, i64 } @"next/csv.decode_by~5934d51785"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 9, 60) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s9 = alloca i64
   %.s23 = alloca i64
@@ -49238,7 +49238,7 @@ entry:
   %.s185 = alloca i64
   %.s199 = alloca i64
   %.s211 = alloca i64
-  %.agg1 = call { i64, i64, ptr, ptr, ptr, i64 } @"next/csv.parsed~b58490df7c"(ptr %v0, i64 %v1)
+  %.agg1 = call { i64, i64, ptr, ptr, ptr, i64 } @"next/csv.parsed~5518248127"(ptr %v0, i64 %v1)
   %v3 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg1, 0
   %v4 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg1, 1
   %v5 = extractvalue { i64, i64, ptr, ptr, ptr, i64 } %.agg1, 2
@@ -49871,7 +49871,7 @@ entry:
   ret { ptr, ptr, ptr } %.r34
 }
 
-define internal { i64, i64, ptr, ptr, ptr, i64 } @"next/csv.parsed~b58490df7c"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 9, 60) %v1) #0 {
+define internal { i64, i64, ptr, ptr, ptr, i64 } @"next/csv.parsed~5518248127"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 9, 60) %v1) #0 {
 entry:
   %.s11 = alloca i64
   %.s12 = alloca i64
@@ -49977,7 +49977,7 @@ entry:
   %v66 = load i1, ptr %.s44
   br i1 %v66, label %.then45, label %.else46
 .then45:
-  %.agg48 = call { i64, i64, ptr } @"next/csv.quoted~3625dd7250"(ptr %v0, i64 %v31, i64 %v32, ptr %v36)
+  %.agg48 = call { i64, i64, ptr } @"next/csv.quoted~420cf4166b"(ptr %v0, i64 %v31, i64 %v32, ptr %v36)
   %v80 = extractvalue { i64, i64, ptr } %.agg48, 0
   %v81 = extractvalue { i64, i64, ptr } %.agg48, 1
   %v82 = extractvalue { i64, i64, ptr } %.agg48, 2
@@ -49986,7 +49986,7 @@ entry:
   store ptr %v82, ptr %.s52
   br label %.join47
 .else46:
-  %.agg53 = call { i64, i64, ptr } @"next/csv.plain~e4c8335534"(ptr %v0, i64 %v31, i64 %v32, ptr %v36, i64 %v1)
+  %.agg53 = call { i64, i64, ptr } @"next/csv.plain~1652ffa9f5"(ptr %v0, i64 %v31, i64 %v32, ptr %v36, i64 %v1)
   %v83 = extractvalue { i64, i64, ptr } %.agg53, 0
   %v84 = extractvalue { i64, i64, ptr } %.agg53, 1
   %v85 = extractvalue { i64, i64, ptr } %.agg53, 2
@@ -50236,7 +50236,7 @@ entry:
   ret { i64, i64, ptr, ptr, ptr, i64 } %.r160
 }
 
-define internal { i64, i64, ptr } @"next/csv.plain~e4c8335534"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1099511627777) %v1, i64 range(i64 0, 1099511627777) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 9, 60) %v4) #0 {
+define internal { i64, i64, ptr } @"next/csv.plain~1652ffa9f5"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1099511627777) %v1, i64 range(i64 0, 1099511627777) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 9, 60) %v4) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -50342,7 +50342,7 @@ entry:
   ret { i64, i64, ptr } %.r52
 }
 
-define internal { i64, i64, ptr } @"next/csv.quoted~3625dd7250"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1099511627776) %v1, i64 range(i64 0, 1099511627777) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { i64, i64, ptr } @"next/csv.quoted~420cf4166b"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1099511627776) %v1, i64 range(i64 0, 1099511627777) %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -54114,7 +54114,7 @@ entry:
   ret ptr %v19
 }
 
-define internal range(i64 0, 2) i64 @"read~d6b9a080e5"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
+define internal range(i64 0, 2) i64 @"read~9e23ab9f88"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
 entry:
   %.s7 = alloca i64
   %.s13 = alloca i64
@@ -54155,7 +54155,7 @@ entry:
   store i64 1, ptr %.s29
   br label %.join27
 .else26:
-  %v52 = call i64 @"spent~523ebb84ce"(i64 %v0, i64 %v1, ptr %v2, i64 %v29, ptr %v3, ptr %v4, i64 %v41, ptr %v5)
+  %v52 = call i64 @"spent~8da494cc22"(i64 %v0, i64 %v1, ptr %v2, i64 %v29, ptr %v3, ptr %v4, i64 %v41, ptr %v5)
   store i64 %v52, ptr %.s29
   br label %.join27
 .join27:
@@ -54433,7 +54433,7 @@ entry:
   ret ptr %v32
 }
 
-define internal range(i64 0, 2) i64 @"spent~523ebb84ce"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 2199023255552) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 2199023255552) %v6, ptr nonnull dereferenceable(8) align 8 %v7) #0 {
+define internal range(i64 0, 2) i64 @"spent~8da494cc22"(i64 range(i64 0, 140737488355320) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 2199023255552) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 2199023255552) %v6, ptr nonnull dereferenceable(8) align 8 %v7) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr

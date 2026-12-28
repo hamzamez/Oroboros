@@ -190,11 +190,7 @@ func TestARemainderByAWordOfTheRun(t *testing.T) {
 func TestAResidueIsNoValueToRelate(t *testing.T) {
 	planted.Beside(t)
 	const seed = 263022816689
-	ts := ringTerms(seed, 25)
-	one := ts[15:16] // the term that was wrong, asked in every run; the 24 others at night
-	if planted.Sample(len(ts)) < len(ts) {
-		ts = one
-	}
+	ts := ringTerms(seed, 25) // all of them: f15 alone, the term that was wrong, answers right with the fault on
 	for _, target := range []string{"go", "windows"} {
 		for _, w := range ringWrong(t, target, seed, ts) {
 			t.Error(w)
@@ -205,7 +201,7 @@ func TestAResidueIsNoValueToRelate(t *testing.T) {
 	}
 	ir.PlantResidueReadThrough = true
 	defer func() { ir.PlantResidueReadThrough = false }()
-	if len(ringWrong(t, "go", seed, one)) == 0 {
-		t.Error("with a residue read through, the term answers right: the test cannot see the wrong answer")
+	if len(ringWrong(t, "go", seed, ts)) == 0 {
+		t.Error("with a residue read through, the terms answer right: the test cannot see the wrong answer")
 	}
 }

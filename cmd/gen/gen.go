@@ -168,18 +168,22 @@ func runOn(whole bool, note func(string), o Options) (part bool, err error) {
 		inner := map[string]bool{}
 		var irFuncs []*ir.Func
 		for _, u := range us {
-			cs, fs, err := llvm.Callees(tg, u.Func)
+			cs, fs, err := llvm.Callees(tg, u.Func, inner)
 			if err != nil {
 				return part, fmt.Errorf("%s: %w", src, err)
 			}
 			for n, c := range cs {
 				funcs[n], inner[n] = c, true
 			}
-			irFuncs = append(irFuncs, u.Func)
 			for _, g := range fs { // in the text as the file has them, kept to the module (ADR 0038)
 				g = g.Clone()
 				g.Internal = inner[g.Name]
 				irFuncs = append(irFuncs, g)
+			}
+		}
+		for _, u := range us {
+			if !inner[u.Name] || llvm.PlantCalleePrintedEach { // a definition's body is written with what calls it
+				irFuncs = append(irFuncs, u.Func)
 			}
 		}
 		if o.IR != "" {

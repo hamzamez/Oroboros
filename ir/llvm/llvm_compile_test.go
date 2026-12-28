@@ -41,7 +41,7 @@ func compileOn(t *testing.T, tg *emit.Target, src string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cs, _, err := llvm.Callees(tg, us[0].Func)
+	cs, _, err := llvm.Callees(tg, us[0].Func, nil)
 	if err != nil {
 		return "", err
 	}

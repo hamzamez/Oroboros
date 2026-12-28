@@ -51,7 +51,7 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 		for _, u := range us {
 			code[u.Name] = u.Code
 			funcs = append(funcs, u.Func)
-			_, fs, err := llvm.Callees(tg, u.Func)
+			_, fs, err := llvm.Callees(tg, u.Func, nil)
 			if err != nil {
 				t.Fatalf("%s: %v", src, err)
 			}

@@ -223,7 +223,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 			// AND EACH PROGRAM FUNCTION IT CALLS (ADR 0101), defined once
 			funcs := map[string]string{"oro-main": code}
 			var cs map[string]string
-			cs, calleeIR, err = llvm.Callees(tg, fA)
+			cs, calleeIR, err = llvm.Callees(tg, fA, nil)
 			for n, c := range cs {
 				funcs[n] = c
 			}

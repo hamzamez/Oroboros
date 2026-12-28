@@ -95,7 +95,7 @@ type closing struct {
 var PlantBodysAddressRefused bool
 
 // Bodies counts the bodies staged, the calls closed, the entries that stand so, the bodies opened, and those asked what they relate, for a test.
-var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought tally.N }
+var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought, United tally.N }
 
 // PlantFallForgetsHelpers takes back every function declared in a closed attempt that did not stand, those of the storage and the realizations among them, which are made once for a target and thought to be there after
 // (TestWhatFallsBackCompiles).
@@ -249,14 +249,63 @@ func (c *closing) put(b *body) {
 		}
 	}
 	c.order = slices.DeleteFunc(c.order, func(x *body) bool { return x == b })
+	b.forget()
 }
+
+// unite makes one body of two that are one: of one definition, given and answering the same kinds, and of one text. Each was staged where a call knew of what it gives something another did
+// not, and once their kinds are known nothing may be left of the difference: one is decided and printed, not two. Callees come first, so that callers of two that were one are asked alike.
+func (c *closing) unite() {
+	if PlantOneBodyTwice {
+		return
+	}
+	of := map[string][]*body{}
+	for _, b := range c.order {
+		i := slices.IndexFunc(of[b.def], func(a *body) bool {
+			return slices.Equal(a.kinds, b.kinds) && slices.Equal(a.answers, b.answers) && slices.Equal(a.said, b.said) && slices.Equal(a.says, b.says) && slices.Equal(a.shapes, b.shapes) &&
+				a.ensured == b.ensured && a.free == b.free && ir.SameText(a.region.Region, b.region.Region, a.params, b.params, a.e.b.Declared, b.e.b.Declared)
+		})
+		if i < 0 {
+			of[b.def] = append(of[b.def], b)
+			continue
+		}
+		a := of[b.def][i]
+		trace("closed: %s is %s", b.name, a.name)
+		Bodies.United.Inc()
+		for _, g := range append(slices.Clone(c.order), c.root) {
+			c.calls(g, func(s *ir.Stmt, k *body) {
+				if k == b {
+					s.Name = a.name
+					g.done = ""
+				}
+			})
+		}
+	}
+}
+
+// forget takes b back from the target, where it was decided in a round before: its text is of the kinds of then, and would be verified, share its blocks and be printed with the program's.
+func (b *body) forget() {
+	if b.f != nil && !PlantDroppedStays {
+		ir.ForgetDefinition(b.e.tg, b.name)
+	}
+}
+
+// PlantDroppedStays leaves a body that nobody calls any more a function of the program (TestTwoBodiesOfOneTextAreOne).
+var PlantDroppedStays bool
+
+// PlantOneBodyTwice decides and prints two bodies that are one, as before (TestTwoBodiesOfOneTextAreOne).
+var PlantOneBodyTwice bool
 
 // drop leaves out the bodies nobody calls.
 func (c *closing) drop() {
 	for was := -1; was != len(c.order); {
 		was = len(c.order)
 		n := c.count()
-		c.order = slices.DeleteFunc(c.order, func(b *body) bool { return n[b] == 0 })
+		c.order = slices.DeleteFunc(c.order, func(b *body) bool {
+			if n[b] == 0 {
+				b.forget()
+			}
+			return n[b] == 0
+		})
 	}
 }
 
@@ -1373,6 +1422,7 @@ func (p *Program) infer() error {
 			}
 		}
 	}
+	c.unite()
 	if !PlantUncalledStays { // a body was given a kind before what its caller called had one, and a copy of the right kinds was made in its place
 		p.closing.drop()
 	}

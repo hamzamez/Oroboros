@@ -1,5 +1,7 @@
 package ir
 
+import "slices"
+
 // A CHOICE OF ONE ARM TWICE IS THAT ARM, AGAIN WHERE THE CLAIMS ARE GONE (L3, eval's sameArms). Two arms that owe different things are two while they are proven; proven, what they owed
 // prints nothing (ADR 0049), and `if c { g(x) } else { h(x) }`, g and h differing in their `where` alone, would leave a test that chooses nothing. The condition is an atom made already, so
 // nothing is done less. PlantAlikeArmsKept keeps the choice.
@@ -85,4 +87,53 @@ func (s *Stmt) like(t *Stmt) bool {
 	return s.Op == t.Op && s.Name == t.Name && s.Mode == t.Mode && s.Type == t.Type && s.Via == t.Via && s.Scoped == t.Scoped && s.RawW == t.RawW &&
 		len(s.Args) == len(t.Args) && len(s.Res) == len(t.Res) && len(s.Store) == len(t.Store) && len(s.Sub) == 0 && len(t.Sub) == 0 &&
 		(s.Lit == nil) == (t.Lit == nil) && (s.Lit == nil || s.Lit.String() == t.Lit.String()) && s.Claim.Same(t.Claim)
+}
+
+// SameText is whether two functions' texts are one up to the names of their values (α-equivalence), and those of b that a's are: every statement the same in all that a pass or a printer
+// reads of it, with what each value is declared to be the same too.
+func SameText(a, b *Region, as, bs []V, declA, declB func(V) string) bool {
+	to := map[V]V{}
+	binds := func(xs, ys []V) bool {
+		if len(xs) != len(ys) {
+			return false
+		}
+		for i, x := range xs {
+			if declA(x) != declB(ys[i]) {
+				return false
+			}
+			to[x] = ys[i]
+		}
+		return true
+	}
+	uses := func(xs, ys []V) bool {
+		return slices.EqualFunc(xs, ys, func(x, y V) bool { z, ok := to[x]; return ok && z == y })
+	}
+	var same func(a, b *Region) bool
+	same = func(a, b *Region) bool {
+		if a == nil || b == nil {
+			return a == b
+		}
+		if a.T != b.T || !binds(a.Params, b.Params) || len(a.Pis) != len(b.Pis) || len(a.Stmts) != len(b.Stmts) {
+			return false
+		}
+		for i, p := range a.Pis {
+			q := b.Pis[i]
+			if p.Rel != q.Rel || p.Len != q.Len || !uses([]V{p.Of}, []V{q.Of}) || !uses([]V{p.Other}, []V{q.Other}) || !binds([]V{p.V}, []V{q.V}) {
+				return false
+			}
+		}
+		for i := range a.Stmts {
+			s, t := &a.Stmts[i], &b.Stmts[i]
+			if s.Op != t.Op || s.Mode != t.Mode || s.Name != t.Name || s.Type != t.Type || s.Via != t.Via || s.Scoped != t.Scoped || s.Realized != t.Realized || s.FromTerm != t.FromTerm ||
+				s.Lemma != t.Lemma || s.Digit != t.Digit || s.RawW != t.RawW || (s.Lit == nil) != (t.Lit == nil) || s.Lit != nil && s.Lit.String() != t.Lit.String() ||
+				!s.Claim.Same(t.Claim) || s.Claim != nil && s.Claim.Asked != t.Claim.Asked || !uses(s.Args, t.Args) || !uses(s.Store, t.Store) || !slices.EqualFunc(s.Sub, t.Sub, same) || !binds(s.Res, t.Res) {
+				return false
+			}
+		}
+		if a.T == TBranch && to[a.Cond] != b.Cond {
+			return false
+		}
+		return uses(a.Args, b.Args) && same(a.Then, b.Then) && same(a.Else, b.Else)
+	}
+	return binds(as, bs) && same(a, b)
 }

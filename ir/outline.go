@@ -44,9 +44,16 @@ func Final(tg *emit.Target, f *Func) error {
 		return err
 	}
 	f.final = true
-	regOf(tg).blocked = append(regOf(tg).blocked, f)
+	reg := regOf(tg)
+	if !PlantEveryRoundBlocked { // a body decided again is one function, as it is now: what it was in a round before shares no block with the program
+		reg.blocked = slices.DeleteFunc(reg.blocked, func(g *Func) bool { return g.Name == f.Name })
+	}
+	reg.blocked = append(reg.blocked, f)
 	return nil
 }
+
+// PlantEveryRoundBlocked outlines a body as it was in every round it was decided in, as before (TestTwoBodiesOfOneTextAreOne).
+var PlantEveryRoundBlocked bool
 
 // ForgetBlocked drops the functions waiting for Outline, of a compile that is begun again.
 func ForgetBlocked(tg *emit.Target) { regOf(tg).blocked = nil }

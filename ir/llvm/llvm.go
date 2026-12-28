@@ -2236,13 +2236,20 @@ func (p *printer) entries(s *ir.Stmt, part int, it, cmpTy, bound string, x exits
 	p.label(done)
 }
 
+// PlantCalleePrintedEach prints a function again for each that calls it, and the program's text says it as often (TestAFunctionIsWrittenOnce).
+var PlantCalleePrintedEach bool
+
 // Callees prints the program functions f calls (ADR 0101), each from a clone
 // of its built function, so a cached callee is never changed: their LLVM
-// definitions by name, and their IR_P functions for the program's text.
-func Callees(tg *emit.Target, f *ir.Func) (map[string]string, []*ir.Func, error) {
+// definitions by name, and their IR_P functions for the program's text. Those
+// in known are printed already, by another function that calls them.
+func Callees(tg *emit.Target, f *ir.Func, known map[string]bool) (map[string]string, []*ir.Func, error) {
 	codes := map[string]string{}
 	var funcs []*ir.Func
 	for _, c := range ir.Callees(tg, f) {
+		if known[c.Name] && !PlantCalleePrintedEach {
+			continue
+		}
 		cl := c.Clone()
 		// numbered as its text is (ADR 0038): printing the text read back writes this code
 		ir.Canonicalize(cl)

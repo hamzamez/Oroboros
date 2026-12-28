@@ -116,7 +116,7 @@ func TestAProductIsBoundedByItsFactors(t *testing.T) {
 	}
 }
 
-// A CONSTANT DIGIT IS IN ITS ROW (ir/expanddouble.go's inRow; ringrow-2026-12-15): a loop's value of two words given a constant above 2^64 took the double word's instance at constant digits, whose answers are
+// A CONSTANT DIGIT IS IN ITS ROW (ir/words.go, asked; ringrow-2026-12-15, sixrules-2026-12-28): a loop's value of two words given a constant above 2^64 took the double word's instance at constant digits, whose answers are
 // constants of no row, and a loop's digit, unsigned on Go, was given an `int`: IR_P did not verify. Found by the residues' random programs.
 func TestAConstantDigitIsInItsRow(t *testing.T) {
 	const src = `use io
@@ -142,13 +142,11 @@ export fn main() () {
 	if _, err := genGo(t, src); err != nil {
 		t.Errorf("on Go: %v", err)
 	}
-	ir.PlantAnswerRowLost = true
-	ir.PlantOnlyValuesAsk = true // an instance whose answer is unsigned is given one without it (pastrung-2026-12-28 §7)
+	ir.PlantOnlyValuesAsk = true
 	_, err := genGo(t, src)
 	ir.PlantOnlyValuesAsk = false
-	ir.PlantAnswerRowLost = false
 	if err == nil || !strings.Contains(err.Error(), "W5") {
-		t.Errorf("with an answer bound whatever its row, want W5, got %v", err)
+		t.Errorf("with a constant answered by an instance in no word, want W5, got %v", err)
 	}
 }
 

@@ -30,8 +30,10 @@ func TestAnInvariantsTermsBoundEachOther(t *testing.T) {
 		}
 	}
 	ir.PlantAssumedOneAtATime = true
+	ir.PlantFlowForgotten, ir.PlantFlowAskedAlone = true, true // either hides it (pastrung-2026-12-28 §4)
 	_, err = runOnMayFail(t, src, "go")
 	ir.PlantAssumedOneAtATime = false
+	ir.PlantFlowForgotten, ir.PlantFlowAskedAlone = false, false
 	if !says(err, "UNSIGNED word|cannot be proven") {
 		t.Errorf("PlantAssumedOneAtATime: want m + 1 refused, got %v", err)
 	}

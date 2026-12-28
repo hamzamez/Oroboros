@@ -79,7 +79,9 @@ func TestATableALoopCarriesLeavesTheWord(t *testing.T) {
 	}
 	for _, plant := range []*bool{&ir.PlantGlobalTableFixes, &ir.PlantRowClassesApart} {
 		*plant = true
+		ir.PlantTwoWordsOneDeep = true // without it the verifier refuses, and not by the sum's range (pastrung-2026-12-28 §5)
 		_, err := runOn(t, carriedRows, "go")
+		ir.PlantTwoWordsOneDeep = false
 		*plant = false
 		if err == nil || !strings.Contains(err.Error(), "only a value in the signed word widens") {
 			t.Errorf("with the fault, want the sum refused by its range, got %v", err)

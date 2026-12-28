@@ -424,6 +424,7 @@ func (r *hostRun) thing(v V, key string, g *hostGroup) hval {
 func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	key = brief(key)
 	x := hval{key: key}
+	fs := r.fields(ty)
 	switch {
 	case ty == "bool":
 		x.b = c.Intn(2) == 0
@@ -438,6 +439,10 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 		}
 		for k := c.Intn(4); k > 0; k-- {
 			x.arr = append(x.arr, r.make(e, key+"."+strconv.Itoa(k), g, c))
+		}
+	case len(fs) > 0:
+		for _, l := range fs {
+			x.arr = append(x.arr, r.make(core.CLeafType(l.Type), key+"."+l.PathOf(), g, c))
 		}
 	case r.object1(ty):
 		x.obj = r.object(g)
@@ -454,6 +459,19 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	}
 	return x
 }
+
+// fields are the parts of a C struct, WHICH IS THE PRODUCT OF THEM: the thing one names is no part of a number beside it. One value stood for a whole struct, and every field read of it was that, so a VARIANT's
+// second word, a number, was read as a thing the call that gives its first had changed (laws-2026-12-28). PlantStructIsOneThing.
+func (r *hostRun) fields(ty string) []core.Leaf {
+	_, rec, ok := r.tg.CStruct(ty)
+	if !ok || PlantStructIsOneThing {
+		return nil
+	}
+	return core.LeavesOf(rec)
+}
+
+// PlantStructIsOneThing has a run hold one thing for a struct, as before (TestAStructsNumberIsNoThing).
+var PlantStructIsOneThing bool
 
 // PlantAnyWordIsSigned draws a number of the unsigned word below 0 too, as before (TestARunGoesIntoABody).
 var PlantAnyWordIsSigned bool
@@ -710,9 +728,22 @@ func (r *hostRun) stmt(b *Region, i int) {
 		r.claim(s)
 	case OCellFresh, OCellRef:
 		y := hval{i: new(big.Int)}
-		if len(s.Args) > 0 {
+		ty := core.CellElem(r.f.Types[s.Res[0]])
+		if n := len(r.fields(ty)); n > 0 && len(s.Args) == n {
+			y = hval{}
+			for k := range s.Args {
+				y.arr = append(y.arr, a(k))
+			}
+		} else if len(s.Args) > 0 {
 			y = a(0)
-		} else if ty := core.CellElem(r.f.Types[s.Res[0]]); r.tg.HasMemory(ty) {
+		} else if n > 0 {
+			y = r.make(ty, "", nil, r.rnd("cell", 0))
+			for k := range y.arr { // its numbers are 0
+				if y.arr[k].i != nil {
+					y.arr[k].i = new(big.Int)
+				}
+			}
+		} else if r.tg.HasMemory(ty) {
 			y = r.make(ty, "", nil, r.rnd("cell", 0))
 		}
 		o := r.object(nil)
@@ -721,10 +752,19 @@ func (r *hostRun) stmt(b *Region, i int) {
 		}
 		r.env[s.Res[0]] = hval{cell: &y, obj: o}
 	case OCellGet:
-		r.env[s.Res[0]] = *a(0).cell
+		x := *a(0).cell
+		if k := fieldOf(s); !x.tab && k < len(x.arr) {
+			x = x.arr[k]
+		}
+		r.env[s.Res[0]] = x
 	case OCellSet:
 		c := a(0)
-		*c.cell = a(1)
+		if k := fieldOf(s); !c.cell.tab && k < len(c.cell.arr) {
+			c.cell.arr = slices.Clone(c.cell.arr) // what was read of it whole keeps its own
+			c.cell.arr[k] = a(1)
+		} else {
+			*c.cell = a(1)
+		}
 		r.tick++
 		c.obj.changed, c.obj.by, c.obj.times = r.tick, s, c.obj.times+1
 		for _, g := range c.cell.things(nil) {
@@ -736,6 +776,14 @@ func (r *hostRun) stmt(b *Region, i int) {
 }
 
 const encodes = "utf8-encode"
+
+// fieldOf is the field of a struct that s reads or writes, by its place.
+func fieldOf(s *Stmt) int {
+	if s.Lit == nil {
+		return 0
+	}
+	return int(s.Lit.Int)
+}
 
 // PlantTextsAlike has every text the program writes be the same, of bytes made up, as before (TestARunGoesIntoABody).
 var PlantTextsAlike bool

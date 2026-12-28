@@ -1760,22 +1760,31 @@ func arrowCodomain(pm SigParam) *Term {
 // quantifierSet is a parameter's set as a formula's quantifier writes it: a
 // range lo..hi, an infinite end `-inf` or `+inf`; any other set as it is.
 func quantifierSet(s *Term) *Term {
-	lo, hi, haveLo, haveHi := RangeBounds(TypeName(s))
-	if !haveLo && !haveHi {
-		if TypeName(s) == "int" {
-			return Name("Int") // ℤ, as a program's formula spells it
-		}
+	ty := TypeName(s)
+	if ty == "int" {
+		return Name("Int") // ℤ, as a program's formula spells it
+	}
+	f := strings.Fields(ty)
+	if len(f) != 3 || f[0] != "int" {
 		return s
 	}
-	l, h := Name("-inf"), Name("+inf")
-	if haveLo {
-		l = Int(lo)
+	end := func(at int, none string) *Term {
+		v, ok := new(big.Int).SetString(f[at], 10)
+		if !ok || PlantArgumentEndsDropped && !v.IsInt64() {
+			return Name(none)
+		}
+		return IntLiteral(v.String())
 	}
-	if haveHi {
-		h = Int(hi)
+	l, h := end(1, "-inf"), end(2, "+inf")
+	if l.Kind == KName && h.Kind == KName {
+		return s
 	}
 	return App(Name(".."), l, h)
 }
+
+// PlantArgumentEndsDropped leaves out an end past int64 of what a function is given, as before: `fn(a ∈ 0..2^64-1, b ∈ 0..2^64-1) (0..2^64-1)` was owed of every natural number, and `a mod 2^64` alone met
+// it (TestALawOfBitsIsOfOneBit).
+var PlantArgumentEndsDropped bool
 
 // PlantArrowCodomainDropped reads an arrow's result set as no claim: a
 // comparator's codomain is then neither assumed nor owed, and a call with a λ

@@ -20,7 +20,7 @@
 // Of an order, order.Preorder says the same. A record may have more labels than are asked for: a group is given where a monoid is asked, and `plus` of a semiring is one too.
 //
 // WHO CAN ASK. A law is asked of whole numbers, all of them or a range, and is decided there of sums, sums with an end, sums modulo n, the greater, the lesser, and products of
-// all numbers; and of products modulo n where n is at most 256, by trying every three. It is not decided of a product modulo a large n, nor of & and |; and matrices and fractions
+// all numbers; and of products modulo n where n is at most 256, by trying every three. Of `&`, `|` and `⊕` it is decided of any numbers. It is not of a product modulo a large n; and matrices and fractions
 // are no set of numbers. So next/power and next/matrix, which are for those, ask nothing, and say so; the records given to them are tried instead (cmd/build/algebra_test.go).
 
 // ---- the laws, each said once ------------------------------------------------

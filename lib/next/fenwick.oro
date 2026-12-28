@@ -12,7 +12,7 @@
 //
 // THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: `op` on the numbers 0..size - 1, and `unit`, a record of next/algebra's or of its own. A sum is one modulo size, which is the sum
 // itself while that is below size: a bound is part of what is said, so what the tree holds is known to fit. Also the greatest or
-// the least of two. (A common divisor, `&` and `|` are such ways too, and are refused: that they are is not decided yet.) What each operation needs of it is asked, and no more:
+// the least of two. `&`, `|` and `⊕` too, with 255, 0 and 0 of the numbers below 256. (A common divisor is such a way, and is refused: that it is is not decided yet.) What each operation needs of it is asked, and no more:
 //   - `upto` needs that grouping does not matter and that unit changes nothing (algebra.Monoid). Order may matter.
 //   - `add` needs that order does not matter either (algebra.Commutative): x goes in the middle of what a node has already put together.
 //   - `stretch` needs `back`, which takes a thing out again (algebra.Group): a sum has one, a greatest has none.

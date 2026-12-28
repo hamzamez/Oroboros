@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1082 planted faults, registered so that a memo can key on the active ones.
+// 1087 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -320,6 +320,7 @@ func init() {
 		"PlantFillTailOne":                  &PlantFillTailOne,
 		"PlantFillUnread":                   &PlantFillUnread,
 		"PlantFinalUnprinted":               &PlantFinalUnprinted,
+		"PlantFiniteModWraps":               &PlantFiniteModWraps,
 		"PlantFiniteWraps":                  &PlantFiniteWraps,
 		"PlantFirstFactorIsTheLargest":      &PlantFirstFactorIsTheLargest,
 		"PlantFitCount":                     &PlantFitCount,
@@ -631,6 +632,9 @@ func init() {
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
 		"PlantOneArmsCone":                  &PlantOneArmsCone,
+		"PlantOneBitAnyRange":               &PlantOneBitAnyRange,
+		"PlantOneBitEndless":                &PlantOneBitEndless,
+		"PlantOneBitNoSign":                 &PlantOneBitNoSign,
 		"PlantOneEpoch":                     &PlantOneEpoch,
 		"PlantOneExitAsked":                 &PlantOneExitAsked,
 		"PlantOneOrientation":               &PlantOneOrientation,
@@ -929,6 +933,7 @@ func init() {
 		"PlantSymbolChanges":                &PlantSymbolChanges,
 		"PlantSymbolNoCodomain":             &PlantSymbolNoCodomain,
 		"PlantTableActsDropped":             &PlantTableActsDropped,
+		"PlantTableAfterABar":               &PlantTableAfterABar,
 		"PlantTableAnywhere":                &PlantTableAnywhere,
 		"PlantTableAsItWas":                 &PlantTableAsItWas,
 		"PlantTableEndsUnread":              &PlantTableEndsUnread,

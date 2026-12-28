@@ -158,6 +158,20 @@ func (in *interp) numAt(e *Expr, args []V, at *quantified) *big.Int {
 		} else if ok {
 			return in.numAt(e.R, args, at)
 		}
+	case ESym:
+		if e.Spec == nil && len(e.Args) == 2 && bitwise(e.X) {
+			a, b := in.numAt(e.Args[0], args, at), in.numAt(e.Args[1], args, at)
+			if a == nil || b == nil {
+				return nil
+			}
+			switch LanguageOp[e.X] {
+			case OAnd:
+				return new(big.Int).And(a, b)
+			case OOr:
+				return new(big.Int).Or(a, b)
+			}
+			return new(big.Int).Xor(a, b)
+		}
 	case EAdd, ESub, EMul, EDiv, ERem, EMod:
 		a, b := in.numAt(e.L, args, at), in.numAt(e.R, args, at)
 		if a == nil || b == nil {

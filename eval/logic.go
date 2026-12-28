@@ -796,6 +796,12 @@ func (e *ev) quantified(name string, as []Val) Val {
 		} else if known {
 			return prop{ir.False}
 		}
+		// AND A LAW OF BITS IS OF ONE BIT, however long the range (ir/onebit.go)
+		if holds, known := ir.OfOneBit(p); known && holds {
+			return prop{ir.True}
+		} else if known {
+			return prop{ir.False}
+		}
 	}
 	if PlantLawUncounted && p != nil {
 		return prop{p}

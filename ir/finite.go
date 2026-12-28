@@ -25,6 +25,10 @@ func Closed(p *Prop) (holds, known bool) {
 	return r, !f.no
 }
 
+// PlantFiniteModWraps adds the modulus to a remainder that may be near it, as before: 2^62 mod (2^62 + 10000) was a negative number, and a law false of every case was said true
+// (TestAFormulaOfFiniteRangesIsItsCases).
+var PlantFiniteModWraps bool
+
 // PlantFiniteWraps takes a case whose arithmetic leaves the machine integer for one of value 0 (TestAFormulaOfFiniteRangesIsItsCases).
 var PlantFiniteWraps bool
 
@@ -159,6 +163,21 @@ func (f *finite) term(e *Expr, cases int64) func() int64 {
 			}
 			return r()
 		}
+	case ESym: // a bit operation, which leaves no machine integer
+		if e.Spec != nil || len(e.Args) != 2 || !bitwise(e.X) {
+			break
+		}
+		l, r := f.term(e.Args[0], cases), f.term(e.Args[1], cases)
+		if f.no {
+			return nil
+		}
+		switch LanguageOp[e.X] {
+		case OAnd:
+			return func() int64 { return l() & r() }
+		case OOr:
+			return func() int64 { return l() | r() }
+		}
+		return func() int64 { return l() ^ r() }
 	case EAdd, ESub, EMul, EDiv, ERem, EMod:
 		l, r := f.term(e.L, cases), f.term(e.R, cases)
 		if f.no {
@@ -202,7 +221,12 @@ func (f *finite) term(e *Expr, cases int64) func() int64 {
 			case k == ERem:
 				return a % b
 			}
-			return ((a % b) + b) % b
+			if a %= b; PlantFiniteModWraps {
+				return (a + b) % b
+			} else if a < 0 {
+				a += b
+			}
+			return a
 		}
 	}
 	f.no = true

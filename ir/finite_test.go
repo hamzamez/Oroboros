@@ -28,6 +28,9 @@ func TestAFormulaOfFiniteRangesIsItsCases(t *testing.T) {
 		if r.Intn(6) == 0 {
 			return &Expr{K: EIte, Cond: prop(0, vs), L: term(d-1, vs), R: term(d-1, vs)}
 		}
+		if r.Intn(6) == 0 {
+			return &Expr{K: ESym, X: []string{"&", "|", "⊕"}[r.Intn(3)], Args: []*Expr{term(d-1, vs), term(d-1, vs)}}
+		}
 		return Binary([]ExprKind{EAdd, ESub, EMul, EDiv, ERem, EMod}[r.Intn(6)], term(d-1, vs), term(d-1, vs))
 	}
 	prop = func(d int, vs []string) *Prop {
@@ -72,9 +75,19 @@ func TestAFormulaOfFiniteRangesIsItsCases(t *testing.T) {
 	if holds, known := Closed(past); known {
 		t.Errorf("∀ x ∈ 1..2 : x * 2^62 > 9 has a case past the machine integer, and is said %v", holds)
 	}
+	// a remainder and its modulus, each of a machine integer, whose sum is of none (found by this search's seed 5, 2026-12-28)
+	near := &Prop{K: PForall, X: "x", Subs: []*Prop{All(Cmp("le", Const(0), x), Cmp("le", x, Const(9))), Cmp("lt", Binary(EMod, Binary(EAdd, x, Const(1<<62)), Const(1<<62+10000)), Const(10))}}
+	if holds, known := Closed(near); holds || !known {
+		t.Errorf("x + 2^62 leaves itself of 2^62 + 10000, which is not below 10, and is said %v, %v", holds, known)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	PlantFiniteModWraps = true
+	if holds, _ := Closed(near); !holds {
+		t.Error("PlantFiniteModWraps: the law is not said true, so this test cannot see it")
+	}
+	PlantFiniteModWraps = false
 	PlantFiniteWraps = true
 	defer func() { PlantFiniteWraps = false }()
 	if holds, known := Closed(&Prop{K: PForall, X: "x", Subs: []*Prop{All(Cmp("le", Const(2), x), Cmp("le", x, Const(2))), past.Subs[1]}}); !known || holds {

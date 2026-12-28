@@ -1443,13 +1443,25 @@ func (x *prover) symbol(n, f string, args []V) {
 	x.symAt(n, f, as)
 }
 
+// PlantTableAfterABar puts a `|` between a function and the table it is of, as before: a function made for `fn(a, b) { a | b }` has one in its name, which was cut there, so what a ∀ says of it was
+// tried nowhere, and next/fenwick refused `|` and took `&` (TestTheTreeTakesOr).
+var PlantTableAfterABar bool
+
+// ofItsTable parts a function's name from the table it is of, in what no name has in it.
+func ofItsTable() string {
+	if PlantTableAfterABar {
+		return "|"
+	}
+	return "\x1f"
+}
+
 func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger.Lin) {
 	var as []presburger.Lin
 	f, of := e.X, V(-1)
 	for _, a := range e.Args {
 		// A SPEC OF A TABLE is a function for each table: sum(t, i) and sum(t, j) are one value where i = j, and t is one (ADR 0230)
 		if (e.Spec != nil || e.X == core.ElemsName) && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
-			f += "|" + x.valueName(args[a.I])
+			f += ofItsTable() + x.valueName(args[a.I])
 			if e.X == core.ElemsName {
 				of = args[a.I]
 			}
@@ -1797,7 +1809,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		syms = old
 	}
 	for _, f := range syms {
-		name, _, _ := strings.Cut(f.f, "|")
+		name, _, _ := strings.Cut(f.f, ofItsTable())
 		if PlantSpecUnmatched {
 			name = f.f
 		}

@@ -62,10 +62,10 @@ func TestABodyAnswersNoDigits(t *testing.T) {
 		t.Error("PlantLoopsCallsKept: the count is a word all the same")
 	}
 	eval.PlantDigitsAnswered = true
-	_, n := closedOnWindows(t, "serves.oro")
+	text, _ = closedOnWindows(t, "vouched.oro") // the program stands: the count is right, and is held in digits
 	eval.PlantDigitsAnswered = false
-	if n < 100 {
-		t.Errorf("PlantDigitsAnswered: %d opened, and the program stands", n)
+	if !strings.Contains(text, adds) {
+		t.Error("PlantDigitsAnswered: the count is a word all the same")
 	}
 }
 

@@ -1,0 +1,62 @@
+// AN ARRAY THAT KNOWS ITS SHAPE AND THE KIND OF ITS ELEMENTS, COM'S SAFEARRAY. No header's: oaidl.h has the struct, whose last field is as long as another says, and oleauto.h the functions; here is the handle of one, and what is known of it.
+//
+// It is a function  a : Π d ∈ 1..dims(a), L(d)..U(d) → value(vartype(a))  in memory of oleaut32's, with a count of its locks. It owns its elements: a text put in is copied, and what is read out is a copy.
+//
+//     {emp}              a = SafeArrayCreate(vt, …)    {a ↦ _, no lock}          its kind and how many dimensions it has never change
+//     {a ↦ _}            k = SafeArrayAccessData(a)    {k ↦ a}                   one lock more; its bytes may be read and written
+//     {k ↦ a}            SafeArrayUnaccessData(a, k)   {a ↦ _}
+//     {a ↦ _, no lock}   SafeArrayDestroy(a)           {emp}                     with a lock out Windows refuses it, DISP_E_ARRAYISLOCKED, and it is never given back
+//
+// So k holds a: a is ended after k, whoever writes it. The compiler does, `free` below, at a's last use (ADR 0292), as it does a text's; the unlocking is the program's to write.
+module windows/safearray {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/oaidl
+    use windows/oleauto
+    use windows/winnt
+    use windows/wtypes
+
+    pub set SAFEARRAY = host "SAFEARRAY*"
+    // of what kind its elements are, a VARIANT's vt; how many dimensions; and how many bytes an element has: symbols of the logic, which the three functions that ask answer
+    pub fn vartype(a ∈ SAFEARRAY) (wtypes.VARTYPE)
+    pub fn dims(a ∈ SAFEARRAY) (0..65535)
+    pub fn elemsize(a ∈ SAFEARRAY) (minwindef.UINT)
+
+    pub fn free(a ∈ SAFEARRAY) () implicit where a ↦ _ { host stmt call SafeArrayDestroy(a) stdcall lib "oleaut32" }
+
+    // its elements' memory while it is locked for it: which array's, of what kind its elements are, and how many bytes there are
+    pub set DATA = host "SAFEARRAY_DATA__*"
+    pub fn locked(k ∈ DATA) (SAFEARRAY)
+    pub fn elements(k ∈ DATA) (wtypes.VARTYPE)
+    pub fn extent(k ∈ DATA) (basetsd.SIZE_T)
+
+    // an index of an array of one dimension or two, the second read of two alone; and the bounds of each of two. The first moves fastest in memory
+    pub set LONG_2 = record { first ∈ winnt.LONG, second ∈ winnt.LONG }
+    repr LONG_2 c(first, second)
+    pub set SAFEARRAYBOUND_2 = record { first ∈ oaidl.SAFEARRAYBOUND, second ∈ oaidl.SAFEARRAYBOUND }
+    repr SAFEARRAYBOUND_2 c(first, second)
+    pub fn bound(n ∈ minwindef.ULONG, least ∈ winnt.LONG) (oaidl.SAFEARRAYBOUND) { record { cElements : n, lLbound : least } }
+
+    // how many bytes are there: an element's, as many times as the array has elements; 0 of an array with none, or whose last dimension alone does not make it 2 GB or more
+    pub fn size(a ∈ SAFEARRAY, k ∈ DATA) (r ∈ basetsd.SIZE_T) where `windows/safearray`.locked(k) == a ensure r <= `windows/safearray`.extent(k) {
+        d = oleauto.SafeArrayGetDim(a)
+        known(k, loop i = 1, n = oleauto.SafeArrayGetElemsize(a) {
+            i > d || n == 0 -> n
+            else -> {
+                (l, _) = oleauto.SafeArrayGetLBound(a, i)
+                (u, _) = oleauto.SafeArrayGetUBound(a, i)
+                c = u - l + 1
+                if 0 < c && c < 2^31 && n < 2^31 && n * c <= sup(basetsd.SIZE_T) { again(i + 1, n * c) } else { 0 }
+            }
+        })
+    }
+    fn known(k ∈ DATA, n ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) ensure r == n && r <= extent(k) && k' ↦ _ { host expr "add ${n}, 0" }
+    // its first n bytes out, and in where they are numbers: an address written there would be ended as the array's
+    pub fn read(k ∈ DATA, d ∈ Array(0..255) inout, n ∈ basetsd.SIZE_T) () where n <= len(d) && n <= extent(k) ensure k' ↦ _ && d' ↦ _ { host stmt call RtlMoveMemory(d, k, n) stdcall lib "kernel32" }
+    pub fn write(k ∈ DATA, s ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(s) && n <= extent(k) && elements(k) != 8 && elements(k) != 9 && elements(k) != 12 && elements(k) != 13 && elements(k) != 36 ensure k' ↦ _ && s' == s && s' ↦ _ { host stmt call RtlMoveMemory(k, s, n) stdcall lib "kernel32" }
+
+    // a lock without the memory, and the two things SafeArrayAddRef pins, each given back by its own function
+    pub set LOCK = host "SAFEARRAY_LOCK__*"
+    pub set PINNED = host "SAFEARRAY_PINNED__*"
+    pub set PINNED_DATA = host "SAFEARRAY_PINNED_DATA__*"
+}

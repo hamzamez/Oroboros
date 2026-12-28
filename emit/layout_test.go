@@ -64,6 +64,8 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			"typedef struct { const BYTE *piece; } ONE_PIECE;\ntypedef struct { DWORD n; } ONE_LENGTH;\ntypedef struct { PCCERT_CONTEXT c; } ONE_CERTIFICATE;\ntypedef struct { LPSTR oid; } ONE_USAGE;\n" +
 			// a VARIANT's union by its two words, of which i686 has the first two halves (targets/win32/oaidl.oro)
 			"#define lo llVal\n#define hi pRecInfo\n" +
+			// the first of the two as what its value owns (targets/win32/variant.oro), and two indices and two bounds, tables in C (targets/win32/safearray.oro)
+			"#define held byref\ntypedef struct { LONG first, second; } LONG_2;\ntypedef struct { SAFEARRAYBOUND first, second; } SAFEARRAYBOUND_2;\n" +
 			// a hash of four numbers, an array's in C
 			"#define LastWrittenLow LastWritten.dwLowDateTime\n#define LastWrittenHigh LastWritten.dwHighDateTime\n#define HashPart1 dwData[0]\n#define HashPart2 dwData[1]\n#define HashPart3 dwData[2]\n#define HashPart4 dwData[3]\n")
 		for _, n := range names {
@@ -74,7 +76,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s on %s: %v", n, target, err)
 			}
-			if c == "VARIANT" && target == "windows32" { // eight there, of its union's widest: it goes by value alone, and a stdcall of i686 has its arguments at four
+			if (c == "VARIANT" || c == "VARIANT_owned") && target == "windows32" { // eight there, of its union's widest: one goes by value, and a stdcall of i686 has its arguments at four, and the other by an address, which Windows asks no more of
 				align = 8
 			}
 			// A STRUCT OF ONE PURPOSE has its name and a word of ours in small letters, STARTUPINFOA_told, and is laid out as it is

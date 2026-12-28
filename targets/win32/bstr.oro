@@ -20,7 +20,7 @@ module windows/bstr {
     // a text as one, 'none where there is no memory for it or it is too long; and one as a text, which is empty where its units are no text
     pub fn from(s ∈ String) (Option(Text)) where nulfree(s) {
         w = stringapiset.wide(s)
-        if len(w) <= 2^31 { of(w[0:len(w)-2]) } else { 'none }
+        if len(w) <= 1000000000 { of(w[0 : 2 * stringapiset.units(w)]) } else { 'none } // wide has room for more units than a text has, "é" one and room for two
     }
     pub fn read(b ∈ Text) (String) {
         n = size(b)

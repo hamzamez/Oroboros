@@ -82,7 +82,9 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 		"PlantRepresentationRedecided": {&ir.PlantRepresentationRedecided, into},
 	} {
 		*c.plant = true
+		ir.PlantRungForgets = true // which hides it (pastrung-2026-12-28 §1)
 		_, err := runOnMayFail(t, c.src, "go")
+		ir.PlantRungForgets = false
 		*c.plant = false
 		if err == nil {
 			t.Errorf("with %s, the program should be refused again, so the witness can fail", name)

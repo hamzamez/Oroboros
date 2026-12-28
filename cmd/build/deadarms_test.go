@@ -305,3 +305,28 @@ export fn main() () { run(2) }
 		t.Errorf("with n handed on it should be refused, got %v", err)
 	}
 }
+
+// A WRAPPED OPERAND IS NOT THE INTEGER IT WAS (ir/relate.go; pastrung-2026-12-28 §6): m + 1 in the unsigned word is m less 2^64 - 1 there, and the difference read as the integers' said that nothing arrives. Drawn by TestRandomGuards.
+func TestAWrappedOperandIsNoIntegers(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { io.print_int({ if m == 9223372036854775807 { v2 = ((m - (0 - 1)) + (2147483648 + m)); (v2 - v2) } else { m } }) }
+fn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 7 -> (); else -> { n = case { k == 0 -> 9223372036854775806; k == 1 -> 4611686018427387904; k == 2 -> 1; k == 3 -> 8; k == 4 -> 9223372036854775807; k == 5 -> 9; k == 6 -> (0 - 1); k == 7 -> 8; else -> 0 }; m = case { k == 0 -> (0 - 7); k == 1 -> 4294967296; k == 2 -> (0 - 1237940039285380274899124224); k == 3 -> 18446744073709551616; k == 4 -> (0 - 9223372036854775808); k == 5 -> 2; k == 6 -> 18446744073709551615; k == 7 -> 2; else -> 0 }; f(mk(q, n), mk(q, m)); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "-7 4294967296 -1237940039285380274899124224 18446744073709551616 -9223372036854775808 2 18446744073709551615 2" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantWrappedReadExact = true
+	_, err := runOn(t, src, "go")
+	ir.PlantWrappedReadExact = false
+	if err == nil || !strings.Contains(err.Error(), "[1, 0]") {
+		t.Errorf("read as the integers' it should be refused, got %v", err)
+	}
+}

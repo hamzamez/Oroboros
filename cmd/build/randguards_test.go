@@ -32,6 +32,7 @@ func TestRandomGuards(t *testing.T) {
 		return
 	}
 	ir.PlantPastTheWordTested = true
+	ir.PlantDeadPastTheRung = true // an operation never computed is 0 past the rung too, which hides it in these twelve (pastrung-2026-12-28 §2)
 	failed := 0
 	for k := int64(1); k <= 12; k++ {
 		src, want := guardProgram(k)
@@ -40,6 +41,7 @@ func TestRandomGuards(t *testing.T) {
 		}
 	}
 	ir.PlantPastTheWordTested = false
+	ir.PlantDeadPastTheRung = false
 	if failed == 0 {
 		t.Error("a test past the words left a test: none of twelve fixed programs fails")
 	}

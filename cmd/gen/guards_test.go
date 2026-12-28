@@ -48,7 +48,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		{"a constant divisor, beside a product the prover's arithmetic does not hold", "go",
 			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2^63 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof, []*bool{&presburger.PlantCoefficientWord, &eval.PlantPlainClaimOwed}},
 		{"a product where nothing arrives", "go",
-			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, []*bool{&ir.PlantResultStaysExact}},
+			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, []*bool{&ir.PlantResultStaysExact, &ir.PlantDeadPastTheRung}},
 		{"a remainder known by a relation", "go",
 			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid, []*bool{&ir.PlantResultStaysExact}},
 		{"a value the tests around it put in the signed word, held in the unsigned one", "go",
@@ -105,5 +105,33 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	golang.PlantChainPastAVariable, golang.PlantUnreadLeft, plan.PlantUnreadReads = false, false, false
 	if err != nil || unread(out) == 0 {
 		t.Errorf("with the chain past the variable, want one unread: %v", err)
+	}
+}
+
+// A RESULT DECLARED IN THE UNSIGNED WORD IS GIVEN ONE, though no value of the function is one (ir/words.go, asked; pastrung-2026-12-28 §7): a quotient, always below 2^41, answered in 0..2^63 was written as Go's int out of a function of a uint64, which Go refuses, and of a square in two words
+// it was no program of the IR.
+func TestAWordAnsweredAsTheUnsignedOne(t *testing.T) {
+	planted.Beside(t)
+	const one = "export fn f(n ∈ 0..2^40) (0..2^63) { n / 7 }"
+	const is = "return uint64((v0 / 7))"
+	if got, err := genGo(t, one); err != nil || !strings.Contains(got, is) {
+		t.Errorf("%v\n%s", err, got)
+	}
+	const two = "export fn f(n ∈ 0..2^40) (0..3^40) { n * n / 2^40 }"
+	if _, err := genGo(t, two); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantOnlyValuesAsk = true
+	got, err := genGo(t, one)
+	_, err2 := genGo(t, two)
+	ir.PlantOnlyValuesAsk = false
+	if err == nil && strings.Contains(got, is) {
+		t.Errorf("with nothing asked of the declarations:\n%s", got)
+	}
+	if err2 == nil || !strings.Contains(err2.Error(), "W5") {
+		t.Errorf("with nothing asked of the declarations, a square's quotient: %v", err2)
 	}
 }

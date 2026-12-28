@@ -220,6 +220,9 @@ func (a *intervals) mayRelate(v V) bool {
 var relWord = map[string]bool{"u64-of": true, "int-of-u64": true, "big-of": true, "big-word": true, "big-unsigned": true,
 	"u64+": true, "u64-": true, "u64/": true}
 
+// PlantWrappedReadExact reads the unsigned word's sum of a wrapped operand as ℤ's (TestAWrappedOperandIsNoIntegers).
+var PlantWrappedReadExact bool
+
 // PlantRelateOff skips relate: Bloch's midpoint over full words is then
 // refused on every target (TestBlochsMidpointIsProven).
 var PlantRelateOff bool
@@ -293,6 +296,15 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 				tr.defs = append(tr.defs, boundF(l, rangeE(ep{}, u64Max))...)
 			}
 			return l
+		}
+		// BUT NOT WHERE AN OPERAND WAS WRAPPED: the words pass converts each operand of + and − by the residue map, and −1 in U is 2⁶⁴ − 1. m − (−1) is then m − (2⁶⁴ − 1) + 2⁶⁴, and read as ℤ's difference, in [0, 2⁶⁴ − 1], it says that
+		// m ≥ 2⁶⁴ − 1: false, and what follows from it is anything. A right program was refused of a value that was none (pastrung-2026-12-28 §6). PlantWrappedReadExact.
+		if d.Name == "u64+" || d.Name == "u64-" {
+			for _, x := range d.Args {
+				if c := a.def[a.pl(x)]; c != nil && c.Op == OCall && c.Name == "u64-of" && len(c.Args) == 1 && !a.fs[c.Args[0]].v.within(ep{}, u64Max) && !PlantWrappedReadExact {
+					return tr.atom(v)
+				}
+			}
 		}
 		switch d.Name {
 		case "u64-of", "int-of-u64":

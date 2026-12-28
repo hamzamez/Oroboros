@@ -1831,6 +1831,7 @@ func (x *prover) say(r *Region) {
 		}
 		switch {
 		case s.Op == ORequire && s.Claim != nil && s.Claim.Asked && !PlantQuestionBelieved:
+		case s.Op == ORequire && s.Claim != nil && s.Claim.P.K == PTrue && !PlantMarkIsAFact: // it says nothing, as the mark of a definition's place does (outline.go)
 		case s.Op == ORequire && s.Claim != nil:
 			p := miniscope(s.Claim.P)
 			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.point(r, i)}, hard: !conjunctive(p), said: s.Claim.Assumed})
@@ -4177,6 +4178,10 @@ func claimsOwed(f *Func) int {
 	})
 	return n
 }
+
+// PlantMarkIsAFact takes `true` for a fact, as before: Windows' code has a mark where each definition began, each was a fact again at every way out of a loop, and a claim proven on Go from 555 facts was refused on
+// Windows with 743 (TestAMarkIsNoFact).
+var PlantMarkIsAFact bool
 
 // PlantQuestionPursued gives a question the Omega test's whole budget, as a claim (TestAQuestionIsLeft).
 var PlantQuestionPursued bool

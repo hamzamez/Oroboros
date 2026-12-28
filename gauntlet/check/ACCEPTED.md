@@ -17544,3 +17544,38 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - new source — `examples/win/sheet.oro go`
 - new source — `examples/win/sheet.oro java`
 - new source — `examples/win/sheet.oro windows`
+
+## 2026-12-28 — on e5d3efcc1, with uncommitted changes
+
+**Reason:** Two words are divided by any word, a remainder by a word past 2^63, and a long operation in a note cut between letters
+
+2840 runs: 1518 emitted, 1322 refused; 30586 of 30588 integer operations bounded, 10144 of 10382 loops proven. compiler pass, differential pass, tooling pass.
+
+26 change(s):
+
+- compiler output changed — `examples/num/balance.oro browser`
+- compiler output changed — `examples/num/balance.oro go`
+- compiler output changed — `examples/num/balance.oro java`
+- compiler output changed — `examples/num/balance.oro windows`
+- emitted text changed — `examples/num/period.oro java`
+- compiler output changed — `examples/num/period.oro java`
+- emitted text changed — `examples/report/sales.oro go`
+- compiler output changed — `examples/report/sales.oro go`
+- emitted text changed — `examples/report/sales.oro java`
+- compiler output changed — `examples/report/sales.oro java`
+- emitted text changed — `examples/report/sales.oro windows`
+- compiler output changed — `examples/report/sales.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro go`
+- compiler output changed — `gauntlet/differential/cases/mod64.oro go`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro java`
+- compiler output changed — `gauntlet/differential/cases/mod64.oro java`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- compiler output changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `lib/num/u128.oro go`
+- emitted text changed — `lib/num/u128.oro java`

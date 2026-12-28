@@ -79,32 +79,22 @@ public final class lib_num_u128.java {
 		} else {
 			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 		}
-		final boolean v45 = ((Long.compareUnsigned(0, v2) < 0));
-		long v46 = 0;
-		if (v45) {
-			final long v51 = (Long.divideUnsigned(v20, v2));
-			v46 = v51;
+		final boolean v41 = ((Long.compareUnsigned(v20, v2) < 0));
+		long v42 = 0;
+		if (v41) {
+			final long v46l = 0L;
+			final long v46h = (v20 << 0);
+			final long v47l = (v46l | v1);
+			final long v47h = (v46h | 0L);
+			final long v48q = oroDivlu(v47h, v47l, v2);
+			final long v48 = v48q;
+			v42 = v48;
 		} else {
 			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 		}
-		final long v57 = (v46 * v2);
-		final long v59 = (v20 - v57);
-		final boolean v61 = ((Long.compareUnsigned(v59, v2) < 0));
-		long v62 = 0;
-		if (v61) {
-			final long v66l = 0L;
-			final long v66h = (v59 << 0);
-			final long v67l = (v66l | v1);
-			final long v67h = (v66h | 0L);
-			final long v68q = oroDivlu(v67h, v67l, v2);
-			final long v68 = v68q;
-			v62 = v68;
-		} else {
-			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
-		}
-		final long v75 = (v62 * v2);
-		final long v77 = (v1 - v75);
-		return new Tup_long_long_long(v28, v30, v77);
+		final long v55 = (v42 * v2);
+		final long v57 = (v1 - v55);
+		return new Tup_long_long_long(v28, v30, v57);
 	}
 
 	public static Tup_long_long_int genMulw(long v0, long v1, long v2) {

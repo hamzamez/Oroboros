@@ -2,32 +2,24 @@
 
 package gauntlet
 
-import "math/big"
+import "math/bits"
 
 var oroGentblf95db4a5e680f055___int = []int{0, 12345678901234567, 9223372036854775807, 4611686018427387904}
 
 func GenRun(v0 int) int {
 	v1 := oroGentblf95db4a5e680f055___int
-	v5 := (big.NewInt(int64(2)))
-	v8 := (big.NewInt(int64(1)))
-	v9 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v1[v0]))), v5)), v8))
+	v9 := ((((uint64(v1[v0]) * uint64(2))) + uint64(1)))
 	v12 := oroGentblf95db4a5e680f055___int
-	v16 := (big.NewInt(int64(2)))
-	v19 := (big.NewInt(int64(1)))
-	v20 := (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(v12[(3 - v0)]))), v16)), v19))
-	v23 := (big.NewInt(int64(3)))
-	v26 := (big.NewInt(int64(18446)))
-	v28 := (big.NewInt(int64(1000000000000000)))
-	v29 := (new(big.Int).Mul(v26, v28))
-	v31 := (big.NewInt(int64(744073709551615)))
-	v32 := (new(big.Int).Add(v29, v31))
-	v38 := (big.NewInt(int64(18446)))
-	v40 := (big.NewInt(int64(1000000000000000)))
-	v41 := (new(big.Int).Mul(v38, v40))
-	v43 := (big.NewInt(int64(744073709551615)))
-	v44 := (new(big.Int).Add(v41, v43))
-	v47 := (big.NewInt(int64(1000000007)))
-	v51 := (big.NewInt(int64(1000000009)))
-	return ((int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Quo((new(big.Int).Mul(v9, v20)), v23)), v32)), v47)).Int64())) + (int((new(big.Int).Mod((new(big.Int).And((new(big.Int).Rsh((new(big.Int).Mul(v9, v20)), uint(5))), v44)), v51)).Int64())))
+	v20 := ((((uint64(v12[(3 - v0)]) * uint64(2))) + uint64(1)))
+	v21h, v21l := bits.Mul64(v9, v20)
+	v36l := uint64(0)
+	v36h := uint64(int(((v21h % uint64(3)))))
+	v37l := (v36l | v21l)
+	v37h := (v36h | uint64(0))
+	v39q, _ := bits.Div64(v37h, v37l, uint64(3))
+	v39 := v39q
+	v42h, v42l := bits.Mul64(v9, v20)
+	v56 := (int(v42h) << 59)
+	return (int(((v39 % uint64(1000000007)))) + int(((((((v42l >> 5)) | uint64(v56))) % uint64(1000000009)))))
 }
 

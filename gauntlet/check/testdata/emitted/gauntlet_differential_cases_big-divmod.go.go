@@ -2,40 +2,55 @@
 
 package gauntlet
 
-import "math/big"
+import "math/bits"
 
 func GenRun(v0 int) int {
-	v6 := (big.NewInt(int64((v0 + 7))))
-	var v7 int = 0
-	for ; ; v7 = (v7 + 1) {
-		if (v7 >= 6) {
+	v9 := uint64(0)
+	v10 := uint64((v0 + 7))
+	var v11 int = 0
+	for ; ; v11 = (v11 + 1) {
+		if (v11 >= 6) {
 			break
 		}
-		v13 := (big.NewInt(int64(999983)))
-		v14 := (v6.Mul(v6, v13))
-		v6 = v14
+		v21h, v21l := bits.Mul64(v10, uint64(999983))
+		v23 := int(v21h)
+		v32 := (int(v9) * 999983)
+		v33 := (v23 + v32)
+		v9, v10 = uint64(v33), v21l
 		continue
 	}
-	v18 := (big.NewInt(int64(100000000)))
-	v21 := (int(new(big.Int).Rem((new(big.Int).Quo(v6, v18)), big.NewInt(int64(100000000))).Int64()))
-	v23 := (big.NewInt(int64(11)))
-	v26 := v23
-	var v27 int = 0
-	for ; ; v27 = (v27 + 1) {
-		if (v27 >= 6) {
+	v47l := uint64(0)
+	v47h := uint64(int(((v9 % uint64(100000000)))))
+	v48l := (v47l | v10)
+	v48h := (v47h | uint64(0))
+	v50q, _ := bits.Div64(v48h, v48l, uint64(100000000))
+	v50 := v50q
+	v61l := uint64(0)
+	v61h := uint64(int(((((v9 / uint64(100000000))) % uint64(100000000)))))
+	v62l := (v61l | v50)
+	v62h := (v61h | uint64(0))
+	_, v64r := bits.Div64(v62h, v62l, uint64(100000000))
+	v64 := int(v64r)
+	v72 := uint64(0)
+	v73 := uint64(11)
+	var v74 int = 0
+	for ; ; v74 = (v74 + 1) {
+		if (v74 >= 6) {
 			break
 		}
-		v33 := (big.NewInt(int64(999983)))
-		v34 := (v26.Mul(v26, v33))
-		v26 = v34
+		v84h, v84l := bits.Mul64(v73, uint64(999983))
+		v86 := int(v84h)
+		v95 := (int(v72) * 999983)
+		v96 := (v86 + v95)
+		v72, v73 = uint64(v96), v84l
 		continue
 	}
-	var v38 int
-	if (v6.Cmp(v26) > 0) {
-		v38 = 1000000000000
+	var v114 int
+	if (((v72 < v9)) || (((v72 == v9)) && ((v73 < v10)))) {
+		v114 = 1000000000000
 	} else {
-		v38 = 0
+		v114 = 0
 	}
-	return (v21 + v38)
+	return (v64 + v114)
 }
 

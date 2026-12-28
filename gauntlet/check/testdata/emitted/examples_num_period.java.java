@@ -2,7 +2,6 @@
 
 public final class examples_num_period.java {
     private static final byte[] orotbl2b532106304da6cc_byte__ = new byte[]{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};
-    private static final java.math.BigInteger oroBig0 = new java.math.BigInteger("18446744073709551615");
 
     // THE QUOTIENT OF A 128-BIT NATURAL BY A 64-BIT ONE, u1 < v so that it
     // fits 64 bits: Knuth's Algorithm D for two digits by one in base 2^32
@@ -910,52 +909,70 @@ public final class examples_num_period.java {
 								if (v1137) {
 									break;
 								}
-								final java.math.BigInteger v1140 = (java.math.BigInteger.valueOf(v1111));
-								final java.math.BigInteger v1141 = (java.math.BigInteger.valueOf(v1111));
-								final java.math.BigInteger v1142 = (v1140.multiply(v1141));
-								final java.math.BigInteger v1143 = (java.math.BigInteger.valueOf(v20));
-								final java.math.BigInteger v1144 = (v1142.divide(v1143));
-								final java.math.BigInteger v1146 = (v1144.and(oroBig0));
-								final long v1147 = (v1146.longValue());
-								final long v1149 = (v1147 * v20);
-								final java.math.BigInteger v1151 = (v1142.and(oroBig0));
-								final long v1152 = (v1151.longValue());
-								final long v1154 = (v1152 - v1149);
-								final long v1156 = (v1154 & 9223372036854775807L);
-								final long v1158 = (v1112 >> 1);
-								final long v1160 = (v1112 & 1);
-								final boolean v1162 = (v1160 == 1);
-								long v1163 = 0;
-								if (v1162) {
-									final java.math.BigInteger v1165 = (java.math.BigInteger.valueOf(v1113));
-									final java.math.BigInteger v1166 = (java.math.BigInteger.valueOf(v1111));
-									final java.math.BigInteger v1167 = (v1165.multiply(v1166));
-									final java.math.BigInteger v1168 = (java.math.BigInteger.valueOf(v20));
-									final java.math.BigInteger v1169 = (v1167.divide(v1168));
-									final java.math.BigInteger v1171 = (v1169.and(oroBig0));
-									final long v1172 = (v1171.longValue());
-									final long v1174 = (v1172 * v20);
-									final java.math.BigInteger v1176 = (v1167.and(oroBig0));
-									final long v1177 = (v1176.longValue());
-									final long v1179 = (v1177 - v1174);
-									final long v1181 = (v1179 & 9223372036854775807L);
-									v1163 = v1181;
+								final long v1140l = (v1111 * v1111);
+								final long v1140h = Math.multiplyHigh(v1111, v1111);
+								final long v1142 = v1140h;
+								final long v1144 = v1140l;
+								final long v1147 = (Long.remainderUnsigned(v1142, v20));
+								final boolean v1148 = ((Long.compareUnsigned(v1147, v20) < 0));
+								long v1149 = 0;
+								if (v1148) {
+									final long v1153l = 0L;
+									final long v1153h = (v1147 << 0);
+									final long v1154l = (v1153l | v1144);
+									final long v1154h = (v1153h | 0L);
+									final long v1155q = oroDivlu(v1154h, v1154l, v20);
+									final long v1155 = v1155q;
+									v1149 = v1155;
 								} else {
-									v1163 = v1113;
+									throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 								}
-								v1111 = v1156;
-								v1112 = v1158;
-								v1113 = v1163;
+								final long v1163 = ((v1149 * v20));
+								final long v1169 = ((v1144 - v1163));
+								final long v1172 = (v1169 & 9223372036854775807L);
+								final long v1174 = (v1112 >> 1);
+								final long v1176 = (v1112 & 1);
+								final boolean v1178 = (v1176 == 1);
+								long v1179 = 0;
+								if (v1178) {
+									final long v1181l = (v1113 * v1111);
+									final long v1181h = Math.multiplyHigh(v1113, v1111);
+									final long v1183 = v1181h;
+									final long v1185 = v1181l;
+									final long v1188 = (Long.remainderUnsigned(v1183, v20));
+									final boolean v1189 = ((Long.compareUnsigned(v1188, v20) < 0));
+									long v1190 = 0;
+									if (v1189) {
+										final long v1194l = 0L;
+										final long v1194h = (v1188 << 0);
+										final long v1195l = (v1194l | v1185);
+										final long v1195h = (v1194h | 0L);
+										final long v1196q = oroDivlu(v1195h, v1195l, v20);
+										final long v1196 = v1196q;
+										v1190 = v1196;
+									} else {
+										throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
+									}
+									final long v1204 = ((v1190 * v20));
+									final long v1210 = ((v1185 - v1204));
+									final long v1213 = (v1210 & 9223372036854775807L);
+									v1179 = v1213;
+								} else {
+									v1179 = v1113;
+								}
+								v1111 = v1172;
+								v1112 = v1174;
+								v1113 = v1179;
 								continue;
 							}
-							final boolean v1184 = (v1113 == 1);
-							v1106 = v1184;
+							final boolean v1216 = (v1113 == 1);
+							v1106 = v1216;
 						} else {
 							v1106 = false;
 						}
 						if (v1106) {
-							final long v1190 = (v1092 / v1103);
-							v1092 = v1190;
+							final long v1222 = (v1092 / v1103);
+							v1092 = v1222;
 							continue;
 						}
 						continue;
@@ -964,186 +981,213 @@ public final class examples_num_period.java {
 				}
 				v34 = v588;
 			}
-			final String v1193 = (Long.toString(v1));
-			final String v1195 = ("1/".concat(v1193));
-			final boolean v1197 = (v34 == 0);
-			String v1198 = "";
-			if (v1197) {
-				v1198 = " ends";
+			final String v1225 = (Long.toString(v1));
+			final String v1227 = ("1/".concat(v1225));
+			final boolean v1229 = (v34 == 0);
+			String v1230 = "";
+			if (v1229) {
+				v1230 = " ends";
 			} else {
-				final String v1202 = (Long.toString(v34));
-				final String v1204 = (" has a period of ".concat(v1202));
-				v1198 = v1204;
+				final String v1234 = (Long.toString(v34));
+				final String v1236 = (" has a period of ".concat(v1234));
+				v1230 = v1236;
 			}
-			final String v1205 = (v1195.concat(v1198));
-			int v1208 = 0;
-			int v1207 = 0;
-			for (;; v1208 = (v1208 + 1)) {
-				final boolean v1212 = (v1208 >= 12);
-				if (v1212) {
-					v1207 = 0;
+			final String v1237 = (v1227.concat(v1230));
+			int v1240 = 0;
+			int v1239 = 0;
+			for (;; v1240 = (v1240 + 1)) {
+				final boolean v1244 = (v1240 >= 12);
+				if (v1244) {
+					v1239 = 0;
 					break;
 				}
-				final byte[] v1216 = orotbl2b532106304da6cc_byte__;
-				final int v1217 = v1216[v1208];
-				final int v1218 = (int) ((v1 % v1217));
-				final boolean v1220 = (v1218 == 0);
-				if (v1220) {
-					final byte[] v1222 = orotbl2b532106304da6cc_byte__;
-					final int v1223 = v1222[v1208];
-					v1207 = v1223;
+				final byte[] v1248 = orotbl2b532106304da6cc_byte__;
+				final int v1249 = v1248[v1240];
+				final int v1250 = (int) ((v1 % v1249));
+				final boolean v1252 = (v1250 == 0);
+				if (v1252) {
+					final byte[] v1254 = orotbl2b532106304da6cc_byte__;
+					final int v1255 = v1254[v1240];
+					v1239 = v1255;
 					break;
 				}
 				continue;
 			}
-			final boolean v1228 = (v1207 > 0);
-			final boolean v1229 = (v1228 || (v1 < 2));
-			boolean v1236 = false;
-			if (v1229) {
-				final boolean v1237 = (v1 == v1207);
-				v1236 = v1237;
+			final boolean v1260 = (v1239 > 0);
+			final boolean v1261 = (v1260 || (v1 < 2));
+			boolean v1268 = false;
+			if (v1261) {
+				final boolean v1269 = (v1 == v1239);
+				v1268 = v1269;
 			} else {
-				final boolean v1241 = (v1 < 1681);
-				boolean v1242 = false;
-				if (v1241) {
-					v1242 = true;
+				final boolean v1273 = (v1 < 1681);
+				boolean v1274 = false;
+				if (v1273) {
+					v1274 = true;
 				} else {
-					final long v1247 = (v1 - 1);
-					long v1251 = v1247;
-					long v1252 = 0;
-					for (;; v1252 = (v1252 + 1)) {
-						final long v1260 = (v1251 & 1);
-						final boolean v1262 = (v1260 == 1);
-						if (v1262) {
+					final long v1279 = (v1 - 1);
+					long v1283 = v1279;
+					long v1284 = 0;
+					for (;; v1284 = (v1284 + 1)) {
+						final long v1292 = (v1283 & 1);
+						final boolean v1294 = (v1292 == 1);
+						if (v1294) {
 							break;
 						}
-						final long v1266 = (v1251 >> 1);
-						v1251 = v1266;
+						final long v1298 = (v1283 >> 1);
+						v1283 = v1298;
 						continue;
 					}
-					int v1271 = 0;
-					boolean v1270 = false;
-					for (;; v1271 = (v1271 + 1)) {
-						final boolean v1275 = (v1271 >= 12);
-						if (v1275) {
-							v1270 = true;
+					int v1303 = 0;
+					boolean v1302 = false;
+					for (;; v1303 = (v1303 + 1)) {
+						final boolean v1307 = (v1303 >= 12);
+						if (v1307) {
+							v1302 = true;
 							break;
 						}
-						final byte[] v1279 = orotbl2b532106304da6cc_byte__;
-						final int v1280 = v1279[v1271];
-						long v1283 = v1280;
-						long v1284 = v1251;
-						long v1285 = 1;
+						final byte[] v1311 = orotbl2b532106304da6cc_byte__;
+						final int v1312 = v1311[v1303];
+						long v1315 = v1312;
+						long v1316 = v1283;
+						long v1317 = 1;
 						for (;;) {
-							final boolean v1309 = (v1284 <= 0);
-							if (v1309) {
+							final boolean v1341 = (v1316 <= 0);
+							if (v1341) {
 								break;
 							}
-							final java.math.BigInteger v1312 = (java.math.BigInteger.valueOf(v1283));
-							final java.math.BigInteger v1313 = (java.math.BigInteger.valueOf(v1283));
-							final java.math.BigInteger v1314 = (v1312.multiply(v1313));
-							final java.math.BigInteger v1315 = (java.math.BigInteger.valueOf(v1));
-							final java.math.BigInteger v1316 = (v1314.divide(v1315));
-							final java.math.BigInteger v1318 = (v1316.and(oroBig0));
-							final long v1319 = (v1318.longValue());
-							final long v1321 = (v1319 * v1);
-							final java.math.BigInteger v1323 = (v1314.and(oroBig0));
-							final long v1324 = (v1323.longValue());
-							final long v1326 = (v1324 - v1321);
-							final long v1328 = (v1326 & 9223372036854775807L);
-							final long v1330 = (v1284 >> 1);
-							final long v1332 = (v1284 & 1);
-							final boolean v1334 = (v1332 == 1);
-							long v1335 = 0;
-							if (v1334) {
-								final java.math.BigInteger v1337 = (java.math.BigInteger.valueOf(v1285));
-								final java.math.BigInteger v1338 = (java.math.BigInteger.valueOf(v1283));
-								final java.math.BigInteger v1339 = (v1337.multiply(v1338));
-								final java.math.BigInteger v1340 = (java.math.BigInteger.valueOf(v1));
-								final java.math.BigInteger v1341 = (v1339.divide(v1340));
-								final java.math.BigInteger v1343 = (v1341.and(oroBig0));
-								final long v1344 = (v1343.longValue());
-								final long v1346 = (v1344 * v1);
-								final java.math.BigInteger v1348 = (v1339.and(oroBig0));
-								final long v1349 = (v1348.longValue());
-								final long v1351 = (v1349 - v1346);
-								final long v1353 = (v1351 & 9223372036854775807L);
-								v1335 = v1353;
+							final long v1344l = (v1315 * v1315);
+							final long v1344h = Math.multiplyHigh(v1315, v1315);
+							final long v1346 = v1344h;
+							final long v1348 = v1344l;
+							final long v1351 = (Long.remainderUnsigned(v1346, v1));
+							final boolean v1352 = ((Long.compareUnsigned(v1351, v1) < 0));
+							long v1353 = 0;
+							if (v1352) {
+								final long v1357l = 0L;
+								final long v1357h = (v1351 << 0);
+								final long v1358l = (v1357l | v1348);
+								final long v1358h = (v1357h | 0L);
+								final long v1359q = oroDivlu(v1358h, v1358l, v1);
+								final long v1359 = v1359q;
+								v1353 = v1359;
 							} else {
-								v1335 = v1285;
+								throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 							}
-							v1283 = v1328;
-							v1284 = v1330;
-							v1285 = v1335;
+							final long v1367 = ((v1353 * v1));
+							final long v1373 = ((v1348 - v1367));
+							final long v1376 = (v1373 & 9223372036854775807L);
+							final long v1378 = (v1316 >> 1);
+							final long v1380 = (v1316 & 1);
+							final boolean v1382 = (v1380 == 1);
+							long v1383 = 0;
+							if (v1382) {
+								final long v1385l = (v1317 * v1315);
+								final long v1385h = Math.multiplyHigh(v1317, v1315);
+								final long v1387 = v1385h;
+								final long v1389 = v1385l;
+								final long v1392 = (Long.remainderUnsigned(v1387, v1));
+								final boolean v1393 = ((Long.compareUnsigned(v1392, v1) < 0));
+								long v1394 = 0;
+								if (v1393) {
+									final long v1398l = 0L;
+									final long v1398h = (v1392 << 0);
+									final long v1399l = (v1398l | v1389);
+									final long v1399h = (v1398h | 0L);
+									final long v1400q = oroDivlu(v1399h, v1399l, v1);
+									final long v1400 = v1400q;
+									v1394 = v1400;
+								} else {
+									throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
+								}
+								final long v1408 = ((v1394 * v1));
+								final long v1414 = ((v1389 - v1408));
+								final long v1417 = (v1414 & 9223372036854775807L);
+								v1383 = v1417;
+							} else {
+								v1383 = v1317;
+							}
+							v1315 = v1376;
+							v1316 = v1378;
+							v1317 = v1383;
 							continue;
 						}
-						final boolean v1356 = (v1285 == 1);
-						boolean v1357 = false;
-						if (v1356) {
-							v1357 = true;
+						final boolean v1420 = (v1317 == 1);
+						boolean v1421 = false;
+						if (v1420) {
+							v1421 = true;
 						} else {
-							long v1363 = 1;
-							long v1364 = v1285;
-							boolean v1362 = false;
-							for (;; v1363 = (v1363 + 1)) {
-								final long v1369 = (v1 - 1);
-								final boolean v1370 = (v1364 == v1369);
-								if (v1370) {
-									v1362 = true;
+							long v1427 = 1;
+							long v1428 = v1317;
+							boolean v1426 = false;
+							for (;; v1427 = (v1427 + 1)) {
+								final long v1433 = (v1 - 1);
+								final boolean v1434 = (v1428 == v1433);
+								if (v1434) {
+									v1426 = true;
 									break;
 								}
-								final boolean v1376 = (v1363 >= v1252);
-								if (v1376) {
-									v1362 = false;
+								final boolean v1440 = (v1427 >= v1284);
+								if (v1440) {
+									v1426 = false;
 									break;
 								}
-								final java.math.BigInteger v1384 = (java.math.BigInteger.valueOf(v1364));
-								final java.math.BigInteger v1385 = (java.math.BigInteger.valueOf(v1364));
-								final java.math.BigInteger v1386 = (v1384.multiply(v1385));
-								final java.math.BigInteger v1387 = (java.math.BigInteger.valueOf(v1));
-								final java.math.BigInteger v1388 = (v1386.divide(v1387));
-								final java.math.BigInteger v1390 = (v1388.and(oroBig0));
-								final long v1391 = (v1390.longValue());
-								final long v1393 = (v1391 * v1);
-								final java.math.BigInteger v1395 = (v1386.and(oroBig0));
-								final long v1396 = (v1395.longValue());
-								final long v1398 = (v1396 - v1393);
-								final long v1400 = (v1398 & 9223372036854775807L);
-								v1364 = v1400;
+								final long v1448l = (v1428 * v1428);
+								final long v1448h = Math.multiplyHigh(v1428, v1428);
+								final long v1450 = v1448h;
+								final long v1452 = v1448l;
+								final long v1455 = (Long.remainderUnsigned(v1450, v1));
+								final boolean v1456 = ((Long.compareUnsigned(v1455, v1) < 0));
+								long v1457 = 0;
+								if (v1456) {
+									final long v1461l = 0L;
+									final long v1461h = (v1455 << 0);
+									final long v1462l = (v1461l | v1452);
+									final long v1462h = (v1461h | 0L);
+									final long v1463q = oroDivlu(v1462h, v1462l, v1);
+									final long v1463 = v1463q;
+									v1457 = v1463;
+								} else {
+									throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
+								}
+								final long v1471 = ((v1457 * v1));
+								final long v1477 = ((v1452 - v1471));
+								final long v1480 = (v1477 & 9223372036854775807L);
+								v1428 = v1480;
 								continue;
 							}
-							v1357 = v1362;
+							v1421 = v1426;
 						}
-						if (v1357) {
+						if (v1421) {
 							continue;
 						}
-						v1270 = false;
+						v1302 = false;
 						break;
 					}
-					v1242 = v1270;
+					v1274 = v1302;
 				}
-				v1236 = v1242;
+				v1268 = v1274;
 			}
-			String v1405 = "";
-			if (v1236) {
-				v1405 = ", and is of a prime";
+			String v1485 = "";
+			if (v1268) {
+				v1485 = ", and is of a prime";
 			} else {
-				v1405 = "";
+				v1485 = "";
 			}
-			final String v1408 = (v1205.concat(v1405));
-			final String v1410 = (v1408.concat("\n"));
-			final byte[] v1411 = (v1410.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v1412 = (java.lang.System.out);
-			final int v1413 = v1411.length;
-			v1412.write(v1411, 0, v1413);
-			v1412.flush();
-			final boolean v1418 = (v1 > 4611686018427387903L);
-			if (v1418) {
+			final String v1488 = (v1237.concat(v1485));
+			final String v1490 = (v1488.concat("\n"));
+			final byte[] v1491 = (v1490.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v1492 = (java.lang.System.out);
+			final int v1493 = v1491.length;
+			v1492.write(v1491, 0, v1493);
+			v1492.flush();
+			final boolean v1498 = (v1 > 4611686018427387903L);
+			if (v1498) {
 				break;
 			}
-			final long v1422 = (2 * v1);
-			final long v1424 = (v1422 + 1);
-			v1 = v1424;
+			final long v1502 = (2 * v1);
+			final long v1504 = (v1502 + 1);
+			v1 = v1504;
 			continue;
 		}
 		return;

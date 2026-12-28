@@ -12,6 +12,7 @@ use go/math/bits as word
 use go/strconv
 use hamming
 use io
+use order
 use result
 use sort
 
@@ -75,7 +76,7 @@ export fn main() {
     given = array { ids[i] : i ∈ 0..n - 1 }
     if n > 0 {
         p = given[0]
-        t = sort.by(given, fn(x, y) { far(p, x) - far(p, y) })
+        t = sort.by(given, order.key(fn(x) { far(p, x) }))
         looked = loop i = 0, looked = 0 invariant 0 <= looked && looked <= i * most {
             i >= n -> looked
             else -> again(i + 1, looked + (near(t, p, i) - i - 1))

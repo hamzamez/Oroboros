@@ -20,9 +20,6 @@ most = 1000       // jobs at most
 never = 2^42      // later than 1000 jobs of the longest end, and never * most is a whole number in a browser too
 links = 4000      // "waits for" at most
 
-// by a, where a says nothing by b, and then by c
-fn in_turn(a, b, c) { if a != 0 { a } else if b != 0 { b } else { c } }
-
 pub export fn plan(text ∈ Array(0..255)) (String) {
     // what the lines say, job by job
     var from := array { 0 : _ ∈ 0..most - 1 }
@@ -72,7 +69,7 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
     // the jobs by arrival
     come = sort.places(array { arrives[j] : j ∈ 0..n - 1 }, fn(x, y) { x - y })
     // those that wait for nothing and no worker, the lowest rank first, of one rank the first to arrive, then the first written
-    before = fn(x, y) { in_turn(rank[x] - rank[y], arrives[x] - arrives[y], x - y) }
+    before = order.then(order.key(fn(j) { rank[j] }), order.then(order.key(fn(j) { arrives[j] }), order.key(fn(j) { j })))
     ready = heap.new(most, most, before)
     (s, now) = {
         // those that run, each its end and its number in one: the first to end is least

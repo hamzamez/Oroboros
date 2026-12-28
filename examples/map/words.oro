@@ -12,6 +12,7 @@
 //   go run ./cmd/build -target=go -o words.exe examples/map/words.oro
 use os
 use io
+use order
 use result
 use sort
 
@@ -51,7 +52,7 @@ fn report(m) {
     ks = keys(m)
     n = len(ks)
     ns = alloc(array { case m[ks[i]] { 'some(k) -> k; 'none -> 0 } : i ∈ 0..n-1 })
-    ord = sort.by(array { i : i ∈ 0..n-1 }, fn(i, j) { ns[j] - ns[i] })
+    ord = sort.by(array { i : i ∈ 0..n-1 }, order.reversed(order.key(fn(i) { ns[i] })))
     loop i = 0 {
         i >= n || i >= 20 -> ()
         else -> { io.print_line(decimal(ns[ord[i]]) ++ "\t" ++ ks[ord[i]]); again(i + 1) }

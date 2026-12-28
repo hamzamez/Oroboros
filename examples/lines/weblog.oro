@@ -164,7 +164,7 @@ fn ranked(m ∈ Map(String, Tally)) {
     ks = keys(m)
     names = sort.by(array { i : i ∈ 0..len(ks) - 1 }, fn(i, j) { order.compare_strings(ks[i], ks[j]) })
     counts = alloc(array { of(m, ks[i]).count : i ∈ 0..len(ks) - 1 })
-    places = sort.by(names, fn(i, j) { counts[j] - counts[i] })
+    places = sort.by(names, order.reversed(order.key(fn(i) { counts[i] })))
     array { ks[places[i]] : i ∈ 0..len(ks) - 1 }
 }
 

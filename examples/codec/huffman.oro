@@ -1,0 +1,58 @@
+// huffman: THE SHORTEST CODE FOR THE LETTERS OF A TEXT: each letter a row of 0s and 1s, a letter that comes often a short one.
+//
+// No letter's code begins another's, so the rows can be written one after another with nothing between them and read back. Of all such codes this
+// one needs the fewest bits for the text: the two rarest things are put together as one, again and again, until one is left, and each time a bit
+// says which of the two it was (Huffman, 1952). A letter here is a byte.
+//
+// All letters are there at the beginning, so the heap is made of them at once (heap.of), and after that one thing goes in for every two that come
+// out. Of two that are as rare the one that was there first comes first, so the code is the same on every target.
+//
+// It prints nothing and reads no file: codefile.oro gives it a file on Go and Windows, and a page calls `table` with the bytes of a text.
+use next/heap
+use next/fold
+use next/format
+
+pub ALL = 2^31  // letters at most
+NODES = 512     // 256 letters, and one less of what is made of two
+
+pub export fn table(text ∈ Array(0..255)) (String) where len(text) < ALL {
+    often = fold.over(text, fold.by(256, fn(b) { b }, fold.count()))
+    // the letters that are there, the k-th of them letter[k]
+    var letter := array { 0 : _ ∈ 0..255 }
+    n = loop b = 0, n = 0 invariant 0 <= n && n <= b && b <= 256 {
+        b >= 256 -> n
+        often[b] > 0 -> { letter[n] := b; again(b + 1, n + 1) }
+        else -> again(b + 1, n)
+    }
+    // what is made of two has the next number after the letters; up[x] is what x is a part of, and bit[x] which part
+    var up := array { 0 : _ ∈ 0..NODES - 1 }
+    var bit := array { 0 : _ ∈ 0..NODES - 1 }
+    // how often a thing comes, and its number, in one number: the rarest is least
+    rare = heap.of(array { often[letter[k]] * NODES + k : k ∈ 0..n - 1 }, n, ALL * NODES, fn(x, y) { x - y })
+    (made, bits) = loop made = n, bits = 0 invariant rare.ok() && rare.size() + made == 2 * n && n <= made && 0 <= bits && bits <= (made - n) * ALL {
+        rare.size() > 1 -> {
+            a = rare.pop()
+            b = rare.pop()
+            up[a mod NODES] := made
+            up[b mod NODES] := made
+            bit[b mod NODES] := 1
+            both = a / NODES + b / NODES
+            // two of them are never more than all the letters, which nothing here proves
+            if both < ALL { rare.push(both * NODES + made) } else { abandon("huffman: more letters than the text has") }
+            again(made + 1, bits + both)
+        }
+        else -> (made, bits)
+    }
+    // from the last made to the letters, each the code of what it is a part of and a bit more
+    var code := array { "" : _ ∈ 0..NODES - 1 }
+    loop x = made - 2 invariant x < NODES {
+        x < 0 -> ()
+        else -> { code[x] := code[up[x]] ++ (if bit[x] == 1 { "1" } else { "0" }); again(x - 1) }
+    }
+    if n == 1 { code[0] := "0" }
+    format.columns(n, array { format.'left, format.'right, format.'left }, fn(k, j) { if j == 0 { shown(letter[k]) } else if j == 1 { decimal(often[letter[k]]) } else { code[k] } }) ++
+        decimal(len(text)) ++ " letters in " ++ decimal(if n == 1 { len(text) } else { bits }) ++ " bits, " ++ decimal(8 * len(text)) ++ " as they are\n"
+}
+
+// a letter as it is where it can be seen, and otherwise its number
+fn shown(b ∈ 0..255) (String) { if b > 32 && b < 127 { string_of(b) } else { "#" ++ decimal(b) } }

@@ -21,6 +21,7 @@ use go/os as gos
 use go/slices
 use go/strconv
 use go/strings
+use order
 use result
 
 most_keys = 2^16
@@ -33,10 +34,7 @@ fn at(m, k) { case m[k] { 'some(x) -> x; 'none -> 0 } }
 
 fn write(m, largest) {
     ks = if largest {
-        slices.SortedFunc(String)(maps.keysSeq(String, Int)(m), fn(a, b) {
-            (x, y) = (at(m, a), at(m, b))
-            if x > y { -1 } else if x < y { 1 } else { strings.Compare(a, b) }
-        })
+        slices.SortedFunc(String)(maps.keysSeq(String, Int)(m), order.then(order.reversed(order.key(fn(k) { at(m, k) })), fn(a, b) { strings.Compare(a, b) }))
     } else { slices.Sorted(String)(maps.keysSeq(String, Int)(m)) }
     loop i = 0 { i < len(ks) -> { ignore(fmt.Printf("%s\t%d\n", ks[i], at(m, ks[i]))); again(i + 1) }; else -> 0 }
 }

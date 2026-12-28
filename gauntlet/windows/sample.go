@@ -6,6 +6,8 @@
 //	go run ./cmd/build -target=windows -keep -o p.exe p.oro     # says where the source is kept, DIR
 //	go run gauntlet/windows/sample.go DIR/main.ll               # compiles it with a map at a fixed address, runs it, prints the shares
 //
+// What follows `--` is given to the program: `… DIR/main.ll -- 1000 7860`.
+//
 // The module is compiled as cmd/build compiles it and linked at a fixed address, so the code is the program's but for where it stands
 // (rowasm-2026-12-19: two builds of one machine code ran 9% apart by that). Its output is discarded.
 package main
@@ -18,6 +20,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"syscall"
@@ -47,10 +50,14 @@ func must(err error, what string, out []byte) {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: go run gauntlet/windows/sample.go DIR/main.ll [library.lib ...]")
+		fmt.Fprintln(os.Stderr, "usage: go run gauntlet/windows/sample.go DIR/main.ll [library.lib ...] [-- the program's arguments]")
 		os.Exit(2)
 	}
 	runtime.LockOSThread()
+	var given []string // the program's own arguments
+	if i := slices.Index(os.Args, "--"); i > 0 {
+		os.Args, given = os.Args[:i], os.Args[i+1:]
+	}
 	ll := os.Args[1]
 	dir := filepath.Dir(ll)
 	bin := filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "LLVM", "bin")
@@ -75,7 +82,7 @@ func main() {
 	}
 	sort.Slice(syms, func(i, j int) bool { return syms[i].at < syms[j].at })
 
-	cmd := exec.Command(exe)
+	cmd := exec.Command(exe, given...)
 	cmd.Stdout = io.Discard
 	must(cmd.Start(), "the program", nil)
 	var thread uintptr

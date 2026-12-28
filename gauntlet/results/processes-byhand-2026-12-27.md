@@ -1,6 +1,6 @@
 # Processes against the same programs by hand
 
-2026-12-27. **A draft: the programs, the method and what was found on the way are here, and the times wait for a quiet machine.** What [processes.md](../../docs/spec/processes.md) and [processes-2026-12-24](processes-2026-12-24.md) say is owed. The programs are in [gauntlet/processes](../processes/README.md).
+2026-12-27. **Timed on a quiet machine on 2026-12-28.** On Go a process takes 0.04 to 0.37 of the time of a goroutine and a channel, and 0.68 where a table is sent; in the browser it is as fast as an async function or up to 2.8 times faster; on Windows it is as fast as a queue by hand for two programs, and 1.2, 1.4 and 4.5 times slower for three. What [processes.md](../../docs/spec/processes.md) and [processes-2026-12-24](processes-2026-12-24.md) say is owed. The programs are in [gauntlet/processes](../processes/README.md).
 
 ```bash
 go run gauntlet/processes/bench.go
@@ -128,7 +128,19 @@ The machine was quiet before and after. 15 rounds, 2026-12-28 00:59, commit 863c
 
 ## What they say
 
-*To be written: each gap over 15% against a form of the same algorithm, profiled, and named as one of three: the memory model; not built; compiler work.*
+Against the form of the same algorithm, on one P-core, the least times:
+
+| program | Go, channels | the browser, a mailbox | Windows, a queue |
+|---|---:|---:|---:|
+| ping | 0.04 | 0.36 | 1.04 |
+| begin | 0.04 | 0.58 | **1.24** |
+| pool | 0.37 | 1.00 | 0.91 |
+| table | 0.68 | 0.77 | **1.39** |
+| store | 0.09 | none (finding 1) | **4.54** |
+
+- **On Go and in the browser no process of ours is slower than what one writes there with the same shape.** Its processes take turns on one thread as calls, where a goroutine is put to sleep and woken at each message.
+- **That is also what it lacks.** `pool` by a counter on every processor of Go takes 35 ns a piece of work where ours takes 134, and by threads on Windows 34 where ours takes 120: 3.8 and 3.5 times. Processes between threads are not built ([concurrency-research](../../docs/concurrency-research.md)).
+- **Three gaps on Windows, profiled on 2026-12-28.** `store` (4.5) is **the compiler's**: an entry of our map is 24 bytes, its state, its key and its count a word each, 3 MB in all, where C has two numbers of four bytes in 1 MB; two fifths of the time is the one load that asks whether a place is taken, which misses the cache. The key's set and the count's say that four bytes do. `table` (1.4) is **the compiler's**: the numbers and their sum are held in words, two to a vector, though their sets keep the sum below 2³¹, 1,000 numbers of at most 2²¹; whether the compiler has that as a fact was not asked. `begin` (1.2) is spread over the scheduler, and no one cause was found.
 
 ## Found while preparing
 

@@ -51,9 +51,18 @@ func TestATestsRoomIsOfWhatLives(t *testing.T) {
 	if n := run(""); n < 5 || n > 40 {
 		t.Errorf("%d collections, want about a dozen: 160 MB live, and 1,600 come and go", n)
 	}
+	const mb = 1 << 20
+	if got := roomOf(1200*mb, 3000*mb); roomOf(1200*mb, 700*mb) != 1400*mb || roomOf(1200*mb, 100*mb) != 1200*mb || got != 4024*mb {
+		t.Errorf("3,000 MB live may fill %d MB, want 4,024", got/mb)
+	}
 	if !Due(t) {
 		return
 	}
+	PlantRoomTwice = true
+	if got := roomOf(1200*mb, 3000*mb); got != 6000*mb {
+		t.Errorf("PlantRoomTwice: %d MB, so this test cannot see it", got/mb)
+	}
+	PlantRoomTwice = false
 	if n := run("PlantRoomFixed"); n < 80 {
 		t.Errorf("PlantRoomFixed: %d collections, so this test cannot see it", n)
 	}

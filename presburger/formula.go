@@ -352,7 +352,10 @@ var ExactN tally.N
 // block of Cooper's elimination beside the goal's: a valid goal was refused,
 // past the budget, once a true hypothesis joined it, and a false one took the
 // budget's whole time to refuse.
-func SatisfiesAll(fs []*Formula) Result {
+func SatisfiesAll(fs []*Formula) Result { return SatisfiesUntil(fs, nil) }
+
+// SatisfiesUntil is SatisfiesAll, long called at each step of its search: who asks may end it by a panic of its own.
+func SatisfiesUntil(fs []*Formula, long func()) Result {
 	ExactN.Inc()
 	if len(fs) == 0 {
 		return Sat
@@ -423,7 +426,7 @@ func SatisfiesAll(fs []*Formula) Result {
 				res = Unsat
 			}
 		} else {
-			res = Satisfies(And(classes[r]...))
+			res = satisfies(And(classes[r]...), long)
 		}
 		switch res {
 		case Unsat:
@@ -506,7 +509,9 @@ var PlantSkolemShared bool
 var PlantCooperNoBounds bool
 
 // Satisfies decides whether f has a model over ℤ.
-func Satisfies(f *Formula) (r Result) {
+func Satisfies(f *Formula) (r Result) { return satisfies(f, nil) }
+
+func satisfies(f *Formula, long func()) (r Result) {
 	defer func() {
 		if e := recover(); e != nil {
 			if e == errOverflow || e == errBudget {
@@ -516,7 +521,7 @@ func Satisfies(f *Formula) (r Result) {
 			panic(e)
 		}
 	}()
-	d := &decider{work: &pool{steps: DecisionBudget, rows: RowBudget}}
+	d := &decider{work: &pool{steps: DecisionBudget, rows: RowBudget, long: long}}
 	g := d.nnf(f, false)
 	g = d.skolem(g)
 	g = d.qe(g)

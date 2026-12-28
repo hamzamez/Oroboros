@@ -83,6 +83,7 @@ func Satisfiable(cs []Constraint) (r Result) {
 type pool struct {
 	steps int
 	rows  int
+	long  func() // called at each step where it is not nil, for who may have the question ended, by a panic of its own
 }
 
 // PlantLeafBudgetFresh gives each leaf of a decision's search a full budget of its own (TestADecisionsWorkIsBounded).
@@ -91,9 +92,9 @@ var PlantLeafBudgetFresh bool
 // satisfiable is Satisfiable drawing on pl, which it leaves at what is left.
 func satisfiable(cs []Constraint, pl *pool) (r Result) {
 	if PlantLeafBudgetFresh {
-		pl = &pool{steps: Budget, rows: RowBudget}
+		pl = &pool{steps: Budget, rows: RowBudget, long: pl.long}
 	}
-	s := &solver{budget: pl.steps, rows: pl.rows}
+	s := &solver{budget: pl.steps, rows: pl.rows, long: pl.long}
 	defer func() {
 		pl.steps, pl.rows = s.budget, s.rows
 	}()
@@ -146,6 +147,7 @@ func (r row) clone() row {
 }
 
 type solver struct {
+	long   func()
 	budget int
 	rows   int // what the shadows may still make
 	fresh  int
@@ -175,7 +177,9 @@ func (s *solver) charge(n int) {
 }
 
 func (s *solver) tick() {
-	s.budget--
+	if s.budget--; s.long != nil {
+		s.long()
+	}
 	if s.budget < 0 {
 		panic(errBudget)
 	}

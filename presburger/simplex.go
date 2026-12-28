@@ -457,6 +457,7 @@ type Context struct {
 	found *model                // and are these
 	known func() (Result, bool) // where a question that has gone long may have been answered before (Remembering),
 	since time.Time             // and when it began
+	Long  func()                // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
 }
 
 // Remembering is Quick, and once the question has taken long it asks known, one time, whether it has an answer already: that is the answer then, and the search ends. A short question asks nobody, a look costing more than its search.
@@ -472,6 +473,9 @@ type errKnown struct{ r Result }
 
 // look asks for the answer where the question has gone long.
 func (c *Context) look() {
+	if c.Long != nil {
+		c.Long()
+	}
 	if c.known == nil || time.Now().Before(c.since) {
 		return
 	}

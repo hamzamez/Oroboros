@@ -101,21 +101,24 @@ type prover struct {
 	feet         map[footKey]*foot // what each loop writes of its buffers (footprint.go)
 	Trace        func(string)
 	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
-	lastHyps  []*presburger.Formula
-	searching bool // the invariants' search, whose candidates are not yet facts
-	left      *int // how many attempts at a question it may still make, nil where as many as it needs (explainLeast)
-	asked     bool // its claims are questions, which may be left unanswered (fit.go)
-	shownVars map[string]string
-	saidVars  map[string]bool // the variables of the facts the last `known:` line said (known.go)
-	binders   map[V]string
-	piOf      map[V]V
+	lastHyps   []*presburger.Formula
+	searching  bool  // the invariants' search, whose candidates are not yet facts
+	runs       *runs // of the claims, where one left open refuses the program (runfalse.go)
+	openClaims []*Stmt
+	left       *int // how many attempts at a question it may still make, nil where as many as it needs (explainLeast)
+	asked      bool // its claims are questions, which may be left unanswered (fit.go)
+	shownVars  map[string]string
+	saidVars   map[string]bool // the variables of the facts the last `known:` line said (known.go)
+	binders    map[V]string
+	piOf       map[V]V
 }
 
 // ProveStats counts a function's claims by what decided them.
 type ProveStats struct {
 	Claims, Near, Far, Arrays, Invariant, Open int
-	of                                         *prover // what left a claim open, its invariants found: one more question of the function is asked of it (isFalse)
-	Tries                                      int     // the attempts at a question, a proof's work whatever the machine (explainLeast)
+	of                                         *prover             // what left a claim open, its invariants found: one more question of the function is asked of it (isFalse)
+	no                                         map[*Claim]ranFalse // the claims a run is false at (runfalse.go)
+	Tries                                      int                 // the attempts at a question, a proof's work whatever the machine (explainLeast)
 }
 
 // rgn is a region's place: in its parent, at a statement, or below its terminator; on a condition; a loop's body.
@@ -3373,6 +3376,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if try.hard {
 			HardTries.Inc()
 		}
+		x.runs.look()
 		if x.Stats.Tries++; x.left != nil {
 			if *x.left--; *x.left < 0 {
 				return 0
@@ -3454,7 +3458,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick || x.asked {
-			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesAll(last(hyps)) == presburger.Unsat {
+			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesUntil(last(hyps), x.ctx.Long) == presburger.Unsat {
 				dbg++
 				ProveWhy("MISSED")
 				for _, h := range hyps {
@@ -3464,16 +3468,16 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 			continue
 		}
 		if k < 2 && len(hyps) > 40 || k >= 2 && (!x.final || len(hyps) > 120) {
-			if fs := x.cone(hyps); !PlantNoCone && k == 3 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
+			if fs := x.cone(hyps); !PlantNoCone && k == 3 && x.final && len(fs) <= 240 && presburger.SatisfiesUntil(x.opened(last(fs)), x.ctx.Long) == presburger.Unsat {
 				return k/2 + 1
 			}
 			continue
 		}
-		switch presburger.SatisfiesAll(q.x.opened(last(hyps))) {
+		switch presburger.SatisfiesUntil(q.x.opened(last(hyps)), x.ctx.Long) {
 		case presburger.Unsat:
 			return k/2 + 1
 		case presburger.Unknown: // what is large is left out, which only weakens what is known
-			if fs := modest(last(hyps)); len(fs) < len(hyps) && presburger.SatisfiesAll(fs) == presburger.Unsat {
+			if fs := modest(last(hyps)); len(fs) < len(hyps) && presburger.SatisfiesUntil(fs, x.ctx.Long) == presburger.Unsat {
 				return k/2 + 1
 			}
 		}
@@ -3691,6 +3695,20 @@ func (st *ProveStats) isFalse(tg *emit.Target, f *Func, o *Stmt) bool {
 	return follows
 }
 
+// follows is whether p follows at o from what is known there, asked at a question's cost.
+func (st *ProveStats) follows(o *Stmt, p *Prop) (yes bool) {
+	x := st.of
+	at, ok := x.claimAt[o]
+	if !ok {
+		return false
+	}
+	was := x.asked
+	x.asked = true
+	defer func() { x.asked = was }()
+	fits(func() { yes = x.proveTo(at.r, at.at, p, o.Args, 1) > 0 })
+	return yes
+}
+
 // PlantEveryClaimAsked proves the function again for each question of a refusal (TestARefusalAsksOneClaim).
 var PlantEveryClaimAsked bool
 
@@ -3704,6 +3722,11 @@ func proveOf(tg *emit.Target, f *Func, only *Stmt) (*ProveStats, []*Stmt) {
 
 // proveWith is proveOf, and of questions (fit.go) where asked: one that the simplex does not answer is left, where a claim, which refuses its program, is given to the Omega test and its whole budget.
 func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*ProveStats, []*Stmt) {
+	return proveRunning(tg, f, only, asked, left, false)
+}
+
+// proveRunning is proveWith, and where refuses says that a claim left open refuses the program, or opens the body it is of, what a run is false at is not proven (runfalse.go).
+func proveRunning(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int, refuses bool) (*ProveStats, []*Stmt) {
 	var x *prover
 	if !fits(func() { x = newProver(tg, f); x.asked, x.left = asked && !PlantQuestionPursued, left }) {
 		x = &prover{f: f}
@@ -3717,7 +3740,24 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		})
 		return &x.Stats, all
 	}
+	if refuses {
+		x.runs = newRuns(x)
+		if out := x.ranOut(func() { x.provenClaims(f, only) }); !out {
+			x.runs, x.ctx.Long = nil, nil
+			return &x.Stats, x.openClaims
+		}
+		out := x.runs.falseFirst()
+		x.runs = nil
+		return &x.Stats, out
+	}
+	x.provenClaims(f, only)
+	return &x.Stats, x.openClaims
+}
+
+// provenClaims proves what it can of f's claims, and leaves the others in x.openClaims.
+func (x *prover) provenClaims(f *Func, only *Stmt) {
 	var open []*Stmt
+	defer func() { x.openClaims = open }()
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -3727,7 +3767,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			ClaimsAsked.Inc()
 			x.Stats.Claims++
 			x.claimAt[s] = step{r, i}
-			switch x.prove(r, i, s.Claim.P, s.Args) {
+			switch x.proveRun(r, i, s) {
 			case 1:
 				x.Stats.Near++
 			case 2:
@@ -3746,7 +3786,18 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			sought = append(sought, s)
 		}
 	}
-	closed := map[*Stmt]bool{} // questions whose answer is no
+	closed := map[*Stmt]bool{}     // questions whose answer is no
+	falseAt := func(longer bool) { // what a run is false at is sought no more
+		if len(sought) > 0 && x.runs != nil {
+			no := x.runs.found(longer)
+			sought = slices.DeleteFunc(sought, func(s *Stmt) bool {
+				_, ran := no[s.Claim]
+				closed[s] = closed[s] || ran
+				return ran
+			})
+		}
+	}
+	falseAt(false)
 	if len(sought) > 0 {
 		Searches.Inc()
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
@@ -3822,6 +3873,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 			}
 			x.restLoops = nil
 		}
+		falseAt(true)
 		if len(sought) > 0 {
 			SearchesWide.Inc()
 			x.search(sought)
@@ -3865,7 +3917,6 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 	if len(open) > 0 {
 		x.Stats.of = x
 	}
-	return &x.Stats, open
 }
 
 // holds is a claim at its point, or at the exits of what came before it, part by part: a part that does not follow is asked once at each, since the asking is
@@ -4314,7 +4365,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		return err
 	}
 	takeCopies(tg, f)
-	st, open := Prove(tg, f)
+	st, open := proveRunning(tg, f, nil, false, nil, !checked)
 	proved(st)
 	for _, s := range open {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
@@ -4364,8 +4415,14 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					if o.Claim == nil {
 						return "" // asked once the refusal is told, and what is refused may have been taken out of the function since: nothing stands there to ask of
 					}
+					if _, ran := st.no[c]; ran { // its values say more
+						return ""
+					}
 					return endedBy(tg, f, o, max(explainLeast, st.Tries))
 				}, func() bool {
+					if _, ran := st.no[c]; ran && len(f.Params) == 0 {
+						return true
+					}
 					if o.Claim == nil {
 						return false
 					}
@@ -4374,6 +4431,36 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					c.P = Neg(p)
 					return proves(tg, f, o)
 				}}
+			}
+			if no, ran := st.no[c]; ran {
+				// said as below, of the part that the run is false at, and nothing is sought again. False of every run, by what is known at its point alone, is said false
+				p, part := c.P, ""
+				if p.K == PAnd && no.part >= 0 && len(c.Parts) == len(p.Subs) && !PlantConjunctUnnamed {
+					p, part = p.Subs[no.part], c.Parts[no.part]
+				}
+				ever := !PlantRefutationUntried && st.follows(o, Neg(p))
+				switch {
+				case c.Say == "":
+					of := core.ShowName(c.Of)
+					if _, _, instance := core.SplitInstance(c.Of); strings.Contains(c.Of, " ") && !instance {
+						of = c.Of
+					}
+					if part == "" {
+						part = c.What
+					}
+					if ever {
+						return fmt.Errorf("%s: %s requires %s, which is false here", at, of, part)
+					}
+					return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", at, of, part), whole, wholeAt)
+				case part != "" && c.SayPart != "":
+					if ever && c.FalsePart != "" {
+						return fmt.Errorf("%s: %s", at, fmt.Sprintf(c.FalsePart, part))
+					}
+					return knownSaid(fmt.Sprintf("%s: %s", at, fmt.Sprintf(c.SayPart, part)), whole, wholeAt)
+				case ever && c.False != "":
+					return fmt.Errorf("%s: %s", at, c.False)
+				}
+				return knownSaid(fmt.Sprintf("%s: %s%s", at, c.Say, resultSaid(f, o)), whole, wholeAt)
 			}
 			if c.Say == "" {
 				// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and

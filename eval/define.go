@@ -255,6 +255,9 @@ var onUnknowns func(e *ev, name string, f *ir.Func)
 // body states, a loop's invariant or an assertion, was then taken as known and the definition said to be proven whole (TestAProofWithinAProof).
 var PlantProofForgets bool
 
+// PlantDefinitionUnnamed leaves a definition's parameters without their names where it is proven (TestAFalseClaimIsRunFirst).
+var PlantDefinitionUnnamed bool
+
 // atUnknowns is a definition's body at unknowns of its sets, owing its claim and nothing else: what its body owes is each call's.
 func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	def, sig := p.Defs[name], p.Sigs[name]
@@ -365,6 +368,17 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.tellCopies()
 	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
 		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided
+		// ITS PARAMETERS HAVE THE HEADER'S NAMES in what is said of a refusal, `false at: t = 5`: they had none, and the values a claim was false at were left out
+		if !PlantDefinitionUnnamed {
+			f.ParamNames = make([]string, len(params))
+			for i, q := range sig.Params {
+				if d, ok := e.read(as[i]).(dyn); ok {
+					if k := slices.Index(params, d.v); k >= 0 {
+						f.ParamNames[k] = q.Name
+					}
+				}
+			}
+		}
 		if onUnknowns != nil {
 			onUnknowns(e, name, f)
 		}

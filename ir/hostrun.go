@@ -25,6 +25,9 @@ import (
 //
 // What it does not model it answers with a guess, and from there on it believes no claim is false. A run whose host can find no answer its promises allow is no run.
 
+// PlantConstantsGuessed makes up what a table of constants holds, as before (TestAFalseClaimIsRunFirst).
+var PlantConstantsGuessed bool
+
 // hostRuns is how many hosts a function is run against where ORO_RUN gives no number, and hostSteps the statements of a run.
 const (
 	hostRuns  = 24
@@ -103,6 +106,14 @@ type hostRun struct {
 	given  bool            // that function was called in the run, and what it takes as known is of what it was given
 	false_ map[*Claim]bool // questions this run says no to, where they are asked of it (counters)
 	at     *Stmt           // where the run is
+	// asks are claims asked before they are proven, decided how many of them the run could say, and no the one it is false at (runfalse.go)
+	asks    map[*Claim]bool
+	decided int
+	no      *Stmt
+	part    int
+	law     func(p *Prop) bool  // whether a closed law is proven
+	specs   []*Spec             // the functions of the logic being computed
+	knew    map[string]*big.Int // what they were of integers
 }
 
 // HostsOn has every function run against made-up hosts as it is compiled; ORO_RUN sets it, and as "judge:FILE" has what each run found written there and nothing refused.
@@ -244,8 +255,8 @@ func runAsking(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.I
 }
 
 func runAsked(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int, no map[*Claim]bool, into bool) (r *hostRun, ran bool, err error) {
-	r = &hostRun{false_: no, claims: claims, into: into, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
-		keeps: KeptFns(tg, f), pool: append([]*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(7)}, pool...), drawn: pool != nil, open: map[V]bool{}}
+	r = newRun(tg, f, seed, pool)
+	r.false_, r.claims, r.into, r.drawn = no, claims, into, pool != nil
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -259,10 +270,7 @@ func runAsked(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.In
 			panic(fmt.Sprintf("%v at %s: %s", x, f.at(r.at), fmt.Sprint(r.at.Op, r.at.Name, r.at.Args, r.at.Res)))
 		}
 	}()
-	for k, p := range f.Params {
-		r.env[p] = r.thing(p, "p"+strconv.Itoa(k), r.world)
-	}
-	r.answer(f.Params, "entry", f.Body, 0)
+	r.start()
 	for _, v := range r.region(f.Body).args {
 		r.told = append(r.told, "answers "+r.is(v))
 	}
@@ -492,6 +500,9 @@ var PlantStructIsOneThing bool
 var PlantAnyWordIsSigned bool
 
 func (r *hostRun) number(lo, hi *big.Int, c *rand.Rand) *big.Int {
+	if r.asks != nil && c.Intn(2) == 0 {
+		return wide(lo, hi, c)
+	}
 	in := func(n *big.Int) bool { return (lo == nil || lo.Cmp(n) <= 0) && (hi == nil || n.Cmp(hi) <= 0) }
 	for k := 0; k < 4; k++ {
 		n := new(big.Int).Add(r.pool[c.Intn(len(r.pool))], big.NewInt(int64(c.Intn(3)-1)))
@@ -669,6 +680,11 @@ func (r *hostRun) stmt(b *Region, i int) {
 		}
 		if x, ok := r.ofText(s.Name, s.Args); ok {
 			r.env[s.Res[0]] = x
+			r.answer(nil, s.Name, b, i+1)
+			return
+		}
+		if r.asks != nil && r.givenFn(s.Name, len(s.Args)) != nil {
+			r.env[s.Res[0]] = hval{i: r.givenAt(s.Name, func(k int) *big.Int { return a(k).i }, len(s.Args))}
 			r.answer(nil, s.Name, b, i+1)
 			return
 		}
@@ -912,6 +928,15 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 		}
 		one(x)
 		return
+	case s.Op == OGlobal && !PlantConstantsGuessed: // a table of constants is its literal
+		if xs, ok := GlobalInts(s); ok && len(xs) <= hostLong {
+			x := hval{tab: true, arr: make([]hval, len(xs))}
+			for k, c := range xs {
+				x.arr[k].i = c
+			}
+			one(x)
+			return
+		}
 	case s.Op == ONew && number(0) != nil:
 		if c := r.long(number(0)); c.Sign() >= 0 {
 			x := hval{tab: true, arr: make([]hval, c.Int64())}
@@ -1271,6 +1296,9 @@ func (r *hostRun) answer(vs []V, key string, b *Region, at int) {
 		}
 		r.names = r.names[:mark]
 		clear(r.open)
+		if r.asks != nil {
+			r.guess = guess
+		}
 		for _, v := range vs {
 			r.env[v] = was[v]
 			if x := was[v]; x.obj == nil && x.cell == nil {
@@ -1317,6 +1345,9 @@ func (r *hostRun) assumed(s *Stmt, try int) bool {
 	q := &hostAsk{r: r, s: s, try: try}
 	q.settle(c.P)
 	h, said := q.prop(c.P, nil)
+	if r.asks != nil && !said && !PlantUnsaidBelieved {
+		r.guess = true
+	}
 	return h || !said
 }
 
@@ -1355,6 +1386,10 @@ func (r *hostRun) claim(s *Stmt) {
 			}
 			r.none("what is taken as known is not so of what was answered")
 		}
+		return
+	}
+	if r.asks != nil {
+		r.asksOf(s)
 		return
 	}
 	if r.false_ != nil && c != nil && c.Asked && !r.guess {
@@ -1397,6 +1432,7 @@ type hostBound struct {
 	x    string
 	n    *big.Int
 	next *hostBound
+	is   *hval // where it is a parameter of a function of the logic, and may be a table
 }
 
 // settle gives what is open the value an equation says.
@@ -1499,6 +1535,9 @@ func (q *hostAsk) expr(e *Expr, at *hostBound) (hval, bool) {
 	case EVar:
 		for ; at != nil; at = at.next {
 			if at.x == e.X {
+				if at.is != nil {
+					return *at.is, true
+				}
 				return hval{i: at.n}, true
 			}
 		}
@@ -1518,6 +1557,11 @@ func (q *hostAsk) expr(e *Expr, at *hostBound) (hval, bool) {
 			return q.expr(e.R, at)
 		}
 	case ESym:
+		if q.r.asks != nil {
+			if x, ok, is := q.known(e, at); is {
+				return x, ok
+			}
+		}
 		p, ok := q.r.tg.Prims.Get(e.X)
 		if e.Spec != nil || !ok {
 			return hval{}, false
@@ -1593,9 +1637,13 @@ func (q *hostAsk) prop(p *Prop, at *hostBound) (holds, said bool) {
 	case PNot:
 		h, ok := q.prop(p.Subs[0], at)
 		return !h, ok
-	case PForall, PExists: // over the first numbers, which is all a table of the run has: an instance found answers, and none does not
+	case PForall, PExists:
+		if q.r.asks != nil {
+			return q.overAll(p, at)
+		}
+		// over the first numbers, which is all a table of the run has: an instance found answers, and none does not
 		for k := int64(-1); k < 8; k++ {
-			there := &hostBound{p.X, big.NewInt(k), at}
+			there := &hostBound{x: p.X, n: big.NewInt(k), next: at}
 			if d, ok := q.prop(p.Subs[0], there); !ok || !d {
 				continue
 			}

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1087 planted faults, registered so that a memo can key on the active ones.
+// 1090 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -147,6 +147,7 @@ func init() {
 		"PlantClaimsOperandsWritten":        &PlantClaimsOperandsWritten,
 		"PlantClaimsTableNamed":             &PlantClaimsTableNamed,
 		"PlantClaimsUncounted":              &PlantClaimsUncounted,
+		"PlantClaimsUnrun":                  &PlantClaimsUnrun,
 		"PlantClassRootByOrder":             &PlantClassRootByOrder,
 		"PlantClimbsRoughly":                &PlantClimbsRoughly,
 		"PlantClockUnread":                  &PlantClockUnread,
@@ -185,6 +186,7 @@ func init() {
 		"PlantConstantTextsBytesAny":        &PlantConstantTextsBytesAny,
 		"PlantConstantsApart":               &PlantConstantsApart,
 		"PlantConstantsBeside":              &PlantConstantsBeside,
+		"PlantConstantsGuessed":             &PlantConstantsGuessed,
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsKnownWhereMade":      &PlantConstantsKnownWhereMade,
 		"PlantConstantsOfALoopAlone":        &PlantConstantsOfALoopAlone,
@@ -1029,6 +1031,7 @@ func init() {
 		"PlantUnreachedOwed":                &PlantUnreachedOwed,
 		"PlantUnreadDropShallow":            &PlantUnreadDropShallow,
 		"PlantUnrunJumpTyped":               &PlantUnrunJumpTyped,
+		"PlantUnsaidBelieved":               &PlantUnsaidBelieved,
 		"PlantUnsignedLeastUnsaid":          &PlantUnsignedLeastUnsaid,
 		"PlantUnsignedNotDouble":            &PlantUnsignedNotDouble,
 		"PlantUnstatedResultFixes":          &PlantUnstatedResultFixes,

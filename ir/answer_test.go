@@ -100,7 +100,8 @@ func TestAnAnswerIsOfTheProcedures(t *testing.T) {
 	if again(compiler) {
 		t.Error("PlantAnswerOfTheCompiler: read still, so this test cannot see it")
 	}
-	PlantAnswerOfTheCompiler, PlantAnswerOfAnyCode = false, true
+	PlantAnswerOfTheCompiler = false
+	PlantAnswerOfAnyCode = true
 	defer func() { PlantAnswerOfAnyCode = false }()
 	if !again(procedures) {
 		t.Error("PlantAnswerOfAnyCode: not read, so this test cannot see it")

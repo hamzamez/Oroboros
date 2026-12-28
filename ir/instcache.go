@@ -337,17 +337,41 @@ const keptExes = 64
 
 // trimCache removes, at most once an hour, every executable's entries but the keptExes most recently used, and any untouched
 // for two days: the store is bounded by what a day's few compilers built (instancecache-research.md §6).
+//
+// NO COMPILE WAITS FOR IT (trimbeside-2026-12-28): it was done before the first entry was read, and once an hour a program of 0.3 s took 29. It is done beside the compile, and ends with
+// the process. The stamp says who does it: for trimAgain it is of the process that began, which stamps it again after each executable's entries, so where that one ended first the next
+// carries on, and for an hour it is of nobody once it is done.
 func trimCache() {
 	dir := cacheDir()
 	if dir == "" {
 		return
 	}
 	stamp := filepath.Join(dir, "trimmed")
-	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < time.Hour {
+	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < trimEvery {
 		return
+	}
+	mine, nothing := exeDir(), PlantTrimRemovesNothing
+	if PlantTrimWaitedFor {
+		trimStore(dir, stamp, mine, nothing)
+		return
+	}
+	go trimStore(dir, stamp, mine, nothing)
+}
+
+const (
+	trimEvery = time.Hour
+	trimAgain = time.Minute
+)
+
+// trimStore is the trim itself.
+func trimStore(dir, stamp, mine string, nothing bool) {
+	doing := func() {
+		at := time.Now().Add(trimAgain - trimEvery)
+		_ = os.Chtimes(stamp, at, at)
 	}
 	_ = os.MkdirAll(dir, 0o755)
 	_ = os.WriteFile(stamp, nil, 0o644)
+	doing()
 	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return
@@ -366,13 +390,21 @@ func trimCache() {
 		}
 	}
 	sort.Slice(exes, func(a, b int) bool { return exes[a].at.After(exes[b].at) })
-	mine := exeDir()
 	for k, x := range exes {
-		if x.name != mine && (k >= keptExes || time.Since(x.at) > 48*time.Hour) && !PlantTrimRemovesNothing {
-			removeTree(filepath.Join(dir, x.name), os.RemoveAll)
+		if x.name != mine && (k >= keptExes || time.Since(x.at) > 48*time.Hour) && !nothing {
+			trimmedTree(filepath.Join(dir, x.name))
+			doing()
 		}
 	}
+	now := time.Now()
+	_ = os.Chtimes(stamp, now, now)
 }
+
+// trimmedTree removes one executable's entries; a test's own waits.
+var trimmedTree = func(p string) { removeTree(p, os.RemoveAll) }
+
+// PlantTrimWaitedFor has a compile wait for the trim, as before (TestNoCompileWaitsForTheTrim).
+var PlantTrimWaitedFor bool
 
 // PlantTrimRemovesNothing leaves every entry, as the trim did inside the desktop app (TestTheStoresTrimRemovesWhatIsOld).
 var PlantTrimRemovesNothing bool

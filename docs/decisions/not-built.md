@@ -367,7 +367,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   instance, `PlantRecordLetWhole` witnessed by a record loop variable);
 - capacity: presence facts, a borrowed map's capacity, an O(1) windows `len`; maprealize: the windows map 1.22× Go's;
 - store: the builder, K(ℕ\*)'s carrier as a set, the `abandon` arm in a borrowed buffer's code;
-- strings (ADR 0117): ι_V as the identity, large string terms called as functions;
+- strings (ADR 0117): ~~ι_V as the identity~~ **built** for a table its function made ([wholecopy](../../gauntlet/results/wholecopy-2026-12-28.md)), a copy still of one it was given; large string terms called as functions;
 - P8 (ADR 0113): ~~a segment at a kept boundary (`pe`)~~ (pe on windows compiles since ADR 0176, its
   rule at a host's argument), affine templates, instances for U, per-call fallback; a rule inside a
   record's field at a C call (ADR 0176);

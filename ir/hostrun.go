@@ -70,7 +70,7 @@ type hval struct {
 	cell *hval
 	key  string  // what it is, for a host to answer the same of the same
 	text *string // a text the program writes
-	made bool    // on the host's word, or a caller's
+
 }
 
 type hostRun struct {
@@ -423,7 +423,7 @@ func (r *hostRun) thing(v V, key string, g *hostGroup) hval {
 
 func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 	key = brief(key)
-	x := hval{key: key, made: true}
+	x := hval{key: key}
 	switch {
 	case ty == "bool":
 		x.b = c.Intn(2) == 0
@@ -1257,8 +1257,8 @@ func (r *hostRun) assumed(s *Stmt, try int) bool {
 	return h || !said
 }
 
-// believed is what is taken as known where it stands on the host's word, or a caller's. What is proven of a function elsewhere stands on its own, but where what it says is of an answer that was made up: what a host
-// ensures is said so too within a function proven whole.
+// believed is what is taken as known where it stands on the host's word, or a caller's. What is proven of a function elsewhere stands on its own, but for what a host's declaration
+// ensures, which is said so too within a function proven whole.
 func (r *hostRun) believed(s *Stmt) bool {
 	if s.Op == OAssume {
 		return true
@@ -1266,7 +1266,12 @@ func (r *hostRun) believed(s *Stmt) bool {
 	if s.Op != ORequire || s.Claim == nil || !s.Claim.Assumed {
 		return false
 	}
-	return !s.Claim.Theorem || !PlantHostsWordProven && slices.ContainsFunc(s.Args, func(a V) bool { return r.env[a].made })
+	if !s.Claim.Theorem {
+		return true
+	}
+	of, _, _ := strings.Cut(s.Claim.Of, "#")
+	_, host := r.tg.Prims.Get(of)
+	return host && !PlantHostsWordProven
 }
 
 // PlantHostsWordProven asks every one of its own, as before (TestARunGoesIntoABody).
@@ -1279,7 +1284,7 @@ func (r *hostRun) claim(s *Stmt) {
 	c, mark := s.Claim, len(r.names)
 	if r.believed(s) {
 		if !r.assumed(s, 0) && !r.guess {
-			if r.after != nil && r.claims && !PlantKnownOfAnswerUnasked && !r.couldBe(s, mark) {
+			if r.after != nil && (r.given || len(r.f.Params) == 0) && r.claims && !PlantKnownOfAnswerUnasked && !r.couldBe(s, mark) {
 				r.stop(s, "is taken as known of what %s answers, and is false", r.after.Name)
 			}
 			if r.given && r.calls == 0 && r.claims && !r.couldBe(s, mark) {
@@ -1344,7 +1349,7 @@ func (q *hostAsk) settle(p *Prop) {
 			if e[0].K == EArg && q.r.open[q.s.Args[e[0].I]] {
 				if y, ok := q.expr(e[1], nil); ok && y.i != nil {
 					v := q.s.Args[e[0].I]
-					q.r.env[v] = hval{i: y.i, key: q.r.env[v].key, made: true}
+					q.r.env[v] = hval{i: y.i, key: q.r.env[v].key}
 					delete(q.r.open, v)
 					return
 				}

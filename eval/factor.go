@@ -321,6 +321,7 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 			err = fmt.Errorf("%s sends, or asks its process's address", core.ShowName(def))
 		}
 		if err == nil {
+			ir.KeepWritten(p.Target, f)
 			ir.HoldNodes(f, p.proven)
 			ir.SayAgain(p.Target, f, p.said, p.folded)
 		}

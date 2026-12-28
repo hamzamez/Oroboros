@@ -87,8 +87,12 @@ func TestAHostSaysNoMore(t *testing.T) {
 	if err := compile("windows", once); err != nil {
 		t.Errorf("a promise unread: %v", err)
 	}
+	ir.PlantHostsWordProven = true // so that what the host promises of its second call is asked, and not taken
+	defer func() { ir.PlantHostWordUnread, ir.PlantHostsWordProven = false, false }()
+	if err := compile("windows", once); err != nil {
+		t.Errorf("a promise unread, and asked: %v", err)
+	}
 	ir.PlantHostWordUnread = true
-	defer func() { ir.PlantHostWordUnread = false }()
 	if err := compile("windows", once); err == nil || !strings.Contains(err.Error(), stops) {
 		t.Errorf("PlantHostWordUnread is not seen: %v", err)
 	}

@@ -788,7 +788,7 @@ the emitted function has, and this program uses it three times:
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: main: 1 of 1 integer operations bounded; 3 of 3 loop(s) proven terminating
+note: main: 1 of 1 integer operations bounded; 7 of 7 loop(s) proven terminating
 …
 define void @tour_main() #0 {
 …

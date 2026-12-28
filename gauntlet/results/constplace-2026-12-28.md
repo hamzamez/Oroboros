@@ -20,6 +20,7 @@ It was found by `TestAGrammarWritesAProgramsTree`, whose events are such a list 
 
 - **What constants hold is known everywhere** (`read`, ir/prove.go): the fact goes where the table's identity went.
 - **At a place of one residue** (`ir/constcolumn.go`): an index whose every variable has a multiple of m, `m·x + r`, reaches the places ≡ r mod m, so what is read is among the entries there. At `2k + 1` that is 0 to 4, found without a case. The intervals had columns for a table of pairs; this needs no such reading of it, and any m to 64.
+- **What is known of a reading is said as one**: the whole table's bounds, its column's and these are met, and the least of them is a premise. The first form said each apart, and `examples/win/schedule.oro` was refused for it: twice the premises, half of them empty of news, and a proof past its limit.
 
 ## Paid and bought
 

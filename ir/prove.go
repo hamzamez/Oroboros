@@ -1522,18 +1522,26 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		if isBits(x.f.Types[t]) {
 			return []*presburger.Formula{presburger.Ge(l), presburger.Ge(presburger.Const(1).Add(l, -1))}
 		}
-		out := x.amongConstants(t, i, l)
+		// what is known of the whole table, of its column and of the constants at such places is said as one: each a bound, the least of them what they say together. Said apart they were
+		// twice the premises, and a claim that fits a limit did not (constplace-2026-12-28)
+		among, said := x.amongConstants(t, i)
 		if e := x.fact(t); e.hasEl && !e.el.bot {
-			out = append(out, ofTable(e.el, l)...)
+			if !said {
+				among, said = ivTop, true
+			}
+			among = meetIV(among, e.el)
 			w := x.width(t)
 			if w == 0 { // a table's, of as many as are known
 				w = len(e.cols.list())
 			}
 			if c, ok := e.columnAt(i, w); ok {
-				out = append(out, ofTable(c, l)...)
+				among = meetIV(among, c)
 			}
 		}
-		return out
+		if !said {
+			return nil
+		}
+		return ofTable(among, l)
 	})
 }
 

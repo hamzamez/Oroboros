@@ -1,0 +1,18 @@
+// codefile FILE: huffman.oro's code for the letters of a file.
+//
+//   oro run examples/codec/codefile.oro -- examples/containers/jobs.txt
+use huffman
+use next/files
+use os
+use io
+use result
+
+export fn main() () {
+    args = os.Args()
+    if len(args) < 2 { io.print_line("a file is given") } else {
+        case files.read(args[1]) {
+            result.'ok(b) -> if len(b) < huffman.ALL { io.print(huffman.table(b)) } else { io.print_line("the file is too long") }
+            result.'err(f) -> io.print_line(args[1] ++ ": " ++ files.said(f))
+        }
+    }
+}

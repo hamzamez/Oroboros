@@ -140,7 +140,7 @@ Against the form of the same algorithm, on one P-core, the least times:
 
 - **On Go and in the browser no process of ours is slower than what one writes there with the same shape.** Its processes take turns on one thread as calls, where a goroutine is put to sleep and woken at each message.
 - **That is also what it lacks.** `pool` by a counter on every processor of Go takes 35 ns a piece of work where ours takes 134, and by threads on Windows 34 where ours takes 120: 3.8 and 3.5 times. Processes between threads are not built ([concurrency-research](../../docs/concurrency-research.md)).
-- **Three gaps on Windows are owed a cause**: `begin`, `table` and `store`. None is profiled yet, and none is named here before it is.
+- **Three gaps on Windows, profiled on 2026-12-28.** `store` (4.5) is **the compiler's**: an entry of our map is 24 bytes, its state, its key and its count a word each, 3 MB in all, where C has two numbers of four bytes in 1 MB; two fifths of the time is the one load that asks whether a place is taken, which misses the cache. The key's set and the count's say that four bytes do. `table` (1.4) is **the compiler's**: the numbers and their sum are held in words, two to a vector, though every one is proven below 2³¹. `begin` (1.2) is spread over the scheduler, and no one cause was found.
 
 ## Found while preparing
 

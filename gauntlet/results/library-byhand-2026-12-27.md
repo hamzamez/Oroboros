@@ -1,6 +1,6 @@
 # The library beside the same algorithms by hand
 
-**Status: the measurement is prepared and not taken.** The numbers of §2 are written by the command of §1, on a quiet machine. Nothing here is a time but where it is said, and then it is of a busy day and no result.
+**Timed on a quiet machine on 2026-12-28.** The geometric mean of the library to the same algorithm by hand is 1.03 on Go and 1.15 on Windows. Five rows are over by more than a third: `csv` and `grammar` on Go, `texts` (4.2 times), `chars` (2.0) and `format` (1.6) on Windows; §3 says what each slower row is owed to.
 
 ## 1. The method
 
@@ -55,7 +55,19 @@ Geometric mean of the ratios: Go 1.030, Windows 1.154. The start of a program, a
 
 ## 3. What a slower row is owed to
 
-*(for each bold ratio, after a profile: the memory model, something not built, or the compiler)*
+Each row above 1.15, after a profile of 2026-12-28 (`gauntlet/windows/sample.go`, which now gives the program its arguments, and Go's own). None is owed to the memory model but the third of `texts` that §4 measured.
+
+| row | what it is | whose |
+|---|---|---|
+| `texts` on Windows, 4.2 | two thirds of the time is the system's heap. A line takes four regions where C takes one: a text made of a table copied the table and gave it back. **Mended** (`ir/wholecopy.go`): a copy of the whole of a table is that table. 1,354 ms to 974 for the row's work, two regions left | the compiler, mended in part; the part `trimmed` cuts is a copy (the memory model); asking whether it is UTF-8 (nothing proves it) |
+| `format` on Windows, 1.6 | three quarters is the heap. The same mend: 725 ms to 580. What is left: a number's digits are written in 20 bytes of the heap, where C has them on its stack | the compiler: **a small table of a known size that the function itself gives back has no slot in its frame** |
+| `chars` on Windows, 2.0 | three counts, each `if p { n + 1 } else { n }`, of letters that no processor foresees. By hand `n += p` adds 0 or 1; ours are branches, and LLVM threads one into the next | the compiler: such a sum is printed as a branch |
+| `ring` on Windows, 1.3 | the place after the last was found as `head + 1 - cap`, five steps each waiting for the one before, where C writes 0: at the end it is met exactly | the library, one line |
+| `list` on Windows, 1.3 | a fifth is the growing: `t := array { if i < n { t[i] } else { e } : … }` asks of each entry which side it is on. A rule on a split domain is two loops (ADR 0108), but one that fills a `var` is made a loop of stores before that pass sees it. C has `realloc` besides, which may copy nothing | the compiler |
+| `grammar` on both, 1.6 and 1.2 | the machine that reads the grammar's table asks at each step whether its place is inside, which is not proven, and Go asks four times more | the library: an invariant of the program's table, not found |
+| `csv` on Go, 1.5 | a field's end is found and then the field is copied, two loops where by hand there is one | the library's algorithm |
+| `matrix` on Go, 1.2 | the row's beginning `i * n` is computed for each entry and the entry's place asked again. Go's compiler takes nothing out of a loop | the compiler: what a loop does not change is not taken out of it on Go; a row as a part would end both |
+| `list` and `format` on Go, 1.2 | not profiled again; of `format`, §4 | |
 
 ## 4. Found while preparing
 
@@ -103,5 +115,5 @@ So **`hex` near 1 on Windows says that the compiler does two passes as C does, n
 | proofs | each of the 18 is proven on Go and on Windows, no `-checked` |
 | compiler, library, emission | nothing changed; `gauntlet/library/harness` is a module of its own and no step of the check compiles it |
 | compile time | all 80 programs and the compiler in 185 and 219 s, two builds on a busy machine |
-| owed | the numbers, and §3 |
+| owed | the numbers again after the mends |
 | not built | the browser; more than one size a bench; a form by hand of what waits on the outside |

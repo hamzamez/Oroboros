@@ -169,9 +169,11 @@ func (u *runs) meets(r *hostRun) (yes bool) {
 	if !ok {
 		return false
 	}
+	var args []V
+	var not *Prop
 	y.within(func() {
 		seen := visible(u.x.f, s)
-		args := slices.Clone(s.Args) // which the claim speaks of by their places
+		args = slices.Clone(s.Args) // which the claim speaks of by their places
 		for _, a := range seen[max(0, len(seen)-falseSeen):] {
 			if !slices.Contains(args, a) {
 				args = append(args, a)
@@ -193,11 +195,14 @@ func (u *runs) meets(r *hostRun) (yes bool) {
 				is(Binary(EAt, e, Const(int64(i))), v.arr[i], elemType(ty))
 			}
 		}
-		p := s.Claim.P
-		if len(are) > 0 {
-			p = &Prop{K: POr, Subs: []*Prop{Neg(&Prop{K: PAnd, Subs: are}), p}}
-		}
-		yes = y.prove(at.r, at.at, p, args) == 0
+		not = Neg(&Prop{K: PAnd, Subs: are})
+		yes = len(are) == 0 || y.prove(at.r, at.at, not, args) == 0
+	})
+	if !yes {
+		return false
+	}
+	y.within(func() { // nor may the claim follow from them: the run would have computed it otherwise than the prover reads it
+		yes = y.prove(at.r, at.at, &Prop{K: POr, Subs: []*Prop{not, s.Claim.P}}, args) == 0
 	})
 	return yes
 }

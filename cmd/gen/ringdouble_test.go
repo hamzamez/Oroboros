@@ -143,7 +143,9 @@ export fn main() () {
 		t.Errorf("on Go: %v", err)
 	}
 	ir.PlantAnswerRowLost = true
+	ir.PlantOnlyValuesAsk = true // an instance whose answer is unsigned is given one without it (pastrung-2026-12-28 §7)
 	_, err := genGo(t, src)
+	ir.PlantOnlyValuesAsk = false
 	ir.PlantAnswerRowLost = false
 	if err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("with an answer bound whatever its row, want W5, got %v", err)

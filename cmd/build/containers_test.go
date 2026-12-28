@@ -299,7 +299,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "size < len(h)"},
 		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "x < 100, which does not follow"},
 		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "next/heap"},
-		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "m.op(b, a)"},
+		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "`.commuting(0..1048576 - 1, m.op), which does not hold"},
 		{"an op grouping matters to", "fenwick", "(x + y) mod 2^20", "(x * y + 1) mod 2^20", "m.op"},
 		{"a unit that changes something", "fenwick", "unit : 0", "unit : 1", "m.unit"},
 		{"a thing the classes do not have", "union", "i % 9, i * 7 % 9", "i % 9, i * 7 % 10", "len(p)"},

@@ -431,7 +431,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **A planted fault that nothing shows**: with `PlantHeadsUnderChecked` on, `TestAPowerPastTheWordIsHeldInZ` finds its program compiled where it is to be refused, on `main` at 53b392e46 too. A merge plants the faults of the files it touches, and the run of every fault, `cmd/check -night`, has not been made since the count began. The program is to be found again, or the rule shown needless.
 
-**Whether five older rules for numbers past the word are still needed** ([pastrung §10](../../gauntlet/results/pastrung-2026-12-28.md)). The programs they were written for compile without them now, by the rules of that day; each is to be switched off over the corpus and the random programs, and taken out where nothing changes. Blocked by nothing.
+**Two words where they cross a loop or a quotient, on Go.** Such a value is held in `*big.Int`. The one-walk trial holds it in two words, and its worker measured `gauntlet/differential/cases/big-divmod.oro` at 0.04 of the time and `mod64.oro` at 0.01 (branch `onewalk`, onewalk-held-2026-12-28 §4, a shared machine). Not measured again by the compiler's side. Blocked by nothing.
+
+**Whether six older rules for numbers past the word are still needed** ([pastrung §10](../../gauntlet/results/pastrung-2026-12-28.md)). The programs they were written for compile without them now, by the rules of that day; each is to be switched off over the corpus and the random programs, and taken out where nothing changes. Blocked by nothing.
 
 **Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 

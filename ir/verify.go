@@ -402,14 +402,13 @@ func (v *verifier) double() {
 					// by a natural mask, the other operand, a word's
 					m := s.Args[1-j]
 					ok = ok && !v.dbl[m] && v.natural(m)
-				case ODiv, ORem:
-					// by a constant, or by a word through the triple's 2-by-1
-					// division, whose quotient's type says it is a word, or whose remainder does
+				case ODiv, ORem, OMod:
+					// by a constant, or by a word through the triple's 2-by-1 division: a remainder is a word, and a quotient is held in two, or its type says it is one
 					ok = ok && j == 0
 					if d := v.def[s.Args[1]]; ok && (d == nil || d.Op != OConst) {
-						ok = HasTwoByOne(v.tg) && !v.dbl[s.Args[1]] && (s.Digit && s.Op == ORem || v.quotientInWord(s.Args[0], s.Args[1]))
+						ok = HasTwoByOne(v.tg) && !v.dbl[s.Args[1]] && (s.Op != ODiv || v.dbl[s.Res[0]] || v.oneWord(s.Res[0]))
 					}
-				case OMod, OShr:
+				case OShr:
 					ok = ok && j == 0
 				case OOr:
 					// the digits' composition, (h << 64) | l (SelectDouble)
@@ -464,21 +463,10 @@ func (v *verifier) natural(x V) bool {
 	return ok && lo != nil && hi != nil && lo.Sign() >= 0 && hi.Cmp(new(big.Int).SetUint64(1<<64-1)) <= 0
 }
 
-// quotientInWord says some quotient of t by d in f is typed inside [0, 2⁶³):
-// the 2-by-1 division's domain, which a remainder shares with its quotient.
-func (v *verifier) quotientInWord(t, d V) bool {
-	found := false
-	v.f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if s.Op == ODiv && len(s.Args) == 2 && s.Args[0] == t && s.Args[1] == d && len(s.Res) == 1 {
-				if v.natural(s.Res[0]) {
-					found = true
-				}
-			}
-		}
-	})
-	return found
+// oneWord says x's type holds integers of one word alone, signed or not.
+func (v *verifier) oneWord(x V) bool {
+	lo, hi, ok := core.IntRangeBig(v.f.Types[x])
+	return v.natural(x) || ok && lo != nil && hi != nil && lo.IsInt64() && hi.IsInt64()
 }
 
 // flow is W5's flow rule on one edge: the checker's own relation (types.md),

@@ -398,7 +398,7 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	return out
 }
 
-// keptQuotient is s, x / d of a value of E by a constant d, its quotient past both words and so two digits (Doubles): the magnitude's digits, the theory's shift by d = 2^k or its division by d, no premise
+// keptQuotient is s, x / d of a value of E by a constant or a word d, its quotient past both words and so two digits (Doubles): the magnitude's digits, the theory's shift by d = 2^k or its division by d, no premise
 // on either, and the sign put back on both digits where x may be negative. PlantWideSignDropped.
 func (x *dexp) keptQuotient(out []Stmt, s *Stmt) []Stmt {
 	_, nat := x.natural(s.Args[0])
@@ -413,9 +413,10 @@ func (x *dexp) keptQuotient(out []Stmt, s *Stmt) []Stmt {
 		if Reciprocal(x.tg) {
 			fn = fmt.Sprintf("equor~%d", d)
 		}
-	} else {
-		k, _ := x.pow2(s.Args[1])
+	} else if k, ok := x.pow2(s.Args[1]); ok {
 		fn = fmt.Sprintf("eshru~%d", k)
+	} else {
+		fn, m = "equw", append(m[:2:2], s.Args[1])
 	}
 	var q []V
 	out, q = x.callTo(out, fn, m, []V{-1, -1})
@@ -545,8 +546,8 @@ var PlantDoubleShiftsPrinted bool
 var PlantWordDivisorPrinted bool
 
 // byWordDivisor is s by a run-time word w (byWord): the magnitude's digits, |x|'s by abs where x may be negative; a quotient by
-// the theory's divw, its precondition the theorem's; a remainder by Horner's rule, remw(remw(0, h, w), l, w), each step's
-// high digit below w by construction; the remainder's fact its definition's, [0, w − 1]; the sign put back (sgn, modw).
+// the theory's divw, its precondition the theorem's; a remainder by one division where the quotient is a digit and by the short division's two where it is not
+// (remdw), each step's high digit below w by construction; the remainder's fact its definition's, [0, w − 1]; the sign put back (sgn, modw).
 func (x *dexp) byWordDivisor(out []Stmt, s *Stmt) []Stmt {
 	w := s.Args[1]
 	_, nat, _ := x.magnitude(s.Args[0])
@@ -571,10 +572,11 @@ func (x *dexp) byWordDivisor(out []Stmt, s *Stmt) []Stmt {
 			r = []V{q}
 		}
 	} else {
-		var z V
-		out, z = x.emit(out, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{x.fresh("int")}})
-		out, r = x.callTo(out, "remw", []V{z, mh, w}, []V{-1})
-		out, r = x.callTo(out, "remw", []V{r[0], ml, w}, []V{-1})
+		fn := "remdw"
+		if s.Digit && nat { // its quotient is a digit, so the high one is below w: one division
+			fn = "remw"
+		}
+		out, r = x.callTo(out, fn, []V{mh, ml, w}, []V{-1})
 		// a remainder by w is below w: its definition
 		var q V
 		out, q = x.ascribe(out, r[0], zero, new(big.Int).Sub(x.fs[w].v.hi.big(), big.NewInt(1)))
@@ -661,9 +663,9 @@ func (x *dexp) expandable(r *Region) bool {
 				return false
 			}
 		case s.Mode == MDouble && s.Op == ODiv && len(s.Args) == 2:
-			// a quotient by a constant kept in E (keptQuotient)
+			// a quotient kept in E (keptQuotient), by a constant or by a word
 			if _, ok := x.divisor(s.Args[1]); !ok {
-				if _, ok := x.pow2(s.Args[1]); !ok {
+				if _, ok := x.pow2(s.Args[1]); !ok && (x.isE(s.Args[1]) || !dividesByWord(x.tg, x.fs, s)) {
 					return false
 				}
 			}

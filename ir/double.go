@@ -187,7 +187,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// renaming and an or with a zero digit
 	// A QUOTIENT BY A CONSTANT KEPT IN TWO WORDS (widequotient-2026-12-28): |⌊x / d⌋| ≤ |x|, so where x is in E its quotient is, and the short division of two digits by one asks nothing of it
 	kept := func(s *Stmt) bool {
-		return s.Op == ODiv && len(s.Args) == 2 && positive(s.Args[1], 1<<62) && !PlantQuotientInAWord
+		return s.Op == ODiv && len(s.Args) == 2 && (positive(s.Args[1], 1<<62) || dividesByWord(tg, fs, s)) && !PlantQuotientInAWord
 	}
 	ring := func(s *Stmt) bool {
 		return (kept(s) || s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == OShr || s.Op == OOr && !PlantDoubleNoCompose ||
@@ -260,11 +260,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		}
 	})
 	byWord := func(s *Stmt) bool {
-		d := s.Args[1]
-		if !twoByOne || inE(d) || !fs[d].v.within(ei(1), u64Max) || !nat(s.Args[0]) {
-			return false
-		}
-		return quot[[2]V{s.Args[0], d}]
+		return !inE(s.Args[1]) && dividesByWord(tg, fs, s) && (!PlantQuotientInAWord || nat(s.Args[0]) && quot[[2]V{s.Args[0], s.Args[1]}])
 	}
 	var allowed func(u use) bool
 	allowed = func(u use) bool {
@@ -299,8 +295,8 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		case OAdd, OSub, OMul, ONeg:
 			return inE(s.Res[0]) || back(s.Res[0])
 		case ODiv, ORem, OMod:
-			if u.j == 0 && (s.Op == ODiv || s.Op == ORem) && !positive(s.Args[1], 1<<62) {
-				return byWord(s) && back(s.Res[0])
+			if u.j == 0 && !positive(s.Args[1], 1<<62) {
+				return byWord(s) && (back(s.Res[0]) || kept(s) && inE(s.Res[0]))
 			}
 			// BY A CONSTANT, on every host: a shift by 2ᵏ; any other d LLVM's
 			// unsigned division of the magnitude (ir/llvm, divMagnitude), Go's and
@@ -483,8 +479,10 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if (s.Op == ODiv || s.Op == ORem) && len(s.Res) == 1 && cand[is.root(s.Args[0])] && !positive(s.Args[1], 1<<62) {
-				if x := fs[s.Res[0]].v; x.finite() {
+			if (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && len(s.Res) == 1 && cand[is.root(s.Args[0])] && !positive(s.Args[1], 1<<62) {
+				// one division gives the remainder where the quotient is a digit; two where it is not (dividesByWord)
+				s.Digit = s.Digit || s.Op != ODiv && quot[[2]V{s.Args[0], s.Args[1]}] && nat(s.Args[0])
+				if x := fs[s.Res[0]].v; x.finite() && !cand[s.Res[0]] {
 					f.Types[s.Res[0]] = fmt.Sprintf("int %d %d", x.lo, x.hi)
 				}
 			}
@@ -492,6 +490,13 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	})
 	// the facts stay: nothing is renumbered, and each value marked keeps its integer (rhotrace-2026-12-02)
 	return len(cand)
+}
+
+// dividesByWord is whether two words are divided by the run-time word s divides by: a positive one, whatever the dividend, by the short division of two digits by one, each step's high digit a remainder and so below the divisor
+// (Knuth, 4.3.1, exercise 16); beside a dividend that may be negative the divisor is in S, where the remainder's sign is put back. The 2-by-1 division's own premise, a quotient of one digit, saves the first step (Stmt.Digit) and decides nothing else.
+func dividesByWord(tg *emit.Target, fs []fact, s *Stmt) bool {
+	x, d := fs[s.Args[0]].v, fs[s.Args[1]].v
+	return HasTwoByOne(tg) && !x.bot && !d.bot && x.finite() && d.within(ei(1), u64Max) && (!x.lo.lt(ei(0)) || d.within(ei(1), wordTop))
 }
 
 // PlantQuotientInAWord keeps a quotient of two words in a word or nowhere, as before: past one, it and its dividend were numbers of any size (TestAQuotientOfTwoWordsIsTwoWords).

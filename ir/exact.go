@@ -140,14 +140,14 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		x := fs[v].v
 		// A DIVISION OF WHAT NO WORD HOLDS BY AN UNSIGNED WORD, where the double word has none (its divisor is a constant, or its quotient a word): exact, and its answer, proven in a
 		// word, comes back into it. `a % y` at a below 2^128 and y below 2^64 was refused, held in two words that agree on no order (u128lang-2026-12-13). PlantDivisorPastTheWord.
-		if (s.Op == ODiv || s.Op == ORem) && len(s.Args) == 2 && !x.bot && !PlantDivisorPastTheWord {
+		if (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && len(s.Args) == 2 && !x.bot && !PlantDivisorPastTheWord {
 			a, b := fs[s.Args[0]].v, fs[s.Args[1]].v
 			words := func(y iv) bool { return y.within(sLo, sHi) || y.within(ei(0), u64Max) }
 			if !a.bot && !words(a) && b.within(ei(0), u64Max) && !b.within(sLo, sHi) && !x.within(sLo, sHi) {
 				if e == nil {
 					e = predictedDoubles(tg, f)
 				}
-				if !e[v] && !(e[s.Args[0]] && oneDigit(f, fs, tg, s)) {
+				if !e[v] && !(e[s.Args[0]] && dividesByWord(tg, fs, s)) {
 					out[v] = true
 				}
 				return
@@ -260,20 +260,6 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		return nil, rep
 	}
 	return out, rep
-}
-
-// oneDigit is whether the double word's 2-by-1 division computes s: a division or a remainder whose quotient by that divisor is proven a digit (double.go's byWord).
-func oneDigit(f *Func, fs []fact, tg *emit.Target, s *Stmt) bool {
-	found := false
-	if HasTwoByOne(tg) && !digitQuotient(tg, f, fs, s) {
-		f.Walk(func(r *Region) {
-			for i := range r.Stmts {
-				q := &r.Stmts[i]
-				found = found || q.Op == ODiv && len(q.Args) == 2 && q.Args[0] == s.Args[0] && q.Args[1] == s.Args[1] && fs[q.Res[0]].v.within(ep{}, u64Max)
-			}
-		})
-	}
-	return found || HasTwoByOne(tg) && digitQuotient(tg, f, fs, s)
 }
 
 // digitQuotient is the two-digit lemma at s's operands: the quotient of the one by the other is a digit (interval.go's numeralQuotient).

@@ -52,6 +52,8 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"sread": {[]string{digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 	"ones":  {nil, []string{digitSet}},
 	"divw":  {[]string{digitSet, digitSet, "int 1 18446744073709551615"}, []string{digitSet}},
+	"equw":  {[]string{digitSet, digitSet, "int 1 18446744073709551615"}, []string{digitSet, digitSet}},
+	"remdw": {[]string{digitSet, digitSet, "int 1 18446744073709551615"}, []string{digitSet}},
 	"remw":  {[]string{digitSet, digitSet, "int 1 18446744073709551615"}, []string{digitSet}},
 	"eshl":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}}, // eshl~k
 	"eshru": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},

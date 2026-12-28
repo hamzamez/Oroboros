@@ -525,6 +525,9 @@ var PlantLoopOfTwoWordsPassedOver bool
 // PlantModOutsideU leaves a `mod` of a value in U to the signed word, which refuses it (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantModOutsideU bool
 
+// PlantModByItsDividend reads the dividend's word alone for a residue, as before (TestAResidueByAnUnsignedWord).
+var PlantModByItsDividend bool
+
 func (w *words) stmt(s *Stmt) {
 	// THE DOUBLE WORD'S OPERATIONS are its own (ADR 0105): their operands are
 	// naturals or signed words the printer extends, and their results' types
@@ -547,8 +550,9 @@ func (w *words) stmt(s *Stmt) {
 	// ON ℕ THE TWO REMAINDERS ARE ONE: for a ≥ 0 and m > 0, a mod m = a % m, so the Euclidean remainder of a dividend held in U is
 	// U's own, the order rule's. Left to the bit operations, `(a * a) mod m` past 2⁶³ was refused, "held in the unsigned word"
 	// (randombits-2026-12-12).
+	pastS := func(v V) bool { return w.at[v] == rowU || !w.inS(v) } // either of them: 3 mod w for a w past 2^63 was refused (widequotient-2026-12-28)
 	if s.Op == OMod && s.Mode != MWrap && s.Name == "" && len(s.Args) == 2 && len(s.Res) == 1 && !PlantModOutsideU &&
-		(w.at[s.Args[0]] == rowU || w.inU(s.Args[0]) && !w.inS(s.Args[0])) && w.inU(s.Args[1]) && w.has("u64%") {
+		w.inU(s.Args[0]) && w.inU(s.Args[1]) && (pastS(s.Args[0]) || pastS(s.Args[1]) && !PlantModByItsDividend) && w.has("u64%") {
 		s.Op, s.Mode = ORem, MExact
 	}
 	switch {

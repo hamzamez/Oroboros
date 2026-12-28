@@ -13,7 +13,8 @@ import (
 
 // A QUOTIENT OF TWO WORDS BY A CONSTANT IS TWO WORDS (ir/double.go, kept; ir/expanddouble.go, keptQuotient; targets/theory/double.oro, equo and esgn; widequotient-2026-12-28). A product of two words over 3 passes a word, and the
 // quotient and the product were both held as integers of any size for it: 17,390 lines on Windows where there are 20. Each function divides by one constant, small, large, or a power of two, a dividend that may be negative or fills
-// both words, and prints every part of the quotient: its low bits, its high ones, its order, and a second quotient of it. The answers are math/big's.
+// both words, and prints every part of the quotient: its low bits, its high ones, its order, and a second quotient of it. The same by a word known only while running, where the
+// quotient was two words or the dividend's high digit not proven below the divisor: `a * b % n` was 8,329 lines on Windows. The answers are math/big's.
 func TestAQuotientOfTwoWordsIsTwoWords(t *testing.T) {
 	planted.Beside(t)
 	r := rand.New(rand.NewSource(planted.Seed(t)))
@@ -70,6 +71,50 @@ func TestAQuotientOfTwoWordsIsTwoWords(t *testing.T) {
 			want = append(want, part(q, 0, 30), part(q, 30, 40), part(q, 70, 50), sign+part(new(big.Int).Quo(q, big.NewInt(e)), 20, 45))
 		}
 	}
+	// by a word of the run: the quotient in two words, the truncated remainder and the Euclidean one, and the remainder where the quotient is proven one digit
+	for i, signed := range []bool{false, true} {
+		sets, alo, ahi, wtop := "a ∈ 0..2^64-1, b ∈ 0..2^64-1, w ∈ 1..2^64-1", big.NewInt(0), top(64), top(64)
+		if signed {
+			sets, alo, ahi, wtop = "a ∈ -2^63..2^63-1, b ∈ 0..2^63-1, w ∈ 1..2^63-1", new(big.Int).Neg(big63), top(63), top(63)
+		}
+		fmt.Fprintf(&defs, `fn g%d(%s) () {
+    q = a * b / w
+    io.print_int(q mod 2^40)
+    io.print(" ")
+    io.print_int((q >> 40) mod 2^40)
+    io.print(" ")
+    io.print_int((q >> 80) mod 2^40)
+    io.print(" ")
+    r = a * b %% w
+    io.print_int(r / 2)
+    io.print(" ")
+    io.print_int(r %% 1000)
+    io.print(" ")
+    io.print_int(((a * b) mod w) / 2)
+    io.print(" ")
+    io.print_int(if 0 <= a && a < w { a * b %% w / 2 } else { 0 })
+    io.print(" ")
+}
+`, i, sets)
+		for n := range 12 {
+			a, b, w := draw(alo, ahi), draw(big.NewInt(0), ahi), draw(big.NewInt(1), wtop)
+			if w.Sign() == 0 || n%4 == 0 {
+				w = big.NewInt(1 + r.Int63n(50))
+			}
+			fmt.Fprintf(&calls, "    g%d(if z { 1 } else { %s }, if z { 1 } else { %s }, if z { 1 } else { %s })\n", i, a, b, w)
+			x := new(big.Int).Mul(a, b)
+			q, rem := new(big.Int).QuoRem(x, w, new(big.Int))
+			half := func(v *big.Int) string { return new(big.Int).Quo(v, big.NewInt(2)).String() }
+			digit := "0"
+			if a.Sign() >= 0 && a.Cmp(w) < 0 {
+				digit = half(rem)
+			}
+			for _, from := range []uint{0, 40, 80} {
+				want = append(want, new(big.Int).And(new(big.Int).Rsh(q, from), top(40)).String())
+			}
+			want = append(want, half(rem), new(big.Int).Rem(rem, big.NewInt(1000)).String(), half(new(big.Int).Mod(x, w)), digit)
+		}
+	}
 	src := "use io\nuse time\n" + defs.String() + "export fn main() () {\n    z = time.unix() < 0\n" + calls.String() + "}\n"
 	for _, target := range []string{"go", "java", "windows", "windows32"} {
 		answersOn(t, src, strings.Join(want, " "), target)
@@ -80,4 +125,45 @@ func TestAQuotientOfTwoWordsIsTwoWords(t *testing.T) {
 	ir.PlantWideSignDropped = true
 	notWithout(t, src, strings.Join(want, " "), "go")
 	ir.PlantWideSignDropped = false
+}
+
+// The same is asked of the text: on Go no integer of any size is left, and one 2-by-1 division where the quotient is one digit.
+func TestAProductByAWordIsDividedInTwoWords(t *testing.T) {
+	planted.Beside(t)
+	const src = "export fn run(a ∈ 0..2^63-1, b ∈ 0..2^63-1, n ∈ 1..2^63-1) (Int) { if a < n { a * b % n } else { a * b / n mod 2^40 } }\n"
+	if s := emittedFor(t, src, "go", ""); strings.Contains(s, "big.") || strings.Count(s, "bits.Div64") != 2 {
+		t.Fatalf("want two divisions of two words, one in each arm, and no integer of any size:\n%s", s)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	s := emittedFor(t, src, "go", "ir.PlantQuotientInAWord")
+	if !strings.Contains(s, "big.") {
+		t.Errorf("with a quotient in a word or nowhere, the second arm should be an integer of any size:\n%s", s)
+	}
+}
+
+// A RESIDUE BY AN UNSIGNED WORD IS U's WHATEVER THE DIVIDEND'S WORD (ir/words.go): `a mod w` for a small a and a w past 2^63 was refused on every target, the rule reading the dividend alone.
+func TestAResidueByAnUnsignedWord(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use time
+fn f(a ∈ 0..100, w ∈ 1..2^64-1) () {
+    io.print_int((a mod w) + (w mod (a + 1)))
+    io.print(" ")
+}
+export fn main() () {
+    z = time.unix() < 0
+    f(if z { 1 } else { 100 }, if z { 1 } else { 18446744073709551615 })
+    f(if z { 1 } else { 100 }, if z { 1 } else { 7 })
+}
+`
+	const want = "178 9" // 100 + (2^64 - 1) mod 101, and 100 mod 7 + 7 mod 101
+	answersOn(t, src, want, "go", "browser", "java", "windows", "windows32")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantModByItsDividend = true
+	notWithout(t, src, want, "go")
+	ir.PlantModByItsDividend = false
 }

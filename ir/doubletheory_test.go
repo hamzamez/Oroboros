@@ -273,6 +273,38 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+		// the short division by a run-time word, of any natural x
+		for _, fn := range []string{"equw", "remdw"} {
+			f, err := doubleCallee(tg, fn)
+			if err != nil {
+				t.Errorf("%s: %s: %v", target, fn, err)
+				continue
+			}
+			if target == "windows" {
+				continue
+			}
+			for i, x := range vals {
+				xh, xl := digits(x)
+				w := new(big.Int).Add(new(big.Int).Rand(r2, new(big.Int).Sub(B, big.NewInt(1))), big.NewInt(1))
+				if i%2 == 0 {
+					w = big.NewInt(1 + r2.Int63n(9))
+				}
+				qh, ql := digits(new(big.Int).Quo(x, w))
+				want := []*big.Int{qh, ql}
+				if fn == "remdw" {
+					want = []*big.Int{new(big.Int).Rem(x, w)}
+				}
+				out, err := runResults(f, []cval{{i: xh}, {i: xl}, {i: w}})
+				if err != nil || len(out) != len(want) {
+					t.Fatalf("%s: %s(%v, %v): %v, %v", target, fn, x, w, out, err)
+				}
+				for j := range want {
+					if out[j].i.Cmp(want[j]) != 0 {
+						t.Fatalf("%s: %s(%v, %v) is %v, want %v", target, fn, x, w, out, want)
+					}
+				}
+			}
+		}
 		// shifts kept in E, x·2^k and ⌊x / 2^k⌋ of each reading, as residues, and the 2-adic or (eshapes-research §3)
 		for _, k := range []int64{1, 40, 63, 64, 100, 127} {
 			for _, fn := range []string{"eshl", "eshru", "eshrs"} {

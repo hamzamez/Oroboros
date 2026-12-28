@@ -1393,13 +1393,8 @@ func (p *printer) dop(s *ir.Stmt) {
 				p.fail("a quotient of the double word by a word, and no 2-by-1 division on target %s", p.tg.Name)
 				return
 			}
-			lo, h, hi, qr := "%"+p.fresh("dl"), "%"+p.fresh("dh"), "%"+p.fresh("dhi"), "%"+p.fresh("dqr")
-			p.line("%s = trunc i128 %s to i64", lo, args[0])
-			p.line("%s = lshr i128 %s, 64", h, args[0])
-			p.line("%s = trunc i128 %s to i64", hi, h)
 			p.imports(q)
-			p.line("%s = %s", qr, p.fillOps(q.Form, qr, []string{"i64 " + lo, "i64 " + hi, p.typed(s.Args[1])}))
-			p.line("%%v%d = extractvalue { i64, i64 } %s, %d", s.Res[0], qr, map[ir.Op]int{ir.ODiv: 0, ir.ORem: 1}[s.Op])
+			p.divByWord(s, args[0], q.Form, nat(s.Args[0]))
 			return
 		}
 		if c := p.pl.Const[p.pl.Res(s.Args[1])]; c != nil && c.Kind == core.KInt && c.Int&(c.Int-1) != 0 &&
@@ -1413,6 +1408,16 @@ func (p *printer) dop(s *ir.Stmt) {
 		}
 		p.line("%s = %s i128 %s, %s", r, u, args[0], args[1])
 	case ir.OMod:
+		if d := p.pl.Const[p.pl.Res(s.Args[1])]; d == nil {
+			q, ok := p.tg.Prims.Get(ir.TwoByOne)
+			if !ok {
+				p.fail("a residue of the double word by a word, and no 2-by-1 division on target %s", p.tg.Name)
+				return
+			}
+			p.imports(q)
+			p.divByWord(s, args[0], q.Form, nat(s.Args[0]))
+			return
+		}
 		if c := p.pl.Const[p.pl.Res(s.Args[1])]; c != nil && c.Kind == core.KInt && c.Int&(c.Int-1) != 0 &&
 			!nat(s.Args[0]) && !plantDivTI3 {
 			p.divMagnitude(s, args[0], c.Int)
@@ -2456,6 +2461,65 @@ func (p *printer) divMagnitude(s *ir.Stmt, x string, d int64) {
 	p.line("%s = and i1 %s, %s", both, neg, nz)
 	p.line("%s = sub i64 %d, %s", lift, d, v)
 	p.line("%s = select i1 %s, i64 %s, i64 %s", res, both, lift, v)
+}
+
+// divByWord is x / w, x % w or x mod w of the double word by a run-time word w ≥ 1 (ir's dividesByWord): the short division of the magnitude's two digits. Where the quotient is a digit, its type or Digit saying so, the
+// high digit is below w and one 2-by-1 division is all; else the high digit is divided first, and its remainder is below w. The sign is put back by truncation, `mod` lifted into [0, w).
+func (p *printer) divByWord(s *ir.Stmt, x, form string, nat bool) {
+	t := func(name string) string { return "%" + p.fresh(name) }
+	res, w := fmt.Sprintf("%%v%d", s.Res[0]), p.val(s.Args[1])
+	neg, mag := "", x
+	if !nat {
+		m := t("dng")
+		neg, mag = t("dsg"), t("dmag")
+		p.line("%s = icmp slt i128 %s, 0", neg, x)
+		p.line("%s = sub i128 0, %s", m, x)
+		p.line("%s = select i1 %s, i128 %s, i128 %s", mag, neg, m, x)
+	}
+	lo, h, hi, qr := t("dl"), t("dh"), t("dhi"), t("dqr")
+	p.line("%s = trunc i128 %s to i64", lo, mag)
+	p.line("%s = lshr i128 %s, 64", h, mag)
+	p.line("%s = trunc i128 %s to i64", hi, h)
+	top := hi
+	if s.Mode == ir.MDouble || s.Op != ir.ODiv && !(s.Digit && nat) {
+		hi = t("dhr")
+		p.line("%s = urem i64 %s, %s", hi, top, w)
+	}
+	p.line("%s = %s", qr, p.fillOps(form, qr, []string{"i64 " + lo, "i64 " + hi, p.typed(s.Args[1])}))
+	part := map[bool]int{true: 0, false: 1}[s.Op == ir.ODiv]
+	if nat && s.Mode != ir.MDouble {
+		p.line("%s = extractvalue { i64, i64 } %s, %d", res, qr, part)
+		return
+	}
+	v := t("dqv")
+	p.line("%s = extractvalue { i64, i64 } %s, %d", v, qr, part)
+	if s.Mode == ir.MDouble {
+		th, wh, sh, wl, q := t("dtq"), t("dwh"), t("dsh"), t("dwl"), t("dq")
+		p.line("%s = udiv i64 %s, %s", th, top, w)
+		p.line("%s = zext i64 %s to i128", wh, th)
+		p.line("%s = shl nuw i128 %s, 64", sh, wh)
+		p.line("%s = zext i64 %s to i128", wl, v)
+		if nat {
+			p.line("%s = or disjoint i128 %s, %s", res, sh, wl)
+			return
+		}
+		n := t("dvn")
+		p.line("%s = or disjoint i128 %s, %s", q, sh, wl)
+		p.line("%s = sub i128 0, %s", n, q)
+		p.line("%s = select i1 %s, i128 %s, i128 %s", res, neg, n, q)
+		return
+	}
+	n := t("dvn")
+	if s.Op == ir.OMod {
+		nz, both := t("dnz"), t("dnb")
+		p.line("%s = icmp ne i64 %s, 0", nz, v)
+		p.line("%s = and i1 %s, %s", both, neg, nz)
+		p.line("%s = sub i64 %s, %s", n, w, v)
+		neg = both
+	} else {
+		p.line("%s = sub i64 0, %s", n, v)
+	}
+	p.line("%s = select i1 %s, i64 %s, i64 %s", res, neg, n, v)
 }
 
 // plantDivTI3 prints a signed quotient of the double word by any constant as

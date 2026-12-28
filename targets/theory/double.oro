@@ -224,6 +224,15 @@ module dbl/e {
         (l - q * w) mod b
     }
 
+    // THE SHORT DIVISION BY A RUN-TIME WORD, of any natural x: the high digit's quotient and remainder first, and that remainder is below w (equo's two steps)
+    pub fn equw(h, l, w) {
+        (h / w, divw(h % w, l, w))
+    }
+
+    pub fn remdw(h, l, w) {
+        remw(h % w, l, w)
+    }
+
     // x mod w for a signed x from its magnitude's remainder r ∈ [0, w − 1], w a run-time word: w − r where x < 0 and r ≠ 0
     pub fn modw(h, r, w) {
         if h >= t && r != 0 { w - r } else { r }

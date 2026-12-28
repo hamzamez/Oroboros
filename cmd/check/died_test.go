@@ -26,7 +26,7 @@ func TestACompileThatDiedIsNoRefusal(t *testing.T) {
 		m := &sweepMemo{dir: filepath.Join(dir, "memo"), used: map[string]bool{}}
 		os.RemoveAll(m.dir)
 		m.store("k", o, [3]string{})
-		_, ok := m.recall("k", [3]string{})
+		_, ok := m.recall("k", [3]string{}, time.Time{})
 		return ok
 	}
 	if o := ends("1"); o.Died || o.Emitted || !kept(o) {

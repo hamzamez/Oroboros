@@ -59,10 +59,12 @@ func TestARunGoesIntoABody(t *testing.T) {
 	ir.StatesOn, ir.HostsOn, eval.CloseFrom = true, true, 1
 	defer func(was bool) { ir.NoCache = was }(ir.NoCache)
 	ir.NoCache = true
+	var text string // what the last compile emitted
 	compile := func(target, src string) (int, error) {
 		t.Helper()
 		was := eval.Bodies.Opened.Get() + eval.Bodies.Fell.Get()
-		_, err := surfaceGen(t, target, map[string]string{"p.oro": src})
+		out, err := surfaceGen(t, target, map[string]string{"p.oro": src})
+		text = out
 		return int(eval.Bodies.Opened.Get() + eval.Bodies.Fell.Get() - was), err
 	}
 	words, err := os.ReadFile("../../examples/win/words.oro") // a table's number is of the unsigned word, and is given to a body
@@ -83,6 +85,12 @@ func TestARunGoesIntoABody(t *testing.T) {
 		if n, err := compile(c.target, c.src); err != nil || n != 0 {
 			t.Errorf("%s: a right program is stopped, or a body of it opened: %d, %v", c.what, n, err)
 		}
+		judged := text
+		ir.StatesOn, ir.HostsOn = false, false // as who uses the compiler has it
+		if _, err := compile(c.target, c.src); err != nil || text != judged {
+			t.Errorf("%s: the check compiles it otherwise than for who uses it (%v)", c.what, err)
+		}
+		ir.StatesOn, ir.HostsOn = true, true
 	}
 	if !planted.Due(t) {
 		return

@@ -1662,7 +1662,7 @@ The compiler cannot prove it, and says so:
 
 <!-- gen go examples/table/certified.oro -->
 ```
-oro: solve, line 56: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+oro: solve, line 56: the body does not establish its `ensure`, result ∈ Option(set { b ∈ Array(0..9) : len(b) == 81 && (∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d) })
 ```
 
 Built with `-checked` it runs, and the board is tested once, at the one place where `solve` gives it

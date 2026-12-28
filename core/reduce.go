@@ -2843,6 +2843,9 @@ var setOperators = map[string]string{
 	"⊂":     "strict inclusion, a relation between sets",
 }
 
+// PlantOwnSymbolUnboundInAClaim finds a module's own definitions alone in its definitions' claims, as before (TestAModulesSymbolInItsOwnClaim).
+var PlantOwnSymbolUnboundInAClaim bool
+
 // qualifySig resolves a signature's formulas as its definition's body is
 // resolved: a name its module defines, and no parameter binds, is that module's
 // definition. A `where` calling a helper of its module, lib/bytes' width(c),
@@ -2869,6 +2872,12 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 		case KName:
 			if _, own := m.Defs[t.Name]; own && (m.Path != "" || m.apart[t.Name]) && !bound[t.Name] && !params[t.Name] {
 				return Name(m.qualified(t.Name))
+			}
+			// AND ITS HOST OPERATION OR ITS SYMBOL, as in a body (resolveName): a module of a target's that declares `fn kind(…)` had it unbound in its own definition's `where` (winvar-2026-12-28)
+			if m.Path != "" && m.named != nil && !bound[t.Name] && !params[t.Name] && !strings.Contains(t.Name, ".") && !PlantOwnSymbolUnboundInAClaim {
+				if o, err := m.named(t.Name, false); err == nil && o != "" {
+					return Name(o)
+				}
 			}
 			// A FIELD OF A NAME THE FORMULA ITSELF BINDS, `p.lo` in the claim of a set inside an `Option`, { p ∈ Pair : p.lo <= p.hi } lifted (lift.go): the binder decides what a.b is, as in a body
 			if i := strings.Index(t.Name, "."); i > 0 && bound[t.Name[:i]] && !PlantFieldInClaimUnread {

@@ -16,6 +16,16 @@ type lawCase struct{ name, src, says string }
 func (c lawCase) asked(t *testing.T) string {
 	t.Helper()
 	_, err := genGo(t, c.src)
+	return c.wrong(err)
+}
+
+func (c lawCase) onWindows(t *testing.T) string {
+	t.Helper()
+	_, err := genWin(t, c.src)
+	return c.wrong(err)
+}
+
+func (c lawCase) wrong(err error) string {
 	switch {
 	case c.says == "" && err != nil:
 		return c.name + " is refused: " + err.Error()

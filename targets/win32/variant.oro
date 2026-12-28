@@ -68,8 +68,8 @@ module windows/variant {
     pub fn text(b ∈ bstr.Text) (v ∈ VARIANT_owned) { record { vt : TEXT, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, held : moved(b), hi : 0 } }
     pub fn of_array(a ∈ safearray.SAFEARRAY, vt ∈ wtypes.VARTYPE) (v ∈ VARIANT_owned) where vt == safearray.vartype(a) && vt < 4096 { record { vt : ARRAY + vt, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, held : moved_array(a), hi : 0 } }
     // what is in one, the VARIANT gone: its text or its array, 'none where it is an empty text or no array at all
-    pub fn taken(v ∈ VARIANT_owned) (b ∈ Option(bstr.Text)) where v.vt == 8 && v.vt == `windows/variant`.kind(v.held, v.hi) { text_of(v.held, v.hi) }
-    pub fn taken_array(v ∈ VARIANT_owned) (a ∈ Option(safearray.SAFEARRAY)) where 8192 <= v.vt && v.vt < 12288 && v.vt == `windows/variant`.kind(v.held, v.hi) { array_of(v.held, v.hi) }
+    pub fn taken(v ∈ VARIANT_owned) (b ∈ Option(bstr.Text)) where v.vt == 8 && v.vt == kind(v.held, v.hi) { text_of(v.held, v.hi) }
+    pub fn taken_array(v ∈ VARIANT_owned) (a ∈ Option(safearray.SAFEARRAY)) where 8192 <= v.vt && v.vt < 12288 && v.vt == kind(v.held, v.hi) { array_of(v.held, v.hi) }
     // and a number, the VARIANT as it was
     pub fn to_int(v ∈ VARIANT_owned) (winnt.LONG) where v.vt == 3 { n = word(v.held) mod 2^32; if n < 2^31 { n } else { n - 2^32 } }
     pub fn to_real(v ∈ VARIANT_owned) (llvm.double) where v.vt == 5 || v.vt == 7 { llvm.from_bits(eight_of(v)) }

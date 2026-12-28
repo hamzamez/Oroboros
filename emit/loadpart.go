@@ -953,11 +953,10 @@ func (r *libTexts) fragments() {
 		if d == "" {
 			continue
 		}
-		core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
-			if err == nil && !e.IsDir() && strings.HasSuffix(p, ".oro") {
-				if _, frag, err := fragmentText(p, e); err == nil && frag {
-					r.file(p)
-				}
+		fragmentsIn(d, func(p, text string, err error) error {
+			if err == nil && !r.read[p] {
+				r.read[p] = true
+				r.text(text)
 			}
 			return nil
 		})

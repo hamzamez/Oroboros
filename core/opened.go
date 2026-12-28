@@ -31,7 +31,7 @@ func ReadListed(p string) ([]byte, error) {
 	return os.ReadFile(p)
 }
 
-// ListDir is os.ReadDir by the compiler, WalkDir filepath.WalkDir and WalkPaths filepath.Walk: each says the folders of a target it lists, so that one a test lists itself is told from them.
+// ListDir is os.ReadDir by the compiler, WalkDir filepath.WalkDir (filepath.Walk asks the system of each file again): each says the folders of a target it lists, so that one a test lists itself is told from them.
 func ListDir(d string) ([]fs.DirEntry, error) {
 	sayListed(d)
 	return os.ReadDir(d)
@@ -44,15 +44,6 @@ func WalkDir(root string, fn fs.WalkDirFunc) error {
 			sayListed(p)
 		}
 		return r
-	})
-}
-
-func WalkPaths(root string, fn filepath.WalkFunc) error {
-	return filepath.Walk(root, func(p string, i os.FileInfo, err error) error {
-		if i != nil && i.IsDir() { // it has been listed
-			sayListed(p)
-		}
-		return fn(p, i, err)
 	})
 }
 

@@ -367,6 +367,12 @@ func readTestTimes(path string) map[testKey]float64 {
 }
 
 func writeTestTimes(path string, times map[testKey]float64) error {
+	return writeTestTable(path, "# gauntlet/check/testtimes.txt — each compiler test's seconds, the weights the compiler\n"+
+		"# step schedules by (cmd/check/groups.go). Written by -accept -retest. Do not edit by hand.\n", times)
+}
+
+// writeTestTable writes "package test number" lines under their head, as readTestTimes reads them.
+func writeTestTable(path, head string, times map[testKey]float64) error {
 	var keys []testKey
 	for k := range times {
 		keys = append(keys, k)
@@ -378,8 +384,7 @@ func writeTestTimes(path string, times map[testKey]float64) error {
 		return keys[i].test < keys[j].test
 	})
 	var b strings.Builder
-	b.WriteString("# gauntlet/check/testtimes.txt — each compiler test's seconds, the weights the compiler\n" +
-		"# step schedules by (cmd/check/groups.go). Written by -accept -retest. Do not edit by hand.\n")
+	b.WriteString(head)
 	for _, k := range keys {
 		fmt.Fprintf(&b, "%s %s %.2f\n", k.pkg, k.test, times[k])
 	}
@@ -600,6 +605,9 @@ func (c *checker) compilerStep() result {
 		took   time.Duration
 	}
 	runs := make([]ran, len(groups))
+	held := readTestTimes(c.memoryPath())
+	var measured sync.Mutex
+	mostHeld := maps.Clone(held)
 	bins, err := c.linkTests(groups)
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
@@ -613,7 +621,7 @@ func (c *checker) compilerStep() result {
 	inOrder(groups)
 	for i, g := range groups {
 		wg.Add(1)
-		place := c.pool.ask(g.claim())
+		place := c.pool.ask(g.claimOf(held))
 		go func() {
 			defer wg.Done()
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
@@ -658,18 +666,25 @@ func (c *checker) compilerStep() result {
 				if reads != "" {
 					cmd.Env = askedEnv(cmd.Env, reads)
 				}
-				var out bytes.Buffer
-				cmd.Stdout = &out
-				cmd.Stderr = &out
+				var out running
 				t0 := time.Now()
-				if err = cmd.Start(); err != nil {
+				done, err2 := watched(cmd, &out)
+				if err = err2; err != nil {
 					return
 				}
 				w := yields.enter(func() { stopTree(cmd.Process) })
 				err = cmd.Wait()
+				done()
 				stopped = yields.leave(w)
+				if g.pkg != "" && !stopped && !cached(g, c.memoized()) { // one stopped did not come to its most, and one answered from Go's cache ran nothing
+					measured.Lock()
+					for t, mb := range out.most {
+						mostHeld[testKey{g.pkg, t}] = mb
+					}
+					measured.Unlock()
+				}
 				took = time.Since(t0).Round(time.Second)
-				text, report = readTestJSON(out.Bytes())
+				text, report = readTestJSON(out.said.Bytes())
 				if stopped {
 					dropAfter(yields.at(w), report)
 				}
@@ -683,7 +698,7 @@ func (c *checker) compilerStep() result {
 			said := map[testKey]testEvent{}
 			var spent time.Duration
 			again := 0
-			for claim := g.claim(); ; claim *= 2 {
+			for claim := g.claimOf(held); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
 				if err != nil && !stopped && again < 2 && diedForMemory(text) {
 					again++
@@ -731,6 +746,7 @@ func (c *checker) compilerStep() result {
 		}()
 	}
 	wg.Wait()
+	_ = writeTestTable(c.memoryPath(), "# the megabytes each test's group held at most while it ran (cmd/check/testmemory.go), of this machine.\n", mostHeld)
 	readsSaid := asked.end()
 
 	// every listed test reports, in exactly the group it was planned in
@@ -996,9 +1012,12 @@ func (c *checker) linkTests(groups []group) (map[string]string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
-	code, err := compilerCode(c.root, filepath.Join(dir, "oro.exe"))
-	if err != nil {
-		return nil, err
+	var code []string
+	if isDir(filepath.Join(c.root, "cmd", "oro")) { // a tree of a test's own has no compiler for its programs to say they hold
+		var err error
+		if code, err = compilerCode(c.root, filepath.Join(dir, "oro.exe")); err != nil {
+			return nil, err
+		}
 	}
 	for _, g := range groups {
 		if _, asked := bins[g.pkg]; asked || g.pkg == "" || cached(g, c.memoized()) {

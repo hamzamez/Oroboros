@@ -11,6 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // during is what holds while a part of a program is staged, and ends with it: set where the part begins and set back where it is done. A PART GIVEN UP IS DONE TOO (2026-12-27): a panic passes every line that
@@ -1470,13 +1471,25 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 		if m, hit := e.graphs[key]; hit {
 			return m.g, m.one, true
 		}
+		// A CONSTANT'S TABLE IS THE PROGRAM'S: its rule stands in no environment, so what it is depends on nothing of whoever reads it. An evaluator is made for each definition decided and for each
+		// attempt at an entry, and the powers of ten that a double is written by were computed seven times in a compile (constgraph-2026-12-28). PlantConstantGraphEach.
+		if m, hit := e.prog.graphs[key]; hit && !PlantConstantGraphEach {
+			return m.g, m.one, true
+		}
 	}
+	GraphsComputed.Inc()
 	defer func() {
 		if ok && keyed {
 			if e.graphs == nil {
 				e.graphs = map[ruleKey]ruleMemo{}
 			}
 			e.graphs[key] = ruleMemo{g, one}
+			if key.env == nil && key.at == nil {
+				if e.prog.graphs == nil {
+					e.prog.graphs = map[ruleKey]ruleMemo{}
+				}
+				e.prog.graphs[key] = ruleMemo{g, one}
+			}
 		}
 	}()
 	start := e.snap()
@@ -3239,6 +3252,11 @@ type ruleMemo struct {
 	g   graph
 	one Val
 }
+
+// PlantConstantGraphEach computes a constant's table once for each evaluator that reads it, as before; GraphsComputed counts the graphs computed (TestAConstantsTableIsComputedOnce).
+var PlantConstantGraphEach bool
+
+var GraphsComputed tally.N
 
 // PlantRuleGraphForgotten computes a static rule's graph at each read, as before.
 var PlantRuleGraphForgotten bool

@@ -32,6 +32,7 @@ type Program struct {
 	Target     *emit.Target
 	led        *ledger // the ends of the claims written (ledger.go), nil where no compile asks
 	rd         *reader
+	graphs     map[ruleKey]ruleMemo // the graph of each static rule that stands in no environment, a constant's, once a program (ruleGraph)
 	claimed    map[string]status
 	unfolded   map[string]string         // each set read through its names (denotes)
 	specs      map[string]*ir.Spec       // the logic's functions, each with its equation (lemma.go)

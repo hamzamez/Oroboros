@@ -51,14 +51,66 @@ const indexKept = 7 * 24 * time.Hour
 
 var PlantIndexesKept bool
 
-func indexOf(dir string) *partIndex {
+func indexOf(dir string) *partIndex { return indexOn(dir, "") }
+
+// fragmentsIn visits the fragments of a library's root d, each with its text, or with why it could not be read. WHICH FILES ARE ONES IS KEPT AS THE MODULES ARE: of the library's two hundred files a
+// few dozen are, and each compile opened every one to be told so (loadwalk-2026-12-28).
+func fragmentsIn(d string, visit func(p, text string, err error) error) error {
+	ix := indexOn(d, "fragments")
+	defer ix.save()
+	return core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
+			return nil
+		}
+		k := ix.key(p, e)
+		if ix.at[k] == noFragment && !PlantFragmentsAsked {
+			ix.seen[k] = noFragment
+			return nil
+		}
+		text, frag, err := fragmentText(p, e)
+		if err != nil {
+			return visit(p, "", err)
+		}
+		is := noFragment
+		if frag {
+			is = aFragment
+		}
+		ix.new = ix.new || ix.at[k] != is
+		ix.seen[k] = is
+		if !frag {
+			return nil
+		}
+		return visit(p, text, nil)
+	})
+}
+
+// what an index of fragments says of a file, in the form its modules are said in
+const noFragment, aFragment = "0;;;;", "1;;;;"
+
+// PlantFragmentsAsked opens each file of a library to know whether it is a fragment, as before (TestAFileThatIsNoFragmentIsNotOpened).
+var PlantFragmentsAsked bool
+
+// key names the file p by what tells it changed.
+func (ix *partIndex) key(p string, e fs.DirEntry) fileAt {
+	k := fileAt{path: p}
+	if rel, err := filepath.Rel(ix.dir, p); err == nil {
+		k.path = filepath.ToSlash(rel)
+	}
+	if i, err := e.Info(); err == nil && !PlantIndexOldTime {
+		k.size, k.when = i.Size(), i.ModTime().UnixNano()
+	}
+	return k
+}
+
+// indexOn is the index of dir that says what, the modules of each file where it is "".
+func indexOn(dir, what string) *partIndex {
 	ix := &partIndex{dir: dir, at: map[fileAt]string{}, seen: map[fileAt]string{}}
 	root := storeDir()
 	abs, err := filepath.Abs(dir)
 	if root == "" || err != nil {
 		return ix
 	}
-	ix.file = filepath.Join(root, "parts", fmt.Sprintf("%x", sha256.Sum256([]byte(abs)))[:24])
+	ix.file = filepath.Join(root, "parts", fmt.Sprintf("%x", sha256.Sum256([]byte(abs+what)))[:24])
 	if m, ok := partIndexes.Load(ix.file); ok {
 		ix.at = m.(map[fileAt]string)
 		return ix
@@ -101,13 +153,7 @@ func storeDir() string {
 
 // modules are the modules of the file p where it is a file of modules alone; else none, and its text where it was read.
 func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []taker, text string) {
-	k := fileAt{path: p}
-	if rel, err := filepath.Rel(ix.dir, p); err == nil {
-		k.path = filepath.ToSlash(rel)
-	}
-	if i, err := e.Info(); err == nil && !PlantIndexOldTime {
-		k.size, k.when = i.Size(), i.ModTime().UnixNano()
-	}
+	k := ix.key(p, e)
 	m, ok := ix.at[k]
 	if !ok {
 		b, err := core.ReadListed(p)

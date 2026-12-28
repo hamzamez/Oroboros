@@ -152,11 +152,8 @@ func saysNothing(d string, layers []string) bool {
 		}
 	}
 	silent := true
-	core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
-		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
-			return nil
-		}
-		if _, frag, err := fragmentText(p, e); err != nil || frag && !PlantFolderHasNoFragment {
+	fragmentsIn(d, func(_, _ string, err error) error {
+		if err != nil || !PlantFolderHasNoFragment {
 			silent = false
 			return fs.SkipAll
 		}

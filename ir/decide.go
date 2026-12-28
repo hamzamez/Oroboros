@@ -514,7 +514,7 @@ func unprovenLine(f *Func, s *Stmt, v iv) string {
 		src = core.ShowTerm(t) // the program's term, as J writes it (spec/j.md §6.1)
 	}
 	if len(src) > 64 {
-		src = src[:61] + "..."
+		src = strings.ToValidUTF8(src[:61], "") + "..."
 	}
 	said := fmt.Sprintf("%s %s in %s", srcName(s), termShow(v), src)
 	if s.Line > 0 && !PlantStatementLineUnsaid {

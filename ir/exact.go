@@ -175,7 +175,7 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		// derived from, so two from one rounding are told apart
 		short := func(t string) string {
 			if len(t) > 48 {
-				return t[:45] + "..."
+				return strings.ToValidUTF8(t[:45], "") + "..." // no half of a letter
 			}
 			return t
 		}

@@ -150,6 +150,24 @@ export fn main() () {
 	}
 }
 
+// A PRODUCT BY A WORD OF THE RUN IS DIVIDED IN TWO WORDS (ir/double.go, dividesByWord; ADR 0309): no integer of any size is left, and one 2-by-1 division where the quotient is proven a digit.
+func TestAProductByAWordIsDividedInTwoWords(t *testing.T) {
+	planted.Beside(t)
+	const src = "export fn run(a ∈ 0..2^63-1, b ∈ 0..2^63-1, n ∈ 1..2^63-1) (Int) { if a < n { a * b % n } else { a * b / n mod 2^40 } }\n"
+	if s, err := genGo(t, src); err != nil || strings.Contains(s, "big.") || strings.Count(s, "bits.Div64") != 2 {
+		t.Fatalf("want two divisions of two words, one in each arm, and no integer of any size: %v\n%s", err, s)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantQuotientInAWord = true
+	s, err := genGo(t, src)
+	ir.PlantQuotientInAWord = false
+	if err != nil || !strings.Contains(s, "big.") {
+		t.Errorf("with a quotient in a word or nowhere, the second arm should be an integer of any size: %v\n%s", err, s)
+	}
+}
+
 // TWO WORDS ARE ASKED OF A GENERATOR of 128 bits read by its high half, and no more, whatever its rounds come to (ir/demand.go, ADR 0257): written with no `mod 2^128` it is held as written with one, and a first value that may be negative is of it. Held whole it is
 // an integer of any size; and a loop whose first value two words hold has its body's words chosen as any has.
 func TestTwoWordsAreAskedOfAGenerator(t *testing.T) {

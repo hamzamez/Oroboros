@@ -24,9 +24,9 @@ var PlantRoomTwice = os.Getenv("ORO_ROOM_TWICE") != ""
 const aGigabyte = 1 << 30
 
 // roomOf is what a process whose tests hold live bytes may fill.
-func roomOf(given, live int64) int64 {
+func roomOf(given, live int64, twice bool) int64 {
 	more := live
-	if !PlantRoomTwice {
+	if !twice {
 		more = min(live, aGigabyte)
 	}
 	return max(given, live+more)
@@ -50,7 +50,7 @@ func init() {
 	var again func(*tick)
 	again = func(*tick) {
 		metrics.Read(live)
-		room := roomOf(given, int64(live[0].Value.Uint64()))
+		room := roomOf(given, int64(live[0].Value.Uint64()), PlantRoomTwice)
 		if room > now+now/16 || room < now-now/16 { // the world stops for a moment where the bound is said
 			now = room
 			debug.SetMemoryLimit(room)

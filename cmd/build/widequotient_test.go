@@ -156,22 +156,6 @@ func TestTwoWordsAreDividedByAnyWord(t *testing.T) {
 	ofTwoWords(t, defs.String(), calls.String(), want, "go", "java", "windows") // i686 has no division of two words by one of 64 bits: numerals, tested on their own
 }
 
-// The same is asked of the text: on Go no integer of any size is left, and one 2-by-1 division where the quotient is one digit.
-func TestAProductByAWordIsDividedInTwoWords(t *testing.T) {
-	planted.Beside(t)
-	const src = "export fn run(a ∈ 0..2^63-1, b ∈ 0..2^63-1, n ∈ 1..2^63-1) (Int) { if a < n { a * b % n } else { a * b / n mod 2^40 } }\n"
-	if s := emittedFor(t, src, "go", ""); strings.Contains(s, "big.") || strings.Count(s, "bits.Div64") != 2 {
-		t.Fatalf("want two divisions of two words, one in each arm, and no integer of any size:\n%s", s)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	s := emittedFor(t, src, "go", "ir.PlantQuotientInAWord")
-	if !strings.Contains(s, "big.") {
-		t.Errorf("with a quotient in a word or nowhere, the second arm should be an integer of any size:\n%s", s)
-	}
-}
-
 // A RESIDUE BY AN UNSIGNED WORD IS U's WHATEVER THE DIVIDEND'S WORD (ir/words.go): `a mod w` for a small a and a w past 2^63 was refused on every target, the rule reading the dividend alone.
 func TestAResidueByAnUnsignedWord(t *testing.T) {
 	planted.Beside(t)

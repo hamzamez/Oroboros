@@ -8,7 +8,7 @@ import (
 
 // A LENGTH IS MADE AGAIN IN A BLOCK ONLY WHERE ITS TABLE LIVES THERE (outline.go's shape): on LLVM `len t` reads t's storage,
 // which a release before the block may have freed, so the outliner hands the block the length, not the table, where t is not
-// free in it as written. cmd/build's TestALengthIsNotReadAfterItsTable saw it on words' tale, whose compile no longer puts
+// free in it as written. It was seen on words' tale, which the book runs, whose compile no longer puts
 // a length of a released table free in a block since the realizations are the evaluator's (realgap-2026-12-06); this is the
 // rule on its own text. PLANTED: PlantLenCopiedFree makes the length again inside, and the block's function takes the table.
 func TestALengthIsMadeAgainOnlyWhereItsTableLives(t *testing.T) {

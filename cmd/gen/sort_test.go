@@ -44,9 +44,9 @@ func TestTheLanguagesSortTakesATableOfAnyLength(t *testing.T) {
 		if err == nil && !strings.Contains(out, "BigInt") {
 			t.Error("with the difference kept JavaScript's comparison should be a BigInt's: the witness cannot fail")
 		}
-		ir.PlantRelateGuardOtherOpaque = true
+		ir.PlantRelateGuardOtherOpaque, ir.PlantFlowAskedAlone = true, true // the second hides it (pastrung-2026-12-28 §4)
 		_, err = surfaceGen(t, "go", map[string]string{"p.oro": src})
-		ir.PlantRelateGuardOtherOpaque = false
+		ir.PlantRelateGuardOtherOpaque, ir.PlantFlowAskedAlone = false, false
 		if err == nil {
 			t.Error("with a guard's other side opaque the sort of a table of any length should be refused on Go: the witness cannot fail")
 		} else {

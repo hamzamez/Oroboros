@@ -1276,7 +1276,7 @@ func renumber(r *Region, num func(V) V) *Region {
 var PlantOutlineSlashDot bool
 
 // PlantLenCopiedFree makes every length a block reads again inside it, as first built: a table's length read after its release
-// (TestALengthIsNotReadAfterItsTable).
+// (TestALengthIsMadeAgainOnlyWhereItsTableLives).
 var PlantLenCopiedFree bool
 
 // doubleCrosses says a block would hand a value of the double word across its function's boundary, as an argument or a

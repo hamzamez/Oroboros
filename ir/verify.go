@@ -1340,7 +1340,7 @@ var PlantW5DoubleJoinRange bool
 var PlantW14TableUnread bool
 
 // PlantMapLengthNoUse exempts a map's length from W7, as it was: one read after an insert
-// verifies (TestAMapsLengthIsReadWhereItIsWritten).
+// verifies (TestAMapsLengthAfterItsInsertIsAUse).
 var PlantMapLengthNoUse bool
 
 func (l *linear) isMap(x V) bool {

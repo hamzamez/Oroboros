@@ -167,7 +167,6 @@ github.com/hamzamez/oroboros/cmd/build TestAKeptResultsSetIsTheHeaders 6.69
 github.com/hamzamez/oroboros/cmd/build TestAKeyIsRemoved 15.26
 github.com/hamzamez/oroboros/cmd/build TestAKeyOfKeysIsTheMaps 2.56
 github.com/hamzamez/oroboros/cmd/build TestALatentEffectKeepsTheCall 13.08
-github.com/hamzamez/oroboros/cmd/build TestALengthIsNotReadAfterItsTable 4.72
 github.com/hamzamez/oroboros/cmd/build TestALentBufferIsNoalias 5.11
 github.com/hamzamez/oroboros/cmd/build TestALentBufferIsWrittenByItsCall 1.98
 github.com/hamzamez/oroboros/cmd/build TestALentBufferThroughARetraction 1.03
@@ -202,7 +201,6 @@ github.com/hamzamez/oroboros/cmd/build TestAMapValueIntoAVarIsACopy 35.05
 github.com/hamzamez/oroboros/cmd/build TestAMapsCapacityIsAClaimOnLen 9.64
 github.com/hamzamez/oroboros/cmd/build TestAMapsLengthComparedIsItsDomains 2.32
 github.com/hamzamez/oroboros/cmd/build TestAMapsLengthIsKeptBesideIt 2.34
-github.com/hamzamez/oroboros/cmd/build TestAMapsLengthIsReadWhereItIsWritten 2.77
 github.com/hamzamez/oroboros/cmd/build TestAMapsTableGrowsWithItsContents 8.28
 github.com/hamzamez/oroboros/cmd/build TestAMessageArrivesNoSoonerThanItsTime 5.19
 github.com/hamzamez/oroboros/cmd/build TestAMessageFromOutside 2.68
@@ -2474,7 +2472,6 @@ github.com/hamzamez/oroboros/ir TestAnOperationHoldsAtItsCorners 23.82
 github.com/hamzamez/oroboros/ir TestAnOrderIsRightByItsStates 0.00
 github.com/hamzamez/oroboros/ir TestAnOrderNoRealizationHoldsIsRefused 1.63
 github.com/hamzamez/oroboros/ir TestAnUnknownPlaceIsInAnyColumn 0.08
-github.com/hamzamez/oroboros/ir TestCorpusLowersAndVerifies 10.61
 github.com/hamzamez/oroboros/ir TestDotIsTheSpecExample 0.48
 github.com/hamzamez/oroboros/ir TestEachFaultFailsItsWitness 6.55
 github.com/hamzamez/oroboros/ir TestEachLentBufferKeepsItsRange 6.98

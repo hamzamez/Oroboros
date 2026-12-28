@@ -429,6 +429,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 **A relation answers whether an operation is in the word, not by how much** ([pastrung](../../gauntlet/results/pastrung-2026-12-28.md)), so what follows from it is known less well than it could be.
 
+**Whether five older rules for numbers past the word are still needed** ([pastrung §10](../../gauntlet/results/pastrung-2026-12-28.md)). The programs they were written for compile without them now, by the rules of that day; each is to be switched off over the corpus and the random programs, and taken out where nothing changes. Blocked by nothing.
+
 **Of certificates** ([wintwelve](../../gauntlet/results/wintwelve-2026-12-27.md)), an owner for a revocation list and a trust list, and whose name a certificate is good for.
 
 ## 9. Waiting for a program

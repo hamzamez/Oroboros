@@ -51,35 +51,6 @@ func TestAReadIsPrintedBeforeTheStoreThatFollowsIt(t *testing.T) {
 	}
 }
 
-const mapLengthProgram = `use io
-
-fn size(m) { len(m) }
-
-export fn main() {
-    var m := map(10)
-    m[5] := 1
-    n = len(m)
-    k = size(m)
-    m[6] := 2
-    m[7] := 2
-    io.print_line(decimal(n) ++ " " ++ decimal(k) ++ " " ++ decimal(len(m)))
-}
-`
-
-// A MAP'S LENGTH IS READ WHERE IT IS WRITTEN: |m ⊕ {k ↦ v}| = |dom m ∪ {k}|, so an insert
-// changes it, where no store changes a table's. β moved it past the inserts and W7
-// exempted it from order, so three targets printed 3 for 1. No fault is planted here: β is
-// deleted, and the evaluator never writes such a read, so W7's exemption is planted on the IR's
-// text (ir's TestAMapsLengthAfterItsInsertIsAUse).
-func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
-	t.Parallel()
-	for _, target := range []string{"go", "browser", "java", "windows"} {
-		if out, err := runOn(t, mapLengthProgram, target); err != nil || out != "1 1 3" {
-			t.Errorf("%s: printed %q, %v; want 1 1 3", target, out, err)
-		}
-	}
-}
-
 // pascal is Pascal's triangle in place, a row written by an inner loop.
 const pascal = `use io
 

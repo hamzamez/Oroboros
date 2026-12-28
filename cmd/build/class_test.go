@@ -129,31 +129,3 @@ func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 		t.Error("PlantOutlineSlashDot: built, so this test cannot see an intrinsic's name")
 	}
 }
-
-// A LENGTH IS NOT READ AFTER ITS TABLE (ir/outline.go, shape): a statement the outliner makes again inside a block reads its
-// arguments there, and on LLVM `len t` reads t's storage. words' report took n = len(ks) before ks's release and printed
-// decimal(n) after it; outlined as a function of ks, the length was read from freed memory, an address printed as the count
-// (the book's tale, stepfive (d)(iii)). Since the realizations are the evaluator's (realgap-2026-12-06) tale's compile puts no
-// such length free in a block, so PlantLenCopiedFree is witnessed on the rule's own text, ir's
-// TestALengthIsMadeAgainOnlyWhereItsTableLives; here the answer.
-func TestALengthIsNotReadAfterItsTable(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	exe := filepath.Join(dir, "t.exe")
-	last := func() string {
-		if err := run("../../targets", "../../docs/book/code/words/tale.oro", "windows", exe, "../../lib", false, false, ""); err != nil {
-			t.Fatal(err)
-		}
-		cmd := program(exe)
-		cmd.Dir = "../.." // the program reads its text by the repository's path
-		out, err := cmd.Output()
-		if err != nil {
-			t.Fatal(err)
-		}
-		ls := strings.Split(strings.TrimSpace(string(out)), "\n")
-		return strings.TrimSpace(ls[len(ls)-1])
-	}
-	if got := last(); got != "58 distinct words" {
-		t.Errorf("tale on windows: %q, want 58 distinct words", got)
-	}
-}

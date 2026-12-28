@@ -274,6 +274,9 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 	if err := ir.Verify(tg, p); err != nil {
 		return "", judge.Report{}, err
 	}
+	if v := leftUntyped(p, backend); v != "" {
+		return "", judge.Report{}, fmt.Errorf("%s has no type, which a typed host always gives", v)
+	}
 	// THE TEXT'S RANGES, READ BY ONE WHO BELIEVES NONE (ir/judge, carried-research step 6): each asked of its own statement
 	seen := judge.Read(p, judge.HostOf(tg))
 	tg.PrintAnew()
@@ -321,4 +324,19 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 type irItem struct {
 	Said, By, Related, Owed, Funcs, Stmts int
 	Denied                                []string
+}
+
+// leftUntyped names a value of type `any` in a program of a host with static types: there no equation reached it. Where the host has none (the browser's) it is the faithful type.
+func leftUntyped(p *ir.Program, backend string) string {
+	if backend != "go" && backend != "java" {
+		return ""
+	}
+	for _, f := range p.Funcs {
+		for v, ty := range f.Types {
+			if ty == "any" {
+				return fmt.Sprintf("%s's %%%d", f.Name, v)
+			}
+		}
+	}
+	return ""
 }

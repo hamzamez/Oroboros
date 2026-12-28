@@ -35,7 +35,6 @@ cmd/build TestAKeyThatChangesIsFollowed own examples/containers/sched.oro exampl
 cmd/build TestAKeyedHeapAsksWhatItNeeds own examples/graph/hills.oro ir/invariant.go ir/prove.go lib/next/keyed.oro presburger/
 cmd/build TestAKeyedHeapThatBrokeItsWordIsRefused own examples/containers/sched.oro examples/graph/hills.oro ir/invariant.go ir/prove.go lib/next/heap.oro lib/next/keyed.oro presburger/
 cmd/build TestAKindEndsItself own ir/implicit.go ir/taken.go
-cmd/build TestALengthIsNotReadAfterItsTable own ir/outline.go ir/release.go
 cmd/build TestALocalesWaysAreWindows own examples/win/ways.oro targets/win32/winnls.oro
 cmd/build TestALogsEventsAreWevtutils own examples/win/events.oro targets/win32/winevt.oro
 cmd/build TestALoopsIntegersGoRound night eval/ ir/big.go ir/bigpool.go

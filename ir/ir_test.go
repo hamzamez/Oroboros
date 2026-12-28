@@ -84,21 +84,11 @@ func compilePathIn(t testing.TB, env []string, src, target string, opt Options) 
 // corpus is a spread of shapes: loops with π, a join point, tables built and
 // read, maps read and built, host calls with several results, big integers.
 var corpus = []struct{ src, target string }{
-	{"examples/native/dot.oro", "go"},
-	{"examples/native/generic-go.oro", "go"},
-	{"examples/native/smooth-go.oro", "go"},
-	{"examples/json/tokenize.oro", "go"},
-	{"examples/json/tree.oro", "go"},
-	{"examples/io/wc.oro", "windows"}, // JavaScript's until node was archived (ADR 0223): a page has no files
-	{"examples/big/limbs.oro", "windows"},
 	{"gauntlet/differential/cases/map-dynamic.oro", "java"},
 	{"gauntlet/differential/cases/map-keys.oro", "go"},
 	{"gauntlet/differential/cases/prod-loop.oro", "go"},
 	{"gauntlet/differential/cases/build-zero.oro", "js"},
-	// Three the first full sweep refused, each pinning a fix:
-	{"examples/sum/parse.oro", "go"},     // a variant at a boundary, (fn (#k) (#k tag payload)): a product by structure
 	{"ir/testdata/js-any-dot.oro", "js"}, // JavaScript's `+` over `any`: ℤ's add only on integer operands
-	{"examples/big/render.oro", "java"},  // refused on windows, an entry's 0..2^200 C has no integer for (ADR 0147)
 }
 
 // TestOverloadedOperatorsAreDecidedByTheirOperands: on JavaScript `+` is
@@ -135,33 +125,7 @@ func emitArith(name string) bool {
 	return emit.ArithOp(name, 2) == "add" || emit.ArithOp(name, 2) == "mul"
 }
 
-// TestCorpusLowersAndVerifies is spec §11's first two rows on a sample; the
-// cmd/check `ir` step is the same on every program the sweep emits.
-func TestCorpusLowersAndVerifies(t *testing.T) {
-	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
-	for _, c := range corpus {
-		t.Run(filepath.Base(c.src)+"/"+c.target, func(t *testing.T) {
-			tg, p := compileFinal(t, c.src, c.target) // IR_P, what the compiler verifies
-			if err := Verify(tg, p); err != nil {
-				t.Fatalf("verify:\n%v\n%s", err, Print(p))
-			}
-			// `any` is the faithful type where the host has no static types and
-			// the program's signature says so (JavaScript, windows); on a typed
-			// host it would be a value no equation reached.
-			if c.target == "go" || c.target == "java" {
-				for _, f := range p.Funcs {
-					for v, ty := range f.Types {
-						if ty == "any" {
-							t.Errorf("%s: %%%d is left untyped", f.Name, v)
-						}
-					}
-				}
-			}
-		})
-	}
-}
-
-// TestRoundTrip: print ∘ read ∘ print = print, and what is read verifies.
+// TestRoundTrip: print ∘ read ∘ print = print, and what is read verifies, of the programs the sweep does not compile; the check's `ir` step asks it of every one it does.
 func TestRoundTrip(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
 	for _, c := range corpus {

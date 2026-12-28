@@ -45,7 +45,7 @@ var witnesses = []struct{ dir, plant, test string }{
 	{"cmd/build", "eval.PlantSpecInInvariant", "TestAWindowProcedureReadsWhatItIsLent"},
 	{"cmd/build", "eval.PlantSumComponentWhole", "TestAnEnsureNamesAComponent"},
 	{"cmd/build", "emit.PlantTablesUnwritten", "TestATableACallMayWrite"},
-	{"cmd/build", "ir.PlantUConstantSupply", "TestTheSignedReadingOfAnUnsignedWordCompiles"},
+	{"cmd/build", "ir.PlantUConstantSupply,ir.PlantRungForgets", "TestTheSignedReadingOfAnUnsignedWordCompiles"},
 	// found by switching every weakening fault on at once in a full check (owedsweep-2026-12-10)
 	{"cmd/build", "ir.PlantCallbackTableUnfixed", "TestACallbacksTableIsABoundary"},
 	{"cmd/gen", "emit.PlantNoLenBound", "TestATablesElementIsAWord"},

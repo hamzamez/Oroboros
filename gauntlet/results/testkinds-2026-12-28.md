@@ -1,7 +1,7 @@
 # What each slow test is for
 
 2026-12-28. The slowest tests, down to 80% of the time of a full run, were read one by one: 593 entries of the time table, 581 of which are tests that
-still exist. The question was hamza's: are there checks we do not need? The survey changed nothing; what was then done of it is [below](#what-was-done), and nothing is deleted.
+still exist. The question was hamza's: are there checks we do not need? The survey changed nothing; what was then done of it is [below](#what-was-done), and hamza had three tests deleted and one cut down.
 
 ## In short
 
@@ -44,10 +44,10 @@ is tests that a merge cannot have affected, and work done several times inside o
 
 If all of it were done, a merge that touches none of the own files would have about 3,900 of these 13,292 s left.
 
-**For hamza to decide: what could be deleted.** Only four, about 22 s together, and two of them only after what they alone ask is put elsewhere:
+**What was deleted** (hamza, the same day: yes). 573, 479 and 420, and 467 but for five programs, about 22 s together, what they alone asked put elsewhere:
 - 573 plants no fault, and the book step runs the same program and compares the same line (docs/book/28-words.md:94).
-- 479 and 467 are the `ir` step's (cmd/check/ir.go:97-102, 274) but for five programs the sweep does not compile and one question, that no value of Go or Java is left without a type: ask that in the step, keep the five in 467, delete 479.
-- 420 plants nothing any more; what it computes fits in an existing case of the differential step. (392 was the fourth; its fault is planted again.)
+- 479 and 467 are the `ir` step's (cmd/check/ir.go:97-102, 274) but for five programs the sweep does not compile and one question, that no value of Go or Java is left without a type: the step asks that now (`leftUntyped`), of 770 programs where 479 asked 14; 467 keeps the five; 479 is gone.
+- 420 planted nothing any more; what it computed is in a case of the differential step (`map-len-order.oro`). (392 was the fourth; its fault is planted again.)
 
 **Tests that promised what they did not do**, as the survey found them; each is mended or says what is true now:
 - 531 ends in an empty block where its fault was: nothing shows that it can fail. 360 the same.

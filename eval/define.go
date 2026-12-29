@@ -194,6 +194,10 @@ func (p *Program) claim(name string) status {
 // decideClaim is claim's decision.
 func (p *Program) decideClaim(name string) status {
 	p.claimed[name] = each
+	if p.provenFreely(name) {
+		p.claimed[name] = proven
+		return proven
+	}
 	defer p.arrows(name)()
 	defer p.led.apart()()
 	defer p.proves(name)()
@@ -1114,13 +1118,12 @@ func (p *Program) arrows(name string) func() {
 		// rests on its value is not proven at the definition, and one that does not is (the old compiler's IR route)
 		pr := emit.Prim{Result: "int", Pure: pure, Form: "#"}
 		ok := true
-		for range sets {
-			pr.Args = append(pr.Args, "int")
-		}
 		owed := pure // each argument's set is a range, or ℤ, and so is owed where the function is applied (header)
 		for _, s := range sets {
-			_, of := core.ElemsOf(s) // a table's elements, whose arrow is of integers (the table's set says which)
-			ok = ok && (overInts(s) || of)
+			_, of := core.ElemsOf(s) // a table's elements, whose set is the table's to say
+			ty := p.arrowTakes(name, s)
+			ok = ok && ty != ""
+			pr.Args = append(pr.Args, ty)
 			owed = owed && overInts(s) && !of
 		}
 		// ITS ANSWER IS IN THE ARROW'S SET, a fact as a host's declared result is: the ∀ of its codomain says so to the prover alone, and a table that keeps the
@@ -1146,6 +1149,29 @@ func (p *Program) arrows(name string) func() {
 		}
 	}
 }
+
+// arrowTakes is the sort of a function's argument at a definition's proof, "" where the logic has no term of it: an integer, or a text, which is a number to the prover (ir/textno.go). Of elems(t) it is that of t's
+// elements: a table of texts and its order were never proven once, for elems(t) was taken for integers whatever t held (sortany-2026-12-29).
+func (p *Program) arrowTakes(name string, s *core.Term) string {
+	if t, of := core.ElemsOf(s); of && !PlantElementsAreIntegers {
+		for _, q := range p.Sigs[name].Params {
+			if q.Name == t && core.ArrayElem(q.Type) != "" {
+				if el := p.denotes(core.ArrayElem(q.Type)); el == "string" {
+					return el
+				} else if _, _, z := core.RangeEnds(el); !z && el != "int" {
+					return ""
+				}
+			}
+		}
+		return "int"
+	} else if of || overInts(s) {
+		return "int"
+	}
+	return ""
+}
+
+// PlantElementsAreIntegers takes the elements of any table for integers where a definition over an order on them is proven, as before (TestASortIsOfAnySet).
+var PlantElementsAreIntegers bool
 
 // PlantArrowAnswerUnknown leaves a function's answer any integer where the definition is proven, but in a claim (TestATableKeepsAFunctionsAnswers).
 var PlantArrowAnswerUnknown bool

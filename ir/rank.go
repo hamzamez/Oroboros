@@ -28,7 +28,16 @@ type rankInfo struct {
 	dom  *Prop        // the domain over x; nil is ℤ
 	args []V          // the operands the domain is over
 	by   []known.Fact // the laws it is found from
+	// turned is that the laws say c(v, u) = −c(u, v), the numbers and not their signs alone
+	turned bool
 }
+
+// A RANK KEEPS A COMPARATOR'S SIGNS AND FORGETS ITS NUMBERS, and the law that turning the arguments round turns the answer round is of the numbers. It went with the others, dropped as needless, so
+// `c(t[i], t[j]) == -c(t[j], t[i])` was refused of an order that promises it, and `sort.places`, whose own comparator answers c's number, was proven again at every call, ten seconds each (sortany-2026-12-29).
+// Where the laws give it, it is said of the applications that are there, each with its turned one: c itself is a model of both.
+
+// PlantTurnedForgotten keeps the signs alone, as before (TestAnOrdersNumbersTurnRound).
+var PlantTurnedForgotten bool
 
 // PlantRankAxiomUnread gives no comparator its rank (TestAPreorderIsReadThroughItsRank, by the evaluator).
 var PlantRankAxiomUnread bool
@@ -155,6 +164,16 @@ func (q *query) rank(f string) *rankInfo {
 	le0 := func(l presburger.Lin) *presburger.Formula { return presburger.Ge(l.Scale(-1)) }
 	ge0 := func(l presburger.Lin) *presburger.Formula { return presburger.Ge(l) }
 	uv, vu, vw, uw := app(u, v), app(v, u), app(v, w), app(u, w)
+	if !PlantTurnedForgotten {
+		of := x.query(nil, true)
+		for _, h := range by.known.All() {
+			of.suppose(h)
+		}
+		of.suppose(presburger.And(x.inDom(r, presburger.Var(u)), x.inDom(r, presburger.Var(v)), presburger.Not(presburger.EqF(uv.Add(vu, 1)))))
+		for n := 0; n < 8 && of.contents(); n++ {
+		}
+		r.turned = quickOrExact(x.ctx, of.known.All())
+	}
 	neg := presburger.And(x.inDom(r, presburger.Var(u)), x.inDom(r, presburger.Var(v)), x.inDom(r, presburger.Var(w)), presburger.Or(
 		presburger.And(le0(uv), presburger.Not(ge0(vu))),
 		presburger.And(presburger.Not(le0(uv)), ge0(vu)),

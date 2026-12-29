@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
@@ -113,4 +114,35 @@ set Color = 'red ∪ 'green
 		{"no integer, though it began as one", "fn f(S, x ∈ S) (S) { x }\nexport fn g(k ∈ 0..9) (Int) { loop i = 0, a = 0 { i >= k -> { b = f(a); if b == 2 { 1 } else { 0 } }; else -> again(i + 1, a + 0.5) } }", "a is N, but Int is required here"},
 	})
 	logicPlanted(t, &eval.PlantLeftOutFirstWins, "the first sort found", two, "String")
+}
+
+// A FUNCTION OF THE LOGIC AND A THEOREM ARE OF EACH SET TOO, `sort.count(S, t, n, x)` and `sort.alike(S, a, b, n)`: one of each for every set, each asked where it is used.
+func TestALawIsOfEachSet(t *testing.T) {
+	planted.Beside(t)
+	const (
+		count = "fn count(S, t ∈ Array(S), n ∈ Nat, x ∈ S) (Int) { if n == 0 { 0 } else { count(S, t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"
+		alike = `fn alike(S, a ∈ Array(S), b ∈ Array(S), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ S : count(S, a, n, x) == count(S, b, n, x) {
+    if n > 0 { assert alike(S, a, b, n - 1) }
+}
+`
+		of = "export fn f(a ∈ Array(T), b ∈ Array(T), x ∈ T) (Int) where len(a) == len(b) && (∀ k ∈ 0..len(a) - 1 : a[k] == b[k]) { assert alike(a, b, len(a)); assert count(a, len(a), x) == count(b, len(a), x); 0 }"
+	)
+	at := func(ty string) string { return count + alike + strings.ReplaceAll(of, "T", ty) }
+	logicAsk(t, []logicCase{
+		{"of integers", at("Int"), ""},
+		{"of texts", at("String"), ""},
+		{"with the set written", count + alike + "export fn f(a ∈ Array(0..9), x ∈ 0..9) (Int) { assert count(0..9, a, 0, x) == 0; 0 }", ""},
+		{"a false one of texts", strings.Replace(at("String"), "x) == count(b, len(a), x)", "x) == count(b, len(a), x) + 1", 1), "assert"},
+		{"a theorem that is false", count + strings.Replace(alike, "count(S, b, n, x) {", "count(S, b, n, x) + 1 {", 1) + strings.ReplaceAll(of, "T", "String"), "alike(String)"},
+		{"a theorem of a table that is another", strings.Replace(at("Int"), " && (∀ k ∈ 0..len(a) - 1 : a[k] == b[k])", "", 1), "alike(Int)"},
+		{"one that never falls", "fn c(S, t ∈ Array(S), n ∈ Nat, x ∈ S) (Int) { c(S, t, n, x) + 1 }\nexport fn f(t ∈ Array(Int)) (Int) { assert c(t, 1, 3) == 0; 0 }", "falls"},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantLogicOfOneSet = true
+	defer func() { core.PlantLogicOfOneSet = false }()
+	if err := logicGen(t, at("Int")); err == nil {
+		t.Error("a theorem of every set read as a definition that runs: proven all the same")
+	}
 }

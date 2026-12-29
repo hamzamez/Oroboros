@@ -1337,11 +1337,16 @@ func isTheorem(c *Claim) bool {
 		return false
 	}
 	for _, q := range c.Params {
-		if q.Set == nil {
+		if q.Set == nil && !isSetOf(c, q.Name) {
 			return false
 		}
 	}
 	return true
+}
+
+// isSetOf is whether a claim's parameter n stands in it as a set, `fn alike(S, a ∈ Array(S), …)`: a theorem of every set (family.go).
+func isSetOf(c *Claim, n string) bool {
+	return n != "" && !PlantLogicOfOneSet && slices.ContainsFunc(c.Params, func(q ClaimParam) bool { return q.Set != nil && exprNames(q.Set, n) })
 }
 
 // PlantTheoremUnread reads a theorem as a definition that does nothing, proven only where something calls it (TestAProofIsAFunction).

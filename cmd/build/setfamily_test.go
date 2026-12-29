@@ -1,7 +1,11 @@
 package build
 
 import (
+	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A FAMILY'S MEMBERS RUN (core/family.go): a list of texts, one of integers and one of records by one `add`, a table searched, and a function of each element, on every target.
@@ -32,4 +36,50 @@ export fn main() () {
     io.print_line(int.decimal(at(find(String, alloc(l.t), "3"))) ++ " " ++ int.decimal(at(find(alloc(m.t), 7))) ++ " " ++ int.decimal(m.t[1]) ++ " " ++ p.b ++ int.decimal(p.a) ++ " " ++ u[0] ++ " " ++ int.decimal(l.n + m.n + r.n))
 }
 `, "1 99 3000 p3 4 5", "go", "windows", "browser")
+}
+
+// THE SORT IS OF ANY SET (lib/sort.oro), proven once at texts for every sort of rows (eval/family.go's free): a table of texts, and one of records, sorted by an order on them.
+func TestASortIsOfAnySet(t *testing.T) {
+	planted.Beside(t)
+	const (
+		texts = `use sort
+use order
+use io
+export fn main() () {
+    r = sort.by(array { "pear", "fig", "apple", "fig" }, fn(x, y) { order.compare_strings(x, y) })
+    p = sort.places(array { "pear", "fig", "apple", "fig" }, fn(x, y) { order.compare_strings(x, y) })
+    loop i = 0 { i >= len(r) -> (); else -> { io.print_line(r[i]); io.print_int(p[i]); again(i + 1) } }
+}`
+		rows = `use sort
+use io
+set Person = record { name ∈ String, born ∈ 1900..2100 }
+export fn main() () {
+    t = array { record { name : "Ada", born : 1915 }, record { name : "Kurt", born : 1906 }, record { name : "Emmy", born : 1982 }, record { name : "Alan", born : 1906 } }
+    r = sort.by(t, fn(x, y) { x.born - y.born })
+    loop i = 0 { i >= len(r) -> (); else -> { io.print_line(r[i].name); again(i + 1) } }
+}`
+		into = `fn f(S, T, x ∈ T) (S) { x }
+set P = record { a ∈ 0..9, b ∈ Int }
+set Q = record { a ∈ 0..99, b ∈ Int }
+export fn g(n ∈ 0..99) (Int) { r = f(P, Q, record { a : n, b : 1 }); r.a }
+export fn main() () { ignore(g(3)) }`
+	)
+	answersOn(t, texts, "apple 2 fig 1 fig 3 pear 0", "go", "browser", "windows")
+	answersOn(t, rows, "Kurt Alan Ada Emmy", "go", "browser", "windows")
+	answersOn(t, strings.Replace(rows, "x.born - y.born", "x.born + y.born", 1), "!is false at a call", "go")
+	answersOn(t, into, "!f(record", "go")
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantElementsAreIntegers = true
+	answersOn(t, texts, "!invariant", "go")
+	eval.PlantElementsAreIntegers = false
+	eval.PlantEachSortProven = true
+	answersOn(t, rows, "!a term is a", "go")
+	eval.PlantEachSortProven = false
+	eval.PlantFreeProofOfRanges = true
+	defer func() { eval.PlantFreeProofOfRanges = false }()
+	if refusedFor(t, into, "go", "f(record") {
+		t.Error("a row of a wider set proven by texts, which have no range: refused all the same, so the fault shows nothing")
+	}
 }

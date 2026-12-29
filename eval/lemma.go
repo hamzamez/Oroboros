@@ -209,8 +209,14 @@ var PlantCaseWithoutItsNegation, PlantCaseInALoop bool
 
 // useLemma is `assert L(ā)`.
 func (e *ev) useLemma(name string, as []Val) {
+	if len(e.prog.familyAt(name)) > 0 { // a theorem of every set, at the one it is used at (family.go)
+		var m Val
+		m, as = e.memberOf(clo{def: name}, e.parts(clo{def: name}, e.withGaps(clo{def: name, lam: Lam{Params: e.p.Defs[name].Params}}, as)))
+		name = m.(glob).name
+	} else {
+		as = e.parts(clo{def: name}, as)
+	}
 	sig := e.p.Sigs[name]
-	as = e.parts(clo{def: name}, as)
 	if sig == nil || len(sig.Params) != len(as) {
 		e.refuse("%s is a theorem of %d parameter(s), and is used at %d", core.ShowName(name), len(sig.Params), len(as))
 	}
@@ -270,7 +276,9 @@ func (p *Program) proveLogic() (err error) {
 	}()
 	var ns []string
 	for n := range p.Logic {
-		ns = append(ns, n)
+		if len(p.familyAt(n)) == 0 { // a family is of the sets it is used at, each member's asked there (family.go)
+			ns = append(ns, n)
+		}
 	}
 	sort.Strings(ns)
 	for _, n := range ns {
@@ -366,6 +374,9 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 
 // specFunction proves that a spec's equation defines one function: every application of itself is at a smaller argument.
 func (p *Program) specFunction(name string) {
+	if p.free(name) != "" { // at texts it is one, and so at every sort (family.go)
+		return
+	}
 	defer p.arrows(name)()
 	fns := p.ownFns(name)
 	s := p.spec(name, p.ev(&core.Sig{Result: "any", Unstated: true}).symbolOf(name, fns), fns)

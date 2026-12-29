@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // A DEFINITION OVER SETS IS A FAMILY (ADR 0063, 0066; docs/setparam-research.md). `fn push(S, t ∈ Array(S) inout, n ∈ Nat inout, x ∈ S) ()` is one function for each set S, and its member at 0..9 is what
 // it says with 0..9 in the place of S: its header's sets, its claims and its body. A member is made where it is called (eval/family.go), is named as a host's instance is, `push#[int 0 9]`, and is then a
@@ -195,8 +198,30 @@ func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub 
 		s.Params[i].No = of(s.Params[i].No)
 	}
 	s.WhereNo, s.ResultNo, s.EnsureNo, s.TakesNo = of(s.WhereNo), of(s.ResultNo), of(s.EnsureNo), of(s.TakesNo)
+	// a function of the logic and a theorem call themselves, and at the set it is of a member calls itself
+	itself := func(t *Term) bool {
+		if r.Logic[f] == "" || t.Kind != KApp || t.Kids[0].Kind != KName || t.Kids[0].Name != f || len(t.Kids) != len(r.Sigs[f].Params)+1 {
+			return false
+		}
+		for _, i := range at {
+			if ty, ok := SetNamed(t.Kids[i+1].Name); !ok || t.Kids[i+1].Kind != KName || ty != sets[r.Sigs[f].Params[i].Name] {
+				return false
+			}
+		}
+		return true
+	}
 	var walk func(t *Term) *Term
 	walk = func(t *Term) *Term {
+		if itself(t) {
+			c := *t
+			c.Kids = []*Term{Name(n)}
+			for i, k := range t.Kids[1:] {
+				if !slices.Contains(at, i) {
+					c.Kids = append(c.Kids, k)
+				}
+			}
+			t = &c
+		}
 		if t.Int != 0 && (t.Kind == KStr || t.Kind == KName) {
 			c := *t
 			c.Int = of(t.Int)
@@ -215,6 +240,9 @@ func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub 
 	r.Defs[n], r.Sigs[n], r.own[n] = walk(d), s, r.own[f]
 	if out != nil {
 		r.Written[n] = out
+	}
+	if k := r.Logic[f]; k != "" {
+		r.Logic[n] = k
 	}
 }
 

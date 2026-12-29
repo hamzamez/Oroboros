@@ -1559,6 +1559,23 @@ func (q *query) symbols() []sym {
 			q.add(known.From(x.rankAxiom(r, s.f, n, s.as[0], s.as[1]), r.by...))
 		}
 	}
+	round := map[string]string{} // an application by its function and arguments
+	for _, n := range ns {
+		if s := x.syms[n]; len(s.as) == 2 {
+			if r := q.ranked(s.f); r != nil && r.ok && r.turned {
+				a, b := s.as[0].String(), s.as[1].String()
+				round[s.f+"("+a+","+b+")"] = n
+				if m, ok := round[s.f+"("+b+","+a+")"]; ok && !q.read["turned@"+n] {
+					q.read["turned@"+n] = true
+					ax := presburger.EqF(presburger.Var(n).Add(presburger.Var(m), 1))
+					if r.dom != nil {
+						ax = presburger.Or(presburger.Not(x.inDom(r, s.as[0])), presburger.Not(x.inDom(r, s.as[1])), ax)
+					}
+					q.add(known.From(ax, r.by...))
+				}
+			}
+		}
+	}
 	return out
 }
 

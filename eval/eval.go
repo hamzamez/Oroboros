@@ -2222,7 +2222,8 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	}
 	as = e.parts(f, as)
 	if m, bs := e.memberOf(f, as); named && len(bs) != len(as) {
-		f, as, g.Name = m, bs, m.(clo).def
+		f, as = m, bs
+		g.Name, _ = e.familyCalled(m)
 	}
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims.Get(g.Name); ok && named && e.logic == nil {
@@ -2505,14 +2506,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if e.tg.Orders != nil && e.tg.IsDefinition(f.def) {
 			defer e.oneThing()()
 		}
-		if n, place := e.gaps(f, len(as)); n != len(as) {
-			given := as
-			as = gapped(n)
-			for i, a := range given {
-				as[place(i)] = a
-			}
-		}
-		as = e.parts(f, as)
+		as = e.parts(f, e.withGaps(f, as))
 		if m, bs := e.memberOf(f, as); len(bs) != len(as) {
 			return e.apply(m, bs)
 		}
@@ -2611,6 +2605,10 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		return e.answers(f, as, before, e.ofVariant(f.def, v), closed)
 	case glob:
+		if e.prog.logicKind(f.name) == "spec" && len(e.prog.familyAt(f.name)) > 0 {
+			m, bs := e.memberOf(f, e.parts(clo{def: f.name}, e.withGaps(f, as)))
+			return e.apply(m, bs)
+		}
 		return e.prim(f.name, as)
 	case threaded:
 		return e.lendCall(f, as)

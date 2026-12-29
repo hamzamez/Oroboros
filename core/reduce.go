@@ -1121,14 +1121,14 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 //
 // ONE WRITTEN AS A THEOREM IS, unless its steps have an effect: it answers nothing and concludes something, and where it does something too it runs where it is
 // called.
-func (e *Env) LogicsOwn(p *Program) error {
+func (e *Env) LogicsOwn(p *Program, named func(string) []string) error {
 	entry := map[string]bool{}
 	for _, q := range p.Exports {
 		entry[q] = true
 	}
 	for _, q := range p.Order {
 		sig := p.Sigs[q]
-		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig) || !namesIt(p.Defs[q], q) {
+		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig, named) || !namesIt(p.Defs[q], q) {
 			continue
 		}
 		if sig.Written != nil && !sig.Laws || sig.Ensures != nil {
@@ -1170,6 +1170,9 @@ func (e *Env) LogicsOwn(p *Program) error {
 	return nil
 }
 
+// PlantLogicOfOneSet leaves a theorem and a function of the logic that are given a set definitions as others, which run (TestALawIsOfEachSet).
+var PlantLogicOfOneSet bool
+
 // PlantSelfCallRefused refuses a definition that calls itself wherever it is, as before ADR 0268 (TestAProofIsAFunction).
 var PlantSelfCallRefused bool
 
@@ -1179,12 +1182,16 @@ var PlantEffectInAProof bool
 // PlantLogicFirstOrder leaves a definition that calls itself and takes a function no function of the logic, as before ADR 0299 (TestAFoldHasItsLaws).
 var PlantLogicFirstOrder bool
 
-func statesItsSets(sig *Sig) bool {
+func statesItsSets(sig *Sig, named func(string) []string) bool {
 	if sig.Unstated || sig.Result == "" || sig.Result == "any" || sig.Result == UnitType {
 		return false
 	}
-	for _, q := range sig.Params {
-		if q.Arrow == nil && (q.Type == "" || q.Type == "any") || q.Arrow != nil && PlantLogicFirstOrder {
+	var at []int
+	if !PlantLogicOfOneSet {
+		at = FamilyAt(sig, named)
+	}
+	for i, q := range sig.Params {
+		if q.Arrow == nil && (q.Type == "" || q.Type == "any") && !slices.Contains(at, i) || q.Arrow != nil && PlantLogicFirstOrder {
 			return false
 		}
 	}

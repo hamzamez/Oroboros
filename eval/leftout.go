@@ -20,15 +20,15 @@ type setGap struct{}
 // gaps is how many arguments a call given n is to have, and the place of each it gives: with a gap for each set, where it leaves them all out.
 func (e *ev) gaps(f Val, n int) (int, func(int) int) {
 	same := func(i int) int { return i }
-	c, ok := f.(clo)
-	if !ok || c.def == "" {
+	name, takes := e.familyCalled(f)
+	if name == "" {
 		return n, same
 	}
-	at := e.prog.familyAt(c.def)
-	if len(at) == 0 || n != e.writtenArity(c)-len(at) {
+	at := e.prog.familyAt(name)
+	if len(at) == 0 || n != takes-len(at) {
 		return n, same
 	}
-	_, ps := e.packsOf(f)
+	ps := e.p.Sigs[name].Packs
 	set := map[int]bool{}
 	for _, i := range at { // its place as written, a record of functions before it one argument
 		for _, p := range ps {
@@ -45,6 +45,19 @@ func (e *ev) gaps(f Val, n int) (int, func(int) int) {
 		}
 	}
 	return n + len(at), func(i int) int { return place[i] }
+}
+
+// withGaps is a call's arguments, with a gap for each set it leaves out.
+func (e *ev) withGaps(f Val, given []Val) []Val {
+	n, place := e.gaps(f, len(given))
+	if n == len(given) {
+		return given
+	}
+	as := gapped(n)
+	for i, a := range given {
+		as[place(i)] = a
+	}
+	return as
 }
 
 // gapped is n arguments, none given yet.

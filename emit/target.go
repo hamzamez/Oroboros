@@ -6268,7 +6268,7 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 			e.Prim[n] = true // a function of the program, which no definition unfolds
 		}
 	}
-	if err := e.LogicsOwn(p); err != nil {
+	if err := e.LogicsOwn(p, TypeNames); err != nil {
 		return nil, err
 	}
 	e.MarkRecursive()

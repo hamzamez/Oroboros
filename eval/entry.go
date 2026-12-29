@@ -20,6 +20,7 @@ type Program struct {
 	begunText  int                     // how much text those are
 	suspended  map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
 	blockOf    map[int]block           // what the notations of constants gave, by the application (notation)
+	madeAt     map[string]madeAt       // what each member of a family was made of (family.go)
 	families   map[string][]int        // the parameters of each definition that are sets its header names (family.go)
 	reach      map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	coded      map[string]bool         // the definitions a call of constants to which was code (ofConstants)

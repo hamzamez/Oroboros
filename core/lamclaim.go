@@ -172,7 +172,7 @@ func (d *desugarer) liftClaimed(owner string, root *Lam, t *Term) (*Term, []*Ter
 					}
 					c.Params = append(c.Params, lam.Claim.Params...)
 					c.lent = len(ys)
-					lifted = append(lifted, d.sig(name, &c))
+					lifted = append(append(lifted, d.sig(name, &c)), d.withConditions(name, Fn(params, f.Body()), &c)...)
 				}
 				args := make([]*Term, len(params))
 				for i, p := range params {

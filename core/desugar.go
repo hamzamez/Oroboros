@@ -26,7 +26,10 @@ type desugarer struct {
 	treeOf map[*Term]Expr
 	// declOf is the declaration a definition's term is of (made)
 	declOf map[*Term]Decl
-	memo   map[Tail]*Term
+	// secondOf are the claims a second definition's header writes (oversets.go), and logic which of the module's definitions its file says are the logic's
+	secondOf map[*Term][]Written
+	logic    map[string]string
+	memo     map[Tail]*Term
 	// lifting marks each anonymous λ that carries a claim (ClaimedLamName),
 	// which placed lifts to a definition of its own (liftClaimed); roots are
 	// the definitions' own λs, whose claims are their `sig`s

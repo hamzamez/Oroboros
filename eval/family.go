@@ -48,15 +48,15 @@ func (e *ev) familyCalled(f Val) (name string, takes int) {
 	return "", 0
 }
 
-// memberOf is what a call of a family calls, and with what; f and as themselves where f is none.
-func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
+// memberOf is what a call of a family calls, and with what, and whether f is one; f and as themselves where it is none.
+func (e *ev) memberOf(f Val, as []Val) (Val, []Val, bool) {
 	name, _ := e.familyCalled(f)
 	if name == "" {
-		return f, as
+		return f, as, false
 	}
 	at := e.prog.familyAt(name)
 	if len(at) == 0 {
-		return f, as
+		return f, as, false
 	}
 	sig := e.p.Sigs[name]
 	if len(as) != len(sig.Params) {
@@ -65,9 +65,9 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 	if _, left := as[at[0]].(setGap); left {
 		as = e.leftOut(name, sig, at, as)
 	}
-	sets, names := map[string]string{}, make([]string, 0, len(at))
+	names, conds, conditioned := make([]string, 0, len(at)), map[int]Val{}, false
 	for _, i := range at {
-		s, ok := e.asSet(as[i])
+		s, phi, ok := e.conditioned(as[i])
 		if !ok {
 			e.refuse("%s's parameter %s is a set, which its header names, and it is given %s", core.ShowName(name), core.ShowName(sig.Params[i].Name), e.kindSaid(as[i]))
 		}
@@ -76,10 +76,13 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 				s = "int"
 			}
 		}
-		sets[sig.Params[i].Name] = s
-		names = append(names, s)
+		names, conds[i], conditioned = append(names, s), phi, conditioned || phi != nil
 	}
-	n := e.makeMember(name, at, names)
+	to, second := at, false
+	if conditioned {
+		name, to, second = e.secondOf(name, at)
+	}
+	n := e.makeMember(name, to, names)
 	drop := map[int]bool{}
 	for _, i := range at {
 		drop[i] = true
@@ -88,15 +91,19 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 	for i, a := range as {
 		if !drop[i] {
 			out = append(out, a)
+		} else if second && conds[i] != nil {
+			out = append(out, conds[i])
+		} else if second {
+			out = append(out, e.condOf(inEvery))
 		}
 	}
 	if e.prog.logicKind(n) != "" { // named, and proven where it is used (lemma.go)
-		return glob{n}, out
+		return glob{n}, out, true
 	}
 	if e.prog.claimsOf(e.p.Sigs[n]) || e.prog.variantResult(e.p.Sigs[n]) {
 		e.prog.claim(n) // as every definition's is, whoever calls it (Claims)
 	}
-	return e.global(n), out
+	return e.global(n), out, true
 }
 
 // makeMember is the name of family f's member at the sets given, one to each of its parameters at `at`, made if it is not.

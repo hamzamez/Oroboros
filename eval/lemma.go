@@ -182,12 +182,12 @@ func (e *ev) ofLogic(x Exp) bool {
 // unknown of the proof with what it is for a fact, and the lemma is used at it. One name is one value, so in a loop's round it is refused, as a case is.
 func (e *ev) terms(xs []Exp, en *env) []Val {
 	if e.proving == "" || e.unknowns == nil {
-		return e.evals(xs, en)
+		return e.evalsBy(xs, en, (*ev).argOrSet)
 	}
 	out := make([]Val, len(xs))
 	for i, x := range xs {
-		if !e.ofLogic(x) {
-			out[i] = e.eval(x, en)
+		if writesSet(x) || !e.ofLogic(x) {
+			out[i] = e.argOrSet(x, en)
 			continue
 		}
 		if e.rounds > 0 {
@@ -211,7 +211,7 @@ var PlantCaseWithoutItsNegation, PlantCaseInALoop bool
 func (e *ev) useLemma(name string, as []Val) {
 	if len(e.prog.familyAt(name)) > 0 { // a theorem of every set, at the one it is used at (family.go)
 		var m Val
-		m, as = e.memberOf(clo{def: name}, e.parts(clo{def: name}, e.withGaps(clo{def: name, lam: Lam{Params: e.p.Defs[name].Params}}, as)))
+		m, as, _ = e.memberOf(clo{def: name}, e.parts(clo{def: name}, e.withGaps(clo{def: name, lam: Lam{Params: e.p.Defs[name].Params}}, as)))
 		name = m.(glob).name
 	} else {
 		as = e.parts(clo{def: name}, as)

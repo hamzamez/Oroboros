@@ -177,13 +177,11 @@ func AtSets(f string, sets []string) string {
 func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub func(string) string, cases func(*Term) *Term) {
 	d, s := Member(r.Defs[f], r.Sigs[f], at, sets, sub)
 	d = cases(d)
-	home := f
-	if of := LiftedOutOf(f); of != "" {
-		home = of
-	}
 	was, now := map[int64]Written{}, map[int64]int64{}
-	for _, w := range r.Written[home] {
-		was[w.No] = w
+	for _, home := range []string{f, LiftedOutOf(f)} {
+		for _, w := range r.Written[home] {
+			was[w.No] = w
+		}
 	}
 	var out []Written
 	of := func(no int64) int64 {

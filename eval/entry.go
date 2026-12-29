@@ -44,6 +44,7 @@ type Program struct {
 	inProof    map[string]bool           // the lemmas being proven
 	notProven  map[string]refusal        // why a definition's claims were not
 	speaks     map[string]bool           // whether a definition speaks of one
+	asksSet    map[string]bool           // whether a function of the logic asks of the set it is given (conditioned.go)
 	standingAt map[string]bool           // whether its body's claims are at its calls' sets (copies.go)
 	standing   map[string]bool           // whether a definition's claim stands with its body's, where asked (logic.go)
 	pathsOf    map[string]map[string]int // how many call paths come to a definition, from the entries and from each definition proven (shared.go)

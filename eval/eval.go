@@ -246,6 +246,8 @@ func kind(v Val) string {
 		return "a place"
 	case set:
 		return "a set"
+	case suchThat:
+		return "a set with a condition"
 	case seg:
 		return "a segment"
 	}
@@ -344,6 +346,8 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		e.refuse("a place leaves its scope (ADR 0205, P1)")
 	case set:
 		e.refuse("%s is a set, a static value, and has no value at run time", core.ShowSet(v.ty))
+	case suchThat:
+		e.refuse("a set with a condition is a static value, and has no value at run time")
 	}
 	e.refuse("%s where one value is wanted", e.kindSaid(v))
 	return 0
@@ -1030,13 +1034,15 @@ func (e *ev) lent(t Exp, en *env) Val {
 
 // ---- evaluation
 
-func (e *ev) evals(ts []Exp, en *env) []Val {
+func (e *ev) evals(ts []Exp, en *env) []Val { return e.evalsBy(ts, en, (*ev).eval) }
+
+func (e *ev) evalsBy(ts []Exp, en *env, eval func(*ev, Exp, *env) Val) []Val {
 	if e.asking() {
-		return e.eachOf(len(ts), func(i int) Val { return e.eval(ts[i], en) })
+		return e.eachOf(len(ts), func(i int) Val { return eval(e, ts[i], en) })
 	}
 	vs := make([]Val, len(ts))
 	for i, t := range ts {
-		vs[i] = e.eval(t, en)
+		vs[i] = eval(e, t, en)
 	}
 	return vs
 }
@@ -2287,7 +2293,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			} else if l, ok := t.F.(Lam); ok && i < len(l.Params) && strings.HasPrefix(l.Params[i], "#_") {
 				as[at] = e.discarding(a, en, true) // a statement: its value is discarded (ADR 0054)
 			} else {
-				as[at] = e.eval(a, en)
+				as[at] = e.argOrSet(a, en)
 			}
 			return nil
 		})
@@ -2297,7 +2303,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		panic(already{})
 	}
 	as = e.parts(f, as)
-	if m, bs := e.memberOf(f, as); named && len(bs) != len(as) {
+	if m, bs, is := e.memberOf(f, as); named && is {
 		f, as = m, bs
 		g.Name, _ = e.familyCalled(m)
 	}
@@ -2583,7 +2589,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			defer e.oneThing()()
 		}
 		as = e.parts(f, e.withGaps(f, as))
-		if m, bs := e.memberOf(f, as); len(bs) != len(as) {
+		if m, bs, is := e.memberOf(f, as); is {
 			return e.apply(m, bs)
 		}
 		if len(f.lam.Params) != len(as) {
@@ -2685,7 +2691,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		return e.answers(f, as, before, e.ofVariant(f.def, v), closed)
 	case glob:
 		if e.prog.logicKind(f.name) == "spec" && len(e.prog.familyAt(f.name)) > 0 {
-			m, bs := e.memberOf(f, e.parts(clo{def: f.name}, e.withGaps(f, as)))
+			m, bs, _ := e.memberOf(f, e.parts(clo{def: f.name}, e.withGaps(f, as)))
 			return e.apply(m, bs)
 		}
 		return e.prim(f.name, as)

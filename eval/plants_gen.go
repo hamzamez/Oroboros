@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 485 planted faults, registered so that a memo can key on the active ones.
+// 488 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -44,6 +44,7 @@ func init() {
 		"PlantArrowSetsOfRangesAlone":   &PlantArrowSetsOfRangesAlone,
 		"PlantArrowUnscoped":            &PlantArrowUnscoped,
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
+		"PlantAskedOfNoSet":             &PlantAskedOfNoSet,
 		"PlantAskedOfTexts":             &PlantAskedOfTexts,
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantAssignedAtHome":           &PlantAssignedAtHome,
@@ -264,6 +265,7 @@ func init() {
 		"PlantLoopVariableUnowed":       &PlantLoopVariableUnowed,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
 		"PlantLoopsCallsKept":           &PlantLoopsCallsKept,
+		"PlantLowerEndLost":             &PlantLowerEndLost,
 		"PlantMadeElementsUnsaid":       &PlantMadeElementsUnsaid,
 		"PlantMadeOfAPartUnread":        &PlantMadeOfAPartUnread,
 		"PlantMakerOwesNothing":         &PlantMakerOwesNothing,
@@ -340,6 +342,7 @@ func init() {
 		"PlantPlainInAnyOption":         &PlantPlainInAnyOption,
 		"PlantPlainNoOption":            &PlantPlainNoOption,
 		"PlantPredicateKept":            &PlantPredicateKept,
+		"PlantPredicateNoSymbol":        &PlantPredicateNoSymbol,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantPrinterNamesSaid":         &PlantPrinterNamesSaid,
 		"PlantProcessesPrinted":         &PlantProcessesPrinted,

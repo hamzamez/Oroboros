@@ -1427,14 +1427,7 @@ func (p *parser) arrowSet() (Expr, error) {
 		}
 		result = r
 	}
-	pure := p.accept("pure")
-	ns := make([]Expr, len(names))
-	for i, n := range names {
-		ns[i] = &Lit{T: Str(n)}
-	}
-	return &Apply{Fn: &Var{Name: ArrowSetName}, Args: []Expr{
-		&Apply{Fn: &Var{Name: "#params"}, Args: sets}, result, &Lit{T: Bool(pure)},
-		&Apply{Fn: &Var{Name: "#names"}, Args: ns}}}, nil
+	return arrowOf(names, sets, result, p.accept("pure")), nil
 }
 
 // variant reads `set N(T…) = 'a ∪ 'c(S) … success 'a relevant` (ADR 0064 item 8).
@@ -1640,10 +1633,16 @@ func setValue(s Expr) Expr {
 		return s
 	case *Apply:
 		if v, ok := s.Fn.(*Var); ok && v.Name == "int" && len(s.Args) == 2 {
+			open := false // `set Count = Nat`, by its text
 			for _, a := range s.Args {
-				if l, ok := a.(*Lit); !ok || l.T == nil {
+				if v, ok := a.(*Var); ok && (v.Name == "+inf" || v.Name == "-inf") && !PlantOpenSetNoValue {
+					open = true
+				} else if l, ok := a.(*Lit); !ok || l.T == nil {
 					return nil
 				}
+			}
+			if open {
+				return &Apply{Fn: &Var{Name: SetOfName}, Args: []Expr{s}}
 			}
 			return &Apply{Fn: &Var{Name: ".."}, Args: s.Args}
 		}
@@ -4433,11 +4432,21 @@ func (p *parser) given(x Expr) Expr {
 	if n, ok := algebraic(s); ok {
 		s = n
 	}
-	if _, _, _, ok := separation(s); ok {
+	if _, base, phi, ok := separation(s); ok {
+		if a, is := base.(*Apply); is && !PlantOpenSetNoValue { // its base a set's value, as the set alone would be
+			if v, is := a.Fn.(*Var); is && v.Name == "int" {
+				if b := setValue(base); b != nil {
+					return &Apply{Fn: s.(*Apply).Fn, Args: []Expr{s.(*Apply).Args[0], b, phi}}
+				}
+			}
+		}
 		return s
 	}
 	return x
 }
+
+// PlantOpenSetNoValue has a set with no end, `Nat`, no value under a name of the program's, as before (TestASetWithAConditionIsGivenToACall).
+var PlantOpenSetNoValue bool
 
 // PlantLawLostWithItsSet leaves the name of a law in an imported set as its module writes it, which nothing binds here (TestALawIsSaidOnce).
 var PlantLawLostWithItsSet bool

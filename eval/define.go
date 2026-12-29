@@ -1161,12 +1161,17 @@ func (p *Program) arrows(name string) func() {
 		}
 		outer = append(outer, b)
 		sets, res, pure := core.ArrowParts(q.Arrow)
-		if !overInts(res) || !pure && PlantImpureArrowUndecided {
+		// and a predicate, of truth values, a symbol of the logic as well (ADR 0319). PlantPredicateNoSymbol.
+		truths := pure && core.TypeTerm(res) == "bool" && !PlantPredicateNoSymbol
+		if !overInts(res) && !truths || !pure && PlantImpureArrowUndecided {
 			continue
 		}
 		// an arrow without `pure` is a symbol too, of no law: each application an unknown of its own (logic.go), so a claim that
 		// rests on its value is not proven at the definition, and one that does not is (the old compiler's IR route)
 		pr := emit.Prim{Result: "int", Pure: pure, Form: "#"}
+		if truths {
+			pr.Result = "bool"
+		}
 		ok := true
 		owed := pure // each argument's set is a range, or ℤ, and so is owed where the function is applied (header)
 		for _, s := range sets {
@@ -1232,6 +1237,9 @@ var PlantArrowUnscoped bool
 // PlantImpureArrowUndecided leaves an arrow without `pure` no symbol, so its definition's claim is decided at each call's own λ
 // (TestAnImpureArrowsClaimIsDecidedAtItsDefinition).
 var PlantImpureArrowUndecided bool
+
+// PlantPredicateNoSymbol leaves a parameter that answers a truth value without a symbol, so what takes one is proven at each call again (TestASetWithAConditionIsGivenToACall).
+var PlantPredicateNoSymbol bool
 
 func overInts(t *core.Term) bool {
 	return t.Kind == core.KName && (t.Name == "Int" || t.Name == "int" || t.Name == core.NatSet) ||

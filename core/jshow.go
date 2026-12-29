@@ -46,6 +46,7 @@ func ShowName(n string) string {
 	if i := strings.Index(n, "#seg"); i > 0 && strings.Trim(n[i+4:], "0123456789-") == "" && !PlantVariantNamed {
 		n = n[:i]
 	}
+	n = strings.ReplaceAll(n, conditionSuffix, "") // a definition at a set with a condition is the definition (oversets.go)
 	// and so is a call's that leaves arguments out (optional.go), `open~1`
 	n, _ = Shorter(n)
 	if s, ok := SetNamed(n); ok { // a family's set, in its member (family.go)

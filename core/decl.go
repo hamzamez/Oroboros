@@ -56,7 +56,7 @@ func (d *desugarer) forms(decls []Decl) ([]Form, error) {
 			return nil, err
 		}
 		f.Tree = d.treeOf[t]
-		f.Claims = nos[d.declOf[t]]
+		f.Claims = d.claimsOf(t, nos)
 		if dc, ok := d.declOf[t].(*DefDecl); ok {
 			f.OfSet = dc.OfSet
 		}
@@ -86,6 +86,15 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 	if err := d.noLocalRecursion(decls); err != nil {
 		return nil, err
 	}
+	d.logic = map[string]string{}
+	for _, dc := range decls {
+		if dc, ok := dc.(*LogicDecl); ok {
+			for _, n := range dc.Names {
+				d.logic[n] = dc.Kind
+			}
+		}
+	}
+	second := map[string]bool{} // the definitions with a second one, at sets with conditions (oversets.go)
 	for _, dc := range decls {
 		switch dc := dc.(type) {
 		case *DefDecl:
@@ -106,6 +115,10 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 			ts = append(ts, placed{dc.At, def})
 			if l, ok := dc.Value.(*Lam); ok && l.Claim != nil {
 				ts = append(ts, placed{l.Claim.At, d.sig(dc.Name, l.Claim)})
+				for _, t := range d.withConditions(dc.Name, body, l.Claim) {
+					ts = append(ts, placed{l.Claim.At, t})
+					second[dc.Name] = true
+				}
 			}
 		case *ClaimDecl:
 			t := d.sig(dc.Name, dc.Claim)
@@ -143,6 +156,19 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 			ts = append(ts, placed{dc.At, d.term(dc.E)})
 		case *ForeignDecl:
 			ts = append(ts, placed{dc.At, d.term(dc.E)})
+		}
+	}
+	for _, dc := range decls {
+		if dc, ok := dc.(*LogicDecl); ok {
+			e := &Term{Kind: KApp, Kids: []*Term{Name("logic"), Name(dc.Kind)}}
+			for _, n := range dc.Names {
+				if second[n] {
+					e.Kids = append(e.Kids, Name(WithCondition(n)))
+				}
+			}
+			if len(e.Kids) > 2 {
+				ts = append(ts, placed{dc.At, e})
+			}
 		}
 	}
 	if len(ts) == 0 {

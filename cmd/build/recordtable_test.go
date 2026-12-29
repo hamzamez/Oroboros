@@ -95,8 +95,8 @@ func TestATableAndItsEntryAreOnePlace(t *testing.T) {
 
 // A WINDOW'S STATE IS STATIC STORAGE, and an element of a table in it is written there: what a message read before is as it was. (The window is made and never shown.)
 func TestAWindowsTableIsWrittenByElement(t *testing.T) {
-	t.Parallel()
-	answersOn(t, `use win/print
+	planted.Beside(t)
+	const src = `use win/print
 use windows/winuser
 use windows/windef
 use windows/minwindef
@@ -128,5 +128,12 @@ export fn main() {
         'none -> ignore(print.print_str("no window"))
     }
 }
-`, "1 72 2 141", "windows")
+`
+	const want = "1 72 2 141"
+	answersOn(t, src, want, "windows")
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &eval.PlantTrialOfBuffers, src, want, "windows")
+	withFault(t, &eval.PlantFillForgetsLength, src, want, "windows")
 }

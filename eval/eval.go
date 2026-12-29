@@ -507,11 +507,19 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	e.pendingFor(body)
 	e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
 	out := tab{shape: b.shape, live: true}
-	for _, r := range res {
+	for i, r := range res {
 		out.cols = append(out.cols, dyn{r})
+		if c, ok := b.cols[i].(dyn); ok && !PlantFillForgetsLength {
+			if k, ok := e.lens[c.v]; ok { // a store changes no length
+				e.lens[r] = k
+			}
+		}
 	}
 	return out
 }
+
+// PlantFillForgetsLength does not know how long a buffer is once a rule has filled it, as before (TestAWindowsTableIsWrittenByElement).
+var PlantFillForgetsLength bool
 
 // filled states what a rule's loop leaves: b[k] = f(k) for k ∈ 0..n - 1, its meaning, which a table made whole says of itself (OTabulate) and a buffer's
 // loop said only where f is affine in k (rows-2026-12-06): `var a := array { t[k] : … }` did not give a[i] == t[i] (preorderlaw-2026-12-12), and stated
@@ -1219,8 +1227,11 @@ var PlantCallPastACrash bool
 
 // cell is the environment a state binder's scope runs in.
 func (e *ev) cell(t Cell, en *env) *env {
-	v := e.ownFirst(e.apartFrom(e.eval(t.Init, en), t.Init, en, t.Body), t.Body)
+	v := e.apartFrom(e.eval(t.Init, en), t.Init, en, t.Body)
 	e.nloc++
+	if _, static := e.prog.staticAt[e.nloc]; !static {
+		v = e.ownFirst(v, t.Body)
+	}
 	if t.Name != "" {
 		if e.placeName == nil {
 			e.placeName = map[int]string{}

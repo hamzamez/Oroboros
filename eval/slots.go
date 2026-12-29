@@ -441,6 +441,14 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 		was := e.watch
 		e.watch = w
 		defer func() { e.watch = was }()
+		// WHAT IT TOUCHES WILL BE STATIC, and a static table is read as what it holds then: read here as the buffer a `var` holds, one kept over a store was refused (P3) before the place was known to be static
+		if !PlantTrialOfBuffers {
+			for l := 1; l <= e.nloc; l++ {
+				if v := e.store[l]; v != nil && holdsLive(v) {
+					e.store[l] = e.leave(v, e.nloc+1, nil)
+				}
+			}
+		}
 		var as []Val
 		for _, ty := range d.Params {
 			v := e.b.Fresh()
@@ -499,6 +507,9 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	}
 	return ids, held
 }
+
+// PlantTrialOfBuffers reads a buffer as one in the trial that finds what a kept function touches (TestAWindowsTableIsWrittenByElement).
+var PlantTrialOfBuffers bool
 
 // PlantStaticFromAnArm makes a place static in the arm or the round its function is given to the host in, as before (TestAFunctionIsKeptInOneArm).
 var PlantStaticFromAnArm bool

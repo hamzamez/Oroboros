@@ -32,6 +32,8 @@ type during struct {
 	fromMemo    bool      // in a body a proof of before stands for
 	defs        int       // how many definitions the point is in, the entry point not counted
 	valued      bool      // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
+	perhapsNone bool      // in the rule of a table that may have no entries (falseHere)
+	noRun       bool      // what the primitive being applied requires is false, so no run applies it (falseHere)
 	given_      bool      // a definition's body at unknowns: what it owes is its calls'
 	owesBody    bool      // and its body's claims are owed there, all of them (whole),
 	believed    bool      // and taken at a call of it
@@ -361,6 +363,7 @@ func (e *ev) element(t Val) Val {
 		return e.joinShape(t.vs)
 	case rule:
 		var out Val = dyn{-1}
+		defer e.mayBeNone(t.n)()
 		e.scratch(func() { x := e.ruleAt(t, dyn{e.b.Fresh()}); out = e.addressed(shapeOf(x), x) })
 		return out
 	}
@@ -456,6 +459,7 @@ func (e *ev) tabulate(t rule) tab {
 		body := &region{Region: &ir.Region{Params: e.b.FreshN(1), T: ir.TYield}}
 		var arg ir.V
 		e.sortIs(body.Params[0], "int")
+		defer e.mayBeNone(t.n)()
 		e.within(body, func() {
 			v := e.ruleAt(t, dyn{body.Params[0]})
 			if !e.cur.closed {
@@ -507,6 +511,7 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	}
 	sorts := make([]string, len(cols))
 	e.sortIs(i.v, "int")
+	some := e.mayBeNone(n)
 	e.within(body, func() {
 		c := e.prim(">=", []Val{i, n}).(dyn)
 		th, el := &region{Region: &ir.Region{T: ir.TBreak}}, &region{Region: &ir.Region{T: ir.TContinue}}
@@ -525,6 +530,7 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 			}
 		})
 	})
+	some()
 	args := append([]ir.V{e.atom(integer(0))}, e.atoms(b.cols)...)
 	res := e.b.FreshN(len(b.cols))
 	e.pendingFor(body)
@@ -2575,6 +2581,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 		e.binds(f, as)
 		if f.def != "" && f.def != e.entryOf {
 			e.defs++
+			none := e.perhapsNone
+			e.perhapsNone = false
+			defer func() { e.perhapsNone = none }()
 		}
 		if f.def != "" && !e.given_ {
 			e.prog.applied[f.def] = true

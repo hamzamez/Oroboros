@@ -868,6 +868,28 @@ func (e *ev) conjunctsSaid(c clo, as []Val, p *ir.Prop, texts []*core.Term, show
 	return parts
 }
 
+// falseHere refuses what is false where it is owed, or in the rule of a table that may have no entries, owes that no run comes there. A RULE IS RUN ONCE FOR EACH ENTRY, so of an empty table it is not, and `array { k / n : k ∈ 0..n - 1 }` at n = 0 is
+// the empty table: a function of the empty set owes nothing. How many there are the decision knows. PlantEmptyTablesRuleOwes.
+func (e *ev) falseHere(of, f string, a ...any) {
+	if !e.perhapsNone || PlantEmptyTablesRuleOwes || e.logic != nil {
+		e.refuse(f, a...)
+	}
+	say := fmt.Sprintf(f, a...)
+	e.emit(ir.Stmt{Op: ir.ORequire, Claim: &ir.Claim{P: ir.False, Of: of, What: say, Assumed: e.takes(), Theorem: e.believed, Say: say, False: say, Key: e.keyOf(ir.False, of, say), End: e.owedUnless()}})
+	e.noRun = true
+}
+
+// PlantEmptyTablesRuleOwes refuses it whether there are entries or none, as before (TestATableOfNoEntriesOwesNothing).
+var PlantEmptyTablesRuleOwes bool
+
+// mayBeNone is said of a rule being staged at an index, n its table's length: until what it gives is called, it is run at no index where n is not known above 0. A definition's body is its own, shared by its calls.
+func (e *ev) mayBeNone(n Val) func() {
+	was := e.perhapsNone
+	k, known := intOf(n)
+	e.perhapsNone = was || !known || k.Sign() <= 0
+	return func() { e.perhapsNone = was }
+}
+
 // owes is a condition's formula p owed, said as the condition is written.
 func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 	say, false_ := "", ""
@@ -937,17 +959,22 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 					if law != nil { // the law by its name, and where it breaks
 						said = core.ShowTerm(law) + ": " + said
 					}
-					e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
+					e.falseHere(of, "%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
 						said, atWith(at)) // by its parameters' names, and what they are here
+					return
 				}
-				e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), atWith(at))
+				e.falseHere(of, "%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), atWith(at))
+				return
 			}
 			if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
-				e.refuse("%s: the body does not establish its `ensure`, %s, which is false here%s", core.ShowName(of), c.shown(), atColon(at))
+				e.falseHere(of, "%s: the body does not establish its `ensure`, %s, which is false here%s", core.ShowName(of), c.shown(), atColon(at))
+				return
 			}
-			e.refuse("%s requires %s, which is false here%s", core.ShowName(of), core.ShowTerm(c.src), atColon(at))
+			e.falseHere(of, "%s requires %s, which is false here%s", core.ShowName(of), core.ShowTerm(c.src), atColon(at))
+			return
 		}
-		e.refuse("%s requires what does not hold here", core.ShowName(of))
+		e.falseHere(of, "%s requires what does not hold here", core.ShowName(of))
+		return
 	}
 	e.requireSaying(p, args, of, e.what(p, args), say, false_)
 }

@@ -1378,11 +1378,16 @@ func (e *ev) prim(name string, as []Val) Val {
 	// AN INTEGER IS A DOUBLE WHERE IT IS WITHIN ±2^53, F64 being a set of numbers and no other sort: at a host's F64 it is given as round(F64, n), which is n, its bound the obligation that a rounding of an integer has (numbers.md §5). A constant was
 	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
 	e.asDoubles(p, as)
+	e.noRun = false
 	e.owes(name, p, as)
+	noRun := e.noRun
 	if l, ok := first(as).(lit); ok && name == "utf8-encode" && l.t.Kind == core.KStr {
 		return bytesOf(l.t.Str)
 	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
+		if noRun || (o == ir.ODiv || o == ir.ORem || o == ir.OMod) && isZero(as[1]) { // owed that no run comes here: any number is what it gives, and `i / 0` is no program of Go's
+			return integer(0)
+		}
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as), Node: e.node})
 		e.names[d.v] = e.said_(name, as)

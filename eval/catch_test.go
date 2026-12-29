@@ -10,21 +10,22 @@ import (
 
 // catchesAlone are the functions that catch a panic and put nothing back, each with why nothing that held can go on.
 var catchesAlone = map[string]string{
-	"bodyOf":       "its evaluator is this body's own, and goes with it",
-	"atUnknowns":   "its evaluator is this definition's own",
-	"Kinds":        "its evaluator is this question's own",
-	"Claims":       "its evaluators are the claims' own",
-	"claimRefused": "its evaluator is this claim's own",
-	"provenFreely": "its evaluator is the member's at texts",
-	"entry":        "its evaluator is this entry's own",
-	"keeping":      "its evaluator is the function's the host keeps",
-	"proveLogic":   "each lemma's evaluator is its own",
-	"each":         "it runs a definition's decision, whose evaluator is its own",
-	"others":       "the program is refused already, and nothing is staged after it",
-	"spec":         "it panics again",
-	"ruled":        "it panics again",
-	"call":         "it panics again",
-	"asMember":     "it panics again",
+	"bodyOf":          "its evaluator is this body's own, and goes with it",
+	"atUnknowns":      "its evaluator is this definition's own",
+	"Kinds":           "its evaluator is this question's own",
+	"Claims":          "its evaluators are the claims' own",
+	"claimRefused":    "its evaluator is this claim's own",
+	"provenFreely":    "its evaluator is the member's at texts",
+	"uncalledAtTexts": "its evaluator is the member's at texts",
+	"entry":           "its evaluator is this entry's own",
+	"keeping":         "its evaluator is the function's the host keeps",
+	"proveLogic":      "each lemma's evaluator is its own",
+	"each":            "it runs a definition's decision, whose evaluator is its own",
+	"others":          "the program is refused already, and nothing is staged after it",
+	"spec":            "it panics again",
+	"ruled":           "it panics again",
+	"call":            "it panics again",
+	"asMember":        "it panics again",
 }
 
 // uncaught gives the functions of a file's text that catch a panic, are not of alone, and put back neither all that held (ev.back) nor the evaluator whole, and those of alone it meets.

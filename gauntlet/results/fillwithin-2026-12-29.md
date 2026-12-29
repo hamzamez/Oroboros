@@ -40,6 +40,8 @@ loop k = 0 { k > 4 -> (); else -> { a[k] := num(j + k); again(k + 1) } }
 a[i % 5]                                               // in 1..9 now
 ```
 
+A table that copies another keeps what is known of its entries by this too, a gap recorded on 2026-12-26 (`copied-table`).
+
 Two things stood in the way. Before the decision each store stands behind the claim that its index is inside, which names the buffer; a claim stores nothing, and is passed over when what is asked is what the entries hold. And leaving on `k > n - 1` was not read as leaving on `k >= n`.
 
 ## Not done

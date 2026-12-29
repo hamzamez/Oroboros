@@ -207,18 +207,6 @@ use int
 fn L(n ∈ Int, d ∈ 1..) (r ∈ Int) ensure int.common(int.abs(r), d) == int.common(int.abs(r), d) { if n > d { n } else { -n } }
 export fn main() (Int) { 0 }
 
-## copied-table go
-What is known of a rule's entries is lost where another rule copies it. Filled by stores it is kept.
-refused: "need's parameter d is in 1.., which is not proven here"
-fn need(d ∈ 1..) (Int) { d }
-fn lp(n ∈ Int) (r ∈ 1..) { loop x = n, y = 1 invariant y >= 1 { x <= 0 -> y; else -> again(x - 1, y + y) } }
-export fn f(n ∈ 1..9, k ∈ 0..8) (Int) where k < n {
-  s = array { lp(i) : i ∈ 0..n - 1 }
-  var t := array { s[i] : i ∈ 0..n - 1 }
-  loop i = 0 { i >= n -> (); else -> { t[i] := need(t[i]) + 1; again(i + 1) } }
-  need(t[k])
-}
-
 ## empty-table-of-records go
 An empty table of records has no columns.
 refused: "gives a table of one shape and another of another"

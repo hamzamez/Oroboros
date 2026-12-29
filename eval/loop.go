@@ -71,7 +71,17 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		in := e.begun(t.Init, en, func() *env { return e.cell(t, en) })
 		e.tail(t.Body, in, xs, cs)
 	case Build:
-		e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
+		if PlantArmsBufferIsBare {
+			e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
+			return
+		}
+		// its first store says of what its elements are, here as elsewhere, and the arm is read again (building)
+		nx, nc := len(*xs), len(*cs)
+		e.building(t, func() Val {
+			*xs, *cs = (*xs)[:nx], (*cs)[:nc]
+			e.tail(t.Body, e.begun(t.N, en, func() *env { return &env{[]Val{e.newBuffer(t, en)}, en} }), xs, cs)
+			return nil
+		})
 	case Adopt:
 		e.tail(t.Body, &env{[]Val{e.adopt(e.apartFrom(e.eval(t.X, en), t.X, en, t.Body))}, en}, xs, cs)
 	case The:
@@ -119,6 +129,9 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		e.refuse("a loop's arm goes round where no tail is")
 	}
 }
+
+// PlantArmsBufferIsBare has a buffer made in a loop's arm be of bare values, whatever is stored in it (TestABufferOfALoopsArmLearnsItsShape).
+var PlantArmsBufferIsBare bool
 
 // PlantGuardUnchecked leaves a loop's guard of any kind to the IR's verifier (TestARefusalIsInTheProgramsWords).
 var PlantGuardUnchecked bool

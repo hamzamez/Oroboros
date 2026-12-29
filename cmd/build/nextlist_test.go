@@ -80,7 +80,7 @@ func TestAListIsWhatWasPutIntoIt(t *testing.T) {
 	fmt.Fprintln(&want, len(a), len(b), len(c))
 	src := strings.ReplaceAll(listProgram, "SEED", fmt.Sprint(seed))
 	relateHolds(t, src, want.String(), "list.oro",
-		[2]string{"if i < n { l.items[i] } else { e }", "if i > 0 && i < n { l.items[i] } else { e }"}, // these three are in what both layers do: where a header is, its `ensure` refuses them (TestAListKeepsWhatWasThere)
+		[2]string{"if i < l.size { l.items[i] } else { e }", "if i > 0 && i < l.size { l.items[i] } else { e }"}, // these three are in what both layers do: where a header is, its `ensure` refuses them (TestAListKeepsWhatWasThere)
 		[2]string{"l.size := one(l.size - 1, l.size); l.items[l.size] }", "l.size := one(l.size - 1, l.size); l.items[0] }"},
 		[2]string{"fn alone(l) { alloc(array { l.items[k]", "fn alone(l) { alloc(array { l.items[l.size - 1 - k]"},
 		[2]string{"cut : fn(k) { l.size := upto(k, l.size) }", "cut : fn(k) { ignore(upto(k, l.size)) }"},
@@ -173,10 +173,10 @@ func TestAListKeepsWhatWasThere(t *testing.T) {
 	const once = "use next/list\nuse io\nuse time\nexport fn main() {\n    var l := record { items : array { 0 : _ ∈ 0..3 }, size : 0 }\n    list.push(Int, l, time.now())\n    x = list.pop(Int, l)\n    io.print_int(x + len(list.table(l)))\n}\n"
 	refusedWith(t, "one push, one pop", once, map[string]string{"list": string(b)}, "")
 	for _, f := range [][3]string{
-		{"if i < n { l.items[i] } else { e }", "if i > 0 && i < n { l.items[i] } else { e }", mine},             // the first is lost as the table grows
-		{"    l.items[n] := x\n", "    l.items[0] := x\n", mine},                                                // x in another's place
-		{"    l.size := n + 1\n", "    l.size := n\n", mine},                                                    // and not counted
-		{"0..2 * n + 15 }", "0..4 * n + 15 }", mine},                                                            // a table longer than a List's may be
+		{"if i < l.size { l.items[i] } else { e }", "if i > 0 && i < l.size { l.items[i] } else { e }", mine},   // the first is lost as the table grows
+		{"    l.items[l.size] := x\n", "    l.items[0] := x\n", mine},                                           // x in another's place
+		{"    l.size := l.size + 1\n", "    l.size := l.size + 0\n", mine},                                      // and not counted
+		{"0..2 * l.size + 15 }", "0..4 * l.size + 15 }", mine},                                                  // a table longer than a List's may be
 		{"l.size); l.items[l.size] }", "l.size); l.items[0] }", mine},                                           // another than the last
 		{"l.size); l.items[l.size] }", "l.size); x = l.items[l.size]; l.items[0] := x; x }", mine},              // the last, and the first is changed
 		{"fn alone(l) { alloc(array { l.items[k]", "fn alone(l) { alloc(array { l.items[l.size - 1 - k]", mine}, // backwards
@@ -186,4 +186,21 @@ func TestAListKeepsWhatWasThere(t *testing.T) {
 		}
 		refusedWith(t, f[1]+" for "+f[0], once, map[string]string{"list": strings.Replace(string(b), f[0], f[1], 1)}, f[2])
 	}
+}
+
+// Two lists that grow in one loop, of which only one is said to be `ok`: how long the other is follows of what `push` does, and Windows, where a table's bytes are counted in the word, has to know it. Refused with `n = l.size`
+// written in put, and examples/files/copy.oro with it (listone-2026-12-29).
+func TestTwoListsGrowInALoop(t *testing.T) {
+	t.Parallel()
+	answersOn(t, `use io
+use os
+use next/list
+export fn main() () {
+    l = list.new(0)
+    w = list.new(0)
+    w.push(len(os.Args()) + 30)
+    loop more = true invariant w.ok() { !more || w.size() < 1 -> (); else -> { x = w.pop(); if x > 0 { w.push(x - 1) } else { () }; l.push(7); again(true) } }
+    io.print_int(len(l.table()))
+}
+`, "32", "windows", "go")
 }

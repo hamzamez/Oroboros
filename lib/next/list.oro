@@ -70,15 +70,15 @@ pub fn new(e) {
 
 // ---- what both do, of things of any kind -------------------------------------
 
+// (l.size is given no name here, and the longer table has one: each the other way, a right program is refused, listone-2026-12-29 §4)
 fn put(l inout, x, e) {
-    n = l.size
-    if n >= len(l.items) {
-        if n > 2^29 { abandon("a list of more than 2^30 things") } else { () }
-        var longer := array { if i < n { l.items[i] } else { e } : i ∈ 0..2 * n + 15 }
+    if l.size >= len(l.items) {
+        if l.size > 2^29 { abandon("a list of more than 2^30 things") } else { () }
+        var longer := array { if i < l.size { l.items[i] } else { e } : i ∈ 0..2 * l.size + 15 }
         l.items := longer
     } else { () }
-    l.items[n] := x
-    l.size := n + 1
+    l.items[l.size] := x
+    l.size := l.size + 1
 }
 fn last(l inout) { l.size := one(l.size - 1, l.size); l.items[l.size] }
 fn alone(l) { alloc(array { l.items[k] : k ∈ 0..l.size - 1 }) }

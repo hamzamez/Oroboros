@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -255,4 +257,35 @@ export fn g(p ∈ Bool, q ∈ Bool) (Bool) { r = sort.by(array { record { a : p 
 		{"a sort of two", sorts, ""},
 	})
 	logicPlanted(t, &eval.PlantFiniteSetFree, "a finite set proven at texts", three, "")
+}
+
+// A CLAIM FORGETS WHAT IT FORGOT (eval.go, scratch): the sort of a table by a rule is found by reading an entry of it, whose code is thrown away; the claim it was asked in had named the entry's index, a value of
+// no function then, and the compiler stopped on windows.
+func TestAClaimForgetsWhatItForgot(t *testing.T) {
+	planted.Beside(t)
+	src, err := os.ReadFile("../../examples/logic/linkrev.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := strings.Replace(string(src), "export fn main", "export fn turned", 1)
+	of := func() (err error) {
+		defer func() {
+			if x := recover(); x != nil {
+				err = fmt.Errorf("stopped: %v", x)
+			}
+		}()
+		_, err = genWin(t, list)
+		return err
+	}
+	if err := of(); err != nil {
+		t.Errorf("a list turned round: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantScratchOperandKept = true
+	defer func() { eval.PlantScratchOperandKept = false }()
+	if err := of(); err == nil || !strings.HasPrefix(err.Error(), "stopped:") {
+		t.Errorf("the operand kept: %v; want the compiler stopped", err)
+	}
 }

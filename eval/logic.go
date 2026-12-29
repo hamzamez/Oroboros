@@ -330,6 +330,8 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return prop{ir.All(ir.Implies(a, b), ir.Implies(b, a))}
 	case "len":
 		return e.length(e.read(as[0]))
+	case core.IncludedName:
+		return e.askedOfSets(as)
 	case "..":
 		return tup{vs: as}
 	case "inf", "sup":

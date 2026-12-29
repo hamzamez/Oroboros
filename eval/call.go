@@ -1265,6 +1265,8 @@ func (e *ev) prim(name string, as []Val) Val {
 			return e.length(e.read(as[0]))
 		case "inf", "sup":
 			return e.end(name, as)
+		case core.IncludedName:
+			return e.askedOfSets(as)
 		case "..":
 			return e.rangeSet(as)
 		case "abandon":

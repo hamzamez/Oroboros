@@ -384,16 +384,24 @@ func (e *ev) joinShape(vs []Val) Val {
 	return out
 }
 
-// scratch evaluates f and forgets its code, and what its code asked.
+// scratch evaluates f and forgets its code, and what its code asked. IN A CLAIM, WHAT THE CLAIM HAS NAMED OF IT AS WELL: the operands are values of the program, and one of the forgotten code is of no function
+// (examples/logic/linkrev.oro, whose rule's sort was asked inside an `assert`, stopped the compiler on windows). PlantScratchOperandKept.
 func (e *ev) scratch(f func()) {
 	sn := e.nloc
 	if l := e.prog.led; l != nil {
 		n := l.at()
 		defer func() { l.back(n) }()
 	}
+	if c := e.logic; c != nil && !PlantScratchOperandKept {
+		n := len(c.args)
+		defer func() { c.args = c.args[:n:n] }()
+	}
 	e.within(&region{Region: &ir.Region{}}, f)
 	e.nloc = sn
 }
+
+// PlantScratchOperandKept leaves them among the claim's (TestAClaimForgetsWhatItForgot).
+var PlantScratchOperandKept bool
 
 // table is a static table as one the program has, made where it is wanted, or in front of a loop it was written before (ahead).
 func (e *ev) table(t Val) tab {
@@ -2105,7 +2113,7 @@ func (e *ev) global(n string) Val {
 			e.refuse("a set with a condition, { x ∈ S : φ }, is given to a law, in a claim: in a computation a set has no representation (ADR 0049)")
 		}
 		return glob{n}
-	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", core.TableName, "len", "alloc", "abandon",
+	case core.QedName, core.QuoName, core.IncludedName, "inf", "sup", "..", "array", "map", core.TableName, "len", "alloc", "abandon",
 		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName, core.AfterName:
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)

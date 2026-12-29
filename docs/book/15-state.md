@@ -1383,6 +1383,61 @@ the call. And the sort's header promises what a sort is, the same elements in yo
 may rely on it without looking. Chapter 20 reads that header, and has `sort.places`, which promises
 the order of ties as well.
 
+A function that is given its set may ask about it. Does anything occur twice in a table? Of any table, by
+comparing each pair. Of a table of bytes there is a quicker way: 256 marks, and one pass.
+
+<!-- file docs/book/code/state/repeats.oro -->
+```oro
+use io
+
+fn by_marks(t ∈ Array(0..255)) (Bool) {
+    var seen := array { false : k ∈ 0..255 }
+    loop i = 0 {
+        i >= len(t) -> false
+        seen[t[i]] -> true
+        else -> { seen[t[i]] := true; again(i + 1) }
+    }
+}
+
+fn by_pairs(S, t ∈ Array(S)) (Bool) {
+    loop i = 0, j = 1 {
+        i >= len(t) -> false
+        j >= len(t) -> again(i + 1, i + 2)
+        t[i] == t[j] -> true
+        else -> again(i, j + 1)
+    }
+}
+
+fn repeats(S, t ∈ Array(S)) (Bool) {
+    if S ⊆ 0..255 { by_marks(t) } else { by_pairs(t) }
+}
+
+export fn main() {
+    t = array { 3, 141, 59, 26, 3 }
+    io.print_line(if repeats(t) { "twice" } else { "once" })
+    io.print_line(if repeats(0..255, t) { "twice" } else { "once" })
+}
+```
+
+<!-- run go docs/book/code/state/repeats.oro -->
+```
+twice
+twice
+```
+
+`S ⊆ 0..255` asks whether every element of `S` is a byte. The compiler knows `S` at each call, so it knows
+the answer, and `repeats(0..255, t)` is made of `by_marks` alone. Nothing is tested when the program runs.
+The first call leaves the set out, which makes it `Int`, so it compares the pairs. To get the quicker way,
+say what you know of the table, and it is owed. `repeats(0..99, t)` of the same table is refused:
+
+<!-- gen go docs/book/code/state/no-repeats.oro -->
+```
+oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is given a value outside it: entry 2 is 141
+```
+
+Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running
+program, so neither is a question about one.
+
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
 
 <!-- file docs/book/code/state/no-twice.oro -->

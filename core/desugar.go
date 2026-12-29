@@ -33,6 +33,7 @@ type desugarer struct {
 	lifting bool
 	roots   map[*Lam]bool
 	claimed []*Lam
+	asked   map[*Apply]bool // the inclusions a condition asks (condition)
 	bound   []string        // the enclosing λs' parameters, the innermost last
 	numbers map[string]ends // the file's constants that are numbers, for a set that ends at one of them and a parameter (telescope.go)
 }
@@ -116,6 +117,32 @@ var PlantConditionUngiven bool
 // PlantBinderSetDropped reads a binder's separation as a type's spelling, as before (TestABindersSetIsOwed).
 var PlantBinderSetDropped bool
 
+// condition is a condition's term. WHERE ONE IS, `S ⊆ T` IS ASKED OF TWO SETS (ADR 0314), itself or a part of a connective of it; anywhere else an operator on sets is refused, a set having no representation.
+func (d *desugarer) condition(c Expr) *Term {
+	var in func(xs ...Expr)
+	in = func(xs ...Expr) {
+		for _, x := range xs {
+			switch x := x.(type) {
+			case *Apply:
+				if v, ok := x.Fn.(*Var); ok && v.Name == "⊆" && len(x.Args) == 2 {
+					if d.asked == nil {
+						d.asked = map[*Apply]bool{}
+					}
+					d.asked[x] = true
+				}
+			case *And:
+				in(x.Xs...)
+			case *Or:
+				in(x.Xs...)
+			case *Not:
+				in(x.X)
+			}
+		}
+	}
+	in(c)
+	return d.term(c)
+}
+
 func (d *desugarer) build(a Tail) *Term {
 	switch a := a.(type) {
 	case *Var:
@@ -149,6 +176,9 @@ func (d *desugarer) build(a Tail) *Term {
 		// MEMBERSHIP IS THE SET'S CHARACTERISTIC FUNCTION (ADR 0061, member.go)
 		if v, ok := a.Fn.(*Var); ok && (v.Name == "∈" || v.Name == "∉") && len(a.Args) == 2 {
 			return membership(v.Name == "∉", d.term(a.Args[0]), d.term(a.Args[1]))
+		}
+		if d.asked[a] {
+			return App(Name(IncludedName), App(Name(SetOfName), Str(TypeTerm(d.term(a.Args[0])))), App(Name(SetOfName), Str(TypeTerm(d.term(a.Args[1])))))
 		}
 		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 2 {
 			return d.member(a.Args[0], a.Args[1]) // a separation inside a former (lift.go)
@@ -208,7 +238,7 @@ func (d *desugarer) build(a Tail) *Term {
 	case *TSeq:
 		return d.seq(a.Xs, d.term(a.Last))
 	case *If:
-		return mkIf(d.term(a.C), d.term(a.A), d.term(a.B))
+		return mkIf(d.condition(a.C), d.term(a.A), d.term(a.B))
 	case *And:
 		// (and a b …) = (if a (and b …) false), and (and) = true, its unit.
 		if len(a.Xs) == 0 {
@@ -236,7 +266,7 @@ func (d *desugarer) build(a Tail) *Term {
 		bodies := make([]*Term, len(a.Arms))
 		for i, arm := range a.Arms {
 			if arm.Guard != nil {
-				guards[i] = d.term(arm.Guard)
+				guards[i] = d.condition(arm.Guard)
 			}
 			bodies[i] = d.term(arm.Body)
 		}
@@ -571,7 +601,7 @@ func (d *desugarer) loop(a *Loop) *Term {
 		case arm.Else:
 			bodies[i] = d.term(arm.Body)
 		case !a.Match:
-			guards[i] = d.term(arm.Guard)
+			guards[i] = d.condition(arm.Guard)
 			bodies[i] = d.term(arm.Body)
 		default:
 			guard, binds := d.matchArm(arm, a.Vars)

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 461 planted faults, registered so that a memo can key on the active ones.
+// 464 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -43,6 +43,7 @@ func init() {
 		"PlantArrowSetsOfRangesAlone":   &PlantArrowSetsOfRangesAlone,
 		"PlantArrowUnscoped":            &PlantArrowUnscoped,
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
+		"PlantAskedOfTexts":             &PlantAskedOfTexts,
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantAssignedAtHome":           &PlantAssignedAtHome,
 		"PlantAssignedIsAValue":         &PlantAssignedIsAValue,
@@ -201,6 +202,7 @@ func init() {
 		"PlantHostTextEqualsString":     &PlantHostTextEqualsString,
 		"PlantHostsOwnUnsaid":           &PlantHostsOwnUnsaid,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
+		"PlantInclusionTurned":          &PlantInclusionTurned,
 		"PlantInductionUngrounded":      &PlantInductionUngrounded,
 		"PlantInnerLoopBlamed":          &PlantInnerLoopBlamed,
 		"PlantInnerSizesUnasked":        &PlantInnerSizesUnasked,
@@ -384,6 +386,7 @@ func init() {
 		"PlantRunWithoutBudget":         &PlantRunWithoutBudget,
 		"PlantSameArmsKept":             &PlantSameArmsKept,
 		"PlantScheduledWithoutBodies":   &PlantScheduledWithoutBodies,
+		"PlantScratchOperandKept":       &PlantScratchOperandKept,
 		"PlantSegmentUnnamed":           &PlantSegmentUnnamed,
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSegmentsOverlap":          &PlantSegmentsOverlap,

@@ -1,6 +1,6 @@
 # A body chosen by the set it is given
 
-2026-12-29, for hamza. A design and one question. [ADR 0312](decisions/0312-several-bodies-are-an-if-and-the-proof-chooses.md) has the half that needs none.
+2026-12-29. Agreed by hamza the same day and built, [ADR 0314](decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md). [ADR 0312](decisions/0312-several-bodies-are-an-if-and-the-proof-chooses.md) has the half that needs none.
 
 ## 1. The case
 

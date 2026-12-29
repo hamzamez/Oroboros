@@ -1,0 +1,29 @@
+use io
+
+fn by_marks(t ∈ Array(0..255)) (Bool) {
+    var seen := array { false : k ∈ 0..255 }
+    loop i = 0 {
+        i >= len(t) -> false
+        seen[t[i]] -> true
+        else -> { seen[t[i]] := true; again(i + 1) }
+    }
+}
+
+fn by_pairs(S, t ∈ Array(S)) (Bool) {
+    loop i = 0, j = 1 {
+        i >= len(t) -> false
+        j >= len(t) -> again(i + 1, i + 2)
+        t[i] == t[j] -> true
+        else -> again(i, j + 1)
+    }
+}
+
+fn repeats(S, t ∈ Array(S)) (Bool) {
+    if S ⊆ 0..255 { by_marks(t) } else { by_pairs(t) }
+}
+
+export fn main() {
+    t = array { 3, 141, 59, 26, 3 }
+    io.print_line(if repeats(t) { "twice" } else { "once" })
+    io.print_line(if repeats(0..255, t) { "twice" } else { "once" })
+}

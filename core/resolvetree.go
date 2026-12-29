@@ -112,6 +112,9 @@ func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 					}
 				}
 			}
+			if v, ok := x.Fn.(*Var); ok && v.Name == "⊆" { // of two sets, by their texts (D's condition)
+				return
+			}
 			if v, ok := x.Fn.(*Var); ok && v.Name == WrittenName && len(x.Args) >= writtenNames { // of the names a text writes, those in scope (written.go)
 				walk(x.Args[3], bound)
 				walk(x.Args[4], bound)

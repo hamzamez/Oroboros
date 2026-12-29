@@ -15,6 +15,9 @@ const SetMark = "#set:"
 // SetOfName is a set where a value stands, by its text: (#setof "array int 0 9"), what `set Row = Array(0..9)` makes of the name Row (setValue).
 const SetOfName = "#setof"
 
+// IncludedName is S ⊆ T where a condition asks it, of two sets by their texts: (#included (#setof "S") (#setof "int 0 255")). S is given while compiling (ADR 0311), so it is a truth value known there (ADR 0314).
+const IncludedName = "#included"
+
 // SetNamed is the set a name of SetMark's is.
 func SetNamed(n string) (string, bool) { return strings.CutPrefix(n, SetMark) }
 

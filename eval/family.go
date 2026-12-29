@@ -140,7 +140,7 @@ type madeAt struct {
 // free is the member at texts by which member n is proven, "" where n is proven at its own sets.
 func (p *Program) free(n string) string {
 	m, ok := p.madeAt[n]
-	if !ok || PlantEachSortProven {
+	if !ok || PlantEachSortProven || p.asksOfASet(m.of) && !PlantAskedOfTexts {
 		return ""
 	}
 	e := p.ev(&core.Sig{Result: "any", Unstated: true})

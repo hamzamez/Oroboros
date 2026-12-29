@@ -500,6 +500,7 @@ range       ::= expr ".." expr | expr ".." | ".." expr          an end omitted i
   `array { 2, 3, 5 }` a table's graph; `array { e : k ∈ 0..n-1 }` a table by a rule, the ordered image;
   `set { x ∈ S : φ }` separation, `set { e : x ∈ S }` replacement, by the binder's place (ADR 0061);
   `map { 1 : 10, 2 : 20 }` a map's graph; `map(cap)` an empty map buffer's value.
+- **`S ⊆ T` is a test in a condition alone**, an `if`'s or an arm's, itself or under `&&`, `||`, `!`: S is known while compiling, and so is the answer ([ADR 0314](../decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md)).
 - **A set position** is a binder's set, the right side of `∈`, `∉`, `⊆` and `⊂`, an operand of `∪ ∩ ∖ ×`,
   and a `set` definition's right side. **There a value denotes its singleton**, η(v) = {v}, and a tag
   applied to a set its image, 𝒫(c)(S) = {c(s) : s ∈ S} (ADR 0064 item 8; §0.2, C1):

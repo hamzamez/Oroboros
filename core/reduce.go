@@ -2508,7 +2508,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
 		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
-			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
+			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == IncludedName || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
@@ -2855,7 +2855,7 @@ var setOperators = map[string]string{
 	"∩":     "intersection, an operation of the set algebra",
 	"∖":     "difference, an operation of the set algebra",
 	"×":     "the product of sets",
-	"⊆":     "inclusion, a relation between sets, which a binder `E ⊆ S` and an `axiom` state",
+	"⊆":     "inclusion, a relation between sets, which the condition of an `if` or of a case asks, and a binder `E ⊆ S` and an `axiom` state",
 	"⊂":     "strict inclusion, a relation between sets",
 }
 

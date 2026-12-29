@@ -2915,6 +2915,8 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 		// MEMBERSHIP'S RIGHT IS A SET (ADR 0061, member.go): read as one, its
 		// definitions unfolded, so D can write its characteristic function
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{l, p.toSet(r, "")}}
+	case op == "⊆": // two sets (ADR 0314)
+		return &Apply{Fn: &Var{Name: op}, Args: []Expr{p.toSet(l, ""), p.toSet(r, "")}}
 	case op == "^":
 		// A NEGATIVE OR ABSURD EXPONENT IS NOT FOLDED, so a bound written with
 		// one is refused as no compile-time integer: big.Int's Exp gives 1 for a

@@ -25,3 +25,13 @@ The five pairs of programs written once with a record and once with a plain tabl
 - **A window's table was refused.** What a window procedure keeps is static, and that is found by staging the procedure once for what it touches. The trial read the `var` as the buffer it now is, and `was = s.name; s.name[i] := v; was[i]` was a read of what is written over. The trial reads values, as the slot will.
 - **A buffer filled by a rule had forgotten its length**, so the same window's state was a table "of no known length". A store changes no length, and neither does a loop of them.
 
+## Paid and bought
+
+| | |
+|---|---|
+| bought | a list, a queue or a machine kept as one record, written in place: 4.0 s to 0.15 on Go, 0.4 to 0.15 on Windows |
+| compiler | 353 lines added, 53 taken out |
+| language | `p.t[i] := v`, which was refused |
+| compile time, emitted text | CORPUS |
+| refusals changed | the one of `p.t[i] := v`, gone |
+| rules made less general | none |

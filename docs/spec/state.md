@@ -180,11 +180,16 @@ generated from the form.
   `cell(T)` at a J binder is refused naming `inout`.
 - **Products** `A × B` and the unit `()`; a variant applied to its arguments, `result.Result(T, E)`;
   a static parameter `E ⊆ S` in a host declaration ([ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md)).
+  **A definition may be given a set**, `fn push(S, t ∈ Array(S) inout, …)`, and its header names it: it is a
+  family, a member made and proven for each set it is called with (`core/family.go`, `eval/family.go`,
+  [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md)). A set a call leaves out is the whole sort of what is given.
+  Not built: `S ⊆ B` asked in a definition ([bodies-research](../bodies-research.md)).
 - **Records** ([data.md §4](data.md), [ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)):
   `record { l ∈ S, … }` is a set, structural (two with the same labels and sets are one, in any
   order), and `record { l : e, … }` a value, total on its labels. `r.l` projects, `r with { l.m : e }`
   overrides along prefix-free paths, `zero(T)` is every component's zero where each has one, and
-  `p.l := e` writes a cell's component in program order. A claim on a record is a claim on each
+  `p.l := e` writes a cell's component in program order, and `p.t[i] := v` an entry of a table in one
+  ([ADR 0310](../decisions/0310-a-table-in-a-record-is-written-where-it-lies.md)). A claim on a record is a claim on each
   component. Erased into the tuple of its components in ascending label order (`core/record.go`,
   `recerase.go`); a record goes wherever a tuple goes, and into a map's value and an export's
   parameter. `'at(a, b)` is `'at((a, b))` (ADR 0271). Not built: a table of records written as a list

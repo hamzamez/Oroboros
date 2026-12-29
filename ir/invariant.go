@@ -26,6 +26,9 @@ type cand struct {
 	row      *rowShape // of the rows a loop has written, (R) (rows.go), where it is of a row
 	whole    *Stmt     // a claim not proven in the loop, asked whole of its variables (claimed)
 	vars     []int     // which of the loop's variables each of its arguments is, -1 where it is none
+	// phi is φ of an element, 1 where it holds, and stands in l by a name of its own: what a claim says of an element by a truth value and no bound.
+	phi     func(presburger.Lin) presburger.Lin
+	phiName string
 }
 
 // claimed are the claims not proven in a loop that are of its variables alone, each a candidate WHOLE. What a body calls requires of the state what its header
@@ -647,6 +650,9 @@ func (x *prover) terms(p *Prop, args []V, f func(presburger.Lin)) {
 type elemGoal struct {
 	t V
 	l presburger.Lin
+
+	phi     func(presburger.Lin) presburger.Lin // φ of the element, where the claim is φ(t[i]) (cand)
+	phiName string
 }
 
 // elemGoals are the bounds the open claims put on every element of a table, ∀ i : t[i] ≤ e where e is of no i, each a candidate of every loop that makes t. What
@@ -671,6 +677,11 @@ func (x *prover) elemGoals(open []*Stmt) []elemGoal {
 			for _, q := range p.Subs {
 				walk(q, bound)
 			}
+			if p.K == PBool && !PlantConditionUntried {
+				if g, ok := x.phiGoal(p.L, s.Args); ok {
+					out = append(out, g)
+				}
+			}
 			if p.K != PCmp {
 				return
 			}
@@ -686,15 +697,15 @@ func (x *prover) elemGoals(open []*Stmt) []elemGoal {
 				up, down := cs[0].l.Add(el, -1), el.Add(cs[0].l, -1)
 				switch rel {
 				case "lt":
-					out = append(out, elemGoal{t, up.Add(one, -1)})
+					out = append(out, elemGoal{t: t, l: up.Add(one, -1)})
 				case "le":
-					out = append(out, elemGoal{t, up})
+					out = append(out, elemGoal{t: t, l: up})
 				case "gt":
-					out = append(out, elemGoal{t, down.Add(one, -1)})
+					out = append(out, elemGoal{t: t, l: down.Add(one, -1)})
 				case "ge":
-					out = append(out, elemGoal{t, down})
+					out = append(out, elemGoal{t: t, l: down})
 				case "eq":
-					out = append(out, elemGoal{t, up}, elemGoal{t, down})
+					out = append(out, elemGoal{t: t, l: up}, elemGoal{t: t, l: down})
 				}
 			}
 			side(p.L, p.R, p.Rel)
@@ -706,6 +717,43 @@ func (x *prover) elemGoals(open []*Stmt) []elemGoal {
 	}
 	return out
 }
+
+// phiGoal is a claim φ(t[i]) as a candidate of the loops that make t, φ a truth-valued function the definition is given: AN ELEMENT OF A SET WITH A CONDITION IS ONE STILL WHERE THE TABLE'S ELEMENTS CHANGE PLACES. A sort's swaps, a heap's
+// and a list's put in a table what is in it or what they are given, so each keeps φ of every element, and nothing had proposed it: the loop's table had a set by its bounds and its condition was lost.
+func (x *prover) phiGoal(e *Expr, args []V) (elemGoal, bool) {
+	if e == nil || e.K != ESym || !x.givenTruth(e.X) || len(e.Args) != 1 {
+		return elemGoal{}, false
+	}
+	var tab V
+	switch at := e.Args[0]; {
+	case at.K == EAt && at.L.K == EArg:
+		tab = args[at.L.I]
+	case at.K == EArg: // one element, read out: `t[0]`
+		s := x.def[x.rep(args[at.I])]
+		if s == nil || s.Op != OIndex {
+			return elemGoal{}, false
+		}
+		tab = s.Args[0]
+	default:
+		return elemGoal{}, false
+	}
+	if !isTable(x.f.Types[tab]) {
+		return elemGoal{}, false
+	}
+	of := &Expr{K: ESym, X: e.X, Args: []*Expr{{K: EVar, X: elemVar}}}
+	name := "φ" + e.X
+	phi := func(el presburger.Lin) presburger.Lin {
+		cs := x.term(of, nil, map[string]presburger.Lin{elemVar: el})
+		if len(cs) != 1 || len(cs[0].when) > 0 || len(cs[0].ex) > 0 {
+			return presburger.Var(name) // not said
+		}
+		return cs[0].l
+	}
+	return elemGoal{tab, presburger.Var(name).Add(presburger.Const(1), -1), phi, name}, true
+}
+
+// PlantConditionUntried proposes no condition of a table's elements, as before (TestASetWithAConditionIsGivenToACall).
+var PlantConditionUntried bool
 
 // PlantElementsClaimUntried tries nothing of what a claim says of every element (TestATableFilledHasItsClaimedSet).
 var PlantElementsClaimUntried bool
@@ -887,7 +935,7 @@ func (x *prover) houdini(open []*Stmt) {
 					continue
 				}
 				for _, c := range tabs[n:] {
-					if root(c.tab) == root(s.Args[0]) {
+					if root(c.tab) == root(s.Args[0]) && c.phi == nil {
 						k := c.l.Coef(elemVar)
 						goals = append(goals, c.l.Plus(presburger.Var(elemVar), k.Neg()).Plus(x.lin(s.Args[2]), k))
 					}

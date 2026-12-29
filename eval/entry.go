@@ -23,6 +23,7 @@ type Program struct {
 	blockOf    map[int]block           // what the notations of constants gave, by the application (notation)
 	madeAt     map[string]madeAt       // what each member of a family was made of (family.go)
 	families   map[string][]int        // the parameters of each definition that are sets its header names (family.go)
+	staged     map[string]bool         // whether a member's body has a meaning at its sets (movesAlone)
 	asksSets   map[string]bool         // whether a definition asks what a set it is given is a part of (inclusion.go)
 	reach      map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	coded      map[string]bool         // the definitions a call of constants to which was code (ofConstants)

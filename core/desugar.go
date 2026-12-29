@@ -109,7 +109,15 @@ func (d *desugarer) suchThat(s Expr) *Term {
 	}
 	base := d.suchThat(a.Args[1])
 	if base == nil {
-		base = d.term(a.Args[1])
+		s := a.Args[1]
+		if _, named := s.(*Var); !named && !PlantOpenSetNoValue { // its base a set's value, as the set alone would be
+			if a, is := s.(*Apply); is && isIntSet(a) { // by its text, since a header holds no range where a value stands
+				s = &Apply{Fn: &Var{Name: SetOfName}, Args: []Expr{s}}
+			} else if b := setValue(s); b != nil {
+				s = b
+			}
+		}
+		base = d.term(s)
 	}
 	return App(Name(SuchName), base, Fn([]string{x.Name}, d.term(a.Args[2])))
 }
@@ -732,3 +740,9 @@ func (tailExpr) exprSort() {}
 
 // PlantLocalAroundJump refuses a `var` around a jump, as before ADR 0205 item 4 was built.
 var PlantLocalAroundJump bool
+
+// isIntSet is whether a set is (int lo hi).
+func isIntSet(a *Apply) bool {
+	v, ok := a.Fn.(*Var)
+	return ok && v.Name == "int" && len(a.Args) == 2
+}

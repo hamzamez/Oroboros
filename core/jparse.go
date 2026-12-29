@@ -4432,12 +4432,7 @@ func (p *parser) given(x Expr) Expr {
 	if n, ok := algebraic(s); ok {
 		s = n
 	}
-	if _, base, phi, ok := separation(s); ok {
-		if _, named := base.(*Var); !named && !PlantOpenSetNoValue { // its base a set's value, as the set alone would be
-			if b := setValue(base); b != nil {
-				return &Apply{Fn: s.(*Apply).Fn, Args: []Expr{s.(*Apply).Args[0], b, phi}}
-			}
-		}
+	if _, _, _, ok := separation(s); ok {
 		return s
 	}
 	return x

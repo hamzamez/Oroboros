@@ -847,16 +847,56 @@ func (e *ev) quantifiedAt(name string, as []Val) *ir.Prop {
 	if p := e.overFew(name, as); p != nil {
 		return p
 	}
-	e.logic.n++
-	x := fmt.Sprintf("x%d", e.logic.n)
-	v := term{&ir.Expr{K: ir.EVar, X: x}}
-	dom := e.member(v, as[0])
-	body := e.propOf(e.apply(as[1], []Val{v}))
+	var xs []string
+	v := e.anElement(e.rowsIn(as[0]), &xs)
 	k := ir.PForall
 	if name == core.ExistsName {
 		k = ir.PExists
 	}
-	return &ir.Prop{K: k, X: x, Subs: []*ir.Prop{dom, body}}
+	if len(xs) == 0 { // of the unit
+		if p := e.propOf(e.apply(as[1], []Val{v})); k == ir.PForall {
+			return ir.Implies(e.member(v, as[0]), p)
+		} else {
+			return ir.All(e.member(v, as[0]), p)
+		}
+	}
+	p := &ir.Prop{K: k, X: xs[len(xs)-1], Subs: []*ir.Prop{e.member(v, as[0]), e.propOf(e.apply(as[1], []Val{v}))}}
+	for i := len(xs) - 2; i >= 0; i-- {
+		p = &ir.Prop{K: k, X: xs[i], Subs: []*ir.Prop{ir.True, p}}
+	}
+	return p
+}
+
+// rowsIn is the set of rows a quantifier ranges over, or a pattern's proof at an element, "" where it is of single values.
+func (e *ev) rowsIn(s Val) string {
+	base, _, ok := e.conditioned(s)
+	if base = e.prog.denotes(base); !ok || PlantElementAnInteger || core.ProdTypes(base) == nil && !core.IsRecord(base) {
+		return ""
+	}
+	return base
+}
+
+// anElement is any element of a set, its variables added to xs: AN ELEMENT OF A PRODUCT IS ITS PARTS, ∀ p ∈ A × B : φ(p) being ∀ a ∈ A : ∀ b ∈ B : φ(a, b). One variable for a record had no fields, so a law over records
+// was not decided, `c ∈ order.Preorder(Job)` given an order by a field.
+func (e *ev) anElement(ty string, xs *[]string) Val {
+	ls, ts := core.RecordFields(ty)
+	if !core.IsRecord(ty) {
+		ls, ts = nil, core.ProdTypes(ty)
+	}
+	if ts == nil && ls == nil && ty != core.UnitType {
+		e.logic.n++
+		x := fmt.Sprintf("x%d", e.logic.n)
+		*xs = append(*xs, x)
+		return term{&ir.Expr{K: ir.EVar, X: x}}
+	}
+	vs := make([]Val, len(ts))
+	for i, t := range ts {
+		vs[i] = e.anElement(e.prog.denotes(t), xs)
+	}
+	if ls != nil {
+		return rec{ls, vs}
+	}
+	return tup{vs: vs}
 }
 
 // overFew is the quantifier over a set of few elements that no line says anything of, nil over another. A QUANTIFIER'S VARIABLE IS ANY NUMBER BUT FOR WHAT ITS SET SAYS OF IT, and a set that says nothing may be read so only

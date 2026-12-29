@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 491 planted faults, registered so that a memo can key on the active ones.
+// 496 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -105,7 +105,9 @@ func init() {
 		"PlantComputedEndUnread":        &PlantComputedEndUnread,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
 		"PlantConditionForgotten":       &PlantConditionForgotten,
+		"PlantConditionProvenApart":     &PlantConditionProvenApart,
 		"PlantConditionUnread":          &PlantConditionUnread,
+		"PlantConsequenceUnasked":       &PlantConsequenceUnasked,
 		"PlantConstChoiceTested":        &PlantConstChoiceTested,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantCallClosed":       &PlantConstantCallClosed,
@@ -130,6 +132,7 @@ func init() {
 		"PlantDomainUnsaid":             &PlantDomainUnsaid,
 		"PlantDroppedStays":             &PlantDroppedStays,
 		"PlantEachSortProven":           &PlantEachSortProven,
+		"PlantElementAnInteger":         &PlantElementAnInteger,
 		"PlantElementClaimUnowed":       &PlantElementClaimUnowed,
 		"PlantElementOfNumbersTaken":    &PlantElementOfNumbersTaken,
 		"PlantElementsAreIntegers":      &PlantElementsAreIntegers,
@@ -161,6 +164,7 @@ func init() {
 		"PlantFillForgetsLength":        &PlantFillForgetsLength,
 		"PlantFillIsALoop":              &PlantFillIsALoop,
 		"PlantFillUnstated":             &PlantFillUnstated,
+		"PlantFiniteLawUnread":          &PlantFiniteLawUnread,
 		"PlantFiniteSetFree":            &PlantFiniteSetFree,
 		"PlantFirstArmTaken":            &PlantFirstArmTaken,
 		"PlantFirstCallOnly":            &PlantFirstCallOnly,
@@ -284,11 +288,11 @@ func init() {
 		"PlantMixedEntriesRefused":      &PlantMixedEntriesRefused,
 		"PlantMixedRowsOneColumn":       &PlantMixedRowsOneColumn,
 		"PlantModeTakesValue":           &PlantModeTakesValue,
+		"PlantNamedClaimWhole":          &PlantNamedClaimWhole,
 		"PlantNegationOfComparisonOnly": &PlantNegationOfComparisonOnly,
 		"PlantNestedClaimSwallowed":     &PlantNestedClaimSwallowed,
 		"PlantNewTablePooled":           &PlantNewTablePooled,
 		"PlantNoBlockInAClaim":          &PlantNoBlockInAClaim,
-		"PlantNoConsequence":            &PlantNoConsequence,
 		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,
@@ -456,6 +460,7 @@ func init() {
 		"PlantTextLoopIsCode":           &PlantTextLoopIsCode,
 		"PlantTextNoArgument":           &PlantTextNoArgument,
 		"PlantTextStaged":               &PlantTextStaged,
+		"PlantTextsOwnUnasked":          &PlantTextsOwnUnasked,
 		"PlantTextsUncompared":          &PlantTextsUncompared,
 		"PlantTheoremLookedInto":        &PlantTheoremLookedInto,
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,

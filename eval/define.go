@@ -1238,7 +1238,7 @@ func (p *Program) arrowTakes(name string, s *core.Term) string {
 		return "int"
 	} else if of || overInts(s) {
 		return "int"
-	} else if core.TypeTerm(s) == "string" && !PlantTextNoArgument {
+	} else if (core.TypeTerm(s) == "string" || s.Kind == core.KStr && s.Str == "string") && !PlantTextNoArgument {
 		return "string"
 	}
 	return ""

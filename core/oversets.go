@@ -154,8 +154,10 @@ func (d *desugarer) withConditions(name string, def *Term, c *Claim) []*Term {
 		return nil
 	}
 	n := numberer{def: WithCondition(name), line: int(def.Line)}
-	k.No = 0
-	n.header(&k)
+	own := k // what a λ captures has no claim of its own, and its header's numbers begin behind it (sig)
+	own.No, own.Params = 0, k.Params[k.lent:]
+	n.header(&own)
+	k.No = own.No
 	out := Fn(params, subst(selfWithConditions(b, name, c, given), terms))
 	out.Line = def.Line
 	it := App(Name("def"), Name(WithCondition(name)), out)

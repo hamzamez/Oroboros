@@ -992,13 +992,19 @@ func (c *cand) of(i, elem, n presburger.Lin, sub map[string]presburger.Lin) *pre
 		switch w, ok := sub[v]; {
 		case v == elemVar:
 			l = l.Plus(elem, k)
+		case c.phi != nil && v == c.phiName:
+			l = l.Plus(c.phi(elem), k)
 		case ok:
 			l = l.Plus(w, k)
 		default:
 			l = l.Plus(presburger.Var(v), k)
 		}
 	}
-	f := presburger.Or(presburger.Ge(i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(i.Add(n, -1)), presburger.Ge(l))
+	is := presburger.Ge(l)
+	if c.phi != nil { // φ is 1 where it holds, and no more is known of it than that
+		is = presburger.EqF(l)
+	}
+	f := presburger.Or(presburger.Ge(i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(i.Add(n, -1)), is)
 	if c.mod > 1 {
 		f = presburger.Or(presburger.Not(presburger.Div(c.mod, i.Add(presburger.Const(c.res), -1))), f)
 	}
@@ -1011,7 +1017,16 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, elems []elemGoal, r
 	seen := map[string]bool{}
 	body := s.Sub[0]
 	for k, p := range body.Params {
-		if !isTable(x.f.Types[p]) || k >= len(s.Args) || !strings.HasPrefix(elemOf(x.f.Types[p]), "int") {
+		if !isTable(x.f.Types[p]) || k >= len(s.Args) {
+			continue
+		}
+		for _, g := range elems { // a condition, of integers or of texts
+			if key := g.phiName + fmt.Sprint(p); g.phi != nil && root(g.t) == root(p) && !seen[key] {
+				seen[key] = true
+				out = append(out, &cand{loop: s, l: g.l, tab: p, phi: g.phi, phiName: g.phiName})
+			}
+		}
+		if !strings.HasPrefix(elemOf(x.f.Types[p]), "int") {
 			continue
 		}
 		add := func(l presburger.Lin, mod, res int64) {
@@ -1035,7 +1050,7 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, elems []elemGoal, r
 			}
 		}
 		for _, g := range elems {
-			if root(g.t) == root(p) {
+			if root(g.t) == root(p) && g.phi == nil {
 				add(g.l, 0, 0)
 			}
 		}

@@ -64,23 +64,7 @@ var PlantProofInTheProgram bool
 
 // proveWhole proves a definition's body's claims with its own.
 func (p *Program) proveWhole(name string) bool {
-	// THE PROOF LEAVES NOTHING IN THE PROGRAM. It stages the body, and staging says which places are static state and makes the functions a host keeps. Both are the program's, a place known by its number, and `main`'s
-	// first `var` has the number of the definition's: the page of the book's §23.6 printed a cell nothing reads. So the proof has registers of its own, and what gives the host a function to keep is proven where
-	// it is called
-	static, host, slots, cbs, keep := p.staticAt, p.hostAt, p.slots, p.cbs, p.keep
-	if !PlantProofInTheProgram {
-		p.staticAt, p.hostAt, p.keep = map[int]slot{}, map[int]string{}, nil
-	}
-	f, err := func() (*ir.Func, error) {
-		defer func() { // a claim refused within passes through (atUnknowns)
-			p.owing = false
-			if !PlantProofInTheProgram {
-				p.staticAt, p.hostAt, p.slots, p.cbs, p.keep = static, host, slots, cbs, keep
-			}
-		}()
-		p.owing = true
-		return p.atUnknowns(name)
-	}()
+	f, err := p.stagedAtUnknowns(name)
 	if err == nil {
 		err = ir.ProveDefinition(p.Target, f)
 	}
@@ -91,6 +75,25 @@ func (p *Program) proveWhole(name string) bool {
 		}
 	}
 	return err == nil
+}
+
+// stagedAtUnknowns stages a definition's body for its proof.
+func (p *Program) stagedAtUnknowns(name string) (*ir.Func, error) {
+	// THE PROOF LEAVES NOTHING IN THE PROGRAM. It stages the body, and staging says which places are static state and makes the functions a host keeps. Both are the program's, a place known by its number, and `main`'s
+	// first `var` has the number of the definition's: the page of the book's §23.6 printed a cell nothing reads. So the proof has registers of its own, and what gives the host a function to keep is proven where
+	// it is called
+	static, host, slots, cbs, keep := p.staticAt, p.hostAt, p.slots, p.cbs, p.keep
+	if !PlantProofInTheProgram {
+		p.staticAt, p.hostAt, p.keep = map[int]slot{}, map[int]string{}, nil
+	}
+	defer func() { // a claim refused within passes through (atUnknowns)
+		p.owing = false
+		if !PlantProofInTheProgram {
+			p.staticAt, p.hostAt, p.slots, p.cbs, p.keep = static, host, slots, cbs, keep
+		}
+	}()
+	p.owing = true
+	return p.atUnknowns(name)
 }
 
 // asWritten writes a definition with its header.
@@ -319,6 +322,17 @@ func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
 		}
 	case App:
 		g, ok := t.F.(Glob)
+		// A CLAIM WITH A NAME IS WHAT IT SAYS: of `q ∈ Heap(S, c)`, which says ok(q, c), the parts are ok's. By its name it was one part with a call in it, of no element. PlantNamedClaimWhole.
+		if ok && !core.IsFormulaHead(g.Name) && core.HasFormula(e.p.Defs[g.Name]) && e.prog.logicKind(g.Name) == "" && len(e.prog.familyAt(g.Name)) == 0 && !PlantNamedClaimWhole {
+			if c, is := e.global(g.Name).(clo); is && len(c.lam.Params) == len(t.Args) {
+				e.atElement(c.lam.Body, &env{e.evalsBy(t.Args, en, (*ev).argOrSet), c.env}, claim)
+				return
+			}
+		}
+		if phi, is := separated(t); ok && is && !PlantNamedClaimWhole {
+			e.atElement(phi.Body, &env{[]Val{e.eval(t.Args[1], en)}, en}, claim)
+			return
+		}
 		l, isFn := ofOne(t)
 		if !ok || g.Name != core.ForallName || !isFn {
 			break
@@ -354,8 +368,18 @@ func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
 				return
 			}
 		}
-		e.inProof([]ir.V{u}, func() {
-			v := dyn{u}
+		us, v := []ir.V{u}, Val(dyn{u})
+		if !isRangeExp(t.Args[0]) { // a range is of integers, and its ends are the formula's to read
+			set := e.eval(t.Args[0], en)
+			if base, _, ok := e.conditioned(set); ok && e.prog.denotes(base) == "string" && !PlantElementAnInteger {
+				e.b.Declare(u, "string")
+			}
+			if rows := e.rowsIn(set); rows != "" {
+				us = nil
+				v = e.unknown(rows, &us)
+			}
+		}
+		e.inProof(us, func() {
 			p, args, why := e.formula(func() Val { return prop{e.member(v, e.eval(t.Args[0], en))} })
 			if p == nil {
 				panic(undecided{why})
@@ -372,6 +396,33 @@ func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
 		panic(undecided{why})
 	}
 	claim(p, args)
+}
+
+// PlantNamedClaimWhole proves a claim that a definition states, or a set's condition, as one part, as before (TestAnOrderIsOfTexts).
+var PlantNamedClaimWhole bool
+
+// PlantElementAnInteger takes the element a claim is proven at for an integer whatever its set, as before: `c ∈ order.Preorder(String)` given order.compare_strings was "u is Int, but String is required here" (TestAnOrderIsOfTexts).
+var PlantElementAnInteger bool
+
+// isRangeExp is whether a set is written lo..hi.
+func isRangeExp(x Exp) bool {
+	a, ok := x.(App)
+	if !ok {
+		return false
+	}
+	g, ok := a.F.(Glob)
+	return ok && g.Name == ".."
+}
+
+// separated is φ of x ∈ { y ∈ S : φ(y) }, a header's claim of a set by separation and no more: S is claimed by the header's own set (inLifted).
+func separated(t App) (Lam, bool) {
+	if g, ok := t.F.(Glob); !ok || g.Name != core.MemberName || len(t.Args) != 4 {
+		return Lam{}, false
+	}
+	set, ok1 := t.Args[0].(Lit)
+	base, ok2 := t.Args[2].(Lit)
+	phi, ok3 := t.Args[3].(Lam)
+	return phi, ok1 && ok2 && ok3 && set.T.Str == core.SepAtom(0) && !strings.Contains(base.T.Str, "#sep") && len(phi.Params) == 1
 }
 
 func ofOne(t App) (Lam, bool) {

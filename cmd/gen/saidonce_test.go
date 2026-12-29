@@ -115,7 +115,7 @@ func TestALawIsSaidOnce(t *testing.T) {
 		{"and false of it", way("Loose(Int)", "a * 2 + b"), "`next/algebra`.commuting(Int, m.op), which does not hold"},
 		{"a set of another module's, false", way("algebra.Commutative(Int)", "if a == 0 { b } else { a }"), "`next/algebra`.commuting(Int, m.op), which does not hold"},
 		{"a range where a number is taken", "fn half(x ∈ Int) (Int) { x / 2 }\nfn g(x ∈ 0..9) (Int) where half(0..9) == 4 { x }\nexport fn f(x ∈ 0..9) (Int) { g(x) }\n", "a pair, or a range, stands where a number does"},
-		{"a set in a computation", evens + "fn h(s) { 3 }\nfn k(s) { s }\nexport fn f() (Int) { h(k(Even)) }\n", "a set has no representation"},
+		{"a set in a computation", evens + "fn k(s) { s }\nexport fn f() (Int) { k(Even) + 1 }\n", "has no value at run time"},
 	} {
 		if no := c.asked(t); no != "" {
 			t.Error(no)

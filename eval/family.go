@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"math/big"
 	"slices"
 	"strings"
 
@@ -162,31 +163,92 @@ type madeAt struct {
 // free is the member at texts by which member n is proven, "" where n is proven at its own sets.
 func (p *Program) free(n string) string {
 	m, ok := p.madeAt[n]
-	if !ok || PlantEachSortProven || p.asksOfASet(m.of) && !PlantAskedOfTexts {
+	if !ok || PlantEachSortProven {
+		return ""
+	}
+	of, at := m.of, m.at
+	first, cond := core.OfCondition(m.of)
+	if cond {
+		if of, at = first, p.familyAt(first); PlantConditionProvenApart || len(at) != len(m.set) {
+			return ""
+		}
+	}
+	if p.asksOfASet(of) && !PlantAskedOfTexts {
 		return ""
 	}
 	e := p.ev(&core.Sig{Result: "any", Unstated: true})
 	set, other := append([]string(nil), m.set...), false
 	for i, s := range set {
-		if s == "string" {
+		if s == "string" && !cond {
 			continue
 		}
 		w := e.wholeOf(s)
-		if !plainRow(w) || !endless(s) && p.saysHowMany(m.of, m.at[i]) && !PlantFiniteSetFree {
+		if !plainRow(w) || (cond || !endless(s)) && p.saysHowMany(of, at[i]) && !PlantFiniteSetFree {
 			return ""
 		}
-		for _, t := range m.set {
-			if t != s && e.wholeOf(t) == w && !PlantFreeProofOfRanges {
+		for j, t := range m.set {
+			if (t != s || cond && i != j) && e.wholeOf(t) == w && !PlantFreeProofOfRanges {
 				return ""
 			}
+		}
+		if s == "string" && !p.movesAlone(e, of, at, set, i) {
+			return ""
 		}
 		set[i], other = "string", true
 	}
 	if !other {
 		return ""
 	}
-	return e.makeMember(m.of, m.at, set)
+	return e.makeMember(of, at, set)
 }
+
+// AND OF A SET WITH A CONDITION, {x ∈ B : φ(x)}, which is a set as another is: the second definition (ADR 0319) is the first one of such a set, and is proven by the first at texts, for every φ. What is asked
+// of a finite set is asked of it, since φ may leave few. Where B is texts itself, that proof is at the set's own sort, and a body that makes a text of its own, `t[0] ++ "a"`, passes it: so there the body is
+// staged at integers as well, and one that means something at both only hands on what it is given (movesAlone).
+//
+// The heap over the places 0..n of a table was proven with φ in every step: its order is one among the numbers that have φ, and each instance of the order's laws asked φ of three elements. It took 36 s, or did not end.
+
+// movesAlone is whether f's body has a meaning at integers too, in place of the texts of its set i.
+func (p *Program) movesAlone(e *ev, f string, at []int, set []string, i int) bool {
+	if PlantTextsOwnUnasked {
+		return true
+	}
+	other := append([]string(nil), set...)
+	other[i] = "int"
+	m := e.makeMember(f, at, other)
+	is, asked := p.staged[m]
+	if !asked {
+		is = p.stages(m)
+		if p.staged == nil {
+			p.staged = map[string]bool{}
+		}
+		p.staged[m] = is
+	}
+	return is
+}
+
+// stages is whether a definition's body has a meaning at its sets, whatever becomes of its claims.
+func (p *Program) stages(name string) (is bool) {
+	defer func() {
+		if x := recover(); x != nil {
+			if _, ok := x.(refusal); !ok {
+				panic(x)
+			}
+			is = false
+		}
+	}()
+	defer p.arrows(name)()
+	defer p.led.apart()()
+	defer p.proves(name)()
+	_, err := p.stagedAtUnknowns(name)
+	return err == nil
+}
+
+// PlantConditionProvenApart proves a second definition by itself, its condition in every step, as before (TestASecondDefinitionIsProvenByTheFirst).
+var PlantConditionProvenApart bool
+
+// PlantTextsOwnUnasked takes a body proven at texts for one that makes none of its own (TestASecondDefinitionIsProvenByTheFirst).
+var PlantTextsOwnUnasked bool
 
 // endless is whether a set has elements without end: it goes one to one with the texts then, both ways, and whatever is so of the one is so of the other.
 func endless(s string) bool {
@@ -209,16 +271,144 @@ func (p *Program) saysHowMany(f string, i int) bool {
 		return true
 	}
 	s := sig.Params[i].Name
+	given := map[string]bool{} // the functions of s's elements that answer a number
 	for _, q := range sig.Params {
-		ty := q.Type
-		for strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ") {
-			ty = ty[strings.IndexByte(ty, ' ')+1:]
-		}
-		if ty != s && slices.Contains(strings.FieldsFunc(ty, func(r rune) bool { return strings.ContainsRune(" (),;:{}", r) }), s) {
+		switch {
+		case q.Arrow != nil && !PlantFiniteLawUnread:
+			doms, res, _ := core.ArrowParts(q.Arrow)
+			ty := core.TypeTerm(res)
+			if slices.Contains(emit.TypeNames(ty), s) || slices.ContainsFunc(doms, func(d *core.Term) bool { return !holdsParts(core.TypeTerm(d), s) }) {
+				return true
+			}
+			given[q.Name] = ty == "int" || strings.HasPrefix(ty, "int ")
+		case !holdsParts(q.Type, s):
 			return true
 		}
 	}
-	return counts(sig.Written, s, -1) || counts(sig.Stated(), s, 1) || counts(d.Body(), d.Params[i], 1)
+	for _, c := range conjunctsOf(sig.Written) {
+		if counts(c, s, -1) && !ofRepeated(c, s, given) {
+			return true
+		}
+	}
+	return counts(sig.Stated(), s, 1) || counts(d.Body(), d.Params[i], 1)
+}
+
+// PlantFiniteLawUnread takes a function that is given for one whose laws may say how many elements there are, as before (TestASecondDefinitionIsProvenByTheFirst).
+var PlantFiniteLawUnread bool
+
+// holdsParts is whether a set is made of the elements of s and of nothing else that turns on s: s, a table, a pair or a record of what is.
+func holdsParts(ty, s string) bool {
+	for strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ") || strings.HasPrefix(ty, "cell ") { // a cell is one that is lent
+		ty = ty[strings.IndexByte(ty, ' ')+1:]
+	}
+	if ty == s {
+		return true
+	}
+	ps := core.ProdTypes(ty)
+	if core.IsRecord(ty) {
+		_, ps = core.RecordFields(ty)
+	}
+	if len(ps) > 0 {
+		return !slices.ContainsFunc(ps, func(q string) bool { return !holdsParts(q, s) })
+	}
+	return !slices.Contains(strings.FieldsFunc(ty, func(r rune) bool { return strings.ContainsRune(" (),;:{}", r) }), s)
+}
+
+// conjunctsOf is t's conjuncts, φ && ψ being `if φ { ψ } else { false }`.
+func conjunctsOf(t *core.Term) []*core.Term {
+	if t == nil {
+		return nil
+	}
+	if t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Name == "if" && t.Kids[3].Kind == core.KBool && !t.Kids[3].IsTrue() {
+		return append(conjunctsOf(t.Kids[1]), conjunctsOf(t.Kids[2])...)
+	}
+	return []*core.Term{t}
+}
+
+// A LAW THAT HOLDS OF A REPEATED ELEMENT SAYS NOTHING OF HOW MANY THERE ARE. Let c be a function of a finite set's elements with a law, ∀ u, v ∈ S : c(u, v) == -c(v, u). The texts are more than S has, and a proof at texts
+// takes the law of all of them. Let each text that stands for no element of S be another copy of one that is, e: what c answers of it is what it answers of e, and the law holds of it because it holds of e, where the law
+// says nothing by `==` of two elements. So there is such a c at texts, the one of S is a part of it, and what is proven of it is so of the part.
+//
+// Where S has no element there is none to be repeated, and a law false of every function would hold there: `∀ u ∈ S : c(u, u) != c(u, u)`, from which anything follows at texts. So it must hold of the function that is 0
+// everywhere, which is one at texts; the law of a preorder does.
+
+// ofRepeated is whether c is such a law: ∀ over s, of numbers the given functions answer alone, and so of the function 0.
+func ofRepeated(c *core.Term, s string, given map[string]bool) bool {
+	for c.Kind == core.KApp && len(c.Kids) == 3 && c.Kids[0].Name == core.ForallName && c.Kids[1].Kind == core.KName && c.Kids[1].Name == s && c.Kids[2].Kind == core.KFn {
+		c = c.Kids[2].Body()
+	}
+	v, ok := atZero(c, given)
+	return ok && v.Sign() != 0
+}
+
+// atZero is what a formula of closed numbers is where each given function answers 0, a truth value 1 or 0; false where it says anything else. An element alone is none of it, so `u == v` is not.
+func atZero(t *core.Term, given map[string]bool) (*big.Int, bool) {
+	truth := func(b bool) (*big.Int, bool) {
+		if b {
+			return big.NewInt(1), true
+		}
+		return new(big.Int), true
+	}
+	switch t.Kind {
+	case core.KInt:
+		return big.NewInt(t.Int), true
+	case core.KBool:
+		return truth(t.IsTrue())
+	case core.KApp:
+		if t.Kids[0].Kind != core.KName {
+			return nil, false
+		}
+		if given[t.Kids[0].Name] {
+			for _, k := range t.Kids[1:] {
+				if k.Kind != core.KName {
+					return nil, false
+				}
+			}
+			return new(big.Int), true
+		}
+		var vs []*big.Int
+		for _, k := range t.Kids[1:] {
+			v, ok := atZero(k, given)
+			if !ok {
+				return nil, false
+			}
+			vs = append(vs, v)
+		}
+		switch op := t.Kids[0].Name; {
+		case op == "if" && len(vs) == 3:
+			if vs[0].Sign() != 0 {
+				return vs[1], true
+			}
+			return vs[2], true
+		case op == "not" && len(vs) == 1:
+			return truth(vs[0].Sign() == 0)
+		case op == "-" && len(vs) == 1:
+			return new(big.Int).Neg(vs[0]), true
+		case len(vs) != 2:
+			return nil, false
+		case op == "#implies":
+			return truth(vs[0].Sign() == 0 || vs[1].Sign() != 0)
+		case op == "+":
+			return new(big.Int).Add(vs[0], vs[1]), true
+		case op == "-":
+			return new(big.Int).Sub(vs[0], vs[1]), true
+		case op == "*":
+			return new(big.Int).Mul(vs[0], vs[1]), true
+		case op == "=":
+			return truth(vs[0].Cmp(vs[1]) == 0)
+		case op == "!=":
+			return truth(vs[0].Cmp(vs[1]) != 0)
+		case op == "<":
+			return truth(vs[0].Cmp(vs[1]) < 0)
+		case op == "<=":
+			return truth(vs[0].Cmp(vs[1]) <= 0)
+		case op == ">":
+			return truth(vs[0].Cmp(vs[1]) > 0)
+		case op == ">=":
+			return truth(vs[0].Cmp(vs[1]) >= 0)
+		}
+	}
+	return nil, false
 }
 
 // counts is whether t says of the set s what a part of s may not have: an ∃ over s where t is owed (way 1), a ∀ where it is assumed (−1), either where it is both (0).

@@ -115,7 +115,7 @@ func (e *ev) secondOf(f string, at []int) (string, []int, bool) {
 	}
 	n := core.WithCondition(f)
 	if e.p.Defs[n] == nil || e.p.Sigs[n] == nil {
-		e.refuse("%s is given a set with a condition, and goes by the cases of its set, or says in its body that a value is in it: that is not built for such a set (ADR 0319)", core.ShowName(f))
+		e.refuse("%s is given a set with a condition, which is not built for it: it goes by the cases of its set, says in its body that a value is in it, or is a function of the logic that calls itself and asks of its whole set (ADR 0319)", core.ShowName(f))
 	}
 	to := e.prog.familyAt(n)
 	if len(to) != len(at) {
@@ -205,7 +205,7 @@ var PlantAskedOfNoSet bool
 //
 // Not where f is given a function over the set, which is a function of the elements with the condition and not of the base's; nor where a parameter is lent.
 func (e *ev) byConsequence(f string, at []int, sets []string, n string) string {
-	if PlantNoConsequence || e.prog.logicKind(f) != "" || e.overSets(f, at) {
+	if e.prog.logicKind(f) != "" || e.overSets(f, at) {
 		return n
 	}
 	w := core.ByConsequence(n)
@@ -219,19 +219,30 @@ func (e *ev) byConsequence(f string, at []int, sets []string, n string) string {
 		e.prog.consequence = map[string]bool{}
 	}
 	e.prog.consequence[w] = false
+	freely := e.prog.provenFreely(n) // then the first one is of any set, and what it does at the base is what it does there
 	def, sig := e.p.Defs[n], *e.p.Sigs[n]
-	lent := e.modes(n, e.global(n))
-	call := []*core.Term{core.Name(e.makeMember(f, at, sets))}
-	for i, q := range def.Params {
-		if lent != nil && lent(i) {
-			return n
+	if lent := e.modes(n, e.global(n)); lent != nil {
+		for i := range def.Params {
+			if lent(i) {
+				return n
+			}
 		}
+	}
+	call := []*core.Term{core.Name(e.makeMember(f, at, sets))}
+	for _, q := range def.Params {
 		if !strings.HasSuffix(q, core.ConditionOf("")) {
 			call = append(call, core.Name(q))
 		}
 	}
 	e.p.Defs[w], e.p.Sigs[w] = core.Fn(def.Params, core.App(call[0], call[1:]...)), &sig
-	if !e.prog.followsFrom(w) {
+	if freely {
+		if e.prog.claimed[w] = proven; e.prog.wholes == nil {
+			e.prog.wholes = map[string]bool{}
+		}
+		if e.prog.wholes[w] = true; e.prog.led != nil {
+			e.prog.led.stored[w] = true
+		}
+	} else if !e.prog.followsFrom(w) {
 		delete(e.p.Defs, w)
 		delete(e.p.Sigs, w)
 		return n
@@ -253,7 +264,7 @@ func (p *Program) followsFrom(w string) (is bool) {
 	defer p.arrows(w)()
 	defer p.led.apart()()
 	defer p.proves(w)()
-	if is = p.theorem(w, p.reads(w), func() bool { return p.proveWhole(w) }); is {
+	if is = PlantConsequenceUnasked || p.theorem(w, p.reads(w), func() bool { return p.proveWhole(w) }); is {
 		if p.wholes == nil {
 			p.wholes = map[string]bool{}
 		}
@@ -262,5 +273,5 @@ func (p *Program) followsFrom(w string) (is bool) {
 	return is
 }
 
-// PlantNoConsequence has every call at a set with a condition be of the second one (TestASetWithAConditionIsGivenToACall).
-var PlantNoConsequence bool
+// PlantConsequenceUnasked takes the one at the base for the second one without asking whether it says as much (TestASetWithAConditionIsGivenToACall).
+var PlantConsequenceUnasked bool

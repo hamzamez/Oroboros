@@ -609,6 +609,8 @@ func showApp(t *Term, min int) string {
 			base := ShowTerm(args[0])
 			if s := args[0]; s.Kind == KApp && len(s.Kids) == 3 && s.Kids[0].Kind == KName && s.Kids[0].Name == "int" {
 				base = ShowSet(TypeName(s))
+			} else if s.Kind == KApp && len(s.Kids) == 2 && s.Kids[0].Kind == KName && s.Kids[0].Name == SetOfName && s.Kids[1].Kind == KStr {
+				base = ShowSet(s.Kids[1].Str)
 			}
 			return "set { " + ShowName(args[1].Params[0]) + " ∈ " + base + " : " + ShowTerm(args[1].Body()) + " }"
 		case len(args) == 1 && strings.HasSuffix(n, ConditionOf("")): // what is in a set the definition is given

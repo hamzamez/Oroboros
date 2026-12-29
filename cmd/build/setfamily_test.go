@@ -78,7 +78,7 @@ export fn main() () { ignore(g(3)) }`
 		return
 	}
 	eval.PlantElementsAreIntegers = true
-	answersOn(t, texts, "!invariant", "go")
+	answersOn(t, texts, "!sort.by(String): in argument 1", "go")
 	eval.PlantElementsAreIntegers = false
 	eval.PlantEachSortProven = true
 	answersOn(t, rows, "!a term is a", "go")

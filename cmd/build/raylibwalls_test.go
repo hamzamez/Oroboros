@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -69,4 +70,46 @@ func TestASetIsDefinedOnce(t *testing.T) {
 		t.Errorf("PlantHostSetTwice: %s", got)
 	}
 	core.PlantHostSetTwice = false
+}
+
+// A DEFINITION GIVEN TO C TWICE HAS ONE ADDRESS (the raylib session's wall 44), as in C: "take this one out again" compares addresses. Another definition has another, and so has a λ at each place.
+func TestADefinitionGivenTwiceHasOneAddress(t *testing.T) {
+	planted.Beside(t)
+	const held = `provides TARGET held {
+    pub set Callback = fn(n ∈ -2^31..2^31-1) (r ∈ -2^31..2^31-1)
+    repr Callback c(n)
+    pub set Hook = record { callback ∈ Callback }
+    repr Hook c(callback)
+    pub fn Address(dst ∈ Array(0..255) inout, hook ∈ Hook, n ∈ 0..2^32-1) () where n <= 8 && len(dst) >= 8 ensure dst' ↦ _ {
+        host stmt call RtlMoveMemory(dst, &hook, n) stdcall lib "kernel32"
+    }
+}
+`
+	const src = `use held
+use win/print
+fn heard(n ∈ -2^31..2^31-1) (-2^31..2^31-1) { 0 }
+fn other(n ∈ -2^31..2^31-1) (-2^31..2^31-1) { 1 }
+fn address() (Array(0..255)) { var b := array { 0 : _ ∈ 0..7 }; held.Address(b, record { callback : heard }, SIZE); b }
+fn another() (Array(0..255)) { var b := array { 0 : _ ∈ 0..7 }; held.Address(b, record { callback : other }, SIZE); b }
+export fn main() {
+    print.print_int(if address() == address() { 1 } else { 2 })
+    print.print_int(if address() == another() { 1 } else { 2 })
+}
+`
+	on := func(target, size string) string {
+		return strings.Join(strings.Fields(ownedRun(t, target, strings.ReplaceAll(src, "SIZE", size), strings.ReplaceAll(held, "TARGET", target))), " ")
+	}
+	for target, size := range map[string]string{"windows": "8", "windows32": "4"} {
+		if got := on(target, size); got != "1 2" {
+			t.Errorf("%s: %s", target, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantKeptAtEachPlace = true
+	if got := on("windows", "8"); got != "2 2" {
+		t.Errorf("PlantKeptAtEachPlace: %s", got)
+	}
+	eval.PlantKeptAtEachPlace = false
 }

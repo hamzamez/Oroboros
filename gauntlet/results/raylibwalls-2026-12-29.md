@@ -1,6 +1,6 @@
-# Six walls of a C binding
+# Seven walls of a C binding
 
-2026-12-29. Branch `after`. The raylib session has declared all of raylib 6.2, and each wall it met has its smallest program (`C:/d/raylib/walls`, 39 to 45). Six are mended here; one is left.
+2026-12-29. Branch `after`. The raylib session has declared all of raylib 6.2, and each wall it met has its smallest program (`C:/d/raylib/walls`, 39 to 45). All seven are mended here.
 
 | wall | what was so | now |
 |---|---|---|
@@ -9,9 +9,9 @@
 | 41 | `where held.data ↦ _ ensure held'.data ↦ _` of a struct C changes in place was refused in words about records | the call takes the part that was there and gives the one it puts there |
 | 42 | a C function of any number of arguments was called as one of those it is given, and read a double as 0.0 | `call _snprintf(buffer, count, format, ..., x)`, C's own `...` at its place in the prototype |
 | 43 | a table of integers was given where C's floats are owed, and LLVM refused it | refused, by the kind of its elements |
+| 44 | a definition given to C at two places had two addresses, and C's "take this one out again" compares them | one function a definition and type, wherever it is given; a λ is one at each place |
 | 45 | a set declared twice in a target's module: the last was taken and nobody told | refused, as a function's or a program's own is |
 
-**44 is left**: a function that captures nothing has an address for each place it is given to C, and C's "take this one out again" compares addresses. It would have one wrapper a function, and not one a call.
 
 ## What `...` is
 
@@ -36,4 +36,4 @@ One C function has then several declarations, one for each list of arguments a p
 | the compiler | some 110 lines |
 | compile time, run time | nothing measurable |
 
-Owed: `LineDDA` in the declarations, and the variadic functions the survey leaves out (`wsprintfA`); one address for one function.
+Owed: `LineDDA` in the declarations, and the variadic functions the survey leaves out (`wsprintfA`).

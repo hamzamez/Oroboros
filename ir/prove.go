@@ -4819,7 +4819,7 @@ var PlantProofOfAnyKind bool
 func ProveDefinition(tg *emit.Target, f *Func) error {
 	// A PROOF AT TEXTS IS OF EVERY SET because a body that is of texts only hands them on (ADR 0313): `x + 1`, x read out of a table of texts, was refused of a program and never of a proof, which then stood for 0..5
 	if !PlantProofOfAnyKind {
-		if err := checkKinds(tg, f); err != nil {
+		if err := checkKinds(tg, f, true); err != nil {
 			return err
 		}
 	}

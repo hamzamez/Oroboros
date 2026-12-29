@@ -115,8 +115,10 @@ func TestAFlagBesideANumberKeepsItsSet(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	// what a proof asks of the kind of its answer finds the columns too (makeselement-2026-12-29), so that is off beside it
 	eval.PlantMixedRowsOneColumn = true
-	defer func() { eval.PlantMixedRowsOneColumn = false }()
+	eval.PlantProofsKindUnasked = true
+	defer func() { eval.PlantMixedRowsOneColumn, eval.PlantProofsKindUnasked = false, false }()
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": program("Bool", "k == 2", forms[0].src)}); err == nil {
 		t.Error("the fault is not seen")
 	}
@@ -169,5 +171,5 @@ func TestAFieldOfAMixedRowIsKnown(t *testing.T) {
 		{"a row put elsewhere", strings.Replace(put, "{ t[i] := x }", "{ t[0] := x }", 1), "does not establish its `ensure`"},
 		{"a field left", strings.Replace(put, "{ t[i] := x }", "{ t[i].a := x.a }", 1), "does not establish its `ensure`"},
 	})
-	logicPlanted(t, &eval.PlantMixedRowsOneColumn, "a table of rows of two kinds is one column of none", first, "the body does not establish")
+	logicPlantedTwo(t, &eval.PlantMixedRowsOneColumn, &eval.PlantProofsKindUnasked, "a table of rows of two kinds is one column of none", first, "the body does not establish")
 }

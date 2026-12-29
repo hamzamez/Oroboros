@@ -21,7 +21,7 @@ var PlantKindsLeftToTheVerifier bool
 // PlantLiteralLeftToTheVerifier leaves a literal of another kind than its value's to it, which a proof does not ask (TestABodyThatMakesAnElementIsProvenAtItsSet).
 var PlantLiteralLeftToTheVerifier bool
 
-func checkKinds(tg *emit.Target, f *Func) error {
+func checkKinds(tg *emit.Target, f *Func, proof bool) error {
 	if PlantKindsLeftToTheVerifier {
 		return nil
 	}
@@ -30,6 +30,11 @@ func checkKinds(tg *emit.Target, f *Func) error {
 	v.wrong = func(x V, want, where string) {
 		got := v.ty(x)
 		if g, w := valueKind(got), valueKind(want); err != nil || g == "" || w == "" || g == w || g == core.F64Name || w == core.F64Name {
+			return
+		}
+		// a proof's table of numbers past the word has entries of the sort that holds them, on windows a table of digits (sortOf), and in a program each is a number again before this is asked. A table of numbers that is added to is one at
+		// every set a definition is given, and refused where the program is compiled. PlantDigitsAreATable.
+		if proof && tg.BigRepr == "limbs" && got == "array int" && valueKind(want) == "integer" && !PlantDigitsAreATable {
 			return
 		}
 		said, more := core.ShowSet(want), ""
@@ -66,6 +71,9 @@ func checkKinds(tg *emit.Target, f *Func) error {
 	})
 	return err
 }
+
+// PlantDigitsAreATable refuses a proof that computes with an entry of a table of numbers past the word, on windows (TestAMessageHoldsATableOfNumbersPastTheWord).
+var PlantDigitsAreATable bool
 
 // setSaid is a set as a program writes it, the integers with no end stated Int.
 func setSaid(ty string) string {

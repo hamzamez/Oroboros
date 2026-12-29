@@ -299,17 +299,22 @@ func (e *ev) plainSet(v Val, name string) string {
 	return ""
 }
 
+// PlantKeptAtEachPlace makes a function of a definition at each place it is given to C (TestADefinitionGivenTwiceHasOneAddress).
+var PlantKeptAtEachPlace bool
+
 // kept is a function the host keeps, an address of ours (ADR 0133).
 func (e *ev) kept(f Val, q string) Val {
 	d, cs, ok := e.tg.CallbackDecl(q)
 	if !ok {
 		e.refuse("%s is a callback type no header declares", core.ShowSet(q))
 	}
-	which := ""
+	which, named := "", false
 	if g, isGlob := f.(glob); isGlob {
-		which = g.name
+		which, named = g.name, true
 		f = e.etaOf(g, len(d.Params))
-	} else if c, ok := f.(clo); ok {
+	} else if c, ok := f.(clo); ok && c.def != "" && c.env == nil {
+		which, named = c.def, true
+	} else if ok {
 		which = fmt.Sprintf("λ%d", c.lam.id)
 	}
 	if c, ok := f.(clo); ok && !PlantKeptOfAValue {
@@ -331,8 +336,13 @@ func (e *ev) kept(f Val, q string) Val {
 			panic(restart{})
 		}
 	}
-	e.prog.cbs++
-	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
+	// A DEFINITION IS ONE FUNCTION WHEREVER IT IS GIVEN, and has one address: C's "take this one out again" compares addresses, and each place had a function of its own (the raylib session's wall 44). It has no text that
+	// anything is bound in, so its name and its type are all of it. PlantKeptAtEachPlace.
+	name := fmt.Sprintf("%s~%s~cb", which, q)
+	if !named || len(ids) > 0 || PlantKeptAtEachPlace {
+		e.prog.cbs++
+		name = fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
+	}
 	if e.prog.keep == nil {
 		e.refuse("a function the host keeps is built for a program, and this is a part of one")
 	}

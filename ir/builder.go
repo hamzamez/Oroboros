@@ -297,7 +297,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	f.remember() // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
 	f.carries = !PlantVerdictsHeadsUnasked && (!checked || PlantHeadsUnderChecked)
 	f.unstated = sig == nil || sig.Unstated
-	if err := checkKinds(tg, f); err != nil {
+	if err := checkKinds(tg, f, false); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
 	if err := EndImplicit(tg, f); err != nil {

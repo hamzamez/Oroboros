@@ -52,6 +52,7 @@ lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n)
 - A loop's invariant may say how much of a spec is done, and its exit that all of it is: the program's function and its meaning are two texts, one run.
 - **Refused, each saying why**: a spec run, a lemma as a value or an entry point, a spec with a premise, a spec of another sort than ℤ (not built), one said to lie in a
   smaller set (a lemma's to prove).
-- **Not built**: a spec of truth values, so *sorted* and *is a permutation of* are formulas with ∀ for now; mutual recursion; a spec's equation where it is applied under a
+- **Built since** (2026-12-29, [truthspec](../../gauntlet/results/truthspec-2026-12-29.md)): a spec of truth values, its equation that of its characteristic function.
+- **Not built**: a spec of texts or of a given set's elements; mutual recursion; a spec's equation where it is applied under a
   quantifier to its variable.
 - **Surface**: no new notation; what ADR 0062 wrote is accepted.

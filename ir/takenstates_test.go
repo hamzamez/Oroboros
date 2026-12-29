@@ -211,7 +211,7 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 	if !planted.Due(t) { // the other side of the comparison is the walk that forgets nothing
 		return
 	}
-	for range 1200 {
+	for i := 0; i < 1200 || endless == 0 && i < 12000; i++ { // a draw in five has no loop that tells
 		g := &takenText{n: 2, rnd: rnd, left: 14}
 		g.b.WriteString(takenGives)
 		g.stmts(nil, 3)
@@ -421,5 +421,58 @@ func TestWhatIsHeldOverChoicesIsWalkedOnce(t *testing.T) {
 	PlantOneWalk = false
 	if b < 5*a {
 		t.Errorf("each loop one that may come to no end, 5 choices are walked in %d states and 8 in %d", a, b)
+	}
+}
+
+// WHAT CHOOSES A READING IS FORGOTTEN FIRST (raylib's wall 47): a round of a loop computes k numbers, each kept between two ends, and what was given is read where the last of them says so. What is given up after the loop is given up whatever they were.
+func TestWhatChoosesAReadingIsForgotten(t *testing.T) {
+	planted.Beside(t)
+	tg := llvmTarget(t)
+	states := func(k int, taken bool) (int, error) {
+		var b strings.Builder
+		b.WriteString(takenGives)
+		b.WriteString("(val (%3 (int 1 1)) (const 1))\n(val (%4 (int 1 2)) (loop (init %3) (region (params (%5 (int 1 2)))\n")
+		n, each := 6, []int{}
+		for range k {
+			fmt.Fprintf(&b, "(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))\n", n, n+1, n+2, n, n+1)
+			fmt.Fprintf(&b, "(val (%%%d (int 1 2)) (if %%%d (region (val (%%%d (int 2 2)) (const 2))(yield %%%d)) (region (yield %%3))))\n", n+3, n+2, n+4, n+4)
+			each, n = append(each, n+3), n+5
+		}
+		last := each[0]
+		for _, x := range each[1:] {
+			fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(val (%%%d (int 1 2)) (if %%%d (region (yield %%%d)) (region (yield %%%d))))\n", n, x, n+1, n, last, x)
+			last, n = n+1, n+2
+		}
+		fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(val (%%%d (int 1 2)) (if %%%d (region (val (%%%d windows/windef.HWND) (call \"#raw:windows/winuser:WindowFromDC\" %%2))(yield %%3)) (region (yield %%%d))))\n", n, last, n+1, n, n+2, last)
+		n += 3
+		fmt.Fprintf(&b, "(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))\n", n, n+1, n+2, n, n+1)
+		fmt.Fprintf(&b, "(branch %%%d (region (break %%%d)) (region (continue %%%d))))))\n", n+2, last, last)
+		if taken {
+			fmt.Fprintf(&b, `(val (%%%d (int -2147483648 2147483647)) (call "#raw:windows/winuser:ReleaseDC" %%1 %%2))`, n+3)
+		}
+		b.WriteString("(yield %0))))\n")
+		return checkTaken(tg, readTaken(t, b.String()))
+	}
+	of := func(k int) int {
+		n, err := states(k, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if a, b := of(4), of(16); b > 5*a {
+		t.Errorf("4 numbers are walked in %d states, 16 in %d", a, b)
+	}
+	if _, err := states(4, false); err == nil || !strings.Contains(err.Error(), "is not given up on every path") {
+		t.Errorf("one never given up is refused, and got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantReadingDecides = true
+	a, b := of(4), of(8)
+	PlantReadingDecides = false
+	if b < 8*a {
+		t.Errorf("what chose the reading remembered, 4 numbers are walked in %d states and 8 in %d: the test sees nothing", a, b)
 	}
 }

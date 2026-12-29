@@ -867,6 +867,9 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 				if slices.ContainsFunc(s.Res, func(v V) bool { return out[t.rep(v)] }) {
 					decides(s.Args...)
 				}
+				if here && t.coarse && !PlantReadingDecides {
+					here = !t.onlyReads(s, near)
+				}
 			}
 			about = about || here
 		}
@@ -890,6 +893,30 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 	}
 	return out
 }
+
+// onlyReads is whether a statement reads what was given and leaves it as it was: whether it runs or not, who gives it up is the same, and only what is read after it was given up is another verdict. So the walk that knows less forgets
+// what chose it, and another name it makes of it is about it where that name leaves the arm (the region's ends): letters drawn where five numbers of the game said so, each kept between two ends, were 565,405 states of a font that is given up after the loop (the raylib session's wall 47).
+func (t *takenCtx) onlyReads(s *Stmt, near map[V]bool) bool {
+	if s.Op == ORequire || s.Op == OCellRef {
+		return true
+	}
+	if len(s.Sub) > 0 || s.Op != OCall {
+		return false
+	}
+	p, ok := t.tg.Prims.Get(s.Name)
+	if !ok || len(p.TakesUnder) > 0 {
+		return false
+	}
+	for i, a := range s.Args {
+		if near[a] && p.Takes[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantReadingDecides has it remember what chose a reading, as before (TestWhatChoosesAReadingIsForgotten).
+var PlantReadingDecides bool
 
 // PlantOneWalk walks once, keeping what every loop's end rests on, as before (TestALoopsChoicesAreForgottenFirst).
 var PlantOneWalk bool

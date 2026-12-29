@@ -35,7 +35,7 @@ csv.of(Spent, rows)                                                             
 | bought | tables of decimals and of quotients, on four targets; a sheet's rows as records |
 | refusals changed | a table of numbers accepted; roundings of what was stored; two correct programs of items 3 and 4 |
 | rules made less general | none |
-| emitted text of what stood before | **owed**: compared at the batch's merge |
+| emitted text of what stood before | every program of the corpus on Go, the browser and windows the same but those that use the heap (another library function) and `text/expenses` on windows, where a function that puts a text it is given in many places of a table now counts each of them ([lentagain](lentagain-2026-12-29.md)) |
 | compile time | a program without numbers of N pays a look at its values' types; `csv.records` as above, which is dear |
 | tests | `TestATableOfNumbers` (12 programs, 4 faults), `TestATableOfOneFieldRecords`, `TestASheetsRowsAreRecords`, a longer `TestASetOfTheLanguagesIsNoDefinitions` |
 

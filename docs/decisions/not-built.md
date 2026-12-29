@@ -663,3 +663,5 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - a target's `printer` is compiled again when any file beside it changes, and `abandon` in it shows Go's stack;
 - a `case` whose last arm goes round a loop (`again`) must have an arm for every constructor, those its value's set leaves out too: an obligation before a jump is not built.
 - the functions of any number of arguments that the survey of Win32 leaves out (`wsprintfA`), which a declaration can say now ([raylibwalls](../../gauntlet/results/raylibwalls-2026-12-29.md)).
+- **a refused proof of a sort takes four to five minutes** where the proof that holds takes 15 seconds: `sort.by`'s claims with one of the prover's rules taken away (`TestASortsProofIsLazy` and its two neighbours, cmd/gen, 18 seconds until the sort was of any set). A program that breaks such a proof waits as long for its refusal; where the time goes is not read yet;
+- **the book's findings 397 to 404** (docs/book/README.md, 2026-12-29), of functions by the cases of their set and of targets with a printer of their own.

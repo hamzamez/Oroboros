@@ -136,7 +136,7 @@ func TestARoundingsObligationsAreDecided(t *testing.T) {
 		{"a rational declared on a grid",
 			"export fn f(a ∈ D(1, 0..10), b ∈ D(1, 1..10)) (D(1, 0..100)) { round(D(1, 0..100), a ÷ b) }",
 			"export fn f(a ∈ D(1, 0..10), b ∈ D(1, 1..10)) (D(1, 0..100)) { a ÷ b }",
-			"its value's denominator is data"},
+			"a number off that grid, or past its ends, is not in it; round it there"},
 		{"a number returned on no grid",
 			"export fn f(a ∈ D(1, 0..10)) (D(1, 0..20)) { a + 0.5 }",
 			"export fn f(a ∈ D(1, 0..10)) { a + 0.5 }",
@@ -148,15 +148,15 @@ func TestARoundingsObligationsAreDecided(t *testing.T) {
 		{"a value on another grid",
 			"export fn f(x ∈ D(1, 0..10)) (fixed(30, 0..10)) { x ÷ 3 }",
 			"export fn f(x ∈ D(1, 0..10)) (fixed(20, 0..10)) { x ÷ 3 }",
-			"is not in it"},
+			"a number off that grid, or past its ends, is not in it; round it there"},
 		{"a scale that grows around a loop",
 			"export fn f(x ∈ D(1, 0..10), n ∈ 0..10) (Int) { loop i = 0, y = x { i < n -> again(i + 1, round(D(1, 0..10), y * 0.5, 'down)); else -> round(Int, y) } }",
 			"export fn f(x ∈ D(1, 0..10), n ∈ 0..10) (D(1, 0..10)) { loop i = 0, y = x { i < n -> again(i + 1, y * 0.5); else -> y } }",
-			"its value's denominator is data"},
+			"a number off that grid, or past its ends, is not in it; round it there"},
 		{"a finer value declared in a coarser grid",
 			"export fn f(x ∈ D(1, 0..10)) (D(2, 0..10)) { x }",
 			"export fn f(x ∈ D(2, 0..10)) (D(1, 0..10)) { x }",
-			"a number off a grid is not in it"},
+			"a number off that grid, or past its ends, is not in it; round it there"},
 	}
 	for _, c := range cases {
 		for _, which := range []string{"ok", "bad"} {

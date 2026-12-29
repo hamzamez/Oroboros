@@ -4552,6 +4552,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
 			// what is known where it does not follow, said after it (known.go)
 			knownSaid := func(msg, k, where string) error {
+				if ofAGrid(c) {
+					k, where = "", "" // each number is said in the parts of a grid by now, and hundredths are not the program's
+				}
 				if k != "" && !PlantKnownUnsaid {
 					msg += "\n  known: " + k
 				}
@@ -4968,6 +4971,9 @@ func resultSaid(f *Func, s *Stmt) string {
 		}
 		return ""
 	}
+	if ofAGrid(c) {
+		return ": a number off that grid, or past its ends, is not in it; round it there (ADR 0188)"
+	}
 	if !strings.HasPrefix(f.Types[s.Args[0]], "int") {
 		return ""
 	}
@@ -5003,6 +5009,11 @@ func resultSaid(f *Func, s *Stmt) string {
 		return ""
 	}
 	return "; its result is " + termShow(r)
+}
+
+// ofAGrid is whether the claim is that a result is in a grid, D(k, lo..hi) or fixed(d, lo..hi): of ten hundredths it was told that they are in [0, 1000] (wholefill-2026-12-29).
+func ofAGrid(c *Claim) bool {
+	return strings.Contains(c.Say, " does not establish that its result is in D(") || strings.Contains(c.Say, " does not establish that its result is in fixed(")
 }
 
 // PlantResultIntervalUnsaid says no interval at a result's claim (TestAResultsIntervalIsSaid).

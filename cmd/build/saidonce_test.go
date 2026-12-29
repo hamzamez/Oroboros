@@ -39,7 +39,8 @@ func TestARefusedClaimIsSaidOnce(t *testing.T) {
 		return
 	}
 	eval.PlantRefusedOfWhoAsked = true
-	defer func() { eval.PlantRefusedOfWhoAsked = false }()
+	eval.PlantFalseClaimForgotten = true // or what was found false is false to whoever asks again, whosever it is kept as (eval/define.go)
+	defer func() { eval.PlantRefusedOfWhoAsked, eval.PlantFalseClaimForgotten = false, false }()
 	if _, again := said(); again <= once {
 		t.Errorf("a refusal kept as the asker's asked %d claims, and as its own %d: it went unnoticed", again, once)
 	} else {

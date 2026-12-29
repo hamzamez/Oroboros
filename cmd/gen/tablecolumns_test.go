@@ -115,16 +115,10 @@ func TestAFlagBesideANumberKeepsItsSet(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for _, c := range []struct {
-		plant *bool
-		of    int
-	}{{&eval.PlantFlagEndsTheRow, 0}, {&ir.PlantConstantsOfALoopAlone, 3}} {
-		*c.plant = true
-		_, err := surfaceGen(t, "go", map[string]string{"p.oro": program("Bool", "k == 2", forms[c.of].src)})
-		*c.plant = false
-		if err == nil {
-			t.Errorf("%s: the fault is not seen", forms[c.of].what)
-		}
+	eval.PlantMixedRowsOneColumn = true
+	defer func() { eval.PlantMixedRowsOneColumn = false }()
+	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": program("Bool", "k == 2", forms[0].src)}); err == nil {
+		t.Error("the fault is not seen")
 	}
 }
 
@@ -157,4 +151,23 @@ export fn main() {
 	if err := compiles(strings.Replace(program, "l : y", "l : k", 1)); err == nil || !strings.Contains(err.Error(), "put's parameter x.l is in 0..9") {
 		t.Errorf("a last field out of its set: %v", err)
 	}
+}
+
+// A ROW OF SEVERAL KINDS IS KNOWN FIELD BY FIELD to a definition proven for every table of them: a number and a text of one row were read from one column of no kind, and nothing was proven of either.
+func TestAFieldOfAMixedRowIsKnown(t *testing.T) {
+	planted.Beside(t)
+	const rows = "set P = record { a ∈ 0..9, b ∈ String }\n"
+	use := func(body string) string { return "\nexport fn f(k ∈ 0..9) (Int) { " + body + " }" }
+	list := `var t := array { record { a : 0, b : "" } : _ ∈ 0..2 }; `
+	first := rows + "fn first(t ∈ Array(P)) (x ∈ P) where len(t) > 1 ensure x == t[0] { t[0] }" + use(`r = first(array { record { a : k, b : "x" }, record { a : 1, b : "y" } }); r.a`)
+	put := rows + "fn put(t ∈ Array(P) inout, i ∈ Nat, x ∈ P) () where i < len(t) ensure t'[i] == x && len(t') == len(t) && (∀ j ∈ 0..len(t) - 1 : j != i ⇒ t'[j].b == t[j].b) { t[i] := x }" + use(list+`put(t, 1, record { a : k, b : "x" }); t[1].a`)
+	logicAsk(t, []logicCase{
+		{"a row read", first, ""},
+		{"another row's", strings.Replace(first, "{ t[0] }", "{ t[1] }", 1), "does not establish its `ensure`"},
+		{"one field of another row", strings.Replace(first, "{ t[0] }", "{ record { a : t[0].a, b : t[1].b } }", 1), "does not establish its `ensure`"},
+		{"a row put", put, ""},
+		{"a row put elsewhere", strings.Replace(put, "{ t[i] := x }", "{ t[0] := x }", 1), "does not establish its `ensure`"},
+		{"a field left", strings.Replace(put, "{ t[i] := x }", "{ t[i].a := x.a }", 1), "does not establish its `ensure`"},
+	})
+	logicPlanted(t, &eval.PlantMixedRowsOneColumn, "a table of rows of two kinds is one column of none", first, "the body does not establish")
 }

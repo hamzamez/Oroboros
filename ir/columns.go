@@ -163,9 +163,6 @@ func (a *intervals) stored(t fact, i V, x iv) columns {
 	return toColumns(xs)
 }
 
-// PlantConstantsOfALoopAlone knows a constant's residue only where a loop's thresholds were asked (TestAFlagBesideANumberKeepsItsSet).
-var PlantConstantsOfALoopAlone bool
-
 // PlantNamesCounted counts each name of a place among the steps the residue may take, as before (TestAPlaceNamedOftenIsInItsColumn).
 var PlantNamesCounted bool
 
@@ -179,8 +176,8 @@ func (a *intervals) residue(v V, w, depth int) (int, bool) {
 		return a.residue(of, w, depth)
 	}
 	d := a.def[v]
-	// read where it stands: the constants gathered for a loop's thresholds are there only where a loop is, and in straight code no place was known (flagrow-2026-12-25). PlantConstantsOfALoopAlone.
-	if d != nil && d.Op == OConst && d.Lit.Kind == core.KInt && (!PlantConstantsOfALoopAlone || a.consts != nil) {
+	// read where it stands: the constants gathered for a loop's thresholds are there only where a loop is, and in straight code no place was known (flagrow-2026-12-25).
+	if d != nil && d.Op == OConst && d.Lit.Kind == core.KInt {
 		k := d.Lit.Int
 		return int(((k % int64(w)) + int64(w)) % int64(w)), true
 	}

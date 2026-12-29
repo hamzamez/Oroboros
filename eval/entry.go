@@ -776,6 +776,9 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	if v, ok := e.unknownSum(ty, params); ok {
 		return v
 	}
+	if v, ok := e.rowsApart(ty, params); ok {
+		return v
+	}
 	v := e.b.Fresh()
 	*params = append(*params, v)
 	if u := e.tg.UnfoldType("", ty); e.prog.theory && !PlantTheoryHeaderIsHosts && (u == "array int" || u == "buffer int") {
@@ -791,6 +794,46 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	}
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
 	return e.known(v, ty)
+}
+
+// PlantMixedRowsOneColumn leaves an unknown table of rows that are not all numbers one column, as a host's is, before (TestAFieldOfAMixedRowIsKnown).
+var PlantMixedRowsOneColumn bool
+
+// rowsApart is a definition's unknown table of rows of several kinds: a table to each part, all of one length, since a function into a product is a function into each of its parts
+// (Array(A × B) ≅ Array(A) × Array(B) over one index set). One column of them all has no kind, so what was read from it was no number and no text, and nothing was proven of either.
+// A host's table is laid out as the host has it, and stays one.
+func (e *ev) rowsApart(ty string, params *[]ir.V) (Val, bool) {
+	u := e.tg.UnfoldType("", ty)
+	kind, el := "array ", core.ArrayElem(u)
+	if x, live := strings.CutPrefix(u, "buffer "); live {
+		kind, el = "buffer ", x
+	}
+	if !e.defining || PlantMixedRowsOneColumn || core.ProdTypes(el) == nil && !core.IsRecord(el) || flatTable(u, ty) != ty {
+		return nil, false
+	}
+	sh, ls := e.ofSet(el), leaves(el)
+	if len(ls) < 1 || len(atoms(sh)) != len(ls) {
+		return nil, false
+	}
+	for _, l := range ls {
+		_, _, isMap := core.MapTypes(l)
+		_, sum := e.prog.variant(l)
+		if isMap || sum || core.ArrayElem(l) != "" || core.OptionElem(l) != "" {
+			return nil, false
+		}
+	}
+	out := tab{shape: sh, live: kind == "buffer "}
+	for i, l := range ls {
+		c, ok := e.unknown(kind+l, params).(tab)
+		if !ok || len(c.cols) != 1 {
+			return nil, false
+		}
+		out.cols = append(out.cols, c.cols[0])
+		if i > 0 {
+			e.sameLen(tab{shape: dyn{-1}, cols: out.cols[:1]}, tab{shape: dyn{-1}, cols: out.cols[i:]})
+		}
+	}
+	return out, true
 }
 
 // unknownSum is an unknown of a declared variant's set: a tag over its constructors' and an unknown per slot.
@@ -1116,22 +1159,14 @@ func rowSets(unfolded string) []string {
 	if core.ProdTypes(el) == nil && !core.IsRecord(el) {
 		return nil
 	}
-	sets, number := leaves(el), false
+	sets := leaves(el)
 	for _, t := range sets {
-		_, _, ok := core.RangeEnds(t)
-		if ok = ok || t == "int"; !ok && (PlantFlagEndsTheRow || core.ArrayElem(t) != "" || strings.HasPrefix(t, "buffer ") || strings.HasPrefix(t, "map ")) {
-			return nil
+		if _, _, ok := core.RangeEnds(t); !ok && t != "int" {
+			return nil // rows of several kinds are a table to each part (rowsApart)
 		}
-		number = number || ok
-	}
-	if !number {
-		return nil
 	}
 	return sets
 }
-
-// PlantFlagEndsTheRow says nothing of a row that has a field of no integers, a Bool or a String, as before (TestAFlagBesideANumberKeepsItsSet).
-var PlantFlagEndsTheRow bool
 
 // PlantNoEntryFirst says a program's want of a main before deciding what it says (TestEqualityIsTheDiagonal).
 var PlantNoEntryFirst bool

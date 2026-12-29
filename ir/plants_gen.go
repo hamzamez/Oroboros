@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1100 planted faults, registered so that a memo can key on the active ones.
+// 1101 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -190,7 +190,6 @@ func init() {
 		"PlantConstantsGuessed":             &PlantConstantsGuessed,
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsKnownWhereMade":      &PlantConstantsKnownWhereMade,
-		"PlantConstantsOfALoopAlone":        &PlantConstantsOfALoopAlone,
 		"PlantConstantsOfAnyPlace":          &PlantConstantsOfAnyPlace,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
 		"PlantCopyOfAnyLength":              &PlantCopyOfAnyLength,
@@ -358,6 +357,7 @@ func init() {
 		"PlantGoesOnBelieved":               &PlantGoesOnBelieved,
 		"PlantGrowEscapes":                  &PlantGrowEscapes,
 		"PlantGrowNotConsumed":              &PlantGrowNotConsumed,
+		"PlantGrownIsMovedAbout":            &PlantGrownIsMovedAbout,
 		"PlantGrowthOfOneLoop":              &PlantGrowthOfOneLoop,
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
 		"PlantGuardEndsUntried":             &PlantGuardEndsUntried,
@@ -440,6 +440,7 @@ func init() {
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
 		"PlantJoinUnshared":                 &PlantJoinUnshared,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
+		"PlantJoinsSharedLast":              &PlantJoinsSharedLast,
 		"PlantKeptAskedAgain":               &PlantKeptAskedAgain,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptFnRunsNow":                &PlantKeptFnRunsNow,

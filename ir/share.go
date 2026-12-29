@@ -55,8 +55,24 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + copySent(tg, f) + shareSent(tg, f) + shareAnswers(tg, f)
+	n := sharePuts(tg, f) + shareReads(tg, f)
+	// A share where ways join may give a table all its words, and then what is read out of it and used after a store owes one, which no pass had asked: W11 refused the program. Each adds shares and takes none
+	// away, so they come to an end.
+	for {
+		k := shareJoins(tg, f)
+		if n += k; k == 0 || PlantJoinsSharedLast {
+			break
+		}
+		if k = shareReads(tg, f); k == 0 {
+			break
+		}
+		n += k
+	}
+	return n + copySent(tg, f) + shareSent(tg, f) + shareAnswers(tg, f)
 }
+
+// PlantJoinsSharedLast asks nothing more once the joins have their shares, as before (TestAReadIsSharedOnceItsTableOwns).
+var PlantJoinsSharedLast bool
 
 func sharePuts(tg *emit.Target, f *Func) int {
 	c := newRelCtx(tg, f)
@@ -103,7 +119,7 @@ func (c *relCtx) owedShares() []put {
 			}
 			came := c.cameFrom(st.a)
 			for _, e := range c.elemRead {
-				if find(c.rootOf(e.tab)) == cls && (came[e.res] || PlantMovedByItsClass && find(e.res) == find(st.a)) {
+				if find(c.rootOf(e.tab)) == cls && (came[e.res] || PlantMovedByItsClass && find(e.res) == find(st.a)) && !c.intoAnother(st, e.tab) {
 					theirs[cls] = true
 				}
 			}
@@ -132,6 +148,42 @@ func (c *relCtx) owedShares() []put {
 	}
 	return out
 }
+
+// intoAnother is whether st fills a fresh table and from is not that one: a list that grows, `t := array { if i < n { t[i] } else { "" } : … }`, copies its words out of one table into another, and moves none about in
+// either. The two go by one name afterwards, the loop's, and were taken for one, so that no text of such a list was given back.
+func (c *relCtx) intoAnother(st storedAt, from V) bool {
+	if PlantGrownIsMovedAbout {
+		return false
+	}
+	if c.fresh == nil {
+		c.fresh = map[*Region]freshAt{}
+		c.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == ONew && len(s.Res) == 1 && isString(elemOf(c.f.Types[s.Res[0]])) {
+					if l := fillLoop(c.f, s); l != nil {
+						inside := map[*Region]bool{}
+						(&Func{Body: l.Sub[0]}).Walk(func(b *Region) { inside[b] = true })
+						for b := range inside {
+							c.fresh[b] = freshAt{s.Res[0], inside}
+						}
+					}
+				}
+			}
+		})
+	}
+	in, ok := c.fresh[st.at.r]
+	root := c.rootOf(from)
+	return ok && root != in.b && !in.inside[c.def[root].r]
+}
+
+// freshAt is the table a loop fills, and that loop's regions.
+type freshAt struct {
+	b      V
+	inside map[*Region]bool
+}
+
+// PlantGrownIsMovedAbout takes a list that grows for a table whose words are moved about in it, as before (TestATableThatGrowsGivesItsWordsBack: they are lost).
+var PlantGrownIsMovedAbout bool
 
 // cameFrom are the values v may be: itself, and what the joins it is read out of were given.
 func (c *relCtx) cameFrom(v V) map[V]bool {

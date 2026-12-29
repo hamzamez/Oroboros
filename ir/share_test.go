@@ -430,3 +430,67 @@ func TestATextOrALiteralIsGivenBack(t *testing.T) {
 		t.Errorf("one given back as a text made here is accepted: %v", err)
 	}
 }
+
+// A TABLE THAT COMES TO OWN ITS WORDS BY A JOIN'S SHARE owes one for what is read out of it and used after a store: which ways join was asked last, and the program was refused.
+func TestAReadIsSharedOnceItsTableOwns(t *testing.T) {
+	const src = `    var t := array { "" : i ∈ 0..2 }
+    r = t[n mod 3]
+    t[1] := if n > 2 { t[0] } else { "b" ++ decimal(n) }
+    s = t[1]
+    t[n mod 3] := if n > 1 { t[2] } else { "c" ++ decimal(n) }
+    x = "d" ++ decimal(n)
+    len(utf8_encode(x)) + len(utf8_encode(r)) + len(utf8_encode(s))`
+	run := func() (ownedRuns, error) {
+		return ownedOf(t, program(t, shareHead+src+"\n}\n"), [][]cval{ints(0), ints(1), ints(2), ints(4)}, nil)
+	}
+	if o, err := run(); err != nil || o.runs != 4 || len(o.faults)+len(o.leaks) > 0 {
+		t.Errorf("%v: %d runs, %v %v", err, o.runs, o.faults, o.leaks)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantJoinsSharedLast = true
+	defer func() { PlantJoinsSharedLast = false }()
+	if _, err := run(); err == nil || !strings.Contains(err.Error(), "is used after its place may have been written") {
+		t.Errorf("a read asked for before its table owned anything: %v", err)
+	}
+}
+
+// A LIST OF TEXTS THAT GROWS copies its words into another table, and moves none about in one: each is given back with the list, whatever fills the room behind them.
+func TestATableThatGrowsGivesItsWordsBack(t *testing.T) {
+	grown := func(fill, end string) string {
+		return `    var t := array { "" : _ ∈ 0..0 }
+    var m := 0
+    loop i = 0 invariant 0 <= m && m <= len(t) && len(t) <= 100 {
+        i >= n -> ()
+        else -> {
+            y = "a" ++ decimal(i)
+            if m >= len(t) && m < 20 { t := array { if j < m { t[j] } else { ` + fill + ` } : j ∈ 0..2 * m } } else { () }
+            if m < len(t) { t[m] := y; m := m + 1 } else { () }
+            again(i + 1)
+        }
+    }
+` + end
+	}
+	cases := map[string]string{
+		"filled with the empty text": grown(`""`, "    len(t)"),
+		"filled with what is put":    grown("y", "    len(t)"),
+		"and a table of it":          grown(`""`, "    u = alloc(array { t[j] : j ∈ 0..m - 1 })\n    x = \"d\" ++ decimal(n)\n    len(u) + len(utf8_encode(x))"),
+	}
+	run := func(src string) (ownedRuns, error) {
+		return ownedOf(t, program(t, shareHead+src+"\n}\n"), [][]cval{ints(0), ints(1), ints(5)}, nil)
+	}
+	for what, src := range cases {
+		if o, err := run(src); err != nil || o.runs != 3 || len(o.faults)+len(o.leaks) > 0 {
+			t.Errorf("%s: %v: %d runs, %v %v", what, err, o.runs, o.faults, o.leaks)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantGrownIsMovedAbout = true
+	defer func() { PlantGrownIsMovedAbout = false }()
+	if o, err := run(cases["filled with the empty text"]); err != nil || len(o.leaks) == 0 {
+		t.Errorf("a list that grows taken for one that is sorted: nothing is lost (%v)", err)
+	}
+}

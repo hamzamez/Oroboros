@@ -117,3 +117,33 @@ export fn main() { r = doubled(array { time.now() mod 2 + 2 * k : k ∈ 0..99 })
 	}
 	refusedWith(t, "a claim that is false", strings.Replace(client, "assert x == 7", "assert x == 8", 1), nil, "assert")
 }
+
+// AND WHAT IS PROVEN OF IT IS PROVEN OF ANY SET'S: `push`, `pop` and `table`, given a set or left to find it, of texts, of records and of numbers.
+func TestAListIsOfAnySet(t *testing.T) {
+	t.Parallel()
+	const src = `use io
+use int
+use next/list
+use time
+set P = record { a ∈ 0..9, b ∈ String }
+fn back(n ∈ 0..9, x ∈ String) (r ∈ Bool) ensure r == true { var t := array { "" : _ ∈ 0..0 }; var s := 0; list.push(t, s, x); list.push(t, s, int.decimal(n)); y = list.pop(t, s); z = list.pop(t, s); z == x }
+export fn main() () {
+  k = if time.unix() < 0 { 4 } else { 3 }
+  var t := array { "" : _ ∈ 0..1 }
+  var n := 0
+  loop i = 0 invariant n <= len(t) && len(t) <= 2^30 + 16 && 0 <= n {
+    i >= 40 -> (); else -> { list.push(t, n, int.decimal(i * k)); again(i + 1) } }
+  io.print_line(list.pop(t, n))
+  io.print_line(int.decimal(len(list.table(t, n))))
+  var r := array { record { a : 0, b : "" } : _ ∈ 0..0 }
+  var m := 0
+  list.push(P, r, m, record { a : k, b : "x" })
+  list.push(P, r, m, record { a : k + 1, b : "y" })
+  p = list.pop(P, r, m)
+  io.print_line(p.b ++ int.decimal(p.a) ++ (if back(k, "q") { " same" } else { "" }))
+}
+`
+	answersOn(t, src, "117 39 y4 same", "go", "windows", "browser")
+	answersOn(t, strings.Replace(src, "z == x", "y == x", 1), "!does not establish its `ensure`", "go")
+	answersOn(t, strings.Replace(src, "list.push(P, r, m, record { a : k, b", "list.push(P, r, m, record { a : k + 9, b", 1), "!`next/list`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
+}

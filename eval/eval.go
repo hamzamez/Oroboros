@@ -43,6 +43,7 @@ type during struct {
 	copy        int       // the one being, 0 the function's own
 	byPromise   bool      // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
 	theorem     bool      // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
+	defining    bool      // a definition is staged at its unknowns, which are no host's
 	unkMod      string    // the module a target definition at its unknowns names its sets in
 }
 

@@ -842,6 +842,9 @@ func (e *ev) quantifiedAt(name string, as []Val) *ir.Prop {
 		}
 		return &ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{dom, e.propOf(e.apply(as[1], []Val{e.elementAt(t, k)}))}}
 	}
+	if p := e.overFew(name, as); p != nil {
+		return p
+	}
 	e.logic.n++
 	x := fmt.Sprintf("x%d", e.logic.n)
 	v := term{&ir.Expr{K: ir.EVar, X: x}}
@@ -853,6 +856,67 @@ func (e *ev) quantifiedAt(name string, as []Val) *ir.Prop {
 	}
 	return &ir.Prop{K: k, X: x, Subs: []*ir.Prop{dom, body}}
 }
+
+// overFew is the quantifier over a set of few elements that no line says anything of, nil over another. A QUANTIFIER'S VARIABLE IS ANY NUMBER BUT FOR WHAT ITS SET SAYS OF IT, and a set that says nothing may be read so only
+// where it has elements without end, as the texts do. Of Bool nothing was said, and `∃ x ∈ Bool : ∃ y ∈ Bool : ∃ w ∈ Bool : x != y && y != w && x != w` was proven (wrong-answers, 2026-12-29). Bool is its two
+// cases; rows of nothing else have no line here, and the claim is not decided.
+func (e *ev) overFew(name string, as []Val) *ir.Prop {
+	if PlantBoolAnyNumber {
+		return nil
+	}
+	var conds []Val
+	base := as[0]
+	for s, ok := base.(suchThat); ok; s, ok = base.(suchThat) {
+		conds, base = append(conds, s.phi), s.base
+	}
+	var ty string
+	switch s := base.(type) {
+	case set:
+		ty = s.ty
+	case lit:
+		if s.t.Kind == core.KStr {
+			ty = s.t.Str
+		}
+	}
+	if ty = e.prog.denotes(ty); !ofTruths(ty) {
+		return nil
+	}
+	if ty != "bool" {
+		panic(undecided{"a quantifier over " + core.ShowSet(ty) + ", which has few elements"})
+	}
+	var ps []*ir.Prop
+	for _, b := range []bool{true, false} {
+		v := lit{core.Bool(b)}
+		p := e.propOf(e.apply(as[1], []Val{v}))
+		for _, c := range conds {
+			if in := e.propOf(e.apply(c, []Val{v})); name == core.ForallName {
+				p = ir.Implies(in, p)
+			} else {
+				p = ir.All(in, p)
+			}
+		}
+		ps = append(ps, p)
+	}
+	if name == core.ForallName {
+		return ir.All(ps...)
+	}
+	return ir.Any(ps...)
+}
+
+// ofTruths is whether a set is Bool, or rows of nothing else.
+func ofTruths(ty string) bool {
+	ps := core.ProdTypes(ty)
+	if ps == nil {
+		_, ps = core.RecordFields(ty)
+	}
+	if ps == nil {
+		return ty == "bool"
+	}
+	return !slices.ContainsFunc(ps, func(p string) bool { return !ofTruths(p) })
+}
+
+// PlantBoolAnyNumber reads a variable over Bool as any number, as before (TestAQuantifierOverBoolIsItsTwoCases).
+var PlantBoolAnyNumber bool
 
 // member is v ∈ S as a formula.
 func (e *ev) member(v Val, s Val) *ir.Prop {

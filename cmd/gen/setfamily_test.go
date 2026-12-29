@@ -216,3 +216,43 @@ export fn f(k ∈ 0..9) (Int) { var b := array { k, 2, 3 }; keep(b, 1, 3); keep(
 		t.Errorf("a lent table read as its element: %v; want it refused at a call", err)
 	}
 }
+
+// A QUANTIFIER OVER Bool IS ITS TWO CASES (eval/logic.go, overFew): nothing was said of its variable, which was then any number, and three truth values all different were proven to be (wrong-answers, 2026-12-29).
+func TestAQuantifierOverBoolIsItsTwoCases(t *testing.T) {
+	planted.Beside(t)
+	of := func(claim string) string {
+		return "set Odd = set { x ∈ Bool : x }\nset Two = record { a ∈ Bool }\nexport fn f(n ∈ Nat) (Int) { assert " + claim + "; 0 }"
+	}
+	const three = "∃ x ∈ Bool : ∃ y ∈ Bool : ∃ w ∈ Bool : x != y && y != w && x != w"
+	taken := "fn g(n ∈ Nat) (r ∈ Nat) where %s ensure r == 3 { n }\nexport fn f(n ∈ Nat) (Int) { g(n) }"
+	logicAsk(t, []logicCase{
+		{"three, all different", of(three), "is false"},
+		{"of three, two alike", of("∀ x ∈ Bool : ∀ y ∈ Bool : ∀ w ∈ Bool : x == y || y == w || x == w"), ""},
+		{"each has another", of("∀ x ∈ Bool : ∃ y ∈ Bool : x != y"), ""},
+		{"one or its denial", of("∀ x ∈ Bool : x || !x"), ""},
+		{"each is so", of("∀ x ∈ Bool : x"), "is false"},
+		{"each that is so", of("∀ x ∈ Odd : x"), ""},
+		{"two that are so", of("∃ x ∈ Odd : ∃ y ∈ Odd : x != y"), "is false"},
+		{"what is so of two is no contradiction", strings.Replace(taken, "%s", "∀ x ∈ Bool : ∀ y ∈ Bool : ∀ w ∈ Bool : x == y || y == w || x == w", 1), "does not establish its `ensure`"},
+	})
+	logicPlanted(t, &eval.PlantBoolAnyNumber, "any number", of(three), "")
+}
+
+// A PROOF AT TEXTS IS OF NO NUMBER OF THEM (eval/family.go, saysHowMany): that some three elements are all different is so of texts and not of a row of one truth value.
+func TestAProofAtTextsIsOfNoNumber(t *testing.T) {
+	planted.Beside(t)
+	const three = `set Two = record { a ∈ Bool }
+fn f(S, z ∈ S, n ∈ Nat) (r ∈ Nat) ensure ∃ x ∈ S : ∃ y ∈ S : ∃ w ∈ S : x != y && y != w && x != w { n }
+export fn g(n ∈ 0..9) (Int) { f(Two, record { a : true }, n) }`
+	const sorts = `use sort
+set Two = record { a ∈ Bool }
+fn at(x ∈ Two) (0..1) { if x.a { 1 } else { 0 } }
+export fn g(p ∈ Bool, q ∈ Bool) (Bool) { r = sort.by(array { record { a : p }, record { a : q } }, fn(x, y) { at(x) - at(y) }); r[0].a }`
+	const few = "a quantifier over record { a ∈ Bool }, which has few elements"
+	logicAsk(t, []logicCase{
+		{"three of two", three, few},
+		{"three of the texts", strings.NewReplacer("a ∈ Bool", "a ∈ String", "a : true", `a : "x"`).Replace(three), ""},
+		{"a sort of two", sorts, ""},
+	})
+	logicPlanted(t, &eval.PlantFiniteSetFree, "a finite set proven at texts", three, "")
+}

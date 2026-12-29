@@ -58,6 +58,11 @@ export fn main() () {
     r = sort.by(t, fn(x, y) { x.born - y.born })
     loop i = 0 { i >= len(r) -> (); else -> { io.print_line(r[i].name); again(i + 1) } }
 }`
+		ranges = `use sort
+use io
+set Row = record { a ∈ 0..9, s ∈ String }
+fn below(t ∈ Array(Row)) (Int) where len(t) > 0 { r = sort.by(Row, t, fn(x, y) { x.a - y.a }); q = r[0].a; assert q <= 9; q }
+export fn main() () { io.print_int(below(array { record { a : 7, s : "x" }, record { a : 3, s : "y" } })) }`
 		into = `fn f(S, T, x ∈ T) (S) { x }
 set P = record { a ∈ 0..9, b ∈ Int }
 set Q = record { a ∈ 0..99, b ∈ Int }
@@ -68,6 +73,7 @@ export fn main() () { ignore(g(3)) }`
 	answersOn(t, rows, "Kurt Alan Ada Emmy", "go", "browser", "windows")
 	answersOn(t, strings.Replace(rows, "x.born - y.born", "x.born + y.born", 1), "!is false at a call", "go")
 	answersOn(t, into, "!f(record", "go")
+	answersOn(t, ranges, "3", "go")
 	if !planted.Due(t) {
 		return
 	}

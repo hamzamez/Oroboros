@@ -2,6 +2,7 @@ package eval
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -133,7 +134,8 @@ type madeAt struct {
 // an equality. Texts are a sort of which the prover knows no more than that: an infinite one, into which any other goes one to one, and a claim that holds of any texts holds of what they stand for. So a member at a
 // sort of rows, of which the logic has no one term, is proven by the member at texts. Its own body is staged at its own sort all the same, and one that adds two of them is refused there.
 //
-// Of a whole sort only: `Array(0..9)` in a header promises more, and a double is not equal as a text is.
+// AND OF A SET THAT IS LESS THAN ITS SORT, `record { a ∈ 0..9, b ∈ Int }`: what the body answers of S it was given of S, having no way to make one. But where a definition is given two sets of one sort, both are
+// texts there, and one that answers T's element for S's is proven at texts and false at them, so it is asked at its own. A double is not equal as a text is.
 
 // free is the member at texts by which member n is proven, "" where n is proven at its own sets.
 func (p *Program) free(n string) string {
@@ -147,8 +149,14 @@ func (p *Program) free(n string) string {
 		if core.ProdTypes(s) == nil && !core.IsRecord(s) {
 			continue
 		}
-		if !PlantFreeProofOfRanges && (e.wholeOf(s) != s || !plainRow(s)) {
+		w := e.wholeOf(s)
+		if !plainRow(w) || !endless(s) && p.saysHowMany(m.of, m.at[i]) && !PlantFiniteSetFree {
 			return ""
+		}
+		for _, t := range m.set {
+			if t != s && e.wholeOf(t) == w && !PlantFreeProofOfRanges {
+				return ""
+			}
 		}
 		set[i], rows = "string", true
 	}
@@ -157,6 +165,79 @@ func (p *Program) free(n string) string {
 	}
 	return e.makeMember(m.of, m.at, set)
 }
+
+// endless is whether a set has elements without end: it goes one to one with the texts then, both ways, and whatever is so of the one is so of the other.
+func endless(s string) bool {
+	ps := core.ProdTypes(s)
+	if ps == nil {
+		_, ps = core.RecordFields(s)
+	}
+	if ps == nil {
+		return s == "string" || s == "int" || strings.HasPrefix(s, "int -inf ") || strings.HasPrefix(s, "int ") && strings.HasSuffix(s, " +inf")
+	}
+	return slices.ContainsFunc(ps, endless)
+}
+
+// saysHowMany is whether family f's proof may rest on how many elements its set parameter i has. A FINITE SET IS A PART OF THE TEXTS and no more: what is so of every text is so of it, and "some three are all different" is so
+// of texts and not of `record { a ∈ Bool }`, nor is "of any three two are equal" ever so of texts, from which anything then follows. A body's run at a finite set is its run at the texts its elements stand for, so the claims
+// that must carry over are those of its header, its `where` from the set to the texts and its `ensure` back, and the steps its caller is told of: every ∀ over the set where it is owed, and no other.
+func (p *Program) saysHowMany(f string, i int) bool {
+	sig, d := p.Sigs[f], p.Defs[f]
+	if sig == nil || i >= len(sig.Params) || d == nil || d.Kind != core.KFn || i >= len(d.Params) {
+		return true
+	}
+	s := sig.Params[i].Name
+	for _, q := range sig.Params {
+		ty := q.Type
+		for strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ") {
+			ty = ty[strings.IndexByte(ty, ' ')+1:]
+		}
+		if ty != s && slices.Contains(strings.FieldsFunc(ty, func(r rune) bool { return strings.ContainsRune(" (),;:{}", r) }), s) {
+			return true
+		}
+	}
+	return counts(sig.Written, s, -1) || counts(sig.Stated(), s, 1) || counts(d.Body(), d.Params[i], 1)
+}
+
+// counts is whether t says of the set s what a part of s may not have: an ∃ over s where t is owed (way 1), a ∀ where it is assumed (−1), either where it is both (0).
+func counts(t *core.Term, s string, way int) bool {
+	if t == nil {
+		return false
+	}
+	of := func(way int, ts ...*core.Term) bool {
+		return slices.ContainsFunc(ts, func(k *core.Term) bool { return counts(k, s, way) })
+	}
+	if t.Kind != core.KApp || len(t.Kids) == 0 || t.Kids[0].Kind != core.KName {
+		return of(way, t.Kids...)
+	}
+	is := func(k *core.Term, b bool) bool { return k.Kind == core.KBool && k.IsTrue() == b }
+	switch ks := t.Kids[1:]; {
+	case t.Kids[0].Name == core.ForallName || t.Kids[0].Name == core.ExistsName:
+		want := 1
+		if t.Kids[0].Name == core.ExistsName {
+			want = -1
+		}
+		return len(ks) > 0 && core.Occurs(ks[0], s) && way != want || of(way, ks...)
+	case t.Kids[0].Name == "#implies" && len(ks) == 2:
+		return of(-way, ks[0]) || of(way, ks[1])
+	case t.Kids[0].Name == "not" && len(ks) == 1:
+		return of(-way, ks[0])
+	case t.Kids[0].Name == "if" && len(ks) == 3:
+		c := 0
+		if is(ks[2], false) || is(ks[1], true) { // φ && ψ, φ || ψ
+			c = way
+		} else if is(ks[2], true) || is(ks[1], false) { // φ ⇒ ψ, !φ && ψ
+			c = -way
+		}
+		return of(c, ks[0]) || of(way, ks[1:]...)
+	case t.Kids[0].Name == "=" || t.Kids[0].Name == "!=":
+		return of(0, ks...)
+	}
+	return of(way, t.Kids[1:]...)
+}
+
+// PlantFiniteSetFree proves a member at a finite set by the one at texts whatever its header says of how many there are (TestAProofAtTextsIsOfNoNumber).
+var PlantFiniteSetFree bool
 
 // plainRow is whether a row's parts are integers, texts and truth values.
 func plainRow(ty string) bool {
@@ -199,7 +280,7 @@ func (p *Program) provenFreely(n string) (is bool) {
 // PlantEachSortProven proves a member at a sort of rows at that sort, as before, where the logic has no term of a row (TestASortIsOfAnySet).
 var PlantEachSortProven bool
 
-// PlantFreeProofOfRanges proves a member at rows of ranges by the one at texts, which are in no range (the same test).
+// PlantFreeProofOfRanges proves a member at two sets of one sort by the one at texts, where the two are one (the same test).
 var PlantFreeProofOfRanges bool
 
 // asSet is the set a value is, by its text.

@@ -88,7 +88,8 @@ check's own tests every program. Go is keyed on its bytes. A run records, in
 skipped step keeps its entry), and only if the tree is the same when it ends. A plain run reuses each
 step that passed under its current key, and each chapter that held; the emission step runs whenever
 `ir` or `assemble` does, which read its outcomes. So a prose commit checks in seconds and a chapter's
-edit in that chapter's time. **The memo's oracle is a run from scratch**, reusing nothing: `-full`, or
+edit in that chapter's time. **The memo's oracle is a run from scratch**, reusing nothing: `-short`, which decides a merge and leaves to the
+night the tests that the change does not reach (`when.txt`; every one runs where the branch has accepted an emission already), `-full`, or
 any plain run when the last run from scratch ended over a day ago (a run from scratch is recorded as
 one only when every step ran and passed). An incremental run's compiler step samples the property
 tests: a quarter of their cases, drawn from the key of the code they read (`planted.Seed`, `ORO_DRAW`), so that a verdict is of the code, and in a run that continues a failed one from the key they had there, so that the case that failed is asked again (`cmd/check/draw.go`), logged (`ORO_PROPERTY=sample`, `ORO_SEED`

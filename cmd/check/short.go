@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -104,19 +106,15 @@ func shortSays(seen map[testKey]seenTest, runs func(testKey) bool) string {
 	return said + ", AND MISSED " + strings.Join(missed, ", ")
 }
 
-// sayShort prints it, where the tests ran and the table is there.
-func (c *checker) sayShort() {
+// shortRule is which tests a short check runs of this change; ok is false where that is not known, and every test is to run.
+func (c *checker) shortRule() (runs func(testKey) bool, ok bool, err error) {
 	whens, err := readWhen(filepath.Join(c.root, "gauntlet", "check", "when.txt"))
-	if len(c.testsSeen) == 0 || os.IsNotExist(err) {
-		return
-	}
 	if err != nil {
-		fmt.Println("── short:", err)
-		return
+		return nil, false, err
 	}
 	changed, ok := c.sinceMain()
-	if !ok {
-		return
+	if !ok || baseMoved(changed) {
+		return nil, false, nil
 	}
 	var emitted []string
 	for _, ch := range c.changes {
@@ -125,5 +123,66 @@ func (c *checker) sayShort() {
 		}
 	}
 	edited := editedIn(c.root, changed)
-	fmt.Println("── short: " + shortSays(c.testsSeen, func(k testKey) bool { return shortRuns(k, whens, changed, emitted, edited) }))
+	return func(k testKey) bool { return shortRuns(k, whens, changed, emitted, edited) }, true, nil
+}
+
+// baseMoved says the branch has accepted an emission of its own already: what changed is then not what differs from the baseline, and no test can be left out by it.
+func baseMoved(changed []string) bool {
+	return !PlantShortTrustsAMovedBase && slices.Contains(changed, "gauntlet/check/ACCEPTED.md")
+}
+
+// PlantShortTrustsAMovedBase leaves tests out by a baseline that is the branch's own (TestAShortCheckLeavesTheRestToTheNight).
+var PlantShortTrustsAMovedBase bool
+
+// sayShort prints what a short check would have done, where the tests ran and the table is there.
+func (c *checker) sayShort() {
+	if len(c.testsSeen) == 0 {
+		return
+	}
+	runs, ok, err := c.shortRule()
+	if err != nil && !os.IsNotExist(err) {
+		fmt.Println("── short:", err)
+	}
+	if ok {
+		fmt.Println("── short: " + shortSays(c.testsSeen, runs))
+	}
+}
+
+// THE SHORT CHECK DECIDES A MERGE (hamza, 2026-12-29: "Yes to the short check"), three batches after it was first said beside the full one, where it missed no failure (short-2026-12-28). It is a run from scratch of every step; of
+// the compiler's tests those the change does not reach are left to the night, whose run has them all. What code the compiler gives now is asked first, for which tests are reached is read from it.
+//
+// leaveToNight takes them from listed, and says which packages are then run by their lists.
+func (c *checker) leaveToNight(listed map[string][]string, times map[testKey]float64) (byList map[string]bool, err error) {
+	runs, ok, err := c.shortRule()
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		fmt.Println("── short: what the change reaches is not known, so every test runs")
+		return map[string]bool{}, nil
+	}
+	left, of := 0, 0.0
+	c.leftOf = without(listed, runs, func(k testKey) { left, of = left+1, of+times[k] })
+	c.leftToNight = fmt.Sprintf("%d tests, %.0f minutes of their own time, are not reached by the change and are left to `-night`", left, of/60)
+	return maps.Clone(c.leftOf), nil
+}
+
+// without takes from listed the tests that are not run, each told, and answers the packages that had one.
+func without(listed map[string][]string, runs func(testKey) bool, tell func(testKey)) map[string]bool {
+	had := map[string]bool{}
+	for p, ts := range listed {
+		var keep []string
+		for _, t := range ts {
+			if k := (testKey{p, t}); runs(k) {
+				keep = append(keep, t)
+			} else {
+				had[p] = true
+				tell(k)
+			}
+		}
+		if listed[p] = keep; len(keep) == 0 {
+			delete(listed, p)
+		}
+	}
+	return had
 }

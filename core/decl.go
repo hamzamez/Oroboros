@@ -184,7 +184,11 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 			params.Kids = append(params.Kids, pset(p.Set))
 			continue
 		}
-		params.Kids = append(params.Kids, &Term{Kind: KApp, Kids: []*Term{Name(p.Name), pset(p.Set)}})
+		set := pset(p.Set)
+		if p.IsSet {
+			set = Name(GivenSet)
+		}
+		params.Kids = append(params.Kids, &Term{Kind: KApp, Kids: []*Term{Name(p.Name), set}})
 	}
 	// AN UNSTATED RESULT IS NO CLAIM, not the claim `Any`: `(Any)` states one
 	// result of any set, and a header that states none leaves the arity to

@@ -482,6 +482,19 @@ func (v *verifier) entryWord(x, t V, where string) {
 	}
 }
 
+// hostsOwn is whether x is what a function of the host answered, held as its declaration says and not as its set does: Go's BitLen is a natural with no end said, and an int (wholefill-2026-12-29).
+func (v *verifier) hostsOwn(x V) bool {
+	s := v.def[v.root(x)]
+	if s == nil || s.Op != OCall || IsProgramFunc(v.tg, s.Name) || PlantAnswerHeldByItsSet {
+		return false
+	}
+	p, ok := v.tg.Prims.Get(s.Name)
+	return ok && p.Result != core.BigType
+}
+
+// PlantAnswerHeldByItsSet has such an answer be past every word (TestALoopOfLargeNumbersEnds).
+var PlantAnswerHeldByItsSet bool
+
 // PlantEntryWordUnchecked asks nothing of it, as before.
 var PlantEntryWordUnchecked bool
 
@@ -1186,7 +1199,7 @@ func (v *verifier) stmt(s *Stmt) {
 	case s.Op.IsArith() || s.Op.IsCmp():
 		for _, a := range s.Args {
 			// what is held as the host's integer of any size is no operand of the word's operation: `v0 == 0` of a *big.Int is no Go, and of a BigInt is false whatever it is (wideparam-2026-12-29)
-			if v.p.Stage == StageP && v.tg.HasBig() && v.tg.ValueType(v.f.Types[a]) == core.BigType && !PlantWordsOpOnAnInteger {
+			if v.p.Stage == StageP && v.tg.HasBig() && v.tg.ValueType(v.f.Types[a]) == core.BigType && !v.hostsOwn(a) && !PlantWordsOpOnAnInteger {
 				v.add("W5: %%%d is %s, an integer past every word, and flows into %s, the word's", a, v.ty(a), where)
 				continue
 			}

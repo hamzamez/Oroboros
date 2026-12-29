@@ -183,7 +183,8 @@ generated from the form.
   **A definition may be given a set**, `fn push(S, t ∈ Array(S) inout, …)`, and its header names it: it is a
   family, a member made and proven for each set it is called with (`core/family.go`, `eval/family.go`,
   [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md)). A set a call leaves out is the whole sort of what is given.
-  Not built: `S ⊆ B` asked in a definition ([bodies-research](../bodies-research.md)).
+  It may ask `S ⊆ T` in a condition ([ADR 0314](../decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md)), and be by the
+  cases of its set, `case S { … }` (`core/setcase.go`, `eval/setcase.go`, [ADR 0317](../decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md)).
 - **Records** ([data.md §4](data.md), [ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)):
   `record { l ∈ S, … }` is a set, structural (two with the same labels and sets are one, in any
   order), and `record { l : e, … }` a value, total on its labels. `r.l` projects, `r with { l.m : e }`

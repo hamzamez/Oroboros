@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 477 planted faults, registered so that a memo can key on the active ones.
+// 480 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -98,6 +98,7 @@ func init() {
 		"PlantClaimsTableRun":           &PlantClaimsTableRun,
 		"PlantClosedAnswerUnowed":       &PlantClosedAnswerUnowed,
 		"PlantClosedExact":              &PlantClosedExact,
+		"PlantColumnOfNoSort":           &PlantColumnOfNoSort,
 		"PlantCompositeNameKept":        &PlantCompositeNameKept,
 		"PlantComputedEndUnread":        &PlantComputedEndUnread,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
@@ -159,6 +160,7 @@ func init() {
 		"PlantFillIsALoop":              &PlantFillIsALoop,
 		"PlantFillUnstated":             &PlantFillUnstated,
 		"PlantFiniteSetFree":            &PlantFiniteSetFree,
+		"PlantFirstArmTaken":            &PlantFirstArmTaken,
 		"PlantFirstCallOnly":            &PlantFirstCallOnly,
 		"PlantFirstRefusalAlone":        &PlantFirstRefusalAlone,
 		"PlantFoldImpure":               &PlantFoldImpure,
@@ -322,6 +324,7 @@ func init() {
 		"PlantPartsByCount":             &PlantPartsByCount,
 		"PlantPartsLengthUnsaid":        &PlantPartsLengthUnsaid,
 		"PlantPartsNotTaken":            &PlantPartsNotTaken,
+		"PlantPartsReversed":            &PlantPartsReversed,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPatternShapeUnsaid":       &PlantPatternShapeUnsaid,
 		"PlantPayloadEverywhere":        &PlantPayloadEverywhere,

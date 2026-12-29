@@ -1,6 +1,6 @@
 # Going over a value's parts, by its set
 
-2026-12-29. For hamza, to decide a surface. Nothing here is built but what §1 says is. Asked for by printing: "the language should have a way to turn any type to a string, and then printing will become just a library."
+2026-12-29. **Decided: surface A** (hamza, the same day), and built: [ADR 0317](decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md), [setcase](../gauntlet/results/setcase-2026-12-29.md). §7, a module's own text, is not. Asked for by printing: "the language should have a way to turn any type to a string, and then printing will become just a library."
 
 ## 1. What there is today
 

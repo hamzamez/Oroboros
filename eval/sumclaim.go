@@ -34,15 +34,8 @@ type ctor struct {
 
 // variant is the variant a set is, ok false for any other set.
 func (pr *Program) variant(ty string) (variant, bool) {
-	head, args, applied := core.Applied(ty)
-	if !applied {
-		head = ty
-	}
-	s := pr.Sums[head]
-	if head == "option" && applied {
-		s = core.OptionSum()
-	}
-	if s == nil || len(s.Params) != len(args) {
+	s, args := pr.sumOf(ty)
+	if s == nil {
 		return variant{}, false
 	}
 	v := variant{slots: s.SlotTypes(args)}

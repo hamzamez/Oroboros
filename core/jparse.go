@@ -65,13 +65,15 @@ type parser struct {
 
 	own map[string]bool // the sets this scope defines, a file or a block of it
 
-	sets    map[string]string // a set's J name → its name in the abstract syntax (Result → result)
-	folded  map[Expr]*big.Int
-	indexed map[Expr]bool // applications written as indexing, t[i]
-	ensures bool          // reading an `ensure`, where `x ↦ _` is a claim
-	taking  bool          // reading a host declaration's `where`, where `x ↦ _` says the call takes x's
-	at      int
-	x86     bool // reading x86's model, whose templates number their holes
+	sets     map[string]string // a set's J name → its name in the abstract syntax (Result → result)
+	folded   map[Expr]*big.Int
+	indexed  map[Expr]bool   // applications written as indexing, t[i]
+	ensures  bool            // reading an `ensure`, where `x ↦ _` is a claim
+	overSets map[string]bool // the names that are sets in the definition being read: its header's and an arm's (setcase.go)
+	labels   map[string]part // the labels an arm of a case on a set names, by which its body goes over the parts
+	taking   bool            // reading a host declaration's `where`, where `x ↦ _` says the call takes x's
+	at       int
+	x86      bool // reading x86's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
 	// pair whose first component is a pair, TLA+'s product, where the chain
 	// `A × B × C` is a triple (ADR 0065).
@@ -1285,6 +1287,20 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	}
 	var body Tail
 	var err error
+	if !anon {
+		over := p.overSets
+		defer func() { p.overSets = over }()
+		p.overSets = map[string]bool{}
+		for i, q := range claim.Params {
+			if q.Set == nil && p.byItsCases(q.Name) {
+				claim.Params[i].IsSet, claimed = true, true
+				p.overSets[q.Name] = true
+			}
+			if q.Set == nil && (isSetOf(claim, q.Name) || claim.Result != nil && exprNames(claim.Result, q.Name)) {
+				p.overSets[q.Name] = true
+			}
+		}
+	}
 	if !anon && !p.proof && !moded && isTheorem(claim) {
 		// A THEOREM AND ITS PROOF (ADR 0268 item 1): every parameter's set said, nothing answered and something concluded, over a block of steps. Where the block is
 		// more than steps it is a definition's as any other.
@@ -2933,6 +2949,13 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 	case op == "∈" || op == "∉":
 		// MEMBERSHIP'S RIGHT IS A SET (ADR 0061, member.go): read as one, its
 		// definitions unfolded, so D can write its characteristic function
+		if v, ok := r.(*Var); ok && p.overSets[v.Name] { // of a set the definition is given, known where its member is made (setcase.go)
+			in := Expr(&Apply{Fn: &Var{Name: InGivenName}, Args: []Expr{setAsValue(p.set(r)), l}})
+			if op == "∉" {
+				in = &Not{X: in}
+			}
+			return in
+		}
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{l, p.toSet(r, "")}}
 	case op == "⊆": // two sets (ADR 0314)
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{p.toSet(l, ""), p.toSet(r, "")}}
@@ -3246,7 +3269,11 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			// `t[i].l` (ADR 0128): a name's `r.l` is read whole, and Load
 			// decides it by the binder (resolve).
 			p.next()
-			e = recordProjection(e, Unspell(p.next().text))
+			if l := Unspell(p.next().text); p.aLabel(l) {
+				e = &Apply{Fn: &Var{Name: GetPartName}, Args: []Expr{&Var{Name: l}, e}}
+			} else {
+				e = recordProjection(e, l)
+			}
 		case p.is("with") && p.peekN(1).text == "{":
 			// OVERRIDE, `r with { p : e, … }` (ADR 0128, data.md §4.3).
 			p.next()
@@ -3490,6 +3517,9 @@ func (p *parser) qualified(first string) (Expr, error) {
 			return nil, p.errorf("%s after `.`", m)
 		}
 	}
+	if i := strings.LastIndexByte(name, '.'); i > 0 && !tag && p.aLabel(name[i+1:]) {
+		return &Apply{Fn: &Var{Name: GetPartName}, Args: []Expr{&Var{Name: name[i+1:]}, &Var{Name: name[:i]}}}, nil
+	}
 	return &Var{Name: name, Tag: tag}, nil
 }
 
@@ -3521,6 +3551,9 @@ func (p *parser) arrayUnlined() (Expr, error) {
 	}
 	if p.accept(":") {
 		k := p.next().text
+		if p.aLabel(Unspell(k)) && p.is("}") { // of each field (setcase.go)
+			return p.overParts(EachPartName, Unspell(k), first), p.expect("}")
+		}
 		if err := p.expect("∈"); err != nil {
 			return nil, err
 		}
@@ -3708,6 +3741,14 @@ func (p *parser) caseAnyUnlined() (Tail, error) {
 	scrut, err := p.expr()
 	if err != nil {
 		return nil, err
+	}
+	if v, ok := scrut.(*Var); ok && p.overSets[v.Name] && p.is("{") {
+		return p.setCase(v.Name)
+	}
+	if len(p.labels) > 0 && p.is("{") {
+		if x, ok, err := p.tagCase(scrut); ok || err != nil {
+			return x, err
+		}
 	}
 	return p.arms(scrut)
 }
@@ -4412,7 +4453,10 @@ func mentions(e Expr, x string) bool {
 }
 
 // namesOf gives each variable's name in e.
-func namesOf(e Expr, each func(string)) {
+func namesOf(e Expr, each func(string)) { namesOutside(e, "", each) }
+
+// namesOutside gives each variable's name in e but in the λs whose first parameter is l.
+func namesOutside(e Expr, l string, each func(string)) {
 	var walk func(v reflect.Value)
 	walk = func(v reflect.Value) {
 		if !v.IsValid() {
@@ -4425,6 +4469,9 @@ func namesOf(e Expr, each func(string)) {
 			}
 			if w, ok := v.Interface().(*Var); ok {
 				each(w.Name)
+				return
+			}
+			if w, ok := v.Interface().(*Lam); ok && l != "" && len(w.Params) > 0 && w.Params[0] == l {
 				return
 			}
 			walk(v.Elem())

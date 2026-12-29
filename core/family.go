@@ -67,7 +67,7 @@ func FamilyAt(sig *Sig, named func(string) []string) (at []int) {
 			formula(sig.Where)
 			formula(sig.Ensures)
 		}
-		if is[p.Name] {
+		if is[p.Name] || p.IsSet {
 			at = append(at, i)
 		}
 	}
@@ -174,8 +174,9 @@ func AtSets(f string, sets []string) string {
 
 // AddMember makes the member of family f named n, a definition of the program's as any other, with its own claims: each has a number of its own, or one asked of a member would stand for another's
 // (claimno.go; TestAMembersClaimIsItsOwn).
-func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub func(string) string) {
+func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub func(string) string, cases func(*Term) *Term) {
 	d, s := Member(r.Defs[f], r.Sigs[f], at, sets, sub)
+	d = cases(d)
 	home := f
 	if of := LiftedOutOf(f); of != "" {
 		home = of

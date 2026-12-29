@@ -1128,7 +1128,7 @@ func (e *Env) LogicsOwn(p *Program, named func(string) []string) error {
 	}
 	for _, q := range p.Order {
 		sig := p.Sigs[q]
-		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig, named) || !namesIt(p.Defs[q], q) {
+		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig, named) || !namesIt(p.Defs[q], q) || PartsOnly(q, p.Defs[q]) {
 			continue
 		}
 		if sig.Written != nil && !sig.Laws || sig.Ensures != nil {
@@ -1917,6 +1917,9 @@ func (e *Env) markRecursive() {
 			// up". Marking it recursive would reject a program that builds.
 			continue
 		}
+		if PartsOnly(name, e.Defs[name]) && !e.reachesThroughAnother(name) {
+			continue // at a part of its set alone (setcase.go)
+		}
 		seen := map[string]bool{}
 		if e.reaches(name, name, seen) {
 			e.Rec[name] = true
@@ -2511,7 +2514,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
 		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
-			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == IncludedName || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
+			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == IncludedName || caseOnSet[t.Name] || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||

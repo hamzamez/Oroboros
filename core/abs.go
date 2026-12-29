@@ -200,9 +200,10 @@ type Claim struct {
 // name is "" for a parameter given only its set, positionally.
 type ClaimParam struct {
 	Pos
-	Name string
-	Set  Expr
-	Mode Mode
+	Name  string
+	Set   Expr
+	Mode  Mode
+	IsSet bool // it has no set and is one: the body is by its cases (setcase.go)
 }
 
 // Mode is how a binder is used or passed, which is not what its values are

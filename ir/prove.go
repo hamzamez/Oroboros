@@ -22,6 +22,8 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
+	before    bool // a chain's arms are counted a choice deeper each, for a claim is asked of a long chain's ends after it is asked at the join
+	cut       bool // an exit was left unasked, too deep
 	sidesLost int  // how often in a row the whole sides of a function's laws proved nothing
 	ofGoal    bool // the formula being made is of the claim asked
 	tg        *emit.Target
@@ -1578,7 +1580,7 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 			if !f.hasEl || f.el.bot {
 				return nil
 			}
-			return ofTable(f.el, presburger.Var(n))
+			return x.entryIn(f.el, t, i, presburger.Var(n))
 		})
 	}()
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
@@ -1604,9 +1606,26 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		if !said {
 			return nil
 		}
-		return ofTable(among, l)
+		return x.entryIn(among, t, i, l)
 	})
 }
+
+// entryIn says that l, which t holds at i, is in a range known of t's entries.
+//
+// A TABLE HAS NO ENTRY PAST ITS END, and a question may speak of one: an instance of a ∀ at an index of another table's. What is said of it there must have a model, and all that is said has one, in which each table goes on
+// for ever with 0: a frame, t'[i] = t[i] where nothing was stored, is 0 = 0, a new table's zeros are zeros, and a range that has 0 in it holds. One that has not is said of the entries alone. Said everywhere it stood beside
+// `t[i] = 0 of the table this one was filled from`, no i was past the end, and from that anything follows: every letter of any text was below 128 (wholefill-2026-12-29).
+func (x *prover) entryIn(among iv, t V, i, l presburger.Lin) []*presburger.Formula {
+	all := joinIV(among, exactIV(0))
+	if all == among || among.bot || PlantRangePastItsEnd {
+		return ofTable(among, l)
+	}
+	in := presburger.And(ofTable(among, l)...)
+	return append(ofTable(all, l), presburger.Or(presburger.Ge(i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(i.Add(x.length(t), -1)), in))
+}
+
+// PlantRangePastItsEnd says it at every index (TestARangeIsOfATablesEntries).
+var PlantRangePastItsEnd bool
 
 // PlantArmsOperandAnywhere takes that set whether the arm was come to or not. PlantArmsOperandUnranged leaves out the set of a value made in an arm the question is not in (TestAHostsConstantsInAnOr).
 var PlantArmsOperandUnranged, PlantArmsOperandAnywhere bool
@@ -2396,7 +2415,7 @@ func (x *prover) named(f *presburger.Formula) []string {
 // deeper is the depth of what exit r of a choice at depth hands over. A CHAIN IS ONE CHOICE, `a -> …; b -> …; else -> …`, held as choices one in another: an exit that hands on what the choice at its end gave is no deeper. The bound is on
 // choices of choices, whose exits multiply, and a chain's are added; counted a depth each, nothing was known of a fifth arm or a later one, and a loop with six operations of a list in a `case` was refused (chains-2026-12-29).
 func (x *prover) deeper(r *Region, depth int) int {
-	if n := len(r.Stmts); n > 0 && r.Stmts[n-1].Op == OIf && !PlantChainIsDeep {
+	if n := len(r.Stmts); n > 0 && r.Stmts[n-1].Op == OIf && !PlantChainIsDeep && !x.before {
 		for _, a := range r.Args {
 			if slices.Contains(r.Stmts[n-1].Res, x.rep(a)) {
 				return depth
@@ -4048,17 +4067,31 @@ func (x *prover) holds(r *Region, at int, p *Prop, args []V) bool {
 // (proofcost-2026-12-19). PlantExitsAskedLast.
 func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool {
 	chosen := !PlantExitsAskedLast && (x.chosenTable(r, at, args) || x.lawOfThree())
-	if chosen && (x.proveTo(r, at, p, args, 2) > 0 || x.atExits(r, at, p, args, depth)) {
-		return true
+	short := false // the exits asked were not all there are: a chain of many arms
+	if chosen {
+		if x.proveTo(r, at, p, args, 2) > 0 {
+			return true
+		}
+		was, cut := x.before, x.cut
+		x.before, x.cut = !PlantLongChainFirst, false
+		ok := x.atExits(r, at, p, args, depth)
+		short = x.cut && !was
+		x.before, x.cut = was, cut || x.cut
+		if ok {
+			return true
+		}
 	}
 	if x.prove(r, at, p, args) > 0 {
 		return true
 	}
 	hyps := x.lastHyps
-	ok := !chosen && x.atExits(r, at, p, args, depth)
+	ok := (!chosen || short) && x.atExits(r, at, p, args, depth)
 	x.lastHyps = hyps
 	return ok
 }
+
+// PlantLongChainFirst asks all the exits of a chain of many arms before the join (TestAProofAsksWhereItIsKnown).
+var PlantLongChainFirst bool
 
 // PlantExitsAskedLast asks a claim of a chosen table at the join first, as before (TestAProofAsksWhereItIsKnown).
 var PlantExitsAskedLast bool
@@ -4127,6 +4160,7 @@ func (x *prover) chosenTable(r *Region, at int, args []V) bool {
 // computed before the statement. What lies between the statement and the claim is left out, which only loses what is known. PlantExitsUnasked.
 func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 	if PlantExitsUnasked || depth > 3 {
+		x.cut = x.cut || depth > 3
 		return false
 	}
 	var s *Stmt // the last choice or loop before the point that made one of the claim's values
@@ -4518,6 +4552,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
 			// what is known where it does not follow, said after it (known.go)
 			knownSaid := func(msg, k, where string) error {
+				if ofAGrid(c) {
+					k, where = "", "" // each number is said in the parts of a grid by now, and hundredths are not the program's
+				}
 				if k != "" && !PlantKnownUnsaid {
 					msg += "\n  known: " + k
 				}
@@ -4934,6 +4971,9 @@ func resultSaid(f *Func, s *Stmt) string {
 		}
 		return ""
 	}
+	if ofAGrid(c) {
+		return ": a number off that grid, or past its ends, is not in it; round it there (ADR 0188)"
+	}
 	if !strings.HasPrefix(f.Types[s.Args[0]], "int") {
 		return ""
 	}
@@ -4969,6 +5009,11 @@ func resultSaid(f *Func, s *Stmt) string {
 		return ""
 	}
 	return "; its result is " + termShow(r)
+}
+
+// ofAGrid is whether the claim is that a result is in a grid, D(k, lo..hi) or fixed(d, lo..hi): of ten hundredths it was told that they are in [0, 1000] (wholefill-2026-12-29).
+func ofAGrid(c *Claim) bool {
+	return strings.Contains(c.Say, " does not establish that its result is in D(") || strings.Contains(c.Say, " does not establish that its result is in fixed(")
 }
 
 // PlantResultIntervalUnsaid says no interval at a result's claim (TestAResultsIntervalIsSaid).

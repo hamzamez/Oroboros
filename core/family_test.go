@@ -28,7 +28,7 @@ func TestAMembersClaimIsItsOwn(t *testing.T) {
 	}
 	for _, s := range []string{"int 0 9", "go/strings.Replacer"} {
 		n := AtSets("f", []string{s})
-		r.AddMember("f", n, at, map[string]string{"S": s}, func(ty string) string { return strings.ReplaceAll(ty, "S", s) })
+		r.AddMember("f", n, at, map[string]string{"S": s}, func(ty string) string { return strings.ReplaceAll(ty, "S", s) }, func(t *Term) *Term { return t })
 		if len(r.Written[n]) != len(r.Written["f"]) || len(r.Written[n]) < 5 {
 			t.Errorf("%s has %d claims and f %d", n, len(r.Written[n]), len(r.Written["f"]))
 		}

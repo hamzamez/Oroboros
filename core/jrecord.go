@@ -94,6 +94,10 @@ func (p *parser) recordFormer() (Expr, error) {
 			p.close()
 			return nil, err
 		}
+		if kind == ":" && len(fs) == 0 && p.aLabel(l) && p.is("}") { // each field of the set's (setcase.go)
+			p.close()
+			return p.overParts(RecPartName, l, e), p.expect("}")
+		}
 		fs = append(fs, field{l, e})
 		if !p.accept(",") {
 			break

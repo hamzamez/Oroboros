@@ -1,0 +1,55 @@
+// show: any value as a text, spelled as a program spells it.
+//
+//   use next/show
+//   show.text(36)                                        // 36
+//   show.text("Ada")                                     // "Ada", with its quotes
+//   show.text(p)                                         // record { age : 36, name : "Ada" }
+//   show.text(array { 2, 3 })                            // array { 2, 3 }
+//   show.text(Shape, 'circle(4))                         // 'circle(4)
+//
+// WHAT IT IS. A set is made from a few, Int, Bool and String, by a few ways of making: pairs, records, tables, variants. A function said for each way is a function on every set, and `text` is one: it calls itself at the parts
+// of its set, which are smaller, and is written out for each while compiling. Nothing is asked while the program runs.
+//
+// The text is the language's: put in a program, it is the value. A record's fields stand in the order of their names, for a record has no other. The set is left out where what is given says it, and is written where that does not
+// say all: 'circle(4) does not say which variant it is of.
+//
+// A function has no text, nor what is the host's own, a file, a window: a value that holds one is refused where it is shown, and the refusal names it. For people, write the words: `name ++ ", " ++ int.decimal(age)`.
+use int
+
+pub fn text(S, x ∈ S) (String) {
+    case S {
+        Int              -> int.decimal(x)
+        Bool             -> if x { "true" } else { "false" }
+        String           -> quoted(x)
+        ()               -> "()"
+        A × B            -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+        A × B × C        -> { (a, b, c) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ", " ++ text(C, c) ++ ")" }
+        Array(T)         -> if len(x) == 0 { "array { }" } else { "array { " ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ " }" }
+        record { l ∈ T } -> "record { " ++ joined(array { l ++ " : " ++ text(T, x.l) : l }) ++ " }"
+        'c(T)            -> case x { 'c -> "'" ++ c; 'c(y) -> "'" ++ c ++ "(" ++ text(T, y) ++ ")" }
+    }
+}
+
+fn joined(t ∈ Array(String)) (String) {
+    loop i = 0, s = "" { i >= len(t) -> s; i == 0 -> again(1, t[0]); else -> again(i + 1, s ++ ", " ++ t[i]) }
+}
+
+// s between quotes, with what a string may not hold as it is written after a backslash: a quote, a backslash, the end of a line, a tab
+pub fn quoted(s ∈ String) (String) {
+    b = utf8_encode(s)
+    n = loop i = 0, n = 2 invariant n >= 2 + i { i >= len(b) -> n; escape(b[i]) != 0 -> again(i + 1, n + 2); else -> again(i + 1, n + 1) }
+    if n == len(b) + 2 { "\"" ++ s ++ "\"" } else {
+        loop i = 0, a = 0, r = "\"" invariant 0 <= a && a <= i && i <= len(b) {
+            i >= len(b) -> r ++ part(b, a, i) ++ "\""
+            escape(b[i]) != 0 -> again(i + 1, i + 1, r ++ part(b, a, i) ++ "\\" ++ ascii(array { escape(b[i]) }, 0, 1))
+            else -> again(i + 1, a, r)
+        }
+    }
+}
+
+// the letter that stands after the backslash for the byte c, 0 where c stands for itself
+fn escape(c ∈ 0..255) (0..127) { case c { 34 -> 34; 92 -> 92; 10 -> 110; 9 -> 116; 13 -> 114; else -> 0 } }
+
+fn part(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    if a == h { "" } else { f = alloc(b[a:h]); if utf8_valid(f) { utf8_decode(f) } else { abandon("show: a text cut inside a character") } }
+}

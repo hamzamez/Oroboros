@@ -109,6 +109,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				r := e.structRef(st, rec, e.read(a), func(j int) string { return cd.LenAt(at, j) }, true)
 				refs = append(refs, ref{i, a, r})
 				structs[i] = rec
+				e.refersTo(r, given[i])
 				args[i] = r
 			case out:
 				var r dyn
@@ -158,10 +159,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				e.b.Declare(r.v, "cell "+ty)
 			}
 			refs = append(refs, ref{i, a, r})
-			if e.refOf == nil {
-				e.refOf = map[ir.V]Val{}
-			}
-			e.refOf[r.v] = given[i]
+			e.refersTo(r, given[i])
 			args[i] = r
 		case out:
 			declared := ty

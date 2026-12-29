@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -11,7 +12,7 @@ import (
 
 // WHAT HOLDS WHILE A PART IS STAGED ENDS WITH IT, GIVEN UP OR NOT (eval's during; wrong-answers.md, 2026-12-27). A loop is tried as a run first, and this one's try is given up inside heap.pop, a body proven whole,
 // whose claims are taken as known: they were still taken so when the loop was staged as code, and so was every claim after it. t[n + 50] of a table of 10 compiled, and the ledger said nothing, pop's
-// claims having been asked at the first heap's.
+// claims having been asked at the first heap's. The heap is the one of numbers the library had then (testdata), whose pop reaches the step limit where the loop is tried.
 func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	planted.Beside(t)
 	const with = "use next/heap\nuse io\n" +
@@ -23,11 +24,31 @@ func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 			"    lent(fn(q) { q.push(3); q.push(4); io.print_int(q.pop()) })\n" +
 			"    lent(fn(q) {\n" + strings.Replace(loop, " invariant 0 <= i && q.ok()", "", 1) + "        r := t[" + at + "]\n    })\n    r\n}"
 	}
+	const past = "t[n + 50] is an indexing, and n + 50 < len(t) is false here"
 	logicAsk(t, []logicCase{
-		{"an index past the table's end, after the loop", program("n + 50"), "t[n + 50] is an indexing, and n + 50 < len(t) is false here"},
+		{"an index past the table's end, after the loop", program("n + 50"), past},
 		{"a heap emptied by a loop, in an order of two parts", with + "export fn f() () {\n    lent(fn(q) {\n" + loop + "    })\n}", ""},
 	})
-	logicPlanted(t, &eval.PlantGivenUpHolds, "with what held left to what is staged next", program("n + 50"), "")
+	if !planted.Due(t) {
+		return
+	}
+	heap, err := os.ReadFile("testdata/heap_of_numbers.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := strings.NewReplacer("next/heap", "held/heap", "heap.new(0..99, 0, 9, last_digit)", "heap.new(9, 100, last_digit)").Replace(program("n + 50"))
+	asked := func() string {
+		_, err := surfaceGen(t, "go", map[string]string{"held/heap.oro": string(heap), "p.oro": src})
+		return errText(err)
+	}
+	if got := asked(); !strings.Contains(got, past) {
+		t.Errorf("of the heap of numbers: want %s, got %s", past, got)
+	}
+	eval.PlantGivenUpHolds = true
+	if got := asked(); got != "no refusal" {
+		t.Errorf("PlantGivenUpHolds: what held left to what is staged next, it is refused all the same: %s", got)
+	}
+	eval.PlantGivenUpHolds = false
 }
 
 // A LOOP THAT NEVER GOES ROUND HAS ITS INVARIANT AT ITS ENTRY (core/desugar.go): with no `again` in it a loop is a binding, and the invariant's mark, which waits for a loop, met none. It was asked of nobody,

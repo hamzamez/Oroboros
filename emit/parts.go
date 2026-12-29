@@ -41,6 +41,15 @@ func PartStep(q string, p StructPart) string {
 	return fmt.Sprintf("%s#%s:%s.%s", q, way, p.Of, strings.Join(p.Path, "."))
 }
 
+// GivenAnew says that name is the step that takes a part of a struct, and that the call it is of gives another in its place, `where t.id ↦ _ ensure t'.id ↦ _`.
+func (tg *Target) GivenAnew(name string) bool {
+	q, part, ok := strings.Cut(name, "#taken:")
+	if ok {
+		_, ok = tg.Prims.Get(q + "#given:" + part)
+	}
+	return ok
+}
+
 // CallOf is the call a step beside it is of, by the name it was declared under, and any other call by its own.
 func CallOf(name string) string {
 	if d, ok := DeclaredName(name); ok {

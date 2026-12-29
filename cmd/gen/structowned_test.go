@@ -7,6 +7,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -26,6 +27,7 @@ func TestWhatACStructOwns(t *testing.T) {
     pub fn show(t ∈ Texture) () ensure t' ↦ _ { host stmt call ShowTexture(t) lib "pic" }
     pub fn keep(t ∈ Texture) () { host stmt call KeepTexture(t) lib "pic" }
     pub fn unload(t ∈ Texture) () where t.id ↦ _ { host stmt call UnloadTexture(t) lib "pic" }
+    pub fn crop(t ∈ Texture inout) () where t.id ↦ _ ensure t'.id ↦ _ { host stmt call CropTexture(t) lib "pic" }
     pub fn end(id ∈ TextureId) () where id ↦ _ { host stmt call EndTexture(id) lib "pic" }
     pub fn font(w ∈ Word) (f ∈ Font) ensure f.texture.id ↦ _ && f.glyphs ↦ _ { host expr call LoadFont(w) lib "pic" }
     pub fn glyphs_end(g ∈ Glyphs) () where g ↦ _ { host stmt call EndGlyphs(g) lib "pic" }
@@ -47,7 +49,7 @@ func TestWhatACStructOwns(t *testing.T) {
 	at := make(chan bool, 4)
 	for _, c := range [][2]string{
 		{"t = pic.load(3); pic.show(t); pic.unload(t)", "call void @UnloadTexture("},
-		{"t = pic.load(3); pic.show(t)", "!what pic.load gives is not given up on every path: pic.end or pic.unload takes it"},
+		{"t = pic.load(3); pic.show(t)", "!what pic.load gives is not given up on every path: pic.crop or pic.end or pic.unload takes it"},
 		{"t = pic.load(3); pic.keep(t); pic.unload(t)", "!what pic.load gives is given to pic.keep in a struct, which may keep it, its declaration not saying `ensure t' ↦ _`"},
 		{"t = pic.load(3); pic.unload(t); pic.unload(t)", "!is read after pic.unload, which takes it"},
 		{"t = pic.load(3); pic.unload(t); pic.show(t)", "!is read after pic.unload, which takes it"},
@@ -56,6 +58,10 @@ func TestWhatACStructOwns(t *testing.T) {
 		{"fn wide(w ∈ 1..9) (t ∈ pic.Texture) ensure t.id ↦ _ { u = pic.load(2 * w); if u.width > 4 { u } else { u with { height : 2 } } } in t = wide(3); pic.unload(t)", "call void @UnloadTexture("},
 		{"fn wide(w ∈ 1..9) (t ∈ pic.Texture) ensure t.name ↦ _ { pic.load(2 * w) } in t = wide(3); pic.unload(t)", "!wide claims t.name ↦ _, and what it answers has no part of that name"},
 		{"fn same(t ∈ pic.Texture) (u ∈ pic.Texture) ensure u.id ↦ _ { t } in t = pic.load(3); pic.unload(same(t))", "!u.id ↦ _"},
+		{"var t := pic.load(3); pic.crop(t); pic.unload(t)", "call void @UnloadTexture("}, // C puts another in its place (the raylib session's wall 41)
+		{"var t := pic.load(3); pic.crop(t); ()", "!what pic.crop gives is not given up on every path"},
+		{"var t := pic.load(3); was = t; pic.crop(t); pic.unload(was); pic.unload(t)", "!is read after pic.crop, which takes it"},
+		{"var t := pic.load(3); pic.unload(t); pic.crop(t); pic.unload(t)", "!is read after pic.unload, which takes it"},
 		{"t = pic.load(3); pic.end(t.id)", "call void @EndTexture("},
 		{"if pic.load(3).width > 4 { () } else { () }", "!pic.load"},
 		{"t = pic.load(3); if t.width > 4 { pic.unload(t) } else { () }", "!pic.load"},
@@ -95,6 +101,16 @@ func TestWhatACStructOwns(t *testing.T) {
 	planting(t, []*bool{&emit.PlantStructKeepsNothing}, func() {
 		if _, bad := asked(pic, "t = pic.load(3); pic.keep(t); pic.unload(t)"); bad != "" {
 			t.Errorf("planted, a call that may keep a part is refused all the same: %s", bad)
+		}
+	})
+	planting(t, []*bool{&eval.PlantPartTakenOfTheAddress}, func() {
+		if _, bad := asked(pic, "var t := pic.load(3); pic.crop(t); pic.unload(t)"); bad == "" {
+			t.Error("planted, what is taken of a struct C writes in place is found all the same")
+		}
+	})
+	planting(t, []*bool{&ir.PlantCellHoldsTheOld}, func() {
+		if _, bad := asked(pic, "var t := pic.load(3); pic.crop(t); pic.unload(t)"); bad == "" {
+			t.Error("planted, what the call puts in the struct is no other than was there, and may be read")
 		}
 	})
 	planting(t, []*bool{&eval.PlantPartsNotTaken}, func() {

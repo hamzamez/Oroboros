@@ -1155,6 +1155,13 @@ func (t *takenCtx) step(h lockState) error {
 				}
 				next.taken = t.named(s)
 				next.out = map[V]bool{} // what it held is the program's again
+				if t.tg.GivenAnew(s.Name) && !PlantCellHoldsTheOld {
+					// A STRUCT WRITTEN IN PLACE, `where t.id ↦ _ ensure t'.id ↦ _`: the cell it crossed in has another there now
+					maps.DeleteFunc(next.part, func(v V, _ bool) bool {
+						d := t.w.def[v]
+						return d != nil && d.Op == OCellRef && slices.Contains(d.Args, a)
+					})
+				}
 			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !holdsArg(p, i) && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
 				what := ""
@@ -1201,6 +1208,9 @@ func (t *takenCtx) step(h lockState) error {
 	t.ask(next)
 	return nil
 }
+
+// PlantCellHoldsTheOld has the cell of a struct written in place hold what the call took of it still (TestWhatACStructOwns).
+var PlantCellHoldsTheOld bool
 
 // ofNumbers is a table whose entries are numbers or truths: filled here, it is storage of its own, and nothing of what its entries were read from is in it.
 func ofNumbers(ty string) bool {

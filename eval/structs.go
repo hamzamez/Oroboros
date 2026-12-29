@@ -294,12 +294,27 @@ func (e *ev) sameLen(a, b Val) {
 	}
 }
 
+// refersTo remembers what a cell held when its reference was made.
+func (e *ev) refersTo(r dyn, held Val) {
+	if e.refOf == nil {
+		e.refOf = map[ir.V]Val{}
+	}
+	e.refOf[r.v] = held
+}
+
+// PlantPartTakenOfTheAddress looks for the part a call takes in the address of a struct it writes in place, as before (TestWhatACStructOwns).
+var PlantPartTakenOfTheAddress bool
+
 // partsTaken gives up what a call says it takes of the structs it was given, `where t.id ↦ _`, now that it has had them (emit/parts.go).
 func (e *ev) partsTaken(name string, p emit.Prim, as []Val) {
 	for i := range p.Args {
 		for _, l := range slices.Sorted(maps.Keys(e.tg.StructParts(name, i, true))) {
 			g := e.tg.StructParts(name, i, true)[l]
-			x := e.along(e.read(as[i]), strings.Split(l, "."))
+			of := e.read(as[i])
+			if d, ok := of.(dyn); ok && e.refOf[d.v] != nil && !PlantPartTakenOfTheAddress { // a struct it writes in place: what was there before the call
+				of = e.refOf[d.v]
+			}
+			x := e.along(of, strings.Split(l, "."))
 			e.b.Call(e.cur.Region, g.Name, g, []ir.V{e.atom(e.known(e.atom(x), g.Args[0]))})
 		}
 	}

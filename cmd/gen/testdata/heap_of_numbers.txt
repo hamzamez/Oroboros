@@ -1,0 +1,196 @@
+use order
+use sort
+
+pub set Heap(m, c) = set { q ∈ record { items ∈ Array(Nat), size ∈ Nat } : ok(q, m, c) }
+pub fn ok(q, m, c) { q.size <= len(q.items) && (∀ k ∈ 0..len(q.items) - 1 : q.items[k] < m) && (∀ k ∈ 1..q.size - 1 : c(q.items[(k - 1) / 2], q.items[k]) <= 0) }
+
+pub fn push(q ∈ Heap(m, c) inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where q.size < len(q.items) && x < m
+    ensure q'.size == q.size + 1 && len(q'.items) == len(q.items) &&
+        (∀ y ∈ Int : sort.count(q'.items, q'.size, y) == sort.count(q.items, q.size, y) + (if y == x { 1 } else { 0 }))
+{
+    was = alloc(array { q.items[k] : k ∈ 0..len(q.items) - 1 })
+    assert sort.alike(was, q.items, q.size)
+    q.items[q.size] := x
+    assert sort.alike(was, q.items, q.size)
+    rise(q.items, q.size, m, c, fn(k) { (k - 1) / 2 })
+    q.size := q.size + 1
+}
+
+pub fn pop(q ∈ Heap(m, c) inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
+    where 0 < q.size
+    ensure q'.size == q.size - 1 && len(q'.items) == len(q.items) && x == q.items[0] && x < m &&
+        (∀ k ∈ 0..q.size - 1 : c(x, q.items[k]) <= 0) && (∀ k ∈ 0..q'.size - 1 : c(x, q'.items[k]) <= 0) &&
+        (∀ y ∈ Int : sort.count(q'.items, q'.size, y) == sort.count(q.items, q.size, y) - (if y == x { 1 } else { 0 }))
+{
+    assert least(q, m, c, q.size)
+    x = q.items[0]
+    swap(q.items, 0, q.size - 1, q.size)
+    q.size := q.size - 1
+    if q.size > 0 { sink(q.items, q.size, x, m, c, fn(k) { (k - 1) / 2 }) }
+    x
+}
+
+pub fn arrange(q ∈ record { items ∈ Array(Nat), size ∈ Nat } inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where q.size <= len(q.items) && (∀ k ∈ 0..len(q.items) - 1 : q.items[k] < m)
+    ensure ok(q', m, c) && q'.size == q.size && len(q'.items) == len(q.items) && (∀ y ∈ Int : sort.count(q'.items, q.size, y) == sort.count(q.items, q.size, y))
+{
+    arranged(q.items, q.size, m, c, fn(k) { (k - 1) / 2 })
+}
+
+pub fn least(q ∈ Heap(m, c), m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
+    where j <= q.size
+    ensure ∀ k ∈ 0..j - 1 : c(q.items[0], q.items[k]) <= 0
+{
+    if j > 1 { assert least(q, m, c, j - 1); assert through(q, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(q.items[0], q.items[0]) == 0 }
+}
+fn through(q ∈ Heap(m, c), m ∈ Nat, c ∈ order.Preorder(0..m - 1), k ∈ Nat, p ∈ Nat) ()
+    where p < k && k < q.size && c(q.items[0], q.items[p]) <= 0 && c(q.items[p], q.items[k]) <= 0
+    ensure c(q.items[0], q.items[k]) <= 0 { }
+
+pub fn new(cap ∈ Nat, m ∈ Nat, c) {
+    var h := array { 0 : _ ∈ 0..cap - 1 }
+    var q := record { items : h, size : 0 }
+    record {
+        push : fn(x) { push(q, x, m, c) },
+        pop : fn() { pop(q, m, c) },
+        least : fn() { q.items[top(q.size)] },
+        size : fn() { q.size },
+        ok : fn() { ok(q, m, c) && len(q.items) == cap && 0 <= q.size }
+    }
+}
+
+pub fn of(t ∈ Array(Nat), cap ∈ Nat, m ∈ Nat, c) {
+    var h := array { if k < len(t) { t[k] } else { 0 } : k ∈ 0..cap - 1 }
+    var q := record { items : h, size : len(t) }
+    arrange(q, m, c)
+    record {
+        push : fn(x) { push(q, x, m, c) },
+        pop : fn() { pop(q, m, c) },
+        least : fn() { q.items[top(q.size)] },
+        size : fn() { q.size },
+        ok : fn() { ok(q, m, c) && len(q.items) == cap && 0 <= q.size }
+    }
+}
+
+fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
+
+
+set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k) < k && k <= 2 * up(k) + 2 }
+
+fn rise(h ∈ Array(Nat) inout, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where n < len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n + 1, y) == sort.count(h, n + 1, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n + 1)
+    loop i = n
+        invariant 0 <= i && i <= n && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n : k != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ k ∈ 1..n : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0)) && (∀ y ∈ Int : sort.count(h, n + 1, y) == sort.count(first, n + 1, y))
+    {
+        i > 0 && c(h[i], h[up(i)]) < 0 -> { swap(h, up(i), i, n + 1); again(up(i)) }
+        else -> ()
+    }
+}
+
+fn arranged(h ∈ Array(Nat) inout, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n - 1 : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n)
+    loop i = n / 2
+        invariant 0 <= i && 2 * i <= n && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) >= i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ y ∈ Int : sort.count(h, n, y) == sort.count(first, n, y))
+    {
+        i == 0 -> ()
+        else -> { lower(h, i - 1, n, m, c, up); again(i - 1) }
+    }
+}
+
+fn lower(h ∈ Array(Nat) inout, s ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where s < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) > s ⇒ c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n - 1 : up(k) >= s ⇒ c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n)
+    loop i = s
+        invariant s <= i && i < n && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) >= s && up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > s ⇒ c(h[up(i)], h[k]) <= 0)) && (i > s ⇒ up(i) >= s) && (∀ y ∈ Int : sort.count(h, n, y) == sort.count(first, n, y))
+    {
+        2 * i + 1 < n -> {
+            j = child(h, i, n, m, c, up)
+            if c(h[j], h[i]) < 0 { below(h, s, i, j, n, m, c, up); again(j) } else { stays(h, s, i, n, m, c, up) }
+        }
+        else -> { stays(h, s, i, n, m, c, up) }
+    }
+}
+
+fn below(h ∈ Array(Nat) inout, s ∈ Nat, i ∈ Nat, j ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where s <= i && i < j && j < n && n <= len(h) && up(j) == i && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && c(h[j], h[i]) < 0 &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) >= s && up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > s ⇒ c(h[up(i)], h[k]) <= 0)) && (i > s ⇒ up(i) >= s)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n - 1 : up(k) >= s && up(k) != j ⇒ c(h'[up(k)], h'[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == j ⇒ (j > s ⇒ c(h'[up(j)], h'[k]) <= 0)) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    swap(h, i, j, n)
+}
+fn stays(h ∈ Array(Nat), s ∈ Nat, i ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) >= s && up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[i], h[k]) <= 0)
+    ensure ∀ k ∈ 1..n - 1 : up(k) >= s ⇒ c(h[up(k)], h[k]) <= 0 { }
+
+fn sink(h ∈ Array(Nat) inout, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where 0 < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != 0 ⇒ c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n)
+    loop i = 0
+        invariant 0 <= i && i < n && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0)) && (∀ y ∈ Int : sort.count(h, n, y) == sort.count(first, n, y))
+    {
+        2 * i + 1 < n -> {
+            j = child(h, i, n, m, c, up)
+            if c(h[j], h[i]) < 0 { down(h, i, j, n, x, m, c, up); again(j) } else { rests(h, i, n, m, c, up) }
+        }
+        else -> { rests(h, i, n, m, c, up) }
+    }
+}
+
+fn down(h ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < j && j < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && up(j) == i && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && c(h[j], h[i]) < 0 &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0))
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != j ⇒ c(h'[up(k)], h'[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == j ⇒ (j > 0 ⇒ c(h'[up(j)], h'[k]) <= 0)) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    swap(h, i, j, n)
+}
+
+fn rests(h ∈ Array(Nat), i ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[i], h[k]) <= 0)
+    ensure ∀ k ∈ 1..n - 1 : c(h[up(k)], h[k]) <= 0 { }
+
+fn child(h ∈ Array(Nat), i ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) (j ∈ Nat)
+    where 2 * i + 1 < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m)
+    ensure i < j && j < n && up(j) == i && (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0)
+{
+    a = 2 * i + 1
+    if a + 1 < n && c(h[a + 1], h[a]) < 0 { a + 1 } else { a }
+}
+
+
+fn swap(a ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat) () where i <= j && j < n && n <= len(a)
+    ensure (∀ x ∈ Int : sort.count(a', n, x) == sort.count(a, n, x)) && a'[i] == a[j] && a'[j] == a[i] &&
+        (∀ k ∈ 0..len(a) - 1 : k != i && k != j ⇒ a'[k] == a[k])
+{
+    was = alloc(array { a[k] : k ∈ 0..len(a) - 1 })
+    assert sort.alike(was, a, n)
+    x = a[i]
+    a[i] := a[j]
+    a[j] := x
+    assert sort.exchanged(was, a, i, j, n)
+    ()
+}

@@ -25,7 +25,7 @@
 ## 3. The measures
 
 - **The balance**, `python gauntlet/balance.py`: **7.0 → 7.1 : 1**. The compiler 225,766 to 227,715 lines, 47,662 of them tests; the language's programs 32,026 to 32,027; the declarations of hosts 139,702. **The compiler grew and no program was written**: the round was the prover's.
-- **Proofs**: PROOFS.
+- **Proofs**: **30,591 of 30,593** integer operations, from 30,581 of 30,583 at the last assessment, the two a host map's count as before; **10,180 of 10,418** loops, from 10,152 of 10,390. The loops are the calendar's date, written with two pairs of digits on Windows. 238 loops are left, as before.
 - **Languages against their references**: the gauntlet not run this round.
 
 ## 4. Process

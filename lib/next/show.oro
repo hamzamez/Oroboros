@@ -5,20 +5,26 @@
 //   show.text("Ada")                                     // "Ada", with its quotes
 //   show.text(p)                                         // record { age : 36, name : "Ada" }
 //   show.text(array { 2, 3 })                            // array { 2, 3 }
+//   show.text(D(2, 0..1000), 12.5)                       // 12.50, with the places its set has
 //   show.text(Shape, 'circle(4))                         // 'circle(4)
 //
-// WHAT IT IS. A set is made from a few, Int, Bool and String, by a few ways of making: pairs, records, tables, variants. A function said for each way is a function on every set, and `text` is one: it calls itself at the parts
+// WHAT IT IS. A set is made from a few, Int, the numbers with a point, Bool and String, by a few ways of making: pairs, records, tables, variants. A function said for each way is a function on every set, and `text` is one: it calls itself at the parts
 // of its set, which are smaller, and is written out for each while compiling. Nothing is asked while the program runs.
 //
-// The text is the language's: put in a program, it is the value. A record's fields stand in the order of their names, for a record has no other. The set is left out where what is given says it, and is written where that does not
+// The text is the language's: put in a program, it is the value; a double's is the shortest that rounds to it, `0.1`, and a program writes `round(F64, 0.1)`. A record's fields stand in the order of their names, for a record has no other. The set is left out where what is given says it, and is written where that does not
 // say all: 'circle(4) does not say which variant it is of.
 //
 // A function has no text, nor what is the host's own, a file, a window: a value that holds one is refused where it is shown, and the refusal names it. For people, write the words: `name ++ ", " ++ int.decimal(age)`.
 use int
+use num
+use double
 
 pub fn text(S, x ∈ S) (String) {
     case S {
         Int              -> int.decimal(x)
+        D(k, T)          -> num.decimal(x, k)
+        fixed(d, T)      -> int.decimal(round(Int, x * d)) ++ " ÷ " ++ int.decimal(d)
+        F64              -> double.decimal(x)
         Bool             -> if x { "true" } else { "false" }
         String           -> quoted(x)
         ()               -> "()"

@@ -1482,6 +1482,9 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 	return &Term{Kind: KApp, Kids: kids, Line: t.Line}, nil
 }
 
+// PlantRoundedAtNoSet leaves the set of a rounding as the definition names it (TestAnArmOfNumbersWithAPoint).
+var PlantRoundedAtNoSet bool
+
 // claimSetAt is the kid of a claim's mark in a body that is its set's spelling, 0 for any other term.
 func claimSetAt(t *Term) int {
 	at := 0
@@ -1489,6 +1492,10 @@ func claimSetAt(t *Term) int {
 		switch t.Kids[0].Name {
 		case AscribeName, SortClaimName, SetOfName:
 			at = 1
+		case RoundName: // round(S, x), S a set the definition is given
+			if !PlantRoundedAtNoSet {
+				at = 1
+			}
 		case RequireName:
 			at = 3
 		}
@@ -2467,7 +2474,12 @@ func (e *Env) setFormer(n string) bool {
 }
 
 // SetFormer is one of the language's functions of sets, as J writes it.
-func SetFormer(n string) bool { return n == "Array" || n == "Option" || n == "Map" }
+func SetFormer(n string) bool {
+	return n == "Array" || n == "Option" || n == "Map" || (n == DecSetName || n == FixedSetName) && !PlantGridNoArgument
+}
+
+// PlantGridNoArgument takes a grid for no set at a call, `f(D(2, 0..9), x)`, as before (TestAnArmOfNumbersWithAPoint).
+var PlantGridNoArgument bool
 
 // PlantSetsNamedOnly applies a declaration over sets to one with a name alone, as before (TestGosChannels, TestAnOutCellOfAFormersSet).
 var PlantSetsNamedOnly bool

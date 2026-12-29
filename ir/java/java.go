@@ -1008,6 +1008,9 @@ func newOf(elem, n string) string {
 	return elem[:at] + "[" + n + "]" + elem[at:]
 }
 
+// PlantFillIndexWide stores at a `long`, which Java refuses, as before (TestAnArmOfNumbersWithAPoint).
+var PlantFillIndexWide bool
+
 // tabulate fills a table by its rule. The fill index counts to n, which is
 // Java's `int` (asInt32).
 func (p *printer) tabulate(s *ir.Stmt) {
@@ -1026,7 +1029,11 @@ func (p *printer) tabulate(s *ir.Stmt) {
 	p.ind++
 	p.line("%s %s = %s;", ety, e, zeroOf(ety))
 	p.with([]string{e}, []string{ety}, func() { p.region(s.Sub[0], nil, false) })
-	p.line("%s[%s] = %s;", t, i, coerce(e, ety, elem))
+	at := i
+	if !PlantFillIndexWide {
+		at = p.asInt32(s.Sub[0].Params[0]) // the counter may be held as `long`
+	}
+	p.line("%s[%s] = %s;", t, at, coerce(e, ety, elem))
 	p.ind--
 	p.line("}")
 }

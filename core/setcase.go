@@ -32,7 +32,8 @@ const (
 	ArmProd   = "product"
 	ArmRecord = "record"
 	ArmTag    = "tag"
-	ArmOf     = "of" // a variant of sets, `Option(T)`, its text beside it
+	ArmOf     = "of"   // a variant of sets, `Option(T)`, its text beside it
+	ArmGrid   = "grid" // the numbers with k places, `D(k, T)`, or with the denominator d, `fixed(d, T)`, the former's name beside it: k is a whole number and T a range
 )
 
 // part is what a label of an arm's pattern names with it: its set, and whether it is a tag.
@@ -111,6 +112,17 @@ func (p *parser) setArm() (*Apply, error) {
 				}
 				b, err := p.setArmBody(names, nil)
 				return arm(ArmProd, b), err
+			case all && (v.Name == DecSetName || v.Name == FixedSetName) && len(names) == 2:
+				if err := distinct(names, "case", line); err != nil {
+					return nil, err
+				}
+				p.ownName(names[0])
+				b, err := p.setArmBody(names[1:], nil)
+				if err != nil {
+					return nil, err
+				}
+				l := b.(*Lam)
+				return arm(ArmGrid, &Lit{T: Str(v.Name)}, &Lam{Params: names, Body: l.Body}), nil
 			case all && isWord(v.Name) && p.setFns[v.Name].params == nil:
 				if err := distinct(names, "case", line); err != nil {
 					return nil, err

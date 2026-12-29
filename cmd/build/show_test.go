@@ -4,7 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir/java"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -64,4 +66,47 @@ export fn main() () {
 	want := strings.Join([]string{`{"born":1990,"mail":null,"name":"Zo\"é\n","seen":[[1,true],[2,false]]}`, `{"born":1990,"mail":"a@b","name":"Zoé","seen":[]}`, "none", "none", "none", "none", "none",
 		"[1,2,99]", "[]", "none", "none", "none", "none", "none", "none"}, " ")
 	answersOn(t, src, want, "go", "windows")
+}
+
+// A NUMBER WITH A POINT IS WRITTEN AS ITS SET SAYS IT, D(k, T) with its k places, a fraction with its denominator, a double by the fewest digits that say it, and from JSON it is read by those places.
+func TestAnArmOfNumbersWithAPoint(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use next/show
+use next/json
+set Item = record { price ∈ D(2, 0..1000), at ∈ D(3, -90..90) }
+fn said(s ∈ String) (String) { case json.read(Item, s) { 'some(p) -> json.text(Item, p); 'none -> "none" } }
+export fn main() () {
+    io.print_line(show.text(D(2, 0..1000), 12.5))
+    io.print_line(show.text(fixed(60, 0..360), round(fixed(60, 0..360), 7 ÷ 60)))
+    io.print_line(show.text(Array(F64), array { round(F64, 0.1), round(F64, 2.5) }))
+    texts = array { "{\"price\": 12.5, \"at\": -36.75}", "{\"price\": 12.555, \"at\": 1}", "{\"price\": 1000.01, \"at\": 1}", "{\"price\": 1000, \"at\": -90.000}", "{\"price\": \"3\", \"at\": 1}" }
+    loop i = 0 { i >= len(texts) -> (); else -> { io.print_line(said(texts[i])); again(i + 1) } }
+}
+`
+	want := `12.50 7 ÷ 60 array { 0.1, 2.5 } {"at":-36.750,"price":12.50} none none {"at":-90.000,"price":1000.00} none`
+	answersOn(t, src, want, "go", "windows", "java")
+	if !planted.Due(t) {
+		return
+	}
+	java.PlantFillIndexWide = true
+	if got, ok := answeredOn(t, src, want, "java"); ok || !strings.Contains(got, "javac") {
+		t.Errorf("with a table's place a long: %q", got)
+	}
+	java.PlantFillIndexWide = false
+	eval.PlantAnyGridHasPlaces = true
+	if got, ok := answeredOn(t, src, want, "go"); ok {
+		t.Errorf("with the sixtieths written in places: %q", got)
+	}
+	eval.PlantAnyGridHasPlaces = false
+	core.PlantGridNoArgument = true
+	if got, ok := answeredOn(t, src, want, "go"); ok || !strings.Contains(got, "is not bound") {
+		t.Errorf("with a grid no set at a call: %q", got)
+	}
+	core.PlantGridNoArgument = false
+	core.PlantRoundedAtNoSet = true
+	defer func() { core.PlantRoundedAtNoSet = false }()
+	if got, ok := answeredOn(t, src, want, "go"); ok || !strings.Contains(got, "round onto") {
+		t.Errorf("with a rounding onto the set as the definition names it: %q", got)
+	}
 }

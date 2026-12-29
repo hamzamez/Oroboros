@@ -1648,6 +1648,9 @@ func (e *ev) setMade(n string, args []Exp, en *env) (Val, bool) {
 	if defined || prim || !former && !core.SetFormer(n) || core.PlantSetsNamedOnly {
 		return nil, false
 	}
+	if !former && (n == core.DecSetName || n == core.FixedSetName) {
+		return e.gridMade(n, args, en), true
+	}
 	var of []string
 	for i, a := range args {
 		s, ok := e.eval(a, en).(set)
@@ -1667,6 +1670,30 @@ func (e *ev) setMade(n string, args []Exp, en *env) (Val, bool) {
 		return set{"option(" + of[0] + ")"}, true
 	}
 	return set{core.LangSetWord(n) + " " + strings.Join(of, " ")}, true
+}
+
+// gridMade is D(k, lo..hi) or fixed(d, lo..hi) where a set is given: k or d a number known while compiling, as the ends are.
+func (e *ev) gridMade(n string, args []Exp, en *env) Val {
+	if len(args) != 2 {
+		e.refuse("%s is of a number and a range, `%s(2, 0..100)`, and is given %d", n, n, len(args))
+	}
+	d, ok := intOf(e.eval(args[0], en))
+	if !ok {
+		e.refuse("%s's first argument is a number known while compiling", n)
+	}
+	of, why := e.givenSet(e.eval(args[1], en))
+	if why != "" {
+		e.refuse("%s's second argument is a range, and is %s", n, why)
+	}
+	lo, hi, ok := core.IntRangeBig(of)
+	if !ok {
+		e.refuse("%s's second argument is a range, and is %s", n, core.ShowSet(of))
+	}
+	ty := core.TypeTerm(core.App(core.Name(n), core.IntLiteral(d.String()), core.App(core.Name("int"), core.IntLiteral(lo.String()), core.IntLiteral(hi.String()))))
+	if ty == "" {
+		e.refuse("%s(%s, %s) is no set: the first is a whole number, places from 0 to 1000 or a denominator from 1, and the second a range", n, d, core.ShowSet(of))
+	}
+	return set{ty}
 }
 
 // instance is a declaration over sets at the sets it is applied to (spec/typevalues.md §5).

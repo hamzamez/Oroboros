@@ -7,13 +7,15 @@
 //
 // WHAT IT IS. Two functions by the cases of a set (next/show says how): what a number, a text, a table, a record is in JSON, once, and so every set made of them. What was written is read: read(S, text(S, x)) == 'some(x).
 //
-//   Int                 a number                     String     a string
+//   Int, D(k, T), F64   a number                     String     a string
 //   Bool                true, false                  Array(T)   an array
 //   Option(T)           null, or what T is           A × B      an array of two
 //   record { l ∈ T }    an object, a member for each field
 //
-// `read` is 'none where the text is not of the set: a member that is not there and is no Option, a number outside its range, a text where a number stands. A member no field names is passed over. An Option of an Option would be null both ways, and is refused.
+// `read` is 'none where the text is not of the set: a member that is not there and is no Option, a number outside its range or with more places than its set has, a text where a number stands. A member no field names is passed over. An Option of an Option would be null both ways, and is refused.
 use int
+use num
+use double
 use next/chars
 use grammar
 
@@ -23,6 +25,8 @@ set Bytes = Array(Byte)
 pub fn text(S, x ∈ S) (String) {
     case S {
         Int              -> int.decimal(x)
+        D(k, T)          -> num.decimal(x, k)
+        F64              -> double.decimal(x)
         Bool             -> if x { "true" } else { "false" }
         String           -> quoted(x)
         Option(T)        -> case x { 'some(y) -> text(T, y); 'none -> "null" }
@@ -103,6 +107,7 @@ fn natural(n ∈ Int) (r ∈ Nat) { if n < 0 { 0 } else { n } }
 fn fits(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (Bool) {
     case S {
         Int              -> is(t, i, number_) && whole(b, t[i].from, t[i].to) && (case number(b, t[i]) { 'some(n) -> n ∈ S; 'none -> false })
+        D(k, T)          -> is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) && (case num.scaled_in(b, t[i].from, t[i].to, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(_) -> true; 'none -> false })
         Bool             -> is(t, i, yes_) || is(t, i, no_)
         String           -> is(t, i, string_)
         Option(T)        -> i >= len(t) || is(t, i, null_) || fits(T, b, t, i)
@@ -117,6 +122,9 @@ fn fits(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (Bool) {
 fn value(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (S) {
     case S {
         Int              -> if is(t, i, number_) { case number(b, t[i]) { 'some(n) -> if n ∈ S { n } else { abandon("json: a number outside its set") }; 'none -> abandon("json: no number") } } else { abandon("json: no number") }
+        D(k, T)          -> if is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) {
+            case num.scaled_in(b, t[i].from, t[i].to, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(n) -> round(S, n ÷ 10^k); 'none -> abandon("json: a number outside its set") }
+        } else { abandon("json: no number") }
         Bool             -> is(t, i, yes_)
         String           -> if i < len(t) { string_at(b, t[i].from, t[i].to) } else { "" }
         Option(T)        -> if i >= len(t) || is(t, i, null_) { 'none } else { 'some(value(T, b, t, i)) }

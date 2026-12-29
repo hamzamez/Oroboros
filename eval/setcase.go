@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/hamzamez/oroboros/core"
@@ -12,6 +13,9 @@ import (
 
 // PlantFirstArmTaken takes the first arm whatever the set, and PlantPartsReversed goes over the fields from the last (TestADefinitionIsByTheCasesOfItsSet).
 var PlantFirstArmTaken, PlantPartsReversed bool
+
+// PlantAnyGridHasPlaces takes the sixtieths for numbers with places (TestAnArmOfNumbersWithAPoint).
+var PlantAnyGridHasPlaces bool
 
 // casesAt is a member's term with each case on a set its arm. f is whose it is, for a refusal.
 func (e *ev) casesAt(f string, t *core.Term, sub func(string, map[string]string) string) *core.Term {
@@ -96,6 +100,20 @@ func (e *ev) armFor(f string, t *core.Term, sub func(string, map[string]string) 
 		case core.ArmProd:
 			if ps := core.ProdTypes(ty); len(ps) == len(body.Params) {
 				return at(ps...)
+			}
+		case core.ArmGrid:
+			if d, lo, hi, ok := core.GridRange(ty); ok {
+				k, ten := core.PlacesOf(d)
+				if a.Kids[2].Str == core.FixedSetName {
+					k, ten = 0, true
+				}
+				if ten || PlantAnyGridHasPlaces {
+					n := core.IntLiteral(d.String())
+					if a.Kids[2].Str == core.DecSetName {
+						n = core.Int(int64(k))
+					}
+					return core.ArmAt(body, []*core.Term{n, setTerm(fmt.Sprintf("int %s %s", lo, hi))}, sub)
+				}
 			}
 		case core.ArmRecord:
 			if ls, ts := core.RecordFields(ty); ls != nil {

@@ -159,7 +159,7 @@ and built; what remains is j.md's not-built column.
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0316](0316-a-target-is-told-which-loops-are-folds.md) | item 2: the mark on a loop that is a fold, with its runs in any order | nothing: it is work. Needed by the first target outside with lanes or a grid |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | what a call requires of a number in a grid, told in the program's numbers: `g requires x ∈ D(1, 0..1)` says what is known in hundredths ([wholefill](../../gauntlet/results/wholefill-2026-12-29.md) §4) | **work**, small |
-| [0317](0317-a-definition-may-be-by-the-cases-of-its-set.md) | a number with a point as an arm of a case on a set; in `next/json`, variants but `Option`; a module's own text given to `show` (parts-research §7); `say { … }` in the library; a CSV row by its record; comparing and hashing by the parts | **work** for the first two; the rest when a program asks |
+| [0317](0317-a-definition-may-be-by-the-cases-of-its-set.md) | in `next/json`, variants but `Option`, and reading an `F64`; a module's own text given to `show` (parts-research §7); `say { … }` in the library; a CSV row by its record; comparing and hashing by the parts | **work** for the first; the rest when a program asks |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | a program's own loop split at its guard (a table's rule is, `ir/splitrule.go`) | **trigger** |
 
 ## 3. Status lines corrected, 2026-11-23

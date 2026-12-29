@@ -28,4 +28,4 @@ Showing a value, writing it as JSON and reading it back are one thing said for e
 
 - `next/show` and `next/json` are libraries, with nothing of theirs in the compiler. `show` writes what the language writes, so its text put in a program is the value.
 - A function by the cases of its set has a body in the program for each set it is given, and for each part's.
-- Built: [setcase](../../gauntlet/results/setcase-2026-12-29.md). Left: a number with a point as an arm; [not-built.md](not-built.md) has the rest.
+- Built: [setcase](../../gauntlet/results/setcase-2026-12-29.md). A number with a point is an arm since [pointarm](../../gauntlet/results/pointarm-2026-12-29.md), `D(k, T)`. Left: [not-built.md](not-built.md) has what is left.

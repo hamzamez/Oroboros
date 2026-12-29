@@ -1012,6 +1012,24 @@ oro: main, line 5: S is left out of this call, and it is String by t and Int by 
 A set is given to a function only while compiling. An `export` cannot ask for one, since no
 program in another language has a set to give.
 
+**Where it comes from.** In August 1967 Christopher Strachey gave a course of lectures at a summer
+school in Copenhagen, and in them he told two things apart that had gone under one name. A function
+such as `+`, which does one thing to integers and another to decimals, he called *ad hoc*
+polymorphic. A function such as `last`, which does the same thing whatever the elements are, he
+called *parametric*: its kind of element is a parameter. The notes were passed from hand to hand
+for thirty years before they were printed, and the two words are still the ones in use.
+
+Languages then split on how to build it. ML worked the set out by itself and kept one piece of code
+for every kind, each value in a box of the same size. C++ and later Rust make a new copy of the
+function for each kind it is used at, as here, and pay for it in the size of the program and the
+time to compile. Java added it in 2004 by checking the kinds and then forgetting them. Go went
+without for its first twelve years, on the argument that every way of doing it cost either the
+programmer, the compiler or the running program something, and added it in March 2022.
+
+Here the set is an ordinary parameter, written first, and it need not be a kind: `last(0..9, t)` is
+as good a call as `last(Int, t)`. That is what the others do not have. In those languages the thing
+in the brackets is a type, and a type cannot say "a digit".
+
 ---
 
 ## 14.7 Two tables at once
@@ -2458,6 +2476,13 @@ order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-
 
 The table of §14.11 is in Note G of A. A. Lovelace's notes to her translation of L. F. Menabrea,
 "Sketch of the Analytical Engine Invented by Charles Babbage", *Scientific Memoirs* 3, 1843.
+
+A set as a function's parameter is [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md).
+Strachey's notes are *Fundamental Concepts in Programming Languages*, lectures at the International
+Summer School in Computer Programming, Copenhagen, August 1967, first printed in *Higher-Order and
+Symbolic Computation* 13, 2000. Go's argument is Russ Cox's note *The Generic Dilemma* of 2009, and
+generics came with Go 1.18 on 15 March 2022. What ML, C++, Rust and Java do I state from use, and did
+not look up.
 
 ---
 

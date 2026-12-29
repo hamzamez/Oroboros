@@ -994,7 +994,8 @@ What may be claimed, who owes it and what each refusal says is
 
 Running a function on drawn arguments before proving anything of it is the idea of QuickCheck (Claessen
 and Hughes, 2000); what it gave here is measured in the compiler's result `runfalse-2026-12-29`. A
-refusal whose `false at:` stands under a claim that is true is finding 395 in the [index](README.md).
+refusal whose `false at:` stood under a claim that is true was finding 395 in the [index](README.md);
+such a line now ends *for all that is known of* the function whose value it leaves free (§19.10).
 
 ---
 

@@ -1547,8 +1547,8 @@ digit it put 34 of them somewhere else than its stable sort did. `sort.by` is wr
 language, a merge sort (one step merges two sorted halves, the left one winning a tie), so it is
 one program on every target, and its answer is the program's.
 
-It sorts a table of anything (§14.6), since all it ever does with an element is move it and hand it to your order. People, by the
-year they were born:
+And `sort.by` sorts a table of anything (§14.6), since all it ever does with an element is move it and hand
+it to your order. People, by the year they were born:
 
 <!-- file docs/book/code/state/by-year.oro -->
 ```oro
@@ -1579,7 +1579,7 @@ the call. And the sort's header promises what a sort is, the same elements in yo
 may rely on it without looking. Chapter 20 reads that header, and has `sort.places`, which promises
 the order of ties as well.
 
-A function that is given its set may ask about it. Does anything occur twice in a table? Of any table, by
+**A function that is given its set may ask about it.** Does anything occur twice in a table? Of any table, by
 comparing each pair. Of a table of bytes there is a quicker way: 256 marks, and one pass.
 
 <!-- file docs/book/code/state/repeats.oro -->

@@ -1,0 +1,8 @@
+use io
+
+set Colour = 'red ∪ 'green ∪ 'blue
+set Warm = Colour ∖ 'blue
+
+fn name(c ∈ Warm) (String) { case c { 'red -> "red" } }
+
+export fn main() { io.print_line(name('green)) }

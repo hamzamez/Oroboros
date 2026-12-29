@@ -810,8 +810,11 @@ The rules, in short:
   tests: one function, made under the hull of what its calls pass, `io.print_int`'s 10..4950.
 - **Where it happens depends on the target and on the program's size.** On the Windows target it
   is as above. On Go and in the browser a small program still has every definition written out at
-  each call, and the exports are the only functions in the output. In a larger one a definition's
-  body may be compiled once and called there too; a few dozen lines can be enough.
+  each call, and the exports are the only functions in the output. In a larger one each
+  definition's body is compiled once and called there too. "Larger" is counted with every call
+  written out: 300 statements or more, where keeping the bodies apart saves at least three parts
+  in twenty. A loop in a definition called 33 times counts 33 times, so a few dozen lines can be
+  enough.
 - **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
   the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
   back to copying.

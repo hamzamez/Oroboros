@@ -2068,11 +2068,15 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `runfalse-2026-12-29.md` say the values "are of a run and no longer of a model of what the prover knew"; by
      that there is a run in which the claim fails, and there is none. So the line has two makers, and where
      there is no `run at` under it a reader cannot tell which. The chapter keeps its account, which is the one
-     true of this refusal. (`repro/finding-395/`: with the library, without it, and accepted.)
+     true of this refusal. (`repro/finding-395/`: with the library, without it, and accepted.) **Fixed** (2026-12-29, main at
+     `3c68627a6`): the line had two makers, and where one leaves a function of the logic free it says so, *false
+     at: k = 0, for all that is known of sumto*. Where no such function is in the claim the values make it false
+     by themselves.
 396. **A `case` over a variant with a tag taken away asks for the tag's arm** (2026-12-29, §19.11): `set Warm =
      Colour ∖ 'blue`, `fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }` is refused,
      *case on Colour is not exhaustive: blue is unmatched*. A call with `'blue` is refused by the set, so the
-     arm can never run. The chapter writes `else`. (`repro/finding-396/`.)
+     arm can never run. The chapter writes `else`. (`repro/finding-396/`.) **Fixed** (2026-12-29, main at `3c68627a6`): that
+     the arms cover the value is a claim, proven here by the set. The chapter's `case` has its two arms.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

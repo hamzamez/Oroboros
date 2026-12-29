@@ -1968,7 +1968,7 @@ use io
 set Colour = 'red ∪ 'green ∪ 'blue
 set Warm = Colour ∖ 'blue
 
-fn name(c ∈ Warm) (String) { case c { 'red -> "red"; else -> "green" } }
+fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }
 
 export fn main() { io.print_line(name('blue)) }
 ```
@@ -1980,8 +1980,19 @@ oro: main, line 8: name's `where` is false at a call: name requires c != 'blue, 
 
 With `name('green)` it prints `green`.
 
-Its `case` could name `'green` in place of `else`. That the arms cover the value is a claim too, and here the
-set proves it: no value of `Warm` is `'blue`, so no arm for it is owed.
+Look at the `case`: two arms, for a variant of three tags, and no `else`. That the arms cover the
+value is a claim like any other, and here the set proves it: no value of `Warm` is `'blue`, so no
+arm for it is owed. An arm that *is* owed is still asked for. Without `'green`:
+
+<!-- part docs/book/code/claims/no-colours-arm.oro -->
+```oro
+fn name(c ∈ Warm) (String) { case c { 'red -> "red" } }
+```
+
+<!-- gen go docs/book/code/claims/no-colours-arm.oro -->
+```
+oro: name, line 6: case on Colour is not exhaustive: green is unmatched. Add it a clause, or an `else`
+```
 
 On records, an intersection narrows each part, since a record is in a set of records when each part
 is in its own set (§12.3):

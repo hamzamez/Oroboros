@@ -3,6 +3,6 @@ use io
 set Colour = 'red ∪ 'green ∪ 'blue
 set Warm = Colour ∖ 'blue
 
-fn name(c ∈ Warm) (String) { case c { 'red -> "red"; else -> "green" } }
+fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }
 
 export fn main() { io.print_line(name('green)) }

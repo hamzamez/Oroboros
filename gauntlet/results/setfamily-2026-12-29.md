@@ -29,7 +29,7 @@
 | bought | one definition for tables of anything, its claims proven at each set it is called at; `push(t, n, x)` as it was written before |
 | compiler | 969 lines added, 71 taken out: 511 for the family, 458 for the set left out |
 | language | one meaning for a header that was refused; no word |
-| compile time, emitted text | CORPUS |
+| compile time, emitted text | of the batch together: [corpus](corpus-2026-12-29.md) |
 | run time | none: a member is the definition one would have written |
 | proofs | one for each member; one for all sets is not built |
 | refusals changed | "names S, which is no set" stands where S is no parameter; four new, for a set not given, not found, of two sorts, and asked of a caller outside the program |

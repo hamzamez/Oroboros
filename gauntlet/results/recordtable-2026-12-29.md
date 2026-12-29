@@ -32,6 +32,6 @@ The five pairs of programs written once with a record and once with a plain tabl
 | bought | a list, a queue or a machine kept as one record, written in place: 4.0 s to 0.15 on Go, 0.4 to 0.15 on Windows |
 | compiler | 353 lines added, 53 taken out |
 | language | `p.t[i] := v`, which was refused |
-| compile time, emitted text | CORPUS |
+| compile time, emitted text | of the batch together: [corpus](corpus-2026-12-29.md) |
 | refusals changed | the one of `p.t[i] := v`, gone |
 | rules made less general | none |

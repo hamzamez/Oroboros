@@ -4,7 +4,7 @@
 
 ## What it was
 
-A definition that nothing calls is still asked whether its body takes a value of one kind for another ([ADR 0204](../../docs/decisions/0204-what-a-line-owes-is-a-statement.md)). `build` and `run` asked it at the end of *each body compiled apart*, and not of
+A definition that nothing calls is still asked whether its body takes a value of one kind for another ([ADR 0204](../../docs/decisions/0204-a-line-owes-what-it-says-where-it-says-it.md)). `build` and `run` asked it at the end of *each body compiled apart*, and not of
 the whole program. There, whatever is called later is not called yet: so nearly every definition was asked, forty times over, 0.8 s each time. `gen` asked once.
 
 It is asked once now, when the entry is compiled (`eval/entry.go`).

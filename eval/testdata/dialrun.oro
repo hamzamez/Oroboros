@@ -1,0 +1,19 @@
+use io
+use time
+
+fn steps(x ∈ 0..1000, k ∈ 1..99) (Int) {
+    n = loop v = k, i = 0 { v == 1 -> i; v % 2 == 0 -> again(v / 2, i + 1); else -> again(3 * v + 1, i + 1) }
+    a = (n * 7 + x / (n - 5)) % 1000
+    b = (a * 11 + n) % 1000
+    io.print_int(a)
+    io.print_int(b)
+    io.print_int((b * 13 + a) % 1000)
+    b
+}
+
+export fn main() () {
+    x = if time.unix() < 0 { 10 } else { 1000 }
+    io.print_int(steps(x, 6))
+    io.print_int(steps(x, 7))
+    io.print_int(steps(x, 9))
+}

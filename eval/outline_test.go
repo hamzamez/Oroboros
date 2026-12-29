@@ -55,23 +55,27 @@ func TestOneShapeIsOneFunction(t *testing.T) {
 	}
 }
 
-// A program the generalized code is refused and the specialized one is not compiles (the size dial never changes a verdict): the
-// ledger's num.decimal(x, 2), whose places fix a number's grid. Its power of ten is a table's entry, known since f64text-2026-12-23, so
-// the table is made as before for the general code to be refused. The planted fault keeps the refusal.
+// A program the generalized code is refused and the specialized one is not compiles (the size dial never changes a verdict): dialrun divides by what a loop of no known bound answers, 3 at 6, 11 at 7 and
+// 14 at 9, which only running it at each constant says. (The ledger's num.decimal(x, 2) was the witness until its general code was right, a number of N in a table being built, ADR 0318.) The planted fault keeps the
+// refusal, with the other attempt that would hide it, of what does not stand by itself, left out.
 func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
-	ir.ClosedLoopsRun = false // its calls of constants are the witness's subject, so code
-	eval.PlantStaticWordNarrowest, eval.PlantEntryIsCode = true, true
-	defer func() { ir.ClosedLoopsRun, eval.PlantStaticWordNarrowest, eval.PlantEntryIsCode = true, false, false }()
-	if _, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil); err != nil {
+	compiles := func() error {
+		_, err := compileWith("windows", "testdata/dialrun.oro", "", "a", false, nil)
+		return err
+	}
+	if err := compiles(); err != nil {
 		t.Fatal(err)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantGeneralVerdict, ir.PlantChosenConstantOfN = true, true // and a chosen constant is of N, as it was: the general code is right without it (f32ints-2026-12-29)
-	defer func() { eval.PlantGeneralVerdict, ir.PlantChosenConstantOfN = false, false }()
-	_, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil)
-	if err == nil || !strings.Contains(err.Error(), "a number of N in a table, a map or a cell") && !strings.Contains(err.Error(), "a value is N, but Int is required here") {
+	defer func() { eval.PlantGeneralVerdict, eval.PlantOnceCalledUnasked = false, false }()
+	eval.PlantOnceCalledUnasked = true
+	if err := compiles(); err != nil {
+		t.Fatalf("the dial's own net is there: %v", err)
+	}
+	eval.PlantGeneralVerdict = true
+	if err := compiles(); err == nil || !strings.Contains(err.Error(), "requires n - 5 != 0") {
 		t.Fatalf("under the planted fault: %v", err)
 	}
 }

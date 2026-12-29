@@ -29,7 +29,7 @@ same program, and P1 refused it because it was asked before the inner block was 
 3. **P2 and P3 are as they were.** A table answered beside the function that writes it is a version of the buffer: read before the write, refused after it. `alloc(t)` keeps one.
 4. **A function is no value of the run**, and that is the wall: such a record is not chosen by an `if` the program decides, nor is a loop's variable, nor in a table or a message, nor what an entry point answers. Each refusal says so.
 5. **A function leaves a loop by its one exit** with what it names of the loop, its cells among them.
-6. **The library makes and does not lend**: `names = list.new("")`. `new` is a new one at each call, and `of(t, …)` one that begins with t's. **A lending form is for what must happen after**, a file closed or a lock given back, and there is none of those in the library today.
+6. **The library makes and does not lend**: `names = list.new("")` (`next/sequence` since 2026-12-29). `new` is a new one at each call, and `of(t, …)` one that begins with t's. **A lending form is for what must happen after**, a file closed or a lock given back, and there is none of those in the library today.
 
 ## Why not
 

@@ -637,8 +637,7 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 
 **From a list by cons** ([conslist](../../gauntlet/results/conslist-2026-12-29.md) §5, 2026-12-29; the first is asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims;
-- that a loop ends is not read from a claim, `t = p.tail(at); assert t < at; again(t, …)`: the size-change analysis reads intervals and guards;
-- a loop with several operations of whole lists compiles very slowly, 6 s for one, 25 to 37 for three, and five not done in 112. The cause was not sought.
+- that a loop ends is not read from a claim, `t = p.tail(at); assert t < at; again(t, …)`: the size-change analysis reads intervals and guards.
 
 **From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, and the book's finding 396, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
 - **a target cannot say how near an operation is**: GLSL's `a / b` is within 2.5 units of the last place and not `a ÷ b` rounded, so that target has no division;

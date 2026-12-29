@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE EMPTY JOIN (ADR 0090): after `if n > ml { abandon(…) } else { n }` the program goes on in the open arm alone, so its fact,
@@ -23,8 +24,10 @@ func TestACrashLeavesTheOpenArmsFacts(t *testing.T) {
 		t.Errorf("m * m is not a word after room:\n%s", n)
 	}
 	eval.PlantCrashJoinForgets, eval.PlantAfterOneUnknown = true, true // what is known after an arm that ends says n <= ml too (guardname-2026-12-24)
+	ir.PlantArmsForgotten = true                                       // and so does what its arms learned (ir/pastarms.go)
 	n := notes()
 	eval.PlantCrashJoinForgets, eval.PlantAfterOneUnknown = false, false
+	ir.PlantArmsForgotten = false
 	if !strings.Contains(n, exact) {
 		t.Errorf("PlantCrashJoinForgets: m * m is a word still, so this test cannot see the join:\n%s", n)
 	}

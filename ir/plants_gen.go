@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1122 planted faults, registered so that a memo can key on the active ones.
+// 1127 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -19,6 +19,7 @@ func init() {
 		"PlantAndOfNegatives":               &PlantAndOfNegatives,
 		"PlantAnothersWordsSent":            &PlantAnothersWordsSent,
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
+		"PlantAnswerHeldByItsSet":           &PlantAnswerHeldByItsSet,
 		"PlantAnswerHoldsNothing":           &PlantAnswerHoldsNothing,
 		"PlantAnswerKeyNoFacts":             &PlantAnswerKeyNoFacts,
 		"PlantAnswerNamedApart":             &PlantAnswerNamedApart,
@@ -516,6 +517,7 @@ func init() {
 		"PlantLiteralUnasked":               &PlantLiteralUnasked,
 		"PlantLiveMapArrayTyped":            &PlantLiveMapArrayTyped,
 		"PlantLoadIsSeen":                   &PlantLoadIsSeen,
+		"PlantLongChainFirst":               &PlantLongChainFirst,
 		"PlantLongShiftAnything":            &PlantLongShiftAnything,
 		"PlantLoopExitAnyRelease":           &PlantLoopExitAnyRelease,
 		"PlantLoopExitInside":               &PlantLoopExitInside,
@@ -672,6 +674,7 @@ func init() {
 		"PlantOrderOfTwoWords":              &PlantOrderOfTwoWords,
 		"PlantOrderSignUnread":              &PlantOrderSignUnread,
 		"PlantOthersWindowRead":             &PlantOthersWindowRead,
+		"PlantOutlineNamesSets":             &PlantOutlineNamesSets,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOutlivedUnshared":             &PlantOutlivedUnshared,
 		"PlantOutsideSends":                 &PlantOutsideSends,
@@ -778,6 +781,7 @@ func init() {
 		"PlantQuotientUnasked":              &PlantQuotientUnasked,
 		"PlantQuotientUnbounded":            &PlantQuotientUnbounded,
 		"PlantQuotientWordOnly":             &PlantQuotientWordOnly,
+		"PlantRangePastItsEnd":              &PlantRangePastItsEnd,
 		"PlantRankAxiomUnread":              &PlantRankAxiomUnread,
 		"PlantRankLicenseUnproven":          &PlantRankLicenseUnproven,
 		"PlantRankUnguardedIR":              &PlantRankUnguardedIR,
@@ -984,6 +988,7 @@ func init() {
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughATest":            &PlantTaintThroughATest,
 		"PlantTaintThroughAWord":            &PlantTaintThroughAWord,
+		"PlantTakenArmUnstated":             &PlantTakenArmUnstated,
 		"PlantTakenByABodyUnasked":          &PlantTakenByABodyUnasked,
 		"PlantTakenForgetsNothing":          &PlantTakenForgetsNothing,
 		"PlantTakenIsAnyones":               &PlantTakenIsAnyones,

@@ -300,6 +300,18 @@ func logicRat(name string, as []Val) (Val, bool) {
 // PlantLogicRationalSymbol leaves a numeral in a claim a symbol of its own, as before (TestAClaimFoldsItsNumerals).
 var PlantLogicRationalSymbol bool
 
+// noTruth refuses a truth where a number is: a formula written as a term is 1 or 0 (termOf), so `(a < b) + 1 == 2` was accepted of a claim, where the same in the program is refused.
+func (e *ev) noTruth(name string, as []Val) {
+	for _, a := range as {
+		if _, is := a.(prop); (is || e.sortOf(e.read(a)) == "bool") && !PlantTruthIsANumber {
+			panic(undecided{fmt.Sprintf("%s takes numbers, and is given a truth", core.ShowName(name))})
+		}
+	}
+}
+
+// PlantTruthIsANumber reads a truth in a claim's arithmetic as 1 or 0 (TestAFunctionOfTheLogicIsATruth).
+var PlantTruthIsANumber bool
+
 // logicPrim is an operation as the logic means it.
 func (e *ev) logicPrim(name string, as []Val) Val {
 	if k, ok := logicOps[name]; ok && len(as) == 2 {
@@ -309,6 +321,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		if v, ok := logicRat(name, as); ok {
 			return v
 		}
+		e.noTruth(name, as)
 		return term{ir.Binary(k, e.termOf(as[0]), e.termOf(as[1]))}
 	}
 	switch name {
@@ -722,6 +735,9 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 			x, y := e.propOf(a), e.propOf(b)
 			return prop{ir.All(ir.Implies(x, y), ir.Implies(y, x))}
 		}
+	}
+	if rel != "eq" && rel != "ne" {
+		e.noTruth(map[string]string{"lt": "<", "le": "<=", "gt": ">", "ge": ">="}[rel], []Val{a, b})
 	}
 	return prop{ir.Cmp(rel, e.termOf(a), e.termOf(b))}
 }

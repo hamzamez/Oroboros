@@ -188,3 +188,31 @@ export fn f(a ∈ Array(0..999), s ∈ String) (Int) { assert many(a, 0, s) == 0
 		t.Errorf("its sorts unasked: %v; want it taken, as before", err)
 	}
 }
+
+// A TABLE LENT TO A DEFINITION IS A TABLE IN ITS OWN PROOF, so what it says by a theorem with its set left out is decided there and a false one named there, and not at each of its calls.
+func TestALentTableIsATableInItsOwnProof(t *testing.T) {
+	planted.Beside(t)
+	const of = `use sort
+fn keep(h ∈ Array(Nat) inout, i ∈ Nat, n ∈ Nat) () where i < n && n <= len(h) ensure ∀ x ∈ Int : sort.count(h', n, x) == sort.count(h, n, x) {
+    was = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(was, h, n)
+    h[i] := h[i]
+    assert sort.alike(was, h, n)
+    ()
+}
+export fn f(k ∈ 0..9) (Int) { var b := array { k, 2, 3 }; keep(b, 1, 3); keep(b, 0, 2); b[0] }`
+	bad := strings.Replace(of, "h[i] := h[i]\n    assert sort.alike(was, h, n)", "h[i] := h[i] + 1", 1)
+	const ensure, call = "keep, line 6: the body does not establish its `ensure`", "0 <= k" // k is f's, and only a proof at a call knows of it
+	logicAsk(t, []logicCase{{"what is so", of, ""}})
+	if err := logicGen(t, bad); err == nil || !strings.Contains(err.Error(), ensure) || strings.Contains(err.Error(), call) {
+		t.Errorf("what is not: %v; want it refused in keep's own proof", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantLentTableIsItsElement = true
+	defer func() { eval.PlantLentTableIsItsElement = false }()
+	if err := logicGen(t, bad); err == nil || !strings.Contains(err.Error(), call) {
+		t.Errorf("a lent table read as its element: %v; want it refused at a call", err)
+	}
+}

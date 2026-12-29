@@ -157,7 +157,7 @@ func (e *ev) sortLike(x sample) string {
 // elementsSeen gives see what a table's elements are like: by its declared set where it has one, each of a literal's, and of any other the one shape they have.
 func (e *ev) elementsSeen(x sample, see func(sample)) {
 	if x.ty != "" {
-		if el := core.ArrayElem(unbuffer(x.ty)); el != "" {
+		if el := core.ArrayElem(x.ty); el != "" {
 			see(sample{nil, el})
 		}
 		return
@@ -322,6 +322,10 @@ func (e *ev) rightSorts(name string, as []Val) {
 	}
 }
 
+// PlantLentTableIsItsElement takes a table lent to a definition for one element of it, as before: `sort.alike(was, h, n)` in a definition proven by itself had no set to be of, and the library's heap was proven again at
+// every call (TestALentTableIsATableInItsOwnProof).
+var PlantLentTableIsItsElement bool
+
 // PlantLogicSortUnasked is the fault (TestAFunctionOfTheLogicIsAskedItsSorts).
 var PlantLogicSortUnasked bool
 
@@ -338,7 +342,11 @@ func (e *ev) leafSort(v Val) string {
 		if s := e.sorts[v.v]; s == "int" || s == "string" || s == "bool" {
 			return s
 		}
-		return e.wholeOf(unbuffer(e.b.Declared(v.v)))
+		ty := e.b.Declared(v.v)
+		if PlantLentTableIsItsElement {
+			ty = unbuffer(ty)
+		}
+		return e.wholeOf(ty) // a lent table's is a table's
 	case lit, num, length:
 		if e.tagOf(v) != "" {
 			return ""

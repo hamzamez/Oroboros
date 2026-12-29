@@ -717,11 +717,14 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 	if rec.lentSet {
 		a.lentOut = copyLent(rec.lentOut)
 	}
-	if info.arms && len(rec.said) > 0 { // learned past it (pastarms.go)
+	if info.arms && len(rec.said) > 0 && !PlantSaidAgainInside { // learned past it (pastarms.go)
 		defer a.pastIt()()
 	}
 	a.sayAgain(rec.said)
 }
+
+// PlantSaidAgainInside says what a conditional's arms learned as if where it stands and not past it (TestAConditionalReplayedLearnsPastIt).
+var PlantSaidAgainInside bool
 
 // heldNow is a copy of what a's cells hold, nothing for none.
 func heldNow(a *intervals) map[V]iv {

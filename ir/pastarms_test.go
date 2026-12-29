@@ -1,16 +1,17 @@
 package ir
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT BOTH ARMS KNOW OF A VALUE IS KNOWN PAST THE CONDITIONAL (pastarms.go), and no more than both, and no earlier than it: each value of a run asked against its fact.
 func TestWhatBothArmsKnowIsTrue(t *testing.T) {
-	planted.Beside(t)
 	const (
 		two   = "export fn f(n ∈ 0..100, k ∈ 0..9) (Int) {\n    x = n + k\n    y = if x >= 10 { 1 } else { 2 }\n    assert y >= 1\n    x * y\n}"
 		guard = "use go/os as os\nexport fn f(n ∈ 0..100) (Int) {\n    y = if n >= 10 { os.Exit(3); 1 } else { 2 }\n    n * y\n}"
@@ -70,4 +71,64 @@ func TestWhatBothArmsKnowIsTrue(t *testing.T) {
 		}
 	}
 	sees("one arm is believed", &PlantOneArmBelieved, two)
+}
+
+// A CONDITIONAL'S EVALUATION REPLAYED LEARNS PAST IT TOO (replay): the second round of a loop asks it of the same values.
+func TestAConditionalReplayedLearnsPastIt(t *testing.T) {
+	planted.Beside(t)
+	tg, err := emit.LoadTarget("../targets/go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	many, last := "", 13
+	for ; last < 26; last++ {
+		many += fmt.Sprintf("(val (%%%d int) (add %%%d %%7))\n", last, last-1)
+	}
+	p, err := Read(`(ir 1 (target go) (stage A) (ops const add ge lt call loop if yield unreachable break continue branch)
+  (func g (params (%0 (int 0 1048576))) (results int)
+    (region
+      (val (%1 int) (const 0))
+      (val (%2 int) (const 1))
+      (val (%3 int) (const 10))
+      (val (%4 int) (loop (init %1)
+        (region
+          (params (%5 int))
+          (val (%7 int) (add %0 %0))
+          (val (%8 bool) (ge %7 %3))
+          (val (%9 int)
+            (if %8
+              (region (val (%10 empty) (call go/os.Exit %3)) (unreachable))
+              (region
+                (pi %12 int (%7 lt %3))
+                ` + many + `(yield %` + fmt.Sprint(last-1) + `))))
+          (val (%30 int) (add %5 %2))
+          (val (%31 bool) (ge %5 %3))
+          (branch %31
+            (region (break %9))
+            (region (continue %30))))))
+      (yield %4))))`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := p.Funcs[0]
+	twice := V(-1)
+	f.Walk(func(r *Region) {
+		for _, s := range r.Stmts {
+			if s.Op == OAdd && s.Args[0] == s.Args[1] {
+				twice = s.Res[0]
+			}
+		}
+	})
+	known := func() string { return show(runAnalysis(tg, f, true).fs[twice].v) }
+	if got := known(); got != "[0, 2097152]" {
+		t.Fatalf("n + n is %v where it is asked whether it is below 10, want [0, 2097152]", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantSaidAgainInside = true
+	defer func() { PlantSaidAgainInside = false }()
+	if got := known(); got != "[0, 9]" {
+		t.Errorf("planted: %v, want [0, 9], so this test cannot see it", got)
+	}
 }

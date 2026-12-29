@@ -2,8 +2,11 @@ package build
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A LIST (lib/next/list) IS WHAT WAS PUT INTO IT: random pushes, pops, cuts and changes on a list of texts, one of records and one of numbers at once, held to a slice of Go's. Of texts nothing is proven (list-2026-12-26 §3),
@@ -23,7 +26,7 @@ export fn main() {
             what = s / 64 % 100
             k = next(s) / 64 % (n + 1)
             put = fn(x) { a.push(decimal(x)); b.push(x); c.push(record { x : x * 3, s : "r" ++ decimal(x) }) }
-            if what < 70 { put(s) } else if what < 80 { if n > 0 { x = b.pop(); y = a.pop(); z = c.pop(); io.print_line(decimal(x) ++ " " ++ y ++ " " ++ z.s) } else { () } }
+            if what < 70 { put(s) } else if what < 80 { if n > 0 { io.print_line(a.at(0)); x = b.pop(); y = a.pop(); z = c.pop(); io.print_line(decimal(x) ++ " " ++ y ++ " " ++ z.s) } else { () } }
             else if what < 81 { a.cut(k); b.cut(k); c.cut(k) }
             else if k < n { a.set(k, "at " ++ decimal(i)); b.set(k, i); c.set(k, record { x : i, s : a.at(n - 1 - k) }) } else { () }
             again(i + 1, next(s))
@@ -60,6 +63,7 @@ func TestAListIsWhatWasPutIntoIt(t *testing.T) {
 			a, b, c = append(a, fmt.Sprint(s)), append(b, s), append(c, rec{3 * s, "r" + fmt.Sprint(s)})
 		case what < 80:
 			if n > 0 {
+				fmt.Fprintln(&want, a[0]) // often, for the first is what a table that grows badly loses, and a cut soon has another in its place
 				fmt.Fprintln(&want, b[n-1], a[n-1], c[n-1].s)
 				a, b, c = a[:n-1], b[:n-1], c[:n-1]
 			}
@@ -76,14 +80,29 @@ func TestAListIsWhatWasPutIntoIt(t *testing.T) {
 	fmt.Fprintln(&want, len(a), len(b), len(c))
 	src := strings.ReplaceAll(listProgram, "SEED", fmt.Sprint(seed))
 	relateHolds(t, src, want.String(), "list.oro",
-		[2]string{"if i < n { t[i] } else { e }", "if i > 0 && i < n { t[i] } else { e }"}, // the numbers' `ensure` refuses it too, where it is read
-		[2]string{"pop : fn() { n := one(n - 1, n); t[n] }", "pop : fn() { n := one(n - 1, n); t[0] }"},
-		[2]string{"cut : fn(k) { n := upto(k, n) }", "cut : fn(k) { ignore(upto(k, n)) }"},
-		[2]string{"set : fn(k, x) { t[one(k, n)] := x }", "set : fn(k, x) { t[one(k, n) / 2] := x }"},
-		[2]string{"table : fn() { alloc(array { t[k]", "table : fn() { alloc(array { t[n - 1 - k]"})
+		[2]string{"if i < n { l.items[i] } else { e }", "if i > 0 && i < n { l.items[i] } else { e }"}, // these three are in what both layers do: where a header is, its `ensure` refuses them (TestAListKeepsWhatWasThere)
+		[2]string{"l.size := one(l.size - 1, l.size); l.items[l.size] }", "l.size := one(l.size - 1, l.size); l.items[0] }"},
+		[2]string{"fn alone(l) { alloc(array { l.items[k]", "fn alone(l) { alloc(array { l.items[l.size - 1 - k]"},
+		[2]string{"cut : fn(k) { l.size := upto(k, l.size) }", "cut : fn(k) { ignore(upto(k, l.size)) }"},
+		[2]string{"set : fn(k, x) { l.items[one(k, l.size)] := x }", "set : fn(k, x) { l.items[one(k, l.size) / 2] := x }"})
 }
 
-// What is asked of a place that is not there is refused, texts and numbers alike; and what is proven once of numbers is known to who lends the two cells.
+// listDoubled proves what is in its list as it grows, by what `push` promises.
+const listDoubled = `use next/list
+use io
+use time
+fn doubled(w ∈ Array(Int)) (r ∈ Array(Int)) ensure len(r) == len(w) && (∀ k ∈ 0..len(w) - 1 : r[k] == 2 * w[k]) {
+    var l := record { items : array { 0 : _ ∈ 0..3 }, size : 0 }
+    loop i = 0 invariant 0 <= i && i <= len(w) && l.size == i && (∀ k ∈ 0..i - 1 : l.items[k] == 2 * w[k]) { i >= len(w) -> (); else -> { list.push(l, 2 * w[i]); again(i + 1) } }
+    list.push(l, 7)
+    x = list.pop(Int, l)
+    assert x == 7
+    list.table(l)
+}
+export fn main() { r = doubled(array { time.now() mod 2 + 2 * k : k ∈ 0..99 }); io.print_line(decimal(r[99] / 4)) }
+`
+
+// What is asked of a place that is not there is refused, texts and numbers alike; and what is proven once of numbers is known to who lends a list.
 func TestAListAsksForWhatIsThere(t *testing.T) {
 	t.Parallel()
 	within := func(body string) string {
@@ -96,20 +115,7 @@ func TestAListAsksForWhatIsThere(t *testing.T) {
 	refusedWith(t, "more kept than there are", within("l.cut(2)\n        io.print_line(\"\")"), nil, "upto requires k <= n")
 	refusedWith(t, "a place that is unknown", within("k = time.now()\n        io.print_line(l.at(k))"), nil, "one")
 
-	client := `use next/list
-use io
-use time
-fn doubled(w ∈ Array(Int)) (r ∈ Array(Int)) ensure len(r) == len(w) && (∀ k ∈ 0..len(w) - 1 : r[k] == 2 * w[k]) {
-    var t := array { 0 : _ ∈ 0..3 }
-    var n := 0
-    loop i = 0 invariant 0 <= i && i <= len(w) && n == i && n <= len(t) && (∀ k ∈ 0..i - 1 : t[k] == 2 * w[k]) { i >= len(w) -> (); else -> { list.push(t, n, 2 * w[i]); again(i + 1) } }
-    list.push(t, n, 7)
-    x = list.pop(t, n)
-    assert x == 7
-    list.table(t, n)
-}
-export fn main() { r = doubled(array { time.now() mod 2 + 2 * k : k ∈ 0..99 }); io.print_line(decimal(r[99] / 4)) }
-`
+	client := listDoubled
 	for _, target := range []string{"go", "browser", "windows"} {
 		if got, err := runOnMayFail(t, client, target); err != nil || got != "99" {
 			t.Errorf("%s: %v, %q", target, err, got)
@@ -126,24 +132,58 @@ use int
 use next/list
 use time
 set P = record { a ∈ 0..9, b ∈ String }
-fn back(n ∈ 0..9, x ∈ String) (r ∈ Bool) ensure r == true { var t := array { "" : _ ∈ 0..0 }; var s := 0; list.push(t, s, x); list.push(t, s, int.decimal(n)); y = list.pop(t, s); z = list.pop(t, s); z == x }
+fn both(l ∈ list.List(String) inout, x ∈ String, y ∈ String) () ensure l'.size == l.size + 2 && l'.items[l.size] == x && l'.items[l.size + 1] == y { list.push(l, x); list.push(l, y) }
+fn back(n ∈ 0..9, x ∈ String) (r ∈ Bool) ensure r == true { var l := record { items : array { "" : _ ∈ 0..0 }, size : 0 }; both(l, x, int.decimal(n)); y = list.pop(String, l); z = list.pop(String, l); z == x }
 export fn main() () {
   k = if time.unix() < 0 { 4 } else { 3 }
-  var t := array { "" : _ ∈ 0..1 }
-  var n := 0
-  loop i = 0 invariant n <= len(t) && len(t) <= 2^30 + 16 && 0 <= n {
-    i >= 40 -> (); else -> { list.push(t, n, int.decimal(i * k)); again(i + 1) } }
-  io.print_line(list.pop(t, n))
-  io.print_line(int.decimal(len(list.table(t, n))))
-  var r := array { record { a : 0, b : "" } : _ ∈ 0..0 }
-  var m := 0
-  list.push(P, r, m, record { a : k, b : "x" })
-  list.push(P, r, m, record { a : k + 1, b : "y" })
-  p = list.pop(P, r, m)
-  io.print_line(p.b ++ int.decimal(p.a) ++ (if back(k, "q") { " same" } else { "" }))
+  var l := record { items : array { "" : _ ∈ 0..1 }, size : 0 }
+  loop i = 0 invariant 0 <= l.size && l.size <= len(l.items) && len(l.items) <= 2^30 + 16 {
+    i >= 40 -> (); else -> { list.push(l, int.decimal(i * k)); again(i + 1) } }
+  io.print_line(list.pop(String, l))
+  io.print_line(int.decimal(len(list.table(l))))
+  var r := record { items : array { record { a : 0, b : "" } : _ ∈ 0..0 }, size : 0 }
+  list.push(P, r, record { a : k, b : "x" })
+  list.push(P, r, record { a : k + 1, b : "y" })
+  p = list.pop(P, r)
+  var b := record { items : array { false : _ ∈ 0..0 }, size : 0 }
+  list.push(b, k == 3)
+  list.push(b, k == 4)
+  io.print_line(p.b ++ int.decimal(p.a) ++ (if back(k, "q") && list.table(b)[0] { " same" } else { "" }))
 }
 `
 	answersOn(t, src, "117 39 y4 same", "go", "windows", "browser")
 	answersOn(t, strings.Replace(src, "z == x", "y == x", 1), "!does not establish its `ensure`", "go")
-	answersOn(t, strings.Replace(src, "list.push(P, r, m, record { a : k, b", "list.push(P, r, m, record { a : k + 9, b", 1), "!`next/list`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
+	answersOn(t, strings.Replace(src, "list.push(P, r, record { a : k, b", "list.push(P, r, record { a : k + 9, b", 1), "!`next/list`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
+}
+
+// WHAT `push`, `pop` AND `table` PROMISE, EACH PART OF IT, IS PROVEN, AND A LIST IS ONE THING: a list that says it has more than there is room for is refused where it is lent.
+func TestAListKeepsWhatWasThere(t *testing.T) {
+	t.Parallel()
+	more := strings.Replace(listDoubled, "    list.push(l, 7)\n", "    l.size := len(l.items) + 1\n    list.push(l, 7)\n", 1)
+	refusedWith(t, "more in it than there is room for", more, nil, "push(Int) requires l ∈ set { l ∈ record { items ∈ Array(Int), size ∈ Nat } : l.size <= len(l.items)")
+	if !planted.Due(t) {
+		return
+	}
+	b, err := os.ReadFile("../../lib/next/list.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	refusedWith(t, "the library as it is", listDoubled, map[string]string{"list": string(b)}, "")
+	const mine = "the body does not establish its `ensure`"
+	const once = "use next/list\nuse io\nuse time\nexport fn main() {\n    var l := record { items : array { 0 : _ ∈ 0..3 }, size : 0 }\n    list.push(Int, l, time.now())\n    x = list.pop(Int, l)\n    io.print_int(x + len(list.table(l)))\n}\n"
+	refusedWith(t, "one push, one pop", once, map[string]string{"list": string(b)}, "")
+	for _, f := range [][3]string{
+		{"if i < n { l.items[i] } else { e }", "if i > 0 && i < n { l.items[i] } else { e }", mine},             // the first is lost as the table grows
+		{"    l.items[n] := x\n", "    l.items[0] := x\n", mine},                                                // x in another's place
+		{"    l.size := n + 1\n", "    l.size := n\n", mine},                                                    // and not counted
+		{"0..2 * n + 15 }", "0..4 * n + 15 }", mine},                                                            // a table longer than a List's may be
+		{"l.size); l.items[l.size] }", "l.size); l.items[0] }", mine},                                           // another than the last
+		{"l.size); l.items[l.size] }", "l.size); x = l.items[l.size]; l.items[0] := x; x }", mine},              // the last, and the first is changed
+		{"fn alone(l) { alloc(array { l.items[k]", "fn alone(l) { alloc(array { l.items[l.size - 1 - k]", mine}, // backwards
+	} {
+		if n := strings.Count(string(b), f[0]); n != 1 {
+			t.Fatalf("list.oro has %q %d times, and the fault changes it once", f[0], n)
+		}
+		refusedWith(t, f[1]+" for "+f[0], once, map[string]string{"list": strings.Replace(string(b), f[0], f[1], 1)}, f[2])
+	}
 }

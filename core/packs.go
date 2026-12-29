@@ -210,6 +210,20 @@ func unpack(name string, l *Lam) (*Lam, error) {
 	}
 	nc.laws = c.Pre == nil
 	var err error
+	// EVERY PARAMETER IS IN SCOPE IN EVERY SET: a set may be of a record that stands behind it, `fn f(q ∈ One(m), m ∈ Way)`, whose parts were not known when the set was read above. Its
+	// condition then named m, which is no parameter any more, and was dropped (onerecord-2026-12-29 §4).
+	if !PlantLaterWayUnread {
+		for i := range nc.Params {
+			if nc.Params[i].Set, err = put(nc.Params[i].Set); err != nil {
+				return nil, err
+			}
+		}
+		for i := range pre {
+			if pre[i], err = put(pre[i]); err != nil {
+				return nil, err
+			}
+		}
+	}
 	if nc.Pre, err = put(c.Pre); err != nil {
 		return nil, err
 	}
@@ -233,6 +247,9 @@ func unpack(name string, l *Lam) (*Lam, error) {
 	markLine(nl.Body, LineOf(l.Body))
 	return &nl, nil
 }
+
+// PlantLaterWayUnread reads a set's record of functions only where it stands before (TestASetIsOfWhatStandsBehindIt).
+var PlantLaterWayUnread bool
 
 // PlantTheoryLawsDropped takes a record of functions apart and drops what its set says of it, so a subtraction is given for a monoid (TestAMonoidIsASet).
 var PlantTheoryLawsDropped bool

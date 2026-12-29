@@ -124,7 +124,6 @@ fn longer(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, p
 // ---- lent as one thing ------------------------------------------------------
 
 // The things, a table of them, and the nodes, which say what each stretch of them put together is. What is promised is promised of the things, and the nodes are nobody's but these functions'.
-// (The three below ask for `ok` where the others of the library have the set: a set that is given a way whose parameter stands behind its own does not find it, onerecord-2026-12-29 §4.)
 pub set Tree(size, m) = set { q ∈ record { things ∈ Array(Int), nodes ∈ Array(Int) } : ok(q, size, m) }
 pub fn ok(q, size, m) {
     len(q.things) == len(q.nodes) && (∀ k ∈ 0..len(q.nodes) - 1 : 0 <= q.nodes[k] && q.nodes[k] < size) && (∀ k ∈ 0..len(q.things) - 1 : 0 <= q.things[k] && q.things[k] < size) &&
@@ -132,21 +131,21 @@ pub fn ok(q, size, m) {
 }
 
 // The first k things, put together.
-pub fn upto(q ∈ record { things ∈ Array(Int), nodes ∈ Array(Int) }, k ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) (r ∈ Int)
-    where k <= len(q.things) && ok(q, size, m)
+pub fn upto(q ∈ Tree(size, m), k ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) (r ∈ Int)
+    where k <= len(q.things)
     ensure r == algebra.folded(q.things, k, m) && 0 <= r && r < size
 { walked(q.nodes, k, size, m) }
 
 // Things i to k - 1 put together: the first k with the first i taken out again.
-pub fn stretch(q ∈ record { things ∈ Array(Int), nodes ∈ Array(Int) }, i ∈ Nat, k ∈ Nat, size ∈ Nat, m ∈ algebra.Group(0..size - 1)) (r ∈ Int)
-    where i <= k && k <= len(q.things) && ok(q, size, m)
+pub fn stretch(q ∈ Tree(size, m), i ∈ Nat, k ∈ Nat, size ∈ Nat, m ∈ algebra.Group(0..size - 1)) (r ∈ Int)
+    where i <= k && k <= len(q.things)
     ensure m.op(algebra.folded(q.things, i, m), r) == algebra.folded(q.things, k, m) && 0 <= r && r < size
 { without(walked(q.nodes, i, size, m), walked(q.nodes, k, size, m), size, m) }
 
 // x put with thing i.
-pub fn add(q ∈ record { things ∈ Array(Int), nodes ∈ Array(Int) } inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
-    where i < len(q.things) && x < size && ok(q, size, m)
-    ensure ok(q', size, m) && len(q'.things) == len(q.things) && q'.things[i] == m.op(q.things[i], x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k])
+pub fn add(q ∈ Tree(size, m) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
+    where i < len(q.things) && x < size
+    ensure len(q'.things) == len(q.things) && q'.things[i] == m.op(q.things[i], x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k])
 { put_in(q.nodes, q.things, i, x, size, m) }
 
 // A tree of its own, for as long as the block it is made in.

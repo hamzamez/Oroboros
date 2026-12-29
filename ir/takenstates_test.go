@@ -109,57 +109,63 @@ func readTaken(t *testing.T, body string) *Func {
 	return p.Funcs[0]
 }
 
+// roundsText is a function that holds what it is given over a loop of k cells, each chosen in the round and all read by what says whether another comes.
+func roundsText(k int) string {
+	var b strings.Builder
+	b.WriteString(takenGives)
+	n := 3 + k + 1
+	b.WriteString("(val (%3 (int 1 1)) (const 1))\n(val")
+	for i := range k {
+		fmt.Fprintf(&b, " (%%%d (int 1 2))", n+i)
+	}
+	res := n
+	n += k
+	b.WriteString(" (loop (init")
+	for range k {
+		b.WriteString(" %3")
+	}
+	b.WriteString(") (region (params")
+	at := n
+	for i := range k {
+		fmt.Fprintf(&b, " (%%%d (int 1 2))", at+i)
+	}
+	n += k
+	b.WriteString(")")
+	next := make([]int, k)
+	for i := range k {
+		fmt.Fprintf(&b, `(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))(val (%%%d (int 1 2)) (if %%%d (region (val (%%%d (int 2 2)) (const 2))(yield %%%d)) (region (yield %%%d))))`+"\n",
+			n, n+1, n+2, n, n+1, n+3, n+2, n+4, n+4, at+i)
+		next[i] = n + 3
+		n += 5
+	}
+	sum := next[0]
+	for i := 1; i < k; i++ {
+		fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(val (%%%d (int 1 2)) (if %%%d (region (yield %%%d)) (region (yield %%%d))))", n, next[i], n+1, n, sum, next[i])
+		sum = n + 1
+		n += 2
+	}
+	fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(branch %%%d (region (continue", n, sum, n)
+	for _, v := range next {
+		fmt.Fprintf(&b, " %%%d", v)
+	}
+	b.WriteString(")) (region (break")
+	for _, v := range next {
+		fmt.Fprintf(&b, " %%%d", v)
+	}
+	n++
+	fmt.Fprintf(&b, "))))))\n(val (%%%d (int -2147483648 2147483647)) (call \"#raw:windows/winuser:ReleaseDC\" %%1 %%2))\n(val (%%%d bool) (eq %%%d %%3))(yield %%0))))\n", n, n+1, res)
+	return b.String()
+}
+
 // THE CHOICES OF A ROUND ARE FORGOTTEN FIRST, where the loop holds what was given and ends it after: k cells written in the round, all read by what says whether another comes, are not 2^k states.
 func TestALoopsChoicesAreForgottenFirst(t *testing.T) {
 	planted.Beside(t)
 	tg := llvmTarget(t)
 	states := func(k int) int {
-		var b strings.Builder
-		b.WriteString(takenGives)
-		n := 3 + k + 1
-		b.WriteString("(val (%3 (int 1 1)) (const 1))\n(val")
-		for i := range k {
-			fmt.Fprintf(&b, " (%%%d (int 1 2))", n+i)
-		}
-		res := n
-		n += k
-		b.WriteString(" (loop (init")
-		for range k {
-			b.WriteString(" %3")
-		}
-		b.WriteString(") (region (params")
-		at := n
-		for i := range k {
-			fmt.Fprintf(&b, " (%%%d (int 1 2))", at+i)
-		}
-		n += k
-		b.WriteString(")")
-		next := make([]int, k)
-		for i := range k {
-			fmt.Fprintf(&b, `(val (%%%d (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))(val (%%%d (int 7 7)) (const 7))(val (%%%d bool) (gt %%%d %%%d))(val (%%%d (int 1 2)) (if %%%d (region (val (%%%d (int 2 2)) (const 2))(yield %%%d)) (region (yield %%%d))))`+"\n",
-				n, n+1, n+2, n, n+1, n+3, n+2, n+4, n+4, at+i)
-			next[i] = n + 3
-			n += 5
-		}
-		sum := next[0]
-		for i := 1; i < k; i++ {
-			fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(val (%%%d (int 1 2)) (if %%%d (region (yield %%%d)) (region (yield %%%d))))", n, next[i], n+1, n, sum, next[i])
-			sum = n + 1
-			n += 2
-		}
-		fmt.Fprintf(&b, "(val (%%%d bool) (eq %%%d %%3))(branch %%%d (region (continue", n, sum, n)
-		for _, v := range next {
-			fmt.Fprintf(&b, " %%%d", v)
-		}
-		b.WriteString(")) (region (break")
-		for _, v := range next {
-			fmt.Fprintf(&b, " %%%d", v)
-		}
-		n++
-		fmt.Fprintf(&b, "))))))\n(val (%%%d (int -2147483648 2147483647)) (call \"#raw:windows/winuser:ReleaseDC\" %%1 %%2))\n(val (%%%d bool) (eq %%%d %%3))(yield %%0))))\n", n, n+1, res)
-		c, err := checkTaken(tg, readTaken(t, b.String()))
+		src := roundsText(k)
+		c, err := checkTaken(tg, readTaken(t, src))
 		if err != nil {
-			t.Fatal(err, "\n", b.String())
+			t.Fatal(err, "\n", src)
 		}
 		return c
 	}
@@ -474,5 +480,30 @@ func TestWhatChoosesAReadingIsForgotten(t *testing.T) {
 	PlantReadingDecides = false
 	if b < 8*a {
 		t.Errorf("what chose the reading remembered, 4 numbers are walked in %d states and 8 in %d: the test sees nothing", a, b)
+	}
+}
+
+// A WALK OF TOO MANY WAYS IS STOPPED, and the program refused, whatever it holds: the states of one game were all the memory there was.
+func TestAWalkOfTooManyWaysIsStopped(t *testing.T) {
+	planted.Beside(t)
+	tg := llvmTarget(t)
+	ask := func(most int) error {
+		_, err := checkTakenIn(tg, readTaken(t, roundsText(8)), most)
+		return err
+	}
+	if err := ask(20); err == nil || !strings.Contains(err.Error(), "is not followed on every path: there are more than 20") {
+		t.Errorf("a walk of more than 20 states goes on: %v", err)
+	}
+	if err := ask(mostWays); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantWaysUnbounded = true
+	err := ask(20)
+	PlantWaysUnbounded = false
+	if err != nil {
+		t.Errorf("with the fault it goes on, and got %v", err)
 	}
 }

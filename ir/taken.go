@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"crypto/sha256"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -71,7 +73,10 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 }
 
 // checkTaken is CheckTaken with how many states it walked.
-func checkTaken(tg *emit.Target, f *Func) (int, error) {
+func checkTaken(tg *emit.Target, f *Func) (int, error) { return checkTakenIn(tg, f, mostWays) }
+
+// checkTakenIn is checkTaken with no more than so many states to a walk.
+func checkTakenIn(tg *emit.Target, f *Func, most int) (int, error) {
 	var made, takes, mine []loc
 	has := map[V]bool{}
 	var cells []string // the slot leaves of a kind some call takes
@@ -108,7 +113,7 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 	if len(made)+len(takes)+len(cells)+len(mine) == 0 {
 		return 0, nil
 	}
-	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}, has: has}
+	t := &takenCtx{tg: tg, f: f, most: most, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}, owns: map[string]bool{}, has: has}
 	t.place(f.Body, loc{})
 	t.propositions()
 	for a, bs := range t.w.same {
@@ -245,7 +250,7 @@ var PlantCellUnasked bool
 
 // cell walks f with what leaf l has.
 func (t *takenCtx) cell(l string) error {
-	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, "", "what a cell of the program's state had"
+	t.seen, t.todo, t.kind, t.by = map[[16]byte]bool{}, nil, "", "what a cell of the program's state had"
 	t.decide = nil
 	t.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -398,6 +403,7 @@ func (t *takenCtx) cellStep(h lockState, s *Stmt, next *lockState) (done bool, e
 var PlantCellNamesLast bool
 
 type takenCtx struct {
+	most   int        // the states a walk may have
 	coarse bool       // this walk forgets what a loop's end rests on (pathsOf)
 	slot   bool       // the answer is under the tag of a sum, whose slot is none in the other arms
 	mine   bool       // what is followed is what a body is given to give up
@@ -421,7 +427,7 @@ type takenCtx struct {
 	alias  map[V]V             // a π to what it renames
 	owns   map[string]bool     // the slot leaves it gives something to, or takes something out of
 	said   map[V]bool          // what the function says it gives, `ensure r ↦ _`
-	seen   map[string]bool     // the states asked
+	seen   map[[16]byte]bool   // the states asked, each by its digest
 	todo   []lockState
 	kind   string // the set of what was given
 	held   string // the table it holds, as the declaration names it
@@ -640,7 +646,7 @@ type lockState struct {
 	full    bool       // it was asked whether it is none, and is not
 }
 
-func (h lockState) key() string {
+func (h lockState) key() [16]byte {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows, h.void, h.full)
 	set := func(m map[V]bool) map[V]int64 {
@@ -661,7 +667,8 @@ func (h lockState) key() string {
 			fmt.Fprintf(&b, "%d:%d ", v, m[V(v)])
 		}
 	}
-	return b.String()
+	d := sha256.Sum256([]byte(b.String())) // written out, the states of one game were 20 GB (takenways-2026-12-29)
+	return [16]byte(d[:16])
 }
 
 func (h lockState) copy() lockState {
@@ -943,12 +950,36 @@ func (t *takenCtx) pathsOf(at loc, v V, holds map[V]bool, by string) error {
 	if err == nil {
 		return nil
 	}
+	if errors.As(err, new(tooManyWays)) { // the walk that knows more has as many
+		return err
+	}
 	t.owns = owns
-	return t.pathsKnowing(at, v, holds, by)
+	full := t.pathsKnowing(at, v, holds, by)
+	if errors.As(full, new(tooManyWays)) {
+		return fmt.Errorf("%w. Which of the program's paths come there is not known: there are more than %d", err, t.most)
+	}
+	return full
 }
 
+// A WALK HAS SO MANY STATES AND NO MORE, and then the program is refused by what the walk that knows less says, whose refusal is one of a program that may be right and never the reverse. Its states are the sets of what is remembered,
+// 2^k of k truths: a compile of a game of 1,260 lines held 25.7 GB of them, and the machine with it (takenways-2026-12-29).
+const mostWays = 1 << 18
+
+// tooManyWays is a walk that was stopped.
+type tooManyWays struct {
+	by   string
+	most int
+}
+
+func (e tooManyWays) Error() string {
+	return fmt.Sprintf("%s is not followed on every path: there are more than %d, each a choice made while it is held. Hold it for less of the program, or make what chooses there a definition of its own", e.by, e.most)
+}
+
+// PlantWaysUnbounded walks them all, as before (TestAWalkOfTooManyWaysIsStopped).
+var PlantWaysUnbounded bool
+
 func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error {
-	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], by
+	t.seen, t.todo, t.kind, t.by = map[[16]byte]bool{}, nil, t.f.Types[v], by
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
 	if t.probe != nil || t.when != nil && !PlantGivenAlways {
@@ -961,6 +992,9 @@ func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error 
 
 func (t *takenCtx) walk() error {
 	for len(t.todo) > 0 {
+		if len(t.seen) > t.most && !PlantWaysUnbounded {
+			return tooManyWays{t.by, t.most}
+		}
 		h := t.todo[len(t.todo)-1]
 		t.todo = t.todo[:len(t.todo)-1]
 		if err := t.step(h.copy()); err != nil {

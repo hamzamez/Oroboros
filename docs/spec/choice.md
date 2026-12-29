@@ -164,6 +164,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `case { a > 5 -> 1; a <= 5 -> 2 }` | *"the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are"* |
 | `case a { 0 -> 10; 1 -> 20; 2 -> 30 }`, `a ∈ 0..3` | *"a case is not proven exhaustive: what its other arms leave is not inside its last arm: a = 2 does not follow"* |
 | `case s { 'circle(r) -> r; 'square(a) -> a }` | *"case on Shape is not exhaustive: point is unmatched. Add it a clause, or an `else`"* |
+| `case s { 'circle(r) -> r; 'square(a) -> a }`, `s ∈ Shape ∖ 'point` | **accepted**: that the arms cover the value is a claim, of constructors as of integers, and its set proves it. So does `if s != 'point { … }`. A constructor the value may be of is refused in the function, whoever calls it |
 | `case a { 1 -> 1; 1 -> 2; _ -> 3 }` | *"the arm 1 can never be chosen: every value it matches is taken by the arms above it"* |
 | `case b { true -> 1; false -> 2; _ -> 3 }` | the same, of `_` |
 | `case s { "a" -> 1; "b" -> 2 }` | *"a case is not proven exhaustive … s = "b" does not follow"* |

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 472 planted faults, registered so that a memo can key on the active ones.
+// 479 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -136,6 +136,7 @@ func init() {
 		"PlantEmptyPartByEquality":      &PlantEmptyPartByEquality,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
 		"PlantEmptyTableAsked":          &PlantEmptyTableAsked,
+		"PlantEmptyTablesRuleOwes":      &PlantEmptyTablesRuleOwes,
 		"PlantEncodingApart":            &PlantEncodingApart,
 		"PlantEnsureWhole":              &PlantEnsureWhole,
 		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
@@ -223,6 +224,7 @@ func init() {
 		"PlantKeptOfAValue":             &PlantKeptOfAValue,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
+		"PlantKeysOfNoSort":             &PlantKeysOfNoSort,
 		"PlantKeysTwice":                &PlantKeysTwice,
 		"PlantKindLeftUnasked":          &PlantKindLeftUnasked,
 		"PlantKindsAtEachBody":          &PlantKindsAtEachBody,
@@ -230,6 +232,7 @@ func init() {
 		"PlantLawNotReadThrough":        &PlantLawNotReadThrough,
 		"PlantLawUncounted":             &PlantLawUncounted,
 		"PlantLeftOutFirstWins":         &PlantLeftOutFirstWins,
+		"PlantLeftOutUnasked":           &PlantLeftOutUnasked,
 		"PlantLemmaImpure":              &PlantLemmaImpure,
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,
 		"PlantLentHandedUnnamed":        &PlantLentHandedUnnamed,
@@ -336,6 +339,7 @@ func init() {
 		"PlantPrinterNamesSaid":         &PlantPrinterNamesSaid,
 		"PlantProcessesPrinted":         &PlantProcessesPrinted,
 		"PlantProductOwesNothing":       &PlantProductOwesNothing,
+		"PlantProductsRuleReadsNow":     &PlantProductsRuleReadsNow,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantPromiseOnItsBodysWord":    &PlantPromiseOnItsBodysWord,
 		"PlantPromiseWhole":             &PlantPromiseWhole,
@@ -382,6 +386,7 @@ func init() {
 		"PlantRuleOfVariantsUnasked":    &PlantRuleOfVariantsUnasked,
 		"PlantRuleReadAsRule":           &PlantRuleReadAsRule,
 		"PlantRuleReadsNow":             &PlantRuleReadsNow,
+		"PlantRuleReadsNowInClaims":     &PlantRuleReadsNowInClaims,
 		"PlantRuleReadsObjectLate":      &PlantRuleReadsObjectLate,
 		"PlantRuleSaidNew":              &PlantRuleSaidNew,
 		"PlantRuleWriteLost":            &PlantRuleWriteLost,
@@ -440,6 +445,7 @@ func init() {
 		"PlantTextLoopIsCode":           &PlantTextLoopIsCode,
 		"PlantTextStaged":               &PlantTextStaged,
 		"PlantTextsUncompared":          &PlantTextsUncompared,
+		"PlantTheoremLookedInto":        &PlantTheoremLookedInto,
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,
 		"PlantThrownAwayAsked":          &PlantThrownAwayAsked,
@@ -478,6 +484,7 @@ func init() {
 		"PlantWritingCallIsUnit":        &PlantWritingCallIsUnit,
 		"PlantWrittenLiteralShared":     &PlantWrittenLiteralShared,
 		"PlantWrittenOnce":              &PlantWrittenOnce,
+		"PlantZeroRuleFilled":           &PlantZeroRuleFilled,
 		"PlantZerosOfNoSort":            &PlantZerosOfNoSort,
 	})
 }

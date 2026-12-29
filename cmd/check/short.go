@@ -116,14 +116,15 @@ func (c *checker) shortRule() (runs func(testKey) bool, ok bool, err error) {
 	if !ok || baseMoved(changed) {
 		return nil, false, nil
 	}
-	var emitted []string
+	// what the sweep found changed: a short run's sweep has run alone before any test does (main.go)
+	var texts []string
 	for _, ch := range c.changes {
 		if ch.kind != textRenamed {
-			emitted = append(emitted, strings.Fields(ch.key)[0])
+			texts = append(texts, strings.Fields(ch.key)[0])
 		}
 	}
 	edited := editedIn(c.root, changed)
-	return func(k testKey) bool { return shortRuns(k, whens, changed, emitted, edited) }, true, nil
+	return func(k testKey) bool { return shortRuns(k, whens, changed, texts, edited) }, true, nil
 }
 
 // baseMoved says the branch has accepted an emission of its own already: what changed is then not what differs from the baseline, and no test can be left out by it.

@@ -640,7 +640,9 @@ func TestATableFilledHasItsClaimedSet(t *testing.T) {
 		return
 	}
 	ir.PlantElementsClaimUntried = true
+	ir.PlantZerosStayWritten = true // a table written whole has the set of what was stored (ir/fill.go)
 	notWithout(t, two, "22", "go")
+	ir.PlantZerosStayWritten = false
 	ir.PlantElementsClaimUntried = false
 }
 

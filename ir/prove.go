@@ -22,6 +22,8 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
+	before    bool // a chain's arms are counted a choice deeper each, for a claim is asked of a long chain's ends after it is asked at the join
+	cut       bool // an exit was left unasked, too deep
 	sidesLost int  // how often in a row the whole sides of a function's laws proved nothing
 	ofGoal    bool // the formula being made is of the claim asked
 	tg        *emit.Target
@@ -1578,7 +1580,7 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 			if !f.hasEl || f.el.bot {
 				return nil
 			}
-			return ofTable(f.el, presburger.Var(n))
+			return x.entryIn(f.el, t, i, presburger.Var(n))
 		})
 	}()
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
@@ -1604,9 +1606,26 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		if !said {
 			return nil
 		}
-		return ofTable(among, l)
+		return x.entryIn(among, t, i, l)
 	})
 }
+
+// entryIn says that l, which t holds at i, is in a range known of t's entries.
+//
+// A TABLE HAS NO ENTRY PAST ITS END, and a question may speak of one: an instance of a ∀ at an index of another table's. What is said of it there must have a model, and all that is said has one, in which each table goes on
+// for ever with 0: a frame, t'[i] = t[i] where nothing was stored, is 0 = 0, a new table's zeros are zeros, and a range that has 0 in it holds. One that has not is said of the entries alone. Said everywhere it stood beside
+// `t[i] = 0 of the table this one was filled from`, no i was past the end, and from that anything follows: every letter of any text was below 128 (wholefill-2026-12-29).
+func (x *prover) entryIn(among iv, t V, i, l presburger.Lin) []*presburger.Formula {
+	all := joinIV(among, exactIV(0))
+	if all == among || among.bot || PlantRangePastItsEnd {
+		return ofTable(among, l)
+	}
+	in := presburger.And(ofTable(among, l)...)
+	return append(ofTable(all, l), presburger.Or(presburger.Ge(i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(i.Add(x.length(t), -1)), in))
+}
+
+// PlantRangePastItsEnd says it at every index (TestARangeIsOfATablesEntries).
+var PlantRangePastItsEnd bool
 
 // PlantArmsOperandAnywhere takes that set whether the arm was come to or not. PlantArmsOperandUnranged leaves out the set of a value made in an arm the question is not in (TestAHostsConstantsInAnOr).
 var PlantArmsOperandUnranged, PlantArmsOperandAnywhere bool
@@ -1937,6 +1956,7 @@ type query struct {
 	used  map[*Region][]bool
 	hard  bool
 	last  bool // the last attempt
+	bare  bool // of a claim of no value, `0 != 0`, which holds where no run comes: what is known at the head of each region on the way is of it (TestATableOfNoEntriesOwesNothing)
 	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
 	lawed bool // a law is among what is asked, so that fewer facts may do
 	ofAll bool // of a claim that says something of every element
@@ -2218,7 +2238,7 @@ func (q *query) spread(n int) {
 				// A CONDITION ON THE WAY IS TAKEN WHATEVER IT TOUCHES, in the pass that takes joins: `if nw >= 1 { a[0] }` with nw
 				// a loop's count says nothing of len(a) until the loop's join relates them, and the join is taken only once nw is
 				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
-				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch {
+				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch || f.at < 0 && q.hard && q.bare && !PlantNowhereUnasked {
 					q.used[r][i] = true
 					q.add(known.Said(q.x.place[r].Past(f.at), f.f))
 				}
@@ -2251,6 +2271,9 @@ func (q *query) withinLoop(s *Stmt) bool {
 	_, in := q.way[s.Sub[0]]
 	return in
 }
+
+// PlantNowhereUnasked asks a claim of no value of nothing (TestATableOfNoEntriesOwesNothing).
+var PlantNowhereUnasked bool
 
 // PlantLoopExitInside reads a loop's exit inside its own body (TestALentBufferIsWrittenByItsCall, by the evaluator).
 var PlantLoopExitInside bool
@@ -2389,6 +2412,22 @@ func (x *prover) named(f *presburger.Formula) []string {
 	return ns
 }
 
+// deeper is the depth of what exit r of a choice at depth hands over. A CHAIN IS ONE CHOICE, `a -> …; b -> …; else -> …`, held as choices one in another: an exit that hands on what the choice at its end gave is no deeper. The bound is on
+// choices of choices, whose exits multiply, and a chain's are added; counted a depth each, nothing was known of a fifth arm or a later one, and a loop with six operations of a list in a `case` was refused (chains-2026-12-29).
+func (x *prover) deeper(r *Region, depth int) int {
+	if n := len(r.Stmts); n > 0 && r.Stmts[n-1].Op == OIf && !PlantChainIsDeep && !x.before {
+		for _, a := range r.Args {
+			if slices.Contains(r.Stmts[n-1].Res, x.rep(a)) {
+				return depth
+			}
+		}
+	}
+	return depth + 1
+}
+
+// PlantChainIsDeep counts each arm of a chain a choice deeper, as before (TestAChainIsOneChoice).
+var PlantChainIsDeep bool
+
 // joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
 func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 	if depth > 4 {
@@ -2426,7 +2465,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 				return
 			}
 			q := x.query(x.way(r, len(r.Stmts), sub), true)
-			q.depth = depth + 1
+			q.depth = x.deeper(r, depth)
 			end := x.place[r].Past(len(r.Stmts) - 1)
 			for k, v := range s.Res {
 				if k >= len(r.Args) || x.unchosen(r.Args[k]) {
@@ -3404,6 +3443,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		gathered := func(whole bool) *query {
 			q := x.query(way, try.hard)
 			q.last, q.ofAll, q.whole = k == 3, len(x.named(neg)) > 0, whole
+			q.bare = len(neg.Free()) == 0
 			q.suppose(neg)
 			q.spread(try.n)
 			if try.hard {
@@ -4027,17 +4067,31 @@ func (x *prover) holds(r *Region, at int, p *Prop, args []V) bool {
 // (proofcost-2026-12-19). PlantExitsAskedLast.
 func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool {
 	chosen := !PlantExitsAskedLast && (x.chosenTable(r, at, args) || x.lawOfThree())
-	if chosen && (x.proveTo(r, at, p, args, 2) > 0 || x.atExits(r, at, p, args, depth)) {
-		return true
+	short := false // the exits asked were not all there are: a chain of many arms
+	if chosen {
+		if x.proveTo(r, at, p, args, 2) > 0 {
+			return true
+		}
+		was, cut := x.before, x.cut
+		x.before, x.cut = !PlantLongChainFirst, false
+		ok := x.atExits(r, at, p, args, depth)
+		short = x.cut && !was
+		x.before, x.cut = was, cut || x.cut
+		if ok {
+			return true
+		}
 	}
 	if x.prove(r, at, p, args) > 0 {
 		return true
 	}
 	hyps := x.lastHyps
-	ok := !chosen && x.atExits(r, at, p, args, depth)
+	ok := (!chosen || short) && x.atExits(r, at, p, args, depth)
 	x.lastHyps = hyps
 	return ok
 }
+
+// PlantLongChainFirst asks all the exits of a chain of many arms before the join (TestAProofAsksWhereItIsKnown).
+var PlantLongChainFirst bool
 
 // PlantExitsAskedLast asks a claim of a chosen table at the join first, as before (TestAProofAsksWhereItIsKnown).
 var PlantExitsAskedLast bool
@@ -4106,6 +4160,7 @@ func (x *prover) chosenTable(r *Region, at int, args []V) bool {
 // computed before the statement. What lies between the statement and the claim is left out, which only loses what is known. PlantExitsUnasked.
 func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 	if PlantExitsUnasked || depth > 3 {
+		x.cut = x.cut || depth > 3
 		return false
 	}
 	var s *Stmt // the last choice or loop before the point that made one of the claim's values
@@ -4152,7 +4207,7 @@ func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 			return
 		}
 		asked++
-		all = x.holdsFrom(r, len(r.Stmts), p, there, depth+1)
+		all = x.holdsFrom(r, len(r.Stmts), p, there, x.deeper(r, depth))
 	}
 	for _, sub := range s.Sub {
 		exit(sub)
@@ -4520,6 +4575,19 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					c.P = Neg(p)
 					return proves(tg, f, o)
 				}}
+			}
+			if set, ok := strings.CutPrefix(c.SayPart, core.SaidSep); ok { // the constructors a `case` has no arm for, those the value may be of (core.CaseLeaves)
+				var may []string
+				p := c.P
+				for i, q := range p.Subs {
+					if c.P = q; !proves(tg, f, o) {
+						may = append(may, c.Parts[i])
+					}
+				}
+				if c.P = p; len(may) > 0 {
+					return fmt.Errorf("%s: %s", at, core.CaseLeaves(set, may))
+				}
+				return fmt.Errorf("%s: %s", at, c.Say)
 			}
 			if no, ran := st.no[c]; ran {
 				// OF NO LOOP, what is known has a model that is what the function is given, and the least of them says it best; of a loop it may be no round there is

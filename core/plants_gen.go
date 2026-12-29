@@ -2,7 +2,7 @@
 
 package core
 
-// 187 planted faults, registered so that a memo can key on the active ones.
+// 190 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":            &PlantAddressCarries,
@@ -39,6 +39,7 @@ func init() {
 		"PlantChildAbsolute":             &PlantChildAbsolute,
 		"PlantChildTwiceUnchecked":       &PlantChildTwiceUnchecked,
 		"PlantChildUnresolved":           &PlantChildUnresolved,
+		"PlantClaimAsksTheHost":          &PlantClaimAsksTheHost,
 		"PlantClaimsUnnumbered":          &PlantClaimsUnnumbered,
 		"PlantClauseUnasked":             &PlantClauseUnasked,
 		"PlantComponentIsTheResult":      &PlantComponentIsTheResult,
@@ -168,6 +169,7 @@ func init() {
 		"PlantTagIsAName":                &PlantTagIsAName,
 		"PlantTagOfOneArgument":          &PlantTagOfOneArgument,
 		"PlantTagReadAsDefinition":       &PlantTagReadAsDefinition,
+		"PlantTagsCoverUnasked":          &PlantTagsCoverUnasked,
 		"PlantTelescopeRefused":          &PlantTelescopeRefused,
 		"PlantTheoremUnread":             &PlantTheoremUnread,
 		"PlantTheoryLawsDropped":         &PlantTheoryLawsDropped,
@@ -188,6 +190,7 @@ func init() {
 		"PlantVariantTableNoSet":         &PlantVariantTableNoSet,
 		"PlantWildcardShownAsTag":        &PlantWildcardShownAsTag,
 		"PlantWrittenAllAsked":           &PlantWrittenAllAsked,
+		"PlantWrittenTagUnread":          &PlantWrittenTagUnread,
 		"PlantWrittenUnresolved":         &PlantWrittenUnresolved,
 		"PlantZAscribedAsWord":           &PlantZAscribedAsWord,
 		"PlantZeroPartsFilled":           &PlantZeroPartsFilled,

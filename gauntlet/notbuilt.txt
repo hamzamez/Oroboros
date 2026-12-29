@@ -207,18 +207,6 @@ use int
 fn L(n ∈ Int, d ∈ 1..) (r ∈ Int) ensure int.common(int.abs(r), d) == int.common(int.abs(r), d) { if n > d { n } else { -n } }
 export fn main() (Int) { 0 }
 
-## copied-table go
-What is known of a rule's entries is lost where another rule copies it. Filled by stores it is kept.
-refused: "need's parameter d is in 1.., which is not proven here"
-fn need(d ∈ 1..) (Int) { d }
-fn lp(n ∈ Int) (r ∈ 1..) { loop x = n, y = 1 invariant y >= 1 { x <= 0 -> y; else -> again(x - 1, y + y) } }
-export fn f(n ∈ 1..9, k ∈ 0..8) (Int) where k < n {
-  s = array { lp(i) : i ∈ 0..n - 1 }
-  var t := array { s[i] : i ∈ 0..n - 1 }
-  loop i = 0 { i >= n -> (); else -> { t[i] := need(t[i]) + 1; again(i + 1) } }
-  need(t[k])
-}
-
 ## empty-table-of-records go
 An empty table of records has no columns.
 refused: "gives a table of one shape and another of another"
@@ -247,3 +235,72 @@ What a loop's one exit knows is lost where another arm ends the program and the 
 refused: "does not establish its `ensure`, n <= 9"
 fn small(n ∈ 0..99) () ensure n <= 9 { loop i = 0 invariant 0 <= i && i <= 9 && i <= n { i >= n -> (); i < 9 -> again(i + 1); else -> abandon("too long") } }
 export fn f(n ∈ 0..99) (0..9) { small(n); n }
+
+## case-over-a-part-that-jumps go
+A `case` that leaves out a constructor its value's set has not, its last arm going round a loop: the claim would stand before a jump, which is not built (`else` says it).
+refused: "case on Colour is not exhaustive: blue is unmatched"
+set Colour = 'red ∪ 'green ∪ 'blue
+export fn f(n ∈ 0..9) (Int) { c = if n < 5 { 'red } else { 'green }; loop i = 0 invariant 0 <= i { i > 9 -> i; else -> case c { 'red -> i; 'green -> again(i + 1) } } }
+
+## chosen-integer-beside-a-double go
+An integer beside a double is converted where it is a parameter or a constant, and not where an `if` chose it (the raylib session's wall 33).
+refused: "no declaration of target go realizes it"
+export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 800 }) (F64) { up = if x < 1 { -7 } else { 7 }; round(F64, x + up) }
+
+## double-doubled-in-a-loop go
+A double doubled six times is at most 64: the rounds of a loop bound an integer it adds to and not a double it multiplies (wall 27).
+refused: "may overflow F64"
+export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 1 }) (F64) { loop i = 0, a = x invariant 0 <= i && 0 <= a { i >= 6 -> a; else -> again(i + 1, round(F64, a * 2)) } }
+
+## a-square-rounded go
+A square is 0 or more, and so is its rounding, for rounding keeps the order and 0 is a double (wall 28).
+refused: "does not establish its `ensure`, 0 <= r"
+fn sq(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }
+export fn f(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (F64) { sq(x) }
+
+## index-bounded-by-a-claim go
+A number that only a claim keeps in the word is held above it, since the intervals choose how it is held.
+refused: "an index is held in arbitrary precision"
+use io
+use os
+export fn main() () {
+    b = len(os.Args()) % 3
+    var back := array { 1 : _ ∈ 0..99 }
+    var u := array { 0 : _ ∈ 0..3 }
+    n = loop n = 1 invariant 1 <= n && n <= 90 && (∀ k ∈ 0..3 : 0 <= u[k] && u[k] < n) && (∀ k ∈ 1..n - 1 : 1 <= back[k] && back[k] <= k) {
+        n >= 90 -> n
+        else -> {
+            l = u[(n + b) % 4]
+            r = if l == 0 || n % 3 == 0 { back[n] := n - l; n } else { l - back[l] }
+            u[n % 4] := r
+            again(n + 1)
+        }
+    }
+    io.print_int(u[b] + n)
+}
+
+## a-sets-way-behind-it go
+A set given a record of functions, `One(m)`, is not read where the parameter m stands behind the one it is a set of; before it, it is ([onerecord](results/onerecord-2026-12-29.md) §4).
+refused: "does not establish its `ensure`"
+use io
+use os
+set Way = record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }
+fn fold(t ∈ Array(Int), n ∈ Nat, m ∈ Way) (Int) { if n <= 0 { m.unit } else { m.op(fold(t, n - 1, m), t[n - 1]) } }
+set One(m) = set { q ∈ record { items ∈ Array(Int), sum ∈ Int } : q.sum == fold(q.items, 3, m) && len(q.items) == 3 }
+fn f(q ∈ One(m), m ∈ Way) (r ∈ Int) ensure r == fold(q.items, 3, m) { q.sum }
+export fn main() () { b = len(os.Args()) mod 9; way = record { unit : 0, op : fn(a, b) { a + b } }; q = record { items : array { b, 0, 0 }, sum : b }; assert fold(q.items, 3, way) == b; io.print_int(f(q, way)) }
+
+## a-copy-of-a-records-table go
+A copy made of a table that is a part of a record is not known to hold what the part held; of a table lent by itself it is (onerecord §4).
+refused: "does not establish its `ensure`"
+use io
+use os
+use sort
+fn f(q ∈ record { items ∈ Array(Int), size ∈ Nat } inout, x ∈ Int) () where q.size < len(q.items) ensure ∀ y ∈ Int : sort.count(q'.items, q.size, y) == sort.count(q.items, q.size, y)
+{
+    was = alloc(array { q.items[k] : k ∈ 0..len(q.items) - 1 })
+    q.items[q.size] := x
+    assert sort.alike(was, q.items, q.size)
+    ()
+}
+export fn main() () { b = len(os.Args()) mod 9; var t := array { 0 : _ ∈ 0..15 }; var q := record { items : t, size : b }; f(q, b); io.print_int(q.items[0]) }

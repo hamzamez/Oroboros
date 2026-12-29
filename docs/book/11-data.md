@@ -365,7 +365,9 @@ export fn stop(n ∈ 0..2) (Bool) {
 
 <!-- gen go docs/book/code/data/no-missing.oro -->
 ```
-oro: docs/book/code/data/no-missing.oro: stop: case on Light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
+oro: stop, line 4: case on Light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
+  known: 0 <= n, n <= 2
+  false at: n = 2
 ```
 
 This is the property that makes variants worth having. Add `'flashing` to `Light` next year
@@ -1401,7 +1403,7 @@ compiler names it:
 set Kind = 'a ∪ 'b
 set Box = 'full(Kind) ∪ 'nothing
 
-fn f(x) {
+fn f(x ∈ Box) {
     case x {
         'full('a) -> 1
         'nothing  -> 3
@@ -1413,7 +1415,7 @@ export fn run() { f('nothing) }
 
 <!-- gen go docs/book/code/data/no-nested-cover.oro -->
 ```
-oro: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+oro: f, line 4: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
 ```
 
 With every combination there, no `else` is needed:

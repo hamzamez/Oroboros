@@ -469,6 +469,38 @@ func (v *verifier) oneWord(x V) bool {
 	return v.natural(x) || ok && lo != nil && hi != nil && lo.IsInt64() && hi.IsInt64()
 }
 
+// entryWord is W5 for what is put in a table, once each representation is chosen: held in the unsigned word where the table's entries are, and in the signed one where they are. Asked where the host tells the two words
+// apart, as Go does, which refuses the one for the other; where both are `i64` or `long` either is right (wordclass-2026-12-29). PlantEntryWordUnchecked.
+func (v *verifier) entryWord(x, t V, where string) {
+	if v.p.Stage != StageP || v.tg.HostType("u64") == v.tg.HostType("int") || PlantEntryWordUnchecked {
+		return
+	}
+	el := core.ArrayElem(unbuffer(v.f.Types[t]))
+	u := func(ty string) bool { return ty == "u64" || v.tg.ValueType(ty) == core.U64Type }
+	if el != "" && valueKind(el) == "integer" && valueKind(v.f.Types[x]) == "integer" && u(el) != u(v.f.Types[x]) {
+		v.add("W5: %%%d is %s and is put by %s in a table held as %s", x, v.f.Types[x], where, el)
+	}
+}
+
+// hostsOwn is whether x is what a function of the host answered, held as its declaration says and not as its set does: Go's BitLen is a natural with no end said, and an int (wholefill-2026-12-29).
+func (v *verifier) hostsOwn(x V) bool {
+	s := v.def[v.root(x)]
+	if s == nil || s.Op != OCall || IsProgramFunc(v.tg, s.Name) || PlantAnswerHeldByItsSet {
+		return false
+	}
+	p, ok := v.tg.Prims.Get(s.Name)
+	return ok && p.Result != core.BigType
+}
+
+// PlantAnswerHeldByItsSet has such an answer be past every word (TestALoopOfLargeNumbersEnds).
+var PlantAnswerHeldByItsSet bool
+
+// PlantEntryWordUnchecked asks nothing of it, as before.
+var PlantEntryWordUnchecked bool
+
+// PlantWordsOpOnAnInteger lets one through, as before (TestABodyGivenANumberPastTheWord).
+var PlantWordsOpOnAnInteger bool
+
 // flow is W5's flow rule on one edge: the checker's own relation (types.md),
 // with a buffer read as the table it is (ADR 0020), and a host alias equal to
 // the language type it realizes (spec §4.2).
@@ -1164,12 +1196,13 @@ func (v *verifier) stmt(s *Stmt) {
 	case (s.Op.IsArith() || s.Op.IsCmp()) && v.readsDouble(s):
 		// the double word's operation: its operands are W14's, a natural or a
 		// signed word each, extended by the printer (ADR 0105)
-	case s.Op.IsArith():
+	case s.Op.IsArith() || s.Op.IsCmp():
 		for _, a := range s.Args {
-			v.flow(a, "int", where)
-		}
-	case s.Op.IsCmp():
-		for _, a := range s.Args {
+			// what is held as the host's integer of any size is no operand of the word's operation: `v0 == 0` of a *big.Int is no Go, and of a BigInt is false whatever it is (wideparam-2026-12-29)
+			if v.p.Stage == StageP && v.tg.HasBig() && v.tg.ValueType(v.f.Types[a]) == core.BigType && !v.hostsOwn(a) && !PlantWordsOpOnAnInteger {
+				v.add("W5: %%%d is %s, an integer past every word, and flows into %s, the word's", a, v.ty(a), where)
+				continue
+			}
 			v.flow(a, "int", where)
 		}
 	case s.Op == ORequire && s.Claim != nil:
@@ -1220,6 +1253,9 @@ func (v *verifier) stmt(s *Stmt) {
 		// PlantSetValueUnchecked checks only the index, as before.
 		// By KIND, not representation: an integer held in the word, the unsigned word, a range or above the word is one kind,
 		// which the words pass converts between (ADR 0083); a truth value, a text or a number is another.
+		if s.Op == OSet && len(s.Args) >= 3 {
+			v.entryWord(s.Args[2], s.Args[0], where)
+		}
 		if s.Op == OSet && len(s.Args) >= 3 && !PlantSetValueUnchecked {
 			if el := core.ArrayElem(strings.Replace(v.ty(s.Args[0]), "buffer ", "array ", 1)); el != "" {
 				if a, b := valueKind(el), valueKind(v.ty(s.Args[2])); a != "" && b != "" && a != b {
@@ -1248,6 +1284,8 @@ func (v *verifier) stmt(s *Stmt) {
 			for _, y := range ys {
 				if len(y) != 1 {
 					v.add("W4: a tabulate's rule yields %d values, not 1", len(y))
+				} else {
+					v.entryWord(y[0], s.Res[0], where)
 				}
 			}
 		} else {

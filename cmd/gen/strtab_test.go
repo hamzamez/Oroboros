@@ -111,7 +111,9 @@ func TestAJoinedTableOfWordsIsOneClass(t *testing.T) {
 		t.Error(err)
 	}
 	ir.PlantSegmentForwardOnly = true
+	ir.PlantProvenTestKept = true // or q > 3, which is proven, is no choice, and no two are joined
 	_, err := genWin(t, src)
+	ir.PlantProvenTestKept = false
 	ir.PlantSegmentForwardOnly = false
 	if err == nil {
 		t.Error("with the class grown along the flow alone, the join of two representations should be refused")

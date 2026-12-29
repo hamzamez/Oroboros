@@ -174,7 +174,7 @@ func (a *intervals) ends(s *Stmt) bool {
 	case s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !PlantClaimEnds:
 		return false
 	case s.Op == OCall:
-		if p, ok := a.tg.Prims.Get(s.Name); !ok || !p.Pure {
+		if p, ok := a.tg.Prims.Get(s.Name); !ok || !p.Pure || a.tg.IsBottom(s.Name) { // one into ∅ is where the run ends (ADR 0090)
 			return false
 		}
 		for _, x := range s.Args { // and of what it applies (ADR 0269)

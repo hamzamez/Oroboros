@@ -403,6 +403,9 @@ func (m *meaning) at(t *core.Term, bound [][]any) any {
 		}
 	}
 	op, as := t.Kids[0], t.Kids[1:]
+	if op.Kind == core.KName && op.Name == "sort.count" && len(as) == 4 { // of a set, which says nothing of a table's own elements
+		as = as[1:]
+	}
 	if op.Kind != core.KName || m.names[op.Name] != nil { // a table at an index
 		tab, ok := m.at(op, bound).([]any)
 		if !ok || len(as) != 1 {

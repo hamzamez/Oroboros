@@ -1353,7 +1353,11 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.remove(as[0], as[1])
 	case "map-keys":
 		m := as[0]
-		return tab{shape: dyn{-1}, cols: []Val{e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})}}
+		ks := e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})
+		if !PlantKeysOfNoSort {
+			e.sortIs(ks.v, "array int") // a map is from integers
+		}
+		return tab{shape: dyn{-1}, cols: []Val{ks}}
 	}
 	if p.Index && len(as) == 2 && (core.ArrayElem(p.Args[0]) != "" || core.ArrayElem(e.tg.UnfoldType("", p.Args[0])) != "") {
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: e.atoms(as)})
@@ -1378,11 +1382,16 @@ func (e *ev) prim(name string, as []Val) Val {
 	// AN INTEGER IS A DOUBLE WHERE IT IS WITHIN ±2^53, F64 being a set of numbers and no other sort: at a host's F64 it is given as round(F64, n), which is n, its bound the obligation that a rounding of an integer has (numbers.md §5). A constant was
 	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
 	e.asDoubles(p, as)
+	e.noRun = false
 	e.owes(name, p, as)
+	noRun := e.noRun
 	if l, ok := first(as).(lit); ok && name == "utf8-encode" && l.t.Kind == core.KStr {
 		return bytesOf(l.t.Str)
 	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
+		if noRun || (o == ir.ODiv || o == ir.ORem || o == ir.OMod) && isZero(as[1]) { // owed that no run comes here: any number is what it gives, and `i / 0` is no program of Go's
+			return integer(0)
+		}
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as), Node: e.node})
 		e.names[d.v] = e.said_(name, as)

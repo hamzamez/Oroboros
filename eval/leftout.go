@@ -305,6 +305,9 @@ type leafOf struct{ ty string }
 // invariant asked before its first round, `sort.count(b, m, x) == 0`, had no set to be of (sortany-2026-12-29). zerosSort is its sort till then. PlantZerosOfNoSort says nothing of it.
 const zerosSort = "array #zeros"
 
+// PlantKeysOfNoSort says nothing of what a map's keys are, as before (TestASetLeftOutIsTheSort).
+var PlantKeysOfNoSort bool
+
 // PlantZerosOfNoSort is the fault (TestABufferOfZerosHoldsIntegers).
 var PlantZerosOfNoSort bool
 

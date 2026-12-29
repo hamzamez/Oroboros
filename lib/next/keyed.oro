@@ -19,11 +19,23 @@
 //
 // set, offer and pop take time as the logarithm of how many there are, and the others none.
 //
+// THE SAME QUEUE AS ONE VALUE, where a function is to be given it. It is a record, and lent as one, with `keyed.parent` beside it each time:
+//
+//   var q := record { items : h, ranks : a, place : p, key : key, size : 0 }      h[v] and p[v] are v, a[v] and key[v] are FAR, and
+//                                                                                `assert keyed.closed(a, h, p, key, 0, len(h), keyed.parent)` says that this is a queue
+//   keyed.set_key(q, x, k, keyed.parent)
+//   keyed.offer(q, x, k, keyed.parent)
+//   x = keyed.pop(q, keyed.parent)            where q.size > 0
+//   keyed.holds(q, x)
+//   fn nearest(q ∈ keyed.Keyed(up) inout, up ∈ keyed.Tree) () { … }          given `keyed.parent` too
+//
+// (`parent` is given, and not read where it is defined, for the proof's sake: of (k - 1) / 2 it asks two things alone, `Tree`, and read as it stands it is twice as dear to compile.)
+//
 // HOW. A heap (next/heap) that knows where each thing stands, so that one whose key changed is found at once and brought up or down from there (Dijkstra's search of
 // 1959 with Williams' heap of 1964, as Johnson has it, 1977). h is all the things, those in the heap first, and `place` its inverse: h[place[v]] = v and place[h[i]] = i.
 // So v is in it where place[v] < size, and nothing is ever looked for. The keys stand beside the things, a[i] = key[h[i]], so that two are compared where they stand.
 
-// ---- lent as its tables: what is proven, once, with `parent` given for up ----
+// ---- the queue, lent as one thing -------------------------------------------
 
 // Where the parent of the one at k stands, for k above 0. The proofs read no more of it than `Tree` says: it is before k, and none has more than two children.
 pub fn parent(k) { (k - 1) / 2 }
@@ -37,8 +49,62 @@ pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ A
         0 <= place[n - 1] && place[n - 1] < len(h) && h[place[n - 1]] == n - 1 && (n > 1 && n <= size ⇒ a[up(n - 1)] <= a[n - 1]) { 1 } else { 0 }
 }
 
+// Its things as they stand, those in it first, and the key of each where it stands; where each thing is, and its key; and how many are in it.
+pub set Keyed(up) = set { q ∈ record { items ∈ Array(Nat), ranks ∈ Array(Int), place ∈ Array(Nat), key ∈ Array(Int), size ∈ Nat } :
+    sound(q.ranks, q.items, q.place, q.key, q.size, len(q.items), up) == 1 && len(q.ranks) == len(q.items) && len(q.place) == len(q.items) && len(q.key) == len(q.items) && q.size <= len(q.items) }
+
+// Whether v is in it.
+pub fn holds(q, v) { q.place[v] < q.size }
+
 // x has the key k from here on, whether it was there or not.
-pub fn set_key(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
+pub fn set_key(q ∈ Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
+    where x < len(q.key)
+    ensure len(q'.key) == len(q.key) && q'.size == q.size + (if holds(q, x) { 0 } else { 1 }) && q'.key[x] == k &&
+        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) || v == x)
+{ set_in(q.ranks, q.items, q.place, q.key, q.size, x, k, up) }
+
+// x has the key k from here on, if that is less than its own, and is in it then. Whether it is.
+pub fn offer(q ∈ Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ Tree) (less ∈ Bool)
+    where x < len(q.key)
+    ensure len(q'.key) == len(q.key) && q.size <= q'.size && (less ⇔ k < q.key[x]) && q'.key[x] == (if k < q.key[x] { k } else { q.key[x] }) &&
+        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) || v == x && k < q.key[x])
+{ if k < q.key[x] { set_key(q, x, k, up); true } else { false } }
+
+// One whose key is the least, which is then no more there.
+pub fn pop(q ∈ Keyed(up) inout, up ∈ Tree) (x ∈ Nat)
+    where 0 < q.size
+    ensure len(q'.key) == len(q.key) && q'.size == q.size - 1 && x < len(q.key) && holds(q, x) && (∀ v ∈ 0..len(q.key) - 1 : holds(q, v) ⇒ q.key[x] <= q.key[v]) &&
+        (∀ v ∈ 0..len(q.key) - 1 : q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) && v != x)
+{ pop_in(q.ranks, q.items, q.place, q.key, q.size, up) }
+
+// ---- of its own, for as long as the block it is made in: things 0 to m - 1, the key of each `far` ----
+
+pub fn new(m ∈ Nat, far ∈ Int) {
+    var a := array { far : _ ∈ 0..m - 1 }
+    var h := array { v : v ∈ 0..m - 1 }
+    var place := array { v : v ∈ 0..m - 1 }
+    var key := array { far : _ ∈ 0..m - 1 }
+    assert closed(a, h, place, key, 0, m, parent)
+    var q := record { items : h, ranks : a, place : place, key : key, size : 0 }
+    record {
+        set : fn(x, k) { set_key(q, x, k, parent) },
+        offer : fn(x, k) { offer(q, x, k, parent) },
+        pop : fn() { pop(q, parent) },
+        least : fn() { q.items[top(q.size)] },
+        key : fn(x) { q.key[x] },
+        holds : fn(x) { holds(q, x) },
+        size : fn() { q.size },
+        ok : fn() { sound(q.ranks, q.items, q.place, q.key, q.size, m, parent) == 1 && len(q.items) == m && len(q.ranks) == m && len(q.place) == m && len(q.key) == m && 0 <= q.size && q.size <= m }
+    }
+}
+
+// The place of the first, of n: there is one.
+fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
+
+// ---- its parts, one by one ---------------------------------------------------
+
+// `set_key` and `pop`, of a table each
+fn set_in(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
     where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h)
     ensure sound(a', h', place', key', size', len(h), up) == 1 && size' == size + (if place[x] < size { 0 } else { 1 }) && key'[x] == k &&
         (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x)
@@ -46,17 +112,7 @@ pub fn set_key(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(N
     if place[x] < size { change(a, h, place, key, size, x, k, up) } else { put(a, h, place, key, size, x, k, up) }
 }
 
-// x has the key k from here on, if that is less than its own, and is in it then. Whether it is.
-pub fn offer(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) (less ∈ Bool)
-    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h)
-    ensure sound(a', h', place', key', size', len(h), up) == 1 && size <= size' && (less ⇔ k < key[x]) && key'[x] == (if k < key[x] { k } else { key[x] }) &&
-        (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x && k < key[x])
-{
-    if k < key[x] { set_key(a, h, place, key, size, x, k, up); true } else { false }
-}
-
-// One whose key is the least, which is then no more there.
-pub fn pop(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat inout, up ∈ Tree) (x ∈ Nat)
+fn pop_in(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat inout, up ∈ Tree) (x ∈ Nat)
     where sound(a, h, place, key, size, len(h), up) == 1 && 0 < size
     ensure sound(a', h', place', key, size', len(h), up) == 1 && size' == size - 1 && x < len(h) && place[x] < size && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇒ key[x] <= key[v]) &&
         (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size && v != x)
@@ -70,30 +126,6 @@ pub fn pop(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) 
     assert closed(a, h, place, key, size, len(h), up)
     x
 }
-
-// ---- of its own, for as long as the block it is made in: things 0 to m - 1, the key of each `far` ----
-
-pub fn new(m ∈ Nat, far ∈ Int) {
-    var a := array { far : _ ∈ 0..m - 1 }
-    var h := array { v : v ∈ 0..m - 1 }
-    var place := array { v : v ∈ 0..m - 1 }
-    var key := array { far : _ ∈ 0..m - 1 }
-    var n := 0
-    assert closed(a, h, place, key, n, m, parent)
-    record {
-        set : fn(x, k) { set_key(a, h, place, key, n, x, k, parent) },
-        offer : fn(x, k) { offer(a, h, place, key, n, x, k, parent) },
-        pop : fn() { pop(a, h, place, key, n, parent) },
-        least : fn() { h[top(n)] },
-        key : fn(x) { key[x] },
-        holds : fn(x) { place[x] < n },
-        size : fn() { n },
-        ok : fn() { sound(a, h, place, key, n, m, parent) == 1 && len(h) == m && 0 <= n && n <= m }
-    }
-}
-
-// The place of the first, of n: there is one.
-fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
 
 // ---- the tables -------------------------------------------------------------
 
@@ -195,7 +227,7 @@ fn opened(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Arra
 {
     if n > 0 { assert opened(a, h, place, key, size, n - 1, up) }
 }
-fn closed(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
+pub fn closed(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
     where n <= len(h) && 0 <= size && size <= len(h) && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : a[up(k)] <= a[k])
     ensure sound(a, h, place, key, size, n, up) == 1
 {

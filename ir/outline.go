@@ -833,7 +833,22 @@ func (o *outliner) group(bs []*block) {
 		if PlantOutlineSlashDot {
 			slash = "."
 		}
-		g.Name = strings.NewReplacer("/", slash, "#", "~", ":", ".").Replace(fmt.Sprintf("%s~%x", cl[0].name, sum[:5]))
+		// A member of a family over sets, `sort.by#[int]`, goes by its family's name: a set is spelled with what no identifier has, and the text's digest tells one member from another (wholefill-2026-12-29).
+		name := cl[0].name
+		for i := strings.Index(name, "#["); i > 0 && !PlantOutlineNamesSets; i = strings.Index(name, "#[") {
+			end, deep := i+1, 0
+			for ; end < len(name); end++ {
+				if name[end] == '[' {
+					deep++
+				} else if name[end] == ']' {
+					if deep--; deep == 0 {
+						break
+					}
+				}
+			}
+			name = name[:i] + name[min(end+1, len(name)):]
+		}
+		g.Name = strings.NewReplacer("/", slash, "#", "~", ":", ".").Replace(fmt.Sprintf("%s~%x", name, sum[:5]))
 		o.made = append(o.made, g)
 		calleeMu.Lock()
 		regOf(o.tg).callees[calleeKey{g.Name, false}] = g
@@ -1373,3 +1388,6 @@ var PlantDoubleOutlined bool
 
 // PlantConstantsApart makes each lifted constant a parameter of its own, as before (TestTwoEqualConstantsAreOneParameter).
 var PlantConstantsApart bool
+
+// PlantOutlineNamesSets keeps the sets in that name, which the reader of the IR's text refuses (TestAMembersFunctionIsNamed).
+var PlantOutlineNamesSets bool

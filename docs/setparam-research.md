@@ -4,7 +4,7 @@
 
 ## 1. What is missing, by example
 
-`next/list` has a `push` whose header says everything: the list is one longer, the last is x, the others are as they were. It is proven once, for integers:
+`next/sequence` (then `next/list`) has a `push` whose header says everything: the list is one longer, the last is x, the others are as they were. It is proven once, for integers:
 
 ```oro
 pub fn push(t ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Int) ()
@@ -75,7 +75,7 @@ Steps 1, 2 and 3 are built ([ADR 0311](decisions/0311-a-definition-over-sets-is-
 2. **A header may name a set it is given**, each instance proven as a definition of its own.
 3. **The set left out**, by §4's answer.
 4. **Proven once for all sets**, where the body does no more than move and compare; an instance's proof otherwise. It changes no answer and no refusal, only the time.
-5. The library: `list`, `ring`, `heap` and `sort` once each, over S, and `put` goes.
+5. The library: `sequence` (then `list`), `ring`, `heap` and `sort` once each, over S, and `put` goes.
 
 ## 7. Why not
 

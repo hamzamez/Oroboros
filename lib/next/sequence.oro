@@ -70,7 +70,6 @@ pub fn new(e) {
 
 // ---- what both do, of things of any kind -------------------------------------
 
-// (q.size is given no name here, and the longer table has one: each the other way, a right program is refused, listone-2026-12-29 §4)
 fn put(q inout, x, e) {
     if q.size >= len(q.items) {
         if q.size > 2^29 { abandon("a sequence of more than 2^30 things") } else { () }

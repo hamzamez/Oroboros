@@ -388,7 +388,7 @@ change, and all but the last are refused.
 
 <!-- gen go docs/book/code/whole/no-err.oro -->
 ```
-oro: docs/book/code/whole/no-err.oro: run: case on Result is not exhaustive: err is unmatched. Add it a clause, or an `else`
+oro: run, line 69: case on Result is not exhaustive: err is unmatched. Add it a clause, or an `else`
 ```
 
 Chapter 11: a `case` answers for every tag.

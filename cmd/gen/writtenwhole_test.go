@@ -21,6 +21,15 @@ func TestATableWrittenWholeHoldsWhatWasStored(t *testing.T) {
 		{"a row of two parts", rows, ""},
 		{"a table of records", num + "set P = record { a ∈ 1..9, b ∈ 1..9 }\nexport fn f(i ∈ 0..99) (1..9) { t = array { record { a : num(i + k), b : num(k + 1) } : k ∈ 0..4 }; t[i % 5].a }\n", ""},
 		{"filled by hand", filled("loop k = 0 { k > 4 -> (); else -> { a[k] := num(j + k); again(k + 1) } }"), ""},
+		{"a table that is a copy of another, whose entries are known", `fn need(d ∈ 1..) (Int) { d }
+fn lp(n ∈ Int) (r ∈ 1..) { loop x = n, y = 1 invariant y >= 1 { x <= 0 -> y; else -> again(x - 1, y + y) } }
+export fn f(n ∈ 1..9, k ∈ 0..8) (Int) where k < n {
+  s = array { lp(i) : i ∈ 0..n - 1 }
+  var t := array { s[i] : i ∈ 0..n - 1 }
+  loop i = 0 { i >= n -> (); else -> { t[i] := need(t[i]) + 1; again(i + 1) } }
+  need(t[k])
+}
+`, ""},
 		{"filled from its end, whose start is no `n - 1` once folded: not seen, a cost", filled("loop k = 4 { k < 0 -> (); else -> { a[k] := num(j + k); again(k - 1) } }"), zero},
 		{"one entry short", filled("loop k = 0 { k > 3 -> (); else -> { a[k] := num(j + k); again(k + 1) } }"), zero},
 		{"the first entry left", filled("loop k = 1 { k > 4 -> (); else -> { a[k] := num(j + k); again(k + 1) } }"), zero},

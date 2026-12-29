@@ -72,7 +72,8 @@ func TestASetLeftOutIsTheSort(t *testing.T) {
 		put  = "fn put(S, t ∈ Array(S) inout, x ∈ S) () where len(t) > 0 { t[0] := x }\n"
 		most = "use next/algebra\nfn most(S, t ∈ Array(S), m ∈ algebra.Monoid(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\n" +
 			"up = record { unit : 0, op : fn(a, b) { if a > b { a } else { b } } }\n"
-		two = same + "export fn g(n ∈ 0..9) (Bool) { same(n, \"x\") }"
+		mapsKeys = "export fn f(k ∈ 0..9) (Int) { var m := map(4); m[k] := 1; t = keys(m); if len(t) > 0 { first(t) } else { 0 } }"
+		two      = same + "export fn g(n ∈ 0..9) (Bool) { same(n, \"x\") }"
 	)
 	logicAsk(t, []logicCase{
 		{"an integer", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(n) }", ""},
@@ -106,6 +107,7 @@ set Color = 'red ∪ 'green
 		{"a table of records", "export fn f(k ∈ 0..9) (Int) { var t := array { record { p : i, q : \"s\" } : i ∈ 0..9 }; rev(t); r = first(alloc(t)); r.p }"},
 		{"a table of pairs", "export fn f(k ∈ 0..9) (Int) { var t := array { (i, k) : i ∈ 0..9 }; r = first(t); (a, b) = r; b }"},
 		{"a table of rows made by a rule", "export fn f(k ∈ 0..9) (Int) { t = alloc(array { array { i, k } : i ∈ 0..9 }); r = first(t); r[1] }"},
+		{"a map's keys", mapsKeys},
 		{"a part of a table", "export fn f(k ∈ 0..9) (Int) { u = array { k, 2, 3 }; first(u[1:3]) }"},
 		{"a table of tags", "export fn f(k ∈ 0..9) (Int) { t = alloc(array { if i > k { 'red } else { 'green } : i ∈ 0..3 }); case first(t) { 'red -> 1; 'green -> 2 } }"},
 	} {
@@ -116,6 +118,7 @@ set Color = 'red ∪ 'green
 		{"no integer, though it began as one", "fn f(S, x ∈ S) (S) { x }\nexport fn g(k ∈ 0..9) (Int) { loop i = 0, a = 0 { i >= k -> { b = f(a); if b == 2 { 1 } else { 0 } }; else -> again(i + 1, a + 0.5) } }", "a is N, but Int is required here"},
 	})
 	logicPlanted(t, &eval.PlantLeftOutFirstWins, "the first sort found", two, "String")
+	logicPlanted(t, &eval.PlantKeysOfNoSort, "a map's keys of no known sort", lists+mapsKeys, "nothing given says which it is")
 }
 
 // A FUNCTION OF THE LOGIC AND A THEOREM ARE OF EACH SET TOO, `sort.count(S, t, n, x)` and `sort.alike(S, a, b, n)`: one of each for every set, each asked where it is used.

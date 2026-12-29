@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"maps"
 	"math/big"
 	"slices"
 
@@ -113,8 +114,9 @@ func chooseBodies(tg *emit.Target, f *Func) bool {
 	if !found {
 		return false
 	}
-	g.region(f.Body)
+	g.region(f.Body, nil)
 	f.rename(g.ren)
+	g.restate(f)
 	dropUnimplied(tg, f)
 	Canonicalize(f)
 	f.facts = nil
@@ -408,8 +410,9 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		f.facts = nil
 		return true
 	}
-	g.region(f.Body)
+	g.region(f.Body, nil)
 	f.rename(g.ren)
+	g.restate(f)
 	dropUnimplied(tg, f)
 	Canonicalize(f)
 	f.facts = nil
@@ -421,17 +424,66 @@ type guards struct {
 	konst map[V]*big.Int
 	yes   map[V]bool // the truth values known, true or false
 	ren   map[V]V
+	left  map[State]State // the state a choice taken out was said to leave, as the one it leaves now
 }
 
-// region puts in place of each choice whose answer is known the arm it takes.
-func (g *guards) region(r *Region) {
+// restate names in every statement the states that are left. A choice says with states of its own what its arms left (spec/states.md), and where one arm stands in its place each is the arm's last of that place, or the one
+// before the choice where that arm changed nothing (wholefill-2026-12-29).
+func (g *guards) restate(f *Func) {
+	if len(g.left) == 0 || PlantTakenArmUnstated {
+		return
+	}
+	of := func(ks []State) {
+		for i, k := range ks {
+			for {
+				w, ok := g.left[k]
+				if !ok || w == k {
+					break
+				}
+				k = w
+			}
+			ks[i] = k
+		}
+	}
+	f.Walk(func(r *Region) {
+		of(r.At)
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			of(s.At)
+			of(s.To)
+			of(s.In)
+		}
+	})
+}
+
+// PlantTakenArmUnstated leaves the choice's own states with who reads them (TestAChoiceTakenOutLeavesItsArmsStates).
+var PlantTakenArmUnstated bool
+
+// region puts in place of each choice whose answer is known the arm it takes; at is the state each place is in where r begins, as far as r's function has said.
+func (g *guards) region(r *Region, at map[int32]int32) {
+	at = maps.Clone(at)
+	if at == nil {
+		at = map[int32]int32{}
+	}
+	now := func(ks []State) {
+		for _, k := range ks {
+			at[k.P] = k.K
+		}
+	}
 	var out []Stmt
 	var put func(ss []Stmt)
 	put = func(ss []Stmt) {
 		for i := range ss {
 			s := ss[i]
 			for _, sub := range s.Sub {
-				g.region(sub)
+				in := at
+				if len(s.In) > 0 {
+					in = maps.Clone(at)
+					for _, k := range s.In {
+						in[k.P] = k.K
+					}
+				}
+				g.region(sub, in)
 			}
 			if s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KBool && len(s.Res) == 1 {
 				g.yes[s.Res[0]] = s.Lit.IsTrue()
@@ -448,6 +500,12 @@ func (g *guards) region(r *Region) {
 						}
 						put(arm.Stmts)
 						if arm.T == TYield {
+							for _, k := range s.To {
+								if g.left == nil {
+									g.left = map[State]State{}
+								}
+								g.left[k] = State{k.P, at[k.P]}
+							}
 							for j, v := range s.Res {
 								g.ren[v] = arm.Args[j]
 							}
@@ -460,6 +518,7 @@ func (g *guards) region(r *Region) {
 					g.yes[s.Res[0]] = yes
 				}
 			}
+			now(s.To)
 			out = append(out, s)
 		}
 	}
@@ -470,15 +529,15 @@ func (g *guards) region(r *Region) {
 	}
 	yes, known := g.known(r.Cond)
 	if !known {
-		g.region(r.Then)
-		g.region(r.Else)
+		g.region(r.Then, at)
+		g.region(r.Else, at)
 		return
 	}
 	arm := r.Else
 	if yes {
 		arm = r.Then
 	}
-	g.region(arm)
+	g.region(arm, at)
 	for _, pi := range arm.Pis {
 		g.ren[pi.V] = pi.Of
 	}

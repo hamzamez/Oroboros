@@ -59,13 +59,13 @@ fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s
     var brings := array { w.none : _ ∈ 0..m }
     var key := array { 0 : _ ∈ 0..m }
     var h := array { 0 : _ ∈ 0..m }
-    var q := 0
+    var open := record { items : h, size : 0 }
     var k := 1
     come[s] := 1
     worth[s] := w.start
     t = loop t = 1, e = first[s]
         invariant 1 <= t && t <= n && e <= m && len(got) == n && len(worth) == n && len(come) == n &&
-            q < k && k <= m + 1 && len(h) == m + 1 && len(by) == m + 1 && len(brings) == m + 1 && len(key) == m + 1 && heap.ok(h, q, k, better(key))
+            open.size < k && k <= m + 1 && len(open.items) == m + 1 && len(by) == m + 1 && len(brings) == m + 1 && len(key) == m + 1 && heap.ok(open, k, better(key))
     {
         // the roads from the place come to last
         e < m -> {
@@ -73,14 +73,14 @@ fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s
             if come[head[e]] == 1 || a == w.none || k > m { again(t, then[e]) } else {
                 by[k] := e
                 brings[k] := a
-                put(key, h, q, k, w.rank(a))
+                put(key, open, k, w.rank(a))
                 again(t, then[e])
             }
         }
-        q == 0 || t >= n -> t
+        open.size == 0 || t >= n -> t
         // and the best of all that was found
         else -> {
-            x = heap.pop(h, q, k, better(key))
+            x = heap.pop(open, k, better(key))
             e = by[x]
             if e >= m { again(t, m) } else {
                 v = head[e]
@@ -100,13 +100,13 @@ fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s
 fn better(key) { fn(x, y) { if key[x] != key[y] { key[x] - key[y] } else { x - y } } }
 
 // one more found, of rank r, and in the heap
-fn put(key ∈ Array(Weight) inout, h ∈ Array(Nat) inout, q ∈ Nat inout, k ∈ Nat inout, r ∈ Weight) ()
-    where k < len(key) && q < len(h) && heap.ok(h, q, k, better(key))
-    ensure k' == k + 1 && q' == q + 1 && len(h') == len(h) && len(key') == len(key) && heap.ok(h', q', k', better(key'))
+fn put(key ∈ Array(Weight) inout, open ∈ record { items ∈ Array(Nat), size ∈ Nat } inout, k ∈ Nat inout, r ∈ Weight) ()
+    where k < len(key) && open.size < len(open.items) && heap.ok(open, k, better(key))
+    ensure k' == k + 1 && open'.size == open.size + 1 && len(open'.items) == len(open.items) && len(key') == len(key) && heap.ok(open', k', better(key'))
 {
     key[k] := r
-    assert heap.ok(h, q, k + 1, better(key))
-    heap.push(h, q, k, k + 1, better(key))
+    assert heap.ok(open, k + 1, better(key))
+    heap.push(open, k, k + 1, better(key))
     k := k + 1
 }
 

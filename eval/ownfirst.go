@@ -168,7 +168,7 @@ func (e *ev) partsWritten(body Exp, i int) (parts [][]string) {
 			}
 		case App:
 			g, ok := t.F.(Glob)
-			if !ok || e.p.Defs[g.Name] == nil {
+			if !ok || e.p.Defs[g.Name] == nil || e.prog.logicKind(g.Name) != "" && !PlantTheoremLookedInto { // a theorem writes nothing, and has no value to look into
 				break
 			}
 			f, _ := e.global(g.Name).(clo)
@@ -202,3 +202,6 @@ func (e *ev) partsLent(name string, f clo, k int) [][]string {
 	e.lentParts[key] = e.partsWritten(f.lam.Body, k)
 	return e.lentParts[key]
 }
+
+// PlantTheoremLookedInto asks a theorem used below a record in a `var` what it writes, and it is refused as no value, as before (TestATheoremOfALentRecordsPart).
+var PlantTheoremLookedInto bool

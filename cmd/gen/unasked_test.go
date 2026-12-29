@@ -58,7 +58,7 @@ func TestEveryClaimWrittenIsAsked(t *testing.T) {
 			[]*bool{&eval.PlantPartUnowed}, "at, line 3: the set of its parameter r"},
 		{"the host's object for another's", "use go/bytes\nuse go/strings\nfn show(t ∈ bytes.Reader) (Int) { 3 }\nexport fn f() (Int) { show(strings.NewReader(\"abc\")) }", []*bool{&ir.PlantHeaderTakesAnyObject},
 			"show, line 3: the set of its parameter t"},
-		{"a claim first asked within another definition", "fn a(n ∈ 0..9) (0..9) { b(n) }\nfn b(n ∈ 0..9) (0..5) { n }\nexport fn main() { }", []*bool{&eval.PlantNestedClaimSwallowed}, "b, line 2: its result's set"},
+		{"a claim first asked within another definition", "fn a(n ∈ 0..9) (0..9) { b(n) }\nfn b(n ∈ 0..9) (0..5) { n }\nexport fn main() { }", []*bool{&eval.PlantNestedClaimSwallowed, &eval.PlantFalseClaimForgotten}, "b, line 2: its result's set"},
 		{"a cell lent", "use io\nfn bump(x ∈ 0..5 inout) (0..5) { x }\nexport fn main() {\n    var x := 500\n    io.print_int(bump(x))\n}", []*bool{&eval.PlantCellLentUnclaimed},
 			"bump, line 2: the set of its parameter x"},
 		{"a kind known only once all is typed", "fn g(d ∈ 0..100) (Bool) { d == 1 }\nexport fn f(n ∈ 0..100) (Bool) {\n    var d := 1\n    loop i = 0 { i >= n -> g(d); else -> { d := i ÷ 2; again(i + 1) } }\n}",

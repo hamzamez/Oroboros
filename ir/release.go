@@ -84,6 +84,7 @@ type relCtx struct {
 	keyed       []storedAt          // the same, and where
 	fills       map[*Region]bool    // the loops that fill a table of texts whose storage began as anything (share.go)
 	fresh       map[*Region]freshAt // the fresh table of texts a region fills (intoAnother)
+	answers     map[V]bool          // the roots of what the function answers (answered)
 	borrows     []borrowExt
 	dropOf      map[V]int
 	borrowOf    map[V][]V     // a String read out of a table's cell: its owner, the table, or each table that lent that one what it holds

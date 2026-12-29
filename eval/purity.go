@@ -13,13 +13,28 @@ import (
 
 // deeds is what a function does that no function does: a place it did not make that it writes, and an effect it runs, "" where it does neither.
 // reads is the host's call that asks an object, which does nothing and answers of the object as it is then.
-type deeds struct{ writes, runs, reads string }
+// within is whether all it runs is a table made, one of its own written, or the program stopped.
+type deeds struct {
+	writes, runs, reads string
+	within              bool
+}
+
+// WHAT A FUNCTION DOES TO TABLES OF ITS OWN NOBODY SEES (Lucassen and Gifford 1988, the masking of an effect; Launchbury and Peyton Jones 1994): `fn(s) { var seen := …; … }` at equal arguments has one
+// value, as any function has, and one that stops the program has none, of which nothing false is said. So a pure arrow takes both, and `fn(ir) { … }` of a printer that keeps a table was refused
+// (ADR 0315). What it writes of another's is `writes`. Where a rule is read as often as it is named (byRule) they are work, and count. PlantOwnTableIsAnEffect.
+var ownWork = map[string]bool{"alloc": true, core.BuildName: true, "set": true, "build-map": true, core.InsertName: true, core.RemovedName: true, core.RemoveName: true, "abandon": true}
+
+// PlantOwnTableIsAnEffect refuses at a pure arrow what writes a table of its own, as before (TestAPureArrowTakesWhatWritesItsOwn).
+var PlantOwnTableIsAnEffect bool
 
 // impurity is why f is no function, or "".
 func (e *ev) impurity(f Val) string {
 	d := e.deedsOf(f, map[string]bool{})
 	if d.writes != "" {
 		return "writes " + d.writes
+	}
+	if d.within && !PlantOwnTableIsAnEffect {
+		return ""
 	}
 	return d.runs
 }
@@ -62,7 +77,8 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 		if did.writes == "" {
 			did.writes = o.writes
 		}
-		if did.runs == "" && o.runs != "" {
+		if o.runs != "" {
+			did.within = o.within && (did.runs == "" || did.within)
 			did.runs = "runs an effect"
 		}
 		if did.reads == "" {
@@ -70,7 +86,7 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 		}
 	}
 	walkExp(c.lam.Body, 0, func(x Exp, d int) bool {
-		if did.writes != "" && did.runs != "" && did.reads != "" {
+		if did.writes != "" && did.runs != "" && !did.within && did.reads != "" {
 			return false
 		}
 		switch t := x.(type) {
@@ -86,7 +102,7 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 			// a lemma used, or a spec, is of the logic: it runs nothing (nearbits-2026-12-22; PlantLemmaImpure reads it as a value, which it is not)
 			if g, ok := t.F.(Glob); ok && (e.prog.logicKind(g.Name) == "" || PlantLemmaImpure) {
 				if p, ok := e.tg.Prims.Get(g.Name); ok && !p.Pure {
-					with(deeds{runs: "runs an effect"})
+					with(deeds{runs: "runs an effect", within: ownWork[g.Name]})
 				} else if ok && e.tg.AsksObject(p) {
 					with(deeds{reads: core.ShowName(g.Name)})
 				} else if e.p.Defs[g.Name] != nil {
@@ -102,7 +118,7 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 					if !seen[g.Name] && !PlantDeedsOfItsOwn {
 						seen[g.Name] = true
 						of := e.bodyDeeds(f, seen)
-						with(deeds{runs: of.runs, reads: of.reads})
+						with(deeds{runs: of.runs, reads: of.reads, within: of.within})
 					}
 				}
 			}

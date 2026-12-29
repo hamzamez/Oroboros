@@ -55,24 +55,28 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	n := sharePuts(tg, f) + shareReads(tg, f)
-	// A share where ways join may give a table all its words, and then what is read out of it and used after a store owes one, which no pass had asked: W11 refused the program. Each adds shares and takes none
-	// away, so they come to an end.
+	// EACH OF THE THREE MAY MAKE A TABLE ONE THAT OWNS ITS WORDS, and what is read out of it then owes a share that none of them had asked: where it is used after a store (W11 refused the program), and where it is
+	// put in a table that outlives it (a body was opened that stands). Each adds shares and takes none away, so they come to an end.
+	n := 0
 	for {
-		k := shareJoins(tg, f)
-		if n += k; k == 0 || PlantJoinsSharedLast {
+		k := 0
+		if n == 0 || !PlantPutsAskedOnce {
+			k = sharePuts(tg, f)
+		}
+		k += shareReads(tg, f)
+		j := shareJoins(tg, f)
+		if n += k + j; k+j == 0 || PlantJoinsSharedLast || PlantPutsAskedOnce && j == 0 {
 			break
 		}
-		if k = shareReads(tg, f); k == 0 {
-			break
-		}
-		n += k
 	}
 	return n + copySent(tg, f) + shareSent(tg, f) + shareAnswers(tg, f)
 }
 
 // PlantJoinsSharedLast asks nothing more once the joins have their shares, as before (TestAReadIsSharedOnceItsTableOwns).
 var PlantJoinsSharedLast bool
+
+// PlantPutsAskedOnce asks what is put in a table before the joins have their shares and not after, as before (TestAnAnsweredTableKeepsItsWords: W11 refuses the body, and it is opened).
+var PlantPutsAskedOnce bool
 
 func sharePuts(tg *emit.Target, f *Func) int {
 	c := newRelCtx(tg, f)
@@ -284,9 +288,28 @@ func (c *relCtx) holdsPast(st storedAt) bool {
 		return false
 	}
 	return slices.ContainsFunc(c.onward(st.via), func(w V) bool {
-		return slices.ContainsFunc(owners, func(o V) bool { return c.thereBefore(w, o) })
+		return slices.ContainsFunc(owners, func(o V) bool { return c.thereBefore(w, o) || c.answered(w) && c.def[o].r != nil && !c.answered(o) })
 	})
 }
+
+// answered is whether v is what the function answers, on some way through it: whoever called has it when every table made here is given back.
+func (c *relCtx) answered(v V) bool {
+	if PlantAnsweredEndsHere {
+		return false
+	}
+	if c.answers == nil {
+		c.answers = map[V]bool{}
+		for _, y := range yieldsOf(c.f.Body) {
+			for _, a := range y.Args {
+				c.answers[c.rootOf(a)] = true
+			}
+		}
+	}
+	return c.answers[c.rootOf(v)]
+}
+
+// PlantAnsweredEndsHere has a table a function answers end with those made in it, as before (TestAnAnsweredTableKeepsItsWords: W11 refuses the body, and it is opened).
+var PlantAnsweredEndsHere bool
 
 // PlantPutPastItsOwner gives a table that outlives its words' owner none of them, as before (TestATableKeepsAWordOfARoundsTable: W11 refuses the program).
 var PlantPutPastItsOwner bool

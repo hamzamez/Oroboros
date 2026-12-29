@@ -232,8 +232,10 @@ func TestAShareIsMadeWhereItBuys(t *testing.T) {
 	}
 	if planted.Due(t) {
 		PlantMovedByItsClass = true
+		PlantPutsAskedOnce = true // asked again once the join has its share, the word is seen to be no word of the table's
 		o := run()
 		PlantMovedByItsClass = false
+		PlantPutsAskedOnce = false
 		if len(o.leaks) == 0 {
 			t.Error("its fault planted, a word beside its table's is given back")
 		}

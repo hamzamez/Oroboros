@@ -4491,9 +4491,6 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					if o.Claim == nil {
 						return "" // asked once the refusal is told, and what is refused may have been taken out of the function since: nothing stands there to ask of
 					}
-					if _, ran := st.no[c]; ran { // its values say more
-						return ""
-					}
 					return endedBy(tg, f, o, max(explainLeast, st.Tries))
 				}, func() bool {
 					if _, ran := st.no[c]; ran && len(f.Params) == 0 {

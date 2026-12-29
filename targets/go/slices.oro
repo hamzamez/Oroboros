@@ -143,16 +143,16 @@ module go/slices {
     // ---- lent the word's storage, at the word
     // sort.Ints is this function (src/sort/sort.go), and its claims are sort.Ints'
     pub fn Sort(x ∈ Array(Word) inout) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) &&
-            (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
+            (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ x'[p] <= x'[q]) && (∀ v ∈ Int : bag.count(Int, x', len(x'), v) == bag.count(Int, x, len(x), v)) {
         host stmt "slices.Sort(${x})" import "slices"
     }
     // "not guaranteed to be stable", so of x' it says the bag and no order: what cmp is, no set says
     pub fn SortFunc(x ∈ Array(Word) inout, cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) () ensure cmp' ↦ _ && (len(x') == len(x) &&
-            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v))) {
+            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(Int, x', len(x'), v) == bag.count(Int, x, len(x), v))) {
         host stmt "slices.SortFunc(${x}, ${cmp})" import "slices"
     }
     pub fn SortStableFunc(x ∈ Array(Word) inout, cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (r ∈ Word)) () ensure cmp' ↦ _ && (len(x') == len(x) &&
-            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v))) {
+            (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) && (∀ v ∈ Int : bag.count(Int, x', len(x'), v) == bag.count(Int, x, len(x), v))) {
         host stmt "slices.SortStableFunc(${x}, ${cmp})" import "slices"
     }
     pub fn Reverse(s ∈ Array(Word) inout) () ensure len(s') == len(s) && (∀ p ∈ 0..len(s) - 1 : s'[p] == s[len(s) - 1 - p]) {

@@ -1,0 +1,5 @@
+use io
+
+fn last(t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() { io.print_int(last(array { 3, 1, 4 })) }

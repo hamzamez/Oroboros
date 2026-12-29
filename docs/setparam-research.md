@@ -69,6 +69,8 @@ A call that gives a set first has written it; one that gives no set has left it 
 
 ## 6. In which order
 
+Steps 1, 2 and 3 are built ([ADR 0311](decisions/0311-a-definition-over-sets-is-a-family.md)); §4 is answered by ADR 0066 item 2, the whole sort.
+
 1. **A text, a record of texts, and what a table holds of them, known as integers are.** Built with this note.
 2. **A header may name a set it is given**, each instance proven as a definition of its own.
 3. **The set left out**, by §4's answer.

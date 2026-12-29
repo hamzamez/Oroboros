@@ -910,6 +910,108 @@ language, a loop of `len`, `==` and `<`, the same on every platform, and measure
 own `slices.Compare`. A rule is compared as it is read, so no reversed table is built here
 either. Chapter 10's order on strings is this one, applied to two strings' UTF-8 bytes.
 
+### One function for any kind of table
+
+`total` and `each` above have no header. They are checked where they are called, and promise
+nothing. To say what one asks and gives, its header needs a set for the elements, and `last` is
+to work on any:
+
+<!-- file docs/book/code/tables/no-last.oro -->
+```oro
+use io
+
+fn last(t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() { io.print_int(last(array { 3, 1, 4 })) }
+```
+
+<!-- gen go docs/book/code/tables/no-last.oro -->
+```
+oro: last: its header's parameter t names S, which is no set: not one of the language's and not declared by target go (spec/typevalues.md §1a, ADR 0073). Declare it, import the module that does, or correct the name
+```
+
+`S` is no set the program has. So the function is given one, as it is given its table:
+
+<!-- file docs/book/code/tables/of-any.oro -->
+```oro
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+fn count(S, t ∈ Array(S), x ∈ S) (Nat) {
+    loop i = 0, n = 0 {
+        i >= len(t) -> n
+        t[i] == x   -> again(i + 1, n + 1)
+        else        -> again(i + 1, n)
+    }
+}
+
+export fn main() {
+    io.print_int(last(Int, array { 3, 1, 4 }))
+    io.print_line(last(array { "one", "two" }))
+    io.print_int(count(array { "a", "b", "a" }, "a"))
+}
+```
+
+<!-- run go docs/book/code/tables/of-any.oro -->
+```
+4
+two
+2
+```
+
+<!-- run windows docs/book/code/tables/of-any.oro -->
+```
+4
+two
+2
+```
+
+A parameter with no set of its own, which the header uses as one, *is* a set. `last(Int, …)` is
+`last` with `Int` wherever it says `S`, a function like any other: what it asks is owed at the
+call, and what it promises is proven once. `last` for `Int` and `last` for `String` are two
+functions, each made because something calls it.
+
+The second call leaves the set out. The compiler sees a table of strings, so `S` is `String`.
+What it finds is always the whole kind, `Int` and never `0..9`, even where every number in the
+table is a digit. To claim more, write the set, and then it is owed:
+
+<!-- file docs/book/code/tables/no-digit.oro -->
+```oro
+use io
+
+fn beside(S, t ∈ Array(S), x ∈ S) (Array(S)) { alloc(array { if i < len(t) { t[i] } else { x } : i ∈ 0..len(t) }) }
+
+export fn main() {
+    t = beside(0..9, array { 3, 1 }, 12)
+    io.print_int(t[2])
+}
+```
+
+<!-- gen go docs/book/code/tables/no-digit.oro -->
+```
+oro: main, line 6: beside(0..9)'s parameter x is declared in 0..9, and a call passes 12
+```
+
+And one `S` is one set. A count of the number 1 in a table of strings is a slip:
+
+<!-- file docs/book/code/tables/no-two-kinds.oro -->
+```oro
+use io
+
+fn count(S, t ∈ Array(S), x ∈ S) (Nat) { loop i = 0, n = 0 { i >= len(t) -> n; else -> again(i + 1, if t[i] == x { n + 1 } else { n }) } }
+
+export fn main() { io.print_int(count(array { "a", "b" }, 1)) }
+```
+
+<!-- gen go docs/book/code/tables/no-two-kinds.oro -->
+```
+oro: main, line 5: S is left out of this call, and it is String by t and Int by x: no one set is both
+```
+
+A set is given to a function only while compiling. An `export` cannot ask for one, since no
+program in another language has a set to give.
+
 ---
 
 ## 14.7 Two tables at once
@@ -2298,6 +2400,8 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
   proof. `<=` there is refused.
 - **`Array(S)` is the set of tables with elements in `S`**, and `S` picks the storage: a table
   of `0..255` is bytes.
+- **A header may be given its set**: `fn last(S, t ∈ Array(S)) (S)` works on tables of anything.
+  A call may leave the set out, and it is then the whole kind of what is given.
 - **Say how long a table can be** when you sum over it: `where len(t) <= 10^6`.
 - **A rule, `array { e : i ∈ 0..n-1 }`, gives the value at each position.** Looking it up is
   calling it, so a rule used inside a program takes no memory, and chains of rules become one

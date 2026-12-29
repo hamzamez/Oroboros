@@ -181,6 +181,20 @@ instance.
 
 No rule is added for it: a definition over a set is a function, and β gives it the set.
 
+**A header may name a set it is given** ([ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md)): a parameter with no set of its own that the header names as one. The definition is then a family, and a call makes its member at
+the sets it gives, once, a definition as any other whose claims are owed and proven at those sets:
+
+```oro
+fn first(S, t ∈ Array(S)) (r ∈ S) where len(t) > 0 ensure r == t[0] { t[0] }
+
+export fn f(k ∈ 0..9) (0..9) { first(0..9, array { k, 3 }) }
+export fn g(k ∈ 0..9) (Int) { first(array { k, 3 }) + 1 }
+```
+
+**A call may leave the sets out**, all or none, as `g` does. Each is then the whole sort of what stands in its place, found by matching the header with what the arguments are: S against a value is the value's sort, `Array(S)` against a table its
+elements', a tuple's and a record's parts each their own. Nothing the prover knows is asked. A sort is `Int`, `String`, `Bool`, a variant without parameters, a host's type, and tables, tuples and records of these; what is found nowhere, is another
+kind of number, or is two sorts, is refused, and the call writes it.
+
 ## 7. A flag for an option's absence: `comma_ok`
 
 Go gives an optional value as a pair (v, ok), v a zero where ok is false. As a set that is E + 1, so a declaration whose result is `Option(E)`
@@ -211,5 +225,6 @@ Each answer is the compiler's, asked 2026-12-12.
 - **A `case` in a set's condition**: `set { p ∈ Int × Int : (case p { (a, b) -> a < b }) }` is refused, `case` being bound by nothing there.
 - **A static set claimed of a definition's own binder**: in `fn id(E) { fn(v) { x ∈ E = v; x } }` E is read as a set's name and refused as
   none.
-- **Inference of a static argument**: `slices.Max(xs)`, its set xs's elements'.
+- **Inference of a host's static argument**: `slices.Max(xs)`, its set xs's elements'.
+- **A set with a condition given to a header** (ADR 0311), `f(Even, n)`, and `S ⊆ B` in a program's.
 - **Sets of types** (Go's `cmp.Ordered`, `comparable`), a host's generic types, and a static parameter inside a callback's set.

@@ -22,7 +22,7 @@ What is built and what is not, read off the reader by a probe of each form throu
 | §2.10 formulas | the computation's boolean expressions; `∀ x ∈ S : φ`, `∃`, `⇒`, `⇔` in `where`, `ensure`, `assert` and `invariant`, a table's reads under a `∀` (ADR 0145 stages 2–3), and in a host declaration's `ensure`, believed with its evidence (L5); several binders, `∀ a, b ∈ S, c ∈ T : φ` (2026-12-28) | |
 | §6 printing | §6.1, show_J for messages | **print_J**, the lossless printer: it was the translator's and went with it |
 
-Not built either: static argument inference (ADR 0066 item 2). Each waits for a program that needs it.
+Static argument inference (ADR 0066 item 2) is built in a program's definitions ([ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md)); a host's are given their sets.
 §7's translator is deleted (step 5b); its transitional spellings are still read and no corpus file uses
 them (§7).
 
@@ -420,7 +420,7 @@ if_expr     ::= "if" expr block ( "else" ( block | if_expr ) )?
 
 - **Application is `f(x)`, indexing `t[i]`**, two operators (ADR 0050 item 6); a static application is an
   application, `errors.AsType(strconv.NumError)(err)`, and an inferable static argument may be omitted
-  (ADR 0066 item 2).
+  (ADR 0066 item 2; [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md)).
 - **A tuple is `(a, b)`, the unit `()`**; `(e)` is grouping. String concatenation is `++`.
 - **A record is `record { l : e, … }`**, projected `r.l`, updated `r with { l : e, l.m : e }` along
   prefix-free paths, its zero `zero(T)` (ADR 0128, data.md §4). `a.b` is a projection when `a` is a

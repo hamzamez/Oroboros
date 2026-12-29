@@ -35,7 +35,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c"  \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c" dots of \00" }, align 8
 
-define internal i64 @"windows/winuser.EnumDisplayMonitors~4946bdfed6~fn1"(ptr %v5, ptr %v6, i64 %v7, ptr %ctx) #0 {
+define internal i64 @"windows/winuser.EnumDisplayMonitors~ef42a293ad~fn1"(ptr %v5, ptr %v6, i64 %v7, ptr %ctx) #0 {
 entry:
   %.s2 = alloca i64
   %.st12 = alloca [72 x i8], align 4
@@ -160,7 +160,7 @@ entry:
 .then76:
   br label %.join78
 .else77:
-  %v40 = call i64 @"told~d049db9876"(ptr %v35, i64 %v26, i64 %v29, i64 %v28, i64 %v27, i64 %v30, i64 %v33, i64 %v32, i64 %v31, i64 %v34)
+  %v40 = call i64 @"told~b94dc1eade"(ptr %v35, i64 %v26, i64 %v29, i64 %v28, i64 %v27, i64 %v30, i64 %v33, i64 %v32, i64 %v31, i64 %v34)
   br label %.join78
 .join78:
   %v41 = getelementptr i8, ptr %v35, i64 0
@@ -175,9 +175,9 @@ entry:
   ret i64 1
 }
 
-define internal i32 @"windows/winuser.EnumDisplayMonitors~4946bdfed6~fn1~c"(ptr %a0, ptr %a1, i64 %a2, ptr %a3) #0 {
+define internal i32 @"windows/winuser.EnumDisplayMonitors~ef42a293ad~fn1~c"(ptr %a0, ptr %a1, i64 %a2, ptr %a3) #0 {
 entry:
-  %r = call i64 @"windows/winuser.EnumDisplayMonitors~4946bdfed6~fn1"(ptr %a0, ptr %a1, i64 %a2, ptr %a3)
+  %r = call i64 @"windows/winuser.EnumDisplayMonitors~ef42a293ad~fn1"(ptr %a0, ptr %a1, i64 %a2, ptr %a3)
   %c = trunc i64 %r to i32
   ret i32 %c
 }
@@ -235,7 +235,7 @@ entry:
 define void @gen_main() #0 {
 entry:
   %.s6 = alloca ptr
-  %.agg1 = call { i64, i64 } @"windows/winuser.EnumDisplayMonitors~4946bdfed6"()
+  %.agg1 = call { i64, i64 } @"windows/winuser.EnumDisplayMonitors~ef42a293ad"()
   %v0 = extractvalue { i64, i64 } %.agg1, 0
   %v1 = extractvalue { i64, i64 } %.agg1, 1
   %v2 = call ptr @"lang.render~1318b0f497"(i64 %v1)
@@ -245,7 +245,7 @@ entry:
   %v5 = load ptr, ptr %.s6
   %v10 = call ptr @"lang.cat~45bd993759"(ptr %v2, ptr %v5)
   %v11 = getelementptr i8, ptr %v10, i64 0
-  %v13 = call i64 @"win/print.write~e36a810535"(ptr %v11, ptr %v10)
+  %v13 = call i64 @"win/print.write~c26b19088a"(ptr %v11, ptr %v10)
   %v15 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   ret void
 }
@@ -2467,7 +2467,7 @@ entry:
   ret i1 %v5
 }
 
-define internal i64 @"told~d049db9876"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1, i64 range(i64 -2147483648, 2147483648) %v2, i64 range(i64 -2147483648, 2147483648) %v3, i64 range(i64 -2147483648, 2147483648) %v4, i64 range(i64 -2147483648, 2147483648) %v5, i64 range(i64 -2147483648, 2147483648) %v6, i64 range(i64 -2147483648, 2147483648) %v7, i64 range(i64 -2147483648, 2147483648) %v8, i64 range(i64 -2147483648, 2147483648) %v9) #0 {
+define internal i64 @"told~b94dc1eade"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1, i64 range(i64 -2147483648, 2147483648) %v2, i64 range(i64 -2147483648, 2147483648) %v3, i64 range(i64 -2147483648, 2147483648) %v4, i64 range(i64 -2147483648, 2147483648) %v5, i64 range(i64 -2147483648, 2147483648) %v6, i64 range(i64 -2147483648, 2147483648) %v7, i64 range(i64 -2147483648, 2147483648) %v8, i64 range(i64 -2147483648, 2147483648) %v9) #0 {
 entry:
   %.s4 = alloca i64
   %.s25 = alloca i64
@@ -2554,7 +2554,7 @@ entry:
   %v52 = call ptr @"box~05413520cb"(i64 %v6, i64 %v7, i64 %v8, i64 %v9)
   %v53 = call ptr @"lang.cat~4b4f58a693"(ptr %v51, ptr %v52)
   %v54 = getelementptr i8, ptr %v53, i64 0
-  %v56 = call i64 @"win/print.write~e36a810535"(ptr %v54, ptr %v53)
+  %v56 = call i64 @"win/print.write~c26b19088a"(ptr %v54, ptr %v53)
   %v58 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v59 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v25)
   br i1 %v59, label %.then55, label %.else56
@@ -2801,7 +2801,7 @@ entry:
   %v170 = call ptr @"lang.cat~4b4f58a693"(ptr %v165, ptr %v169)
   %v172 = call ptr @"lang.cat~5e385f9625"(ptr %v170)
   %v173 = getelementptr i8, ptr %v172, i64 0
-  %v175 = call i64 @"win/print.write~e36a810535"(ptr %v173, ptr %v172)
+  %v175 = call i64 @"win/print.write~c26b19088a"(ptr %v173, ptr %v172)
   %v177 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   br label %.join204
 .join204:
@@ -2840,59 +2840,48 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"win/print.write~e36a810535"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"win/print.write~c26b19088a"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
+  %.cell16 = alloca i32
   %v2 = load i64, ptr %v0
-  %v4 = icmp samesign slt i64 %v2, 0
-  br i1 %v4, label %.then2, label %.else3
+  %v6 = icmp samesign sgt i64 %v2, 4294967295
+  br i1 %v6, label %.then2, label %.else3
 .then2:
-  store i1 true, ptr %.s5
   br label %.join4
 .else3:
-  %v10 = icmp samesign sgt i64 %v2, 4294967295
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
-  br i1 %v5, label %.then7, label %.else8
+  %v11 = add nuw nsw i64 0, %v2
+  %v12 = load i64, ptr %v0
+  %v13 = icmp samesign sgt i64 %v11, %v12
+  br i1 %v13, label %.then7, label %.else8
 .then7:
   br label %.join9
 .else8:
-  %v16 = add nuw nsw i64 0, %v2
-  %v17 = load i64, ptr %v0
-  %v18 = icmp samesign sgt i64 %v16, %v17
-  br i1 %v18, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v25 = extractvalue { i64, ptr } %.agg15, 0
-  %v26 = extractvalue { i64, ptr } %.agg15, 1
-  %v28 = icmp eq i64 %v25, 0
-  br i1 %v28, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v30 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v16, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v26, ptr %.c23, i32 %.c25, ptr %v30, ptr null)
-  %v32 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
+  %.agg10 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
+  %v20 = extractvalue { i64, ptr } %.agg10, 0
+  %v21 = extractvalue { i64, ptr } %.agg10, 1
+  %v23 = icmp eq i64 %v20, 0
+  br i1 %v23, label %.then13, label %.else14
+.then13:
+  store i32 0, ptr %.cell16
+  %v25 = getelementptr i8, ptr %.cell16, i64 0
+  %.c17 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c18 = getelementptr inbounds i8, ptr %.c17, i64 0
+  %.c19 = sub i64 %v11, 0
+  %.c20 = trunc i64 %.c19 to i32
+  %.c21 = call i32 @WriteFile(ptr %v21, ptr %.c18, i32 %.c20, ptr %v25, ptr null)
+  %v27 = sext i32 %.c21 to i64
+  br label %.join15
+.else14:
+  br label %.join15
+.join15:
   br label %.join9
 .join9:
-  %v37 = getelementptr i8, ptr %v1, i64 0
-  %v38 = getelementptr i8, ptr %v37, i64 0
-  %v39 = load i64, ptr %v37
-  %v41 = call i1 @term.lang.release(ptr %v38, i64 %v39, i64 1)
+  br label %.join4
+.join4:
+  %v32 = getelementptr i8, ptr %v1, i64 0
+  %v33 = getelementptr i8, ptr %v32, i64 0
+  %v34 = load i64, ptr %v32
+  %v36 = call i1 @term.lang.release(ptr %v33, i64 %v34, i64 1)
   ret i64 0
 }
 
@@ -2927,7 +2916,7 @@ entry:
   ret { i64, ptr } %.r12
 }
 
-define internal { i64, i64 } @"windows/winuser.EnumDisplayMonitors~4946bdfed6"() #0 {
+define internal { i64, i64 } @"windows/winuser.EnumDisplayMonitors~ef42a293ad"() #0 {
 entry:
   %.cell3 = alloca i64
   %.env4 = alloca { ptr }
@@ -2937,7 +2926,7 @@ entry:
   %v3 = getelementptr i8, ptr %.cell3, i64 0
   %.e5 = getelementptr inbounds { ptr }, ptr %.env4, i32 0, i32 0
   store ptr %v3, ptr %.e5
-  %.c6 = call i32 @EnumDisplayMonitors(ptr %v0, ptr %v1, ptr @"windows/winuser.EnumDisplayMonitors~4946bdfed6~fn1~c", ptr %.env4)
+  %.c6 = call i32 @EnumDisplayMonitors(ptr %v0, ptr %v1, ptr @"windows/winuser.EnumDisplayMonitors~ef42a293ad~fn1~c", ptr %.env4)
   %v53 = sext i32 %.c6 to i64
   %v54 = load i64, ptr %v3
   %.r7 = insertvalue { i64, i64 } undef, i64 %v53, 0

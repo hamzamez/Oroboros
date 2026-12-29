@@ -100,33 +100,33 @@ func GenBase64Letter(v0 int, v1 int, v2 int) int {
 
 func GenBase64Letters(v0 []byte, v1 []byte) int {
 	v15 := len(v0)
-	var v27 int
-	if ((v15 >= 4) && (int(v0[(v15 - 1)]) == 61)) {
-		var v34 int
+	var v23 int
+	if (int(v0[(v15 - 1)]) == 61) {
+		var v29 int
 		if (int(v0[(v15 - 2)]) == 61) {
-			v34 = 2
+			v29 = 2
 		} else {
-			v34 = 1
+			v29 = 1
 		}
-		v27 = v34
+		v23 = v29
 	} else {
-		v27 = 0
+		v23 = 0
 	}
 	if ((v15 & 3) == 0) {
-		var v47 int = 0
-		var v46 int
-		for ; ; v47 = (v47 + 1) {
-			if (v47 >= (v15 - v27)) {
-				v46 = v47
+		var v42 int = 0
+		var v41 int
+		for ; ; v42 = (v42 + 1) {
+			if (v42 >= (v15 - v23)) {
+				v41 = v42
 				break
 			}
-			if (int(v1[int(v0[v47])]) == 64) {
-				v46 = -1
+			if (int(v1[int(v0[v42])]) == 64) {
+				v41 = -1
 				break
 			}
 			continue
 		}
-		return v46
+		return v41
 	}
 	return -1
 }

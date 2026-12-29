@@ -3,111 +3,121 @@
 public final class examples_containers_desk.java {
 	public static void genMain() {
 		final int[] v1 = new int[5];
-		int v13 = 0;
-		long v14 = 1;
-		int v15 = 0;
-		long v16 = 0;
-		long v17 = 0;
-		int v18 = 0;
-		int[] v19 = v1;
-		int v20 = 0;
-		int v21 = 0;
-		for (;;) {
-			final boolean v58 = (v13 >= 100000);
-			if (v58) {
+		int v4 = 0;
+		int[] v5 = v1;
+		for (;; v4 = (v4 + 1)) {
+			final boolean v7 = (v4 >= 5);
+			if (v7) {
 				break;
 			}
-			final boolean v61 = (v15 <= v13);
-			final boolean v62 = (v61 && (v21 > 0));
-			if (v62) {
-				final int v74 = v19[v20];
-				final int v76 = (v20 + 1);
-				final int v77 = v19.length;
-				final boolean v78 = (v76 < v77);
-				int v79 = 0;
-				if (v78) {
-					final int v83 = (v20 + 1);
-					v79 = v83;
-				} else {
-					v79 = 0;
-				}
-				final int v88 = (v21 - 1);
-				final int v89 = (v13 - v74);
-				final long v91 = (v14 * 48271);
-				final long v93 = (v91 % 2147483647);
-				final int v95 = (v13 + 20);
-				final int v97 = (int) ((v93 % 60));
-				final int v98 = (v95 + v97);
-				final long v100 = (v16 + 1);
-				final boolean v101 = (v89 > v18);
-				int v102 = 0;
-				if (v101) {
-					v102 = v89;
-				} else {
-					v102 = v18;
-				}
-				v14 = v93;
-				v15 = v98;
-				v16 = v100;
-				v18 = v102;
-				v20 = v79;
-				v21 = v88;
-				continue;
-			}
-			final long v108 = (v14 * 48271);
-			final long v110 = (v108 % 2147483647);
-			final long v112 = (v110 % 50);
-			final boolean v114 = (v112 == 0);
-			final boolean v115 = (!v114);
-			if (v115) {
-				final int v122 = (v13 + 1);
-				v13 = v122;
-				v14 = v110;
-				continue;
-			}
-			final boolean v125 = (v21 < 5);
-			if (v125) {
-				final int v127 = v19.length;
-				final int v128 = (v20 + v21);
-				final boolean v129 = (v128 < v127);
-				int v130 = 0;
-				if (v129) {
-					final int v133 = (v20 + v21);
-					v130 = v133;
-				} else {
-					final int v136 = (v20 + v21);
-					final int v137 = (v136 - v127);
-					v130 = v137;
-				}
-				v19[v130] = v13;
-				final int v140 = (v21 + 1);
-				final int v142 = (v13 + 1);
-				v13 = v142;
-				v14 = v110;
-				v21 = v140;
-				continue;
-			}
-			final int v145 = (v13 + 1);
-			final long v147 = (v17 + 1);
-			v13 = v145;
-			v14 = v110;
-			v17 = v147;
+			v5[v4] = 0;
 			continue;
 		}
-		final String v148 = (Long.toString(v16));
-		final String v150 = (v148.concat(" served, "));
-		final String v151 = (Long.toString(v17));
-		final String v152 = (v150.concat(v151));
-		final String v154 = (v152.concat(" turned away, the longest wait "));
-		final String v155 = (Long.toString(v18));
-		final String v156 = (v154.concat(v155));
-		final String v158 = (v156.concat(" s"));
-		final String v160 = (v158.concat("\n"));
-		final byte[] v161 = (v160.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v162 = (java.lang.System.out);
-		final int v163 = v161.length;
-		v162.write(v161, 0, v163);
-		v162.flush();
+		int v25 = 0;
+		long v26 = 1;
+		int v27 = 0;
+		long v28 = 0;
+		long v29 = 0;
+		int v30 = 0;
+		int v31 = 0;
+		int[] v32 = v5;
+		int v33 = 0;
+		for (;;) {
+			final boolean v70 = (v25 >= 100000);
+			if (v70) {
+				break;
+			}
+			final boolean v73 = (v27 <= v25);
+			final boolean v74 = (v73 && (v33 > 0));
+			if (v74) {
+				final int v86 = v32[v31];
+				final int v88 = (v31 + 1);
+				final int v89 = v32.length;
+				final boolean v90 = (v88 < v89);
+				int v91 = 0;
+				if (v90) {
+					final int v95 = (v31 + 1);
+					v91 = v95;
+				} else {
+					v91 = 0;
+				}
+				final int v100 = (v33 - 1);
+				final int v101 = (v25 - v86);
+				final long v103 = (v26 * 48271);
+				final long v105 = (v103 % 2147483647);
+				final int v107 = (v25 + 20);
+				final int v109 = (int) ((v105 % 60));
+				final int v110 = (v107 + v109);
+				final long v112 = (v28 + 1);
+				final boolean v113 = (v101 > v30);
+				int v114 = 0;
+				if (v113) {
+					v114 = v101;
+				} else {
+					v114 = v30;
+				}
+				v26 = v105;
+				v27 = v110;
+				v28 = v112;
+				v30 = v114;
+				v31 = v91;
+				v33 = v100;
+				continue;
+			}
+			final long v120 = (v26 * 48271);
+			final long v122 = (v120 % 2147483647);
+			final long v124 = (v122 % 50);
+			final boolean v126 = (v124 == 0);
+			final boolean v127 = (!v126);
+			if (v127) {
+				final int v134 = (v25 + 1);
+				v25 = v134;
+				v26 = v122;
+				continue;
+			}
+			final boolean v137 = (v33 < 5);
+			if (v137) {
+				final int v139 = v32.length;
+				final int v140 = (v31 + v33);
+				final boolean v141 = (v140 < v139);
+				int v142 = 0;
+				if (v141) {
+					final int v145 = (v31 + v33);
+					v142 = v145;
+				} else {
+					final int v148 = (v31 + v33);
+					final int v149 = (v148 - v139);
+					v142 = v149;
+				}
+				v32[v142] = v25;
+				final int v152 = (v33 + 1);
+				final int v154 = (v25 + 1);
+				v25 = v154;
+				v26 = v122;
+				v33 = v152;
+				continue;
+			}
+			final int v157 = (v25 + 1);
+			final long v159 = (v29 + 1);
+			v25 = v157;
+			v26 = v122;
+			v29 = v159;
+			continue;
+		}
+		final String v160 = (Long.toString(v28));
+		final String v162 = (v160.concat(" served, "));
+		final String v163 = (Long.toString(v29));
+		final String v164 = (v162.concat(v163));
+		final String v166 = (v164.concat(" turned away, the longest wait "));
+		final String v167 = (Long.toString(v30));
+		final String v168 = (v166.concat(v167));
+		final String v170 = (v168.concat(" s"));
+		final String v172 = (v170.concat("\n"));
+		final byte[] v173 = (v172.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v174 = (java.lang.System.out);
+		final int v175 = v173.length;
+		v174.write(v173, 0, v175);
+		v174.flush();
 		return;
 	}
 

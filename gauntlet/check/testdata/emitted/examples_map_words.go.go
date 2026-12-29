@@ -170,70 +170,79 @@ func GenMain() {
 					continue
 				}
 				v181 := make([]int, v156)
-				var v185 int = 1
-				v186 := v172
-				v187 := v181
-				for {
-					if (v185 >= v156) {
+				var v184 int = 0
+				v185 := v181
+				for ; ; v184 = (v184 + 1) {
+					if (v184 >= v156) {
 						break
 					}
-					var v201 int = 0
-					v202 := v187
-					for {
-						if (v201 >= v156) {
-							break
-						}
-						var v213 int
-						if (v185 < (v156 - v201)) {
-							v213 = (v201 + v185)
-						} else {
-							v213 = v156
-						}
-						var v221 int
-						if (v185 < (v156 - v213)) {
-							v221 = (v213 + v185)
-						} else {
-							v221 = v156
-						}
-						var v228 int = v201
-						var v229 int = v213
-						v230 := v202
-						for {
-							if ((v228 < v213) && ((v229 < v221) && (int(v157[v186[v228]]) < int(v157[v186[v229]])))) {
-								v230[(v228 + (v229 - v213))] = v186[v229]
-								v229 = (v229 + 1)
-								continue
-							}
-							if (v228 < v213) {
-								v230[(v228 + (v229 - v213))] = v186[v228]
-								v228 = (v228 + 1)
-								continue
-							}
-							if (v229 < v221) {
-								v230[v229] = v186[v229]
-								v229 = (v229 + 1)
-								continue
-							}
-							break
-						}
-						v201, v202 = v221, v230
-						continue
-					}
-					var v287 int
-					if (v185 < (v156 - v185)) {
-						v287 = (2 * v185)
-					} else {
-						v287 = v156
-					}
-					v185, v186, v187 = v287, v202, v186
+					v185[v184] = v184
 					continue
 				}
-				var v296 int = 0
-				for ; ; v296 = (v296 + 1) {
-					if ((v296 >= v156) || (v296 >= 20)) {
+				var v197 int = 1
+				v198 := v172
+				v199 := v185
+				for {
+					if (v197 >= v156) {
 						break
 					}
-					fmt.Println((((strconv.Itoa(int(v157[v186[v296]]))) + "\t") + v155[v186[v296]]))
+					var v213 int = 0
+					v214 := v199
+					for {
+						if (v213 >= v156) {
+							break
+						}
+						var v225 int
+						if (v197 < (v156 - v213)) {
+							v225 = (v213 + v197)
+						} else {
+							v225 = v156
+						}
+						var v233 int
+						if (v197 < (v156 - v225)) {
+							v233 = (v225 + v197)
+						} else {
+							v233 = v156
+						}
+						var v240 int = v213
+						var v241 int = v225
+						v242 := v214
+						for {
+							if ((v240 < v225) && ((v241 < v233) && (int(v157[v198[v240]]) < int(v157[v198[v241]])))) {
+								v242[(v240 + (v241 - v225))] = v198[v241]
+								v241 = (v241 + 1)
+								continue
+							}
+							if (v240 < v225) {
+								v242[(v240 + (v241 - v225))] = v198[v240]
+								v240 = (v240 + 1)
+								continue
+							}
+							if (v241 < v233) {
+								v242[v241] = v198[v241]
+								v241 = (v241 + 1)
+								continue
+							}
+							break
+						}
+						v213, v214 = v233, v242
+						continue
+					}
+					var v299 int
+					if (v197 < (v156 - v197)) {
+						v299 = (2 * v197)
+					} else {
+						v299 = v156
+					}
+					v197, v198, v199 = v299, v214, v198
+					continue
+				}
+				var v308 int = 0
+				for ; ; v308 = (v308 + 1) {
+					if ((v308 >= v156) || (v308 >= 20)) {
+						break
+					}
+					fmt.Println((((strconv.Itoa(int(v157[v198[v308]]))) + "\t") + v155[v198[v308]]))
 					continue
 				}
 				fmt.Println(((strconv.Itoa(v156)) + " distinct words"))

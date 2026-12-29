@@ -21,142 +21,160 @@ func GenAnagrams(v0 []byte, v1 []byte) bool {
 		continue
 	}
 	v33 := make([]byte, v18)
-	var v37 int = 1
-	v38 := v23
-	v39 := v33
-	for {
-		if (v37 >= v18) {
+	var v36 int = 0
+	v37 := v33
+	for ; ; v36 = (v36 + 1) {
+		if (v36 >= v18) {
 			break
 		}
-		var v53 int = 0
-		v54 := v39
+		v37[v36] = byte(int(v0[v36]))
+		continue
+	}
+	var v50 int = 1
+	v51 := v23
+	v52 := v37
+	for {
+		if (v50 >= v18) {
+			break
+		}
+		var v66 int = 0
+		v67 := v52
 		for {
-			if (v53 >= v18) {
+			if (v66 >= v18) {
 				break
 			}
-			var v65 int
-			if (v37 < (v18 - v53)) {
-				v65 = (v53 + v37)
+			var v78 int
+			if (v50 < (v18 - v66)) {
+				v78 = (v66 + v50)
 			} else {
-				v65 = v18
+				v78 = v18
 			}
-			var v73 int
-			if (v37 < (v18 - v65)) {
-				v73 = (v65 + v37)
+			var v86 int
+			if (v50 < (v18 - v78)) {
+				v86 = (v78 + v50)
 			} else {
-				v73 = v18
+				v86 = v18
 			}
-			var v80 int = v53
-			var v81 int = v65
-			v82 := v54
+			var v93 int = v66
+			var v94 int = v78
+			v95 := v67
 			for {
-				if ((v80 < v65) && ((v81 < v73) && (int(v38[v81]) < int(v38[v80])))) {
-					v82[(v80 + (v81 - v65))] = byte(int(v38[v81]))
-					v81 = (v81 + 1)
+				if ((v93 < v78) && ((v94 < v86) && (int(v51[v94]) < int(v51[v93])))) {
+					v95[(v93 + (v94 - v78))] = byte(int(v51[v94]))
+					v94 = (v94 + 1)
 					continue
 				}
-				if (v80 < v65) {
-					v82[(v80 + (v81 - v65))] = byte(int(v38[v80]))
-					v80 = (v80 + 1)
+				if (v93 < v78) {
+					v95[(v93 + (v94 - v78))] = byte(int(v51[v93]))
+					v93 = (v93 + 1)
 					continue
 				}
-				if (v81 < v73) {
-					v82[v81] = byte(int(v38[v81]))
-					v81 = (v81 + 1)
+				if (v94 < v86) {
+					v95[v94] = byte(int(v51[v94]))
+					v94 = (v94 + 1)
 					continue
 				}
 				break
 			}
-			v53, v54 = v73, v82
+			v66, v67 = v86, v95
 			continue
 		}
-		var v137 int
-		if (v37 < (v18 - v37)) {
-			v137 = (2 * v37)
+		var v150 int
+		if (v50 < (v18 - v50)) {
+			v150 = (2 * v50)
 		} else {
-			v137 = v18
+			v150 = v18
 		}
-		v37, v38, v39 = v137, v54, v38
+		v50, v51, v52 = v150, v67, v51
 		continue
 	}
-	v145 := len(v1)
-	v146 := make([]byte, v145)
-	var v149 int = 0
-	v150 := v146
-	for ; ; v149 = (v149 + 1) {
-		if (v149 >= v145) {
+	v158 := len(v1)
+	v159 := make([]byte, v158)
+	var v162 int = 0
+	v163 := v159
+	for ; ; v162 = (v162 + 1) {
+		if (v162 >= v158) {
 			break
 		}
-		v150[v149] = byte(int(v1[v149]))
+		v163[v162] = byte(int(v1[v162]))
 		continue
 	}
-	v160 := make([]byte, v145)
-	var v164 int = 1
-	v165 := v150
-	v166 := v160
+	v173 := make([]byte, v158)
+	var v176 int = 0
+	v177 := v173
+	for ; ; v176 = (v176 + 1) {
+		if (v176 >= v158) {
+			break
+		}
+		v177[v176] = byte(int(v1[v176]))
+		continue
+	}
+	var v190 int = 1
+	v191 := v163
+	v192 := v177
 	for {
-		if (v164 >= v145) {
+		if (v190 >= v158) {
 			break
 		}
-		var v180 int = 0
-		v181 := v166
+		var v206 int = 0
+		v207 := v192
 		for {
-			if (v180 >= v145) {
+			if (v206 >= v158) {
 				break
 			}
-			var v192 int
-			if (v164 < (v145 - v180)) {
-				v192 = (v180 + v164)
+			var v218 int
+			if (v190 < (v158 - v206)) {
+				v218 = (v206 + v190)
 			} else {
-				v192 = v145
+				v218 = v158
 			}
-			var v200 int
-			if (v164 < (v145 - v192)) {
-				v200 = (v192 + v164)
+			var v226 int
+			if (v190 < (v158 - v218)) {
+				v226 = (v218 + v190)
 			} else {
-				v200 = v145
+				v226 = v158
 			}
-			var v207 int = v180
-			var v208 int = v192
-			v209 := v181
+			var v233 int = v206
+			var v234 int = v218
+			v235 := v207
 			for {
-				if ((v207 < v192) && ((v208 < v200) && (int(v165[v208]) < int(v165[v207])))) {
-					v209[(v207 + (v208 - v192))] = byte(int(v165[v208]))
-					v208 = (v208 + 1)
+				if ((v233 < v218) && ((v234 < v226) && (int(v191[v234]) < int(v191[v233])))) {
+					v235[(v233 + (v234 - v218))] = byte(int(v191[v234]))
+					v234 = (v234 + 1)
 					continue
 				}
-				if (v207 < v192) {
-					v209[(v207 + (v208 - v192))] = byte(int(v165[v207]))
-					v207 = (v207 + 1)
+				if (v233 < v218) {
+					v235[(v233 + (v234 - v218))] = byte(int(v191[v233]))
+					v233 = (v233 + 1)
 					continue
 				}
-				if (v208 < v200) {
-					v209[v208] = byte(int(v165[v208]))
-					v208 = (v208 + 1)
+				if (v234 < v226) {
+					v235[v234] = byte(int(v191[v234]))
+					v234 = (v234 + 1)
 					continue
 				}
 				break
 			}
-			v180, v181 = v200, v209
+			v206, v207 = v226, v235
 			continue
 		}
-		var v264 int
-		if (v164 < (v145 - v164)) {
-			v264 = (2 * v164)
+		var v290 int
+		if (v190 < (v158 - v190)) {
+			v290 = (2 * v190)
 		} else {
-			v264 = v145
+			v290 = v158
 		}
-		v164, v165, v166 = v264, v181, v165
+		v190, v191, v192 = v290, v207, v191
 		continue
 	}
-	var v274 int = 0
-	for ; ; v274 = (v274 + 1) {
-		if ((v274 < v17) && (int(v38[v274]) == int(v165[v274]))) {
+	var v300 int = 0
+	for ; ; v300 = (v300 + 1) {
+		if ((v300 < v17) && (int(v51[v300]) == int(v191[v300]))) {
 			continue
 		}
 		break
 	}
-	return (v274 == v17)
+	return (v300 == v17)
 }
 
 func GenMain() {

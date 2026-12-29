@@ -11,22 +11,17 @@ declare void @llvm.trap()
 
 define internal i64 @"at#kept"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4) %v1) #0 {
 entry:
-  %v3 = icmp samesign slt i64 %v1, 0
-  br i1 %v3, label %.then2, label %.else3
+  %v4 = load i64, ptr %v0
+  %v5 = icmp samesign sge i64 %v1, %v4
+  br i1 %v5, label %.then2, label %.else3
 .then2:
   ret i64 0
 .else3:
-  %v7 = load i64, ptr %v0
-  %v8 = icmp samesign sge i64 %v1, %v7
-  br i1 %v8, label %.then5, label %.else6
-.then5:
-  ret i64 0
-.else6:
-  %.d7 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e8 = getelementptr inbounds i32, ptr %.d7, i64 %v1
-  %.b9 = load i32, ptr %.e8
-  %v14 = zext i32 %.b9 to i64
-  ret i64 %v14
+  %.d4 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e5 = getelementptr inbounds i32, ptr %.d4, i64 %v1
+  %.b6 = load i32, ptr %.e5
+  %v11 = zext i32 %.b6 to i64
+  ret i64 %v11
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"bn_div_small~84d55ccef3"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {

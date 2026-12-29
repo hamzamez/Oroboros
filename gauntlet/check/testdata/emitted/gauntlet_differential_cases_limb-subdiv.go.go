@@ -101,31 +101,19 @@ func GenRun(v0 int) int {
 		v108, v109 = (v108 - 1), (v132 % 7)
 		continue
 	}
-	var v143 int
-	if (v0 < 0) {
-		v143 = 0
+	v147 := (v0 + 1)
+	var v150 int
+	if (v147 < 0) {
+		v150 = 0
 	} else {
-		var v149 int
-		if (v0 >= len(v110)) {
-			v149 = 0
+		var v156 int
+		if (v147 >= len(v110)) {
+			v156 = 0
 		} else {
-			v149 = int(v110[v0])
+			v156 = int(v110[v147])
 		}
-		v143 = v149
+		v150 = v156
 	}
-	v157 := (v0 + 1)
-	var v160 int
-	if (v157 < 0) {
-		v160 = 0
-	} else {
-		var v166 int
-		if (v157 >= len(v110)) {
-			v166 = 0
-		} else {
-			v166 = int(v110[v157])
-		}
-		v160 = v166
-	}
-	return (v143 + (v160 * 100000000))
+	return (int(v110[v0]) + (v150 * 100000000))
 }
 

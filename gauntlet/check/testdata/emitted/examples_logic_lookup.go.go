@@ -20,108 +20,118 @@ func GenMain() {
 		continue
 	}
 	v16 := make([]uint16, 8)
-	var v22 int = 1
-	v23 := v5
-	v24 := v16
-	for {
-		if (v22 >= 8) {
+	var v19 int = 0
+	v20 := v16
+	for ; ; v19 = (v19 + 1) {
+		if (v19 >= 8) {
 			break
 		}
-		var v41 int = 0
-		v42 := v24
+		v27 := oroGentbl9e4f253df84fc472___uint16
+		v20[v19] = uint16(int(v27[v19]))
+		continue
+	}
+	var v35 int = 1
+	v36 := v5
+	v37 := v20
+	for {
+		if (v35 >= 8) {
+			break
+		}
+		var v54 int = 0
+		v55 := v37
 		for {
-			if (v41 >= 8) {
+			if (v54 >= 8) {
 				break
 			}
-			var v55 int
-			if (v22 < (8 - v41)) {
-				v55 = (v41 + v22)
+			var v68 int
+			if (v35 < (8 - v54)) {
+				v68 = (v54 + v35)
 			} else {
-				v55 = 8
+				v68 = 8
 			}
-			var v65 int
-			if (v22 < (8 - v55)) {
-				v65 = (v55 + v22)
+			var v78 int
+			if (v35 < (8 - v68)) {
+				v78 = (v68 + v35)
 			} else {
-				v65 = 8
+				v78 = 8
 			}
-			var v73 int = v41
-			var v74 int = v55
-			v75 := v42
+			var v86 int = v54
+			var v87 int = v68
+			v88 := v55
 			for {
-				if ((v73 < v55) && ((v74 < v65) && (int(v23[v74]) < int(v23[v73])))) {
-					v75[(v73 + (v74 - v55))] = uint16(int(v23[v74]))
-					v74 = (v74 + 1)
+				if ((v86 < v68) && ((v87 < v78) && (int(v36[v87]) < int(v36[v86])))) {
+					v88[(v86 + (v87 - v68))] = uint16(int(v36[v87]))
+					v87 = (v87 + 1)
 					continue
 				}
-				if (v73 < v55) {
-					v75[(v73 + (v74 - v55))] = uint16(int(v23[v73]))
-					v73 = (v73 + 1)
+				if (v86 < v68) {
+					v88[(v86 + (v87 - v68))] = uint16(int(v36[v86]))
+					v86 = (v86 + 1)
 					continue
 				}
-				if (v74 < v65) {
-					v75[v74] = uint16(int(v23[v74]))
-					v74 = (v74 + 1)
+				if (v87 < v78) {
+					v88[v87] = uint16(int(v36[v87]))
+					v87 = (v87 + 1)
 					continue
 				}
 				break
 			}
-			v41, v42 = v65, v75
+			v54, v55 = v78, v88
 			continue
 		}
-		var v131 int
-		if (v22 < (8 - v22)) {
-			v131 = (2 * v22)
+		var v144 int
+		if (v35 < (8 - v35)) {
+			v144 = (2 * v35)
 		} else {
-			v131 = 8
+			v144 = 8
 		}
-		v22, v23, v24 = v131, v42, v23
+		v35, v36, v37 = v144, v55, v36
 		continue
 	}
-	var v143 int = 0
-	var v144 int = len(v23)
-	var v142 int
+	var v156 int = 0
+	var v157 int = len(v36)
+	var v155 int
 	for {
-		if (v143 >= v144) {
-			v142 = -1
+		if (v156 >= v157) {
+			v155 = -1
 			break
 		}
-		v159 := (v143 + ((v144 - v143) >> 1))
-		v160 := int(v23[v159])
-		if (v160 == 170) {
-			v142 = v159
+		v172 := (v156 + ((v157 - v156) >> 1))
+		v173 := int(v36[v172])
+		if (v173 == 170) {
+			v155 = v172
 			break
 		}
-		if (v160 < 170) {
-			v143 = (v159 + 1)
+		if (v173 < 170) {
+			v156 = (v172 + 1)
 			continue
 		}
-		v144 = v159
+		v157 = v172
 		continue
 	}
-	fmt.Println((strconv.Itoa(v142)))
-	var v177 int = 0
-	var v178 int = len(v23)
-	var v176 int
+	fmt.Println((strconv.Itoa(v155)))
+	var v190 int = 0
+	var v191 int = len(v36)
+	var v189 int
 	for {
-		if (v177 >= v178) {
-			v176 = -1
+		if (v190 >= v191) {
+			v189 = -1
 			break
 		}
-		v193 := (v177 + ((v178 - v177) >> 1))
-		v194 := int(v23[v193])
-		if (v194 == 500) {
-			v176 = v193
+		v206 := (v190 + ((v191 - v190) >> 1))
+		v207 := int(v36[v206])
+		if (v207 == 500) {
+			v189 = v206
 			break
 		}
-		if (v194 < 500) {
-			v177 = (v193 + 1)
+		if (v207 < 500) {
+			v190 = (v206 + 1)
 			continue
 		}
-		v178 = v193
+		v191 = v206
 		continue
 	}
-	fmt.Println((strconv.Itoa(v176)))
+	fmt.Println((strconv.Itoa(v189)))
 	return 
 }
 
@@ -138,85 +148,94 @@ func GenRank(v0 []uint16, v1 int) int {
 		continue
 	}
 	v20 := make([]uint16, v5)
-	var v24 int = 1
-	v25 := v10
-	v26 := v20
-	for {
-		if (v24 >= v5) {
+	var v23 int = 0
+	v24 := v20
+	for ; ; v23 = (v23 + 1) {
+		if (v23 >= v5) {
 			break
 		}
-		var v40 int = 0
-		v41 := v26
+		v24[v23] = uint16(int(v0[v23]))
+		continue
+	}
+	var v37 int = 1
+	v38 := v10
+	v39 := v24
+	for {
+		if (v37 >= v5) {
+			break
+		}
+		var v53 int = 0
+		v54 := v39
 		for {
-			if (v40 >= v5) {
+			if (v53 >= v5) {
 				break
 			}
-			var v52 int
-			if (v24 < (v5 - v40)) {
-				v52 = (v40 + v24)
+			var v65 int
+			if (v37 < (v5 - v53)) {
+				v65 = (v53 + v37)
 			} else {
-				v52 = v5
+				v65 = v5
 			}
-			var v60 int
-			if (v24 < (v5 - v52)) {
-				v60 = (v52 + v24)
+			var v73 int
+			if (v37 < (v5 - v65)) {
+				v73 = (v65 + v37)
 			} else {
-				v60 = v5
+				v73 = v5
 			}
-			var v67 int = v40
-			var v68 int = v52
-			v69 := v41
+			var v80 int = v53
+			var v81 int = v65
+			v82 := v54
 			for {
-				if ((v67 < v52) && ((v68 < v60) && (int(v25[v68]) < int(v25[v67])))) {
-					v69[(v67 + (v68 - v52))] = uint16(int(v25[v68]))
-					v68 = (v68 + 1)
+				if ((v80 < v65) && ((v81 < v73) && (int(v38[v81]) < int(v38[v80])))) {
+					v82[(v80 + (v81 - v65))] = uint16(int(v38[v81]))
+					v81 = (v81 + 1)
 					continue
 				}
-				if (v67 < v52) {
-					v69[(v67 + (v68 - v52))] = uint16(int(v25[v67]))
-					v67 = (v67 + 1)
+				if (v80 < v65) {
+					v82[(v80 + (v81 - v65))] = uint16(int(v38[v80]))
+					v80 = (v80 + 1)
 					continue
 				}
-				if (v68 < v60) {
-					v69[v68] = uint16(int(v25[v68]))
-					v68 = (v68 + 1)
+				if (v81 < v73) {
+					v82[v81] = uint16(int(v38[v81]))
+					v81 = (v81 + 1)
 					continue
 				}
 				break
 			}
-			v40, v41 = v60, v69
+			v53, v54 = v73, v82
 			continue
 		}
-		var v124 int
-		if (v24 < (v5 - v24)) {
-			v124 = (2 * v24)
+		var v137 int
+		if (v37 < (v5 - v37)) {
+			v137 = (2 * v37)
 		} else {
-			v124 = v5
+			v137 = v5
 		}
-		v24, v25, v26 = v124, v41, v25
+		v37, v38, v39 = v137, v54, v38
 		continue
 	}
-	var v135 int = 0
-	var v136 int = len(v25)
-	var v134 int
+	var v148 int = 0
+	var v149 int = len(v38)
+	var v147 int
 	for {
-		if (v135 >= v136) {
-			v134 = -1
+		if (v148 >= v149) {
+			v147 = -1
 			break
 		}
-		v151 := (v135 + ((v136 - v135) >> 1))
-		v152 := int(v25[v151])
-		if (v152 == v1) {
-			v134 = v151
+		v164 := (v148 + ((v149 - v148) >> 1))
+		v165 := int(v38[v164])
+		if (v165 == v1) {
+			v147 = v164
 			break
 		}
-		if (v152 < v1) {
-			v135 = (v151 + 1)
+		if (v165 < v1) {
+			v148 = (v164 + 1)
 			continue
 		}
-		v136 = v151
+		v149 = v164
 		continue
 	}
-	return v134
+	return v147
 }
 

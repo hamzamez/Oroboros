@@ -146,142 +146,130 @@ func GenMain() {
 								v154[v153] = v148[v153]
 								continue
 							}
-							var v167 []color.Color
-							if (len(v154) > 0) {
-								v172 := (color.Transparent)
-								v154[(len(v154) - 1)] = v172
-								v167 = v154
-							} else {
-								v167 = v154
-							}
-							v176 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v167))))
-							v180 := (image.Transparent)
-							v183 := (image.Pt(0, 0))
-							v184 := int(int(draw.Src))
-							draw.Draw(v176, (image.Rect(0, 0, v94, v95)), v180, v183, draw.Op(v184))
-							v186 := (draw.FloydSteinberg)
-							v186.Draw(v176, (image.Rect(0, 0, v94, v95)), v57, (v93.Min))
-							v137[v136] = v176
+							v170 := (color.Transparent)
+							v154[(len(v154) - 1)] = v170
+							v173 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v154))))
+							v177 := (image.Transparent)
+							v180 := (image.Pt(0, 0))
+							v181 := int(int(draw.Src))
+							draw.Draw(v173, (image.Rect(0, 0, v94, v95)), v177, v180, draw.Op(v181))
+							v183 := (draw.FloydSteinberg)
+							v183.Draw(v173, (image.Rect(0, 0, v94, v95)), v57, (v93.Min))
+							v137[v136] = v173
 							continue
 						}
-						var v196 int = 1
-						v197 := v137
-						var v194 int
-						for ; ; v196 = (v196 + 1) {
-							if (v196 >= v23) {
-								v194 = 0
+						var v193 int = 1
+						v194 := v137
+						var v191 int
+						for ; ; v193 = (v193 + 1) {
+							if (v193 >= v23) {
+								v191 = 0
 								break
 							}
-							v207, v208 := os.Open(v0[(v196 + 3)])
-							var v210 int
-							var v211 image.Image
-							var v212 error
-							if (v208 == nil) {
-								v215 := (bufio.NewReader(v207))
-								v216, v217 := png.Decode(v215)
-								var v219 int
-								var v220 image.Image
-								var v221 error
-								if (v217 == nil) {
-									v219, v220, v221 = 0, v216, nil
+							v204, v205 := os.Open(v0[(v193 + 3)])
+							var v207 int
+							var v208 image.Image
+							var v209 error
+							if (v205 == nil) {
+								v212 := (bufio.NewReader(v204))
+								v213, v214 := png.Decode(v212)
+								var v216 int
+								var v217 image.Image
+								var v218 error
+								if (v214 == nil) {
+									v216, v217, v218 = 0, v213, nil
 								} else {
-									v219, v220, v221 = 1, *new(image.Image), v217
+									v216, v217, v218 = 1, *new(image.Image), v214
 								}
-								v207.Close()
-								v210, v211, v212 = v219, v220, v221
+								v204.Close()
+								v207, v208, v209 = v216, v217, v218
 							} else {
-								v210, v211, v212 = 1, *new(image.Image), v208
+								v207, v208, v209 = 1, *new(image.Image), v205
 							}
-							if (v210 == 1) {
-								v240 := (os.Stderr)
-								fmt.Fprintln(v240, "flipbook:", ((oroGentext(v0[(v196 + 3)])) + ":"), v212)
-								v194 = 2
+							if (v207 == 1) {
+								v237 := (os.Stderr)
+								fmt.Fprintln(v237, "flipbook:", ((oroGentext(v0[(v193 + 3)])) + ":"), v209)
+								v191 = 2
 								break
 							}
-							v247 := (v211.Bounds())
-							v251h := palette.Plan9
-							v251 := v251h[:]
-							v252 := len(v251)
-							v253 := make([]color.Color, v252)
-							var v256 int = 0
-							v257 := v253
-							for ; ; v256 = (v256 + 1) {
-								if (v256 >= v252) {
+							v244 := (v208.Bounds())
+							v248h := palette.Plan9
+							v248 := v248h[:]
+							v249 := len(v248)
+							v250 := make([]color.Color, v249)
+							var v253 int = 0
+							v254 := v250
+							for ; ; v253 = (v253 + 1) {
+								if (v253 >= v249) {
 									break
 								}
-								v257[v256] = v251[v256]
+								v254[v253] = v248[v253]
 								continue
 							}
-							var v270 []color.Color
-							if (len(v257) > 0) {
-								v275 := (color.Transparent)
-								v257[(len(v257) - 1)] = v275
-								v270 = v257
-							} else {
-								v270 = v257
-							}
-							v279 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v270))))
-							v283 := (image.Transparent)
-							v286 := (image.Pt(0, 0))
-							v287 := int(int(draw.Src))
-							draw.Draw(v279, (image.Rect(0, 0, v94, v95)), v283, v286, draw.Op(v287))
-							v289 := (draw.FloydSteinberg)
-							v289.Draw(v279, (image.Rect(0, 0, v94, v95)), v211, (v247.Min))
-							v197[v196] = v279
+							v270 := (color.Transparent)
+							v254[(len(v254) - 1)] = v270
+							v273 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v254))))
+							v277 := (image.Transparent)
+							v280 := (image.Pt(0, 0))
+							v281 := int(int(draw.Src))
+							draw.Draw(v273, (image.Rect(0, 0, v94, v95)), v277, v280, draw.Op(v281))
+							v283 := (draw.FloydSteinberg)
+							v283.Draw(v273, (image.Rect(0, 0, v94, v95)), v208, (v244.Min))
+							v194[v193] = v273
 							continue
 						}
-						var v300 int
-						if (v194 == 0) {
-							v303 := v0[2]
-							var n304 int = v23
-							v304 := make([]int, n304)
-							for v305 := 0; v305 < n304; v305++ {
-								var e304 int
-								e304 = v26
-								v304[v305] = e304
+						var v294 int
+						if (v191 == 0) {
+							v297 := v0[2]
+							var n298 int = v23
+							v298 := make([]int, n298)
+							for v299 := 0; v299 < n298; v299++ {
+								var e298 int
+								e298 = v26
+								v298[v299] = e298
 							}
-							var n306 int = v23
-							v306 := make([]byte, n306)
-							for v307 := 0; v307 < n306; v307++ {
-								var e306 int
-								v308 := int(gif.DisposalBackground)
-								e306 = v308
-								v306[v307] = byte(e306)
+							var n300 int = v23
+							v300 := make([]byte, n300)
+							for v301 := 0; v301 < n300; v301++ {
+								var e300 int
+								v302 := int(gif.DisposalBackground)
+								e300 = v302
+								v300[v301] = byte(e300)
 							}
-							v310 := (&gif.GIF{Image: v197, Delay: v304, Disposal: v306, LoopCount: int(0)})
-							v311, v312 := os.Create(v303)
-							var v314 int
-							if (v312 == nil) {
-								v317 := (gif.EncodeAll(v311, v310))
-								v319 := (v311.Close())
-								v320 := (v319 == nil)
-								var v321 int
-								if (v317 == nil) {
-									var v323 int
-									if v320 {
-										v323 = 0
+							v304 := (&gif.GIF{Image: v194, Delay: v298, Disposal: v300, LoopCount: int(0)})
+							v305, v306 := os.Create(v297)
+							var v308 int
+							if (v306 == nil) {
+								v311 := (gif.EncodeAll(v305, v304))
+								v313 := (v305.Close())
+								v314 := (v313 == nil)
+								var v315 int
+								if (v311 == nil) {
+									var v317 int
+									if v314 {
+										v317 = 0
 									} else {
-										v327 := (os.Stderr)
-										fmt.Fprintln(v327, "flipbook:", "the output:", v319)
-										v323 = 2
+										v321 := (os.Stderr)
+										fmt.Fprintln(v321, "flipbook:", "the output:", v313)
+										v317 = 2
 									}
-									v321 = v323
+									v315 = v317
 								} else {
-									v335 := (os.Stderr)
-									fmt.Fprintln(v335, "flipbook:", "the output:", v317)
-									v321 = 2
+									v329 := (os.Stderr)
+									fmt.Fprintln(v329, "flipbook:", "the output:", v311)
+									v315 = 2
 								}
-								v314 = v321
+								v308 = v315
 							} else {
-								v344 := (os.Stderr)
-								fmt.Fprintln(v344, "flipbook:", "the output:", v312)
-								v314 = 2
+								v338 := (os.Stderr)
+								fmt.Fprintln(v338, "flipbook:", "the output:", v306)
+								v308 = 2
 							}
-							v300 = v314
+							v294 = v308
 						} else {
-							v300 = v194
+							v294 = v191
 						}
-						v119 = v300
+						v119 = v294
 					}
 					v79 = v119
 				}
@@ -289,8 +277,8 @@ func GenMain() {
 			}
 			v29 = v41
 		} else {
-			v354 := (os.Stderr)
-			fmt.Fprintln(v354, "flipbook:", "the delay:", v27)
+			v348 := (os.Stderr)
+			fmt.Fprintln(v348, "flipbook:", "the delay:", v27)
 			v29 = 2
 		}
 		v13 = v29

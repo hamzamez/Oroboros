@@ -52,7 +52,7 @@ export function genRun(v0) {
 		v109 = (((v132 % 7) + 0));
 		continue;
 	}
-	const v157 = (v0 + 1);
-	return (((v0 < 0) ? 0 : ((v0 >= v110.length) ? 0 : v110[v0])) + (((v157 < 0) ? 0 : ((v157 >= v110.length) ? 0 : v110[v157])) * 100000000));
+	const v147 = (v0 + 1);
+	return (v110[v0] + (((v147 < 0) ? 0 : ((v147 >= v110.length) ? 0 : v110[v147])) * 100000000));
 }
 

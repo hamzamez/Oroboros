@@ -17,116 +17,134 @@ export function genAnagrams(v0, v1) {
 		continue;
 	}
 	const v33 = new Uint8Array(v18);
-	let v37 = 1;
-	let v38 = v23;
-	let v39 = v33;
-	for (;;) {
-		if ((v37 >= v18)) {
+	let v36 = 0;
+	let v37 = v33;
+	for (;; v36 = (v36 + 1)) {
+		if ((v36 >= v18)) {
 			break;
 		}
-		let v53 = 0;
-		let v54 = v39;
+		v37[v36] = v0[v36];
+		continue;
+	}
+	let v50 = 1;
+	let v51 = v23;
+	let v52 = v37;
+	for (;;) {
+		if ((v50 >= v18)) {
+			break;
+		}
+		let v66 = 0;
+		let v67 = v52;
 		for (;;) {
-			if ((v53 >= v18)) {
+			if ((v66 >= v18)) {
 				break;
 			}
-			const v65 = ((v37 < (v18 - v53)) ? (v53 + v37) : v18);
-			const v73 = ((v37 < (v18 - v65)) ? (v65 + v37) : v18);
-			let v80 = v53;
-			let v81 = v65;
-			let v82 = v54;
+			const v78 = ((v50 < (v18 - v66)) ? (v66 + v50) : v18);
+			const v86 = ((v50 < (v18 - v78)) ? (v78 + v50) : v18);
+			let v93 = v66;
+			let v94 = v78;
+			let v95 = v67;
 			for (;;) {
-				if (((v80 < v65) && ((v81 < v73) && (v38[v81] < v38[v80])))) {
-					v82[(v80 + (v81 - v65))] = v38[v81];
-					v81 = (v81 + 1);
+				if (((v93 < v78) && ((v94 < v86) && (v51[v94] < v51[v93])))) {
+					v95[(v93 + (v94 - v78))] = v51[v94];
+					v94 = (v94 + 1);
 					continue;
 				}
-				if ((v80 < v65)) {
-					v82[(v80 + (v81 - v65))] = v38[v80];
-					v80 = (v80 + 1);
+				if ((v93 < v78)) {
+					v95[(v93 + (v94 - v78))] = v51[v93];
+					v93 = (v93 + 1);
 					continue;
 				}
-				if ((v81 < v73)) {
-					v82[v81] = v38[v81];
-					v81 = (v81 + 1);
+				if ((v94 < v86)) {
+					v95[v94] = v51[v94];
+					v94 = (v94 + 1);
 					continue;
 				}
 				break;
 			}
-			v53 = v73;
-			v54 = v82;
+			v66 = v86;
+			v67 = v95;
 			continue;
 		}
-		v37 = ((v37 < (v18 - v37)) ? (2 * v37) : v18);
-		v39 = v38;
-		v38 = v54;
+		v50 = ((v50 < (v18 - v50)) ? (2 * v50) : v18);
+		v52 = v51;
+		v51 = v67;
 		continue;
 	}
-	const v145 = v1.length;
-	const v146 = new Uint8Array(v145);
-	let v149 = 0;
-	let v150 = v146;
-	for (;; v149 = (v149 + 1)) {
-		if ((v149 >= v145)) {
+	const v158 = v1.length;
+	const v159 = new Uint8Array(v158);
+	let v162 = 0;
+	let v163 = v159;
+	for (;; v162 = (v162 + 1)) {
+		if ((v162 >= v158)) {
 			break;
 		}
-		v150[v149] = v1[v149];
+		v163[v162] = v1[v162];
 		continue;
 	}
-	const v160 = new Uint8Array(v145);
-	let v164 = 1;
-	let v165 = v150;
-	let v166 = v160;
+	const v173 = new Uint8Array(v158);
+	let v176 = 0;
+	let v177 = v173;
+	for (;; v176 = (v176 + 1)) {
+		if ((v176 >= v158)) {
+			break;
+		}
+		v177[v176] = v1[v176];
+		continue;
+	}
+	let v190 = 1;
+	let v191 = v163;
+	let v192 = v177;
 	for (;;) {
-		if ((v164 >= v145)) {
+		if ((v190 >= v158)) {
 			break;
 		}
-		let v180 = 0;
-		let v181 = v166;
+		let v206 = 0;
+		let v207 = v192;
 		for (;;) {
-			if ((v180 >= v145)) {
+			if ((v206 >= v158)) {
 				break;
 			}
-			const v192 = ((v164 < (v145 - v180)) ? (v180 + v164) : v145);
-			const v200 = ((v164 < (v145 - v192)) ? (v192 + v164) : v145);
-			let v207 = v180;
-			let v208 = v192;
-			let v209 = v181;
+			const v218 = ((v190 < (v158 - v206)) ? (v206 + v190) : v158);
+			const v226 = ((v190 < (v158 - v218)) ? (v218 + v190) : v158);
+			let v233 = v206;
+			let v234 = v218;
+			let v235 = v207;
 			for (;;) {
-				if (((v207 < v192) && ((v208 < v200) && (v165[v208] < v165[v207])))) {
-					v209[(v207 + (v208 - v192))] = v165[v208];
-					v208 = (v208 + 1);
+				if (((v233 < v218) && ((v234 < v226) && (v191[v234] < v191[v233])))) {
+					v235[(v233 + (v234 - v218))] = v191[v234];
+					v234 = (v234 + 1);
 					continue;
 				}
-				if ((v207 < v192)) {
-					v209[(v207 + (v208 - v192))] = v165[v207];
-					v207 = (v207 + 1);
+				if ((v233 < v218)) {
+					v235[(v233 + (v234 - v218))] = v191[v233];
+					v233 = (v233 + 1);
 					continue;
 				}
-				if ((v208 < v200)) {
-					v209[v208] = v165[v208];
-					v208 = (v208 + 1);
+				if ((v234 < v226)) {
+					v235[v234] = v191[v234];
+					v234 = (v234 + 1);
 					continue;
 				}
 				break;
 			}
-			v180 = v200;
-			v181 = v209;
+			v206 = v226;
+			v207 = v235;
 			continue;
 		}
-		v164 = ((v164 < (v145 - v164)) ? (2 * v164) : v145);
-		v166 = v165;
-		v165 = v181;
+		v190 = ((v190 < (v158 - v190)) ? (2 * v190) : v158);
+		v192 = v191;
+		v191 = v207;
 		continue;
 	}
-	let v274 = 0;
-	for (;; v274 = (v274 + 1)) {
-		if (((v274 < v17) && (v38[v274] === v165[v274]))) {
+	let v300 = 0;
+	for (;; v300 = (v300 + 1)) {
+		if (((v300 < v17) && (v51[v300] === v191[v300]))) {
 			continue;
 		}
 		break;
 	}
-	return (v274 === v17);
+	return (v300 === v17);
 }
 
 export function genMain() {

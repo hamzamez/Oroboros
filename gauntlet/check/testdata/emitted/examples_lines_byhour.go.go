@@ -153,128 +153,137 @@ func GenMain() {
 			continue
 		}
 		v193 := make([]int, v178)
-		var v197 int = 1
-		v198 := v183
-		v199 := v193
-		for {
-			if (v197 >= v178) {
+		var v196 int = 0
+		v197 := v193
+		for ; ; v196 = (v196 + 1) {
+			if (v196 >= v178) {
 				break
 			}
-			var v213 int = 0
-			v214 := v199
+			v197[v196] = v177[v196]
+			continue
+		}
+		var v210 int = 1
+		v211 := v183
+		v212 := v197
+		for {
+			if (v210 >= v178) {
+				break
+			}
+			var v226 int = 0
+			v227 := v212
 			for {
-				if (v213 >= v178) {
+				if (v226 >= v178) {
 					break
 				}
-				var v225 int
-				if (v197 < (v178 - v213)) {
-					v225 = (v213 + v197)
+				var v238 int
+				if (v210 < (v178 - v226)) {
+					v238 = (v226 + v210)
 				} else {
-					v225 = v178
+					v238 = v178
 				}
-				var v233 int
-				if (v197 < (v178 - v225)) {
-					v233 = (v225 + v197)
+				var v246 int
+				if (v210 < (v178 - v238)) {
+					v246 = (v238 + v210)
 				} else {
-					v233 = v178
+					v246 = v178
 				}
-				var v240 int = v213
-				var v241 int = v225
-				v242 := v214
+				var v253 int = v226
+				var v254 int = v238
+				v255 := v227
 				for {
-					if ((v240 < v225) && ((v241 < v233) && (v198[v241] < v198[v240]))) {
-						v242[(v240 + (v241 - v225))] = v198[v241]
-						v241 = (v241 + 1)
+					if ((v253 < v238) && ((v254 < v246) && (v211[v254] < v211[v253]))) {
+						v255[(v253 + (v254 - v238))] = v211[v254]
+						v254 = (v254 + 1)
 						continue
 					}
-					if (v240 < v225) {
-						v242[(v240 + (v241 - v225))] = v198[v240]
-						v240 = (v240 + 1)
+					if (v253 < v238) {
+						v255[(v253 + (v254 - v238))] = v211[v253]
+						v253 = (v253 + 1)
 						continue
 					}
-					if (v241 < v233) {
-						v242[v241] = v198[v241]
-						v241 = (v241 + 1)
+					if (v254 < v246) {
+						v255[v254] = v211[v254]
+						v254 = (v254 + 1)
 						continue
 					}
 					break
 				}
-				v213, v214 = v233, v242
+				v226, v227 = v246, v255
 				continue
 			}
-			var v297 int
-			if (v197 < (v178 - v197)) {
-				v297 = (2 * v197)
+			var v310 int
+			if (v210 < (v178 - v210)) {
+				v310 = (2 * v210)
 			} else {
-				v297 = v178
+				v310 = v178
 			}
-			v197, v198, v199 = v297, v214, v198
+			v210, v211, v212 = v310, v227, v211
 			continue
 		}
-		v305 := (os.Stdout)
-		v306 := int(tabwriter.AlignRight)
-		v312 := (tabwriter.NewWriter(v305, 0, 8, 2, uint8(32), uint(uint64(v306))))
-		fmt.Fprintln(v312, "hour\tlines\tbytes\t")
-		var v322 int = 0
-		var v323 int = 0
-		var v324 int = 0
-		for ; ; v322 = (v322 + 1) {
-			if (v322 >= len(v198)) {
+		v318 := (os.Stdout)
+		v319 := int(tabwriter.AlignRight)
+		v325 := (tabwriter.NewWriter(v318, 0, 8, 2, uint8(32), uint(uint64(v319))))
+		fmt.Fprintln(v325, "hour\tlines\tbytes\t")
+		var v335 int = 0
+		var v336 int = 0
+		var v337 int = 0
+		for ; ; v335 = (v335 + 1) {
+			if (v335 >= len(v211)) {
 				break
 			}
-			r332, ok332 := v24[v198[v322]]
-			v332 := 1
-			if ok332 {
-				v332 = 0
+			r345, ok345 := v24[v211[v335]]
+			v345 := 1
+			if ok345 {
+				v345 = 0
 			}
-			v333 := r332.c0
-			v334 := r332.c1
-			var v337 int
-			var v338 int
-			if (v332 == 0) {
-				v337, v338 = v333, v334
+			v346 := r345.c0
+			v347 := r345.c1
+			var v350 int
+			var v351 int
+			if (v345 == 0) {
+				v350, v351 = v346, v347
 			} else {
-				v337, v338 = 0, 0
+				v350, v351 = 0, 0
 			}
-			fmt.Fprintf(v312, "%s\t%d\t%d\t\n", (((time.Unix(int64(v198[v322]), int64(0))).UTC()).Format("2006-01-02 15:04")), v337, v338)
-			v355 := (v323 + v337)
-			var v358 int
-			if (v355 <= 4611686018427387903) {
-				v358 = v355
+			fmt.Fprintf(v325, "%s\t%d\t%d\t\n", (((time.Unix(int64(v211[v335]), int64(0))).UTC()).Format("2006-01-02 15:04")), v350, v351)
+			v368 := (v336 + v350)
+			var v371 int
+			if (v368 <= 4611686018427387903) {
+				v371 = v368
 			} else {
-				v358 = 4611686018427387903
+				v371 = 4611686018427387903
 			}
-			v362 := (v324 + v338)
-			var v365 int
-			if (v362 <= 4611686018427387903) {
-				v365 = v362
+			v375 := (v337 + v351)
+			var v378 int
+			if (v375 <= 4611686018427387903) {
+				v378 = v375
 			} else {
-				v365 = 4611686018427387903
+				v378 = 4611686018427387903
 			}
-			v323, v324 = v358, v365
+			v336, v337 = v371, v378
 			continue
 		}
-		fmt.Fprintf(v312, "in all\t%d\t%d\t\n", v323, v324)
+		fmt.Fprintf(v325, "in all\t%d\t%d\t\n", v336, v337)
 		if (v22 > 0) {
-			fmt.Fprintf(v312, "no time\t%d\t\t\n", v22)
+			fmt.Fprintf(v325, "no time\t%d\t\t\n", v22)
 		}
-		v381 := (v312.Flush())
-		v382 := (v381 == nil)
-		var v383 int
-		if v382 {
-			var v386 int
+		v394 := (v325.Flush())
+		v395 := (v394 == nil)
+		var v396 int
+		if v395 {
+			var v399 int
 			if v23 {
-				v386 = 1
+				v399 = 1
 			} else {
-				v386 = 0
+				v399 = 0
 			}
-			v383 = v386
+			v396 = v399
 		} else {
-			v391 := (os.Stderr)
-			fmt.Fprintln(v391, "byhour:", "the output:", v381)
-			v383 = 2
+			v404 := (os.Stderr)
+			fmt.Fprintln(v404, "byhour:", "the output:", v394)
+			v396 = 2
 		}
-		v4 = v383
+		v4 = v396
 	}
 	os.Exit(v4)
 }

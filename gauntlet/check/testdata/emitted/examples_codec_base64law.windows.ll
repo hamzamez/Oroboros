@@ -25,7 +25,7 @@ declare void @llvm.trap()
 @.str.2 = private unnamed_addr constant { i64, [4 x i8] } { i64 3, [4 x i8] c"\22 \22\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"back~4b6511e877"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 64, 65) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"back~7a2ec90d04"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 64, 65) %v1, ptr %v2) #0 {
 entry:
   %v3 = call ptr @"base64.encode_by~3147f6dc98"(ptr %v0, i64 %v1, ptr %v2)
   %v5 = load i64, ptr %v0
@@ -34,11 +34,11 @@ entry:
   %v10 = mul nuw nsw i64 4, %v5
   %v12 = add nuw nsw i64 %v10, 2
   %v14 = sdiv i64 %v12, 3
-  %v15 = call ptr @"base64.decode_by~36dc9470a6"(i64 %v14, i64 %v7, ptr %v6, ptr %v3)
+  %v15 = call ptr @"base64.decode_by~903a0e594e"(i64 %v14, i64 %v7, ptr %v6, ptr %v3)
   ret ptr %v15
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"base64.decode_by~36dc9470a6"(i64 range(i64 0, 9) %v0, i64 range(i64 0, 7) %v1, ptr %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"base64.decode_by~903a0e594e"(i64 range(i64 0, 9) %v0, i64 range(i64 0, 7) %v1, ptr %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s7 = alloca i64
   %.s8 = alloca ptr
@@ -1211,8 +1211,8 @@ entry:
   %v24 = extractvalue { ptr, i64, ptr } %.agg29, 0
   %v25 = extractvalue { ptr, i64, ptr } %.agg29, 1
   %v26 = extractvalue { ptr, i64, ptr } %.agg29, 2
-  %v27 = call ptr @"back~4b6511e877"(ptr %v19, i64 %v25, ptr %v24)
-  %v28 = call ptr @"text~d2906cb11e"(ptr %v26)
+  %v27 = call ptr @"back~7a2ec90d04"(ptr %v19, i64 %v25, ptr %v24)
+  %v28 = call ptr @"text~c73ba5497a"(ptr %v26)
   %v30 = call ptr @"lang.cat~e09b3da4b5"(ptr %v28)
   %v32 = call ptr @"lang.cat~d608be7d9b"(ptr %v30)
   %v33 = call ptr @"text~0925402c98"(ptr %v27)
@@ -1222,7 +1222,7 @@ entry:
   %v37 = extractvalue { ptr, ptr, i64 } %.agg37, 1
   %v38 = extractvalue { ptr, ptr, i64 } %.agg37, 2
   %v39 = getelementptr i8, ptr %v36, i64 0
-  %.agg40 = call { ptr, i64 } @"win/print.write~cd6f5d9e32"(ptr %v39, ptr %v36)
+  %.agg40 = call { ptr, i64 } @"win/print.write~6731168cf7"(ptr %v39, ptr %v36)
   %v41 = extractvalue { ptr, i64 } %.agg40, 0
   %v42 = extractvalue { ptr, i64 } %.agg40, 1
   %v43 = call i64 @"win/print.write~3d4cd6ce80"()
@@ -1252,7 +1252,7 @@ entry:
   %v57 = load i64, ptr %v48
   %v59 = call i1 @term.lang.release(ptr %v56, i64 %v57, i64 1)
   %v60 = getelementptr i8, ptr %v51, i64 0
-  %v62 = call i64 @"win/print.write~d86c102a30"(ptr %v60, ptr %v51)
+  %v62 = call i64 @"win/print.write~97b0623d19"(ptr %v60, ptr %v51)
   %v63 = call i64 @"win/print.write~3d4cd6ce80"()
   ret void
 }
@@ -1822,7 +1822,7 @@ entry:
   ret ptr %v87
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~ad2f154505"(i64 range(i64 0, 123) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~b6f0bd186d"(i64 range(i64 43, 123) %v0) #0 {
 entry:
   %.s9 = alloca ptr
   %.s25 = alloca ptr
@@ -3980,7 +3980,7 @@ entry:
   ret ptr %v4
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"text~d2906cb11e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"text~c73ba5497a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -4004,7 +4004,7 @@ entry:
   %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v5
   %.b13 = load i8, ptr %.e12
   %v15 = zext i8 %.b13 to i64
-  %v16 = call ptr @"lang.encode~ad2f154505"(i64 %v15)
+  %v16 = call ptr @"lang.encode~b6f0bd186d"(i64 %v15)
   %v17 = call ptr @term.lang.text_add(ptr %v6, ptr %v16)
   %v18 = getelementptr i8, ptr %v16, i64 0
   %v19 = getelementptr i8, ptr %v18, i64 0
@@ -4045,116 +4045,94 @@ entry:
   ret i64 0
 }
 
-define internal { ptr, i64 } @"win/print.write~cd6f5d9e32"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, i64 } @"win/print.write~6731168cf7"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
+  %.cell16 = alloca i32
   %v2 = load i64, ptr %v0
-  %v4 = icmp samesign slt i64 %v2, 0
-  br i1 %v4, label %.then2, label %.else3
+  %v6 = icmp samesign sgt i64 %v2, 4294967295
+  br i1 %v6, label %.then2, label %.else3
 .then2:
-  store i1 true, ptr %.s5
   br label %.join4
 .else3:
-  %v10 = icmp samesign sgt i64 %v2, 4294967295
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
-  br i1 %v5, label %.then7, label %.else8
+  %v11 = add nuw nsw i64 0, %v2
+  %v12 = load i64, ptr %v0
+  %v13 = icmp samesign sgt i64 %v11, %v12
+  br i1 %v13, label %.then7, label %.else8
 .then7:
   br label %.join9
 .else8:
-  %v16 = add nuw nsw i64 0, %v2
-  %v17 = load i64, ptr %v0
-  %v18 = icmp samesign sgt i64 %v16, %v17
-  br i1 %v18, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v24 = extractvalue { i64, ptr } %.agg15, 0
-  %v25 = extractvalue { i64, ptr } %.agg15, 1
-  %v27 = icmp eq i64 %v24, 0
-  br i1 %v27, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v29 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v16, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v25, ptr %.c23, i32 %.c25, ptr %v29, ptr null)
-  %v31 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
+  %.agg10 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
+  %v19 = extractvalue { i64, ptr } %.agg10, 0
+  %v20 = extractvalue { i64, ptr } %.agg10, 1
+  %v22 = icmp eq i64 %v19, 0
+  br i1 %v22, label %.then13, label %.else14
+.then13:
+  store i32 0, ptr %.cell16
+  %v24 = getelementptr i8, ptr %.cell16, i64 0
+  %.c17 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c18 = getelementptr inbounds i8, ptr %.c17, i64 0
+  %.c19 = sub i64 %v11, 0
+  %.c20 = trunc i64 %.c19 to i32
+  %.c21 = call i32 @WriteFile(ptr %v20, ptr %.c18, i32 %.c20, ptr %v24, ptr null)
+  %v26 = sext i32 %.c21 to i64
+  br label %.join15
+.else14:
+  br label %.join15
+.join15:
   br label %.join9
 .join9:
-  %v36 = getelementptr i8, ptr %v1, i64 0
-  %v37 = getelementptr i8, ptr %v36, i64 0
-  %v38 = load i64, ptr %v36
-  %.r28 = insertvalue { ptr, i64 } undef, ptr %v37, 0
-  %.r29 = insertvalue { ptr, i64 } %.r28, i64 %v38, 1
-  ret { ptr, i64 } %.r29
+  br label %.join4
+.join4:
+  %v31 = getelementptr i8, ptr %v1, i64 0
+  %v32 = getelementptr i8, ptr %v31, i64 0
+  %v33 = load i64, ptr %v31
+  %.r23 = insertvalue { ptr, i64 } undef, ptr %v32, 0
+  %.r24 = insertvalue { ptr, i64 } %.r23, i64 %v33, 1
+  ret { ptr, i64 } %.r24
 }
 
-define internal i64 @"win/print.write~d86c102a30"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"win/print.write~97b0623d19"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
+  %.cell16 = alloca i32
   %v2 = load i64, ptr %v0
-  %v4 = icmp samesign slt i64 %v2, 0
-  br i1 %v4, label %.then2, label %.else3
+  %v6 = icmp samesign sgt i64 %v2, 4294967295
+  br i1 %v6, label %.then2, label %.else3
 .then2:
-  store i1 true, ptr %.s5
   br label %.join4
 .else3:
-  %v10 = icmp samesign sgt i64 %v2, 4294967295
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
-  br i1 %v5, label %.then7, label %.else8
+  %v11 = add nuw nsw i64 0, %v2
+  %v12 = load i64, ptr %v0
+  %v13 = icmp samesign sgt i64 %v11, %v12
+  br i1 %v13, label %.then7, label %.else8
 .then7:
   br label %.join9
 .else8:
-  %v16 = add nuw nsw i64 0, %v2
-  %v17 = load i64, ptr %v0
-  %v18 = icmp samesign sgt i64 %v16, %v17
-  br i1 %v18, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v24 = extractvalue { i64, ptr } %.agg15, 0
-  %v25 = extractvalue { i64, ptr } %.agg15, 1
-  %v27 = icmp eq i64 %v24, 0
-  br i1 %v27, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v29 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v16, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v25, ptr %.c23, i32 %.c25, ptr %v29, ptr null)
-  %v31 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
+  %.agg10 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
+  %v19 = extractvalue { i64, ptr } %.agg10, 0
+  %v20 = extractvalue { i64, ptr } %.agg10, 1
+  %v22 = icmp eq i64 %v19, 0
+  br i1 %v22, label %.then13, label %.else14
+.then13:
+  store i32 0, ptr %.cell16
+  %v24 = getelementptr i8, ptr %.cell16, i64 0
+  %.c17 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c18 = getelementptr inbounds i8, ptr %.c17, i64 0
+  %.c19 = sub i64 %v11, 0
+  %.c20 = trunc i64 %.c19 to i32
+  %.c21 = call i32 @WriteFile(ptr %v20, ptr %.c18, i32 %.c20, ptr %v24, ptr null)
+  %v26 = sext i32 %.c21 to i64
+  br label %.join15
+.else14:
+  br label %.join15
+.join15:
   br label %.join9
 .join9:
-  %v36 = getelementptr i8, ptr %v1, i64 0
-  %v37 = getelementptr i8, ptr %v36, i64 0
-  %v38 = load i64, ptr %v36
-  %v40 = call i1 @term.lang.text_drop(ptr %v37, i64 %v38, i64 1)
+  br label %.join4
+.join4:
+  %v31 = getelementptr i8, ptr %v1, i64 0
+  %v32 = getelementptr i8, ptr %v31, i64 0
+  %v33 = load i64, ptr %v31
+  %v35 = call i1 @term.lang.text_drop(ptr %v32, i64 %v33, i64 1)
   ret i64 0
 }
 

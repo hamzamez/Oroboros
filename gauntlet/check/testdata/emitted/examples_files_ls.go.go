@@ -208,65 +208,74 @@ func GenNextFilesByName(v0 []string) []uint32 {
 		continue
 	}
 	v18 := make([]uint32, v4)
-	var v22 int = 1
-	v23 := v9
-	v24 := v18
-	for {
-		if (v22 >= v4) {
+	var v21 int = 0
+	v22 := v18
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= v4) {
 			break
 		}
-		var v38 int = 0
-		v39 := v24
-		for {
-			if (v38 >= v4) {
-				break
-			}
-			var v50 int
-			if (v22 < (v4 - v38)) {
-				v50 = (v38 + v22)
-			} else {
-				v50 = v4
-			}
-			var v58 int
-			if (v22 < (v4 - v50)) {
-				v58 = (v50 + v22)
-			} else {
-				v58 = v4
-			}
-			var v65 int = v38
-			var v66 int = v50
-			v67 := v39
-			for {
-				if ((v65 < v50) && ((v66 < v58) && (int(strings.Compare(v0[int(v23[v66])], v0[int(v23[v65])])) < 0))) {
-					v67[(v65 + (v66 - v50))] = uint32(int(v23[v66]))
-					v66 = (v66 + 1)
-					continue
-				}
-				if (v65 < v50) {
-					v67[(v65 + (v66 - v50))] = uint32(int(v23[v65]))
-					v65 = (v65 + 1)
-					continue
-				}
-				if (v66 < v58) {
-					v67[v66] = uint32(int(v23[v66]))
-					v66 = (v66 + 1)
-					continue
-				}
-				break
-			}
-			v38, v39 = v58, v67
-			continue
-		}
-		var v125 int
-		if (v22 < (v4 - v22)) {
-			v125 = (2 * v22)
-		} else {
-			v125 = v4
-		}
-		v22, v23, v24 = v125, v39, v23
+		v22[v21] = uint32(v21)
 		continue
 	}
-	return v23
+	var v34 int = 1
+	v35 := v9
+	v36 := v22
+	for {
+		if (v34 >= v4) {
+			break
+		}
+		var v50 int = 0
+		v51 := v36
+		for {
+			if (v50 >= v4) {
+				break
+			}
+			var v62 int
+			if (v34 < (v4 - v50)) {
+				v62 = (v50 + v34)
+			} else {
+				v62 = v4
+			}
+			var v70 int
+			if (v34 < (v4 - v62)) {
+				v70 = (v62 + v34)
+			} else {
+				v70 = v4
+			}
+			var v77 int = v50
+			var v78 int = v62
+			v79 := v51
+			for {
+				if ((v77 < v62) && ((v78 < v70) && (int(strings.Compare(v0[int(v35[v78])], v0[int(v35[v77])])) < 0))) {
+					v79[(v77 + (v78 - v62))] = uint32(int(v35[v78]))
+					v78 = (v78 + 1)
+					continue
+				}
+				if (v77 < v62) {
+					v79[(v77 + (v78 - v62))] = uint32(int(v35[v77]))
+					v77 = (v77 + 1)
+					continue
+				}
+				if (v78 < v70) {
+					v79[v78] = uint32(int(v35[v78]))
+					v78 = (v78 + 1)
+					continue
+				}
+				break
+			}
+			v50, v51 = v70, v79
+			continue
+		}
+		var v137 int
+		if (v34 < (v4 - v34)) {
+			v137 = (2 * v34)
+		} else {
+			v137 = v4
+		}
+		v34, v35, v36 = v137, v51, v35
+		continue
+	}
+	return v35
 }
 
 func GenNextFilesHostKind(v0 fs.FileMode) int {
@@ -391,7 +400,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 					if (v67 >= len(v62)) {
 						var v175 int
 						if (v67 > 536870912) {
-							panic("a list of more than 2^30 things")
+							panic("a sequence of more than 2^30 things")
 						} else {
 							v175 = v67
 						}
@@ -411,21 +420,21 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 							if (v200 >= v188) {
 								break
 							}
-							var v212 int
-							var v213 int
 							var v214 int
-							var v215 string
+							var v215 int
 							var v216 int
+							var v217 string
+							var v218 int
 							if (v200 < v175) {
-								v212, v213, v214, v215, v216 = v62[v200], int(v63[v200]), int(v64[v200]), v65[v200], v66[v200]
+								v214, v215, v216, v217, v218 = v62[v200], int(v63[v200]), int(v64[v200]), v65[v200], v66[v200]
 							} else {
-								v212, v213, v214, v215, v216 = 0, 0, 0, "", 0
+								v214, v215, v216, v217, v218 = 0, 0, 0, "", 0
 							}
-							v201[v200] = v212
-							v202[v200] = byte(v213)
-							v203[v200] = byte(v214)
-							v204[v200] = v215
-							v205[v200] = v216
+							v201[v200] = v214
+							v202[v200] = byte(v215)
+							v203[v200] = byte(v216)
+							v204[v200] = v217
+							v205[v200] = v218
 							continue
 						}
 						v165, v166, v167, v168, v169, v170 = v201, v202, v203, v204, v205, v175
@@ -742,148 +751,132 @@ func GenShow(v0 string) int {
 		v7[v6] = ""
 		continue
 	}
-	var v19 []string
-	if (0 >= len(v7)) {
-		v22 := make([]string, 16)
-		var v25 int = 0
-		v26 := v22
-		for ; ; v25 = (v25 + 1) {
-			if (v25 >= 16) {
-				break
-			}
-			v26[v25] = ""
-			continue
-		}
-		v19 = v26
-	} else {
-		v19 = v7
-	}
-	v19[0] = ""
-	v42 := v19
-	var v43 int = 1
+	v7[0] = ""
+	v22 := v7
+	var v23 int = 1
 	for {
-		if (v43 < 1) {
+		if (v23 < 1) {
 			break
 		}
-		v66 := (v43 - 1)
-		v67 := v42[v66]
-		var v69 string
-		if (GenNextPathInside(v67)) {
-			v69 = (GenNextPathJoined(v0, v67))
+		v46 := (v23 - 1)
+		v47 := v22[v46]
+		var v49 string
+		if (GenNextPathInside(v47)) {
+			v49 = (GenNextPathJoined(v0, v47))
 		} else {
-			v69 = v0
+			v49 = v0
 		}
-		v71h, v72, v73, _, v75, v76, v77h, v78h, v79 := GenNextFilesList(v69)
-		v71 := int(v71h)
-		v77 := int(v77h)
-		v78 := int(v78h)
-		var v95 []string
-		var v96 int
-		if (v71 == 0) {
-			var v101 int = len(v72)
-			v102 := v42
-			var v103 int = v66
+		v51h, v52, v53, _, v55, v56, v57h, v58h, v59 := GenNextFilesList(v49)
+		v51 := int(v51h)
+		v57 := int(v57h)
+		v58 := int(v58h)
+		var v75 []string
+		var v76 int
+		if (v51 == 0) {
+			var v81 int = len(v52)
+			v82 := v22
+			var v83 int = v46
 			for {
-				if (v101 < 1) {
+				if (v81 < 1) {
 					break
 				}
-				v133 := (v101 - 1)
-				if (int(v73[(v101 - 1)]) == 1) {
-					var v139 string
-					if ((v67 == "")) {
-						v139 = v75[(v101 - 1)]
+				v113 := (v81 - 1)
+				if (int(v53[(v81 - 1)]) == 1) {
+					var v119 string
+					if ((v47 == "")) {
+						v119 = v55[(v81 - 1)]
 					} else {
-						v139 = ((v67 + "/") + v75[(v101 - 1)])
+						v119 = ((v47 + "/") + v55[(v81 - 1)])
 					}
-					var v151 []string
-					var v152 int
-					if (v103 >= len(v102)) {
-						var v157 int
-						if (v103 > 536870912) {
-							panic("a list of more than 2^30 things")
+					var v131 []string
+					var v132 int
+					if (v83 >= len(v82)) {
+						var v137 int
+						if (v83 > 536870912) {
+							panic("a sequence of more than 2^30 things")
 						} else {
-							v157 = v103
+							v137 = v83
 						}
-						v170 := (((2 * v157) + 15) + 1)
-						v171 := make([]string, v170)
-						var v174 int = 0
-						v175 := v171
-						for ; ; v174 = (v174 + 1) {
-							if (v174 >= v170) {
+						v150 := (((2 * v137) + 15) + 1)
+						v151 := make([]string, v150)
+						var v154 int = 0
+						v155 := v151
+						for ; ; v154 = (v154 + 1) {
+							if (v154 >= v150) {
 								break
 							}
-							var v182 string
-							if (v174 < v157) {
-								v182 = v102[v174]
+							var v164 string
+							if (v154 < v137) {
+								v164 = v82[v154]
 							} else {
-								v182 = ""
+								v164 = ""
 							}
-							v175[v174] = v182
+							v155[v154] = v164
 							continue
 						}
-						v151, v152 = v175, v157
+						v131, v132 = v155, v137
 					} else {
-						v151, v152 = v102, v103
+						v131, v132 = v82, v83
 					}
-					v151[v152] = v139
-					v101, v102, v103 = v133, v151, (v152 + 1)
+					v131[v132] = v119
+					v81, v82, v83 = v113, v131, (v132 + 1)
 					continue
 				}
-				v101 = v133
+				v81 = v113
 				continue
 			}
-			v95, v96 = v102, v103
+			v75, v76 = v82, v83
 		} else {
-			v95, v96 = v42, v66
+			v75, v76 = v22, v46
 		}
-		if ((v67 == "")) {
+		if ((v47 == "")) {
 		} else {
 			fmt.Println("")
 		}
-		var v205 string
-		if ((v67 == "")) {
-			v205 = v0
+		var v185 string
+		if ((v47 == "")) {
+			v185 = v0
 		} else {
-			v205 = v67
+			v185 = v47
 		}
-		fmt.Println((v205 + ":"))
-		if (v71 == 0) {
-			var v214 int = 0
-			for ; ; v214 = (v214 + 1) {
-				if (v214 >= len(v72)) {
+		fmt.Println((v185 + ":"))
+		if (v51 == 0) {
+			var v194 int = 0
+			for ; ; v194 = (v194 + 1) {
+				if (v194 >= len(v52)) {
 					break
 				}
-				v222 := int(v73[v214])
-				var v227 string
-				if (v222 == 0) {
-					v227 = "-"
+				v202 := int(v53[v194])
+				var v207 string
+				if (v202 == 0) {
+					v207 = "-"
 				} else {
-					var v233 string
-					if (v222 == 1) {
-						v233 = "d"
+					var v213 string
+					if (v202 == 1) {
+						v213 = "d"
 					} else {
-						var v239 string
-						if (v222 == 2) {
-							v239 = "l"
+						var v219 string
+						if (v202 == 2) {
+							v219 = "l"
 						} else {
-							v239 = "?"
+							v219 = "?"
 						}
-						v233 = v239
+						v213 = v219
 					}
-					v227 = v233
+					v207 = v213
 				}
-				fmt.Println(((((((v227 + " ") + (GenRight((strconv.Itoa(v76[v214])), 12))) + " ") + (GenWhen(v72[v214]))) + " ") + v75[v214]))
+				fmt.Println(((((((v207 + " ") + (GenRight((strconv.Itoa(v56[v194])), 12))) + " ") + (GenWhen(v52[v194]))) + " ") + v55[v194]))
 				continue
 			}
-			if (v77 > 0) {
-				v272 := (os.Stderr)
-				fmt.Fprintln(v272, (((("ls: " + v69) + ": ") + (strconv.Itoa(v77))) + " more, whose names cannot be said"))
+			if (v57 > 0) {
+				v252 := (os.Stderr)
+				fmt.Fprintln(v252, (((("ls: " + v49) + ": ") + (strconv.Itoa(v57))) + " more, whose names cannot be said"))
 			}
 		} else {
-			v284 := (os.Stderr)
-			fmt.Fprintln(v284, ((("ls: " + v69) + ": ") + (GenNextFilesSaid(v78, v79))))
+			v264 := (os.Stderr)
+			fmt.Fprintln(v264, ((("ls: " + v49) + ": ") + (GenNextFilesSaid(v58, v59))))
 		}
-		v42, v43 = v95, v96
+		v22, v23 = v75, v76
 		continue
 	}
 	return 0

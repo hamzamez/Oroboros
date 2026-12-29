@@ -129,42 +129,27 @@ public final class gauntlet_differential_cases_limb-subdiv.java {
 			v109 = v139;
 			continue;
 		}
-		final boolean v142 = (v0 < 0);
-		int v143 = 0;
-		if (v142) {
-			v143 = (int) (0);
+		final int v145 = v110[v0];
+		final int v147 = (v0 + 1);
+		final boolean v149 = (v147 < 0);
+		int v150 = 0;
+		if (v149) {
+			v150 = (int) (0);
 		} else {
-			final int v147 = v110.length;
-			final boolean v148 = (v0 >= v147);
-			int v149 = 0;
-			if (v148) {
-				v149 = (int) (0);
+			final int v154 = v110.length;
+			final boolean v155 = (v147 >= v154);
+			int v156 = 0;
+			if (v155) {
+				v156 = 0;
 			} else {
-				final int v155 = v110[v0];
-				v149 = v155;
+				final int v162 = v110[v147];
+				v156 = v162;
 			}
-			v143 = v149;
+			v150 = v156;
 		}
-		final int v157 = (v0 + 1);
-		final boolean v159 = (v157 < 0);
-		int v160 = 0;
-		if (v159) {
-			v160 = (int) (0);
-		} else {
-			final int v164 = v110.length;
-			final boolean v165 = (v157 >= v164);
-			int v166 = 0;
-			if (v165) {
-				v166 = 0;
-			} else {
-				final int v172 = v110[v157];
-				v166 = v172;
-			}
-			v160 = v166;
-		}
-		final long v174 = (((long) v160) * 100000000);
-		final long v175 = (v143 + v174);
-		return v175;
+		final long v164 = (((long) v150) * 100000000);
+		final long v165 = (v145 + v164);
+		return v165;
 	}
 
 }

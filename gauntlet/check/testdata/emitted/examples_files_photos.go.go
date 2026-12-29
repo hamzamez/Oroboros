@@ -207,65 +207,74 @@ func GenNextFilesByName(v0 []string) []uint32 {
 		continue
 	}
 	v18 := make([]uint32, v4)
-	var v22 int = 1
-	v23 := v9
-	v24 := v18
-	for {
-		if (v22 >= v4) {
+	var v21 int = 0
+	v22 := v18
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= v4) {
 			break
 		}
-		var v38 int = 0
-		v39 := v24
-		for {
-			if (v38 >= v4) {
-				break
-			}
-			var v50 int
-			if (v22 < (v4 - v38)) {
-				v50 = (v38 + v22)
-			} else {
-				v50 = v4
-			}
-			var v58 int
-			if (v22 < (v4 - v50)) {
-				v58 = (v50 + v22)
-			} else {
-				v58 = v4
-			}
-			var v65 int = v38
-			var v66 int = v50
-			v67 := v39
-			for {
-				if ((v65 < v50) && ((v66 < v58) && (int(strings.Compare(v0[int(v23[v66])], v0[int(v23[v65])])) < 0))) {
-					v67[(v65 + (v66 - v50))] = uint32(int(v23[v66]))
-					v66 = (v66 + 1)
-					continue
-				}
-				if (v65 < v50) {
-					v67[(v65 + (v66 - v50))] = uint32(int(v23[v65]))
-					v65 = (v65 + 1)
-					continue
-				}
-				if (v66 < v58) {
-					v67[v66] = uint32(int(v23[v66]))
-					v66 = (v66 + 1)
-					continue
-				}
-				break
-			}
-			v38, v39 = v58, v67
-			continue
-		}
-		var v125 int
-		if (v22 < (v4 - v22)) {
-			v125 = (2 * v22)
-		} else {
-			v125 = v4
-		}
-		v22, v23, v24 = v125, v39, v23
+		v22[v21] = uint32(v21)
 		continue
 	}
-	return v23
+	var v34 int = 1
+	v35 := v9
+	v36 := v22
+	for {
+		if (v34 >= v4) {
+			break
+		}
+		var v50 int = 0
+		v51 := v36
+		for {
+			if (v50 >= v4) {
+				break
+			}
+			var v62 int
+			if (v34 < (v4 - v50)) {
+				v62 = (v50 + v34)
+			} else {
+				v62 = v4
+			}
+			var v70 int
+			if (v34 < (v4 - v62)) {
+				v70 = (v62 + v34)
+			} else {
+				v70 = v4
+			}
+			var v77 int = v50
+			var v78 int = v62
+			v79 := v51
+			for {
+				if ((v77 < v62) && ((v78 < v70) && (int(strings.Compare(v0[int(v35[v78])], v0[int(v35[v77])])) < 0))) {
+					v79[(v77 + (v78 - v62))] = uint32(int(v35[v78]))
+					v78 = (v78 + 1)
+					continue
+				}
+				if (v77 < v62) {
+					v79[(v77 + (v78 - v62))] = uint32(int(v35[v77]))
+					v77 = (v77 + 1)
+					continue
+				}
+				if (v78 < v70) {
+					v79[v78] = uint32(int(v35[v78]))
+					v78 = (v78 + 1)
+					continue
+				}
+				break
+			}
+			v50, v51 = v70, v79
+			continue
+		}
+		var v137 int
+		if (v34 < (v4 - v34)) {
+			v137 = (2 * v34)
+		} else {
+			v137 = v4
+		}
+		v34, v35, v36 = v137, v51, v35
+		continue
+	}
+	return v35
 }
 
 func GenNextFilesDone(v0 int, v1 error) (int, int, error) {
@@ -415,7 +424,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 					if (v67 >= len(v62)) {
 						var v175 int
 						if (v67 > 536870912) {
-							panic("a list of more than 2^30 things")
+							panic("a sequence of more than 2^30 things")
 						} else {
 							v175 = v67
 						}
@@ -435,21 +444,21 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 							if (v200 >= v188) {
 								break
 							}
-							var v212 int
-							var v213 int
 							var v214 int
-							var v215 string
+							var v215 int
 							var v216 int
+							var v217 string
+							var v218 int
 							if (v200 < v175) {
-								v212, v213, v214, v215, v216 = v62[v200], int(v63[v200]), int(v64[v200]), v65[v200], v66[v200]
+								v214, v215, v216, v217, v218 = v62[v200], int(v63[v200]), int(v64[v200]), v65[v200], v66[v200]
 							} else {
-								v212, v213, v214, v215, v216 = 0, 0, 0, "", 0
+								v214, v215, v216, v217, v218 = 0, 0, 0, "", 0
 							}
-							v201[v200] = v212
-							v202[v200] = byte(v213)
-							v203[v200] = byte(v214)
-							v204[v200] = v215
-							v205[v200] = v216
+							v201[v200] = v214
+							v202[v200] = byte(v215)
+							v203[v200] = byte(v216)
+							v204[v200] = v217
+							v205[v200] = v218
 							continue
 						}
 						v165, v166, v167, v168, v169, v170 = v201, v202, v203, v204, v205, v175

@@ -25,203 +25,221 @@ export function genMain() {
 		continue;
 	}
 	const v37 = new Uint16Array(v23);
-	let v41 = 1;
-	let v42 = v28;
-	let v43 = v37;
-	for (;;) {
-		if ((v41 >= v23)) {
+	let v40 = 0;
+	let v41 = v37;
+	for (;; v40 = (v40 + 1)) {
+		if ((v40 >= v23)) {
 			break;
 		}
-		let v57 = 0;
-		let v58 = v43;
-		for (;;) {
-			if ((v57 >= v23)) {
-				break;
-			}
-			const v69 = ((v41 < (v23 - v57)) ? (v57 + v41) : v23);
-			const v77 = ((v41 < (v23 - v69)) ? (v69 + v41) : v23);
-			let v84 = v57;
-			let v85 = v69;
-			let v86 = v58;
-			for (;;) {
-				let v92;
-				if ((v84 < v69)) {
-					let v96;
-					if ((v85 < v77)) {
-						const v99 = v42[v85];
-						const v100 = v42[v84];
-						const v103 = (v7[v99] - v7[v100]);
-						v96 = (((v103 === 0) ? (v99 - v100) : v103) < 0);
-					} else {
-						v96 = false;
-					}
-					v92 = v96;
-				} else {
-					v92 = false;
-				}
-				if (v92) {
-					v86[(v84 + (v85 - v69))] = v42[v85];
-					v85 = (v85 + 1);
-					continue;
-				}
-				if ((v84 < v69)) {
-					v86[(v84 + (v85 - v69))] = v42[v84];
-					v84 = (v84 + 1);
-					continue;
-				}
-				if ((v85 < v77)) {
-					v86[v85] = v42[v85];
-					v85 = (v85 + 1);
-					continue;
-				}
-				break;
-			}
-			v57 = v77;
-			v58 = v86;
-			continue;
-		}
-		v41 = ((v41 < (v23 - v41)) ? (2 * v41) : v23);
-		v43 = v42;
-		v42 = v58;
+		v41[v40] = v40;
 		continue;
 	}
-	const v159 = new Uint32Array(1000);
-	let v163 = 0;
-	let v164 = 2;
-	let v165 = v159;
-	for (;; v163 = (v163 + 1)) {
-		if ((v163 < 1000)) {
-			v165[v163] = ((((v164 * 48271) % 2147483647) + 0));
-			v164 = ((((v164 * 48271) % 2147483647) + 0));
+	let v53 = 1;
+	let v54 = v28;
+	let v55 = v41;
+	for (;;) {
+		if ((v53 >= v23)) {
+			break;
+		}
+		let v69 = 0;
+		let v70 = v55;
+		for (;;) {
+			if ((v69 >= v23)) {
+				break;
+			}
+			const v81 = ((v53 < (v23 - v69)) ? (v69 + v53) : v23);
+			const v89 = ((v53 < (v23 - v81)) ? (v81 + v53) : v23);
+			let v96 = v69;
+			let v97 = v81;
+			let v98 = v70;
+			for (;;) {
+				let v104;
+				if ((v96 < v81)) {
+					let v108;
+					if ((v97 < v89)) {
+						const v111 = v54[v97];
+						const v112 = v54[v96];
+						const v115 = (v7[v111] - v7[v112]);
+						v108 = (((v115 === 0) ? (v111 - v112) : v115) < 0);
+					} else {
+						v108 = false;
+					}
+					v104 = v108;
+				} else {
+					v104 = false;
+				}
+				if (v104) {
+					v98[(v96 + (v97 - v81))] = v54[v97];
+					v97 = (v97 + 1);
+					continue;
+				}
+				if ((v96 < v81)) {
+					v98[(v96 + (v97 - v81))] = v54[v96];
+					v96 = (v96 + 1);
+					continue;
+				}
+				if ((v97 < v89)) {
+					v98[v97] = v54[v97];
+					v97 = (v97 + 1);
+					continue;
+				}
+				break;
+			}
+			v69 = v89;
+			v70 = v98;
+			continue;
+		}
+		v53 = ((v53 < (v23 - v53)) ? (2 * v53) : v23);
+		v55 = v54;
+		v54 = v70;
+		continue;
+	}
+	const v171 = new Uint32Array(1000);
+	let v175 = 0;
+	let v176 = 2;
+	let v177 = v171;
+	for (;; v175 = (v175 + 1)) {
+		if ((v175 < 1000)) {
+			v177[v175] = ((((v176 * 48271) % 2147483647) + 0));
+			v176 = ((((v176 * 48271) % 2147483647) + 0));
 			continue;
 		}
 		break;
 	}
-	const v181 = v165.length;
-	const v182 = new Uint16Array(v181);
-	let v185 = 0;
-	let v186 = v182;
-	for (;; v185 = (v185 + 1)) {
-		if ((v185 >= v181)) {
+	const v193 = v177.length;
+	const v194 = new Uint16Array(v193);
+	let v197 = 0;
+	let v198 = v194;
+	for (;; v197 = (v197 + 1)) {
+		if ((v197 >= v193)) {
 			break;
 		}
-		v186[v185] = v185;
+		v198[v197] = v197;
 		continue;
 	}
-	const v195 = new Uint16Array(v181);
-	let v199 = 1;
-	let v200 = v186;
-	let v201 = v195;
-	for (;;) {
-		if ((v199 >= v181)) {
+	const v207 = new Uint16Array(v193);
+	let v210 = 0;
+	let v211 = v207;
+	for (;; v210 = (v210 + 1)) {
+		if ((v210 >= v193)) {
 			break;
 		}
-		let v215 = 0;
-		let v216 = v201;
+		v211[v210] = v210;
+		continue;
+	}
+	let v223 = 1;
+	let v224 = v198;
+	let v225 = v211;
+	for (;;) {
+		if ((v223 >= v193)) {
+			break;
+		}
+		let v239 = 0;
+		let v240 = v225;
 		for (;;) {
-			if ((v215 >= v181)) {
+			if ((v239 >= v193)) {
 				break;
 			}
-			const v227 = ((v199 < (v181 - v215)) ? (v215 + v199) : v181);
-			const v235 = ((v199 < (v181 - v227)) ? (v227 + v199) : v181);
-			let v242 = v215;
-			let v243 = v227;
-			let v244 = v216;
+			const v251 = ((v223 < (v193 - v239)) ? (v239 + v223) : v193);
+			const v259 = ((v223 < (v193 - v251)) ? (v251 + v223) : v193);
+			let v266 = v239;
+			let v267 = v251;
+			let v268 = v240;
 			for (;;) {
-				let v250;
-				if ((v242 < v227)) {
-					let v254;
-					if ((v243 < v235)) {
-						const v257 = v200[v243];
-						const v258 = v200[v242];
-						const v261 = (v165[v257] - v165[v258]);
-						v254 = (((v261 === 0) ? (v257 - v258) : v261) < 0);
+				let v274;
+				if ((v266 < v251)) {
+					let v278;
+					if ((v267 < v259)) {
+						const v281 = v224[v267];
+						const v282 = v224[v266];
+						const v285 = (v177[v281] - v177[v282]);
+						v278 = (((v285 === 0) ? (v281 - v282) : v285) < 0);
 					} else {
-						v254 = false;
+						v278 = false;
 					}
-					v250 = v254;
+					v274 = v278;
 				} else {
-					v250 = false;
+					v274 = false;
 				}
-				if (v250) {
-					v244[(v242 + (v243 - v227))] = v200[v243];
-					v243 = (v243 + 1);
+				if (v274) {
+					v268[(v266 + (v267 - v251))] = v224[v267];
+					v267 = (v267 + 1);
 					continue;
 				}
-				if ((v242 < v227)) {
-					v244[(v242 + (v243 - v227))] = v200[v242];
-					v242 = (v242 + 1);
+				if ((v266 < v251)) {
+					v268[(v266 + (v267 - v251))] = v224[v266];
+					v266 = (v266 + 1);
 					continue;
 				}
-				if ((v243 < v235)) {
-					v244[v243] = v200[v243];
-					v243 = (v243 + 1);
+				if ((v267 < v259)) {
+					v268[v267] = v224[v267];
+					v267 = (v267 + 1);
 					continue;
 				}
 				break;
 			}
-			v215 = v235;
-			v216 = v244;
+			v239 = v259;
+			v240 = v268;
 			continue;
 		}
-		v199 = ((v199 < (v181 - v199)) ? (2 * v199) : v181);
-		v201 = v200;
-		v200 = v216;
+		v223 = ((v223 < (v193 - v223)) ? (2 * v223) : v193);
+		v225 = v224;
+		v224 = v240;
 		continue;
 	}
-	const v317 = new Uint16Array(1000);
-	let v320 = 0;
-	let v321 = v317;
-	for (;; v320 = (v320 + 1)) {
-		if ((v320 < 1000)) {
-			v321[v200[v320]] = v320;
+	const v341 = new Uint16Array(1000);
+	let v344 = 0;
+	let v345 = v341;
+	for (;; v344 = (v344 + 1)) {
+		if ((v344 < 1000)) {
+			v345[v224[v344]] = v344;
 			continue;
 		}
 		break;
 	}
-	const v331 = new Uint32Array(1000);
-	let v334 = 0;
-	let v335 = v331;
-	for (;; v334 = (v334 + 1)) {
-		if ((v334 >= 1000)) {
+	const v355 = new Uint32Array(1000);
+	let v358 = 0;
+	let v359 = v355;
+	for (;; v358 = (v358 + 1)) {
+		if ((v358 >= 1000)) {
 			break;
 		}
-		v335[v334] = 0;
+		v359[v358] = 0;
 		continue;
 	}
-	let v349 = 0;
-	let v350 = 0;
-	let v351 = v335;
-	for (;; v349 = (v349 + 1)) {
-		if ((v349 >= 1000)) {
+	let v373 = 0;
+	let v374 = 0;
+	let v375 = v359;
+	for (;; v373 = (v373 + 1)) {
+		if ((v373 >= 1000)) {
 			break;
 		}
-		const v361 = v321[v42[v349]];
-		let v366 = (v361 + 1);
-		let v367 = 0;
+		const v385 = v345[v54[v373]];
+		let v390 = (v385 + 1);
+		let v391 = 0;
 		for (;;) {
-			if ((v366 > 0)) {
-				v367 = (((((((v351[(v366 - 1)] | 0) + (v367 | 0)) | 0)) & 4294967295) >>> 0));
-				v366 = ((v366 & (v366 - 1)));
+			if ((v390 > 0)) {
+				v391 = (((((((v375[(v390 - 1)] | 0) + (v391 | 0)) | 0)) & 4294967295) >>> 0));
+				v390 = ((v390 & (v390 - 1)));
 				continue;
 			}
 			break;
 		}
-		let v391 = (v361 + 1);
-		let v392 = v351;
+		let v415 = (v385 + 1);
+		let v416 = v375;
 		for (;;) {
-			if ((v391 <= v392.length)) {
-				v392[(v391 - 1)] = (((((((v392[(v391 - 1)] | 0) + (1 | 0)) | 0)) & 4294967295) >>> 0));
-				v391 = (v391 + (v391 - ((v391 & (v391 - 1)))));
+			if ((v415 <= v416.length)) {
+				v416[(v415 - 1)] = (((((((v416[(v415 - 1)] | 0) + (1 | 0)) | 0)) & 4294967295) >>> 0));
+				v415 = (v415 + (v415 - ((v415 & (v415 - 1)))));
 				continue;
 			}
 			break;
 		}
-		v350 = (v350 + (v349 - v367));
-		v351 = v392;
+		v374 = (v374 + (v373 - v391));
+		v375 = v416;
 		continue;
 	}
-	console.log(((((String(v350)) + " of ") + "499500") + " pairs are in another order"));
+	console.log(((((String(v374)) + " of ") + "499500") + " pairs are in another order"));
 	return;
 }
 

@@ -67,7 +67,7 @@ func TestABodysRelationsAreTrue(t *testing.T) {
 	for name, src := range relationBodies {
 		tg, f := lowerOn(t, "export fn f"+src+"\n")
 		var has []string
-		ps := Relations(tg, f)
+		ps := Relations(tg, f, nil)
 		for _, p := range ps {
 			has = append(has, p.Show(func(i int) string { return "%" + string(rune('0'+i)) }))
 		}
@@ -114,7 +114,7 @@ func TestARelationUnprovenIsFound(t *testing.T) {
 	}
 	tg, f := lowerOn(t, "export fn f"+relationBodies["most"]+"\n")
 	PlantRelationsUnasked = true
-	ps := Relations(tg, f)
+	ps := Relations(tg, f, nil)
 	PlantRelationsUnasked = false
 	out, err := runResult(f, append([]cval{{tab: true}}, ints(9, 3)...))
 	if err != nil {
@@ -135,7 +135,7 @@ func TestAFalseRelationIsRunAway(t *testing.T) {
 	tg, f := lowerOn(t, "export fn f(a ∈ 0..2^32-1, b ∈ 0..2^32-1) (Int) { a ⊕ (b * 5 mod 2^32 >> 3) ⊕ (a << 9 mod 2^32) }")
 	asked := func() int64 {
 		was := RelationsAsked.Get()
-		if ps := Relations(tg, f.Clone()); len(ps) > 0 {
+		if ps := Relations(tg, f.Clone(), nil); len(ps) > 0 {
 			t.Errorf("%d relations are said of it", len(ps))
 		}
 		return int64(RelationsAsked.Get() - was)
@@ -161,7 +161,7 @@ func TestAConstantIsNoRelation(t *testing.T) {
 	planted.Beside(t)
 	tg, f := lowerOn(t, "export fn f(t ∈ Array(0..9), c ∈ 9..9) (Int) { loop k = 0 { k >= len(t) -> 0; k >= c -> k; t[k] == 3 -> k; else -> again(k + 1) } }")
 	said := func() (of, all int) {
-		ps := Relations(tg, f.Clone())
+		ps := Relations(tg, f.Clone(), nil)
 		for _, p := range ps {
 			if strings.Contains(p.Show(func(i int) string { return "%" + strconv.Itoa(i) }), "%1") {
 				of++
@@ -180,5 +180,39 @@ func TestAConstantIsNoRelation(t *testing.T) {
 	PlantConstantRelated = false
 	if of == 0 {
 		t.Error("PlantConstantRelated: none of the constant is said still, so this test cannot see it")
+	}
+}
+
+// WHAT TWO SETS SAY BY THEMSELVES IS NO RELATION: a function that answers nothing answers 0, and was told to its callers as less than every number it is given that is 1 or more. Where the sets do not say it, it is said.
+func TestWhatTheSetsSayIsNoRelation(t *testing.T) {
+	planted.Beside(t)
+	for _, c := range []struct {
+		src     string
+		answers []string
+		none    bool
+	}{
+		{"export fn f(a ∈ 20..60, b ∈ 0..9) (Int) { if a > b { 0 } else { 0 } }", []string{"int 0 0"}, true},
+		{"export fn f(a ∈ 20..60, b ∈ 70..90) (Int) { if a > 30 { a } else { 30 } }", []string{"int 30 60"}, false}, // above a, which the sets do not say, and nothing of b
+	} {
+		tg, f := lowerOn(t, c.src)
+		said := func() (of string) {
+			for _, p := range Relations(tg, f.Clone(), c.answers) {
+				of += p.Show(func(i int) string { return "%" + strconv.Itoa(i) }) + "; "
+			}
+			return
+		}
+		is := said()
+		if c.none && is != "" || !c.none && (!strings.Contains(is, "%0") || strings.Contains(is, "%1")) {
+			t.Errorf("%s: it is said that %s", c.src, is)
+		}
+		if !planted.Due(t) {
+			continue
+		}
+		PlantRelatedByTheirSets = true
+		was := said()
+		PlantRelatedByTheirSets = false
+		if was == is {
+			t.Errorf("PlantRelatedByTheirSets: %s: the same is said, so this test cannot see it", c.src)
+		}
 	}
 }

@@ -23,8 +23,23 @@ var PlantConstantRelated bool
 // relatedMost bounds the terms and the answers taken.
 const relatedMost = 5
 
-// Relations are the formulas true of every run of f, over its parameters and then its answers.
-func Relations(tg *emit.Target, f *Func) []*Prop {
+// PlantRelatedByTheirSets relates an answer and what is given whose sets relate them, as before (TestWhatTheSetsSayIsNoRelation).
+var PlantRelatedByTheirSets bool
+
+// Relations are the formulas true of every run of f, over its parameters and then its answers, whose sets are answers where they are known.
+//
+// WHAT THE TWO SETS SAY IS NO RELATION: r ∈ {0} and x ∈ 20..60 have 0 < 20 <= x by themselves. A body that answers nothing answers 0, and was told to its callers as less than each number it was given: 27 facts a frame of a game, by which a
+// claim about a table that no such body is given was past what the prover tries, and every body was opened for it.
+func Relations(tg *emit.Target, f *Func, answers []string) []*Prop {
+	set := func(ty string) iv {
+		if s, ok := saidIV(ty); ok {
+			return s
+		}
+		return ivTop
+	}
+	apart := func(r, t iv) bool {
+		return !r.phi && !t.nlo && r.hi.le(t.lo) || !r.nlo && !t.phi && t.hi.le(r.lo) || !r.nlo && !r.phi && r.lo == r.hi
+	}
 	arg := func(i int) *Expr { return &Expr{K: EArg, I: i} }
 	number := func(ty string, i int) *Expr {
 		switch {
@@ -121,6 +136,12 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 		}
 		return held
 	}
+	byArg := map[*Expr]iv{}
+	for _, t := range given {
+		if byArg[t] = (iv{phi: true}); t.K == EArg { // a length is 0 or more
+			byArg[t] = set(f.Types[f.Params[t.I]])
+		}
+	}
 	type pair struct{ r, t *Expr }
 	var of []pair
 	var cs []*Prop
@@ -129,7 +150,14 @@ func Relations(tg *emit.Target, f *Func) []*Prop {
 			break
 		}
 		if r := number(ty, len(f.Params)+j); r != nil {
+			s := ivTop
+			if j < len(answers) && r.K == EArg {
+				s = set(answers[j])
+			}
 			for _, t := range given {
+				if apart(s, byArg[t]) && !PlantRelatedByTheirSets {
+					continue
+				}
 				of = append(of, pair{r, t})
 				cs = append(cs, Cmp("ge", r, t), Cmp("le", r, t))
 			}

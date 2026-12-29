@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math/big"
 	"os"
 	"slices"
 	"strconv"
@@ -348,7 +349,21 @@ func (p *Program) settled_() (*ir.Func, error) {
 }
 
 // again is the entry's function where err refused the last: what it is refused for is opened, and nil where there is nothing to open.
-func (p *Program) again(err error) (*ir.Func, error) {
+//
+// It is was with some calls their bodies, and what was said of was is true of it: that it is a process, and that its refusal is told to nobody and names what it rests on (ir.NotFollows). Left out, the second refusal named nothing and every body
+// was opened for it. PlantAgainUnmarked.
+func (p *Program) again(err error, was *ir.Func) (*ir.Func, error) {
+	f, no := p.madeAgain(err)
+	if no == nil && !PlantAgainUnmarked {
+		f.Process, f.Unsaid, f.Within = was.Process, was.Unsaid, was.Within
+	}
+	return f, no
+}
+
+// PlantAgainUnmarked forgets what was said of an entry's function when it is made again, as before (TestASecondRefusalOpensWhatItRestsOn).
+var PlantAgainUnmarked bool
+
+func (p *Program) madeAgain(err error) (*ir.Func, error) {
 	open := map[*body]error{}
 	p.closing.again = false
 	if p.closing.blame(open, p.closing.root, err); len(open) == 0 && !p.closing.again {
@@ -1068,8 +1083,16 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
 				b.said[len(b.params)-1] = p.denotes(sig.Params[i].Type)
 			}
-		} else if r, is := in[i].(rec); is && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid {
-			p.saidOfParts(b, r, sig.Params[i].Type)
+		} else if !ok && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid {
+			// A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is: what a body was told of one was widened to the word while the claims it was proven by were still taken for proven: the
+			// function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-27)
+			said := p.saidOf(in[i], p.denotes(sig.Params[i].Type), false)
+			b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
+			if from := len(b.params) - len(said); from >= 0 {
+				for j, t := range said {
+					b.said[from+j] = p.denotes(t)
+				}
+			}
 		}
 	}
 	for _, v := range in {
@@ -1109,14 +1132,11 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		if len(tys) == 0 && sig.Result != "" {
 			tys = []string{sig.Result}
 		}
-		var parts []string
-		for _, t := range tys {
-			parts = append(parts, p.resultLeaves(t)...)
-		}
-		if len(parts) == len(b.outs) {
+		if parts := p.saidOfAnswers(v, tys, len(sig.Tags) > 0 && sig.Tags[0] != nil); len(parts) == len(b.outs) {
 			for j, x := range b.outs {
 				b.says = append(b.says, p.denotes(parts[j]))
 				switch t := b.says[j]; {
+				case t == "":
 				case strings.HasPrefix(t, "array int ") && ir.KindOf(t) == "array int":
 					e.b.Declare(x, t)
 				case e.b.Declared(x) == "" && ir.HostSet(p.Target, t) && !PlantAnswersHostSetUnsaid: // which of the host's sets hold a file and a reader both is its header's to say
@@ -1163,32 +1183,102 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	return
 }
 
-// saidOfParts has b say of each number, text and table in r, a record it is given, the set its header says of that part: A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is. Left out, a part that a loop gives
-// back was widened to the word while the claims it was proven by were still taken for proven: the function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-28).
-func (p *Program) saidOfParts(b *body, r rec, ty string) {
-	ty = p.denotes(ty)
-	if !core.IsRecord(ty) {
+// saidOfAnswers is of each value of the run in v, a definition's answer, what the header says of it, whose sets are tys: a variant among a product's factors is its tag and its slots in place there. tag is whether the first is a tag.
+func (p *Program) saidOfAnswers(v Val, tys []string, tag bool) (out []string) {
+	i := 0
+	var walk func(v Val, slot bool)
+	walk = func(v Val, slot bool) {
+		if i >= len(tys) {
+			i++
+			return
+		}
+		if t, ok := v.(tup); ok && len(t.vs) > 0 && p.parts(tys[i]) == nil {
+			for j, x := range t.vs {
+				walk(x, slot || j > 0)
+			}
+			return
+		}
+		out = append(out, p.saidOf(v, tys[i], slot)...)
+		i++
+	}
+	one := func(t tup) bool { _, factor := t.vs[0].(tup); return tag && !factor } // the answer is one variant, whose first part is its tag
+	if t, ok := v.(tup); ok && len(tys) > 1 && len(t.vs) > 0 && !one(t) {
+		for _, x := range t.vs {
+			walk(x, false)
+		}
+	} else {
+		walk(v, false)
+	}
+	if i != len(tys) { // it is of another shape than the header's
+		return nil
+	}
+	return out
+}
+
+// saidOf is the set ty has each value of the run in v lie in, in remade's order, "" where ty says none.
+//
+// By the value's own shape, since a part that is known while compiling is no value of the run: of a game with a variant in it ('flying | 'ready(n) | 'over) nothing was said to the body it was given to, and every body was opened for one claim.
+//
+// A PAYLOAD'S SLOT holds the zero where the tag is another's (ADR 0042), so it is said to be in its set or 0, slot: of a 'none of Option(5..10) the slot is 0, and a parameter's set is an attribute LLVM believes of every call. That it is in
+// 5..10 where the tag is 'some's is the header's formula. PlantSlotsZeroUnsaid.
+func (p *Program) saidOf(v Val, ty string, slot bool) []string {
+	each := func(vs []Val, ts []string, sum bool) (out []string) {
+		for i, x := range vs {
+			t := ""
+			if len(ts) == len(vs) {
+				t = ts[i]
+			}
+			out = append(out, p.saidOf(x, t, slot || sum && i > 0)...)
+		}
 		return
 	}
-	labels, sets := core.RecordFields(ty)
-	if !slices.Equal(labels, r.labels) || len(sets) != len(r.vs) {
-		return
+	var ts []string
+	if ty != "" {
+		ts = p.parts(ty)
 	}
-	for i, v := range r.vs {
-		switch v := v.(type) {
-		case rec:
-			p.saidOfParts(b, v, sets[i])
-		case dyn:
-			j := slices.Index(b.params, v.v)
-			for len(b.said) <= j {
-				b.said = append(b.said, "")
-			}
-			if j >= 0 {
-				b.said[j] = p.denotes(sets[i])
-			}
+	switch v := v.(type) {
+	case dyn:
+		if ty == "" || ts != nil {
+			return []string{""}
+		}
+		said := p.resultLeaves(ty)
+		if u := p.denotes(ty); slot && ir.KindOf(u) == "int" && !PlantSlotsZeroUnsaid {
+			said = []string{withZero(u)}
+		}
+		return said
+	case rec:
+		return each(v.vs, ts, false)
+	case tup:
+		sum := !core.IsRecord(ty) && core.ProdTypes(ty) == nil
+		if s, _ := p.sumOf(ty); sum && s != nil && len(ts) > 0 {
+			ts = append([]string{fmt.Sprintf("int 0 %d", len(s.Variants)-1)}, ts[1:]...) // its tag is one of its constructors
+		}
+		return each(v.vs, ts, sum)
+	case tab:
+		if len(v.cols) == 1 {
+			return p.saidOf(v.cols[0], ty, slot)
+		}
+		return each(v.cols, nil, false)
+	}
+	return nil
+}
+
+// withZero is a set of integers and 0.
+func withZero(ty string) string {
+	fs := strings.Fields(ty)
+	if len(fs) != 3 {
+		return ty
+	}
+	for i, wrong := range []int{1: 1, 2: -1} { // a low end above 0, a high end below it
+		if n, ok := new(big.Int).SetString(fs[i], 10); i > 0 && ok && n.Sign() == wrong {
+			fs[i] = "0"
 		}
 	}
+	return strings.Join(fs, " ")
 }
+
+// PlantSlotsZeroUnsaid says of a payload its set whatever its tag, which a missing one is not in (TestAMissingPayloadIsZero).
+var PlantSlotsZeroUnsaid bool
 
 // tellGiven has who calls b read what b gives, takes and holds.
 func (p *Program) tellGiven(b *body) {
@@ -1763,7 +1853,7 @@ func (p *Program) decided(open map[*body]error) {
 		p.closing = nil
 		began := time.Now()
 		if f, err := front(b); err == nil {
-			b.relations = ir.Relations(p.Target, f)
+			b.relations = ir.Relations(p.Target, f, b.found)
 		}
 		b.sought = true
 		Bodies.Sought.Inc()

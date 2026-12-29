@@ -717,7 +717,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 			err = leg.Of(finish(g, leg, note))
 		}
 		if p.closing != nil && err == nil && leg.Exact && !PlantClosedExact {
-			if h, no := p.again(errExact); no == nil {
+			if h, no := p.again(errExact, f); no == nil {
 				f = h
 				continue
 			}
@@ -725,7 +725,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 		if err == nil || p.closing == nil {
 			return g, leg, false, err
 		}
-		if f, err = p.again(err); err != nil {
+		if f, err = p.again(err, f); err != nil {
 			return nil, nil, false, err
 		}
 	}

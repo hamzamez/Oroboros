@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1114 planted faults, registered so that a memo can key on the active ones.
+// 1121 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -47,6 +47,7 @@ func init() {
 		"PlantArmLengthUnchecked":           &PlantArmLengthUnchecked,
 		"PlantArmValueBound":                &PlantArmValueBound,
 		"PlantArmsClaimsForgotten":          &PlantArmsClaimsForgotten,
+		"PlantArmsForgotten":                &PlantArmsForgotten,
 		"PlantArmsNotKept":                  &PlantArmsNotKept,
 		"PlantArmsOperandAnywhere":          &PlantArmsOperandAnywhere,
 		"PlantArmsOperandUnranged":          &PlantArmsOperandUnranged,
@@ -428,6 +429,7 @@ func init() {
 		"PlantInlineAll":                    &PlantInlineAll,
 		"PlantInlineOfAnyLength":            &PlantInlineOfAnyLength,
 		"PlantInlinedHeld":                  &PlantInlinedHeld,
+		"PlantInnerChoiceApart":             &PlantInnerChoiceApart,
 		"PlantInnerFromNothing":             &PlantInnerFromNothing,
 		"PlantInnerKindsUnasked":            &PlantInnerKindsUnasked,
 		"PlantInnerLengthUnread":            &PlantInnerLengthUnread,
@@ -576,6 +578,7 @@ func init() {
 		"PlantMultipleUnread":               &PlantMultipleUnread,
 		"PlantNameAgainstEUnnamed":          &PlantNameAgainstEUnnamed,
 		"PlantNameBelowKeepsRow":            &PlantNameBelowKeepsRow,
+		"PlantNameInAProduct":               &PlantNameInAProduct,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
 		"PlantNameOfTwo":                    &PlantNameOfTwo,
 		"PlantNamedRangeAnyInteger":         &PlantNamedRangeAnyInteger,
@@ -625,6 +628,7 @@ func init() {
 		"PlantNoWordsOnImage":               &PlantNoWordsOnImage,
 		"PlantNothingEnded":                 &PlantNothingEnded,
 		"PlantNothingSaidAgain":             &PlantNothingSaidAgain,
+		"PlantNowhereUnasked":               &PlantNowhereUnasked,
 		"PlantNullsApart":                   &PlantNullsApart,
 		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumbersCostNothing":           &PlantNumbersCostNothing,
@@ -644,6 +648,7 @@ func init() {
 		"PlantObjectsTimeless":              &PlantObjectsTimeless,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
+		"PlantOneArmBelieved":               &PlantOneArmBelieved,
 		"PlantOneArmsCone":                  &PlantOneArmsCone,
 		"PlantOneBitAnyRange":               &PlantOneBitAnyRange,
 		"PlantOneBitEndless":                &PlantOneBitEndless,
@@ -700,6 +705,7 @@ func init() {
 		"PlantPartGivenBack":                &PlantPartGivenBack,
 		"PlantPassForgets":                  &PlantPassForgets,
 		"PlantPassUnread":                   &PlantPassUnread,
+		"PlantPastIsBefore":                 &PlantPastIsBefore,
 		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
 		"PlantPastValueAlive":               &PlantPastValueAlive,
@@ -860,6 +866,7 @@ func init() {
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,
 		"PlantRunsStatusStops":              &PlantRunsStatusStops,
+		"PlantSaidAgainInside":              &PlantSaidAgainInside,
 		"PlantSaidAgainIsAnother":           &PlantSaidAgainIsAnother,
 		"PlantSaidNewPooled":                &PlantSaidNewPooled,
 		"PlantSameUnread":                   &PlantSameUnread,

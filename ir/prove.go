@@ -1937,6 +1937,7 @@ type query struct {
 	used  map[*Region][]bool
 	hard  bool
 	last  bool // the last attempt
+	bare  bool // of a claim of no value, `0 != 0`, which holds where no run comes: what is known at the head of each region on the way is of it (TestATableOfNoEntriesOwesNothing)
 	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
 	lawed bool // a law is among what is asked, so that fewer facts may do
 	ofAll bool // of a claim that says something of every element
@@ -2218,7 +2219,7 @@ func (q *query) spread(n int) {
 				// A CONDITION ON THE WAY IS TAKEN WHATEVER IT TOUCHES, in the pass that takes joins: `if nw >= 1 { a[0] }` with nw
 				// a loop's count says nothing of len(a) until the loop's join relates them, and the join is taken only once nw is
 				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
-				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch {
+				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch || f.at < 0 && q.hard && q.bare && !PlantNowhereUnasked {
 					q.used[r][i] = true
 					q.add(known.Said(q.x.place[r].Past(f.at), f.f))
 				}
@@ -2251,6 +2252,9 @@ func (q *query) withinLoop(s *Stmt) bool {
 	_, in := q.way[s.Sub[0]]
 	return in
 }
+
+// PlantNowhereUnasked asks a claim of no value of nothing (TestATableOfNoEntriesOwesNothing).
+var PlantNowhereUnasked bool
 
 // PlantLoopExitInside reads a loop's exit inside its own body (TestALentBufferIsWrittenByItsCall, by the evaluator).
 var PlantLoopExitInside bool
@@ -3404,6 +3408,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		gathered := func(whole bool) *query {
 			q := x.query(way, try.hard)
 			q.last, q.ofAll, q.whole = k == 3, len(x.named(neg)) > 0, whole
+			q.bare = len(neg.Free()) == 0
 			q.suppose(neg)
 			q.spread(try.n)
 			if try.hard {

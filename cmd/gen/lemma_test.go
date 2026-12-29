@@ -180,8 +180,8 @@ func TestALoopComputesItsSpec(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantProductsApart = true // a ≤ b and b ≤ a say it as well (grows)
-	defer func() { ir.PlantProductsApart = false }()
+	ir.PlantProductsApart, ir.PlantNameInAProduct = true, true // a ≤ b and b ≤ a say it as well (grows), and a == b times x (multiplied)
+	defer func() { ir.PlantProductsApart, ir.PlantNameInAProduct = false, false }()
 	logicPlanted(t, &ir.PlantProductSided, "with products compared side by side", swapped, "does not follow")
 }
 

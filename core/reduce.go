@@ -2469,6 +2469,9 @@ func SetFormer(n string) bool { return n == "Array" || n == "Option" || n == "Ma
 // PlantSetsNamedOnly applies a declaration over sets to one with a name alone, as before (TestGosChannels, TestAnOutCellOfAFormersSet).
 var PlantSetsNamedOnly bool
 
+// PlantClaimAsksTheHost has a name of the language bound by the target alone, a claim's with the program's, as before (TestAClaimNeedsNoRealization).
+var PlantClaimAsksTheHost bool
+
 func (e *Env) unbound(name string, err error) error {
 	if e.Every == nil {
 		return err
@@ -2524,6 +2527,11 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		}
 		if t.Name == ZeroName {
 			return nil // the language's zero(T), where no definition takes the name (record.go)
+		}
+		// A NAME OF Σ_L IS BOUND BY THE LANGUAGE, whatever the target has: what it means is the logic's, and a claim reads that and is never printed (ADR 0049). Whether the target
+		// has a realization is the covering's question, asked where the operation is computed (eval's prim). `invariant s <= i` was refused on a target that realizes no `<=`. PlantClaimAsksTheHost.
+		if LanguageSignature[t.Name] && !PlantClaimAsksTheHost {
+			return nil
 		}
 		// A LANGUAGE'S SET IN A TERM IS THAT SET (spec/typevalues.md §1–2, ADR 0063): `F64` and `Bool` name the target's types
 		// `f64` and `bool`, static values in one namespace, so `go.as(json.Token, F64)` applies a function from sets to one; J

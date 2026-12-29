@@ -47,7 +47,7 @@ fn combine(S, t ∈ Array(S), m ∈ Monoid(S)) (S) { loop i = 0, a = m.unit { i 
 		{"no monoid of it", monoid + "export fn g(n ∈ 0..9) (Int) { combine(Int, array { n, 3 }, most) }", "combine(Int)'s `where` is false at a call"},
 		// what is no call of it
 		{"no set", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(3, n) }", "f's parameter S is a set, which its header names, and it is given an integer"},
-		{"the set left out", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(n) }", "f takes 2 arguments, S among them a set, and is given 1"},
+		{"too few", "fn f(S, x ∈ S, y ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(n) }", "f takes 3 arguments, S among them a set, and is given 1"},
 		{"two sorts for one", "fn f(S, t ∈ Array(S), u ∈ Array(S)) (Int) { len(t) + len(u) }\nexport fn g(n ∈ 0..9) (Int) { f(String, array { \"a\" }, array { n }) }", "n is Int, but String is required here"},
 		{"a set where a value is", "fn f(S, x ∈ S) (Int) { S + 1 }\nexport fn g(n ∈ 0..9) (Int) { f(0..9, n) }", "0..9 is a set, a static value, and has no value at run time"},
 		{"from outside", "export fn f(S, x ∈ S) (S) { x }", "its parameter S is a set, which no caller outside the program can give"},
@@ -59,4 +59,58 @@ fn combine(S, t ∈ Array(S), m ∈ Monoid(S)) (S) { loop i = 0, a = m.unit { i 
 	logicPlanted(t, &core.PlantLambdaForgetsItsSet, "a λ's set uncaptured", inner, "names S, which is no set")
 	logicPlanted(t, &core.PlantParameterIsTheFilesSet, "the file's set", file, "which is not proven here")
 	logicPlanted(t, &core.PlantVariantNoValue, "a variant's name is nothing", tag, "V is not bound")
+}
+
+// A SET A CALL LEAVES OUT IS THE WHOLE SORT of what is given (ADR 0066 item 2; eval/leftout.go), found the same whatever the prover knows, and so claims the least: what needs more is written.
+func TestASetLeftOutIsTheSort(t *testing.T) {
+	planted.Beside(t)
+	const (
+		same = "fn same(S, a ∈ S, b ∈ S) (Bool) { a == b }\n"
+		put  = "fn put(S, t ∈ Array(S) inout, x ∈ S) () where len(t) > 0 { t[0] := x }\n"
+		most = "use next/algebra\nfn most(S, t ∈ Array(S), m ∈ algebra.Monoid(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\n" +
+			"up = record { unit : 0, op : fn(a, b) { if a > b { a } else { b } } }\n"
+		two = same + "export fn g(n ∈ 0..9) (Bool) { same(n, \"x\") }"
+	)
+	logicAsk(t, []logicCase{
+		{"an integer", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(n) }", ""},
+		{"Int, and not what fits", "fn f(S, x ∈ S) () where ∀ y ∈ S : y <= 9 { () }\nexport fn g(n ∈ 0..9) (Int) { f(n); n }", "f(Int)'s `where`"},
+		{"a parameter's table", "fn first(S, t ∈ Array(S)) (S) where len(t) > 0 { t[0] }\nexport fn g(t ∈ Array(0..9)) (0..9) where len(t) > 0 { first(t) }", ""},
+		{"a buffer lent on", put + "fn on(S, t ∈ Array(S) inout, x ∈ S) () where len(t) > 0 { put(t, x) }\nexport fn g(n ∈ 0..9) (r ∈ Int) ensure r == n { var t := array { 0 : _ ∈ 0..3 }; put(t, n); on(t, t[0]); t[0] }", ""},
+		{"a buffer of less than its sort", put + "fn off(t ∈ Array(0..9) inout, x ∈ 0..9) () where len(t) > 0 { put(t, x + 5) }\nexport fn g(n ∈ 0..9) (Int) { var t := array { 0 : _ ∈ 0..3 }; off(t, n); t[0] }", "what it leaves in the buffer it is lent is in Array(0..9)"},
+		{"a table of tables", "fn f(S, t ∈ Array(Array(S))) (Int) { len(t) }\nexport fn g(n ∈ 0..9) (Int) { f(array { array { n }, array { 1 } }) }", ""},
+		{"a tuple", same + "export fn g(n ∈ 0..9) (Bool) { same((n, \"a\"), (2, \"a\")) }", ""},
+		{"a record", same + "export fn g(n ∈ 0..9) (Bool) { same(record { a : n, b : \"x\" }, record { a : 1, b : \"\" }) }", ""},
+		{"a variant's tags", "set Color = 'red ∪ 'green\n" + same + "export fn g() (Bool) { same('red, 'green) }", ""},
+		{"a monoid, by its unit", most + "export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, record { unit : 0, op : fn(a, b) { a + b } }) }", ""},
+		{"a monoid on Nat alone", most + "export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, up) }", "most(Int)'s `where` is false at a call"},
+		{"and there where it is written", most + "export fn g(n ∈ 0..9) (Int) { most(Nat, array { n, 3 }, up) }", ""},
+		{"of two sorts", two, "S is left out of this call, and it is Int by a and String by b: no one set is both"},
+		{"of nothing given", "fn none(S, n ∈ Nat) (Array(S)) { alloc(array { zero(S) : i ∈ 0..n }) }\nexport fn g(n ∈ 0..9) (Int) { len(none(n)) }", "nothing given says which it is: write it, none(S, …)"},
+		{"of an empty choice", same + "export fn g(n ∈ 0..9) (Bool) { same('none, 'none) }", "nothing given says which it is"},
+	})
+	// what is given is known by what it was made of, through loops, choices and buffers
+	const lists = `fn first(S, t ∈ Array(S)) (S) where len(t) > 0 { t[0] }
+fn swap(S, t ∈ Array(S) inout, i ∈ Nat, j ∈ Nat) () where i < len(t) && j < len(t) { x = t[i]; t[i] := t[j]; t[j] := x }
+fn rev(S, t ∈ Array(S) inout) () { n = len(t); loop i = 0 { i + i + 1 >= n -> (); else -> { swap(t, i, n - 1 - i); again(i + 1) } } }
+fn same(S, a ∈ S, b ∈ S) (Bool) { a == b }
+set Color = 'red ∪ 'green
+`
+	for _, c := range [][2]string{
+		{"an entry of a table given", "export fn f(t ∈ Array(0..9)) (Bool) where len(t) > 1 { same(t[0], t[1]) }"},
+		{"a choice of tables", "export fn f(k ∈ 0..9) (String) { t = if k > 3 { alloc(array { \"a\", \"b\" }) } else { alloc(array { \"c\", \"d\" }) }; first(t) }"},
+		{"a buffer a loop goes round with", "export fn f(k ∈ 0..9) (Int) { var t := array { k * i : i ∈ 0..9 }; loop j = 0 { j >= 3 -> (); else -> { rev(t); again(j + 1) } }; rev(t); first(alloc(t)) }"},
+		{"a buffer of zeros of texts", "export fn f(k ∈ 0..9) (String) { var t := array { \"\" : i ∈ 0..9 }; rev(t); t[k] }"},
+		{"a table of records", "export fn f(k ∈ 0..9) (Int) { var t := array { record { p : i, q : \"s\" } : i ∈ 0..9 }; rev(t); r = first(alloc(t)); r.p }"},
+		{"a table of pairs", "export fn f(k ∈ 0..9) (Int) { var t := array { (i, k) : i ∈ 0..9 }; r = first(t); (a, b) = r; b }"},
+		{"a table of rows made by a rule", "export fn f(k ∈ 0..9) (Int) { t = alloc(array { array { i, k } : i ∈ 0..9 }); r = first(t); r[1] }"},
+		{"a part of a table", "export fn f(k ∈ 0..9) (Int) { u = array { k, 2, 3 }; first(u[1:3]) }"},
+		{"a table of tags", "export fn f(k ∈ 0..9) (Int) { t = alloc(array { if i > k { 'red } else { 'green } : i ∈ 0..3 }); case first(t) { 'red -> 1; 'green -> 2 } }"},
+	} {
+		logicAsk(t, []logicCase{{c[0], lists + c[1], ""}})
+	}
+	logicAsk(t, []logicCase{
+		{"a tag through a loop", "set Color = 'red ∪ 'green\nfn f(S, x ∈ S) (S) ensure 1 == 2 { x }\nexport fn g(k ∈ 0..9) (Int) { loop i = 0, c = 'red { i >= k -> { d = f(c); 1 }; else -> again(i + 1, 'green) } }", "f(Color): the body does not establish"},
+		{"no integer, though it began as one", "fn f(S, x ∈ S) (S) { x }\nexport fn g(k ∈ 0..9) (Int) { loop i = 0, a = 0 { i >= k -> { b = f(a); if b == 2 { 1 } else { 0 } }; else -> again(i + 1, a + 0.5) } }", "a is N, but Int is required here"},
+	})
+	logicPlanted(t, &eval.PlantLeftOutFirstWins, "the first sort found", two, "String")
 }

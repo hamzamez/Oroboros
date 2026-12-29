@@ -997,6 +997,7 @@ func (e *ev) knows(v ir.V, o *ev, w ir.V) {
 	if s, ok := o.tagsOf[w]; ok {
 		e.tagsOf[v] = s
 	}
+	e.sortIs(v, o.leafSort(dyn{w}))
 }
 
 // bodyOf stages f at values as. What its header says of its answer it owes itself, of whatever it is given, and each call of it has that; where the definition stands under its header (whole), its claims are proven there.

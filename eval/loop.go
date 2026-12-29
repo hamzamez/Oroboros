@@ -170,6 +170,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 					p := e.b.Fresh()
 					body.Params = append(body.Params, p)
 					out[i] = dyn{p}
+					if len(enter) == len(as) {
+						e.sortIs(p, e.leafSort(enter[i]))
+					}
 					if d, ok := enter0(enter, i, len(as)); ok { // an address is of the set of the one it enters with, which every back edge is asked for (loopSort)
 						if _, is := core.AddressOf(e.hostTy[d.v]); is && !PlantAddressSetForgotten {
 							e.hostTy[p], e.sorts[p] = e.hostTy[d.v], e.sorts[d.v]

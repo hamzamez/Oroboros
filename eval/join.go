@@ -322,6 +322,12 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	if tag != "" {
 		e.tagsOf[r] = tag
 	}
+	for _, v := range vs {
+		if s := e.leafSort(v); s != "" {
+			e.sortIs(r, s)
+			break
+		}
+	}
 	// A φ OF ONE HOST TYPE IS OF IT: the host's types of its arguments that have one, the rest a constant or an unselected slot's
 	// zero, which has none of its own (a host's result built by its error's test, its payload joined across the two arms). Of two that differ it is the
 	// greater, where one is among the other: a bytestring in one arm and a String the host answered in another are a bytestring.
@@ -624,6 +630,7 @@ var PlantTailSortsUnchecked bool
 
 // piOf notes a π's value: the identity on it, shown by its name in a message.
 func (e *ev) piOf(p, of ir.V) {
+	e.sortIs(p, e.leafSort(dyn{of}))
 	if e.piSrc == nil {
 		e.piSrc = map[ir.V]ir.V{}
 	}
@@ -1065,6 +1072,7 @@ func (e *ev) refined(v Val, ren map[ir.V]ir.V, cols *[][]Val, res *[]ir.V) Val {
 		if t, ok := e.tagsOf[w.v]; ok {
 			e.tagsOf[f] = t
 		}
+		e.sortIs(f, e.leafSort(w))
 		*res = append(*res, f)
 		return dyn{f}
 	case tup:

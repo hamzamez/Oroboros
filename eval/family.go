@@ -44,6 +44,9 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 	if len(as) != len(sig.Params) {
 		e.refuse("%s takes %d arguments, %s among them a set, and is given %d", core.ShowName(c.def), len(sig.Params), core.ShowName(sig.Params[at[0]].Name), len(as))
 	}
+	if _, left := as[at[0]].(setGap); left {
+		as = e.leftOut(c.def, sig, at, as)
+	}
 	sets, names := map[string]string{}, make([]string, 0, len(at))
 	for _, i := range at {
 		s, ok := e.asSet(as[i])

@@ -128,45 +128,47 @@ type ev struct {
 	sorts     map[ir.V]string
 	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
 	tagsOf    map[ir.V]string
-	watch     *seen
-	bornIn    map[any]*region   // where a static table was written, by what it is known by (bornOf)
-	bound_    map[boundKey]tab  // a table made in front of a loop (ahead)
-	consts_   map[constKey]tab  // a table of constants, made once where it is (constTable)
-	hoisted   []ir.Stmt         // what constTable made, for the body's top
-	loaded    map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
-	leafSets  map[string]int    // each slot leaf's writes so far
-	hostN     int
-	locks     []taken // the shared places the step staged now has (step.go)
-	entryOf   string
-	messages  string                  // what the process of the code being staged takes, "" where nothing is said (process.go)
-	run       map[int]bool            // the places that are for the whole run
-	slotOK    map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
-	binder    map[ir.V]string         // the name each value was first bound to (ADR 0212)
-	truthOf   map[ir.V]bool           // a condition's truth in the arm being evaluated (L1, join.go's branch)
-	constPhi  map[ir.V]constChoice    // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
-	phiArms   map[ir.V]phiArm         // a φ of a choice whose arms are values made before it (L5)
-	negOf     map[ir.V]ir.V           // a condition L4 made as another's negation
-	nwrites   int                     // the places written so far, for L6 to see that none was between two choices
-	lastIf    map[*region]*lastChoice // each region's choice last staged, which a choice on its condition right after it joins (L6)
-	handed    map[ir.V]handing        // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
-	handing   []handing               // what the host call being made hands on, marked when it is done
-	consts    map[ir.V]Val
-	lens      map[ir.V]Val // how long a table is, where it was made of a known length
-	fname     string       // the function being made
-	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
-	provingAt []Val
-	literalOf map[ir.V]graph      // the literal a table of the program was made of (materialize)
-	unknowns  *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
-	rounds    int                 // and how many loops the proof is inside
-	saidClaim map[string]int      // under -checked, how many claims have said each thing (keyOf)
-	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
-	ofText    int                 // the notations given the program's expressions whose bodies are being staged (written.go)
-	notRun    string              // why the last part of such a body was not run
-	wasRun    bool                // the application to be staged is the block itself, whose run has failed
-	saidElems map[ir.V]bool       // and these tables' are, at the head
-	copies    []ir.Copy           // the definitions' bodies staged here, each at its call (copies.go)
-	names     map[ir.V]*core.Term // how a message shows a value
-	conds     map[string]clo      // a condition over names, read
+	// wholeSorts is the whole sort of a value of the IR where a statement says it, what a table holds included, read where a call leaves a set out and nowhere else (leftout.go)
+	wholeSorts map[ir.V]string
+	watch      *seen
+	bornIn     map[any]*region   // where a static table was written, by what it is known by (bornOf)
+	bound_     map[boundKey]tab  // a table made in front of a loop (ahead)
+	consts_    map[constKey]tab  // a table of constants, made once where it is (constTable)
+	hoisted    []ir.Stmt         // what constTable made, for the body's top
+	loaded     map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
+	leafSets   map[string]int    // each slot leaf's writes so far
+	hostN      int
+	locks      []taken // the shared places the step staged now has (step.go)
+	entryOf    string
+	messages   string                  // what the process of the code being staged takes, "" where nothing is said (process.go)
+	run        map[int]bool            // the places that are for the whole run
+	slotOK     map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
+	binder     map[ir.V]string         // the name each value was first bound to (ADR 0212)
+	truthOf    map[ir.V]bool           // a condition's truth in the arm being evaluated (L1, join.go's branch)
+	constPhi   map[ir.V]constChoice    // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
+	phiArms    map[ir.V]phiArm         // a φ of a choice whose arms are values made before it (L5)
+	negOf      map[ir.V]ir.V           // a condition L4 made as another's negation
+	nwrites    int                     // the places written so far, for L6 to see that none was between two choices
+	lastIf     map[*region]*lastChoice // each region's choice last staged, which a choice on its condition right after it joins (L6)
+	handed     map[ir.V]handing        // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
+	handing    []handing               // what the host call being made hands on, marked when it is done
+	consts     map[ir.V]Val
+	lens       map[ir.V]Val // how long a table is, where it was made of a known length
+	fname      string       // the function being made
+	proving    string       // the lemma whose proof is being read, and its parameters there (lemma.go)
+	provingAt  []Val
+	literalOf  map[ir.V]graph      // the literal a table of the program was made of (materialize)
+	unknowns   *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
+	rounds     int                 // and how many loops the proof is inside
+	saidClaim  map[string]int      // under -checked, how many claims have said each thing (keyOf)
+	arrowDom   map[string][]Val    // of each function that is a symbol here, what elemsDomain says
+	ofText     int                 // the notations given the program's expressions whose bodies are being staged (written.go)
+	notRun     string              // why the last part of such a body was not run
+	wasRun     bool                // the application to be staged is the block itself, whose run has failed
+	saidElems  map[ir.V]bool       // and these tables' are, at the head
+	copies     []ir.Copy           // the definitions' bodies staged here, each at its call (copies.go)
+	names      map[ir.V]*core.Term // how a message shows a value
+	conds      map[string]clo      // a condition over names, read
 }
 
 // refusal is a program staging has no value for.
@@ -261,6 +263,7 @@ func (e *ev) emit(s ir.Stmt) {
 	e.sortStmt(&s)
 	e.sizes(&s)
 	e.elems(&s)
+	e.sortsMade(&s)
 	if !e.cur.closed {
 		e.cur.Stmts = append(e.cur.Stmts, s)
 	}
@@ -443,6 +446,7 @@ func (e *ev) tabulate(t rule) tab {
 	if k == 1 {
 		body := &region{Region: &ir.Region{Params: e.b.FreshN(1), T: ir.TYield}}
 		var arg ir.V
+		e.sortIs(body.Params[0], "int")
 		e.within(body, func() {
 			v := e.ruleAt(t, dyn{body.Params[0]})
 			if !e.cur.closed {
@@ -487,6 +491,8 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	for k := range cols {
 		cols[k] = dyn{body.Params[1+k]}
 	}
+	sorts := make([]string, len(cols))
+	e.sortIs(i.v, "int")
 	e.within(body, func() {
 		c := e.prim(">=", []Val{i, n}).(dyn)
 		th, el := &region{Region: &ir.Region{T: ir.TBreak}}, &region{Region: &ir.Region{T: ir.TContinue}}
@@ -496,6 +502,9 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 			e.assume(c.v, false)
 			v := at(i)
 			next := e.put(tab{shape: b.shape, cols: cols, live: true}, i, v)
+			for k := range sorts {
+				sorts[k] = e.leafSort(next.cols[k])
+			}
 			el.Args = append([]ir.V{e.atom(e.prim("+", []Val{i, integer(1)}))}, e.atoms(next.cols)...)
 			if el.closed {
 				el.T, el.Args = ir.TUnreachable, nil
@@ -509,6 +518,7 @@ func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	out := tab{shape: b.shape, live: true}
 	for i, r := range res {
 		out.cols = append(out.cols, dyn{r})
+		e.sortIs(r, sorts[i])
 		if c, ok := b.cols[i].(dyn); ok && !PlantFillForgetsLength {
 			if k, ok := e.lens[c.v]; ok { // a store changes no length
 				e.lens[r] = k
@@ -1370,7 +1380,7 @@ func (e *ev) constTable(g graph) tab {
 	shape := e.element(g)
 	cols := make([]Val, len(atoms(shape)))
 	for c := range cols {
-		cols[c] = e.column(g, shape, c)
+		cols[c] = e.sortedColumn(g, shape, c)
 	}
 	e.cur = cur
 	// placed in front of the loop when the loop is made (pendingFor), or under the fault at the body's top (top): a region being
@@ -1643,7 +1653,7 @@ func (e *ev) materialize(g graph) tab {
 	shape := e.element(g)
 	cols := make([]Val, len(atoms(shape)))
 	for c := range cols {
-		cols[c] = e.column(g, shape, c)
+		cols[c] = e.sortedColumn(g, shape, c)
 	}
 	out := tab{shape: shape, cols: cols}
 	if n, ok := tableOf(out); ok {
@@ -2175,10 +2185,12 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			return f, as
 		}
 	}
-	modes := e.partsModes(f, len(t.Args), e.modes(g.Name, f))
-	as := make([]Val, len(t.Args))
+	n, place := e.gaps(f, len(t.Args))
+	modes := e.partsModes(f, n, e.modes(g.Name, f))
+	as := gapped(n)
 	refused := false
 	for i, a := range t.Args {
+		at := place(i)
 		_, ok := e.tried(func() Val {
 			// AN ARGUMENT'S ERROR IS REPORTED AT ITS CALL (ADR 0195): a value of another kind met while an argument is evaluated is
 			// that argument's, of the innermost call it is an argument of, `in argument 1 of f: in argument 2 of concat: …`
@@ -2193,12 +2205,12 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 					}
 				}()
 			}
-			if modes != nil && modes(i) {
-				as[i] = e.lent(a, en)
+			if modes != nil && modes(at) {
+				as[at] = e.lent(a, en)
 			} else if l, ok := t.F.(Lam); ok && i < len(l.Params) && strings.HasPrefix(l.Params[i], "#_") {
-				as[i] = e.discarding(a, en, true) // a statement: its value is discarded (ADR 0054)
+				as[at] = e.discarding(a, en, true) // a statement: its value is discarded (ADR 0054)
 			} else {
-				as[i] = e.eval(a, en)
+				as[at] = e.eval(a, en)
 			}
 			return nil
 		})
@@ -2491,6 +2503,13 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case clo:
 		if e.tg.Orders != nil && e.tg.IsDefinition(f.def) {
 			defer e.oneThing()()
+		}
+		if n, place := e.gaps(f, len(as)); n != len(as) {
+			given := as
+			as = gapped(n)
+			for i, a := range given {
+				as[place(i)] = a
+			}
 		}
 		as = e.parts(f, as)
 		if m, bs := e.memberOf(f, as); len(bs) != len(as) {

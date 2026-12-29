@@ -12,14 +12,13 @@ import (
 // another's. Asked here: what each function promises, part by part, each part broken once and refused where it is written; that a function of a program's own takes one and proves something of it; and that a
 // record that is none is refused where it is lent.
 
-// oneBroken compiles src with the module as it is, which is to be taken, and then with each fault, which is to be refused by the function it says.
+// oneBroken compiles src, which the module as it is takes, with each fault in it, which is to be refused by the function it says.
 func oneBroken(t *testing.T, module, src string, faults [][3]string) {
 	t.Helper()
 	b, err := os.ReadFile("../../lib/next/" + module + ".oro")
 	if err != nil {
 		t.Fatal(err)
 	}
-	refusedWith(t, module+" as it is", src, map[string]string{module: string(b)}, "")
 	for _, f := range faults {
 		if n := strings.Count(string(b), f[0]); n != 1 {
 			t.Fatalf("%s.oro has %q %d times, and the fault changes it once", module, f[0], n)
@@ -62,5 +61,39 @@ func TestARingIsOneThing(t *testing.T) {
 		{"else { 0 } // `slot", "else { q.head } // `slot", mine},                                                                  // the end not gone round
 		{"{ q.head + 1 } else { 0 }", "{ q.head } else { 0 }", mine},                                                               // the same one again
 		{"    x = q.items[q.head]\n", "    x = q.items[q.head]\n    q.items[slot(q.head, q.size - 1, len(q.items))] := x\n", mine}, // the last is lost
+	})
+}
+
+// heapLent takes a heap of any order from whoever has one, and proves that what it takes out of it comes in that order.
+const heapLent = `use io
+use time
+use order
+use next/heap
+fn two(q ∈ heap.Heap(m, c) inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (a ∈ Nat, b ∈ Nat) where 1 < q.size ensure q'.size == q.size - 2 && c(a, b) <= 0 { a = heap.pop(q, m, c); b = heap.pop(q, m, c); (a, b) }
+export fn main() () {
+    k = if time.unix() < 0 { 9 } else { 7 }
+    var h := array { (i + 3) * k % 10 : i ∈ 0..5 }
+    var q := record { items : h, size : 5 }
+    heap.arrange(q, 10, fn(x, y) { y - x })
+    heap.push(q, 6, 10, fn(x, y) { y - x })
+    (a, b) = two(q, 10, fn(x, y) { y - x })
+    io.print_int(a * 10 + b)
+}
+`
+
+func TestAHeapIsOneThing(t *testing.T) {
+	planted.Beside(t)
+	answersOn(t, heapLent, "98", "go", "windows", "browser") // of 1 8 5 2 9 and 6
+	answersOn(t, strings.Replace(heapLent, "c(a, b) <= 0", "c(b, a) <= 0", 1), "!two, line", "go")
+	answersOn(t, strings.Replace(heapLent, "    heap.arrange(q, 10, fn(x, y) { y - x })\n", "", 1), "!push requires", "go") // a table that nobody arranged
+	if !planted.Due(t) {
+		return
+	}
+	const mine = "the body does not establish its `ensure`"
+	oneBroken(t, "heap", heapLent, [][3]string{
+		{"    q.items[q.size] := x\n", "    q.items[q.size] := 0\n", mine},                       // another number
+		{"    x = q.items[0]\n", "    x = q.items[q.size - 1]\n", "pop"},                         // not the least
+		{"    if q.size > 0 { sink(", "    if q.size > 1000 { sink(", mine},                      // the last left at the head
+		{"    arranged(q.items, q.size, m, c,", "    arranged(q.items, q.size / 2, m, c,", mine}, // half of it
 	})
 }

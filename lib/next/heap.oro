@@ -17,85 +17,98 @@
 //   - the first is before or beside every other (`pop`'s and `least`'s), and
 //   - what is put in is there and nothing else changed, each number as often as it was (sort.count).
 //
-// WHAT IT IS. h[0..n - 1] is a tree, the parent of k being (k - 1) / 2, with no parent after its child (J. W. J. Williams, 1964). So the
+// THE SAME HEAP AS ONE VALUE, where a function is to be given it, or a program to prove what comes out of it. It is a record, and lent as one, with m and the order beside it each time:
+//
+//   var h := array { 0 : _ ∈ 0..99 }
+//   var q := record { items : h, size : 0 }        none yet, and room for 100. (h has its name first: a table written in the record is refused, onerecord-2026-12-29 §4)
+//   heap.push(q, x, m, c)      where q.size < len(q.items) && x < m
+//   x = heap.pop(q, m, c)      where q.size > 0
+//   heap.arrange(q, m, c)      of any q.size numbers below m that stand first in its table, a heap
+//   fn next(q ∈ heap.Heap(m, c) inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) () { … }
+//
+// WHAT IT IS. The numbers that are in it, h[0..n - 1], are a tree, the parent of k being (k - 1) / 2, with no parent after its child (J. W. J. Williams, 1964). So the
 // first is least, by the way up from any other. A tree of four children a node was measured beside it and is not here: it was
 // slower where the heap is small or the keys are the numbers, and faster only for a million numbers whose keys are elsewhere.
 use order
 use sort
 
-// Whether the first n of h are a heap in c's order, and all of it below m.
-pub fn ok(h, size, m, c) { size <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..size - 1 : c(h[(k - 1) / 2], h[k]) <= 0) }
+// The numbers of one, the first `size` of its table, and what holds of them: they are a heap in c's order, and all that stands in the table is below m.
+pub set Heap(m, c) = set { q ∈ record { items ∈ Array(Nat), size ∈ Nat } : ok(q, m, c) }
+pub fn ok(q, m, c) { q.size <= len(q.items) && (∀ k ∈ 0..len(q.items) - 1 : q.items[k] < m) && (∀ k ∈ 1..q.size - 1 : c(q.items[(k - 1) / 2], q.items[k]) <= 0) }
 
 // x put in.
-pub fn push(h ∈ Array(Nat) inout, size ∈ Nat inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
-    where ok(h, size, m, c) && size < len(h) && x < m
-    ensure ok(h', size', m, c) && size' == size + 1 && (∀ y ∈ Int : sort.count(h', size', y) == sort.count(h, size, y) + (if y == x { 1 } else { 0 }))
+pub fn push(q ∈ Heap(m, c) inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where q.size < len(q.items) && x < m
+    ensure q'.size == q.size + 1 && len(q'.items) == len(q.items) &&
+        (∀ y ∈ Int : sort.count(q'.items, q'.size, y) == sort.count(q.items, q.size, y) + (if y == x { 1 } else { 0 }))
 {
-    was = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
-    h[size] := x
-    assert sort.alike(was, h, size)
-    rise(h, size, m, c, fn(k) { (k - 1) / 2 })
-    size := size + 1
+    was = alloc(array { q.items[k] : k ∈ 0..len(q.items) - 1 })
+    assert sort.alike(was, q.items, q.size)
+    q.items[q.size] := x
+    assert sort.alike(was, q.items, q.size)
+    rise(q.items, q.size, m, c, fn(k) { (k - 1) / 2 })
+    q.size := q.size + 1
 }
 
 // The least of them, which is then no more in it.
-pub fn pop(h ∈ Array(Nat) inout, size ∈ Nat inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
-    where ok(h, size, m, c) && 0 < size
-    ensure ok(h', size', m, c) && size' == size - 1 && x == h[0] && x < m && (∀ k ∈ 0..size - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..size' - 1 : c(x, h'[k]) <= 0) &&
-        (∀ y ∈ Int : sort.count(h', size', y) == sort.count(h, size, y) - (if y == x { 1 } else { 0 }))
+pub fn pop(q ∈ Heap(m, c) inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
+    where 0 < q.size
+    ensure q'.size == q.size - 1 && len(q'.items) == len(q.items) && x == q.items[0] && x < m &&
+        (∀ k ∈ 0..q.size - 1 : c(x, q.items[k]) <= 0) && (∀ k ∈ 0..q'.size - 1 : c(x, q'.items[k]) <= 0) &&
+        (∀ y ∈ Int : sort.count(q'.items, q'.size, y) == sort.count(q.items, q.size, y) - (if y == x { 1 } else { 0 }))
 {
-    assert least(h, size, m, c, size)
-    x = h[0]
-    swap(h, 0, size - 1, size)
-    size := size - 1
-    if size > 0 { sink(h, size, x, m, c, fn(k) { (k - 1) / 2 }) }
+    assert least(q, m, c, q.size)
+    x = q.items[0]
+    swap(q.items, 0, q.size - 1, q.size)
+    q.size := q.size - 1
+    if q.size > 0 { sink(q.items, q.size, x, m, c, fn(k) { (k - 1) / 2 }) }
     x
 }
 
-// The first `size` of h, in any order, made a heap: from the last that has a child back to the first, each brought down to its place (Floyd, 1964). It takes time as `size`,
+// The first q.size of its table, in any order, made a heap: from the last that has a child back to the first, each brought down to its place (Floyd, 1964). It takes time as q.size,
 // where that many pushes may take size · log size: half of them have no child and are not touched, a quarter go down one place at most, an eighth two.
-pub fn arrange(h ∈ Array(Nat) inout, size ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
-    where size <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m)
-    ensure ok(h', size, m, c) && (∀ y ∈ Int : sort.count(h', size, y) == sort.count(h, size, y))
+pub fn arrange(q ∈ record { items ∈ Array(Nat), size ∈ Nat } inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where q.size <= len(q.items) && (∀ k ∈ 0..len(q.items) - 1 : q.items[k] < m)
+    ensure ok(q', m, c) && q'.size == q.size && len(q'.items) == len(q.items) && (∀ y ∈ Int : sort.count(q'.items, q.size, y) == sort.count(q.items, q.size, y))
 {
-    arranged(h, size, m, c, fn(k) { (k - 1) / 2 })
+    arranged(q.items, q.size, m, c, fn(k) { (k - 1) / 2 })
 }
 
 // The first of a heap is before or beside every other: j of them, by the parent of the last.
-pub fn least(h ∈ Array(Nat), size ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
-    where ok(h, size, m, c) && j <= size
-    ensure ∀ k ∈ 0..j - 1 : c(h[0], h[k]) <= 0
+pub fn least(q ∈ Heap(m, c), m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
+    where j <= q.size
+    ensure ∀ k ∈ 0..j - 1 : c(q.items[0], q.items[k]) <= 0
 {
-    if j > 1 { assert least(h, size, m, c, j - 1); assert through(h, size, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(h[0], h[0]) == 0 }
+    if j > 1 { assert least(q, m, c, j - 1); assert through(q, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(q.items[0], q.items[0]) == 0 }
 }
-fn through(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), k ∈ Nat, p ∈ Nat) ()
-    where ok(h, n, m, c) && p < k && k < n && c(h[0], h[p]) <= 0 && c(h[p], h[k]) <= 0
-    ensure c(h[0], h[k]) <= 0 { }
+fn through(q ∈ Heap(m, c), m ∈ Nat, c ∈ order.Preorder(0..m - 1), k ∈ Nat, p ∈ Nat) ()
+    where p < k && k < q.size && c(q.items[0], q.items[p]) <= 0 && c(q.items[p], q.items[k]) <= 0
+    ensure c(q.items[0], q.items[k]) <= 0 { }
 
 // A heap of its own, room for cap numbers below m in c's order, which lives as long as the block it is made in.
 pub fn new(cap ∈ Nat, m ∈ Nat, c) {
     var h := array { 0 : _ ∈ 0..cap - 1 }
-    var n := 0
+    var q := record { items : h, size : 0 }
     record {
-        push : fn(x) { push(h, n, x, m, c) },
-        pop : fn() { pop(h, n, m, c) },
-        least : fn() { h[top(n)] },
-        size : fn() { n },
-        ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
+        push : fn(x) { push(q, x, m, c) },
+        pop : fn() { pop(q, m, c) },
+        least : fn() { q.items[top(q.size)] },
+        size : fn() { q.size },
+        ok : fn() { ok(q, m, c) && len(q.items) == cap && 0 <= q.size }
     }
 }
 
 // The same, with the numbers of t in it at first, as `arrange` puts them, and room for cap.
 pub fn of(t ∈ Array(Nat), cap ∈ Nat, m ∈ Nat, c) {
     var h := array { if k < len(t) { t[k] } else { 0 } : k ∈ 0..cap - 1 }
-    var n := len(t)
-    arrange(h, n, m, c)
+    var q := record { items : h, size : len(t) }
+    arrange(q, m, c)
     record {
-        push : fn(x) { push(h, n, x, m, c) },
-        pop : fn() { pop(h, n, m, c) },
-        least : fn() { h[top(n)] },
-        size : fn() { n },
-        ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
+        push : fn(x) { push(q, x, m, c) },
+        pop : fn() { pop(q, m, c) },
+        least : fn() { q.items[top(q.size)] },
+        size : fn() { q.size },
+        ok : fn() { ok(q, m, c) && len(q.items) == cap && 0 <= q.size }
     }
 }
 

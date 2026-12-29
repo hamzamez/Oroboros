@@ -170,7 +170,7 @@ func TestAKeyedHeapAsksWhatItNeeds(t *testing.T) {
 	}
 	refusedWith(t, "a pop of one that is empty", strings.Replace(keyedUsed, first+second, "", 1), nil, "0 < size")
 	refusedWith(t, "a thing there is not", strings.Replace(keyedUsed, "q.set(3, time.unix() mod 500)", "q.set(9, time.unix() mod 500)", 1), nil, "9 < len(h)")
-	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 9, 10,", "}, 7, 10,", 1), nil, "len(h)")
+	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 9, 10,", "}, 7, 10,", 1), nil, "8 <= len(q.items)")
 	// a Fenwick tree of the greatest, which has no way back, asked for a stretch
 	refusedWith(t, "a stretch of the greatest", "use next/fenwick\nuse io\nexport fn main() () {\n    q = fenwick.new(9, 100, record { op : fn(x, y) { if x > y { x } else { y } }, unit : 0 })\n    q.add(3, 5); io.print_int(q.stretch(2, 4))\n}\n", nil, "back")
 }

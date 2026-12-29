@@ -6,5 +6,59 @@
 //
 // decimal of num is another: a number of N rounded to the places one asks for.
 use double/host
+use double/exact
 
 pub fn decimal(x ∈ F64) (String) { host.numeral(x) }
+
+// ---- read -------------------------------------------------------------------
+//
+//   case double.read(s) { 'some(x) -> …; 'none -> … }        the double nearest the number s says: "2.5", "-0.1", "6.02e23"
+//   double.read_in(b, a, h)                                  the same of the bytes a to h - 1 of b
+//
+// It is the inverse of decimal, read(decimal(x)) is 'some(x), and of any other number it is the double nearest, the even one of two as near (IEEE 754). A digit stands before a point and after it, and one after an e. 'none is a
+// text of another shape, and a number past the greatest double.
+//
+// A number of at most 2^53 in its digits and 22 in its power of ten is one operation on two exact doubles, so rounded once (Clinger, "How to read floating point numbers accurately", 1990). The rest are the host's to read,
+// and on Windows, which has no reader, the language's own, on whole numbers (double/exact).
+pub fn read(s ∈ String) (Option(F64)) {
+    b = utf8_encode(s)
+    read_in(b, 0, len(b))
+}
+
+set Bytes = Array(0..255)
+
+pub fn read_in(b ∈ Bytes, a ∈ Nat, h ∈ Nat) (Option(F64)) where a <= h && h <= len(b) {
+    minus = a < h && b[a] == 45
+    from = if minus { a + 1 } else { a }
+    (i, n, k, shape) = digits(b, from, h)
+    (e, said) = exact.power(b, i, h)
+    if !shape || !said { 'none } else {
+        x = k + e
+        if n == 0 { 'some(0) } else {
+            if n < 2^53 && -22 <= x && x <= 22 { 'some(signed(minus, if x >= 0 { round(F64, n * ten(x)) } else { round(F64, n ÷ ten(0 - x)) })) } else {
+                if x > 400 { 'none } else {
+                    if x < -400 { 'some(0) } else { case host.nearest(b, from, h) { 'some(y) -> 'some(signed(minus, y)); 'none -> 'none } }
+                }
+            }
+        }
+    }
+}
+
+// 10^k, which is a double as it is, for 5^22 is below 2^53: the product of two that are whole numbers of a word
+fn ten(k ∈ 0..22) (F64) { if k <= 11 { round(F64, tens[k]) } else { round(F64, round(F64, tens[11]) * round(F64, tens[k - 11])) } }
+
+tens = array { 10 ^ i : i ∈ 0..11 }
+
+fn signed(minus ∈ Bool, x ∈ F64) (F64) { if minus { round(F64, 0 - x) } else { x } }
+
+// The number before an e: where it ends, its first 18 digits, the power of ten they are of, and whether it has a digit before its point, where it has one, and after it. Digits past the eighteenth count in the power, and
+// leave n past 2^53, so that the first way is not taken.
+fn digits(b ∈ Bytes, a ∈ Nat, h ∈ Nat) (Nat × 0..10^18 × Int × Bool) where a <= h && h <= len(b) {
+    loop i = a, n = 0, k = 0, point = 0 - 1 invariant a <= i && i <= h && 0 <= n && n < 10^18 && 0 - 1 <= point && point <= h && a - i <= k && k <= i - a {
+        i < h && b[i] == 46 && point < 0 && i > a -> again(i + 1, n, k, i)
+        i < h && 48 <= b[i] && b[i] <= 57 -> {
+            if n < 10^17 { again(i + 1, n * 10 + (b[i] - 48), if point < 0 { k } else { k - 1 }, point) } else { again(i + 1, n, if point < 0 { k + 1 } else { k }, point) }
+        }
+        else -> (i, n, k, i > a && (point < 0 || i > point + 1))
+    }
+}

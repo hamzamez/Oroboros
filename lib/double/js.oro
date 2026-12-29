@@ -4,4 +4,9 @@ provides js double/host {
 
     pub fn numeral(x ∈ F64) (String) { js.numeral(x) }
     pub fn read(x) (Option(F64)) { if js.finite(x) { 'some(js.f64(x)) } else { 'none } }
+    // the text from a to h is a number's, as double.read_in asks it, so all of its bytes are ASCII
+    pub fn nearest(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (Option(F64)) where a <= h && h <= len(b) {
+        t = alloc(b[a:h])
+        if utf8_valid(t) { case js.as_number(js.Number(utf8_decode(t))) { 'some(x) -> read(x); 'none -> 'none } } else { 'none }
+    }
 }

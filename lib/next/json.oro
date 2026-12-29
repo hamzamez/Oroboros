@@ -108,6 +108,7 @@ fn fits(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (Bool) {
     case S {
         Int              -> is(t, i, number_) && whole(b, t[i].from, t[i].to) && (case number(b, t[i]) { 'some(n) -> n ∈ S; 'none -> false })
         D(k, T)          -> is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) && (case num.scaled_in(b, t[i].from, t[i].to, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(_) -> true; 'none -> false })
+        F64              -> is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) && (case double.read_in(b, t[i].from, t[i].to) { 'some(_) -> true; 'none -> false })
         Bool             -> is(t, i, yes_) || is(t, i, no_)
         String           -> is(t, i, string_)
         Option(T)        -> i >= len(t) || is(t, i, null_) || fits(T, b, t, i)
@@ -124,6 +125,9 @@ fn value(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (S) {
         Int              -> if is(t, i, number_) { case number(b, t[i]) { 'some(n) -> if n ∈ S { n } else { abandon("json: a number outside its set") }; 'none -> abandon("json: no number") } } else { abandon("json: no number") }
         D(k, T)          -> if is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) {
             case num.scaled_in(b, t[i].from, t[i].to, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(n) -> round(S, n ÷ 10^k); 'none -> abandon("json: a number outside its set") }
+        } else { abandon("json: no number") }
+        F64              -> if is(t, i, number_) && t[i].from <= t[i].to && t[i].to <= len(b) {
+            case double.read_in(b, t[i].from, t[i].to) { 'some(x) -> x; 'none -> abandon("json: a number past the doubles") }
         } else { abandon("json: no number") }
         Bool             -> is(t, i, yes_)
         String           -> if i < len(t) { string_at(b, t[i].from, t[i].to) } else { "" }

@@ -2,7 +2,14 @@
 provides win32 double/host {
     use llvm
     use double/shortest
+    use double/exact
 
     pub fn numeral(x ∈ F64) (String) { shortest.numeral(llvm.f_bits(x)) }
     pub fn read(x) (Option(F64)) { if llvm.finite(x) { 'some(llvm.f64(x)) } else { 'none } }
+
+    // Windows has no reader of its own
+    pub fn nearest(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (Option(F64)) where a <= h && h <= len(b) {
+        w = exact.bits(b, a, h)
+        if w == 2^63 { 'none } else { read(llvm.from_bits(w)) }
+    }
 }

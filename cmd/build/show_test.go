@@ -75,6 +75,7 @@ func TestAnArmOfNumbersWithAPoint(t *testing.T) {
 use next/show
 use next/json
 set Item = record { price ∈ D(2, 0..1000), at ∈ D(3, -90..90) }
+fn doubles(s ∈ String) (String) { case json.read(Array(F64), s) { 'some(t) -> json.text(Array(F64), t); 'none -> "none" } }
 fn said(s ∈ String) (String) { case json.read(Item, s) { 'some(p) -> json.text(Item, p); 'none -> "none" } }
 export fn main() () {
     io.print_line(show.text(D(2, 0..1000), 12.5))
@@ -82,9 +83,11 @@ export fn main() () {
     io.print_line(show.text(Array(F64), array { round(F64, 0.1), round(F64, 2.5) }))
     texts = array { "{\"price\": 12.5, \"at\": -36.75}", "{\"price\": 12.555, \"at\": 1}", "{\"price\": 1000.01, \"at\": 1}", "{\"price\": 1000, \"at\": -90.000}", "{\"price\": \"3\", \"at\": 1}" }
     loop i = 0 { i >= len(texts) -> (); else -> { io.print_line(said(texts[i])); again(i + 1) } }
+    io.print_line(doubles("[0.1, -2.5E3,1e-7 , 12345678901234567890, 0]"))
+    io.print_line(doubles("[1, 1e999]"))
 }
 `
-	want := `12.50 7 ÷ 60 array { 0.1, 2.5 } {"at":-36.750,"price":12.50} none none {"at":-90.000,"price":1000.00} none`
+	want := `12.50 7 ÷ 60 array { 0.1, 2.5 } {"at":-36.750,"price":12.50} none none {"at":-90.000,"price":1000.00} none [0.1,-2500,1e-7,12345678901234567000,0] none`
 	answersOn(t, src, want, "go", "windows", "java")
 	if !planted.Due(t) {
 		return

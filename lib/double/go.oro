@@ -2,8 +2,15 @@
 provides go double/host {
     use go/math
     use go
+    use go/strconv
+    use result
     use double/shortest
 
     pub fn numeral(x ∈ F64) (String) { shortest.numeral(math.Float64bits(x)) }
     pub fn read(x) (Option(F64)) { if go.finite(x) { 'some(go.f64(x)) } else { 'none } }
+    // the text from a to h is a number's, as double.read_in asks it, so all of its bytes are ASCII
+    pub fn nearest(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (Option(F64)) where a <= h && h <= len(b) {
+        t = alloc(b[a:h])
+        if utf8_valid(t) { (x, r) = strconv.ParseFloat(utf8_decode(t), 64); case r { result.'ok(_) -> read(x); result.'err(_) -> 'none } } else { 'none } // of a number too great it answers an infinity and says so
+    }
 }

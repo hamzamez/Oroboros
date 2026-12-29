@@ -77,6 +77,15 @@ fn exact(t ∈ Array(Place), n ∈ Nat) (r ∈ Array(Place)) where n <= len(t) e
     t[0:n]
 }
 
+// how many of b's first 1024 bytes end a field, and how many a row
+fn counted(b ∈ Array(Byte), sep ∈ Separator) (f ∈ 0..1024, l ∈ 0..1024) {
+    loop i = 0, f = 0, l = 0 invariant 0 <= l && l <= f && f <= i {
+        i >= len(b) || i >= 1024 -> (f, l)
+        b[i] == 10 -> again(i + 1, f + 1, l + 1)
+        else -> again(i + 1, if b[i] == sep { f + 1 } else { f }, l)
+    }
+}
+
 // One loop over the fields, and in it one over the bytes of a field, of either kind: so where a byte stands in the grammar is where the program stands. A single loop over the bytes, its state a number as `turn`
 // has it, is proven as well and takes half as long again (onepass-2026-12-29).
 fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
@@ -89,9 +98,12 @@ fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
 {
     n = len(b)
     var out := array { 0 : _ ∈ 0..n - 1 }
-    // How many fields and rows there are is not known before b is read, and nobody counts them first: that would be b read a second time. A guess, and a table that is full is exchanged for one twice as long.
-    var ends := array { 0 : _ ∈ 0..n / 16 + 15 }
-    var rows := array { 0 : _ ∈ 0..n / 64 + 15 }
+    // How many fields and rows there are is not known before b is read, and nobody counts them first: that would be b read a second time. So its first 1024 bytes are counted and the rest
+    // taken to be like them, an eighth more; a table that is full is made twice as long.
+    (f, l) = counted(b, sep)
+    w = n / 1024 + 1
+    var ends := array { 0 : _ ∈ 0..w * f + w * f / 8 + 15 }
+    var rows := array { 0 : _ ∈ 0..w * l + w * l / 8 + 15 }
     loop i = 0, p = 0, k = 0, r = 0, more = false
         invariant 0 <= p && p <= i && i <= n && 0 <= r && r <= k && k <= i &&
             len(out) == n && k <= len(ends) && 16 <= len(ends) && len(ends) <= 2^42 && r <= len(rows) && 16 <= len(rows) && len(rows) <= 2^42 &&

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // λ IS DECIDED AS ν IS (ADR 0163). `s != ""` is λ(s), λ : Σ* → (𝔹, ∨,
@@ -42,6 +43,9 @@ func TestANonEmptyStringIsDecidedByItsHomomorphism(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), `!= ""`) {
 			t.Errorf("%s: want it refused naming its claim, got %v", what, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// THE PLANTED FAULTS, where the compiler that ships keeps each rule (ir/strpred.go, ir/prove.go): a concatenation read as
 	// an atom, not by its sides; a literal table's read as an atom, not one of its entries; and the target's string equality

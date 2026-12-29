@@ -142,9 +142,10 @@ func TestATableANameHoldsIsCopied(t *testing.T) {
 		plant *bool
 		src   string
 	}{{"moved", &eval.PlantAdoptHeldMoved, heldDirectSrc}, {"moved by another way", &eval.PlantAdoptHeldMoved, heldAwaySrc}, {"lent unowned", &eval.PlantBorrowUnowned, heldTableSrc}} {
-		*c.plant, eval.PlantValueStored = true, true // a store into a table that is a value goes into its copy too (ADR 0216), which would hide either
+		*c.plant, eval.PlantValueStored = true, true                    // a store into a table that is a value goes into its copy too (ADR 0216), which would hide either
+		eval.PlantWriteUnforeseen = c.plant == &eval.PlantBorrowUnowned // and one that is written later is copied before it is lent
 		got, err := runOnMayFail(t, c.src, "go")
-		*c.plant, eval.PlantValueStored = false, false
+		*c.plant, eval.PlantValueStored, eval.PlantWriteUnforeseen = false, false, false
 		if err == nil && (got == "75" || got == "25263405") {
 			t.Errorf("the held table %s: Go still printed %q", c.name, got)
 		}

@@ -94,7 +94,7 @@ export fn main() {
 `
 
 func TestAKernelIsAllThatIsTakenToNothing(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	d := &draws{seed}
 	var as [][][]*big.Int

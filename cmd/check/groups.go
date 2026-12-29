@@ -538,6 +538,12 @@ func (c *checker) compilerStep() result {
 		byList, heavy, dropped = lightTier(listed, times, c.editedTests(), func(p string) map[string]string { return testFiles(c.root, p) })
 		c.heavySkipped = fmt.Sprintf("%d heavy tests (%.0f s) left to the run from scratch", heavy, dropped)
 	}
+	if c.short {
+		var no error
+		if byList, no = c.leaveToNight(listed, times); no != nil {
+			return result{status: fail, detail: no.Error()}
+		}
+	}
 	// EACH TEST BY ITS OWN KEY (testcorpus.go): a test that reaches no corpus file is keyed without the corpus, and a pass recorded
 	// under its key is reused; a run from scratch reuses none
 	c.testKeys = map[string]string{}
@@ -883,6 +889,9 @@ func (c *checker) compilerStep() result {
 	}
 	if new := addedTests(observed, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))); new != "" {
 		detail += "; " + new
+	}
+	if c.leftToNight != "" {
+		detail += "; " + c.leftToNight
 	}
 	if c.heavySkipped != "" {
 		detail += "; " + c.heavySkipped

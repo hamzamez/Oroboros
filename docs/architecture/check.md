@@ -110,9 +110,10 @@ new, so nearly everything runs again, whatever the line did.
 |---|---|---|
 | `check` | what the change affects; tests of 2 s or more only if their own file changed | rarely needed |
 | `check -only emission,ir` | those steps | after changing the compiler |
-| `check -full` | everything, reusing nothing | once, before a merge |
-| `check -full -accept "why"` | the same, and keeps the new baseline | a merge that changes what is emitted |
-| `check -night` | the same, with every planted fault, all the random tests, and every run of each compile's claims (`ORO_FALSE=whole`), a tenth of them by day | a free night |
+| `check -short` | every step, reusing nothing; of the compiler's tests, those the change reaches | once, before a merge |
+| `check -short -accept "why"` | the same, and keeps the new baseline | a merge that changes what is emitted |
+| `check -full` | the same, with every test | when what a change reaches is in doubt |
+| `check -night` | `-full`, with every planted fault, all the random tests, and every run of each compile's claims (`ORO_FALSE=whole`), a tenth of them by day | a free night |
 | `check -timing` | compile times only | a quiet machine |
 
 A full run that **fails** can be continued: the same command runs only what did not pass, and what the mend affects. A full run that is **stopped**
@@ -144,6 +145,6 @@ and how far a test may fill its memory ([testmemory](../../gauntlet/results/test
 4. **Use less memory in each test process**, so that more can run at once.
 5. **Decide a merge by what the change affects**, and leave the random tests and the run from scratch to the night. First, both run side by side for a
    few batches, to see that the short one misses nothing the full one finds.
-   Built of it: a full check says at its end which of its tests the short one would have run, and which failure it would have missed (`cmd/check/short.go`).
-   So nothing is run twice to compare them. When each test is asked is written in `gauntlet/check/when.txt`: in each merge, only where the files it is about
+   Built: `check -short` (`cmd/check/short.go`), which decides a merge since 2026-12-29 (hamza: "Yes to the short check"). Three full checks had said at their end which
+   of their tests the short one would have run, and it missed none of their failures. When each test is asked is written in `gauntlet/check/when.txt`: in each merge, only where the files it is about
    or the code made from them change, or at night. Reckoned for the first batch it leaves out 11% of the tests' time ([short](../../gauntlet/results/short-2026-12-28.md)): most of the time is 2,400 small tests, asked in each merge.

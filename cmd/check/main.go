@@ -108,6 +108,9 @@ type checker struct {
 	// What the emission step found, for -accept to act on once every step has run.
 	emitted     []outcome
 	changes     []change
+	short       bool   // -short: the tests the change does not reach are left to the night (short.go)
+	leftToNight string // which it left, and the packages that have one
+	leftOf      map[string]bool
 	testsSeen   map[testKey]seenTest // and what the compiler step found of each test it ran, for sayShort
 	summary     string               // the sweep's counts, without any verdict
 	noBaseline  bool
@@ -249,6 +252,7 @@ func main() {
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
 	full := flag.Bool("full", false, "run every step from scratch, reusing no verdict; a plain run is one when the last run from scratch is a day old (cmd/check/keys.go)")
 	witnesses := flag.Bool("witnesses", false, "run the compiler step's tests that plant a fault, every fault planted, and no other step or test: whether a change has blinded a witness, before a run from scratch says so (cmd/check/witnesses.go); it records no verdict")
+	short := flag.Bool("short", false, "a merge's check: -full, but for the tests that gauntlet/check/when.txt leaves to the night and the change does not reach (cmd/check/short.go)")
 	night := flag.Bool("night", false, "-full, with every planted fault, every random search whole and the tests left to the night, where -full plants the faults the branch affects and draws a quarter (cmd/check/faults.go)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: check [-skip S,…] [-only S,…] [-accept REASON]\n"+
@@ -401,6 +405,13 @@ func main() {
 		}
 		*onlyList = "compiler"
 	}
+	if *short {
+		if *full || *night || *witnesses || *timing || *onlyList != "" || *skipList != "" {
+			fmt.Fprintln(os.Stderr, "check: -short is a merge's run, every step from scratch, with no -full, -night, -witnesses, -timing, -only or -skip")
+			os.Exit(2)
+		}
+		*full = true
+	}
 	only, err := stepSet(*onlyList)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "check:", err)
@@ -431,7 +442,7 @@ func main() {
 	if c.night = *night; c.night {
 		os.Setenv("ORO_FALSE", "whole") // every run of the claims of each compile (ir/runfalse.go), a tenth of them by day
 	}
-	c.witnesses = *witnesses
+	c.witnesses, c.short = *witnesses, *short
 	scratchWhy := fromScratch(prior, havePrior, *full || *night, time.Now())
 	c.everything = len(only) == 0 && len(skipped) == 0 && !*timing && !*witnesses
 	if c.everything && hashErr == nil && havePrior && resumes(prior, *full, *night, time.Now()) {
@@ -551,7 +562,7 @@ func main() {
 			c.results[s.name] = result{status: pass, reused: true, detail: "unchanged since its run of " + when + " — " + prior.Details[s.name]}
 		case reused != nil && s.name != "emission" && s.name != "emission-windows32":
 			c.results[s.name] = result{status: reused.Steps[s.name], detail: "reused — " + reused.Details[s.name]}
-		case (s.name == "emission" || s.name == "emission-windows32") && (*timing || *accept != "" || c.memory > 0 && c.memory < sweepBesideLeast):
+		case (s.name == "emission" || s.name == "emission-windows32") && (*timing || *accept != "" || c.short || c.memory > 0 && c.memory < sweepBesideLeast):
 			fmt.Printf("── %s, alone\n", s.name)
 			runStep(s)
 		case s.name == "emission" || s.name == "emission-windows32":
@@ -657,7 +668,11 @@ func main() {
 		lastFaults = v.Faults
 	}
 	fmt.Println("\n── " + faultsSaid(lastFaults, time.Now()))
-	c.sayShort()
+	if c.leftToNight != "" {
+		fmt.Println("── short: " + c.leftToNight)
+	} else {
+		c.sayShort()
+	}
 	fmt.Println("── summary")
 	code := 0
 	for _, name := range stepNames {

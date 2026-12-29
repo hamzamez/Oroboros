@@ -43,8 +43,8 @@ fn od(n ∈ Nat) (Int) { if n == 0 { 0 } else { ev(n - 1) } }
 export fn f() (Int) { assert ev(2) == 1; 1 }
 
 ## static-argument-inference go
-A set argument found from the others (ADR 0063, 0066).
-refused: "names S, which is no set"
+A set argument found from the others where the definition answers a function: `fn id(S, x ∈ S) (S)` finds it (ADR 0063, 0066, 0311).
+refused: "is a function, but Int is required here"
 fn id(S) { fn(x ∈ S) (S) { x } }
 export fn f(n ∈ 0..9) (Int) { id(n) }
 

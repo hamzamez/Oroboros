@@ -239,8 +239,8 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	for p, held := range c.packageRuns {
 		if delete(v.Packages, p); held {
 			v.Packages[p] = c.keys.pkg(p) + c.keys.also(c.strangers[p])
-			if c.lightTier {
-				v.Packages[p] += lightMark // its light tests passed, not its heavy ones
+			if c.lightTier || c.leftOf[p] {
+				v.Packages[p] += lightMark // its light tests passed, not its heavy ones, or those of the change and not the night's
 			}
 		}
 	}

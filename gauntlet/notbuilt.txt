@@ -260,20 +260,6 @@ refused: "does not establish its `ensure`, 0 <= r"
 fn sq(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }
 export fn f(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (F64) { sq(x) }
 
-## theorem-of-a-lent-records-part go
-A theorem asserted of a part of a record in a `var` is not found, and the message is about something else.
-refused: "is a theorem with its proof, and no value"
-use io
-use os
-fn kept(a ∈ Array(Int), n ∈ Nat) () where n < len(a) && (∀ k ∈ 0..len(a) - 1 : a[k] >= 1) ensure a[n] >= 1 { if n > 0 { assert kept(a, n - 1) } }
-export fn main() () {
-    b = len(os.Args()) % 3
-    var p := record { t : array { 1 : _ ∈ 0..15 }, n : 0 }
-    p.t[b] := 2
-    assert kept(p.t, b)
-    io.print_int(p.t[b])
-}
-
 ## index-bounded-by-a-claim go
 A number that only a claim keeps in the word is held above it, since the intervals choose how it is held.
 refused: "an index is held in arbitrary precision"

@@ -1,0 +1,10 @@
+use win/print
+use windows/handleapi
+use windows/processenv
+
+export fn main() {
+    case processenv.GetStdHandle(4294967285) {
+        'some(out) -> print.print_int(handleapi.CloseHandle(out))
+        'none -> print.print_int(0)
+    }
+}

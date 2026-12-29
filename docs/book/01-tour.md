@@ -808,9 +808,10 @@ The rules, in short:
 - **A first-order definition called more than once is kept**, where what its calls pass are
   integers or tables of them inside the word, and its value is not a truth value its caller then
   tests: one function, made under the hull of what its calls pass, `io.print_int`'s 10..4950.
-- **Only where the target prints functions.** That is the Windows target today. On Go,
-  JavaScript and Java every definition is still written out at each call, and the exports are
-  the only functions in the output.
+- **Where it happens depends on the target and on the program's size.** On the Windows target it
+  is as above. On Go and in the browser a small program still has every definition written out at
+  each call, and the exports are the only functions in the output. In a larger one a definition's
+  body may be compiled once and called there too; a few dozen lines can be enough.
 - **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
   the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
   back to copying.

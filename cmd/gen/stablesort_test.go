@@ -217,3 +217,21 @@ func TestAnEntryInAClaimIsRead(t *testing.T) {
 	})
 	logicPlanted(t, &eval.PlantEntryInClaimUnrun, "the entry a term", each("1", same), "does not follow")
 }
+
+// A NAME IN A PRODUCT IS WHAT IT NAMES (multiplied): p·r of an r that is -s and an a that is -p was no product of theirs.
+func TestANameInAProductIsWhatItNames(t *testing.T) {
+	planted.Beside(t)
+	src := func(where, says, gives string) string {
+		return "fn g(p ∈ Int, a ∈ Int, s ∈ Int) (r ∈ Int) where " + where + " ensure " + says + " { " + gives + " }\nexport fn f(p ∈ 0..9) (Int) { g(p, -p, 3) }"
+	}
+	const no = "does not establish its `ensure`"
+	logicAsk(t, []logicCase{
+		{"a is -p", src("a == -p", "p * r == a * s", "-s"), ""},
+		{"a and p are opposite", src("a + p == 0", "p * r == a * s", "-s"), ""},
+		{"by a sum", src("a == -p", "p * r + a == a * s", "1 - s"), ""},
+		{"the other sign", src("a == -p", "p * r == a * s", "s"), no},
+		{"one more", src("a == -p", "p * r == a * s", "1 - s"), no},
+		{"where it is so on one way alone", src("a == -p || s == 1", "p * r == a * s", "-s"), no},
+	})
+	logicPlanted(t, &ir.PlantNameInAProduct, "with no equation multiplied", src("a == -p", "p * r == a * s", "-s"), no)
+}

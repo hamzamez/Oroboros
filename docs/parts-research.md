@@ -62,7 +62,7 @@ pub fn show(S, x ∈ S) (String) {
 
 - `case S` is the `case` there is, of a set. An arm is a way of making, or a set (`0..255 -> …`, read as `S ⊆ 0..255`), and the first that fits is taken.
 - `record { l ∈ T }` stands for any record: `l` is each field's name in turn, a text, and `x.l` that field.
-- **`show` calls itself, and may, at a part's set only.** No recursion ([ADR 0014](decisions/0014-no-recursion-in-the-core.md)) stays: this is unfolded while compiling, one body for each set, and nothing calls itself in the program. A call at a set that
+- **`show` calls itself, and may, at a part's set only.** No recursion ([ADR 0014](decisions/0014-recursion-is-not-in-the-language.md)) stays: this is unfolded while compiling, one body for each set, and nothing calls itself in the program. A call at a set that
   is no part of S is refused.
 
 The other direction is written the same way, which is what decides for it:

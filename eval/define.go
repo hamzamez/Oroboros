@@ -347,13 +347,14 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.elementsOf(sig, as)
 	e.given(name, as)
 	as = e.header(c, as)
+	// A PARAMETER NOTHING HAS NAMED IS SAID BY ITS NAME where something of the body is refused: a lemma's step (the book's finding 326), and what a definition does with a double, `round(F32, w * h)`, said "`…` * `…`". PlantLemmaUnnamed.
+	for i, q := range sig.Params {
+		if d, ok := e.read(as[i]).(dyn); ok && !PlantLemmaUnnamed {
+			e.nameBound(d.v, q.Name)
+		}
+	}
 	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
 		e.proving, e.provingAt, e.given_ = name, as, false
-		for i, q := range sig.Params { // a parameter nothing has named is said by its name where a step is refused (the book's finding 326). PlantLemmaUnnamed.
-			if d, ok := e.read(as[i]).(dyn); ok && !PlantLemmaUnnamed {
-				e.nameBound(d.v, q.Name)
-			}
-		}
 		e.unknowns = &params
 	}
 	e.owesBody = owing
@@ -423,7 +424,7 @@ func (p *Program) unsaid(ty string) (string, bool) {
 	return "", false
 }
 
-// PlantLemmaUnnamed says a lemma's parameter as `…` (TestALemmaIsAnInduction).
+// PlantLemmaUnnamed says a definition's parameter that its body names nowhere as `…` (TestALemmaIsAnInduction).
 var PlantLemmaUnnamed bool
 
 // unknowns is a refusal a definition's body met at unknowns.

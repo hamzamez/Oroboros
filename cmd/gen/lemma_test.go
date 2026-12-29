@@ -85,6 +85,7 @@ func TestALemmaIsAnInduction(t *testing.T) {
 		{"itself at a larger", b(le, "if n > 0 { assert b(t, n + 1) }") + g, "b uses itself where n does not fall: n + 1 < n is false"},
 		{"itself at a larger, its parameter named nowhere else", "fn odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }\nfn b(n ∈ Nat) () ensure odds(n) == n * n { assert b(n + 1) }\n" + g, "b uses itself where n does not fall: n + 1 < n is false"}, // PlantLemmaUnnamed
 		{"itself below its set", b(le, "assert b(t, n - 1)") + g, "b's parameter n is in"},
+		{"a definition of doubles nothing calls, its parameters named nowhere else", "use num\nfn half(w ∈ F64, h ∈ F64) (num.F32) { round(num.F32, w * h) }\n" + g, "round(float(2, 24, -126, 127), w * h)"}, // PlantLemmaUnnamed
 		{"a premise owed", b(le, step) + "export fn h(t ∈ Array(0..100), n ∈ 0..9) (Int) { assert b(t, n); n }", "b requires n <= len(t), which does not follow"},
 		{"a set owed", b(le, step) + "export fn h(t ∈ Array(0..200)) (Int) { assert b(t, 0); 1 }", "b's parameter t is in Array(0..100)"},
 		{"a false one unused", isFalse + g, "f's parameter n is in"},

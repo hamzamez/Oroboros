@@ -64,6 +64,7 @@ func selectWords(tg *emit.Target, f *Func, keep bool) (bool, error) {
 	if !w.any {
 		return false, nil
 	}
+	w.classes()
 	w.rewrite()
 	if w.err != nil {
 		return false, w.err
@@ -97,14 +98,15 @@ func refusedWords(tg *emit.Target, name string, leg *Legality, checked bool, err
 }
 
 type words struct {
-	tg    *emit.Target
-	f     *Func
-	fs    []fact
-	at    map[V]int // each value's row, rowS or rowU (rho-research §6)
-	s, S  ep        // the signed word's ends
-	any   bool
-	err   error
-	stmts []Stmt // the region being rebuilt
+	classU map[V]bool // the tables whose class is of the unsigned word (classes)
+	tg     *emit.Target
+	f      *Func
+	fs     []fact
+	at     map[V]int // each value's row, rowS or rowU (rho-research §6)
+	s, S   ep        // the signed word's ends
+	any    bool
+	err    error
+	stmts  []Stmt // the region being rebuilt
 	// loopParams is the stack of enclosing loops' parameters, which a
 	// continue's arguments are received in; region rebuilds one region.
 	loopParams [][]V
@@ -848,9 +850,52 @@ func (w *words) elemU(s *Stmt) bool {
 	if len(s.Res) != 1 || int(s.Res[0]) >= len(w.fs) {
 		return false
 	}
-	x := w.fs[s.Res[0]]
-	return !holdsTables(w.tg, w.f, s.Res[0]) && x.hasEl && x.el.within(ep{}, u64Max) && !x.el.within(w.s, w.S)
+	return w.holdsU(s.Res[0]) || w.classU[s.Res[0]]
 }
+
+// holdsU says what is known of t's own entries is in U and not in S.
+func (w *words) holdsU(t V) bool {
+	x := w.fs[t]
+	return !holdsTables(w.tg, w.f, t) && x.hasEl && x.el.within(ep{}, u64Max) && !x.el.within(w.s, w.S)
+}
+
+// classes finds the tables that are one with another whose entries are held in the unsigned word, by a choice, a loop or a table that holds them both. The types are given to a class at the end (final.go), and what was put in a table was
+// left an int where that one alone needs no more: `t = if c { array { 7 } } else { array { b + k : … } }` was Go that Go refuses (wordclass-2026-12-29). The types are asked here of a copy, before anything is rewritten.
+func (w *words) classes() {
+	if PlantElemWordOfOneTable {
+		return
+	}
+	tables, us := 0, 0
+	for v, ty := range w.f.Types {
+		if isTableType(ty) && v < len(w.fs) && w.fs[v].hasEl {
+			tables++
+			if w.holdsU(V(v)) {
+				us++
+			}
+		}
+	}
+	if us == 0 || us == tables {
+		return
+	}
+	c := w.f.Clone()
+	c.facts = w.fs
+	if finalTypes(w.tg, c) != nil {
+		return // it is refused at the end, in the same words
+	}
+	w.classU = map[V]bool{}
+	for v, ty := range c.Types {
+		if isTableType(ty) && w.isU(ElemOf(w.tg, unbuffer(ty))) {
+			w.classU[V(v)] = true
+		}
+	}
+}
+
+func isTableType(ty string) bool {
+	return strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ")
+}
+
+// PlantElemWordOfOneTable asks a table alone, as before (TestTablesThatAreOneAreOfOneWord).
+var PlantElemWordOfOneTable bool
 
 func (w *words) recvOf(res []V) []int {
 	out := make([]int, len(res))

@@ -713,7 +713,7 @@ func IntegersInRange(v0 int) int {
 }
 …
 func IntegersTeenOrDigit(v0 int) bool {
-    if ((0 <= v0) && (v0 <= 9)) {
+    if (v0 <= 9) {
         return true
     }
     return ((13 <= v0) && (v0 <= 19))
@@ -722,7 +722,8 @@ func IntegersTeenOrDigit(v0 int) bool {
 
 `in_range` is `both_sides` again, and compiles to the same comparisons: `x ∈ lo..hi` is
 `lo <= x && x <= hi`, a union is `||` of its parts, an intersection `&&`, a difference `&&` with a
-`!`, and `∉` is the `!` of `∈`. `outside` is the same function written from the other side. The
+`!`, and `∉` is the `!` of `∈`. (`teen_or_digit` has one comparison fewer than it says: its `n` is
+never below 0, so `0 <= n` is already known.) `outside` is the same function written from the other side. The
 expression on the left is computed once, however many comparisons read it. The same test works
 in a claim, `where x ∈ 0..9`, where the compiler reads it as the two comparisons it is.
 

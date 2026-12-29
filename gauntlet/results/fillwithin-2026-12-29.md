@@ -54,6 +54,8 @@ A loop from the end, `loop k = 4 { k < 0 -> …`, whose start is a number and no
 |---|---|
 | compiler | 131 lines more in `ir/` |
 | accepted now | a table whose row has two parts or more, one of them of a set without 0; a buffer filled by hand and then claimed of such a set |
-| emitted text, compile time | SWEEP |
+| emitted text | of 485 programs, 2 on Go and 13 on Windows, a test fewer or a table not zeroed; no program accepted or refused otherwise |
+| compile time | the 485 beside other work: Go 779 s to 697 s, Windows 1,460 s to 1,470 s. The one that looked slower, `base32law`, took 16.0 and 14.8 s before and 15.6 and 13.8 s now, by turns from empty stores |
+| run time | not measured |
 | made less general | the storage rule: a buffer named anywhere inside an arm or an inner loop keeps its zeros |
 | witnesses | `TestAnEntryMadeByAnIfReadsZeros`, `TestTheWrittenPrefixTheorem`, `TestATableWrittenWholeHoldsWhatWasStored`, with `PlantFillWithinUnseen`, `PlantFillGtShort` and `PlantZerosStayWritten` |

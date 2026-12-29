@@ -469,6 +469,22 @@ func (v *verifier) oneWord(x V) bool {
 	return v.natural(x) || ok && lo != nil && hi != nil && lo.IsInt64() && hi.IsInt64()
 }
 
+// entryWord is W5 for what is put in a table, once each representation is chosen: held in the unsigned word where the table's entries are, and in the signed one where they are. Asked where the host tells the two words
+// apart, as Go does, which refuses the one for the other; where both are `i64` or `long` either is right (wordclass-2026-12-29). PlantEntryWordUnchecked.
+func (v *verifier) entryWord(x, t V, where string) {
+	if v.p.Stage != StageP || v.tg.HostType("u64") == v.tg.HostType("int") || PlantEntryWordUnchecked {
+		return
+	}
+	el := core.ArrayElem(unbuffer(v.f.Types[t]))
+	u := func(ty string) bool { return ty == "u64" || v.tg.ValueType(ty) == core.U64Type }
+	if el != "" && valueKind(el) == "integer" && valueKind(v.f.Types[x]) == "integer" && u(el) != u(v.f.Types[x]) {
+		v.add("W5: %%%d is %s and is put by %s in a table held as %s", x, v.f.Types[x], where, el)
+	}
+}
+
+// PlantEntryWordUnchecked asks nothing of it, as before.
+var PlantEntryWordUnchecked bool
+
 // PlantWordsOpOnAnInteger lets one through, as before (TestABodyGivenANumberPastTheWord).
 var PlantWordsOpOnAnInteger bool
 
@@ -1224,6 +1240,9 @@ func (v *verifier) stmt(s *Stmt) {
 		// PlantSetValueUnchecked checks only the index, as before.
 		// By KIND, not representation: an integer held in the word, the unsigned word, a range or above the word is one kind,
 		// which the words pass converts between (ADR 0083); a truth value, a text or a number is another.
+		if s.Op == OSet && len(s.Args) >= 3 {
+			v.entryWord(s.Args[2], s.Args[0], where)
+		}
 		if s.Op == OSet && len(s.Args) >= 3 && !PlantSetValueUnchecked {
 			if el := core.ArrayElem(strings.Replace(v.ty(s.Args[0]), "buffer ", "array ", 1)); el != "" {
 				if a, b := valueKind(el), valueKind(v.ty(s.Args[2])); a != "" && b != "" && a != b {
@@ -1252,6 +1271,8 @@ func (v *verifier) stmt(s *Stmt) {
 			for _, y := range ys {
 				if len(y) != 1 {
 					v.add("W4: a tabulate's rule yields %d values, not 1", len(y))
+				} else {
+					v.entryWord(y[0], s.Res[0], where)
 				}
 			}
 		} else {

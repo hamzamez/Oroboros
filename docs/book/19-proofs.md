@@ -1511,12 +1511,13 @@ export fn ones(n ∈ 0..20) (Int) {
 ```
 oro: ones, line 6: an `assert` does not follow at its point: k <= n
   known: 0 <= n, n <= 20
-  false at: n = 0
+  false at: n = 0, for all that is known of `go/math/bits`.OnesCount64
   run at n = 0: not decided there either
 ```
 
 The claim is true: a number has no more 1 digits than its own size. But `bits.OnesCount64` is Go's, and all the
-compiler knows of its answer is the set its declaration gives, 0 to 64. So 0 looks like a place where `k <= n` could
+compiler knows of its answer is the set its declaration gives, 0 to 64: that is what *for all that is known of* it
+says. So 0 looks like a place where `k <= n` could
 fail, and when the compiler goes to run the function at 0, it stops at the call it cannot make. It does not say
 *false there*, which it has not shown, nor *it holds there*, which it has not seen.
 

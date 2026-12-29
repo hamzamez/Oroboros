@@ -257,7 +257,8 @@ func (x *Expr) show(arg func(int) string) string {
 	case EArg:
 		return arg(x.I)
 	case EVar:
-		return x.X
+		n, _ := core.Shorter(x.X) // a parameter's own (eval/lemma.go)
+		return n
 	case EAdd:
 		return bin(" + ")
 	case ESub:

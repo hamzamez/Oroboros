@@ -549,9 +549,11 @@ func (p *Program) lawOf(name string, h emit.Prim, body Exp) *ir.Law {
 	}
 	e := p.ev(&core.Sig{Result: "any", Unstated: true})
 	e.cur = &region{Region: &ir.Region{T: ir.TYield}}
-	l := &ir.Law{Params: append([]string(nil), h.Names...)}
+	l := &ir.Law{}
 	var as []Val
 	for _, q := range h.Names {
+		q = ownVariable(q)
+		l.Params = append(l.Params, q)
 		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
 	}
 	of := func(key string, t *core.Term, ns []string, vs []Val) *ir.Prop {

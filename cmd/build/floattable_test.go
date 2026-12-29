@@ -36,6 +36,11 @@ func TestATableOfFloatsIsFourBytesAnElement(t *testing.T) {
 	if got := says("windows", both); got != "0.10000000149011612\n0.1" {
 		t.Errorf("a double put beside floats: %s", got)
 	}
+	// A CALLER'S TABLE IS HELD AS ITS CALLER HOLDS IT, so a double put there is refused: there is no other table to put it in
+	const lent = "use num\nexport fn first(b ∈ Array(num.F32) inout) (F64) where len(b) > 0 { x = b[0]; b[0] := round(F64, 0.1); x }\nexport fn main() { () }\n"
+	if got := ownedRun(t, "windows", lent, ""); !strings.HasPrefix(got, "refused") || !strings.Contains(got, "one table is held in one way") {
+		t.Errorf("a double put in a caller's table of floats: %s", got)
+	}
 	if !planted.Due(t) {
 		return
 	}

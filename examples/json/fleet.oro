@@ -1,0 +1,49 @@
+// fleet: WHICH SHIPS OF A FLEET NEED A PORT, READ FROM JSON AND WRITTEN BACK.
+//
+//   fleet FILE      the ships of FILE, a JSON array, that carry more than they may or are short of fuel, as JSON on standard output;
+//                   what each lacks is said on standard error
+//
+// THE SET IS THE FORMAT. Ship says what a ship is, and that is all this program says of JSON: what is read is of it, its ranges with it, and what is written is read. A member the set does not name is passed over, and a file
+// that is not of the set is said to be none.
+use io
+use os
+use result
+use next/console
+use next/files
+use next/json
+use next/show
+
+set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
+set Ship = record { name ∈ String, tons ∈ 1..400000, load ∈ 0..500000, fuel ∈ 0..100, at ∈ Place, bound ∈ Option(String) }
+
+// what a ship lacks, "" where it lacks nothing
+fn lacks(s ∈ Ship) (String) {
+    case {
+        s.load > s.tons -> "carries " ++ show.text(s.load - s.tons) ++ " tons too many"
+        s.fuel < 20 -> "has fuel for " ++ show.text(s.fuel) ++ " in 100 of its way, at " ++ show.text(s.at) ++ ", bound " ++ show.text(s.bound)
+        else -> ""
+    }
+}
+
+export fn main() () {
+    av = os.Args()
+    if len(av) != 2 { console.complain("usage: fleet FILE") } else {
+        case files.read(av[1]) {
+            result.'err(why) -> { console.complain(files.said(why)) }
+            result.'ok(b) -> case if utf8_valid(b) { json.read(Array(Ship), utf8_decode(b)) } else { 'none } {
+                'none -> console.complain("this is no table of ships")
+                'some(ships) -> loop i = 0 {
+                    i >= len(ships) -> ()
+                    else -> {
+                        why = lacks(ships[i])
+                        if why != "" {
+                            console.complain(ships[i].name ++ " " ++ why)
+                            io.print_line(json.text(Ship, ships[i]))
+                        }
+                        again(i + 1)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -2,50 +2,59 @@
 
 export function genMain() {
 	const v1 = new Uint32Array(5);
-	let v13 = 0;
-	let v14 = 1;
-	let v15 = 0;
-	let v16 = 0;
-	let v17 = 0;
-	let v18 = 0;
-	let v19 = v1;
-	let v20 = 0;
-	let v21 = 0;
-	for (;;) {
-		if ((v13 >= 100000)) {
+	let v4 = 0;
+	let v5 = v1;
+	for (;; v4 = (v4 + 1)) {
+		if ((v4 >= 5)) {
 			break;
 		}
-		if (((v15 <= v13) && (v21 > 0))) {
-			const v89 = (v13 - v19[v20]);
-			const v93 = ((((v14 * 48271) % 2147483647) + 0));
-			v14 = v93;
-			v15 = ((v13 + 20) + (((v93 % 60) + 0)));
-			v16 = (v16 + 1);
-			v18 = ((v89 > v18) ? v89 : v18);
-			v20 = (((v20 + 1) < v19.length) ? (v20 + 1) : 0);
-			v21 = (v21 - 1);
-			continue;
-		}
-		const v110 = ((((v14 * 48271) % 2147483647) + 0));
-		if ((!((((v110 % 50) + 0)) === 0))) {
-			v13 = (v13 + 1);
-			v14 = v110;
-			continue;
-		}
-		if ((v21 < 5)) {
-			const v127 = v19.length;
-			v19[(((v20 + v21) < v127) ? (v20 + v21) : ((v20 + v21) - v127))] = v13;
-			v13 = (v13 + 1);
-			v14 = v110;
-			v21 = (v21 + 1);
-			continue;
-		}
-		v13 = (v13 + 1);
-		v14 = v110;
-		v17 = (v17 + 1);
+		v5[v4] = 0;
 		continue;
 	}
-	console.log(((((((String(v16)) + " served, ") + (String(v17))) + " turned away, the longest wait ") + (String(v18))) + " s"));
+	let v25 = 0;
+	let v26 = 1;
+	let v27 = 0;
+	let v28 = 0;
+	let v29 = 0;
+	let v30 = 0;
+	let v31 = 0;
+	let v32 = v5;
+	let v33 = 0;
+	for (;;) {
+		if ((v25 >= 100000)) {
+			break;
+		}
+		if (((v27 <= v25) && (v33 > 0))) {
+			const v101 = (v25 - v32[v31]);
+			const v105 = ((((v26 * 48271) % 2147483647) + 0));
+			v26 = v105;
+			v27 = ((v25 + 20) + (((v105 % 60) + 0)));
+			v28 = (v28 + 1);
+			v30 = ((v101 > v30) ? v101 : v30);
+			v31 = (((v31 + 1) < v32.length) ? (v31 + 1) : 0);
+			v33 = (v33 - 1);
+			continue;
+		}
+		const v122 = ((((v26 * 48271) % 2147483647) + 0));
+		if ((!((((v122 % 50) + 0)) === 0))) {
+			v25 = (v25 + 1);
+			v26 = v122;
+			continue;
+		}
+		if ((v33 < 5)) {
+			const v139 = v32.length;
+			v32[(((v31 + v33) < v139) ? (v31 + v33) : ((v31 + v33) - v139))] = v25;
+			v25 = (v25 + 1);
+			v26 = v122;
+			v33 = (v33 + 1);
+			continue;
+		}
+		v25 = (v25 + 1);
+		v26 = v122;
+		v29 = (v29 + 1);
+		continue;
+	}
+	console.log(((((((String(v28)) + " served, ") + (String(v29))) + " turned away, the longest wait ") + (String(v30))) + " s"));
 	return;
 }
 

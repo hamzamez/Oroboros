@@ -95,22 +95,22 @@ export function genBase64Letter(v0, v1, v2) {
 
 export function genBase64Letters(v0, v1) {
 	const v15 = v0.length;
-	const v27 = (((v15 >= 4) && (v0[(v15 - 1)] === 61)) ? ((v0[(v15 - 2)] === 61) ? 2 : 1) : 0);
+	const v23 = ((v0[(v15 - 1)] === 61) ? ((v0[(v15 - 2)] === 61) ? 2 : 1) : 0);
 	if (((v15 & 3) === 0)) {
-		let v47 = 0;
-		let v46;
-		for (;; v47 = (v47 + 1)) {
-			if ((v47 >= (v15 - v27))) {
-				v46 = v47;
+		let v42 = 0;
+		let v41;
+		for (;; v42 = (v42 + 1)) {
+			if ((v42 >= (v15 - v23))) {
+				v41 = v42;
 				break;
 			}
-			if ((v1[v0[v47]] === 64)) {
-				v46 = -1;
+			if ((v1[v0[v42]] === 64)) {
+				v41 = -1;
 				break;
 			}
 			continue;
 		}
-		return v46;
+		return v41;
 	}
 	return -1;
 }

@@ -153,7 +153,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs all seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 since [f64text](gauntlet/results/f64text-2026-12-23.md). The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **30,591 of 30,593** integer operations proven inside their target's word, the two left a host map's count; **10,180 of 10,418** loops proven to end, a representation's own loops counted at each place they serve. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **32,448 of 32,450** integer operations proven inside their target's word, the two left a host map's count; **10,696 of 10,952** loops proven to end, a representation's own loops counted at each place they serve. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 45.1%. Declared by hand and checked against the host: 9,307 of the 9,439 names of 171 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 8,134 drafted from the SDK's headers.

@@ -219,7 +219,9 @@ func (c *checker) ir() result {
 // Windows' programs of 300 statements or more hold each body once, where period.oro owes 58 more, expenses 24, signer 16 and seventy others a few each: a body's own text says less of what its callers' was read
 // off, the length it is given and a number's digits (closedwin-2026-12-27).
 // 9331: examples/win/dated.oro brings 16 on windows and amounts.oro 6, `os/host.argv`'s lengths, a day's number by the host's fields and a text grown in place, as those before; one more is not found (winfifteen-2026-12-27).
-const mostOwed = 9331
+// 9997: a table that a loop fills whole holds only what was stored in it, and its text does not say so: 18 on each of Windows' programs that write a number's digits, 52 of base32law on each target, 72 of
+// anagram on java, 20 of words; examples/num/unitless.oro brings 177, graph/ladder.oro 32 and json/fleet.oro 18 (wholefill-2026-12-29).
+const mostOwed = 9997
 
 func countEmittedN(outs []outcome) int {
 	n := 0

@@ -3,9 +3,11 @@
 package gauntlet
 
 import "fmt"
+import "strconv"
 import "unicode/utf8"
 
 var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
+var oroGentblf2aefd083d7c2084___byte = []byte{202, 254}
 
 func GenMain() {
 	var v1 int = 0
@@ -71,83 +73,109 @@ func GenMain() {
 			v75[((2 * v74) + 1)] = byte(v108)
 			continue
 		}
-		v128 := (len(v75) >> 1)
-		v129 := make([]byte, v128)
+		v129 := make([]byte, (len(v75) >> 1))
 		var v132 int = 0
 		v133 := v129
 		for ; ; v132 = (v132 + 1) {
-			if (v132 >= v128) {
+			if ((2 * v132) >= len(v75)) {
 				break
 			}
-			v146 := int(v75[(2 * v132)])
-			var v156 int
-			if ((48 <= v146) && (v146 <= 57)) {
-				v156 = (v146 - 48)
+			v156 := int(v75[(2 * v132)])
+			var v166 int
+			if ((48 <= v156) && (v156 <= 57)) {
+				v166 = (v156 - 48)
 			} else {
-				var v170 int
-				if ((97 <= v146) && (v146 <= 122)) {
-					v170 = (v146 - 87)
+				var v180 int
+				if ((97 <= v156) && (v156 <= 122)) {
+					v180 = (v156 - 87)
 				} else {
-					var v184 int
-					if ((65 <= v146) && (v146 <= 90)) {
-						v184 = (v146 - 55)
+					var v194 int
+					if ((65 <= v156) && (v156 <= 90)) {
+						v194 = (v156 - 55)
 					} else {
-						v184 = 36
+						v194 = 36
 					}
-					v170 = v184
+					v180 = v194
 				}
-				v156 = v170
+				v166 = v180
 			}
-			var v192 int
-			if (v156 < 16) {
-				v192 = v156
+			var v202 int
+			if (v166 < 16) {
+				v202 = v166
 			} else {
-				v192 = 16
+				v202 = 16
 			}
-			v202 := int(v75[((2 * v132) + 1)])
-			var v212 int
-			if ((48 <= v202) && (v202 <= 57)) {
-				v212 = (v202 - 48)
+			v207 := (v202 & 15)
+			if (v207 >= 16) {
+				break
+			}
+			if (((2 * v132) + 1) >= len(v75)) {
+				break
+			}
+			v229 := int(v75[((2 * v132) + 1)])
+			var v239 int
+			if ((48 <= v229) && (v229 <= 57)) {
+				v239 = (v229 - 48)
 			} else {
-				var v226 int
-				if ((97 <= v202) && (v202 <= 122)) {
-					v226 = (v202 - 87)
+				var v253 int
+				if ((97 <= v229) && (v229 <= 122)) {
+					v253 = (v229 - 87)
 				} else {
-					var v240 int
-					if ((65 <= v202) && (v202 <= 90)) {
-						v240 = (v202 - 55)
+					var v267 int
+					if ((65 <= v229) && (v229 <= 90)) {
+						v267 = (v229 - 55)
 					} else {
-						v240 = 36
+						v267 = 36
 					}
-					v226 = v240
+					v253 = v267
 				}
-				v212 = v226
+				v239 = v253
 			}
-			var v248 int
-			if (v212 < 16) {
-				v248 = v212
+			var v275 int
+			if (v239 < 16) {
+				v275 = v239
 			} else {
-				v248 = 16
+				v275 = 16
 			}
-			v133[v132] = byte(((16 * (v192 & 15)) + (v248 & 15)))
+			v280 := (v275 & 15)
+			if (v280 >= 16) {
+				break
+			}
+			v133[v132] = byte(((16 * v207) + v280))
 			continue
 		}
-		var v262 string
+		var v295 string
 		if (utf8.Valid(v17)) {
-			v262 = (string(v17))
+			v295 = (string(v17))
 		} else {
-			v262 = "?"
+			v295 = "?"
 		}
-		var v270 string
+		var v303 string
 		if (utf8.Valid(v133)) {
-			v270 = (string(v133))
+			v303 = (string(v133))
 		} else {
-			v270 = "?"
+			v303 = "?"
 		}
-		fmt.Println((((("\"" + v262) + "\" \"") + v270) + "\""))
+		fmt.Println((((("\"" + v295) + "\" \"") + v303) + "\""))
 		continue
 	}
-	fmt.Println("no encoding")
+	v318 := oroGentblf2aefd083d7c2084___byte
+	v320 := (5 == 5)
+	v321 := (v320 && ((5 & 1) == 0))
+	var v329 []byte
+	var v330 int
+	if v321 {
+		v329, v330 = v318, 0
+	} else {
+		v329, v330 = nil, 5
+	}
+	var v336 string
+	if v321 {
+		v336 = (strconv.Itoa(len(v329)))
+	} else {
+		v336 = (("no encoding after " + (strconv.Itoa(v330))) + " letters")
+	}
+	fmt.Println(v336)
 	return 
 }
 

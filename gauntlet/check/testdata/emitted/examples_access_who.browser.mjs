@@ -175,7 +175,7 @@ export function genNextCalendarRead(v0) {
 }
 
 export function genNextCalendarReal(v0, v1, v2) {
-	if (((v0 < 1) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))))) {
+	if (((v0 < 1) || ((v1 < 1) || ((v1 > 12) || (v2 < 1))))) {
 		return false;
 	}
 	return (v2 <= (genNextCalendarLength(v0, v1)));
@@ -276,74 +276,83 @@ export function genNextRelationCompose(v0, v1) {
 			continue;
 		}
 		const v136 = new Array(v121).fill(0);
-		let v140 = 1;
-		let v141 = v126;
-		let v142 = v136;
+		let v139 = 0;
+		let v140 = v136;
+		for (;; v139 = (v139 + 1)) {
+			if ((v139 >= v121)) {
+				break;
+			}
+			v140[v139] = v80[v139];
+			continue;
+		}
+		let v153 = 1;
+		let v154 = v126;
+		let v155 = v140;
 		for (;;) {
-			if ((v140 >= v121)) {
+			if ((v153 >= v121)) {
 				break;
 			}
-			let v156 = 0;
-			let v157 = v142;
+			let v169 = 0;
+			let v170 = v155;
 			for (;;) {
-				if ((v156 >= v121)) {
+				if ((v169 >= v121)) {
 					break;
 				}
-				const v168 = ((v140 < (v121 - v156)) ? (v156 + v140) : v121);
-				const v176 = ((v140 < (v121 - v168)) ? (v168 + v140) : v121);
-				let v183 = v156;
-				let v184 = v168;
-				let v185 = v157;
+				const v181 = ((v153 < (v121 - v169)) ? (v169 + v153) : v121);
+				const v189 = ((v153 < (v121 - v181)) ? (v181 + v153) : v121);
+				let v196 = v169;
+				let v197 = v181;
+				let v198 = v170;
 				for (;;) {
-					if (((v183 < v168) && ((v184 < v176) && (v141[v184] < v141[v183])))) {
-						v185[(v183 + (v184 - v168))] = v141[v184];
-						v184 = (v184 + 1);
+					if (((v196 < v181) && ((v197 < v189) && (v154[v197] < v154[v196])))) {
+						v198[(v196 + (v197 - v181))] = v154[v197];
+						v197 = (v197 + 1);
 						continue;
 					}
-					if ((v183 < v168)) {
-						v185[(v183 + (v184 - v168))] = v141[v183];
-						v183 = (v183 + 1);
+					if ((v196 < v181)) {
+						v198[(v196 + (v197 - v181))] = v154[v196];
+						v196 = (v196 + 1);
 						continue;
 					}
-					if ((v184 < v176)) {
-						v185[v184] = v141[v184];
-						v184 = (v184 + 1);
+					if ((v197 < v189)) {
+						v198[v197] = v154[v197];
+						v197 = (v197 + 1);
 						continue;
 					}
 					break;
 				}
-				v156 = v176;
-				v157 = v185;
+				v169 = v189;
+				v170 = v198;
 				continue;
 			}
-			v140 = ((v140 < (v121 - v140)) ? (2 * v140) : v121);
-			v142 = v141;
-			v141 = v157;
+			v153 = ((v153 < (v121 - v153)) ? (2 * v153) : v121);
+			v155 = v154;
+			v154 = v170;
 			continue;
 		}
-		const v249 = new Array(v80.length).fill(0);
-		let v254 = 0;
-		let v255 = 0;
-		let v256 = v249;
-		for (;; v254 = (v254 + 1)) {
-			if ((v254 >= v80.length)) {
+		const v262 = new Array(v80.length).fill(0);
+		let v267 = 0;
+		let v268 = 0;
+		let v269 = v262;
+		for (;; v267 = (v267 + 1)) {
+			if ((v267 >= v80.length)) {
 				break;
 			}
-			if (((v255 > 0) && (v256[(v255 - 1)] === v141[v254]))) {
+			if (((v268 > 0) && (v269[(v268 - 1)] === v154[v267]))) {
 				continue;
 			}
-			v256[v255] = v141[v254];
-			v255 = (v255 + 1);
+			v269[v268] = v154[v267];
+			v268 = (v268 + 1);
 			continue;
 		}
-		const n1 = v255;
-		const v293 = new Array(n1).fill(0);
-		for (let v294 = 0; v294 < n1; v294++) {
+		const n1 = v268;
+		const v306 = new Array(n1).fill(0);
+		for (let v307 = 0; v307 < n1; v307++) {
 			let e2;
-			e2 = v256[v294];
-			v293[v294] = e2;
+			e2 = v269[v307];
+			v306[v307] = e2;
 		}
-		return {f0: 0, f1: v293};
+		return {f0: 0, f1: v306};
 	}
 	return {f0: 1, f1: null};
 }
@@ -401,74 +410,83 @@ export function genNextRelationOf(v0) {
 		continue;
 	}
 	const v22 = new Array(v7).fill(0);
-	let v26 = 1;
-	let v27 = v12;
-	let v28 = v22;
+	let v25 = 0;
+	let v26 = v22;
+	for (;; v25 = (v25 + 1)) {
+		if ((v25 >= v7)) {
+			break;
+		}
+		v26[v25] = v0[v25];
+		continue;
+	}
+	let v39 = 1;
+	let v40 = v12;
+	let v41 = v26;
 	for (;;) {
-		if ((v26 >= v7)) {
+		if ((v39 >= v7)) {
 			break;
 		}
-		let v42 = 0;
-		let v43 = v28;
+		let v55 = 0;
+		let v56 = v41;
 		for (;;) {
-			if ((v42 >= v7)) {
+			if ((v55 >= v7)) {
 				break;
 			}
-			const v54 = ((v26 < (v7 - v42)) ? (v42 + v26) : v7);
-			const v62 = ((v26 < (v7 - v54)) ? (v54 + v26) : v7);
-			let v69 = v42;
-			let v70 = v54;
-			let v71 = v43;
+			const v67 = ((v39 < (v7 - v55)) ? (v55 + v39) : v7);
+			const v75 = ((v39 < (v7 - v67)) ? (v67 + v39) : v7);
+			let v82 = v55;
+			let v83 = v67;
+			let v84 = v56;
 			for (;;) {
-				if (((v69 < v54) && ((v70 < v62) && (v27[v70] < v27[v69])))) {
-					v71[(v69 + (v70 - v54))] = v27[v70];
-					v70 = (v70 + 1);
+				if (((v82 < v67) && ((v83 < v75) && (v40[v83] < v40[v82])))) {
+					v84[(v82 + (v83 - v67))] = v40[v83];
+					v83 = (v83 + 1);
 					continue;
 				}
-				if ((v69 < v54)) {
-					v71[(v69 + (v70 - v54))] = v27[v69];
-					v69 = (v69 + 1);
+				if ((v82 < v67)) {
+					v84[(v82 + (v83 - v67))] = v40[v82];
+					v82 = (v82 + 1);
 					continue;
 				}
-				if ((v70 < v62)) {
-					v71[v70] = v27[v70];
-					v70 = (v70 + 1);
+				if ((v83 < v75)) {
+					v84[v83] = v40[v83];
+					v83 = (v83 + 1);
 					continue;
 				}
 				break;
 			}
-			v42 = v62;
-			v43 = v71;
+			v55 = v75;
+			v56 = v84;
 			continue;
 		}
-		v26 = ((v26 < (v7 - v26)) ? (2 * v26) : v7);
-		v28 = v27;
-		v27 = v43;
+		v39 = ((v39 < (v7 - v39)) ? (2 * v39) : v7);
+		v41 = v40;
+		v40 = v56;
 		continue;
 	}
-	const v135 = new Array(v0.length).fill(0);
-	let v140 = 0;
-	let v141 = 0;
-	let v142 = v135;
-	for (;; v140 = (v140 + 1)) {
-		if ((v140 >= v0.length)) {
+	const v148 = new Array(v0.length).fill(0);
+	let v153 = 0;
+	let v154 = 0;
+	let v155 = v148;
+	for (;; v153 = (v153 + 1)) {
+		if ((v153 >= v0.length)) {
 			break;
 		}
-		if (((v141 > 0) && (v142[(v141 - 1)] === v27[v140]))) {
+		if (((v154 > 0) && (v155[(v154 - 1)] === v40[v153]))) {
 			continue;
 		}
-		v142[v141] = v27[v140];
-		v141 = (v141 + 1);
+		v155[v154] = v40[v153];
+		v154 = (v154 + 1);
 		continue;
 	}
-	const n1 = v141;
-	const v179 = new Array(n1).fill(0);
-	for (let v180 = 0; v180 < n1; v180++) {
+	const n1 = v154;
+	const v192 = new Array(n1).fill(0);
+	for (let v193 = 0; v193 < n1; v193++) {
 		let e2;
-		e2 = v142[v180];
-		v179[v180] = e2;
+		e2 = v155[v193];
+		v192[v193] = e2;
 	}
-	return v179;
+	return v192;
 }
 
 export function genNextRelationPlace(v0, v1) {
@@ -501,74 +519,83 @@ export function genNextRelationTurned(v0) {
 		continue;
 	}
 	const v30 = new Array(v7).fill(0);
-	let v34 = 1;
-	let v35 = v12;
-	let v36 = v30;
+	let v33 = 0;
+	let v34 = v30;
+	for (;; v33 = (v33 + 1)) {
+		if ((v33 >= v7)) {
+			break;
+		}
+		v34[v33] = (((v0[v33] & 8388607) * 8388608) + ((Math.trunc(v0[v33] / 8388608) + 0)));
+		continue;
+	}
+	let v55 = 1;
+	let v56 = v12;
+	let v57 = v34;
 	for (;;) {
-		if ((v34 >= v7)) {
+		if ((v55 >= v7)) {
 			break;
 		}
-		let v50 = 0;
-		let v51 = v36;
+		let v71 = 0;
+		let v72 = v57;
 		for (;;) {
-			if ((v50 >= v7)) {
+			if ((v71 >= v7)) {
 				break;
 			}
-			const v62 = ((v34 < (v7 - v50)) ? (v50 + v34) : v7);
-			const v70 = ((v34 < (v7 - v62)) ? (v62 + v34) : v7);
-			let v77 = v50;
-			let v78 = v62;
-			let v79 = v51;
+			const v83 = ((v55 < (v7 - v71)) ? (v71 + v55) : v7);
+			const v91 = ((v55 < (v7 - v83)) ? (v83 + v55) : v7);
+			let v98 = v71;
+			let v99 = v83;
+			let v100 = v72;
 			for (;;) {
-				if (((v77 < v62) && ((v78 < v70) && (v35[v78] < v35[v77])))) {
-					v79[(v77 + (v78 - v62))] = v35[v78];
-					v78 = (v78 + 1);
+				if (((v98 < v83) && ((v99 < v91) && (v56[v99] < v56[v98])))) {
+					v100[(v98 + (v99 - v83))] = v56[v99];
+					v99 = (v99 + 1);
 					continue;
 				}
-				if ((v77 < v62)) {
-					v79[(v77 + (v78 - v62))] = v35[v77];
-					v77 = (v77 + 1);
+				if ((v98 < v83)) {
+					v100[(v98 + (v99 - v83))] = v56[v98];
+					v98 = (v98 + 1);
 					continue;
 				}
-				if ((v78 < v70)) {
-					v79[v78] = v35[v78];
-					v78 = (v78 + 1);
+				if ((v99 < v91)) {
+					v100[v99] = v56[v99];
+					v99 = (v99 + 1);
 					continue;
 				}
 				break;
 			}
-			v50 = v70;
-			v51 = v79;
+			v71 = v91;
+			v72 = v100;
 			continue;
 		}
-		v34 = ((v34 < (v7 - v34)) ? (2 * v34) : v7);
-		v36 = v35;
-		v35 = v51;
+		v55 = ((v55 < (v7 - v55)) ? (2 * v55) : v7);
+		v57 = v56;
+		v56 = v72;
 		continue;
 	}
-	const v142 = new Array(v7).fill(0);
-	let v147 = 0;
-	let v148 = 0;
-	let v149 = v142;
-	for (;; v147 = (v147 + 1)) {
-		if ((v147 >= v7)) {
+	const v163 = new Array(v7).fill(0);
+	let v168 = 0;
+	let v169 = 0;
+	let v170 = v163;
+	for (;; v168 = (v168 + 1)) {
+		if ((v168 >= v7)) {
 			break;
 		}
-		if (((v148 > 0) && (v149[(v148 - 1)] === v35[v147]))) {
+		if (((v169 > 0) && (v170[(v169 - 1)] === v56[v168]))) {
 			continue;
 		}
-		v149[v148] = v35[v147];
-		v148 = (v148 + 1);
+		v170[v169] = v56[v168];
+		v169 = (v169 + 1);
 		continue;
 	}
-	const n1 = v148;
-	const v183 = new Array(n1).fill(0);
-	for (let v184 = 0; v184 < n1; v184++) {
+	const n1 = v169;
+	const v204 = new Array(n1).fill(0);
+	for (let v205 = 0; v205 < n1; v205++) {
 		let e2;
-		e2 = v149[v184];
-		v183[v184] = e2;
+		e2 = v170[v205];
+		v204[v205] = e2;
 	}
-	return v183;
+	return v204;
 }
 
 export function genNextRelationUnion(v0, v1) {
@@ -1546,29 +1573,29 @@ export function genRead(v0) {
 		v1003[v1002] = v1000[v1002];
 		continue;
 	}
-	const v1018 = new Array(1).fill(0);
-	let v1023 = 0;
+	const v1019 = new Array(1).fill(0);
 	let v1024 = 0;
-	let v1025 = v1018;
-	for (;; v1023 = (v1023 + 1)) {
-		if ((v1023 >= 1)) {
+	let v1025 = 0;
+	let v1026 = v1019;
+	for (;; v1024 = (v1024 + 1)) {
+		if ((v1024 >= 1)) {
 			break;
 		}
-		if (((v1024 > 0) && (v1025[(v1024 - 1)] === v1003[v1023]))) {
+		if (((v1025 > 0) && (v1026[(v1025 - 1)] === v1003[v1024]))) {
 			continue;
 		}
-		v1025[v1024] = v1003[v1023];
-		v1024 = (v1024 + 1);
+		v1026[v1025] = v1003[v1024];
+		v1025 = (v1025 + 1);
 		continue;
 	}
-	const n7 = v1024;
-	const v1060 = new Array(n7).fill(0);
-	for (let v1061 = 0; v1061 < n7; v1061++) {
+	const n7 = v1025;
+	const v1061 = new Array(n7).fill(0);
+	for (let v1062 = 0; v1062 < n7; v1062++) {
 		let e8;
-		e8 = v1025[v1061];
-		v1060[v1061] = e8;
+		e8 = v1026[v1062];
+		v1061[v1062] = e8;
 	}
-	return {f0: v972, f1: (genNextRelationOf(v977)), f2: (genNextRelationOf(v988)), f3: v1060};
+	return {f0: v972, f1: (genNextRelationOf(v977)), f2: (genNextRelationOf(v988)), f3: v1061};
 }
 
 export function genShow(v0, v1, v2) {

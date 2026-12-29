@@ -335,159 +335,157 @@ func GenMain() {
 		}
 		continue
 	}
-	if (len(v25) > 0) {
-		v609 := (len(v25) >> 1)
-		v610 := len(v25)
-		v611 := make([]uint32, v610)
-		var v614 int = 0
-		v615 := v611
-		for ; ; v614 = (v614 + 1) {
-			if (v614 >= v610) {
+	v607 := (len(v25) >> 1)
+	v608 := len(v25)
+	v609 := make([]uint32, v608)
+	var v612 int = 0
+	v613 := v609
+	for ; ; v612 = (v612 + 1) {
+		if (v612 >= v608) {
+			break
+		}
+		v613[v612] = uint32(int(v25[v612]))
+		continue
+	}
+	var v625 int = 0
+	var v626 int = v608
+	v627 := v613
+	var v624 []uint32
+	for {
+		if ((v626 - v625) <= 1) {
+			v624 = v627
+			break
+		}
+		v643 := (v625 + ((v626 - v625) >> 1))
+		v644 := int(v627[v625])
+		v627[v625] = uint32(int(v627[v643]))
+		v627[v643] = uint32(v644)
+		v648 := int(v627[v625])
+		var v654 int = v625
+		var v655 int = (v625 + 1)
+		var v656 int = v626
+		v657 := v627
+		for {
+			if (v655 >= v656) {
 				break
 			}
-			v615[v614] = uint32(int(v25[v614]))
+			v669 := int(v657[v655])
+			if (v669 < v648) {
+				v672 := int(v657[v654])
+				v657[v654] = uint32(int(v657[v655]))
+				v657[v655] = uint32(v672)
+				v654, v655 = (v654 + 1), (v655 + 1)
+				continue
+			}
+			if (v669 == v648) {
+				v655 = (v655 + 1)
+				continue
+			}
+			v685 := (v656 - 1)
+			v686 := int(v657[v655])
+			v657[v655] = uint32(int(v657[v685]))
+			v657[v685] = uint32(v686)
+			v656 = (v656 - 1)
 			continue
 		}
-		var v627 int = 0
-		var v628 int = v610
-		v629 := v615
-		var v626 []uint32
-		for {
-			if ((v628 - v627) <= 1) {
-				v626 = v629
-				break
-			}
-			v645 := (v627 + ((v628 - v627) >> 1))
-			v646 := int(v629[v627])
-			v629[v627] = uint32(int(v629[v645]))
-			v629[v645] = uint32(v646)
-			v650 := int(v629[v627])
-			var v656 int = v627
-			var v657 int = (v627 + 1)
-			var v658 int = v628
-			v659 := v629
-			for {
-				if (v657 >= v658) {
-					break
-				}
-				v671 := int(v659[v657])
-				if (v671 < v650) {
-					v674 := int(v659[v656])
-					v659[v656] = uint32(int(v659[v657]))
-					v659[v657] = uint32(v674)
-					v656, v657 = (v656 + 1), (v657 + 1)
-					continue
-				}
-				if (v671 == v650) {
-					v657 = (v657 + 1)
-					continue
-				}
-				v687 := (v658 - 1)
-				v688 := int(v659[v657])
-				v659[v657] = uint32(int(v659[v687]))
-				v659[v687] = uint32(v688)
-				v658 = (v658 - 1)
-				continue
-			}
-			if ((v609 < v656) && (v656 < v628)) {
-				v628, v629 = v656, v659
-				continue
-			}
-			if ((v609 >= v658) && (v658 > v627)) {
-				v627, v629 = v658, v659
-				continue
-			}
-			v626 = v659
-			break
+		if ((v607 < v654) && (v654 < v626)) {
+			v626, v627 = v654, v657
+			continue
 		}
-		v722 := (int(v626[v609]) * 100)
-		v724 := (v722 % 100)
-		v726 := ((v722 - v724) / 100)
-		v729 := (v724 * 2)
-		v731 := (v729 == 100)
-		var v732 int
-		if (v729 > 100) {
-			v732 = (v726 + 1)
-		} else {
-			var v734 int
-			if v731 {
-				v734 = (v726 + (v726 & 1))
-			} else {
-				v734 = v726
-			}
-			v732 = v734
+		if ((v607 >= v656) && (v656 > v625)) {
+			v625, v627 = v656, v657
+			continue
 		}
-		var v740 int
-		if (v732 < 0) {
-			v740 = (0 - v732)
-		} else {
-			v740 = v732
-		}
-		var v747 string
-		if (v732 < 0) {
-			v747 = "-"
-		} else {
-			v747 = ""
-		}
-		var v763 int = 0
-		var v764 int = (v740 % 100)
-		var v765 string = ""
-		for ; ; v763 = (v763 + 1) {
-			if (v763 < 2) {
-				v764, v765 = (v764 / 10), ((string(rune((48 + (v764 % 10))))) + v765)
-				continue
-			}
-			break
-		}
-		fmt.Println(("median: " + (((v747 + (strconv.Itoa((v740 / 100)))) + ".") + v765)))
+		v624 = v657
+		break
 	}
-	v795 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
-	var v796 int = 0
-	for ; ; v796 = (v796 + 1) {
-		if (v796 >= len(v85)) {
+	v720 := (int(v624[v607]) * 100)
+	v722 := (v720 % 100)
+	v724 := ((v720 - v722) / 100)
+	v727 := (v722 * 2)
+	v729 := (v727 == 100)
+	var v730 int
+	if (v727 > 100) {
+		v730 = (v724 + 1)
+	} else {
+		var v732 int
+		if v729 {
+			v732 = (v724 + (v724 & 1))
+		} else {
+			v732 = v724
+		}
+		v730 = v732
+	}
+	var v738 int
+	if (v730 < 0) {
+		v738 = (0 - v730)
+	} else {
+		v738 = v730
+	}
+	var v745 string
+	if (v730 < 0) {
+		v745 = "-"
+	} else {
+		v745 = ""
+	}
+	var v761 int = 0
+	var v762 int = (v738 % 100)
+	var v763 string = ""
+	for ; ; v761 = (v761 + 1) {
+		if (v761 < 2) {
+			v762, v763 = (v762 / 10), ((string(rune((48 + (v762 % 10))))) + v763)
+			continue
+		}
+		break
+	}
+	fmt.Println(("median: " + (((v745 + (strconv.Itoa((v738 / 100)))) + ".") + v763)))
+	v792 := []string{"north", "south", "east", "west", "islands", "coast", "hills", "capital"}
+	var v793 int = 0
+	for ; ; v793 = (v793 + 1) {
+		if (v793 >= len(v85)) {
 			break
 		}
-		v803 := int(v85[v796])
-		v821 := (int(v25[v803]) * 100)
-		v823 := (v821 % 100)
-		v825 := ((v821 - v823) / 100)
-		v828 := (v823 * 2)
-		v830 := (v828 == 100)
-		var v831 int
-		if (v828 > 100) {
-			v831 = (v825 + 1)
+		v800 := int(v85[v793])
+		v818 := (int(v25[v800]) * 100)
+		v820 := (v818 % 100)
+		v822 := ((v818 - v820) / 100)
+		v825 := (v820 * 2)
+		v827 := (v825 == 100)
+		var v828 int
+		if (v825 > 100) {
+			v828 = (v822 + 1)
 		} else {
-			var v833 int
-			if v830 {
-				v833 = (v825 + (v825 & 1))
+			var v830 int
+			if v827 {
+				v830 = (v822 + (v822 & 1))
 			} else {
-				v833 = v825
+				v830 = v822
 			}
-			v831 = v833
+			v828 = v830
 		}
-		var v839 int
-		if (v831 < 0) {
-			v839 = (0 - v831)
+		var v836 int
+		if (v828 < 0) {
+			v836 = (0 - v828)
 		} else {
-			v839 = v831
+			v836 = v828
 		}
-		var v846 string
-		if (v831 < 0) {
-			v846 = "-"
+		var v843 string
+		if (v828 < 0) {
+			v843 = "-"
 		} else {
-			v846 = ""
+			v843 = ""
 		}
-		var v862 int = 0
-		var v863 int = (v839 % 100)
-		var v864 string = ""
-		for ; ; v862 = (v862 + 1) {
-			if (v862 < 2) {
-				v863, v864 = (v863 / 10), ((string(rune((48 + (v863 % 10))))) + v864)
+		var v859 int = 0
+		var v860 int = (v836 % 100)
+		var v861 string = ""
+		for ; ; v859 = (v859 + 1) {
+			if (v859 < 2) {
+				v860, v861 = (v860 / 10), ((string(rune((48 + (v860 % 10))))) + v861)
 				continue
 			}
 			break
 		}
-		fmt.Println((((((((strconv.Itoa((v796 + 1))) + ". sale ") + (strconv.Itoa(v803))) + ", ") + v795[int(v26[v803])]) + ", ") + (((v846 + (strconv.Itoa((v839 / 100)))) + ".") + v864)))
+		fmt.Println((((((((strconv.Itoa((v793 + 1))) + ". sale ") + (strconv.Itoa(v800))) + ", ") + v792[int(v26[v800])]) + ", ") + (((v843 + (strconv.Itoa((v836 / 100)))) + ".") + v861)))
 		continue
 	}
 	return 

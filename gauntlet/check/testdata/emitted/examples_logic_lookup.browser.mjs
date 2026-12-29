@@ -15,95 +15,105 @@ export function genMain() {
 		continue;
 	}
 	const v16 = new Uint16Array(8);
-	let v22 = 1;
-	let v23 = v5;
-	let v24 = v16;
-	for (;;) {
-		if ((v22 >= 8)) {
+	let v19 = 0;
+	let v20 = v16;
+	for (;; v19 = (v19 + 1)) {
+		if ((v19 >= 8)) {
 			break;
 		}
-		let v41 = 0;
-		let v42 = v24;
+		const v27 = orotbl9e4f253df84fc472_Uint16Array;
+		v20[v19] = v27[v19];
+		continue;
+	}
+	let v35 = 1;
+	let v36 = v5;
+	let v37 = v20;
+	for (;;) {
+		if ((v35 >= 8)) {
+			break;
+		}
+		let v54 = 0;
+		let v55 = v37;
 		for (;;) {
-			if ((v41 >= 8)) {
+			if ((v54 >= 8)) {
 				break;
 			}
-			const v55 = ((v22 < (8 - v41)) ? (v41 + v22) : 8);
-			const v65 = ((v22 < (8 - v55)) ? (v55 + v22) : 8);
-			let v73 = v41;
-			let v74 = v55;
-			let v75 = v42;
+			const v68 = ((v35 < (8 - v54)) ? (v54 + v35) : 8);
+			const v78 = ((v35 < (8 - v68)) ? (v68 + v35) : 8);
+			let v86 = v54;
+			let v87 = v68;
+			let v88 = v55;
 			for (;;) {
-				if (((v73 < v55) && ((v74 < v65) && (v23[v74] < v23[v73])))) {
-					v75[(v73 + (v74 - v55))] = v23[v74];
-					v74 = (v74 + 1);
+				if (((v86 < v68) && ((v87 < v78) && (v36[v87] < v36[v86])))) {
+					v88[(v86 + (v87 - v68))] = v36[v87];
+					v87 = (v87 + 1);
 					continue;
 				}
-				if ((v73 < v55)) {
-					v75[(v73 + (v74 - v55))] = v23[v73];
-					v73 = (v73 + 1);
+				if ((v86 < v68)) {
+					v88[(v86 + (v87 - v68))] = v36[v86];
+					v86 = (v86 + 1);
 					continue;
 				}
-				if ((v74 < v65)) {
-					v75[v74] = v23[v74];
-					v74 = (v74 + 1);
+				if ((v87 < v78)) {
+					v88[v87] = v36[v87];
+					v87 = (v87 + 1);
 					continue;
 				}
 				break;
 			}
-			v41 = v65;
-			v42 = v75;
+			v54 = v78;
+			v55 = v88;
 			continue;
 		}
-		v22 = ((v22 < (8 - v22)) ? (2 * v22) : 8);
-		v24 = v23;
-		v23 = v42;
+		v35 = ((v35 < (8 - v35)) ? (2 * v35) : 8);
+		v37 = v36;
+		v36 = v55;
 		continue;
 	}
-	let v143 = 0;
-	let v144 = v23.length;
-	let v142;
+	let v156 = 0;
+	let v157 = v36.length;
+	let v155;
 	for (;;) {
-		if ((v143 >= v144)) {
-			v142 = -1;
+		if ((v156 >= v157)) {
+			v155 = -1;
 			break;
 		}
-		const v159 = (v143 + ((v144 - v143) >> 1));
-		const v160 = v23[v159];
-		if ((v160 === 170)) {
-			v142 = v159;
+		const v172 = (v156 + ((v157 - v156) >> 1));
+		const v173 = v36[v172];
+		if ((v173 === 170)) {
+			v155 = v172;
 			break;
 		}
-		if ((v160 < 170)) {
-			v143 = (v159 + 1);
+		if ((v173 < 170)) {
+			v156 = (v172 + 1);
 			continue;
 		}
-		v144 = v159;
+		v157 = v172;
 		continue;
 	}
-	console.log((String(v142)));
-	let v177 = 0;
-	let v178 = v23.length;
-	let v176;
+	console.log((String(v155)));
+	let v190 = 0;
+	let v191 = v36.length;
+	let v189;
 	for (;;) {
-		if ((v177 >= v178)) {
-			v176 = -1;
+		if ((v190 >= v191)) {
+			v189 = -1;
 			break;
 		}
-		const v193 = (v177 + ((v178 - v177) >> 1));
-		const v194 = v23[v193];
-		if ((v194 === 500)) {
-			v176 = v193;
+		const v206 = (v190 + ((v191 - v190) >> 1));
+		const v207 = v36[v206];
+		if ((v207 === 500)) {
+			v189 = v206;
 			break;
 		}
-		if ((v194 < 500)) {
-			v177 = (v193 + 1);
+		if ((v207 < 500)) {
+			v190 = (v206 + 1);
 			continue;
 		}
-		v178 = v193;
+		v191 = v206;
 		continue;
 	}
-	console.log((String(v176)));
+	console.log((String(v189)));
 	return;
 }
 
@@ -120,67 +130,76 @@ export function genRank(v0, v1) {
 		continue;
 	}
 	const v20 = new Uint16Array(v5);
-	let v24 = 1;
-	let v25 = v10;
-	let v26 = v20;
-	for (;;) {
-		if ((v24 >= v5)) {
+	let v23 = 0;
+	let v24 = v20;
+	for (;; v23 = (v23 + 1)) {
+		if ((v23 >= v5)) {
 			break;
 		}
-		let v40 = 0;
-		let v41 = v26;
-		for (;;) {
-			if ((v40 >= v5)) {
-				break;
-			}
-			const v52 = ((v24 < (v5 - v40)) ? (v40 + v24) : v5);
-			const v60 = ((v24 < (v5 - v52)) ? (v52 + v24) : v5);
-			let v67 = v40;
-			let v68 = v52;
-			let v69 = v41;
-			for (;;) {
-				if (((v67 < v52) && ((v68 < v60) && (v25[v68] < v25[v67])))) {
-					v69[(v67 + (v68 - v52))] = v25[v68];
-					v68 = (v68 + 1);
-					continue;
-				}
-				if ((v67 < v52)) {
-					v69[(v67 + (v68 - v52))] = v25[v67];
-					v67 = (v67 + 1);
-					continue;
-				}
-				if ((v68 < v60)) {
-					v69[v68] = v25[v68];
-					v68 = (v68 + 1);
-					continue;
-				}
-				break;
-			}
-			v40 = v60;
-			v41 = v69;
-			continue;
-		}
-		v24 = ((v24 < (v5 - v24)) ? (2 * v24) : v5);
-		v26 = v25;
-		v25 = v41;
+		v24[v23] = v0[v23];
 		continue;
 	}
-	let v135 = 0;
-	let v136 = v25.length;
+	let v37 = 1;
+	let v38 = v10;
+	let v39 = v24;
 	for (;;) {
-		if ((v135 >= v136)) {
-			return -1;
+		if ((v37 >= v5)) {
+			break;
 		}
-		const v151 = (v135 + ((v136 - v135) >> 1));
-		const v152 = v25[v151];
-		if ((v152 === v1)) {
-			return v151;
-		}
-		if ((v152 < v1)) {
-			v135 = (v151 + 1);
+		let v53 = 0;
+		let v54 = v39;
+		for (;;) {
+			if ((v53 >= v5)) {
+				break;
+			}
+			const v65 = ((v37 < (v5 - v53)) ? (v53 + v37) : v5);
+			const v73 = ((v37 < (v5 - v65)) ? (v65 + v37) : v5);
+			let v80 = v53;
+			let v81 = v65;
+			let v82 = v54;
+			for (;;) {
+				if (((v80 < v65) && ((v81 < v73) && (v38[v81] < v38[v80])))) {
+					v82[(v80 + (v81 - v65))] = v38[v81];
+					v81 = (v81 + 1);
+					continue;
+				}
+				if ((v80 < v65)) {
+					v82[(v80 + (v81 - v65))] = v38[v80];
+					v80 = (v80 + 1);
+					continue;
+				}
+				if ((v81 < v73)) {
+					v82[v81] = v38[v81];
+					v81 = (v81 + 1);
+					continue;
+				}
+				break;
+			}
+			v53 = v73;
+			v54 = v82;
 			continue;
 		}
-		v136 = v151;
+		v37 = ((v37 < (v5 - v37)) ? (2 * v37) : v5);
+		v39 = v38;
+		v38 = v54;
+		continue;
+	}
+	let v148 = 0;
+	let v149 = v38.length;
+	for (;;) {
+		if ((v148 >= v149)) {
+			return -1;
+		}
+		const v164 = (v148 + ((v149 - v148) >> 1));
+		const v165 = v38[v164];
+		if ((v165 === v1)) {
+			return v164;
+		}
+		if ((v165 < v1)) {
+			v148 = (v164 + 1);
+			continue;
+		}
+		v149 = v164;
 		continue;
 	}
 }

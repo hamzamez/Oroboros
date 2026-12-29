@@ -68,7 +68,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"a line's end\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [18 x i8] } { i64 17, [18 x i8] c"a carriage return\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"answer~36e5a88a0e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"answer~16184265fb"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s14 = alloca ptr
@@ -118,7 +118,7 @@ entry:
   %v13 = icmp eq i64 %v9, 0
   br i1 %v13, label %.then10, label %.else11
 .then10:
-  %v16 = call ptr @"grammar.wrong~03de825ba3"(ptr %v1)
+  %v16 = call ptr @"grammar.wrong~3fea1635f4"(ptr %v1)
   store ptr %v16, ptr %.s14
   br label %.join12
 .else11:
@@ -673,9 +673,9 @@ entry:
   %.d8 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e9 = getelementptr inbounds ptr, ptr %.d8, i64 %v2
   %v9 = load ptr, ptr %.e9
-  %v10 = call ptr @"answer~36e5a88a0e"(ptr %v9)
+  %v10 = call ptr @"answer~16184265fb"(ptr %v9)
   %v11 = getelementptr i8, ptr %v10, i64 0
-  %v13 = call i64 @"win/print.write~ca71ff872c"(ptr %v11, ptr %v10)
+  %v13 = call i64 @"win/print.write~e0784d751e"(ptr %v11, ptr %v10)
   %v15 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
   %v17 = add nuw nsw i64 %v2, 1
   store i64 %v17, ptr %.s4
@@ -688,7 +688,7 @@ entry:
   ret void
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"grammar.expected~5ebcf10b99"(i64 range(i64 0, 65) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"grammar.expected~0054d5f6a4"(i64 range(i64 0, 65) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -779,7 +779,7 @@ entry:
   %.d31 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e32 = getelementptr inbounds i64, ptr %.d31, i64 %v27
   %v44 = load i64, ptr %.e32
-  %.agg33 = call { ptr, i64 } @"grammar.said~ddcb7ae8b9"(i64 %v44)
+  %.agg33 = call { ptr, i64 } @"grammar.said~369379db2c"(i64 %v44)
   %v45 = extractvalue { ptr, i64 } %.agg33, 0
   %v46 = extractvalue { ptr, i64 } %.agg33, 1
   %.d35 = getelementptr inbounds i8, ptr %v29, i64 8
@@ -1047,7 +1047,7 @@ entry:
   ret ptr %v161
 }
 
-define internal { i64, ptr } @"grammar.failure~36676e1cfd"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"grammar.failure~b4a9b00865"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s25 = alloca i1
@@ -1139,7 +1139,7 @@ entry:
   store ptr @.str.5, ptr %.s46
   br label %.join45
 .else44:
-  %v53 = call ptr @"grammar.expected~5ebcf10b99"(i64 %v2, ptr %v4)
+  %v53 = call ptr @"grammar.expected~0054d5f6a4"(i64 %v2, ptr %v4)
   %v55 = call ptr @"lang.cat~c5e396cbe3"(ptr %v53)
   store ptr %v55, ptr %.s46
   br label %.join45
@@ -2097,7 +2097,7 @@ entry:
   ret ptr %v6
 }
 
-define internal { ptr, i64 } @"grammar.said~ddcb7ae8b9"(i64 range(i64 0, -9223372036854775808) %v0) #0 {
+define internal { ptr, i64 } @"grammar.said~369379db2c"(i64 range(i64 0, -9223372036854775808) %v0) #0 {
 entry:
   %.s6 = alloca i1
   %.s40 = alloca i1
@@ -2224,7 +2224,7 @@ entry:
   br label %.exit46
 .exit46:
   %v54 = load i64, ptr %.s64
-  %v77 = call ptr @"grammar.shown~8db582dd61"(i64 %v54, i64 %v52)
+  %v77 = call ptr @"grammar.shown~83e28c92b1"(i64 %v54, i64 %v52)
   store ptr %v77, ptr %.s66
   store i64 0, ptr %.s67
   br label %.join9
@@ -2424,7 +2424,7 @@ entry:
   ret { ptr, i64 } %.r174
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"grammar.shown~8db582dd61"(i64 range(i64 0, 94) %v0, i64 range(i64 0, 95) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"grammar.shown~83e28c92b1"(i64 range(i64 0, 94) %v0, i64 range(i64 0, 95) %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -4717,9 +4717,9 @@ entry:
   ret { i64, i64, i64, ptr } %.r488
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"grammar.wrong~03de825ba3"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"grammar.wrong~3fea1635f4"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.agg1 = call { i64, ptr } @"grammar.failure~36676e1cfd"(ptr %v0)
+  %.agg1 = call { i64, ptr } @"grammar.failure~b4a9b00865"(ptr %v0)
   %v1 = extractvalue { i64, ptr } %.agg1, 0
   %v2 = extractvalue { i64, ptr } %.agg1, 1
   %.agg3 = call { i64, i64 } @"grammar.spot~b5198261c0"(i64 %v1, ptr %v0)
@@ -10016,59 +10016,48 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"win/print.write~ca71ff872c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"win/print.write~e0784d751e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s5 = alloca i1
-  %.cell21 = alloca i32
+  %.cell16 = alloca i32
   %v2 = load i64, ptr %v0
-  %v4 = icmp samesign slt i64 %v2, 0
-  br i1 %v4, label %.then2, label %.else3
+  %v6 = icmp samesign sgt i64 %v2, 4294967295
+  br i1 %v6, label %.then2, label %.else3
 .then2:
-  store i1 true, ptr %.s5
   br label %.join4
 .else3:
-  %v10 = icmp samesign sgt i64 %v2, 4294967295
-  store i1 %v10, ptr %.s5
-  br label %.join4
-.join4:
-  %v5 = load i1, ptr %.s5
-  br i1 %v5, label %.then7, label %.else8
+  %v11 = add nuw nsw i64 0, %v2
+  %v12 = load i64, ptr %v0
+  %v13 = icmp samesign sgt i64 %v11, %v12
+  br i1 %v13, label %.then7, label %.else8
 .then7:
   br label %.join9
 .else8:
-  %v16 = add nuw nsw i64 0, %v2
-  %v17 = load i64, ptr %v0
-  %v18 = icmp samesign sgt i64 %v16, %v17
-  br i1 %v18, label %.then12, label %.else13
-.then12:
-  br label %.join14
-.else13:
-  %.agg15 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
-  %v25 = extractvalue { i64, ptr } %.agg15, 0
-  %v26 = extractvalue { i64, ptr } %.agg15, 1
-  %v28 = icmp eq i64 %v25, 0
-  br i1 %v28, label %.then18, label %.else19
-.then18:
-  store i32 0, ptr %.cell21
-  %v30 = getelementptr i8, ptr %.cell21, i64 0
-  %.c22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c23 = getelementptr inbounds i8, ptr %.c22, i64 0
-  %.c24 = sub i64 %v16, 0
-  %.c25 = trunc i64 %.c24 to i32
-  %.c26 = call i32 @WriteFile(ptr %v26, ptr %.c23, i32 %.c25, ptr %v30, ptr null)
-  %v32 = sext i32 %.c26 to i64
-  br label %.join20
-.else19:
-  br label %.join20
-.join20:
-  br label %.join14
-.join14:
+  %.agg10 = call { i64, ptr } @"windows/processenv.GetStdHandle~3e58f1cf0c"()
+  %v20 = extractvalue { i64, ptr } %.agg10, 0
+  %v21 = extractvalue { i64, ptr } %.agg10, 1
+  %v23 = icmp eq i64 %v20, 0
+  br i1 %v23, label %.then13, label %.else14
+.then13:
+  store i32 0, ptr %.cell16
+  %v25 = getelementptr i8, ptr %.cell16, i64 0
+  %.c17 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c18 = getelementptr inbounds i8, ptr %.c17, i64 0
+  %.c19 = sub i64 %v11, 0
+  %.c20 = trunc i64 %.c19 to i32
+  %.c21 = call i32 @WriteFile(ptr %v21, ptr %.c18, i32 %.c20, ptr %v25, ptr null)
+  %v27 = sext i32 %.c21 to i64
+  br label %.join15
+.else14:
+  br label %.join15
+.join15:
   br label %.join9
 .join9:
-  %v37 = getelementptr i8, ptr %v1, i64 0
-  %v38 = getelementptr i8, ptr %v37, i64 0
-  %v39 = load i64, ptr %v37
-  %v41 = call i1 @term.lang.text_drop(ptr %v38, i64 %v39, i64 1)
+  br label %.join4
+.join4:
+  %v32 = getelementptr i8, ptr %v1, i64 0
+  %v33 = getelementptr i8, ptr %v32, i64 0
+  %v34 = load i64, ptr %v32
+  %v36 = call i1 @term.lang.text_drop(ptr %v33, i64 %v34, i64 1)
   ret i64 0
 }
 

@@ -3748,7 +3748,7 @@ entry:
 .then675:
   %v915 = getelementptr i8, ptr @.str.0, i64 0
   %v916 = load i64, ptr %v915
-  %v918 = icmp samesign sle i64 %v916, 4294967295
+  %v918 = icmp sle i64 %v916, 4294967295
   br i1 %v918, label %.then680, label %.else681
 .then680:
   %.c683 = trunc i64 4294967284 to i32

@@ -50,90 +50,99 @@ func GenMain() {
 			continue
 		}
 		v58 := make([]int, v9)
-		var v62 int = 1
-		v63 := v48
-		v64 := v58
+		var v61 int = 0
+		v62 := v58
+		for ; ; v61 = (v61 + 1) {
+			if (v61 >= v9) {
+				break
+			}
+			v62[v61] = v10[v61]
+			continue
+		}
+		var v75 int = 1
+		v76 := v48
+		v77 := v62
 		for {
-			if (v62 >= v9) {
+			if (v75 >= v9) {
 				break
 			}
-			var v78 int = 0
-			v79 := v64
+			var v91 int = 0
+			v92 := v77
 			for {
-				if (v78 >= v9) {
+				if (v91 >= v9) {
 					break
 				}
-				var v90 int
-				if (v62 < (v9 - v78)) {
-					v90 = (v78 + v62)
+				var v103 int
+				if (v75 < (v9 - v91)) {
+					v103 = (v91 + v75)
 				} else {
-					v90 = v9
+					v103 = v9
 				}
-				var v98 int
-				if (v62 < (v9 - v90)) {
-					v98 = (v90 + v62)
+				var v111 int
+				if (v75 < (v9 - v103)) {
+					v111 = (v103 + v75)
 				} else {
-					v98 = v9
+					v111 = v9
 				}
-				var v105 int = v78
-				var v106 int = v90
-				v107 := v79
+				var v118 int = v91
+				var v119 int = v103
+				v120 := v92
 				for {
-					if ((v105 < v90) && ((v106 < v98) && (int(bits.OnesCount64(uint64((uint64((v43 ^ v63[v106])))))) < int(bits.OnesCount64(uint64((uint64((v43 ^ v63[v105]))))))))) {
-						v107[(v105 + (v106 - v90))] = v63[v106]
-						v106 = (v106 + 1)
+					if ((v118 < v103) && ((v119 < v111) && (int(bits.OnesCount64(uint64((uint64((v43 ^ v76[v119])))))) < int(bits.OnesCount64(uint64((uint64((v43 ^ v76[v118]))))))))) {
+						v120[(v118 + (v119 - v103))] = v76[v119]
+						v119 = (v119 + 1)
 						continue
 					}
-					if (v105 < v90) {
-						v107[(v105 + (v106 - v90))] = v63[v105]
-						v105 = (v105 + 1)
+					if (v118 < v103) {
+						v120[(v118 + (v119 - v103))] = v76[v118]
+						v118 = (v118 + 1)
 						continue
 					}
-					if (v106 < v98) {
-						v107[v106] = v63[v106]
-						v106 = (v106 + 1)
+					if (v119 < v111) {
+						v120[v119] = v76[v119]
+						v119 = (v119 + 1)
 						continue
 					}
 					break
 				}
-				v78, v79 = v98, v107
+				v91, v92 = v111, v120
 				continue
 			}
-			var v168 int
-			if (v62 < (v9 - v62)) {
-				v168 = (2 * v62)
+			var v181 int
+			if (v75 < (v9 - v75)) {
+				v181 = (2 * v75)
 			} else {
-				v168 = v9
+				v181 = v9
 			}
-			v62, v63, v64 = v168, v79, v63
+			v75, v76, v77 = v181, v92, v76
 			continue
 		}
-		var v179 int = 0
-		var v180 int = 0
-		for ; ; v179 = (v179 + 1) {
-			if (v179 >= v9) {
+		var v192 int = 0
+		var v193 int = 0
+		for ; ; v192 = (v192 + 1) {
+			if (v192 >= v9) {
 				break
 			}
-			v193 := v63[v179]
-			v196 := int(bits.OnesCount64(uint64(uint64((v43 ^ v193)))))
-			var v200 int = (v179 + 1)
-			for ; ; v200 = (v200 + 1) {
-				if (v200 >= len(v63)) {
+			v206 := v76[v192]
+			v209 := int(bits.OnesCount64(uint64(uint64((v43 ^ v206)))))
+			var v213 int = (v192 + 1)
+			for ; ; v213 = (v213 + 1) {
+				if (v213 >= len(v76)) {
 					break
 				}
-				if ((int(bits.OnesCount64(uint64(uint64((v43 ^ v63[v200]))))) - v196) > 3) {
+				if ((int(bits.OnesCount64(uint64(uint64((v43 ^ v76[v213]))))) - v209) > 3) {
 					break
 				}
-				if (int(bits.OnesCount64(uint64(uint64((v193 ^ v63[v200]))))) <= 3) {
-					fmt.Println((strconv.Itoa(v193)))
-					fmt.Println((strconv.Itoa(v63[v200])))
+				if (int(bits.OnesCount64(uint64(uint64((v206 ^ v76[v213]))))) <= 3) {
+					fmt.Println((strconv.Itoa(v206)))
+					fmt.Println((strconv.Itoa(v76[v213])))
 				}
 				continue
 			}
-			v180 = (v180 + ((v200 - v179) - 1))
+			v193 = (v193 + ((v213 - v192) - 1))
 			continue
 		}
-		fmt.Println((strconv.Itoa(v180)))
+		fmt.Println((strconv.Itoa(v193)))
 	}
 	os.Exit(0)
 }

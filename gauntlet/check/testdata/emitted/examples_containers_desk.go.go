@@ -7,58 +7,67 @@ import "strconv"
 
 func GenMain() {
 	v1 := make([]uint32, 5)
-	var v13 int = 0
-	var v14 int = 1
-	var v15 int = 0
-	var v16 int = 0
-	var v17 int = 0
-	var v18 int = 0
-	v19 := v1
-	var v20 int = 0
-	var v21 int = 0
-	for {
-		if (v13 >= 100000) {
+	var v4 int = 0
+	v5 := v1
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= 5) {
 			break
 		}
-		if ((v15 <= v13) && (v21 > 0)) {
-			var v79 int
-			if ((v20 + 1) < len(v19)) {
-				v79 = (v20 + 1)
-			} else {
-				v79 = 0
-			}
-			v89 := (v13 - int(v19[v20]))
-			v93 := ((v14 * 48271) % 2147483647)
-			var v102 int
-			if (v89 > v18) {
-				v102 = v89
-			} else {
-				v102 = v18
-			}
-			v14, v15, v16, v18, v20, v21 = v93, ((v13 + 20) + (v93 % 60)), (v16 + 1), v102, v79, (v21 - 1)
-			continue
-		}
-		v110 := ((v14 * 48271) % 2147483647)
-		if (!((v110 % 50) == 0)) {
-			v13, v14 = (v13 + 1), v110
-			continue
-		}
-		if (v21 < 5) {
-			v127 := len(v19)
-			var v130 int
-			if ((v20 + v21) < v127) {
-				v130 = (v20 + v21)
-			} else {
-				v130 = ((v20 + v21) - v127)
-			}
-			v19[v130] = uint32(v13)
-			v13, v14, v21 = (v13 + 1), v110, (v21 + 1)
-			continue
-		}
-		v13, v14, v17 = (v13 + 1), v110, (v17 + 1)
+		v5[v4] = uint32(0)
 		continue
 	}
-	fmt.Println(((((((strconv.Itoa(v16)) + " served, ") + (strconv.Itoa(v17))) + " turned away, the longest wait ") + (strconv.Itoa(v18))) + " s"))
+	var v25 int = 0
+	var v26 int = 1
+	var v27 int = 0
+	var v28 int = 0
+	var v29 int = 0
+	var v30 int = 0
+	var v31 int = 0
+	v32 := v5
+	var v33 int = 0
+	for {
+		if (v25 >= 100000) {
+			break
+		}
+		if ((v27 <= v25) && (v33 > 0)) {
+			var v91 int
+			if ((v31 + 1) < len(v32)) {
+				v91 = (v31 + 1)
+			} else {
+				v91 = 0
+			}
+			v101 := (v25 - int(v32[v31]))
+			v105 := ((v26 * 48271) % 2147483647)
+			var v114 int
+			if (v101 > v30) {
+				v114 = v101
+			} else {
+				v114 = v30
+			}
+			v26, v27, v28, v30, v31, v33 = v105, ((v25 + 20) + (v105 % 60)), (v28 + 1), v114, v91, (v33 - 1)
+			continue
+		}
+		v122 := ((v26 * 48271) % 2147483647)
+		if (!((v122 % 50) == 0)) {
+			v25, v26 = (v25 + 1), v122
+			continue
+		}
+		if (v33 < 5) {
+			v139 := len(v32)
+			var v142 int
+			if ((v31 + v33) < v139) {
+				v142 = (v31 + v33)
+			} else {
+				v142 = ((v31 + v33) - v139)
+			}
+			v32[v142] = uint32(v25)
+			v25, v26, v33 = (v25 + 1), v122, (v33 + 1)
+			continue
+		}
+		v25, v26, v29 = (v25 + 1), v122, (v29 + 1)
+		continue
+	}
+	fmt.Println(((((((strconv.Itoa(v28)) + " served, ") + (strconv.Itoa(v29))) + " turned away, the longest wait ") + (strconv.Itoa(v30))) + " s"))
 	return 
 }
 

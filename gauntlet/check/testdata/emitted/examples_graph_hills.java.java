@@ -111,8 +111,8 @@ public final class examples_graph_hills.java {
 		}
 		final int v120 = v97[0];
 		final boolean v122 = (v120 < 0);
-		long[] v123 = null;
-		short[] v124 = null;
+		short[] v123 = null;
+		long[] v124 = null;
 		short[] v125 = null;
 		long[] v126 = null;
 		int v127 = 0;
@@ -123,22 +123,22 @@ public final class examples_graph_hills.java {
 			v70[(int) v130] = 0;
 			final long v137 = v70[(int) v130];
 			final boolean v138 = (v137 < v131);
-			long[] v139 = null;
+			short[] v139 = null;
 			short[] v140 = null;
-			short[] v141 = null;
+			long[] v141 = null;
 			if (v138) {
 				long v147 = v130;
-				long[] v148 = v70;
-				short[] v149 = v84;
-				short[] v150 = v97;
+				short[] v148 = v84;
+				short[] v149 = v97;
+				long[] v150 = v70;
 				for (;;) {
 					final boolean v156 = (v147 > 0);
 					boolean v157 = false;
 					if (v156) {
-						final long v159 = v148[(int) v147];
+						final long v159 = v150[(int) v147];
 						final long v161 = (v147 - 1);
 						final long v163 = (v161 >> 1);
-						final long v164 = v148[(int) v163];
+						final long v164 = v150[(int) v163];
 						final boolean v165 = (v159 < v164);
 						v157 = v165;
 					} else {
@@ -147,16 +147,16 @@ public final class examples_graph_hills.java {
 					if (v157) {
 						final long v170 = (v147 - 1);
 						final long v172 = (v170 >> 1);
-						final long v173 = v149[(int) v172];
-						final long v174 = v149[(int) v147];
-						final long v175 = v148[(int) v172];
-						final long v176 = v148[(int) v147];
-						v148[(int) v172] = v176;
-						v148[(int) v147] = v175;
-						v149[(int) v172] = (short) (v174);
-						v149[(int) v147] = (short) (v173);
-						v150[(int) v174] = (short) (v172);
-						v150[(int) v173] = (short) (v147);
+						final long v173 = v148[(int) v172];
+						final long v174 = v148[(int) v147];
+						final long v175 = v150[(int) v172];
+						final long v176 = v150[(int) v147];
+						v150[(int) v172] = v176;
+						v150[(int) v147] = v175;
+						v148[(int) v172] = (short) (v174);
+						v148[(int) v147] = (short) (v173);
+						v149[(int) v174] = (short) (v172);
+						v149[(int) v173] = (short) (v147);
 						final long v184 = (v147 - 1);
 						final long v186 = (v184 >> 1);
 						v147 = v186;
@@ -169,9 +169,9 @@ public final class examples_graph_hills.java {
 				v141 = v150;
 			} else {
 				long v192 = v130;
-				long[] v193 = v70;
-				short[] v194 = v84;
-				short[] v195 = v97;
+				short[] v193 = v84;
+				short[] v194 = v97;
+				long[] v195 = v70;
 				for (;;) {
 					final long v201 = (2 * v192);
 					final long v203 = (v201 + 1);
@@ -184,8 +184,8 @@ public final class examples_graph_hills.java {
 						boolean v215 = false;
 						if (v214) {
 							final long v218 = (v210 + 1);
-							final long v219 = v193[(int) v218];
-							final long v220 = v193[(int) v210];
+							final long v219 = v195[(int) v218];
+							final long v220 = v195[(int) v210];
 							final boolean v221 = (v219 < v220);
 							v215 = v221;
 						} else {
@@ -198,20 +198,20 @@ public final class examples_graph_hills.java {
 						} else {
 							v224 = v210;
 						}
-						final long v228 = v193[(int) v224];
-						final long v229 = v193[(int) v192];
+						final long v228 = v195[(int) v224];
+						final long v229 = v195[(int) v192];
 						final boolean v230 = (v228 < v229);
 						if (v230) {
-							final long v233 = v194[(int) v192];
-							final long v234 = v194[(int) v224];
-							final long v235 = v193[(int) v192];
-							final long v236 = v193[(int) v224];
-							v193[(int) v192] = v236;
-							v193[(int) v224] = v235;
-							v194[(int) v192] = (short) (v234);
-							v194[(int) v224] = (short) (v233);
-							v195[(int) v234] = (short) (v192);
-							v195[(int) v233] = (short) (v224);
+							final long v233 = v193[(int) v192];
+							final long v234 = v193[(int) v224];
+							final long v235 = v195[(int) v192];
+							final long v236 = v195[(int) v224];
+							v195[(int) v192] = v236;
+							v195[(int) v224] = v235;
+							v193[(int) v192] = (short) (v234);
+							v193[(int) v224] = (short) (v233);
+							v194[(int) v234] = (short) (v192);
+							v194[(int) v233] = (short) (v224);
 							v192 = v224;
 							continue;
 						}
@@ -224,9 +224,9 @@ public final class examples_graph_hills.java {
 				v141 = v195;
 			}
 			v123 = v139;
-			v124 = v140;
-			v125 = v141;
-			v126 = v110;
+			v124 = v110;
+			v125 = v140;
+			v126 = v141;
 			v127 = (int) (0);
 		} else {
 			v110[0] = 0;
@@ -243,16 +243,16 @@ public final class examples_graph_hills.java {
 			v84[v256] = (short) (v258);
 			v97[v259] = (short) (0);
 			v97[v258] = (short) (v256);
-			v123 = v70;
-			v124 = v84;
+			v123 = v84;
+			v124 = v110;
 			v125 = v97;
-			v126 = v110;
+			v126 = v70;
 			v127 = 1;
 		}
 		int v276 = 0;
 		int v277 = 4;
-		long[] v278 = v123;
-		short[] v279 = v124;
+		short[] v278 = v123;
+		long[] v279 = v124;
 		short[] v280 = v125;
 		long[] v281 = v126;
 		int v282 = v127;
@@ -310,7 +310,7 @@ public final class examples_graph_hills.java {
 					}
 					v304 = v318;
 				}
-				final long v350 = v281[v276];
+				final long v350 = v279[v276];
 				final long v352 = (v350 + 1);
 				final int v353 = v62[v304];
 				final int v354 = v62[v276];
@@ -325,7 +325,7 @@ public final class examples_graph_hills.java {
 					v356 = 0;
 				}
 				final long v365 = (v352 + v356);
-				final long v366 = v281[v304];
+				final long v366 = v279[v304];
 				final int v368 = (v277 + 1);
 				final boolean v369 = (v365 < v366);
 				if (v369) {
@@ -333,24 +333,24 @@ public final class examples_graph_hills.java {
 					final boolean v374 = (v372 < v282);
 					if (v374) {
 						final int v377 = v280[v304];
-						final long v378 = v278[v377];
-						v281[v304] = v365;
-						v278[v377] = v365;
-						final long v381 = v278[v377];
+						final long v378 = v281[v377];
+						v279[v304] = v365;
+						v281[v377] = v365;
+						final long v381 = v281[v377];
 						final boolean v382 = (v381 < v378);
 						if (v382) {
 							int v388 = v377;
-							long[] v389 = v278;
-							short[] v390 = v279;
-							short[] v391 = v280;
+							short[] v389 = v278;
+							short[] v390 = v280;
+							long[] v391 = v281;
 							for (;;) {
 								final boolean v396 = (v388 > 0);
 								boolean v397 = false;
 								if (v396) {
-									final long v399 = v389[v388];
+									final long v399 = v391[v388];
 									final int v401 = (v388 - 1);
 									final int v403 = (int) (v401 >> 1);
-									final long v404 = v389[v403];
+									final long v404 = v391[v403];
 									final boolean v405 = (v399 < v404);
 									v397 = v405;
 								} else {
@@ -359,16 +359,16 @@ public final class examples_graph_hills.java {
 								if (v397) {
 									final int v410 = (v388 - 1);
 									final int v412 = (int) (v410 >> 1);
-									final int v413 = v390[v412];
-									final int v414 = v390[v388];
-									final long v415 = v389[v412];
-									final long v416 = v389[v388];
-									v389[v412] = v416;
-									v389[v388] = v415;
-									v390[v412] = (short) (v414);
-									v390[v388] = (short) (v413);
-									v391[v414] = (short) (v412);
-									v391[v413] = (short) (v388);
+									final int v413 = v389[v412];
+									final int v414 = v389[v388];
+									final long v415 = v391[v412];
+									final long v416 = v391[v388];
+									v391[v412] = v416;
+									v391[v388] = v415;
+									v389[v412] = (short) (v414);
+									v389[v388] = (short) (v413);
+									v390[v414] = (short) (v412);
+									v390[v413] = (short) (v388);
 									final int v424 = (v388 - 1);
 									final int v426 = (int) (v424 >> 1);
 									v388 = v426;
@@ -378,14 +378,14 @@ public final class examples_graph_hills.java {
 							}
 							v277 = v368;
 							v278 = v389;
-							v279 = v390;
-							v280 = v391;
+							v280 = v390;
+							v281 = v391;
 							continue;
 						}
 						int v432 = v377;
-						long[] v433 = v278;
-						short[] v434 = v279;
-						short[] v435 = v280;
+						short[] v433 = v278;
+						short[] v434 = v280;
+						long[] v435 = v281;
 						for (;;) {
 							final int v440 = (2 * v432);
 							final int v442 = (v440 + 1);
@@ -398,8 +398,8 @@ public final class examples_graph_hills.java {
 								boolean v453 = false;
 								if (v452) {
 									final int v457 = (v449 + 1);
-									final long v458 = v433[v457];
-									final long v459 = v433[v449];
+									final long v458 = v435[v457];
+									final long v459 = v435[v449];
 									final boolean v460 = (v458 < v459);
 									v453 = v460;
 								} else {
@@ -412,20 +412,20 @@ public final class examples_graph_hills.java {
 								} else {
 									v464 = v449;
 								}
-								final long v469 = v433[v464];
-								final long v470 = v433[v432];
+								final long v469 = v435[v464];
+								final long v470 = v435[v432];
 								final boolean v471 = (v469 < v470);
 								if (v471) {
-									final int v474 = v434[v432];
-									final int v475 = v434[v464];
-									final long v476 = v433[v432];
-									final long v477 = v433[v464];
-									v433[v432] = v477;
-									v433[v464] = v476;
-									v434[v432] = (short) (v475);
-									v434[v464] = (short) (v474);
-									v435[v475] = (short) (v432);
-									v435[v474] = (short) (v464);
+									final int v474 = v433[v432];
+									final int v475 = v433[v464];
+									final long v476 = v435[v432];
+									final long v477 = v435[v464];
+									v435[v432] = v477;
+									v435[v464] = v476;
+									v433[v432] = (short) (v475);
+									v433[v464] = (short) (v474);
+									v434[v475] = (short) (v432);
+									v434[v474] = (short) (v464);
 									v432 = v464;
 									continue;
 								}
@@ -435,36 +435,36 @@ public final class examples_graph_hills.java {
 						}
 						v277 = v368;
 						v278 = v433;
-						v279 = v434;
-						v280 = v435;
+						v280 = v434;
+						v281 = v435;
 						continue;
 					}
-					v281[v304] = v365;
+					v279[v304] = v365;
 					final int v491 = v280[v304];
-					v278[v491] = v365;
+					v281[v491] = v365;
 					final int v493 = v280[v304];
-					final int v494 = v279[v282];
-					final int v495 = v279[v493];
-					final long v496 = v278[v282];
-					final long v497 = v278[v493];
-					v278[v282] = v497;
-					v278[v493] = v496;
-					v279[v282] = (short) (v495);
-					v279[v493] = (short) (v494);
+					final int v494 = v278[v282];
+					final int v495 = v278[v493];
+					final long v496 = v281[v282];
+					final long v497 = v281[v493];
+					v281[v282] = v497;
+					v281[v493] = v496;
+					v278[v282] = (short) (v495);
+					v278[v493] = (short) (v494);
 					v280[v495] = (short) (v282);
 					v280[v494] = (short) (v493);
 					int v509 = v282;
-					long[] v510 = v278;
-					short[] v511 = v279;
-					short[] v512 = v280;
+					short[] v510 = v278;
+					short[] v511 = v280;
+					long[] v512 = v281;
 					for (;;) {
 						final boolean v517 = (v509 > 0);
 						boolean v518 = false;
 						if (v517) {
-							final long v520 = v510[v509];
+							final long v520 = v512[v509];
 							final int v522 = (v509 - 1);
 							final int v524 = (int) (v522 >> 1);
-							final long v525 = v510[v524];
+							final long v525 = v512[v524];
 							final boolean v526 = (v520 < v525);
 							v518 = v526;
 						} else {
@@ -473,16 +473,16 @@ public final class examples_graph_hills.java {
 						if (v518) {
 							final int v531 = (v509 - 1);
 							final int v533 = (int) (v531 >> 1);
-							final int v534 = v511[v533];
-							final int v535 = v511[v509];
-							final long v536 = v510[v533];
-							final long v537 = v510[v509];
-							v510[v533] = v537;
-							v510[v509] = v536;
-							v511[v533] = (short) (v535);
-							v511[v509] = (short) (v534);
-							v512[v535] = (short) (v533);
-							v512[v534] = (short) (v509);
+							final int v534 = v510[v533];
+							final int v535 = v510[v509];
+							final long v536 = v512[v533];
+							final long v537 = v512[v509];
+							v512[v533] = v537;
+							v512[v509] = v536;
+							v510[v533] = (short) (v535);
+							v510[v509] = (short) (v534);
+							v511[v535] = (short) (v533);
+							v511[v534] = (short) (v509);
 							final int v545 = (v509 - 1);
 							final int v547 = (int) (v545 >> 1);
 							v509 = v547;
@@ -493,8 +493,8 @@ public final class examples_graph_hills.java {
 					final int v549 = (v282 + 1);
 					v277 = v368;
 					v278 = v510;
-					v279 = v511;
-					v280 = v512;
+					v280 = v511;
+					v281 = v512;
 					v282 = v549;
 					continue;
 				}
@@ -503,25 +503,25 @@ public final class examples_graph_hills.java {
 			}
 			final boolean v555 = (v282 > 0);
 			if (v555) {
-				final int v558 = v279[0];
+				final int v558 = v278[0];
 				final int v560 = (v282 - 1);
-				final int v562 = v279[0];
-				final int v563 = v279[v560];
-				final long v565 = v278[0];
-				final long v566 = v278[v560];
-				v278[0] = v566;
-				v278[v560] = v565;
-				v279[0] = (short) (v563);
-				v279[v560] = (short) (v562);
+				final int v562 = v278[0];
+				final int v563 = v278[v560];
+				final long v565 = v281[0];
+				final long v566 = v281[v560];
+				v281[0] = v566;
+				v281[v560] = v565;
+				v278[0] = (short) (v563);
+				v278[v560] = (short) (v562);
 				v280[v563] = (short) (0);
 				v280[v562] = (short) (v560);
 				final int v578 = (v282 - 1);
 				final boolean v580 = (v578 > 0);
 				if (v580) {
 					int v586 = 0;
-					long[] v587 = v278;
-					short[] v588 = v279;
-					short[] v589 = v280;
+					short[] v587 = v278;
+					short[] v588 = v280;
+					long[] v589 = v281;
 					for (;;) {
 						final int v594 = (2 * v586);
 						final int v596 = (v594 + 1);
@@ -534,8 +534,8 @@ public final class examples_graph_hills.java {
 							boolean v607 = false;
 							if (v606) {
 								final int v611 = (v603 + 1);
-								final long v612 = v587[v611];
-								final long v613 = v587[v603];
+								final long v612 = v589[v611];
+								final long v613 = v589[v603];
 								final boolean v614 = (v612 < v613);
 								v607 = v614;
 							} else {
@@ -548,20 +548,20 @@ public final class examples_graph_hills.java {
 							} else {
 								v618 = v603;
 							}
-							final long v623 = v587[v618];
-							final long v624 = v587[v586];
+							final long v623 = v589[v618];
+							final long v624 = v589[v586];
 							final boolean v625 = (v623 < v624);
 							if (v625) {
-								final int v628 = v588[v586];
-								final int v629 = v588[v618];
-								final long v630 = v587[v586];
-								final long v631 = v587[v618];
-								v587[v586] = v631;
-								v587[v618] = v630;
-								v588[v586] = (short) (v629);
-								v588[v618] = (short) (v628);
-								v589[v629] = (short) (v586);
-								v589[v628] = (short) (v618);
+								final int v628 = v587[v586];
+								final int v629 = v587[v618];
+								final long v630 = v589[v586];
+								final long v631 = v589[v618];
+								v589[v586] = v631;
+								v589[v618] = v630;
+								v587[v586] = (short) (v629);
+								v587[v618] = (short) (v628);
+								v588[v629] = (short) (v586);
+								v588[v628] = (short) (v618);
 								v586 = v618;
 								continue;
 							}
@@ -572,8 +572,8 @@ public final class examples_graph_hills.java {
 					v276 = v558;
 					v277 = 0;
 					v278 = v587;
-					v279 = v588;
-					v280 = v589;
+					v280 = v588;
+					v281 = v589;
 					v282 = v578;
 					continue;
 				}
@@ -582,7 +582,7 @@ public final class examples_graph_hills.java {
 				v282 = v578;
 				continue;
 			}
-			final long v645 = v281[9999];
+			final long v645 = v279[9999];
 			v275 = v645;
 			break;
 		}

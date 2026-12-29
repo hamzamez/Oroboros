@@ -212,7 +212,7 @@ func GenNextCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int
 }
 
 func GenNextCalendarReal(v0 int, v1 int, v2 int) bool {
-	if ((v0 < 1) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1))))) {
+	if ((v0 < 1) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))) {
 		return false
 	}
 	return (v2 <= int(GenNextCalendarLength(v0, v1)))
@@ -325,87 +325,96 @@ func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
 			continue
 		}
 		v136 := make([]int, v121)
-		var v140 int = 1
-		v141 := v126
-		v142 := v136
+		var v139 int = 0
+		v140 := v136
+		for ; ; v139 = (v139 + 1) {
+			if (v139 >= v121) {
+				break
+			}
+			v140[v139] = v80[v139]
+			continue
+		}
+		var v153 int = 1
+		v154 := v126
+		v155 := v140
 		for {
-			if (v140 >= v121) {
+			if (v153 >= v121) {
 				break
 			}
-			var v156 int = 0
-			v157 := v142
+			var v169 int = 0
+			v170 := v155
 			for {
-				if (v156 >= v121) {
+				if (v169 >= v121) {
 					break
 				}
-				var v168 int
-				if (v140 < (v121 - v156)) {
-					v168 = (v156 + v140)
+				var v181 int
+				if (v153 < (v121 - v169)) {
+					v181 = (v169 + v153)
 				} else {
-					v168 = v121
+					v181 = v121
 				}
-				var v176 int
-				if (v140 < (v121 - v168)) {
-					v176 = (v168 + v140)
+				var v189 int
+				if (v153 < (v121 - v181)) {
+					v189 = (v181 + v153)
 				} else {
-					v176 = v121
+					v189 = v121
 				}
-				var v183 int = v156
-				var v184 int = v168
-				v185 := v157
+				var v196 int = v169
+				var v197 int = v181
+				v198 := v170
 				for {
-					if ((v183 < v168) && ((v184 < v176) && (v141[v184] < v141[v183]))) {
-						v185[(v183 + (v184 - v168))] = v141[v184]
-						v184 = (v184 + 1)
+					if ((v196 < v181) && ((v197 < v189) && (v154[v197] < v154[v196]))) {
+						v198[(v196 + (v197 - v181))] = v154[v197]
+						v197 = (v197 + 1)
 						continue
 					}
-					if (v183 < v168) {
-						v185[(v183 + (v184 - v168))] = v141[v183]
-						v183 = (v183 + 1)
+					if (v196 < v181) {
+						v198[(v196 + (v197 - v181))] = v154[v196]
+						v196 = (v196 + 1)
 						continue
 					}
-					if (v184 < v176) {
-						v185[v184] = v141[v184]
-						v184 = (v184 + 1)
+					if (v197 < v189) {
+						v198[v197] = v154[v197]
+						v197 = (v197 + 1)
 						continue
 					}
 					break
 				}
-				v156, v157 = v176, v185
+				v169, v170 = v189, v198
 				continue
 			}
-			var v240 int
-			if (v140 < (v121 - v140)) {
-				v240 = (2 * v140)
+			var v253 int
+			if (v153 < (v121 - v153)) {
+				v253 = (2 * v153)
 			} else {
-				v240 = v121
+				v253 = v121
 			}
-			v140, v141, v142 = v240, v157, v141
+			v153, v154, v155 = v253, v170, v154
 			continue
 		}
-		v249 := make([]int, len(v80))
-		var v254 int = 0
-		var v255 int = 0
-		v256 := v249
-		for ; ; v254 = (v254 + 1) {
-			if (v254 >= len(v80)) {
+		v262 := make([]int, len(v80))
+		var v267 int = 0
+		var v268 int = 0
+		v269 := v262
+		for ; ; v267 = (v267 + 1) {
+			if (v267 >= len(v80)) {
 				break
 			}
-			if ((v255 > 0) && (v256[(v255 - 1)] == v141[v254])) {
+			if ((v268 > 0) && (v269[(v268 - 1)] == v154[v267])) {
 				continue
 			}
-			v256[v255] = v141[v254]
-			v255 = (v255 + 1)
+			v269[v268] = v154[v267]
+			v268 = (v268 + 1)
 			continue
 		}
-		var n293 int = v255
-		v293 := make([]int, n293)
-		for v294 := 0; v294 < n293; v294++ {
-			var e293 int
-			e293 = v256[v294]
-			v293[v294] = e293
+		var n306 int = v268
+		v306 := make([]int, n306)
+		for v307 := 0; v307 < n306; v307++ {
+			var e306 int
+			e306 = v269[v307]
+			v306[v307] = e306
 		}
-		return 0, v293
+		return 0, v306
 	}
 	return 1, nil
 }
@@ -461,87 +470,96 @@ func GenNextRelationOf(v0 []int) []int {
 		continue
 	}
 	v22 := make([]int, v7)
-	var v26 int = 1
-	v27 := v12
-	v28 := v22
+	var v25 int = 0
+	v26 := v22
+	for ; ; v25 = (v25 + 1) {
+		if (v25 >= v7) {
+			break
+		}
+		v26[v25] = v0[v25]
+		continue
+	}
+	var v39 int = 1
+	v40 := v12
+	v41 := v26
 	for {
-		if (v26 >= v7) {
+		if (v39 >= v7) {
 			break
 		}
-		var v42 int = 0
-		v43 := v28
+		var v55 int = 0
+		v56 := v41
 		for {
-			if (v42 >= v7) {
+			if (v55 >= v7) {
 				break
 			}
-			var v54 int
-			if (v26 < (v7 - v42)) {
-				v54 = (v42 + v26)
+			var v67 int
+			if (v39 < (v7 - v55)) {
+				v67 = (v55 + v39)
 			} else {
-				v54 = v7
+				v67 = v7
 			}
-			var v62 int
-			if (v26 < (v7 - v54)) {
-				v62 = (v54 + v26)
+			var v75 int
+			if (v39 < (v7 - v67)) {
+				v75 = (v67 + v39)
 			} else {
-				v62 = v7
+				v75 = v7
 			}
-			var v69 int = v42
-			var v70 int = v54
-			v71 := v43
+			var v82 int = v55
+			var v83 int = v67
+			v84 := v56
 			for {
-				if ((v69 < v54) && ((v70 < v62) && (v27[v70] < v27[v69]))) {
-					v71[(v69 + (v70 - v54))] = v27[v70]
-					v70 = (v70 + 1)
+				if ((v82 < v67) && ((v83 < v75) && (v40[v83] < v40[v82]))) {
+					v84[(v82 + (v83 - v67))] = v40[v83]
+					v83 = (v83 + 1)
 					continue
 				}
-				if (v69 < v54) {
-					v71[(v69 + (v70 - v54))] = v27[v69]
-					v69 = (v69 + 1)
+				if (v82 < v67) {
+					v84[(v82 + (v83 - v67))] = v40[v82]
+					v82 = (v82 + 1)
 					continue
 				}
-				if (v70 < v62) {
-					v71[v70] = v27[v70]
-					v70 = (v70 + 1)
+				if (v83 < v75) {
+					v84[v83] = v40[v83]
+					v83 = (v83 + 1)
 					continue
 				}
 				break
 			}
-			v42, v43 = v62, v71
+			v55, v56 = v75, v84
 			continue
 		}
-		var v126 int
-		if (v26 < (v7 - v26)) {
-			v126 = (2 * v26)
+		var v139 int
+		if (v39 < (v7 - v39)) {
+			v139 = (2 * v39)
 		} else {
-			v126 = v7
+			v139 = v7
 		}
-		v26, v27, v28 = v126, v43, v27
+		v39, v40, v41 = v139, v56, v40
 		continue
 	}
-	v135 := make([]int, len(v0))
-	var v140 int = 0
-	var v141 int = 0
-	v142 := v135
-	for ; ; v140 = (v140 + 1) {
-		if (v140 >= len(v0)) {
+	v148 := make([]int, len(v0))
+	var v153 int = 0
+	var v154 int = 0
+	v155 := v148
+	for ; ; v153 = (v153 + 1) {
+		if (v153 >= len(v0)) {
 			break
 		}
-		if ((v141 > 0) && (v142[(v141 - 1)] == v27[v140])) {
+		if ((v154 > 0) && (v155[(v154 - 1)] == v40[v153])) {
 			continue
 		}
-		v142[v141] = v27[v140]
-		v141 = (v141 + 1)
+		v155[v154] = v40[v153]
+		v154 = (v154 + 1)
 		continue
 	}
-	var n179 int = v141
-	v179 := make([]int, n179)
-	for v180 := 0; v180 < n179; v180++ {
-		var e179 int
-		e179 = v142[v180]
-		v179[v180] = e179
+	var n192 int = v154
+	v192 := make([]int, n192)
+	for v193 := 0; v193 < n192; v193++ {
+		var e192 int
+		e192 = v155[v193]
+		v192[v193] = e192
 	}
-	return v179
+	return v192
 }
 
 func GenNextRelationPlace(v0 []int, v1 int) int {
@@ -575,87 +593,96 @@ func GenNextRelationTurned(v0 []int) []int {
 		continue
 	}
 	v30 := make([]int, v7)
-	var v34 int = 1
-	v35 := v12
-	v36 := v30
+	var v33 int = 0
+	v34 := v30
+	for ; ; v33 = (v33 + 1) {
+		if (v33 >= v7) {
+			break
+		}
+		v34[v33] = (((v0[v33] & 8388607) * 8388608) + (v0[v33] >> 23))
+		continue
+	}
+	var v55 int = 1
+	v56 := v12
+	v57 := v34
 	for {
-		if (v34 >= v7) {
+		if (v55 >= v7) {
 			break
 		}
-		var v50 int = 0
-		v51 := v36
+		var v71 int = 0
+		v72 := v57
 		for {
-			if (v50 >= v7) {
+			if (v71 >= v7) {
 				break
 			}
-			var v62 int
-			if (v34 < (v7 - v50)) {
-				v62 = (v50 + v34)
+			var v83 int
+			if (v55 < (v7 - v71)) {
+				v83 = (v71 + v55)
 			} else {
-				v62 = v7
+				v83 = v7
 			}
-			var v70 int
-			if (v34 < (v7 - v62)) {
-				v70 = (v62 + v34)
+			var v91 int
+			if (v55 < (v7 - v83)) {
+				v91 = (v83 + v55)
 			} else {
-				v70 = v7
+				v91 = v7
 			}
-			var v77 int = v50
-			var v78 int = v62
-			v79 := v51
+			var v98 int = v71
+			var v99 int = v83
+			v100 := v72
 			for {
-				if ((v77 < v62) && ((v78 < v70) && (v35[v78] < v35[v77]))) {
-					v79[(v77 + (v78 - v62))] = v35[v78]
-					v78 = (v78 + 1)
+				if ((v98 < v83) && ((v99 < v91) && (v56[v99] < v56[v98]))) {
+					v100[(v98 + (v99 - v83))] = v56[v99]
+					v99 = (v99 + 1)
 					continue
 				}
-				if (v77 < v62) {
-					v79[(v77 + (v78 - v62))] = v35[v77]
-					v77 = (v77 + 1)
+				if (v98 < v83) {
+					v100[(v98 + (v99 - v83))] = v56[v98]
+					v98 = (v98 + 1)
 					continue
 				}
-				if (v78 < v70) {
-					v79[v78] = v35[v78]
-					v78 = (v78 + 1)
+				if (v99 < v91) {
+					v100[v99] = v56[v99]
+					v99 = (v99 + 1)
 					continue
 				}
 				break
 			}
-			v50, v51 = v70, v79
+			v71, v72 = v91, v100
 			continue
 		}
-		var v134 int
-		if (v34 < (v7 - v34)) {
-			v134 = (2 * v34)
+		var v155 int
+		if (v55 < (v7 - v55)) {
+			v155 = (2 * v55)
 		} else {
-			v134 = v7
+			v155 = v7
 		}
-		v34, v35, v36 = v134, v51, v35
+		v55, v56, v57 = v155, v72, v56
 		continue
 	}
-	v142 := make([]int, v7)
-	var v147 int = 0
-	var v148 int = 0
-	v149 := v142
-	for ; ; v147 = (v147 + 1) {
-		if (v147 >= v7) {
+	v163 := make([]int, v7)
+	var v168 int = 0
+	var v169 int = 0
+	v170 := v163
+	for ; ; v168 = (v168 + 1) {
+		if (v168 >= v7) {
 			break
 		}
-		if ((v148 > 0) && (v149[(v148 - 1)] == v35[v147])) {
+		if ((v169 > 0) && (v170[(v169 - 1)] == v56[v168])) {
 			continue
 		}
-		v149[v148] = v35[v147]
-		v148 = (v148 + 1)
+		v170[v169] = v56[v168]
+		v169 = (v169 + 1)
 		continue
 	}
-	var n183 int = v148
-	v183 := make([]int, n183)
-	for v184 := 0; v184 < n183; v184++ {
-		var e183 int
-		e183 = v149[v184]
-		v183[v184] = e183
+	var n204 int = v169
+	v204 := make([]int, n204)
+	for v205 := 0; v205 < n204; v205++ {
+		var e204 int
+		e204 = v170[v205]
+		v204[v205] = e204
 	}
-	return v183
+	return v204
 }
 
 func GenNextRelationUnion(v0 []int, v1 []int) []int {
@@ -1696,29 +1723,29 @@ func GenRead(v0 int) ([]string, []int, []int, []int) {
 		v963[v962] = v960[v962]
 		continue
 	}
-	v978 := make([]int, 1)
-	var v983 int = 0
+	v979 := make([]int, 1)
 	var v984 int = 0
-	v985 := v978
-	for ; ; v983 = (v983 + 1) {
-		if (v983 >= 1) {
+	var v985 int = 0
+	v986 := v979
+	for ; ; v984 = (v984 + 1) {
+		if (v984 >= 1) {
 			break
 		}
-		if ((v984 > 0) && (v985[(v984 - 1)] == v963[v983])) {
+		if ((v985 > 0) && (v986[(v985 - 1)] == v963[v984])) {
 			continue
 		}
-		v985[v984] = v963[v983]
-		v984 = (v984 + 1)
+		v986[v985] = v963[v984]
+		v985 = (v985 + 1)
 		continue
 	}
-	var n1020 int = v984
-	v1020 := make([]int, n1020)
-	for v1021 := 0; v1021 < n1020; v1021++ {
-		var e1020 int
-		e1020 = v985[v1021]
-		v1020[v1021] = e1020
+	var n1021 int = v985
+	v1021 := make([]int, n1021)
+	for v1022 := 0; v1022 < n1021; v1022++ {
+		var e1021 int
+		e1021 = v986[v1022]
+		v1021[v1022] = e1021
 	}
-	return v932, (GenNextRelationOf(v937)), (GenNextRelationOf(v948)), v1020
+	return v932, (GenNextRelationOf(v937)), (GenNextRelationOf(v948)), v1021
 }
 
 func GenShow(v0 []string, v1 []int, v2 []int) int {

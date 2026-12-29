@@ -453,3 +453,33 @@ func TestAnEmptyRuleIsATable(t *testing.T) {
 		{"of one", "", strings.Replace(src, "N", "0", 1), "", nil, ""},
 	})
 }
+
+// A FUNCTION NOBODY CALLS ASKS NOTHING OF WHAT IT CALLS: its kinds are read on code that is thrown away. A module holding one whose table is by a rule that calls another refused every program that used the module (raylib's ReadFloats).
+func TestAFunctionNobodyCallsAsksNothing(t *testing.T) {
+	const m = `use llvm
+set Byte = 0..255
+fn whole(b ∈ Array(Byte), k ∈ 0..2^62) (r ∈ 0..2^32-1) where k + 4 <= len(b) { b[k] + 256 * b[k + 1] + 65536 * b[k + 2] + 16777216 * b[k + 3] }
+fn real(b ∈ Array(Byte), k ∈ 0..2^62) (r ∈ llvm.float) where k + 4 <= len(b) { llvm.from_bits_float(whole(b, k)) }
+pub fn reals(n ∈ 0..2^32-1) (Array(llvm.float)) {
+    var b := array { 0 : _ ∈ 0..4 * n - 1 }
+    if n > 0 { b[0] := 7 } else { () }
+    array { real(b, 4 * i) : i ∈ 0..n - 1 }
+}
+pub fn three() (Int) { 3 }
+`
+	gen := func() error {
+		_, err := surfaceGen(t, "windows", map[string]string{"held.oro": m, "p.oro": "use held\nuse win/print\nexport fn main() { print.print_int(held.three()) }\n"})
+		return err
+	}
+	if err := gen(); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting(t, []*bool{&eval.PlantKindsAsked}, func() {
+		if err := gen(); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
+			t.Errorf("with the fault the program is told so, and got %v", err)
+		}
+	})
+}

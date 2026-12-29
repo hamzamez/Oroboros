@@ -482,14 +482,22 @@ func (p *Program) Kinds() (err error) {
 	}
 	sort.Strings(ns)
 	for _, n := range ns {
-		if _, err := p.atUnknowns(n); err != nil {
-			if u, ok := err.(unknowns); ok && u.sort {
-				return fmt.Errorf("%s: %s", core.ShowName(n), u.msg)
-			}
+		// ITS CODE IS THROWN AWAY, and so asked nothing (ledger.go): a table by a rule made to see its entries' kind said that what the rule calls had been given its arguments, by a program that never calls it, and every program was
+		// refused that used a module holding such a function (unreached-2026-12-29).
+		at := p.led.at()
+		_, err := p.atUnknowns(n)
+		if !PlantKindsAsked {
+			p.led.back(at)
+		}
+		if u, ok := err.(unknowns); ok && u.sort {
+			return fmt.Errorf("%s: %s", core.ShowName(n), u.msg)
 		}
 	}
 	return nil
 }
+
+// PlantKindsAsked keeps what it wrote (TestAFunctionNobodyCallsAsksNothing).
+var PlantKindsAsked bool
 
 // reads is arguments as they are now, a place by what it holds.
 func (e *ev) reads(as []Val) []Val {

@@ -333,6 +333,8 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
+	defer func(was map[string]string) { p.ofVar = was }(p.ofVar)
+	p.ofVar = map[string]string{}
 	var as []Val
 	for i, q := range def.Params {
 		if sig.Params[i].Arrow != nil {
@@ -341,6 +343,7 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 		}
 		q = ownVariable(q)
 		s.Params = append(s.Params, q)
+		p.ofVar[q] = p.denotes(sig.Params[i].Type)
 		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
 	}
 	body := &region{Region: &ir.Region{T: ir.TYield}}

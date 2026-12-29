@@ -26,8 +26,9 @@ type claimant struct {
 	elems []Val // the tables whose elements it speaks of as a set
 	args  []ir.V
 	n     int
-	cases int // how many more cases of the quantifier being run are staged, 0 where none is (quantified)
-	base  int // the places that were before the formula: what it may read and never write (ADR 0049)
+	cases int               // how many more cases of the quantifier being run are staged, 0 where none is (quantified)
+	of    map[string]string // the types of its variables, where they are known
+	base  int               // the places that were before the formula: what it may read and never write (ADR 0049)
 }
 
 // arg is the operand v, named by the value it is. AN OPERAND HAS A PLACE ONCE THE CLAIM IS WHOLE (placed), since a term is kept by whoever was given it, a rule or a function made in the claim, and may be
@@ -306,6 +307,9 @@ func (e *ev) noTruth(name string, as []Val) {
 		if _, is := a.(prop); (is || e.sortOf(e.read(a)) == "bool") && !PlantTruthIsANumber {
 			panic(undecided{fmt.Sprintf("%s takes numbers, and is given a truth", core.ShowName(name))})
 		}
+		if e.isText(a) {
+			panic(undecided{fmt.Sprintf("%s takes numbers, and is given a text", core.ShowName(name))})
+		}
 	}
 }
 
@@ -450,6 +454,15 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	if n := len(as) - 1; known && p.Variadic && n >= 0 && law == nil && !PlantListIsATable {
 		if l, ok := e.read(as[n]).(graph); ok {
 			as = append(append([]Val(nil), as[:n]...), l.vs...)
+		}
+	}
+	if _, bit := ir.LanguageOp[name]; bit {
+		e.noTruth(name, as)
+	} else if known {
+		for i, a := range as {
+			if i < len(p.Args) && !p.Variadic {
+				e.givenKind(name, a, e.prog.denotes(p.Args[i]))
+			}
 		}
 	}
 	var xs []*ir.Expr
@@ -738,6 +751,7 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 			return prop{ir.All(ir.Implies(x, y), ir.Implies(y, x))}
 		}
 	}
+	e.textBesideNumber(a, b)
 	if rel != "eq" && rel != "ne" {
 		e.noTruth(map[string]string{"lt": "<", "le": "<=", "gt": ">", "ge": ">="}[rel], []Val{a, b})
 	}
@@ -867,6 +881,11 @@ func (e *ev) quantifiedAt(name string, as []Val) *ir.Prop {
 	}
 	var xs []string
 	v := e.anElement(e.rowsIn(as[0]), &xs)
+	if t, ok := v.(term); ok && len(xs) == 1 && e.logic.of[xs[0]] == "" {
+		if base, _, ok := e.conditioned(as[0]); ok {
+			e.ofType(t, base)
+		}
+	}
 	k := ir.PForall
 	if name == core.ExistsName {
 		k = ir.PExists
@@ -905,7 +924,9 @@ func (e *ev) anElement(ty string, xs *[]string) Val {
 		e.logic.n++
 		x := fmt.Sprintf("x%d", e.logic.n)
 		*xs = append(*xs, x)
-		return term{&ir.Expr{K: ir.EVar, X: x}}
+		v := term{&ir.Expr{K: ir.EVar, X: x}}
+		e.ofType(v, ty)
+		return v
 	}
 	vs := make([]Val, len(ts))
 	for i, t := range ts {
@@ -983,6 +1004,7 @@ func (e *ev) member(v Val, s Val) *ir.Prop {
 	switch s := s.(type) {
 	case tup: // lo..hi
 		if len(s.vs) == 2 {
+			e.textBesideNumber(v, integer(0))
 			var ps []*ir.Prop
 			if !openEnd(s.vs[0]) {
 				ps = append(ps, ir.Cmp("le", e.termOf(s.vs[0]), e.termOf(v)))
@@ -1171,6 +1193,7 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		return e.inVariant(v, vr)
 	}
 	if lo, hi, ok := core.RangeEnds(ty); ok {
+		e.textBesideNumber(v, integer(0))
 		var ps []*ir.Prop
 		if lo != nil {
 			ps = append(ps, ir.Cmp("ge", e.termOf(v), ir.ConstBig(lo)))

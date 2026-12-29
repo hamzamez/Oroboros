@@ -639,13 +639,9 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims;
 - that a loop ends is not read from a claim, `t = p.tail(at); assert t < at; again(t, …)`: the size-change analysis reads intervals and guards.
 
-<<<<<<< HEAD
 **From the sort of any set** ([sortany](../../gauntlet/results/sortany-2026-12-29.md), 2026-12-29): the second buffer of `sort.by` begins as a copy of the table, 6% of sorting integers on Windows. Nothing reads what it began with, and the compiler does not see that across the exchange of the two buffers (`ir/fill.go`'s theorem is of one).
 
-**From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, and the book's finding 396, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
-=======
 **From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
->>>>>>> cover
 - **a target cannot say how near an operation is**: GLSL's `a / b` is within 2.5 units of the last place and not `a ÷ b` rounded, so that target has no division;
 - **an integer beside a number of `F32`** is not converted, only beside one of `F64` (`conversion` of `ir/doubles.go`); one that an `if` chose beside neither; and an integer given where a `float` is asked ends at the verifier, with no line of the program;
 - `round(glsl.F32, x + 1)`, the set named by the target's module, is "not rounded", where `num.F32` is taken;

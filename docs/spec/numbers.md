@@ -238,6 +238,10 @@ truncated quotient by the remainder's sign and size (`'nearest` compares 2|r| wi
 operation the expansion writes is an integer operation, so the decision then proves it inside the word,
 or refuses the program. That is the soundness argument, the same as `ir/pairs.go`'s.
 
+**A table of numbers** (ADR 0318) is the table of their numerators over one denominator, by the same least fixed point: a value stored is brought to the table's scale, an entry read is at it, and two
+names of one storage, at a join, a store, a freeze or a segment, are equated. A declared grid, `Array(D(2, 0..1000))`, is the denominator, and a table on another is refused. A claim reads `t[i]` as
+m[i]/s. A map's values and a cell a host writes are integers still.
+
 ### 6.2 Doubles: a rounding realized by a declaration's `ensure`
 
 A double represents F64 by the abstraction function d(x) = the real a finite binary64 x denotes: onto

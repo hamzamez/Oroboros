@@ -48,8 +48,8 @@ import (
 // set's ends, a ÷'s divisor not zero, an ascription's value inside its grid.
 //
 // Not built here (numbers.md §9, §10): a quotient by a value that is no constant,
-// nor of a small finite set, outside a rounding (the rational of any size), an N value at a host call, in a
-// table, or in a map, and a denominator past maxDen.
+// nor of a small finite set, outside a rounding (the rational of any size), an N value at a host call or in a
+// map, and a denominator past maxDen.
 func SelectNumbers(tg *emit.Target, f *Func) (bool, error) {
 	_, changed, err := selectNumbers(tg, f)
 	if changed && err == nil {
@@ -192,6 +192,63 @@ type nonzero struct {
 	at   V // what the quotient gives, where v is asked
 }
 
+// A TABLE OF NUMBERS IS ONE NUMERATOR A PLACE OVER ONE DENOMINATOR (ADR 0318): the table's entries are given the least grid that holds all that is stored in it, and it is a table of integers there. So a table has a denominator
+// as a value has, and two names of one storage have the same, for no numerator in it can be read at two scales: where a value's join raises one side, a table's equates the two.
+
+// leafEntry is what a table's innermost entry is, and whether ty is a table.
+func leafEntry(ty string) (string, bool) {
+	el := core.ArrayElem(ty)
+	if el == "" {
+		return "", false
+	}
+	if in, ok := leafEntry(el); ok {
+		return in, true
+	}
+	return el, true
+}
+
+func (n *numbers) isTable(v V) bool { return NumberTable(n.f.Types[v]) }
+
+// NumberTable is whether a type is a table whose innermost entries are numbers of N.
+func NumberTable(ty string) bool {
+	el, ok := leafEntry(ty)
+	return ok && (el == core.NumType || decType(el))
+}
+
+// entriesAt is a table's type with its entries as numerators: a declared grid's by its ends, any other's an integer.
+func entriesAt(ty string) string {
+	el, _ := leafEntry(ty)
+	to := "int"
+	if _, lo, hi, ok := gridOf(el); ok && decType(el) {
+		to = "int " + lo.String() + " " + hi.String()
+	}
+	return strings.TrimSuffix(ty, el) + to
+}
+
+// one makes the entries of two names of one storage be of one denominator, reporting a change.
+func (n *numbers) one(v, w V) bool {
+	if PlantTablesApart {
+		return n.join(v, w)
+	}
+	a := n.join(v, w)
+	return n.join(w, v) || a
+}
+
+// flow is a value given to another, a join's, a table's or one read of a table: two tables are one storage, and any other value is brought to the scale of where it goes.
+func (n *numbers) flow(to, from V) bool {
+	if n.isTable(to) && n.isTable(from) {
+		return n.one(to, from)
+	}
+	return n.join(to, from)
+}
+
+// PlantOnlyProvenSets: see decide (TestATableOfNumbers).
+var PlantOnlyProvenSets bool
+
+// PlantTablesApart raises the one name of a storage and leaves the other, PlantStoredAsItIs stores a numerator at its own scale, and PlantClaimOfEntries reads a table's entries in a claim as the integers
+// they are held as (TestATableOfNumbers).
+var PlantTablesApart, PlantStoredAsItIs, PlantClaimOfEntries bool
+
 func (n *numbers) isNum(v V) bool { return n.f.Types[v] == core.NumType || decType(n.f.Types[v]) }
 
 func decType(ty string) bool { _, _, _, ok := core.GridRange(ty); return ok }
@@ -209,14 +266,14 @@ func (n *numbers) any() bool {
 				found = true
 			}
 			for _, v := range s.Res {
-				if n.isNum(v) {
+				if n.isNum(v) || n.isTable(v) {
 					found = true
 				}
 			}
 		}
 	})
 	for _, p := range n.f.Params {
-		if n.isNum(p) {
+		if n.isNum(p) || n.isTable(p) {
 			found = true
 		}
 	}
@@ -233,7 +290,7 @@ var bigOne = big.NewInt(1)
 
 // sc is a value's denominator: an integer's is 1.
 func (n *numbers) sc(v V) *big.Int {
-	if d := n.den[v]; d != nil && n.isNum(v) {
+	if d := n.den[v]; d != nil && (n.isNum(v) || n.isTable(v)) {
 		return d
 	}
 	return bigOne
@@ -263,7 +320,7 @@ var PlantLcmAsMax bool
 // unbound puts v at the top of the divisibility lattice, reporting a change: a
 // rational of any size, two integers.
 func (n *numbers) unbound(v V) bool {
-	if !n.isNum(v) || n.inf[v] {
+	if !n.isNum(v) && !n.isTable(v) || n.inf[v] {
 		return false
 	}
 	n.inf[v] = true
@@ -280,7 +337,7 @@ func (n *numbers) join(v, w V) bool {
 
 // raise joins d into v's denominator, reporting a change.
 func (n *numbers) raise(v V, d *big.Int) bool {
-	if !n.isNum(v) || n.inf[v] || divides(d, n.sc(v)) && n.den[v] != nil {
+	if !n.isNum(v) && !n.isTable(v) || n.inf[v] || divides(d, n.sc(v)) && n.den[v] != nil {
 		return false
 	}
 	j := lcm(n.sc(v), d)
@@ -475,6 +532,23 @@ func (n *numbers) scales() error {
 		} else if n.f.Types[p] == core.NumType {
 			return fmt.Errorf("%s: a parameter of sort N names no grid, so no numerator holds it: "+
 				"declare it in D(k, lo..hi) (ADR 0086, numbers.md §2)", n.f.Name)
+		} else if n.isTable(p) {
+			d, err := n.declared(p, "it is given")
+			if err != nil {
+				return err
+			}
+			n.den[p] = d
+		}
+	}
+	for j, ty := range n.f.Results {
+		if d, ok := gridOfEntries(ty); ok { // a table goes out on its declared grid, so it is made on it
+			for _, y := range exitsOf(n.f.Body, TYield) {
+				if j < len(y) {
+					n.raise(y[j], d)
+				}
+			}
+		} else if NumberTable(ty) && !PlantNumberReturned {
+			return fmt.Errorf("%s: a result is a table of numbers that names no grid, so no numerators a caller reads hold it: declare its entries in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0318)", n.f.Name)
 		}
 	}
 	for iter := 0; ; iter++ {
@@ -496,6 +570,9 @@ func (n *numbers) scales() error {
 		if iter > 4*maxDenBits+8 {
 			return fmt.Errorf("%s: the scales did not settle", n.f.Name)
 		}
+	}
+	if err := n.tables(); err != nil {
+		return err
 	}
 	// THE DECLARED RESULT'S GRID is where every exit goes.
 	for j, ty := range n.f.Results {
@@ -522,6 +599,68 @@ func (n *numbers) scales() error {
 		}
 	}
 	return nil
+}
+
+// gridOfEntries is the denominator of the grid a table's type declares its entries in.
+func gridOfEntries(ty string) (*big.Int, bool) {
+	el, ok := leafEntry(ty)
+	if !ok {
+		return nil, false
+	}
+	d, _, _, is := core.GridRange(el)
+	return d, is
+}
+
+func (n *numbers) declared(p V, how string) (*big.Int, error) {
+	if d, ok := gridOfEntries(n.f.Types[p]); ok {
+		return d, nil
+	}
+	return nil, fmt.Errorf("%s: a table of numbers %s names no grid, so no numerators hold it: declare its entries in D(k, lo..hi) (ADR 0318)", n.f.Name, how)
+}
+
+// tables is what the least grids owe where a table's was declared: the storage is on no finer one, since its numerators are read at the declared.
+func (n *numbers) tables() error {
+	on := func(v V, ty string) error {
+		d, ok := gridOfEntries(ty)
+		switch {
+		case !ok || PlantTablesApart:
+			return nil
+		case n.inf[v]:
+			return fmt.Errorf("%s: a table of numbers in %s is given one whose denominator is data: no grid is proven to hold it; round it there (ADR 0318)", n.f.Name, core.ShowSet(strings.TrimPrefix(strings.TrimPrefix(ty, "buffer "), "array ")))
+		case n.sc(v).Cmp(d) != 0:
+			return fmt.Errorf("%s: a table of numbers is declared on the grid %s, and what is stored in it is on %s: round it there (ADR 0318)", n.f.Name, showDen(d), showDen(n.sc(v)))
+		}
+		return nil
+	}
+	for _, p := range n.f.Params {
+		if err := on(p, n.f.Types[p]); err != nil {
+			return err
+		}
+	}
+	for j, ty := range n.f.Results {
+		for _, y := range exitsOf(n.f.Body, TYield) {
+			if j < len(y) {
+				if err := on(y[j], ty); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	var err error
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == OThe && NumberTable(s.Type) && err == nil {
+				err = on(s.Res[0], s.Type)
+			}
+			for _, v := range s.Res {
+				if n.inf[v] && n.isTable(v) && err == nil {
+					err = fmt.Errorf("%s: a number whose denominator is data is stored in a table: no grid is proven to hold its entries; round it onto one (ADR 0318)", n.f.Name)
+				}
+			}
+		}
+	})
+	return err
 }
 
 // PlantNumberReturned lets an entry point return a number on no declared grid,
@@ -630,6 +769,13 @@ func (n *numbers) step(s *Stmt) bool {
 				"or a range (numbers.md §2)", n.f.Name, core.ShowSet(s.Type))
 		}
 	case OThe:
+		if n.isTable(s.Res[0]) || n.isTable(s.Args[0]) {
+			if d, ok := gridOfEntries(s.Type); ok {
+				changed = n.raise(s.Res[0], d) || changed
+			}
+			changed = n.one(s.Res[0], s.Args[0]) || changed
+			return changed
+		}
 		if d, _, _, ok := core.GridRange(s.Type); ok {
 			if n.inf[s.Args[0]] {
 				n.fail("%s: %s is ascribed a value whose denominator is data: no grid is proven to hold it; "+
@@ -643,19 +789,19 @@ func (n *numbers) step(s *Stmt) bool {
 	case OLoop:
 		body := s.Sub[0]
 		for j, p := range body.Params {
-			changed = n.join(p, s.Args[j]) || changed
+			changed = n.flow(p, s.Args[j]) || changed
 		}
 		for _, c := range exitsOf(body, TContinue) {
 			for j, a := range c {
 				if j < len(body.Params) {
-					changed = n.join(body.Params[j], a) || changed
+					changed = n.flow(body.Params[j], a) || changed
 				}
 			}
 		}
 		for _, b := range exitsOf(body, TBreak) {
 			for j, a := range b {
 				if j < len(s.Res) {
-					changed = n.join(s.Res[j], a) || changed
+					changed = n.flow(s.Res[j], a) || changed
 				}
 			}
 		}
@@ -664,22 +810,47 @@ func (n *numbers) step(s *Stmt) bool {
 			for _, y := range exitsOf(sub, TYield) {
 				for j, a := range y {
 					if j < len(s.Res) {
-						changed = n.join(s.Res[j], a) || changed
+						changed = n.flow(s.Res[j], a) || changed
 					}
 				}
 			}
 		}
 	case OCall:
 		for _, v := range append(append([]V{}, s.Args...), s.Res...) {
-			if n.isNum(v) {
+			if n.isNum(v) || n.isTable(v) {
 				n.fail("%s: a number of N reaching %s, a host call: its representation there is not built "+
 					"(numbers.md §9, part 4); round it to an integer first", n.f.Name, core.ShowName(s.Name))
 			}
 		}
-	case OIndex, OSet, OArray, OTabulate, OMap, ORead, OInsert, OCellRef, OCellGet, OCellFresh, ONew, ONewMap, OFreeze, OCopyMap:
+	case OIndex:
+		if n.isTable(s.Args[0]) {
+			changed = n.flow(s.Res[0], s.Args[0]) || changed
+		}
+	case OSet:
+		if n.isTable(s.Args[0]) {
+			changed = n.one(s.Res[0], s.Args[0]) || changed
+			changed = n.flow(s.Res[0], s.Args[len(s.Args)-1]) || changed
+		}
+	case OArray:
+		if n.isTable(s.Res[0]) {
+			for _, a := range s.Args {
+				changed = n.flow(s.Res[0], a) || changed
+			}
+		}
+	case OTabulate:
+		if n.isTable(s.Res[0]) {
+			for _, y := range exitsOf(s.Sub[0], TYield) {
+				changed = n.flow(s.Res[0], y[0]) || changed
+			}
+		}
+	case OFreeze, ORestrict:
+		if n.isTable(s.Res[0]) {
+			changed = n.one(s.Res[0], s.Args[0]) || changed
+		}
+	case OMap, ORead, OInsert, OCellRef, OCellGet, OCellFresh, OCellSet, ONewMap, OCopyMap:
 		for _, v := range append(append([]V{}, s.Args...), s.Res...) {
-			if n.isNum(v) {
-				n.fail("%s: a number of N in a table, a map or a cell is not built (numbers.md §9)", n.f.Name)
+			if n.isNum(v) || n.isTable(v) {
+				n.fail("%s: a number of N in a map, or in a cell a host writes, is not built (numbers.md §9)", n.f.Name)
 			}
 		}
 	}
@@ -701,7 +872,16 @@ func (n *numbers) rewrite() {
 		}
 	}
 	n.realign()
+	for j, ty := range n.f.Results {
+		if NumberTable(ty) {
+			n.f.Results[j] = entriesAt(ty)
+		}
+	}
 	for _, p := range n.f.Params {
+		if n.isTable(p) {
+			n.f.Types[p] = entriesAt(n.f.Types[p])
+			continue
+		}
 		if _, lo, hi, ok := gridOf(n.f.Types[p]); ok && decType(n.f.Types[p]) {
 			n.f.Types[p] = "int " + lo.String() + " " + hi.String()
 		}
@@ -709,6 +889,9 @@ func (n *numbers) rewrite() {
 	for v, ty := range n.f.Types {
 		if ty == core.NumType || decType(ty) {
 			n.f.Types[v] = "int"
+		} else if NumberTable(ty) {
+			el, _ := leafEntry(ty)
+			n.f.Types[v] = strings.TrimSuffix(ty, el) + "int"
 		}
 	}
 }
@@ -804,6 +987,14 @@ func (n *numbers) rational(r *Region, s Stmt) {
 		n.is(r, res, p, s)
 		n.is(r, dr, q, s)
 	}
+}
+
+// stored is v as t's entries are held.
+func (n *numbers) stored(r *Region, v, t V) V {
+	if PlantStoredAsItIs || n.isTable(v) {
+		return v
+	}
+	return n.up(r, v, n.sc(v), n.sc(t))
 }
 
 // up appends to r the multiplication taking v's numerator from denominator
@@ -1005,6 +1196,26 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 			n.within = append(n.within, bound{v: a, lo: lo, hi: hi, what: "the ascription to " + core.ShowSet(s.Type), d: -1, line: s.Line})
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{a}, Res: s.Res, Src: s.Src})
+	case s.Op == OThe && n.isTable(s.Res[0]):
+		s.Type = entriesAt(s.Type)
+		r.Stmts = append(r.Stmts, s)
+	case s.Op == ONew && NumberTable(s.Type):
+		s.Type = entriesAt(s.Type)
+		r.Stmts = append(r.Stmts, s)
+	case s.Op == OSet && n.isTable(s.Args[0]):
+		j := len(s.Args) - 1
+		s.Args[j] = n.stored(r, s.Args[j], s.Res[0])
+		r.Stmts = append(r.Stmts, s)
+	case s.Op == OArray && n.isTable(s.Res[0]):
+		for j, a := range s.Args {
+			s.Args[j] = n.stored(r, a, s.Res[0])
+		}
+		r.Stmts = append(r.Stmts, s)
+	case s.Op == OTabulate && n.isTable(s.Res[0]):
+		if !PlantStoredAsItIs {
+			n.alignExits(s.Sub[0], TYield, 0, n.sc(s.Res[0]))
+		}
+		r.Stmts = append(r.Stmts, s)
 	case s.Op == OLoop:
 		body := s.Sub[0]
 		for j, p := range body.Params {
@@ -1223,9 +1434,22 @@ func (n *numbers) clamp(r *Region, q V, lo, hi *big.Int) V {
 // intervals, or refuses the program saying which (ADR 0037's procedure, the
 // intervals' route).
 func (n *numbers) decide() error {
+	// A ROUNDING IS TAKEN TO BE IN ITS SET WHILE ALL OF THEM ARE DECIDED: each owes it where it is made, of operands made before it, so the first to fail would fail of what no failure had touched (induction on the run). Without it, one
+	// whose operand is what it stored in a table a turn before could not be decided. Where one is not proven the program is refused, and nothing is left of what was taken. PlantOnlyProvenSets.
+	proven := map[V]string{}
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OThe && len(s.Args) == 1 && !PlantOnlyProvenSets {
+				for _, b := range n.within {
+					if b.v == s.Args[0] && b.lo != nil && b.hi != nil {
+						s.Type = "int " + b.lo.String() + " " + b.hi.String()
+					}
+				}
+			}
+		}
+	})
 	fs := analyse(n.tg, n.f)
 	var bad []failed
-	proven := map[V]string{}
 	// A DIVISOR IS NOT 0 BY WHAT IS KNOWN, and not by its interval alone, which has no hole: `where b != 0` of a b in -20..20 (numbersets-2026-12-25). Asked only where the interval has 0 in it.
 	never, asked := map[V]bool{}, map[V]bool{}
 	apart := func(z nonzero) bool {

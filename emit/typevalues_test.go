@@ -122,12 +122,14 @@ export fn f() { fmt.Println("error") }`); err != nil {
 	}
 }
 
-// A SET OF THE LANGUAGE'S IS SAID BESIDE A DEFINITION OF ITS NAME WRITTEN SMALL: `fn string` leaves String as it is, and `Array(Int) inout` stands beside `fn buffer` and `fn int`. A program's own `set string` is its own.
+// A SET OF THE LANGUAGE'S IS SAID BESIDE A DEFINITION OF ITS NAME WRITTEN SMALL: `fn string` leaves String as it is, and `Array(Int) inout`, `Int inout` and a pair stand beside `fn buffer`, `fn int`, `fn cell` and `fn prod`. A program's own `set string` is its own.
 func TestASetOfTheLanguagesIsNoDefinitions(t *testing.T) {
 	const src = `fn string(n ∈ Int) (String) { decimal(n) }
 fn int(s ∈ String) (Int) { len(utf8_encode(s)) }
 fn buffer(b ∈ Array(Int) inout) () { b[0] := 1 }
-export fn f(n ∈ 0..9) (String) { var b := array { 0 }; buffer(b); string(int(string(n)) + b[0]) }`
+fn cell(p ∈ Int inout) () { p := p + 1 }
+fn prod(n ∈ 0..9) (Int × Int) { (n, n + 1) }
+export fn f(n ∈ 0..9) (String) { var b := array { 0 }; buffer(b); var k := 1; cell(k); (x, y) = prod(n); string(int(string(n)) + b[0] + k + x + y) }`
 	if _, _, err := normalizeOn(t, goNative(t), src); err != nil {
 		t.Errorf("a definition named by a set's word, small: %v", err)
 	}

@@ -73,7 +73,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		e.fitsWithin(w.b, ty, where)
 	case tab:
 		cs := core.ProdTypes(el)
-		if leaves := e.prog.columnsOf(el, "[]"); len(leaves) == len(w.cols) && len(leaves) > 1 && !PlantInnerSizesUnasked {
+		if leaves := e.prog.columnsOf(el, "[]"); len(leaves) == len(w.cols) && (len(leaves) > 1 || core.IsRecord(el) && !PlantOneFieldIsTheRecord) && !PlantInnerSizesUnasked {
 			for i, c := range w.cols {
 				for _, over := range leaves[i].over {
 					was := e.into(over)
@@ -294,3 +294,6 @@ func (e *ev) rowsOneSort(rows [][2]Val) {
 	e.ofOneSort(ks, "a map's keys are of one sort, and the key of its row")
 	e.ofOneSort(xs, "a map's values are of one sort, and the value of its row")
 }
+
+// PlantOneFieldIsTheRecord claims the one column of a table of one-field records at the record's set, as before: under a tag such a table was refused (TestATableOfOneFieldRecords).
+var PlantOneFieldIsTheRecord bool

@@ -21,7 +21,10 @@
 // needs no more than i and j in their ranges.
 //
 // The law is tried on random tables, and against Go's encoding/csv (cmd/build/nextcodec_test.go).
+use double
+use int
 use next/occurs
+use num
 use result
 use next/texts
 use sort
@@ -279,6 +282,91 @@ pub fn row_by(fields ∈ Array(String), sep ∈ Separator) (String) where len(fi
 }
 
 pub fn row(fields ∈ Array(String)) (String) where len(fields) >= 1 { row_by(fields, 44) }
+
+// --- rows as records -----------------------------------------------------------------------------------------------------------------------
+
+//   set Spent = record { Date ∈ String, Amount ∈ D(2, -10^9..10^9), Note ∈ Option(String) }
+//   case csv.records(Spent, t) { result.'ok(rows) -> rows[0].Amount …; result.'err(e) -> io.print_line(csv.lacks(e)) }
+//   csv.of(Spent, rows)                                           // "Amount,Date,Note" and a line for each
+//
+// The first row names the columns, and a record's fields are found by those names, in whatever order they stand; a column that is no field's is passed over. A field is a number, a Bool, a text, or an Option of one, which is 'none where the
+// cell is empty or there is no such column. records(S, the table of of(S, rows)) is 'ok(rows), but that an Option(String)'s 'some("") is read as 'none, for a sheet writes both alike.
+
+// why a table is no table of S: no column of a field's name, or a cell that is not of its field's set, its row counted from 0, which is the names'
+pub set Lack = 'column(String) ∪ 'cell(record { row ∈ Nat, name ∈ String, text ∈ String })
+
+pub fn lacks(e ∈ Lack) (String) {
+    case e {
+        'column(name) -> "no column is named " ++ name
+        'cell(c) -> "row " ++ decimal(c.row) ++ ": " ++ c.name ++ " cannot be \"" ++ c.text ++ "\""
+    }
+}
+
+pub fn records(S, t ∈ Table) (result.Result(Array(S), Lack)) {
+    case S {
+        record { l ∈ T } -> {
+            at = record { l : place(t, l) }
+            names = array { l : l }
+            n = rows(t)
+            j = first_of(array { at.l < 0 && !optional(T) : l })
+            if j < len(names) { result.'err('column(names[j])) } else {
+                (i, k) = loop i = 1 invariant 1 <= i {
+                    i >= n -> (0, 0)
+                    else -> { k = first_of(array { !fits(T, cell(t, i, at.l)) : l }); if k < len(names) { (i, k) } else { again(i + 1) } }
+                }
+                if i > 0 && k < len(names) { result.'err('cell(record { row : i, name : names[k], text : array { cell(t, i, at.l) : l }[k] })) } else {
+                    result.'ok(array { record { l : value(T, cell(t, i + 1, at.l)) } : i ∈ 0..n - 2 })
+                }
+            }
+        }
+    }
+}
+
+// the rows as a file, their names first
+pub fn of(S, xs ∈ Array(S)) (String) {
+    case S {
+        record { l ∈ T } -> loop i = 0, w = row(array { l : l }) invariant 0 <= i { i >= len(xs) -> w; else -> again(i + 1, w ++ row(array { written(T, xs[i].l) : l })) }
+    }
+}
+
+fn place(t ∈ Table, name ∈ String) (r ∈ -1..2^42) { case column(t, name) { 'some(j) -> if j <= 2^42 { j } else { -1 }; 'none -> -1 } }
+fn cell(t ∈ Table, i ∈ Nat, j ∈ Int) (String) { if i < rows(t) { if 0 <= j && j < width(t, i) { text(t, i, j) } else { "" } } else { "" } }
+fn first_of(t ∈ Array(Bool)) (r ∈ Nat) { loop i = 0 invariant 0 <= i { i >= len(t) || t[i] -> i; else -> again(i + 1) } }
+
+fn optional(S) (Bool) { case S { Option(T) -> true; else -> false } }
+
+fn written(S, x ∈ S) (String) {
+    case S {
+        Int       -> int.decimal(x)
+        D(k, T)   -> num.decimal(x, k)
+        F64       -> double.decimal(x)
+        Bool      -> if x { "true" } else { "false" }
+        String    -> x
+        Option(T) -> case x { 'some(y) -> written(T, y); 'none -> "" }
+    }
+}
+
+fn fits(S, s ∈ String) (Bool) {
+    case S {
+        Int       -> case int.read(s, S) { 'some(_) -> true; 'none -> false }
+        D(k, T)   -> case num.scaled(s, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(_) -> true; 'none -> false }
+        F64       -> case double.read(s) { 'some(_) -> true; 'none -> false }
+        Bool      -> s == "true" || s == "false"
+        String    -> true
+        Option(T) -> s == "" || fits(T, s)
+    }
+}
+
+fn value(S, s ∈ String) (S) {
+    case S {
+        Int       -> case int.read(s, S) { 'some(n) -> n; 'none -> abandon("csv: a number outside its set") }
+        D(k, T)   -> case num.scaled(s, k, inf(T) * 10^k..sup(T) * 10^k) { 'some(n) -> round(S, n ÷ 10^k); 'none -> abandon("csv: a number outside its set") }
+        F64       -> case double.read(s) { 'some(x) -> x; 'none -> abandon("csv: no number") }
+        Bool      -> s == "true"
+        String    -> s
+        Option(T) -> if s == "" { 'none } else { 'some(value(T, s)) }
+    }
+}
 
 // --- a sheet by pieces ---------------------------------------------------------------------------------------------------------------------
 

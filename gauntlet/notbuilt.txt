@@ -128,10 +128,10 @@ A map keyed by a pair.
 refused: "a map's key is an integer or a string, and this one is of (Int, Int)"
 export fn f(n ∈ 0..9) (Int) { var m := map(2); m[(n, 1)] := 1; len(m) }
 
-## rational-in-a-table go
-A number that is no integer in a table (numbers.md §9).
-refused: "in a table, a map or a cell is not built"
-export fn f(n ∈ 1..9) (Int) { t = alloc(array { i ÷ 3 : i ∈ 0..n }); round(Int, t[1] + t[2]) }
+## rational-in-a-map go
+A number that is no integer in a map (numbers.md §9; in a table since ADR 0318).
+refused: "in a map, or in a cell a host writes, is not built"
+export fn f(n ∈ 1..9) (Int) { var m := map(4); m[n] := n ÷ 3; round(Int, case m[n] { 'some(x) -> x; 'none -> 0 }) }
 
 ## cell-set go
 A set on a cell (local.md §8).

@@ -1135,7 +1135,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		return
 	}
 	for _, v := range append(slices.Clone(b.params), b.outs...) { // a caller and a body would hold it as numerators over two denominators (ADR 0086)
-		if e.sorts[v] == core.NumType && !PlantNumberGiven {
+		if (e.sorts[v] == core.NumType || ir.NumberTable(e.sorts[v])) && !PlantNumberGiven {
 			b.bad = "a number of no grid is given, or answered"
 			return
 		}

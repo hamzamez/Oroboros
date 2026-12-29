@@ -33,12 +33,14 @@ func (n *numbers) scaled(p *Prop, args []V) *Prop {
 		return Cmp(p.Rel, n.raised(p.L, args, k), n.raised(p.R, args, k))
 	case PSet:
 		d, lo, hi, ok := gridOf(p.X)
-		if !ok || p.L.K != EArg || !n.isNum(args[p.L.I]) && !isZ(n.f.Types[args[p.L.I]]) || n.inf[args[p.L.I]] {
+		if !ok || p.L.K == EArg && !n.isNum(args[p.L.I]) && !isZ(n.f.Types[args[p.L.I]]) || p.L.K == EAt && p.L.L.K == EArg && !n.isTable(args[p.L.L.I]) && !isZ(core.ArrayElem(n.f.Types[args[p.L.L.I]])) {
 			return p
 		}
-		v := args[p.L.I]
-		k := lcm(n.sc(v), d) // at k, the value is m·(k/sc) and the grid's elements are the multiples of k/d
-		m := Binary(EMul, p.L, ConstBig(new(big.Int).Quo(k, n.sc(v))))
+		k := new(big.Int).Set(d)
+		if !n.denoms(p.L, args, k) {
+			return p
+		}
+		m := n.raised(p.L, args, k) // at k, the value is an integer and the grid's elements are the multiples of k/d
 		by := new(big.Int).Quo(k, d)
 		ps := []*Prop{Cmp("ge", m, ConstBig(new(big.Int).Mul(lo, by))), Cmp("le", m, ConstBig(new(big.Int).Mul(hi, by)))}
 		if by.Cmp(bigOne) > 0 {
@@ -61,6 +63,11 @@ func (n *numbers) denoms(e *Expr, args []V, k *big.Int) bool {
 	switch e.K {
 	case EConst, EVar, ELen:
 		return true
+	case EAt:
+		if v, ok := n.entryIn(e, args); ok {
+			k.Set(lcm(k, n.sc(v)))
+			return true
+		}
 	case EArg:
 		v := args[e.I]
 		if n.inf[v] || n.f.Types[v] == core.F64Name {
@@ -93,7 +100,7 @@ func (n *numbers) reads(e *Expr, args []V) bool {
 	if e == nil {
 		return false
 	}
-	return e.K == EArg && n.isNum(args[e.I]) || n.reads(e.L, args) || n.reads(e.R, args) || slices.ContainsFunc(e.Args, func(a *Expr) bool { return n.reads(a, args) })
+	return e.K == EArg && (n.isNum(args[e.I]) || n.isTable(args[e.I])) || n.reads(e.L, args) || n.reads(e.R, args) || slices.ContainsFunc(e.Args, func(a *Expr) bool { return n.reads(a, args) })
 }
 
 // numeric is whether a term reads a number.
@@ -101,7 +108,7 @@ func (n *numbers) numeric(e *Expr, args []V) bool {
 	if e == nil {
 		return false
 	}
-	if e.K == EArg && (n.isNum(args[e.I]) || n.f.Types[args[e.I]] == core.F64Name) {
+	if e.K == EArg && (n.isNum(args[e.I]) || n.f.Types[args[e.I]] == core.F64Name || n.isTable(args[e.I]) && !PlantClaimOfEntries) {
 		return true
 	}
 	if n.numeric(e.L, args) || n.numeric(e.R, args) {
@@ -115,11 +122,23 @@ func (n *numbers) numeric(e *Expr, args []V) bool {
 	return false
 }
 
+// entryIn is the table of numbers that a term reads an entry of, at a place that is an integer's.
+func (n *numbers) entryIn(e *Expr, args []V) (V, bool) {
+	if PlantClaimOfEntries || e.L.K != EArg || !n.isTable(args[e.L.I]) || n.inf[args[e.L.I]] || n.numeric(e.R, args) || core.ArrayElem(core.ArrayElem(n.f.Types[args[e.L.I]])) != "" {
+		return 0, false
+	}
+	return args[e.L.I], true
+}
+
 // raised is k·e, the numbers in it by their numerators.
 func (n *numbers) raised(e *Expr, args []V, k *big.Int) *Expr {
 	switch e.K {
 	case EConst:
 		return ConstBig(new(big.Int).Mul(e.N, k))
+	case EAt:
+		if v, ok := n.entryIn(e, args); ok {
+			return Binary(EMul, ConstBig(new(big.Int).Quo(k, n.sc(v))), e)
+		}
 	case EArg:
 		if n.isNum(args[e.I]) {
 			return Binary(EMul, ConstBig(new(big.Int).Quo(k, n.sc(args[e.I]))), e)

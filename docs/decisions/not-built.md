@@ -159,7 +159,7 @@ and built; what remains is j.md's not-built column.
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0316](0316-a-target-is-told-which-loops-are-folds.md) | item 2: the mark on a loop that is a fold, with its runs in any order | nothing: it is work. Needed by the first target outside with lanes or a grid |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | what a call requires of a number in a grid, told in the program's numbers: `g requires x ∈ D(1, 0..1)` says what is known in hundredths ([wholefill](../../gauntlet/results/wholefill-2026-12-29.md) §4) | **work**, small |
-| [0317](0317-a-definition-may-be-by-the-cases-of-its-set.md) | in `next/json`, variants but `Option`; a module's own text given to `show` (parts-research §7); `say { … }` in the library; a CSV row by its record; comparing and hashing by the parts | **work** for the first; the rest when a program asks |
+| [0317](0317-a-definition-may-be-by-the-cases-of-its-set.md) | in `next/json`, variants but `Option`; a module's own text given to `show` (parts-research §7); `say { … }` in the library; comparing and hashing by the parts | **work** for the first; the rest when a program asks |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | a program's own loop split at its guard (a table's rule is, `ir/splitrule.go`) | **trigger** |
 
 ## 3. Status lines corrected, 2026-11-23
@@ -241,6 +241,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | case | what | why |
 |---|---|---|
+| [numbertable](../../gauntlet/results/numbertable-2026-12-29.md) | `if i < rows(t) && 0 <= j && j < width(t, i) { text(t, i, j) }` of `next/csv`'s table, where `text` asks the same three: refused, and as two nested `if`s accepted, in half the time. A smaller program of the same shape is accepted | not found: the third part has a choice in it (`width`'s first field), so what is known behind the `&&` goes through two joins |
 | (the book's finding 222) | `CreateWindowExA` of a class that needs a parameter (`"MDICLIENT"`) is accepted with none, and crashes | **hamza**, "not now" (2026-12-01): a class that is not a kind |
 
 **Decided and not built**:
@@ -274,7 +275,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 |---|---|---|
 | ADR 0279 | on windows a removed key's text given back before its map is, and a removal from a map of integers past the word without asking every slot; on JavaScript a map that keys are removed from held as a `Map`, about three times as fast; that a key is there, as a fact | **trigger** |
 | `map-by-bool`, `map-by-pair` | a map keyed by a truth value or a pair | **trigger** |
-| `rational-in-a-table` | a number that is no integer in a table, a map or a cell | **trigger** |
+| `rational-in-a-map` | a number that is no integer in a map, or in a cell a host writes (in a table since [0318](0318-a-table-of-numbers-has-one-denominator.md)); and a body whose header has a table of them compiled once | **trigger** |
 | `cell-set` | a set on a cell, `var c ∈ S := e` | **trigger** |
 | `order-on-strings` | `<` on strings and tables (`order.compare` is the library's) | **trigger** |
 | `fixed-table-in-record` | ~~a set of tables of a fixed length, in a record~~ **built** ([0228](0228-a-separation-inside-a-former-is-its-predicate-lifted.md), asked of the compiler 2026-12-23) | **trigger** (hamza, 2026-12-08) |

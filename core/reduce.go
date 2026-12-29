@@ -832,7 +832,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
 			for _, ty := range sigTypes(sig) {
-				if (LangSetName(ty) != "" || ty == "buffer") && !PlantLangSetTaken { // the core's word of a set of the language's, `String` or an `inout`: a program's own `set string` was read before
+				if (LangSetName(ty) != "" || IsTypeFormer(ty)) && !PlantLangSetTaken { // the core's word of a set of the language's, `String`, an `inout` or a pair: a program's own function may have the name
 					continue
 				}
 				if def, ok := m.definitionNamed(ty, byPath); ok {

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1127 planted faults, registered so that a memo can key on the active ones.
+// 1131 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -145,6 +145,7 @@ func init() {
 		"PlantClaimNotOfItsMaker":           &PlantClaimNotOfItsMaker,
 		"PlantClaimNotWhole":                &PlantClaimNotWhole,
 		"PlantClaimOfEarlierMaker":          &PlantClaimOfEarlierMaker,
+		"PlantClaimOfEntries":               &PlantClaimOfEntries,
 		"PlantClaimOfTwoUntried":            &PlantClaimOfTwoUntried,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
@@ -665,6 +666,7 @@ func init() {
 		"PlantOneVersion":                   &PlantOneVersion,
 		"PlantOneWalk":                      &PlantOneWalk,
 		"PlantOnlyHostsKeep":                &PlantOnlyHostsKeep,
+		"PlantOnlyProvenSets":               &PlantOnlyProvenSets,
 		"PlantOnlyValuesAsk":                &PlantOnlyValuesAsk,
 		"PlantOpenByItsLetters":             &PlantOpenByItsLetters,
 		"PlantOpenByItsPlace":               &PlantOpenByItsPlace,
@@ -950,6 +952,7 @@ func init() {
 		"PlantStoreDropsHeld":               &PlantStoreDropsHeld,
 		"PlantStoreIsALoad":                 &PlantStoreIsALoad,
 		"PlantStoreNotRenamed":              &PlantStoreNotRenamed,
+		"PlantStoredAsItIs":                 &PlantStoredAsItIs,
 		"PlantStoredStillOwned":             &PlantStoredStillOwned,
 		"PlantStoresOneAtATime":             &PlantStoresOneAtATime,
 		"PlantStrDropAny":                   &PlantStrDropAny,
@@ -981,6 +984,7 @@ func init() {
 		"PlantTableSentTwice":               &PlantTableSentTwice,
 		"PlantTableSetNarrowed":             &PlantTableSetNarrowed,
 		"PlantTableSetUnassumed":            &PlantTableSetUnassumed,
+		"PlantTablesApart":                  &PlantTablesApart,
 		"PlantTablesSentKept":               &PlantTablesSentKept,
 		"PlantTablesUncopied":               &PlantTablesUncopied,
 		"PlantTailIfKept":                   &PlantTailIfKept,

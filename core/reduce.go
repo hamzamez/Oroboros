@@ -1489,6 +1489,10 @@ func claimSetAt(t *Term) int {
 		switch t.Kids[0].Name {
 		case AscribeName, SortClaimName, SetOfName:
 			at = 1
+		case RoundName: // the set rounded onto, `round(g.F32, e)` where the file says `use glsl as g`
+			if !PlantRoundedAliasRaw {
+				at = 1
+			}
 		case RequireName:
 			at = 3
 		}
@@ -1498,6 +1502,9 @@ func claimSetAt(t *Term) int {
 	}
 	return at
 }
+
+// PlantRoundedAliasRaw leaves a rounding's set as the file writes it, `g.F32` of an import it renames, which is no set's name anywhere else (TestARoundingOntoATargetsSet).
+var PlantRoundedAliasRaw bool
 
 // claimSet is ρ_m on a binder's set, `r ∈ windef.RECT = e`, as a header's is resolved: a host set or a variant through its import, and the
 // module's own variant, by its path. A body's were left as written, so a claim of one was read by nobody (specj-2026-12-12).

@@ -178,6 +178,7 @@ func (tg *Target) unfoldAliases() error {
 		if p.Result != "" {
 			p.Result = sub(p.Result)
 		}
+		p.Ensures = tg.roundedSets(moduleOf(n), p.Ensures)
 		// A STRUCT C ANSWERS (ADR 0291) is one the call writes, S → T being S → (T's cell → ()) with the cell the caller's: C's own calling convention does it so for a struct of most sizes, and the printer stores the register where it does not.
 		if p.CSym != "" && core.IsCell(p.Result) && !PlantStructAnsweredUnwritten {
 			p.Outs = append(slices.Clip(p.Outs), len(p.Args))
@@ -189,6 +190,42 @@ func (tg *Target) unfoldAliases() error {
 	}
 	return nil
 }
+
+// roundedSets is t with the set of each rounding in it the one its name in module mod denotes: `ensure r == round(F32, a + b)` states a rounding onto float(2, 24, -126, 127) where F32 is that module's name of it, and is a target's
+// realization of it by the format and not by its name (ir/doubles.go).
+func (tg *Target) roundedSets(mod string, t *core.Term) *core.Term {
+	if t == nil || len(t.Kids) == 0 || PlantRoundedNameUnread {
+		return t
+	}
+	out := t
+	set := func(i int, k *core.Term) {
+		if k == t.Kids[i] {
+			return
+		}
+		if out == t {
+			c := *t
+			c.Kids = slices.Clone(t.Kids)
+			out = &c
+		}
+		out.Kids[i] = k
+	}
+	for i, k := range t.Kids {
+		set(i, tg.roundedSets(mod, k))
+	}
+	if t.Kind == core.KApp && len(t.Kids) >= 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == core.RoundName {
+		ty := t.Kids[1].Str
+		if t.Kids[1].Kind != core.KStr {
+			ty = core.TypeTerm(t.Kids[1])
+		}
+		if u := tg.UnfoldType(mod, ty); ty != "" && (core.IsF64Set(u) || t.Kids[1].Kind == core.KStr && u != ty) {
+			set(1, core.Str(u))
+		}
+	}
+	return out
+}
+
+// PlantRoundedNameUnread reads a rounding's set as it is written, so one a target's module names is a set the numbers' pass had not heard of (TestARoundingOntoATargetsSet).
+var PlantRoundedNameUnread bool
 
 // PlantStructAnsweredUnwritten leaves a struct C answers a result of the call, which no instruction holds (TestACFunctionAnswersAStruct).
 var PlantStructAnsweredUnwritten bool

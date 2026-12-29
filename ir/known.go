@@ -205,8 +205,31 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 		}
 		out = append(out, fmt.Sprintf("%s = %s", v.name, say))
 	}
-	return strings.Join(out, ", ")
+	line := strings.Join(out, ", ")
+	if of := x.anyValueOf(goal); line != "" && len(of) > 0 && !PlantFalseAtSymbolUnsaid {
+		line += ", for all that is known of " + strings.Join(of, " and ")
+	}
+	return line
 }
+
+// anyValueOf are the functions of the logic whose values the goal reads. The model gives each what nothing known forbids, and not what it is, so a claim that is true at the values said is false in the model: `first(t, k) + rest(t, k, …) ==
+// sumto(t, len(t))` was refused with "false at: k = 0", where it holds (the book's finding 395).
+func (x *prover) anyValueOf(goal map[string]bool) (of []string) {
+	for v := range goal {
+		s, ok := x.syms[v]
+		if name, _, _ := strings.Cut(s.f, ofItsTable()); ok && name != "" && name[0] != '#' && name != core.ElemsName {
+			name, _, _ = strings.Cut(name, "⟨") // without the function it was made for
+			if name = core.ShowName(name); !slices.Contains(of, name) {
+				of = append(of, name)
+			}
+		}
+	}
+	sort.Strings(of)
+	return of
+}
+
+// PlantFalseAtSymbolUnsaid says the values alone, as before (TestARefusalSaysWhoseValueIsFree).
+var PlantFalseAtSymbolUnsaid bool
 
 // PlantInstanceWithoutGoal, PlantInstanceUnsaid, PlantFalseAtUnprojected: falseAt's.
 var PlantInstanceWithoutGoal, PlantInstanceUnsaid, PlantFalseAtUnprojected bool

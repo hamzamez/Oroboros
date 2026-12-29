@@ -35,5 +35,6 @@ each place, all of them put together. What it was given was looked at:
 ## Consequences
 
 - The first who gains is whoever writes a target; the GLSL one, being tried outside, needs none of it: a shader is one dot.
-- **To be measured before a printer of the compiler's uses it**: Go 1.27's experimental `simd` by hand against the loop Go compiles, on a sum of bytes and a dot of numbers. Windows has LLVM's own vectorizer, which finds these already ([cpu-2026-11-19](../../gauntlet/results/cpu-2026-11-19.md)).
+- **Measured by hand** ([golanes](../../gauntlet/results/golanes-2026-12-29.md)): Go 1.27's experimental lanes make a sum 2.3 to 3.5 times faster and a product of two tables no faster. Windows has LLVM's own vectorizer, which finds these already
+  ([cpu-2026-11-19](../../gauntlet/results/cpu-2026-11-19.md)).
 - docs/spec/ir.md gets the mark when it is built.

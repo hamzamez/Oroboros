@@ -63,6 +63,6 @@ Four tests asked for the whole form without saying so (`TestAClaimInsideTheWordI
 
 ## Not built
 
-- Who owns a handle a body answers or takes, inferred as its sets are: some 24 openings in the sweep.
+- ~~Who owns a handle a body answers or takes, inferred as its sets are: some 24 openings in the sweep.~~ **built** ([bodyowner](bodyowner-2026-12-27.md), [handleowner](handleowner-2026-12-29.md)).
 - `win/squeeze` and `win/web` open every body for one refusal that names none: a text is made in a table whose elements have no range yet, asked at 8 bytes an element and given back at 1 (W11, the check that frees what was asked for). What is emitted then is right.
 - The factoring taken out: first what a small program does without it.

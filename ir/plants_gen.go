@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1127 planted faults, registered so that a memo can key on the active ones.
+// 1133 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -88,6 +88,7 @@ func init() {
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
+		"PlantBodySaysToNobody":             &PlantBodySaysToNobody,
 		"PlantBodyWritesWhatItReads":        &PlantBodyWritesWhatItReads,
 		"PlantBodysZeroHolds":               &PlantBodysZeroHolds,
 		"PlantBothWideningsDead":            &PlantBothWideningsDead,
@@ -347,6 +348,7 @@ func init() {
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
 		"PlantFormWraps":                    &PlantFormWraps,
 		"PlantFormatUnasked":                &PlantFormatUnasked,
+		"PlantFoundClaimsStay":              &PlantFoundClaimsStay,
 		"PlantFractionAsInteger":            &PlantFractionAsInteger,
 		"PlantFrozenAtEachUse":              &PlantFrozenAtEachUse,
 		"PlantFuelRefilled":                 &PlantFuelRefilled,
@@ -997,7 +999,11 @@ func init() {
 		"PlantTakenOfAnother":               &PlantTakenOfAnother,
 		"PlantTakenPart":                    &PlantTakenPart,
 		"PlantTakenPartKept":                &PlantTakenPartKept,
+		"PlantTakenUnderNoTag":              &PlantTakenUnderNoTag,
+		"PlantTakenWhateverTheTag":          &PlantTakenWhateverTheTag,
 		"PlantTakenWhenKept":                &PlantTakenWhenKept,
+		"PlantTakesWhereGuessed":            &PlantTakesWhereGuessed,
+		"PlantTakesWhereUnfound":            &PlantTakesWhereUnfound,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,
 		"PlantTermCalledUnbuilt":            &PlantTermCalledUnbuilt,

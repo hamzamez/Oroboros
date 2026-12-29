@@ -598,6 +598,9 @@ func (b *Builder) PutBody(r *Region, name string, from *Builder, params []V, bod
 				}
 			}
 			c := cloneRegion(body)
+			if !PlantFoundClaimsStay { // of the body as a function, whose caller has its statements now
+				c.Stmts = slices.DeleteFunc(c.Stmts, func(s Stmt) bool { return s.Op == ORequire && s.Claim != nil && s.Claim.Found })
+			}
 			(&Func{Body: c}).Walk(func(r *Region) {
 				all := func(vs []V) {
 					for i := range vs {
@@ -644,6 +647,9 @@ func (b *Builder) PutBody(r *Region, name string, from *Builder, params []V, bod
 	}
 	return n
 }
+
+// PlantFoundClaimsStay leaves in a caller what a body put there was told of its own parameters, and the caller is refused for it, with all it calls (TestABodyTellsWhatItsTextSays).
+var PlantFoundClaimsStay bool
 
 // MayCrash says that r may crash.
 func MayCrash(r *Region) bool {

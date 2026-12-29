@@ -60,7 +60,7 @@ func (p Prim) HostCall() bool {
 	return !p.Program && (p.Form != "" || p.CSym != "") && (p.Kind == "expr" || p.Kind == "stmt")
 }
 
-// Under is a place among a call's answers, and what is known of the number there.
+// Under is a place among a call's answers, or its arguments (TakesUnder), and what is known of the number there.
 type Under struct {
 	Answer int
 	When   When

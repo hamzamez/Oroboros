@@ -123,8 +123,18 @@ func checkTaken(tg *emit.Target, f *Func) (int, error) {
 			break
 		}
 		s := stmtAt(at)
-		t.when = nil
-		if err := t.pathsOf(at, s.Args[0], nil, "what it is given to give up"); err != nil {
+		t.when, t.answer, t.slot, t.mine = s.Claim.When, 0, false, true
+		if t.when != nil {
+			t.answer = s.Args[1]
+		}
+		err := t.pathsOf(at, s.Args[0], nil, "what it is given to give up")
+		if err != nil && t.when == nil {
+			if where := t.takenWhere(at, s.Args[0]); where != nil {
+				where.error, err = err, where
+			}
+		}
+		t.mine = false
+		if err != nil {
 			return t.asked, err
 		}
 	}
@@ -390,6 +400,8 @@ var PlantCellNamesLast bool
 type takenCtx struct {
 	coarse bool       // this walk forgets what a loop's end rests on (pathsOf)
 	slot   bool       // the answer is under the tag of a sum, whose slot is none in the other arms
+	mine   bool       // what is followed is what a body is given to give up
+	probe  *givenEnds // where it is given up is being found, and not asked (takenWhere)
 	has    map[V]bool // the parameters a body is given to give up (bodygives.go)
 	tg     *emit.Target
 	f      *Func
@@ -630,7 +642,7 @@ type lockState struct {
 
 func (h lockState) key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows, h.full)
+	fmt.Fprintf(&b, "%p %d %s %v %s %d %v %v %v %v", h.at.r, h.at.i, h.taken, h.put, h.leaf, h.none, h.begun, h.knows, h.void, h.full)
 	set := func(m map[V]bool) map[V]int64 {
 		out := map[V]int64{}
 		for v := range m {
@@ -836,6 +848,15 @@ func (t *takenCtx) deciding(v V, holds map[V]bool) map[V]bool {
 					var in []V
 					here = region(b, nil, nil, &in) || here
 				}
+				if s.Op == OCall && here {
+					if p, ok := t.tg.Prims.Get(s.Name); ok {
+						for i, u := range p.TakesUnder { // whether it is taken there
+							if near[s.Args[i]] {
+								decides(s.Args[u.Answer])
+							}
+						}
+					}
+				}
 				if here {
 					for _, v := range s.Res {
 						if t.w.mem(v) || s.Op == OThe {
@@ -903,7 +924,7 @@ func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error 
 	t.seen, t.todo, t.kind, t.by = map[string]bool{}, nil, t.f.Types[v], by
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
-	if t.when != nil && !PlantGivenAlways {
+	if t.probe != nil || t.when != nil && !PlantGivenAlways {
 		h.answers[t.answer] = true
 	}
 	t.ledTo(&h)
@@ -980,6 +1001,10 @@ func (t *takenCtx) after(h lockState, how string) error {
 
 func (t *takenCtx) kept(h lockState) error {
 	if h.taken != "" || h.void || PlantTakenIsKept {
+		return nil
+	}
+	if t.probe != nil {
+		t.probe.kept, t.probe.keeps = t.probe.join(t.probe.kept, t.probe.keeps, h.knows), true
 		return nil
 	}
 	return fmt.Errorf("%s is not given up on every path: %s takes it, `where p ↦ _` (ADR 0261)", t.by, t.takers())
@@ -1107,8 +1132,24 @@ func (t *takenCtx) step(h lockState) error {
 			next.taken, next.put, t.owns[l] = t.named(s), true, true
 			break
 		}
+		if len(p.TakesUnder) > 0 {
+			if apart, err := t.apart(h, s, p); err != nil {
+				return err
+			} else if len(apart) > 0 { // some of what is known has it taken and some not: each by itself
+				for _, one := range apart {
+					t.ask(one)
+				}
+				return nil
+			}
+		}
 		for i, a := range s.Args {
-			if p.Takes[i] && h.is[a] {
+			if p.Takes[i] && h.is[a] && t.takesHere(h, s, p, i) {
+				if t.mine && t.when != nil && len(h.knows.Outside(t.when)) > 0 && !PlantTakenWhateverTheTag {
+					return fmt.Errorf("%s takes %s where nothing says that it was given: ask first (ADR 0261)", t.named(s), t.by)
+				}
+				if t.probe != nil {
+					t.probe.taken, t.probe.takes = t.probe.join(t.probe.taken, t.probe.takes, h.knows), true
+				}
 				if h.void && (!t.slot || !h.full || PlantEmptySlotUnknown) { // a slot that is empty and is not none is on no path
 					return fmt.Errorf("%s takes %s where that call says it did not succeed, and gave nothing: give it up where it did (ADR 0306)", t.named(s), t.by)
 				}
@@ -1396,7 +1437,7 @@ func (t *takenCtx) leave(h lockState) error {
 	}
 	if of.r == nil { // the function's answer
 		for i, a := range r.Args {
-			if h.is[a] && t.said[a] {
+			if h.is[a] && t.said[a] && (t.tellsAt(i) || PlantBodySaysToNobody) {
 				return nil
 			}
 			if h.is[a] && h.taken == "" && !PlantTakenIsKept {

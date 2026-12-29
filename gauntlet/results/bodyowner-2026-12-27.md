@@ -82,5 +82,5 @@ The library's and Windows' tests of `cmd/build`, run with every body apart, foun
 
 ## Not built
 
-- A slot *taken* under a tag: `traced`'s `named(h ∈ Option(HANDLE))`.
+- ~~A slot *taken* under a tag: `traced`'s `named(h ∈ Option(HANDLE))`.~~ **built** ([handleowner](handleowner-2026-12-29.md)), with the mend of a leak this step had accepted.
 - What a body asks of a text or a number it is given, found as what it answers is: `nulfree(name)`, a divisor that is not 0.

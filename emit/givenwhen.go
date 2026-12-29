@@ -52,10 +52,35 @@ func Known(rel string, c int64) (When, bool) {
 
 // Meet is what is known of an integer that is in both.
 func (w When) Meet(o When) When {
-	if w == nil {
+	switch {
+	case w == nil:
 		return o
+	case o == nil:
+		return w
 	}
 	return meet(w, o)
+}
+
+// Outside is what of w is not in o.
+func (w When) Outside(o When) When {
+	if o == nil {
+		return When{}
+	}
+	return w.Meet(outside(o)) // of nil, the rest of ℤ
+}
+
+// With is what is in either.
+func (w When) With(o When) When {
+	if w == nil || o == nil {
+		return nil
+	}
+	out := slices.Clone(w)
+	for _, x := range o {
+		if !slices.Contains(out, x) {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 func meet(a, b When) When {

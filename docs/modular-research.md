@@ -68,7 +68,7 @@ and it is what Go does with a package's export data.
 
 Each is a step with its own result, and 3 is of use without 4: the decision is smaller where the text is not.
 
-**Items 2 to 4 are built on every target for an entry of 300 statements or more** ([closed](../gauntlet/results/closed-2026-12-27.md), [closedwin](../gauntlet/results/closedwin-2026-12-27.md)), where a body's own relation of its answer to what it is given is sought where a caller's claim wants it. Left are the factoring of what is small on windows, who owns a handle a body answers, an opened body's call kept in the text, and item 5.
+**Items 2 to 4 are built on every target for an entry of 300 statements or more** ([closed](../gauntlet/results/closed-2026-12-27.md), [closedwin](../gauntlet/results/closedwin-2026-12-27.md)), where a body's own relation of its answer to what it is given is sought where a caller's claim wants it. Who owns a handle a body answers or is given is found as its sets are ([bodyowner](../gauntlet/results/bodyowner-2026-12-27.md), [handleowner](../gauntlet/results/handleowner-2026-12-29.md)). Left are the factoring of what is small on windows, an opened body's call kept in the text, and item 5.
 
 ## 5. What is measured first
 

@@ -570,9 +570,13 @@ func (p *Program) Ops() []string {
 	return out
 }
 
+// PlantOwnCallAnInstance has a program's own function be looked for in the target's declarations, where its name ends as an instance's does (TestAMemberIsReadBackFromItsText).
+var PlantOwnCallAnInstance bool
+
 // Calls is the set of primitives p's statements call, sorted: what a reader of
 // the text must find in the target's declarations, an instance re-derived from
 // its name (spec/typevalues.md §5).
+// A function of the program's is in the text, and none of them.
 func (p *Program) Calls() []string {
 	seen := map[string]bool{}
 	for _, f := range p.Funcs {
@@ -583,6 +587,11 @@ func (p *Program) Calls() []string {
 				}
 			}
 		})
+	}
+	if !PlantOwnCallAnInstance {
+		for _, f := range p.Funcs {
+			delete(seen, f.Name)
+		}
 	}
 	out := make([]string, 0, len(seen))
 	for n := range seen {

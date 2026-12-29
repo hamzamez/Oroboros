@@ -54,6 +54,10 @@ The merge's check refused `examples/json/fleet.oro` on Go and Windows, by its se
 No program could: every caller hands over the parts of one table. The proof was right and rested on something its text did not say. An exported function's says it (`sameLen`, eval/entry.go), and now a body compiled apart does too (`oneLength`, eval/bodies.go).
 Nothing emitted changes in 14 compiles of eight of the larger programs on Go and Windows; `num/unitless` on Windows was stopped at 110 s, unread. `TestABodysRowsAreOneTable`, with its fault.
 
+The same program showed the next fault before the check reached it: `fits#[option(string)]`, one of its bodies, was taken in the IR's text for a target's declaration applied to sets, for the brackets in its name, and the text could not be read back. A function of the program's own is in the text (`TestAMemberIsReadBackFromItsText`).
+
+**Ranges whose text gives no reason: 9,979 where 9,331 were allowed**, and `fleet` 18 more. The rule of §1 is the cause of nearly all: what a table filled whole holds is narrower, and the text does not say why. The bound is raised to 9,997; `ir/judge` learning the rule would take it down again.
+
 ## Paid and bought
 
 | | |

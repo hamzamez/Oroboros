@@ -50,8 +50,15 @@ var PlantArmLengthUnread bool
 // PlantUnitFirstJoined asks no arm's shape when the first is the unit, as the join did (TestTheUnitIsDisjointWhicheverArmIsFirst).
 var PlantUnitFirstJoined bool
 
-// says is what a truth value says where it is true and where it is false.
-type says struct{ yes, no []guard }
+// says is what a truth value says where it is true and where it is false: facts, each implied by it. Where it is a comparison they are the value itself (is), and otherwise less: of c || y false, y's own may be of values
+// no other region has.
+type says struct {
+	yes, no []guard
+	is      bool
+}
+
+// PlantFactTakenForItsCondition takes the one fact a condition says where it is false for its negation, as before (TestAChoiceIsTestedByItsWholeCondition).
+var PlantFactTakenForItsCondition bool
 
 // asMaps is vs with each map written out held as the map it is, where one is: chosen as it stood it was a value of no kind anyone knew, `len` could read it and `m[3]` was refused as no variant. One of several numbers to a key is left.
 func (e *ev) asMaps(vs []Val) ([]Val, bool) {
@@ -1051,7 +1058,7 @@ func (e *ev) sayJoin(v Val, c ir.V, xs []exit, mark ir.V) {
 	case aLit && bLit && a && !b:
 		e.said[d.v] = e.said[c]
 	case aLit && bLit && !a && b:
-		e.said[d.v] = says{e.said[c].no, e.said[c].yes}
+		e.said[d.v] = says{e.said[c].no, e.said[c].yes, e.said[c].is}
 	case bLit && !b:
 		e.said[d.v] = says{yes: append(append([]guard{}, e.said[c].yes...), outer(of(xs[0].val, true), mark)...)}
 	case aLit && a:
@@ -1327,7 +1334,7 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 		}
 		return n, true
 	}
-	if !ok || len(s.no) != 1 {
+	if !ok || len(s.no) != 1 || !s.is && !PlantFactTakenForItsCondition {
 		return nil, false
 	}
 	g := s.no[0]

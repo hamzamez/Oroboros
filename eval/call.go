@@ -1628,7 +1628,7 @@ func (e *ev) sayCompare(v ir.V, o ir.Op, as []Val, vs []ir.V) {
 		return
 	}
 	rel := ir.Rel(o)
-	e.said[v] = says{yes: []guard{{rel, as[0], as[1], vs[0], vs[1]}}, no: []guard{{ir.Negate(rel), as[0], as[1], vs[0], vs[1]}}}
+	e.said[v] = says{yes: []guard{{rel, as[0], as[1], vs[0], vs[1]}}, no: []guard{{ir.Negate(rel), as[0], as[1], vs[0], vs[1]}}, is: true}
 }
 
 func plain(v Val) bool {

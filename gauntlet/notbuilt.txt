@@ -280,10 +280,3 @@ export fn main() () {
     }
     io.print_int(u[b] + n)
 }
-
-## tag-in-a-notations-segment go
-A tag in a notation's text is no name there; a name bound before it is.
-refused: "'some is no name in scope here"
-use io
-pub notation one(w ∈ String, it) { it(0, len(utf8_encode(w))) }
-export fn main() () { x = one { 'some(3) }; io.print_int(case x { 'some(n) -> n; 'none -> 0 }) }

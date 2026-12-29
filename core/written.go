@@ -36,6 +36,11 @@ const writtenNames = 5
 
 var aName = regexp.MustCompile(`[\p{L}_][\p{L}\p{N}_]*(?:\.[\p{L}_][\p{L}\p{N}_]*)*`)
 
+var aTag = regexp.MustCompile(`(?:[\p{L}_][\p{L}\p{N}_]*\.)*'[\p{L}_][\p{L}\p{N}_]*`)
+
+// PlantWrittenTagUnread takes no tag of a text, and one written there is no name, as before (TestATextHoldsTheProgramsExpressions).
+var PlantWrittenTagUnread bool
+
 // writtenOf is the λ of a text's parts, over every name the text writes: `r.v` with `r`, since either may be all that its notation asks for.
 func writtenOf(text string, first, indent int) Expr {
 	args := []Expr{&Lit{T: Int(int64(first))}, &Lit{T: Int(int64(indent))}, &Lit{T: Str(text)}, &Var{Name: "#a"}, &Var{Name: "#e"}}
@@ -50,6 +55,18 @@ func writtenOf(text string, first, indent int) Expr {
 			}
 			seen[q] = true
 			args = append(args, &Lit{T: Str(q)}, &Var{Name: q})
+		}
+	}
+	// a tag, `'some` or `m.'some`, whose name is no name's (tagsym.go)
+	for _, n := range aTag.FindAllString(text, -1) {
+		at := strings.LastIndexByte(n, '\'')
+		q := Unspell(n[at+1:])
+		if at > 0 {
+			q = n[:at] + q
+		}
+		if t := TagSym(q); !seen[t] && !PlantWrittenTagUnread {
+			seen[t] = true
+			args = append(args, &Lit{T: Str(t)}, &Var{Name: q, Tag: true})
 		}
 	}
 	return &Lam{Params: []string{"#a", "#e"}, Body: &Apply{Fn: &Var{Name: WrittenName}, Args: args}}

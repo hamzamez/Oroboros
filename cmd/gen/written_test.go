@@ -64,8 +64,19 @@ pub notation whole(w ∈ String, of) { of(0, len(utf8_encode(w))) }
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": strings.Replace(sum, "String, of) {", "String,\n    of) {", 1) + "export fn g(a ∈ 0..9) (Int) { a }\n"}); err == nil || !strings.Contains(err.Error(), "on another line than its name") {
 		t.Errorf("a parameter for the expressions on a second line, which a file using the notation does not read, is taken: %v", err)
 	}
+	const colours = "set Colour = 'red ∪ 'blue(Nat)\nfn worth(c ∈ Colour) (Int) { case c { 'red -> 7; 'blue(n) -> n } }\n"
+	const tagged = "x = s.whole { 'blue(a) }; y = s.whole { 'red }; worth(x) + worth(y)"
+	if got, bad := asked("", tagged, colours); !strings.Contains(got, "return (v0 + 7)") { // a tag is a name of its own kind (conslist-2026-12-29 §5)
+		t.Errorf("a tag in a text is not read: %s%s", got, bad)
+	}
 	if !planted.Due(t) {
 		return
+	}
+	core.PlantWrittenTagUnread = true
+	_, unread := asked("", tagged, colours)
+	core.PlantWrittenTagUnread = false
+	if !strings.Contains(unread, "is no name in scope here") {
+		t.Errorf("with no tag of a text taken, a text with one is refused as %q", unread)
 	}
 	core.PlantWrittenAllAsked = true
 	_, bad := asked(" (sum)", "sum { a | nobody's name }", "")

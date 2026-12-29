@@ -635,9 +635,8 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 
 **From the library's owed tests and times** ([libowed](../../gauntlet/results/libowed-2026-12-26.md)): **(1)** a table read once by columns whose texts are each a block of the heap: `int.read` over a million texts is 1.75 times Go's on Windows and level over a thousand; Go keeps a text's length in the table, Windows in front of its bytes (the memory model, reasoned and not counted). **(2)** an empty rule's table as an arm, on the plain JVM: its loop counts in a `long`, and javac refuses it. **(3)** `examples/access/who.oro` is 96 s from an empty store, 77 of them the invariants sought of `main`, into which everything is opened. **(4)** a program run by no test: `expenses`. Five more are in [notbuilt.txt](../../gauntlet/notbuilt.txt).
 
-**From a list by cons** ([conslist](../../gauntlet/results/conslist-2026-12-29.md) §5, 2026-12-29; the first two are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
+**From a list by cons** ([conslist](../../gauntlet/results/conslist-2026-12-29.md) §5, 2026-12-29; the first is asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims;
-- a tag in a notation's text, `list.of(p) {'some(3)}`, is no name there;
 - that a loop ends is not read from a claim, `t = p.tail(at); assert t < at; again(t, …)`: the size-change analysis reads intervals and guards;
 - a loop with several operations of whole lists compiles very slowly, 6 s for one, 25 to 37 for three, and five not done in 112. The cause was not sought.
 

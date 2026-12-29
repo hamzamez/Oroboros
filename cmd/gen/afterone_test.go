@@ -47,12 +47,14 @@ func TestWhatIsKnownAfterAnArmThatEnds(t *testing.T) {
 		return
 	}
 	eval.PlantAfterOneUnknown = true
+	ir.PlantArmsForgotten = true // what an if's arms learned says it too (ir/pastarms.go)
 	for what, src := range proven {
 		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src}); err == nil {
 			t.Errorf("planted, nothing is known after the arm, and %s is proven", what)
 		}
 	}
 	eval.PlantAfterOneUnknown = false
+	ir.PlantArmsForgotten = false
 	eval.PlantAfterOneOther = true
 	defer func() { eval.PlantAfterOneOther = false }()
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": strings.Replace(proven["a comparison"], "0..9", "10..100", 1)}); err != nil {

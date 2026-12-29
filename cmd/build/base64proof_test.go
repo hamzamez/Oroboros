@@ -299,5 +299,11 @@ func TestAProofAsksWhereItIsKnown(t *testing.T) {
 	if twice != 0 {
 		t.Errorf("asked whatever the attempt before was of, %d are known for the same", twice)
 	}
-	t.Logf("%d attempts, %d with the exits last, %d the same", hard, last, same)
+	ir.PlantLongChainFirst = planted.Due(t) // the exits of a chain of many arms, each asked before the join that has it whole
+	chain, _ := tries()
+	ir.PlantLongChainFirst = false
+	if planted.Due(t) && chain <= hard {
+		t.Errorf("a long chain's exits asked first %d times, and after the join %d: want fewer", chain, hard)
+	}
+	t.Logf("%d attempts, %d with the exits last, %d the same, %d with a long chain's first", hard, last, same, chain)
 }

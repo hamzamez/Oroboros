@@ -308,6 +308,10 @@ const zerosSort = "array #zeros"
 // PlantKeysOfNoSort says nothing of what a map's keys are, as before (TestASetLeftOutIsTheSort).
 var PlantKeysOfNoSort bool
 
+// PlantColumnOfNoSort says nothing of a table given by a rule or written out in one arm of a choice, as before: `sort.by(all, …)` of what `if`, or a definition's Option, gave had to be given its set
+// (TestASetLeftOutIsTheSort).
+var PlantColumnOfNoSort bool
+
 // PlantZerosOfNoSort is the fault (TestABufferOfZerosHoldsIntegers).
 var PlantZerosOfNoSort bool
 
@@ -356,6 +360,27 @@ func (e *ev) leafSort(v Val) string {
 			ty = unbuffer(ty)
 		}
 		return e.wholeOf(ty) // a lent table's is a table's
+	case frozen:
+		return e.leafSort(v.c)
+	case column: // a table made where its edge leaves: of what its entries are
+		if PlantColumnOfNoSort {
+			return ""
+		}
+		el, two := "", false
+		e.elementsSeen(sample{v.t, ""}, func(x sample) {
+			s := ""
+			if x.ty == "" {
+				if ls := atoms(x.v); v.i < len(ls) {
+					s = e.wholeSort(ls[v.i])
+				}
+			} else if v.i == 0 && len(core.ProdTypes(x.ty)) == 0 && !core.IsRecord(x.ty) {
+				s = e.wholeOf(x.ty)
+			}
+			el, two = s, two || s == "" || el != "" && s != el
+		})
+		if el != "" && !two {
+			return "array " + el
+		}
 	case lit, num, length:
 		if e.tagOf(v) != "" {
 			return ""

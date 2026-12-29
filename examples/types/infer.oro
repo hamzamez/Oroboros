@@ -20,8 +20,8 @@
 // WHY NOT `next/rules`, which always ends: a type is a thing with parts, and there is no end of them.
 use grammar
 use io
-use next/list
 use next/prolog (prolog)
+use next/sequence
 use result
 
 typing = prolog {
@@ -72,9 +72,9 @@ letter = 13
 ONE = 2^20
 fn steps(src ∈ Array(0..255), ne ∈ Nat, ev ∈ Array(Int)) (result.Result(Array(Int), String)) where len(src) < 2^10 && ne <= 2^16 && 2 * ne <= len(ev) {
     code = fn(i) { if 0 <= i && i < len(src) && src[i] < 128 { src[i] } else { 63 } }
-    out = list.new(0)
+    out = sequence.new(0)
     // the bindings around this place, the innermost last
-    scope = list.new(record { a : 0, b : 0, n : 0 })
+    scope = sequence.new(record { a : 0, b : 0, n : 0 })
     (bad, end) = loop k = 0, a = 0, n = 0 invariant out.ok() && scope.ok() && 0 <= k && k <= ne && 0 <= n && n <= k {
         k >= ne -> (0 - 1, 0)
         ev[2 * k] % 2 == 0 -> again(k + 1, ev[2 * k + 1], n)
@@ -127,7 +127,7 @@ fn show(tree ∈ Array(Int)) (String) {
     FIRST = 1
     GIVEN = 2
     CLOSE = 3
-    todo = list.new(0)
+    todo = sequence.new(0)
     todo.push(ALL)
     loop i = 0, s = "", n = 0, k = 0 invariant todo.ok() && 0 <= i && 0 <= n && n <= 26 && 0 <= k {
         todo.size() == 0 || k > 100000 -> s

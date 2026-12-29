@@ -1,11 +1,11 @@
-// list: n numbers put one behind the other, not knowing how many will come, and read again: lib/next/list.oro.
+// sequence: n numbers put one behind the other, not knowing how many will come, and read again: lib/next/sequence.oro.
 use bench
-use next/list
+use next/sequence
 
 export fn main() {
     n = bench.given(1, 1..2^20)
     bench.times(fn(r) {
-        l = list.new(0)
+        l = sequence.new(0)
         loop i = 0, s = 1 + r mod 1000 invariant 0 <= i && l.ok() && l.size() == i { i < n -> { s = bench.next(s); l.push(s); again(i + 1, s) }; else -> () }
         loop i = 0, a = 0 invariant 0 <= i && l.ok() && l.size() == n { i < n -> again(i + 1, (a * 3 + l.at(i)) mod 2^31); else -> a }
     })

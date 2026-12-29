@@ -16,11 +16,11 @@
 //
 // The arguments are os.Args, and the output is io.print_line: they are where they were.
 use next/console/host
-use next/list
+use next/sequence
 use os
 
 pub fn read_line() (Option(String)) {
-    b = list.new(0)
+    b = sequence.new(0)
     last = loop c = host.byte() invariant b.ok() { c < 0 -> true; c == 10 -> false; else -> { b.push(c); again(host.byte()) } }
     if last && b.size() == 0 { 'none } else {
         if b.size() > 0 && b.at(b.size() - 1) == 13 { b.cut(b.size() - 1) } else { () }

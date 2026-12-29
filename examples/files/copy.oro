@@ -3,8 +3,8 @@
 use io
 use next/console
 use next/files
-use next/list
 use next/path
+use next/sequence
 use os
 use result
 
@@ -29,7 +29,7 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
     say = fn(place, f) { console.complain("copy: " ++ place ++ ": " ++ files.said(f)); bad := true }
 
     // which folders there are is asked before one is made, so a TO that is inside FROM is not copied into itself without an end
-    l = list.new("")
+    l = sequence.new("")
     dirs = {
         files.folders(from, fn(p, _, r) {
             ignore(r) // what cannot be listed is said when it is copied

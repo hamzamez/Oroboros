@@ -5,7 +5,7 @@
 provides win32 next/files/host {
     use result
     use llvm/os as los
-    use next/list as lists
+    use next/sequence
     use next/path
     use os/host as store
     use windows/errhandlingapi
@@ -257,7 +257,7 @@ provides win32 next/files/host {
         case e {
             'some(_) -> e
             'none -> if k != 1 { remove(p) } else {
-                dirs = lists.new("")
+                dirs = sequence.new("")
                 dirs.push(marked(p))
                 var bad := 0
                 keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }

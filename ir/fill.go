@@ -56,7 +56,11 @@ func FillDead(f *Func, s *Stmt) bool { return fillDead(f, s) }
 func fillDead(f *Func, s *Stmt) bool { return PlantFillDead || fillLoop(f, s) != nil }
 
 // fillLoop is the loop that the theorem finds to write every element of what s builds, nil where it finds none.
-func fillLoop(f *Func, s *Stmt) *Stmt {
+func fillLoop(f *Func, s *Stmt) *Stmt { return loopThatFills(f, s, false) }
+
+// loopThatFills is fillLoop, and with undecided it passes over what is claimed of the buffer: before the decision each store stands behind its own `require`, which reads the length and stores nothing.
+func loopThatFills(f *Func, s *Stmt, undecided bool) *Stmt {
+	claims := func(st *Stmt) bool { return undecided && st.Op == ORequire }
 	var stmts []Stmt
 	var b0 V
 	switch {
@@ -143,6 +147,9 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 	// the buffer chain: b0, and every `set` result and loop result made from it
 	chain := map[V]bool{b0: true}
 	reads := func(st *Stmt) bool {
+		if claims(st) {
+			return false
+		}
 		for _, a := range st.Args {
 			if chain[a] && st.Op != OSet && st.Op != OLoop && st.Op != OLen {
 				return true
@@ -172,7 +179,7 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 		if k < 0 {
 			continue
 		}
-		if !loopWritesAll(st, k, n, same, konst, def, affine) {
+		if !loopWritesAll(st, k, n, same, konst, def, affine, claims) {
 			return nil
 		}
 		// after the loop every element is written; reads are free
@@ -180,6 +187,9 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 	}
 	return nil
 }
+
+// PlantFillGtShort takes a loop that leaves on i > n − 2 for one that writes n entries (TestTheWrittenPrefixTheorem).
+var PlantFillGtShort bool
 
 // within is whether a region of s names one of vs. An element made by an `if` whose arm reads the buffer read the zeros of a buffer taken for one whose zeros nobody reads, and on windows what was in the memory before
 // (fillwithin-2026-12-29). PlantFillWithinUnseen looks at a statement's own arguments alone.
@@ -209,7 +219,7 @@ var PlantFillWithinUnseen bool
 // j ≥ n, or from n − 1 by −1 leaving on j < 0, and every continuing path
 // writes the buffer at the counter without reading it.
 func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (int64, bool), def map[V]*Stmt,
-	affine func(V) (V, int64)) bool {
+	affine func(V) (V, int64), claims func(*Stmt) bool) bool {
 	body := l.Sub[0]
 	bp := body.Params[k]
 	if body.T != TBranch {
@@ -232,6 +242,19 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 		if same(bk, bn) && cn > ck && cn-ck <= 8 {
 			ip, asc, tail = cond.Args[0], true, cn-ck
 		}
+	case cond.Op == OGt: // i > n − 1
+		x, ok1 := konst(cond.Args[1])
+		y, ok2 := konst(n)
+		if !ok1 || !ok2 {
+			var bk, bn V
+			bk, x = affine(cond.Args[1])
+			bn, y = affine(n)
+			ok1 = same(bk, bn)
+			ok2 = ok1
+		}
+		if ok1 && ok2 && (x+1 == y || PlantFillGtShort && x+2 == y) {
+			ip, asc = cond.Args[0], true
+		}
 	case cond.Op == OLt:
 		if z, ok := konst(cond.Args[1]); ok && z == 0 {
 			ip = cond.Args[0]
@@ -246,7 +269,7 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 	if j < 0 || body.Then.T != TBreak {
 		return false
 	}
-	if tail > 0 && !exitWritesTail(body.Then, bp, cond.Args[1], tail, same, affine) {
+	if tail > 0 && !exitWritesTail(body.Then, bp, cond.Args[1], tail, same, affine, claims) {
 		return false
 	}
 	// the counter starts at 0 ascending, at n − 1 descending
@@ -281,7 +304,7 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 		case TUnreachable:
 			return true
 		case TContinue:
-			return pathWritesAt(path, bp, k, j, ip, asc, konst, def)
+			return pathWritesAt(path, bp, k, j, ip, asc, konst, def, claims)
 		}
 		return false // a second exit could leave before [0, n) is written
 	}
@@ -291,7 +314,7 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 // pathWritesAt is the induction step on one path through the continuing
 // side, ending in a continue: the buffer (parameter bp, the k-th) written at
 // the counter ip without being read, and the counter (the j-th) stepped by one.
-func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) (int64, bool), def map[V]*Stmt) bool {
+func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) (int64, bool), def map[V]*Stmt, claims func(*Stmt) bool) bool {
 	is := names{}
 	for _, r := range path {
 		is.say(r)
@@ -302,6 +325,9 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 	for _, r := range path {
 		for i := range r.Stmts {
 			st := &r.Stmts[i]
+			if claims(st) {
+				continue
+			}
 			touches := false
 			for _, a := range st.Args {
 				touches = touches || chain[a]
@@ -342,7 +368,7 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 // exitWritesTail is the tail's half of the theorem: the exit arm r stores the
 // buffer (parameter bp) at k + j for every j < c, each value not read from the
 // buffer, before any read of it. A π of the arm names a value within it.
-func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine func(V) (V, int64)) bool {
+func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine func(V) (V, int64), claims func(*Stmt) bool) bool {
 	is := names{}
 	is.say(r)
 	root := is.root
@@ -360,6 +386,9 @@ func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine 
 			return true // full; reads of it are free
 		}
 		st := &r.Stmts[i]
+		if claims(st) {
+			continue
+		}
 		touches := false
 		for _, a := range st.Args {
 			touches = touches || chain[a]
@@ -384,3 +413,64 @@ func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine 
 	}
 	return len(need) == 0
 }
+
+// writtenWhole takes from what loop s leaves the zeros its buffers were made with: where the loop writes every entry (the theorem above), each entry after it is one of the values stored, and the range of those is the entries'.
+// A row of two parts whose sets have no 0 was refused without it, `array { (num(i), num(j)) : … }`, for a table of one column is a rule whose entries are its body's, and one of two is filled by a loop (fillwithin-2026-12-29).
+func (a *intervals) writtenWhole(s *Stmt, left []fact) {
+	if PlantZerosStayWritten || len(s.Sub) != 1 || s.Sub[0].T != TBranch || s.Sub[0].Then.T != TBreak {
+		return
+	}
+	body := s.Sub[0]
+	for k, x := range s.Args {
+		made := a.def[x]
+		if made == nil || made.Op != ONew || made.Res[0] != x {
+			continue
+		}
+		if _, host := a.hostWritesTo(x); host {
+			continue
+		}
+		// what is stored, on every path, the exit's too
+		chain, held := map[V]bool{body.Params[k]: true}, ivBot
+		var walk func(r *Region)
+		walk = func(r *Region) {
+			if r == nil {
+				return
+			}
+			for _, p := range r.Pis {
+				if chain[p.Of] {
+					chain[p.V] = true
+				}
+			}
+			for i := range r.Stmts {
+				if t := &r.Stmts[i]; t.Op == OSet && chain[t.Args[0]] {
+					chain[t.Res[0]] = true
+					held = joinIV(held, a.cells(t.Args[0], t.Args[2], a.fs[t.Args[2]]))
+				}
+			}
+			walk(r.Then)
+			walk(r.Else)
+		}
+		walk(body)
+		for i, y := range body.Then.Args {
+			if f := &left[i]; chain[y] && f.hasEl && f.cols == (columns{}) && meetIV(f.el, held) != f.el && a.fillOf(made) == s {
+				f.el = meetIV(f.el, held)
+			}
+		}
+	}
+}
+
+// fillOf is fillLoop asked once of each buffer: it reads the whole function, and a loop inside another is come to at each round of it.
+func (a *intervals) fillOf(made *Stmt) *Stmt {
+	l, ok := a.fills[made]
+	if !ok {
+		if a.fills == nil {
+			a.fills = map[*Stmt]*Stmt{}
+		}
+		l = loopThatFills(a.f, made, true)
+		a.fills[made] = l
+	}
+	return l
+}
+
+// PlantZerosStayWritten leaves the zeros in what is known of the entries, as before (TestATableWrittenWholeHoldsWhatWasStored).
+var PlantZerosStayWritten bool

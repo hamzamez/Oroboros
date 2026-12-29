@@ -548,6 +548,7 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
+	fills   map[*Stmt]*Stmt            // of a buffer made, the loop that writes every entry of it, asked once (writtenWhole)
 	stepAt  *Region                    // the back edge a loop's step is read at (terminates), nil elsewhere
 	above   map[*Region]*Region        // the region each stands in (regionAbove)
 	guarded map[*Region]*Region        // the nearest of those a guard names values of (guardedAbove)
@@ -2614,6 +2615,7 @@ func (a *intervals) loop(s *Stmt) {
 	}
 	a.loops = a.loops[:len(a.loops)-1]
 	if lc.hasBrk {
+		a.writtenWhole(s, lc.brk)
 		a.set(s.Res, lc.brk)
 	} else {
 		a.never(s.Res) // no exit is reached: the loop never yields

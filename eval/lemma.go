@@ -339,6 +339,7 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 			as = append(as, fns[i-amongFirst(sig, i)])
 			continue
 		}
+		q = ownVariable(q)
 		s.Params = append(s.Params, q)
 		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
 	}
@@ -449,6 +450,18 @@ func (p *Program) specFunction(name string) {
 		panic(refusal{msg: strings.TrimPrefix(err.Error(), "claim-"+name+": ")})
 	}
 }
+
+// ownVariable names a parameter in its definition's equation, or its host's law. A QUANTIFIER'S VARIABLE IS NAMED x1, x2 AS IT IS MET, and a program may call a parameter x1: `∀ k ∈ 0..3 : k < x1` was
+// ∀ x1 : x1 < x1, false of itself, and a claim that is false was proven of a function whose parameter was named so. The two are of two alphabets: no quantifier's has `~`, and what is shown is without it.
+func ownVariable(q string) string {
+	if PlantParameterCaptured {
+		return q
+	}
+	return core.ShorterName(q, 0)
+}
+
+// PlantParameterCaptured names a parameter as the program did (TestAParameterNamedAsAQuantifiersVariable).
+var PlantParameterCaptured bool
 
 // PlantRefusedSpecKept keeps the equation of a function of the logic that was refused, half read (TestARefusedFunctionOfTheLogicSaysWhyAgain).
 var PlantRefusedSpecKept bool

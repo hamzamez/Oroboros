@@ -331,6 +331,7 @@ func init() {
 		"PlantOwedBeforeCounted":         &PlantOwedBeforeCounted,
 		"PlantOwnEachRound":              &PlantOwnEachRound,
 		"PlantOwnTableIsAnEffect":        &PlantOwnTableIsAnEffect,
+		"PlantParameterCaptured":         &PlantParameterCaptured,
 		"PlantParameterNamedInside":      &PlantParameterNamedInside,
 		"PlantPartEscaped":               &PlantPartEscaped,
 		"PlantPartHeldByOffset":          &PlantPartHeldByOffset,

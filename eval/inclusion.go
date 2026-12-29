@@ -27,7 +27,7 @@ func (e *ev) askedOfSets(as []Val) Val {
 	}
 	is, known := e.prog.included(of[0], of[1])
 	if !known {
-		e.refuse("whether %s ⊆ %s is not known: inclusion is decided of ranges, of texts and truth values, and of products, records and tables of those", core.ShowSet(of[0]), core.ShowSet(of[1]))
+		e.refuse("whether %s ⊆ %s is not known: inclusion is decided of sets of numbers, of texts and truth values, and of products, records and tables of those", core.ShowSet(of[0]), core.ShowSet(of[1]))
 	}
 	return lit{core.Bool(is != PlantInclusionTurned)}
 }
@@ -37,10 +37,11 @@ func (p *Program) included(s, t string) (is, known bool) {
 	if s == t || p.emptySet(s) {
 		return true, true
 	}
-	lo, hi, a := endsOf(s)
-	from, to, b := endsOf(t)
-	if a && b {
-		return (from == nil || lo != nil && lo.Cmp(from) >= 0) && (to == nil || hi != nil && hi.Cmp(to) <= 0), true
+	a, ofNums := numsetOf(s)
+	b, too := numsetOf(t)
+	if ofNums && too && (!PlantIntsNoNumbers || a.d != nil && b.d != nil && a.d.Cmp(b.d) == 0) {
+		is, known = a.in(b)
+		return is && known, known
 	}
 	ks, kt := p.kindOfSet(s), p.kindOfSet(t)
 	if ks == "" || kt == "" {
@@ -49,7 +50,7 @@ func (p *Program) included(s, t string) (is, known bool) {
 	if ks != kt {
 		return false, true // two kinds of value have none in common
 	}
-	if ks == "number" || strings.HasPrefix(ks, "variant ") { // of two such, only that they are the same
+	if strings.HasPrefix(ks, "variant ") { // of two such, only that they are the same
 		return false, false
 	}
 	var xs, ys []string
@@ -93,7 +94,7 @@ func (p *Program) kindOfSet(ty string) string {
 	if ty == "string" || ty == "bool" || ty == core.UnitType {
 		return ty
 	}
-	if ofNumbers(ty) || ty == core.F64Name {
+	if ofNumbers(ty) || ty == core.F64Name || ty == core.NumType {
 		return "number"
 	}
 	if s, _ := p.sumOf(ty); s != nil {

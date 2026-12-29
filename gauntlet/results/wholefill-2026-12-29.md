@@ -42,6 +42,12 @@ written whole), `TestARefusedClaimIsSaidOnce` (a claim found false is false to w
 
 The sweeps before the check ran the examples **without the two judges** that the check's emission step has, `ORO_STATES` and `ORO_RUN`. The four examples of §2 fail only under them. A sweep before a check has both on from now on.
 
+## 7. A wrong answer of the condition on a set
+
+`if S ⊆ Tenths` (`set Tenths = D(1, 0..10)`) was false at S = `0..9`. The rule compared integers with integers and refused two sets with a point, and answered "no" for one of each, as two kinds of value with none in common. Every one is a part of ℚ
+([ADR 0188](../../docs/decisions/0188-the-numeric-sort-is-the-field-q.md)), so they are asked by one rule (`eval/numberset.go`): the ends of S must be in T, and then the step of the one be a multiple of the step of the other, a format's being the step at its number nearest 0.
+Against listing every number of small sets, 49,219 random pairs agree and 9 are said not to be known, each of two formats; with integers taken for no numbers the same search finds a wrong one. Found by reading the rule for its next use, by no test and no program.
+
 ## Paid and bought
 
 | | |

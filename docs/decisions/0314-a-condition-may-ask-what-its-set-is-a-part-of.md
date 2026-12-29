@@ -11,7 +11,7 @@ A table of bytes is sorted by counting and looked through with 256 marks; a tabl
 ## Decision
 
 1. **`S ⊆ T` may be asked in a condition**: of an `if`, of an arm of a `case` or of a loop, itself or under `&&`, `||` and `!`. S is given while compiling (ADR 0311), so it is a truth value known there, and the member at each set has one body.
-2. **It is decided by the sets as they are written**: of ranges by their ends, of products and records part by part, of tables by their elements, and of two kinds of value it is false. An empty set is in every set. **Nothing is asked of the prover**, so a better one never changes an answer.
+2. **It is decided by the sets as they are written**: of sets of numbers as parts of ℚ, ranges, grids and the doubles alike (`0..9 ⊆ D(1, 0..10)`), of products and records part by part, of tables by their elements, and of two kinds of value it is false. An empty set is in every set. **Nothing is asked of the prover**, so a better one never changes an answer.
 3. **Where this has no rule the program is refused**: a set with a condition no range says, an end only a run knows, two unions of tags.
 4. **A definition that asks looks at its set**, so no other proves it at texts (ADR 0313), nor one that names it: its body there is another body.
 5. Anywhere else `⊆` stays refused, as every operator on sets in a computation (ADR 0073).

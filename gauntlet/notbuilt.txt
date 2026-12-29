@@ -259,3 +259,45 @@ A square is 0 or more, and so is its rounding, for rounding keeps the order and 
 refused: "does not establish its `ensure`, 0 <= r"
 fn sq(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }
 export fn f(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (F64) { sq(x) }
+
+## theorem-of-a-lent-records-part go
+A theorem asserted of a part of a record in a `var` is not found, and the message is about something else.
+refused: "is a theorem with its proof, and no value"
+use io
+use os
+fn kept(a ∈ Array(Int), n ∈ Nat) () where n < len(a) && (∀ k ∈ 0..len(a) - 1 : a[k] >= 1) ensure a[n] >= 1 { if n > 0 { assert kept(a, n - 1) } }
+export fn main() () {
+    b = len(os.Args()) % 3
+    var p := record { t : array { 1 : _ ∈ 0..15 }, n : 0 }
+    p.t[b] := 2
+    assert kept(p.t, b)
+    io.print_int(p.t[b])
+}
+
+## index-bounded-by-a-claim go
+A number that only a claim keeps in the word is held above it, since the intervals choose how it is held.
+refused: "an index is held in arbitrary precision"
+use io
+use os
+export fn main() () {
+    b = len(os.Args()) % 3
+    var back := array { 1 : _ ∈ 0..99 }
+    var u := array { 0 : _ ∈ 0..3 }
+    n = loop n = 1 invariant 1 <= n && n <= 90 && (∀ k ∈ 0..3 : 0 <= u[k] && u[k] < n) && (∀ k ∈ 1..n - 1 : 1 <= back[k] && back[k] <= k) {
+        n >= 90 -> n
+        else -> {
+            l = u[(n + b) % 4]
+            r = if l == 0 || n % 3 == 0 { back[n] := n - l; n } else { l - back[l] }
+            u[n % 4] := r
+            again(n + 1)
+        }
+    }
+    io.print_int(u[b] + n)
+}
+
+## tag-in-a-notations-segment go
+A tag in a notation's text is no name there; a name bound before it is.
+refused: "'some is no name in scope here"
+use io
+pub notation one(w ∈ String, it) { it(0, len(utf8_encode(w))) }
+export fn main() () { x = one { 'some(3) }; io.print_int(case x { 'some(n) -> n; 'none -> 0 }) }

@@ -626,7 +626,7 @@ func TestACallsPreconditionAndALoopsInductionStaged(t *testing.T) {
 		{"a bound inductive with a doubling", at + fmt.Sprintf(doubling, "2 * w"), ""},
 		{"the step inline", at + "export fn f(n ∈ 0..2^40) (Int) { loop lo = 0, w = 1 { lo >= n -> 0; else -> { u = at(lo); " +
 			"again(if n < lo + w { n } else { lo + w }, 2 * w) } } }\n", ""},
-		{"a step that goes negative", at + fmt.Sprintf(doubling, "w - 3"), "at's parameter k"},
+		{"a step that goes negative", at + fmt.Sprintf(doubling, "w - 3"), "at requires 0 <= k"},
 		{"a variable of a non-inductive one", at + "export fn f(n ∈ 0..2^40) (Int) { loop lo = 0, w = 1, m = 0 { lo >= n -> 0; " +
 			"else -> { u = at(m); again(lo + 1, w - 3, m + w) } } }\n", "at requires 0 <= k"},
 		{"a clamp into a non-empty table", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { if len(a) >= 1 { " +

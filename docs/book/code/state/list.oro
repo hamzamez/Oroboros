@@ -1,0 +1,21 @@
+use io
+
+set List = record { items ∈ Array(Int), count ∈ Nat }
+
+fn push(l ∈ List inout, x ∈ Int) () {
+    if l.count < len(l.items) {
+        l.items[l.count] := x
+        l.count := l.count + 1
+    } else {
+        ()
+    }
+}
+
+export fn main() {
+    var l := record { items : array { 0 : _ ∈ 0..2 }, count : 0 }
+    push(l, 40)
+    push(l, 2)
+    l.items[0] := l.items[0] + l.items[1]
+    io.print_int(l.items[0])
+    io.print_int(l.count)
+}

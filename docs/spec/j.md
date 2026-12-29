@@ -365,7 +365,7 @@ statement   ::= binder "=" expr                       a definitional binder
               | "expect" pattern "=" expr "else" expr
               | "assert" formula
               | expr
-place       ::= ident ( "[" expr "]" | "." ident )*    a whole value, an element, a record's component (G6, ADR 0128)
+place       ::= ident ( "[" expr "]" | "." ident )*    a whole value, an element, a record's component (G6, ADR 0128), an element of a table that is one (ADR 0310); not `b[i].l[j]`, b's elements being values
 ```
 
 - **A block is scope(b̄; e)** (ADR 0054): its binders are definitional (`=`) or state (`var … :=`), in one

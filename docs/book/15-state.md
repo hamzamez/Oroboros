@@ -1151,6 +1151,31 @@ func StateTwoNames(v0 int) int {
 `d` is a second name and that is fine: it was read before the store, when it still meant what it
 said. Nothing was copied.
 
+A second `var` is another matter. It asks for a second thing that can change, so it gets one, a copy:
+
+<!-- file docs/book/code/state/two-lists.oro -->
+```oro
+use io
+
+export fn main() {
+    var a := array { 1, 2, 3 }
+    var b := a
+    a[0] := 10
+    b[1] := 20
+    io.print_int(a[0] + a[1])
+    io.print_int(b[0] + b[1])
+}
+```
+
+<!-- run go docs/book/code/state/two-lists.oro -->
+```
+12
+21
+```
+
+`a` became 10, 2, 3 and `b` 1, 20, 3. Where the first `var` is not named again there is nobody to notice, and its memory is
+taken as it is.
+
 The worst aliasing is between two things running at once. The Therac-25 was a radiation therapy
 machine of the 1980s, controlled by one program in which the task that read the operator's
 keyboard and the task that set up the beam shared a few variables in memory, with nothing to
@@ -1788,6 +1813,45 @@ That "or the buffer is full" is worth a moment. The buffer's size is a number in
 and the program has to say what happens when it is reached: here, stop. A language where
 lists grow by themselves never asks, and the answer it gives silently is "use more memory
 until there is none". Neither is wrong. This one makes you write the limit down.
+
+### The two in one record
+
+A buffer and its count belong together, and a record keeps them so. A table inside a record that a `var` holds is
+written where it lies, `l.items[i] := v`, as any other part of it is, `l.count := n`:
+
+<!-- file docs/book/code/state/list.oro -->
+```oro
+use io
+
+set List = record { items ∈ Array(Int), count ∈ Nat }
+
+fn push(l ∈ List inout, x ∈ Int) () {
+    if l.count < len(l.items) {
+        l.items[l.count] := x
+        l.count := l.count + 1
+    } else {
+        ()
+    }
+}
+
+export fn main() {
+    var l := record { items : array { 0 : _ ∈ 0..2 }, count : 0 }
+    push(l, 40)
+    push(l, 2)
+    l.items[0] := l.items[0] + l.items[1]
+    io.print_int(l.items[0])
+    io.print_int(l.count)
+}
+```
+
+<!-- run go docs/book/code/state/list.oro -->
+```
+42
+2
+```
+
+`push` is lent one thing now, the list, and its caller cannot give it the count of another. Nothing is paid for that: in what
+is emitted the record is gone, and `items` is one buffer, made once.
 
 ---
 

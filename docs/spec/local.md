@@ -35,9 +35,9 @@ function of its inputs. It is Reynolds' `new x in C` (Idealized Algol, 1981), ob
 
 | bound to | it is | |
 |---|---|---|
-| a table, `array { … }`, or one there is, `xs` | a **buffer** holding those contents | its elements are written, `b[i] := v`. One bound to a table there is copies it |
+| a table, `array { … }`, or one there is, `xs` | a **buffer** holding those contents | its elements are written, `b[i] := v`. One bound to a table there is copies it, one another `var` holds among them, unless that `var` is not named again |
 | `map(cap)`, or a map there is | a **map buffer** | `m[k] := v` inserts ([maps.md](maps.md)) |
-| anything else | a **cell** | a record's field or a tuple's part is written too, `p.l := v` |
+| anything else | a **cell** | a record's field or a tuple's part is written too, `p.l := v`, and a table's element in it, `p.t[i] := v` |
 
 A cell is a buffer of length one, so this is one thing with three index sets. `array { 0 : _ ∈ 0..n-1 }` is a buffer already zero on every
 host, and is made so, with no loop that fills it.
@@ -52,6 +52,7 @@ A read sees the last write before it on its path, a buffer's as a cell's:
 |---|---|
 | `b[i] := e` | `b := set(b, i, e)`, McCarthy's store on the current contents |
 | `b[i][j] := e` | the same at (i, j): a table of tuples is a function of both ([products.md](products.md)) |
+| `p.t[i] := e` | the store into the table that is p's component t, where it lies ([ADR 0310](../decisions/0310-a-table-in-a-record-is-written-where-it-lies.md)) |
 | `p.l := e` | `p := p with { l : v }`, v what e made: p is read after e, so what e wrote in the rest of p stays |
 | `x₁[i₁], …, xₖ[iₖ] := e₁, …, eₖ` | every index and right side first, then the stores, left to right: Dijkstra's concurrent assignment |
 

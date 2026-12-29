@@ -1,0 +1,10 @@
+use io
+
+export fn main() {
+    var a := array { 1, 2, 3 }
+    var b := a
+    a[0] := 10
+    b[1] := 20
+    io.print_int(a[0] + a[1])
+    io.print_int(b[0] + b[1])
+}

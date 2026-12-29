@@ -225,13 +225,6 @@ refused: "does not establish its `ensure`"
 fn put(t ∈ Array(String) inout, n ∈ Nat, x ∈ String) () where n < len(t) ensure t'[n] == x { t[n] := x }
 export fn f(x ∈ String) (String) { var t := array { "" : _ ∈ 0..3 }; put(t, 1, x); t[1] }
 
-## record-with-a-table-lent go
-A record that holds a table, lent and written through: one name for a table and its count.
-refused: "a write indexes a table and then names a record's component"
-set List = record { t ∈ Array(Int), n ∈ Nat }
-fn push(l ∈ List inout, x ∈ Int) () where l.n < len(l.t) { l.t[l.n] := x; l.n := l.n + 1 }
-export fn f(x ∈ 0..9) (Int) { var l := record { t : array { 0 : _ ∈ 0..3 }, n : 0 }; push(l, x); l.t[0] }
-
 ## empty-table-of-records go
 An empty table of records has no columns.
 refused: "gives a table of one shape and another of another"

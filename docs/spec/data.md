@@ -130,7 +130,7 @@ It is the value of a statement, of `ignore(e)`, and of a host's operation that a
 | a component | `r.l`, and through nested records `r.l.m` |
 | an update | `r with { p : e, … }`, each p a path, `l` or `l.m` |
 | the zero | `zero(T)` |
-| in a cell | `p.l := e` |
+| in a cell | `p.l := e`, and of a table that is a component, `p.l[i] := e` |
 
 ```oro
 set Point = record { x ∈ Int, y ∈ Int }

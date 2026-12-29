@@ -84,7 +84,7 @@ func (e *ev) armFor(f string, t *core.Term, sub func(string, map[string]string) 
 		case core.ArmIs:
 			is, known := e.prog.included(ty, e.prog.denotes(a.Kids[2].Kids[1].Str))
 			if !known {
-				e.refuse("whether %s ⊆ %s is not known, which this arm of the case on a set asks: inclusion is decided of ranges, of texts and truth values, and of products, records and tables of those", core.ShowSet(ty), core.ShowSet(a.Kids[2].Kids[1].Str))
+				e.refuse("whether %s ⊆ %s is not known, which this arm of the case on a set asks: inclusion is decided of sets of numbers, of texts and truth values, and of products, records and tables of those", core.ShowSet(ty), core.ShowSet(a.Kids[2].Kids[1].Str))
 			}
 			if is || PlantFirstArmTaken {
 				return body

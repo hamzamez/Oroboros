@@ -1336,17 +1336,19 @@ payload. (`sq` is a helper of the module's own, used twice; it has no `pub`, whi
 ```oro
 use shapes
 
-export fn round?(s ∈ shapes.Shape) (Bool) {
+fn round?(s ∈ shapes.Shape) (Bool) {
     case s {
         shapes.'circle(r) -> true
         shapes.'point     -> false
     }
 }
+
+export fn f() (Bool) { round?(shapes.'point) }
 ```
 
 <!-- gen go docs/book/code/tour/no-case.oro -->
 ```
-oro: docs/book/code/tour/no-case.oro: round?: case on Shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
+oro: round?, line 3: case on Shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
 ```
 
 (A name may end in one `?`, the convention for a predicate. A tag from another module is qualified

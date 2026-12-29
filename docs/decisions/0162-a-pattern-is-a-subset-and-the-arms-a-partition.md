@@ -54,6 +54,8 @@ of the arms above it (ADR 0145).
    variant it is (⋁ⱼ t = j) ⇒ Pₙ, the tag being one of the declaration's because a variant is closed.
    So `case n % 7 { 0 -> … 6 -> … }` needs no `else`, and six comparisons are emitted for seven arms.
    `PlantCaseCoverDropped` is its fault: a value no arm matches runs the last arm.
+   *Since 2026-12-29 of a constructor too* ([leftout](../../gauntlet/results/leftout-2026-12-29.md)): a constructor no arm names was refused where the arms are counted, no fact being
+   able to say that a value is not of it. A set leaves one out since ADR 0308, `Colour ∖ 'blue`, and a guard or a `where` says it.
 4. **An arm whose values are all taken above it is refused** (Dᵢ = ∅ on the regions).
 5. **A tag inside a tag's pattern is refused**, by the tokens, which still tell a tag from a name.
    `PlantNestedTagBinds` restores the wrong answer.

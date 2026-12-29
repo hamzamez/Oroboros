@@ -69,6 +69,9 @@ func gapped(n int) []Val {
 	return as
 }
 
+// PlantLentRecordUnread finds no set of a record that is lent, as before (TestALentRecordSaysItsSets).
+var PlantLentRecordUnread bool
+
 // leftOut are the sets of a family's call that wrote none, by their parameters' places.
 func (e *ev) leftOut(name string, sig *core.Sig, at []int, as []Val) []Val {
 	is := map[string]bool{}
@@ -79,6 +82,9 @@ func (e *ev) leftOut(name string, sig *core.Sig, at []int, as []Val) []Val {
 	of := map[string]found{}
 	var match func(ty string, x sample, by string)
 	match = func(ty string, x sample, by string) {
+		if !PlantLentRecordUnread { // a record lent is a cell of the record's set
+			ty = strings.TrimPrefix(ty, "cell ")
+		}
 		switch {
 		case is[ty]:
 			s := e.sortLike(x)

@@ -35,7 +35,7 @@ func TestAFalseClaimIsRefusedWhereverItIsAsked(t *testing.T) {
 	const src = "fn a(n ∈ 0..9) (0..9) { b(n) }\n" + b
 	const want = "b, line "
 	logicAsk(t, []logicCase{{"asked within another", src, want}, {"asked within a later one", strings.Replace(src, "fn a(", "fn c(", 1), want}, {"asked alone", b, want}})
-	logicPlanted(t, &eval.PlantNestedClaimSwallowed, "taken for a body that cannot be staged", src, "")
+	logicPlantedTwo(t, &eval.PlantNestedClaimSwallowed, &eval.PlantFalseClaimForgotten, "taken for a body that cannot be staged, and forgotten", src, "")
 }
 
 // A DEFINITION IS NAMED BY A NAME, and a bracket nobody closes is said.

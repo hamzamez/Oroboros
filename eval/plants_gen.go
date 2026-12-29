@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 465 planted faults, registered so that a memo can key on the active ones.
+// 468 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -150,6 +150,7 @@ func init() {
 		"PlantExportsNamesAlone":        &PlantExportsNamesAlone,
 		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
 		"PlantFallForgetsHelpers":       &PlantFallForgetsHelpers,
+		"PlantFalseClaimForgotten":      &PlantFalseClaimForgotten,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFamilyUnmade":             &PlantFamilyUnmade,
 		"PlantFieldUnsaid":              &PlantFieldUnsaid,
@@ -233,6 +234,7 @@ func init() {
 		"PlantLentMapUnclaimed":         &PlantLentMapUnclaimed,
 		"PlantLentNameIsAfter":          &PlantLentNameIsAfter,
 		"PlantLentOneBuffer":            &PlantLentOneBuffer,
+		"PlantLentRecordUnread":         &PlantLentRecordUnread,
 		"PlantLentTableIsItsElement":    &PlantLentTableIsItsElement,
 		"PlantLentUnwritten":            &PlantLentUnwritten,
 		"PlantLentValueShared":          &PlantLentValueShared,
@@ -264,6 +266,7 @@ func init() {
 		"PlantMapResultUnclaimed":       &PlantMapResultUnclaimed,
 		"PlantMapValuesUnowed":          &PlantMapValuesUnowed,
 		"PlantMemberForgetsItsSet":      &PlantMemberForgetsItsSet,
+		"PlantMemberForgottenAgain":     &PlantMemberForgottenAgain,
 		"PlantMemoKeepsALoss":           &PlantMemoKeepsALoss,
 		"PlantMethodPurityUnowed":       &PlantMethodPurityUnowed,
 		"PlantMixedEntriesRefused":      &PlantMixedEntriesRefused,

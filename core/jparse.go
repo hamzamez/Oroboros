@@ -1715,7 +1715,7 @@ func writtenHere(d Expr) Expr {
 	return out
 }
 
-// PlantSetsLineShared gives every place that names a set one node, as before (TestANumbersSetIsAClaimEverywhere).
+// PlantSetsLineShared gives every place that names a set one node, as before (TestTwoHeadersOfOneSetAreTwoPlaces).
 var PlantSetsLineShared bool
 
 // PlantSetNamedEarly takes a set named before its definition for a name of nothing (TestSetsInACircleAreRefused).

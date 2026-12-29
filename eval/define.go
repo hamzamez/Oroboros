@@ -164,9 +164,20 @@ func (pr *Program) saysOf(ty string) bool {
 // table's elements, were asked of nobody (TestANumbersSetIsAClaimEverywhere, TestAResultInASetOfNumbersIsOwed).
 var PlantNumbersSayNothing bool
 
+// PlantFalseClaimForgotten answers a claim found false, asked again, as one its calls decide, as before (TestAClaimFoundFalseStaysFalse).
+var PlantFalseClaimForgotten bool
+
 // claim decides a definition's, once.
 func (p *Program) claim(name string) status {
 	if s := p.claimed[name]; s != unasked {
+		// FOUND FALSE, IT IS FALSE TO WHOEVER ASKS AGAIN. The refusal is met where the definition is first called, and what tries a thing one way and then another (a loop run by staging and then made as code, a call
+		// computed) takes any refusal for "not this way"; the second way was then told that the claim is each call's, and a false header was accepted (listone-2026-12-29 §4). PlantFalseClaimForgotten.
+		if r, was := p.notProven[name]; was && s == each && !PlantFalseClaimForgotten {
+			if p.all != nil && p.all.defs[name] {
+				panic(already{})
+			}
+			panic(r)
+		}
 		return s
 	}
 	// A TARGET DEFINITION'S CLAIM IS A THEOREM OF ITS TARGET (ADR 0035's rule): decided under its header's sets, of names only its
@@ -437,7 +448,7 @@ func (p *Program) Kinds() (err error) {
 	var ns []string
 	for n, sig := range p.Sigs {
 		d := p.Defs[n]
-		if _, host := p.Target.Prims.Get(n); host || p.Logic[n] != "" || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
+		if _, host := p.Target.Prims.Get(n); host || p.Logic[n] != "" || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) || isMember(n) && !PlantMemberForgottenAgain {
 			continue
 		}
 		stated := true
@@ -941,7 +952,7 @@ func (p *Program) Claims() (err error) {
 	}
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) && len(p.familyAt(n)) == 0 {
+		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) && len(p.familyAt(n)) == 0 && (!isMember(n) || PlantMemberForgottenAgain) {
 			ns = append(ns, n)
 		}
 	}

@@ -102,17 +102,21 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 // makeMember is the name of family f's member at the sets given, one to each of its parameters at `at`, made if it is not.
 func (e *ev) makeMember(f string, at []int, given []string) string {
 	n := core.AtSets(f, given)
-	if e.p.Defs[n] != nil {
+	made := e.p.Defs[n] != nil
+	if _, known := e.prog.madeAt[n]; known || made && PlantMemberForgottenAgain {
 		return n
 	}
-	sets := map[string]string{}
-	for k, i := range at {
-		sets[e.p.Sigs[f].Params[i].Name] = given[k]
+	if !made {
+		sets := map[string]string{}
+		for k, i := range at {
+			sets[e.p.Sigs[f].Params[i].Name] = given[k]
+		}
+		e.p.AddMember(f, n, at, sets, func(ty string) string { return emit.InPlaceOf(ty, sets) })
+		if err := e.tg.HeaderSets(n, e.p.Sigs[n], e.prog.Resolved.Sums); err != nil {
+			panic(refusal{msg: err.Error()})
+		}
 	}
-	e.p.AddMember(f, n, at, sets, func(ty string) string { return emit.InPlaceOf(ty, sets) })
-	if err := e.tg.HeaderSets(n, e.p.Sigs[n], e.prog.Resolved.Sums); err != nil {
-		panic(refusal{msg: err.Error()})
-	}
+	// a program compiled a second time (its bodies opened, its refusals asked for) has its members made and is a new Program, which is told of each as the first was
 	if e.prog.madeAt == nil {
 		e.prog.madeAt = map[string]madeAt{}
 	}
@@ -122,6 +126,12 @@ func (e *ev) makeMember(f string, at []int, given []string) string {
 	}
 	return n
 }
+
+// PlantMemberForgottenAgain tells a program compiled a second time nothing of the members made for the first, as before (TestADefinitionOverSetsIsAskedUncalled).
+var PlantMemberForgottenAgain bool
+
+// isMember is whether n is a family's at sets: asked its claims where it is called, or tried, and not as one of the program's.
+func isMember(n string) bool { return strings.Contains(n, "#[") && strings.HasSuffix(n, "]") }
 
 // madeAt is what a member is of: its family, and a set to each of its parameters at `at`.
 type madeAt struct {

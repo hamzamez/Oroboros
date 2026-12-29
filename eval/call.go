@@ -1892,7 +1892,7 @@ func (e *ev) end(name string, as []Val) Val {
 		}
 		return r.vs[1]
 	}
-	e.refuse("%s takes a range with literal ends, and an end of this one is known only at run time", name)
+	e.refuse("%s takes a range with literal ends", name)
 	return nil
 }
 

@@ -205,7 +205,13 @@ var PlantFreeProofOfRanges bool
 // asSet is the set a value is, by its text.
 func (e *ev) asSet(v Val) (string, bool) {
 	switch v := v.(type) {
-	case set:
+	case set: // in a formula Int and Nat keep their names, which the logic reads
+		if v.ty == core.NatSet {
+			return "int 0 +inf", true
+		}
+		if w := core.LangSetWord(v.ty); w != "" {
+			return w, true
+		}
 		return v.ty, true
 	case tup: // a range, or ℕ, in a formula: the pair of its ends
 		if e.logic == nil || len(v.vs) != 2 {

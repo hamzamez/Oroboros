@@ -146,3 +146,45 @@ func TestALawIsOfEachSet(t *testing.T) {
 		t.Error("a theorem of every set read as a definition that runs: proven all the same")
 	}
 }
+
+// A BUFFER OF ZEROS HOLDS INTEGERS UNTIL A STORE SAYS OTHERWISE (eval/leftout.go): a claim of it with its set left out is asked before its loop's first store. One a store puts a half in is of no such set.
+func TestABufferOfZerosHoldsIntegers(t *testing.T) {
+	planted.Beside(t)
+	const of = `use sort
+export fn f(a ∈ Array(0..999)) (Int) {
+    n = len(a)
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop v = 0 invariant len(b) == n && (∀ x ∈ 0..999 : sort.count(b, 0, x) == 0) {
+        v > 9 -> 0
+        else -> { if n > 3 { b[2] := v }; again(v + 1) }
+    }
+}`
+	const left = "set S is left out"
+	logicAsk(t, []logicCase{
+		{"before the first round and after", of, ""},
+		{"a half put in", strings.Replace(of, "b[2] := v", "b[2] := 0.5", 1), left},
+	})
+	logicPlanted(t, &eval.PlantZerosOfNoSort, "no sort for zeros", of, left)
+}
+
+// A FUNCTION OF THE LOGIC IS ASKED ITS SORTS (eval/leftout.go, rightSorts): how often 1 is in a table of texts was a claim like another.
+func TestAFunctionOfTheLogicIsAskedItsSorts(t *testing.T) {
+	planted.Beside(t)
+	const texts = `use sort
+export fn f(a ∈ Array(0..999), s ∈ String) (Int) { b = alloc(array { s : _ ∈ 0..len(a) - 1 }); assert sort.count(Int, b, 0, 1) == 0; 0 }`
+	const value = `fn many(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { many(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+export fn f(a ∈ Array(0..999), s ∈ String) (Int) { assert many(a, 0, s) == 0; 0 }`
+	logicAsk(t, []logicCase{
+		{"a table of texts", texts, "Array(String), but Array(Int) is required here"},
+		{"a text", value, "s is String, but Int is required here"},
+		{"an integer", strings.Replace(value, "0, s)", "0, 7)", 1), ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantLogicSortUnasked = true
+	defer func() { eval.PlantLogicSortUnasked = false }()
+	if err := logicGen(t, value); err != nil {
+		t.Errorf("its sorts unasked: %v; want it taken, as before", err)
+	}
+}

@@ -10,12 +10,13 @@ import (
 // TestAFailedTrialIsRemembered: a definition used often is tried whole, so that its copies are not proven one by one, and the answer is kept on the machine either way: `sort.places` was tried in every program that sorts, and failed in each.
 func TestAFailedTrialIsRemembered(t *testing.T) {
 	t.Setenv("ORO_CACHE_DIR", t.TempDir())
-	const sorts = `use sort
-export fn f(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 1000 && len(b) <= 1000 {
-    s = sort.by(array { a[k] : k ∈ 0..len(a) - 1 }, fn(x, y) { x - y })
-    u = sort.by(array { b[k] : k ∈ 0..len(b) - 1 }, fn(x, y) { y - x })
-    (if len(s) > 0 { s[0] } else { 0 }) + (if len(u) > 0 { u[0] } else { 0 })
+	// what `over` asserts holds at each of its calls and of no unknown n, so it does not stand by itself
+	const sorts = `fn over(n ∈ Nat, k ∈ Nat) (Int) {
+    r = loop i = 0, s = 0 invariant 0 <= i { i >= k -> s; else -> again(i + 1, (s + i) % 1000) }
+    assert n > 3
+    r
 }
+export fn f(a ∈ 0..100) (Int) { over(4, a) + over(5, a) + over(6, a) + over(7, a) }
 `
 	tried := func() int {
 		n := ir.TrialsMade.Get()

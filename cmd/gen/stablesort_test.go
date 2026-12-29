@@ -7,6 +7,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE MADE BY A RULE IS THE RULE (stablesort-2026-12-13): alloc(f)(i) = f(i), whatever is in f, since substitution passes through every operation. It stopped at a sum, so
@@ -138,5 +139,27 @@ func TestASortsPositionsKeepTies(t *testing.T) {
 		"    assert ∀ i ∈ 0..len(p) - 1 : ∀ j ∈ 0..len(p) - 1 : i <= j && t[p[i]] % 10 == t[p[j]] % 10 ⇒ p[i] <= p[j]\n    len(p)\n}\n"
 	if _, err := onGo(t, use); err != nil {
 		t.Errorf("a caller told its ties stand: %v", err)
+	}
+}
+
+// AN ORDER'S NUMBERS TURN ROUND WITH ITS ARGUMENTS, and not its signs alone (ir/rank.go): c(v, u) is −c(u, v) where the order's law says so. A theorem is proven of every order, and of none it is given.
+func TestAnOrdersNumbersTurnRound(t *testing.T) {
+	planted.Beside(t)
+	const of = `use order
+fn turns(t ∈ Array(Int), c ∈ order.Preorder(elems(t)), n ∈ Nat) () where len(t) > 1 ensure c(t[0], t[1]) == -c(t[1], t[0]) { assert n == n }
+export fn g(t ∈ Array(Int)) (Int) where len(t) > 1 { assert turns(t, fn(x, y) { x - y }, 0); 0 }`
+	logicAsk(t, []logicCase{
+		{"the turned number", of, ""},
+		{"of texts", strings.NewReplacer("Array(Int)", "Array(String)", "x - y", "order.compare_strings(x, y)").Replace(of), ""},
+		{"another number", strings.Replace(of, "== -c(t[1], t[0])", "== 1 - c(t[1], t[0])", 1), "turns"},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTurnedForgotten = true
+	err := logicGen(t, of)
+	ir.PlantTurnedForgotten = false
+	if err == nil {
+		t.Error("an order known by its signs alone: its numbers turn round all the same")
 	}
 }

@@ -1983,6 +1983,11 @@ func (e *ev) the(t The, en *env) Val {
 				v = w
 			}
 			if l.T.Str == core.ZerosSet {
+				if ok && !PlantZerosOfNoSort {
+					if d, is := w.cols[0].(dyn); is {
+						e.sortIs(d.v, zerosSort)
+					}
+				}
 				return v
 			}
 		}

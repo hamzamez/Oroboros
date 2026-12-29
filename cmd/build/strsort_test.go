@@ -33,7 +33,7 @@ export fn main() {
 	}
 	// one that is no order is refused: every string before every other
 	bad := strings.Replace(src, "order.compare_strings(ks[i], ks[j])", "order.compare_strings(ks[i], ks[j]) - 1", 1)
-	if _, err := runOn(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "sort.by requires") {
+	if _, err := runOn(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "sort.by(Int) requires") {
 		t.Errorf("a comparison less one is no order: %v", err)
 	}
 	if !planted.Due(t) {

@@ -1599,6 +1599,11 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	if !ok || e.cur.closed {
 		return
 	}
+	for i := range as {
+		if pl, is := as[i].(place); is && i < len(given) {
+			e.sortsKept(given[i], e.read(pl))
+		}
+	}
 	p := e.tg.Prims.At(g.name)
 	if p.Ensures == nil || len(p.Names) < len(as) {
 		return

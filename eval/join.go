@@ -322,11 +322,18 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	if tag != "" {
 		e.tagsOf[r] = tag
 	}
+	zeros := 0
 	for _, v := range vs {
-		if s := e.leafSort(v); s != "" {
+		if s := e.leafSort(v); s == zerosSort {
+			zeros++
+		} else if s != "" {
 			e.sortIs(r, s)
+			zeros = 0
 			break
 		}
+	}
+	if zeros == len(vs) {
+		e.sortIs(r, zerosSort)
 	}
 	// A φ OF ONE HOST TYPE IS OF IT: the host's types of its arguments that have one, the rest a constant or an unselected slot's
 	// zero, which has none of its own (a host's result built by its error's test, its payload joined across the two arms). Of two that differ it is the

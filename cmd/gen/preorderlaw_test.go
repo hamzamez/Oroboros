@@ -88,11 +88,11 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 		{"its elements", by("u - v", "assert r[0] ∈ elems(t); 1"), ""},
 		{"not another's", by("u - v", "assert 5 ∈ elems(t); 1"), "5 ∈ elems(t)"},
 		{"by a digit", by("u % 10 - v % 10", "assert r[0] % 10 <= r[3] % 10; 1"), ""},
-		{"no order", by("u - v + 1", "1"), "sort.by requires"},
+		{"no order", by("u - v + 1", "1"), "sort.by(Int) requires"},
 		{"an order on them alone", by("if u > 99 { 7 } else { u - v }", "1"), ""},
-		{"no order on them", by("if u > 98 { 7 } else { u - v }", "1"), "sort.by requires"},
+		{"no order on them", by("if u > 98 { 7 } else { u - v }", "1"), "sort.by(Int) requires"},
 		{"words", words("99", w), ""},
-		{"a word out of order", words("99", "if u == 7 { 1 } else { "+w+" }"), "sort.by requires"},
+		{"a word out of order", words("99", "if u == 7 { 1 } else { "+w+" }"), "sort.by(Int) requires"},
 		{"a word that is not", words("100", w), "does not follow"},
 	})
 	// THE FUNCTION A CALL GIVES IS THE CALL'S TO ANSWER FOR: applied off the elements it is refused, though what it reads there is in its table
@@ -228,7 +228,7 @@ export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }
 	of := func(bad string) string {
 		return sortSrc + "export fn main() (Int) { sort.by(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { if x == " + bad + " { 1 } else { x % 10 - y % 10 } })[0] }"
 	}
-	logicAsk(t, []logicCase{{"out of order at a value there", of("27"), "sort.by requires"}, {"out of order at one that is not", of("28"), ""}})
+	logicAsk(t, []logicCase{{"out of order at a value there", of("27"), "sort.by(Int) requires"}, {"out of order at one that is not", of("28"), ""}})
 	choices := func() (n int) {
 		ir.ProveHook = func(_ *emit.Target, f *ir.Func) {
 			if !strings.HasPrefix(f.Name, "claim-") {

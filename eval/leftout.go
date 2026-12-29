@@ -177,7 +177,7 @@ func (e *ev) elementsSeen(x sample, see func(sample)) {
 		leaves := append([]Val(nil), atoms(v.shape)...)
 		for i := range leaves {
 			if len(leaves) == len(v.cols) {
-				leaves[i] = leafOf{core.ArrayElem(e.leafSort(v.cols[i]))}
+				leaves[i] = leafOf{core.ArrayElem(ofZeros(e.leafSort(v.cols[i])))}
 			}
 		}
 		see(sample{with(v.shape, leaves), ""})
@@ -273,7 +273,7 @@ func (e *ev) wholeSort(v Val) string {
 	case leafOf:
 		return w.ty
 	case dyn:
-		return e.leafSort(w)
+		return ofZeros(e.leafSort(w))
 	default:
 		switch s := e.sortOf(v); s {
 		case "int", "string", "bool":
@@ -294,6 +294,36 @@ func (e *ev) wholeSort(v Val) string {
 
 // leafOf stands for a leaf of a table's elements, of the sort ty.
 type leafOf struct{ ty string }
+
+// A BUFFER OF ZEROS HOLDS INTEGERS UNTIL A STORE SAYS OTHERWISE. `array { 0 : … }` is made with no fill and 0 is of ℤ and of N, so what it holds was known of nobody before the first store, and a loop's
+// invariant asked before its first round, `sort.count(b, m, x) == 0`, had no set to be of (sortany-2026-12-29). zerosSort is its sort till then. PlantZerosOfNoSort says nothing of it.
+const zerosSort = "array #zeros"
+
+// PlantZerosOfNoSort is the fault (TestABufferOfZerosHoldsIntegers).
+var PlantZerosOfNoSort bool
+
+// ofZeros is the set left out for s, a buffer of zeros' being Int's.
+func ofZeros(s string) string { return strings.ReplaceAll(s, "#zeros", "int") }
+
+// rightSorts refuses a function of the logic given a value of another sort than its header says, where both are known: a call that runs is refused so, and a claim said of a table of texts what is defined of one of
+// integers. PlantLogicSortUnasked takes it.
+func (e *ev) rightSorts(name string, as []Val) {
+	sig := e.p.Sigs[name]
+	if sig == nil || len(sig.Params) != len(as) || PlantLogicSortUnasked {
+		return
+	}
+	for i, q := range sig.Params {
+		if q.Arrow != nil {
+			continue
+		}
+		if want, got := e.wholeOf(q.Type), e.wholeSort(as[i]); want != "" && got != "" && want != got {
+			e.refuse("%s's %s: %s is %s, but %s is required here", core.ShowName(name), core.ShowName(q.Name), e.showVal(as[i]), core.ShowSet(got), core.ShowSet(want))
+		}
+	}
+}
+
+// PlantLogicSortUnasked is the fault (TestAFunctionOfTheLogicIsAskedItsSorts).
+var PlantLogicSortUnasked bool
 
 // leafSort is the whole sort of a value of the IR, "" where it is not known.
 func (e *ev) leafSort(v Val) string {
@@ -332,6 +362,22 @@ func (e *ev) sortIs(v ir.V, s string) {
 	e.wholeSorts[v] = s
 }
 
+// sortsKept says that a host's call leaves a table it writes of the sort it was: Go's `sort.Ints` promises how often each value is in it after, of a set left out.
+func (e *ev) sortsKept(was, now Val) {
+	a, ok := e.read(was).(tab)
+	b, is := e.read(now).(tab)
+	if !ok || !is || len(a.cols) != len(b.cols) {
+		return
+	}
+	for i := range a.cols {
+		if d, ok := b.cols[i].(dyn); ok && e.wholeSorts[d.v] == "" {
+			if s := e.leafSort(a.cols[i]); s != "" && s != zerosSort { // what a host wrote into zeros is its declaration's to say
+				e.sortIs(d.v, s)
+			}
+		}
+	}
+}
+
 // sortedColumn is a literal's column, which holds what its first entry is.
 func (e *ev) sortedColumn(g graph, shape Val, c int) Val {
 	v := e.column(g, shape, c)
@@ -364,8 +410,9 @@ func (e *ev) sortsMade(s *ir.Stmt) {
 	out := ""
 	switch s.Op {
 	case ir.OSet:
-		if out = of(s.Args[0]); out == "" {
-			if out = table(of(s.Args[2])); out != "" {
+		if out = of(s.Args[0]); out == "" || out == zerosSort {
+			was := out
+			if out = table(of(s.Args[2])); out != was {
 				e.sortIs(s.Args[0], out) // a store changes no table's sort: what a loop goes round with is what it stores into
 			}
 		}

@@ -382,6 +382,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return e.logicPrim("go."+name, as)
 	}
 	if !known && e.prog.logicKind(name) == "spec" {
+		e.rightSorts(name, as)
 		return e.symbolAt(name, as)
 	}
 	if !known {

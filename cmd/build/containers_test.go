@@ -266,7 +266,7 @@ func TestABrokenContainerIsRefused(t *testing.T) {
 		{"the last lost at a pop", "heap", "    swap(q.items, 0, q.size - 1, q.size)\n", "", "pop"},
 		{"the ring's end not gone round", "ring", "if head + k < cap {", "if head + k <= cap {", "next/ring"},
 		{"the node after, one too few", "fenwick", "again(j + (j - (j & (j - 1))))", "again(j + 1)", "invariant"},
-		{"what is put, put after", "fenwick", "        j > 0 -> {\n", "        j > 1 -> {\n", "upto"},
+		{"what is put, put after", "fenwick", "        j > 0 -> {\n", "        j > 1 -> {\n", "walked"},
 		{"the lesser end linked to the greater", "union", "link(p, v, u); true } else if", "link(p, u, v); true } else if", "link"},
 	} {
 		b, err := os.ReadFile("../../lib/next/" + c.module + ".oro")

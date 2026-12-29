@@ -81,6 +81,43 @@ export fn main() () {
 }
 `
 
+// fenwickLent gives a tree to a function of its own, which proves what it says of the things alone.
+const fenwickLent = `use io
+use time
+use next/algebra
+use next/fenwick
+fn twice(size ∈ Nat, m ∈ algebra.Commutative(0..size - 1), q ∈ fenwick.Tree(size, m) inout, i ∈ Nat, x ∈ Nat) () where i < len(q.things) && x < size
+    ensure q'.things[i] == m.op(m.op(q.things[i], x), x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k]) { fenwick.add(q, i, x, size, m); fenwick.add(q, i, x, size, m) }
+export fn main() () {
+    way = algebra.modulo(2^32).plus
+    var a := array { 0 : _ ∈ 0..9 }
+    var t := array { 0 : _ ∈ 0..9 }
+    assert fenwick.empty(a, 10, 2^32, way)
+    assert fenwick.empty(t, 10, 2^32, way)
+    var q := record { things : a, nodes : t }
+    twice(2^32, way, q, 3, if time.unix() < 0 { 9 } else { 7 })
+    twice(2^32, way, q, 5, 4)
+    io.print_line(decimal(fenwick.upto(q, 5, 2^32, way)) ++ " " ++ decimal(fenwick.stretch(q, 4, 10, 2^32, way)) ++ " " ++ decimal(q.things[3]))
+}
+`
+
+func TestATreeOfSumsIsOneThing(t *testing.T) {
+	planted.Beside(t)
+	answersOn(t, fenwickLent, "14 8 14", "go", "windows", "browser")
+	answersOn(t, strings.Replace(fenwickLent, "ensure q'.things[i] == m.op(m.op(q.things[i], x), x)", "ensure q'.things[i] == m.op(q.things[i], x)", 1), "!twice, line", "go")
+	answersOn(t, strings.Replace(fenwickLent, "    var t := array { 0 :", "    var t := array { 1 :", 1), "!empty requires", "go") // nodes that say another thing
+	if !planted.Due(t) {
+		return
+	}
+	const mine = "the body does not establish its `ensure`"
+	oneBroken(t, "fenwick", fenwickLent, [][3]string{
+		{"    a[i] := m.op(a[i], x)\n", "", "put_once requires"},                                                     // in the nodes and not in the things
+		{"{ walked(q.nodes, k, size, m) }", "{ walked(q.nodes, k / 2, size, m) }", mine},                             // of fewer
+		{"{ without(walked(q.nodes, i, size, m), walked", "{ without(walked(q.nodes, i / 2, size, m), walked", mine}, // too little taken out
+		{"{ put_in(q.nodes, q.things, i, x, size, m) }", "{ put_in(q.nodes, q.things, i / 2, x, size, m) }", mine},   // with another thing
+	})
+}
+
 func TestAHeapIsOneThing(t *testing.T) {
 	planted.Beside(t)
 	answersOn(t, heapLent, "98", "go", "windows", "browser") // of 1 8 5 2 9 and 6

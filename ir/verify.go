@@ -469,6 +469,9 @@ func (v *verifier) oneWord(x V) bool {
 	return v.natural(x) || ok && lo != nil && hi != nil && lo.IsInt64() && hi.IsInt64()
 }
 
+// PlantWordsOpOnAnInteger lets one through, as before (TestABodyGivenANumberPastTheWord).
+var PlantWordsOpOnAnInteger bool
+
 // flow is W5's flow rule on one edge: the checker's own relation (types.md),
 // with a buffer read as the table it is (ADR 0020), and a host alias equal to
 // the language type it realizes (spec §4.2).
@@ -1164,12 +1167,13 @@ func (v *verifier) stmt(s *Stmt) {
 	case (s.Op.IsArith() || s.Op.IsCmp()) && v.readsDouble(s):
 		// the double word's operation: its operands are W14's, a natural or a
 		// signed word each, extended by the printer (ADR 0105)
-	case s.Op.IsArith():
+	case s.Op.IsArith() || s.Op.IsCmp():
 		for _, a := range s.Args {
-			v.flow(a, "int", where)
-		}
-	case s.Op.IsCmp():
-		for _, a := range s.Args {
+			// what is held as the host's integer of any size is no operand of the word's operation: `v0 == 0` of a *big.Int is no Go, and of a BigInt is false whatever it is (wideparam-2026-12-29)
+			if v.p.Stage == StageP && v.tg.HasBig() && v.tg.ValueType(v.f.Types[a]) == core.BigType && !PlantWordsOpOnAnInteger {
+				v.add("W5: %%%d is %s, an integer past every word, and flows into %s, the word's", a, v.ty(a), where)
+				continue
+			}
 			v.flow(a, "int", where)
 		}
 	case s.Op == ORequire && s.Claim != nil:

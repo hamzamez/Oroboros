@@ -139,6 +139,8 @@ type realized struct {
 	args map[string]V // each parameter's argument, as passed
 	what string
 	line int32 // the source line it is of
+	// exact: it is the inclusion of an integer and no rounding the program wrote, so the integer is owed to be a number of the format (inclusion)
+	exact bool
 }
 
 type doubles struct {
@@ -558,6 +560,10 @@ func (d *doubles) round(r *Region, s Stmt) {
 	onto, _ := core.FloatGrid(s.Type)
 	set := core.ShowSet(core.FloatType(onto, nil, nil))
 	what := "round(" + set + ", " + showSrc(s) + ")"
+	if s.Name == RoundIncluded {
+		d.included(r, s)
+		return
+	}
 	if s.Name != core.RoundNearest {
 		d.fail("%s: %s, '%s: no target realizes a rounding onto %s but to the nearest: IEEE 754's directed "+
 			"modes are the host's dynamic state (ADR 0086, numbers.md §6.2)", d.f.Name, what, strings.ReplaceAll(s.Name, "-", "_"), set)
@@ -586,6 +592,11 @@ func (d *doubles) round(r *Region, s Stmt) {
 		d.lit[res] = x
 		return
 	}
+	// AND SO IS AN INTEGER'S THAT THE TARGET HOLDS EXACTLY IN A NARROWER FORMAT, where it rounds nothing onto F64: r is the identity on F ∩ ℤ ⊆ F64.
+	if c := d.conversion(); t.op == "" && onto == core.GridF64 && d.isInt(t.v) && c != nil && c.onto != core.GridF64 {
+		d.include(r, t.v, res, what, s.Src)
+		return
+	}
 	// A DOUBLE'S ROUNDING IS ITSELF: r is a retraction onto F64.
 	if t.op == "" && d.isDouble(t.v) && onto == core.GridF64 {
 		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: core.F64Name, Args: []V{t.v}, Res: []V{res}, Src: s.Src})
@@ -610,7 +621,7 @@ func (d *doubles) through(r *Region, t *pterm, res V, onto core.Grid, what strin
 		if !d.isInt(t.v) || d.conversion() == nil {
 			return false
 		}
-		x = d.pass(r, core.F64Name, t.v, nil)
+		x = d.pass(r, core.F64Name, t.v, src, onto)
 	} else {
 		if !innocuous(onto) && !PlantDoubleRounding {
 			return false
@@ -661,7 +672,7 @@ func (d *doubles) realize(r *Region, t *pterm, res V, onto core.Grid, what strin
 		args := make([]V, len(p.params))
 		passed := map[string]V{}
 		for j, name := range p.params {
-			args[j] = d.pass(r, p.sets[j], env[name].v, src)
+			args[j] = d.pass(r, p.sets[j], env[name].v, src, onto)
 			passed[name] = args[j]
 			if g, isFloat := core.FloatGrid(p.sets[j]); isFloat && g != core.GridF64 { // an operand of a narrower format is owed there: the operation rounds once only of such
 				b, _ := f64Bounds(p.sets[j])
@@ -737,20 +748,47 @@ func (d *doubles) accepts(ty string, v V) bool {
 	return false
 }
 
-// conversion is the realization of round(F64, n) for an integer n.
+// AN INTEGER BESIDE A NUMBER OF A FORMAT IS THAT NUMBER, by an inclusion and no rounding. For G a binary format of p digits let ι_G : ℤ ∩ G ↪ G. Where 1 is a multiple of G's least number, as in F32 and F64, every integer with |n| ≤ 2ᵖ lies in G (it has p digits at most, or is 2ᵖ), and
+// 2ᵖ + 1 does not, so [−2ᵖ, 2ᵖ] ∩ [−MAX, MAX] is the largest interval of integers on which ι_G is defined. A target declares no ι: it declares a rounding, r_G(n), and r_G is a retraction onto G, so r_G(n) = ι_G(n) exactly there.
+// So the declaration is the conversion under the obligation that the integer's proven interval lies in it (obligations, realized.exact), whatever the declaration's own set is: past it r_G changes the number, and a program that
+// means that writes it, round(G, n). The inclusions commute with G ⊆ F64, so where F64's is declared it serves every format, and a target with a narrower format's alone has that.
+//
+// conversion is the declaration that makes an integer a double: F64's, or the widest narrower format's.
 func (d *doubles) conversion() *realization {
+	var out *realization
 	for i := range d.pats {
 		p := &d.pats[i]
-		if p.onto == core.GridF64 && p.term.Kind == core.KName && len(p.params) == 1 && !core.IsF64Set(p.sets[0]) {
+		if p.term.Kind != core.KName || len(p.params) != 1 || core.IsF64Set(p.sets[0]) {
+			continue
+		}
+		if p.onto == core.GridF64 {
 			return p
 		}
+		if !PlantConversionF64Alone && (out == nil || p.onto.P > out.onto.P) {
+			out = p
+		}
 	}
-	return nil
+	return out
+}
+
+// PlantConversionF64Alone looks for a conversion onto F64 alone, as before: an integer beside a number of F32 is refused where the target has floats and no doubles (TestAnIntegerBesideAFloat).
+var PlantConversionF64Alone bool
+
+// PlantConversionRounds takes a target's rounding of any integer for its inclusion, so x + n is computed of another integer than n, and nothing says so (TestAnIntegerBesideAFloat).
+var PlantConversionRounds bool
+
+// wholeNumbers is the interval of integers that are all numbers of g, and its end as a message says it.
+func wholeNumbers(g core.Grid) (rv, string) {
+	e := math.Ldexp(1, g.P)
+	if m := maxOf(g).hi; m < e {
+		return rv{lo: -m, hi: m}, fmt.Sprintf("%g", m)
+	}
+	return rv{lo: -e, hi: e}, fmt.Sprintf("2^%d", g.P)
 }
 
 // pass is leaf v as a parameter of set ty: itself, a double constant, or an
-// integer's exact conversion.
-func (d *doubles) pass(r *Region, ty string, v V, src *core.Term) V {
+// integer's inclusion, in the term src rounded onto a format or compared.
+func (d *doubles) pass(r *Region, ty string, v V, src *core.Term, onto core.Grid) V {
 	if !core.IsF64Set(ty) || d.isDouble(v) {
 		return v
 	}
@@ -762,15 +800,46 @@ func (d *doubles) pass(r *Region, ty string, v V, src *core.Term) V {
 			return c
 		}
 	}
-	p := d.conversion()
-	res := d.fresh(core.F64Name)
-	r.Stmts = append(r.Stmts, Stmt{Op: OCall, Name: p.prim, Args: []V{v}, Res: []V{res}, Src: src})
 	what := "an integer made a double"
 	if src != nil && src.Kind == core.KApp && len(src.Kids) >= 3 {
-		what += " in round(F64, " + core.ShowTerm(src.Kids[2]) + ")"
+		if isNamed(src.Kids[0], core.RoundName) {
+			what += " in round(" + core.ShowSet(core.FloatType(onto, nil, nil)) + ", " + core.ShowTerm(src.Kids[2]) + ")"
+		} else {
+			what += " in " + core.ShowTerm(src)
+		}
 	}
-	d.calls[res] = &realized{res: res, r: p, args: map[string]V{p.params[0]: v}, what: what, line: d.line}
+	res := d.fresh(core.F64Name)
+	d.include(r, v, res, what, src)
 	return res
+}
+
+// include makes res the integer v, held as a double, by the target's conversion.
+func (d *doubles) include(r *Region, v, res V, what string, src *core.Term) {
+	p := d.conversion()
+	r.Stmts = append(r.Stmts, Stmt{Op: OCall, Name: p.prim, Args: []V{v}, Res: []V{res}, Src: src})
+	d.calls[res] = &realized{res: res, r: p, args: map[string]V{p.params[0]: v}, what: what, line: d.line, exact: true}
+}
+
+// included realizes an inclusion the program did not write, an integer where a double is asked (include.go).
+func (d *doubles) included(r *Region, s Stmt) {
+	v, res := s.Args[0], s.Res[0]
+	d.f.Types[res] = core.F64Name
+	what := showSrc(s)
+	if s.Src != nil && len(s.Src.Kids) >= 3 && s.Src.Kids[2].Kind == core.KName && strings.Contains(s.Src.Kids[2].Name, " ") { // where it stands, no name of the program's
+		what = s.Src.Kids[2].Name
+	}
+	what += ", an integer where a double is asked,"
+	switch q, constant := d.constOf(d.termOf(v)); {
+	case constant && inF64(q):
+		r.Stmts = append(r.Stmts, Stmt{Op: OConst, Lit: core.Decimal(core.DecOfRat(q)), Res: []V{res}, Src: s.Src})
+		d.lit[res] = q
+	case constant:
+		d.fail("%s: %s is %s, and no double is: round it, round(F64, …)", d.f.at(&s), what, core.ShowTerm(core.Decimal(core.DecOfRat(q))))
+	case d.conversion() == nil:
+		d.fail("%s: %s has no conversion on target %s: a declaration whose ensure is r == round(F64, n), n an integer (numbers.md §6.2)", d.f.at(&s), what, d.tg.Name)
+	default:
+		d.include(r, v, res, what, s.Src)
+	}
 }
 
 // constant is the double c, hoisted to the function's top.
@@ -840,7 +909,7 @@ func (d *doubles) compare(r *Region, s Stmt) {
 		r.Stmts = append(r.Stmts, Stmt{Op: op, Args: []V{a, cv}, Res: s.Res, Src: s.Src})
 		return
 	case d.isInt(b) && d.conversion() != nil:
-		bv := d.pass(r, core.F64Name, b, s.Src)
+		bv := d.pass(r, core.F64Name, b, s.Src, core.GridF64)
 		op, _ := OpNamed(rel)
 		r.Stmts = append(r.Stmts, Stmt{Op: op, Args: []V{a, bv}, Res: s.Res, Src: s.Src})
 		return
@@ -1393,6 +1462,13 @@ func (a *dfacts) obligations(c *realized) []string {
 	if c.r.term.Kind == core.KName && !core.IsF64Set(c.r.sets[0]) { // the conversion: its integer within ±2⁵³
 		lo, hi, _ := core.IntRangeBig(c.r.sets[0])
 		n := a.get(c.args[c.r.params[0]])
+		if whole, end := wholeNumbers(c.r.onto); c.exact && !(n.between(whole) && n.within(maxOf(c.r.onto))) && !PlantConversionRounds {
+			said := fmt.Sprintf("%s must be within ±%s, where it is one: not proven (it is in %s)", c.what, end, n)
+			if c.r.onto != core.GridF64 {
+				said += fmt.Sprintf("; where the nearest number will do, round it by itself, round(%s, …)", core.ShowSet(core.FloatType(c.r.onto, nil, nil)))
+			}
+			return append(bad, said)
+		}
 		if c.r.onto != core.GridF64 { // rounded there, whatever its size: its set is all that is asked
 			if lo == nil && c.r.sets[0] != "int" {
 				bad = append(bad, c.what+": the conversion's set is no range")

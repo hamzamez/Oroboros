@@ -131,6 +131,9 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 	}
 	opt := Options{Decided: true}
 	typeFunc(tg, f, b.decl, declared)
+	if includeIntegers(tg, f, b.decl, declared) {
+		typeFunc(tg, f, b.decl, declared)
+	}
 	for promote(tg, f, opt) {
 		typeFunc(tg, f, b.decl, declared)
 	}

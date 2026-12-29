@@ -10,6 +10,8 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -56,6 +58,118 @@ func calledOnNode(t *testing.T, code, call string) string {
 		t.Fatal(err)
 	}
 	return strings.TrimSpace(tool(t, dir, "node", "p.mjs"))
+}
+
+// AN INTEGER BESIDE A NUMBER OF A FORMAT IS THAT NUMBER, and is held in it by an inclusion that rounds nothing (ir/doubles.go): on a target whose floats are F32's alone too, within ±2^24, where every integer is one of its numbers. One that
+// may lie past it is refused, for the target's conversion is a rounding there and the program wrote none.
+func TestAnIntegerBesideAFloat(t *testing.T) {
+	planted.Beside(t)
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("no node")
+	}
+	beside := func(set string) string {
+		return setF32 + "export fn f(x ∈ set { x ∈ F32 : 0 <= x && x <= 800 }, n ∈ " + set + ") (F32) { round(F32, x + n) }\n"
+	}
+	const chosen = setF32 + "export fn f(x ∈ set { x ∈ F32 : 0 <= x && x <= 800 }, n ∈ 0..9) (F32) { up = if n < 5 { -7 } else { 7 }; round(F32, x + up) }\n"
+	for _, c := range []struct{ what, src, call, want string }{
+		{"a small one", beside("0..1000"), "F(1.5, 41)", "42.5"},
+		{"all that are one", beside("-2^24..2^24"), "F(2, 16777216)", "16777218"},
+		{"one that may be none", beside("0..2^24+1"), "", "an integer made a double in round(float(2, 24, -126, 127), x + n) must be within ±2^24, where it is one: not proven"},
+		{"rounded by the program", setF32 + "export fn f(x ∈ set { x ∈ F32 : 0 <= x && x <= 800 }, n ∈ 0..2^30) (F32) { round(F32, x + round(F32, n)) }\n", "F(1, 16777217)", "16777216"},
+		{"one an `if` chose", chosen, "F(1, 2) + ' ' + F(1, 7)", "-6 8"},
+		{"alone, onto F64", "export fn f(n ∈ -9..2^24) (F64) { round(F64, n) }\n", "F(-9)", "-9"},
+		{"alone, onto F64, past the floats", "export fn f(n ∈ 0..2^24+1) (F64) { round(F64, n) }\n", "", "must be within ±2^24"},
+	} {
+		if got := onSingle(t, c.src, c.call); got != c.want && (c.call != "" || !strings.Contains(got, c.want)) {
+			t.Errorf("%s: want %q, got %q", c.what, c.want, got)
+		}
+	}
+	// and beside a double, on the compiler's own targets
+	const f64 = "export fn f(x ∈ set { x ∈ F64 : 1 <= x && x <= 800 }, n ∈ 0..9) (F64) { up = if n < 5 { -7 } else { 7 }; "
+	const byIf = f64 + "round(F64, x + up) }\n"
+	const byLoop = f64 + "a = loop i = 0, a = 1 { i >= n -> a; else -> again(i + 1, 3) }; if x < up { round(F64, x * a) } else { round(F64, x ÷ a) } }\n"
+	for _, target := range []string{"go", "browser", "windows"} {
+		for what, src := range map[string]string{"an `if`'s": byIf, "a loop's, and a comparison": byLoop} {
+			if _, err := surfaceGen(t, target, map[string]string{"p.oro": src}); err != nil {
+				t.Errorf("%s, %s beside a double: %v", target, what, err)
+			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantConversionF64Alone = true
+	if got := onSingle(t, beside("0..1000"), "F(1.5, 41)"); !strings.Contains(got, "no declaration of target single realizes it") {
+		t.Errorf("PlantConversionF64Alone: the target's conversion is onto F32, which was not looked for, and here %q", got)
+	}
+	ir.PlantConversionF64Alone = false
+	ir.PlantConversionRounds = true
+	if got := onSingle(t, beside("0..2^24+1"), "F(1, 16777217)"); got != "16777216" {
+		t.Errorf("PlantConversionRounds: 1 + 16777217 is 16777218, a float, and with the integer rounded first it is 16777216; here %q", got)
+	}
+	ir.PlantConversionRounds = false
+	ir.PlantChosenConstantOfN = true
+	if _, err := onGo(t, byIf); err == nil || !strings.Contains(err.Error(), "no declaration of target go realizes it") {
+		t.Errorf("PlantChosenConstantOfN: a number of N beside a double is no operand of the target's, and here %v", err)
+	}
+	ir.PlantChosenConstantOfN = false
+}
+
+// AN INTEGER WHERE A FLOAT IS ASKED IS THAT NUMBER TOO (ir/include.go): given to a host's function, answered, chosen by an `if` or a loop, or an entry of a table. It was the verifier's to refuse, W5, with no line of the program.
+func TestAnIntegerIsADoubleWhereOneIsAsked(t *testing.T) {
+	planted.Beside(t)
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("no node")
+	}
+	given := func(set string) string {
+		return "use single\nexport fn f(n ∈ " + set + ") (single.F32) {\n    single.half(n)\n}\n"
+	}
+	for _, c := range []struct{ what, src, call, want string }{
+		{"given to the host", given("0..9"), "F(9)", "4.5"},
+		{"and one that may be none", given("0..2^24+1"), "", "f, line 3: n, an integer where a double is asked, must be within ±2^24, where it is one: not proven"},
+		{"answered", setF32 + "export fn f(n ∈ 0..9) (F32) { n }\n", "F(9)", "9"},
+	} {
+		if got := onSingle(t, c.src, c.call); got != c.want && (c.call != "" || !strings.Contains(got, c.want)) {
+			t.Errorf("%s: want %q, got %q", c.what, c.want, got)
+		}
+	}
+	const all = `export fn f(x ∈ F64, n ∈ 0..9, k ∈ 0..3) (F64) {
+    j = if x < 1 { n } else { 3 }
+    y = if x < 1 { n } else { x }
+    s = loop i = 0, s = n { i >= k -> s; else -> again(i + 1, round(F64, s * 0.5)) }
+    t = array { s, n, 7, y }
+    if j < 4 { t[j] } else { j }
+}
+`
+	logicAsk(t, []logicCase{
+		{"a table's entry, a loop's first and what is answered", all, ""},
+		{"stored", "export fn f(x ∈ F64, n ∈ 0..9, i ∈ 0..1) (F64) { var b := array { x, x }; b[i] := n; b[0] }\n", ""},
+		{"among several", "export fn f(x ∈ F64, n ∈ 0..9) (F64, Int, F64) { (n, n, x) }\n", ""},
+		{"chosen, and it may be none", "export fn f(x ∈ F64, n ∈ 0..2^60) (F64) {\n    if x < 1 {\n        n\n    } else { x }\n}\n", "f, line 2: what is chosen here, an integer where a double is asked, must be within ±2^53, where it is one: not proven"},
+		{"answered, and it may be no float", setF32 + "export fn f(n ∈ 0..2^30) (F32) { n }\n", "f, line 2: f's value inside its set: not proven"},
+	})
+	code, err := surfaceGen(t, "browser", map[string]string{"p.oro": all})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// j, and so what is read: n where x < 1, its half's half, n itself, 7, y; and 5 answered as it is
+	const calls = "[F(0, 0, 0), F(0, 1, 2), F(0, 2, 1), F(0.5, 3, 1), F(2.25, 8, 1), F(0, 5, 1)].join(' ')"
+	if got := calledOnNode(t, code, calls); got != "0 1 7 3 2.25 5" {
+		t.Errorf("it says %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantIntegerNotIncluded = true
+	if _, err := onGo(t, all); err == nil || strings.Contains(err.Error(), "line") {
+		t.Errorf("PlantIntegerNotIncluded: it is refused, and with no line of the program; here %v", err)
+	}
+	ir.PlantIntegerNotIncluded = false
+	eval.PlantIntegerNoFloat = true
+	if got := onSingle(t, given("0..9"), "F(9)"); !strings.Contains(got, "W5") {
+		t.Errorf("PlantIntegerNoFloat: the verifier refuses it, and here %q", got)
+	}
+	eval.PlantIntegerNoFloat = false
 }
 
 // A ROUNDING IS ONTO A SET, HOWEVER THE PROGRAM NAMES IT: by a target's module, by the name a file gives that module, in a scope, and in the target's own declarations, whose `ensure` says F32 above.

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1127 planted faults, registered so that a memo can key on the active ones.
+// 1131 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -136,6 +136,7 @@ func init() {
 		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
 		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
 		"PlantChoiceOfTablesUnread":         &PlantChoiceOfTablesUnread,
+		"PlantChosenConstantOfN":            &PlantChosenConstantOfN,
 		"PlantClaimArithmeticUnmoded":       &PlantClaimArithmeticUnmoded,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimEnds":                    &PlantClaimEnds,
@@ -196,6 +197,8 @@ func init() {
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsKnownWhereMade":      &PlantConstantsKnownWhereMade,
 		"PlantConstantsOfAnyPlace":          &PlantConstantsOfAnyPlace,
+		"PlantConversionF64Alone":           &PlantConversionF64Alone,
+		"PlantConversionRounds":             &PlantConversionRounds,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
 		"PlantCopyOfAnyLength":              &PlantCopyOfAnyLength,
 		"PlantCopyTwice":                    &PlantCopyTwice,
@@ -445,6 +448,7 @@ func init() {
 		"PlantInstanceUnfixed":              &PlantInstanceUnfixed,
 		"PlantInstanceUnsaid":               &PlantInstanceUnsaid,
 		"PlantInstanceWithoutGoal":          &PlantInstanceWithoutGoal,
+		"PlantIntegerNotIncluded":           &PlantIntegerNotIncluded,
 		"PlantIntervalOfAName":              &PlantIntervalOfAName,
 		"PlantInvariantUnassumed":           &PlantInvariantUnassumed,
 		"PlantJoinAnywhere":                 &PlantJoinAnywhere,

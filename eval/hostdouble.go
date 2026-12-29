@@ -43,10 +43,12 @@ var PlantHostDoubleANumber bool
 var languageOperator = map[string]bool{"+": true, "-": true, "*": true, "/": true, "%": true, "mod": true, core.QuoName: true,
 	"=": true, "==": true, "<": true, "<=": true, ">": true, ">=": true}
 
-// asDouble is an integer given where a double is wanted, F64's or the host's: round(F64, n), which is n where |n| ≤ 2⁵³, the rounding's own obligation. A literal at F64 is converted as it is written.
+// asDouble is an integer given where a double is wanted, F64's, a narrower format's or the host's: the inclusion of n, which is n where |n| ≤ 2⁵³, its own obligation (ir/include.go). A literal at F64 is converted as it is written, and a format's own numbers are what the
+// host is owed beside it (owes).
 // So is a table's entry, where the table is written at a double's element.
 func (e *ev) asDouble(a Val, ty string) Val {
-	if el := core.ArrayElem(ty); el == core.F64Name || e.tg.IsHostDouble(el) {
+	float := func(ty string) bool { return ty == core.F64Name || core.IsF64Set(ty) && !PlantIntegerNoFloat }
+	if el := core.ArrayElem(ty); float(el) || e.tg.IsHostDouble(el) {
 		if g, ok := e.read(a).(graph); ok {
 			vs, changed := make([]Val, len(g.vs)), false
 			for i, x := range g.vs {
@@ -60,7 +62,7 @@ func (e *ev) asDouble(a Val, ty string) Val {
 		return a
 	}
 	host := e.tg.IsHostDouble(ty)
-	if !host && ty != core.F64Name || e.sortOf(a) != "int" {
+	if !host && !float(ty) || e.sortOf(a) != "int" {
 		return a
 	}
 	switch a.(type) {
@@ -73,6 +75,9 @@ func (e *ev) asDouble(a Val, ty string) Val {
 			return a // refused, as at F64
 		}
 	}
-	return e.one(ir.Stmt{Op: ir.ORound, Type: core.F64Name, Name: core.RoundNearest, Args: []ir.V{e.atom(a)},
+	return e.one(ir.Stmt{Op: ir.ORound, Type: core.F64Name, Name: ir.RoundIncluded, Args: []ir.V{e.atom(a)},
 		Src: core.App(core.Name(core.RoundName), core.Str(core.F64Name), e.said_("", []Val{a}).Kids[1], core.Str(core.RoundNearest))})
 }
+
+// PlantIntegerNoFloat gives a host its float an integer as it is, as before: the verifier refused what the program wrote, and named no line of it (TestAnIntegerIsADoubleWhereOneIsAsked).
+var PlantIntegerNoFloat bool

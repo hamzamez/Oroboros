@@ -242,11 +242,6 @@ refused: "case on Colour is not exhaustive: blue is unmatched"
 set Colour = 'red ∪ 'green ∪ 'blue
 export fn f(n ∈ 0..9) (Int) { c = if n < 5 { 'red } else { 'green }; loop i = 0 invariant 0 <= i { i > 9 -> i; else -> case c { 'red -> i; 'green -> again(i + 1) } } }
 
-## chosen-integer-beside-a-double go
-An integer beside a double is converted where it is a parameter or a constant, and not where an `if` chose it (the raylib session's wall 33).
-refused: "no declaration of target go realizes it"
-export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 800 }) (F64) { up = if x < 1 { -7 } else { 7 }; round(F64, x + up) }
-
 ## double-doubled-in-a-loop go
 A double doubled six times is at most 64: the rounds of a loop bound an integer it adds to and not a double it multiplies (wall 27).
 refused: "may overflow F64"

@@ -831,10 +831,12 @@ and never run:
 
 <!-- part lib/sort.oro -->
 ```oro
-pub fn count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+pub fn count(S, t ∈ Array(S), n ∈ Nat, x ∈ S) (Int) { if n == 0 { 0 } else { count(S, t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
 ```
 
-and the impostor does not keep the count:
+`S` is the set the table is of (§14.6), and a call leaves it out: `sort.count(r, len(r), x)` is of the integers, because `r` is.
+
+The impostor does not keep the count:
 
 <!-- gen go docs/book/code/induction/no-lost.oro -->
 ```
@@ -846,13 +848,13 @@ and every order:
 
 <!-- part lib/sort.oro -->
 ```oro
-pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
-    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) && (∀ x ∈ Int : count(r, len(r), x) == count(t, len(t), x)) &&
+pub fn by(S, t ∈ Array(S), c ∈ order.Preorder(elems(t))) (r ∈ Array(S))
+    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) && (∀ x ∈ S : count(S, r, len(r), x) == count(S, t, len(t), x)) &&
         (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
 ```
 
 Four promises: as long as `t`, made of `t`'s elements, each as often as in `t`, and in `c`'s order.
-`elems(t)` is the set of t's elements, and it is what `c` is asked to order: not every integer, only
+`elems(t)` is the set of t's elements, and it is what `c` is asked to order: not every element of S, only
 those that are there. So the function you give must *be* an order of them (§19.8), and one that is not is
 refused where you call:
 
@@ -869,7 +871,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/induction/no-order.oro -->
 ```
-oro: main, line 5: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
+oro: main, line 5: sort.by(Int)'s `where` is false at a call: sort.by(Int) requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 `u - v + 1` says that 503 comes after itself. Given such a comparison, sorts in other languages

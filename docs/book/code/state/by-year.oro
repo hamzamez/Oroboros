@@ -1,0 +1,12 @@
+use io
+use sort
+
+export fn main() {
+    people = array { record { name : "Ada", born : 1815 }, record { name : "Grace", born : 1906 }, record { name : "Alan", born : 1912 },
+                     record { name : "Emmy", born : 1882 } }
+    r = sort.by(people, fn(p, q) { p.born - q.born })
+    loop i = 0 {
+        i < len(r) -> { io.print_line(r[i].name ++ " " ++ decimal(r[i].born)); again(i + 1) }
+        else -> ()
+    }
+}

@@ -1351,6 +1351,33 @@ digit it put 34 of them somewhere else than its stable sort did. `sort.by` is wr
 language, a merge sort (one step merges two sorted halves, the left one winning a tie), so it is
 one program on every target, and its answer is the program's.
 
+It sorts a table of anything (§14.6), since all it ever does with an element is move it and hand it to your order. People, by the
+year they were born:
+
+<!-- file docs/book/code/state/by-year.oro -->
+```oro
+use io
+use sort
+
+export fn main() {
+    people = array { record { name : "Ada", born : 1815 }, record { name : "Grace", born : 1906 }, record { name : "Alan", born : 1912 },
+                     record { name : "Emmy", born : 1882 } }
+    r = sort.by(people, fn(p, q) { p.born - q.born })
+    loop i = 0 {
+        i < len(r) -> { io.print_line(r[i].name ++ " " ++ decimal(r[i].born)); again(i + 1) }
+        else -> ()
+    }
+}
+```
+
+<!-- run go docs/book/code/state/by-year.oro -->
+```
+Ada 1815
+Emmy 1882
+Grace 1906
+Alan 1912
+```
+
 The order you give must *be* one: `x % 10 - y % 10 + 1`, which says that 13 comes after 13, is refused at
 the call. And the sort's header promises what a sort is, the same elements in your order, so a program
 may rely on it without looking. Chapter 20 reads that header, and has `sort.places`, which promises

@@ -1359,9 +1359,26 @@ func (x *prover) chosenAt(v string, b *Region, i presburger.Lin) (presburger.Lin
 		d.late = []*presburger.Formula{presburger.Or(
 			presburger.And(c, presburger.EqF(l.Add(arms[0], -1))),
 			presburger.And(presburger.Not(c), presburger.EqF(l.Add(arms[1], -1))))}
+		// A CHOICE IN AN ARM IS SAID WITH IT, `case { … }` being one function however many ways it has: each was a value more to be reached, a round each, and a question's rounds end where a table's element adds nothing. So a table of a function of three cases was the function's and of four was not.
+		if !PlantInnerChoiceApart {
+			for _, a := range arms {
+				for _, xc := range a.Terms() {
+					if w := x.vars[xc.X]; strings.HasPrefix(xc.X, "c:") && w != nil {
+						for _, f := range w.late {
+							if !slices.Contains(d.late, f) {
+								d.late = append(d.late, f)
+							}
+						}
+					}
+				}
+			}
+		}
 	}
 	return l, true
 }
+
+// PlantInnerChoiceApart says a choice in an arm where it is reached, as before (TestATableOfAFunctionOfManyCases).
+var PlantInnerChoiceApart bool
 
 // PlantChoiceBoundsEverywhere: see chosenAt (TestTwoElementsOfARuleAreTwo).
 var PlantChoiceBoundsEverywhere bool

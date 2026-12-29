@@ -15,7 +15,7 @@ func TestAnUnreadClaimIsOwedAtEverySize(t *testing.T) {
 	}{
 		{"a parameter", "fn f(n ∈ 0..2^64-1) (0..1) { 0 }\nexport fn r(x ∈ RANGE) { f(x) }\n", "0..2^64-1", "-5..5", "requires 0 <= x"},
 		{"past the double word", "fn f(n ∈ 0..2^130) (0..1) { 0 }\nexport fn r(x ∈ RANGE) { f(x) }\n", "0..2^130", "0..2^131", "does not follow"},
-		{"a record's component", "fn f(p ∈ record { a ∈ 0..2^64-1, b ∈ Int }) (Int) { p.b }\nexport fn r(x ∈ RANGE) { f(record { a : x, b : 1 }) }\n",
+		{"a part of a record", "fn f(p ∈ record { a ∈ 0..2^64-1, b ∈ Int }) (Int) { p.b }\nexport fn r(x ∈ RANGE) { f(record { a : x, b : 1 }) }\n",
 			"0..5", "-5..5", "requires 0 <= x"},
 		{"a binder", "export fn r(x ∈ RANGE) { y ∈ 0..2^64-1 = x\n 5 }\n", "0..5", "-5..5", "the claim y ∈ 0..2^64-1"},
 		{"a table", "fn f(t ∈ Array(0..2^64-1)) (Int) { len(t) }\nexport fn r(x ∈ RANGE) { f(array { x, 7 }) }\n", "0..5", "-5..5",

@@ -25,7 +25,7 @@ An `Option` is the case the corpus has. A number that says whether to close, `la
 
 ## A wrong answer: a handle that nobody closes, accepted
 
-In main too, since bodyowner, on Windows, in a program of 300 statements or more (any, with `ORO_CLOSED=1`):
+In main too, since bodyowner. This small one shows it with `ORO_CLOSED=1`; a program of 300 statements or more is compiled so by itself:
 
 ```oro
 use io
@@ -63,17 +63,19 @@ A third was beside it: a claim found after another body had been put in was made
 |---|---|
 | the 131 programs, bodies apart, before and after | all accepted both times; the text of 130 byte for byte the same |
 | `traced` and five changes of it: the file never closed, closed twice, read after, closed on one path only, read before | apart and written out: one verdict each, and the refusal is the same sentence |
-| WHOLE87 |
-| random programs of one to three bodies given an object or an `Option` of one | RANDOM |
+| the 87 of them that call something Windows ends, every body apart and none | all accepted both ways |
+| 20 programs on Go and 17 in the browser, as compiled by default and with every body apart, before and after | the same text, byte for byte; one is refused in the browser both times |
+| random programs of one to three bodies given an object or an `Option` of one | 348 drawn: one verdict each. 150 are right, and 122 of those stand with every body apart; 198 are wrong |
 
 The tests, in `cmd/gen/bodyhandles_test.go`, are of a library of made-up objects, so nothing is opened when they run:
 - `TestABodyTakesUnderATag`: three programs stand with every body apart; ten that never end the object, end it twice or read it after are refused apart and written out. Faults: no tag found (the body is opened); a caller that takes the object to be gone whatever the tag (a leak accepted); the claim of the body unasked (a leak accepted); a tag guessed where paths differ, and the check of it left out (two ends accepted).
 - `TestABodyTellsWhatItsTextSays`: the wrong answer above, and a body whose claim went with it into its caller.
-- `TestBodiesApartEndWhatTheyAreGivenAlike`: the random programs, more with `ORO_KNOBS=2000`. SEEDS
+- `TestBodiesApartEndWhatTheyAreGivenAlike`: the random programs, more with `ORO_KNOBS=2000`. Its faults are seen by seeds that are kept.
 
 ## What failed first
 
 - **The search could not fail.** With two of the faults on it found nothing: a caller that hears nothing of its bodies *refuses*, the program is compiled written out, and the verdict is right. Only a fault that makes a caller believe too much is seen, and the programs drawn never gave a body a number for which it keeps the object. They do now.
+- **A comparison of nothing**: the first twenty programs given to the browser are Go's, and both compilers refused all of them. The seventeen above are others.
 - **The wrong answer's first witness proved nothing**: the body it was to have opened stood, for the numbers its one caller gives are apart. It is given two numbers of which one is larger, which no set of either says.
 - The guard that a body says only what its callers are told was thought to be the whole of the mend, and is seen by no program while the other stands. The test plants both.
 
@@ -81,13 +83,13 @@ The tests, in `cmd/gen/bodyhandles_test.go`, are of a library of made-up objects
 
 | | |
 |---|---|
-| bought | `traced` compiled with its seven bodies apart, 366 statements where 566 were written out; compile 10.2 s to 3.4 s, one run each on a machine in use, the first with the attempt given up; openings of the 131 programs, every body apart, 49 to 42 |
+| bought | `traced` compiled with its seven bodies apart, 366 statements where 566 were written out; openings of the 131 programs, every body apart, 49 to 42 |
 | a wrong answer | a handle that nobody closes, refused |
-| emitted text | `traced` alone, on Windows: **4,814 lines of LLVM to 5,715, 142,606 bytes to 174,724**. It is more, and not for the handle: `follow` joins texts at nineteen places, which the factoring made calls of `lang.cat` and a body has written out |
-| compile time | the 131 programs, 547 s and 599 s, under different loads: owed |
+| emitted text | `traced` alone, on Windows: **4,814 lines of LLVM to 5,715, 142,606 bytes to 174,724**. It is more, and not for the handle: `follow` joins texts by ten calls of `lang.cat` where the factoring made it, and by none as a body, where each is written out: 1,286 lines and 2,849 |
+| compile time | the 131 programs, 547 s and 599 s of single runs, under different loads, and `traced` 3.4 s before and 1.7, 1.7 and 5.6 s after: the machine was in use and nothing follows. Owed |
 | run time | owed. `traced` was not run |
 | proofs, refusals | no verdict changed over the 131 programs; the program above is refused |
-| the compiler | LINES |
+| the compiler | some 230 lines: `ir/bodygives.go` 126, `ir/taken.go` 47, `emit/givenwhen.go` 26, the rest a few each |
 | the language | nothing |
 | a rule made less general | none |
 
@@ -96,4 +98,4 @@ The tests, in `cmd/gen/bodyhandles_test.go`, are of a library of made-up objects
 - **A truth that says whether**, `if last { close(x) }` with `last ∈ Bool` given while running: only a number is a tag.
 - **Two numbers that say it together**, and a tag of which the caller knows nothing: the body is opened.
 - An object of the program's state, or one held in a table, given under a tag: refused in the body's caller, and the body opened.
-- **A text joined in a body is written out at each place**, where the old factoring shares it. It is why `traced` grew, and may be why `network` and `acl` did.
+- **A text joined in a body is written out at each place**, where the old factoring shares it. It is why `traced` grew.

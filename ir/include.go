@@ -25,7 +25,17 @@ func includeIntegers(tg *emit.Target, f *Func, decl map[V]string, declared []str
 	}
 	asks := func(ty string) bool { return core.IsF64Set(ty) || tg.IsHostDouble(ty) && tg.OwedAt(ty) == "" }
 	if !slices.ContainsFunc(declared, asks) && !slices.ContainsFunc(f.Types, func(ty string) bool { return core.IsF64Set(ty) || strings.HasSuffix(ty, " "+core.F64Name) }) {
-		return false
+		called := false
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OCall && !called {
+					called = slices.ContainsFunc(tg.Prims.At(s.Name).Args, asks)
+				}
+			}
+		})
+		if !called {
+			return false
+		}
 	}
 	_, dbl := numSorts(tg, f, decl)
 	def := map[V]*Stmt{}
@@ -40,7 +50,7 @@ func includeIntegers(tg *emit.Target, f *Func, decl map[V]string, declared []str
 		s := def[v]
 		ty := f.Types[v]
 		_, _, ranged := core.IntRangeBig(ty)
-		return (ty == "int" || ranged) && !dbl[v] && (s == nil || s.Op != OConst)
+		return (ty == "int" || ty == core.BigType || ranged) && !dbl[v] && (s == nil || s.Op != OConst)
 	}
 	changed := false
 	include := func(args []V, j int, at *[]Stmt, line int32, said string) {
@@ -94,6 +104,14 @@ func includeIntegers(tg *emit.Target, f *Func, decl map[V]string, declared []str
 						include(s.Args, j, &r.Stmts, s.Line, entry)
 					}
 				}
+			case OCall: // of a loop's integer: the staging, which does not know its kind before the loop is typed, left it as it is (eval's asDouble)
+				if ts := tg.Prims.At(s.Name).Args; !PlantCallsIntegerLeft {
+					for j := range s.Args {
+						if j < len(ts) && asks(ts[j]) {
+							include(s.Args, j, &r.Stmts, s.Line, "what "+core.ShowName(s.Name)+" is given")
+						}
+					}
+				}
 			case OSet:
 				if dbl[s.Args[0]] {
 					include(s.Args, 2, &r.Stmts, s.Line, entry)
@@ -113,3 +131,6 @@ func included(of *core.Term) *core.Term {
 
 // PlantIntegerNotIncluded leaves an integer that is answered, chosen or stored as a double to the verifier, as before (TestAnIntegerIsADoubleWhereOneIsAsked).
 var PlantIntegerNotIncluded bool
+
+// PlantCallsIntegerLeft includes no integer that a host's function is given, as before (TestAChosenIntegerIsOneBesideADouble).
+var PlantCallsIntegerLeft bool

@@ -165,11 +165,14 @@ func TestAnIntegerIsADoubleWhereOneIsAsked(t *testing.T) {
 		t.Errorf("PlantIntegerNotIncluded: it is refused, and with no line of the program; here %v", err)
 	}
 	ir.PlantIntegerNotIncluded = false
+	// the staging's inclusion, and the one of an integer whose kind it did not know (TestAChosenIntegerIsOneBesideADouble)
 	eval.PlantIntegerNoFloat = true
+	ir.PlantCallsIntegerLeft = true
 	if got := onSingle(t, given("0..9"), "F(9)"); !strings.Contains(got, "W5") {
 		t.Errorf("PlantIntegerNoFloat: the verifier refuses it, and here %q", got)
 	}
 	eval.PlantIntegerNoFloat = false
+	ir.PlantCallsIntegerLeft = false
 }
 
 // A ROUNDING IS ONTO A SET, HOWEVER THE PROGRAM NAMES IT: by a target's module, by the name a file gives that module, in a scope, and in the target's own declarations, whose `ensure` says F32 above.

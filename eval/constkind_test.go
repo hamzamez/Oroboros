@@ -19,8 +19,9 @@ func TestAConstantIsOfItsLiteralsKind(t *testing.T) {
 	if err := os.WriteFile(path, []byte("export fn f(n ∈ 0..10) (Int) { loop i = 0 { i >= n -> i; else -> again(\"x\") } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	eval.PlantLoopSortsUnchecked = true
-	defer func() { eval.PlantLoopSortsUnchecked = false }()
+	// and with the rule that asks a literal of its place's kind before the verifier does (ir/operand.go)
+	eval.PlantLoopSortsUnchecked, ir.PlantLiteralLeftToTheVerifier = true, true
+	defer func() { eval.PlantLoopSortsUnchecked, ir.PlantLiteralLeftToTheVerifier = false, false }()
 	if err := compileNoting("go", path, false, nil); err == nil || !strings.Contains(err.Error(), "holds the string literal") {
 		t.Errorf("a string constant typed int must be refused by the verifier, got %v", err)
 	}

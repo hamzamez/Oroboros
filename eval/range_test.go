@@ -36,7 +36,7 @@ func TestARangeIsAStaticSet(t *testing.T) {
 	}
 	for _, c := range []struct{ src, says string }{
 		{e3, "which set a choice gives is not known before the program runs"},
-		{"export fn h(n ∈ 3..5) (Int) { sup(3..n) }\n", "n is known only at run time"},
+		{"export fn h(n ∈ 3..5) (Int) { sup(3..n) }\n", "an end of this one is known only at run time"},
 		{empty, "3..1 is empty"},
 	} {
 		if err := gen(c.src); err == nil || !strings.Contains(err.Error(), c.says) {

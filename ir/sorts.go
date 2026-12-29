@@ -245,6 +245,13 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 				continue
 			}
 		}
+		// and an integer where a number is: it is one, and the inclusion of it stands where the number is handed on (includeIntegers)
+		if u := tg.UnfoldType("", c.ty); int(c.v) < len(f.Types) && inKind(f.Types[c.v]) == "int" && (core.IsF64Set(u) || tg.IsHostDouble(u) && tg.OwedAt(u) == "") && !PlantCallsIntegerLeft {
+			if c.end != nil {
+				c.end.done()
+			}
+			continue
+		}
 		if int(c.v) < len(f.Types) && otherKind(f.Types[c.v], tg.UnfoldType("", c.ty)) {
 			if c.made != "" {
 				return fmt.Errorf("%s: this table is made of %s, and its elements are in %s: make it of a value of that set", f.at(&Stmt{Line: c.line}), c.made, kindShown(core.ArrayElem(held(f.Types[c.v]))))

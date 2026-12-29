@@ -834,6 +834,10 @@ func (d *doubles) included(r *Region, s Stmt) {
 		what = s.Src.Kids[2].Name
 	}
 	what += ", an integer where a double is asked,"
+	if d.isDouble(v) { // a number of the format already, which one place asks for twice: ι is the identity of it
+		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: core.F64Name, Args: []V{v}, Res: []V{res}, Src: s.Src})
+		return
+	}
 	switch q, constant := d.constOf(d.termOf(v)); {
 	case constant && inF64(q):
 		r.Stmts = append(r.Stmts, Stmt{Op: OConst, Lit: core.Decimal(core.DecOfRat(q)), Res: []V{res}, Src: s.Src})

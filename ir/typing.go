@@ -52,6 +52,7 @@ type unifier struct {
 	nsort   map[V]bool // the values whose least sort is N (numSorts)
 	konst   map[V]bool // an integer written there
 	dbl     map[V]bool // the values held as doubles (numSorts)
+	chosen  map[V]bool // the integers a choice or a loop made, of constants too (chosenInts)
 	process bool       // the function is a process, whose numbers are numerals of any length where it is begun with one, and are chosen after it is typed
 }
 
@@ -375,7 +376,11 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			if r.T == k {
 				for j, a := range r.Args {
 					if j < len(res) {
-						eq(res[j], a)
+						if u.dbl[res[j]] && u.chosen[a] && !u.dbl[a] {
+							is(a, "int")
+						} else {
+							eq(res[j], a)
+						}
 					}
 				}
 			}
@@ -394,6 +399,17 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	// clashed in the verifier (examples/os/du.oro). In program order a value is
 	// typed where it is defined, before any use can clash with it.
 	u.nsort, u.dbl = numSorts(tg, f, decl)
+	if len(u.dbl) > 0 && !PlantChosenIsItsPlaces {
+		u.chosen = chosenInts(tg, f, decl)
+	}
+	// a flow of v into x, held as at: an equation, but of an integer into a double's place, which is the inclusion includeIntegers writes
+	flows := func(v, x V, at int) {
+		if u.dbl[x] && u.chosen[v] && !u.dbl[v] {
+			is(v, "int")
+			return
+		}
+		u.unify(node[v], at)
+	}
 	u.konst = map[V]bool{}
 	var visit func(r *Region)
 	visit = func(r *Region) {
@@ -547,7 +563,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OArray:
 				e := u.fresh()
 				for _, a := range s.Args {
-					u.unify(node[a], e)
+					flows(a, s.Res[0], e)
 				}
 				u.unify(node[s.Res[0]], u.mk("table", e))
 			case OMap:
@@ -565,7 +581,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				k, _ := mapOf(s.Args[0])
 				u.unify(node[s.Res[0]], u.mk("table", k))
 			case OSet:
-				u.unify(node[s.Args[2]], elem(s.Args[0]))
+				flows(s.Args[2], s.Args[0], elem(s.Args[0]))
 				is(s.Args[1], "int")
 				eq(s.Res[0], s.Args[0])
 			case OInsert:
@@ -582,7 +598,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OLoop:
 				body := s.Sub[0]
 				for j, p := range body.Params {
-					eq(p, s.Args[j])
+					flows(s.Args[j], p, node[p])
 				}
 				yields(body, TContinue, body.Params)
 				yields(body, TBreak, s.Res)
@@ -601,7 +617,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				var walk func(r *Region)
 				walk = func(r *Region) {
 					if r.T == TYield && len(r.Args) == 1 {
-						u.unify(node[r.Args[0]], e)
+						flows(r.Args[0], s.Res[0], e)
 					}
 					if r.T == TBranch {
 						walk(r.Then)
@@ -1159,6 +1175,13 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 		dbl[v] = true
 		return true
 	}
+	var picked map[V]bool
+	chosen := func(v V) bool {
+		if picked == nil {
+			picked = chosenInts(tg, f, decl)
+		}
+		return picked[v]
+	}
 	joinD := func(res []V, exits [][]V) bool {
 		changed := false
 		for _, e := range exits {
@@ -1287,7 +1310,7 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 					changed = joinD(s.Res, exitsOf(body, TBreak)) || changed
 					// and a loop's initial literal with its parameter's class; an integer that is none is included there (includeIntegers), and stays an integer to what else reads it
 					for j, a := range s.Args {
-						if j < len(body.Params) && dbl[body.Params[j]] && (dbl[a] || !integer(a)) {
+						if j < len(body.Params) && dbl[body.Params[j]] && (dbl[a] || !integer(a) && (PlantChosenIsItsPlaces || !chosen(a))) {
 							changed = addD(a) || changed
 						}
 					}
@@ -1301,6 +1324,74 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 		})
 	}
 	return in, dbl
+}
+
+// PlantChosenIsItsPlaces takes an integer chosen among constants for a double where one use of it is one, as before: `n = if c { 1 } else { 3 }; b[1] := n; n + 1` was refused, n a number of N (TestAChosenIntegerIsOneBesideADouble).
+var PlantChosenIsItsPlaces bool
+
+// chosenInts is the integers that an `if` or a loop made: what every way there gives is an integer, a constant among them. A constant alone is not in it, a literal of whatever kind its place is; one that was chosen is a value of the
+// program's, which has one kind wherever it goes. It is the greatest set closed so: what flows from anything else is taken out until none is.
+func chosenInts(tg *emit.Target, f *Func, decl map[V]string) map[V]bool {
+	ints, made := map[V]bool{}, map[V][]V{}
+	of := func(ty string) bool {
+		_, _, ok := core.IntRangeBig(ty)
+		return ok || ty == "int"
+	}
+	for _, p := range f.Params {
+		ints[p] = of(f.Types[p])
+	}
+	from := func(res []V, exits ...[]V) {
+		for _, e := range exits {
+			for j, a := range e {
+				if j < len(res) {
+					made[res[j]] = append(made[res[j]], a)
+				}
+			}
+		}
+	}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			from([]V{pi.V}, []V{pi.Of})
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			switch {
+			case s.Op == OConst:
+				ints[s.Res[0]] = s.Lit.Kind == core.KInt
+			case s.Op == OIf:
+				for _, sub := range s.Sub {
+					from(s.Res, exitsOf(sub, TYield)...)
+				}
+			case s.Op == OLoop:
+				from(s.Sub[0].Params, s.Args)
+				from(s.Sub[0].Params, exitsOf(s.Sub[0], TContinue)...)
+				from(s.Res, exitsOf(s.Sub[0], TBreak)...)
+			case s.Op == OThe && s.Type == "":
+				from(s.Res, s.Args)
+			default:
+				for _, v := range s.Res {
+					ints[v] = of(decl[v]) || s.Op == OLen || s.Op == OThe && of(s.Type) || s.Op == ORound && roundsToZ(s.Type)
+				}
+			}
+		}
+	})
+	out := map[V]bool{}
+	for v := range made {
+		out[v] = true
+	}
+	for changed := true; changed; {
+		changed = false
+		for v := range out {
+			for _, a := range made[v] {
+				if !ints[a] && !out[a] {
+					delete(out, v)
+					changed = true
+					break
+				}
+			}
+		}
+	}
+	return out
 }
 
 // roundsToZ reports a rounding's set inside ℤ: a range, or `int` itself.

@@ -181,10 +181,11 @@ func TestAKernelIsAllThatIsTakenToNothing(t *testing.T) {
 		return
 	}
 	for _, f := range []struct{ from, to, says string }{
-		{"v[j] := x / g * a - p / g * b", "v[j] := x / g * a * 2 - p / g * b * 2", "part in common"},  // a basis of half of it: each row is taken to nothing, and not all that is
-		{"v[j] := x / g * a - p / g * b", "v[j] := x * a - p * b", "part in common"},                  // the elimination of fractions
+		{"v[j] := d * a - e * b", "v[j] := 2 * d * a - 2 * e * b", "part in common"},                  // a basis of half of it: each row is taken to nothing, and not all that is
+		{"v[j] := d * a - e * b", "v[j] := x * a - p * b", "part in common"},                          // the elimination of fractions
 		{"loop i = last invariant i < w {", "loop i = -1 invariant i < w {", "is not in 0"},           // the rows are not made small
 		{"m[c * w + j] := s * a + t * b", "m[c * w + j] := s * a - t * b", ""},                        // a step that cannot be taken back
+		{"if x < 0 { -((p - 1 - x) / p) } else { x / p }", "x / p", "is not in 0"},                    // rounded toward 0
 		{"else if i == w - 1 - j { 1 }", "else if i == rows + j { 1 }", "a row that is not taken to"}, // the check the program runs
 	} {
 		err := judged(changedLibrary(t, "exact.oro", f.from, f.to), "go")

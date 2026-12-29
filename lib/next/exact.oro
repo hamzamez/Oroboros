@@ -145,8 +145,8 @@ fn bezout(p ∈ Int, x ∈ Int) (g ∈ 1.., s ∈ Int, t ∈ Int) where x != 0 e
     (g, turned(p, s), turned(x, t))
 }
 fn turned(p ∈ Int, s ∈ Int) (r ∈ Int) ensure p * r == int.abs(p) * s { if p < 0 { -s } else { s } }
-// The rows of m are w numbers long and there are w of them: row c begins at column c, or is all 0. v is put among them: after it the whole combinations of the rows are those of
-// the rows before and v. Where two rows begin at one column, g = s · p + t · x of their first numbers p and x is a row's new first number, and the other's is 0 (Bachet, Bézout).
+// The rows of m are w numbers long and there are w of them: row c begins at column c, with a number above 0, or is all 0. v is put among them: after it the whole combinations of the
+// rows are those of the rows before and v.
 fn joined(m ∈ Array(Int) inout, v ∈ Array(Int) inout, w ∈ Nat) () where len(m) == w * w && len(v) == w ensure len(m') == w * w && len(v') == w {
     last = loop c = 0 invariant 0 <= c {
         c >= w -> -1
@@ -155,33 +155,51 @@ fn joined(m ∈ Array(Int) inout, v ∈ Array(Int) inout, w ∈ Nat) () where le
             assert matrix.inside(c, c, w, w)
             p = m[c * w + c]
             x = v[c]
-            (g, s, t) = bezout(p, x)
-            loop j = c invariant c <= j {
-                j >= w -> ()
+            case {
+                p == 0 -> {
+                    loop j = c invariant c <= j { j >= w -> (); else -> { assert matrix.inside(c, j, w, w); m[c * w + j] := if x < 0 { -v[j] } else { v[j] }; again(j + 1) } }
+                    c
+                }
+                x / p * p == x -> {
+                    q = x / p
+                    loop j = c invariant c <= j { j >= w -> (); else -> { assert matrix.inside(c, j, w, w); v[j] := v[j] - q * m[c * w + j]; again(j + 1) } }
+                    again(c + 1)
+                }
                 else -> {
-                    assert matrix.inside(c, j, w, w)
-                    (a, b) = (m[c * w + j], v[j])
-                    m[c * w + j] := s * a + t * b
-                    v[j] := x / g * a - p / g * b
-                    again(j + 1)
+                    // two rows begin here: g, the greatest that divides p and x, is the first number of one, and the other's is 0
+                    (g, s, t) = bezout(p, x)
+                    (d, e) = (x / g, p / g)
+                    loop j = c invariant c <= j {
+                        j >= w -> ()
+                        else -> {
+                            assert matrix.inside(c, j, w, w)
+                            (a, b) = (m[c * w + j], v[j])
+                            m[c * w + j] := s * a + t * b
+                            v[j] := d * a - e * b
+                            again(j + 1)
+                        }
+                    }
+                    again(c + 1)
                 }
             }
-            if p == 0 { c } else { again(c + 1) }
         }
     }
-    // and each row that changed is kept as small as the rows below it make it
+    // and the rows down to it are kept as small as those below them make them
     loop i = last invariant i < w {
         i < 0 -> ()
         else -> {
-            loop c = i + 1 invariant i < c {
-                c >= w -> ()
-                else -> {
-                    assert matrix.inside(c, c, w, w)
-                    assert matrix.inside(i, c, w, w)
-                    p = m[c * w + c]
-                    if p > 0 {
-                        q = (m[i * w + c] - m[i * w + c] mod p) / p
-                        if q != 0 {
+            assert matrix.inside(i, i, w, w)
+            if m[i * w + i] == 0 { () } else {
+                loop c = i + 1 invariant i < c {
+                    c >= w -> ()
+                    else -> {
+                        assert matrix.inside(c, c, w, w)
+                        assert matrix.inside(i, c, w, w)
+                        p = m[c * w + c]
+                        x = m[i * w + c]
+                        if p > 0 && (x < 0 || x >= p) {
+                            // x / p, rounded down
+                            q = if x < 0 { -((p - 1 - x) / p) } else { x / p }
                             loop j = c invariant c <= j {
                                 j >= w -> ()
                                 else -> {
@@ -192,8 +210,8 @@ fn joined(m ∈ Array(Int) inout, v ∈ Array(Int) inout, w ∈ Nat) () where le
                                 }
                             }
                         } else { () }
-                    } else { () }
-                    again(c + 1)
+                        again(c + 1)
+                    }
                 }
             }
             again(i - 1)

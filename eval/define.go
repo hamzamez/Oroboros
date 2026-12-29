@@ -680,18 +680,38 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 	if e.owesPartsOfNumbers(name, e.read(v), ty) {
 		return
 	}
-	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
-	if p == nil {
-		e.refuse("%s's result in %s is not decided: %s", core.ShowName(name), core.ShowSet(ty), why)
-	}
 	what := "the body"
 	if who, _, ok := emit.GivenAs(name); ok {
 		what = who
 	}
-	defer func(was bool) { e.deep = was }(e.deep)
-	e.deep = true
-	e.requireSaying(p, args, name, e.what(p, args)+" of its result", what+" does not establish "+resultIn(ty, e.claimPart), "")
+	owes := func(p *ir.Prop, args []ir.V) {
+		defer func(was bool) { e.deep = was }(e.deep)
+		e.deep = true
+		e.requireSaying(p, args, name, e.what(p, args)+" of its result", what+" does not establish "+resultIn(ty, e.claimPart), "")
+	}
+	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
+	if p == nil && why == loopInFormula && !PlantRulesLoopUndecided {
+		// A TABLE BY A RULE THAT CALLS WHAT LOOPS has no formula of its entries, and is the table it makes: that one is made where nothing reads it, and what it holds is what the loop was found to answer (the raylib session's wall 50)
+		if w, ok := e.read(v).(rule); ok {
+			e.inProof(nil, func() {
+				t := e.table(w)
+				if p, args, _ = e.formula(func() Val { return prop{e.inSet(t, ty)} }); p != nil {
+					owes(p, args)
+				}
+			})
+			if p != nil {
+				return
+			}
+		}
+	}
+	if p == nil {
+		e.refuse("%s's result in %s is not decided: %s", core.ShowName(name), core.ShowSet(ty), why)
+	}
+	owes(p, args)
 }
+
+// PlantRulesLoopUndecided refuses a result by a rule that calls what loops as undecided (TestARuleThatLoopsIsInItsSet).
+var PlantRulesLoopUndecided bool
 
 // ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.
 func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val, r Val, assumed bool) {

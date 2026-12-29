@@ -250,4 +250,5 @@ already proven of exactly the same text by the same compiler. `ORO_NOCACHE=1` tu
 | `oro gen -ir=OUT FILE` | the finished IR |
 | `ORO_IRA_DIR=DIR` | the IR as the evaluator leaves it |
 | `ORO_RUN=1` | runs each function in the compiler, against an invented host that promises only what its declarations say, and stops at a proven claim that is false |
+| `ORO_FALSE=whole` | with `ORO_RUN`: asks every proven claim of all the runs that look for a false one, and not of the first tenth |
 | `oro run -orders=N FILE` | runs a program of processes in N different orders |

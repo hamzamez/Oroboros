@@ -4438,11 +4438,11 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		return err
 	}
 	takeCopies(tg, f)
-	if err := falseJudged(tg, f); err != nil {
-		return err
-	}
 	st, open := proveRunning(tg, f, nil, false, nil, !checked)
 	proved(st)
+	if err := falseJudged(tg, f, st, open); err != nil {
+		return err
+	}
 	for _, s := range open {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}

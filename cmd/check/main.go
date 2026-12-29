@@ -428,7 +428,9 @@ func main() {
 		c32.keys, c32.prior = keys, prior
 	}
 	var reused *runRecord
-	c.night = *night
+	if c.night = *night; c.night {
+		os.Setenv("ORO_FALSE", "whole") // every run of the claims of each compile (ir/runfalse.go), a tenth of them by day
+	}
 	c.witnesses = *witnesses
 	scratchWhy := fromScratch(prior, havePrior, *full || *night, time.Now())
 	c.everything = len(only) == 0 && len(skipped) == 0 && !*timing && !*witnesses

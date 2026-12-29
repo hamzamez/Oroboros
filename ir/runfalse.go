@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,6 +33,7 @@ var PlantSymbolsMadeUp bool
 
 const (
 	falseSteps   = 300000 // the statements of all the runs of a function's claims: a day that is wrong one year in 400 is met then
+	falseJudge   = 30000  // and those the judge asks for (falseJudged)
 	falseSlice   = 6000   // and of those made at once
 	falseShare   = 5      // what a proof takes for each part that the runs take beside it
 	falseWide    = 1024   // the values a ∀ is asked at
@@ -307,31 +309,56 @@ func (u *runs) look() {
 	}
 }
 
-// falseJudged asks, where the second judge is asked of (hostrun.go), that no run is false at a claim that is proven: the one or the other is wrong then, and a right program would be refused where the clock had the run come first.
-func falseJudged(tg *emit.Target, f *Func) error {
+// falseJudged asks, where the second judge is asked of (hostrun.go), that no run is false at a claim that is proven: the one or the other is wrong then, and a right program would be refused where the clock had the run come first. So what the proof
+// left of the runs is made once it is done, and a claim that a run ended is proven whole.
+//
+// A tenth of the runs is made, the first, of few numbers and small, where the claims called false that this was made to find were; and all of them where ORO_FALSE is "whole", which a night's check says: made in every compile of the corpus they took as long as
+// the compiles did.
+//
+// NOTHING ELSE IS PROVEN TWICE: every claim was, to have both, and the sweep of the corpus took as long again.
+func falseJudged(tg *emit.Target, f *Func, st *ProveStats, open []*Stmt) error {
 	if !HostsOn || len(f.spared) > 0 {
 		return nil
 	}
-	_, open := proveWith(tg, f, nil, false, nil)
-	x := newProver(tg, f)
-	u := newRuns(x)
+	u := st.runs
 	if u == nil {
-		return nil
+		if u = newRuns(newProver(tg, f)); u == nil {
+			return nil
+		}
 	}
 	for _, s := range open {
 		delete(u.left, s.Claim)
 	}
-	u.slice(falseSteps)
-	var err error
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if no, ran := u.no[s.Claim]; ran && s.Op == ORequire && err == nil {
-				err = &Judged{fmt.Errorf("%s: %s is proven, and a run is false at %s", f.at(s), s.Claim.P.Show(func(i int) string { return fmt.Sprintf("%%%d", s.Args[i]) }), no.at)}
+	if made := falseSteps - u.steps; os.Getenv("ORO_FALSE") != "whole" {
+		u.slice(falseJudge - made)
+	} else {
+		u.slice(u.steps)
+	}
+	for s := range f.owing() {
+		if no, ran := u.no[s.Claim]; ran {
+			if slices.Contains(open, s) {
+				if _, left := proveWith(tg, f, s, false, nil); len(left) > 0 {
+					continue
+				}
 			}
+			return hostsFound(f.Name, "false", int(u.seed), &Judged{fmt.Errorf("%s: %s is proven, and a run is false at %s", f.at(s), s.Claim.P.Show(func(i int) string { return fmt.Sprintf("%%%d", s.Args[i]) }), no.at)})
 		}
-	})
-	return hostsFound(f.Name, "false", int(u.seed), err)
+	}
+	return hostsFound(f.Name, "false", int(u.seed), nil)
+}
+
+// owing are the statements of f's claims, in the order of its text.
+func (f *Func) owing() func(func(*Stmt) bool) {
+	return func(yield func(*Stmt) bool) {
+		more := true
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; more && s.Op == ORequire && s.Claim != nil {
+					more = yield(s)
+				}
+			}
+		})
+	}
 }
 
 // falseFirst are the claims of a proof that was ended: those a run is false at, and then every other, which nothing is said of.

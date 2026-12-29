@@ -186,33 +186,36 @@ func TestAConstantIsNoRelation(t *testing.T) {
 // WHAT TWO SETS SAY BY THEMSELVES IS NO RELATION: a function that answers nothing answers 0, and was told to its callers as less than every number it is given that is 1 or more. Where the sets do not say it, it is said.
 func TestWhatTheSetsSayIsNoRelation(t *testing.T) {
 	planted.Beside(t)
-	for _, c := range []struct {
+	cases := []struct {
 		src     string
 		answers []string
 		none    bool
 	}{
 		{"export fn f(a ∈ 20..60, b ∈ 0..9) (Int) { if a > b { 0 } else { 0 } }", []string{"int 0 0"}, true},
 		{"export fn f(a ∈ 20..60, b ∈ 70..90) (Int) { if a > 30 { a } else { 30 } }", []string{"int 30 60"}, false}, // above a, which the sets do not say, and nothing of b
-	} {
-		tg, f := lowerOn(t, c.src)
-		said := func() (of string) {
-			for _, p := range Relations(tg, f.Clone(), c.answers) {
-				of += p.Show(func(i int) string { return "%" + strconv.Itoa(i) }) + "; "
-			}
-			return
+	}
+	said := func(i int) (of string) {
+		tg, f := lowerOn(t, cases[i].src)
+		for _, p := range Relations(tg, f, cases[i].answers) {
+			of += p.Show(func(i int) string { return "%" + strconv.Itoa(i) }) + "; "
 		}
-		is := said()
-		if c.none && is != "" || !c.none && (!strings.Contains(is, "%0") || strings.Contains(is, "%1")) {
-			t.Errorf("%s: it is said that %s", c.src, is)
+		return
+	}
+	var is []string
+	for i, c := range cases {
+		s := said(i)
+		if is = append(is, s); c.none && s != "" || !c.none && (!strings.Contains(s, "%0") || strings.Contains(s, "%1")) {
+			t.Errorf("%s: it is said that %s", c.src, s)
 		}
-		if !planted.Due(t) {
-			continue
-		}
-		PlantRelatedByTheirSets = true
-		was := said()
-		PlantRelatedByTheirSets = false
-		if was == is {
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantRelatedByTheirSets = true
+	for i, c := range cases {
+		if said(i) == is[i] {
 			t.Errorf("PlantRelatedByTheirSets: %s: the same is said, so this test cannot see it", c.src)
 		}
 	}
+	PlantRelatedByTheirSets = false
 }

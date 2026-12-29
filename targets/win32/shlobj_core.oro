@@ -11,6 +11,8 @@ module windows/shlobj_core {
     use windows/shtypes
     use windows/windef
     use windows/winnt
+    pub set AUTO_SCROLL_DATA = record { iNextSample ∈ minwindef.INT, dwLastScroll ∈ minwindef.DWORD, bFull ∈ minwindef.BOOL, pts ∈ Array(0..255), dwTimes ∈ Array(0..255) }
+    repr AUTO_SCROLL_DATA c(iNextSample, dwLastScroll, bFull, pts[24], dwTimes[12]) pack(1)
     // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
     pub set CABINETSTATE = record { nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
     repr CABINETSTATE c(cLength ∈ minwindef.WORD = size, nVersion, bits, fMenuEnumFilter) pack(1)
@@ -88,6 +90,7 @@ module windows/shlobj_core {
     pub fn DAD_ShowDragImage(fShow ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call DAD_ShowDragImage stdcall lib "shell32" }
     pub fn DAD_DragMove(pt ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_DragMove stdcall lib "shell32" }
     pub fn DAD_DragLeave() (r ∈ minwindef.BOOL) { host expr call DAD_DragLeave stdcall lib "shell32" }
+    pub fn DAD_AutoScroll(hwnd ∈ windef.HWND, pad ∈ AUTO_SCROLL_DATA inout, pptNow ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_AutoScroll(hwnd, &pad, &pptNow) stdcall lib "shell32" }
     pub fn ReadCabinetState(pcs ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pcs) <= 2^31-1 { host expr call ReadCabinetState(pcs, len(pcs)) stdcall lib "shell32" }
     pub fn WriteCabinetState(pcs ∈ CABINETSTATE) (r ∈ minwindef.BOOL) { host expr call WriteCabinetState(&pcs) stdcall lib "shell32" }
     pub fn PathMakeUniqueName(pszUniqueName ∈ Array(0..255) inout, cchMax ∈ minwindef.UINT, pszTemplate ∈ Array(0..255), pszLongPlate ∈ Array(0..255), pszDir ∈ Array(0..255)) (r ∈ minwindef.BOOL) where 2 * cchMax <= len(pszUniqueName) && len(pszTemplate) >= 2 && len(pszTemplate) % 2 == 0 && pszTemplate[len(pszTemplate)-1] == 0 && pszTemplate[len(pszTemplate)-2] == 0 && len(pszLongPlate) >= 2 && len(pszLongPlate) % 2 == 0 && pszLongPlate[len(pszLongPlate)-1] == 0 && pszLongPlate[len(pszLongPlate)-2] == 0 && len(pszDir) >= 2 && len(pszDir) % 2 == 0 && pszDir[len(pszDir)-1] == 0 && pszDir[len(pszDir)-2] == 0 ensure pszTemplate' == pszTemplate && pszLongPlate' == pszLongPlate && pszDir' == pszDir && pszTemplate' ↦ _ && pszLongPlate' ↦ _ && pszDir' ↦ _ { host expr call PathMakeUniqueName stdcall lib "shell32" }
@@ -915,7 +918,6 @@ module windows/shlobj_core {
 // left out, SHFOLDERCUSTOMSETTINGS: it holds an address, and a program has none to give: SHGetSetFolderCustomSettings
 // left out, SHITEMID: its last field, abID, is as long as the rest of it: ILAppendID
 // left out, a COM interface: AssocGetDetailsOfPropKey, CDefFolderMenu_Create2, CIDLData_CreateFromIDArray, ILLoadFromStreamEx, ILSaveToStream, SHCreateShellItem, SHDoDragDrop, SHGetDataFromIDListA, SHGetDataFromIDListW, SHGetDesktopFolder, SHGetInstanceExplorer, SHGetMalloc, SHGetRealIDL, SHLimitInputEdit, SHMapPIDLToSystemImageListIndex, SHPropStgCreate, SHPropStgReadMultiple, SHPropStgWriteMultiple, StgMakeUniqueName
-// left out, a pointer whose direction the header does not say: DAD_AutoScroll
 // left out, an address answered through a pointer: SHBindToFolderIDListParent, SHBindToFolderIDListParentEx, SHBindToObject, SHBindToParent, SHCoCreateInstance, SHCreateDataObject, SHCreateFileExtractIconW, SHGetKnownFolderItem
 // left out, it answers an address: OpenRegStream, SHAlloc, SHFind_InitMenuPopup
 // left out, it is given a function, and SAL does not say until when the host calls it: SHAddFromPropSheetExtArray, SHReplaceFromPropSheetExtArray

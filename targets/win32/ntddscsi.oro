@@ -1,0 +1,7 @@
+// ntddscsi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ntddscsi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ntddscsi {
+    use windows/minwindef
+    pub set SCSI_ADDRESS = record { Length ∈ minwindef.ULONG, PortNumber ∈ minwindef.UCHAR, PathId ∈ minwindef.UCHAR, TargetId ∈ minwindef.UCHAR, Lun ∈ minwindef.UCHAR }
+    repr SCSI_ADDRESS c(Length, PortNumber, PathId, TargetId, Lun)
+}

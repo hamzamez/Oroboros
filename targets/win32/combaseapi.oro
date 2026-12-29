@@ -44,6 +44,8 @@ module windows/combaseapi {
     pub fn CoQueryClientBlanket_pCapabilities(pServerPrincName ∈ Option(ptr), pPrivs ∈ Option(ptr), pCapabilities ∈ minwindef.DWORD inout) (pAuthnSvc ∈ minwindef.DWORD, pAuthzSvc ∈ minwindef.DWORD, pAuthnLevel ∈ minwindef.DWORD, pImpLevel ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call CoQueryClientBlanket(&pAuthnSvc, &pAuthzSvc, pServerPrincName, &pAuthnLevel, &pImpLevel, pPrivs, &pCapabilities) stdcall lib "ole32" }
     pub fn CoImpersonateClient() (r ∈ winnt.HRESULT) { host expr call CoImpersonateClient stdcall lib "ole32" }
     pub fn CoRevertToSelf() (r ∈ winnt.HRESULT) { host expr call CoRevertToSelf stdcall lib "ole32" }
+    fn CoQueryAuthenticationServices_made() (pcAuthSvc ∈ minwindef.DWORD, asAuthSvc ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call CoQueryAuthenticationServices(&pcAuthSvc, &asAuthSvc) stdcall lib "ole32" }
+    pub fn CoQueryAuthenticationServices(z, step) { (pcAuthSvc, asAuthSvc, r) = CoQueryAuthenticationServices_made(); (pcAuthSvc, held.rows(asAuthSvc, r >= 0, false, pcAuthSvc, 2 * basetsd.POINTER_BYTES + 8, objidlbase.SOLE_AUTHENTICATION_SERVICE_read, fn(p) { CoTaskMemFree_block(p) }, z, step), r) }
     pub fn CoSetCancelObject(pUnk ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoSetCancelObject stdcall lib "ole32" }
     pub fn CoCancelCall(dwThreadId ∈ minwindef.DWORD, ulTimeout ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call CoCancelCall stdcall lib "ole32" }
     pub fn CoTestCancel() (r ∈ winnt.HRESULT) { host expr call CoTestCancel stdcall lib "ole32" }
@@ -104,5 +106,5 @@ module windows/combaseapi {
 // left out, SAL says _GrouP_ of a pointer, and no more: CoTaskMemFree
 // left out, a COM interface: CoCopyProxy, CoCreateFreeThreadedMarshaler, CoDisconnectObject, CoGetMalloc, CoGetMarshalSizeMax, CoGetStandardMarshal, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoSetProxyBlanket, CoSwitchCallContext, CreateStreamOnHGlobal, RoGetAgileReference
 // left out, a table of handles: CoWaitForMultipleHandles, CoWaitForMultipleObjects
-// left out, an address answered through a pointer: CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetInterfaceAndReleaseStream, CoGetObjectContext, CoQueryAuthenticationServices, CoUnmarshalInterface
+// left out, an address answered through a pointer: CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetInterfaceAndReleaseStream, CoGetObjectContext, CoUnmarshalInterface
 // left out, it answers an address: CoTaskMemAlloc, CoTaskMemRealloc

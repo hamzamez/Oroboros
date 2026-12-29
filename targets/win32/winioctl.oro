@@ -3,6 +3,8 @@
 module windows/winioctl {
     use windows/guiddef
     use windows/minwindef
+    pub set STORAGE_DEVICE_NUMBER = record { DeviceType ∈ minwindef.DWORD, DeviceNumber ∈ minwindef.DWORD, PartitionNumber ∈ minwindef.DWORD }
+    repr STORAGE_DEVICE_NUMBER c(DeviceType, DeviceNumber, PartitionNumber)
     pub set VIRTUAL_STORAGE_TYPE = record { DeviceId ∈ minwindef.DWORD, VendorId ∈ guiddef.GUID }
     repr VIRTUAL_STORAGE_TYPE c(DeviceId, VendorId)
 }

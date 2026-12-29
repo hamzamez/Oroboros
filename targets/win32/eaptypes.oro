@@ -3,6 +3,7 @@
 module windows/eaptypes {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     pub set EAP_ATTRIBUTES = record { dwNumberOfAttributes ∈ minwindef.DWORD, pAttribs ∈ basetsd.ULONG_PTR }
     repr EAP_ATTRIBUTES c(dwNumberOfAttributes, pAttribs)
@@ -10,6 +11,12 @@ module windows/eaptypes {
     repr EAP_CONFIG_INPUT_FIELD_ARRAY c(dwVersion, dwNumberOfFields, pFields)
     pub set EAP_ERROR = record { dwWinError ∈ minwindef.DWORD, type ∈ EAP_METHOD_TYPE, dwReasonCode ∈ minwindef.DWORD, rootCauseGuid ∈ guiddef.GUID, repairGuid ∈ guiddef.GUID, helpLinkGuid ∈ guiddef.GUID, pRootCauseString ∈ basetsd.ULONG_PTR, pRepairString ∈ basetsd.ULONG_PTR }
     repr EAP_ERROR c(dwWinError, type, dwReasonCode, rootCauseGuid, repairGuid, helpLinkGuid, pRootCauseString, pRepairString)
+    pub set EAP_ERROR_told = record { dwWinError ∈ minwindef.DWORD, type ∈ EAP_METHOD_TYPE, dwReasonCode ∈ minwindef.DWORD, rootCauseGuid ∈ guiddef.GUID, repairGuid ∈ guiddef.GUID, helpLinkGuid ∈ guiddef.GUID, pRootCauseString ∈ Option(String), pRepairString ∈ Option(String) }
+    pub set EAP_ERROR_raw = record { dwWinError ∈ minwindef.DWORD, type ∈ EAP_METHOD_TYPE, dwReasonCode ∈ minwindef.DWORD, rootCauseGuid ∈ guiddef.GUID, repairGuid ∈ guiddef.GUID, helpLinkGuid ∈ guiddef.GUID, pRootCauseString ∈ basetsd.ULONG_PTR, pRepairString ∈ basetsd.ULONG_PTR }
+    repr EAP_ERROR_raw c(dwWinError, type, dwReasonCode, rootCauseGuid, repairGuid, helpLinkGuid, pRootCauseString, pRepairString)
+    fn EAP_ERROR_at(p ∈ ptr) (e ∈ EAP_ERROR_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn EAP_ERROR_read(p ∈ ptr) (EAP_ERROR_told) { e = EAP_ERROR_at(p); EAP_ERROR_tell(e) }
+    pub fn EAP_ERROR_tell(e ∈ EAP_ERROR_raw) (EAP_ERROR_told) { record { dwWinError : e.dwWinError, type : e.type, dwReasonCode : e.dwReasonCode, rootCauseGuid : e.rootCauseGuid, repairGuid : e.repairGuid, helpLinkGuid : e.helpLinkGuid, pRootCauseString : held.wide(e.pRootCauseString), pRepairString : held.wide(e.pRepairString) } }
     pub set EAP_INTERACTIVE_UI_DATA_TYPE = -2^31..2^31-1
     pub set EAP_METHOD_INFO_ARRAY = record { dwNumberOfMethods ∈ minwindef.DWORD, pEapMethods ∈ basetsd.ULONG_PTR }
     repr EAP_METHOD_INFO_ARRAY c(dwNumberOfMethods, pEapMethods)

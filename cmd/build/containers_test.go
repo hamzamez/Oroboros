@@ -294,7 +294,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 		t.Skip("proves modules")
 	}
 	for _, c := range []struct{ what, module, of, to, why string }{
-		{"a put into a queue that may be full", "ring", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "n < len(items)"},
+		{"a put into a queue that may be full", "ring", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "put(Int) requires q < len(q.items), which does not follow"}, // (q.size, which the refusal should say)
 		{"a take from a queue that may be empty", "ring", "i < 200 && q.size() > 0 ->", "i < 200 ->", ""},
 		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "size < len(h)"},
 		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "x < 100, which does not follow"},
@@ -348,7 +348,7 @@ use int
 use next/ring
 use time
 set P = record { a ∈ 0..999, b ∈ String }
-fn order(x ∈ P, y ∈ P) (r ∈ Bool) ensure r == true { var t := array { x : _ ∈ 0..3 }; var h := 3; var n := 0; ring.put(P, t, h, n, x); ring.put(P, t, h, n, y); p = ring.take(P, t, h, n); q = ring.take(P, t, h, n); p == x && q == y }
+fn order(x ∈ P, y ∈ P) (r ∈ Bool) ensure r == true { var w := record { items : array { x : _ ∈ 0..3 }, head : 3, size : 0 }; ring.put(P, w, x); ring.put(P, w, y); p = ring.take(P, w); q = ring.take(P, w); p == x && q == y }
 export fn main() () {
   k = if time.unix() < 0 { 4 } else { 3 }
   w = ring.new("", 4)

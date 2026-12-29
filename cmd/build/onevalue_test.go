@@ -1,0 +1,66 @@
+package build
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// A CONTAINER IS ONE THING (onerecord-2026-12-29): a queue, a heap and a tree are lent as one record whose set says what holds of it, where a table and the counts beside it were lent apart and one could be
+// another's. Asked here: what each function promises, part by part, each part broken once and refused where it is written; that a function of a program's own takes one and proves something of it; and that a
+// record that is none is refused where it is lent.
+
+// oneBroken compiles src with the module as it is, which is to be taken, and then with each fault, which is to be refused by the function it says.
+func oneBroken(t *testing.T, module, src string, faults [][3]string) {
+	t.Helper()
+	b, err := os.ReadFile("../../lib/next/" + module + ".oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	refusedWith(t, module+" as it is", src, map[string]string{module: string(b)}, "")
+	for _, f := range faults {
+		if n := strings.Count(string(b), f[0]); n != 1 {
+			t.Fatalf("%s.oro has %q %d times, and the fault changes it once", module, f[0], n)
+		}
+		refusedWith(t, f[1]+" for "+f[0], src, map[string]string{module: strings.Replace(string(b), f[0], f[1], 1)}, f[2])
+	}
+}
+
+// ringLent proves the law of a queue of whoever lends one: what goes in first comes out first, and one taken and put again is behind the others.
+const ringLent = `use io
+use time
+use next/ring
+fn first(q ∈ ring.Ring(Int) inout, a ∈ Int, b ∈ Int) (x ∈ Int) where q.size == 0 && len(q.items) > 1 ensure x == a && q'.size == 1 && ring.at(q', 0) == b { ring.put(q, a); ring.put(q, b); ring.take(q) }
+fn turned(q ∈ ring.Ring(String) inout) () where q.size > 1
+    ensure q'.size == q.size && (∀ k ∈ 0..q.size - 2 : ring.at(q', k) == ring.at(q, k + 1)) && ring.at(q', q.size - 1) == ring.at(q, 0) { x = ring.take(q); ring.put(q, x) }
+export fn main() () {
+    var q := record { items : array { 0 : _ ∈ 0..2 }, head : 2, size : 0 }
+    io.print_int(first(q, 5, (if time.unix() < 0 { 9 } else { 7 })))
+    io.print_int(ring.take(q))
+    var w := record { items : array { "" : _ ∈ 0..2 }, head : 0, size : 0 }
+    ring.put(w, "a"); ring.put(w, "b"); ring.put(w, "c")
+    turned(w); turned(w)
+    io.print_line(ring.at(w, 0) ++ ring.at(w, 1) ++ ring.at(w, 2))
+}
+`
+
+func TestARingIsOneThing(t *testing.T) {
+	planted.Beside(t)
+	answersOn(t, ringLent, "5 7 cab", "go", "windows", "browser")
+	answersOn(t, strings.Replace(ringLent, "ring.at(q', q.size - 1) == ring.at(q, 0)", "ring.at(q', q.size - 1) == ring.at(q, 1)", 1), "!turned, line", "go")
+	answersOn(t, strings.Replace(ringLent, "head : 0,", "head : 3,", 1), "!q.head < len(q.items)", "go")
+	if !planted.Due(t) {
+		return
+	}
+	const mine = "the body does not establish its `ensure`"
+	oneBroken(t, "ring", ringLent, [][3]string{
+		{"    q.items[slot(q.head, q.size, len(q.items))] := x\n", "    q.items[q.head] := x\n", mine},                             // in the first's place
+		{"    q.size := q.size + 1\n", "    q.size := q.size + 0\n", mine},                                                         // not counted
+		{"    q.size := q.size - 1\n", "    q.size := q.size - 0\n", mine},                                                         // still there
+		{"else { 0 } // `slot", "else { q.head } // `slot", mine},                                                                  // the end not gone round
+		{"{ q.head + 1 } else { 0 }", "{ q.head } else { 0 }", mine},                                                               // the same one again
+		{"    x = q.items[q.head]\n", "    x = q.items[q.head]\n    q.items[slot(q.head, q.size - 1, len(q.items))] := x\n", mine}, // the last is lost
+	})
+}

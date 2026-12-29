@@ -41,12 +41,12 @@
 pub fn parent(k) { (k - 1) / 2 }
 pub set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k) < k && k <= 2 * up(k) + 2 }
 
-// 1 where the tables are a queue as far as its n-th place, and 0 where not: thing h[i] stands at i with its key, thing v stands at place[v], and no parent of the first `size` is
-// after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one number of it, and not what it is made of (`opened`, `closed`).
-pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ fn(k ∈ Nat) (Nat) pure) (Int) {
-    if n == 0 { if len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) { 1 } else { 0 } }
-    else if sound(a, h, place, key, size, n - 1, up) && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
-        0 <= place[n - 1] && place[n - 1] < len(h) && h[place[n - 1]] == n - 1 && (n > 1 && n <= size ⇒ a[up(n - 1)] <= a[n - 1]) { 1 } else { 0 }
+// Whether the tables are a queue as far as its n-th place: thing h[i] stands at i with its key, thing v stands at place[v], and no parent of the first `size` is
+// after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one truth of it, and not what it is made of (`opened`, `closed`).
+pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ fn(k ∈ Nat) (Nat) pure) (Bool) {
+    if n == 0 { len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) }
+    else { sound(a, h, place, key, size, n - 1, up) && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
+        0 <= place[n - 1] && place[n - 1] < len(h) && h[place[n - 1]] == n - 1 && (n > 1 && n <= size ⇒ a[up(n - 1)] <= a[n - 1]) }
 }
 
 // Its things as they stand, those in it first, and the key of each where it stands; where each thing is, and its key; and how many are in it.

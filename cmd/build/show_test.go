@@ -35,7 +35,7 @@ export fn main() () {
 	}
 	eval.PlantPartsReversed = true
 	defer func() { eval.PlantPartsReversed = false }()
-	if got, _ := answeredOn(t, src2, want, "go"); strings.Contains(got, `name : "A`) {
+	if got, _ := answeredOn(t, src2, want, "go"); strings.Contains(got, "record { name") {
 		t.Errorf("with the fields from the last: %q", got)
 	}
 }

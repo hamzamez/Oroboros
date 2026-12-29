@@ -4433,11 +4433,9 @@ func (p *parser) given(x Expr) Expr {
 		s = n
 	}
 	if _, base, phi, ok := separation(s); ok {
-		if a, is := base.(*Apply); is && !PlantOpenSetNoValue { // its base a set's value, as the set alone would be
-			if v, is := a.Fn.(*Var); is && v.Name == "int" {
-				if b := setValue(base); b != nil {
-					return &Apply{Fn: s.(*Apply).Fn, Args: []Expr{s.(*Apply).Args[0], b, phi}}
-				}
+		if _, named := base.(*Var); !named && !PlantOpenSetNoValue { // its base a set's value, as the set alone would be
+			if b := setValue(base); b != nil {
+				return &Apply{Fn: s.(*Apply).Fn, Args: []Expr{s.(*Apply).Args[0], b, phi}}
 			}
 		}
 		return s

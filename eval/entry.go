@@ -33,42 +33,43 @@ type Program struct {
 	costly     map[int]bool            // the loops whose run cost more than staticLoopSteps, left as code since
 	ran        map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
-	Target     *emit.Target
-	led        *ledger // the ends of the claims written (ledger.go), nil where no compile asks
-	rd         *reader
-	graphs     map[ruleKey]ruleMemo // the graph of each static rule that stands in no environment, a constant's, once a program (ruleGraph)
-	claimed    map[string]status
-	unfolded   map[string]string         // each set read through its names (denotes)
-	specs      map[string]*ir.Spec       // the logic's functions, each with its equation (lemma.go)
-	laws       map[string]*ir.Law        // the host's, each with its promise (logic.go)
-	inProof    map[string]bool           // the lemmas being proven
-	notProven  map[string]refusal        // why a definition's claims were not
-	speaks     map[string]bool           // whether a definition speaks of one
-	asksSet    map[string]bool           // whether a function of the logic asks of the set it is given (conditioned.go)
-	standingAt map[string]bool           // whether its body's claims are at its calls' sets (copies.go)
-	standing   map[string]bool           // whether a definition's claim stands with its body's, where asked (logic.go)
-	pathsOf    map[string]map[string]int // how many call paths come to a definition, from the entries and from each definition proven (shared.go)
-	proving    string                    // the definition whose proof this is, "" where it is the program
-	wholes     map[string]bool           // the definitions proven whole, their bodies' claims with them (element.go)
-	owing      bool                      // one is being
-	tags       map[string]string
-	tagOf      map[*core.Term]string
-	env        *core.Env
-	hostAt     map[int]string
-	staticAt   map[int]slot    // a place a function the host keeps uses: a slot from where it is made  // the C struct a place is held as, from its beginning
-	applied    map[string]bool // the definitions something calls
-	prefix     string          // of its functions' names, the printer's
-	makers     []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
-	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
-	untold     bool            // its refusal is told to nobody (untoldWith)
-	alone      bool            // each definition is asked whether it stands by itself, one called once too (attempt)
-	general    bool            // a block's integer arguments are values (general)
-	probe      bool            // an entry of CloseFrom statements is left for the closed attempt (attempts)
-	blocks     bool            // a definition's call a block of its own (ir.Outline)
-	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
-	normal     bool            // a normal form (ADR 0212): staged and read back, nothing decided or represented
-	slots, cbs int             // how many there are
-	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
+	Target      *emit.Target
+	led         *ledger // the ends of the claims written (ledger.go), nil where no compile asks
+	rd          *reader
+	graphs      map[ruleKey]ruleMemo // the graph of each static rule that stands in no environment, a constant's, once a program (ruleGraph)
+	claimed     map[string]status
+	unfolded    map[string]string         // each set read through its names (denotes)
+	specs       map[string]*ir.Spec       // the logic's functions, each with its equation (lemma.go)
+	laws        map[string]*ir.Law        // the host's, each with its promise (logic.go)
+	inProof     map[string]bool           // the lemmas being proven
+	notProven   map[string]refusal        // why a definition's claims were not
+	speaks      map[string]bool           // whether a definition speaks of one
+	asksSet     map[string]bool           // whether a function of the logic asks of the set it is given (conditioned.go)
+	consequence map[string]bool           // whether a definition at a set with a condition is a call of the one at its base (conditioned.go)
+	standingAt  map[string]bool           // whether its body's claims are at its calls' sets (copies.go)
+	standing    map[string]bool           // whether a definition's claim stands with its body's, where asked (logic.go)
+	pathsOf     map[string]map[string]int // how many call paths come to a definition, from the entries and from each definition proven (shared.go)
+	proving     string                    // the definition whose proof this is, "" where it is the program
+	wholes      map[string]bool           // the definitions proven whole, their bodies' claims with them (element.go)
+	owing       bool                      // one is being
+	tags        map[string]string
+	tagOf       map[*core.Term]string
+	env         *core.Env
+	hostAt      map[int]string
+	staticAt    map[int]slot    // a place a function the host keeps uses: a slot from where it is made  // the C struct a place is held as, from its beginning
+	applied     map[string]bool // the definitions something calls
+	prefix      string          // of its functions' names, the printer's
+	makers      []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
+	started     []string        // the definitions a process is begun with, in the order they are met (process.go)
+	untold      bool            // its refusal is told to nobody (untoldWith)
+	alone       bool            // each definition is asked whether it stands by itself, one called once too (attempt)
+	general     bool            // a block's integer arguments are values (general)
+	probe       bool            // an entry of CloseFrom statements is left for the closed attempt (attempts)
+	blocks      bool            // a definition's call a block of its own (ir.Outline)
+	theory      bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
+	normal      bool            // a normal form (ADR 0212): staged and read back, nothing decided or represented
+	slots, cbs  int             // how many there are
+	keep        func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 	// record says a block's first mark carries its call's arguments (factor.go), kept the definitions called as functions, and
 	// typesOf a kept definition's parameters' sets, where it is staged as one
 	record    bool

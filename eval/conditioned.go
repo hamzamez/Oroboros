@@ -2,6 +2,7 @@ package eval
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -195,3 +196,71 @@ func (e *ev) asksOf(f string) bool {
 
 // PlantAskedOfNoSet takes every function of the logic for one that asks nothing of its set (TestASetWithAConditionIsGivenToACall).
 var PlantAskedOfNoSet bool
+
+// byConsequence is n, a member of f's second one, or in its place the definition with n's header whose body is a call of f at the base: `{ sort.by(Nat, t, c) }` under the header that has the conditions.
+//
+// THE RULE OF CONSEQUENCE (Hoare 1969). What a header asks and says at the base may ask no more and say as much as the header with the conditions: sort.by says that each of its answer's elements is one of the table's, so where
+// the table's are in the set, the answer's are. Then the one at the base is the one that is called: it is proven once, whatever the condition, no second code of it is made, and what is proven here is of two headers and of no
+// body. Where the first says too little, as `first(S, t) (r ∈ S) { t[0] }` does, whose header does not say which element r is, the second one stands, with its own proof.
+//
+// Not where f is given a function over the set, which is a function of the elements with the condition and not of the base's; nor where a parameter is lent.
+func (e *ev) byConsequence(f string, at []int, sets []string, n string) string {
+	if PlantNoConsequence || e.prog.logicKind(f) != "" || e.overSets(f, at) {
+		return n
+	}
+	w := core.ByConsequence(n)
+	if by, known := e.prog.consequence[w]; known {
+		if by {
+			return w
+		}
+		return n
+	}
+	if e.prog.consequence == nil {
+		e.prog.consequence = map[string]bool{}
+	}
+	e.prog.consequence[w] = false
+	def, sig := e.p.Defs[n], *e.p.Sigs[n]
+	lent := e.modes(n, e.global(n))
+	call := []*core.Term{core.Name(e.makeMember(f, at, sets))}
+	for i, q := range def.Params {
+		if lent != nil && lent(i) {
+			return n
+		}
+		if !strings.HasSuffix(q, core.ConditionOf("")) {
+			call = append(call, core.Name(q))
+		}
+	}
+	e.p.Defs[w], e.p.Sigs[w] = core.Fn(def.Params, core.App(call[0], call[1:]...)), &sig
+	if !e.prog.followsFrom(w) {
+		delete(e.p.Defs, w)
+		delete(e.p.Sigs, w)
+		return n
+	}
+	e.prog.consequence[w] = true
+	return w
+}
+
+// followsFrom proves the definition w whole, a call under a header; refused or not proven, it is no definition of the program's.
+func (p *Program) followsFrom(w string) (is bool) {
+	defer func() {
+		if x := recover(); x != nil {
+			if _, ok := x.(refusal); !ok {
+				panic(x)
+			}
+			is = false
+		}
+	}()
+	defer p.arrows(w)()
+	defer p.led.apart()()
+	defer p.proves(w)()
+	if is = p.theorem(w, p.reads(w), func() bool { return p.proveWhole(w) }); is {
+		if p.wholes == nil {
+			p.wholes = map[string]bool{}
+		}
+		p.claimed[w], p.wholes[w] = proven, true
+	}
+	return is
+}
+
+// PlantNoConsequence has every call at a set with a condition be of the second one (TestASetWithAConditionIsGivenToACall).
+var PlantNoConsequence bool

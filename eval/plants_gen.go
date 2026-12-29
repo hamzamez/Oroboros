@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 488 planted faults, registered so that a memo can key on the active ones.
+// 491 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -180,6 +180,7 @@ func init() {
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
 		"PlantGivenMoreOpens":           &PlantGivenMoreOpens,
 		"PlantGivenOfOneCall":           &PlantGivenOfOneCall,
+		"PlantGivenSetUnread":           &PlantGivenSetUnread,
 		"PlantGivenUpHolds":             &PlantGivenUpHolds,
 		"PlantGuardForgotten":           &PlantGuardForgotten,
 		"PlantGuardUnchecked":           &PlantGuardUnchecked,
@@ -287,6 +288,7 @@ func init() {
 		"PlantNestedClaimSwallowed":     &PlantNestedClaimSwallowed,
 		"PlantNewTablePooled":           &PlantNewTablePooled,
 		"PlantNoBlockInAClaim":          &PlantNoBlockInAClaim,
+		"PlantNoConsequence":            &PlantNoConsequence,
 		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,
@@ -452,6 +454,7 @@ func init() {
 		"PlantTargetClaimEach":          &PlantTargetClaimEach,
 		"PlantTextJoinedAsBytes":        &PlantTextJoinedAsBytes,
 		"PlantTextLoopIsCode":           &PlantTextLoopIsCode,
+		"PlantTextNoArgument":           &PlantTextNoArgument,
 		"PlantTextStaged":               &PlantTextStaged,
 		"PlantTextsUncompared":          &PlantTextsUncompared,
 		"PlantTheoremLookedInto":        &PlantTheoremLookedInto,

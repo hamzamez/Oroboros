@@ -122,6 +122,9 @@ func showMemberSet(args []*Term) string {
 				said = shownRange(args[i].Str, phi.Body())
 			}
 		}
+		if S, ok := onTheSet(phi); ok {
+			said = Spell(S)
+		}
 		for _, atom := range []string{"`" + SepAtom(k) + "`", SepAtom(k)} {
 			set = replaceAtom(set, atom, said)
 		}

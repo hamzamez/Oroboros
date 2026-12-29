@@ -1756,6 +1756,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				if strName[s.Name] && len(s.Args) == 1 {
 					return x.strPred(s.Name, s.Args[0], 0)
 				}
+				if x.givenTruth(s.Name) {
+					return compare("eq", x.lin(v), presburger.Const(1))
+				}
 				defer x.readAs(s.Res[0])()
 				name := "s" + s.Name + "(" + x.names(s.Args) + ")"
 				if h := x.home[s.Res[0]]; h != nil && !slices.Contains(x.answers[name], h) {
@@ -2325,6 +2328,9 @@ func (q *query) about(s *stated) bool {
 // PlantSpecPremiseByValue: see touches.
 var PlantSpecPremiseByValue bool
 
+// PlantPredicateOfNothing: see touches (TestASetWithAConditionIsGivenToACall).
+var PlantPredicateOfNothing bool
+
 // PlantComparisonByValue: see touches (TestAnInductionOverAnOrder).
 var PlantComparisonByValue bool
 
@@ -2347,6 +2353,16 @@ func (q *query) touches(f *presburger.Formula) bool {
 		if s, ok := q.x.syms[v]; ok && q.hard && len(s.as) == 2 && q.seen["F"+s.f] && !PlantComparisonByValue {
 			if r := q.ranked(s.f); r != nil && r.ok && (q.seen[rankName(s.f, s.as[0])] || q.seen[rankName(s.f, s.as[1])]) {
 				return true
+			}
+		}
+		// AND THAT A PREDICATE HOLDS OF y IS OF y, which it is the whole of what is said: `y ∈ S`, S a set the definition is given, for a question of y alone. PlantPredicateOfNothing.
+		if s, ok := q.x.syms[v]; ok && q.x.givenTruth(s.f) && !PlantPredicateOfNothing {
+			for _, a := range s.as {
+				for _, xc := range a.Terms() {
+					if q.seen[xc.X] {
+						return true
+					}
+				}
 			}
 		}
 		if r := q.x.reads[v]; r != nil && q.seen["every"+tableMark(r.t)] { // an element of a table something is said of every element of
@@ -3166,6 +3182,11 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 				return f
 			}
 		}
+		if x.givenTruth(e.X) {
+			if cs := x.term(e, args, env); len(cs) == 1 {
+				return compare("eq", cs[0].l, presburger.Const(1))
+			}
+		}
 		return presburger.Prop("s" + x.exprName(e, args, env))
 	case EAt:
 		if e.L.K == EArg {
@@ -3179,6 +3200,15 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 	}
 	return presburger.Prop(x.newVar(nil))
 }
+
+// givenTruth is whether a name is a predicate a definition is given, `is ∈ fn(x ∈ S) (Bool) pure`, where the definition is proven. IT IS A FUNCTION, 1 where it holds: alike of alike arguments, and what a ∀ says of
+// it is said of every element, as of a function that answers a number. As a proposition by its text it was neither, and ∀ k : is(t[k]) did not give is(t[0]). PlantPredicateByItsText.
+func (x *prover) givenTruth(name string) bool {
+	return strings.HasPrefix(name, "#arrow:") && !PlantPredicateByItsText && x.tg != nil && x.tg.Prims.At(name).Result == "bool"
+}
+
+// PlantPredicateByItsText reads it as a proposition by its text, as a host's is (TestASetWithAConditionIsGivenToACall).
+var PlantPredicateByItsText bool
 
 // ofChoice carries a read, or a length, into a choice of tables: (c ? a : b)(j) = c ? a(j) : b(j), and len(c ? a : b) = c ? len(a) : len(b). A row of a literal is
 // such a choice in a claim, the first written at 0 and the next at 1, and neither was read of it: two byte tables in one table were not a table of byte tables, and

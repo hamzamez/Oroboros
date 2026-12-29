@@ -78,11 +78,14 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val, bool) {
 		}
 		names, conds[i], conditioned = append(names, s), phi, conditioned || phi != nil
 	}
-	to, second := at, false
+	to, second, base := at, false, name
 	if conditioned {
 		name, to, second = e.secondOf(name, at)
 	}
 	n := e.makeMember(name, to, names)
+	if second {
+		n = e.byConsequence(base, at, names, n)
+	}
 	drop := map[int]bool{}
 	for _, i := range at {
 		drop[i] = true

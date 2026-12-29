@@ -1161,6 +1161,10 @@ func (p *Program) arrows(name string) func() {
 		}
 		outer = append(outer, b)
 		sets, res, pure := core.ArrowParts(q.Arrow)
+		sets, res = slices.Clone(sets), spelled(res)
+		for i := range sets {
+			sets[i] = spelled(sets[i])
+		}
 		// and a predicate, of truth values, a symbol of the logic as well (ADR 0319). PlantPredicateNoSymbol.
 		truths := pure && core.TypeTerm(res) == "bool" && !PlantPredicateNoSymbol
 		if !overInts(res) && !truths || !pure && PlantImpureArrowUndecided {
@@ -1205,6 +1209,19 @@ func (p *Program) arrows(name string) func() {
 	}
 }
 
+// spelled is a set as its text, where it is the one a definition over sets was given (core's SetNamed): a function over S had no symbol at any S, and what takes one was proven at each call. PlantGivenSetUnread.
+func spelled(t *core.Term) *core.Term {
+	if t.Kind == core.KName && !PlantGivenSetUnread {
+		if s, ok := core.SetNamed(t.Name); ok {
+			return core.Str(s)
+		}
+	}
+	return t
+}
+
+// PlantGivenSetUnread leaves it a name (TestASetWithAConditionIsGivenToACall).
+var PlantGivenSetUnread bool
+
 // arrowTakes is the sort of a function's argument at a definition's proof, "" where the logic has no term of it: an integer, or a text, which is a number to the prover (ir/textno.go). Of elems(t) it is that of t's
 // elements: a table of texts and its order were never proven once, for elems(t) was taken for integers whatever t held (sortany-2026-12-29).
 func (p *Program) arrowTakes(name string, s *core.Term) string {
@@ -1221,9 +1238,14 @@ func (p *Program) arrowTakes(name string, s *core.Term) string {
 		return "int"
 	} else if of || overInts(s) {
 		return "int"
+	} else if core.TypeTerm(s) == "string" && !PlantTextNoArgument {
+		return "string"
 	}
 	return ""
 }
+
+// PlantTextNoArgument leaves a function of texts without a symbol, as before (TestASetWithAConditionIsGivenToACall).
+var PlantTextNoArgument bool
 
 // PlantElementsAreIntegers takes the elements of any table for integers where a definition over an order on them is proven, as before (TestASortIsOfAnySet).
 var PlantElementsAreIntegers bool

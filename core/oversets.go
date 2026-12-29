@@ -10,9 +10,9 @@ import (
 // scope, a number that only the run knows among it. So with a definition over sets D writes a second one, over a set and a condition on it:
 //
 //	fn largest(S, t ∈ Array(S)) (r ∈ S) { e }
-//	fn largest#where(S, S#in ∈ fn(x ∈ S) (Bool) pure, t ∈ Array(set { x ∈ S : S#in(x) })) (r ∈ set { x ∈ S : S#in(x) }) { e }
+//	fn largest#where(S, S#has ∈ fn(x ∈ S) (Bool) pure, t ∈ Array(set { x ∈ S : S#has(x) })) (r ∈ set { x ∈ S : S#has(x) }) { e }
 //
-// which is the first with {x ∈ S : S#in(x)} for S, and a definition as any other: its header's conditions are lifted out of tables and functions as a written one's are (lift.go, telescope.go), its claims are proven of
+// which is the first with {x ∈ S : S#has(x)} for S, and a definition as any other: its header's conditions are lifted out of tables and functions as a written one's are (lift.go, telescope.go), its claims are proven of
 // it, for every condition at once where they can be, and φ is a function it is given, which holds the numbers it names as every function does. The program has no set when it runs: a set is a base, which is static, and
 // a function, which is erased as any is. Who calls largest at such a set calls this one (eval/family.go).
 
@@ -24,8 +24,25 @@ func OfCondition(n string) (string, bool) { return strings.CutSuffix(n, conditio
 
 const conditionSuffix = "#where"
 
+// ByConsequence is the name of the second one n, where its body is a call of the first (eval's byConsequence).
+func ByConsequence(n string) string { return strings.Replace(n, conditionSuffix, consequenceSuffix, 1) }
+
+const consequenceSuffix = conditionSuffix + "#base"
+
 // ConditionOf is the name of the condition on the set S.
-func ConditionOf(S string) string { return S + "#in" }
+func ConditionOf(S string) string { return S + "#has" }
+
+// onTheSet is the S that φ is the condition of, where φ is x ↦ S#has(x) and no more: what a message says as S.
+func onTheSet(phi *Term) (string, bool) {
+	if phi.Kind != KFn || len(phi.Params) != 1 {
+		return "", false
+	}
+	b := phi.Kids[0]
+	if b.Kind != KApp || len(b.Kids) != 2 || b.Kids[0].Kind != KName || b.Kids[1].Kind != KBound {
+		return "", false
+	}
+	return strings.CutSuffix(b.Kids[0].Name, ConditionOf(""))
+}
 
 // setGivenIn are the parameters of a header that stand in it as sets, by name.
 func setGivenIn(c *Claim) map[string]bool {

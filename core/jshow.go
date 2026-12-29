@@ -46,7 +46,10 @@ func ShowName(n string) string {
 	if i := strings.Index(n, "#seg"); i > 0 && strings.Trim(n[i+4:], "0123456789-") == "" && !PlantVariantNamed {
 		n = n[:i]
 	}
-	n = strings.ReplaceAll(n, conditionSuffix, "") // a definition at a set with a condition is the definition (oversets.go)
+	// and so is a definition's at a set with a condition (oversets.go), of which an instance's name has the base alone
+	if i := strings.Index(n, conditionSuffix); i > 0 {
+		n = n[:i]
+	}
 	// and so is a call's that leaves arguments out (optional.go), `open~1`
 	n, _ = Shorter(n)
 	if s, ok := SetNamed(n); ok { // a family's set, in its member (family.go)
@@ -99,7 +102,7 @@ func ShowName(n string) string {
 	// a definition's value variant and its cell's incoming value are the
 	// definition and the cell the program wrote (core/slot.go, ADR 0133)
 	n = strings.TrimSuffix(n, ValueVariantSuffix)
-	n = strings.TrimSuffix(n, "#in")
+	n = strings.TrimSuffix(strings.TrimSuffix(n, "#in"), ConditionOf(""))
 	n = strings.TrimSuffix(n, IgnoredSuffix)
 	// a definition kept apart from the target's realization is the one the
 	// program wrote (ADR 0161)
@@ -600,11 +603,16 @@ func showApp(t *Term, min int) string {
 		case (n == ElemsName || n == "elems") && len(args) == 2:
 			return paren(showAt(args[1], pCmp+1)+" ∈ elems("+ShowTerm(args[0])+")", pCmp, min)
 		case n == SuchName && len(args) == 2 && args[1].Kind == KFn && len(args[1].Params) == 1: // a set with a condition, given to a law
+			if S, ok := onTheSet(args[1]); ok {
+				return Spell(S)
+			}
 			base := ShowTerm(args[0])
 			if s := args[0]; s.Kind == KApp && len(s.Kids) == 3 && s.Kids[0].Kind == KName && s.Kids[0].Name == "int" {
 				base = ShowSet(TypeName(s))
 			}
 			return "set { " + ShowName(args[1].Params[0]) + " ∈ " + base + " : " + ShowTerm(args[1].Body()) + " }"
+		case len(args) == 1 && strings.HasSuffix(n, ConditionOf("")): // what is in a set the definition is given
+			return paren(showAt(args[0], pCmp+1)+" ∈ "+ShowName(n), pCmp, min)
 		case n == ImpliesName && len(args) == 2:
 			return paren(showAt(args[0], pImp+1)+" ⇒ "+showAt(args[1], pImp), pImp, min)
 		case n == IffName && len(args) == 2:

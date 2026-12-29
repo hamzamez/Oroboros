@@ -1,0 +1,25 @@
+use io
+
+fn joined(t ∈ Array(String)) (String) {
+    loop i = 0, s = "" {
+        i >= len(t) -> s
+        i == 0      -> again(1, t[0])
+        else        -> again(i + 1, s ++ "," ++ t[i])
+    }
+}
+
+fn json(S, x ∈ S) (String) {
+    case S {
+        Int      -> decimal(x)
+        Bool     -> if x { "true" } else { "false" }
+        String   -> "\"" ++ x ++ "\""
+        Array(T) -> "[" ++ joined(array { json(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ "]"
+        record { l ∈ T } -> "{" ++ joined(array { "\"" ++ l ++ "\":" ++ json(T, x.l) : l }) ++ "}"
+    }
+}
+
+export fn main() {
+    beagle = record { name : "Beagle", at : record { lat : -33, lon : -71 }, crew : array { "FitzRoy", "Darwin" }, sails : true }
+    io.print_line(json(beagle))
+    io.print_line(json(array { 1831, 1836 }))
+}

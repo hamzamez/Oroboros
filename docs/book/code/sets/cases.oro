@@ -1,0 +1,15 @@
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+        Bool   -> if x { "true" } else { "false" }
+    }
+}
+
+export fn main() {
+    io.print_line(text(1815))
+    io.print_line(text("Ada"))
+    io.print_line(text(1815 < 1906))
+}

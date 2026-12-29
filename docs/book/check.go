@@ -45,7 +45,7 @@ import (
 	"time"
 )
 
-var directive = regexp.MustCompile(`^<!--\s+(file|part|gen|oro|core|ir|intervals|build|run|portable|orders)\s+(.*?)\s*-->$`)
+var directive = regexp.MustCompile(`^<!--\s+(file|part|gen|oro|core|ir|intervals|build|run|norun|portable|orders)\s+(.*?)\s*-->$`)
 
 func norm(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
@@ -210,6 +210,10 @@ func main() {
 			}
 			said := oro("gen", append(a, "-target="+args[0], "-o", out, args[1])...)
 			said = strings.ReplaceAll(said, filepath.ToSlash(out), "OUT")
+			// a refusal that names a file by its whole path names it from here, so that the block holds in every checkout
+			if wd, err := os.Getwd(); err == nil {
+				said = strings.ReplaceAll(said, wd+string(filepath.Separator), "")
+			}
 			emitted, _ := os.ReadFile(out)
 			got = norm(said) + "\n" + norm(string(emitted))
 			ok = within(block, got)
@@ -270,6 +274,10 @@ func main() {
 				got = norm(run(exe))
 				ok = block == got || loose && within(block, got)
 			}
+		case "norun":
+			// what `oro run` says of a target that nothing here runs: one with a printer of its own
+			got = norm(oro("run", "-target="+args[0], args[1]))
+			ok = within(block, got)
 		case "portable":
 			got = norm(oro("check", "-target=all", args[0]))
 			ok = within(block, got)

@@ -591,7 +591,7 @@ oro: square, line 3: its parameter n ∈ Int is any integer, and an entry point 
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. Chapter 25 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. Chapter 27 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -810,8 +810,11 @@ The rules, in short:
   tests: one function, made under the hull of what its calls pass, `io.print_int`'s 10..4950.
 - **Where it happens depends on the target and on the program's size.** On the Windows target it
   is as above. On Go and in the browser a small program still has every definition written out at
-  each call, and the exports are the only functions in the output. In a larger one a definition's
-  body may be compiled once and called there too; a few dozen lines can be enough.
+  each call, and the exports are the only functions in the output. In a larger one each
+  definition's body is compiled once and called there too. "Larger" is counted with every call
+  written out: 300 statements or more, where keeping the bodies apart saves at least three parts
+  in twenty. A loop in a definition called 33 times counts 33 times, so a few dozen lines can be
+  enough.
 - **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
   the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
   back to copying.
@@ -874,8 +877,8 @@ func TourMain() {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. Chapter 23 is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. Chapter 25 is the one function
+outlives the call. Chapter 24 is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. Chapter 27 is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1299,7 +1302,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 28 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 30 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1828,14 +1831,14 @@ func NotationMain() {
 its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
 the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
-and one for a grammar, `grammar.peg { … }` (chapter 21).
+and one for a grammar, `grammar.peg { … }` (chapter 22).
 
 ## 1.14 What is not here
 
 | you may look for | |
 |---|---|
 | `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` (§1.3, §1.7) |
-| recursion | refused; a `loop` (§1.7). Only a claim's own functions, which never run, may recur (chapter 20) |
+| recursion | refused; a `loop` (§1.7). A claim's own functions, which never run, may recur (chapter 20), and a function given a set may call itself at a part of the set (chapter 21) |
 | `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` (§1.8) |
 | exceptions, `try`/`catch`/`finally` | a failure is a value (§1.10) |
 | integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven (§1.4, §1.5) |
@@ -1918,7 +1921,7 @@ and one for a grammar, `grammar.peg { … }` (chapter 21).
 
 Specified and not built, so not in this chapter: handlers on `try` and a function a host returns.
 Built, and not in this tour: many things at once, as processes that share nothing and send each
-other messages, which is [chapter 26](26-processes.md).
+other messages, which is [chapter 28](28-processes.md).
 [spec/j.md](../spec/j.md)'s status table is the exact list, and
 [not-built.md](../decisions/not-built.md) the decisions' open items.
 

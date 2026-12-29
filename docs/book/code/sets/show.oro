@@ -1,0 +1,21 @@
+// show: any value as a text, spelled as a program spells it
+
+fn joined(t ∈ Array(String)) (String) {
+    loop i = 0, s = "" {
+        i >= len(t) -> s
+        i == 0      -> again(1, t[0])
+        else        -> again(i + 1, s ++ ", " ++ t[i])
+    }
+}
+
+pub fn text(S, x ∈ S) (String) {
+    case S {
+        Int      -> decimal(x)
+        String   -> "\"" ++ x ++ "\""
+        Bool     -> if x { "true" } else { "false" }
+        A × B    -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+        Array(T) -> "array { " ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ " }"
+        record { l ∈ T } -> "record { " ++ joined(array { l ++ " : " ++ text(T, x.l) : l }) ++ " }"
+        'c(T)    -> case x { 'c -> "'" ++ c; 'c(y) -> "'" ++ c ++ "(" ++ text(T, y) ++ ")" }
+    }
+}

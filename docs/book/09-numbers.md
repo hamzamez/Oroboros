@@ -1676,7 +1676,7 @@ every one of its 96 operations was proven to stay in its word. No double is roun
 way, so there is nothing to get slightly wrong.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
-section said is no element of `F64`. Chapter 23 shows how such a value becomes one.
+section said is no element of `F64`. Chapter 24 shows how such a value becomes one.
 
 ### A narrower grid: C's `float`
 
@@ -2060,7 +2060,7 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
-format says so: an argument of a C function, a field of a C struct. Those are chapter 25's.
+format says so: an argument of a C function, a field of a C struct. Those are chapter 27's.
 
 ---
 

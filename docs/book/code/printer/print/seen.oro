@@ -1,0 +1,2 @@
+use result
+pub fn print(ir ∈ String) (result.Result(String, String)) { result.'ok(ir) }

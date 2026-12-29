@@ -1,0 +1,13 @@
+use io
+
+fn names(S, x ∈ S) (Array(String)) {
+    case S {
+        record { l ∈ T } -> array { l : l }
+        else             -> array { "no record" }
+    }
+}
+
+export fn main() {
+    t = names(record { name : "Ada", born : 1815, died : 1852 })
+    loop i = 0 { i >= len(t) -> (); else -> { io.print_line(t[i]); again(i + 1) } }
+}

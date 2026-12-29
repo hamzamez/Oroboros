@@ -1,0 +1,11 @@
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+        A × B  -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+    }
+}
+
+export fn main() { io.print_line(text((1815, ("Ada", true)))) }

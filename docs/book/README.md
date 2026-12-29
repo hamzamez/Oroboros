@@ -46,18 +46,20 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
 | 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
 | 20 | [Induction](20-induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
-| | **V. Languages and machines** | |
-| 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| | **V. Sets, languages and machines** | |
+| 21 | [A function for every set](21-every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
+| 22 | [Notations](22-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
+| 23 | [State machines](23-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
-| 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
+| 24 | [Targets](24-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
+| 25 | [A target of your own](25-printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
+| 26 | [Memory](26-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
+| 27 | [Calling C](27-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
 | | **VII. Many at once** | |
-| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
+| 28 | [Processes](28-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
 | | **VIII. Whole programs** | |
-| 27 | [A ledger](27-whole.md) | one real program read line by line |
-| 28 | [Counting words](28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 29 | [A ledger](29-whole.md) | one real program read line by line |
+| 30 | [Counting words](30-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
 **A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
 TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.
@@ -2068,11 +2070,42 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `runfalse-2026-12-29.md` say the values "are of a run and no longer of a model of what the prover knew"; by
      that there is a run in which the claim fails, and there is none. So the line has two makers, and where
      there is no `run at` under it a reader cannot tell which. The chapter keeps its account, which is the one
-     true of this refusal. (`repro/finding-395/`: with the library, without it, and accepted.)
+     true of this refusal. (`repro/finding-395/`: with the library, without it, and accepted.) **Fixed** (2026-12-29, main at
+     `3c68627a6`): the line had two makers, and where one leaves a function of the logic free it says so, *false
+     at: k = 0, for all that is known of sumto*. Where no such function is in the claim the values make it false
+     by themselves.
 396. **A `case` over a variant with a tag taken away asks for the tag's arm** (2026-12-29, §19.11): `set Warm =
      Colour ∖ 'blue`, `fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }` is refused,
      *case on Colour is not exhaustive: blue is unmatched*. A call with `'blue` is refused by the set, so the
-     arm can never run. The chapter writes `else`. (`repro/finding-396/`.)
+     arm can never run. The chapter writes `else`. (`repro/finding-396/`.) **Fixed** (2026-12-29, main at `3c68627a6`): that
+     the arms cover the value is a claim, proven here by the set. The chapter's `case` has its two arms.
+397. **A function by the cases of its set that calls itself at the whole set is refused as a function of the logic**
+     (2026-12-29, §21.4, `code/sets/no-whole.oro`): `text(S, x)` inside the arm `A × B` gives *text(Int × String) calls
+     itself and is in String: such a function's values are integers, `(Int)` … (ADR 0230)*. The rule that was broken is
+     ADR 0317's item 4, at a part's set and at no other, and the refusal does not say it. The same text comes for a call
+     at a named set that is no part.
+398. **A value whose header says `Option(Int)` has its set asked for at the call** (2026-12-29, §21.7): with
+     `fn said(h ∈ Option(Int)) (String) { text(h) }`, *text's set S is left out of this call, and nothing given says which
+     it is*. `h = half(8); text(h)` the same, `half` answering `(Option(Int))`. A variant of the file's own, `text('circle(4))`,
+     is found. The chapter writes `text(Option(Int), …)`.
+399. **A `case` on a set the function was not given is refused in the compiler's notation** (2026-12-29, §21.3):
+     `fn kind(x ∈ Int) (String) { case Int { 0..255 -> "a byte"; else -> "other" } }` gives *kind: case: a clause pattern is a
+     constructor, a constructor and one binding — `(ok v)` — or `else`; got (..' (#pat-lit 0) (#pat-lit 255))*.
+400. **A target that glues one with a printer may not name its own** (2026-12-29, chapter 25): `glue c` and `printer
+     "../print/seen.oro"`, where `c` names `toc.oro`, is refused, *printer is declared as …seen.oro and as …toc.oro*. Over a
+     target with `backend` the printer said wins (ADR 0315 item 6). The chapter's steps glue a target with neither.
+401. **The text a printer is handed does not say whether a target's name is a statement or an expression** (2026-12-29,
+     §25.9): `host stmt "printf(…)"` and `host expr "dbl(…)"` both come as `(val (%1 …) (call NAME %0))` and `(NAME
+     "spelling")`. The chapter's printer writes a statement where nothing reads the value, which is a guess.
+402. **`%0` marks an operand's place in a spelling, and a host's own text may hold the same** (2026-12-29, §25.9): C's
+     `printf("%05d", ${n})` comes to the printer as `"printf(\"%05d\", %0)"`, and nothing tells the first `%0` from the second.
+403. **A printer that is no function is refused at a line of a file the reader has not seen** (2026-12-29, §25.11): *the
+     printer of target "loud", …\loud.oro: main, line 19: argument 1 of printed, at its pure arrow f, runs an effect*. Line 19
+     is of the wrapper the compiler makes. A printer that defines a name of the language's (`round`) was refused with that
+     wrapper's path, `…\Temp\oro-print-2347054060\printed.oro`.
+404. **A call that answers `()` is a `val` with its operand's range** (2026-12-29, §25.9): `(val (%1 (int 42 42)) (call
+     io.print-int %0))`, of `pub fn print_int(n ∈ Int) ()`. And the name is `io.print-int` where the target's file says
+     `print_int`.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

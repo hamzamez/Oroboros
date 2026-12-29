@@ -1,0 +1,20 @@
+use io
+use show
+
+fn raised(S, x ∈ S, k ∈ 0..100) (S) {
+    case S {
+        Int      -> x + x * k / 100
+        Array(T) -> alloc(array { raised(T, x[i], k) : i ∈ 0..len(x) - 1 })
+        record { l ∈ T } -> record { l : raised(T, x.l, k) }
+        else     -> x
+    }
+}
+
+export fn main() {
+    company = record {
+        name  : "Paradise",
+        head  : record { name : "Ralf", pay : 8000 },
+        staff : array { record { name : "Joost", pay : 1000 }, record { name : "Marlow", pay : 2000 } }
+    }
+    io.print_line(show.text(raised(company, 10)))
+}

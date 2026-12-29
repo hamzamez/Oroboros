@@ -1,0 +1,9 @@
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+        A × B  -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+    }
+}
+
+export fn pair(n ∈ 0..9, s ∈ String) (String) { text((n, s)) }

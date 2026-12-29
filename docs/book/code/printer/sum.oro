@@ -1,0 +1,1 @@
+export fn sum(n ∈ 0..100) (Int) { loop i = 0, s = 0 invariant 0 <= s && s <= i * 100 && i <= n { i >= n -> s; else -> again(i + 1, s + i) } }

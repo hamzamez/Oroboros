@@ -1,0 +1,7 @@
+use result
+use io
+
+pub fn print(ir ∈ String) (result.Result(String, String)) {
+    io.print_line("printing")
+    result.'ok(ir)
+}

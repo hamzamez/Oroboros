@@ -1,0 +1,44 @@
+// words: a text in brackets, as a table of its words. A bracket is a word, a text between quotes is one, and so is anything else up to a blank or a bracket.
+
+set Bytes = Array(0..255)
+
+fn blank(c ∈ 0..255) (Bool) { c == 32 || c == 10 || c == 13 || c == 9 }
+fn bracket(c ∈ 0..255) (Bool) { c == 40 || c == 41 }
+
+// where the word that begins at i ends
+fn ends(b ∈ Bytes, i ∈ Nat) (r ∈ Nat) where i < len(b) ensure r > i && r <= len(b) {
+    if bracket(b[i]) { i + 1 } else {
+        loop j = i + 1 invariant i < j && j <= len(b) {
+            j >= len(b)                      -> j
+            b[i] == 34 && b[j] == 92 && j + 1 < len(b) -> again(j + 2)        // in quotes, a backslash and what it guards
+            b[i] == 34                       -> if b[j] == 34 { j + 1 } else { again(j + 1) }
+            blank(b[j]) || bracket(b[j])     -> j
+            else                             -> again(j + 1)
+        }
+    }
+}
+
+// the bytes from i up to j, as a text
+fn part(b ∈ Bytes, i ∈ Nat, j ∈ Nat) (String) {
+    if i < j && j <= len(b) { f = alloc(b[i:j]); if utf8_valid(f) { utf8_decode(f) } else { "?" } } else { "" }
+}
+
+fn count(b ∈ Bytes) (Nat) {
+    loop i = 0, n = 0 invariant 0 <= i && 0 <= n && n <= i {
+        i >= len(b) -> n
+        blank(b[i]) -> again(i + 1, n)
+        else        -> again(ends(b, i), n + 1)
+    }
+}
+
+pub fn of(s ∈ String) (Array(String)) {
+    b = utf8_encode(s)
+    n = count(b)
+    var t := array { "" : _ ∈ 0..n - 1 }
+    loop i = 0, k = 0 invariant 0 <= i && 0 <= k {
+        i >= len(b) || k >= n -> ()
+        blank(b[i])           -> again(i + 1, k)
+        else                  -> { e = ends(b, i); t[k] := part(b, i, e); again(e, k + 1) }
+    }
+    t
+}

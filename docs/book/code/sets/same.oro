@@ -1,0 +1,7 @@
+use io
+
+export fn main() {
+    ada = record { name : "Ada", born : 1815, loves : array { "engines", "numbers" } }
+    back = record { born : 1815, loves : array { "engines", "numbers" }, name : "Ada" }
+    io.print_line(if ada == back { "the same value" } else { "another value" })
+}

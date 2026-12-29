@@ -1,0 +1,16 @@
+use io
+
+set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'dot
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int   -> decimal(x)
+        'c(T) -> case x { 'c -> c; 'c(y) -> c ++ " of " ++ text(T, y) }
+    }
+}
+
+export fn main() {
+    io.print_line(text('circle(4)))
+    io.print_line(text(Shape, 'square(2)))
+    io.print_line(text('dot))
+}

@@ -1,0 +1,15 @@
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+        Bool   -> if x { "true" } else { "false" }
+        A × B  -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+    }
+}
+
+export fn main() {
+    io.print_line(text((1815, "Ada")))
+    io.print_line(text(((1, 2), (true, "x"))))
+}

@@ -1,0 +1,104 @@
+// ctext: the pieces of C that one piece of the compiler's text becomes. Both printers of this folder use it.
+
+set Words = Array(String)
+
+pub fn w(t ∈ Words, k ∈ Nat) (String) { if k < len(t) { t[k] } else { "" } }
+
+// the word behind the one at k, or behind everything its bracket holds
+pub fn past(t ∈ Words, k ∈ Nat) (r ∈ Nat) ensure r > k {
+    if w(t, k) != "(" { k + 1 } else {
+        loop j = k + 1, d = 1 invariant j > k && d >= 1 {
+            j >= len(t) -> j
+            t[j] == "(" -> again(j + 1, d + 1)
+            t[j] == ")" -> if d == 1 { j + 1 } else { again(j + 1, d - 1) }
+            else        -> again(j + 1, d)
+        }
+    }
+}
+
+// the bytes from i up to j, as a text
+fn part(b ∈ Array(0..255), i ∈ Nat, j ∈ Nat) (String) {
+    if i < j && j <= len(b) { f = alloc(b[i:j]); if utf8_valid(f) { utf8_decode(f) } else { "?" } } else { "" }
+}
+
+// %12 is v12, and area-of is area_of: every byte that C would not have in a name becomes an underscore
+pub fn name(s ∈ String) (String) {
+    b = utf8_encode(s)
+    if len(b) > 1 && b[0] == 37 { "v" ++ part(b, 1, len(b)) } else {
+        f = alloc(array { if b[i] >= 48 && b[i] <= 57 || b[i] >= 65 && b[i] <= 90 || b[i] >= 97 && b[i] <= 122 { b[i] } else { 95 } : i ∈ 0..len(b) - 1 })
+        part(f, 0, len(f))
+    }
+}
+
+// the C type of what stands at k: `bool`, or `(int 0 100)`
+pub fn kind(t ∈ Words, k ∈ Nat) (String) { if w(t, k) == "bool" { "int" } else { "long long" } }
+
+fn sign(op ∈ String) (String) {
+    case {
+        op == "add" -> "+"; op == "sub" -> "-"; op == "mul" -> "*"
+        op == "lt" -> "<"; op == "le" -> "<="; op == "gt" -> ">"; op == "ge" -> ">="; op == "eq" -> "=="; op == "ne" -> "!="
+        else -> ""
+    }
+}
+
+// where the target says how it spells the operation named s, or 0
+fn spelled(t ∈ Words, s ∈ String) (Nat) {
+    loop p = past(t, 0) + 2 invariant p >= 0 {
+        w(t, p) != "("   -> 0
+        w(t, p + 1) == s -> p + 2
+        else             -> again(past(t, p))
+    }
+}
+
+// the spelling at p, with the operands that stand from a on in the places it marks %0, %1 …
+fn filled(t ∈ Words, p ∈ Nat, a ∈ Nat) (String) {
+    b = utf8_encode(w(t, p))
+    loop i = 1, from = 1, s = "" invariant 1 <= from && from <= i {
+        i + 1 >= len(b)                                -> s ++ part(b, from, i)
+        b[i] == 92                                     -> again(i + 2, i + 2, s ++ part(b, from, i) ++ part(b, i + 1, i + 2))
+        b[i] == 37 && b[i + 1] >= 48 && b[i + 1] <= 57 -> again(i + 2, i + 2, s ++ part(b, from, i) ++ name(w(t, a + b[i + 1] - 48)))
+        else                                           -> again(i + 1, from, s)
+    }
+}
+
+// is the value named s read from k on, in the same function
+fn read?(t ∈ Words, k ∈ Nat, s ∈ String) (Bool) {
+    loop j = k invariant j >= 0 { j >= len(t) || t[j] == "func" -> false; t[j] == s -> true; else -> again(j + 1) }
+}
+
+// The `val` whose operation opens at q makes the value v, of the C type c. Its line of C, or "" where there is none.
+pub fn line(t ∈ Words, q ∈ Nat, v ∈ String, c ∈ String) (String) {
+    op = w(t, q + 1)
+    e = past(t, q)
+    case {
+        op == "const" -> c ++ " " ++ name(v) ++ " = " ++ (case { w(t, q + 2) == "true" -> "1"; w(t, q + 2) == "false" -> "0"; else -> w(t, q + 2) }) ++ ";"
+        sign(op) != "" && e >= 3 && (w(t, q + 2) == "exact" || e == q + 5)
+                      -> c ++ " " ++ name(v) ++ " = " ++ name(w(t, e - 3)) ++ " " ++ sign(op) ++ " " ++ name(w(t, e - 2)) ++ ";"
+        op == "call" && spelled(t, w(t, q + 2)) > 0
+                      -> (if read?(t, e, v) { c ++ " " ++ name(v) ++ " = " } else { "" }) ++ filled(t, spelled(t, w(t, q + 2)), q + 3) ++ ";"
+        else          -> ""
+    }
+}
+
+// `long long v0, long long v1`, read from the bracket of parameters at k
+fn listed(t ∈ Words, k ∈ Nat) (String) {
+    loop p = k + 2, s = "" invariant p >= 0 {
+        w(t, p) != "(" -> s
+        else           -> again(past(t, p), (if s == "" { "" } else { s ++ ", " }) ++ kind(t, p + 2) ++ " " ++ name(w(t, p + 1)))
+    }
+}
+
+// `long long area(long long v0, long long v1) `, for the `func` at k
+pub fn header(t ∈ Words, k ∈ Nat) (String) {
+    res = past(t, k + 3)
+    (if w(t, res + 2) == ")" { "void" } else { kind(t, res + 2) }) ++ " " ++ name(w(t, k + 2)) ++ "(" ++ (if w(t, k + 5) == ")" { "void" } else { listed(t, k + 3) }) ++ ") "
+}
+
+// is it the program's `main`: a name that ends in -main
+pub fn main?(s ∈ String) (Bool) {
+    b = utf8_encode(s)
+    n = len(b)
+    n >= 5 && b[n - 5] == 45 && b[n - 4] == 109 && b[n - 3] == 97 && b[n - 2] == 105 && b[n - 1] == 110
+}
+
+pub fn pad(n ∈ Nat) (String) { loop i = 0, s = "" { i >= n -> s; else -> again(i + 1, s ++ "    ") } }

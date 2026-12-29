@@ -364,7 +364,8 @@ one of them. The same decision chooses each value's representation, so the Java 
 below has an `int` parameter, since `n` fits one, and a `long` result, since the result is declared
 `Int`.
 
-**6. Printing.** One printer per host writes the IR as that host's source:
+**6. Printing.** One printer per host writes the IR as that host's source. Four are the compiler's own. A target
+may name another, a program in this language, which chapter 25 writes:
 
 <!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
@@ -567,7 +568,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is chapter 25 §25.10's.
+**Windows.** A function exported for C callers is chapter 27 §27.10's.
 
 ## 0.6 A project of your own
 

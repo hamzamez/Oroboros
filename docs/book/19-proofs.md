@@ -247,7 +247,7 @@ not a digit
 ```
 
 `o == 'some(c - 48)` is chapter 11's equality of variants, the tag and then what it carries, used
-as a claim. Chapter 23 meets the same shape on a host's function, where "no error" has to mean
+as a claim. Chapter 24 meets the same shape on a host's function, where "no error" has to mean
 "all of it was written".
 
 ## 19.3 `assert`
@@ -652,7 +652,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 ```
 
 A "there is" that is *known*, as a promise of one, names its position: a position about which
-exactly that is known, and nothing else. The C chapter's buffers are proven so (§25.9): Windows
+exactly that is known, and nothing else. The C chapter's buffers are proven so (§27.9): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
 
 ## 19.5 A table a function fills
@@ -1968,7 +1968,7 @@ use io
 set Colour = 'red ∪ 'green ∪ 'blue
 set Warm = Colour ∖ 'blue
 
-fn name(c ∈ Warm) (String) { case c { 'red -> "red"; else -> "green" } }
+fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }
 
 export fn main() { io.print_line(name('blue)) }
 ```
@@ -1980,8 +1980,19 @@ oro: main, line 8: name's `where` is false at a call: name requires c != 'blue, 
 
 With `name('green)` it prints `green`.
 
-Its `case` could name `'green` in place of `else`. That the arms cover the value is a claim too, and here the
-set proves it: no value of `Warm` is `'blue`, so no arm for it is owed.
+Look at the `case`: two arms, for a variant of three tags, and no `else`. That the arms cover the
+value is a claim like any other, and here the set proves it: no value of `Warm` is `'blue`, so no
+arm for it is owed. An arm that *is* owed is still asked for. Without `'green`:
+
+<!-- part docs/book/code/claims/no-colours-arm.oro -->
+```oro
+fn name(c ∈ Warm) (String) { case c { 'red -> "red" } }
+```
+
+<!-- gen go docs/book/code/claims/no-colours-arm.oro -->
+```
+oro: name, line 6: case on Colour is not exhaustive: green is unmatched. Add it a clause, or an `else`
+```
 
 On records, an intersection narrows each part, since a record is in a set of records when each part
 is in its own set (§12.3):

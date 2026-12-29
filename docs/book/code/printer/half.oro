@@ -1,0 +1,1 @@
+export fn half(w ∈ 0..100) (Int) { w / 2 }

@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    ada = record { name : "Ada", born : 1815 }
+    io.print_line("record { born : " ++ decimal(ada.born) ++ ", name : " ++ ada.name ++ " }")
+    home = record { lat : 51, lon : 0 }
+    io.print_line("record { lat : " ++ decimal(home.lat) ++ ", lon : " ++ decimal(home.lon) ++ " }")
+}

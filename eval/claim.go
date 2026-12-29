@@ -1046,7 +1046,19 @@ func (e *ev) where(t Where, en *env) {
 	say := ""
 	// A CLAIM THE COMPILER WRITES FOR A PROGRAM'S VALUE says it as the program would (core.SaidClaim): a list of C strings' part,
 	// `lpstrFilter requires lpstrFilter[i][0] != ""`, where its value has no name the program wrote (finding 313)
-	if of, said, ok := strings.Cut(t.Def, core.SaidSep); ok {
+	if of, said, ok := strings.Cut(t.Def, core.SaidSep); ok && of == core.CaseCoverDef {
+		// WHICH CONSTRUCTORS HAVE NO ARM IS THE DEFINITION'S to answer for: no caller can add one. So it is owed where the definition is proven, at every value of its sets.
+		defer func(was bool) { e.given_ = was }(e.given_)
+		e.given_ = false
+		if ns := strings.Split(said, core.SaidSep); len(ns) > 1 {
+			if said = core.CaseLeaves(ns[0], ns[1:]); p.K == ir.PAnd && len(p.Subs) == len(ns)-1 { // those the value may be of are found by the proof
+				e.requireParts(p, args, of, e.what(p, args), said, said, ns[1:], core.SaidSep+ns[0], "")
+				return
+			}
+		}
+		e.requireSaying(p, args, of, e.what(p, args), said, said)
+		return
+	} else if ok {
 		e.requireSaying(p, args, of, e.what(p, args), of+" requires "+said+", which does not follow here", of+" requires "+said+", which is false")
 		return
 	}

@@ -4542,6 +4542,19 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					return proves(tg, f, o)
 				}}
 			}
+			if set, ok := strings.CutPrefix(c.SayPart, core.SaidSep); ok { // the constructors a `case` has no arm for, those the value may be of (core.CaseLeaves)
+				var may []string
+				p := c.P
+				for i, q := range p.Subs {
+					if c.P = q; !proves(tg, f, o) {
+						may = append(may, c.Parts[i])
+					}
+				}
+				if c.P = p; len(may) > 0 {
+					return fmt.Errorf("%s: %s", at, core.CaseLeaves(set, may))
+				}
+				return fmt.Errorf("%s: %s", at, c.Say)
+			}
 			if no, ran := st.no[c]; ran {
 				// OF NO LOOP, what is known has a model that is what the function is given, and the least of them says it best; of a loop it may be no round there is
 				if whole, wholeAt = st.knownAt(o); wholeAt == "" || loops(f) {

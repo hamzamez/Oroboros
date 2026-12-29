@@ -236,13 +236,11 @@ refused: "does not establish its `ensure`, n <= 9"
 fn small(n ∈ 0..99) () ensure n <= 9 { loop i = 0 invariant 0 <= i && i <= 9 && i <= n { i >= n -> (); i < 9 -> again(i + 1); else -> abandon("too long") } }
 export fn f(n ∈ 0..99) (0..9) { small(n); n }
 
-## case-over-a-part go
-A `case` over a set less one constructor asks an arm for the constructor left out (the book's finding 396).
+## case-over-a-part-that-jumps go
+A `case` that leaves out a constructor its value's set has not, its last arm going round a loop: the claim would stand before a jump, which is not built (`else` says it).
 refused: "case on Colour is not exhaustive: blue is unmatched"
 set Colour = 'red ∪ 'green ∪ 'blue
-set Warm = Colour ∖ 'blue
-fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }
-export fn f(n ∈ 0..9) (String) { name(if n < 5 { 'red } else { 'green }) }
+export fn f(n ∈ 0..9) (Int) { c = if n < 5 { 'red } else { 'green }; loop i = 0 invariant 0 <= i { i > 9 -> i; else -> case c { 'red -> i; 'green -> again(i + 1) } } }
 
 ## chosen-integer-beside-a-double go
 An integer beside a double is converted where it is a parameter or a constant, and not where an `if` chose it (the raylib session's wall 33).

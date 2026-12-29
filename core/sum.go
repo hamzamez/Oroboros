@@ -193,7 +193,11 @@ func caseOf(t *Term, look ctorLookup) (*Term, error) {
 		return nil, fmt.Errorf("case: no clause names a constructor, so there is nothing to " +
 			"eliminate — use `if` or `match`")
 	}
-	if err := checkCase(on.sum, seen, cls[len(cls)-1].variant == ""); err != nil {
+	whole := cls[len(cls)-1].variant == ""
+	if !whole && len(seen) < len(on.sum.Variants) {
+		return patternCase(scrut, rest, look) // whether the value is of those left out is a claim (decideArms)
+	}
+	if err := checkCase(on.sum, seen, whole); err != nil {
 		return nil, err
 	}
 

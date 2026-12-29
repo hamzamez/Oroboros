@@ -1,7 +1,7 @@
 set Kind = 'a ∪ 'b
 set Box = 'full(Kind) ∪ 'nothing
 
-fn f(x) {
+fn f(x ∈ Box) {
     case x {
         'full('a) -> 1
         'nothing  -> 3

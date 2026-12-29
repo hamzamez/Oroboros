@@ -1980,6 +1980,9 @@ oro: main, line 8: name's `where` is false at a call: name requires c != 'blue, 
 
 With `name('green)` it prints `green`.
 
+Its `case` could name `'green` in place of `else`. That the arms cover the value is a claim too, and here the
+set proves it: no value of `Warm` is `'blue`, so no arm for it is owed.
+
 On records, an intersection narrows each part, since a record is in a set of records when each part
 is in its own set (§12.3):
 
@@ -2134,8 +2137,6 @@ test* (1991), a descendant of Fourier's.
 
 Not built, each waiting for its turn in the plan or for a program that needs it:
 
-- **A `case` over a variant with a tag taken away**, `Colour ∖ 'blue`, still asks for the arm of the
-  tag that is gone: write `else`.
 - **A set with a property among a map's values**, or in a constructor you declare: give the variant a
   parameter, as `Option` has, and put the set there.
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by

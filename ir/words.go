@@ -68,6 +68,9 @@ func selectWords(tg *emit.Target, f *Func, keep bool) (bool, error) {
 	if w.err != nil {
 		return false, w.err
 	}
+	if len(w.unproven) > 0 {
+		return false, &unprovenResidues{w.unproven}
+	}
 	if w.answered {
 		dropUnimplied(tg, f)
 	}
@@ -77,6 +80,20 @@ func selectWords(tg *emit.Target, f *Func, keep bool) (bool, error) {
 	Canonicalize(f)
 	f.facts = nil
 	return true, nil
+}
+
+// unprovenResidues are the operations owesItsProof wrote down, which the caller refuses as any other unproven (Legality.unprovenIn).
+type unprovenResidues struct{ lines []string }
+
+func (e *unprovenResidues) Error() string { return strings.Join(e.lines, "\n") }
+
+// refusedWords is the refusal of a function whose words could not be chosen, leg what the decision before said of it.
+func refusedWords(tg *emit.Target, name string, leg *Legality, checked bool, err error) error {
+	if u, ok := err.(*unprovenResidues); ok {
+		k := leg.unprovenIn(u.lines)
+		return k.Of(k.RefusalUnder(name, tg, checked))
+	}
+	return named(name, err)
 }
 
 type words struct {
@@ -109,6 +126,7 @@ type words struct {
 	// rewrote counts conversions inserted and operations moved into U;
 	// retyped, values whose type is set to their chosen realization.
 	rewrote, retyped int
+	unproven         []string // the operations computed on residues whose integers nothing has proven in the word (owesItsProof)
 }
 
 func (w *words) isU(ty string) bool { return w.tg.ValueType(ty) == core.U64Type }
@@ -387,6 +405,33 @@ func (w *words) declares(ty string) (int, bool) {
 	return 0, false
 }
 
+// owesItsProof writes down s, an operation that descends to the residues and has an operand the residue map changes, where nothing has proven its integer
+// in the signed word: what is computed is that integer's residue, which is the integer only where that was proven, and nothing after this can ask it, the
+// operands being other integers. It was ascribed the word all the same, "proven by the decision before this one", and that decision had not: `n + 5` of an n
+// up to 2^63 answered -9223372036854775803, and a trap that -checked had put was lost with it. PlantResidueTakenForProven.
+func (w *words) owesItsProof(s *Stmt) {
+	if !s.Held && len(s.Res) == 1 && !w.inS(s.Res[0]) && !PlantResidueTakenForProven {
+		w.unproven = append(w.unproven, unprovenLine(w.f, s, w.fs[s.Res[0]].v))
+	}
+}
+
+// changedByResidue is whether the signed word holds another integer for one of s's operands.
+func (w *words) changedByResidue(s *Stmt) bool {
+	return slices.ContainsFunc(s.Args, func(a V) bool { return w.integer(a) && w.at[a] == rowU && !w.inS(a) })
+}
+
+// unprovenIn is leg with these operations alone unproven, neither trapped nor held elsewhere.
+func (l *Legality) unprovenIn(lines []string) *Legality {
+	k := *l
+	k.Unproven, k.Untrapped, k.Trapped, k.Closed, k.Outside = lines, lines, 0, 0, true
+	k.Ops = max(k.Ops, len(lines))
+	k.Proven = k.Ops - len(lines)
+	return &k
+}
+
+// PlantResidueTakenForProven takes an operation whose operand the residue map changed for proven, whether it was or not (TestAnUnprovenResidueIsRefused).
+var PlantResidueTakenForProven bool
+
 // lowerRing is the words' ring operation in S (rows.go's ring): its operands by the residue map.
 func (w *words) lowerRing(s *Stmt) {
 	// AN OPERAND CONVERTED BY r CHANGES ITS INTEGER where it lies outside the row (a value of U past 2^63 into S): r is a
@@ -394,15 +439,12 @@ func (w *words) lowerRing(s *Stmt) {
 	// by the decision before this one. Taken again over ℤ on the residues, the decision would see another integer (r_S(u)
 	// − r_S(2^63) for σ's u − 2^63, in [0, 2^64)) and refuse a correct program. So the operation is computed in the
 	// row's ring, `wrap`, and its result ascribed what was proven of it, counted where it stood, as ι's are (RealizeOps)
-	residue := false // a fused operation is the ring's already, read through its `mod` (Fuse)
-	for _, a := range s.Args {
-		if s.Mode == MWrap || s.Mode == MWrapPair {
-			break
-		}
-		residue = residue || w.integer(a) && w.at[a] == rowU && !w.inS(a)
-	}
+	residue := s.Mode != MWrap && s.Mode != MWrapPair && w.changedByResidue(s) // a fused operation is the ring's already, read through its `mod` (Fuse)
 	for j, a := range s.Args {
 		s.Args[j] = w.conv(a, rowS, false, "an operand")
+	}
+	if residue {
+		w.owesItsProof(s)
 	}
 	if residue && !PlantResidueRedecided {
 		site := w.fs[s.Res[0]].v
@@ -608,6 +650,9 @@ func (w *words) stmt(s *Stmt) {
 			w.rewrote++
 			w.stmts = append(w.stmts, *s)
 			return
+		}
+		if descends && s.Mode != MWrap && w.at[s.Res[0]] != rowU && w.changedByResidue(s) {
+			w.owesItsProof(s)
 		}
 		for j, a := range s.Args {
 			free := descends && !(s.Op == OShl && j == 1)

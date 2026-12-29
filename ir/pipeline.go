@@ -253,7 +253,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE UNSIGNED WORD: each integer value's realization is ρ of its fact;
 	// the decision is taken again on the selected function.
 	if changed, err := SelectWords(tg, f); err != nil {
-		return nil, named(name, err)
+		return nil, refusedWords(tg, name, leg, checked, err)
 	} else if changed {
 		note(Note{Kind: NoteWord, N: WordOps(f)})
 		leg = Decide(tg, f, checked)
@@ -427,7 +427,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			// LLP64), so the realization of each value is chosen on it too.
 			if !PlantNoWordsOnImage {
 				if changed, err := SelectWordsOnImage(tg, f); err != nil {
-					return nil, named(name, err)
+					return nil, refusedWords(tg, name, leg, checked, err)
 				} else if changed {
 					leg = Decide(tg, f, checked)
 				}

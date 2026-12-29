@@ -1699,6 +1699,25 @@ func (p *parser) toSet(e Expr, mode string) Expr {
 	return out
 }
 
+// writtenHere is a set's definition as one place names it, a node of its own, so that its line is that place's: the definition's own node is written where the definition is, and the
+// first header that named it gave its line to all. PlantSetsLineShared.
+func writtenHere(d Expr) Expr {
+	v := reflect.ValueOf(d)
+	if PlantSetsLineShared || v.Kind() != reflect.Pointer || v.IsNil() {
+		return d
+	}
+	n := reflect.New(v.Type().Elem())
+	n.Elem().Set(v.Elem())
+	out := n.Interface().(Expr)
+	if l, ok := out.(interface{ pos() *Pos }); ok {
+		l.pos().Ln = 0
+	}
+	return out
+}
+
+// PlantSetsLineShared gives every place that names a set one node, as before (TestANumbersSetIsAClaimEverywhere).
+var PlantSetsLineShared bool
+
 // PlantSetNamedEarly takes a set named before its definition for a name of nothing (TestSetsInACircleAreRefused).
 var PlantSetNamedEarly bool
 
@@ -1718,7 +1737,7 @@ func (p *parser) set(e Expr) Expr {
 		}
 		if d, ok := p.setDefs[e.Name]; ok {
 			p.setClash(e.Name)
-			return d
+			return writtenHere(d)
 		}
 		p.hiddenSet(e.Name)
 		if at := p.setAt[e.Name]; at > 0 && p.early == "" && !PlantSetNamedEarly {

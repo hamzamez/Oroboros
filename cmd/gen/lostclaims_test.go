@@ -99,6 +99,7 @@ func TestANumbersSetIsAClaimEverywhere(t *testing.T) {
 	const u = "set U = set { x ∈ F64 : 0 <= x && x <= 1 }\n"
 	lostClaims(t, []lostClaim{
 		{"a definition's result", "", price + "fn price(c ∈ Cents) (Price) { c ÷ 100 }\nexport fn f(c ∈ Cents) (Bool) { price(c) < 3 }", "price", &eval.PlantNumbersSayNothing, "price, line 3: its result's set"},
+		{"the second of one set", "", price + "fn price(c ∈ 0..100) (Price) { c ÷ 100 }\n\nfn dear(c ∈ Cents) (Price) { c ÷ 100 }\nexport fn f(c ∈ 0..100) (Bool) { price(c) < 3 && dear(c) < 3 }", "dear", &eval.PlantNumbersSayNothing, "dear, line 5: its result's set"},
 		{"an entry point's", "", price + "export fn f(c ∈ Cents) (Price) { c ÷ 100 }", "f", nil, ""},
 		{"a double's", "", u + "fn g(x ∈ set { x ∈ F64 : 0 <= x && x <= 100 }) (U) { x }\nexport fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 100 }) (Bool) { g(x) < 3.0 }", "g", &eval.PlantNumbersSayNothing,
 			"g, line 2: its result's set"},
@@ -191,7 +192,7 @@ func TestARulesEntriesAreOfTheirKind(t *testing.T) {
 func TestADefinitionsAnswerIsInItsModulesSet(t *testing.T) {
 	for _, c := range []struct{ body, why, told string }{
 		{"n", "the body does not establish 0 <= result && result <= 9", ""}, // a name that is no set says no range, and nothing is told
-		{"\"a\"", "the body does not establish 0 <= result && result <= 9", "windows/near`.f, line 3: its result's set"},
+		{"\"a\"", "a string literal is String, but 0..9 is required here", "windows/near`.f, line 3: its result's set"},
 		{"n % 10", "", ""},
 	} {
 		dir := t.TempDir()

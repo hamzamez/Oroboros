@@ -134,6 +134,8 @@ type madeAt struct {
 // an equality. Texts are a sort of which the prover knows no more than that: an infinite one, into which any other goes one to one, and a claim that holds of any texts holds of what they stand for. So a member at a
 // sort of rows, of which the logic has no one term, is proven by the member at texts. Its own body is staged at its own sort all the same, and one that adds two of them is refused there.
 //
+// AND OF INTEGERS, which have terms: one proof is every set's. What adds two elements is none at texts, and is proven at its own.
+//
 // AND OF A SET THAT IS LESS THAN ITS SORT, `record { a ∈ 0..9, b ∈ Int }`: what the body answers of S it was given of S, having no way to make one. But where a definition is given two sets of one sort, both are
 // texts there, and one that answers T's element for S's is proven at texts and false at them, so it is asked at its own. A double is not equal as a text is.
 
@@ -144,9 +146,9 @@ func (p *Program) free(n string) string {
 		return ""
 	}
 	e := p.ev(&core.Sig{Result: "any", Unstated: true})
-	set, rows := append([]string(nil), m.set...), false
+	set, other := append([]string(nil), m.set...), false
 	for i, s := range set {
-		if core.ProdTypes(s) == nil && !core.IsRecord(s) {
+		if s == "string" {
 			continue
 		}
 		w := e.wholeOf(s)
@@ -158,9 +160,9 @@ func (p *Program) free(n string) string {
 				return ""
 			}
 		}
-		set[i], rows = "string", true
+		set[i], other = "string", true
 	}
-	if !rows {
+	if !other {
 		return ""
 	}
 	return e.makeMember(m.of, m.at, set)
@@ -276,6 +278,34 @@ func (p *Program) provenFreely(n string) (is bool) {
 	}
 	return true
 }
+
+// uncalledAtTexts asks a definition over sets that nothing calls its own claims, at texts: it was asked at the sets it is called at, and so at none (`fn lost(S, t ∈ Array(S)) (r ∈ Array(S)) ensure len(r) == len(t) + 1 { t }`
+// compiled). Where it is no definition of texts there is no telling, and `oro check` says so (Unasked).
+func (p *Program) uncalledAtTexts(f string) (asked bool) {
+	at := p.familyAt(f)
+	if p.asksOfASet(f) || PlantUncalledFamilyUnasked {
+		return false
+	}
+	set := make([]string, len(at))
+	for i, k := range at {
+		if set[i] = "string"; p.saysHowMany(f, k) {
+			return false
+		}
+	}
+	defer func() {
+		if x := recover(); x != nil {
+			if r, ok := x.(refusal); !ok || r.claim && !r.sort {
+				panic(x)
+			}
+			asked = false
+		}
+	}()
+	p.claim(p.ev(&core.Sig{Result: "any", Unstated: true}).makeMember(f, at, set))
+	return true
+}
+
+// PlantUncalledFamilyUnasked asks it nothing, as before (TestADefinitionOverSetsIsAskedUncalled).
+var PlantUncalledFamilyUnasked bool
 
 // PlantEachSortProven proves a member at a sort of rows at that sort, as before, where the logic has no term of a row (TestASortIsOfAnySet).
 var PlantEachSortProven bool

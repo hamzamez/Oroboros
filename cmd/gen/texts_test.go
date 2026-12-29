@@ -1,9 +1,11 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -21,11 +23,16 @@ func TestTwoTextsWrittenOutAreCompared(t *testing.T) {
 		{"the one that is not to be", is(`s != "gc"`, `f("gc")`), "is false"},
 		{"any", is(`s == "gc"`, `f(s)`), "does not follow here"},
 		{"a guard's", is(`s == "gc"`, `if s == "gc" { f(s) } else { false }`), ""},
-		{"another guard's", is(`s == "gc"`, `if s == "g" { f(s) } else { false }`), "does not follow here"},
+		{"another guard's", is(`s == "gc"`, `if s == "g" { f(s) } else { false }`), "is false"},
 	})
 	if !planted.Due(t) {
 		return
 	}
-	logicPlanted(t, &eval.PlantTextsUncompared, "one text", same, "does not follow here")
-	logicPlanted(t, &eval.PlantTextsUncompared, "two", apart, "does not follow here")
+	planting(t, []*bool{&eval.PlantTextsUncompared, &ir.PlantTextsNamed}, func() { // either decides it
+		for _, src := range []string{same, apart} {
+			if err := logicGen(t, src); err == nil || !strings.Contains(err.Error(), "does not follow here") {
+				t.Errorf("with no rule of two texts: want it does not follow, got %v", err)
+			}
+		}
+	})
 }

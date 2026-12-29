@@ -969,6 +969,21 @@ func (p *Program) Claims() (err error) {
 		}
 		p.each(n, func() { p.claim(n) })
 	}
+	// A DEFINITION OVER SETS THAT NOTHING CALLS is asked at texts, the program's own (family.go): a library's is where it is written
+	var lost []string
+	for n := range p.Sigs {
+		if d := p.Defs[n]; d != nil && len(p.familyAt(n)) > 0 && p.saysSomething(n) && !strings.ContainsAny(n, ".#") {
+			lost = append(lost, n)
+		}
+	}
+	if sort.Strings(lost); len(lost) > 0 {
+		seen := p.comeTo()
+		for _, n := range lost {
+			if !seen[n] && p.Resolved.Logic[n] == "" {
+				p.each(n, func() { p.uncalledAtTexts(n) })
+			}
+		}
+	}
 	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, 0204; the book's finding 45): `half ∈ 0..cap = cap * 2` is
 	// false whether or not anything reads half. Its value is closed, so evaluating it decides it. PlantConstantClaimUnread
 	// decides it only where it is read.

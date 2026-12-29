@@ -100,7 +100,7 @@ func TestAnInstanceItsContractDoesNotProveIsInlined(t *testing.T) {
 	if planted.Due(t) {
 		PlantNoInlineFallback = true
 		defer func() { PlantNoInlineFallback = false }()
-		if _, err := callsOn(t, src); err == nil || !strings.Contains(err.Error(), "div-small is not decided under its parameters' sets") {
+		if _, err := callsOn(t, src); err == nil || !strings.Contains(err.Error(), "nat.div-small: 1 of") {
 			t.Errorf("with the fallback removed: want div-small's own refusal, got %v: the witness cannot fail", err)
 		}
 	}

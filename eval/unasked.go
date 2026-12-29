@@ -21,6 +21,40 @@ func Unasked(tg *emit.Target, r *core.Resolved) []string {
 		return nil
 	}
 	p := New(tg, r)
+	seen := p.comeTo()
+	type at struct {
+		line int32
+		said string
+	}
+	var out []at
+	for q, d := range r.Defs {
+		if name := strings.TrimSuffix(q, core.OwnSuffix); d == nil || d.Kind != core.KFn || seen[q] || d.Line <= 0 || strings.ContainsAny(name, ".#") {
+			continue
+		}
+		if len(p.familyAt(q)) > 0 {
+			if !p.saysSomething(q) || !p.uncalledAtTexts(q) {
+				out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: called at no set, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})
+			}
+			continue
+		}
+		out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: not called, and its header claims nothing, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})
+	}
+	slices.SortFunc(out, func(a, b at) int { return int(a.line - b.line) })
+	var lines []string
+	for _, o := range out {
+		lines = append(lines, o.said)
+	}
+	return lines
+}
+
+// saysSomething is whether a definition's header claims anything of it.
+func (p *Program) saysSomething(q string) bool {
+	return p.claimsOf(p.Sigs[q]) || p.variantResult(p.Sigs[q])
+}
+
+// comeTo are the definitions an entry point or a claimed definition comes to, by their names.
+func (p *Program) comeTo() map[string]bool {
+	r := p.Resolved
 	seen := map[string]bool{}
 	var walk func(t *core.Term)
 	reach := func(q string) {
@@ -49,32 +83,9 @@ func Unasked(tg *emit.Target, r *core.Resolved) []string {
 		reach(q)
 	}
 	for q := range r.Defs {
-		if len(p.familyAt(q)) > 0 {
-			continue // claims nothing but at a set
-		}
-		if p.claimsOf(r.Sigs[q]) || p.variantResult(r.Sigs[q]) {
+		if len(p.familyAt(q)) == 0 && p.saysSomething(q) {
 			reach(q)
 		}
 	}
-	type at struct {
-		line int32
-		said string
-	}
-	var out []at
-	for q, d := range r.Defs {
-		if name := strings.TrimSuffix(q, core.OwnSuffix); d == nil || d.Kind != core.KFn || seen[q] || d.Line <= 0 || strings.ContainsAny(name, ".#") {
-			continue
-		}
-		if len(p.familyAt(q)) > 0 {
-			out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: called at no set, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})
-			continue
-		}
-		out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: not called, and its header claims nothing, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})
-	}
-	slices.SortFunc(out, func(a, b at) int { return int(a.line - b.line) })
-	var lines []string
-	for _, o := range out {
-		lines = append(lines, o.said)
-	}
-	return lines
+	return seen
 }

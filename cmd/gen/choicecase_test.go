@@ -113,8 +113,9 @@ func TestACaseOverAChoiceIsDecidedInItsArms(t *testing.T) {
 		}
 	}
 	eval.PlantArmConstantTested = true
+	ir.PlantProvenTestKept = true // it would take the test out again
 	out, err = genGo(t, later)
-	eval.PlantArmConstantTested = false
+	eval.PlantArmConstantTested, ir.PlantProvenTestKept = false, false
 	if err != nil || !strings.Contains(body(out), "(2 == 1)") {
 		t.Errorf("with the arm's constant tested the tag's test should show: %v\n%s", err, out)
 	}

@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -444,6 +445,26 @@ type SpecUse struct {
 func (s *Spec) Uses() []SpecUse {
 	var out []SpecUse
 	var of func(e *Expr, when []*Prop)
+	// A CONDITION IS READ FROM THE LEFT, as it is computed: in `n >= 2 && f(n - 1)` f is asked where n >= 2, for the whole is false elsewhere whatever f is there. One order for both, never b under a and a under b.
+	var ofP func(p *Prop, when []*Prop)
+	ofP = func(p *Prop, when []*Prop) {
+		of(p.L, when)
+		of(p.R, when)
+		for i, q := range p.Subs {
+			w := when
+			switch {
+			case PlantConditionUnread:
+			case p.K == PAnd:
+				w = append(slices.Clip(when), p.Subs[:i]...)
+			case p.K == POr:
+				w = slices.Clip(when)
+				for _, b := range p.Subs[:i] {
+					w = append(w, Neg(b))
+				}
+			}
+			ofP(q, w)
+		}
+	}
 	of = func(e *Expr, when []*Prop) {
 		if e == nil {
 			return
@@ -455,11 +476,7 @@ func (s *Spec) Uses() []SpecUse {
 			of(a, when)
 		}
 		if e.K == EIte {
-			e.Cond.exprs(func(c *Expr) {
-				if c.K == ESym && c.Spec == s {
-					out = append(out, SpecUse{c.Args, append([]*Prop(nil), when...)})
-				}
-			})
+			ofP(e.Cond, when)
 			of(e.L, append(append([]*Prop(nil), when...), e.Cond))
 			of(e.R, append(append([]*Prop(nil), when...), Neg(e.Cond)))
 			return
@@ -470,6 +487,9 @@ func (s *Spec) Uses() []SpecUse {
 	of(s.Body, nil)
 	return out
 }
+
+// PlantConditionUnread asks a use of itself in a condition wherever the condition is (TestAFunctionOfTheLogicIsATruth).
+var PlantConditionUnread bool
 
 // At is e, and p, with variables replaced.
 func (e *Expr) At(m map[string]*Expr) *Expr { return e.at(m) }

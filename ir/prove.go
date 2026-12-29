@@ -3182,7 +3182,8 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 				return f
 			}
 		}
-		if x.givenTruth(e.X) {
+		// and a function of the logic that is true or false is its characteristic function, whose equation the prover takes (eval/lemma.go)
+		if x.givenTruth(e.X) || e.Spec != nil && !PlantTruthHasNoEquation {
 			if cs := x.term(e, args, env); len(cs) == 1 {
 				return compare("eq", cs[0].l, presburger.Const(1))
 			}
@@ -3206,6 +3207,9 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 func (x *prover) givenTruth(name string) bool {
 	return strings.HasPrefix(name, "#arrow:") && !PlantPredicateByItsText && x.tg != nil && x.tg.Prims.At(name).Result == "bool"
 }
+
+// PlantTruthHasNoEquation reads f(x) as a proposition by its text where f is a function of the logic, so what f says of itself is not known (TestAFunctionOfTheLogicIsATruth).
+var PlantTruthHasNoEquation bool
 
 // PlantPredicateByItsText reads it as a proposition by its text, as a host's is (TestASetWithAConditionIsGivenToACall).
 var PlantPredicateByItsText bool

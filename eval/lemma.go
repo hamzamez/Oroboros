@@ -326,8 +326,10 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 			panic(x)
 		}
 	}()
-	if r := p.denotes(sig.Result); r != "int" {
-		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers, `(Int)`, and what set they lie in is a theorem's to prove; one of another sort is "+
+	// ONE THAT IS TRUE OR FALSE IS ITS CHARACTERISTIC FUNCTION χ, 1 where it holds and 0 where not: f(x̄) ⇔ φ is χ(x̄) = (if φ { 1 } else { 0 }), and what applies it reads χ(x̄) as a truth (symbolAt)
+	truth := p.denotes(sig.Result) == "bool"
+	if r := p.denotes(sig.Result); r != "int" && !truth {
+		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers or truths, `(Int)` or `(Bool)`, and what set they lie in is a theorem's to prove; one of another sort is "+
 			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
@@ -344,7 +346,11 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	e.cur = body
 	c := e.eval(p.rd.exp(def), nil).(clo)
 	q, args, why := e.formula(func() Val {
-		return prop{ir.Cmp("eq", e.termOf(e.eval(c.lam.Body, &env{as, c.env})), ir.Const(0))}
+		v := e.eval(c.lam.Body, &env{as, c.env})
+		if truth {
+			v = prop{e.propOf(v)}
+		}
+		return prop{ir.Cmp("eq", e.termOf(v), ir.Const(0))}
 	})
 	if q == nil && strings.HasPrefix(why, core.ShowName(name)+" calls itself") { // said already, of a use of itself inside it
 		panic(refusal{msg: why})

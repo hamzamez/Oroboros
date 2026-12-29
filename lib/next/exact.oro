@@ -4,6 +4,8 @@
 //   use next/matrix
 //   d = exact.determinant(a)         of a square matrix.of integers
 //   (d, y) = exact.solve(a, b)       a · y = d · b, d being a's determinant: so x = y / d is what a · x = b has, and y is whole
+//   k = exact.kernel(a)              every whole x with a · x = 0, a of any shape: they are the rows of k, each taken so many whole times, and in one way
+//                                    k.rows is 0 where x = 0 is the only one; matrix.at(k, l, j) is the j-th number of the l-th row
 //
 // WHAT IT IS. A square matrix a of integers takes a column of integers to another. d is how many times larger it makes what it is given; it is 0 where a
 // loses something, and then a · x = b has no answer or more than one, and y says nothing. Else the answer is one, its numbers are y[i] / d (Cramer, 1750), and modulo any
@@ -16,10 +18,12 @@
 //
 // HOW LARGE THEY GET. A determinant is at most the product of the lengths of its rows (Hadamard, 1893): of n rows of numbers up to B, B^n · n^(n/2), which is
 // n · (log₂ B + ½ · log₂ n) bits, and a number before its division twice as many and one. Of 20 rows of numbers up to 9 that is 107 bits and 215: past every word, so they are
-// integers of any size, and grow as they need. Over next/ratio the same elimination takes a gcd at each step, and this takes none.
+// integers of any size, and grow as they need. The kernel's do too. Over next/ratio the same elimination takes a gcd at each step, and this takes none.
 //
 // WHAT IS KNOWN. PROVEN: where d is not 0, a · y is d · b, row by row; it is asked of y when y is found, n · n products beside the n · n · n of finding it, since Sylvester's identity is
 // not proven here. TRIED: that d is the determinant, 0 where it is 0 and no other time, and that every division leaves nothing (cmd/build/nextexact_test.go).
+// Of the kernel, PROVEN: a takes every row of it to 0, asked of the rows when they are found. TRIED: that they are rows enough, and of their shape (cmd/build/nextkernel_test.go).
+use int
 use next/matrix
 
 // row i of t, whose rows are n long, times the column y: the first k of its products, added
@@ -115,4 +119,161 @@ fn holds(t ∈ Array(Int), b ∈ Array(Int), d ∈ Int, y ∈ Array(Int), n ∈ 
 }
 fn row(t ∈ Array(Int), y ∈ Array(Int), n ∈ Nat, i ∈ Nat) (s ∈ Int) where len(t) == n * n && len(y) == n && i < n ensure s == along(t, n, i, y, n) {
     loop j = 0, s = 0 invariant 0 <= j && j <= n && s == along(t, n, i, y, j) { j >= n -> s; else -> { assert matrix.inside(i, j, n, n); again(j + 1, s + t[i * n + j] * y[j]) } }
+}
+
+// ---- what is taken to nothing -------------------------------------------------
+//
+// WHAT IT IS. The x of ℤⁿ with a · x = 0 are closed under + and under whole multiples, a lattice, and it has a basis of n - rank(a) of them. Elimination over the fractions, each
+// row then made whole, gives as many, and they may not reach every x: of 2x + y + z = 0 it gives (-1, 2, 0) and (-1, 0, 2), and (-1, 1, 1) is half their sum. A step must be one that can be taken
+// back in whole numbers, and that is Hermite's elimination, by the greatest common divisor (1851; Cohen, A Course in Computational Algebraic Number Theory, 1993, §2.4).
+//
+// HOW. Take the rows (a · x, x), one for each x = (0 … 1 … 0). Their whole combinations are the (a · x, x) of every x, and those that begin with zeros are the kernel's: so once each row begins
+// further right than the one above it, the rows that begin past a · x are a basis of the kernel. x stands in them from its last number to its first.
+//
+// WHICH ONE. Of the bases of one kernel it is the one of Hermite's shape, so two matrices with one kernel are given one answer: each row's last number that is not 0 stands further right than
+// the row's above, it is positive and the least any x that ends there has, and below it stand numbers from 0 to one less than it.
+//
+// THE ROWS ARE PUT IN ONE BY ONE, and each time all are brought to that shape (Kannan and Bachem, 1979). Cleared column by column with nothing kept small, a random matrix of 30 by 40 of numbers up to
+// 9 had numbers of 370,824 bits on the way; this way 133, and 128 in the answer.
+
+// int.bezout, of numbers of either sign
+fn bezout(p ∈ Int, x ∈ Int) (g ∈ 1.., s ∈ Int, t ∈ Int) where x != 0 ensure p * s + x * t == g {
+    a = int.abs(p)
+    b = int.abs(x)
+    assert int.both(a, b)
+    (g, s, t) = int.bezout(a, b)
+    (g, turned(p, s), turned(x, t))
+}
+fn turned(p ∈ Int, s ∈ Int) (r ∈ Int) ensure p * r == int.abs(p) * s { if p < 0 { -s } else { s } }
+// The rows of m are w numbers long and there are w of them: row c begins at column c, with a number above 0, or is all 0. v is put among them: after it the whole combinations of the
+// rows are those of the rows before and v.
+fn joined(m ∈ Array(Int) inout, v ∈ Array(Int) inout, w ∈ Nat) () where len(m) == w * w && len(v) == w ensure len(m') == w * w && len(v') == w {
+    last = loop c = 0 invariant 0 <= c {
+        c >= w -> -1
+        v[c] == 0 -> again(c + 1)
+        else -> {
+            assert matrix.inside(c, c, w, w)
+            p = m[c * w + c]
+            x = v[c]
+            case {
+                p == 0 -> {
+                    loop j = c invariant c <= j { j >= w -> (); else -> { assert matrix.inside(c, j, w, w); m[c * w + j] := if x < 0 { -v[j] } else { v[j] }; again(j + 1) } }
+                    c
+                }
+                x / p * p == x -> {
+                    q = x / p
+                    loop j = c invariant c <= j { j >= w -> (); else -> { assert matrix.inside(c, j, w, w); v[j] := v[j] - q * m[c * w + j]; again(j + 1) } }
+                    again(c + 1)
+                }
+                else -> {
+                    // two rows begin here: g, the greatest that divides p and x, is the first number of one, and the other's is 0
+                    (g, s, t) = bezout(p, x)
+                    (d, e) = (x / g, p / g)
+                    loop j = c invariant c <= j {
+                        j >= w -> ()
+                        else -> {
+                            assert matrix.inside(c, j, w, w)
+                            (a, b) = (m[c * w + j], v[j])
+                            m[c * w + j] := s * a + t * b
+                            v[j] := d * a - e * b
+                            again(j + 1)
+                        }
+                    }
+                    again(c + 1)
+                }
+            }
+        }
+    }
+    // and the rows down to it are kept as small as those below them make them
+    loop i = last invariant i < w {
+        i < 0 -> ()
+        else -> {
+            assert matrix.inside(i, i, w, w)
+            if m[i * w + i] == 0 { () } else {
+                loop c = i + 1 invariant i < c {
+                    c >= w -> ()
+                    else -> {
+                        assert matrix.inside(c, c, w, w)
+                        assert matrix.inside(i, c, w, w)
+                        p = m[c * w + c]
+                        x = m[i * w + c]
+                        if p > 0 && (x < 0 || x >= p) {
+                            // x / p, rounded down
+                            q = if x < 0 { -((p - 1 - x) / p) } else { x / p }
+                            loop j = c invariant c <= j {
+                                j >= w -> ()
+                                else -> {
+                                    assert matrix.inside(c, j, w, w)
+                                    assert matrix.inside(i, j, w, w)
+                                    m[i * w + j] := m[i * w + j] - q * m[c * w + j]
+                                    again(j + 1)
+                                }
+                            }
+                        } else { () }
+                        again(c + 1)
+                    }
+                }
+            }
+            again(i - 1)
+        }
+    }
+}
+
+pub fn kernel(a) { (r, t) = taken(a.t, a.rows, a.cols); record { rows : r, cols : a.cols, t : t } }
+
+// row i of t times row l of k, both n long: the first c of its products, added
+pub fn meet(t ∈ Array(Int), k ∈ Array(Int), n ∈ Nat, i ∈ Nat, l ∈ Nat, c ∈ Nat) (Int) { if c == 0 { 0 } else { meet(t, k, n, i, l, c - 1) + t[i * n + c - 1] * k[l * n + c - 1] } }
+
+fn taken(t ∈ Array(Int), rows ∈ Nat, n ∈ Nat) (r ∈ Nat, k ∈ Array(Int)) where len(t) == rows * n
+    ensure len(k) == r * n && ∀ l ∈ 0..r - 1 : ∀ i ∈ 0..rows - 1 : meet(t, k, n, i, l, n) == 0
+{
+    w = rows + n
+    var m := array { 0 : _ ∈ 0..w * w - 1 }
+    var v := array { 0 : _ ∈ 0..w - 1 }
+    loop j = 0 invariant 0 <= j {
+        j >= n -> ()
+        else -> {
+            loop i = 0 invariant 0 <= i { i >= w -> (); else -> { v[i] := if i < rows { assert matrix.inside(i, j, rows, n); t[i * n + j] } else if i == w - 1 - j { 1 } else { 0 }; again(i + 1) } }
+            joined(m, v, w)
+            again(j + 1)
+        }
+    }
+    r = loop c = rows, r = 0 invariant rows <= c && 0 <= r { c >= w -> r; else -> { assert matrix.inside(c, c, w, w); again(c + 1, if m[c * w + c] == 0 { r } else { r + 1 }) } }
+    var k := array { 0 : _ ∈ 0..r * n - 1 }
+    loop j = 0, l = 0 invariant 0 <= j && 0 <= l && l <= r {
+        j >= n || l >= r -> ()
+        else -> {
+            c = w - 1 - j
+            assert matrix.inside(c, c, w, w)
+            if m[c * w + c] == 0 { again(j + 1, l) } else {
+                loop i = 0 invariant 0 <= i { i >= n -> (); else -> { assert matrix.inside(l, i, r, n); assert matrix.inside(c, w - 1 - i, w, w); k[l * n + i] := m[c * w + w - 1 - i]; again(i + 1) } }
+                again(j + 1, l + 1)
+            }
+        }
+    }
+    if nothing(t, k, rows, n, r) { (r, k) } else { abandon("exact.kernel: a row that is not taken to nothing") }
+}
+// whether t takes each of the r rows of k to 0
+fn nothing(t ∈ Array(Int), k ∈ Array(Int), rows ∈ Nat, n ∈ Nat, r ∈ Nat) (ok ∈ Bool) where len(t) == rows * n && len(k) == r * n
+    ensure ok ⇒ ∀ l ∈ 0..r - 1 : ∀ i ∈ 0..rows - 1 : meet(t, k, n, i, l, n) == 0
+{
+    loop l = 0 invariant 0 <= l && (∀ h ∈ 0..l - 1 : ∀ i ∈ 0..rows - 1 : meet(t, k, n, i, h, n) == 0) {
+        l >= r -> true
+        met(t, k, rows, n, r, l) -> again(l + 1)
+        else -> false
+    }
+}
+fn met(t ∈ Array(Int), k ∈ Array(Int), rows ∈ Nat, n ∈ Nat, r ∈ Nat, l ∈ Nat) (ok ∈ Bool) where len(t) == rows * n && len(k) == r * n && l < r
+    ensure ok ⇒ ∀ i ∈ 0..rows - 1 : meet(t, k, n, i, l, n) == 0
+{
+    loop i = 0 invariant 0 <= i && (∀ h ∈ 0..i - 1 : meet(t, k, n, h, l, n) == 0) {
+        i >= rows -> true
+        else -> {
+            s = loop c = 0, s = 0 invariant 0 <= c && c <= n && s == meet(t, k, n, i, l, c) {
+                c >= n -> s
+                else -> { assert matrix.inside(i, c, rows, n); assert matrix.inside(l, c, r, n); again(c + 1, s + t[i * n + c] * k[l * n + c]) }
+            }
+            if s == 0 { again(i + 1) } else { false }
+        }
+    }
 }

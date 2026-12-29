@@ -1,0 +1,114 @@
+// unitless: WHAT HAS NO UNIT AMONG THE THINGS THAT WERE MEASURED, so that a law can be about it.
+//
+//   period s, length m, mass kg, gravity m s^-2:
+//       period^2 gravity / length
+//
+// A law of nature does not know what a metre is. So a law about these four is one about period² · gravity / length alone: it is some number, the same for every pendulum, and the mass has no
+// part in it. That is learned from the units, before any experiment, and one swing gives the number. (Vaschy 1892; Buckingham, On physically similar systems, 1914.)
+//
+// Say x[j] is how often the j-th thing is multiplied in. The product has no unit where, for each unit, what they bring of it adds up to 0: so a · x = 0, a row for each unit and a column for
+// each thing, and x is whole. What is printed is a basis of all such x: every product with no unit is a product of the printed ones, each so many whole times, and in one way.
+//
+// WHOLE MATTERS. Five things about a ball in a stream give two products, and by fractions one finds viscosity^2 / force density and density speed^2 width^2 / force. Reynolds' number,
+// density · speed · width / viscosity, is no whole product of those two, only its square is. It is one of the two printed here: the second over the first.
+//
+// What stands late in the list stands above the line, once if it can.
+//
+// A PROGRAM THAT NEEDED the kernel of a matrix over the integers (next/exact).
+use grammar
+use int
+use io
+use next/exact
+use next/matrix
+use next/names
+use next/texts
+
+THINGS = grammar.peg {
+    skip <- [ \t]*
+    rule all <- thing ("," thing)*
+    rule thing <- name one*
+    token name "a name" <- [a-zA-Z_]+
+    rule one <- unit ("^" power)?
+    token unit "a unit" <- [a-zA-Z]+
+    token power "a whole number" <- "-"? [0-9] [0-9]? ![0-9.]
+}
+// what closes, 2 r + 1 for rule r, from 2 as they are written
+A_THING = 7
+A_NAME = 9
+ONE = 11
+A_UNIT = 13
+A_POWER = 15
+
+MOST = 64       // things, and units, in one list
+
+// row l of k as a product of the things, whose names are name(j): `period^2 gravity / length`
+fn product(k, l ∈ Nat, name) (String) where l < k.rows {
+    side = fn(s) {
+        loop j = 0, w = "" invariant 0 <= j {
+            j >= k.cols -> w
+            else -> {
+                x = s * matrix.at(k, l, j)
+                again(j + 1, if x <= 0 { w } else { w ++ (if w == "" { "" } else { " " }) ++ name(j) ++ (if x == 1 { "" } else { "^" ++ decimal(x) }) })
+            }
+        }
+    }
+    under = side(-1)
+    if under == "" { side(1) } else { side(1) ++ " / " ++ under }
+}
+
+fn products(s ∈ String) () {
+    b = utf8_encode(s)
+    if len(b) >= 2^16 { io.print_line("    a list of more than 65535 letters") } else {
+        (ok, ne, ev) = grammar.parse(THINGS, b)
+        if ok != 1 { io.print_line("    " ++ grammar.wrong(THINGS, b)) } else {
+            things = names.new()
+            units = names.new()
+            // what the parts of the text are, in order: how many there are of each kind comes first, and then what each thing has of each unit
+            loop i = 0, a = 0 invariant 0 <= i && 0 <= a && a <= len(b) && things.ok() && units.ok() {
+                i >= ne -> ()
+                else -> {
+                    e = ev[2 * i + 1]
+                    if ev[2 * i] == A_NAME && a <= e { ignore(things.number(texts.part(b, a, e))) } else if ev[2 * i] == A_UNIT && a <= e { ignore(units.number(texts.part(b, a, e))) } else { () }
+                    again(i + 1, e)
+                }
+            }
+            (rows, cols) = (units.size(), things.size())
+            if rows > MOST || cols > MOST { io.print_line("    more than 64 things or units") } else {
+                var t := array { 0 : _ ∈ 0..rows * cols - 1 }
+                // j: the thing being read; u, p: the unit and its power
+                seen = loop i = 0, a = 0, j = -1, u = 0, p = 1 invariant 0 <= i && 0 <= a && a <= len(b) && -1 <= j && 0 <= u && things.ok() && units.ok() {
+                    i >= ne -> j + 1
+                    else -> {
+                        x = ev[2 * i]
+                        e = ev[2 * i + 1]
+                        if x == A_NAME { again(i + 1, e, j + 1, u, p) } else if x == A_UNIT && a <= e {
+                            again(i + 1, e, j, case units.known(texts.part(b, a, e)) { 'some(u) -> u; 'none -> 0 }, 1)
+                        } else if x == A_POWER && a <= e {
+                            again(i + 1, e, j, u, case int.read_in(b, a, e, -99..99) { 'some(p) -> p; 'none -> 1 })
+                        } else if x == ONE && 0 <= j && j < cols && u < rows {
+                            assert matrix.inside(u, j, rows, cols)
+                            t[u * cols + j] := t[u * cols + j] + p
+                            again(i + 1, e, j, u, p)
+                        } else { again(i + 1, e, j, u, p) }
+                    }
+                }
+                if seen != cols { io.print_line("    a name stands there twice") } else {
+                    k = exact.kernel(record { rows : rows, cols : cols, t : t })
+                    if k.rows == 0 { io.print_line("    nothing but 1") } else { () }
+                    loop l = 0 invariant 0 <= l { l >= k.rows -> (); else -> { io.print_line("    " ++ product(k, l, fn(j) { things.name(j) })); again(l + 1) } }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    t = array { "period s, length m, mass kg, gravity m s^-2",
+        "force kg m s^-2, density kg m^-3, viscosity kg m^-1 s^-1, speed m s^-1, width m",
+        "energy kg m^2 s^-2, density kg m^-3, time s, radius m",
+        "charge A s, permittivity A^2 s^4 kg^-1 m^-3, light m s^-1, action kg m^2 s^-1",
+        "speed m s^-1, time s",
+        "angle, length m, height m",
+        "speed m s^, time s" }
+    loop i = 0 invariant 0 <= i { i >= len(t) -> (); else -> { io.print_line(t[i] ++ ":"); products(t[i]); again(i + 1) } }
+}

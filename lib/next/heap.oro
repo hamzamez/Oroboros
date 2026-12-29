@@ -19,8 +19,7 @@
 //
 // THE SAME HEAP AS ONE VALUE, where a function is to be given it, or a program to prove what comes out of it. It is a record, and lent as one, with m and the order beside it each time:
 //
-//   var h := array { 0 : _ ∈ 0..99 }
-//   var q := record { items : h, size : 0 }        none yet, and room for 100. (h has its name first: a table written in the record is refused, onerecord-2026-12-29 §4)
+//   var q := record { items : array { 0 : _ ∈ 0..99 }, size : 0 }        none yet, and room for 100
 //   heap.push(q, x, m, c)      where q.size < len(q.items) && x < m
 //   x = heap.pop(q, m, c)      where q.size > 0
 //   heap.arrange(q, m, c)      of any q.size numbers below m that stand first in its table, a heap

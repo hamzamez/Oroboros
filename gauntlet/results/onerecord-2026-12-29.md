@@ -26,6 +26,7 @@ none is refused where it is lent (ring, heap, fenwick); and faults in the librar
 Run by name, all passing: the new four; in `cmd/build` `TestTheContainerProgramsAnswerAlike`, `TestTheSchedulerPlansAFile`, `TestTheContainersAreWhatTheyAreSaidToBe`, `TestABrokenContainerIsRefused`, `TestAContainerAsksWhatItNeeds`,
 `TestWhatComesOutOfAHeapIsInOrder`, `TestAQueueIsOfAnySet`, `TestAKeyThatChangesIsFollowed`, `TestAKeyedHeapThatBrokeItsWordIsRefused`, `TestAKeyedHeapAsksWhatItNeeds`, `TestTheTreeTakesOr`, `TestOneRecordIsTakenByFiveModules`,
 `TestTheBestRoadIsTheBest`, `TestALibraryAsksForWhatItAnswersOf`, `TestTheCodeOfAFileIsTheShortest`; `cmd/gen` `TestWhatIsGivenUpHoldsNoMore`; `core` `TestTheLibrarySaysAThingOnce`.
+After branch `laws` was merged they were run again by the same names, all passing, with `cmd/check` `TestEveryCommentReadIsADirective` and `TestEveryPlantedFaultIsSwitchedOn`, and `planted`. The figures of §3 are of the tree before it.
 Seven texts in the old tests say another thing: the refusals name `q`'s parts, and one fault is refused by `walked` where it was by `upto`.
 
 `desk`, `rankings`, `hills` and `freight` print the same with the old library and the new on Go, the browser and Windows, and compile for `java`; `huffman` too, which has no `main` and is run by its test.
@@ -65,19 +66,20 @@ whole under the new, were no quicker (147 and 151 in the same hour), and neither
 
 ## 4. What the compiler does not do yet
 
-**1. A theorem used in a function that is lent a record's part is refused.** Every `assert law(…)` in the body, or in one it lends the part to, meets it.
+Asked again after branch `laws` was merged: item 1 is mended there, and 2, 3, 4 and 6 stand as they were.
+
+**1. Mended. A theorem used in a function that is lent a record's part is refused.** Every `assert law(…)` in the body, or in one it lends the part to, meets it.
 
     ## theorem-in-what-a-record-is-lent-to go
-    refused: "is a theorem with its proof, and no value"
+    refused, before: "is a theorem with its proof, and no value"
     use io
     use os
     fn known(t ∈ Array(Int), n ∈ Nat) () where n <= len(t) ensure 0 <= n { }
     fn f(q ∈ record { items ∈ Array(Int), size ∈ Nat } inout) () where q.size < len(q.items) ensure q'.size == q.size + 1 { assert known(q.items, q.size); q.items[q.size] := 7; q.size := q.size + 1 }
     export fn main() () { var q := record { items : array { 0 : _ ∈ 0..15 }, size : len(os.Args()) mod 9 }; f(q); io.print_int(q.size) }
 
-The cause is `partsWritten` in `eval/ownfirst.go`. It reads which parts of a new `var` a function writes, and asks `e.global(g.Name)` of every definition called, a theorem too, which refuses. With `|| e.prog.logicKind(g.Name) != ""` beside
-`e.p.Defs[g.Name] == nil` the program answers 2 (built as an overlay, in no file of the tree; no test was run with it).
-Until then the table has its own name first, `var h := array { … }; var q := record { items : h, size : 0 }`, and nothing is copied. `heap.new`, `heap.of`, `fenwick.new` and `keyed.new` are written so, and so must a program's own be. **It should be mended before anybody is taught the value form of these three.**
+The cause was `partsWritten` in `eval/ownfirst.go`. It reads which parts of a new `var` a function writes, and asked `e.global(g.Name)` of every definition called, a theorem too, which refuses. With branch `laws` the program answers 2.
+`heap.new`, `heap.of`, `fenwick.new` and `keyed.new` were written round it, with the table's own name first, `var h := array { … }; var q := record { items : h, size : 0 }`. Nothing is copied by it, and it is left.
 
 **2. A set given a record of functions does not find it where its parameter stands behind.** With `m ∈ Way` written before `q` it is accepted. `Heap(m, c)`, given a number and one function, is found either way.
 

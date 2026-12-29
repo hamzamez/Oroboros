@@ -52,7 +52,6 @@ func TestANonEmptyStringIsDecidedByItsHomomorphism(t *testing.T) {
 		what  string
 	}{
 		{&ir.PlantConcatUnread, "one side of a ++"},
-		{&ir.PlantTableEntriesUnread, "a literal table"},
 		{&ir.PlantDiagonalCallOpaque, "a guard"},
 	} {
 		*c.plant = true
@@ -61,6 +60,16 @@ func TestANonEmptyStringIsDecidedByItsHomomorphism(t *testing.T) {
 		}
 		*c.plant = false
 	}
+	// an entry's being "" is an equation, and a read of a literal table is one of its entries by its own law (textno.go); that it has no NUL is no equation, and rests on the rule
+	const entry = `fn k(s ∈ String) (Int) where nulfree(s) { 1 }` + "\n" + `export fn h(i ∈ 0..1) (Int) { t = array { "a", "bc" }; x = t[i]; k(x) }`
+	if err := legalGo(t, entry); err != nil {
+		t.Errorf("an entry of a literal table has no NUL: %v", err)
+	}
+	ir.PlantTableEntriesUnread = true
+	if legalGo(t, entry) == nil {
+		t.Error("PlantTableEntriesUnread: an entry is still known to have no NUL: the case cannot fail")
+	}
+	ir.PlantTableEntriesUnread = false
 }
 
 // A PARAMETER'S SORT IS ITS DECLARED SET'S (the book's finding 186). `==` is Δ_S of one sort S

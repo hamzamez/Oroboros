@@ -641,6 +641,14 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 
 **From the sort of any set** ([sortany](../../gauntlet/results/sortany-2026-12-29.md), 2026-12-29): the second buffer of `sort.by` begins as a copy of the table, 6% of sorting integers on Windows. Nothing reads what it began with, and the compiler does not see that across the exchange of the two buffers (`ir/fill.go`'s theorem is of one). A table of a host's own texts, `strings.Fields(s)`, is given to a function of any set with the set written, `n(go.bytestring, strings.Fields(s))`: a set of the host's that is no kind is not found by itself.
 
+**From four containers that are each one record** ([onerecord](../../gauntlet/results/onerecord-2026-12-29.md) §4, 2026-12-29; the first two are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
+- a set given a record of functions is not read where that parameter stands behind, `fn f(q ∈ One(m), m ∈ Way)`: so `fenwick`'s functions say `ok(q, size, m)` in a `where`;
+- a copy of a table that is a part of a record is not known to be the part, so `heap.push` asserts it;
+- a refusal says `q < len(q.items)` for `q.size < len(q.items)`;
+- `ensure t' == t` of a table nothing touches is refused, and its elements said one by one is proven;
+- the laws of a way over 0..99 are asked case by case at every use, a million for the grouping of three: 18 s for a small program, and 0.6 with 2^32;
+- the heap's proofs from an empty store cost 17 to 31% more on Windows than when its parts were lent apart. The cause was not found.
+
 **From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
 - **a target cannot say how near an operation is**: GLSL's `a / b` is within 2.5 units of the last place and not `a ÷ b` rounded, so that target has no division;
 - **an integer beside a number of `F32`** is not converted, only beside one of `F64` (`conversion` of `ir/doubles.go`); one that an `if` chose beside neither; and an integer given where a `float` is asked ends at the verifier, with no line of the program;

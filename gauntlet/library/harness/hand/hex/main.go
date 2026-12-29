@@ -30,19 +30,18 @@ var digits = func() (t [256]byte) {
 	return
 }()
 
-// decode asks of every letter whether it is one and then reads them, as the library does; encoding/hex does both at once.
+// decode reads the letters once, two at a time, as the library and encoding/hex do.
 func decode(y []byte) ([]byte, bool) {
 	if len(y)%2 != 0 {
 		return nil, false
 	}
-	for _, c := range y {
-		if digits[c] > 15 {
-			return nil, false
-		}
-	}
 	x := make([]byte, len(y)/2)
 	for i := range x {
-		x[i] = digits[y[2*i]]<<4 | digits[y[2*i+1]]
+		d, e := digits[y[2*i]], digits[y[2*i+1]]
+		if d > 15 || e > 15 {
+			return nil, false
+		}
+		x[i] = d<<4 | e
 	}
 	return x, true
 }

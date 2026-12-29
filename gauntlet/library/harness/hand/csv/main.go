@@ -18,10 +18,10 @@ type table struct {
 
 func decode(b []byte, sep byte) (t table, ok bool) {
 	n := len(b)
-	lines := bytes.Count(b, []byte{'\n'})
 	out := make([]byte, n)
-	ends := make([]int, 0, bytes.Count(b, []byte{sep})+lines+1)
-	rows := make([]int, 0, lines+1)
+	// nobody counts the fields first: the tables of places grow
+	ends := make([]int, 0, n/16+16)
+	rows := make([]int, 0, n/64+16)
 	p, more := 0, false
 	for i := 0; i < n || more; {
 		quoted := i < n && b[i] == '"'

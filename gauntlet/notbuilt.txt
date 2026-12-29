@@ -29,11 +29,11 @@ refused: "built for a set of integers"
 set C = 'red ∪ 'blue
 export fn f(n ∈ 0..1) (Bool) { c = if n == 0 { C.'red } else { C.'blue }; c ∈ C }
 
-## spec-of-truth-values go
-A function of the logic of another sort than ℤ (ADR 0062, 0230).
+## spec-of-texts go
+A function of the logic of another sort than ℤ and the truths (ADR 0062, 0230).
 refused: "one of another sort is not built"
-fn up(n ∈ Nat) (Bool) { if n == 0 { true } else { up(n - 1) } }
-export fn f() (Int) { assert up(3); 1 }
+fn up(n ∈ Nat) (String) { if n == 0 { "" } else { up(n - 1) } }
+export fn f() (Int) { assert up(3) == ""; 1 }
 
 ## mutual-specs go
 Two specs defined by each other (ADR 0062, 0230).

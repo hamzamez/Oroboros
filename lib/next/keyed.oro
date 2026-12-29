@@ -45,13 +45,13 @@ pub set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k)
 // after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one number of it, and not what it is made of (`opened`, `closed`).
 pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ fn(k ∈ Nat) (Nat) pure) (Int) {
     if n == 0 { if len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) { 1 } else { 0 } }
-    else if sound(a, h, place, key, size, n - 1, up) == 1 && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
+    else if sound(a, h, place, key, size, n - 1, up) && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
         0 <= place[n - 1] && place[n - 1] < len(h) && h[place[n - 1]] == n - 1 && (n > 1 && n <= size ⇒ a[up(n - 1)] <= a[n - 1]) { 1 } else { 0 }
 }
 
 // Its things as they stand, those in it first, and the key of each where it stands; where each thing is, and its key; and how many are in it.
 pub set Keyed(up) = set { q ∈ record { items ∈ Array(Nat), ranks ∈ Array(Int), place ∈ Array(Nat), key ∈ Array(Int), size ∈ Nat } :
-    sound(q.ranks, q.items, q.place, q.key, q.size, len(q.items), up) == 1 && len(q.ranks) == len(q.items) && len(q.place) == len(q.items) && len(q.key) == len(q.items) && q.size <= len(q.items) }
+    sound(q.ranks, q.items, q.place, q.key, q.size, len(q.items), up) && len(q.ranks) == len(q.items) && len(q.place) == len(q.items) && len(q.key) == len(q.items) && q.size <= len(q.items) }
 
 // Whether v is in it.
 pub fn holds(q, v) { q.place[v] < q.size }
@@ -94,7 +94,7 @@ pub fn new(m ∈ Nat, far ∈ Int) {
         key : fn(x) { q.key[x] },
         holds : fn(x) { holds(q, x) },
         size : fn() { q.size },
-        ok : fn() { sound(q.ranks, q.items, q.place, q.key, q.size, m, parent) == 1 && len(q.items) == m && len(q.ranks) == m && len(q.place) == m && len(q.key) == m && 0 <= q.size && q.size <= m }
+        ok : fn() { sound(q.ranks, q.items, q.place, q.key, q.size, m, parent) && len(q.items) == m && len(q.ranks) == m && len(q.place) == m && len(q.key) == m && 0 <= q.size && q.size <= m }
     }
 }
 
@@ -105,16 +105,16 @@ fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
 
 // `set_key` and `pop`, of a table each
 fn set_in(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
-    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h)
-    ensure sound(a', h', place', key', size', len(h), up) == 1 && size' == size + (if place[x] < size { 0 } else { 1 }) && key'[x] == k &&
+    where sound(a, h, place, key, size, len(h), up) && x < len(h)
+    ensure sound(a', h', place', key', size', len(h), up) && size' == size + (if place[x] < size { 0 } else { 1 }) && key'[x] == k &&
         (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) && (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x)
 {
     if place[x] < size { change(a, h, place, key, size, x, k, up) } else { put(a, h, place, key, size, x, k, up) }
 }
 
 fn pop_in(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int), size ∈ Nat inout, up ∈ Tree) (x ∈ Nat)
-    where sound(a, h, place, key, size, len(h), up) == 1 && 0 < size
-    ensure sound(a', h', place', key, size', len(h), up) == 1 && size' == size - 1 && x < len(h) && place[x] < size && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇒ key[x] <= key[v]) &&
+    where sound(a, h, place, key, size, len(h), up) && 0 < size
+    ensure sound(a', h', place', key, size', len(h), up) && size' == size - 1 && x < len(h) && place[x] < size && (∀ v ∈ 0..len(h) - 1 : place[v] < size ⇒ key[x] <= key[v]) &&
         (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size && v != x)
 {
     assert opened(a, h, place, key, size, len(h), up)
@@ -220,7 +220,7 @@ fn child(a ∈ Array(Int), i ∈ Nat, size ∈ Nat, up ∈ Tree) (j ∈ Nat)
 
 // `sound`, read and written
 fn opened(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
-    where n <= len(h) && sound(a, h, place, key, size, n, up) == 1
+    where n <= len(h) && sound(a, h, place, key, size, n, up)
     ensure len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) &&
         (∀ i ∈ 0..n - 1 : 0 <= h[i] && h[i] < len(h) && place[h[i]] == i && a[i] == key[h[i]]) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < len(h) && h[place[v]] == v) &&
         (∀ k ∈ 1..n - 1 : k < size ⇒ a[up(k)] <= a[k])
@@ -229,7 +229,7 @@ fn opened(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Arra
 }
 pub fn closed(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
     where n <= len(h) && 0 <= size && size <= len(h) && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : a[up(k)] <= a[k])
-    ensure sound(a, h, place, key, size, n, up) == 1
+    ensure sound(a, h, place, key, size, n, up)
 {
     if n > 0 { assert closed(a, h, place, key, size, n - 1, up) }
 }
@@ -244,8 +244,8 @@ fn first(a ∈ Array(Int), size ∈ Nat, j ∈ Nat, up ∈ Tree) ()
 
 // x, which is not there, put behind the last and brought up to its place, and x, which is, moved from where it stands
 fn put(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
-    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h) && place[x] >= size
-    ensure sound(a', h', place', key', size', len(h), up) == 1 && size' == size + 1 && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
+    where sound(a, h, place, key, size, len(h), up) && x < len(h) && place[x] >= size
+    ensure sound(a', h', place', key', size', len(h), up) && size' == size + 1 && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
         (∀ v ∈ 0..len(h) - 1 : place'[v] < size' ⇔ place[v] < size || v == x)
 {
     assert opened(a, h, place, key, size, len(h), up)
@@ -259,8 +259,8 @@ fn put(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inou
 }
 
 fn change(a ∈ Array(Int) inout, h ∈ Array(Nat) inout, place ∈ Array(Nat) inout, key ∈ Array(Int) inout, size ∈ Nat, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
-    where sound(a, h, place, key, size, len(h), up) == 1 && x < len(h) && place[x] < size
-    ensure sound(a', h', place', key', size, len(h), up) == 1 && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
+    where sound(a, h, place, key, size, len(h), up) && x < len(h) && place[x] < size
+    ensure sound(a', h', place', key', size, len(h), up) && key'[x] == k && (∀ v ∈ 0..len(h) - 1 : v != x ⇒ key'[v] == key[v]) &&
         (∀ v ∈ 0..len(h) - 1 : place'[v] < size ⇔ place[v] < size)
 {
     assert opened(a, h, place, key, size, len(h), up)

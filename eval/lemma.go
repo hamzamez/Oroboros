@@ -417,16 +417,11 @@ func (p *Program) specFunction(name string) {
 			for k, v := range m {
 				at[k] = e.termOf(v)
 			}
-			x := u.Args[i].At(at)
-			ps := []*ir.Prop{ir.Cmp("lt", x, at[s.Params[i]])}
+			ps := []*ir.Prop{ir.Cmp("lt", u.Args[i], &ir.Expr{K: ir.EVar, X: s.Params[i]})}
 			if lo != nil {
-				ps = append(ps, ir.Cmp("ge", x, ir.ConstBig(lo)))
+				ps = append(ps, ir.Cmp("ge", u.Args[i], ir.ConstBig(lo)))
 			}
-			var when []*ir.Prop
-			for _, c := range u.When {
-				when = append(when, c.At(at))
-			}
-			return prop{ir.Implies(ir.All(when...), ir.All(ps...))}
+			return prop{u.Asked(ir.All(ps...)).At(at)}
 		})
 		if q == nil {
 			panic(refusal{msg: fmt.Sprintf("%s's use of itself is not decided: %s", core.ShowName(name), why)})

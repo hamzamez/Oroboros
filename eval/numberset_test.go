@@ -27,7 +27,9 @@ func TestASetOfNumbersIsInAnother(t *testing.T) {
 		if r.Intn(4) == 0 {
 			hi = lo
 		}
-		in := func(x *big.Rat) bool { return x.Cmp(big.NewRat(int64(lo), 1)) >= 0 && x.Cmp(big.NewRat(int64(hi), 1)) <= 0 }
+		in := func(x *big.Rat) bool {
+			return x.Cmp(big.NewRat(int64(lo), 1)) >= 0 && x.Cmp(big.NewRat(int64(hi), 1)) <= 0
+		}
 		of := map[string]bool{}
 		switch r.Intn(3) {
 		case 0:

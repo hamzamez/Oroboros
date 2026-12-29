@@ -5582,6 +5582,7 @@ const (
 	CParam CArgKind = iota // a parameter, by its C type
 	CElem                  // elem(b, lo), &b[lo]
 	CNull                  // null, C's NULL
+	CMore                  // the prototype's `...`: what stands before it is the prototype's, and what follows is the call's own
 	CRef                   // &x, x a struct: &x of a fresh copy of its encoding
 	CLen                   // len(s), s a byte table: its length as the C integer of J bits, Signed its type's sign
 	CDiff                  // hi − lo, a segment's length, I hi, J lo, as the C integer of K bits, Signed as CLen's
@@ -5597,6 +5598,31 @@ var PlantCArgDropped bool
 
 // PlantNoArgumentsIsAll passes every parameter where a call is written with none, `call CoUninitialize()` of a token (TestATokenIsNoArgument).
 var PlantNoArgumentsIsAll bool
+
+// PlantUnpromotedTaken takes an argument after `...` of a type C never passes there (TestACFunctionOfAnyNumberOfArguments).
+var PlantUnpromotedTaken bool
+
+// promoted asks of what follows a prototype's `...` that it is of a type C passes there. The prototype says none of it, so C promotes a float to a double and what is narrower than an int to an int (C17 6.5.2.2 §6), and the function
+// called reads it so.
+func (tg *Target) promoted(q Prim, args []CArg) error {
+	at := slices.IndexFunc(args, func(c CArg) bool { return c.Kind == CMore })
+	if at < 0 || PlantUnpromotedTaken {
+		return nil
+	}
+	for _, c := range args[at+1:] {
+		if c.Kind != CParam {
+			continue
+		}
+		ty := q.Args[c.I]
+		if ll, _, _, _ := tg.CType(ty); ll == "float" || ll == "i8" || ll == "i16" {
+			return fmt.Errorf("its parameter %s is %s, after the prototype's `...`, where C passes %s: declare it as one", core.ShowName(nameAt(q.Names, c.I)), core.ShowSet(ty), map[bool]string{true: "a double", false: "an int"}[ll == "float"])
+		}
+		if containsInt(q.InStructs, c.I) {
+			return fmt.Errorf("its parameter %s is a struct given by its value after the prototype's `...`, which is not built: give its address, `&%s`", core.ShowName(nameAt(q.Names, c.I)), core.ShowName(nameAt(q.Names, c.I)))
+		}
+	}
+	return nil
+}
 
 // resolveCArgs is q's written C arguments, each name a parameter's index, and
 // every parameter used exactly once among them.
@@ -5638,6 +5664,16 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 			out = append(out, CArg{Kind: CStr, Str: t.Str})
 		case t.Kind == core.KName && t.Name == "null":
 			out = append(out, CArg{Kind: CNull})
+		case t.Kind == core.KName && t.Name == "...":
+			switch {
+			case slices.ContainsFunc(out, func(c CArg) bool { return c.Kind == CMore }):
+				return nil, fmt.Errorf("a C prototype says `...` once")
+			case len(out) == 0:
+				return nil, fmt.Errorf("C's `...` stands after an argument of the prototype's own")
+			case q.CConv == "stdcall":
+				return nil, fmt.Errorf("a function of any number of arguments is not stdcall: its caller, who alone knows how many there are, takes them off the stack")
+			}
+			out = append(out, CArg{Kind: CMore})
 		case t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "amp":
 			// &x: a struct parameter's const T*, the address of a fresh copy
 			// (ADR 0130), or a cell's address, an out-result's or an _Inout_'s
@@ -5706,6 +5742,9 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 			}
 			out = append(out, CArg{Kind: CParam, I: i})
 		}
+	}
+	if err := tg.promoted(q, out); err != nil {
+		return nil, err
 	}
 	ghost := ghosts(q, tg.Spec)
 	for i, u := range used {

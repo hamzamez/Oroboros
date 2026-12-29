@@ -57,7 +57,8 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		}
 	case rule:
 		// (whose elements are of a variant, a set of no one kind, as any: `Array(Option(Int))` was given `array { 'some("a") : k ∈ 0..n }`)
-		says := el != "" && (e.kindOf(el) != "" || e.isVariant(el) && !PlantRuleOfVariantsUnasked)
+		// and a set of the host's, whose values are of its own type: C's float, given what a rule rounds to one, was asked of nobody (the raylib session's wall 43)
+		says := el != "" && (e.kindOf(el) != "" || e.isVariant(el) && !PlantRuleOfVariantsUnasked || el != "any" && !e.isVariant(el) && core.ArrayElem(el) == "" && !PlantRuleOfHostsUnasked)
 		if n, ok := w.n.(lit); ok && says && n.t.Kind == core.KInt && n.t.Int > 0 {
 			var y Val
 			e.scratch(func() { y = e.ruleElement(w, integer(0).(lit)) })
@@ -126,6 +127,9 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		}
 	}
 }
+
+// PlantRuleOfHostsUnasked asks nothing of a rule's element where the set is a host's, as before (TestARulesEntriesAreOfTheirKind).
+var PlantRuleOfHostsUnasked bool
 
 // rowPart is one of the tables a table of rows is held as: the set of what it holds, "" of a variant's tag, the part of the row it is, and the parts it is the first of.
 type rowPart struct {

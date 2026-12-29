@@ -178,12 +178,17 @@ func TestARulesEntriesAreOfTheirKind(t *testing.T) {
 	some := func(over string) string {
 		return "fn w(n ∈ 0..9) (Array(Option(Int))) { array { 'some(\"a\") : " + over + " } }\nexport fn f(n ∈ 0..9) (Int) { len(w(n)) }"
 	}
+	floats := func(e string) string { // a host's own set
+		return "use llvm\nuse num\nfn count(t ∈ Array(llvm.float)) (Int) { len(t) }\nexport fn f(n ∈ 0..9) (Int) { count(array { " + e + " : k ∈ 0..n }) }"
+	}
 	lostClaims(t, []lostClaim{
 		{"numbers for texts", "", of("k"), "k is Int, but String is required here", &eval.PlantRuleKindUnasked, "w, line 1: its result's set"},
 		{"texts", "", of("\"a\""), "", nil, ""},
 		{"options of texts for options of numbers", "", some("k ∈ 0..n"), "'some: a string literal is String, but Int is required here", &eval.PlantRuleOfVariantsUnasked, "w, line 1: its result's set"},
 		{"as many as are said", "", some("k ∈ 0..3"), "'some: a string literal is String, but Int is required here", &eval.PlantRuleOfVariantsUnasked, "w, line 1: its result's set"},
 		{"options of numbers", "", strings.ReplaceAll(some("k ∈ 0..n"), "\"a\"", "k"), "", nil, ""},
+		{"C's floats", "windows", floats("round(num.F32, k)"), "", &eval.PlantRuleOfHostsUnasked, "count, line 3: the set of its parameter t"},
+		{"texts for C's floats", "windows", floats("\"a\""), "is String, but llvm.float is required here", nil, ""},
 	})
 }
 

@@ -296,6 +296,8 @@ func (p *parser) bracedItems() ([]TargetForm, error) {
 		return nil, err
 	}
 	p.open(false)
+	defer func(was map[string]bool) { p.hostSets = was }(p.hostSets)
+	p.hostSets = nil
 	inner, err := p.targetItems()
 	if err != nil {
 		return nil, err
@@ -917,6 +919,9 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 					}
 				case p.accept("NULL"):
 					c.Args = append(c.Args, Name("null"))
+				case p.accept("..."):
+					// ANY NUMBER OF ARGUMENTS FROM HERE ON, as C's prototype has it: `call _snprintf(buffer, count, format, ..., x)`
+					c.Args = append(c.Args, Name("..."))
 				case p.is("len") && p.peekN(1).text == "(":
 					p.next()
 					p.next()
@@ -979,7 +984,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 					}
 					c.Args = append(c.Args, Int(v))
 				default:
-					return nil, p.errorf("a C argument is a parameter, a constant, a string, &x, &b[lo], len(s), size(r), ctx(f) or NULL, got %s", p.peek())
+					return nil, p.errorf("a C argument is a parameter, a constant, a string, &x, &b[lo], len(s), size(r), ctx(f), NULL or the prototype's `...`, got %s", p.peek())
 				}
 				if !p.accept(",") {
 					break
@@ -1269,6 +1274,9 @@ func hole(name, view string, params, statics []string, result string, numbered b
 	return "${" + name + "}"
 }
 
+// PlantHostSetTwice takes the last of two sets of one name, as before (TestASetIsDefinedOnce).
+var PlantHostSetTwice bool
+
 // hostSet reads `set N = host "s"`, `set F(A…) = host "…${A}…"` or `set N = S`.
 func (p *parser) hostSet() (TargetForm, error) {
 	p.next()
@@ -1277,6 +1285,14 @@ func (p *parser) hostSet() (TargetForm, error) {
 	if nameTok.kind == tQuoted {
 		name = Name(nameTok.text)
 	}
+	// ONE SCOPE DEFINES A SET ONCE, a target's as a program's: of two, the last was taken and nothing was said (the raylib session's wall 45). PlantHostSetTwice.
+	if p.hostSets[name.Name] && !PlantHostSetTwice {
+		return nil, p.errorf("set %s is defined twice in one module, and one of the two would be dropped", nameTok.text)
+	}
+	if p.hostSets == nil {
+		p.hostSets = map[string]bool{}
+	}
+	p.hostSets[name.Name] = true
 	var params []string
 	applied := false
 	if p.accept("(") {

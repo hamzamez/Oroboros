@@ -65,6 +65,9 @@ func registerCallbackAddr(tg *emit.Target, f *Func) {
 // (TestACallbackIsAFunctionOfOurs).
 var PlantCallbackCdecl bool
 
+// PlantCallbackAnswersSomething has no C type for a callback that answers nothing, as before (TestACallbackThatAnswersNothing).
+var PlantCallbackAnswersSomething bool
+
 // callbackSig is the claim's C signature: its convention, and each parameter
 // and the result a C type, as a prototype's are (ADR 0094, 0126).
 func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.CallbackDecl) (CallbackInfo, error) {
@@ -124,6 +127,9 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 		info.CParams = append(info.CParams, CScalar{ll, signed})
 	}
 	ll, _, signed, ok := tg.CType(d.Result)
+	if d.Result == core.UnitType && !PlantCallbackAnswersSomething { // C's void, `fn(n ∈ S) ()`
+		ll, ok = "void", true
+	}
 	if !ok {
 		return info, fmt.Errorf("%s's result is %s, no C type (ADR 0126)", core.ShowSet(q), core.ShowSet(d.Result))
 	}

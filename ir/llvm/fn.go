@@ -92,6 +92,9 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	// function's values
 	fc := *p.f
 	fc.Results = []string{d.Result}
+	if d.Result == core.UnitType { // C's void
+		fc.Results = nil
+	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, slots: map[ir.V]string{}, names: map[ir.V]string{},
 		dbl: p.dbl, wideNow: map[ir.V]bool{}, adder: p.adder, absorbed: p.absorbed, own: p.own, lentRet: lent}
 	envp := "%ctx"

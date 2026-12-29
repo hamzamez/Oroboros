@@ -776,6 +776,9 @@ func (p *printer) ret(args []ir.V) {
 	if p.lentRet > 0 && len(args) >= p.lentRet {
 		args = args[p.lentRet:]
 	}
+	if len(p.f.Results) == 0 { // `()`, which nothing holds
+		args = nil
+	}
 	switch len(args) {
 	case 0:
 		p.line("ret void")
@@ -1732,6 +1735,7 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 	// decayed table offset by lo bytes, `inbounds` because the declaration's
 	// `where` states lo <= len(b) (emit.boundsElem), so it lies in the region
 	// or one past it; null is C's null pointer.
+	fixed := -1 // how many are the prototype's own, where it ends in `...`
 	for _, c := range q.CArgs {
 		switch c.Kind {
 		case emit.CParam:
@@ -1747,6 +1751,8 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			ops = append(ops, "ptr "+r)
 		case emit.CNull:
 			ops, tys = append(ops, "ptr null"), append(tys, "ptr")
+		case emit.CMore:
+			fixed = len(tys)
 		case emit.CConst:
 			// a family's member (ADR 0141): the constant, of the prototype's
 			// type at its position
@@ -1818,7 +1824,17 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			}
 			ty := fmt.Sprintf("ptr sret([%d x i8]) align %d", n, lay.Align)
 			ops, tys = append([]string{ty + " " + cell}, ops...), append([]string{ty}, tys...)
+			if fixed >= 0 {
+				fixed++
+			}
 		}
+	}
+	// A FUNCTION OF ANY NUMBER OF ARGUMENTS IS CALLED AT ITS OWN TYPE, `i32 (ptr, i64, ptr, ...)`: the ABI passes what the prototype does not name in another way (Win64 a double in the integer register too), and LLVM
+	// does so where the type says it. PlantMoreSaidFixed.
+	sort := ret
+	if fixed >= 0 && !PlantMoreSaidFixed {
+		tys = append(tys[:fixed:fixed], "...")
+		sort = fmt.Sprintf("%s (%s)", ret, strings.Join(tys, ", "))
 	}
 	// WHAT THE PROTOTYPE DOES NOT SAY, THE TRIPLE DOES: a DLL's function is
 	// imported on Windows, and `stdcall` is a convention only on i686.
@@ -1851,7 +1867,7 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, sym, strings.Join(tys, ", "))] = true
 		callee = "@" + sym
 	}
-	call := fmt.Sprintf("call %s%s %s(%s)", cc, ret, callee, strings.Join(ops, ", "))
+	call := fmt.Sprintf("call %s%s %s(%s)", cc, sort, callee, strings.Join(ops, ", "))
 	// A CALLBACK WITH NO CONTEXT WORD finds E through its slot (fn.go):
 	// written here, and restored after, so a nested call sees its own
 	var restore []string
@@ -1885,6 +1901,9 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		p.line("%%v%d = %s", s.Res[0], call)
 	}
 }
+
+// PlantMoreSaidFixed calls a function of any number of arguments as one of those it is given, as a declaration without the `...` is: a double is read as 0 (TestACFunctionOfAnyNumberOfArguments).
+var PlantMoreSaidFixed bool
 
 // PlantTableAtItsStart reads each word of a call's path at its table's start, whatever its place (TestAFunctionIsCalledThroughItsAddress).
 var PlantTableAtItsStart bool

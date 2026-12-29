@@ -63,7 +63,8 @@ type parser struct {
 
 	blocks *has // whether the file has a module block, nil until asked
 
-	own map[string]bool // the sets this scope defines, a file or a block of it
+	own      map[string]bool // the sets this scope defines, a file or a block of it
+	hostSets map[string]bool // the sets a target's module has defined so far
 
 	sets     map[string]string // a set's J name → its name in the abstract syntax (Result → result)
 	folded   map[Expr]*big.Int

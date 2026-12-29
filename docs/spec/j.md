@@ -501,6 +501,9 @@ range       ::= expr ".." expr | expr ".." | ".." expr          an end omitted i
   `set { x ∈ S : φ }` separation, `set { e : x ∈ S }` replacement, by the binder's place (ADR 0061);
   `map { 1 : 10, 2 : 20 }` a map's graph; `map(cap)` an empty map buffer's value.
 - **`S ⊆ T` is a test in a condition alone**, an `if`'s or an arm's, itself or under `&&`, `||`, `!`: S is known while compiling, and so is the answer ([ADR 0314](../decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md)).
+- **`case S { … }` of a set a definition is given has an arm for each way a set is made**: a set, read as `S ⊆ it`; `A × B`; `Array(T)`; `record { l ∈ T }`, where `array { e : l }`, `record { l : e }` and `x.l` go over
+  the fields; `'c(T)`, where `case x { 'c -> d; 'c(y) -> e }` goes over the constructors; `Option(T)`; and `else`, last. The first S fits is the body, chosen while compiling, and the definition may call itself at a
+  part's set ([ADR 0317](../decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md)).
 - **A set position** is a binder's set, the right side of `∈`, `∉`, `⊆` and `⊂`, an operand of `∪ ∩ ∖ ×`,
   and a `set` definition's right side. **There a value denotes its singleton**, η(v) = {v}, and a tag
   applied to a set its image, 𝒫(c)(S) = {c(s) : s ∈ S} (ADR 0064 item 8; §0.2, C1):

@@ -121,7 +121,7 @@ export fn main() () {
     }
     // a queue of 7, and everything put into it one after another
     var all := array { 0 : _ ∈ 0..2999 }
-    q = ring.new(7)
+    q = ring.new(0, 7)
     b = loop i = 0, s = SEED, put = 0, taken = 0, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 && 0 <= put && 0 <= taken {
         i >= 3000 || put >= 3000 || taken >= 3000 -> bad
         q.size() < 7 && s % 2 == 0 -> { q.put(s); all[put] := s; again(i + 1, next(s), put + 1, taken, bad) }
@@ -235,7 +235,7 @@ export fn main() () {
 	"ring": `use next/ring
 use io
 export fn main() () {
-    q = ring.new(9)
+    q = ring.new(0, 9)
     loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.put(i); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.take()); again(i + 3) }; else -> () }
 }
 `,
@@ -310,7 +310,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 		}
 		if c.why == "" { // the one before it cannot leave the queue empty here
 			src = strings.Replace(src, "q.size() < 9", "i % 2 == 0 && q.size() < 9", 1)
-			c.why = "take requires 0 <"
+			c.why = "take(Int) requires 0 <"
 		}
 		refusedWith(t, c.what, strings.Replace(src, c.of, c.to, 1), nil, c.why)
 	}
@@ -338,4 +338,34 @@ export fn main() () { r = sorted(array { 9, 2, 7, 2 }, 10); io.print_line(decima
 	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "2279" {
 		t.Errorf("%v, %q", err, got)
 	}
+}
+
+// A QUEUE IS OF ANY SET, as a list is: what is proven of `put` and `take` is proven of records, and one of texts and one of records are run.
+func TestAQueueIsOfAnySet(t *testing.T) {
+	t.Parallel()
+	const src = `use io
+use int
+use next/ring
+use time
+set P = record { a ∈ 0..999, b ∈ String }
+fn order(x ∈ P, y ∈ P) (r ∈ Bool) ensure r == true { var t := array { x : _ ∈ 0..3 }; var h := 3; var n := 0; ring.put(P, t, h, n, x); ring.put(P, t, h, n, y); p = ring.take(P, t, h, n); q = ring.take(P, t, h, n); p == x && q == y }
+export fn main() () {
+  k = if time.unix() < 0 { 4 } else { 3 }
+  w = ring.new("", 4)
+  v = ring.new(record { a : 0, b : "" }, 3)
+  loop i = 0 invariant w.ok() && v.ok() {
+    i >= 10 -> ()
+    else -> {
+      if w.size() == 4 { io.print_line(w.take()) } else { () }
+      if v.size() == 3 { p = v.take(); io.print_line(p.b ++ int.decimal(p.a)) } else { () }
+      if w.size() < 4 { w.put("w" ++ int.decimal(i * k)) } else { () }
+      if v.size() < 3 { v.put(record { a : i, b : "v" }) } else { () }
+      again(i + 1)
+    }
+  }
+  if w.size() > 1 && order(record { a : k, b : "x" }, record { a : 1, b : "y" }) { io.print_line(w.at(1)) } else { () }
+}
+`
+	answersOn(t, src, "v0 w0 v1 w3 v2 w6 v3 w9 v4 w12 v5 w15 v6 w21", "go", "windows", "browser")
+	answersOn(t, strings.Replace(src, "p == x && q == y", "p == y && q == x", 1), "!does not establish its `ensure`", "go")
 }

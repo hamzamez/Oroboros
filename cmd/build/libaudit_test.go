@@ -31,7 +31,7 @@ export fn main() {
 		return "use next/heap\nuse io\nexport fn main() { q = heap.new(4, 50, fn(x, y) { x - y }); q.push(7); " + at + "io.print_line(decimal(q.least())) }\n"
 	}
 	ring := func(k string) string {
-		return "use next/ring\nuse io\nexport fn main() { q = ring.new(4); q.put(5); q.put(6); io.print_line(decimal(q.at(" + k + "))) }\n"
+		return "use next/ring\nuse io\nexport fn main() { q = ring.new(0, 4); q.put(5); q.put(6); io.print_line(decimal(q.at(" + k + "))) }\n"
 	}
 	day := func(d string) string {
 		return "use next/calendar\nuse io\nexport fn main() { io.print_line(decimal(calendar.days(2026, 2, " + d + "))) }\n"

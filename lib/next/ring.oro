@@ -1,7 +1,7 @@
 // ring: A QUEUE IN A TABLE. What is put in first is taken first, and the places of those taken are used again.
 //
 //   use next/ring
-//   waiting = ring.new(8)           room for 8 whole numbers
+//   waiting = ring.new(0, 8)        room for 8 whole numbers; 0 is any of them, and stands where nothing is
 //   waiting.put(x)                  where waiting.size() < 8
 //   x = waiting.take()              the first of them, which is then no more in it, where waiting.size() > 0
 //   waiting.at(k)                   the one k places behind the first, where k < waiting.size()
@@ -15,8 +15,8 @@
 // Where the k-th of a queue is whose first is at `head`, in a table of cap places.
 pub fn slot(head, k, cap) { if head + k < cap { head + k } else { head + k - cap } }
 
-// x behind the others.
-pub fn put(items ∈ Array(Int) inout, head ∈ Nat, n ∈ Nat inout, x ∈ Int) ()
+// x behind the others, a thing of a set S. S may be left out, and is then all of the kind x is.
+pub fn put(S, items ∈ Array(S) inout, head ∈ Nat, n ∈ Nat inout, x ∈ S) ()
     where head < len(items) && n < len(items)
     ensure n' == n + 1 && items'[slot(head, n, len(items))] == x &&
         (∀ k ∈ 0..n - 1 : items'[slot(head, k, len(items))] == items[slot(head, k, len(items))])
@@ -26,7 +26,7 @@ pub fn put(items ∈ Array(Int) inout, head ∈ Nat, n ∈ Nat inout, x ∈ Int)
 }
 
 // The first of them, which is then no more in it.
-pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ Int)
+pub fn take(S, items ∈ Array(S), head ∈ Nat inout, n ∈ Nat inout) (x ∈ S)
     where head < len(items) && 0 < n && n <= len(items)
     ensure n' == n - 1 && head' < len(items) && x == items[head] &&
         (∀ k ∈ 0..n - 2 : slot(head', k, len(items)) == slot(head, k + 1, len(items)))
@@ -40,9 +40,9 @@ pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ In
 // k, one of the n there are.
 fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
 
-// A queue of its own, room for cap, which lives as long as the block it is made in.
-pub fn new(cap ∈ Nat) {
-    var items := array { 0 : _ ∈ 0..cap - 1 }
+// A queue of its own, room for cap, which lives as long as the block it is made in. e is any thing of the set.
+pub fn new(e, cap ∈ Nat) {
+    var items := array { e : _ ∈ 0..cap - 1 }
     var head := 0
     var n := 0
     record {

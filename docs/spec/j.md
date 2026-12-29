@@ -343,14 +343,14 @@ body        ::= block | "{" host_body "}"
 host_body   ::= "host" ( "expr" | "stmt" )? ( string | c_call ) host_clause*
 host_clause ::= "import" string+ | "lib" string | "checked" ident | "jump" string string? | "comma_ok"
 c_call      ::= "call" ident ( "(" ( c_arg ( "," c_arg )* )? ")" )? "stdcall"?
-c_arg       ::= ident | "&" ident | "&" ident "[" ident "]" | "len" "(" ident ")" | "NULL"
+c_arg       ::= ident | "&" ident | "&" ident "[" ident "]" | "len" "(" ident ")" | "NULL" | "..."
 ```
 
 A host body is a definition's body, in a target file or a fragment; it may sit only under ⊆-λs (ADR
 0066 item 10). Its template is §2.11's. **A C function's body is its call** (ADR 0094, 0131): the C
 identifier and its arguments as C writes them, each read as a term over the declaration's
 parameters and results (llvm.md §6a): a parameter, `&x` (a struct parameter's `const T*`, or a
-result's out-cell), `&b[lo]`, `len(s)` and `NULL`. With no argument list the arguments are the
+result's out-cell), `&b[lo]`, `len(s)` and `NULL`, and the prototype's own `...` where what follows it is the call's. With no argument list the arguments are the
 parameters in order. An operation's body names its kind, `expr` or `stmt`; a set's
 carrier and a constant's spelling have none: `set NumError = host "*strconv.NumError"`.
 

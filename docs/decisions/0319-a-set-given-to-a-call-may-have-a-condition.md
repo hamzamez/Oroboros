@@ -19,6 +19,7 @@ j = largest(Nat, fn(x) { x <= len(jobs) - 1 }, t)
 ## Decision
 
 1. **A definition over sets has a second one**, written by D, over a set and a condition on it: S is {x ∈ S : φ(x)} everywhere the header or the body names it. It is a definition as any other, proven for every φ at once.
+   **Its proof is the first one's, at texts** (Reynolds 1983; Wadler 1989): a body that is of texts, as the proof asks (ADR 0313 item 5), keeps every set its elements are in, a condition's as a range's. Where the body asks something of its set, two of its sets are of one sort, its header says how many elements there are, or its elements are rows, it is proven by itself.
 2. **An argument that is a set may be `{ x ∈ B : φ }` or a range with an end of the run's.** It is then B with φ, a static value of the evaluator, and the call is of the second definition at B. Anywhere else in a computation such a set
    is refused as before: Law S stands, nothing of a set reaching the run.
 3. **Where the first at B says as much, the first is called** (Hoare's rule of consequence): the second definition's header is asked of `{ f(B, …) }`, a proof of two headers and of no body. `sort.by` says each element of its answer is
@@ -32,7 +33,7 @@ j = largest(Nat, fn(x) { x <= len(jobs) - 1 }, t)
 - **The definition proven at each call with the condition written in.** It is what a member at a plain set is not (ADR 0311), and a sort's proof was asked again at each condition.
 - **The second definition alone, without the rule of consequence.** The merge sort's proof took 157 s with the condition in its invariants, against 3.5 s without; by the rule it takes 1.4 s, and its code is not made twice.
 - **The first definition everywhere, the condition forgotten.** `{ t[0] + 1 }` answers a natural number of natural numbers, and not one of 0..n.
-- **Free theorems** (Wadler 1989) in place of the proof: a definition parametric in S keeps every condition, but nothing holds a body to be parametric, and `t[0] + 1` at S = ℤ is not.
+- **The free theorem taken of every body.** `t[0] + 1` at S = ℤ is a body like another; it is the typing at texts that refuses it, and without that question the theorem has no premise. It was so for a day.
 
 ## Consequences
 

@@ -226,5 +226,5 @@ Each answer is the compiler's, asked 2026-12-12.
 - **A static set claimed of a definition's own binder**: in `fn id(E) { fn(v) { x ∈ E = v; x } }` E is read as a set's name and refused as
   none.
 - **Inference of a host's static argument**: `slices.Max(xs)`, its set xs's elements'.
-- **A set with a condition given to a header** (ADR 0311), `f(Even, n)`, and `S ⊆ B` in a program's.
+- **A set with a condition given to a definition that goes by the cases of its set**, or whose body claims a value to be in it ([ADR 0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)); given to any other it is built, `f(Even, n)`.
 - **Sets of types** (Go's `cmp.Ordered`, `comparable`), a host's generic types, and a static parameter inside a callback's set.

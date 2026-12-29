@@ -460,6 +460,7 @@ declaration's parameters and results:
 | `&r`, r a result | the address of a fresh cell of r's set, which r is after the call (ADR 0131); of `Option(K)`, K a handle, a cell that starts NULL, and `'none` is NULL read back | an `alloca`, read after the call |
 | `&b[lo]`, b a byte table, lo ∈ ℕ ∩ W, `where` lo ≤ len(b) | &b[lo] | `getelementptr inbounds i8, ptr s, i64 8`, then `getelementptr inbounds i8, ptr %c, i64 lo` |
 | `NULL` | C's null pointer | `ptr null` |
+| `...` | none: the prototype's own, after the arguments it names. The function is then of any number of arguments, and what follows is what this declaration gives it, each of a type C passes there: a double and no `float`, 32 bits or more | the function's type at the call, `call i32 (ptr, ...) @F(…)`, and in its `declare`; never `stdcall` |
 | `k`, an integer, in a family's member (ADR 0141) | the constant, of the prototype's parameter set at its position, within it | `iw k`, w that set's width |
 
 `&x` is decided by its binder: a parameter is `const T*`, a result an out-cell. Nothing else of C is

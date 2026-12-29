@@ -17,7 +17,9 @@ But the sort does nothing with a row. It moves it, compares it with another by `
 3. **Its body is staged at its own sort all the same.** One that adds two elements is refused at records, whatever is proven at texts.
 4. **Functions of the logic and theorems are families too**, `count(S, t, n, x)` and `alike(S, a, b, n)`: one is made where it is used, and calls itself at the set it is of. One nothing uses is asked of nobody, as ADR 0311 has it.
 
-5. **A function of the logic is asked the sorts of what it is given**, as a theorem and a call that runs are.
+5. **The premise is asked in the proof**: that the body is of texts. A proof at texts types the body there, what each operation is given, what it answers, the arms of a choice and what is written where a text stands. Until 2026-12-29 the claim alone was proven, and `fn next(S, t) (r ∈ S) { t[0] + 1 }` gave 6 of the set 0..5 ([makeselement](../../gauntlet/results/makeselement-2026-12-29.md)).
+
+6. **A function of the logic is asked the sorts of what it is given**, as a theorem and a call that runs are.
 
 ## Why not
 

@@ -11,29 +11,41 @@
 //
 // A loop that uses the queue says `waiting.ok()` in its invariant. There it is proven that `put` leaves the others where they were
 // and is itself behind them, and that `take` gives at(0) and what was at(k + 1) is at(k): the order of a queue, which is all of it.
+//
+// THE SAME QUEUE AS ONE VALUE, where a function is to be given it. It is a record, and lent as one:
+//
+//   var q := record { items : array { "" : _ ∈ 0..7 }, head : 0, size : 0 }     none yet, and room for 8
+//   ring.put(q, s)                  where q.size < len(q.items)
+//   s = ring.take(q)                where q.size > 0
+//   ring.at(q, k)                   where k < q.size
+//   fn serve(q ∈ ring.Ring(String) inout) () { … }
 
-// Where the k-th of a queue is whose first is at `head`, in a table of cap places.
+// Its table, the place its first has in it, and how many there are. The others stand behind the first, and go on at the table's start where it ends. S may be left out of
+// a call that gives a queue of it, `ring.put(q, x)`, and is then all of the kind that is in it.
+pub set Ring(S) = set { q ∈ record { items ∈ Array(S), head ∈ Nat, size ∈ Nat } : q.head < len(q.items) && q.size <= len(q.items) }
+
+// Where the k-th of a queue is whose first is at `head`, in a table of cap places, and the k-th of q.
 pub fn slot(head, k, cap) { if head + k < cap { head + k } else { head + k - cap } }
+pub fn at(q, k) { q.items[slot(q.head, k, len(q.items))] }
 
-// x behind the others, a thing of a set S. S may be left out, and is then all of the kind x is.
-pub fn put(S, items ∈ Array(S) inout, head ∈ Nat, n ∈ Nat inout, x ∈ S) ()
-    where head < len(items) && n < len(items)
-    ensure n' == n + 1 && items'[slot(head, n, len(items))] == x &&
-        (∀ k ∈ 0..n - 1 : items'[slot(head, k, len(items))] == items[slot(head, k, len(items))])
+// x behind the others.
+pub fn put(S, q ∈ Ring(S) inout, x ∈ S) ()
+    where q.size < len(q.items)
+    ensure q'.size == q.size + 1 && len(q'.items) == len(q.items) && at(q', q.size) == x && (∀ k ∈ 0..q.size - 1 : at(q', k) == at(q, k))
 {
-    items[slot(head, n, len(items))] := x
-    n := n + 1
+    q.items[slot(q.head, q.size, len(q.items))] := x
+    q.size := q.size + 1
 }
 
-// The first of them, which is then no more in it.
-pub fn take(S, items ∈ Array(S), head ∈ Nat inout, n ∈ Nat inout) (x ∈ S)
-    where head < len(items) && 0 < n && n <= len(items)
-    ensure n' == n - 1 && head' < len(items) && x == items[head] &&
-        (∀ k ∈ 0..n - 2 : slot(head', k, len(items)) == slot(head, k + 1, len(items)))
+// The first of them, which is then no more in it. That at(q', k) is what at(q, k + 1) was follows: they are one place of a table where nothing changed. Said so itself it is dear to whoever proves something by it: examples/containers/desk.oro took 45 s to compile, and takes 2.
+pub fn take(S, q ∈ Ring(S) inout) (x ∈ S)
+    where 0 < q.size
+    ensure q'.size == q.size - 1 && len(q'.items) == len(q.items) && (∀ k ∈ 0..len(q.items) - 1 : q'.items[k] == q.items[k]) &&
+        x == at(q, 0) && (∀ k ∈ 0..q.size - 2 : slot(q'.head, k, len(q.items)) == slot(q.head, k + 1, len(q.items)))
 {
-    x = items[head]
-    head := if head + 1 < len(items) { head + 1 } else { 0 } // `slot(head, 1, len(items))`, which is 0 where it comes round
-    n := n - 1
+    x = q.items[q.head]
+    q.head := if q.head + 1 < len(q.items) { q.head + 1 } else { 0 } // `slot(q.head, 1, len(q.items))`, which is 0 where it comes round
+    q.size := q.size - 1
     x
 }
 
@@ -42,14 +54,12 @@ fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
 
 // A queue of its own, room for cap, which lives as long as the block it is made in. e is any thing of the set.
 pub fn new(e, cap ∈ Nat) {
-    var items := array { e : _ ∈ 0..cap - 1 }
-    var head := 0
-    var n := 0
+    var q := record { items : array { e : _ ∈ 0..cap - 1 }, head : 0, size : 0 }
     record {
-        put : fn(x) { put(items, head, n, x) },
-        take : fn() { take(items, head, n) },
-        size : fn() { n },
-        at : fn(k) { items[slot(head, one(k, n), cap)] },
-        ok : fn() { len(items) == cap && 0 <= head && head < cap && 0 <= n && n <= cap }
+        put : fn(x) { put(q, x) },
+        take : fn() { take(q) },
+        size : fn() { q.size },
+        at : fn(k) { at(q, one(k, q.size)) },
+        ok : fn() { len(q.items) == cap && 0 <= q.head && q.head < cap && 0 <= q.size && q.size <= cap }
     }
 }

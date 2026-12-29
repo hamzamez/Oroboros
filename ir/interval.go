@@ -548,6 +548,7 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
+	partOf  func(*Stmt) string         // the set of a struct cell's leaf (PartsOf)
 	fills   map[*Stmt]*Stmt            // of a buffer made, the loop that writes every entry of it, asked once (writtenWhole)
 	stepAt  *Region                    // the back edge a loop's step is read at (terminates), nil elsewhere
 	above   map[*Region]*Region        // the region each stands in (regionAbove)
@@ -894,7 +895,7 @@ func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
 
 // newIntervals prepares the analysis of f without running it.
 func newIntervals(tg *emit.Target, f *Func) *intervals {
-	a := &intervals{tg: tg, f: f, maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: names{},
+	a := &intervals{tg: tg, f: f, partOf: PartsOf(tg, f), maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: names{},
 		halts: map[*Stmt]bool{}, trips: map[*Stmt]*big.Int{}, numbered: &factTable{}, left: nowhere}
 	a.made = map[V]place{}
 	for _, v := range f.Params {
@@ -1775,7 +1776,7 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 		// A STRUCT CELL'S LEAF: its set (llvm.md §6b).
 		if s.Lit != nil {
-			if lt := PartOf(a.tg, a.f, s); lt != "" {
+			if lt := a.partOf(s); lt != "" {
 				one(a.declared(lt))
 				return
 			}

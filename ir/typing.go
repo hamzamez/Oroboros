@@ -317,6 +317,7 @@ func (u *unifier) render(i int, buffer bool) string {
 // typeFunc assigns every value of f its type. decl holds the declared types
 // lowering found, and results the signature's; the rest are solved for.
 func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
+	partOf := PartsOf(tg, f)
 	u := newUnifier(tg)
 	u.process = f.Process || !PlantWideTableInTheWords && hasWideMessage(tg, f) // and what a process has received, main's too, is no table of limbs yet
 	nv := f.NV()
@@ -652,7 +653,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OCellGet:
 				if s.Lit != nil {
 					// a struct cell's leaf, the leaf's set (llvm.md §6b)
-					if lt := PartOf(tg, f, s); lt != "" {
+					if lt := partOf(s); lt != "" {
 						is(s.Res[0], lt)
 					}
 				} else {
@@ -1407,10 +1408,19 @@ func roundsToZ(ty string) bool {
 // one 64-bit element (TestATableFieldIsCopiedWithItsStruct).
 var PlantTableFieldWide bool
 
-// PartOf is the set leaf Lit of a struct cell holds, read off the
-// statement that made the cell's reference.
-func PartOf(tg *emit.Target, f *Func, s *Stmt) string {
-	st := structOfCell(tg, f, s.Args[0])
+// PartsOf says the set leaf Lit of a struct cell of f holds, read off the statement that made the cell's reference: the cells are found once. Found again at each, by a walk of the function, they were an eighth of a game's compile (takenways-2026-12-29).
+func PartsOf(tg *emit.Target, f *Func) func(s *Stmt) string {
+	var of map[V]string
+	return func(s *Stmt) string {
+		if of == nil {
+			of = map[V]string{}
+			structCells(tg, f, func(v V, ty string) { of[v] = ty })
+		}
+		return partOf(tg, of[s.Args[0]], s)
+	}
+}
+
+func partOf(tg *emit.Target, st string, s *Stmt) string {
 	if st == "" || s.Lit == nil {
 		return ""
 	}
@@ -1422,21 +1432,17 @@ func PartOf(tg *emit.Target, f *Func, s *Stmt) string {
 	return ""
 }
 
-// structOfCell is the struct a cell reference's statement names, or "": in
-// any region of f, a branch's arms among them (Func.Walk). Its own walk, as
-// first built, followed statements' regions only, so a struct cell made in an
-// arm, a `case` on CreateWindowExA's Option (ADR 0146), lost its leaves' sets,
-// and status-win's cpMax − start was refused (handle-2026-11-20).
-func structOfCell(tg *emit.Target, f *Func, v V) string {
-	var found string
+// structCells says each struct cell of f, and its struct: in any region of f, a branch's arms among them (Func.Walk). A walk that followed statements' regions only lost the leaves' sets of a struct cell made in an arm, a `case` on
+// CreateWindowExA's Option (ADR 0146), and status-win's cpMax − start was refused (handle-2026-11-20).
+func structCells(tg *emit.Target, f *Func, say func(v V, ty string)) {
 	visit := func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if (s.Op == OCellRef || s.Op == OCellFresh) && len(s.Res) == 1 && s.Res[0] == v && s.Type != "" {
+			if (s.Op == OCellRef || s.Op == OCellFresh) && len(s.Res) == 1 && s.Type != "" {
 				if _, _, ok := tg.CStruct(s.Type); !ok {
 					continue
 				}
-				found = s.Type
+				say(s.Res[0], s.Type)
 			}
 		}
 	}
@@ -1451,10 +1457,9 @@ func structOfCell(tg *emit.Target, f *Func, v V) string {
 			}
 		}
 		walk(f.Body)
-		return found
+		return
 	}
 	f.Walk(visit)
-	return found
 }
 
 // PlantStructCellArmsUnread finds a struct cell by the walk first built, which

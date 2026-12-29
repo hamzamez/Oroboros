@@ -90,6 +90,7 @@ func finalTypes(tg *emit.Target, f *Func) error { return classTypes(tg, f, nil) 
 
 // classTypes is finalTypes, or of the floats alone where q asks it (floattable.go), where the integers' types are of no interest and nothing about them is refused: their facts are not the last ones yet.
 func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
+	partOf := PartsOf(tg, f)
 	floats := q != nil
 	// A PARAMETER NOTHING TYPES has no final type on a target that types its
 	// values: no signature declares it and no operation it reaches fixes it.
@@ -313,7 +314,7 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 					}
 				}
 				if s.Op == OCellGet && s.Lit != nil {
-					if lt := PartOf(tg, f, s); core.ArrayElem(lt) != "" {
+					if lt := partOf(s); core.ArrayElem(lt) != "" {
 						fix(s.Res[0], lt)
 						if args, ok := structRefs[s.Args[0]]; ok && int(s.Lit.Int) < len(args) {
 							union(s.Res[0], args[s.Lit.Int])

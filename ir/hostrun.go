@@ -363,10 +363,7 @@ func (r *hostRun) stop(s *Stmt, format string, args ...any) {
 func (r *hostRun) rnd(key string, try int) *rand.Rand {
 	h := fnv.New64a()
 	fmt.Fprintf(h, "%d %s %d", r.seed, key, try)
-	if r.asks != nil { // thousands of runs, and a source of the library's own is 600 words to begin
-		return rand.New(&quickSource{h.Sum64()})
-	}
-	return rand.New(rand.NewSource(int64(h.Sum64())))
+	return rand.New(&quickSource{h.Sum64()}) // thousands of runs, and a source of the library's own is 600 words to begin
 }
 
 // ---- objects

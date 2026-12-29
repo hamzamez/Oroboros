@@ -179,11 +179,29 @@ func (p *parser) setArmBody(sets []string, labels map[string]part) (Expr, error)
 	if !ok {
 		return nil, p.errorf("an arm of a `case` on a set is a value, and does not jump")
 	}
+	for l, q := range labels {
+		if l = Spell(l); !PlantPartNamedAnywhere {
+			namesOutside(e, l, func(n string) {
+				if err != nil || n != l && n != q.set {
+				} else if q.tag {
+					err = p.errorf("%s is said here of no constructor: it stands in a `case x { '%s -> …; '%s(y) -> … }`, whose arm is of each in turn", n, l, l)
+				} else {
+					err = p.errorf("%s is said here of no field: what goes over the fields is `array { e : %s }`, e of each, or `record { %s : e }`", n, l, l)
+				}
+			})
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
 	if len(sets) > 0 {
 		e = &Lam{Params: sets, Body: e}
 	}
 	return e, nil
 }
+
+// PlantPartNamedAnywhere lets a field's name stand where no field is meant, which nothing binds (TestADefinitionIsByTheCasesOfItsSet).
+var PlantPartNamedAnywhere bool
 
 // overParts reads the end of `array { e : l }` and of `record { l : e }`, l a label of the arm it stands in: e is of each field.
 func (p *parser) overParts(name, l string, e Expr) Expr {

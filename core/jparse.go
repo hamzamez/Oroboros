@@ -4453,7 +4453,10 @@ func mentions(e Expr, x string) bool {
 }
 
 // namesOf gives each variable's name in e.
-func namesOf(e Expr, each func(string)) {
+func namesOf(e Expr, each func(string)) { namesOutside(e, "", each) }
+
+// namesOutside gives each variable's name in e but in the λs whose first parameter is l.
+func namesOutside(e Expr, l string, each func(string)) {
 	var walk func(v reflect.Value)
 	walk = func(v reflect.Value) {
 		if !v.IsValid() {
@@ -4466,6 +4469,9 @@ func namesOf(e Expr, each func(string)) {
 			}
 			if w, ok := v.Interface().(*Var); ok {
 				each(w.Name)
+				return
+			}
+			if w, ok := v.Interface().(*Lam); ok && l != "" && len(w.Params) > 0 && w.Params[0] == l {
 				return
 			}
 			walk(v.Elem())

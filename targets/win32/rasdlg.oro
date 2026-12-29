@@ -7,6 +7,10 @@ module windows/rasdlg {
     use windows/winnt
     pub set RASDIALDLG = record { hwndOwner ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, xDlg ∈ winnt.LONG, yDlg ∈ winnt.LONG, dwSubEntry ∈ minwindef.DWORD, dwError ∈ minwindef.DWORD, reserved ∈ basetsd.ULONG_PTR, reserved2 ∈ basetsd.ULONG_PTR }
     repr RASDIALDLG c(dwSize ∈ minwindef.DWORD = size, hwndOwner, dwFlags, xDlg, yDlg, dwSubEntry, dwError, reserved, reserved2) pack(4)
+    pub set RASENTRYDLGA = record { hwndOwner ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, xDlg ∈ winnt.LONG, yDlg ∈ winnt.LONG, szEntry ∈ Array(0..255), dwError ∈ minwindef.DWORD, reserved ∈ basetsd.ULONG_PTR, reserved2 ∈ basetsd.ULONG_PTR }
+    repr RASENTRYDLGA c(dwSize ∈ minwindef.DWORD = size, hwndOwner, dwFlags, xDlg, yDlg, szEntry[257], dwError, reserved, reserved2) pack(4)
+    pub fn RasEntryDlgA(lpszPhonebook ∈ String, lpszEntry ∈ String, lpInfo ∈ RASENTRYDLGA inout) (r ∈ minwindef.BOOL) where nulfree(lpszPhonebook) && nulfree(lpszEntry) { host expr call RasEntryDlgA(lpszPhonebook, lpszEntry, &lpInfo) stdcall lib "rasdlg" }
+    pub fn RasEntryDlgA_null(lpInfo ∈ RASENTRYDLGA inout) (r ∈ minwindef.BOOL) { host expr call RasEntryDlgA(NULL, NULL, &lpInfo) stdcall lib "rasdlg" }
     pub fn RasDialDlgA(lpszPhonebook ∈ String, lpszEntry ∈ String, lpszPhoneNumber ∈ String, lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) where nulfree(lpszPhonebook) && nulfree(lpszEntry) && nulfree(lpszPhoneNumber) { host expr call RasDialDlgA(lpszPhonebook, lpszEntry, lpszPhoneNumber, &lpInfo) stdcall lib "rasdlg" }
     pub fn RasDialDlgA_null(lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) { host expr call RasDialDlgA(NULL, NULL, NULL, &lpInfo) stdcall lib "rasdlg" }
     pub RASPBDEVENT_AddEntry = 1
@@ -36,5 +40,5 @@ module windows/rasdlg {
     pub RASDDFLAG_AoacRedial = 4
     pub RASDDFLAG_LinkFailure = 2147483648
 }
-// left out, a pointer whose direction the header does not say: RasEntryDlgA, RasEntryDlgW, RasPhonebookDlgA, RasPhonebookDlgW
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasDialDlgW
+// left out, a pointer whose direction the header does not say: RasPhonebookDlgA, RasPhonebookDlgW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasDialDlgW, RasEntryDlgW

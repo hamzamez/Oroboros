@@ -1,5 +1,10 @@
 // ktmtypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ktmtypes.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ktmtypes {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
     pub set NOTIFICATION_MASK = 0..2^32-1
+    pub set TRANSACTION_NOTIFICATION = record { TransactionKey ∈ basetsd.ULONG_PTR, TransactionNotification ∈ minwindef.ULONG, TmVirtualClock ∈ winnt.LARGE_INTEGER, ArgumentLength ∈ minwindef.ULONG }
+    repr TRANSACTION_NOTIFICATION c(TransactionKey, TransactionNotification, TmVirtualClock, ArgumentLength)
 }

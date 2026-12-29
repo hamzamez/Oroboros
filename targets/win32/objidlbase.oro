@@ -1,6 +1,16 @@
 // objidlbase.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/objidlbase.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/objidlbase {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
     pub set APTTYPE = -2^31..2^31-1
     pub set APTTYPEQUALIFIER = -2^31..2^31-1
+    // SOLE_AUTHENTICATION_SERVICE_told has not pPrincipalName: an address, and nobody said of what
+    pub set SOLE_AUTHENTICATION_SERVICE_told = record { dwAuthnSvc ∈ minwindef.DWORD, dwAuthzSvc ∈ minwindef.DWORD, hr ∈ winnt.HRESULT }
+    pub set SOLE_AUTHENTICATION_SERVICE_raw = record { dwAuthnSvc ∈ minwindef.DWORD, dwAuthzSvc ∈ minwindef.DWORD, pPrincipalName ∈ basetsd.ULONG_PTR, hr ∈ winnt.HRESULT }
+    repr SOLE_AUTHENTICATION_SERVICE_raw c(dwAuthnSvc, dwAuthzSvc, pPrincipalName, hr)
+    fn SOLE_AUTHENTICATION_SERVICE_at(p ∈ ptr) (e ∈ SOLE_AUTHENTICATION_SERVICE_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn SOLE_AUTHENTICATION_SERVICE_read(p ∈ ptr) (SOLE_AUTHENTICATION_SERVICE_told) { e = SOLE_AUTHENTICATION_SERVICE_at(p); SOLE_AUTHENTICATION_SERVICE_tell(e) }
+    pub fn SOLE_AUTHENTICATION_SERVICE_tell(e ∈ SOLE_AUTHENTICATION_SERVICE_raw) (SOLE_AUTHENTICATION_SERVICE_told) { record { dwAuthnSvc : e.dwAuthnSvc, dwAuthzSvc : e.dwAuthzSvc, hr : e.hr } }
 }

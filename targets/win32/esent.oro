@@ -15,6 +15,7 @@ module windows/esent {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/esent {
     use windows/basetsd
+    use windows/held
     pub set JET_API_PTR = basetsd.ULONG_PTR
     pub set JET_BYTE = 0..2^8-1
     pub set JET_CBTYP = 0..2^32-1
@@ -30,6 +31,13 @@ module windows/esent {
     pub set JET_GRBIT = 0..2^32-1
     pub set JET_HANDLE = basetsd.ULONG_PTR
     pub set JET_INSTANCE = basetsd.ULONG_PTR
+    // JET_INSTANCE_INFO_A_told has not szDatabaseFileName, szDatabaseDisplayName, szDatabaseSLVFileName_Obsolete: an address, and nobody said of what
+    pub set JET_INSTANCE_INFO_A_told = record { hInstanceId ∈ JET_INSTANCE, szInstanceName ∈ Option(String), cDatabases ∈ JET_API_PTR }
+    pub set JET_INSTANCE_INFO_A_raw = record { hInstanceId ∈ JET_INSTANCE, szInstanceName ∈ basetsd.ULONG_PTR, cDatabases ∈ JET_API_PTR, szDatabaseFileName ∈ basetsd.ULONG_PTR, szDatabaseDisplayName ∈ basetsd.ULONG_PTR, szDatabaseSLVFileName_Obsolete ∈ basetsd.ULONG_PTR }
+    repr JET_INSTANCE_INFO_A_raw c(hInstanceId, szInstanceName, cDatabases, szDatabaseFileName, szDatabaseDisplayName, szDatabaseSLVFileName_Obsolete)
+    fn JET_INSTANCE_INFO_A_at(p ∈ ptr) (e ∈ JET_INSTANCE_INFO_A_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn JET_INSTANCE_INFO_A_read(p ∈ ptr) (JET_INSTANCE_INFO_A_told) { e = JET_INSTANCE_INFO_A_at(p); JET_INSTANCE_INFO_A_tell(e) }
+    pub fn JET_INSTANCE_INFO_A_tell(e ∈ JET_INSTANCE_INFO_A_raw) (JET_INSTANCE_INFO_A_told) { record { hInstanceId : e.hInstanceId, szInstanceName : held.text(e.szInstanceName), cDatabases : e.cDatabases } }
     pub set JET_INT32 = -2^31..2^31-1
     pub set JET_INT64 = -2^63..2^63-1
     pub set JET_INT8 = -2^7..2^7-1
@@ -90,6 +98,7 @@ module windows/esent {
     pub set JET_UNICODEINDEX = record { lcid ∈ JET_LCID, dwMapFlags ∈ JET_UINT32 }
     repr JET_UNICODEINDEX c(lcid, dwMapFlags)
     pub set JET_WCHAR = 0..2^16-1
+    fn JetFreeBuffer_block(a1 ∈ ptr) (r ∈ JET_ERR) { host expr call JetFreeBuffer stdcall lib "esent" }
     pub fn JetInit(pinstance ∈ Option(ptr)) (r ∈ JET_ERR) { host expr call JetInit stdcall lib "esent" }
     pub fn JetInit_pinstance(pinstance ∈ JET_INSTANCE inout) (r ∈ JET_ERR) { host expr call JetInit(&pinstance) stdcall lib "esent" }
     pub fn JetInit2(pinstance ∈ Option(ptr), grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetInit2 stdcall lib "esent" }
@@ -262,14 +271,20 @@ module windows/esent {
     pub fn JetEndExternalBackupInstance(instance ∈ JET_INSTANCE) (r ∈ JET_ERR) { host expr call JetEndExternalBackupInstance stdcall lib "esent" }
     pub fn JetEndExternalBackupInstance2(instance ∈ JET_INSTANCE, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetEndExternalBackupInstance2 stdcall lib "esent" }
     pub fn JetUnregisterCallback(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, cbtyp ∈ JET_CBTYP, hCallbackId ∈ JET_HANDLE) (r ∈ JET_ERR) { host expr call JetUnregisterCallback stdcall lib "esent" }
+    fn JetGetInstanceInfoA_made() (pcInstanceInfo ∈ JET_UINT32, paInstanceInfo ∈ basetsd.ULONG_PTR, r ∈ JET_ERR) { host expr call JetGetInstanceInfoA(&pcInstanceInfo, &paInstanceInfo) stdcall lib "esent" }
+    pub fn JetGetInstanceInfoA(z, step) { (pcInstanceInfo, paInstanceInfo, r) = JetGetInstanceInfoA_made(); (pcInstanceInfo, held.rows(paInstanceInfo, r == 0, false, pcInstanceInfo, 6 * basetsd.POINTER_BYTES, JET_INSTANCE_INFO_A_read, fn(p) { ignore(JetFreeBuffer_block(p)) }, z, step), r) }
     pub fn JetSetLS(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, ls ∈ JET_LS, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetSetLS stdcall lib "esent" }
     pub fn JetGetLS(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, grbit ∈ JET_GRBIT) (pls ∈ JET_LS, r ∈ JET_ERR) { host expr call JetGetLS(sesid, tableid, &pls, grbit) stdcall lib "esent" }
     pub fn JetOSSnapshotPrepare(grbit ∈ JET_GRBIT) (psnapId ∈ JET_OSSNAPID, r ∈ JET_ERR) { host expr call JetOSSnapshotPrepare(&psnapId, grbit) stdcall lib "esent" }
     pub fn JetOSSnapshotPrepareInstance(snapId ∈ JET_OSSNAPID, instance ∈ JET_INSTANCE, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotPrepareInstance stdcall lib "esent" }
+    fn JetOSSnapshotFreezeA_made(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (pcInstanceInfo ∈ JET_UINT32, paInstanceInfo ∈ basetsd.ULONG_PTR, r ∈ JET_ERR) { host expr call JetOSSnapshotFreezeA(snapId, &pcInstanceInfo, &paInstanceInfo, grbit) stdcall lib "esent" }
+    pub fn JetOSSnapshotFreezeA(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT, z, step) { (pcInstanceInfo, paInstanceInfo, r) = JetOSSnapshotFreezeA_made(snapId, grbit); (pcInstanceInfo, held.rows(paInstanceInfo, r == 0, false, pcInstanceInfo, 6 * basetsd.POINTER_BYTES, JET_INSTANCE_INFO_A_read, fn(p) { ignore(JetFreeBuffer_block(p)) }, z, step), r) }
     pub fn JetOSSnapshotThaw(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotThaw stdcall lib "esent" }
     pub fn JetOSSnapshotAbort(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotAbort stdcall lib "esent" }
     pub fn JetOSSnapshotTruncateLog(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotTruncateLog stdcall lib "esent" }
     pub fn JetOSSnapshotTruncateLogInstance(snapId ∈ JET_OSSNAPID, instance ∈ JET_INSTANCE, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotTruncateLogInstance stdcall lib "esent" }
+    fn JetOSSnapshotGetFreezeInfoA_made(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (pcInstanceInfo ∈ JET_UINT32, paInstanceInfo ∈ basetsd.ULONG_PTR, r ∈ JET_ERR) { host expr call JetOSSnapshotGetFreezeInfoA(snapId, &pcInstanceInfo, &paInstanceInfo, grbit) stdcall lib "esent" }
+    pub fn JetOSSnapshotGetFreezeInfoA(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT, z, step) { (pcInstanceInfo, paInstanceInfo, r) = JetOSSnapshotGetFreezeInfoA_made(snapId, grbit); (pcInstanceInfo, held.rows(paInstanceInfo, r == 0, false, pcInstanceInfo, 6 * basetsd.POINTER_BYTES, JET_INSTANCE_INFO_A_read, fn(p) { ignore(JetFreeBuffer_block(p)) }, z, step), r) }
     pub fn JetOSSnapshotEnd(snapId ∈ JET_OSSNAPID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetOSSnapshotEnd stdcall lib "esent" }
     pub fn JetConfigureProcessForCrashDump(grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetConfigureProcessForCrashDump stdcall lib "esent" }
     pub fn JetGetErrorInfoW(pvContext ∈ Option(ptr), pvResult ∈ Array(0..255) inout, InfoLevel ∈ JET_UINT32, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) where len(pvResult) <= 2^32-1 { host expr call JetGetErrorInfoW(pvContext, pvResult, len(pvResult), InfoLevel, grbit) stdcall lib "esent" }
@@ -1345,7 +1360,7 @@ module windows/esent {
 // left out, a pointer whose direction the header does not say: JetFreeBuffer
 // left out, a table of JET_INDEXRANGE, and a C table here is of bytes: JetIntersectIndexes
 // left out, a table of addresses: JetPrereadKeys
-// left out, an address answered through a pointer: JetEnumerateColumns, JetGetInstanceInfoA, JetGetInstanceInfoW, JetOSSnapshotFreezeA, JetOSSnapshotFreezeW, JetOSSnapshotGetFreezeInfoA, JetOSSnapshotGetFreezeInfoW
+// left out, an address answered through a pointer: JetEnumerateColumns
 // left out, it is given a function, and SAL does not say until when the host calls it: JetCompactA, JetCompactW, JetDefragment2A, JetDefragment2W, JetDefragment3A, JetDefragment3W, JetExternalRestore2A, JetExternalRestore2W, JetExternalRestoreA, JetExternalRestoreW, JetRegisterCallback
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): JetAddColumnW, JetAttachDatabase2W, JetAttachDatabaseW, JetBackupInstanceW, JetBackupW, JetBeginSessionW, JetCreateDatabase2W, JetCreateDatabaseW, JetCreateIndexW, JetCreateInstance2W, JetCreateInstanceW, JetCreateTableW, JetDefragmentW, JetDeleteColumn2W, JetDeleteColumnW, JetDeleteIndexW, JetDeleteTableW, JetDetachDatabase2W, JetDetachDatabaseW, JetEnableMultiInstanceW, JetGetAttachInfoInstanceW, JetGetAttachInfoW, JetGetColumnInfoW, JetGetCurrentIndexW, JetGetDatabaseFileInfoW, JetGetDatabaseInfoW, JetGetIndexInfoW, JetGetLogInfoInstance2W, JetGetLogInfoInstanceW, JetGetLogInfoW, JetGetObjectInfoW, JetGetSystemParameterW, JetGetTableColumnInfoW, JetGetTableIndexInfoW, JetGetTableInfoW, JetGetTruncateLogInfoInstanceW, JetInit3W, JetOpenDatabaseW, JetOpenFileInstanceW, JetOpenFileW, JetOpenTableW, JetRenameColumnW, JetRenameTableW, JetRestore2W, JetRestoreInstanceW, JetRestoreW, JetSetColumnDefaultValueW, JetSetCurrentIndex2W, JetSetCurrentIndex3W, JetSetCurrentIndex4W, JetSetCurrentIndexW, JetSetDatabaseSizeW, JetSetSystemParameterW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): JetAddColumnW, JetAttachDatabase2W, JetAttachDatabaseW, JetBackupInstanceW, JetBackupW, JetBeginSessionW, JetCreateDatabase2W, JetCreateDatabaseW, JetCreateIndexW, JetCreateInstance2W, JetCreateInstanceW, JetCreateTableW, JetDefragmentW, JetDeleteColumn2W, JetDeleteColumnW, JetDeleteIndexW, JetDeleteTableW, JetDetachDatabase2W, JetDetachDatabaseW, JetEnableMultiInstanceW, JetGetAttachInfoInstanceW, JetGetAttachInfoW, JetGetColumnInfoW, JetGetCurrentIndexW, JetGetDatabaseFileInfoW, JetGetDatabaseInfoW, JetGetIndexInfoW, JetGetInstanceInfoW, JetGetLogInfoInstance2W, JetGetLogInfoInstanceW, JetGetLogInfoW, JetGetObjectInfoW, JetGetSystemParameterW, JetGetTableColumnInfoW, JetGetTableIndexInfoW, JetGetTableInfoW, JetGetTruncateLogInfoInstanceW, JetInit3W, JetOSSnapshotFreezeW, JetOSSnapshotGetFreezeInfoW, JetOpenDatabaseW, JetOpenFileInstanceW, JetOpenFileW, JetOpenTableW, JetRenameColumnW, JetRenameTableW, JetRestore2W, JetRestoreInstanceW, JetRestoreW, JetSetColumnDefaultValueW, JetSetCurrentIndex2W, JetSetCurrentIndex3W, JetSetCurrentIndex4W, JetSetCurrentIndexW, JetSetDatabaseSizeW, JetSetSystemParameterW
 // left out, the type JET_VOID, which no header read defines: JetEndExternalBackup, JetTruncateLog

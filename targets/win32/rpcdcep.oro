@@ -9,6 +9,10 @@ module windows/rpcdcep {
     use windows/winnt
     pub set RPC_MESSAGE = record { Handle ∈ Option(rpcdce.RPC_BINDING_HANDLE), DataRepresentation ∈ minwindef.DWORD, Buffer ∈ basetsd.ULONG_PTR, BufferLength ∈ minwindef.UINT, ProcNum ∈ minwindef.UINT, TransferSyntax ∈ basetsd.ULONG_PTR, RpcInterfaceInformation ∈ basetsd.ULONG_PTR, ManagerEpv ∈ basetsd.ULONG_PTR, ImportContext ∈ basetsd.ULONG_PTR, RpcFlags ∈ minwindef.DWORD }
     repr RPC_MESSAGE c(Handle, DataRepresentation, Buffer, BufferLength, ProcNum, TransferSyntax, RpcInterfaceInformation, ReservedForRuntime ∈ ptr = 0, ManagerEpv, ImportContext, RpcFlags)
+    pub set RPC_SYNTAX_IDENTIFIER = record { SyntaxGUID ∈ guiddef.GUID, SyntaxVersion ∈ RPC_VERSION }
+    repr RPC_SYNTAX_IDENTIFIER c(SyntaxGUID, SyntaxVersion)
+    pub set RPC_VERSION = record { MajorVersion ∈ minwindef.WORD, MinorVersion ∈ minwindef.WORD }
+    repr RPC_VERSION c(MajorVersion, MinorVersion)
     pub fn I_RpcPauseExecution(Milliseconds ∈ minwindef.DWORD) () { host stmt call I_RpcPauseExecution stdcall lib "rpcrt4" }
     pub fn I_RpcGetExtendedError() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcGetExtendedError stdcall lib "rpcrt4" }
     pub fn I_RpcBindingInqWireIdForSnego(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (WireId ∈ minwindef.BYTE, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingInqWireIdForSnego(Binding, &WireId) stdcall lib "rpcrt4" }

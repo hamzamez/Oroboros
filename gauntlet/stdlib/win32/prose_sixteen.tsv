@@ -1,0 +1,230 @@
+# The sixteenth stage (gauntlet/results/winsixteen-2026-12-29.md): what 106 functions' pages say of a pointer, a length and who frees. The words are README.md's.
+appmodel.TryCreatePackageDependency	freed by	packageDependencyId held.HeapFree	its page: "The caller is responsible for freeing this resource", "by calling HeapFree"
+appmodel.TryCreatePackageDependency	is	lifetimeArtifact _In_opt_	its page: it "Must be NULL" where lifetimeKind is PackageDependencyLifetimeKind_Process
+appmodel.TryCreatePackageDependency	is	user _In_opt_	its page: "If NULL, the caller's user context is used"
+clfsw32.GetLogFileInformation	is	pinfoBuffer _Out_writes_bytes_(*cbBuffer)	its page: cbBuffer is its size in bytes
+clfsw32.GetLogFileInformation	one	cbBuffer	its page: a variable that "on input specifies the size, in bytes, of the metadata buffer"
+clfsw32.ValidateLog	is	pinfoBuffer _Out_writes_bytes_opt_(*pcbBuffer)	its page: [out, optional], and pcbBuffer is its size in bytes
+clfsw32.ValidateLog	one	pcbBuffer	its page: a variable that "on input, specifies the size of the pinfoBuffer metadata buffer, in bytes"
+clfsw32.ValidateLog	one	psaLogFile	its page: "A pointer to a SECURITY_ATTRIBUTES structure", which "can be NULL"
+combaseapi.CoQueryAuthenticationServices	freed by	asAuthSvc combaseapi.CoTaskMemFree	its page: "The caller must free the list when finished with it by calling the CoTaskMemFree function"
+eappapis.EapHostPeerClearConnection	freed by	ppEapError eappapis.EapHostPeerFreeEapError null	its page: "free this memory by calling EapHostPeerFreeEapError"; the address is NULL before the call
+eappapis.EapHostPeerClearConnection	good	true	its page: it is there "If error data is available", whatever the function answers, and is NULL where it is not
+eappapis.EapHostPeerEndSession	freed by	ppEapError eappapis.EapHostPeerFreeEapError null	its page: "free this memory by calling EapHostPeerFreeEapError"; the address is NULL before the call
+eappapis.EapHostPeerEndSession	good	true	its page: it is there "If error data is available", whatever the function answers, and is NULL where it is not
+eappapis.EapHostPeerProcessReceivedPacket	freed by	ppEapError eappapis.EapHostPeerFreeEapError null	its page: "free this memory by calling EapHostPeerFreeEapError"; the address is NULL before the call
+eappapis.EapHostPeerProcessReceivedPacket	good	true	its page: it is there "If error data is available", whatever the function answers, and is NULL where it is not
+eappapis.EapHostPeerSetUIContext	freed by	ppEapError eappapis.EapHostPeerFreeEapError null	its page: "free this memory by calling EapHostPeerFreeEapError"; the address is NULL before the call
+eappapis.EapHostPeerSetUIContext	good	true	its page: it is there "If error data is available", whatever the function answers, and is NULL where it is not
+elscore.MappingGetServices	freed by	prgServices elscore.MappingFreeServices	its page: "the application must free the pointer indicated by prgServices with a call to MappingFreeServices"
+elscore.MappingGetServices	made	prgServices MAPPING_SERVICE_INFO many pdwServicesCount	its page: "an array of MAPPING_SERVICE_INFO structures", and pdwServicesCount is "the number of retrieved services"
+esent.JetGetInstanceInfoA	freed by	paInstanceInfo esent.JetFreeBuffer	its page: "The caller is responsible for freeing this memory with JetFreeBuffer"
+esent.JetGetInstanceInfoA	good	r == 0	its page: "JET_errSuccess", 0 in esent.h, is "The operation completed successfully"
+esent.JetOSSnapshotFreezeA	freed by	paInstanceInfo esent.JetFreeBuffer	its page: "it must be freed later on by calling JetFreeBuffer", and where the call fails it "will not be filled"
+esent.JetOSSnapshotFreezeA	good	r == 0	its page: "JET_errSuccess", 0 in esent.h, is "The operation completed successfully"
+esent.JetOSSnapshotGetFreezeInfoA	freed by	paInstanceInfo esent.JetFreeBuffer	its page: "it must be freed later by calling JetFreeBuffer"
+esent.JetOSSnapshotGetFreezeInfoA	good	r == 0	its page: "JET_errSuccess", 0 in esent.h, is "The operation completed successfully"
+iscsidsc.AddIScsiConnectionA	is	Reserved _Reserved_	its page: it "should be null on input"
+iscsidsc.AddIScsiConnectionA	one	ConnectionId	its page: "An ISCSI_UNIQUE_CONNECTION_ID-type structure that, on output, receives" the connection's identifier
+iscsidsc.AddIScsiConnectionA	one	LoginOptions	its page: "A pointer to a structure of type ISCSI_LOGIN_OPTIONS"
+iscsidsc.AddIScsiConnectionA	one	TargetPortal	its page: "A pointer to an ISCSI_TARGET_PORTAL-type structure"
+iscsidsc.AddIScsiConnectionA	one	UniqueSessionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_SESSION_ID"
+iscsidsc.AddIScsiSendTargetPortalA	one	LoginOptions	its page: "A pointer to a structure of type ISCSI_LOGIN_OPTIONS"
+iscsidsc.AddIScsiSendTargetPortalA	one	Portal	its page: "A pointer to a structure of type ISCSI_TARGET_PORTAL"
+iscsidsc.GetDevicesForIScsiSessionA	is	Devices _Out_writes_to_(*DeviceCount, *DeviceCount)	its page: DeviceCount says how many fit, and how many were written
+iscsidsc.GetDevicesForIScsiSessionA	one	DeviceCount	its page: the "number of elements" that fit in the buffer, and then how many there are
+iscsidsc.GetDevicesForIScsiSessionA	one	UniqueSessionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_SESSION_ID"
+iscsidsc.GetIScsiSessionListA	is	SessionCount _Inout_	its page: one ULONG: a number given, and "receives the number" that were retrieved
+iscsidsc.GetIScsiSessionListA	is	SessionInfo _Out_writes_bytes_(*BufferSize)	its page: BufferSize is "the size, in bytes" of it
+iscsidsc.GetIScsiSessionListA	one	BufferSize	its page: "the size, in bytes, of the caller-allocated buffer that SessionInfo points to"
+iscsidsc.GetIScsiTargetInformationA	is	Buffer _Out_writes_bytes_(*BufferSize)	its page: BufferSize is its size in bytes
+iscsidsc.GetIScsiTargetInformationA	one	BufferSize	its page: "the size (in bytes) of the buffer that Buffer points to"
+iscsidsc.LoginIScsiTargetA	is	Mappings _Reserved_	its page: "If Mappings is null", the initiator selects; how many a table of them holds is not said, so none is given
+iscsidsc.LoginIScsiTargetA	one	LoginOptions	its page: "A pointer to a structure of type ISCSI_LOGIN_OPTIONS"
+iscsidsc.LoginIScsiTargetA	one	TargetPortal	its page: "Pointer to a structure of type ISCSI_TARGET_PORTAL"
+iscsidsc.LoginIScsiTargetA	one	UniqueConnectionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_CONNECTION_ID"
+iscsidsc.LoginIScsiTargetA	one	UniqueSessionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_SESSION_ID"
+iscsidsc.LogoutIScsiTarget	one	UniqueSessionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_SESSION_ID"
+iscsidsc.RefreshIScsiSendTargetPortalA	one	Portal	its page: "A pointer to a structure of type ISCSI_TARGET_PORTAL"
+iscsidsc.RemoveIScsiConnection	one	ConnectionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_CONNECTION_ID"
+iscsidsc.RemoveIScsiConnection	one	UniqueSessionId	its page: "A pointer to a structure of type ISCSI_UNIQUE_SESSION_ID"
+iscsidsc.RemoveIScsiPersistentTargetA	is	Portal _In_opt_	its page: one: "The portal through which the initiator connects to the target. If Portal is null", the target's logins on all of them
+iscsidsc.RemoveIScsiSendTargetPortalA	one	Portal	its page: "A pointer to a structure of type ISCSI_TARGET_PORTAL"
+iscsidsc.ReportActiveIScsiTargetMappingsA	is	Mappings _Out_writes_bytes_(*BufferSize)	its page: BufferSize is its "size, in bytes"
+iscsidsc.ReportActiveIScsiTargetMappingsA	one	BufferSize	its page: the "size, in bytes, of the buffer that Mappings points to"
+iscsidsc.ReportActiveIScsiTargetMappingsA	one	MappingCount	its page: it "receives the number of mappings"
+iscsidsc.ReportISNSServerListA	one	BufferSizeInChar	its page: the "number of list elements contained by the Buffer parameter"
+iscsidsc.ReportIScsiInitiatorListA	one	BufferSize	its page: the "number of list elements contained by the Buffer parameter"
+iscsidsc.ReportIScsiPersistentLoginsA	is	PersistentLoginInfo _Out_writes_bytes_(*BufferSizeInBytes)	its page: BufferSizeInBytes is its byte-size
+iscsidsc.ReportIScsiPersistentLoginsA	one	BufferSizeInBytes	its page: the "byte-size of the buffer space"
+iscsidsc.ReportIScsiPersistentLoginsA	one	Count	its page: it "receives a count of the elements"
+iscsidsc.ReportIScsiSendTargetPortalsA	is	PortalInfo _Out_writes_to_(*PortalCount, *PortalCount)	its page: PortalCount says how many fit, and how many were written
+iscsidsc.ReportIScsiSendTargetPortalsA	one	PortalCount	its page: it "on input, contains the number of entries in the PortalInfo array"
+iscsidsc.ReportIScsiSendTargetPortalsExA	is	PortalCount _Inout_	its page: one ULONG: it "on input, contains the number of entries", and then receives it
+iscsidsc.ReportIScsiSendTargetPortalsExA	is	PortalInfo _Out_writes_bytes_(*PortalInfoSize)	its page: PortalInfoSize is its byte-size
+iscsidsc.ReportIScsiSendTargetPortalsExA	one	PortalInfoSize	its page: the "byte-size of the buffer specified by PortalInfo"
+iscsidsc.ReportIScsiTargetPortalsA	is	Portals _Out_writes_to_(*ElementCount, *ElementCount)	its page: the "number of elements contained in this array is specified by the value of ElementCount"
+iscsidsc.ReportIScsiTargetPortalsA	one	ElementCount	its page: the "number of elements" of the array
+iscsidsc.ReportIScsiTargetPortalsA	one	TargetPortalTag	its page: "A USHORT value"
+iscsidsc.ReportIScsiTargetsA	one	BufferSize	its page: the "number of list elements contained by the Buffer parameter"
+iscsidsc.ReportPersistentIScsiDevicesA	one	BufferSizeInChar	its page: the "number of list elements contained by the Buffer parameter"
+iscsidsc.ReportRadiusServerListA	one	BufferSizeInChar	its page: the "number of list elements contained by the Buffer parameter"
+iscsidsc.SendScsiInquiry	is	ResponseBuffer _Out_writes_bytes_(*ResponseSize)	its page: ResponseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiInquiry	is	SenseBuffer _Out_writes_bytes_(*SenseSize)	its page: SenseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiInquiry	one	ResponseSize	its page: it "on input, specifies the byte-size of ResponseBuffer"
+iscsidsc.SendScsiInquiry	one	ScsiStatus	its page: one UCHAR, the status the target answered
+iscsidsc.SendScsiInquiry	one	SenseSize	its page: it "on input, contains the byte-size of SenseBuffer"
+iscsidsc.SendScsiInquiry	one	UniqueSessionId	its page: "A pointer to a ISCSI_UNIQUE_SESSION_ID structure"
+iscsidsc.SendScsiReadCapacity	is	ResponseBuffer _Out_writes_bytes_(*ResponseSize)	its page: ResponseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiReadCapacity	is	SenseBuffer _Out_writes_bytes_(*SenseSize)	its page: SenseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiReadCapacity	one	ResponseSize	its page: it "on input, specifies the byte-size of ResponseBuffer"
+iscsidsc.SendScsiReadCapacity	one	ScsiStatus	its page: one UCHAR, the status the target answered
+iscsidsc.SendScsiReadCapacity	one	SenseSize	its page: it "on input, contains the byte-size of SenseBuffer"
+iscsidsc.SendScsiReadCapacity	one	UniqueSessionId	its page: "A pointer to a ISCSI_UNIQUE_SESSION_ID structure"
+iscsidsc.SendScsiReportLuns	is	ResponseBuffer _Out_writes_bytes_(*ResponseSize)	its page: ResponseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiReportLuns	is	SenseBuffer _Out_writes_bytes_(*SenseSize)	its page: SenseSize is its byte-size; after the call it may be the size required, so nothing is said of how much was written
+iscsidsc.SendScsiReportLuns	one	ResponseSize	its page: it "on input, specifies the byte-size of ResponseBuffer"
+iscsidsc.SendScsiReportLuns	one	ScsiStatus	its page: one UCHAR, the status the target answered
+iscsidsc.SendScsiReportLuns	one	SenseSize	its page: it "on input, contains the byte-size of SenseBuffer"
+iscsidsc.SendScsiReportLuns	one	UniqueSessionId	its page: "A pointer to a ISCSI_UNIQUE_SESSION_ID structure"
+iscsidsc.SetIScsiGroupPresharedKey	is	Key _In_reads_bytes_(KeyLength)	its page: KeyLength is "The size, in bytes, of the preshared key"
+iscsidsc.SetIScsiInitiatorCHAPSharedSecret	is	SharedSecret _In_reads_bytes_(SharedSecretLength)	its page: SharedSecretLength is the "size, in bytes, of the shared secret contained by the buffer"
+iscsidsc.SetIScsiInitiatorRADIUSSharedSecret	is	SharedSecret _In_reads_bytes_(SharedSecretLength)	its page: SharedSecretLength is the "size, in bytes, of the shared secret contained by the buffer"
+ktmw32.GetNotificationResourceManager	is	TransactionNotification _Out_writes_bytes_(NotificationLength)	its page: NotificationLength is "The size of the TransactionNotification buffer, in bytes"
+ktmw32.GetNotificationResourceManager	one	ReturnLength	its page: "A pointer to a variable that receives the actual size of the notification"
+lmdfs.NetDfsGetSupportedNamespaceVersion	freed by	ppVersionInfo lmapibuf.NetApiBufferFree	its page: NetApiBufferFree's page: applications call it "to free the memory that other network management functions use internally to return information"
+lmdfs.NetDfsGetSupportedNamespaceVersion	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success"
+midles.MesInqProcEncodingId	sal	pInterfaceId _Out_	its page: "the address in which the identity of the interface used to encode the data will be written"
+midles.MesInqProcEncodingId	sal	pProcNum _Out_	its page: the "Number of the function used to encode the data", which the call is made to learn
+mprapi.MprAdminInterfaceGetInfo	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free this memory by calling MprAdminBufferFree"
+mprapi.MprAdminInterfaceGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprAdminInterfaceGetInfo	is	lplpbBuffer _Out_	its page: a pointer variable of the caller's, in which the address of the information is left
+mprapi.MprAdminInterfaceGetInfo	made	lplpbBuffer MPR_INTERFACE_0 when dwLevel 0	its page: its table of dwLevel: 0 is MPR_INTERFACE_0
+mprapi.MprAdminInterfaceTransportAdd	is	pInterfaceInfo _In_reads_bytes_(dwInterfaceInfoSize)	its page: dwInterfaceInfoSize is "the size, in bytes, of the information pointed to by pInterfaceInfo"
+mprapi.MprAdminInterfaceTransportGetInfo	freed by	ppInterfaceInfo mprapi.MprAdminBufferFree	its page: "Free this memory by calling MprAdminBufferFree"
+mprapi.MprAdminInterfaceTransportGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprAdminInterfaceTransportGetInfo	is	lpdwInterfaceInfoSize _Out_	its page: "This variable receives the size in bytes"; it may be NULL, and then nobody could read the block
+mprapi.MprAdminInterfaceTransportGetInfo	made	ppInterfaceInfo bytes many lpdwInterfaceInfoSize	its page: lpdwInterfaceInfoSize "receives the size in bytes of the interface information returned"
+mprapi.MprAdminInterfaceTransportSetInfo	is	pInterfaceInfo _In_reads_bytes_(dwInterfaceInfoSize)	its page: dwInterfaceInfoSize is "the size, in bytes, of the information pointed to by pInterfaceInfo"
+mprapi.MprAdminMIBEntryCreate	is	lpEntry _In_reads_bytes_(dwEntrySize)	its page: dwEntrySize is "the size, in bytes, of the data pointed to by" lpEntry
+mprapi.MprAdminMIBEntryDelete	is	lpEntry _In_reads_bytes_(dwEntrySize)	its page: dwEntrySize is "the size, in bytes, of the data pointed to by" lpEntry
+mprapi.MprAdminMIBEntryGet	freed by	lplpOutEntry mprapi.MprAdminMIBBufferFree	its page: "Free this memory by calling MprAdminMIBBufferFree"
+mprapi.MprAdminMIBEntryGet	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprAdminMIBEntryGet	is	lpInEntry _In_reads_bytes_(dwInEntrySize)	its page: dwInEntrySize is "the size, in bytes" of what lpInEntry points to
+mprapi.MprAdminMIBEntryGet	made	lplpOutEntry bytes many lpOutEntrySize	its page: lpOutEntrySize "receives the size in bytes of the data structure returned"
+mprapi.MprAdminMIBEntryGetFirst	freed by	lplpOutEntry mprapi.MprAdminMIBBufferFree	its page: "Free this memory by calling MprAdminMIBBufferFree"
+mprapi.MprAdminMIBEntryGetFirst	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprAdminMIBEntryGetFirst	is	lpInEntry _In_reads_bytes_(dwInEntrySize)	its page: dwInEntrySize is "the size, in bytes" of what lpInEntry points to
+mprapi.MprAdminMIBEntryGetFirst	made	lplpOutEntry bytes many lpOutEntrySize	its page: lpOutEntrySize "receives the size, in bytes, of the data structure that was returned"
+mprapi.MprAdminMIBEntryGetNext	freed by	lplpOutEntry mprapi.MprAdminMIBBufferFree	its page: "Free this memory by calling MprAdminMIBBufferFree"
+mprapi.MprAdminMIBEntryGetNext	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprAdminMIBEntryGetNext	is	lpInEntry _In_reads_bytes_(dwInEntrySize)	its page: dwInEntrySize is "the size, in bytes" of what lpInEntry points to
+mprapi.MprAdminMIBEntryGetNext	made	lplpOutEntry bytes many lpOutEntrySize	its page: lpOutEntrySize "receives the size in bytes of the data structure returned"
+mprapi.MprAdminMIBEntrySet	is	lpEntry _In_reads_bytes_(dwEntrySize)	its page: dwEntrySize is "the size, in bytes, of the data pointed to by" lpEntry
+mprapi.MprAdminTransportCreate	is	pClientInterfaceInfo _In_reads_bytes_opt_(dwClientInterfaceInfoSize)	its page: dwClientInterfaceInfoSize is "the size, in bytes, of the buffer"; "This parameter is optional"
+mprapi.MprAdminTransportCreate	is	pGlobalInfo _In_reads_bytes_(dwGlobalInfoSize)	its page: dwGlobalInfoSize is "the size, in bytes, of the data pointed to by the pGlobalInfo parameter"
+mprapi.MprAdminUserGetInfo	is	lpbBuffer _Out_writes_bytes_(262)	its page: it points to a RAS_USER_0 or a RAS_USER_1, which the caller allocates; mprapi.h gives the longer 262 bytes
+mprapi.MprAdminUserGetInfo	is	lpszServer _In_opt_	its page: "this parameter can be NULL"
+mprapi.MprAdminUserGetInfo	where	dwLevel < 2	its page: dwLevel "may be zero or one"
+mprapi.MprAdminUserSetInfo	is	lpbBuffer _In_reads_bytes_(262)	its page: it points to a RAS_USER_0 or a RAS_USER_1; mprapi.h gives the longer 262 bytes
+mprapi.MprAdminUserSetInfo	is	lpszServer _In_opt_	its page: "this parameter can be NULL"
+mprapi.MprAdminUserSetInfo	where	dwLevel < 2	its page: it "can be zero or one"
+mprapi.MprConfigFilterGetInfo	is	lpBuffer _Out_writes_bytes_(4)	its page: it "must be at least sizeof(MPR_FILTER_0) bytes long", a BOOL's 4 in mprapi.h
+mprapi.MprConfigFilterGetInfo	where	dwLevel == 0	its page: dwLevel "Must be zero"
+mprapi.MprConfigInterfaceGetInfo	freed by	lplpBuffer mprapi.MprConfigBufferFree	its page: "Free this buffer by calling MprConfigBufferFree"
+mprapi.MprConfigInterfaceGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NO_ERROR"
+mprapi.MprConfigInterfaceGetInfo	is	lplpBuffer _Out_	its page: a pointer variable of the caller's, in which the address of the information is left
+mprapi.MprConfigInterfaceGetInfo	made	lplpBuffer MPR_INTERFACE_0 when dwLevel 0	its page: its table of dwLevel: 0 is MPR_INTERFACE_0
+mrmresourceindexer.MrmCreateConfigInMemory	freed by	outputXmlData mrmresourceindexer.MrmFreeMemory	its page: "You must free the memory by calling MrmFreeMemory when you are done with it"
+mrmresourceindexer.MrmDumpPriDataInMemory	freed by	outputXmlData mrmresourceindexer.MrmFreeMemory	its page: "You must free the memory by calling MrmFreeMemory when you are done with it"
+mrmresourceindexer.MrmDumpPriFileInMemory	freed by	outputXmlData mrmresourceindexer.MrmFreeMemory	its page: "You must free the memory by calling MrmFreeMemory when you are done with it"
+ntsecapi.LsaQueryTrustedDomainInfo	freed by	Buffer ntsecapi.LsaFreeMemory	its page: "free the returned pointer by passing it to LsaFreeMemory"
+ntsecapi.LsaQueryTrustedDomainInfo	made	Buffer TRUSTED_DOMAIN_INFORMATION_EX when InformationClass 6	its page: its table of InformationClass, whose value 6 is this one in ntsecapi.h
+rasdlg.RASENTRYDLGA	size	dwSize	its page: RasEntryDlg's: "must specify sizeof(RASENTRYDLG)"
+rasdlg.RasEntryDlgA	sal	lpInfo _Inout_	its page: a structure of "additional input and output parameters"
+resapi.ClusterGetVolumeNameForVolumeMountPoint	is	lpszVolumeName _Out_writes_(cchBufferLength)	its page: cchBufferLength is "The length of the output buffer, in WCHARs"
+resapi.ClusterGetVolumePathName	is	lpszVolumePathName _Out_writes_(cchBufferLength)	its page: cchBufferLength is "The length of the output buffer, in WCHARs"
+resapi.ClusterPrepareSharedVolumeForBackup	is	lpszVolumeName _Out_writes_(*lpcchVolumeName)	its page: lpcchVolumeName "on input contains the size of the buffer (in WCHAR characters)"
+resapi.ClusterPrepareSharedVolumeForBackup	is	lpszVolumePathName _Out_writes_(*lpcchVolumePathName)	its page: lpcchVolumePathName "on input contains the size of the buffer (in WCHAR characters)"
+rtmv2.RtmCreateRouteEnum	one	CriteriaRoute	its page: which routes to enumerate, one RTM_ROUTE_INFO; it "is optional and can be set to NULL"
+rtmv2.RtmCreateRouteEnum	one	RtmEnumHandle	its page: "receives a pointer to a handle to the enumeration", one handle
+rtmv2.RtmCreateRouteEnum	one	StartDest	its page: "Pointer to an RTM_NET_ADDRESS structure"
+shlobj_core.DAD_AutoScroll	sal	pad _Inout_	its page: the coordinates and time "are returned in the AUTO_SCROLL_DATA structure"
+shlobj_core.DAD_AutoScroll	sal	pptNow _In_	its page: "A pointer to the current scroll coordinates"
+sqlext.SQLNativeSql	sal	pcbSqlStr _Out_	its page: TextLength2Ptr, "[Output]", in which it returns "the total number of characters"
+tapi.lineAddProvider	sal	lpdwPermanentProviderID _Out_	its page: "receives the permanent provider identifier"
+tapi.lineAddProviderA	sal	lpdwPermanentProviderID _Out_	its page: "receives the permanent provider identifier"
+tapi.lineConfigDialogEdit	sal	lpDeviceConfigIn _In_reads_bytes_(dwSize)	its page: dwSize is the "Number of bytes in the structure pointed to by lpDeviceConfigIn"
+tapi.lineConfigDialogEdit	sal	lpDeviceConfigOut _Inout_	its page: the application "should set the dwTotalSize member" of it before the call
+tapi.lineConfigDialogEdit	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.lineConfigDialogEditA	sal	lpDeviceConfigIn _In_reads_bytes_(dwSize)	its page: dwSize is the "Number of bytes in the structure pointed to by lpDeviceConfigIn"
+tapi.lineConfigDialogEditA	sal	lpDeviceConfigOut _Inout_	its page: the application "should set the dwTotalSize member" of it before the call
+tapi.lineConfigDialogEditA	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.lineGenerateTone	sal	lpTones _In_reads_(dwNumTones)	its page: dwNumTones is the "Number of entries in the lpTones array"
+tapi.lineGetAddressID	sal	lpdwAddressID _Out_	its page: "where the address identifier is returned"
+tapi.lineGetAddressID	sal	lpsAddress _In_reads_(dwSize)	its page: dwSize is the "Size, in bytes, of the address contained in lpsAddress"
+tapi.lineGetAddressIDA	sal	lpdwAddressID _Out_	its page: "where the address identifier is returned"
+tapi.lineGetAddressIDA	sal	lpsAddress _In_reads_(dwSize)	its page: dwSize is the "Size, in bytes, of the address contained in lpsAddress"
+tapi.lineGetAppPriority	sal	lpExtensionID _In_	its page: "This parameter is ignored"
+tapi.lineGetAppPriority	sal	lpExtensionName _Inout_	its page: "This parameter is ignored"
+tapi.lineGetAppPriority	sal	lpdwPriority _Out_	its page: "into which TAPI writes the priority of the application"
+tapi.lineGetAppPriorityA	sal	lpExtensionID _In_	its page: "This parameter is ignored"
+tapi.lineGetAppPriorityA	sal	lpExtensionName _Inout_	its page: "This parameter is ignored"
+tapi.lineGetAppPriorityA	sal	lpdwPriority _Out_	its page: "into which TAPI writes the priority of the application"
+tapi.lineGetIcon	sal	lphIcon _Out_	its page: "memory location in which the handle to the icon is returned", an icon that is the provider's resource, and no word of ending it
+tapi.lineGetIcon	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.lineGetIconA	sal	lphIcon _Out_	its page: "memory location in which the handle to the icon is returned", an icon that is the provider's resource, and no word of ending it
+tapi.lineGetIconA	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.lineGetMessage	sal	lpMessage _Out_	its page: "Upon successful return", the structure "contains the next message"
+tapi.lineMonitorTones	sal	lpToneList _In_reads_opt_(dwNumEntries)	its page: dwNumEntries is the "Number of entries in lpToneList"; NULL there ends the monitoring
+tapi.lineNegotiateExtVersion	sal	lpdwExtVersion _Out_	its page: it "contains the extension version number that was negotiated"
+tapi.lineOpen	is	lpCallParams _Reserved_	its page: it is "only used if LINEMAPPER or LINEOPENOPTION_PROXY is used", which this declaration asks not
+tapi.lineOpen	number	dwCallbackInstance	its page: it is "not interpreted by the Telephony API"
+tapi.lineOpen	sal	lphLine _Out_	its page: "loaded with the handle representing the opened line device"
+tapi.lineOpen	where	dwDeviceID != 4294967295	its page: LINEMAPPER, with which it reads lpCallParams
+tapi.lineOpen	where	dwPrivileges < 1073741824	its page: the options from LINEOPENOPTION_PROXY up, with which it reads lpCallParams
+tapi.lineOpenA	is	lpCallParams _Reserved_	its page: it is "only used if LINEMAPPER or LINEOPENOPTION_PROXY is used", which this declaration asks not
+tapi.lineOpenA	number	dwCallbackInstance	its page: it is "not interpreted by the Telephony API"
+tapi.lineOpenA	sal	lphLine _Out_	its page: "loaded with the handle representing the opened line device"
+tapi.lineOpenA	where	dwDeviceID != 4294967295	its page: LINEMAPPER, with which it reads lpCallParams
+tapi.lineOpenA	where	dwPrivileges < 1073741824	its page: the options from LINEOPENOPTION_PROXY up, with which it reads lpCallParams
+tapi.lineSetAppPriority	sal	lpExtensionID _In_	its page: "This parameter is ignored"
+tapi.lineSetAppPriorityA	sal	lpExtensionID _In_	its page: "This parameter is ignored"
+tapi.lineSetDevConfig	sal	lpDeviceConfig _In_reads_bytes_(dwSize)	its page: dwSize is the "Number of bytes in the structure pointed to by lpDeviceConfig"
+tapi.lineSetDevConfigA	sal	lpDeviceConfig _In_reads_bytes_(dwSize)	its page: dwSize is the "Number of bytes in the structure pointed to by lpDeviceConfig"
+tapi.lineSetMediaControl	sal	lpCallStateList _In_reads_opt_(dwCallStateNumEntries)	its page: dwCallStateNumEntries is the "Number of entries in lpCallStateList"; NULL leaves the list as it was
+tapi.lineSetMediaControl	sal	lpDigitList _In_reads_opt_(dwDigitNumEntries)	its page: dwDigitNumEntries is the "Number of entries in the lpDigitList"; NULL leaves the list as it was
+tapi.lineSetMediaControl	sal	lpMediaList _In_reads_opt_(dwMediaNumEntries)	its page: dwMediaNumEntries is the "Number of entries in lpMediaList"; NULL leaves the list as it was
+tapi.lineSetMediaControl	sal	lpToneList _In_reads_opt_(dwToneNumEntries)	its page: dwToneNumEntries is the "Number of entries in lpToneList"; NULL leaves the list as it was
+tapi.lineTranslateAddress	sal	lpTranslateOutput _Inout_	its page: the application "must set the dwTotalSize member" of it before the call
+tapi.phoneGetData	sal	lpData _Out_writes_bytes_(dwSize)	its page: it "uploads a maximum of dwSize bytes" into the memory lpData points to
+tapi.phoneGetIcon	sal	lphIcon _Out_	its page: "memory location in which the handle to the icon is returned", an icon that is the provider's resource, and no word of ending it
+tapi.phoneGetIcon	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.phoneGetIconA	sal	lphIcon _Out_	its page: "memory location in which the handle to the icon is returned", an icon that is the provider's resource, and no word of ending it
+tapi.phoneGetIconA	sal	lpszDeviceClass _In_opt_	its page: it is "optional and can be left NULL"
+tapi.phoneGetMessage	sal	lpMessage _Out_	its page: "Upon successful return", the structure "contains the next message"
+tapi.phoneGetStatusMessages	sal	lpdwButtonModes _Out_	its page: a DWORD holding flags, which the function queries
+tapi.phoneGetStatusMessages	sal	lpdwButtonStates _Out_	its page: a DWORD holding flags, which the function queries
+tapi.phoneGetStatusMessages	sal	lpdwPhoneStates _Out_	its page: a DWORD holding flags, which the function queries
+tapi.phoneNegotiateExtVersion	sal	lpdwExtVersion _Out_	its page: "in which the extension version number that was negotiated is returned"
+tapi.phoneOpen	number	dwCallbackInstance	its page: it is "not interpreted by the Telephony API"
+tapi.phoneOpen	sal	lphPhone _Out_	its page: "Pointer to an HPHONE handle that identifies the open phone device"
+wcmapi.WCM_PROFILE_INFO_LIST	list	ProfileInfo dwNumberOfItems	its page: "The number of profiles in the list"
+wcmapi.WcmGetProfileList	freed by	ppProfileList wcmapi.WcmFreeMemory	its page: WcmFreeMemory's page has it "release memory resources allocated by the WCM functions"
+wcmapi.WcmGetProfileList	good	r == 0	its page: "Returns ERROR_SUCCESS if successful"
+wcmapi.WcmQueryProperty	freed by	ppData wcmapi.WcmFreeMemory	its page: WcmFreeMemory's page has it "release memory resources allocated by the WCM functions"
+wcmapi.WcmQueryProperty	good	r == 0	its page: "Returns ERROR_SUCCESS if successful"
+wincred.CredUIPromptForWindowsCredentialsA	freed by	ppvOutAuthBuffer combaseapi.CoTaskMemFree	its page: "free it by calling the CoTaskMemFree function"
+wincred.CredUIPromptForWindowsCredentialsA	good	r == 0	its page: "If the function succeeds, the function returns ERROR_SUCCESS"
+winhttp.WinHttpSetDefaultProxyConfiguration	one	pProxyInfo	its page: "A pointer to a variable of type WINHTTP_PROXY_INFO"
+winldap.ldap_get_paged_count	sal	TotalCount _Out_	its page: [out], "The total pages in the search results"
+winppi.GdiPlayPageEMF	sal	prectBorder _In_opt_	its page: "specifying the page's border rectangle (if any). Can be NULL"
+winppi.GdiPlayPageEMF	sal	prectClip _In_opt_	its page: the page's clip region "(if any). Can be NULL"
+winppi.GdiPlayPageEMF	sal	prectDocument _In_	its page: "pointer to a RECT structure specifying the rectangle into which the page is to be drawn"
+winppi.GdiStartDocEMF	sal	pDocInfo _In_	its page: "Caller-supplied pointer to a DOCINFOW structure"
+wlanapi.DOT11_NETWORK_LIST	list	Network dwNumberOfItems	its page: "Contains the number of items in the Network member"
+wlanapi.WlanGetFilterList	freed by	ppNetworkList wlanapi.WlanFreeMemory	its page: "Any memory returned from Native Wifi functions must be freed", WlanFreeMemory's page
+wlanapi.WlanGetFilterList	good	r == 0	its page: "If the function succeeds, the return value is ERROR_SUCCESS"
+wlanapi.WlanQueryAutoConfigParameter	freed by	ppData wlanapi.WlanFreeMemory	its page: "Any memory returned from Native Wifi functions must be freed", WlanFreeMemory's page
+wlanapi.WlanQueryAutoConfigParameter	good	r == 0	its page: "If the function succeeds, the return value is ERROR_SUCCESS"
+wlanapi.WlanQueryAutoConfigParameter	made	ppData bytes many pdwDataSize	its page: pdwDataSize "Specifies the size of the ppData parameter, in bytes"

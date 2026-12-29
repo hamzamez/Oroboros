@@ -3,13 +3,18 @@
 module windows/winppi {
     use windows/minwindef
     use windows/windef
+    use windows/wingdi
     use windows/winnt
     pub fn GdiDeleteSpoolFileHandle(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiDeleteSpoolFileHandle stdcall lib "gdi32" }
     pub fn GdiGetPageCount(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GdiGetPageCount stdcall lib "gdi32" }
     pub fn GdiGetDC(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ Option(windef.HDC)) { host expr call GdiGetDC stdcall lib "gdi32" niche NULL }
+    pub fn GdiStartDocEMF(SpoolFileHandle ∈ winnt.HANDLE, pDocInfo ∈ wingdi.DOCINFOW) (r ∈ minwindef.BOOL) { host expr call GdiStartDocEMF(SpoolFileHandle, &pDocInfo) stdcall lib "gdi32" }
     pub fn GdiStartPageEMF(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiStartPageEMF stdcall lib "gdi32" }
+    pub fn GdiPlayPageEMF(SpoolFileHandle ∈ winnt.HANDLE, hemf ∈ winnt.HANDLE, prectDocument ∈ windef.RECT, prectBorder ∈ Option(ptr), prectClip ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call GdiPlayPageEMF(SpoolFileHandle, hemf, &prectDocument, prectBorder, prectClip) stdcall lib "gdi32" }
+    pub fn GdiPlayPageEMF_prectBorder(SpoolFileHandle ∈ winnt.HANDLE, hemf ∈ winnt.HANDLE, prectDocument ∈ windef.RECT, prectBorder ∈ windef.RECT, prectClip ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call GdiPlayPageEMF(SpoolFileHandle, hemf, &prectDocument, &prectBorder, prectClip) stdcall lib "gdi32" }
+    pub fn GdiPlayPageEMF_prectClip(SpoolFileHandle ∈ winnt.HANDLE, hemf ∈ winnt.HANDLE, prectDocument ∈ windef.RECT, prectBorder ∈ Option(ptr), prectClip ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call GdiPlayPageEMF(SpoolFileHandle, hemf, &prectDocument, prectBorder, &prectClip) stdcall lib "gdi32" }
     pub fn GdiEndPageEMF(SpoolFileHandle ∈ winnt.HANDLE, dwOptimization ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call GdiEndPageEMF stdcall lib "gdi32" }
     pub fn GdiEndDocEMF(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiEndDocEMF stdcall lib "gdi32" }
     pub EMF_PP_COLOR_OPTIMIZATION = 1
 }
-// left out, a pointer whose direction the header does not say: GdiGetDevmodeForPage, GdiGetPageHandle, GdiGetSpoolFileHandle, GdiPlayPageEMF, GdiResetDCEMF, GdiStartDocEMF
+// left out, a pointer whose direction the header does not say: GdiGetDevmodeForPage, GdiGetPageHandle, GdiGetSpoolFileHandle, GdiResetDCEMF

@@ -1,6 +1,7 @@
 // clfs.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/clfs.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/clfs {
+    use windows/guiddef
     use windows/minwindef
     use windows/winnt
     pub set CLFS_CONTAINER_ID = 0..2^32-1
@@ -8,6 +9,8 @@ module windows/clfs {
     pub set CLFS_LOG_ARCHIVE_MODE = -2^31..2^31-1
     pub set CLFS_RECORD_TYPE = 0..2^8-1
     pub set CLFS_SCAN_MODE = 0..2^8-1
+    pub set CLS_INFORMATION = record { TotalAvailable ∈ winnt.LONGLONG, CurrentAvailable ∈ winnt.LONGLONG, TotalReservation ∈ winnt.LONGLONG, BaseFileSize ∈ winnt.ULONGLONG, ContainerSize ∈ winnt.ULONGLONG, TotalContainers ∈ minwindef.ULONG, FreeContainers ∈ minwindef.ULONG, TotalClients ∈ minwindef.ULONG, Attributes ∈ minwindef.ULONG, FlushThreshold ∈ minwindef.ULONG, SectorSize ∈ minwindef.ULONG, MinArchiveTailLsn ∈ CLS_LSN, BaseLsn ∈ CLS_LSN, LastFlushedLsn ∈ CLS_LSN, LastLsn ∈ CLS_LSN, RestartLsn ∈ CLS_LSN, Identity ∈ guiddef.GUID }
+    repr CLS_INFORMATION c(TotalAvailable, CurrentAvailable, TotalReservation, BaseFileSize, ContainerSize, TotalContainers, FreeContainers, TotalClients, Attributes, FlushThreshold, SectorSize, MinArchiveTailLsn, BaseLsn, LastFlushedLsn, LastLsn, RestartLsn, Identity)
     pub set CLS_LSN = record { Internal ∈ winnt.ULONGLONG }
     repr CLS_LSN c(Internal)
     pub fn LsnEqual(plsn1 ∈ CLS_LSN, plsn2 ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnEqual(&plsn1, &plsn2) stdcall lib "clfsw32" }

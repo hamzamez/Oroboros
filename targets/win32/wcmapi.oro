@@ -1,14 +1,30 @@
 // wcmapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wcmapi.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wcmapi {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
+    pub set WCM_MEDIA_TYPE = -2^31..2^31-1
+    pub set WCM_PROFILE_INFO = record { strProfileName ∈ Array(0..255), AdapterGUID ∈ guiddef.GUID, Media ∈ WCM_MEDIA_TYPE }
+    repr WCM_PROFILE_INFO c(strProfileName[512], AdapterGUID, Media)
+    fn WCM_PROFILE_INFO_at(p ∈ ptr) (e ∈ WCM_PROFILE_INFO) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn WCM_PROFILE_INFO_read(p ∈ ptr) (WCM_PROFILE_INFO) { WCM_PROFILE_INFO_at(p) }
     pub set WCM_PROPERTY = -2^31..2^31-1
+    fn WcmFreeMemory_block(a1 ∈ ptr) () { host stmt call WcmFreeMemory stdcall lib "wcmapi" }
+    fn WcmQueryProperty_made(pInterface ∈ Option(ptr), strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 ensure strProfileName' == strProfileName { host expr call WcmQueryProperty(pInterface, strProfileName, Property, NULL, &pdwDataSize, &ppData) stdcall lib "wcmapi" }
+    pub fn WcmQueryProperty(pInterface ∈ Option(ptr), strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ Option(Array(0..255)), r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 { (pdwDataSize, ppData, r) = WcmQueryProperty_made(pInterface, strProfileName, Property); (pdwDataSize, held.once(ppData, r == 0, false, fn(p) { held.table(p, pdwDataSize) }, fn(p) { WcmFreeMemory_block(p) }), r) }
+    fn WcmQueryProperty_pInterface_made(pInterface ∈ guiddef.GUID, strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 ensure strProfileName' == strProfileName { host expr call WcmQueryProperty(&pInterface, strProfileName, Property, NULL, &pdwDataSize, &ppData) stdcall lib "wcmapi" }
+    pub fn WcmQueryProperty_pInterface(pInterface ∈ guiddef.GUID, strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ Option(Array(0..255)), r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 { (pdwDataSize, ppData, r) = WcmQueryProperty_pInterface_made(pInterface, strProfileName, Property); (pdwDataSize, held.once(ppData, r == 0, false, fn(p) { held.table(p, pdwDataSize) }, fn(p) { WcmFreeMemory_block(p) }), r) }
+    fn WcmQueryProperty_null_made(pInterface ∈ Option(ptr), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call WcmQueryProperty(pInterface, NULL, Property, NULL, &pdwDataSize, &ppData) stdcall lib "wcmapi" }
+    pub fn WcmQueryProperty_null(pInterface ∈ Option(ptr), Property ∈ WCM_PROPERTY) (pdwDataSize ∈ minwindef.DWORD, ppData ∈ Option(Array(0..255)), r ∈ minwindef.DWORD) { (pdwDataSize, ppData, r) = WcmQueryProperty_null_made(pInterface, Property); (pdwDataSize, held.once(ppData, r == 0, false, fn(p) { held.table(p, pdwDataSize) }, fn(p) { WcmFreeMemory_block(p) }), r) }
     pub fn WcmSetProperty(pInterface ∈ Option(ptr), strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 && len(pbData) <= 2^32-1 ensure strProfileName' == strProfileName && pbData' == pbData { host expr call WcmSetProperty(pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
     pub fn WcmSetProperty_pInterface(pInterface ∈ guiddef.GUID, strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 && len(pbData) <= 2^32-1 ensure strProfileName' == strProfileName && pbData' == pbData { host expr call WcmSetProperty(&pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
     pub fn WcmSetProperty_null_strProfileName(pInterface ∈ Option(ptr), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call WcmSetProperty(pInterface, NULL, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
     pub fn WcmSetProperty_null_pbData(pInterface ∈ Option(ptr), strProfileName ∈ Array(0..255), Property ∈ WCM_PROPERTY, dwDataSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(strProfileName) >= 2 && len(strProfileName) % 2 == 0 && strProfileName[len(strProfileName)-1] == 0 && strProfileName[len(strProfileName)-2] == 0 && dwDataSize == 0 ensure strProfileName' == strProfileName { host expr call WcmSetProperty(pInterface, strProfileName, Property, NULL, dwDataSize, NULL) stdcall lib "wcmapi" }
     pub fn WcmSetProperty_null_tables(pInterface ∈ Option(ptr), Property ∈ WCM_PROPERTY, dwDataSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where dwDataSize == 0 { host expr call WcmSetProperty(pInterface, NULL, Property, NULL, dwDataSize, NULL) stdcall lib "wcmapi" }
+    fn WcmGetProfileList_made() (ppProfileList ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call WcmGetProfileList(NULL, &ppProfileList) stdcall lib "wcmapi" }
+    pub fn WcmGetProfileList(z, step) { (ppProfileList, r) = WcmGetProfileList_made(); (held.list(ppProfileList, r == 0, false, fn(p) { held.number(held.past(p, 0)) }, fn(p) { held.past(p, 4) }, 532, WCM_PROFILE_INFO_read, fn(p) { WcmFreeMemory_block(p) }, z, step), r) }
     pub WCM_API_VERSION_1_0 = 1
     pub WCM_API_VERSION = 1
     pub WCM_UNKNOWN_DATAPLAN_STATUS = 4294967295
@@ -41,4 +57,3 @@ module windows/wcmapi {
 }
 // left out, SAL says _GrouP_ of a pointer, and no more: WcmFreeMemory
 // left out, WCM_PROFILE_INFO_LIST: its last field, ProfileInfo, is as long as the rest of it: WcmSetProfileList
-// left out, an address answered through a pointer: WcmGetProfileList, WcmQueryProperty

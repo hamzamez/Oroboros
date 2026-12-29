@@ -979,6 +979,58 @@ export fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {
 oro: greet, line 16: the notation's text is refused at line 16, column 72, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
 ```
 
+**The text decides how the loop goes, and the run may not.** The loop is gone from the program
+because each of its guards was known while compiling: where the text ends, where a brace stands. A
+guard that asks about what a hole came to is a question for the run. This notation adds up its holes,
+and has one line that tries to stop early:
+
+<!-- part docs/book/code/notation/no-total.oro -->
+```oro
+pub notation total(w ∈ String, of) {
+    b = utf8_encode(w)
+    loop i = 0, a = 0, n = 0 {
+        i >= len(b) -> n
+        n > 100 -> n                                          // enough: stop here
+        b[i] == 123 -> again(i + 1, i + 1, n)                 // {
+        b[i] == 125 -> again(i + 1, i + 1, n + of(a, i))      // }
+        else -> again(i + 1, a, n)
+    }
+}
+
+export fn sum(x ∈ 0..1000, y ∈ 0..1000) (Int) { total {{x} and {y} and {x * y}} }
+```
+
+<!-- gen go docs/book/code/notation/no-total.oro -->
+```
+oro: sum, line 14: a notation asks for an expression of its text at a place that is not known while compiling: which one it is, and how often the loop round it goes, is for the text to say, and here something the program works out has a part in it
+```
+
+`n` is the sum so far, which only the run knows, so whether the loop asks for the next hole would be
+the run's to say. Without that line the text says it all, and nothing of the loop is left:
+
+<!-- gen go docs/book/code/notation/total.oro -->
+```go
+…
+	return ((v0 + v1) + (v0 * v1))
+…
+```
+
+A guard on a value of the program's that *is* known while compiling is no trouble. The same notation,
+line and all, with numbers written in the holes:
+
+<!-- part docs/book/code/notation/known-total.oro -->
+```oro
+export fn main() { io.print_int(total {{3} and {4}}); io.print_int(total {{300} and {4}}) }
+```
+
+<!-- run go docs/book/code/notation/known-total.oro -->
+```
+7
+300
+```
+
+The second stopped after its first hole. That is ordinary staging, as everywhere in the language.
+
 ### Who decides what goes in a hole
 
 On Christmas Day of 1998 the hackers' magazine *Phrack* printed an article on the weaknesses of
@@ -1153,8 +1205,8 @@ known is run while compiling, after its proof
 The article of 1998 is rain.forest.puppy, *NT Web Technology Vulnerabilities*, Phrack 54, of 25
 December; it is widely credited with bringing the fault to the public, and nobody claims it was the
 first to know of it. The comic is xkcd 327, *Exploits of a Mom*, of October 2007. Tagged templates
-are in ECMAScript 2015. That a notation's loop may be said to refuse a guard on the program's value,
-and does not, is finding 394 in the [index](README.md).
+are in ECMAScript 2015. How the passage on a guard came to say "known while compiling" is finding
+394 in the [index](README.md).
 
 ---
 

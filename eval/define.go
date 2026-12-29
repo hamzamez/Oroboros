@@ -347,13 +347,14 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.elementsOf(sig, as)
 	e.given(name, as)
 	as = e.header(c, as)
+	// A PARAMETER NOTHING HAS NAMED IS SAID BY ITS NAME where something of the body is refused: a lemma's step (the book's finding 326), and what a definition does with a double, `round(F32, w * h)`, said "`…` * `…`". PlantLemmaUnnamed.
+	for i, q := range sig.Params {
+		if d, ok := e.read(as[i]).(dyn); ok && !PlantLemmaUnnamed {
+			e.nameBound(d.v, q.Name)
+		}
+	}
 	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
 		e.proving, e.provingAt, e.given_ = name, as, false
-		for i, q := range sig.Params { // a parameter nothing has named is said by its name where a step is refused (the book's finding 326). PlantLemmaUnnamed.
-			if d, ok := e.read(as[i]).(dyn); ok && !PlantLemmaUnnamed {
-				e.nameBound(d.v, q.Name)
-			}
-		}
 		e.unknowns = &params
 	}
 	e.owesBody = owing
@@ -423,7 +424,7 @@ func (p *Program) unsaid(ty string) (string, bool) {
 	return "", false
 }
 
-// PlantLemmaUnnamed says a lemma's parameter as `…` (TestALemmaIsAnInduction).
+// PlantLemmaUnnamed says a definition's parameter that its body names nowhere as `…` (TestALemmaIsAnInduction).
 var PlantLemmaUnnamed bool
 
 // unknowns is a refusal a definition's body met at unknowns.
@@ -921,6 +922,29 @@ var PlantCellLeftUnclaimed bool
 // PlantSumComponentWhole numbers a sum among the results as one component (TestAnEnsureNamesAComponent).
 var PlantSumComponentWhole bool
 
+// leavesOut is whether a `case` of a definition leaves a constructor without an arm: that its values are never of it is a claim of the definition's, asked of it whoever calls it (core.decideArms). A constructor of a language that every program
+// must answer for was refused where the arms are counted, and a definition nobody calls would otherwise compile without its arm. PlantLeftOutUnasked.
+func (p *Program) leavesOut(name string) bool {
+	d := p.Defs[name]
+	if d == nil || d.Kind != core.KFn || PlantLeftOutUnasked {
+		return false
+	}
+	var in func(t *core.Term) bool
+	in = func(t *core.Term) bool {
+		if t == nil {
+			return false
+		}
+		if t.Kind == core.KStr && strings.HasPrefix(t.Str, core.CaseCoverDef+core.SaidSep) {
+			return true
+		}
+		return slices.ContainsFunc(t.Kids, in)
+	}
+	return in(d)
+}
+
+// PlantLeftOutUnasked asks that a `case` covers its value of each call alone (TestACaseNeedsNoArmForWhatItsSetLeavesOut).
+var PlantLeftOutUnasked bool
+
 // Claims decides every definition's claim, its program's and its libraries', whether anything calls it or not (ADR 0204).
 func (p *Program) Claims() (err error) {
 	// A SET'S NAME DENOTES A SET (ADR 0073), on every header the program defines, called or not: the old checker asked it and the
@@ -952,7 +976,7 @@ func (p *Program) Claims() (err error) {
 	}
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) && len(p.familyAt(n)) == 0 && (!isMember(n) || PlantMemberForgottenAgain) {
+		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig) || p.leavesOut(n)) && len(p.familyAt(n)) == 0 && (!isMember(n) || PlantMemberForgottenAgain) {
 			ns = append(ns, n)
 		}
 	}

@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -31,6 +32,40 @@ func TestATableMadeByARuleIsTheRule(t *testing.T) {
 	defer func() { ir.PlantInstanceOfSumsAlone = false }()
 	if ask("a[i] / 10", "a[i] / 10") == nil {
 		t.Error("planted: a quotient's instance is known still")
+	}
+}
+
+// A TABLE OF A FUNCTION OF CASES IS THE FUNCTION'S, however many they are (chosenAt): of three it was and of four not.
+func TestATableOfAFunctionOfManyCases(t *testing.T) {
+	planted.Beside(t)
+	src := func(n int, off int) string {
+		cases, says := "", ""
+		for k := range n {
+			cases += fmt.Sprintf("l < %d -> %d; ", 10*(k+1), k+1)
+			is := k + 1
+			if k == n-1 {
+				is += off
+			}
+			says += fmt.Sprintf("(%d <= l && l < %d ⇒ d == %d) && ", 10*k, 10*(k+1), is)
+		}
+		return fmt.Sprintf("fn f(l ∈ 0..255) (d ∈ 0..99) { case { %selse -> 99 } }\n", cases) +
+			fmt.Sprintf("export fn g(x ∈ 0..255) (Int) {\n    t = alloc(array { f(l) : l ∈ 0..255 })\n    assert ∀ l ∈ 0..255 : { d = t[l]; %s(l >= %d ⇒ d == 99) }\n    t[x]\n}\n", says, 10*n)
+	}
+	for _, n := range []int{2, 3, 4, 9} {
+		if _, err := onGo(t, src(n, 0)); err != nil {
+			t.Errorf("%d cases: %v", n, err)
+		}
+		if _, err := onGo(t, src(n, 1)); err == nil || !strings.Contains(err.Error(), "`assert`") {
+			t.Errorf("%d cases, the last said to be one more: %v; want it refused", n, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantInnerChoiceApart = true
+	defer func() { ir.PlantInnerChoiceApart = false }()
+	if _, err := onGo(t, src(9, 0)); err == nil {
+		t.Error("planted: with each case reached apart, a table of nine is known still")
 	}
 }
 
@@ -181,4 +216,22 @@ func TestAnEntryInAClaimIsRead(t *testing.T) {
 		{"past the table", each("0", same), "t[i] is an indexing"},
 	})
 	logicPlanted(t, &eval.PlantEntryInClaimUnrun, "the entry a term", each("1", same), "does not follow")
+}
+
+// A NAME IN A PRODUCT IS WHAT IT NAMES (multiplied): p·r of an r that is -s and an a that is -p was no product of theirs.
+func TestANameInAProductIsWhatItNames(t *testing.T) {
+	planted.Beside(t)
+	src := func(where, says, gives string) string {
+		return "fn g(p ∈ Int, a ∈ Int, s ∈ Int) (r ∈ Int) where " + where + " ensure " + says + " { " + gives + " }\nexport fn f(p ∈ 0..9) (Int) { g(p, -p, 3) }"
+	}
+	const no = "does not establish its `ensure`"
+	logicAsk(t, []logicCase{
+		{"a is -p", src("a == -p", "p * r == a * s", "-s"), ""},
+		{"a and p are opposite", src("a + p == 0", "p * r == a * s", "-s"), ""},
+		{"by a sum", src("a == -p", "p * r + a == a * s", "1 - s"), ""},
+		{"the other sign", src("a == -p", "p * r == a * s", "s"), no},
+		{"one more", src("a == -p", "p * r == a * s", "1 - s"), no},
+		{"where it is so on one way alone", src("a == -p || s == 1", "p * r == a * s", "-s"), no},
+	})
+	logicPlanted(t, &ir.PlantNameInAProduct, "with no equation multiplied", src("a == -p", "p * r == a * s", "-s"), no)
 }

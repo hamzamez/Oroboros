@@ -2023,7 +2023,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      all: it was dropped as dead before the rule looked, though the host reads the table, which is what the claim
      says. The run is as if the store were not written, so no answer is wrong; the program is one the rule's own words
      refuse. The same shape under P3, `pages[0] := line; line[0] := 7` with `line` not read after, is accepted too, and
-     there the dropped store is right. (`repro/finding-390/`.)
+     there the dropped store is right. (`repro/finding-390/`.) *Answered 2026-12-28: right by its
+     meaning, and it stays as it is. A store nothing reads is no store of the program's.*
 391. **`oro run -orders=N` came to no end, twice in some twenty runs** (2026-12-26, §26.12): `-orders=30` on
      `as-they-come.oro` waited over six minutes, and on `by-due.oro` 170 seconds until stopped, with no child process
      and no processor time; both were the first `-orders` run of a file just written, with another check busy on the
@@ -2032,25 +2033,46 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      2026-12-27 off a dump of the process, which was still waiting eleven hours later: `cmd/oro/orders.go` read
      standard input to its end before the first run, wherever it is no terminal, and a pipe that nobody closes has
      no end. A shell started by a harness gives such a pipe. Mended on the compiler's branch, where input is read
-     only as far as a run asks; open here until that is in main.* (`repro/finding-391/`.)
+     only as far as a run asks; open here until that is in main.* (`repro/finding-391/`.) *In main since `863cd56b9`
+     (2026-12-28).*
 392. **A loop that folds with a given monoid's operation does not find that its total stays in the monoid's set**
      (2026-12-27, §19.8): `fn combine(t ∈ Array(Nat), m ∈ Monoid(Nat)) (Nat) { loop i = 0, a = m.unit { … again(i +
      1, m.op(a, t[i])) } }` is refused, *the body does not establish 0 <= result; its result is [-inf, +inf]*,
      though `m.unit ∈ Nat` and `m.op` answers in `Nat` by the record's own set. One call of `m.op` outside a loop
      is known to answer in `Nat`. With `invariant a >= 0` written it is proven, so the invariant is true and was
-     not sought. The chapter writes it. (`repro/finding-392/`.)
+     not sought. The chapter writes it. (`repro/finding-392/`.) **Fixed** (2026-12-28): what a function
+     ensures of its loop's answer is tried as the loop's invariant. Both files of the repro print 14, and the
+     chapter's line is gone.
 393. **A refusal names a private definition of the declarations, which the program did not write** (2026-12-27,
      §25.9): closing the console's handle, `handleapi.CloseHandle(out)` of `processenv.GetStdHandle(…)`'s answer, is
      rightly refused, as *it is what `windows/processenv`.standard answers, which does not say it gives it*.
      `standard` is the private host call under `GetStdHandle`, and the program's author has never seen the name.
-     The chapter says the fact and shows no block. (`repro/finding-393/`.)
+     The chapter says the fact and shows no block. (`repro/finding-393/`.) **Fixed** (2026-12-28): *it is what the
+     host's GetStdHandle answers, which does not say it gives it*. The chapter shows the block.
 394. **A notation's loop whose guard asks about the program's value is accepted, where the decision and the
      section's draft say it is refused** (2026-12-27, §21.9): ADR 0304 ("one whose guard is a value of the run is
      refused") and the sentence the draft had ("if a guard asked about `s` … it is refused"). Four notations whose
      loop has a guard on what `of` answered, one of them moving `i` by it, compile and give right answers on Go:
      the guard becomes a test in the program, and the text's part is still worked out in each arm. Nothing wrong
      was found in what they print; the sentence is what is wrong, and it is out of the section. Which of the two
-     is meant is the compiler's session's to say. (`repro/finding-394/`.)
+     is meant is the compiler's session's to say. (`repro/finding-394/`.) *Answered 2026-12-28: the four programs
+     gave their notations literals from `main`, so each guard was known while compiling. With a value of the run
+     the loop is refused (`refused-with-a-run-value.oro`, by `oro gen`, which compiles every export; `oro run`
+     compiles `main` alone and did not show it). The section says "known while compiling" and shows the refusal.*
+395. **`false at:` under a claim that is true, and two accounts of what the line means** (2026-12-29, §18.2; met in
+     the library's lessons): two loops add a part of a table each, and their sum is claimed to be the whole, with
+     no lemma called. Refused, rightly, *the body does not establish its `ensure`*, then *known: 0 <= k* and
+     *false at: k = 0*. The claim holds at `k = 0` and everywhere: one `assert` of the lemma and it is accepted.
+     §18.2 teaches that `false at:` is a counterexample to the argument, values the known facts allow, and that
+     `run at` says whether the program fails there; by that the refusal is a gap and reads as one. L221 and
+     `runfalse-2026-12-29.md` say the values "are of a run and no longer of a model of what the prover knew"; by
+     that there is a run in which the claim fails, and there is none. So the line has two makers, and where
+     there is no `run at` under it a reader cannot tell which. The chapter keeps its account, which is the one
+     true of this refusal. (`repro/finding-395/`: with the library, without it, and accepted.)
+396. **A `case` over a variant with a tag taken away asks for the tag's arm** (2026-12-29, §19.11): `set Warm =
+     Colour ∖ 'blue`, `fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }` is refused,
+     *case on Colour is not exhaustive: blue is unmatched*. A call with `'blue` is refused by the set, so the
+     arm can never run. The chapter writes `else`. (`repro/finding-396/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

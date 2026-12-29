@@ -12,6 +12,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // Program is a program being staged for a target.
@@ -901,6 +902,12 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	return f, beside, leg, entry, err
 }
 
+// KindsAsked counts the times a program's definitions that nothing calls were asked their kinds, and PlantKindsAtEachBody asks at each body compiled apart (TestTheKindsAreAskedOnce).
+var (
+	KindsAsked           tally.N
+	PlantKindsAtEachBody bool
+)
+
 func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how attempt, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
@@ -986,12 +993,18 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 	}
 	// what a verdict of its own an error is: a refusal of the entry is said as the program's, a staging error too
 	type said struct{ error }
-	finish := func(f *ir.Func, leg *ir.Legality, _ func(string)) error {
+	//
+	// THE DEFINITIONS NOTHING CALLS are asked their kinds once the entry is compiled, when what it calls is known (whole). Asked of each body compiled apart they were every one not called yet, forty times over: 31 of 38 seconds of a
+	// program that reads JSON (kindsonce-2026-12-29). PlantKindsAtEachBody.
+	stands := func(f *ir.Func, leg *ir.Legality, whole bool) error {
 		if err := leg.RefusalUnder(entry, tg, checked); err != nil {
 			return said{named(err)}
 		}
-		if err := p.Kinds(); err != nil {
-			return err
+		if whole || PlantKindsAtEachBody {
+			KindsAsked.Inc()
+			if err := p.Kinds(); err != nil {
+				return err
+			}
 		}
 		ir.SelectShifts(tg, f)
 		if p.blocks {
@@ -999,11 +1012,12 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		}
 		return nil
 	}
+	finish := func(f *ir.Func, leg *ir.Legality, _ func(string)) error { return stands(f, leg, true) }
 	var beside []*ir.Func
 	sum := &ir.Legality{}
 	closes := func() {
 		if how.closed {
-			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finish(b.f, b.leg, nil) }}
+			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return stands(b.f, b.leg, false) }}
 		}
 	}
 	// closed takes the bodies of the function compiled last

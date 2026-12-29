@@ -294,10 +294,26 @@ func (p *Prop) at(m map[string]*Expr) *Prop {
 // product needs it, pow(x, i) = pow(x, i − 1)·x making r·pow(x, i) the r·pow(x, i − 1)·x of the step before, which no linear combination of
 // the two gives. True of any equation and any factor, it is taken at the factors met and where the program has specs, and 48 times at most: this is
 // one round of a completion, not a decision of ℤ[v̄]'s ideals. PlantEquationUnmultiplied.
+//
+// WHERE IT HAS NONE, AN EQUATION THAT IS SO WITH NO CONDITION IS TAKEN BY THE PRODUCTS OF THE CLAIM ITSELF, at the last attempt: `a == -p` and p·r == a·s, whose r is -s, are p·s = p·s once a is written out, and a claim of a product was refused for a name its
+// factor has (kernel-2026-12-29). PlantNameInAProduct.
 func (q *query) multiplied() bool {
 	x := q.x
-	if x.specs == nil || PlantEquationUnmultiplied || q.times >= 48 {
+	plain := x.specs == nil
+	most := 48
+	if plain {
+		most = 8
+	}
+	if plain && (PlantNameInAProduct || !q.last || x.quick) || PlantEquationUnmultiplied || q.times >= most {
 		return false
+	}
+	ofClaim := map[string]bool{}
+	if plain {
+		for _, g := range q.goals {
+			for n := range g.Free() {
+				ofClaim[n] = true
+			}
+		}
 	}
 	// the products met, each a factor with the rest
 	type part struct {
@@ -307,7 +323,7 @@ func (q *query) multiplied() bool {
 	var parts []part
 	var names []string
 	for n := range x.monos {
-		if q.seen[n] {
+		if q.seen[n] && (!plain || ofClaim[n]) {
 			names = append(names, n)
 		}
 	}
@@ -323,8 +339,11 @@ func (q *query) multiplied() bool {
 	}
 	grew := false
 	for _, h := range append([]*presburger.Formula(nil), q.known.All()[1:]...) {
+		if plain && h.Kind != presburger.FEq {
+			continue
+		}
 		for _, p := range parts {
-			if q.times >= 48 {
+			if q.times >= most {
 				return grew
 			}
 			key := "times@" + p.v + "@" + strings.Join(p.rest, "·") + "@" + h.String()
@@ -345,6 +364,9 @@ func (q *query) multiplied() bool {
 	}
 	return grew
 }
+
+// PlantNameInAProduct multiplies none where the program has no spec, as before (TestANameInAProductIsWhatItNames).
+var PlantNameInAProduct bool
 
 // PlantEquationUnmultiplied multiplies no equation (TestALoopComputesItsSpec).
 var PlantEquationUnmultiplied bool

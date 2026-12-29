@@ -76,3 +76,29 @@ func TestAShortCheckRunsWhatAChangeAffects(t *testing.T) {
 		t.Errorf("asking of files alone it runs %q: this test sees nothing", got)
 	}
 }
+
+// A SHORT CHECK LEAVES THE REST TO THE NIGHT (short.go), and says which: a package with a test left out is run by its list and its recorded key is no whole package's, so a -full after it runs what is left. Where the branch has
+// accepted an emission already, the baseline is its own, what differs from it is not what the branch changed, and every test runs.
+func TestAShortCheckLeavesTheRestToTheNight(t *testing.T) {
+	listed := map[string][]string{"ir": {"TestA", "TestSearch"}, "eval": {"TestSearch"}, "core": {"TestA"}}
+	var told []string
+	had := without(listed, func(k testKey) bool { return k.test == "TestA" }, func(k testKey) { told = append(told, k.pkg) })
+	if len(told) != 2 || !had["ir"] || !had["eval"] || had["core"] || len(listed) != 2 || strings.Join(listed["ir"], " ") != "TestA" || strings.Join(listed["core"], " ") != "TestA" {
+		t.Errorf("left %v of %v, and runs %v", told, had, listed)
+	}
+	if baseMoved([]string{"ir/prove.go", "gauntlet/check/when.txt"}) {
+		t.Error("a branch that accepted nothing is taken for one with a baseline of its own")
+	}
+	moved := []string{"ir/prove.go", "gauntlet/check/ACCEPTED.md"}
+	if !baseMoved(moved) {
+		t.Error("a branch with a baseline of its own is not seen")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantShortTrustsAMovedBase = true
+	defer func() { PlantShortTrustsAMovedBase = false }()
+	if baseMoved(moved) {
+		t.Error("with the fault it is seen still: this test sees nothing")
+	}
+}

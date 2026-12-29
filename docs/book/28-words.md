@@ -306,15 +306,15 @@ bytes cannot hold more than sixteen million words.
 
 <!-- intervals go docs/book/code/words/tale.oro -->
 ```
-  main                      21/21  ops  7/7 loops
-tale.oro                  21/21  ops (100.0%)  loops 7/7 terminate
+  main                      22/22  ops  8/8 loops
+tale.oro                  22/22  ops (100.0%)  loops 8/8 terminate
 ```
 
 Twenty-one integer operations, every one proven inside the word, with no check at run time.
 Every table read and every store proven inside its table. Every map store proven to have room.
 Every byte handed to `ascii` proven to be ASCII.
 
-And seven loops of seven proven to stop. Two of them are worth a second look. `count`'s loop goes
+And eight loops of eight proven to stop. Two of them are worth a second look. `count`'s loop goes
 on from `e`, the end of the word, so that it makes progress depends on `word_end` answering
 something larger than `i`. It does, always: it starts at `i + 1` and only goes up. The compiler
 puts `word_end`'s loop where it is called, sees both, and finds that on its own, with no header

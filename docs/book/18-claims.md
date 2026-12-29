@@ -391,9 +391,16 @@ claim false at those values, and a run can stop short of that, for one where it 
 answer the compiler cannot compute. Then the line tells you only that the run did not settle it. (§19.10 shows
 one.)
 
-There is no `run at` line where the values include a table, since `len(t) = 0` says how long a table is and
-not what is in it. And there is no `false at:` where the compiler could not find whole values in the effort
-it allows itself. Then the `known:` line is what you have.
+Where the values speak of a table there is no `run at` line, and there are two cases. `len(t) = 0` says how
+long a table is and not what is in it, so there is nothing to run. And since December 2026 the line may give a
+whole table, as chapter 14's off-by-one does: `false at: t = array { 2, 1, 1000 }, i = 3`. Those values were
+not reasoned out of the facts. Before it looks for a proof, the compiler runs the function on arguments it
+draws within the header, tables among them, and a run in which the requirement fails ends the search: the
+line *is* the run, so it needs no second line to confirm it. That is also why a wrong line is refused in
+seconds where its proof would have been sought for minutes.
+
+And there is no `false at:` where the compiler could not find whole values in the effort it allows itself.
+Then the `known:` line is what you have.
 
 ### Combining facts
 
@@ -984,6 +991,10 @@ intervals forget a relation, Presburger arithmetic decides
 ([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)).
 What may be claimed, who owes it and what each refusal says is
 [spec/claims.md](../spec/claims.md).
+
+Running a function on drawn arguments before proving anything of it is the idea of QuickCheck (Claessen
+and Hughes, 2000); what it gave here is measured in the compiler's result `runfalse-2026-12-29`. A
+refusal whose `false at:` stands under a claim that is true is finding 395 in the [index](README.md).
 
 ---
 

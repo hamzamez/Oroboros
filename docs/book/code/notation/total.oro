@@ -1,0 +1,15 @@
+use io
+
+pub notation total(w ∈ String, of) {
+    b = utf8_encode(w)
+    loop i = 0, a = 0, n = 0 {
+        i >= len(b) -> n
+        b[i] == 123 -> again(i + 1, i + 1, n)                 // {
+        b[i] == 125 -> again(i + 1, i + 1, n + of(a, i))      // }
+        else -> again(i + 1, a, n)
+    }
+}
+
+export fn sum(x ∈ 0..1000, y ∈ 0..1000) (Int) { total {{x} and {y} and {x * y}} }
+
+export fn main() { io.print_int(sum(3, 4)) }

@@ -1,0 +1,5 @@
+use io
+
+fn both(r ∈ record { a ∈ Int } ∩ record { b ∈ Int }) (Int) { r.a }
+
+export fn main() { io.print_int(both(record { a : 1, b : 2 })) }

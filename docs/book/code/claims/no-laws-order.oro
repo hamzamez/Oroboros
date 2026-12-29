@@ -1,0 +1,28 @@
+use io
+
+// each law said once: a formula with a name
+fn neutral(S, unit, op) { ∀ a ∈ S : op(unit, a) == a && op(a, unit) == a }
+fn associative(S, op) { ∀ a, b, c ∈ S : op(op(a, b), c) == op(a, op(b, c)) }
+fn commuting(S, op) { ∀ a, b ∈ S : op(a, b) == op(b, a) }
+
+// a set is its record and the names of its laws
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } : neutral(S, m.unit, m.op) && associative(S, m.op) }
+set Commutative(S) = set { m ∈ Monoid(S) : commuting(S, m.op) }
+
+fn combine(t ∈ Array(Int), m ∈ Monoid(Int)) (Int) {
+    loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+// the order of two may be turned, where the law says so
+fn turned(x ∈ Int, y ∈ Int, m ∈ Commutative(Int)) (r ∈ Int) ensure r == m.op(y, x) { m.op(x, y) }
+
+sum = record { unit : 0, op : fn(a, b) { a + b } }
+product = record { unit : 1, op : fn(a, b) { a * b } }
+either = record { unit : 0, op : fn(a, b) { a | b } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 4, 5 }, sum))
+    io.print_int(combine(array { 3, 4, 5 }, product))
+    io.print_int(combine(array { 3, 4, 5 }, either))
+    io.print_int(turned(2, 5, record { unit : 0, op : fn(a, b) { if a == 0 { b } else { a } } }))
+}

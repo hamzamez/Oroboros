@@ -1,0 +1,14 @@
+use io
+
+set Even = set { n ∈ Int : n mod 2 == 0 }
+set Third = set { n ∈ Int : n mod 3 == 0 }
+
+fn sixth(n ∈ Even ∩ Third) (Int) { n / 6 }          // in both
+fn either(n ∈ Even ∪ Third) (Int) { n }             // in one of them, or both
+fn even_only(n ∈ Even ∖ Third) (Int) { n }          // in the first and not in the second
+
+export fn main() {
+    io.print_int(sixth(12))
+    io.print_int(either(9))
+    io.print_int(even_only(4))
+}

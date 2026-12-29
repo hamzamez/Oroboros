@@ -409,6 +409,9 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 	return f, leg, nil
 }
 
+// PlantGivenWideUnasked asks nothing for a number given past the word, as before (TestABodyGivenANumberPastTheWord).
+var PlantGivenWideUnasked bool
+
 // holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads. A statement in an
 // arm the decision proves dead asks it for nothing it then holds: its values are ⊥, inside S (no demand), and a closed
 // constant in U is U's literal (ADR 0211), so the rung it runs holds nothing (stepfive-2026-12-03, the dead-arm rule removed).
@@ -421,6 +424,14 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 		for _, p := range f.Params {
 			if ty := f.Types[p]; integerTable(tg, ty) && tg.ValueType(ElemOf(tg, unbuffer(ty))) == core.BigType {
 				out = core.App(core.Name(core.AscribeName), core.Str(ElemOf(tg, unbuffer(ty))), core.Int(0))
+			}
+		}
+	}
+	// AND A NUMBER GIVEN IN IT (wideparam-2026-12-29): an export's header says so, and a body compiled apart has none. One that compares what it is given and computes nothing took no rung, and Go was handed `v0 == 0` of a *big.Int.
+	if tg.HasBig() && !PlantGivenWideUnasked { // where there is none an export given one is refused, and `Nat` of a runtime function is its word
+		for _, p := range f.Params {
+			if tg.ValueType(f.Types[p]) == core.BigType {
+				out = core.App(core.Name(core.AscribeName), core.Str(core.BigType), core.Int(0))
 			}
 		}
 	}

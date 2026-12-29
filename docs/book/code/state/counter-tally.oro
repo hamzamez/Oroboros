@@ -1,0 +1,23 @@
+use io
+
+fn counter(from ∈ 0..1000) {
+    var n := from
+    record { bump : fn() { n := n + 1 }, value : fn() { n } }
+}
+
+// how many of t are even, and how many odd
+export fn tally(t ∈ Array(0..99)) (Int, Int) where len(t) <= 900 {
+    even = counter(0)
+    odd = counter(0)
+    loop i = 0 {
+        i >= len(t) -> (even.value(), odd.value())
+        t[i] mod 2 == 0 -> { even.bump(); again(i + 1) }
+        else -> { odd.bump(); again(i + 1) }
+    }
+}
+
+export fn main() {
+    (e, o) = tally(array { 3, 1, 4, 1, 5, 9, 2, 6 })
+    io.print_int(e)
+    io.print_int(o)
+}

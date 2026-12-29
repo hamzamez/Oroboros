@@ -548,6 +548,7 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
+	fills   map[*Stmt]*Stmt            // of a buffer made, the loop that writes every entry of it, asked once (writtenWhole)
 	stepAt  *Region                    // the back edge a loop's step is read at (terminates), nil elsewhere
 	above   map[*Region]*Region        // the region each stands in (regionAbove)
 	guarded map[*Region]*Region        // the nearest of those a guard names values of (guardedAbove)
@@ -623,6 +624,7 @@ type intervals struct {
 	subPairs map[[2]V]bool
 	// pending is the enclosing arms' conditions, innermost last (arm)
 	pending []pendingCond
+	ending  *armEnd // the arm being evaluated (pastarms.go)
 	// lossy: a refinement since it was cleared joined two live disjuncts,
 	// which narrowed the places in support
 	lossy   bool
@@ -1318,6 +1320,7 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 	a.cur = outer
 	switch r.T {
 	case TYield:
+		a.atEnd(r, fr.saved)
 		return a.facts(r.Args), true
 	case TBreak, TContinue:
 		lc := a.loops[len(a.loops)-1]
@@ -1338,8 +1341,12 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 			}
 		}
 	case TBranch:
-		y1, ok1 := a.arm(r.Cond, true, r.Then)
-		y2, ok2 := a.arm(r.Cond, false, r.Else)
+		y1, ok1, e1 := a.arm(r.Cond, true, r.Then)
+		y2, ok2, e2 := a.arm(r.Cond, false, r.Else)
+		a.pastArms(e1, e2, ok1, ok2)
+		if ok1 || ok2 {
+			a.atEnd(r, fr.saved)
+		}
 		switch {
 		case ok1 && ok2:
 			return joinAll(y1, true, y2), true
@@ -1354,8 +1361,9 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 
 // arms evaluates a conditional statement: each arm under its condition, and what it gives the join of what they yield.
 func (a *intervals) arms(s *Stmt) {
-	y1, ok1 := a.arm(s.Args[0], true, s.Sub[0])
-	y2, ok2 := a.arm(s.Args[0], false, s.Sub[1])
+	y1, ok1, e1 := a.arm(s.Args[0], true, s.Sub[0])
+	y2, ok2, e2 := a.arm(s.Args[0], false, s.Sub[1])
+	a.pastArms(e1, e2, ok1, ok2)
 	switch {
 	case ok1 && ok2:
 		a.set(s.Res, joinAll(y1, true, y2))
@@ -2614,6 +2622,7 @@ func (a *intervals) loop(s *Stmt) {
 	}
 	a.loops = a.loops[:len(a.loops)-1]
 	if lc.hasBrk {
+		a.writtenWhole(s, lc.brk)
 		a.set(s.Res, lc.brk)
 	} else {
 		a.never(s.Res) // no exit is reached: the loop never yields
@@ -3334,7 +3343,8 @@ func (a *intervals) back(v V, z iv, saved []savedFact, depth int) []savedFact {
 // A condition whose refinement took no join is not applied again: its
 // refinement was its conjuncts' own, and the join is what a later condition
 // can make exact by emptying a disjunct.
-func (a *intervals) arm(c V, holds bool, r *Region) ([]fact, bool) {
+func (a *intervals) arm(c V, holds bool, r *Region) (y []fact, ok bool, end *armEnd) {
+	end = &armEnd{r: r}
 	outer, outerSup := a.lossy, a.support
 	a.lossy, a.support = false, nil
 	sv := a.cond(c, holds, nil, 3)
@@ -3358,11 +3368,14 @@ func (a *intervals) arm(c V, holds bool, r *Region) ([]fact, bool) {
 	defer a.restore(sv)
 	if a.emptied(sv) {
 		a.dead(r)
-		return nil, false
+		return nil, false, end
 	}
 	a.pending = append(a.pending, pendingCond{c, holds, lossy, sup})
-	defer func() { a.pending = a.pending[:len(a.pending)-1] }()
-	return a.region(r)
+	around := a.ending
+	end.sv, a.ending = sv, end
+	defer func() { a.pending, a.ending = a.pending[:len(a.pending)-1], around }()
+	y, ok = a.region(r)
+	return y, ok, end
 }
 
 type pendingCond struct {

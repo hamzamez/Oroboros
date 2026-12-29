@@ -81,3 +81,31 @@ func TestARefusalSaysWhereItIsFalse(t *testing.T) {
 		t.Errorf("with no values said: the test reads %v", v)
 	}
 }
+
+// THE VALUES SAY WHAT THEY DO NOT SETTLE (known.go's anyValueOf): a claim that reads a function of the logic is false in the model by a value the function does not have, and "false at: k = 0" was said of a claim that holds there.
+func TestARefusalSaysWhoseValueIsFree(t *testing.T) {
+	planted.Beside(t)
+	const src = `fn sumto(t ∈ Array(Int), n ∈ Nat) (Int) { if n <= 0 { 0 } else { sumto(t, n - 1) + t[n - 1] } }
+export fn f(t ∈ Array(0..9), k ∈ 0..9) (r ∈ Int) where k <= len(t) ensure r == sumto(t, k) { 0 }
+`
+	said := func() string {
+		err := CompileWhole(program(t, src), "go")
+		if err == nil {
+			t.Fatal("want refused")
+		}
+		_, line, _ := strings.Cut(err.Error(), "false at: ")
+		line, _, _ = strings.Cut(line, "\n")
+		return line
+	}
+	if got := said(); !strings.HasSuffix(got, ", for all that is known of sumto") {
+		t.Errorf("the line is %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantFalseAtSymbolUnsaid = true
+	defer func() { PlantFalseAtSymbolUnsaid = false }()
+	if got := said(); strings.Contains(got, "sumto") {
+		t.Errorf("with the function unsaid the line is %q", got)
+	}
+}

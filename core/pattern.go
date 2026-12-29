@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -48,6 +49,16 @@ const (
 	// CaseCoverDef labels the last arm's obligation, (#reqw CaseCoverDef Pₙ body).
 	CaseCoverDef = "a case's last arm"
 )
+
+// CaseLeaves says which constructors a `case` has no arm for.
+func CaseLeaves(set string, missing []string) string {
+	missing = slices.Sorted(slices.Values(missing))
+	return fmt.Sprintf("case on %s is not exhaustive: %s %s unmatched. Add %s a clause, or an `else`",
+		ShowSet(set), strings.Join(missing, ", "), plural(len(missing), "is", "are"), plural(len(missing), "it", "them"))
+}
+
+// PlantTagsCoverUnasked refuses a `case` that leaves a constructor out whatever its value's set, as before (TestACaseNeedsNoArmForWhatItsSetLeavesOut).
+var PlantTagsCoverUnasked bool
 
 // PlantCaseCoverDropped takes the last arm with no obligation: a value no arm
 // matches then runs the last arm's body (TestTheLastArmIsEarned).
@@ -650,7 +661,14 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 	}
 
 	last := arms[len(arms)-1]
-	complete, err := decideArms(arms, on)
+	complete, missing, left, err := decideArms(arms, on)
+	if err == nil && (hasOwnAgain(last.body) || PlantTagsCoverUnasked) {
+		if len(missing) > 0 {
+			err = fmt.Errorf("%s", CaseLeaves(on.sum.Name, missing))
+		} else if left != "" {
+			err = fmt.Errorf("%s", left)
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -787,8 +805,25 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 			o = App(Name(ImpliesName), some, o)
 		}
 		if o != nil {
-			body = App(Name(RequireWhereName), Str(CaseCoverDef), o, body)
+			def := CaseCoverDef
+			if left != "" {
+				def += SaidSep + left
+			}
+			body = App(Name(RequireWhereName), Str(def), o, body)
 		}
+	}
+	if len(missing) > 0 && !PlantCaseCoverDropped {
+		var none *Term // the value is of none that has no arm
+		for i := len(missing) - 1; i >= 0; i-- {
+			j := slices.IndexFunc(on.sum.Variants, func(v Variant) bool { return v.Name == missing[i] })
+			not := App(Name("if"), App(Name("="), Name(tagName(k)), Int(int64(j))), Bool(false), Bool(true))
+			if none == nil {
+				none = not
+			} else {
+				none = App(Name("if"), not, none, Bool(false))
+			}
+		}
+		body = App(Name(RequireWhereName), Str(strings.Join(append([]string{CaseCoverDef, ShowSet(on.sum.Name)}, missing...), SaidSep)), none, body)
 	}
 	for i := len(arms) - 2; i >= 0; i-- {
 		t, w, err := full(arms[i], false)
@@ -959,38 +994,41 @@ func variantIndex(s *Sum, local string) int {
 // integers by the pieces its patterns' ends cut ℤ into, finitely many, each inside
 // or outside every pattern. A guarded row, or one whose set has a variable end,
 // covers nothing here; the last arm's obligation decides what this does not.
-func decideArms(arms []patArm, on *sumRef) (bool, error) {
+//
+// missing are the constructors no arm names, and left what the arms leave besides, for their obligations to be refused with. IT WAS A REFUSAL HERE, no fact being able to cover a constructor; a set may leave one out since ADR 0308, `c ∈ Colour ∖ 'blue`, and a guard says it of a value
+// (`if c != 'blue { case c { … } }`), so that the arms cover the value is a claim there too, one rule for tags and integers (the book's finding 396).
+func decideArms(arms []patArm, on *sumRef) (complete bool, missing []string, left string, err error) {
 	d := &decider{}
 	var rows [][]*pnode
 	for _, a := range arms {
 		if a.isElse {
 			if !d.useful(rows, []*pnode{{kind: pWild}}) {
 				if on != nil {
-					return false, fmt.Errorf("case on %s: every variant is matched, so `else` is dead code — remove it", on.sum.Name)
+					return false, nil, "", fmt.Errorf("case on %s: every variant is matched, so `else` is dead code — remove it", on.sum.Name)
 				}
-				return false, fmt.Errorf("case: every value is matched above it, so `else` is dead code — remove it")
+				return false, nil, "", fmt.Errorf("case: every value is matched above it, so `else` is dead code — remove it")
 			}
 			continue
 		}
 		if !d.useful(rows, []*pnode{a.pat}) {
 			if d.err != nil {
-				return false, d.err
+				return false, nil, "", d.err
 			}
-			return false, fmt.Errorf("case: the arm %s can never be chosen: every value it matches is taken by the arms above it", a.pat.show())
+			return false, nil, "", fmt.Errorf("case: the arm %s can never be chosen: every value it matches is taken by the arms above it", a.pat.show())
 		}
 		if d.err != nil {
-			return false, d.err
+			return false, nil, "", d.err
 		}
 		if a.guard == nil && a.pat.known() {
 			rows = append(rows, []*pnode{a.pat})
 		}
 	}
-	complete := !d.useful(rows, []*pnode{{kind: pWild}})
+	complete = !d.useful(rows, []*pnode{{kind: pWild}})
 	if d.err != nil {
-		return false, d.err
+		return false, nil, "", d.err
 	}
 	if complete {
-		return true, nil
+		return true, nil, "", nil
 	}
 	last := arms[len(arms)-1]
 	decided := true // every arm is in rows: none guarded, none with a variable end
@@ -998,8 +1036,7 @@ func decideArms(arms []patArm, on *sumRef) (bool, error) {
 		decided = decided && (a.isElse || a.guard == nil && a.pat.known())
 	}
 	if on != nil && !last.isElse {
-		// A VARIANT NO ARM NAMES has no way to be proven: the old count's message
-		var missing []string
+		// A CONSTRUCTOR NO ARM NAMES: its value may be in a set without it, `Colour ∖ 'blue`, which the proof knows and the arms do not. What the arms leave besides is said below
 		catchAll := false
 		named := map[string]bool{}
 		for _, a := range arms {
@@ -1009,27 +1046,30 @@ func decideArms(arms []patArm, on *sumRef) (bool, error) {
 				named[a.pat.ref.local] = true
 			}
 		}
-		for _, v := range on.sum.Variants {
-			if !named[v.Name] {
+		for i, v := range on.sum.Variants {
+			if !named[v.Name] && !catchAll {
 				missing = append(missing, v.Name)
+				n := &pnode{kind: pTag, idx: i, ref: ctorRef{ref: *on, local: v.Name}}
+				if v.Payload != "" {
+					n.kids = wilds(1)
+				}
+				rows = append(rows, []*pnode{n})
 			}
 		}
-		if len(missing) > 0 && !catchAll {
-			sort.Strings(missing)
-			return false, fmt.Errorf("case on %s is not exhaustive: %s %s unmatched. Add %s a clause, or an `else`",
-				on.sum.Name, strings.Join(missing, ", "), plural(len(missing), "is", "are"), plural(len(missing), "it", "them"))
+		if len(missing) > 0 {
+			if complete = !d.useful(rows, []*pnode{{kind: pWild}}); complete || d.err != nil {
+				return complete, missing, "", d.err
+			}
 		}
 	}
-	// A VALUE NO ARM MATCHES, named (Maranget's algorithm I): where every arm is
-	// decided here and the value differs from them in its tags alone, no fact about
-	// the scrutinee can cover it, so the case is refused with it. A value that
-	// differs in an integer is left to the obligation, which the facts may prove.
+	// A VALUE NO ARM MATCHES, named (Maranget's algorithm I), where every arm is
+	// decided here and the value differs from them in its tags alone.
 	if decided && !last.isElse {
 		if w := witness(rows, 1); w != nil && !w[0].hasPiece() {
-			return false, fmt.Errorf("case is not exhaustive: %s is matched by no arm. Add the arm, or an `else`", w[0].show())
+			return false, missing, fmt.Sprintf("case is not exhaustive: %s is matched by no arm. Add the arm, or an `else`", w[0].show()), nil
 		}
 	}
-	return false, nil
+	return false, missing, "", nil
 }
 
 // hasPiece: the witness names an integer, which the scrutinee's facts may exclude.

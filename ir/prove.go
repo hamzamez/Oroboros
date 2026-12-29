@@ -1937,6 +1937,7 @@ type query struct {
 	used  map[*Region][]bool
 	hard  bool
 	last  bool // the last attempt
+	bare  bool // of a claim of no value, `0 != 0`, which holds where no run comes: what is known at the head of each region on the way is of it (TestATableOfNoEntriesOwesNothing)
 	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
 	lawed bool // a law is among what is asked, so that fewer facts may do
 	ofAll bool // of a claim that says something of every element
@@ -2218,7 +2219,7 @@ func (q *query) spread(n int) {
 				// A CONDITION ON THE WAY IS TAKEN WHATEVER IT TOUCHES, in the pass that takes joins: `if nw >= 1 { a[0] }` with nw
 				// a loop's count says nothing of len(a) until the loop's join relates them, and the join is taken only once nw is
 				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
-				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch {
+				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch || f.at < 0 && q.hard && q.bare && !PlantNowhereUnasked {
 					q.used[r][i] = true
 					q.add(known.Said(q.x.place[r].Past(f.at), f.f))
 				}
@@ -2251,6 +2252,9 @@ func (q *query) withinLoop(s *Stmt) bool {
 	_, in := q.way[s.Sub[0]]
 	return in
 }
+
+// PlantNowhereUnasked asks a claim of no value of nothing (TestATableOfNoEntriesOwesNothing).
+var PlantNowhereUnasked bool
 
 // PlantLoopExitInside reads a loop's exit inside its own body (TestALentBufferIsWrittenByItsCall, by the evaluator).
 var PlantLoopExitInside bool
@@ -2389,6 +2393,22 @@ func (x *prover) named(f *presburger.Formula) []string {
 	return ns
 }
 
+// deeper is the depth of what exit r of a choice at depth hands over. A CHAIN IS ONE CHOICE, `a -> …; b -> …; else -> …`, held as choices one in another: an exit that hands on what the choice at its end gave is no deeper. The bound is on
+// choices of choices, whose exits multiply, and a chain's are added; counted a depth each, nothing was known of a fifth arm or a later one, and a loop with six operations of a list in a `case` was refused (chains-2026-12-29).
+func (x *prover) deeper(r *Region, depth int) int {
+	if n := len(r.Stmts); n > 0 && r.Stmts[n-1].Op == OIf && !PlantChainIsDeep {
+		for _, a := range r.Args {
+			if slices.Contains(r.Stmts[n-1].Res, x.rep(a)) {
+				return depth
+			}
+		}
+	}
+	return depth + 1
+}
+
+// PlantChainIsDeep counts each arm of a chain a choice deeper, as before (TestAChainIsOneChoice).
+var PlantChainIsDeep bool
+
 // joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
 func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 	if depth > 4 {
@@ -2426,7 +2446,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 				return
 			}
 			q := x.query(x.way(r, len(r.Stmts), sub), true)
-			q.depth = depth + 1
+			q.depth = x.deeper(r, depth)
 			end := x.place[r].Past(len(r.Stmts) - 1)
 			for k, v := range s.Res {
 				if k >= len(r.Args) || x.unchosen(r.Args[k]) {
@@ -3404,6 +3424,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		gathered := func(whole bool) *query {
 			q := x.query(way, try.hard)
 			q.last, q.ofAll, q.whole = k == 3, len(x.named(neg)) > 0, whole
+			q.bare = len(neg.Free()) == 0
 			q.suppose(neg)
 			q.spread(try.n)
 			if try.hard {
@@ -4152,7 +4173,7 @@ func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 			return
 		}
 		asked++
-		all = x.holdsFrom(r, len(r.Stmts), p, there, depth+1)
+		all = x.holdsFrom(r, len(r.Stmts), p, there, x.deeper(r, depth))
 	}
 	for _, sub := range s.Sub {
 		exit(sub)
@@ -4520,6 +4541,19 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					c.P = Neg(p)
 					return proves(tg, f, o)
 				}}
+			}
+			if set, ok := strings.CutPrefix(c.SayPart, core.SaidSep); ok { // the constructors a `case` has no arm for, those the value may be of (core.CaseLeaves)
+				var may []string
+				p := c.P
+				for i, q := range p.Subs {
+					if c.P = q; !proves(tg, f, o) {
+						may = append(may, c.Parts[i])
+					}
+				}
+				if c.P = p; len(may) > 0 {
+					return fmt.Errorf("%s: %s", at, core.CaseLeaves(set, may))
+				}
+				return fmt.Errorf("%s: %s", at, c.Say)
 			}
 			if no, ran := st.no[c]; ran {
 				// OF NO LOOP, what is known has a model that is what the function is given, and the least of them says it best; of a loop it may be no round there is

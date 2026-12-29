@@ -40,6 +40,6 @@ No GLSL compiler has read the text: there is none on this machine but raylib's.
 | language | one word of a target's file |
 | compile time | none of a program on the compiler's own targets |
 | run time, code size, proofs | none changed |
-| emitted text | none of the corpus (SWEEP) |
+| emitted text | of the batch together: [corpus](corpus-2026-12-29.md) |
 | refusals changed | a pure arrow's argument that writes only its own is taken; three of a printer's |
 | rules made less general | none |

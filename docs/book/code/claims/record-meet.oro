@@ -1,0 +1,8 @@
+use io
+
+set Small = record { width ∈ 0..9, height ∈ 0..9 }
+set Wide = record { width ∈ 5..99, height ∈ 0..99 }
+
+fn area(s ∈ Small ∩ Wide) (Int) { s.width * s.height }
+
+export fn main() { io.print_int(area(record { width : 7, height : 2 })) }

@@ -95,7 +95,7 @@ export fn main() (Bool) { step('locked, 'push) == 'locked }
 
 <!-- gen go docs/book/code/machines/no-gate.oro -->
 ```
-oro: docs/book/code/machines/no-gate.oro: step: case on Event is not exhaustive: push is unmatched. Add it a clause, or an `else`
+oro: step, line 5: case on Event is not exhaustive: push is unmatched. Add it a clause, or an `else`
 ```
 
 "What if someone pushes a locked gate?" is the question whoever wrote this did not ask. In most

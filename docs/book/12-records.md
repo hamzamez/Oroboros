@@ -338,6 +338,56 @@ The second record has a `colour`, which `area` never reads. Nothing asked for it
 minds it. (Chapter 3 said why this costs nothing: `area` is unfolded at each call, and each copy
 reads the record it was given.)
 
+### More labels than a function asks
+
+Now let `area` name its set, and give it the record with a `colour`:
+
+<!-- file docs/book/code/records/larger.oro -->
+```oro
+use io
+
+set Size = record { width ∈ Int, height ∈ Int }
+
+fn area(s ∈ Size) (Int) { s.width * s.height }
+
+export fn main() {
+    box = record { width : 2, height : 10, colour : 7 }
+    io.print_int(area(box))
+    io.print_int(area(record { width : 3, height : 3, colour : 1 }))
+}
+```
+
+<!-- run go docs/book/code/records/larger.oro -->
+```
+20
+9
+```
+
+Accepted. But §12.3 refused `p ∈ Point = record { x : 2, y : 3, z : 4 }`, a record with a label too
+many. The two do not contradict each other, because they are two different acts:
+
+- **A claim says what a value is.** `p ∈ Point` says `p` is in the set, and a set of records means
+  *exactly* its labels. A record of three labels is not in a set of records of two.
+- **A call gives a function what it asks for.** `area` asks for a `width` and a `height`. A record
+  that has them, and more, is **cut to the labels asked**, and what `area` receives is a `Size`.
+
+So `box` is not a `Size`, and `box` may be given where a `Size` is asked. Inside the function the
+rest is gone:
+
+<!-- part docs/book/code/records/no-larger-reach.oro -->
+```oro
+fn tint(s ∈ Size) (Int) { s.colour }
+```
+
+<!-- build go docs/book/code/records/no-larger-reach.oro -->
+```
+oro: tint, line 5: a record of height, width has no colour (data.md §4.2, X3)
+```
+
+The cut is safe for a plain reason. Whatever `area` knows or claims about its `s` is said in terms
+of `width` and `height`. Taking a `colour` away changes nothing it can see. And it costs nothing: a
+record is its parts by the time the program runs (§12.9), so a part nobody reads was never there.
+
 ---
 
 ## 12.5 A changed copy: `with`
@@ -965,6 +1015,16 @@ converts between two identical definitions, and a function asks only for what it
 The `Celsius` mistake is caught here another way: by a claim on the range, chapter 7, or by keeping
 different quantities in different labels.
 
+**More than was asked.** In 1984 Luca Cardelli wrote down a rule that many languages with typed
+records follow today: a record with more fields may stand wherever one with fewer is expected. In
+that reading a record type is *open*: `{ width, height }` means "at least these". TypeScript reads
+its object types so, with one exception that shows the rule's cost: a record written out in full at
+the call is checked for fields nobody asked for, because there an extra one is nearly always a
+misspelling. TLA+ reads the other way: its set of records `[width : Int, height : Int]` holds the
+records with exactly those two fields. This language takes TLA+'s reading for the set, so that a
+set of records means one thing, and gets the convenience back at the call, where a larger record is
+cut.
+
 **In place, or a copy.** C and Go update a field in place. That is fast, and it is also how one part
 of a program changes a value another part is still looking at. Here `with` always means a new
 value, and the compiler is the one who decides, by the laws of §12.6, when nothing needs copying.
@@ -981,6 +1041,8 @@ nobody else is looking.
   label the set lacks, and reading a missing label is refused before the program runs.
 - **The order labels are written in is not part of anything**, and neither is a set's name: two
   record sets with the same labels and sets are one set.
+- **A set of records means exactly its labels.** A record with more is not in it, and a claim says
+  so. Given to a function that asks for fewer, it is cut to the labels asked.
 - **`r with { l : e }` is a new record**, `r` except at `l`. Paths reach inside, `corner.x : 100`,
   and no two may touch the same part. Four laws hold, and the compiler relies on them.
 - **`zero(T)` is every part's zero**, and exists only where every part has one: an integer set with
@@ -1015,8 +1077,15 @@ The decisions behind the chapter, each with what was rejected: a record is built
 [0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)); equality part by part
 ([0186](../decisions/0186-equality-is-the-diagonal.md)); a variant's payload
 ([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)), which may be any set
-([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). The specification is
-[spec/data.md](../spec/data.md) §4.
+([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)); a set of records is exact,
+and a larger record is cut where it is given
+([0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), hamza's decision of
+2026-12-27). The specification is [spec/data.md](../spec/data.md) §4.
+
+Cardelli's rule is in *A Semantics of Multiple Inheritance* (1984, the journal version 1988). That
+TLA+'s `[a : S, b : T]` is the set of records with exactly those fields is in Lamport's *Specifying
+Systems* (2002). TypeScript's check of a record written out at a call is its "excess property
+check"; I state it from use and did not look up when it was added.
 
 ---
 

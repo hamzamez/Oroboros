@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A ZERO FILL READ IS KEPT, EVEN IN A REUSED REGION (fill-2026-11-09). Each
@@ -38,4 +39,30 @@ func TestAZeroFillIsKeptWhereItIsRead(t *testing.T) {
 	if strings.TrimSpace(out) == "1000" {
 		t.Errorf("with every build taken as born full, the reused region kept its old element and still summed to 1000: the witness cannot fail")
 	}
+}
+
+// AN ENTRY MADE BY AN IF THAT READS A LATER ENTRY READS ITS ZERO (ir/fill.go's within): on windows the table was taken for one written whole before any of it is read, and its memory left as it was, so 30 rounds beside a table that
+// is freed summed the freed one's entries.
+func TestAnEntryMadeByAnIfReadsZeros(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use time
+fn filled(n ∈ 0..5000, c ∈ Int) (Int) {
+    var a := array { 0 : _ ∈ 0..n - 1 }
+    loop k = 0 { k >= n -> (); else -> { a[k] := if k + 7 < n && c > 0 { a[k + 7] } else { 5 }; again(k + 1) } }
+    loop i = 0, s = 0 invariant 0 <= i { i >= n || s > 2^40 || s < 0 - 2^40 -> s; else -> again(i + 1, s + a[i]) }
+}
+fn dirt(n ∈ 0..5000) (Int) { t = array { 1 + k % 5 : k ∈ 0..n - 1 }; loop i = 0, s = 0 invariant 0 <= i { i >= n || s > 2^40 -> s; else -> again(i + 1, s + t[i]) } }
+export fn main() () {
+    c = if time.unix() < 0 { 0 } else { 1 }
+    loop r = 0, s = 0 invariant 0 <= r { r >= 30 -> io.print_int(s); else -> { d = dirt(4000 + c); again(r + 1, (s + d + filled(4000 + c, c)) mod 1000000007) } }
+}
+`
+	answersOn(t, src, "361080", "go", "windows") // 30 · (4000 · 3 + 1 + 7 · 5)
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFillWithinUnseen = true
+	defer func() { ir.PlantFillWithinUnseen = false }()
+	notWithout(t, src, "361080", "windows")
 }

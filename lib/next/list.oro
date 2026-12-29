@@ -1,0 +1,179 @@
+// list: LISTS THAT SHARE THEIR ENDS: a thing put before a list makes another, and the list there was stays as it is.
+//
+//   use next/list
+//   p = list.new(0)                     a pool, where lists of numbers are; 0 is any thing of the set
+//   l = p.cons(1, p.cons(2, p.empty()))
+//   l = list.of(p) {1, 2}               the same, as it is written
+//   m = list.of(p) {8, 9 | l}           8, 9 and then l, which is not copied
+//   p.head(m)                           the first, where m is not empty
+//   p.tail(m)                           the others, a list there is already, where m is not empty
+//   case p.open(m) { 'none -> …; 'some((x, rest)) -> … }              both at once, and what to do with an empty one
+//   p.fold(m, 0, fn(s, x) { s + x })    from the first to the last; p.over(m, fold.most()) the same with a fold of next/fold
+//   p.map(m, f)   p.reverse(m)   p.append(l, m)                       new lists; append copies l and goes on with m itself
+//   p.table(m)   p.onto(t, m)           a list as a table, and the things of a table before a list
+//   p.clear()                           no list is any more, and the room is there again
+//
+// A list is a number: which pair of its pool is its first, 0 where it is empty. So it goes wherever a number goes, in a table, a record or another list, and says nothing without its pool. Of a list of another pool,
+// or from before `clear`, only the number can be asked, `p.has(l)`. A loop that makes lists says `p.ok() && p.has(l)` in its invariant, and of a table of them `∀ k ∈ 0..n - 1 : p.has(t[k])`.
+//
+// WHAT IT IS. A finite sequence of things of one set, as next/sequence is: the free monoid over the set, here in its other presentation, a list being empty or a thing before a list. WHICH OF THE TWO: a sequence has room at its end, finds
+// its k-th at once, and is one thing that changes. A list has room at its front, finds its k-th by going there, and never changes: whoever has one keeps it, whatever others put before it. Take this one where many go on from
+// one, each its own way: the ways of a search, the names around a place in a program, what there was before each change. Else take a sequence, or a table.
+//
+// THE POOL ONLY GROWS. A pair that no list reaches any more stays, since nobody counts who has it. A loop of a million rounds that makes a pair a round has a million pairs at its end. Where the lists of one round are nobody's in the
+// next, `clear` begins again in the same room; and a pool ends with the block it is made in. It holds 2^30 pairs, and one more ends the program.
+//
+// PROVEN, for every set: the head of cons(x, l) is x and its tail is l; cons changes no pair there is (`cons`), and where no pair is changed no list is (`kept`); a tail is a smaller number than its list, so that going down one ends (`tail`);
+// a table has the list's things in their order, and all of them (`table`). TRIED, on random lists: that reverse twice is nothing done, and what fold, map, append and onto give (cmd/build/nextconslist_test.go).
+//
+// HOW IT IS HELD. Pair k has its thing at heads[k] and its tail at tails[k], which is less than k. So a list has no more things than its number says, and a walk here counts down from that number beside the list it is at: the compiler sees that
+// it ends. A program's own loop over tails ends for the same reason, and the compiler says so where it counts too.
+use next/chars
+use next/fold
+use result
+
+// ---- a pool as one value, where a function is to be given it, or a program to prove what is in it ----------------------------------------------
+//
+//   var p := record { heads : array { "" : _ ∈ 0..15 }, tails : array { 0 : _ ∈ 0..15 }, size : 1 }        no list yet but 0, the empty one
+//   l = list.cons(p, x, 0)
+
+pub set Pool(S) = set { p ∈ record { heads ∈ Array(S), tails ∈ Array(Nat), size ∈ Nat } :
+    1 <= p.size && p.size <= len(p.heads) && len(p.tails) == len(p.heads) && len(p.heads) <= 2^30 + 16 && (∀ k ∈ 1..p.size - 1 : p.tails[k] < k) }
+
+// How many things are in l, and which pair its k-th is in, from 0: what l is, said for proofs. (What is not a pool has the lists it has, up to where it is none.)
+pub fn length(tails ∈ Array(Int), l ∈ Nat) (Int) { if l == 0 || tails[l] < 0 || tails[l] >= l { 0 } else { 1 + length(tails, tails[l]) } }
+pub fn place(tails ∈ Array(Int), l ∈ Nat, k ∈ Nat) (Int) { if k == 0 || l == 0 || tails[l] < 0 || tails[l] >= l { l } else { place(tails, tails[l], k - 1) } }
+
+// Where the pairs below n are the same, so are the lists.
+pub fn kept(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat, l ∈ Nat, k ∈ Nat) ()
+    where l < n && n <= len(a) && n <= len(b) && (∀ j ∈ 1..n - 1 : 0 <= a[j] && a[j] < j && b[j] == a[j])
+    ensure length(b, l) == length(a, l) && place(b, l, k) == place(a, l, k)
+{ if l > 0 { assert kept(a, b, n, a[l], if k > 0 { k - 1 } else { 0 }) } }
+
+// The list that has x before l.
+pub fn cons(S, p ∈ Pool(S) inout, x ∈ S, l ∈ Nat) (r ∈ Nat)
+    where l < p.size
+    ensure r == p.size && p'.size == p.size + 1 && p'.heads[r] == x && p'.tails[r] == l && (∀ k ∈ 1..p.size - 1 : p'.heads[k] == p.heads[k] && p'.tails[k] == p.tails[k])
+{ put(p, x, l, x) }
+pub fn head(S, p ∈ Pool(S), l ∈ Nat) (x ∈ S) where 0 < l && l < p.size ensure x == p.heads[l] { p.heads[l] }
+pub fn tail(S, p ∈ Pool(S), l ∈ Nat) (r ∈ Nat) where 0 < l && l < p.size ensure r == p.tails[l] && r < l { p.tails[l] }
+
+// Its things, the first first.
+pub fn table(S, p ∈ Pool(S), l ∈ Nat) (r ∈ Array(S))
+    where l < p.size
+    ensure len(r) == length(p.tails, l) && (∀ k ∈ 0..len(r) - 1 : r[k] == p.heads[place(p.tails, l, k)])
+{
+    laid(p.heads, p.tails, p.size, l, fn(t, i, at) { (∀ j ∈ 0.. : place(p.tails, l, i + j) == place(p.tails, at, j)) && (∀ k ∈ 0..i - 1 : t[k] == p.heads[place(p.tails, l, k)]) })
+}
+
+// ---- of things of any set, for as long as the block it is made in ------------
+
+// e is any thing of the set.
+pub fn new(e) {
+    var p := record { heads : array { e : _ ∈ 0..15 }, tails : array { 0 : _ ∈ 0..15 }, size : 1 }
+    record {
+        empty : fn() { 0 },
+        cons : fn(x, l) { put(p, x, one(l, p.size), e) },
+        head : fn(l) { p.heads[pair(l, p.size)] },
+        tail : fn(l) { p.tails[pair(l, p.size)] },
+        open : fn(l) { k = one(l, p.size); if k == 0 { 'none } else { 'some((p.heads[k], p.tails[k])) } },
+        over : fn(l, m) { over(p, one(l, p.size), m) },
+        fold : fn(l, z, f) { over(p, one(l, p.size), fold.from(z, f)) },
+        table : fn(l) { laid(p.heads, p.tails, p.size, one(l, p.size), silent) },
+        onto : fn(t, l) { onto(p, t, one(l, p.size), e) },
+        append : fn(l, m) { t = laid(p.heads, p.tails, p.size, one(l, p.size), silent); onto(p, t, one(m, p.size), e) },
+        map : fn(l, f) { t = laid(p.heads, p.tails, p.size, one(l, p.size), silent); onto(p, alloc(array { f(t[i]) : i ∈ 0..len(t) - 1 }), 0, e) },
+        reverse : fn(l) { turned(p, one(l, p.size), e) },
+        clear : fn() { p.size := 1 },
+        size : fn() { p.size - 1 },
+        has : fn(l) { 0 <= l && l < p.size },
+        ok : fn() { sound(p) }
+    }
+}
+// A list as it is written, its things worked out in the order they stand in.
+pub notation of(p, w ∈ String, it) {
+    b = utf8_encode(w)
+    n = len(b)
+    // a: where the thing being read begins; d: how many brackets are open; bar: whether the `|` has been; k: the things there are, given what they go on with
+    (bad, why, k, l) = loop i = 0, a = 0, d = 0, bar = false, k = fn(l) { l } {
+        i >= n && a == 0 && blank(b, 0, n) -> (0 - 1, "", k, p.empty())
+        (i >= n || d == 0 && (b[i] == 44 || b[i] == 124 && !(i + 1 < n && b[i + 1] == 124))) && blank(b, a, i) -> (if a > 0 { a - 1 } else { 0 }, if bar { "after this stands the list it goes on with" } else { "a thing is missing here" }, k, p.empty())
+        i >= n -> { x = it(a, n); if bar { (0 - 1, "", k, x) } else { (0 - 1, "", fn(l) { k(p.cons(x, l)) }, p.empty()) } }
+        b[i] == 34 -> again(past(b, i + 1), a, d, bar, k)                                                                       // "
+        b[i] == 40 || b[i] == 91 || b[i] == 123 -> again(i + 1, a, d + 1, bar, k)                                               // ( [ {
+        b[i] == 41 || b[i] == 93 || b[i] == 125 -> again(i + 1, a, d - 1, bar, k)                                               // ) ] }
+        b[i] == 124 && i + 1 < n && b[i + 1] == 124 -> again(i + 2, a, d, bar, k)                                               // ||
+        d == 0 && (b[i] == 44 || b[i] == 124) ->
+            if bar { (i, "after `|` stands one list, and nothing behind it", k, p.empty()) } else { x = it(a, i); again(i + 1, i + 1, d, b[i] == 124, fn(l) { k(p.cons(x, l)) }) }   // , |
+        else -> again(i + 1, a, d, bar, k)
+    }
+    if bad >= 0 { result.'err((bad, why)) } else { result.'ok(k(l)) }
+}
+fn blank(b, a, h) { loop i = a { i >= h -> true; chars.blank(b[i]) -> again(i + 1); else -> false } }
+// behind the `"` that ends the text that is open at i
+fn past(b, i) { loop i = i { i >= len(b) -> i; b[i] == 34 -> i + 1; b[i] == 92 -> again(i + 2); else -> again(i + 1) } }
+
+// what is so of every pool
+fn silent(t, i, at) { true }
+fn sound(p) { 1 <= p.size && p.size <= len(p.heads) && len(p.tails) == len(p.heads) && len(p.heads) <= 2^30 + 16 && (∀ k ∈ 1..p.size - 1 : 0 <= p.tails[k] && p.tails[k] < k) }
+
+fn onto(p inout, t, l, e) {
+    loop i = len(t), r = l invariant 0 <= i && i <= len(t) && 0 <= r && r < p.size && sound(p) { i == 0 -> r; else -> { c = put(p, t[i - 1], r, e); again(i - 1, c) } }
+}
+fn turned(p inout, l, e) {
+    loop at = l, left = l, r = 0 invariant 0 <= at && at <= left && at < p.size && 0 <= r && r < p.size && sound(p) {
+        at == 0 -> r
+        else -> { c = put(p, p.heads[at], r, e); again(p.tails[at], left - 1, c) }
+    }
+}
+
+// ---- what both do, of things of any kind -------------------------------------
+
+fn put(p inout, x, l, e) {
+    if p.size >= len(p.heads) {
+        if p.size > 2^29 { abandon("a pool of more than 2^30 pairs") } else { () }
+        var heads := array { if i < p.size { p.heads[i] } else { e } : i ∈ 0..2 * p.size + 15 }
+        var tails := array { if i < p.size { p.tails[i] } else { 0 } : i ∈ 0..2 * p.size + 15 }
+        p.heads := heads
+        p.tails := tails
+    } else { () }
+    p.heads[p.size] := x
+    p.tails[p.size] := l
+    p.size := p.size + 1
+    p.size - 1
+}
+// m over l's things. No more than `left` are to come, which is there for the proof that it ends
+fn over(p, l, m) {
+    a = m.open()
+    loop at = l, left = l invariant 0 <= at && at <= left && at < p.size {
+        at == 0 -> a.answer()
+        a.full() -> a.answer()
+        else -> { a.put(p.heads[at]); again(p.tails[at], left - 1) }
+    }
+}
+// k, one of the n lists there are, and one that is not empty
+fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
+fn pair(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where 0 < k && k < n ensure r == k { k }
+
+// l's things as a table: counted, and then written. `says` is what is known of the first i, once the walk is at `at`
+fn laid(heads, tails, size, l, says) {
+    n = count(tails, size, l)
+    var t := array { heads[0] : _ ∈ 0..n - 1 }
+    loop i = 0, at = l invariant 0 <= at && at < size && 0 <= i && i <= n && n <= 2^30 + 16 && i + length(tails, at) == n && says(t, i, at) {
+        at == 0 -> ()
+        else -> { assert counts(tails, tails[at]); t[i] := heads[at]; again(i + 1, tails[at]) }
+    }
+    t
+}
+// a list has no more things than its number says
+fn counts(a ∈ Array(Int), l ∈ Nat) () where l < len(a) ensure 0 <= length(a, l) && length(a, l) <= l { if l > 0 && a[l] >= 0 && a[l] < l { assert counts(a, a[l]) } }
+fn count(tails ∈ Array(Int), size ∈ Nat, l ∈ Nat) (n ∈ Nat)
+    where l < size && size <= len(tails) && size <= 2^30 + 16 && (∀ k ∈ 1..size - 1 : 0 <= tails[k] && tails[k] < k)
+    ensure n == length(tails, l) && n < size
+{
+    assert counts(tails, l)
+    loop n = 0, at = l, left = l invariant 0 <= at && at <= left && at < size && 0 <= n && n <= 2^30 + 16 && n + left == l && n + length(tails, at) == length(tails, l) {
+        at == 0 -> n
+        else -> again(n + 1, tails[at], left - 1)
+    }
+}

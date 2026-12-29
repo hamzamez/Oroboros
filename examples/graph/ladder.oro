@@ -1,0 +1,78 @@
+// ladder: FROM ONE WORD TO ANOTHER, A LETTER AT A TIME, each step a word (Lewis Carroll's Doublets, 1879). All the shortest ways there are.
+//
+//   cold to warm
+//       cold cord card ward warm
+//       cold cord word ward warm
+//       cold cord word worm warm
+//
+// THE SEARCH GOES BACK FROM THE LAST WORD, a step at a time in every direction, and keeps not the words it has come to but the ladders: each one goes from a word down to the last. A ladder made longer is one pair in front of
+// the ladder it was, which stays as it is for whoever else goes on from it: so all that go down by `ward warm` have one `ward warm`. The last line counts what that saves.
+//
+// A word may be come to again by another ladder that is as long as the first, and by no longer one. So the ladders found are the shortest, and all of them.
+use io
+use next/list
+use next/sequence
+use text (text)
+
+WORDS = 71
+// the words, each four letters and a mark after it
+written = utf8_encode(text {
+    bale ball bard bare bark barn boil bold bolt call card care cart cold cord core corn dead deal dear ford fore fork form
+    gold hail hall hard hare harm head heal hear held hell help hold lead leap mail meal mold nail pail rail read real seal
+    sell tail tale talk tall teal tear tell toll tool wail wall ward ware warm warn weld well wood word wore work worm
+})
+fn word(a ∈ 0..WORDS - 1) (String) { ascii(written, 5 * a, 4) }
+
+// whether one letter is another, and only one
+fn near(a ∈ 0..WORDS - 1, b ∈ 0..WORDS - 1) (Bool) {
+    other = fn(k) { if written[5 * a + k] != written[5 * b + k] { 1 } else { 0 } }
+    other(0) + other(1) + other(2) + other(3) == 1
+}
+
+fn ladders(first ∈ 0..WORDS - 1, last ∈ 0..WORDS - 1) () {
+    io.print_line(word(first) ++ " to " ++ word(last))
+    p = list.new(0)
+    // the ladders in the order they are found, and so the shorter first; `long` is how many words each has, and `far` the same of the first that comes to a word, 0 where none has
+    found = sequence.new(p.empty())
+    long = sequence.new(0)
+    var far := array { 0 : _ ∈ 0..WORDS - 1 }
+    far[last] := 1
+    found.push(list.of(p) {last})
+    long.push(1)
+    loop i = 0, ways = 0, held = 0
+        invariant 0 <= i && i <= found.size() && 0 <= ways && ways <= i && 0 <= held && p.ok() && found.ok() && long.ok() && found.size() == long.size() && (∀ k ∈ 0..found.size() - 1 : p.has(found.at(k)))
+    {
+        i >= found.size() -> io.print_line(if ways == 0 { "    no way" } else { "    " ++ decimal(ways) ++ " of " ++ decimal(found.size()) ++ " ladders, their " ++ decimal(held) ++ " words in " ++ decimal(p.size()) ++ " pairs" })
+        else -> {
+            l = found.at(i)
+            n = long.at(i)
+            case p.open(l) {
+                'none -> again(i + 1, ways, held)
+                'some((w, _)) ->
+                    if w == first {
+                        io.print_line(p.fold(l, "   ", fn(s, x) { s ++ " " ++ word(x) }))
+                        again(i + 1, ways + 1, held + n)
+                    } else {
+                        if far[first] == 0 || n < far[first] {
+                            loop x = 0 invariant 0 <= x && p.ok() && found.ok() && long.ok() && found.size() == long.size() && i < found.size() && p.has(l) && (∀ k ∈ 0..found.size() - 1 : p.has(found.at(k))) {
+                                x >= WORDS -> ()
+                                near(x, w) && (far[x] == 0 || far[x] == n + 1) -> {
+                                    far[x] := n + 1
+                                    found.push(p.cons(x, l))
+                                    long.push(n + 1)
+                                    again(x + 1)
+                                }
+                                else -> again(x + 1)
+                            }
+                        } else { () }
+                        again(i + 1, ways, held + n)
+                    }
+            }
+        }
+    }
+}
+
+fn at(s ∈ String) (r ∈ 0..WORDS - 1) { loop i = 0 { i >= WORDS - 1 || word(i) == s -> i; else -> again(i + 1) } }
+
+asked = array { "cold", "warm", "head", "tail", "wood", "cart", "leap", "fork" }
+export fn main() () { loop i = 0 { i >= len(asked) / 2 -> (); else -> { ladders(at(asked[2 * i]), at(asked[2 * i + 1])); again(i + 1) } } }

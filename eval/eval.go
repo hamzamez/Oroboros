@@ -2177,6 +2177,9 @@ func (e *ev) global(n string) Val {
 	if e.textAt != "" { // a name that a notation's text writes
 		e.refuse("the notation's text is refused%s: %s is not bound: it is not a parameter, not a definition, and not a primitive on this target", e.textAt, core.ShowName(n))
 	}
+	if core.LanguageSignature[n] {
+		e.refuse("%s is not bound: it is the language's, which a claim may say anywhere, and this target has no realization of it for what is computed (`realize`, ADR 0088)", core.ShowName(n))
+	}
 	e.refuse("%s is not bound: it is not a parameter, not a definition, and not a primitive on this target", core.ShowName(n))
 	return nil
 }

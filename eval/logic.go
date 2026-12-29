@@ -1309,8 +1309,15 @@ func (e *ev) logicAt(t Val, i Val) Val {
 func logicName(n string) bool {
 	_, op := logicOps[n]
 	_, cmp := cmpOf(n)
-	return op || cmp || core.IsFormulaHead(n)
+	if op || cmp || core.IsFormulaHead(n) {
+		return true
+	}
+	_, whole := ir.LanguageOp[n]
+	return (whole || languageFunction[n]) && !core.PlantClaimAsksTheHost
 }
+
+// languageFunction are Σ_L's other functions of values, which a claim means without a host: a symbol of the logic, with what the logic knows of it. What writes, stops or makes a table is not one.
+var languageFunction = map[string]bool{core.ConcatName: true, "string-of": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, core.RoundName: true, "^": true}
 
 // each is a quantifier over a few known elements, where what it says of each is known: a literal table's.
 func (e *ev) each(name string, as []Val) (*ir.Prop, bool) {

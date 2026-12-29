@@ -20,7 +20,7 @@ set Ship = record { name ∈ String, tons ∈ 1..400000, load ∈ 0..500000, fue
 fn lacks(s ∈ Ship) (String) {
     case {
         s.load > s.tons -> "carries " ++ show.text(s.load - s.tons) ++ " tons too many"
-        s.fuel < 20 -> "has fuel for " ++ show.text(s.fuel) ++ " in 100 of its way, at " ++ show.text(s.at) ++ ", bound " ++ show.text(s.bound)
+        s.fuel < 20 -> "has fuel for " ++ show.text(s.fuel) ++ " in 100 of its way, at " ++ show.text(Place, s.at) ++ ", bound " ++ show.text(Option(String), s.bound)
         else -> ""
     }
 }

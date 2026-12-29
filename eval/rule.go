@@ -163,12 +163,18 @@ func reached(v Val, seen map[*env]bool, ls map[int]bool) {
 // PlantConstantTextIndexed asks the constant of a rule for its value at i, as before (TestAnEntryIsOfItsTablesKind).
 var PlantConstantTextIndexed bool
 
-// ruleAt is t's value at i: its λ staged at i among the places as they were where t was made.
+// PlantRuleReadsNowInClaims has a claim read a rule's places as they are where the claim is, as before: `t = array { x + k : … }; x := a + 50; assert t[0] == a + 50` was accepted, and t[0] is a (TestARuleIsOfWhereItWasMadeInAClaim).
+var PlantRuleReadsNowInClaims bool
+
+// PlantProductsRuleReadsNow fills a table of products from its rule's places as they are where it is made, as before: the entries were what x had become (TestARuleIsOfWhereItWasMadeInAClaim).
+var PlantProductsRuleReadsNow bool
+
+// ruleAt is t's value at i: its λ staged at i among the places as they were where t was made, in a claim too, which is of the same table.
 func (e *ev) ruleAt(t rule, i Val) Val {
 	if c, ok := t.f.(lit); ok && !PlantConstantTextIndexed { // k ↦ c, and c may be a text, which indexed is refused
 		return c
 	}
-	if t.at == nil || e.logic != nil {
+	if t.at == nil || e.logic != nil && PlantRuleReadsNowInClaims {
 		return e.apply(t.f, []Val{i})
 	}
 	moved, stale := false, []int(nil)

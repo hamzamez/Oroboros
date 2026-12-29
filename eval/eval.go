@@ -469,7 +469,12 @@ func (e *ev) tabulate(t rule) tab {
 		return tab{shape: shape, cols: []Val{e.one(ir.Stmt{Op: ir.OTabulate, Args: []ir.V{n}, Sub: []*ir.Region{body.Region}})}}
 	}
 	b := e.fresh(dyn{n}, shape)
-	return e.freeze(e.fill(b, dyn{n}, t.f))
+	if t.at == nil || PlantProductsRuleReadsNow {
+		return e.freeze(e.fill(b, dyn{n}, t.f))
+	}
+	out := e.fillBy(b, dyn{n}, func(i Val) Val { return e.ruleAt(t, i) })
+	e.filled(out, dyn{n}, t)
+	return e.freeze(out)
 }
 
 // fresh is a new buffer of n elements of the shape.
@@ -565,6 +570,9 @@ func (e *ev) filled(b tab, n, f Val) {
 func (e *ev) fillAt(f, k Val) Val {
 	if c, ok := f.(clo); ok && len(c.lam.Params) == 2 {
 		return e.eval(c.lam.Body, &env{[]Val{k, absent{}}, c.env})
+	}
+	if r, ok := f.(rule); ok {
+		return e.ruleAt(r, k)
 	}
 	return e.apply(f, []Val{k})
 }

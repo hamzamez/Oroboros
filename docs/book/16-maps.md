@@ -157,6 +157,46 @@ Whoever looks a key up gets `'some(v)` and must know what `v` is without knowing
 it was. (A *sort* is the compiler's word for a kind of value: integer, string, truth value.
 The rows are counted from 1, as written.)
 
+And a map written out gives each key once. A map answers one value at a key, so two rows with one
+key would have to be one row, and the compiler will not choose which:
+
+<!-- file docs/book/code/state/no-key-twice.oro -->
+```oro
+use io
+
+export fn main() {
+    m = map { 1 : 10, 2 : 20, 1 : 30 }
+    io.print_int(len(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-key-twice.oro -->
+```
+oro: main, line 4: a map written out has each key once, and 1 is there twice (docs/spec/maps.md §3.1)
+```
+
+It is chapter 12's rule for a record, "each label once", for the same reason. Where the keys are the
+program's values, that they differ is owed like any other claim:
+
+<!-- part docs/book/code/state/no-keys-alike.oro -->
+```oro
+export fn pair(a ∈ 0..9, b ∈ 0..9) (Int) {
+    m = map { a : 10, b : 20 }
+    len(m)
+}
+```
+
+<!-- gen go docs/book/code/state/no-keys-alike.oro -->
+```
+oro: pair, line 4: a map written out has each key once, and a and b are two of its keys, and a != b does not follow
+  known: 0 <= a, a <= 9, 0 <= b, b <= 9
+  false at: a = 0, b = 0
+  run at a = 0, b = 0: false there
+```
+
+With `where a != b` in `pair`'s header it compiles. (A store, `m[k] := v`, is another matter: a second
+store at a key replaces the first, §16.2.)
+
 A function that takes a map says both kinds in its header, `Map(String, Int)`, and a call is
 held to it:
 
@@ -1192,7 +1232,7 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
   of key is refused.
 - **A lookup that might miss says so.** There is no default value and no error at run time;
   the `case` on the answer is where the program says what a missing key means.
-- **`map { k : v, … }` is a map written out**, and `var m := map(c)` one you fill, in a scope,
+- **`map { k : v, … }` is a map written out**, each key once, and `var m := map(c)` one you fill, in a scope,
   as a buffer is filled.
 - **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
   the input, or under `len(m) < c`.

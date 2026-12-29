@@ -1272,7 +1272,7 @@ set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S)
 
 // the same loop, over the numbers from 0 up
 fn combine(t ∈ Array(Nat), m ∈ Monoid(Nat)) (Nat) {
-    loop i = 0, a = m.unit invariant a >= 0 { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+    loop i = 0, a = m.unit { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
 }
 
 largest = record { unit : 0, op : fn(a, b) { if a >= b { a } else { b } } }
@@ -1288,8 +1288,9 @@ export fn main() {
 ```
 
 The same record, refused as a `Monoid(Int)`, is a `Monoid(Nat)`: whether a thing is a monoid depends
-on the set it is one over. (The loop says `invariant a >= 0`, which the record's own header, an answer
-in `Nat`, ought to have told it.)
+on the set it is one over. The loop answers a `Nat` and says no invariant: the record's own header
+says that `op` answers in `Nat`, and what a function claims of its answer is tried as its loop's
+invariant.
 
 The second law has its own catch. Subtraction has no unit on the left, since 0 − 5 is not 5. Give it
 one by hand, so that 0 on either side changes nothing, and the first law holds:
@@ -1308,6 +1309,84 @@ oro: main, line 22: combine requires ∀ a ∈ Int : ∀ b ∈ Int : ∀ c ∈ I
 end of the table the loop began at. The message says *does not follow* where the first said *does
 not hold*: there the compiler had a number that breaks the law, and here it has no proof of it, which
 is as much of a refusal (§19.10).
+
+### A law said once
+
+`Monoid` above writes its two laws out in full. A second set that wanted the same two and one more
+would write them out again, and a refusal quotes a whole formula back. A law can be given a name
+instead:
+
+<!-- file docs/book/code/claims/laws.oro -->
+```oro
+use io
+
+// each law said once: a formula with a name
+fn neutral(S, unit, op) { ∀ a ∈ S : op(unit, a) == a && op(a, unit) == a }
+fn associative(S, op) { ∀ a, b, c ∈ S : op(op(a, b), c) == op(a, op(b, c)) }
+fn commuting(S, op) { ∀ a, b ∈ S : op(a, b) == op(b, a) }
+
+// a set is its record and the names of its laws
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } : neutral(S, m.unit, m.op) && associative(S, m.op) }
+set Commutative(S) = set { m ∈ Monoid(S) : commuting(S, m.op) }
+
+fn combine(t ∈ Array(Int), m ∈ Monoid(Int)) (Int) {
+    loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+// the order of two may be turned, where the law says so
+fn turned(x ∈ Int, y ∈ Int, m ∈ Commutative(Int)) (r ∈ Int) ensure r == m.op(y, x) { m.op(x, y) }
+
+sum = record { unit : 0, op : fn(a, b) { a + b } }
+product = record { unit : 1, op : fn(a, b) { a * b } }
+either = record { unit : 0, op : fn(a, b) { a | b } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 4, 5 }, sum))
+    io.print_int(combine(array { 3, 4, 5 }, product))
+    io.print_int(combine(array { 3, 4, 5 }, either))
+    io.print_int(turned(2, 5, sum))
+}
+```
+
+<!-- run go docs/book/code/claims/laws.oro -->
+```
+12
+60
+7
+7
+```
+
+Three things are new in the first lines.
+
+- **A function whose body is a formula.** `neutral(S, unit, op)` answers yes or no. Nothing ever
+  runs it, and nothing could: "for every `a` in `Int`" has no end. It exists to be named in a set,
+  and in a refusal.
+- **A set as an argument.** Its first parameter is the set the law is about, so the same three
+  lines serve `Monoid(Int)` and `Monoid(Nat)`.
+- **`∀ a, b, c ∈ S`** is "for every `a`, `b` and `c` in `S`": one `∀` may name several things.
+
+The sets then read as sentences. `Monoid(S)`: the records whose unit is neutral and whose `op` is
+associative. `Commutative(S)`: the monoids whose `op` commutes. The second adds a law to the first
+and writes nothing twice.
+
+A refusal names the law. The product started at 0 again:
+
+<!-- gen go docs/book/code/claims/no-laws.oro -->
+```
+oro: main, line 25: combine's `where` is false at a call: combine requires neutral(Int, 0, m.op), which does not hold
+```
+
+In the parentheses is what the law was asked of: the integers, the unit 0, and the record's `op`.
+And an operation whose order matters, "the first of two that is not 0", given to `turned`:
+
+<!-- gen go docs/book/code/claims/no-laws-order.oro -->
+```
+oro: main, line 27: turned's `where` is false at a call: turned requires commuting(Int, m.op), which does not hold
+```
+
+The third record, `either`, joins numbers by `|`, chapter 8's "or" of bits. Its laws are decided for
+numbers of any size, because a law written with `&`, `|` and `⊕` alone is true of numbers exactly
+when it is true of one bit, and one bit has two values to try.
 
 Such a record is given to a definition and is nothing more: it is no value of the running program, so it goes in no table and no definition gives one back. Nothing is paid for it either. Where the table is
 known only while the program runs, the Go that `combine` becomes is a loop with an addition in it, and no record, no function and no call.
@@ -1829,6 +1908,141 @@ oro: blank, line 3: the body does not establish its `ensure`, result ∈ Option(
 With `0..80` it compiles, and then `b[80]` in `count` needs no test: whoever holds a `Board` knows its
 length.
 
+### Sets put together
+
+Three signs make a set of two sets, and each has one meaning, said by membership:
+
+| written | `x` is in it when |
+|---|---|
+| `A ∪ B` | `x` is in `A` or in `B` |
+| `A ∩ B` | `x` is in `A` and in `B` |
+| `A ∖ B` | `x` is in `A` and not in `B` |
+
+Chapter 7 used `∖` on ranges, `-9..9 ∖ 0..0`, and chapter 11 used `∪` to list a variant's tags. They are
+the same three signs on every kind of set. Two sets by a property:
+
+<!-- file docs/book/code/claims/no-joined-sets.oro -->
+```oro
+use io
+
+set Even = set { n ∈ Int : n mod 2 == 0 }
+set Third = set { n ∈ Int : n mod 3 == 0 }
+
+fn sixth(n ∈ Even ∩ Third) (Int) { n / 6 }          // in both
+fn either(n ∈ Even ∪ Third) (Int) { n }             // in one of them, or both
+fn even_only(n ∈ Even ∖ Third) (Int) { n }          // in the first and not in the second
+
+export fn main() {
+    io.print_int(sixth(4))
+    io.print_int(either(9))
+    io.print_int(even_only(4))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-joined-sets.oro -->
+```
+oro: main, line 11: sixth's `where` is false at a call: sixth requires n mod 3 == 0, which is false, with n = 4
+```
+
+4 is even and no multiple of 3, so it is not in both, and the refusal names the half that fails. With
+`sixth(12)`:
+
+<!-- run go docs/book/code/claims/joined-sets.oro -->
+```
+2
+9
+4
+```
+
+There is nothing new for the compiler to learn here. `n ∈ Even ∩ Third` is `n ∈ Even && n ∈ Third`,
+which is chapter 5's `&&` over two claims it already knew how to ask and how to use. `∪` is `||`,
+and `∖` is `&& !`.
+
+On a variant, a difference takes tags away:
+
+<!-- file docs/book/code/claims/no-colours.oro -->
+```oro
+use io
+
+set Colour = 'red ∪ 'green ∪ 'blue
+set Warm = Colour ∖ 'blue
+
+fn name(c ∈ Warm) (String) { case c { 'red -> "red"; else -> "green" } }
+
+export fn main() { io.print_line(name('blue)) }
+```
+
+<!-- gen go docs/book/code/claims/no-colours.oro -->
+```
+oro: main, line 8: name's `where` is false at a call: name requires c != 'blue, which does not hold
+```
+
+With `name('green)` it prints `green`.
+
+On records, an intersection narrows each part, since a record is in a set of records when each part
+is in its own set (§12.3):
+
+<!-- file docs/book/code/claims/no-record-meet.oro -->
+```oro
+use io
+
+set Small = record { width ∈ 0..9, height ∈ 0..9 }
+set Wide = record { width ∈ 5..99, height ∈ 0..99 }
+
+fn area(s ∈ Small ∩ Wide) (Int) { s.width * s.height }
+
+export fn main() { io.print_int(area(record { width : 3, height : 2 })) }
+```
+
+<!-- gen go docs/book/code/claims/no-record-meet.oro -->
+```
+oro: main, line 8: area's parameter s.width is declared in 5..9, and a call passes 3
+```
+
+The compiler worked the two ranges out: a width in 0..9 and in 5..99 is in 5..9. A width of 7 is
+accepted, and the program prints 14.
+
+An intersection never *adds* a label. A set of records means exactly its labels (§12.4), so nothing
+is in two of them with different labels, and the compiler says so where the header is written:
+
+<!-- file docs/book/code/claims/no-record-labels.oro -->
+```oro
+use io
+
+fn both(r ∈ record { a ∈ Int } ∩ record { b ∈ Int }) (Int) { r.a }
+
+export fn main() { io.print_int(both(record { a : 1, b : 2 })) }
+```
+
+<!-- gen go docs/book/code/claims/no-record-labels.oro -->
+```
+oro: both: its header's parameter r is in both record { a ∈ Int } and record { b ∈ Int }, and nothing is: they are sets of different kinds, so the set is empty (ADR 0308)
+```
+
+A record with both labels is written as one, `record { a ∈ Int, b ∈ Int }`.
+
+The same holds of any two sets of different kinds. Nothing is both a number and a text, so
+`Int ∩ String` is empty and refused in the same words. And the union of two kinds is refused for
+another reason:
+
+<!-- file docs/book/code/claims/no-either-kind.oro -->
+```oro
+use io
+
+fn show(x ∈ Int ∪ String) () { io.print_int(1) }
+
+export fn main() { show(3) }
+```
+
+<!-- gen go docs/book/code/claims/no-either-kind.oro -->
+```
+oro: show: its header's parameter x is a value of Int or of String, and those are sets of different kinds: which of them it is of has to be said when the program runs, by a constructor each, `set Either = 'one(Int) ∪ 'other(String)` (ADR 0308)
+```
+
+A number and a text are kept differently in memory, so a value that may be either has to carry a
+mark saying which. That mark is a tag, and chapter 11's variant is how a program writes it. The
+refusal gives the line.
+
 ---
 
 ## 19.12 What it costs
@@ -1902,6 +2116,8 @@ test* (1991), a descendant of Fourier's.
   of steps, each element against the next, needs induction: chapter 20.
 - **A function may be a parameter**, its set an arrow, `c ∈ fn(u ∈ S, v ∈ S) (Int) pure`, and a
   law it must obey a named set of functions; a call owes the law of what it passes.
+- **A law is said once**, as a function whose body is a formula, `fn associative(S, op) { ∀ a, b, c
+  ∈ S : … }`, and a set is its record and the names of its laws. A refusal names the law.
 - **The methods are for linear arithmetic.** Products of unknowns, quotients, `mod`, "not
   equal" and "or" are where true things get refused.
 - **The compiler is sound and not complete.** "Does not follow" means "I could not show
@@ -1909,13 +2125,16 @@ test* (1991), a descendant of Fourier's.
   `-checked`, and every claim not proven is tested where it stands.
 - **A type is a set.** A type error is the coarsest kind of refused membership. A set may be given
   by a property, `set { x ∈ S : φ }`, or by a formula, `set { e : x ∈ S }`, and stand inside another.
+- **`∪`, `∩` and `∖` mean "or", "and" and "and not" of membership**, on every kind of set. Two sets
+  of different kinds meet in nothing, and their union needs a tag.
 - **A proven claim is erased.** It costs nothing at run time.
 
 ## Not built yet, and the decisions
 
 Not built, each waiting for its turn in the plan or for a program that needs it:
 
-- **A quantifier over several names at once**, `∀ i, j ∈ S`: write one after the other.
+- **A `case` over a variant with a tag taken away**, `Colour ∖ 'blue`, still asks for the arm of the
+  tag that is gone: write `else`.
 - **A set with a property among a map's values**, or in a constructor you declare: give the variant a
   parameter, as `Option` has, and put the set there.
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
@@ -1935,7 +2154,9 @@ a named set of functions, an order read through its rank, and what a sort owes
 [0177](../decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md)); a square
 is one number twice ([0110](../decisions/0110-a-square-is-the-products-quadratic-form-by-polarization.md));
 a record of functions with its laws
-([0298](../decisions/0298-a-record-of-functions-with-laws-is-a-parameters-set.md)); own decision procedures and no external prover, with what that gives up
+([0298](../decisions/0298-a-record-of-functions-with-laws-is-a-parameters-set.md)); a law said once by its name, the
+set operators by membership on every kind of set, and a set of records exact
+([0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), hamza's decisions of 2026-12-27); own decision procedures and no external prover, with what that gives up
 ([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)); a claim not proven is run where it can
 be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)); a set with a
 property inside another, and a set by its elements' formula
@@ -1943,7 +2164,9 @@ property inside another, and a set by its elements' formula
 [0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)).
 
 Haskell's laws for `Monoid` are in the documentation of `Data.Monoid`, in its `base` library. That the
-loop over a `Monoid(Nat)` has to say `a >= 0` is finding 392 in the [index](README.md).
+loop over a `Monoid(Nat)` had to say `a >= 0` until 2026-12-28 is finding 392 in the [index](README.md),
+and the `case` over a difference is finding 396. That a law of `&`, `|` and `⊕` is decided on one bit
+is the compiler's result `onebit-2026-12-28`.
 
 ---
 

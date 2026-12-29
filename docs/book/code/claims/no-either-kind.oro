@@ -1,0 +1,5 @@
+use io
+
+fn show(x ∈ Int ∪ String) () { io.print_int(1) }
+
+export fn main() { show(3) }

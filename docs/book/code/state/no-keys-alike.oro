@@ -1,0 +1,8 @@
+use io
+
+export fn pair(a ∈ 0..9, b ∈ 0..9) (Int) {
+    m = map { a : 10, b : 20 }
+    len(m)
+}
+
+export fn main() { io.print_int(pair(1, 2)) }

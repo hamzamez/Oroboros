@@ -414,8 +414,9 @@ func StateMain() {
 
 This is the one place where the language gives you what looks like an object with methods, a
 counter with `add` and `get`, and it costs nothing because it is not one. The limit is the one
-chapter 2 set for every function: `add` cannot leave. It may not be returned from the block or
-handed to something that keeps it, since the cell it writes ends with the block.
+chapter 2 set for every function: the compiler must know, at each call, which function is meant.
+Within that limit `add` may travel. *A function that makes a counter*, below, hands two such
+functions out of the block that declares their cell.
 
 Until December 2026 a function could not mention a cell at all, and before November 2026 the
 program above compiled and printed 0 twice, the writes inside `add` lost. The rule was a patch
@@ -473,6 +474,201 @@ export fn main() {
 `get` runs when it is called, after the write. `t` is a **table**, and a table is a value, as a
 number is: `t` is what it was where it was named, 1, 2, 3, 4, whether you write the four numbers
 out or give their rule. A name bound with `=` never changes.
+
+### A function that makes a counter
+
+The counter above lives in `main`. A program that wants two of them would write the `var` and the
+two functions twice. What one wants is a function that makes a counter:
+
+<!-- file docs/book/code/state/counter.oro -->
+```oro
+use io
+
+// a counter: a cell, and two functions that reach it
+fn counter(from ∈ 0..1000) {
+    var n := from
+    record { bump : fn() { n := n + 1 }, value : fn() { n } }
+}
+
+export fn main() {
+    a = counter(0)
+    b = counter(10)
+    a.bump()
+    b.bump()
+    b.bump()
+    io.print_int(a.value())
+    io.print_int(b.value())
+}
+```
+
+<!-- run go docs/book/code/state/counter.oro -->
+```
+1
+12
+```
+
+`counter` declares a cell and answers a record of two functions that reach it. Then its block
+ends, and the functions go on being called. So what became of `n`?
+
+**A cell lives as long as the block that receives the functions that reach it.** `a = counter(0)`
+stands in `main`, so that `n` is `main`'s from there on, exactly as if `main` had written
+`var n := 0` itself and the record under it. That is all the rule says: the two programs are one
+program, written two ways.
+
+```
+{ a = { var n := 0; R }; rest }      is      { var n := 0; a = R; rest }
+```
+
+`R` is the record, and `rest` is what `main` does afterwards. The `var` has moved out one block,
+and nothing else has changed. It may always move, because `rest` cannot be using the name `n` for
+this cell: it never saw it.
+
+Three things follow.
+
+**Each call makes a new one.** `a` and `b` are two calls of `counter`, so two cells. Bumping `b`
+twice left `a` at 1.
+
+**Nothing is left of it.** No cell is set aside in memory and no function is stored. The whole
+program above:
+
+<!-- gen go docs/book/code/state/counter.oro -->
+```go
+func StateMain() {
+    fmt.Println("1")
+    fmt.Println("12")
+    return
+}
+```
+
+**Two names are one counter.**
+
+<!-- part docs/book/code/state/second-name.oro -->
+```oro
+export fn main() {
+    a = counter(0)
+    d = a
+    d.bump()
+    d.bump()
+    io.print_int(a.value())
+}
+```
+
+<!-- run go docs/book/code/state/second-name.oro -->
+```
+2
+```
+
+`=` binds a value that never changes, and here the value is the two functions. `d` is a second name
+for them, and both names reach the one cell. (A second name for a *buffer* is another matter,
+§15.5: that one is the contents at the moment it was named.)
+
+In a loop, the cells are the loop's variables, as any cell written in a loop is:
+
+<!-- part docs/book/code/state/counter-tally.oro -->
+```oro
+// how many of t are even, and how many odd
+export fn tally(t ∈ Array(0..99)) (Int, Int) where len(t) <= 900 {
+    even = counter(0)
+    odd = counter(0)
+    loop i = 0 {
+        i >= len(t) -> (even.value(), odd.value())
+        t[i] mod 2 == 0 -> { even.bump(); again(i + 1) }
+        else -> { odd.bump(); again(i + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/state/counter-tally.oro -->
+```go
+func StateTally(v0 []byte) (int, int) {
+    var v9 int = 0
+    var v10 int = 0
+    var v11 int = 0
+    for ; ; v9 = (v9 + 1) {
+        if (v9 >= len(v0)) {
+            break
+        }
+        if ((int(v0[v9]) & 1) == 0) {
+            v10 = (v10 + 1)
+            continue
+        }
+        v11 = (v11 + 1)
+        continue
+    }
+    return v10, v11
+}
+```
+
+Two counters, two integers, and no trace of a record or of `bump`.
+
+**What it may not do** is what no function may do (§2.10): be something the *run* decides. The
+compiler opens each call of `a.bump()` where it stands, so it has to know which counter `a` is.
+Choose one by a value the program is given:
+
+<!-- part docs/book/code/state/no-chosen-counter.oro -->
+```oro
+export fn pick(high ∈ Bool) (Int) {
+    c = if high { counter(10) } else { counter(0) }
+    c.bump()
+    c.value()
+}
+```
+
+<!-- gen go docs/book/code/state/no-chosen-counter.oro -->
+```
+oro: pick, line 9: which function a choice gives is not known before the program runs, and a function is a value of staging (closures-direction.md): apply it in each arm
+```
+
+"Apply it in each arm" is the cure: put `c.bump(); c.value()` inside each arm of the `if`, where
+which counter it is, is known. And an entry point may not answer one, for the reason §2.10 gave: the
+host would have to hold it.
+
+<!-- part docs/book/code/state/no-answered-counter.oro -->
+```oro
+export fn make() { counter(0) }
+```
+
+<!-- gen go docs/book/code/state/no-answered-counter.oro -->
+```
+oro: make: a function is a value of staging, and here the program would hold one (closures-direction.md)
+```
+
+Where the compiler *can* tell which one is meant, a counter goes anywhere a value goes. Two in a
+table, and the second one bumped:
+
+<!-- part docs/book/code/state/two-counters.oro -->
+```oro
+export fn main() {
+    all = array { counter(0), counter(10) }
+    all[1].bump()
+    io.print_int(all[0].value())
+    io.print_int(all[1].value())
+}
+```
+
+<!-- run go docs/book/code/state/two-counters.oro -->
+```
+0
+11
+```
+
+With `all[k].bump()`, `k` a parameter of an entry point, it is the first refusal again.
+
+**Where the idea comes from.** In 1985 the textbook *Structure and Interpretation of Computer
+Programs* taught state with a bank account. Its `make-withdraw` is a procedure that makes
+"withdrawal processors", each holding a balance of its own that only it can reach, and the book
+makes two of them to show that taking money from one leaves the other alone. That is `counter`,
+`a` and `b`. In Scheme the balance stays in memory for as long as anything can still call the
+procedure, and a garbage collector finds out when that is. In June 2003, on a mailing list about
+small languages, Anton van Straaten told the two halves of the lesson as a story: a master tells
+his student that "objects are a poor man's closures", and later, when the student has taken it to
+heart, that closures are a poor man's objects. They are one thing seen from two sides: a few
+functions around something only they can reach.
+
+What is different here is the lifetime. A cell lives as long as the block that received its
+functions, and that is known while compiling. So there is no memory to reclaim and no collector to
+ask, and the price is the wall above: a counter cannot be put where only the run knows which one it
+is.
 
 ---
 
@@ -1793,9 +1989,10 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 
 ## 15.9 What is not here
 
-- **A cell or a buffer does not leave its block.** A function may read and write the block's
-  `var` (§15.2, §15.3), and so may not be returned or kept by anything that outlives the block.
-  A function handed to a platform may write one only where the platform promises the order of
+- **A cell or a buffer has no name outside its block.** A function may read and write the block's
+  `var` (§15.2, §15.3), and where a block answers such functions the cell lives on with the block
+  that receives them (§15.2). Nothing the run decides may hold one: no entry point answers it, and
+  no `if` on the program's input chooses it. A function handed to a platform may write one only where the platform promises the order of
   its calls (§23.6). To give state to a definition, lend it, a buffer or a cell, with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
   in a cell of the block around it. Chapter 25.)
@@ -1857,7 +2054,10 @@ which chapter 6 met: a thing that must be used exactly once.
   table, a parameter included, cannot be stored into. To change one, copy it into a new
   buffer.
 - **A function may read and write a cell or a buffer of its block**, and means it as it is when
-  the function is called. It cannot leave the block.
+  the function is called.
+- **A function may answer a record of functions over a cell of its own.** Each call is a new cell,
+  which lives as long as the block that receives the record. Two names for the record are one
+  counter. The run may not choose between two of them.
 - **A buffer is written through one name.** `d = b` is the contents at that moment, and reading
   `d` after a store is refused. That is why a value you hold never changes.
 - **A function that writes a buffer takes it `inout`**: lent for the call, written in place,
@@ -1878,14 +2078,24 @@ Not built, each waiting for a program that needs it:
   many things at once as processes that share nothing and send each other messages, and a `var`
   never crosses from one to another: [chapter 26](26-processes.md).
 
-Deliberately not in the language: a global variable, and a second name for something that can
-change.
+Deliberately not in the language: a global variable, and a second name for a cell or a buffer.
+(Two names for the functions that reach a cell are two names for one thing, §15.2.)
 
 A place, a cell or a buffer, is a value the compiler holds while it runs the program, under three
 rules: it does not leave its block, it is not lent twice to one call, and a buffer's old contents
 are not read once written over
 ([ADR 0205](../decisions/0205-a-place-is-a-static-value.md)). That decision replaced the five
-older restrictions this chapter used to teach.
+older restrictions this chapter used to teach. The first rule was amended on 2026-12-27: a place
+lives to the end of the innermost block in which a function reaches it
+([ADR 0307](../decisions/0307-a-blocks-cell-lives-with-what-reaches-it.md)), which is the
+associativity of a block's bindings. Until then `counter` was refused, *a place is read out of its
+scope*, and a library lent its cell to a function it was given.
+
+The bank account is in Abelson, Sussman and Sussman, *Structure and Interpretation of Computer
+Programs* (MIT Press, 1985), §3.1.1, "Local State Variables": `make-withdraw` and the two
+processors `W1` and `W2`. Anton van Straaten's story is a message to the ll1-discuss list in the
+thread "What's so cool about Scheme?", early June 2003; its master is named Qc Na, after Christian
+Queinnec and Norman Adams, to whom the two sayings are credited.
 
 The decisions behind the chapter, each with what was rejected: values do not change, and one
 scoped buffer does ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),

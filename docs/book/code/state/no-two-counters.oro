@@ -1,0 +1,14 @@
+use io
+
+fn counter(from ∈ 0..1000) {
+    var n := from
+    record { bump : fn() { n := n + 1 }, value : fn() { n } }
+}
+
+export fn pick(k ∈ 0..1) (Int) {
+    all = array { counter(0), counter(10) }
+    all[k].bump()
+    all[k].value()
+}
+
+export fn main() { io.print_int(pick(1)) }

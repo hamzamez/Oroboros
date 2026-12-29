@@ -247,3 +247,27 @@ What a loop's one exit knows is lost where another arm ends the program and the 
 refused: "does not establish its `ensure`, n <= 9"
 fn small(n ∈ 0..99) () ensure n <= 9 { loop i = 0 invariant 0 <= i && i <= 9 && i <= n { i >= n -> (); i < 9 -> again(i + 1); else -> abandon("too long") } }
 export fn f(n ∈ 0..99) (0..9) { small(n); n }
+
+## case-over-a-part go
+A `case` over a set less one constructor asks an arm for the constructor left out (the book's finding 396).
+refused: "case on Colour is not exhaustive: blue is unmatched"
+set Colour = 'red ∪ 'green ∪ 'blue
+set Warm = Colour ∖ 'blue
+fn name(c ∈ Warm) (String) { case c { 'red -> "red"; 'green -> "green" } }
+export fn f(n ∈ 0..9) (String) { name(if n < 5 { 'red } else { 'green }) }
+
+## chosen-integer-beside-a-double go
+An integer beside a double is converted where it is a parameter or a constant, and not where an `if` chose it (the raylib session's wall 33).
+refused: "no declaration of target go realizes it"
+export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 800 }) (F64) { up = if x < 1 { -7 } else { 7 }; round(F64, x + up) }
+
+## double-doubled-in-a-loop go
+A double doubled six times is at most 64: the rounds of a loop bound an integer it adds to and not a double it multiplies (wall 27).
+refused: "may overflow F64"
+export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 1 }) (F64) { loop i = 0, a = x invariant 0 <= i && 0 <= a { i >= 6 -> a; else -> again(i + 1, round(F64, a * 2)) } }
+
+## a-square-rounded go
+A square is 0 or more, and so is its rounding, for rounding keeps the order and 0 is a double (wall 28).
+refused: "does not establish its `ensure`, 0 <= r"
+fn sq(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }
+export fn f(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (F64) { sq(x) }

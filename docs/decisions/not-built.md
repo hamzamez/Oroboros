@@ -634,3 +634,13 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 **An integer given where a grid is wanted**: `fn g(x ∈ 0..9) (set { k ÷ 10 : k ∈ 0..90 }) { x }` is refused, and each of those integers is a number of tenths.
 
 **From the library's owed tests and times** ([libowed](../../gauntlet/results/libowed-2026-12-26.md)): **(1)** a table read once by columns whose texts are each a block of the heap: `int.read` over a million texts is 1.75 times Go's on Windows and level over a thousand; Go keeps a text's length in the table, Windows in front of its bytes (the memory model, reasoned and not counted). **(2)** an empty rule's table as an arm, on the plain JVM: its loop counts in a `long`, and javac refuses it. **(3)** `examples/access/who.oro` is 96 s from an empty store, 77 of them the invariants sought of `main`, into which everything is opened. **(4)** a program run by no test: `expenses`. Five more are in [notbuilt.txt](../../gauntlet/notbuilt.txt).
+
+**From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, and the book's finding 396, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
+- **a target cannot say how near an operation is**: GLSL's `a / b` is within 2.5 units of the last place and not `a ÷ b` rounded, so that target has no division;
+- **an integer beside a number of `F32`** is not converted, only beside one of `F64` (`conversion` of `ir/doubles.go`); one that an `if` chose beside neither; and an integer given where a `float` is asked ends at the verifier, with no line of the program;
+- `round(glsl.F32, x + 1)`, the set named by the target's module, is "not rounded", where `num.F32` is taken;
+- **what is known of a double**: its set's ends reach the proof that a sum does not overflow and not an `assert`, and in a `where` the other way round; a loop that doubles one is unbounded; a rounded square is not known to be 0 or more; `r == x || r == y` in an `ensure` gives no range; `where 0 <= x && x <= 2^60` on an `F32` asks for an integer;
+- **the IR's text** has no names of parameters, does not say the host's type of a set (`sampler2D`), and writes a type `num` that ir.md §4.1 does not list;
+- a notation is refused on a target with no `String`, though its text is read while compiling;
+- a target's `printer` is compiled again when any file beside it changes, and `abandon` in it shows Go's stack;
+- a `case` over `Colour ∖ 'blue` asks for `'blue`'s arm.

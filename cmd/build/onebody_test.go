@@ -165,3 +165,29 @@ export fn main() () {
 		t.Error("given as any table, the names are found by the run, and nothing there says the number is of the set: a body should have been opened")
 	}
 }
+
+// THE KINDS ARE ASKED ONCE (eval/entry.go): what a program defines and nothing calls is asked its kinds when the whole is compiled, and not at each body compiled apart, where what is called later is not called yet.
+func TestTheKindsAreAskedOnce(t *testing.T) {
+	closing(t)
+	asked := func() int64 {
+		eval.KindsAsked.Zero()
+		if _, err := runOnMayFail(t, digitsThrice, "go"); err != nil {
+			t.Fatal(err)
+		}
+		return int64(eval.KindsAsked.Get())
+	}
+	if got := asked(); got != 1 {
+		t.Errorf("asked %d times, want once", got)
+	}
+	if _, err := buildOnly(t, digitsThrice+"\nfn unused(n ∈ Int) (Int) { n ++ \"a\" }\n", "go"); err == nil {
+		t.Error("a definition nothing calls takes a number for a text and is accepted")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantKindsAtEachBody = true
+	defer func() { eval.PlantKindsAtEachBody = false }()
+	if got := asked(); got < 2 {
+		t.Errorf("asked at each body, %d times: this test sees nothing", got)
+	}
+}

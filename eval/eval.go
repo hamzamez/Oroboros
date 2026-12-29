@@ -2296,7 +2296,11 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			} else if l, ok := t.F.(Lam); ok && i < len(l.Params) && strings.HasPrefix(l.Params[i], "#_") {
 				as[at] = e.discarding(a, en, true) // a statement: its value is discarded (ADR 0054)
 			} else {
-				as[at] = e.argOrSet(a, en)
+				if g, ok := t.F.(Glob); ok && (g.Name == "inf" || g.Name == "sup") { // of a range whose ends are known, and it says which is not
+					as[at] = e.eval(a, en)
+				} else {
+					as[at] = e.argOrSet(a, en)
+				}
 			}
 			return nil
 		})

@@ -126,6 +126,7 @@ type SigParam struct {
 	// Unstated is a parameter its header states no set for: Type `any`, no claim, where a stated `Any` claims the host's whole
 	// set of values (ADR 0045). An entry point's may not be (ADR 0206)
 	Unstated bool
+	IsSet    bool // and it is a set, by whose cases the body is (setcase.go)
 	// Arrow is the parameter's set when it is an arrow (ADR 0178), (#arrow
 	// (#params S₁ … Sₙ) R pure): a set of functions, which no type string
 	// spells. As a value the parameter claims nothing, Type `any`, as before;
@@ -515,8 +516,8 @@ func toForm(t *Term) (Form, error) {
 					// why a parameter may not be named `array`, checked below.
 					sig.Params = append(sig.Params, SigParam{Type: TypeName(a)})
 				case a.Kind == KApp && len(a.Kids) == 2 &&
-					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName && a.Kids[1].Name == UnstatedResult:
-					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: "any", Unstated: true})
+					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName && (a.Kids[1].Name == UnstatedResult || a.Kids[1].Name == GivenSet):
+					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: "any", Unstated: true, IsSet: a.Kids[1].Name == GivenSet})
 				case a.Kind == KApp && len(a.Kids) == 2 &&
 					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName:
 					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: a.Kids[1].Name})

@@ -1,0 +1,210 @@
+// json: any value written as JSON, and read back.
+//
+//   use next/json
+//   set Person = record { name ∈ String, born ∈ 1900..2100, mail ∈ Option(String) }
+//   json.text(Person, p)                         // {"born":1990,"mail":null,"name":"Zoé"}
+//   case json.read(Person, s) { 'some(p) -> …; 'none -> … }
+//
+// WHAT IT IS. Two functions by the cases of a set (next/show says how): what a number, a text, a table, a record is in JSON, once, and so every set made of them. What was written is read: read(S, text(S, x)) == 'some(x).
+//
+//   Int                 a number                     String     a string
+//   Bool                true, false                  Array(T)   an array
+//   Option(T)           null, or what T is           A × B      an array of two
+//   record { l ∈ T }    an object, a member for each field
+//
+// `read` is 'none where the text is not of the set: a member that is not there and is no Option, a number outside its range, a text where a number stands. A member no field names is passed over. An Option of an Option would be null both ways, and is refused.
+use int
+use next/chars
+use grammar
+
+set Byte = 0..255
+set Bytes = Array(Byte)
+
+pub fn text(S, x ∈ S) (String) {
+    case S {
+        Int              -> int.decimal(x)
+        Bool             -> if x { "true" } else { "false" }
+        String           -> quoted(x)
+        Option(T)        -> case x { 'some(y) -> text(T, y); 'none -> "null" }
+        A × B            -> { (a, b) = x; "[" ++ text(A, a) ++ "," ++ text(B, b) ++ "]" }
+        Array(T)         -> "[" ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ "]"
+        record { l ∈ T } -> "{" ++ joined(array { quoted(l) ++ ":" ++ text(T, x.l) : l }) ++ "}"
+    }
+}
+
+// The text is read once, by RFC 8259's grammar, into a table of the things in it: what each is, where it begins and ends, and which thing comes after it and all it holds. `fits` and `value` go by that table.
+pub fn read(S, s ∈ String) (Option(S)) {
+    b = utf8_encode(s)
+    if len(b) >= 2^24 { 'none } else {
+        (ok, ne, ev) = grammar.parse(rules, b)
+        if ok == 0 { 'none } else {
+            t = things(ne, ev)
+            if fits(S, b, t, 0) { 'some(value(S, b, t, 0)) } else { 'none }
+        }
+    }
+}
+
+rules = grammar.peg {
+    skip <- [ \t\n\r]*
+    rule value "a value" <- object / array / string / number / yes / no / null
+    rule object <- "{" (string ":" value ("," string ":" value)*)? "}"
+    rule array <- "[" (value ("," value)*)? "]"
+    token yes "true" <- "true"
+    token no "false" <- "false"
+    token null "null" <- "null"
+    token string "a string" <- '"' [^"\\\x00-\x1f]* (escape [^"\\\x00-\x1f]*)* '"'
+    token escape "an escape" <- "\\" (["\\/bfnrt] / "u" hex hex hex hex)
+    token hex "a hexadecimal digit" <- [0-9a-fA-F]
+    token number "a number" <- "-"? ("0" / [1-9] [0-9]*) ("." [0-9]+)? ([eE] [+\-]? [0-9]+)?
+}
+
+// a thing's kind, the number of its rule above
+object_ = 3
+array_ = 4
+yes_ = 5
+no_ = 6
+null_ = 7
+string_ = 8
+number_ = 11
+
+set Thing = record { kind ∈ Nat, from ∈ Nat, to ∈ Nat, after ∈ Nat }
+set Things = Array(Thing)
+
+fn is_thing(r ∈ Int) (Bool) { 3 <= r && r <= 8 || r == 11 }
+
+fn things(ne ∈ Nat, ev ∈ Array(Int)) (Things) {
+    m = loop k = 0, m = 0 invariant 0 <= m && m <= k { 2 * k + 1 >= len(ev) || k >= ne -> m; ev[2 * k] % 2 == 0 && is_thing(ev[2 * k] / 2) -> again(k + 1, m + 1); else -> again(k + 1, m) }
+    var t := array { record { kind : 0, from : 0, to : 0, after : 0 } : _ ∈ 0..m - 1 }
+    var open := array { 0 : _ ∈ 0..m }
+    loop k = 0, i = 0, d = 0 invariant 0 <= i && 0 <= d {
+        2 * k + 1 >= len(ev) || k >= ne -> ()
+        else -> {
+            r = ev[2 * k] / 2
+            p = natural(ev[2 * k + 1])
+            if !is_thing(r) || i > m || d > m { again(k + 1, i, d) }
+            else if ev[2 * k] % 2 == 0 {
+                if i < m { t[i] := record { kind : natural(r), from : p, to : p, after : 0 } }
+                open[d] := i
+                again(k + 1, i + 1, d + 1)
+            } else if d == 0 { again(k + 1, i, d) } else {
+                o = open[d - 1]
+                if 0 <= o && o < m { t[o] := t[o] with { to : p, after : i } }
+                again(k + 1, i, d - 1)
+            }
+        }
+    }
+    t
+}
+
+fn natural(n ∈ Int) (r ∈ Nat) { if n < 0 { 0 } else { n } }
+
+// ---- is thing i of the set? i is len(t) where it is a member's that is not there ----
+
+fn fits(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (Bool) {
+    case S {
+        Int              -> is(t, i, number_) && whole(b, t[i].from, t[i].to) && (case number(b, t[i]) { 'some(n) -> n ∈ S; 'none -> false })
+        Bool             -> is(t, i, yes_) || is(t, i, no_)
+        String           -> is(t, i, string_)
+        Option(T)        -> i >= len(t) || is(t, i, null_) || fits(T, b, t, i)
+        A × B            -> is(t, i, array_) && { j = second(t, i); count(t, i) == 2 && fits(A, b, t, i + 1) && fits(B, b, t, j) }
+        Array(T)         -> is(t, i, array_) && loop j = i + 1 invariant i < j { j >= t[i].after || j >= len(t) -> true; fits(T, b, t, j) -> again(after(t, j)); else -> false }
+        record { l ∈ T } -> is(t, i, object_) && all(array { fits(T, b, t, member(b, t, i, l)) : l })
+    }
+}
+
+// ---- thing i, where it fits ----
+
+fn value(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (S) {
+    case S {
+        Int              -> if is(t, i, number_) { case number(b, t[i]) { 'some(n) -> if n ∈ S { n } else { abandon("json: a number outside its set") }; 'none -> abandon("json: no number") } } else { abandon("json: no number") }
+        Bool             -> is(t, i, yes_)
+        String           -> if i < len(t) { string_at(b, t[i].from, t[i].to) } else { "" }
+        Option(T)        -> if i >= len(t) || is(t, i, null_) { 'none } else { 'some(value(T, b, t, i)) }
+        A × B            -> (value(A, b, t, i + 1), value(B, b, t, second(t, i)))
+        Array(T)         -> { at = places(t, i); array { value(T, b, t, at[k]) : k ∈ 0..len(at) - 1 } }
+        record { l ∈ T } -> record { l : value(T, b, t, member(b, t, i, l)) }
+    }
+}
+
+// ---- going about the table ----
+
+fn is(t ∈ Things, i ∈ Nat, k ∈ Nat) (r ∈ Bool) ensure r ⇒ i < len(t) { i < len(t) && t[i].kind == k }
+
+// the thing after thing j and all it holds
+fn after(t ∈ Things, j ∈ Nat) (r ∈ Nat) where j < len(t) ensure j < r && r <= len(t) { a = t[j].after; if j < a && a <= len(t) { a } else { len(t) } }
+
+fn second(t ∈ Things, i ∈ Nat) (r ∈ Nat) ensure r <= len(t) { if i + 1 < len(t) { after(t, i + 1) } else { len(t) } }
+
+// how many things array i holds
+fn count(t ∈ Things, i ∈ Nat) (r ∈ Nat) ensure r <= len(t) {
+    if i >= len(t) { 0 } else { loop j = i + 1, n = 0 invariant 0 <= n && n < j && j <= len(t) { j >= t[i].after || j >= len(t) -> n; else -> again(after(t, j), n + 1) } }
+}
+
+fn places(t ∈ Things, i ∈ Nat) (Array(Nat)) {
+    n = count(t, i)
+    var at := array { 0 : _ ∈ 0..n - 1 }
+    loop k = 0, j = i + 1 invariant 0 <= k && 0 <= j { k >= n || j >= len(t) -> (); else -> { at[k] := j; again(k + 1, after(t, j)) } }
+    at
+}
+
+// the value of the member l of object i, len(t) where it has none
+fn member(b ∈ Bytes, t ∈ Things, i ∈ Nat, l ∈ String) (r ∈ Nat) ensure r <= len(t) {
+    if i >= len(t) { len(t) } else {
+        loop j = i + 1 invariant i < j {
+            j + 1 >= len(t) || j >= t[i].after -> len(t)
+            string_at(b, t[j].from, t[j].to) == l -> j + 1
+            else -> again(after(t, j + 1))
+        }
+    }
+}
+
+// digits and a sign alone: a number with a point or an exponent is not read as an integer
+fn whole(b ∈ Bytes, a ∈ Nat, h ∈ Nat) (Bool) { loop k = a invariant 0 <= k { k >= h || k >= len(b) -> true; b[k] == 45 || chars.digit(b[k]) -> again(k + 1); else -> false } }
+
+fn number(b ∈ Bytes, x ∈ Thing) (Option(Int)) { if x.from <= x.to && x.to <= len(b) { int.read_in(b, x.from, x.to, -(2^62)..2^62) } else { 'none } }
+
+fn all(t ∈ Array(Bool)) (Bool) { loop i = 0 { i >= len(t) -> true; t[i] -> again(i + 1); else -> false } }
+
+fn joined(t ∈ Array(String)) (String) {
+    loop i = 0, s = "" { i >= len(t) -> s; i == 0 -> again(1, t[0]); else -> again(i + 1, s ++ "," ++ t[i]) }
+}
+
+// ---- strings ----------------------------------------------------------------
+
+// the string at a..e - 1, its quotes with it; what stands after a backslash is read for what it means
+fn string_at(b ∈ Bytes, a ∈ Nat, e ∈ Nat) (String) {
+    if e < a + 2 || e > len(b) { "" } else {
+        loop k = a + 1, f = a + 1, r = "" invariant a < f && f <= k && f < e {
+            k >= e - 1 -> r ++ part(b, f, e - 1)
+            b[k] == 92 && k + 2 < e -> {
+                c = b[k + 1]
+                if c == 117 && k + 6 < e { again(k + 6, k + 6, r ++ part(b, f, k) ++ scalar(b, k + 2)) } else { again(k + 2, k + 2, r ++ part(b, f, k) ++ ascii(array { meant(c) }, 0, 1)) }
+            }
+            else -> again(k + 1, f, r)
+        }
+    }
+}
+
+// the letter four hexadecimal digits name; half of a pair of them, for a letter past 65535, is �
+fn scalar(b ∈ Bytes, k ∈ Nat) (String) where k + 4 <= len(b) {
+    n = ((digit(b[k]) * 16 + digit(b[k + 1])) * 16 + digit(b[k + 2])) * 16 + digit(b[k + 3])
+    if 55296 <= n && n <= 57343 { "\u{FFFD}" } else { string_of(n) }
+}
+fn digit(c ∈ Byte) (0..15) { v = chars.value(c); if v < 16 { v } else { 0 } }
+
+fn meant(c ∈ Byte) (0..127) { case c { 110 -> 10; 116 -> 9; 114 -> 13; 98 -> 8; 102 -> 12; else -> if c < 128 { c } else { 63 } } }
+
+fn part(b ∈ Bytes, a ∈ Nat, h ∈ Int) (String) where h <= len(b) {
+    if a >= h { "" } else { f = alloc(b[a:h]); if utf8_valid(f) { utf8_decode(f) } else { "\u{FFFD}" } }
+}
+
+fn quoted(s ∈ String) (String) {
+    b = utf8_encode(s)
+    loop i = 0, a = 0, r = "\"" invariant 0 <= a && a <= i && i <= len(b) {
+        i >= len(b) -> r ++ part(b, a, i) ++ "\""
+        escape(b[i]) != 0 -> again(i + 1, i + 1, r ++ part(b, a, i) ++ "\\" ++ ascii(array { escape(b[i]) }, 0, 1))
+        else -> again(i + 1, a, r)
+    }
+}
+
+fn escape(c ∈ Byte) (0..127) { case c { 34 -> 34; 92 -> 92; 10 -> 110; 9 -> 116; 13 -> 114; 8 -> 98; 12 -> 102; else -> 0 } }

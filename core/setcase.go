@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"maps"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // A DEFINITION BY THE CASES OF ITS SET (docs/parts-research.md, ADR 0317). `case S { Int -> …; Array(T) -> …; A × B -> …; record { l ∈ T } -> …; 'c(T) -> … }` in a definition over the set S has an arm for each
@@ -19,6 +21,7 @@ const (
 	RecPartName  = "#recpart"
 	GetPartName  = "#getpart"
 	TagPartName  = "#tagpart"
+	InGivenName  = "#ingiven" // e ∈ S, S a set the definition is given
 )
 
 // The kinds of an arm.
@@ -29,6 +32,7 @@ const (
 	ArmProd   = "product"
 	ArmRecord = "record"
 	ArmTag    = "tag"
+	ArmOf     = "of" // a variant of sets, `Option(T)`, its text beside it
 )
 
 // part is what a label of an arm's pattern names with it: its set, and whether it is a tag.
@@ -107,6 +111,12 @@ func (p *parser) setArm() (*Apply, error) {
 				}
 				b, err := p.setArmBody(names, nil)
 				return arm(ArmProd, b), err
+			case all && isWord(v.Name) && p.setFns[v.Name].params == nil:
+				if err := distinct(names, "case", line); err != nil {
+					return nil, err
+				}
+				b, err := p.setArmBody(names, nil)
+				return arm(ArmOf, setAsValue(&Apply{Fn: &Var{Name: p.setName(v.Name)}, Args: a.Args}), b), err
 			case v.Name == RecSetName && len(a.Args) == 2:
 				if n, free := p.freeSet(a.Args[1]); free {
 					l := a.Args[0].(*Lit).T.Str
@@ -254,8 +264,39 @@ func ArmAt(f *Term, args []*Term, sub func(ty string, sets map[string]string) st
 	return SetsAt(f.OpenWith(args), sets, sub)
 }
 
+// GivenSet is D's spelling of a parameter that is a set, as `_` is of one whose set is not stated.
+const GivenSet = "#aset"
+
+// byItsCases is whether the body that comes is by the cases of its parameter n as a set: a `case n {` in it whose first arm is a set's, `Int`, `Array(T)`, `record`, `()`. A header that names n as a set says so already; this is
+// for one that does not, `fn fits(S, b ∈ Bytes) (Bool)`. No arm of a case on a value begins so.
+func (p *parser) byItsCases(n string) bool {
+	if !p.is("{") {
+		return false
+	}
+	depth := 0
+	for i := p.i; i < len(p.toks); i++ {
+		switch t := p.toks[i]; {
+		case t.text == "{" && t.kind != tString:
+			depth++
+		case t.text == "}" && t.kind != tString:
+			if depth--; depth == 0 {
+				return false
+			}
+		case t.kind == tIdent && t.text == "case" && i+3 < len(p.toks) && p.toks[i+1].kind == tIdent && p.toks[i+1].text == n && p.toks[i+2].text == "{":
+			a := p.toks[i+3]
+			if a.text == "record" || a.text == "(" && i+4 < len(p.toks) && p.toks[i+4].text == ")" {
+				return true
+			}
+			if r, _ := utf8.DecodeRuneInString(a.text); a.kind == tIdent && unicode.IsUpper(r) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // caseOnSet are the names of a case on a set, which nothing binds and no program writes.
-var caseOnSet = map[string]bool{CasesName: true, ArmName: true, EachPartName: true, RecPartName: true, GetPartName: true, TagPartName: true}
+var caseOnSet = map[string]bool{CasesName: true, ArmName: true, EachPartName: true, RecPartName: true, GetPartName: true, TagPartName: true, InGivenName: true}
 
 // RecordOf is a record of the labels, in their order, its parts evaluated in it too (recordFormer).
 func RecordOf(labels []string, parts []*Term) *Term {

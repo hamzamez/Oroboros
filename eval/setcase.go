@@ -21,6 +21,8 @@ func (e *ev) casesAt(f string, t *core.Term, sub func(string, map[string]string)
 			switch t.Kids[0].Name {
 			case core.CasesName:
 				return walk(e.armFor(f, t, sub))
+			case core.InGivenName:
+				return e.inGiven(f, e.prog.denotes(t.Kids[1].Kids[1].Str), walk(t.Kids[2]))
 			case core.GetPartName: // its label a text by now
 				return core.App(core.Name(core.GetName), core.Str(core.Unspell(t.Kids[1].Str)), walk(t.Kids[2]))
 			}
@@ -36,6 +38,30 @@ func (e *ev) casesAt(f string, t *core.Term, sub func(string, map[string]string)
 		return &c
 	}
 	return walk(t)
+}
+
+// inGiven is x ∈ S of a set of integers by its ends, x computed once.
+func (e *ev) inGiven(f, ty string, x *core.Term) *core.Term {
+	lo, hi, ok := endsOf(ty)
+	if !ok {
+		e.refuse("%s: x ∈ %s is asked of a set of integers, a range", core.ShowName(f), core.ShowSet(ty))
+	}
+	in := core.Bool(true)
+	cmp := func(a, b *core.Term) {
+		c := core.App(core.Name("<="), a, b)
+		if in.Kind == core.KBool {
+			in = c
+		} else {
+			in = core.App(core.Name("if"), in, c, core.Bool(false))
+		}
+	}
+	if lo != nil {
+		cmp(core.IntLiteral(lo.String()), core.Name("#x"))
+	}
+	if hi != nil {
+		cmp(core.Name("#x"), core.IntLiteral(hi.String()))
+	}
+	return core.App(core.Fn([]string{"#x"}, in), x)
 }
 
 func setTerm(ty string) *core.Term { return core.Name(core.SetMark + ty) }
@@ -74,6 +100,11 @@ func (e *ev) armFor(f string, t *core.Term, sub func(string, map[string]string) 
 		case core.ArmRecord:
 			if ls, ts := core.RecordFields(ty); ls != nil {
 				return overFields(body, a.Kids[2].Str, ls, ts, sub)
+			}
+		case core.ArmOf:
+			of, names, _ := core.Applied(a.Kids[2].Kids[1].Str)
+			if head, args, ok := core.Applied(ty); ok && head == of && len(args) == len(names) {
+				return at(args...)
 			}
 		case core.ArmTag:
 			if s, args := e.prog.sumOf(ty); s != nil {

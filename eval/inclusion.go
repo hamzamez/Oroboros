@@ -163,7 +163,7 @@ func (p *Program) asksOfASet(f string) bool {
 			return false
 		}
 		if t.Kind == core.KName {
-			return t.Name == core.IncludedName || t.Name == core.CasesName || p.Defs[t.Name] != nil && p.asksOfASet(t.Name)
+			return t.Name == core.IncludedName || t.Name == core.CasesName || t.Name == core.InGivenName || p.Defs[t.Name] != nil && p.asksOfASet(t.Name)
 		}
 		for _, k := range t.Kids {
 			if in(k) {

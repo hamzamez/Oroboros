@@ -1291,7 +1291,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		over := p.overSets
 		defer func() { p.overSets = over }()
 		p.overSets = map[string]bool{}
-		for _, q := range claim.Params {
+		for i, q := range claim.Params {
+			if q.Set == nil && p.byItsCases(q.Name) {
+				claim.Params[i].IsSet, claimed = true, true
+				p.overSets[q.Name] = true
+			}
 			if q.Set == nil && (isSetOf(claim, q.Name) || claim.Result != nil && exprNames(claim.Result, q.Name)) {
 				p.overSets[q.Name] = true
 			}
@@ -2945,6 +2949,13 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 	case op == "∈" || op == "∉":
 		// MEMBERSHIP'S RIGHT IS A SET (ADR 0061, member.go): read as one, its
 		// definitions unfolded, so D can write its characteristic function
+		if v, ok := r.(*Var); ok && p.overSets[v.Name] { // of a set the definition is given, known where its member is made (setcase.go)
+			in := Expr(&Apply{Fn: &Var{Name: InGivenName}, Args: []Expr{setAsValue(p.set(r)), l}})
+			if op == "∉" {
+				in = &Not{X: in}
+			}
+			return in
+		}
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{l, p.toSet(r, "")}}
 	case op == "⊆": // two sets (ADR 0314)
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{p.toSet(l, ""), p.toSet(r, "")}}

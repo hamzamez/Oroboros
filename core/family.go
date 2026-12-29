@@ -67,7 +67,7 @@ func FamilyAt(sig *Sig, named func(string) []string) (at []int) {
 			formula(sig.Where)
 			formula(sig.Ensures)
 		}
-		if is[p.Name] {
+		if is[p.Name] || p.IsSet {
 			at = append(at, i)
 		}
 	}

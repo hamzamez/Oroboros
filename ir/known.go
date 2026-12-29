@@ -374,14 +374,19 @@ func (x *prover) varName(v string) string {
 	return n
 }
 
-// rootOf is what v renames, through every π.
+// rootOf is what v renames, through every π and ascription.
 func (x *prover) rootOf(v V) V {
+	if x.piOf == nil {
+		x.sourceName(v) // reads them
+	}
 	for i := 0; i < 64; i++ {
-		of, ok := x.piOf[v]
-		if !ok {
+		if of, ok := x.piOf[v]; ok {
+			v = of
+		} else if s := x.def[v]; s != nil && s.Op == OThe && len(s.Args) == 1 {
+			v = s.Args[0]
+		} else {
 			break
 		}
-		v = of
 	}
 	return v
 }

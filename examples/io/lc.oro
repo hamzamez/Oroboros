@@ -12,6 +12,7 @@ use go/fmt
 use result
 
 cap_files = 2^20
+longest = 2^40 // the bytes of a file counted: 2^20 such counts are a word's
 
 // a file's lines: its newlines, and one more where it does not end in one
 fn lines(b) {
@@ -29,7 +30,7 @@ export fn main() {
         k >= len(av) || k >= cap_files -> { ignore(fmt.Println(total, "total")); gos.Exit(bad) }
         else -> case gos.ReadFile(av[k]) {
             result.'err(e) -> { ignore(Logger.Printf(say, "%s: %v", av[k], e)); again(k + 1, total, 1) }
-            result.'ok(b) -> {
+            result.'ok(b) -> if len(b) > longest { ignore(Logger.Printf(say, "%s: too long to count", av[k])); again(k + 1, total, 1) } else {
                 n = lines(b)
                 ignore(fmt.Println(n, av[k]))
                 again(k + 1, total + n, bad)

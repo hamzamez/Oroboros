@@ -323,7 +323,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 ```
 oro: total, line 3: t[i] is an indexing, and i < len(t) does not follow
   known: len(t) <= 1000000, 0 <= i, i <= 1000000, i <= len(t)
-  false at: i = 0, len(t) = 0
+  false at: t = array { 2, 1, 1000 }, i = 3
 ```
 
 `<=` lets `i` reach `len(t)`, one past the end. This is the **off-by-one error**, the most
@@ -942,8 +942,8 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 <!-- gen go docs/book/code/tables/no-dot.oro -->
 ```
 oro: dot, line 3: b[i] is an indexing, and i < len(b) does not follow
-  known: 0 <= i, i <= 999999, i < len(a), i <= len(b), len(a) <= 1000000
-  false at: i = 0, len(b) = 0, len(a) = 1
+  known: 0 <= i, i <= 999999, i < len(a), len(a) <= 1000000
+  false at: a = array { 2, 1, 1000 }, b = array { 517, 8 }, i = 2
 ```
 
 A function that walks two tables in step is making an assumption about their lengths. In

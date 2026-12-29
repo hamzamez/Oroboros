@@ -278,10 +278,10 @@ export fn main() {
 ```
 oro: mid, line 5: an `assert` does not follow at its point: 2 * m == lo + hi
   known: 0 <= k, k <= 3
-  false at: k = 1
+  false at: m = 5, lo = 1, k = 1
 ```
 
-For k = 1, `lo + hi` is 11, and no m has 2m = 11: the midpoint is 5. What does hold is that m is between the two,
+The second round calls `mid(1, 10)`: `lo + hi` is 11, and no m has 2m = 11. The midpoint is 5. What does hold is that m is between the two,
 and that every number from `lo` to `m` is at most halfway:
 
 <!-- file docs/book/code/claims/assert.oro -->
@@ -503,7 +503,8 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
 oro: search, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
-  known: 0 <= lo, lo <= 0, lo < hi, 0 < hi, hi <= 6
+  known: 0 <= lo, lo <= 0
+  false at: lo = 0, hi = 0
 ```
 
 Refused. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
@@ -559,8 +560,7 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
 oro: pmax, line 9: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
-  known: 0 < i, i <= 4
-  false at: i = 2
+  false at: i = 3
 ```
 
 With the greater one stored:
@@ -890,9 +890,8 @@ export fn pair(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/claims/no-lend.oro -->
 ```
 oro: pair, line 5: total's parameter b is in buffer(0..9), which is not proven here
-  known: 0 <= n, n <= 1000
-  false at: n = 10
-  run at n = 10: false there
+  false at: n = 43
+  run at n = 43: false there
 ```
 
 and the function owes it of what it leaves there. A buffer of nines is in `Array(0..9)`, and one element more than

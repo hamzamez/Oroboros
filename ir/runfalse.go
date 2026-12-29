@@ -729,11 +729,11 @@ func (q *hostAsk) known(e *Expr, at *hostBound) (x hval, ok, is bool) {
 	return x, ok, true
 }
 
-// valuesOf are the values s's claim is false at, in the program's names: what the function was given, and what the claim is of.
+// valuesOf are the values s's claim is false at, in the program's names: what the function was given, what the claim is of, and which round of a loop that is computed from.
 func (x *prover) valuesOf(r *hostRun, s *Stmt) string {
 	var out []string
 	var seen []string
-	for _, v := range slices.Concat(x.f.Params, s.Args) {
+	for _, v := range slices.Concat(x.f.Params, s.Args, x.roundsOf(s)) {
 		n := x.sourceName(v)
 		if n == "" || strings.Contains(n, " ") || slices.Contains(seen, n) || len(out) == knownMax {
 			continue
@@ -745,6 +745,40 @@ func (x *prover) valuesOf(r *hostRun, s *Stmt) string {
 	}
 	return strings.Join(out, ", ")
 }
+
+// roundsOf are the variables of loops that what s's claim is of is computed from.
+func (x *prover) roundsOf(s *Stmt) (out []V) {
+	if PlantRoundUnsaid {
+		return nil
+	}
+	of := map[V]bool{}
+	x.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if q := &r.Stmts[i]; q.Op == OLoop {
+				for _, v := range q.Sub[0].Params {
+					of[v] = true
+				}
+			}
+		}
+	})
+	seen := map[V]bool{}
+	for from := slices.Clone(s.Args); len(from) > 0; from = from[1:] {
+		v := x.rootOf(from[0])
+		if seen[v] {
+			continue
+		}
+		seen[v] = true
+		if of[v] {
+			out = append(out, v)
+		} else if d := x.def[v]; d != nil {
+			from = append(from, d.Args...)
+		}
+	}
+	return out
+}
+
+// PlantRoundUnsaid says the values a claim is of and not which round it was (TestAFalseClaimIsRunFirst).
+var PlantRoundUnsaid bool
 
 // valueText is a value as the program writes it, "" of one that is no number, truth or table of numbers.
 func valueText(v hval, ty string) string {

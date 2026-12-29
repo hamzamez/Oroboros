@@ -19,7 +19,7 @@ func TestAnEntryAnswersATableOfPairs(t *testing.T) {
 	ask := func(sets, text, want string) {
 		t.Helper()
 		_, err := onGo(t, of(sets, text))
-		if want == "" && err != nil || want != "" && (err == nil || !strings.HasSuffix(strings.TrimSpace(err.Error()), want)) {
+		if want == "" && err != nil || want != "" && (err == nil || !strings.HasSuffix(strings.SplitN(strings.TrimSpace(err.Error()), "\n", 2)[0], want)) {
 			t.Errorf("%s of %s: %v; want %q", sets, text, err, want)
 		}
 	}

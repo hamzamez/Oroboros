@@ -135,6 +135,11 @@ test, which is complete.
 If that fails inside a loop, the compiler looks for an *invariant*, something true at every turn. It starts from many candidates and drops each one
 that the first turn or a next turn does not keep. What is left is true, and the claim is asked again with it.
 
+**How a false claim is found.** A search for a proof only ends early when there is one, so a wrong line would cost the most. Before the search, and
+beside it, the function is run on made-up inputs that its header allows, and each claim is computed. If one comes out false, the search stops and
+the program is refused with those inputs. The prover has a veto: when it can show that these values cannot happen, the run is thrown away
+([runfalse](../../gauntlet/results/runfalse-2026-12-29.md)).
+
 **How ranges are found.** The compiler goes round a loop with ranges instead of numbers until nothing changes. Here it finds `i ∈ 0..1000000` and
 `s ∈ 0..1000000000000`, so nothing passes 64 bits, and it says:
 
@@ -142,15 +147,15 @@ that the first turn or a next turn does not keep. What is left is true, and the 
 note: total: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
-**When it is wrong**, the refusal says what was known and, where it can, an example. With `t[i + 1]` in place of `t[i]`:
+**When it is wrong**, the refusal says what was known and, where it can, the values of such a run. With `t[i + 1]` in place of `t[i]`:
 
 ```
 total, line 5: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
   known: len(t) <= 1000000, 0 <= i, i <= 999999, i < len(t)
-  false at: i = 0, len(t) = 1
+  false at: t = array { 1, 0, 1000000 }, i = 2
 ```
 
-*Code:* [prove.go](../../ir/prove.go), [invariant.go](../../ir/invariant.go), [interval.go](../../ir/interval.go),
+*Code:* [prove.go](../../ir/prove.go), [runfalse.go](../../ir/runfalse.go) (the runs), [invariant.go](../../ir/invariant.go), [interval.go](../../ir/interval.go),
 [decide.go](../../ir/decide.go), [sct.go](../../ir/sct.go) (loops), [taken.go](../../ir/taken.go) (handles), [presburger/](../../presburger/).
 
 ## 7. Choose how each value is held

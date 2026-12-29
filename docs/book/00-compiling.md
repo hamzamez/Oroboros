@@ -323,6 +323,8 @@ export fn chain(k ∈ 0..9) {
 <!-- gen go docs/book/code/compile/no-several.oro -->
 ```
 oro: grow, line 3: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+  known: 0 <= n, n <= 100
+  false at: n = 76
 oro: far, line 5: twice's parameter n is declared in 0..100, and a call passes 500
 oro: chain, line 8: twice's parameter n is declared in 0..100, and a call passes 300
 ```
@@ -342,6 +344,8 @@ it. A mistake that only follows from another is never reported. Mend line 8 with
 <!-- gen go docs/book/code/compile/no-several-mended.oro -->
 ```
 oro: grow, line 3: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+  known: 0 <= n, n <= 100
+  false at: n = 76
 oro: far, line 5: twice's parameter n is declared in 0..100, and a call passes 500
 oro: chain, line 9: twice's parameter n is declared in 0..100, and a call passes 160
 ```

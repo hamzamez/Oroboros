@@ -357,3 +357,39 @@ export fn main() () {
 		t.Error("with a failed reading's definitions kept, the answers are right: the test sees nothing")
 	}
 }
+
+// AN OPERATION COMPUTED ON RESIDUES KEEPS THE VERDICT IT WAS GIVEN ON THE INTEGERS (unprovenresidue-2026-12-29). Of n in the unsigned word and past the signed one, a ring's operation or a
+// bit's whose result nothing puts in a word was written on the residues and ascribed the word, "proven before": n + k answered 2^63 + 11 - 2^64, and under -checked too. Refused now, both ways,
+// and what is proven answers the integers' own number.
+func TestAnUnprovenResidueIsRefused(t *testing.T) {
+	planted.Beside(t)
+	const refused = ""
+	src := func(n, e string) string {
+		return "use go\nuse go/fmt\nuse time\nexport fn main() {\n    a = if time.unix() < 0 { 7 } else { 2^63 - 1 }\n    k = if time.unix() < 0 { 0 - 5 } else { 11 }\n    n = " + n +
+			"\n    ignore(fmt.Println(" + e + "))\n}\n"
+	}
+	const next, twice, last = "if a >= 100 { a + 1 } else { 6 }", "2 * a", "if a >= 100 { 2^64 - 5 } else { 2^64 - 1 }"
+	for _, c := range []struct{ n, e, is string }{
+		{next, "n - k", refused}, {next, "n * k", refused},
+		{twice, "~n", refused}, {twice, "n ⊕ k", refused}, {twice, "n - 2^62", refused},
+		{last, "n + n", refused}, {last, "n << 1", refused}, {last, "n * 3", refused}, {last, "0 - n", refused}, {last, "~n", refused},
+		// proven, though the residues are other integers
+		{next, "n + 11", "9223372036854775819"}, {next, "n + k - 2^63", "11"}, {next, "n - 2^62", "4611686018427387904"}, {last, "n - 2^63", "9223372036854775803"}, {twice, "n + 1 - n", "1"},
+	} {
+		want := c.is
+		if want == refused {
+			want = "!cannot be proven to stay inside the word"
+		}
+		if got, ok := answeredOn(t, src(c.n, c.e), want, "go"); !ok {
+			t.Errorf("%s of n = %s: %s; want %q", c.e, c.n, got, want)
+		}
+	}
+	if _, err := buildChecked(t, src(next, "n - k"), "go"); err == nil || !strings.Contains(err.Error(), "neither proven nor trapped") {
+		t.Errorf("under -checked n - k is neither trapped nor refused: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &ir.PlantResidueTakenForProven, src(last, "n + n"), "!cannot be proven to stay inside the word", "go")
+	withFault(t, &ir.PlantResidueTakenForProven, src(twice, "~n"), "!cannot be proven to stay inside the word", "go")
+}

@@ -400,7 +400,7 @@ Chapter 11: a `case` answers for every tag.
 ```
 oro: ledger, line 43: src[i] is an indexing, and i < len(src) does not follow
   known: 0 <= i, i <= 65535
-  false at: i = 0
+  false at: i = 1
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.

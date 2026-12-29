@@ -53,9 +53,25 @@ export fn main() { io.print_int(find(array { 1, 3, 5, 8 }, 5)) }
 	if said := round(); strings.Contains(said, "lo < hi") || !strings.Contains(said, "false at: a = array { ") {
 		t.Errorf("what is known is of the round before: %s", said)
 	}
+	// AND WHICH ROUND IT IS, where the claim itself names no variable of the loop: the table's entry has no name here
+	const entries = `use io
+fn tally(t) { var h := array { 0 : _ ∈ 0..9 }; loop i = 0 { i >= len(t) -> h; else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) } } }
+export fn main() { h = tally(array { 3, 1, 4, 10, 5 }); io.print_int(h[5]) }
+`
+	which := func() string { said, _ := asked(entries); return said }
+	if said := which(); !strings.Contains(said, "is false here\n  false at: i = 3") {
+		t.Errorf("which round it is is not said: %s", said)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	func() {
+		ir.PlantRoundUnsaid = true
+		defer func() { ir.PlantRoundUnsaid = false }()
+		if said := which(); strings.Contains(said, "is false here\n  false at: i = 3") {
+			t.Errorf("the fault says the round: %s", said)
+		}
+	}()
 	func() {
 		ir.PlantClaimsUnrun = true
 		defer func() { ir.PlantClaimsUnrun = false }()

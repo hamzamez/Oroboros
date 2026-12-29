@@ -761,8 +761,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
-oro: histogram, line 7: h[`…`] is an indexing, and `…` < len(h) does not follow
-  known: 0 <= i, i <= 11
+oro: histogram, line 7: h[`…`] is an indexing, and `…` < len(h) is false here
   false at: i = 11
 ```
 

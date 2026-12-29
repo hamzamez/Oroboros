@@ -604,7 +604,8 @@ What another function than `CloseHandle` ends is a kind of its own, 114 of them 
 Beside it: `SOCKET` as a kind, none of whose numbers is −1; an `Option` of a number that names a thing in a struct or in a cell the host's functions share, `implicit` of one, and a callback given one, each refused.
 
 **A definition's body compiled once** ([closedwin](../../gauntlet/results/closedwin-2026-12-27.md), [bodyowner](../../gauntlet/results/bodyowner-2026-12-27.md), 2026-12-27) is opened at its calls where its header, as inferred, cannot say what holds:
-- **a slot taken under a tag**: `traced`'s `named(h)` closes the handle of an `Option` it is given, where the handle is there; what a body gives is said by its tag, and what it takes is not;
+- **what a body takes, said by a `Bool` or by two numbers together**: one number says it ([handleowner](../../gauntlet/results/handleowner-2026-12-29.md)); by another, or for what is held in a table or the program's state, the body is opened;
+- **a text joined in a closed body** is written out at each place, where the factoring shares it: `traced`'s `follow`, 1,286 lines to 2,849;
 - **what a caller knows of a text or a value it gives**: `nulfree(name)`, `scalar?(src[i])` where a word begins, `m` divided by `p`; a header would have to state it, and nothing seeks a premise as a body's answer is sought;
 - **two reasons that name no body** open all a function calls: a table's storage asked at two widths is refused by the check of what is given back (W11), where the refusal that names the call is lost in `finalTableTypes`.
 **What a function compiled once answers, in the run of what is proven** (`eval`'s step, 2026-12-27): a table of records it answers is a table for each field, all of one length, and the text of the caller does not say

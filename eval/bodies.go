@@ -37,26 +37,27 @@ type body struct {
 	bad        string // why its calls are not closed
 	kinds      []string
 	answers    []string
-	like       []*body     // the bodies of its text, each at kinds of its own
-	relations  []*ir.Prop  // what it answers against what it is given, proven
-	sought     bool        // relations were asked for
-	ensured    bool        // its header says what it answers against what it is given
-	lens, long []string    // how long each table it is given is, and each it answers
-	said       []string    // of each parameter, the set its header says
-	says       []string    // of each it answers, the set its header says, which it owes itself
-	notes      heldNotes   // how many of its operations are held past the word
-	pure       int         // 1 where a call of it does nothing but answer, -1 where it does (answers)
-	free       bool        // what it is given has no kind, and it has what it asks
-	least      []string    // of each parameter, a set a call decided was found to give it
-	more       int         // how often
-	gives      []int       // what it answers that is its caller's to give up
-	takes      []int       // what it is given that it gives up
-	holds      map[int]int // what it is given that what it answers holds
-	sets       []string    // what it answers, decided
-	found      []string    // what it answers, of all it is given, before any pass
-	shapes     []string    // of each parameter whose kind nothing in it says, that it is a table
-	done       string      // what it was completed under
-	f          *ir.Func    // as completed
+	like       []*body            // the bodies of its text, each at kinds of its own
+	relations  []*ir.Prop         // what it answers against what it is given, proven
+	sought     bool               // relations were asked for
+	ensured    bool               // its header says what it answers against what it is given
+	lens, long []string           // how long each table it is given is, and each it answers
+	said       []string           // of each parameter, the set its header says
+	says       []string           // of each it answers, the set its header says, which it owes itself
+	notes      heldNotes          // how many of its operations are held past the word
+	pure       int                // 1 where a call of it does nothing but answer, -1 where it does (answers)
+	free       bool               // what it is given has no kind, and it has what it asks
+	least      []string           // of each parameter, a set a call decided was found to give it
+	more       int                // how often
+	gives      []int              // what it answers that is its caller's to give up
+	takes      []int              // what it is given that it gives up
+	under      map[int]emit.Under // where of those, by another of them
+	holds      map[int]int        // what it is given that what it answers holds
+	sets       []string           // what it answers, decided
+	found      []string           // what it answers, of all it is given, before any pass
+	shapes     []string           // of each parameter whose kind nothing in it says, that it is a table
+	done       string             // what it was completed under
+	f          *ir.Func           // as completed
 	leg        *ir.Legality
 }
 
@@ -1195,7 +1196,7 @@ func (p *Program) tellGiven(b *body) {
 		return
 	}
 	q := p.Target.Prims.At(b.name)
-	q.New, q.Takes, q.Holding = slices.Clone(b.gives), nil, maps.Clone(b.holds)
+	q.New, q.Takes, q.TakesUnder, q.Holding = slices.Clone(b.gives), nil, maps.Clone(b.under), maps.Clone(b.holds)
 	for _, i := range b.takes {
 		if q.Takes == nil {
 			q.Takes = map[int]bool{}
@@ -1213,23 +1214,35 @@ func (p *Program) ownsMore(b *body, err error) bool {
 		return false
 	}
 	claim := func(m ir.MemoryClaim, what string, held int, args ...ir.V) ir.Stmt {
-		return ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: b.def, What: what, Memory: m, Subjects: 1, Held: held}}
+		return ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: b.def, What: what, Memory: m, Subjects: 1, Held: held, Found: true}}
 	}
 	var gives *ir.GivesUnsaid
 	var takes *ir.TakesUnsaid
+	var where *ir.TakesWhere
 	var holds *ir.HoldsUnsaid
 	switch {
+	case errors.As(err, &where) && slices.Contains(b.takes, where.At) && b.under[where.At].When == nil: // it was said to give it up, and does where a tag says it is there
+		if b.under == nil {
+			b.under = map[int]emit.Under{}
+		}
+		b.under[where.At] = emit.Under{Answer: where.Tag, When: where.When}
+		for i := range b.region.Stmts {
+			if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivenIt && s.Args[0] == b.params[where.At] {
+				*s = claim(ir.GivenIt, "t ∈ S ⇒ p ↦ _", 0, b.params[where.At], b.params[where.Tag])
+				s.Claim.When = where.When
+			}
+		}
 	case errors.As(err, &gives) && gives.At < len(b.outs) && !slices.Contains(b.gives, gives.At):
 		b.gives = append(b.gives, gives.At)
-		b.region.Stmts = append(b.region.Stmts, claim(ir.GivesNew, "r ↦ _", 0, b.outs[gives.At]))
+		b.region.Stmts = append(b.region.Stmts, claim(ir.GivesNew, "r ↦ _", 0, b.region.Args[gives.At])) // and not outs, which a body put in this one has renamed
 	case errors.As(err, &takes) && takes.At < len(b.params) && !slices.Contains(b.takes, takes.At):
 		b.takes = append(b.takes, takes.At)
 		b.region.Stmts = slices.Insert(b.region.Stmts, 0, claim(ir.GivenIt, "p ↦ _", 0, b.params[takes.At]))
 	case errors.As(err, &holds) && holds.Of >= 0 && holds.Of < len(b.params) && b.holds == nil && len(b.gives) == 1 && p.Target.Object(b.e.b.Declared(b.params[holds.Of])):
 		b.holds = map[int]int{holds.Of: b.gives[0]}
 		for i := range b.region.Stmts {
-			if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivesNew {
-				*s = claim(ir.GivesNew, "r ↦ x", 1, b.outs[b.gives[0]], b.params[holds.Of])
+			if s := &b.region.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.Memory == ir.GivesNew && s.Claim.Found {
+				*s = claim(ir.GivesNew, "r ↦ x", 1, b.region.Args[b.gives[0]], b.params[holds.Of])
 			}
 		}
 	default:
@@ -1766,7 +1779,7 @@ func (p *Program) decided(open map[*body]error) {
 			under += b.e.b.Declared(v) + ";"
 		}
 		c.calls(b, func(_ *ir.Stmt, k *body) {
-			under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.takes, k.holds, k.done == "")
+			under += fmt.Sprint(k.name, k.sets, k.long, k.gives, k.takes, k.under, k.holds, k.done == "")
 		})
 		if b.done == under {
 			ir.KeepBody(p.Target, b.f, !PlantStopsAreEffects && c.answers(b)) // its kinds were sought again under its name

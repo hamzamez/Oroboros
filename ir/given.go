@@ -23,7 +23,7 @@ type MemoryClaim uint8
 const (
 	GivesNew MemoryClaim = 1 + iota
 	GivesBack
-	// GivenIt is no claim but what a body is told of a parameter: it is given up here, `where p ↦ _` (bodygives.go)
+	// GivenIt is no claim but what a body is told of a parameter: it is given up here, `where p ↦ _`, or where another parameter says it is there, `where (t = 1 ⇒ p ↦ _)` (bodygives.go)
 	GivenIt
 )
 

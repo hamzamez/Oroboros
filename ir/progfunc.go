@@ -411,7 +411,7 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 		Pure: pure, Program: true, Made: made, Words: words, Holds: holds, WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
 		Form: form}
 	if was := tg.Prims.At(f.Name); was.Body { // that it is a body, and what it gives its caller and takes, which no text of it says (eval/bodies.go)
-		q.Body, q.New, q.Takes, q.Holding, q.NewUnder = true, was.New, was.Takes, was.Holding, newUnder(f, was.New)
+		q.Body, q.New, q.Takes, q.TakesUnder, q.Holding, q.NewUnder = true, was.New, was.Takes, was.TakesUnder, was.Holding, newUnder(f, was.New)
 	}
 	tg.SetPrim(f.Name, q)
 }

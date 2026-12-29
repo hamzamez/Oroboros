@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A CLAIM'S FORMULA (spec/eval.md §5, ADR 0145): logic over the values of the function, decided and never run. Its terms name a value
@@ -153,6 +154,9 @@ type Claim struct {
 	Subjects int
 	// Held is how many of its last operands are what the subjects are said to hold, `ensure k ↦ x` (ADR 0292)
 	Held int
+	// When is where what a body is given is its own to give up: where the statement's second operand is in it, nil where it always is; and Found that the compiler wrote the claim, of a body, whose header says nothing of it (bodygives.go)
+	When  emit.When
+	Found bool
 	// Asked is a question, and no claim: nothing after it may take it as known (fit.go).
 	Asked bool
 	// Unsought is a question no loop's invariants are searched for: what is known answers it, or nothing does (fit.go)

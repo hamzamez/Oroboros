@@ -165,7 +165,9 @@ type Prim struct {
 	OutWhen map[int]When
 	// NewUnder says of an answer that is new that another of the answers tells where it is there, as a sum's tag does of its slot: a body of the program's alone, read off its text (ir/bodygives.go).
 	NewUnder map[int]Under
-	When     When
+	// TakesUnder says of a parameter that is taken (Takes) that another of them tells where it is: `named(h)`, h an `Option`, takes the handle where the tag says there is one. A body of the program's alone (ir/bodygives.go).
+	TakesUnder map[int]Under
+	When       When
 	// Parts are what is said of a part of a C struct it answers or is given, `ensure t.l ↦ _` and `where t.l ↦ _` (parts.go).
 	Parts []StructPart
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what

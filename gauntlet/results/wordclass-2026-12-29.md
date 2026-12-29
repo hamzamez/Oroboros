@@ -35,6 +35,6 @@ All 29 were run on this batch, and four differed from what they print.
 |---|---|
 | compiler | 60 lines in `ir/`; a rule moved in `eval/` |
 | accepted now | the programs above, on Go |
-| emitted text of the corpus | SWEEP |
-| compile time | SWEEP |
+| emitted text of the corpus | none on Go nor for the browser, of 485 programs. On Windows the two words are one type and the rule does not ask |
+| compile time | of the corpus, Go 774 s before and 776 after, the browser 669 and 666: none seen |
 | witness | `TestTablesThatAreOneAreOfOneWord`, with `PlantElemWordOfOneTable` and `PlantEntryWordUnchecked`; a case of `TestALemmaIsAnInduction`; `TestARefusalSaysWhoseValueIsFree` |

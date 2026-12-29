@@ -31,5 +31,5 @@ It takes an export, whose header says `Nat`, that calls a definition compiled ap
 |---|---|
 | compiler | 20 lines in `ir/` |
 | refused now that was not | nothing seen |
-| emitted text of the corpus | SWEEP |
+| emitted text of the corpus | none on Go nor for the browser, of 485 programs |
 | witness | `TestABodyGivenANumberPastTheWord`, with `PlantGivenWideUnasked` and `PlantWordsOpOnAnInteger`; either rule alone is enough |

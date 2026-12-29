@@ -17579,3 +17579,30 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `lib/num/u128.oro go`
 - emitted text changed — `lib/num/u128.oro java`
+
+## 2026-12-29 — on 601815715, with uncommitted changes
+
+**Reason:** a sum of an unsigned and a signed word nothing proves is refused, and lc says it cannot count so many lines; the calendar begins with the year 1, and a date's year is written with four digits
+
+2840 runs: 1518 emitted, 1322 refused; 30591 of 30593 integer operations bounded, 10180 of 10418 loops proven. compiler pass, differential pass, tooling pass.
+
+18 change(s):
+
+- emitted text changed — `examples/access/who.oro browser`
+- emitted text changed — `examples/access/who.oro go`
+- emitted text changed — `examples/access/who.oro java`
+- emitted text changed — `examples/access/who.oro windows`
+- emitted text changed — `examples/files/ls.oro go`
+- compiler output changed — `examples/files/ls.oro go`
+- emitted text changed — `examples/files/ls.oro windows`
+- compiler output changed — `examples/files/ls.oro windows`
+- emitted text changed — `examples/files/photos.oro go`
+- compiler output changed — `examples/files/photos.oro go`
+- emitted text changed — `examples/files/photos.oro windows`
+- compiler output changed — `examples/files/photos.oro windows`
+- compiler output changed — `examples/io/lc.oro browser`
+- emitted text changed — `examples/io/lc.oro go`
+- compiler output changed — `examples/io/lc.oro go`
+- compiler output changed — `examples/io/lc.oro java`
+- compiler output changed — `examples/io/lc.oro windows`
+- emitted text changed — `examples/win/dated.oro windows`

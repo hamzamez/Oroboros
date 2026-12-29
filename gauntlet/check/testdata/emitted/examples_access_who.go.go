@@ -133,20 +133,20 @@ func GenMain() {
 }
 
 func GenNextCalendarDays(v0 int, v1 int, v2 int) int {
-	v8 := (v0 - 1601)
-	var v21 int
+	v7 := (v0 - 1)
+	var v20 int
 	if (GenNextCalendarLeap(v0)) {
-		v21 = 1
+		v20 = 1
 	} else {
-		v21 = 0
+		v20 = 0
 	}
-	var v32 int
+	var v31 int
 	if (v1 <= 2) {
-		v32 = 0
+		v31 = 0
 	} else {
-		v32 = (2 - v21)
+		v31 = (2 - v20)
 	}
-	return ((((((((365 * v8) + (v8 >> 2)) - (v8 / 100)) + (v8 / 400)) + ((((367 * v1) - 362) / 12) - v32)) + v2) - 1) - 134774)
+	return ((((((((365 * v7) + (v7 >> 2)) - (v7 / 100)) + (v7 / 400)) + ((((367 * v1) - 362) / 12) - v31)) + v2) - 1) - 719162)
 }
 
 func GenNextCalendarLeap(v0 int) bool {
@@ -200,26 +200,26 @@ func GenNextCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int
 		return 0, v65, 0, 0, v62, 0, 0, int(GenNextCalendarWeekday(v59, v62, v65)), v59
 	}
 	if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
-		v111 := int(GenNextCalendarNumber(v1, 11, 13))
-		v114 := int(GenNextCalendarNumber(v1, 14, 16))
-		v117 := int(GenNextCalendarNumber(v1, 17, 19))
-		if ((!(GenNextCalendarReal(v59, v62, v65))) || ((v111 < 0) || ((v111 > 23) || ((v114 < 0) || ((v114 > 59) || ((v117 < 0) || (v117 > 59))))))) {
+		v110 := int(GenNextCalendarNumber(v1, 11, 13))
+		v113 := int(GenNextCalendarNumber(v1, 14, 16))
+		v116 := int(GenNextCalendarNumber(v1, 17, 19))
+		if ((!(GenNextCalendarReal(v59, v62, v65))) || ((v110 < 0) || ((v110 > 23) || ((v113 < 0) || ((v113 > 59) || ((v116 < 0) || (v116 > 59))))))) {
 			return 1, 0, 0, 0, 0, 0, 0, 0, 0
 		}
-		return 0, v65, v111, v114, v62, 0, v117, int(GenNextCalendarWeekday(v59, v62, v65)), v59
+		return 0, v65, v110, v113, v62, 0, v116, int(GenNextCalendarWeekday(v59, v62, v65)), v59
 	}
 	return 1, 0, 0, 0, 0, 0, 0, 0, 0
 }
 
 func GenNextCalendarReal(v0 int, v1 int, v2 int) bool {
-	if ((v0 < 1601) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1))))) {
+	if ((v0 < 1) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1))))) {
 		return false
 	}
 	return (v2 <= int(GenNextCalendarLength(v0, v1)))
 }
 
 func GenNextCalendarWeekday(v0 int, v1 int, v2 int) int {
-	return (((int(GenNextCalendarDays(v0, v1, v2)) + 134774) % 7) + 1)
+	return (((int(GenNextCalendarDays(v0, v1, v2)) + 719162) % 7) + 1)
 }
 
 func GenNextNamesFree(v0 []int32, v1 int) int {

@@ -117,19 +117,33 @@ func GenNextCalendarDate(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int,
 	_ = v4
 	_ = v5
 	_ = v6
-	var v13 string
+	v9 := (v7 / 100)
+	var v12 string
+	if (v9 < 10) {
+		v12 = ("0" + (strconv.Itoa(v9)))
+	} else {
+		v12 = (strconv.Itoa(v9))
+	}
+	v20 := (v7 % 100)
+	var v23 string
+	if (v20 < 10) {
+		v23 = ("0" + (strconv.Itoa(v20)))
+	} else {
+		v23 = (strconv.Itoa(v20))
+	}
+	var v35 string
 	if (v3 < 10) {
-		v13 = ("0" + (strconv.Itoa(v3)))
+		v35 = ("0" + (strconv.Itoa(v3)))
 	} else {
-		v13 = (strconv.Itoa(v3))
+		v35 = (strconv.Itoa(v3))
 	}
-	var v25 string
+	var v47 string
 	if (v0 < 10) {
-		v25 = ("0" + (strconv.Itoa(v0)))
+		v47 = ("0" + (strconv.Itoa(v0)))
 	} else {
-		v25 = (strconv.Itoa(v0))
+		v47 = (strconv.Itoa(v0))
 	}
-	return (((((strconv.Itoa(v7)) + "-") + v13) + "-") + v25)
+	return (((((v12 + v23) + "-") + v35) + "-") + v47)
 }
 
 func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
@@ -144,7 +158,7 @@ func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
 }
 
 func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
-	v2 := (v0 + 11644473600000)
+	v2 := (v0 + 62135596800000)
 	v4 := (v2 / 86400000)
 	v6 := (v2 % 86400000)
 	v10 := (v4 % 146097)
@@ -174,7 +188,7 @@ func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
 	v74h, v75h := GenNextCalendarMonth(v67, (v26 - (365 * v32)))
 	v74 := int(v74h)
 	v75 := int(v75h)
-	return v75, (v6 / 3600000), ((v6 / 60000) % 60), v74, (v6 % 1000), ((v6 / 1000) % 60), ((v4 % 7) + 1), ((((1601 + (400 * (v4 / 146097))) + (100 * v16)) + (4 * v24)) + v32)
+	return v75, (v6 / 3600000), ((v6 / 60000) % 60), v74, (v6 % 1000), ((v6 / 1000) % 60), ((v4 % 7) + 1), ((((1 + (400 * (v4 / 146097))) + (100 * v16)) + (4 * v24)) + v32)
 }
 
 func GenNextCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
@@ -876,7 +890,7 @@ func GenShow(v0 string) int {
 }
 
 func GenWhen(v0 int) string {
-	if ((-11644473600000 <= v0) && (v0 <= 253402300799999)) {
+	if ((-62135596800000 <= v0) && (v0 <= 253402300799999)) {
 		v12h, v13h, v14h, v15h, v16h, v17h, v18h, v19h := GenNextCalendarOf(v0)
 		v12 := int(v12h)
 		v13 := int(v13h)

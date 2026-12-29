@@ -1,6 +1,6 @@
 # Assessment: two wrong answers found by asking the same thing another way (2026-12-29)
 
-30 commits and more since the merge that carried [assessment-2026-12-28b](assessment-2026-12-28b.md), two batches. One new ADR, [0309](decisions/0309-two-words-are-divided-by-any-word.md). CHECKS
+30 commits and more since the merge that carried [assessment-2026-12-28b](assessment-2026-12-28b.md), two batches. One new ADR, [0309](decisions/0309-two-words-are-divided-by-any-word.md). The full check ran twice: 2 h 17 m the first time, which found three failures, one a refusal that had been lost, mended in the compiler, and two texts that had become truer; and 1 h 55 m the second, which ran what those mends reach and passed. Beside it the short check would have run 2,555 of the 2,745 tests, 207 of 276 minutes, and missed no failure: the third batch so.
 
 ## 1. The plan, scored
 
@@ -43,4 +43,4 @@ The [plan](assessment-2026-12-28.md) stands. First in it: item 3, for no program
 ## 6. For hamza
 
 1. **The push of main** after the merge.
-2. **Whether the one walk rests here**, as recommended.
+2. ~~Whether the one walk rests here~~: it does (hamza, 2026-12-29).

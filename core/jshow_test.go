@@ -32,7 +32,7 @@ func TestShowTermReadsBackToItsTerm(t *testing.T) {
 			return !strings.HasPrefix(x.Name, "#") || x.Name == "#k"
 		case KFn:
 			for _, p := range x.Params {
-				if strings.HasPrefix(p, "#") && p != "#k" && p != "#_" {
+				if strings.HasPrefix(p, "#") && p != "#k" && p != "#_" || strings.HasSuffix(p, ConditionOf("")) {
 					return false
 				}
 			}

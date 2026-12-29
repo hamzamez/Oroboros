@@ -85,7 +85,7 @@ func TestARangeHasNoRunTimeValue(t *testing.T) {
 	accepts(t, "a range carried by a loop, unchanged",
 		"export fn g() (Int) { r = loop i = 0, s = 1..2 { i < 2 -> again(i + 1, s); else -> s }; sup(r) }")
 	refuses(t, "a range whose end is known at run time",
-		"export fn g(n ∈ 1..9) (Int) { r = 0..n; sup(r) }", "known only at run time")
+		"export fn g(n ∈ 1..9) (Int) { r = 0..n; sup(r) }", "sup takes a range with literal ends")
 	refuses(t, "a run-time choice of ranges",
 		"export fn g(n ∈ 1..9) (Int) { r = if n > 4 { 0..3 } else { 0..7 }; sup(r) }", "which set a choice gives")
 }

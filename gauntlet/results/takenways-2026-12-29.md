@@ -21,6 +21,14 @@
 
 The first three ran side by side and beside a sweep, so their seconds are not to be compared with the last row's.
 
+## The judge was wrong of a text joined
+
+A structure's cells are found once now, and what a host answers a run is drawn otherwise. The check then said of `examples/win/typed.oro` that its call of Windows was given a text with a zero in it. The program was right:
+it asks `nulfree(s)` and gives `s ++ "\n"`. The judge drew an answer for each text apart, so the joined one could have a zero that neither part has. No word has one where no part does (ADR 0091: ν of a join is the join
+of ν's), and the judge answers of a joined text by its parts now (`ir/hostrun.go`, `ofJoined`; `TestARunGoesIntoABody`, its fault `PlantJoinedTextUnread`).
+
+And a target's set declared twice alike in one file was refused, where in two files it is one, as glue has it. Twice alike it is one in both now, and otherwise the refusal says both.
+
 ## Paid and bought
 
 | | |

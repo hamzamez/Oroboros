@@ -15,7 +15,6 @@ var saidTwice = map[string]string{
 	"eq.agrees = eq.agrees-bools = eq.agrees-smap = eq.agrees-smap-bools = eq.agrees-smap-strings = eq.agrees-strings": "what `==` is of two maps, one for each kind of key and value a map is held by, which the compiler names",
 	"eq.of-bools = eq.of-strings = eq.of-table": "what `==` is of two tables, one for each kind of element a table is held by, which the compiler names",
 	"int.abs = rt/i686.mag":                     "windows32's runtime, which uses no module",
-	"next/heap.swap = next/random.swap":         "over any set and over Int",
 }
 
 // bodiesOf is each definition of the library's sources by its body, the bound names left out, and where it stands.

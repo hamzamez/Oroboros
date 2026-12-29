@@ -216,7 +216,6 @@ wcmapi.WcmQueryProperty	freed by	ppData wcmapi.WcmFreeMemory	its page: WcmFreeMe
 wcmapi.WcmQueryProperty	good	r == 0	its page: "Returns ERROR_SUCCESS if successful"
 wincred.CredUIPromptForWindowsCredentialsA	freed by	ppvOutAuthBuffer combaseapi.CoTaskMemFree	its page: "free it by calling the CoTaskMemFree function"
 wincred.CredUIPromptForWindowsCredentialsA	good	r == 0	its page: "If the function succeeds, the function returns ERROR_SUCCESS"
-winhttp.WinHttpSetDefaultProxyConfiguration	one	pProxyInfo	its page: "A pointer to a variable of type WINHTTP_PROXY_INFO"
 winldap.ldap_get_paged_count	sal	TotalCount _Out_	its page: [out], "The total pages in the search results"
 winppi.GdiPlayPageEMF	sal	prectBorder _In_opt_	its page: "specifying the page's border rectangle (if any). Can be NULL"
 winppi.GdiPlayPageEMF	sal	prectClip _In_opt_	its page: the page's clip region "(if any). Can be NULL"

@@ -130,15 +130,15 @@ func TestARefusedClaimSaysItsLine(t *testing.T) {
 // *even is a function of 0, given 1*. Planted: the half read equation kept.
 func TestARefusedFunctionOfTheLogicSaysWhyAgain(t *testing.T) {
 	planted.Beside(t)
-	const src = "fn even(n ∈ Nat) (Bool) { if n == 0 { true } else { !even(n - 1) } }\nfn two(n ∈ Nat) () ensure even(2 * n) == true { if n > 0 { two(n - 1) } }\nexport fn main() { two(3) }\n"
+	const src = "fn name(n ∈ Nat) (String) { if n == 0 { \"a\" } else { name(n - 1) } }\nfn two(n ∈ Nat) () ensure name(2 * n) == \"a\" { if n > 0 { two(n - 1) } }\nexport fn main() { two(3) }\n"
 	says := func() string {
 		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
 		if err == nil {
-			t.Fatal("a Bool of the logic: want it refused")
+			t.Fatal("a text of the logic: want it refused")
 		}
 		return err.Error()
 	}
-	if msg := says(); !strings.Contains(msg, "even calls itself and is in Bool") {
+	if msg := says(); !strings.Contains(msg, "name calls itself and is in String") {
 		t.Errorf("want the reason, got %s", msg)
 	}
 	if !planted.Due(t) {

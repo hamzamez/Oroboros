@@ -56,7 +56,7 @@ func TestASetIsDefinedOnce(t *testing.T) {
 	planted.Beside(t)
 	const held = "provides windows held {\n    pub set Few = 0..9\n    pub set Few = 0..99\n    pub fn same(x ∈ Few) (Int) { x }\n}\n"
 	const src = "use held\nuse win/print\nexport fn main() { print.print_int(held.same(50)) }\n"
-	if got := ownedRun(t, "windows", src, held); !strings.Contains(got, "line 3: set Few is defined twice in one module") {
+	if got := ownedRun(t, "windows", src, held); !strings.Contains(got, "line 3: set Few is declared twice in one module, as `Few = 0 .. 9` and as `Few = 0 .. 99`") {
 		t.Errorf("two sets of one name: %s", got)
 	}
 	if got := ownedRun(t, "windows", src, strings.Replace(held, "    pub set Few = 0..9\n", "", 1)); got != "50" {

@@ -73,7 +73,7 @@ type hval struct {
 	cell *hval
 	key  string  // what it is, for a host to answer the same of the same
 	text *string // a text the program writes
-
+	of   []hval  // the texts it joins
 }
 
 type hostRun struct {
@@ -681,7 +681,11 @@ func (r *hostRun) stmt(b *Region, i int) {
 			r.enter(s, g)
 			return
 		}
-		if x, ok := r.ofText(s.Name, s.Args); ok {
+		x, ok := r.ofText(s.Name, s.Args)
+		if !ok && len(s.Args) == 1 {
+			x, ok = r.ofJoined(s.Name, a(0), true, 0)
+		}
+		if ok {
 			r.env[s.Res[0]] = x
 			r.answer(nil, s.Name, b, i+1)
 			return
@@ -706,6 +710,13 @@ func (r *hostRun) stmt(b *Region, i int) {
 			chosen = chosen[p.LendN:]
 		}
 		r.answer(chosen, s.Name+" "+strconv.Itoa(len(r.told)), b, i+1)
+		if s.Name == core.ConcatName && !PlantJoinedTextUnread {
+			x := r.env[s.Res[0]]
+			for k := range s.Args {
+				x.of = append(x.of, a(k))
+			}
+			r.env[s.Res[0]] = x
+		}
 		if key != "" {
 			r.says(key, r.env[s.Res[0]])
 		}
@@ -829,6 +840,35 @@ func (r *hostRun) ofText(name string, args []V) (hval, bool) {
 	}
 	return textWord(name, r.env[args[0]])
 }
+
+// ofJoined is whether a joined text holds no zero: where none of those it joins does (ADR 0091's homomorphism). Answered of the whole by itself, a program that had asked it of s was found wrong of `s ++ "\n"`.
+// make has one that was not asked be answered as a host's word is.
+func (r *hostRun) ofJoined(name string, x hval, made bool, try int) (hval, bool) {
+	if name != "nulfree" || len(x.of) == 0 {
+		return hval{}, false
+	}
+	all := hval{b: true}
+	for _, p := range x.of {
+		y, ok := textWord(name, p)
+		if !ok && len(p.of) > 0 {
+			y, ok = r.ofJoined(name, p, made, try)
+		} else if !ok {
+			key := name + " " + r.is(p)
+			if y, ok = r.said[key]; !ok && made {
+				y, ok = r.make("bool", key, nil, r.rnd(key, try)), true
+				r.says(key, y)
+			}
+		}
+		if !ok {
+			return hval{}, false
+		}
+		all.b = all.b && y.b
+	}
+	return all, true
+}
+
+// PlantJoinedTextUnread answers of a joined text as of any (TestARunKnowsAJoinedText).
+var PlantJoinedTextUnread bool
 
 func textWord(name string, x hval) (hval, bool) {
 	if x.text == nil || PlantTextsAlike {
@@ -1595,6 +1635,9 @@ func (q *hostAsk) expr(e *Expr, at *hostBound) (hval, bool) {
 			if x, ok := q.expr(e.Args[0], at); ok {
 				if y, ok := textWord(e.X, x); ok {
 					return y, true
+				}
+				if len(x.of) > 0 && e.X == "nulfree" {
+					return q.r.ofJoined(e.X, x, q.r.asks == nil || PlantSymbolsMadeUp, q.try)
 				}
 			}
 		}

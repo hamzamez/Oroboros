@@ -93,6 +93,9 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 						continue
 					}
 					for j, x := range m.defs[n].Params {
+						if c := m.defs[n].Claim; c != nil && j < len(c.Params) && c.Params[j].IsSet {
+							continue // a set, which has no value to drop
+						}
 						if slices.Contains(m.defs[n].Borrows, x) || lentCell(m.defs[n].Claim, j) {
 							continue // a cell lent: what it held is the caller's, asked where the cell is (cellOwes), and a body may write it unread
 						}

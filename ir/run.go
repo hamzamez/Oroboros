@@ -712,9 +712,9 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 			panic(outside("a text of bytes that are no UTF-8"))
 		}
 		return cval{text: true, str: string(b)}
-	case "u64-of":
+	case "u64-of", "big-unsigned":
 		return cval{i: rU(a(0).i)}
-	case "int-of-u64":
+	case "int-of-u64", "big-word": // a value above the word that is proven within it, brought back
 		return cval{i: rS(a(0).i)}
 	case "u64+":
 		return cval{i: rU(new(big.Int).Add(a(0).i, a(1).i))}

@@ -71,12 +71,17 @@ func TestARunGoesIntoABody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	typed, err := os.ReadFile("../../examples/win/typed.oro") // a line is asked for no zero, and given to Windows with the line's end after it
+	if err != nil {
+		t.Fatal(err)
+	}
 	cases := []struct {
 		what, target, src string
 		plant             *bool
 	}{
 		{"a relation that is false", "go", digitsBegin, &ir.PlantRelationsUnasked},
 		{"a text the program writes", "go", letterOf, &ir.PlantTextsAlike},
+		{"a text of two joined", "windows", string(typed), &ir.PlantJoinedTextUnread},
 		{"the unsigned word", "windows", string(words), &ir.PlantAnyWordIsSigned},
 		{"a declaration's symbol", "go", blockKept, &ir.PlantSymbolChanges},
 		{"a host's word", "windows", readKept, &ir.PlantHostsWordProven},

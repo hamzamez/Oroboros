@@ -296,7 +296,7 @@ func (p *parser) bracedItems() ([]TargetForm, error) {
 		return nil, err
 	}
 	p.open(false)
-	defer func(was map[string]bool) { p.hostSets = was }(p.hostSets)
+	defer func(was map[string]string) { p.hostSets = was }(p.hostSets)
 	p.hostSets = nil
 	inner, err := p.targetItems()
 	if err != nil {
@@ -1278,21 +1278,37 @@ func hole(name, view string, params, statics []string, result string, numbered b
 var PlantHostSetTwice bool
 
 // hostSet reads `set N = host "s"`, `set F(A…) = host "…${A}…"` or `set N = S`.
+//
+// ONE SCOPE DEFINES A SET ONCE, a target's as a program's: of two, the last was taken and nothing was said (the raylib session's wall 45). Said twice alike it is one, as in two files, which glue takes for the
+// agreement they are (theories.md §4). PlantHostSetTwice.
 func (p *parser) hostSet() (TargetForm, error) {
+	from := p.i + 1
+	form, err := p.aHostSet()
+	if err != nil {
+		return nil, err
+	}
+	var said []string
+	for _, t := range p.toks[from:p.i] {
+		said = append(said, t.text)
+	}
+	is, name := strings.TrimRight(strings.Join(said, " "), "\n; "), p.toks[from].text
+	if was, two := p.hostSets[name]; two && was != is && !PlantHostSetTwice {
+		return nil, fmt.Errorf("line %d: set %s is declared twice in one module, as `%s` and as `%s`: a type has one definition", p.toks[from].line, p.toks[from].text, was, is)
+	}
+	if p.hostSets == nil {
+		p.hostSets = map[string]string{}
+	}
+	p.hostSets[name] = is
+	return form, nil
+}
+
+func (p *parser) aHostSet() (TargetForm, error) {
 	p.next()
 	nameTok := p.next()
 	name := Name(p.setName(Unspell(nameTok.text)))
 	if nameTok.kind == tQuoted {
 		name = Name(nameTok.text)
 	}
-	// ONE SCOPE DEFINES A SET ONCE, a target's as a program's: of two, the last was taken and nothing was said (the raylib session's wall 45). PlantHostSetTwice.
-	if p.hostSets[name.Name] && !PlantHostSetTwice {
-		return nil, p.errorf("set %s is defined twice in one module, and one of the two would be dropped", nameTok.text)
-	}
-	if p.hostSets == nil {
-		p.hostSets = map[string]bool{}
-	}
-	p.hostSets[name.Name] = true
 	var params []string
 	applied := false
 	if p.accept("(") {

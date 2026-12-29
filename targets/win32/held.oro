@@ -8,6 +8,7 @@ module windows/held {
     use llvm
     use llvm/str
     use windows/basetsd
+    use windows/heapapi
     use windows/minwindef
     use windows/stringapiset
     use windows/winnt
@@ -22,6 +23,7 @@ module windows/held {
     pub fn number(p ∈ ptr) (minwindef.DWORD) { number_at(p).n }
     pub fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
     pub fn GlobalFree(p ∈ ptr) (r ∈ ptr) { host expr call GlobalFree stdcall lib "kernel32" }
+    pub fn HeapFree(p ∈ ptr) (minwindef.BOOL) { heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p) }
 
     pub fn past(p ∈ ptr, n ∈ 0..2^31-1) (ptr) { llvm.offset(p, n) }
     pub fn count(n) { if n < 0 { 0 } else { n } }

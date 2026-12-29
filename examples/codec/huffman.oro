@@ -28,7 +28,7 @@ pub export fn table(text ∈ Array(0..255)) (String) where len(text) < ALL {
     var up := array { 0 : _ ∈ 0..NODES - 1 }
     var bit := array { 0 : _ ∈ 0..NODES - 1 }
     // how often a thing comes, and its number, in one number: the rarest is least
-    rare = heap.of(array { often[letter[k]] * NODES + k : k ∈ 0..n - 1 }, n, ALL * NODES, fn(x, y) { x - y })
+    rare = heap.of(array { often[letter[k]] * NODES + k : k ∈ 0..n - 1 }, 0, n, fn(x, y) { x - y })
     (made, bits) = loop made = n, bits = 0 invariant rare.ok() && rare.size() + made == 2 * n && n <= made && 0 <= bits && bits <= (made - n) * ALL {
         rare.size() > 1 -> {
             a = rare.pop()

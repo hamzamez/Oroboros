@@ -165,6 +165,9 @@ type ev struct {
 	rounds     int                 // and how many loops the proof is inside
 	saidClaim  map[string]int      // under -checked, how many claims have said each thing (keyOf)
 	arrowDom   map[string][]Val    // of each function that is a symbol here, what elemsDomain says
+	arrowSaid  map[string]clo      // and what its header says of its arguments by a condition
+	everyKind  bool                // the typing is asked the kind of each value that is claimed, whatever the staging knows of it (a definition's own proof)
+	answering  bool                // of a table by a rule too, made for it
 	ofText     int                 // the notations given the program's expressions whose bodies are being staged (written.go)
 	notRun     string              // why the last part of such a body was not run
 	wasRun     bool                // the application to be staged is the block itself, whose run has failed
@@ -2611,6 +2614,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.domT != nil && e.logic == nil && !believed {
 			e.owesElements(f.domOf, f.domParam, f.domT, as)
 		}
+		// ITS DOMAIN IS THE CALL'S, AND A THEOREM OF A BODY PROVEN WHOLE: the proof is of the header, `c ∈ fn(u ∈ S, v ∈ S) (Int)`, and applies c inside S for every c there is. It was owed again at each copy of the body,
+		// of what the copy's tables hold: found again of the invariants of integers, and of rows with a condition not at all.
+		if believed && !PlantDomainOwedAgain {
+			e.believed, e.promises = believed, promises
+		}
 		if f.dom != nil {
 			as = append([]Val(nil), as...)
 			for j, ty := range f.dom {
@@ -2626,6 +2634,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.says != nil && e.logic == nil {
 			e.owesApplied(f, as)
 		}
+		e.believed, e.promises = now, nowPromises
 		given := as
 		e.underClause(f)
 		as = heldBy(f.lam, e.header(f, as))

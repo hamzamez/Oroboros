@@ -8,7 +8,7 @@ export fn main() {
     loop i = 0, s = 1 { i < n -> { s = bench.next(s); key[i] := s; again(i + 1, s) }; else -> () }
     bench.times(fn(r) {
         key[r mod n] := bench.next(key[r mod n])
-        ready = heap.new(n, n, fn(x, y) { key[x] - key[y] })
+        ready = heap.new(0..n - 1, 0, n, fn(x, y) { key[x] - key[y] })
         loop i = 0 invariant 0 <= i && ready.ok() && ready.size() == i { i < n -> { ready.push(i); again(i + 1) }; else -> () }
         loop i = 0, a = 0 invariant 0 <= i && i <= n && ready.ok() && ready.size() == n - i {
             i < n -> { j = ready.pop(); again(i + 1, (a * 3 + j) mod 2^31) }

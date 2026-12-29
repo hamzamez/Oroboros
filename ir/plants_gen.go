@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1149 planted faults, registered so that a memo can key on the active ones.
+// 1152 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -59,6 +59,7 @@ func init() {
 		"PlantAscriptionNoThreshold":        &PlantAscriptionNoThreshold,
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
 		"PlantAskedAgain":                   &PlantAskedAgain,
+		"PlantAskedOfTheGone":               &PlantAskedOfTheGone,
 		"PlantAskedTwice":                   &PlantAskedTwice,
 		"PlantAskedWithoutState":            &PlantAskedWithoutState,
 		"PlantAssumedDecided":               &PlantAssumedDecided,
@@ -521,6 +522,7 @@ func init() {
 		"PlantListOfAnyApart":               &PlantListOfAnyApart,
 		"PlantLiteralByLength":              &PlantLiteralByLength,
 		"PlantLiteralIntsAlone":             &PlantLiteralIntsAlone,
+		"PlantLiteralLeftToTheVerifier":     &PlantLiteralLeftToTheVerifier,
 		"PlantLiteralNobodys":               &PlantLiteralNobodys,
 		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
 		"PlantLiteralTwice":                 &PlantLiteralTwice,
@@ -760,6 +762,7 @@ func init() {
 		"PlantProgramKeepsNothing":          &PlantProgramKeepsNothing,
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
+		"PlantProofOfAnyKind":               &PlantProofOfAnyKind,
 		"PlantProofPruned":                  &PlantProofPruned,
 		"PlantProvenClaimsAskedAgain":       &PlantProvenClaimsAskedAgain,
 		"PlantProvenElsewhereUnread":        &PlantProvenElsewhereUnread,

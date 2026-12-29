@@ -30,6 +30,18 @@ func (b *Builder) OwesSortFor(v V, ty, said string, line int32, x *End) {
 	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, "", x})
 }
 
+// Asked is the values whose kind is asked, for Prune. PlantAskedOfTheGone keeps none of them (TestABodyThatMakesAnElementIsProvenAtItsSet).
+func (b *Builder) Asked() (vs []V) {
+	for _, c := range b.sorts {
+		if !PlantAskedOfTheGone {
+			vs = append(vs, c.v)
+		}
+	}
+	return vs
+}
+
+var PlantAskedOfTheGone bool
+
 // OwesElement claims that v, a buffer made of a zero, holds values of the zero's set: a fresh buffer is the host's zeroed memory, and where a text or a truth value was
 // stored in one made of 0, what was never written read as that kind's zero, "" where the program says 0 (zeros-2026-12-23). PlantZerosOfAnyKind.
 func (b *Builder) OwesElement(v V, el, made string, line int32) {

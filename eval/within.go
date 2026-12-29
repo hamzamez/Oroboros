@@ -40,7 +40,11 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 			e.b.OwesSortFor(d.v, ty, where+": "+e.nameOf(v), e.line, e.ends(kinds_))
 		}
 	}
-	switch w := e.read(v).(type) {
+	v = e.read(v)
+	if w, ok := v.(rule); ok && e.answering && el != "" {
+		v = e.table(w) // whose element the typing sees, with the loops and the choices in it
+	}
+	switch w := v.(type) {
 	case graph:
 		if el == "" {
 			return

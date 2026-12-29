@@ -266,6 +266,13 @@ var PlantNestedClaimSwallowed bool
 // onUnknowns, where a test sets it, is given each definition staged by itself.
 var onUnknowns func(e *ev, name string, f *ir.Func)
 
+// PlantProofsKindUnasked asks nothing of the kind of what a definition answers in its own proof, as before (TestABodyThatMakesAnElementIsProvenAtItsSet).
+var PlantProofsKindUnasked bool
+
+// PlantProofTrustsTheStaging asks the typing, in a proof, of those values alone whose kind the staging does not say: a choice of a text and of what a map of integers held was said to be a text
+// (TestABodyThatMakesAnElementIsProvenAtItsSet).
+var PlantProofTrustsTheStaging bool
+
 // PlantProofForgets has a proof of a whole body learn that it is one after its header is read, which may have proven another definition and then said that nothing is being proven: what the
 // body states, a loop's invariant or an assertion, was then taken as known and the definition said to be proven whole (TestAProofWithinAProof).
 var PlantProofForgets bool
@@ -303,7 +310,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	e.messages = sig.Takes
-	e.given_, e.defining = true, true
+	e.given_, e.defining, e.everyKind = true, true, !PlantProofTrustsTheStaging
 	if p.Target.IsDefinition(name) {
 		if i := strings.LastIndexByte(name, '.'); i > 0 {
 			e.unkMod = name[:i]
@@ -365,6 +372,12 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	for i, q := range sig.Params {
 		if q.Arrow != nil {
 			e.arrowDom[arrowName(q.Name)] = elemsDomain(sig, i, as)
+			if all := e.saidApplied(name, sig, i, as); len(all) > 0 && !PlantConditionOfAGivenUnproven {
+				if e.arrowSaid == nil {
+					e.arrowSaid = map[string]clo{}
+				}
+				e.arrowSaid[arrowName(q.Name)] = clo{says: all, domOf: name, domParam: q.Name}
+			}
 		}
 	}
 	before := e.reads(as)
@@ -373,6 +386,13 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.notReached(sig.EnsureNo)
 	if !e.cur.closed && e.proving == "" { // a lemma's conclusion was owed at its proof's ends
 		e.given_ = false
+		// ITS KIND TOO, which each call asks of its own answer: this proof stands for the definition at every other set of the family (ADR 0313), and `fn next(S, t ∈ Array(S)) (r ∈ S) { t[0] + 1 }` was proven at texts and
+		// answered 6 of 0..5 (setgiven-2026-12-29).
+		if !PlantProofsKindUnasked {
+			e.answering = !PlantProofTrustsTheStaging
+			e.answersKind(name, sig, as, r)
+			e.answering = false
+		}
 		r = e.made(sig, r)
 		e.owesResult(c.lam.Body, func() { e.owesOwn(name, sig, as, before, r) })
 	}
@@ -380,7 +400,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		body.T = ir.TUnreachable
 	}
 	e.top(body.Region)
-	ir.Prune(p.Target, body.Region, params)
+	ir.Prune(p.Target, body.Region, params, e.b.Asked()...)
 	e.tellCopies()
 	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
 		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided

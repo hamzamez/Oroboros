@@ -18,6 +18,9 @@ import (
 // PlantKindsLeftToTheVerifier leaves such a value to the verifier, as before (TestAnEntryIsOfItsTablesKind).
 var PlantKindsLeftToTheVerifier bool
 
+// PlantLiteralLeftToTheVerifier leaves a literal of another kind than its value's to it, which a proof does not ask (TestABodyThatMakesAnElementIsProvenAtItsSet).
+var PlantLiteralLeftToTheVerifier bool
+
 func checkKinds(tg *emit.Target, f *Func) error {
 	if PlantKindsLeftToTheVerifier {
 		return nil
@@ -50,6 +53,10 @@ func checkKinds(tg *emit.Target, f *Func) error {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			// a literal where a loop or a choice hands on a value of another kind, whose type the literal's value is given: `loop x = t[0] { … -> again(6) }`, t of texts
+			if lk := v.litKind(s); lk != "" && err == nil && !PlantLiteralLeftToTheVerifier {
+				err = fmt.Errorf("%s: %s is %s, but %s is required here", f.at(s), s.Lit, setSaid(map[string]string{"integer": "int"}[lk]+strings.TrimPrefix(lk, "integer")), setSaid(v.ty(s.Res[0])))
+			}
 			if (s.Op == OLen || s.Op == OIndex) && len(s.Args) > 0 && valueKind(v.ty(s.Args[0])) == "string" && err == nil && !s.FromTerm {
 				what := map[Op]string{OLen: "len(…)", OIndex: "an index"}[s.Op]
 				err = fmt.Errorf("%s: %s is a table's, and %s is a String, a text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes "+

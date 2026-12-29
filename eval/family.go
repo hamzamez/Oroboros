@@ -338,8 +338,11 @@ func ofRepeated(c *core.Term, s string, given map[string]bool) bool {
 		c = c.Kids[2].Body()
 	}
 	v, ok := atZero(c, given)
-	return ok && v.Sign() != 0
+	return ok && (v.Sign() != 0 || PlantLawOfNoneTaken)
 }
+
+// PlantLawOfNoneTaken takes a law no function obeys for one that some function at texts does (TestASecondDefinitionIsProvenByTheFirst).
+var PlantLawOfNoneTaken bool
 
 // atZero is what a formula of closed numbers is where each given function answers 0, a truth value 1 or 0; false where it says anything else. An element alone is none of it, so `u == v` is not.
 func atZero(t *core.Term, given map[string]bool) (*big.Int, bool) {

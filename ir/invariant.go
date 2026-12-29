@@ -752,7 +752,7 @@ func (x *prover) phiGoal(e *Expr, args []V) (elemGoal, bool) {
 	return elemGoal{tab, presburger.Var(name).Add(presburger.Const(1), -1), phi, name}, true
 }
 
-// PlantConditionUntried proposes no condition of a table's elements, as before (TestASetWithAConditionIsGivenToACall).
+// PlantConditionUntried proposes no condition of a table's elements, as before (TestATableTurnedIsInItsSet).
 var PlantConditionUntried bool
 
 // PlantElementsClaimUntried tries nothing of what a claim says of every element (TestATableFilledHasItsClaimedSet).

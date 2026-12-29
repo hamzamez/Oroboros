@@ -308,13 +308,13 @@ func (e *ev) peek(v Val) Val {
 
 // kindLeft asks of the typing what the evaluator does not know of a value's kind: nobody had.
 func (e *ev) kindLeft(v Val, ty, where string) {
-	if e.on.no == 0 || e.on.kind || e.cur.closed || ty == "" || ty == "any" || PlantKindLeftUnasked {
+	if e.on.no == 0 || e.on.kind && !e.everyKind || e.cur.closed || ty == "" || ty == "any" || PlantKindLeftUnasked {
 		return
 	}
 	ty, cell := strings.CutPrefix(ty, "cell ") // or what a reference to one was made of
 	x := e.peek(v)
 	if _, ok := v.(place); (ok || cell) && !(e.sortOf(x) == "num" && e.kindOf(ty) == "int") { // a cell whose numbers a loop adds to is of numbers, and of integers where its typing says so
-		if e.ofKind(x, ty, where); e.on.kind {
+		if e.ofKind(x, ty, where); e.on.kind && !e.everyKind {
 			return
 		}
 	}

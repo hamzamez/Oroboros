@@ -10,13 +10,16 @@ import (
 // Prune removes what nothing reads: a statement with no effect and no reader, a φ's component, a loop's variable that only itself
 // is computed of. What is needed is the least set that holds what has an effect, what is claimed and what the function answers, and
 // each needed value's operands. A loop stays: one that does not end is no value.
-func Prune(tg *emit.Target, body *Region, params []V) { prune(tg, body, false) }
+//
+// WHAT IS ASKED OF ITS KIND IS NEEDED (asked, a builder's Asked): in a proof a header that claims nothing of the answer leaves it read by nothing, and it was gone, with all that made it, before the question was put
+// (TestABodyThatMakesAnElementIsProvenAtItsSet).
+func Prune(tg *emit.Target, body *Region, params []V, asked ...V) { prune(tg, body, false, asked...) }
 
 // PruneDecided is Prune once every verdict is taken and counted: a loop the decision proved ends, doing nothing but compute
 // results nothing reads, goes too. Before, the loop is the program's and its verdict is counted (5(c)).
 func PruneDecided(tg *emit.Target, body *Region) { prune(tg, body, true) }
 
-func prune(tg *emit.Target, body *Region, decided bool) {
+func prune(tg *emit.Target, body *Region, decided bool, asked ...V) {
 	// NO CLAIM IS LOST HERE: each is proven, run or refused (claimsOwed), and one that goes with what holds it is none of these. The count a function is made with is taken after its first pruning, which it could
 	// say nothing of
 	if owed := claimsOwed(&Func{Body: body}); owed > 0 && !PlantPrunedClaimUnheard {
@@ -26,7 +29,7 @@ func prune(tg *emit.Target, body *Region, decided bool) {
 			}
 		}()
 	}
-	needed(tg, body, decided).sweep(body)
+	needed(tg, body, decided, asked...).sweep(body)
 }
 
 // idleLoop is whether a loop of body ends, does nothing and has no result read: one PruneDecided drops.
@@ -41,12 +44,15 @@ func idleLoop(tg *emit.Target, body *Region) bool {
 }
 
 // needed is what body needs.
-func needed(tg *emit.Target, body *Region, decided bool) *pruner {
+func needed(tg *emit.Target, body *Region, decided bool, asked ...V) *pruner {
 	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
 		guarded: map[*Stmt]bool{}, decided: decided}
 	p.fx = EffectsOf(tg, body)
 	p.index(body)
 	p.roots(body, true)
+	for _, v := range asked {
+		p.mark(v)
+	}
 	p.drain()
 	// A LOOP PROVEN TO END, WITH NO EFFECT IN IT, is a value: needed where a result of it is read, and then its guards, and
 	// nothing otherwise (a pure term evaluated no times, ADR 0071). Its guards are marked once a result is.

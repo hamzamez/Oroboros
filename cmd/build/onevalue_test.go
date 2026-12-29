@@ -69,14 +69,14 @@ const heapLent = `use io
 use time
 use order
 use next/heap
-fn two(q ∈ heap.Heap(m, c) inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (a ∈ Nat, b ∈ Nat) where 1 < q.size ensure q'.size == q.size - 2 && c(a, b) <= 0 { a = heap.pop(q, m, c); b = heap.pop(q, m, c); (a, b) }
+fn two(S, q ∈ heap.Heap(S, c) inout, c ∈ order.Preorder(S)) (a ∈ S, b ∈ S) where 1 < q.size ensure q'.size == q.size - 2 && c(a, b) <= 0 { a = heap.pop(S, q, c); b = heap.pop(S, q, c); (a, b) }
 export fn main() () {
     k = if time.unix() < 0 { 9 } else { 7 }
     var h := array { (i + 3) * k % 10 : i ∈ 0..5 }
     var q := record { items : h, size : 5 }
-    heap.arrange(q, 10, fn(x, y) { y - x })
-    heap.push(q, 6, 10, fn(x, y) { y - x })
-    (a, b) = two(q, 10, fn(x, y) { y - x })
+    heap.arrange(0..9, q, fn(x, y) { y - x })
+    heap.push(0..9, q, 6, fn(x, y) { y - x })
+    (a, b) = two(0..9, q, fn(x, y) { y - x })
     io.print_int(a * 10 + b)
 }
 `
@@ -155,15 +155,15 @@ func TestAHeapIsOneThing(t *testing.T) {
 	planted.Beside(t)
 	answersOn(t, heapLent, "98", "go", "windows", "browser") // of 1 8 5 2 9 and 6
 	answersOn(t, strings.Replace(heapLent, "c(a, b) <= 0", "c(b, a) <= 0", 1), "!two, line", "go")
-	answersOn(t, strings.Replace(heapLent, "    heap.arrange(q, 10, fn(x, y) { y - x })\n", "", 1), "!push requires", "go") // a table that nobody arranged
+	answersOn(t, strings.Replace(heapLent, "    heap.arrange(0..9, q, fn(x, y) { y - x })\n", "", 1), "!push requires", "go") // a table that nobody arranged
 	if !planted.Due(t) {
 		return
 	}
 	const mine = "the body does not establish its `ensure`"
 	oneBroken(t, "heap", heapLent, [][3]string{
-		{"    q.items[q.size] := x\n", "    q.items[q.size] := 0\n", mine},                       // another number
+		{"    q.items[q.size] := x\n", "    q.items[q.size] := q.items[0]\n", mine},              // another thing
 		{"    x = q.items[0]\n", "    x = q.items[q.size - 1]\n", "pop"},                         // not the least
 		{"    if q.size > 0 { sink(", "    if q.size > 1000 { sink(", mine},                      // the last left at the head
-		{"    arranged(q.items, q.size, m, c,", "    arranged(q.items, q.size / 2, m, c,", mine}, // half of it
+		{"    arranged(S, q.items, q.size, c,", "    arranged(S, q.items, q.size / 2, c,", mine}, // half of it
 	})
 }

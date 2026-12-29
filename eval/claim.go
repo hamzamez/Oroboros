@@ -31,6 +31,9 @@ func (e *ev) ownRules(given, as []Val) []Val {
 	return out
 }
 
+// PlantLentTableRead gives a definition that speaks of a function of the logic the value of a table it is lent, where that is known, as before (TestALentTableKnownIsLent).
+var PlantLentTableRead bool
+
 // header is a definition's arguments as its header says they are: each in its parameter's set (spec/eval.md §5).
 func (e *ev) header(f clo, as []Val) []Val {
 	sig := e.p.Sigs[f.def]
@@ -43,6 +46,9 @@ func (e *ev) header(f clo, as []Val) []Val {
 		// A SPEC IS OF A TABLE, and what staging knows as a literal or a rule is one once it is made: the definition's claims then read the one
 		// the program does (ADR 0230)
 		for i, a := range out {
+			if _, lent := a.(place); lent && !PlantLentTableRead { // a `var` that is lent is the caller's still, whatever is known of what it holds
+				continue
+			}
 			switch e.read(a).(type) {
 			case rule, graph, seg:
 				out[i] = e.table(e.read(a))
@@ -109,11 +115,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 				c.cod, c.domOf, c.domParam = ty, f.def, p.Name
 				out[i] = c
 			}
-			if at, sets, says := core.AppliedTo(sig.Written, p.Name); len(at) > 0 && e.logic == nil {
-				var all []saidOf
-				for j, t := range says {
-					all = append(all, saidOf{at[j], sets[j], e.apply(e.over(fmt.Sprintf("%s#applied%d.%d", f.def, i, j), t, names(sig)), out)})
-				}
+			if all := e.saidApplied(f.def, sig, i, out); len(all) > 0 && e.logic == nil {
 				c.says, c.domOf, c.domParam = all, f.def, p.Name
 				out[i] = c
 			}
@@ -2120,6 +2122,22 @@ func (e *ev) tableName(t Val) string {
 	}
 	return kind(t)
 }
+
+// saidApplied is what a header says, by a condition, of the arguments of the function at parameter i.
+func (e *ev) saidApplied(def string, sig *core.Sig, i int, as []Val) []saidOf {
+	at, sets, says := core.AppliedTo(sig.Written, sig.Params[i].Name)
+	var all []saidOf
+	for j, t := range says {
+		all = append(all, saidOf{at[j], sets[j], e.apply(e.over(fmt.Sprintf("%s#applied%d.%d", def, i, j), t, names(sig)), as)})
+	}
+	return all
+}
+
+// PlantConditionOfAGivenUnproven leaves a body's proof without what its header says, by a condition, of the arguments of a function it is given (TestAGivenFunctionIsAppliedInItsDomain).
+var PlantConditionOfAGivenUnproven bool
+
+// PlantDomainOwedAgain owes a given function's domain at each copy of a body proven whole, as before (TestASecondDefinitionIsProvenByTheFirst).
+var PlantDomainOwedAgain bool
 
 // owesApplied owes what a header says of the arguments of a function it is given, where the function is applied.
 func (e *ev) owesApplied(f clo, as []Val) {

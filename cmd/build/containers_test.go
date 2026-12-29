@@ -107,7 +107,7 @@ fn next(s) { s * 48271 mod 2147483647 }
 export fn main() () {
     // a heap of numbers below 50 in the order of their last digit and then of themselves, and how often each is there
     var there := array { 0 : _ ∈ 0..49 }
-    q = heap.new(40, 50, fn(x, y) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } })
+    q = heap.new(0..49, 0, 40, fn(x, y) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } })
     a = loop i = 0, s = SEED, bad = 0 invariant 0 <= i && q.ok() && 0 <= s && s < 2147483647 {
         i >= 3000 -> bad
         q.size() < 40 && s % 5 < 3 -> { x = s % 50; q.push(x); if there[x] < 100 { there[x] := there[x] + 1 } else { () }; again(i + 1, next(s), bad) }
@@ -228,7 +228,7 @@ var containerUse = map[string]string{
 	"heap": `use next/heap
 use io
 export fn main() () {
-    q = heap.new(9, 100, fn(x, y) { x - y })
+    q = heap.new(0..99, 0, 9, fn(x, y) { x - y })
     loop i = 0 invariant 0 <= i && q.ok() { i < 200 && q.size() < 9 -> { q.push(i * 7 % 100); again(i + 1) }; i < 200 && q.size() > 0 -> { io.print_int(q.pop()); again(i + 3) }; else -> () }
 }
 `,
@@ -263,7 +263,7 @@ func TestABrokenContainerIsRefused(t *testing.T) {
 	}
 	for _, c := range []struct{ what, module, of, to, why string }{
 		{"the greater child", "heap", "c(h[a + 1], h[a]) < 0 { a + 1 } else { a }", "c(h[a + 1], h[a]) < 0 { a } else { a + 1 }", "child"},
-		{"the last lost at a pop", "heap", "    swap(q.items, 0, q.size - 1, q.size)\n", "", "pop"},
+		{"the last lost at a pop", "heap", "    swap(S, q.items, 0, q.size - 1, q.size)\n", "", "pop"},
 		{"the ring's end not gone round", "ring", "if head + k < cap {", "if head + k <= cap {", "next/ring"},
 		{"the node after, one too few", "fenwick", "again(j + (j - (j & (j - 1))))", "again(j + 1)", "invariant"},
 		{"what is put, put after", "fenwick", "        j > 0 -> {\n", "        j > 1 -> {\n", "walked"},
@@ -297,7 +297,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 		{"a put into a queue that may be full", "ring", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "put(Int) requires q < len(q.items), which does not follow"}, // (q.size, which the refusal should say)
 		{"a take from a queue that may be empty", "ring", "i < 200 && q.size() > 0 ->", "i < 200 ->", ""},
 		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "push requires q < len(q.items), which does not follow"},
-		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "x < 100, which does not follow"},
+		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "push requires x ∈ S, which does not follow"},
 		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "next/heap"},
 		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "`.commuting(0..1048576 - 1, m.op), which does not hold"},
 		{"an op grouping matters to", "fenwick", "(x + y) mod 2^20", "(x * y + 1) mod 2^20", "m.op"},
@@ -321,19 +321,19 @@ func TestWhatComesOutOfAHeapIsInOrder(t *testing.T) {
 	t.Parallel()
 	const src = `use next/heap
 use io
-fn sorted(t ∈ Array(Nat), m ∈ Nat) (r ∈ Array(Nat)) where len(t) <= 1000 && (∀ k ∈ 0..len(t) - 1 : t[k] < m)
+fn sorted(t ∈ Array(Nat)) (r ∈ Array(Nat)) where len(t) <= 1000
     ensure len(r) == len(t) && (∀ k ∈ 1..len(r) - 1 : r[k - 1] <= r[k])
 {
     var h := array { 0 : _ ∈ 0..len(t) - 1 }
     var q := record { items : h, size : 0 }
-    loop i = 0 invariant 0 <= i && i <= len(t) && q.size == i && len(q.items) == len(t) && heap.ok(q, m, fn(x, y) { x - y }) { i < len(t) -> { heap.push(q, t[i], m, fn(x, y) { x - y }); again(i + 1) }; else -> () }
+    loop i = 0 invariant 0 <= i && i <= len(t) && q.size == i && len(q.items) == len(t) && heap.ok(q, fn(x, y) { x - y }) { i < len(t) -> { heap.push(Nat, q, t[i], fn(x, y) { x - y }); again(i + 1) }; else -> () }
     var r := array { 0 : _ ∈ 0..len(t) - 1 }
     loop i = 0
-        invariant 0 <= i && i <= len(t) && q.size == len(t) - i && heap.ok(q, m, fn(x, y) { x - y }) && (∀ k ∈ 1..i - 1 : r[k - 1] <= r[k]) &&
+        invariant 0 <= i && i <= len(t) && q.size == len(t) - i && heap.ok(q, fn(x, y) { x - y }) && (∀ k ∈ 1..i - 1 : r[k - 1] <= r[k]) &&
             (∀ k ∈ 0..q.size - 1 : i > 0 ⇒ r[i - 1] <= q.items[k])
-    { i < len(t) -> { r[i] := heap.pop(q, m, fn(x, y) { x - y }); again(i + 1) }; else -> r }
+    { i < len(t) -> { r[i] := heap.pop(Nat, q, fn(x, y) { x - y }); again(i + 1) }; else -> r }
 }
-export fn main() () { r = sorted(array { 9, 2, 7, 2 }, 10); io.print_line(decimal(r[0]) ++ decimal(r[1]) ++ decimal(r[2]) ++ decimal(r[3])) }
+export fn main() () { r = sorted(array { 9, 2, 7, 2 }); io.print_line(decimal(r[0]) ++ decimal(r[1]) ++ decimal(r[2]) ++ decimal(r[3])) }
 `
 	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "2279" {
 		t.Errorf("%v, %q", err, got)

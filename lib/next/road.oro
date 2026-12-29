@@ -65,7 +65,8 @@ fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s
     worth[s] := w.start
     t = loop t = 1, e = first[s]
         invariant 1 <= t && t <= n && e <= m && len(got) == n && len(worth) == n && len(come) == n &&
-            open.size < k && k <= m + 1 && len(open.items) == m + 1 && len(by) == m + 1 && len(brings) == m + 1 && len(key) == m + 1 && heap.ok(open, k, better(key))
+            open.size < k && k <= m + 1 && len(open.items) == m + 1 && len(by) == m + 1 && len(brings) == m + 1 && len(key) == m + 1 &&
+            (∀ i ∈ 0..len(open.items) - 1 : open.items[i] < k) && heap.ok(open, better(key))
     {
         // the roads from the place come to last
         e < m -> {
@@ -80,7 +81,7 @@ fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s
         open.size == 0 || t >= n -> t
         // and the best of all that was found
         else -> {
-            x = heap.pop(open, k, better(key))
+            x = heap.pop(0..k - 1, open, better(key))
             e = by[x]
             if e >= m { again(t, m) } else {
                 v = head[e]
@@ -101,12 +102,13 @@ fn better(key) { fn(x, y) { if key[x] != key[y] { key[x] - key[y] } else { x - y
 
 // one more found, of rank r, and in the heap
 fn put(key ∈ Array(Weight) inout, open ∈ record { items ∈ Array(Nat), size ∈ Nat } inout, k ∈ Nat inout, r ∈ Weight) ()
-    where k < len(key) && open.size < len(open.items) && heap.ok(open, k, better(key))
-    ensure k' == k + 1 && open'.size == open.size + 1 && len(open'.items) == len(open.items) && len(key') == len(key) && heap.ok(open', k', better(key'))
+    where k < len(key) && open.size < len(open.items) && (∀ i ∈ 0..len(open.items) - 1 : open.items[i] < k) && heap.ok(open, better(key))
+    ensure k' == k + 1 && open'.size == open.size + 1 && len(open'.items) == len(open.items) && len(key') == len(key) &&
+        (∀ i ∈ 0..len(open.items) - 1 : open'.items[i] < k') && heap.ok(open', better(key'))
 {
     key[k] := r
-    assert heap.ok(open, k + 1, better(key))
-    heap.push(open, k, k + 1, better(key))
+    assert heap.ok(open, better(key))
+    heap.push(0..k, open, k, better(key))
     k := k + 1
 }
 

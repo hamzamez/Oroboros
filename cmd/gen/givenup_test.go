@@ -16,7 +16,7 @@ func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	planted.Beside(t)
 	const with = "use next/heap\nuse io\n" +
 		"fn last_digit(x ∈ Nat, y ∈ Nat) (Int) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } }\n" +
-		"fn lent(use_it) { use_it(heap.new(9, 100, last_digit)) }\n" // the part that is staged is a function that is given
+		"fn lent(use_it) { use_it(heap.new(0..99, 0, 9, last_digit)) }\n" // the part that is staged is a function that is given
 	const loop = "        q.push(34)\n        q.push(7)\n        loop i = 0 invariant 0 <= i && q.ok() { q.size() > 0 -> { io.print_int(q.pop()); again(i + 1) }; else -> () }\n"
 	program := func(at string) string {
 		return with + "export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {\n    var r := 0\n" +

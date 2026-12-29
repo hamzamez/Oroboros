@@ -4812,8 +4812,17 @@ func (x *prover) assumes(c *cand) {
 
 var dbg int
 
+// PlantProofOfAnyKind proves a definition whose operations take values of no kind of theirs, as before: a text plus 1 (TestABodyThatMakesAnElementIsProvenAtItsSet).
+var PlantProofOfAnyKind bool
+
 // ProveDefinition decides a definition's claim, f its body at unknowns.
 func ProveDefinition(tg *emit.Target, f *Func) error {
+	// A PROOF AT TEXTS IS OF EVERY SET because a body that is of texts only hands them on (ADR 0313): `x + 1`, x read out of a table of texts, was refused of a program and never of a proof, which then stood for 0..5
+	if !PlantProofOfAnyKind {
+		if err := checkKinds(tg, f); err != nil {
+			return err
+		}
+	}
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return err
 	}

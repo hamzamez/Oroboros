@@ -28,7 +28,7 @@ export fn main() {
 `
 	}
 	heap := func(at string) string {
-		return "use next/heap\nuse io\nexport fn main() { q = heap.new(4, 50, fn(x, y) { x - y }); q.push(7); " + at + "io.print_line(decimal(q.least())) }\n"
+		return "use next/heap\nuse io\nexport fn main() { q = heap.new(0, 4, fn(x, y) { x - y }); q.push(7); " + at + "io.print_line(decimal(q.least())) }\n"
 	}
 	ring := func(k string) string {
 		return "use next/ring\nuse io\nexport fn main() { q = ring.new(0, 4); q.put(5); q.put(6); io.print_line(decimal(q.at(" + k + "))) }\n"

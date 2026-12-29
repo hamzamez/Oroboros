@@ -1183,9 +1183,8 @@ func (v *verifier) stmt(s *Stmt) {
 	}
 	// A CONSTANT IS OF ITS LITERAL'S KIND: `(val (%9 int) (const "x"))` was typed by unification with a loop's integer variable
 	// and printed `v3 = "x"` into a Go int (emitstaged-2026-12-06). PlantConstKindUnchecked.
-	if s.Op == OConst && s.Lit != nil && len(s.Res) == 1 && !PlantConstKindUnchecked {
-		lk := map[core.Kind]string{core.KStr: "string", core.KBool: "bool", core.KInt: "integer"}[s.Lit.Kind]
-		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && (tk == "bool" || tk == core.F64Name || numeralIn(v.tg, v.ty(s.Res[0]), s.Lit))) { // an integer held as a numeral is its digits (ADR 0157), a small one too
+	if !PlantConstKindUnchecked {
+		if lk := v.litKind(s); lk != "" {
 			v.add("W5: %%%d is %s and holds the %s literal %s", s.Res[0], v.ty(s.Res[0]), lk, s.Lit)
 		}
 	}
@@ -1671,3 +1670,16 @@ func sameTable(x, y string) bool {
 
 // PlantLentMarkCompared compares the mark too (TestAnInoutParameterWrittenByAHostsFunction).
 var PlantLentMarkCompared bool
+
+// litKind is the kind of a constant's literal where its value is of another, and "" where the two agree or are not known.
+func (v *verifier) litKind(s *Stmt) string {
+	if s.Op != OConst || s.Lit == nil || len(s.Res) != 1 {
+		return ""
+	}
+	ty := v.ty(s.Res[0])
+	lk, tk := map[core.Kind]string{core.KStr: "string", core.KBool: "bool", core.KInt: "integer"}[s.Lit.Kind], valueKind(ty)
+	if lk == "" || tk == "" || lk == tk || lk == "integer" && (tk == "bool" || tk == core.F64Name || numeralIn(v.tg, ty, s.Lit)) { // an integer held as a numeral is its digits (ADR 0157), a small one too
+		return ""
+	}
+	return lk
+}

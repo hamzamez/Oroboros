@@ -1209,6 +1209,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		q := strings.TrimPrefix(name, "#arrow:")
 		e.owesElements(q, q, ts, as)
 	}
+	if c, is := e.arrowSaid[name]; is {
+		e.owesApplied(c, as)
+	}
 	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims.Get(name)
 	if known && len(e.tg.Products) > 0 {

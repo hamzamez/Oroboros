@@ -118,6 +118,39 @@ func TestATreeOfSumsIsOneThing(t *testing.T) {
 	})
 }
 
+// keyedLent gives a queue whose keys change to a function of its own, which proves by what `set_key` and `pop` promise that what it takes is no farther than what it put.
+const keyedLent = `use io
+use time
+use next/keyed
+fn nearest(q ∈ keyed.Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ keyed.Tree) (y ∈ Nat) where x < len(q.key)
+    ensure y < len(q.key) && q'.key[y] <= k && !keyed.holds(q', y) { keyed.set_key(q, x, k, up); keyed.pop(q, up) }
+export fn main() () {
+    k = if time.unix() < 0 { 9 } else { 7 }
+    var a := array { 100 : _ ∈ 0..4 }
+    var h := array { v : v ∈ 0..4 }
+    var p := array { v : v ∈ 0..4 }
+    var key := array { 100 : _ ∈ 0..4 }
+    assert keyed.closed(a, h, p, key, 0, 5, keyed.parent)
+    var q := record { items : h, ranks : a, place : p, key : key, size : 0 }
+    keyed.set_key(q, 3, k, keyed.parent)
+    io.print_int(nearest(q, 1, 8, keyed.parent))
+    io.print_int(if keyed.offer(q, 1, 6, keyed.parent) { keyed.pop(q, keyed.parent) } else { 9 })
+}
+`
+
+func TestAKeyedHeapIsOneThing(t *testing.T) {
+	planted.Beside(t)
+	answersOn(t, keyedLent, "3 1", "go", "windows", "browser")
+	if !planted.Due(t) {
+		return
+	}
+	const mine = "the body does not establish its `ensure`"
+	oneBroken(t, "keyed", keyedLent, [][3]string{
+		{"{ if k < q.key[x] {", "{ if k <= q.key[x] {", mine}, // the same key taken for a less
+		{"{ set_in(q.ranks, q.items, q.place, q.key, q.size, x, k, up) }", "{ set_in(q.ranks, q.items, q.place, q.key, q.size, x, k + 1, up) }", mine}, // another key
+	})
+}
+
 func TestAHeapIsOneThing(t *testing.T) {
 	planted.Beside(t)
 	answersOn(t, heapLent, "98", "go", "windows", "browser") // of 1 8 5 2 9 and 6

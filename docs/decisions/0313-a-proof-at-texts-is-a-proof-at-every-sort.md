@@ -17,6 +17,8 @@ But the sort does nothing with a row. It moves it, compares it with another by `
 3. **Its body is staged at its own sort all the same.** One that adds two elements is refused at records, whatever is proven at texts.
 4. **Functions of the logic and theorems are families too**, `count(S, t, n, x)` and `alike(S, a, b, n)`: one is made where it is used, and calls itself at the set it is of. One nothing uses is asked of nobody, as ADR 0311 has it.
 
+5. **A function of the logic is asked the sorts of what it is given**, as a theorem and a call that runs are.
+
 ## Why not
 
 - **A sort of its own for an unknown S**, with a predicate for "is in S", under which a family would be proven once and no member again. It is the better end: a family would be proven where it is written, whether called or not. It needs invariants sought of the predicate, where ranges have intervals to give them, and is put in [not-built](not-built.md).

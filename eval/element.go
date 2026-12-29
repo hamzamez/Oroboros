@@ -325,6 +325,9 @@ func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
 		}
 		u := e.b.Fresh()
 		e.b.Declare(u, "int")
+		if n := l.Params[0]; e.names[u] == nil && !strings.HasPrefix(n, "#") {
+			e.names[u] = core.Name(n) // an index of it that may pass its table is said by it
+		}
 		if s, ok := t.Args[0].(App); ok && len(s.Args) == 1 {
 			if f, ok := s.F.(Glob); ok && (f.Name == core.ElemsName || f.Name == "elems" && e.p.Defs["elems"] == nil) { // of a table's elements, at an index of it
 				e.inProof([]ir.V{u}, func() {
@@ -379,6 +382,42 @@ func ofOne(t App) (Lam, bool) {
 	return l, ok && len(l.Params) == 1
 }
 
+// AN ENTRY A CLAIM READS IS THE PROGRAM'S, at an index that is: `∀ i ∈ 0..len(t) - 1 : compare_strings(t[i], t[i]) <= 0` gave the call a term and not a value, so the call was a symbol and its promise unread, where the same
+// of `a = t[i]` followed (sortany-2026-12-29). entryRun reads it, its index owed as any read's; a term of another form is none.
+func (e *ev) entryRun(t term) (Val, bool) {
+	if t.x.K != ir.EAt || t.x.L.K != ir.EArg || PlantEntryInClaimUnrun || PlantOperandByPlace {
+		return nil, false
+	}
+	var at func(x *ir.Expr) *ir.Expr // the index with each operand a name for its value: nil where it is computed otherwise
+	named := map[string]Val{}
+	at = func(x *ir.Expr) *ir.Expr {
+		switch x.K {
+		case ir.EConst:
+			return x
+		case ir.EArg:
+			n := fmt.Sprint(x.I)
+			named[n] = dyn{ir.V(x.I)}
+			return &ir.Expr{K: ir.EVar, X: n}
+		case ir.EAdd, ir.ESub:
+			if l, r := at(x.L), at(x.R); l != nil && r != nil {
+				return &ir.Expr{K: x.K, L: l, R: r}
+			}
+		}
+		return nil
+	}
+	k := at(t.x.R)
+	if k == nil {
+		return nil, false
+	}
+	logic := e.logic
+	e.logic, e.byCode.asked = nil, false
+	defer func() { e.logic, e.byCode.asked = logic, true }()
+	return e.apply(tab{shape: dyn{-1}, cols: []Val{dyn{ir.V(t.x.L.I)}}}, []Val{e.termHere(k, nil, named)}), true
+}
+
+// PlantEntryInClaimUnrun leaves such a call a symbol, as before (TestAnEntryInAClaimIsRead).
+var PlantEntryInClaimUnrun bool
+
 // ran is a call in a claim, run: its value, where every argument is one of the program's.
 func (e *ev) ran(f Val, as []Val) (Val, bool) {
 	_, ok := f.(clo)
@@ -392,8 +431,14 @@ func (e *ev) ran(f Val, as []Val) (Val, bool) {
 	vs := make([]Val, len(as))
 	for i, a := range as {
 		switch a := a.(type) {
-		case term, prop:
+		case prop:
 			return nil, false
+		case term:
+			v, ok := e.entryRun(a)
+			if !ok {
+				return nil, false
+			}
+			vs[i] = v
 		case place:
 			if !PlantClaimEffectRun {
 				return nil, false
@@ -425,10 +470,17 @@ func (e *ev) ranHost(name string, as []Val) (Val, bool) {
 	if e.byCode == nil || !e.byCode.asked || e.logic == nil {
 		return nil, false
 	}
-	for _, a := range as {
-		switch a.(type) {
-		case term, prop, place, clo:
+	as = append([]Val(nil), as...)
+	for i, a := range as {
+		switch a := a.(type) {
+		case prop, place, clo:
 			return nil, false
+		case term:
+			v, ok := e.entryRun(a)
+			if !ok {
+				return nil, false
+			}
+			as[i] = v
 		}
 	}
 	logic := e.logic

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 458 planted faults, registered so that a memo can key on the active ones.
+// 459 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -140,6 +140,7 @@ func init() {
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryArrowATable":         &PlantEntryArrowATable,
 		"PlantEntryBackUndeclared":      &PlantEntryBackUndeclared,
+		"PlantEntryInClaimUnrun":        &PlantEntryInClaimUnrun,
 		"PlantEntryIsCode":              &PlantEntryIsCode,
 		"PlantEveryPathOneArm":          &PlantEveryPathOneArm,
 		"PlantExportClaimLost":          &PlantExportClaimLost,

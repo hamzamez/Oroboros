@@ -163,3 +163,22 @@ export fn g(t ∈ Array(Int)) (Int) where len(t) > 1 { assert turns(t, fn(x, y) 
 		t.Error("an order known by its signs alone: its numbers turn round all the same")
 	}
 }
+
+// AN ENTRY A CLAIM READS IS THE PROGRAM'S (eval/element.go, entryRun): a call of it in a claim has the promise of the function, as the same call of `a = t[i]` had. Its index is owed as any read's.
+func TestAnEntryInAClaimIsRead(t *testing.T) {
+	planted.Beside(t)
+	of := func(claim string) string {
+		return "use order\nexport fn f(t ∈ Array(String)) (Int) {\n    assert " + claim + "\n    0\n}"
+	}
+	each := func(end, claim string) string { return of("∀ i ∈ 0..len(t) - " + end + " : " + claim) }
+	const same = "order.compare_strings(t[i], t[i]) <= 0"
+	logicAsk(t, []logicCase{
+		{"an entry beside itself", each("1", same), ""},
+		{"the one after it", each("2", "order.compare_strings(t[i + 1], t[i + 1]) == 0"), ""},
+		{"two, turned round", each("1", "∀ j ∈ 0..len(t) - 1 : order.compare_strings(t[i], t[j]) == 0 - order.compare_strings(t[j], t[i])"), ""},
+		{"what is false", each("1", "order.compare_strings(t[i], t[i]) < 0"), "does not follow"},
+		{"what is not so of any two", each("1", "∀ j ∈ 0..len(t) - 1 : order.compare_strings(t[i], t[j]) <= 0"), "does not follow"},
+		{"past the table", each("0", same), "t[i] is an indexing"},
+	})
+	logicPlanted(t, &eval.PlantEntryInClaimUnrun, "the entry a term", each("1", same), "does not follow")
+}

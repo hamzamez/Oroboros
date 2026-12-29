@@ -1074,7 +1074,8 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 			return dyn{v}
 		})
 		d, ok := in[i].(dyn)
-		if t, is := in[i].(tab); is && len(t.cols) == 1 && !PlantTablesSetUnsaid { // a table of numbers is its one column, and its header's set is said of it as a number's is
+		t, table := in[i].(tab)
+		if table && len(t.cols) == 1 && !PlantTablesSetUnsaid { // a table of numbers is its one column, and its header's set is said of it as a number's is
 			d, ok = t.cols[0].(dyn)
 		}
 		if ok && i < len(f.lam.Params) {
@@ -1083,7 +1084,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 				b.said = append(b.said, make([]string, len(b.params)-len(b.said))...)
 				b.said[len(b.params)-1] = p.denotes(sig.Params[i].Type)
 			}
-		} else if !ok && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid {
+		} else if !ok && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid && !(table && PlantTablesSetUnsaid) {
 			// A RECORD IS ITS PARTS, and each is owed at the call as a parameter by itself is: what a body was told of one was widened to the word while the claims it was proven by were still taken for proven: the
 			// function's text said less than its proof used, and the run of what is proven found them false (partsaid-2026-12-27)
 			said := p.saidOf(in[i], p.denotes(sig.Params[i].Type), false)

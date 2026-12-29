@@ -158,6 +158,14 @@ func (e *ev) partsWritten(body Exp, i int) (parts [][]string) {
 					add(path)
 				}
 			}
+		case Borrow: // what is lent has a name of its own inside; a function that only lends it on has none
+			for j, a := range t.Xs {
+				if path, ok := at(a, d); ok {
+					for _, q := range e.partsWritten(t.Body, j) {
+						add(append(slices.Clone(path), q...))
+					}
+				}
+			}
 		case App:
 			g, ok := t.F.(Glob)
 			if !ok || e.p.Defs[g.Name] == nil {
@@ -191,17 +199,6 @@ func (e *ev) partsLent(name string, f clo, k int) [][]string {
 		e.lentParts = map[string][][]string{}
 	}
 	e.lentParts[key] = nil // a function of the program calls none that calls it (ADR 0014)
-	body, i := f.lam.Body, k
-	b, ok := body.(Borrow)
-	if !ok {
-		return nil
-	}
-	for j, x := range b.Xs {
-		if v, ok := x.(Var); ok && v.D == 0 && v.I == i {
-			ps := e.partsWritten(b.Body, j)
-			e.lentParts[key] = ps
-			return ps
-		}
-	}
-	return nil
+	e.lentParts[key] = e.partsWritten(f.lam.Body, k)
+	return e.lentParts[key]
 }

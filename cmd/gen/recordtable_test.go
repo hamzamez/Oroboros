@@ -16,6 +16,7 @@ fn four(k ∈ Int) (l ∈ List) ensure len(l.t) == 4 { record { t : array { k * 
 fn table(k ∈ Int) (t ∈ Array(Int)) ensure len(t) == 4 { array { k * i : i ∈ 0..3 } }
 fn put(b ∈ Array(Int) inout, i ∈ Nat, x ∈ Int) () where i < len(b) { b[i] := x }
 fn mark(l ∈ List inout, i ∈ Nat, x ∈ Int) () where i < len(l.t) { put(l.t, i, x) }
+fn odd(l ∈ List inout, i ∈ Nat, x ∈ Int) () where i < len(l.t) { if i % 2 == 1 { mark(l, i, x) } else { () } }
 export fn f(k ∈ 0..99, c ∈ 0..9) (Int) {
 `
 	made := func(body string) int {
@@ -37,13 +38,17 @@ export fn f(k ∈ 0..99, c ∈ 0..9) (Int) {
     if c > 3 { put(l, 0, 1) } else { () }
     put(l, 1, 2)
     l[0] + l[1] + l[2]`
+		// lent to a function that only lends it on, which writes on one way of its own
+		onward = `    var l := four(k)
+    loop i = 0 { i >= 4 -> (); else -> { odd(l, i, i); again(i + 1) } }
+    l.t[0] + l.t[3]`
 		given = `    var l := four(k)
     l.t[0] := 1
     l.t := table(l.t[0] + c)
     loop i = 0 { i >= 4 -> (); else -> { l.t[i] := i; again(i + 1) } }
     l.t[0] + l.t[3]`
 	)
-	for body, want := range map[string]int{round: 1, way: 1, called: 1, given: 2} {
+	for body, want := range map[string]int{round: 1, way: 1, called: 1, onward: 1, given: 2} {
 		if n := made(body); n != want {
 			t.Errorf("%d tables made and not %d:\n%s", n, want, body)
 		}
@@ -56,7 +61,7 @@ export fn f(k ∈ 0..99, c ∈ 0..9) (Int) {
 		name  string
 		body  string
 		want  int
-	}{{&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", way, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", called, 1}, {&eval.PlantPartOwnEachRound, "PlantPartOwnEachRound", given, 2}} {
+	}{{&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", way, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", called, 1}, {&eval.PlantWriteUnforeseen, "PlantWriteUnforeseen", onward, 1}, {&eval.PlantPartOwnEachRound, "PlantPartOwnEachRound", given, 2}} {
 		*c.plant = true
 		if n := made(c.body); n <= c.want {
 			t.Errorf("%s: %d tables made, no more than without it:\n%s", c.name, n, c.body)

@@ -17,7 +17,7 @@ No answer was wrong: the program was not built. It is in main.
 
 ## What it is now
 
-- Before the entries are converted, the class is asked: the types the function would end with are worked out on a copy, only where some table needs the unsigned word and another does not (`classes`, `ir/words.go`).
+- Before the entries are converted, the class is asked: the types the function would end with are worked out on a copy, only where some table needs the unsigned word and another does not, and only on a host that tells the two words apart (`classes`, `ir/words.go`). On Windows they are one type, and asking there renumbered the text of 12 programs for conversions that do nothing.
 - **The verifier asks it of each entry**, a store's and a rule's, where the host tells the two words apart (W5, `ir/verify.go`). It had let the text through, as it had the number of any size compared as a word ([wideparam](wideparam-2026-12-29.md)) the same day. Both rules were missing for one reason: W5 asked of a flow whether its two ends are of one kind, and any two integers are.
 
 ## What the book's chapters showed

@@ -862,7 +862,7 @@ func (w *words) holdsU(t V) bool {
 // classes finds the tables that are one with another whose entries are held in the unsigned word, by a choice, a loop or a table that holds them both. The types are given to a class at the end (final.go), and what was put in a table was
 // left an int where that one alone needs no more: `t = if c { array { 7 } } else { array { b + k : … } }` was Go that Go refuses (wordclass-2026-12-29). The types are asked here of a copy, before anything is rewritten.
 func (w *words) classes() {
-	if PlantElemWordOfOneTable {
+	if PlantElemWordOfOneTable || w.tg.HostType("u64") == w.tg.HostType("int") { // where both words are one type of the host, either is right
 		return
 	}
 	tables, us := 0, 0

@@ -1965,7 +1965,50 @@ func (e *ev) adopt(v Val) Val {
 		e.refuse("a map literal into a buffer: write `var m := map(c)` and insert its rows")
 	}
 	n := e.length(v)
-	return e.fill(e.fresh(n, e.element(e.tableLike(v))), n, v)
+	b := e.fresh(n, e.element(e.tableLike(v)))
+	if set, ok := ofOneZero(v); ok && !PlantZeroRuleFilled {
+		return e.ofZeros(b, set)
+	}
+	return e.fill(b, n, v)
+}
+
+// PlantZeroRuleFilled fills a table made of zeros with them wherever it is no `var`'s own first value, a record's part or one assigned (TestARecordsZerosAreTheHosts).
+var PlantZeroRuleFilled bool
+
+// ofOneZero is what a buffer of v's contents is claimed to be (madeOf) where v is a rule whose every element is the zero of one sort: a fresh buffer holds it already, as `var t := array { 0 : … }` does by D (core's localBinder).
+func ofOneZero(v Val) (string, bool) {
+	r, ok := v.(rule)
+	if !ok {
+		return "", false
+	}
+	c, ok := r.f.(lit)
+	if !ok {
+		return "", false
+	}
+	switch t := c.t; {
+	case t.Kind == core.KInt && t.Int == 0:
+		return core.ZerosSet, true
+	case t.Kind == core.KBool && t.Int == 0:
+		return "buffer bool", true
+	case t.Kind == core.KDec && t.Dec.P.Sign() == 0:
+		return "buffer f64", true
+	}
+	return "", false
+}
+
+// ofZeros is a fresh buffer of one column as one made of the zero that set says.
+func (e *ev) ofZeros(w tab, set string) tab {
+	m := madeOf[set]
+	d, ok := w.cols[0].(dyn)
+	if ok {
+		e.b.OwesElement(d.v, m.elem, m.said, e.line)
+	}
+	e.sorts[m.leaf] = m.sort
+	w.shape = dyn{m.leaf}
+	if ok && set == core.ZerosSet && !PlantZerosOfNoSort {
+		e.sortIs(d.v, zerosSort)
+	}
+	return w
 }
 
 func (e *ev) tableLike(v Val) Val {

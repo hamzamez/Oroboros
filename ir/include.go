@@ -46,6 +46,19 @@ func includeIntegers(tg *emit.Target, f *Func, decl map[V]string, declared []str
 			}
 		}
 	})
+	// A TABLE GIVEN WHERE ANYTHING MAY STAND IN IT, what fmt.Println is given, is of no set, and each entry is what it was: beside a double an integer was printed as one, 5.430005e+12 (included-2026-12-29).
+	ofAnything := map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall && !PlantAnythingIsADouble {
+				for j, ty := range tg.Prims.At(s.Name).Args {
+					if j < len(s.Args) && tg.IsEmptyInterface(core.ArrayElem(ty)) {
+						ofAnything[s.Args[j]] = true
+					}
+				}
+			}
+		}
+	})
 	integer := func(v V) bool {
 		s := def[v]
 		ty := f.Types[v]
@@ -100,7 +113,7 @@ func includeIntegers(tg *emit.Target, f *Func, decl map[V]string, declared []str
 				exits(s.Sub[0], TBreak, into(s.Res), s.Line, chosen)
 			case OArray:
 				for j := range s.Args {
-					if dbl[s.Res[0]] {
+					if dbl[s.Res[0]] && !ofAnything[s.Res[0]] {
 						include(s.Args, j, &r.Stmts, s.Line, entry)
 					}
 				}
@@ -131,6 +144,9 @@ func included(of *core.Term) *core.Term {
 
 // PlantIntegerNotIncluded leaves an integer that is answered, chosen or stored as a double to the verifier, as before (TestAnIntegerIsADoubleWhereOneIsAsked).
 var PlantIntegerNotIncluded bool
+
+// PlantAnythingIsADouble includes an integer among anything beside a double (TestAnIntegerAmongAnythingIsOne).
+var PlantAnythingIsADouble bool
 
 // PlantCallsIntegerLeft includes no integer that a host's function is given, as before (TestAChosenIntegerIsOneBesideADouble).
 var PlantCallsIntegerLeft bool

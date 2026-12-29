@@ -35,3 +35,16 @@ func TestAChosenIntegerIsOneBesideADouble(t *testing.T) {
 	withFault(t, &ir.PlantChosenIsItsPlaces, stored, "4 3 1.5", "go")
 	withFault(t, &ir.PlantCallsIntegerLeft, given, "8 5", "go")
 }
+
+// AN INTEGER AMONG ANYTHING IS ONE, whatever stands beside it: what fmt.Println is given is a table of no set, and its integer was printed as the double beside it is, 5.430005e+11 (the acceptance program of `time` told).
+func TestAnIntegerAmongAnythingIsOne(t *testing.T) {
+	planted.Beside(t)
+	const src = "use go/fmt\nuse time\nfn f(n ∈ 0..100) (Int) { n * 5430005000 }\n" +
+		"export fn main() () { n = if time.unix() < 0 { 1 } else { 100 }; x = round(F64, n / 8); fmt.Println(f(n), \"x\", x); fmt.Println(x, f(n)) }\n"
+	const want = "543000500000 x 12 12 543000500000"
+	answersOn(t, src, want, "go")
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &ir.PlantAnythingIsADouble, src, want, "go")
+}

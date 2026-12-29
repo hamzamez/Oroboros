@@ -2,7 +2,7 @@
 
 Date: 2026-12-29
 Status: Accepted (agreed as part of the library's design, [ADR 0297](0297-the-librarys-design.md), "several bodies chosen by proof")
-Follows: [ADR 0088](0088-a-target-states-its-realization-of-each-language-name.md), [0225](0225-a-later-realization-is-chosen-by-its-sets.md), [flexibility-research](../flexibility-research.md) §4
+Follows: [ADR 0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0225](0225-a-realization-holds-where-its-result-is-in-its-codomain.md), [flexibility-research](../flexibility-research.md) §4
 
 ## Context
 

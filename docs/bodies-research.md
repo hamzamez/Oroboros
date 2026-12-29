@@ -26,7 +26,7 @@ It may change an answer in one way, which is the meaning of a parameter: a funct
 
 ## 3. What it asks of the language
 
-One thing: `⊆` between sets, in an `if` or a `case` of a definition that is given a set. Today a set's operator in a computation is refused, saying that a set has no representation ([ADR 0073](decisions/0073-every-name-used-as-a-set-must-denote-one.md)). It would have none here either: the test is gone before anything runs, and `b = S ⊆ T` that leaves a function stays refused.
+One thing: `⊆` between sets, in an `if` or a `case` of a definition that is given a set. Today a set's operator in a computation is refused, saying that a set has no representation ([ADR 0073](decisions/0073-a-sets-name-denotes-a-set.md)). It would have none here either: the test is gone before anything runs, and `b = S ⊆ T` that leaves a function stays refused.
 
 ## 4. The question
 

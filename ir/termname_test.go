@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/planted"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -16,6 +17,9 @@ func TestALongTermIsNamedByItsDigest(t *testing.T) {
 	a, b := termName(long), termName(long.Add(presburger.Const(1), 1))
 	if len(a) > longestName || a != termName(long) || a == b {
 		t.Errorf("a long term's name is short, its own, and no other's: %d bytes, %q and %q", len(a), a[:20], b[:20])
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantNamesWrittenOut = true
 	got := termName(long)

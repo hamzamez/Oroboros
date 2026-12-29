@@ -150,6 +150,7 @@ type haltRec struct{ h, ok bool }
 // body defines, the loops inside it, and its table.
 type bodyInfo struct {
 	parts  []*Region // the body, or a conditional's arms
+	arms   bool      // they are a conditional's
 	cone   []V       // the static cone: B's free values closed upward
 	own    map[V]bool
 	bits   []uint64 // the cone and the defs, a bit each (reading)
@@ -233,7 +234,7 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 // A CONDITIONAL STATEMENT IN A LOOP IS TABULATED AS A BODY IS. It has no exit but its end, so its evaluation is a function of the same argument, the facts of its cone and what is assumed where it stands, and it is asked again in every round of every loop around it: of what the analysis
 // evaluated for a program over files on windows, 73% stood in a conditional whose argument it had met (arms-2026-12-26). A small one is evaluated sooner than its argument is hashed. PlantArmsNotKept evaluates each.
 func (a *intervals) ifInfo(s *Stmt) {
-	info := &bodyInfo{parts: s.Sub, memo: map[bodyKey]*bodyRecord{}}
+	info := &bodyInfo{parts: s.Sub, arms: true, memo: map[bodyKey]*bodyRecord{}}
 	own := map[V]bool{}
 	for _, r := range s.Sub {
 		d, in := defsOf(r)
@@ -715,6 +716,9 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 	}
 	if rec.lentSet {
 		a.lentOut = copyLent(rec.lentOut)
+	}
+	if info.arms && len(rec.said) > 0 { // learned past it (pastarms.go)
+		defer a.pastIt()()
 	}
 	a.sayAgain(rec.said)
 }

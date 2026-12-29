@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1106 planted faults, registered so that a memo can key on the active ones.
+// 1109 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -47,6 +47,7 @@ func init() {
 		"PlantArmLengthUnchecked":           &PlantArmLengthUnchecked,
 		"PlantArmValueBound":                &PlantArmValueBound,
 		"PlantArmsClaimsForgotten":          &PlantArmsClaimsForgotten,
+		"PlantArmsForgotten":                &PlantArmsForgotten,
 		"PlantArmsNotKept":                  &PlantArmsNotKept,
 		"PlantArmsOperandAnywhere":          &PlantArmsOperandAnywhere,
 		"PlantArmsOperandUnranged":          &PlantArmsOperandUnranged,
@@ -638,6 +639,7 @@ func init() {
 		"PlantObjectsTimeless":              &PlantObjectsTimeless,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
+		"PlantOneArmBelieved":               &PlantOneArmBelieved,
 		"PlantOneArmsCone":                  &PlantOneArmsCone,
 		"PlantOneBitAnyRange":               &PlantOneBitAnyRange,
 		"PlantOneBitEndless":                &PlantOneBitEndless,
@@ -694,6 +696,7 @@ func init() {
 		"PlantPartGivenBack":                &PlantPartGivenBack,
 		"PlantPassForgets":                  &PlantPassForgets,
 		"PlantPassUnread":                   &PlantPassUnread,
+		"PlantPastIsBefore":                 &PlantPastIsBefore,
 		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
 		"PlantPastValueAlive":               &PlantPastValueAlive,

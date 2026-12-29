@@ -45,3 +45,68 @@ func TestATableOfFloatsIsFourBytesAnElement(t *testing.T) {
 	}
 	ir.PlantFloatTableUnproven = false
 }
+
+// A SQUARE IS NO LESS THAN 0, and so is what it is rounded to.
+func TestASquareIsNoLessThanZero(t *testing.T) {
+	planted.Beside(t)
+	const near = "set Near = set { x ∈ F64 : -8 <= x && x <= 8 }\nuse io\nuse double\nfn sq(x ∈ Near) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }\n"
+	says := func(e string) string {
+		return ownedRun(t, "go", near+"export fn main() { x ∈ Near = round(F64, -3 ÷ 2); io.print_line(double.decimal("+e+")) }\n", "")
+	}
+	if got := says("sq(x)"); got != "2.25" {
+		t.Errorf("a square is 0 or more: %s", got)
+	}
+	// of two numbers it is not so
+	two := strings.Replace(near, "fn sq(x ∈ Near) (r ∈ F64) ensure 0 <= r { round(F64, x * x) }", "fn sq(x ∈ Near) (r ∈ F64) ensure 0 <= r { y = round(F64, x + 1); round(F64, x * y) }", 1)
+	if got := ownedRun(t, "go", two+"export fn main() { io.print_line(double.decimal(sq(round(F64, 1 ÷ 2)))) }\n", ""); !strings.Contains(got, "ensure") || !strings.HasPrefix(got, "refused") {
+		t.Errorf("x(x + 1) is below 0 at -1/2, and it is accepted: %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantSquareOfTwo = true
+	if got := says("sq(x)"); !strings.HasPrefix(got, "refused") {
+		t.Errorf("PlantSquareOfTwo: a product of two numbers of -8..8 may be below 0, and here %s", got)
+	}
+	ir.PlantSquareOfTwo = false
+	ir.PlantDoubleComparedByTheGrid = true
+	if got := says("sq(x)"); !strings.HasPrefix(got, "refused") {
+		t.Errorf("PlantDoubleComparedByTheGrid: the prover knows no interval of a double, and here %s", got)
+	}
+	ir.PlantDoubleComparedByTheGrid = false
+}
+
+// A DECLARATION MAY SAY THAT ITS ANSWER IS ONE OF TWO: it lies then between the least and the greatest of both, and no nearer.
+func TestADeclarationMaySayOneOfTwo(t *testing.T) {
+	planted.Beside(t)
+	const host = `provides go hx {
+    pub fn max(x ∈ F64, y ∈ F64) (r ∈ F64) ensure r == x || r == y { host expr "max(${x}, ${y})" }
+    pub fn small(x ∈ F64) (r ∈ F64) ensure r == x || 0 <= r && r <= 1 { host expr "min(${x}, 1)" }
+}
+`
+	says := func(e string) string {
+		out, err := runWith(t, host, "use io\nuse double\nuse hx\nset Unit = set { x ∈ F64 : 0 <= x && x <= 1 }\nexport fn main() { a ∈ Unit = round(F64, 1 ÷ 4); b ∈ Unit = round(F64, 1 ÷ 2); io.print_line(double.decimal("+e+")) }\n")
+		if err != nil {
+			return "refused: " + err.Error()
+		}
+		return out
+	}
+	for e, want := range map[string]string{"round(F64, 100 * hx.max(a, b))": "50", "round(F64, 100 * hx.max(a, 7))": "700", "round(F64, 100 * hx.small(b))": "50"} {
+		if got := says(e); got != want {
+			t.Errorf("%s: %s", e, got)
+		}
+	}
+	// the greater of the two may be the one that is large
+	const large = "round(F64, 10 * hx.max(a, round(F64, 10^308)))"
+	if got := says(large); !strings.Contains(got, "may overflow F64") {
+		t.Errorf("one of 1/4 and 10^308, ten times: it is %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantEitherUnread = true
+	if got := says("round(F64, 100 * hx.max(a, b))"); !strings.Contains(got, "may overflow F64") {
+		t.Errorf("PlantEitherUnread: nothing is known of the answer, and here %s", got)
+	}
+	ir.PlantEitherUnread = false
+}

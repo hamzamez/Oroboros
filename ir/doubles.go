@@ -1352,7 +1352,7 @@ func (d *doubles) decide() error {
 	a := d.facts()
 	d.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Claim != nil && asksASet(s.Claim.P) {
+			if s := &r.Stmts[i]; s.Claim != nil && (asksASet(s.Claim.P) || a.asksOfADouble(s.Claim.P, s.Args)) {
 				c := *s.Claim
 				c.P = a.membersOf(c.P, s.Args)
 				s.Claim = &c
@@ -1448,6 +1448,10 @@ func (a *dfacts) term(c *realized) (rv, []string) {
 		case "-":
 			return subRV(x, y)
 		case "*":
+			// A SQUARE IS 0 OR MORE: x·x is of one x, and [lo, hi]·[lo, hi] of any two. Rounding keeps the order and 0 is of every format, so what it is rounded to is 0 or more too.
+			if l, r := t.Kids[1], t.Kids[2]; l.Kind == core.KName && r.Kind == core.KName && c.args[l.Name] == c.args[r.Name] && !PlantSquareOfTwo {
+				return mulRV(x, y).meet(rv{lo: 0, hi: math.Inf(1)})
+			}
 			return mulRV(x, y)
 		case core.QuoName:
 			q, ok := quoRV(x, y)
@@ -1802,6 +1806,27 @@ func (a *dfacts) stated(s *Stmt) {
 			walk(xs[1])
 			return
 		}
+		// φ or ψ: what holds of the answer under one of the two, `r == x || r == y` saying it is one of them, the hull of what each says. PlantEitherUnread.
+		if t.Op().Name == "if" && len(xs) == 3 && xs[1].Kind == core.KBool && xs[1].IsTrue() && !PlantEitherUnread {
+			under := func(t *core.Term) []rv {
+				had := make([]rv, len(s.Res))
+				for j, v := range s.Res {
+					had[j] = a.get(v)
+				}
+				walk(t)
+				for j, v := range s.Res {
+					x := a.get(v)
+					a.set(v, had[j])
+					had[j] = x
+				}
+				return had
+			}
+			l, r := under(xs[0]), under(xs[2])
+			for j, v := range s.Res {
+				a.set(v, l[j].join(r[j]))
+			}
+			return
+		}
 		rels := map[string][2]string{"<": {"lt", "gt"}, "<=": {"le", "ge"}, ">": {"gt", "lt"}, ">=": {"ge", "le"}, "=": {"eq", "eq"}}
 		rel, ok := rels[t.Op().Name]
 		if !ok || len(xs) != 2 {
@@ -1817,6 +1842,12 @@ func (a *dfacts) stated(s *Stmt) {
 	}
 	walk(p.Ensures)
 }
+
+// PlantSquareOfTwo bounds x·x as a product of any two numbers of x's interval, as before (TestASquareIsNoLessThanZero).
+var PlantSquareOfTwo bool
+
+// PlantEitherUnread reads nothing of a declaration's `φ || ψ` of a double, as before (TestADeclarationMaySayOneOfTwo).
+var PlantEitherUnread bool
 
 // PlantHostDoubleUnbounded takes a double a host answers for any, whatever is declared of it, as before (TestWhatAHostSaysOfADoubleIsKnown).
 var PlantHostDoubleUnbounded bool

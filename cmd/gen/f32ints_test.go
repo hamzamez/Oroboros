@@ -241,3 +241,30 @@ func TestATableOfFloatsIsHeldInFloats(t *testing.T) {
 	}
 	emit.PlantFloatTableWide = false
 }
+
+// WHAT A SET SAYS OF ITS DOUBLE IS KNOWN TO A CLAIM, at an entry point, where it is of any double of the set, and no more than it says.
+func TestAClaimKnowsADoublesSet(t *testing.T) {
+	planted.Beside(t)
+	of := func(e string) error {
+		_, err := onGo(t, "export fn g(x ∈ set { x ∈ F64 : -8 <= x && x <= 8 }) (F64) { assert "+e+"; x }\n")
+		return err
+	}
+	for _, e := range []string{"x <= 9", "x <= 8", "!(x > 8)", "-8 <= x && x < 8.5", "x < 9 || x > 10"} {
+		if err := of(e); err != nil {
+			t.Errorf("assert %s of any x in -8..8: %v", e, err)
+		}
+	}
+	for _, e := range []string{"x <= 7", "x < 8", "!(x <= 9)", "x < 7.5 && x < 9", "x > 9 || x < 0"} {
+		if err := of(e); err == nil || !strings.Contains(err.Error(), "`assert`") {
+			t.Errorf("assert %s is false of some x in -8..8, and here %v", e, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantDoubleComparedByTheGrid = true
+	if err := of("x <= 9"); err == nil {
+		t.Error("PlantDoubleComparedByTheGrid: the prover knows no interval of a double, and it is proven")
+	}
+	ir.PlantDoubleComparedByTheGrid = false
+}

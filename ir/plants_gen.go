@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1132 planted faults, registered so that a memo can key on the active ones.
+// 1135 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -240,6 +240,7 @@ func init() {
 		"PlantDivisorPastTheWord":           &PlantDivisorPastTheWord,
 		"PlantDivisorUnproven":              &PlantDivisorUnproven,
 		"PlantDoorOpen":                     &PlantDoorOpen,
+		"PlantDoubleComparedByTheGrid":      &PlantDoubleComparedByTheGrid,
 		"PlantDoubleDigitsSwapped":          &PlantDoubleDigitsSwapped,
 		"PlantDoubleEscape":                 &PlantDoubleEscape,
 		"PlantDoubleJoinsWords":             &PlantDoubleJoinsWords,
@@ -260,6 +261,7 @@ func init() {
 		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEachReadItsOwn":               &PlantEachReadItsOwn,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
+		"PlantEitherUnread":                 &PlantEitherUnread,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
 		"PlantElemWordOfOneTable":           &PlantElemWordOfOneTable,
@@ -932,6 +934,7 @@ func init() {
 		"PlantSplitLengthAsked":             &PlantSplitLengthAsked,
 		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
 		"PlantSquareBox":                    &PlantSquareBox,
+		"PlantSquareOfTwo":                  &PlantSquareOfTwo,
 		"PlantSquareUncut":                  &PlantSquareUncut,
 		"PlantSrcNotInherited":              &PlantSrcNotInherited,
 		"PlantSrcUnguarded":                 &PlantSrcUnguarded,

@@ -277,9 +277,11 @@ F64 ∩ [lo, hi] at its definition, and a parameter F64 ∩ [lo, hi] at every ca
 F64 is assumed of its arguments.
 
 **A format within F64** (ADR 0291), `set F32 = float(2, 24, -126, 127)`, C's `float`, which `lib/num` names `num.F32`: a set of numbers and no sort, its elements held as doubles and narrowed where C has a `float`, at a call, in a struct
-and in a cell. x ∈ F is an obligation beside x's interval, decided by the format of what x is made from (`ir/format.go`): what a rounding onto F gives, a constant of it, an integer n with |n| ≤ 2ᵖ, a negation, a join, an element of a table of these.
+and in a cell, and in a table on windows, four bytes an element (llvm.md §4). x ∈ F is an obligation beside x's interval, decided by the format of what x is made from (`ir/format.go`): what a rounding onto F gives, a constant of it, an integer n with |n| ≤ 2ᵖ, a negation, a join, an element of a table of these.
 - **round(F, a ∘ b) for a, b ∈ F and ∘ one of + − × ÷ is the double's operation, rounded onto F**, which is the one rounding where 53 ≥ 2p + 2 (Figueroa 1995), with the exponents' own condition for what is subnormal in F. Of two doubles that are not in F it is two roundings and not always the one, so it is
   refused: `round(F32, a * b)` of doubles says to round each onto F32 first, or to write `round(F32, round(F64, a * b))`.
+- **An integer where a double is asked is the number it is**, by the inclusion of ℤ ∩ F in F: beside a number of F in a rounding or a comparison, chosen by an `if`, carried by a loop, put in a table, given to a function or answered by one. It is owed to be proven within ±2ᵖ, 2²⁴ for `float` where
+  that is the target's own conversion and 2⁵³ where F64's is, the largest interval of integers that lie in the format. Past it the conversion would round, which a program writes: `round(F32, n)`.
 - A `float` past F64, `fp128`'s or a decimal one, is refused saying so.
 
 **In a claim** a double is an integer of the grid it lies in: φ(x) = x·u, with u a multiple of 2¹⁰⁷⁴, embeds (F64, +, ≤) in (ℤ, +, ≤), an integer n beside it is n·u, and Presburger's procedures decide a

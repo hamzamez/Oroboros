@@ -1,4 +1,4 @@
-// list by Go's append, which grows by its own rule (oro/list.oro).
+// a sequence by Go's append, which grows by its own rule (oro/sequence.oro).
 package main
 
 import "library/hand/bench"

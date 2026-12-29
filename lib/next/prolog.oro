@@ -52,7 +52,7 @@
 // unknowns moved. It is made only where the question has an unknown in that place, and compared where it stands otherwise (as Warren's machine does, 1983).
 // What was given to an older unknown is written down, and taken back when another rule is tried.
 use grammar
-use next/list as lists
+use next/sequence
 use result
 
 ARGS = 15           // how many parts a thing has at most
@@ -319,7 +319,7 @@ fn spelled(o ∈ Int, letters ∈ Array(0..127), from ∈ Array(Int), long ∈ A
 fn written(h ∈ Array(Int), w ∈ Int, letters ∈ Array(0..127), from ∈ Array(Int), long ∈ Array(Int)) (String) {
     seen = fn(w) { loop w = w { w < 0 || w % 2 == 1 -> w; else -> { x = get(h, w / 2); if x == w { w } else { again(x) } } } }
     // what is still to be written: 0 a word, 1 the rest of a list, 2 its end, 3 + i the parts of a thing from the i-th on
-    todo = lists.new(record { w : 0, kind : 0 })
+    todo = sequence.new(record { w : 0, kind : 0 })
     todo.push(record { w : w, kind : 0 })
     loop s = "", k = 0 invariant todo.ok() && 0 <= k {
         todo.size() == 0 -> s
@@ -354,8 +354,8 @@ fn written(h ∈ Array(Int), w ∈ Int, letters ∈ Array(0..127), from ∈ Arra
 // What stands at w of the cells h, copied: each thing before its parts, an unknown as the number of its cell and everything else as its word; nothing where it is of more than LONG.
 fn copied(h ∈ Array(Int), w ∈ Int) (Array(Int)) {
     seen = fn(w) { loop w = w { w < 0 || w % 2 == 1 -> w; else -> { x = get(h, w / 2); if x == w { w } else { again(x) } } } }
-    out = lists.new(0)
-    todo = lists.new(0)
+    out = sequence.new(0)
+    todo = sequence.new(0)
     todo.push(w)
     loop k = 0 invariant out.ok() && todo.ok() && 0 <= k {
         todo.size() == 0 -> out.table()

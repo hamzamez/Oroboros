@@ -39,7 +39,7 @@ var benches = []bench{
 	{"relation", "next/relation", 10000, 50, "slices.Sort, another algorithm"},
 	{"reach", "next/reach", 100000, 50, ""},
 	{"fold", "next/fold", 100000, 50, ""},
-	{"list", "next/list", 10000, 50, "append"},
+	{"sequence", "next/sequence", 10000, 50, "append"},
 	{"matrix", "next/matrix", 64, 7, ""},
 	{"hex", "next/hex", 100000, 51, "encoding/hex"},
 	{"csv", "next/csv", 2000, 5, "encoding/csv, a text a field"},

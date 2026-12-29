@@ -1,4 +1,4 @@
-// list by hand: a table exchanged for one of twice the length and sixteen more when it is full (oro/list.oro).
+// a sequence by hand: a table exchanged for one of twice the length and sixteen more when it is full (oro/sequence.oro).
 package main
 
 import "library/hand/bench"

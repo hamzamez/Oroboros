@@ -1,4 +1,4 @@
-// list by hand: a table exchanged for one of twice the length and sixteen more when it is full (oro/list.oro).
+// a sequence by hand: a table exchanged for one of twice the length and sixteen more when it is full (oro/sequence.oro).
 #include "bench.h"
 
 typedef struct { uint32_t *t; int64_t n, cap; } list;

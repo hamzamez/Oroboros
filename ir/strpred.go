@@ -92,9 +92,17 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 				for _, a := range t.Args {
 					all = append(all, x.strPred(name, a, depth+1))
 				}
-				return presburger.Or(presburger.And(all...), presburger.Prop("s"+name+"("+x.valueName(v)+")"))
+				return presburger.Or(presburger.And(all...), x.strLeaf(name, v))
 			}
 		}
+	}
+	return x.strLeaf(name, v)
+}
+
+// strLeaf is a predicate of a text nothing says how it was made: to be nonempty is to be another than "", and the rest are propositions of it.
+func (x *prover) strLeaf(name string, v V) *presburger.Formula {
+	if name == "nonempty" && isText(x.f.Types[v]) {
+		return compare("ne", x.lin(v), x.textNumber(""))
 	}
 	return presburger.Prop("s" + name + "(" + x.valueName(v) + ")")
 }

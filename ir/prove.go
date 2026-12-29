@@ -47,6 +47,8 @@ type prover struct {
 	facts     map[*Region][]fct
 	vars      map[string]*pvar
 	fresh     int
+	textNos   map[string]int64  // the number of each text the program writes out, and
+	madeUp    map[string]string // a text for a number that is none of theirs, where a refusal says one (textno.go)
 	// what one decision collects
 	sch   []*schema
 	boxed map[string]*schema // by its proxy
@@ -696,6 +698,8 @@ func (x *prover) lin(v V) presburger.Lin {
 				}
 			} else if n := constOf(s.Lit); n != nil {
 				return presburger.ConstBig(n)
+			} else if l, ok := x.textConst(s); ok {
+				return l
 			}
 		case OAdd, OSub, ONeg, OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
 			// A TERM WHOSE COEFFICIENTS LEAVE THE PROVER'S WORDS IS NO LINEAR TERM, and its value one it knows by its range: taken for the proof's failure, it left every claim of the
@@ -1676,6 +1680,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 					return f
 				}
 				p := presburger.Prop("eq(" + x.names(s.Args) + ")")
+				if isText(x.f.Types[s.Args[0]]) && isText(x.f.Types[s.Args[1]]) {
+					p = compare("eq", x.lin(s.Args[0]), x.lin(s.Args[1]))
+				}
 				if s.Op == ONe {
 					return presburger.Not(p)
 				}
@@ -1717,6 +1724,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 			if n, _ := x.tg.Diagonal("string"); s.Name == n && len(s.Args) == 2 && len(s.Res) == 1 && !PlantDiagonalCallOpaque {
 				if f, ok := x.emptyEq(s.Args[0], s.Args[1]); ok {
 					return f
+				}
+				if isText(x.f.Types[s.Args[0]]) && isText(x.f.Types[s.Args[1]]) {
+					return compare("eq", x.lin(s.Args[0]), x.lin(s.Args[1]))
 				}
 				return presburger.Prop("eq(" + x.names(s.Args) + ")")
 			}
@@ -2423,7 +2433,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 					continue
 				}
 				switch {
-				case isZ(x.f.Types[v]):
+				case asNumber(x.f.Types[v]):
 					q.add(known.Said(end, presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1))))
 				case isSized(x.f.Types[v]) && x.lroot(v) == v:
 					q.add(known.Said(end, presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1))))
@@ -3052,6 +3062,9 @@ func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburge
 				f = presburger.Not(g)
 			}
 		}
+		if f == nil && (isText(a) || isText(b)) {
+			f = x.linear("eq", l, r, args, env)
+		}
 		ns := []string{x.exprName(l, args, env), x.exprName(r, args, env)}
 		if f == nil {
 			f = presburger.Prop("eq(" + strings.Join(ns, ",") + ")")
@@ -3216,6 +3229,9 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 				}
 			}
 			return out
+		}
+		if l, ok := x.writtenText(e); ok {
+			return one(l)
 		}
 		n := "s" + x.exprName(e, args, env)
 		x.symbolOf(n, e, args, env)

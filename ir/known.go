@@ -152,6 +152,7 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 		name string
 		v    *big.Int
 		goal bool
+		text bool
 	}
 	goal := map[string]bool{}
 	for _, v := range x.symbols(hs[0]) {
@@ -185,7 +186,7 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 			continue
 		}
 		seen[n] = true
-		vs = append(vs, value{n, ints[v], goal[v]})
+		vs = append(vs, value{n, ints[v], goal[v], x.textVar(v)})
 	}
 	sort.Slice(vs, func(a, b int) bool {
 		if vs[a].goal != vs[b].goal {
@@ -198,7 +199,11 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 		if i == knownMax {
 			break
 		}
-		out = append(out, fmt.Sprintf("%s = %s", v.name, v.v))
+		say := v.v.String()
+		if v.text {
+			say = x.writtenAs(v.v)
+		}
+		out = append(out, fmt.Sprintf("%s = %s", v.name, say))
 	}
 	return strings.Join(out, ", ")
 }
@@ -313,6 +318,13 @@ func (x *prover) sayFact(f *presburger.Formula) (said string) {
 			len(neg) == 1 && neg[0].c.Is1() && (k.Cmp(big.NewInt(x.tg.Word.Hi)) == 0 || k.Cmp(u) == 0) {
 			return ""
 		}
+	}
+	if len(pos)+len(neg) == 1 && f.Kind == presburger.FEq && x.textVar(f.T.Terms()[0].X) { // a text and one written out
+		n := new(big.Int).Set(presburger.KOf(f.T))
+		if len(pos) == 1 {
+			n.Neg(n)
+		}
+		return append(pos, neg...)[0].name + " == " + x.writtenAs(n)
 	}
 	byName := func(ts []term) { sort.Slice(ts, func(a, b int) bool { return ts[a].name < ts[b].name }) }
 	byName(pos)

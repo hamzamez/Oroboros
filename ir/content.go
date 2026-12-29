@@ -220,7 +220,7 @@ func (q *query) members() {
 				}
 			}
 			eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
-			if d.Op == OSet && len(d.Args) == 3 && isZ(x.f.Types[d.Args[2]]) {
+			if d.Op == OSet && len(d.Args) == 3 && asNumber(x.f.Types[d.Args[2]]) {
 				if !x.f.spared[d] {
 					here := presburger.EqF(k.Add(x.lin(d.Args[1]), -1))
 					say(presburger.Implies(here, eq(x.lin(d.Args[2]))))
@@ -232,7 +232,7 @@ func (q *query) members() {
 			if d.Op == ONew {
 				say(eq(presburger.Const(0)))
 			}
-			if d.Op == OArray && len(d.Args) <= 32 && len(d.Args) > 0 && isZ(x.f.Types[d.Args[0]]) {
+			if d.Op == OArray && len(d.Args) <= 32 && len(d.Args) > 0 && asNumber(x.f.Types[d.Args[0]]) {
 				var ds []*presburger.Formula
 				for i, a := range d.Args {
 					ds = append(ds, presburger.And(presburger.EqF(k.Add(presburger.Const(int64(i)), -1)), eq(x.lin(a))))
@@ -774,10 +774,10 @@ func (q *query) defined(r *read) {
 	}
 	eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
 	bits := isBits(x.f.Types[r.t]) && !PlantTruthReadOpaque
-	holds := func(a V) bool { return isZ(x.f.Types[a]) || bits && x.f.Types[a] == "bool" }
+	holds := func(a V) bool { return asNumber(x.f.Types[a]) || bits && x.f.Types[a] == "bool" }
 	// is says the element is the value a: a number's equation, and for a truth value that it is 1 where a is true
 	is := func(a V) *presburger.Formula {
-		if isZ(x.f.Types[a]) {
+		if asNumber(x.f.Types[a]) {
 			return eq(x.lin(a))
 		}
 		return presburger.Iff(presburger.Ge(v.Add(presburger.Const(1), -1)), x.truthOf(a))
@@ -839,7 +839,7 @@ func (q *query) defined(r *read) {
 		if b.T != TYield || len(b.Args) != 1 || !holds(b.Args[0]) {
 			return
 		}
-		if !isZ(x.f.Types[b.Args[0]]) {
+		if !asNumber(x.f.Types[b.Args[0]]) {
 			f, ok := x.truthOf(b.Args[0]).Terms(func(l presburger.Lin) (presburger.Lin, bool) { return x.instance(l, b, r.i) })
 			if PlantTruthOfAnyIndex {
 				f, ok = x.truthOf(b.Args[0]), true
@@ -1322,7 +1322,7 @@ var PlantPlacelessIsConstant bool
 // nothing was known but its elements' hull. The instance is a value of its own, equal to each arm's where the condition, at i too, is that arm's. PlantInstanceOfNoChoice.
 func (x *prover) chosenAt(v string, b *Region, i presburger.Lin) (presburger.Lin, bool) {
 	p := x.vars[v]
-	if PlantInstanceOfNoChoice || p.v < 0 || !isZ(x.f.Types[p.v]) {
+	if PlantInstanceOfNoChoice || p.v < 0 || !asNumber(x.f.Types[p.v]) {
 		return presburger.Lin{}, false
 	}
 	s := x.def[x.rep(p.v)]
@@ -1435,7 +1435,7 @@ type sym struct {
 func (x *prover) symbol(n, f string, args []V) {
 	var as []presburger.Lin
 	for _, a := range args {
-		if !isZ(x.f.Types[a]) {
+		if !asNumber(x.f.Types[a]) {
 			return
 		}
 		as = append(as, x.lin(a))
@@ -1460,14 +1460,14 @@ func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger
 	f, of := e.X, V(-1)
 	for _, a := range e.Args {
 		// A SPEC OF A TABLE is a function for each table: sum(t, i) and sum(t, j) are one value where i = j, and t is one (ADR 0230)
-		if (e.Spec != nil || e.X == core.ElemsName) && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
+		if (e.Spec != nil || e.X == core.ElemsName) && a.K == EArg && !asNumber(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
 			f += ofItsTable() + x.valueName(args[a.I])
 			if e.X == core.ElemsName {
 				of = args[a.I]
 			}
 			continue
 		}
-		if a.K == EArg && !isZ(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
+		if _, text := x.writtenText(a); !text && (a.K == EArg && !asNumber(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0) {
 			return
 		}
 		cs := x.term(a, args, env)
@@ -1640,7 +1640,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			for i, a := range e.Args {
 				// a spec of a table is a function for each table, its arguments the rest (symbolOf): ∀ x : count(a, n, x) == count(b, n, x) is asked at each x a count of
 				// any table is taken of. PlantSpecUnmatched counts the table among them, and the ∀ was asked at nothing.
-				if byTable && a.K == EArg && !isZ(x.f.Types[s.args[a.I]]) && !PlantSpecUnmatched {
+				if byTable && a.K == EArg && !asNumber(x.f.Types[s.args[a.I]]) && !PlantSpecUnmatched {
 					continue
 				}
 				nth++
@@ -2042,7 +2042,7 @@ func (x *prover) storeChain(s *Stmt) ([]*Stmt, V) {
 	below := s.Args[0]
 	for {
 		d := x.def[below]
-		if d == nil || d.Op != OSet || x.f.spared[d] || len(d.Args) != 3 || !isZ(x.f.Types[d.Args[2]]) {
+		if d == nil || d.Op != OSet || x.f.spared[d] || len(d.Args) != 3 || !asNumber(x.f.Types[d.Args[2]]) {
 			break
 		}
 		j := x.lin(d.Args[1])

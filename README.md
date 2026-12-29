@@ -68,18 +68,20 @@ that stops saying what the compiler gives fails it.
 | 18 | [Claims](docs/book/18-claims.md) | how a header's sets are proven |
 | 19 | [Proofs](docs/book/19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; sound and not complete |
 | 20 | [Induction](docs/book/20-induction.md) | a function that calls itself and a proof by induction: a loop and what it means, a sort's promise, the sieve |
-| | **V. Languages and machines** | |
-| 21 | [Notations](docs/book/21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
-| 22 | [State machines](docs/book/22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| | **V. Sets, languages and machines** | |
+| 21 | [A function for every set](docs/book/21-every-set.md) | `case S`, an arm for each way a set is made; a text of any value, written once |
+| 22 | [Notations](docs/book/22-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
+| 23 | [State machines](docs/book/23-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
-| 23 | [Targets](docs/book/23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
-| 24 | [Memory](docs/book/24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
-| 25 | [Calling C](docs/book/25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| 24 | [Targets](docs/book/24-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 25 | [A target of your own](docs/book/25-printer.md) | a target's file names its printer, a program in the language |
+| 26 | [Memory](docs/book/26-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
+| 27 | [Calling C](docs/book/27-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
 | | **VII. Many at once** | |
-| 26 | [Processes](docs/book/26-processes.md) | many things at once: each with what is its own, talking by messages; a crash that others are told of |
+| 28 | [Processes](docs/book/28-processes.md) | many things at once: each with what is its own, talking by messages; a crash that others are told of |
 | | **VIII. Whole programs** | |
-| 27 | [A ledger](docs/book/27-whole.md) | one real program read line by line |
-| 28 | [Counting words](docs/book/28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 29 | [A ledger](docs/book/29-whole.md) | one real program read line by line |
+| 30 | [Counting words](docs/book/30-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
 A larger program, a text editor for Windows, has a repository and a tutorial of its own:
 [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/).

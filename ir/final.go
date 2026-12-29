@@ -86,7 +86,11 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 }
 
 // finalTypes writes each value's final type and renumbers nothing: f's own values keep their numbers, and a restriction's come after them.
-func finalTypes(tg *emit.Target, f *Func) error {
+func finalTypes(tg *emit.Target, f *Func) error { return classTypes(tg, f, nil) }
+
+// classTypes is finalTypes, or of the floats alone where q asks it (floattable.go), where the integers' types are of no interest and nothing about them is refused: their facts are not the last ones yet.
+func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
+	floats := q != nil
 	// A PARAMETER NOTHING TYPES has no final type on a target that types its
 	// values: no signature declares it and no operation it reaches fixes it.
 	// Said here, in words, before W9 says it in a rule number.
@@ -192,7 +196,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	progFix := map[V]bool{}
 	fixAt := func(v V, ty string, program bool) {
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
-			if old, ok := fixedAt[v]; ok && (program || progFix[v]) && ElemBytes(tg, unbuffer(old)) != ElemBytes(tg, unbuffer(ty)) && !PlantWidthConflictUnseen {
+			if old, ok := fixedAt[v]; ok && (program || progFix[v] || floatsApart(tg, old, ty)) && ElemBytes(tg, unbuffer(old)) != ElemBytes(tg, unbuffer(ty)) && !PlantWidthConflictUnseen && (!floats || floatsApart(tg, old, ty)) {
 				twice = append(twice, conflict(v, old, fixer[v], ty, who))
 			}
 			progFix[v] = progFix[v] || program
@@ -201,6 +205,14 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	free := map[V]int{}   // fixed only by an unstated result, its index
 	freeAt := map[int]V{} // and one of that result's yields
 	fix := func(v V, ty string) {
+		if w := tg.FloatTable(ty); w != "" {
+			ty = w
+		} else {
+			ty = doublesInside(tg, ty)
+		}
+		if floats && !core.IsF64Set(core.ArrayElem(unbuffer(ty))) {
+			return
+		}
 		delete(free, v)
 		fixAt(v, ty, false)
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
@@ -213,6 +225,13 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 		fix(x, f.Types[x])
 	}
+	// A TABLE ALREADY SAID TO BE OF A FORMAT'S MEMORY is so, and its class with it: the doubles' pass proved each of its elements one of the format (floattable.go).
+	who = "a table of floats"
+	for v, ty := range f.Types {
+		if tg.FloatTable(ty) != "" && fixedAt[V(v)] == "" {
+			fix(V(v), ty)
+		}
+	}
 	// The function's declared results fix what its body yields.
 	who = "the result"
 	for _, ys := range exitsOf(f.Body, TYield) {
@@ -223,7 +242,9 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				// no claim): its inferred type is the word's where no declaration
 				// says otherwise, and gives way to one that does. Every yield of
 				// the result is one class, as the one value a caller receives.
-				if f.unstated && fixedAt[y] != "" && !PlantUnstatedResultFixes {
+				// NOR DOES A TABLE LENT, HANDED BACK: it is its parameter's, and the header says nothing of it (ADR 0070)
+				lent := len(tg.Memory) > 0 && strings.HasPrefix(f.Types[y], "buffer ") && core.IsF64Set(core.ArrayElem(f.Results[j]))
+				if (f.unstated || lent) && fixedAt[y] != "" && !PlantUnstatedResultFixes {
 					free[y] = j
 					if at, ok := freeAt[j]; ok {
 						union(y, at)
@@ -544,7 +565,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 		if c.fixed == "" {
 			c.fixed, by[find(v)] = ty, fixer[v]
-		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(ty)) {
+		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(ty)) && !floats || floatsApart(tg, c.fixed, ty) {
 			conflicts = append(conflicts, conflict(v, c.fixed, by[find(v)], ty, fixer[v]))
 		}
 	}
@@ -556,7 +577,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		}
 		if c := get(v); c.fixed == "" {
 			c.fixed = fixedAt[v]
-		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(fixedAt[v])) {
+		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(fixedAt[v])) || floatsApart(tg, c.fixed, fixedAt[v]) {
 			given[j] = true
 		}
 	}
@@ -724,7 +745,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	sort.Slice(roots, func(i, j int) bool { return roots[i] < roots[j] })
 	for _, r := range roots {
 		c := classes[r]
-		if c.fixed == "" {
+		if c.fixed == "" || floats {
 			continue
 		}
 		dlo, dhi, ok := core.IntRange(core.ArrayElem(c.fixed))
@@ -765,6 +786,13 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		return fmt.Errorf("a table takes the declared element %s, but its elements are only known "+
 			"to lie in %s: the declaration's premise is an obligation, and nothing discharges it "+
 			"(literal-elements.md, refinements.md §3a)", core.ShowSet(fmt.Sprintf("int %d %d", dlo, dhi)), show(rng))
+	}
+	if q != nil { // a class nothing fixes, of floats and no other double
+		q.choose(nv, isTable, find, func(v V, ty string) {
+			if c := get(v); c.fixed == "" {
+				c.fixed = ty
+			}
+		})
 	}
 	// Write the class's representation onto every member, keeping whether each
 	// is a buffer.

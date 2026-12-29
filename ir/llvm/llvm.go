@@ -389,6 +389,9 @@ func (p *printer) elem(tab ir.V) (string, string) {
 	}
 	// ONE LAYOUT (ir.ElemBytes): the bytes an element takes, which the table's
 	// storage was allocated by.
+	if set, w := p.tg.FloatIn(e); w > 0 {
+		return p.tg.Memory[set], e // a number of the format, narrowed in memory and exactly (ADR 0291)
+	}
 	switch ir.ElemBytes(p.tg, t) {
 	case 1:
 		return "i8", e
@@ -2132,6 +2135,12 @@ func (p *printer) index(s *ir.Stmt) {
 	et, _ := p.elem(s.Args[0])
 	e := p.addr(s.Args[0], p.as(s.Args[1], "i64"), et)
 	res := fmt.Sprintf("%%v%d", s.Res[0])
+	if isFloatMemory(et) {
+		f := "%" + p.fresh("f")
+		p.line("%s = load %s, ptr %s", f, et, e)
+		p.line("%s = fpext %s %s to double", res, et, f)
+		return
+	}
 	if et != "i8" && et != "i16" && et != "i32" {
 		if et == "i64" && p.s32(s.Res[0]) {
 			// a word element proven in S₃₂, truncated exactly (ADR 0127)
@@ -2167,6 +2176,10 @@ func (p *printer) storeAt(tab ir.V, i string, v ir.V) {
 	e := p.addr(tab, i, et)
 	x := p.val(v)
 	switch {
+	case isFloatMemory(et):
+		z := "%" + p.fresh("z")
+		p.line("%s = fptrunc double %s to %s", z, x, et)
+		x = z
 	case et == "i8" || et == "i16" || et == "i32":
 		z := "%" + p.fresh("z")
 		switch p.ty(v) {
@@ -2185,6 +2198,9 @@ func (p *printer) storeAt(tab ir.V, i string, v ir.V) {
 	}
 	p.line("store %s %s, ptr %s%s", et, x, e, alignOf(et))
 }
+
+// isFloatMemory says that a table's elements are doubles held in a narrower format of LLVM's, each a number of it.
+func isFloatMemory(et string) bool { return et == "float" || et == "half" || et == "bfloat" }
 
 // tabulate is a rule's table: allocated, then each element stored by a loop
 // over its indices, the body's yield its value.

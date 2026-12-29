@@ -159,7 +159,11 @@ type doubles struct {
 	hoisted  []Stmt
 	// each rounding onto F64 ∩ [lo, hi]: its value inside [lo, hi]
 	within []inSet
-	err    error
+	// the tables that something says are of a format narrower than a double's in memory, and their types there (floattable.go)
+	floats   map[V]string
+	narrow   map[V]string   // and the numbers
+	floatRes map[int]string // and the results
+	err      error
 }
 
 type inSet struct {
@@ -193,7 +197,7 @@ func (d *doubles) isInt(v V) bool {
 // each F64 ∩ [lo, hi] the double it is held in. It returns nil when f has no
 // number of F64 to realize.
 func realizeDoubles(tg *emit.Target, f *Func) (*doubles, error) {
-	if !needsDoubles(f) {
+	if !needsDoubles(f) && !asksFloatTable(tg, f) {
 		return nil, nil
 	}
 	d := &doubles{tg: tg, f: f, pats: realizationsOf(tg), def: map[V]Stmt{}, lit: map[V]*big.Rat{},
@@ -277,6 +281,7 @@ func needsDoubles(f *Func) bool {
 // type the double's, which is the set's representation.
 func (d *doubles) declare() {
 	bounds := doubleBounds
+	d.floatTables()
 	for _, p := range d.f.Params {
 		if b, ty, ok := bounds(d.f.Types[p]); ok {
 			d.declared[p] = b
@@ -1393,7 +1398,7 @@ func (d *doubles) decide() error {
 	if len(bad) > 0 {
 		return refusedAt(d.f, bad, " (ADR 0086, numbers.md §3, §5)")
 	}
-	return nil
+	return d.storeFloats(a)
 }
 
 // facts is the domain's analysis of the function as it now is: the interval

@@ -200,3 +200,44 @@ func TestARoundingOntoATargetsSet(t *testing.T) {
 	}
 	core.PlantRoundedAliasRaw = false
 }
+
+// A TABLE OF C's `float` IS OF FLOATS IN MEMORY ON WINDOWS, four bytes an element, at a boundary and inside, and one the program says is of doubles is not (ADR 0291 item 5).
+func TestATableOfFloatsIsHeldInFloats(t *testing.T) {
+	planted.Beside(t)
+	gen := func(src string) string {
+		code, err := surfaceGen(t, "windows", map[string]string{"p.oro": setF32 + src})
+		if err != nil {
+			return "refused: " + err.Error()
+		}
+		return code
+	}
+	const made = "export fn f(n ∈ 0..100) (Array(F32)) { array { round(F32, k ÷ 10) : k ∈ 0..n } }\n"
+	const inside = "export fn f(n ∈ 0..100) (F64) { var t := array { round(F32, k ÷ 10) : k ∈ 0..n }; loop i = 1 { i < len(t) -> { t[i] := t[i - 1]; again(i + 1) }; else -> () }; if n < len(t) { t[n] } else { 0 } }\n"
+	const lent = "export fn f(b ∈ Array(F32) inout) () { if len(b) > 0 { b[0] := round(F32, b[0] ÷ 2) } }\n"
+	const doubles = "export fn f(n ∈ 0..100) (F64) { var t := array { round(F64, k ÷ 10) : k ∈ 0..n }; loop i = 1 { i < len(t) -> { t[i] := t[i - 1]; again(i + 1) }; else -> () }; if n < len(t) { t[n] } else { 0 } }\n"
+	const constants = "export fn f(n ∈ 0..1) (F64) { t = array { 0.5, 0.25 }; t[n] }\n"
+	floats := func(code string) bool { return strings.Contains(code, "store float") }
+	for what, src := range map[string]string{"answered": made, "inside": inside, "lent": lent} {
+		if got := gen(src); !floats(got) || strings.Contains(got, "store double") {
+			t.Errorf("%s: a table of floats is stored as floats, and here\n%s", what, got)
+		}
+	}
+	for what, src := range map[string]string{"doubles": doubles, "constants": constants} {
+		if got := gen(src); floats(got) || !strings.Contains(got, "store double") {
+			t.Errorf("%s: nothing says it is of floats, and here\n%s", what, got)
+		}
+	}
+	// one table, said to be of both by the two sides of its boundary
+	const both = "export fn f(t ∈ Array(F32)) (Array(F64)) { t }\n"
+	if got := gen(both); !strings.Contains(got, "one table is held in two ways") {
+		t.Errorf("a table of floats answered as one of doubles is read at the wrong width, and here\n%s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantFloatTableWide = true
+	if got := gen(made); floats(got) {
+		t.Errorf("PlantFloatTableWide: it is held in doubles, and here\n%s", got)
+	}
+	emit.PlantFloatTableWide = false
+}

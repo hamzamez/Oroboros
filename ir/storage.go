@@ -112,6 +112,9 @@ func ElemBytes(tg *emit.Target, t string) int {
 			return w
 		}
 	}
+	if _, w := tg.FloatIn(e); w > 0 { // C's `float`, and any number of its format (ADR 0291 item 5)
+		return w
+	}
 	if DoubleTable(t) {
 		return 16
 	}

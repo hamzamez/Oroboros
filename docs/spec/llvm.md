@@ -248,6 +248,9 @@ element type's width. An element is held in the representation the target declar
 −32768..32767 an `i16`, 0..2³²−1 and −2³¹..2³¹−1 an `i32` (ADR 0189 item 5), read by `zext` or `sext` as the
 carrier is unsigned or signed and stored by `trunc`, exact on the set; a class of the double word an `i128`,
 accessed `align 8`, its region's data following the 8-byte length; and every other integer an `i64`; a `bool` is an `i8`; a `f64` a `double`; a table or a string a `ptr`.
+An element of a format the target states a memory for, `repr float(2, 24, -126, 127) host "float"`, is a `float` where its class is of the format (ADR 0291 item 5): stored by `fptrunc` and read by `fpext`, both exact,
+each element being proven one of the format. A class is so where a boundary says it, and then an element not proven in the format is refused, or where nothing fixes it, all it holds is proven in the format and something in it was made there (`ir/floattable.go`).
+A row of a table of tables and a map's value stay `double`.
 The width is read off the table's representative's type, so every alias of a table reads it alike.
 - **`len t`** is the `i64` at t.
 - **`index t i`** is `getelementptr inbounds` of the element at i, loaded and widened: `zext` for a

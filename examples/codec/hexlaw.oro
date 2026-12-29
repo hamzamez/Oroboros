@@ -4,6 +4,7 @@
 use io
 use next/algebra
 use next/hex
+use result
 
 set Byte = 0..255
 set Digit = 0..15
@@ -34,5 +35,5 @@ export fn main() () {
             again(n + 1)
         }
     }
-    io.print_line(case hex.decode(utf8_encode("CaFe0")) { 'some(b) -> decimal(len(b)); 'none -> "no encoding" })
+    io.print_line(case hex.read(utf8_encode("CaFe0")) { result.'ok(b) -> decimal(len(b)); result.'err(p) -> "no encoding after " ++ decimal(p) ++ " letters" })
 }

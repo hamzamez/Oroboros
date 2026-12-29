@@ -12,12 +12,15 @@ static uint8_t *encode(const uint8_t *x, int64_t m) {
 	return y;
 }
 
-// 0 where y is no pairs of letters: that is asked of every letter first, and then they are read, as the library does
+// 0 where y is no pairs of letters; they are read once, two at a time, as the library does
 static uint8_t *decode(const uint8_t *y, int64_t m) {
 	if (m % 2) return 0;
-	for (int64_t i = 0; i < m; i++) if (digits[y[i]] > 15) return 0;
 	uint8_t *x = room(m / 2);
-	for (int64_t i = 0; i < m / 2; i++) x[i] = (uint8_t)(digits[y[2 * i]] << 4 | digits[y[2 * i + 1]]);
+	for (int64_t i = 0; i < m / 2; i++) {
+		uint8_t d = digits[y[2 * i]], e = digits[y[2 * i + 1]];
+		if (d > 15 || e > 15) { free(x); return 0; }
+		x[i] = (uint8_t)(d << 4 | e);
+	}
 	return x;
 }
 

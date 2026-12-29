@@ -77,6 +77,8 @@ fn exact(t ∈ Array(Place), n ∈ Nat) (r ∈ Array(Place)) where n <= len(t) e
     t[0:n]
 }
 
+// One loop over the fields, and in it one over the bytes of a field, of either kind: so where a byte stands in the grammar is where the program stands. A single loop over the bytes, its state a number as `turn`
+// has it, is proven as well and takes half as long again (onepass-2026-12-29).
 fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
     where len(b) <= 2^40
     ensure len(r.t.bytes) <= 2^40 && len(r.t.ends) <= 2^42 && len(r.t.rows) <= 2^42 &&
@@ -86,28 +88,28 @@ fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
         (∀ i ∈ 0..len(r.t.rows) - 1 : ∀ j ∈ 0..len(r.t.rows) - 1 : i < j ⇒ r.t.rows[i] < r.t.rows[j])
 {
     n = len(b)
-    lines = occurs.count(b, 10)
     var out := array { 0 : _ ∈ 0..n - 1 }
-    var ends := array { 0 : _ ∈ 0..occurs.count(b, sep) + lines }
-    var rows := array { 0 : _ ∈ 0..lines }
+    // How many fields and rows there are is not known before b is read, and nobody counts them first: that would be b read a second time. A guess, and a table that is full is exchanged for one twice as long.
+    var ends := array { 0 : _ ∈ 0..n / 16 + 15 }
+    var rows := array { 0 : _ ∈ 0..n / 64 + 15 }
     loop i = 0, p = 0, k = 0, r = 0, more = false
-        invariant 0 <= p && p <= i && i <= n && 0 <= r && r <= k && r <= sort.count(b, i, 10) && k <= sort.count(b, i, sep) + sort.count(b, i, 10) &&
-            len(out) == n && len(ends) == sort.count(b, n, sep) + sort.count(b, n, 10) + 1 && len(rows) == sort.count(b, n, 10) + 1 &&
+        invariant 0 <= p && p <= i && i <= n && 0 <= r && r <= k && k <= i &&
+            len(out) == n && k <= len(ends) && 16 <= len(ends) && len(ends) <= 2^42 && r <= len(rows) && 16 <= len(rows) && len(rows) <= 2^42 &&
             (∀ u ∈ 0..k - 1 : ends[u] <= p) && (∀ u ∈ 0..k - 1 : ∀ v ∈ 0..k - 1 : u <= v ⇒ ends[u] <= ends[v]) &&
             (∀ u ∈ 0..r - 1 : 1 <= rows[u] && rows[u] <= k) && (∀ u ∈ 0..r - 1 : ∀ v ∈ 0..r - 1 : u < v ⇒ rows[u] < rows[v])
     {
         i >= n && !more -> record { t : record { bytes : out, ends : exact(ends, k), rows : exact(rows, r) }, bad : 0, at : 0 }
         else -> {
-            assert occurs.grows(b, i, n, sep)
-            assert occurs.grows(b, i, n, 10)
+            if k >= len(ends) { ends := array { if u < k { ends[u] } else { 0 } : u ∈ 0..2 * k - 1 } } else { () }
+            if r >= len(rows) { rows := array { if u < r { rows[u] } else { 0 } : u ∈ 0..2 * r - 1 } } else { () }
             (j, q) = if i < n && b[i] == 34 { quoted(b, i, out, p) } else { plain(b, sep, i, out, p) }
             ends[k] := q
             case {
                 i < n && b[i] == 34 && j == i -> no(1, i)
                 j >= n -> { rows[r] := k + 1; record { t : record { bytes : out, ends : exact(ends, k + 1), rows : exact(rows, r + 1) }, bad : 0, at : 0 } }
-                b[j] == sep -> { assert occurs.grows(b, i, j, sep); assert occurs.grows(b, i, j + 1, 10); again(j + 1, q, k + 1, r, true) }
-                b[j] == 10 -> { rows[r] := k + 1; assert occurs.grows(b, i, j, 10); assert occurs.grows(b, i, j + 1, sep); again(j + 1, q, k + 1, r + 1, false) }
-                b[j] == 13 && j < n - 1 && b[j + 1] == 10 -> { rows[r] := k + 1; assert occurs.grows(b, i, j + 1, 10); assert occurs.grows(b, i, j + 2, sep); again(j + 2, q, k + 1, r + 1, false) }
+                b[j] == sep -> again(j + 1, q, k + 1, r, true)
+                b[j] == 10 -> { rows[r] := k + 1; again(j + 1, q, k + 1, r + 1, false) }
+                b[j] == 13 && j < n - 1 && b[j + 1] == 10 -> { rows[r] := k + 1; again(j + 2, q, k + 1, r + 1, false) }
                 b[j] == 13 -> no(4, j)
                 b[i] == 34 -> no(3, j)
                 else -> no(2, j)

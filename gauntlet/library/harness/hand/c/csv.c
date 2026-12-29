@@ -32,13 +32,20 @@ static bool utf8(const uint8_t *b, int64_t m) {
 	return true;
 }
 
+static int64_t *wider(int64_t *t, int64_t size) {
+	if (!(t = realloc(t, size * sizeof *t))) { fputs("no memory\n", stderr); exit(2); }
+	return t;
+}
+
 static bool decode(const uint8_t *b, int64_t m, uint8_t sep, table *t) {
-	int64_t lines = occurs(b, m, '\n'), p = 0, k = 0, r = 0;
+	int64_t p = 0, k = 0, r = 0, most = m / 16 + 16, lines = m / 64 + 16; // nobody counts the fields first: the tables of places grow
 	uint8_t *out = room(m);
-	int64_t *ends = room((occurs(b, m, sep) + lines + 1) * sizeof *ends), *rows = room((lines + 1) * sizeof *rows);
+	int64_t *ends = room(most * sizeof *ends), *rows = room(lines * sizeof *rows);
 	*t = (table){out, 0, ends, 0, rows, 0};
 	bool more = false;
 	for (int64_t i = 0; i < m || more;) {
+		if (k == most) ends = wider(ends, most *= 2);
+		if (r == lines) rows = wider(rows, lines *= 2);
 		if (i < m && b[i] == '"') {
 			for (i++;; i++) {
 				if (i == m) return false;
@@ -56,7 +63,7 @@ static bool decode(const uint8_t *b, int64_t m, uint8_t sep, table *t) {
 		else if (b[i] == '\r' && i + 1 < m && b[i + 1] == '\n') rows[r++] = k, i += 2;
 		else return false;
 	}
-	t->len = p, t->fields = k, t->count = r;
+	*t = (table){out, p, ends, k, rows, r};
 	return utf8(b, m);
 }
 

@@ -2,6 +2,7 @@ package ir
 
 import (
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -33,6 +34,98 @@ var PlantPastTheWordTested bool
 
 // PlantUnequalUnread leaves x = c under x ≠ c a test (TestASettledTestOfAPastValue).
 var PlantUnequalUnread bool
+
+// A TEST BETWEEN TWO WORDS IS DECIDED BY WHAT IS PROVEN OF THEM: `if len(t) <= 16 { insertion(t) } else { merge(t) }` is one meaning with two bodies, and where a `where` or a test above says how long t is, the
+// proof has chosen, and the other body is no part of the program. chooseBodies asks it of f's first facts, before what else is proven is sought, so that what follows is of the body chosen (chosen-2026-12-29).
+//
+// Only of what a later decision knows too: a length, a parameter or a constant, by any names, each name's test one against a constant. A loop's counter may be bounded by a value that a rung above the word holds,
+// of which less is known after it, and the test is then what bounds it (examples/big/render.oro): the host runs that one.
+func chooseBodies(tg *emit.Target, f *Func) bool {
+	fs := f.facts
+	if PlantProvenTestKept || len(fs) != f.NV() {
+		return false
+	}
+	def, under := map[V]*Stmt{}, map[V]Pi{}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			under[pi.V] = pi
+		}
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	// what is assumed is no test: decided by the fact it gives, it would be `assume true`, and the fact gone
+	assumed := map[V]bool{}
+	var given func(v V)
+	given = func(v V) {
+		if d := def[v]; d != nil && !assumed[v] && !PlantAssumedDecided {
+			assumed[v] = true
+			for _, a := range d.Args {
+				given(a)
+			}
+			for _, r := range d.Sub {
+				for _, a := range r.Args {
+					given(a)
+				}
+			}
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OAssume {
+				for _, a := range s.Args {
+					given(a)
+				}
+			}
+		}
+	})
+	constant := func(v V) bool { return def[v] != nil && def[v].Op == OConst }
+	var stays func(v V) bool
+	stays = func(v V) bool {
+		if pi, ok := under[v]; ok {
+			return constant(pi.Other) && stays(pi.Of)
+		}
+		if d := def[v]; d != nil {
+			return d.Op == OConst || d.Op == OLen
+		}
+		return slices.Contains(f.Params, v)
+	}
+	g := &guards{f: f, konst: map[V]*big.Int{}, yes: map[V]bool{}, ren: map[V]V{}}
+	found := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if !s.Op.IsCmp() || len(s.Args) != 2 || len(s.Res) != 1 || s.Name != "" || assumed[s.Res[0]] || !stays(s.Args[0]) || !stays(s.Args[1]) || !holdsAnInteger(tg, f, s.Args[0]) || !holdsAnInteger(tg, f, s.Args[1]) {
+				continue
+			}
+			x, y := fs[s.Args[0]].v, fs[s.Args[1]].v
+			if x.bot || y.bot {
+				continue
+			}
+			if is := decided(s.Op, x, y); is != nil {
+				*s = Stmt{Op: OConst, Lit: core.Bool(*is), Res: s.Res, Src: s.Src}
+				found = true
+			}
+		}
+	})
+	if !found {
+		return false
+	}
+	g.region(f.Body)
+	f.rename(g.ren)
+	dropUnimplied(tg, f)
+	Canonicalize(f)
+	f.facts = nil
+	return true
+}
+
+// PlantAssumedDecided decides what is assumed too, and nothing is left of it (TestABodyIsChosenByProof).
+var PlantAssumedDecided bool
+
+// PlantProvenTestKept leaves such a test the host's, whatever is proven, as before (TestABodyIsChosenByProof).
+var PlantProvenTestKept bool
 
 // decideGuards writes each such test's answer and drops the arms ruled out; f is renumbered, its facts gone, where it found one.
 func decideGuards(tg *emit.Target, f *Func) bool {

@@ -357,6 +357,9 @@ var PlantProvenClaimsAskedAgain bool
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
 func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
+	if chooseBodies(tg, f) {
+		leg = Decide(tg, f, checked)
+	}
 	if f.tellMade(tg) > 0 {
 		leg = Decide(tg, f, checked)
 	}

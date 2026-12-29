@@ -33,29 +33,33 @@ func GenMain() {
 			v10 = 1
 			continue
 		}
-		var v52 int = 0
-		var v53 int = 0
-		var v51 uint64
-		for ; ; v52 = (v52 + 1) {
-			if (v52 >= len(v33)) {
-				var v76 uint64
+		if (len(v33) > 1099511627776) {
+			v4.Printf("%s: too long to count", v0[v8])
+			v10 = 1
+			continue
+		}
+		var v64 int = 0
+		var v65 int = 0
+		var v63 int
+		for ; ; v64 = (v64 + 1) {
+			if (v64 >= len(v33)) {
+				var v88 int
 				if ((len(v33) > 0) && (!(int(v33[(len(v33) - 1)]) == 10))) {
-					v76 = ((uint64(v53) + uint64(1)))
+					v88 = (v65 + 1)
 				} else {
-					v76 = uint64(v53)
+					v88 = v65
 				}
-				v51 = v76
+				v63 = v88
 				break
 			}
-			if (int(v33[v52]) == 10) {
-				v53 = (v53 + 1)
+			if (int(v33[v64]) == 10) {
+				v65 = (v65 + 1)
 				continue
 			}
 			continue
 		}
-		fmt.Println(v51, v0[v8])
-		v102 := (v9 + int(v51))
-		v9 = v102
+		fmt.Println(v63, v0[v8])
+		v9 = (v9 + v63)
 		continue
 	}
 }

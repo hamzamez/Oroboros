@@ -107,9 +107,9 @@ export function genMain() {
 }
 
 export function genNextCalendarDays(v0, v1, v2) {
-	const v8 = (v0 - 1601);
-	const v21 = ((genNextCalendarLeap(v0)) ? 1 : 0);
-	return ((((((((365 * v8) + (v8 >> 2)) - ((Math.trunc(v8 / 100) + 0))) + ((Math.trunc(v8 / 400) + 0))) + (((Math.trunc(((367 * v1) - 362) / 12) + 0)) - ((v1 <= 2) ? 0 : (2 - v21)))) + v2) - 1) - 134774);
+	const v7 = (v0 - 1);
+	const v20 = ((genNextCalendarLeap(v0)) ? 1 : 0);
+	return ((((((((365 * v7) + (v7 >> 2)) - ((Math.trunc(v7 / 100) + 0))) + ((Math.trunc(v7 / 400) + 0))) + (((Math.trunc(((367 * v1) - 362) / 12) + 0)) - ((v1 <= 2) ? 0 : (2 - v20)))) + v2) - 1) - 719162);
 }
 
 export function genNextCalendarLeap(v0) {
@@ -163,26 +163,26 @@ export function genNextCalendarRead(v0) {
 		return {f0: 0, f1: v65, f2: 0, f3: 0, f4: v62, f5: 0, f6: 0, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
 	}
 	if (((v1[10] === 32) && ((v1[13] === 58) && (v1[16] === 58)))) {
-		const v111 = (genNextCalendarNumber(v1, 11, 13));
-		const v114 = (genNextCalendarNumber(v1, 14, 16));
-		const v117 = (genNextCalendarNumber(v1, 17, 19));
-		if (((!(genNextCalendarReal(v59, v62, v65))) || ((v111 < 0) || ((v111 > 23) || ((v114 < 0) || ((v114 > 59) || ((v117 < 0) || (v117 > 59)))))))) {
+		const v110 = (genNextCalendarNumber(v1, 11, 13));
+		const v113 = (genNextCalendarNumber(v1, 14, 16));
+		const v116 = (genNextCalendarNumber(v1, 17, 19));
+		if (((!(genNextCalendarReal(v59, v62, v65))) || ((v110 < 0) || ((v110 > 23) || ((v113 < 0) || ((v113 > 59) || ((v116 < 0) || (v116 > 59)))))))) {
 			return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
 		}
-		return {f0: 0, f1: v65, f2: v111, f3: v114, f4: v62, f5: 0, f6: v117, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
+		return {f0: 0, f1: v65, f2: v110, f3: v113, f4: v62, f5: 0, f6: v116, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
 	}
 	return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
 }
 
 export function genNextCalendarReal(v0, v1, v2) {
-	if (((v0 < 1601) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))))) {
+	if (((v0 < 1) || ((v0 > 9999) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))))) {
 		return false;
 	}
 	return (v2 <= (genNextCalendarLength(v0, v1)));
 }
 
 export function genNextCalendarWeekday(v0, v1, v2) {
-	return ((((((genNextCalendarDays(v0, v1, v2)) + 134774) % 7) + 0)) + 1);
+	return ((((((genNextCalendarDays(v0, v1, v2)) + 719162) % 7) + 0)) + 1);
 }
 
 export function genNextNamesFree(v0, v1) {

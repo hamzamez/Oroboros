@@ -502,24 +502,24 @@ entry:
   ret void
 }
 
-define internal range(i64 -134857, 2932981) i64 @gen_next_calendar_days(i64 range(i64 1601, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
+define internal range(i64 -719261, 2932997) i64 @gen_next_calendar_days(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
   %.s5 = alloca i64
-  %v8 = sub nuw nsw i64 %v0, 1601
-  %v9 = call i64 @"next/calendar.years~1d6efb3255"(i64 %v8)
-  %v10 = call i1 @gen_next_calendar_leap(i64 %v0)
-  %.sel4 = select i1 %v10, i64 1, i64 0
+  %v7 = sub nuw nsw i64 %v0, 1
+  %v8 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v7)
+  %v9 = call i1 @gen_next_calendar_leap(i64 %v0)
+  %.sel4 = select i1 %v9, i64 1, i64 0
   store i64 %.sel4, ptr %.s5
-  %v11 = load i64, ptr %.s5
-  %v14 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v11)
-  %v15 = add nsw i64 %v9, %v14
-  %v16 = add nsw i64 %v15, %v2
-  %v18 = sub nsw i64 %v16, 1
-  %v20 = sub nsw i64 %v18, 134774
-  ret i64 %v20
+  %v10 = load i64, ptr %.s5
+  %v13 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v10)
+  %v14 = add nsw i64 %v8, %v13
+  %v15 = add nsw i64 %v14, %v2
+  %v17 = sub nsw i64 %v15, 1
+  %v19 = sub nsw i64 %v17, 719162
+  ret i64 %v19
 }
 
-define internal i1 @gen_next_calendar_leap(i64 range(i64 1601, 10000) %v0) #0 {
+define internal i1 @gen_next_calendar_leap(i64 range(i64 1, 10000) %v0) #0 {
 entry:
   %.s10 = alloca i1
   %v2 = urem i64 %v0, 4
@@ -548,7 +548,7 @@ entry:
   ret i1 false
 }
 
-define internal range(i64 28, 32) i64 @gen_next_calendar_length(i64 range(i64 1601, 10000) %v0, i64 range(i64 1, 13) %v1) #0 {
+define internal range(i64 28, 32) i64 @gen_next_calendar_length(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1) #0 {
 entry:
   %.s11 = alloca i1
   %.s16 = alloca i1
@@ -601,18 +601,18 @@ entry:
   ret i64 31
 }
 
-define internal range(i64 -11644473600000, 253402300799001) i64 @gen_next_calendar_moment(i64 range(i64 1, 32) %v0, i64 range(i64 0, 24) %v1, i64 range(i64 0, 60) %v2, i64 range(i64 1, 13) %v3, i64 range(i64 0, 1) %v4, i64 range(i64 0, 60) %v5, i64 range(i64 1, 8) %v6, i64 range(i64 1601, 10000) %v7) #0 {
+define internal range(i64 -62135596800000, 253402300799001) i64 @gen_next_calendar_moment(i64 range(i64 1, 32) %v0, i64 range(i64 0, 24) %v1, i64 range(i64 0, 60) %v2, i64 range(i64 1, 13) %v3, i64 range(i64 0, 1) %v4, i64 range(i64 0, 60) %v5, i64 range(i64 1, 8) %v6, i64 range(i64 1, 10000) %v7) #0 {
 entry:
-  %v12 = call i64 @gen_next_calendar_days(i64 %v7, i64 %v3, i64 %v0)
-  %v14 = mul nsw i64 %v12, 24
-  %v15 = add nsw i64 %v14, %v1
-  %v17 = mul nsw i64 %v15, 60
-  %v18 = add nsw i64 %v17, %v2
-  %v20 = mul nsw i64 %v18, 60000
-  %v22 = mul nuw nsw i64 %v5, 1000
-  %v23 = add nsw i64 %v20, %v22
-  %v24 = add nsw i64 %v23, %v4
-  ret i64 %v24
+  %v11 = call i64 @gen_next_calendar_days(i64 %v7, i64 %v3, i64 %v0)
+  %v13 = mul nsw i64 %v11, 24
+  %v14 = add nsw i64 %v13, %v1
+  %v16 = mul nsw i64 %v14, 60
+  %v17 = add nsw i64 %v16, %v2
+  %v19 = mul nsw i64 %v17, 60000
+  %v21 = mul nuw nsw i64 %v5, 1000
+  %v22 = add nsw i64 %v19, %v21
+  %v23 = add nsw i64 %v22, %v4
+  ret i64 %v23
 }
 
 define internal range(i64 -1, 10000) i64 @gen_next_calendar_number(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 4, 140737488355320) %v2) #0 {
@@ -781,43 +781,43 @@ entry:
   %.d83 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e84 = getelementptr inbounds i8, ptr %.d83, i64 10
   %.b85 = load i8, ptr %.e84
-  %v89 = zext i8 %.b85 to i64
-  %v91 = icmp eq i64 %v89, 32
-  br i1 %v91, label %.then87, label %.else88
+  %v88 = zext i8 %.b85 to i64
+  %v90 = icmp eq i64 %v88, 32
+  br i1 %v90, label %.then87, label %.else88
 .then87:
   %.d90 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e91 = getelementptr inbounds i8, ptr %.d90, i64 13
   %.b92 = load i8, ptr %.e91
-  %v95 = zext i8 %.b92 to i64
-  %v97 = icmp eq i64 %v95, 58
-  br i1 %v97, label %.then94, label %.else95
+  %v94 = zext i8 %.b92 to i64
+  %v96 = icmp eq i64 %v94, 58
+  br i1 %v96, label %.then94, label %.else95
 .then94:
   %.d97 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e98 = getelementptr inbounds i8, ptr %.d97, i64 16
   %.b99 = load i8, ptr %.e98
-  %v101 = zext i8 %.b99 to i64
-  %v103 = icmp eq i64 %v101, 58
-  store i1 %v103, ptr %.s101
+  %v100 = zext i8 %.b99 to i64
+  %v102 = icmp eq i64 %v100, 58
+  store i1 %v102, ptr %.s101
   br label %.join96
 .else95:
   store i1 false, ptr %.s101
   br label %.join96
 .join96:
-  %v98 = load i1, ptr %.s101
-  store i1 %v98, ptr %.s102
+  %v97 = load i1, ptr %.s101
+  store i1 %v97, ptr %.s102
   br label %.join89
 .else88:
   store i1 false, ptr %.s102
   br label %.join89
 .join89:
-  %v92 = load i1, ptr %.s102
-  br i1 %v92, label %.then103, label %.else104
+  %v91 = load i1, ptr %.s102
+  br i1 %v91, label %.then103, label %.else104
 .then103:
-  %v111 = call i64 @gen_next_calendar_number(ptr %v1, i64 11, i64 13)
-  %v114 = call i64 @gen_next_calendar_number(ptr %v1, i64 14, i64 16)
-  %v117 = call i64 @gen_next_calendar_number(ptr %v1, i64 17, i64 19)
-  %v118 = call i1 @gen_next_calendar_real(i64 %v59, i64 %v62, i64 %v65)
-  br i1 %v118, label %.then109, label %.else110
+  %v110 = call i64 @gen_next_calendar_number(ptr %v1, i64 11, i64 13)
+  %v113 = call i64 @gen_next_calendar_number(ptr %v1, i64 14, i64 16)
+  %v116 = call i64 @gen_next_calendar_number(ptr %v1, i64 17, i64 19)
+  %v117 = call i1 @gen_next_calendar_real(i64 %v59, i64 %v62, i64 %v65)
+  br i1 %v117, label %.then109, label %.else110
 .then109:
   store i1 false, ptr %.s112
   br label %.join111
@@ -825,68 +825,68 @@ entry:
   store i1 true, ptr %.s112
   br label %.join111
 .join111:
-  %v119 = load i1, ptr %.s112
-  br i1 %v119, label %.then113, label %.else114
+  %v118 = load i1, ptr %.s112
+  br i1 %v118, label %.then113, label %.else114
 .then113:
   store i1 true, ptr %.s116
   br label %.join115
 .else114:
-  %v125 = icmp slt i64 %v111, 0
-  br i1 %v125, label %.then118, label %.else119
+  %v124 = icmp slt i64 %v110, 0
+  br i1 %v124, label %.then118, label %.else119
 .then118:
   store i1 true, ptr %.s121
   br label %.join120
 .else119:
-  %v131 = icmp samesign sgt i64 %v111, 23
-  br i1 %v131, label %.then123, label %.else124
+  %v130 = icmp samesign sgt i64 %v110, 23
+  br i1 %v130, label %.then123, label %.else124
 .then123:
   store i1 true, ptr %.s126
   br label %.join125
 .else124:
-  %v137 = icmp slt i64 %v114, 0
-  br i1 %v137, label %.then128, label %.else129
+  %v136 = icmp slt i64 %v113, 0
+  br i1 %v136, label %.then128, label %.else129
 .then128:
   store i1 true, ptr %.s131
   br label %.join130
 .else129:
-  %v143 = icmp samesign sgt i64 %v114, 59
-  br i1 %v143, label %.then133, label %.else134
+  %v142 = icmp samesign sgt i64 %v113, 59
+  br i1 %v142, label %.then133, label %.else134
 .then133:
   store i1 true, ptr %.s136
   br label %.join135
 .else134:
-  %v149 = icmp slt i64 %v117, 0
-  br i1 %v149, label %.then138, label %.else139
+  %v148 = icmp slt i64 %v116, 0
+  br i1 %v148, label %.then138, label %.else139
 .then138:
   store i1 true, ptr %.s141
   br label %.join140
 .else139:
-  %v155 = icmp samesign sgt i64 %v117, 59
-  store i1 %v155, ptr %.s141
+  %v154 = icmp samesign sgt i64 %v116, 59
+  store i1 %v154, ptr %.s141
   br label %.join140
 .join140:
-  %v150 = load i1, ptr %.s141
-  store i1 %v150, ptr %.s136
+  %v149 = load i1, ptr %.s141
+  store i1 %v149, ptr %.s136
   br label %.join135
 .join135:
-  %v144 = load i1, ptr %.s136
-  store i1 %v144, ptr %.s131
+  %v143 = load i1, ptr %.s136
+  store i1 %v143, ptr %.s131
   br label %.join130
 .join130:
-  %v138 = load i1, ptr %.s131
-  store i1 %v138, ptr %.s126
+  %v137 = load i1, ptr %.s131
+  store i1 %v137, ptr %.s126
   br label %.join125
 .join125:
-  %v132 = load i1, ptr %.s126
-  store i1 %v132, ptr %.s121
+  %v131 = load i1, ptr %.s126
+  store i1 %v131, ptr %.s121
   br label %.join120
 .join120:
-  %v126 = load i1, ptr %.s121
-  store i1 %v126, ptr %.s116
+  %v125 = load i1, ptr %.s121
+  store i1 %v125, ptr %.s116
   br label %.join115
 .join115:
-  %v122 = load i1, ptr %.s116
-  br i1 %v122, label %.then143, label %.else144
+  %v121 = load i1, ptr %.s116
+  br i1 %v121, label %.then143, label %.else144
 .then143:
   %.r145 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 1, 0
   %.r146 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r145, i64 0, 1
@@ -899,15 +899,15 @@ entry:
   %.r153 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r152, i64 0, 8
   ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r153
 .else144:
-  %v177 = call i64 @gen_next_calendar_weekday(i64 %v59, i64 %v62, i64 %v65)
+  %v176 = call i64 @gen_next_calendar_weekday(i64 %v59, i64 %v62, i64 %v65)
   %.r155 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 0, 0
   %.r156 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r155, i64 %v65, 1
-  %.r157 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r156, i64 %v111, 2
-  %.r158 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r157, i64 %v114, 3
+  %.r157 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r156, i64 %v110, 2
+  %.r158 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r157, i64 %v113, 3
   %.r159 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r158, i64 %v62, 4
   %.r160 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r159, i64 0, 5
-  %.r161 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r160, i64 %v117, 6
-  %.r162 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r161, i64 %v177, 7
+  %.r161 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r160, i64 %v116, 6
+  %.r162 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r161, i64 %v176, 7
   %.r163 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r162, i64 %v59, 8
   ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r163
 .else104:
@@ -929,7 +929,7 @@ entry:
   %.s10 = alloca i1
   %.s15 = alloca i1
   %.s20 = alloca i1
-  %v4 = icmp slt i64 %v0, 1601
+  %v4 = icmp slt i64 %v0, 1
   br i1 %v4, label %.then2, label %.else3
 .then2:
   store i1 true, ptr %.s5
@@ -975,17 +975,17 @@ entry:
   ret i1 false
 .else23:
   %v39 = call i64 @gen_next_calendar_length(i64 %v0, i64 %v1)
-  %v42 = icmp samesign sle i64 %v2, %v39
-  ret i1 %v42
+  %v41 = icmp samesign sle i64 %v2, %v39
+  ret i1 %v41
 }
 
-define internal range(i64 1, 8) i64 @gen_next_calendar_weekday(i64 range(i64 1601, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
+define internal range(i64 1, 8) i64 @gen_next_calendar_weekday(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
-  %v7 = call i64 @gen_next_calendar_days(i64 %v0, i64 %v1, i64 %v2)
-  %v9 = add nsw i64 %v7, 134774
-  %v11 = srem i64 %v9, 7
-  %v13 = add nuw nsw i64 %v11, 1
-  ret i64 %v13
+  %v6 = call i64 @gen_next_calendar_days(i64 %v0, i64 %v1, i64 %v2)
+  %v8 = add nsw i64 %v6, 719162
+  %v10 = srem i64 %v8, 7
+  %v12 = add nuw nsw i64 %v10, 1
+  ret i64 %v12
 }
 
 define internal range(i64 0, 16777216) i64 @gen_next_names_free(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1) #0 {
@@ -7622,7 +7622,7 @@ entry:
   ret i64 %v16
 }
 
-define internal range(i64 -83, 3067390) i64 @"next/calendar.years~1d6efb3255"(i64 range(i64 0, 8399) %v0) #0 {
+define internal range(i64 -99, 3651794) i64 @"next/calendar.years~bf8da654ee"(i64 range(i64 0, 9999) %v0) #0 {
 entry:
   %v2 = mul nuw nsw i64 365, %v0
   %v4 = udiv i64 %v0, 4

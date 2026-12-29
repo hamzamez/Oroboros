@@ -1078,7 +1078,7 @@ public final class examples_access_who.java {
 						}
 						final boolean v1441 = (v1134 == 10);
 						if (v1441) {
-							final boolean v1444 = (v1274 < 1601);
+							final boolean v1444 = (v1274 < 1);
 							final boolean v1445 = (v1444 || ((v1274 > 9999) || ((v1355 < 1) || ((v1355 > 12) || (v1436 < 1)))));
 							boolean v1473 = false;
 							if (v1445) {
@@ -1311,7 +1311,7 @@ public final class examples_access_who.java {
 								} else {
 									v1833 = -1;
 								}
-								final boolean v1838 = (v1274 < 1601);
+								final boolean v1838 = (v1274 < 1);
 								final boolean v1839 = (v1838 || ((v1274 > 9999) || ((v1355 < 1) || ((v1355 > 12) || (v1436 < 1)))));
 								boolean v1867 = false;
 								if (v1839) {
@@ -1396,7 +1396,7 @@ public final class examples_access_who.java {
 					final boolean v2030 = (v1180 == 0);
 					boolean v2031 = false;
 					if (v2030) {
-						final long v2034 = (v1187 - 1601);
+						final long v2034 = (v1187 - 1);
 						final long v2036 = (365 * v2034);
 						final long v2038 = (v2034 >> 2);
 						final long v2039 = (v2036 + v2038);
@@ -1444,7 +1444,7 @@ public final class examples_access_who.java {
 						final int v2090 = (int) ((v2045 + v2089));
 						final int v2091 = (v2090 + v1181);
 						final int v2093 = (v2091 - 1);
-						final int v2095 = (v2093 - 134774);
+						final int v2095 = (v2093 - 719162);
 						final int v2097 = (v2095 * 24);
 						final int v2098 = (v2097 + v1182);
 						final long v2100 = (((long) v2098) * 60);

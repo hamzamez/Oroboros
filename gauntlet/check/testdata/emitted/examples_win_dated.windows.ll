@@ -61,7 +61,7 @@ declare void @llvm.trap()
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_filled(i64 range(i64 0, 65536) %v0, i64 range(i64 2, 5) %v1) #0 {
 entry:
-  %v2 = call ptr @"lang.render~52c899ade7"(i64 %v0)
+  %v2 = call ptr @"lang.render~a4922e9979"(i64 %v0)
   %v4 = call ptr @"next/format.filled~c681b4e9f1"(ptr %v2, i64 %v1)
   ret ptr %v4
 }
@@ -275,7 +275,7 @@ entry:
   %v159 = call ptr @gen_weekday(i64 %v99)
   %v160 = call ptr @"lang.cat~a2d8955c6c"(ptr %v158, ptr %v159)
   %v162 = call ptr @"lang.cat~e65be392cf"(ptr %v160)
-  %v163 = call ptr @"lang.render~52c899ade7"(i64 %v106)
+  %v163 = call ptr @"lang.render~a4922e9979"(i64 %v106)
   %v164 = call ptr @"lang.cat~4b4f58a693"(ptr %v162, ptr %v163)
   %v166 = call ptr @"lang.cat~4d7b692016"(ptr %v164)
   %v167 = call ptr @"written~c604e4480f"(double %v81, i64 %v25)
@@ -289,13 +289,13 @@ entry:
   br i1 %v174, label %.then134, label %.else135
 .then134:
   %v178 = sub nsw i64 %v71, %v121
-  %v179 = call ptr @"lang.render~52c899ade7"(i64 %v178)
+  %v179 = call ptr @"lang.render~a4922e9979"(i64 %v178)
   %v181 = call ptr @"lang.cat~04712a8010"(ptr %v179)
   store ptr %v181, ptr %.s140
   br label %.join136
 .else135:
   %v184 = sub nsw i64 %v121, %v71
-  %v185 = call ptr @"lang.render~52c899ade7"(i64 %v184)
+  %v185 = call ptr @"lang.render~a4922e9979"(i64 %v184)
   %v187 = call ptr @"lang.cat~e6cd492593"(ptr %v185)
   store ptr %v187, ptr %.s140
   br label %.join136
@@ -337,24 +337,24 @@ entry:
   unreachable
 }
 
-define internal range(i64 -134857, 2932981) i64 @gen_next_calendar_days(i64 range(i64 1601, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
+define internal range(i64 -719261, 2932997) i64 @gen_next_calendar_days(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
   %.s5 = alloca i64
-  %v8 = sub nuw nsw i64 %v0, 1601
-  %v9 = call i64 @"next/calendar.years~1d6efb3255"(i64 %v8)
-  %v10 = call i1 @gen_next_calendar_leap(i64 %v0)
-  %.sel4 = select i1 %v10, i64 1, i64 0
+  %v7 = sub nuw nsw i64 %v0, 1
+  %v8 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v7)
+  %v9 = call i1 @gen_next_calendar_leap(i64 %v0)
+  %.sel4 = select i1 %v9, i64 1, i64 0
   store i64 %.sel4, ptr %.s5
-  %v11 = load i64, ptr %.s5
-  %v14 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v11)
-  %v15 = add nsw i64 %v9, %v14
-  %v16 = add nsw i64 %v15, %v2
-  %v18 = sub nsw i64 %v16, 1
-  %v20 = sub nsw i64 %v18, 134774
-  ret i64 %v20
+  %v10 = load i64, ptr %.s5
+  %v13 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v10)
+  %v14 = add nsw i64 %v8, %v13
+  %v15 = add nsw i64 %v14, %v2
+  %v17 = sub nsw i64 %v15, 1
+  %v19 = sub nsw i64 %v17, 719162
+  ret i64 %v19
 }
 
-define internal i1 @gen_next_calendar_leap(i64 range(i64 1601, 10000) %v0) #0 {
+define internal i1 @gen_next_calendar_leap(i64 range(i64 1, 10000) %v0) #0 {
 entry:
   %.s10 = alloca i1
   %v2 = urem i64 %v0, 4
@@ -383,7 +383,7 @@ entry:
   ret i1 false
 }
 
-define internal range(i64 28, 32) i64 @gen_next_calendar_length(i64 range(i64 1601, 10000) %v0, i64 range(i64 1, 13) %v1) #0 {
+define internal range(i64 28, 32) i64 @gen_next_calendar_length(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1) #0 {
 entry:
   %.s11 = alloca i1
   %.s16 = alloca i1
@@ -442,7 +442,7 @@ entry:
   %.s10 = alloca i1
   %.s15 = alloca i1
   %.s20 = alloca i1
-  %v4 = icmp samesign slt i64 %v0, 1601
+  %v4 = icmp samesign slt i64 %v0, 1
   br i1 %v4, label %.then2, label %.else3
 .then2:
   store i1 true, ptr %.s5
@@ -488,8 +488,8 @@ entry:
   ret i1 false
 .else23:
   %v39 = call i64 @gen_next_calendar_length(i64 %v0, i64 %v1)
-  %v42 = icmp samesign sle i64 %v2, %v39
-  ret i1 %v42
+  %v41 = icmp samesign sle i64 %v2, %v39
+  ret i1 %v41
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_next_format_before(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 5) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
@@ -2906,7 +2906,7 @@ entry:
   ret i1 %v3
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~52c899ade7"(i64 range(i64 0, 3067671) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~a4922e9979"(i64 range(i64 0, 3652059) %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s13 = alloca i64
@@ -3125,7 +3125,7 @@ entry:
   ret i64 %v16
 }
 
-define internal range(i64 -83, 3067390) i64 @"next/calendar.years~1d6efb3255"(i64 range(i64 0, 8399) %v0) #0 {
+define internal range(i64 -99, 3651794) i64 @"next/calendar.years~bf8da654ee"(i64 range(i64 0, 9999) %v0) #0 {
 entry:
   %v2 = mul nuw nsw i64 365, %v0
   %v4 = udiv i64 %v0, 4

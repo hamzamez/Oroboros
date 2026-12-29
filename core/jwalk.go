@@ -211,7 +211,7 @@ func renamed(t Tail, m map[string]string) Tail {
 			if n, ok := m[name]; ok {
 				name = n
 			}
-			places[i] = Place{Name: name, At: res(pl.At), Path: pl.Path}
+			places[i] = Place{Name: name, In: pl.In, At: res(pl.At), Path: pl.Path}
 		}
 		return &Write{Places: places, Values: res(t.Values)}
 	case *Let:

@@ -328,12 +328,22 @@ type Write struct {
 
 // Place is what a write assigns: a state binder, an element of a buffer
 // `b[i]`, or a component of a record of a table of tuples `b[i][j]`; Path is the
-// record's component it names there, `p.l.m`, the others' values kept.
+// record's component it names there, `p.l.m`, the others' values kept. In is where in a record
+// the table lies whose element is written, `p.l[i]`.
 type Place struct {
 	Pos
 	Name string
+	In   []string
 	At   []Expr
 	Path []string
+}
+
+// within is the record's component a write is in: of an element's, the table's.
+func (p Place) within() []string {
+	if len(p.At) > 0 {
+		return p.In
+	}
+	return p.Path
 }
 
 // The is a claim: e's value lies in S (abstract.md §2.4). It is carried to the

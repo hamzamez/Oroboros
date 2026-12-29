@@ -214,7 +214,7 @@ func (u *UsageEnv) Of(x string, t Tail, outer bool) Usage {
 		s := u.sum(x, t.Values, outer)
 		for _, p := range t.Places {
 			s = s.Plus(u.sum(x, p.At, outer))
-			if p.Name == x && len(p.At)+len(p.Path) > 0 {
+			if p.Name == x && len(p.At)+len(p.Path) > 0 { // an element or a component, the rest of it kept
 				s = s.Plus(once)
 			}
 		}

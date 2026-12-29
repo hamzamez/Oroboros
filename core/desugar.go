@@ -498,7 +498,7 @@ func (d *desugarer) write(w *Write) *Term {
 		if n := len(p.At); n > 0 {
 			v = App(Name("set"), d.element(p, at[k][:n-1]), at[k][n-1], v)
 		}
-		return App(Name("set"), Name(p.Name), v)
+		return App(Name("set"), d.element(p, nil), v)
 	}
 	t := one(len(w.Places) - 1)
 	for k := len(w.Places) - 2; k >= 0; k-- {
@@ -510,9 +510,13 @@ func (d *desugarer) write(w *Write) *Term {
 	return App(Fn(names, t), bound...)
 }
 
-// element is place p at its first indices.
+// element is place p at its first indices: of a table in a record, `p.l[i]`, the table is the place, a component of the record's (McCarthy and
+// Painter's compound selectors; the lens of a composite is the lenses' composite).
 func (d *desugarer) element(p Place, at []*Term) *Term {
 	t := Name(p.Name)
+	for _, l := range p.In {
+		t = App(Name(GetName), Str(l), t)
+	}
 	for _, i := range at {
 		t = App(t, i)
 	}

@@ -58,6 +58,7 @@ var PlantGivenUpHolds bool
 
 // ev evaluates one entry point.
 type ev struct {
+	lentParts map[string][][]string // the parts of its parameter that a function writes by element (written.go)
 	during
 
 	inOne int        // how many of the target's own definitions the call being made is inside of (oneThing)
@@ -880,6 +881,22 @@ func (e *ev) inBuffer(p place, x Val) Val {
 	for _, l := range p.path {
 		was = e.get(was, l)
 	}
+	return e.bufferAs(was, x)
+}
+
+// bufferAs is x as a buffer at each part where was is one: a record's parts as a whole table.
+func (e *ev) bufferAs(was, x Val) Val {
+	if r, ok := x.(rec); ok && !PlantWriteUnforeseen {
+		w, ok := was.(rec)
+		if !ok || !slices.Equal(w.labels, r.labels) {
+			return x
+		}
+		vs := slices.Clone(r.vs)
+		for i := range vs {
+			vs[i] = e.bufferAs(w.vs[i], vs[i])
+		}
+		return rec{r.labels, vs}
+	}
 	if t, ok := was.(tab); !ok || !t.live {
 		return x
 	}
@@ -1080,7 +1097,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return e.eval(t.Body, in)
 		})
 	case Adopt:
-		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
+		return e.eval(t.Body, &env{[]Val{e.adopt(e.apartFrom(e.eval(t.X, en), t.X, en, t.Body))}, en})
 	case Assign:
 		p := e.lent(t.P, en)
 		if a, ok := t.X.(App); ok {
@@ -1202,7 +1219,7 @@ var PlantCallPastACrash bool
 
 // cell is the environment a state binder's scope runs in.
 func (e *ev) cell(t Cell, en *env) *env {
-	v := e.eval(t.Init, en)
+	v := e.ownFirst(e.apartFrom(e.eval(t.Init, en), t.Init, en, t.Body), t.Body)
 	e.nloc++
 	if t.Name != "" {
 		if e.placeName == nil {

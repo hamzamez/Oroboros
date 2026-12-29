@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 444 planted faults, registered so that a memo can key on the active ones.
+// 447 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":  &PlantAbsenceComparedInAClaim,
@@ -295,6 +295,7 @@ func init() {
 		"PlantPartEscaped":              &PlantPartEscaped,
 		"PlantPartHeldByOffset":         &PlantPartHeldByOffset,
 		"PlantPartOfPartNested":         &PlantPartOfPartNested,
+		"PlantPartOwnEachRound":         &PlantPartOwnEachRound,
 		"PlantPartUnowed":               &PlantPartUnowed,
 		"PlantPartsByCount":             &PlantPartsByCount,
 		"PlantPartsLengthUnsaid":        &PlantPartsLengthUnsaid,
@@ -440,6 +441,7 @@ func init() {
 		"PlantUnstatedAtUnknowns":       &PlantUnstatedAtUnknowns,
 		"PlantUntoldExplained":          &PlantUntoldExplained,
 		"PlantValueStored":              &PlantValueStored,
+		"PlantVarShares":                &PlantVarShares,
 		"PlantVariantHasNoLine":         &PlantVariantHasNoLine,
 		"PlantVariantProjected":         &PlantVariantProjected,
 		"PlantVariantSaidAsTuple":       &PlantVariantSaidAsTuple,
@@ -448,6 +450,7 @@ func init() {
 		"PlantWatchDoes":                &PlantWatchDoes,
 		"PlantWhereByParameters":        &PlantWhereByParameters,
 		"PlantWhereTablesUnmade":        &PlantWhereTablesUnmade,
+		"PlantWriteUnforeseen":          &PlantWriteUnforeseen,
 		"PlantWritingCallIsUnit":        &PlantWritingCallIsUnit,
 		"PlantWrittenLiteralShared":     &PlantWrittenLiteralShared,
 		"PlantWrittenOnce":              &PlantWrittenOnce,

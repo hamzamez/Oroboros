@@ -2,6 +2,7 @@ package eval
 
 import (
 	"os"
+	"slices"
 	"strconv"
 
 	"github.com/hamzamez/oroboros/core"
@@ -72,7 +73,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 	case Build:
 		e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
 	case Adopt:
-		e.tail(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en}, xs, cs)
+		e.tail(t.Body, &env{[]Val{e.adopt(e.apartFrom(e.eval(t.X, en), t.X, en, t.Body))}, en}, xs, cs)
 	case The:
 		e.tail(t.X, en, xs, cs)
 	case App:
@@ -216,11 +217,11 @@ func (e *ev) loop(t Loop, en *env) Val {
 		// buffer's version of it (a host it was lent to wrote its copy, own), every round after the first would copy it again;
 		// the copy is the entry's, once, and the loop carries the place's storage (lp: ConstantTimeCopy in a loop copied six
 		// bytes a round). PlantOwnEachRound leaves the copy in the body.
-		if ids := e.ownAtEntry(store, outer, cs); len(ids) > 0 {
+		if own := e.ownAtEntry(store, outer, cs); len(own) > 0 {
 			e.undo(snap)
 			e.forget(gone)
-			for _, id := range ids {
-				e.store[id] = e.adopt(e.store[id])
+			for _, p := range own {
+				e.store[p.l] = e.ownedAt(e.store[p.l], p.path)
 			}
 			state, store, mark = opened(tup{vs: inits}), copyStore(e.store), e.b.Next()
 			continue
@@ -331,34 +332,69 @@ func enter0(enter []Val, i, n int) (dyn, bool) {
 	return d, ok
 }
 
-// ownAtEntry are the places that enter the loop holding a value and that a back edge brings back as a buffer's version: each is
-// given its own copy in front of the loop.
-func (e *ev) ownAtEntry(store map[int]Val, outer int, cs []exit) (ids []int) {
+// ownAtEntry are the parts of places that enter the loop holding a value and that a back edge brings back as a buffer's version: each is
+// given its own copy in front of the loop. A record's part is one as a whole place is: `l.t` was copied again by every round that wrote it, n² for n stores. PlantPartOwnEachRound.
+func (e *ev) ownAtEntry(store map[int]Val, outer int, cs []exit) (own []place) {
 	if PlantOwnEachRound {
 		return nil
 	}
 	for id := 1; id <= outer; id++ {
-		switch v := e.store[id].(type) {
-		case tab:
-			if v.live {
-				continue
-			}
-		case graph, rule:
-		default:
-			continue
-		}
 		if _, ok := store[id]; !ok {
 			continue
 		}
+		var back []Val
 		for _, c := range cs {
-			if t, ok := c.store[id].(tab); ok && t.live && !c.r.closed {
-				ids = append(ids, id)
-				break
+			if !c.r.closed {
+				back = append(back, c.store[id])
 			}
 		}
+		ownParts(e.store[id], back, nil, func(path []string) { own = append(own, place{l: id, path: path}) })
 	}
-	return ids
+	return own
 }
+
+// ownParts says each part of v, a value, that one of back has a buffer's version of.
+func ownParts(v Val, back []Val, path []string, say func([]string)) {
+	switch v := v.(type) {
+	case tab:
+		if v.live {
+			return
+		}
+	case graph, rule:
+	case rec:
+		for i, l := range v.labels {
+			var parts []Val
+			for _, b := range back {
+				if r, ok := b.(rec); ok && slices.Equal(r.labels, v.labels) {
+					parts = append(parts, r.vs[i])
+				}
+			}
+			if len(parts) > 0 && !PlantPartOwnEachRound {
+				ownParts(v.vs[i], parts, append(slices.Clone(path), l), say)
+			}
+		}
+		return
+	default:
+		return
+	}
+	for _, b := range back {
+		if t, ok := b.(tab); ok && t.live {
+			say(path)
+			return
+		}
+	}
+}
+
+// ownedAt is v with a buffer of its own at a part.
+func (e *ev) ownedAt(v Val, path []string) Val {
+	if len(path) == 0 {
+		return e.adopt(v)
+	}
+	return e.override(v, path[0], e.ownedAt(e.get(v, path[0]), path[1:]))
+}
+
+// PlantPartOwnEachRound leaves the copy of a record's table in the loop's body, as before (TestARecordsTableIsWrittenInPlace).
+var PlantPartOwnEachRound bool
 
 // PlantOwnEachRound leaves a lent place's copy in the loop's body, made every round (TestALentValueIsCopied).
 var PlantOwnEachRound bool

@@ -2560,9 +2560,20 @@ func (p *parser) isWrite() bool {
 // PlantStoreLineLost leaves a store the line of its block's first statement, as before (TestAStoreSaysItsLine).
 var PlantStoreLineLost bool
 
-// place reads what a write names: `x`, `b[i]`, `b[i][j]`, `p.l`, `b[i].l`.
+// place reads what a write names: `x`, `b[i]`, `b[i][j]`, `p.l`, `b[i].l`, `p.l[i]`.
 func (p *parser) place() (Place, error) {
 	pl := Place{Name: p.name()}
+	labels := func() (ls []string) {
+		for p.is(".") && p.peekN(1).kind == tIdent {
+			p.next()
+			ls = append(ls, Unspell(p.next().text))
+		}
+		return ls
+	}
+	if pl.In = labels(); !p.is("[") {
+		pl.In, pl.Path = nil, pl.In
+		return pl, nil
+	}
 	for p.accept("[") {
 		p.open(true)
 		i, err := p.expr()
@@ -2575,14 +2586,10 @@ func (p *parser) place() (Place, error) {
 		}
 		pl.At = append(pl.At, i)
 	}
-	// the record's component it names, p.l.m := e (ADR 0128)
-	for p.is(".") && p.peekN(1).kind == tIdent {
-		p.next()
-		pl.Path = append(pl.Path, Unspell(p.next().text))
-	}
-	if len(pl.Path) > 0 && p.is("[") {
-		return pl, p.errorf("a write indexes a table and then names a record's component, " +
-			"`b[i].l := e`; a table inside a record is written whole, `p := p with { l : … }`")
+	// the component of the element it names, b[i].l.m := e (ADR 0128)
+	if pl.Path = labels(); len(pl.Path) > 0 && p.is("[") {
+		return pl, p.errorf("a table within a table's element is written whole, " +
+			"`b[i].l := e`: a table's elements are values, and none holds a place of its own")
 	}
 	return pl, nil
 }
@@ -2623,7 +2630,7 @@ func (p *parser) write() (*Write, error) {
 	// written left to right where they do not (Gries 1981).
 	for i, a := range w.Places {
 		for _, b := range w.Places[:i] {
-			if a.Name == b.Name && (len(a.At) == 0 || len(b.At) == 0) && prefixPath(a.Path, b.Path) && !PlantPlaceWrittenTwice {
+			if a.Name == b.Name && (len(a.At) == 0 || len(b.At) == 0) && prefixPath(a.within(), b.within()) && !PlantPlaceWrittenTwice {
 				return nil, p.errorf("%s is written twice in one assignment, whose places are distinct (Dijkstra's "+
 					"concurrent assignment; docs/spec/local.md §2.1): write one, and then the other", Spell(a.Name))
 			}
@@ -4150,7 +4157,7 @@ func writesElement(t any, x string) bool {
 			}
 			if w, ok := v.Interface().(*Write); ok {
 				for _, p := range w.Places {
-					if p.Name == x && len(p.At) > 0 {
+					if p.Name == x && len(p.At) > 0 && len(p.In) == 0 {
 						found = true
 						return
 					}

@@ -193,6 +193,7 @@ func TestAListIsReadWhereThereIsOne(t *testing.T) {
 		return "use next/list\nuse io\nuse time\nfn said(n ∈ Int) (Int) { io.print_int(n); n }\nexport fn main() () {\n    n = if time.unix() < 0 { 9 } else { 1 }\n    p = list.new(0)\n    l = list.of(p) {n, 2, 3}\n    show = fn(l) { io.print_line(p.fold(l, \"\", fn(s, x) { s ++ decimal(x) ++ \" \" })) }\n    " + body + "\n}\n"
 	}
 	for _, c := range [][2]string{
+		{"show(p.fold(l, p.empty(), fn(r, x) { p.cons(2 * x, r) }))", "6 4 2"}, // a fold that makes a list in the pool it goes over
 		{"io.print_int(p.head(p.empty()))", "!pair requires 0 < k"},
 		{"io.print_int(p.tail(p.empty()))", "!pair requires 0 < k"},
 		{"io.print_int(p.head(7))", "!pair requires k < n"},
@@ -202,7 +203,7 @@ func TestAListIsReadWhereThereIsOne(t *testing.T) {
 		{"show(list.of(p) { })\n    show(list.of(p) {(n + 1) * 2, if n > 5 || n < 0 { 5 } else { 6 }})", "4 6"},
 		{"q = list.new(\"\")\n    io.print_line(q.fold(list.of(q) {\"a, b | \\\"c\", \"d\"}, \"\", fn(s, x) { s ++ x }))", "a, b | \"cd"},
 		{"case p.open(p.tail(l)) { 'none -> (); 'some((x, rest)) -> { io.print_int(x); show(rest) } }", "2 3"},
-		{"show(list.of(p) {1, , 2})", "!`, , 2})`: a thing is missing here"},
+		{"show(list.of(p) {1, , 2})", "!`, , 2`: a thing is missing here"},
 		{"show(list.of(p) {1, 2,})", "!a thing is missing here"},
 		{"show(list.of(p) {| l})", "!a thing is missing here"},
 		{"show(list.of(p) {1 |})", "!after this stands the list it goes on with"},

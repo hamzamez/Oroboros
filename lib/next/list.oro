@@ -21,7 +21,7 @@
 // one, each its own way: the ways of a search, the names around a place in a program, what there was before each change. Else take a sequence, or a table.
 //
 // THE POOL ONLY GROWS. A pair that no list reaches any more stays, since nobody counts who has it. A loop of a million rounds that makes a pair a round has a million pairs at its end. Where the lists of one round are nobody's in the
-// next, `clear` begins again in the same room; and a pool ends with the block it is made in. It holds 2^30 pairs, and one more ends the program.
+// next, `clear` begins again in the same room; and a pool ends with the block it is made in. It holds 2^30 - 17 pairs, and one more ends the program.
 //
 // PROVEN, for every set: the head of cons(x, l) is x and its tail is l; cons changes no pair there is (`cons`), and where no pair is changed no list is (`kept`); a tail is a smaller number than its list, so that going down one ends (`tail`);
 // a table has the list's things in their order, and all of them (`table`). TRIED, on random lists: that reverse twice is nothing done, and what fold, map, append and onto give (cmd/build/nextconslist_test.go).
@@ -90,6 +90,7 @@ pub fn new(e) {
         ok : fn() { sound(p) }
     }
 }
+
 // A list as it is written, its things worked out in the order they stand in.
 pub notation of(p, w ∈ String, it) {
     b = utf8_encode(w)
@@ -113,8 +114,9 @@ fn blank(b, a, h) { loop i = a { i >= h -> true; chars.blank(b[i]) -> again(i + 
 // behind the `"` that ends the text that is open at i
 fn past(b, i) { loop i = i { i >= len(b) -> i; b[i] == 34 -> i + 1; b[i] == 92 -> again(i + 2); else -> again(i + 1) } }
 
-// what is so of every pool
+// where nothing is asked to be known of a table
 fn silent(t, i, at) { true }
+// what is so of every pool
 fn sound(p) { 1 <= p.size && p.size <= len(p.heads) && len(p.tails) == len(p.heads) && len(p.heads) <= 2^30 + 16 && (∀ k ∈ 1..p.size - 1 : 0 <= p.tails[k] && p.tails[k] < k) }
 
 fn onto(p inout, t, l, e) {
@@ -143,12 +145,12 @@ fn put(p inout, x, l, e) {
     p.size - 1
 }
 // m over l's things. No more than `left` are to come, which is there for the proof that it ends
-fn over(p, l, m) {
+fn over(p inout, l, m) {
     a = m.open()
-    loop at = l, left = l invariant 0 <= at && at <= left && at < p.size {
+    loop at = l, left = l invariant 0 <= at && at <= left && at < p.size && sound(p) {
         at == 0 -> a.answer()
         a.full() -> a.answer()
-        else -> { a.put(p.heads[at]); again(p.tails[at], left - 1) }
+        else -> { rest = p.tails[at]; a.put(p.heads[at]); again(rest, left - 1) }
     }
 }
 // k, one of the n lists there are, and one that is not empty

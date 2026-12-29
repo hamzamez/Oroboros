@@ -1353,7 +1353,11 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.remove(as[0], as[1])
 	case "map-keys":
 		m := as[0]
-		return tab{shape: dyn{-1}, cols: []Val{e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})}}
+		ks := e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})
+		if !PlantKeysOfNoSort {
+			e.sortIs(ks.v, "array int") // a map is from integers
+		}
+		return tab{shape: dyn{-1}, cols: []Val{ks}}
 	}
 	if p.Index && len(as) == 2 && (core.ArrayElem(p.Args[0]) != "" || core.ArrayElem(e.tg.UnfoldType("", p.Args[0])) != "") {
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: e.atoms(as)})

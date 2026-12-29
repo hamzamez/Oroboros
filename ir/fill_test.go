@@ -70,6 +70,15 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 		{"a count and a guard reading two tables' lengths", "export fn f(a ∈ Array(0..9), b ∈ Array(0..9), k ∈ 0..1000) (Int) where len(a) > 0 && len(b) <= len(a) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..len(a)-1 }; loop i = 0, c = k { i >= len(b) -> o; else -> { o[i] := c % 7; again(i + 1, c / 7) } } }\n" +
 			"    t[0]\n}\n", false},
+		{"a read of the buffer in an arm of the if that makes the element", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i >= n -> o; else -> { o[i] := if i + 1 < n && k > 5 { o[i + 1] + 1 } else { 3 }; again(i + 1) } } }\n" +
+			"    t[0]\n}\n", false},
+		{"an if that makes the element and reads another table", "export fn f(a ∈ Array(0..9), n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i >= n -> o; else -> { o[i] := if i < len(a) && k > 5 { a[i] + 1 } else { 3 }; again(i + 1) } } }\n" +
+			"    t[0]\n}\n", true},
+		{"a loop of its own that reads it before", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    var o := array { 0 : _ ∈ 0..n-1 }\n    s = loop j = 0, s = 0 invariant 0 <= j { j >= n || s > 999 -> s; else -> again(j + 1, s + o[j]) }\n" +
+			"    loop i = 0 { i >= n -> (); else -> { o[i] := k % 7; again(i + 1) } }\n    o[0] + s % 5\n}\n", false},
 		{"a fill read where nothing wrote, the sieve's shape", "export fn f(n ∈ 2..100, k ∈ 0..99) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; o[k % n] := 1; o }\n" +
 			"    t[0] + t[1]\n}\n", false},
@@ -82,6 +91,13 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 		if got[0] != c.dead {
 			t.Errorf("%s: fill dead = %v, want %v", c.name, got[0], c.dead)
 		}
+	}
+	PlantFillWithinUnseen = true
+	got := fillOf(t, "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n"+
+		"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i >= n -> o; else -> { o[i] := if i + 1 < n && k > 5 { o[i + 1] + 1 } else { 3 }; again(i + 1) } } }\n    t[0]\n}\n")
+	PlantFillWithinUnseen = false
+	if len(got) == 0 || !got[0] {
+		t.Errorf("with no region looked into, a buffer read in one should be taken as full; got %v", got)
 	}
 	// THE PLANTED FAULT checks only the tail's first store: the tail missing a
 	// slot is then taken as born full, its last element the heap's

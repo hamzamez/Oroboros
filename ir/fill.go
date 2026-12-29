@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -147,7 +148,7 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 				return true
 			}
 		}
-		return false
+		return within(st, chain)
 	}
 	// Before the loop: no read of the buffer. The loop must be the body's one
 	// statement that carries it.
@@ -158,6 +159,9 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 				return nil
 			}
 			continue
+		}
+		if within(st, chain) {
+			return nil // a loop that reads it and does not carry it, or by its name outside
 		}
 		k := -1
 		for j, a := range st.Args {
@@ -176,6 +180,29 @@ func fillLoop(f *Func, s *Stmt) *Stmt {
 	}
 	return nil
 }
+
+// within is whether a region of s names one of vs. An element made by an `if` whose arm reads the buffer read the zeros of a buffer taken for one whose zeros nobody reads, and on windows what was in the memory before
+// (fillwithin-2026-12-29). PlantFillWithinUnseen looks at a statement's own arguments alone.
+func within(s *Stmt, vs map[V]bool) bool {
+	if PlantFillWithinUnseen {
+		return false
+	}
+	var names func(r *Region) bool
+	any := func(as []V) bool { return slices.ContainsFunc(as, func(v V) bool { return vs[v] }) }
+	names = func(r *Region) bool {
+		if r == nil {
+			return false
+		}
+		if any(r.Args) || slices.ContainsFunc(r.Pis, func(p Pi) bool { return vs[p.Of] || vs[p.Other] }) || names(r.Then) || names(r.Else) {
+			return true
+		}
+		return slices.ContainsFunc(r.Stmts, func(q Stmt) bool { return any(q.Args) || slices.ContainsFunc(q.Sub, names) })
+	}
+	return slices.ContainsFunc(s.Sub, names)
+}
+
+// PlantFillWithinUnseen is the fault (TestTheWrittenPrefixTheorem, TestAnEntryMadeByAnIfReadsZeros).
+var PlantFillWithinUnseen bool
 
 // loopWritesAll is the written-prefix theorem on loop l, whose k-th parameter
 // carries the buffer: some parameter j is a counter from 0 by +1 leaving on
@@ -279,6 +306,9 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 			for _, a := range st.Args {
 				touches = touches || chain[a]
 			}
+			if within(st, chain) {
+				return false // read or written in a region of its own, an arm of the `if` that makes an element
+			}
 			if !touches {
 				continue
 			}
@@ -333,6 +363,9 @@ func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine 
 		touches := false
 		for _, a := range st.Args {
 			touches = touches || chain[a]
+		}
+		if within(st, chain) {
+			return false
 		}
 		if !touches {
 			continue

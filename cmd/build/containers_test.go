@@ -296,8 +296,8 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 	for _, c := range []struct{ what, module, of, to, why string }{
 		{"a put into a queue that may be full", "ring", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "put(Int) requires q < len(q.items), which does not follow"}, // (q.size, which the refusal should say)
 		{"a take from a queue that may be empty", "ring", "i < 200 && q.size() > 0 ->", "i < 200 ->", ""},
-		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "push requires q < len(q.items), which does not follow"},
-		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "push requires x ∈ S, which does not follow"},
+		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "push(0..99) requires q < len(q.items), which does not follow"},
+		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "push(0..99)'s parameter x is in 0..99, which is not proven here"},
 		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "next/heap"},
 		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "`.commuting(0..1048576 - 1, m.op), which does not hold"},
 		{"an op grouping matters to", "fenwick", "(x + y) mod 2^20", "(x * y + 1) mod 2^20", "m.op"},

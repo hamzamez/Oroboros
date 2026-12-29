@@ -54,6 +54,10 @@ func TestASetWithAConditionIsGivenToACall(t *testing.T) {
 		// a name for a set with no end is a set as another is
 		count = "use io\n" + first + "set Count = Nat\nset Even = set { x ∈ Nat : x % 2 == 0 }\nexport fn main() () {\n    a = first(Count, array { 7 })\n    b = first(Even, array { 8 })\n    io.print_int(a + b)\n}\n"
 	)
+	// a condition that is given is said of every element, and so of the first
+	const law = head + "fn all(is ∈ fn(x ∈ Int) (Bool) pure, t ∈ Array(Int)) (r ∈ Int) where len(t) > 0 && (∀ k ∈ 0..len(t) - 1 : is(t[k])) ensure is(r) { t[0] }\n" +
+		main + "    io.print_int(all(fn(x) { x <= n }, alloc(array { n - k : k ∈ 0..n })))\n}\n"
+	answersOn(t, law, "5", "go")
 	answersOn(t, ranges, "f 5", "go", "windows", "browser")
 	answersOn(t, sorted, "0 0", "go", "windows")
 	for _, c := range [][2]string{{said, "a"}, {rows, "5"}, {capped, "2"}, {count, "15"},
@@ -70,7 +74,7 @@ func TestASetWithAConditionIsGivenToACall(t *testing.T) {
 	withFault(t, &eval.PlantLowerEndLost, lower, "!first requires", "go")
 	withFault(t, &eval.PlantAskedOfNoSet, beyond, "!has is given a set with a condition, which is not built for it", "go")
 	withFault(t, &eval.PlantConsequenceUnasked, past, "!next", "go")
-	withFault(t, &ir.PlantPredicateByItsText, ranges, "f 5", "go")
+	withFault(t, &ir.PlantPredicateByItsText, law, "5", "go")
 	withFault(t, &ir.PlantPredicateOfNothing, capped, "2", "go")
 }
 

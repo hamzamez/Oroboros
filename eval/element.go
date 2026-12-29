@@ -551,9 +551,6 @@ func (e *ev) owedFormula(f func() Val) (p *ir.Prop, args []ir.V, why string) {
 func (e *ev) asTables(as []Val) []Val {
 	out := append([]Val(nil), as...)
 	for i, a := range out {
-		if _, lent := a.(place); lent && !PlantLentTableRead {
-			continue
-		}
 		r := e.read(a)
 		switch r.(type) {
 		case rule, graph, seg:

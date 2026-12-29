@@ -143,7 +143,7 @@ func TestAKeyedHeapThatBrokeItsWordIsRefused(t *testing.T) {
 		{"a later key brought up and not down", "keyed", "} else { sink(a, h, place, key, size, at, up) }", "} else { () }", "moved"},
 		{"the greater child", "keyed", "a[b + 1] < a[b] { b + 1 } else { b }", "a[b + 1] < a[b] { b } else { b + 1 }", "child"},
 		{"the last that has a child left as it is", "heap", "loop i = n / 2", "loop i = n / 2 - 1", "invariant"},
-		{"nothing brought down", "heap", "{ lower(S, h, i - 1, n, c, up); again(i - 1) }", "{ again(i - 1) }", "arranged, line"},
+		{"nothing brought down", "heap", "{ lower(S, h, i - 1, n, c, up); again(i - 1) }", "{ again(i - 1) }", "arranged(Int), line"},
 	} {
 		b, err := os.ReadFile("../../lib/next/" + c.module + ".oro")
 		if err != nil {
@@ -170,7 +170,7 @@ func TestAKeyedHeapAsksWhatItNeeds(t *testing.T) {
 	}
 	refusedWith(t, "a pop of one that is empty", strings.Replace(keyedUsed, first+second, "", 1), nil, "pop requires 0 < q")
 	refusedWith(t, "a thing there is not", strings.Replace(keyedUsed, "q.set(3, time.unix() mod 500)", "q.set(9, time.unix() mod 500)", 1), nil, "9 < len(q.key)")
-	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 0, 9,", "}, 0, 7,", 1), nil, "8 <= len(q.items)")
+	refusedWith(t, "a table with no room for it", strings.Replace(heapedUsed, "}, 0, 9,", "}, 0, 7,", 1), nil, "requires q.size <= len(q.items), which is false")
 	// a Fenwick tree of the greatest, which has no way back, asked for a stretch
 	refusedWith(t, "a stretch of the greatest", "use next/fenwick\nuse io\nexport fn main() () {\n    q = fenwick.new(9, 100, record { op : fn(x, y) { if x > y { x } else { y } }, unit : 0 })\n    q.add(3, 5); io.print_int(q.stretch(2, 4))\n}\n", nil, "back")
 }

@@ -154,8 +154,8 @@ func TestAKeyedHeapIsOneThing(t *testing.T) {
 func TestAHeapIsOneThing(t *testing.T) {
 	planted.Beside(t)
 	answersOn(t, heapLent, "98", "go", "windows", "browser") // of 1 8 5 2 9 and 6
-	answersOn(t, strings.Replace(heapLent, "c(a, b) <= 0", "c(b, a) <= 0", 1), "!two, line", "go")
-	answersOn(t, strings.Replace(heapLent, "    heap.arrange(0..9, q, fn(x, y) { y - x })\n", "", 1), "!push requires", "go") // a table that nobody arranged
+	answersOn(t, strings.Replace(heapLent, "c(a, b) <= 0", "c(b, a) <= 0", 1), "!two(0..9), line", "go")
+	answersOn(t, strings.Replace(heapLent, "    heap.arrange(0..9, q, fn(x, y) { y - x })\n", "", 1), "!push(0..9) requires", "go") // a table that nobody arranged
 	if !planted.Due(t) {
 		return
 	}

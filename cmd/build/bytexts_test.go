@@ -234,12 +234,8 @@ func TestATableTurnedIsInItsSet(t *testing.T) {
 
 // A `var` THAT IS LENT IS THE CALLER'S, whatever is known of what it holds: a definition that speaks of a function of the logic was given the value of a table made of what is known, and could not write it.
 func TestALentTableKnownIsLent(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	const of = "use next/heap\nuse io\nexport fn main() () {\n    h = heap.of(array { 7, 3, 9, 4 }, 0, 6, fn(x, y) { y - x })\n    h.push(8)\n    io.print_int(h.pop())\n    io.print_int(h.pop())\n}\n"
 	answersOn(t, of, "9 8", "go", "windows")
 	answersOn(t, lentKnown, "3", "go")
-	if !planted.Due(t) {
-		return
-	}
-	withFault(t, &eval.PlantLentTableRead, of, "9 8", "go")
 }

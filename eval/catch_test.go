@@ -17,6 +17,8 @@ var catchesAlone = map[string]string{
 	"claimRefused":    "its evaluator is this claim's own",
 	"provenFreely":    "its evaluator is the member's at texts",
 	"uncalledAtTexts": "its evaluator is made for the one question",
+	"followsFrom":     "its evaluators are the proof's own",
+	"stages":          "its evaluator is this definition's own",
 	"entry":           "its evaluator is this entry's own",
 	"keeping":         "its evaluator is the function's the host keeps",
 	"proveLogic":      "each lemma's evaluator is its own",

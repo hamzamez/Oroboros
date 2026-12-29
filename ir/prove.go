@@ -2393,6 +2393,22 @@ func (x *prover) named(f *presburger.Formula) []string {
 	return ns
 }
 
+// deeper is the depth of what exit r of a choice at depth hands over. A CHAIN IS ONE CHOICE, `a -> …; b -> …; else -> …`, held as choices one in another: an exit that hands on what the choice at its end gave is no deeper. The bound is on
+// choices of choices, whose exits multiply, and a chain's are added; counted a depth each, nothing was known of a fifth arm or a later one, and a loop with six operations of a list in a `case` was refused (chains-2026-12-29).
+func (x *prover) deeper(r *Region, depth int) int {
+	if n := len(r.Stmts); n > 0 && r.Stmts[n-1].Op == OIf && !PlantChainIsDeep {
+		for _, a := range r.Args {
+			if slices.Contains(r.Stmts[n-1].Res, x.rep(a)) {
+				return depth
+			}
+		}
+	}
+	return depth + 1
+}
+
+// PlantChainIsDeep counts each arm of a chain a choice deeper, as before (TestAChainIsOneChoice).
+var PlantChainIsDeep bool
+
 // joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
 func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 	if depth > 4 {
@@ -2430,7 +2446,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 				return
 			}
 			q := x.query(x.way(r, len(r.Stmts), sub), true)
-			q.depth = depth + 1
+			q.depth = x.deeper(r, depth)
 			end := x.place[r].Past(len(r.Stmts) - 1)
 			for k, v := range s.Res {
 				if k >= len(r.Args) || x.unchosen(r.Args[k]) {
@@ -4157,7 +4173,7 @@ func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 			return
 		}
 		asked++
-		all = x.holdsFrom(r, len(r.Stmts), p, there, depth+1)
+		all = x.holdsFrom(r, len(r.Stmts), p, there, x.deeper(r, depth))
 	}
 	for _, sub := range s.Sub {
 		exit(sub)

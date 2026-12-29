@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1131 planted faults, registered so that a memo can key on the active ones.
+// 1139 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -136,6 +136,7 @@ func init() {
 		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
 		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
 		"PlantChoiceOfTablesUnread":         &PlantChoiceOfTablesUnread,
+		"PlantChosenConstantOfN":            &PlantChosenConstantOfN,
 		"PlantClaimArithmeticUnmoded":       &PlantClaimArithmeticUnmoded,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimEnds":                    &PlantClaimEnds,
@@ -197,6 +198,8 @@ func init() {
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsKnownWhereMade":      &PlantConstantsKnownWhereMade,
 		"PlantConstantsOfAnyPlace":          &PlantConstantsOfAnyPlace,
+		"PlantConversionF64Alone":           &PlantConversionF64Alone,
+		"PlantConversionRounds":             &PlantConversionRounds,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
 		"PlantCopyOfAnyLength":              &PlantCopyOfAnyLength,
 		"PlantCopyTwice":                    &PlantCopyTwice,
@@ -238,6 +241,7 @@ func init() {
 		"PlantDivisorPastTheWord":           &PlantDivisorPastTheWord,
 		"PlantDivisorUnproven":              &PlantDivisorUnproven,
 		"PlantDoorOpen":                     &PlantDoorOpen,
+		"PlantDoubleComparedByTheGrid":      &PlantDoubleComparedByTheGrid,
 		"PlantDoubleDigitsSwapped":          &PlantDoubleDigitsSwapped,
 		"PlantDoubleEscape":                 &PlantDoubleEscape,
 		"PlantDoubleJoinsWords":             &PlantDoubleJoinsWords,
@@ -258,6 +262,7 @@ func init() {
 		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEachReadItsOwn":               &PlantEachReadItsOwn,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
+		"PlantEitherUnread":                 &PlantEitherUnread,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
 		"PlantElemWordOfOneTable":           &PlantElemWordOfOneTable,
@@ -341,6 +346,7 @@ func init() {
 		"PlantFitOfOneWord":                 &PlantFitOfOneWord,
 		"PlantFitUnasked":                   &PlantFitUnasked,
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
+		"PlantFloatTableUnproven":           &PlantFloatTableUnproven,
 		"PlantFlowAskedAlone":               &PlantFlowAskedAlone,
 		"PlantFlowForgotten":                &PlantFlowForgotten,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
@@ -446,6 +452,7 @@ func init() {
 		"PlantInstanceUnfixed":              &PlantInstanceUnfixed,
 		"PlantInstanceUnsaid":               &PlantInstanceUnsaid,
 		"PlantInstanceWithoutGoal":          &PlantInstanceWithoutGoal,
+		"PlantIntegerNotIncluded":           &PlantIntegerNotIncluded,
 		"PlantIntervalOfAName":              &PlantIntervalOfAName,
 		"PlantInvariantUnassumed":           &PlantInvariantUnassumed,
 		"PlantJoinAnywhere":                 &PlantJoinAnywhere,
@@ -929,6 +936,7 @@ func init() {
 		"PlantSplitLengthAsked":             &PlantSplitLengthAsked,
 		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
 		"PlantSquareBox":                    &PlantSquareBox,
+		"PlantSquareOfTwo":                  &PlantSquareOfTwo,
 		"PlantSquareUncut":                  &PlantSquareUncut,
 		"PlantSrcNotInherited":              &PlantSrcNotInherited,
 		"PlantSrcUnguarded":                 &PlantSrcUnguarded,

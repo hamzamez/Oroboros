@@ -68,8 +68,8 @@ func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantGeneralVerdict = true
-	defer func() { eval.PlantGeneralVerdict = false }()
+	eval.PlantGeneralVerdict, ir.PlantChosenConstantOfN = true, true // and a chosen constant is of N, as it was: the general code is right without it (f32ints-2026-12-29)
+	defer func() { eval.PlantGeneralVerdict, ir.PlantChosenConstantOfN = false, false }()
 	_, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil)
 	if err == nil || !strings.Contains(err.Error(), "a number of N in a table, a map or a cell") && !strings.Contains(err.Error(), "a value is N, but Int is required here") {
 		t.Fatalf("under the planted fault: %v", err)

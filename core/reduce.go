@@ -1482,7 +1482,7 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 	return &Term{Kind: KApp, Kids: kids, Line: t.Line}, nil
 }
 
-// PlantRoundedAtNoSet leaves the set of a rounding as the definition names it (TestAnArmOfNumbersWithAPoint).
+// PlantRoundedAtNoSet leaves the set of a rounding as the file or the definition names it (TestAnArmOfNumbersWithAPoint, TestARoundingOntoATargetsSet).
 var PlantRoundedAtNoSet bool
 
 // claimSetAt is the kid of a claim's mark in a body that is its set's spelling, 0 for any other term.
@@ -1492,7 +1492,7 @@ func claimSetAt(t *Term) int {
 		switch t.Kids[0].Name {
 		case AscribeName, SortClaimName, SetOfName:
 			at = 1
-		case RoundName: // round(S, x), S a set the definition is given
+		case RoundName: // the set rounded onto: `round(S, x)`, S a set the definition is given, and `round(g.F32, e)` where the file says `use glsl as g`
 			if !PlantRoundedAtNoSet {
 				at = 1
 			}

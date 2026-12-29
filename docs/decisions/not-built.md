@@ -652,11 +652,10 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - the laws of a way over 0..99 are asked case by case at every use, a million for the grouping of three: 18 s for a small program, and 0.6 with 2^32;
 - the heap's proofs from an empty store cost 17 to 31% more on Windows than when its parts were lent apart. The cause was not found.
 
-**From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, 2026-12-29; four of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
+**From a target made outside the compiler** (the raylib session's GLSL, its walls 23 to 38, 2026-12-29; two of them are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
 - **a target cannot say how near an operation is**: GLSL's `a / b` is within 2.5 units of the last place and not `a ÷ b` rounded, so that target has no division;
-- **an integer beside a number of `F32`** is not converted, only beside one of `F64` (`conversion` of `ir/doubles.go`); one that an `if` chose beside neither; and an integer given where a `float` is asked ends at the verifier, with no line of the program;
-- `round(glsl.F32, x + 1)`, the set named by the target's module, is "not rounded", where `num.F32` is taken;
-- **what is known of a double**: its set's ends reach the proof that a sum does not overflow and not an `assert`, and in a `where` the other way round; a loop that doubles one is unbounded; a rounded square is not known to be 0 or more; `r == x || r == y` in an `ensure` gives no range; `where 0 <= x && x <= 2^60` on an `F32` asks for an integer;
+- **what is known of a double**: a `where` that bounds one is not read by a rounding; a loop that doubles one is unbounded; `where 0 <= x && x <= 2^60` on an `F32` asks for an integer;
+- **a table of C's `float`s** is four bytes an element on Windows ([f32ints](../../gauntlet/results/f32ints-2026-12-29.md)), and cannot be given to a C function yet, as raylib's vertices would be: whether the parameter is `Array(F32)` or `Array(llvm.float)`, and what is known of what C wrote, which may be NaN, is **hamza**'s; one table that a boundary says is of `F32` on one side and of `F64` on the other is refused on Windows, where Go takes it; a row, a map's value and what C answered stay at eight bytes;
 - **the IR's text** has no names of parameters, does not say the host's type of a set (`sampler2D`), and writes a type `num` that ir.md §4.1 does not list;
 - a notation is refused on a target with no `String`, though its text is read while compiling;
 - an operation that a claim's or a program's `mod` or `^` is made of is not asked of a target with its own printer: `x mod 3` is accepted where `%` has no `realize`, and the printer meets it ([sixgaps](../../gauntlet/results/sixgaps-2026-12-29.md));

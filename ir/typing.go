@@ -50,6 +50,7 @@ type unifier struct {
 	pending [][2]int
 	aliases *aliases   // what a host atom inverts to (aliasOf)
 	nsort   map[V]bool // the values whose least sort is N (numSorts)
+	konst   map[V]bool // an integer written there
 	dbl     map[V]bool // the values held as doubles (numSorts)
 	process bool       // the function is a process, whose numbers are numerals of any length where it is begun with one, and are chosen after it is typed
 }
@@ -393,6 +394,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	// clashed in the verifier (examples/os/du.oro). In program order a value is
 	// typed where it is defined, before any use can clash with it.
 	u.nsort, u.dbl = numSorts(tg, f, decl)
+	u.konst = map[V]bool{}
 	var visit func(r *Region)
 	visit = func(r *Region) {
 		for _, pi := range r.Pis {
@@ -408,6 +410,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				switch s.Lit.Kind {
 				case core.KInt:
 					u.unify(node[s.Res[0]], u.mk(litInt))
+					u.konst[s.Res[0]] = true
 				case core.KDec:
 					u.unify(node[s.Res[0]], u.mk(litDec))
 				case core.KBool:
@@ -1081,6 +1084,11 @@ func (u *unifier) numeric(node []int, args []V) bool {
 	}
 	for _, a := range args {
 		if c := u.n[u.find(node[a])].con; c == litInt || c == litDec {
+			// WHAT ONLY INTEGERS FLOW INTO IS AN INTEGER, `if c { -7 } else { 7 }`, a loop's or a table's of constants, for nsort is the least set closed under the flow; so it is included in N where it stands, as an integer
+			// the program names is. A constant written there is its own value, read at any sort.
+			if c == litInt && !u.nsort[a] && !u.konst[a] && !PlantChosenConstantOfN {
+				continue
+			}
 			// A literal's class that a double also flows into is the
 			// double's: `loop s = 0` stepped by roundings onto F64.
 			if u.dbl[a] {
@@ -1092,6 +1100,9 @@ func (u *unifier) numeric(node []int, args []V) bool {
 	}
 	return true
 }
+
+// PlantChosenConstantOfN takes an integer that an `if` chose among constants for a number of N beside a double, which no operation of the target's reads (TestAnIntegerBesideAFloat).
+var PlantChosenConstantOfN bool
 
 // numSorts is the set of values whose least sort is N (numbers.md §1), and of
 // those held as doubles, so that
@@ -1117,6 +1128,29 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 		if double(f.Types[p]) || double(core.ArrayElem(f.Types[p])) {
 			dbl[p] = true
 		}
+	}
+	// integer: v is one by its set or by its operation, whatever it flows into
+	var def map[V]*Stmt
+	integer := func(v V) bool {
+		if def == nil {
+			def = map[V]*Stmt{}
+			f.Walk(func(r *Region) {
+				for i := range r.Stmts {
+					for _, v := range r.Stmts[i].Res {
+						def[v] = &r.Stmts[i]
+					}
+				}
+			})
+		}
+		ty := decl[v]
+		if ty == "" && def[v] == nil {
+			ty = f.Types[v]
+		}
+		if _, _, ok := core.IntRangeBig(ty); ok || ty == "int" {
+			return true
+		}
+		s := def[v]
+		return s != nil && !in[v] && (s.Op == OLen || s.Op.IsArith())
 	}
 	addD := func(v V) bool {
 		if dbl[v] {
@@ -1251,9 +1285,9 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 					changed = joinFrom(s.Res, exitsOf(body, TBreak)) || changed
 					changed = joinD(body.Params, exitsOf(body, TContinue)) || changed
 					changed = joinD(s.Res, exitsOf(body, TBreak)) || changed
-					// and a loop's initial literal with its parameter's class
+					// and a loop's initial literal with its parameter's class; an integer that is none is included there (includeIntegers), and stays an integer to what else reads it
 					for j, a := range s.Args {
-						if j < len(body.Params) && dbl[body.Params[j]] {
+						if j < len(body.Params) && dbl[body.Params[j]] && (dbl[a] || !integer(a)) {
 							changed = addD(a) || changed
 						}
 					}

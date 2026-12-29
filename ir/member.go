@@ -2,6 +2,7 @@ package ir
 
 import (
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -33,6 +34,13 @@ func (a *dfacts) membersOf(p *Prop, args []V) *Prop {
 		if b, ok := f64Bounds(p.X); ok && a.member(p.L, args, b) {
 			return True
 		}
+	case PCmp: // and a comparison of a double that its interval settles, one way or the other
+		if a.settles(p.Rel, p.L, p.R, args) {
+			return True
+		}
+		if a.settles(negate(p.Rel), p.L, p.R, args) {
+			return False
+		}
 	case PAnd, POr, PNot, PForall, PExists:
 		q := *p
 		q.Subs = nil
@@ -63,3 +71,60 @@ func (a *dfacts) member(e *Expr, args []V, b rv) bool {
 	}
 	return false
 }
+
+// asksOfADouble is whether a formula compares one of f's doubles.
+func (a *dfacts) asksOfADouble(p *Prop, args []V) bool {
+	if p == nil || PlantDoubleComparedByTheGrid {
+		return false
+	}
+	if p.K == PCmp {
+		return a.doubleAt(p.L, args) || a.doubleAt(p.R, args)
+	}
+	return slices.ContainsFunc(p.Subs, func(q *Prop) bool { return a.asksOfADouble(q, args) })
+}
+
+func (a *dfacts) doubleAt(e *Expr, args []V) bool {
+	return e != nil && e.K == EArg && a.d.isDouble(args[e.I])
+}
+
+// settles is whether l rel r holds of every pair of values the two have, one of them a double and the other a double, an integer or a constant: the ends of the intervals say so. The prover reads a double as a point of a grid (dgrid.go), of which it knows no
+// interval, so a rounded square of -8..8 was not known to be 0 or more where a claim asked it. PlantDoubleComparedByTheGrid.
+func (a *dfacts) settles(rel string, l, r *Expr, args []V) bool {
+	if PlantDoubleComparedByTheGrid || !a.doubleAt(l, args) && !a.doubleAt(r, args) {
+		return false
+	}
+	x, ok1 := a.span(l, args)
+	y, ok2 := a.span(r, args)
+	if !ok1 || !ok2 || x.empty() || y.empty() {
+		return false
+	}
+	switch rel {
+	case "le":
+		return x.hi <= y.lo
+	case "lt":
+		return x.hi < y.lo
+	case "ge":
+		return x.lo >= y.hi
+	case "gt":
+		return x.lo > y.hi
+	}
+	return false
+}
+
+func (a *dfacts) span(e *Expr, args []V) (rv, bool) {
+	switch e.K {
+	case EArg:
+		return a.get(args[e.I]), a.doubleAt(e, args) || a.d.isInt(args[e.I])
+	case EConst:
+		q := new(big.Rat).SetInt(e.N)
+		return rv{lo: ratDown(q), hi: ratUp(q)}, true
+	case ESym:
+		if q, ok := numeral(e); ok {
+			return rv{lo: ratDown(q), hi: ratUp(q)}, true
+		}
+	}
+	return rv{}, false
+}
+
+// PlantDoubleComparedByTheGrid leaves a claim's comparison of a double to the prover, as before (TestAClaimKnowsADoublesSet, TestASquareIsNoLessThanZero).
+var PlantDoubleComparedByTheGrid bool

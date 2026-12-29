@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -121,9 +122,18 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 		if len(declared) == 0 && sig.Result != "" {
 			declared = []string{sig.Result}
 		}
+		for j, r := range declared { // a set of doubles that a target names, by what it is: the name is of no representation
+			if u := tg.UnfoldType("", r); u != r && core.IsF64Set(u) && !emit.PlantRoundedNameUnread {
+				declared = slices.Clone(declared)
+				declared[j] = u
+			}
+		}
 	}
 	opt := Options{Decided: true}
 	typeFunc(tg, f, b.decl, declared)
+	if includeIntegers(tg, f, b.decl, declared) {
+		typeFunc(tg, f, b.decl, declared)
+	}
 	for promote(tg, f, opt) {
 		typeFunc(tg, f, b.decl, declared)
 	}

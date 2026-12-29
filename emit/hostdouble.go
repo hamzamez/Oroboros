@@ -1,6 +1,10 @@
 package emit
 
-import "github.com/hamzamez/oroboros/core"
+import (
+	"strings"
+
+	"github.com/hamzamez/oroboros/core"
+)
 
 // THE HOST'S DOUBLE IS A SET OF ITS OWN (ADR 0086, numbers.md §6.3): `go.float64`, `js.number` and `java.double` hold NaN, ±∞ and two zeros beside F64's values, so F64 ⊆ it, an
 // axiom of the target's file, and the way back is a decode that may fail, `num.of_double`. It is held as F64 is, so to give a number where the host's is wanted is the identity.
@@ -52,3 +56,40 @@ func (tg *Target) isDouble(ty string) bool {
 
 // PlantCellOfADoubleUntyped takes C's `float` for an interface, since F64 is below it, so the cell a call writes one in has no type (TestACFunctionTakesAFloat).
 var PlantCellOfADoubleUntyped bool
+
+// ELEMENTS OF A FORMAT IN A TABLE (ADR 0291 item 5). ρ is by place, as an integer's is: an element of F is held in a table in what the target's `repr F host "H"` says, and in a double everywhere else. The step between the two is exact both ways, ι : F ↪ F64 and its
+// inverse on F, so it is one only where every element is proven to lie in F, which whoever chooses the width owes.
+//
+// FloatIn is the narrowest format the target states a memory for that holds every number of the set ty, by its canonical type, and the bytes an element takes; "" and 0 where a double does.
+func (tg *Target) FloatIn(ty string) (set string, bytes int) {
+	g, ok := core.FloatGrid(ty)
+	if !ok || g == core.GridF64 || PlantFloatTableWide {
+		return "", 0
+	}
+	for k, h := range tg.Memory {
+		w := map[string]int{"half": 2, "bfloat": 2, "float": 4}[h]
+		in, ok := core.FloatGrid(k)
+		if !ok || w == 0 || g.P > in.P || g.Emin-g.P < in.Emin-in.P || g.Emax > in.Emax {
+			continue
+		}
+		if t := core.FloatType(in, nil, nil); set == "" || w < bytes || w == bytes && t < set {
+			set, bytes = t, w
+		}
+	}
+	return set, bytes
+}
+
+// PlantFloatTableWide holds a table of C's `float` in a double an element, as before (TestATableOfFloatsIsHeldInFloats).
+var PlantFloatTableWide bool
+
+// FloatTable is a table's type with its elements in the memory of their format, `array float 24 -126 127`, or "" where they are no such numbers.
+func (tg *Target) FloatTable(ty string) string {
+	for _, prefix := range []string{"array ", "buffer "} {
+		if e, ok := strings.CutPrefix(ty, prefix); ok {
+			if set, w := tg.FloatIn(e); w > 0 {
+				return prefix + set
+			}
+		}
+	}
+	return ""
+}

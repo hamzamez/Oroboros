@@ -2113,6 +2113,9 @@ func (e *ev) givenSet(v Val) (string, string) {
 }
 
 func (e *ev) round(t Round, en *env) Val {
+	if !emit.PlantRoundedNameUnread { // the set is what its name denotes, a target's or a module's of it too, `glsl.F32`
+		t.Set = e.prog.denotes(t.Set)
+	}
 	s := ir.Stmt{Op: ir.ORound, Type: t.Set, Name: t.Mode, Scoped: t.Scoped}
 	if q, ok := t.X.(App); ok {
 		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {

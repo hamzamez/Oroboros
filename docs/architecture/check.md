@@ -112,7 +112,7 @@ new, so nearly everything runs again, whatever the line did.
 | `check -only emission,ir` | those steps | after changing the compiler |
 | `check -full` | everything, reusing nothing | once, before a merge |
 | `check -full -accept "why"` | the same, and keeps the new baseline | a merge that changes what is emitted |
-| `check -night` | the same, with every planted fault and all the random tests | a free night |
+| `check -night` | the same, with every planted fault, all the random tests, and every run of each compile's claims (`ORO_FALSE=whole`), a tenth of them by day | a free night |
 | `check -timing` | compile times only | a quiet machine |
 
 A full run that **fails** can be continued: the same command runs only what did not pass, and what the mend affects. A full run that is **stopped**

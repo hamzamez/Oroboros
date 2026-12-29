@@ -32,15 +32,16 @@ with the range it has over the integers.
 
 ## What changed for programs
 
-LISTED
+Of the corpus's 1,518 programs emitted, **one is refused now**: `examples/io/lc.oro` on Go, whose sum of line counts could pass the word (`[0, 9671397333544996542873600]`), and with it the
+program that found this. It is mended: a file longer than 2⁴⁰ is logged as too long to count, with status 1, and its 9 operations are proven. No other program lost a proof.
 
 ## Paid and bought
 
 | | |
 |---|---|
 | bought | the class above refused |
-| refusals changed | REFUSALS |
+| refusals changed | `examples/io/lc.oro` on Go, until it was mended; none other of the corpus |
 | made less general | under `-checked` such an operation is refused and not trapped: a sum of an unsigned and a signed word has no checked form. A right program may need its range said |
 | compiler | 45 lines, and one fault planted (`PlantResidueTakenForProven`) |
 | tests | `TestAnUnprovenResidueIsRefused`: fifteen operations refused or answered as the integers do, 7 s |
-| compile time, run time, emitted text | EMITTED |
+| compile time, run time, emitted text | the emitted text of every other program is the same; no compile time was seen in it, and none was looked for apart (one test of each operation on residues) |

@@ -114,7 +114,11 @@ func (e *ev) symbolAt(name string, as []Val) Val {
 	for i, a := range rest {
 		xs[i] = e.termOf(e.ruled(e.read(a)))
 	}
-	return term{&ir.Expr{K: ir.ESym, X: x, Args: xs, Spec: s}}
+	f := &ir.Expr{K: ir.ESym, X: x, Args: xs, Spec: s}
+	if e.prog.denotes(e.p.Sigs[name].Result) == "bool" {
+		return prop{&ir.Prop{K: ir.PBool, L: f}}
+	}
+	return term{f}
 }
 
 // ownFns are the functions a definition takes, as its own proof has them.

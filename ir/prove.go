@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
 	"math/big"
@@ -36,7 +38,8 @@ type prover struct {
 	// now is the point objects are read at (stateat.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
-	three     int8 // lawOfThree, once asked
+	linSeen   map[readingOf]presburger.Lin // what a value was read as, within one reading (lin)
+	three     int8                         // lawOfThree, once asked
 	points    map[string]step
 	pointName map[step]string
 	makes     map[placeIn][]stateIn    // the states of each place a region makes, in order, and
@@ -688,9 +691,43 @@ func constantZ(l presburger.Lin) (presburger.Z, bool) {
 }
 
 // lin is an integer value as a linear term.
+//
+// A VALUE USED TWICE IS ONE NODE, and a term of terms a graph of them. Read as a tree, a product of two parts each of two products was read four times over at each step: eight products of complex numbers, each put into the next, took
+// 12 seconds and nine would have taken a minute (the raylib session's wall 46). So within one reading what a value was read as is kept; not longer, for what is known of the places a value is read at changes.
 func (x *prover) lin(v V) presburger.Lin {
 	v = x.rep(v)
 	s := x.def[v]
+	if s != nil && s.Op.IsArith() && !PlantTermsReadAsTrees {
+		if x.linSeen == nil {
+			x.linSeen = map[readingOf]presburger.Lin{}
+			defer func() { x.linSeen = nil }()
+		}
+		at := readingOf{v, x.now, x.timeless}
+		if l, ok := x.linSeen[at]; ok {
+			return l
+		}
+		l := x.linOf(v, s)
+		x.linSeen[at] = l
+		return l
+	}
+	return x.linOf(v, s)
+}
+
+// readingOf is a value and the point it is read at.
+type readingOf struct {
+	v        V
+	now      string
+	timeless bool
+}
+
+// PlantTermsReadAsTrees reads a value again at each of its uses (TestATermOfTermsIsReadOnce).
+var PlantTermsReadAsTrees bool
+
+// TermsRead counts the values read as terms.
+var TermsRead tally.N
+
+func (x *prover) linOf(v V, s *Stmt) presburger.Lin {
+	TermsRead.Inc()
 	if s != nil {
 		switch s.Op {
 		case OConst:
@@ -1034,7 +1071,7 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 			return x.divide(o, a, k)
 		}
 	}
-	n := fmt.Sprintf("%s(%s,%s)", o, a, b)
+	n := fmt.Sprintf("%s(%s,%s)", o, termName(a), termName(b))
 	if o == OAnd || o == OOr || o == OXor {
 		if x.bitTerms == nil {
 			x.bitTerms = map[string]bitTerm{}
@@ -1314,7 +1351,7 @@ func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 	if floor {
 		kind = "f"
 	}
-	key := fmt.Sprintf("%s%s(%s)", kind, k, a)
+	key := fmt.Sprintf("%s%s(%s)", kind, k, termName(a))
 	q, r := presburger.Var("q"+key), presburger.Var("r"+key)
 	new := x.vars["q"+key] == nil
 	if new {
@@ -1339,6 +1376,22 @@ func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 	}
 	return r
 }
+
+// termName is a term where it is part of another's name. A NAME IN WHICH NAMES ARE WRITTEN OUT grows as the tree does, four times at each product of complex numbers, so a long one is said by its digest: the same term, the same name, in
+// any function and at any time. PlantNamesWrittenOut.
+func termName(l presburger.Lin) string {
+	s := l.String()
+	if len(s) <= longestName || PlantNamesWrittenOut {
+		return s
+	}
+	d := sha256.Sum256([]byte(s))
+	return "#" + hex.EncodeToString(d[:16])
+}
+
+const longestName = 1 << 10
+
+// PlantNamesWrittenOut writes every name out (TestATermOfTermsIsReadOnce).
+var PlantNamesWrittenOut bool
 
 // bitTerm is a bit operation of two terms.
 type bitTerm struct {
@@ -3182,7 +3235,8 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 				return f
 			}
 		}
-		if x.givenTruth(e.X) {
+		// and a function of the logic that is true or false is its characteristic function, whose equation the prover takes (eval/lemma.go)
+		if x.givenTruth(e.X) || e.Spec != nil && !PlantTruthHasNoEquation {
 			if cs := x.term(e, args, env); len(cs) == 1 {
 				return compare("eq", cs[0].l, presburger.Const(1))
 			}
@@ -3206,6 +3260,9 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 func (x *prover) givenTruth(name string) bool {
 	return strings.HasPrefix(name, "#arrow:") && !PlantPredicateByItsText && x.tg != nil && x.tg.Prims.At(name).Result == "bool"
 }
+
+// PlantTruthHasNoEquation reads f(x) as a proposition by its text where f is a function of the logic, so what f says of itself is not known (TestAFunctionOfTheLogicIsATruth).
+var PlantTruthHasNoEquation bool
 
 // PlantPredicateByItsText reads it as a proposition by its text, as a host's is (TestASetWithAConditionIsGivenToACall).
 var PlantPredicateByItsText bool

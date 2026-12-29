@@ -134,7 +134,7 @@ func TestASpecIsItsEquation(t *testing.T) {
 		{"of a premise", "fn s(n ∈ Nat) (Int) where n > 0 { if n == 1 { 1 } else { s(n - 1) } }\n" + g, "it takes no `where` or `ensure`"},
 		{"of a promise", "fn s(n ∈ Nat) (r ∈ Int) ensure r >= 0 { if n == 0 { 0 } else { s(n - 1) } }\n" + g, "it takes no `where` or `ensure`"},
 		{"as an entry point", "export fn s(n ∈ 0..9) (Int) { if n == 0 { 0 } else { s(n - 1) } }\n", "recursive"},
-		{"in a set smaller than ℤ", "fn s(n ∈ Nat) (Nat) { if n == 0 { 0 } else { s(n - 1) } }\n" + g, "such a function's values are integers, `(Int)`"},
+		{"in a set smaller than ℤ", "fn s(n ∈ Nat) (Nat) { if n == 0 { 0 } else { s(n - 1) } }\n" + g, "such a function's values are integers or truths, `(Int)` or `(Bool)`"},
 	})
 	logicPlanted(t, &ir.PlantSpecNoEquation, "with no equation", tri+"export fn h() (Int) { assert tri(1) == 1; 1 }", "does not follow")
 	logicPlanted(t, &ir.PlantSpecWrongArgument, "with the equation at its own argument", "fn c(n ∈ Nat) (Int) { if n == 0 { 0 } else { c(n - 1) } }\nexport fn h() (Int) { assert c(1) == 0; 1 }", "does not follow")

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1161 planted faults, registered so that a memo can key on the active ones.
+// 1166 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -185,6 +185,7 @@ func init() {
 		"PlantConcatUnread":                 &PlantConcatUnread,
 		"PlantConditionByTouch":             &PlantConditionByTouch,
 		"PlantConditionUnmentioned":         &PlantConditionUnmentioned,
+		"PlantConditionUnread":              &PlantConditionUnread,
 		"PlantConditionUntried":             &PlantConditionUntried,
 		"PlantConeNotClosed":                &PlantConeNotClosed,
 		"PlantConflictUnsaid":               &PlantConflictUnsaid,
@@ -609,6 +610,7 @@ func init() {
 		"PlantNamesCounted":                 &PlantNamesCounted,
 		"PlantNamesGoneBeforeFits":          &PlantNamesGoneBeforeFits,
 		"PlantNamesRepeat":                  &PlantNamesRepeat,
+		"PlantNamesWrittenOut":              &PlantNamesWrittenOut,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
 		"PlantNarrowPairKept":               &PlantNarrowPairKept,
 		"PlantNarrowRefused":                &PlantNarrowRefused,
@@ -818,6 +820,7 @@ func init() {
 		"PlantReadByItsArm":                 &PlantReadByItsArm,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
 		"PlantReadWhileChanged":             &PlantReadWhileChanged,
+		"PlantReadingDecides":               &PlantReadingDecides,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantReceivedDigitsSigned":         &PlantReceivedDigitsSigned,
 		"PlantReceivedGivenUp":              &PlantReceivedGivenUp,
@@ -1036,6 +1039,7 @@ func init() {
 		"PlantTargetKept":                   &PlantTargetKept,
 		"PlantTermCalledUnbuilt":            &PlantTermCalledUnbuilt,
 		"PlantTermEndRounded":               &PlantTermEndRounded,
+		"PlantTermsReadAsTrees":             &PlantTermsReadAsTrees,
 		"PlantTextCopied":                   &PlantTextCopied,
 		"PlantTextOldTaken":                 &PlantTextOldTaken,
 		"PlantTextPartsSwapped":             &PlantTextPartsSwapped,
@@ -1066,6 +1070,7 @@ func init() {
 		"PlantTrimRemovesNothing":           &PlantTrimRemovesNothing,
 		"PlantTrimWaitedFor":                &PlantTrimWaitedFor,
 		"PlantTruthArmsForgotten":           &PlantTruthArmsForgotten,
+		"PlantTruthHasNoEquation":           &PlantTruthHasNoEquation,
 		"PlantTruthOfAnyIndex":              &PlantTruthOfAnyIndex,
 		"PlantTruthPromiseUnseen":           &PlantTruthPromiseUnseen,
 		"PlantTruthReadOpaque":              &PlantTruthReadOpaque,

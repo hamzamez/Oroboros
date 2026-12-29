@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -434,7 +435,7 @@ func (x *prover) product(w presburger.Lin, f string) presburger.Lin {
 	return x.monomial(v, f)
 }
 
-// SpecUse is an application of a spec inside its own equation, and the choices on the way to it.
+// SpecUse is an application of a spec inside its own equation, and the choices on the way to it, a quantifier's variable among them: one with only its first part, the domain, is for every such value.
 type SpecUse struct {
 	Args []*Expr
 	When []*Prop
@@ -444,6 +445,31 @@ type SpecUse struct {
 func (s *Spec) Uses() []SpecUse {
 	var out []SpecUse
 	var of func(e *Expr, when []*Prop)
+	// A CONDITION IS READ FROM THE LEFT, as it is computed: in `n >= 2 && f(n - 1)` f is asked where n >= 2, for the whole is false elsewhere whatever f is there. One order for both, never b under a and a under b.
+	var ofP func(p *Prop, when []*Prop)
+	ofP = func(p *Prop, when []*Prop) {
+		of(p.L, when)
+		of(p.R, when)
+		if (p.K == PForall || p.K == PExists) && !PlantConditionUnread { // an instance at each value of its domain, asked at them all
+			ofP(p.Subs[0], append(slices.Clip(when), &Prop{K: PForall, X: p.X, Subs: []*Prop{True}}))
+			ofP(p.Subs[1], append(slices.Clip(when), &Prop{K: PForall, X: p.X, Subs: []*Prop{p.Subs[0]}}))
+			return
+		}
+		for i, q := range p.Subs {
+			w := when
+			switch {
+			case PlantConditionUnread:
+			case p.K == PAnd:
+				w = append(slices.Clip(when), p.Subs[:i]...)
+			case p.K == POr:
+				w = slices.Clip(when)
+				for _, b := range p.Subs[:i] {
+					w = append(w, Neg(b))
+				}
+			}
+			ofP(q, w)
+		}
+	}
 	of = func(e *Expr, when []*Prop) {
 		if e == nil {
 			return
@@ -455,11 +481,7 @@ func (s *Spec) Uses() []SpecUse {
 			of(a, when)
 		}
 		if e.K == EIte {
-			e.Cond.exprs(func(c *Expr) {
-				if c.K == ESym && c.Spec == s {
-					out = append(out, SpecUse{c.Args, append([]*Prop(nil), when...)})
-				}
-			})
+			ofP(e.Cond, when)
 			of(e.L, append(append([]*Prop(nil), when...), e.Cond))
 			of(e.R, append(append([]*Prop(nil), when...), Neg(e.Cond)))
 			return
@@ -470,6 +492,21 @@ func (s *Spec) Uses() []SpecUse {
 	of(s.Body, nil)
 	return out
 }
+
+// Asked is ψ under all that is on the way to the application.
+func (u SpecUse) Asked(psi *Prop) *Prop {
+	for i := len(u.When) - 1; i >= 0; i-- {
+		if w := u.When[i]; w.K == PForall && len(w.Subs) == 1 {
+			psi = &Prop{K: PForall, X: w.X, Subs: []*Prop{w.Subs[0], psi}}
+		} else {
+			psi = Implies(w, psi)
+		}
+	}
+	return psi
+}
+
+// PlantConditionUnread asks a use of itself in a condition wherever the condition is (TestAFunctionOfTheLogicIsATruth).
+var PlantConditionUnread bool
 
 // At is e, and p, with variables replaced.
 func (e *Expr) At(m map[string]*Expr) *Expr { return e.at(m) }

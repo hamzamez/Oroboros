@@ -59,7 +59,9 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		// (whose elements are of a variant, a set of no one kind, as any: `Array(Option(Int))` was given `array { 'some("a") : k ∈ 0..n }`)
 		// and a set of the host's, whose values are of its own type: C's float, given what a rule rounds to one, was asked of nobody (the raylib session's wall 43)
 		says := el != "" && (e.kindOf(el) != "" || e.isVariant(el) && !PlantRuleOfVariantsUnasked || el != "any" && !e.isVariant(el) && core.ArrayElem(el) == "" && !PlantRuleOfHostsUnasked)
-		if n, ok := w.n.(lit); ok && says && n.t.Kind == core.KInt && n.t.Int > 0 {
+		if n, ok := w.n.(lit); ok && el != "" && n.t.Kind == core.KInt && n.t.Int <= 0 && !PlantEmptyRuleUnsaid {
+			e.nothingIn("[]") // as a table written with no entries (the raylib session's wall 48)
+		} else if ok && says && n.t.Kind == core.KInt && n.t.Int > 0 {
 			var y Val
 			e.scratch(func() { y = e.ruleElement(w, integer(0).(lit)) })
 			inner(y, el, "in entry 1 of a table")
@@ -305,3 +307,6 @@ func (e *ev) rowsOneSort(rows [][2]Val) {
 
 // PlantOneFieldIsTheRecord claims the one column of a table of one-field records at the record's set, as before: under a tag such a table was refused (TestATableOfOneFieldRecords).
 var PlantOneFieldIsTheRecord bool
+
+// PlantEmptyRuleUnsaid leaves the claims of the entries of a rule that has none to nobody (TestAnEmptyRuleIsATable).
+var PlantEmptyRuleUnsaid bool

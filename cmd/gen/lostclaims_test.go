@@ -445,6 +445,15 @@ func TestAnEmptyTableIsOfEverySet(t *testing.T) {
 	})
 }
 
+// A RULE OF NO ENTRIES IS A TABLE, and has none to ask of (the raylib session's wall 48).
+func TestAnEmptyRuleIsATable(t *testing.T) {
+	const src = "use io\nfn sum(t ∈ Array(0..9)) (Int) { loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, s + t[i]) } }\nexport fn main() () { io.print_int(sum(array { 0 : _ ∈ 0..N })) }"
+	lostClaims(t, []lostClaim{
+		{"of none", "", strings.Replace(src, "N", "-1", 1), "", &eval.PlantEmptyRuleUnsaid, "sum, line 2: the set of its parameter t"},
+		{"of one", "", strings.Replace(src, "N", "0", 1), "", nil, ""},
+	})
+}
+
 // A FUNCTION NOBODY CALLS ASKS NOTHING OF WHAT IT CALLS: its kinds are read on code that is thrown away. A module holding one whose table is by a rule that calls another refused every program that used the module (raylib's ReadFloats).
 func TestAFunctionNobodyCallsAsksNothing(t *testing.T) {
 	const m = `use llvm

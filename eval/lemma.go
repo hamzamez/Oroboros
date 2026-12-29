@@ -326,11 +326,15 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 			panic(x)
 		}
 	}()
-	if r := p.denotes(sig.Result); r != "int" {
-		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers, `(Int)`, and what set they lie in is a theorem's to prove; one of another sort is "+
+	// ONE THAT IS TRUE OR FALSE IS ITS CHARACTERISTIC FUNCTION χ, 1 where it holds and 0 where not: f(x̄) ⇔ φ is χ(x̄) = (if φ { 1 } else { 0 }), and what applies it reads χ(x̄) as a truth (symbolAt)
+	truth := p.denotes(sig.Result) == "bool"
+	if r := p.denotes(sig.Result); r != "int" && !truth {
+		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers or truths, `(Int)` or `(Bool)`, and what set they lie in is a theorem's to prove; one of another sort is "+
 			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
+	defer func(was map[string]string) { p.ofVar = was }(p.ofVar)
+	p.ofVar = map[string]string{}
 	var as []Val
 	for i, q := range def.Params {
 		if sig.Params[i].Arrow != nil {
@@ -339,13 +343,18 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 		}
 		q = ownVariable(q)
 		s.Params = append(s.Params, q)
+		p.ofVar[q] = p.denotes(sig.Params[i].Type)
 		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
 	}
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
 	c := e.eval(p.rd.exp(def), nil).(clo)
 	q, args, why := e.formula(func() Val {
-		return prop{ir.Cmp("eq", e.termOf(e.eval(c.lam.Body, &env{as, c.env})), ir.Const(0))}
+		v := e.eval(c.lam.Body, &env{as, c.env})
+		if truth {
+			v = prop{e.propOf(v)}
+		}
+		return prop{ir.Cmp("eq", e.termOf(v), ir.Const(0))}
 	})
 	if q == nil && strings.HasPrefix(why, core.ShowName(name)+" calls itself") { // said already, of a use of itself inside it
 		panic(refusal{msg: why})
@@ -411,16 +420,11 @@ func (p *Program) specFunction(name string) {
 			for k, v := range m {
 				at[k] = e.termOf(v)
 			}
-			x := u.Args[i].At(at)
-			ps := []*ir.Prop{ir.Cmp("lt", x, at[s.Params[i]])}
+			ps := []*ir.Prop{ir.Cmp("lt", u.Args[i], &ir.Expr{K: ir.EVar, X: s.Params[i]})}
 			if lo != nil {
-				ps = append(ps, ir.Cmp("ge", x, ir.ConstBig(lo)))
+				ps = append(ps, ir.Cmp("ge", u.Args[i], ir.ConstBig(lo)))
 			}
-			var when []*ir.Prop
-			for _, c := range u.When {
-				when = append(when, c.At(at))
-			}
-			return prop{ir.Implies(ir.All(when...), ir.All(ps...))}
+			return prop{u.Asked(ir.All(ps...)).At(at)}
 		})
 		if q == nil {
 			panic(refusal{msg: fmt.Sprintf("%s's use of itself is not decided: %s", core.ShowName(name), why)})

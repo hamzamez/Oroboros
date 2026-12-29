@@ -2207,10 +2207,10 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	if refused {
 		panic(already{})
 	}
+	as = e.parts(f, as)
 	if m, bs := e.memberOf(f, as); named && len(bs) != len(as) {
 		f, as, g.Name = m, bs, m.(clo).def
 	}
-	as = e.parts(f, as)
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims.Get(g.Name); ok && named && e.logic == nil {
 		e.readApart(g.Name, as)
@@ -2489,13 +2489,13 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case choice:
 		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
 	case clo:
-		if m, bs := e.memberOf(f, as); len(bs) != len(as) {
-			return e.apply(m, bs)
-		}
 		if e.tg.Orders != nil && e.tg.IsDefinition(f.def) {
 			defer e.oneThing()()
 		}
 		as = e.parts(f, as)
+		if m, bs := e.memberOf(f, as); len(bs) != len(as) {
+			return e.apply(m, bs)
+		}
 		if len(f.lam.Params) != len(as) {
 			e.refuse("a function of %d argument(s) is given %d", e.writtenArity(f), len(as))
 		}

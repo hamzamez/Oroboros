@@ -772,6 +772,9 @@ func (l *ledger) lost(name string, proof bool) (out []lostClaim) {
 			out = append(out, lostClaim{w, nil})
 			continue
 		}
+		if len(l.p.familyAt(h)) > 0 { // each member's are its own (family.go)
+			continue
+		}
 		if l.memo[h] || l.stored[h] && w.Kind != core.ClaimOfParam && w.Kind != core.ClaimOfWhere && w.Kind != core.ClaimOfReceive {
 			continue
 		}

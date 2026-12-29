@@ -49,6 +49,9 @@ func Unasked(tg *emit.Target, r *core.Resolved) []string {
 		reach(q)
 	}
 	for q := range r.Defs {
+		if len(p.familyAt(q)) > 0 {
+			continue // claims nothing but at a set
+		}
 		if p.claimsOf(r.Sigs[q]) || p.variantResult(r.Sigs[q]) {
 			reach(q)
 		}
@@ -60,6 +63,10 @@ func Unasked(tg *emit.Target, r *core.Resolved) []string {
 	var out []at
 	for q, d := range r.Defs {
 		if name := strings.TrimSuffix(q, core.OwnSuffix); d == nil || d.Kind != core.KFn || seen[q] || d.Line <= 0 || strings.ContainsAny(name, ".#") {
+			continue
+		}
+		if len(p.familyAt(q)) > 0 {
+			out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: called at no set, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})
 			continue
 		}
 		out = append(out, at{d.Line, fmt.Sprintf("  %s, %s: not called, and its header claims nothing, so it is not checked", core.ShowName(q), core.Where(d.Line, q))})

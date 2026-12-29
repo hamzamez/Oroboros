@@ -15,12 +15,17 @@ func TestAHeaderNamesASetItIsGiven(t *testing.T) {
 	const (
 		push = `fn push(S, t ∈ Array(S) inout, n ∈ Nat inout, x ∈ S) () where n < len(t) ensure n' == n + 1 && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k]) { t[n] := x; n := n + 1 }
 `
-		into  = push + "export fn f(x ∈ 0..12) (r ∈ 0..12) { var t := array { 0 : k ∈ 0..3 }; var n := 0; push(0..9, t, n, x); t[0] }"
-		outof = "fn f(S, x ∈ S) (S) { x + 1 }\nexport fn g(n ∈ 0..9) (Int) { f(0..9, n) }"
-		inner = "fn f(S, n ∈ 0..9, d ∈ S) (S) { k = fn(x ∈ S) (S) { x }; k(d) }\nexport fn g(n ∈ 0..9) (0..9) { f(0..9, n, n) }"
-		over  = "fn a(S, T, x ∈ S, f ∈ fn(x ∈ S) (T) pure) (T) { f(x) }\nexport fn g(n ∈ 0..9) (0..9) { a(0..9, 0..9, n, fn(x) { x + 1 }) }"
-		file  = "set S = 0..3\nfn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(0..9, n) }"
-		tag   = "set V = 'red ∪ 'green\nfn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (Int) { case f(V, if n > 3 { 'red } else { 'green }) { 'red -> 1; 'green -> 2 } }"
+		into   = push + "export fn f(x ∈ 0..12) (r ∈ 0..12) { var t := array { 0 : k ∈ 0..3 }; var n := 0; push(0..9, t, n, x); t[0] }"
+		outof  = "fn f(S, x ∈ S) (S) { x + 1 }\nexport fn g(n ∈ 0..9) (Int) { f(0..9, n) }"
+		inner  = "fn f(S, n ∈ 0..9, d ∈ S) (S) { k = fn(x ∈ S) (S) { x }; k(d) }\nexport fn g(n ∈ 0..9) (0..9) { f(0..9, n, n) }"
+		over   = "fn a(S, T, x ∈ S, f ∈ fn(x ∈ S) (T) pure) (T) { f(x) }\nexport fn g(n ∈ 0..9) (0..9) { a(0..9, 0..9, n, fn(x) { x + 1 }) }"
+		file   = "set S = 0..3\nfn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(0..9, n) }"
+		monoid = `set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) && (∀ a, b, c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+most = record { unit : 0, op : fn(a, b) { if a > b { a } else { b } } }
+fn combine(S, t ∈ Array(S), m ∈ Monoid(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }
+`
+		tag = "set V = 'red ∪ 'green\nfn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (Int) { case f(V, if n > 3 { 'red } else { 'green }) { 'red -> 1; 'green -> 2 } }"
 	)
 	logicAsk(t, []logicCase{
 		{"what is put there", push + "export fn f(x ∈ 0..9) (r ∈ 0..9) ensure r == x { var t := array { 0 : k ∈ 0..3 }; var n := 0; push(0..9, t, n, x); t[0] }", ""},
@@ -38,6 +43,8 @@ func TestAHeaderNamesASetItIsGiven(t *testing.T) {
 		{"the file's set of its name", file, ""},
 		{"of every one of the set", "fn f(S, x ∈ S) () where ∀ y ∈ S : y <= x { () }\nexport fn g(n ∈ 0..9) (Int) { f(0..9, 9); n }", ""},
 		{"and not of a greater", "fn f(S, x ∈ S) () where ∀ y ∈ S : y <= x { () }\nexport fn g(n ∈ 0..9) (Int) { f(0..19, 9); n }", "f(0..19)'s `where`"},
+		{"a monoid of it", monoid + "export fn g(n ∈ 0..9) (Nat) { combine(Nat, array { n, 3 }, most) }", ""},
+		{"no monoid of it", monoid + "export fn g(n ∈ 0..9) (Int) { combine(Int, array { n, 3 }, most) }", "combine(Int)'s `where` is false at a call"},
 		// what is no call of it
 		{"no set", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(3, n) }", "f's parameter S is a set, which its header names, and it is given an integer"},
 		{"the set left out", "fn f(S, x ∈ S) (S) { x }\nexport fn g(n ∈ 0..9) (0..9) { f(n) }", "f takes 2 arguments, S among them a set, and is given 1"},

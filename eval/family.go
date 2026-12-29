@@ -40,7 +40,7 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 	if len(at) == 0 {
 		return f, as
 	}
-	def, sig := e.p.Defs[c.def], e.p.Sigs[c.def]
+	sig := e.p.Sigs[c.def]
 	if len(as) != len(sig.Params) {
 		e.refuse("%s takes %d arguments, %s among them a set, and is given %d", core.ShowName(c.def), len(sig.Params), core.ShowName(sig.Params[at[0]].Name), len(as))
 	}
@@ -58,16 +58,15 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val) {
 		sets[sig.Params[i].Name] = s
 		names = append(names, s)
 	}
-	n := emit.InstanceName(c.def, names)
+	n := core.AtSets(c.def, names)
 	if e.p.Defs[n] == nil {
 		sub := func(ty string) string {
 			return emit.InPlaceOf(ty, sets)
 		}
-		d, s := core.Member(def, sig, at, sets, sub)
-		if err := e.tg.HeaderSets(n, s, e.prog.Resolved.Sums); err != nil {
+		e.p.AddMember(c.def, n, at, sets, sub)
+		if err := e.tg.HeaderSets(n, e.p.Sigs[n], e.prog.Resolved.Sums); err != nil {
 			panic(refusal{msg: err.Error()})
 		}
-		e.p.Defs[n], e.p.Sigs[n] = d, s
 	}
 	drop := map[int]bool{}
 	for _, i := range at {

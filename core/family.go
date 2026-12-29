@@ -143,15 +143,7 @@ func Member(def *Term, sig *Sig, at []int, sets map[string]string, sub func(stri
 		}
 		s.Params = append(s.Params, p)
 	}
-	s.Packs = nil
-	for _, p := range sig.Packs {
-		for _, i := range at {
-			if i < p.At {
-				p.At--
-			}
-		}
-		s.Packs = append(s.Packs, p)
-	}
+	s.Packs = nil // a member is given the parts, as its family was
 	b := def.Body()
 	var ps []string
 	for i, p := range def.Params {
@@ -164,6 +156,66 @@ func Member(def *Term, sig *Sig, at []int, sets map[string]string, sub func(stri
 	out := Fn(ps, of(b))
 	out.Line = def.Line
 	return out, &s
+}
+
+// memberDot stands for a dot in a set's text in a member's name, whose module is what is before its last dot.
+const memberDot = "·"
+
+// AtSets is the member's name, f#[S₁,…,Sₙ], as a host's instance is named (emit.InstanceName).
+func AtSets(f string, sets []string) string {
+	return f + "#[" + strings.ReplaceAll(strings.Join(sets, ","), ".", memberDot) + "]"
+}
+
+// AddMember makes the member of family f named n, a definition of the program's as any other, with its own claims: each has a number of its own, or one asked of a member would stand for another's
+// (claimno.go; TestAMembersClaimIsItsOwn).
+func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub func(string) string) {
+	d, s := Member(r.Defs[f], r.Sigs[f], at, sets, sub)
+	home := f
+	if of := LiftedOutOf(f); of != "" {
+		home = of
+	}
+	was, now := map[int64]Written{}, map[int64]int64{}
+	for _, w := range r.Written[home] {
+		was[w.No] = w
+	}
+	var out []Written
+	of := func(no int64) int64 {
+		w, ok := was[no]
+		if !ok || no == 0 {
+			return no
+		}
+		if now[no] == 0 {
+			now[no] = claimSeq.Add(1)
+			w.No, w.Def = now[no], n
+			out = append(out, w)
+		}
+		return now[no]
+	}
+	for i := range s.Params {
+		s.Params[i].No = of(s.Params[i].No)
+	}
+	s.WhereNo, s.ResultNo, s.EnsureNo, s.TakesNo = of(s.WhereNo), of(s.ResultNo), of(s.EnsureNo), of(s.TakesNo)
+	var walk func(t *Term) *Term
+	walk = func(t *Term) *Term {
+		if t.Int != 0 && (t.Kind == KStr || t.Kind == KName) {
+			c := *t
+			c.Int = of(t.Int)
+			return &c
+		}
+		if len(t.Kids) == 0 {
+			return t
+		}
+		c := *t
+		c.Kids = make([]*Term, len(t.Kids))
+		for i, k := range t.Kids {
+			c.Kids[i] = walk(k)
+		}
+		return &c
+	}
+	r.Defs[n], r.Sigs[n], r.own[n] = walk(d), s, r.own[f]
+	if out != nil {
+		r.Written[n] = out
+	}
 }
 
 // setsIn is a term with sub done on each set it holds as text: an ascription's, a lifted claim's.

@@ -54,7 +54,7 @@ func ShowName(n string) string {
 	// AN INSTANCE IS ITS FAMILY APPLIED (emit/instance.go), as the program wrote it: `go.send#[int 0 9]` is go.send(0..9). PlantInstanceNamed.
 	if f, as, ok := SplitInstance(n); ok && !PlantInstanceNamed {
 		for i, a := range as {
-			as[i] = ShowSet(a)
+			as[i] = ShowSet(strings.ReplaceAll(a, memberDot, "."))
 		}
 		return ShowName(f) + "(" + strings.Join(as, ", ") + ")"
 	}

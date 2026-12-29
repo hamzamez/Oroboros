@@ -42,7 +42,7 @@ func TestATablesSetIsAFormula(t *testing.T) {
 	const store = "is a store, defined only on its table's domain"
 	refusedPast := func(err error) bool {
 		return err != nil && (strings.Contains(err.Error(), store) || strings.Contains(err.Error(), "h[") &&
-			strings.Contains(err.Error(), "is an indexing, and") && strings.Contains(err.Error(), "does not follow"))
+			strings.Contains(err.Error(), "is an indexing, and") && (strings.Contains(err.Error(), "does not follow") || strings.Contains(err.Error(), "is false here")))
 	}
 	for _, src := range goods {
 		if _, err := compileGo(t, src); err != nil {

@@ -157,7 +157,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-28.* [docs/assessment-2026-12-28b.md](docs/assessment-2026-12-28b.md) scored the last round, and [the one before](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2026-12-29.* [docs/assessment-2026-12-28b.md](docs/assessment-2026-12-28b.md) scored the last round, and [the one before](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -172,12 +172,13 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([modular](docs/modular-research.md)). Its first parts are built: `freq` compiles after an edit in 4 seconds and not 12, and a program over the library's Prolog in 25 and not 103;
    and a large program has each definition's body once, so a tool of 2,700 lines is 272 KB of Go and not 941, which Go builds in 0.8 seconds and not 4.6
    ([closed](gauntlet/results/closed-2026-12-27.md)), and the same on Windows ([closedwin](gauntlet/results/closedwin-2026-12-27.md)).
+   And a claim is run before its proof is sought: a wrong century in the calendar is refused in 4 seconds, with a moment it is wrong at, where it took 77 ([runfalse](gauntlet/results/runfalse-2026-12-29.md)).
 4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) asks for a part of a record to be lent, and for a header that takes
    a set. A law, as that an operation may be grouped anyhow, is said once and asked by its name ([laws](gauntlet/results/laws-2026-12-28.md)). Built of it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices, in `lib/next`, each with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,028 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 
-The round that ended found and mended one wrong answer ([wrong-answers](docs/wrong-answers.md)), and on Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
+The round that ended found and mended a wrong answer, and this one another ([wrong-answers](docs/wrong-answers.md)), and on Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
 
 ## Try it
 

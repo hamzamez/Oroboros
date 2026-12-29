@@ -82,17 +82,18 @@ func TestASetWithAConditionIsGivenToACall(t *testing.T) {
 // and false of the next.
 func TestAGivenFunctionIsAnyFunction(t *testing.T) {
 	planted.Beside(t)
-	for _, c := range []struct {
-		src   string
-		plant *bool
-	}{
-		{"use io\nfn meets(is ∈ fn(x ∈ Int) (Bool) pure) (r ∈ Int) ensure is(r) { 2 }\nexport fn main() () { io.print_int(meets(fn(x) { x < 4 })) }\n", &eval.PlantPredicateNoSymbol},
-		{"use io\nfn meets(m ∈ fn(s ∈ String) (Int) pure) (r ∈ Int) ensure r == m(\"a\") { 3 }\nexport fn main() () { io.print_int(meets(fn(s) { if s == \"\" { 0 } else { 3 } })) }\n", &eval.PlantTextNoArgument},
-		{"use io\nfn meets(S, m ∈ fn(x ∈ S) (Int) pure, x ∈ S) (r ∈ Int) ensure r == m(x) { 3 }\nexport fn main() () { io.print_int(meets(0..9, fn(x) { x + 1 }, 2)) }\n", &eval.PlantGivenSetUnread},
-	} {
-		answersOn(t, c.src, "!the body does not establish its `ensure`", "go")
-		if planted.Due(t) {
-			withFault(t, c.plant, c.src, "!the body does not establish its `ensure`", "go")
-		}
+	srcs := []string{
+		"use io\nfn meets(is ∈ fn(x ∈ Int) (Bool) pure) (r ∈ Int) ensure is(r) { 2 }\nexport fn main() () { io.print_int(meets(fn(x) { x < 4 })) }\n",
+		"use io\nfn meets(m ∈ fn(s ∈ String) (Int) pure) (r ∈ Int) ensure r == m(\"a\") { 3 }\nexport fn main() () { io.print_int(meets(fn(s) { if s == \"\" { 0 } else { 3 } })) }\n",
+		"use io\nfn meets(S, m ∈ fn(x ∈ S) (Int) pure, x ∈ S) (r ∈ Int) ensure r == m(x) { 3 }\nexport fn main() () { io.print_int(meets(0..9, fn(x) { x + 1 }, 2)) }\n",
+	}
+	for _, src := range srcs {
+		answersOn(t, src, "!the body does not establish its `ensure`", "go")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for i, p := range []*bool{&eval.PlantPredicateNoSymbol, &eval.PlantTextNoArgument, &eval.PlantGivenSetUnread} {
+		withFault(t, p, srcs[i], "!the body does not establish its `ensure`", "go")
 	}
 }

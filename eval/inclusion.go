@@ -44,10 +44,13 @@ func (p *Program) included(s, t string) (is, known bool) {
 	}
 	ks, kt := p.kindOfSet(s), p.kindOfSet(t)
 	if ks == "" || kt == "" {
-		return false, false
+		return false, p.hostsOwn(s) && kt != "" // a value of the host's own is none of the language's; the other way a host's set may be of anything
 	}
 	if ks != kt {
 		return false, true // two kinds of value have none in common
+	}
+	if ks == "number" || strings.HasPrefix(ks, "variant ") { // of two such, only that they are the same
+		return false, false
 	}
 	var xs, ys []string
 	switch {
@@ -87,8 +90,14 @@ func (p *Program) kindOfSet(ty string) string {
 	if _, _, ok := endsOf(ty); ok {
 		return "int"
 	}
-	if ty == "string" || ty == "bool" {
+	if ty == "string" || ty == "bool" || ty == core.UnitType {
 		return ty
+	}
+	if ofNumbers(ty) || ty == core.F64Name {
+		return "number"
+	}
+	if s, _ := p.sumOf(ty); s != nil {
+		return "variant " + s.Name
 	}
 	if core.IsRecord(ty) {
 		ls, _ := core.RecordFields(ty)
@@ -123,6 +132,12 @@ func (p *Program) emptySet(ty string) bool {
 	return false
 }
 
+// hostsOwn is whether a set is one of the host's that says nothing of what is in it: a handle's, an object's. The host's set of everything is none.
+func (p *Program) hostsOwn(ty string) bool {
+	_, host := p.Target.Types[ty]
+	return host && ty != "any" && p.kindOfSet(ty) == ""
+}
+
 // isSet is whether a text names a set at all, and not a name nothing gives one.
 func (p *Program) isSet(ty string) bool {
 	if p.kindOfSet(ty) != "" || ofNumbers(ty) || strings.Contains(ty, " ") {
@@ -148,7 +163,7 @@ func (p *Program) asksOfASet(f string) bool {
 			return false
 		}
 		if t.Kind == core.KName {
-			return t.Name == core.IncludedName || p.Defs[t.Name] != nil && p.asksOfASet(t.Name)
+			return t.Name == core.IncludedName || t.Name == core.CasesName || p.Defs[t.Name] != nil && p.asksOfASet(t.Name)
 		}
 		for _, k := range t.Kids {
 			if in(k) {

@@ -1,0 +1,167 @@
+package eval
+
+import (
+	"slices"
+
+	"github.com/hamzamez/oroboros/core"
+)
+
+// A CASE ON A SET IS CHOSEN WHERE A MEMBER IS MADE (core/setcase.go; docs/parts-research.md): there the set is known, by its text, and of the arms one is left, its names the set's parts. What the arm does with every field is
+// written out field by field, and what it does with a constructor's holding is a case on the value, an arm for each. The parts are smaller sets than the set, so a definition that calls itself at a part's set ends
+// (core.partsOnly); each such member is made where it is called, as any is.
+
+// PlantFirstArmTaken takes the first arm whatever the set, and PlantPartsReversed goes over the fields from the last (TestADefinitionIsByTheCasesOfItsSet).
+var PlantFirstArmTaken, PlantPartsReversed bool
+
+// casesAt is a member's term with each case on a set its arm. f is whose it is, for a refusal.
+func (e *ev) casesAt(f string, t *core.Term, sub func(string, map[string]string) string) *core.Term {
+	var walk func(t *core.Term) *core.Term
+	walk = func(t *core.Term) *core.Term {
+		if t.Kind == core.KApp && t.Kids[0].Kind == core.KName {
+			switch t.Kids[0].Name {
+			case core.CasesName:
+				return walk(e.armFor(f, t, sub))
+			case core.GetPartName: // its label a text by now
+				return core.App(core.Name(core.GetName), core.Str(core.Unspell(t.Kids[1].Str)), walk(t.Kids[2]))
+			}
+		}
+		if len(t.Kids) == 0 {
+			return t
+		}
+		c := *t
+		c.Kids = make([]*core.Term, len(t.Kids))
+		for i, k := range t.Kids {
+			c.Kids[i] = walk(k)
+		}
+		return &c
+	}
+	return walk(t)
+}
+
+func setTerm(ty string) *core.Term { return core.Name(core.SetMark + ty) }
+
+// armFor is the body of a case's arm for its set, the first that is of it.
+func (e *ev) armFor(f string, t *core.Term, sub func(string, map[string]string) string) *core.Term {
+	ty := e.prog.denotes(t.Kids[1].Kids[1].Str)
+	for _, a := range t.Kids[2:] {
+		kind, body := a.Kids[1].Str, a.Kids[len(a.Kids)-1]
+		at := func(tys ...string) *core.Term {
+			args := make([]*core.Term, len(tys))
+			for i, ty := range tys {
+				args[i] = setTerm(ty)
+			}
+			return core.ArmAt(body, args, sub)
+		}
+		switch kind {
+		case core.ArmElse:
+			return body
+		case core.ArmIs:
+			is, known := e.prog.included(ty, e.prog.denotes(a.Kids[2].Kids[1].Str))
+			if !known {
+				e.refuse("whether %s ⊆ %s is not known, which this arm of the case on a set asks: inclusion is decided of ranges, of texts and truth values, and of products, records and tables of those", core.ShowSet(ty), core.ShowSet(a.Kids[2].Kids[1].Str))
+			}
+			if is || PlantFirstArmTaken {
+				return body
+			}
+		case core.ArmTable:
+			if el := core.ArrayElem(ty); el != "" {
+				return at(el)
+			}
+		case core.ArmProd:
+			if ps := core.ProdTypes(ty); len(ps) == len(body.Params) {
+				return at(ps...)
+			}
+		case core.ArmRecord:
+			if ls, ts := core.RecordFields(ty); ls != nil {
+				return overFields(body, a.Kids[2].Str, ls, ts, sub)
+			}
+		case core.ArmTag:
+			if s, args := e.prog.sumOf(ty); s != nil {
+				return overTags(body, a.Kids[2].Str, s, args, sub)
+			}
+		}
+	}
+	e.refuse("%s: its `case` on a set has no arm for %s", core.ShowName(f), core.ShowSet(ty))
+	return nil
+}
+
+// overParts is t with each NAME-form of the arm whose label is l given to of; an arm within that names l again has its own.
+func overParts(t *core.Term, l string, names []string, of func(t *core.Term) *core.Term) *core.Term {
+	if t.Kind == core.KApp && t.Kids[0].Kind == core.KName {
+		if slices.Contains(names, t.Kids[0].Name) && t.Kids[len(t.Kids)-1].Params[0] == l {
+			return of(t)
+		}
+		if t.Kids[0].Name == core.ArmName && len(t.Kids) == 4 && t.Kids[2].Kind == core.KStr && t.Kids[2].Str == l {
+			return t
+		}
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*core.Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = overParts(k, l, names, of)
+	}
+	return &c
+}
+
+func overFields(body *core.Term, l string, labels, sets []string, sub func(string, map[string]string) string) *core.Term {
+	return overParts(body, l, []string{core.EachPartName, core.RecPartName}, func(t *core.Term) *core.Term {
+		var parts []*core.Term
+		for i := range labels {
+			if PlantPartsReversed {
+				i = len(labels) - 1 - i
+			}
+			parts = append(parts, core.ArmAt(t.Kids[1], []*core.Term{core.Str(core.Spell(labels[i])), setTerm(sets[i])}, sub))
+		}
+		if t.Kids[0].Name == core.EachPartName {
+			return core.App(core.Name("array"), parts...)
+		}
+		return core.RecordOf(labels, parts)
+	})
+}
+
+// overTags writes a case on a value of variant s, one arm to each constructor: that of number i is chosen by the tag i, and what it holds is in its slot (core/sum.go, caseOf).
+func overTags(body *core.Term, c string, s *core.Sum, args []string, sub func(string, map[string]string) string) *core.Term {
+	return overParts(body, c, []string{core.TagPartName}, func(t *core.Term) *core.Term {
+		holds := s.Payloads(args)
+		params := []string{"#t"}
+		for j := range s.Slots() {
+			params = append(params, core.SlotName(j))
+		}
+		var out *core.Term
+		for i := len(s.Variants) - 1; i >= 0; i-- {
+			v := s.Variants[i]
+			arm := core.ArmAt(t.Kids[2], []*core.Term{core.Str(core.Spell(v.Name))}, sub)
+			if held, ok := holds[v.Name]; v.Payload != "" {
+				if !ok {
+					held = v.Payload // said by the declaration, and by none of its sets
+				}
+				arm = core.ArmAt(t.Kids[3], []*core.Term{core.Str(core.Spell(v.Name)), setTerm(held), core.Name(core.SlotName(s.SlotOf(v.Name)))}, sub)
+			}
+			if out == nil {
+				out = arm
+				continue
+			}
+			out = core.App(core.Name("if"), core.App(core.Name("="), core.Name("#t"), core.Int(int64(i))), arm, out)
+		}
+		return core.App(t.Kids[1], core.Fn(params, out))
+	})
+}
+
+// sumOf is the variant a set is, as it is declared, and the sets it is given.
+func (pr *Program) sumOf(ty string) (*core.Sum, []string) {
+	head, args, applied := core.Applied(ty)
+	if !applied {
+		head = ty
+	}
+	s := pr.Sums[head]
+	if head == "option" && applied {
+		s = core.OptionSum()
+	}
+	if s == nil || len(s.Params) != len(args) {
+		return nil, nil
+	}
+	return s, args
+}

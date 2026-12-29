@@ -111,7 +111,7 @@ func (e *ev) makeMember(f string, at []int, given []string) string {
 		for k, i := range at {
 			sets[e.p.Sigs[f].Params[i].Name] = given[k]
 		}
-		e.p.AddMember(f, n, at, sets, func(ty string) string { return emit.InPlaceOf(ty, sets) })
+		e.p.AddMember(f, n, at, sets, func(ty string) string { return emit.InPlaceOf(ty, sets) }, func(t *core.Term) *core.Term { return e.casesAt(f, t, emit.InPlaceOf) })
 		if err := e.tg.HeaderSets(n, e.p.Sigs[n], e.prog.Resolved.Sums); err != nil {
 			panic(refusal{msg: err.Error()})
 		}

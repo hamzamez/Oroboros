@@ -1,0 +1,11 @@
+use io
+use show
+
+set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'dot
+
+export fn main() {
+    ada = record { name : "Ada", born : 1815, loves : array { "engines", "numbers" } }
+    io.print_line(show.text(ada))
+    io.print_line(show.text(array { (1, 'circle(4)), (2, 'dot) }))
+    io.print_line(show.text((true, "yes")))
+}

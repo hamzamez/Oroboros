@@ -1154,7 +1154,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-Chapter 25 needs both at once. Some C functions take a list of strings, each followed by its own
+Chapter 27 needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -1344,7 +1344,7 @@ Compare first and convert when a text is needed.
 What is compared must still be one kind of thing. A host's string and a number are refused as
 chapter 5's `true == 1` was, and so are two of a host's sets that have no value in common.
 
-Chapter 23 is about writing those declarations.
+Chapter 24 is about writing those declarations.
 
 ---
 
@@ -1416,7 +1416,7 @@ Not built, each waiting for a program that needs it:
   the rest of Unicode's tables: case, normalization, collation by language. A host's library has
   them (§10.12).
 - **Windows' text in a code page**: a C string read from one of Windows' `A` functions goes back
-  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: chapter 25 has the
+  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: chapter 27 has the
   four definitions that go between the two.
 - **A regular pattern as a set of strings**, so that "a date" or "an identifier" could be a
   claim, is in the research and not in the language.

@@ -1,0 +1,30 @@
+// C, as a target that somebody makes without the compiler. The next line names the program that writes its code.
+printer "../print/toc.oro"
+artifact "main.c"
+
+set Int = host "long long"
+set Bool = host "int"
+repr -2^63..2^63-1 word
+
+fn plus(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" }
+fn minus(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" }
+fn times(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" }
+fn less(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} < ${b}" }
+fn atmost(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} <= ${b}" }
+fn more(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} > ${b}" }
+fn atleast(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
+fn same(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} == ${b}" }
+fn differs(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} != ${b}" }
+realize `+` = plus
+realize `-` = minus
+realize `*` = times
+realize `<` = less
+realize `<=` = atmost
+realize `>` = more
+realize `>=` = atleast
+realize `=` = same
+realize `!=` = differs
+
+module io {
+    pub fn print_int(n ∈ Int) () { host stmt "printf(\"%lld\\n\", ${n})" }
+}

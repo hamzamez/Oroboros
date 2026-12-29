@@ -1,0 +1,1 @@
+export fn swapped(x ∈ 0..100, y ∈ 0..100, n ∈ 0..10) (Int) { loop i = 0, a = x, b = y { i >= n -> a; else -> again(i + 1, b, a) } }

@@ -1,12 +1,12 @@
-# 24. Memory
+# 26. Memory
 
 Every table in a program lies somewhere in the machine's memory, and three questions can be asked
 of it. *Who may write it? Until when may I read it? When is it given back?* In most languages the
 answers are in the programmer's head, or in a comment, or in nobody's head at all. Here they are
 in the program, and the compiler checks them.
 
-Chapters 15, 16 and 23 each answered a part. This chapter puts the answers side by side, adds
-what those chapters left out, and teaches the one symbol that says the rest: `↦`. Chapter 25, on
+Chapters 15, 16 and 24 each answered a part. This chapter puts the answers side by side, adds
+what those chapters left out, and teaches the one symbol that says the rest: `↦`. Chapter 27, on
 C, leans on it.
 
 > **A table is a value. Once it has a name, nothing changes it.**
@@ -15,12 +15,12 @@ C, leans on it.
 >
 > **Memory a host gives you is yours only where its declaration says so.**
 
-Every block below is checked: `go run docs/book/check.go docs/book/24-memory.md` re-runs it.
+Every block below is checked: `go run docs/book/check.go docs/book/26-memory.md` re-runs it.
 Checked 2026-12-23.
 
 ---
 
-## 24.1 A value that changed
+## 26.1 A value that changed
 
 Here is a Go program. Read it and say what it prints before you look.
 
@@ -71,7 +71,7 @@ each.
 
 ---
 
-## 24.2 Nothing changes under a name
+## 26.2 Nothing changes under a name
 
 Chapter 14 said a table is a function on its positions, and a function does not change. That has
 a consequence for memory that is easy to miss: **a second name costs nothing.**
@@ -128,7 +128,7 @@ Both loops read `v0`. No copy was made, and none was needed, because no name can
 table to a function, naming it again, putting it in a tuple: all free, and all safe, for the same
 reason.
 
-Now the program of §24.1, in this language. A table cannot be written, so the thing to write must
+Now the program of §26.1, in this language. A table cannot be written, so the thing to write must
 be a buffer, a `var` (chapter 15):
 
 <!-- file docs/book/code/memory/draft.oro -->
@@ -277,7 +277,7 @@ frozen into a table that any number of names may read.
 
 ---
 
-## 24.3 The cheapest memory is none
+## 26.3 The cheapest memory is none
 
 Before asking who owns a table, ask whether it is there at all.
 
@@ -321,7 +321,7 @@ there. When you want to know which, read the emitted code and look for the word 
 
 ---
 
-## 24.4 Lending, and two parts of one buffer
+## 26.4 Lending, and two parts of one buffer
 
 A buffer has one writer. Chapter 15 showed how a function can be that writer for a while: its
 parameter is marked `inout`, the buffer is *lent* to the call, and when the call returns the
@@ -423,20 +423,20 @@ export fn main() {
 ababcd
 ```
 
-(§25.2 meets the same refusal calling the function Windows has for moving bytes, and shows how
+(§27.2 meets the same refusal calling the function Windows has for moving bytes, and shows how
 a test in the program can be the proof that two parts are apart.)
 
 ---
 
-## 24.5 Memory a host gives you
+## 26.5 Memory a host gives you
 
 Everything so far was the program's own memory. A host has memory too, and a call can answer a
-table that lies in it. Chapter 23 gave the word: such an answer is a **window**. You may look
+table that lies in it. Chapter 24 gave the word: such an answer is a **window**. You may look
 through it, and the host may change what is behind it.
 
 Go's scanner is the standard example. Its documentation says that the bytes it answers may be
 overwritten by the next call to `Scan`, and that it allocates nothing: that is the whole point
-of it, a way to read a large file line by line without making a table for every line. §23.5
+of it, a way to read a large file line by line without making a table for every line. §24.5
 refused a program that read a window after its owner had been written. A window can go wrong in
 three more ways, and each has its refusal.
 
@@ -581,7 +581,7 @@ export fn main() {
 
 The program wants to double what the buffer holds: write its own bytes onto its end. But
 `Buffer.Bytes(b)` is a window into `b`, and `Buffer.Write(b, …)` writes `b`. The call would be
-reading the memory it is writing, the overlap of §24.4 with a host on both sides:
+reading the memory it is writing, the overlap of §26.4 with a host on both sides:
 
 <!-- gen go docs/book/code/memory/no-back.oro -->
 ```
@@ -637,7 +637,7 @@ provides go shelf {
 }
 ```
 
-`look` is declared `pure`, and rightly: looking at a shelf changes nothing (§23.5). But *pure*
+`look` is declared `pure`, and rightly: looking at a shelf changes nothing (§24.5). But *pure*
 is a claim about what the call does, not about whose memory it answers. What `look` hands back
 is the shelf's own bytes, and the next `refill` writes over them:
 
@@ -661,7 +661,7 @@ oro: main: shelf.look is a window into the host's memory, and it is read after s
 ```
 
 So a table that a call answers out of a host's object is a window whether the call is pure or
-not, unless the declaration says the table is new. The rule of §24.5 applies as it stands: the
+not, unless the declaration says the table is new. The rule of §26.5 applies as it stands: the
 window ends at a call that can reach its owner, and at no other.
 
 <!-- file docs/book/code/memory/look.oro -->
@@ -864,7 +864,7 @@ Read, then write. The window is used while it is still true, and the refill come
 ### A function the host kept
 
 One more call can reach a shelf, and it does not have the shelf among its arguments at all.
-§23.6 gave a browser a function to keep, to be called at every click. Go can keep one too. Here
+§24.6 gave a browser a function to keep, to be called at every click. Go can keep one too. Here
 is a list of things to do later, three functions over a slice of Go's:
 
 <!-- file docs/book/code/memory/todo/go.oro -->
@@ -884,7 +884,7 @@ provides go todo {
 }
 ```
 
-`add` does not say `ensure f' ↦ _`, so the function is kept (§23.6). The program puts one
+`add` does not say `ensure f' ↦ _`, so the function is kept (§24.6). The program puts one
 function on the list, looks at a shelf, and then has the list done:
 
 <!-- file docs/book/code/memory/no-kept.oro -->
@@ -984,7 +984,7 @@ that reads its window after the call is not compiled.
 
 ---
 
-## 24.6 What a host does with what you give it
+## 26.6 What a host does with what you give it
 
 The other direction. When a table goes *into* a host call, the host can do three things with it,
 and the program must know which.
@@ -998,7 +998,7 @@ and the program must know which.
 Go has a function that does the third, and says so. `bytes.NewBuffer(buf)` makes a `Buffer` that
 uses `buf` itself as its storage, and its documentation warns that "the caller should not use buf
 after this call". Here is that function declared the way Go describes it, in a small host module
-of our own (§23.3 showed how to write one):
+of our own (§24.3 showed how to write one):
 
 <!-- file docs/book/code/memory/held/go.oro -->
 ```oro
@@ -1065,7 +1065,7 @@ The program built its bytes, changed one (70 is `F`), gave them away and never l
 is the cheapest way to fill a Go buffer, and it is safe because the last use of `line` is the
 call that takes it.
 
-Chapter 25 has the same thing for C: a struct whose address Windows keeps is taken by the call,
+Chapter 27 has the same thing for C: a struct whose address Windows keeps is taken by the call,
 `where fr ↦ _`, and it must be a `var` that lives as long as the program does.
 
 ### An answer that holds what it was given
@@ -1097,7 +1097,7 @@ provides go lent {
 
 `ensure k ↦ b` reads: *the answer k holds b*. Until now the right of `↦` was always `_`,
 "whatever is in it". A name there says whose memory the new object reads. `b' == b` says the
-host does not write it. And `done` is the call that takes the reader, `where k ↦ _`, as §24.7
+host does not write it. And `done` is the call that takes the reader, `where k ↦ _`, as §26.7
 will read it.
 
 So between `over` and `done` two parties have the line, the program and Go, and both only
@@ -1196,7 +1196,7 @@ oro: main: what lent.over gives is read after lent.done, which takes it, `where 
 
 On Go, forgetting `done` would cost nothing, since the collector takes the reader in the end.
 The rule is the same on every target because on Windows it matters: there the compiler gives
-the table's memory back (§24.8), and with this claim it knows not to do it before the object
+the table's memory back (§26.8), and with this claim it knows not to do it before the object
 that reads it has ended. Without it, a sound would be played out of memory that was already
 given back. Windows' own functions
 for playing a sound are declared this way, in `windows/wave`.
@@ -1207,7 +1207,7 @@ tell its caller that the answer holds nothing.
 
 ---
 
-## 24.7 Reading `↦`
+## 26.7 Reading `↦`
 
 The claims of the last two sections are all written with one symbol. Here are three declarations
 from the module the targets give for Go's `bytes`, next to each other:
@@ -1232,25 +1232,25 @@ who gives and who gets:
 
 The third row is said of a function too. `strings.Map`'s `ensure mapping' ↦ _` says that Go has let go
 of the function it was given when the call ends, and a declaration without it may keep the function
-and call it later (§23.6).
+and call it later (§24.6).
 
 The fourth row is the one claim written in a `where`, before the call and not after it. It is
-for memory that one call hands out and a later call takes back, and §25.9 has the pair of
-Windows' functions that work this way. `x'` is x after the call (§23.5). So the first declaration says: `buf` is left as it was, and the
+for memory that one call hands out and a later call takes back, and §27.9 has the pair of
+Windows' functions that work this way. `x'` is x after the call (§24.5). So the first declaration says: `buf` is left as it was, and the
 `Buffer` is new. Look at how it can promise that. Its Go is not `bytes.NewBuffer(buf)` but
 `bytes.NewBuffer(bytes.Clone(buf))`: whoever wrote the declaration read Go's warning and chose to
-pay for a copy, so that every program may use it without thinking. §24.6's `over` made the other
+pay for a copy, so that every program may use it without thinking. §26.6's `over` made the other
 choice for the same function, no copy and a buffer that is gone. Both are true of what they call.
 The third declaration, `NewReader`, says the reader does not write the table, and does not say
 the reader is new or that the table is given back, because a `Reader` goes on reading `b`'s
-memory for as long as it lives. So a buffer given to it is handed on. §24.6's `lent.over` is the
+memory for as long as it lives. So a buffer given to it is handed on. §26.6's `lent.over` is the
 same Go function with the fifth row added, and a `done` to end it: the buffer comes back.
 
 ### A declaration is believed
 
-§23.5 said it of numbers, and it holds of memory. The compiler cannot read Go's source. A claim
+§24.5 said it of numbers, and it holds of memory. The compiler cannot read Go's source. A claim
 written with `↦` is a promise *you* make on the host's behalf, and the compiler builds on it.
-`lie` in §24.6 makes two promises that are false of `bytes.NewBuffer`:
+`lie` in §26.6 makes two promises that are false of `bytes.NewBuffer`:
 
 <!-- file docs/book/code/memory/lie.oro -->
 ```oro
@@ -1276,7 +1276,7 @@ First
 
 The buffer was made from `first`, and nothing in the program writes to `b`. It prints `First`
 all the same, because `b` kept `line`'s memory and the program, told that it had not, went on
-writing there. This is §24.1's Go program again, brought in through one false line of a
+writing there. This is §26.1's Go program again, brought in through one false line of a
 declaration. The first line printed is wrong, and no check anywhere said so.
 
 That is the price of the symbol, and the reason the default is the weak side. Forget to write
@@ -1306,7 +1306,7 @@ The function answers the table it was given, which is not new at all. This is `l
 section, written in the language and not in a declaration, and here it does not compile.
 
 Now a claim that is true. The program reads lines and keeps the longest one while it goes on
-reading, which is exactly what a scanner's window cannot be used for (§24.5):
+reading, which is exactly what a scanner's window cannot be used for (§26.5):
 
 <!-- file docs/book/code/memory/keep.oro -->
 ```oro
@@ -1393,8 +1393,8 @@ oro: first, line 3: the body does not establish its `ensure`, line' ↦ _: it is
 After the call `all[0]` *is* `line`: the caller's table of lines holds it, which is the plainest
 way there is of keeping something. The compiler looks for every keeper, and there are four. A
 table the caller has, as here. An object of the host's made over it, as `bytes.NewBuffer` makes
-one (§24.6). A function the host keeps that reads it (§24.5). And a process it is sent to, which
-is chapter 26's. A body that does any of these with `x` has not given `x` back. What the
+one (§26.6). A function the host keeps that reads it (§26.5). And a process it is sent to, which
+is chapter 28's. A body that does any of these with `x` has not given `x` back. What the
 message asks for is one line:
 
 <!-- file docs/book/code/memory/first.oro -->
@@ -1444,13 +1444,13 @@ Around 2000, John Reynolds and Peter O'Hearn made a logic of it, *separation log
 paper of 2002 is the usual reference. Its basic sentence is `x ↦ v`: at address x there is the
 value v, and *this sentence owns that cell*. Its basic connective, written ∗, joins two such
 sentences and adds that they speak of different memory. "A call owns what it is lent separately"
-in §24.4's refusal is that connective, and so is the rule that two scanners made apart cannot
+in §26.4's refusal is that connective, and so is the rule that two scanners made apart cannot
 write each other. The programs in this chapter were refused by a small piece of a logic that was
 invented to prove C.
 
 ---
 
-## 24.8 When memory is given back
+## 26.8 When memory is given back
 
 The third question. The language has no `free`. You cannot give memory back too early, or twice,
 because there is no word for giving it back at all. Something still has to, and who it is depends
@@ -1538,7 +1538,7 @@ The rule the compiler follows is one-sided on purpose. It frees a table only whe
 that the table has one owner and has been used for the last time, with no loop between its
 making and that last use. Where it cannot show that, it does not free, and the memory stays
 until the program ends. That can waste memory. It cannot
-read memory that was given back, which is the fault §24.1 counted.
+read memory that was given back, which is the fault §26.1 counted.
 
 A text is the one thing with a second rule. The same word may be put in a table twice, be a
 map's key, and travel in a message, so it has no one owner to find. There the holders are
@@ -1556,7 +1556,7 @@ know about who can still reach a value, which is why this chapter came before th
 
 ### A host's object, ended for you
 
-§24.6's reader had to be let go by a call the program wrote, and a program that forgot was
+§26.6's reader had to be let go by a call the program wrote, and a program that forgot was
 refused. That is safe, and it is a chore: the compiler knew where the call was missing, so it
 knew where the call belongs. One word in the declaration hands it the chore:
 
@@ -1566,7 +1566,7 @@ knew where the call belongs. One word in the declaration hands it the chore:
     pub fn done(k ∈ Reader) () implicit where k ↦ _ { host stmt "${k}.Reset(nil)" }
 ```
 
-The module is §24.6's with that word added and nothing else changed. Now the program that
+The module is §26.6's with that word added and nothing else changed. Now the program that
 never mentions `done` is accepted:
 
 <!-- file docs/book/code/memory/last-use.oro -->
@@ -1635,16 +1635,16 @@ mention would. Then that call is the end, and a use after it is refused as befor
 
 `implicit` is the word of whoever declares the host, and only the module that owns a kind may
 say how it ends. A value of such a kind may not be put in a table, where the compiler could not
-follow each element. §25.9 has the kind it was built for, a text that Windows makes and a
+follow each element. §27.9 has the kind it was built for, a text that Windows makes and a
 program must free.
 
 ---
 
-## 24.9 The three questions, answered
+## 26.9 The three questions, answered
 
 | what you hold | who may write it | until when may you read it | given back |
 |---|---|---|---|
-| a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as §24.8 says for the target |
+| a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as §26.8 says for the target |
 | a table by a rule, never made | there is nothing to write | always: it is computed | never taken |
 | a buffer, `var b := …` | the one scope that has it | while it is yours | at its last use |
 | a buffer lent, `b ∈ … inout` | the call it is lent to | after the call, with what was stored | by its owner |
@@ -1657,12 +1657,12 @@ says what the call did to your right to read or write.
 
 ---
 
-## 24.10 What other languages do
+## 26.10 What other languages do
 
 | language | who may write | reading too late | giving back |
 |---|---|---|---|
-| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults §24.1 counted | by hand: `free` |
-| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as §24.1 and a scanner's bytes show | a collector |
+| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults §26.1 counted | by hand: `free` |
+| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as §26.1 and a scanner's bytes show | a collector |
 | Rust | one writer or many readers, checked; how long a borrow lasts is part of a function's type | refused by the compiler | where the owner goes out of scope |
 | Haskell | nobody: values do not change | not possible | a collector |
 | this language | nobody, for a table; one scope, for a buffer; the host, for a window | refused by the compiler, naming the call | a collector where the host has one; at the last use where it has none |
@@ -1737,12 +1737,12 @@ What is designed and not built is in [ownership-research](../ownership-research.
 [carried-research](../carried-research.md). That what a host hands to a function, and what it
 leaves in a cell, is anyone's was two faults found in the compiler by naming each state of a
 thing that changes ([states-2026-12-25](../../gauntlet/results/states-2026-12-25.md),
-[ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): §24.5's
+[ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): §26.5's
 `no-shown.oro` printed `SECON` before it. That a rule's entries are rounds, and that a kept
 function runs at any later call, came the same way
 ([epochs-2026-12-25](../../gauntlet/results/epochs-2026-12-25.md),
 [oneowner-2026-12-25](../../gauntlet/results/oneowner-2026-12-25.md)): `no-entries.oro` was
-accepted before them, and three false claims of `x' ↦ _` were believed. §24.2's `no-put.oro`
+accepted before them, and three false claims of `x' ↦ _` were believed. §26.2's `no-put.oro`
 was a wrong answer until 2026-12-26, finding 383 in the [index](README.md): it printed 7 where
 it had put 5. What an answer holds, `k ↦ x`, is
 [ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md),
@@ -1768,5 +1768,5 @@ of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`; and Java's documentati
 
 ---
 
-Next: [chapter 25](25-c.md), Calling C. The operating system's own functions, declared as C
+Next: [chapter 27](27-c.md), Calling C. The operating system's own functions, declared as C
 declares them, and what this chapter's rules say of a pointer.

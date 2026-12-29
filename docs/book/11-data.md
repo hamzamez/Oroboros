@@ -990,7 +990,7 @@ One more limit: where `T` is itself an `Option`, nothing is put. A `'none` given
 is the program's to say.
 
 The rule earns its place at the edge of a program. A host is full of functions that take "a text
-or nothing", "a handle or nothing" ([chapter 23](23-targets.md), [chapter 25](25-c.md)), and a
+or nothing", "a handle or nothing" ([chapter 24](24-targets.md), [chapter 27](27-c.md)), and a
 program that has the text gives it as it is.
 
 Looking something up in a map (chapter 16) answers with it, and chapter 17's failures are the

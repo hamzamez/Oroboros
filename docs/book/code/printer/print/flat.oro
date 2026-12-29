@@ -1,0 +1,29 @@
+// flat: a printer for functions that only compute, one line after another. Anything else it has no C for, and says so.
+use result
+use words
+use ctext
+
+pub fn print(ir ∈ String) (result.Result(String, String)) {
+    t = words.of(ir)
+    loop k = 0, out = "", why = "" invariant k >= 0 {
+        why != ""   -> result.'err(why)
+        k >= len(t) -> result.'ok(out)
+        t[k] == ")" -> again(k + 1, out, "")
+        else -> {
+            h = ctext.w(t, k + 1)                                  // the word behind the bracket says what this is
+            case {
+                h == "ir"     -> again(k + 3, out, "")
+                h == "target" || h == "stage" || h == "ops" || h == "hosts" -> again(ctext.past(t, k), out, "")
+                h == "func"   -> again(ctext.past(t, ctext.past(t, k + 3)), out ++ ctext.header(t, k), "")
+                h == "region" -> again(k + 2, out ++ "{\n", "")
+                h == "yield"  -> again(ctext.past(t, k), out ++ "    return " ++ ctext.name(ctext.w(t, k + 2)) ++ ";\n}\n", "")
+                h == "val"    -> {
+                    q = ctext.past(t, k + 2)                       // where its operation opens, behind `(%4 (int 1 10001))`
+                    c = ctext.line(t, q, ctext.w(t, k + 3), ctext.kind(t, k + 4))
+                    if c == "" { again(k, out, "no C for `" ++ ctext.w(t, q + 1) ++ "`") } else { again(ctext.past(t, k), out ++ "    " ++ c ++ "\n", "") }
+                }
+                else          -> again(k, out, "no C for `" ++ h ++ "`")
+            }
+        }
+    }
+}

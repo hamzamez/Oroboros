@@ -1,0 +1,18 @@
+use io
+
+fn kind(S, x ∈ S) (String) {
+    case S {
+        0..255 -> "a byte"
+        Nat    -> "a count"
+        Int    -> "an integer"
+        else   -> "something else"
+    }
+}
+
+export fn main() {
+    io.print_line(kind(0..9, 7))
+    io.print_line(kind(0..1000, 7))
+    io.print_line(kind(-50..50, 7))
+    io.print_line(kind(7))
+    io.print_line(kind("seven"))
+}

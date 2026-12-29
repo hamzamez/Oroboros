@@ -1,0 +1,1 @@
+export fn twice_larger(a ∈ 0..100, b ∈ 0..100) (Int) { x = if a < b { b } else { a }; x * 2 }

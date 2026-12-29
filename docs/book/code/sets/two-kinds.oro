@@ -1,0 +1,8 @@
+use io
+
+fn text(S, x ∈ S) (String) { if S ⊆ Int { decimal(x) } else { x } }
+
+export fn main() {
+    io.print_line(text(1815))
+    io.print_line(text("Ada"))
+}

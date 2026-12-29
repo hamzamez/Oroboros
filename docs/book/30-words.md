@@ -1,6 +1,6 @@
-# 28. A second program: counting words
+# 30. A second program: counting words
 
-[Chapter 27](27-whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
+[Chapter 29](29-whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
 of state. This chapter reads a program of the other common kind, one that *collects*. It keeps a
 map that grows with its input, sorts what it gathered, and reports the top of the list. It is
 63 lines, it introduces nothing, and it is the best-known small program in the literature of
@@ -47,12 +47,12 @@ This chapter's program takes a third road, the one most programmers would take t
 from each word to its count. Knuth did not have one to hand in Pascal, and it is what his trie
 was standing in for. McIlroy's `sort | uniq -c` is the same computation done without one.
 
-`go run docs/book/check.go docs/book/28-words.md` re-runs every block. The program is in
+`go run docs/book/check.go docs/book/30-words.md` re-runs every block. The program is in
 [code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-23.
 
 ---
 
-## 28.1 Running it
+## 30.1 Running it
 
 The text is the first sentence of *A Tale of Two Cities*, which is 119 words long and says
 "it was the" ten times:
@@ -88,7 +88,7 @@ export fn main() {
 
 Fourteen `the`s: ten in "it was the", and four more near the end. Below the top five, many
 words occur twice, and the report shows the first five of them in alphabetical order, which
-§28.5 arranges on purpose. The same on a Windows executable, where the map is this language's own
+§30.5 arranges on purpose. The same on a Windows executable, where the map is this language's own
 table and not the host's:
 
 <!-- run windows docs/book/code/words/tale.oro -->
@@ -116,7 +116,7 @@ the file is read would run there.
 
 ---
 
-## 28.2 What a word is
+## 30.2 What a word is
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -141,7 +141,7 @@ Neither function has a header. They are four lines used in one place each, their
 bytes because of where they are called, and the compiler works out the rest
 ([chapter 3](03-def.md)).
 
-## 28.3 Where a word ends
+## 30.3 Where a word ends
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -166,7 +166,7 @@ is in an arm reached only when `j < len(src)` is true. A position has two ends, 
 it and only goes up. No line of this function is there for the compiler: the test is the one the
 problem needs.
 
-## 28.4 Counting
+## 30.4 Counting
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -239,7 +239,7 @@ thousand), so the limit will not be met by accident, and a file built to meet it
 about its first million words. A program for a different job would print a warning there. The
 point is that the place exists, and the program had to say something at it.
 
-## 28.5 The report
+## 30.5 The report
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -283,7 +283,7 @@ sort of its own.
 The loop's guard, `i >= n || i >= top`, stops at ten or at the end of a short list, and both
 halves are needed for `ord[i]` to be a position.
 
-## 28.6 The world
+## 30.6 The world
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -302,7 +302,7 @@ turned away in a sentence. `cap_in`, 2²⁴ bytes, is not politeness. It is what
 position and every count in the program fit a machine word on every target: sixteen million
 bytes cannot hold more than sixteen million words.
 
-## 28.7 What was proven
+## 30.7 What was proven
 
 <!-- intervals go docs/book/code/words/tale.oro -->
 ```
@@ -322,7 +322,7 @@ on `word_end` to say it. The other is inside `sort.by`, which sorts runs of one,
 on. A width that doubles passes any length in the end, because it starts at 1: doubling 0 would go
 nowhere, and the compiler reads that 1.
 
-## 28.8 Three programs
+## 30.8 Three programs
 
 | | Knuth, 1986 | McIlroy, 1986 | this chapter |
 |---|---|---|---|
@@ -380,7 +380,7 @@ a rule stored where the author says
 A third program is too large for a chapter and has a tutorial of its own:
 **[Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/)** reads a whole text editor, a window with menus,
 dialogs, files and printing, 1,091 lines in twelve lessons. It picks up where
-[chapter 25](25-c.md) stops.
+[chapter 27](27-c.md) stops.
 
 This is the last chapter. The idea under all of them is small enough to say in a breath.
 *Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into

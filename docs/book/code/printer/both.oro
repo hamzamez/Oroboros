@@ -1,0 +1,1 @@
+export fn both(a ∈ 0..100, b ∈ 0..100) (Int, Int) { (a + b, a * b) }

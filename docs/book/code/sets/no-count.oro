@@ -1,0 +1,15 @@
+use io
+
+fn count(S, x ∈ S) (r ∈ Nat) ensure r >= 1 {
+    case S {
+        Int      -> 1
+        String   -> 1
+        A × B    -> { (a, b) = x; count(A, a) + count(B, b) }
+        Array(T) -> loop i = 0, s = 0 { i >= len(x) -> s; else -> again(i + 1, s + count(T, x[i])) }
+    }
+}
+
+export fn main() {
+    io.print_int(count((3, (4, "five"))))
+    io.print_int(count(array { 3, 1, 4 }))
+}

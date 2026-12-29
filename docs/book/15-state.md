@@ -1632,7 +1632,8 @@ oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is give
 ```
 
 Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running
-program, so neither is a question about one.
+program, so neither is a question about one. Chapter 21 asks a set more than what it is a part of: whether it
+is a record, and of which fields.
 
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
 
@@ -2139,9 +2140,9 @@ is emitted the record is gone, and `items` is one buffer, made once.
   `var` (§15.2, §15.3), and where a block answers such functions the cell lives on with the block
   that receives them (§15.2). Nothing the run decides may hold one: no entry point answers it, and
   no `if` on the program's input chooses it. A function handed to a platform may write one only where the platform promises the order of
-  its calls (§23.6). To give state to a definition, lend it, a buffer or a cell, with
+  its calls (§24.6). To give state to a definition, lend it, a buffer or a cell, with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
-  in a cell of the block around it. Chapter 25.)
+  in a cell of the block around it. Chapter 27.)
 - **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
@@ -2219,10 +2220,10 @@ Not built, each waiting for a program that needs it:
 - **A number with a point in a buffer** (chapter 9). A cell holds one.
 - **A store into one cell of a buffer of tables**, `g[1][2] := 5`: store the row.
 - **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
-  to something that keeps it; chapter 25 has the one case built, a window's state.
+  to something that keeps it; chapter 27 has the one case built, a window's state.
 - **Two things writing one buffer at the same time.** There is no way to say it. A program does
   many things at once as processes that share nothing and send each other messages, and a `var`
-  never crosses from one to another: [chapter 26](26-processes.md).
+  never crosses from one to another: [chapter 28](28-processes.md).
 
 Deliberately not in the language: a global variable, and a second name for a cell or a buffer.
 (Two names for the functions that reach a cell are two names for one thing, §15.2.)

@@ -1,0 +1,5 @@
+use io
+
+fn text(S, x ∈ S) (String) { if S ⊆ Int { decimal(x) } else { x } }
+
+export fn main() { io.print_line(text(record { name : "Ada", born : 1815 })) }

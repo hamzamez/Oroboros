@@ -1,0 +1,20 @@
+use io
+
+fn total(S, x ∈ S) (Int) {
+    case S {
+        Int      -> x
+        A × B    -> { (a, b) = x; total(A, a) + total(B, b) }
+        Array(T) -> loop i = 0, s = 0 { i >= len(x) -> s; else -> again(i + 1, s + total(T, x[i])) }
+        record { l ∈ T } -> {
+            parts = array { total(T, x.l) : l }
+            loop i = 0, s = 0 { i >= len(parts) -> s; else -> again(i + 1, s + parts[i]) }
+        }
+        else     -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(total(7))
+    io.print_int(total((3, (4, "five"))))
+    io.print_int(total(record { item : "tea", price : 12, tips : array { 1, 1, 2 } }))
+}

@@ -1,0 +1,10 @@
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int   -> decimal(x)
+        'c(T) -> case x { 'c -> c; 'c(y) -> c ++ " of " ++ text(T, y) }
+    }
+}
+
+export fn main() { io.print_line(text('circle(4))) }

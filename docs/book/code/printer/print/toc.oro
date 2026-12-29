@@ -1,0 +1,117 @@
+// toc: the printer of the target `c`. It is handed a program as the compiler's last text, and answers the same program in C.
+use result
+use words
+use ctext
+
+set Words = Array(String)
+DEEP = 100                                                // brackets inside one another: no program of the chapter comes near
+
+// the loop whose parameters stand at p begins with the values that stand from a on: a line `long long v4 = v1;` for each
+fn begun(t ∈ Words, p ∈ Nat, a ∈ Nat, lead ∈ String) (String) {
+    loop q = p + 2, j = a, s = "" invariant q >= 0 && j >= a {
+        ctext.w(t, q) != "(" -> s
+        else -> again(ctext.past(t, q), j + 1, s ++ lead ++ ctext.kind(t, q + 2) ++ " " ++ ctext.name(ctext.w(t, q + 1)) ++ " = " ++ ctext.name(ctext.w(t, j)) ++ ";\n")
+    }
+}
+
+// the loop goes round with the values that stand from a on: every one is read before any parameter is written
+fn turned(t ∈ Words, p ∈ Nat, a ∈ Nat) (String) {
+    held = loop q = p + 2, j = a, s = "" invariant q >= 0 && j >= a {
+        ctext.w(t, q) != "(" -> s
+        else -> again(ctext.past(t, q), j + 1, s ++ ctext.kind(t, q + 2) ++ " t" ++ decimal(j - a) ++ " = " ++ ctext.name(ctext.w(t, j)) ++ "; ")
+    }
+    loop q = p + 2, j = 0, s = held invariant q >= 0 && j >= 0 {
+        ctext.w(t, q) != "(" -> s
+        else -> again(ctext.past(t, q), j + 1, s ++ ctext.name(ctext.w(t, q + 1)) ++ " = t" ++ decimal(j) ++ "; ")
+    }
+}
+
+// the nearest entry that says something, from d down
+fn nearest(t ∈ Words, d ∈ Nat) (String) { loop j = d invariant j <= d { j < 0 || j >= len(t) -> ""; t[j] != "" -> t[j]; else -> again(j - 1) } }
+fn near(t ∈ Array(Nat), d ∈ Nat) (Nat) { loop j = d invariant j <= d { j < 0 || j >= len(t) -> 0; t[j] != 0 -> t[j]; else -> again(j - 1) } }
+
+pub fn print(ir ∈ String) (result.Result(String, String)) {
+    t = words.of(ir)
+    var closing := array { "" : _ ∈ 0..DEEP }                     // what is written when the bracket at this depth closes
+    var yields := array { "" : _ ∈ 0..DEEP }                      // what a `yield` under it writes before its value: `return `, `v7 = `, or - for nothing
+    var gives := array { "" : _ ∈ 0..DEEP }                       // the value that a `break` under it gives
+    var params := array { 0 : _ ∈ 0..DEEP }                       // where the parameters of the loop stand
+    var regions := array { 0 : _ ∈ 0..DEEP }                      // how many regions it has had
+    loop k = 0, d = 0, ind = 0, out = "#include <stdio.h>\n", why = "" invariant 0 <= k && 0 <= d && d < DEEP && 0 <= ind {
+        why != ""     -> result.'err(why)
+        k >= len(t)   -> result.'ok(out)
+        t[k] == ")"   -> {
+            c = closing[d]
+            yields[d] := ""; gives[d] := ""; params[d] := 0; regions[d] := 0
+            back = if ind > 0 { ind - 1 } else { 0 }
+            case {
+                d == 0  -> again(k, d, ind, out, "a bracket closes that was not opened")
+                c == "" -> again(k + 1, d - 1, ind, out, "")
+                else    -> again(k + 1, d - 1, back, out ++ ctext.pad(back) ++ c, "")
+            }
+        }
+        d + 4 >= DEEP -> again(k, d, ind, out, "brackets too deep for this printer")
+        else -> {
+            h = ctext.w(t, k + 1)
+            case {
+                h == "ir" -> { closing[d + 1] := ""; again(k + 3, d + 1, ind, out, "") }
+                h == "target" || h == "stage" || h == "ops" || h == "hosts" -> again(ctext.past(t, k), d, ind, out, "")
+                h == "func" -> {
+                    res = ctext.past(t, k + 3)
+                    f = ctext.w(t, k + 2)
+                    closing[d + 1] := if ctext.main?(f) && ctext.w(t, k + 5) == ")" { "\nint main(void) { " ++ ctext.name(f) ++ "(); return 0; }\n" } else { "" }
+                    yields[d + 1] := "return "
+                    if ctext.w(t, res + 2) != ")" && ctext.w(t, res + 3) != ")" { again(k, d, ind, out, "a function of two results: C has one") } else {
+                        again(ctext.past(t, res), d + 1, ind, out ++ "\n" ++ ctext.header(t, k), "")
+                    }
+                }
+                h == "region" -> {
+                    n = regions[d]
+                    regions[d] := n + 1
+                    closing[d + 1] := "}\n"
+                    again(k + 2, d + 1, ind + 1, out ++ (if n == 0 { "{\n" } else { ctext.pad(ind) ++ "else {\n" }), "")
+                }
+                h == "branch" -> { closing[d + 1] := ""; again(k + 3, d + 1, ind, out ++ ctext.pad(ind) ++ "if (" ++ ctext.name(ctext.w(t, k + 2)) ++ ") ", "") }
+                h == "pi" -> again(ctext.past(t, k), d, ind,
+                    out ++ ctext.pad(ind) ++ ctext.kind(t, k + 3) ++ " " ++ ctext.name(ctext.w(t, k + 2)) ++ " = " ++ ctext.name(ctext.w(t, ctext.past(t, k + 3) + 1)) ++ ";\n", "")
+                h == "yield" -> {
+                    to = nearest(yields, d)
+                    case {
+                        to == "-"                -> again(ctext.past(t, k), d, ind, out, "")                    // an `if` that is done, and gives nothing
+                        ctext.w(t, k + 2) == ")" -> again(ctext.past(t, k), d, ind, out ++ ctext.pad(ind) ++ "return;\n", "")
+                        else                     -> again(ctext.past(t, k), d, ind, out ++ ctext.pad(ind) ++ to ++ ctext.name(ctext.w(t, k + 2)) ++ ";\n", "")
+                    }
+                }
+                h == "break" -> again(ctext.past(t, k), d, ind,
+                    out ++ ctext.pad(ind) ++ (if ctext.w(t, k + 2) == ")" { "" } else { nearest(gives, d) ++ " = " ++ ctext.name(ctext.w(t, k + 2)) ++ "; " }) ++ "break;\n", "")
+                h == "continue" -> again(ctext.past(t, k), d, ind, out ++ ctext.pad(ind) ++ "{ " ++ turned(t, near(params, d), k + 2) ++ "}\n" ++ ctext.pad(ind) ++ "continue;\n", "")
+                h == "do" && ctext.w(t, k + 3) == "assume" -> again(ctext.past(t, k), d, ind, out, "")
+                h == "val" || h == "do" -> {
+                    q = if h == "val" { ctext.past(t, k + 2) } else { k + 2 }           // where the operation opens
+                    v = if h == "val" { ctext.w(t, k + 3) } else { "" }                  // the value it makes, if it makes one
+                    c = if h == "val" { ctext.kind(t, k + 4) } else { "" }
+                    named = if v == "" { "" } else { ctext.pad(ind) ++ c ++ " " ++ ctext.name(v) ++ ";\n" }
+                    op = ctext.w(t, q + 1)
+                    case {
+                        op == "if" -> {
+                            closing[d + 1] := ""; closing[d + 2] := ""
+                            yields[d + 2] := if v == "" { "-" } else { ctext.name(v) ++ " = " }
+                            again(q + 3, d + 2, ind, out ++ named ++ ctext.pad(ind) ++ "if (" ++ ctext.name(ctext.w(t, q + 2)) ++ ") ", "")
+                        }
+                        op == "loop" -> {
+                            a = if ctext.w(t, q + 2) == "(" { q + 2 } else { q + 3 }      // the values it begins with, behind the word `ends` where that stands
+                            p = ctext.past(t, a) + 2                                     // its parameters
+                            closing[d + 1] := ""; closing[d + 2] := ""; closing[d + 3] := "}\n"
+                            gives[d + 3] := ctext.name(v)
+                            params[d + 3] := p
+                            again(ctext.past(t, p), d + 3, ind + 1, out ++ named ++ begun(t, p, a + 2, ctext.pad(ind)) ++ ctext.pad(ind) ++ "for (;;) {\n", "")
+                        }
+                        ctext.line(t, q, v, c) != "" -> again(ctext.past(t, k), d, ind, out ++ ctext.pad(ind) ++ ctext.line(t, q, v, c) ++ "\n", "")
+                        else -> again(k, d, ind, out, "no C for `" ++ op ++ "`")
+                    }
+                }
+                else -> again(k, d, ind, out, "no C for `" ++ h ++ "`")
+            }
+        }
+    }
+}

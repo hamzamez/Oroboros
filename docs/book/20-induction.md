@@ -1162,7 +1162,7 @@ oro: f: its header says it answers Int, and its body answers nothing, ()
 
 **And there are no axioms.** A theorem with no proof is refused, so there is no way to write "trust me" in
 a program. What is believed without proof comes from one place only, the host's own functions, and that
-is [chapter 23](23-targets.md).
+is [chapter 24](24-targets.md).
 
 ---
 
@@ -1237,4 +1237,4 @@ Considered Slightly Harmful*, ICFP 2009.
 
 ---
 
-Next: [chapter 21](21-notations.md), Notations. Text written in another language, read while compiling.
+Next: [chapter 21](21-every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.

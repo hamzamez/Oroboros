@@ -1,0 +1,1 @@
+export fn area(w ∈ 0..100, h ∈ 0..100) (Int) { w * h + 1 }

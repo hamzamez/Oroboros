@@ -1,0 +1,5 @@
+use show
+
+export fn line(name ∈ String, born ∈ 1000..3000) (String) {
+    show.text(record { name : name, born : born })
+}

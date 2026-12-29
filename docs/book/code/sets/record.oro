@@ -1,0 +1,27 @@
+use io
+
+fn joined(t ∈ Array(String)) (String) {
+    loop i = 0, s = "" {
+        i >= len(t) -> s
+        i == 0      -> again(1, t[0])
+        else        -> again(i + 1, s ++ ", " ++ t[i])
+    }
+}
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int      -> decimal(x)
+        String   -> x
+        Bool     -> if x { "true" } else { "false" }
+        A × B    -> { (a, b) = x; "(" ++ text(A, a) ++ ", " ++ text(B, b) ++ ")" }
+        Array(T) -> "array { " ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ " }"
+        record { l ∈ T } -> "record { " ++ joined(array { l ++ " : " ++ text(T, x.l) : l }) ++ " }"
+    }
+}
+
+export fn main() {
+    ada = record { name : "Ada", born : 1815, loves : array { "engines", "numbers" } }
+    io.print_line(text(ada))
+    io.print_line(text(record { lat : 51, lon : 0 }))
+    io.print_line(text(array { ada, ada with { name : "Grace", born : 1906 } }))
+}

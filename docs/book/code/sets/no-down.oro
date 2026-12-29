@@ -1,0 +1,5 @@
+use io
+
+fn down(n ∈ Nat) (Nat) { if n == 0 { 0 } else { down(n - 1) } }
+
+export fn main() { io.print_int(down(3)) }

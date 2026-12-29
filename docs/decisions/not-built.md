@@ -647,5 +647,6 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - **what is known of a double**: its set's ends reach the proof that a sum does not overflow and not an `assert`, and in a `where` the other way round; a loop that doubles one is unbounded; a rounded square is not known to be 0 or more; `r == x || r == y` in an `ensure` gives no range; `where 0 <= x && x <= 2^60` on an `F32` asks for an integer;
 - **the IR's text** has no names of parameters, does not say the host's type of a set (`sampler2D`), and writes a type `num` that ir.md §4.1 does not list;
 - a notation is refused on a target with no `String`, though its text is read while compiling;
+- an operation that a claim's or a program's `mod` or `^` is made of is not asked of a target with its own printer: `x mod 3` is accepted where `%` has no `realize`, and the printer meets it ([sixgaps](../../gauntlet/results/sixgaps-2026-12-29.md));
 - a target's `printer` is compiled again when any file beside it changes, and `abandon` in it shows Go's stack;
 - a `case` over `Colour ∖ 'blue` asks for `'blue`'s arm.

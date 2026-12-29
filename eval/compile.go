@@ -275,6 +275,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		if s := r.Sigs[q]; s != nil {
 			for _, x := range s.Params {
+				if x.Unstated && len(p.familyAt(q)) > 0 {
+					return fmt.Errorf("%s: its parameter %s is a set, which no caller outside the program can give (docs/setparam-research.md)", at, core.ShowName(s.Params[p.familyAt(q)[0]].Name))
+				}
 				if x.Type == "" || x.Unstated || x.Type == "any" && PlantAnyIsUnstated {
 					return fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", at, core.ShowName(x.Name))
 				}

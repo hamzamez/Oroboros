@@ -2063,6 +2063,9 @@ func (e *ev) global(n string) Val {
 	if n == core.AnyName {
 		return absent{}
 	}
+	if s, ok := core.SetNamed(n); ok { // a family's set, in its member (family.go)
+		return set{s}
+	}
 	if strings.HasPrefix(n, core.MakerPrefix) || strings.HasPrefix(n, core.ObjectPrefix) {
 		return glob{n}
 	}
@@ -2125,6 +2128,9 @@ func (e *ev) global(n string) Val {
 			return tup{vs: []Val{integer(0), glob{"+inf"}}}
 		}
 		return set{n}
+	}
+	if n == core.NatSet {
+		return set{"int 0 +inf"}
 	}
 	if _, ok := e.tg.Prims.Get("go." + n); ok && e.logic != nil {
 		return glob{"go." + n}
@@ -2200,6 +2206,9 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	}
 	if refused {
 		panic(already{})
+	}
+	if m, bs := e.memberOf(f, as); named && len(bs) != len(as) {
+		f, as, g.Name = m, bs, m.(clo).def
 	}
 	as = e.parts(f, as)
 	e.apart(g.Name, as)
@@ -2480,6 +2489,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case choice:
 		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
 	case clo:
+		if m, bs := e.memberOf(f, as); len(bs) != len(as) {
+			return e.apply(m, bs)
+		}
 		if e.tg.Orders != nil && e.tg.IsDefinition(f.def) {
 			defer e.oneThing()()
 		}

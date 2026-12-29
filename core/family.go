@@ -1,0 +1,190 @@
+package core
+
+import "strings"
+
+// A DEFINITION OVER SETS IS A FAMILY (ADR 0063, 0066; docs/setparam-research.md). `fn push(S, t ∈ Array(S) inout, n ∈ Nat inout, x ∈ S) ()` is one function for each set S, and its member at 0..9 is what
+// it says with 0..9 in the place of S: its header's sets, its claims and its body. A member is made where it is called (eval/family.go), is named as a host's instance is, `push#[int 0 9]`, and is then a
+// definition as any other, its claims decided once.
+
+// SetMark begins a name that is a set, by its canonical text: what a member's formulas and body have where the family's name S.
+const SetMark = "#set:"
+
+// SetOfName is a set where a value stands, by its text: (#setof "array int 0 9"), what `set Row = Array(0..9)` makes of the name Row (setValue).
+const SetOfName = "#setof"
+
+// SetNamed is the set a name of SetMark's is.
+func SetNamed(n string) (string, bool) { return strings.CutPrefix(n, SetMark) }
+
+// FamilyAt are the parameters of a header that are sets: each with no set of its own and named as one by the header, in a parameter's set, a result's, or a formula's quantifier.
+// named are the names a set's text has (emit.TypeNames).
+func FamilyAt(sig *Sig, named func(string) []string) (at []int) {
+	if sig == nil {
+		return nil
+	}
+	var is map[string]bool
+	note := func(ty string) {
+		for _, n := range named(ty) {
+			is[n] = true
+		}
+	}
+	var formula func(t *Term)
+	formula = func(t *Term) {
+		if t == nil {
+			return
+		}
+		if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && (t.Kids[0].Name == ForallName || t.Kids[0].Name == ExistsName) && t.Kids[1].Kind == KName {
+			is[t.Kids[1].Name] = true
+		}
+		for _, k := range t.Kids {
+			formula(k)
+		}
+	}
+	for i, p := range sig.Params {
+		if !p.Unstated || p.Name == "" {
+			continue
+		}
+		if is == nil {
+			is = map[string]bool{}
+			for _, q := range sig.Params {
+				note(q.Type)
+				if q.Arrow != nil {
+					doms, res, _ := ArrowParts(q.Arrow)
+					for _, d := range append(append([]*Term(nil), doms...), res) {
+						note(TypeTerm(d))
+					}
+				}
+			}
+			note(sig.Result)
+			for _, r := range append(append([]string(nil), sig.Results...), sig.Whole...) {
+				note(r)
+			}
+			formula(sig.Where)
+			formula(sig.Ensures)
+		}
+		if is[p.Name] {
+			at = append(at, i)
+		}
+	}
+	return at
+}
+
+// AtAnySet is a family's header at ℤ in the place of each of its sets, for its other names to be asked.
+func AtAnySet(sig *Sig, at []int, in func(string, map[string]string) string) *Sig {
+	sets := map[string]string{}
+	for _, i := range at {
+		sets[sig.Params[i].Name] = "int"
+	}
+	_, s := Member(Fn(make([]string, len(sig.Params)), Int(0)), sig, at, sets, func(ty string) string { return in(ty, sets) })
+	return s
+}
+
+// PlantMemberArrowUnowed owes nothing of what a function given to a member answers (TestAHeaderNamesASetItIsGiven).
+var PlantMemberArrowUnowed bool
+
+// with is two sentences as one, either of them none.
+func with(a, b *Term) *Term {
+	if a == nil || b == nil {
+		if a == nil {
+			return b
+		}
+		return a
+	}
+	return conj(a, b)
+}
+
+// Member is a family's definition and header at the sets it is given, those at `at` its parameters no more. sub is a set's text with the sets in the place of their names.
+func Member(def *Term, sig *Sig, at []int, sets map[string]string, sub func(string) string) (*Term, *Sig) {
+	drop := map[int]bool{}
+	for _, i := range at {
+		drop[i] = true
+	}
+	in := map[string]*Term{}
+	for n, ty := range sets {
+		in[n] = Name(SetMark + ty)
+	}
+	of := func(t *Term) *Term {
+		if t == nil {
+			return nil
+		}
+		return setsIn(subst(t, in), sub)
+	}
+	all := func(ts []string) []string {
+		if ts == nil {
+			return nil
+		}
+		out := make([]string, len(ts))
+		for i, t := range ts {
+			out[i] = sub(t)
+		}
+		return out
+	}
+	s := *sig
+	s.Params = nil
+	s.Result, s.Results, s.Whole, s.Takes = sub(sig.Result), all(sig.Results), all(sig.Whole), sub(sig.Takes)
+	s.Where, s.Written, s.Ensures, s.Claim = of(sig.Where), of(sig.Written), of(sig.Ensures), of(sig.Claim)
+	for i, p := range sig.Params {
+		if drop[i] {
+			continue
+		}
+		was := p.Type
+		p.Type = sub(p.Type)
+		if p.Arrow != nil {
+			p.Arrow = of(p.Arrow)
+		}
+		// a range is what it says of a value too, and a function's answer's range a sentence of the `where`, as the reader writes both of a header's (readSig)
+		if was != p.Type && p.Arrow == nil {
+			s.Where = with(s.Where, rangePremise(p.Type, Name(p.Name)))
+		}
+		if p.Arrow != nil && !PlantArrowCodomainDropped && !PlantMemberArrowUnowed {
+			if c := arrowCodomain(p); c != nil && arrowCodomain(sig.Params[i]) == nil {
+				s.Where, s.Laws = with(s.Where, c), s.Laws || s.Written == nil
+				s.Written = with(s.Written, c)
+			}
+		}
+		s.Params = append(s.Params, p)
+	}
+	s.Packs = nil
+	for _, p := range sig.Packs {
+		for _, i := range at {
+			if i < p.At {
+				p.At--
+			}
+		}
+		s.Packs = append(s.Packs, p)
+	}
+	b := def.Body()
+	var ps []string
+	for i, p := range def.Params {
+		if !drop[i] {
+			ps = append(ps, p)
+		} else if ty, ok := sets[sig.Params[i].Name]; ok {
+			in[p] = Name(SetMark + ty)
+		}
+	}
+	out := Fn(ps, of(b))
+	out.Line = def.Line
+	return out, &s
+}
+
+// setsIn is a term with sub done on each set it holds as text: an ascription's, a lifted claim's.
+func setsIn(t *Term, sub func(string) string) *Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*Term, len(t.Kids))
+	at, member := 0, false
+	if t.Kind == KApp {
+		at, member = claimSetAt(t), IsMember(t)
+	}
+	for i, k := range t.Kids {
+		if k.Kind == KStr && (i > 0 && i == at || member && i%2 == 1) {
+			c := *k
+			c.Str = sub(k.Str)
+			out.Kids[i] = &c
+			continue
+		}
+		out.Kids[i] = setsIn(k, sub)
+	}
+	return &out
+}

@@ -2,7 +2,7 @@
 
 package core
 
-// 179 planted faults, registered so that a memo can key on the active ones.
+// 183 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":            &PlantAddressCarries,
@@ -77,6 +77,7 @@ func init() {
 		"PlantInstanceNamed":             &PlantInstanceNamed,
 		"PlantInvariantOfNoRoundUnasked": &PlantInvariantOfNoRoundUnasked,
 		"PlantLambdaClaimDropped":        &PlantLambdaClaimDropped,
+		"PlantLambdaForgetsItsSet":       &PlantLambdaForgetsItsSet,
 		"PlantLangSetTaken":              &PlantLangSetTaken,
 		"PlantLangSetUnbound":            &PlantLangSetUnbound,
 		"PlantLanguageBinder":            &PlantLanguageBinder,
@@ -94,6 +95,7 @@ func init() {
 		"PlantMadeRedefines":             &PlantMadeRedefines,
 		"PlantMakerAnywhere":             &PlantMakerAnywhere,
 		"PlantMakersCell":                &PlantMakersCell,
+		"PlantMemberArrowUnowed":         &PlantMemberArrowUnowed,
 		"PlantModuleNoClose":             &PlantModuleNoClose,
 		"PlantNearestWins":               &PlantNearestWins,
 		"PlantNestedTagBinds":            &PlantNestedTagBinds,
@@ -112,6 +114,7 @@ func init() {
 		"PlantOwnNameUnsaid":             &PlantOwnNameUnsaid,
 		"PlantOwnSumParam":               &PlantOwnSumParam,
 		"PlantOwnSymbolUnboundInAClaim":  &PlantOwnSymbolUnboundInAClaim,
+		"PlantParameterIsTheFilesSet":    &PlantParameterIsTheFilesSet,
 		"PlantPartUnsaid":                &PlantPartUnsaid,
 		"PlantPayloadAliasRaw":           &PlantPayloadAliasRaw,
 		"PlantPayloadPartsRefused":       &PlantPayloadPartsRefused,
@@ -175,6 +178,7 @@ func init() {
 		"PlantUnstatedParamIsAny":        &PlantUnstatedParamIsAny,
 		"PlantVariantLowered":            &PlantVariantLowered,
 		"PlantVariantNamed":              &PlantVariantNamed,
+		"PlantVariantNoValue":            &PlantVariantNoValue,
 		"PlantVariantResultFlat":         &PlantVariantResultFlat,
 		"PlantVariantTableCrosses":       &PlantVariantTableCrosses,
 		"PlantVariantTableNoSet":         &PlantVariantTableNoSet,

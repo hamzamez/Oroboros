@@ -922,7 +922,11 @@ func (p *Program) Claims() (err error) {
 		}
 		sort.Strings(hs)
 		for _, n := range hs {
-			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil {
+			sig := p.Sigs[n]
+			if at := p.familyAt(n); len(at) > 0 { // a family's at a set, for its other names (family.go)
+				sig = core.AtAnySet(sig, at, emit.InPlaceOf)
+			}
+			if err := p.Target.HeaderSets(n, sig, p.Resolved.Sums); err != nil {
 				if !p.all.takes(err) {
 					return err
 				}
@@ -933,7 +937,7 @@ func (p *Program) Claims() (err error) {
 	}
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) {
+		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) && len(p.familyAt(n)) == 0 {
 			ns = append(ns, n)
 		}
 	}

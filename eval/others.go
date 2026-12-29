@@ -194,6 +194,10 @@ func (e *ev) keep(x any) {
 		if e.all.rests && strings.Contains(x.msg, " not decided") && !PlantClaimPastARefusal { // a question, which may rest on what was refused, as a claim not proven
 			return
 		}
+		if x.claim {
+			e.all.add(x.msg)
+			return
+		}
 		e.all.add(e.refusedAt(x.msg))
 	case ir.Refused:
 		e.all.add(fmt.Sprintf("%s: lowering: %s", core.ShowName(e.ofEntry), x.Msg))

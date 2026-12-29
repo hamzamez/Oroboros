@@ -20,6 +20,7 @@ type Program struct {
 	begunText  int                     // how much text those are
 	suspended  map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
 	blockOf    map[int]block           // what the notations of constants gave, by the application (notation)
+	families   map[string][]int        // the parameters of each definition that are sets its header names (family.go)
 	reach      map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	coded      map[string]bool         // the definitions a call of constants to which was code (ofConstants)
 	choosing   map[string]bool         // the definitions that choose or loop, or call one that does (chooses)
@@ -417,7 +418,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		case refusal:
 			// A REFUSAL SAYS ITS LINE, the line of the node it was raised in (D's attribute, read into syn's nodes), as resolution's
 			// does (c594a765); a refusal of no node's says none
-			if e.line > 0 && !PlantRefusalLineDropped {
+			if x.claim { // a family's member's, met at a call of it first: a definition's own claim, which says where it is (family.go)
+				f, err = nil, fmt.Errorf("%s", x.msg)
+			} else if e.line > 0 && !PlantRefusalLineDropped {
 				in := p.Resolved.Within(e.line, name)
 				f, err = nil, fmt.Errorf("%s, %s: %s", core.ShowName(in), core.Where(e.line, in), x.msg)
 			} else {

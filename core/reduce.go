@@ -1480,7 +1480,7 @@ func claimSetAt(t *Term) int {
 	at := 0
 	if t.Kids[0].Kind == KName {
 		switch t.Kids[0].Name {
-		case AscribeName, SortClaimName:
+		case AscribeName, SortClaimName, SetOfName:
 			at = 1
 		case RequireName:
 			at = 3
@@ -1647,6 +1647,9 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 			return nil, fmt.Errorf("module %s defines %s and does not make it `pub`: a declaration is private "+
 				"to its module unless marked `pub` (ADR 0078); this one is the target's own", path, ShowName(rest))
 		}
+		if i := slices.IndexFunc(mods, func(o *Module) bool { return o.Path == path }); i >= 0 && mods[i].Defs[rest] == nil && mods[i].Sums[rest] != nil && !PlantVariantNoValue {
+			return Name(SetMark + m.claimSet(t.Name)), nil
+		}
 		return Name(qualify(path, rest)), nil
 	}
 	_, own := m.Defs[t.Name]
@@ -1677,8 +1680,14 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		u.Name = w
 		return &u, nil
 	}
+	if m.Sums[t.Name] != nil && !PlantVariantNoValue { // a variant's name is the set it is (family.go)
+		return Name(SetMark + m.claimSet(t.Name)), nil
+	}
 	return t, nil // a primitive, or free
 }
+
+// PlantVariantNoValue leaves a variant's name nothing in a term, as before (TestAHeaderNamesASetItIsGiven).
+var PlantVariantNoValue bool
 
 // PlantLangSetUnbound refuses a language's set named in a term (TestALanguagesSetIsAStaticArgument).
 var PlantLangSetUnbound bool
@@ -2492,7 +2501,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
 		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
-			t.Name == ".." || t.Name == AdoptName ||
+			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||

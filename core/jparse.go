@@ -969,6 +969,12 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 				public(TagSym(it.Ctor))
 			}
 		}
+		if s, lifted := p.setDefs[jn]; lifted && !p.target { // one read as an instance is known by that, and its name is its value as another set's is
+			if x := setValue(s); x != nil {
+				public(Unspell(jn))
+				return []Decl{v, &DefDecl{Name: Unspell(jn), Value: x, At: p.nextAt(), OfSet: true}}, marked, nil
+			}
+		}
 		return []Decl{v}, marked, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "∈" && !p.target && !PlantTopClaimRefused:
 		// A VALUE WITH ITS SET, `cap ∈ 0..100 = 64` (j.md §2.2's value_decl,
@@ -1058,6 +1064,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	lam := &Lam{Line: line}
 	claim := &Claim{}
 	claimed, moded := false, false
+	defer p.underItsNames()()
 	for !p.is(")") {
 		if k := p.peek().kind; anon && k != tIdent && k != tQuoted {
 			return nil, p.errorf("%s in a λ's parameters, which are names, each with an optional set `∈ S`, separated by \",\"", p.peek())
@@ -1083,6 +1090,8 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			}
 			cp.Set = s
 			claimed = true
+		} else {
+			p.ownName(n)
 		}
 		mode := ""
 		if p.is("linear") {
@@ -1618,8 +1627,44 @@ func setValue(s Expr) Expr {
 			return &Apply{Fn: &Var{Name: ".."}, Args: s.Args}
 		}
 	}
+	if !holdsSep(s) && !PlantSetNoValue { // any other but one with a condition, by its text (family.go)
+		return &Apply{Fn: &Var{Name: SetOfName}, Args: []Expr{s}}
+	}
 	return nil
 }
+
+// underItsNames is a definition's scope for the names of sets, until what it returns is called: a parameter named as a set of the file's is the parameter there (ownName).
+func (p *parser) underItsNames() func() {
+	defs, fns, sets, at := p.setDefs, p.setFns, p.sets, p.setAt
+	return func() { p.setDefs, p.setFns, p.sets, p.setAt = defs, fns, sets, at }
+}
+
+// ownName has a parameter hide the file's set of its name: `set S = 0..3` above `fn first(S, t ∈ Array(S)) (S)`, whose S is what it is given. PlantParameterIsTheFilesSet.
+func (p *parser) ownName(n string) {
+	if PlantParameterIsTheFilesSet {
+		return
+	}
+	jn := Spell(n)
+	if _, ok := p.setDefs[jn]; ok {
+		p.setDefs = maps.Clone(p.setDefs)
+		delete(p.setDefs, jn)
+	}
+	if _, ok := p.setFns[jn]; ok {
+		p.setFns = maps.Clone(p.setFns)
+		delete(p.setFns, jn)
+	}
+	if _, ok := p.sets[jn]; ok {
+		p.sets = maps.Clone(p.sets)
+		delete(p.sets, jn)
+	}
+	if _, ok := p.setAt[jn]; ok {
+		p.setAt = maps.Clone(p.setAt)
+		delete(p.setAt, jn)
+	}
+}
+
+// PlantParameterIsTheFilesSet reads a set a parameter names as the file's set of that name (TestAHeaderNamesASetItIsGiven).
+var PlantParameterIsTheFilesSet bool
 
 // PlantInnerNamesClash takes a function of a module in a file for the file's own, so that it clashes with a set of the file's (TestASetsNameIsAValueToo).
 var PlantInnerNamesClash bool

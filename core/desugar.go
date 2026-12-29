@@ -153,6 +153,9 @@ func (d *desugarer) build(a Tail) *Term {
 		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 2 {
 			return d.member(a.Args[0], a.Args[1]) // a separation inside a former (lift.go)
 		}
+		if v, ok := a.Fn.(*Var); ok && v.Name == SetOfName && len(a.Args) == 1 { // a set's name, a value (family.go)
+			return App(Name(SetOfName), Str(TypeTerm(d.term(a.Args[0]))))
+		}
 		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 4 { // what a function is applied to (domainsLifted)
 			return App(Name(MemberName), d.term(a.Args[0]), d.term(a.Args[1]), Str(TypeTerm(d.term(a.Args[2]))), d.term(a.Args[3]))
 		}

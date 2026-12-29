@@ -583,6 +583,10 @@ func (r *reader) read(t *core.Term) Exp {
 		if len(args) == 1 {
 			return Zero{r.at(false), core.TypeName(args[0]), App{r.at(false), Glob{jump: r.at(false), Name: core.ZeroName}, []Exp{r.exp(args[0])}, r.id()}}
 		}
+	case core.SetOfName:
+		if len(args) == 1 {
+			return Glob{jump: r.at(false), Name: core.SetMark + setText(args[0])}
+		}
 	case core.SpreadName:
 		if len(args) == 1 {
 			return Spread{r.at(false), r.exp(args[0])}

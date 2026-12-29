@@ -2,7 +2,9 @@ package core
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -53,6 +55,24 @@ const lambdaMark = "#λ"
 // PlantLambdaClaimDropped lifts a claimed λ without its claim: a false claim is
 // then accepted (TestALambdaCarriesItsClaim).
 var PlantLambdaClaimDropped bool
+
+// PlantLambdaForgetsItsSet leaves the set a claimed λ's header names out of what it captures, and its header names none (TestAHeaderNamesASetItIsGiven).
+var PlantLambdaForgetsItsSet bool
+
+// setsNamed are the names a claim's sets have.
+func (d *desugarer) setsNamed(c *Claim) map[string]bool {
+	out := map[string]bool{}
+	add := func(s Expr) {
+		if s != nil {
+			maps.Copy(out, freeVars(d.term(s)))
+		}
+	}
+	for _, p := range c.Params {
+		add(p.Set)
+	}
+	add(c.Result)
+	return out
+}
 
 // liftClaimed lifts each claimed λ in a definition's term to a definition of
 // its own, returning the term and the lifted definitions with their `sig`s.
@@ -117,6 +137,14 @@ func (d *desugarer) liftClaimed(owner string, root *Lam, t *Term) (*Term, []*Ter
 				for n := range freeVars(f) {
 					if bound[n] {
 						ys = append(ys, n)
+					}
+				}
+				// a set the definition is given, which the λ's own header names, is captured as a value is (family.go)
+				if !PlantLambdaForgetsItsSet {
+					for n := range d.setsNamed(lam.Claim) {
+						if bound[n] && !slices.Contains(ys, n) && !slices.Contains(f.Params, n) {
+							ys = append(ys, n)
+						}
 					}
 				}
 				sort.Strings(ys)
@@ -293,6 +321,9 @@ func (d *desugarer) noLocalRecursion(decls []Decl) error {
 func ShowLifted(n string) string {
 	if s, ok := showLifted(n); ok {
 		return s
+	}
+	if _, _, ok := SplitInstance(n); ok { // a family's member, as it is called
+		return ShowName(n)
 	}
 	return n
 }

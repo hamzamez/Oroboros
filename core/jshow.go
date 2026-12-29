@@ -48,6 +48,9 @@ func ShowName(n string) string {
 	}
 	// and so is a call's that leaves arguments out (optional.go), `open~1`
 	n, _ = Shorter(n)
+	if s, ok := SetNamed(n); ok { // a family's set, in its member (family.go)
+		return ShowSet(s)
+	}
 	// AN INSTANCE IS ITS FAMILY APPLIED (emit/instance.go), as the program wrote it: `go.send#[int 0 9]` is go.send(0..9). PlantInstanceNamed.
 	if f, as, ok := SplitInstance(n); ok && !PlantInstanceNamed {
 		for i, a := range as {

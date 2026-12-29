@@ -1309,6 +1309,9 @@ func TypeName(t *Term) string {
 		}
 	}
 	if t.Kind == KName {
+		if s, ok := SetNamed(t.Name); ok {
+			return s
+		}
 		return t.Name
 	}
 	// A RECORD SET, (#recset "l₁ … lₙ" S₁ … Sₙ) (ADR 0128, data.md §4.1): its

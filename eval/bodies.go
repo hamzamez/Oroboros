@@ -1000,6 +1000,27 @@ func (e *ev) knows(v ir.V, o *ev, w ir.V) {
 	e.sortIs(v, o.leafSort(dyn{w}))
 }
 
+// oneLength says of a table of rows a body is given, held as a table for each part, that those are as long as each other: they are one table to whoever calls, and what is proven of an index is proven against the first of them.
+func (e *ev) oneLength(v Val) {
+	switch v := v.(type) {
+	case tab:
+		for i := 1; i < len(v.cols) && !v.strided && !PlantRowsLengthsUnsaid; i++ {
+			e.sameLen(tab{shape: dyn{-1}, cols: v.cols[:1]}, tab{shape: dyn{-1}, cols: v.cols[i : i+1]})
+		}
+	case rec:
+		for _, x := range v.vs {
+			e.oneLength(x)
+		}
+	case tup:
+		for _, x := range v.vs {
+			e.oneLength(x)
+		}
+	}
+}
+
+// PlantRowsLengthsUnsaid leaves the parts of a table of rows each its own length (TestABodysRowsAreOneTable).
+var PlantRowsLengthsUnsaid bool
+
 // bodyOf stages f at values as. What its header says of its answer it owes itself, of whatever it is given, and each call of it has that; where the definition stands under its header (whole), its claims are proven there.
 //
 // PlantTablesSetUnsaid tells a body nothing of the set its header says a table is in (TestABodyIsOfTheKindsItSays).
@@ -1049,6 +1070,9 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		} else if r, is := in[i].(rec); is && sig != nil && len(sig.Params) == len(as) && !PlantRecordsSetUnsaid {
 			p.saidOfParts(b, r, sig.Params[i].Type)
 		}
+	}
+	for _, v := range in {
+		e.oneLength(v)
 	}
 	e.given(f.def, in)
 	before := e.before(f, in)

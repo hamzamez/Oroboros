@@ -48,6 +48,12 @@ The sweeps before the check ran the examples **without the two judges** that the
 ([ADR 0188](../../docs/decisions/0188-the-numeric-sort-is-the-field-q.md)), so they are asked by one rule (`eval/numberset.go`): the ends of S must be in T, and then the step of the one be a multiple of the step of the other, a format's being the step at its number nearest 0.
 Against listing every number of small sets, 49,219 random pairs agree and 9 are said not to be known, each of two formats; with integers taken for no numbers the same search finds a wrong one. Found by reading the rule for its next use, by no test and no program.
 
+## 8. A table of rows is one table to the body that is given it
+
+The merge's check refused `examples/json/fleet.oro` on Go and Windows, by its second judge: a run of `value` read place 1 of a table of 1. The body is given `Array(Thing)`, held as a table for each of Thing's four parts. `i < len(t)` is proven against the first, and the run had drawn the second shorter.
+No program could: every caller hands over the parts of one table. The proof was right and rested on something its text did not say. An exported function's says it (`sameLen`, eval/entry.go), and now a body compiled apart does too (`oneLength`, eval/bodies.go).
+Nothing emitted changes in 14 compiles of eight of the larger programs on Go and Windows; `num/unitless` on Windows was stopped at 110 s, unread. `TestABodysRowsAreOneTable`, with its fault.
+
 ## Paid and bought
 
 | | |

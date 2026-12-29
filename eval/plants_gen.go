@@ -378,6 +378,7 @@ func init() {
 		"PlantRowStoredInPlace":         &PlantRowStoredInPlace,
 		"PlantRowUnasked":               &PlantRowUnasked,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
+		"PlantRowsLengthsUnsaid":        &PlantRowsLengthsUnsaid,
 		"PlantRowsShared":               &PlantRowsShared,
 		"PlantRowsUnflattened":          &PlantRowsUnflattened,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,

@@ -29,14 +29,24 @@ T = (B, Δ, ι)        B a backend        Δ : N ⇀ Decl        ι : Σ_L → T
 - **Δ** is what the host offers: for each name a declaration, its header, its form, what it needs imported;
 - **ι** is what computes each operation of the language there: an operation of Δ's or a term over them
   ([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), `realize`);
-- **B** is one of `go`, `js`, `java`, `llvm`: the code generator, which is the compiler's and no file's, since a template cannot say how a host binds a name or goes
-  round a loop.
+- **B** is what writes the code: one of the compiler's four, `go`, `js`, `java`, `llvm`, or a program in the language that the target names ([ADR 0315](../decisions/0315-a-target-names-its-own-printer.md)). It is no template, since a
+  template cannot say how a host binds a name or goes round a loop.
 
 The names of Δ are the target's capabilities, and a program is built on T where everything it names is the language's, its own, a library's, or in Δ.
 
 ### 1.1 The backend is said
 
 `backend js`, by the target or one it glues, or by its name where the name is a backend's. There is no default: a wrong one would be a wrong program.
+
+`printer "../toglsl.oro"` in its place names a program in the language, by its place from the file that says it. It is a module that defines
+
+```oro
+pub fn print(ir ∈ String) (result.Result(String, String)) { … }
+```
+
+and is given what `oro gen -ir=FILE` writes: the IR's text ([ir.md](ir.md) §7 and §9) and how the target spells each operation the program calls. `'ok` is the code, and `'err` why there is none for this program. It may keep tables of
+its own and does nothing else: it is a function, so one text has one code. It stands beside the target's folder, whose every file declares the target. A target that glues another and names a printer has the other's declarations and its
+own code.
 
 ## 2. Two ways declarations come together
 

@@ -403,7 +403,7 @@ func genCmd(c *command, args []string) error {
 	if pkg == "" {
 		pkg = packageOf(src)
 	}
-	return gen.Run(gen.Options{Targets: targets, Path: path, Src: src, Target: f.target, Out: f.out, Name: name, Package: pkg, PackageSaid: f.said("package"),
+	return gen.Run(gen.Options{Printed: build.Printed, Targets: targets, Path: path, Src: src, Target: f.target, Out: f.out, Name: name, Package: pkg, PackageSaid: f.said("package"),
 		BigRepr: f.bigRepr, IR: f.ir, Claims: f.claims, Runtime: f.runtime, Checked: f.checked})
 }
 

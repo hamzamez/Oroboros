@@ -635,6 +635,9 @@ type Target struct {
 	// (win32-2026-09-06 §6).
 	Backend string
 
+	// PrinterFile is the program in the language that writes this target's code, where its Backend is OwnPrinter (ADR 0315): `printer "../toglsl.oro"`, its place from the file that says it.
+	PrinterFile string
+
 	// Artifact is the emitted filename that IS the deliverable when the host
 	// has no compile step. JavaScript is such a host: `node main.mjs` runs the
 	// source, so there is nothing to build and the artifact is a copy.
@@ -2514,6 +2517,9 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 // triples, and MASM's `x86-64` retired at parity (ADR 0080 item 5).
 var Backends = []string{"go", "js", "java", "llvm"}
 
+// OwnPrinter is the backend of a target whose code a program of its own writes, from the IR's text (ADR 0315). No target file says this name: it says the program's.
+const OwnPrinter = "printer"
+
 func isBackend(n string) bool {
 	for _, b := range Backends {
 		if b == n {
@@ -2650,7 +2656,7 @@ func (tg *Target) ResolveBackend() (string, error) {
 	return "", fmt.Errorf("target %q does not say which backend compiles it, and its name is "+
 		"not one, so it cannot emit code.\n"+
 		"  Add `backend NAME` to the target file, where NAME is one of: %s\n"+
-		"  A backend is compiler code rather than data, so the set is closed.\n"+
+		"  Or `printer \"../FILE.oro\"`, a program in the language, beside the target's folder, that writes the code from the IR's text.\n"+
 		"\n"+
 		"  Declaring none is legitimate: a target is a capability set first, and one that only parameterises the normal\n"+
 		"  form (ADR 0002) works with `oro stage` and has nothing to emit with (`blas`).",
@@ -2884,6 +2890,7 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 		{&tg.CellType, o.CellType, "cell-type"},
 		{&tg.MapType, o.MapType, "map-type"},
 		{&tg.Backend, o.Backend, "backend"},
+		{&tg.PrinterFile, o.PrinterFile, "printer"},
 		{&tg.BigRepr, o.BigRepr, "big-repr"},
 		{&tg.DoubleDivide, o.DoubleDivide, "double-divide"},
 		{&tg.Narrow, o.Narrow, "narrow"},
@@ -3395,6 +3402,9 @@ func (tg *Target) glueIn(im *core.Imports, dirs []string, from string, seen map[
 		if b, err := frag.ResolveBackend(); err == nil && !PlantGlueOneLayer {
 			frag.Backend = b // a target's own, where it is the backend's by its name (`go`), is its gluer's too
 		}
+		if tg.Backend == OwnPrinter && frag.Backend != OwnPrinter {
+			frag.Backend = "" // the declarations are glued, and what writes the code is said here (ADR 0315)
+		}
 		if err := tg.combine(frag, at, glue); err != nil {
 			return err
 		}
@@ -3499,6 +3509,15 @@ func declareSetting(f core.SettingForm, frag *Target, path string) error {
 			return fmt.Errorf("%s: %q is not a backend. A backend is compiler code, not data, so the set is closed: %s", path, a, strings.Join(Backends, ", "))
 		}
 		frag.Backend = a
+	case "printer": // what writes this target's code is a program in the language (ADR 0315)
+		p, err := filepath.Abs(filepath.Join(filepath.Dir(path), filepath.FromSlash(a)))
+		if err != nil {
+			return err
+		}
+		if st, err := os.Stat(p); err != nil || st.IsDir() || !strings.HasSuffix(p, ".oro") {
+			return fmt.Errorf("%s: `printer %q`: there is no program of the language at %s", path, a, p)
+		}
+		frag.Backend, frag.PrinterFile = OwnPrinter, p
 	case "artifact":
 		frag.Artifact = a
 	case "glue": // ADR 0093: these targets' fragments are this one's
@@ -4369,6 +4388,11 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 		layout = "windows"
 	}
 	switch layout {
+	case OwnPrinter: // what it wrote is the artifact
+		if tg.Artifact == "" {
+			return fmt.Errorf("target %q writes its code by `printer`, and says no `artifact \"FILE\"` to put it in", tg.Name)
+		}
+		return os.WriteFile(filepath.Join(dir, tg.Artifact), []byte(code), 0o644)
 	case "go":
 		named := goFileNames(tg.Printed().Imports, map[string]string{entry: code})
 		var b strings.Builder

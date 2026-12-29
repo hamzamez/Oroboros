@@ -417,6 +417,8 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			out[i].Code, err = java.FromFunc(tg, f)
 		case "llvm":
 			out[i].Code, err = llvm.FromFunc(tg, f)
+		case emit.OwnPrinter: // its text is the printer's, of the whole program (cmd/build/printer.go)
+			err = ir.ToP(tg, f)
 		default:
 			return nil, fmt.Errorf("no code generator for backend %q", backend)
 		}

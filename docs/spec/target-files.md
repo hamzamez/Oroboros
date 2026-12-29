@@ -30,7 +30,8 @@ module go/encoding/hex {
 
 | a line of the target's own | |
 |---|---|
-| `backend js` | its code generator ([target-system.md](target-system.md) §1.1) |
+| `backend js` | its code generator, one of the compiler's ([target-system.md](target-system.md) §1.1) |
+| `printer "../toglsl.oro"` | in its place, the program in the language that writes its code (the same) |
 | `glue win32` | another target's declarations, with these |
 | `set Int = host "int"`, `set Array(A) = host "[]${A}"` | how a set of the language is written (§2) |
 | `repr …` | how values are held (§2b to §2e) |

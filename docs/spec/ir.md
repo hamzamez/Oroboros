@@ -954,7 +954,15 @@ A printer reads IR_P and may assume:
 - every type is final.
 
 **It spells types and never recomputes a fact.** Its input is the IR_P file and T's declarations
-(`repr`, the forms of `call`s), and nothing else, so a third party can write one (ADR 0006).
+(`repr`, the forms of `call`s), and nothing else, so a third party can write one (ADR 0006), in the language, and a target's file names it (ADR 0315). After the program such a one is given the forms of the `call`s:
+
+```lisp
+(hosts
+  (glsl.fmul "%0 * %1")
+  (glsl.sin "sin(%0)"))
+```
+
+one line for each operation of the target that the program calls, by its name in the `call`; `%0` is the first operand.
 
 ### 9.2 Structure per host
 

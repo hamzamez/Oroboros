@@ -278,7 +278,7 @@ func involvesBig(tg *emit.Target, ty string) bool {
 // backend `any` is a final type.
 func Typed(tg *emit.Target) bool {
 	b, err := tg.ResolveBackend()
-	return err == nil && (b == "go" || b == "java")
+	return err == nil && (b == "go" || b == "java" || b == emit.OwnPrinter)
 }
 
 // PlantCallbackNameBare writes a callback's claim with its name bare, as before

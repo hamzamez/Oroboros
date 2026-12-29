@@ -44,6 +44,7 @@ func runCmd(c *command, args []string) error {
 	if err != nil {
 		return err
 	}
+	o.ToRun = true
 	if !f.verbose {
 		o.Notes = io.Discard
 	}

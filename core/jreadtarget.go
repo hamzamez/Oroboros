@@ -112,7 +112,7 @@ func (p *parser) targetItem() (TargetForm, error) {
 func (p *parser) pubItem() (TargetForm, error) {
 	if p.inModule == 0 {
 		return nil, p.errorf("`pub` marks a module's member: a declaration outside a module is the target's realization, " +
-			"no program's to name")
+			"no program's to name. (Every file in a target's folder declares the target: a program, as its printer is, stands beside the folder.)")
 	}
 	f, err := p.targetItemAt()
 	if err != nil {
@@ -1641,7 +1641,7 @@ func (p *parser) hostConst() (*HostDecl, error) {
 // modelForm reads one of the model's own forms, its word and its operands
 // (spec/j.md §2.12), into today's datum.
 // settings are the words of the model's record, each with what it is given: 'n' one name, 'N' names, 's' one text, 'S' texts.
-var settings = map[string]byte{"backend": 'n', "glue": 'N', "window": 'N', "console": 'N', "artifact": 's', "build": 's', "data": 's', "triple": 's', "cpu": 's', "runtime": 's', "link": 'S'}
+var settings = map[string]byte{"backend": 'n', "printer": 's', "glue": 'N', "window": 'N', "console": 'N', "artifact": 's', "build": 's', "data": 's', "triple": 's', "cpu": 's', "runtime": 's', "link": 'S'}
 
 func (p *parser) setting() (TargetForm, error) {
 	f := SettingForm{Word: p.next().text}

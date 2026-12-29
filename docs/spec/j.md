@@ -149,7 +149,7 @@ else: `where ensure invariant pure implicit index variadic throws inout out as h
 comma_ok success relevant calls ordered ctx receive`; `optional` after a host parameter's set, one a call may leave out (ADR 0280); `ordered` there too, of an object whose methods the host calls one after another (ADR 0284); `notation` before a name and an open parenthesis where a declaration begins, a notation's
 definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
-model's data words (`repr word pair niche narrow segment big limbs divide emulated double scalar shift wrap backend link build artifact data
+model's data words (`repr word pair niche narrow segment big limbs divide emulated double scalar shift wrap backend printer link build artifact data
 underlying read write realize glue triple cpu runtime window console c pack size len by`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
 interpret a language name, ADR 0088; `glue` glues another target's fragments into this one, and
 `triple` is an LLVM target's triple, ADR 0093; `cpu` the CPU its ISA is taken at, ADR 0142; `runtime` names the module its code generator calls
@@ -330,7 +330,7 @@ arrow       ::= "fn" params result? clause*
   v ∈ S) (R) pure`, its codomain the `where` sentence ∀ u ∈ S : ∀ v ∈ S : c(u, v) ∈ R, owed at
   each call with c the argument; `pure` makes c a function symbol of the logic (congruence, a ∀
   over its arguments instantiated at them, a let of its application a ground equation), owed at a
-  call by a λ that writes no captured cell and runs no effect. A codomain `()` claims nothing.
+  call by a λ that writes no captured cell and runs no effect; what it writes in a table it makes is none (ADR 0315). A codomain `()` claims nothing.
   **A host's arrow may have a `where`** (ADR 0200), over its own parameters and the call's others, what the host promises of what it
   gives: `swap ∈ fn(i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where i < n && j < n ordered`.
 - **A function given to a host may be kept** unless its header says it is given back when the call ends, `ensure f' ↦ _`

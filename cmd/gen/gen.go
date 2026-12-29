@@ -34,6 +34,7 @@ type Options struct {
 	Claims        string // a file for each function whose claims are proven, as the prover hands it over, IR_A text: what an oracle runs (eval's TestWhatIsProvenIsTrue)
 	Runtime       string // each export also at its own name with this LLVM calling convention: a triple's runtime, what its code generator calls (ADR 0123)
 	Checked       bool
+	Printed       func(tg *emit.Target, text, targets, path string) (string, error) // what a target's own printer writes of the IR's text (cmd/build's, ADR 0315)
 }
 
 // Run compiles o.Src, and says what was wrong with it.
@@ -203,12 +204,29 @@ func runOn(whole bool, note func(string), o Options) (part bool, err error) {
 				code += "\n" + e
 			}
 		}
+	case emit.OwnPrinter:
+		var irFuncs []*ir.Func
+		for _, u := range us {
+			irFuncs = append(irFuncs, u.Func)
+		}
+		text := ir.PrinterText(tg, target, irFuncs)
+		if o.IR != "" {
+			if err := os.WriteFile(o.IR, []byte(text), 0o644); err != nil {
+				return part, err
+			}
+		}
+		if o.Printed == nil {
+			return part, fmt.Errorf("target %q has a printer of its own, and nothing here compiles it", target)
+		}
+		if code, err = o.Printed(tg, text, o.Targets, path); err != nil {
+			return part, err
+		}
 	default:
 		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}
 	// THE IR'S TEXT on every backend, the printers' whole input (ADR 0038): the entry points as printed, which the check's
 	// ir step reprints each program from; LLVM's above, with the functions each calls
-	if o.IR != "" && backend != "llvm" {
+	if o.IR != "" && backend != "llvm" && backend != emit.OwnPrinter {
 		var irFuncs []*ir.Func
 		for _, u := range us {
 			irFuncs = append(irFuncs, u.Func)

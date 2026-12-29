@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 208 words of the core**, and j.md §1.4's keywords.
+**Result: 209 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 187 |
+| `specified` — a spec states it | 188 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -217,6 +217,7 @@ and `emit/constend.go`, which load them. The whole grammar is
 | `axiom` | specified — a formula true of every element of a set, `axiom ∀ a ∈ Array(A) : len(a) <= N`; of two sets, `axiom T ⊆ I`, checked as a view | [theories.md](theories.md) |
 | `underlying` | specified — a host fact the hand-declaration checker reads; the compiler ignores it | [target-files.md §2a](target-files.md) |
 | `backend` | specified | [target-files.md](target-files.md) |
+| `printer` | specified | [target-files.md](target-files.md) |
 | `artifact` | specified | [build.md](build.md) |
 | `data` | specified | [windows-target.md](windows-target.md) |
 | `link` | specified | [target-files.md](target-files.md) |

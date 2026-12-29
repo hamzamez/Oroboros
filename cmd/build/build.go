@@ -33,6 +33,7 @@ type Options struct {
 	IR            string // a file for the IR's text, or the reason to FILE.err; it changes nothing that is built
 	BigRepr       string // `limbs` or `host`, in place of what the target declares
 	Checked, Keep bool
+	ToRun         bool         // the artifact is for this machine to run, now
 	Orders        *emit.Orders // where it is not nil, an order drawn for a program's processes (ir/orders.go), and what is learned of them
 	Notes         io.Writer    // where what the compiler remarks is written, standard error where nil
 }
@@ -99,6 +100,9 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return part, err
+	}
+	if backend == emit.OwnPrinter && o.ToRun {
+		return part, fmt.Errorf("target %q has a printer of its own, and nothing here runs what it writes: `oro gen` writes it", target)
 	}
 	// AN OVERRIDE, NOT A DECISION. The target declares which representation it
 	// prefers, because that declaration is a measurement somebody took. This
@@ -231,6 +235,18 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 		}
 	case "go":
 		code, err = with(golang.FromFunc)
+	case emit.OwnPrinter:
+		fs := append([]*ir.Func{fA}, beside...)
+		for _, f := range fs {
+			if err == nil {
+				err = ir.ToP(tg, f)
+			}
+		}
+		if err == nil {
+			if code, err = Printed(tg, ir.PrinterText(tg, target, fs), o.Targets, path); err != nil {
+				return part, err
+			}
+		}
 	default:
 		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}

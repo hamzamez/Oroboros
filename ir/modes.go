@@ -16,11 +16,12 @@ import (
 type mode uint8
 
 const (
-	keeps   mode = iota // it is somewhere no one follows from here on: a host has it, or an address. What is not known of is kept: a leak, and never a use after free
-	borrows             // it is read, and nothing of it is kept
-	takes               // its storage is a result's, or a joined variable's
-	puts                // it is put in a table, which has it from here on where it owns what is put in it
-	renames             // the result is another name of it
+	keeps    mode = iota // it is somewhere no one follows from here on: a host has it, or an address. What is not known of is kept: a leak, and never a use after free
+	borrows              // it is read, and nothing of it is kept
+	takes                // its storage is a result's, or a joined variable's
+	puts                 // it is put in a table, which has it from here on where it owns what is put in it
+	renames              // the result is another name of it
+	passesOn             // the result is another name of it, and it is used here
 )
 
 // operand is what is done with one, and the value that has it then, or −1.
@@ -93,7 +94,7 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 			}
 		}
 	case OCall:
-		c.callModes(s, &m, all, first, isText)
+		c.callModes(s, loc{r, i}, &m, all, first, isText)
 		if !c.objects && c.messagesOwn() && !PlantMessageLent && c.tg.Prims.At(s.Name).Kind == emit.ProcessKind {
 			c.messageModes(r, i, &m)
 		}
@@ -121,7 +122,7 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 }
 
 // callModes are a call's.
-func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
+func (c *relCtx) callModes(s *Stmt, at loc, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
 	p := c.tg.Prims.At(s.Name)
 	if c.objects {
 		c.objectModes(s, m, all, first)
@@ -191,6 +192,10 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		if handed {
 			// A HOST'S STATEMENT RETURNS NOTHING, so the buffer it answers is the one it was lent, B ⊸ B ⊗ 1 (emit/inplace.go): the storage is the answer's. Read as one the host may have made, it was given back by nobody (views-2026-12-26)
 			m.args[p.Value] = operand{takes, s.Res[0]}
+			// but where it is lent again at each entry of a table, or each round, it is the same buffer each time, of whoever made it outside: another name of it, and given back once after them all
+			if d, ok := c.def[c.rootOf(s.Args[p.Value])]; ok && !PlantLentAgainLost && c.loopBetween(d.r, at) {
+				m.args[p.Value].mode = passesOn
+			}
 		}
 		// AND ONE THAT DOES NOT SAY IT GIVES A TABLE BACK MAY KEEP IT (ADR 0261 item 1): a host that holds its address reads whatever the storage is given to next. A text
 		// is asked too: nothing writes it, so no window reads its row, and its bytes are storage given back at its death like any table's.
@@ -279,6 +284,9 @@ func ownMessages(tg *emit.Target) bool {
 
 // PlantMessageKept has a message hold what it holds for good, as before (TestWhatAMessageHoldsIsGivenBack).
 var PlantMessageKept bool
+
+// PlantLentAgainLost leaves such a buffer to nobody, never given back (TestATableLentAtEachEntryDiesOnce).
+var PlantLentAgainLost bool
 
 // PlantMessageLent takes what is sent for lent, as at first: it was given back at once, and the message read what came after it (TestWhatAMessageHoldsIsGivenBack).
 var PlantMessageLent bool

@@ -313,7 +313,8 @@ func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
 			}
 			for k, sub := range s.Sub {
 				c.parent[sub] = at
-				if s.Op == OLoop && k == 0 {
+				// AND WHAT MAKES A TABLE RUNS ONCE AN ENTRY: what is done in it to a table made outside it is done again (PlantEntryMadeOnce)
+				if (s.Op == OLoop || s.Op == OTabulate && !(PlantEntryMadeOnce && !c.w11)) && k == 0 {
 					c.loopOf[sub] = true
 				}
 				// A λ THE HOST APPLIES DURING A CALL (ADR 0143) runs at that call,
@@ -473,6 +474,11 @@ func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to,
 			}
 		case renames:
 			c.alias[o.to] = c.rootOf(a)
+		case passesOn:
+			c.alias[o.to] = c.rootOf(a)
+			if !PlantPassedOnUnused || c.w11 {
+				add(a, use{at: at, kind: useBorrow})
+			}
 		case puts:
 			if s.Op == OCall { // a key's address, the text its map's from here on, and never released by its own name
 				add(a, use{at: at, kind: useMove})
@@ -1075,6 +1081,12 @@ func (c *relCtx) chainOf(at loc) []loc {
 	}
 	return out
 }
+
+// PlantPassedOnUnused does not take a buffer that a call hands on for used there: it was given back before (TestATableLentAtEachEntryDiesOnce).
+var PlantPassedOnUnused bool
+
+// PlantEntryMadeOnce takes the body that makes a table's entries for run once, as before: a buffer lent to a host's function in it was given back at each entry (TestATableLentAtEachEntryDiesOnce).
+var PlantEntryMadeOnce bool
 
 // depth is the index of region d in a chain, or −1.
 func depth(ch []loc, d *Region) int {

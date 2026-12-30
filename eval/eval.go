@@ -24,29 +24,31 @@ type during struct {
 	shaping     int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	asMap       bool   // the arms joined are maps already (asMaps)
 	depth       int
-	logic       *claimant // the formula being made, where a tree means one (logic.go)
-	around      *claimant // the claim being made, where its table is made before it too (ruled)
-	inInvariant bool      // a loop's invariant is being decided (ADR 0200 item 6)
-	on          asked     // the claim being asked, and its part in hand (ledger.go)
-	deep        bool      // and what is owed next is everything of that part
-	fromMemo    bool      // in a body a proof of before stands for
-	defs        int       // how many definitions the point is in, the entry point not counted
-	valued      bool      // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
-	perhapsNone bool      // in the rule of a table that may have no entries (falseHere)
-	noRun       bool      // what the primitive being applied requires is false, so no run applies it (falseHere)
-	given_      bool      // a definition's body at unknowns: what it owes is its calls'
-	owesBody    bool      // and its body's claims are owed there, all of them (whole),
-	believed    bool      // and taken at a call of it
-	inRun       bool      // a notation's application is staged, which is run and not printed (notation.go)
-	promises    bool      // where its `ensure` is all the call has of the proof (unneeded)
-	owning      bool      // a table's own elements are being stated (ownElements),
-	assuming    bool      // a formula being made is assumed, not owed (elems: logic.go)
-	byCode      *coded    // a claim being proven at its elements, its calls run (element.go)
-	copy        int       // the one being, 0 the function's own
-	byPromise   bool      // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
-	theorem     bool      // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
-	defining    bool      // a definition is staged at its unknowns, which are no host's
-	unkMod      string    // the module a target definition at its unknowns names its sets in
+	logic       *claimant        // the formula being made, where a tree means one (logic.go)
+	around      *claimant        // the claim being made, where its table is made before it too (ruled)
+	inInvariant bool             // a loop's invariant is being decided (ADR 0200 item 6)
+	on          asked            // the claim being asked, and its part in hand (ledger.go)
+	deep        bool             // and what is owed next is everything of that part
+	fromMemo    bool             // in a body a proof of before stands for
+	defs        int              // how many definitions the point is in, the entry point not counted
+	valued      bool             // a table's entries are being computed, and their code is no program's: no call of theirs is a block, its constants run-time values so that calls share it
+	perhapsNone bool             // in the rule of a table that may have no entries (falseHere)
+	noRun       bool             // what the primitive being applied requires is false, so no run applies it (falseHere)
+	given_      bool             // a definition's body at unknowns: what it owes is its calls'
+	owesBody    bool             // and its body's claims are owed there, all of them (whole),
+	believed    bool             // and taken at a call of it
+	inRun       bool             // a notation's application is staged, which is run and not printed (notation.go)
+	promises    bool             // where its `ensure` is all the call has of the proof (unneeded)
+	owning      bool             // a table's own elements are being stated (ownElements),
+	assuming    bool             // a formula being made is assumed, not owed (elems: logic.go)
+	byCode      *coded           // a claim being proven at its elements, its calls run (element.go)
+	openings    int              // how many openings of a loop we stand in (openedLoop),
+	endless     map[*string]bool // and which loops, by their first variable, did not end in the outermost
+	copy        int              // the one being, 0 the function's own
+	byPromise   bool             // a claim owed is being made, and a host's call whose promise is no law has no term there (element.go)
+	theorem     bool             // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
+	defining    bool             // a definition is staged at its unknowns, which are no host's
+	unkMod      string           // the module a target definition at its unknowns names its sets in
 }
 
 // back is during as it was when a part was tried, for who catches it given up. PlantGivenUpHolds leaves what held.

@@ -29,6 +29,8 @@
 - **Three tests asked what this branch had changed under them**: the sum's set is said `0..2^20-1`; the table `squeeze.oro` restores into is known to be zeros, whatever a function is taken to write, so the fault has a table that holds something; and one test's module had been replaced by another's, by an edit of mine that no run followed.
 - One compile, `expenses.oro` on the JVM, was stopped at ten minutes, my own tests running beside it. It takes four to seven, and the limit, which is for a compile that never ends, is twenty.
 - **The check ended itself for its memory**, ten compiles holding 6.9 GB of the 7.6 it had been granted. A test group is put aside there and run again; now a compile is too, the one that began last, and those put aside run again half as many at once. `PlantYieldedKept`.
+- **A program of the library took 4 GB and did not end**, `next/format`'s columns: a loop over a table whose length is not known has a known state in every round, so the claim's opening went 64 rounds before it gave up, and a loop inside it the same in each of those, and one inside that. A loop that did not end is not opened again in the opening it
+  stands in: the program compiles in 9 s with 0.25 GB, its text main's to the byte on three targets; two such loops open 322 rounds where they opened 4,354. `PlantEndlessLoopOpenedAgain`. The third start of the check ended itself for it, one test process holding 7.1 GB, and each test of that group run alone told which in four minutes.
 - The round before had run 366 tests by name, those that name a fault of the files it was given, and none of these seven was among them: two name no fault at all, and the files whose faults the others name were not all asked for.
 
 ## Paid and bought

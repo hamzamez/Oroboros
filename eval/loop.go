@@ -7,6 +7,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // tail evaluates a loop's body: each path ends in an exit of *xs or a back edge of *cs (abstract.md §2.5).
@@ -148,15 +149,31 @@ func (e *ev) logicLoop(t Loop, en *env, state []Val, rounds *int) Val {
 	if *rounds++; *rounds > openedRounds || PlantLoopNotOpened || t.Body.jumps() && !static(tup{vs: state}) {
 		panic(undecided{loopInFormula})
 	}
+	RoundsOpened.Inc()
 	e.named(state)
 	return e.logicTail(t, en, t.Body, &env{state, en}, rounds)
 }
 
 // openedLoop is the same in the code a claim is proven on (element.go), where what is called has a promise and no formula, as an order of texts has. That code is the proof's and is not printed.
+//
+// A LOOP THAT DID NOT END IS NOT OPENED AGAIN IN THE OPENING IT STANDS IN: one over a table whose length is not known has a known state in every round and goes on past any number of them, which openedRounds rounds find out, and a loop around it, as
+// endless, found it out anew in each of its own: 64 to the power of how deep they are, 4 GB and no end for three of the library's `format.columns` (the merge check of 2026-12-30). PlantEndlessLoopOpenedAgain.
 func (e *ev) openedLoop(t Loop, en *env, inits []Val) (v Val, ok bool) {
-	if e.byCode == nil || e.logic != nil || PlantLoopNotOpened || !static(tup{vs: inits}) {
+	if e.byCode == nil || e.logic != nil || PlantLoopNotOpened || !static(tup{vs: inits}) || len(t.Params) > 0 && e.endless[&t.Params[0]] {
 		return nil, false
 	}
+	rounds := 0
+	e.openings++
+	defer func() {
+		if e.openings--; e.openings == 0 {
+			e.endless = nil
+		} else if rounds > openedRounds && len(t.Params) > 0 && !PlantEndlessLoopOpenedAgain {
+			if e.endless == nil {
+				e.endless = map[*string]bool{}
+			}
+			e.endless[&t.Params[0]] = true
+		}
+	}()
 	start, held, store := e.snap(), e.during, copyStore(e.store)
 	defer func() {
 		if x := recover(); x != nil {
@@ -169,7 +186,6 @@ func (e *ev) openedLoop(t Loop, en *env, inits []Val) (v Val, ok bool) {
 			v, ok = nil, false
 		}
 	}()
-	rounds := 0
 	return e.logicLoop(t, en, inits, &rounds), true
 }
 
@@ -198,6 +214,12 @@ var PlantLoopOfTheProgramsOpened bool
 
 // PlantEffectOpened opens a loop whatever it does (TestAGuardsLoopIsTheClaims).
 var PlantEffectOpened bool
+
+// RoundsOpened counts the rounds written out for claims, for the tests.
+var RoundsOpened tally.N
+
+// PlantEndlessLoopOpenedAgain opens a loop that did not end once more in each round of the loop around it (TestALoopThatDoesNotEndIsOpenedOnce).
+var PlantEndlessLoopOpenedAgain bool
 
 // openedRounds is how many rounds of a loop a claim may be written out by.
 const openedRounds = 64

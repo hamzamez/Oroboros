@@ -55,6 +55,33 @@ func TestAGuardsLoopIsTheClaims(t *testing.T) {
 	logicPlanted(t, &eval.PlantEffectOpened, "a loop that prints is opened", says, "")
 }
 
+// A LOOP THAT DOES NOT END IS OPENED ONCE in the opening it stands in (the merge check of 2026-12-30: next/format's columns, three loops over texts of no known length, took 4 GB and did not end). The rounds are counted, for the answer is the same:
+// the claim is proven by the loops' promises either way.
+func TestALoopThatDoesNotEndIsOpenedOnce(t *testing.T) {
+	planted.Beside(t)
+	const src = "fn past(t ∈ Array(0..9), n ∈ Nat) (r ∈ Nat) { loop j = 0 { j >= len(t) -> 0; t[j] > n -> 1; else -> again(j + 1) } }\nfn deep(t ∈ Array(0..9)) (r ∈ Nat) { loop i = 0 { i >= len(t) -> i; past(t, i) == 1 -> i; else -> again(i + 1) } }\n" +
+		"fn big(n ∈ Nat) (Int) where n >= 0 { n }\nexport fn f(t ∈ Array(0..9)) (Int) { assert big(deep(t)) >= 0; 1 }"
+	rounds := func() int64 {
+		was := eval.RoundsOpened.Get()
+		if err := logicGen(t, src); err != nil {
+			t.Errorf("a loop in a loop: %v", err)
+		}
+		return int64(eval.RoundsOpened.Get() - was)
+	}
+	n := rounds()
+	if n < 130 || n > 650 { // 65 of the outer and 65 of the inner, each tried until it is seen not to end, for each claim that asks
+		t.Errorf("%d rounds are opened, and two loops that do not end are 130 a claim", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting(t, []*bool{&eval.PlantEndlessLoopOpenedAgain}, func() {
+		if m := rounds(); m < 10*n {
+			t.Errorf("with a loop opened again in each round of the one around it, %d rounds are opened, and without %d", m, n)
+		}
+	})
+}
+
 // A TABLE OF ANY PARTS IS SORTED (comparing-2026-12-30): what a sort's body does is proven at texts and holds of what goes one to one into them, a number with a point too; a row written out is seen to be in its set; and what a comparator says of two texts and
 // two truth values is known of the values.
 func TestATableOfPricesIsSorted(t *testing.T) {

@@ -343,58 +343,58 @@ public final class examples_containers_rankings.java {
 			int v390 = v387;
 			long v391 = 0;
 			for (;;) {
-				final boolean v400 = (v390 > 0);
-				if (v400) {
-					final int v403 = (v390 - 1);
-					final int v404 = (v390 & v403);
-					final int v406 = (v390 - 1);
-					final long v407 = v375[v406];
-					final long v408 = (v407 + v391);
-					final long v410 = (v408 & 4294967295L);
-					v390 = v404;
-					v391 = v410;
+				final boolean v396 = (v390 > 0);
+				if (v396) {
+					final int v399 = (v390 - 1);
+					final int v400 = (v390 & v399);
+					final int v402 = (v390 - 1);
+					final long v403 = v375[v402];
+					final long v404 = (v403 + v391);
+					final long v406 = (v404 & 4294967295L);
+					v390 = v400;
+					v391 = v406;
 					continue;
 				}
 				break;
 			}
-			final int v413 = (v385 + 1);
-			int v415 = v413;
-			long[] v416 = v375;
+			final int v409 = (v385 + 1);
+			int v411 = v409;
+			long[] v412 = v375;
 			for (;;) {
-				final int v422 = v416.length;
-				final boolean v423 = (v415 <= v422);
-				if (v423) {
-					final int v427 = (v415 - 1);
-					final int v429 = (v415 - 1);
-					final long v430 = v416[v429];
-					final long v432 = (v430 + 1);
-					final long v434 = (v432 & 4294967295L);
-					v416[v427] = v434;
-					final int v437 = (v415 - 1);
-					final int v438 = (v415 & v437);
-					final int v439 = (v415 - v438);
-					final int v440 = (v415 + v439);
-					v415 = v440;
+				final int v418 = v412.length;
+				final boolean v419 = (v411 <= v418);
+				if (v419) {
+					final int v423 = (v411 - 1);
+					final int v425 = (v411 - 1);
+					final long v426 = v412[v425];
+					final long v428 = (v426 + 1);
+					final long v430 = (v428 & 4294967295L);
+					v412[v423] = v430;
+					final int v433 = (v411 - 1);
+					final int v434 = (v411 & v433);
+					final int v435 = (v411 - v434);
+					final int v436 = (v411 + v435);
+					v411 = v436;
 					continue;
 				}
 				break;
 			}
-			final long v447 = (v373 - v391);
-			final long v448 = (v374 + v447);
-			v374 = v448;
-			v375 = v416;
+			final long v443 = (v373 - v391);
+			final long v444 = (v374 + v443);
+			v374 = v444;
+			v375 = v412;
 			continue;
 		}
-		final String v449 = (Long.toString(v374));
-		final String v451 = (v449.concat(" of "));
-		final String v453 = (v451.concat("499500"));
-		final String v455 = (v453.concat(" pairs are in another order"));
-		final String v457 = (v455.concat("\n"));
-		final byte[] v458 = (v457.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v459 = (java.lang.System.out);
-		final int v460 = v458.length;
-		v459.write(v458, 0, v460);
-		v459.flush();
+		final String v445 = (Long.toString(v374));
+		final String v447 = (v445.concat(" of "));
+		final String v449 = (v447.concat("499500"));
+		final String v451 = (v449.concat(" pairs are in another order"));
+		final String v453 = (v451.concat("\n"));
+		final byte[] v454 = (v453.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v455 = (java.lang.System.out);
+		final int v456 = v454.length;
+		v455.write(v454, 0, v456);
+		v455.flush();
 		return;
 	}
 

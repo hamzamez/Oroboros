@@ -71,11 +71,14 @@ entry:
   %.st116 = alloca [16 x i8], align 8
   %.st117 = alloca [16 x i8], align 8
   %.st125 = alloca [16 x i8], align 8
+  %.s141 = alloca i64
+  %.s142 = alloca i64
   %.s143 = alloca i64
-  %.s169 = alloca ptr
-  %.s177 = alloca i64
-  %.s181 = alloca i64
-  %.s211 = alloca i64
+  %.s144 = alloca i64
+  %.s145 = alloca i64
+  %.s149 = alloca i64
+  %.s175 = alloca ptr
+  %.s183 = alloca i64
   %v0 = call ptr @gen_os_host_Args()
   %v4 = load i64, ptr %v0
   %v6 = icmp samesign sgt i64 %v4, 2
@@ -292,7 +295,7 @@ entry:
   br i1 %v121, label %.then113, label %.else114
 .then113:
   store [16 x i8] zeroinitializer, ptr %.st116, align 8
-  %v123 = getelementptr i8, ptr %.st116, i64 0
+  %v128 = getelementptr i8, ptr %.st116, i64 0
   store [16 x i8] zeroinitializer, ptr %.st117, align 8
   %.c118 = trunc i64 %v55 to i32
   %.f119 = getelementptr i8, ptr %.st117, i64 4
@@ -305,7 +308,7 @@ entry:
   %.c123 = trunc i64 %v58 to i16
   %.f124 = getelementptr i8, ptr %.st117, i64 0
   store i16 %.c123, ptr %.f124, align 8
-  %v124 = getelementptr i8, ptr %.st117, i64 0
+  %v129 = getelementptr i8, ptr %.st117, i64 0
   store [16 x i8] zeroinitializer, ptr %.st125, align 8
   %.c126 = trunc i64 %v116 to i32
   %.f127 = getelementptr i8, ptr %.st125, i64 4
@@ -318,135 +321,100 @@ entry:
   %.c131 = trunc i64 %v119 to i16
   %.f132 = getelementptr i8, ptr %.st125, i64 0
   store i16 %.c131, ptr %.f132, align 8
-  %v125 = getelementptr i8, ptr %.st125, i64 0
-  %.c133 = call i32 @VarDecDiv(ptr %v124, ptr %v125, ptr %v123)
-  %v126 = sext i32 %.c133 to i64
-  %.f134 = getelementptr i8, ptr %v123, i64 4
+  %v130 = getelementptr i8, ptr %.st125, i64 0
+  %.c133 = call i32 @VarDecDiv(ptr %v129, ptr %v130, ptr %v128)
+  %v131 = sext i32 %.c133 to i64
+  %.f134 = getelementptr i8, ptr %v128, i64 4
   %.c135 = load i32, ptr %.f134, align 4
-  %v127 = zext i32 %.c135 to i64
-  %.f136 = getelementptr i8, ptr %v123, i64 8
-  %v128 = load i64, ptr %.f136, align 8
-  %.f137 = getelementptr i8, ptr %v123, i64 2
+  %v132 = zext i32 %.c135 to i64
+  %.f136 = getelementptr i8, ptr %v128, i64 8
+  %v133 = load i64, ptr %.f136, align 8
+  %.f137 = getelementptr i8, ptr %v128, i64 2
   %.c138 = load i16, ptr %.f137, align 2
-  %v129 = zext i16 %.c138 to i64
-  %.f139 = getelementptr i8, ptr %v123, i64 0
+  %v134 = zext i16 %.c138 to i64
+  %.f139 = getelementptr i8, ptr %v128, i64 0
   %.c140 = load i16, ptr %.f139, align 8
-  %v130 = zext i16 %.c140 to i64
-  store i64 2, ptr %.s143
-  br label %.head141
-.head141:
-  %v132 = load i64, ptr %.s143
-  %v133 = load i64, ptr %v0
-  %v134 = icmp samesign sge i64 %v132, %v133
-  br i1 %v134, label %.then145, label %.else146
-.then145:
-  br label %.exit142
-.else146:
-  %.d147 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e148 = getelementptr inbounds ptr, ptr %.d147, i64 %v132
-  %v139 = load ptr, ptr %.e148
-  %.agg149 = call { i64, i64, i64, i64, i64 } @gen_read(ptr %v139, i64 %v14)
-  %v140 = extractvalue { i64, i64, i64, i64, i64 } %.agg149, 0
-  %v141 = extractvalue { i64, i64, i64, i64, i64 } %.agg149, 1
-  %v142 = extractvalue { i64, i64, i64, i64, i64 } %.agg149, 2
-  %v143 = extractvalue { i64, i64, i64, i64, i64 } %.agg149, 3
-  %v144 = extractvalue { i64, i64, i64, i64, i64 } %.agg149, 4
-  %v146 = icmp eq i64 %v140, 0
-  br i1 %v146, label %.then152, label %.else153
-.then152:
-  %v148 = call ptr @gen_written_3(i64 %v141, i64 %v142, i64 %v143, i64 %v144, i64 %v14)
-  %v150 = call ptr @"lang.cat~d433acbf41"(ptr %v148)
-  %v151 = call ptr @gen_share(i64 %v141, i64 %v142, i64 %v143, i64 %v144, i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
-  %v152 = call ptr @"lang.cat~a2d8955c6c"(ptr %v150, ptr %v151)
-  %v154 = call ptr @"lang.cat~3923321db5"(ptr %v152)
-  %v155 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v154)
-  br label %.join154
-.else153:
-  br label %.join154
-.join154:
-  %v158 = add nuw nsw i64 %v132, 1
-  store i64 %v158, ptr %.s143
-  br label %.head141
-.exit142:
-  %v159 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
-  %v161 = call ptr @"lang.cat~33b0787737"(ptr %v159)
-  %v163 = call ptr @"lang.cat~98d26c7932"(ptr %v161)
-  %v165 = icmp slt i64 %v126, 0
-  br i1 %v165, label %.then166, label %.else167
-.then166:
-  store ptr @.str.2, ptr %.s169
-  br label %.join168
-.else167:
-  %v170 = call ptr @gen_written_3(i64 %v127, i64 %v128, i64 %v129, i64 %v130, i64 %v14)
-  store ptr %v170, ptr %.s169
-  br label %.join168
-.join168:
-  %v166 = load ptr, ptr %.s169
-  %v171 = call ptr @"lang.cat~557078588e"(ptr %v163, ptr %v166)
-  %v173 = call ptr @"lang.cat~77755e50bf"(ptr %v171)
-  %v175 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 127)
-  %v176 = call ptr @"lang.cat~557078588e"(ptr %v173, ptr %v175)
-  %v177 = call i64 @"win/print.print_str~720ae93863"(ptr %v176)
-  %.sel176 = select i1 %v60, i64 0, i64 1
-  store i64 %.sel176, ptr %.s177
-  %v178 = load i64, ptr %.s177
-  %.c178 = trunc i64 %v178 to i32
-  call void @ExitProcess(i32 %.c178)
-  unreachable
+  %v135 = zext i16 %.c140 to i64
+  store i64 %v132, ptr %.s141
+  store i64 %v133, ptr %.s142
+  store i64 %v134, ptr %.s143
+  store i64 %v135, ptr %.s144
+  store i64 %v131, ptr %.s145
+  br label %.join115
 .else114:
-  store i64 2, ptr %.s181
-  br label %.head179
-.head179:
-  %v184 = load i64, ptr %.s181
-  %v185 = load i64, ptr %v0
-  %v186 = icmp samesign sge i64 %v184, %v185
-  br i1 %v186, label %.then183, label %.else184
-.then183:
-  br label %.exit180
-.else184:
-  %.d185 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e186 = getelementptr inbounds ptr, ptr %.d185, i64 %v184
-  %v191 = load ptr, ptr %.e186
-  %.agg187 = call { i64, i64, i64, i64, i64 } @gen_read(ptr %v191, i64 %v14)
-  %v192 = extractvalue { i64, i64, i64, i64, i64 } %.agg187, 0
-  %v193 = extractvalue { i64, i64, i64, i64, i64 } %.agg187, 1
-  %v194 = extractvalue { i64, i64, i64, i64, i64 } %.agg187, 2
-  %v195 = extractvalue { i64, i64, i64, i64, i64 } %.agg187, 3
-  %v196 = extractvalue { i64, i64, i64, i64, i64 } %.agg187, 4
-  %v198 = icmp eq i64 %v192, 0
-  br i1 %v198, label %.then190, label %.else191
-.then190:
-  %v200 = call ptr @gen_written_3(i64 %v193, i64 %v194, i64 %v195, i64 %v196, i64 %v14)
-  %v202 = call ptr @"lang.cat~d433acbf41"(ptr %v200)
-  %v203 = call ptr @gen_share(i64 %v193, i64 %v194, i64 %v195, i64 %v196, i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
-  %v204 = call ptr @"lang.cat~a2d8955c6c"(ptr %v202, ptr %v203)
-  %v206 = call ptr @"lang.cat~3923321db5"(ptr %v204)
-  %v207 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v206)
-  br label %.join192
-.else191:
-  br label %.join192
-.join192:
-  %v210 = add nuw nsw i64 %v184, 1
-  store i64 %v210, ptr %.s181
-  br label %.head179
-.exit180:
-  %v211 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
-  %v213 = call ptr @"lang.cat~33b0787737"(ptr %v211)
-  %v215 = call ptr @"lang.cat~98d26c7932"(ptr %v213)
-  %v220 = or i64 0, 0
-  %v221 = call ptr @gen_written(i64 0, i64 %v220, i64 0, i64 0, i64 %v14)
-  %v222 = call ptr @"lang.cat~557078588e"(ptr %v215, ptr %v221)
-  %v224 = call ptr @"lang.cat~77755e50bf"(ptr %v222)
-  %v226 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 127)
-  %v227 = call ptr @"lang.cat~557078588e"(ptr %v224, ptr %v226)
-  %v228 = call i64 @"win/print.print_str~720ae93863"(ptr %v227)
-  %.sel210 = select i1 %v60, i64 0, i64 1
-  store i64 %.sel210, ptr %.s211
-  %v229 = load i64, ptr %.s211
-  %.c212 = trunc i64 %v229 to i32
-  call void @ExitProcess(i32 %.c212)
-  unreachable
+  %v142 = or i64 0, 0
+  store i64 0, ptr %.s141
+  store i64 %v142, ptr %.s142
+  store i64 0, ptr %.s143
+  store i64 0, ptr %.s144
+  store i64 0, ptr %.s145
+  br label %.join115
 .join115:
+  %v122 = load i64, ptr %.s141
+  %v123 = load i64, ptr %.s142
+  %v124 = load i64, ptr %.s143
+  %v125 = load i64, ptr %.s144
+  %v126 = load i64, ptr %.s145
+  store i64 2, ptr %.s149
+  br label %.head147
+.head147:
+  %v144 = load i64, ptr %.s149
+  %v145 = load i64, ptr %v0
+  %v146 = icmp samesign sge i64 %v144, %v145
+  br i1 %v146, label %.then151, label %.else152
+.then151:
+  br label %.exit148
+.else152:
+  %.d153 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e154 = getelementptr inbounds ptr, ptr %.d153, i64 %v144
+  %v151 = load ptr, ptr %.e154
+  %.agg155 = call { i64, i64, i64, i64, i64 } @gen_read(ptr %v151, i64 %v14)
+  %v152 = extractvalue { i64, i64, i64, i64, i64 } %.agg155, 0
+  %v153 = extractvalue { i64, i64, i64, i64, i64 } %.agg155, 1
+  %v154 = extractvalue { i64, i64, i64, i64, i64 } %.agg155, 2
+  %v155 = extractvalue { i64, i64, i64, i64, i64 } %.agg155, 3
+  %v156 = extractvalue { i64, i64, i64, i64, i64 } %.agg155, 4
+  %v158 = icmp eq i64 %v152, 0
+  br i1 %v158, label %.then158, label %.else159
+.then158:
+  %v160 = call ptr @gen_written_3(i64 %v153, i64 %v154, i64 %v155, i64 %v156, i64 %v14)
+  %v162 = call ptr @"lang.cat~d433acbf41"(ptr %v160)
+  %v163 = call ptr @gen_share(i64 %v153, i64 %v154, i64 %v155, i64 %v156, i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
+  %v164 = call ptr @"lang.cat~a2d8955c6c"(ptr %v162, ptr %v163)
+  %v166 = call ptr @"lang.cat~3923321db5"(ptr %v164)
+  %v167 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v166)
+  br label %.join160
+.else159:
+  br label %.join160
+.join160:
+  %v170 = add nuw nsw i64 %v144, 1
+  store i64 %v170, ptr %.s149
+  br label %.head147
+.exit148:
+  %v171 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 %v14)
+  %v173 = call ptr @"lang.cat~33b0787737"(ptr %v171)
+  %v175 = call ptr @"lang.cat~98d26c7932"(ptr %v173)
+  %v177 = icmp slt i64 %v126, 0
+  br i1 %v177, label %.then172, label %.else173
+.then172:
+  store ptr @.str.2, ptr %.s175
+  br label %.join174
+.else173:
+  %v182 = call ptr @gen_written_3(i64 %v122, i64 %v123, i64 %v124, i64 %v125, i64 %v14)
+  store ptr %v182, ptr %.s175
+  br label %.join174
+.join174:
+  %v178 = load ptr, ptr %.s175
+  %v183 = call ptr @"lang.cat~557078588e"(ptr %v175, ptr %v178)
+  %v185 = call ptr @"lang.cat~77755e50bf"(ptr %v183)
+  %v187 = call ptr @gen_written(i64 %v55, i64 %v56, i64 %v57, i64 %v58, i64 127)
+  %v188 = call ptr @"lang.cat~557078588e"(ptr %v185, ptr %v187)
+  %v189 = call i64 @"win/print.print_str~720ae93863"(ptr %v188)
+  %.sel182 = select i1 %v60, i64 0, i64 1
+  store i64 %.sel182, ptr %.s183
+  %v190 = load i64, ptr %.s183
+  %.c184 = trunc i64 %v190 to i32
+  call void @ExitProcess(i32 %.c184)
   unreachable
 .join27:
   unreachable

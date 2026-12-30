@@ -32,100 +32,75 @@ define void @gen_main() #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
-  %.s10 = alloca ptr
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = call ptr @"windows/stringapiset.wide~48d01126db"()
-  %v3 = call ptr @term.lang.allocate_raw(i64 512, i64 1)
+  %v3 = call ptr @term.lang.allocate(i64 512, i64 1)
   store i64 512, ptr %v3
   store i64 0, ptr %.s5
   store ptr %v3, ptr %.s6
   br label %.head3
 .head3:
-  %v7 = load i64, ptr %.s5
-  %v8 = load ptr, ptr %.s6
-  %v10 = icmp samesign sge i64 %v7, 512
-  br i1 %v10, label %.then8, label %.else9
+  %v6 = load i64, ptr %.s5
+  %v7 = load ptr, ptr %.s6
+  %v9 = icmp samesign sge i64 %v6, 7
+  br i1 %v9, label %.then8, label %.else9
 .then8:
-  store ptr %v8, ptr %.s10
+  %v11 = getelementptr i8, ptr %v7, i64 0
+  %v12 = load i64, ptr %v7
+  %v14 = call i1 @term.lang.release(ptr %v11, i64 %v12, i64 1)
   br label %.exit4
 .else9:
-  %v14 = add nuw nsw i64 %v7, 1
-  %.d12 = getelementptr inbounds i8, ptr %v8, i64 8
-  %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v7
-  %.z14 = trunc i64 0 to i8
-  store i8 %.z14, ptr %.e13
-  store i64 %v14, ptr %.s5
-  store ptr %v8, ptr %.s6
+  %.d11 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
+  %.e12 = getelementptr inbounds i16, ptr %.d11, i64 %v6
+  %.b13 = load i16, ptr %.e12
+  %v17 = zext i16 %.b13 to i64
+  %.c14 = trunc i64 %v17 to i32
+  %.c15 = trunc i64 2147483656 to i32
+  %.c16 = getelementptr inbounds i8, ptr %v7, i64 8
+  %.c17 = trunc i64 256 to i32
+  %.c18 = call i32 @GetLocaleInfoW(i32 %.c14, i32 %.c15, ptr %.c16, i32 %.c17)
+  %v20 = sext i32 %.c18 to i64
+  %v21 = call ptr @"text~de15f94d0d"(i64 %v20, ptr %v7)
+  %.d20 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
+  %.e21 = getelementptr inbounds i16, ptr %.d20, i64 %v6
+  %.b22 = load i16, ptr %.e21
+  %v23 = zext i16 %.b22 to i64
+  %v24 = getelementptr i8, ptr null, i64 0
+  %.c24 = trunc i64 %v23 to i32
+  %.c25 = trunc i64 2147483648 to i32
+  %.c26 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c27 = getelementptr inbounds i8, ptr %v7, i64 8
+  %.c28 = trunc i64 256 to i32
+  %.c29 = call i32 @GetNumberFormatW(i32 %.c24, i32 %.c25, ptr %.c26, ptr %v24, ptr %.c27, i32 %.c28)
+  %v27 = sext i32 %.c29 to i64
+  %v28 = call ptr @"text~de15f94d0d"(i64 %v27, ptr %v7)
+  %.d31 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
+  %.e32 = getelementptr inbounds i16, ptr %.d31, i64 %v6
+  %.b33 = load i16, ptr %.e32
+  %v30 = zext i16 %.b33 to i64
+  %v31 = getelementptr i8, ptr null, i64 0
+  %.c35 = trunc i64 %v30 to i32
+  %.c36 = trunc i64 2147483648 to i32
+  %.c37 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c38 = getelementptr inbounds i8, ptr %v7, i64 8
+  %.c39 = trunc i64 256 to i32
+  %.c40 = call i32 @GetCurrencyFormatW(i32 %.c35, i32 %.c36, ptr %.c37, ptr %v31, ptr %.c38, i32 %.c39)
+  %v34 = sext i32 %.c40 to i64
+  %v36 = call ptr @"lang.cat~d7183c4700"(ptr %v21)
+  %v37 = call ptr @"lang.cat~fc2d0c4c66"(ptr %v36, ptr %v28)
+  %v39 = call ptr @"lang.cat~4d7b692016"(ptr %v37)
+  %v40 = call ptr @"text~de15f94d0d"(i64 %v34, ptr %v7)
+  %v41 = call ptr @"lang.cat~a2d8955c6c"(ptr %v39, ptr %v40)
+  %v42 = getelementptr i8, ptr %v41, i64 0
+  %v44 = call i64 @"win/print.write~c26b19088a"(ptr %v42, ptr %v41)
+  %v46 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
+  %v48 = add nuw nsw i64 %v6, 1
+  store i64 %v48, ptr %.s5
+  store ptr %v7, ptr %.s6
   br label %.head3
 .exit4:
-  %v6 = load ptr, ptr %.s10
-  store i64 0, ptr %.s17
-  store ptr %v6, ptr %.s18
-  br label %.head15
-.head15:
-  %v18 = load i64, ptr %.s17
-  %v19 = load ptr, ptr %.s18
-  %v21 = icmp samesign sge i64 %v18, 7
-  br i1 %v21, label %.then20, label %.else21
-.then20:
-  %v23 = getelementptr i8, ptr %v19, i64 0
-  %v24 = load i64, ptr %v19
-  %v26 = call i1 @term.lang.release(ptr %v23, i64 %v24, i64 1)
-  br label %.exit16
-.else21:
-  %.d23 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
-  %.e24 = getelementptr inbounds i16, ptr %.d23, i64 %v18
-  %.b25 = load i16, ptr %.e24
-  %v29 = zext i16 %.b25 to i64
-  %.c26 = trunc i64 %v29 to i32
-  %.c27 = trunc i64 2147483656 to i32
-  %.c28 = getelementptr inbounds i8, ptr %v19, i64 8
-  %.c29 = trunc i64 256 to i32
-  %.c30 = call i32 @GetLocaleInfoW(i32 %.c26, i32 %.c27, ptr %.c28, i32 %.c29)
-  %v32 = sext i32 %.c30 to i64
-  %v33 = call ptr @"text~de15f94d0d"(i64 %v32, ptr %v19)
-  %.d32 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
-  %.e33 = getelementptr inbounds i16, ptr %.d32, i64 %v18
-  %.b34 = load i16, ptr %.e33
-  %v35 = zext i16 %.b34 to i64
-  %v36 = getelementptr i8, ptr null, i64 0
-  %.c36 = trunc i64 %v35 to i32
-  %.c37 = trunc i64 2147483648 to i32
-  %.c38 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c39 = getelementptr inbounds i8, ptr %v19, i64 8
-  %.c40 = trunc i64 256 to i32
-  %.c41 = call i32 @GetNumberFormatW(i32 %.c36, i32 %.c37, ptr %.c38, ptr %v36, ptr %.c39, i32 %.c40)
-  %v39 = sext i32 %.c41 to i64
-  %v40 = call ptr @"text~de15f94d0d"(i64 %v39, ptr %v19)
-  %.d43 = getelementptr inbounds i8, ptr @orotblbc39642f38be455a_i16, i64 8
-  %.e44 = getelementptr inbounds i16, ptr %.d43, i64 %v18
-  %.b45 = load i16, ptr %.e44
-  %v42 = zext i16 %.b45 to i64
-  %v43 = getelementptr i8, ptr null, i64 0
-  %.c47 = trunc i64 %v42 to i32
-  %.c48 = trunc i64 2147483648 to i32
-  %.c49 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c50 = getelementptr inbounds i8, ptr %v19, i64 8
-  %.c51 = trunc i64 256 to i32
-  %.c52 = call i32 @GetCurrencyFormatW(i32 %.c47, i32 %.c48, ptr %.c49, ptr %v43, ptr %.c50, i32 %.c51)
-  %v46 = sext i32 %.c52 to i64
-  %v48 = call ptr @"lang.cat~d7183c4700"(ptr %v33)
-  %v49 = call ptr @"lang.cat~fc2d0c4c66"(ptr %v48, ptr %v40)
-  %v51 = call ptr @"lang.cat~4d7b692016"(ptr %v49)
-  %v52 = call ptr @"text~de15f94d0d"(i64 %v46, ptr %v19)
-  %v53 = call ptr @"lang.cat~a2d8955c6c"(ptr %v51, ptr %v52)
-  %v54 = getelementptr i8, ptr %v53, i64 0
-  %v56 = call i64 @"win/print.write~c26b19088a"(ptr %v54, ptr %v53)
-  %v58 = call i64 @"win/print.write~ad0336c7e0"(ptr @orotbl4568ab18181c7f18_i8)
-  %v60 = add nuw nsw i64 %v18, 1
-  store i64 %v60, ptr %.s17
-  store ptr %v19, ptr %.s18
-  br label %.head15
-.exit16:
-  %v61 = getelementptr i8, ptr %v0, i64 0
-  %v62 = load i64, ptr %v0
-  %v64 = call i1 @term.lang.release(ptr %v61, i64 %v62, i64 1)
+  %v49 = getelementptr i8, ptr %v0, i64 0
+  %v50 = load i64, ptr %v0
+  %v52 = call i1 @term.lang.release(ptr %v49, i64 %v50, i64 1)
   ret void
 }
 

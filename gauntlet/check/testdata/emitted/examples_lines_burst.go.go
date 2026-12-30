@@ -13,110 +13,111 @@ func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 3)
+	var v4 int
+	var v5 int
 	if v3 {
-		v6 := v0[1]
-		v7h, v8 := strconv.Atoi(v6)
-		v7 := int(v7h)
-		var v10 int
-		if (v8 == nil) {
-			v10 = v7
+		v8 := v0[1]
+		v9h, v10 := strconv.Atoi(v8)
+		v9 := int(v9h)
+		var v12 int
+		if (v10 == nil) {
+			v12 = v9
 		} else {
-			v10 = 0
+			v12 = 0
 		}
-		v15 := v0[2]
-		v16h, v17 := strconv.Atoi(v15)
-		v16 := int(v16h)
-		var v19 int
-		if (v17 == nil) {
-			v19 = v16
+		v17 := v0[2]
+		v18h, v19 := strconv.Atoi(v17)
+		v18 := int(v18h)
+		var v21 int
+		if (v19 == nil) {
+			v21 = v18
 		} else {
-			v19 = 0
+			v21 = 0
 		}
-		var v39 int
-		if ((v10 >= 1) && ((v10 <= v19) && (v19 <= 65536))) {
-			v44 := (os.Stdin)
-			v45 := (bufio.NewScanner(v44))
-			v47 := (unique.Make[string](""))
-			v48 := make([]unique.Handle[string], v19)
-			var v51 int = 0
-			v52 := v48
-			for ; ; v51 = (v51 + 1) {
-				if (v51 >= v19) {
-					break
-				}
-				v52[v51] = v47
-				continue
-			}
-			var v63 int = 0
-			v64 := v52
-			var v62 int
-			for ; ; v63 = (v63 + 1) {
-				var v67 bool
-				if (v63 < 1099511627776) {
-					v69 := (v45.Scan())
-					v67 = v69
-				} else {
-					v67 = false
-				}
-				if v67 {
-					v73 := (v45.Text())
-					v75, _, _ := strings.Cut(v73, " ")
-					v78 := (unique.Make[string](v75))
-					v80 := v64[(v63 % v19)]
-					v64[(v63 % v19)] = v78
-					var v84 bool
-					if (v78 != v47) {
-						var v88 bool
-						if (v78 != v80) {
-							var v94 int = 0
-							var v95 int = 0
-							for ; ; v94 = (v94 + 1) {
-								if (v94 >= v19) {
-									break
-								}
-								if (v64[v94] == v78) {
-									v95 = (v95 + 1)
-									continue
-								}
-								continue
-							}
-							v88 = (v95 == v10)
-						} else {
-							v88 = false
-						}
-						v84 = v88
-					} else {
-						v84 = false
-					}
-					if v84 {
-						fmt.Println((v63 + 1), v75)
-					}
-					continue
-				}
-				v130 := (v45.Err())
-				v131 := (v130 == nil)
-				var v132 int
-				if v131 {
-					v132 = 0
-				} else {
-					v136 := (os.Stderr)
-					fmt.Fprintln(v136, "burst:", v130)
-					v132 = 1
-				}
-				v62 = v132
+		v4, v5 = v12, v21
+	} else {
+		v4, v5 = 0, 0
+	}
+	var v44 int
+	if ((v4 >= 1) && ((v4 <= v5) && (v5 <= 65536))) {
+		v49 := (os.Stdin)
+		v50 := (bufio.NewScanner(v49))
+		v52 := (unique.Make[string](""))
+		v53 := make([]unique.Handle[string], v5)
+		var v56 int = 0
+		v57 := v53
+		for ; ; v56 = (v56 + 1) {
+			if (v56 >= v5) {
 				break
 			}
-			v39 = v62
-		} else {
-			v142 := (os.Stderr)
-			fmt.Fprintln(v142, "usage: burst N W, 1 <= N <= W <= 65536")
-			v39 = 2
+			v57[v56] = v52
+			continue
 		}
-		os.Exit(v39)
+		var v68 int = 0
+		v69 := v57
+		var v67 int
+		for ; ; v68 = (v68 + 1) {
+			var v72 bool
+			if (v68 < 1099511627776) {
+				v74 := (v50.Scan())
+				v72 = v74
+			} else {
+				v72 = false
+			}
+			if v72 {
+				v78 := (v50.Text())
+				v80, _, _ := strings.Cut(v78, " ")
+				v83 := (unique.Make[string](v80))
+				v85 := v69[(v68 % v5)]
+				v69[(v68 % v5)] = v83
+				var v89 bool
+				if (v83 != v52) {
+					var v93 bool
+					if (v83 != v85) {
+						var v99 int = 0
+						var v100 int = 0
+						for ; ; v99 = (v99 + 1) {
+							if (v99 >= v5) {
+								break
+							}
+							if (v69[v99] == v83) {
+								v100 = (v100 + 1)
+								continue
+							}
+							continue
+						}
+						v93 = (v100 == v4)
+					} else {
+						v93 = false
+					}
+					v89 = v93
+				} else {
+					v89 = false
+				}
+				if v89 {
+					fmt.Println((v68 + 1), v80)
+				}
+				continue
+			}
+			v135 := (v50.Err())
+			v136 := (v135 == nil)
+			var v137 int
+			if v136 {
+				v137 = 0
+			} else {
+				v141 := (os.Stderr)
+				fmt.Fprintln(v141, "burst:", v135)
+				v137 = 1
+			}
+			v67 = v137
+			break
+		}
+		v44 = v67
 	} else {
-		v150 := (os.Stderr)
-		fmt.Fprintln(v150, "usage: burst N W, 1 <= N <= W <= 65536")
-		os.Exit(2)
+		v147 := (os.Stderr)
+		fmt.Fprintln(v147, "usage: burst N W, 1 <= N <= W <= 65536")
+		v44 = 2
 	}
+	os.Exit(v44)
 }
 

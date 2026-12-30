@@ -186,9 +186,9 @@ entry:
   %.cell505 = alloca i64
   %.cell514 = alloca i32
   %.cell520 = alloca i32
-  %.s535 = alloca i64
-  %.s547 = alloca i64
-  %.s553 = alloca i64
+  %.s532 = alloca i64
+  %.s533 = alloca i64
+  %.s544 = alloca i64
   %.c1 = trunc i64 8 to i32
   %.c2 = trunc i64 0 to i32
   %v4 = call ptr @CreateToolhelp32Snapshot(i32 %.c1, i32 %.c2)
@@ -941,51 +941,41 @@ entry:
   %v146 = icmp eq i64 %v139, 0
   br i1 %v146, label %.then527, label %.else528
 .then527:
-  %v154 = call i64 @"four~541e8460c3"(ptr %v131, i64 33, i64 32, i64 33, i64 35, i64 34, i64 35)
-  %v161 = call i64 @"four~541e8460c3"(ptr %v131, i64 41, i64 40, i64 41, i64 43, i64 42, i64 43)
-  %.c532 = call i32 @GetCurrentProcessId()
-  %v162 = zext i32 %.c532 to i64
-  %v163 = icmp eq i64 %v154, %v162
-  %.sel534 = select i1 %v163, i64 1, i64 0
-  store i64 %.sel534, ptr %.s535
-  %v164 = load i64, ptr %.s535
-  %v172 = call i64 @gen_told(ptr @.str.7, i64 %v164)
-  %v174 = call i64 @gen_told(ptr @.str.8, i64 %v161)
+  %v156 = call i64 @"four~541e8460c3"(ptr %v131, i64 33, i64 32, i64 33, i64 35, i64 34, i64 35)
+  %v163 = call i64 @"four~541e8460c3"(ptr %v131, i64 41, i64 40, i64 41, i64 43, i64 42, i64 43)
+  store i64 %v156, ptr %.s532
+  store i64 %v163, ptr %.s533
   br label %.join529
 .else528:
-  %v177 = icmp eq i64 %v143, 0
-  br i1 %v177, label %.then539, label %.else540
-.then539:
-  %v185 = call i64 @"four~541e8460c3"(ptr %v135, i64 17, i64 16, i64 17, i64 19, i64 18, i64 19)
-  %v192 = call i64 @"four~541e8460c3"(ptr %v135, i64 21, i64 20, i64 21, i64 23, i64 22, i64 23)
-  %.c544 = call i32 @GetCurrentProcessId()
-  %v193 = zext i32 %.c544 to i64
-  %v194 = icmp eq i64 %v185, %v193
-  %.sel546 = select i1 %v194, i64 1, i64 0
-  store i64 %.sel546, ptr %.s547
-  %v195 = load i64, ptr %.s547
-  %v203 = call i64 @gen_told(ptr @.str.7, i64 %v195)
-  %v205 = call i64 @gen_told(ptr @.str.8, i64 %v192)
-  br label %.join541
-.else540:
-  %.c550 = call i32 @GetCurrentProcessId()
-  %v207 = zext i32 %.c550 to i64
-  %v209 = icmp eq i64 0, %v207
-  %.sel552 = select i1 %v209, i64 1, i64 0
-  store i64 %.sel552, ptr %.s553
-  %v210 = load i64, ptr %.s553
-  %v216 = call i64 @gen_told(ptr @.str.7, i64 %v210)
-  %v219 = call i64 @gen_told(ptr @.str.8, i64 0)
-  br label %.join541
-.join541:
+  %v166 = icmp eq i64 %v143, 0
+  br i1 %v166, label %.then535, label %.else536
+.then535:
+  %v174 = call i64 @"four~541e8460c3"(ptr %v135, i64 17, i64 16, i64 17, i64 19, i64 18, i64 19)
+  %v181 = call i64 @"four~541e8460c3"(ptr %v135, i64 21, i64 20, i64 21, i64 23, i64 22, i64 23)
+  store i64 %v174, ptr %.s532
+  store i64 %v181, ptr %.s533
+  br label %.join529
+.else536:
+  store i64 0, ptr %.s532
+  store i64 0, ptr %.s533
   br label %.join529
 .join529:
-  %v220 = getelementptr i8, ptr %v131, i64 0
-  %v221 = load i64, ptr %v131
-  %v223 = call i1 @term.lang.release(ptr %v220, i64 %v221, i64 1)
-  %v224 = getelementptr i8, ptr %v135, i64 0
-  %v225 = load i64, ptr %v135
-  %v227 = call i1 @term.lang.release(ptr %v224, i64 %v225, i64 1)
+  %v147 = load i64, ptr %.s532
+  %v148 = load i64, ptr %.s533
+  %v185 = getelementptr i8, ptr %v131, i64 0
+  %v186 = load i64, ptr %v131
+  %v188 = call i1 @term.lang.release(ptr %v185, i64 %v186, i64 1)
+  %v189 = getelementptr i8, ptr %v135, i64 0
+  %v190 = load i64, ptr %v135
+  %v192 = call i1 @term.lang.release(ptr %v189, i64 %v190, i64 1)
+  %.c541 = call i32 @GetCurrentProcessId()
+  %v193 = zext i32 %.c541 to i64
+  %v194 = icmp eq i64 %v147, %v193
+  %.sel543 = select i1 %v194, i64 1, i64 0
+  store i64 %.sel543, ptr %.s544
+  %v195 = load i64, ptr %.s544
+  %v203 = call i64 @gen_told(ptr @.str.7, i64 %v195)
+  %v205 = call i64 @gen_told(ptr @.str.8, i64 %v148)
   ret void
 }
 

@@ -18,146 +18,138 @@ func GenMain() {
 	var v12 int
 	if (v3 && (v0[1] == "key")) {
 		v15 := make([]byte, 32)
-		var v18 int = 0
-		v19 := v15
-		for ; ; v18 = (v18 + 1) {
-			if (v18 >= 32) {
-				break
-			}
-			v19[v18] = byte(0)
-			continue
-		}
-		rand.Read(v19)
-		fmt.Println((hex.EncodeToString(v19)))
+		rand.Read(v15)
+		v19 := (hex.EncodeToString(v15))
+		fmt.Println(v19)
 		v12 = 0
 	} else {
-		v35 := len(v0)
-		v37 := (v35 == 3)
-		var v52 int
-		if (v37 && ((v0[1] == "shut") || (v0[1] == "open"))) {
-			v55 := v0[2]
-			v56, v57 := os.ReadFile(v55)
-			var v59 int
-			var v60 []byte
-			var v61 error
-			if (v57 == nil) {
-				v65, v66 := hex.DecodeString((strings.TrimSpace((string(v56)))))
-				if (v66 == nil) {
-					if (len(v65) == 32) {
-						v59, v60, v61 = 0, v65, nil
+		v23 := len(v0)
+		v25 := (v23 == 3)
+		var v40 int
+		if (v25 && ((v0[1] == "shut") || (v0[1] == "open"))) {
+			v43 := v0[2]
+			v44, v45 := os.ReadFile(v43)
+			var v47 int
+			var v48 []byte
+			var v49 error
+			if (v45 == nil) {
+				v53, v54 := hex.DecodeString((strings.TrimSpace((string(v44)))))
+				if (v54 == nil) {
+					if (len(v53) == 32) {
+						v47, v48, v49 = 0, v53, nil
 					} else {
-						v80 := (fmt.Errorf("%s: a key of %d bytes and not 32", v55, len(v65)))
-						v59, v60, v61 = 1, nil, v80
+						v68 := (fmt.Errorf("%s: a key of %d bytes and not 32", v43, len(v53)))
+						v47, v48, v49 = 1, nil, v68
 					}
 				} else {
-					v59, v60, v61 = 1, nil, v66
+					v47, v48, v49 = 1, nil, v54
 				}
 			} else {
-				v59, v60, v61 = 1, nil, v57
+				v47, v48, v49 = 1, nil, v45
 			}
-			var v92 int
-			var v93 cipher.AEAD
-			var v94 error
-			if (v59 == 0) {
-				v96, v97 := aes.NewCipher(v60)
-				if (v97 == nil) {
-					v100, v101 := cipher.NewGCMWithRandomNonce(v96)
-					if (v101 == nil) {
-						v92, v93, v94 = 0, v100, nil
+			var v80 int
+			var v81 cipher.AEAD
+			var v82 error
+			if (v47 == 0) {
+				v84, v85 := aes.NewCipher(v48)
+				if (v85 == nil) {
+					v88, v89 := cipher.NewGCMWithRandomNonce(v84)
+					if (v89 == nil) {
+						v80, v81, v82 = 0, v88, nil
 					} else {
-						v92, v93, v94 = 1, *new(cipher.AEAD), v101
+						v80, v81, v82 = 1, *new(cipher.AEAD), v89
 					}
 				} else {
-					v92, v93, v94 = 1, *new(cipher.AEAD), v97
+					v80, v81, v82 = 1, *new(cipher.AEAD), v85
 				}
 			} else {
-				v92, v93, v94 = 1, *new(cipher.AEAD), v61
+				v80, v81, v82 = 1, *new(cipher.AEAD), v49
 			}
-			var v115 int
-			if (v92 == 1) {
-				v117 := (os.Stderr)
-				fmt.Fprintln(v117, "seal:", v94)
-				v115 = 2
+			var v103 int
+			if (v80 == 1) {
+				v105 := (os.Stderr)
+				fmt.Fprintln(v105, "seal:", v82)
+				v103 = 2
 			} else {
-				v124 := (os.Stdin)
-				v125, v126 := io.ReadAll(v124)
-				var v128 int
-				if (v126 == nil) {
-					v132 := v0[1]
-					v134 := (v132 == "shut")
-					var v135 int
-					if v134 {
-						var v139 int
-						if (int(v93.NonceSize()) == 0) {
-							v142 := make([]byte, 0)
-							v144 := ([]byte("oroboros seal 1"))
-							v145 := []byte{}
-							v146 := (v93.Seal(v142, v145, v125, v144))
-							v148 := (os.Stdout)
-							_, v151 := io.WriteString(v148, (string(v146)))
-							var v153 int
-							if (v151 == nil) {
-								v153 = 0
+				v112 := (os.Stdin)
+				v113, v114 := io.ReadAll(v112)
+				var v116 int
+				if (v114 == nil) {
+					v120 := v0[1]
+					v122 := (v120 == "shut")
+					var v123 int
+					if v122 {
+						var v127 int
+						if (int(v81.NonceSize()) == 0) {
+							v130 := make([]byte, 0)
+							v132 := ([]byte("oroboros seal 1"))
+							v133 := []byte{}
+							v134 := (v81.Seal(v130, v133, v113, v132))
+							v136 := (os.Stdout)
+							_, v139 := io.WriteString(v136, (string(v134)))
+							var v141 int
+							if (v139 == nil) {
+								v141 = 0
 							} else {
-								v157 := (os.Stderr)
-								fmt.Fprintln(v157, "seal:", v151)
-								v153 = 1
+								v145 := (os.Stderr)
+								fmt.Fprintln(v145, "seal:", v139)
+								v141 = 1
 							}
-							v139 = v153
+							v127 = v141
 						} else {
-							v164 := (os.Stderr)
-							fmt.Fprintln(v164, "seal:", "a mode that wants a nonce")
-							v139 = 2
+							v152 := (os.Stderr)
+							fmt.Fprintln(v152, "seal:", "a mode that wants a nonce")
+							v127 = 2
 						}
-						v135 = v139
+						v123 = v127
 					} else {
-						var v174 int
-						if (int(v93.NonceSize()) == 0) {
-							v177 := make([]byte, 0)
-							v179 := ([]byte("oroboros seal 1"))
-							v180 := []byte{}
-							v181, v182 := v93.Open(v177, v180, v125, v179)
-							var v185 int
-							if (v182 == nil) {
-								v187 := (os.Stdout)
-								_, v190 := io.WriteString(v187, (string(v181)))
-								var v192 int
-								if (v190 == nil) {
-									v192 = 0
+						var v162 int
+						if (int(v81.NonceSize()) == 0) {
+							v165 := make([]byte, 0)
+							v167 := ([]byte("oroboros seal 1"))
+							v168 := []byte{}
+							v169, v170 := v81.Open(v165, v168, v113, v167)
+							var v173 int
+							if (v170 == nil) {
+								v175 := (os.Stdout)
+								_, v178 := io.WriteString(v175, (string(v169)))
+								var v180 int
+								if (v178 == nil) {
+									v180 = 0
 								} else {
-									v196 := (os.Stderr)
-									fmt.Fprintln(v196, "seal:", v190)
-									v192 = 1
+									v184 := (os.Stderr)
+									fmt.Fprintln(v184, "seal:", v178)
+									v180 = 1
 								}
-								v185 = v192
+								v173 = v180
 							} else {
-								v203 := (os.Stderr)
-								fmt.Fprintln(v203, "seal:", v182)
-								v185 = 1
+								v191 := (os.Stderr)
+								fmt.Fprintln(v191, "seal:", v170)
+								v173 = 1
 							}
-							v174 = v185
+							v162 = v173
 						} else {
-							v210 := (os.Stderr)
-							fmt.Fprintln(v210, "seal:", "a mode that wants a nonce")
-							v174 = 2
+							v198 := (os.Stderr)
+							fmt.Fprintln(v198, "seal:", "a mode that wants a nonce")
+							v162 = 2
 						}
-						v135 = v174
+						v123 = v162
 					}
-					v128 = v135
+					v116 = v123
 				} else {
-					v219 := (os.Stderr)
-					fmt.Fprintln(v219, "seal:", v126)
-					v128 = 1
+					v207 := (os.Stderr)
+					fmt.Fprintln(v207, "seal:", v114)
+					v116 = 1
 				}
-				v115 = v128
+				v103 = v116
 			}
-			v52 = v115
+			v40 = v103
 		} else {
-			v225 := (os.Stderr)
-			fmt.Fprintln(v225, "usage: seal key > KEYFILE | seal shut KEYFILE < FILE | seal open KEYFILE < SEALED")
-			v52 = 2
+			v213 := (os.Stderr)
+			fmt.Fprintln(v213, "usage: seal key > KEYFILE | seal shut KEYFILE < FILE | seal open KEYFILE < SEALED")
+			v40 = 2
 		}
-		v12 = v52
+		v12 = v40
 	}
 	os.Exit(v12)
 }

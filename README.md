@@ -126,8 +126,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **32,555 of 32,557** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **10,724 of 10,980** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **32,627 of 32,629** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **10,701 of 10,957** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 131 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -159,7 +159,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-30.* [docs/assessment-2026-12-29.md](docs/assessment-2026-12-29.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2026-12-30.* [docs/assessment-2026-12-30.md](docs/assessment-2026-12-30.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -175,6 +175,7 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    and a large program has each definition's body once, so a tool of 2,700 lines is 272 KB of Go and not 941, which Go builds in 0.8 seconds and not 4.6
    ([closed](gauntlet/results/closed-2026-12-27.md)), and the same on Windows ([closedwin](gauntlet/results/closedwin-2026-12-27.md)).
    And a claim is run before its proof is sought: a wrong century in the calendar is refused in 4 seconds, with a moment it is wrong at, where it took 77 ([runfalse](gauntlet/results/runfalse-2026-12-29.md)).
+   Next of it: what a loop does is worked out from one of its turns, where today the compiler guesses and tries ([the design](docs/solve-research.md)).
 4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)), in `lib/next`, each module with a program that needed it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices. A list or a
    sort takes any set now and proves its claims for it ([setfamily](gauntlet/results/setfamily-2026-12-29.md)). There is a list made by `cons`, as Lisp has it, with no memory asked of the machine for each pair ([conslist](gauntlet/results/conslist-2026-12-29.md)). A function may be written by the ways a set is made, so any value has a text, and any set is read from JSON and written to it, from the library alone ([setcase](gauntlet/results/setcase-2026-12-29.md)).
    A table may hold numbers with a point, so a sheet of prices is read as records and added up exactly ([numbertable](gauntlet/results/numbertable-2026-12-29.md)).

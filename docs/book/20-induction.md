@@ -534,6 +534,84 @@ This is a different kind of refusal from chapter 14's. Every index in that loop 
 The loop stops. It is perfectly safe, and it computes the wrong number. Only a program that says what
 it *means* can be told so.
 
+### Before the invariant is written
+
+Nobody writes the loop and its invariant in one stroke. The loop comes first, and for a while the
+invariant says only the easy half:
+
+<!-- file docs/book/code/induction/no-half.oro -->
+```oro
+use io
+
+fn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+// the invariant says where i is, and not yet what s is
+fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {
+    loop i = 0, s = 0 invariant i <= len(t) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+}
+
+export fn main() { io.print_int(total(array { 71, 100, 58, 93 })) }
+```
+
+<!-- gen go docs/book/code/induction/no-half.oro -->
+```
+oro: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t))
+```
+
+That is right, and it is also in the way: you would like to see the loop print 322 before you
+spend an hour on what `s` is. Chapter 19 had a flag for a claim not proven yet, `-checked`, which
+tests it where it stands. It cannot test this one:
+
+<!-- gen go docs/book/code/induction/no-half.oro -checked -->
+```
+oro: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t)), and -checked cannot run it: it speaks of sum, a function of the logic
+```
+
+`sum` is never run (§20.2), so there is nothing to test `r` against. Nearly every claim in this
+chapter speaks of such a function, which makes this the chapter where chapter 19's other flag,
+`-draft`, earns its place:
+
+<!-- gen go docs/book/code/induction/no-half.oro -draft -->
+```
+note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: a draft: 0 claim(s) are run where they stand, 1 are not checked
+note:   not checked: the body does not establish its `ensure`, r == sum(t, len(t)): it speaks of sum, a function of the logic
+```
+
+<!-- run go docs/book/code/induction/no-half.oro -draft -->
+```
+322
+```
+
+The draft is built and it runs. It says what it owes, by name: one claim, not checked. The rest
+is held as strictly as ever. That `t[i]` is inside the table and that the loop ends are proven
+here, with half an invariant, and would have been refused if they were not.
+
+What does "not checked" let through? Give the draft the loop that starts at 1, with an invariant
+that says as little:
+
+<!-- part docs/book/code/induction/no-half-skip.oro -->
+```oro
+    loop i = 1, s = 0 invariant 0 <= i {
+```
+
+<!-- gen go docs/book/code/induction/no-half-skip.oro -draft -->
+```
+oro: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t))
+```
+
+It is refused, draft or not. For `main`'s four marks the loop gives 251 and their sum is 322, so
+the claim is false, and the compiler found that out. A draft goes on past a claim that is *not
+proven*. It does not go on past one that was *seen to be false*.
+
+So a draft that builds has said two things. What it names may still be wrong, and nothing may
+lean on it: a function that used `total(t)` as a place in another table, on the strength of that
+claim, has the place tested when the program runs, as chapter 19's `pick` had. And what it does
+not name is proven. When the list is empty the flag changes nothing, and can go.
+
 ### A fact about every sum
 
 Four marks out of 100, and their average. Can the average pass 100?
@@ -1347,6 +1425,8 @@ recursive definition a meaning. They were in somebody's head.
   induction, and known at every use.
 - **An invariant that says `s == f(i)`** ties a loop to its meaning. When it is refused and you
   believe it, the missing idea is a theorem.
+- **While the invariant is not written, `-draft`** builds the program and names the claim it could
+  not check. `-checked` cannot help: a function of the logic is never run.
 - **A proof's last step may be a choice**, by any claim: a proof by cases.
 - **`sort.by` promises** the same elements, each as often, in your order, and asks that it be one.
   **`sort.places`** promises the order of ties as well.
@@ -1356,7 +1436,7 @@ recursive definition a meaning. They were in somebody's head.
 
 Not built, each waiting for a program that needs it:
 
-- **A function of the logic whose values are texts, tables or anything but numbers and truths.**
+- **A function of the logic whose values are tables, or anything but numbers, truths and texts.**
 - **Two functions of the logic that use each other**, and an induction in which several parameters fall
   together.
 - **A choice before a proof's end.** The cases of a proof are its last step.
@@ -1373,7 +1453,8 @@ back its table's own elements ([0233](../decisions/0233-a-spec-has-a-frame-and-a
 and the positions ([0236](../decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)); an equation speaks of its
 header's sets only, and a proof may be by cases
 ([0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)); no axioms in a program
-([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)). The rules and every
+([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)); a draft, and
+what it names ([0321](../decisions/0321-a-draft-runs-what-is-not-quickly-proven.md)). The rules and every
 refusal are in [spec/claims.md](../spec/claims.md) §7 and §8.
 
 MapReduce is Dean and Ghemawat, *MapReduce: Simplified Data Processing on Large Clusters*, OSDI 2004;

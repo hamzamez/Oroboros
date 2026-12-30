@@ -212,7 +212,7 @@ func (p *pool) grow(n uint64) {
 	p.mu.Unlock()
 }
 
-// yielder is the work running that can be stopped and done again, the test groups, in the order it began.
+// yielder is the work running that can be stopped and done again, the test groups and the compiles, in the order it began.
 type yielder struct {
 	mu   sync.Mutex
 	work []*yielding
@@ -446,7 +446,7 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 		if m > l/10*9 && y != nil && (time.Since(since) < wait || y.yield()) {
 			if time.Since(since) >= wait {
 				since = time.Now()
-				fmt.Printf("── memory: %.1f GB of %.1f held; the test group that began last is stopped, to run again later\n   %s\n",
+				fmt.Printf("── memory: %.1f GB of %.1f held; the test group or compile that began last is stopped, to run again later\n   %s\n",
 					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses(0)))
 			}
 		} else if m > l/10*9 {

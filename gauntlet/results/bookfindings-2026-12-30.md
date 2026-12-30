@@ -9,6 +9,7 @@ A book explaining the compiler was written from its code. Its first findings are
 - **A double's `where` bounds it as its set does.** `x ∈ F64 where -1000.0 <= x && x <= 1000.0` and `x ∈ set { x ∈ F64 : … }` are one claim (ADR 0062), and `round(F64, x * x)` was refused under the first alone. Read from what the header assumes, before the body's first operation. `PlantDoubleWhereUnread`.
 - **A loop of a known few rounds is worked out.** `p` doubled six times from 800 is 51,200 at most, and `round(F64, p * 2)` was refused: what a loop adds was bounded by its rounds (Theorem A), what it multiplies was not. A loop of at most T back edges has at its head only what T applications of its body reach, so for T up to 64 they are
   applied, whatever the step is. `PlantRoundTooFew`, `PlantRoundsNotWorked`. These two are raylib's walls 26 and 27.
+- **Three refusals say more** (the book's findings 405 and 407): a table of texts is said by its length, where a run's number for each was written as if the program had it; the grid of a table of numbers is `10⁻²ℤ`; and that refusal has its line.
 - **The last put of a text hands it over.** A text put in n cells took n shares and was given back once; it takes n − 1. Only where each other use comes before, on every path. `PlantLastPutShares`, `PlantLastPutUnordered`.
 - **Comments of what was deleted** (the reducer, the type checker, the refinement layer, two library files that moved), and one refusal that named a file that is gone.
 

@@ -2109,7 +2109,7 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `print_int`.
 405. **A counter-example writes a table of texts as numbers** (2026-12-30, met writing §14.6): with `names ∈
      Array(String)` and `order ∈ Array(Int)`, the refusal of `names[last(Int, order)]` says *false at: names = array { 2,
-     2, 2 }, order = array { -73786971176764398075, 8 }, p = 8*. The 2s stand for texts. (`repro/finding-405/`.)
+     2, 2 }, order = array { -73786971176764398075, 8 }, p = 8*. The 2s stand for texts. (`repro/finding-405/`.) **Fixed** (2026-12-30): *len(names) = 3*.
 406. **A call given an entry outside its set is reported by a later line** (2026-12-30, §14.6): `place = last(0..len(names)
      - 1, array { 2, 0, 3 })` followed by `names[place]` is refused at the indexing, *array { "Ada", "Grace", "Edsger" }[3] is
      an indexing, and its index is outside it*, two lines below the call that broke its `where`. Without the indexing
@@ -2117,7 +2117,7 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      (`repro/finding-406/`.)
 407. **The grid of a table of numbers is written `10⁻2ℤ`, and its refusal has no line** (2026-12-30, §14.6,
      `code/tables/no-grids.oro`): *oro: first: a table of numbers is declared on the grid 10⁻2ℤ, and what is stored in it
-     is on 10⁻3ℤ: round it there (ADR 0318)*. The minus is raised and the 2 is not; and nothing says which line stores.
+     is on 10⁻3ℤ: round it there (ADR 0318)*. The minus is raised and the 2 is not; and nothing says which line stores. **Fixed** (2026-12-30): *first, line 3: … on the grid 10⁻²ℤ*.
 408. **An entry is counted from 1 in one refusal and from 0 in another** (2026-12-30, §14.6): *last(0..2)'s parameter t
      is in Array(0..2), and is given a value outside it: entry 3 is 3* names `t[2]` as entry 3, where *first's parameter
      `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it* names the same kind of place as the program would.

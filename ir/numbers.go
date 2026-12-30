@@ -1,9 +1,11 @@
 package ir
 
 import (
+	"cmp"
 	"fmt"
 	"math/big"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -618,6 +620,35 @@ func (n *numbers) declared(p V, how string) (*big.Int, error) {
 	return nil, fmt.Errorf("%s: a table of numbers %s names no grid, so no numerators hold it: declare its entries in D(k, lo..hi) (ADR 0318)", n.f.Name, how)
 }
 
+// meets is the statement where a table meets what its grid was made finer for: the choice that hands v on, or what makes it, or what first reads it; nil where the function does nothing with it.
+func (n *numbers) meets(v V) *Stmt {
+	var chosen, made, read *Stmt
+	first := func(at **Stmt, s *Stmt) {
+		if *at == nil && s.Line > 0 {
+			*at = s
+		}
+	}
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, sub := range s.Sub {
+				for _, y := range exitsOf(sub, TYield) {
+					if slices.Contains(y, v) {
+						first(&chosen, s)
+					}
+				}
+			}
+			if slices.Contains(s.Res, v) {
+				first(&made, s)
+			}
+			if slices.Contains(s.Args, v) {
+				first(&read, s)
+			}
+		}
+	})
+	return cmp.Or(chosen, made, read)
+}
+
 // tables is what the least grids owe where a table's was declared: the storage is on no finer one, since its numerators are read at the declared.
 func (n *numbers) tables() error {
 	on := func(v V, ty string) error {
@@ -626,9 +657,9 @@ func (n *numbers) tables() error {
 		case !ok || PlantTablesApart:
 			return nil
 		case n.inf[v]:
-			return fmt.Errorf("%s: a table of numbers in %s is given one whose denominator is data: no grid is proven to hold it; round it there (ADR 0318)", n.f.Name, core.ShowSet(strings.TrimPrefix(strings.TrimPrefix(ty, "buffer "), "array ")))
+			return fmt.Errorf("%s: a table of numbers in %s is given one whose denominator is data: no grid is proven to hold it; round it there (ADR 0318)", n.f.at(n.meets(v)), core.ShowSet(strings.TrimPrefix(strings.TrimPrefix(ty, "buffer "), "array ")))
 		case n.sc(v).Cmp(d) != 0:
-			return fmt.Errorf("%s: a table of numbers is declared on the grid %s, and what is stored in it is on %s: round it there (ADR 0318)", n.f.Name, showDen(d), showDen(n.sc(v)))
+			return fmt.Errorf("%s: a table of numbers is declared on the grid %s, and what is stored in it is on %s: round it there (ADR 0318)", n.f.at(n.meets(v)), showDen(d), showDen(n.sc(v)))
 		}
 		return nil
 	}
@@ -655,7 +686,7 @@ func (n *numbers) tables() error {
 			}
 			for _, v := range s.Res {
 				if n.inf[v] && n.isTable(v) && err == nil {
-					err = fmt.Errorf("%s: a number whose denominator is data is stored in a table: no grid is proven to hold its entries; round it onto one (ADR 0318)", n.f.Name)
+					err = fmt.Errorf("%s: a number whose denominator is data is stored in a table: no grid is proven to hold its entries; round it onto one (ADR 0318)", n.f.at(s))
 				}
 			}
 		}
@@ -675,7 +706,8 @@ var PlantPairUnsigned, PlantPairUncrossed bool
 // showDen is a grid, as a reader of decimals names it where it is one.
 func showDen(d *big.Int) string {
 	if k, ten := core.PlacesOf(d); ten {
-		return fmt.Sprintf("10⁻%dℤ", k)
+		up := strings.NewReplacer("0", "⁰", "1", "¹", "2", "²", "3", "³", "4", "⁴", "5", "⁵", "6", "⁶", "7", "⁷", "8", "⁸", "9", "⁹")
+		return "10⁻" + up.Replace(strconv.Itoa(k)) + "ℤ"
 	}
 	return fmt.Sprintf("(1/%s)ℤ", d)
 }

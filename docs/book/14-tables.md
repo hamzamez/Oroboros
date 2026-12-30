@@ -1034,7 +1034,7 @@ export fn first(cheap ∈ Bool, a ∈ Array(D(2, 0..1000)), b ∈ Array(D(3, 0..
 
 <!-- gen go docs/book/code/tables/no-grids.oro -->
 ```
-oro: first: a table of numbers is declared on the grid 10⁻2ℤ, and what is stored in it is on 10⁻3ℤ: round it there (ADR 0318)
+oro: first, line 3: a table of numbers is declared on the grid 10⁻²ℤ, and what is stored in it is on 10⁻³ℤ: round it there (ADR 0318)
 ```
 
 `t` is `a` or `b`, one in hundredths and the other in thousandths. Two single numbers could meet

@@ -17,6 +17,8 @@ nothing is converted; what is owed is that the width is that one.
 3. **A table of records is C's array of structs where the struct's fields are all of one C type.** k fields of one type have no padding between or after them, so n structs are k·n of that type, in the order the layout (`repr P c(…)`) gives and not the record's own. The language holds such a table by
    columns ([products.md](../spec/products.md)), so it is laid side by side at the call, one pass, and the copy is given back after a call that keeps nothing.
 4. **A table C writes is of what C writes** (ADR 0322 item 3): a table of the program's numbers given there is refused, but where the declaration's `ensure` says that each element after is one that was there, as a sort's does.
+5. **A table of whole numbers given where C wants floats is the table followed by their inclusion**, t ↦ ι ∘ t, as one whole number given there is its double. A table written entry by entry or by a rule is a function still, and ι is applied to its values, a record's fields each; the program's own reads of
+   it are of whole numbers. A table the program has made already (`alloc`, a buffer) is storage and not a function, and is refused: another table would have to be made, and the program says so.
 
 ## Why not
 
@@ -24,6 +26,7 @@ nothing is converted; what is owed is that the width is that one.
   copy is seen.
 - **A struct of several C types**: its fields stand apart with padding between them, at widths of their own, which no table of one element type holds. A table of bytes and the layout's `pack` say it today. It is refused, saying so.
 - **A table of records that C writes**: the columns would be read back out of what C wrote. No program needs it yet. It is refused, saying so.
+- **Converting a table of integers already made**, at the call: that is an allocation the program did not write. `array { round(num.F32, t[i]) : i ∈ … }` says it.
 - **Converting at every call**, whatever the width: hidden allocation, which the constraints forbid, for a table that is right as it stands.
 
 ## Consequences

@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -21,9 +22,11 @@ type setGap struct{}
 var PlantLeftOutUnsaid bool
 
 // setLeftOut is what a refusal of a call says more where the function is at a sort because a call wrote no set: what is false of every number may hold of the few the program has.
-func (e *ev) setLeftOut(of string) string {
+// It is said of a condition that names the set: one over `elems(t)` is the same at a smaller one.
+func (e *ev) setLeftOut(of, cond string) string {
 	s, ok := e.prog.atSort[of]
-	if !ok || PlantLeftOutUnsaid {
+	words := strings.FieldsFunc(cond, func(r rune) bool { return strings.ContainsRune(" (),:", r) })
+	if !ok || PlantLeftOutUnsaid || !slices.Contains(words, core.ShowSet(s)) {
 		return ""
 	}
 	return " (a call that leaves its set out is at the whole sort, " + core.ShowSet(s) + "; a smaller set may be written first)"

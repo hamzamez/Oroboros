@@ -892,7 +892,8 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 	switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
 	case k == "where" && c.src != nil:
 		said := e.saidAt(c, as)
-		at, left := core.ShowTerm(said), e.setLeftOut(of)
+		at := core.ShowTerm(said)
+		left := e.setLeftOut(of, at)
 		say = fmt.Sprintf("%s requires %s, which does not follow here%s", core.ShowName(of), at, left)
 		false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), at, left)
 		// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)

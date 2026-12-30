@@ -7,6 +7,8 @@ import (
 // Draft is what a program compiled as a draft goes on without (ADR 0321): the claims neither proven nor run, by the name each has, as they are said. A nil one is no draft: every claim is proven, or the program refused.
 type Draft struct {
 	left map[string]string
+	// ran are the claims run where they stand, by the name each has
+	ran map[string]bool
 	// Unproven are the definitions whose claims the way before did not prove, and why: the search is not made twice
 	Unproven map[string]error
 	// unheld are the parts of loops' invariants that are neither proven nor run, by the name each has, as they are said; and fresh is that one was found in this staging, whose loop had taken it as known
@@ -53,7 +55,19 @@ func (d *Draft) Leave(key, said string) {
 
 // Has is whether the claim of that name was left, and Again forgets them all: the program is staged again.
 func (d *Draft) Has(key string) bool { return d.left[key] != "" }
-func (d *Draft) Again()              { d.left, d.fresh = nil, false }
+func (d *Draft) Again()              { d.left, d.ran, d.fresh = nil, nil, false }
+
+// Ran writes down that the claim of that name is run where it stands, and RunHere is how many are.
+func (d *Draft) Ran(key string) {
+	if d == nil {
+		return
+	}
+	if d.ran == nil {
+		d.ran = map[string]bool{}
+	}
+	d.ran[key] = true
+}
+func (d *Draft) RunHere() int { return len(d.ran) }
 
 // Unheld has a part of an invariant be stated by its loop no more, Holds is whether it is stated, and Fresh whether one was taken back in this staging.
 func (d *Draft) Unheld(key, said string) {

@@ -1713,6 +1713,56 @@ number, it has only traded a proof for a possible stop.
 
 The order of those three is the order to try them in.
 
+**And while you are still writing it, a draft.** A program half written has claims you will prove tomorrow, and one that
+`-checked` cannot test refuses the whole of it today. `-draft` goes on: what is proven is proven, what can be
+tested is tested, and what is left is *named*. The claim above, which no loop could finish:
+
+<!-- gen go docs/book/code/claims/no-every.oro -draft -->
+```
+note: a draft: 0 claim(s) are run where they stand, 1 are not checked
+note:   not checked: an `assert` does not follow at its point: ∀ k ∈ Int : k * a != k * b + 1: it is of every integer, or of a set without end
+```
+
+What is the harm in going on past a claim that may be false? None, if nobody relies on it, and a draft sees to
+that: *a claim not checked is not known*. Here `pick` asks, in a roundabout way, that `i` be a place of its table, and
+`main` calls it with an `i` that is not:
+
+<!-- file docs/book/code/claims/no-yet.oro -->
+```oro
+use io
+
+// the numbers past i are more than the places of t
+fn pick(t ∈ Array(0..9), i ∈ Nat) (0..9) where ∀ k ∈ Nat : k >= len(t) ⇒ i < k { t[i] }
+
+export fn main() {
+    loop i = 0 {
+        i > 5 -> ()
+        else -> { io.print_int(pick(array { 4, 7, 1 }, i)); again(i + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/no-yet.oro -draft -->
+```
+note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: a draft: 1 claim(s) are run where they stand, 1 are not checked
+note:   not checked: pick requires ∀ k ∈ Nat : k >= len(t) ⇒ i < k, which does not follow here: it is of every integer, or of a set without end
+```
+
+<!-- run go docs/book/code/claims/no-yet.oro -draft -->
+```
+4
+7
+1
+panic: array { 4, 7, 1 }[i] is an indexing, and (0 <= i && i < 3) is false here
+…
+```
+
+Why is a claim *run* that nobody wrote? `t[i]` needed no test inside `pick`: its proof rested on the `where`. This call does not
+keep the `where`, as far as anyone knows, so the proof is worth nothing here, and the index is tested instead. A draft
+may stop. It never reads past the end of a table, and a claim seen to be false is refused as ever. When
+every claim is proven, the draft is the program, the same code, and the flag can go.
+
 ### An answer that is easier to check than to find
 
 Sometimes the test is the better tool, and not a retreat. A sudoku is a board of 81 cells, some
@@ -2234,7 +2284,8 @@ test* (1991), a descendant of Fourier's.
   equal" and "or" are where true things get refused.
 - **The compiler is sound and not complete.** "Does not follow" means "I could not show
   it". Then: say more in a header; or test, and say what happens otherwise; or build with
-  `-checked`, and every claim not proven is tested where it stands.
+  `-checked`, and every claim not proven is tested where it stands. While a program is being written, `-draft`
+  also goes on past a claim that no test can decide, names it, and takes it as known nowhere.
 - **A type is a set.** A type error is the coarsest kind of refused membership. A set may be given
   by a property, `set { x ∈ S : φ }`, or by a formula, `set { e : x ∈ S }`, and stand inside another.
 - **`∪`, `∩` and `∖` mean "or", "and" and "and not" of membership**, on every kind of set. Two sets
@@ -2272,7 +2323,8 @@ a record of functions with its laws
 set operators by membership on every kind of set, and a set of records exact
 ([0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), hamza's decisions of 2026-12-27); own decision procedures and no external prover, with what that gives up
 ([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)); a claim not proven is run where it can
-be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)); a set with a
+be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)), and a draft
+names what cannot be ([0321](../decisions/0321-a-draft-runs-what-is-not-quickly-proven.md)); a set with a
 property inside another, and a set by its elements' formula
 ([0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md),
 [0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md));

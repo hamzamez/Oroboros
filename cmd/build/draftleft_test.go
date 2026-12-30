@@ -40,7 +40,7 @@ func TestADraftTakesNothingLeftAsKnown(t *testing.T) {
 	)
 	for _, target := range []string{"go", "windows"} {
 		said, again, err := draftOf(t, at, target)
-		if err != nil || !strings.Contains(said, "a draft: ") || !strings.Contains(said, "not checked: at requires k <= total(n) && total(n) < len(t)") {
+		if err != nil || !strings.Contains(said, "a draft: 1 claim(s) are run where they stand, 1 are not checked") || !strings.Contains(said, "not checked: at requires k <= total(n) && total(n) < len(t)") {
 			t.Fatalf("%s: %v, said %s", target, err, said)
 		}
 		if out, stopped := again(); stopped || out != "2" { // the program's own name is an argument: c is 1, and so is the first of a table of eight

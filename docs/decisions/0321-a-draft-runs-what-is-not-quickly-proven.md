@@ -25,7 +25,7 @@ be run.
 
 ## As built
 
-- **A draft is the program, where it is proven.** It is compiled first as any program is, and where every claim is proven that is the end of it: the same code, in the same time. Only where one is not is it compiled as `-checked` compiles, what
+- **A draft is the program, where it is proven.** It is compiled first as any program is, and where every claim is proven that is the end of it: the same code, in the same time (292 of the 293 examples; the other is proven, and compiled the second way). Only where one is not is it compiled as `-checked` compiles, what
   the first compile found open known to be. Begun as `-checked`, a large program took twice as long, and four of the corpus were refused that are proven.
 - **The proofs are sought as long as ever** (item 2 is not). Stopping the search a step earlier, of ten programs, saved one second of ten in one and half a second in another, and left claims open that take no time to prove. What a draft saves is the second search for one proof, and
   the reason of a refusal, which nobody reads: a merge without its invariant runs after 1.2 s, where its refusal took 5.7.

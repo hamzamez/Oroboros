@@ -1,0 +1,11 @@
+use io
+
+// the numbers past i are more than the places of t
+fn pick(t ∈ Array(0..9), i ∈ Nat) (0..9) where ∀ k ∈ Nat : k >= len(t) ⇒ i < k { t[i] }
+
+export fn main() {
+    loop i = 0 {
+        i > 5 -> ()
+        else -> { io.print_int(pick(array { 4, 7, 1 }, i)); again(i + 1) }
+    }
+}

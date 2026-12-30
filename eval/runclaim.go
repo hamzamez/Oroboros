@@ -89,6 +89,7 @@ func (e *ev) runsClaim(k string, p *ir.Prop, args []ir.V, of, what, say, false_ 
 		}
 		e.refuse("%s, and %s cannot run it: %s", said, by, why)
 	}
+	e.p.Draft.Ran(k)
 	if !PlantOpenBelieved {
 		c := e.holdsHere(p, args, map[string]Val{})
 		ends := false_ // what it says where it is false

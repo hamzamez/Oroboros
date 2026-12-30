@@ -184,7 +184,6 @@ func drafted(d *core.Draft, checked bool, note func(string), one func(checked bo
 			}
 		}
 	}
-	n := 0
 	d.Way = core.DraftRun
 	err := ran(true, open, nil, func(open map[string]bool) error {
 		for {
@@ -194,18 +193,12 @@ func drafted(d *core.Draft, checked bool, note func(string), one func(checked bo
 			if d.Fresh() && !isFalse(err) { // a loop took as known what was left after: staged again without it
 				continue
 			}
-			n = len(open)
-			for k := range open {
-				if d.Has(k) {
-					n--
-				}
-			}
 			return err
 		}
 	})
 	if err == nil {
 		ls := d.Left()
-		owes := []string{fmt.Sprintf("a draft: %d claim(s) are run where they stand, %d are not checked", n, len(ls))}
+		owes := []string{fmt.Sprintf("a draft: %d claim(s) are run where they stand, %d are not checked", d.RunHere(), len(ls))}
 		for _, l := range ls {
 			owes = append(owes, "  not checked: "+l)
 		}

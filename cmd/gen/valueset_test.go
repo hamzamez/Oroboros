@@ -36,17 +36,12 @@ func TestAFunctionOfTheLogicSaysTheSetOfItsValues(t *testing.T) {
 	const fold = "fn fold(n ∈ Nat, op ∈ fn(a ∈ 0..9, b ∈ 0..9) (0..9) pure) (0..9) { if n <= 0 { 0 } else { op(fold(n - 1, op), 1) } }\n"
 	least := fold + "fn L(n ∈ Nat) () ensure fold(n, fn(a, b) { if a + b > 9 { 9 } else { a + b } }) <= 9 { }\n" + g
 	anySum := fold + "fn L(n ∈ Nat) () ensure fold(n, fn(a, b) { a + b }) <= 9 { }\n" + g
-	// and one that takes a table is in it where the table's things are, which the table's type says: asked at each use, this proof by the parts of two tables was not found
-	const parts = "fn before(t ∈ Array(0..255), k ∈ 0..len(t), op ∈ fn(a ∈ 0..255, b ∈ 0..255) (0..255) pure) (0..255) { if k <= 0 { 0 } else { op(before(t, k & (k - 1), op), t[k - 1]) } }\n" +
-		"fn alike(a ∈ Array(0..255), b ∈ Array(0..255), n ∈ Nat, op ∈ fn(a ∈ 0..255, b ∈ 0..255) (0..255) pure) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])\n" +
-		"    ensure ∀ k ∈ 0..n : before(a, k, op) == before(b, k, op) { if n > 0 { assert alike(a, b, n - 1, op) } }\n" + g
 	logicAsk(t, []logicCase{
 		{"by an operation that stays in it", least, ""},
 		{"by one that does not", anySum, "does not establish its `ensure`"},
-		{"of a table's parts", parts, ""},
+		{"of a table's parts", foldOfParts, ""},
 	})
 	logicPlanted(t, &eval.PlantSetOfAnyFunction, "its set known of any function", anySum, "")
-	logicPlanted(t, &ir.PlantElementsByFactUnread, "what the table's type says asked at each use", parts, "alike")
 }
 
 // A MEMBER TAKES A RECORD (core/family.go): a function of the logic over a set calls itself at the set it is of, and a record of functions among its arguments is one written and several read. The call was
@@ -135,5 +130,35 @@ func TestALawKnownTwiceIsOneLaw(t *testing.T) {
 	t.Logf("instances: %d, a law taken apart at each saying %d, a witness at each %d", once, twice, each)
 	if twice <= once || 10*each < 15*once {
 		t.Errorf("%d instances made, %d with each law taken apart wherever it is said, %d with a witness at each place", once, twice, each)
+	}
+}
+
+// foldOfParts is a fold that goes by the parts of a table: it is in its set where the table's things are, which the table's type says.
+const foldOfParts = "fn before(t ∈ Array(0..255), k ∈ 0..len(t), op ∈ fn(a ∈ 0..255, b ∈ 0..255) (0..255) pure) (0..255) { if k <= 0 { 0 } else { op(before(t, k & (k - 1), op), t[k - 1]) } }\n" +
+	"fn alike(a ∈ Array(0..255), b ∈ Array(0..255), n ∈ Nat, op ∈ fn(a ∈ 0..255, b ∈ 0..255) (0..255) pure) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])\n" +
+	"    ensure ∀ k ∈ 0..n : before(a, k, op) == before(b, k, op) { if n > 0 { assert alike(a, b, n - 1, op) } }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+
+// WHAT A TABLE'S TYPE SAYS OF ITS ELEMENTS is known (ir/spec.go, elementsByFact), and is not asked at each use of a function's equation as a claim of every element.
+func TestATablesTypeSaysWhatItHolds(t *testing.T) {
+	was := ir.NoCache
+	ir.NoCache = true
+	defer func() { ir.NoCache = was }()
+	made := func() int {
+		n := ir.InstancesMade.Get()
+		if err := logicGen(t, foldOfParts); err != nil {
+			t.Error(err)
+		}
+		return ir.InstancesMade.Get() - n
+	}
+	known := made()
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantElementsByFactUnread = true
+	asked := made()
+	ir.PlantElementsByFactUnread = false
+	t.Logf("instances: %d, %d with the elements' set asked at each use", known, asked)
+	if asked <= known {
+		t.Errorf("%d instances made, and %d with the elements' set asked at each use", known, asked)
 	}
 }

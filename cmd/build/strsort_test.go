@@ -39,6 +39,12 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantTablesByWords = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantTablesByWords = false
+	if err == nil || !strings.Contains(err.Error(), "sort.by(Int) requires") {
+		t.Errorf("a claim asked at the reads of one of two tables made alike: %v", err)
+	}
 	for _, f := range []struct {
 		name string
 		on   *bool

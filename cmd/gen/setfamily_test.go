@@ -58,7 +58,7 @@ fn combine(S, t ∈ Array(S), m ∈ Monoid(S)) (S) { loop i = 0, a = m.unit { i 
 	})
 	logicPlanted(t, &eval.PlantFamilyUnmade, "the family itself", outof, "which is no set")
 	logicPlanted(t, &eval.PlantMemberForgetsItsSet, "the member at ℤ", into, "")
-	logicPlanted(t, &core.PlantMemberArrowUnowed, "a function's answers unowed", over, "0 <= result && result <= 9")
+	logicPlanted(t, &core.PlantMemberArrowUnowed, "a function's answers unowed", over, "") // the member knows what its function answers, and nobody was asked it
 	logicPlanted(t, &core.PlantLambdaForgetsItsSet, "a λ's set uncaptured", inner, "names S, which is no set")
 	logicPlanted(t, &core.PlantParameterIsTheFilesSet, "the file's set", file, "which is not proven here")
 	logicPlanted(t, &core.PlantVariantNoValue, "a variant's name is nothing", tag, "V is not bound")

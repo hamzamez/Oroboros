@@ -24,6 +24,19 @@ A definition that calls itself says the set of its values. It is proven once, by
    - *A law said twice was two laws*, and that it fails, said at each unfolding of a fold, had new elements at each, which were terms to match again. One sentence is one now, and has one witness.
 5. **What the compiler tried at texts was asked of the program.** A theorem over S is first asked at texts, to be proven for every sort at once. A fold has no term there. The try was a theorem of the program from then on, and refused it: "`split`(String) is not proven: a function". Before that it stopped the compiler.
 
+6. **"One sentence is one" was wrong twice**, and the tests of the touched rules said so; it was in no merge. Two tables made alike, `utf8_encode(ks[i])` written twice, have one name, and the reads of the second were asked nothing, so a
+   sort of texts was refused on Windows. A sentence is one with the tables it reads now. And an application inside another was spelled as the number it is where it was an object, whose name is its state.
+
+## A false proof in main, found by it
+
+```oro
+fn grow(t ∈ Array(Int)) () ensure t' == t && (∀ i ∈ 0..len(t) - 1 : t[i] <= size(all()))    // all() is the host's own list
+grow(t); clear(); whole(t)                                                                  // whole asks the same, and was given it
+```
+
+A quantified claim is known by its words ([ADR 0232](../../docs/decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)). A value of the program has in its name what state it is in; a call written in the claim that gives the host's own object had it where the claim is taken apart, and not in the words. So what one call had promised was known after another undid it.
+The words have it now (`madeHere`, `TestAClaimOverATableIsOfWhenItIsRead`, its fault `PlantWordsTimeless`). It took a program with host declarations of its own: no declaration of the targets says such a claim.
+
 ## Measured
 
 Empty store, Go, one program at a time, the two compilers one after the other. The night's check was running beside them, so the pairs may be compared and the numbers are too large.

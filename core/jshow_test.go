@@ -12,7 +12,7 @@ import (
 // SHOWTERM IS A RIGHT INVERSE OF READING ON D'S IMAGE: for every definition the
 // corpus's programs read to, ReadTerm(ShowTerm(t)) is t, so a message quoting a
 // term quotes J that means it. A term holding a name no source can write (`#…`
-// but the tuple's and the discard's binders) or an ascription, which J writes
+// but the tuple's and the discard's binders, a λ's that was lifted) or an ascription, which J writes
 // only as a binder's claim, is skipped and counted.
 func TestShowTermReadsBackToItsTerm(t *testing.T) {
 	var files []string
@@ -29,7 +29,7 @@ func TestShowTermReadsBackToItsTerm(t *testing.T) {
 	walk = func(x *Term) bool {
 		switch x.Kind {
 		case KName:
-			return !strings.HasPrefix(x.Name, "#") || x.Name == "#k"
+			return (!strings.HasPrefix(x.Name, "#") || x.Name == "#k") && !strings.Contains(x.Name, "#λ") // a claimed λ lifted out of its definition is said by its line (ADR 0158)
 		case KFn:
 			for _, p := range x.Params {
 				if strings.HasPrefix(p, "#") && p != "#k" && p != "#_" || strings.HasSuffix(p, ConditionOf("")) {

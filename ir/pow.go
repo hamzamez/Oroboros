@@ -176,7 +176,11 @@ func ExpandPow(tg *emit.Target, f *Func) int {
 			capped := !ne.phi && ne.hi.lt(two63)
 			t := V(len(f.Types))
 			f.Types = append(f.Types, f.Types[s.Res[0]])
-			out = inlineInto(f, out, powTerm(bound, capped), s.Args, []V{t}, ren)
+			def := powTerm(bound, capped)
+			if k := ne.lo; !ne.nlo && !ne.phi && !ne.lo.lt(ne.hi) && inS && k.within64() && !PlantKnownPowerLooped {
+				def = powChain(bound, k.big().Int64())
+			}
+			out = inlineInto(f, out, def, s.Args, []V{t}, ren)
 			// PROVEN, counted where it stood, as the decision counted `^`, the
 			// site's fact ascribed (the definition is a homomorphism, RealizeOps)
 			// and kept through the rung's erasure, which would lose the count.
@@ -294,6 +298,53 @@ func powTerm(bound string, capped bool) *Func {
 	c.Body.T, c.Body.Args = TYield, []V{res}
 	return c
 }
+
+// longestChain is the last exponent whose power is written out: |x| ≥ 2 has its power in no word past it.
+const longestChain = 64
+
+func (k ep) within64() bool { return !k.lt(ei(0)) && !ei(longestChain).lt(k) }
+
+// powChain is the definition at an exponent that is known, the loop's rounds one after another: x³ = x·x², where the loop asked three times which digits of 3 were left (found by writing the compiler's book, 2026-12-30). Its products are the loop's and
+// no other, so the lemma is theirs too; the first is x itself, not 1·x. PlantKnownPowerLooped.
+func powChain(bound string, k int64) *Func {
+	c := &Func{Name: "pow", Types: []string{"int", "int"}, Params: []V{0, 1}}
+	c.Body = &Region{Params: []V{0, 1}, T: TYield}
+	put := func(s Stmt) V {
+		v := V(len(c.Types))
+		c.Types = append(c.Types, "int")
+		s.Res, s.FromTerm = []V{v}, true
+		c.Body.Stmts = append(c.Body.Stmts, s)
+		return v
+	}
+	mul := func(a, b V) V {
+		s := Stmt{Op: OMul, Args: []V{a, b}}
+		if bound != "" {
+			s.Lemma, s.Type = true, bound
+		}
+		return put(s)
+	}
+	r, b := V(-1), V(0)
+	for ; k > 0; k >>= 1 {
+		if k&1 == 1 {
+			if r < 0 {
+				r = b
+			} else {
+				r = mul(r, b)
+			}
+		}
+		if k > 1 {
+			b = mul(b, b)
+		}
+	}
+	if r < 0 {
+		r = put(Stmt{Op: OConst, Lit: core.Int(1)})
+	}
+	c.Body.Args = []V{r}
+	return c
+}
+
+// PlantKnownPowerLooped expands a power of a known exponent by the loop of any, as before (TestAKnownPowerIsItsProducts).
+var PlantKnownPowerLooped bool
 
 // PlantPowBoundClipped spells the lemma's bound by factType, which clips it to
 // the word: 3^100 is then computed in words and wraps

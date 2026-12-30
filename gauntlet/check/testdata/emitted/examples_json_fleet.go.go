@@ -1459,7 +1459,7 @@ func GenNextJsonValue_U005BoptionU0028stringU0029U005D(v0 []byte, v1 []uint32, v
 	if ((v5 >= len(v1)) || (GenNextJsonIs(v1, v2, v3, v4, v5, 7))) {
 		return 1, ""
 	}
-	return 0, (GenNextJsonValue_U005BstringU005D(v0, v1, v2, v3, v4, v5))
+	return 0, (GenNextJsonWord(v0, v1, v2, v3, v4, v5))
 }
 
 func GenNextJsonValue_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU003BU0020BoundU003AU0020optionU0028stringU0029U003BU0020fuelU003AU0020intU00200U0020100U003BU0020loadU003AU0020intU00200U0020500000U003BU0020nameU003AU0020stringU003BU0020tonsU003AU0020intU00201U0020400000U007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, int, int, string, int, int, string, int) {
@@ -1477,7 +1477,7 @@ func GenNextJsonValue_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU00
 	v36 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "name"))
 	v39 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "tons"))
 	v40 := int(GenNextJsonValue_U005BintU00201U0020400000U005D(v0, v1, v2, v3, v4, v39))
-	return v23, v24, v27, v28, v31, v34, (GenNextJsonValue_U005BstringU005D(v0, v1, v2, v3, v4, v36)), v40
+	return v23, v24, v27, v28, v31, v34, (GenNextJsonWord(v0, v1, v2, v3, v4, v36)), v40
 }
 
 func GenNextJsonValue_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, int) {
@@ -1486,14 +1486,6 @@ func GenNextJsonValue_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020Lo
 	v25 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "lon"))
 	v26 := int(GenNextJsonValue_U005BintU0020180U0020180U005D(v0, v1, v2, v3, v4, v25))
 	return v23, v26
-}
-
-func GenNextJsonValue_U005BstringU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) string {
-	_ = v3
-	if (v5 < len(v1)) {
-		return (GenNextJsonStringAt(v0, int(v2[v5]), int(v4[v5])))
-	}
-	return ""
 }
 
 func GenNextJsonWhole(v0 []byte, v1 int, v2 int) bool {
@@ -1518,6 +1510,14 @@ func GenNextJsonWhole(v0 []byte, v1 int, v2 int) bool {
 		break
 	}
 	return v6
+}
+
+func GenNextJsonWord(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) string {
+	_ = v3
+	if (v5 < len(v1)) {
+		return (GenNextJsonStringAt(v0, int(v2[v5]), int(v4[v5])))
+	}
+	return ""
 }
 
 func GenNextShowEscape(v0 int) int {

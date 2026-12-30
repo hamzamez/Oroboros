@@ -18223,3 +18223,21 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - new source — `lib/next/compare.oro go`
 - new source — `lib/next/compare.oro java`
 - new source — `lib/next/compare.oro windows`
+
+## 2026-12-30 — on 6e2746f47, with uncommitted changes
+
+**Reason:** a variant read from JSON; loops bounded by their guards; a function of the logic in the texts; a refused program is told no count; a proof stored under its columns' sets
+
+2876 runs: 1549 emitted, 1327 refused; 32571 of 32573 integer operations bounded, 10663 of 10919 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s):
+
+- emitted text changed — `examples/json/fleet.oro go`
+- emitted text changed — `examples/json/fleet.oro windows`
+- compiler output changed — `examples/processes/front.oro java`
+- compiler output changed — `examples/processes/group.oro java`
+- compiler output changed — `examples/processes/late.oro java`
+- compiler output changed — `examples/processes/primes.oro java`
+- compiler output changed — `examples/processes/room.oro java`
+- compiler output changed — `examples/processes/tickets.oro java`
+- compiler output changed — `examples/processes/total.oro java`

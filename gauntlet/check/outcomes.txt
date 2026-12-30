@@ -3856,7 +3856,7 @@
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted 62240d5fe9c7e4d98210fdab6e662ef6917647299b3ceabc027f900be1624b9f
    note: main: 80 of 80 integer operations bounded; 18 of 18 loop(s) proven terminating
-== examples/json/fleet.oro go emitted 858b2c3081fd13db4f1d7d77bd6fe14e1213db5a110e521b93c4dc92eee83a98
+== examples/json/fleet.oro go emitted 0b048479e80cfcbe88c485f1f3fa2fe8bc4a48b4841689317e0d5034248a2129
    note: main: 14 operation(s) or conversion(s) in the unsigned word
    note: main: 141 of 141 integer operations bounded; 19 of 22 loop(s) proven terminating
 == examples/json/fleet.oro browser refused
@@ -3871,7 +3871,7 @@
      `use next/console/host` matched no file on the search path and this target provides no module next/console/host either, so every name from it is unbound. Check the path.
    oro: in `next/files`.about, line 92: `next/files/host`.about is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use next/files/host` matched no file on the search path and this target provides no module next/files/host either, so every name from it is unbound. Check the path.
-== examples/json/fleet.oro windows emitted d83422c2f803327d6d6ab8399b04e9d2a1e8cd5315902c50eb54a6d1472f74bc
+== examples/json/fleet.oro windows emitted c73699d8a034bbe8ebda7295245405a2ac21e49bd3c5fbd19cbca79df446e2a8
    note: main: 228 of 228 integer operations bounded; 106 of 109 loop(s) proven terminating
 == examples/json/jget.oro go emitted bcd96bccceed28e6aa2c59c66673aa6dbe86efba41c6b2df3a00b9d4b69db48e
    note: main: 21 of 21 integer operations bounded; 1 of 3 loop(s) proven terminating
@@ -12542,9 +12542,6 @@
    note: front: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: worker: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/front.oro java refused
-   note: main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: front: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: worker: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/front.oro windows emitted 676a49696bdeed826a68fee6355f794bc011f1ca57e48b318416fb0f67deb8cd
    note: main: 5 of 5 integer operations bounded; 14 of 14 loop(s) proven terminating
@@ -12564,11 +12561,6 @@
    note: counter: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: asks: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/group.oro java refused
-   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: keep#begun1: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: keep#begun2: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: counter: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: asks: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/group.oro windows emitted 024caf0bf5d9569ce561344570f86b5646f2dad62dcbfc880db2dc8fdbe33f5f
    note: main: 4 of 4 integer operations bounded; 13 of 13 loop(s) proven terminating
@@ -12581,7 +12573,6 @@
 == examples/processes/late.oro browser emitted b0ba7a1c3fdada2f776c807509a30a58372d8ffc36472efef065b4c958a4d5e6
    note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/late.oro java refused
-   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/late.oro windows emitted 33efde761bdaf3f5472917cc5fba9bd7529f946ad986195e956d93ac8c50d84f
    note: main: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
@@ -12594,8 +12585,6 @@
    note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: sieve: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/primes.oro java refused
-   note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: sieve: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/primes.oro windows emitted 8ac94000c15808681b536fd1b610c9a97c504f6f132fe3c64b35517d3544ed75
    note: main: 3 of 3 integer operations bounded; 14 of 14 loop(s) proven terminating
@@ -12611,10 +12600,6 @@
    note: screen: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: member: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/processes/room.oro java refused
-   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: room: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: screen: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: member: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/room.oro windows emitted 520b8b6afe37267d6058d367b7a3b92c2b27ddbcb6789e8458780008af51f373
    note: main: 2 of 2 integer operations bounded; 15 of 15 loop(s) proven terminating
@@ -12644,14 +12629,6 @@
    treecompare: Office: term [], tree [], module next/call has no member `To#sets`
    treecompare: Press: term [], tree [], module next/call has no member `To#sets`
 == examples/processes/tickets.oro java refused
-   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
-   note: office: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: press: 11 of 11 integer operations bounded; 9 of 9 loop(s) proven terminating
-   note: orders: 7 of 7 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: keep#begun1: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: keep#begun2: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: gen-keep#begun1#begun3: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: gen-keep#begun2#begun4: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    treecompare: Office: term [], tree [], module next/call has no member `To#sets`
    treecompare: Press: term [], tree [], module next/call has no member `To#sets`
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
@@ -12673,8 +12650,6 @@
    note: total: 7 of 7 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: worker: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/processes/total.oro java refused
-   note: total: 7 of 7 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: worker: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
    oro: gen: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)
 == examples/processes/total.oro windows emitted 847a39ec9053ae2a7ac93cf58c35e8acc27796bc6744c7a33304ce4a20a3fe07
    note: main: 1 of 1 integer operations bounded; 12 of 12 loop(s) proven terminating

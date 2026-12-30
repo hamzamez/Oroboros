@@ -4924,7 +4924,7 @@ entry:
   %.r10 = insertvalue { i64, ptr } %.r9, ptr @.str.0, 1
   ret { i64, ptr } %.r10
 .else8:
-  %v35 = call ptr @"gen_next_json_value#[string]"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v5)
+  %v35 = call ptr @gen_next_json_word(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v5)
   %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r13 = insertvalue { i64, ptr } %.r12, ptr %v35, 1
   ret { i64, ptr } %.r13
@@ -4945,7 +4945,7 @@ entry:
   %v33 = call i64 @gen_next_json_member(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v5, ptr @.str.12)
   %v34 = call i64 @"gen_next_json_value#[int 0 500000]"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v33)
   %v36 = call i64 @gen_next_json_member(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v5, ptr @.str.13)
-  %v37 = call ptr @"gen_next_json_value#[string]"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v36)
+  %v37 = call ptr @gen_next_json_word(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v36)
   %v39 = call i64 @gen_next_json_member(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v5, ptr @.str.14)
   %v40 = call i64 @"gen_next_json_value#[int 1 400000]"(ptr %v0, ptr %v1, ptr %v2, ptr %v3, ptr %v4, i64 %v39)
   %.r15 = insertvalue { i64, i64, i64, ptr, i64, i64, ptr, i64 } undef, i64 %v23, 0
@@ -4968,26 +4968,6 @@ entry:
   %.r5 = insertvalue { i64, i64 } undef, i64 %v23, 0
   %.r6 = insertvalue { i64, i64 } %.r5, i64 %v26, 1
   ret { i64, i64 } %.r6
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"gen_next_json_value#[string]"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, i64 range(i64 0, 67108925) %v5) #0 {
-entry:
-  %v19 = load i64, ptr %v1
-  %v20 = icmp samesign slt i64 %v5, %v19
-  br i1 %v20, label %.then2, label %.else3
-.then2:
-  %.d4 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.e5 = getelementptr inbounds i32, ptr %.d4, i64 %v5
-  %.b6 = load i32, ptr %.e5
-  %v23 = zext i32 %.b6 to i64
-  %.d7 = getelementptr inbounds i8, ptr %v4, i64 8
-  %.e8 = getelementptr inbounds i32, ptr %.d7, i64 %v5
-  %.b9 = load i32, ptr %.e8
-  %v24 = zext i32 %.b9 to i64
-  %v25 = call ptr @gen_next_json_string_at(ptr %v0, i64 %v23, i64 %v24)
-  ret ptr %v25
-.else3:
-  ret ptr @.str.0
 }
 
 define internal i1 @gen_next_json_whole(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 16777216) %v1, i64 range(i64 0, 16777216) %v2) #0 {
@@ -5058,6 +5038,26 @@ entry:
 .exit2:
   %v6 = load i1, ptr %.s12
   ret i1 %v6
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_json_word(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, i64 range(i64 0, 67108925) %v5) #0 {
+entry:
+  %v19 = load i64, ptr %v1
+  %v20 = icmp samesign slt i64 %v5, %v19
+  br i1 %v20, label %.then2, label %.else3
+.then2:
+  %.d4 = getelementptr inbounds i8, ptr %v2, i64 8
+  %.e5 = getelementptr inbounds i32, ptr %.d4, i64 %v5
+  %.b6 = load i32, ptr %.e5
+  %v23 = zext i32 %.b6 to i64
+  %.d7 = getelementptr inbounds i8, ptr %v4, i64 8
+  %.e8 = getelementptr inbounds i32, ptr %.d7, i64 %v5
+  %.b9 = load i32, ptr %.e8
+  %v24 = zext i32 %.b9 to i64
+  %v25 = call ptr @gen_next_json_string_at(ptr %v0, i64 %v23, i64 %v24)
+  ret ptr %v25
+.else3:
+  ret ptr @.str.0
 }
 
 define internal range(i64 0, 117) i64 @gen_next_show_escape(i64 range(i64 0, 256) %v0) #0 {

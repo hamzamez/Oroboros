@@ -800,6 +800,17 @@ func runOnce(tg *emit.Target, f *ir.Func, r *rand.Rand) (seen int, end string, b
 	var shown []string
 	for _, p := range f.Params {
 		v, ok := value(r, f.Types[p])
+		if cs := f.Columns(p); ok && len(cs) > 0 { // each column's is of its set, and not of the table's one
+			t := &rtab{}
+			for k := r.Intn(5); k > 0; k-- {
+				for _, c := range cs {
+					x, some := value(r, c)
+					ok = ok && some
+					t.els = append(t.els, x)
+				}
+			}
+			v = t
+		}
 		if !ok {
 			v = token{r.Intn(3)}
 		}

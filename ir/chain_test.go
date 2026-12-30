@@ -42,7 +42,7 @@ func TestAChainIsItsPoints(t *testing.T) {
 		OwnedHook = func(tg *emit.Target, f *Func) {
 			mu.Lock()
 			defer mu.Unlock()
-			texts[f.Name] = strings.Join(funcLines(f), "\n")
+			texts[f.Name] = strings.Join(funcLines(f, StageP), "\n")
 		}
 		defer func() { OwnedHook, NoCache = was, store }()
 		if err := CompileWhole(path, "windows"); err != nil {

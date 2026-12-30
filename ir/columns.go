@@ -103,6 +103,9 @@ func (f fact) columnAt(i presburger.Lin, w int) (iv, bool) {
 	return iv{}, false
 }
 
+// Columns is a parameter's columns' sets, where it is a table of products; nil where it is none.
+func (f *Func) Columns(v V) []string { return f.rows[v] }
+
 // PlantRowsJoined knows of a table's columns what is known of them all, as before (TestATablesColumnsAreEachInItsSet).
 var PlantRowsJoined bool
 

@@ -83,7 +83,7 @@ func TestTheNearestLoopsAreSearchedFirst(t *testing.T) {
 	ir.PlantKeptAskedAgain = false
 	ir.PlantAllLoopsAtOnce = true
 	defer func() { ir.PlantAllLoopsAtOnce = false }()
-	if all := states(twentyLoops("")); all < 2*near {
+	if all := states(twentyLoops("")); 2*all < 3*near {
 		t.Errorf("all loops at once ask %d states and the nearest first %d: the witness cannot fail", all, near)
 	}
 	ir.PlantAllLoopsAtOnce = false

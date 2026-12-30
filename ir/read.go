@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -100,6 +101,12 @@ func (rd *reader) program(t *core.Term) (*Program, error) {
 }
 
 func (rd *reader) function(t *core.Term) (*Func, error) {
+	// the sets of its tables' columns, `(rows (%N τ τ) …)`, last before the body (print.go)
+	var rows []*core.Term
+	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "rows" {
+		rows = t.Kids[n-2].Kids[1:]
+		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
+	}
 	// the lengths of tables no one statement gives, `(long (%N lo hi) …)`, last before the body (long.go)
 	var long []*core.Term
 	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "long" {
@@ -134,7 +141,7 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
 	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
-		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] [(pure)] [(long …)] (region …))")
+		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] [(pure)] [(long …)] [(rows …)] (region …))")
 	}
 	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal, final: final, pure: pure}
 	rd.f = f
@@ -157,6 +164,28 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		return nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
 	f.Body = body
+	for _, r := range rows {
+		if r.Kind != core.KApp || len(r.Kids) < 3 {
+			return nil, fmt.Errorf("%s: %s is not a table's columns, (%%N τ τ …)", f.Name, r)
+		}
+		v, err := rd.value(r.Kids[0])
+		if err != nil {
+			return nil, err
+		}
+		if !slices.Contains(f.Params, v) {
+			return nil, fmt.Errorf("%s: %s is no parameter, and its columns are said", f.Name, r.Kids[0])
+		}
+		if f.rows == nil {
+			f.rows = map[V][]string{}
+		}
+		for _, s := range r.Kids[1:] {
+			ty, err := typeOf(s)
+			if err != nil {
+				return nil, err
+			}
+			f.rows[v] = append(f.rows[v], ty)
+		}
+	}
 	for _, l := range long {
 		if l.Kind == core.KApp && len(l.Kids) == 2 && l.Kids[1].Kind == core.KInt && l.Kids[1].Int > 0 { // an unsigned word's least
 			v, err := rd.value(l.Kids[0])

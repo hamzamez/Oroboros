@@ -181,7 +181,7 @@ one for a **buffer** value (ADR 0018). No rewrite may copy, drop or reorder one.
 ```
 program  ::= (ir VERSION (target T) (stage A|P) (ops OPNAME…) global… func…)
 global   ::= (global NAME τ const-graph)                      §2.4
-func     ::= (func NAME (params PARAM…) (results τ…) [(callback "Q")] [(final)] [(internal)] [(pure)] [(long (%N lo hi)…)] region)
+func     ::= (func NAME (params PARAM…) (results τ…) [(callback "Q")] [(final)] [(internal)] [(pure)] [(long (%N lo hi)…)] [(rows (%N τ τ…)…)] region)
 PARAM    ::= (%N τ)
 region   ::= (region [(params PARAM…)] pi… stmt… term)
 pi       ::= (pi %N τ (%M REL %K))                             a guard on a value
@@ -442,6 +442,8 @@ These are the language's types (types.md), with the range written out. `string` 
   cut: a loop's variable, a parameter of an internal function, a call's result. One made by a statement is as long as the
   statement says, and a choice's or a loop's result as long as its ways are. It is evidence, as an integer's range at a loop's
   head is: no printer reads it, and `ir/judge` asks it of what comes in.
+- `(rows (%N τ τ…)…)` are the sets of a table's columns, in IR_A, of a parameter that is a table of products: its type has them
+  as one. A function's proof is stored under its text and run from it, and it may rest on a column's own set.
 - `(callback "Q")` is the claim Q of a λ a host applies (ADR 0143). Its name is in quotes, as a
   call's callee is: a lending variant's, `Q#lend` (ADR 0171), is no identifier.
 - `any` is written for a value no equation reached (§2.2), in IR_A only.

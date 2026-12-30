@@ -27,3 +27,23 @@ func WriteFile(path string, tg *emit.Target, p *Program, errs []string) error {
 	}
 	return os.WriteFile(path, []byte(Print(p)), 0o644)
 }
+
+// CheckFile reads what WriteFile wrote and reports whether it is a program
+// whose canonical printing round-trips; the reason when it is not. gauntlet/differential/run.go calls it, which no package's build sees.
+func CheckFile(path string) (string, bool) {
+	if b, err := os.ReadFile(path + ".err"); err == nil {
+		return strings.TrimSpace(string(b)), false
+	}
+	text, err := os.ReadFile(path)
+	if err != nil {
+		return "no IR was written", false
+	}
+	p, err := Read(string(text))
+	if err != nil {
+		return "the reader refuses the printer's text: " + err.Error(), false
+	}
+	if Print(p) != string(text) {
+		return "print ∘ read ∘ print ≠ print", false
+	}
+	return "", true
+}

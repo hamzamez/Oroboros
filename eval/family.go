@@ -139,10 +139,11 @@ func (e *ev) makeMember(f string, at []int, given []string) string {
 		e.prog.madeAt = map[string]madeAt{}
 	}
 	e.prog.madeAt[n] = madeAt{f, at, given}
-	if e.prog.logicKind(n) == "spec" { // its equation defines a function, as every one's of the program is asked to (proveLogic)
+	if held := e.during; e.prog.logicKind(n) == "spec" { // its equation defines a function, as every one's of the program is asked to (proveLogic)
 		defer func() {
 			// ONE THAT IS REFUSED IS NOT MADE: it may have been tried at texts for a proof at another set, and left among the program's it had the program refused for what it does not say. Whoever names it again asks again
 			if x := recover(); x != nil {
+				e.back(held)
 				if !made {
 					e.prog.forget(n)
 				}
@@ -190,11 +191,13 @@ func (p *Program) hasEquation(e *ev, f string, at []int, set []string) (is bool)
 	if was, asked := p.equation[n]; asked {
 		return was
 	}
+	held := e.during
 	defer func() {
 		if x := recover(); x != nil {
 			if _, ok := x.(refusal); !ok {
 				panic(x)
 			}
+			e.back(held)
 			is = false
 		}
 		if p.equation == nil {

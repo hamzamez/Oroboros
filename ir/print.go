@@ -33,7 +33,7 @@ func Print(p *Program) string {
 	sort.Slice(fs, func(i, j int) bool { return fs[i].Name < fs[j].Name })
 	for _, f := range fs {
 		b.WriteString("\n")
-		b.WriteString(indentLines(funcLines(f), "  "))
+		b.WriteString(indentLines(funcLines(f, p.Stage), "  "))
 	}
 	b.WriteString(")\n")
 	return b.String()
@@ -107,7 +107,10 @@ func (pr *printer) param(x V) string {
 	return "(" + pr.v(x) + " " + TypeText(ty) + ")"
 }
 
-func funcLines(f *Func) []string {
+// PlantRowsUnprinted leaves a table's columns' sets out of a function's text, as before: its proof was stored under what does not say them, and taken for the same function of wider ones (TestAProofRestsOnItsColumnsSets).
+var PlantRowsUnprinted bool
+
+func funcLines(f *Func, stage Stage) []string {
 	pr := &printer{f: f}
 	pr.number()
 	params := make([]string, len(f.Params))
@@ -149,6 +152,22 @@ func funcLines(f *Func) []string {
 				head += fmt.Sprintf(" (%s %d %d)", pr.v(v), f.Long[v][0], f.Long[v][1])
 			}
 			head += ")"
+		}
+	}
+	// THE SETS OF A TABLE'S COLUMNS, `(rows (%0 τ τ))`, in IR_A: its type has them as one, a proof is of each, and what a proof rests on is in the text it is stored under (verdict.go) and is run from (eval's gate).
+	if stage == StageA && !PlantRowsUnprinted {
+		rows := ""
+		for _, v := range f.Params {
+			if sets := f.rows[v]; len(sets) > 0 {
+				said := make([]string, len(sets))
+				for i, s := range sets {
+					said[i] = TypeText(s)
+				}
+				rows += " (" + pr.v(v) + lead(said) + ")"
+			}
+		}
+		if rows != "" {
+			head += " (rows" + rows + ")"
 		}
 	}
 	return wrap(head, pr.region(f.Body))

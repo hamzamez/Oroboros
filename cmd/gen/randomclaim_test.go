@@ -20,7 +20,14 @@ func accepted(t *testing.T, from, n int64, say bool) (proven, asked int) {
 
 func acceptedOf(t *testing.T, drawn func(int64) (string, string), from, n int64, say bool) (proven, asked int) {
 	t.Helper()
-	for s := from; s < from+n; s++ {
+	return acceptedAtLeast(t, drawn, from, n, 0, say)
+}
+
+// acceptedAtLeast goes on past the n seeds until least of them state a false claim: a third of the seeds state none of some kinds, so a count of n of them was under what the search asks of itself in one check of fifty
+// (draft-2026-12-30). Twenty times n without them is a generator that draws nothing.
+func acceptedAtLeast(t *testing.T, drawn func(int64) (string, string), from, n int64, least int, say bool) (proven, asked int) {
+	t.Helper()
+	for s := from; s < from+n || asked < least && s < from+20*n; s++ {
 		src, at := drawn(s)
 		if src == "" {
 			continue
@@ -44,25 +51,24 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	if v := os.Getenv("ORO_CLAIMS"); v != "" { // many: ORO_CLAIMS=20000
 		n, _ = strconv.ParseInt(v, 10, 64)
 	}
-	_, asked := accepted(t, from, n, true)
-	_, ofArms := acceptedOf(t, randclaim.Arm, from, n/2, true)
-	_, ofGiven := acceptedOf(t, randclaim.Given, from, n/2, true)
-	_, ofCalls := acceptedOf(t, randclaim.Promised, from, n/2, true)
-	_, ofExports := acceptedOf(t, randclaim.Exported, from, n/2, true)
-	_, ofStores := acceptedOf(t, randclaim.Stored, from, n/2, true)
-	_, ofMarks := acceptedOf(t, randclaim.Marks, from, n/2, true)
+	atLeast := func(drawn func(int64) (string, string), n int64, least int, what string) int {
+		_, asked := acceptedAtLeast(t, drawn, from, n, least, true)
+		if asked < least {
+			t.Errorf("only %d programs state a false claim %s, of %d drawn", asked, what, 20*n)
+		}
+		return asked
+	}
+	k := int(n)
+	asked := atLeast(randclaim.False, n, k/2, "at all")
+	ofArms := atLeast(randclaim.Arm, n/2, k/4, "of either arm of a choice")
+	ofGiven := atLeast(randclaim.Given, n/2, k/4, "of a function that is given")
+	ofCalls := atLeast(randclaim.Promised, n/2, k/4, "of tables made by calls")
+	ofExports := atLeast(randclaim.Exported, n/2, k/4, "of an export's result")
+	ofStores := atLeast(randclaim.Stored, n/2, k/5, "of a buffer after loops")
+	ofMarks := atLeast(randclaim.Marks, n/2, k/6, "of a table of truth values")
 	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given, %d of tables made by calls, %d of an export's result and %d of a buffer after loops, from seed %d", asked, ofArms, ofGiven, ofCalls, ofExports, ofStores, from)
-	_, ofChosen := acceptedOf(t, randclaim.Chosen, from, n/2, true)
+	ofChosen := atLeast(randclaim.Chosen, n/2, k/6, "of a variant that holds tables")
 	t.Logf("and %d of tables of truth values, and %d of variants that hold tables", ofMarks, ofChosen)
-	if ofChosen < int(n)/6 {
-		t.Errorf("only %d of %d programs state a false claim of a variant", ofChosen, n/2)
-	}
-	if ofMarks < int(n)/6 {
-		t.Errorf("only %d of %d programs state a false claim of a table of truth values", ofMarks, n/2)
-	}
-	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 || ofCalls < int(n)/4 || ofExports < int(n)/4 || ofStores < int(n)/5 {
-		t.Errorf("only %d of %d programs state a false claim, and %d, %d, %d, %d and %d of %d", asked, n, ofArms, ofGiven, ofCalls, ofExports, ofStores, n/2)
-	}
 }
 
 // The search finds each of the six that were accepted: these seeds' claims are proven with the fault, and refused without it. Where what a seed draws changes, they are to be found again: each

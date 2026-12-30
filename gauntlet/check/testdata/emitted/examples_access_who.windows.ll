@@ -637,16 +637,18 @@ entry:
   %.s27 = alloca i1
   %.s31 = alloca i1
   %.s39 = alloca i1
-  %.s61 = alloca i1
-  %.s101 = alloca i1
-  %.s102 = alloca i1
-  %.s112 = alloca i1
-  %.s116 = alloca i1
-  %.s121 = alloca i1
-  %.s126 = alloca i1
-  %.s131 = alloca i1
-  %.s136 = alloca i1
-  %.s141 = alloca i1
+  %.s58 = alloca i64
+  %.s59 = alloca i64
+  %.s60 = alloca i64
+  %.s79 = alloca i1
+  %.s80 = alloca i1
+  %.s90 = alloca i1
+  %.s94 = alloca i1
+  %.s99 = alloca i1
+  %.s104 = alloca i1
+  %.s109 = alloca i1
+  %.s114 = alloca i1
+  %.s119 = alloca i1
   %v1 = getelementptr i8, ptr %v0, i64 0
   %v2 = load i64, ptr %v1
   %v4 = icmp eq i64 %v2, 10
@@ -743,184 +745,156 @@ entry:
   %v67 = icmp eq i64 %v2, 10
   br i1 %v67, label %.then55, label %.else56
 .then55:
-  %v69 = call i1 @gen_next_calendar_real(i64 %v59, i64 %v62, i64 %v65)
-  br i1 %v69, label %.then58, label %.else59
-.then58:
-  store i1 false, ptr %.s61
-  br label %.join60
-.else59:
-  store i1 true, ptr %.s61
-  br label %.join60
-.join60:
-  %v70 = load i1, ptr %.s61
-  br i1 %v70, label %.then62, label %.else63
-.then62:
-  %.r64 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 1, 0
-  %.r65 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r64, i64 0, 1
-  %.r66 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r65, i64 0, 2
-  %.r67 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r66, i64 0, 3
-  %.r68 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r67, i64 0, 4
-  %.r69 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r68, i64 0, 5
-  %.r70 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r69, i64 0, 6
-  %.r71 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r70, i64 0, 7
-  %.r72 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r71, i64 0, 8
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r72
-.else63:
-  %v79 = call i64 @gen_next_calendar_weekday(i64 %v59, i64 %v62, i64 %v65)
-  %.r74 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 0, 0
-  %.r75 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r74, i64 %v65, 1
-  %.r76 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r75, i64 0, 2
-  %.r77 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r76, i64 0, 3
-  %.r78 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r77, i64 %v62, 4
-  %.r79 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r78, i64 0, 5
-  %.r80 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r79, i64 0, 6
-  %.r81 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r80, i64 %v79, 7
-  %.r82 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r81, i64 %v59, 8
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r82
+  store i64 0, ptr %.s58
+  store i64 0, ptr %.s59
+  store i64 0, ptr %.s60
+  br label %.join57
 .else56:
-  %.d83 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e84 = getelementptr inbounds i8, ptr %.d83, i64 10
-  %.b85 = load i8, ptr %.e84
-  %v88 = zext i8 %.b85 to i64
-  %v90 = icmp eq i64 %v88, 32
-  br i1 %v90, label %.then87, label %.else88
+  %.d61 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e62 = getelementptr inbounds i8, ptr %.d61, i64 10
+  %.b63 = load i8, ptr %.e62
+  %v77 = zext i8 %.b63 to i64
+  %v79 = icmp eq i64 %v77, 32
+  br i1 %v79, label %.then65, label %.else66
+.then65:
+  %.d68 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e69 = getelementptr inbounds i8, ptr %.d68, i64 13
+  %.b70 = load i8, ptr %.e69
+  %v83 = zext i8 %.b70 to i64
+  %v85 = icmp eq i64 %v83, 58
+  br i1 %v85, label %.then72, label %.else73
+.then72:
+  %.d75 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e76 = getelementptr inbounds i8, ptr %.d75, i64 16
+  %.b77 = load i8, ptr %.e76
+  %v89 = zext i8 %.b77 to i64
+  %v91 = icmp eq i64 %v89, 58
+  store i1 %v91, ptr %.s79
+  br label %.join74
+.else73:
+  store i1 false, ptr %.s79
+  br label %.join74
+.join74:
+  %v86 = load i1, ptr %.s79
+  store i1 %v86, ptr %.s80
+  br label %.join67
+.else66:
+  store i1 false, ptr %.s80
+  br label %.join67
+.join67:
+  %v80 = load i1, ptr %.s80
+  br i1 %v80, label %.then81, label %.else82
+.then81:
+  %v99 = call i64 @gen_next_calendar_number(ptr %v1, i64 11, i64 13)
+  %v102 = call i64 @gen_next_calendar_number(ptr %v1, i64 14, i64 16)
+  %v105 = call i64 @gen_next_calendar_number(ptr %v1, i64 17, i64 19)
+  store i64 %v99, ptr %.s58
+  store i64 %v102, ptr %.s59
+  store i64 %v105, ptr %.s60
+  br label %.join57
+.else82:
+  store i64 -1, ptr %.s58
+  store i64 -1, ptr %.s59
+  store i64 -1, ptr %.s60
+  br label %.join57
+.join57:
+  %v68 = load i64, ptr %.s58
+  %v69 = load i64, ptr %.s59
+  %v70 = load i64, ptr %.s60
+  %v109 = call i1 @gen_next_calendar_real(i64 %v59, i64 %v62, i64 %v65)
+  br i1 %v109, label %.then87, label %.else88
 .then87:
-  %.d90 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e91 = getelementptr inbounds i8, ptr %.d90, i64 13
-  %.b92 = load i8, ptr %.e91
-  %v94 = zext i8 %.b92 to i64
-  %v96 = icmp eq i64 %v94, 58
-  br i1 %v96, label %.then94, label %.else95
-.then94:
-  %.d97 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e98 = getelementptr inbounds i8, ptr %.d97, i64 16
-  %.b99 = load i8, ptr %.e98
-  %v100 = zext i8 %.b99 to i64
-  %v102 = icmp eq i64 %v100, 58
-  store i1 %v102, ptr %.s101
-  br label %.join96
-.else95:
-  store i1 false, ptr %.s101
-  br label %.join96
-.join96:
-  %v97 = load i1, ptr %.s101
-  store i1 %v97, ptr %.s102
+  store i1 false, ptr %.s90
   br label %.join89
 .else88:
-  store i1 false, ptr %.s102
+  store i1 true, ptr %.s90
   br label %.join89
 .join89:
-  %v91 = load i1, ptr %.s102
-  br i1 %v91, label %.then103, label %.else104
-.then103:
-  %v110 = call i64 @gen_next_calendar_number(ptr %v1, i64 11, i64 13)
-  %v113 = call i64 @gen_next_calendar_number(ptr %v1, i64 14, i64 16)
-  %v116 = call i64 @gen_next_calendar_number(ptr %v1, i64 17, i64 19)
-  %v117 = call i1 @gen_next_calendar_real(i64 %v59, i64 %v62, i64 %v65)
-  br i1 %v117, label %.then109, label %.else110
-.then109:
-  store i1 false, ptr %.s112
-  br label %.join111
-.else110:
-  store i1 true, ptr %.s112
-  br label %.join111
-.join111:
-  %v118 = load i1, ptr %.s112
-  br i1 %v118, label %.then113, label %.else114
-.then113:
-  store i1 true, ptr %.s116
-  br label %.join115
-.else114:
-  %v124 = icmp slt i64 %v110, 0
-  br i1 %v124, label %.then118, label %.else119
-.then118:
-  store i1 true, ptr %.s121
-  br label %.join120
-.else119:
-  %v130 = icmp samesign sgt i64 %v110, 23
-  br i1 %v130, label %.then123, label %.else124
-.then123:
-  store i1 true, ptr %.s126
-  br label %.join125
-.else124:
-  %v136 = icmp slt i64 %v113, 0
-  br i1 %v136, label %.then128, label %.else129
-.then128:
-  store i1 true, ptr %.s131
-  br label %.join130
-.else129:
-  %v142 = icmp samesign sgt i64 %v113, 59
-  br i1 %v142, label %.then133, label %.else134
-.then133:
-  store i1 true, ptr %.s136
-  br label %.join135
-.else134:
-  %v148 = icmp slt i64 %v116, 0
-  br i1 %v148, label %.then138, label %.else139
-.then138:
-  store i1 true, ptr %.s141
-  br label %.join140
-.else139:
-  %v154 = icmp samesign sgt i64 %v116, 59
-  store i1 %v154, ptr %.s141
-  br label %.join140
-.join140:
-  %v149 = load i1, ptr %.s141
-  store i1 %v149, ptr %.s136
-  br label %.join135
-.join135:
-  %v143 = load i1, ptr %.s136
-  store i1 %v143, ptr %.s131
-  br label %.join130
-.join130:
-  %v137 = load i1, ptr %.s131
-  store i1 %v137, ptr %.s126
-  br label %.join125
-.join125:
-  %v131 = load i1, ptr %.s126
-  store i1 %v131, ptr %.s121
-  br label %.join120
-.join120:
-  %v125 = load i1, ptr %.s121
-  store i1 %v125, ptr %.s116
-  br label %.join115
-.join115:
-  %v121 = load i1, ptr %.s116
-  br i1 %v121, label %.then143, label %.else144
-.then143:
-  %.r145 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 1, 0
-  %.r146 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r145, i64 0, 1
-  %.r147 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r146, i64 0, 2
-  %.r148 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r147, i64 0, 3
-  %.r149 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r148, i64 0, 4
-  %.r150 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r149, i64 0, 5
-  %.r151 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r150, i64 0, 6
-  %.r152 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r151, i64 0, 7
-  %.r153 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r152, i64 0, 8
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r153
-.else144:
-  %v176 = call i64 @gen_next_calendar_weekday(i64 %v59, i64 %v62, i64 %v65)
-  %.r155 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 0, 0
-  %.r156 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r155, i64 %v65, 1
-  %.r157 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r156, i64 %v110, 2
-  %.r158 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r157, i64 %v113, 3
-  %.r159 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r158, i64 %v62, 4
-  %.r160 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r159, i64 0, 5
-  %.r161 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r160, i64 %v116, 6
-  %.r162 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r161, i64 %v176, 7
-  %.r163 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r162, i64 %v59, 8
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r163
-.else104:
-  %.r164 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 1, 0
-  %.r165 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r164, i64 0, 1
-  %.r166 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r165, i64 0, 2
-  %.r167 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r166, i64 0, 3
-  %.r168 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r167, i64 0, 4
-  %.r169 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r168, i64 0, 5
-  %.r170 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r169, i64 0, 6
-  %.r171 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r170, i64 0, 7
-  %.r172 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r171, i64 0, 8
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r172
+  %v110 = load i1, ptr %.s90
+  br i1 %v110, label %.then91, label %.else92
+.then91:
+  store i1 true, ptr %.s94
+  br label %.join93
+.else92:
+  %v116 = icmp slt i64 %v68, 0
+  br i1 %v116, label %.then96, label %.else97
+.then96:
+  store i1 true, ptr %.s99
+  br label %.join98
+.else97:
+  %v122 = icmp samesign sgt i64 %v68, 23
+  br i1 %v122, label %.then101, label %.else102
+.then101:
+  store i1 true, ptr %.s104
+  br label %.join103
+.else102:
+  %v128 = icmp slt i64 %v69, 0
+  br i1 %v128, label %.then106, label %.else107
+.then106:
+  store i1 true, ptr %.s109
+  br label %.join108
+.else107:
+  %v134 = icmp samesign sgt i64 %v69, 59
+  br i1 %v134, label %.then111, label %.else112
+.then111:
+  store i1 true, ptr %.s114
+  br label %.join113
+.else112:
+  %v140 = icmp slt i64 %v70, 0
+  br i1 %v140, label %.then116, label %.else117
+.then116:
+  store i1 true, ptr %.s119
+  br label %.join118
+.else117:
+  %v146 = icmp samesign sgt i64 %v70, 59
+  store i1 %v146, ptr %.s119
+  br label %.join118
+.join118:
+  %v141 = load i1, ptr %.s119
+  store i1 %v141, ptr %.s114
+  br label %.join113
+.join113:
+  %v135 = load i1, ptr %.s114
+  store i1 %v135, ptr %.s109
+  br label %.join108
+.join108:
+  %v129 = load i1, ptr %.s109
+  store i1 %v129, ptr %.s104
+  br label %.join103
+.join103:
+  %v123 = load i1, ptr %.s104
+  store i1 %v123, ptr %.s99
+  br label %.join98
+.join98:
+  %v117 = load i1, ptr %.s99
+  store i1 %v117, ptr %.s94
+  br label %.join93
+.join93:
+  %v113 = load i1, ptr %.s94
+  br i1 %v113, label %.then121, label %.else122
+.then121:
+  %.r123 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 1, 0
+  %.r124 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r123, i64 0, 1
+  %.r125 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r124, i64 0, 2
+  %.r126 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r125, i64 0, 3
+  %.r127 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r126, i64 0, 4
+  %.r128 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r127, i64 0, 5
+  %.r129 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r128, i64 0, 6
+  %.r130 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r129, i64 0, 7
+  %.r131 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r130, i64 0, 8
+  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r131
+.else122:
+  %v168 = call i64 @gen_next_calendar_weekday(i64 %v59, i64 %v62, i64 %v65)
+  %.r133 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } undef, i64 0, 0
+  %.r134 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r133, i64 %v65, 1
+  %.r135 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r134, i64 %v68, 2
+  %.r136 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r135, i64 %v69, 3
+  %.r137 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r136, i64 %v62, 4
+  %.r138 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r137, i64 0, 5
+  %.r139 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r138, i64 %v70, 6
+  %.r140 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r139, i64 %v168, 7
+  %.r141 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r140, i64 %v59, 8
+  ret { i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.r141
 }
 
 define internal i1 @gen_next_calendar_real(i64 range(i64 -1, 10000) %v0, i64 range(i64 -1, 10000) %v1, i64 range(i64 -1, 10000) %v2) #0 {

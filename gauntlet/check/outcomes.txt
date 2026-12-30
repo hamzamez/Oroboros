@@ -1,13 +1,13 @@
 # gauntlet/check/outcomes.txt — written by "go run ./cmd/check -accept". Do not edit by hand.
 # One block per source and target: "== SOURCE TARGET emitted HASH" or "== SOURCE TARGET refused",
 # then every line the compiler printed. The emitted text itself is in gauntlet/check/testdata/emitted/.
-== examples/access/who.oro go emitted 93670f56b01011a38121f1ba5c0684c43bbf6b861a4a1e176fccc082f6d96a61
+== examples/access/who.oro go emitted 23e320f0de8d1fe8adac31ff665bded55b91afb1cd5e8fa56693c456f773e96f
    note: main: 210 of 210 integer operations bounded; 46 of 49 loop(s) proven terminating
-== examples/access/who.oro browser emitted 6303c7aaffdc5e263ba27a57d675787fb876429cf00c0a815cf7de3cdf7004b9
+== examples/access/who.oro browser emitted c5223f66451c7d71b66264bfadfb4b1c34eea10d2cac6fa0fcd9e9e9d4896711
    note: main: 210 of 210 integer operations bounded; 46 of 49 loop(s) proven terminating
-== examples/access/who.oro java emitted 261547630505c87f0b3115e6e107911e9cf5b3fa4c14565ac666fe3bcecbbe15
+== examples/access/who.oro java emitted 77c034ef83b68073a5b8c3fb1d8fd483efb28f36c5044ced1dae61ffebdaede8
    note: main: 205 of 205 integer operations bounded; 46 of 49 loop(s) proven terminating
-== examples/access/who.oro windows emitted 90c0adb02035273d5e9f600944973a7ec34ae0145c0c0fb5f503801f9a953423
+== examples/access/who.oro windows emitted 5eccd74e273738e0178b1354124b3bcb5d794d3a8ba77ea68014883622348cac
    note: main: 215 of 215 integer operations bounded; 74 of 77 loop(s) proven terminating
 == examples/big/fact-limbs.oro go emitted 762363195568725674fa86fc3204be20f80252c88a6b49e2ef76c972e19bdb5e
    note: fact-limbs: 1 operation(s) in arbitrary precision
@@ -387,8 +387,8 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in main, line 37: `windows/winuser`.OpenClipboard is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/clip/paste.oro windows emitted 8ae9a8f2347d972cab544821d4c04b29a7c9e3963360e49226a6a5f1becb4aab
-   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/clip/paste.oro windows emitted 7818fcc82785f69408d2c82fbf76345595616a18285d7bd631f52234bed11725
+   note: main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/codec/asn1of.oro go emitted dad0f148f4ff86fb5e02aa5cd42e665d1efa76c3cee509b5051a0488d2092d0e
    note: main: 4 of 4 integer operations bounded; 3 of 4 loop(s) proven terminating
 == examples/codec/asn1of.oro browser refused
@@ -679,15 +679,15 @@
    note: main: 32 of 32 integer operations bounded; 8 of 9 loop(s) proven terminating
 == examples/containers/network.oro java emitted 9648c00651a2393844c1086c29948aad856d8e69036673420cc8fba330a48aeb
    note: main: 32 of 32 integer operations bounded; 8 of 9 loop(s) proven terminating
-== examples/containers/network.oro windows emitted 458dff4a287b25be2a0d7d7c300659522eaf903788d4221bf2c831b311145ce9
+== examples/containers/network.oro windows emitted 834e9f59c6b4c1254c24944c17d049c8f734caa0d061c6b68fd6a096b6b15ec2
    note: main: 31 of 31 integer operations bounded; 26 of 27 loop(s) proven terminating
-== examples/containers/rankings.oro go emitted 7b7152319a2e840ae9dfec637e810a3e6d33f5fac57446332a6a35d629219e30
+== examples/containers/rankings.oro go emitted 5fabb2dfa7960e6bcc05748458a45c6683c0cc8256c5914baa4f45b223b1edfa
    note: main: 40 of 40 integer operations bounded; 11 of 11 loop(s) proven terminating
-== examples/containers/rankings.oro browser emitted 7496febb46365f7aed2ca059e98946dcc0ac4d04388f0f7f49a6727dab9edc82
+== examples/containers/rankings.oro browser emitted 1beb7954d53436e3eb938928f43544b6d713d68646936bdcef9a52782bd5d3c0
    note: main: 40 of 40 integer operations bounded; 11 of 11 loop(s) proven terminating
-== examples/containers/rankings.oro java emitted aa13a1771630a6ce34843e9643e0284de5aa57f5c6732e06b46dc8afe921a811
+== examples/containers/rankings.oro java emitted b54742384cd3c758b857181fef8261def92d0e56b2b41a1942b1a11571f5dfdd
    note: main: 40 of 40 integer operations bounded; 11 of 11 loop(s) proven terminating
-== examples/containers/rankings.oro windows emitted 4122fc875d165be9cd5f575829cb95593f1eb1609e65a576ab5529a2128ec7f7
+== examples/containers/rankings.oro windows emitted ea138bf52c9ff87230215133aac6146db17806655aa1b6ee2c57dfafc0efbae0
    note: main: 38 of 38 integer operations bounded; 17 of 17 loop(s) proven terminating
 == examples/containers/sched.oro go emitted 11d4eee8cf28906bc064493a92aaea65fd4f028db505dada1e53c1da74b32c73
    note: plan: 20 operation(s) or conversion(s) in the unsigned word
@@ -776,7 +776,7 @@
    oro: in main, line 101: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
    oro: and 4 more
-== examples/crypto/derdump.oro go emitted caf9bd75588c03c31a78003d8e2fea87f06d269f885d255a10f9916bde754f60
+== examples/crypto/derdump.oro go emitted ac02d3b554b959cc60448655a658e858f437a72746f799b031c93f2e41c756bf
    note: main: 8 of 8 integer operations bounded; 0 of 2 loop(s) proven terminating
 == examples/crypto/derdump.oro browser refused
    oro: examples/crypto/derdump.oro: in dump, line 90: `go/errors`.New is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1046,8 +1046,8 @@
    oro: in show, line 67: `go/crypto/ecdsa/PublicKey`.Y is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/crypto/ecdsa/PublicKey` matched no file on the search path and this target provides no module go/crypto/ecdsa/PublicKey either, so every name from it is unbound. Check the path.
    oro: and 3 more
-== examples/crypto/etag.oro go emitted 068a29c95127322714a4985805135e80abf1a56afc905fa0be23aa99767cb044
-   note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/crypto/etag.oro go emitted 65ffd36e90e04984b86bae080d5746be43952cad05be9f9ba4d220417e9023d2
+   note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/crypto/etag.oro browser refused
    oro: examples/crypto/etag.oro: in etag, line 55: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
@@ -1233,8 +1233,8 @@
    oro: in grown, line 51: `go/io`.SeekEnd is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
    oro: and 4 more
-== examples/crypto/letter.oro go emitted 9fc0980f1dc55e12e6ead519a382fdd7aeb411de4491101c7241e3397da70388
-   note: main: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
+== examples/crypto/letter.oro go emitted 2ba49bca08177b62afb801b57a56122eb34f57aceecafdd7c229eeacdf37c6fb
+   note: main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
 == examples/crypto/letter.oro browser refused
    oro: examples/crypto/letter.oro: in info, line 41: go.bytes_of_string is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
@@ -1371,8 +1371,8 @@
    oro: in issue, line 76: `go/crypto/ecdsa/PrivateKey`.Public is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/crypto/ecdsa/PrivateKey` matched no file on the search path and this target provides no module go/crypto/ecdsa/PrivateKey either, so every name from it is unbound. Check the path.
    oro: and 15 more
-== examples/crypto/oldenc.oro go emitted d29768f727784ca387bf69448c412a62ff5b46c73d8834834087b6340e24302d
-   note: main: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/crypto/oldenc.oro go emitted 2e2df8a3958d645c4efe75d5b36c0d8056f4b2d94153f0178774bf1de20b65ae
+   note: main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/crypto/oldenc.oro browser refused
    oro: examples/crypto/oldenc.oro: in block, line 90: `go/strings`.HasPrefix is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
@@ -1439,8 +1439,7 @@
    oro: in chained, line 68: `go/errors`.New is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
    oro: and 8 more
-== examples/crypto/seal.oro go emitted 274c0f6c5b34840eab7d11cba9a46417ade387c27ae92d4877071cc72d6c9179
-   note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/crypto/seal.oro go emitted 5ccf696a28a850820235c65112cdaceced07882d1cfb8d430a105d764c32fbce
 == examples/crypto/seal.oro browser refused
    oro: examples/crypto/seal.oro: in failed, line 27: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
@@ -1504,9 +1503,9 @@
      `use go/crypto/cipher/AEAD` matched no file on the search path and this target provides no module go/crypto/cipher/AEAD either, so every name from it is unbound. Check the path.
    oro: in main, line 70: `go/io`.ReadAll is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
-== examples/crypto/sha3log.oro go emitted 4b44da24fc75beaca8b4c5f30ddc596b9e55fd1df7619a4367e0f0b59192df6b
+== examples/crypto/sha3log.oro go emitted 89f074fc27cd6025d2ec35d990e85da8ac040a5206d5d3bfde25e06a06b563ba
    note: main: 3 operation(s) or conversion(s) in the unsigned word
-   note: main: 7 of 7 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/crypto/sha3log.oro browser refused
    oro: examples/crypto/sha3log.oro: in before, line 28: `go/os`.Stat is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -2352,8 +2351,8 @@
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
    oro: in main, line 21: `go/flag`.Parse is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/flag` matched no file on the search path and this target provides no module go/flag either, so every name from it is unbound. Check the path.
-== examples/gosrc/nodes.oro go emitted 7af287d5ea3a64438e749be881225f53110a117c1fba96a87f49667f998f03cd
-   note: main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/gosrc/nodes.oro go emitted 584b74383e9cb170a3dd9ca7e3f973be4c4e923306935f9dd7ce7c358e5bd274
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/gosrc/nodes.oro browser refused
    oro: examples/gosrc/nodes.oro: in main, line 50: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -2582,8 +2581,8 @@
      `use go/go/build/constraint/Expr` matched no file on the search path and this target provides no module go/go/build/constraint/Expr either, so every name from it is unbound. Check the path.
    oro: in main, line 32: `go/strings`.Compare is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
-== examples/gosrc/tokens.oro go emitted 1a4b6585bc32dfe274d3bc8b11179ce6735242e4e20392e580c505d5bfad8644
-   note: main: 8 of 8 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/gosrc/tokens.oro go emitted 47a456d9bdc04fe96f1763c35a4714920fda0dfb4f79350c1d39be2d3ed7d357
+   note: main: 7 of 7 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/gosrc/tokens.oro browser refused
    oro: examples/gosrc/tokens.oro: in main, line 48: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -3092,8 +3091,8 @@
    oro: in main, line 73: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
    oro: and 5 more
-== examples/image/levels.oro go emitted dcd6bf2e9f42a4f537f02c72a3aa28d26afea4275f5786a24c76a18404d9ab50
-   note: main: 26 of 26 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/image/levels.oro go emitted 2ad9dead34ea199c6a7cf653929639f71644c13ed58200c43a8e66658b966e18
+   note: main: 25 of 25 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/image/levels.oro browser refused
    oro: examples/image/levels.oro: in main, line 64: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -3441,16 +3440,16 @@
 == examples/int/sum-range.oro windows refused
    oro: examples/int/sum-range.oro: in sum_range, line 8: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/io/cmp.oro go emitted f884131f25c54b2b1ba8dffa2358fc1f3550c70e0021e73be5f7958eca80127c
-   note: main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/io/cmp.oro go emitted a3be78c3e81a987ea2c0b5fd071993a039dcb4a22c7abc1dfb293c0d671cd322
+   note: main: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/io/cmp.oro browser refused
    oro: examples/io/cmp.oro: in compare, line 42: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
    oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/io/cmp.oro java emitted 8c6009f920f84beb9b7f257397b1a12ca32b71a086987274b791b395daf81642
-   note: main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/io/cmp.oro windows emitted 7c2969ba5ad7e9a497a9ab00b68aa94fa4970f10f97591e00710c4faed545b9b
-   note: main: 85 of 85 integer operations bounded; 21 of 21 loop(s) proven terminating
+== examples/io/cmp.oro java emitted 7256ecb3efd253e7c2777f54148a83af92393d49c409f6f1c37ed9279cf8f286
+   note: main: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/io/cmp.oro windows emitted 1fcd9292b29d81a55b40966eb3719e5bd84269a24d646166a2f59415da296477
+   note: main: 83 of 83 integer operations bounded; 19 of 19 loop(s) proven terminating
 == examples/io/count.oro go emitted 1483fc511d6e599e7cf9d65ab1525cd689643ea70871cc8f9e4feff3f2cab2e8
    note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro browser refused
@@ -4340,7 +4339,7 @@
      `use go/bufio` matched no file on the search path and this target provides no module go/bufio either, so every name from it is unbound. Check the path.
    oro: in run, line 65: go.bytestring is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/lines/burst.oro go emitted 063379da80c53f9fe4f9338168b667616acce105012be54f958981d482dba83e
+== examples/lines/burst.oro go emitted 7b54e27a2b5b2c23457c4f7680d94ad6a38a8a727402ac742cadd5bbd0889232
    note: main: 6 of 6 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/lines/burst.oro browser refused
    oro: examples/lines/burst.oro: in count, line 26: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -4846,8 +4845,8 @@
      `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
    oro: in reader, line 67: `go/bufio`.NewScanner is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/bufio` matched no file on the search path and this target provides no module go/bufio either, so every name from it is unbound. Check the path.
-== examples/lines/occur.oro go emitted 365aa0af634e500344d8bd5221ff6254f028df2c1ab881b4b75d65bc314808e0
-   note: main: 36 of 36 integer operations bounded; 11 of 11 loop(s) proven terminating
+== examples/lines/occur.oro go emitted b1568e7a57486012896f6e1ddfe9b19777234469e4c70437115dd022ddd98a35
+   note: main: 35 of 35 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/lines/occur.oro browser refused
    oro: examples/lines/occur.oro: in main, line 71: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -7648,7 +7647,7 @@
    oro: in main, line 59: `go/time`.Second is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/time` matched no file on the search path and this target provides no module go/time either, so every name from it is unbound. Check the path.
    oro: and 6 more
-== examples/net/servrpc.oro go emitted 949ea3840f082ebe809cf9edf825bfd0b1cadb7f7d0ae6d8e246a1310960c142
+== examples/net/servrpc.oro go emitted 4f1e896f9b768cdac7dc95836ca0f835638a62d5d6b358c712b4c4d440c97a94
    note: main: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/net/servrpc.oro browser refused
    oro: examples/net/servrpc.oro: in ask, line 34: `go/net/rpc/ServerCodec`.ReadRequestHeader is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -10396,8 +10395,8 @@
      `use browser/HTMLInputElement` matched no file on the search path and this target provides no module browser/HTMLInputElement either, so every name from it is unbound. Check the path.
    oro: in start, line 85: `browser/EventTarget`.addEventListener is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/EventTarget` matched no file on the search path and this target provides no module browser/EventTarget either, so every name from it is unbound. Check the path.
-== examples/page/chart.oro browser emitted f0af1607e7618d51a7bdeaa5f8ea0aa47d7bd824e4c074ae30897aff08da1686
-   note: main: 27 of 27 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/page/chart.oro browser emitted 2045cff795f74922a62601b53bd952332395007c2b2e142d1de33dbe45571312
+   note: main: 26 of 26 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/page/chart.oro java refused
    oro: examples/page/chart.oro: in context, line 71: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
@@ -10908,8 +10907,8 @@
      `use browser/HTMLCanvasElement` matched no file on the search path and this target provides no module browser/HTMLCanvasElement either, so every name from it is unbound. Check the path.
    oro: in start, line 90: `browser/window`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/window` matched no file on the search path and this target provides no module browser/window either, so every name from it is unbound. Check the path.
-== examples/page/filter.oro browser emitted 88c2ff78bfb8ac2d45fd089efffc679df36e8c4da40d7daf20d7ed205ff87090
-   note: main: 41 of 41 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/page/filter.oro browser emitted 07aa960f3c3486dd6d4e23c9160ebb28af39daf924d38ec5a92ff8d9ef70eb96
+   note: main: 40 of 40 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/page/filter.oro java refused
    oro: examples/page/filter.oro: in button, line 77: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
@@ -11639,8 +11638,8 @@
    oro: in slice, line 61: `browser/Element`.setAttribute is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Element` matched no file on the search path and this target provides no module browser/Element either, so every name from it is unbound. Check the path.
    oro: and 1 more
-== examples/page/ring.oro browser emitted 9131c2ca0bcc2b71bcdf3515409cf2bbb7391cc43a9c2b443c61864bf717d5f7
-   note: main: 17 of 17 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/page/ring.oro browser emitted 39a1b626ff3cb0f4df2f73ced037c629c74477410c7acb7ceca40bacacd9e816
+   note: main: 16 of 16 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/page/ring.oro java refused
    oro: examples/page/ring.oro: in cell, line 32: `browser/HTMLCollection`.item is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLCollection` matched no file on the search path and this target provides no module browser/HTMLCollection either, so every name from it is unbound. Check the path.
@@ -12426,8 +12425,8 @@
      `use browser` matched no file on the search path and this target provides no module browser either, so every name from it is unbound. Check the path.
    oro: in context, line 78: `browser/HTMLCanvasElement`.getContext is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLCanvasElement` matched no file on the search path and this target provides no module browser/HTMLCanvasElement either, so every name from it is unbound. Check the path.
-== examples/page/triangle.oro browser emitted e05527a1d7861b239f79e2d04a0d5b90a1e8fe0a7f484268574d1c130599f4fb
-   note: main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/page/triangle.oro browser emitted 0e386f346a66ec40cfa61a95ba066e5754d0203759b4140f8a5fe361c7babcac
+   note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/page/triangle.oro java refused
    oro: examples/page/triangle.oro: in context, line 78: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
@@ -13862,15 +13861,27 @@
    oro: in asks, line 79: `go/text/template/parse/PipeNode`.Cmds is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/text/template/parse/PipeNode` matched no file on the search path and this target provides no module go/text/template/parse/PipeNode either, so every name from it is unbound. Check the path.
    oro: and 11 more
-== examples/types/infer.oro go emitted af9433be0f64c122504b0df051d5f7f994f5b4d47d9d381080fcc95e184734a4
+== examples/types/basket.oro go emitted ae43f5a3e57ab36f04f6625e0da5f09a25ceecccb69b190daa5364c41910ab24
+   note: main: 32 of 32 integer operations bounded; 9 of 9 loop(s) proven terminating
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== examples/types/basket.oro browser emitted b213d01df36dc08805c5bc3235d7ff50b279380bb317dd48d65614adb9ed9b14
+   note: main: 32 of 32 integer operations bounded; 9 of 9 loop(s) proven terminating
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== examples/types/basket.oro java emitted cad808a7d603046a078b401f6d43878d763cddd59b05c4095e0a4e2d21ea8f69
+   note: main: 32 of 32 integer operations bounded; 9 of 9 loop(s) proven terminating
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== examples/types/basket.oro windows emitted 2254789ff9f8a35c474329875e7ac373eab52174cf5f3ae347ac2261d19ec2e8
+   note: main: 34 of 34 integer operations bounded; 26 of 26 loop(s) proven terminating
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== examples/types/infer.oro go emitted ae4569759a7b5947e98df8883867afc30cb561a6034e4cf689325a8ca4cd8eae
    note: main: 20 operation(s) or conversion(s) in the unsigned word
    note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro browser emitted 6f5957377e0c86457531097fe5641d188859fb26ff12a19e20b1746bed74ed9f
+== examples/types/infer.oro browser emitted 427d89372f84a0b014f4e0cde4563749f33f605f7f98423c23636203491d7f77
    note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro java emitted 21f42eb5e0abe9b658249c51fea2499c689ec70b24b87dd9d316fd1709203284
+== examples/types/infer.oro java emitted a0ad9d2b36cc5c232d338d247acea195abc952194204fcb9086f372e8a0a5f6f
    note: main: 20 operation(s) or conversion(s) in the unsigned word
    note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro windows emitted bc61c8363648093e6e2a95db37d1b2358221ddc0883f0784cc5cc6e20fcce35b
+== examples/types/infer.oro windows emitted 27242f44e81d3757ff1328807bb985898e8c78bdf8bf35ea38065ddb8d73c4d7
    note: main: 20 operation(s) or conversion(s) in the unsigned word
    note: main: 333 of 333 integer operations bounded; 108 of 112 loop(s) proven terminating
 == examples/u128/factorials.oro go emitted 07a5668cb3e1422560223c6edfe649f96cc7f293ac93b02efc578be13b326cf2
@@ -13961,8 +13972,8 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/acl.oro windows emitted e9dd2850993818d31582998a6d549bcc92194acc0c29705b2fceea9425f398f4
-   note: main: 18 of 18 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/win/acl.oro windows emitted 03da58d23c4bc7a8af4e793e64f03b229e9ca03f0279d21d984eb69299dc92d2
+   note: main: 17 of 17 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/win/alike.oro go refused
    oro: examples/win/alike.oro: in composed, line 24: `windows/winnls`.NormalizeString is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winnls` matched no file on the search path and this target provides no module windows/winnls either, so every name from it is unbound. Check the path.
@@ -14103,7 +14114,7 @@
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
    oro: in main, line 59: `windows/oleauto`.VarDecAdd is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/oleauto` matched no file on the search path and this target provides no module windows/oleauto either, so every name from it is unbound. Check the path.
-== examples/win/amounts.oro windows emitted 16c40643e14be868a5f6435416d0f1862e2e367631faf7091efb4ab6eac5e9f9
+== examples/win/amounts.oro windows emitted de4125061484debeee2b1f7954cccef275126c5f02033075ecac6d1ebd4153ad
    note: main: 5 operation(s) or conversion(s) in the unsigned word
    note: main: 91 of 91 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/win/argued.oro go refused
@@ -14342,10 +14353,10 @@
      `use windows/winnt` matched no file on the search path and this target provides no module windows/winnt either, so every name from it is unbound. Check the path.
    oro: in filled, line 40: `llvm/str`.text is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/catalog.oro windows emitted 3a728c34b1cc80bcdcd32a60696ee051c97c6a324fc09d6230bafcf77265ae7d
+== examples/win/catalog.oro windows emitted 6701f8001c5de0cb5720fdc12ec92d27af7f250b8ba165ed755565beecb2a564
    note: main: 6 operation(s) past every word and the double word, held exactly: lost + 1; n + 1; lost + 1; lost + 1; n + 1; all + `windows/msiquery`.MsiRecordGetInteger(...
    note: main: 21 operation(s) in arbitrary precision
-   note: main: 15 of 15 integer operations bounded; 28 of 30 loop(s) proven terminating
+   note: main: 14 of 14 integer operations bounded; 27 of 29 loop(s) proven terminating
 == examples/win/cells.oro go refused
    oro: examples/win/cells.oro: in told, line 16: `windows/consoleapi2`.CreateConsoleScreenBuffer is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/consoleapi2` matched no file on the search path and this target provides no module windows/consoleapi2 either, so every name from it is unbound. Check the path.
@@ -14576,8 +14587,8 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/win/devices.oro windows emitted 7863117521228559cb3b15837d9dc1deda1bdbf7fd98d2cd638ba9e9ec7ea86b
-   note: main: 15 of 15 integer operations bounded; 38 of 38 loop(s) proven terminating
+== examples/win/devices.oro windows emitted 2dd5a8e012e2280a79dfe02a93bfac3f259dd377b3112ff99e7d2ce6a532f00b
+   note: main: 13 of 13 integer operations bounded; 36 of 36 loop(s) proven terminating
 == examples/win/dial.oro go refused
    oro: examples/win/dial.oro: in code, line 47: `windows/tapi`.countries is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/tapi` matched no file on the search path and this target provides no module windows/tapi either, so every name from it is unbound. Check the path.
@@ -14726,8 +14737,8 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/win/drivers.oro windows emitted e7632da62a23ecfe32ca0ebdcc0503d4da0a14b2b4fa9287654d8e6c78b65068
-   note: main: 6 of 6 integer operations bounded; 12 of 12 loop(s) proven terminating
+== examples/win/drivers.oro windows emitted d1179a0c282cfe85b0bb16b2b7345506626ba4bd5003e1b57575fa6038c2bb5a
+   note: main: 4 of 4 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/win/drives.oro go refused
    oro: examples/win/drives.oro: in describe, line 28: `windows/fileapi`.GetVolumeInformationA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
@@ -15127,9 +15138,9 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/processenv`.GetStdHandle is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
-== examples/win/figures.oro windows emitted c3735f149fa69ff3883b258ed5b7d06bd3536e9834033580581b7a043f7b6901
+== examples/win/figures.oro windows emitted a82d4ebd471324cc7f43d093de5eba4705c393b740fe92c4cd0c12b3249d7601
    note: main: 6 operation(s) or conversion(s) in the unsigned word
-   note: main: 5 of 5 integer operations bounded; 11 of 11 loop(s) proven terminating
+   note: main: 3 of 3 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/win/fold.oro go refused
    oro: examples/win/fold.oro: in fold, line 34: `windows/wingdi`.GetTextExtentExPointW_null is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
@@ -15407,7 +15418,7 @@
      `use windows/handleapi` matched no file on the search path and this target provides no module windows/handleapi either, so every name from it is unbound. Check the path.
    oro: in main, line 58: `windows/winternl`.NtQueryInformationProcess is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winternl` matched no file on the search path and this target provides no module windows/winternl either, so every name from it is unbound. Check the path.
-== examples/win/image.oro windows emitted e4ba7078bf2b7cd505eaac41ddca566eafd4588cf96fe829488bfa3c2eae9413
+== examples/win/image.oro windows emitted cb5003a10acb21ab827ab4581500267388e12bff80c69014fe3f3fea928e5775
    note: main: 3 operation(s) or conversion(s) in the unsigned word
    note: main: 16 of 16 integer operations bounded; 14 of 14 loop(s) proven terminating
 == examples/win/ink.oro go refused
@@ -15620,8 +15631,8 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/win/link.oro windows emitted 7db7b3e83bea360eabec39ad6a28854e3230f60f3bfce87ae6c435d96e6e8983
-   note: main: 78 of 78 integer operations bounded; 9 of 9 loop(s) proven terminating
+== examples/win/link.oro windows emitted 168fde6442d3ef9395875a085b3ad8e1227f9ca2b0afb8665d733b44302871d6
+   note: main: 77 of 77 integer operations bounded; 8 of 8 loop(s) proven terminating
 == examples/win/lnk.oro go refused
    oro: examples/win/lnk.oro: in made, line 30: `windows/com`.enter is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/com` matched no file on the search path and this target provides no module windows/com either, so every name from it is unbound. Check the path.
@@ -16057,8 +16068,8 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/money.oro windows emitted f70532a20ef495457f12cf161105ca0beb3b6e69fbb44f4e73a23b4e7b865641
-   note: main: 14 of 14 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/win/money.oro windows emitted 021f93a0b220a0ac32580fd9512dca59fcc0d5e1bbf043bbf07325f6ee1e3053
+   note: main: 13 of 13 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/win/monitors.oro go refused
    oro: examples/win/monitors.oro: in main, line 28: `windows/winuser`.EnumDisplayMonitors is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -16196,8 +16207,8 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/network.oro windows emitted dbb805d110234b9c7df9d7be2d0bc9ddcb3e5020529cbc8883fffe43b35c6839
-   note: main: 39 of 39 integer operations bounded; 54 of 54 loop(s) proven terminating
+== examples/win/network.oro windows emitted cc060afe6b3d086055e8c1222002c57f311f0574321d4ced9b0c12b13ab0fded
+   note: main: 37 of 37 integer operations bounded; 52 of 52 loop(s) proven terminating
 == examples/win/numbered.oro go refused
    oro: examples/win/numbered.oro: in main, line 85: `windows/processthreadsapi`.ExitProcess is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/processthreadsapi` matched no file on the search path and this target provides no module windows/processthreadsapi either, so every name from it is unbound. Check the path.
@@ -16586,8 +16597,8 @@
      `use windows/ws2def` matched no file on the search path and this target provides no module windows/ws2def either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/ping.oro windows emitted 343e4c087b370073ea9a4a13be272dd54bef41b9b4cbc1b8d1aa1e7a371de39f
-   note: main: 96 of 96 integer operations bounded; 28 of 28 loop(s) proven terminating
+== examples/win/ping.oro windows emitted 346406a62411f836a7cef7fcd3c5ee0cc973550e9f00124d9ead4c12b7d814d5
+   note: main: 90 of 90 integer operations bounded; 26 of 26 loop(s) proven terminating
 == examples/win/printers.oro go refused
    oro: examples/win/printers.oro: in doing, line 32: `windows/winspool`.JOB_STATUS_PRINTED is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winspool` matched no file on the search path and this target provides no module windows/winspool either, so every name from it is unbound. Check the path.
@@ -16949,11 +16960,11 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/win/roots.oro windows emitted f8fcdbb9a0afe601d80f3136a1e928cb98545c1cdd685e2426cb3d59abfa7c89
+== examples/win/roots.oro windows emitted 1171f96f03e11dd1f96d57a21a3cd6310cb8dfbe704bf0ee0b1ddc9cc710cdf1
    note: main: 1 operation(s) past every word and the double word, held exactly: acc + 1
    note: main: 3 operation(s) in arbitrary precision
    note: main: 1 operation(s) or conversion(s) in the unsigned word
-   note: main: 22 of 22 integer operations bounded; 13 of 14 loop(s) proven terminating
+   note: main: 20 of 20 integer operations bounded; 11 of 12 loop(s) proven terminating
 == examples/win/route.oro go refused
    oro: examples/win/route.oro: in from, line 28: `windows/netioapi`.GetBestRoute2 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/netioapi` matched no file on the search path and this target provides no module windows/netioapi either, so every name from it is unbound. Check the path.
@@ -17777,9 +17788,9 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/squeeze.oro windows emitted f99488bd023a61fb9ef8105cac61eeaff4374aa8407fe08f1e08c81e63d074cd
+== examples/win/squeeze.oro windows emitted 17e7726b159187f68cecabbd970dcaeb4bfb2b774d3b9f434eac89c2dbc98bc1
    note: main: 10 operation(s) or conversion(s) in the unsigned word
-   note: main: 86 of 86 integer operations bounded; 26 of 26 loop(s) proven terminating
+   note: main: 84 of 84 integer operations bounded; 24 of 24 loop(s) proven terminating
 == examples/win/streams.oro go refused
    oro: examples/win/streams.oro: in said, line 11: `windows/fileapi`.streams is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
@@ -18349,9 +18360,9 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 54: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/vault.oro windows emitted e184219625fc5e1d4ea44db1ccabd0e341b6c4e858e74400993677f3bba395a0
+== examples/win/vault.oro windows emitted 12478f0cf1a6dc11fb13047da265327168b8a1e79fcb207aec7e5b4872e7bbc6
    note: main: 2 operation(s) or conversion(s) in the unsigned word
-   note: main: 108 of 108 integer operations bounded; 26 of 26 loop(s) proven terminating
+   note: main: 104 of 104 integer operations bounded; 22 of 22 loop(s) proven terminating
 == examples/win/version.oro go refused
    oro: examples/win/version.oro: in version, line 11: `windows/winver`.GetFileVersionInfoSizeA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winver` matched no file on the search path and this target provides no module windows/winver either, so every name from it is unbound. Check the path.
@@ -18609,8 +18620,8 @@
      `use windows/ws2def` matched no file on the search path and this target provides no module windows/ws2def either, so every name from it is unbound. Check the path.
    oro: in get, line 71: `llvm/str`.text_ascii is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/web.oro windows emitted c9a14ac195b68fd783430bb34a0143925ccba6705af51c336d166a112a6426e5
-   note: main: 122 of 122 integer operations bounded; 78 of 78 loop(s) proven terminating
+== examples/win/web.oro windows emitted 3e2eba592f565c9835a4b072c7b0faa3e24945e25c1f0564f38139c54b92e2b0
+   note: main: 115 of 115 integer operations bounded; 71 of 71 loop(s) proven terminating
 == examples/win/wellformed.oro go refused
    oro: examples/win/wellformed.oro: in main, line 19: `windows/webservices`.WsCreateHeap is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/webservices` matched no file on the search path and this target provides no module windows/webservices either, so every name from it is unbound. Check the path.
@@ -18750,9 +18761,9 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/win/words.oro windows emitted 55801e410312ae5f961eb966cf30707f7dd7f5d0e73d1ec2e34f4d330e6d16cf
+== examples/win/words.oro windows emitted e792279131fdc98d09540d0b8e32c3f201f86a7c32fe09f1a5a7f8a9adaacd53
    note: main: 8 operation(s) or conversion(s) in the unsigned word
-   note: main: 102 of 102 integer operations bounded; 75 of 75 loop(s) proven terminating
+   note: main: 98 of 98 integer operations bounded; 71 of 71 loop(s) proven terminating
 == examples/win/zones.oro go refused
    oro: examples/win/zones.oro: in main, line 27: `windows/timezoneapi`.EnumDynamicTimeZoneInformation is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/timezoneapi` matched no file on the search path and this target provides no module windows/timezoneapi either, so every name from it is unbound. Check the path.
@@ -18858,8 +18869,8 @@
    oro: in items, line 81: `go/strings`.Join is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
    oro: and 6 more
-== examples/xml/latin.oro go emitted 3ac9d7e576d007f96c2164e87398dfc0220f42d59e8a05d4cadd34e28d1e46f7
-   note: main: 12 of 12 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/xml/latin.oro go emitted 6b5e155cab114223ca371113cdc37e618105831cd11669798c7515578d6eb417
+   note: main: 11 of 11 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/xml/latin.oro browser refused
    oro: examples/xml/latin.oro: in main, line 42: `go/encoding/xml/Decoder`.Token is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/encoding/xml/Decoder` matched no file on the search path and this target provides no module go/encoding/xml/Decoder either, so every name from it is unbound. Check the path.
@@ -19265,7 +19276,7 @@
    note: run: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
 == gauntlet/differential/cases/bytes-table.oro java emitted 78b98a866c8f94ff2072559288ce54d399831527c75081fcb1dc7f01406cc90e
    note: run: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
-== gauntlet/differential/cases/bytes-table.oro windows emitted d4813364e7d9aeb8fab1eeadb4cd8bb886efa5942166e7805bc881a3bfeba031
+== gauntlet/differential/cases/bytes-table.oro windows emitted dd2f1f6ce802623bda8bc02dd8c597175fd7ef3c32e8c7ad39c9c8d1c1d71a86
    note: run: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
 == gauntlet/differential/cases/calendar.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/calendar.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
@@ -19283,7 +19294,7 @@
 == gauntlet/differential/cases/codecs.oro java emitted 800e6fc8ca291480e6950ac47f906c95f28d37ee44e773614895079322ef6fd3
    note: run: 5 operation(s) or conversion(s) in the unsigned word
    note: run: 43 of 43 integer operations bounded; 4 of 4 loop(s) proven terminating
-== gauntlet/differential/cases/codecs.oro windows emitted 1546476a775ab9097af11dca420a11acd7f3251b177a4a3579f363140aefa5aa
+== gauntlet/differential/cases/codecs.oro windows emitted bcbd34a7236c215cbbc88eca69c6275a57e2d9e606ff79395a1ce85bcf636dd8
    note: run: 5 operation(s) or conversion(s) in the unsigned word
    note: run: 44 of 44 integer operations bounded; 4 of 4 loop(s) proven terminating
 == gauntlet/differential/cases/component-write.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
@@ -19598,14 +19609,14 @@
 == gauntlet/differential/cases/pow-big.oro windows emitted 0d41425c93c2696cc4539b75990b96cea7562bac754ca7ca1bd1e4d9a359b9e1
    note: calc: 14 operation(s) in arbitrary precision
    note: calc: 42 of 42 integer operations bounded; 12 of 12 loop(s) proven terminating
-== gauntlet/differential/cases/pow.oro go emitted 8fd90ec93d39d1bc21f315bfe739555d606d51c8425777869a939bd449ab4ae0
-   note: run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
-== gauntlet/differential/cases/pow.oro browser emitted 16eb510e6f3f8bf1cc722771acd62816593d7c7e9c311243158043340a447fc7
-   note: run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
-== gauntlet/differential/cases/pow.oro java emitted 364ba6e2df32ecb4ab187c3328175282f84c8c8f80ce9397f347ebb58faa70b5
-   note: run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
-== gauntlet/differential/cases/pow.oro windows emitted 45687a0ee985b90d2718ec2f0809a5cb2121c122b5823b670aae682fd1b08f3f
-   note: run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
+== gauntlet/differential/cases/pow.oro go emitted 0cbe22d4e224a13771c4d1a47dbb5dc22a5e45d357b54004e96d28ac1def4cd6
+   note: run: 12 of 12 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/pow.oro browser emitted 96148ab7c6cc6be7d63c5158ea42c648f6da291eab668f75b9a9c3dc54cc2179
+   note: run: 12 of 12 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/pow.oro java emitted 4920b357c05f46d2c380360451c69bdaf21cf210d356ed17cdde8c0a89295f2b
+   note: run: 12 of 12 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/pow.oro windows emitted 928ad2eadc31ada31bd4f1b5c68d04be635f30ac11bb72cd273e9b62da411ccf
+   note: run: 12 of 12 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/prod-count.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/prod-count.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/prod-count.oro java emitted 2443ffc1b8a0b1d3f5aa26784e16db16a2b04c7af0e545253ee996d954e0f4a2
@@ -20015,6 +20026,14 @@
 == lib/next/chars.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/next/chars.oro java emitted ed2675b9d7a6d41a61e43fa950fb734a73df6fcfaecd2852cc69036b4b1af4bf
 == lib/next/chars.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/next/compare.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== lib/next/compare.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== lib/next/compare.oro java emitted e23443ced518d3c04accef9d9b313742cae383dc79d50c0f478149ad1f2d6d2c
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
+== lib/next/compare.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+   treecompare: next/compare.by: term [next/compare.values next/compare.values], tree [next/compare.values], <nil>
 == lib/next/console.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/next/console.oro browser refused
    oro: lib/next/console.oro: in `next/console`.complain, line 31: `next/console/host`.complain is not bound — it is not a parameter, not a definition, and not a primitive on this target

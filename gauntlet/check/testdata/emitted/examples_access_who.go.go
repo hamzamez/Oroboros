@@ -193,22 +193,22 @@ func GenNextCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int
 	v59 := int(GenNextCalendarNumber(v1, 0, 4))
 	v62 := int(GenNextCalendarNumber(v1, 5, 7))
 	v65 := int(GenNextCalendarNumber(v1, 8, 10))
+	var v68 int
+	var v69 int
+	var v70 int
 	if (v2 == 10) {
-		if (!(GenNextCalendarReal(v59, v62, v65))) {
-			return 1, 0, 0, 0, 0, 0, 0, 0, 0
+		v68, v69, v70 = 0, 0, 0
+	} else {
+		if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
+			v68, v69, v70 = int(GenNextCalendarNumber(v1, 11, 13)), int(GenNextCalendarNumber(v1, 14, 16)), int(GenNextCalendarNumber(v1, 17, 19))
+		} else {
+			v68, v69, v70 = -1, -1, -1
 		}
-		return 0, v65, 0, 0, v62, 0, 0, int(GenNextCalendarWeekday(v59, v62, v65)), v59
 	}
-	if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
-		v110 := int(GenNextCalendarNumber(v1, 11, 13))
-		v113 := int(GenNextCalendarNumber(v1, 14, 16))
-		v116 := int(GenNextCalendarNumber(v1, 17, 19))
-		if ((!(GenNextCalendarReal(v59, v62, v65))) || ((v110 < 0) || ((v110 > 23) || ((v113 < 0) || ((v113 > 59) || ((v116 < 0) || (v116 > 59))))))) {
-			return 1, 0, 0, 0, 0, 0, 0, 0, 0
-		}
-		return 0, v65, v110, v113, v62, 0, v116, int(GenNextCalendarWeekday(v59, v62, v65)), v59
+	if ((!(GenNextCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59))))))) {
+		return 1, 0, 0, 0, 0, 0, 0, 0, 0
 	}
-	return 1, 0, 0, 0, 0, 0, 0, 0, 0
+	return 0, v65, v68, v69, v62, 0, v70, int(GenNextCalendarWeekday(v59, v62, v65)), v59
 }
 
 func GenNextCalendarReal(v0 int, v1 int, v2 int) bool {

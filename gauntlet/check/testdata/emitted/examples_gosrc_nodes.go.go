@@ -12,137 +12,128 @@ import "os"
 func GenMain() {
 	v0 := (os.Args)
 	v2 := make([]int, 7)
-	var v5 int = 0
-	v6 := v2
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= 7) {
+	var v7 int = 1
+	v8 := v2
+	var v9 int = 0
+	for ; ; v7 = (v7 + 1) {
+		v10 := len(v0)
+		if (v7 >= v10) {
 			break
 		}
-		v6[v5] = 0
-		continue
-	}
-	var v19 int = 1
-	v20 := v6
-	var v21 int = 0
-	for ; ; v19 = (v19 + 1) {
-		v22 := len(v0)
-		if (v19 >= v22) {
-			break
-		}
-		v28 := (token.NewFileSet())
-		v30 := int(int(parser.SkipObjectResolution))
-		v31, v32 := parser.ParseFile(v28, v0[v19], nil, parser.Mode(v30))
-		v33 := (v31 == nil)
-		var v35 int
-		if (v32 == nil) {
-			v35 = v21
+		v16 := (token.NewFileSet())
+		v18 := int(int(parser.SkipObjectResolution))
+		v19, v20 := parser.ParseFile(v16, v0[v7], nil, parser.Mode(v18))
+		v21 := (v19 == nil)
+		var v23 int
+		if (v20 == nil) {
+			v23 = v9
 		} else {
-			v40 := (os.Stderr)
-			scanner.PrintError(v40, v32)
-			v35 = 1
+			v28 := (os.Stderr)
+			scanner.PrintError(v28, v20)
+			v23 = 1
 		}
-		var v43 []int
-		if v33 {
-			v43 = v20
+		var v31 []int
+		if v21 {
+			v31 = v8
 		} else {
-			v44 := func(v45 ast.Node) bool {
-				if (v45 == nil) {
+			v32 := func(v33 ast.Node) bool {
+				if (v33 == nil) {
 				} else {
-					v52 := v20[6]
-					var v55 int
-					if (v52 < 1152921504606846976) {
-						v55 = (v52 + 1)
+					v40 := v8[6]
+					var v43 int
+					if (v40 < 1152921504606846976) {
+						v43 = (v40 + 1)
 					} else {
-						v55 = v52
+						v43 = v40
 					}
-					v20[6] = v55
-					v62, v63 := ast.Node(v45).(*ast.FuncDecl)
-					var v64 []int
-					if v63 {
-						var v68 int
-						if ((v62.Recv) == nil) {
-							v68 = 0
+					v8[6] = v43
+					v50, v51 := ast.Node(v33).(*ast.FuncDecl)
+					var v52 []int
+					if v51 {
+						var v56 int
+						if ((v50.Recv) == nil) {
+							v56 = 0
 						} else {
-							v68 = 1
+							v56 = 1
 						}
-						v73 := v20[v68]
-						var v76 int
-						if (v73 < 1152921504606846976) {
-							v76 = (v73 + 1)
+						v61 := v8[v56]
+						var v64 int
+						if (v61 < 1152921504606846976) {
+							v64 = (v61 + 1)
 						} else {
-							v76 = v73
+							v64 = v61
 						}
-						v20[v68] = v76
-						v64 = v20
+						v8[v56] = v64
+						v52 = v8
 					} else {
-						v64 = v20
+						v52 = v8
 					}
-					_, v84 := ast.Node(v45).(*ast.FuncLit)
-					var v85 []int
-					if v84 {
-						v88 := v64[2]
-						var v91 int
-						if (v88 < 1152921504606846976) {
-							v91 = (v88 + 1)
+					_, v72 := ast.Node(v33).(*ast.FuncLit)
+					var v73 []int
+					if v72 {
+						v76 := v52[2]
+						var v79 int
+						if (v76 < 1152921504606846976) {
+							v79 = (v76 + 1)
 						} else {
-							v91 = v88
+							v79 = v76
 						}
-						v64[2] = v91
-						v85 = v64
+						v52[2] = v79
+						v73 = v52
 					} else {
-						v85 = v64
+						v73 = v52
 					}
-					_, v100 := ast.Node(v45).(*ast.TypeSpec)
-					var v101 []int
-					if v100 {
-						v104 := v85[3]
-						var v107 int
-						if (v104 < 1152921504606846976) {
-							v107 = (v104 + 1)
+					_, v88 := ast.Node(v33).(*ast.TypeSpec)
+					var v89 []int
+					if v88 {
+						v92 := v73[3]
+						var v95 int
+						if (v92 < 1152921504606846976) {
+							v95 = (v92 + 1)
 						} else {
-							v107 = v104
+							v95 = v92
 						}
-						v85[3] = v107
-						v101 = v85
+						v73[3] = v95
+						v89 = v73
 					} else {
-						v101 = v85
+						v89 = v73
 					}
-					_, v116 := ast.Node(v45).(*ast.CallExpr)
-					var v117 []int
-					if v116 {
-						v120 := v101[4]
-						var v123 int
-						if (v120 < 1152921504606846976) {
-							v123 = (v120 + 1)
+					_, v104 := ast.Node(v33).(*ast.CallExpr)
+					var v105 []int
+					if v104 {
+						v108 := v89[4]
+						var v111 int
+						if (v108 < 1152921504606846976) {
+							v111 = (v108 + 1)
 						} else {
-							v123 = v120
+							v111 = v108
 						}
-						v101[4] = v123
-						v117 = v101
+						v89[4] = v111
+						v105 = v89
 					} else {
-						v117 = v101
+						v105 = v89
 					}
-					_, v132 := ast.Node(v45).(ast.Stmt)
-					if v132 {
-						v136 := v117[5]
-						var v139 int
-						if (v136 < 1152921504606846976) {
-							v139 = (v136 + 1)
+					_, v120 := ast.Node(v33).(ast.Stmt)
+					if v120 {
+						v124 := v105[5]
+						var v127 int
+						if (v124 < 1152921504606846976) {
+							v127 = (v124 + 1)
 						} else {
-							v139 = v136
+							v127 = v124
 						}
-						v117[5] = v139
+						v105[5] = v127
 					}
 				}
 				return true
 			}
-			ast.Inspect(v31, v44)
-			v43 = v20
+			ast.Inspect(v19, v32)
+			v31 = v8
 		}
-		v20, v21 = v43, v35
+		v8, v9 = v31, v23
 		continue
 	}
-	fmt.Println("functions", v20[0], "methods", v20[1], "literals", v20[2], "types", v20[3], "calls", v20[4], "statements", v20[5], "nodes", v20[6])
-	os.Exit(v21)
+	fmt.Println("functions", v8[0], "methods", v8[1], "literals", v8[2], "types", v8[3], "calls", v8[4], "statements", v8[5], "nodes", v8[6])
+	os.Exit(v9)
 }
 

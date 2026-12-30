@@ -15,22 +15,22 @@ import "strings"
 import "time"
 
 func GenMain() {
-	var v75c asn1.RawValue
-	var v344c bool
-	var v361c *big.Int
-	var v378c asn1.Enumerated
-	var v395c asn1.ObjectIdentifier
-	var v411c asn1.BitString
-	var v438c time.Time
-	var v466c any
-	var v586c asn1.RawValue
-	var v855c bool
-	var v872c *big.Int
-	var v889c asn1.Enumerated
-	var v906c asn1.ObjectIdentifier
-	var v922c asn1.BitString
-	var v949c time.Time
-	var v977c any
+	var v77c asn1.RawValue
+	var v346c bool
+	var v363c *big.Int
+	var v380c asn1.Enumerated
+	var v397c asn1.ObjectIdentifier
+	var v413c asn1.BitString
+	var v440c time.Time
+	var v468c any
+	var v583c asn1.RawValue
+	var v852c bool
+	var v869c *big.Int
+	var v886c asn1.Enumerated
+	var v903c asn1.ObjectIdentifier
+	var v919c asn1.BitString
+	var v946c time.Time
+	var v974c any
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -46,323 +46,325 @@ func GenMain() {
 			var v19 int
 			if (v16 == nil) {
 				var v24 int
+				var v25 error
+				var v26 int
 				if (len(v8) <= 2147483647) {
-					v27 := make([]uint32, 64)
-					var v33 int = 0
-					var v34 int = 0
-					v35 := v27
-					var v30 int
-					var v31 error
+					v29 := make([]uint32, 64)
+					var v35 int = 0
+					var v36 int = 0
+					v37 := v29
+					var v32 int
+					var v33 error
 					for {
-						if (v33 >= len(v8)) {
-							v30, v31 = 1, nil
+						if (v35 >= len(v8)) {
+							v32, v33 = 1, nil
 							break
 						}
-						if ((v34 > 0) && (v33 >= int(v35[v34]))) {
-							v34 = (v34 - 1)
+						if ((v36 > 0) && (v35 >= int(v37[v36]))) {
+							v36 = (v36 - 1)
 							continue
 						}
-						v55 := int(v35[v34])
-						var v64 int
-						if ((v34 > 0) && (v55 <= len(v8))) {
-							v64 = v55
+						v57 := int(v37[v36])
+						var v66 int
+						if ((v36 > 0) && (v57 <= len(v8))) {
+							v66 = v57
 						} else {
-							v64 = len(v8)
+							v66 = len(v8)
 						}
-						if (v33 >= v64) {
-							v71 := (errors.New("a value past the end of the one it is in"))
-							v30, v31 = 0, v71
+						if (v35 >= v66) {
+							v73 := (errors.New("a value past the end of the one it is in"))
+							v32, v33 = 0, v73
 							break
 						}
-						v75c = *new(asn1.RawValue)
-						v75 := &v75c
-						var n77 int = (v64 - v33)
-						v77 := make([]byte, n77)
-						for v78 := 0; v78 < n77; v78++ {
-							var e77 int
-							e77 = int(v8[(v33 + v78)])
-							v77[v78] = byte(e77)
+						v77c = *new(asn1.RawValue)
+						v77 := &v77c
+						var n79 int = (v66 - v35)
+						v79 := make([]byte, n79)
+						for v80 := 0; v80 < n79; v80++ {
+							var e79 int
+							e79 = int(v8[(v35 + v80)])
+							v79[v80] = byte(e79)
 						}
-						_, v82 := asn1.Unmarshal(v77, v75)
-						v83 := (v82 == nil)
-						var v84 error
-						if v83 {
-							v84 = nil
+						_, v84 := asn1.Unmarshal(v79, v77)
+						v85 := (v84 == nil)
+						var v86 error
+						if v85 {
+							v86 = nil
 						} else {
-							v84 = v82
+							v86 = v84
 						}
-						v88 := *v75
-						if (!v83) {
-							v30, v31 = 0, v84
+						v90 := *v77
+						if (!v85) {
+							v32, v33 = 0, v86
 							break
 						}
-						v93 := (v88.FullBytes)
-						v94 := (v88.Bytes)
-						v95 := len(v93)
-						v97 := (v95 - len(v94))
-						v101 := int(v88.Class)
-						v102 := int(v88.Tag)
-						v103 := int(asn1.ClassUniversal)
-						var v105 string
-						if (v101 == v103) {
-							v108 := int(asn1.TagBoolean)
-							var v110 string
-							if (v102 == v108) {
-								v110 = "BOOLEAN"
+						v95 := (v90.FullBytes)
+						v96 := (v90.Bytes)
+						v97 := len(v95)
+						v99 := (v97 - len(v96))
+						v103 := int(v90.Class)
+						v104 := int(v90.Tag)
+						v105 := int(asn1.ClassUniversal)
+						var v107 string
+						if (v103 == v105) {
+							v110 := int(asn1.TagBoolean)
+							var v112 string
+							if (v104 == v110) {
+								v112 = "BOOLEAN"
 							} else {
-								v116 := int(asn1.TagInteger)
-								var v118 string
-								if (v102 == v116) {
-									v118 = "INTEGER"
+								v118 := int(asn1.TagInteger)
+								var v120 string
+								if (v104 == v118) {
+									v120 = "INTEGER"
 								} else {
-									v124 := int(asn1.TagBitString)
-									var v126 string
-									if (v102 == v124) {
-										v126 = "BIT STRING"
+									v126 := int(asn1.TagBitString)
+									var v128 string
+									if (v104 == v126) {
+										v128 = "BIT STRING"
 									} else {
-										v132 := int(asn1.TagOctetString)
-										var v134 string
-										if (v102 == v132) {
-											v134 = "OCTET STRING"
+										v134 := int(asn1.TagOctetString)
+										var v136 string
+										if (v104 == v134) {
+											v136 = "OCTET STRING"
 										} else {
-											v140 := int(asn1.TagNull)
-											var v142 string
-											if (v102 == v140) {
-												v142 = "NULL"
+											v142 := int(asn1.TagNull)
+											var v144 string
+											if (v104 == v142) {
+												v144 = "NULL"
 											} else {
-												v148 := int(asn1.TagOID)
-												var v150 string
-												if (v102 == v148) {
-													v150 = "OBJECT"
+												v150 := int(asn1.TagOID)
+												var v152 string
+												if (v104 == v150) {
+													v152 = "OBJECT"
 												} else {
-													v156 := int(asn1.TagEnum)
-													var v158 string
-													if (v102 == v156) {
-														v158 = "ENUMERATED"
+													v158 := int(asn1.TagEnum)
+													var v160 string
+													if (v104 == v158) {
+														v160 = "ENUMERATED"
 													} else {
-														v164 := int(asn1.TagUTF8String)
-														var v166 string
-														if (v102 == v164) {
-															v166 = "UTF8STRING"
+														v166 := int(asn1.TagUTF8String)
+														var v168 string
+														if (v104 == v166) {
+															v168 = "UTF8STRING"
 														} else {
-															v172 := int(asn1.TagSequence)
-															var v174 string
-															if (v102 == v172) {
-																v174 = "SEQUENCE"
+															v174 := int(asn1.TagSequence)
+															var v176 string
+															if (v104 == v174) {
+																v176 = "SEQUENCE"
 															} else {
-																v180 := int(asn1.TagSet)
-																var v182 string
-																if (v102 == v180) {
-																	v182 = "SET"
+																v182 := int(asn1.TagSet)
+																var v184 string
+																if (v104 == v182) {
+																	v184 = "SET"
 																} else {
-																	v188 := int(asn1.TagNumericString)
-																	var v190 string
-																	if (v102 == v188) {
-																		v190 = "NUMERICSTRING"
+																	v190 := int(asn1.TagNumericString)
+																	var v192 string
+																	if (v104 == v190) {
+																		v192 = "NUMERICSTRING"
 																	} else {
-																		v196 := int(asn1.TagPrintableString)
-																		var v198 string
-																		if (v102 == v196) {
-																			v198 = "PRINTABLESTRING"
+																		v198 := int(asn1.TagPrintableString)
+																		var v200 string
+																		if (v104 == v198) {
+																			v200 = "PRINTABLESTRING"
 																		} else {
-																			v204 := int(asn1.TagT61String)
-																			var v206 string
-																			if (v102 == v204) {
-																				v206 = "T61STRING"
+																			v206 := int(asn1.TagT61String)
+																			var v208 string
+																			if (v104 == v206) {
+																				v208 = "T61STRING"
 																			} else {
-																				v212 := int(asn1.TagIA5String)
-																				var v214 string
-																				if (v102 == v212) {
-																					v214 = "IA5STRING"
+																				v214 := int(asn1.TagIA5String)
+																				var v216 string
+																				if (v104 == v214) {
+																					v216 = "IA5STRING"
 																				} else {
-																					v220 := int(asn1.TagUTCTime)
-																					var v222 string
-																					if (v102 == v220) {
-																						v222 = "UTCTIME"
+																					v222 := int(asn1.TagUTCTime)
+																					var v224 string
+																					if (v104 == v222) {
+																						v224 = "UTCTIME"
 																					} else {
-																						v228 := int(asn1.TagGeneralizedTime)
-																						var v230 string
-																						if (v102 == v228) {
-																							v230 = "GENERALIZEDTIME"
+																						v230 := int(asn1.TagGeneralizedTime)
+																						var v232 string
+																						if (v104 == v230) {
+																							v232 = "GENERALIZEDTIME"
 																						} else {
-																							v236 := int(asn1.TagGeneralString)
-																							var v238 string
-																							if (v102 == v236) {
-																								v238 = "GENERALSTRING"
+																							v238 := int(asn1.TagGeneralString)
+																							var v240 string
+																							if (v104 == v238) {
+																								v240 = "GENERALSTRING"
 																							} else {
-																								v244 := int(asn1.TagBMPString)
-																								var v246 string
-																								if (v102 == v244) {
-																									v246 = "BMPSTRING"
+																								v246 := int(asn1.TagBMPString)
+																								var v248 string
+																								if (v104 == v246) {
+																									v248 = "BMPSTRING"
 																								} else {
-																									v246 = (fmt.Sprintf("[UNIVERSAL %d]", v102))
+																									v248 = (fmt.Sprintf("[UNIVERSAL %d]", v104))
 																								}
-																								v238 = v246
+																								v240 = v248
 																							}
-																							v230 = v238
+																							v232 = v240
 																						}
-																						v222 = v230
+																						v224 = v232
 																					}
-																					v214 = v222
+																					v216 = v224
 																				}
-																				v206 = v214
+																				v208 = v216
 																			}
-																			v198 = v206
+																			v200 = v208
 																		}
-																		v190 = v198
+																		v192 = v200
 																	}
-																	v182 = v190
+																	v184 = v192
 																}
-																v174 = v182
+																v176 = v184
 															}
-															v166 = v174
+															v168 = v176
 														}
-														v158 = v166
+														v160 = v168
 													}
-													v150 = v158
+													v152 = v160
 												}
-												v142 = v150
+												v144 = v152
 											}
-											v134 = v142
+											v136 = v144
 										}
-										v126 = v134
+										v128 = v136
 									}
-									v118 = v126
+									v120 = v128
 								}
-								v110 = v118
+								v112 = v120
 							}
-							v105 = v110
+							v107 = v112
 						} else {
-							v257 := int(asn1.ClassContextSpecific)
-							var v259 string
-							if (v101 == v257) {
-								v259 = (fmt.Sprintf("[%d]", v102))
+							v259 := int(asn1.ClassContextSpecific)
+							var v261 string
+							if (v103 == v259) {
+								v261 = (fmt.Sprintf("[%d]", v104))
 							} else {
-								v267 := int(asn1.ClassApplication)
-								var v269 string
-								if (v101 == v267) {
-									v269 = (fmt.Sprintf("[APPLICATION %d]", v102))
+								v269 := int(asn1.ClassApplication)
+								var v271 string
+								if (v103 == v269) {
+									v271 = (fmt.Sprintf("[APPLICATION %d]", v104))
 								} else {
-									v269 = (fmt.Sprintf("[PRIVATE %d]", v102))
+									v271 = (fmt.Sprintf("[PRIVATE %d]", v104))
 								}
-								v259 = v269
+								v261 = v271
 							}
-							v105 = v259
+							v107 = v261
 						}
-						fmt.Fprintf(v15, "%5d %d+%d %s%s", v33, v97, len(v94), (strings.Repeat("  ", v34)), v105)
-						if ((v95 == 0) || ((v97 <= 0) || (v95 > (v64 - v33)))) {
-							v300 := (errors.New("no value"))
-							v30, v31 = 0, v300
+						fmt.Fprintf(v15, "%5d %d+%d %s%s", v35, v99, len(v96), (strings.Repeat("  ", v36)), v107)
+						if ((v97 == 0) || ((v99 <= 0) || (v97 > (v66 - v35)))) {
+							v302 := (errors.New("no value"))
+							v32, v33 = 0, v302
 							break
 						}
-						v304 := (v33 + v95)
-						v305 := (v33 + v97)
-						if (v88.IsCompound) {
+						v306 := (v35 + v97)
+						v307 := (v35 + v99)
+						if (v90.IsCompound) {
 							fmt.Fprintln(v15)
-							if (v34 >= 63) {
-								v314 := (errors.New("values too deep"))
-								v30, v31 = 0, v314
+							if (v36 >= 63) {
+								v316 := (errors.New("values too deep"))
+								v32, v33 = 0, v316
 								break
 							}
-							v35[(v34 + 1)] = uint32(v304)
-							v33, v34 = v305, (v34 + 1)
+							v37[(v36 + 1)] = uint32(v306)
+							v35, v36 = v307, (v36 + 1)
 							continue
 						}
-						v323 := int(v88.Tag)
-						v324 := int(asn1.ClassUniversal)
-						var v326 int
-						var v327 string
-						var v328 error
-						if (int(v88.Class) == v324) {
-							v331 := int(asn1.TagNull)
-							if (v323 == v331) {
-								v326, v327, v328 = 0, "", nil
+						v325 := int(v90.Tag)
+						v326 := int(asn1.ClassUniversal)
+						var v328 int
+						var v329 string
+						var v330 error
+						if (int(v90.Class) == v326) {
+							v333 := int(asn1.TagNull)
+							if (v325 == v333) {
+								v328, v329, v330 = 0, "", nil
 							} else {
-								v340 := int(asn1.TagBoolean)
-								if (v323 == v340) {
-									v344c = false
-									v344 := &v344c
-									_, v346 := asn1.Unmarshal(v93, v344)
-									v348 := *v344
-									if (v346 == nil) {
-										v326, v327, v328 = 0, (fmt.Sprint(v348)), nil
+								v342 := int(asn1.TagBoolean)
+								if (v325 == v342) {
+									v346c = false
+									v346 := &v346c
+									_, v348 := asn1.Unmarshal(v95, v346)
+									v350 := *v346
+									if (v348 == nil) {
+										v328, v329, v330 = 0, (fmt.Sprint(v350)), nil
 									} else {
-										v326, v327, v328 = 1, "", v346
+										v328, v329, v330 = 1, "", v348
 									}
 								} else {
-									v357 := int(asn1.TagInteger)
-									if (v323 == v357) {
-										v361c = nil
-										v361 := &v361c
-										_, v363 := asn1.Unmarshal(v93, v361)
-										v365 := *v361
-										if (v363 == nil) {
-											v326, v327, v328 = 0, (fmt.Sprint(v365)), nil
+									v359 := int(asn1.TagInteger)
+									if (v325 == v359) {
+										v363c = nil
+										v363 := &v363c
+										_, v365 := asn1.Unmarshal(v95, v363)
+										v367 := *v363
+										if (v365 == nil) {
+											v328, v329, v330 = 0, (fmt.Sprint(v367)), nil
 										} else {
-											v326, v327, v328 = 1, "", v363
+											v328, v329, v330 = 1, "", v365
 										}
 									} else {
-										v374 := int(asn1.TagEnum)
-										if (v323 == v374) {
-											v378c = *new(asn1.Enumerated)
-											v378 := &v378c
-											_, v380 := asn1.Unmarshal(v93, v378)
-											v382 := *v378
-											if (v380 == nil) {
-												v326, v327, v328 = 0, (strconv.Itoa(int(int(v382)))), nil
+										v376 := int(asn1.TagEnum)
+										if (v325 == v376) {
+											v380c = *new(asn1.Enumerated)
+											v380 := &v380c
+											_, v382 := asn1.Unmarshal(v95, v380)
+											v384 := *v380
+											if (v382 == nil) {
+												v328, v329, v330 = 0, (strconv.Itoa(int(int(v384)))), nil
 											} else {
-												v326, v327, v328 = 1, "", v380
+												v328, v329, v330 = 1, "", v382
 											}
 										} else {
-											v391 := int(asn1.TagOID)
-											if (v323 == v391) {
-												v395c = *new(asn1.ObjectIdentifier)
-												v395 := &v395c
-												_, v397 := asn1.Unmarshal(v93, v395)
-												v399 := *v395
-												if (v397 == nil) {
-													v326, v327, v328 = 0, (v399.String()), nil
+											v393 := int(asn1.TagOID)
+											if (v325 == v393) {
+												v397c = *new(asn1.ObjectIdentifier)
+												v397 := &v397c
+												_, v399 := asn1.Unmarshal(v95, v397)
+												v401 := *v397
+												if (v399 == nil) {
+													v328, v329, v330 = 0, (v401.String()), nil
 												} else {
-													v326, v327, v328 = 1, "", v397
+													v328, v329, v330 = 1, "", v399
 												}
 											} else {
-												v407 := int(asn1.TagBitString)
-												if (v323 == v407) {
-													v411c = *new(asn1.BitString)
-													v411 := &v411c
-													_, v413 := asn1.Unmarshal(v93, v411)
-													v415 := *v411
-													if (v413 == nil) {
-														v326, v327, v328 = 0, (fmt.Sprintf("%d bits %s", int(v415.BitLength), (hex.EncodeToString((v415.Bytes))))), nil
+												v409 := int(asn1.TagBitString)
+												if (v325 == v409) {
+													v413c = *new(asn1.BitString)
+													v413 := &v413c
+													_, v415 := asn1.Unmarshal(v95, v413)
+													v417 := *v413
+													if (v415 == nil) {
+														v328, v329, v330 = 0, (fmt.Sprintf("%d bits %s", int(v417.BitLength), (hex.EncodeToString((v417.Bytes))))), nil
 													} else {
-														v326, v327, v328 = 1, "", v413
+														v328, v329, v330 = 1, "", v415
 													}
 												} else {
-													v428 := int(asn1.TagUTCTime)
-													if ((v323 == v428) || (v323 == int(asn1.TagGeneralizedTime))) {
-														v438c = *new(time.Time)
-														v438 := &v438c
-														_, v440 := asn1.Unmarshal(v93, v438)
-														v442 := *v438
-														if (v440 == nil) {
-															v443 := (time.RFC3339)
-															v326, v327, v328 = 0, (v442.Format(v443)), nil
+													v430 := int(asn1.TagUTCTime)
+													if ((v325 == v430) || (v325 == int(asn1.TagGeneralizedTime))) {
+														v440c = *new(time.Time)
+														v440 := &v440c
+														_, v442 := asn1.Unmarshal(v95, v440)
+														v444 := *v440
+														if (v442 == nil) {
+															v445 := (time.RFC3339)
+															v328, v329, v330 = 0, (v444.Format(v445)), nil
 														} else {
-															v326, v327, v328 = 1, "", v440
+															v328, v329, v330 = 1, "", v442
 														}
 													} else {
-														v451 := int(asn1.TagOctetString)
-														if ((v323 == v451) || (v323 == int(asn1.TagGeneralString))) {
-															v326, v327, v328 = 0, (hex.EncodeToString(v94)), nil
+														v453 := int(asn1.TagOctetString)
+														if ((v325 == v453) || (v325 == int(asn1.TagGeneralString))) {
+															v328, v329, v330 = 0, (hex.EncodeToString(v96)), nil
 														} else {
-															v466c = nil
-															v466 := &v466c
-															_, v468 := asn1.Unmarshal(v93, v466)
-															v470 := *v466
-															if (v468 == nil) {
-																v326, v327, v328 = 0, (fmt.Sprintf("%q", v470)), nil
+															v468c = nil
+															v468 := &v468c
+															_, v470 := asn1.Unmarshal(v95, v468)
+															v472 := *v468
+															if (v470 == nil) {
+																v328, v329, v330 = 0, (fmt.Sprintf("%q", v472)), nil
 															} else {
-																v326, v327, v328 = 1, "", v468
+																v328, v329, v330 = 1, "", v470
 															}
 														}
 													}
@@ -373,361 +375,360 @@ func GenMain() {
 								}
 							}
 						} else {
-							v326, v327, v328 = 0, (hex.EncodeToString(v94)), nil
+							v328, v329, v330 = 0, (hex.EncodeToString(v96)), nil
 						}
-						if (v326 == 1) {
+						if (v328 == 1) {
 							fmt.Fprintln(v15)
-							v30, v31 = 0, v328
+							v32, v33 = 0, v330
 							break
 						}
-						fmt.Fprintln(v15, "", v327)
-						v33 = v304
+						fmt.Fprintln(v15, "", v329)
+						v35 = v306
 						continue
 					}
-					var v497 int
-					if (v30 == 1) {
-						v497 = 0
-					} else {
-						v15.Flush()
-						v502 := (os.Stderr)
-						fmt.Fprintln(v502, "derdump: at", v33, ":", v31)
-						v497 = 1
-					}
-					v24 = v497
+					v24, v25, v26 = v32, v33, v35
 				} else {
-					v511 := (errors.New("more than 2 GB"))
-					v15.Flush()
-					v513 := (os.Stderr)
-					fmt.Fprintln(v513, "derdump: at", 0, ":", v511)
-					v24 = 1
+					v499 := (errors.New("more than 2 GB"))
+					v24, v25, v26 = 0, v499, 0
 				}
-				v19 = v24
+				var v504 int
+				if (v24 == 1) {
+					v504 = 0
+				} else {
+					v15.Flush()
+					v509 := (os.Stderr)
+					fmt.Fprintln(v509, "derdump: at", v26, ":", v25)
+					v504 = 1
+				}
+				v19 = v504
 			} else {
-				v524 := v16
-				v525 := v17
-				var v526 int = 0
-				var v523 int
+				v519 := v16
+				v520 := v17
+				var v521 int = 0
+				var v518 int
 				for {
-					fmt.Fprintln(v15, (v524.Type))
-					v531 := (v524.Bytes)
-					var v535 int
-					if (len(v531) <= 2147483647) {
-						v538 := make([]uint32, 64)
-						var v544 int = 0
-						var v545 int = 0
-						v546 := v538
-						var v541 int
-						var v542 error
+					fmt.Fprintln(v15, (v519.Type))
+					v526 := (v519.Bytes)
+					var v530 int
+					var v531 error
+					var v532 int
+					if (len(v526) <= 2147483647) {
+						v535 := make([]uint32, 64)
+						var v541 int = 0
+						var v542 int = 0
+						v543 := v535
+						var v538 int
+						var v539 error
 						for {
-							if (v544 >= len(v531)) {
-								v541, v542 = 1, nil
+							if (v541 >= len(v526)) {
+								v538, v539 = 1, nil
 								break
 							}
-							if ((v545 > 0) && (v544 >= int(v546[v545]))) {
-								v545 = (v545 - 1)
+							if ((v542 > 0) && (v541 >= int(v543[v542]))) {
+								v542 = (v542 - 1)
 								continue
 							}
-							v566 := int(v546[v545])
-							var v575 int
-							if ((v545 > 0) && (v566 <= len(v531))) {
-								v575 = v566
+							v563 := int(v543[v542])
+							var v572 int
+							if ((v542 > 0) && (v563 <= len(v526))) {
+								v572 = v563
 							} else {
-								v575 = len(v531)
+								v572 = len(v526)
 							}
-							if (v544 >= v575) {
-								v582 := (errors.New("a value past the end of the one it is in"))
-								v541, v542 = 0, v582
+							if (v541 >= v572) {
+								v579 := (errors.New("a value past the end of the one it is in"))
+								v538, v539 = 0, v579
 								break
 							}
-							v586c = *new(asn1.RawValue)
-							v586 := &v586c
-							var n588 int = (v575 - v544)
-							v588 := make([]byte, n588)
-							for v589 := 0; v589 < n588; v589++ {
-								var e588 int
-								e588 = int(v531[(v544 + v589)])
-								v588[v589] = byte(e588)
+							v583c = *new(asn1.RawValue)
+							v583 := &v583c
+							var n585 int = (v572 - v541)
+							v585 := make([]byte, n585)
+							for v586 := 0; v586 < n585; v586++ {
+								var e585 int
+								e585 = int(v526[(v541 + v586)])
+								v585[v586] = byte(e585)
 							}
-							_, v593 := asn1.Unmarshal(v588, v586)
-							v594 := (v593 == nil)
-							var v595 error
-							if v594 {
-								v595 = nil
+							_, v590 := asn1.Unmarshal(v585, v583)
+							v591 := (v590 == nil)
+							var v592 error
+							if v591 {
+								v592 = nil
 							} else {
-								v595 = v593
+								v592 = v590
 							}
-							v599 := *v586
-							if (!v594) {
-								v541, v542 = 0, v595
+							v596 := *v583
+							if (!v591) {
+								v538, v539 = 0, v592
 								break
 							}
-							v604 := (v599.FullBytes)
-							v605 := (v599.Bytes)
-							v606 := len(v604)
-							v608 := (v606 - len(v605))
-							v612 := int(v599.Class)
-							v613 := int(v599.Tag)
-							v614 := int(asn1.ClassUniversal)
-							var v616 string
-							if (v612 == v614) {
-								v619 := int(asn1.TagBoolean)
-								var v621 string
-								if (v613 == v619) {
-									v621 = "BOOLEAN"
+							v601 := (v596.FullBytes)
+							v602 := (v596.Bytes)
+							v603 := len(v601)
+							v605 := (v603 - len(v602))
+							v609 := int(v596.Class)
+							v610 := int(v596.Tag)
+							v611 := int(asn1.ClassUniversal)
+							var v613 string
+							if (v609 == v611) {
+								v616 := int(asn1.TagBoolean)
+								var v618 string
+								if (v610 == v616) {
+									v618 = "BOOLEAN"
 								} else {
-									v627 := int(asn1.TagInteger)
-									var v629 string
-									if (v613 == v627) {
-										v629 = "INTEGER"
+									v624 := int(asn1.TagInteger)
+									var v626 string
+									if (v610 == v624) {
+										v626 = "INTEGER"
 									} else {
-										v635 := int(asn1.TagBitString)
-										var v637 string
-										if (v613 == v635) {
-											v637 = "BIT STRING"
+										v632 := int(asn1.TagBitString)
+										var v634 string
+										if (v610 == v632) {
+											v634 = "BIT STRING"
 										} else {
-											v643 := int(asn1.TagOctetString)
-											var v645 string
-											if (v613 == v643) {
-												v645 = "OCTET STRING"
+											v640 := int(asn1.TagOctetString)
+											var v642 string
+											if (v610 == v640) {
+												v642 = "OCTET STRING"
 											} else {
-												v651 := int(asn1.TagNull)
-												var v653 string
-												if (v613 == v651) {
-													v653 = "NULL"
+												v648 := int(asn1.TagNull)
+												var v650 string
+												if (v610 == v648) {
+													v650 = "NULL"
 												} else {
-													v659 := int(asn1.TagOID)
-													var v661 string
-													if (v613 == v659) {
-														v661 = "OBJECT"
+													v656 := int(asn1.TagOID)
+													var v658 string
+													if (v610 == v656) {
+														v658 = "OBJECT"
 													} else {
-														v667 := int(asn1.TagEnum)
-														var v669 string
-														if (v613 == v667) {
-															v669 = "ENUMERATED"
+														v664 := int(asn1.TagEnum)
+														var v666 string
+														if (v610 == v664) {
+															v666 = "ENUMERATED"
 														} else {
-															v675 := int(asn1.TagUTF8String)
-															var v677 string
-															if (v613 == v675) {
-																v677 = "UTF8STRING"
+															v672 := int(asn1.TagUTF8String)
+															var v674 string
+															if (v610 == v672) {
+																v674 = "UTF8STRING"
 															} else {
-																v683 := int(asn1.TagSequence)
-																var v685 string
-																if (v613 == v683) {
-																	v685 = "SEQUENCE"
+																v680 := int(asn1.TagSequence)
+																var v682 string
+																if (v610 == v680) {
+																	v682 = "SEQUENCE"
 																} else {
-																	v691 := int(asn1.TagSet)
-																	var v693 string
-																	if (v613 == v691) {
-																		v693 = "SET"
+																	v688 := int(asn1.TagSet)
+																	var v690 string
+																	if (v610 == v688) {
+																		v690 = "SET"
 																	} else {
-																		v699 := int(asn1.TagNumericString)
-																		var v701 string
-																		if (v613 == v699) {
-																			v701 = "NUMERICSTRING"
+																		v696 := int(asn1.TagNumericString)
+																		var v698 string
+																		if (v610 == v696) {
+																			v698 = "NUMERICSTRING"
 																		} else {
-																			v707 := int(asn1.TagPrintableString)
-																			var v709 string
-																			if (v613 == v707) {
-																				v709 = "PRINTABLESTRING"
+																			v704 := int(asn1.TagPrintableString)
+																			var v706 string
+																			if (v610 == v704) {
+																				v706 = "PRINTABLESTRING"
 																			} else {
-																				v715 := int(asn1.TagT61String)
-																				var v717 string
-																				if (v613 == v715) {
-																					v717 = "T61STRING"
+																				v712 := int(asn1.TagT61String)
+																				var v714 string
+																				if (v610 == v712) {
+																					v714 = "T61STRING"
 																				} else {
-																					v723 := int(asn1.TagIA5String)
-																					var v725 string
-																					if (v613 == v723) {
-																						v725 = "IA5STRING"
+																					v720 := int(asn1.TagIA5String)
+																					var v722 string
+																					if (v610 == v720) {
+																						v722 = "IA5STRING"
 																					} else {
-																						v731 := int(asn1.TagUTCTime)
-																						var v733 string
-																						if (v613 == v731) {
-																							v733 = "UTCTIME"
+																						v728 := int(asn1.TagUTCTime)
+																						var v730 string
+																						if (v610 == v728) {
+																							v730 = "UTCTIME"
 																						} else {
-																							v739 := int(asn1.TagGeneralizedTime)
-																							var v741 string
-																							if (v613 == v739) {
-																								v741 = "GENERALIZEDTIME"
+																							v736 := int(asn1.TagGeneralizedTime)
+																							var v738 string
+																							if (v610 == v736) {
+																								v738 = "GENERALIZEDTIME"
 																							} else {
-																								v747 := int(asn1.TagGeneralString)
-																								var v749 string
-																								if (v613 == v747) {
-																									v749 = "GENERALSTRING"
+																								v744 := int(asn1.TagGeneralString)
+																								var v746 string
+																								if (v610 == v744) {
+																									v746 = "GENERALSTRING"
 																								} else {
-																									v755 := int(asn1.TagBMPString)
-																									var v757 string
-																									if (v613 == v755) {
-																										v757 = "BMPSTRING"
+																									v752 := int(asn1.TagBMPString)
+																									var v754 string
+																									if (v610 == v752) {
+																										v754 = "BMPSTRING"
 																									} else {
-																										v757 = (fmt.Sprintf("[UNIVERSAL %d]", v613))
+																										v754 = (fmt.Sprintf("[UNIVERSAL %d]", v610))
 																									}
-																									v749 = v757
+																									v746 = v754
 																								}
-																								v741 = v749
+																								v738 = v746
 																							}
-																							v733 = v741
+																							v730 = v738
 																						}
-																						v725 = v733
+																						v722 = v730
 																					}
-																					v717 = v725
+																					v714 = v722
 																				}
-																				v709 = v717
+																				v706 = v714
 																			}
-																			v701 = v709
+																			v698 = v706
 																		}
-																		v693 = v701
+																		v690 = v698
 																	}
-																	v685 = v693
+																	v682 = v690
 																}
-																v677 = v685
+																v674 = v682
 															}
-															v669 = v677
+															v666 = v674
 														}
-														v661 = v669
+														v658 = v666
 													}
-													v653 = v661
+													v650 = v658
 												}
-												v645 = v653
+												v642 = v650
 											}
-											v637 = v645
+											v634 = v642
 										}
-										v629 = v637
+										v626 = v634
 									}
-									v621 = v629
+									v618 = v626
 								}
-								v616 = v621
+								v613 = v618
 							} else {
-								v768 := int(asn1.ClassContextSpecific)
-								var v770 string
-								if (v612 == v768) {
-									v770 = (fmt.Sprintf("[%d]", v613))
+								v765 := int(asn1.ClassContextSpecific)
+								var v767 string
+								if (v609 == v765) {
+									v767 = (fmt.Sprintf("[%d]", v610))
 								} else {
-									v778 := int(asn1.ClassApplication)
-									var v780 string
-									if (v612 == v778) {
-										v780 = (fmt.Sprintf("[APPLICATION %d]", v613))
+									v775 := int(asn1.ClassApplication)
+									var v777 string
+									if (v609 == v775) {
+										v777 = (fmt.Sprintf("[APPLICATION %d]", v610))
 									} else {
-										v780 = (fmt.Sprintf("[PRIVATE %d]", v613))
+										v777 = (fmt.Sprintf("[PRIVATE %d]", v610))
 									}
-									v770 = v780
+									v767 = v777
 								}
-								v616 = v770
+								v613 = v767
 							}
-							fmt.Fprintf(v15, "%5d %d+%d %s%s", v544, v608, len(v605), (strings.Repeat("  ", v545)), v616)
-							if ((v606 == 0) || ((v608 <= 0) || (v606 > (v575 - v544)))) {
-								v811 := (errors.New("no value"))
-								v541, v542 = 0, v811
+							fmt.Fprintf(v15, "%5d %d+%d %s%s", v541, v605, len(v602), (strings.Repeat("  ", v542)), v613)
+							if ((v603 == 0) || ((v605 <= 0) || (v603 > (v572 - v541)))) {
+								v808 := (errors.New("no value"))
+								v538, v539 = 0, v808
 								break
 							}
-							v815 := (v544 + v606)
-							v816 := (v544 + v608)
-							if (v599.IsCompound) {
+							v812 := (v541 + v603)
+							v813 := (v541 + v605)
+							if (v596.IsCompound) {
 								fmt.Fprintln(v15)
-								if (v545 >= 63) {
-									v825 := (errors.New("values too deep"))
-									v541, v542 = 0, v825
+								if (v542 >= 63) {
+									v822 := (errors.New("values too deep"))
+									v538, v539 = 0, v822
 									break
 								}
-								v546[(v545 + 1)] = uint32(v815)
-								v544, v545 = v816, (v545 + 1)
+								v543[(v542 + 1)] = uint32(v812)
+								v541, v542 = v813, (v542 + 1)
 								continue
 							}
-							v834 := int(v599.Tag)
-							v835 := int(asn1.ClassUniversal)
-							var v837 int
-							var v838 string
-							var v839 error
-							if (int(v599.Class) == v835) {
-								v842 := int(asn1.TagNull)
-								if (v834 == v842) {
-									v837, v838, v839 = 0, "", nil
+							v831 := int(v596.Tag)
+							v832 := int(asn1.ClassUniversal)
+							var v834 int
+							var v835 string
+							var v836 error
+							if (int(v596.Class) == v832) {
+								v839 := int(asn1.TagNull)
+								if (v831 == v839) {
+									v834, v835, v836 = 0, "", nil
 								} else {
-									v851 := int(asn1.TagBoolean)
-									if (v834 == v851) {
-										v855c = false
-										v855 := &v855c
-										_, v857 := asn1.Unmarshal(v604, v855)
-										v859 := *v855
-										if (v857 == nil) {
-											v837, v838, v839 = 0, (fmt.Sprint(v859)), nil
+									v848 := int(asn1.TagBoolean)
+									if (v831 == v848) {
+										v852c = false
+										v852 := &v852c
+										_, v854 := asn1.Unmarshal(v601, v852)
+										v856 := *v852
+										if (v854 == nil) {
+											v834, v835, v836 = 0, (fmt.Sprint(v856)), nil
 										} else {
-											v837, v838, v839 = 1, "", v857
+											v834, v835, v836 = 1, "", v854
 										}
 									} else {
-										v868 := int(asn1.TagInteger)
-										if (v834 == v868) {
-											v872c = nil
-											v872 := &v872c
-											_, v874 := asn1.Unmarshal(v604, v872)
-											v876 := *v872
-											if (v874 == nil) {
-												v837, v838, v839 = 0, (fmt.Sprint(v876)), nil
+										v865 := int(asn1.TagInteger)
+										if (v831 == v865) {
+											v869c = nil
+											v869 := &v869c
+											_, v871 := asn1.Unmarshal(v601, v869)
+											v873 := *v869
+											if (v871 == nil) {
+												v834, v835, v836 = 0, (fmt.Sprint(v873)), nil
 											} else {
-												v837, v838, v839 = 1, "", v874
+												v834, v835, v836 = 1, "", v871
 											}
 										} else {
-											v885 := int(asn1.TagEnum)
-											if (v834 == v885) {
-												v889c = *new(asn1.Enumerated)
-												v889 := &v889c
-												_, v891 := asn1.Unmarshal(v604, v889)
-												v893 := *v889
-												if (v891 == nil) {
-													v837, v838, v839 = 0, (strconv.Itoa(int(int(v893)))), nil
+											v882 := int(asn1.TagEnum)
+											if (v831 == v882) {
+												v886c = *new(asn1.Enumerated)
+												v886 := &v886c
+												_, v888 := asn1.Unmarshal(v601, v886)
+												v890 := *v886
+												if (v888 == nil) {
+													v834, v835, v836 = 0, (strconv.Itoa(int(int(v890)))), nil
 												} else {
-													v837, v838, v839 = 1, "", v891
+													v834, v835, v836 = 1, "", v888
 												}
 											} else {
-												v902 := int(asn1.TagOID)
-												if (v834 == v902) {
-													v906c = *new(asn1.ObjectIdentifier)
-													v906 := &v906c
-													_, v908 := asn1.Unmarshal(v604, v906)
-													v910 := *v906
-													if (v908 == nil) {
-														v837, v838, v839 = 0, (v910.String()), nil
+												v899 := int(asn1.TagOID)
+												if (v831 == v899) {
+													v903c = *new(asn1.ObjectIdentifier)
+													v903 := &v903c
+													_, v905 := asn1.Unmarshal(v601, v903)
+													v907 := *v903
+													if (v905 == nil) {
+														v834, v835, v836 = 0, (v907.String()), nil
 													} else {
-														v837, v838, v839 = 1, "", v908
+														v834, v835, v836 = 1, "", v905
 													}
 												} else {
-													v918 := int(asn1.TagBitString)
-													if (v834 == v918) {
-														v922c = *new(asn1.BitString)
-														v922 := &v922c
-														_, v924 := asn1.Unmarshal(v604, v922)
-														v926 := *v922
-														if (v924 == nil) {
-															v837, v838, v839 = 0, (fmt.Sprintf("%d bits %s", int(v926.BitLength), (hex.EncodeToString((v926.Bytes))))), nil
+													v915 := int(asn1.TagBitString)
+													if (v831 == v915) {
+														v919c = *new(asn1.BitString)
+														v919 := &v919c
+														_, v921 := asn1.Unmarshal(v601, v919)
+														v923 := *v919
+														if (v921 == nil) {
+															v834, v835, v836 = 0, (fmt.Sprintf("%d bits %s", int(v923.BitLength), (hex.EncodeToString((v923.Bytes))))), nil
 														} else {
-															v837, v838, v839 = 1, "", v924
+															v834, v835, v836 = 1, "", v921
 														}
 													} else {
-														v939 := int(asn1.TagUTCTime)
-														if ((v834 == v939) || (v834 == int(asn1.TagGeneralizedTime))) {
-															v949c = *new(time.Time)
-															v949 := &v949c
-															_, v951 := asn1.Unmarshal(v604, v949)
-															v953 := *v949
-															if (v951 == nil) {
-																v954 := (time.RFC3339)
-																v837, v838, v839 = 0, (v953.Format(v954)), nil
+														v936 := int(asn1.TagUTCTime)
+														if ((v831 == v936) || (v831 == int(asn1.TagGeneralizedTime))) {
+															v946c = *new(time.Time)
+															v946 := &v946c
+															_, v948 := asn1.Unmarshal(v601, v946)
+															v950 := *v946
+															if (v948 == nil) {
+																v951 := (time.RFC3339)
+																v834, v835, v836 = 0, (v950.Format(v951)), nil
 															} else {
-																v837, v838, v839 = 1, "", v951
+																v834, v835, v836 = 1, "", v948
 															}
 														} else {
-															v962 := int(asn1.TagOctetString)
-															if ((v834 == v962) || (v834 == int(asn1.TagGeneralString))) {
-																v837, v838, v839 = 0, (hex.EncodeToString(v605)), nil
+															v959 := int(asn1.TagOctetString)
+															if ((v831 == v959) || (v831 == int(asn1.TagGeneralString))) {
+																v834, v835, v836 = 0, (hex.EncodeToString(v602)), nil
 															} else {
-																v977c = nil
-																v977 := &v977c
-																_, v979 := asn1.Unmarshal(v604, v977)
-																v981 := *v977
-																if (v979 == nil) {
-																	v837, v838, v839 = 0, (fmt.Sprintf("%q", v981)), nil
+																v974c = nil
+																v974 := &v974c
+																_, v976 := asn1.Unmarshal(v601, v974)
+																v978 := *v974
+																if (v976 == nil) {
+																	v834, v835, v836 = 0, (fmt.Sprintf("%q", v978)), nil
 																} else {
-																	v837, v838, v839 = 1, "", v979
+																	v834, v835, v836 = 1, "", v976
 																}
 															}
 														}
@@ -738,68 +739,65 @@ func GenMain() {
 									}
 								}
 							} else {
-								v837, v838, v839 = 0, (hex.EncodeToString(v605)), nil
+								v834, v835, v836 = 0, (hex.EncodeToString(v602)), nil
 							}
-							if (v837 == 1) {
+							if (v834 == 1) {
 								fmt.Fprintln(v15)
-								v541, v542 = 0, v839
+								v538, v539 = 0, v836
 								break
 							}
-							fmt.Fprintln(v15, "", v838)
-							v544 = v815
+							fmt.Fprintln(v15, "", v835)
+							v541 = v812
 							continue
 						}
-						var v1008 int
-						if (v541 == 1) {
-							v1008 = 0
-						} else {
-							v15.Flush()
-							v1013 := (os.Stderr)
-							fmt.Fprintln(v1013, "derdump: at", v544, ":", v542)
-							v1008 = 1
-						}
-						v535 = v1008
+						v530, v531, v532 = v538, v539, v541
 					} else {
-						v1022 := (errors.New("more than 2 GB"))
+						v1005 := (errors.New("more than 2 GB"))
+						v530, v531, v532 = 0, v1005, 0
+					}
+					var v1010 int
+					if (v530 == 1) {
+						v1010 = 0
+					} else {
 						v15.Flush()
-						v1024 := (os.Stderr)
-						fmt.Fprintln(v1024, "derdump: at", 0, ":", v1022)
-						v535 = 1
+						v1015 := (os.Stderr)
+						fmt.Fprintln(v1015, "derdump: at", v532, ":", v531)
+						v1010 = 1
 					}
-					v1032, v1033 := pem.Decode(v525)
-					v1034 := (v1032 == nil)
-					var v1035 *pem.Block
-					if v1034 {
-						v1035 = nil
+					v1022, v1023 := pem.Decode(v520)
+					v1024 := (v1022 == nil)
+					var v1025 *pem.Block
+					if v1024 {
+						v1025 = nil
 					} else {
-						v1035 = v1032
+						v1025 = v1022
 					}
-					var v1040 int
-					if (v535 > v526) {
-						v1040 = v535
+					var v1030 int
+					if (v1010 > v521) {
+						v1030 = v1010
 					} else {
-						v1040 = v526
+						v1030 = v521
 					}
-					if (!v1034) {
-						v524, v525, v526 = v1035, v1033, v1040
+					if (!v1024) {
+						v519, v520, v521 = v1025, v1023, v1030
 						continue
 					}
-					v523 = v1040
+					v518 = v1030
 					break
 				}
-				v19 = v523
+				v19 = v518
 			}
 			v15.Flush()
 			v11 = v19
 		} else {
-			v1051 := (os.Stderr)
-			fmt.Fprintln(v1051, "derdump:", v9)
+			v1041 := (os.Stderr)
+			fmt.Fprintln(v1041, "derdump:", v9)
 			v11 = 1
 		}
 		v4 = v11
 	} else {
-		v1058 := (os.Stderr)
-		fmt.Fprintln(v1058, "usage: derdump FILE")
+		v1048 := (os.Stderr)
+		fmt.Fprintln(v1048, "usage: derdump FILE")
 		v4 = 2
 	}
 	os.Exit(v4)

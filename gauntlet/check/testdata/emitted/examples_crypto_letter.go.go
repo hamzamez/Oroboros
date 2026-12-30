@@ -125,244 +125,217 @@ func GenMain() {
 									break
 								}
 								v186 := make([]byte, 65536)
-								var v189 int = 0
-								v190 := v186
-								for ; ; v189 = (v189 + 1) {
-									if (v189 >= 65536) {
-										break
-									}
-									v190[v189] = byte(0)
-									continue
-								}
-								v199 := (os.Stdin)
-								v200h, v201 := io.ReadFull(v199, v190)
-								v200 := int(v200h)
-								var v203 int
-								var v204 error
-								if (v201 == nil) {
-									v203, v204 = 0, nil
+								v187 := (os.Stdin)
+								v188h, v189 := io.ReadFull(v187, v186)
+								v188 := int(v188h)
+								var v191 int
+								var v192 error
+								if (v189 == nil) {
+									v191, v192 = 0, nil
 								} else {
-									v207 := (io.EOF)
-									v208 := (errors.Is(v201, v207))
-									var v209 bool
-									if v208 {
-										v209 = true
+									v195 := (io.EOF)
+									v196 := (errors.Is(v189, v195))
+									var v197 bool
+									if v196 {
+										v197 = true
 									} else {
-										v211 := (io.ErrUnexpectedEOF)
-										v212 := (errors.Is(v201, v211))
-										v209 = v212
+										v199 := (io.ErrUnexpectedEOF)
+										v200 := (errors.Is(v189, v199))
+										v197 = v200
 									}
-									if v209 {
-										v203, v204 = 0, nil
+									if v197 {
+										v191, v192 = 0, nil
 									} else {
-										v203, v204 = 1, v201
+										v191, v192 = 1, v189
 									}
 								}
-								var v219 int
-								var v220 error
-								if (v203 == 0) {
-									var v224 []byte
-									if (v200 < 65536) {
-										v227 := ([]byte("last"))
-										v224 = v227
+								var v207 int
+								var v208 error
+								if (v191 == 0) {
+									var v212 []byte
+									if (v188 < 65536) {
+										v215 := ([]byte("last"))
+										v212 = v215
 									} else {
-										v230 := ([]byte("more"))
-										v224 = v230
+										v218 := ([]byte("more"))
+										v212 = v218
 									}
-									v232, v233 := v143.Seal(v224, v190[0:v200])
-									if (v233 == nil) {
-										_, v237 := v131.Write(v232)
-										if (v237 == nil) {
-											v219, v220 = 0, nil
+									v220, v221 := v143.Seal(v212, v186[0:v188])
+									if (v221 == nil) {
+										_, v225 := v131.Write(v220)
+										if (v225 == nil) {
+											v207, v208 = 0, nil
 										} else {
-											v219, v220 = 1, v237
+											v207, v208 = 1, v225
 										}
 									} else {
-										v219, v220 = 1, v233
+										v207, v208 = 1, v221
 									}
 								} else {
-									v219, v220 = 1, v204
+									v207, v208 = 1, v192
 								}
-								if (v219 == 1) {
-									v251 := (os.Stderr)
-									fmt.Fprintln(v251, "letter:", v220)
+								if (v207 == 1) {
+									v239 := (os.Stderr)
+									fmt.Fprintln(v239, "letter:", v208)
 									v182 = 1
 									break
 								}
-								v183 = (v200 < 65536)
+								v183 = (v188 < 65536)
 								continue
 							}
 							v177 = v182
 						} else {
-							v263 := (os.Stderr)
-							fmt.Fprintln(v263, "letter:", v175)
+							v251 := (os.Stderr)
+							fmt.Fprintln(v251, "letter:", v175)
 							v177 = 1
 						}
 						v165 = v177
 					}
 					v136 = v165
 				} else {
-					v269 := (hpke.MLKEM768X25519())
-					v270, v271 := v269.NewPrivateKey(v102)
-					var v273 int
-					if (v271 == nil) {
-						v277 := make([]byte, 1120)
-						var v280 int = 0
-						v281 := v277
-						for ; ; v280 = (v280 + 1) {
-							if (v280 >= 1120) {
-								break
-							}
-							v281[v280] = byte(0)
-							continue
-						}
-						v290 := (os.Stdin)
-						v291h, v292 := io.ReadFull(v290, v281)
-						v291 := int(v291h)
-						var v294 int
-						var v295 error
-						if (v292 == nil) {
-							v294, v295 = 0, nil
+					v257 := (hpke.MLKEM768X25519())
+					v258, v259 := v257.NewPrivateKey(v102)
+					var v261 int
+					if (v259 == nil) {
+						v265 := make([]byte, 1120)
+						v266 := (os.Stdin)
+						v267h, v268 := io.ReadFull(v266, v265)
+						v267 := int(v267h)
+						var v270 int
+						var v271 error
+						if (v268 == nil) {
+							v270, v271 = 0, nil
 						} else {
-							v298 := (io.EOF)
-							v299 := (errors.Is(v292, v298))
-							var v300 bool
-							if v299 {
-								v300 = true
+							v274 := (io.EOF)
+							v275 := (errors.Is(v268, v274))
+							var v276 bool
+							if v275 {
+								v276 = true
 							} else {
-								v302 := (io.ErrUnexpectedEOF)
-								v303 := (errors.Is(v292, v302))
-								v300 = v303
+								v278 := (io.ErrUnexpectedEOF)
+								v279 := (errors.Is(v268, v278))
+								v276 = v279
 							}
-							if v300 {
-								v294, v295 = 0, nil
+							if v276 {
+								v270, v271 = 0, nil
 							} else {
-								v294, v295 = 1, v292
+								v270, v271 = 1, v268
 							}
 						}
-						var v310 int
-						var v311 *hpke.Recipient
-						var v312 error
-						if (v294 == 0) {
-							v314 := (hpke.HKDFSHA256())
-							v315 := (hpke.ChaCha20Poly1305())
-							v317 := ([]byte("oroboros letter 1"))
-							v319, v320 := hpke.NewRecipient(v281[0:v291], v270, v314, v315, v317)
-							if (v320 == nil) {
-								v310, v311, v312 = 0, v319, nil
+						var v286 int
+						var v287 *hpke.Recipient
+						var v288 error
+						if (v270 == 0) {
+							v290 := (hpke.HKDFSHA256())
+							v291 := (hpke.ChaCha20Poly1305())
+							v293 := ([]byte("oroboros letter 1"))
+							v295, v296 := hpke.NewRecipient(v265[0:v267], v258, v290, v291, v293)
+							if (v296 == nil) {
+								v286, v287, v288 = 0, v295, nil
 							} else {
-								v310, v311, v312 = 1, nil, v320
+								v286, v287, v288 = 1, nil, v296
 							}
 						} else {
-							v310, v311, v312 = 1, nil, v295
+							v286, v287, v288 = 1, nil, v271
 						}
-						var v331 int
-						if (v310 == 1) {
-							v333 := (os.Stderr)
-							fmt.Fprintln(v333, "letter:", v312)
-							v331 = 1
+						var v307 int
+						if (v286 == 1) {
+							v309 := (os.Stderr)
+							fmt.Fprintln(v309, "letter:", v288)
+							v307 = 1
 						} else {
-							var v342 bool = false
-							var v341 int
+							var v318 bool = false
+							var v317 int
 							for {
-								if v342 {
-									v341 = 0
+								if v318 {
+									v317 = 0
 									break
 								}
-								v345 := make([]byte, 65552)
-								var v348 int = 0
-								v349 := v345
-								for ; ; v348 = (v348 + 1) {
-									if (v348 >= 65552) {
-										break
-									}
-									v349[v348] = byte(0)
-									continue
-								}
-								v358 := (os.Stdin)
-								v359h, v360 := io.ReadFull(v358, v349)
-								v359 := int(v359h)
-								var v362 int
-								var v363 error
-								if (v360 == nil) {
-									v362, v363 = 0, nil
+								v321 := make([]byte, 65552)
+								v322 := (os.Stdin)
+								v323h, v324 := io.ReadFull(v322, v321)
+								v323 := int(v323h)
+								var v326 int
+								var v327 error
+								if (v324 == nil) {
+									v326, v327 = 0, nil
 								} else {
-									v366 := (io.EOF)
-									v367 := (errors.Is(v360, v366))
-									var v368 bool
-									if v367 {
-										v368 = true
+									v330 := (io.EOF)
+									v331 := (errors.Is(v324, v330))
+									var v332 bool
+									if v331 {
+										v332 = true
 									} else {
-										v370 := (io.ErrUnexpectedEOF)
-										v371 := (errors.Is(v360, v370))
-										v368 = v371
+										v334 := (io.ErrUnexpectedEOF)
+										v335 := (errors.Is(v324, v334))
+										v332 = v335
 									}
-									if v368 {
-										v362, v363 = 0, nil
+									if v332 {
+										v326, v327 = 0, nil
 									} else {
-										v362, v363 = 1, v360
+										v326, v327 = 1, v324
 									}
 								}
-								var v378 int
-								var v379 error
-								if (v362 == 0) {
-									var v383 []byte
-									if (v359 < 65552) {
-										v386 := ([]byte("last"))
-										v383 = v386
+								var v342 int
+								var v343 error
+								if (v326 == 0) {
+									var v347 []byte
+									if (v323 < 65552) {
+										v350 := ([]byte("last"))
+										v347 = v350
 									} else {
-										v389 := ([]byte("more"))
-										v383 = v389
+										v353 := ([]byte("more"))
+										v347 = v353
 									}
-									v391, v392 := v311.Open(v383, v349[0:v359])
-									if (v392 == nil) {
-										_, v396 := v131.Write(v391)
-										if (v396 == nil) {
-											v378, v379 = 0, nil
+									v355, v356 := v287.Open(v347, v321[0:v323])
+									if (v356 == nil) {
+										_, v360 := v131.Write(v355)
+										if (v360 == nil) {
+											v342, v343 = 0, nil
 										} else {
-											v378, v379 = 1, v396
+											v342, v343 = 1, v360
 										}
 									} else {
-										v378, v379 = 1, v392
+										v342, v343 = 1, v356
 									}
 								} else {
-									v378, v379 = 1, v363
+									v342, v343 = 1, v327
 								}
-								if (v378 == 1) {
-									v410 := (os.Stderr)
-									fmt.Fprintln(v410, "letter:", v379)
-									v341 = 1
+								if (v342 == 1) {
+									v374 := (os.Stderr)
+									fmt.Fprintln(v374, "letter:", v343)
+									v317 = 1
 									break
 								}
-								v342 = (v359 < 65552)
+								v318 = (v323 < 65552)
 								continue
 							}
-							v331 = v341
+							v307 = v317
 						}
-						v273 = v331
+						v261 = v307
 					} else {
-						v421 := (os.Stderr)
-						fmt.Fprintln(v421, "letter:", v271)
-						v273 = 2
+						v385 := (os.Stderr)
+						fmt.Fprintln(v385, "letter:", v259)
+						v261 = 2
 					}
-					v136 = v273
+					v136 = v261
 				}
-				v427 := (v131.Flush())
-				v428 := (v427 == nil)
-				var v429 int
-				if v428 {
-					v429 = v136
+				v391 := (v131.Flush())
+				v392 := (v391 == nil)
+				var v393 int
+				if v392 {
+					v393 = v136
 				} else {
-					v434 := (os.Stderr)
-					fmt.Fprintln(v434, "letter:", v427)
-					v429 = 1
+					v398 := (os.Stderr)
+					fmt.Fprintln(v398, "letter:", v391)
+					v393 = 1
 				}
-				v121 = v429
+				v121 = v393
 			}
 			v94 = v121
 		} else {
-			v440 := (os.Stderr)
-			fmt.Fprintln(v440, "usage: letter keygen NAME | seal NAME.pub < FILE | open NAME.key < SEALED")
+			v404 := (os.Stderr)
+			fmt.Fprintln(v404, "usage: letter keygen NAME | seal NAME.pub < FILE | open NAME.key < SEALED")
 			v94 = 2
 		}
 		v12 = v94

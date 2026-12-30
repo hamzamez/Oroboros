@@ -135,30 +135,21 @@ export function genMain() {
 			v4.clear((WebGLRenderingContext.COLOR_BUFFER_BIT));
 			v4.drawArrays((WebGLRenderingContext.TRIANGLES), 0, 3);
 			const v153 = new Uint8Array(16384);
-			let v156 = 0;
-			let v157 = v153;
-			for (;; v156 = (v156 + 1)) {
-				if ((v156 >= 16384)) {
-					break;
-				}
-				v157[v156] = 0;
-				continue;
-			}
-			v4.readPixels(0, 0, 64, 64, (WebGLRenderingContext.RGBA), (WebGLRenderingContext.UNSIGNED_BYTE), v157);
-			let v176 = 0;
-			let v177 = 0;
-			for (;; v176 = (v176 + 1)) {
-				if ((v176 < 4096)) {
-					v177 = ((v157[(4 * v176)] > 0) ? (v177 + 1) : v177);
+			v4.readPixels(0, 0, 64, 64, (WebGLRenderingContext.RGBA), (WebGLRenderingContext.UNSIGNED_BYTE), v153);
+			let v164 = 0;
+			let v165 = 0;
+			for (;; v164 = (v164 + 1)) {
+				if ((v164 < 4096)) {
+					v165 = ((v153[(4 * v164)] > 0) ? (v165 + 1) : v165);
 					continue;
 				}
 				break;
 			}
-			const v194 = (String(v177));
-			const v196 = (document.getElementById("covered"));
-			if ((v196 === null)) {
+			const v182 = (String(v165));
+			const v184 = (document.getElementById("covered"));
+			if ((v184 === null)) {
 			} else {
-				v196.textContent = v194;
+				v184.textContent = v182;
 			}
 		}
 	}

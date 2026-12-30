@@ -10,91 +10,82 @@ import "os"
 func GenMain() {
 	v0 := (os.Args)
 	v2 := make([]int, 89)
-	var v5 int = 0
-	v6 := v2
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= 89) {
+	var v7 int = 1
+	v8 := v2
+	var v9 int = 0
+	for ; ; v7 = (v7 + 1) {
+		v10 := len(v0)
+		if (v7 >= v10) {
 			break
 		}
-		v6[v5] = 0
-		continue
-	}
-	var v19 int = 1
-	v20 := v6
-	var v21 int = 0
-	for ; ; v19 = (v19 + 1) {
-		v22 := len(v0)
-		if (v19 >= v22) {
-			break
-		}
-		v29, v30 := os.ReadFile(v0[v19])
-		var v32 []byte
-		var v33 error
-		var v34 bool
-		if (v30 == nil) {
-			v32, v33, v34 = v29, nil, false
+		v17, v18 := os.ReadFile(v0[v7])
+		var v20 []byte
+		var v21 error
+		var v22 bool
+		if (v18 == nil) {
+			v20, v21, v22 = v17, nil, false
 		} else {
-			v32, v33, v34 = nil, v30, true
+			v20, v21, v22 = nil, v18, true
 		}
-		if v34 {
-			v41 := (os.Stderr)
-			fmt.Fprintln(v41, v33)
-			v21 = 1
+		if v22 {
+			v29 := (os.Stderr)
+			fmt.Fprintln(v29, v21)
+			v9 = 1
 			continue
 		}
-		if (len(v32) <= 1073741824) {
-			v54 := (token.NewFileSet())
-			v58 := (v54.AddFile(v0[v19], -1, len(v32)))
-			v59 := int(int(scanner.ScanComments))
-			v60 := (func(f *token.File, src []byte, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, nil, scanner.Mode(mode)); return s }(v58, v32, v59))
-			var v63 int = 0
-			v64 := v20
-			var v62 []int
-			for ; ; v63 = (v63 + 1) {
-				if (v63 > ((2 * len(v32)) + 2)) {
-					v62 = v64
+		if (len(v20) <= 1073741824) {
+			v42 := (token.NewFileSet())
+			v46 := (v42.AddFile(v0[v7], -1, len(v20)))
+			v47 := int(int(scanner.ScanComments))
+			v48 := (func(f *token.File, src []byte, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, nil, scanner.Mode(mode)); return s }(v46, v20, v47))
+			var v51 int = 0
+			v52 := v8
+			var v50 []int
+			for ; ; v51 = (v51 + 1) {
+				if (v51 > ((2 * len(v20)) + 2)) {
+					v50 = v52
 					break
 				}
-				_, v76h, _ := v60.Scan()
-				v76 := int(v76h)
-				var v81 []int
-				if (v64[v76] < 1152921504606846976) {
-					v64[v76] = (v64[v76] + 1)
-					v81 = v64
+				_, v64h, _ := v48.Scan()
+				v64 := int(v64h)
+				var v69 []int
+				if (v52[v64] < 1152921504606846976) {
+					v52[v64] = (v52[v64] + 1)
+					v69 = v52
 				} else {
-					v81 = v64
+					v69 = v52
 				}
-				v88 := int(int(token.EOF))
-				if (v76 == v88) {
-					v62 = v81
+				v76 := int(int(token.EOF))
+				if (v64 == v76) {
+					v50 = v69
 					break
 				}
-				v64 = v81
+				v52 = v69
 				continue
 			}
-			var v99 int
-			if (int(v60.ErrorCount) > 0) {
-				v101 := (os.Stderr)
-				fmt.Fprintf(v101, "%s: %d wrong\n", v0[v19], int(v60.ErrorCount))
-				v99 = 1
+			var v87 int
+			if (int(v48.ErrorCount) > 0) {
+				v89 := (os.Stderr)
+				fmt.Fprintf(v89, "%s: %d wrong\n", v0[v7], int(v48.ErrorCount))
+				v87 = 1
 			} else {
-				v99 = v21
+				v87 = v9
 			}
-			v20, v21 = v62, v99
+			v8, v9 = v50, v87
 			continue
 		}
 		continue
 	}
-	var v112 int = 0
-	for ; ; v112 = (v112 + 1) {
-		if (v112 > 88) {
+	var v100 int = 0
+	for ; ; v100 = (v100 + 1) {
+		if (v100 > 88) {
 			break
 		}
-		if (v20[v112] > 0) {
-			fmt.Printf("%8d %s\n", v20[v112], (token.Token(v112).String()))
+		if (v8[v100] > 0) {
+			fmt.Printf("%8d %s\n", v8[v100], (token.Token(v100).String()))
 		}
 		continue
 	}
-	os.Exit(v21)
+	os.Exit(v9)
 }
 

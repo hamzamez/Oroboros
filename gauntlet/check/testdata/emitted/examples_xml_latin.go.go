@@ -21,85 +21,75 @@ func GenMain() {
 			v10, v11 := io.ReadAll(v4)
 			if (v11 == nil) {
 				if (len(v10) < 4611686018427387904) {
-					v20 := (2 * len(v10))
-					v21 := make([]byte, v20)
-					var v24 int = 0
-					v25 := v21
-					for ; ; v24 = (v24 + 1) {
-						if (v24 >= v20) {
-							break
-						}
-						v25[v24] = byte(0)
-						continue
-					}
-					var v39 int = 0
-					var v40 int = 0
-					v41 := v25
-					for ; ; v39 = (v39 + 1) {
-						if ((v39 < len(v10)) && (int(v10[v39]) < 128)) {
-							v41[v40] = byte(int(v10[v39]))
-							v40 = (v40 + 1)
+					v21 := make([]byte, (2 * len(v10)))
+					var v26 int = 0
+					var v27 int = 0
+					v28 := v21
+					for ; ; v26 = (v26 + 1) {
+						if ((v26 < len(v10)) && (int(v10[v26]) < 128)) {
+							v28[v27] = byte(int(v10[v26]))
+							v27 = (v27 + 1)
 							continue
 						}
-						if (v39 < len(v10)) {
-							v41[v40] = byte((192 + (int(v10[v39]) >> 6)))
-							v41[(v40 + 1)] = byte((128 + (int(v10[v39]) & 63)))
-							v40 = (v40 + 2)
+						if (v26 < len(v10)) {
+							v28[v27] = byte((192 + (int(v10[v26]) >> 6)))
+							v28[(v27 + 1)] = byte((128 + (int(v10[v26]) & 63)))
+							v27 = (v27 + 2)
 							continue
 						}
 						break
 					}
-					var n87 int = v40
-					v87 := make([]byte, n87)
-					for v88 := 0; v88 < n87; v88++ {
-						var e87 int
-						e87 = int(v41[v88])
-						v87[v88] = byte(e87)
+					var n74 int = v27
+					v74 := make([]byte, n74)
+					for v75 := 0; v75 < n74; v75++ {
+						var e74 int
+						e74 = int(v28[v75])
+						v74[v75] = byte(e74)
 					}
-					v92 := (bytes.NewReader(v87))
-					v7, v8, v9 = 0, v92, nil
+					v79 := (bytes.NewReader(v74))
+					v7, v8, v9 = 0, v79, nil
 				} else {
-					v97 := (errors.New("too long"))
-					v7, v8, v9 = 1, nil, v97
+					v84 := (errors.New("too long"))
+					v7, v8, v9 = 1, nil, v84
 				}
 			} else {
 				v7, v8, v9 = 1, nil, v11
 			}
 		} else {
-			v105 := (fmt.Errorf("no reader for %q", v3))
-			v7, v8, v9 = 1, nil, v105
+			v92 := (fmt.Errorf("no reader for %q", v3))
+			v7, v8, v9 = 1, nil, v92
 		}
 		if (v7 == 0) {
 			return v8, nil
 		}
-		v113 := (*new(io.Reader))
-		return v113, v9
+		v100 := (*new(io.Reader))
+		return v100, v9
 	}
 	v1.CharsetReader = v2
 	for {
-		v115, v116 := v1.Token()
-		v117 := (v116 == nil)
-		var v118 xml.Token
-		var v119 error
-		if v117 {
-			v118, v119 = v115, nil
+		v102, v103 := v1.Token()
+		v104 := (v103 == nil)
+		var v105 xml.Token
+		var v106 error
+		if v104 {
+			v105, v106 = v102, nil
 		} else {
-			v118, v119 = *new(xml.Token), v116
+			v105, v106 = *new(xml.Token), v103
 		}
-		if v117 {
-			v124, v125 := xml.Token(v118).(xml.CharData)
-			if v125 {
-				v127 := (string(v124))
-				fmt.Print(v127)
+		if v104 {
+			v111, v112 := xml.Token(v105).(xml.CharData)
+			if v112 {
+				v114 := (string(v111))
+				fmt.Print(v114)
 			}
 			continue
 		}
-		v131 := (io.EOF)
-		v132 := (errors.Is(v119, v131))
-		if v132 {
+		v118 := (io.EOF)
+		v119 := (errors.Is(v106, v118))
+		if v119 {
 		} else {
-			v133 := (os.Stderr)
-			fmt.Fprintln(v133, "latin:", v119)
+			v120 := (os.Stderr)
+			fmt.Fprintln(v120, "latin:", v106)
 			os.Exit(1)
 		}
 		break

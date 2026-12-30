@@ -95,27 +95,18 @@ func GenMain() {
 								fmt.Println((hex.EncodeToString(v133)), (v21 + v103))
 								v10.Close()
 								v142 := make([]byte, 8)
-								var v145 int = 0
-								v146 := v142
-								for ; ; v145 = (v145 + 1) {
-									if (v145 >= 8) {
-										break
-									}
-									v146[v145] = byte(0)
-									continue
-								}
-								v155 := (binary.BigEndian)
-								v155.PutUint64(v146, uint64((v21 + v103)))
-								v157, v158 := v22.AppendBinary(v146)
-								if (v158 == nil) {
-									v162 := (os.WriteFile(v9, v157, os.FileMode(384)))
-									if (v162 == nil) {
+								v143 := (binary.BigEndian)
+								v143.PutUint64(v142, uint64((v21 + v103)))
+								v145, v146 := v22.AppendBinary(v142)
+								if (v146 == nil) {
+									v150 := (os.WriteFile(v9, v145, os.FileMode(384)))
+									if (v150 == nil) {
 										v13, v14 = 0, nil
 									} else {
-										v13, v14 = 1, v162
+										v13, v14 = 1, v150
 									}
 								} else {
-									v13, v14 = 1, v158
+									v13, v14 = 1, v146
 								}
 							}
 						} else {
@@ -131,18 +122,18 @@ func GenMain() {
 		} else {
 			v13, v14 = 1, v11
 		}
-		var v178 int
+		var v166 int
 		if (v13 == 0) {
-			v178 = 0
+			v166 = 0
 		} else {
-			v182 := (os.Stderr)
-			fmt.Fprintln(v182, "sha3log:", v14)
-			v178 = 1
+			v170 := (os.Stderr)
+			fmt.Fprintln(v170, "sha3log:", v14)
+			v166 = 1
 		}
-		v4 = v178
+		v4 = v166
 	} else {
-		v189 := (os.Stderr)
-		fmt.Fprintln(v189, "usage: sha3log LOG STATE")
+		v177 := (os.Stderr)
+		fmt.Fprintln(v177, "usage: sha3log LOG STATE")
 		v4 = 2
 	}
 	os.Exit(v4)

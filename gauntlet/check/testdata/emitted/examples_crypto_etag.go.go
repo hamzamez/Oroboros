@@ -12,342 +12,174 @@ import "os"
 import "strconv"
 
 func GenMain() {
-	var v86c int
-	var v88c int
-	var v90c error
-	var v303c int
-	var v305c int
-	var v307c error
+	var v103c int
+	var v105c int
+	var v107c error
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
+	var v4 int
+	var v5 int
+	var v6 error
 	if v3 {
-		v6 := v0[1]
-		v7h, v8 := strconv.Atoi(v6)
-		v7 := int(v7h)
-		var v13 int
-		if (v8 == nil) {
-			var v17 int
-			if (v7 < 1) {
-				v19 := (os.Stderr)
-				fmt.Fprintln(v19, "etag:", "a part is 1 byte or more")
-				v17 = 2
+		v9 := v0[1]
+		v10h, v11 := strconv.Atoi(v9)
+		v10 := int(v10h)
+		if (v11 == nil) {
+			v4, v5, v6 = v10, 0, nil
+		} else {
+			v4, v5, v6 = v10, 1, v11
+		}
+	} else {
+		v4, v5, v6 = 8388608, 0, nil
+	}
+	v20 := len(v0)
+	v22 := (v20 > 2)
+	var v23 int
+	if v22 {
+		v25 := (os.Stderr)
+		fmt.Fprintln(v25, "etag:", "usage: etag [PART] < FILE")
+		v23 = 2
+	} else {
+		var v35 int
+		if (v5 == 1) {
+			v37 := (os.Stderr)
+			fmt.Fprintln(v37, "etag:", v6)
+			v35 = 2
+		} else {
+			var v46 int
+			if (v4 < 1) {
+				v48 := (os.Stderr)
+				fmt.Fprintln(v48, "etag:", "a part is 1 byte or more")
+				v46 = 2
 			} else {
-				v27 := (md5.New())
-				v28 := (md5.New())
-				v30 := make([]byte, 16)
-				var v33 int = 0
-				v34 := v30
-				for ; ; v33 = (v33 + 1) {
-					if (v33 >= 16) {
-						break
-					}
-					v34[v33] = byte(0)
-					continue
-				}
-				v43 := func()  {
-					v46 := make([]byte, 0)
-					v47 := (v28.Sum(v46))
-					var v51 int = 0
-					v52 := v34
-					for ; ; v51 = (v51 + 1) {
-						if ((v51 >= 16) || (v51 >= len(v47))) {
+				v56 := (md5.New())
+				v57 := (md5.New())
+				v59 := make([]byte, 16)
+				v60 := func()  {
+					v63 := make([]byte, 0)
+					v64 := (v57.Sum(v63))
+					var v68 int = 0
+					v69 := v59
+					for ; ; v68 = (v68 + 1) {
+						if ((v68 >= 16) || (v68 >= len(v64))) {
 							break
 						}
-						v52[v51] = byte(int(v47[v51]))
+						v69[v68] = byte(int(v64[v68]))
 						continue
 					}
 					return
 				}
-				fips140.WithoutEnforcement(v43)
-				var v74 int = 0
-				v75 := v34
-				var v73 int
-				for ; ; v74 = (v74 + 1) {
-					if (v74 > 10000) {
-						v79 := (os.Stderr)
-						fmt.Fprintln(v79, "etag:", "more than 10,000 parts, which a store does not take")
-						v73 = 1
+				fips140.WithoutEnforcement(v60)
+				var v91 int = 0
+				v92 := v59
+				var v90 int
+				for ; ; v91 = (v91 + 1) {
+					if (v91 > 10000) {
+						v96 := (os.Stderr)
+						fmt.Fprintln(v96, "etag:", "more than 10,000 parts, which a store does not take")
+						v90 = 1
 						break
 					}
-					v84 := (md5.New())
-					v86c = 0
-					v86 := &v86c
-					v88c = 1
-					v88 := &v88c
-					v90c = nil
-					v90 := &v90c
-					v91 := func()  {
-						v93 := *v88
-						v94 := *v90
-						v95 := (os.Stdin)
-						v96h, v97 := io.CopyN(v84, v95, int64(v7))
-						v96 := int(v96h)
-						var v99 int
-						var v100 error
-						if (v97 == nil) {
-							v99, v100 = v93, v94
+					v101 := (md5.New())
+					v103c = 0
+					v103 := &v103c
+					v105c = 1
+					v105 := &v105c
+					v107c = nil
+					v107 := &v107c
+					v108 := func()  {
+						v110 := *v105
+						v111 := *v107
+						v112 := (os.Stdin)
+						v113h, v114 := io.CopyN(v101, v112, int64(v4))
+						v113 := int(v113h)
+						var v116 int
+						var v117 error
+						if (v114 == nil) {
+							v116, v117 = v110, v111
 						} else {
-							v101 := (io.EOF)
-							v102 := (errors.Is(v97, v101))
-							if v102 {
-								v99, v100 = v93, v94
+							v118 := (io.EOF)
+							v119 := (errors.Is(v114, v118))
+							if v119 {
+								v116, v117 = v110, v111
 							} else {
-								v99, v100 = 0, v97
+								v116, v117 = 0, v114
 							}
 						}
-						*v86 = v96
-						*v88 = v99
-						*v90 = v100
+						*v103 = v113
+						*v105 = v116
+						*v107 = v117
 						return
 					}
-					fips140.WithoutEnforcement(v91)
-					v106 := *v86
-					v107 := *v88
-					v108 := *v90
-					v110 := (v107 == 0)
-					if v110 {
-						v112 := (os.Stderr)
-						fmt.Fprintln(v112, "etag:", v108)
-						v73 = 1
+					fips140.WithoutEnforcement(v108)
+					v123 := *v103
+					v124 := *v105
+					v125 := *v107
+					v127 := (v124 == 0)
+					if v127 {
+						v129 := (os.Stderr)
+						fmt.Fprintln(v129, "etag:", v125)
+						v90 = 1
 						break
 					}
-					v120 := (v106 == 0)
-					if v120 {
-						if (v74 <= 1) {
-							fmt.Println((hex.EncodeToString(v75)))
+					v137 := (v123 == 0)
+					if v137 {
+						if (v91 <= 1) {
+							fmt.Println((hex.EncodeToString(v92)))
 						} else {
-							v130 := make([]byte, 16)
-							var v133 int = 0
-							v134 := v130
-							for ; ; v133 = (v133 + 1) {
-								if (v133 >= 16) {
-									break
-								}
-								v134[v133] = byte(0)
-								continue
-							}
-							v143 := func()  {
-								v146 := make([]byte, 0)
-								v147 := (v27.Sum(v146))
-								var v151 int = 0
-								v152 := v134
-								for ; ; v151 = (v151 + 1) {
-									if ((v151 >= 16) || (v151 >= len(v147))) {
+							v147 := make([]byte, 16)
+							v148 := func()  {
+								v151 := make([]byte, 0)
+								v152 := (v56.Sum(v151))
+								var v156 int = 0
+								v157 := v147
+								for ; ; v156 = (v156 + 1) {
+									if ((v156 >= 16) || (v156 >= len(v152))) {
 										break
 									}
-									v152[v151] = byte(int(v147[v151]))
+									v157[v156] = byte(int(v152[v156]))
 									continue
 								}
 								return
 							}
-							fips140.WithoutEnforcement(v143)
-							fmt.Printf("%s-%d\n", (hex.EncodeToString(v134)), v74)
+							fips140.WithoutEnforcement(v148)
+							v174 := (hex.EncodeToString(v147))
+							fmt.Printf("%s-%d\n", v174, v91)
 						}
-						v73 = 0
+						v90 = 0
 						break
 					}
-					v176 := make([]byte, 16)
-					var v179 int = 0
-					v180 := v176
-					for ; ; v179 = (v179 + 1) {
-						if (v179 >= 16) {
-							break
-						}
-						v180[v179] = byte(0)
-						continue
-					}
-					v189 := func()  {
-						v192 := make([]byte, 0)
-						v193 := (v84.Sum(v192))
-						var v197 int = 0
-						v198 := v180
-						for ; ; v197 = (v197 + 1) {
-							if ((v197 >= 16) || (v197 >= len(v193))) {
+					v181 := make([]byte, 16)
+					v182 := func()  {
+						v185 := make([]byte, 0)
+						v186 := (v101.Sum(v185))
+						var v190 int = 0
+						v191 := v181
+						for ; ; v190 = (v190 + 1) {
+							if ((v190 >= 16) || (v190 >= len(v186))) {
 								break
 							}
-							v198[v197] = byte(int(v193[v197]))
+							v191[v190] = byte(int(v186[v190]))
 							continue
 						}
 						return
 					}
-					fips140.WithoutEnforcement(v189)
-					v215 := func()  {
-						v27.Write(v180)
+					fips140.WithoutEnforcement(v182)
+					v208 := func()  {
+						v56.Write(v181)
 						return
 					}
-					fips140.WithoutEnforcement(v215)
-					v75 = v180
+					fips140.WithoutEnforcement(v208)
+					v92 = v181
 					continue
 				}
-				v17 = v73
+				v46 = v90
 			}
-			v13 = v17
-		} else {
-			v223 := (os.Stderr)
-			fmt.Fprintln(v223, "etag:", v8)
-			v13 = 2
+			v35 = v46
 		}
-		os.Exit(v13)
-	} else {
-		v231 := len(v0)
-		v233 := (v231 > 2)
-		var v234 int
-		if v233 {
-			v236 := (os.Stderr)
-			fmt.Fprintln(v236, "etag:", "usage: etag [PART] < FILE")
-			v234 = 2
-		} else {
-			v244 := (md5.New())
-			v245 := (md5.New())
-			v247 := make([]byte, 16)
-			var v250 int = 0
-			v251 := v247
-			for ; ; v250 = (v250 + 1) {
-				if (v250 >= 16) {
-					break
-				}
-				v251[v250] = byte(0)
-				continue
-			}
-			v260 := func()  {
-				v263 := make([]byte, 0)
-				v264 := (v245.Sum(v263))
-				var v268 int = 0
-				v269 := v251
-				for ; ; v268 = (v268 + 1) {
-					if ((v268 >= 16) || (v268 >= len(v264))) {
-						break
-					}
-					v269[v268] = byte(int(v264[v268]))
-					continue
-				}
-				return
-			}
-			fips140.WithoutEnforcement(v260)
-			var v291 int = 0
-			v292 := v251
-			var v290 int
-			for ; ; v291 = (v291 + 1) {
-				if (v291 > 10000) {
-					v296 := (os.Stderr)
-					fmt.Fprintln(v296, "etag:", "more than 10,000 parts, which a store does not take")
-					v290 = 1
-					break
-				}
-				v301 := (md5.New())
-				v303c = 0
-				v303 := &v303c
-				v305c = 1
-				v305 := &v305c
-				v307c = nil
-				v307 := &v307c
-				v308 := func()  {
-					v310 := *v305
-					v311 := *v307
-					v312 := (os.Stdin)
-					v314h, v315 := io.CopyN(v301, v312, int64(8388608))
-					v314 := int(v314h)
-					var v317 int
-					var v318 error
-					if (v315 == nil) {
-						v317, v318 = v310, v311
-					} else {
-						v319 := (io.EOF)
-						v320 := (errors.Is(v315, v319))
-						if v320 {
-							v317, v318 = v310, v311
-						} else {
-							v317, v318 = 0, v315
-						}
-					}
-					*v303 = v314
-					*v305 = v317
-					*v307 = v318
-					return
-				}
-				fips140.WithoutEnforcement(v308)
-				v324 := *v303
-				v325 := *v305
-				v326 := *v307
-				v328 := (v325 == 0)
-				if v328 {
-					v330 := (os.Stderr)
-					fmt.Fprintln(v330, "etag:", v326)
-					v290 = 1
-					break
-				}
-				v338 := (v324 == 0)
-				if v338 {
-					if (v291 <= 1) {
-						fmt.Println((hex.EncodeToString(v292)))
-					} else {
-						v348 := make([]byte, 16)
-						var v351 int = 0
-						v352 := v348
-						for ; ; v351 = (v351 + 1) {
-							if (v351 >= 16) {
-								break
-							}
-							v352[v351] = byte(0)
-							continue
-						}
-						v361 := func()  {
-							v364 := make([]byte, 0)
-							v365 := (v244.Sum(v364))
-							var v369 int = 0
-							v370 := v352
-							for ; ; v369 = (v369 + 1) {
-								if ((v369 >= 16) || (v369 >= len(v365))) {
-									break
-								}
-								v370[v369] = byte(int(v365[v369]))
-								continue
-							}
-							return
-						}
-						fips140.WithoutEnforcement(v361)
-						fmt.Printf("%s-%d\n", (hex.EncodeToString(v352)), v291)
-					}
-					v290 = 0
-					break
-				}
-				v394 := make([]byte, 16)
-				var v397 int = 0
-				v398 := v394
-				for ; ; v397 = (v397 + 1) {
-					if (v397 >= 16) {
-						break
-					}
-					v398[v397] = byte(0)
-					continue
-				}
-				v407 := func()  {
-					v410 := make([]byte, 0)
-					v411 := (v301.Sum(v410))
-					var v415 int = 0
-					v416 := v398
-					for ; ; v415 = (v415 + 1) {
-						if ((v415 >= 16) || (v415 >= len(v411))) {
-							break
-						}
-						v416[v415] = byte(int(v411[v415]))
-						continue
-					}
-					return
-				}
-				fips140.WithoutEnforcement(v407)
-				v433 := func()  {
-					v244.Write(v398)
-					return
-				}
-				fips140.WithoutEnforcement(v433)
-				v292 = v398
-				continue
-			}
-			v234 = v290
-		}
-		os.Exit(v234)
+		v23 = v35
 	}
+	os.Exit(v23)
 }
 

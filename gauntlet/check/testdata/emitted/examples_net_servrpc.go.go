@@ -12,161 +12,168 @@ import "strconv"
 import "strings"
 
 func GenMain() {
-	var v77c any
+	var v87c any
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 3)
+	var v4 int
+	var v5 int
 	if v3 {
-		v6 := v0[2]
-		v7h, v8 := strconv.Atoi(v6)
-		v7 := int(v7h)
-		var v10 int
-		if (v8 == nil) {
-			v10 = v7
+		v8 := v0[2]
+		v9h, v10 := strconv.Atoi(v8)
+		v9 := int(v9h)
+		var v12 int
+		if (v10 == nil) {
+			v12 = 0
 		} else {
-			v10 = 0
+			v12 = 1
 		}
-		var v16 int
-		if (v10 < 1) {
-			v18 := (os.Stderr)
-			fmt.Fprintln(v18, "use: servrpc ADDRESS CONNECTIONS")
-			v16 = 2
-		} else {
-			v26 := v0[1]
-			v28, v29 := net.Listen("tcp", v26)
-			var v31 int
-			if (v29 == nil) {
-				v34 := (v28.Addr())
-				fmt.Println((v34.String()))
-				var v40 int = 0
-				var v39 int
-				for ; ; v40 = (v40 + 1) {
-					if (v40 == v10) {
-						v39 = 0
-						break
-					}
-					v47, v48 := v28.Accept()
-					var v50 net.Conn
-					var v51 error
-					var v52 bool
-					if (v48 == nil) {
-						v50, v51, v52 = v47, nil, false
-					} else {
-						v50, v51, v52 = *new(net.Conn), v48, true
-					}
-					if v52 {
-						v59 := (os.Stderr)
-						fmt.Fprintln(v59, "servrpc:", v51)
-						v39 = 1
-						break
-					}
-					v65 := (jsonrpc.NewServerCodec(v50))
-					var v67 bool = true
-					for {
-						if v67 {
-							v68 := (new(rpc.Request))
-							v69 := (v65.ReadRequestHeader(v68))
-							var v71 bool
-							if (v69 == nil) {
-								v74 := (context.Background())
-								v76 := (v74.Value(0))
-								v77c = v76
-								v77 := &v77c
-								v78 := (v65.ReadRequestBody(v77))
-								v80 := *v77
-								v81 := (v68.ServiceMethod)
-								var v82 int
-								var v83 error
-								if (v78 == nil) {
-									v85, v86 := any(v80).(string)
-									if v86 {
-										v90 := (v81 == "Words.Count")
-										if v90 {
-											v93 := (v68.Seq)
-											v95 := (&rpc.Response{ServiceMethod: v81, Seq: v93, Error: ""})
-											v96 := (v65.WriteResponse(v95, len((strings.Fields(v85)))))
-											if (v96 == nil) {
-												v82, v83 = 0, nil
-											} else {
-												v82, v83 = 1, v96
-											}
-										} else {
-											v102 := (v81 == "Words.Upper")
-											if v102 {
-												v104 := (v68.Seq)
-												v106 := (&rpc.Response{ServiceMethod: v81, Seq: v104, Error: ""})
-												v107 := (v65.WriteResponse(v106, (strings.ToUpper(v85))))
-												if (v107 == nil) {
-													v82, v83 = 0, nil
-												} else {
-													v82, v83 = 1, v107
-												}
-											} else {
-												v112 := (strconv.Quote(v81))
-												v115 := (fmt.Sprint("no method ", v112))
-												v116 := (v68.Seq)
-												v117 := (&rpc.Response{ServiceMethod: v81, Seq: v116, Error: v115})
-												v119 := (v65.WriteResponse(v117, 0))
-												if (v119 == nil) {
-													v82, v83 = 0, nil
-												} else {
-													v82, v83 = 1, v119
-												}
-											}
-										}
-									} else {
-										v126 := (v68.Seq)
-										v128 := (&rpc.Response{ServiceMethod: v81, Seq: v126, Error: "the argument is no text"})
-										v130 := (v65.WriteResponse(v128, 0))
-										if (v130 == nil) {
-											v82, v83 = 0, nil
-										} else {
-											v82, v83 = 1, v130
-										}
-									}
-								} else {
-									v138 := (v68.Seq)
-									v139 := (&rpc.Response{ServiceMethod: v81, Seq: v138, Error: (fmt.Sprint(v78))})
-									v141 := (v65.WriteResponse(v139, 0))
-									if (v141 == nil) {
-										v82, v83 = 0, nil
-									} else {
-										v82, v83 = 1, v141
-									}
-								}
-								var v148 bool
-								if (v82 == 0) {
-									v148 = true
-								} else {
-									v152 := (os.Stderr)
-									fmt.Fprintln(v152, "servrpc:", v83)
-									v148 = false
-								}
-								v71 = v148
-							} else {
-								v71 = false
-							}
-							v67 = v71
-							continue
-						}
-						v65.Close()
-						break
-					}
-					continue
-				}
-				v31 = v39
-			} else {
-				v166 := (os.Stderr)
-				fmt.Fprintln(v166, "servrpc:", v29)
-				v31 = 1
-			}
-			v16 = v31
-		}
-		os.Exit(v16)
+		v4, v5 = v9, v12
 	} else {
-		v174 := (os.Stderr)
-		fmt.Fprintln(v174, "use: servrpc ADDRESS CONNECTIONS")
-		os.Exit(2)
+		v4, v5 = 0, 0
 	}
+	var v20 int
+	if (v5 == 0) {
+		v20 = v4
+	} else {
+		v20 = 0
+	}
+	var v26 int
+	if (v20 < 1) {
+		v28 := (os.Stderr)
+		fmt.Fprintln(v28, "use: servrpc ADDRESS CONNECTIONS")
+		v26 = 2
+	} else {
+		v36 := v0[1]
+		v38, v39 := net.Listen("tcp", v36)
+		var v41 int
+		if (v39 == nil) {
+			v44 := (v38.Addr())
+			fmt.Println((v44.String()))
+			var v50 int = 0
+			var v49 int
+			for ; ; v50 = (v50 + 1) {
+				if (v50 == v20) {
+					v49 = 0
+					break
+				}
+				v57, v58 := v38.Accept()
+				var v60 net.Conn
+				var v61 error
+				var v62 bool
+				if (v58 == nil) {
+					v60, v61, v62 = v57, nil, false
+				} else {
+					v60, v61, v62 = *new(net.Conn), v58, true
+				}
+				if v62 {
+					v69 := (os.Stderr)
+					fmt.Fprintln(v69, "servrpc:", v61)
+					v49 = 1
+					break
+				}
+				v75 := (jsonrpc.NewServerCodec(v60))
+				var v77 bool = true
+				for {
+					if v77 {
+						v78 := (new(rpc.Request))
+						v79 := (v75.ReadRequestHeader(v78))
+						var v81 bool
+						if (v79 == nil) {
+							v84 := (context.Background())
+							v86 := (v84.Value(0))
+							v87c = v86
+							v87 := &v87c
+							v88 := (v75.ReadRequestBody(v87))
+							v90 := *v87
+							v91 := (v78.ServiceMethod)
+							var v92 int
+							var v93 error
+							if (v88 == nil) {
+								v95, v96 := any(v90).(string)
+								if v96 {
+									v100 := (v91 == "Words.Count")
+									if v100 {
+										v103 := (v78.Seq)
+										v105 := (&rpc.Response{ServiceMethod: v91, Seq: v103, Error: ""})
+										v106 := (v75.WriteResponse(v105, len((strings.Fields(v95)))))
+										if (v106 == nil) {
+											v92, v93 = 0, nil
+										} else {
+											v92, v93 = 1, v106
+										}
+									} else {
+										v112 := (v91 == "Words.Upper")
+										if v112 {
+											v114 := (v78.Seq)
+											v116 := (&rpc.Response{ServiceMethod: v91, Seq: v114, Error: ""})
+											v117 := (v75.WriteResponse(v116, (strings.ToUpper(v95))))
+											if (v117 == nil) {
+												v92, v93 = 0, nil
+											} else {
+												v92, v93 = 1, v117
+											}
+										} else {
+											v122 := (strconv.Quote(v91))
+											v125 := (fmt.Sprint("no method ", v122))
+											v126 := (v78.Seq)
+											v127 := (&rpc.Response{ServiceMethod: v91, Seq: v126, Error: v125})
+											v129 := (v75.WriteResponse(v127, 0))
+											if (v129 == nil) {
+												v92, v93 = 0, nil
+											} else {
+												v92, v93 = 1, v129
+											}
+										}
+									}
+								} else {
+									v136 := (v78.Seq)
+									v138 := (&rpc.Response{ServiceMethod: v91, Seq: v136, Error: "the argument is no text"})
+									v140 := (v75.WriteResponse(v138, 0))
+									if (v140 == nil) {
+										v92, v93 = 0, nil
+									} else {
+										v92, v93 = 1, v140
+									}
+								}
+							} else {
+								v148 := (v78.Seq)
+								v149 := (&rpc.Response{ServiceMethod: v91, Seq: v148, Error: (fmt.Sprint(v88))})
+								v151 := (v75.WriteResponse(v149, 0))
+								if (v151 == nil) {
+									v92, v93 = 0, nil
+								} else {
+									v92, v93 = 1, v151
+								}
+							}
+							var v158 bool
+							if (v92 == 0) {
+								v158 = true
+							} else {
+								v162 := (os.Stderr)
+								fmt.Fprintln(v162, "servrpc:", v93)
+								v158 = false
+							}
+							v81 = v158
+						} else {
+							v81 = false
+						}
+						v77 = v81
+						continue
+					}
+					v75.Close()
+					break
+				}
+				continue
+			}
+			v41 = v49
+		} else {
+			v176 := (os.Stderr)
+			fmt.Fprintln(v176, "servrpc:", v39)
+			v41 = 1
+		}
+		v26 = v41
+	}
+	os.Exit(v26)
 }
 

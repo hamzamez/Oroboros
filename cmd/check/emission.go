@@ -50,6 +50,7 @@ type outcome struct {
 	Lines   []string // everything the compiler printed on stderr, normalised
 	Died    bool     // the compiler ended without an answer (died): no outcome of the program
 	Stopped bool     // and it was stopped, having taken compileLimit
+	Yielded bool     // or was put aside for the memory it and what ran beside it held, to run again (putAside)
 
 	// What the compile COST, which is not part of an outcome: outcomes.txt must
 	// be byte-identical across runs, and a time never is. See compiletime.go.
@@ -160,15 +161,11 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 		memo = c.newSweepMemo(gen)
 	}
 	since, reads := c.memoSince(time.Now())
-	pool := func(jobs []job) []outcome {
-		outs := make([]outcome, len(jobs))
+	outs := make([]outcome, len(jobs))
+	pool := func(is []int, n int) {
 		work := make(chan job)
 		var wg sync.WaitGroup
-		n := c.jobs
-		if n < 1 {
-			n = 1
-		}
-		for w := 0; w < n; w++ {
+		for w := 0; w < max(1, n); w++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
@@ -191,16 +188,20 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 				}
 			}()
 		}
-		for _, j := range jobs {
-			work <- j
+		for _, i := range is {
+			work <- jobs[i]
 		}
 		close(work)
 		wg.Wait()
-		return outs
 	}
 	// NO TARGET STANDS BESIDE ANOTHER since `node` was archived (ADR 0223): a program the browser refuses, one that reads
 	// files, is that refusal, and its JavaScript is no outcome
-	outs := pool(jobs)
+	all := make([]int, len(jobs))
+	for i := range all {
+		all[i] = i
+	}
+	pool(all, c.jobs)
+	putAside(outs, c.jobs, pool)
 	// A COMPILE THAT DIED IS NO REFUSAL (sweepdied-2026-12-22): killed for want of memory it says nothing of the program. Asked again alone, and one that dies twice is said to have, kept by no memo.
 	for i, o := range outs {
 		if !o.Died || o.Stopped { // one that never ends is not asked again
@@ -221,6 +222,28 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	return outs, nil
 }
 
+// putAside runs again what was stopped for the memory, half as many at once each time, down to one, which is not stopped. TEN COMPILES THAT GREW TOGETHER ENDED THE CHECK, after 13 minutes, where a test's group would have been put aside
+// (2026-12-30): how many run at once is by what a compile holds as a rule, and a budget is what is free at the start. PlantYieldedKept.
+func putAside(outs []outcome, n int, run func(is []int, n int)) {
+	for {
+		var is []int
+		for i, o := range outs {
+			if o.Yielded {
+				is = append(is, i)
+			}
+		}
+		if len(is) == 0 || PlantYieldedKept {
+			return
+		}
+		n = max(1, n/2)
+		fmt.Printf("── memory: %d compile(s) put aside for it run again, at most %d at once\n", len(is), n)
+		run(is, n)
+	}
+}
+
+// PlantYieldedKept leaves such a compile without an answer (TestACompilePutAsideRunsAgain).
+var PlantYieldedKept bool
+
 func (c *checker) compile(gen, dir, source, target string, checked bool) outcome {
 	o := outcome{Source: source, Target: target}
 	file := filepath.Join(dir, emittedName(source, target))
@@ -238,7 +261,9 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	start := time.Now()
+	aside := yields.enter(cancel)
 	err := cmd.Run()
+	o.Yielded = yields.leave(aside) && err != nil
 	o.Wall = time.Since(start)
 	if cmd.ProcessState != nil {
 		o.CPU = cmd.ProcessState.UserTime() + cmd.ProcessState.SystemTime()
@@ -246,8 +271,8 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	o.Lines = normalise(stderr.String(), c.root, dir)
 	if err != nil {
 		_ = os.Remove(file)
-		o.Stopped = ctx.Err() != nil && !PlantStoppedIsRefused
-		o.Died = o.Stopped || died(cmd.ProcessState)
+		o.Stopped = !o.Yielded && ctx.Err() != nil && !PlantStoppedIsRefused
+		o.Died = o.Stopped || o.Yielded || died(cmd.ProcessState)
 		return o
 	}
 	text, rerr := os.ReadFile(file)

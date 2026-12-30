@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -77,5 +78,48 @@ func TestACompileThatNeverEndsIsStopped(t *testing.T) {
 	defer func() { PlantStoppedIsRefused = false }()
 	if o := c.compile(gen, dir, "examples/a.oro", "go", false); o.Died {
 		t.Errorf("PlantStoppedIsRefused is not seen: %+v", o)
+	}
+}
+
+// A COMPILE PUT ASIDE FOR THE MEMORY RUNS AGAIN, and is no refusal nor one that never ends: of two running, the one that began last is stopped, and it is run again beside fewer until it has an answer.
+func TestACompilePutAsideRunsAgain(t *testing.T) {
+	dir := t.TempDir()
+	c := &checker{root: dir, work: dir}
+	gen := filepath.Join(dir, "never.bat")
+	if err := os.WriteFile(gen, []byte("@echo off\r\n:a\r\ngoto a\r\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	first := yields.enter(func() {})
+	stopped := make(chan bool)
+	go func() {
+		for !yields.yield() {
+			time.Sleep(20 * time.Millisecond)
+		}
+		stopped <- true
+	}()
+	o := c.compile(gen, dir, "examples/a.oro", "go", false)
+	<-stopped
+	yields.leave(first)
+	if !o.Yielded || !o.Died || o.Stopped {
+		t.Fatalf("%+v, want it put aside, with no answer", o)
+	}
+	again := func() (runs []int, left bool) {
+		outs := []outcome{{}, {Yielded: true}, {Yielded: true}}
+		putAside(outs, 8, func(is []int, n int) {
+			runs = append(runs, len(is), n)
+			outs[is[0]] = outcome{Emitted: true} // one of them ends each time
+		})
+		return runs, outs[1].Yielded || outs[2].Yielded
+	}
+	if runs, left := again(); left || !slices.Equal(runs, []int{2, 4, 1, 2}) {
+		t.Errorf("two put aside, eight at once: runs %v, any left %v", runs, left)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantYieldedKept = true
+	defer func() { PlantYieldedKept = false }()
+	if _, left := again(); !left {
+		t.Error("PlantYieldedKept is not seen")
 	}
 }

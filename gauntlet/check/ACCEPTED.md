@@ -18114,3 +18114,112 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - new source — `lib/double/exact.oro go`
 - new source — `lib/double/exact.oro java`
 - new source — `lib/double/exact.oro windows`
+
+## 2026-12-30 — on 131d4f199, with uncommitted changes
+
+**Reason:** A choice of pairs is joined and what follows it written once; a table of zeros is known as one and written once; a claim's loop of known rounds is read; a target is loaded once; the walls 52 to 54 of raylib's binding mended
+
+2876 runs: 1549 emitted, 1327 refused; 32627 of 32629 integer operations bounded, 10701 of 10957 loops proven. compiler pass, differential pass, tooling pass.
+
+100 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/access/who.oro browser`
+- emitted text changed — `examples/access/who.oro go`
+- emitted text changed — `examples/access/who.oro java`
+- emitted text changed — `examples/access/who.oro windows`
+- emitted text changed — `examples/clip/paste.oro windows`
+- compiler output changed — `examples/clip/paste.oro windows`
+- emitted text changed — `examples/containers/network.oro windows`
+- emitted text renamed (α) — `examples/containers/rankings.oro browser`
+- emitted text renamed (α) — `examples/containers/rankings.oro go`
+- emitted text renamed (α) — `examples/containers/rankings.oro java`
+- emitted text changed — `examples/containers/rankings.oro windows`
+- emitted text changed — `examples/crypto/derdump.oro go`
+- emitted text changed — `examples/crypto/etag.oro go`
+- compiler output changed — `examples/crypto/etag.oro go`
+- emitted text changed — `examples/crypto/letter.oro go`
+- compiler output changed — `examples/crypto/letter.oro go`
+- emitted text changed — `examples/crypto/oldenc.oro go`
+- compiler output changed — `examples/crypto/oldenc.oro go`
+- emitted text changed — `examples/crypto/seal.oro go`
+- compiler output changed — `examples/crypto/seal.oro go`
+- emitted text changed — `examples/crypto/sha3log.oro go`
+- compiler output changed — `examples/crypto/sha3log.oro go`
+- emitted text changed — `examples/gosrc/nodes.oro go`
+- compiler output changed — `examples/gosrc/nodes.oro go`
+- emitted text changed — `examples/gosrc/tokens.oro go`
+- compiler output changed — `examples/gosrc/tokens.oro go`
+- emitted text changed — `examples/image/levels.oro go`
+- compiler output changed — `examples/image/levels.oro go`
+- emitted text changed — `examples/io/cmp.oro go`
+- compiler output changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/cmp.oro java`
+- compiler output changed — `examples/io/cmp.oro java`
+- emitted text changed — `examples/io/cmp.oro windows`
+- compiler output changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/lines/burst.oro go`
+- emitted text changed — `examples/lines/occur.oro go`
+- compiler output changed — `examples/lines/occur.oro go`
+- emitted text changed — `examples/net/servrpc.oro go`
+- emitted text changed — `examples/page/chart.oro browser`
+- compiler output changed — `examples/page/chart.oro browser`
+- emitted text changed — `examples/page/filter.oro browser`
+- compiler output changed — `examples/page/filter.oro browser`
+- emitted text changed — `examples/page/ring.oro browser`
+- compiler output changed — `examples/page/ring.oro browser`
+- emitted text changed — `examples/page/triangle.oro browser`
+- compiler output changed — `examples/page/triangle.oro browser`
+- new source — `examples/types/basket.oro browser`
+- new source — `examples/types/basket.oro go`
+- new source — `examples/types/basket.oro java`
+- new source — `examples/types/basket.oro windows`
+- emitted text changed — `examples/types/infer.oro browser`
+- emitted text changed — `examples/types/infer.oro go`
+- emitted text changed — `examples/types/infer.oro java`
+- emitted text changed — `examples/types/infer.oro windows`
+- emitted text changed — `examples/win/acl.oro windows`
+- compiler output changed — `examples/win/acl.oro windows`
+- emitted text changed — `examples/win/amounts.oro windows`
+- emitted text changed — `examples/win/catalog.oro windows`
+- compiler output changed — `examples/win/catalog.oro windows`
+- emitted text changed — `examples/win/devices.oro windows`
+- compiler output changed — `examples/win/devices.oro windows`
+- emitted text changed — `examples/win/drivers.oro windows`
+- compiler output changed — `examples/win/drivers.oro windows`
+- emitted text changed — `examples/win/figures.oro windows`
+- compiler output changed — `examples/win/figures.oro windows`
+- emitted text changed — `examples/win/image.oro windows`
+- emitted text changed — `examples/win/link.oro windows`
+- compiler output changed — `examples/win/link.oro windows`
+- emitted text changed — `examples/win/money.oro windows`
+- compiler output changed — `examples/win/money.oro windows`
+- emitted text changed — `examples/win/network.oro windows`
+- compiler output changed — `examples/win/network.oro windows`
+- emitted text changed — `examples/win/ping.oro windows`
+- compiler output changed — `examples/win/ping.oro windows`
+- emitted text changed — `examples/win/roots.oro windows`
+- compiler output changed — `examples/win/roots.oro windows`
+- emitted text changed — `examples/win/squeeze.oro windows`
+- compiler output changed — `examples/win/squeeze.oro windows`
+- emitted text changed — `examples/win/vault.oro windows`
+- compiler output changed — `examples/win/vault.oro windows`
+- emitted text changed — `examples/win/web.oro windows`
+- compiler output changed — `examples/win/web.oro windows`
+- emitted text changed — `examples/win/words.oro windows`
+- compiler output changed — `examples/win/words.oro windows`
+- emitted text changed — `examples/xml/latin.oro go`
+- compiler output changed — `examples/xml/latin.oro go`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pow.oro browser`
+- compiler output changed — `gauntlet/differential/cases/pow.oro browser`
+- emitted text changed — `gauntlet/differential/cases/pow.oro go`
+- compiler output changed — `gauntlet/differential/cases/pow.oro go`
+- emitted text changed — `gauntlet/differential/cases/pow.oro java`
+- compiler output changed — `gauntlet/differential/cases/pow.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow.oro windows`
+- compiler output changed — `gauntlet/differential/cases/pow.oro windows`
+- new source — `lib/next/compare.oro browser`
+- new source — `lib/next/compare.oro go`
+- new source — `lib/next/compare.oro java`
+- new source — `lib/next/compare.oro windows`

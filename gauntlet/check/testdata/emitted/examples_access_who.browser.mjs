@@ -156,22 +156,28 @@ export function genNextCalendarRead(v0) {
 	const v59 = (genNextCalendarNumber(v1, 0, 4));
 	const v62 = (genNextCalendarNumber(v1, 5, 7));
 	const v65 = (genNextCalendarNumber(v1, 8, 10));
+	let v68;
+	let v69;
+	let v70;
 	if ((v2 === 10)) {
-		if ((!(genNextCalendarReal(v59, v62, v65)))) {
-			return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
+		v68 = 0;
+		v69 = 0;
+		v70 = 0;
+	} else {
+		if (((v1[10] === 32) && ((v1[13] === 58) && (v1[16] === 58)))) {
+			v68 = (genNextCalendarNumber(v1, 11, 13));
+			v69 = (genNextCalendarNumber(v1, 14, 16));
+			v70 = (genNextCalendarNumber(v1, 17, 19));
+		} else {
+			v68 = -1;
+			v69 = -1;
+			v70 = -1;
 		}
-		return {f0: 0, f1: v65, f2: 0, f3: 0, f4: v62, f5: 0, f6: 0, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
 	}
-	if (((v1[10] === 32) && ((v1[13] === 58) && (v1[16] === 58)))) {
-		const v110 = (genNextCalendarNumber(v1, 11, 13));
-		const v113 = (genNextCalendarNumber(v1, 14, 16));
-		const v116 = (genNextCalendarNumber(v1, 17, 19));
-		if (((!(genNextCalendarReal(v59, v62, v65))) || ((v110 < 0) || ((v110 > 23) || ((v113 < 0) || ((v113 > 59) || ((v116 < 0) || (v116 > 59)))))))) {
-			return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
-		}
-		return {f0: 0, f1: v65, f2: v110, f3: v113, f4: v62, f5: 0, f6: v116, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
+	if (((!(genNextCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59)))))))) {
+		return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
 	}
-	return {f0: 1, f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0, f7: 0, f8: 0};
+	return {f0: 0, f1: v65, f2: v68, f3: v69, f4: v62, f5: 0, f6: v70, f7: (genNextCalendarWeekday(v59, v62, v65)), f8: v59};
 }
 
 export function genNextCalendarReal(v0, v1, v2) {

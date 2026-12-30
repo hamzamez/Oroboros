@@ -92,170 +92,143 @@ func GenMain() {
 						var v103 int = 0
 						v104 := v100
 						for ; ; v103 = (v103 + 1) {
-							if (v103 >= 256) {
+							if (v103 >= v25) {
 								break
 							}
-							v104[v103] = 0
-							continue
-						}
-						var v115 int = 0
-						v116 := v104
-						for ; ; v115 = (v115 + 1) {
-							if (v115 >= v25) {
-								break
-							}
-							var v124 int = 0
-							v125 := v116
-							for ; ; v124 = (v124 + 1) {
-								if (v124 >= v24) {
+							var v112 int = 0
+							v113 := v104
+							for ; ; v112 = (v112 + 1) {
+								if (v112 >= v24) {
 									break
 								}
-								v134 := int((v95.YCbCrAt((v22 + v124), (v23 + v115))).Y)
-								var v138 int
-								if (v125[v134] < 4294967296) {
-									v138 = (v125[v134] + 1)
+								v122 := int((v95.YCbCrAt((v22 + v112), (v23 + v103))).Y)
+								var v126 int
+								if (v113[v122] < 4294967296) {
+									v126 = (v113[v122] + 1)
 								} else {
-									v138 = 4294967296
+									v126 = 4294967296
 								}
-								v125[v134] = v138
+								v113[v122] = v126
 								continue
 							}
-							v116 = v125
+							v104 = v113
 							continue
 						}
-						v97 = v116
+						v97 = v104
 					} else {
-						v152, v153 := image.Image(v15).(*image.Gray)
-						var v154 []int
-						if v153 {
-							v157 := make([]int, 256)
-							var v160 int = 0
-							v161 := v157
-							for ; ; v160 = (v160 + 1) {
-								if (v160 >= 256) {
+						v140, v141 := image.Image(v15).(*image.Gray)
+						var v142 []int
+						if v141 {
+							v145 := make([]int, 256)
+							var v148 int = 0
+							v149 := v145
+							for ; ; v148 = (v148 + 1) {
+								if (v148 >= v25) {
 									break
 								}
-								v161[v160] = 0
-								continue
-							}
-							var v172 int = 0
-							v173 := v161
-							for ; ; v172 = (v172 + 1) {
-								if (v172 >= v25) {
-									break
-								}
-								var v181 int = 0
-								v182 := v173
-								for ; ; v181 = (v181 + 1) {
-									if (v181 >= v24) {
+								var v157 int = 0
+								v158 := v149
+								for ; ; v157 = (v157 + 1) {
+									if (v157 >= v24) {
 										break
 									}
-									v191 := int((v152.GrayAt((v22 + v181), (v23 + v172))).Y)
-									var v195 int
-									if (v182[v191] < 4294967296) {
-										v195 = (v182[v191] + 1)
+									v167 := int((v140.GrayAt((v22 + v157), (v23 + v148))).Y)
+									var v171 int
+									if (v158[v167] < 4294967296) {
+										v171 = (v158[v167] + 1)
 									} else {
-										v195 = 4294967296
+										v171 = 4294967296
 									}
-									v182[v191] = v195
+									v158[v167] = v171
 									continue
 								}
-								v173 = v182
+								v149 = v158
 								continue
 							}
-							v154 = v173
+							v142 = v149
 						} else {
-							v210 := make([]int, 256)
-							var v213 int = 0
-							v214 := v210
-							for ; ; v213 = (v213 + 1) {
-								if (v213 >= 256) {
+							v186 := make([]int, 256)
+							var v189 int = 0
+							v190 := v186
+							for ; ; v189 = (v189 + 1) {
+								if (v189 >= v25) {
 									break
 								}
-								v214[v213] = 0
-								continue
-							}
-							var v225 int = 0
-							v226 := v214
-							for ; ; v225 = (v225 + 1) {
-								if (v225 >= v25) {
-									break
-								}
-								var v234 int = 0
-								v235 := v226
-								for ; ; v234 = (v234 + 1) {
-									if (v234 >= v24) {
+								var v198 int = 0
+								v199 := v190
+								for ; ; v198 = (v198 + 1) {
+									if (v198 >= v24) {
 										break
 									}
-									v243 := (color.GrayModel)
-									v245 := (v243.Convert((v15.At((v22 + v234), (v23 + v225)))))
-									v246, v247 := color.Color(v245).(color.Gray)
-									var v248 int
-									if v247 {
-										v248 = int(v246.Y)
+									v207 := (color.GrayModel)
+									v209 := (v207.Convert((v15.At((v22 + v198), (v23 + v189)))))
+									v210, v211 := color.Color(v209).(color.Gray)
+									var v212 int
+									if v211 {
+										v212 = int(v210.Y)
 									} else {
-										v248 = 0
+										v212 = 0
 									}
-									var v256 int
-									if (v235[v248] < 4294967296) {
-										v256 = (v235[v248] + 1)
+									var v220 int
+									if (v199[v212] < 4294967296) {
+										v220 = (v199[v212] + 1)
 									} else {
-										v256 = 4294967296
+										v220 = 4294967296
 									}
-									v235[v248] = v256
+									v199[v212] = v220
 									continue
 								}
-								v226 = v235
+								v190 = v199
 								continue
 							}
-							v154 = v226
+							v142 = v190
 						}
-						v97 = v154
+						v97 = v142
 					}
-					v269 := (v24 * v25)
-					var v272 int = 0
-					var v273 int = 0
-					for ; ; v272 = (v272 + 1) {
-						if (v272 >= 16) {
-							fmt.Printf("mean %d.%02d, black %d, white %d\n", (v273 / v269), (((v273 * 100) / v269) % 100), v97[0], v97[255])
+					v233 := (v24 * v25)
+					var v236 int = 0
+					var v237 int = 0
+					for ; ; v236 = (v236 + 1) {
+						if (v236 >= 16) {
+							fmt.Printf("mean %d.%02d, black %d, white %d\n", (v237 / v233), (((v237 * 100) / v233) % 100), v97[0], v97[255])
 							break
 						}
-						var v296 int = 0
-						var v297 int = 0
-						var v298 int = 0
-						for ; ; v296 = (v296 + 1) {
-							if (v296 >= 16) {
+						var v260 int = 0
+						var v261 int = 0
+						var v262 int = 0
+						for ; ; v260 = (v260 + 1) {
+							if (v260 >= 16) {
 								break
 							}
-							v306 := v97[((16 * v272) + v296)]
-							v297, v298 = (v297 + v306), (v298 + (v306 * ((16 * v272) + v296)))
+							v270 := v97[((16 * v236) + v260)]
+							v261, v262 = (v261 + v270), (v262 + (v270 * ((16 * v236) + v260)))
 							continue
 						}
-						fmt.Printf("%3d-%3d %3d%%\n", (16 * v272), ((16 * v272) + 15), ((v297 * 100) / v269))
-						v273 = (v273 + v298)
+						fmt.Printf("%3d-%3d %3d%%\n", (16 * v236), ((16 * v236) + 15), ((v261 * 100) / v233))
+						v237 = (v237 + v262)
 						continue
 					}
 					v77 = 0
 				}
 				v18 = v77
 			} else {
-				v334 := v0[1]
-				v335 := (oroGentext(v334))
-				v337 := (v335 + ":")
-				v338 := (os.Stderr)
-				fmt.Fprintln(v338, "levels:", v337, v16)
+				v298 := v0[1]
+				v299 := (oroGentext(v298))
+				v301 := (v299 + ":")
+				v302 := (os.Stderr)
+				fmt.Fprintln(v302, "levels:", v301, v16)
 				v18 = 2
 			}
 			v11 = v18
 		} else {
-			v346 := (os.Stderr)
-			fmt.Fprintln(v346, "levels:", "", v9)
+			v310 := (os.Stderr)
+			fmt.Fprintln(v310, "levels:", "", v9)
 			v11 = 2
 		}
 		v4 = v11
 	} else {
-		v354 := (os.Stderr)
-		fmt.Fprintln(v354, "usage: levels FILE.jpg")
+		v318 := (os.Stderr)
+		fmt.Fprintln(v318, "usage: levels FILE.jpg")
 		v4 = 2
 	}
 	os.Exit(v4)

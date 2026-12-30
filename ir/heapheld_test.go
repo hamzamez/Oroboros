@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/planted"
@@ -126,4 +127,42 @@ func TestAMapOfEachPassIsGivenBack(t *testing.T) {
 	if err != nil || o.runs != 3 || len(o.faults)+len(o.leaks)+len(o.wrong) > 0 {
 		t.Errorf("%v, %d runs, faults %v, leaks %v, wrong %v, ended %v", err, o.runs, o.faults, o.leaks, o.wrong, o.ended)
 	}
+}
+
+// A WORD A HOST KEEPS IS ITS OWN (wrong-answers.md): read out of a table, a map's value or a cell, and given to a host that may keep it, it is used from then on by who keeps it, so a store over its place in the table ends it for the
+// table alone. It was asked only whether something written after the store reads it.
+func TestAWordAHostKeepsIsItsOwn(t *testing.T) {
+	planted.Beside(t)
+	const table = "var t := array { \"w\" ++ decimal(n + 447), \"w\" ++ decimal(n + 5) }\n"
+	const over = "t[0] := \"w\" ++ decimal(n + 1905)\nlen(utf8_encode(t[0]))"
+	programs := []struct{ what, body string }{
+		{"by a name", table + "h = t[0]\nif nulfree(h) { ignore(held.keep(h)) } else { () }\n" + over},
+		{"read in the arm that gives it", table + "if nulfree(t[0]) { ignore(held.keep(t[0])) } else { () }\n" + over},
+		{"in a loop", table + "loop i = 0 { i >= 2 -> (); else -> { h = t[i]; if nulfree(h) { ignore(held.keep(h)) } else { () }; again(i + 1) } }\n" + over},
+		{"its bytes", table + "ignore(held.hold(utf8_encode(t[0])))\n" + over},
+		{"a map's value", "var m := map(8)\nm[\"a\"] := \"w\" ++ decimal(n + 447)\nh = case m[\"a\"] { 'some(s) -> s; 'none -> \"\" }\nif nulfree(h) { ignore(held.keep(h)) } else { () }\nm[\"a\"] := \"w\" ++ decimal(n + 1905)\nlen(m)"},
+	}
+	run := func(body string) (ownedRuns, error) {
+		return ownedOf(t, heldProgram(t, heldHead+"export fn f(n ∈ 0..5) (Int) {\n"+body+"\n}\n"), [][]cval{ints(0), ints(3)}, nil)
+	}
+	for _, p := range programs {
+		o, err := run(p.body)
+		if err != nil {
+			t.Errorf("%s: %v", p.what, err)
+			continue
+		}
+		if o.runs != 2 || len(o.faults) > 0 {
+			t.Errorf("%s: %d runs, want 2, and %v", p.what, o.runs, o.faults)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantKeptUseEnds = true
+	for _, p := range programs {
+		if _, err := run(p.body); err == nil || !strings.Contains(err.Error(), "W11") {
+			t.Errorf("PlantKeptUseEnds, %s: the store ends what the host has, and W11 says %v", p.what, err)
+		}
+	}
+	PlantKeptUseEnds = false
 }

@@ -88,7 +88,7 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 	for _, c := range []struct{ name, decl, says string }{
 		{"a C argument of no C type", "    fn F(x ∈ Bool) (Int) { host expr call F(x) }", "argument x's set Bool is no C type"},
 		{"a C string without nulfree", "    fn F(s ∈ String) (Int) { host expr call F(s) }", "so it needs `where nulfree(s)`"},
-		{"len of what is no byte table", "    fn F(s ∈ String) (0..2^32-1) where nulfree(s) && len(s) <= 2^32-1 { host expr call F(s, len(s)) }", "is a byte table's length"},
+		{"len of what is no byte table", "    fn F(s ∈ String) (0..2^32-1) where nulfree(s) && len(s) <= 2^32-1 { host expr call F(s, len(s)) }", "is a table of a C type's length"},
 		{"a C argument naming no parameter", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(y) }", "a C argument names y, which is no parameter"},
 		{"a C string constant holding a NUL", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, \"a\\u{0}b\") }", "a C string constant ends at its first NUL"},
 		{"size of nothing", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, size(z)) }", "size(z) names no parameter and no result"},

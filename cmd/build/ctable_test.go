@@ -80,6 +80,9 @@ func TestATableIsCsArray(t *testing.T) {
 	}
 	const both = "a = alloc(array { i - k : i ∈ 0..3 })\nio.print_int(held.ints(a, 4))\nio.print_int(held.shorts(a, 4))"
 	refused(both, "one table is held in two ways")
+	if got := ctableRun(t, "windows", "", both); strings.Contains(got, "W11") {
+		t.Errorf("a table of two widths is refused by what is given back: %s", got)
+	}
 	refused("a = array { round(F64, (i + k) ÷ 10) : i ∈ 0..3 }\nshow(held.weigh(a, 4))", "one table is held in one way")
 	if !planted.Due(t) {
 		return
@@ -100,8 +103,8 @@ func TestATableIsCsArray(t *testing.T) {
 	}
 	ir.PlantPointerWidthUnasked = false
 	ir.PlantWidthsUnsaid = true
-	if got := ctableRun(t, "windows", "", both); strings.Contains(got, "one table is held in two ways") {
-		t.Errorf("PlantWidthsUnsaid: the two ways are said, and it is\n%s", got)
+	if got := ctableRun(t, "windows", "", both); !strings.Contains(got, "W11") {
+		t.Errorf("PlantWidthsUnsaid: what is given back is asked first, and says no reason of the program's, and here\n%s", got)
 	}
 	ir.PlantWidthsUnsaid = false
 }

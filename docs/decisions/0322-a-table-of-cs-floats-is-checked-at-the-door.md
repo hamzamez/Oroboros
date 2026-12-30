@@ -1,7 +1,7 @@
 # 0322 — A table of C's floats is checked once, at the door
 
 Date: 2026-12-30
-Status: Accepted (hamza, 2026-12-30). Not built
+Status: Accepted (hamza, 2026-12-30). Built, with [ADR 0323](0323-a-table-of-a-c-types-elements-is-cs-array-of-them.md)
 
 ## Context
 
@@ -28,5 +28,4 @@ over the primitive.
 
 ## Consequences
 
-- The cost is one pass, one comparison an element, once a call. It is owed a measurement, and whether the table is then the same storage or a copy: the bits of a number are its own but for −0, which is 0.
-- What is to be built: a pointer to 4-byte elements at a C call, records of them, and the function of item 4.
+- The function is `num.numbers(S, t)`. It fills a table of its own, since −0 is 0 there: 2 ns an element, where the same loop in C is 1 ns ([ctables](../../gauntlet/results/ctables-2026-12-31.md)).

@@ -142,6 +142,9 @@ func (c *relCtx) under(d *Region, at loc) bool { return depth(c.chain(at), d) >=
 // above the word (TestAReadInAnArmOutlivesItsPlace).
 var PlantReadByItsArm bool
 
+// PlantKeptUseEnds takes what a host may keep for used at that call alone, as before (TestAWordAHostKeepsIsItsOwn: W11 refuses it).
+var PlantKeptUseEnds bool
+
 // onward are the names e may go by: itself, and each join it is given to, and what those are given to.
 func (c *relCtx) onward(e V) []V {
 	if c.joins == nil {
@@ -205,6 +208,11 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 		}
 		for _, m := range names {
 			md := c.def[m]
+			// WHAT IS KEPT IS USED FOR GOOD, by who keeps it: no store after the read comes after its last use, and the arm it was read in is no end of it
+			if w.at != md && (!PlantKeptUseEnds || c.w11) && c.mayFollow(c.f.Body, md, w.at) &&
+				slices.ContainsFunc(c.uses[m], func(u use) bool { return u.kind == useEscape && u.at != w.at }) {
+				return true
+			}
 			if !c.under(md.r, w.at) || w.at == md || !c.mayFollow(md.r, md, w.at) {
 				continue
 			}

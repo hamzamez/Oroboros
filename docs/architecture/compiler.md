@@ -238,7 +238,7 @@ tested yet.
 ## 10. What the compiler remembers between runs
 
 Some answers are kept on disk, in `%LocalAppData%\oroboros`: the compiler's own arithmetic functions, already compiled for a target, and claims
-already proven of exactly the same text by the same compiler. `ORO_NOCACHE=1` turns this off.
+already proven of exactly the same text by the same compiler, and whether an operation fits its word is asked once too. `ORO_NOCACHE=1` turns this off.
 
 ## Useful switches
 

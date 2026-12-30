@@ -88,7 +88,9 @@ The state is X = (x̄, σ over the locations in scope), s₀ at entry. Find the 
 X := X ▽ Y, where an atom of X that Y changes becomes **a variable of the loop**, ⊥ where Y has a value takes that value's shape, and a shape that differs is
 refused. A round's code is thrown away if X changed. Then the loop is the IR's, its variables X's, its back edges' arguments Y's, its exits joined by §2.
 
-Each round turns an atom of X into a variable or a ⊥ into a shape, each once, so it ends; an inner loop begins at the X its last evaluation found. What no
+Each round turns an atom of X into a variable or a ⊥ into a shape, each once, so it ends; an inner loop begins at the X its last evaluation found, which
+is below its least fixed point now since the outer X only rises, so a nest of d loops stages its innermost body d + 1 times and not 2ᵈ
+([warmloop](../../gauntlet/results/warmloop-2026-12-30.md)). An atom begun as a variable that no back edge changes says it was not below, and the loop is found from s₀. What no
 back edge changes is not a variable: conditional constant propagation (Wegman and Zadeck 1991) is this.
 
 **A loop whose state stays static is run** (ADR 0217). Where s₀ and every location in scope are static, the body is evaluated at s₀, and where the round

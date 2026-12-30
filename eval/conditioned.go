@@ -228,6 +228,8 @@ func (e *ev) byConsequence(f string, at []int, sets []string, n string) string {
 			}
 		}
 	}
+	base := core.AtSets(f, sets)
+	there := e.p.Defs[base] != nil
 	call := []*core.Term{core.Name(e.makeMember(f, at, sets))}
 	for _, q := range def.Params {
 		if !strings.HasSuffix(q, core.ConditionOf("")) {
@@ -245,6 +247,13 @@ func (e *ev) byConsequence(f string, at []int, sets []string, n string) string {
 	} else if !e.prog.followsFrom(w) {
 		delete(e.p.Defs, w)
 		delete(e.p.Sigs, w)
+		// AND THE ONE AT THE BASE IS NOBODY'S where it was made for this question alone. Left among the program's, its claims were asked by the proof that failed, and by nobody where that answer is stored: a right program was refused at its second compile.
+		if !there && !PlantBaseMemberLeft {
+			delete(e.p.Defs, base)
+			delete(e.p.Sigs, base)
+			delete(e.p.Written, base)
+			delete(e.prog.madeAt, base)
+		}
 		return n
 	}
 	e.prog.consequence[w] = true
@@ -272,6 +281,9 @@ func (p *Program) followsFrom(w string) (is bool) {
 	}
 	return is
 }
+
+// PlantBaseMemberLeft leaves among the program's definitions the one at the base that nothing calls, as before (TestAProgramIsTheSameTheSecondTime).
+var PlantBaseMemberLeft bool
 
 // PlantConsequenceUnasked takes the one at the base for the second one without asking whether it says as much (TestASetWithAConditionIsGivenToACall).
 var PlantConsequenceUnasked bool

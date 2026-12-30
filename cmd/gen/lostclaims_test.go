@@ -286,6 +286,32 @@ func TestAProofThatLostAClaimIsNotKept(t *testing.T) {
 	})
 }
 
+// A PROGRAM IS THE SAME THE SECOND TIME: a definition given a set with a condition is asked whether the one at the plain set says as much, which makes the one at the plain set. Where it does not, nothing calls that one. The proof that
+// failed had asked its claims, and with that answer stored nobody did, so the second compile of a right program told of a claim asked of nobody.
+func TestAProgramIsTheSameTheSecondTime(t *testing.T) {
+	planted.Beside(t)
+	const src = `fn top(S, m ∈ Int) (Bool) { ∀ x ∈ S : x <= m }
+fn capped(S, m ∈ Int, y ∈ S) (r ∈ Int) where top(S, m) ensure r <= m { y }
+export fn f(n ∈ 3..9) (Int) { capped(0..n, n, 2) }
+`
+	for i := range 2 {
+		if err := logicGen(t, src); err != nil {
+			t.Errorf("compile %d: %v", i+1, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting(t, []*bool{&eval.PlantBaseMemberLeft}, func() {
+		for range 2 { // the first writes what this fault's store has not
+			if err := logicGen(t, src); err != nil && strings.Contains(err.Error(), "asked of nobody") {
+				return
+			}
+		}
+		t.Error("with the unused one left, the second compile tells of a claim asked of nobody, so this test cannot see the rule")
+	})
+}
+
 // A CLAIM IN A NOTATION'S BLOCK IS ASKED OF ITS RUN: the block's value is all that is kept of it, and what its code claimed went with the code, proven by nobody.
 func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
 	planted.Beside(t)

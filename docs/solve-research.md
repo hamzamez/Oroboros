@@ -1,6 +1,6 @@
 # A loop is solved, computed or said, and not guessed
 
-*2026-12-30. A design, asked by hamza ("why do we have to guess, what do we need to eliminate the guessing"). Nothing of it is built. The literature was read by its abstracts and summaries, and each paper is to be read whole before the step that stands on it.*
+*2026-12-30. A design, asked by hamza ("why do we have to guess, what do we need to eliminate the guessing"). Step 1 is done, and it changed the order of the rest ([guardbounds](../gauntlet/results/guardbounds-2026-12-30.md)). The literature was read by its abstracts and summaries, and each paper is to be read whole before the step that stands on it.*
 
 ## 1. What a loop is
 
@@ -37,6 +37,9 @@ What is left after A to D is refused, and the refusal names the loop, the claim,
 - A family is a limit that can be said to a programmer; a list of candidates is not. That is the better limit even where it proves less.
 
 ## 5. The steps
+
+**Counted (2026-12-30).** Of 293 programs that compile, 230 need nothing tried, 265 only what a turn's changes say, and 292 that and the loop's guards. So the guard's bound is computed now, and what is left as a candidate is derived: from a turn's changes, from its guards, from what it puts in a variable, or from the claim. No program needs an `invariant` written for it. The
+search costs about a tenth of a compile, so the steps below are for loops not proven today and for claims lost by an edit, and not for time.
 
 1. **Count.** For each loop of the corpus: which facts its proofs used, and for each, whether A, B or C gives it. Nothing changes. The rest is the list hamza is brought.
 2. **A turn recorded once**, T as the walk wrote it, for both analyses. Today each reads the body again at every round.

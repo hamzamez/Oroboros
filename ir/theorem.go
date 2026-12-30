@@ -34,8 +34,8 @@ func Theorem(tg *emit.Target, name, text string, prove func() (ok, no bool)) boo
 	if PlantTheoremKeyedByName {
 		text = ""
 	}
-	// with a fault planted a proof is made each time, or its witness sees it once in the life of a test program, and the next run reads what the first proved (TestAProofWithinAProof); the store's own three are asked of it
-	planted := !PlantTheoremKeyedByName && !PlantTrialFailedForgotten && core.ActivePlants() != "" && !strings.Contains(core.ActivePlants(), "eval.PlantMemoKeepsALoss")
+	// with a fault planted a proof is made each time, or its witness sees it once in the life of a test program, and the next run reads what the first proved (TestAProofWithinAProof); the store's own four are asked of it
+	planted := !PlantTheoremKeyedByName && !PlantTrialFailedForgotten && core.ActivePlants() != "" && !strings.Contains(core.ActivePlants(), "eval.PlantMemoKeepsALoss") && !strings.Contains(core.ActivePlants(), "eval.PlantBaseMemberLeft")
 	key, ok := instanceCacheKey(tg, "theorem", name, text, text)
 	ok = ok && !planted
 	if ok {

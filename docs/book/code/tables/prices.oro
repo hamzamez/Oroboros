@@ -1,0 +1,15 @@
+use io
+use num
+
+fn total(t ∈ Array(D(2, 0..1000))) (D(2, 0..100000)) where len(t) <= 100 {
+    loop i = 0, s = 0.00 {
+        i >= len(t) -> s
+        else        -> again(i + 1, s + t[i])
+    }
+}
+
+export fn main() {
+    prices = array { 12.50, 3.99, 0.25 }
+    io.print_line(num.decimal(total(prices), 2))
+    io.print_line(num.decimal(prices[1] * 2, 2))
+}

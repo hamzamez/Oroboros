@@ -1,0 +1,8 @@
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+fn half(n ∈ set { x ∈ Nat : x % 2 == 0 }) (Nat) { n / 2 }
+
+export fn main() {
+    io.print_int(half(last(set { x ∈ Nat : x % 2 == 0 }, array { 4, 10, 42 })))
+}

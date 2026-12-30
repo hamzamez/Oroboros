@@ -1,0 +1,5 @@
+use io
+
+fn kind(S, x ∈ S) (String) { case S { Int -> "a number"; String -> "a text" } }
+
+export fn main() { io.print_line(kind(set { x ∈ Nat : x % 2 == 0 }, 4)) }

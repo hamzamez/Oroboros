@@ -919,12 +919,12 @@ fn off_the_board(index) { index < 1 || index > 9999 }
 
 // a market going nowhere: four trades whose changes cancel, repeated
 fn market(trades ∈ 0..2 * 10^6) {
-    moves = array { 134, -56, 16, -94 }                // ten-thousandths of a point: they add to 0
+    moves = array { 0.0134, -0.0056, 0.0016, -0.0094 } // four changes that add to 0
     loop trade = 0, a = 1000.000, b = 1000.000 {
         trade >= trades -> io.print_line(num.decimal(a, 3) ++ "  " ++ num.decimal(b, 3))
         off_the_board(a) || off_the_board(b) -> io.print_line("off the board")
         else -> {
-            change = moves[trade % 4] * 0.0001
+            change = moves[trade % 4]
             again(trade + 1, dropped(a, change), nearest(b, change))
         }
     }
@@ -955,13 +955,14 @@ A day of three thousand trades costs a point and a half. Twenty-two months cost 
 market that never moved. The real index lost 574 in that time; its trades were not these four.
 The two functions differ by one word, `'down`.
 
-Two things in the program are there for the compiler. The table holds whole ten-thousandths
-because a number with a point cannot be read out of a table yet (the list at the end of the
-chapter), so each one is multiplied by 0.0001 where it is used. And the arm `off_the_board` is
-§9.7's rule: a rounding must land in its set, and nothing else in the loop says an index stays
-between 0 and 10,000. Without that arm the program is refused. With it the program stops if an
-index leaves the board, and each `round` is proven inside its set. Nobody had asked the
-Exchange's program where its index could go.
+One arm of the loop is there for the compiler. `off_the_board` is §9.7's rule: a rounding must
+land in its set, and nothing else in the loop says an index stays between 0 and 10,000. Without
+that arm the program is refused. With it the program stops if an index leaves the board, and
+each `round` is proven inside its set. Nobody had asked the Exchange's program where its index
+could go.
+
+The four changes stand in a table, `array { … }`, and `moves[trade % 4]` reads one of them.
+Chapter 14 is about tables, and §14.6 says how one of numbers with a point is held.
 
 ---
 
@@ -1401,6 +1402,61 @@ export fn half(n ∈ 0..2^60) (F64) {
 oro: half, line 2: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
 ```
 
+The same holds where an integer only stands beside a double, with no `round` written. Below a
+floor the answer is 0, and 0 is an integer:
+
+<!-- file docs/book/code/numbers/beside.oro -->
+```oro
+set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
+
+export fn floored(below ∈ Bool, x ∈ Small) (F64) {
+    if below { 0 } else { x }
+}
+
+export fn capped(n ∈ 0..1000) (Int) {
+    if n > 5 { 1 } else { n }
+}
+```
+
+<!-- gen go docs/book/code/numbers/beside.oro -->
+```go
+func NumbersCapped(v0 int) int {
+    if (v0 > 5) {
+        return 1
+    }
+    return v0
+}
+…
+func NumbersFloored(v0 bool, v1 float64) float64 {
+    if v0 {
+        return 0.0
+    }
+    return (v1 + 0.0)
+}
+```
+
+In `floored` one arm is the integer 0 and the other a double, and the answer is declared a
+double. Zero is a double, so the compiler writes `0.0` and says nothing. In `capped` both arms
+are integers, and they stay integers: nothing is made a double because a double exists
+somewhere else in the program. (The `+ 0.0` on the last line is the subject of the next pages.)
+
+Where the integer may be one that no double is, the choice is refused, in the words of the
+`round` above:
+
+<!-- file docs/book/code/numbers/no-beside.oro -->
+```oro
+set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
+
+export fn floored(n ∈ 0..2^60, x ∈ Small) (F64) {
+    if x < 0 { n } else { x }
+}
+```
+
+<!-- gen go docs/book/code/numbers/no-beside.oro -->
+```
+oro: floored, line 4: what is chosen here, an integer where a double is asked, must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+```
+
 ### What doubles may not do
 
 **Arithmetic on doubles must be rounded.** The sum of two doubles is usually not a double, and
@@ -1674,6 +1730,10 @@ On Go the digits are not Go's. The library reads the double's sixty-four bits as
 and finds the digits by integer arithmetic, chapter 7's and chapter 8's, and the note says
 every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
+
+The way back, from a text to the double nearest the number it says, is `double.read`. A text
+may say no number at all, and what a function answers then is chapter 11's (§11.7), where it is
+shown.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
 section said is no element of `F64`. Chapter 24 shows how such a value becomes one.
@@ -2060,7 +2120,8 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
-format says so: an argument of a C function, a field of a C struct. Those are chapter 27's.
+format says so: an argument of a C function, a field of a C struct, and a table of them on
+Windows, which takes four bytes an entry (§14.6). The first two are chapter 27's.
 
 ---
 
@@ -2143,7 +2204,10 @@ rounding mode. Here one third is a number like any other.
 - **`round(F64) { … }` is IEEE arithmetic**: every operation inside is rounded to the nearest
   double. Outside the block nothing is.
 - **`double.decimal(x)` is a double's text**: the shortest decimal that rounds back to it, the
-  same on every target. `0.30000000000000004` is that for 0.1 + 0.2 in doubles.
+  same on every target. `0.30000000000000004` is that for 0.1 + 0.2 in doubles. **`double.read(s)`**
+  is the way back (§11.7): the nearest double, or nothing for a text that says no number.
+- **An integer beside a double is that integer as a double**, where it is within ±2⁵³; past that
+  it is refused.
 - **No NaN, no infinity, no −0.** Overflow and a zero divisor are things to prove.
 
 ## Not built yet, and the decisions
@@ -2153,12 +2217,10 @@ Not built, each waiting for a program that needs it:
 - **A format that is not inside `F64`**: decimal floating point, `float(10, 16, -383, 384)`, and
   the 128-bit binary format. Each is refused. A format inside `F64` is a set and can be rounded
   onto, and only C's `float` has a place where it is stored at its own width.
-- **A table of `float` in four bytes an entry.** A table of them is a table of doubles today,
-  twice the memory, and cannot be handed to C as an array of `float`.
 - **A literal in another base**: `num.base` makes a number from its digits in any base (§9.4),
   and there is no way to write one as a literal, such as a binary or hexadecimal fraction.
-- **A number in a buffer or a map, or in a table read at a position known only when the program
-  runs**: a number with a point lives in bindings, parameters and a `var` today.
+- **A number with a point in a map, or in a cell that a host writes**: it lives in bindings,
+  parameters, a `var` and a table (§14.6).
 - **`sqrt`, a fused multiply-add, and the directed rounding modes onto `F64`**: only rounding to
   the nearest is realized on every target.
 - **A sum or a dot product rounded once**, exactly: the terms can be held exactly, and the single

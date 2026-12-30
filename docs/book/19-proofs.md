@@ -2058,6 +2058,103 @@ A number and a text are kept differently in memory, so a value that may be eithe
 mark saying which. That mark is a tag, and chapter 11's variant is how a program writes it. The
 refusal gives the line.
 
+### A set given to a call
+
+Chapter 14 gave a function its set, `last(Int, t)` and `last(0..9, t)`, and ended on a set whose
+end is a length, `0..len(names) - 1`, with a promise that this chapter would say what a caller
+owes for it when the tables arrive at run time. It owes what it always owed, that every entry is
+in the set, and here nothing says so:
+
+<!-- file docs/book/code/claims/no-places.oro -->
+```oro
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn winner(names ∈ Array(String), order ∈ Array(0..1000)) (String) where len(order) > 0 {
+    names[last(0..len(names) - 1, order)]
+}
+```
+
+<!-- gen go docs/book/code/claims/no-places.oro -->
+```
+oro: winner, line 4: last requires t ∈ Array(S), which does not follow here
+  known: 0 < len(order)
+  false at: len(names) = 0, len(order) = 1
+```
+
+`S` is the header's name for the set that was given, the places in `names`. The counter-example is
+the plainest there is: no names at all and one entry in `order`, which then cannot be a place.
+The caller of `winner` has to promise that each entry is one, and §19.4's `∀` says it:
+
+<!-- file docs/book/code/claims/places.oro -->
+```oro
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn winner(names ∈ Array(String), order ∈ Array(0..1000)) (String)
+    where len(order) > 0 && (∀ i ∈ 0..len(order) - 1 : order[i] < len(names)) {
+    names[last(0..len(names) - 1, order)]
+}
+```
+
+<!-- gen go docs/book/code/claims/places.oro -->
+```go
+func ClaimsWinner(v0 []string, v1 []uint16) string {
+    return v0[int(v1[(len(v1) - 1)])]
+}
+```
+
+`last` answers a member of the set it was given, so its answer is a place in `names`, and the
+indexing is proven. Nothing of the set is in the Go. A set is given only while compiling
+(§14.6), and that stays true of one whose end is known to the run alone: the number `len(names)`
+is the program's, and "is at most `len(names) - 1`" is a condition, which is erased like any
+other claim.
+
+The set may be any that is written with a condition. Here is a table of even numbers, with one
+that is not:
+
+<!-- file docs/book/code/claims/no-even-given.oro -->
+```oro
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() {
+    io.print_int(last(set { x ∈ Nat : x % 2 == 0 }, array { 4, 10, 43 }))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-even-given.oro -->
+```
+oro: main, line 6: last's `where` is false at a call: last requires t ∈ Array(S), which is false, with t = array { 4, 10, 43 }
+```
+
+And with 42 for 43, the answer of `last` is even, which is exactly what `half` asks:
+
+<!-- file docs/book/code/claims/even-given.oro -->
+```oro
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+fn half(n ∈ set { x ∈ Nat : x % 2 == 0 }) (Nat) { n / 2 }
+
+export fn main() {
+    io.print_int(half(last(set { x ∈ Nat : x % 2 == 0 }, array { 4, 10, 42 })))
+}
+```
+
+<!-- run go docs/book/code/claims/even-given.oro -->
+```
+21
+```
+
+How can `last` be right for a set its author never saw? It was proven once, for every set at
+once, and the proof never looked inside an element: `last` only moves one out of the table. A
+function that does no more than move, compare for equality and store its elements cannot make a
+new one, so whatever was true of every element of the table is true of its answer. John Reynolds
+proved that in 1983, and Philip Wadler's 1989 paper gave it the name it goes by, *Theorems for
+free!*: from a function's header alone, with its set left open, a theorem about what it can do.
+A function that asks what its set is, as chapter 21's do, is not covered by it, and §21.11 shows
+the refusal.
+
 ---
 
 ## 19.12 What it costs
@@ -2142,6 +2239,8 @@ test* (1991), a descendant of Fourier's.
   by a property, `set { x ∈ S : φ }`, or by a formula, `set { e : x ∈ S }`, and stand inside another.
 - **`∪`, `∩` and `∖` mean "or", "and" and "and not" of membership**, on every kind of set. Two sets
   of different kinds meet in nothing, and their union needs a tag.
+- **A set given to a call may have a condition**, `last(set { x ∈ Nat : x % 2 == 0 }, t)`, or end
+  at a length. The caller owes that every element is in it, and the answer is in it.
 - **A proven claim is erased.** It costs nothing at run time.
 
 ## Not built yet, and the decisions
@@ -2153,6 +2252,8 @@ Not built, each waiting for its turn in the plan or for a program that needs it:
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
 - **A dead guard** is not refused (chapter 5).
+- **An order of texts in a claim.** `<` and `+` take numbers in a claim as in a program, and
+  between two texts they are refused. Chapter 10's `order.compare_strings` is the order of texts.
 
 The decisions behind the chapter, each with what was rejected: the logic's formulas, `assert`,
 and what is proven by which procedure
@@ -2174,12 +2275,18 @@ set operators by membership on every kind of set, and a set of records exact
 be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)); a set with a
 property inside another, and a set by its elements' formula
 ([0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md),
-[0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)).
+[0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md));
+a set given to a call may have a condition, and why one proof serves every such set
+([0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)).
 
 Haskell's laws for `Monoid` are in the documentation of `Data.Monoid`, in its `base` library. That the
 loop over a `Monoid(Nat)` had to say `a >= 0` until 2026-12-28 is finding 392 in the [index](README.md),
 and the `case` over a difference is finding 396. That a law of `&`, `|` and `⊕` is decided on one bit
 is the compiler's result `onebit-2026-12-28`.
+
+The theorem behind §19.11's last pages is J. C. Reynolds, "Types, Abstraction and Parametric
+Polymorphism", *Information Processing 83*, 1983, and its name is from P. Wadler, "Theorems for
+free!", *Functional Programming Languages and Computer Architecture*, 1989.
 
 ---
 

@@ -1,0 +1,10 @@
+export fn total(t ∈ Array(D(2, 0..1000))) (D(2, 0..100000)) where len(t) <= 100 {
+    loop i = 0, s = 0.00 {
+        i >= len(t) -> s
+        else        -> again(i + 1, s + t[i])
+    }
+}
+
+export fn halves(t ∈ Array(0..1000)) (Array(D(1, 0..500))) {
+    array { t[i] ÷ 2 : i ∈ 0..len(t) - 1 }
+}

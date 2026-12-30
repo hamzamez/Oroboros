@@ -169,7 +169,7 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 }
 ```
 
-- **A definition that calls itself is a function of claims**, defined by its equation and never run, since what runs repeats by a loop (ADR 0014). It has no `where` and no `ensure`: what is true of it is a proof's to say. (D marks such
+- **A definition that calls itself is a function of claims**, defined by its equation and never run, since what runs repeats by a loop (ADR 0014). It has no `where` and no `ensure`: what is true of it is a proof's to say. Its values are integers, truths or texts, in the set its header says, which its body is held to (ADR 0320): of a text nothing is known but whether it is another. (D marks such
   definitions for the loader, `(logic spec sum)`.)
 - **One that answers `()` and has an `ensure`, over steps alone, is a theorem with its proof**, each parameter's set stated: its premise, its conclusion, and its steps. Its call `L(ā)`, or `assert L(ā)`, owes the premise at ā and gives the conclusion. Where a step does something it is no proof, and is run where it is called.
 - **It may take a pure function, or a record of them** ([ADR 0299](../decisions/0299-a-function-of-the-logic-may-take-a-function.md)), and a theorem may: `total(m, t, n)`, m a monoid, is one equation for each m it is given. What it hands to itself is the one it was given, and a function that holds a value

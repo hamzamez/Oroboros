@@ -292,9 +292,11 @@ var PlantClaimEffectRun bool
 
 // coded is what a proof at elements has made.
 type coded struct {
-	asked bool  // the claim's own formula is being made, whose calls are run; a claim met while running them makes its own
-	rules []Val // each rule given to a claimed definition,
-	tabs  []Val // and the table it is
+	under  bool  // the claim speaks of a quantified variable
+	inLoop bool  // a loop of the program's own values is being run for it
+	asked  bool  // the claim's own formula is being made, whose calls are run; a claim met while running them makes its own
+	rules  []Val // each rule given to a claimed definition,
+	tabs   []Val // and the table it is
 }
 
 // inProof is a region of a proof's own, of its parameters: what is made in it nothing reads.
@@ -337,6 +339,8 @@ func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
 		if !ok || g.Name != core.ForallName || !isFn {
 			break
 		}
+		defer func(was bool) { e.byCode.under = was }(e.byCode.under)
+		e.byCode.under = true
 		u := e.b.Fresh()
 		e.b.Declare(u, "int")
 		if n := l.Params[0]; e.names[u] == nil && !strings.HasPrefix(n, "#") {

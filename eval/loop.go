@@ -133,7 +133,18 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 // logicLoop is a loop's value in a claim, from a state. WHERE EACH ROUND'S STATE IS KNOWN, whatever its guards are, the loop is what its rounds are, each inside the one before, `if t[0] != 0 { t[0] } else if t[1] != 0 { t[1] } else { 0 }`: its equation
 // μF = F(μF) opened as many times as the run has rounds, and the run is the proof that they are so many (ADR 0217 item 2). The code keeps its loop, for a claim is never printed. So an order by the fields of a record, one after the other, is an order,
 // and not a function with a loop in it, of which nothing is known. Any other state is a loop's. PlantLoopNotOpened; PlantOpenedRoundLost.
+//
+// OF THE PROGRAM'S OWN VALUES A LOOP STAYS THE LOOP IT IS, for a guard has asked it as code: `if fits(t) { join(t) }`, join's `where` fits(t), of a t of two entries, was opened in the claim and not in the guard, and the one no longer followed from the
+// other. So where the claim can be proven at its elements it is (byPromise), its loop run there and known equal to what it opens to (openedLoop); one that speaks of a quantified variable, which no guard has asked, is opened. PlantLoopOfTheProgramsOpened.
+//
+// AND A LOOP WITH AN EFFECT IS NOT OPENED: a claim has none (ADR 0049), and `say(2) == 2` of a say that prints was accepted, its prints run for nobody. PlantEffectOpened.
 func (e *ev) logicLoop(t Loop, en *env, state []Val, rounds *int) Val {
+	if *rounds == 0 && e.logic != nil && e.byPromise && e.logic.n == 0 && !PlantLoopOfTheProgramsOpened {
+		panic(undecided{loopInFormula})
+	}
+	if *rounds == 0 && !PlantEffectOpened && e.impurity(clo{lam: Lam{Params: t.Params, Body: t.Body}, env: en}) != "" {
+		panic(undecided{loopInFormula})
+	}
 	if *rounds++; *rounds > openedRounds || PlantLoopNotOpened || t.Body.jumps() && !static(tup{vs: state}) {
 		panic(undecided{loopInFormula})
 	}
@@ -161,6 +172,32 @@ func (e *ev) openedLoop(t Loop, en *env, inits []Val) (v Val, ok bool) {
 	rounds := 0
 	return e.logicLoop(t, en, inits, &rounds), true
 }
+
+// alsoOpened says of a loop's value in a proof's code that it is what the loop opens to, number for number and truth for truth: μF = F(μF), so it is true.
+func (e *ev) alsoOpened(v, opened Val) {
+	as, bs := atoms(v), atoms(opened)
+	if len(as) != len(bs) || e.cur.closed {
+		return
+	}
+	for i, a := range as {
+		d, ok := a.(dyn)
+		if !ok || d.v < 0 {
+			continue
+		}
+		if s := e.sortOf(a); s != "bool" && s != "int" {
+			continue
+		}
+		if p, args, _ := e.formula(func() Val { return e.prim("=", []Val{a, bs[i]}) }); p != nil {
+			e.assumeThat(p, args, "#opened")
+		}
+	}
+}
+
+// PlantLoopOfTheProgramsOpened opens any loop of known rounds in a claim (TestAGuardsLoopIsTheClaims).
+var PlantLoopOfTheProgramsOpened bool
+
+// PlantEffectOpened opens a loop whatever it does (TestAGuardsLoopIsTheClaims).
+var PlantEffectOpened bool
 
 // openedRounds is how many rounds of a loop a claim may be written out by.
 const openedRounds = 64
@@ -207,7 +244,7 @@ var PlantGuardUnchecked bool
 
 // loop is an iteration (spec/eval.md §4): its state the variables and what the places hold, each leaf of it a back edge changes a
 // variable of the IR's loop, the least such set, found from below.
-func (e *ev) loop(t Loop, en *env) Val {
+func (e *ev) loop(t Loop, en *env) (res Val) {
 	inv := e.inv
 	e.inv = nil
 	if e.logic != nil {
@@ -228,8 +265,20 @@ func (e *ev) loop(t Loop, en *env) Val {
 	if v, ok := e.staticLoop(t, en, inits, inv); ok {
 		return v
 	}
-	if v, ok := e.openedLoop(t, en, inits); ok {
-		return v
+	if e.byCode != nil && (e.byCode.under || PlantLoopOfTheProgramsOpened) {
+		if v, ok := e.openedLoop(t, en, inits); ok {
+			return v
+		}
+	} else if e.byCode != nil && !e.byCode.inLoop {
+		by := e.byCode
+		by.inLoop = true // what is said of a loop within it would be in its text, which is then not the guard's
+		defer func() {   // after it, for the tables an opened round makes would be the loop's, as little; res is nil where it was refused, which passes through
+			if by.inLoop = false; res != nil {
+				if v, ok := e.openedLoop(t, en, inits); ok {
+					e.alsoOpened(res, v)
+				}
+			}
+		}()
 	}
 	if v, ok := e.textLoop(t, en, inits, inv); ok {
 		return v

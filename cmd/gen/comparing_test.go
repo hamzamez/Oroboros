@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
@@ -16,11 +17,15 @@ func TestAClaimReadsALoopOfKnownRounds(t *testing.T) {
 		return first + "export fn f(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r == first(array { a, b }) { " + body + " }"
 	}
 	either := of("if a != 0 { a } else { b }")
+	every := first + "export fn f() (Int) { assert (∀ a ∈ 0..9 : first(array { a, 0, 3 }) == (if a != 0 { a } else { 3 })); 1 }"
 	const unmet = "does not establish its `ensure`"
 	const all = "fn count(k ∈ Nat) (Int) { loop i = 0 { i >= k -> i; else -> again(i + 1) } }\nexport fn f(a ∈ 0..9) (r ∈ Int) ensure r == count(a) { a + 1 }"
 	logicAsk(t, []logicCase{
 		{"the first of two that is not 0", either, ""},
+		{"the same of every one", every, ""},
+		{"not of every one", strings.Replace(every, "{ 3 }))", "{ 2 }))", 1), "`assert`"},
 		{"the second is not the first", of("b"), unmet},
+		{"nor is it 1 where the first is 0", of("if a != 0 { a } else { 1 }"), unmet},
 		{"nor is it 0 where the first is", of("a"), unmet},
 		{"one round too many of a number not known", all, unmet},
 	})
@@ -28,7 +33,26 @@ func TestAClaimReadsALoopOfKnownRounds(t *testing.T) {
 		return
 	}
 	logicPlanted(t, &eval.PlantLoopNotOpened, "a claim over any loop is undecided", either, unmet)
-	logicPlanted(t, &eval.PlantOpenedRoundLost, "a round that goes on is lost", either, unmet)
+	logicPlanted(t, &eval.PlantOpenedRoundLost, "a round that goes on is lost", every, "`assert`")
+}
+
+// A GUARD'S LOOP IS THE CLAIM'S: of the program's own values a claim's loop is not opened, for what a guard asked before the call is the loop (the merge check of 2026-12-30: next/split's join after its fits was refused where the table's length was known). And no
+// loop with an effect is opened, whatever it speaks of.
+func TestAGuardsLoopIsTheClaims(t *testing.T) {
+	planted.Beside(t)
+	const guarded = "fn all(t ∈ Array(0..9)) (Bool) { loop i = 0 { i >= len(t) -> true; t[i] > 5 -> again(i + 1); else -> false } }\n" +
+		"fn sum(t ∈ Array(0..9)) (Int) where all(t) { len(t) }\nexport fn f(n ∈ 0..3) (Int) { t = array { n + 5, n + 6 }; if all(t) { sum(t) } else { 0 } }"
+	const says = "use io\nfn say(n ∈ 0..9) (r ∈ Int) { loop i = 0 { i >= 2 -> n; else -> { io.print_int(i); again(i + 1) } } }\nexport fn main() { assert (∀ k ∈ 0..5 : say(k) == k); io.print_int(7) }"
+	logicAsk(t, []logicCase{
+		{"asked before the call", guarded, ""},
+		{"not asked", strings.Replace(guarded, "if all(t) { sum(t) } else { 0 }", "sum(t)", 1), "all(t)"},
+		{"a claim that prints", says, "is not decided"},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &eval.PlantLoopOfTheProgramsOpened, "the claim's loop is opened and the guard's is not", guarded, "all(t)")
+	logicPlanted(t, &eval.PlantEffectOpened, "a loop that prints is opened", says, "")
 }
 
 // A TABLE OF ANY PARTS IS SORTED (comparing-2026-12-30): what a sort's body does is proven at texts and holds of what goes one to one into them, a number with a point too; a row written out is seen to be in its set; and what a comparator says of two texts and

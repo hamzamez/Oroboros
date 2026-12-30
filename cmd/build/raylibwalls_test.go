@@ -33,7 +33,7 @@ export fn main() {
 }
 `
 	on := func(target string) string {
-		return strings.Join(strings.Fields(ownedRun(t, target, src, strings.ReplaceAll(oneAddress, "TARGET", target))), " ")
+		return strings.Join(strings.Fields(ownedRun(t, target, src, strings.ReplaceAll(held, "TARGET", target))), " ")
 	}
 	const want = "1 5 165" // 11, 22, 33, 44, 55
 	for _, target := range []string{"windows", "windows32"} {

@@ -109,3 +109,41 @@ export fn f(t ∈ Array(0..9), k ∈ 0..9) (r ∈ Int) where k <= len(t) ensure 
 		t.Errorf("with the function unsaid the line is %q", got)
 	}
 }
+
+// THE VALUES SAID ARE MULTIPLIED (known.go's productsAt): each claim here is of a product, and is false at the values its refusal says.
+func TestAFalseAtMultiplies(t *testing.T) {
+	planted.Beside(t)
+	said := func(src string) map[string]int64 {
+		err := CompileWhole(program(t, src), "go")
+		if err == nil {
+			t.Fatalf("want refused:\n%s", src)
+		}
+		_, line, ok := strings.Cut(err.Error(), "false at: ")
+		if !ok {
+			return nil
+		}
+		line, _, _ = strings.Cut(line, "\n")
+		v := map[string]int64{}
+		for _, m := range regexp.MustCompile(`(\w+) = (-?\d+)`).FindAllStringSubmatch(line, -1) {
+			k, _ := new(big.Int).SetString(m[2], 10)
+			v[m[1]] = k.Int64()
+		}
+		return v
+	}
+	const hill = "fn g(h ∈ 0..20) (r ∈ Int) ensure r <= 99 { h * (20 - h) }\nexport fn f(h ∈ 0..20) (Int) { g(h) }\n"
+	if v := said(hill); v == nil || v["h"]*(20-v["h"]) <= 99 {
+		t.Errorf("h * (20 - h) <= 99 is said to be false at %v", v)
+	}
+	const area = "fn g(a ∈ 1..50, b ∈ 1..50) (r ∈ Int) ensure r != 391 { a * b }\nexport fn f(a ∈ 1..50, b ∈ 1..50) (Int) { g(a, b) }\n"
+	if v := said(area); v != nil && v["a"]*v["b"] != 391 { // 17 · 23 and no other, which may not be found
+		t.Errorf("a * b != 391 is said to be false at %v", v)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantModelsProductBelieved = true
+	defer func() { PlantModelsProductBelieved = false }()
+	if v := said(hill); v == nil || v["h"]*(20-v["h"]) > 99 {
+		t.Errorf("with the model's product believed, the values said are to be no counterexample, so the witness can fail: %v", v)
+	}
+}

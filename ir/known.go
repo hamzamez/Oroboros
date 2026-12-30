@@ -145,7 +145,15 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 		return ""
 	}
 	ints, _ := x.ctx.Model(asked, QuickChoices)
-	if ints == nil {
+	for range productTries {
+		cuts := x.productsAt(asked, ints)
+		if len(cuts) == 0 {
+			break
+		}
+		asked = append(asked[:len(asked):len(asked)], cuts...)
+		ints, _ = x.ctx.Model(asked, QuickChoices)
+	}
+	if ints == nil || len(x.productsAt(asked, ints)) > 0 {
 		return ""
 	}
 	type value struct {
@@ -211,6 +219,75 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 	}
 	return line
 }
+
+// productTries is how many times a model whose products are wrong is asked for again.
+const productTries = 12
+
+// productsAt is what a model has wrong of the products in hyps, each said right at the model's point. A product is a symbol to the procedures, known by its ends, so `h * (20 - h) <= 99` was refused with "false at: h = 11", where 11 · 9 is 99
+// (found by writing the compiler's book, 2026-12-30). What is said is a · b at the a and the b the model has, and of a square its two tangents there too (curved), which leave one point where values alone go through them all. PlantModelsProductBelieved.
+func (x *prover) productsAt(hyps []*presburger.Formula, ints map[string]*big.Int) (cuts []*presburger.Formula) {
+	if ints == nil || PlantModelsProductBelieved {
+		return nil
+	}
+	at := func(l presburger.Lin) *big.Int {
+		n := new(big.Int).Set(presburger.KOf(l))
+		for _, t := range l.Terms() {
+			v := ints[t.X]
+			if v == nil {
+				return nil
+			}
+			n.Add(n, new(big.Int).Mul(t.C.Big(), v))
+		}
+		return n
+	}
+	var names []string
+	seen := map[string]bool{}
+	for _, h := range hyps {
+		for n := range h.Free() {
+			if p := x.vars[n]; !seen[n] && p != nil && p.of2 != nil {
+				names = append(names, n)
+			}
+			seen[n] = true
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := x.vars[n]
+		a, b, l := at(p.of2[0]), at(p.of2[1]), ints[n]
+		if a == nil || b == nil || l == nil {
+			continue
+		}
+		ab := new(big.Int).Mul(a, b)
+		if l.Cmp(ab) == 0 {
+			continue
+		}
+		is := func(l presburger.Lin, k *big.Int) *presburger.Formula {
+			return presburger.EqF(l.Add(presburger.ConstBig(k), -1))
+		}
+		cuts = append(cuts, presburger.Implies(presburger.And(is(p.of2[0], a), is(p.of2[1], b)), is(presburger.Var(n), ab)))
+		if p.root != nil {
+			cuts = append(cuts, tangent(n, *p.root, a), tangent(n, *p.root, new(big.Int).Sub(a, big.NewInt(1))))
+		}
+	}
+	return cuts
+}
+
+// tangent says of the square n of root that it is not below the line through its values at t and t + 1: n − (2t + 1)·root + t·(t + 1) ≥ 0.
+func tangent(n string, root presburger.Lin, t *big.Int) *presburger.Formula {
+	next := new(big.Int).Add(t, big.NewInt(1))
+	return presburger.Ge(presburger.Var(n).Plus(root, presburger.ZBig(new(big.Int).Neg(new(big.Int).Add(t, next)))).Add(presburger.ConstBig(new(big.Int).Mul(t, next)), 1))
+}
+
+// itsVar is what is known of the variable l is, where it is one and nothing else.
+func (x *prover) itsVar(l presburger.Lin) *pvar {
+	if ts := l.Terms(); len(ts) == 1 && l.String() == presburger.Var(ts[0].X).String() {
+		return x.vars[ts[0].X]
+	}
+	return nil
+}
+
+// PlantModelsProductBelieved says a model's values whatever it has for a product of them, as before (TestAFalseAtMultiplies).
+var PlantModelsProductBelieved bool
 
 // anyValueOf are the functions of the logic whose values the goal reads. The model gives each what nothing known forbids, and not what it is, so a claim that is true at the values said is false in the model: `first(t, k) + rest(t, k, …) ==
 // sumto(t, len(t))` was refused with "false at: k = 0", where it holds (the book's finding 395).

@@ -1223,7 +1223,10 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		// if c { f(x̄) } else { g(x̄) }, each path evaluating c, its arm, the arguments and the call once, in that order. A function
 		// is a value of staging, so the choice of one is no value the program holds, and the join refused it.
 		// PlantChoiceAppliedWhole applies the choice whole again.
-		if i, ok := t.F.(If); ok && e.logic == nil && !PlantChoiceAppliedWhole {
+		//
+		// A CHOICE OF PRODUCTS IS JOINED, and what takes it apart runs once after it. `(p, q) = if c { … } else { … }` is such an application too, a product being held under one binder, and the function
+		// it is given is the rest of the block: each such line had doubled what follows it, and twelve were 16,387 lines of Go (pairsjoined-2026-12-30). PlantPairsArmsCopied.
+		if i, ok := t.F.(If); ok && e.logic == nil && !PlantChoiceAppliedWhole && (PlantPairsArmsCopied || i.jumps() || !e.ofProducts(i)) {
 			arm := func(f Exp) func() Val {
 				return func() Val { return e.eval(App{jump: t.jump, F: f, Args: t.Args, node: t.node}, en) }
 			}
@@ -1263,6 +1266,41 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	e.refuse("a tree the evaluator does not know: %T", t)
 	return nil
 }
+
+// ofProducts says a tree's value is a product's, read off what one of its ends is; a variant is none, since what takes it apart is decided by its constructor in each arm.
+func (e *ev) ofProducts(x Exp) bool {
+	switch t := x.(type) {
+	case Tuple:
+		if len(t.Xs) == 0 {
+			return false
+		}
+		tag, ok := t.Xs[0].(Lit)
+		return !t.rel && !(ok && e.prog.tagOf[tag.T] != "")
+	case If:
+		return e.ofProducts(t.A) || e.ofProducts(t.B)
+	case App:
+		if l, ok := t.F.(Lam); ok {
+			return e.ofProducts(l.Body)
+		}
+		// a pattern's rest: the value is the continuation's
+		if len(t.Args) == 1 {
+			if l, ok := t.Args[0].(Lam); ok {
+				switch t.F.(type) {
+				case If, App, Tuple:
+					return e.ofProducts(l.Body)
+				}
+			}
+		}
+	case Cell:
+		return e.ofProducts(t.Body)
+	case Where:
+		return e.ofProducts(t.Body)
+	}
+	return false
+}
+
+// PlantPairsArmsCopied puts what follows a choice of products into each of its arms, as before (TestAChoiceOfPairsIsJoined).
+var PlantPairsArmsCopied bool
 
 // PlantCallPastACrash applies a function to an argument that never returned (TestACallPastACrashIsTheCrash).
 var PlantCallPastACrash bool

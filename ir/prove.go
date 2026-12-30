@@ -179,7 +179,8 @@ type pvar struct {
 	// lo and hi are a product's ends, by its factors' (envelope); nil for any other. box is what they rest on: the bounds of the values the factors are of, each a literal of the question where its value is
 	lo, hi *big.Int
 	box    []*presburger.Formula
-	root   *presburger.Lin // whose square it is, where it is one
+	root   *presburger.Lin    // whose square it is, where it is one
+	of2    *[2]presburger.Lin // the two whose product it is
 }
 
 type schema struct {
@@ -1128,8 +1129,9 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 				}
 			}
 			out = append(out, x.envelope(l, a, b)...)
-			if a.String() == b.String() && l.Len() == 1 {
-				if p := x.vars[l.Terms()[0].X]; p != nil {
+			if p := x.itsVar(l); p != nil {
+				p.of2 = &[2]presburger.Lin{a, b}
+				if a.String() == b.String() {
 					p.root = &a
 				}
 			}

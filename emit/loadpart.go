@@ -31,7 +31,7 @@ import (
 // program (compilerMentions).
 //
 // A REFUSAL ON A PART IS THE WHOLE'S (partrefusal-2026-12-24). The part is closed: upward too, a set it has bringing every set that an axiom puts it in, wherever the axiom stands (above), so with A and C it has each B between them. What it says of D's names is then what the
-// whole says, a refusal as an acceptance. Only a target that does not load is asked again whole, since what is wrong with it may be in what is left out. ORO_PART asks every refusal again, and says where the two differ.
+// whole says, a refusal as an acceptance, and a target that does not load too: what is wrong in D is wrong in T. That one alone was asked again whole until 2026-12-30, which could rescue only a part that was not closed, a fault of this file's, and hid it (hamza). ORO_PART asks every refusal again, and says where the two differ.
 
 // part is what a load reads of the target's folders: the files it leaves out, and of others the text it reads instead of the whole; base names what every program reads, the same for each. Nil is all of it.
 type part struct {
@@ -45,7 +45,7 @@ type part struct {
 	members map[string][]string // of each host's product whose module is reached, every member it has, the ones left out too (MembersOf)
 }
 
-// LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether the whole is to be asked where the program is refused: where this load failed.
+// LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether the whole is to be asked again where the program is refused: under ORO_PART alone, to see a part that is not closed.
 func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Target, bool, error) {
 	var p *part
 	if !whole && !PlantLoadsWhole {
@@ -53,16 +53,13 @@ func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Targe
 	}
 	sayLoad(p, dirs)
 	tg, err := loadLayers(p, name, dirs, libDirs)
-	return tg, p != nil && (err != nil || os.Getenv("ORO_PART") != ""), err
+	return tg, p != nil && os.Getenv("ORO_PART") != "", err
 }
 
-// LoadTargetOf is the target a compile of src has: the part src mentions, and the whole where that does not load. What compiles a program without the driver asks it: a whole target is 285 MB and 5.6 s on windows, and the part of a small program 6 MB and
+// LoadTargetOf is the target a compile of src has: the part src mentions. What compiles a program without the driver asks it: a whole target is 285 MB and 5.6 s on windows, and the part of a small program 6 MB and
 // under half a second, so a process of tests that compiled on whole ones held more than its collector is given (checkmemory-2026-12-25).
 func LoadTargetOf(src, name string, dirs, libDirs []string) (*Target, error) {
-	tg, part, err := LoadTargetFor(false, src, name, dirs, libDirs)
-	if err != nil && part {
-		tg, _, err = LoadTargetFor(true, src, name, dirs, libDirs)
-	}
+	tg, _, err := LoadTargetFor(false, src, name, dirs, libDirs)
 	return tg, err
 }
 

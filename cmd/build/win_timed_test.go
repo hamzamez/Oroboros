@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -29,13 +30,13 @@ const sysChild = "OROBOROS_TEST_SYS_CHILD"
 // TestSysChild is a process other tests start, this test's own binary, and no test: it does what OROBOROS_TEST_SYS_CHILD says.
 func TestSysChild(t *testing.T) {
 	switch os.Getenv(sysChild) {
-	case "work": // commits 64 MB and works half a second of one processor's time, and ends with 7
+	case "work": // commits 64 MB and works half a second of one processor's time, however long that takes on a busy machine, and ends with 7
 		b := make([]byte, 64<<20)
 		for i := 0; i < len(b); i += 4096 {
 			b[i] = 1
 		}
 		n := 0
-		for from := time.Now(); time.Since(from) < 500*time.Millisecond; n++ {
+		for from := time.Now(); worked() < 500*time.Millisecond && time.Since(from) < time.Minute; n++ {
 			b[n%len(b)]++
 		}
 		os.Exit(7)
@@ -53,6 +54,18 @@ func TestSysChild(t *testing.T) {
 		c.Wait()
 		os.Exit(0)
 	}
+}
+
+// worked is the processors' time this process has taken. Half a second by the clock was a fifth of one's time beside a full check, and the test failed there (the night check of 2026-12-30).
+func worked() time.Duration {
+	var a, b, kernel, user syscall.Filetime
+	if err := syscall.GetProcessTimes(syscall.Handle(^uintptr(0)), &a, &b, &kernel, &user); err != nil {
+		return time.Hour
+	}
+	of := func(f syscall.Filetime) time.Duration {
+		return time.Duration(uint64(f.HighDateTime)<<32|uint64(f.LowDateTime)) * 100
+	}
+	return of(kernel) + of(user)
 }
 
 // A COMMAND TIMED (examples/win/timed.oro): its status is the command's; the most memory is at least what the command committed and not twice it; the processors' time is Go's own account of a like run, within what two runs differ by; and

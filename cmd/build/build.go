@@ -43,7 +43,7 @@ func Run(o Options) error {
 	return compile(o, func(string) {})
 }
 
-// compile builds o.Src on the part of the target it mentions, and where the part does not load on the whole, whose refusal is the target's (emit/loadpart.go). A remark is never written
+// compile builds o.Src on the part of the target it mentions, and under ORO_PART a refused one on the whole again, to see that the two say one thing (emit/loadpart.go). A remark is never written
 // to standard output, which is the program's where it is run at once (`oro run`); emitted is told the code made.
 func compile(o Options, emitted func(code string)) error {
 	if o.Notes == nil {

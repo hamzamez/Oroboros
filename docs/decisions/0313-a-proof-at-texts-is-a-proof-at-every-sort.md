@@ -13,7 +13,7 @@ But the sort does nothing with a row. It moves it, compares it with another by `
 ## Decision
 
 1. **A member at a sort of rows is proven by the member at texts.** Of an unknown text the prover knows only whether it is equal to another ([textno](../../gauntlet/results/textno-2026-12-29.md)), and texts are countable and without end, so the rows of any table go one to one into them. A claim that holds of any texts holds of what they stand for.
-2. **Of a whole sort only**, of integers, texts and truth values: `Array(record { a ∈ 0..9 })` promises more than a table of texts does, and a double is not equal to another as a text is. A member at such a set is proven at it, or refused.
+2. **Of what can be written down.** Any set of the language whose `==` is the diagonal ([0186](0186-equality-is-the-diagonal.md)) goes one to one into the texts: numbers with a point, whose doubles have no NaN and one zero ([0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)), tables, rows and variants, as integers, texts and truth values do. A function is none, nor is what the host owns: its double's NaN is not even itself. *(Until 2026-12-30 a number with a point was left out, for the host's double's reason, and a table of prices could not be sorted, [comparing](../../gauntlet/results/comparing-2026-12-30.md).)*
 3. **Its body is staged at its own sort all the same.** One that adds two elements is refused at records, whatever is proven at texts.
 4. **Functions of the logic and theorems are families too**, `count(S, t, n, x)` and `alike(S, a, b, n)`: one is made where it is used, and calls itself at the set it is of. One nothing uses is asked of nobody, as ADR 0311 has it.
 

@@ -18,6 +18,7 @@ hamza asked that it be measured and that termination be researched (staticloop-r
    evaluated at the state it reaches; where the round makes no statement (a claim decided true is none), takes one edge, and
    leaves its state static, the next round is evaluated, and the loop's value is the value of the exit its run reaches. `loop`
    is the fixed point μF of its round F, and this is Fᵏ(s₀), the evaluator's own β applied k times.
+   *In a claim too, and there of a loop whose guards are not known* (2026-12-30, [comparing](../../gauntlet/results/comparing-2026-12-30.md)): where each round's state is known, the loop is its rounds one inside another, `if t[0] != 0 { t[0] } else if t[1] != 0 { t[1] } else { 0 }`, up to 64 of them. The code keeps its loop, for a claim is never printed.
 2. **The run is its own proof.** A run that reaches an exit after k rounds is a finite trace from s₀ to that exit: a proof that
    the loop ends from s₀, the termination this needs. No termination analysis is asked first: size-change termination proves
    it for every entry, refuses loops it cannot see that end from every s₀ a program gives them, and is decided on the IR after

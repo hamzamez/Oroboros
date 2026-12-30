@@ -96,6 +96,8 @@ makes no statement (a claim decided true is none), takes one edge and leaves the
 value of the exit its run reaches, Fᵏ(s₀) for the round F. The run is the proof that the loop ends from s₀; a run that does not reach an exit within
 the fuel (4,096 rounds, the compile's budget, no product or power past 2¹⁸ bits, which is the program's to make), or a round that does otherwise, and the loop is found by the rounds above. Its invariant is decided at
 each state the run reaches, and a round refused is the loop's to decide as code; under `-checked` every loop is code, its trap the run's.
+**In a claim** a loop is its rounds where each round's state is known, whatever its guards are: each inside the one before, as a choice, 64 at most.
+Nothing is printed of a claim, so the code keeps its loop.
 
 ## 5. Claims
 

@@ -122,9 +122,8 @@ of P are P's, so dropping a value never drops what it owes:
 A claim whose set is no range (`s ∈ String = n`) makes no mark, so an unread one is still decided
 by nothing: owed.
 
-**`-checked` does not clear an index.** It asks for the host's checked arithmetic, which every target
-declares. A checked index would need every target to trap, and JavaScript and x86 do not. Not built,
-and named.
+**`-checked` clears an index by running its claim** ([ADR 0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)):
+`0 <= i && i < len(t)` is computed before the read, on every target, and the program stops where it is false.
 
 The witness, accepted before this amendment and refused now:
 

@@ -11,6 +11,7 @@
 //   Bool                true, false                  Array(T)   an array
 //   Option(T)           null, or what T is           A × B      an array of two
 //   record { l ∈ T }    an object, a member for each field
+//   'dot, 'circle(T)    a string, "dot", and an object of one member, {"circle":4}
 //
 // `read` is 'none where the text is not of the set: a member that is not there and is no Option, a number outside its range or with more places than its set has, a text where a number stands. A member no field names is passed over. An Option of an Option would be null both ways, and is refused.
 use int
@@ -33,6 +34,7 @@ pub fn text(S, x ∈ S) (String) {
         A × B            -> { (a, b) = x; "[" ++ text(A, a) ++ "," ++ text(B, b) ++ "]" }
         Array(T)         -> "[" ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ "]"
         record { l ∈ T } -> "{" ++ joined(array { quoted(l) ++ ":" ++ text(T, x.l) : l }) ++ "}"
+        'c(T)            -> case x { 'c -> quoted(c); 'c(y) -> "{" ++ quoted(c) ++ ":" ++ text(T, y) ++ "}" }
     }
 }
 
@@ -115,6 +117,8 @@ fn fits(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (Bool) {
         A × B            -> is(t, i, array_) && { j = second(t, i); count(t, i) == 2 && fits(A, b, t, i + 1) && fits(B, b, t, j) }
         Array(T)         -> is(t, i, array_) && loop j = i + 1 invariant i < j { j >= t[i].after || j >= len(t) -> true; fits(T, b, t, j) -> again(after(t, j)); else -> false }
         record { l ∈ T } -> is(t, i, object_) && all(array { fits(T, b, t, member(b, t, i, l)) : l })
+        'c(T)            -> if is(t, i, string_) { case word(b, t, i) { 'c -> true; 'c(U) -> false; else -> false } }
+                            else { is(t, i, object_) && count(t, i) == 2 && (case word(b, t, i + 1) { 'c -> false; 'c(U) -> fits(U, b, t, i + 2); else -> false }) }
     }
 }
 
@@ -130,11 +134,13 @@ fn value(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (S) {
             case double.read_in(b, t[i].from, t[i].to) { 'some(x) -> x; 'none -> abandon("json: a number past the doubles") }
         } else { abandon("json: no number") }
         Bool             -> is(t, i, yes_)
-        String           -> if i < len(t) { string_at(b, t[i].from, t[i].to) } else { "" }
+        String           -> word(b, t, i)
         Option(T)        -> if i >= len(t) || is(t, i, null_) { 'none } else { 'some(value(T, b, t, i)) }
         A × B            -> (value(A, b, t, i + 1), value(B, b, t, second(t, i)))
         Array(T)         -> { at = places(t, i); array { value(T, b, t, at[k]) : k ∈ 0..len(at) - 1 } }
         record { l ∈ T } -> record { l : value(T, b, t, member(b, t, i, l)) }
+        'c(T)            -> if is(t, i, string_) { case word(b, t, i) { 'c -> 'c; 'c(U) -> abandon("json: a constructor without what it holds"); else -> abandon("json: no constructor's name") } }
+                            else { case word(b, t, i + 1) { 'c -> abandon("json: a constructor that holds nothing"); 'c(U) -> 'c(value(U, b, t, i + 2)); else -> abandon("json: no constructor's name") } }
     }
 }
 
@@ -144,6 +150,9 @@ fn is(t ∈ Things, i ∈ Nat, k ∈ Nat) (r ∈ Bool) ensure r ⇒ i < len(t) {
 
 // the thing after thing j and all it holds
 fn after(t ∈ Things, j ∈ Nat) (r ∈ Nat) where j < len(t) ensure j < r && r <= len(t) { a = t[j].after; if j < a && a <= len(t) { a } else { len(t) } }
+
+// the string thing i is, "" where there is none
+fn word(b ∈ Bytes, t ∈ Things, i ∈ Nat) (String) { if i < len(t) { string_at(b, t[i].from, t[i].to) } else { "" } }
 
 fn second(t ∈ Things, i ∈ Nat) (r ∈ Nat) ensure r <= len(t) { if i + 1 < len(t) { after(t, i + 1) } else { len(t) } }
 

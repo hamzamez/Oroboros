@@ -88,7 +88,9 @@ func TestARefusalSaysWhoseValueIsFree(t *testing.T) {
 	const src = `fn sumto(t ∈ Array(Int), n ∈ Nat) (Int) { if n <= 0 { 0 } else { sumto(t, n - 1) + t[n - 1] } }
 export fn f(t ∈ Array(0..9), k ∈ 0..9) (r ∈ Int) where k <= len(t) ensure r == sumto(t, k) { 0 }
 `
-	said := func() string {
+	const summed = "export fn f(n ∈ 0..1000) (r ∈ Int) ensure 2 * r == n * (n - 1) { loop i = 0, s = 0 { i >= n -> s; else -> again(i + 1, s + i) } }\n"
+	const over = "export fn f(n ∈ 0..1000) (r ∈ Int) ensure r <= 10 { loop i = 0, s = 0 { i >= n -> s; else -> again(i + 1, s + i) } }\n"
+	said := func(src string) string {
 		err := CompileWhole(program(t, src), "go")
 		if err == nil {
 			t.Fatal("want refused")
@@ -97,15 +99,28 @@ export fn f(t ∈ Array(0..9), k ∈ 0..9) (r ∈ Int) where k <= len(t) ensure 
 		line, _, _ = strings.Cut(line, "\n")
 		return line
 	}
-	if got := said(); !strings.HasSuffix(got, ", for all that is known of sumto") {
+	if got := said(src); !strings.HasSuffix(got, ", for all that is known of sumto") {
 		t.Errorf("the line is %q", got)
+	}
+	// true, and not proven: the values are of a sum the loop does not give
+	if got := said(summed); !strings.HasSuffix(got, ", for all that is known of what the loop gives") {
+		t.Errorf("of a loop's result the line is %q", got)
+	}
+	if got := said(over); strings.Contains(got, "for all") || got == "" { // false, and at a value a run had
+		t.Errorf("of a claim a run is false at the line is %q", got)
 	}
 	if !planted.Due(t) {
 		return
 	}
+	PlantLoopsGiftUnsaid = true
+	got := said(summed)
+	PlantLoopsGiftUnsaid = false
+	if strings.Contains(got, "for all") {
+		t.Errorf("with the loop unsaid the line is %q", got)
+	}
 	PlantFalseAtSymbolUnsaid = true
 	defer func() { PlantFalseAtSymbolUnsaid = false }()
-	if got := said(); strings.Contains(got, "sumto") {
+	if got := said(src); strings.Contains(got, "sumto") {
 		t.Errorf("with the function unsaid the line is %q", got)
 	}
 }

@@ -300,10 +300,21 @@ func (x *prover) anyValueOf(goal map[string]bool) (of []string) {
 				of = append(of, name)
 			}
 		}
+		// WHAT A LOOP GIVES IS ANY VALUE TOO, within what its invariants say: `ensure 2 * r == n * (n - 1)` of a loop that sums was refused with "false at: n = 2", where it holds. What has a name is said with its value.
+		if p := x.vars[v]; p != nil && p.v >= 0 && x.varName(v) == "" && !PlantLoopsGiftUnsaid {
+			if d := x.def[x.rep(p.v)]; d != nil && d.Op == OLoop && !slices.Contains(of, loopsGift) {
+				of = append(of, loopsGift)
+			}
+		}
 	}
 	sort.Strings(of)
 	return of
 }
+
+const loopsGift = "what the loop gives"
+
+// PlantLoopsGiftUnsaid says the values alone where a loop's result is free (TestARefusalSaysWhoseValueIsFree).
+var PlantLoopsGiftUnsaid bool
 
 // PlantFalseAtSymbolUnsaid says the values alone, as before (TestARefusalSaysWhoseValueIsFree).
 var PlantFalseAtSymbolUnsaid bool

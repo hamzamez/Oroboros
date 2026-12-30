@@ -11,6 +11,8 @@ A book explaining the compiler was written from its code. Its first findings are
   applied, whatever the step is. `PlantRoundTooFew`, `PlantRoundsNotWorked`. These two are raylib's walls 26 and 27.
 - **Products of products, any number of them** (raylib's wall 46). What a term is computed from was a list that named the same terms again, three times longer at each product of two complex numbers: nine compiled in 2 s, fifteen asked for more than 4 GB. It is a set now, each once, and sixty compile in about 10 s on a machine busy with
   a check. `PlantComputedOfRepeats`; the test counts the names.
+- **A number computed of a claim's variable, given to a host's operation**, is asked at the table's elements (the rest of wall 50). `bits(round(k)) / 256^j mod 256` has no formula, and at one element it is a byte; it was refused as "a term of the logic as a value". Only a definition of a target's part met it, for such a one is proven at each
+  call and not once, which is left as it is. `PlantTermIsNoValue`. Roundelay compiles without the `alloc` its binding had for this.
 - **Three refusals say more** (the book's findings 405 and 407): a table of texts is said by its length, where a run's number for each was written as if the program had it; the grid of a table of numbers is `10⁻²ℤ`; and that refusal has its line.
 - **The last put of a text hands it over.** A text put in n cells took n shares and was given back once; it takes n − 1. Only where each other use comes before, on every path. `PlantLastPutShares`, `PlantLastPutUnordered`.
 - **Comments of what was deleted** (the reducer, the type checker, the refinement layer, two library files that moved), and one refusal that named a file that is gone.

@@ -153,7 +153,15 @@ func (e *ev) named(as []Val) {
 // termTooLong is why such a claim has no formula, and byElements says whether it is asked at its elements, as one with a loop is.
 const termTooLong = "it says too much, written out: a number in it is used more than once in the next, and that in the next, again and again"
 
-func byElements(why string) bool { return why == loopInFormula || why == termTooLong }
+func byElements(why string) bool {
+	return why == loopInFormula || why == termTooLong || why == termAsValue && !PlantTermIsNoValue
+}
+
+// termAsValue is why a claim has no formula where something computed of its variables is given to what takes a value of the program's, a host's operation: at one element it is one.
+const termAsValue = "a term of the logic as a value"
+
+// PlantTermIsNoValue refuses such a claim, as before (TestATermGivenToAHostIsAskedAtTheElements).
+var PlantTermIsNoValue bool
 
 // PlantTermOfAnySize writes out any (TestATermInAClaimIsOfASize).
 var PlantTermOfAnySize bool
@@ -765,7 +773,7 @@ func (e *ev) computed(v Val, c *claimant) Val {
 				return e.prim(op, []Val{of(x.L), of(x.R)})
 			}
 		}
-		panic(undecided{"a term of the logic as a value"})
+		panic(undecided{termAsValue})
 	}
 	return of(t.x)
 }

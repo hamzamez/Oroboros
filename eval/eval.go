@@ -311,7 +311,7 @@ func (e *ev) lift(v Val, r *region) ir.V {
 	case absent:
 		return e.one(ir.Stmt{Op: ir.OZero}).v
 	case term, prop:
-		panic(undecided{"a term of the logic as a value"})
+		panic(undecided{termAsValue})
 	case tup:
 		if len(v.vs) == 0 { // 1 is represented by {0} (data.md §3.6)
 			return e.one(ir.Stmt{Op: ir.OConst, Lit: core.Int(0)}).v

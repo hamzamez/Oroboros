@@ -24,7 +24,7 @@ func asksFloatTable(tg *emit.Target, f *Func) bool {
 		return false
 	}
 	found := slices.ContainsFunc(append(slices.Clone(f.Types), f.Results...), func(ty string) bool {
-		return strings.Contains(ty, core.FloatSetName+" ") && !core.IsF64Set(ty) && !core.IsCell(ty)
+		return tg.FloatTable(ty) != "" || strings.Contains(ty, core.FloatSetName+" ") && !core.IsF64Set(ty) && !core.IsCell(ty)
 	})
 	eachFloatTable(tg, f, func(V, string) { found = true })
 	return found
@@ -60,7 +60,7 @@ func eachFloatTable(tg *emit.Target, f *Func, has func(v V, ty string)) {
 				p := tg.Prims.At(s.Name)
 				for j, a := range s.Args {
 					if j < len(p.Args) {
-						at(a, p.Args[j])
+						at(a, tg.Flat(p.Args[j]))
 					}
 				}
 				for j, v := range s.Res {
@@ -113,16 +113,16 @@ func (d *doubles) storeFloats(a *dfacts) error {
 		c.Results[j] = ty
 	}
 	if err := classTypes(d.tg, c, &floatClasses{made: made, lies: func(v V, ty string) bool {
-		g, _ := core.FloatGrid(core.ArrayElem(unbuffer(ty)))
+		g, _ := elemGrid(d.tg, ty)
 		return core.ArrayElem(unbuffer(d.f.Types[v])) == core.F64Name && (a.get(v).within(maxOf(g)) || PlantFloatTableUnproven)
 	}}); err != nil {
 		return err
 	}
 	for v := range d.f.Types {
-		if d.tg.FloatTable(c.Types[v]) == "" {
-			continue
+		if d.tg.FloatTable(c.Types[v]) == "" || d.tg.IsHostDouble(core.ArrayElem(unbuffer(d.f.Types[v]))) {
+			continue // what C made is of its set, and no number to be asked of
 		}
-		g, _ := core.FloatGrid(core.ArrayElem(unbuffer(c.Types[v])))
+		g, _ := elemGrid(d.tg, c.Types[v])
 		if x := a.get(V(v)); !x.within(maxOf(g)) && !PlantFloatTableUnproven {
 			line := int32(0)
 			if s := a.def[V(v)]; s != nil {
@@ -285,6 +285,20 @@ func doublesInside(tg *emit.Target, ty string) string {
 
 // floatsApart says two types of one table are of numbers held in another number of bytes.
 func floatsApart(tg *emit.Target, a, b string) bool {
-	ea, eb := core.ArrayElem(unbuffer(a)), core.ArrayElem(unbuffer(b))
-	return core.IsF64Set(ea) && core.IsF64Set(eb) && ElemBytes(tg, unbuffer(a)) != ElemBytes(tg, unbuffer(b))
+	return floatElem(tg, a) && floatElem(tg, b) && ElemBytes(tg, unbuffer(a)) != ElemBytes(tg, unbuffer(b))
+}
+
+// floatElem says that a table's elements are numbers of a format, or a host's: held in a double, or in fewer bytes.
+func floatElem(tg *emit.Target, ty string) bool {
+	e := core.ArrayElem(unbuffer(ty))
+	return core.IsF64Set(e) || tg.IsHostDouble(e)
+}
+
+// elemGrid is the format a table's elements are held in, a host's set of a narrower type's values its own numbers'.
+func elemGrid(tg *emit.Target, ty string) (core.Grid, bool) {
+	e := core.ArrayElem(unbuffer(ty))
+	if g := tg.OwedAt(e); g != "" {
+		e = g
+	}
+	return core.FloatGrid(e)
 }

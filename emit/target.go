@@ -245,6 +245,8 @@ type Prim struct {
 	// passes the fresh copy's bytes as the triple's ABI does, where an _In_
 	// struct, `in T`, passes its address.
 	ByValue []int
+	// Rows are the parameters whose set is a table of C structs, given as C's array of them (ctable.go, ADR 0323).
+	Rows map[int]Rows
 	// Kept are the callback parameters the host keeps (ADR 0191, 0193): it takes the
 	// function's view and does not give it back, so the function runs after the call,
 	// whenever the host calls it (ADR 0193).
@@ -3140,6 +3142,9 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 		if lo, hi, ok := core.IntRange(e); ok && (lo == 0 && hi == 255 || lo == -128 && hi == 127) {
 			return "ptr", "elems", false, true
 		}
+		if n, _ := tg.CElem(e); n > 0 {
+			return "ptr", "table", false, true
+		}
 		return "", "", false, false
 	}
 	// A C INTEGER TYPE'S SET IS ITS WHOLE VALUE SET (ADR 0126), at an argument
@@ -3203,6 +3208,9 @@ func (tg *Target) cPrototypes() error {
 		if b, err := tg.ResolveBackend(); err != nil || b != "llvm" {
 			return fmt.Errorf("%s: `host … call` is a C function, which only an LLVM target calls", core.ShowName(n))
 		}
+		if err := tg.rowsLaid(&q); err != nil {
+			return fmt.Errorf("%s: %v", core.ShowName(n), err)
+		}
 		// THROUGH AN ADDRESS: what is read must be there, so the parameter is a kind whose value is an address, and never C's null
 		if q.CAt != nil {
 			if ll, cross, _, ok := tg.CType(q.Args[q.COf]); !ok || ll != "ptr" || cross != "" || containsInt(q.OptArgs, q.COf) {
@@ -3231,8 +3239,8 @@ func (tg *Target) cPrototypes() error {
 			for _, c := range args {
 				switch c.Kind {
 				case CElem:
-					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok || cross != "elems" {
-						return fmt.Errorf("%s: elem's table %s is %s, not a table of bytes (ADR 0094)", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]))
+					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok || cross != "elems" && cross != "table" {
+						return fmt.Errorf("%s: elem's table %s is %s, not a table of a C type (ADR 0094, 0323)", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]))
 					}
 					if lo, hi, ok := core.IntRange(q.Args[c.J]); !ok || lo < 0 || hi > tg.Word.Hi {
 						return fmt.Errorf("%s: elem's offset %s is %s, not a natural inside the word", core.ShowName(n), q.Names[c.J], core.ShowSet(q.Args[c.J]))
@@ -3245,8 +3253,8 @@ func (tg *Target) cPrototypes() error {
 						return fmt.Errorf("%s: elem(%s, %s) is &%s[%s], defined for %s <= len(%s): the `where` must state it", core.ShowName(n), q.Names[c.I], q.Names[c.J], q.Names[c.I], q.Names[c.J], q.Names[c.J], q.Names[c.I])
 					}
 				case CLen:
-					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok || cross != "elems" {
-						return fmt.Errorf("%s: len(%s) is a byte table's length, and %s is %s (ADR 0132)", core.ShowName(n), q.Names[c.I], q.Names[c.I], core.ShowSet(q.Args[c.I]))
+					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok || cross != "elems" && cross != "table" {
+						return fmt.Errorf("%s: len(%s) is a table of a C type's length, and %s is %s (ADR 0132)", core.ShowName(n), q.Names[c.I], q.Names[c.I], core.ShowSet(q.Args[c.I]))
 					}
 				case CRef:
 					// ref(x) : S → ptr, &x of a fresh copy of x's encoding (ADR 0048,

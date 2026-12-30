@@ -47,7 +47,7 @@ var PlantNoSegmentPair bool
 func (tg *Target) restrictable(q Prim) []int {
 	var out []int
 	for i, a := range q.Args {
-		if _, cross, _, ok := tg.CType(a); !ok || cross != "elems" || i >= len(q.Names) || q.Names[i] == "" {
+		if _, cross, _, ok := tg.CType(a); !ok || cross != "elems" && cross != "table" || i >= len(q.Names) || q.Names[i] == "" {
 			continue
 		}
 		addr, measured := 0, mentionsLen(q.Where, q.Names[i])

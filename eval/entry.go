@@ -725,7 +725,7 @@ func (e *ev) results(v Val) []Val {
 		return e.results(e.table(w))
 	case tab:
 		if len(w.cols) > 1 {
-			return []Val{e.interleave(w)}
+			return []Val{e.interleave(w, nil)}
 		}
 		// A THEORY'S INSTANCE HANDS A LENT BUFFER BACK LIVE: its caller is the plan, which goes on writing the buffer it lent
 		// (a map's cells, ADR 0120), where an entry point's answer is frozen, the program's last word on it. Frozen, a string

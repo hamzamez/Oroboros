@@ -51,13 +51,18 @@ var PlantCellOfADoubleUntyped bool
 // inverse on F, so it is one only where every element is proven to lie in F, which whoever chooses the width owes.
 //
 // FloatIn is the narrowest format the target states a memory for that holds every number of the set ty, by its canonical type, and the bytes an element takes; "" and 0 where a double does.
+//
+// C's OWN SET IS HELD SO TOO (ADR 0322), `llvm.float` in a float: what is in a table of it are that type's values, each its own rounding, NaN and the infinities with them, and it stays that set, no set of numbers.
 func (tg *Target) FloatIn(ty string) (set string, bytes int) {
+	if w := floatBytes[tg.Memory[ty]]; w > 0 && tg.IsHostDouble(ty) && !PlantFloatTableWide && !PlantHostFloatWide {
+		return ty, w
+	}
 	g, ok := core.FloatGrid(ty)
 	if !ok || g == core.GridF64 || PlantFloatTableWide {
 		return "", 0
 	}
 	for k, h := range tg.Memory {
-		w := map[string]int{"half": 2, "bfloat": 2, "float": 4}[h]
+		w := floatBytes[h]
 		in, ok := core.FloatGrid(k)
 		if !ok || w == 0 || g.P > in.P || g.Emin-g.P < in.Emin-in.P || g.Emax > in.Emax {
 			continue
@@ -68,6 +73,12 @@ func (tg *Target) FloatIn(ty string) (set string, bytes int) {
 	}
 	return set, bytes
 }
+
+// floatBytes is the size of each of LLVM's formats narrower than a double's.
+var floatBytes = map[string]int{"half": 2, "bfloat": 2, "float": 4}
+
+// PlantHostFloatWide holds a table of C's own floats in a double an element, as before, and C reads the halves of doubles (TestATableIsCsArray).
+var PlantHostFloatWide bool
 
 // PlantFloatTableWide holds a table of C's `float` in a double an element, as before (TestATableOfFloatsIsHeldInFloats).
 var PlantFloatTableWide bool

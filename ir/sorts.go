@@ -268,19 +268,32 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 	var err error
 	var region func(r *Region)
 	region = func(r *Region) {
+		if r == nil {
+			return
+		}
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if err == nil {
 				err = f.asksKinds(s)
 			}
+			if err == nil && s.Op == OCall {
+				err = writesNumbers(tg, f, s)
+			}
 			for _, sub := range s.Sub {
 				region(sub)
 			}
+		}
+		if !PlantArmsKindsUnasked {
+			region(r.Then)
+			region(r.Else)
 		}
 	}
 	region(f.Body)
 	return err
 }
+
+// PlantArmsKindsUnasked asks nothing of the kinds in an arm that ends a loop's turn, as before (TestAKindIsAskedInALoopsArm).
+var PlantArmsKindsUnasked bool
 
 // PlantFractionAsInteger takes a number for an integer wherever its type was found by the decision and not by the staging, as before
 // (TestANumberIsNoInteger).
@@ -348,3 +361,25 @@ func (f *Func) asksKinds(s *Stmt) error {
 
 // PlantInnerKindsUnasked asks nothing of the kind of what a table or a map holds, as before (TestWhatATableHoldsIsOfOneKind).
 var PlantInnerKindsUnasked bool
+
+// writesNumbers refuses a table of the program's numbers where the host writes its own floats, NaN and the infinities among them: whoever holds the table would go on reading numbers (ADR 0322 item 3). One that leaves in it what was there,
+// `x'[p] ∈ elems(x)`, as a sort does, writes no other.
+func writesNumbers(tg *emit.Target, f *Func, s *Stmt) error {
+	p := tg.Prims.At(s.Name)
+	for j, a := range s.Args {
+		e := core.ArrayElem(unbuffer(f.Types[a]))
+		if j >= len(p.Args) || PlantHostWritesNumbers || !p.HostCall() || !tg.IsHostDouble(core.BufferElem(p.Args[j])) || !core.IsF64Set(e) && e != core.NumType || emit.KeepsElements(p, j) {
+			continue
+		}
+		set, x := core.ShowSet(core.BufferElem(p.Args[j])), "it"
+		if j < len(p.Names) {
+			x = core.ShowName(p.Names[j])
+		}
+		return fmt.Errorf("%s: %s writes what is in %s's set, NaN and the infinities too, in %s, and the table given there is of numbers: give it a table of %s, as a function whose answer is `Array(%s)` makes one, and read each number of it by `num.of_double` (ADR 0322)",
+			f.at(s), core.ShowName(s.Name), set, x, set, set)
+	}
+	return nil
+}
+
+// PlantHostWritesNumbers lets the host write its floats in a table of numbers (TestCWritesNoTableOfNumbers).
+var PlantHostWritesNumbers bool

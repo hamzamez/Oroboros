@@ -710,6 +710,9 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i), p.Lent(i).Keeps})
 				}
 			}
+			if r, ok := p.Rows[i]; ok {
+				a = e.asRows(a, r.At)
+			}
 			vs[i] = e.atom(a)
 			continue
 		}
@@ -717,6 +720,15 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 	}
 	e.readsWhatIsWritten(c, as, vs)
 	return vs
+}
+
+// asRows is a table of records as C's array of structs, each field at its place in the struct (emit/ctable.go).
+func (e *ev) asRows(a Val, at []int) Val {
+	t := e.table(e.read(a))
+	if len(t.cols) == 1 && !t.strided || t.strided && slices.IsSorted(at) {
+		return a
+	}
+	return e.interleave(t, at)
 }
 
 // A CALL HOLDS WHAT IT WRITES (separation: {x ↦ _} C {x ↦ _} owns x for the whole of C; Reynolds 1978, a procedure and its argument do not interfere), so a function it is

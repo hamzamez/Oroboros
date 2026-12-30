@@ -170,6 +170,9 @@ func finalTableTypes(tg *emit.Target, f *Func) bool {
 	return true
 }
 
+// PlantWidthsUnsaid leaves a table of two widths to the check of what is given back (TestATableIsCsArray).
+var PlantWidthsUnsaid bool
+
 // CheckStorageLayout is W15: every table Storage gave a raw region is laid
 // out at a width the allocator wrote its zero byte for (ADR 0092, 0097,
 // 0117). A raw region is zero only where something writes it, and the

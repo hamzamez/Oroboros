@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 203 planted faults, registered so that a memo can key on the active ones.
+// 206 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -83,6 +83,7 @@ func init() {
 		"PlantGoOneImport":                   &PlantGoOneImport,
 		"PlantHandleNoState":                 &PlantHandleNoState,
 		"PlantHeldNarrow":                    &PlantHeldNarrow,
+		"PlantHostFloatWide":                 &PlantHostFloatWide,
 		"PlantHostLawUnread":                 &PlantHostLawUnread,
 		"PlantImplicitAnywhere":              &PlantImplicitAnywhere,
 		"PlantIndexOfEveryFolder":            &PlantIndexOfEveryFolder,
@@ -172,6 +173,7 @@ func init() {
 		"PlantRefByValue":                    &PlantRefByValue,
 		"PlantResultLengthUnread":            &PlantResultLengthUnread,
 		"PlantRoundedNameUnread":             &PlantRoundedNameUnread,
+		"PlantRowsAsHeld":                    &PlantRowsAsHeld,
 		"PlantRuntimeDLLUnlinked":            &PlantRuntimeDLLUnlinked,
 		"PlantRuntimeUnlinked":               &PlantRuntimeUnlinked,
 		"PlantSegmentBackByResults":          &PlantSegmentBackByResults,
@@ -193,6 +195,7 @@ func init() {
 		"PlantSymbolIsItsName":               &PlantSymbolIsItsName,
 		"PlantTableEntersBox":                &PlantTableEntersBox,
 		"PlantTableInvariant":                &PlantTableInvariant,
+		"PlantTableOfBytesAlone":             &PlantTableOfBytesAlone,
 		"PlantTablesUnwritten":               &PlantTablesUnwritten,
 		"PlantTakersAll":                     &PlantTakersAll,
 		"PlantTargetPubUnread":               &PlantTargetPubUnread,

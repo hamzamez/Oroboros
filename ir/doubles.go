@@ -1208,7 +1208,11 @@ func (a rv) join(b rv) rv {
 	if b.empty() {
 		return a
 	}
-	return rv{lo: math.Min(a.lo, b.lo), hi: math.Max(a.hi, b.hi), g: a.g.join(b.g)}
+	f, g := a.reduced(), b.reduced() // each by its own interval: an integer of 0..3 beside a `float` of any size is a `float`, and the two's interval no longer says so
+	if PlantFormatsJoinedWide {
+		f, g = a.g, b.g
+	}
+	return rv{lo: math.Min(a.lo, b.lo), hi: math.Max(a.hi, b.hi), g: f.join(g)}
 }
 
 func (a rv) meet(b rv) rv {
@@ -1740,6 +1744,15 @@ func (a *dfacts) stmt(s *Stmt) {
 		}
 	case ONew: // zeros
 		a.set(res, rv{g: format{true, 0, noQ}})
+	case OZero: // a slot no constructor selected: a table of no elements, a number 0
+		switch ty := a.f.Types[res]; {
+		case PlantAbsentAnyDouble:
+			a.set(res, rvF64)
+		case core.ArrayElem(unbuffer(ty)) != "":
+			a.set(res, rvBot)
+		default:
+			a.set(res, rv{g: format{true, 0, noQ}})
+		}
 	case OSet:
 		if res >= 0 && len(s.Args) == 3 {
 			a.set(res, a.get(s.Args[0]).join(a.get(s.Args[2])))
@@ -1884,6 +1897,15 @@ func (a *dfacts) stated(s *Stmt) {
 		}
 		for k := range xs {
 			if v, ok := answer(xs[k]); ok {
+				if t := xs[1-k]; rel[k] == "eq" && t.Kind == core.KName {
+					if i := slices.Index(p.Names, t.Name); i >= 0 && i < len(s.Args) {
+						// WHAT IS A NUMBER AND EQUAL TO A HOST'S DOUBLE is one that set holds: of C's `float`, whose numbers are F32's, one of those (ADR 0322)
+						if g, ok := core.FloatGrid(a.d.tg.OwedAt(a.d.f.Types[s.Args[i]])); ok && !PlantFloatsNumberAny {
+							a.set(v, a.get(v).meet(maxOf(g)))
+							continue
+						}
+					}
+				}
 				if o, ok := side(xs[1-k]); ok {
 					a.set(v, narrowRV(a.get(v), rel[k], o))
 				}
@@ -1895,6 +1917,15 @@ func (a *dfacts) stated(s *Stmt) {
 
 // PlantSquareOfTwo bounds x·x as a product of any two numbers of x's interval, as before (TestASquareIsNoLessThanZero).
 var PlantSquareOfTwo bool
+
+// PlantFormatsJoinedWide joins two formats before what each one's interval says of it, as before (TestATableOfRecordsIsCsArrayOfStructs).
+var PlantFormatsJoinedWide bool
+
+// PlantAbsentAnyDouble takes what a slot no constructor selected holds for any double, as before (TestATableOfFloatsComesInByOneDoor).
+var PlantAbsentAnyDouble bool
+
+// PlantFloatsNumberAny takes the number a C `float` is for any double (TestATableOfFloatsComesInByOneDoor).
+var PlantFloatsNumberAny bool
 
 // PlantEitherUnread reads nothing of a declaration's `φ || ψ` of a double, as before (TestADeclarationMaySayOneOfTwo).
 var PlantEitherUnread bool

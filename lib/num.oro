@@ -91,6 +91,21 @@ pub fn sexagesimal(x, k ∈ 0..10) (String) {
 // of_double is a host's double as a number, where it is one: its own value, −0 as 0, and none at NaN and the infinities (numbers.md §6.3).
 pub fn of_double(x) (Option(F64)) { host.read(x) }
 
+// numbers is a table of the host's doubles, or of C's floats, as a table of numbers of S, where every one of them is: the door a table the host wrote comes in by (ADR 0322). −0 is 0, and one NaN or infinity among them is 'none.
+//
+//   case num.numbers(num.F32, samples) { 'some(t) -> …; 'none -> … }          t ∈ Array(num.F32), and nothing asks again
+pub fn numbers(S, t) (Option(Array(S))) {
+    var out := array { round(S, 0) : _ ∈ 0..len(t) - 1 }
+    ok = loop i = 0 {
+        i >= len(t) -> true
+        else -> case of_double(t[i]) {
+            'some(x) -> { out[i] := round(S, x); again(i + 1) }
+            'none -> false
+        }
+    }
+    if ok { 'some(alloc(out)) } else { 'none }
+}
+
 // ---- read -------------------------------------------------------------------
 //
 //   case num.scaled(s, 2, -10^11..10^11) { 'some(n) -> …; 'none -> … }        how many hundredths s says: 1250 of "12.5", -5 of "-0.05", 300 of "3"

@@ -167,6 +167,13 @@ func (tg *Target) unfoldAliases() error {
 		}
 		for i, a := range p.Args {
 			inStruct = false
+			if k := core.ArrayElem(a); tg.Layouts[k].Fields != nil && !core.IsCell(a) {
+				p.Rows = maps.Clone(p.Rows)
+				if p.Rows == nil {
+					p.Rows = map[int]Rows{}
+				}
+				p.Rows[i] = Rows{Set: k}
+			}
 			put(&p.Args, i, sub(a))
 			if inStruct && !containsInt(p.InStructs, i) {
 				p.InStructs = append(slices.Clip(p.InStructs), i)

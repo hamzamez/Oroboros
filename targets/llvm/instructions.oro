@@ -159,7 +159,7 @@ module llvm {
     pub set float = host "double"
     axiom float ⊆ Shared
     pub fn finite(x ∈ double) (r ∈ Bool) pure { host expr "%a${#} = call double @llvm.fabs.f64(double ${x:v})\n${r} = fcmp ole double %a${#}, 0x7FEFFFFFFFFFFFFF" import "declare double @llvm.fabs.f64(double)" }
-    pub fn f64(x ∈ double) (F64) pure where llvm.finite(x) { host expr "fadd ${x}, 0.0" }
+    pub fn f64(x ∈ double) (r ∈ F64) pure where llvm.finite(x) ensure r == x { host expr "fadd ${x}, 0.0" }
     // N's order on F64 is IEEE's on finite doubles, which compares them as
     // reals (§5.11): `fcmp oeq` reads −0 = +0, as d does. With NaN not in F64,
     // an ordered predicate and its unordered twin agree on every pair; the

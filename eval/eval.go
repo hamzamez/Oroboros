@@ -329,7 +329,7 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		if len(v.cols) == 1 {
 			return e.lift(v.cols[0], r)
 		}
-		return e.lift(e.interleave(v), r)
+		return e.lift(e.interleave(v, nil), r)
 	case mapv:
 		return e.lift(v.v, r)
 	case mapLit:
@@ -644,15 +644,18 @@ func (e *ev) freeze(b tab) tab {
 
 // strideAt is where component c of element i is in a strided table.
 func (e *ev) strideAt(t tab, i Val, c int) Val {
+	if t.at != nil {
+		c = t.at[c]
+	}
 	return e.prim("+", []Val{e.prim("*", []Val{integer(int64(len(atoms(t.shape)))), i}), integer(int64(c))})
 }
 
 // interleave is a table of products as the one table a host reads, an element's atoms beside each other.
-func (e *ev) interleave(t tab) Val {
+func (e *ev) interleave(t tab, at []int) Val {
 	k := int64(len(t.cols))
 	n := e.prim("*", []Val{e.length(t), integer(k)})
 	flat := e.fresh(n, dyn{-1})
-	flat.shape, flat.strided = t.shape, true
+	flat.shape, flat.strided, flat.at = t.shape, true, at
 	b := e.fillStrided(flat, e.length(t), t)
 	out := e.freeze(tab{shape: dyn{-1}, cols: b.cols, live: true})
 	return out.cols[0]
@@ -670,7 +673,7 @@ func (e *ev) fillStrided(b tab, n Val, t tab) tab {
 		e.within(th, func() { e.assume(cv, true); th.Args = []ir.V{e.atom(buf)} })
 		e.within(el, func() {
 			e.assume(cv, false)
-			next := e.put(tab{shape: b.shape, cols: []Val{buf}, live: true, strided: true}, i, e.at(t, i))
+			next := e.put(tab{shape: b.shape, cols: []Val{buf}, live: true, strided: true, at: b.at}, i, e.at(t, i))
 			el.Args = []ir.V{e.atom(e.prim("+", []Val{i, integer(1)})), e.atom(next.cols[0])}
 		})
 	})

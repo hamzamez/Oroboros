@@ -58,8 +58,15 @@ const cfloatHeld = `provides TARGET held {
 }
 `
 
-// cfloatRun builds the library for the target beside the program, and runs it.
+// cfloatRun runs a program's body beside that library.
 func cfloatRun(t *testing.T, target, body string) string {
+	t.Helper()
+	return besideC(t, target, cfloatC, cfloatHeld, "use held\nuse io\nuse double\nuse num\nuse llvm\nset F32 = float(2, 24, -126, 127)\n"+
+		"fn show(x) (String) { case num.of_double(x) { 'some(y) -> double.decimal(y) ++ \" \"; 'none -> \"none \" } }\nexport fn main() {\n"+body+"\n}\n")
+}
+
+// besideC builds a C library for the target, the program that calls it as `held` declares it beside it, and runs it: what it prints, or why it is refused.
+func besideC(t *testing.T, target, c, held, program string) string {
 	t.Helper()
 	dir := t.TempDir()
 	write := func(name, text string) string {
@@ -73,7 +80,7 @@ func cfloatRun(t *testing.T, target, body string) string {
 		return p
 	}
 	triple := map[string]string{"windows": "x86_64-pc-windows-msvc", "windows32": "i686-pc-windows-msvc"}[target]
-	write("cfloat.c", cfloatC)
+	write("cfloat.c", c)
 	for _, c := range [][]string{
 		{"clang", "--target=" + triple, "-O2", "-ffreestanding", "-c", "cfloat.c", "-o", "cfloat.obj"},
 		{"lld-link", "/dll", "/noentry", "/nodefaultlib", "/out:cfloat.dll", "cfloat.obj"},
@@ -84,9 +91,8 @@ func cfloatRun(t *testing.T, target, body string) string {
 			t.Fatalf("%v: %v\n%s", c, err, out)
 		}
 	}
-	write("held/"+target+".oro", strings.Replace(cfloatHeld, "TARGET", target, 1))
-	src := write("p.oro", "use held\nuse io\nuse double\nuse num\nuse llvm\nset F32 = float(2, 24, -126, 127)\n"+
-		"fn show(x) (String) { case num.of_double(x) { 'some(y) -> double.decimal(y) ++ \" \"; 'none -> \"none \" } }\nexport fn main() {\n"+body+"\n}\n")
+	write("held/"+target+".oro", strings.Replace(held, "TARGET", target, 1))
+	src := write("p.oro", program)
 	// the program is built where its library lies, and not at the memoized place of another's
 	exe := filepath.Join(dir, "p.exe")
 	if err := run("../../targets", src, target, exe, "../../lib", false, false, ""); err != nil {

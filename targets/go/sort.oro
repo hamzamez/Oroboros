@@ -56,8 +56,8 @@ module go/sort {
     pub fn Strings(x ∈ Array(bytestring) inout) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    // a host's doubles, "not-a-number (NaN) values are ordered before other values"
-    pub fn Float64s(x ∈ Array(float64) inout) () ensure len(x') == len(x) {
+    // a host's doubles, "not-a-number (NaN) values are ordered before other values"; each of x' was one of x's, so a table of numbers is still one
+    pub fn Float64s(x ∈ Array(float64) inout) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) {
         host stmt "sort.Float64s(${x})" import "sort"
     }
     pub fn IntsAreSorted(x ∈ Array(Word)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }

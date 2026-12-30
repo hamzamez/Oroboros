@@ -383,6 +383,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {
+				// a table of two widths is why its storage is asked at one and given back at another, and says which two things ask them
+				if why := finalTypes(tg, f.Clone()); why != nil && !PlantWidthsUnsaid {
+					err = why
+				}
 				return nil, named(name, err)
 			}
 			// AND A DEAD TABLE'S STORAGE TAKEN BY THE NEXT TABLE OF ITS SIZE

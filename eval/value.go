@@ -50,6 +50,8 @@ type (
 		fresh []ir.V // the columns as they were before their freezing
 		// strided is a table a host gave: one column, an element's atoms beside each other in it
 		strided bool
+		// at is of a strided one the place of each atom in an element, nil where they are in the shape's order
+		at []int
 		// named is a fresh one a name used again holds: read wherever the name is, so its storage is nobody's to take (heldBy)
 		named bool
 	}

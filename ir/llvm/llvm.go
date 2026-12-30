@@ -1647,6 +1647,9 @@ func (p *printer) call(s *ir.Stmt) {
 	p.expand(q.Form, q.Kind, s.Res, s.Args)
 }
 
+// PlantRowsLengthOfFields gives C the number of a table of structs' fields for how many structs it has (TestATableOfRecordsIsCsArrayOfStructs).
+var PlantRowsLengthOfFields bool
+
 // PlantNoTableIsEight gives a host the address 8 for a table there is none of, as before (TestNoTableIsNull).
 var PlantNoTableIsEight bool
 
@@ -1692,7 +1695,7 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		switch cross {
 		case "trunc", "float":
 			v = p.narrowed(cross, ll, v)
-		case "cstr", "elems":
+		case "cstr", "elems", "table":
 			r := "%" + p.fresh("c")
 			if containsIdx(q.OptArgs, i) && !PlantNoTableIsEight { // no table is C's NULL, and not the 8 its bytes would begin at
 				no, at := "%"+p.fresh("c"), "%"+p.fresh("c")
@@ -1745,8 +1748,13 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			ops = append(ops, param(c.I))
 		case emit.CElem:
 			b := param(c.I)
-			r := "%" + p.fresh("c")
-			p.line("%s = getelementptr inbounds i8, %s, i64 %s", r, b, p.val(s.Args[c.J]))
+			r, at := "%"+p.fresh("c"), p.val(s.Args[c.J])
+			if n, w := p.tg.CTable(q.Args[c.I]); n*w > 1 { // elements, each of so many bytes, and inside the table
+				o := "%" + p.fresh("c")
+				p.line("%s = mul nuw nsw i64 %s, %d", o, at, n*w)
+				at = o
+			}
+			p.line("%s = getelementptr inbounds i8, %s, i64 %s", r, b, at)
 			ops = append(ops, "ptr "+r)
 		case emit.CNull:
 			ops, tys = append(ops, "ptr null"), append(tys, "ptr")
@@ -1791,6 +1799,11 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			// C integer of J bits its `where` bounds it in (ADR 0132)
 			r := "%" + p.fresh("c")
 			p.line("%s = load i64, ptr %s, align 8", r, p.val(s.Args[c.I]))
+			if n, _ := p.tg.CTable(q.Args[c.I]); n > 1 && !PlantRowsLengthOfFields { // the table holds n values an element, side by side
+				d := "%" + p.fresh("c")
+				p.line("%s = udiv exact i64 %s, %d", d, r, n)
+				r = d
+			}
 			ty := fmt.Sprintf("i%d", c.J)
 			if c.J < 64 {
 				t := "%" + p.fresh("c")

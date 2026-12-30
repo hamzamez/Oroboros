@@ -23,6 +23,7 @@ func (q Prim) movedTo(at func(int) int) Prim {
 	v.Over, v.CallsLen = keysTo(q.Over, at, each), keysTo(q.CallsLen, at, each)
 	v.Kept, v.InTurn, v.Takes, v.Alone = keysTo(q.Kept, at, nil), keysTo(q.InTurn, at, nil), keysTo(q.Takes, at, nil), keysTo(q.Alone, at, nil)
 	v.Holding = keysTo(q.Holding, at, nil) // each its component of the answer, which stays
+	v.Rows = keysTo(q.Rows, at, nil)
 	v.OutNew, v.OutWhen, v.Unions = keysTo(q.OutNew, at, nil), keysTo(q.OutWhen, at, nil), keysTo(q.Unions, at, nil)
 	v.InPlace = nil
 	for _, ip := range q.InPlace {

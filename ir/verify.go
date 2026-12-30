@@ -266,7 +266,7 @@ func (v *verifier) handed() {
 			if g == nil { // it is compiled apart, and its declaration says what it reads
 				if p := v.tg.Prims.At(s.Name); p.Program {
 					for j, a := range s.Args {
-						if j < len(p.Args) && apart(a, p.Args[j]) {
+						if j < len(p.Args) && apart(a, v.tg.Flat(p.Args[j])) {
 							v.add("W5: %%%d, of type %s, is handed to %s, which reads it as %s", a, v.f.Types[a], s.Name, p.Args[j])
 						}
 					}
@@ -1133,7 +1133,7 @@ func (v *verifier) stmt(s *Stmt) {
 					continue
 				}
 				if j < len(p.Args) {
-					v.flowDeclared(a, p.Args[j], fmt.Sprintf("%s's argument %d", s.Name, j+1))
+					v.flowDeclared(a, v.tg.Flat(p.Args[j]), fmt.Sprintf("%s's argument %d", s.Name, j+1))
 				}
 			}
 		}

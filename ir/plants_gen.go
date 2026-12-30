@@ -4,10 +4,11 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1204 planted faults, registered so that a memo can key on the active ones.
+// 1211 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
+		"PlantAbsentAnyDouble":              &PlantAbsentAnyDouble,
 		"PlantAddedByDifference":            &PlantAddedByDifference,
 		"PlantAddendOfTheLastEdge":          &PlantAddendOfTheLastEdge,
 		"PlantAddressBorrows":               &PlantAddressBorrows,
@@ -50,6 +51,7 @@ func init() {
 		"PlantArmValueBound":                &PlantArmValueBound,
 		"PlantArmsClaimsForgotten":          &PlantArmsClaimsForgotten,
 		"PlantArmsForgotten":                &PlantArmsForgotten,
+		"PlantArmsKindsUnasked":             &PlantArmsKindsUnasked,
 		"PlantArmsNotKept":                  &PlantArmsNotKept,
 		"PlantArmsOperandAnywhere":          &PlantArmsOperandAnywhere,
 		"PlantArmsOperandUnranged":          &PlantArmsOperandUnranged,
@@ -368,6 +370,7 @@ func init() {
 		"PlantFitsForgotten":                &PlantFitsForgotten,
 		"PlantFitsWithoutFacts":             &PlantFitsWithoutFacts,
 		"PlantFloatTableUnproven":           &PlantFloatTableUnproven,
+		"PlantFloatsNumberAny":              &PlantFloatsNumberAny,
 		"PlantFlowAskedAlone":               &PlantFlowAskedAlone,
 		"PlantFlowForgotten":                &PlantFlowForgotten,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
@@ -375,6 +378,7 @@ func init() {
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
 		"PlantFormWraps":                    &PlantFormWraps,
 		"PlantFormatUnasked":                &PlantFormatUnasked,
+		"PlantFormatsJoinedWide":            &PlantFormatsJoinedWide,
 		"PlantFoundClaimsStay":              &PlantFoundClaimsStay,
 		"PlantFractionAsInteger":            &PlantFractionAsInteger,
 		"PlantFrozenAtEachUse":              &PlantFrozenAtEachUse,
@@ -448,6 +452,7 @@ func init() {
 		"PlantHostRunBitsGuessed":           &PlantHostRunBitsGuessed,
 		"PlantHostValuesEndOpen":            &PlantHostValuesEndOpen,
 		"PlantHostWordUnread":               &PlantHostWordUnread,
+		"PlantHostWritesNumbers":            &PlantHostWritesNumbers,
 		"PlantHostsWordProven":              &PlantHostsWordProven,
 		"PlantHullOfOneCall":                &PlantHullOfOneCall,
 		"PlantHullUnasked":                  &PlantHullUnasked,
@@ -777,6 +782,7 @@ func init() {
 		"PlantPlacesFew":                    &PlantPlacesFew,
 		"PlantPlacesLeftOpen":               &PlantPlacesLeftOpen,
 		"PlantPointUndecided":               &PlantPointUndecided,
+		"PlantPointerWidthUnasked":          &PlantPointerWidthUnasked,
 		"PlantPoolLive":                     &PlantPoolLive,
 		"PlantPoolStored":                   &PlantPoolStored,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
@@ -1170,6 +1176,7 @@ func init() {
 		"PlantWidthAtKeptCall":              &PlantWidthAtKeptCall,
 		"PlantWidthBeforeCopies":            &PlantWidthBeforeCopies,
 		"PlantWidthConflictUnseen":          &PlantWidthConflictUnseen,
+		"PlantWidthsUnsaid":                 &PlantWidthsUnsaid,
 		"PlantWindowBackEdge":               &PlantWindowBackEdge,
 		"PlantWindowGivenAway":              &PlantWindowGivenAway,
 		"PlantWindowNotShared":              &PlantWindowNotShared,

@@ -211,7 +211,7 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 		} else {
 			ty = doublesInside(tg, ty)
 		}
-		if floats && !core.IsF64Set(core.ArrayElem(unbuffer(ty))) {
+		if floats && !floatElem(tg, ty) {
 			return
 		}
 		delete(free, v)
@@ -256,6 +256,14 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 		}
 	}
 	sources := map[V]tclass{} // a source's own contribution
+	// C READS A TABLE BY ITS POINTER'S TYPE (ADR 0323), so its class is held at that width and no other, whatever else the program does with it.
+	type pointed struct {
+		v     V
+		bytes int
+		ty    string
+		by    string
+	}
+	var asked []pointed
 	structRefs := map[V][]V{} // a struct cell's reference, its leaves
 	intConsts := map[V]*core.Term{}
 	f.Walk(func(r *Region) {
@@ -368,7 +376,10 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 						if p.Program {
 							fixAt(a, p.Args[j], true)
 						}
-						fix(a, p.Args[j])
+						fix(a, tg.Flat(p.Args[j]))
+						if _, w := tg.CTable(p.Args[j]); p.CSym != "" && w > 0 && isTable(a) {
+							asked = append(asked, pointed{a, w, tg.Flat(p.Args[j]), who})
+						}
 					}
 					// A host call may write into a table it is handed. Where its
 					// declaration fixes the representation that is sound
@@ -568,6 +579,11 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 			c.fixed, by[find(v)] = ty, fixer[v]
 		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(ty)) && !floats || floatsApart(tg, c.fixed, ty) {
 			conflicts = append(conflicts, conflict(v, c.fixed, by[find(v)], ty, fixer[v]))
+		}
+	}
+	for _, q := range asked {
+		if c := get(q.v); c.fixed != "" && ElemBytes(tg, unbuffer(c.fixed)) != q.bytes && !PlantPointerWidthUnasked && (!floats || floatElem(tg, q.ty)) {
+			conflicts = append(conflicts, conflict(q.v, c.fixed, by[find(q.v)], q.ty, q.by))
 		}
 	}
 	given := map[int]bool{} // an unstated result whose class a declaration fixed
@@ -1205,6 +1221,9 @@ var PlantCallbackTableUnfixed bool
 
 // declaresTable reports whether a declared type fixes a table's
 // representation: a language table type, or a host alias of one.
+// PlantPointerWidthUnasked gives C a table held at another width than its pointer's (TestATableIsCsArray).
+var PlantPointerWidthUnasked bool
+
 func declaresTable(tg *emit.Target, ty string) bool {
 	if ty == "" || ty == "any" {
 		return false

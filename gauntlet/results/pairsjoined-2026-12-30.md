@@ -21,6 +21,15 @@
 - **The second judge took a host's word for the program's proof**, of a call taken apart from its error (`#raw:go/os/File:ReadAt`): it cut the name at the first `#`, which is where such a name begins, and so stopped `io/cmp.oro`, a right program, where its made-up host read more than a buffer holds. Main's judge does so too of a table written `array { 0 : _ ∈ … }`. `PlantRawCallsWordProven`.
 - Two witnesses had their tables of zeros by a named index, known now as any other's: one refusal says the length it finds false, and the order of two tables given back is asked with tables that hold something.
 
+## Found by the merge check
+
+- **What a guard had asked was refused at the call it guards**: `if split.fits(t, ",") { split.join(t, ",") }` of a table of two texts. Since this branch a claim opens a loop whose rounds are known, and the guard's loop is code, so the two were no longer one thing. Any `where` that loops over a table of known length had it. Now a claim of the program's own values
+  keeps its loop, run where it is proven, and what the loop opens to is known beside it, as an equation: μF = F(μF). A claim that speaks of a quantified variable, which no guard has asked, is opened as it was. `PlantLoopOfTheProgramsOpened`.
+- **A claim whose loop prints was accepted**, its prints run for nobody. A loop with an effect is not opened. `PlantEffectOpened`.
+- **Three tests asked what this branch had changed under them**: the sum's set is said `0..2^20-1`; the table `squeeze.oro` restores into is known to be zeros, whatever a function is taken to write, so the fault has a table that holds something; and one test's module had been replaced by another's, by an edit of mine that no run followed.
+- One compile, `expenses.oro` on the JVM, was stopped at ten minutes, my own tests running beside it. It takes four to seven, and the limit, which is for a compile that never ends, is twenty.
+- The round before had run 366 tests by name, those that name a fault of the files it was given, and none of these seven was among them: two name no fault at all, and the files whose faults the others name were not all asked for.
+
 ## Paid and bought
 
 - **Emitted text**: of 487 programs a target, 23 change on Windows, 18 on Go, 4 on the browser's JavaScript and 5 on the JVM; the rest is main's to the byte. No program is refused that was not. Go's `etag` is 185 lines where it was 353, `letter` 345 of 372, `levels` 236 of 263. On Windows a loop that writes zeros, a byte a round, is one call of `RtlZeroMemory` or none, the block being the host's zeroed one; where a program had no such call before, its helper is in the text, so `figures` grows by 131 lines.

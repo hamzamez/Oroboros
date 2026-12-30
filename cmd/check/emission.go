@@ -260,9 +260,9 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	return o
 }
 
-// compileLimit is how long one compile of the sweep may take: the longest takes a tenth of it. One that never ends had held a check for 37 minutes, and nothing said so (2026-12-25).
+// compileLimit is how long one compile of the sweep may take: the longest, examples/text/expenses.oro on java, takes 4 to 7 minutes of a busy machine, and took more than 10 beside other work (2026-12-30). One that never ends had held a check for 37 minutes, and nothing said so (2026-12-25).
 // PlantStoppedIsRefused reads one that was stopped by its exit code, which is a refusal's on Windows (TestACompileThatNeverEndsIsStopped).
-var compileLimit = 10 * time.Minute
+var compileLimit = 20 * time.Minute
 
 var PlantStoppedIsRefused bool
 

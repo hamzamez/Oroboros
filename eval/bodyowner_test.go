@@ -143,7 +143,20 @@ export fn main() () {
 
 // A FUNCTION WRITES NO TABLE IT READS: what Windows restored is bytes, and a body that compares it with another table is given bytes, one the call that restored it is known to have written alone.
 func TestAFunctionWritesNoTableItReads(t *testing.T) {
-	standsUnless(t, "squeeze.oro", "PlantBodyWritesWhatItReads", &ir.PlantBodyWritesWhatItReads)
+	// the table it restores into holds something here: one of zeros is known as that, whatever a function is taken to write
+	src, err := os.ReadFile("../examples/win/squeeze.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const zeros = "var y := array { 0 : k ∈ 0..len(x)-1 }"
+	if strings.Count(string(src), zeros) != 1 {
+		t.Fatal("squeeze.oro restores into another table")
+	}
+	held := filepath.ToSlash(filepath.Join(t.TempDir(), "held.oro"))
+	if err := os.WriteFile(held, []byte(strings.Replace(string(src), zeros, "var y := array { k % 256 : k ∈ 0..len(x)-1 }", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	standsUnless(t, held, "PlantBodyWritesWhatItReads", &ir.PlantBodyWritesWhatItReads)
 }
 
 // AN EMPTY CELL HOLDS NOTHING, in a function as where it is called: the events of a log are asked of the query one at a time, each put in a cell made for it, and the query's own name is not written by that.

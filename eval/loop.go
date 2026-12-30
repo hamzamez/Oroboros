@@ -137,6 +137,7 @@ func (e *ev) logicLoop(t Loop, en *env, state []Val, rounds *int) Val {
 	if *rounds++; *rounds > openedRounds || PlantLoopNotOpened || t.Body.jumps() && !static(tup{vs: state}) {
 		panic(undecided{loopInFormula})
 	}
+	e.named(state)
 	return e.logicTail(t, en, t.Body, &env{state, en}, rounds)
 }
 
@@ -189,6 +190,7 @@ func (e *ev) logicTail(l Loop, out *env, t Exp, en *env, rounds *int) Val {
 		if f, as := e.called(t, en); f != nil {
 			if g, ok := f.(clo); ok {
 				if as = heldBy(g.lam, as); len(g.lam.Params) == len(as) {
+					e.named(as)
 					return e.logicTail(l, out, g.lam.Body, &env{as, g.env}, rounds)
 				}
 			}

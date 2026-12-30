@@ -770,7 +770,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		formula = e.owedFormula
 	}
 	p, args, why := ask(formula)
-	if p == nil && !assumed && why == loopInFormula {
+	if p == nil && !assumed && byElements(why) {
 		// what the logic has no formula of is proven at its elements, its calls run (element.go)
 		if w := e.byElements(c.lam.Body, &env{as, c.env}, func(p *ir.Prop, args []ir.V) { e.owesSaid(c, as, of, p, args) }); w == "" {
 			return
@@ -1026,12 +1026,12 @@ func (e *ev) where(t Where, en *env) {
 		return
 	}
 	if p == nil {
-		if why == loopInFormula && e.byElements(t.Cond, en, func(p *ir.Prop, args []ir.V) {
+		if byElements(why) && e.byElements(t.Cond, en, func(p *ir.Prop, args []ir.V) {
 			e.requireSaying(p, args, t.Def, e.what(p, args), "an `assert` does not follow at its point: "+core.ShowTerm(t.Src), "")
 		}) == "" {
 			return
 		}
-		if why == loopInFormula {
+		if byElements(why) {
 			p, args, why = e.formula(func() Val { return e.eval(t.Cond, en) })
 		}
 		if p == nil {

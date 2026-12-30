@@ -368,20 +368,20 @@ Now a division that can never go wrong:
 
 <!-- file docs/book/code/claims/no-root.oro -->
 ```oro
-export fn share(n ∈ 0..10) (Int) { 100 / (n * n - 2) }
+export fn share(n ∈ 0..10) (Int) { 100 / ((n & 6) - 1) }
 ```
 
 <!-- gen go docs/book/code/claims/no-root.oro -->
 ```
-oro: share, line 1: `/` requires n * n - 2 != 0, which does not follow here
+oro: share, line 1: `/` requires n & 6 - 1 != 0, which does not follow here
   known: 0 <= n, n <= 10
   false at: n = 1
   run at n = 1: it holds there: what the compiler knows does not decide it
 ```
 
-The divisor is 0 only where n² is 2, and no whole number squared is 2. That is the oldest impossibility
-proof there is, and the compiler does not know it. To its second method `n * n` is a number somewhere in a
-range, and for all it can tell it might be 2 when n is 1. It offered n = 1, ran `share(1)`, and got a divisor
+The divisor is 0 only where `n & 6` is 1. But `n & 6` keeps the bits worth 2 and 4 and no other (chapter 8),
+so it is always even, and never 1. The compiler does not know that. To its second method `n & 6` is a number
+somewhere in a range, and for all it can tell it might be 1. It offered n = 1, ran `share(1)`, and got a divisor
 of −1. So it says so: *it holds there*. The refusal stands, since one good run proves nothing about the
 others, but now you know its kind. The program is not wrong at the value the compiler suspected, and what is
 wanted is a fact or a test, not a repair.

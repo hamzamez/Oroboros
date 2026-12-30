@@ -672,8 +672,6 @@ export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
 ```
 oro: area, line 2: an `assert` does not follow at its point: a * a <= b * b
   known: 0 <= a, a <= 1000, 0 <= b, b <= 1000, a <= b
-  false at: a = 1, b = 2
-  run at a = 1, b = 2: it holds there: what the compiler knows does not decide it
 ```
 
 A square on the longer side is the larger one, and the compiler has been told that a ≤ b. But `a * a` and

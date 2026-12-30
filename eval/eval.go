@@ -2643,6 +2643,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if v, ok := e.step(f, as); ok {
 			return v
 		}
+		e.named(as)
 		e.depth++
 		if e.depth > 5000 { // said by what is applied again and again, as written
 			e.refuse("staging does not end: the depth limit, applying %s", e.nameOf(f))

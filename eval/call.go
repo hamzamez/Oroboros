@@ -476,6 +476,9 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 	if e.cur.closed {
 		return absent{}
 	}
+	if isUnit(p, res) { // and so where it writes a cell it is lent, C's `void crop(Image *)` (raylib's wall 53)
+		return unit()
+	}
 	if len(res) == 1 {
 		e.made_(g.name, p, as, dyn{res[0]})
 		return dyn{res[0]}
@@ -538,7 +541,7 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 	// A HOST CALL DECLARED () ANSWERS (), the one value of 1 = {()}: as a value of no sort it was no unit, so `fn s() () { flag.Parse() }`
 	// was refused, "`go/flag`.Parse() is , but () is required here", and a choice of it and () was two sorts (the book's finding 344,
 	// counter.oro's set_textContent). PlantUnitCallAValue.
-	if len(res) == 1 && len(p.Results) == 0 && p.Result == core.UnitType && !PlantUnitCallAValue {
+	if isUnit(p, res) {
 		return unit()
 	}
 	if len(res) == 1 {
@@ -553,6 +556,10 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 		out = append(out, e.known(r, ty))
 	}
 	return answers(p, out)
+}
+
+func isUnit(p emit.Prim, res []ir.V) bool {
+	return len(res) == 1 && len(p.Results) == 0 && p.Result == core.UnitType && !PlantUnitCallAValue
 }
 
 // PlantUnitCallAValue answers a host call declared () as a value of no sort (TestAHostCallDeclaredUnitIsTheUnit).

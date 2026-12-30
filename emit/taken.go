@@ -247,6 +247,37 @@ func (tg *Target) TakenBy(kind string) []string {
 	return out[kind]
 }
 
+// EndedBy are those of TakenBy a refusal names: the calls a program may make after which nothing is owed. One that gives another in its place leaves as much owed as it found, and one a module keeps to itself is nobody's to call: of an
+// image never unloaded twenty-five functions were named, `UnloadImage` the last but one (raylib's wall 54). All of them where no other is. PlantTakersAll.
+func (tg *Target) EndedBy(kind string) []string {
+	all := tg.TakenBy(kind)
+	var out []string
+	for _, n := range all {
+		p := tg.Prims.At(n)
+		q, part, step := strings.Cut(n, "#taken.") // a struct's part, by the name it was declared under
+		again := step && tg.GivenAnew(RawName(q)+"#taken:"+part)
+		for j := range max(len(p.Results), 1) {
+			t := p.Result
+			if j < len(p.Results) {
+				t = p.Results[j]
+			}
+			again = again || t == kind && p.Gives(j)
+		}
+		call := CallOf(n)
+		mod := moduleOf(call)
+		if name := strings.TrimPrefix(call, mod+"."); !again && !tg.Hides(mod, name) {
+			out = append(out, n)
+		}
+	}
+	if len(out) == 0 || PlantTakersAll {
+		return all
+	}
+	return out
+}
+
+// PlantTakersAll names every call that takes a kind (TestWhatACStructOwns).
+var PlantTakersAll bool
+
 // PlantRawTakesNothing looks for who takes a kind among the calls declared without an `Option` alone, as before (TestADeviceContextIsGivenBack).
 var PlantRawTakesNothing bool
 

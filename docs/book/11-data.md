@@ -217,7 +217,7 @@ fn(u, v) { u }
 swap =
 fn(u, v) { (v, u) }
 chosen =
-fn(c, u, v) { if c { h(u, v) } else { h(v, u) } }
+fn(c, u, v) { (v1, v2) = if c { (u, v) } else { (v, u) }; h(v1, v2) }
 once =
 fn(u) { a = x(u); h(a, a) }
 ```
@@ -225,9 +225,10 @@ fn(u) { a = x(u); h(a, a) }
 - `first` built a pair and took its first part. What is left is `u`. No pair.
 - `swap` took a pair apart and built another. One pair is left, the result, because that is
   what the function returns.
-- `chosen` picked one of two pairs with an `if`. The pattern moved *into* both branches (chapter
-  5, "a choice moves to where it is needed"), and each branch then had a known pair to take
-  apart. No pair at all is left, only the `if`.
+- `chosen` picked one of two pairs with an `if`. What is left still says `(u, v)`, but builds no
+  pair: `(v1, v2) = if …` gives two names a value each, whichever branch runs. What comes after,
+  the call of `h`, is written once and not once in each branch. (On Go it is two variables, set
+  in both arms of one `if`.)
 - `once` built a pair of two computations and used the first part twice. `x(u)` is computed
   once and named. `y(u)` was never used and is gone (the tutorial target says `y` is pure).
 

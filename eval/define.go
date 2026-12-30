@@ -698,7 +698,7 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 		e.requireSaying(p, args, name, e.what(p, args)+" of its result", what+" does not establish "+resultIn(ty, e.claimPart), "")
 	}
 	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
-	if p == nil && why == loopInFormula && !PlantRulesLoopUndecided {
+	if p == nil && byElements(why) && !PlantRulesLoopUndecided {
 		// A TABLE BY A RULE THAT CALLS WHAT LOOPS has no formula of its entries, and is the table it makes: that one is made where nothing reads it, and what it holds is what the loop was found to answer (the raylib session's wall 50)
 		if w, ok := e.read(v).(rule); ok {
 			e.inProof(nil, func() {

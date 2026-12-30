@@ -124,6 +124,71 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 	return e.propOf(t()), nil, ""
 }
 
+// termSize is how many parts a term may have, written out, that a name in a claim stands for. TERMS ARE SHARED WHILE A CLAIM IS MADE AND WRITTEN OUT BY WHO READS IT: a point turned seventy times, each of its numbers used twice in the next, is a
+// few hundred terms and 2^198 parts (raylib's games/roundelay/test.oro took 7 GB, 2026-12-30). A term grows so only through a name used twice, so it is asked where a name is bound. A loop in a claim had stopped it before, until one whose rounds
+// are known was opened. What is more is proven at its elements, if it is, as what loops is (element.go): code shares what it computes. PlantTermOfAnySize.
+const termSize = 1 << 16
+
+// named asks it of what a function in a claim is given, or a loop's round.
+func (e *ev) named(as []Val) {
+	if e.logic == nil || PlantTermOfAnySize {
+		return
+	}
+	for _, a := range as {
+		for _, v := range atoms(a) {
+			n, ok := termSize, true
+			switch v := v.(type) {
+			case term:
+				ok = termWithin(v.x, &n)
+			case prop:
+				ok = within(v.p, &n)
+			}
+			if !ok {
+				panic(undecided{termTooLong})
+			}
+		}
+	}
+}
+
+// termTooLong is why such a claim has no formula, and byElements says whether it is asked at its elements, as one with a loop is.
+const termTooLong = "it says too much, written out: a number in it is used more than once in the next, and that in the next, again and again"
+
+func byElements(why string) bool { return why == loopInFormula || why == termTooLong }
+
+// PlantTermOfAnySize writes out any (TestATermInAClaimIsOfASize).
+var PlantTermOfAnySize bool
+
+// within counts p's parts off n, and stops where there are more.
+func within(p *ir.Prop, n *int) bool {
+	if p == nil {
+		return true
+	}
+	if *n--; *n < 0 || !termWithin(p.L, n) || !termWithin(p.R, n) {
+		return false
+	}
+	for _, s := range p.Subs {
+		if !within(s, n) {
+			return false
+		}
+	}
+	return true
+}
+
+func termWithin(x *ir.Expr, n *int) bool {
+	if x == nil {
+		return true
+	}
+	if *n--; *n < 0 || !termWithin(x.L, n) || !termWithin(x.R, n) || !within(x.Cond, n) {
+		return false
+	}
+	for _, a := range x.Args {
+		if !termWithin(a, n) {
+			return false
+		}
+	}
+	return true
+}
+
 // require claims p where the program is.
 func (e *ev) require(p *ir.Prop, args []ir.V, of, what string) {
 	e.requireSaying(p, args, of, what, "", "")

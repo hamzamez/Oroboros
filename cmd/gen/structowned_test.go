@@ -28,6 +28,7 @@ func TestWhatACStructOwns(t *testing.T) {
     pub fn keep(t ∈ Texture) () { host stmt call KeepTexture(t) lib "pic" }
     pub fn unload(t ∈ Texture) () where t.id ↦ _ { host stmt call UnloadTexture(t) lib "pic" }
     pub fn crop(t ∈ Texture inout) () where t.id ↦ _ ensure t'.id ↦ _ { host stmt call CropTexture(t) lib "pic" }
+    fn kernel(t ∈ Texture) () where t.id ↦ _ { host stmt call KernelTexture(t) lib "pic" }
     pub fn end(id ∈ TextureId) () where id ↦ _ { host stmt call EndTexture(id) lib "pic" }
     pub fn font(w ∈ Word) (f ∈ Font) ensure f.texture.id ↦ _ && f.glyphs ↦ _ { host expr call LoadFont(w) lib "pic" }
     pub fn glyphs_end(g ∈ Glyphs) () where g ↦ _ { host stmt call EndGlyphs(g) lib "pic" }
@@ -49,7 +50,7 @@ func TestWhatACStructOwns(t *testing.T) {
 	at := make(chan bool, 4)
 	for _, c := range [][2]string{
 		{"t = pic.load(3); pic.show(t); pic.unload(t)", "call void @UnloadTexture("},
-		{"t = pic.load(3); pic.show(t)", "!what pic.load gives is not given up on every path: pic.crop or pic.end or pic.unload takes it"},
+		{"t = pic.load(3); pic.show(t)", "!what pic.load gives is not given up on every path: pic.end or pic.unload takes it"},
 		{"t = pic.load(3); pic.keep(t); pic.unload(t)", "!what pic.load gives is given to pic.keep in a struct, which may keep it, its declaration not saying `ensure t' ↦ _`"},
 		{"t = pic.load(3); pic.unload(t); pic.unload(t)", "!is read after pic.unload, which takes it"},
 		{"t = pic.load(3); pic.unload(t); pic.show(t)", "!is read after pic.unload, which takes it"},
@@ -96,6 +97,11 @@ func TestWhatACStructOwns(t *testing.T) {
 	planting(t, []*bool{&emit.PlantPartOfANumber}, func() {
 		if _, bad := asked(strings.Replace(pic, "ensure t.id ↦ _ {", "ensure t.width ↦ _ {", 1), "()"); strings.Contains(bad, "no name of a thing") {
 			t.Errorf("planted, the claim of a number is refused all the same: %s", bad)
+		}
+	})
+	planting(t, []*bool{&emit.PlantTakersAll}, func() {
+		if _, bad := asked(pic, "t = pic.load(3); pic.show(t)"); !strings.Contains(bad, "pic.crop or pic.end or pic.kernel or pic.unload takes it") {
+			t.Errorf("planted, each call that takes it is to be named, what gives another in its place and the module's own: %s", bad)
 		}
 	})
 	planting(t, []*bool{&emit.PlantStructKeepsNothing}, func() {

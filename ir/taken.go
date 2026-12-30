@@ -1071,10 +1071,10 @@ func (t *takenCtx) kept(h lockState) error {
 	return fmt.Errorf("%s is not given up on every path: %s takes it, `where p ↦ _` (ADR 0261)", t.by, t.takers())
 }
 
-// takers are the calls that take the kind of what was given, for a message.
+// takers are the calls that end the kind of what was given, for a message.
 func (t *takenCtx) takers() string {
 	var out []string
-	for _, n := range t.tg.TakenBy(t.kind) {
+	for _, n := range t.tg.EndedBy(t.kind) {
 		if n := core.ShowName(emit.CallOf(n)); !slices.Contains(out, n) {
 			out = append(out, n)
 		}

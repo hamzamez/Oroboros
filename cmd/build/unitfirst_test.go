@@ -48,11 +48,21 @@ func TestAHostCallDeclaredUnitIsTheUnit(t *testing.T) {
 	if _, err := buildOnly(t, src, "go"); err != nil {
 		t.Errorf("a host call declared () as a () body and as an arm beside (): %v", err)
 	}
+	// and one that writes the cell it is lent, whose last value a definition ends in (raylib's wall 53)
+	const lent = "use windows/securitybaseapi as sec\nuse windows/minwindef\nuse win/print\n\n" +
+		"fn plain(m ∈ minwindef.DWORD inout) () { sec.MapGenericMask(m, record { GenericRead : 5, GenericWrite : 2, GenericExecute : 4, GenericAll : 8 }) }\n\n" +
+		"export fn main() {\n    var m := 2^31\n    plain(m)\n    print.print_int(m)\n}\n" // GENERIC_READ, by what it stands for
+	if out, err := runOnMayFail(t, lent, "windows"); err != nil || strings.TrimSpace(out) != "5" {
+		t.Errorf("a definition that ends in a call of C that writes the cell: %q, %v; want 5", out, err)
+	}
 	if !planted.Due(t) {
 		return
 	}
 	eval.PlantUnitCallAValue = true
 	defer func() { eval.PlantUnitCallAValue = false }()
+	if _, err := buildOnly(t, lent, "windows"); err == nil || !strings.Contains(err.Error(), "() is required here") {
+		t.Errorf("with C's a value of no sort: %v; the test cannot see the fault", err)
+	}
 	if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "() is required here") {
 		t.Errorf("with the call a value of no sort: %v; the test cannot see the fault", err)
 	}

@@ -1924,6 +1924,7 @@ func (a *dfacts) loop(s *Stmt) {
 		a.region(body)
 		a.stack = a.stack[:len(a.stack)-1]
 	}
+	grew := make([]bool, len(cur)) // what was widened: no more than its set's largest is known of it
 	for it := 0; it < 12; it++ {
 		eval()
 		next := append([]rv(nil), init...)
@@ -1934,6 +1935,7 @@ func (a *dfacts) loop(s *Stmt) {
 		for i := range next {
 			if it >= 3 && !next[i].within(cur[i]) {
 				w := cur[i].join(next[i])
+				grew[i] = grew[i] || w.lo < cur[i].lo || w.hi > cur[i].hi
 				if w.lo < cur[i].lo {
 					w.lo = math.Min(w.lo, -math.MaxFloat64)
 				}
@@ -1954,7 +1956,7 @@ func (a *dfacts) loop(s *Stmt) {
 			break
 		}
 	}
-	if rounds := a.fewRounds(s, cur); rounds > 0 {
+	if rounds := a.fewRounds(s, cur, grew); rounds > 0 {
 		wide := slices.Clone(cur)
 		cur = slices.Clone(init)
 		for range rounds {
@@ -1991,14 +1993,14 @@ func (a *dfacts) loop(s *Stmt) {
 // THEOREM. Let F take the facts at a loop's head to those its continues pass, and X₀ be the initial values', Xₖ₊₁ = X₀ ⊔ F(Xₖ). A loop of at most T back edges has at its head only what X_T holds: after k of them the state is in Xₖ, by
 // induction, F over-approximating one round and being monotone, and X_k ⊆ X_{k+1}. ∎ Nothing is asked of the step: a place doubled and a strength halved, which are no sum (Theorem A). It is worked out, so it is for a T of at most
 // roundsWorked, and for a loop in loops as long as roundsSpent lasts. PlantRoundTooFew works one round out too few; PlantRoundsNotWorked none, as before.
-func (a *dfacts) fewRounds(s *Stmt, cur []rv) int {
+func (a *dfacts) fewRounds(s *Stmt, cur []rv, grew []bool) int {
 	T := a.trips[s]
 	if PlantRoundsNotWorked || T == nil || !T.IsInt64() || T.Int64() > roundsWorked {
 		return 0
 	}
 	open := false
 	for i, p := range s.Sub[0].Params {
-		open = open || i < len(cur) && a.d.isDouble(p) && cur[i].mag() >= math.MaxFloat64
+		open = open || i < len(cur) && a.d.isDouble(p) && (cur[i].mag() >= math.MaxFloat64 || grew[i] && !PlantRoundsOfDoublesAlone)
 	}
 	n := int(T.Int64())
 	if !open || a.spent+n > roundsSpent {
@@ -2012,6 +2014,9 @@ func (a *dfacts) fewRounds(s *Stmt, cur []rv) int {
 }
 
 const roundsWorked, roundsSpent = 64, 2048
+
+// PlantRoundsOfDoublesAlone works none out for a number of 32 bits or fewer, which is widened to the largest of its own set and not of F64's, as before (TestALoopOfFewRoundsIsWorkedOut).
+var PlantRoundsOfDoublesAlone bool
 
 // PlantRoundTooFew and PlantRoundsNotWorked: fewRounds (TestALoopOfFewRoundsIsWorkedOut).
 var PlantRoundTooFew, PlantRoundsNotWorked bool

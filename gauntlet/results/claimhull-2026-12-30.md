@@ -41,8 +41,8 @@ A program whose first decision finds an integer past every word opens the functi
 
 | | |
 |---|---|
-| compile time | Roundelay on windows, one run each: not done in 400 s, now 22 to 24; with every call written out 28 to 31 s before, 22 after. The corpus: SWEEP |
-| emitted text | TEXT |
+| compile time | Roundelay on windows, one run each: not done in 400 s, now 22 to 24; with every call written out 28 to 31 s before, 22 after. Of the corpus none: hills, touched and freight on Go and hills and pidigits on windows, each from an empty store, take the same within 6%, and the sum of the 488 examples on the browser and on the JVM is 1.00 of what it was (run beside each other, so rough) |
+| emitted text | none: the 488 examples on each of the four targets, byte for byte |
 | run time | nothing measured; nothing emitted changed |
 | proofs | none lost |
 | compiler lines | 150, half of them comment |

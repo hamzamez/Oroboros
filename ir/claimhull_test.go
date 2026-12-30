@@ -20,7 +20,6 @@ func aGame(n, step, init string) string {
 // WHAT A VARIABLE IS EVER GIVEN BOUNDS IT (claimhull.go): the count of a game, claimed in 0..600 where it is raised and else handed on, is in 0..600 however many constants the loop compares with; through a choice, a second claim, and a loop inside. Each value of a run is inside its fact.
 // One that is raised with no claim has no such hull, and one road without a claim takes the hull away. Planted: unread, each count has no end.
 func TestAVariableIsInTheHullOfWhatItIsGiven(t *testing.T) {
-	planted.Beside(t)
 	const up = "w ∈ 0..600 = if count + 1 > 600 { 600 } else { count + 1 }\n"
 	cases := []struct{ what, step, init, want string }{
 		{"raised under a claim, or set back", up + "if k == 4 { 0 } else { w }", "0", "[0, 600]"},

@@ -2154,6 +2154,33 @@ func (e *ev) givenSet(v Val) (string, string) {
 	return "", kind(v) + ", which is no set"
 }
 
+// PlantRoundedConstantOfNoClaim gives a constant's rounding no value in a claim, as before: `array { round(F32, 1) : _ ∈ 0..2 }` given to a function that compares its elements was not decided (TestARoundedConstantIsReadInAClaim).
+var PlantRoundedConstantOfNoClaim bool
+
+// roundedHere is a constant's rounding, a constant: in what is computed on a grid, where the code would make the same number; in a claim onto the floats too, the element of the set nearest it, which is what the code computes (numbers.md §3).
+// One outside the set is no element of it, and is left to who decides the rounding.
+func (e *ev) roundedHere(set_, mode string, x Val) (Val, bool) {
+	if e.logic == nil {
+		return rounded(set_, mode, x)
+	}
+	if PlantRoundedConstantOfNoClaim {
+		return nil, false
+	}
+	if v, ok := rounded(set_, mode, x); ok {
+		return v, true
+	}
+	q, ok := ratOf(x)
+	g, isFloat := core.FloatGrid(set_)
+	if !ok || !isFloat || mode == "sat" {
+		return nil, false
+	}
+	r := g.Round(q, mode)
+	if lo, hi, ends := core.F64Range(set_); !g.InRange(r) || ends && (r.Cmp(lo.Rat()) < 0 || r.Cmp(hi.Rat()) > 0) {
+		return nil, false
+	}
+	return numeral(r), true
+}
+
 func (e *ev) round(t Round, en *env) Val {
 	if !emit.PlantRoundedNameUnread { // the set is what its name denotes, a target's or a module's of it too, `glsl.F32`
 		t.Set = e.prog.denotes(t.Set)
@@ -2163,8 +2190,8 @@ func (e *ev) round(t Round, en *env) Val {
 		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {
 			vs := e.evals(q.Args, en)
 			e.noHostDouble(vs...)
-			if c, ok := quotient(vs[0], vs[1]); ok && e.logic == nil {
-				if v, ok := rounded(t.Set, t.Mode, c); ok {
+			if c, ok := quotient(vs[0], vs[1]); ok {
+				if v, ok := e.roundedHere(t.Set, t.Mode, c); ok {
 					return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_(core.QuoName, vs), core.Str(t.Mode)))
 				}
 			}
@@ -2175,7 +2202,7 @@ func (e *ev) round(t Round, en *env) Val {
 	}
 	x := e.eval(t.X, en)
 	e.noHostDouble(x)
-	if v, ok := rounded(t.Set, t.Mode, x); ok && e.logic == nil {
+	if v, ok := e.roundedHere(t.Set, t.Mode, x); ok {
 		return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_("", []Val{x}).Kids[1], core.Str(t.Mode)))
 	}
 	s.Args = []ir.V{e.atom(x)}

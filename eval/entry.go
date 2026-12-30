@@ -144,6 +144,15 @@ func ofTheirModules(tg *emit.Target, sigs map[string]*core.Sig) map[string]*core
 		for i, ty := range c.Whole {
 			c.Whole[i] = in(ty)
 		}
+		if !PlantCellInNoModule {
+			c.Params = slices.Clone(s.Params)
+			for i, p := range c.Params {
+				if el := core.CellElem(p.Type); el != "" { // a place, whose set is asked where the place is lent and not by `in` (wall56-2026-12-30)
+					c.Params[i].Type = tg.UnfoldType(mod, p.Type)
+					same = same && c.Params[i].Type == p.Type
+				}
+			}
+		}
 		if same {
 			continue
 		}
@@ -157,6 +166,9 @@ func ofTheirModules(tg *emit.Target, sigs map[string]*core.Sig) map[string]*core
 	}
 	return out
 }
+
+// PlantCellInNoModule reads the set of a target's own function's `inout` parameter bare, as before (TestALibrarysOwnFunctionTakesACellOfItsSet).
+var PlantCellInNoModule bool
 
 // PlantAnswerInNoModule reads the set a target's definition says it answers in as the program's names are read, as before (TestADefinitionsAnswerIsInItsModulesSet).
 var PlantAnswerInNoModule bool

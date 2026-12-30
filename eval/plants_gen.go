@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 535 planted faults, registered so that a memo can key on the active ones.
+// 540 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -28,7 +28,6 @@ func init() {
 		"PlantAnswerNoArgument":          &PlantAnswerNoArgument,
 		"PlantAnswerTableUnowed":         &PlantAnswerTableUnowed,
 		"PlantAnswersHostSetUnsaid":      &PlantAnswersHostSetUnsaid,
-		"PlantAnswersInTexts":            &PlantAnswersInTexts,
 		"PlantAnswersKindUnasked":        &PlantAnswersKindUnasked,
 		"PlantAnyGridHasPlaces":          &PlantAnyGridHasPlaces,
 		"PlantAnyIsUnstated":             &PlantAnyIsUnstated,
@@ -160,6 +159,7 @@ func init() {
 		"PlantEntryBackUndeclared":       &PlantEntryBackUndeclared,
 		"PlantEntryInClaimUnrun":         &PlantEntryInClaimUnrun,
 		"PlantEntryIsCode":               &PlantEntryIsCode,
+		"PlantEquationAtAnySet":          &PlantEquationAtAnySet,
 		"PlantEveryPathOneArm":           &PlantEveryPathOneArm,
 		"PlantExportClaimLost":           &PlantExportClaimLost,
 		"PlantExportClaimUnasked":        &PlantExportClaimUnasked,
@@ -259,6 +259,7 @@ func init() {
 		"PlantLawUncounted":              &PlantLawUncounted,
 		"PlantLeftOutFirstWins":          &PlantLeftOutFirstWins,
 		"PlantLeftOutUnasked":            &PlantLeftOutUnasked,
+		"PlantLeftOutUnsaid":             &PlantLeftOutUnsaid,
 		"PlantLemmaImpure":               &PlantLemmaImpure,
 		"PlantLemmaUnnamed":              &PlantLemmaUnnamed,
 		"PlantLentHandedUnnamed":         &PlantLentHandedUnnamed,
@@ -398,6 +399,7 @@ func init() {
 		"PlantReferenceOwed":             &PlantReferenceOwed,
 		"PlantRefusalLineDropped":        &PlantRefusalLineDropped,
 		"PlantRefusedAgain":              &PlantRefusedAgain,
+		"PlantRefusedMemberLeft":         &PlantRefusedMemberLeft,
 		"PlantRefusedOfWhoAsked":         &PlantRefusedOfWhoAsked,
 		"PlantRefusedRead":               &PlantRefusedRead,
 		"PlantRefusedSpecKept":           &PlantRefusedSpecKept,
@@ -453,6 +455,7 @@ func init() {
 		"PlantSetNamesUnchecked":         &PlantSetNamesUnchecked,
 		"PlantSetOfAnyFunction":          &PlantSetOfAnyFunction,
 		"PlantSetOfItself":               &PlantSetOfItself,
+		"PlantSetOfValuesByItsFormula":   &PlantSetOfValuesByItsFormula,
 		"PlantShapeAcrossEntries":        &PlantShapeAcrossEntries,
 		"PlantShapeAnyCall":              &PlantShapeAnyCall,
 		"PlantShapeNetOff":               &PlantShapeNetOff,
@@ -462,6 +465,7 @@ func init() {
 		"PlantSharedTouchedApart":        &PlantSharedTouchedApart,
 		"PlantSharedUnproven":            &PlantSharedUnproven,
 		"PlantSlotsZeroUnsaid":           &PlantSlotsZeroUnsaid,
+		"PlantSpecArmsUnasked":           &PlantSpecArmsUnasked,
 		"PlantSpecComputed":              &PlantSpecComputed,
 		"PlantSpecInInvariant":           &PlantSpecInInvariant,
 		"PlantSpecOfNoText":              &PlantSpecOfNoText,
@@ -513,6 +517,7 @@ func init() {
 		"PlantUnaskedUntold":             &PlantUnaskedUntold,
 		"PlantUncalledFamilyUnasked":     &PlantUncalledFamilyUnasked,
 		"PlantUncalledStays":             &PlantUncalledStays,
+		"PlantUncalledTheoremUnasked":    &PlantUncalledTheoremUnasked,
 		"PlantUncanonical":               &PlantUncanonical,
 		"PlantUnitCallAValue":            &PlantUnitCallAValue,
 		"PlantUnitClaimUnread":           &PlantUnitClaimUnread,

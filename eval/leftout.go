@@ -17,6 +17,18 @@ var PlantLeftOutFirstWins bool
 // setGap stands where a call's set would, which it leaves out.
 type setGap struct{}
 
+// PlantLeftOutUnsaid says nothing of the set a refused call left out (TestASetLeftOutIsTheSort).
+var PlantLeftOutUnsaid bool
+
+// setLeftOut is what a refusal of a call says more where the function is at a sort because a call wrote no set: what is false of every number may hold of the few the program has.
+func (e *ev) setLeftOut(of string) string {
+	s, ok := e.prog.atSort[of]
+	if !ok || PlantLeftOutUnsaid {
+		return ""
+	}
+	return " (a call that leaves its set out is at the whole sort, " + core.ShowSet(s) + "; a smaller set may be written first)"
+}
+
 // gaps is how many arguments a call given n is to have, and the place of each it gives: with a gap for each set, where it leaves them all out.
 func (e *ev) gaps(f Val, n int) (int, func(int) int) {
 	same := func(i int) int { return i }

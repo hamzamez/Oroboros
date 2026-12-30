@@ -63,7 +63,8 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val, bool) {
 	if len(as) != len(sig.Params) {
 		e.refuse("%s takes %d arguments, %s among them a set, and is given %d", core.ShowName(name), len(sig.Params), core.ShowName(sig.Params[at[0]].Name), len(as))
 	}
-	if _, left := as[at[0]].(setGap); left {
+	_, left := as[at[0]].(setGap)
+	if left {
 		as = e.leftOut(name, sig, at, as)
 	}
 	names, conds, conditioned := make([]string, 0, len(at)), map[int]Val{}, false
@@ -86,6 +87,12 @@ func (e *ev) memberOf(f Val, as []Val) (Val, []Val, bool) {
 	n := e.makeMember(name, to, names)
 	if second {
 		n = e.byConsequence(base, at, names, n)
+	}
+	if left {
+		if e.prog.atSort == nil {
+			e.prog.atSort = map[string]string{}
+		}
+		e.prog.atSort[n] = strings.Join(names, ", ")
 	}
 	drop := map[int]bool{}
 	for _, i := range at {
@@ -133,10 +140,76 @@ func (e *ev) makeMember(f string, at []int, given []string) string {
 	}
 	e.prog.madeAt[n] = madeAt{f, at, given}
 	if e.prog.logicKind(n) == "spec" { // its equation defines a function, as every one's of the program is asked to (proveLogic)
+		defer func() {
+			// ONE THAT IS REFUSED IS NOT MADE: it may have been tried at texts for a proof at another set, and left among the program's it had the program refused for what it does not say. Whoever names it again asks again
+			if x := recover(); x != nil {
+				if !made {
+					e.prog.forget(n)
+				}
+				panic(x)
+			}
+		}()
 		e.prog.specFunction(n)
 	}
 	return n
 }
+
+// trial takes back what is made of the logic's from here on, where it is called.
+func (p *Program) trial() func() {
+	was := map[string]bool{}
+	for m := range p.madeAt {
+		was[m] = true
+	}
+	return func() {
+		for m := range p.madeAt {
+			if !was[m] && p.Logic[m] != "" {
+				p.forget(m)
+			}
+		}
+	}
+}
+
+// forget takes a member back.
+func (p *Program) forget(n string) {
+	if PlantRefusedMemberLeft {
+		return
+	}
+	delete(p.Defs, n)
+	delete(p.Sigs, n)
+	delete(p.Written, n)
+	delete(p.Logic, n)
+	delete(p.madeAt, n)
+}
+
+// PlantRefusedMemberLeft leaves it among the program's, as before (TestAFunctionOfTheLogicIsAtTextsWhereItsBodyIs).
+var PlantRefusedMemberLeft bool
+
+// hasEquation is whether a function of the logic has an equation at sets: `if n <= 0 { x } else { f(S, x, n - 1) }` has at every set, and with 0 for x at one of numbers alone. PlantEquationAtAnySet.
+func (p *Program) hasEquation(e *ev, f string, at []int, set []string) (is bool) {
+	n := core.AtSets(f, set)
+	if was, asked := p.equation[n]; asked {
+		return was
+	}
+	defer func() {
+		if x := recover(); x != nil {
+			if _, ok := x.(refusal); !ok {
+				panic(x)
+			}
+			is = false
+		}
+		if p.equation == nil {
+			p.equation = map[string]bool{}
+		}
+		p.equation[n] = is
+	}()
+	if !PlantEquationAtAnySet {
+		e.makeMember(f, at, set)
+	}
+	return true
+}
+
+// PlantEquationAtAnySet asks a function of the logic at texts whatever its body is (TestAFunctionOfTheLogicIsAtTextsWhereItsBodyIs).
+var PlantEquationAtAnySet bool
 
 // PlantMemberForgottenAgain tells a program compiled a second time nothing of the members made for the first, as before (TestADefinitionOverSetsIsAskedUncalled).
 var PlantMemberForgottenAgain bool
@@ -196,7 +269,7 @@ func (p *Program) free(n string) string {
 		}
 		set[i], other = "string", true
 	}
-	if !other || p.logicKind(of) == "spec" && !p.termAtTexts(of, at, set) {
+	if !other || p.logicKind(of) == "spec" && !p.hasEquation(e, of, at, set) {
 		return ""
 	}
 	if !PlantTriedIsOwed {
@@ -215,32 +288,6 @@ func (p *Program) free(n string) string {
 
 // PlantTriedIsOwed asks of the program what the compiler tried at texts for a member's proof and did not find (TestAMemberTakesARecord).
 var PlantTriedIsOwed bool
-
-// termAtTexts is whether a function of the logic has a term where its sets are texts: the logic's functions answer integers and truths, so one whose value is of such a set, or that is given a function whose
-// answer is, a fold by a record over S, is at its own sets alone. PlantAnswersInTexts.
-func (p *Program) termAtTexts(of string, at []int, set []string) bool {
-	if PlantAnswersInTexts {
-		return true
-	}
-	sig, texts := p.Sigs[of], map[string]bool{}
-	for k, i := range at {
-		texts[sig.Params[i].Name] = set[k] == "string"
-	}
-	if texts[sig.Result] {
-		return false
-	}
-	for _, q := range sig.Params {
-		if q.Arrow != nil {
-			if _, res, _ := core.ArrowParts(q.Arrow); texts[core.TypeTerm(res)] {
-				return false
-			}
-		}
-	}
-	return true
-}
-
-// PlantAnswersInTexts makes it at texts all the same, where its functions are no symbols: the compiler stopped (TestAMemberTakesARecord).
-var PlantAnswersInTexts bool
 
 // AND OF A SET WITH A CONDITION, {x ∈ B : φ(x)}, which is a set as another is: the second definition (ADR 0319) is the first one of such a set, and is proven by the first at texts, for every φ. What is asked
 // of a finite set is asked of it, since φ may leave few. Where B is texts itself, that proof is at the set's own sort, and a body that makes a text of its own, `t[0] ++ "a"`, passes it: so there the body is
@@ -553,6 +600,13 @@ var PlantPointNoText bool
 
 // provenFreely is whether member n is proven by its member at texts.
 func (p *Program) provenFreely(n string) (is bool) {
+	// A PROOF THAT FAILS LEAVES NOTHING OF THE LOGIC'S: what was made at texts for it is no part of the program, and its claims were to be asked of nobody
+	takeBack := p.trial()
+	defer func() {
+		if !is {
+			takeBack()
+		}
+	}()
 	m := p.free(n)
 	if m == "" {
 		return false
@@ -590,20 +644,37 @@ func (p *Program) uncalledAtTexts(f string) (asked bool) {
 			return false
 		}
 	}
+	takeBack := p.trial()
 	defer func() {
 		if x := recover(); x != nil {
-			if r, ok := x.(refusal); !ok || r.claim && !r.sort {
+			if r, ok := x.(refusal); !ok || r.claim && !r.sort && !strings.Contains(r.msg, notDecided) {
 				panic(x)
 			}
-			asked = false
+			takeBack()
+			asked = false // a condition with no meaning at texts, `x > 0`, is of a set of numbers, and none is known
 		}
 	}()
-	p.claim(p.ev(&core.Sig{Result: "any", Unstated: true}).makeMember(f, at, set))
+	m := p.ev(&core.Sig{Result: "any", Unstated: true}).makeMember(f, at, set)
+	if p.Logic[m] == "lemma" { // proven here, where what it says may have no meaning, and not among the program's (proveLogic)
+		p.proveLemma(m)
+		if p.ForOthers == nil {
+			p.ForOthers = map[string]bool{}
+		}
+		p.ForOthers[m] = true
+	} else {
+		p.claim(m)
+	}
 	return true
 }
 
 // PlantUncalledFamilyUnasked asks it nothing, as before (TestADefinitionOverSetsIsAskedUncalled).
 var PlantUncalledFamilyUnasked bool
+
+// notDecided is what a refusal says of a condition the logic has no form for.
+const notDecided = "'s condition is not decided: "
+
+// PlantUncalledTheoremUnasked asks nothing of a theorem over sets that nothing uses, as before (TestADefinitionOverSetsIsAskedUncalled).
+var PlantUncalledTheoremUnasked bool
 
 // PlantEachSortProven proves a member at a sort of rows at that sort, as before, where the logic has no term of a row (TestASortIsOfAnySet).
 var PlantEachSortProven bool

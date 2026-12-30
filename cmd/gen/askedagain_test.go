@@ -47,11 +47,16 @@ func TestADefinitionOverSetsIsAskedUncalled(t *testing.T) {
 	const g = "export fn g(n ∈ 0..9) (Int) { n }"
 	const lost = "fn lost(S, t ∈ Array(S)) (r ∈ Array(S)) ensure len(r) == len(t) + 1 { t }\n" + g
 	const up = "fn up(S, x ∈ S) (r ∈ Int) ensure r == x + 1 { x + 1 }\n" + g
+	const alike = "fn L(S, x ∈ S, y ∈ S) () ensure x == y { }\n" + g
 	logicAsk(t, []logicCase{
 		{"a false one", lost, "the body does not establish its `ensure`, len(r) == len(t) + 1"},
 		{"a true one", "fn same(S, t ∈ Array(S)) (r ∈ Array(S)) ensure len(r) == len(t) { alloc(array { t[k] : k ∈ 0..len(t) - 1 }) }\n" + g, ""},
 		{"one of numbers alone, which texts say nothing of", up, ""},
+		{"a false theorem", alike, "L(String), line 1: the body does not establish its `ensure`, x == y"},
+		{"a true one", "fn L(S, x ∈ S, y ∈ S) () where x == y ensure y == x { }\n" + g, ""},
+		{"a theorem of numbers alone", "fn L(S, x ∈ S) () where x > 0 ensure x + 1 > 1 { }\n" + g, ""},
 	})
+	logicPlanted(t, &eval.PlantUncalledTheoremUnasked, "a theorem asked nothing", alike, "")
 	logicPlanted(t, &eval.PlantUncalledFamilyUnasked, "asked nothing", lost, "")
 	logicPlanted(t, &eval.PlantMemberForgottenAgain, "the member at texts, taken for the program's own", up, "up(String): ")
 }

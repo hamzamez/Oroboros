@@ -304,6 +304,23 @@ func (p *Program) proveLogic() (err error) {
 // PlantSpecOfNoText refuses a function of the logic whose values are texts, as before, and PlantSpecSortForgotten has its value a number (TestAFunctionOfTheLogicMayBeInTexts).
 var PlantSpecOfNoText, PlantSpecSortForgotten bool
 
+// PlantSpecArmsUnasked asks nothing of the sort of what a function of the logic answers, as before: `""` was in 0..9, a text being a number to the prover, and that one 0 (TestAFunctionOfTheLogicIsAtTextsWhereItsBodyIs).
+var PlantSpecArmsUnasked bool
+
+// armOfNo is the sort of an arm of x that is known and is not s, "" where there is none.
+func (e *ev) armOfNo(x *ir.Expr, s string) string {
+	if x.K == ir.EIte {
+		if k := e.armOfNo(x.L, s); k != "" {
+			return k
+		}
+		return e.armOfNo(x.R, s)
+	}
+	if k := e.sortNamed(e.typeOf(x)); k != s {
+		return k
+	}
+	return ""
+}
+
 // spec is a spec's equation, its right side a term over its parameters.
 func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	if s, ok := p.specs[sym]; ok {
@@ -370,7 +387,13 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 		if truth {
 			v = prop{e.propOf(v)}
 		}
-		return prop{ir.Cmp("eq", e.termOf(v), ir.Const(0))}
+		x := e.termOf(v)
+		if !truth && !PlantSpecArmsUnasked {
+			if k := e.armOfNo(x, e.sortNamed(r)); k == "string" || k == "int" || k == "bool" {
+				panic(refusal{msg: fmt.Sprintf("%s says its values lie in %s, and answers %s", core.ShowName(name), core.ShowSet(sig.Result), map[string]string{"string": "a text", "int": "an integer", "bool": "a truth"}[k])})
+			}
+		}
+		return prop{ir.Cmp("eq", x, ir.Const(0))}
 	})
 	if q == nil && strings.HasPrefix(why, core.ShowName(name)+" calls itself") { // said already, of a use of itself inside it
 		panic(refusal{msg: why})
@@ -440,6 +463,9 @@ func (p *Program) lawsAsked(e *ev, name string, sig *core.Sig, as []Val) *ir.Pro
 	return q
 }
 
+// PlantSetOfValuesByItsFormula leaves out the line of the header whose set does not hold (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+var PlantSetOfValuesByItsFormula bool
+
 // PlantSetOfAnyFunction knows the set of a function's values whatever functions it is given (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
 var PlantSetOfAnyFunction bool
 
@@ -481,11 +507,17 @@ func (e *ev) owesItsSet(name string, s *ir.Spec, of *ir.Prop, m map[string]Val) 
 	if q == nil {
 		panic(refusal{msg: fmt.Sprintf("%s's values are said to lie in %s, which is not decided: %s", core.ShowName(name), set, why)})
 	}
-	say := fmt.Sprintf("%s says its values lie in %s", core.ShowName(name), set)
-	if sig.Ensures != nil {
-		say = fmt.Sprintf("%s says of each of its values, result, that %s", core.ShowName(name), core.ShowTerm(sig.Ensures))
+	line := ""
+	for _, w := range e.prog.Written[name] {
+		if w.Kind == core.ClaimOfResult && w.Line > 0 && !PlantSetOfValuesByItsFormula {
+			line = fmt.Sprintf(", line %d", w.Line)
+		}
 	}
-	e.requireSaying(q, args, name, e.what(q, args), say+", which does not follow from its equation, those of smaller arguments lying in it (ADR 0230)", say+", and its equation has one that does not (ADR 0230)")
+	say := fmt.Sprintf("%s%s: its header says its values lie in %s", core.ShowName(name), line, set)
+	if sig.Ensures != nil {
+		say = fmt.Sprintf("%s%s: its header says of each of its values, result, that %s", core.ShowName(name), line, core.ShowTerm(sig.Ensures))
+	}
+	e.requireSaying(q, args, name, e.what(q, args), say+", which does not follow from its equation, those of smaller arguments lying in it (ADR 0320)", say+", and its equation has one that does not (ADR 0320)")
 }
 
 // specFunction proves that a spec's equation defines one function: every application of itself is at a smaller argument.

@@ -799,7 +799,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		if e.asking() { // its header's fault, one at every call
 			defer func() { e.all.defs[of] = true }()
 		}
-		e.refuse("%s's condition is not decided: %s", core.ShowName(of), why)
+		e.refuse("%s"+notDecided+"%s", core.ShowName(of), why)
 	case assumed:
 		e.assumeThat(p, args, of)
 	default:
@@ -892,13 +892,13 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 	switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
 	case k == "where" && c.src != nil:
 		said := e.saidAt(c, as)
-		at := core.ShowTerm(said)
-		say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
-		false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
+		at, left := core.ShowTerm(said), e.setLeftOut(of)
+		say = fmt.Sprintf("%s requires %s, which does not follow here%s", core.ShowName(of), at, left)
+		false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), at, left)
 		// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)
 		if parts := e.conjunctsSaid(c, as, p, termConjuncts(said), core.ShowTerm); parts != nil {
-			sayPart := strings.ReplaceAll(core.ShowName(of), "%", "%%") + " requires %s, which does not follow here"
-			falsePart := strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%") + "%s, which does not hold"
+			sayPart := strings.ReplaceAll(core.ShowName(of), "%", "%%") + " requires %s, which does not follow here" + left
+			falsePart := strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%") + "%s, which does not hold" + left
 			if len(parts) > 1 {
 				e.requireParts(p, args, of, e.what(p, args), say, false_, parts, sayPart, falsePart)
 				return

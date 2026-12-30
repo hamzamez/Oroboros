@@ -26,8 +26,35 @@ func TestAFunctionOfTheLogicMayBeInTexts(t *testing.T) {
 		{"no number", of("assert up(n) == 0"), "it compares a text with a number"},
 		{"nor to be added to", of("assert up(n) + 1 > up(n)"), "takes numbers, and is given a text"},
 	})
-	logicPlanted(t, &eval.PlantSpecOfNoText, "refused as before", all("s ++ t[i]"), "one of another sort is not built")
+	logicPlanted(t, &eval.PlantSpecOfNoText, "refused as before", of("assert up(3) == \"\""), "one of another sort is not built")
 	logicPlanted(t, &eval.PlantSpecSortForgotten, "taken for a number", of("assert up(n) + 1 > up(n)"), "")
+}
+
+// A FUNCTION OF THE LOGIC OVER ANY S IS ASKED AT TEXTS WHERE ITS BODY HAS A MEANING THERE, for every set at once, and at its own set where it writes an element of its own. What is tried at texts and has no meaning there is taken back:
+// left among the program's, the program was refused for a text it never wrote.
+func TestAFunctionOfTheLogicIsAtTextsWhereItsBodyIs(t *testing.T) {
+	of := func(base, set, x, is string) string {
+		return "fn f(S, x ∈ S, n ∈ Nat) (S) { if n <= 0 { " + base + " } else { f(S, x, n - 1) } }\n" +
+			"fn L(S, x ∈ S, n ∈ Nat) () ensure f(S, x, n) == f(S, x, 0) { if n > 0 { assert L(S, x, n - 1) } }\n" +
+			"fn M(n ∈ Nat) () ensure f(" + set + ", " + x + ", n) == " + is + " { assert L(" + set + ", " + x + ", n) }\nexport fn g(n ∈ 0..9) (Int) { n }\n"
+	}
+	const sums = "use next/algebra\nfn f(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(f(S, t, n - 1, m), t[n - 1]) } }\n" +
+		"fn L(t ∈ Array(0..9), n ∈ 0..len(t)) () ensure f(0..9, t, n, record { unit : 0, op : fn(a, b) { a + b } }) <= 9 { }\nexport fn g(n ∈ 0..9) (Int) { n }\n"
+	const swaps = "fn L(S, x ∈ S, y ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure) () where ∀ a ∈ S : ∀ b ∈ S : op(a, b) == op(b, a) ensure op(x, y) == op(y, x) { }\n"
+	logicAsk(t, []logicCase{
+		{"what it is given", of("x", "0..9", "1", "1"), ""},
+		{"a number of its own", of("0", "0..9", "1", "0"), ""},
+		{"one the set has not", of("10", "0..9", "1", "10"), "its header says its values lie in 0..9"},
+		{"a text of its own", of("\"\"", "String", "\"a\"", "\"\""), ""},
+		{"a text, and its set is of numbers", of("\"\"", "0..9", "1", "1"), "says its values lie in 0..9, and answers a text"},
+		{"a number, and its set is the texts", "fn s(n ∈ Nat) (String) { if n <= 0 { 3 } else { s(n - 1) } }\nexport fn g(n ∈ 0..9) (Int) { n }", "says its values lie in String, and answers an integer"},
+		{"an operation that leaves its set", sums, "does not establish its `ensure`"},
+		{"by a law, of a set of two", swaps + "fn M() () ensure 0 == 0 { assert L(0..1, 1, 0, fn(a, b) { if a < b { a } else { b } }) }\nexport fn g(n ∈ 0..9) (Int) { n }", ""},
+		{"and by one that has it not", swaps + "fn M() () ensure 0 == 0 { assert L(0..1, 1, 0, fn(a, b) { a }) }\nexport fn g(n ∈ 0..9) (Int) { n }", "L(0..1)'s `where` is false at a call"},
+	})
+	logicPlanted(t, &eval.PlantRefusedMemberLeft, "what was tried is the program's", of("0", "0..9", "1", "0"), "f(String)")
+	logicPlanted(t, &eval.PlantEquationAtAnySet, "asked at texts whatever its body is", of("0", "0..9", "1", "0"), "f(String)")
+	logicPlanted(t, &eval.PlantSpecArmsUnasked, "a text among the numbers", of("\"\"", "0..9", "1", "f(0..9, 1, 0)"), "")
 }
 
 // A LOOP THAT WRITES MANY TABLES IS COMPILED (raylib's wall 55). Whether it ends is asked of what falls at each round, and only a number does. Its tables, one a field, were each asked against each, through every choice they might

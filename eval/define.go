@@ -1062,7 +1062,7 @@ func (p *Program) Claims() (err error) {
 	if sort.Strings(lost); len(lost) > 0 {
 		seen := p.comeTo()
 		for _, n := range lost {
-			if !seen[n] && p.Resolved.Logic[n] == "" {
+			if k := p.Resolved.Logic[n]; !seen[n] && (k == "" || k == "lemma" && !PlantUncalledTheoremUnasked) { // and a theorem: `ensure x == y` of any two was compiled, where nothing used it
 				p.each(n, func() { p.uncalledAtTexts(n) })
 			}
 		}

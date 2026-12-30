@@ -87,7 +87,7 @@ func TestASetLeftOutIsTheSort(t *testing.T) {
 		{"a record", same + "export fn g(n ∈ 0..9) (Bool) { same(record { a : n, b : \"x\" }, record { a : 1, b : \"\" }) }", ""},
 		{"a variant's tags", "set Color = 'red ∪ 'green\n" + same + "export fn g() (Bool) { same('red, 'green) }", ""},
 		{"a monoid, by its unit", most + "export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, record { unit : 0, op : fn(a, b) { a + b } }) }", ""},
-		{"a monoid on Nat alone", most + "export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, up) }", "most(Int)'s `where` is false at a call"},
+		{"a monoid on Nat alone", most + "export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, up) }", "is at the whole sort, Int; a smaller set may be written first"},
 		{"and there where it is written", most + "export fn g(n ∈ 0..9) (Int) { most(Nat, array { n, 3 }, up) }", ""},
 		{"of two sorts", two, "S is left out of this call, and it is Int by a and String by b: no one set is both"},
 		{"of nothing given", "fn none(S, n ∈ Nat) (Array(S)) { alloc(array { zero(S) : i ∈ 0..n }) }\nexport fn g(n ∈ 0..9) (Int) { len(none(n)) }", "nothing given says which it is: write it, none(S, …)"},
@@ -121,6 +121,7 @@ set Color = 'red ∪ 'green
 		{"no integer, though it began as one", "fn f(S, x ∈ S) (S) { x }\nexport fn g(k ∈ 0..9) (Int) { loop i = 0, a = 0 { i >= k -> { b = f(a); if b == 2 { 1 } else { 0 } }; else -> again(i + 1, a + 0.5) } }", "a is N, but Int is required here"},
 	})
 	logicPlanted(t, &eval.PlantLeftOutFirstWins, "the first sort found", two, "String")
+	logicPlanted(t, &eval.PlantLeftOutUnsaid, "a way out unsaid", most+"export fn g(n ∈ 0..9) (Int) { most(array { n, 3 }, up) }", "most(Int)'s `where` is false at a call")
 	logicPlanted(t, &eval.PlantColumnOfNoSort, "a rule in an arm of no known sort", lists+choice, "nothing given says which it is")
 	logicPlanted(t, &eval.PlantKeysOfNoSort, "a map's keys of no known sort", lists+mapsKeys, "nothing given says which it is")
 }

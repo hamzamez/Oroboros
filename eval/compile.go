@@ -237,7 +237,6 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		p.led = newLedger(p)
 	}
 	p.env, p.all, p.prefix = env, all, prefix
-	defer p.noteCounts(note)
 	p.general, p.alone, p.probe = p.general && how.general, how.alone, how.probe
 	p.untold = p.untoldWith(how.general, checked) && all == nil || how.closed // a refusal of it is said by the attempt after
 	var sigs []*core.Sig
@@ -432,6 +431,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := p.led.balance(); err != nil {
 		return nil, err
 	}
+	p.noteCounts(note) // of a program that is accepted: a refused one was told its operations are bounded, and then that it is refused
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
 }

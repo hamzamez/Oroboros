@@ -24,12 +24,13 @@ func TestAFunctionOfTheLogicSaysTheSetOfItsValues(t *testing.T) {
 		{"a count of a table's", "fn low(t ∈ Array(Int), n ∈ Nat) (Nat) { if n <= 0 { 0 } else { if t[n - 1] < 0 { low(t, n - 1) + 1 } else { low(t, n - 1) } } }\n" +
 			"export fn g(t ∈ Array(Int)) (Int) { assert low(t, len(t)) >= 0; 1 }", ""},
 		{"with a condition", "fn even(n ∈ Nat) (set { r ∈ Int : r % 2 == 0 }) { if n <= 0 { 0 } else { even(n - 1) + 2 } }\nfn L(n ∈ Nat) () ensure even(n) % 2 == 0 { }\n" + g, ""},
-		{"not in it", up + g, "up says its values lie in 0..9, which does not follow from its equation"},
-		{"not in it, of a parameter", "fn up(k ∈ Nat, n ∈ Nat) (0..k) { if n <= 0 { 0 } else { up(k, n - 1) + 1 } }\n" + g, "says of each of its values, result, that result <= k, which does not follow"},
-		{"past where it falls", back + g, "back says its values lie in 0..9"},
+		{"not in it", up + g, "up, line 1: its header says its values lie in 0..9, which does not follow from its equation"},
+		{"not in it, of a parameter", "fn up(k ∈ Nat, n ∈ Nat) (0..k) { if n <= 0 { 0 } else { up(k, n - 1) + 1 } }\n" + g, "up, line 1: its header says of each of its values, result, that result <= k, which does not follow"},
+		{"past where it falls", back + g, "back, line 1: its header says its values lie in 0..9"},
 		{"a promise besides", "fn f(n ∈ Nat) (r ∈ 0..9) ensure r != 3 { if n <= 0 { 0 } else { f(n - 1) } }\n" + g, "what is true of it past the set of its values is a theorem's to say"},
 	})
 	logicPlanted(t, &eval.PlantSetOfItself, "the values of back lie in 0..9 because they do", back+g, "")
+	logicPlanted(t, &eval.PlantSetOfValuesByItsFormula, "with no line", up+g, "up: its header says")
 	logicPlanted(t, &eval.PlantSetAtEveryUse, "back's value of a larger number is known", back+g, "")
 
 	// ONE THAT TAKES A FUNCTION is in its set where that function keeps to its own: a fold of a sum that stays below ten is below ten, and of any sum it is not
@@ -58,7 +59,7 @@ func TestAMemberTakesARecord(t *testing.T) {
 		{"it falls", good, ""},
 		{"it does not", bad, "no parameter of it falls at every mention"},
 	})
-	// of all numbers what is so of it is asked at texts first, for every sort at once, where the fold has no term: so at its own set
+	// of all numbers what is so of it is asked at texts, for every sort at once
 	const whole = way + "fn L(S, a ∈ Array(S), b ∈ Array(S), n ∈ Nat, m ∈ algebra.Way(S)) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])\n" +
 		"    ensure algebra.folded(S, a, n, m) == algebra.folded(S, b, n, m) { if n > 0 { assert L(S, a, b, n - 1, m) } }\n" +
 		"fn same(t ∈ Array(Int), n ∈ Nat) () ensure algebra.folded(t, n, algebra.sum) == algebra.folded(t, n, algebra.sum) { if n <= len(t) { assert L(Int, t, t, n, algebra.sum) } }\n" +
@@ -67,18 +68,6 @@ func TestAMemberTakesARecord(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantAnswersInTexts = true
-	func() {
-		defer func() { eval.PlantAnswersInTexts = false }()
-		defer func() {
-			if recover() == nil {
-				t.Error("a fold asked at texts, where the function it is given is no symbol, stopped nothing")
-			}
-		}()
-		if err := logicGen(t, whole); err != nil {
-			panic(err)
-		}
-	}()
 	logicPlantedTwo(t, &core.PlantMembersRecordForgotten, &eval.PlantUnseenUseAllowed, "and nothing asked of it", bad, "")
 	logicPlanted(t, &core.PlantMembersRecordForgotten, "its own call not seen, and its equation speaking of itself", good, "no parameter of it falls at every mention")
 }

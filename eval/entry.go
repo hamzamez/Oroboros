@@ -21,6 +21,8 @@ type Program struct {
 	begunText  int                     // how much text those are
 	suspended  map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
 	blockOf    map[int]block           // what the notations of constants gave, by the application (notation)
+	equation   map[string]bool         // whether a function of the logic has an equation at sets it was tried at (hasEquation)
+	atSort     map[string]string       // the sorts of a member a call named by leaving its sets out (setLeftOut)
 	madeAt     map[string]madeAt       // what each member of a family was made of (family.go)
 	families   map[string][]int        // the parameters of each definition that are sets its header names (family.go)
 	staged     map[string]bool         // whether a member's body has a meaning at its sets (movesAlone)

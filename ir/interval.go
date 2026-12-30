@@ -572,6 +572,7 @@ type intervals struct {
 	loops   []*exitFacts
 	// climbing is whether a loop being evaluated is still ascending, and stood where each loop inside it was in its last round (goeson.go)
 	climbing bool
+	places   map[*Stmt]*loopPlaces // claimhull.go
 	// haltsLater asks whether a loop ends, of one inside a loop that is climbing, and loopReads what each loop reads and defines (thresholds)
 	haltsLater map[*Stmt]func() bool
 	loopReads  map[*Stmt]*loopReads
@@ -2527,6 +2528,7 @@ func (a *intervals) loop(s *Stmt) {
 		}
 	}
 	outer := a.climb(converged)
+	hull := hulls{a: a, s: s, init: init}           // claimhull.go
 	if from := a.goesOnFrom(s, init); from != nil { // where it was in the outer loop's last round (goeson.go)
 		cur, converged = from, PlantGoesOnBelieved
 	}
@@ -2549,6 +2551,7 @@ func (a *intervals) loop(s *Stmt) {
 			if k >= 3+thresholdRounds && k < 3+thresholdRounds+guardRounds && last == nil {
 				last = a.guardThresholds(s)
 			}
+			given := next[i]
 			switch {
 			case k >= 3+thresholdRounds && k < 3+thresholdRounds+guardRounds && last != nil:
 				next[i] = widenFT(cur[i], next[i], last)
@@ -2557,6 +2560,7 @@ func (a *intervals) loop(s *Stmt) {
 			case k >= 3:
 				next[i] = widenFT(cur[i], next[i], lt)
 			}
+			next[i] = hull.within(i, given, next[i])
 		}
 		cur = next
 		if same {

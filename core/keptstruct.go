@@ -9,7 +9,7 @@ import (
 // text into fr's buffer as the user types, and posts the window a message that carries &fr).
 //
 // THE ALGEBRA. `fr ∈ T inout kept` is {fr ↦ _} F {emp}: the view is taken and not given back, so the memory must
-// outlive every message, and it is the entry point's own block's, as a kept function's state is (core/kept.go,
+// outlive every message, and it is the entry point's own block's, as a kept function's state is (ADR 0193,
 // Theorem 1): one, static, ADR 0133's slot. What is new is that the host reads and writes the slot too, so the slot
 // is held AS THE HOST HOLDS IT: T's C layout (Theorem L), its determined fields the layout's, its buffers static. A
 // slot's leaf is then a load or a store at the layout's offset, an Option's section and retraction (ADR 0164), and a

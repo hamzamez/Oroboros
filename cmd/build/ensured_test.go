@@ -7,7 +7,7 @@ import (
 	"github.com/hamzamez/oroboros/eval"
 )
 
-// A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (core/ensured.go, the book's 159), and
+// A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (the book's 159), and
 // so is its results' sets and an assertion, for every obligation after it: what is proven
 // of f's results, over every argument, holds where a call binds them, in a block, before a
 // jump and through a record, whether or not the body, in the call's place, shows it again.

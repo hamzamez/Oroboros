@@ -31,20 +31,15 @@ to. Section numbers are stable, and other documents cite them.
 ## 0. Where it sits
 
 ```
-source ──read──▶ terms ──stage──▶ residual ──contracts, term rewrites──▶ residual′
-                                                                    │
-                                                                    L  (§8)
-                                                                    ▼
-                                         IR_A  ──analyses: types, facts, obligations──▶  IR_P
-                                                                                         │
-                                                                               printer_T (§9)
-                                                                                         ▼
-                                                                                    host code
+source ──read──▶ trees ──D──▶ core terms ──the evaluator, eval/ (eval.md)──▶ IR_A ──analyses: types, facts, obligations──▶ IR_P
+                                                                                                                     │
+                                                                                                           printer_T (§9)
+                                                                                                                     ▼
+                                                                                                                host code
 ```
 
-- **Staging stays on terms**, and so does `FlattenProducts`, which rewrites terms before lowering. The
-  unsigned word and both rungs above it are chosen on the IR (§7.2). The residual that reaches L is closed, monomorphic and first-order
-  (research Theorem A).
+- **The evaluator writes the IR** as it stages an entry point, statement by statement (ADR 0203). What it writes is closed, monomorphic and first-order
+  (research Theorem A). The unsigned word and both rungs above it are chosen on the IR (§7.2). §8 was written of a lowering L from residual terms, which stood between the two until 2026-12-06; what it says each term becomes is what the evaluator writes.
 - **One format, two stages.** IR_A is what lowering produces and the analyses read. IR_P is what a
   printer reads. They share the syntax. IR_P is IR_A with two operations removed and every type final
   (§7). A printer never sees an IR_A program.
@@ -371,8 +366,7 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   `break` out of its scope, a `continue`, or a `call` declared to consume it, host-buffers.md) **at
   most once on every path**. It is read (`index`, a borrowing `call`) only before it is consumed.
   **`len` is not a use**: `set` passes its buffer's length through, so len ∘ set = len ∘ π₁ and the
-  length of a consumed buffer is its successor's. The language's checker makes the same exemption
-  (`emit/linearity.go`), which the Windows map library needs. `set` and `insert` take a live buffer and never a frozen table (ADR 0031).
+  length of a consumed buffer is its successor's. The Windows map library needs it. `set` and `insert` take a live buffer and never a frozen table (ADR 0031).
 - **W8 (effects).** Impure operations are ordered by their position in the region, and a rewrite
   keeps that order (L6 applies only to pure ones).
 - **W9 (the stage).** An IR_P program contains no `the` and no `require`, every arithmetic

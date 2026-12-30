@@ -66,5 +66,5 @@ func TestAScalarCellIsTheHostsCell(t *testing.T) {
 	// the unit's witness is the literal read in `main`'s loop, before
 	// ExitProcess: the seek loop ends in a CloseHandle, so its claim does not
 	// need the unit's elimination. The reducer takes a unit loop's elimination
-	// first (core/phi.go, loopcarry-2026-12-01), so it is left to the lowering here
+	// first (loopcarry-2026-12-01), so it is left to the lowering here
 }

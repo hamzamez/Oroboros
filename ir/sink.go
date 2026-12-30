@@ -12,7 +12,7 @@ import "strings"
 // a jump's variables were
 // assigned; and an arm that changes one of seven variables assigns one.
 //
-// It is made on IR_P, after every decision: what a program proves is read at its joins (core/phi.go), and the text of a jump
+// It is made on IR_P, after every decision: what a program proves is read at its joins, and the text of a jump
 // decides nothing.
 
 // PlantSinkReads sinks a jump past arithmetic that reads the join's results (TestAJumpIsItsArms).

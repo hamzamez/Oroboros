@@ -957,7 +957,7 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	for j, q := range ps {
 		params[j] = p.name(q)
 	}
-	// WHAT A KEPT λ CAPTURES IS THE VALUE AT THE CALL (core/kept.go), and an arrow
+	// WHAT A KEPT λ CAPTURES IS THE VALUE AT THE CALL (ADR 0193), and an arrow
 	// captures the variable: a loop's moves on with the loop, so each is held
 	saved := p.held
 	if ir.KeptFns(p.tg, p.f)[s.Res[0]] && !PlantKeptCapturesVariable {

@@ -28,9 +28,7 @@ import (
 // widening, improved by descending iterations from it, and ⊤ if the iteration
 // budget ends first. Global soundness is structural induction over regions.
 //
-// It is used for exactly one decision, element widths, and there only in MEET
-// with the term analysis's own answer: the meet of two sound over-approximations
-// is sound, γ(a ⊓ b) ⊇ γ(a) ∩ γ(b).
+// Every integer operation is decided by it (Decide), and a table's element representation (Finalize), each claim it does not settle going to the prover (prove.go).
 
 type iv struct {
 	lo, hi   ep

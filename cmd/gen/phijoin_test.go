@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 )
 
-// A CONDITIONAL THAT WRITES IS A JOIN (core/phi.go): what follows it is one continuation, whatever it writes, so n in a row are n
+// A CONDITIONAL THAT WRITES IS A JOIN: what follows it is one continuation, whatever it writes, so n in a row are n
 // and not 2ⁿ.
 func TestAStatementThatWritesIsAJoin(t *testing.T) {
 	t.Parallel()

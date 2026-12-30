@@ -26,7 +26,7 @@ type Word struct {
 	// width (ADR 0026 (10)): Go's `uint64`. The two realizations are
 	// incomparable — neither interval contains the other — and both are sets of
 	// representatives of ℤ/2^64, which is the theorem their mixed arithmetic
-	// rests on (emit/wordsel.go). It is the one unsigned realization any 64-bit
+	// rests on (ir/words.go). It is the one unsigned realization any 64-bit
 	// two's-complement host has, so it is a flag and not a second interval.
 	Unsigned bool
 

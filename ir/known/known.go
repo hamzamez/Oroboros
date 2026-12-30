@@ -86,12 +86,6 @@ func At(way []Point) *Set {
 	return s
 }
 
-// On is whether p is on the way to the point, and the statement the way leaves it at.
-func (s *Set) On(p *Place) (int, bool) {
-	at, ok := s.on[p]
-	return at, ok
-}
-
 // Here is whether a fact said at p is known at the point with no condition.
 func (s *Set) Here(p Point) bool {
 	at, on := s.on[p.in]

@@ -1,6 +1,6 @@
 // Package llvm prints IR_P as LLVM IR (ADR 0080, docs/spec/llvm.md): h_L, a map
 // from the IR's text to a module clang compiles. It is the native targets'
-// printer, beside ir/x86's MASM until that retires at parity (ADR 0080 item 5).
+// printer.
 //
 // THE PRINTER STATES THE IR'S PROOFS, AND ONLY THEM (llvm.md §1). LLVM adds no
 // check: an instruction with a flag (`nsw`, `nuw`, `inbounds`) is poison outside
@@ -378,8 +378,7 @@ func (p *printer) ty(v ir.V) string {
 
 // elem is a table's element type in memory: an i8 for a Boolean or a range
 // the target holds in a byte, a double, a pointer for a table or a string, and
-// the word otherwise (llvm.md §4). It is read off the table's representative,
-// as ir/x86 reads it.
+// the word otherwise (llvm.md §4). It is read off the table's representative.
 func (p *printer) elem(tab ir.V) (string, string) {
 	t := p.f.Types[p.pl.Res(tab)]
 	e := ir.ElemOf(p.tg, t)

@@ -24,9 +24,6 @@ type Ends struct{ Drop, Dup string }
 
 type endsKey struct{}
 
-// EndsOf is a kind's.
-func (tg *Target) EndsOf(kind string) Ends { return tg.Implicit()[kind] }
-
 // Implicit is every kind's, nil where the target says none.
 func (tg *Target) Implicit() map[string]Ends {
 	if v, ok := tg.Cache().Load(endsKey{}); ok {

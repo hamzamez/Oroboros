@@ -105,9 +105,9 @@ type Sig struct {
 	Said map[string]string
 	// Claim is the `ensure` as the header writes it, its results named as its caller
 	// binds them, whatever Ensures becomes when a sum or a record is flattened: the
-	// caller's fact (ensured.go).
+	// caller's fact.
 	Claim *Term
-	// Derived is a restricted definition's header (core/segdef.go): it states premises,
+	// Derived is a restricted definition's header (ADR 0190): it states premises,
 	// owed at its calls, and nothing of its own to decide, its claims being its original's.
 	Derived bool
 	// WhereNo, ResultNo, EnsureNo and TakesNo are its claims' numbers, as the syntax gave them (claimno.go), 0 where it gave none.
@@ -1200,10 +1200,7 @@ func bigLiteral(text string) *Term {
 // evalEndpoint evaluates a range endpoint at compile time, at ARBITRARY
 // PRECISION.
 //
-// This is the only place in the compiler that does big-integer arithmetic, and
-// that is the point: the endpoint describes a set and is consumed as a width,
-// so nothing downstream needs to carry a big value. `KInt` stays an `int64` and
-// the value language does not move.
+// An endpoint describes a set, of any size (ADR 0079).
 //
 // The grammar is deliberately tiny — literals, negation, `+`, `-`, `*`, `pow` —
 // because an endpoint is written by a person to say how big something gets, not

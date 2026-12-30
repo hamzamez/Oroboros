@@ -10,34 +10,17 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 )
 
-// THE PIPELINE EVERY DRIVER RUNS, from an entry point's residual to its decided
-// IR: `oro gen`, `build`, `check` and the tests take a program through the
-// same steps in the same order, so what one of them proves or refuses is what
-// the others do.
-//
-//  0. the contract marks decided (DecideMarks, ADR 0037): a driver has done it
-//     already, to report, and a caller that has not has it done here;
-//  1. products flattened (emit/product.go);
-//  2. the plan for the rung above the word (ADR 0034, 0035); the term keeps
-//     only the ascriptions above the word, which are its demands;
-//  3. the checks on terms: types, linearity, the refinement layer;
-//  4. lowering, and the decision (spec §7);
-//  5. the rung above the word, and the decision again;
-//  6. the unsigned word (ADR 0033), and the decision again;
-//  7. a postcondition, an obligation on an export (postconditions.md §2).
-//
-// The refusal of an unproven operation, the size refusal and the shift
-// selection follow in the driver, which knows whether `-checked` was asked for
-// and how it reports.
+// THE STEPS OF THE DECISION EVERY DRIVER RUNS: `oro gen`, `build`, `check` and the tests take a program through the same steps in the same order, so what one of them proves or refuses is what the others do. The evaluator has written the function
+// (eval/compile.go); Builder.Finish and what it calls (builder.go: legal, represent) decide each operation inside its set, choose the rung above the word (ADR 0034, 0035) and decide again, choose the unsigned word (ADR 0033) and decide again, and prove the claims.
+// Here are the entry point's header, and what stands after the rung is chosen.
 
 // NoteKind is which step a note comes from, so a driver can phrase it.
 type NoteKind int
 
 const (
-	NoteFlattened NoteKind = iota // N product accesses flattened
-	NoteRefine                    // a refinement-layer note, Text
-	NoteBig                       // N operations in arbitrary precision
-	NoteWord                      // N operations or conversions in the unsigned word
+	NoteRefine NoteKind = iota // a refinement-layer note, Text
+	NoteBig                    // N operations in arbitrary precision
+	NoteWord                   // N operations or conversions in the unsigned word
 )
 
 // Note is one note, in the order the steps make them.
@@ -51,8 +34,6 @@ type Note struct {
 // only what has a text loses none (the evaluator printed no "in arbitrary precision", ADR 0150's report, 5(d)(iii)).
 func (n Note) Say(name string) string {
 	switch n.Kind {
-	case NoteFlattened:
-		return fmt.Sprintf("%s: %d product access(es) flattened", name, n.N)
 	case NoteBig:
 		return fmt.Sprintf("%s: %d operation(s) in arbitrary precision", name, n.N)
 	case NoteWord:

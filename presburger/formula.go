@@ -15,8 +15,8 @@ package presburger
 //     proving in arithmetic without multiplication", 1972), ∀x. φ as ¬∃x. ¬φ,
 //     innermost first, each giving a quantifier-free formula equivalent over ℤ.
 //
-// The quantifier-free result is put in disjunctive normal form, and each
-// conjunct decided by the Omega test (Satisfiable): d | t is t = d·q, and its
+// The quantifier-free result is searched, a disjunction a choice and what follows from a choice taken first, and each
+// conjunct of it decided by the Omega test (Satisfiable): d | t is t = d·q, and its
 // negation t = d·q + m with 1 ≤ m ≤ d − 1, q and m fresh. A propositional atom
 // is consistent unless the conjunct holds it and its negation.
 //

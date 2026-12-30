@@ -1,9 +1,7 @@
 // Package core is the atom: lambda calculus in which the normal form is a
 // parameter. See docs/the-atom.md and docs/spec/core-0.md.
 //
-// Nothing here knows about types, grades, rules, collections, or targets beyond
-// a set of primitive names. Those are all later layers and are deliberately
-// absent.
+// It holds the terms, and what makes them: J's reader (jlex, jparse, jreadtarget), the trees and D (abs, decl, desugar), the loading of modules (reduce), the declared sets, records and variants as the reader has them, and Σ_L, the language's own names.
 package core
 
 import (
@@ -17,7 +15,7 @@ type Kind uint8
 const (
 	KName  Kind = iota // a variable or a global reference
 	KInt               // integer literal
-	KDec               // a numeral of sort N = ℤ[1/10], exact (ADR 0086, num.go)
+	KDec               // a numeral of sort N = ℚ, exact, in lowest terms (ADR 0086, 0188, num.go)
 	KStr               // string literal
 	KBool              // boolean literal, `true` or `false` (booleans.md)
 	KFn                // (fn (p...) body)  — Params, Kids[0] = body
@@ -84,8 +82,7 @@ func App(op *Term, args ...*Term) *Term {
 	return &Term{Kind: KApp, Kids: append([]*Term{op}, args...)}
 }
 
-// Body OPENS the abstraction. Every existing reader — three backends, the
-// checker, the refiner — keeps working unchanged.
+// Body OPENS the abstraction: its body with its parameters by name.
 func (t *Term) Body() *Term { return openTerm(t.Kids[0], t.Params, 0) }
 
 // Closed is the body with indices intact.
@@ -143,8 +140,7 @@ func (t *Term) write(sb *strings.Builder) {
 	}
 }
 
-// Equal is structural equality up to nothing at all — not up to alpha. Tests
-// compare printed forms, which is stricter and catches accidental renaming.
+// Equal is structural equality of terms whose bound variables are indices, and so equality up to α: a parameter's name is a hint. Tests compare printed forms, which is stricter and catches accidental renaming.
 func (t *Term) Equal(u *Term) bool {
 	if t.Kind != u.Kind {
 		return false

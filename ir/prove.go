@@ -3922,9 +3922,6 @@ func last(fs []*presburger.Formula) []*presburger.Formula {
 	return append(append([]*presburger.Formula(nil), fs[1:]...), fs[0])
 }
 
-// Prove decides f's claims and takes them out of it: what it returns is the claims not proven, each as a message has it.
-func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) { return proveOf(tg, f, nil) }
-
 // proves says whether s's claim follows, the one claim asked: what a refusal says of a claim that does not, which of its parts fails and whether it is false, is asked of it alone. Asked by
 // proving the function again, each question was every claim of it and the search of every loop's invariants, and a sort with one line left out took four minutes to be refused
 // (refusaltime-2026-12-13). PlantEveryClaimAsked.

@@ -5,11 +5,7 @@ import (
 	"strings"
 )
 
-// ArithOp and CmpOp expose this package's operator classification: every
-// spelling four targets use for add, sub, mul, neg, div, rem and the six
-// comparisons. They exist for experiments/irproto (docs/ir-research.md, P3), so
-// a prototype analysis counts and narrows exactly as the interval pass does and
-// its numbers compare. A copy of the table could disagree; a wrapper cannot.
+// What this package knows of names and their spellings, as ir and the printers ask it.
 
 // ArithOp is the arithmetic `name` performs with n operands, or "".
 func ArithOp(name string, n int) string { return arithOp(name, n) }

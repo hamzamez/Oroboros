@@ -22,16 +22,6 @@ func (tg *Target) IsHostDouble(ty string) bool {
 	return false
 }
 
-// HostDouble is the host's double where the target declares one, or "".
-func (tg *Target) HostDouble() string {
-	for _, i := range tg.Implements[core.F64Name] {
-		if tg.IsHostDouble(i) && tg.Memory[i] == "" {
-			return i
-		}
-	}
-	return ""
-}
-
 // OwedAt is the format a number must lie in to be given where ty is wanted, the host's set of a narrower type's values: C's `float`, every element of binary32 (ADR 0291). It is "" of any other set: a double is given to the host's double as it is.
 func (tg *Target) OwedAt(ty string) string {
 	h := tg.Memory[ty]

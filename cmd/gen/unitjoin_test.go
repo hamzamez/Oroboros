@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// A STATEMENT'S CONDITIONAL IS A JOIN (core/unitjoin.go): what follows it is one continuation, so n in a row are n and not
+// A STATEMENT'S CONDITIONAL IS A JOIN: what follows it is one continuation, so n in a row are n and not
 // 2ⁿ. With the unit's eliminator pushed into each arm, eight were 1,541 lines of Go.
 func TestAStatementsConditionalIsAJoin(t *testing.T) {
 	t.Parallel()

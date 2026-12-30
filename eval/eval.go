@@ -2131,14 +2131,6 @@ func (e *ev) the(t The, en *env) Val {
 	return v
 }
 
-// severalSaid is a table's element of several values, as a message says it.
-func severalSaid(shape Val) string {
-	if t, ok := shape.(tup); ok {
-		return fmt.Sprintf("of %d values, a tuple or a variant", len(t.vs))
-	}
-	return kind(shape)
-}
-
 // givenSet is a static set's spelling, or what the value is where it is none.
 func (e *ev) givenSet(v Val) (string, string) {
 	switch s := e.read(v).(type) {

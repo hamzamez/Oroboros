@@ -59,21 +59,6 @@ func (c *cellTr) fresh() string {
 	return fmt.Sprintf("#s%d", c.n)
 }
 
-func mentionsName(t *Term, x string) bool {
-	if t == nil {
-		return false
-	}
-	if t.Kind == KName {
-		return t.Name == x
-	}
-	for _, k := range t.Kids {
-		if mentionsName(k, x) {
-			return true
-		}
-	}
-	return false
-}
-
 // hasOwnAgain reports an `again` that belongs to the enclosing loop: not one
 // under a nested loop, which jumps to that loop.
 func hasOwnAgain(t *Term) bool {
@@ -116,6 +101,6 @@ const MapCapacityDef = "a map's capacity"
 type CallbackArg struct {
 	Index   int
 	Ordered bool
-	// Kept says the host keeps the function past the call (core/kept.go).
+	// Kept says the host keeps the function past the call (ADR 0193).
 	Kept bool
 }

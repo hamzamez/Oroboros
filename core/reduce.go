@@ -22,11 +22,6 @@ type Program struct {
 	Logic map[string]string
 	// ForOthers are the members of a family the compiler made at texts, for a proof there to be a proof at every sort (eval/family.go): no theorem of the program, and one that is not proven is refused nowhere but where it is used.
 	ForOthers map[string]bool
-	// keptCells are the cells a kept λ captures, by definition and name (kept.go).
-	// hostCells are the cells whose address a host keeps, each with its C type
-	// (core/keptstruct.go).
-	hostCells map[string]string
-	keptCells map[string]bool
 	// products are the record views of definitions with several results (record.go).
 	products map[string]bool
 	Defs     map[string]*Term
@@ -79,13 +74,6 @@ type Program struct {
 type Env struct {
 	// Every is given each name that nothing binds, and what refuses it, where a refused program is asked for every refusal (eval/others.go); nil, the first is the program's
 	Every func(name string, err error)
-	// SumDecls are the program's variants, by key: a structured claim's shape (setclaim.go).
-	SumDecls map[string]*Sum
-	// tailDepth is how many binders mapTails has gone under.
-	tailDepth int
-	// LiftedWheres are the contracts ir's Keep strengthened, as they were, nil
-	// where there was none, so a rebuild restores them.
-	LiftedWheres map[string]*WhereContract
 
 	// header is the sets of the parameters of the definition being reduced (NormalizeUnder).
 	header map[string]string
@@ -96,46 +84,22 @@ type Env struct {
 	// the λs a program puts at their fields, by lifted name; Slots the cells
 	// such a λ captures, with their sets (ADR 0133).
 	Callbacks map[string]CallbackDecl
-	// CallbackArgs are, per host operation with a callback parameter, the
-	// claim at each argument, "" where the argument is no callback (ADR 0143).
-	CallbackArgs map[string][]string
-	Lifted       map[string]Lifted
-	Slots        map[string]string
-	Defs         map[string]*Term
-	Prim         map[string]bool
-	Pure         map[string]bool // names whose APPLICATION is pure; see pureName
-	// Observe names the host calls that may read a live buffer at a table
-	// parameter (ADR 0069): pure, with scalar results. An application of one to
-	// a bound variable is a read of a table through it, as `(b i)` is (§7c).
-	Observe map[string]bool
-	Rec     map[string]bool   // recursive definitions are never δ-reduced
-	Logic   map[string]string // the logic's definitions, which may mention themselves
+	Lifted    map[string]Lifted
+	Slots     map[string]string
+	Defs      map[string]*Term
+	Prim      map[string]bool
+	Pure      map[string]bool   // names whose APPLICATION is pure; see pureName
+	Rec       map[string]bool   // recursive definitions are never δ-reduced
+	Logic     map[string]string // the logic's definitions, which may mention themselves
 	// Kept names the definitions kept as functions (ADR 0113, P8): never
 	// δ-reduced at a call, each normalized once as its own function. Which
 	// they are is the compiler's choice and changes no answer (ADR 0102,
 	// Theorem 1).
 	Kept map[string]bool
-	// Callable are the primitives that take arguments: a function, where a
-	// nullary one may be a host's constant (ADR 0116, a statement's value)
-	Callable map[string]bool
-	// Unfolds, when not nil, counts each δ by name: π(f), the paths from the
-	// root to f in the call graph, as the reducer takes them (a measurement,
-	// specialization-research.md §4; nil in every compile).
-	Unfolds map[string]int
-	// Bottom names the operations into ∅, the initial object (ADR 0090): the
-	// language's `abandon` and every host operation declared with result ∅.
-	// Such a call never returns, so it absorbs its strict context: k ∘ h = h.
-	Bottom map[string]bool
 
 	// Word is the target's word (ADR 0026): constant folding stays inside it,
 	// because that is where the target's run time computes the same integer.
 	Word Word
-	// initHole says the value firstUse places may go in a loop's initializer:
-	// it holds no loop (reduce.go, headUse).
-	initHole bool
-	// floatSeq numbers the placeholders let-floating names a floated binder by
-	// until β chooses its name (core/work.go).
-	floatSeq int
 
 	// fresh numbers the binders the n-ary let conversion introduces. Per Env,
 	// so a compile is deterministic.
@@ -143,57 +107,17 @@ type Env struct {
 
 	// depth is how deep reduction has recursed (MaxDepth).
 	depth int
-	// noClaims is set while a claim's copy of an argument reduces (claimed):
-	// the copy marks no claim of its own.
-	noClaims int
-	// delta is N, the definitions' normal forms of the Normalize that is running
-	// (delta.go).
-	delta map[deltaKey]*Term
-	// consumed caches consumes for a definition's parameter (spec/errors.md
-	// §7.2).
-	consumed map[string]bool
 
-	// Requires are the contracts whose parameter ranges are obligations at
-	// their calls (ADR 0028). For each name in it — its entry lists a declared
-	// range per parameter, "" for none — every direct call has each ranged
-	// argument wrapped in a mark, `(#req "def" "param" "type" a)`, whose value
-	// is a. The marks change no reduction decision: an argument is an integer,
-	// and the only rule that inspects one's shape — duplicable — looks through
-	// the mark.
-	//
-	// THE OBLIGATIONS OF A PROGRAM ARE IN ITS RESIDUAL, and nowhere else
-	// (hazard-2026-10-02). A mark whose argument reduces to a literal is
-	// decided here by InRange: one inside the range is dropped, and one outside
-	// it STAYS, a mark no decider can prove. It used to go to a callback that
-	// only a driver installed, and with no callback there were no marks at all,
-	// so which obligations a program had depended on who compiled it.
-	Requires map[string][]string
 	// InRange decides a literal against a declared range. nil decides nothing,
 	// and every literal mark stays.
 	InRange func(ty string, v int64) bool
-	// ReqParams names the parameters of a name in Requires that is not a
-	// definition — a host function, whose declared parameter ranges are
-	// obligations at its calls as a definition's are (ADR 0028,
-	// gotarget-2026-09-30) — for the report.
-	ReqParams map[string][]string
 
-	// Wheres are the definitions whose `where` is an obligation at their calls
-	// (ADR 0028). At β the clause is instantiated with the arguments as β
-	// passes them — an impure one already bound to a name, so nothing is
-	// duplicated — and reduced: `true` leaves nothing, and anything else marks
-	// the call's result, `(#reqw "def" cond body)`, for the analyses to decide.
-	// A clause that reduced to `false` is marked with the clause as written, so
-	// the refusal can show it.
-	Wheres map[string]WhereContract
 	// Sorts are the definitions whose parameters' sets that are no range are
 	// claims at their calls (ADR 0028, ADR 0154): for each, a set per
 	// parameter, "" for one the other marks carry or none. At β each is a
 	// where-mark on the call's result whose condition is the membership
 	// (#in "S" a "i") (markSorts), decided by the type checker.
 	Sorts map[string][]string
-	// Arrows are each definition's parameters whose set is a pure arrow, by
-	// position (ADR 0178): a λ given for one owes its purity at the call.
-	Arrows map[string]map[int]string
 	// Lent are each definition's buffer parameters, by position (ADR 0020):
 	// storage the callee writes, so a rule given for one is its extension,
 	// allocated, and is no reason to inline a kept call (keptCall, ADR 0187).
@@ -214,9 +138,6 @@ type Env struct {
 	Sets map[string]bool
 	// Formers are the target's functions of sets, a constructor each (ADR 0220 item 4), by name.
 	Formers map[string]bool
-	// UnfoldSet is a target's set name read as its definition, where a target
-	// made this environment: zero(T) of a C type's record (ADR 0128).
-	UnfoldSet func(string) string
 	// InStructs are a host declaration's `_In_` struct parameters, by its name:
 	// each argument, a record, passed as a reference to a fresh copy of its
 	// encoding (llvm.md §6b, record.go's inStructArgs).
@@ -227,12 +148,6 @@ type Env struct {
 	Segments    map[string][]SegmentArg
 	Static      map[string]int
 	Instantiate func(f string, args []string) (string, error)
-}
-
-// WhereContract is a definition's `where`, over its signature's parameter names.
-type WhereContract struct {
-	Params []string
-	Cond   *Term
 }
 
 // SetUnresolved records the imports that found no file, for importHint.
@@ -848,7 +763,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	// A SUM IN A SIGNATURE is the product of its tag and its payload, which is
 	// the whole representation story: `(sig f ((n int)) result)` becomes two
 	// results, and two results are already Go's multiple return, Java's record,
-	// JavaScript's object and x86's rax/rdx (values.md). Nothing new is emitted
+	// JavaScript's object and LLVM's aggregate (values.md). Nothing new is emitted
 	// on any target, and Go's own `(T, error)` idiom IS this shape.
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
@@ -2527,7 +2442,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#elim`, the cell translation's claim the reducer decides; and
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
-		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
+		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == SegmentName ||
 			t.Name == ".." || t.Name == AdoptName || t.Name == SetOfName || t.Name == IncludedName || caseOnSet[t.Name] || t.Name == NatSet || strings.HasPrefix(t.Name, SetMark) ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||

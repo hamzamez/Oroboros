@@ -29,9 +29,9 @@
 //
 // The procedure is complete for the integers. A row's constant is an integer of
 // any size (formula.go's Lin), since an elimination's constants are the
-// program's facts' ends combined, and those include the word's own; a
-// coefficient stays an int64. It may still answer "unknown": when a
-// coefficient would leave int64, or past a budget of steps (the problem
+// program's facts' ends combined, and those include the word's own; so is a
+// coefficient, up to a bound. It may still answer "unknown": when a
+// coefficient would pass that bound, or past a budget of steps (the problem
 // is NP-complete, and the worst case of the splinters is exponential). Unknown is
 // reported as such and never as an answer.
 package presburger
@@ -286,7 +286,7 @@ func (s *solver) eliminateEquality(p []row, i int) []row {
 	return out
 }
 
-// modHat is Pugh's symmetric residue, a − m·⌊a/m + 1/2⌋; its value lies in (−m/2, m/2].
+// modHat is Pugh's symmetric residue, a − m·⌊a/m + 1/2⌋; its value lies in [−m/2, m/2): 12 mod̂ 8 = −4.
 func modHat(a, M *big.Int) *big.Int {
 	num := new(big.Int).Add(new(big.Int).Mul(big.NewInt(2), a), M)
 	q := new(big.Int).Div(num, new(big.Int).Mul(big.NewInt(2), M)) // ⌊·⌋, 2m > 0

@@ -7,71 +7,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 )
 
-// ARBITRARY PRECISION, SELECTED — ADR 0019's THIRD ESCAPE.
-//
-// ADR 0019 says an integer operation the compiler cannot prove stays inside the
-// portable window is a compile error, cleared by saying one of three things:
-// narrow the range, ask for the trap, or DECLARE A RANGE ABOVE THE WINDOW,
-// which promotes that value to arbitrary precision. The refusal in bounded.go
-// has been offering that third escape in its own error message since the day it
-// was written, and nothing implemented it. This is it.
-//
-// ═══ WHAT IS DECIDED HERE
-//
-// A representation, out of a two-point lattice `word ⊑ big` with `big`
-// absorbing — precision-by-declaration.md's own proposal, and the reason it
-// argued the interval domain does NOT have to go arbitrary-precision: an
-// operation on a value that is already exact cannot overflow, so the analysis is
-// never asked about it. `emit/interval.go`'s `int64` arithmetic is untouched.
-//
-// The soundness rule is one line: an operation is an error only if EVERY operand
-// is word-represented and its result cannot be proven to fit. A big operation is
-// therefore not an operation the window accounting sees at all, which is why
-// this needed no change to `record`, to `Unbounded`, or to the report — a big
-// primitive's declared result is `big`, `transfer` already returns "not
-// checkable" for a result that is not `int`, and the operation simply is not
-// counted.
-//
-// ═══ WHY IT MUST BE BIDIRECTIONAL, WITH FACTORIAL AS THE WITNESS
-//
-// precision-by-declaration.md named this and it is the whole difficulty:
-//
-//	(sig fact ((n (int 0 30))) (int 0 (pow 2 110)))
-//
-// every INPUT is small and the accumulator reaches 30! ≈ 2.65×10³². Nothing
-// flowing forward makes `acc` big; the pressure comes from the declared RESULT.
-// A forward-only solver passes the entire current corpus and fails on the first
-// factorial.
-//
-// So a name is big if it is in the least set B closed under three rules:
-//
-//	(S) SUPPLY      — some expression assigned to it is big.
-//	(D) DEMAND      — it is returned where a big result is declared, or it is
-//	                  assigned to a loop variable that is already big.
-//	(P) PRESSURE    — a big operation reads it AND it is not provably inside
-//	                  the window.
-//
-// (S) and (D) are the two directions. (P) is the one that is easy to get wrong
-// in either direction, and the gate is exactly right: in `fact`, the counter `i`
-// is read by the big multiply and IS provably 1..31, so it stays a machine word
-// and is widened at the call — which is what keeps a bignum loop from having a
-// bignum loop counter. In `power`, `x` is read by the big multiply and its own
-// `(* x x)` is unbounded, so it is promoted, which is the only way that program
-// can be right.
-//
-// The system is monotone over a finite lattice, so the least fixed point is
-// reached by iteration and the iteration terminates. Promoting too much costs
-// speed; promoting too little is caught by the existing refusal. That is the
-// same safety direction as the interval analysis's γ-soundness — containment,
-// never tightness — and it is chosen for the same reason.
-//
-// ═══ WIDENING IS THE ONLY IMPLICIT CONVERSION
-//
-// `int ⊆ big`, so a word value may be widened where a bignum is wanted and this
-// pass inserts `big-of` to do it. The other direction is REFUSED, and that
-// refusal is unbounded-rung.md §3 — the promotion is a widening rather than a
-// refinement, so it is where a programmer finds out a value became a bignum.
-// `core.ValueType` returning `big` is what makes the type checker say so.
+// WHO MAY ASK FOR ARBITRARY PRECISION (ADR 0019, 0034, 0079): a program whose declared set is above the word, or that names an operation of the rung. Which values are held there is the least fixed point of supply and demand, on the IR (ir/big.go).
 
 var bigOpNames = map[string]bool{
 	"big+": true, "big-": true, "big*": true, "big/": true, "big%": true,

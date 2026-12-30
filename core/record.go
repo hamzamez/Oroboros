@@ -12,12 +12,7 @@ import (
 // applications they are: pure, since none is a primitive or a definition
 // (pureName), and copied as any application is.
 //
-// Labels become positions in two places (data.md §4.7), and this file has both:
-//   - the reducer's δ-rules, at a value it can see: the lens laws read left to
-//     right, which erase every record built and consumed in one reduction, as
-//     a tuple's β erases a tuple;
-//   - EraseRecords, on the residual, by each term's label set, computed
-//     forward from its values, its declared sets and its loops' initializers.
+// Labels become positions in the evaluator, which holds a record as its leaves in canonical label order (docs/spec/eval.md §1): a projection and an override are the lens's get and put.
 
 // PlantProjectionAsImport reads `r.l`, r bound, as an import's member, as
 // before ADR 0128: the planted fault TestARecordIsAFunctionOnItsLabels must

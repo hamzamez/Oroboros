@@ -49,9 +49,6 @@ const (
 // n, `n~k~get` and `n~k~set`.
 func SlotLeafName(n string, k int, op string) string { return fmt.Sprintf("%s~%d~%s", n, k, op) }
 
-// ValueVariantSuffix names a definition's value variant, `f~cellv`.
-const ValueVariantSuffix = "~cellv"
-
 // isCbFn says t is a λ marked as a callback's, (#cbfn λ).
 func isCbFn(t *Term) bool {
 	return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == CbFnName && t.Kids[1].Kind == KFn

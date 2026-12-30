@@ -69,24 +69,8 @@ func SayLoad(whole bool, files []string) {
 	sayRead(what, forTest(), strings.Join(abs, "\t"))
 }
 
-// readsDir is where a process writes what it reads, "" where nobody asked. ReadsTo sets it, for a test of this.
+// readsDir is where a process writes what it reads, "" where nobody asked.
 var readsDir = os.Getenv("ORO_READS")
-
-// ReadsTo has the process write what it reads in dir from now on, or nothing where dir is "", and gives what ends that.
-func ReadsTo(dir string) (end func()) {
-	was := readsDir
-	set := func(d string) {
-		reads.Lock()
-		defer reads.Unlock()
-		if reads.file != nil {
-			reads.file.Close()
-			reads.file = nil
-		}
-		readsDir = d
-	}
-	set(dir)
-	return func() { set(was) }
-}
 
 func absolute(p string) string {
 	if a, err := filepath.Abs(p); err == nil {

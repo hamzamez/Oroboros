@@ -74,7 +74,7 @@ type parser struct {
 	labels   map[string]part // the labels an arm of a case on a set names, by which its body goes over the parts
 	taking   bool            // reading a host declaration's `where`, where `x ↦ _` says the call takes x's
 	at       int
-	x86      bool // reading x86's model, whose templates number their holes
+	numbered bool // reading an LLVM target's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
 	// pair whose first component is a pair, TLA+'s product, where the chain
 	// `A × B × C` is a triple (ADR 0065).

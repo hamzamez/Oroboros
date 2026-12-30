@@ -36,15 +36,6 @@ func companionOf(ty string) (string, bool) {
 	return ty[:i] + "/" + ty[i+1:], true
 }
 
-// typeOfCompanion inverts it: `go/io/Writer` is the companion of `go/io.Writer`.
-func typeOfCompanion(mod string) (string, bool) {
-	i := strings.LastIndex(mod, "/")
-	if i <= 0 || i == len(mod)-1 {
-		return "", false
-	}
-	return mod[:i] + "." + mod[i+1:], true
-}
-
 // expandCompanions gives each companion the names its axioms entail. It runs once
 // on the merged target, because the other set's companion may
 // be declared in another file or another layer — the same reason `addCore` runs

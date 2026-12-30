@@ -247,7 +247,7 @@ type Prim struct {
 	ByValue []int
 	// Kept are the callback parameters the host keeps (ADR 0191, 0193): it takes the
 	// function's view and does not give it back, so the function runs after the call,
-	// whenever the host calls it (core/kept.go).
+	// whenever the host calls it (ADR 0193).
 	Kept map[int]bool
 	// Outs are the cell parameters a C call writes `&r` for a result r (ADR
 	// 0131): the declaration's results, appended after its parameters, which a
@@ -5272,15 +5272,6 @@ func (tg *Target) ShiftNames() (shr, and string, ok bool) {
 		}
 	}
 	return tg.ShiftBy[0], tg.ShiftBy[1], true
-}
-
-func allStrings(ts []*core.Term) bool {
-	for _, t := range ts {
-		if t.Kind != core.KStr {
-			return false
-		}
-	}
-	return true
 }
 
 // checkExterns refuses an (import …) of several names where the printer reads one: a JavaScript or Java template names one

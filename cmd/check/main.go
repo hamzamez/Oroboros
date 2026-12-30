@@ -9,10 +9,11 @@
 //	go run ./cmd/check -regen DIR        write the gauntlet's generated files under DIR, and exit
 //
 // THE STEPS. Every step runs, whatever the others did, so one run reports
-// everything. The emission step runs FIRST AND ALONE, because its compile-time
-// gate measures CPU time, which a neighbour's load moves (compiletime.go); the
-// rest run AT ONCE after it, each a verdict no load changes, the ir step
-// reading the emission step's output (differential-2026-11-13):
+// everything. They run AT ONCE, each a verdict no load changes, the ir step
+// reading the emission step's output (differential-2026-11-13). Under -timing,
+// -accept or a budget under 8 GB the emission step runs FIRST AND ALONE: the
+// compile-time gate measures CPU time, which a neighbour's load moves
+// (compiletime.go):
 //
 //	vet          go vet ./...
 //	compiler     go test ./core/ ./emit/ ./ir/... ./cmd/..., its tests scheduled

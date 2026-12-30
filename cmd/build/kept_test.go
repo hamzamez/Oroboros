@@ -62,7 +62,7 @@ fn show(n ∈ 0..1000) () {
 }
 `
 
-// A FUNCTION THE HOST KEEPS (ADR 0193; core/kept.go): it runs at the events, after the
+// A FUNCTION THE HOST KEEPS (ADR 0193): it runs at the events, after the
 // call that took it and after main, and its state is a cell of main's block, one for the
 // run, shared by every kept λ that names it. A cell of a scope that runs more than once,
 // a cell lent, and a buffer are refused; what else it captures is its value at the call,

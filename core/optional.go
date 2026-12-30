@@ -52,7 +52,7 @@ func (p *parser) fewer(d *HostDecl, names, statics []string, result string, leas
 		f.Where, f.Ensures = unclaimed(d.Where, gone), unclaimed(d.Ensures, gone)
 		f.Over, f.CallsLen = upTo(d.Over, k), upTo(d.CallsLen, k)
 		b := *d.Body
-		b.Template = positionalHoles(text, names[:k], statics, result, p.x86, p.resultHoles)
+		b.Template = positionalHoles(text, names[:k], statics, result, p.numbered, p.resultHoles)
 		f.Body = &b
 		p.pending = append(p.pending, &f)
 	}

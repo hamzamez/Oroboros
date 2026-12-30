@@ -151,7 +151,7 @@ export fn f(n ∈ 0..9) (Int) {
 	}
 }
 
-// A VARIABLE EVERY `again` PASSES ON UNCHANGED IS ITS INITIAL VALUE (core/loopconst.go): a cell whose write is folded away.
+// A VARIABLE EVERY `again` PASSES ON UNCHANGED IS ITS INITIAL VALUE: a cell whose write is folded away.
 func TestALoopsConstantVariableIsItsValue(t *testing.T) {
 	t.Parallel()
 	src := func(step string) string {

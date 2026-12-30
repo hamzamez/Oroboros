@@ -19,7 +19,7 @@ func readTargetForms(im *Imports, src, target, dir, root string) ([]TargetForm, 
 	}
 	p := &parser{imports: im, toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
 	p.registerSets(src, dir, root)
-	p.x86 = numberedHoles(target)
+	p.numbered = numberedHoles(target)
 	return p.targetForms()
 }
 
@@ -139,7 +139,7 @@ func TargetItemStarts(src, target, dir, root string) ([]int, error) {
 	var starts []int
 	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true, pubStarts: &starts}
 	p.registerSets(src, dir, root)
-	p.x86 = numberedHoles(target)
+	p.numbered = numberedHoles(target)
 	if _, err := p.targetItems(); err != nil {
 		return nil, err
 	}
@@ -162,12 +162,12 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 	case p.accept("provides"):
 		target := p.next().text
 		path := p.path()
-		saved := p.x86
-		p.x86 = numberedHoles(target)
+		saved := p.numbered
+		p.numbered = numberedHoles(target)
 		p.inModule++
 		inner, err := p.bracedItems()
 		p.inModule--
-		p.x86 = saved
+		p.numbered = saved
 		if err != nil {
 			return nil, err
 		}
@@ -1008,7 +1008,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 			return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", x, saidNames(params))
 		}
 		p.written = tpl
-		h.Template = positionalHoles(tpl, params, statics, result, p.x86, p.resultHoles)
+		h.Template = positionalHoles(tpl, params, statics, result, p.numbered, p.resultHoles)
 	}
 	for !p.is("}") && !p.lineEnds() {
 		switch {
@@ -1071,7 +1071,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 			if x := strayHole(tpl, ps, statics, result, p.resultHoles); x != "" && !PlantStrayHoleKept {
 				return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", x, saidNames(params))
 			}
-			h.Segment = &SegmentCall{at, positionalHoles(tpl, ps, statics, result, p.x86, p.resultHoles)}
+			h.Segment = &SegmentCall{at, positionalHoles(tpl, ps, statics, result, p.numbered, p.resultHoles)}
 		case p.accept("niche"):
 			// A FAILED CALL'S VALUE, the declaration's own (ADR 0146 item 4):
 			// `niche NULL` or `niche -1`, the point of the host's set its
@@ -1107,17 +1107,16 @@ func numberedHoles(target string) bool {
 }
 
 // positionalHoles is the inverse of named (target.go): `${x}` back to today's
-// holes. A template that splices the result or a register's view is x86's,
-// whose holes are numbered, `%n` and `%r`; any other's are `%s`, filled in
+// holes. An LLVM target's
+// are numbered, `%n` and `%r`; any other's are `%s`, filled in
 // order (emit/target.go, fill). `${#}` is `%u`, `$${` a literal `${`, and a
 // literal `%` is `%%`.
-func positionalHoles(tpl string, params, statics []string, result string, x86 bool, multi map[string]string) string {
-	// THE HOLES' STYLE IS THE BACKEND'S: x86's assembly templates number every
+func positionalHoles(tpl string, params, statics []string, result string, numbered bool, multi map[string]string) string {
+	// THE HOLES' STYLE IS THE BACKEND'S: an LLVM target's templates number every
 	// hole, `%n`, `%r`; every other target's fill `%s` in order and name the
 	// result `%r` (emit/target.go, fill). Read off the model, not the template:
 	// a JavaScript template that splices its result keeps its `%s`
 	// (jswitch-2026-10-16, lib/os/js.oro's WriteFile).
-	numbered := x86
 	// A TEMPLATE THAT NAMES ITS PARAMETERS OUT OF ORDER, OR ONE TWICE, cannot be
 	// filled by `%s` in order: Java's `(${b} >= 64 ? 0L : ${a} >>> ${b})` was
 	// filled `(a >= 64 ? 0L : b >>> a)`. Its holes are indexed, `%[2]s`, which

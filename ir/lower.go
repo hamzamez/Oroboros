@@ -30,12 +30,6 @@ type Options struct {
 	// writes each operation's mode, `exact` or `trap` (spec §4.4). Without it,
 	// modes are left undecided, which is IR_A's normal state.
 	Decided bool
-	// Elements: the decision's own lowering (DischargeRanges), which lowers
-	// an element claim's table, (#reqw d φ b) with φ emit.ElementsOf's, and
-	// records the values it became, so the claim is decided on their element
-	// intervals. Never set for the lowering that is printed: the table is a
-	// copy of the argument there, which only the decision may compute.
-	Elements bool
 }
 
 // promote turns a call of an overloaded host operator into the language's
@@ -82,11 +76,8 @@ func promote(tg *emit.Target, f *Func, opt Options) bool {
 type lowerError struct{ msg string }
 
 type lowerer struct {
-	tg  *emit.Target
-	opt Options
-	// invs are the decided invariants (each a λ over a loop's variables), by
-	// the λ of the loop their mark encloses (Hoare's rule in the IR)
-	invs   map[string]*core.Term
+	tg     *emit.Target
+	opt    Options
 	nv     int
 	frames [][]V
 	// names parallels frames: each binder's name hints, so provenance can be
@@ -101,11 +92,6 @@ type lowerer struct {
 	elemMarks map[*core.Term][]V
 	// undecided counts the contract marks met (Func.undecided).
 	undecided int
-	// lenOfV maps a value defined as (len x), x a bound table, to x's frame
-	// (absolute depth, index): a guard on the value is a guard on x's length,
-	// as one on (len x) written in place is. β binds a length where the
-	// program wrote it, outside a loop that compares against it (ADR 0071).
-	lenOfV map[V][2]int
 }
 
 func (l *lowerer) fail(format string, args ...any) {

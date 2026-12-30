@@ -206,7 +206,7 @@ func (d *desugarer) liftClaimed(owner string, root *Lam, t *Term) (*Term, []*Ter
 		// (a mode's set is a place's, and stays unclaimed: a place is refused)
 		if root.Claim != nil {
 			for _, cp := range root.Claim.Params {
-				if cp.Mode == NoMode && cp.Set != nil && !containsString(root.Borrows, cp.Name) {
+				if cp.Set != nil && !containsString(root.Borrows, cp.Name) {
 					sets[cp.Name] = cp.Set
 				}
 			}

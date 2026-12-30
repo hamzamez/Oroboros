@@ -1,0 +1,33 @@
+// What was sold, each thing once with how many times: a sale is a name and a price, and two sales are one line where both are the same.
+//
+// To count what is the same it must stand together, so the sales are sorted, by any order that is one: next/compare's is, of any set.
+use io
+use sort
+use next/compare
+use next/show
+
+set Sale = record { name ∈ String, price ∈ D(2, 0..100000) }
+
+// the first place after i whose sale is not i's
+fn past(t ∈ Array(Sale), i ∈ 0..len(t) - 1) (j ∈ i + 1..len(t)) {
+    loop j = i + 1 {
+        j < len(t) && t[j] == t[i] -> again(j + 1)
+        else -> j
+    }
+}
+
+export fn main() () {
+    sales = array {
+        record { name : "tea", price : 2.50 }, record { name : "bread", price : 1.20 }, record { name : "tea", price : 2.50 },
+        record { name : "tea", price : 2.75 }, record { name : "bread", price : 1.20 }, record { name : "tea", price : 2.50 }
+    }
+    t = sort.by(Sale, sales, compare.by(Sale))
+    loop i = 0 {
+        i >= len(t) -> ()
+        else -> {
+            j = past(t, i)
+            io.print_line(show.text(Int, j - i) ++ " × " ++ t[i].name ++ " at " ++ show.text(D(2, 0..100000), t[i].price))
+            again(j)
+        }
+    }
+}

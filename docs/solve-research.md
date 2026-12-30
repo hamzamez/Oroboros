@@ -55,13 +55,12 @@ Each step keeps the emitted text, or is accepted with its reason; a planted faul
 
 ## 6. A larger set, and what the program pays for it
 
-hamza asked whether the standard can be loosened: prove in a larger set, and leave it to the programmer to narrow it when it matters. For three of the four things proven it is so already.
+hamza asked whether the standard can be loosened: prove in a larger set, and leave it to the programmer to narrow it when it matters. For two of the three things proven it is so already.
 
 | what is not proven | what happens | what it costs |
 |---|---|---|
-| a number fits the word | it is held in two words, or in any number of them, and `gen` says so | time: summing 100,000 small numbers takes 1.55 times as long in two words as in one (24.7 µs and 38.3, medians of five, a check beside it) |
+| a number fits the word | it is held in two words, or in any number of them, and `gen` says so | time: summing 100,000 small numbers takes 1.54 times as long in two words as in one (24.7 µs and 38.1, medians of five, a check beside it) |
 | a loop ends | accepted, and counted as not proven | nothing in the program; it may run for ever |
-| which of two ways a value is held is best | the wider | time or memory |
 | **an index is in its table, or a claim holds** | **refused** | the program is not built |
 
-The first three can be loosened because the answer stays right: a wider word gives the same number. The last cannot, for no larger set makes `t[i]` right when i is outside. All that could be done is to stop the program while it runs, and that is what the language exists not to do. The program can say it itself, where a reader sees it: `if 0 <= i && i < len(t) { t[i] } else { … }`.
+The first two can be loosened because an answer that comes stays right: a wider word gives the same number. The last cannot, for no larger set makes `t[i]` right when i is outside. All that could be done is to stop the program while it runs, and that is what the language exists not to do. The program can say it itself, where a reader sees it: `if 0 <= i && i < len(t) { t[i] } else { … }`.

@@ -712,7 +712,7 @@ func (x *prover) elementsByFact(c *Prop, m map[string]*Expr, args []V) bool {
 	return true
 }
 
-// PlantElementsByFactUnread asks of a table's entries what its type says each time an equation is used (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+// PlantElementsByFactUnread asks of a table's entries what its type says each time an equation is used (TestATablesTypeSaysWhatItHolds).
 var PlantElementsByFactUnread bool
 
 // self is the wrong equation of PlantSpecWrongArgument: each application inside e read at the whole's own arguments.

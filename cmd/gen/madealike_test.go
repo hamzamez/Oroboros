@@ -85,3 +85,38 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 		t.Errorf("PlantMakerTimeless: refused still, the plant unseen: %v", err)
 	}
 }
+
+// A CLAIM OVER A TABLE IS OF WHEN IT IS READ (ir/prove.go, worded): a quantified claim is known by its words, and a call written in it that gives the host's own object says another thing once that object has changed, in the same words. What
+// `grow` had promised of every element was known still after `clear` (setofvalues-2026-12-30).
+func TestAClaimOverATableIsOfWhenItIsRead(t *testing.T) {
+	planted.Beside(t)
+	const reg = `provides go reg {
+    pub set L = host "*list.List"
+    pub fn size(l ∈ L) (0..2^31) pure { host expr "${l}.Len()" }
+    pub fn all() (L) pure { host expr "all" import "container/list" }
+    pub fn grow(t ∈ Array(Int)) () ensure t' == t && (∀ i ∈ 0..len(t) - 1 : t[i] <= reg.size(reg.all())) { host stmt "grow(${t})" }
+    pub fn whole(t ∈ Array(Int)) () where (∀ i ∈ 0..len(t) - 1 : t[i] <= reg.size(reg.all())) ensure t' == t { host stmt "whole(${t})" }
+    pub fn clear() () { host stmt "all.Init()" }
+}
+`
+	compile := func(body string) error {
+		_, err := genTree(t, map[string]string{"reg/go.oro": reg, "p.oro": "use reg\nexport fn f(t ∈ Array(Int)) () { " + body + " }\n"})
+		return err
+	}
+	if err := compile("reg.grow(t); reg.whole(t)"); err != nil {
+		t.Errorf("nothing changed between: %v", err)
+	}
+	const emptied = "reg.grow(t); reg.clear(); reg.whole(t)"
+	if err := compile(emptied); err == nil || !strings.Contains(err.Error(), "reg.whole requires") {
+		t.Errorf("the host's list emptied between: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantWordsTimeless = true
+	err := compile(emptied)
+	ir.PlantWordsTimeless = false
+	if err != nil {
+		t.Errorf("PlantWordsTimeless: refused still, the plant unseen: %v", err)
+	}
+}

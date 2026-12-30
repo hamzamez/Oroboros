@@ -2686,7 +2686,29 @@ func (x *prover) worded(p *Prop, args []V) string {
 		}
 		return &c
 	}
-	return of(p).Show(func(i int) string { return x.valueName(args[i]) })
+	text := of(p).Show(func(i int) string { return x.valueName(args[i]) })
+	// AND WHEN IT IS READ, where a call written in it gives an object of the host's: `t[i] <= size(all())` says one thing before the host's list is emptied and another after, in the same words. A value of the program's has its state in its name
+	// (valueName); such a call has it where the claim is taken apart (exprName), and the words had none: what a call had promised of every element was known still after another call undid it (setofvalues-2026-12-30). PlantWordsTimeless.
+	if !PlantWordsTimeless {
+		p.exprs(func(e *Expr) {
+			if e.K == ESym {
+				text += x.madeHere(e)
+			}
+		})
+	}
+	return text
+}
+
+// PlantWordsTimeless knows a quantified claim by its words alone, whatever has changed what it speaks of (TestAClaimOverATableIsOfWhenItIsRead).
+var PlantWordsTimeless bool
+
+// madeHere is what the name of a call written in a claim is followed by: the state of the object it gives, and nothing where it gives none or is the logic's own, of what never changes.
+func (x *prover) madeHere(e *Expr) string {
+	h, ok := x.tg.Prims.Get(e.X)
+	if e.Spec != nil || !ok || h.Spec || !h.Pure || !x.tg.Object(h.Result) || PlantObjectsTimeless || PlantAskedWithoutState {
+		return ""
+	}
+	return x.stateHere(h)
 }
 
 // quantified is formula of ∀ or ∃.
@@ -2752,6 +2774,13 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 	key := ""
 	if len(env) == 0 && !PlantClaimTakenTwice && !PlantClaimUnnamed {
 		key = fmt.Sprint(no, x.ofGoal, " ", x.worded(p, args))
+		if !PlantTablesByWords { // and one of the tables it reads: two made alike have one name, and each its own reads, by which it is asked (matching)
+			p.exprs(func(e *Expr) {
+				if e.K == EArg {
+					key += fmt.Sprintf(" v%d", x.rep(args[e.I]))
+				}
+			})
+		}
 		if s := x.apartOf[key]; s != nil {
 			return presburger.Prop(s.proxy)
 		}
@@ -2775,6 +2804,9 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 
 // PlantWitnessEach gives a sentence said twice two witnesses, as before (TestALawKnownTwiceIsOneLaw).
 var PlantWitnessEach bool
+
+// PlantTablesByWords takes two sentences of two tables made alike for one, which is asked at the reads of the first alone (TestStringsAreInOrder).
+var PlantTablesByWords bool
 
 // PlantClaimTakenTwice takes a sentence known twice apart twice, as before (TestALawKnownTwiceIsOneLaw).
 var PlantClaimTakenTwice bool
@@ -3247,10 +3279,7 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 	if e.K == ESym {
 		h, ok := x.tg.Prims.Get(e.X)
 		spec := e.Spec != nil || !ok || h.Spec || !h.Pure // the logic's own: of what never changes
-		state := ""
-		if !spec && x.tg.Object(h.Result) && !PlantObjectsTimeless && !PlantAskedWithoutState { // named as the value the same call would give here (valueName)
-			state = x.stateHere(h)
-		}
+		state := x.madeHere(e)                            // named as the value the same call would give here (valueName)
 		if len(e.Args) == 0 && state == "" {
 			return e.X
 		}
@@ -3262,7 +3291,7 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		for _, a := range e.Args {
 			// A NUMBER IS SPELLED AS THE TERM IT IS, whoever says it: op(f(k), y) of a claim was `op(f(k),…)`, and of a law's instance, where f(k) is what a variable stands for, `op(1·sf(k) + 0,…)`, two symbols
 			// that a congruence had to say are one (setofvalues-2026-12-30). PlantNestedNamedApart.
-			if a.K == ESym && !PlantNestedNamedApart && x.sortOf(a, args) == sortZ {
+			if a.K == ESym && !PlantNestedNamedApart && x.givesInt(a) {
 				if cs := x.term(a, args, env); len(cs) == 1 && len(cs[0].when) == 0 && len(cs[0].ex) == 0 {
 					ns = append(ns, cs[0].l.String())
 					continue
@@ -3276,6 +3305,12 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		return cs[0].l.String()
 	}
 	return x.newVar(nil)
+}
+
+// givesInt is whether an application's value is an integer: the logic's own function's, or a declared operation's that says so. A host's object is none, and is named with its state.
+func (x *prover) givesInt(e *Expr) bool {
+	p, ok := x.tg.Prims.Get(e.X)
+	return !ok || isZ(p.Result)
 }
 
 func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {

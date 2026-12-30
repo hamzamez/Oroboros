@@ -79,6 +79,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 	}
 	var asks []ask
 	handed := handedAsInt(tg, f, sig)
+	joined := joinedInNoWord(tg, f)
 	sizes := map[V]bool{} // what a table is allocated by: wanted in [0, max-len], where any other is wanted in a word
 	if !PlantSizeUnasked {
 		f.Walk(func(r *Region) {
@@ -108,11 +109,16 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySize
 					P: All(Cmp("ge", &Expr{K: EArg}, Const(0)), Cmp("le", &Expr{K: EArg}, ConstBig(length.hi.big())))}}})
 				continue
 			}
+			if !onlySizes && !v.bot && in(v, s64) && !in(v, natural) && joined[s.Res[0]] { // the choice's other arm is in the unsigned word: is this one?
+				asks = append(asks, ask{r: r, i: i, ws: []iv{natural}, cs: []*Claim{{Of: "a fit", What: "a fit", Asked: true, Unsought: true,
+					P: Cmp("ge", &Expr{K: EArg}, Const(0))}}})
+				continue
+			}
 			if onlySizes || v.bot || in(v, s64) {
 				continue
 			}
 			if tg.Word.Unsigned && in(v, natural) {
-				if handed[s.Res[0]] { // in a word, and handed out as an integer of any size all the same: the signed one's?
+				if handed[s.Res[0]] || joined[s.Res[0]] { // in a word, and handed out as an integer of any size all the same: the signed one's?
 					asks = append(asks, ask{r: r, i: i, ws: []iv{{hi: s64.hi}}, cs: []*Claim{{Of: "a fit", What: "a fit", Asked: true, Unsought: true,
 						P: Cmp("le", &Expr{K: EArg}, ConstBig(s64.hi.big()))}}})
 				}
@@ -237,6 +243,53 @@ func handedAsInt(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	}
 	return out
 }
+
+// joinedInNoWord are what the arms of a choice answer, where each may be in a word and what the choice is of is in none: one arm's interval goes below 0 and the other's past the signed word. Neither was asked whether it is in the other's, and
+// `x = if a < b { e } else { e }` of one natural e was held in two words, its quotient a shift of them, where e alone is one division (the law of a choice of one value twice, seed 1019939340691; the night check of 2026-12-30). An arm that is
+// itself a choice is asked of its own arms. PlantJoinsArmsUnasked.
+func joinedInNoWord(tg *emit.Target, f *Func) map[V]bool {
+	out := map[V]bool{}
+	if PlantJoinsArmsUnasked || !tg.Word.Unsigned {
+		return out
+	}
+	arms, over := map[V][]V{}, []V{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OIf {
+				continue
+			}
+			for _, sub := range s.Sub {
+				for _, args := range ownExits(sub, TYield) {
+					for j, v := range args {
+						if j < len(s.Res) && isZ(f.Types[s.Res[j]]) {
+							arms[s.Res[j]] = append(arms[s.Res[j]], v)
+						}
+					}
+				}
+			}
+			for _, x := range s.Res {
+				if v := f.facts[x].v; isZ(f.Types[x]) && !v.bot && !v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) && !v.within(ep{}, u64Max) {
+					over = append(over, x)
+				}
+			}
+		}
+	})
+	for len(over) > 0 {
+		x := over[len(over)-1]
+		over = over[:len(over)-1]
+		for _, v := range arms[x] {
+			if !out[v] {
+				out[v] = true
+				over = append(over, v)
+			}
+		}
+	}
+	return out
+}
+
+// PlantJoinsArmsUnasked asks nothing of an arm that is in a word, as before (TestTheArmsOfAChoiceAreAskedOfOneWord).
+var PlantJoinsArmsUnasked bool
 
 // PlantHandedUnasked asks nothing of a value the unsigned word holds, as before (TestAGuardedValueHandedOutIsAskedOfTheSignedWord).
 var PlantHandedUnasked bool

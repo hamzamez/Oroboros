@@ -242,12 +242,14 @@ export fn main() { io.print_line(join(array { "a", "b" }, ",")) }
 	if !planted.Due(t) {
 		return
 	}
+	eval.PlantLoopNotOpened = true // a claim's loop of known rounds is its rounds, and then neither claim is left (comparing-2026-12-30)
 	eval.PlantPlainClaimOwed = true
 	notWithout(t, src, "a, b", "go")
 	eval.PlantPlainClaimOwed = false
 	ir.PlantEmptyProofStays = true
 	notWithout(t, held, "a", "go")
 	ir.PlantEmptyProofStays = false
+	eval.PlantLoopNotOpened = false
 }
 
 // WHAT A COMPARISON SAID IS OF ITS VALUES. Two texts compared with one, by `||`: the first arm's fact was dropped by its name, which the second had given another.

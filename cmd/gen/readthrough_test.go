@@ -99,3 +99,29 @@ func TestAGuardedValueHandedOutIsAskedOfTheSignedWord(t *testing.T) {
 		t.Errorf("with nothing asked, the guarded quotient should be held in ℤ, so the witness can fail: %v", err)
 	}
 }
+
+// THE ARMS OF A CHOICE ARE ASKED OF ONE WORD (fit.go): each is in a word by its interval, one in the signed and one in the unsigned, and the choice in neither. The first is the pair a law's search found on 2026-12-30.
+func TestTheArmsOfAChoiceAreAskedOfOneWord(t *testing.T) {
+	planted.Beside(t)
+	const head = "export fn f(a ∈ 0..1000, b ∈ 0..2^63-1, c ∈ 0..2^62) (Int) { x = "
+	const e = "(b + c) - (c - 1000)"
+	const twice = head + "if a < b { " + e + " } else { " + e + " }; x / 2^62 }\n"
+	inTwo := func(code string) bool { return strings.Contains(code, "bits.") || strings.Contains(code, ">> 63") }
+	for _, src := range []string{twice, head + "if a < b { " + e + " } else if c > 9 { " + e + " } else { 3 }; x / 2^62 }\n"} {
+		if code, err := onGo(t, src); err != nil || inTwo(code) {
+			t.Errorf("a natural below 2^64 in each arm is held in one word: %v\n%s\n%s", err, src, code)
+		}
+	}
+	// and one arm that is below 0 keeps the two
+	if code, err := onGo(t, head+"if a < b { "+e+" } else { a - 2000 }; x / 2^62 }\n"); err != nil || !inTwo(code) {
+		t.Errorf("-2000 and 2^63 are in no one word: %v\n%s", err, code)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantJoinsArmsUnasked = true
+	defer func() { ir.PlantJoinsArmsUnasked = false }()
+	if code, err := onGo(t, twice); err != nil || !inTwo(code) {
+		t.Errorf("with no arm asked, the choice should be held in two words, so the witness can fail: %v\n%s", err, code)
+	}
+}

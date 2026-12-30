@@ -24,7 +24,11 @@ Writing it was 37 lines. Sorting by it was refused for six reasons, each a hole 
 
 ## And a target is loaded once
 
-hamza asked why a compile that fails loads the whole target. A refused program has not since 2026-12-24 ([partrefusal](partrefusal-2026-12-24.md)). What was left was a target whose own files do not load on the part a program needs, asked again whole. The part is closed, so what is wrong in it is wrong in the whole; the second load could only rescue a part that is not closed, which is a fault, and would hide it. It is gone. `ORO_PART=1` still asks every refusal again and says where the two differ.
+hamza asked why a compile that fails loads the whole target. A refused program has not since 2026-12-24 ([partrefusal](partrefusal-2026-12-24.md)). What was left was a target whose own files do not load on the part a program needs, asked again whole. The part is closed, so what is wrong in it is wrong in the whole; the second load could only rescue a part that is not closed, which is a fault, and would hide it. It is gone.
+
+It hid one. A program with declarations of its own beside it, a folder `go/`, that uses none of them loads a part with every file of that folder left out, and was told "a target directory needs at least one .oro file": the count was of the files kept. The whole was then loaded, 5.6 s and 285 MB on Windows, and nobody saw why. Such a folder is now a layer with nothing in it (`TestAProgramSaysNothingOfItsOwnDeclarations`).
+
+`ORO_PART=1` still asks every refusal again and says where the two differ.
 
 ## Paid and bought
 

@@ -2511,6 +2511,9 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 	return parseTarget(name, forms, path)
 }
 
+// PlantLeftOutIsEmpty takes a folder nothing of which the program says for an empty one (TestAProgramSaysNothingOfItsOwnDeclarations).
+var PlantLeftOutIsEmpty bool
+
 // Backends is the finite closed set of code generators — target-system.md §1's
 // `𝔅`. A backend emits control flow and binds variables, which is why a target
 // file may not add one and why `(structural …)` is closed for the same reason.
@@ -2678,13 +2681,21 @@ func (tg *Target) ResolveBackend() (string, error) {
 //
 // `loadProvides` has always walked the library layer, so this also makes the two
 // halves of target loading agree.
+//
+// A FOLDER WHOSE FILES ARE ALL LEFT OUT IS A LAYER OF NOTHING, and no empty folder: a program with declarations of its own beside it that says none of them was refused, "a target directory needs at least one .oro file". The second load of the whole hid it
+// until 2026-12-30. PlantLeftOutIsEmpty.
 func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	var files []string
+	left := "" // a file the load leaves out, its program saying nothing of it
 	err := core.WalkDir(dir, func(fp string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if !e.IsDir() && strings.HasSuffix(fp, ".oro") && !im.Without[fp] {
+		if !e.IsDir() && strings.HasSuffix(fp, ".oro") {
+			if im.Without[fp] {
+				left = fp
+				return nil
+			}
 			files = append(files, fp)
 		}
 		return nil
@@ -2692,7 +2703,10 @@ func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	if err != nil {
 		return nil, err
 	}
-	sort.Strings(files) // deterministic diagnostics; merging is order-independent
+	sort.Strings(files)                                        // deterministic diagnostics; merging is order-independent
+	if len(files) == 0 && left != "" && !PlantLeftOutIsEmpty { // the layer is there, and nothing of it is the program's
+		return parseTarget(filepath.Base(dir), nil, left)
+	}
 	if len(files) == 0 {
 		return nil, fmt.Errorf("%s: a target directory needs at least one .oro file", dir)
 	}

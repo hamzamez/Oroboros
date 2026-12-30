@@ -45,3 +45,24 @@ func TestAPartHasWhatIsBetween(t *testing.T) {
 		t.Errorf("refused otherwise than by the whole:\n%v\n%v", part, whole)
 	}
 }
+
+// A PROGRAM MAY SAY NOTHING OF THE DECLARATIONS BESIDE IT: the part it loads leaves every one of the folder's files out, and the folder is no empty one for it (comparing-2026-12-30).
+func TestAProgramSaysNothingOfItsOwnDeclarations(t *testing.T) {
+	planted.Beside(t)
+	files := map[string]string{
+		"go/a.oro": "module go/tst/a {\n    pub fn Make(n ∈ Int) (Int) { host expr \"tst.Make(${n})\" import \"tst\" }\n}\n",
+		"p.oro":    "export fn main(n ∈ 0..9) (Int) { n + 1 }\n",
+	}
+	if code, err := surfaceGen(t, "go", files); err != nil || strings.Contains(code, "tst") {
+		t.Fatalf("a program that uses none of its own declarations: %v\n%s", err, code)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantLeftOutIsEmpty = true
+	_, err := surfaceGen(t, "go", files)
+	emit.PlantLeftOutIsEmpty = false
+	if err == nil || !strings.Contains(err.Error(), "at least one .oro file") {
+		t.Errorf("with what is left out taken for nothing it is to be refused, so the witness can fail: %v", err)
+	}
+}

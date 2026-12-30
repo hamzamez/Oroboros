@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // nest is four loops, one in the other, over a buffer. still is handed round by the third and never changed: no variable of it.
@@ -56,6 +57,12 @@ func nestOf(t *testing.T) (string, int) {
 // A NEST OF LOOPS IS STAGED ONCE A DEPTH, AND NOT ONCE A CHOICE OF ROUNDS (warm.go): four loops in 2 + 3 + 4 + 5 rounds where they were 2 + 4 + 8 + 16. FAULT: each begins from nothing in every round of the one around it, and the text is the same.
 func TestANestOfLoopsIsStagedOnceADepth(t *testing.T) {
 	text, n := nestOf(t)
+	if n != 2*(2+3+4+5) { // an entry is staged twice: its claims decided, and then with them decided (compile.go)
+		t.Errorf("%d rounds, want 28", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
 	eval.PlantLoopColdEachRound = true
 	defer func() { eval.PlantLoopColdEachRound = false }()
 	cold, m := nestOf(t)
@@ -70,6 +77,9 @@ func TestANestOfLoopsIsStagedOnceADepth(t *testing.T) {
 
 // A LOOP'S STATE IS THE LEAST, whatever it was begun from: begun with every part of it a variable, `still` is found to be changed by no jump, and the loop is staged from nothing. FAULT: it is believed, and `still` is a variable of the program.
 func TestALoopsStateIsTheLeast(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
 	want, _ := nestOf(t)
 	eval.PlantWarmEverything = true
 	defer func() { eval.PlantWarmEverything, eval.PlantWarmBelieved = false, false }()

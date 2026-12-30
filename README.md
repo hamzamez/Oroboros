@@ -128,8 +128,8 @@ rejected and why.
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
 | **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **32,555 of 32,557** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
 | **loops stop** | size-change termination | **10,724 of 10,980** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
-| **every platform agrees** | 127 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
-| **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
+| **every platform agrees** | 131 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
+| **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
 
 **How much of each platform a program can reach**, measured by surveys that read each platform's own
@@ -149,7 +149,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## What is not built yet
 
-- **The rest of Windows' libraries**: what takes a COM object, a function Windows keeps, or text in UTF-16.
+- **The rest of Windows' libraries**, and a function that Windows runs on a thread of its own.
 - **No recursion**, by design: balanced divide and conquer is a loop over levels, and recursive data
   is a table with positions in it.
 - **Processes between threads.** A program is processes that send each other messages, on one thread; on Go, `go f()` and
@@ -159,14 +159,14 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-29.* [docs/assessment-2026-12-29.md](docs/assessment-2026-12-29.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2026-12-30.* [docs/assessment-2026-12-29.md](docs/assessment-2026-12-29.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
 a variable has already, and the order of reads and writes, where a copy is needed and when memory is given back are being read off the names, one old
 rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 
-1. **The check asks less**: it takes an hour or more, and much of that is asked twice or cannot have changed ([how it works](docs/architecture/check.md)). A run that is stopped goes on where it was, and six tests
+1. **The check asks less** ([how it works](docs/architecture/check.md)): a change is merged on the tests it can reach, and the rest run at night ([short](gauntlet/results/short-2026-12-28.md)). A run that is stopped goes on where it was, and six tests
    that spent 1,772 seconds now spend 291 ([testroom](gauntlet/results/testroom-2026-12-28.md)).
 2. **Who owns a thing** is to be asked in one place, for memory, an object and a C struct alike ([ownership](docs/ownership-research.md)). Built of it:
    Windows' objects, COM's, which the compiler gives back when their last use is over, and a picture's struct that owns what its number names.
@@ -177,11 +177,12 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    And a claim is run before its proof is sought: a wrong century in the calendar is refused in 4 seconds, with a moment it is wrong at, where it took 77 ([runfalse](gauntlet/results/runfalse-2026-12-29.md)).
 4. **The standard library** ([ADR 0297](docs/decisions/0297-the-librarys-design.md)), in `lib/next`, each module with a program that needed it: sums, heaps, relations, graphs, grammars, Prolog, files, servers, matrices. A list or a
    sort takes any set now and proves its claims for it ([setfamily](gauntlet/results/setfamily-2026-12-29.md)). There is a list made by `cons`, as Lisp has it, with no memory asked of the machine for each pair ([conslist](gauntlet/results/conslist-2026-12-29.md)). A function may be written by the ways a set is made, so any value has a text, and any set is read from JSON and written to it, from the library alone ([setcase](gauntlet/results/setcase-2026-12-29.md)).
+   A table may hold numbers with a point, so a sheet of prices is read as records and added up exactly ([numbertable](gauntlet/results/numbertable-2026-12-29.md)).
    **A target can be made without touching the compiler**: a file that says what the host has, and a printer written in the language ([ADR 0315](docs/decisions/0315-a-target-names-its-own-printer.md)).
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,134 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 
-The round that ended found and mended a wrong answer, and this one another ([wrong-answers](docs/wrong-answers.md)), and on Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
+The latest batch mended seven wrong answers and two false proofs, each recorded with its cause ([wrong-answers](docs/wrong-answers.md)). On Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
 
 ## Try it
 

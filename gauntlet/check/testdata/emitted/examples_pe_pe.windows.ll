@@ -1371,7 +1371,7 @@ entry:
   %v41 = call i64 @"win/print.print_str~db06c53e08"()
   ret i64 0
 .else15:
-  %v44 = call i64 @"report~141feb70dd"(i64 %v24, ptr %v25, ptr %v0, ptr %v0)
+  %v44 = call i64 @"report~597081bf68"(i64 %v24, ptr %v25, ptr %v0, ptr %v0)
   ret i64 %v44
 }
 
@@ -5591,7 +5591,7 @@ entry:
   ret ptr %v19
 }
 
-define internal range(i64 0, 1) i64 @"report~141feb70dd"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal range(i64 0, 1) i64 @"report~597081bf68"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s6 = alloca i1
   %.s12 = alloca i1
@@ -5753,13 +5753,13 @@ entry:
   br label %.join15
 .join15:
   %v20 = load i64, ptr %.s17
-  %v161 = call i1 @term.lang.strs_drop(ptr %v2)
-  %v162 = getelementptr i8, ptr %v2, i64 0
-  %v163 = load i64, ptr %v2
-  %v165 = call i1 @term.lang.release(ptr %v162, i64 %v163, i64 8)
-  %v166 = getelementptr i8, ptr %v1, i64 0
-  %v167 = load i64, ptr %v1
-  %v169 = call i1 @term.lang.release(ptr %v166, i64 %v167, i64 1)
+  %v157 = call i1 @term.lang.strs_drop(ptr %v2)
+  %v158 = getelementptr i8, ptr %v2, i64 0
+  %v159 = load i64, ptr %v2
+  %v161 = call i1 @term.lang.release(ptr %v158, i64 %v159, i64 8)
+  %v162 = getelementptr i8, ptr %v1, i64 0
+  %v163 = load i64, ptr %v1
+  %v165 = call i1 @term.lang.release(ptr %v162, i64 %v163, i64 1)
   ret i64 %v20
 }
 

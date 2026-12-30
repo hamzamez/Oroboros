@@ -129,25 +129,25 @@ func GenMain() {
 					e98 = ((int(v40[int(v72[v99])]) * 512) + v99)
 					v98[v99] = e98
 				}
-				v105 := make([]int, v71)
-				var v108 int = 0
-				v109 := v105
-				for ; ; v108 = (v108 + 1) {
-					if (v108 >= v71) {
+				v105 := len(v98)
+				v106 := make([]int, v71)
+				var v109 int = 0
+				v110 := v106
+				for ; ; v109 = (v109 + 1) {
+					if (v109 >= v71) {
 						break
 					}
-					var v119 int
-					if (v108 < len(v98)) {
-						v119 = v98[v108]
+					var v118 int
+					if (v109 < len(v98)) {
+						v118 = v98[v109]
 					} else {
-						v119 = 0
+						v118 = 0
 					}
-					v109[v108] = v119
+					v110[v109] = v118
 					continue
 				}
-				v127 := len(v98)
-				var v131 int = (v127 >> 1)
-				v132 := v109
+				var v131 int = (v105 >> 1)
+				v132 := v110
 				for {
 					if (v131 == 0) {
 						break
@@ -155,10 +155,10 @@ func GenMain() {
 					var v145 int = (v131 - 1)
 					v146 := v132
 					for {
-						if (((2 * v145) + 1) < v127) {
+						if (((2 * v145) + 1) < v105) {
 							v159 := ((2 * v145) + 1)
 							var v175 int
-							if (((v159 + 1) < v127) && (v146[(v159 + 1)] < v146[v159])) {
+							if (((v159 + 1) < v105) && (v146[(v159 + 1)] < v146[v159])) {
 								v175 = (v159 + 1)
 							} else {
 								v175 = v159
@@ -182,7 +182,7 @@ func GenMain() {
 				v199 := v95
 				v200 := v97
 				v201 := v132
-				var v202 int = v127
+				var v202 int = v105
 				for ; ; v197 = (v197 + 1) {
 					if (v202 > 1) {
 						v218 := v201[0]

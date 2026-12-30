@@ -806,562 +806,582 @@ public final class examples_containers_sched.java {
 			continue;
 		}
 		final short[] v949 = new short[1000];
-		final long[] v950 = new long[v164];
-		long v960 = 0;
-		int v961 = 0;
-		int v962 = v199;
-		int v963 = -1;
-		String v964 = "";
-		long[] v965 = v206;
-		long[] v966 = v801;
-		short[] v967 = v949;
-		long v968 = 0;
-		long[] v969 = v950;
-		long v970 = 0;
-		for (;;) {
-			final boolean v978 = (v963 >= 0);
-			final boolean v979 = (v978 && (v963 < 4000));
-			if (v979) {
-				final int v988 = v209[v963];
-				final boolean v990 = (v988 >= 1000);
-				boolean v991 = false;
-				if (v990) {
-					v991 = true;
-				} else {
-					final long v995 = v965[v988];
-					final boolean v997 = (v995 <= 0);
-					final boolean v998 = (v997 || (v968 >= 1000));
-					v991 = v998;
-				}
-				long[] v1005 = null;
-				short[] v1006 = null;
-				long v1007 = 0;
-				if (v991) {
-					throw new IllegalStateException("sched: a job is ready twice");
-				} else {
-					final long v1012 = v965[v988];
-					final long v1014 = (v1012 - 1);
-					v965[v988] = v1014;
-					final long v1016 = v965[v988];
-					final boolean v1018 = (v1016 == 0);
-					if (v1018) {
-						v967[(int) v968] = (short) (v988);
-						long v1023 = v968;
-						short[] v1024 = v967;
-						for (;;) {
-							final boolean v1029 = (v1023 > 0);
-							boolean v1030 = false;
-							if (v1029) {
-								final int v1032 = v1024[(int) v1023];
-								final long v1034 = (v1023 - 1);
-								final int v1036 = (int) (v1034 >> 1);
-								final int v1037 = v1024[v1036];
-								final int v1038 = v204[v1032];
-								final int v1039 = v204[v1037];
-								final int v1040 = (v1038 - v1039);
-								final boolean v1042 = (v1040 == 0);
-								int v1043 = 0;
-								if (v1042) {
-									final int v1045 = v203[v1032];
-									final int v1046 = v203[v1037];
-									final int v1047 = (v1045 - v1046);
-									final boolean v1049 = (v1047 == 0);
-									int v1050 = 0;
-									if (v1049) {
-										final int v1052 = (v1032 - v1037);
-										v1050 = v1052;
-									} else {
-										v1050 = v1047;
-									}
-									v1043 = v1050;
-								} else {
-									v1043 = v1040;
-								}
-								final boolean v1056 = (v1043 < 0);
-								v1030 = v1056;
-							} else {
-								v1030 = false;
-							}
-							if (v1030) {
-								final long v1061 = (v1023 - 1);
-								final int v1063 = (int) (v1061 >> 1);
-								final int v1065 = v1024[v1063];
-								final int v1066 = v1024[(int) v1023];
-								v1024[v1063] = (short) (v1066);
-								v1024[(int) v1023] = (short) (v1065);
-								final long v1070 = (v1023 - 1);
-								final long v1072 = (v1070 >> 1);
-								v1023 = v1072;
-								continue;
-							}
-							break;
-						}
-						final long v1074 = (v968 + 1);
-						v1005 = v965;
-						v1006 = v1024;
-						v1007 = v1074;
-					} else {
-						v1005 = v965;
-						v1006 = v967;
-						v1007 = v968;
-					}
-				}
-				final int v1079 = v208[v963];
-				v963 = v1079;
-				v965 = v1005;
-				v967 = v1006;
-				v968 = v1007;
-				continue;
-			}
-			final boolean v1081 = (v962 <= 0);
-			if (v1081) {
+		int v952 = 0;
+		short[] v953 = v949;
+		for (;; v952 = (v952 + 1)) {
+			final boolean v955 = (v952 >= 1000);
+			if (v955) {
 				break;
 			}
-			final boolean v1085 = (v970 > 0);
-			boolean v1086 = false;
-			if (v1085) {
-				final long v1089 = v969[0];
-				final long v1091 = (v1089 / 1000);
-				final boolean v1092 = (v1091 <= v960);
-				v1086 = v1092;
-			} else {
-				v1086 = false;
+			v953[v952] = (short) (0);
+			continue;
+		}
+		final long[] v962 = new long[v164];
+		int v965 = 0;
+		long[] v966 = v962;
+		for (;; v965 = (v965 + 1)) {
+			final boolean v967 = (v965 >= v164);
+			if (v967) {
+				break;
 			}
-			if (v1086) {
-				final long v1097 = v969[0];
-				final int v1099 = (int) ((v970 - 1));
-				final long v1101 = v969[0];
-				final long v1102 = v969[v1099];
-				v969[0] = v1102;
-				v969[v1099] = v1101;
-				final int v1107 = (int) ((v970 - 1));
-				final boolean v1109 = (v1107 > 0);
-				long[] v1110 = null;
-				if (v1109) {
-					int v1114 = 0;
-					long[] v1115 = v969;
-					for (;;) {
-						final int v1120 = (2 * v1114);
-						final int v1122 = (v1120 + 1);
-						final boolean v1123 = (v1122 < v1107);
-						if (v1123) {
-							final int v1127 = (2 * v1114);
-							final int v1129 = (v1127 + 1);
-							final int v1131 = (v1129 + 1);
-							final boolean v1132 = (v1131 < v1107);
-							boolean v1133 = false;
-							if (v1132) {
-								final int v1137 = (v1129 + 1);
-								final long v1138 = v1115[v1137];
-								final long v1139 = v1115[v1129];
-								final boolean v1141 = (v1138 < v1139);
-								v1133 = v1141;
-							} else {
-								v1133 = false;
-							}
-							int v1145 = 0;
-							if (v1133) {
-								final int v1149 = (v1129 + 1);
-								v1145 = v1149;
-							} else {
-								v1145 = v1129;
-							}
-							final long v1150 = v1115[v1145];
-							final long v1151 = v1115[v1114];
-							final boolean v1153 = (v1150 < v1151);
-							if (v1153) {
-								final long v1154 = v1115[v1114];
-								final long v1155 = v1115[v1145];
-								v1115[v1114] = v1155;
-								v1115[v1145] = v1154;
-								v1114 = v1145;
-								continue;
-							}
-							break;
-						}
-						break;
-					}
-					v1110 = v1115;
+			v966[v965] = 0;
+			continue;
+		}
+		long v985 = 0;
+		int v986 = 0;
+		int v987 = v199;
+		int v988 = -1;
+		String v989 = "";
+		long[] v990 = v206;
+		long[] v991 = v801;
+		short[] v992 = v953;
+		long v993 = 0;
+		long[] v994 = v966;
+		long v995 = 0;
+		for (;;) {
+			final boolean v1003 = (v988 >= 0);
+			final boolean v1004 = (v1003 && (v988 < 4000));
+			if (v1004) {
+				final int v1013 = v209[v988];
+				final boolean v1015 = (v1013 >= 1000);
+				boolean v1016 = false;
+				if (v1015) {
+					v1016 = true;
 				} else {
-					v1110 = v969;
+					final long v1020 = v990[v1013];
+					final boolean v1022 = (v1020 <= 0);
+					final boolean v1023 = (v1022 || (v993 >= 1000));
+					v1016 = v1023;
 				}
-				final int v1162 = (int) ((v1097 % 1000));
-				final int v1164 = (v962 - 1);
-				final int v1165 = v207[v1162];
-				v962 = v1164;
-				v963 = v1165;
-				v969 = v1110;
-				v970 = v1107;
-				continue;
-			}
-			final int v1166 = v832.length;
-			final boolean v1167 = (v961 < v1166);
-			boolean v1168 = false;
-			if (v1167) {
-				final int v1171 = v832[v961];
-				final int v1172 = v203[v1171];
-				final boolean v1173 = (v1172 <= v960);
-				v1168 = v1173;
-			} else {
-				v1168 = false;
-			}
-			if (v1168) {
-				final int v1179 = v832[v961];
-				final boolean v1181 = (v1179 >= 1000);
-				boolean v1182 = false;
-				if (v1181) {
-					v1182 = true;
-				} else {
-					final long v1186 = v965[v1179];
-					final boolean v1188 = (v1186 <= 0);
-					final boolean v1189 = (v1188 || (v968 >= 1000));
-					v1182 = v1189;
-				}
-				long[] v1196 = null;
-				short[] v1197 = null;
-				long v1198 = 0;
-				if (v1182) {
+				long[] v1030 = null;
+				short[] v1031 = null;
+				long v1032 = 0;
+				if (v1016) {
 					throw new IllegalStateException("sched: a job is ready twice");
 				} else {
-					final long v1203 = v965[v1179];
-					final long v1205 = (v1203 - 1);
-					v965[v1179] = v1205;
-					final long v1207 = v965[v1179];
-					final boolean v1209 = (v1207 == 0);
-					if (v1209) {
-						v967[(int) v968] = (short) (v1179);
-						long v1214 = v968;
-						short[] v1215 = v967;
+					final long v1037 = v990[v1013];
+					final long v1039 = (v1037 - 1);
+					v990[v1013] = v1039;
+					final long v1041 = v990[v1013];
+					final boolean v1043 = (v1041 == 0);
+					if (v1043) {
+						v992[(int) v993] = (short) (v1013);
+						long v1048 = v993;
+						short[] v1049 = v992;
 						for (;;) {
-							final boolean v1220 = (v1214 > 0);
-							boolean v1221 = false;
-							if (v1220) {
-								final int v1223 = v1215[(int) v1214];
-								final long v1225 = (v1214 - 1);
-								final int v1227 = (int) (v1225 >> 1);
-								final int v1228 = v1215[v1227];
-								final int v1229 = v204[v1223];
-								final int v1230 = v204[v1228];
-								final int v1231 = (v1229 - v1230);
-								final boolean v1233 = (v1231 == 0);
-								int v1234 = 0;
-								if (v1233) {
-									final int v1236 = v203[v1223];
-									final int v1237 = v203[v1228];
-									final int v1238 = (v1236 - v1237);
-									final boolean v1240 = (v1238 == 0);
-									int v1241 = 0;
-									if (v1240) {
-										final int v1243 = (v1223 - v1228);
-										v1241 = v1243;
+							final boolean v1054 = (v1048 > 0);
+							boolean v1055 = false;
+							if (v1054) {
+								final int v1057 = v1049[(int) v1048];
+								final long v1059 = (v1048 - 1);
+								final int v1061 = (int) (v1059 >> 1);
+								final int v1062 = v1049[v1061];
+								final int v1063 = v204[v1057];
+								final int v1064 = v204[v1062];
+								final int v1065 = (v1063 - v1064);
+								final boolean v1067 = (v1065 == 0);
+								int v1068 = 0;
+								if (v1067) {
+									final int v1070 = v203[v1057];
+									final int v1071 = v203[v1062];
+									final int v1072 = (v1070 - v1071);
+									final boolean v1074 = (v1072 == 0);
+									int v1075 = 0;
+									if (v1074) {
+										final int v1077 = (v1057 - v1062);
+										v1075 = v1077;
 									} else {
-										v1241 = v1238;
+										v1075 = v1072;
 									}
-									v1234 = v1241;
+									v1068 = v1075;
 								} else {
-									v1234 = v1231;
+									v1068 = v1065;
 								}
-								final boolean v1247 = (v1234 < 0);
-								v1221 = v1247;
+								final boolean v1081 = (v1068 < 0);
+								v1055 = v1081;
 							} else {
-								v1221 = false;
+								v1055 = false;
 							}
-							if (v1221) {
-								final long v1252 = (v1214 - 1);
-								final int v1254 = (int) (v1252 >> 1);
-								final int v1256 = v1215[v1254];
-								final int v1257 = v1215[(int) v1214];
-								v1215[v1254] = (short) (v1257);
-								v1215[(int) v1214] = (short) (v1256);
-								final long v1261 = (v1214 - 1);
-								final long v1263 = (v1261 >> 1);
-								v1214 = v1263;
+							if (v1055) {
+								final long v1086 = (v1048 - 1);
+								final int v1088 = (int) (v1086 >> 1);
+								final int v1090 = v1049[v1088];
+								final int v1091 = v1049[(int) v1048];
+								v1049[v1088] = (short) (v1091);
+								v1049[(int) v1048] = (short) (v1090);
+								final long v1095 = (v1048 - 1);
+								final long v1097 = (v1095 >> 1);
+								v1048 = v1097;
 								continue;
 							}
 							break;
 						}
-						final long v1265 = (v968 + 1);
-						v1196 = v965;
-						v1197 = v1215;
-						v1198 = v1265;
+						final long v1099 = (v993 + 1);
+						v1030 = v990;
+						v1031 = v1049;
+						v1032 = v1099;
 					} else {
-						v1196 = v965;
-						v1197 = v967;
-						v1198 = v968;
+						v1030 = v990;
+						v1031 = v992;
+						v1032 = v993;
 					}
 				}
-				final int v1271 = (v961 + 1);
-				v961 = v1271;
-				v965 = v1196;
-				v967 = v1197;
-				v968 = v1198;
+				final int v1104 = v208[v988];
+				v988 = v1104;
+				v990 = v1030;
+				v992 = v1031;
+				v993 = v1032;
 				continue;
 			}
-			final boolean v1273 = (v968 > 0);
-			final boolean v1274 = (v1273 && (v970 < v164));
-			if (v1274) {
-				final int v1283 = v967[0];
-				final int v1285 = (int) ((v968 - 1));
-				final int v1287 = v967[0];
-				final int v1288 = v967[v1285];
-				v967[0] = (short) (v1288);
-				v967[v1285] = (short) (v1287);
-				final int v1293 = (int) ((v968 - 1));
-				final boolean v1295 = (v1293 > 0);
-				short[] v1296 = null;
-				if (v1295) {
-					int v1300 = 0;
-					short[] v1301 = v967;
+			final boolean v1106 = (v987 <= 0);
+			if (v1106) {
+				break;
+			}
+			final boolean v1110 = (v995 > 0);
+			boolean v1111 = false;
+			if (v1110) {
+				final long v1114 = v994[0];
+				final long v1116 = (v1114 / 1000);
+				final boolean v1117 = (v1116 <= v985);
+				v1111 = v1117;
+			} else {
+				v1111 = false;
+			}
+			if (v1111) {
+				final long v1122 = v994[0];
+				final int v1124 = (int) ((v995 - 1));
+				final long v1126 = v994[0];
+				final long v1127 = v994[v1124];
+				v994[0] = v1127;
+				v994[v1124] = v1126;
+				final int v1132 = (int) ((v995 - 1));
+				final boolean v1134 = (v1132 > 0);
+				long[] v1135 = null;
+				if (v1134) {
+					int v1139 = 0;
+					long[] v1140 = v994;
 					for (;;) {
-						final int v1306 = (2 * v1300);
-						final int v1308 = (v1306 + 1);
-						final boolean v1309 = (v1308 < v1293);
-						if (v1309) {
-							final int v1313 = (2 * v1300);
-							final int v1315 = (v1313 + 1);
-							final int v1317 = (v1315 + 1);
-							final boolean v1318 = (v1317 < v1293);
-							boolean v1319 = false;
-							if (v1318) {
-								final int v1323 = (v1315 + 1);
-								final int v1324 = v1301[v1323];
-								final int v1325 = v1301[v1315];
-								final int v1326 = v204[v1324];
-								final int v1327 = v204[v1325];
-								final int v1328 = (v1326 - v1327);
-								final boolean v1330 = (v1328 == 0);
-								int v1331 = 0;
-								if (v1330) {
-									final int v1333 = v203[v1324];
-									final int v1334 = v203[v1325];
-									final int v1335 = (v1333 - v1334);
-									final boolean v1337 = (v1335 == 0);
-									int v1338 = 0;
-									if (v1337) {
-										final int v1340 = (v1324 - v1325);
-										v1338 = v1340;
-									} else {
-										v1338 = v1335;
-									}
-									v1331 = v1338;
-								} else {
-									v1331 = v1328;
-								}
-								final boolean v1344 = (v1331 < 0);
-								v1319 = v1344;
+						final int v1145 = (2 * v1139);
+						final int v1147 = (v1145 + 1);
+						final boolean v1148 = (v1147 < v1132);
+						if (v1148) {
+							final int v1152 = (2 * v1139);
+							final int v1154 = (v1152 + 1);
+							final int v1156 = (v1154 + 1);
+							final boolean v1157 = (v1156 < v1132);
+							boolean v1158 = false;
+							if (v1157) {
+								final int v1162 = (v1154 + 1);
+								final long v1163 = v1140[v1162];
+								final long v1164 = v1140[v1154];
+								final boolean v1166 = (v1163 < v1164);
+								v1158 = v1166;
 							} else {
-								v1319 = false;
+								v1158 = false;
 							}
-							int v1348 = 0;
-							if (v1319) {
-								final int v1352 = (v1315 + 1);
-								v1348 = v1352;
+							int v1170 = 0;
+							if (v1158) {
+								final int v1174 = (v1154 + 1);
+								v1170 = v1174;
 							} else {
-								v1348 = v1315;
+								v1170 = v1154;
 							}
-							final int v1353 = v1301[v1348];
-							final int v1354 = v1301[v1300];
-							final int v1355 = v204[v1353];
-							final int v1356 = v204[v1354];
-							final int v1357 = (v1355 - v1356);
-							final boolean v1359 = (v1357 == 0);
-							int v1360 = 0;
-							if (v1359) {
-								final int v1362 = v203[v1353];
-								final int v1363 = v203[v1354];
-								final int v1364 = (v1362 - v1363);
-								final boolean v1366 = (v1364 == 0);
-								int v1367 = 0;
-								if (v1366) {
-									final int v1369 = (v1353 - v1354);
-									v1367 = v1369;
-								} else {
-									v1367 = v1364;
-								}
-								v1360 = v1367;
-							} else {
-								v1360 = v1357;
-							}
-							final boolean v1373 = (v1360 < 0);
-							if (v1373) {
-								final int v1375 = v1301[v1300];
-								final int v1376 = v1301[v1348];
-								v1301[v1300] = (short) (v1376);
-								v1301[v1348] = (short) (v1375);
-								v1300 = v1348;
+							final long v1175 = v1140[v1170];
+							final long v1176 = v1140[v1139];
+							final boolean v1178 = (v1175 < v1176);
+							if (v1178) {
+								final long v1179 = v1140[v1139];
+								final long v1180 = v1140[v1170];
+								v1140[v1139] = v1180;
+								v1140[v1170] = v1179;
+								v1139 = v1170;
 								continue;
 							}
 							break;
 						}
 						break;
 					}
-					v1296 = v1301;
+					v1135 = v1140;
 				} else {
-					v1296 = v967;
+					v1135 = v994;
 				}
-				final int v1383 = v205[v1283];
-				final long v1384 = (v960 + v1383);
-				final int v1385 = v203[v1283];
-				final boolean v1386 = (v960 >= v1385);
-				long[] v1387 = null;
-				if (v1386) {
-					final int v1390 = v203[v1283];
-					final long v1391 = (v960 - v1390);
-					v966[v1283] = v1391;
-					v1387 = v966;
+				final int v1187 = (int) ((v1122 % 1000));
+				final int v1189 = (v987 - 1);
+				final int v1190 = v207[v1187];
+				v987 = v1189;
+				v988 = v1190;
+				v994 = v1135;
+				v995 = v1132;
+				continue;
+			}
+			final int v1191 = v832.length;
+			final boolean v1192 = (v986 < v1191);
+			boolean v1193 = false;
+			if (v1192) {
+				final int v1196 = v832[v986];
+				final int v1197 = v203[v1196];
+				final boolean v1198 = (v1197 <= v985);
+				v1193 = v1198;
+			} else {
+				v1193 = false;
+			}
+			if (v1193) {
+				final int v1204 = v832[v986];
+				final boolean v1206 = (v1204 >= 1000);
+				boolean v1207 = false;
+				if (v1206) {
+					v1207 = true;
 				} else {
-					v1387 = v966;
+					final long v1211 = v990[v1204];
+					final boolean v1213 = (v1211 <= 0);
+					final boolean v1214 = (v1213 || (v993 >= 1000));
+					v1207 = v1214;
 				}
-				final boolean v1396 = (v1384 < 4398046511104L);
-				long[] v1397 = null;
-				long v1398 = 0;
-				if (v1396) {
-					final long v1401 = (v1384 * 1000);
-					final long v1402 = (v1401 + v1283);
-					v969[(int) v970] = v1402;
-					long v1406 = v970;
-					long[] v1407 = v969;
-					for (;;) {
-						final boolean v1412 = (v1406 > 0);
-						boolean v1413 = false;
-						if (v1412) {
-							final long v1415 = v1407[(int) v1406];
-							final long v1417 = (v1406 - 1);
-							final int v1419 = (int) (v1417 >> 1);
-							final long v1420 = v1407[v1419];
-							final boolean v1422 = (v1415 < v1420);
-							v1413 = v1422;
-						} else {
-							v1413 = false;
+				long[] v1221 = null;
+				short[] v1222 = null;
+				long v1223 = 0;
+				if (v1207) {
+					throw new IllegalStateException("sched: a job is ready twice");
+				} else {
+					final long v1228 = v990[v1204];
+					final long v1230 = (v1228 - 1);
+					v990[v1204] = v1230;
+					final long v1232 = v990[v1204];
+					final boolean v1234 = (v1232 == 0);
+					if (v1234) {
+						v992[(int) v993] = (short) (v1204);
+						long v1239 = v993;
+						short[] v1240 = v992;
+						for (;;) {
+							final boolean v1245 = (v1239 > 0);
+							boolean v1246 = false;
+							if (v1245) {
+								final int v1248 = v1240[(int) v1239];
+								final long v1250 = (v1239 - 1);
+								final int v1252 = (int) (v1250 >> 1);
+								final int v1253 = v1240[v1252];
+								final int v1254 = v204[v1248];
+								final int v1255 = v204[v1253];
+								final int v1256 = (v1254 - v1255);
+								final boolean v1258 = (v1256 == 0);
+								int v1259 = 0;
+								if (v1258) {
+									final int v1261 = v203[v1248];
+									final int v1262 = v203[v1253];
+									final int v1263 = (v1261 - v1262);
+									final boolean v1265 = (v1263 == 0);
+									int v1266 = 0;
+									if (v1265) {
+										final int v1268 = (v1248 - v1253);
+										v1266 = v1268;
+									} else {
+										v1266 = v1263;
+									}
+									v1259 = v1266;
+								} else {
+									v1259 = v1256;
+								}
+								final boolean v1272 = (v1259 < 0);
+								v1246 = v1272;
+							} else {
+								v1246 = false;
+							}
+							if (v1246) {
+								final long v1277 = (v1239 - 1);
+								final int v1279 = (int) (v1277 >> 1);
+								final int v1281 = v1240[v1279];
+								final int v1282 = v1240[(int) v1239];
+								v1240[v1279] = (short) (v1282);
+								v1240[(int) v1239] = (short) (v1281);
+								final long v1286 = (v1239 - 1);
+								final long v1288 = (v1286 >> 1);
+								v1239 = v1288;
+								continue;
+							}
+							break;
 						}
-						if (v1413) {
-							final long v1427 = (v1406 - 1);
-							final int v1429 = (int) (v1427 >> 1);
-							final long v1431 = v1407[v1429];
-							final long v1432 = v1407[(int) v1406];
-							v1407[v1429] = v1432;
-							v1407[(int) v1406] = v1431;
-							final long v1436 = (v1406 - 1);
-							final long v1438 = (v1436 >> 1);
-							v1406 = v1438;
+						final long v1290 = (v993 + 1);
+						v1221 = v990;
+						v1222 = v1240;
+						v1223 = v1290;
+					} else {
+						v1221 = v990;
+						v1222 = v992;
+						v1223 = v993;
+					}
+				}
+				final int v1296 = (v986 + 1);
+				v986 = v1296;
+				v990 = v1221;
+				v992 = v1222;
+				v993 = v1223;
+				continue;
+			}
+			final boolean v1298 = (v993 > 0);
+			final boolean v1299 = (v1298 && (v995 < v164));
+			if (v1299) {
+				final int v1308 = v992[0];
+				final int v1310 = (int) ((v993 - 1));
+				final int v1312 = v992[0];
+				final int v1313 = v992[v1310];
+				v992[0] = (short) (v1313);
+				v992[v1310] = (short) (v1312);
+				final int v1318 = (int) ((v993 - 1));
+				final boolean v1320 = (v1318 > 0);
+				short[] v1321 = null;
+				if (v1320) {
+					int v1325 = 0;
+					short[] v1326 = v992;
+					for (;;) {
+						final int v1331 = (2 * v1325);
+						final int v1333 = (v1331 + 1);
+						final boolean v1334 = (v1333 < v1318);
+						if (v1334) {
+							final int v1338 = (2 * v1325);
+							final int v1340 = (v1338 + 1);
+							final int v1342 = (v1340 + 1);
+							final boolean v1343 = (v1342 < v1318);
+							boolean v1344 = false;
+							if (v1343) {
+								final int v1348 = (v1340 + 1);
+								final int v1349 = v1326[v1348];
+								final int v1350 = v1326[v1340];
+								final int v1351 = v204[v1349];
+								final int v1352 = v204[v1350];
+								final int v1353 = (v1351 - v1352);
+								final boolean v1355 = (v1353 == 0);
+								int v1356 = 0;
+								if (v1355) {
+									final int v1358 = v203[v1349];
+									final int v1359 = v203[v1350];
+									final int v1360 = (v1358 - v1359);
+									final boolean v1362 = (v1360 == 0);
+									int v1363 = 0;
+									if (v1362) {
+										final int v1365 = (v1349 - v1350);
+										v1363 = v1365;
+									} else {
+										v1363 = v1360;
+									}
+									v1356 = v1363;
+								} else {
+									v1356 = v1353;
+								}
+								final boolean v1369 = (v1356 < 0);
+								v1344 = v1369;
+							} else {
+								v1344 = false;
+							}
+							int v1373 = 0;
+							if (v1344) {
+								final int v1377 = (v1340 + 1);
+								v1373 = v1377;
+							} else {
+								v1373 = v1340;
+							}
+							final int v1378 = v1326[v1373];
+							final int v1379 = v1326[v1325];
+							final int v1380 = v204[v1378];
+							final int v1381 = v204[v1379];
+							final int v1382 = (v1380 - v1381);
+							final boolean v1384 = (v1382 == 0);
+							int v1385 = 0;
+							if (v1384) {
+								final int v1387 = v203[v1378];
+								final int v1388 = v203[v1379];
+								final int v1389 = (v1387 - v1388);
+								final boolean v1391 = (v1389 == 0);
+								int v1392 = 0;
+								if (v1391) {
+									final int v1394 = (v1378 - v1379);
+									v1392 = v1394;
+								} else {
+									v1392 = v1389;
+								}
+								v1385 = v1392;
+							} else {
+								v1385 = v1382;
+							}
+							final boolean v1398 = (v1385 < 0);
+							if (v1398) {
+								final int v1400 = v1326[v1325];
+								final int v1401 = v1326[v1373];
+								v1326[v1325] = (short) (v1401);
+								v1326[v1373] = (short) (v1400);
+								v1325 = v1373;
+								continue;
+							}
+							break;
+						}
+						break;
+					}
+					v1321 = v1326;
+				} else {
+					v1321 = v992;
+				}
+				final int v1408 = v205[v1308];
+				final long v1409 = (v985 + v1408);
+				final int v1410 = v203[v1308];
+				final boolean v1411 = (v985 >= v1410);
+				long[] v1412 = null;
+				if (v1411) {
+					final int v1415 = v203[v1308];
+					final long v1416 = (v985 - v1415);
+					v991[v1308] = v1416;
+					v1412 = v991;
+				} else {
+					v1412 = v991;
+				}
+				final boolean v1421 = (v1409 < 4398046511104L);
+				long[] v1422 = null;
+				long v1423 = 0;
+				if (v1421) {
+					final long v1426 = (v1409 * 1000);
+					final long v1427 = (v1426 + v1308);
+					v994[(int) v995] = v1427;
+					long v1431 = v995;
+					long[] v1432 = v994;
+					for (;;) {
+						final boolean v1437 = (v1431 > 0);
+						boolean v1438 = false;
+						if (v1437) {
+							final long v1440 = v1432[(int) v1431];
+							final long v1442 = (v1431 - 1);
+							final int v1444 = (int) (v1442 >> 1);
+							final long v1445 = v1432[v1444];
+							final boolean v1447 = (v1440 < v1445);
+							v1438 = v1447;
+						} else {
+							v1438 = false;
+						}
+						if (v1438) {
+							final long v1452 = (v1431 - 1);
+							final int v1454 = (int) (v1452 >> 1);
+							final long v1456 = v1432[v1454];
+							final long v1457 = v1432[(int) v1431];
+							v1432[v1454] = v1457;
+							v1432[(int) v1431] = v1456;
+							final long v1461 = (v1431 - 1);
+							final long v1463 = (v1461 >> 1);
+							v1431 = v1463;
 							continue;
 						}
 						break;
 					}
-					final long v1440 = (v970 + 1);
-					v1397 = v1407;
-					v1398 = v1440;
+					final long v1465 = (v995 + 1);
+					v1422 = v1432;
+					v1423 = v1465;
 				} else {
 					throw new IllegalStateException("sched: the jobs end too late to count");
 				}
-				final int v1444 = v201[v1283];
-				final int v1445 = v202[v1283];
-				final int n1 = v1445;
-				final byte[] v1446 = new byte[n1];
-				for (int v1447 = 0; v1447 < n1; v1447++) {
+				final int v1469 = v201[v1308];
+				final int v1470 = v202[v1308];
+				final int n1 = v1470;
+				final byte[] v1471 = new byte[n1];
+				for (int v1472 = 0; v1472 < n1; v1472++) {
 					int e2 = 0;
-					final long v1448 = (((long) v1444) + v1447);
-					final int v1449 = v0.length;
-					final boolean v1450 = (v1448 < v1449);
-					int v1451 = 0;
-					if (v1450) {
-						final int v1454 = (v1444 + v1447);
-						final int v1455 = (v0[v1454] & 0xFF);
-						final int v1457 = (v1455 & 127);
-						v1451 = v1457;
+					final long v1473 = (((long) v1469) + v1472);
+					final int v1474 = v0.length;
+					final boolean v1475 = (v1473 < v1474);
+					int v1476 = 0;
+					if (v1475) {
+						final int v1479 = (v1469 + v1472);
+						final int v1480 = (v0[v1479] & 0xFF);
+						final int v1482 = (v1480 & 127);
+						v1476 = v1482;
 					} else {
-						v1451 = 63;
+						v1476 = 63;
 					}
-					e2 = v1451;
-					v1446[v1447] = (byte) (e2);
+					e2 = v1476;
+					v1471[v1472] = (byte) (e2);
 				}
-				final String v1462 = (new String(v1446, (int) (0), (int) (v1445), java.nio.charset.StandardCharsets.US_ASCII));
-				final String v1463 = (v964.concat(v1462));
-				final String v1465 = (v1463.concat(" "));
-				final String v1466 = (Long.toString(v960));
-				final String v1467 = (v1465.concat(v1466));
-				final String v1469 = (v1467.concat(" to "));
-				final String v1470 = (Long.toString(v1384));
-				final String v1471 = (v1469.concat(v1470));
-				final String v1473 = (v1471.concat("\n"));
-				v964 = v1473;
-				v966 = v1387;
-				v967 = v1296;
-				v968 = v1293;
-				v969 = v1397;
-				v970 = v1398;
+				final String v1487 = (new String(v1471, (int) (0), (int) (v1470), java.nio.charset.StandardCharsets.US_ASCII));
+				final String v1488 = (v989.concat(v1487));
+				final String v1490 = (v1488.concat(" "));
+				final String v1491 = (Long.toString(v985));
+				final String v1492 = (v1490.concat(v1491));
+				final String v1494 = (v1492.concat(" to "));
+				final String v1495 = (Long.toString(v1409));
+				final String v1496 = (v1494.concat(v1495));
+				final String v1498 = (v1496.concat("\n"));
+				v989 = v1498;
+				v991 = v1412;
+				v992 = v1321;
+				v993 = v1318;
+				v994 = v1422;
+				v995 = v1423;
 				continue;
 			}
-			final boolean v1475 = (v970 > 0);
-			long v1476 = 0;
-			if (v1475) {
-				final long v1479 = v969[0];
-				final long v1481 = (v1479 / 1000);
-				v1476 = v1481;
+			final boolean v1500 = (v995 > 0);
+			long v1501 = 0;
+			if (v1500) {
+				final long v1504 = v994[0];
+				final long v1506 = (v1504 / 1000);
+				v1501 = v1506;
 			} else {
-				v1476 = 4398046511104L;
+				v1501 = 4398046511104L;
 			}
-			final int v1484 = v832.length;
-			final boolean v1485 = (v961 < v1484);
-			boolean v1486 = false;
-			if (v1485) {
-				final int v1489 = v832[v961];
-				final int v1490 = v203[v1489];
-				final boolean v1491 = (v1490 < v1476);
-				v1486 = v1491;
+			final int v1509 = v832.length;
+			final boolean v1510 = (v986 < v1509);
+			boolean v1511 = false;
+			if (v1510) {
+				final int v1514 = v832[v986];
+				final int v1515 = v203[v1514];
+				final boolean v1516 = (v1515 < v1501);
+				v1511 = v1516;
 			} else {
-				v1486 = false;
+				v1511 = false;
 			}
-			long v1495 = 0;
-			if (v1486) {
-				final int v1498 = v832[v961];
-				final int v1499 = v203[v1498];
-				v1495 = v1499;
+			long v1520 = 0;
+			if (v1511) {
+				final int v1523 = v832[v986];
+				final int v1524 = v203[v1523];
+				v1520 = v1524;
 			} else {
-				v1495 = v1476;
+				v1520 = v1501;
 			}
-			final boolean v1501 = (v1495 < 4398046511104L);
-			if (v1501) {
-				v960 = v1495;
+			final boolean v1526 = (v1520 < 4398046511104L);
+			if (v1526) {
+				v985 = v1520;
 				continue;
 			}
 			throw new IllegalStateException("sched: a job that cannot start");
 		}
-		int v1511 = 0;
-		long v1512 = 0;
-		long v1513 = 0;
-		for (;; v1511 = (v1511 + 1)) {
-			final boolean v1514 = (v1511 < v199);
-			final boolean v1515 = (v1514 && (v1511 < 1000));
-			if (v1515) {
-				final long v1529 = v966[v1511];
-				final long v1530 = (v1512 + v1529);
-				final long v1531 = v966[v1511];
-				final boolean v1532 = (v1531 > v1513);
-				long v1533 = 0;
-				if (v1532) {
-					final long v1536 = v966[v1511];
-					v1533 = v1536;
+		int v1536 = 0;
+		long v1537 = 0;
+		long v1538 = 0;
+		for (;; v1536 = (v1536 + 1)) {
+			final boolean v1539 = (v1536 < v199);
+			final boolean v1540 = (v1539 && (v1536 < 1000));
+			if (v1540) {
+				final long v1554 = v991[v1536];
+				final long v1555 = (v1537 + v1554);
+				final long v1556 = v991[v1536];
+				final boolean v1557 = (v1556 > v1538);
+				long v1558 = 0;
+				if (v1557) {
+					final long v1561 = v991[v1536];
+					v1558 = v1561;
 				} else {
-					v1533 = v1513;
+					v1558 = v1538;
 				}
-				v1512 = v1530;
-				v1513 = v1533;
+				v1537 = v1555;
+				v1538 = v1558;
 				continue;
 			}
 			break;
 		}
-		final String v1540 = (v964.concat("all done at "));
-		final String v1541 = (Long.toString(v960));
-		final String v1542 = (v1540.concat(v1541));
-		final String v1544 = (v1542.concat(", waited "));
-		final String v1545 = (Long.toString(v1512));
-		final String v1546 = (v1544.concat(v1545));
-		final String v1548 = (v1546.concat(" in all and "));
-		final String v1549 = (Long.toString(v1513));
-		final String v1550 = (v1548.concat(v1549));
-		final String v1552 = (v1550.concat(" at most\n"));
-		return v1552;
+		final String v1565 = (v989.concat("all done at "));
+		final String v1566 = (Long.toString(v985));
+		final String v1567 = (v1565.concat(v1566));
+		final String v1569 = (v1567.concat(", waited "));
+		final String v1570 = (Long.toString(v1537));
+		final String v1571 = (v1569.concat(v1570));
+		final String v1573 = (v1571.concat(" in all and "));
+		final String v1574 = (Long.toString(v1538));
+		final String v1575 = (v1573.concat(v1574));
+		final String v1577 = (v1575.concat(" at most\n"));
+		return v1577;
 	}
 
 }

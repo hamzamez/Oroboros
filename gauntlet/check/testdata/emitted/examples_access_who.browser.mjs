@@ -95,21 +95,21 @@ export function genMain() {
 	const v31 = (genFollows(v16, v17));
 	(genShow(v15, v16, v31));
 	console.log("without `editors in staff` these are lost:");
-	const v46 = (genNextRelationMinus(v16, v18));
-	const v50 = (genStepped(v46, v17));
-	const v54 = (genNextRelationMinus(v31, v50));
-	(genShow(v15, v16, v54));
-	const v65 = (genStepped(v16, v17));
-	const v69 = (genNextRelationMinus(v31, v65));
-	const v74 = (genNextRelationMinus(v65, v31));
-	console.log((((v69.length + v74.length) === 0) ? "both ways agree" : "THE TWO WAYS DO NOT AGREE"));
+	const v40 = (genNextRelationMinus(v16, v18));
+	const v44 = (genStepped(v40, v17));
+	const v48 = (genNextRelationMinus(v31, v44));
+	(genShow(v15, v16, v48));
+	const v53 = (genStepped(v16, v17));
+	const v57 = (genNextRelationMinus(v31, v53));
+	const v62 = (genNextRelationMinus(v53, v31));
+	console.log((((v57.length + v62.length) === 0) ? "both ways agree" : "THE TWO WAYS DO NOT AGREE"));
 	return;
 }
 
 export function genNextCalendarDays(v0, v1, v2) {
-	const v7 = (v0 - 1);
-	const v20 = ((genNextCalendarLeap(v0)) ? 1 : 0);
-	return ((((((((365 * v7) + (v7 >> 2)) - ((Math.trunc(v7 / 100) + 0))) + ((Math.trunc(v7 / 400) + 0))) + (((Math.trunc(((367 * v1) - 362) / 12) + 0)) - ((v1 <= 2) ? 0 : (2 - v20)))) + v2) - 1) - 719162);
+	const v6 = (v0 - 1);
+	const v19 = ((genNextCalendarLeap(v0)) ? 1 : 0);
+	return ((((((((365 * v6) + (v6 >> 2)) - ((Math.trunc(v6 / 100) + 0))) + ((Math.trunc(v6 / 400) + 0))) + (((Math.trunc(((367 * v1) - 362) / 12) + 0)) - ((v1 <= 2) ? 0 : (2 - v19)))) + v2) - 1) - 719162);
 }
 
 export function genNextCalendarLeap(v0) {

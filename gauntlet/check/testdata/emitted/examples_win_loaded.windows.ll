@@ -222,34 +222,34 @@ entry:
 .else4:
   %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e10 = getelementptr inbounds ptr, ptr %.d9, i64 1
-  %v16 = load ptr, ptr %.e10
-  %v17 = call i64 @gen_number(ptr %v16)
+  %v14 = load ptr, ptr %.e10
+  %v15 = call i64 @gen_number(ptr %v14)
   %.c12 = trunc i64 1040 to i32
   %.c13 = trunc i64 0 to i32
-  %.c14 = trunc i64 %v17 to i32
-  %v22 = call ptr @OpenProcess(i32 %.c12, i32 %.c13, i32 %.c14)
-  %v23 = icmp eq ptr %v22, null
-  br i1 %v23, label %.then16, label %.else17
+  %.c14 = trunc i64 %v15 to i32
+  %v20 = call ptr @OpenProcess(i32 %.c12, i32 %.c13, i32 %.c14)
+  %v21 = icmp eq ptr %v20, null
+  br i1 %v21, label %.then16, label %.else17
 .then16:
-  %v28 = call i64 @"win/print.print_str~aab03db23a"()
+  %v26 = call i64 @"win/print.print_str~aab03db23a"()
   %.c20 = trunc i64 1 to i32
   call void @ExitProcess(i32 %.c20)
   unreachable
 .else17:
-  %.agg21 = call { i64, i64 } @gen_all(ptr %v22)
-  %v31 = extractvalue { i64, i64 } %.agg21, 0
-  %v32 = extractvalue { i64, i64 } %.agg21, 1
-  %.c23 = call i32 @CloseHandle(ptr %v22)
-  %v33 = sext i32 %.c23 to i64
-  %v34 = call i64 @gen_told(i64 %v31, i64 %v32)
+  %.agg21 = call { i64, i64 } @gen_all(ptr %v20)
+  %v29 = extractvalue { i64, i64 } %.agg21, 0
+  %v30 = extractvalue { i64, i64 } %.agg21, 1
+  %.c23 = call i32 @CloseHandle(ptr %v20)
+  %v31 = sext i32 %.c23 to i64
+  %v32 = call i64 @gen_told(i64 %v29, i64 %v30)
   br label %.join18
 .join18:
   br label %.join5
 .join5:
-  %v40 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v41 = getelementptr i8, ptr %v0, i64 0
-  %v42 = load i64, ptr %v0
-  %v44 = call i1 @term.lang.release(ptr %v41, i64 %v42, i64 8)
+  %v36 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v37 = getelementptr i8, ptr %v0, i64 0
+  %v38 = load i64, ptr %v0
+  %v40 = call i1 @term.lang.release(ptr %v37, i64 %v38, i64 8)
   ret void
 }
 

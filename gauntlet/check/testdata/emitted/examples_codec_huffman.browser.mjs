@@ -56,19 +56,19 @@ export function genTable(v0) {
 		e4 = ((v19[v51[v78]] * 512) + v78);
 		v77[v78] = e4;
 	}
-	const v84 = new Array(v50).fill(0);
-	let v87 = 0;
-	let v88 = v84;
-	for (;; v87 = (v87 + 1)) {
-		if ((v87 >= v50)) {
+	const v84 = v77.length;
+	const v85 = new Array(v50).fill(0);
+	let v88 = 0;
+	let v89 = v85;
+	for (;; v88 = (v88 + 1)) {
+		if ((v88 >= v50)) {
 			break;
 		}
-		v88[v87] = ((v87 < v77.length) ? v77[v87] : 0);
+		v89[v88] = ((v88 < v77.length) ? v77[v88] : 0);
 		continue;
 	}
-	const v106 = v77.length;
-	let v110 = (v106 >> 1);
-	let v111 = v88;
+	let v110 = (v84 >> 1);
+	let v111 = v89;
 	for (;;) {
 		if ((v110 === 0)) {
 			break;
@@ -76,9 +76,9 @@ export function genTable(v0) {
 		let v124 = (v110 - 1);
 		let v125 = v111;
 		for (;;) {
-			if ((((2 * v124) + 1) < v106)) {
+			if ((((2 * v124) + 1) < v84)) {
 				const v138 = ((2 * v124) + 1);
-				const v154 = ((((v138 + 1) < v106) && (v125[(v138 + 1)] < v125[v138])) ? (v138 + 1) : v138);
+				const v154 = ((((v138 + 1) < v84) && (v125[(v138 + 1)] < v125[v138])) ? (v138 + 1) : v138);
 				if ((v125[v154] < v125[v124])) {
 					const v163 = v125[v124];
 					v125[v124] = v125[v154];
@@ -99,7 +99,7 @@ export function genTable(v0) {
 	let v178 = v74;
 	let v179 = v76;
 	let v180 = v111;
-	let v181 = v106;
+	let v181 = v84;
 	for (;; v176 = (v176 + 1)) {
 		if ((v181 > 1)) {
 			const v197 = v180[0];

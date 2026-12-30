@@ -450,7 +450,7 @@ entry:
   %.d54 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e55 = getelementptr inbounds ptr, ptr %.d54, i64 2
   %v113 = load ptr, ptr %.e55
-  %v114 = call i64 @"read~95548b0899"(i64 %v83, i64 %v81, ptr %v82, ptr %v80, ptr %v79, ptr %v113, ptr %v0)
+  %v114 = call i64 @"read~296a40a2f5"(i64 %v83, i64 %v81, ptr %v82, ptr %v80, ptr %v79, ptr %v113, ptr %v0)
   ret i64 %v114
 .else4:
   %v116 = call i1 @term.lang.strs_drop(ptr %v0)
@@ -54261,7 +54261,7 @@ entry:
   ret ptr %v19
 }
 
-define internal range(i64 0, 2) i64 @"read~95548b0899"(i64 range(i64 0, 1099511627778) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
+define internal range(i64 0, 2) i64 @"read~296a40a2f5"(i64 range(i64 0, 1099511627778) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, ptr nonnull dereferenceable(8) align 8 %v6) #0 {
 entry:
   %.s7 = alloca i64
   %.s13 = alloca i64
@@ -54302,7 +54302,7 @@ entry:
   store i64 1, ptr %.s29
   br label %.join27
 .else26:
-  %v52 = call i64 @"spent~fdfa1b89e9"(i64 %v0, i64 %v1, ptr %v2, i64 %v29, ptr %v3, ptr %v4, i64 %v41, ptr %v5)
+  %v52 = call i64 @"spent~79250dba5e"(i64 %v0, i64 %v1, ptr %v2, i64 %v29, ptr %v3, ptr %v4, i64 %v41, ptr %v5)
   store i64 %v52, ptr %.s29
   br label %.join27
 .join27:
@@ -54409,93 +54409,6 @@ entry:
   ret { i64, ptr, i64, i64 } %.r28
 }
 
-define internal { ptr, ptr, i64 } @"row~08579fddf7"(i64 range(i64 0, 1) %v0, i64 range(i64 1, 1000000) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 1099511627779) %v3, ptr %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 1099511627777) %v6, ptr nonnull dereferenceable(8) align 8 %v7, ptr nonnull dereferenceable(8) align 8 %v8, ptr nonnull dereferenceable(8) align 8 %v9) #0 {
-entry:
-  %.s10 = alloca i64
-  %.s23 = alloca ptr
-  %.s25 = alloca ptr
-  %.s29 = alloca i64
-  %.s38 = alloca ptr
-  %v10 = add nuw nsw i64 %v0, %v1
-  %.d2 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.e3 = getelementptr inbounds i64, ptr %.d2, i64 %v10
-  %v11 = load i64, ptr %.e3
-  %v12 = call i64 @"next/csv.first~50862ae59e"(i64 %v1, i64 %v0, ptr %v2)
-  %v13 = sub nsw i64 %v11, %v12
-  %v15 = add nuw nsw i64 %v13, 1
-  %v17 = call ptr @"lang.reuse_fit_raw~58d5a1bd55"(i64 %v3, i64 %v15, ptr %v4)
-  store i64 %v15, ptr %v17
-  %.c8 = icmp slt i64 %v13, %v15
-  %.m9 = select i1 %.c8, i64 %v13, i64 %v15
-  store i64 0, ptr %.s10
-  br label %.tab11
-.tab11:
-  %v19 = load i64, ptr %.s10
-  %.c15 = icmp slt i64 %v19, %.m9
-  br i1 %.c15, label %.tabbody12, label %.tabdone14
-.tabbody12:
-  br i1 false, label %.then16, label %.else17
-.then16:
-  unreachable
-.else17:
-  %v26 = icmp eq i64 %v19, %v6
-  br i1 %v26, label %.then20, label %.else21
-.then20:
-  store ptr %v7, ptr %.s23
-  br label %.join22
-.else21:
-  %v32 = call ptr @"next/csv.text~796134f0f2"(i64 %v1, i64 %v0, ptr %v2, i64 %v19, ptr %v8, ptr %v9)
-  store ptr %v32, ptr %.s23
-  br label %.join22
-.join22:
-  %v27 = load ptr, ptr %.s23
-  store ptr %v27, ptr %.s25
-  br label %.join18
-.join18:
-  %v21 = load ptr, ptr %.s25
-  %.d26 = getelementptr inbounds i8, ptr %v17, i64 8
-  %.e27 = getelementptr inbounds ptr, ptr %.d26, i64 %v19
-  store ptr %v21, ptr %.e27
-  br label %.tabnext13
-.tabnext13:
-  %.k28 = add nuw nsw i64 %v19, 1
-  store i64 %.k28, ptr %.s10
-  br label %.tab11
-.tabdone14:
-  store i64 %v19, ptr %.s29
-  br label %.tab30
-.tab30:
-  %v39 = load i64, ptr %.s29
-  %.c34 = icmp slt i64 %v39, %v15
-  br i1 %.c34, label %.tabbody31, label %.tabdone33
-.tabbody31:
-  br i1 true, label %.then35, label %.else36
-.then35:
-  store ptr %v5, ptr %.s38
-  br label %.join37
-.else36:
-  unreachable
-.join37:
-  %v41 = load ptr, ptr %.s38
-  %.d39 = getelementptr inbounds i8, ptr %v17, i64 8
-  %.e40 = getelementptr inbounds ptr, ptr %.d39, i64 %v39
-  store ptr %v41, ptr %.e40
-  br label %.tabnext32
-.tabnext32:
-  %.k41 = add nuw nsw i64 %v39, 1
-  store i64 %.k41, ptr %.s29
-  br label %.tab30
-.tabdone33:
-  %v34 = call ptr @gen_next_csv_row_by(ptr %v17, i64 44)
-  %v35 = call i1 @term.lang.strs_drop(ptr %v17)
-  %v36 = getelementptr i8, ptr %v17, i64 0
-  %v37 = load i64, ptr %v17
-  %.r44 = insertvalue { ptr, ptr, i64 } undef, ptr %v34, 0
-  %.r45 = insertvalue { ptr, ptr, i64 } %.r44, ptr %v36, 1
-  %.r46 = insertvalue { ptr, ptr, i64 } %.r45, i64 %v37, 2
-  ret { ptr, ptr, i64 } %.r46
-}
-
 define internal nonnull dereferenceable(8) align 8 ptr @"row~7b3a59a3a8"(i64 range(i64 0, 1) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 1099511627777) %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
 entry:
   %.s9 = alloca i64
@@ -54580,7 +54493,104 @@ entry:
   ret ptr %v32
 }
 
-define internal range(i64 0, 2) i64 @"spent~fdfa1b89e9"(i64 range(i64 0, 1099511627778) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 1099511627777) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 1099511627777) %v6, ptr nonnull dereferenceable(8) align 8 %v7) #0 {
+define internal { ptr, ptr, i64 } @"row~e5409b0feb"(i64 range(i64 0, 1) %v0, i64 range(i64 1, 1000000) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 1099511627779) %v3, ptr %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 1099511627777) %v6, ptr nonnull dereferenceable(8) align 8 %v7, ptr nonnull dereferenceable(8) align 8 %v8, ptr nonnull dereferenceable(8) align 8 %v9) #0 {
+entry:
+  %.s10 = alloca i64
+  %.s24 = alloca ptr
+  %.s26 = alloca ptr
+  %.s30 = alloca i64
+  %.s40 = alloca ptr
+  %v10 = add nuw nsw i64 %v0, %v1
+  %.d2 = getelementptr inbounds i8, ptr %v2, i64 8
+  %.e3 = getelementptr inbounds i64, ptr %.d2, i64 %v10
+  %v11 = load i64, ptr %.e3
+  %v12 = call i64 @"next/csv.first~50862ae59e"(i64 %v1, i64 %v0, ptr %v2)
+  %v13 = sub nsw i64 %v11, %v12
+  %v15 = add nuw nsw i64 %v13, 1
+  %v17 = call ptr @"lang.reuse_fit_raw~58d5a1bd55"(i64 %v3, i64 %v15, ptr %v4)
+  store i64 %v15, ptr %v17
+  %.c8 = icmp slt i64 %v13, %v15
+  %.m9 = select i1 %.c8, i64 %v13, i64 %v15
+  store i64 0, ptr %.s10
+  br label %.tab11
+.tab11:
+  %v19 = load i64, ptr %.s10
+  %.c15 = icmp slt i64 %v19, %.m9
+  br i1 %.c15, label %.tabbody12, label %.tabdone14
+.tabbody12:
+  br i1 false, label %.then16, label %.else17
+.then16:
+  unreachable
+.else17:
+  %v27 = icmp eq i64 %v19, %v6
+  br i1 %v27, label %.then20, label %.else21
+.then20:
+  %v31 = call ptr @term.lang.text_share(ptr %v7)
+  store ptr %v31, ptr %.s24
+  br label %.join22
+.else21:
+  %v34 = call ptr @"next/csv.text~796134f0f2"(i64 %v1, i64 %v0, ptr %v2, i64 %v19, ptr %v8, ptr %v9)
+  store ptr %v34, ptr %.s24
+  br label %.join22
+.join22:
+  %v28 = load ptr, ptr %.s24
+  store ptr %v28, ptr %.s26
+  br label %.join18
+.join18:
+  %v21 = load ptr, ptr %.s26
+  %.d27 = getelementptr inbounds i8, ptr %v17, i64 8
+  %.e28 = getelementptr inbounds ptr, ptr %.d27, i64 %v19
+  store ptr %v21, ptr %.e28
+  br label %.tabnext13
+.tabnext13:
+  %.k29 = add nuw nsw i64 %v19, 1
+  store i64 %.k29, ptr %.s10
+  br label %.tab11
+.tabdone14:
+  store i64 %v19, ptr %.s30
+  br label %.tab31
+.tab31:
+  %v51 = load i64, ptr %.s30
+  %.c35 = icmp slt i64 %v51, %v15
+  br i1 %.c35, label %.tabbody32, label %.tabdone34
+.tabbody32:
+  br i1 true, label %.then36, label %.else37
+.then36:
+  %v56 = call ptr @term.lang.text_share(ptr %v5)
+  store ptr %v56, ptr %.s40
+  br label %.join38
+.else37:
+  unreachable
+.join38:
+  %v53 = load ptr, ptr %.s40
+  %.d41 = getelementptr inbounds i8, ptr %v17, i64 8
+  %.e42 = getelementptr inbounds ptr, ptr %.d41, i64 %v51
+  store ptr %v53, ptr %.e42
+  br label %.tabnext33
+.tabnext33:
+  %.k43 = add nuw nsw i64 %v51, 1
+  store i64 %.k43, ptr %.s30
+  br label %.tab31
+.tabdone34:
+  %v35 = getelementptr i8, ptr %v7, i64 0
+  %v36 = getelementptr i8, ptr %v35, i64 0
+  %v37 = load i64, ptr %v35
+  %v39 = call i1 @term.lang.text_drop(ptr %v36, i64 %v37, i64 1)
+  %v40 = getelementptr i8, ptr %v5, i64 0
+  %v41 = getelementptr i8, ptr %v40, i64 0
+  %v42 = load i64, ptr %v40
+  %v44 = call i1 @term.lang.text_drop(ptr %v41, i64 %v42, i64 1)
+  %v46 = call ptr @gen_next_csv_row_by(ptr %v17, i64 44)
+  %v47 = call i1 @term.lang.strs_drop(ptr %v17)
+  %v48 = getelementptr i8, ptr %v17, i64 0
+  %v49 = load i64, ptr %v17
+  %.r50 = insertvalue { ptr, ptr, i64 } undef, ptr %v46, 0
+  %.r51 = insertvalue { ptr, ptr, i64 } %.r50, ptr %v48, 1
+  %.r52 = insertvalue { ptr, ptr, i64 } %.r51, i64 %v49, 2
+  ret { ptr, ptr, i64 } %.r52
+}
+
+define internal range(i64 0, 2) i64 @"spent~79250dba5e"(i64 range(i64 0, 1099511627778) %v0, i64 range(i64 0, 1) %v1, ptr nonnull dereferenceable(8) align 8 %v2, i64 range(i64 0, 1099511627777) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 1099511627777) %v6, ptr nonnull dereferenceable(8) align 8 %v7) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -54824,7 +54834,7 @@ entry:
   %v195 = add nsw i64 %v55, %v117
   %v197 = mul nsw i64 %v195, 1
   %v199 = call ptr @"num.decimal~2bc3229139"(i64 %v197)
-  %.agg128 = call { ptr, ptr, i64 } @"row~08579fddf7"(i64 %v1, i64 %v53, ptr %v2, i64 %v61, ptr %v60, ptr %v199, i64 %v3, ptr %v189, ptr %v4, ptr %v5)
+  %.agg128 = call { ptr, ptr, i64 } @"row~e5409b0feb"(i64 %v1, i64 %v53, ptr %v2, i64 %v61, ptr %v60, ptr %v199, i64 %v3, ptr %v189, ptr %v4, ptr %v5)
   %v200 = extractvalue { ptr, ptr, i64 } %.agg128, 0
   %v201 = extractvalue { ptr, ptr, i64 } %.agg128, 1
   %v202 = extractvalue { ptr, ptr, i64 } %.agg128, 2

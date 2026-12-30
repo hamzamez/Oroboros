@@ -449,74 +449,74 @@ entry:
   %v4 = extractvalue { ptr, ptr, ptr, ptr } %.agg2, 3
   %v17 = call ptr @gen_follows(ptr %v2, ptr %v3)
   %v21 = call i64 @gen_show(ptr %v1, ptr %v2, ptr %v17)
-  %v30 = call i64 @"win/print.print_str~f6de6d0a74"()
-  %v31 = call ptr @gen_next_relation_minus(ptr %v2, ptr %v4)
-  %v32 = getelementptr i8, ptr %v4, i64 0
-  %v33 = load i64, ptr %v4
-  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 8)
-  %v39 = call ptr @gen_stepped(ptr %v31, ptr %v3)
-  %v40 = getelementptr i8, ptr %v31, i64 0
-  %v41 = load i64, ptr %v31
-  %v43 = call i1 @term.lang.release(ptr %v40, i64 %v41, i64 8)
-  %v47 = call ptr @gen_next_relation_minus(ptr %v17, ptr %v39)
-  %v48 = getelementptr i8, ptr %v39, i64 0
-  %v49 = load i64, ptr %v39
-  %v51 = call i1 @term.lang.release(ptr %v48, i64 %v49, i64 8)
-  %v55 = call i64 @gen_show(ptr %v1, ptr %v2, ptr %v47)
-  %v57 = call i1 @term.lang.strs_drop(ptr %v1)
-  %v58 = getelementptr i8, ptr %v1, i64 0
-  %v59 = load i64, ptr %v1
-  %v61 = call i1 @term.lang.release(ptr %v58, i64 %v59, i64 8)
-  %v66 = getelementptr i8, ptr %v47, i64 0
-  %v67 = load i64, ptr %v47
-  %v69 = call i1 @term.lang.release(ptr %v66, i64 %v67, i64 8)
-  %v71 = call ptr @gen_stepped(ptr %v2, ptr %v3)
-  %v72 = getelementptr i8, ptr %v2, i64 0
-  %v73 = load i64, ptr %v2
-  %v75 = call i1 @term.lang.release(ptr %v72, i64 %v73, i64 8)
-  %v76 = getelementptr i8, ptr %v3, i64 0
-  %v77 = load i64, ptr %v3
+  %v24 = call i64 @"win/print.print_str~f6de6d0a74"()
+  %v25 = call ptr @gen_next_relation_minus(ptr %v2, ptr %v4)
+  %v26 = getelementptr i8, ptr %v4, i64 0
+  %v27 = load i64, ptr %v4
+  %v29 = call i1 @term.lang.release(ptr %v26, i64 %v27, i64 8)
+  %v33 = call ptr @gen_stepped(ptr %v25, ptr %v3)
+  %v34 = getelementptr i8, ptr %v25, i64 0
+  %v35 = load i64, ptr %v25
+  %v37 = call i1 @term.lang.release(ptr %v34, i64 %v35, i64 8)
+  %v41 = call ptr @gen_next_relation_minus(ptr %v17, ptr %v33)
+  %v42 = getelementptr i8, ptr %v33, i64 0
+  %v43 = load i64, ptr %v33
+  %v45 = call i1 @term.lang.release(ptr %v42, i64 %v43, i64 8)
+  %v49 = call i64 @gen_show(ptr %v1, ptr %v2, ptr %v41)
+  %v50 = call i1 @term.lang.strs_drop(ptr %v1)
+  %v51 = getelementptr i8, ptr %v1, i64 0
+  %v52 = load i64, ptr %v1
+  %v54 = call i1 @term.lang.release(ptr %v51, i64 %v52, i64 8)
+  %v55 = getelementptr i8, ptr %v41, i64 0
+  %v56 = load i64, ptr %v41
+  %v58 = call i1 @term.lang.release(ptr %v55, i64 %v56, i64 8)
+  %v59 = call ptr @gen_stepped(ptr %v2, ptr %v3)
+  %v60 = getelementptr i8, ptr %v2, i64 0
+  %v61 = load i64, ptr %v2
+  %v63 = call i1 @term.lang.release(ptr %v60, i64 %v61, i64 8)
+  %v64 = getelementptr i8, ptr %v3, i64 0
+  %v65 = load i64, ptr %v3
+  %v67 = call i1 @term.lang.release(ptr %v64, i64 %v65, i64 8)
+  %v71 = call ptr @gen_next_relation_minus(ptr %v17, ptr %v59)
+  %v75 = load i64, ptr %v71
+  %v76 = getelementptr i8, ptr %v71, i64 0
+  %v77 = load i64, ptr %v71
   %v79 = call i1 @term.lang.release(ptr %v76, i64 %v77, i64 8)
-  %v83 = call ptr @gen_next_relation_minus(ptr %v17, ptr %v71)
-  %v87 = load i64, ptr %v83
-  %v88 = getelementptr i8, ptr %v83, i64 0
-  %v89 = load i64, ptr %v83
-  %v91 = call i1 @term.lang.release(ptr %v88, i64 %v89, i64 8)
-  %v92 = call ptr @gen_next_relation_minus(ptr %v71, ptr %v17)
-  %v93 = getelementptr i8, ptr %v17, i64 0
-  %v94 = load i64, ptr %v17
+  %v80 = call ptr @gen_next_relation_minus(ptr %v59, ptr %v17)
+  %v81 = getelementptr i8, ptr %v17, i64 0
+  %v82 = load i64, ptr %v17
+  %v84 = call i1 @term.lang.release(ptr %v81, i64 %v82, i64 8)
+  %v85 = getelementptr i8, ptr %v59, i64 0
+  %v86 = load i64, ptr %v59
+  %v88 = call i1 @term.lang.release(ptr %v85, i64 %v86, i64 8)
+  %v92 = load i64, ptr %v80
+  %v93 = getelementptr i8, ptr %v80, i64 0
+  %v94 = load i64, ptr %v80
   %v96 = call i1 @term.lang.release(ptr %v93, i64 %v94, i64 8)
-  %v97 = getelementptr i8, ptr %v71, i64 0
-  %v98 = load i64, ptr %v71
-  %v100 = call i1 @term.lang.release(ptr %v97, i64 %v98, i64 8)
-  %v104 = load i64, ptr %v92
-  %v105 = getelementptr i8, ptr %v92, i64 0
-  %v106 = load i64, ptr %v92
-  %v108 = call i1 @term.lang.release(ptr %v105, i64 %v106, i64 8)
-  %v109 = add nuw nsw i64 %v87, %v104
-  %v111 = icmp eq i64 %v109, 0
-  %.sel28 = select i1 %v111, ptr @.str.2, ptr @.str.3
+  %v97 = add nuw nsw i64 %v75, %v92
+  %v99 = icmp eq i64 %v97, 0
+  %.sel28 = select i1 %v99, ptr @.str.2, ptr @.str.3
   store ptr %.sel28, ptr %.s29
-  %v112 = load ptr, ptr %.s29
-  %v117 = call i64 @"win/print.print_str~720ae93863"(ptr %v112)
+  %v100 = load ptr, ptr %.s29
+  %v105 = call i64 @"win/print.print_str~720ae93863"(ptr %v100)
   ret void
 }
 
 define internal range(i64 -719261, 2932997) i64 @gen_next_calendar_days(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
   %.s5 = alloca i64
-  %v7 = sub nuw nsw i64 %v0, 1
-  %v8 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v7)
-  %v9 = call i1 @gen_next_calendar_leap(i64 %v0)
-  %.sel4 = select i1 %v9, i64 1, i64 0
+  %v6 = sub nuw nsw i64 %v0, 1
+  %v7 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v6)
+  %v8 = call i1 @gen_next_calendar_leap(i64 %v0)
+  %.sel4 = select i1 %v8, i64 1, i64 0
   store i64 %.sel4, ptr %.s5
-  %v10 = load i64, ptr %.s5
-  %v13 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v10)
-  %v14 = add nsw i64 %v8, %v13
-  %v15 = add nsw i64 %v14, %v2
-  %v17 = sub nsw i64 %v15, 1
-  %v19 = sub nsw i64 %v17, 719162
-  ret i64 %v19
+  %v9 = load i64, ptr %.s5
+  %v12 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v9)
+  %v13 = add nsw i64 %v7, %v12
+  %v14 = add nsw i64 %v13, %v2
+  %v16 = sub nsw i64 %v14, 1
+  %v18 = sub nsw i64 %v16, 719162
+  ret i64 %v18
 }
 
 define internal i1 @gen_next_calendar_leap(i64 range(i64 1, 10000) %v0) #0 {
@@ -603,16 +603,16 @@ entry:
 
 define internal range(i64 -62135596800000, 253402300799001) i64 @gen_next_calendar_moment(i64 range(i64 1, 32) %v0, i64 range(i64 0, 24) %v1, i64 range(i64 0, 60) %v2, i64 range(i64 1, 13) %v3, i64 range(i64 0, 1) %v4, i64 range(i64 0, 60) %v5, i64 range(i64 1, 8) %v6, i64 range(i64 1, 10000) %v7) #0 {
 entry:
-  %v11 = call i64 @gen_next_calendar_days(i64 %v7, i64 %v3, i64 %v0)
-  %v13 = mul nsw i64 %v11, 24
-  %v14 = add nsw i64 %v13, %v1
-  %v16 = mul nsw i64 %v14, 60
-  %v17 = add nsw i64 %v16, %v2
-  %v19 = mul nsw i64 %v17, 60000
-  %v21 = mul nuw nsw i64 %v5, 1000
-  %v22 = add nsw i64 %v19, %v21
-  %v23 = add nsw i64 %v22, %v4
-  ret i64 %v23
+  %v10 = call i64 @gen_next_calendar_days(i64 %v7, i64 %v3, i64 %v0)
+  %v12 = mul nsw i64 %v10, 24
+  %v13 = add nsw i64 %v12, %v1
+  %v15 = mul nsw i64 %v13, 60
+  %v16 = add nsw i64 %v15, %v2
+  %v18 = mul nsw i64 %v16, 60000
+  %v20 = mul nuw nsw i64 %v5, 1000
+  %v21 = add nsw i64 %v18, %v20
+  %v22 = add nsw i64 %v21, %v4
+  ret i64 %v22
 }
 
 define internal range(i64 -1, 10000) i64 @gen_next_calendar_number(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 4, 140737488355320) %v2) #0 {
@@ -964,17 +964,17 @@ entry:
   ret i1 false
 .else18:
   %v34 = call i64 @gen_next_calendar_length(i64 %v0, i64 %v1)
-  %v36 = icmp samesign sle i64 %v2, %v34
-  ret i1 %v36
+  %v35 = icmp samesign sle i64 %v2, %v34
+  ret i1 %v35
 }
 
 define internal range(i64 1, 8) i64 @gen_next_calendar_weekday(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
-  %v6 = call i64 @gen_next_calendar_days(i64 %v0, i64 %v1, i64 %v2)
-  %v8 = add nsw i64 %v6, 719162
-  %v10 = srem i64 %v8, 7
-  %v12 = add nuw nsw i64 %v10, 1
-  ret i64 %v12
+  %v5 = call i64 @gen_next_calendar_days(i64 %v0, i64 %v1, i64 %v2)
+  %v7 = add nsw i64 %v5, 719162
+  %v9 = srem i64 %v7, 7
+  %v11 = add nuw nsw i64 %v9, 1
+  ret i64 %v11
 }
 
 define internal range(i64 0, 16777216) i64 @gen_next_names_free(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 4294967296) %v1) #0 {

@@ -62,25 +62,25 @@ func GenTable(v0 []byte) string {
 		e77 = ((int(v19[int(v51[v78])]) * 512) + v78)
 		v77[v78] = e77
 	}
-	v84 := make([]int, v50)
-	var v87 int = 0
-	v88 := v84
-	for ; ; v87 = (v87 + 1) {
-		if (v87 >= v50) {
+	v84 := len(v77)
+	v85 := make([]int, v50)
+	var v88 int = 0
+	v89 := v85
+	for ; ; v88 = (v88 + 1) {
+		if (v88 >= v50) {
 			break
 		}
-		var v98 int
-		if (v87 < len(v77)) {
-			v98 = v77[v87]
+		var v97 int
+		if (v88 < len(v77)) {
+			v97 = v77[v88]
 		} else {
-			v98 = 0
+			v97 = 0
 		}
-		v88[v87] = v98
+		v89[v88] = v97
 		continue
 	}
-	v106 := len(v77)
-	var v110 int = (v106 >> 1)
-	v111 := v88
+	var v110 int = (v84 >> 1)
+	v111 := v89
 	for {
 		if (v110 == 0) {
 			break
@@ -88,10 +88,10 @@ func GenTable(v0 []byte) string {
 		var v124 int = (v110 - 1)
 		v125 := v111
 		for {
-			if (((2 * v124) + 1) < v106) {
+			if (((2 * v124) + 1) < v84) {
 				v138 := ((2 * v124) + 1)
 				var v154 int
-				if (((v138 + 1) < v106) && (v125[(v138 + 1)] < v125[v138])) {
+				if (((v138 + 1) < v84) && (v125[(v138 + 1)] < v125[v138])) {
 					v154 = (v138 + 1)
 				} else {
 					v154 = v138
@@ -115,7 +115,7 @@ func GenTable(v0 []byte) string {
 	v178 := v74
 	v179 := v76
 	v180 := v111
-	var v181 int = v106
+	var v181 int = v84
 	for ; ; v176 = (v176 + 1) {
 		if (v181 > 1) {
 			v197 := v180[0]

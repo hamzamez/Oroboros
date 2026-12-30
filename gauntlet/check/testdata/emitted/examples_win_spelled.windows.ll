@@ -124,94 +124,94 @@ entry:
   br label %.join36
 .join36:
   %.agg42 = call { i64, ptr, i64 } @gen_windows_rpcdce_RpcStringBindingComposeA(ptr @.str.0, ptr @.str.2, ptr @.str.3, ptr @.str.4, ptr @.str.5)
-  %v41 = extractvalue { i64, ptr, i64 } %.agg42, 0
-  %v42 = extractvalue { i64, ptr, i64 } %.agg42, 1
-  %v43 = extractvalue { i64, ptr, i64 } %.agg42, 2
-  %v45 = call i64 @gen_say(ptr @.str.6, i64 %v41, ptr %v42)
-  %v46 = getelementptr i8, ptr %v42, i64 0
-  %v47 = getelementptr i8, ptr %v46, i64 0
-  %v48 = load i64, ptr %v46
-  %v50 = call i1 @term.lang.text_drop(ptr %v47, i64 %v48, i64 1)
+  %v40 = extractvalue { i64, ptr, i64 } %.agg42, 0
+  %v41 = extractvalue { i64, ptr, i64 } %.agg42, 1
+  %v42 = extractvalue { i64, ptr, i64 } %.agg42, 2
+  %v44 = call i64 @gen_say(ptr @.str.6, i64 %v40, ptr %v41)
+  %v45 = getelementptr i8, ptr %v41, i64 0
+  %v46 = getelementptr i8, ptr %v45, i64 0
+  %v47 = load i64, ptr %v45
+  %v49 = call i1 @term.lang.text_drop(ptr %v46, i64 %v47, i64 1)
   %.c47 = trunc i64 32780 to i32
-  %v54 = call ptr @CertAlgIdToOID(i32 %.c47)
-  %v55 = icmp eq ptr %v54, null
-  br i1 %v55, label %.then49, label %.else50
+  %v52 = call ptr @CertAlgIdToOID(i32 %.c47)
+  %v53 = icmp eq ptr %v52, null
+  br i1 %v53, label %.then49, label %.else50
 .then49:
   store i64 1, ptr %.s52
   store ptr null, ptr %.s53
   br label %.join51
 .else50:
   store i64 0, ptr %.s52
-  store ptr %v54, ptr %.s53
+  store ptr %v52, ptr %.s53
   br label %.join51
 .join51:
-  %v56 = load i64, ptr %.s52
-  %v57 = load ptr, ptr %.s53
-  %v62 = call i64 @gen_told(ptr @.str.7, i64 %v56, ptr %v57)
+  %v54 = load i64, ptr %.s52
+  %v55 = load ptr, ptr %.s53
+  %v60 = call i64 @gen_told(ptr @.str.7, i64 %v54, ptr %v55)
   %.c55 = trunc i64 32772 to i32
-  %v66 = call ptr @CertAlgIdToOID(i32 %.c55)
-  %v67 = icmp eq ptr %v66, null
-  br i1 %v67, label %.then57, label %.else58
+  %v63 = call ptr @CertAlgIdToOID(i32 %.c55)
+  %v64 = icmp eq ptr %v63, null
+  br i1 %v64, label %.then57, label %.else58
 .then57:
   store i64 1, ptr %.s60
   store ptr null, ptr %.s61
   br label %.join59
 .else58:
   store i64 0, ptr %.s60
-  store ptr %v66, ptr %.s61
+  store ptr %v63, ptr %.s61
   br label %.join59
 .join59:
-  %v68 = load i64, ptr %.s60
-  %v69 = load ptr, ptr %.s61
-  %v74 = call i64 @gen_told(ptr @.str.8, i64 %v68, ptr %v69)
+  %v65 = load i64, ptr %.s60
+  %v66 = load ptr, ptr %.s61
+  %v71 = call i64 @gen_told(ptr @.str.8, i64 %v65, ptr %v66)
   %.c63 = trunc i64 0 to i32
-  %v78 = call ptr @ldap_err2stringA(i32 %.c63)
-  %v79 = icmp eq ptr %v78, null
-  br i1 %v79, label %.then65, label %.else66
+  %v74 = call ptr @ldap_err2stringA(i32 %.c63)
+  %v75 = icmp eq ptr %v74, null
+  br i1 %v75, label %.then65, label %.else66
 .then65:
   store i64 1, ptr %.s68
   store ptr null, ptr %.s69
   br label %.join67
 .else66:
   store i64 0, ptr %.s68
-  store ptr %v78, ptr %.s69
+  store ptr %v74, ptr %.s69
   br label %.join67
 .join67:
-  %v80 = load i64, ptr %.s68
-  %v81 = load ptr, ptr %.s69
-  %v86 = call i64 @gen_told(ptr @.str.9, i64 %v80, ptr %v81)
+  %v76 = load i64, ptr %.s68
+  %v77 = load ptr, ptr %.s69
+  %v82 = call i64 @gen_told(ptr @.str.9, i64 %v76, ptr %v77)
   %.c71 = trunc i64 49 to i32
-  %v90 = call ptr @ldap_err2stringA(i32 %.c71)
-  %v91 = icmp eq ptr %v90, null
-  br i1 %v91, label %.then73, label %.else74
+  %v85 = call ptr @ldap_err2stringA(i32 %.c71)
+  %v86 = icmp eq ptr %v85, null
+  br i1 %v86, label %.then73, label %.else74
 .then73:
   store i64 1, ptr %.s76
   store ptr null, ptr %.s77
   br label %.join75
 .else74:
   store i64 0, ptr %.s76
-  store ptr %v90, ptr %.s77
+  store ptr %v85, ptr %.s77
   br label %.join75
 .join75:
-  %v92 = load i64, ptr %.s76
-  %v93 = load ptr, ptr %.s77
-  %v98 = call i64 @gen_told(ptr @.str.10, i64 %v92, ptr %v93)
+  %v87 = load i64, ptr %.s76
+  %v88 = load ptr, ptr %.s77
+  %v93 = call i64 @gen_told(ptr @.str.10, i64 %v87, ptr %v88)
   %.c79 = getelementptr inbounds i8, ptr @.str.11, i64 8
-  %v102 = call ptr @ldap_dn2ufnA(ptr %.c79)
-  %v103 = icmp eq ptr %v102, null
-  br i1 %v103, label %.then81, label %.else82
+  %v96 = call ptr @ldap_dn2ufnA(ptr %.c79)
+  %v97 = icmp eq ptr %v96, null
+  br i1 %v97, label %.then81, label %.else82
 .then81:
   store i64 1, ptr %.s84
   store ptr null, ptr %.s85
   br label %.join83
 .else82:
   store i64 0, ptr %.s84
-  store ptr %v102, ptr %.s85
+  store ptr %v96, ptr %.s85
   br label %.join83
 .join83:
-  %v104 = load i64, ptr %.s84
-  %v105 = load ptr, ptr %.s85
-  %v110 = call i64 @gen_told(ptr @.str.12, i64 %v104, ptr %v105)
+  %v98 = load i64, ptr %.s84
+  %v99 = load ptr, ptr %.s85
+  %v104 = call i64 @gen_told(ptr @.str.12, i64 %v98, ptr %v99)
   ret void
 }
 

@@ -13,8 +13,8 @@ func TestTwoTablesDieAtOneLoopsEnd(t *testing.T) {
 	const src = `use win/print
 fn step(a ∈ Array(0..255) inout, b ∈ Array(0..255) inout, n ∈ 0..99) (0..510) { a[n] := n; b[n + 1] := n; a[0] + b[1] }
 export fn main() {
-    var a := array { 0 : k ∈ 0..255 }
-    var b := array { 0 : k ∈ 0..1023 }
+    var a := array { k % 256 : k ∈ 0..255 }
+    var b := array { k % 256 : k ∈ 0..1023 }
     c = loop n = 0 {
         n >= 99 -> n
         else -> if step(a, b, n) > 400 { n } else { again(n + 1) }

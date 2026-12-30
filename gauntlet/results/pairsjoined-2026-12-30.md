@@ -16,6 +16,11 @@
 - **A refusal that names what takes a thing** named twenty-five functions for an image never unloaded, `UnloadImage` the last but one (their wall 54). It names those after which nothing is owed, and which a program can call. `PlantTakersAll`.
 - **A function written where it is given had a new address each time it was given to C**, also out of one variable (their wall 52), where C finds what to take off by its address. A λ is its text and what it is bound in: out of one variable it is one text over one environment, touching the same slots, so it is the function given before. Written at two places, or answered by a maker at two arguments, it is two. `PlantKeptAtEachGift`.
 
+## Found by the round before the merge
+
+- **The second judge took a host's word for the program's proof**, of a call taken apart from its error (`#raw:go/os/File:ReadAt`): it cut the name at the first `#`, which is where such a name begins, and so stopped `io/cmp.oro`, a right program, where its made-up host read more than a buffer holds. Main's judge does so too of a table written `array { 0 : _ ∈ … }`. `PlantRawCallsWordProven`.
+- Two witnesses had their tables of zeros by a named index, known now as any other's: one refusal says the length it finds false, and the order of two tables given back is asked with tables that hold something.
+
 ## Paid and bought
 
 - **Emitted text**: of 487 programs a target, 23 change on Windows, 18 on Go, 4 on the browser's JavaScript and 5 on the JVM; the rest is main's to the byte. No program is refused that was not. Go's `etag` is 185 lines where it was 353, `letter` 345 of 372, `levels` 236 of 263. On Windows a loop that writes zeros, a byte a round, is one call of `RtlZeroMemory` or none, the block being the host's zeroed one; where a program had no such call before, its helper is in the text, so `figures` grows by 131 lines.

@@ -75,6 +75,10 @@ func TestARunGoesIntoABody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cmp, err := os.ReadFile("../../examples/io/cmp.oro") // how far a file was read is Go's word, of a call that may fail
+	if err != nil {
+		t.Fatal(err)
+	}
 	cases := []struct {
 		what, target, src string
 		plant             *bool
@@ -85,6 +89,7 @@ func TestARunGoesIntoABody(t *testing.T) {
 		{"the unsigned word", "windows", string(words), &ir.PlantAnyWordIsSigned},
 		{"a declaration's symbol", "go", blockKept, &ir.PlantSymbolChanges},
 		{"a host's word", "windows", readKept, &ir.PlantHostsWordProven},
+		{"the word of a call that may fail", "go", string(cmp), &ir.PlantRawCallsWordProven},
 	}
 	for _, c := range cases {
 		if n, err := compile(c.target, c.src); err != nil || n != 0 {

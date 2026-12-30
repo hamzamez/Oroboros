@@ -49,8 +49,9 @@ pg_quoted = alt(pg_between(34, 34, pg_but(34)), pg_between(39, 39, pg_but(39)))
 pg_set = pg_between(91, 93, alt(range(0, 91), range(94, 255)))
 `)
 	eval.PlantRuleGraphForgotten = true
+	eval.PlantLoopColdEachRound = true // its loops begun again where they ended a round before are staged within the limit (warmloop-2026-12-30)
 	err = run("../../targets", "testdata/notation/pegjson.oro", "go", exe, unfolded, false, false, "")
-	eval.PlantRuleGraphForgotten = false
+	eval.PlantRuleGraphForgotten, eval.PlantLoopColdEachRound = false, false
 	if err == nil || !strings.Contains(err.Error(), "step limit") {
 		t.Errorf("under PlantRuleGraphForgotten the grammar of grammars, unfolded, should pass staging's step limit: %v", err)
 	}

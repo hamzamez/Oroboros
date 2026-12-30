@@ -29,6 +29,12 @@ func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 	if ProveHook != nil || NoCache {
 		return "", false
 	}
+	text := proofText(tg, f) + fmt.Sprintf("\nchecked %v", checked)
+	return instanceCacheKey(tg, "proof", f.Name, text, text)
+}
+
+// proofText is f with its claims, and what the target says of each operation it calls.
+func proofText(tg *emit.Target, f *Func) string {
 	g := f
 	if PlantVerdictWithoutClaims {
 		g = f.Clone()
@@ -42,7 +48,6 @@ func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 		text = strings.Join(slices.Compact(ls), " ")
 	}
 	b.WriteString(text)
-	fmt.Fprintf(&b, "\nchecked %v", checked)
 	if !PlantVerdictWithoutHost {
 		names := map[string]bool{}
 		f.Walk(func(r *Region) {
@@ -63,7 +68,7 @@ func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 			}
 		}
 	}
-	return instanceCacheKey(tg, "proof", f.Name, b.String(), b.String())
+	return b.String()
 }
 
 // provenBefore is whether a proof is stored under key; what it asked is counted as asked.

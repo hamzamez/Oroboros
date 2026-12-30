@@ -191,6 +191,7 @@ type simplex struct {
 	pdep   []uint64
 	ints   int
 	steps  int
+	work   int // what has been written and read: a pivot's cells, and the formulas a choice reads again
 	// clock counts the moves of a bound or a proposition, and moved and said are when each variable's and each proposition's was last, as undone: what a disjunction
 	// says is of its variables alone, so one seen since is not read again (unmoved).
 	clock       int32
@@ -294,6 +295,7 @@ func (s *simplex) pivot(r, c int) {
 		}
 		if k, ok := s.at(q, c); ok {
 			s.scratch = substituted(s.scratch, s.rows[q], row, c, k)
+			s.work += len(s.scratch)
 			s.rows[q] = append(s.rows[q][:0], s.scratch...)
 		}
 	}
@@ -444,20 +446,22 @@ var (
 
 // Context is the linear forms and the propositions of formulas that are decided many times over: each formula is read once.
 type Context struct {
-	vars  map[string]int
-	forms map[string]int
-	ps    map[string]int
-	of    [][]cell // a form's variables; none for a variable
-	memo  map[*Formula][2]*qf
-	ints  int
-	local []int32 // where a form is in the decision in hand
-	used  []int
-	most  int                   // how many choices a search may make, 0 for no bound (Within)
-	want  bool                  // the values a search ends with are asked for (lazy.go),
-	found *model                // and are these
-	known func() (Result, bool) // where a question that has gone long may have been answered before (Remembering),
-	since time.Time             // and when it began
-	Long  func()                // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
+	vars    map[string]int
+	forms   map[string]int
+	ps      map[string]int
+	of      [][]cell // a form's variables; none for a variable
+	memo    map[*Formula][2]*qf
+	ints    int
+	local   []int32 // where a form is in the decision in hand
+	used    []int
+	most    int                   // how many choices a search may make, 0 for no bound (Within)
+	want    bool                  // the values a search ends with are asked for (lazy.go),
+	found   *model                // and are these
+	known   func() (Result, bool) // where a question that has gone long may have been answered before (Remembering),
+	since   time.Time             // and when it began
+	left    int                   // the work a question of many searches may still do, where counted is set (Lazily)
+	counted bool
+	Long    func() // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
 }
 
 // Remembering is Quick, and once the question has taken long it asks known, one time, whether it has an answer already: that is the answer then, and the search ends. A short question asks nobody, a look costing more than its search.
@@ -501,6 +505,13 @@ type quick struct {
 	cut   bool
 	made  int  // the choices made
 	model bool // the search ended on integer values that satisfy everything it read
+}
+
+// afford ends a search whose question has done the work it may.
+func (q *quick) afford() {
+	if q.counted && q.work > q.left {
+		panic(errBudget)
+	}
 }
 
 func (q *Context) variable(x string) int {
@@ -898,6 +909,8 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	for {
 		changed := false
 		ors = ors[:0]
+		q.work += len(work)
+		q.afford()
 		for i := 0; i < len(work); i++ {
 			f, dep := work[i].f, work[i].dep
 			switch f.k {
@@ -1228,6 +1241,7 @@ var quickEnded func(q *quick)
 func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	q := &quick{Context: c, limit: limit}
 	defer func() {
+		c.left -= q.work
 		if quickEnded != nil {
 			quickEnded(q)
 		}

@@ -51,7 +51,7 @@ func answerPath(kind string, hyps []*presburger.Formula, last bool) (dir, path s
 		kind = "answer"
 	}
 	h := sha256.New()
-	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%d %d %v %d %d %v %d\x00", kind, code, core.ActivePlantsOf("presburger"), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
+	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%d %d %v %d %d %d %v %d\x00", kind, code, core.ActivePlantsOf("presburger"), QuickChoices, presburger.LazyRounds, presburger.LazyTaken, presburger.LazyWork, presburger.RowBudget, presburger.MemoBound, last, len(hyps))
 	if PlantAnswerOfTheCompiler {
 		h.Write([]byte(exeHash()))
 	}

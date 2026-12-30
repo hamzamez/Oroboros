@@ -15,6 +15,13 @@ import (
 // search they make is past its budget, fewer, which makes another.
 var LazyRounds, LazyTaken = 60, []int{8, 3, 1}
 
+// LazyWork is the work one question's searches may do, all of them: the cells their pivots write and the facts their choices read again. Each search had an end of its own and there are hundreds, so a false claim of four lines, with 29,395 facts of one table's reads, took 292 million and minutes, and was
+// refused all the same. Of 3,103 questions of the corpus the most that ended in a proof did 20 million (guardbounds-2026-12-30).
+var LazyWork = 80_000_000
+
+// PlantLazyUncounted ends each search by its own budget alone (TestAQuestionsSearchesHaveOneBudget).
+var PlantLazyUncounted bool
+
 // model is values found to satisfy some formulas.
 type model struct {
 	ints  map[string]*big.Rat
@@ -27,6 +34,8 @@ func (c *Context) Lazily(fs []*Formula, last bool) Result {
 	if len(fs) == 0 {
 		return Unknown
 	}
+	c.left, c.counted = LazyWork, !PlantLazyUncounted
+	defer func() { c.counted = false }()
 	for _, n := range LazyTaken {
 		switch r, all := c.lazily(fs, n); {
 		case r == Unsat:
@@ -66,6 +75,7 @@ func (c *Context) lazily(fs []*Formula, most int) (r Result, all bool) {
 			return Unknown, false
 		}
 		var broken []int
+		c.left -= len(fs)
 		for i, f := range fs {
 			if v, known := m.holds(f); !in[i] && known && !v {
 				broken = append(broken, i)

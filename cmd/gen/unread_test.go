@@ -15,7 +15,7 @@ func TestAQuantifierWhoseVariableIsUnread(t *testing.T) {
 		return "export fn f(t ∈ Array(0..99), n ∈ 0..1000, some ∈ 0..1, y ∈ 0..99) (Int) where " + where + " {\n    " + body + "\n}\n"
 	}
 	const best = "best = if some == 0 { t[n] } else if t[n] > y { t[n] } else { y }\n    assert ∀ k ∈ 0..n : t[k] <= best\n    best"
-	pass := lawCase{"the greatest, the least and the sum in one pass", onePass, ""}
+	pass := lawCase{"two tables' greatest, one's least and its sum in one pass", onePass, ""}
 	next := lawCase{"the greatest so far, and one more", of("n < len(t) && (∀ k ∈ 0..n - 1 : some == 1) && (∀ k ∈ 0..n - 1 : t[k] <= y)", best), ""}
 	none := lawCase{"of nothing it says nothing", of("∀ k ∈ 0..n - 1 : some == 1", "assert some == 1\n    1"), "an `assert`"}
 	for _, c := range []lawCase{
@@ -46,13 +46,13 @@ func TestAQuantifierWhoseVariableIsUnread(t *testing.T) {
 }
 
 const onePass = `use next/algebra
-export fn f(t ∈ Array(0..99)) (Int) where len(t) < 1000 {
-    (some, y, low, s) = loop i = 0, some = 0, y = 0, low = 0, s = 0
-        invariant 0 <= i && i <= len(t) && 0 <= some && some <= 1 && (∀ k ∈ 0..i - 1 : some == 1) && (∀ k ∈ 0..i - 1 : t[k] <= y) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == y)) && (∀ k ∈ 0..i - 1 : low <= t[k]) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == low)) && s == algebra.folded(t, i, algebra.sum)
+export fn f(t ∈ Array(0..99), u ∈ Array(0..99)) (Int) where len(t) < 1000 && len(u) == len(t) {
+    (some, y, low, z, s) = loop i = 0, some = 0, y = 0, low = 0, z = 0, s = 0
+        invariant 0 <= i && i <= len(t) && 0 <= some && some <= 1 && (∀ k ∈ 0..i - 1 : some == 1) && (∀ k ∈ 0..i - 1 : t[k] <= y) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == y)) && (∀ k ∈ 0..i - 1 : low <= t[k]) && (∀ k ∈ 0..i - 1 : u[k] <= z) && (some == 0 || (∃ k ∈ 0..i - 1 : u[k] == z)) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == low)) && s == algebra.folded(t, i, algebra.sum)
     {
-        i >= len(t) -> (some, y, low, s)
-        else -> { x = t[i]; again(i + 1, 1, if some == 0 { x } else if x > y { x } else { y }, if some == 0 { x } else if x < low { x } else { low }, s + x) }
+        i >= len(t) -> (some, y, low, z, s)
+        else -> { x = t[i]; w = u[i]; again(i + 1, 1, if some == 0 { x } else if x > y { x } else { y }, if some == 0 { x } else if x < low { x } else { low }, if some == 0 { w } else if w > z { w } else { z }, s + x) }
     }
-    y + low + some + s
+    y + low + z + some + s
 }
 `

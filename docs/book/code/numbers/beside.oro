@@ -1,0 +1,9 @@
+set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
+
+export fn floored(below ∈ Bool, x ∈ Small) (F64) {
+    if below { 0 } else { x }
+}
+
+export fn capped(n ∈ 0..1000) (Int) {
+    if n > 5 { 1 } else { n }
+}

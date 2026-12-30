@@ -1,0 +1,19 @@
+use io
+use num
+use double
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int     -> decimal(x)
+        D(k, T) -> num.decimal(x, k)
+        F64     -> double.decimal(x)
+        String  -> x
+    }
+}
+
+export fn main() {
+    io.print_line(text(D(2, 0..1000), 12.5))
+    io.print_line(text(D(3, 0..10), 0.25))
+    io.print_line(text(F64, round(F64, 0.1)))
+    io.print_line(text(0..9, 7))
+}

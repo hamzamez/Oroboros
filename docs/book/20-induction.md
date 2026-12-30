@@ -341,6 +341,77 @@ The first assertion holds. The second asks how often 0 can be taken from 0, and 
 is not a question. (With the equation applied there, `times(0, 0)` would be `times(0, 0) + 1`, and
 the compiler would believe that 0 is 1.)
 
+### A question, said the same way
+
+`odds` answers a number. A function of the logic may answer yes or no as well, and then it is the
+word for a property that no formula of chapter 19 could spell out step by step. "The first n
+entries are in order" is one: the first n − 1 are, and the last two of them are. Here it is, with
+a loop that claims to compute it and does not:
+
+<!-- file docs/book/code/induction/no-in-order.oro -->
+```oro
+// are the first n entries in order?
+fn sorted(t ∈ Array(Int), n ∈ Nat) (Bool) {
+    if n <= 1 { true } else { sorted(t, n - 1) && t[n - 2] <= t[n - 1] }
+}
+
+export fn in_order(t ∈ Array(-1000..1000)) (r ∈ Bool) ensure r == sorted(t, len(t)) {
+    loop i = 0, ok = true invariant 0 <= i && i <= len(t) && ok == sorted(t, i) {
+        i >= len(t) -> ok
+        else -> again(i + 1, i == 0 || t[i - 1] <= t[i])
+    }
+}
+```
+
+<!-- gen go docs/book/code/induction/no-in-order.oro -->
+```
+oro: in-order, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= i && i <= len(t) && ok == sorted(t, i)
+  false at: t = array { 1, -996, 1 }, i = 3, ok = true
+```
+
+The loop keeps only the last comparison. In the table 1, −996, 1 the last pair is in order and
+the first is not, so `ok` ends as true and `sorted(t, 3)` is false. The compiler found that table
+by itself. Every turn has to carry what the turns before found:
+
+<!-- file docs/book/code/induction/in-order.oro -->
+```oro
+// are the first n entries in order?
+fn sorted(t ∈ Array(Int), n ∈ Nat) (Bool) {
+    if n <= 1 { true } else { sorted(t, n - 1) && t[n - 2] <= t[n - 1] }
+}
+
+export fn in_order(t ∈ Array(-1000..1000)) (r ∈ Bool) ensure r == sorted(t, len(t)) {
+    loop i = 0, ok = true invariant 0 <= i && i <= len(t) && ok == sorted(t, i) {
+        i >= len(t) -> ok
+        else -> again(i + 1, ok && (i == 0 || t[i - 1] <= t[i]))
+    }
+}
+```
+
+<!-- gen go docs/book/code/induction/in-order.oro -->
+```go
+func InductionInOrder(v0 []int16) bool {
+    var v4 int = 0
+    var v5 bool = true
+    for ; ; v4 = (v4 + 1) {
+        if (v4 >= len(v0)) {
+            break
+        }
+        v5 = (v5 && ((v4 == 0) || (int(v0[(v4 - 1)]) <= int(v0[v4]))))
+        continue
+    }
+    return v5
+}
+```
+
+`sorted` is nowhere in the Go, as `odds` was nowhere. Its equation is read the same way: wherever
+a claim says `sorted(t, n)`, the compiler knows it is true if n is at most 1, and otherwise
+`sorted(t, n - 1)` and one comparison. The invariant `ok == sorted(t, i)` is an equality of two
+truth values, which holds where both are true or both are false.
+
+A function of the logic answers a number or a truth, `(Int)` or `(Bool)`, and nothing else: one
+that answers a text or a table is refused.
+
 ---
 
 ## 20.3 The sum of a table
@@ -1044,7 +1115,8 @@ fn clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 
 ```
 
 `k` divides `n` where `left(n, k)` is 0. A number is prime where nothing from 2 up to one below it
-divides it, `clean(n, n - 1) == 1`. (A function of the logic answers integers, so yes and no are 1 and 0.) Nothing
+divides it, `clean(n, n - 1) == 1`. (`clean` could answer true and false, as §20.2's `sorted` does. It answers 1
+and 0 because those are the numbers the sieve's table holds, so the claim below is a plain equality.) Nothing
 here is efficient, and nothing has to be. It is the definition, as short as it can be made, because
 the definition is the one part nobody can check for you.
 
@@ -1197,7 +1269,7 @@ recursive definition a meaning. They were in somebody's head.
   fact from there.
 - **A theorem may use itself at a smaller argument.** One parameter has a least value and falls at every
   mention. That is induction. The case where nothing is smaller must hold by itself.
-- **`fn f(x ∈ S) (Int) { e }`, where `e` calls `f`**, is a function of the logic. It names what a thing
+- **`fn f(x ∈ S) (Int) { e }`, where `e` calls `f`**, is a function of the logic, and so is one in `(Bool)`. It names what a thing
   *is*, by an equation that mentions itself at something smaller. It is never run, and stands only in claims.
 - **An invariant that says `s == f(i)`** ties a loop to its meaning. When it is refused and you
   believe it, the missing idea is a theorem.
@@ -1210,8 +1282,7 @@ recursive definition a meaning. They were in somebody's head.
 
 Not built, each waiting for a program that needs it:
 
-- **A function of the logic whose values are true or false**, so "is sorted" is written out as a `∀`,
-  and `clean` above answers 1 and 0.
+- **A function of the logic whose values are texts, tables or anything but numbers and truths.**
 - **Two functions of the logic that use each other**, and an induction in which several parameters fall
   together.
 - **A choice before a proof's end.** The cases of a proof are its last step.

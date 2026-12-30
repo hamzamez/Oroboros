@@ -1,0 +1,6 @@
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn winner(names ∈ Array(String), order ∈ Array(0..1000)) (String)
+    where len(order) > 0 && (∀ i ∈ 0..len(order) - 1 : order[i] < len(names)) {
+    names[last(0..len(names) - 1, order)]
+}

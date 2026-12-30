@@ -1,0 +1,11 @@
+// are the first n entries in order?
+fn sorted(t ∈ Array(Int), n ∈ Nat) (Bool) {
+    if n <= 1 { true } else { sorted(t, n - 1) && t[n - 2] <= t[n - 1] }
+}
+
+export fn in_order(t ∈ Array(-1000..1000)) (r ∈ Bool) ensure r == sorted(t, len(t)) {
+    loop i = 0, ok = true invariant 0 <= i && i <= len(t) && ok == sorted(t, i) {
+        i >= len(t) -> ok
+        else -> again(i + 1, i == 0 || t[i - 1] <= t[i])
+    }
+}

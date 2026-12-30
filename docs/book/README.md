@@ -2081,7 +2081,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      the arms cover the value is a claim, proven here by the set. The chapter's `case` has its two arms.
 397. **A function by the cases of its set that calls itself at the whole set is refused as a function of the logic**
      (2026-12-29, §21.4, `code/sets/no-whole.oro`): `text(S, x)` inside the arm `A × B` gives *text(Int × String) calls
-     itself and is in String: such a function's values are integers, `(Int)` … (ADR 0230)*. The rule that was broken is
+     itself and is in String: such a function's values are integers or truths, `(Int)` or `(Bool)` … (ADR 0230)*
+     (the words since L223). The rule that was broken is
      ADR 0317's item 4, at a part's set and at no other, and the refusal does not say it. The same text comes for a call
      at a named set that is no part.
 398. **A value whose header says `Option(Int)` has its set asked for at the call** (2026-12-29, §21.7): with
@@ -2106,6 +2107,20 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 404. **A call that answers `()` is a `val` with its operand's range** (2026-12-29, §25.9): `(val (%1 (int 42 42)) (call
      io.print-int %0))`, of `pub fn print_int(n ∈ Int) ()`. And the name is `io.print-int` where the target's file says
      `print_int`.
+405. **A counter-example writes a table of texts as numbers** (2026-12-30, met writing §14.6): with `names ∈
+     Array(String)` and `order ∈ Array(Int)`, the refusal of `names[last(Int, order)]` says *false at: names = array { 2,
+     2, 2 }, order = array { -73786971176764398075, 8 }, p = 8*. The 2s stand for texts. (`repro/finding-405/`.)
+406. **A call given an entry outside its set is reported by a later line** (2026-12-30, §14.6): `place = last(0..len(names)
+     - 1, array { 2, 0, 3 })` followed by `names[place]` is refused at the indexing, *array { "Ada", "Grace", "Edsger" }[3] is
+     an indexing, and its index is outside it*, two lines below the call that broke its `where`. Without the indexing
+     the refusal is the call's, in the set's words. Both are right; the first in the program's order would teach more.
+     (`repro/finding-406/`.)
+407. **The grid of a table of numbers is written `10⁻2ℤ`, and its refusal has no line** (2026-12-30, §14.6,
+     `code/tables/no-grids.oro`): *oro: first: a table of numbers is declared on the grid 10⁻2ℤ, and what is stored in it
+     is on 10⁻3ℤ: round it there (ADR 0318)*. The minus is raised and the 2 is not; and nothing says which line stores.
+408. **An entry is counted from 1 in one refusal and from 0 in another** (2026-12-30, §14.6): *last(0..2)'s parameter t
+     is in Array(0..2), and is given a value outside it: entry 3 is 3* names `t[2]` as entry 3, where *first's parameter
+     `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it* names the same kind of place as the program would.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -244,6 +244,69 @@ oro: main, line 11: text: its `case` on a set has no arm for Int × String
 That is a better answer than the `else` of §21.2 gave. A function that has no text for a pair now
 says so, at the call that asked for one.
 
+**A number with a point is no `Int`.** The same function, asked for the text of a price:
+
+<!-- file docs/book/code/sets/no-price.oro -->
+```oro
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+    }
+}
+
+export fn main() { io.print_line(text(D(2, 0..1000), 12.5)) }
+```
+
+<!-- gen go docs/book/code/sets/no-price.oro -->
+```
+oro: main, line 10: text: its `case` on a set has no arm for D(2, 0..1000)
+```
+
+Chapter 9's sets have arms of their own. `D(k, T)` takes a set of numbers with k places, and in
+its body `k` is that number of places and `T` the range the set was cut to. `F64` takes the
+doubles:
+
+<!-- file docs/book/code/sets/price.oro -->
+```oro
+use io
+use num
+use double
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int     -> decimal(x)
+        D(k, T) -> num.decimal(x, k)
+        F64     -> double.decimal(x)
+        String  -> x
+    }
+}
+
+export fn main() {
+    io.print_line(text(D(2, 0..1000), 12.5))
+    io.print_line(text(D(3, 0..10), 0.25))
+    io.print_line(text(F64, round(F64, 0.1)))
+    io.print_line(text(0..9, 7))
+}
+```
+
+<!-- run go docs/book/code/sets/price.oro -->
+```
+12.50
+0.250
+0.1
+7
+```
+
+A price is written with the places its set has, two for one and three for the other, because the
+arm was handed `k`. Nothing in the value 12.5 says how many places to write. The set does.
+
+For these the set has to be written at the call. Left out, an integer's set is `Int`; a number
+with a point has no such whole kind to fall back on, and `text(12.5)` is refused, asking for the
+set.
+
 ## 21.4 A pair, and a function that calls itself
 
 `Int × String` is the set of pairs of an integer and a text (§11.11). There are as many sets of
@@ -923,9 +986,28 @@ write a ratio as `3/4` because it "is a `Ratio`", and `raised` cannot leave a ye
 it "is a `Year`". Where a program wants that, it says so in the value: a variant `'pay(Int)`
 differs from `'year(Int)`, and the variant's arm is handed the name.
 
+**A set with a condition has no arm.** §19.11 gave a function a set written with a condition,
+the even numbers. A function that only moves its elements about takes it. One that goes by the
+cases of its set does not:
+
+<!-- file docs/book/code/sets/no-condition.oro -->
+```oro
+use io
+
+fn kind(S, x ∈ S) (String) { case S { Int -> "a number"; String -> "a text" } }
+
+export fn main() { io.print_line(kind(set { x ∈ Nat : x % 2 == 0 }, 4)) }
+```
+
+<!-- gen go docs/book/code/sets/no-condition.oro -->
+```
+oro: main, line 5: kind is given a set with a condition, which is not built for it: it goes by the cases of its set, says in its body that a value is in it, or is a function of the logic that calls itself and asks of its whole set (ADR 0319)
+```
+
+The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
+
 ## 21.12 What is not here
 
-- **A number with a point** has no arm yet. `case S` can ask for `Int` and for ranges of integers.
 - **Three in a row.** `A × B` takes pairs. `(1815, "Ada", 36)` is of `Int × String × Int`, which
   needs an arm of its own, `A × B × C`.
 - **A set written with `×` at a call.** `text(Int × String, p)` is refused. A set of pairs is
@@ -972,7 +1054,7 @@ used at.
 ## What to remember
 
 - **A set is made in a few ways**, and `case S { … }` has an arm for each: a set itself (`Int`,
-  `0..255`), `A × B`, `Array(T)`, `record { l ∈ T }`, `'c(T)`, `Option(T)`, and `else`.
+  `0..255`, `F64`), `D(k, T)`, `A × B`, `Array(T)`, `record { l ∈ T }`, `'c(T)`, `Option(T)`, and `else`.
 - **`S` is a set the function was given**, and the arm is chosen while compiling. The first that
   fits is taken. A set that fits none is refused, at the call.
 - **In an arm the parts have names**: `A` and `B`, `T`. In a record's arm `l` is each field's
@@ -986,9 +1068,10 @@ used at.
 
 ## Not built yet, and the decisions
 
-Not built: an arm for numbers with a point; a set written with `×` as an argument; a text of a
-module's own for a set of its own, which would be given to `show` and not found by it; one proof
-of a claim for all sets, where a body only moves and compares its elements.
+Not built: a set written with `×` as an argument; a text of a module's own for a set of its own,
+which would be given to `show` and not found by it; a set with a condition given to a function
+that goes by the cases of its set (§21.11); and one proof of a claim for all sets of a function
+that goes by cases, as §19.11's `last` has for being one that only moves its elements.
 
 Three things this chapter met are in the [findings](README.md): the refusal of §21.4's `no-whole`
 does not say the rule it enforces (397), a value whose header says `Option(Int)` still has to
@@ -1000,7 +1083,9 @@ Decisions: a definition over sets is a family, and a call makes its member
 given set is a part of
 ([0314](../decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md)); a definition may be
 by the cases of its set, and may call itself at a part's
-([0317](../decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md)); recursion is not in
+([0317](../decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md)); a set given to a call
+may have a condition, and where that is refused
+([0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)); recursion is not in
 the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)). The derivation is
 [parts-research](../parts-research.md), and what was measured is in
 [setcase](../../gauntlet/results/setcase-2026-12-29.md).

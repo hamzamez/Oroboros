@@ -914,6 +914,68 @@ No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is tha
 payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
 depends on the run is taken apart inside the choice that made it; §11.9 looks at it squarely.
 
+**The library answers this way.** Chapter 9 wrote a double as a text, `double.decimal`, and left
+the way back for here. `double.read` gives the double nearest the number a text says. Not every
+text says a number, so it answers an `Option(F64)`:
+
+<!-- file docs/book/code/doubles/read.oro -->
+```oro
+use io
+use double
+
+fn shown(s ∈ String) (String) {
+    case double.read(s) {
+        'some(x) -> double.decimal(x)
+        'none    -> "no number"
+    }
+}
+
+export fn main() {
+    io.print_line(shown("2.5"))
+    io.print_line(shown("6.02e23"))
+    io.print_line(shown("0.1000000000000000055511151231257827"))
+    io.print_line(shown("-0.30000000000000004"))
+    io.print_line(shown(".5"))
+    io.print_line(shown("1e999"))
+    io.print_line(shown("twelve"))
+}
+```
+
+<!-- run go docs/book/code/doubles/read.oro -->
+```
+2.5
+6.02e+23
+0.1
+-0.30000000000000004
+no number
+no number
+no number
+```
+
+<!-- run windows docs/book/code/doubles/read.oro -->
+```
+2.5
+6.02e+23
+0.1
+-0.30000000000000004
+no number
+no number
+no number
+```
+
+The third text has thirty-four digits after the point, and the double nearest to it is the one
+nearest to a tenth, which is printed as `0.1`. The fourth is read back to the very double that
+`0.1 + 0.2` gave: reading is the inverse of `double.decimal`, so a double written out and read
+again is the same double. A digit must stand before the point, so `.5` is no number here; and
+`1e999` is past the greatest double, so there is nothing near it to answer.
+
+Reading a decimal correctly is harder than it looks, because the nearest double may be decided by
+the thirtieth digit. William Clinger's paper of 1990, *How to read floating point numbers
+accurately*, showed which texts can be read with one multiplication or one division of two
+doubles that are exact, and so rounded once: those with at most 2⁵³ in their digits and a power
+of ten of at most 22. The library reads those that way. The rest it gives to the host's reader,
+and on Windows, which has none, to a reader of its own written in whole numbers.
+
 ### A plain value where an `Option` is taken
 
 A function that takes something or nothing says so in its header, `d ∈ Option(0..9)`. A caller who

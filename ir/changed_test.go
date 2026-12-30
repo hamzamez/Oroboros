@@ -120,7 +120,10 @@ func changedRuns(t *testing.T, r *rand.Rand, n int, by time.Time) (tried, accept
 		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
+		// what takes long is said while it does: a run ended by its time limit named neither its seed nor its program (guardbounds-2026-12-30)
+		late := time.AfterFunc(time.Minute, func() { fmt.Fprintf(os.Stderr, "%s, %s: over a minute\n", s.name, what) })
 		o, err := runFacts(t, p, "go", 25, r.Int63())
+		late.Stop()
 		if err != nil {
 			continue
 		}

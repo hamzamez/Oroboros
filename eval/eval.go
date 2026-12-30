@@ -3425,6 +3425,10 @@ func (e *ev) functionStatement(t App, as []Val) {
 
 // noVariant refuses a value that is taken apart as one.
 func (e *ev) noVariant(f Val) {
+	if e.hostSetOfVal(f) == "String" {
+		e.refuse("a `case` reads a variant's tag and its payload, and %s is a text, which is no variant: a text names a constructor of S in an arm `'c(T)` of a `case S`, with an `else` for one that names none, "+
+			"`case w { 'c -> 'c; 'c(U) -> 'c(e); else -> f }` (ADR 0317)", e.showVal(f))
+	}
 	e.refuse("a `case` reads a variant's tag and its payload, and %s is %s, which is no variant: a value of `Option(T)` "+
 		"is 'some(x) or 'none, written as such (ADR 0040, 0146)", e.showVal(f), e.hostSetOfVal(f))
 }

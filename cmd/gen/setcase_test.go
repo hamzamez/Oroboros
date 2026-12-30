@@ -112,6 +112,7 @@ fn known(x ∈ Option(C)) (Int) { case x { 'none -> 0; 'some(y) -> case y { 'red
 		{"one that holds two", is(`"pair"`, "10"), ""},
 		{"a text that names none", is(`"blue"`, "0"), ""},
 		{"a text not known", by("'c -> 'c; 'c(U) -> 'c(inf(U)); else -> d"), ""},
+		{"and no `else`", by("'c -> 'c; 'c(U) -> 'c(inf(U))"), "with an `else` for one that names none"},
 		{"the set it holds by the arm's own name", by("'c -> 'c; 'c(T) -> 'c(inf(T)); else -> d"), ""},
 		{"a value it may not hold", by("'c -> 'c; 'c(U) -> 'c(sup(U) + 1); else -> d"), "does not establish that its result is in C"},
 		{"the arms in another order", by("'c(U) -> 'c(inf(U)); 'c -> 'c; else -> d"), ""},

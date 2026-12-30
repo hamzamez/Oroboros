@@ -130,6 +130,73 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 	}
 }
 
+// logicLoop is a loop's value in a claim, from a state. WHERE EACH ROUND'S STATE IS KNOWN, whatever its guards are, the loop is what its rounds are, each inside the one before, `if t[0] != 0 { t[0] } else if t[1] != 0 { t[1] } else { 0 }`: its equation
+// μF = F(μF) opened as many times as the run has rounds, and the run is the proof that they are so many (ADR 0217 item 2). The code keeps its loop, for a claim is never printed. So an order by the fields of a record, one after the other, is an order,
+// and not a function with a loop in it, of which nothing is known. Any other state is a loop's. PlantLoopNotOpened; PlantOpenedRoundLost.
+func (e *ev) logicLoop(t Loop, en *env, state []Val, rounds *int) Val {
+	if *rounds++; *rounds > openedRounds || PlantLoopNotOpened || t.Body.jumps() && !static(tup{vs: state}) {
+		panic(undecided{loopInFormula})
+	}
+	return e.logicTail(t, en, t.Body, &env{state, en}, rounds)
+}
+
+// openedLoop is the same in the code a claim is proven on (element.go), where what is called has a promise and no formula, as an order of texts has. That code is the proof's and is not printed.
+func (e *ev) openedLoop(t Loop, en *env, inits []Val) (v Val, ok bool) {
+	if e.byCode == nil || e.logic != nil || PlantLoopNotOpened || !static(tup{vs: inits}) {
+		return nil, false
+	}
+	start, held, store := e.snap(), e.during, copyStore(e.store)
+	defer func() {
+		if x := recover(); x != nil {
+			if _, is := x.(undecided); !is {
+				panic(x)
+			}
+			e.back(held)
+			e.undo(start)
+			e.store = store
+			v, ok = nil, false
+		}
+	}()
+	rounds := 0
+	return e.logicLoop(t, en, inits, &rounds), true
+}
+
+// openedRounds is how many rounds of a loop a claim may be written out by.
+const openedRounds = 64
+
+// PlantLoopNotOpened leaves a claim over any loop undecided, as before (TestAClaimReadsALoopOfKnownRounds).
+var PlantLoopNotOpened bool
+
+// PlantOpenedRoundLost has a round that goes on answer what the first state's does, one round too few (TestAClaimReadsALoopOfKnownRounds).
+var PlantOpenedRoundLost bool
+
+func (e *ev) logicTail(l Loop, out *env, t Exp, en *env, rounds *int) Val {
+	if !t.jumps() {
+		return e.eval(t, en)
+	}
+	switch t := t.(type) {
+	case Again:
+		vs := e.evals(t.Args, en)
+		if PlantOpenedRoundLost && *rounds > 1 {
+			return vs[0]
+		}
+		return e.logicLoop(l, out, vs, rounds)
+	case If:
+		return e.chosen(t, e.eval(t.C, en), func() Val { return e.logicTail(l, out, t.A, en, rounds) }, func() Val { return e.logicTail(l, out, t.B, en, rounds) })
+	case The:
+		return e.logicTail(l, out, t.X, en, rounds)
+	case App:
+		if f, as := e.called(t, en); f != nil {
+			if g, ok := f.(clo); ok {
+				if as = heldBy(g.lam, as); len(g.lam.Params) == len(as) {
+					return e.logicTail(l, out, g.lam.Body, &env{as, g.env}, rounds)
+				}
+			}
+		}
+	}
+	panic(undecided{loopInFormula})
+}
+
 // PlantArmsBufferIsBare has a buffer made in a loop's arm be of bare values, whatever is stored in it (TestABufferOfALoopsArmLearnsItsShape).
 var PlantArmsBufferIsBare bool
 
@@ -142,7 +209,8 @@ func (e *ev) loop(t Loop, en *env) Val {
 	inv := e.inv
 	e.inv = nil
 	if e.logic != nil {
-		panic(undecided{loopInFormula})
+		rounds := 0
+		return e.logicLoop(t, en, e.evals(t.Inits, en), &rounds)
 	}
 	inits := e.evals(t.Inits, en)
 	if e.cur.closed {
@@ -156,6 +224,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 	defer func() { e.turn = wasTurn }()
 	e.carried(inits)
 	if v, ok := e.staticLoop(t, en, inits, inv); ok {
+		return v
+	}
+	if v, ok := e.openedLoop(t, en, inits); ok {
 		return v
 	}
 	if v, ok := e.textLoop(t, en, inits, inv); ok {

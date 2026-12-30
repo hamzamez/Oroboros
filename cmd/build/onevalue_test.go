@@ -111,7 +111,7 @@ func TestATreeOfSumsIsOneThing(t *testing.T) {
 	}
 	const mine = "the body does not establish its `ensure`"
 	oneBroken(t, "fenwick", fenwickLent, [][3]string{
-		{"    a[i] := m.op(a[i], x)\n", "", "put_once(0..2^32-1) requires"},                                                     // in the nodes and not in the things
+		{"    a[i] := m.op(a[i], x)\n", "", "put_once(0..2^32-1) requires"},                                          // in the nodes and not in the things
 		{"{ walked(S, q.nodes, k, m) }", "{ walked(S, q.nodes, k / 2, m) }", mine},                                   // of fewer
 		{"{ without(S, walked(S, q.nodes, i, m), walked", "{ without(S, walked(S, q.nodes, i / 2, m), walked", mine}, // too little taken out
 		{"{ put_in(S, q.nodes, q.things, i, x, m) }", "{ put_in(S, q.nodes, q.things, i / 2, x, m) }", mine},         // with another thing

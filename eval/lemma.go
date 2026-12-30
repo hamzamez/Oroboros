@@ -258,7 +258,9 @@ func (p *Program) proveLemma(name string) {
 		if r, ok := p.notProven[name]; ok {
 			panic(r)
 		}
+		done := p.arrows(name) // as it was proven: without them the reason given was that it takes a function
 		_, err := p.atUnknowns(name)
+		done()
 		if u, ok := err.(unknowns); ok {
 			panic(u.refusal)
 		}

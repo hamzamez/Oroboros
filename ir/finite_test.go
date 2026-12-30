@@ -94,3 +94,43 @@ func TestAFormulaOfFiniteRangesIsItsCases(t *testing.T) {
 		t.Errorf("PlantFiniteWraps: x * 2^62 > 9 at 2 is said %v, %v: the fault is not what wraps", holds, known)
 	}
 }
+
+// A FORMULA'S ANSWER IS KEPT (finite.go): it is of its text, so what was run once is not run again, and another formula of as many cases is another.
+func TestAFormulasAnswerIsKept(t *testing.T) {
+	t.Setenv("ORO_CACHE_DIR", t.TempDir())
+	defer func(d bool) { NoCache = d }(NoCache)
+	NoCache = false
+	// ∀ a, b, c ∈ 0..99 : (a + b) + c = a + (b + c), or with a difference in one place
+	law := func(op ExprKind) *Prop {
+		v := func(x string) *Expr { return &Expr{K: EVar, X: x} }
+		p := Cmp("eq", Binary(op, Binary(op, v("a"), v("b")), v("c")), Binary(op, v("a"), Binary(op, v("b"), v("c"))))
+		for _, x := range []string{"c", "b", "a"} {
+			p = &Prop{K: PForall, X: x, Subs: []*Prop{All(Cmp("le", Const(0), v(x)), Cmp("le", v(x), Const(99))), p}}
+		}
+		return p
+	}
+	want := func(what string, p *Prop, yes bool, hits, stores int) {
+		t.Helper()
+		h, s := AnswerStats.Hits.Get(), AnswerStats.Stores.Get()
+		holds, known := Closed(p)
+		if h, s = AnswerStats.Hits.Get()-h, AnswerStats.Stores.Get()-s; holds != yes || !known || h != hits || s != stores {
+			t.Errorf("%s: %v, known %v, %d of the store and %d stored; want %v, %d, %d", what, holds, known, h, s, yes, hits, stores)
+		}
+	}
+	want("a law", law(EAdd), true, 0, 1)
+	want("asked again", law(EAdd), true, 1, 0)
+	want("one that is none", law(ESub), false, 0, 1)
+	want("and again", law(ESub), false, 1, 0)
+	NoCache = true
+	want("with no store", law(EAdd), true, 0, 0)
+	NoCache = false
+	if !planted.Due(t) {
+		return
+	}
+	PlantClosedKeyNoText = true
+	defer func() { PlantClosedKeyNoText = false }()
+	Closed(law(EAdd))
+	if holds, _ := Closed(law(ESub)); !holds {
+		t.Error("keyed by nothing it says, another formula should have been given the first one's answer")
+	}
+}

@@ -50,7 +50,7 @@ func TestAFunctionGivenToAHostAnswersSeveral(t *testing.T) {
 		{"hx.res(fn(x) { result.'ok(\"a\") })", "a string literal is String, but Int is required here"},
 		{"hx.res(fn(x) { result.'err(3) })", "an integer literal is Int, but error is required here"},
 		{"hx.narrow(fn(x) { (x + 300, true) })", "answers [300, 309], which is not proven inside 0..255"},
-		{"hx.split(fn(x) { result.'ok((x, array { 7, 700 })) })", "the function given to hx.split answers in Array(0..255), and is given a value outside it: entry 2 is 700"},
+		{"hx.split(fn(x) { result.'ok((x, array { 7, 700 })) })", "the function given to hx.split answers in Array(0..255), and is given a value outside it: the entry at index 1 is 700"},
 	}
 	for _, c := range bad {
 		if _, err := runWith(t, answersFragment, answering(c.e)); err == nil || !strings.Contains(err.Error(), c.want) {

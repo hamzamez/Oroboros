@@ -28,7 +28,7 @@ func TestTheIRChecksADeclaredResultsSort(t *testing.T) {
 		{"String", "len(a)", "f: its answer: len(a) is Int, but String is required here"},
 		{"F64", "array { 1.0, 2.0 }", "f: its answer: array { 1.0, 2.0 } is a table, but F64 is required here"},
 		{"String", "t = { var b := array { 0 : _ ∈ 0..1 }; b[0] := 1.5; b }; t[0]", ""},
-		{"Array(String)", "array { 1.0, 2.0 }", "f: its answer: in entry 1 of a table: a float literal is N, but String is required here"},
+		{"Array(String)", "array { 1.0, 2.0 }", "f: its answer: in the entry at index 0 of a table: a float literal is N, but String is required here"},
 	} {
 		src := "export fn f(a ∈ Array(F64)) (" + c.result + ") { " + c.body + " }\n"
 		err := lowerClaimed(t, src)

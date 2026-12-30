@@ -19,8 +19,8 @@ func TestAPayloadsRefusalIsInTheProgramsWords(t *testing.T) {
 		{"go", shown + "export fn main() { ignore(shown('some(\"a\"))) }", "what `'some` carries in shown's parameter d"},
 		{"go", "set Shape = 'rect(record { w ∈ 0..9, h ∈ 0..9 }) ∪ 'dot\nfn area(s ∈ Shape) (Int) { case s { 'rect(r) -> r.w * r.h; 'dot -> 0 } }\nexport fn main() { ignore(area('rect(record { w : 1, h : 40 }))) }", "the h of what `'rect` carries in area's parameter s"},
 		{"go", "fn large(n ∈ 0..9) (Option(0..9)) { if n > 4 { n } else { 'none } }\nexport fn main() { case large(7) { 'some(v) -> ignore(v); 'none -> () } }", "large's header says it answers Option(0..9), and its body answers Int: an answer says which it is, `'some(…)` or `'none`"},
-		{"go", step + "export fn main() { ignore(run(array { 'add(3), 'add(70), 'stop })) }", "is given a value outside it: in entry 2, `'add` carries 70, outside 0..9"},
-		{"go", step + "export fn main() { ignore(run(array { 'text(array { 1, 12 }), 'stop })) }", "in entry 1, in what `'text` carries, entry 2 is 12"},
+		{"go", step + "export fn main() { ignore(run(array { 'add(3), 'add(70), 'stop })) }", "is given a value outside it: in the entry at index 1, `'add` carries 70, outside 0..9"},
+		{"go", step + "export fn main() { ignore(run(array { 'text(array { 1, 12 }), 'stop })) }", "in the entry at index 0, in what `'text` carries, the entry at index 1 is 12"},
 		{"browser", "use browser/Response\nexport fn main() { ignore(Response.new_String(\"x\", record { code : 404 })) }", "which has no such member: it has headers, status, statusText"},
 	} {
 		_, err := surfaceGen(t, c.target, map[string]string{"p.oro": c.src})

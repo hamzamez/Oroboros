@@ -1019,7 +1019,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a value outside it: entry 2 is 10
+oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a value outside it: the entry at index 1 is 10
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
@@ -1628,7 +1628,7 @@ say what you know of the table, and it is owed. `repeats(0..99, t)` of the same 
 
 <!-- gen go docs/book/code/state/no-repeats.oro -->
 ```
-oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is given a value outside it: entry 2 is 141
+oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is given a value outside it: the entry at index 1 is 141
 ```
 
 Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running

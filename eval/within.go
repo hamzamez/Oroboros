@@ -53,7 +53,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 			e.nothingIn("[]")
 		}
 		for i, y := range w.vs {
-			inner(y, el, fmt.Sprintf("in entry %d of a table", i+1))
+			inner(y, el, fmt.Sprintf("in the entry at index %d of a table", i))
 		}
 	case rule:
 		// (whose elements are of a variant, a set of no one kind, as any: `Array(Option(Int))` was given `array { 'some("a") : k ∈ 0..n }`)
@@ -64,7 +64,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		} else if ok && says && n.t.Kind == core.KInt && n.t.Int > 0 {
 			var y Val
 			e.scratch(func() { y = e.ruleElement(w, integer(0).(lit)) })
-			inner(y, el, "in entry 1 of a table")
+			inner(y, el, "in the entry at index 0 of a table")
 		} else if !ok && says && e.on.no != 0 && !PlantRuleKindUnasked {
 			// A RULE IS A TABLE THOUGH NO TABLE IS MADE OF IT, and its entry at an index nobody knows is what each is: one whose length alone was read, or an entry, was of
 			// strings where numbers were claimed, or numbers where strings were, and nothing was said (claimends-2026-12-25).

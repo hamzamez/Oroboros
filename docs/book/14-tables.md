@@ -1212,7 +1212,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/no-place.oro -->
 ```
-oro: main, line 8: last(0..2)'s parameter t is in Array(0..2), and is given a value outside it: entry 3 is 3
+oro: main, line 8: last(0..2)'s parameter t is in Array(0..2), and is given a value outside it: the entry at index 2 is 3
 ```
 
 There are three names, so the places are 0, 1 and 2, and the third entry of `order` is no place.
@@ -1626,7 +1626,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/no-reply.oro -->
 ```
-oro: main, line 24: what `'body` carries in size's parameter r is in Array(0..255), and is given a value outside it: entry 2 is 305
+oro: main, line 24: what `'body` carries in size's parameter r is in Array(0..255), and is given a value outside it: the entry at index 1 is 305
 ```
 
 305 is not a byte, and the message says where it is: entries are counted from 1, as written.
@@ -2438,7 +2438,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/no-step.oro -->
 ```
-oro: main, line 16: run's parameter steps is in Array(Step), and is given a value outside it: in entry 2, `'times` carries 70, outside 0..9
+oro: main, line 16: run's parameter steps is in Array(Step), and is given a value outside it: in the entry at index 1, `'times` carries 70, outside 0..9
 ```
 
 `'times` carries a digit, and 70 is none. With steps that are in the set:

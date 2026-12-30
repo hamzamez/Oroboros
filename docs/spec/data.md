@@ -353,7 +353,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `p = (n, 2); p[n]` | *"a tuple's component is asked for by a number written out, p[0], and n is known only when the program runs"* |
 | `p[2]`, of two | *"(Int, Int) has 2 components, and none numbered 2: they are from 0"* |
 | `(a, b, c) = (n, 2)` | *"a pattern of 3 name(s) takes apart a value of 2 components"* |
-| `array { 1, "two" }` | *"a table's elements are of one sort, and its entry 1 is an integer and its entry 2 a String"* |
+| `array { 1, "two" }` | *"a table's elements are of one sort, and its entry at index 0 is an integer and its entry at index 1 a String"* |
 | `record { x : 1, x : 2 }` | refused, X1: a function has one value at each point |
 | `record { x : n }` where x and y are wanted | refused, X2: a record is total on its labels |
 | `r.z`, `r with { z : 1 }` | *"a record of x, y has no z"*, X3 |

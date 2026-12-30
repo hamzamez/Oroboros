@@ -102,7 +102,7 @@ export fn main() () { io.print_int(m.w(array { 'a })) }
 		{"e3", "!w requires y >= x, which is false, with x = 5, y = 3"},
 		{"e4", "1"},
 		{"f", "!is declared in 0..5"},
-		{"g", "!entry 1 is 50"},
+		{"g", "!the entry at index 0 is 50"},
 		{"i", "!requires b <= 5"},
 		{"j", "!the set Few is defined with the enclosing module's ok"},
 		{"k", "!the set Up is defined with the enclosing module's Q"},

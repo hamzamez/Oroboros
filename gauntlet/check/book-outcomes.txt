@@ -339,7 +339,7 @@ go	docs/book/code/hosts/histogram-js.oro	1	oro: docs/book/code/hosts/histogram-j
 go	docs/book/code/hosts/lies-run.oro	0	
 go	docs/book/code/hosts/lies.oro	0	
 go	docs/book/code/hosts/no-alphabet.oro	1	oro: gen-main: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false at this call
-go	docs/book/code/hosts/no-box.oro	1	oro: gen-main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { … } is a table, but go.Value is required here
+go	docs/book/code/hosts/no-box.oro	1	oro: gen-main: in argument 1 of `go/fmt`.Println: in the entry at index 0 of a table: array { … } is a table, but go.Value is required here
 go	docs/book/code/hosts/no-count.oro	1	oro: docs/book/code/hosts/no-count.oro: letters: fn(r) { if n < 1000000 { n := n + 1 } else { () }; r } writes the cell n, and `go/strings`.`Map` does not promise the order or the number of its calls 
 go	docs/book/code/hosts/no-part.oro	1	oro: docs/book/code/hosts/no-part.oro: f: argument 1 of `go/strconv`.AppendBool, s[2:8], is a segment, and `go/strconv`.AppendBool writes what it is lent there: the host has no value for part of a tab
 go	docs/book/code/hosts/no-print.oro	1	oro: gen-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println(`array`(s1)); s1 }; r }; r == 44 } calls `go/fmt`.Println, an effect, and its host does not promise the order or the numb

@@ -25,13 +25,13 @@ func TestARecordsTableIsInItsSet(t *testing.T) {
 	}
 	bad := []struct{ name, src, want string }{
 		{"written", recordPart + "export fn main() { io.print_int(at(record { b : array { 72, 305, 33 }, k : 1 }, 1)) }\n",
-			"at's parameter r.b is in Array(0..255), and is given a value outside it: entry 2 is 305"},
+			"at's parameter r.b is in Array(0..255), and is given a value outside it: the entry at index 1 is 305"},
 		{"a map's values", "use io\nset R = record { m ∈ Map(Int, 0..9), k ∈ Int }\nfn at(r ∈ R) (0..9) { case r.m[1] { 'some(v) -> v; 'none -> 0 } }\n" +
 			"export fn main() { var m := map(4); m[1] := 77; io.print_int(at(record { m : m, k : 1 })) }\n", "r.m is in Map(Int, 0..9)"},
 		{"a record in an Option", "use io\nset R = record { b ∈ Array(0..255), k ∈ Int }\nfn at(r ∈ Option(R)) (0..255) { case r { 'some(q) -> if len(q.b) == 3 { q.b[1] } else { 0 }; 'none -> 0 } }\n" +
-			"export fn main() { io.print_int(at('some(record { b : array { 72, 305, 33 }, k : 1 }))) }\n", "entry 2 is 305"},
+			"export fn main() { io.print_int(at('some(record { b : array { 72, 305, 33 }, k : 1 }))) }\n", "the entry at index 1 is 305"},
 		{"a binding's claim", "use io\nset R = record { b ∈ Array(0..255), k ∈ Int }\nexport fn main() { r ∈ R = record { b : array { 72, 305, 33 }, k : 1 }; io.print_int(r.b[1]) }\n",
-			"is false: entry 2 is 305"},
+			"is false: the entry at index 1 is 305"},
 	}
 	for _, c := range bad {
 		if _, err := runOn(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.want) {

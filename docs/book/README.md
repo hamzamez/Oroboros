@@ -2120,7 +2120,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      is on 10⁻3ℤ: round it there (ADR 0318)*. The minus is raised and the 2 is not; and nothing says which line stores. **Fixed** (2026-12-30): *first, line 3: … on the grid 10⁻²ℤ*.
 408. **An entry is counted from 1 in one refusal and from 0 in another** (2026-12-30, §14.6): *last(0..2)'s parameter t
      is in Array(0..2), and is given a value outside it: entry 3 is 3* names `t[2]` as entry 3, where *first's parameter
-     `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it* names the same kind of place as the program would.
+     `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it* names the same kind of place as the program would. **Fixed** (2026-12-30): *the entry at index 2 is 3*, in
+     every refusal that names one.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

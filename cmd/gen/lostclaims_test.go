@@ -343,7 +343,7 @@ export fn main() { io.print_int(k { aaaabaaa }) }
 	}
 	wrong := []logicCase{
 		{"a table written since", filled("4"), "a loop's invariant does not hold at every iteration"},
-		{"a table", block("0..90", "src[0] + g"), "far's parameter src is in Array(0..90), and is given a value outside it: entry 2 is 97"},
+		{"a table", block("0..90", "src[0] + g"), "far's parameter src is in Array(0..90), and is given a value outside it: the entry at index 1 is 97"},
 		{"an invariant", block("0..255", sum("60")), "a loop's invariant does not hold at every iteration"},
 	}
 	for _, c := range wrong {

@@ -455,7 +455,7 @@ func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
 	const store = "export fn put(b ∈ Array(F64) inout) (b' ∈ Array(F64)) where 0 < len(b) { b[0] := \"x\" }"
 	verdicts(t, []verdictCase{
-		{"a string among doubles", entry, "a table's elements are of one sort, and its entry 1 is a number and its entry 2 a String"},
+		{"a string among doubles", entry, "a table's elements are of one sort, and its entry at index 0 is a number and its entry at index 1 a String"},
 		{"a string stored among doubles", store, "the value stored is String, and every element of this table is in N"},
 		{"an integer among doubles", "export fn ok(a ∈ Array(F64)) (Array(F64)) { array { 1.0, 2 } }", ""},
 	})

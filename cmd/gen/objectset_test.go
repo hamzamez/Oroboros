@@ -22,7 +22,7 @@ func TestAHeadersSetIsAskedOfAnObject(t *testing.T) {
 		{"one that may be absent", show("Option(bytes.Reader)", reader), "but Option(`go/bytes`.Reader) is required here"},
 		{"a map", show("Map(String, Int)", reader), "but Map(String, Int) is required here"},
 		{"an answer nothing reads", head + "fn g(n) (bytes.Reader) { " + reader + " }\nexport fn f() (Int) { x = g(3); 3 }\n", "g's answer"},
-		{"a table's entry", show("Array(bytes.Reader)", "array { "+reader+" }"), "in entry 1 of a table"},
+		{"a table's entry", show("Array(bytes.Reader)", "array { "+reader+" }"), "in the entry at index 0 of a table"},
 		{"a table of them", show("Array(bytes.Reader)", "a"), "a is Array(`go/strings`.Reader), but Array(`go/bytes`.Reader) is required here"},
 		{"a host's table of its texts", show("Array(String)", `strings.Fields("a b")`), "is Array(go.bytestring), but Array(String) is required here"},
 	}

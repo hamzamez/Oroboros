@@ -262,15 +262,15 @@ func (e *ev) entryOutside(w Val, ty string) string {
 	for i, y := range g.vs {
 		if t, ok := e.read(y).(tup); ok { // a variant's: which constructor's payload it is (the book's finding 368)
 			if at := e.payloadOutside(t, el); at != "" {
-				return fmt.Sprintf("in entry %d, %s", i+1, at)
+				return fmt.Sprintf("in the entry at index %d, %s", i, at)
 			}
 			continue
 		}
 		if n, isInt := intOf(e.read(y)); isRange && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) {
-			return fmt.Sprintf("entry %d is %s", i+1, n)
+			return fmt.Sprintf("the entry at index %d is %s", i, n)
 		}
 		if at := e.entryOutside(e.read(y), el); at != "" {
-			return fmt.Sprintf("in entry %d, %s", i+1, at)
+			return fmt.Sprintf("in the entry at index %d, %s", i, at)
 		}
 	}
 	return ""
@@ -1470,14 +1470,14 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				switch s := e.sortOf(x); s {
 				case "table", "map", "record", "function":
 					if core.ArrayElem(e.tg.UnfoldType("", el)) == "" && !e.boxed(x, el) {
-						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, e.tableOrKind(x), s, core.ShowSet(el))
+						e.refuse("in argument %d of %s: in the entry at index %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k, e.tableOrKind(x), s, core.ShowSet(el))
 					}
 				// AN ENTRY IS ONE VALUE OF THE HOST'S ELEMENT TYPE (ADR 0190 item 4, ADR 0045): a tuple is several values and enters
 				// no host type; a scalar enters a host type that holds it, which hostsOwn asks. `fmt.Println((n, n))` had printed the pair's
 				// two components as two arguments (emitstaged-2026-12-06). PlantEntryAnyValue lets it through.
 				case "tuple":
 					if !PlantEntryAnyValue {
-						e.refuse("in argument %d of %s: in entry %d of a table: a tuple is several values, and %s is one host value", i+1, core.ShowName(name), k+1, core.ShowSet(el))
+						e.refuse("in argument %d of %s: in the entry at index %d of a table: a tuple is several values, and %s is one host value", i+1, core.ShowName(name), k, core.ShowSet(el))
 					}
 				}
 			}

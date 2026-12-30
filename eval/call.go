@@ -1548,7 +1548,11 @@ func (e *ev) ofOneSort(as []Val, said string) {
 		if strings.HasPrefix(said, "a map") { // it cited the table's (the book's finding 351)
 			why = "maps.md: a map is a finite function, its keys of one set and its values of one"
 		}
-		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (%s)", said, is(as[0]), said[i:], k+2, is(b), why), true, false, 0, false})
+		first, other := "1", fmt.Sprint(k+2)
+		if !strings.HasPrefix(said, "a map") { // a map's keys have no index, and a table's entry is said by the one a program reads it at (the book's finding 408)
+			first, other = "at index 0", fmt.Sprintf("at index %d", k+1)
+		}
+		panic(refusal{fmt.Sprintf("%s %s is %s%s %s %s (%s)", said, first, is(as[0]), said[i:], other, is(b), why), true, false, 0, false})
 	}
 }
 

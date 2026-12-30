@@ -35,7 +35,7 @@ func TestATableOfAVariantIsASet(t *testing.T) {
 	}
 	refused := []struct{ what, src, want string }{
 		{"a payload outside its set", steps + walk + "export fn main() { io.print_int(run(array { 'go(12), 'stay })) }\n", "run's parameter t is in Array(Step), and is given a value outside it"},
-		{"integers", steps + walk + "export fn main() { io.print_int(run(array { 1, 2 })) }\n", "in entry 1 of a table: an integer literal is Int, but Step is required here"},
+		{"integers", steps + walk + "export fn main() { io.print_int(run(array { 1, 2 })) }\n", "in the entry at index 0 of a table: an integer literal is Int, but Step is required here"},
 		{"an answer outside it", steps + "fn made(n ∈ 0..20) (Array(Step)) { array { 'go(k) : k ∈ 0..n } }\nexport fn main() { io.print_int(len(made(15))) }\n", "the body does not establish that its result is in Array(Step)"},
 		{"written outside it", strings.Replace(lent, "%", "12", 1), "what it leaves in the buffer it is lent is in Array(Step)"},
 		{"an entry point's parameter", steps + "export fn f(t ∈ Array(Step)) (Int) { len(t) }\nexport fn main() { () }\n", "f's parameter t ∈ Array(Step) is a table of a variant, and f is an entry point"},

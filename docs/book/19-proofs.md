@@ -1720,7 +1720,7 @@ tested is tested, and what is left is *named*. The claim above, which no loop co
 <!-- gen go docs/book/code/claims/no-every.oro -draft -->
 ```
 note: a draft: 0 claim(s) are run where they stand, 1 are not checked
-note:   not checked: an `assert` does not follow at its point: ∀ k ∈ Int : k * a != k * b + 1: it is of every integer, or of a set without end
+note:   not checked: line 2: an `assert` does not follow at its point: ∀ k ∈ Int : k * a != k * b + 1: it is of every integer, or of a set without end
 ```
 
 What is the harm in going on past a claim that may be false? None, if nobody relies on it, and a draft sees to
@@ -1746,7 +1746,7 @@ export fn main() {
 ```
 note: main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 note: a draft: 1 claim(s) are run where they stand, 1 are not checked
-note:   not checked: pick requires ∀ k ∈ Nat : k >= len(t) ⇒ i < k, which does not follow here: it is of every integer, or of a set without end
+note:   not checked: line 9: pick requires ∀ k ∈ Nat : k >= len(t) ⇒ i < k, which does not follow here: it is of every integer, or of a set without end
 ```
 
 <!-- run go docs/book/code/claims/no-yet.oro -draft -->

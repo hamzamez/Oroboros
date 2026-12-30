@@ -2153,17 +2153,18 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 414. **A refusal under `-checked` is printed twice** (2026-12-30, met writing §20.3's draft, `code/induction/no-half.oro`):
      `oro gen -checked` prints *total, line 7: the body does not establish its `ensure`, r == sum(t, len(t)), and -checked
      cannot run it: it speaks of sum, a function of the logic* and then the same refusal without its second half. A
-     draft that is refused does the same, with *and a draft cannot run it* (`repro/finding-416/skip-export.oro`).
+     draft that is refused does the same, with *and a draft cannot run it* (`repro/finding-416/skip-export.oro`). **Fixed** (2026-12-31): once, with why.
 415. **What a draft does not check is named without its function or its line** (2026-12-30, the same program, `-draft`):
      *note:   not checked: the body does not establish its `ensure`, r == sum(t, len(t)): it speaks of sum, a function
      of the logic*. The strict refusal of the same claim begins *total, line 7*. In a program with twenty definitions the
-     list is what one works from.
+     list is what one works from. **Fixed** (2026-12-31): *not checked: total, line 7: the body …*.
 416. **A draft that is refused does not say that its claim was seen to be false** (2026-12-30, `code/induction/
      no-half-skip.oro`; `repro/finding-416/`): the loop that starts at 1 is refused as a draft in the strict refusal's
      words, with no values. Exported and without `main`, it is refused as *and a draft cannot run it: it speaks of sum,
      a function of the logic*, which is the reason that makes the right loop's claim "not checked" and lets it build,
      and then *false at: len(t) = 0, for all that is known of sum and what the loop gives*, where at an empty table the
      claim holds, 0 == sum(t, 0). Nothing tells the reader why one draft is built and the other not.
+     **In part** (2026-12-31): the exported one is built, its claim named as any other's is. That a claim was seen to be false is still not said.
 417. **A claim that follows only from one not checked is not named** (2026-12-30, `repro/finding-417/`): with `total`'s
      `ensure r == sum(t, len(t))` not checked, `export fn twice(t …) (r ∈ Int) ensure r == 2 * sum(t, len(t)) { 2 *
      total(t) }` builds as a draft that says *0 claim(s) are run where they stand, 1 are not checked* and names
@@ -2171,6 +2172,7 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      known there, against "known nowhere", or the list is one short. With `+ 1` in `twice`'s claim it is refused, and
      `total`'s is then printed as a second refusal, *false at: len(t) = 0, …*, though it holds there. An index that
      leans on the same claim, `u[total(t)]`, is tested when the program runs, as the rule says.
+     **Fixed** (2026-12-31): it was taken as known in `twice`'s own proof. Both are named.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

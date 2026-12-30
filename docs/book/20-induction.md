@@ -578,7 +578,7 @@ chapter speaks of such a function, which makes this the chapter where chapter 19
 ```
 note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 note: a draft: 0 claim(s) are run where they stand, 1 are not checked
-note:   not checked: the body does not establish its `ensure`, r == sum(t, len(t)): it speaks of sum, a function of the logic
+note:   not checked: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t)): it speaks of sum, a function of the logic
 ```
 
 <!-- run go docs/book/code/induction/no-half.oro -draft -->

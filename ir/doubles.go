@@ -288,6 +288,7 @@ func (d *doubles) declare() {
 			d.f.Types[p] = ty
 		}
 	}
+	d.assumed()
 	d.results = make([]rv, len(d.f.Results))
 	d.hasRes = make([]bool, len(d.f.Results))
 	for j, ty := range d.f.Results {
@@ -302,6 +303,50 @@ func (d *doubles) declare() {
 		}
 	}
 }
+
+// assumed takes the bounds the header's `where` gives a parameter, `x <= 1000.0`, as those of its set: { x ∈ F64 : φ } and x ∈ F64 where φ are one claim (ADR 0062). It reads what stands before the body's first operation, which holds of every call;
+// what is assumed later is of the runs that came so far, and a value has one interval here. PlantDoubleWhereUnread.
+func (d *doubles) assumed() {
+	if PlantDoubleWhereUnread {
+		return
+	}
+	is := map[V]bool{}
+	for _, p := range d.f.Params {
+		is[p] = d.isDouble(p)
+	}
+	for i := range d.f.Body.Stmts {
+		s := &d.f.Body.Stmts[i]
+		switch {
+		case s.Op == OConst || s.Op.IsCmp() || s.Op == ORequire && s.Claim != nil && s.Claim.Assumed:
+		case s.Op == OAssume:
+			c, ok := d.def[s.Args[0]]
+			if !ok || !c.Op.IsCmp() || len(c.Args) != 2 {
+				continue
+			}
+			for k, p := range c.Args {
+				q, up := d.lit[c.Args[1-k]], c.Op == OLe || c.Op == OLt // p is below q, or above it
+				if !is[p] || q == nil || !up && c.Op != OGe && c.Op != OGt {
+					continue
+				}
+				b, ok := d.declared[p]
+				if !ok {
+					b = rvF64
+				}
+				if up == (k == 0) {
+					b.hi = math.Min(b.hi, ratUp(q))
+				} else {
+					b.lo = math.Max(b.lo, ratDown(q))
+				}
+				d.declared[p] = b
+			}
+		default:
+			return
+		}
+	}
+}
+
+// PlantDoubleWhereUnread reads the sets alone, as before (TestADoublesWhereIsItsSet).
+var PlantDoubleWhereUnread bool
 
 // doubleBounds is the interval of F64 ∩ [lo, hi], a value's set or its table's elements', and the type with the double in its place.
 func doubleBounds(ty string) (rv, string, bool) {

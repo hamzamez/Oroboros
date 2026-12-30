@@ -645,7 +645,11 @@ func (e *ev) asDoubles(p emit.Prim, as []Val) {
 		switch as[i].(type) {
 		case place, out: // the cell's, made with its reference
 		default:
-			as[i] = e.asDouble(as[i], p.Args[i])
+			ty := p.Args[i]
+			if r, ok := p.Rows[i]; ok {
+				ty = "array " + e.tg.UnfoldType("", r.Set)
+			}
+			as[i] = e.asDouble(as[i], ty)
 		}
 	}
 }

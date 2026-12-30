@@ -45,18 +45,40 @@ var languageOperator = map[string]bool{"+": true, "-": true, "*": true, "/": tru
 
 // asDouble is an integer given where a double is wanted, F64's, a narrower format's or the host's: the inclusion of n, which is n where |n| ≤ 2⁵³, its own obligation (ir/include.go). A literal at F64 is converted as it is written, and a format's own numbers are what the
 // host is owed beside it (owes).
-// So is a table's entry, where the table is written at a double's element.
+// So is a table's entry, a record's field in one too: a table is a function, and one of integers given where one of doubles is wanted is that function followed by the inclusion. One written entry
+// by entry has it at each, and a rule at its value. A table the program has made already is of integers, and is refused.
 func (e *ev) asDouble(a Val, ty string) Val {
 	float := func(ty string) bool { return ty == core.F64Name || core.IsF64Set(ty) && !PlantIntegerNoFloat }
-	if el := core.ArrayElem(ty); float(el) || e.tg.IsHostDouble(el) {
-		if g, ok := e.read(a).(graph); ok {
-			vs, changed := make([]Val, len(g.vs)), false
-			for i, x := range g.vs {
-				vs[i] = e.asDouble(x, el)
-				changed = changed || e.sortOf(vs[i]) != e.sortOf(x)
+	if el := core.ArrayElem(ty); float(el) || e.tg.IsHostDouble(el) || core.IsRecord(el) {
+		switch t := e.read(a).(type) {
+		case graph:
+			vs, changed := make([]Val, len(t.vs)), false
+			for i, x := range t.vs {
+				if e.owesInclusion(x, el) {
+					vs[i], changed = e.included(x, el), true
+				} else {
+					vs[i] = x
+				}
 			}
 			if changed {
 				return graph{vs: vs}
+			}
+		case rule:
+			if PlantRuleNotIncluded || e.logic != nil {
+				return a
+			}
+			owes := false
+			func() {
+				defer e.mayBeNone(t.n)()
+				e.scratch(func() {
+					i := e.b.Fresh()
+					e.sorts[i] = "int"
+					owes = e.owesInclusion(e.ruleAt(t, dyn{i}), el)
+				})
+			}()
+			if owes {
+				t.into = el
+				return t
 			}
 		}
 		return a
@@ -78,6 +100,43 @@ func (e *ev) asDouble(a Val, ty string) Val {
 	return e.one(ir.Stmt{Op: ir.ORound, Type: core.F64Name, Name: ir.RoundIncluded, Args: []ir.V{e.atom(a)},
 		Src: core.App(core.Name(core.RoundName), core.Str(core.F64Name), e.said_("", []Val{a}).Kids[1], core.Str(core.RoundNearest))})
 }
+
+// included is a table's entry in the element's set: an integer the double it is, and so each such field of a record.
+func (e *ev) included(x Val, el string) Val {
+	r, ok := e.read(x).(rec)
+	if !ok || !core.IsRecord(el) {
+		return e.asDouble(x, el)
+	}
+	vs := append([]Val(nil), r.vs...)
+	labels, sets := core.RecordFields(el)
+	for i, l := range labels {
+		for j, n := range r.labels {
+			if n == l {
+				vs[j] = e.included(vs[j], sets[i])
+			}
+		}
+	}
+	return rec{r.labels, vs}
+}
+
+// owesInclusion is whether an entry is an integer where el says a double, or holds one there.
+func (e *ev) owesInclusion(x Val, el string) bool {
+	if r, ok := e.read(x).(rec); ok && core.IsRecord(el) {
+		labels, sets := core.RecordFields(el)
+		for i, l := range labels {
+			for j, n := range r.labels {
+				if n == l && e.owesInclusion(r.vs[j], sets[i]) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return e.sortOf(x) == "int" && (el == core.F64Name || core.IsF64Set(el) && !PlantIntegerNoFloat || e.tg.IsHostDouble(el))
+}
+
+// PlantRuleNotIncluded gives a host a table by a rule, or of records, with its integers as they are, as before (TestWholeNumbersInATableAreFloatsToC).
+var PlantRuleNotIncluded bool
 
 // PlantIntegerNoFloat gives a host its float an integer as it is, as before: the verifier refused what the program wrote, and named no line of it (TestAnIntegerIsADoubleWhereOneIsAsked).
 var PlantIntegerNoFloat bool

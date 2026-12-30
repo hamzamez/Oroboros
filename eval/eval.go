@@ -489,7 +489,7 @@ func (e *ev) tabulate(t rule) tab {
 		return tab{shape: shape, cols: []Val{e.one(ir.Stmt{Op: ir.OTabulate, Args: []ir.V{n}, Sub: []*ir.Region{body.Region}})}}
 	}
 	b := e.fresh(dyn{n}, shape)
-	if t.at == nil || PlantProductsRuleReadsNow {
+	if t.into == "" && (t.at == nil || PlantProductsRuleReadsNow) {
 		return e.freeze(e.fill(b, dyn{n}, t.f))
 	}
 	out := e.fillBy(b, dyn{n}, func(i Val) Val { return e.ruleAt(t, i) })
@@ -1587,7 +1587,7 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	// grammar of grammars passed staging's step limit. PlantRuleGraphForgotten computes it at each read.
 	key, keyed := ruleKey{}, false
 	if c, isClo := t.f.(clo); isClo && e.logic == nil && !PlantRuleGraphForgotten {
-		key, keyed = ruleKey{c.lam.id, c.env, t.at, nl.t.Int}, true
+		key, keyed = ruleKey{c.lam.id, c.env, t.at, nl.t.Int, t.into}, true
 		if m, hit := e.graphs[key]; hit {
 			return m.g, m.one, true
 		}
@@ -3479,10 +3479,11 @@ var PlantVariantProjected bool
 
 // ruleKey is a rule: its λ, the environment it was made in, what its places held there, and its length.
 type ruleKey struct {
-	lam int
-	env *env
-	at  *held
-	n   int64
+	lam  int
+	env  *env
+	at   *held
+	n    int64
+	into string
 }
 
 type ruleMemo struct {

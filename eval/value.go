@@ -39,6 +39,7 @@ type (
 	rule struct {
 		n, f Val
 		at   *held
+		into string // the set of doubles its entries are included in, where it is given to a host as a table of them (asDouble)
 	}
 	graph struct{ vs []Val }
 	// tab is a table the program has: an element's shape, and a column for each of its atoms. A live one is a buffer's version, and a

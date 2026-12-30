@@ -1723,6 +1723,12 @@ func (a *dfacts) stmt(s *Stmt) {
 		for _, v := range s.Res {
 			a.set(v, rvF64)
 		}
+		if q := a.d.tg.Prims.At(s.Name); res >= 0 && q.Kind == "stmt" && q.Value < len(s.Args) && q.Value < len(q.Names) && !PlantGivenTableForgotten {
+			// THE TABLE IT WAS GIVEN, AS IT STANDS AFTER: of what it held, where the declaration says that is all it holds
+			if core.ArrayElem(unbuffer(a.d.f.Types[res])) != "" && (q.Unwritten[q.Names[q.Value]] || emit.KeepsElements(q, q.Value)) {
+				a.set(res, a.get(s.Args[q.Value]))
+			}
+		}
 		if !PlantHostDoubleUnbounded {
 			a.stated(s)
 		}
@@ -1803,6 +1809,9 @@ func (a *dfacts) stmt(s *Stmt) {
 		}
 	}
 }
+
+// PlantGivenTableForgotten knows nothing of a table a call without an answer was given, though it wrote nothing in it, as before (TestWholeNumbersInATableAreFloatsToC).
+var PlantGivenTableForgotten bool
 
 // stated narrows what a call answers to what its declaration says of it: its set's ends, and each end its `ensure` gives a result, `lo <= r`, `r < x`, by constants and by what it was given. It is a fact as an integer's
 // is (componentEnsures), the call's `where` having been proven.

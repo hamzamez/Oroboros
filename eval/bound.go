@@ -39,7 +39,7 @@ func bornOf(v Val) (any, bool) {
 		}
 	case rule:
 		if c, ok := v.f.(clo); ok && v.at == nil {
-			return ruleKey{lam: c.lam.id, env: c.env}, true
+			return ruleKey{lam: c.lam.id, env: c.env, into: v.into}, true
 		}
 	}
 	return nil, false

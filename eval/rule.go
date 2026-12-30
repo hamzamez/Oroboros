@@ -26,7 +26,7 @@ func (e *ev) ruleElement(t rule, i lit) Val {
 	if !isClo || e.logic != nil || PlantRuleGraphForgotten || !e.controls(t.f) && !readsAnother(c) {
 		return e.ruleAt(t, i)
 	}
-	key := ruleElem{ruleKey{c.lam.id, c.env, t.at, 0}, i.t.Int}
+	key := ruleElem{ruleKey{c.lam.id, c.env, t.at, 0, t.into}, i.t.Int}
 	if v, ok := e.ruleElems[key]; ok {
 		return v
 	}
@@ -169,8 +169,19 @@ var PlantRuleReadsNowInClaims bool
 // PlantProductsRuleReadsNow fills a table of products from its rule's places as they are where it is made, as before: the entries were what x had become (TestARuleIsOfWhereItWasMadeInAClaim).
 var PlantProductsRuleReadsNow bool
 
-// ruleAt is t's value at i: its λ staged at i among the places as they were where t was made, in a claim too, which is of the same table.
+// ruleAt is t's value at i, in the set of doubles a host is given where one is (rule.into).
 func (e *ev) ruleAt(t rule, i Val) Val {
+	if t.into == "" || e.logic != nil {
+		return e.ruleValue(t, i)
+	}
+	if d, ok := i.(dyn); ok && e.sorts[d.v] == "" {
+		e.sorts[d.v] = "int" // an index, which may be the entry
+	}
+	return e.included(e.ruleValue(t, i), t.into)
+}
+
+// ruleValue is t's value at i: its λ staged at i among the places as they were where t was made, in a claim too, which is of the same table.
+func (e *ev) ruleValue(t rule, i Val) Val {
 	if c, ok := t.f.(lit); ok && !PlantConstantTextIndexed { // k ↦ c, and c may be a text, which indexed is refused
 		return c
 	}

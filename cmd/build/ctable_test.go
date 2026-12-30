@@ -10,6 +10,7 @@ import (
 
 	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
@@ -23,6 +24,10 @@ int _fltused;
 OUT float weigh(const float *t, int n) { float s = 0; for (int i = 0; i < n; i++) s += (float)(i + 1) * t[i]; return s; }
 OUT float along(const V2 *t, int n) { float s = 0; for (int i = 0; i < n; i++) s += (float)(i + 1) * (100 * t[i].x + t[i].y); return s; }
 OUT int many(const V2 *t, long long n) { return (int)n; }
+OUT double sumd(const double *t, int n) { double s = 0; for (int i = 0; i < n; i++) s += (i + 1) * t[i]; return s; }
+static float last;
+OUT void draw(const V2 *t, int n) { last = along(t, n); }
+OUT float drawn(void) { return last; }
 OUT int ints(const int *t, int n) { int s = 0; for (int i = 0; i < n; i++) s += (i + 1) * t[i]; return s; }
 OUT int shorts(const short *t, int n) { int s = 0; for (int i = 0; i < n; i++) s += (i + 1) * t[i]; return s; }
 OUT int reds(const Color *t, int n) { int s = 0; for (int i = 0; i < n; i++) s += t[i].r + 2 * t[i].g + 4 * t[i].b + 8 * t[i].a; return s; }
@@ -222,4 +227,53 @@ func TestATableOfFloatsComesInByOneDoor(t *testing.T) {
 		t.Errorf("PlantAbsentAnyDouble: the table that is not there holds any double, and here\n%s", got)
 	}
 	ir.PlantAbsentAnyDouble = false
+}
+
+// TestWholeNumbersInATableAreFloatsToC: a table is a function, and one of whole numbers given where C wants floats is that function followed by their inclusion, as one whole number given there is: at a
+// rule, at its index alone, in a record's field, and where the program reads the table too, whose numbers stay whole. A table made already is of integers, and refused; so is a number that is no float.
+// A function without an answer gives the table back, of what it held where the declaration says so (PlantGivenTableForgotten).
+func TestWholeNumbersInATableAreFloatsToC(t *testing.T) {
+	planted.Beside(t)
+	const more = "    pub fn sumd(t ∈ Array(llvm.double), n ∈ -2^31..2^31-1) (llvm.double) where n <= len(t) ensure t' == t && t' ↦ _ { host expr call sumd(t, n) lib \"cfloat\" }\n" +
+		"    pub fn draw(t ∈ Array(V2)) () where len(t) <= 2^31-1 ensure t' == t && t' ↦ _ { host stmt call draw(t, len(t)) lib \"cfloat\" }\n" +
+		"    pub fn drawn() (llvm.float) { host expr call drawn() lib \"cfloat\" }\n"
+	const index = "show(held.sumd(array { i : i ∈ 0..3 }, 4))"
+	// k is 1: Σ (i+1)i = 20, Σ (i+1)(10i+1) = 210, and of the points 100·210 + 7·10
+	const all = index + "\nshow(held.weigh(array { i : i ∈ 0..3 }, 4))\na = array { 10 * i + k : i ∈ 0..3 }\nshow(held.weigh(a, 4))\nio.print_int(a[k mod 3])\n" +
+		"show(held.along(array { record { x : 10 * i + k, y : 7 } : i ∈ 0..3 }, 4))"
+	const drawn = "held.draw(array { record { x : 10 * i + k, y : 7 } : i ∈ 0..3 })\nshow(held.drawn())"
+	for _, target := range []string{"windows", "windows32"} {
+		if got := ctableRun(t, target, more, all); got != "20\n20\n210\n11\n21070" {
+			t.Errorf("%s: want 20, 20, 210, 11 and 21070, got\n%s", target, got)
+		}
+		if got := ctableRun(t, target, more, drawn); got != "21070" {
+			t.Errorf("%s: what a call without an answer was given: want 21070, got\n%s", target, got)
+		}
+	}
+	for _, c := range []struct{ body, why string }{
+		{"a = alloc(array { 10 * i + k : i ∈ 0..3 })\nshow(held.weigh(a, 4))\nio.print_int(a[1])", "a is Array(Int), but Array(llvm.float) is required here"},
+		{"show(held.weigh(array { 2^24 * i + k : i ∈ 0..3 }, 4))", "a number not proven to be one"},
+	} {
+		if got := ctableRun(t, "windows", more, c.body); !strings.HasPrefix(got, "refused") || !strings.Contains(got, c.why) {
+			t.Errorf("%s: want a refusal saying %q, got\n%s", c.body, c.why, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantGivenTableForgotten = true
+	if got := ctableRun(t, "windows", more, drawn); !strings.Contains(got, "a number not proven to be one") {
+		t.Errorf("PlantGivenTableForgotten: what is in the table after is known to nobody, and here\n%s", got)
+	}
+	ir.PlantGivenTableForgotten = false
+	eval.PlantRuleNotIncluded = true
+	if got := ctableRun(t, "windows", more, index); !strings.Contains(got, "W5") {
+		t.Errorf("PlantRuleNotIncluded: integers in a table of doubles pass the verifier, and here\n%s", got)
+	}
+	ir.PlantRulesEntryUnchecked = true
+	if got := ctableRun(t, "windows", more, index); strings.Contains(got, "W5") || !strings.HasPrefix(got, "refused") {
+		t.Errorf("PlantRulesEntryUnchecked: want what LLVM says of an integer stored as a double, got\n%s", got)
+	}
+	ir.PlantRulesEntryUnchecked = false
+	eval.PlantRuleNotIncluded = false
 }

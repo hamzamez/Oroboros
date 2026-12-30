@@ -735,7 +735,7 @@ func (e *ev) ruled(v Val) Val {
 	// its ends as the formula says them, `0..len(t) - 1` in an `ensure`, computed
 	switch r := v.(type) {
 	case rule:
-		v = rule{e.computed(r.n, was), r.f, r.at}
+		v = rule{e.computed(r.n, was), r.f, r.at, r.into}
 	case seg:
 		r.lo, r.hi = e.computed(r.lo, was), e.computed(r.hi, was)
 		v = r

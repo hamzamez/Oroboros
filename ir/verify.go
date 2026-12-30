@@ -482,6 +482,18 @@ func (v *verifier) entryWord(x, t V, where string) {
 	}
 }
 
+// entry is W5 for a value put in a table written entry by entry or by a rule, whose element is el.
+func (v *verifier) entry(a V, el, where string) {
+	if x, y := valueKind(el), valueKind(v.ty(a)); x != "" && y != "" && x != y {
+		v.add("W5: %%%d is %s and is an entry of %s, whose element is %s", a, v.ty(a), where, el)
+	} else if (hostSet(v.tg, el) || hostSet(v.tg, v.ty(a))) && !PlantHostEntryUnchecked { // a host's value flows into its table's element (hostjoin.go)
+		v.flow(a, el, where+"'s entry")
+	}
+}
+
+// PlantRulesEntryUnchecked asks it of a table by a rule nothing, as before (TestWholeNumbersInATableAreFloatsToC).
+var PlantRulesEntryUnchecked bool
+
 // hostsOwn is whether x is what a function of the host answered, held as its declaration says and not as its set does: Go's BitLen is a natural with no end said, and an int (wholefill-2026-12-29).
 func (v *verifier) hostsOwn(x V) bool {
 	s := v.def[v.root(x)]
@@ -1214,11 +1226,7 @@ func (v *verifier) stmt(s *Stmt) {
 		// claimed Array(F64) (emitstaged-2026-12-06). PlantArrayEntryUnchecked.
 		if el := core.ArrayElem(strings.Replace(v.ty(s.Res[0]), "buffer ", "array ", 1)); el != "" {
 			for _, a := range s.Args {
-				if x, y := valueKind(el), valueKind(v.ty(a)); x != "" && y != "" && x != y {
-					v.add("W5: %%%d is %s and is an entry of %s, whose element is %s", a, v.ty(a), where, el)
-				} else if (hostSet(v.tg, el) || hostSet(v.tg, v.ty(a))) && !PlantHostEntryUnchecked { // a host's value flows into its table's element (hostjoin.go)
-					v.flow(a, el, where+"'s entry")
-				}
+				v.entry(a, el, where)
 			}
 		}
 	case s.Op == OInsert || s.Op == OMap:
@@ -1285,6 +1293,9 @@ func (v *verifier) stmt(s *Stmt) {
 					v.add("W4: a tabulate's rule yields %d values, not 1", len(y))
 				} else {
 					v.entryWord(y[0], s.Res[0], where)
+					if el := core.ArrayElem(unbuffer(v.ty(s.Res[0]))); el != "" && !PlantRulesEntryUnchecked {
+						v.entry(y[0], el, where)
+					}
 				}
 			}
 		} else {

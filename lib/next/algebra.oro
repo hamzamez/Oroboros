@@ -2,7 +2,7 @@
 //
 //   use next/algebra
 //   fold.over(t, fold.of(algebra.sum))                      a whole table added up; algebra.product, greatest(lo), least(hi)
-//   fenwick.new(n, 2^32, algebra.modulo(2^32).plus)          the first k of one that changes
+//   fenwick.new(0..2^32 - 1, n, algebra.modulo(2^32).plus)          the first k of one that changes
 //   power.by(x, n, algebra.modulo(1000).times)              one thing with itself, n times
 //   matrix.times(a, b, algebra.numbers)                     and two ways at once, one within the other: + and ·
 //
@@ -85,64 +85,27 @@ pub fn modulo(n) {
 
 // ---- a table put together ---------------------------------------------------
 
-// THE FIRST n OF t PUT TOGETHER, one after another: what a loop over t is claimed to answer.
-pub fn folded(t ∈ Array(Int), n ∈ Nat, m ∈ Way(Int)) (Int) { if n <= 0 { m.unit } else { m.op(folded(t, n - 1, m), t[n - 1]) } }
+// THE FIRST n OF t PUT TOGETHER, one after another: what a loop over t is claimed to answer. It is one of S, as each of t is and what m makes of two.
+pub fn folded(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ Way(S)) (S) { if n <= 0 { m.unit } else { m.op(folded(S, t, n - 1, m), t[n - 1]) } }
 // of the first n those in group g alone, group[k] being the group t[k] is in
 pub fn folded_among(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat, m ∈ Way(Int)) (Int) {
     if n <= 0 { m.unit } else if group[n - 1] == g { m.op(folded_among(t, group, g, n - 1, m), t[n - 1]) } else { folded_among(t, group, g, n - 1, m) }
 }
 
 // and n of them from the k-th on
-pub fn folded_from(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, m ∈ Way(Int)) (Int) { if n <= 0 { m.unit } else { m.op(folded_from(t, k, n - 1, m), t[k + n - 1]) } }
+pub fn folded_from(S, t ∈ Array(S), k ∈ 0..len(t), n ∈ 0..len(t) - k, m ∈ Way(S)) (S) { if n <= 0 { m.unit } else { m.op(folded_from(S, t, k, n - 1, m), t[k + n - 1]) } }
 
 // Tables that agree below n are the same put together.
-pub fn folded_alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat, m ∈ Way(Int)) ()
+pub fn folded_alike(S, a ∈ Array(S), b ∈ Array(S), n ∈ Nat, m ∈ Way(S)) ()
     where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
-    ensure ∀ k ∈ 0..n : folded(a, k, m) == folded(b, k, m)
+    ensure ∀ k ∈ 0..n : folded(S, a, k, m) == folded(S, b, k, m)
 {
-    if n > 0 { assert folded_alike(a, b, n - 1, m) }
+    if n > 0 { assert folded_alike(S, a, b, n - 1, m) }
 }
 
 // CUT ANYWHERE: the first k things and the n after them, each put together, are the whole put together, for every way in which grouping does not matter. So two may take a part each.
-pub fn split(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, m ∈ Monoid(Int)) () ensure folded(t, k + n, m) == m.op(folded(t, k, m), folded_from(t, k, n, m)) {
-    if n > 0 { assert split(t, k, n - 1, m) }
-}
-
-// The same of a way whose laws are of the numbers lo..hi alone, and of a table of those; and that what comes out is one of them.
-pub fn split_in(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) ()
-    where k + n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
-    ensure folded(t, k + n, m) == m.op(folded(t, k, m), folded_from(t, k, n, m))
+pub fn split(S, t ∈ Array(S), k ∈ Nat, n ∈ Nat, m ∈ Monoid(S)) () where k + n <= len(t)
+    ensure folded(S, t, k + n, m) == m.op(folded(S, t, k, m), folded_from(S, t, k, n, m))
 {
-    assert folded_stays(t, k, lo, hi, m)
-    if n > 0 {
-        assert split_in(t, k, n - 1, lo, hi, m)
-        assert from_stays(t, k, n - 1, lo, hi, m)
-        assert one_more(t, k, n, folded(t, k, m), folded_from(t, k, n - 1, m), t[k + n - 1], lo, hi, m)
-    }
+    if n > 0 { assert split(S, t, k, n - 1, m) }
 }
-pub fn folded_stays(t ∈ Array(Int), n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Way(lo..hi)) ()
-    where n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
-    ensure lo <= folded(t, n, m) && folded(t, n, m) <= hi
-{
-    if n > 0 { assert folded_stays(t, n - 1, lo, hi, m) }
-}
-fn from_stays(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Way(lo..hi)) ()
-    where k + n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
-    ensure lo <= folded_from(t, k, n, m) && folded_from(t, k, n, m) <= hi
-{
-    if n > 0 { assert from_stays(t, k, n - 1, lo, hi, m) }
-}
-// (p, q and x name what is in the way: the prover asks nothing of them it does not need)
-fn one_more(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, p ∈ Int, q ∈ Int, x ∈ Int, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) ()
-    where 0 < n && k + n <= len(t) && q == folded_from(t, k, n - 1, m) && x == t[k + n - 1] && folded(t, k + n - 1, m) == m.op(p, q) &&
-        lo <= p && p <= hi && lo <= q && q <= hi && lo <= x && x <= hi
-    ensure folded(t, k + n, m) == m.op(p, folded_from(t, k, n, m))
-{
-    assert grouped(p, q, x, lo, hi, m)
-    assert longer(t, k, n, p, q, x, m)
-}
-fn grouped(p ∈ Int, q ∈ Int, x ∈ Int, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) () where lo <= p && p <= hi && lo <= q && q <= hi && lo <= x && x <= hi
-    ensure m.op(m.op(p, q), x) == m.op(p, m.op(q, x)) { }
-fn longer(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, p ∈ Int, q ∈ Int, x ∈ Int, m ∈ Way(Int)) ()
-    where 0 < n && k + n <= len(t) && folded(t, k + n - 1, m) == m.op(p, q) && q == folded_from(t, k, n - 1, m) && x == t[k + n - 1] && m.op(m.op(p, q), x) == m.op(p, m.op(q, x))
-    ensure folded(t, k + n, m) == m.op(p, folded_from(t, k, n, m)) { }

@@ -142,16 +142,4 @@ func amongFirst(sig *core.Sig, i int) int {
 	return n
 }
 
-func amongWritten(sig *core.Sig, i int) int {
-	for _, p := range sig.Packs {
-		at := p.At
-		switch {
-		case i < at:
-			return i
-		case i < at+len(p.Paths):
-			return -1
-		}
-		i -= len(p.Paths) - 1
-	}
-	return i
-}
+func amongWritten(sig *core.Sig, i int) int { return sig.WrittenAt(i) }

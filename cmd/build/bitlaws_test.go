@@ -52,7 +52,7 @@ func TestAFalseLawOfARemainderIsRefused(t *testing.T) {
 func TestTheTreeTakesOr(t *testing.T) {
 	planted.Beside(t)
 	prog := func(op string) string {
-		return "use io\nuse next/fenwick\nexport fn main() () {\nseen = fenwick.new(20, 256, record { unit : 0, op : fn(a, b) { a " + op + " b } })\nseen.add(3, 5)\nio.print_int(seen.upto(8))\n}\n"
+		return "use io\nuse next/fenwick\nexport fn main() () {\nseen = fenwick.new(0..255, 20, record { unit : 0, op : fn(a, b) { a " + op + " b } })\nseen.add(3, 5)\nio.print_int(seen.upto(8))\n}\n"
 	}
 	answersOn(t, prog("|"), "5", "go")
 	if !planted.Due(t) {

@@ -1131,9 +1131,9 @@ func (e *Env) LogicsOwn(p *Program, named func(string) []string) error {
 		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig, named) || !namesIt(p.Defs[q], q) || PartsOnly(q, p.Defs[q]) {
 			continue
 		}
-		if sig.Written != nil && !sig.Laws || sig.Ensures != nil {
+		if sig.Written != nil && !sig.Laws && !sig.OfSets || sig.Ensures != nil && !sig.InSet {
 			return fmt.Errorf("%s calls itself, so it is a function of the logic, which has a value at every element of its sets: it takes no `where` or `ensure`, "+
-				"and what is true of it is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
+				"and what is true of it past the set of its values is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
 		}
 		p.Logic[q] = "spec"
 	}

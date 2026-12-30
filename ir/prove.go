@@ -2656,12 +2656,18 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 // PlantClaimUnnamed takes every quantified claim apart and names none (TestAClaimKnownIsKnown).
 var PlantClaimUnnamed bool
 
+// PlantWordedAsWritten takes x >= 0 and 0 <= x for two sentences (TestAClaimKnownIsKnown).
+var PlantWordedAsWritten bool
+
 // worded is a closed formula's text, its values by what they are and its variables by where they are bound.
 func (x *prover) worded(p *Prop, args []V) string {
 	n := 0
 	var of func(p *Prop) *Prop
 	of = func(p *Prop) *Prop {
 		c := *p
+		if (p.Rel == "ge" || p.Rel == "gt") && p.K == PCmp && !PlantWordedAsWritten { // one relation, from one side: a set's ends are said x >= 0 where it is given and 0 <= x where it is written
+			c.Rel, c.L, c.R = map[string]string{"ge": "le", "gt": "lt"}[p.Rel], p.R, p.L
+		}
 		if p.K == PForall || p.K == PExists {
 			to := fmt.Sprintf("·%d", n)
 			n++

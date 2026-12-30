@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 514 planted faults, registered so that a memo can key on the active ones.
+// 519 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -190,6 +190,7 @@ func init() {
 		"PlantGeneralVerdict":            &PlantGeneralVerdict,
 		"PlantGivenMoreOpens":            &PlantGivenMoreOpens,
 		"PlantGivenOfOneCall":            &PlantGivenOfOneCall,
+		"PlantGivenRangeForgotten":       &PlantGivenRangeForgotten,
 		"PlantGivenSetUnread":            &PlantGivenSetUnread,
 		"PlantGivenUpHolds":              &PlantGivenUpHolds,
 		"PlantGuardForgotten":            &PlantGuardForgotten,
@@ -435,8 +436,11 @@ func init() {
 		"PlantSegmentsUnjoined":          &PlantSegmentsUnjoined,
 		"PlantSelfCompared":              &PlantSelfCompared,
 		"PlantSendsKept":                 &PlantSendsKept,
+		"PlantSetAtEveryUse":             &PlantSetAtEveryUse,
 		"PlantSetNameUnfolded":           &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":         &PlantSetNamesUnchecked,
+		"PlantSetOfAnyFunction":          &PlantSetOfAnyFunction,
+		"PlantSetOfItself":               &PlantSetOfItself,
 		"PlantShapeAcrossEntries":        &PlantShapeAcrossEntries,
 		"PlantShapeAnyCall":              &PlantShapeAnyCall,
 		"PlantShapeNetOff":               &PlantShapeNetOff,
@@ -502,6 +506,7 @@ func init() {
 		"PlantUnknownSumPlain":           &PlantUnknownSumPlain,
 		"PlantUnknownsSortLeft":          &PlantUnknownsSortLeft,
 		"PlantUnsaidIsTrue":              &PlantUnsaidIsTrue,
+		"PlantUnseenUseAllowed":          &PlantUnseenUseAllowed,
 		"PlantUnselectedCompared":        &PlantUnselectedCompared,
 		"PlantUnstatedAtUnknowns":        &PlantUnstatedAtUnknowns,
 		"PlantUntoldExplained":           &PlantUntoldExplained,

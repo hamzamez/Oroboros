@@ -187,8 +187,10 @@ type Claim struct {
 	No   int64
 	lent int
 	// packs are the parameters that were one record of functions (packs.go).
-	laws  bool // its Pre is of its functions' sets alone, a law of each, and no word of the programmer's
-	packs []Pack
+	laws   bool // its Pre is of its functions' sets alone, a law of each, and no word of the programmer's
+	packs  []Pack
+	ofSets bool // its Pre is of its parameters' sets alone
+	inSet  bool // its Post is of its result's set alone, and no word of the programmer's
 	// ResultModes are the result binder's usage, one per component of a tuple
 	// result or one for a single result, and empty when none is written: a
 	// write-borrow hands its buffer back as a linear component (ADR 0050,

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1169 planted faults, registered so that a memo can key on the active ones.
+// 1172 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -169,6 +169,7 @@ func init() {
 		"PlantCloneSharesStorage":           &PlantCloneSharesStorage,
 		"PlantClosedHostWrite":              &PlantClosedHostWrite,
 		"PlantClosedHypsDecided":            &PlantClosedHypsDecided,
+		"PlantClosedKeyNoText":              &PlantClosedKeyNoText,
 		"PlantClosedLoopKept":               &PlantClosedLoopKept,
 		"PlantClosedTableWritten":           &PlantClosedTableWritten,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
@@ -280,6 +281,7 @@ func init() {
 		"PlantElementFirst":                 &PlantElementFirst,
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElementUnowned":               &PlantElementUnowned,
+		"PlantElementsByFactUnread":         &PlantElementsByFactUnread,
 		"PlantElementsClaimUntried":         &PlantElementsClaimUntried,
 		"PlantElementsGiven":                &PlantElementsGiven,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
@@ -1150,6 +1152,7 @@ func init() {
 		"PlantWordOfAWideSet":               &PlantWordOfAWideSet,
 		"PlantWordReadKept":                 &PlantWordReadKept,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
+		"PlantWordedAsWritten":              &PlantWordedAsWritten,
 		"PlantWordsOpOnAnInteger":           &PlantWordsOpOnAnInteger,
 		"PlantWordsUnasked":                 &PlantWordsUnasked,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,

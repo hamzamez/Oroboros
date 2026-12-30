@@ -103,12 +103,17 @@ func (p *Program) descends(name string) int {
 	return -2
 }
 
+// noneFalls refuses a definition by itself none of whose parameters falls.
+func (e *ev) noneFalls(name string) {
+	e.refuse("%s is %s defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, "+
+		"`n ∈ Nat`, given a smaller one at each (ADR 0230)", core.ShowName(name), map[string]string{"spec": "a function of the logic", "lemma": "a theorem"}[e.prog.logicKind(name)])
+}
+
 // smaller owes that a mention of name at as, inside its own body at the parameters in, is at a smaller argument.
 func (e *ev) smaller(name string, as, in []Val) {
 	i := e.prog.descends(name)
 	if i == -2 {
-		e.refuse("%s is %s defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, "+
-			"`n ∈ Nat`, given a smaller one at each (ADR 0230)", core.ShowName(name), map[string]string{"spec": "a function of the logic", "lemma": "a theorem"}[e.prog.logicKind(name)])
+		e.noneFalls(name)
 	}
 	if i < 0 || PlantInductionUngrounded {
 		return
@@ -328,9 +333,9 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	}()
 	// ONE THAT IS TRUE OR FALSE IS ITS CHARACTERISTIC FUNCTION χ, 1 where it holds and 0 where not: f(x̄) ⇔ φ is χ(x̄) = (if φ { 1 } else { 0 }), and what applies it reads χ(x̄) as a truth (symbolAt)
 	truth := p.denotes(sig.Result) == "bool"
-	if r := p.denotes(sig.Result); r != "int" && !truth {
-		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers or truths, `(Int)` or `(Bool)`, and what set they lie in is a theorem's to prove; one of another sort is "+
-			"not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
+	_, _, ofRange := core.RangeEnds(p.denotes(sig.Result))
+	if r := p.denotes(sig.Result); r != "int" && !truth && !ofRange {
+		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers or truths, in a set of integers or `(Bool)`; one of another sort is not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	defer func(was map[string]string) { p.ofVar = was }(p.ofVar)
@@ -378,8 +383,95 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	if in.K != ir.PTrue {
 		s.In = in
 	}
+	s.Of = p.valuesSet(e, name, sig, as)
+	if s.Of != nil && sig.Where != nil && !PlantSetOfAnyFunction { // PROVEN OF WHAT ITS HEADER'S SETS HOLD, so known of that alone: a sum of `op ∈ fn(a ∈ 0..9, b ∈ 0..9) (0..9)` is in 0..9, and of `+` it is not
+		s.Laws = p.lawsAsked(e, name, sig, as)
+	}
 	s.Footprint()
 	return s
+}
+
+// valuesSet is that the value of a function of the logic, core.ResultName, lies in the set its header says, over its parameters; nil where that is every integer.
+func (p *Program) valuesSet(e *ev, name string, sig *core.Sig, as []Val) *ir.Prop {
+	r := term{&ir.Expr{K: ir.EVar, X: core.ResultName}}
+	var ps []*ir.Prop
+	ask := func(f func() Val) {
+		q, args, why := e.formula(f)
+		if q == nil || len(args) > 0 {
+			panic(refusal{msg: fmt.Sprintf("%s's values are said to lie in a set that is no formula of the logic: %s", core.ShowName(name), why)})
+		}
+		ps = append(ps, q)
+	}
+	if _, _, ok := core.RangeEnds(p.denotes(sig.Result)); ok {
+		ask(func() Val { return prop{e.inSet(r, sig.Result)} })
+	}
+	if sig.Ensures != nil {
+		ask(func() Val {
+			ns, vs := append(names(sig), core.ResultName), append(append([]Val(nil), as...), r)
+			return e.apply(e.over(name+"#ensure", sig.Ensures, ns), vs)
+		})
+	}
+	if q := ir.All(ps...); q.K != ir.PTrue {
+		return q
+	}
+	return nil
+}
+
+// lawsAsked is what a function of the logic's sets ask past each parameter's own range, over its parameters: a function's laws, and a set that ends at another parameter.
+func (p *Program) lawsAsked(e *ev, name string, sig *core.Sig, as []Val) *ir.Prop {
+	q, args, why := e.formula(func() Val { return e.apply(e.over(name+"#where", sig.Where, names(sig)), as) })
+	if q == nil || len(args) > 0 {
+		panic(refusal{msg: fmt.Sprintf("%s's parameters are of sets that are no formula of the logic: %s", core.ShowName(name), why)})
+	}
+	return q
+}
+
+// PlantSetOfAnyFunction knows the set of a function's values whatever functions it is given (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+var PlantSetOfAnyFunction bool
+
+// owesItsSet asks that the value of a function of the logic lies in the set its header says, BY THE INDUCTION ITS DESCENT GIVES: where every application of itself lies in it, so does its equation's right side. An application is a hypothesis
+// under the conditions it stands under, there alone being smaller. Until it is proven the spec says nothing of its set (specFunction). PlantSetOfItself.
+func (e *ev) owesItsSet(name string, s *ir.Spec, of *ir.Prop, m map[string]Val) {
+	if of == nil {
+		return
+	}
+	sig := e.prog.Sigs[name]
+	q, args, why := e.formula(func() Val {
+		at := map[string]*ir.Expr{}
+		for k, v := range m {
+			at[k] = e.termOf(v)
+		}
+		var known []*ir.Prop
+		for _, u := range s.Uses() {
+			to := map[string]*ir.Expr{core.ResultName: {K: ir.ESym, X: s.Name, Spec: s, Args: u.Args}}
+			for i, q := range s.Params {
+				to[q] = u.Args[i]
+			}
+			h := of.At(to)
+			for _, in := range []*ir.Prop{s.Laws, s.In} {
+				if in != nil {
+					h = ir.Implies(in.At(to), h)
+				}
+			}
+			if !PlantSetAtEveryUse {
+				h = u.Asked(h)
+			}
+			known = append(known, h)
+		}
+		if s.Laws != nil {
+			known = append(known, s.Laws)
+		}
+		return prop{ir.Implies(ir.All(known...), of.At(map[string]*ir.Expr{core.ResultName: s.Body})).At(at)}
+	})
+	set := core.ShowSet(sig.Result)
+	if q == nil {
+		panic(refusal{msg: fmt.Sprintf("%s's values are said to lie in %s, which is not decided: %s", core.ShowName(name), set, why)})
+	}
+	say := fmt.Sprintf("%s says its values lie in %s", core.ShowName(name), set)
+	if sig.Ensures != nil {
+		say = fmt.Sprintf("%s says of each of its values, result, that %s", core.ShowName(name), core.ShowTerm(sig.Ensures))
+	}
+	e.requireSaying(q, args, name, e.what(q, args), say+", which does not follow from its equation, those of smaller arguments lying in it (ADR 0230)", say+", and its equation has one that does not (ADR 0230)")
 }
 
 // specFunction proves that a spec's equation defines one function: every application of itself is at a smaller argument.
@@ -391,13 +483,17 @@ func (p *Program) specFunction(name string) {
 	fns := p.ownFns(name)
 	s := p.spec(name, p.ev(&core.Sig{Result: "any", Unstated: true}).symbolOf(name, fns), fns)
 	i := p.descends(name)
+	if i == -1 && len(s.Uses()) > 0 && !PlantUnseenUseAllowed { // its equation speaks of itself and its text was not seen to: no parameter is known to fall
+		i = -2
+	}
 	if i == -1 {
+		s.Of = nil // no induction gives it
 		return
 	}
 	sig := p.Sigs[name]
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	if i == -2 {
-		e.smaller(name, nil, nil)
+		e.noneFalls(name)
 	}
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
@@ -437,6 +533,13 @@ func (p *Program) specFunction(name string) {
 	if PlantInductionUngrounded {
 		return
 	}
+	if of := s.Of; of != nil { // nothing is known of its values by their set while that is asked
+		if !PlantSetOfItself {
+			s.Of = nil
+			defer func() { s.Of = of }()
+		}
+		e.owesItsSet(name, s, of, m)
+	}
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
 	e.tellCopies()
@@ -463,3 +566,12 @@ var PlantParameterCaptured bool
 
 // PlantRefusedSpecKept keeps the equation of a function of the logic that was refused, half read (TestARefusedFunctionOfTheLogicSaysWhyAgain).
 var PlantRefusedSpecKept bool
+
+// PlantSetAtEveryUse takes the value of an application to lie in the set wherever it stands, smaller there or not (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+var PlantSetAtEveryUse bool
+
+// PlantUnseenUseAllowed lets an equation speak of itself where its text was not seen to (TestAMemberTakesARecord).
+var PlantUnseenUseAllowed bool
+
+// PlantSetOfItself proves that a function's values lie in its set by that they do (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+var PlantSetOfItself bool

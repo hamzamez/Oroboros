@@ -31,6 +31,12 @@ const PacksName = "#packs"
 // LawsName marks a signature whose `where` is its functions' laws alone (Sig.Laws).
 const LawsName = "#laws"
 
+// OfSetsName marks a signature whose `where` is its parameters' sets alone (Sig.OfSets).
+const OfSetsName = "#of-sets"
+
+// InSetName marks a signature whose `ensure` is its result's set alone (Sig.InSet).
+const InSetName = "#in-set"
+
 // holdsArrow is whether a set is a record with a function's set among its labels', at any depth.
 func holdsArrow(e Expr) bool {
 	e = baseOf(e)
@@ -281,6 +287,20 @@ func readPacks(t *Term) []Pack {
 		out = append(out, p)
 	}
 	return out
+}
+
+// WrittenAt is where parameter i stands among a call's arguments as written, −1 for a part of a record of functions.
+func (s *Sig) WrittenAt(i int) int {
+	for _, p := range s.Packs {
+		switch {
+		case i < p.At:
+			return i
+		case i < p.At+len(p.Paths):
+			return -1
+		}
+		i -= len(p.Paths) - 1
+	}
+	return i
 }
 
 // WrittenArity is how many parameters a header was written with, a record of functions one of them.

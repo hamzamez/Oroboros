@@ -130,6 +130,14 @@ func (o specsOpen) expr(x *Expr) string {
 				ps[i] = quote(p)
 			}
 			parts = []string{"spec", quote(x.X), "(params " + strings.Join(ps, " ") + ")", append(slices.Clip(o), x.Spec).prop(x.Spec.In), append(slices.Clip(o), x.Spec).expr(x.Spec.Body)}
+			if x.Spec.Of != nil {
+				of := append(slices.Clip(o), x.Spec)
+				said := "(of " + of.prop(x.Spec.Of)
+				if x.Spec.Laws != nil {
+					said += " " + of.prop(x.Spec.Laws)
+				}
+				parts = slices.Insert(parts, 4, said+")")
+			}
 		}
 		for _, a := range x.Args {
 			parts = append(parts, o.expr(a))
@@ -367,6 +375,17 @@ func (o specsRead) expr(t *core.Term) (*Expr, error) {
 		in[sp.Name] = sp
 		if sp.In, err = in.prop(args[2]); err != nil {
 			return nil, err
+		}
+		if head(args[3]) == "of" && len(args) > 4 && (len(args[3].Kids) == 2 || len(args[3].Kids) == 3) { // the set its values lie in, and what it asks of its functions
+			if sp.Of, err = in.prop(args[3].Kids[1]); err != nil {
+				return nil, err
+			}
+			if len(args[3].Kids) == 3 {
+				if sp.Laws, err = in.prop(args[3].Kids[2]); err != nil {
+					return nil, err
+				}
+			}
+			args = slices.Delete(slices.Clone(args), 3, 4)
 		}
 		if sp.Body, err = in.expr(args[3]); err != nil {
 			return nil, err

@@ -2084,7 +2084,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      itself and is in String: such a function's values are integers or truths, `(Int)` or `(Bool)` … (ADR 0230)*
      (the words since L223). The rule that was broken is
      ADR 0317's item 4, at a part's set and at no other, and the refusal does not say it. The same text comes for a call
-     at a named set that is no part.
+     at a named set that is no part. **Fixed** (2026-12-30): *calls itself at the whole of the set it is given, which would
+     never end: a definition by the cases of its set calls itself at the sets its arm names, each a part of that one (ADR 0317)*.
 398. **A value whose header says `Option(Int)` has its set asked for at the call** (2026-12-29, §21.7): with
      `fn said(h ∈ Option(Int)) (String) { text(h) }`, *text's set S is left out of this call, and nothing given says which
      it is*. `h = half(8); text(h)` the same, `half` answering `(Option(Int))`. A variant of the file's own, `text('circle(4))`,
@@ -2143,6 +2144,12 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      refused as *`next/algebra`.split(Int)'s `where` is false at a call*, and with `0..99` written first it is accepted.
      The refusal does say `split(Int)`; it does not say that writing the set is the way out. **Fixed** (2026-12-30): it says that
      a call that leaves its set out is at the whole sort, and that a smaller set may be written first.
+413. **A `case` on a text that names every constructor of a set is told its `else` is dead** (2026-12-30, met writing
+     §21.9's `named`; `repro/finding-413/`): with `set Move = 'north ∪ 'south` and `w ∈ String`, `case w { 'north -> true;
+     'south -> false; else -> false }` is refused as *oro: …/e.oro: named: case on Move: every variant is matched, so `else`
+     is dead code — remove it*, with the file's path and no line. `w` is a text, so no arm matches it and the `else` is
+     the one arm that could run. With the `else` taken out, as advised, or with a third constructor in `Move`, the
+     refusal that is meant comes: *a `case` reads a variant's tag and its payload, and w is a text, which is no variant …*.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

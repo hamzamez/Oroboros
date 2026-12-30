@@ -1,0 +1,11 @@
+use io
+
+set Move = 'north ∪ 'south ∪ 'east ∪ 'west
+
+fn named(w ∈ String) (Option(Move)) {
+    case w { 'north -> 'some('north); 'south -> 'some('south); else -> 'none }
+}
+
+export fn main() {
+    case named("north") { 'some(m) -> io.print_line("known"); 'none -> io.print_line("unknown") }
+}

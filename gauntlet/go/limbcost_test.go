@@ -29,7 +29,7 @@ const limbW = 55 // 1301 bits over 24, the width `(int 0 (pow 2 1300))` selects
 
 // ─── A. exactly what we emit: clamped reads, a masked read, `%` and `/`
 //
-// The clamp is `at` in emit/bignum.oro; the mask on the read is there too, and
+// The clamp is `at` in targets/theory/limb.oro; the mask on the read is there too, and
 // its comment already names it as the honest limit rather than a shortcut — a
 // limb is under 2^24 by construction, but that is an inductive invariant over a
 // buffer's own contents, which the analysis correctly refuses to assume.

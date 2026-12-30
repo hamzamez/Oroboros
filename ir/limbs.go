@@ -742,7 +742,7 @@ func SelectRung(tg *emit.Target, f *Func, sig *core.Sig, plan emit.BigPlan) (int
 			"  limb library does not implement that; it declares no bignum of its own to\n"+
 			"  fall back to either. What it does have is addition, subtraction,\n"+
 			"  multiplication, the comparisons, and division and remainder by a machine\n"+
-			"  word (emit/bignum.oro)", strings.TrimPrefix(err.Error(), ErrNoLimbForm.Error()+": "), tg.Name)
+			"  word (targets/theory/limb.oro)", strings.TrimPrefix(err.Error(), ErrNoLimbForm.Error()+": "), tg.Name)
 	}
 	*f = *keep
 	tg.BigRepr = "host"

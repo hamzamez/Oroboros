@@ -9,7 +9,7 @@ import (
 
 // THE TABLE TYPE: INTRODUCTION, ELIMINATION AND STORE (types.md §3.1).
 //
-// The checker's types are the scalars, the declared names, and two
+// The types are the scalars, the declared names, and two
 // constructors: Table(σ), spelled `array σ` or `buffer σ`, and Map(κ, σ),
 // spelled `map κ σ`. Every table and map form was typed UNKNOWN until
 // tabletype-2026-09-29, and unknown agrees with everything, so a signature was
@@ -144,7 +144,7 @@ func (tg *Target) tableElem(ty string) (string, bool) {
 
 // elemCandidates are the element types an alias is inverted over: the
 // language's scalars and every type the target declares, in a fixed order so
-// the checker is a function of its input.
+// what is made of them is a function of the input.
 func (tg *Target) elemCandidates() []string {
 	out := []string{"int", "f64", "bool", "string"}
 	hosts := make([]string, 0, len(tg.Types))

@@ -75,7 +75,7 @@ const TokSuffix = "~tok"
 // inlines it (ADR 0102).
 var natCalled = map[string]bool{"add": true, "sub": true, "mul": true, "sqr": true, "mul-small": true, "muladd-small": true,
 	"div": true, "rem": true, "render": true, "copy": true,
-	// ADR 0082's operations (natnum.oro's bits), each a numeral built by
+	// ADR 0082's operations (targets/llvm/nat.oro's bits), each a numeral built by
 	// loops over its operands, rem's Algorithm D inside bmod
 	"band": true, "bor": true, "bxor": true, "bnot": true, "bshl": true, "bshr": true, "bmod": true}
 
@@ -91,7 +91,7 @@ var (
 
 // AN INSTANCE IS A FUNCTION OF ITS TARGET'S VALUE (ADR 0101; natmemo-2026-11-28).
 // K(ℕ*)'s instance fn on target T, with the planted faults π on, is
-// f(T|dom(T₀), fn, π): its term is the library's (natnum.oro, in the binary),
+// f(T|dom(T₀), fn, π): its term is the library's (targets/llvm/nat.oro, in the binary),
 // and what it reads of the target is what the target held when loaded
 // (emit.LoadedDigest). callees is the registry of one load (registry.go); every compile loads its target afresh, so in a process compiling
 // many programs (a test) the same instance was built once per program: 299

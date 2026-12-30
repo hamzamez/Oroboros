@@ -27,7 +27,7 @@ import (
 //	p read                 ↦ (#deref p)           (set p v) ↦ (#setref p v)
 //
 // which β meets with p := (#sref N): (#deref (#sref N)) is (#sget N), and
-// (#setref (#sref N) v) is (#sset N v). The reducer expands (#sget N) into the
+// (#setref (#sref N) v) is (#sset N v). The evaluator expands (#sget N) into the
 // record of its leaves' loads and (#sset N v) into each leaf's store, its
 // value claimed in the leaf's set (ADR 0048's claim, as a scalar cell's is at a
 // host's cell). The slot's set is the cell parameter's set S, so a read is

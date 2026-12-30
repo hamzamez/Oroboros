@@ -22,7 +22,7 @@ import (
 // value (local-2026-10-08). So the outermost scope translates every cell
 // inside it at once, as SSA construction handles all a function's variables.
 //
-// The reducer's η and β take the tuples apart, so nothing below the loader
+// The evaluator takes the tuples apart as it stages them, so nothing below the loader
 // learns cells exist, and a cell costs what a loop variable costs. It runs after
 // `case`, `try` and `expect` expand (expandCase), because their implicit arms
 // are terms too and must carry the cells.
@@ -83,7 +83,7 @@ func headIs(t *Term, name string) bool {
 	return t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == name
 }
 
-// ElimName marks a claim the translation makes and the reducer decides: in
+// ElimName marks a claim the translation makes and the evaluator decides: in
 // ((#elim op) λ), that op's value is data, so the application is an
 // elimination that runs λ once, now (spec/local.md §3).
 const ElimName = "#elim"

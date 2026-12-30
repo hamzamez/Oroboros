@@ -9,7 +9,7 @@ import (
 
 // THE LIMB LIBRARY AS A THEORY (ADR 0035).
 //
-// Each definition f of bignum.oro is a lemma about V_n = [0, Bⁿ), B = 2²⁴,
+// Each definition f of targets/theory/limb.oro is a lemma about V_n = [0, Bⁿ), B = 2²⁴,
 // presented by ι(o) = Σ oᵢ·Bⁱ: under its precondition P, ι(f(ā)) is the
 // operation on ι(ā) when the result lies in the program's one set, and f traps
 // otherwise (guard). Its typing, its linearity and its refinement obligations
@@ -92,7 +92,7 @@ var natSigs = map[string]struct {
 	// the one set, a bounded program's on K(ℕ*) (ADR 0029): the bound's bits
 	"fit":        {[]string{"array int", "int"}, "array int", false},
 	"fit-signed": {[]string{"array int", "int"}, "array int", false},
-	// ADR 0082's operations, 2-adic on the sign and magnitude (natnum.oro's
+	// ADR 0082's operations, 2-adic on the sign and magnitude (targets/llvm/nat.oro's
 	// bits): a shift's count a word, `mod`'s divisor the program's obligation
 	"band": {[]string{"array int", "array int"}, "array int", false},
 	"bor":  {[]string{"array int", "array int"}, "array int", false},

@@ -12,9 +12,8 @@ import (
 // that bounds one parameter by a constant, lo ≤ x or x ≤ hi, says x ∈ [lo, hi],
 // which is the claim `x ∈ lo..hi` states. When both ends are given, the pair is
 // that parameter's range obligation (Bounds), decided as a ranged parameter's
-// is: a literal, then the IR's intervals, then the refinement layer
-// (DischargeRequires). The rest of the `where` stays, checked by the refinement
-// layer as before. A one-sided bound stays in the `where`, as a definition's
+// is: a literal, then the IR's intervals, then the prover (ir/prove.go).
+// The rest of the `where` stays, an obligation of the prover's. A one-sided bound stays in the `where`, as a definition's
 // infinite end does (installContracts).
 //
 // The host's TYPE is unchanged, so the hand check still holds each parameter to
@@ -87,10 +86,9 @@ var PlantDoubleBoundIsARange bool
 // whereUnions reads a conjunct of a host `where` that is a disjunction of
 // constant bounds on one parameter, x ≤ 55295 ∨ x ≥ 57344, as what it states:
 // x ∈ R₁ ∪ … ∪ Rₖ, a finite union of ranges, each end a disjunct's or the
-// declared set's own. It is that parameter's range obligation, decided as one
-// (DischargeRequires): a literal in some member; the IR's interval inside some
-// member; else the refinement layer, handed the disjunction itself
-// (residualRange), so the route is never weaker than the `where` it replaces.
+// declared set's own. It is that parameter's range obligation, decided as one:
+// a literal in some member; the IR's interval inside some
+// member; else the prover, handed the disjunction itself, so the route is never weaker than the `where` it replaces.
 // It extends ADR 0075 from a range to a union of ranges, and a parameter with a
 // range already moved there keeps its range and its `where` (ADR 0084's build:
 // `string_of` of a byte read from a file, examples/pe).

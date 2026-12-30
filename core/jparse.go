@@ -3607,7 +3607,7 @@ func (p *parser) arrayUnlined() (Expr, error) {
 }
 
 // count is n from a rule's upper bound n − 1: a literal plus one, or the n of
-// `n-1`, as print_J wrote it (print.go, upper).
+// `n-1`, as print_J wrote it (the raw reader shows it so).
 func (p *parser) count(hi Expr) Expr {
 	if v, ok := p.literal(hi); ok {
 		return p.fold(new(big.Int).Add(v, big.NewInt(1)))

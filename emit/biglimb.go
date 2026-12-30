@@ -66,7 +66,7 @@ import (
 // is what inlines it, and `core.Normalize` on an application of a closed
 // definition to residual arguments is exactly that.
 
-// natPrefix is the module natnum.oro declares.
+// natPrefix is the module targets/llvm/nat.oro declares.
 const natPrefix = "big/nat."
 
 // PlantNoAddBack drops Algorithm D's add-back, D6: every q̂ one too large
@@ -149,7 +149,7 @@ func natFaults(src string) (string, error) {
 	return src, nil
 }
 
-// limbBits is the base's exponent. See bignum.oro: a limb product plus its
+// limbBits is the base's exponent. See targets/theory/limb.oro: a limb product plus its
 // carry must stay inside ADR 0012's window, so 2W < 53 and W = 24 leaves four
 // bits of headroom.
 const limbBits = 24

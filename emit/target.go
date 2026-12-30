@@ -2242,7 +2242,7 @@ var bigOps = []struct {
 	{"big-fit", 2, false},
 	{"big-fit-signed", 2, false},
 
-	// THE FIXED-LIMB RUNG'S CARRY CHECK (emit/bignum.oro). Every target has it,
+	// THE FIXED-LIMB RUNG'S CARRY CHECK (targets/theory/limb.oro). Every target has it,
 	// because every target can fail: `panic`, `throw`, `throw`, `ud2`. It is
 	// IMPURE — an operation that can end the program is not one to duplicate or
 	// elide, which is exactly what ADR 0010's discipline is for.
@@ -5316,7 +5316,7 @@ func (tg *Target) States() bool { return len(tg.Realized) > 0 }
 
 // lookup is the declaration that realizes the language's name: the one the
 // target states, on a target that states them, and otherwise the one found
-// by spelling (the four targets that predate ADR 0088).
+// by spelling (java, which predates ADR 0088).
 func (tg *Target) lookup(name string, spell func() (Prim, bool)) (Prim, bool) {
 	if tg.States() && !PlantSpellingFault {
 		if p, ok := tg.stated(name); ok {

@@ -17,7 +17,8 @@ func asksASet(p *Prop) bool {
 		return false
 	}
 	if p.K == PSet {
-		return core.IsF64Set(p.X)
+		_, _, _, grid := core.GridRange(p.X)
+		return core.IsF64Set(p.X) || grid && !PlantDecimalOfADoubleUnasked
 	}
 	for _, q := range p.Subs {
 		if asksASet(q) {
@@ -31,7 +32,10 @@ func asksASet(p *Prop) bool {
 func (a *dfacts) membersOf(p *Prop, args []V) *Prop {
 	switch p.K {
 	case PSet:
-		if b, ok := f64Bounds(p.X); ok && a.member(p.L, args, b) {
+		if b, ok := f64Bounds(p.X); ok && a.member(p.L, args, b.holds) {
+			return True
+		}
+		if d, lo, hi, ok := core.GridRange(p.X); ok && !PlantDecimalOfADoubleUnasked && a.member(p.L, args, func(x rv) bool { return x.onGridOf(d, lo, hi) }) {
 			return True
 		}
 	case PCmp: // and a comparison of a double that its interval settles, one way or the other
@@ -52,22 +56,45 @@ func (a *dfacts) membersOf(p *Prop, args []V) *Prop {
 	return p
 }
 
-// member is whether a term's value is within b: a value's, an element's of a table of the doubles', each arm's of a choice, a constant's.
-func (a *dfacts) member(e *Expr, args []V, b rv) bool {
+// holds is within, turned round.
+func (b rv) holds(a rv) bool { return a.within(b) }
+
+// onGridOf is whether every x of a is one of the k/d between lo and hi. A DOUBLE KNOWN TO BE m·2^q IS A DECIMAL OF k PLACES WHERE 10^k·2^q IS WHOLE: 3.25 is, of two, being thirteen quarters. A column of decimals that are all doubles is held as doubles, and the
+// numbers' pass asked of it knew of none that they are decimals (comparing-2026-12-30). PlantDecimalOfADoubleUnasked, PlantDecimalByItsEnds.
+func (a rv) onGridOf(d, lo, hi *big.Int) bool {
+	if a.empty() {
+		return true
+	}
+	x, y := new(big.Rat).SetFloat64(a.lo), new(big.Rat).SetFloat64(a.hi) // nil at ∞
+	if x == nil || y == nil || lo == nil || hi == nil || x.Cmp(new(big.Rat).SetInt(lo)) < 0 || y.Cmp(new(big.Rat).SetInt(hi)) > 0 {
+		return false
+	}
+	g := a.reduced()
+	return PlantDecimalByItsEnds || g.known && (g.q >= 0 || int(d.TrailingZeroBits()) >= -g.q)
+}
+
+// PlantDecimalOfADoubleUnasked knows of no double that it is a decimal, as before (TestATableOfPricesIsSorted).
+var PlantDecimalOfADoubleUnasked bool
+
+// PlantDecimalByItsEnds takes any double between two for a decimal (TestATableOfPricesIsSorted).
+var PlantDecimalByItsEnds bool
+
+// member is whether a term's value is one of `in`: a value's, an element's of a table of the doubles', each arm's of a choice, a constant's.
+func (a *dfacts) member(e *Expr, args []V, in func(rv) bool) bool {
 	switch e.K {
 	case EArg:
 		v := args[e.I]
-		return (a.f.Types[v] == core.F64Name || a.d.isInt(v)) && a.get(v).within(b)
+		return (a.f.Types[v] == core.F64Name || a.d.isInt(v)) && in(a.get(v))
 	case EAt:
-		return e.L.K == EArg && core.ArrayElem(a.f.Types[args[e.L.I]]) == core.F64Name && a.get(args[e.L.I]).within(b)
+		return e.L.K == EArg && core.ArrayElem(a.f.Types[args[e.L.I]]) == core.F64Name && in(a.get(args[e.L.I]))
 	case EIte:
-		return a.member(e.L, args, b) && a.member(e.R, args, b)
+		return a.member(e.L, args, in) && a.member(e.R, args, in)
 	case EConst, ESym:
 		q, ok := numeral(e)
 		if e.K == EConst {
 			q, ok = new(big.Rat).SetInt(e.N), true
 		}
-		return ok && rv{lo: ratDown(q), hi: ratUp(q), g: formatOfRat(q)}.within(b)
+		return ok && in(rv{lo: ratDown(q), hi: ratUp(q), g: formatOfRat(q)})
 	}
 	return false
 }

@@ -1,0 +1,37 @@
+// compare: any two values of one set, one before the other, by what they are made of.
+//
+//   use next/compare
+//   compare.values(Row, u, v)                            // below 0 where u comes first, 0 where they are one, above 0 where v does
+//   sort.by(Row, t, compare.by(Row))                     // a table of them in that order, those that are one beside each other
+//
+// THE ORDER of what is made is the lexicographic one: a pair by its first and then by its second, a table of integers by the first place where the two differ, a record by its fields in the order of their names, since a record
+// has no other. So { age, name } goes by age first. Where another order is meant, say it: order.then(order.key(fn(r) { r.size }), fn(u, v) { order.compare_strings(u.name, v.name) }) (use order).
+// It is for when any order will do and it must be one: to have equal things together, to look one up, to write a table the same each time.
+//
+// WHAT IS PROVEN. That it is an order, turned round when its arguments are and never going in a circle, is asked where it is used, by `sort.by` of the set it is given; here nothing is taken on trust.
+// It is 0 where u == v, and only there.
+//
+// A variant has no arm: nothing says which of its constructors is before which. A set that has one is refused, and the refusal names the part.
+use order
+
+pub fn values(S, u ∈ S, v ∈ S) (Int) {
+    case S {
+        Int              -> if u < v { -1 } else if u > v { 1 } else { 0 }
+        D(k, T)          -> if u < v { -1 } else if u > v { 1 } else { 0 }
+        fixed(d, T)      -> if u < v { -1 } else if u > v { 1 } else { 0 }
+        F64              -> if u < v { -1 } else if u > v { 1 } else { 0 }
+        Bool             -> if u == v { 0 } else if u { 1 } else { -1 }
+        String           -> order.compare_strings(u, v)
+        ()               -> 0
+        Array(Int)       -> order.compare(u, v)
+        A × B            -> { (a, b) = u; (c, d) = v; first(array { values(A, a, c), values(B, b, d) }) }
+        A × B × C        -> { (a, b, e) = u; (c, d, f) = v; first(array { values(A, a, c), values(B, b, d), values(C, e, f) }) }
+        record { l ∈ T } -> first(array { values(T, u.l, v.l) : l })
+    }
+}
+
+// values, as a sort takes it
+pub fn by(S) { fn(u ∈ S, v ∈ S) (Int) { values(S, u, v) } }
+
+// the first of t that is not 0
+fn first(t ∈ Array(Int)) (Int) { loop i = 0 { i >= len(t) -> 0; t[i] != 0 -> t[i]; else -> again(i + 1) } }

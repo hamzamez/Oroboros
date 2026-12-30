@@ -158,7 +158,7 @@ type madeAt struct {
 // AND OF INTEGERS, which have terms: one proof is every set's. What adds two elements is none at texts, and is proven at its own.
 //
 // AND OF A SET THAT IS LESS THAN ITS SORT, `record { a ∈ 0..9, b ∈ Int }`: what the body answers of S it was given of S, having no way to make one. But where a definition is given two sets of one sort, both are
-// texts there, and one that answers T's element for S's is proven at texts and false at them, so it is asked at its own. A double is not equal as a text is.
+// texts there, and one that answers T's element for S's is proven at texts and false at them, so it is asked at its own.
 
 // free is the member at texts by which member n is proven, "" where n is proven at its own sets.
 func (p *Program) free(n string) string {
@@ -182,12 +182,12 @@ func (p *Program) free(n string) string {
 		if s == "string" && !cond {
 			continue
 		}
-		w := e.wholeOf(s)
-		if !plainRow(w) || (cond || !endless(s)) && p.saysHowMany(of, at[i]) && !PlantFiniteSetFree {
+		w := p.asTexts(s)
+		if w == "" || (cond || !endless(s)) && p.saysHowMany(of, at[i]) && !PlantFiniteSetFree {
 			return ""
 		}
 		for j, t := range m.set {
-			if (t != s || cond && i != j) && e.wholeOf(t) == w && !PlantFreeProofOfRanges {
+			if (t != s || cond && i != j) && p.asTexts(t) == w && !PlantFreeProofOfRanges {
 				return ""
 			}
 		}
@@ -494,17 +494,62 @@ func counts(t *core.Term, s string, way int) bool {
 // PlantFiniteSetFree proves a member at a finite set by the one at texts whatever its header says of how many there are (TestAProofAtTextsIsOfNoNumber).
 var PlantFiniteSetFree bool
 
-// plainRow is whether a row's parts are integers, texts and truth values.
-func plainRow(ty string) bool {
-	ps := core.ProdTypes(ty)
-	if ps == nil {
-		_, ps = core.RecordFields(ty)
+// asTexts is the whole sort of a set whose elements go one to one into the texts, and "" of any other. Every set of the language does whose `==` is the diagonal (ADR 0186): what is made of finitely many things of such sets is a thing one can
+// write down. So numbers with a point do, F64's too, having no NaN, no ∞ and one zero (ADR 0086), and tables, rows and variants. A function is none, nor what is the host's, its double among them, where NaN is not even itself.
+// A table of records with a price in it could not be sorted: only integers, texts and truth values were taken so (comparing-2026-12-30). PlantPointNoText.
+func (p *Program) asTexts(ty string) string {
+	all := func(ps []string) string {
+		for i, q := range ps {
+			if ps[i] = p.asTexts(q); ps[i] == "" {
+				return ""
+			}
+		}
+		return "(" + strings.Join(ps, ", ") + ")"
 	}
-	if ps == nil {
-		return ty == "int" || ty == "string" || ty == "bool"
+	if el := core.ArrayElem(ty); el != "" {
+		if s := all([]string{el}); s != "" && !PlantPointNoText {
+			return "array " + s
+		}
+		return ""
 	}
-	return !slices.ContainsFunc(ps, func(p string) bool { return !plainRow(p) })
+	if ps := core.ProdTypes(ty); ps != nil {
+		return all(slices.Clone(ps))
+	}
+	if ls, ps := core.RecordFields(ty); ps != nil {
+		if s := all(slices.Clone(ps)); s != "" {
+			return "record " + strings.Join(ls, " ") + s
+		}
+		return ""
+	}
+	switch s := sortIn(ty); s {
+	case "int", "string", "bool":
+		return s
+	case "num":
+		if !PlantPointNoText {
+			return s
+		}
+	case "":
+		sum, args := p.sumOf(ty)
+		if sum == nil || PlantPointNoText {
+			return ""
+		}
+		out, sets := sum.Name, sum.Payloads(args)
+		for _, c := range sum.Variants {
+			if c.Payload != "" && c.Payload != core.UnitType {
+				q := p.asTexts(sets[c.Name])
+				if q == "" {
+					return ""
+				}
+				out += " '" + c.Name + "(" + q + ")"
+			}
+		}
+		return out
+	}
+	return ""
 }
+
+// PlantPointNoText takes integers, texts and truth values alone, and rows of them, as before (TestATableOfPricesIsSorted).
+var PlantPointNoText bool
 
 // provenFreely is whether member n is proven by its member at texts.
 func (p *Program) provenFreely(n string) (is bool) {

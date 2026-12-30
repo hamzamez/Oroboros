@@ -1806,6 +1806,12 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				}
 				return presburger.Prop("eq(" + x.names(s.Args) + ")")
 			}
+			// AND AT TRUTH VALUES IT IS THAT BOTH HOLD OR NEITHER DOES, so `u == v` and `v == u` are one, and one of them with `u` gives `v`. A proposition of its own, an order by a truth value and a text was not
+			// known to turn round (comparing-2026-12-30). PlantTruthsEqualOpaque.
+			if n, _ := x.tg.Diagonal("bool"); n != "" && s.Name == n && len(s.Args) == 2 && len(s.Res) == 1 && !PlantTruthsEqualOpaque {
+				a, b := x.truth(s.Args[0], depth+1), x.truth(s.Args[1], depth+1)
+				return presburger.Or(presburger.And(a, b), presburger.And(presburger.Not(a), presburger.Not(b)))
+			}
 			if len(s.Res) == 1 && x.tg.Prims.At(s.Name).Pure {
 				if s.Name == "!" || s.Name == "not" {
 					return presburger.Not(x.truth(s.Args[0], depth+1))
@@ -1845,6 +1851,9 @@ func (x *prover) bitAt(t V, i presburger.Lin) *presburger.Formula {
 	}
 	return presburger.Ge(x.read(t, i).Add(presburger.Const(1), -1))
 }
+
+// PlantTruthsEqualOpaque knows nothing of what the target's equality of two truth values answers, as before (TestATableOfPricesIsSorted).
+var PlantTruthsEqualOpaque bool
 
 // PlantTruthReadOpaque names a truth value read from a table by its text, as before (TestATableOfTruthValuesIsRead).
 var PlantTruthReadOpaque bool

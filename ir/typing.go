@@ -53,6 +53,7 @@ type unifier struct {
 	konst   map[V]bool // an integer written there
 	dbl     map[V]bool // the values held as doubles (numSorts)
 	chosen  map[V]bool // the integers a choice or a loop made, of constants too (chosenInts)
+	decimal []int      // the numerals that are no double, whose sort is N where nothing says another
 	process bool       // the function is a process, whose numbers are numerals of any length where it is begun with one, and are chosen after it is typed
 }
 
@@ -314,6 +315,9 @@ func (u *unifier) render(i int, buffer bool) string {
 	return strings.TrimPrefix(nd.con, "@")
 }
 
+// PlantDecimalByDefaultADouble holds a decimal that nothing reads as a double, whether it is one or not, as before (TestATableOfPricesIsSorted).
+var PlantDecimalByDefaultADouble bool
+
 // typeFunc assigns every value of f its type. decl holds the declared types
 // lowering found, and results the signature's; the rest are solved for.
 func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
@@ -430,6 +434,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					u.konst[s.Res[0]] = true
 				case core.KDec:
 					u.unify(node[s.Res[0]], u.mk(litDec))
+					if _, exact := s.Lit.Dec.Float64(); !exact && !PlantDecimalByDefaultADouble {
+						u.decimal = append(u.decimal, node[s.Res[0]])
+					}
 				case core.KBool:
 					is(s.Res[0], "bool")
 				case core.KStr:
@@ -727,6 +734,11 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	}
 	buf := buffers(tg, f)
 	f.Types = make([]string, nv)
+	for _, d := range u.decimal { // A NUMERAL NOTHING HELD IS ONE OF N, and where it is no double it cannot be held as one: 12.30, of a table that a proof alone reads
+		if r := u.find(d); u.n[r].con == litDec {
+			u.n[r].con = core.NumType
+		}
+	}
 	for v := 0; v < nv; v++ {
 		if ty, ok := decl[V(v)]; ok {
 			f.Types[v] = ty

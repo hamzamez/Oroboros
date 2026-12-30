@@ -36,7 +36,7 @@ It hid one. A program with declarations of its own beside it, a folder `go/`, th
 - **Run time**: the order is a table of comparisons taken apart while compiling; not measured against an order written by hand: **owed**.
 - **Language**: nothing. **Refusals**: fewer, those of 1 to 5.
 - **Compiler**: 227 lines in, 33 out; the library 37.
-- **Emitted text, proofs of the corpus**: SWEPT
+- **Emitted text, proofs of the corpus**: every program of the examples (487) on each of the four targets gives main's text, but two a target, which differ in the numbers of their variables.
 
 ## Not built
 

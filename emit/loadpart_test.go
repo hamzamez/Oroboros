@@ -136,8 +136,8 @@ func listed(tg *Target) map[string]bool {
 	return out
 }
 
-// A PART OF A TARGET IS THE WHOLE AT ITS NAMES (loadpart-2026-12-22): a target loaded for a program that uses one module, each module in turn, holds nothing the whole has not, and each thing as the whole has it. In a plain run a quarter of the modules, from a
-// place that moves with the seed; at night every one. Go's are most of them; windows' and the browser's are in the targets they glue. Planted: TestAPartThatIsNotClosedIsSeen.
+// A PART OF A TARGET IS THE WHOLE AT ITS NAMES (loadpart-2026-12-22): a target loaded for a program that uses one module, each module in turn, holds nothing the whole has not, and each thing as the whole has it. At night sixty of a target's modules, and in a plain run a quarter of
+// them, from a place that moves. Go's are most of them; windows' and the browser's are in the targets they glue. Planted: TestAPartThatIsNotClosedIsSeen.
 func TestAPartOfATargetIsTheWholeAtItsNames(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
@@ -195,9 +195,7 @@ func partsOf(t *testing.T, target string, glues []string, least int) {
 		t.Fatalf("%d modules of %s's are files of modules alone: too few to ask", len(mods), target)
 	}
 	n, from, left, asked := planted.Sample(len(mods)), os.Getpid(), 0, 0
-	if len(mods) > 1000 { // the browser's, an interface each and all of one shape
-		n = min(n, 60)
-	}
+	n = min(n, 60) // a night, and others the next: each load opens the target's files again, and every module's took over forty minutes. Every program the check compiles is one more, and a name a part has not is a refusal
 	for i := range n {
 		m := mods[(from+i*len(mods)/n)%len(mods)]
 		// a program says one of its names, or a third of them

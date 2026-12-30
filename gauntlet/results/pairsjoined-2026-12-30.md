@@ -11,7 +11,9 @@
 
 ## Paid and bought
 
-SWEPT
+- **Emitted text**: of 487 programs a target, 23 change on Windows, 18 on Go, 4 on the browser's JavaScript and 5 on the JVM; the rest is main's to the byte. No program is refused that was not. Go's `etag` is 185 lines where it was 353, `letter` 345 of 372, `levels` 236 of 263. On Windows a loop that writes zeros, a byte a round, is one call of `RtlZeroMemory` or none, the block being the host's zeroed one; where a program had no such call before, its helper is in the text, so `figures` grows by 131 lines.
+- **Proofs counted**: fewer, with the loops that are gone: each such loop was one proven to end and one operation inside its word.
+- **Compile time**: within 10% of main's of the ten longest (hills 34.7 and 36.2 s, who 50.6 and 48.0, unitless 51.6 and 48.8, from empty stores at one moment).
 
 - **Compiler**: about 330 lines in. **Language**: nothing. **Refusals**: none changed but in the values one says.
 - **Run time**: owed. The loops taken out wrote each new buffer once, 4,096 bytes at a time in most.

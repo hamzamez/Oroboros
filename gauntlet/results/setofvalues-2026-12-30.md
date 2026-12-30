@@ -61,7 +61,7 @@ A finite law, `∀ a, b, c ∈ 0..255 : (a + b) mod 256 + c …`, is run case by
 - **The compiler** 601 lines more and 87 less. **The library** 126 more and 181 less: nine theorems and a premise in each of the tree's functions are gone.
 - **The language**: one refusal fewer; no word.
 - **Emitted text**: `rankings` differs by the numbers of its values alone; every example is compared before the merge.
-- **Compile time**: the table above. Of programs that use no law: owed, with the sweep.
+- **Compile time**: the table above. Of programs that use no law, no change that can be told: ten whose times are longest, each compiler from an empty store and the two at one moment, are 0.90 to 1.10 of main's. One was five times slower, `examples/logic/linkrev.oro`, 17 s to 99 on Java, found by the sweep: a condition that a table's type settles was dropped from a function's equation, which then went off at more places, and the first attempt at a claim ran out. Dropped, the condition had gained nothing in forty-five programs that prove, the library's thirty among them, and the rule is gone.
 - **Run time**: nothing changes, since none of this is run.
 - **Less general**: a fold over S is no longer proven at texts for every sort at once, so once for each set it is used at.
 

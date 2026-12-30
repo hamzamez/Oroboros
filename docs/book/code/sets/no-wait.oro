@@ -1,0 +1,24 @@
+use io
+
+set Move = 'north ∪ 'south ∪ 'east ∪ 'west ∪ 'wait(0..9)
+
+// the value of S that the word names, n what it holds where it holds a number
+fn named(S, w ∈ String, n ∈ Int) (Option(S)) {
+    case S {
+        'c(T) -> case w { 'c -> 'some('c); 'c(U) -> 'some('c(n)); else -> 'none }
+    }
+}
+
+fn said(m ∈ Option(Move)) (String) {
+    case m {
+        'none    -> "I do not know that word"
+        'some(v) -> case v { 'north -> "you go north"; 'south -> "you go south"; 'east -> "you go east"; 'west -> "you go west"; 'wait(k) -> "you wait " ++ decimal(k) ++ " turns" }
+    }
+}
+
+export fn main() {
+    io.print_line(said(named(Move, "north", 0)))
+    io.print_line(said(named(Move, "wait", 3)))
+    io.print_line(said(named(Move, "wait", 30)))
+    io.print_line(said(named(Move, "xyzzy", 0)))
+}

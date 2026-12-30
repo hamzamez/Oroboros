@@ -936,6 +936,100 @@ So this order is for when any order will do, as long as it is always the same on
 equal things next to each other, or to write a table the same way each time. Where a particular
 order is meant, by the year and then the name, say it in a function of your own.
 
+**A value from its name.** Everything so far took a value apart, or made one out of another of
+the same shape. A program also has to make a value out of what somebody typed. In 1976 Will
+Crowther's *Adventure* let a player walk through a cave by typing a word or two, `north`,
+`take lamp`, and one magic word, `xyzzy`. The program's first work on each line was to find out
+which of its words this one was.
+
+Here the moves of such a game are a variant, and the first try reads the word as if it were one:
+
+<!-- file docs/book/code/sets/no-named.oro -->
+```oro
+use io
+
+set Move = 'north ∪ 'south ∪ 'east ∪ 'west
+
+fn named(w ∈ String) (Option(Move)) {
+    case w { 'north -> 'some('north); 'south -> 'some('south); else -> 'none }
+}
+
+export fn main() {
+    case named("north") { 'some(m) -> io.print_line("known"); 'none -> io.print_line("unknown") }
+}
+```
+
+<!-- gen go docs/book/code/sets/no-named.oro -->
+```
+oro: named, line 6: a `case` reads a variant's tag and its payload, and "north" is a text, which is no variant: a text names a constructor of S in an arm `'c(T)` of a `case S`, with an `else` for one that names none, `case w { 'c -> 'c; 'c(U) -> 'c(e); else -> f }` (ADR 0317)
+```
+
+A text is no variant, and `'north` in an arm is a tag to find in a value, which a text has not.
+The refusal says where a text may name a constructor: in the variant's arm of a `case S`. There
+a `case` on a *text* is the other side of §21.7's `case` on a value:
+
+```oro
+'c(T) -> case w { 'c -> …; 'c(U) -> …; else -> … }
+```
+
+- `'c ->` is for every constructor that holds nothing, where `w` is its name. In it `'c` is
+  that constructor, a value.
+- `'c(U) ->` is for every constructor that holds something, where `w` is its name. `U` is the
+  set of what it holds, and `'c(e)` is the value that holds `e`.
+- `else ->` is for a text that names none of them. It must be there: no set of constructors has
+  every text for a name.
+
+<!-- file docs/book/code/sets/named.oro -->
+```oro
+use io
+
+set Move = 'north ∪ 'south ∪ 'east ∪ 'west ∪ 'wait(0..9)
+
+// the value of S that the word names, n what it holds where it holds a number
+fn named(S, w ∈ String, n ∈ Int) (Option(S)) {
+    case S {
+        'c(T) -> case w { 'c -> 'some('c); 'c(U) -> if n ∈ U { 'some('c(n)) } else { 'none }; else -> 'none }
+    }
+}
+
+fn said(m ∈ Option(Move)) (String) {
+    case m {
+        'none    -> "I do not know that word"
+        'some(v) -> case v { 'north -> "you go north"; 'south -> "you go south"; 'east -> "you go east"; 'west -> "you go west"; 'wait(k) -> "you wait " ++ decimal(k) ++ " turns" }
+    }
+}
+
+export fn main() {
+    io.print_line(said(named(Move, "north", 0)))
+    io.print_line(said(named(Move, "wait", 3)))
+    io.print_line(said(named(Move, "wait", 30)))
+    io.print_line(said(named(Move, "xyzzy", 0)))
+}
+```
+
+<!-- run go docs/book/code/sets/named.oro -->
+```
+you go north
+you wait 3 turns
+I do not know that word
+I do not know that word
+```
+
+`named` has two arms and an `else`, and `Move` has five constructors. For `Move` the `case` on
+`w` becomes five comparisons of texts, one after another, and what is left over is the `else`.
+Give the same function the suits of a deck of cards and it reads those.
+
+The third line is `wait 30`. A `'wait` holds one of `0..9`, so the test `n ∈ U` (§17.6) fails
+and the answer is `'none`. The test is owed. With the arm written `'c(U) -> 'some('c(n))`:
+
+<!-- gen go docs/book/code/sets/no-wait.oro -->
+```
+oro: named(Move), line 6: the body does not establish that its result is in Option(Move)
+  false at: n = -1
+```
+
+`'wait(-1)` is no move, and the function for `Move` would have made one.
+
 ## 21.10 A claim is owed by each of them
 
 A function for every set has one header, and the header may make a claim (chapter 18). Who proves
@@ -1084,7 +1178,8 @@ The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
   given by a name, `set Dated = Int × String`, or left out.
 - **Reading back.** `show` writes. The function that reads a text and answers a value of `S`, or
   says that the text is none, is written the same way, by the cases of `S`, and is longer: it has
-  to say what happens when the text is wrong.
+  to say what happens when the text is wrong. §21.9's `named` is its smallest piece, a variant
+  from one word.
 - **An entry point is given no set** (§14.6). A function for every set is called from the
   program's own code.
 
@@ -1132,6 +1227,8 @@ used at.
   for each. They go in the order of the names.
 - **The function may call itself at a part's set, and nowhere else.** Each such call is another
   function, and a part is smaller than the whole, so it ends while compiling.
+- **In a variant's arm a `case` on a text makes a value by its name**: `'c -> 'c`, `'c(U) ->
+  'c(e)` with `e` in `U`, and an `else` for a text that names no constructor.
 - **A claim is owed by each function that is made**, of its own arm.
 - **It costs what the arms cost.** The choosing is free, and there is a body for each set.
 - **A set is what is in it.** Two names for one set are one set.
@@ -1143,10 +1240,10 @@ which would be given to `show` and not found by it; a set with a condition given
 that goes by the cases of its set (§21.11); and one proof of a claim for all sets of a function
 that goes by cases, as §19.11's `last` has for being one that only moves its elements.
 
-Three things this chapter met are in the [findings](README.md): the refusal of §21.4's `no-whole`
-does not say the rule it enforces (397), a value whose header says `Option(Int)` still has to
-have its set written at the call (398), and a `case` on a set the function was not given is
-refused in words that are the compiler's own (399).
+Three things this chapter met are in the [findings](README.md): a value whose header says
+`Option(Int)` still has to have its set written at the call (398), a `case` on a set the function
+was not given is refused in words that are the compiler's own (399), and a `case` on a text that
+names every constructor of a set is told that its `else` is dead (413).
 
 Decisions: a definition over sets is a family, and a call makes its member
 ([0311](../decisions/0311-a-definition-over-sets-is-a-family.md)); a condition may ask what a
@@ -1158,7 +1255,8 @@ may have a condition, and where that is refused
 ([0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)); recursion is not in
 the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)). The derivation is
 [parts-research](../parts-research.md), and what was measured is in
-[setcase](../../gauntlet/results/setcase-2026-12-29.md).
+[setcase](../../gauntlet/results/setcase-2026-12-29.md) and, for a value made by its name,
+[jsonvariants](../../gauntlet/results/jsonvariants-2026-12-30.md).
 
 Sources. R. Hinze, "A new approach to generic functional programming", POPL 2000, checked. The
 rest is from memory and was not looked up again: P. Jansson and J. Jeuring, "PolyP: a polytypic
@@ -1166,7 +1264,8 @@ programming language extension", POPL 1997; R. Lämmel and S. Peyton Jones, "Scr
 boilerplate: a practical design pattern for generic programming", TLDI 2003, whose company and
 whose names the example borrows; J. McCarthy, "Recursive functions of symbolic expressions and
 their computation by machine, part I", 1960; the Haskell report of 1990. What Go prints was run:
-`{Name:Ada Born:1815}` and `%!d(string=Ada)`.
+`{Name:Ada Born:1815}` and `%!d(string=Ada)`. *Adventure*, its year, its commands of a word or
+two and `xyzzy` were looked up for this chapter.
 
 ---
 

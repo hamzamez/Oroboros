@@ -77,6 +77,22 @@ func zeroSort(f *Term) (string, bool) {
 	return "", false
 }
 
+// ofOneValue is a rule whose every element is one literal as that literal: `array { 0 : k ∈ 0..n - 1 }` names its index and says nothing of it, and is `array { 0 : _ ∈ 0..n - 1 }`. Named, it was a loop that wrote zeros
+// into fresh memory (found by writing the compiler's book, 2026-12-30). PlantNamedIndexFilled.
+func ofOneValue(f *Term) *Term {
+	if PlantNamedIndexFilled || f.Kind != KFn || len(f.Params) != 1 || IsTupleBinder(f.Params[0]) {
+		return f
+	}
+	switch b := f.Body(); b.Kind {
+	case KInt, KDec, KStr, KBool:
+		return b
+	}
+	return f
+}
+
+// PlantNamedIndexFilled fills a table of one literal by a loop where its index has a name, as before (TestAZeroTableNamesItsIndex).
+var PlantNamedIndexFilled bool
+
 // ZerosSet is what a buffer made of `0` is claimed to be, a table of numbers.
 const ZerosSet = "buffer #numbers"
 
@@ -127,7 +143,7 @@ func localBinder(x string, e, body *Term) *Term {
 	}
 	switch {
 	case head(e, TableName) && len(e.Kids) == 3:
-		n, f := e.Kids[1], e.Kids[2]
+		n, f := e.Kids[1], ofOneValue(e.Kids[2])
 		// THE ZERO OF A TYPE is what a fresh buffer holds (tables.md §14.3), so
 		// a table of it is build's own zero-filled form, with no fill loop.
 		// `0` is the zero of every set of numbers, and leaves which to the stores;

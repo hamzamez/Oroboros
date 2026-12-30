@@ -229,20 +229,21 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 	if cond == nil || len(cond.Args) != 2 {
 		return false
 	}
-	// the exit: Then breaks on (ge i n) or (lt i 0)
+	op, leaves, goesOn := leavesOn(body, cond.Op)
+	// the exit breaks on (ge i n) or (lt i 0)
 	var ip V = -1
 	asc := false
 	tail := int64(0) // c, the stores the exit arm owes past the loop's bound
 	switch {
-	case cond.Op == OGe && same(cond.Args[1], n):
+	case op == OGe && same(cond.Args[1], n):
 		ip, asc = cond.Args[0], true
-	case cond.Op == OGe:
+	case op == OGe:
 		bk, ck := affine(cond.Args[1])
 		bn, cn := affine(n)
 		if same(bk, bn) && cn > ck && cn-ck <= 8 {
 			ip, asc, tail = cond.Args[0], true, cn-ck
 		}
-	case cond.Op == OGt: // i > n − 1
+	case op == OGt: // i > n − 1
 		x, ok1 := konst(cond.Args[1])
 		y, ok2 := konst(n)
 		if !ok1 || !ok2 {
@@ -255,8 +256,12 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 		if ok1 && ok2 && (x+1 == y || PlantFillGtShort && x+2 == y) {
 			ip, asc = cond.Args[0], true
 		}
-	case cond.Op == OLt:
+	case op == OLt:
 		if z, ok := konst(cond.Args[1]); ok && z == 0 {
+			ip = cond.Args[0]
+		}
+	case op == OLe: // i <= −1
+		if z, ok := konst(cond.Args[1]); ok && z == -1 {
 			ip = cond.Args[0]
 		}
 	}
@@ -266,10 +271,10 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 			j = x
 		}
 	}
-	if j < 0 || body.Then.T != TBreak {
+	if j < 0 || leaves.T != TBreak {
 		return false
 	}
-	if tail > 0 && !exitWritesTail(body.Then, bp, cond.Args[1], tail, same, affine, claims) {
+	if tail > 0 && !exitWritesTail(leaves, bp, cond.Args[1], tail, same, affine, claims) {
 		return false
 	}
 	// the counter starts at 0 ascending, at n − 1 descending
@@ -308,8 +313,21 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 		}
 		return false // a second exit could leave before [0, n) is written
 	}
-	return walk(body.Else)
+	return walk(goesOn)
 }
+
+// leavesOn is a loop's first test read as the one it leaves on, with the arm that leaves and the one that goes round: `i >= n -> t; else -> { …; again(i + 1) }` and `i < n -> { …; again(i + 1) }; else -> t` are one loop, and
+// of the second a table was made of zeros and then written whole (found by writing the compiler's book, 2026-12-30). PlantLeavingArmFirst.
+func leavesOn(body *Region, test Op) (op Op, leaves, goesOn *Region) {
+	not := map[Op]Op{OLt: OGe, OGe: OLt, OGt: OLe, OLe: OGt}
+	if n, ok := not[test]; ok && body.Then.T != TBreak && body.Else.T == TBreak && !PlantLeavingArmFirst {
+		return n, body.Else, body.Then
+	}
+	return test, body.Then, body.Else
+}
+
+// PlantLeavingArmFirst knows a loop that fills a table by its leaving arm written first, as before (TestTheWrittenPrefixTheorem).
+var PlantLeavingArmFirst bool
 
 // pathWritesAt is the induction step on one path through the continuing
 // side, ending in a continue: the buffer (parameter bp, the k-th) written at
@@ -417,10 +435,14 @@ func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine 
 // writtenWhole takes from what loop s leaves the zeros its buffers were made with: where the loop writes every entry (the theorem above), each entry after it is one of the values stored, and the range of those is the entries'.
 // A row of two parts whose sets have no 0 was refused without it, `array { (num(i), num(j)) : … }`, for a table of one column is a rule whose entries are its body's, and one of two is filled by a loop (fillwithin-2026-12-29).
 func (a *intervals) writtenWhole(s *Stmt, left []fact) {
-	if PlantZerosStayWritten || len(s.Sub) != 1 || s.Sub[0].T != TBranch || s.Sub[0].Then.T != TBreak {
+	if PlantZerosStayWritten || len(s.Sub) != 1 || s.Sub[0].T != TBranch {
 		return
 	}
 	body := s.Sub[0]
+	_, leaves, _ := leavesOn(body, OGe)
+	if leaves.T != TBreak {
+		return
+	}
 	for k, x := range s.Args {
 		made := a.def[x]
 		if made == nil || made.Op != ONew || made.Res[0] != x {
@@ -451,7 +473,7 @@ func (a *intervals) writtenWhole(s *Stmt, left []fact) {
 			walk(r.Else)
 		}
 		walk(body)
-		for i, y := range body.Then.Args {
+		for i, y := range leaves.Args {
 			if f := &left[i]; chain[y] && f.hasEl && f.cols == (columns{}) && meetIV(f.el, held) != f.el && a.fillOf(made) == s {
 				f.el = meetIV(f.el, held)
 			}

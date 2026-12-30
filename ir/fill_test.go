@@ -40,6 +40,18 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 		{"descending, div_small's shape", "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = n - 1, r = k { i < 0 -> o; else -> { o[i] := r % 7; again(i - 1, r / 7) } } }\n" +
 			"    t[0]\n}\n", true},
+		{"ascending, the arm that goes round first", "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0, c = k { i < n -> { o[i] := c % 7; again(i + 1, c / 7) }; else -> o } }\n" +
+			"    t[0]\n}\n", true},
+		{"descending, the arm that goes round first", "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = n - 1, r = k { i >= 0 -> { o[i] := r % 7; again(i - 1, r / 7) }; else -> o } }\n" +
+			"    t[0]\n}\n", true},
+		{"the arm that goes round first, and it stops one short", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0, c = k { i < n - 1 -> { o[i] := c % 7; again(i + 1, c / 7) }; else -> o } }\n" +
+			"    t[n - 1]\n}\n", false},
+		{"the arm that goes round first, and it reads what is not written", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i < n -> { o[i] := (o[n - 1] + k) % 7; again(i + 1) }; else -> o } }\n" +
+			"    t[0]\n}\n", false},
 		{"two continuing arms, each writing at the counter: the sign entry's shape", "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n }; loop i = 0, c = k { i >= n + 1 -> o; i == n -> { o[i] := 1; again(i + 1, c) }; else -> { o[i] := c % 7; again(i + 1, c / 7) } } }\n" +
 			"    t[0]\n}\n", true},
@@ -104,6 +116,13 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 	PlantFillWithinUnseen = false
 	if len(got) == 0 || !got[0] {
 		t.Errorf("with no region looked into, a buffer read in one should be taken as full; got %v", got)
+	}
+	PlantLeavingArmFirst = true
+	got = fillOf(t, "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n"+
+		"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i < n -> { o[i] := k % 7; again(i + 1) }; else -> o } }\n    t[0]\n}\n")
+	PlantLeavingArmFirst = false
+	if len(got) == 0 || got[0] {
+		t.Errorf("with the leaving arm wanted first, the loop that goes round first should be unseen; got %v", got)
 	}
 	PlantFillGtShort = true
 	got = fillOf(t, "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n"+

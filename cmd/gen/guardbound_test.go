@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -30,4 +31,27 @@ func TestAGuardIsWhatATurnLeavesOfIt(t *testing.T) {
 		return
 	}
 	logicPlanted(t, &ir.PlantGuardUnmoved, "the guard as it was before the turn", past(three, "r > n + 2"), "1 == 2")
+}
+
+// ONE THAT IS SET IS AT MOST ANOTHER (ir/invariant.go's candidates): a command line's backslashes pending are among the bytes written, both set anew at a quote, and no comparison names the two.
+func TestOneThatIsSetIsAtMostAnother(t *testing.T) {
+	planted.Beside(t)
+	const src = `export fn f(b ∈ Array(0..255)) (Int) where len(b) <= 1000 {
+    var o := array { 0 : _ ∈ 0..len(b) }
+    loop i = 0, k = 0, ns = 0 {
+        i >= len(b) -> o[0]
+        b[i] == 92 -> { o[k] := 92; again(i + 1, k + 1, ns + 1) }
+        b[i] == 34 -> { o[k - ns + ns / 2] := 34; again(i + 1, k - ns + ns / 2 + 1, 0) }
+        else -> { o[k] := b[i]; again(i + 1, k + 1, 0) }
+    }
+}
+`
+	logicAsk(t, []logicCase{
+		{"the backslashes are of what is written", src, ""},
+		{"one less than those", strings.Replace(src, "o[k - ns + ns / 2] := 34", "o[k - ns - 1] := 34", 1), "o[-1] := … is a store"},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &ir.PlantDifferenceUnasked, "with nothing asked of the difference", src, "0 <= k - ns + ns / 2")
 }

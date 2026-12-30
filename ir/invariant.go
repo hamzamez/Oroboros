@@ -370,6 +370,10 @@ func (x *prover) candidates(s *Stmt, goals, exits []presburger.Lin) []*cand {
 				continue
 			}
 			da, db := a.p.Add(a.z, -1), b.p.Add(b.z, -1)
+			// ONE AT MOST ANOTHER, where a turn sets either to more than itself and a number (the differences, Miné 2006): `ns` counts what ends the k written, and is 0 again, so ns ≤ k. Of two that move by numbers their ratio says it.
+			if !(a.known && b.known) && !PlantDifferenceUnasked {
+				add(a.p.Add(b.p, -1), false)
+			}
 			if a.known != b.known {
 				add(db.Add(da, -1), false)
 				continue
@@ -650,6 +654,9 @@ func (x *prover) guardBounds(s *Stmt, keep func(presburger.Lin)) {
 	}
 	arms(body)
 }
+
+// PlantDifferenceUnasked asks nothing of the difference of two variables that a turn sets (TestOneThatIsSetIsAtMostAnother).
+var PlantDifferenceUnasked bool
 
 // PlantGuardUnmoved keeps of a guard what it says before the turn, though the turn takes from it (TestAGuardIsWhatATurnLeavesOfIt).
 var PlantGuardUnmoved bool

@@ -1401,7 +1401,6 @@ export fn main() () receive Int {
 
 <!-- gen go docs/book/code/processes/no-end.oro -->
 ```
-note: walker: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
 oro: walker, line 9: a process has a step that is not proven to end, and every other process waits for it (spec/processes.md §9). Give the loop a bound it counts to, `i >= n` and not `i == n`, or take a message in each round
 ```
 

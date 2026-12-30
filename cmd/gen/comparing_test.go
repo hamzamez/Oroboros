@@ -135,7 +135,7 @@ func TestATableOfPricesIsSorted(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	logicPlanted(t, &eval.PlantPointNoText, "a number with a point is no text", doubles, "a term is a table")
+	logicPlanted(t, &eval.PlantPointNoText, "a number with a point is no text", doubles, "a term is a record")
 	logicPlanted(t, &ir.PlantDecimalOfADoubleUnasked, "no double is known to be a decimal", prices("3.25", "1.5"), unproven)
 	logicPlanted(t, &ir.PlantDecimalByItsEnds, "any double between two is a decimal", prices("3.125", "1.5"), "")
 	logicPlanted(t, &ir.PlantDecimalByDefaultADouble, "a decimal nothing holds is a double", kept, "12.3 is not a double")

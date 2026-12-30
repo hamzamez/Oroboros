@@ -30,7 +30,7 @@ func TestAFunctionOverAGivenSetAnswersInIt(t *testing.T) {
 		defer p.arrows("f-at")()
 		return tg.Prims.At(arrowName("op")).Result
 	}
-	for set, want := range map[string]string{"int 0 255": "int 0 255", "int 0 +inf": "int 0 +inf", "int": "int", "string": ""} {
+	for set, want := range map[string]string{"int 0 255": "int 0 255", "int 0 +inf": "int 0 +inf", "int": "int", "string": "string"} {
 		if got := said(set); got != want {
 			t.Errorf("over %s it answers %q, want %q", set, got, want)
 		}

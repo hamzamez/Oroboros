@@ -20,8 +20,6 @@ import (
 type Program struct {
 	// Logic are the definitions that are the logic's, by qualified name: "spec" or "lemma" (ADR 0062, 0145).
 	Logic map[string]string
-	// ForOthers are the members of a family the compiler made at texts, for a proof there to be a proof at every sort (eval/family.go): no theorem of the program, and one that is not proven is refused nowhere but where it is used.
-	ForOthers map[string]bool
 	// products are the record views of definitions with several results (record.go).
 	products map[string]bool
 	Defs     map[string]*Term

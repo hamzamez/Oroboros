@@ -89,7 +89,6 @@ func TestALawIsAskedByWhatIsKnownEqual(t *testing.T) {
 	logicPlanted(t, &ir.PlantLawByNames, "by the terms' names", ints, "does not establish its `ensure`")
 	logicPlanted(t, &ir.PlantNestedNamedApart, "one application by two names", ints, "does not establish its `ensure`")
 	logicPlanted(t, &ir.PlantLawsWithoutEnd, "of what the law made, and again", ints, "does not establish its `ensure`")
-	logicPlanted(t, &eval.PlantTriedIsOwed, "what was tried at texts owed", ints, "cut(String) is not proven")
 }
 
 // A LAW KNOWN TWICE IS ONE LAW (ir/prove.go, quantified): it is known of a theorem's header and of each use of the theorem in its own proof, and that it fails is said at each unfolding of a fold over its operation. Each saying had

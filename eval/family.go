@@ -272,22 +272,8 @@ func (p *Program) free(n string) string {
 	if !other || p.logicKind(of) == "spec" && !p.hasEquation(e, of, at, set) {
 		return ""
 	}
-	if !PlantTriedIsOwed {
-		known := len(p.Logic)
-		m := e.makeMember(of, at, set)
-		if len(p.Logic) > known && p.Logic[m] == "lemma" { // the program has none of that name so far; its own use of it is asked there
-			if p.ForOthers == nil {
-				p.ForOthers = map[string]bool{}
-			}
-			p.ForOthers[m] = true
-		}
-		return m
-	}
 	return e.makeMember(of, at, set)
 }
-
-// PlantTriedIsOwed asks of the program what the compiler tried at texts for a member's proof and did not find (TestAMemberTakesARecord).
-var PlantTriedIsOwed bool
 
 // AND OF A SET WITH A CONDITION, {x ∈ B : φ(x)}, which is a set as another is: the second definition (ADR 0319) is the first one of such a set, and is proven by the first at texts, for every φ. What is asked
 // of a finite set is asked of it, since φ may leave few. Where B is texts itself, that proof is at the set's own sort, and a body that makes a text of its own, `t[0] ++ "a"`, passes it: so there the body is
@@ -657,10 +643,6 @@ func (p *Program) uncalledAtTexts(f string) (asked bool) {
 	m := p.ev(&core.Sig{Result: "any", Unstated: true}).makeMember(f, at, set)
 	if p.Logic[m] == "lemma" { // proven here, where what it says may have no meaning, and not among the program's (proveLogic)
 		p.proveLemma(m)
-		if p.ForOthers == nil {
-			p.ForOthers = map[string]bool{}
-		}
-		p.ForOthers[m] = true
 	} else {
 		p.claim(m)
 	}

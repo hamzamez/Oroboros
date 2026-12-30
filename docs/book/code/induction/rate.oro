@@ -1,0 +1,9 @@
+// how many of the first n marks are 50 or more?
+fn passes(t ∈ Array(0..100), n ∈ 0..len(t)) (0..n) {
+    if n == 0 { 0 } else if t[n - 1] >= 50 { passes(t, n - 1) + 1 } else { passes(t, n - 1) }
+}
+
+// of a hundred, how many passed: c is the count, made by whoever counted
+export fn rate(t ∈ Array(0..100), c ∈ 0..1000000) (0..100) where len(t) > 0 && c == passes(t, len(t)) {
+    100 * c / len(t)
+}

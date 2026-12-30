@@ -410,8 +410,81 @@ a claim says `sorted(t, n)`, the compiler knows it is true if n is at most 1, an
 `sorted(t, n - 1)` and one comparison. The invariant `ok == sorted(t, i)` is an equality of two
 truth values, which holds where both are true or both are false.
 
-A function of the logic answers a number or a truth, `(Int)` or `(Bool)`, and nothing else: one
-that answers a text or a table is refused.
+### The set of its values
+
+`odds` said `(Int)` and `sorted` said `(Bool)`. A function of the logic may say more than `(Int)`:
+any set of integers, and the set may speak of the function's own parameters. It matters as soon
+as a program does something with the number. Here is a count, the marks of 50 or more among the
+first n of a table, and a function that turns the count into a rate out of a hundred:
+
+<!-- file docs/book/code/induction/no-rate.oro -->
+```oro
+// how many of the first n marks are 50 or more?
+fn passes(t ∈ Array(0..100), n ∈ 0..len(t)) (Int) {
+    if n == 0 { 0 } else if t[n - 1] >= 50 { passes(t, n - 1) + 1 } else { passes(t, n - 1) }
+}
+
+// of a hundred, how many passed: c is the count, made by whoever counted
+export fn rate(t ∈ Array(0..100), c ∈ 0..1000000) (0..100) where len(t) > 0 && c == passes(t, len(t)) {
+    100 * c / len(t)
+}
+```
+
+<!-- gen go docs/book/code/induction/no-rate.oro -->
+```
+oro: rate, line 8: the body does not establish 0 <= result && result <= 100; its result is [0, 100000000]
+  known: 0 <= c, c <= 1000000
+```
+
+The compiler took the largest `c` its set allows, multiplied by 100, and stopped. It knows that
+`c` is `passes(t, len(t))`, and it knows the equation of `passes`. What it does not know is what
+you see at once: nobody counts more passes than there are marks. That is a fact about every n,
+so it is an induction, and §20.1's way is to write it as a theorem and name it here, and again
+at the next place that needs it.
+
+The header can say it instead. One line changes:
+
+<!-- part docs/book/code/induction/rate.oro -->
+```oro
+fn passes(t ∈ Array(0..100), n ∈ 0..len(t)) (0..n) {
+```
+
+<!-- gen go docs/book/code/induction/rate.oro -->
+```go
+func InductionRate(v0 []byte, v1 int) int {
+    return ((100 * v1) / len(v0))
+}
+```
+
+`(0..n)` says that the count among the first n is between 0 and n. So `c` is at most `len(t)`,
+a hundred times it is at most a hundred times `len(t)`, and the quotient is at most 100.
+
+The compiler proved the set once, where `passes` is defined, by the induction the definition
+already is. At n = 0 the value is 0, which is in `0..0`. Above that it supposes that
+`passes(t, n - 1)` is in `0..n - 1`, and the same number, or one more, is in `0..n`. From then on
+the set is known wherever `passes` is written, with no theorem to name.
+
+A set that the equation does not keep to is refused at the definition. Count each pass twice:
+
+<!-- part docs/book/code/induction/no-set.oro -->
+```oro
+fn passes(t ∈ Array(0..100), n ∈ 0..len(t)) (0..n) {
+    if n == 0 { 0 } else if t[n - 1] >= 50 { passes(t, n - 1) + 2 } else { passes(t, n - 1) }
+}
+```
+
+<!-- gen go docs/book/code/induction/no-set.oro -->
+```
+oro: passes, line 2: its header says of each of its values, result, that result <= n, which does not follow from its equation, those of smaller arguments lying in it (ADR 0320)
+```
+
+`result` is the refusal's word for the function's value. With two for every pass the value at n
+may be 2n, and supposing that the smaller ones are in their sets does not bring it back inside
+`0..n`.
+
+Two limits. The values are integers, truths or texts: a function of the logic that answers a table
+is refused. And a set says where each value lies and nothing more. That `passes(t, n)`
+never falls as n grows is a relation between two values, and is still a theorem's to say.
 
 ---
 
@@ -1270,6 +1343,8 @@ recursive definition a meaning. They were in somebody's head.
   mention. That is induction. The case where nothing is smaller must hold by itself.
 - **`fn f(x ∈ S) (Int) { e }`, where `e` calls `f`**, is a function of the logic, and so is one in `(Bool)`. It names what a thing
   *is*, by an equation that mentions itself at something smaller. It is never run, and stands only in claims.
+- **Its header may say the set of its values**, `(0..n)` for a count among the first n. The set is proven once, by the same
+  induction, and known at every use.
 - **An invariant that says `s == f(i)`** ties a loop to its meaning. When it is refused and you
   believe it, the missing idea is a theorem.
 - **A proof's last step may be a choice**, by any claim: a proof by cases.
@@ -1287,7 +1362,8 @@ Not built, each waiting for a program that needs it:
 - **A choice before a proof's end.** The cases of a proof are its last step.
 
 The decisions behind the chapter, each with what was rejected: a function of the logic may take
-a function ([ADR 0299](../decisions/0299-a-function-of-the-logic-may-take-a-function.md)); a function of the logic is a name with its
+a function ([ADR 0299](../decisions/0299-a-function-of-the-logic-may-take-a-function.md)); it says the set of its
+values ([0320](../decisions/0320-a-function-of-the-logic-says-the-set-of-its-values.md)); a function of the logic is a name with its
 equation, and a theorem a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md),
 which gave each a word of its own, `spec` and `lemma`); both are written `fn`, and the old words are refused
 with the new spelling ([0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md));

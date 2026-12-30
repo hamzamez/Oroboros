@@ -2122,6 +2122,27 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      is in Array(0..2), and is given a value outside it: entry 3 is 3* names `t[2]` as entry 3, where *first's parameter
      `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it* names the same kind of place as the program would. **Fixed** (2026-12-30): *the entry at index 2 is 3*, in
      every refusal that names one.
+409. **A set of values that does not hold is refused in a word the program did not write, with no line and an older
+     decision's number** (2026-12-30, met writing §20.2, `code/induction/no-set.oro`): *oro: passes says of each of its
+     values, result, that result <= n, which does not follow from its equation, those of smaller arguments lying in it
+     (ADR 0230)*. The header says `(0..n)` and never `result`; the definition's line is not given; and the set of a
+     function's values is ADR 0320's. **Fixed** (2026-12-30):
+     *passes, line 2: its header says of each of its values, result, that result <= n, …* and ADR 0320.
+410. **A note that every operation is bounded is printed before the refusal** (2026-12-30, the same program, `oro gen`):
+     *note: rate: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating* and then the refusal of 409.
+     Nothing is written and the exit status is 1, so only the reader is told two things. `oro check` prints the refusal alone. **Fixed** (2026-12-30): the
+     count is said of a program that is accepted.
+411. **A fold of texts is refused again** (2026-12-30, met running the library's lessons on `b96792ebd`;
+     `repro/finding-411/`): `fold.over(t, fold.of(algebra.monoid("", fn(a, b) { a ++ b })))` printed `abcdef` at
+     `c96e60bff`, and is now *main, line 50 of module next/fold: `a loop's invariant`'s condition is not decided:
+     `next/algebra`.folded(String) calls itself and is in String: such a function's values are integers or truths …*.
+     The fold's own claim speaks of `folded` at the set it is given, which has no meaning at texts. **Fixed** (2026-12-30):
+     a function of the logic may be in the texts, so the fold says of texts what it says of numbers.
+412. **A theorem's set left out is `Int`, where the table given is of `0..99`** (2026-12-30, the same run;
+     `repro/finding-412/`): with `t ∈ Array(0..99)`, `assert algebra.split(t, k, len(t) - k, algebra.greatest(0))` is
+     refused as *`next/algebra`.split(Int)'s `where` is false at a call*, and with `0..99` written first it is accepted.
+     The refusal does say `split(Int)`; it does not say that writing the set is the way out. **Fixed** (2026-12-30): it says that
+     a call that leaves its set out is at the whole sort, and that a smaller set may be written first.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

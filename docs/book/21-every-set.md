@@ -862,6 +862,80 @@ The program says nothing of JSON about the ship. It says what a ship is, and the
 rest. A pair has no arm here, because JSON has no pairs, and a program that asks for the JSON of
 one is told so while compiling.
 
+**Which of two comes first.** So far a function took one value of its set apart. It may take
+two, side by side. To sort anything, or to keep equal things together, a program needs to say
+which of two values comes first, and for a set made of parts the usual answer is the
+dictionary's: by the first part, and by the next where the first are the same. Start with what
+has no answer:
+
+<!-- file docs/book/code/sets/no-compared.oro -->
+```oro
+use io
+use order
+
+// the first of t that is not 0
+fn first(t ∈ Array(Int)) (Int) { loop i = 0 { i >= len(t) -> 0; t[i] != 0 -> t[i]; else -> again(i + 1) } }
+
+// below 0 where u comes first, 0 where they are the same, above 0 where v does
+fn compared(S, u ∈ S, v ∈ S) (Int) {
+    case S {
+        Int      -> if u < v { -1 } else if u > v { 1 } else { 0 }
+        String   -> order.compare_strings(u, v)
+        Bool     -> if u == v { 0 } else if u { 1 } else { -1 }
+        A × B    -> { (a, b) = u; (c, d) = v; first(array { compared(A, a, c), compared(B, b, d) }) }
+        record { l ∈ T } -> first(array { compared(T, u.l, v.l) : l })
+    }
+}
+
+set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'dot
+
+export fn main() {
+    io.print_int(compared(Shape, 'circle(4), 'dot))
+}
+```
+
+<!-- gen go docs/book/code/sets/no-compared.oro -->
+```
+oro: main, line 21: compared: its `case` on a set has no arm for Shape
+```
+
+Is a circle before a dot? Nothing says so. The marks of a variant are names, and the set does
+not put them in a row, so an arm that chose an order would be inventing one. The function has
+no arm for a variant, and a program that asks is told while compiling.
+
+For the rest there is an answer:
+
+<!-- part docs/book/code/sets/compared.oro -->
+```oro
+export fn main() {
+    io.print_int(compared(3, 7))
+    io.print_int(compared((1969, "July"), (1969, "April")))
+    io.print_int(compared(record { name : "Grace", born : 1906 }, record { name : "Alan", born : 1912 }))
+    io.print_int(compared(record { name : "Grace", year : 1906 }, record { name : "Alan", year : 1912 }))
+}
+```
+
+<!-- run go docs/book/code/sets/compared.oro -->
+```
+-1
+1
+-1
+1
+```
+
+- 3 is before 7.
+- The two pairs have the same year, so the months decide, as texts: "April" is before "July"
+  (chapter 10's `compare_strings`).
+- The last two lines differ in one word and give opposite answers. A record's fields go in the
+  order of their names (§21.6), and that is the only order they have. `born` is before `name`,
+  so the first two people are compared by the year, and Grace Hopper, born in 1906, comes first.
+  `name` is before `year`, so the same two people are then compared by name, and Alan comes
+  first.
+
+So this order is for when any order will do, as long as it is always the same one: to put
+equal things next to each other, or to write a table the same way each time. Where a particular
+order is meant, by the year and then the name, say it in a function of your own.
+
 ## 21.10 A claim is owed by each of them
 
 A function for every set has one header, and the header may make a claim (chapter 18). Who proves

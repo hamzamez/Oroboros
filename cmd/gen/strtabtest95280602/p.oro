@@ -1,3 +1,0 @@
-use io
-fn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b = 10^40 { i >= n -> b; else -> again(i + 1, b / k) } }
-export fn main() () { loop q = 0 { q >= 3 -> (); else -> { io.print_int(f(q, q + 1)); again(q + 1) } } }

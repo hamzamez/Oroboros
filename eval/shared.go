@@ -50,9 +50,6 @@ func mayStandAlone(err error) bool {
 // PlantSharedUnproven takes the claims of a definition called twice whether or not they were proven (TestADefinitionProvenIsTakenAtItsCalls).
 var PlantSharedUnproven bool
 
-// PlantSharedClaimAsked asks a definition its claim where its header makes none (TestWhatDoesNotStandAloneIsItsCalls).
-var PlantSharedClaimAsked bool
-
 // PlantProvenEachCopy proves a definition again at each copy, as before (TestADefinitionProvenIsTakenAtItsCalls).
 var PlantProvenEachCopy bool
 
@@ -67,9 +64,8 @@ func (p *Program) shared(name string) bool {
 	if PlantSharedUnproven {
 		return true
 	}
-	// a header that says nothing of its result has no claim to decide, and one that does is refused where it is false. Asked of every header, `fn money(c ∈ 0..10^9) { c * 0.01 }` was refused by itself, no double being
-	// 0.01, though a program compares `money(a) < money(b)` exactly
-	if sig := p.Sigs[name]; sig != nil && (p.claimsOf(sig) || PlantSharedClaimAsked) && p.claim(name) != proven {
+	// a header that says nothing of its result has no claim to decide, and one that does is refused where it is false
+	if sig := p.Sigs[name]; sig != nil && p.claimsOf(sig) && p.claim(name) != proven {
 		return false
 	}
 	return p.stands(name)

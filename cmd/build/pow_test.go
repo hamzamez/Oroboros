@@ -55,14 +55,15 @@ func TestAPowerPastTheWordIsHeldInZ(t *testing.T) {
 	ir.PlantHeadsUnderChecked = true
 	defer func() { ir.PlantHeadsUnderChecked = false }()
 	// the operands at an index only the run gives: a call of constants is its value, and computed so nothing was divided at all (from 2f870c3f this fault went unseen)
-	atRun := "use io\nuse os\n\nfn p(x ∈ -10..10, n ∈ 0..30) {\n    t = { var t := array { 0 }; t[0] := x ^ n; t }\n    t[0]\n}\n\n" +
-		"export fn main() {\n    xs = array { 3, 10 }\n    k = if len(os.Args()) > 5 { 1 } else { 0 }\n    io.print_int(p(xs[k], 30))\n    io.print_int(p(xs[1 - k], 19))\n}\n"
+	// and what they give is divided by LLVM's own division, which is of words: the numerals' did it unseen until they were written otherwise (64315b43), and the fault hid from every search but the night's
+	atRun := "use io\nuse os\nuse llvm\n\nfn p(x ∈ -10..10, n ∈ 0..30) {\n    t = { var t := array { 0 }; t[0] := x ^ n; t }\n    t[0]\n}\n\n" +
+		"export fn main() {\n    xs = array { 3, 10 }\n    k = if len(os.Args()) > 5 { 1 } else { 0 }\n    io.print_int(llvm.sdiv(p(xs[k], 30), 10))\n    io.print_int(llvm.sdiv(p(xs[1 - k], 19), 10))\n}\n"
 	ir.PlantHeadsUnderChecked = false
-	if out, trapped, err := runChecked(t, atRun, "windows"); err != nil || !trapped || !strings.HasPrefix(out, "205891132094649") {
-		t.Errorf("windows under -checked, the operands known at the run: printed %q, trapped %v, %v; want 3^30, then the trap at 10^19", out, trapped, err)
+	if out, trapped, err := runChecked(t, atRun, "windows"); err != nil || !trapped || !strings.HasPrefix(out, "20589113209464") || strings.HasPrefix(out, "205891132094649") {
+		t.Errorf("windows under -checked, the operands known at the run: printed %q, trapped %v, %v; want a tenth of 3^30, then the trap at 10^19", out, trapped, err)
 	}
 	ir.PlantHeadsUnderChecked = true
-	if _, _, err := runChecked(t, atRun, "windows"); err == nil {
-		t.Error("with a loop's invariant carried past a trap, the division of its digits is to be refused")
+	if _, _, err := runChecked(t, atRun, "windows"); err == nil || !strings.Contains(err.Error(), "llvm.sdiv [0, 100000000000000000000000000000]") {
+		t.Error("with a loop's invariant carried past a trap, the division of its digits is to be refused: ", err)
 	}
 }

@@ -63,21 +63,20 @@ func TestADefinitionProvenIsTakenAtItsCalls(t *testing.T) {
 	}
 }
 
-// WHAT DOES NOT STAND ALONE IS STILL ITS CALLS'. No double is 0.01, so `money` by itself has no representation, and a program compares what it gives exactly: refused at its own unknowns, it is staged at each call as
-// before, and nothing is said of it.
+// WHAT HAS NO FORM OF ITS OWN IS ITS CALLS'. No double is 0.01, and `money`'s header names no grid, so an export of it is refused; a program compares what two calls give exactly, and nothing is said of it. It was refused
+// by itself once, asked a claim its header does not make.
 func TestWhatDoesNotStandAloneIsItsCalls(t *testing.T) {
-	planted.Beside(t)
-	if !planted.Due(t) {
-		return
+	t.Parallel()
+	for _, src := range []string{
+		"fn money(cents ∈ 0..10^9) { cents * 0.01 }\nexport fn dearer(a ∈ 0..10^9, b ∈ 0..10^9) (Bool) { money(a) + 0.005 < money(b) * 1.5 }\n",
+		"fn part(x, y) { x ÷ y }\nexport fn f(a ∈ 0..10^9, b ∈ 0..10^9) (Bool) { part(a, 3) < part(b, 7) }\n",
+	} {
+		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src}); err != nil {
+			t.Errorf("a comparison of two amounts is refused by its function alone: %v\n%s", err, src)
+		}
 	}
-	src := map[string]string{"p.oro": "fn money(cents ∈ 0..10^9) { cents * 0.01 }\nexport fn dearer(a ∈ 0..10^9, b ∈ 0..10^9) (Bool) { money(a) + 0.005 < money(b) * 1.5 }\n"}
-	if _, err := surfaceGen(t, "go", src); err != nil {
-		t.Errorf("a comparison of two amounts is refused by its function alone: %v", err)
-	}
-	eval.PlantSharedClaimAsked = true
-	defer func() { eval.PlantSharedClaimAsked = false }()
-	if _, err := surfaceGen(t, "go", src); err == nil {
-		t.Error("asked a claim its header does not make, it is to be refused, so the fault is seen")
+	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": "export fn money(cents ∈ 0..10^9) { cents * 0.01 }\n"}); err == nil || !strings.Contains(err.Error(), "names no grid") {
+		t.Errorf("exported, it is to be refused for its result's set: %v", err)
 	}
 }
 

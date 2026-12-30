@@ -772,35 +772,35 @@ entry:
 .else4:
   %.d12 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e13 = getelementptr inbounds ptr, ptr %.d12, i64 1
-  %v24 = load ptr, ptr %.e13
-  %v26 = getelementptr i8, ptr %v24, i64 0
-  %v27 = getelementptr i8, ptr @.str.10, i64 0
-  %v28 = load i64, ptr %v26
-  %v29 = load i64, ptr %v27
-  %v30 = icmp eq i64 %v28, %v29
-  br i1 %v30, label %.then17, label %.else18
+  %v22 = load ptr, ptr %.e13
+  %v24 = getelementptr i8, ptr %v22, i64 0
+  %v25 = getelementptr i8, ptr @.str.10, i64 0
+  %v26 = load i64, ptr %v24
+  %v27 = load i64, ptr %v25
+  %v28 = icmp eq i64 %v26, %v27
+  br i1 %v28, label %.then17, label %.else18
 .then17:
   store i64 0, ptr %.s22
   br label %.head20
 .head20:
-  %v36 = load i64, ptr %.s22
-  %v37 = load i64, ptr %v26
-  %v38 = icmp samesign sge i64 %v36, %v37
-  br i1 %v38, label %.then24, label %.else25
+  %v34 = load i64, ptr %.s22
+  %v35 = load i64, ptr %v24
+  %v36 = icmp samesign sge i64 %v34, %v35
+  br i1 %v36, label %.then24, label %.else25
 .then24:
   store i1 true, ptr %.s26
   br label %.exit21
 .else25:
-  %.d27 = getelementptr inbounds i8, ptr %v26, i64 8
-  %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v36
+  %.d27 = getelementptr inbounds i8, ptr %v24, i64 8
+  %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v34
   %.b29 = load i8, ptr %.e28
-  %v44 = zext i8 %.b29 to i64
-  %.d30 = getelementptr inbounds i8, ptr %v27, i64 8
-  %.e31 = getelementptr inbounds i8, ptr %.d30, i64 %v36
+  %v42 = zext i8 %.b29 to i64
+  %.d30 = getelementptr inbounds i8, ptr %v25, i64 8
+  %.e31 = getelementptr inbounds i8, ptr %.d30, i64 %v34
   %.b32 = load i8, ptr %.e31
-  %v45 = zext i8 %.b32 to i64
-  %v46 = icmp eq i64 %v44, %v45
-  br i1 %v46, label %.then34, label %.else35
+  %v43 = zext i8 %.b32 to i64
+  %v44 = icmp eq i64 %v42, %v43
+  br i1 %v44, label %.then34, label %.else35
 .then34:
   store i1 false, ptr %.s37
   br label %.join36
@@ -808,69 +808,69 @@ entry:
   store i1 true, ptr %.s37
   br label %.join36
 .join36:
-  %v47 = load i1, ptr %.s37
-  br i1 %v47, label %.then38, label %.else39
+  %v45 = load i1, ptr %.s37
+  br i1 %v45, label %.then38, label %.else39
 .then38:
   store i1 false, ptr %.s26
   br label %.exit21
 .else39:
-  %v60 = add nuw nsw i64 %v36, 1
-  store i64 %v60, ptr %.s22
+  %v58 = add nuw nsw i64 %v34, 1
+  store i64 %v58, ptr %.s22
   br label %.head20
 .exit21:
-  %v35 = load i1, ptr %.s26
-  store i1 %v35, ptr %.s41
+  %v33 = load i1, ptr %.s26
+  store i1 %v33, ptr %.s41
   br label %.join19
 .else18:
   store i1 false, ptr %.s41
   br label %.join19
 .join19:
-  %v31 = load i1, ptr %.s41
-  br i1 %v31, label %.then42, label %.else43
+  %v29 = load i1, ptr %.s41
+  br i1 %v29, label %.then42, label %.else43
 .then42:
   store i64 0, ptr %.cell45
-  %v66 = getelementptr i8, ptr %.cell45, i64 0
+  %v64 = getelementptr i8, ptr %.cell45, i64 0
   %.c46 = trunc i64 0 to i16
-  %.c47 = call i32 @GetIpNetTable2(i16 %.c46, ptr %v66)
-  %v68 = zext i32 %.c47 to i64
-  %v69 = load i64, ptr %v66
-  %.agg48 = call { i64, i64 } @"windows/netioapi.over~3f1ca4d229"(i64 %v68, i64 %v69)
-  %v71 = extractvalue { i64, i64 } %.agg48, 0
-  %v72 = extractvalue { i64, i64 } %.agg48, 1
-  %v75 = call i64 @gen_ended(i64 %v71, i64 %v72, ptr @.str.11, ptr @.str.12)
+  %.c47 = call i32 @GetIpNetTable2(i16 %.c46, ptr %v64)
+  %v66 = zext i32 %.c47 to i64
+  %v67 = load i64, ptr %v64
+  %.agg48 = call { i64, i64 } @"windows/netioapi.over~3f1ca4d229"(i64 %v66, i64 %v67)
+  %v69 = extractvalue { i64, i64 } %.agg48, 0
+  %v70 = extractvalue { i64, i64 } %.agg48, 1
+  %v73 = call i64 @gen_ended(i64 %v69, i64 %v70, ptr @.str.11, ptr @.str.12)
   br label %.join44
 .else43:
   %.d51 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e52 = getelementptr inbounds ptr, ptr %.d51, i64 1
-  %v79 = load ptr, ptr %.e52
-  %v81 = getelementptr i8, ptr %v79, i64 0
-  %v82 = getelementptr i8, ptr @.str.13, i64 0
-  %v83 = load i64, ptr %v81
-  %v84 = load i64, ptr %v82
-  %v85 = icmp eq i64 %v83, %v84
-  br i1 %v85, label %.then56, label %.else57
+  %v75 = load ptr, ptr %.e52
+  %v77 = getelementptr i8, ptr %v75, i64 0
+  %v78 = getelementptr i8, ptr @.str.13, i64 0
+  %v79 = load i64, ptr %v77
+  %v80 = load i64, ptr %v78
+  %v81 = icmp eq i64 %v79, %v80
+  br i1 %v81, label %.then56, label %.else57
 .then56:
   store i64 0, ptr %.s61
   br label %.head59
 .head59:
-  %v91 = load i64, ptr %.s61
-  %v92 = load i64, ptr %v81
-  %v93 = icmp samesign sge i64 %v91, %v92
-  br i1 %v93, label %.then63, label %.else64
+  %v87 = load i64, ptr %.s61
+  %v88 = load i64, ptr %v77
+  %v89 = icmp samesign sge i64 %v87, %v88
+  br i1 %v89, label %.then63, label %.else64
 .then63:
   store i1 true, ptr %.s65
   br label %.exit60
 .else64:
-  %.d66 = getelementptr inbounds i8, ptr %v81, i64 8
-  %.e67 = getelementptr inbounds i8, ptr %.d66, i64 %v91
+  %.d66 = getelementptr inbounds i8, ptr %v77, i64 8
+  %.e67 = getelementptr inbounds i8, ptr %.d66, i64 %v87
   %.b68 = load i8, ptr %.e67
-  %v99 = zext i8 %.b68 to i64
-  %.d69 = getelementptr inbounds i8, ptr %v82, i64 8
-  %.e70 = getelementptr inbounds i8, ptr %.d69, i64 %v91
+  %v95 = zext i8 %.b68 to i64
+  %.d69 = getelementptr inbounds i8, ptr %v78, i64 8
+  %.e70 = getelementptr inbounds i8, ptr %.d69, i64 %v87
   %.b71 = load i8, ptr %.e70
-  %v100 = zext i8 %.b71 to i64
-  %v101 = icmp eq i64 %v99, %v100
-  br i1 %v101, label %.then73, label %.else74
+  %v96 = zext i8 %.b71 to i64
+  %v97 = icmp eq i64 %v95, %v96
+  br i1 %v97, label %.then73, label %.else74
 .then73:
   store i1 false, ptr %.s76
   br label %.join75
@@ -878,39 +878,39 @@ entry:
   store i1 true, ptr %.s76
   br label %.join75
 .join75:
-  %v102 = load i1, ptr %.s76
-  br i1 %v102, label %.then77, label %.else78
+  %v98 = load i1, ptr %.s76
+  br i1 %v98, label %.then77, label %.else78
 .then77:
   store i1 false, ptr %.s65
   br label %.exit60
 .else78:
-  %v115 = add nuw nsw i64 %v91, 1
-  store i64 %v115, ptr %.s61
+  %v111 = add nuw nsw i64 %v87, 1
+  store i64 %v111, ptr %.s61
   br label %.head59
 .exit60:
-  %v90 = load i1, ptr %.s65
-  store i1 %v90, ptr %.s80
+  %v86 = load i1, ptr %.s65
+  store i1 %v86, ptr %.s80
   br label %.join58
 .else57:
   store i1 false, ptr %.s80
   br label %.join58
 .join58:
-  %v86 = load i1, ptr %.s80
-  br i1 %v86, label %.then81, label %.else82
+  %v82 = load i1, ptr %.s80
+  br i1 %v82, label %.then81, label %.else82
 .then81:
   store i64 0, ptr %.cell84
-  %v121 = getelementptr i8, ptr %.cell84, i64 0
+  %v117 = getelementptr i8, ptr %.cell84, i64 0
   %.c85 = trunc i64 0 to i16
-  %.c86 = call i32 @GetUnicastIpAddressTable(i16 %.c85, ptr %v121)
-  %v123 = zext i32 %.c86 to i64
-  %v124 = load i64, ptr %v121
-  %.agg87 = call { i64, i64 } @"windows/netioapi.over~08ab54d061"(i64 %v123, i64 %v124)
-  %v126 = extractvalue { i64, i64 } %.agg87, 0
-  %v127 = extractvalue { i64, i64 } %.agg87, 1
-  %v130 = call i64 @gen_ended(i64 %v126, i64 %v127, ptr @.str.14, ptr @.str.15)
+  %.c86 = call i32 @GetUnicastIpAddressTable(i16 %.c85, ptr %v117)
+  %v119 = zext i32 %.c86 to i64
+  %v120 = load i64, ptr %v117
+  %.agg87 = call { i64, i64 } @"windows/netioapi.over~08ab54d061"(i64 %v119, i64 %v120)
+  %v122 = extractvalue { i64, i64 } %.agg87, 0
+  %v123 = extractvalue { i64, i64 } %.agg87, 1
+  %v126 = call i64 @gen_ended(i64 %v122, i64 %v123, ptr @.str.14, ptr @.str.15)
   br label %.join83
 .else82:
-  %v135 = call i64 @"win/print.print_str~8e46a73c2e"()
+  %v129 = call i64 @"win/print.print_str~8e46a73c2e"()
   %.c91 = trunc i64 1 to i32
   call void @ExitProcess(i32 %.c91)
   unreachable
@@ -919,10 +919,10 @@ entry:
 .join44:
   br label %.join5
 .join5:
-  %v138 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v139 = getelementptr i8, ptr %v0, i64 0
-  %v140 = load i64, ptr %v0
-  %v142 = call i1 @term.lang.release(ptr %v139, i64 %v140, i64 8)
+  %v132 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v133 = getelementptr i8, ptr %v0, i64 0
+  %v134 = load i64, ptr %v0
+  %v136 = call i1 @term.lang.release(ptr %v133, i64 %v134, i64 8)
   ret void
 }
 

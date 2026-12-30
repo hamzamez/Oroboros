@@ -89,30 +89,30 @@ entry:
   %.e26 = getelementptr inbounds ptr, ptr %.d25, i64 %v31
   %v38 = load ptr, ptr %.e26
   %v39 = call i64 @gen_told(i64 %v26, ptr %v38)
-  %v42 = add nuw nsw i64 %v31, 1
-  store i64 %v42, ptr %.s21
+  %v41 = add nuw nsw i64 %v31, 1
+  store i64 %v41, ptr %.s21
   br label %.head19
 .exit20:
-  %v43 = call i64 @gen_shown(i64 %v26)
+  %v42 = call i64 @gen_shown(i64 %v26)
   %.c30 = trunc i64 %v26 to i32
   %.c31 = call i32 @RmEndSession(i32 %.c30)
-  %v44 = zext i32 %.c31 to i64
+  %v43 = zext i32 %.c31 to i64
   br label %.join18
 .else17:
-  %v46 = call ptr @"lang.render~51975752f6"(i64 %v21)
-  %v48 = call ptr @"lang.cat~8662fe8e05"(ptr %v46)
-  %v50 = call ptr @"lang.cat~740f76448e"(ptr %v48)
-  %v51 = call i64 @"win/print.print_str~720ae93863"(ptr %v50)
+  %v45 = call ptr @"lang.render~51975752f6"(i64 %v21)
+  %v47 = call ptr @"lang.cat~8662fe8e05"(ptr %v45)
+  %v49 = call ptr @"lang.cat~740f76448e"(ptr %v47)
+  %v50 = call i64 @"win/print.print_str~720ae93863"(ptr %v49)
   %.c36 = trunc i64 1 to i32
   call void @ExitProcess(i32 %.c36)
   unreachable
 .join18:
   br label %.join5
 .join5:
-  %v54 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v55 = getelementptr i8, ptr %v0, i64 0
-  %v56 = load i64, ptr %v0
-  %v58 = call i1 @term.lang.release(ptr %v55, i64 %v56, i64 8)
+  %v53 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v54 = getelementptr i8, ptr %v0, i64 0
+  %v55 = load i64, ptr %v0
+  %v57 = call i1 @term.lang.release(ptr %v54, i64 %v55, i64 8)
   ret void
 }
 

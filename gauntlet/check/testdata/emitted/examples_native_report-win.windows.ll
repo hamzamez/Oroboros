@@ -350,42 +350,42 @@ entry:
   %v7 = sub nsw i64 %v4, %v6
   %v9 = ashr i64 %v7, 22
   %v10 = call i64 @gen_double_shortest_up(i64 %v1, i64 %v2)
-  %v13 = sub nsw i64 292, %v9
+  %v12 = sub nsw i64 292, %v9
   %.d7 = getelementptr inbounds i8, ptr @orotbl672dc903f03c6a12_i64, i64 8
-  %.e8 = getelementptr inbounds i64, ptr %.d7, i64 %v13
-  %v15 = load i64, ptr %.e8
-  %v17 = sub nsw i64 292, %v9
+  %.e8 = getelementptr inbounds i64, ptr %.d7, i64 %v12
+  %v14 = load i64, ptr %.e8
+  %v16 = sub nsw i64 292, %v9
   %.d10 = getelementptr inbounds i8, ptr @orotbld1dd76aa588a122f_i64, i64 8
-  %.e11 = getelementptr inbounds i64, ptr %.d10, i64 %v17
-  %v19 = load i64, ptr %.e11
-  %v21 = mul nuw nsw i64 4, %v0
-  %v22 = shl nuw nsw i64 %v21, %v10
-  %v23 = call i64 @gen_double_shortest_odd(i64 %v15, i64 %v19, i64 %v22)
-  %v28 = mul nuw nsw i64 4, %v0
-  %v30 = sub nuw nsw i64 %v28, 2
-  %v31 = add nuw nsw i64 %v30, %v2
-  %v32 = shl nuw nsw i64 %v31, %v10
-  %v33 = call i64 @gen_double_shortest_odd(i64 %v15, i64 %v19, i64 %v32)
-  %v38 = urem i64 %v0, 2
-  %v39 = add nuw nsw i64 %v33, %v38
-  %v41 = mul nuw nsw i64 4, %v0
-  %v43 = add nuw nsw i64 %v41, 2
-  %v44 = shl nuw nsw i64 %v43, %v10
-  %v45 = call i64 @gen_double_shortest_odd(i64 %v15, i64 %v19, i64 %v44)
-  %v50 = udiv i64 %v23, 4
-  %v52 = sdiv i64 %v50, 10
-  %v54 = mul nuw nsw i64 40, %v52
-  %v55 = icmp samesign sle i64 %v39, %v54
-  %v57 = mul nuw nsw i64 40, %v52
-  %v59 = add nuw nsw i64 %v57, 40
-  %v61 = urem i64 %v0, 2
-  %v62 = add nuw nsw i64 %v59, %v61
-  %v63 = icmp samesign sle i64 %v62, %v45
-  %v65 = icmp samesign sge i64 %v50, 10
-  br i1 %v65, label %.then36, label %.else37
+  %.e11 = getelementptr inbounds i64, ptr %.d10, i64 %v16
+  %v18 = load i64, ptr %.e11
+  %v20 = mul nuw nsw i64 4, %v0
+  %v21 = shl nuw nsw i64 %v20, %v10
+  %v22 = call i64 @gen_double_shortest_odd(i64 %v14, i64 %v18, i64 %v21)
+  %v25 = mul nuw nsw i64 4, %v0
+  %v27 = sub nuw nsw i64 %v25, 2
+  %v28 = add nuw nsw i64 %v27, %v2
+  %v29 = shl nuw nsw i64 %v28, %v10
+  %v30 = call i64 @gen_double_shortest_odd(i64 %v14, i64 %v18, i64 %v29)
+  %v33 = urem i64 %v0, 2
+  %v34 = add nuw nsw i64 %v30, %v33
+  %v36 = mul nuw nsw i64 4, %v0
+  %v38 = add nuw nsw i64 %v36, 2
+  %v39 = shl nuw nsw i64 %v38, %v10
+  %v40 = call i64 @gen_double_shortest_odd(i64 %v14, i64 %v18, i64 %v39)
+  %v43 = udiv i64 %v22, 4
+  %v45 = sdiv i64 %v43, 10
+  %v47 = mul nuw nsw i64 40, %v45
+  %v48 = icmp samesign sle i64 %v34, %v47
+  %v50 = mul nuw nsw i64 40, %v45
+  %v52 = add nuw nsw i64 %v50, 40
+  %v54 = urem i64 %v0, 2
+  %v55 = add nuw nsw i64 %v52, %v54
+  %v56 = icmp samesign sle i64 %v55, %v40
+  %v58 = icmp samesign sge i64 %v43, 10
+  br i1 %v58, label %.then36, label %.else37
 .then36:
-  %v68 = icmp eq i1 %v55, %v63
-  br i1 %v68, label %.then40, label %.else41
+  %v61 = icmp eq i1 %v48, %v56
+  br i1 %v61, label %.then40, label %.else41
 .then40:
   store i1 false, ptr %.s43
   br label %.join42
@@ -393,77 +393,77 @@ entry:
   store i1 true, ptr %.s43
   br label %.join42
 .join42:
-  %v69 = load i1, ptr %.s43
-  store i1 %v69, ptr %.s44
+  %v62 = load i1, ptr %.s43
+  store i1 %v62, ptr %.s44
   br label %.join38
 .else37:
   store i1 false, ptr %.s44
   br label %.join38
 .join38:
-  %v66 = load i1, ptr %.s44
-  br i1 %v66, label %.then45, label %.else46
+  %v59 = load i1, ptr %.s44
+  br i1 %v59, label %.then45, label %.else46
 .then45:
-  %v77 = add nuw nsw i64 %v52, 1
-  %.sel48 = select i1 %v55, i64 %v52, i64 %v77
+  %v70 = add nuw nsw i64 %v45, 1
+  %.sel48 = select i1 %v48, i64 %v45, i64 %v70
   store i64 %.sel48, ptr %.s49
-  %v75 = load i64, ptr %.s49
-  %v79 = add nsw i64 %v9, 1
-  %.r51 = insertvalue { i64, i64 } undef, i64 %v75, 0
-  %.r52 = insertvalue { i64, i64 } %.r51, i64 %v79, 1
+  %v68 = load i64, ptr %.s49
+  %v72 = add nsw i64 %v9, 1
+  %.r51 = insertvalue { i64, i64 } undef, i64 %v68, 0
+  %.r52 = insertvalue { i64, i64 } %.r51, i64 %v72, 1
   ret { i64, i64 } %.r52
 .else46:
-  %v81 = mul nuw nsw i64 4, %v50
-  %v82 = icmp samesign sle i64 %v39, %v81
-  %v84 = mul nuw nsw i64 4, %v50
-  %v86 = add nuw nsw i64 %v84, 4
-  %v88 = urem i64 %v0, 2
-  %v89 = add nuw nsw i64 %v86, %v88
-  %v90 = icmp samesign sle i64 %v89, %v45
-  %v91 = icmp eq i1 %v82, %v90
-  br i1 %v91, label %.then61, label %.else62
+  %v74 = mul nuw nsw i64 4, %v43
+  %v75 = icmp samesign sle i64 %v34, %v74
+  %v77 = mul nuw nsw i64 4, %v43
+  %v79 = add nuw nsw i64 %v77, 4
+  %v81 = urem i64 %v0, 2
+  %v82 = add nuw nsw i64 %v79, %v81
+  %v83 = icmp samesign sle i64 %v82, %v40
+  %v84 = icmp eq i1 %v75, %v83
+  br i1 %v84, label %.then61, label %.else62
 .then61:
-  %v94 = mul nuw nsw i64 4, %v50
-  %v96 = add nuw nsw i64 %v94, 2
-  %v97 = icmp samesign sgt i64 %v23, %v96
-  br i1 %v97, label %.then67, label %.else68
+  %v87 = mul nuw nsw i64 4, %v43
+  %v89 = add nuw nsw i64 %v87, 2
+  %v90 = icmp samesign sgt i64 %v22, %v89
+  br i1 %v90, label %.then67, label %.else68
 .then67:
   store i1 true, ptr %.s70
   br label %.join69
 .else68:
-  %v105 = mul nuw nsw i64 4, %v50
-  %v107 = add nuw nsw i64 %v105, 2
-  %v108 = icmp eq i64 %v23, %v107
-  br i1 %v108, label %.then74, label %.else75
+  %v98 = mul nuw nsw i64 4, %v43
+  %v100 = add nuw nsw i64 %v98, 2
+  %v101 = icmp eq i64 %v22, %v100
+  br i1 %v101, label %.then74, label %.else75
 .then74:
-  %v113 = urem i64 %v50, 2
-  %v115 = icmp eq i64 %v113, 1
-  store i1 %v115, ptr %.s79
+  %v106 = urem i64 %v43, 2
+  %v108 = icmp eq i64 %v106, 1
+  store i1 %v108, ptr %.s79
   br label %.join76
 .else75:
   store i1 false, ptr %.s79
   br label %.join76
 .join76:
-  %v109 = load i1, ptr %.s79
-  store i1 %v109, ptr %.s70
+  %v102 = load i1, ptr %.s79
+  store i1 %v102, ptr %.s70
   br label %.join69
 .join69:
-  %v98 = load i1, ptr %.s70
-  %v121 = add nuw nsw i64 %v50, 1
-  %.sel81 = select i1 %v98, i64 %v121, i64 %v50
+  %v91 = load i1, ptr %.s70
+  %v114 = add nuw nsw i64 %v43, 1
+  %.sel81 = select i1 %v91, i64 %v114, i64 %v43
   store i64 %.sel81, ptr %.s82
-  %v119 = load i64, ptr %.s82
-  store i64 %v119, ptr %.s83
+  %v112 = load i64, ptr %.s82
+  store i64 %v112, ptr %.s83
   br label %.join63
 .else62:
-  %v126 = add nuw nsw i64 %v50, 1
-  %.sel85 = select i1 %v82, i64 %v50, i64 %v126
+  %v119 = add nuw nsw i64 %v43, 1
+  %.sel85 = select i1 %v75, i64 %v43, i64 %v119
   store i64 %.sel85, ptr %.s86
-  %v124 = load i64, ptr %.s86
-  store i64 %v124, ptr %.s83
+  %v117 = load i64, ptr %.s86
+  store i64 %v117, ptr %.s83
   br label %.join63
 .join63:
-  %v92 = load i64, ptr %.s83
-  %.r87 = insertvalue { i64, i64 } undef, i64 %v92, 0
+  %v85 = load i64, ptr %.s83
+  %.r87 = insertvalue { i64, i64 } undef, i64 %v85, 0
   %.r88 = insertvalue { i64, i64 } %.r87, i64 %v9, 1
   ret { i64, i64 } %.r88
 }

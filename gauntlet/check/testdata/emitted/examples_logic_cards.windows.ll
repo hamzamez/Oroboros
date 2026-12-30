@@ -42,25 +42,25 @@ entry:
 .tabdone6:
   %v9 = call i64 @gen_say(ptr %v2)
   %.agg15 = call { ptr, ptr } @"run~eb94bd74b3"(ptr %v2)
-  %v12 = extractvalue { ptr, ptr } %.agg15, 0
-  %v13 = extractvalue { ptr, ptr } %.agg15, 1
-  %.agg17 = call { ptr, i64 } @"say~3db6db1049"(ptr %v13)
-  %v14 = extractvalue { ptr, i64 } %.agg17, 0
-  %v15 = extractvalue { ptr, i64 } %.agg17, 1
-  %.agg19 = call { ptr, ptr, ptr } @"run~2af6700957"(ptr %v13, ptr %v12)
-  %v16 = extractvalue { ptr, ptr, ptr } %.agg19, 0
-  %v17 = extractvalue { ptr, ptr, ptr } %.agg19, 1
-  %v18 = extractvalue { ptr, ptr, ptr } %.agg19, 2
-  %.agg21 = call { ptr, ptr, i64 } @"say~061a868560"(ptr %v18)
-  %v19 = extractvalue { ptr, ptr, i64 } %.agg21, 0
-  %v20 = extractvalue { ptr, ptr, i64 } %.agg21, 1
-  %v21 = extractvalue { ptr, ptr, i64 } %.agg21, 2
-  %.agg23 = call { ptr, ptr } @"run~9e586d048f"(i64 %v15, ptr %v14, ptr %v2, ptr %v16)
-  %v22 = extractvalue { ptr, ptr } %.agg23, 0
-  %v23 = extractvalue { ptr, ptr } %.agg23, 1
-  %v24 = call ptr @"run~8be6c68576"(ptr %v23, ptr %v17, ptr %v19)
-  %v25 = call ptr @"run~f11d01b75c"(ptr %v24, i64 %v21, ptr %v20, ptr %v22)
-  %v26 = call i64 @"say~a8e3f2917d"(ptr %v25)
+  %v10 = extractvalue { ptr, ptr } %.agg15, 0
+  %v11 = extractvalue { ptr, ptr } %.agg15, 1
+  %.agg17 = call { ptr, i64 } @"say~3db6db1049"(ptr %v11)
+  %v12 = extractvalue { ptr, i64 } %.agg17, 0
+  %v13 = extractvalue { ptr, i64 } %.agg17, 1
+  %.agg19 = call { ptr, ptr, ptr } @"run~2af6700957"(ptr %v11, ptr %v10)
+  %v14 = extractvalue { ptr, ptr, ptr } %.agg19, 0
+  %v15 = extractvalue { ptr, ptr, ptr } %.agg19, 1
+  %v16 = extractvalue { ptr, ptr, ptr } %.agg19, 2
+  %.agg21 = call { ptr, ptr, i64 } @"say~061a868560"(ptr %v16)
+  %v17 = extractvalue { ptr, ptr, i64 } %.agg21, 0
+  %v18 = extractvalue { ptr, ptr, i64 } %.agg21, 1
+  %v19 = extractvalue { ptr, ptr, i64 } %.agg21, 2
+  %.agg23 = call { ptr, ptr } @"run~9e586d048f"(i64 %v13, ptr %v12, ptr %v2, ptr %v14)
+  %v20 = extractvalue { ptr, ptr } %.agg23, 0
+  %v21 = extractvalue { ptr, ptr } %.agg23, 1
+  %v22 = call ptr @"run~8be6c68576"(ptr %v21, ptr %v15, ptr %v17)
+  %v23 = call ptr @"run~f11d01b75c"(ptr %v22, i64 %v19, ptr %v18, ptr %v20)
+  %v24 = call i64 @"say~a8e3f2917d"(ptr %v23)
   ret void
 }
 

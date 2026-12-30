@@ -279,62 +279,62 @@ entry:
   %v25 = call i1 @term.lang.text_drop(ptr %v22, i64 %v23, i64 1)
   br label %.join12
 .else11:
-  %v27 = load i64, ptr %v0
-  %v29 = icmp eq i64 %v27, 3
-  br i1 %v29, label %.then21, label %.else22
+  %v26 = load i64, ptr %v0
+  %v28 = icmp eq i64 %v26, 3
+  br i1 %v28, label %.then21, label %.else22
 .then21:
   %.d24 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e25 = getelementptr inbounds ptr, ptr %.d24, i64 1
-  %v33 = load ptr, ptr %.e25
-  %v34 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v33)
-  br i1 %v34, label %.then27, label %.else28
+  %v32 = load ptr, ptr %.e25
+  %v33 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v32)
+  br i1 %v33, label %.then27, label %.else28
 .then27:
   %.d30 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e31 = getelementptr inbounds ptr, ptr %.d30, i64 2
-  %v37 = load ptr, ptr %.e31
-  %v38 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v37)
-  store i1 %v38, ptr %.s33
+  %v36 = load ptr, ptr %.e31
+  %v37 = call i1 @"lang.no_nul~2f9307d3ac"(ptr %v36)
+  store i1 %v37, ptr %.s33
   br label %.join29
 .else28:
   store i1 false, ptr %.s33
   br label %.join29
 .join29:
-  %v35 = load i1, ptr %.s33
-  store i1 %v35, ptr %.s34
+  %v34 = load i1, ptr %.s33
+  store i1 %v34, ptr %.s34
   br label %.join23
 .else22:
   store i1 false, ptr %.s34
   br label %.join23
 .join23:
-  %v30 = load i1, ptr %.s34
-  br i1 %v30, label %.then35, label %.else36
+  %v29 = load i1, ptr %.s34
+  br i1 %v29, label %.then35, label %.else36
 .then35:
   %.d38 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e39 = getelementptr inbounds ptr, ptr %.d38, i64 1
-  %v44 = load ptr, ptr %.e39
+  %v43 = load ptr, ptr %.e39
   %.d40 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e41 = getelementptr inbounds ptr, ptr %.d40, i64 2
-  %v46 = load ptr, ptr %.e41
-  %.agg42 = call { i64, ptr, i64 } @gen_made(ptr %v44, ptr %v46)
-  %v47 = extractvalue { i64, ptr, i64 } %.agg42, 0
-  %v48 = extractvalue { i64, ptr, i64 } %.agg42, 1
-  %v49 = extractvalue { i64, ptr, i64 } %.agg42, 2
-  %v50 = call i64 @gen_told(i64 %v47, ptr %v48, i64 %v49)
-  %v51 = getelementptr i8, ptr %v48, i64 0
-  %v52 = getelementptr i8, ptr %v51, i64 0
-  %v53 = load i64, ptr %v51
-  %v55 = call i1 @term.lang.text_drop(ptr %v52, i64 %v53, i64 1)
+  %v45 = load ptr, ptr %.e41
+  %.agg42 = call { i64, ptr, i64 } @gen_made(ptr %v43, ptr %v45)
+  %v46 = extractvalue { i64, ptr, i64 } %.agg42, 0
+  %v47 = extractvalue { i64, ptr, i64 } %.agg42, 1
+  %v48 = extractvalue { i64, ptr, i64 } %.agg42, 2
+  %v49 = call i64 @gen_told(i64 %v46, ptr %v47, i64 %v48)
+  %v50 = getelementptr i8, ptr %v47, i64 0
+  %v51 = getelementptr i8, ptr %v50, i64 0
+  %v52 = load i64, ptr %v50
+  %v54 = call i1 @term.lang.text_drop(ptr %v51, i64 %v52, i64 1)
   br label %.join37
 .else36:
-  %v59 = call i64 @"win/print.print_str~636eebde36"()
+  %v57 = call i64 @"win/print.print_str~636eebde36"()
   br label %.join37
 .join37:
   br label %.join12
 .join12:
-  %v60 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v61 = getelementptr i8, ptr %v0, i64 0
-  %v62 = load i64, ptr %v0
-  %v64 = call i1 @term.lang.release(ptr %v61, i64 %v62, i64 8)
+  %v58 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v59 = getelementptr i8, ptr %v0, i64 0
+  %v60 = load i64, ptr %v0
+  %v62 = call i1 @term.lang.release(ptr %v59, i64 %v60, i64 8)
   ret void
 }
 

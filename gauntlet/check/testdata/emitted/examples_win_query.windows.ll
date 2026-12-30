@@ -66,71 +66,71 @@ entry:
   %.c10 = load i64, ptr %v1, align 8
   %.c11 = trunc i64 %.c10 to i32
   %.c12 = call i16 @SQLExecDirectA(ptr %v8, ptr %.c9, i32 %.c11)
-  %v15 = sext i16 %.c12 to i64
-  %v17 = icmp eq i64 %v15, 0
-  br i1 %v17, label %.then14, label %.else15
+  %v14 = sext i16 %.c12 to i64
+  %v16 = icmp eq i64 %v14, 0
+  br i1 %v16, label %.then14, label %.else15
 .then14:
   store i1 true, ptr %.s17
   br label %.join16
 .else15:
-  %v23 = icmp eq i64 %v15, 1
-  store i1 %v23, ptr %.s17
+  %v22 = icmp eq i64 %v14, 1
+  store i1 %v22, ptr %.s17
   br label %.join16
 .join16:
-  %v18 = load i1, ptr %.s17
-  br i1 %v18, label %.then19, label %.else20
+  %v17 = load i1, ptr %.s17
+  br i1 %v17, label %.then19, label %.else20
 .then19:
   store i16 0, ptr %.cell22
-  %v25 = getelementptr i8, ptr %.cell22, i64 0
-  %.c23 = call i16 @SQLNumResultCols(ptr %v8, ptr %v25)
-  %v26 = sext i16 %.c23 to i64
-  %.c24 = load i16, ptr %v25
-  %v27 = sext i16 %.c24 to i64
+  %v24 = getelementptr i8, ptr %.cell22, i64 0
+  %.c23 = call i16 @SQLNumResultCols(ptr %v8, ptr %v24)
+  %v25 = sext i16 %.c23 to i64
+  %.c24 = load i16, ptr %v24
+  %v26 = sext i16 %.c24 to i64
   store i64 0, ptr %.s27
   br label %.head25
 .head25:
-  %v30 = load i64, ptr %.s27
-  %v32 = icmp samesign sge i64 %v30, 1000000
-  br i1 %v32, label %.then29, label %.else30
+  %v29 = load i64, ptr %.s27
+  %v31 = icmp samesign sge i64 %v29, 1000000
+  br i1 %v31, label %.then29, label %.else30
 .then29:
-  store i64 %v30, ptr %.s31
+  store i64 %v29, ptr %.s31
   br label %.exit26
 .else30:
   %.c32 = call i16 @SQLFetch(ptr %v8)
-  %v35 = sext i16 %.c32 to i64
-  %v37 = icmp eq i64 %v35, 0
-  br i1 %v37, label %.then34, label %.else35
+  %v34 = sext i16 %.c32 to i64
+  %v36 = icmp eq i64 %v34, 0
+  br i1 %v36, label %.then34, label %.else35
 .then34:
   store i1 true, ptr %.s37
   br label %.join36
 .else35:
-  %v43 = icmp eq i64 %v35, 1
-  store i1 %v43, ptr %.s37
+  %v42 = icmp eq i64 %v34, 1
+  store i1 %v42, ptr %.s37
   br label %.join36
 .join36:
-  %v38 = load i1, ptr %.s37
-  br i1 %v38, label %.then39, label %.else40
+  %v37 = load i1, ptr %.s37
+  br i1 %v37, label %.then39, label %.else40
 .then39:
-  %v45 = call i64 @gen_row(ptr %v8, i64 %v27)
-  %v47 = add nuw nsw i64 %v30, 1
-  store i64 %v47, ptr %.s27
+  %v44 = call i64 @gen_row(ptr %v8, i64 %v26)
+  %v46 = add nuw nsw i64 %v29, 1
+  store i64 %v46, ptr %.s27
   br label %.head25
 .else40:
-  store i64 %v30, ptr %.s31
+  store i64 %v29, ptr %.s31
   br label %.exit26
 .exit26:
-  %v29 = load i64, ptr %.s31
-  %v50 = call ptr @"lang.render~433d0cd65d"(i64 %v29)
-  %v52 = call ptr @"lang.cat~fe0564a59b"(ptr %v50)
-  %v53 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v52)
+  %v28 = load i64, ptr %.s31
+  %v49 = call ptr @"lang.render~433d0cd65d"(i64 %v28)
+  %v51 = call ptr @"lang.cat~fe0564a59b"(ptr %v49)
+  %v52 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v51)
   br label %.join21
 .else20:
-  %v57 = call i64 @gen_why(i64 3, ptr %v8)
+  %v56 = call i64 @gen_why(i64 3, ptr %v8)
   br label %.join21
 .join21:
   %.c47 = trunc i64 3 to i16
   %.c48 = call i16 @SQLFreeHandle(i16 %.c47, ptr %v8)
-  %v60 = sext i16 %.c48 to i64
+  %v58 = sext i16 %.c48 to i64
   br label %.join7
 .join7:
   ret i64 0
@@ -185,76 +185,76 @@ entry:
   %v35 = call i64 @gen_why(i64 1, ptr %v17)
   br label %.join30
 .else29:
-  %v38 = load i64, ptr %v10
-  %v40 = icmp samesign sgt i64 %v38, 32767
-  br i1 %v40, label %.then33, label %.else34
+  %v37 = load i64, ptr %v10
+  %v39 = icmp samesign sgt i64 %v37, 32767
+  br i1 %v39, label %.then33, label %.else34
 .then33:
   store i1 true, ptr %.s36
   br label %.join35
 .else34:
-  %v45 = load i64, ptr %v13
-  %v47 = icmp samesign sgt i64 %v45, 32767
-  store i1 %v47, ptr %.s36
+  %v44 = load i64, ptr %v13
+  %v46 = icmp samesign sgt i64 %v44, 32767
+  store i1 %v46, ptr %.s36
   br label %.join35
 .join35:
-  %v41 = load i1, ptr %.s36
-  br i1 %v41, label %.then38, label %.else39
+  %v40 = load i1, ptr %.s36
+  br i1 %v40, label %.then38, label %.else39
 .then38:
-  %v50 = call i64 @"win/print.print_str~49140dd36d"()
+  %v49 = call i64 @"win/print.print_str~49140dd36d"()
   br label %.join40
 .else39:
   store i16 0, ptr %.cell42
-  %v53 = getelementptr i8, ptr %.cell42, i64 0
-  %v54 = getelementptr i8, ptr null, i64 0
+  %v52 = getelementptr i8, ptr %.cell42, i64 0
+  %v53 = getelementptr i8, ptr null, i64 0
   %.c44 = getelementptr inbounds i8, ptr %v10, i64 8
   %.c45 = load i64, ptr %v10, align 8
   %.c46 = trunc i64 %.c45 to i16
   %.c47 = trunc i64 0 to i16
   %.c48 = trunc i64 0 to i16
-  %.c49 = call i16 @SQLDriverConnectA(ptr %v31, ptr %v54, ptr %.c44, i16 %.c46, ptr null, i16 %.c47, ptr %v53, i16 %.c48)
-  %v57 = sext i16 %.c49 to i64
-  %v60 = icmp eq i64 %v57, 0
-  br i1 %v60, label %.then51, label %.else52
+  %.c49 = call i16 @SQLDriverConnectA(ptr %v31, ptr %v53, ptr %.c44, i16 %.c46, ptr null, i16 %.c47, ptr %v52, i16 %.c48)
+  %v56 = sext i16 %.c49 to i64
+  %v59 = icmp eq i64 %v56, 0
+  br i1 %v59, label %.then51, label %.else52
 .then51:
   store i1 true, ptr %.s54
   br label %.join53
 .else52:
-  %v66 = icmp eq i64 %v57, 1
-  store i1 %v66, ptr %.s54
+  %v65 = icmp eq i64 %v56, 1
+  store i1 %v65, ptr %.s54
   br label %.join53
 .join53:
-  %v61 = load i1, ptr %.s54
-  br i1 %v61, label %.then56, label %.else57
+  %v60 = load i1, ptr %.s54
+  br i1 %v60, label %.then56, label %.else57
 .then56:
-  %v68 = call i64 @gen_ask(ptr %v31, ptr %v13)
+  %v67 = call i64 @gen_ask(ptr %v31, ptr %v13)
   %.c60 = call i16 @SQLDisconnect(ptr %v31)
-  %v71 = sext i16 %.c60 to i64
+  %v68 = sext i16 %.c60 to i64
   br label %.join58
 .else57:
-  %v75 = call i64 @gen_why(i64 2, ptr %v31)
+  %v72 = call i64 @gen_why(i64 2, ptr %v31)
   br label %.join58
 .join58:
   br label %.join40
 .join40:
   %.c62 = trunc i64 2 to i16
   %.c63 = call i16 @SQLFreeHandle(i16 %.c62, ptr %v31)
-  %v78 = sext i16 %.c63 to i64
+  %v74 = sext i16 %.c63 to i64
   br label %.join30
 .join30:
   %.c64 = trunc i64 1 to i16
   %.c65 = call i16 @SQLFreeHandle(i16 %.c64, ptr %v17)
-  %v80 = sext i16 %.c65 to i64
+  %v76 = sext i16 %.c65 to i64
   br label %.join18
 .join18:
   br label %.join5
 .else4:
-  %v83 = call i64 @"win/print.print_str~07fb9911f6"()
+  %v79 = call i64 @"win/print.print_str~07fb9911f6"()
   br label %.join5
 .join5:
-  %v84 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v85 = getelementptr i8, ptr %v0, i64 0
-  %v86 = load i64, ptr %v0
-  %v88 = call i1 @term.lang.release(ptr %v85, i64 %v86, i64 8)
+  %v80 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v81 = getelementptr i8, ptr %v0, i64 0
+  %v82 = load i64, ptr %v0
+  %v84 = call i1 @term.lang.release(ptr %v81, i64 %v82, i64 8)
   ret void
 }
 

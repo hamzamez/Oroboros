@@ -845,15 +845,15 @@ entry:
   %v178 = load i64, ptr %v123
   %v180 = call i1 @term.lang.release(ptr %v177, i64 %v178, i64 1)
   %v181 = call i64 @gen_write(ptr %v128, ptr %v170)
-  %v183 = getelementptr i8, ptr %v170, i64 0
-  %v184 = load i64, ptr %v170
-  %v186 = call i1 @term.lang.release(ptr %v183, i64 %v184, i64 1)
+  %v182 = getelementptr i8, ptr %v170, i64 0
+  %v183 = load i64, ptr %v170
+  %v185 = call i1 @term.lang.release(ptr %v182, i64 %v183, i64 1)
   br label %.join85
 .join85:
-  %v188 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v189 = getelementptr i8, ptr %v0, i64 0
-  %v190 = load i64, ptr %v0
-  %v192 = call i1 @term.lang.release(ptr %v189, i64 %v190, i64 8)
+  %v186 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v187 = getelementptr i8, ptr %v0, i64 0
+  %v188 = load i64, ptr %v0
+  %v190 = call i1 @term.lang.release(ptr %v187, i64 %v188, i64 8)
   ret void
 }
 

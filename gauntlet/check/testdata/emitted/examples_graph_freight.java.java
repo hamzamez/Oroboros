@@ -697,60 +697,60 @@ public final class examples_graph_freight.java {
 				v783[v787] = v831;
 				v784[v787] = v831;
 				v785[(int) v786] = (short) (v787);
-				long v865 = v786;
-				short[] v866 = v785;
+				long v864 = v786;
+				short[] v865 = v785;
 				for (;;) {
-					final boolean v871 = (v865 > 0);
-					boolean v872 = false;
-					if (v871) {
-						final int v874 = v866[(int) v865];
-						final long v876 = (v865 - 1);
-						final int v878 = (int) (v876 >> 1);
-						final int v879 = v866[v878];
-						final int v880 = v784[v874];
-						final int v881 = v784[v879];
-						final boolean v882 = (v880 == v881);
-						int v883 = 0;
-						if (v882) {
-							final int v886 = (v874 - v879);
-							v883 = v886;
+					final boolean v870 = (v864 > 0);
+					boolean v871 = false;
+					if (v870) {
+						final int v873 = v865[(int) v864];
+						final long v875 = (v864 - 1);
+						final int v877 = (int) (v875 >> 1);
+						final int v878 = v865[v877];
+						final int v879 = v784[v873];
+						final int v880 = v784[v878];
+						final boolean v881 = (v879 == v880);
+						int v882 = 0;
+						if (v881) {
+							final int v885 = (v873 - v878);
+							v882 = v885;
 						} else {
-							final int v889 = v784[v874];
-							final int v890 = v784[v879];
-							final int v891 = (v889 - v890);
-							v883 = v891;
+							final int v888 = v784[v873];
+							final int v889 = v784[v878];
+							final int v890 = (v888 - v889);
+							v882 = v890;
 						}
-						final boolean v893 = (v883 < 0);
-						v872 = v893;
+						final boolean v892 = (v882 < 0);
+						v871 = v892;
 					} else {
-						v872 = false;
+						v871 = false;
 					}
-					if (v872) {
-						final long v898 = (v865 - 1);
-						final int v900 = (int) (v898 >> 1);
-						final int v902 = v866[v900];
-						final int v903 = v866[(int) v865];
-						v866[v900] = (short) (v903);
-						v866[(int) v865] = (short) (v902);
-						final long v907 = (v865 - 1);
-						final long v909 = (v907 >> 1);
-						v865 = v909;
+					if (v871) {
+						final long v897 = (v864 - 1);
+						final int v899 = (int) (v897 >> 1);
+						final int v901 = v865[v899];
+						final int v902 = v865[(int) v864];
+						v865[v899] = (short) (v902);
+						v865[(int) v864] = (short) (v901);
+						final long v906 = (v864 - 1);
+						final long v908 = (v906 >> 1);
+						v864 = v908;
 						continue;
 					}
 					break;
 				}
-				final long v911 = (v786 + 1);
-				final int v913 = (v787 + 1);
-				final int v914 = v674[v778];
-				v778 = v914;
-				v785 = v866;
-				v786 = v911;
-				v787 = v913;
+				final long v910 = (v786 + 1);
+				final int v912 = (v787 + 1);
+				final int v913 = v674[v778];
+				v778 = v913;
+				v785 = v865;
+				v786 = v910;
+				v787 = v912;
 				continue;
 			}
-			final boolean v918 = (v786 == 0);
-			final boolean v919 = (v918 || (v777 >= 240));
-			if (v919) {
+			final boolean v917 = (v786 == 0);
+			final boolean v918 = (v917 || (v777 >= 240));
+			if (v918) {
 				break;
 			}
 			final int v929 = v785[0];

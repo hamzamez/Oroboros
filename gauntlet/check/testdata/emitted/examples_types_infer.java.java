@@ -5637,7 +5637,7 @@ public final class examples_types_infer.java {
 											long e6 = 0;
 											final long v7032 = v6979[(int) v7031];
 											e6 = v7032;
-											v7030[v7031] = e6;
+											v7030[(int) v7031] = e6;
 										}
 										v6977 = v7030;
 										break;

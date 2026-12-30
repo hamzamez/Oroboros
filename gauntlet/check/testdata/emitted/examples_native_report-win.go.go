@@ -90,46 +90,46 @@ func GenDoubleShortestOdd(v0 uint64, v1 uint64, v2 int) int {
 func GenDoubleShortestShortest(v0 int, v1 int, v2 int) (int, int) {
 	v9 := (((v1 * 1262611) - (v2 * 524031)) >> 22)
 	v10 := int(GenDoubleShortestUp(v1, v2))
-	v14 := oroGentbl672dc903f03c6a12___uint64
-	v15 := v14[(292 - v9)]
-	v18 := oroGentbld1dd76aa588a122f___uint64
-	v19 := v18[(292 - v9)]
-	v23 := int(GenDoubleShortestOdd(v15, v19, ((4 * v0) << v10)))
-	v37 := (int(GenDoubleShortestOdd(v15, v19, ((((4 * v0) - 2) + v2) << v10))) + (v0 & 1))
-	v43 := int(GenDoubleShortestOdd(v15, v19, (((4 * v0) + 2) << v10)))
-	v47 := (v23 >> 2)
-	v49 := (v47 / 10)
-	v52 := (v37 <= (40 * v49))
-	v60 := ((((40 * v49) + 40) + (v0 & 1)) <= v43)
-	if ((v47 >= 10) && (!((v52 == v60)))) {
-		var v72 int
-		if v52 {
-			v72 = v49
+	v13 := oroGentbl672dc903f03c6a12___uint64
+	v14 := v13[(292 - v9)]
+	v17 := oroGentbld1dd76aa588a122f___uint64
+	v18 := v17[(292 - v9)]
+	v22 := int(GenDoubleShortestOdd(v14, v18, ((4 * v0) << v10)))
+	v34 := (int(GenDoubleShortestOdd(v14, v18, ((((4 * v0) - 2) + v2) << v10))) + (v0 & 1))
+	v40 := int(GenDoubleShortestOdd(v14, v18, (((4 * v0) + 2) << v10)))
+	v43 := (v22 >> 2)
+	v45 := (v43 / 10)
+	v48 := (v34 <= (40 * v45))
+	v56 := ((((40 * v45) + 40) + (v0 & 1)) <= v40)
+	if ((v43 >= 10) && (!((v48 == v56)))) {
+		var v68 int
+		if v48 {
+			v68 = v45
 		} else {
-			v72 = (v49 + 1)
+			v68 = (v45 + 1)
 		}
-		return v72, (v9 + 1)
+		return v68, (v9 + 1)
 	}
-	v79 := (v37 <= (4 * v47))
-	var v89 int
-	if ((v79 == ((((4 * v47) + 4) + (v0 & 1)) <= v43))) {
-		var v116 int
-		if ((v23 > ((4 * v47) + 2)) || ((v23 == ((4 * v47) + 2)) && ((v47 & 1) == 1))) {
-			v116 = (v47 + 1)
+	v75 := (v34 <= (4 * v43))
+	var v85 int
+	if ((v75 == ((((4 * v43) + 4) + (v0 & 1)) <= v40))) {
+		var v112 int
+		if ((v22 > ((4 * v43) + 2)) || ((v22 == ((4 * v43) + 2)) && ((v43 & 1) == 1))) {
+			v112 = (v43 + 1)
 		} else {
-			v116 = v47
+			v112 = v43
 		}
-		v89 = v116
+		v85 = v112
 	} else {
-		var v121 int
-		if v79 {
-			v121 = v47
+		var v117 int
+		if v75 {
+			v117 = v43
 		} else {
-			v121 = (v47 + 1)
+			v117 = (v43 + 1)
 		}
-		v89 = v121
+		v85 = v117
 	}
-	return v89, v9
+	return v85, v9
 }
 
 func GenDoubleShortestUp(v0 int, v1 int) int {

@@ -1270,15 +1270,15 @@ entry:
   %v26 = call i64 @gen_run(ptr %v14)
   br label %.join14
 .join14:
-  %v29 = getelementptr i8, ptr %v14, i64 0
-  %v30 = load i64, ptr %v14
-  %v32 = call i1 @term.lang.release(ptr %v29, i64 %v30, i64 1)
+  %v27 = getelementptr i8, ptr %v14, i64 0
+  %v28 = load i64, ptr %v14
+  %v30 = call i1 @term.lang.release(ptr %v27, i64 %v28, i64 1)
   br label %.join5
 .join5:
-  %v33 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v34 = getelementptr i8, ptr %v0, i64 0
-  %v35 = load i64, ptr %v0
-  %v37 = call i1 @term.lang.release(ptr %v34, i64 %v35, i64 8)
+  %v31 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v32 = getelementptr i8, ptr %v0, i64 0
+  %v33 = load i64, ptr %v0
+  %v35 = call i1 @term.lang.release(ptr %v32, i64 %v33, i64 8)
   ret void
 }
 

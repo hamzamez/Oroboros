@@ -71,30 +71,30 @@ public final class examples_codec_huffman.java {
 			e4 = v83;
 			v77[v78] = e4;
 		}
-		final long[] v84 = new long[v50];
-		int v87 = 0;
-		long[] v88 = v84;
-		for (;; v87 = (v87 + 1)) {
-			final boolean v89 = (v87 >= v50);
-			if (v89) {
+		final int v84 = v77.length;
+		final long[] v85 = new long[v50];
+		int v88 = 0;
+		long[] v89 = v85;
+		for (;; v88 = (v88 + 1)) {
+			final boolean v90 = (v88 >= v50);
+			if (v90) {
 				break;
 			}
-			final int v96 = v77.length;
-			final boolean v97 = (v87 < v96);
-			long v98 = 0;
-			if (v97) {
-				final long v101 = v77[v87];
-				v98 = v101;
+			final int v95 = v77.length;
+			final boolean v96 = (v88 < v95);
+			long v97 = 0;
+			if (v96) {
+				final long v100 = v77[v88];
+				v97 = v100;
 			} else {
-				v98 = 0;
+				v97 = 0;
 			}
-			v88[v87] = v98;
+			v89[v88] = v97;
 			continue;
 		}
-		final int v106 = v77.length;
-		final int v108 = (int) (v106 >> 1);
+		final int v108 = (int) (v84 >> 1);
 		int v110 = v108;
-		long[] v111 = v88;
+		long[] v111 = v89;
 		for (;;) {
 			final boolean v118 = (v110 == 0);
 			if (v118) {
@@ -106,12 +106,12 @@ public final class examples_codec_huffman.java {
 			for (;;) {
 				final int v129 = (2 * v124);
 				final int v131 = (v129 + 1);
-				final boolean v132 = (v131 < v106);
+				final boolean v132 = (v131 < v84);
 				if (v132) {
 					final int v136 = (2 * v124);
 					final int v138 = (v136 + 1);
 					final int v140 = (v138 + 1);
-					final boolean v141 = (v140 < v106);
+					final boolean v141 = (v140 < v84);
 					boolean v142 = false;
 					if (v141) {
 						final int v146 = (v138 + 1);
@@ -154,7 +154,7 @@ public final class examples_codec_huffman.java {
 		short[] v178 = v74;
 		byte[] v179 = v76;
 		long[] v180 = v111;
-		int v181 = v106;
+		int v181 = v84;
 		for (;; v176 = (v176 + 1)) {
 			final boolean v194 = (v181 > 1);
 			if (v194) {

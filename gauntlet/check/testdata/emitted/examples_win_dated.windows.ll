@@ -339,18 +339,18 @@ entry:
 define internal range(i64 -719261, 2932997) i64 @gen_next_calendar_days(i64 range(i64 1, 10000) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 1, 32) %v2) #0 {
 entry:
   %.s5 = alloca i64
-  %v7 = sub nuw nsw i64 %v0, 1
-  %v8 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v7)
-  %v9 = call i1 @gen_next_calendar_leap(i64 %v0)
-  %.sel4 = select i1 %v9, i64 1, i64 0
+  %v6 = sub nuw nsw i64 %v0, 1
+  %v7 = call i64 @"next/calendar.years~bf8da654ee"(i64 %v6)
+  %v8 = call i1 @gen_next_calendar_leap(i64 %v0)
+  %.sel4 = select i1 %v8, i64 1, i64 0
   store i64 %.sel4, ptr %.s5
-  %v10 = load i64, ptr %.s5
-  %v13 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v10)
-  %v14 = add nsw i64 %v8, %v13
-  %v15 = add nsw i64 %v14, %v2
-  %v17 = sub nsw i64 %v15, 1
-  %v19 = sub nsw i64 %v17, 719162
-  ret i64 %v19
+  %v9 = load i64, ptr %.s5
+  %v12 = call i64 @"next/calendar.before~601d850c5e"(i64 %v1, i64 %v9)
+  %v13 = add nsw i64 %v7, %v12
+  %v14 = add nsw i64 %v13, %v2
+  %v16 = sub nsw i64 %v14, 1
+  %v18 = sub nsw i64 %v16, 719162
+  ret i64 %v18
 }
 
 define internal i1 @gen_next_calendar_leap(i64 range(i64 1, 10000) %v0) #0 {
@@ -487,8 +487,8 @@ entry:
   ret i1 false
 .else23:
   %v39 = call i64 @gen_next_calendar_length(i64 %v0, i64 %v1)
-  %v41 = icmp samesign sle i64 %v2, %v39
-  ret i1 %v41
+  %v40 = icmp samesign sle i64 %v2, %v39
+  ret i1 %v40
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @gen_next_format_before(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 5) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {

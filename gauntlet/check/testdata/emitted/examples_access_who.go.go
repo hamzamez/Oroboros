@@ -115,38 +115,38 @@ func GenMain() {
 	v31 := (GenFollows(v16, v17))
 	GenShow(v15, v16, v31)
 	fmt.Println("without `editors in staff` these are lost:")
-	v46 := (GenNextRelationMinus(v16, v18))
-	v50 := (GenStepped(v46, v17))
-	v54 := (GenNextRelationMinus(v31, v50))
-	GenShow(v15, v16, v54)
-	v65 := (GenStepped(v16, v17))
-	v69 := (GenNextRelationMinus(v31, v65))
-	v74 := (GenNextRelationMinus(v65, v31))
-	var v82 string
-	if ((len(v69) + len(v74)) == 0) {
-		v82 = "both ways agree"
+	v40 := (GenNextRelationMinus(v16, v18))
+	v44 := (GenStepped(v40, v17))
+	v48 := (GenNextRelationMinus(v31, v44))
+	GenShow(v15, v16, v48)
+	v53 := (GenStepped(v16, v17))
+	v57 := (GenNextRelationMinus(v31, v53))
+	v62 := (GenNextRelationMinus(v53, v31))
+	var v70 string
+	if ((len(v57) + len(v62)) == 0) {
+		v70 = "both ways agree"
 	} else {
-		v82 = "THE TWO WAYS DO NOT AGREE"
+		v70 = "THE TWO WAYS DO NOT AGREE"
 	}
-	fmt.Println(v82)
+	fmt.Println(v70)
 	return 
 }
 
 func GenNextCalendarDays(v0 int, v1 int, v2 int) int {
-	v7 := (v0 - 1)
-	var v20 int
+	v6 := (v0 - 1)
+	var v19 int
 	if (GenNextCalendarLeap(v0)) {
-		v20 = 1
+		v19 = 1
 	} else {
-		v20 = 0
+		v19 = 0
 	}
-	var v31 int
+	var v30 int
 	if (v1 <= 2) {
-		v31 = 0
+		v30 = 0
 	} else {
-		v31 = (2 - v20)
+		v30 = (2 - v19)
 	}
-	return ((((((((365 * v7) + (v7 >> 2)) - (v7 / 100)) + (v7 / 400)) + ((((367 * v1) - 362) / 12) - v31)) + v2) - 1) - 719162)
+	return ((((((((365 * v6) + (v6 >> 2)) - (v6 / 100)) + (v6 / 400)) + ((((367 * v1) - 362) / 12) - v30)) + v2) - 1) - 719162)
 }
 
 func GenNextCalendarLeap(v0 int) bool {

@@ -3645,7 +3645,7 @@ entry:
 
 define internal range(i64 0, 1) i64 @gen_show(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %v1 = call i64 @"next/files.folders~890cb3cb1e"(ptr %v0)
+  %v1 = call i64 @"next/files.folders~5a72fb5665"(ptr %v0)
   ret i64 0
 }
 
@@ -3687,19 +3687,19 @@ entry:
   %.agg8 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967285)
   %v25 = extractvalue { i64, ptr } %.agg8, 0
   %v26 = extractvalue { i64, ptr } %.agg8, 1
-  %v29 = icmp eq i64 %v25, 0
-  br i1 %v29, label %.then11, label %.else12
+  %v28 = icmp eq i64 %v25, 0
+  br i1 %v28, label %.then11, label %.else12
 .then11:
   store i32 0, ptr %.cell13
-  %v31 = getelementptr i8, ptr %.cell13, i64 0
+  %v30 = getelementptr i8, ptr %.cell13, i64 0
   %.c14 = getelementptr inbounds i8, ptr %v0, i64 8
   %.c15 = getelementptr inbounds i8, ptr %.c14, i64 %v1
   %.c16 = sub i64 %v16, %v1
   %.c17 = trunc i64 %.c16 to i32
-  %.c18 = call i32 @WriteFile(ptr %v26, ptr %.c15, i32 %.c17, ptr %v31, ptr null)
-  %v32 = sext i32 %.c18 to i64
-  %v35 = icmp eq i64 %v32, 0
-  br i1 %v35, label %.then20, label %.else21
+  %.c18 = call i32 @WriteFile(ptr %v26, ptr %.c15, i32 %.c17, ptr %v30, ptr null)
+  %v31 = sext i32 %.c18 to i64
+  %v34 = icmp eq i64 %v31, 0
+  br i1 %v34, label %.then20, label %.else21
 .then20:
   ret i1 false
 .else21:
@@ -3720,19 +3720,19 @@ entry:
   %.agg5 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967285)
   %v17 = extractvalue { i64, ptr } %.agg5, 0
   %v18 = extractvalue { i64, ptr } %.agg5, 1
-  %v21 = icmp eq i64 %v17, 0
-  br i1 %v21, label %.then8, label %.else9
+  %v20 = icmp eq i64 %v17, 0
+  br i1 %v20, label %.then8, label %.else9
 .then8:
   store i32 0, ptr %.cell10
-  %v23 = getelementptr i8, ptr %.cell10, i64 0
+  %v22 = getelementptr i8, ptr %.cell10, i64 0
   %.c11 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
   %.c12 = getelementptr inbounds i8, ptr %.c11, i64 %v0
   %.c13 = sub i64 %v10, %v0
   %.c14 = trunc i64 %.c13 to i32
-  %.c15 = call i32 @WriteFile(ptr %v18, ptr %.c12, i32 %.c14, ptr %v23, ptr null)
-  %v25 = sext i32 %.c15 to i64
-  %v28 = icmp eq i64 %v25, 0
-  br i1 %v28, label %.then17, label %.else18
+  %.c15 = call i32 @WriteFile(ptr %v18, ptr %.c12, i32 %.c14, ptr %v22, ptr null)
+  %v24 = sext i32 %.c15 to i64
+  %v27 = icmp eq i64 %v24, 0
+  br i1 %v27, label %.then17, label %.else18
 .then17:
   ret i1 false
 .else18:
@@ -6202,33 +6202,33 @@ entry:
   ret ptr %v3
 }
 
-define internal i64 @"next/console/host.complain~ef1bd8e6eb"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"next/console/host.complain~430fb09ca9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.agg1 = call { i64, ptr } @gen_windows_processenv_GetStdHandle(i64 4294967284)
   %v2 = extractvalue { i64, ptr } %.agg1, 0
   %v3 = extractvalue { i64, ptr } %.agg1, 1
-  %v6 = icmp eq i64 %v2, 0
-  br i1 %v6, label %.then4, label %.else5
+  %v5 = icmp eq i64 %v2, 0
+  br i1 %v5, label %.then4, label %.else5
 .then4:
-  %v9 = call ptr @"lang.cat~6493d89905"(ptr %v0)
-  %v10 = getelementptr i8, ptr %v9, i64 0
-  %v11 = call i64 @gen_os_host_writeall(ptr %v3, ptr %v10)
-  %v12 = getelementptr i8, ptr %v9, i64 0
-  %v13 = getelementptr i8, ptr %v12, i64 0
-  %v14 = load i64, ptr %v12
-  %v16 = call i1 @term.lang.release(ptr %v13, i64 %v14, i64 1)
+  %v8 = call ptr @"lang.cat~6493d89905"(ptr %v0)
+  %v9 = getelementptr i8, ptr %v8, i64 0
+  %v10 = call i64 @gen_os_host_writeall(ptr %v3, ptr %v9)
+  %v11 = getelementptr i8, ptr %v8, i64 0
+  %v12 = getelementptr i8, ptr %v11, i64 0
+  %v13 = load i64, ptr %v11
+  %v15 = call i1 @term.lang.release(ptr %v12, i64 %v13, i64 1)
   br label %.join6
 .else5:
   br label %.join6
 .join6:
-  %v18 = getelementptr i8, ptr %v0, i64 0
-  %v19 = getelementptr i8, ptr %v18, i64 0
-  %v20 = load i64, ptr %v18
-  %v22 = call i1 @term.lang.release(ptr %v19, i64 %v20, i64 1)
+  %v17 = getelementptr i8, ptr %v0, i64 0
+  %v18 = getelementptr i8, ptr %v17, i64 0
+  %v19 = load i64, ptr %v17
+  %v21 = call i1 @term.lang.release(ptr %v18, i64 %v19, i64 1)
   ret i64 0
 }
 
-define internal i64 @"next/files.folders~890cb3cb1e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"next/files.folders~5a72fb5665"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -6635,7 +6635,7 @@ entry:
   %v315 = call ptr @"lang.render~8b7d18ffdb"(i64 %v62)
   %v316 = call ptr @"lang.cat~4b4f58a693"(ptr %v314, ptr %v315)
   %v318 = call ptr @"lang.cat~785c0c4a08"(ptr %v316)
-  %v319 = call i64 @"next/console/host.complain~ef1bd8e6eb"(ptr %v318)
+  %v319 = call i64 @"next/console/host.complain~430fb09ca9"(ptr %v318)
   br label %.join209
 .else208:
   br label %.join209
@@ -6646,7 +6646,7 @@ entry:
   %v325 = call ptr @"lang.cat~560af7a006"(ptr %v323)
   %v326 = call ptr @gen_next_files_said(i64 %v63, i64 %v64)
   %v327 = call ptr @"lang.cat~a2d8955c6c"(ptr %v325, ptr %v326)
-  %v328 = call i64 @"next/console/host.complain~ef1bd8e6eb"(ptr %v327)
+  %v328 = call i64 @"next/console/host.complain~430fb09ca9"(ptr %v327)
   br label %.join176
 .join176:
   %v329 = getelementptr i8, ptr %v53, i64 0

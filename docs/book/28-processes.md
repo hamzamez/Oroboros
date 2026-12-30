@@ -1405,9 +1405,9 @@ oro: walker, line 9: a process has a step that is not proven to end, and every o
 ```
 
 `main` sends 4, and from 4 the walker arrives. But `'walk(0..99)` lets anybody send 3, and from 3
-it visits every odd place, comes round to 3 and goes on for ever. The note counts two loops and
-one proof. The outer loop takes a message in each round, which is all that is asked of it. The
-inner one is the step, and nothing says it ends.
+it visits every odd place, comes round to 3 and goes on for ever. There are two loops. The
+outer one takes a message in each round, which is all that is asked of it. The inner one is the
+step, and nothing says it ends.
 
 In a function that is no process, a loop not proven to end is a note and no refusal
 ([chapter 13](13-loop.md)): whoever called it waits, and that is their affair. Here everyone

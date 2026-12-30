@@ -245,6 +245,9 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 		e.owedHere().Is()
 		return
 	}
+	if p = e.sureOf(p); p.K == ir.PTrue {
+		return
+	}
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_, Parts: parts, Key: k, End: e.owedUnless()}})
 }
 
@@ -260,6 +263,9 @@ func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string,
 	k := e.keyOf(p, of, say)
 	if !e.takes() && e.runsClaim(k, p, args, of, what, say, false_) {
 		e.owedHere().Is()
+		return
+	}
+	if p = e.sureOf(p); p.K == ir.PTrue {
 		return
 	}
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_,
@@ -285,6 +291,9 @@ var PlantClaimUnsaid bool
 func (e *ev) assumeThat(p *ir.Prop, args []ir.V, of string) {
 	if p != nil && ir.PlantEnsureAffineUnread {
 		p = withoutAffine(p)
+	}
+	if e.unpaid {
+		p = e.sureOf(p)
 	}
 	if p == nil || p.K == ir.PTrue || e.unneeded(p) {
 		return

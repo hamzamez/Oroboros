@@ -3,6 +3,7 @@ package eval
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -48,13 +49,57 @@ func (e *ev) leaves(k string, p *ir.Prop, args []ir.V, of, said, why string) *ir
 	if len(run) > 0 {
 		why += "; the rest of it is run"
 	}
-	d.Leave(k, said+": "+why)
+	d.Leave(k, e.placed(said)+": "+why)
 	e.left++
 	if PlantLeftIsKnown {
 		e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, Assumed: true}})
 	}
 	return ir.All(run...)
 }
+
+// placed is what a claim says, of the definition whose own it is and at its line, as a refusal names it.
+func (e *ev) placed(said string) string {
+	at := ""
+	if name := core.ShowLifted(e.leaving); e.leaving != "" && !strings.HasPrefix(said, name+" ") {
+		at = name
+	}
+	if e.line > 0 {
+		if at != "" {
+			at += ", "
+		}
+		at += fmt.Sprintf("line %d", e.line)
+	}
+	if at == "" {
+		return said
+	}
+	return at + ": " + said
+}
+
+// sureOf is what of a claim is known where a definition is proven of what each of its calls will owe: a call it makes, a `where` there and what is promised back, a loop's invariant in it. A DRAFT MAY LEAVE THAT DEBT UNPAID, so what no run
+// can decide is not taken: `twice` promised 2 * sum(t) for 2 * total(t), was proven of total's promise, and total's was left, so twice's was neither proven, run nor named (the book's finding 417). Proven without it, or asked at its calls.
+// PlantUnpaidIsKnown.
+func (e *ev) sureOf(p *ir.Prop) *ir.Prop {
+	if p == nil || !e.p.Draft.Runs() || !e.given_ || e.owesBody || e.believed || PlantUnpaidIsKnown {
+		return p
+	}
+	subs := []*ir.Prop{p}
+	if p.K == ir.PAnd {
+		subs = p.Subs
+	}
+	var kept []*ir.Prop
+	for _, q := range subs {
+		if ir.Unrunnable(q) == "" {
+			kept = append(kept, q)
+		}
+	}
+	if len(kept) == len(subs) {
+		return p
+	}
+	return ir.All(kept...)
+}
+
+// PlantUnpaidIsKnown takes it all, as before (TestADraftNamesWhatRestsOnWhatItLeft).
+var PlantUnpaidIsKnown bool
 
 // invariantAt is a loop's invariant where it is owed, of what values.
 type invariantAt struct {

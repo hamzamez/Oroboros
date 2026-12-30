@@ -248,14 +248,13 @@ func (p *Program) decideClaim(name string) status {
 			d.NotProven(name, why)
 		}
 		if why != nil && p.checked && !PlantOpenRefused && (p.logicKind(name) != "lemma" || p.unprovenTheorem(name, why)) { // its claims are each call's, and run there; a theorem is of no call
+			if p.led != nil && p.logicKind(name) != "lemma" && !PlantUncalledAskedOfNobody {
+				p.led.left[name] = true
+				p.led.eachs[name] = notProvenAs(name, f, why)
+			}
 			return p.claimed[name]
 		} else if why != nil {
-			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
-			shown, said := core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name)
-			if _, line, ok := strings.Cut(shown, " at line "); ok { // `the λ at line 1` has said it
-				said = strings.TrimPrefix(said, ", line "+line)
-			}
-			r := refusal{msg: shown + said, claim: true}
+			r := refusal{msg: notProvenAs(name, f, why).Error(), claim: true}
 			if p.notProven == nil {
 				p.notProven = map[string]refusal{}
 			}
@@ -266,6 +265,18 @@ func (p *Program) decideClaim(name string) status {
 	}
 	return p.claimed[name]
 }
+
+// notProvenAs is why, of the definition by its name once: the claim's function is its own (claim-f), which the message need not name again.
+func notProvenAs(name string, f *ir.Func, why error) error {
+	shown, said := core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name)
+	if _, line, ok := strings.Cut(shown, " at line "); ok { // `the λ at line 1` has said it
+		said = strings.TrimPrefix(said, ", line "+line)
+	}
+	return &toldAs{shown + said, why}
+}
+
+// PlantUncalledAskedOfNobody says of a function that nothing calls, whose claim is not proven, that the compiler lost it, as before (TestADraftOfAFunctionNothingCalls).
+var PlantUncalledAskedOfNobody bool
 
 // PlantNestedClaimSwallowed takes a false claim asked within another definition for a body that cannot be staged, as before (TestAFalseClaimIsRefusedWhereverItIsAsked).
 var PlantNestedClaimSwallowed bool

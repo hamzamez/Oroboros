@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 551 planted faults, registered so that a memo can key on the active ones.
+// 554 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -75,6 +75,7 @@ func init() {
 		"PlantCallbackAnswerUnread":      &PlantCallbackAnswerUnread,
 		"PlantCallbackUseCountedEval":    &PlantCallbackUseCountedEval,
 		"PlantCalledChoiceUnseen":        &PlantCalledChoiceUnseen,
+		"PlantCannotRunApart":            &PlantCannotRunApart,
 		"PlantCaseInALoop":               &PlantCaseInALoop,
 		"PlantCasePartsOwed":             &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":           &PlantCaseShapeUnsaid,
@@ -523,6 +524,7 @@ func init() {
 		"PlantTwoSortsEqual":             &PlantTwoSortsEqual,
 		"PlantUnaskedUnsaid":             &PlantUnaskedUnsaid,
 		"PlantUnaskedUntold":             &PlantUnaskedUntold,
+		"PlantUncalledAskedOfNobody":     &PlantUncalledAskedOfNobody,
 		"PlantUncalledFamilyUnasked":     &PlantUncalledFamilyUnasked,
 		"PlantUncalledStays":             &PlantUncalledStays,
 		"PlantUncalledTheoremUnasked":    &PlantUncalledTheoremUnasked,
@@ -535,6 +537,7 @@ func init() {
 		"PlantUnknownNameOpaque":         &PlantUnknownNameOpaque,
 		"PlantUnknownSumPlain":           &PlantUnknownSumPlain,
 		"PlantUnknownsSortLeft":          &PlantUnknownsSortLeft,
+		"PlantUnpaidIsKnown":             &PlantUnpaidIsKnown,
 		"PlantUnsaidIsTrue":              &PlantUnsaidIsTrue,
 		"PlantUnseenUseAllowed":          &PlantUnseenUseAllowed,
 		"PlantUnselectedCompared":        &PlantUnselectedCompared,

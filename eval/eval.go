@@ -105,7 +105,9 @@ type ev struct {
 	home map[int]*region
 	// leaving is the definition whose own claims are asked, which a draft may leave, and left how many it has (draft.go)
 	leaving string
-	left    int
+	// unpaid is that a promise is being stated which each call is to owe, as this definition's proof does not (draft.go)
+	unpaid bool
+	left   int
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)

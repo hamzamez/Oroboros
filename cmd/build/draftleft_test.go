@@ -2,6 +2,7 @@ package build
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -40,7 +41,7 @@ func TestADraftTakesNothingLeftAsKnown(t *testing.T) {
 	)
 	for _, target := range []string{"go", "windows"} {
 		said, again, err := draftOf(t, at, target)
-		if err != nil || !strings.Contains(said, "a draft: 2 claim(s) are run where they stand, 1 are not checked") || !strings.Contains(said, "not checked: at requires k <= total(n) && total(n) < len(t)") {
+		if err != nil || !strings.Contains(said, "a draft: 2 claim(s) are run where they stand, 1 are not checked") || !strings.Contains(said, "not checked: line 8: at requires k <= total(n) && total(n) < len(t)") {
 			t.Fatalf("%s: %v, said %s", target, err, said)
 		}
 		if out, stopped := again(); stopped || out != "2" { // the program's own name is an argument: c is 1, and so is the first of a table of eight
@@ -185,4 +186,107 @@ func TestADraftSeeksOnce(t *testing.T) {
 	if twice <= once {
 		t.Errorf("%d long attempts, and %d where what is open is sought again: want fewer", once, twice)
 	}
+}
+
+// WHAT IS PROVEN OF A CLAIM A DRAFT LEFT IS LEFT TOO, AND NAMED (the book's findings 414, 415 and 417): twice's promise follows from total's, which nothing proves, so both are not checked, each at its function and line, of a function
+// the program calls and of one it exports. A claim that rests on nothing left stays proven. Under -checked, a claim that no run decides is refused once.
+func TestADraftNamesWhatRestsOnWhatItLeft(t *testing.T) {
+	planted.Beside(t)
+	const (
+		sum = "use io\nuse os\nfn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n" +
+			"fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {\n    loop i = 0, s = 0 invariant i <= len(t) { i >= len(t) -> s; else -> again(i + 1, s + t[i]) }\n}\n"
+		twice = "fn twice(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == 2 * sum(t, len(t)) { 2 * total(t) }\n"
+		apart = "fn apart(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == 2 * len(t) { r = total(t); 2 * len(t) + 0 * r }\n"
+		main  = "export fn main() {\n    c = len(os.Args()) mod 10\n    t = array { i + c : i ∈ 0..3 }\n    io.print_int(twice(t) + apart(t))\n}\n"
+	)
+	const of1, of2 = "not checked: total, line 5: the body does not establish its `ensure`, r == sum(t, len(t))", "not checked: twice, line 7: the body does not establish its `ensure`, r == 2 * sum(t, len(t))"
+	named := func(src string) string {
+		said, again, err := draftOf(t, src, "go")
+		if err != nil {
+			return err.Error()
+		}
+		if out, stopped := again(); stopped || out != "28" && strings.Contains(src, "print_int(t") {
+			t.Errorf("it gives %q, stopped %v", out, stopped)
+		}
+		return said
+	}
+	exported := sum + "export " + twice + "export fn main() { }\n"
+	for _, src := range []string{sum + twice + apart + main, exported} {
+		if said := named(src); strings.Count(said, "not checked: ") != 2 || !strings.Contains(said, of1) || !strings.Contains(said, of2) {
+			t.Errorf("want total's claim and twice's, got\n%s", said)
+		}
+	}
+	twiceSaid := func() int {
+		path := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(path, []byte(sum+twice+apart+main), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		err := Run(Options{Targets: "../../targets", Path: "../../lib", Src: path, Target: "go", Out: path + ".exe", Checked: true, Notes: new(bytes.Buffer)})
+		var r *eval.Refused
+		if !errors.As(err, &r) {
+			t.Fatalf("under -checked: %v", err)
+		}
+		n := 0
+		for _, s := range append(r.Others(), r.Error()) {
+			n += strings.Count(s, "total, line 5: the body does not establish")
+		}
+		return n
+	}
+	if n := twiceSaid(); n != 1 {
+		t.Errorf("under -checked total's claim is refused %d times; want once", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantUnpaidIsKnown = true
+	if said := named(exported); strings.Contains(said, of2) {
+		t.Errorf("PlantUnpaidIsKnown: twice's claim is named, and this test cannot see it:\n%s", said)
+	}
+	eval.PlantUnpaidIsKnown = false
+	eval.PlantCannotRunApart = true
+	if n := twiceSaid(); n != 2 {
+		t.Errorf("PlantCannotRunApart: refused %d times; want twice", n)
+	}
+	eval.PlantCannotRunApart = false
+}
+
+// A FUNCTION WRITTEN AND NOT YET CALLED (eval/ledger.go, uncalled) is what a program half written holds. Its claim is each call's, and it has none: a draft names it, and -checked has nothing to run. The compiler said that it had lost it.
+// One that is false is refused in both, as where the function is called.
+func TestADraftOfAFunctionNothingCalls(t *testing.T) {
+	planted.Beside(t)
+	const src = "use io\nfn sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n" +
+		"fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {\n    loop i = 0, s = 0 invariant i <= len(t) { i >= len(t) -> s; else -> again(i + 1, s + t[i]) }\n}\n" +
+		"export fn main() { io.print_int(1) }\n"
+	falsely := strings.Replace(src, "fn total(", "fn past(n ∈ 0..9) (r ∈ Int) ensure r <= 5 { n }\nfn total(", 1)
+	checked := func(src string) string {
+		path := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := Run(Options{Targets: "../../targets", Path: "../../lib", Src: path, Target: "go", Out: path + ".exe", Checked: true, Notes: new(bytes.Buffer)}); err != nil {
+			return err.Error()
+		}
+		return "built"
+	}
+	if said, _, err := draftOf(t, src, "go"); err != nil || !strings.Contains(said, "not checked: total, line 4: the body does not establish its `ensure`, r == sum(t, len(t)): nothing calls it") {
+		t.Errorf("%v, said %s", err, said)
+	}
+	if got := checked(src); got != "built" {
+		t.Errorf("under -checked: %s", got)
+	}
+	const why = "past, line 3: the body does not establish its `ensure`, r <= 5"
+	if _, _, err := draftOf(t, falsely, "go"); err == nil || !strings.Contains(err.Error(), why) {
+		t.Errorf("a false one: %v; want %q", err, why)
+	}
+	if got := checked(falsely); !strings.Contains(got, why) {
+		t.Errorf("a false one under -checked: %s; want %q", got, why)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantUncalledAskedOfNobody = true
+	if said, _, err := draftOf(t, src, "go"); err == nil && strings.Contains(said, "nothing calls it") {
+		t.Errorf("PlantUncalledAskedOfNobody: it is named still:\n%s", said)
+	}
+	eval.PlantUncalledAskedOfNobody = false
 }

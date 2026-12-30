@@ -527,7 +527,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				v = e.made(sg, v)
 			}
 			if owes && !e.cur.closed {
-				e.owesResult(c.lam.Body, func() { e.owesOwn(name, p.Sigs[name], as, before, v) })
+				e.owesResult(c.lam.Body, func() { e.leavingAt(name, func() { e.owesOwn(name, p.Sigs[name], as, before, v) }) })
 			} else if sg := p.Sigs[name]; sg != nil && sg.Stated() != nil && !e.cur.closed {
 				e.ofMemory(name, sg, sg.Stated(), as, v, false) // proven of the body, and owed of the entry too: the passes after choose what its tables are made of (ir's RunClosed)
 			}

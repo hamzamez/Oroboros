@@ -19,7 +19,7 @@ be run.
 1. **`-draft`, asked for on the command line of `run`, `build`, `check` and `gen`.** Without it nothing changes: strict is what a program is held to.
 2. **What is quick to prove is proven, and the rest is run.** The search for a proof is given a small share of steps, counted and not timed, so that one program always gives one answer. What it leaves open is run as ADR 0232 runs it, and stops the
    program with the claim's sentence where it is false.
-3. **A claim that cannot be run is said, once, as not checked**: one of every integer, one of a function of the logic, a theorem. It is not taken as known by anything after it, so no storage is chosen by it and no check is dropped because of it.
+3. **A claim that cannot be run is said, once, as not checked**: one of every integer, one of a function of the logic, a theorem. It is not taken as known by anything after it, so no storage is chosen by it and no check is dropped because of it. **What was proven of it is not proven**: a claim that rests on one left is asked again without it, and named too (the book's finding 417). An exported function's own claim is left as any other's is. Each is named by its function and line.
 4. **What is seen to be false is refused**, as everywhere.
 5. **The compiler ends by saying what a draft owes**: how many claims are run, and which are not checked.
 

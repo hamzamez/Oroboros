@@ -468,6 +468,8 @@ func (e *ev) answers(f clo, as, before []Val, v Val, closed, loose bool) Val {
 	} else if t := sig.Stated(); t != nil {
 		defer func() {
 			if !e.cur.closed {
+				defer func(was bool) { e.unpaid = was }(e.unpaid)
+				e.unpaid = e.prog.claim(f.def) == each && !closed
 				e.ofResult(f.def, sig, t, as, before, v, true)
 			}
 		}()

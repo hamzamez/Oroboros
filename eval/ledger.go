@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -61,6 +62,8 @@ type ledger struct {
 	stored, memo map[string]bool
 	// left are the definitions whose claim no proof at their unknowns decides, and so each call's, each with why
 	left map[string]bool
+	// eachs are those whose claim was asked and not proven, so each call's to run (-checked) or to leave (a draft), and what it was
+	eachs map[string]error
 	// believed are the entry points, whose arguments the host answers for
 	believed map[string]bool
 	// hosts are the operations of the host's called, each its claims' first number, below 0
@@ -180,7 +183,7 @@ func asTable(ty string) string {
 
 func newLedger(p *Program) *ledger {
 	return &ledger{p: p, ends: map[endKey]*ir.End{}, need: map[int64][]claimPart{}, seen: map[int64]bool{}, entered: map[string]bool{}, ran: map[int]bool{}, stored: map[string]bool{}, memo: map[string]bool{},
-		left: map[string]bool{}, believed: map[string]bool{}, hosts: map[string]int64{}, given: map[string]int64{}, used: map[string]bool{}}
+		left: map[string]bool{}, eachs: map[string]error{}, believed: map[string]bool{}, hosts: map[string]int64{}, given: map[string]int64{}, used: map[string]bool{}}
 }
 
 // asked is the claim being asked: its number, 0 for none, the name its messages call it by, and the part in hand.
@@ -813,8 +816,31 @@ var PlantUnaskedUntold bool
 // has it. No fault is planted in a compiler that ships, and there it is always told.
 var ToldUnderPlants bool
 
+// uncalled ends the claim of a definition that is each call's and has no call: A FUNCTION WRITTEN AND NOT YET CALLED is what a program half written holds. No code of it is made, so there is nothing to run and nothing rests on it: a draft
+// names its claim, and one seen to be false is refused, as it is where it is called.
+func (l *ledger) uncalled() error {
+	if l == nil {
+		return nil
+	}
+	for _, name := range slices.Sorted(maps.Keys(l.eachs)) {
+		if why := l.eachs[name]; !l.entered[name] && !l.believed[name] {
+			if c := new(ir.ClaimRefused); errors.As(why, &c) && (c.Ran || c.False()) {
+				return why
+			}
+			if d := l.p.Resolved.Draft; d.Runs() {
+				said, _, _ := strings.Cut(why.Error(), "\n")
+				d.Leave("uncalled "+name, said+": nothing calls it")
+			}
+		}
+	}
+	return nil
+}
+
 // balance is the end of a compile that succeeds: every claim of the program, and of what it calls, has an end.
 func (l *ledger) balance() error {
+	if err := l.uncalled(); err != nil {
+		return err
+	}
 	if l == nil || PlantUnaskedUntold || !ToldUnderPlants && core.ActivePlants() != "" {
 		return nil
 	}

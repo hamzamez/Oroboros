@@ -55,13 +55,21 @@ type (
 var numbers = regexp.MustCompile(`\d+`)
 
 // kindOf is what a refusal is of, its line and what it says of what: a fault is met at each round of a loop and at each call its body is staged at, of other values and in the words of
-// each, and is one.
+// each, and is one. So is a claim that no run decides, said with why and, by the prover, without (the book's finding 414; PlantCannotRunApart).
 func kindOf(s string) string {
 	s, _, _ = strings.Cut(s, "\n")
+	if at := cannotRun.FindStringIndex(s); at != nil && !PlantCannotRunApart {
+		s = s[:at[0]]
+	}
 	line := atLine.FindString(s)
 	s, _, _ = strings.Cut(s, " is ")
 	return line + numbers.ReplaceAllString(s, "#")
 }
+
+var cannotRun = regexp.MustCompile(`, and (-checked|a draft) cannot run it: `)
+
+// PlantCannotRunApart tells it as two (TestADraftNamesWhatRestsOnWhatItLeft).
+var PlantCannotRunApart bool
 
 // lineOf is the line a refusal says, 0 where none.
 func lineOf(s string) int {

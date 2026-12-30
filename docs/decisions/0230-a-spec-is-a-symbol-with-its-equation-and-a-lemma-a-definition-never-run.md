@@ -1,7 +1,7 @@
 # 0230. A spec is a symbol with its equation, and a lemma a definition never run; builds 0145 L3 and L4
 
 Date: 2026-12-12
-Status: Accepted (the plan of 2026-12-12, its item 3; the notation ADR 0062's and 0145's)
+Status: Accepted; amended by [ADR 0320](0320-a-function-of-the-logic-says-the-set-of-its-values.md): its values may be said to lie in a set (the plan of 2026-12-12, its item 3; the notation ADR 0062's and 0145's)
 
 ## Context
 

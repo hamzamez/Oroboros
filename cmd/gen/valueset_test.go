@@ -69,6 +69,21 @@ func TestAMemberTakesARecord(t *testing.T) {
 		"fn same(t ∈ Array(Int), n ∈ Nat) () ensure algebra.folded(t, n, algebra.sum) == algebra.folded(t, n, algebra.sum) { if n <= len(t) { assert L(Int, t, t, n, algebra.sum) } }\n" +
 		"fn total(t ∈ Array(Int), n ∈ Nat) (Int) { algebra.folded(t, n, algebra.sum) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
 	logicAsk(t, []logicCase{{"of all numbers", whole, ""}})
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantAnswersInTexts = true
+	func() {
+		defer func() { eval.PlantAnswersInTexts = false }()
+		defer func() {
+			if recover() == nil {
+				t.Error("a fold asked at texts, where the function it is given is no symbol, stopped nothing")
+			}
+		}()
+		if err := logicGen(t, whole); err != nil {
+			panic(err)
+		}
+	}()
 	logicPlantedTwo(t, &core.PlantMembersRecordForgotten, &eval.PlantUnseenUseAllowed, "and nothing asked of it", bad, "")
 	logicPlanted(t, &core.PlantMembersRecordForgotten, "its own call not seen, and its equation speaking of itself", good, "no parameter of it falls at every mention")
 }

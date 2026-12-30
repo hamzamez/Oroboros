@@ -176,6 +176,8 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
   of the running program is refused.
 - **Its values are integers, or truths**: `fn sorted(t ∈ Array(Int), n ∈ Nat) (Bool) { if n <= 1 { true } else { sorted(t, n - 1) && t[n - 2] <= t[n - 1] } }`, claimed by its name, `assert sorted(t, 3)`. A mention of itself in a condition stands where
   what is written before it holds. A truth is no number: `sorted(t, 3) + 1` is refused.
+- **A set of integers may be said of its values** ([ADR 0320](../decisions/0320-a-function-of-the-logic-says-the-set-of-its-values.md)): `(Nat)`, `(0..n)`, `(S)`. It is proven once, by the same induction, and known of each application whose
+  arguments are in their sets, the functions among them keeping to theirs.
 - **Each mention of itself is at a smaller argument**, one integer parameter with a least value falling, or it is refused.
 - **The conclusion is owed at the end of each case**: a proof's last step may be a choice, and what an arm shows is known there. The choice may be by a claim, `if left(n, k) == 0 { … } else { … }`, since a proof
   is never run ([ADR 0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)).

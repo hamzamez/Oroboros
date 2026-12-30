@@ -132,7 +132,6 @@ func TestAMapOfEachPassIsGivenBack(t *testing.T) {
 // A WORD A HOST KEEPS IS ITS OWN (wrong-answers.md): read out of a table, a map's value or a cell, and given to a host that may keep it, it is used from then on by who keeps it, so a store over its place in the table ends it for the
 // table alone. It was asked only whether something written after the store reads it.
 func TestAWordAHostKeepsIsItsOwn(t *testing.T) {
-	planted.Beside(t)
 	const table = "var t := array { \"w\" ++ decimal(n + 447), \"w\" ++ decimal(n + 5) }\n"
 	const over = "t[0] := \"w\" ++ decimal(n + 1905)\nlen(utf8_encode(t[0]))"
 	programs := []struct{ what, body string }{

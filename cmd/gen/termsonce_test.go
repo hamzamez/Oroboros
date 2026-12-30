@@ -11,6 +11,7 @@ import (
 
 // A TERM OF TERMS IS READ ONCE (ir/prove.go, lin; the raylib session's wall 46): products of complex numbers, each put into the next, are a graph whose nodes are four a product, and were read as the tree it stands for, four times larger at each.
 func TestATermOfTermsIsReadOnce(t *testing.T) {
+	named := int64(0) // and how many names its terms were said to be computed of
 	read := func(n int) int64 {
 		var b strings.Builder
 		b.WriteString("set P = -2^21..2^21\nset C = record { x ∈ P, y ∈ P }\nfn part(v ∈ -2^50..2^50) (P) { ((v + 2^41) >> 20) mod 2^22 - 2^21 }\n" +
@@ -23,17 +24,32 @@ func TestATermOfTermsIsReadOnce(t *testing.T) {
 		ir.NoCache = true
 		defer func() { ir.NoCache = false }()
 		ir.TermsRead.Zero()
+		ir.NamesComputedOf.Zero()
 		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": b.String()}); err != nil {
 			t.Fatal(err)
 		}
+		named = int64(ir.NamesComputedOf.Get())
 		return int64(ir.TermsRead.Get())
 	}
-	four, eight := read(4), read(8)
+	four := read(4)
+	few := named
+	eight := read(8)
+	if named > 8*few { // each term names those before it once, so as the square of how many there are
+		t.Errorf("the terms of eight products name %d others where those of four name %d", named, few)
+	}
 	if eight > 6*four {
 		t.Errorf("eight products are read %d times where four are %d: more than they are", eight, four)
 	}
 	if !planted.Due(t) {
 		return
+	}
+	ir.PlantComputedOfRepeats = true
+	read(4)
+	few = named
+	read(8)
+	ir.PlantComputedOfRepeats = false
+	if named <= 20*few {
+		t.Errorf("each name as often as it is met, they should be three times as many at each product: %d and %d", few, named)
 	}
 	ir.PlantTermsReadAsTrees = true
 	defer func() { ir.PlantTermsReadAsTrees = false }()

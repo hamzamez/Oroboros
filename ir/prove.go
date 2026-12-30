@@ -658,19 +658,34 @@ func (x *prover) variable(name string, home *Region, make func(l presburger.Lin)
 func (x *prover) compound(name string, of []presburger.Lin, make func(l presburger.Lin) []*presburger.Formula) presburger.Lin {
 	_, had := x.vars[name]
 	l := x.variable(name, nil, make)
-	if !had {
+	if !had { // each once, in the order first met: one product of two others' parts named what those are of three times over, and fifteen in a row took 4 GB (raylib's wall 46). PlantComputedOfRepeats
+		in, out := map[string]bool{}, x.vars[name]
+		add := func(v string) {
+			if !in[v] || PlantComputedOfRepeats {
+				in[v] = true
+				out.of = append(out.of, v)
+			}
+		}
 		for _, a := range of {
 			for _, xc := range a.Terms() {
-				v := xc.X
-				x.vars[name].of = append(x.vars[name].of, v)
-				if p := x.vars[v]; p != nil {
-					x.vars[name].of = append(x.vars[name].of, p.of...)
+				add(xc.X)
+				if p := x.vars[xc.X]; p != nil {
+					for _, v := range p.of {
+						add(v)
+					}
 				}
 			}
 		}
+		NamesComputedOf.Add(len(out.of))
 	}
 	return l
 }
+
+// PlantComputedOfRepeats names what a compound is of as often as it is met, as before (TestATermOfTermsIsReadOnce).
+var PlantComputedOfRepeats bool
+
+// NamesComputedOf counts the names compounds are said to be computed of.
+var NamesComputedOf tally.N
 
 func (x *prover) newVar(home *Region) string {
 	x.fresh++

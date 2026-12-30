@@ -160,7 +160,7 @@ and built; what remains is j.md's not-built column.
 | [0316](0316-a-target-is-told-which-loops-are-folds.md) | item 2: the mark on a loop that is a fold, with its runs in any order | nothing: it is work. Needed by the first target outside with lanes or a grid |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | what a call requires of a number in a grid, told in the program's numbers: `g requires x ∈ D(1, 0..1)` says what is known in hundredths ([wholefill](../../gauntlet/results/wholefill-2026-12-29.md) §4) | **work**, small |
 | [0317](0317-a-definition-may-be-by-the-cases-of-its-set.md) | a module's own text given to `show` (parts-research §7); `say { … }` in the library; hashing by the parts; in `next/compare` ([comparing](../../gauntlet/results/comparing-2026-12-30.md)) an order of a variant's constructors, a table of tables sorted, and that one order after another is an order proven once and not of each record | when a program asks |
-| [0321](0321-a-draft-runs-what-is-not-quickly-proven.md) | all of it: `-draft` | the loop solver, which decides what is quick to prove |
+| [0321](0321-a-draft-runs-what-is-not-quickly-proven.md) | a claim run where a store comes between what it reads and where it stands is refused, as under `-checked`: it is the order of the buffer's contents that is asked, after the claim is staged, and that names no claim ([draft](../../gauntlet/results/draft-2026-12-30.md) §4) | **work**: the refusal said of its claim, so that a draft leaves it |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | a program's own loop split at its guard (a table's rule is, `ir/splitrule.go`) | **trigger** |
 
 ## 3. Status lines corrected, 2026-11-23

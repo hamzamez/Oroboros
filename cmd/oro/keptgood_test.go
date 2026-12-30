@@ -50,7 +50,7 @@ export fn main() () {
 		old, all := os.Stdout, make(chan string)
 		go func() { b, _ := io.ReadAll(r); all <- string(b) }()
 		os.Stdout = w
-		err = proven(filepath.Join("..", "..", "targets"), filepath.Join(dir, "p.oro"), "windows", filepath.Join("..", "..", "lib"), verbose)
+		err = proven(filepath.Join("..", "..", "targets"), filepath.Join(dir, "p.oro"), "windows", filepath.Join("..", "..", "lib"), verbose, false)
 		os.Stdout = old
 		w.Close()
 		out := <-all

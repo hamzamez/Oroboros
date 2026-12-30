@@ -42,10 +42,13 @@ func checkCmd(c *command, args []string) error {
 	case 0:
 		return &usageError{"-target names none"}
 	case 1:
-		return proven(targets, src, asked[0], path, f.verbose)
+		return proven(targets, src, asked[0], path, f.verbose, f.draft)
 	}
 	accepted, err := portable(src, asked, targets, func(target, out string) []string {
 		again := []string{"gen", "-name=", "-target=" + target, "-o", out}
+		if f.draft {
+			again = append(again, "-draft")
+		}
 		if f.root != "" {
 			again = append(again, "-root="+f.root)
 		}
@@ -69,15 +72,15 @@ func checkCmd(c *command, args []string) error {
 // proven says what the IR's interval domain proves of a program on one target: how many integer operations it proves inside their word, and how many loops it proves to end, per exported definition (ir.Decide, docs/spec/ir.md §7), and
 // when asked each operation it could not prove, by its source application and its interval. It runs what `oro gen` runs, the evaluator through the decision and the representations, every instance counted.
 // The part of the target the program mentions is loaded, and where that is refused the whole, whose refusal is the program's (emit/loadpart.go).
-func proven(targetDir, src, target, path string, verbose bool) error {
-	part, err := provenOn(false, targetDir, src, target, path, verbose)
+func proven(targetDir, src, target, path string, verbose, draft bool) error {
+	part, err := provenOn(false, targetDir, src, target, path, verbose, draft)
 	if err != nil && part {
-		_, err = provenOn(true, targetDir, src, target, path, verbose)
+		_, err = provenOn(true, targetDir, src, target, path, verbose, draft)
 	}
 	return err
 }
 
-func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bool, error) {
+func provenOn(whole bool, targetDir, src, target, path string, verbose, draft bool) (bool, error) {
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
 		return false, err
@@ -99,9 +102,14 @@ func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bo
 	if err != nil {
 		return part, err
 	}
-	us, err := eval.Compile(tg, r, "intervals", false, nil)
+	var note func(string)
+	if draft {
+		r.Draft = &core.Draft{}
+		note = func(s string) { fmt.Fprintln(os.Stderr, "note:", s) }
+	}
+	us, err := eval.Compile(tg, r, "intervals", draft, note)
 	if err != nil {
-		return part, eval.Told(tg, r, "intervals", false, err)
+		return part, eval.Told(tg, r, "intervals", draft, err)
 	}
 	total, held, loops, halts := 0, 0, 0, 0
 	var order, endless []string

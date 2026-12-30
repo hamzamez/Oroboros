@@ -39,7 +39,7 @@ The book's finding 413, `case w { 'north -> …; 'south -> …; else -> … }` o
 | | |
 |---|---|
 | refusals changed | three programs accepted that were refused; none refused that was accepted |
-| emitted text | SWEEP |
+| emitted text | none changed: 488 examples on each of go, windows, browser and java, against main's compiler |
 | compile time | not measured by itself; a loop of 32-bit numbers with a known few rounds is worked out where it was not, at most 2,048 rounds a function |
 | run time | nothing |
 | compiler lines | about 55, a third of them comment |

@@ -47,6 +47,9 @@ func runCmd(c *command, args []string) error {
 	o.ToRun = true
 	if !f.verbose {
 		o.Notes = io.Discard
+		if f.draft {
+			o.Notes = draftsAlone{os.Stderr} // what a draft owes is said whoever asks
+		}
 	}
 	if f.said("orders") {
 		if f.orders < 1 || f.said("order") {
@@ -75,4 +78,18 @@ func runCmd(c *command, args []string) error {
 		return fmt.Errorf("%s is needed to run a program for %s, and is not found", argv[0], f.target)
 	}
 	return err
+}
+
+// draftsAlone writes, of what the compiler remarks, what a draft owes.
+type draftsAlone struct{ to io.Writer }
+
+func (d draftsAlone) Write(b []byte) (int, error) {
+	for _, l := range strings.SplitAfter(string(b), "\n") {
+		if strings.HasPrefix(l, "note: a draft: ") && l != "note: a draft: every claim is proven\n" || strings.HasPrefix(l, "note:   not checked: ") {
+			if _, err := io.WriteString(d.to, l); err != nil {
+				return 0, err
+			}
+		}
+	}
+	return len(b), nil
 }

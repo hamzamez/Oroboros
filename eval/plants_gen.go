@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 541 planted faults, registered so that a memo can key on the active ones.
+// 547 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -136,6 +136,8 @@ func init() {
 		"PlantDomainOwedAgain":           &PlantDomainOwedAgain,
 		"PlantDomainUnowed":              &PlantDomainUnowed,
 		"PlantDomainUnsaid":              &PlantDomainUnsaid,
+		"PlantDraftBegunChecked":         &PlantDraftBegunChecked,
+		"PlantDraftSeeksTwice":           &PlantDraftSeeksTwice,
 		"PlantDroppedStays":              &PlantDroppedStays,
 		"PlantEachSortProven":            &PlantEachSortProven,
 		"PlantEffectOpened":              &PlantEffectOpened,
@@ -258,6 +260,8 @@ func init() {
 		"PlantLawNotReadThrough":         &PlantLawNotReadThrough,
 		"PlantLawOfNoneTaken":            &PlantLawOfNoneTaken,
 		"PlantLawUncounted":              &PlantLawUncounted,
+		"PlantLeftCallBelieved":          &PlantLeftCallBelieved,
+		"PlantLeftIsKnown":               &PlantLeftIsKnown,
 		"PlantLeftOutFirstWins":          &PlantLeftOutFirstWins,
 		"PlantLeftOutUnasked":            &PlantLeftOutUnasked,
 		"PlantLeftOutUnsaid":             &PlantLeftOutUnsaid,
@@ -504,6 +508,7 @@ func init() {
 		"PlantTextStaged":                &PlantTextStaged,
 		"PlantTextsOwnUnasked":           &PlantTextsOwnUnasked,
 		"PlantTextsUncompared":           &PlantTextsUncompared,
+		"PlantTheoremLeftIsUsed":         &PlantTheoremLeftIsUsed,
 		"PlantTheoremLookedInto":         &PlantTheoremLookedInto,
 		"PlantTheoryBufferFrozen":        &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":       &PlantTheoryHeaderIsHosts,
@@ -520,6 +525,7 @@ func init() {
 		"PlantUncalledStays":             &PlantUncalledStays,
 		"PlantUncalledTheoremUnasked":    &PlantUncalledTheoremUnasked,
 		"PlantUncanonical":               &PlantUncanonical,
+		"PlantUnheldStated":              &PlantUnheldStated,
 		"PlantUnitCallAValue":            &PlantUnitCallAValue,
 		"PlantUnitClaimUnread":           &PlantUnitClaimUnread,
 		"PlantUnitFirstJoined":           &PlantUnitFirstJoined,

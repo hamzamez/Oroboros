@@ -67,8 +67,8 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			}
 		}
 	}()
-	err = ran(checked, note, func(run map[string]bool) error {
-		return attempts(tg, checked, note, run, func(how attempt, note func(string)) error {
+	err = drafted(r.Draft, checked, note, func(checked bool, note func(string), run map[string]bool) error {
+		return attempts(tg, r.Draft, checked, note, run, func(how attempt, note func(string)) error {
 			vs, err := compile(tg, r, prefix, checked, note, how, run, nil)
 			if err == nil {
 				us = vs
@@ -92,7 +92,7 @@ func closesOn(tg *emit.Target) bool {
 // attempts compiles a program by try, the ways in their order.
 //
 // A LARGE PROGRAM HAS EACH DEFINITION'S BODY ONCE (closedly) and a small one all of them at their calls, where what a call gives is known: which is said by the entry staged, so a small program is asked nothing it was not before.
-func attempts(tg *emit.Target, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
+func attempts(tg *emit.Target, d *core.Draft, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
 	first := attempt{general: true}
 	closes := !checked && len(open) == 0 && CloseFrom > 0 && closesOn(tg)
 	if closes && CloseFrom == 1 {
@@ -119,6 +119,9 @@ func attempts(tg *emit.Target, checked bool, note func(string), open map[string]
 		err = try(first, note)
 	}
 	var o *ir.OpenClaims
+	if d.Begins() && (errors.As(err, &o) || errors.As(err, new(*ir.ClaimRefused)) || errors.As(err, new(*ir.NotFollows))) { // what is not proven is run in a draft's way after this one, and is not sought in each of these (eval/draft.go)
+		return err
+	}
 	if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
 		ir.ForgetBlocked(tg)
 		err = try(attempt{}, note)
@@ -733,7 +736,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 
 // untoldWith is whether a refusal of this compile is told to nobody: with the size dial set, one is compiled again without it, and that one's is the program's. So why it is one is not looked for. PlantUntoldExplained.
 func (p *Program) untoldWith(general, checked bool) bool {
-	return general && !checked && byBlocks(p.Target) && !PlantGeneralVerdict && !PlantUntoldExplained
+	return (general && !checked && byBlocks(p.Target) && !PlantGeneralVerdict || p.Resolved.Draft.Begins()) && !PlantUntoldExplained
 }
 
 // PlantUntoldExplained looks for the reasons of a refusal nobody is told, as before (TestARefusalIsDecidedOnce).

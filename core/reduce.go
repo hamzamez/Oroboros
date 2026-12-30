@@ -364,6 +364,8 @@ type Resolved struct {
 	// Written are the claims each definition writes, by its name (claimno.go)
 	Written map[string][]Written
 	own     map[string]bool // which of those are the program's own modules'
+	// Draft is where a draft says what it goes on without, nil where none is asked for (ADR 0321)
+	Draft *Draft
 }
 
 // Library is whether a definition that writes claims is of a module the program uses, and not of its own.

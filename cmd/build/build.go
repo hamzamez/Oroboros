@@ -33,6 +33,7 @@ type Options struct {
 	IR            string // a file for the IR's text, or the reason to FILE.err; it changes nothing that is built
 	BigRepr       string // `limbs` or `host`, in place of what the target declares
 	Checked, Keep bool
+	Draft         bool         // a draft (ADR 0321), checked too
 	ToRun         bool         // the artifact is for this machine to run, now
 	Orders        *emit.Orders // where it is not nil, an order drawn for a program's processes (ir/orders.go), and what is learned of them
 	Notes         io.Writer    // where what the compiler remarks is written, standard error where nil
@@ -82,7 +83,7 @@ func (h *heldNotes) release() {
 
 // buildOn is one build, on the whole target or what src mentions of it; part is whether something was left out and the program's code is not yet made, so that an error is a refusal the whole may take back.
 func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string)) (part bool, err error) {
-	src, target, out, path, keep, checked := o.Src, o.Target, o.Out, o.Path, o.Keep, o.Checked
+	src, target, out, path, keep, checked := o.Src, o.Target, o.Out, o.Path, o.Keep, o.Checked || o.Draft
 	layers, err := emit.SearchPath(src, o.Targets)
 	if err != nil {
 		return part, err
@@ -151,6 +152,9 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	var beside []*ir.Func
+	if o.Draft {
+		r.Draft = &core.Draft{}
+	}
 	if fA, beside, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
 		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file
 			return part, eval.Told(tg, r, "oro", checked, fmt.Errorf("%s: %w", src, err))
@@ -178,8 +182,12 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 			if leg.Closed > 0 {
 				closed = fmt.Sprintf("; %d more closed on the word under them (Lemma C)", leg.Closed)
 			}
-			fmt.Fprintf(notes, "note: -checked: %d of %d integer operation(s) are traps, not proofs%s\n",
-				leg.Ops-leg.Proven-leg.Closed, leg.Ops, closed)
+			by := "-checked"
+			if o.Draft {
+				by = "a draft"
+			}
+			fmt.Fprintf(notes, "note: %s: %d of %d integer operation(s) are traps, not proofs%s\n",
+				by, leg.Ops-leg.Proven-leg.Closed, leg.Ops, closed)
 		}
 	} else if err := leg.Refusal(entry, tg); err != nil {
 		return part, err

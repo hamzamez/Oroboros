@@ -25,7 +25,7 @@ func provenSaid(t *testing.T, src string) string {
 	old, said := os.Stdout, make(chan string)
 	go func() { b, _ := io.ReadAll(r); said <- string(b) }()
 	os.Stdout = w
-	err = proven(filepath.Join("..", "..", "targets"), p, "go", filepath.Join("..", "..", "lib"), false)
+	err = proven(filepath.Join("..", "..", "targets"), p, "go", filepath.Join("..", "..", "lib"), false, false)
 	os.Stdout = old
 	w.Close()
 	out := <-said

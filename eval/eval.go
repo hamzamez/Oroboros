@@ -26,6 +26,7 @@ type during struct {
 	depth       int
 	logic       *claimant        // the formula being made, where a tree means one (logic.go)
 	around      *claimant        // the claim being made, where its table is made before it too (ruled)
+	invAt       *invariantAt     // the invariant being owed, and at what (draft.go)
 	inInvariant bool             // a loop's invariant is being decided (ADR 0200 item 6)
 	on          asked            // the claim being asked, and its part in hand (ledger.go)
 	deep        bool             // and what is owed next is everything of that part
@@ -100,6 +101,9 @@ type ev struct {
 	held map[int]*heldScope
 	// home is the region each place was made in, where no other way joins it (inBuffer)
 	home map[int]*region
+	// leaving is the definition whose own claims are asked, which a draft may leave, and left how many it has (draft.go)
+	leaving string
+	left    int
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)
@@ -2702,7 +2706,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 		e.believed, e.promises = now, nowPromises
 		given := as
 		e.underClause(f)
-		as = heldBy(f.lam, e.header(f, as))
+		left := e.left
+		e.leavingAt(f.def, func() { as = heldBy(f.lam, e.header(f, as)) })
+		loose := e.left > left && !PlantLeftCallBelieved // its `where` is not known to hold, so nothing proven of the definition is
 		before := e.before(f, as)
 		e.binds(f, as)
 		if f.def != "" && f.def != e.entryOf {
@@ -2717,8 +2723,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 		var v Val
 		closed := false
 		if f.def != "" && f.def != e.entryOf {
-			promised := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
-			whole := promised || e.logic == nil && (!e.inRun || e.prog.saysOfEach(f.def) || PlantNotationProven) && e.prog.shared(f.def)
+			promised := !loose && e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
+			whole := promised || !loose && e.logic == nil && (!e.inRun || e.prog.saysOfEach(f.def) || PlantNotationProven) && e.prog.shared(f.def)
 			as := as
 			if whole && !PlantClaimsTableRun {
 				as = e.ownRules(given, as)
@@ -2762,7 +2768,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.cod != "" && e.logic == nil && !e.cur.closed {
 			v = e.intoSet(v, f.cod, f.domOf, f.domParam+"(…)")
 		}
-		return e.answers(f, as, before, e.ofVariant(f.def, v), closed)
+		return e.answers(f, as, before, e.ofVariant(f.def, v), closed, loose)
 	case glob:
 		if e.prog.logicKind(f.name) == "spec" && len(e.prog.familyAt(f.name)) > 0 {
 			m, bs, _ := e.memberOf(f, e.parts(clo{def: f.name}, e.withGaps(f, as)))

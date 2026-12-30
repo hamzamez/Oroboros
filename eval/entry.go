@@ -907,8 +907,8 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	var beside []*ir.Func
 	var leg *ir.Legality
 	var entry string
-	err := ran(checked, note, func(open map[string]bool) error {
-		return attempts(tg, checked, note, open, func(how attempt, note func(string)) error {
+	err := drafted(r.Draft, checked, note, func(checked bool, note func(string), open map[string]bool) error {
+		return attempts(tg, r.Draft, checked, note, open, func(how attempt, note func(string)) error {
 			g, others, l, e, err := run(tg, r, checked, note, how, open)
 			if err == nil {
 				f, beside, leg, entry = g, others, l, e

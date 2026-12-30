@@ -227,11 +227,15 @@ func (e *ev) useLemma(name string, as []Val) {
 	}
 	if e.proving == name {
 		e.smaller(name, as, e.provingAt)
-	} else if e.prog.proveLemma(name); e.logic != nil {
+	} else if e.prog.proveLemma(name); e.logic != nil || e.p.Draft.Runs() && e.prog.claimed[name] != proven && !PlantTheoremLeftIsUsed { // left by a draft, it says nothing
 		return
 	}
 	c := clo{def: name}
-	as = e.header(c, as)
+	left := e.left
+	e.leavingAt(name, func() { as = e.header(c, as) })
+	if e.left > left && !PlantLeftCallBelieved { // its `where` is not known to hold, so neither is what it says
+		return
+	}
 	e.ofResult(name, sig, sig.Stated(), as, as, tup{}, true)
 }
 
@@ -254,7 +258,7 @@ func (p *Program) proveLemma(name string) {
 				core.ShowName(name), core.ShowName(q.Name), core.ShowName(q.Name))})
 		}
 	}
-	if p.claim(name) != proven && !p.normal {
+	if p.claim(name) != proven && !p.normal && (p.Resolved.Draft == nil || !p.Resolved.Draft.Has(theoremLeft+name)) {
 		if r, ok := p.notProven[name]; ok {
 			panic(r)
 		}

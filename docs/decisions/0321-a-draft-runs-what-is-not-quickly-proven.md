@@ -1,7 +1,7 @@
 # 0321 — A draft runs what is not quickly proven
 
 Date: 2026-12-30
-Status: Accepted (hamza, 2026-12-30). Not built: after the loop solver
+Status: Accepted (hamza, 2026-12-30). Built, [draft](../../gauntlet/results/draft-2026-12-30.md), but for item 2's shorter search, which was measured and taken out (As built)
 Follows: [ADR 0232](0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md), [0019](0019-precision-by-declaration.md), [0079](0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md)
 
 ## Context
@@ -23,7 +23,19 @@ be run.
 4. **What is seen to be false is refused**, as everywhere.
 5. **The compiler ends by saying what a draft owes**: how many claims are run, and which are not checked.
 
+## As built
+
+- **A draft is the program, where it is proven.** It is compiled first as any program is, and where every claim is proven that is the end of it: the same code, in the same time. Only where one is not is it compiled as `-checked` compiles, what
+  the first compile found open known to be. Begun as `-checked`, a large program took twice as long, and four of the corpus were refused that are proven.
+- **The proofs are sought as long as ever** (item 2 is not). Stopping the search a step earlier, of ten programs, saved one second of ten in one and half a second in another, and left claims open that take no time to prove. What a draft saves is the second search for one proof, and
+  the reason of a refusal, which nobody reads: a merge without its invariant runs after 1.2 s, where its refusal took 5.7.
+- **A loop does without the part of its invariant that is left** (item 3): it was taken as known at the loop's head before it was asked, so the program is staged once more without that part.
+- **A theorem whose `where` is left says nothing** where it is used, and a call whose `where` is left has its body proven of itself no more: each claim in it is asked at the call.
+- **Refused still**: a host's `where`, what a message is, what a function given to another is said to answer. Nothing asks these again where they are relied on.
+
 ## Why not
+
+- **The shorter search**, of item 2: above. The question may be long where its facts are many, and it is bounded already, by the work it does ([guardbounds](../../gauntlet/results/guardbounds-2026-12-30.md)).
 
 - **Sets turned off**, as Shen's types are: the storage and the missing checks rest on them.
 - **The claim believed**: then a draft would be faster than the program proven, and wrong where it matters.
@@ -34,4 +46,3 @@ be run.
 ## Consequences
 
 - A draft may be slower than the program proven, by its checks, and may keep a number in a larger form where a bound was not found.
-- It is built after the loops are solved ([solve-research](../solve-research.md)), which decides what is quick.

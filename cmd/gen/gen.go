@@ -34,6 +34,7 @@ type Options struct {
 	Claims        string // a file for each function whose claims are proven, as the prover hands it over, IR_A text: what an oracle runs (eval's TestWhatIsProvenIsTrue)
 	Runtime       string // each export also at its own name with this LLVM calling convention: a triple's runtime, what its code generator calls (ADR 0123)
 	Checked       bool
+	Draft         bool                                                              // a draft (ADR 0321), checked too
 	Printed       func(tg *emit.Target, text, targets, path string) (string, error) // what a target's own printer writes of the IR's text (cmd/build's, ADR 0315)
 }
 
@@ -142,6 +143,9 @@ func runOn(whole bool, note func(string), o Options) (part bool, err error) {
 	prefix := name
 	if prefix == "" {
 		prefix = "gen"
+	}
+	if o.Draft {
+		r.Draft, o.Checked = &core.Draft{}, true
 	}
 	us, err := eval.Compile(tg, r, prefix, o.Checked, note)
 	if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file, as the old path's does

@@ -178,12 +178,12 @@ type flags struct {
 	set   *flag.FlagSet
 	inner map[string]bool // for work on the compiler, said by `oro help -all`
 
-	target, out, lib, root, layers       string
-	checked, verbose, keep, steps, terms bool
-	order                                int64
-	orders                               int
-	name, pkg                            string
-	ir, claims, runtime, bigRepr, prof   string
+	target, out, lib, root, layers              string
+	draft, checked, verbose, keep, steps, terms bool
+	order                                       int64
+	orders                                      int
+	name, pkg                                   string
+	ir, claims, runtime, bigRepr, prof          string
 }
 
 func newFlags(command string) *flags {
@@ -210,6 +210,9 @@ func newFlags(command string) *flags {
 	}
 	if command != "stage" && command != "check" {
 		s.BoolVar(&f.checked, "checked", false, "an integer operation that cannot be proven inside the machine's word stops the program, where it leaves it")
+	}
+	if command != "stage" {
+		s.BoolVar(&f.draft, "draft", false, "what is not proven is run where it stands, and what cannot be run is said and not taken as known: for a program still being written")
 	}
 	if command == "run" || command == "build" {
 		s.Int64Var(&f.order, "order", 0, "take the messages of the program's processes in the order drawn from `SEED`, one that the program may have")
@@ -340,7 +343,7 @@ func stem(src string) string { return strings.TrimSuffix(filepath.Base(src), ".o
 
 func (f *flags) buildOptions(src, out string) (build.Options, error) {
 	targets, path, err := f.folders()
-	o := build.Options{Targets: targets, Path: path, Src: src, Target: f.target, Out: out, IR: f.ir, BigRepr: f.bigRepr, Checked: f.checked, Keep: f.keep}
+	o := build.Options{Targets: targets, Path: path, Src: src, Target: f.target, Out: out, IR: f.ir, BigRepr: f.bigRepr, Checked: f.checked, Draft: f.draft, Keep: f.keep}
 	if err == nil && f.said("order") {
 		if f.order < 0 || f.order > emit.LastSeed {
 			return o, &usageError{fmt.Sprintf("-order=%d: a seed is from 0 to %d", f.order, emit.LastSeed)}
@@ -404,7 +407,7 @@ func genCmd(c *command, args []string) error {
 		pkg = packageOf(src)
 	}
 	return gen.Run(gen.Options{Printed: build.Printed, Targets: targets, Path: path, Src: src, Target: f.target, Out: f.out, Name: name, Package: pkg, PackageSaid: f.said("package"),
-		BigRepr: f.bigRepr, IR: f.ir, Claims: f.claims, Runtime: f.runtime, Checked: f.checked})
+		BigRepr: f.bigRepr, IR: f.ir, Claims: f.claims, Runtime: f.runtime, Checked: f.checked, Draft: f.draft})
 }
 
 // packageOf is the Go package a source's file declares where none is said: its name, or `oro` before it where that is Go's own word (goto.oro) or the package of a program, which a file of functions is none of.

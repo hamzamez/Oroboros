@@ -120,6 +120,20 @@ follows from it is proven. It can be computed where each quantifier is over `lo.
 | `∀ k ∈ Int : …`, not proven | refused: *"it is of every integer, or of a set without end"* |
 | a claim of a function of the logic, not proven | refused: *"it speaks of sum, a function of the logic"* |
 
+**`-draft` is for a program still being written** ([ADR 0321](../decisions/0321-a-draft-runs-what-is-not-quickly-proven.md)). Where every claim is proven it is the program, the same code. Where one is not, it is `-checked`, and a claim that cannot
+be run does not refuse it: it is **said to be not checked, and nothing takes it as known**.
+
+| under `-draft`, not proven and not to be run | |
+|---|---|
+| an `assert`, a definition's result or `ensure` | said, and no fact |
+| a call's `where` | said; what the definition's body claims is asked at this call, and proven, run or left here |
+| a part of a loop's `invariant` | said; the loop does without that part, and what rested on it is asked where it stands |
+| a theorem, or a theorem's `where` where it is used | said; the theorem says nothing there |
+| a host's `where`, a message's set, a function given to another | refused |
+| what is seen to be false | refused |
+
+So a wrong program stops, as under `-checked`: an index that an unproven condition would have kept inside its table is compared with the table's length. `oro run` says what a draft owes before the program's own output.
+
 ## 5. Two lemmas the rules rest on
 
 **An assumption needs its precondition.** If P(ā) is not proven, Q(ā, y) may not be assumed. C(f) is an implication, and from an unknown

@@ -438,7 +438,7 @@ func (e *ev) saysWhich(v Val, ty, its string) {
 }
 
 // answers is what a definition gives, in the set its header says: owed here where the definition does not stand alone, but where its body is closed, which owes it itself.
-func (e *ev) answers(f clo, as, before []Val, v Val, closed bool) Val {
+func (e *ev) answers(f clo, as, before []Val, v Val, closed, loose bool) Val {
 	sig := e.p.Sigs[f.def]
 	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
 		no, _ := e.nosOf(f.def, sig)
@@ -463,8 +463,8 @@ func (e *ev) answers(f clo, as, before []Val, v Val, closed bool) Val {
 		return v
 	}
 	v = e.made(sig, v)
-	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed && !closed {
-		e.owesResult(f.lam.Body, func() { e.owesOwn(f.def, sig, as, before, v) })
+	if (e.prog.claim(f.def) == each || loose) && (!e.given_ || e.owesBody) && !e.believed && !closed {
+		e.owesResult(f.lam.Body, func() { e.leavingAt(f.def, func() { e.owesOwn(f.def, sig, as, before, v) }) })
 	} else if t := sig.Stated(); t != nil {
 		defer func() {
 			if !e.cur.closed {
@@ -979,7 +979,7 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 // where is a claim the program writes: an assertion, a case's coverage, a loop's invariant.
 func (e *ev) where(t Where, en *env) {
 	if l, ok := t.Cond.(Lam); ok && (t.Def == core.LoopInvariantDef || t.Def == core.LoopInvariantProven) {
-		e.inv = &clo{lam: l, env: en, src: t.Src, key: "#invariant", no: t.No}
+		e.inv = e.stated(&clo{lam: l, env: en, src: t.Src, key: "#invariant", no: t.No})
 		e.notReached(t.No)
 		return
 	}
@@ -1118,6 +1118,10 @@ func (e *ev) invariant(inv *clo, vs []Val, owed, entry bool) {
 	defer func(was asked) { e.on = was }(e.asks(inv.no, ""))
 	if !owed {
 		e.on = asked{}
+	}
+	if inv := e.invAt; owed { // which a draft may leave (draft.go)
+		e.invAt = &invariantAt{c, vs}
+		defer func() { e.invAt = inv }()
 	}
 	e.holds(c, vs, core.LoopInvariantDef, !owed)
 	if !owed {

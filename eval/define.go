@@ -240,7 +240,14 @@ func (p *Program) decideClaim(name string) status {
 		panic(refusal{msg: msg, sort: true})
 	}
 	if err == nil {
-		if why := ir.ProveDefinition(p.Target, f); why != nil && p.checked && !PlantOpenRefused && p.logicKind(name) != "lemma" { // its claims are each call's, and run there; a theorem is of no call
+		d := p.Resolved.Draft
+		var why error
+		if was, ok := d.Before(name); ok && !PlantDraftSeeksTwice {
+			why = was
+		} else if why = ir.ProveDefinition(p.Target, f); why != nil && d.Begins() && p.logicKind(name) != "lemma" { // of a theorem it is asked again whether it is false, which that way does not look for
+			d.NotProven(name, why)
+		}
+		if why != nil && p.checked && !PlantOpenRefused && (p.logicKind(name) != "lemma" || p.unprovenTheorem(name, why)) { // its claims are each call's, and run there; a theorem is of no call
 			return p.claimed[name]
 		} else if why != nil {
 			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again

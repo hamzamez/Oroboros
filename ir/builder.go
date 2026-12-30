@@ -323,7 +323,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	}
 	asked := f.asAsked()
 	claimed := f.withClaims()
-	if err := decideNamed(tg, f, checked); err != nil {
+	if err := decideNamed(tg, f, checked, checked || owesByName(f)); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
 	if err := asked(func(g *Func) error { return hostJudged(tg, g, "proven") }); err != nil {

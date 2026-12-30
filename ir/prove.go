@@ -4543,11 +4543,11 @@ var (
 // decideClaims decides f's claims and takes them out, with the names of what a call wrote, or says the first not proven.
 func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	defer eraseAfter(f)
-	return decideNamed(tg, f, checked)
+	return decideNamed(tg, f, checked, checked)
 }
 
-// decideNamed is decideClaims for one who asks more of f, and then erases the names itself.
-func decideNamed(tg *emit.Target, f *Func, checked bool) error {
+// decideNamed is decideClaims for one who asks more of f, and then erases the names itself; every says that each claim that is open is wanted, and not the first alone.
+func decideNamed(tg *emit.Target, f *Func, checked, every bool) error {
 	if PlantNamesGoneBeforeFits {
 		defer eraseAfter(f)
 	}
@@ -4558,7 +4558,7 @@ func decideNamed(tg *emit.Target, f *Func, checked bool) error {
 		return err
 	}
 	var keys []string
-	err := provenOr(tg, f, checked, &keys)
+	err := provenOr(tg, f, checked, every, &keys)
 	if err != nil && len(keys) > 0 {
 		return &OpenClaims{Keys: keys, Err: err}
 	}
@@ -4610,6 +4610,8 @@ type ClaimRefused struct {
 	Msg   string
 	by    func() string
 	false func() bool
+	// Ran says that a run was seen where it is false
+	Ran bool
 }
 
 // False says whether the claim is false, its negation proven of what is known at its point, and not only unproven.
@@ -4655,7 +4657,18 @@ func (xs Ends) held() {
 // PlantEmptyProofStays leaves a proof's region where no claim is left in it (TestATableOfTextsIsReadInALoopThatIsRun).
 var PlantEmptyProofStays bool
 
-func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
+// owesByName is whether a claim that f owes has a name, by which it is to be run where it is open (Claim.Key).
+func owesByName(f *Func) (is bool) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			is = is || s.Op == ORequire && s.Claim != nil && s.Claim.Key != "" && !s.Claim.Assumed
+		}
+	})
+	return is
+}
+
+func provenOr(tg *emit.Target, f *Func, checked, every bool, keys *[]string) error {
 	ends := claimEnds(f)
 	owed := claimsOwed(f)
 	if PlantClaimLost && owed > 0 {
@@ -4717,7 +4730,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		return err
 	}
 	takeCopies(tg, f)
-	st, open := proveRunning(tg, f, nil, false, nil, !checked)
+	st, open := proveRunning(tg, f, nil, false, nil, !every)
 	proved(st)
 	if err := falseJudged(tg, f, st, open); err != nil {
 		return err
@@ -4726,7 +4739,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}
 	if len(open) > 0 {
-		if f.Unsaid && !checked {
+		if f.Unsaid && !every {
 			*keys = nil
 			n := &NotFollows{fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What), behind(tg, f, open), map[*Claim]bool{}, false}
 			for _, s := range open {
@@ -4739,7 +4752,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			return n
 		}
 		for i, o := range open {
-			if !checked || o.Claim.Key == "" {
+			if !every || o.Claim.Key == "" {
 				*keys = nil
 				break
 			}
@@ -4769,6 +4782,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				if where != "" {
 					msg += "\n  false at: " + where
 				}
+				_, ran := st.no[c]
 				return &ClaimRefused{msg, func() string {
 					if o.Claim == nil {
 						return "" // asked once the refusal is told, and what is refused may have been taken out of the function since: nothing stands there to ask of
@@ -4785,7 +4799,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					defer func() { c.P = p }()
 					c.P = Neg(p)
 					return proves(tg, f, o)
-				}}
+				}, ran}
 			}
 			if set, ok := strings.CutPrefix(c.SayPart, core.SaidSep); ok { // the constructors a `case` has no arm for, those the value may be of (core.CaseLeaves)
 				var may []string

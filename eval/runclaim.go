@@ -29,9 +29,8 @@ var PlantOpenBelieved bool
 // PlantCheckStagedOver stages a program that runs claims a second time, believing them (TestAnOpenClaimIsRun).
 var PlantCheckStagedOver bool
 
-// ran compiles with one, knowing which claims to run, until no more are found open.
-func ran(checked bool, note func(string), one func(map[string]bool) error) error {
-	run := map[string]bool{}
+// ran compiles with one, knowing which claims to run, those of run first, until no more are found open.
+func ran(checked bool, run map[string]bool, note func(string), one func(map[string]bool) error) error {
 	for n := 0; ; n++ {
 		err := one(run)
 		var o *ir.OpenClaims
@@ -54,7 +53,7 @@ func ran(checked bool, note func(string), one func(map[string]bool) error) error
 
 // keyOf names a claim under -checked: what it says, and which of those that say it.
 func (e *ev) keyOf(p *ir.Prop, of, say string) string {
-	if !e.prog.checked || e.byCode != nil || e.given_ && !e.owesBody {
+	if !e.prog.checked && !e.p.Draft.Begins() || e.byCode != nil || e.given_ && !e.owesBody {
 		return ""
 	}
 	if e.saidClaim == nil {
@@ -74,8 +73,21 @@ func (e *ev) runsClaim(k string, p *ir.Prop, args []ir.V, of, what, say, false_ 
 	if said == "" {
 		said = fmt.Sprintf("%s requires %s", core.ShowName(of), what)
 	}
-	if why := runnable(p, map[string]bool{}); why != "" {
-		e.refuse("%s, and -checked cannot run it: %s", said, why)
+	why := ir.Unrunnable(p)
+	if why != "" {
+		if run := e.leaves(k, p, args, of, said, why); run != nil {
+			if p = run; p.K == ir.PTrue {
+				return true
+			}
+			why = ""
+		}
+	}
+	if why != "" {
+		by := "-checked"
+		if e.p.Draft != nil {
+			by = "a draft"
+		}
+		e.refuse("%s, and %s cannot run it: %s", said, by, why)
 	}
 	if !PlantOpenBelieved {
 		c := e.holdsHere(p, args, map[string]Val{})
@@ -89,137 +101,9 @@ func (e *ev) runsClaim(k string, p *ir.Prop, args []ir.V, of, what, say, false_ 
 	return true
 }
 
-// runnable is why a formula is no computation, "" where it is one.
-func runnable(p *ir.Prop, vars map[string]bool) string {
-	if q := elementSought(p); q != nil {
-		return runnable(q, vars)
-	}
-	switch p.K {
-	case ir.PTrue, ir.PFalse:
-		return ""
-	case ir.PCmp:
-		if why := termRunnable(p.L, vars); why != "" {
-			return why
-		}
-		return termRunnable(p.R, vars)
-	case ir.PBool:
-		return termRunnable(p.L, vars)
-	case ir.PAnd, ir.POr, ir.PNot:
-		for _, q := range p.Subs {
-			if why := runnable(q, vars); why != "" {
-				return why
-			}
-		}
-		return ""
-	case ir.PForall, ir.PExists:
-		lo, hi, rest := rangeOf(p)
-		if lo == nil || hi == nil {
-			return "it is of every integer, or of a set without end"
-		}
-		in := map[string]bool{p.X: true}
-		for v := range vars {
-			in[v] = true
-		}
-		for _, x := range []*ir.Expr{lo, hi} {
-			if why := termRunnable(x, vars); why != "" {
-				return why
-			}
-		}
-		for _, q := range append(rest, p.Subs[1]) {
-			if why := runnable(q, in); why != "" {
-				return why
-			}
-		}
-		return ""
-	}
-	return "a claim of this form is of the logic alone"
-}
-
-func termRunnable(x *ir.Expr, vars map[string]bool) string {
-	if x == nil {
-		return ""
-	}
-	switch x.K {
-	case ir.EConst, ir.EArg, ir.EVar:
-		return ""
-	case ir.EAdd, ir.ESub, ir.EMul, ir.EDiv, ir.ERem, ir.EMod, ir.EAt:
-		if why := termRunnable(x.L, vars); why != "" {
-			return why
-		}
-		return termRunnable(x.R, vars)
-	case ir.ELen:
-		return termRunnable(x.L, vars)
-	case ir.EIte:
-		if why := runnable(x.Cond, vars); why != "" {
-			return why
-		}
-		if why := termRunnable(x.L, vars); why != "" {
-			return why
-		}
-		return termRunnable(x.R, vars)
-	}
-	return "it speaks of " + core.ShowName(x.X) + ", a function of the logic"
-}
-
-// elementSought is x ∈ elems(t) as it is computed, ∃ k ∈ 0..len(t) - 1 : t[k] = x; nil where p is another claim.
-func elementSought(p *ir.Prop) *ir.Prop {
-	if p.K != ir.PCmp || p.Rel != "eq" || p.L.K != ir.ESym || p.L.X != core.ElemsName || len(p.L.Args) != 2 && len(p.L.Args) != 4 {
-		return nil
-	}
-	t, x, k := p.L.Args[0], p.L.Args[len(p.L.Args)-1], &ir.Expr{K: ir.EVar, X: "#sought"}
-	lo, hi := ir.Const(0), &ir.Expr{K: ir.ELen, L: t}
-	if len(p.L.Args) == 4 { // of a segment's, t[lo:hi]
-		lo, hi = p.L.Args[1], p.L.Args[2]
-	}
-	return &ir.Prop{K: ir.PExists, X: k.X, Subs: []*ir.Prop{
-		ir.All(ir.Cmp("le", lo, k), ir.Cmp("lt", k, hi)),
-		ir.Cmp("eq", &ir.Expr{K: ir.EAt, L: t, R: k}, x)}}
-}
-
-// rangeOf is the range a quantifier's variable is in, lo..hi, and what else its set says of it; nil where an end is not said.
-func rangeOf(p *ir.Prop) (lo, hi *ir.Expr, rest []*ir.Prop) {
-	var of func(d *ir.Prop)
-	of = func(d *ir.Prop) {
-		if d.K == ir.PAnd {
-			for _, q := range d.Subs {
-				of(q)
-			}
-			return
-		}
-		if d.K == ir.PTrue {
-			return
-		}
-		if d.K == ir.PCmp {
-			l, r, rel := d.L, d.R, d.Rel
-			if r.K == ir.EVar && r.X == p.X && !l.Mentions(p.X) { // the variable on the left
-				l, r, rel = r, l, map[string]string{"lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}[rel]
-			}
-			if l.K == ir.EVar && l.X == p.X && !r.Mentions(p.X) {
-				switch {
-				case rel == "ge" && lo == nil:
-					lo = r
-					return
-				case rel == "gt" && lo == nil:
-					lo = ir.Binary(ir.EAdd, r, ir.Const(1))
-					return
-				case rel == "le" && hi == nil:
-					hi = r
-					return
-				case rel == "lt" && hi == nil:
-					hi = ir.Binary(ir.ESub, r, ir.Const(1))
-					return
-				}
-			}
-		}
-		rest = append(rest, d)
-	}
-	of(p.Subs[0])
-	return lo, hi, rest
-}
-
 // holdsHere is a formula's truth, computed: a quantifier a loop over its range that ends at the first instance that decides it.
 func (e *ev) holdsHere(p *ir.Prop, args []ir.V, env_ map[string]Val) Val {
-	if q := elementSought(p); q != nil {
+	if q := ir.ElementSought(p); q != nil {
 		return e.holdsHere(q, args, env_)
 	}
 	tf := func(b bool) func() Val { return func() Val { return lit{core.Bool(b)} } }
@@ -251,7 +135,7 @@ func (e *ev) holdsHere(p *ir.Prop, args []ir.V, env_ map[string]Val) Val {
 		}
 		return e.branch(e.holdsHere(p.Subs[0], args, env_), tf(true), rest)
 	case ir.PForall, ir.PExists:
-		lo, hi, rest := rangeOf(p)
+		lo, hi, rest := ir.RangeOf(p)
 		all := p.K == ir.PForall
 		from, to := e.termHere(lo, args, env_), e.termHere(hi, args, env_)
 		k := Var{D: 0, I: 0}

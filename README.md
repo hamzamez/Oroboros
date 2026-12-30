@@ -159,7 +159,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-30.* [docs/assessment-2026-12-30.md](docs/assessment-2026-12-30.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2026-12-31.* [docs/assessment-2026-12-30.md](docs/assessment-2026-12-30.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -181,7 +181,8 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    sort takes any set now and proves its claims for it ([setfamily](gauntlet/results/setfamily-2026-12-29.md)). There is a list made by `cons`, as Lisp has it, with no memory asked of the machine for each pair ([conslist](gauntlet/results/conslist-2026-12-29.md)). A function may be written by the ways a set is made, so any value has a text, and any set, variants too, is read from JSON and written to it, from the library alone ([setcase](gauntlet/results/setcase-2026-12-29.md), [jsonvariants](gauntlet/results/jsonvariants-2026-12-30.md)).
    A table may hold numbers with a point, so a sheet of prices is read as records and added up exactly ([numbertable](gauntlet/results/numbertable-2026-12-29.md)).
    **A target can be made without touching the compiler**: a file that says what the host has, and a printer written in the language ([ADR 0315](docs/decisions/0315-a-target-names-its-own-printer.md)).
-5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,134 functions drafted and 131 by hand; and the
+5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,134 functions drafted and 131 by hand. A table of numbers or of points is given to a C function as it stands, and one C fills is checked once
+   ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
 The latest batch mended seven wrong answers and two false proofs, each recorded with its cause ([wrong-answers](docs/wrong-answers.md)). On Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).

@@ -47,7 +47,7 @@ import (
 // programs and target files, the forms the loader reads (read.go), the module
 // loader and reducer, and the target loaders.
 var inventorySources = []string{
-	"../core/read.go", "../core/jparse.go", "../core/jreadtarget.go", "../core/reduce.go", "../core/sum.go", "../core/hygiene.go", "../core/term.go",
+	"../core/read.go", "../core/jparse.go", "../core/jreadtarget.go", "../core/reduce.go", "../core/sum.go", "../core/term.go",
 	"../core/hostdecl.go", "../core/targetforms.go",
 	"target.go", "companion.go", "alias.go", "constend.go",
 }

@@ -44,7 +44,7 @@ func TestAConditionalJoinsAtTheLarger(t *testing.T) {
 	}
 }
 
-// A LOOP VARIABLE DOES NOT INHERIT A PARAMETER'S FACTS (core/hygiene.go). The
+// A LOOP VARIABLE DOES NOT INHERIT A PARAMETER'S FACTS (ADR 0036). The
 // parameter n is declared in [0, 5] and the loop's own n runs to 101; the
 // refinement layer's facts are keyed by name, and it gave the loop's exit the
 // parameter's range, so an index of 101 into a table of 6 was accepted on

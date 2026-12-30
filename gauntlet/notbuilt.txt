@@ -242,11 +242,6 @@ refused: "case on Colour is not exhaustive: blue is unmatched"
 set Colour = 'red ∪ 'green ∪ 'blue
 export fn f(n ∈ 0..9) (Int) { c = if n < 5 { 'red } else { 'green }; loop i = 0 invariant 0 <= i { i > 9 -> i; else -> case c { 'red -> i; 'green -> again(i + 1) } } }
 
-## double-doubled-in-a-loop go
-A double doubled six times is at most 64: the rounds of a loop bound an integer it adds to and not a double it multiplies (wall 27).
-refused: "may overflow F64"
-export fn f(x ∈ set { x ∈ F64 : 0 <= x && x <= 1 }) (F64) { loop i = 0, a = x invariant 0 <= i && 0 <= a { i >= 6 -> a; else -> again(i + 1, round(F64, a * 2)) } }
-
 ## index-bounded-by-a-claim go
 A number that only a claim keeps in the word is held above it, since the intervals choose how it is held.
 refused: "an index is held in arbitrary precision"

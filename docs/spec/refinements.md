@@ -133,7 +133,7 @@ The witness, accepted before this amendment and refused now:
   (t (b 3)))             ; b's cells reach 9, t has six
 ```
 
-#**A closed formula by evaluation** (absent-2026-11-29, `core/evalformula.go`): a host's quantified `where` whose
+**A closed formula by evaluation** (absent-2026-11-29): a host's quantified `where` whose
 quantifiers have closed ends is the finite conjunction of its instances, each evaluated over literal tables, over a
 rule's (`alloc(array { e : k ∈ 0..n-1 })` let-bound) and over a host string's bytes. The first false instance is
 the refusal's reason, in the declaration's own words.

@@ -1402,7 +1402,7 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 		// A LENGTH IS NOT A USE: `set` passes its buffer's length through, so
 		// len ∘ set = len ∘ π₁ and the length of a consumed buffer is its
 		// successor's. Linearity orders what a store can change, and a table's length
-		// sees no store (linearity.go, the Windows map library). A MAP'S sees every
+		// sees no store. A MAP'S sees every
 		// insert of a new key, so it is a use: read after one, it is another number.
 		if s.Op != OLen || len(s.Args) == 1 && l.isMap(s.Args[0]) && !PlantMapLengthNoUse {
 			for _, a := range s.Args {

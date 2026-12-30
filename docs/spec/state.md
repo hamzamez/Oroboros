@@ -29,7 +29,7 @@ term ::= name | integer | numeral | string | true | false
 - **`KBound` is not an eighth.** `core.Term` has a further kind that no source can write: a bound
   variable stored as *"the parameter of the binder N levels out"*, the locally nameless representation.
   The names in `Params` are hints, kept so emitted code reads well.
-- **A residual's hints are apart** (`core/hygiene.go`), by two invariants on what reduction returns:
+- **The names a consumer reads are apart**, by two invariants (a value of the IR is a number, and its name a hint):
   no binder's hint equals a name its body refers to past it, so opening a body by its hints captures
   nothing; and **no binder's hint equals an enclosing binder's**, whether or not its body mentions
   that variable. The second is the variable convention (Barendregt 1984, 2.1.13) along the scope

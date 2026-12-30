@@ -315,8 +315,9 @@ At n = 0 it asks for `bad(-1)`, which is outside `Nat`. This matters more than i
 the compiler accepts is a *fact* it will use, and a contradictory one, `f(n) == f(n) + 1`, would prove
 anything at all. So a function of the logic obeys the theorem's rule: one parameter with a least value,
 falling at every mention. Then there is exactly one function that satisfies the equation, and using it is
-safe. Its sets are all its header may say: a `where` or an `ensure` on it is refused, since what is true
-of such a function is a theorem's to say.
+safe. Its sets are all its header may say, the set of its values among them, which the same induction
+proves once: `(Nat)` for a count that never falls below nothing. A `where` or an `ensure` on it is
+refused, since what else is true of such a function is a theorem's to say.
 
 And the equation speaks only of the arguments the header admits. Here is division by counting
 subtractions, with a divisor of at least 1:

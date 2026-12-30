@@ -4,7 +4,7 @@
 // and need not be looked at: a search among neighbours stands on that one law.
 
 // how many of the n lowest digits are 1
-pub fn weight(n ∈ Nat, x ∈ Nat) (Int) { if n <= 0 { 0 } else { x % 2 + weight(n - 1, x / 2) } }
+pub fn weight(n ∈ Nat, x ∈ Nat) (0..n) { if n <= 0 { 0 } else { x % 2 + weight(n - 1, x / 2) } }
 
 // in how many of the n lowest digits x and y differ
 pub fn apart(n ∈ Nat, x ∈ Nat, y ∈ Nat) (Int) {

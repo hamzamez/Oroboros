@@ -41,7 +41,7 @@ pub set Pool(S) = set { p ∈ record { heads ∈ Array(S), tails ∈ Array(Nat),
     1 <= p.size && p.size <= len(p.heads) && len(p.tails) == len(p.heads) && len(p.heads) <= 2^30 + 16 && (∀ k ∈ 1..p.size - 1 : p.tails[k] < k) }
 
 // How many things are in l, and which pair its k-th is in, from 0: what l is, said for proofs. (What is not a pool has the lists it has, up to where it is none.)
-pub fn length(tails ∈ Array(Int), l ∈ Nat) (Int) { if l == 0 || tails[l] < 0 || tails[l] >= l { 0 } else { 1 + length(tails, tails[l]) } }
+pub fn length(tails ∈ Array(Int), l ∈ Nat) (0..l) { if l == 0 || tails[l] < 0 || tails[l] >= l { 0 } else { 1 + length(tails, tails[l]) } }
 pub fn place(tails ∈ Array(Int), l ∈ Nat, k ∈ Nat) (Int) { if k == 0 || l == 0 || tails[l] < 0 || tails[l] >= l { l } else { place(tails, tails[l], k - 1) } }
 
 // Where the pairs below n are the same, so are the lists.
@@ -163,17 +163,15 @@ fn laid(heads, tails, size, l, says) {
     var t := array { heads[0] : _ ∈ 0..n - 1 }
     loop i = 0, at = l invariant 0 <= at && at < size && 0 <= i && i <= n && n <= 2^30 + 16 && i + length(tails, at) == n && says(t, i, at) {
         at == 0 -> ()
-        else -> { assert counts(tails, tails[at]); t[i] := heads[at]; again(i + 1, tails[at]) }
+        else -> { t[i] := heads[at]; again(i + 1, tails[at]) }
     }
     t
 }
 // a list has no more things than its number says
-fn counts(a ∈ Array(Int), l ∈ Nat) () where l < len(a) ensure 0 <= length(a, l) && length(a, l) <= l { if l > 0 && a[l] >= 0 && a[l] < l { assert counts(a, a[l]) } }
 fn count(tails ∈ Array(Int), size ∈ Nat, l ∈ Nat) (n ∈ Nat)
     where l < size && size <= len(tails) && size <= 2^30 + 16 && (∀ k ∈ 1..size - 1 : 0 <= tails[k] && tails[k] < k)
     ensure n == length(tails, l) && n < size
 {
-    assert counts(tails, l)
     loop n = 0, at = l, left = l invariant 0 <= at && at <= left && at < size && 0 <= n && n <= 2^30 + 16 && n + left == l && n + length(tails, at) == length(tails, l) {
         at == 0 -> n
         else -> again(n + 1, tails[at], left - 1)

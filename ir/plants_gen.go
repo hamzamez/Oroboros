@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1169 planted faults, registered so that a memo can key on the active ones.
+// 1178 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -156,6 +156,7 @@ func init() {
 		"PlantClaimOfEntries":               &PlantClaimOfEntries,
 		"PlantClaimOfTwoUntried":            &PlantClaimOfTwoUntried,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
+		"PlantClaimTakenTwice":              &PlantClaimTakenTwice,
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
 		"PlantClaimUnprinted":               &PlantClaimUnprinted,
 		"PlantClaimsFactLeft":               &PlantClaimsFactLeft,
@@ -169,6 +170,7 @@ func init() {
 		"PlantCloneSharesStorage":           &PlantCloneSharesStorage,
 		"PlantClosedHostWrite":              &PlantClosedHostWrite,
 		"PlantClosedHypsDecided":            &PlantClosedHypsDecided,
+		"PlantClosedKeyNoText":              &PlantClosedKeyNoText,
 		"PlantClosedLoopKept":               &PlantClosedLoopKept,
 		"PlantClosedTableWritten":           &PlantClosedTableWritten,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
@@ -280,6 +282,7 @@ func init() {
 		"PlantElementFirst":                 &PlantElementFirst,
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElementUnowned":               &PlantElementUnowned,
+		"PlantElementsByFactUnread":         &PlantElementsByFactUnread,
 		"PlantElementsClaimUntried":         &PlantElementsClaimUntried,
 		"PlantElementsGiven":                &PlantElementsGiven,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
@@ -498,9 +501,11 @@ func init() {
 		"PlantLastTextLeft":                 &PlantLastTextLeft,
 		"PlantLatentEffectUnread":           &PlantLatentEffectUnread,
 		"PlantLaterKnown":                   &PlantLaterKnown,
+		"PlantLawByNames":                   &PlantLawByNames,
 		"PlantLawEverywhere":                &PlantLawEverywhere,
 		"PlantLawPastItsSets":               &PlantLawPastItsSets,
 		"PlantLawsAnywhere":                 &PlantLawsAnywhere,
+		"PlantLawsWithoutEnd":               &PlantLawsWithoutEnd,
 		"PlantLayoutRenumbered":             &PlantLayoutRenumbered,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
@@ -623,6 +628,7 @@ func init() {
 		"PlantNegationUnanswered":           &PlantNegationUnanswered,
 		"PlantNegationUnheld":               &PlantNegationUnheld,
 		"PlantNegationUnspelled":            &PlantNegationUnspelled,
+		"PlantNestedNamedApart":             &PlantNestedNamedApart,
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
 		"PlantNeverStopped":                 &PlantNeverStopped,
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
@@ -955,6 +961,7 @@ func init() {
 		"PlantSpecUnmatched":                &PlantSpecUnmatched,
 		"PlantSpecUnprinted":                &PlantSpecUnprinted,
 		"PlantSpecWrongArgument":            &PlantSpecWrongArgument,
+		"PlantSpecsLawsUnwritten":           &PlantSpecsLawsUnwritten,
 		"PlantSpelledTermUnread":            &PlantSpelledTermUnread,
 		"PlantSplitLengthAsked":             &PlantSplitLengthAsked,
 		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
@@ -1143,6 +1150,7 @@ func init() {
 		"PlantWindowNotShared":              &PlantWindowNotShared,
 		"PlantWindowOwnerKept":              &PlantWindowOwnerKept,
 		"PlantWindowOwnerNew":               &PlantWindowOwnerNew,
+		"PlantWitnessEach":                  &PlantWitnessEach,
 		"PlantWordCopiesKept":               &PlantWordCopiesKept,
 		"PlantWordDivisorPrinted":           &PlantWordDivisorPrinted,
 		"PlantWordKeepsStagedRow":           &PlantWordKeepsStagedRow,
@@ -1150,6 +1158,7 @@ func init() {
 		"PlantWordOfAWideSet":               &PlantWordOfAWideSet,
 		"PlantWordReadKept":                 &PlantWordReadKept,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
+		"PlantWordedAsWritten":              &PlantWordedAsWritten,
 		"PlantWordsOpOnAnInteger":           &PlantWordsOpOnAnInteger,
 		"PlantWordsUnasked":                 &PlantWordsUnasked,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,

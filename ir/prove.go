@@ -57,6 +57,10 @@ type prover struct {
 	// what one decision collects
 	sch   []*schema
 	boxed map[string]*schema // by its proxy
+	// apartOf is the schema of a sentence, by its text: two known alike are one
+	apartOf map[string]*schema
+	// witnessOf is the element an ∃ is of, by its text and what its variables stand for
+	witnessOf map[string]string
 	// answers are the regions a call that answers a truth value is made in, by the proposition its answer is
 	answers map[string][]*Region
 	choices map[string]*Stmt // a truth value's choice, by its name in a formula
@@ -2011,11 +2015,12 @@ type query struct {
 	todo  []string
 	used  map[*Region][]bool
 	hard  bool
-	last  bool // the last attempt
-	bare  bool // of a claim of no value, `0 != 0`, which holds where no run comes: what is known at the head of each region on the way is of it (TestATableOfNoEntriesOwesNothing)
-	whole bool // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
-	lawed bool // a law is among what is asked, so that fewer facts may do
-	ofAll bool // of a claim that says something of every element
+	last  bool            // the last attempt
+	bare  bool            // of a claim of no value, `0 != 0`, which holds where no run comes: what is known at the head of each region on the way is of it (TestATableOfNoEntriesOwesNothing)
+	whole bool            // a law is asked where a whole side of it stands, and nowhere else (lawmatch.go)
+	made  map[string]bool // the applications a law's instances alone are of (lawmatch.go)
+	lawed bool            // a law is among what is asked, so that fewer facts may do
+	ofAll bool            // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
 	arms  []*Region // the arms of truth values' choices whose statements are asked (stated)
@@ -2656,12 +2661,18 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 // PlantClaimUnnamed takes every quantified claim apart and names none (TestAClaimKnownIsKnown).
 var PlantClaimUnnamed bool
 
+// PlantWordedAsWritten takes x >= 0 and 0 <= x for two sentences (TestAClaimKnownIsKnown).
+var PlantWordedAsWritten bool
+
 // worded is a closed formula's text, its values by what they are and its variables by where they are bound.
 func (x *prover) worded(p *Prop, args []V) string {
 	n := 0
 	var of func(p *Prop) *Prop
 	of = func(p *Prop) *Prop {
 		c := *p
+		if (p.Rel == "ge" || p.Rel == "gt") && p.K == PCmp && !PlantWordedAsWritten { // one relation, from one side: a set's ends are said x >= 0 where it is given and 0 <= x where it is written
+			c.Rel, c.L, c.R = map[string]string{"ge": "le", "gt": "lt"}[p.Rel], p.R, p.L
+		}
 		if p.K == PForall || p.K == PExists {
 			to := fmt.Sprintf("·%d", n)
 			n++
@@ -2685,8 +2696,29 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 	}
 	all := (p.K == PForall) != no
 	if !all {
-		k := x.newVar(nil)
-		x.skolems = append(x.skolems, k)
+		// ONE WITNESS OF ONE SENTENCE: that a law fails is said again at each unfolding of a fold over its operation, and each time with elements of its own, which were terms to match the law at (setofvalues-2026-12-30).
+		// Where ∃ x : φ is so, one x serves every place that says it. PlantWitnessEach.
+		key := ""
+		if !PlantWitnessEach {
+			key = fmt.Sprint(no, " ", x.worded(p, args))
+			var ns []string
+			for n, l := range env {
+				ns = append(ns, n+"="+l.String())
+			}
+			sort.Strings(ns)
+			key += " | " + strings.Join(ns, " ")
+		}
+		k, had := x.witnessOf[key]
+		if !had || key == "" {
+			k = x.newVar(nil)
+			x.skolems = append(x.skolems, k)
+			if key != "" {
+				if x.witnessOf == nil {
+					x.witnessOf = map[string]string{}
+				}
+				x.witnessOf[key] = k
+			}
+		}
 		w := presburger.Var(k)
 		e := extend(env, p.X, w)
 		// ∃x. D ∧ B, or ¬∀x. D ⇒ B = ∃x. D ∧ ¬B
@@ -2715,6 +2747,15 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 		}
 		return presburger.And(out...)
 	}
+	// ONE SENTENCE IS TAKEN APART ONCE. An operation's laws are known of a theorem's header, and again of every use of itself, which had to be given them: each was a schema of its own, with its own instances of
+	// the same terms, and two of them filled what a round may hold before the one instance that was needed (setofvalues-2026-12-30). What two of one text say is one thing, as `⊢` is. PlantClaimTakenTwice.
+	key := ""
+	if len(env) == 0 && !PlantClaimTakenTwice && !PlantClaimUnnamed {
+		key = fmt.Sprint(no, x.ofGoal, " ", x.worded(p, args))
+		if s := x.apartOf[key]; s != nil {
+			return presburger.Prop(s.proxy)
+		}
+	}
 	x.fresh++
 	proxy := fmt.Sprintf("∀%d", x.fresh)
 	s := &schema{proxy: proxy, mark: "?" + proxy, x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, goal: x.ofGoal, args: args, env: env, done: map[string]bool{}, state: x.now}
@@ -2723,8 +2764,20 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 		x.boxed = map[string]*schema{}
 	}
 	x.boxed[s.proxy] = s
+	if key != "" {
+		if x.apartOf == nil {
+			x.apartOf = map[string]*schema{}
+		}
+		x.apartOf[key] = s
+	}
 	return presburger.Prop(s.proxy)
 }
+
+// PlantWitnessEach gives a sentence said twice two witnesses, as before (TestALawKnownTwiceIsOneLaw).
+var PlantWitnessEach bool
+
+// PlantClaimTakenTwice takes a sentence known twice apart twice, as before (TestALawKnownTwiceIsOneLaw).
+var PlantClaimTakenTwice bool
 
 // unnamedIn is a quantifier over lo..hi whose body does not name its variable, without it: ∀ x ∈ lo..hi : φ is lo ≤ hi ⇒ φ, and ∃ is lo ≤ hi ∧ φ. nil for any other. "Nothing was found" is
 // such a sentence, ∀ k ∈ 0..i - 1 : r is not 'none, and left a quantifier it is one the quick decision does not read: the greatest of a table was proven alone and not beside a sum. Over ℤ
@@ -3184,6 +3237,9 @@ func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburge
 	return f
 }
 
+// PlantNestedNamedApart names an application within another by its text, and not as the number it is (TestALawIsAskedByWhatIsKnownEqual).
+var PlantNestedNamedApart bool
+
 func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) string {
 	if e.K == EArg {
 		return x.valueName(args[e.I])
@@ -3204,12 +3260,17 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		}
 		var ns []string
 		for _, a := range e.Args {
+			// A NUMBER IS SPELLED AS THE TERM IT IS, whoever says it: op(f(k), y) of a claim was `op(f(k),…)`, and of a law's instance, where f(k) is what a variable stands for, `op(1·sf(k) + 0,…)`, two symbols
+			// that a congruence had to say are one (setofvalues-2026-12-30). PlantNestedNamedApart.
+			if a.K == ESym && !PlantNestedNamedApart && x.sortOf(a, args) == sortZ {
+				if cs := x.term(a, args, env); len(cs) == 1 && len(cs[0].when) == 0 && len(cs[0].ex) == 0 {
+					ns = append(ns, cs[0].l.String())
+					continue
+				}
+			}
 			ns = append(ns, x.exprName(a, args, env))
 		}
-		name := e.X + "(" + strings.Join(ns, ",") + ")" + state
-		if !spec {
-		}
-		return name
+		return e.X + "(" + strings.Join(ns, ",") + ")" + state
 	}
 	if cs := x.term(e, args, env); len(cs) == 1 && len(cs[0].ex) == 0 {
 		return cs[0].l.String()
@@ -3546,8 +3607,10 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		q := gathered(false)
 		hyps := q.known.All()
 		if k == 2 && q.lawed && len(hyps) > mostFacts && x.sidesLost < sidesTried {
-			x.sidesLost++
-			if few := gathered(true).known.All(); len(few)*2 < len(hyps) {
+			few := gathered(true).known.All()
+			fewer := len(few)*4 < len(hyps)*3 || len(hyps) > x.pool() && len(few) <= x.pool() // or all of them were cut off where they were too many, and the few are whole
+			if fewer {                                                                        // where they are not asked, that is no miss
+				x.sidesLost++
 				if x.lastHyps = few; x.quickly(few) == presburger.Unsat {
 					x.sidesLost = 0
 					LawProofs.Inc()

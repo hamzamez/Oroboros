@@ -130,7 +130,7 @@ export fn main() () {
     }
     // the greatest of the first k, of 100 things
     var said := array { 0 : _ ∈ 0..99 }
-    f = fenwick.new(100, 1000, record { unit : 0, op : fn(x, y) { if x > y { x } else { y } } })
+    f = fenwick.new(0..999, 100, record { unit : 0, op : fn(x, y) { if x > y { x } else { y } } })
     c = loop i = 0, s = SEED, bad = 0 invariant 0 <= i && f.ok() && 0 <= s && s < 2147483647 {
         i >= 400 -> bad
         else -> {
@@ -242,7 +242,7 @@ export fn main() () {
 	"fenwick": `use next/fenwick
 use io
 export fn main() () {
-    q = fenwick.new(9, 2^20, record { unit : 0, op : fn(x, y) { (x + y) mod 2^20 } })
+    q = fenwick.new(0..2^20 - 1, 9, record { unit : 0, op : fn(x, y) { (x + y) mod 2^20 } })
     loop i = 0 invariant 0 <= i && q.ok() { i < 200 -> { q.add(i % 9, i); io.print_int(q.upto(i % 10)); again(i + 1) }; else -> () }
 }
 `,

@@ -400,6 +400,11 @@ func TestAClaimKnownIsKnown(t *testing.T) {
 		{"of another digit", strings.Replace(same, "∀ e ∈ 1..9", "∀ e ∈ 1..8", 1), "does not follow"},
 	})
 	logicPlanted(t, &ir.PlantClaimUnnamed, "with no claim named", same, "does not follow")
+	// and said from the other side: a set's ends are 0 <= x where it is written and x >= 0 where it is given
+	turned := strings.Replace(same, "b[at(m, i)] == e", "(b[at(m, i)] >= e && e >= b[at(m, i)])", 1)
+	turned = strings.Replace(turned, "b[at(n, k)] == d", "(d <= b[at(n, k)] && b[at(n, k)] <= d)", 1)
+	logicAsk(t, []logicCase{{"from the other side", turned, ""}})
+	logicPlanted(t, &ir.PlantWordedAsWritten, "each side a sentence of its own", turned, "does not follow")
 }
 
 // A CLAIM CALLS WHAT ENDS (ADR 0231; ir/prove.go): what a function says of its result is proven of every end it has, so of one with none it is anything. Where a program runs the call

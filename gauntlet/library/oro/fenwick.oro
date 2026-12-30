@@ -9,7 +9,7 @@ export fn main() {
     loop i = 0, s = 1 { i < n -> { s = bench.next(s); place[i] := s mod n; again(i + 1, s) }; else -> () }
     bench.times(fn(r) {
         place[r mod n] := bench.next(place[r mod n] + 1) mod n
-        seen = fenwick.new(n, 2^32, algebra.modulo(2^32).plus)
+        seen = fenwick.new(0..2^32 - 1, n, algebra.modulo(2^32).plus)
         loop i = 0, a = 0 invariant 0 <= i && 0 <= a && seen.ok() {
             i < n -> { p = place[i]; k = seen.upto(p + 1); seen.add(p, 1); again(i + 1, (a + (i - k) mod 2^32) mod 2^31) }
             else -> a

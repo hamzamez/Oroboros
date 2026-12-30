@@ -236,6 +236,12 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 	if c.laws {
 		t.Kids = append(t.Kids, App(Name(LawsName)))
 	}
+	if c.ofSets && !c.laws {
+		t.Kids = append(t.Kids, App(Name(OfSetsName)))
+	}
+	if c.inSet {
+		t.Kids = append(t.Kids, App(Name(InSetName)))
+	}
 	if q := packsTerm(c); q != nil {
 		t.Kids = append(t.Kids, q)
 	}
@@ -401,6 +407,8 @@ func separated(c *Claim, numbers map[string]ends) *Claim {
 			out.Post = and(claim, out.Post)
 		}
 	}
+	out.ofSets = (c.ofSets || c.laws || c.Pre == nil) && out.Pre != nil
+	out.inSet = c.inSet || c.Post == nil && out.Post != nil
 	return &out
 }
 

@@ -116,6 +116,10 @@ type Sig struct {
 	Packs []Pack
 	// Laws says Written is of its functions' sets alone, their laws and their codomains, and nothing the programmer asked of a call.
 	Laws bool
+	// OfSets says Written is of its parameters' sets alone, `k ∈ 0..len(t)` or a set with a condition, its functions' among them, and nothing the programmer asked of a call.
+	OfSets bool
+	// InSet says Ensures is of its result's set alone, `(0..k)` or a set with a condition, and nothing else the programmer promised.
+	InSet bool
 }
 
 // Stated is the postcondition the author wrote, the `ensure`.
@@ -473,6 +477,14 @@ func toForm(t *Term) (Form, error) {
 			}
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == LawsName {
 				sig.Laws = true
+				continue
+			}
+			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == OfSetsName {
+				sig.OfSets = true
+				continue
+			}
+			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == InSetName {
+				sig.InSet = true
 				continue
 			}
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == PacksName {

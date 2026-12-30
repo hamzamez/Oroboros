@@ -149,7 +149,19 @@ func Member(def *Term, sig *Sig, at []int, sets map[string]string, sub func(stri
 		}
 		s.Params = append(s.Params, p)
 	}
-	s.Packs = nil // a member is given the parts, as its family was
+	s.Packs = nil
+	if !PlantMembersRecordForgotten { // each where it is among what is left: a call of itself writes the record
+		for _, k := range sig.Packs {
+			before := 0
+			for _, i := range at {
+				if sig.WrittenAt(i) < k.At {
+					before++
+				}
+			}
+			k.At -= before
+			s.Packs = append(s.Packs, k)
+		}
+	}
 	b := def.Body()
 	var ps []string
 	for i, p := range def.Params {
@@ -163,6 +175,9 @@ func Member(def *Term, sig *Sig, at []int, sets map[string]string, sub func(stri
 	out.Line = def.Line
 	return out, &s
 }
+
+// PlantMembersRecordForgotten has a member forget which of its parameters are one record's, as before: it did not know a call of itself that writes one (TestAMemberTakesARecord).
+var PlantMembersRecordForgotten bool
 
 // memberDot stands for a dot in a set's text in a member's name, whose module is what is before its last dot.
 const memberDot = "·"
@@ -201,12 +216,19 @@ func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub 
 	}
 	s.WhereNo, s.ResultNo, s.EnsureNo, s.TakesNo = of(s.WhereNo), of(s.ResultNo), of(s.EnsureNo), of(s.TakesNo)
 	// a function of the logic and a theorem call themselves, and at the set it is of a member calls itself
+	arity, written := len(r.Sigs[f].Params), slices.Clone(at)
+	if !PlantMembersRecordForgotten {
+		arity = r.Sigs[f].WrittenArity()
+		for k, i := range at {
+			written[k] = r.Sigs[f].WrittenAt(i)
+		}
+	}
 	itself := func(t *Term) bool {
-		if r.Logic[f] == "" || t.Kind != KApp || t.Kids[0].Kind != KName || t.Kids[0].Name != f || len(t.Kids) != len(r.Sigs[f].Params)+1 {
+		if r.Logic[f] == "" || t.Kind != KApp || t.Kids[0].Kind != KName || t.Kids[0].Name != f || len(t.Kids) != arity+1 {
 			return false
 		}
-		for _, i := range at {
-			if ty, ok := SetNamed(t.Kids[i+1].Name); !ok || t.Kids[i+1].Kind != KName || ty != sets[r.Sigs[f].Params[i].Name] {
+		for k, i := range at {
+			if ty, ok := SetNamed(t.Kids[written[k]+1].Name); !ok || t.Kids[written[k]+1].Kind != KName || ty != sets[r.Sigs[f].Params[i].Name] {
 				return false
 			}
 		}
@@ -218,7 +240,7 @@ func (r *Resolved) AddMember(f, n string, at []int, sets map[string]string, sub 
 			c := *t
 			c.Kids = []*Term{Name(n)}
 			for i, k := range t.Kids[1:] {
-				if !slices.Contains(at, i) {
+				if !slices.Contains(written, i) {
 					c.Kids = append(c.Kids, k)
 				}
 			}

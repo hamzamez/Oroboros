@@ -36,7 +36,7 @@ fn asked(w, s0) {
     said(array { fold.over(t, fold.by(4, fn(x) { x % 4 }, fold.of(w.plus)))[k] : k ∈ 0..3 })
 }
 fn stretches(s0) {
-    seen = fenwick.new(20, 1000, algebra.modulo(1000).plus)
+    seen = fenwick.new(0..999, 20, algebra.modulo(1000).plus)
     loop i = 0, s = s0 invariant 0 <= i && seen.ok() {
         i >= 60 -> ()
         else -> {
@@ -230,5 +230,5 @@ fn both(t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == a
 }
 export fn main() { io.print_int(both(array { i * i : i ∈ 0..9 }, %d)) }
 `, k)
-	relateHolds(t, src, "285\n", "algebra.oro", [2]string{"m.op(folded_from(t, k, n - 1, m), t[k + n - 1])", "m.op(t[k + n - 1], folded_from(t, k, n - 1, m))"})
+	relateHolds(t, src, "285\n", "algebra.oro", [2]string{"m.op(folded_from(S, t, k, n - 1, m), t[k + n - 1])", "m.op(t[k + n - 1], folded_from(S, t, k, n - 1, m))"})
 }

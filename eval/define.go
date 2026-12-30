@@ -1214,7 +1214,7 @@ func (p *Program) arrows(name string) func() {
 			sets[i] = spelled(sets[i])
 		}
 		// and a predicate, of truth values, a symbol of the logic as well (ADR 0319). PlantPredicateNoSymbol.
-		truths := pure && core.TypeTerm(res) == "bool" && !PlantPredicateNoSymbol
+		truths := pure && arrowText(res) == "bool" && !PlantPredicateNoSymbol
 		if !overInts(res) && !truths || !pure && PlantImpureArrowUndecided {
 			continue
 		}
@@ -1235,7 +1235,7 @@ func (p *Program) arrows(name string) func() {
 		}
 		// ITS ANSWER IS IN THE ARROW'S SET, a fact as a host's declared result is: the ∀ of its codomain says so to the prover alone, and a table that keeps the
 		// answers, `b[i] := op(x, b[i])` with b ∈ Array(0..100), is asked it of the intervals. PlantArrowAnswerUnknown.
-		if ty := core.TypeTerm(res); owed && !PlantArrowAnswerUnknown {
+		if ty := arrowText(res); owed && !PlantArrowAnswerUnknown {
 			if lo, hi, ranged := core.RangeEnds(ty); ranged && (lo != nil && hi != nil || (lo != nil || hi != nil) && !ir.PlantCodomainTwoEnds) { // of one end too, as ℕ is
 				pr.Result = ty
 			}
@@ -1267,6 +1267,17 @@ func spelled(t *core.Term) *core.Term {
 	return t
 }
 
+// arrowText is a set of an arrow as its text, written in the header or given to a definition over sets, whose is a text already (spelled).
+func arrowText(t *core.Term) string {
+	if t.Kind == core.KStr && !PlantGivenRangeForgotten {
+		return t.Str
+	}
+	return core.TypeTerm(t)
+}
+
+// PlantGivenRangeForgotten knows of what a function over a given set answers that it is an integer alone (TestAFunctionOverAGivenSetAnswersInIt).
+var PlantGivenRangeForgotten bool
+
 // PlantGivenSetUnread leaves it a name (TestASetWithAConditionIsGivenToACall).
 var PlantGivenSetUnread bool
 
@@ -1286,7 +1297,7 @@ func (p *Program) arrowTakes(name string, s *core.Term) string {
 		return "int"
 	} else if of || overInts(s) {
 		return "int"
-	} else if (core.TypeTerm(s) == "string" || s.Kind == core.KStr && s.Str == "string") && !PlantTextNoArgument {
+	} else if arrowText(s) == "string" && !PlantTextNoArgument {
 		return "string"
 	}
 	return ""

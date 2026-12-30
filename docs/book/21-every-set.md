@@ -361,7 +361,7 @@ export fn main() { io.print_line(text((1815, "Ada"))) }
 
 <!-- gen go docs/book/code/sets/no-whole.oro -->
 ```
-oro: main, line 11: text(Int × String) calls itself and is in String: such a function's values are integers or truths, `(Int)` or `(Bool)`, and what set they lie in is a theorem's to prove; one of another sort is not built (ADR 0230)
+oro: main, line 11: text(Int × String) calls itself and is in String: such a function's values are integers or truths, in a set of integers or `(Bool)`; one of another sort is not built (ADR 0230)
 ```
 
 The refusal reads it as chapter 20 would: `text` for `Int × String` calling `text` for `Int ×

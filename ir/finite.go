@@ -1,8 +1,14 @@
 package ir
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"math"
 	"math/bits"
+	"path/filepath"
+
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CLOSED FORMULA OVER FINITE RANGES IS DECIDED BY ITS CASES: ∀ a ∈ 0..100 : ∀ b ∈ 0..100 : ∀ c ∈ 0..100 : op(op(a, b), c) == op(a, op(b, c)) names nothing of the
@@ -21,8 +27,46 @@ func Closed(p *Prop) (holds, known bool) {
 		return false, false
 	}
 	f.env = make([]int64, f.n)
-	r := g()
-	return r, !f.no
+	run := func() (holds, known bool) { r := g(); return r, !f.no }
+	if f.most < closedWorth || NoCache || cacheDir() == "" {
+		return run()
+	}
+	// ITS ANSWER IS OF ITS TEXT, as a question of the arithmetic's is (answer.go), and one asked is asked again: a law of a record of functions at every call the record is given to. 2²⁴ cases of a
+	// remainder are 5 s, and a program of one tree over 0..255 asked its three laws at each of four calls, 25 s of its 29 (setofvalues-2026-12-30).
+	trimOne.Do(trimCache)
+	dir, path := closedPath(p)
+	if b, ok := answered(dir, path); ok {
+		return b == '1', b != '2'
+	}
+	holds, known = run()
+	b := byte('0')
+	if holds {
+		b = '1'
+	}
+	if !known {
+		b = '2'
+	}
+	writeEntry(path, []byte{b})
+	AnswerStats.Stores.Inc()
+	return holds, known
+}
+
+// closedWorth is how many cases are run before an answer is looked for: a look is a tenth of a millisecond, and so are some thousand.
+const closedWorth = 1 << 14
+
+// PlantClosedKeyNoText keys a formula by how many variables it has (TestAFormulasAnswerIsKept).
+var PlantClosedKeyNoText bool
+
+// closedPath is where the answer of a formula of finite ranges is, of this compiler: what runs it is no procedure of presburger's.
+func closedPath(p *Prop) (dir, path string) {
+	h := sha256.New()
+	fmt.Fprintf(h, "closed\x00%s\x00%s\x00%d\x00", exeHash(), core.ActivePlants(), MostCases)
+	if !PlantClosedKeyNoText {
+		h.Write([]byte(p.Show(func(i int) string { return fmt.Sprintf("arg%d", i) })))
+	}
+	key := hex.EncodeToString(h.Sum(nil))
+	dir = filepath.Join(cacheDir(), exeDir())
+	return dir, filepath.Join(dir, key[:2], key)
 }
 
 // PlantFiniteModWraps adds the modulus to a remainder that may be near it, as before: 2^62 mod (2^62 + 10000) was a negative number, and a law false of every case was said true
@@ -33,11 +77,12 @@ var PlantFiniteModWraps bool
 var PlantFiniteWraps bool
 
 type finite struct {
-	at  map[string]int // each variable's place
-	n   int
-	env []int64
-	no  bool // something has no value here, or no case is run
-	ran int
+	at   map[string]int // each variable's place
+	n    int
+	env  []int64
+	no   bool // something has no value here, or no case is run
+	ran  int
+	most int64 // of the cases its innermost quantifier may run
 }
 
 func (f *finite) none() func() bool { f.no = true; return nil }
@@ -98,6 +143,7 @@ func (f *finite) prop(p *Prop, cases int64) func() bool {
 		if !ok || width > MostCases || cases*width > MostCases {
 			return f.none()
 		}
+		f.most = max(f.most, cases*max(width, 1))
 		k, had := f.n, -1
 		if j, ok := f.at[p.X]; ok {
 			had = j

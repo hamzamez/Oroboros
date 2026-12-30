@@ -22,6 +22,10 @@ type Spec struct {
 	// past them it may be a contradiction, many(n, k) = many(n − k, k) + 1 at k = 0 says x = x + 1, from which `10 / k` was proven never to divide by zero, since 2026-12-12. Outside
 	// them f is some function no one says anything of, so x̄ ∈ S̄ ⇒ f(x̄) = e is a true hypothesis at every x̄.
 	In *Prop
+	// Of is the set its values lie in, over the same and core.ResultName, nil where that says nothing. It is proven once by the induction its descent gives (eval's specFunction), and is told with the equation, of its parameters' sets as that is.
+	Of *Prop
+	// Laws is what its header's sets ask past In, over the same, nil where nothing: the laws of the functions it is given, a set that ends at another parameter. Of is so where that is.
+	Laws *Prop
 	// Falls is the parameter every application inside e gives a smaller value of, -1 where e applies it nowhere
 	Falls int
 	// Below is, for a table parameter's place, the place of the count it is read below (footprint).
@@ -569,6 +573,14 @@ func (x *prover) specEquation(v string) *presburger.Formula {
 		fs = append(fs, presburger.Implies(presburger.And(c.when...), presburger.And(append(append([]*presburger.Formula(nil), c.def...), eq)...)))
 	}
 	f := presburger.And(fs...)
+	if of := u.e.Spec.Of; of != nil {
+		m[core.ResultName] = u.e
+		p := x.formula(of.at(m), false, u.args, u.env)
+		if l := u.e.Spec.Laws; l != nil {
+			p = presburger.Or(x.formula(l.at(m), true, u.args, u.env), p)
+		}
+		f = presburger.And(f, p)
+	}
 	if in := u.e.Spec.In; in != nil && !PlantSpecPastItsSets {
 		out := []*presburger.Formula{f}
 		for _, c := range conjunctsOf(in) {
@@ -639,6 +651,9 @@ func conjunctsOf(p *Prop) []*Prop {
 
 // inSetByFact is whether what is known of an argument by its interval puts it in its set's end c, x >= k or x <= k, m the arguments by their parameters' names.
 func (x *prover) inSetByFact(c *Prop, m map[string]*Expr, args []V) bool {
+	if c.K == PForall && !PlantElementsByFactUnread {
+		return x.elementsByFact(c, m, args)
+	}
 	if c.K != PCmp || c.L.K != EVar || c.R.K != EConst {
 		return false
 	}
@@ -663,6 +678,42 @@ func (x *prover) inSetByFact(c *Prop, m map[string]*Expr, args []V) bool {
 	}
 	return c.Rel == "ge" && lo != nil && lo.Cmp(c.R.N) >= 0 || c.Rel == "le" && hi != nil && hi.Cmp(c.R.N) <= 0
 }
+
+// elementsByFact is whether each entry of a table is known by what it holds to lie in the set c says, ∀ i, 0 <= i && i < len(t) : lo <= t[i] <= hi. The equation stood under that otherwise, and each
+// use of it, of which a proof by the parts of a table has several, was one more case the table's own type had settled.
+func (x *prover) elementsByFact(c *Prop, m map[string]*Expr, args []V) bool {
+	var of string
+	for _, e := range conjunctsOf(c.Subs[1]) {
+		if e.K != PCmp || e.L.K != EAt || e.L.L.K != EVar || e.L.R.K != EVar || e.L.R.X != c.X || e.R.K != EConst || of != "" && of != e.L.L.X {
+			return false
+		}
+		of = e.L.L.X
+	}
+	a := m[of]
+	if a == nil || a.K != EArg || a.I >= len(args) {
+		return false
+	}
+	from, below := false, false
+	for _, d := range conjunctsOf(c.Subs[0]) { // of its own places, all it says anything of
+		isX := func(e *Expr) bool { return e.K == EVar && e.X == c.X }
+		from = from || d.K == PCmp && d.Rel == "le" && d.L.K == EConst && d.L.N.Sign() == 0 && isX(d.R) || d.K == PCmp && d.Rel == "ge" && isX(d.L) && d.R.K == EConst && d.R.N.Sign() == 0
+		below = below || d.K == PCmp && d.Rel == "lt" && isX(d.L) && d.R.K == ELen && d.R.L.K == EVar && d.R.L.X == of
+	}
+	f := x.fact(args[a.I])
+	if !from || !below || !f.hasEl || f.el.bot {
+		return false
+	}
+	for _, e := range conjunctsOf(c.Subs[1]) {
+		if e.Rel == "ge" && !f.el.nlo && f.el.lo.big().Cmp(e.R.N) >= 0 || e.Rel == "le" && !f.el.phi && f.el.hi.big().Cmp(e.R.N) <= 0 {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+// PlantElementsByFactUnread asks of a table's entries what its type says each time an equation is used (TestAFunctionOfTheLogicSaysTheSetOfItsValues).
+var PlantElementsByFactUnread bool
 
 // self is the wrong equation of PlantSpecWrongArgument: each application inside e read at the whole's own arguments.
 func (e *Expr) self(of *Expr) *Expr {

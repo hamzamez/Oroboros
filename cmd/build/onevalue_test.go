@@ -86,35 +86,35 @@ const fenwickLent = `use io
 use time
 use next/algebra
 use next/fenwick
-fn twice(size ∈ Nat, m ∈ algebra.Commutative(0..size - 1), q ∈ fenwick.Tree(size, m) inout, i ∈ Nat, x ∈ Nat) () where i < len(q.things) && x < size
-    ensure q'.things[i] == m.op(m.op(q.things[i], x), x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k]) { fenwick.add(q, i, x, size, m); fenwick.add(q, i, x, size, m) }
+fn twice(S, m ∈ algebra.Commutative(S), q ∈ fenwick.Tree(S, m) inout, i ∈ Nat, x ∈ S) () where i < len(q.things)
+    ensure q'.things[i] == m.op(m.op(q.things[i], x), x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k]) { fenwick.add(S, q, i, x, m); fenwick.add(S, q, i, x, m) }
 export fn main() () {
     way = algebra.modulo(2^32).plus
     var a := array { 0 : _ ∈ 0..9 }
     var t := array { 0 : _ ∈ 0..9 }
-    assert fenwick.empty(a, 10, 2^32, way)
-    assert fenwick.empty(t, 10, 2^32, way)
+    assert fenwick.empty(0..2^32 - 1, a, 10, way)
+    assert fenwick.empty(0..2^32 - 1, t, 10, way)
     var q := record { things : a, nodes : t }
-    twice(2^32, way, q, 3, if time.unix() < 0 { 9 } else { 7 })
-    twice(2^32, way, q, 5, 4)
-    io.print_line(decimal(fenwick.upto(q, 5, 2^32, way)) ++ " " ++ decimal(fenwick.stretch(q, 4, 10, 2^32, way)) ++ " " ++ decimal(q.things[3]))
+    twice(0..2^32 - 1, way, q, 3, if time.unix() < 0 { 9 } else { 7 })
+    twice(0..2^32 - 1, way, q, 5, 4)
+    io.print_line(decimal(fenwick.upto(0..2^32 - 1, q, 5, way)) ++ " " ++ decimal(fenwick.stretch(0..2^32 - 1, q, 4, 10, way)) ++ " " ++ decimal(q.things[3]))
 }
 `
 
 func TestATreeOfSumsIsOneThing(t *testing.T) {
 	planted.Beside(t)
 	answersOn(t, fenwickLent, "14 8 14", "go", "windows", "browser")
-	answersOn(t, strings.Replace(fenwickLent, "ensure q'.things[i] == m.op(m.op(q.things[i], x), x)", "ensure q'.things[i] == m.op(q.things[i], x)", 1), "!twice, line", "go")
-	answersOn(t, strings.Replace(fenwickLent, "    var t := array { 0 :", "    var t := array { 1 :", 1), "!empty requires", "go") // nodes that say another thing
+	answersOn(t, strings.Replace(fenwickLent, "ensure q'.things[i] == m.op(m.op(q.things[i], x), x)", "ensure q'.things[i] == m.op(q.things[i], x)", 1), "!twice(0..2^32-1), line", "go")
+	answersOn(t, strings.Replace(fenwickLent, "    var t := array { 0 :", "    var t := array { 1 :", 1), "!empty(0..2^32-1) requires", "go") // nodes that say another thing
 	if !planted.Due(t) {
 		return
 	}
 	const mine = "the body does not establish its `ensure`"
 	oneBroken(t, "fenwick", fenwickLent, [][3]string{
-		{"    a[i] := m.op(a[i], x)\n", "", "put_once requires"},                                                     // in the nodes and not in the things
-		{"{ walked(q.nodes, k, size, m) }", "{ walked(q.nodes, k / 2, size, m) }", mine},                             // of fewer
-		{"{ without(walked(q.nodes, i, size, m), walked", "{ without(walked(q.nodes, i / 2, size, m), walked", mine}, // too little taken out
-		{"{ put_in(q.nodes, q.things, i, x, size, m) }", "{ put_in(q.nodes, q.things, i / 2, x, size, m) }", mine},   // with another thing
+		{"    a[i] := m.op(a[i], x)\n", "", "put_once(0..2^32-1) requires"},                                          // in the nodes and not in the things
+		{"{ walked(S, q.nodes, k, m) }", "{ walked(S, q.nodes, k / 2, m) }", mine},                                   // of fewer
+		{"{ without(S, walked(S, q.nodes, i, m), walked", "{ without(S, walked(S, q.nodes, i / 2, m), walked", mine}, // too little taken out
+		{"{ put_in(S, q.nodes, q.things, i, x, m) }", "{ put_in(S, q.nodes, q.things, i / 2, x, m) }", mine},         // with another thing
 	})
 }
 

@@ -10,11 +10,19 @@ import (
 // A RECORD OF FUNCTIONS GIVEN TO A DEFINITION IS GIVEN AS ITS PARTS (core/packs.go): its header was written with one parameter, and is read with one for each label.
 
 func (e *ev) packsOf(f Val) (*core.Sig, []core.Pack) {
-	c, ok := f.(clo)
-	if !ok || c.def == "" {
+	def := ""
+	switch f := f.(type) {
+	case clo:
+		def = f.def
+	case glob: // a function of the logic over sets, called by its name: which member it is, its parts are not asked for (memberOf)
+		if e.prog.logicKind(f.name) == "spec" && len(e.prog.familyAt(f.name)) > 0 {
+			def = f.name
+		}
+	}
+	if def == "" {
 		return nil, nil
 	}
-	sig := e.p.Sigs[c.def]
+	sig := e.p.Sigs[def]
 	if sig == nil {
 		return nil, nil
 	}
@@ -69,11 +77,11 @@ func (e *ev) parts(f Val, as []Val) []Val {
 		i = p.At + 1
 		v := e.read(as[p.At])
 		if _, ok := v.(rec); !ok {
-			e.refuse("%s's parameter %s is a record of functions, `record { %s }`, and is given %s", core.ShowName(f.(clo).def), core.Spell(p.Name), labelled(p), e.setShownOf(v))
+			e.refuse("%s's parameter %s is a record of functions, `record { %s }`, and is given %s", core.ShowName(calledBy(f)), core.Spell(p.Name), labelled(p), e.setShownOf(v))
 		}
 		for i, l := range v.(rec).labels {
 			if !slices.ContainsFunc(p.Paths, func(path []string) bool { return path[0] == l }) {
-				e.unasked(v.(rec).vs[i], l, core.ShowPart(f.(clo).def, p.Name))
+				e.unasked(v.(rec).vs[i], l, core.ShowPart(calledBy(f), p.Name))
 			}
 		}
 		for _, path := range p.Paths {
@@ -81,7 +89,7 @@ func (e *ev) parts(f Val, as []Val) []Val {
 			for _, l := range path {
 				r, ok := e.read(x).(rec)
 				if !ok || !has(r.labels, l) {
-					e.refuse("%s's parameter %s has a part %s, and the record given has none: it is `record { %s }`", core.ShowName(f.(clo).def), core.Spell(p.Name), strings.Join(path, "."), labelled(p))
+					e.refuse("%s's parameter %s has a part %s, and the record given has none: it is `record { %s }`", core.ShowName(calledBy(f)), core.Spell(p.Name), strings.Join(path, "."), labelled(p))
 				}
 				x = e.get(r, l)
 			}
@@ -107,4 +115,12 @@ func labelled(p core.Pack) string {
 		out = append(out, strings.Join(path, ".")+" : …")
 	}
 	return strings.Join(out, ", ")
+}
+
+// calledBy is the name of the definition a call is of.
+func calledBy(f Val) string {
+	if g, ok := f.(glob); ok {
+		return g.name
+	}
+	return f.(clo).def
 }

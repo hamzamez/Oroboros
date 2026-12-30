@@ -20,6 +20,8 @@ import (
 type Program struct {
 	// Logic are the definitions that are the logic's, by qualified name: "spec" or "lemma" (ADR 0062, 0145).
 	Logic map[string]string
+	// ForOthers are the members of a family the compiler made at texts, for a proof there to be a proof at every sort (eval/family.go): no theorem of the program, and one that is not proven is refused nowhere but where it is used.
+	ForOthers map[string]bool
 	// keptCells are the cells a kept λ captures, by definition and name (kept.go).
 	// hostCells are the cells whose address a host keeps, each with its C type
 	// (core/keptstruct.go).
@@ -1131,9 +1133,9 @@ func (e *Env) LogicsOwn(p *Program, named func(string) []string) error {
 		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig, named) || !namesIt(p.Defs[q], q) || PartsOnly(q, p.Defs[q]) {
 			continue
 		}
-		if sig.Written != nil && !sig.Laws || sig.Ensures != nil {
+		if sig.Written != nil && !sig.Laws && !sig.OfSets || sig.Ensures != nil && !sig.InSet {
 			return fmt.Errorf("%s calls itself, so it is a function of the logic, which has a value at every element of its sets: it takes no `where` or `ensure`, "+
-				"and what is true of it is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
+				"and what is true of it past the set of its values is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
 		}
 		p.Logic[q] = "spec"
 	}

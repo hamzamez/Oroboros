@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 514 planted faults, registered so that a memo can key on the active ones.
+// 521 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -28,6 +28,7 @@ func init() {
 		"PlantAnswerNoArgument":          &PlantAnswerNoArgument,
 		"PlantAnswerTableUnowed":         &PlantAnswerTableUnowed,
 		"PlantAnswersHostSetUnsaid":      &PlantAnswersHostSetUnsaid,
+		"PlantAnswersInTexts":            &PlantAnswersInTexts,
 		"PlantAnswersKindUnasked":        &PlantAnswersKindUnasked,
 		"PlantAnyGridHasPlaces":          &PlantAnyGridHasPlaces,
 		"PlantAnyIsUnstated":             &PlantAnyIsUnstated,
@@ -190,6 +191,7 @@ func init() {
 		"PlantGeneralVerdict":            &PlantGeneralVerdict,
 		"PlantGivenMoreOpens":            &PlantGivenMoreOpens,
 		"PlantGivenOfOneCall":            &PlantGivenOfOneCall,
+		"PlantGivenRangeForgotten":       &PlantGivenRangeForgotten,
 		"PlantGivenSetUnread":            &PlantGivenSetUnread,
 		"PlantGivenUpHolds":              &PlantGivenUpHolds,
 		"PlantGuardForgotten":            &PlantGuardForgotten,
@@ -435,8 +437,11 @@ func init() {
 		"PlantSegmentsUnjoined":          &PlantSegmentsUnjoined,
 		"PlantSelfCompared":              &PlantSelfCompared,
 		"PlantSendsKept":                 &PlantSendsKept,
+		"PlantSetAtEveryUse":             &PlantSetAtEveryUse,
 		"PlantSetNameUnfolded":           &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":         &PlantSetNamesUnchecked,
+		"PlantSetOfAnyFunction":          &PlantSetOfAnyFunction,
+		"PlantSetOfItself":               &PlantSetOfItself,
 		"PlantShapeAcrossEntries":        &PlantShapeAcrossEntries,
 		"PlantShapeAnyCall":              &PlantShapeAnyCall,
 		"PlantShapeNetOff":               &PlantShapeNetOff,
@@ -484,6 +489,7 @@ func init() {
 		"PlantTheoryHeaderIsHosts":       &PlantTheoryHeaderIsHosts,
 		"PlantThrownAwayAsked":           &PlantThrownAwayAsked,
 		"PlantTrialOfBuffers":            &PlantTrialOfBuffers,
+		"PlantTriedIsOwed":               &PlantTriedIsOwed,
 		"PlantTruthIsANumber":            &PlantTruthIsANumber,
 		"PlantTupleCounted":              &PlantTupleCounted,
 		"PlantTwoHostSetsUnsaid":         &PlantTwoHostSetsUnsaid,
@@ -502,6 +508,7 @@ func init() {
 		"PlantUnknownSumPlain":           &PlantUnknownSumPlain,
 		"PlantUnknownsSortLeft":          &PlantUnknownsSortLeft,
 		"PlantUnsaidIsTrue":              &PlantUnsaidIsTrue,
+		"PlantUnseenUseAllowed":          &PlantUnseenUseAllowed,
 		"PlantUnselectedCompared":        &PlantUnselectedCompared,
 		"PlantUnstatedAtUnknowns":        &PlantUnstatedAtUnknowns,
 		"PlantUntoldExplained":           &PlantUntoldExplained,

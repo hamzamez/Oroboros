@@ -20,9 +20,13 @@ import (
 //	       | (set E S)
 //	E     := (const S) | (arg N) | (var S) | (add E E) | (sub E E) | (mul E E) | (div E E) | (rem E E) | (mod E E)
 //	       | (len E) | (at E E) | (sym S E…) | (ite P E E)
-//	       | (spec S (params S…) E E…), a spec applied, its equation the first E, in which (sym S E…) is the spec
+//	       | (spec S (params S…) P [(of P [P])] E E…), a spec applied, where its arguments are in their sets, what is so of its value, and of what is asked for that, and its equation the first E, in
+//	         which (sym S E…) is the spec
 //
 // S is a string; a constant is its decimal in a string, any size.
+
+// PlantSpecsLawsUnwritten writes that a spec's values lie in its set and not of what functions (TestASpecsSetIsReadBack).
+var PlantSpecsLawsUnwritten bool
 
 // PlantSpecUnprinted writes a spec's application as a symbol's, its equation lost (TestWhatIsProvenOfASpecIsTrue).
 var PlantSpecUnprinted bool
@@ -130,6 +134,14 @@ func (o specsOpen) expr(x *Expr) string {
 				ps[i] = quote(p)
 			}
 			parts = []string{"spec", quote(x.X), "(params " + strings.Join(ps, " ") + ")", append(slices.Clip(o), x.Spec).prop(x.Spec.In), append(slices.Clip(o), x.Spec).expr(x.Spec.Body)}
+			if x.Spec.Of != nil {
+				of := append(slices.Clip(o), x.Spec)
+				said := "(of " + of.prop(x.Spec.Of)
+				if x.Spec.Laws != nil && !PlantSpecsLawsUnwritten {
+					said += " " + of.prop(x.Spec.Laws)
+				}
+				parts = slices.Insert(parts, 4, said+")")
+			}
 		}
 		for _, a := range x.Args {
 			parts = append(parts, o.expr(a))
@@ -367,6 +379,17 @@ func (o specsRead) expr(t *core.Term) (*Expr, error) {
 		in[sp.Name] = sp
 		if sp.In, err = in.prop(args[2]); err != nil {
 			return nil, err
+		}
+		if head(args[3]) == "of" && len(args) > 4 && (len(args[3].Kids) == 2 || len(args[3].Kids) == 3) { // the set its values lie in, and what it asks of its functions
+			if sp.Of, err = in.prop(args[3].Kids[1]); err != nil {
+				return nil, err
+			}
+			if len(args[3].Kids) == 3 {
+				if sp.Laws, err = in.prop(args[3].Kids[2]); err != nil {
+					return nil, err
+				}
+			}
+			args = slices.Delete(slices.Clone(args), 3, 4)
 		}
 		if sp.Body, err = in.expr(args[3]); err != nil {
 			return nil, err

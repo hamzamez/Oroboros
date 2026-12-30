@@ -1337,6 +1337,7 @@ func ratUp(q *big.Rat) float64 { return -ratDown(new(big.Rat).Neg(q)) }
 // dfacts is the domain's analysis of one function: an interval for each
 // double, and for each table of doubles its elements' (array smashing).
 type dfacts struct {
+	spent int // the rounds worked out of loops so far (fewRounds)
 	d     *doubles
 	f     *Func
 	ints  []fact
@@ -1953,6 +1954,25 @@ func (a *dfacts) loop(s *Stmt) {
 			break
 		}
 	}
+	if rounds := a.fewRounds(s, cur); rounds > 0 {
+		wide := slices.Clone(cur)
+		cur = slices.Clone(init)
+		for range rounds {
+			eval()
+			next := slices.Clone(init)
+			if fr.hasC {
+				next = joinAllRV(next, true, fr.cont)
+			}
+			if slices.Equal(next, cur) {
+				break
+			}
+			cur = next
+		}
+		for i := range cur {
+			cur[i] = cur[i].meet(wide[i])
+		}
+		eval()
+	}
 	for k := 0; k < 3 && a.accumulate(s, body, init, cur, fr); k++ {
 		eval()
 	}
@@ -1965,6 +1985,36 @@ func (a *dfacts) loop(s *Stmt) {
 		}
 	}
 }
+
+// fewRounds is how many rounds of a loop bound what its widened facts do not, or 0.
+//
+// THEOREM. Let F take the facts at a loop's head to those its continues pass, and X₀ be the initial values', Xₖ₊₁ = X₀ ⊔ F(Xₖ). A loop of at most T back edges has at its head only what X_T holds: after k of them the state is in Xₖ, by
+// induction, F over-approximating one round and being monotone, and X_k ⊆ X_{k+1}. ∎ Nothing is asked of the step: a place doubled and a strength halved, which are no sum (Theorem A). It is worked out, so it is for a T of at most
+// roundsWorked, and for a loop in loops as long as roundsSpent lasts. PlantRoundTooFew works one round out too few; PlantRoundsNotWorked none, as before.
+func (a *dfacts) fewRounds(s *Stmt, cur []rv) int {
+	T := a.trips[s]
+	if PlantRoundsNotWorked || T == nil || !T.IsInt64() || T.Int64() > roundsWorked {
+		return 0
+	}
+	open := false
+	for i, p := range s.Sub[0].Params {
+		open = open || i < len(cur) && a.d.isDouble(p) && cur[i].mag() >= math.MaxFloat64
+	}
+	n := int(T.Int64())
+	if !open || a.spent+n > roundsSpent {
+		return 0
+	}
+	a.spent += n
+	if PlantRoundTooFew {
+		return n - 1
+	}
+	return n
+}
+
+const roundsWorked, roundsSpent = 64, 2048
+
+// PlantRoundTooFew and PlantRoundsNotWorked: fewRounds (TestALoopOfFewRoundsIsWorkedOut).
+var PlantRoundTooFew, PlantRoundsNotWorked bool
 
 // accumulate bounds each double loop parameter whose every continue passes it
 // through roundings onto F64 of additions and of contractions:

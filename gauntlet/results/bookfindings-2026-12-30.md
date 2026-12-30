@@ -7,6 +7,8 @@ A book explaining the compiler was written from its code. Its first findings are
 - **Code nothing calls**: 14 files that held a comment and no code, some 40 functions and fields nobody read, 514 lines less. No text changed of any example swept, four targets.
 - **A name in a refusal is of a length.** An operand was said by writing out what it is computed from, as a tree: 64 lines of `x = x + x - x` were a term of 2⁶⁴ parts, and the compile did not end. Past 400 parts it is said by its name. `PlantSaidOfAnySize`; 1.8 s now.
 - **A double's `where` bounds it as its set does.** `x ∈ F64 where -1000.0 <= x && x <= 1000.0` and `x ∈ set { x ∈ F64 : … }` are one claim (ADR 0062), and `round(F64, x * x)` was refused under the first alone. Read from what the header assumes, before the body's first operation. `PlantDoubleWhereUnread`.
+- **A loop of a known few rounds is worked out.** `p` doubled six times from 800 is 51,200 at most, and `round(F64, p * 2)` was refused: what a loop adds was bounded by its rounds (Theorem A), what it multiplies was not. A loop of at most T back edges has at its head only what T applications of its body reach, so for T up to 64 they are
+  applied, whatever the step is. `PlantRoundTooFew`, `PlantRoundsNotWorked`. These two are raylib's walls 26 and 27.
 - **The last put of a text hands it over.** A text put in n cells took n shares and was given back once; it takes n − 1. Only where each other use comes before, on every path. `PlantLastPutShares`, `PlantLastPutUnordered`.
 - **Comments of what was deleted** (the reducer, the type checker, the refinement layer, two library files that moved), and one refusal that named a file that is gone.
 
@@ -19,9 +21,9 @@ A book explaining the compiler was written from its code. Its first findings are
 
 | | |
 |---|---|
-| compile time | not measured; one walk more over a header's assumptions where doubles are, one over the puts of texts |
+| compile time | not measured; one walk more over a header's assumptions where doubles are, one over the puts of texts; at most 64 more turns of a loop whose double is not bounded otherwise, and 2,048 a function |
 | run time | a share and a release less for each text put more than once; not measured |
 | proofs | none changed of the corpus, to be counted by the check |
 | refusals changed | a double's `where`, accepted now; a name past 400 parts is said shorter |
-| compiler lines | −514 by the removal, +70 by the two rules |
+| compiler lines | −514 by the removal, +130 by the three rules |
 | language | nothing |

@@ -1215,7 +1215,8 @@ func (p *Program) arrows(name string) func() {
 		}
 		// and a predicate, of truth values, a symbol of the logic as well (ADR 0319). PlantPredicateNoSymbol.
 		truths := pure && arrowText(res) == "bool" && !PlantPredicateNoSymbol
-		if !overInts(res) && !truths || !pure && PlantImpureArrowUndecided {
+		texts := pure && arrowText(res) == "string" && !PlantSpecOfNoText // and one whose values are texts, as a function of the logic's may be
+		if !overInts(res) && !truths && !texts || !pure && PlantImpureArrowUndecided {
 			continue
 		}
 		// an arrow without `pure` is a symbol too, of no law: each application an unknown of its own (logic.go), so a claim that
@@ -1223,6 +1224,8 @@ func (p *Program) arrows(name string) func() {
 		pr := emit.Prim{Result: "int", Pure: pure, Form: "#"}
 		if truths {
 			pr.Result = "bool"
+		} else if texts {
+			pr.Result = "string"
 		}
 		ok := true
 		owed := pure // each argument's set is a range, or ℤ, and so is owed where the function is applied (header)

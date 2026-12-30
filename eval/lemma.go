@@ -301,6 +301,9 @@ func (p *Program) proveLogic() (err error) {
 	return nil
 }
 
+// PlantSpecOfNoText refuses a function of the logic whose values are texts, as before, and PlantSpecSortForgotten has its value a number (TestAFunctionOfTheLogicMayBeInTexts).
+var PlantSpecOfNoText, PlantSpecSortForgotten bool
+
 // spec is a spec's equation, its right side a term over its parameters.
 func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	if s, ok := p.specs[sym]; ok {
@@ -336,8 +339,14 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	// ONE THAT IS TRUE OR FALSE IS ITS CHARACTERISTIC FUNCTION χ, 1 where it holds and 0 where not: f(x̄) ⇔ φ is χ(x̄) = (if φ { 1 } else { 0 }), and what applies it reads χ(x̄) as a truth (symbolAt)
 	truth := p.denotes(sig.Result) == "bool"
 	_, _, ofRange := core.RangeEnds(p.denotes(sig.Result))
-	if r := p.denotes(sig.Result); r != "int" && !truth && !ofRange {
-		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers or truths, in a set of integers or `(Bool)`; one of another sort is not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
+	// A TEXT IS A TERM TOO: of texts the logic knows which are one and no more, and an equation says no more, s(n) = (if n = 0 { "" } else { s(n − 1) ++ t[n − 1] }) being of ι's of texts on both its sides. That it is a text, and no number to be added or ordered, is its sort (typeOf)
+	r := p.denotes(sig.Result)
+	if p.specSort == nil {
+		p.specSort = map[string]string{}
+	}
+	p.specSort[sym] = r
+	if r != "int" && !truth && !ofRange && (r != "string" || PlantSpecOfNoText) {
+		panic(refusal{msg: fmt.Sprintf("%s calls itself and is in %s: such a function's values are integers, truths or texts, in a set of integers, `(Bool)` or `(String)`; one of another sort is not built (ADR 0230)", core.ShowName(name), core.ShowSet(sig.Result))})
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	defer func(was map[string]string) { p.ofVar = was }(p.ofVar)
@@ -365,6 +374,9 @@ func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
 	})
 	if q == nil && strings.HasPrefix(why, core.ShowName(name)+" calls itself") { // said already, of a use of itself inside it
 		panic(refusal{msg: why})
+	}
+	if m, ok := p.madeAt[name]; ok && (q == nil || len(args) > 0) && core.Occurs(p.Defs[m.of], core.CasesName) {
+		panic(refusal{msg: fmt.Sprintf("%s calls itself at the whole of the set it is given, which would never end: a definition by the cases of its set calls itself at the sets its arm names, each a part of that one (ADR 0317)", core.ShowName(name))})
 	}
 	if q == nil || len(args) > 0 {
 		panic(refusal{msg: fmt.Sprintf("%s calls itself, so it is a function of the logic, and it is no term of it: %s", core.ShowName(name), why)})

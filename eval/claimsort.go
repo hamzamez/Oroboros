@@ -38,6 +38,8 @@ func (e *ev) typeOf(x *ir.Expr) string {
 		return e.typeOf(x.R)
 	case x.K == ir.ESym && strings.HasPrefix(x.X, `"`):
 		return "string"
+	case x.K == ir.ESym && x.Spec != nil && !PlantSpecSortForgotten:
+		return e.prog.specSort[x.X]
 	case x.K == ir.ESym:
 		if p, ok := e.tg.Prims.Get(x.X); ok && len(p.Results) <= 1 {
 			return e.prog.denotes(p.Result)

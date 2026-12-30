@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // TRIP-BOUNDED PARAMETERS (docs/spec/ir.md §7). The interval of a counter a
@@ -1006,11 +1007,18 @@ func (a *intervals) delta(v, p V, depth int) iv {
 	return a.deltaFrom(v, func(x V) bool { return a.pl(x) == pp }, depth)
 }
 
+// DifferencesAsked counts the values followed to know how each differs from another.
+var DifferencesAsked tally.N
+
+// PlantTableHasASize asks how a table changes at a round, as before (TestALoopThatWritesManyTablesIsCompiled).
+var PlantTableHasASize bool
+
 // deltaFrom is delta against a BASE: an interval containing ⟦v⟧ − e for some
 // value e the predicate accepts, wherever v is evaluated. For a parameter the
 // base is the parameter; for a buffer's element (elemRefine) it is any read
 // of the buffer.
 func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
+	DifferencesAsked.Inc()
 	if depth < 0 || v < 0 {
 		return ivTop
 	}
@@ -1023,6 +1031,10 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 	}
 	if base(v) {
 		return exactIV(0)
+	}
+	// A DIFFERENCE IS OF NUMBERS: a table written in a choice in a choice was followed through every arm it might have come by, and a loop that writes four tables of six fields has twenty-four of them, asked each against each (raylib's wall 55)
+	if int(v) < len(a.f.Types) && !isZ(a.f.Types[v]) && !PlantTableHasASize {
+		return ivTop
 	}
 	d := a.def[v]
 	if d == nil {

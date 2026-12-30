@@ -424,12 +424,8 @@ export fn main() { io.print_line(text((1815, "Ada"))) }
 
 <!-- gen go docs/book/code/sets/no-whole.oro -->
 ```
-oro: main, line 11: text(Int × String) calls itself and is in String: such a function's values are integers or truths, in a set of integers or `(Bool)`; one of another sort is not built (ADR 0230)
+oro: main, line 11: text(Int × String) calls itself at the whole of the set it is given, which would never end: a definition by the cases of its set calls itself at the sets its arm names, each a part of that one (ADR 0317)
 ```
-
-The refusal reads it as chapter 20 would: `text` for `Int × String` calling `text` for `Int ×
-String` is a function that calls itself, and such a function belongs to the logic. Its first four
-words are the ones to read.
 
 A part that has no arm is found the same way as a whole that has none. With the `Bool` arm taken
 out:

@@ -41,6 +41,7 @@ type Program struct {
 	claimed     map[string]status
 	unfolded    map[string]string         // each set read through its names (denotes)
 	specs       map[string]*ir.Spec       // the logic's functions, each with its equation (lemma.go)
+	specSort    map[string]string         // what the values of each are
 	ofVar       map[string]string         // the types of the parameters of the one whose equation is being read (claimsort.go)
 	laws        map[string]*ir.Law        // the host's, each with its promise (logic.go)
 	inProof     map[string]bool           // the lemmas being proven

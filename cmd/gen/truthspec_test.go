@@ -36,7 +36,7 @@ func TestAFunctionOfTheLogicIsATruth(t *testing.T) {
 		{"a truth added to", even + of("assert even(3) + 1 == 1"), "`+` takes numbers, and is given a truth"},
 		{"a comparison added to", of("assert (n < 101) + 1 == 2"), "`+` takes numbers, and is given a truth"},
 		{"a truth compared", of("assert (n < 101) < 2"), "`<` takes numbers, and is given a truth"},
-		{"of another sort still", "fn s(n ∈ Nat) (String) { if n == 0 { \"\" } else { s(n - 1) } }\n" + g, "one of another sort is not built"},
+		{"of another sort still", "fn s(n ∈ Nat) (Array(Int)) { if n == 0 { array { 1 } } else { s(n - 1) } }\n" + g, "one of another sort is not built"},
 	})
 	logicPlanted(t, &ir.PlantTruthHasNoEquation, "a truth's equation is known", even+of("assert even(4)"), "does not follow at its point: even(4)")
 	logicPlanted(t, &ir.PlantConditionUnread, "a use after the condition that guards it", "fn good(n ∈ Nat) (Bool) { n > 0 && good(n - 1) }\n"+g, "does not follow, so its equation may define nothing")

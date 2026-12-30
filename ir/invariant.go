@@ -413,37 +413,9 @@ func (x *prover) candidates(s *Stmt, goals, exits []presburger.Lin) []*cand {
 		}
 		add(l, true)
 	}
-	step := func(l presburger.Lin) {
-		add(l, false)
-		add(l.Add(one, 1), false)
-		add(l.Add(one, -1), false)
-	}
-	var arms func(r *Region)
-	arms = func(r *Region) {
-		ask := func(v V) {
-			x.sides(v, 0, func(l presburger.Lin) {
-				step(l)
-				step(l.Scale(-1))
-			})
-		}
-		for i := range r.Stmts {
-			q := &r.Stmts[i]
-			if q.Op == OIf {
-				ask(q.Args[0])
-			}
-			for _, sub := range q.Sub {
-				arms(sub)
-			}
-		}
-		if r.T == TBranch {
-			ask(r.Cond)
-			arms(r.Then)
-			arms(r.Else)
-		}
-	}
-	arms(body)
+	x.guardBounds(s, func(l presburger.Lin) { add(l, false) })
 	for _, g := range goals {
-		step(g)
+		add(g, false)
 		for _, m := range ms { // what the first turn makes true
 			if up, ok := moving(m); ok && up {
 				z := m.p.Add(m.z, -1)
@@ -494,14 +466,6 @@ func (x *prover) candidates(s *Stmt, goals, exits []presburger.Lin) []*cand {
 			add(by.Add(x.lin(p), -1).Add(one, -1), false)
 			if d.Op == ORem {
 				add(by.Add(x.lin(p), 1).Add(one, -1), false)
-			}
-		}
-	}
-	// the octagon's differences (Miné 2006): one variable at most another, wherever both stand
-	for i, a := range ms {
-		for j, b := range ms {
-			if i != j {
-				add(a.p.Add(b.p, -1), false)
 			}
 		}
 	}
@@ -595,6 +559,100 @@ func ratio(a, b []*big.Int) (c int64, eq, ok bool) {
 	}
 	return c, eq && c > 0, true
 }
+
+// guardBounds gives keep the bounds that a comparison asked in a turn of s's loop leaves true at the next turn (the image of a guard by a turn, Cousot and Halbwachs 1978; its constant computed, where each bound was tried at three). A turn that
+// goes on after `i < n` with i + 1 leaves n − i ≥ 0. Of a comparison and of its negation, each a bound l ≥ 0 where it is so, a turn that takes d of l leaves l + d ≥ 0, and d is the most that any turn takes: where each says its next
+// state by a number more or less, it is that number. Where one does not, as `again(word_end(src, i))`, the next state is within the same bound or at its end, and both are asked. Of i ≠ n nothing is taken: n − i ≥ 0 and n − i ≠ 0 is n − i ≥ 1.
+//
+// Each is a candidate still, and is kept where the first state and every next one prove it.
+func (x *prover) guardBounds(s *Stmt, keep func(presburger.Lin)) {
+	body, one := s.Sub[0], presburger.Const(1)
+	var next []map[string]presburger.Lin
+	for _, e := range exitsOf(body, TContinue) {
+		next = append(next, x.state(s, e))
+	}
+	bound := func(l presburger.Lin) {
+		most, said := new(big.Int), true
+		for _, st := range next {
+			to := presburger.ConstBig(presburger.KOf(l))
+			for _, xc := range l.Terms() {
+				t, moves := st[xc.X]
+				if !moves {
+					t = presburger.Var(xc.X)
+				}
+				to = to.Plus(t, xc.C)
+			}
+			took, ok := number(l.Add(to, -1))
+			if !ok {
+				said = false
+			} else if took.Cmp(most) > 0 {
+				most = took
+			}
+		}
+		if most.Sign() > 0 && !PlantGuardUnmoved {
+			keep(l.Plus(one, presburger.ZBig(most)))
+			return
+		}
+		keep(l)
+		if !said {
+			keep(l.Add(one, 1))
+		}
+	}
+	var asked func(v V, depth int)
+	asked = func(v V, depth int) {
+		v = x.rep(v)
+		c := x.def[v]
+		if c == nil || depth > 4 {
+			return
+		}
+		if c.Op == OIf {
+			asked(c.Args[0], depth+1)
+			for _, r := range c.Sub {
+				if r.T == TYield && x.nth[v] < len(r.Args) {
+					asked(r.Args[x.nth[v]], depth+1)
+				}
+			}
+			return
+		}
+		if len(c.Args) != 2 || !isZ(x.f.Types[c.Args[0]]) || !isZ(x.f.Types[c.Args[1]]) {
+			return
+		}
+		up := x.lin(c.Args[1]).Add(x.lin(c.Args[0]), -1)
+		down := up.Scale(-1)
+		switch c.Op {
+		case OLt, OGe:
+			bound(up.Add(one, -1))
+			bound(down)
+		case OLe, OGt:
+			bound(up)
+			bound(down.Add(one, -1))
+		case OEq, ONe:
+			keep(up)
+			keep(down)
+		}
+	}
+	var arms func(r *Region)
+	arms = func(r *Region) {
+		for i := range r.Stmts {
+			q := &r.Stmts[i]
+			if q.Op == OIf {
+				asked(q.Args[0], 0)
+			}
+			for _, sub := range q.Sub {
+				arms(sub)
+			}
+		}
+		if r.T == TBranch {
+			asked(r.Cond, 0)
+			arms(r.Then)
+			arms(r.Else)
+		}
+	}
+	arms(body)
+}
+
+// PlantGuardUnmoved keeps of a guard what it says before the turn, though the turn takes from it (TestAGuardIsWhatATurnLeavesOfIt).
+var PlantGuardUnmoved bool
 
 // sides are the differences of the comparisons a truth value is made of.
 func (x *prover) sides(v V, depth int, f func(presburger.Lin)) {

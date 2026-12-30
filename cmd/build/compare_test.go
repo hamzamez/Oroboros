@@ -71,3 +71,13 @@ func TestCompareIsTheOrderOfTheParts(t *testing.T) {
 	answersOn(t, comparedSrc("record { at ∈ 0..2 × Bool, size ∈ F64 }", `record { at : ((i * 7) mod 3, i mod 2 == 0), size : if i mod 5 < 2 { 1.5 } else { round(F64, 0.1) } }`),
 		strings.Join(append(want, "0"), " "), "go", "windows")
 }
+
+// A COMPARE THAT IS NO ORDER IS REFUSED WHERE IT IS GIVEN TO A SORT: the module says nothing of itself that a program must trust. Two truth values each after the other are no order.
+func TestACompareThatIsNoOrderIsRefused(t *testing.T) {
+	t.Parallel()
+	src := comparedSrc("Bool", "i mod 2 == 0")
+	oneBroken(t, "compare", src, [][3]string{
+		{"if u == v { 0 } else if u { 1 } else { -1 }", "if u == v { 0 } else { 1 }", "sort.by(Bool) requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u)"},
+	})
+	answersOn(t, src, strings.Repeat("false ", 15)+strings.Repeat("true ", 15)+"0", "go")
+}

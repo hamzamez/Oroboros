@@ -12,7 +12,8 @@ import (
 func TestACallPastACrashIsTheCrash(t *testing.T) {
 	const src = "fn pow(x ∈ Int, k ∈ Int, n ∈ Int) (Int) where n > 0 { x * k mod n }\n" +
 		"fn positive(n ∈ Int) (1..) { if n > 0 { n } else { abandon(\"not positive\") } }\n" +
-		"export fn f(b ∈ Int, t ∈ Array(Int)) (Int) { (p, q) = if len(t) == 2 { (positive(t[0]), positive(t[1])) } else { (1, 1) }; pow(b, b mod positive(p - 1), p) + q }\n"
+		"set Held = 'full(1..) ∪ 'empty\n" + // a constructor's `case` is written in each arm, so in one p is 1
+		"export fn f(b ∈ Int, t ∈ Array(Int)) (Int) { case if len(t) == 2 { 'full(positive(t[0])) } else { 'full(1) } { 'full(p) -> pow(b, b mod positive(p - 1), p); 'empty -> 0 } }\n"
 	if _, err := genGo(t, src); err != nil {
 		t.Errorf("a correct program: %v", err)
 	}

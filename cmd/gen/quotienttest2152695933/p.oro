@@ -1,0 +1,1 @@
+export fn get(t ∈ Array(Int), i ∈ Int, n ∈ Int) (Int) where 0 <= i && i <= n && n <= len(t) { t[i] }

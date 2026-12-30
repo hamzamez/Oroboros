@@ -651,9 +651,6 @@ func conjunctsOf(p *Prop) []*Prop {
 
 // inSetByFact is whether what is known of an argument by its interval puts it in its set's end c, x >= k or x <= k, m the arguments by their parameters' names.
 func (x *prover) inSetByFact(c *Prop, m map[string]*Expr, args []V) bool {
-	if c.K == PForall && !PlantElementsByFactUnread {
-		return x.elementsByFact(c, m, args)
-	}
 	if c.K != PCmp || c.L.K != EVar || c.R.K != EConst {
 		return false
 	}
@@ -678,42 +675,6 @@ func (x *prover) inSetByFact(c *Prop, m map[string]*Expr, args []V) bool {
 	}
 	return c.Rel == "ge" && lo != nil && lo.Cmp(c.R.N) >= 0 || c.Rel == "le" && hi != nil && hi.Cmp(c.R.N) <= 0
 }
-
-// elementsByFact is whether each entry of a table is known by what it holds to lie in the set c says, ∀ i, 0 <= i && i < len(t) : lo <= t[i] <= hi. The equation stood under that otherwise, and each
-// use of it, of which a proof by the parts of a table has several, was one more case the table's own type had settled.
-func (x *prover) elementsByFact(c *Prop, m map[string]*Expr, args []V) bool {
-	var of string
-	for _, e := range conjunctsOf(c.Subs[1]) {
-		if e.K != PCmp || e.L.K != EAt || e.L.L.K != EVar || e.L.R.K != EVar || e.L.R.X != c.X || e.R.K != EConst || of != "" && of != e.L.L.X {
-			return false
-		}
-		of = e.L.L.X
-	}
-	a := m[of]
-	if a == nil || a.K != EArg || a.I >= len(args) {
-		return false
-	}
-	from, below := false, false
-	for _, d := range conjunctsOf(c.Subs[0]) { // of its own places, all it says anything of
-		isX := func(e *Expr) bool { return e.K == EVar && e.X == c.X }
-		from = from || d.K == PCmp && d.Rel == "le" && d.L.K == EConst && d.L.N.Sign() == 0 && isX(d.R) || d.K == PCmp && d.Rel == "ge" && isX(d.L) && d.R.K == EConst && d.R.N.Sign() == 0
-		below = below || d.K == PCmp && d.Rel == "lt" && isX(d.L) && d.R.K == ELen && d.R.L.K == EVar && d.R.L.X == of
-	}
-	f := x.fact(args[a.I])
-	if !from || !below || !f.hasEl || f.el.bot {
-		return false
-	}
-	for _, e := range conjunctsOf(c.Subs[1]) {
-		if e.Rel == "ge" && !f.el.nlo && f.el.lo.big().Cmp(e.R.N) >= 0 || e.Rel == "le" && !f.el.phi && f.el.hi.big().Cmp(e.R.N) <= 0 {
-			continue
-		}
-		return false
-	}
-	return true
-}
-
-// PlantElementsByFactUnread asks of a table's entries what its type says each time an equation is used (TestATablesTypeSaysWhatItHolds).
-var PlantElementsByFactUnread bool
 
 // self is the wrong equation of PlantSpecWrongArgument: each application inside e read at the whole's own arguments.
 func (e *Expr) self(of *Expr) *Expr {

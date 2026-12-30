@@ -47,6 +47,19 @@ What is left after A to D is refused, and the refusal names the loop, the claim,
 
 Each step keeps the emitted text, or is accepted with its reason; a planted fault for each rule (a turn's change off by one, a guard not read at the last turn, a strategy stopped early). The searches of false claims run at each step, for a rule that is wrong here proves something false.
 
+## 5a. What had to be found is kept
+
+Checking a fact is cheap and finding one is not. Four proven programs, compiled as they are and with one written invariant taken out (from an empty store, a check beside it, so rough):
+
+| program | as written | one taken out |
+|---|---|---|
+| merge | 0.39 s | refused after 4.0 |
+| the sieve | 0.86 | refused after 7.8, or 32.4, by which one |
+| merge sort | 2.31 | refused after about 11, for three of them; accepted in 1.52 for the fourth |
+| binary search | 0.45 | refused after 0.78 |
+
+So a claim that is needed makes a compile faster, and one that is not needed makes it slower: it is one more thing to prove. What follows is that **what the compiler had to find, it keeps**: a loop's facts are stored beside its proof, under the text of the loop and of what it reads, and the next compile only checks them. A stored fact is not believed, so a wrong store costs time and no wrong answer.
+
 ## Not proposed
 
 - **Deciding everything by the machine's finite word.** A state of two 64-bit words is finite, so R is computable in principle, in 2¹²⁸ steps. And an integer here is no word.

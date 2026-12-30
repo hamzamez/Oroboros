@@ -9,13 +9,19 @@
 5. **`x ^ 3` was a loop of three rounds**, each asking which digits of 3 were left. An exponent that is known, 64 at most, is its products: two for a cube, five for a thirteenth power. `PlantKnownPowerLooped`.
 6. **The arms of a choice, each in a word and the two in none**, were held in two words (the night check's own finding, by the law of a choice of one value twice, seed 1019939340691). `x = if a < b { e } else { e }` of a natural e: one arm's interval goes below 0, the other's past the signed word, and neither was asked of the other's word. Both are, where what the choice is of is in none. `PlantJoinsArmsUnasked`.
 
+## Found by the raylib session's programs, before the merge
+
+- **A compile that did not end**, this branch's own: `games/roundelay/test.oro` went past 7 GB where main takes 53 s. A claim's terms are shared while it is made and written out by whoever reads it. A point turned seventy times, each of its numbers used twice in the next, is a few hundred terms and 2^198 parts. A loop in a claim had stopped it before, until a loop whose rounds are known was read as its rounds ([comparing](comparing-2026-12-30.md)). A term grows so only through a name used twice, so its size is asked where a name in a claim is bound, 65,536 parts at most; a claim that says more is proven at its elements, whose calls are run as code, and code shares what it computes. The program compiles in 32 s. `PlantTermOfAnySize`, `eval/termsize_test.go`.
+- **A host call declared to answer `()` that writes a cell it is lent** answered what C's function did (their wall 53): it is the unit, as any other is.
+- **A refusal that names what takes a thing** named twenty-five functions for an image never unloaded, `UnloadImage` the last but one (their wall 54). It names those after which nothing is owed, and which a program can call. `PlantTakersAll`.
+
 ## Paid and bought
 
 - **Emitted text**: of 487 programs a target, 23 change on Windows, 18 on Go, 4 on the browser's JavaScript and 5 on the JVM; the rest is main's to the byte. No program is refused that was not. Go's `etag` is 185 lines where it was 353, `letter` 345 of 372, `levels` 236 of 263. On Windows a loop that writes zeros, a byte a round, is one call of `RtlZeroMemory` or none, the block being the host's zeroed one; where a program had no such call before, its helper is in the text, so `figures` grows by 131 lines.
 - **Proofs counted**: fewer, with the loops that are gone: each such loop was one proven to end and one operation inside its word.
 - **Compile time**: within 10% of main's of the ten longest (hills 34.7 and 36.2 s, who 50.6 and 48.0, unitless 51.6 and 48.8, from empty stores at one moment).
 
-- **Compiler**: about 330 lines in. **Language**: nothing. **Refusals**: none changed but in the values one says.
+- **Compiler**: about 430 lines in. **Language**: nothing. **Refusals**: none changed but in the values one says.
 - **Run time**: owed. The loops taken out wrote each new buffer once, 4,096 bytes at a time in most.
 
 ## Not mended, of what was found

@@ -1407,10 +1407,21 @@ func (r *hostRun) believed(s *Stmt) bool {
 	if !s.Claim.Theorem || r.asks != nil && !PlantProvenElsewhereUnread { // of the answer of a function that is not run, it is what the answer is drawn by
 		return true
 	}
-	of, _, _ := strings.Cut(s.Claim.Of, "#")
+	// by the name it was declared under: `#raw:go/os/File:ReadAt` was cut before its first letter, and the host's word taken for the program's proof (PlantRawCallsWordProven)
+	name := s.Claim.Of
+	if d, raw := emit.DeclaredName(name); raw && !PlantRawCallsWordProven {
+		name = d
+	}
+	of, _, _ := strings.Cut(name, "#")
 	_, host := r.tg.Prims.Get(of)
+	if !host && of != "" {
+		_, host = r.tg.Prims.Get(emit.RawName(of)) // a declaration taken apart is a definition over its raw call
+	}
 	return host && !PlantHostsWordProven
 }
+
+// PlantRawCallsWordProven asks of a run what a raw call's declaration promises, as before (TestARunGoesIntoABody).
+var PlantRawCallsWordProven bool
 
 // PlantProvenElsewhereUnread has a run of claims draw what a function of the program answers whatever is proven of it (TestARunSaysNothingOfWhatItCannotCheck).
 var PlantProvenElsewhereUnread bool

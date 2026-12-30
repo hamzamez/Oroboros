@@ -43,9 +43,9 @@ func TestAnOptionalArgumentBesideACell(t *testing.T) {
 	}
 	at := func(src, last string) string { return strings.ReplaceAll(src, "LAST", last) }
 	ask("68 bytes, and 68 said", at(wellKnown, "67"), "")
-	ask("67 bytes, and 68 said", at(wellKnown, "66"), "68 <= len(pSid), which does not hold")
+	ask("67 bytes, and 68 said", at(wellKnown, "66"), "requires cbSid <= len(pSid), which is false, with pSid = a table, cbSid = 68")
 	ask("a part of a table beside a 'none", at(encrypt, "16"), "")
-	ask("a part past its end", at(encrypt, "65"), "65 <= len(b) is false")
+	ask("a part past its end", at(encrypt, "65"), "b[0:65] is a segment, a part of its table, and its ends are outside it")
 	if !planted.Due(t) {
 		return
 	}

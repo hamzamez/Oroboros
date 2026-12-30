@@ -1,9 +1,14 @@
 package build
 
 import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
@@ -80,9 +85,6 @@ func TestATableIsCsArray(t *testing.T) {
 	}
 	const both = "a = alloc(array { i - k : i ∈ 0..3 })\nio.print_int(held.ints(a, 4))\nio.print_int(held.shorts(a, 4))"
 	refused(both, "one table is held in two ways")
-	if got := ctableRun(t, "windows", "", both); strings.Contains(got, "W11") {
-		t.Errorf("a table of two widths is refused by what is given back: %s", got)
-	}
 	refused("a = array { round(F64, (i + k) ÷ 10) : i ∈ 0..3 }\nshow(held.weigh(a, 4))", "one table is held in one way")
 	if !planted.Due(t) {
 		return
@@ -102,8 +104,23 @@ func TestATableIsCsArray(t *testing.T) {
 		t.Errorf("PlantPointerWidthUnasked: nothing asks the two widths, and it is\n%s", got)
 	}
 	ir.PlantPointerWidthUnasked = false
+	// asked of the emitter alone: a build compiles once more, giving nothing back, and says that one's reason
+	dir := t.TempDir()
+	src := filepath.Join(dir, "p.oro")
+	for name, text := range map[string]string{src: "use held\nuse io\nuse os\nexport fn main() {\nk = len(os.Args()) mod 10\n" + both + "\n}\n",
+		filepath.Join(dir, "held", "windows.oro"): strings.NewReplacer("TARGET", "windows", "MORE", "").Replace(ctableHeld)} {
+		if err := errors.Join(os.MkdirAll(filepath.Dir(name), 0o755), os.WriteFile(name, []byte(text), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	emitted := func() string {
+		return fmt.Sprint(gen.Run(gen.Options{Target: "windows", Name: "t", Package: "main", Out: filepath.Join(dir, "t.ll"), Targets: "../../targets", Path: "../../lib", Src: src}))
+	}
+	if got := emitted(); !strings.Contains(got, "one table is held in two ways") {
+		t.Errorf("a table of two widths, emitted: %s", got)
+	}
 	ir.PlantWidthsUnsaid = true
-	if got := ctableRun(t, "windows", "", both); !strings.Contains(got, "W11") {
+	if got := emitted(); !strings.Contains(got, "W11") {
 		t.Errorf("PlantWidthsUnsaid: what is given back is asked first, and says no reason of the program's, and here\n%s", got)
 	}
 	ir.PlantWidthsUnsaid = false

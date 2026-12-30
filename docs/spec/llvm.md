@@ -424,6 +424,8 @@ triple (ADR 0126).
 | a host type `host "i32"`, or `i8`, `i16`, `i64`: a number of C's that names a thing (ADR 0305) | the integer, `iw` | as it is, held at that width | as it is |
 | `Option(K)`, K a handle kind (ADR 0146) | K, `ptr` | some(h) ↦ h, none ↦ `null` | the declaration's `niche` ↦ none, h ↦ some(h) |
 | `String`, `where nulfree(a)` | `const char *`, `ptr` | its bytes, s + 8 (§4) | — |
+| `Array(E)`, E one of the integers above, `llvm.float` or `llvm.double` (ADR 0323) | `const E*`, or `E*` where C writes it, `ptr` | the address of its first element, s + 8 (§4); the call asks its width, `sizeof(E)`, of the table | the table |
+| `Array(R)`, R a record whose layout (§6b) has every field of one C type | `const R*`, `ptr` | the columns laid side by side in the layout's order, a table of the call's own | — |
 | ∅, or `host stmt` | `void` | — | — |
 
 **A program has no addresses** (ADR 0084 item 3, `core/address.go`, finding 213). An operation over `ptr` has a
@@ -451,23 +453,23 @@ declaration's parameters and results:
 
 | written | C argument | printed |
 |---|---|---|
-| `x` | the parameter by its C type (the table above); a byte table decays to its first element, s + 8 (§4); a bare struct by value (ADR 0129) | as above |
-| `len(s)`, s a byte table | its length, as the C integer its `where` bounds it in: `len(s) <= 2^32-1` is a DWORD | the length at s, then `trunc` |
+| `x` | the parameter by its C type (the table above); a table decays to its first element, s + 8 (§4); a bare struct by value (ADR 0129) | as above |
+| `len(s)`, s such a table | its length in elements, as the C integer its `where` bounds it in: `len(s) <= 2^32-1` is a DWORD | the length at s, then `trunc` |
 | `size(r)`, r a struct the call takes by its address | the size of r's layout on the triple, C's `sizeof` (ADR 0200) | a constant of the prototype's type |
 | `"RICHEDIT50W"` | a C string constant, its bytes and a NUL, where the prototype has a C string: the member a C function indexes by a name (ADR 0201); a NUL in it is refused | the constant's address |
 | an integer parameter where the prototype has a pointer | the pointer it carries, a message's lParam (ADR 0200) | `inttoptr` |
 | `&x`, x a parameter whose set is a C struct | &x of a fresh copy of x's encoding, `const T*` (ADR 0130) | the copy's address, `ptr` |
 | `&r`, r a result | the address of a fresh cell of r's set, which r is after the call (ADR 0131); of `Option(K)`, K a handle, a cell that starts NULL, and `'none` is NULL read back | an `alloca`, read after the call |
-| `&b[lo]`, b a byte table, lo ∈ ℕ ∩ W, `where` lo ≤ len(b) | &b[lo] | `getelementptr inbounds i8, ptr s, i64 8`, then `getelementptr inbounds i8, ptr %c, i64 lo` |
+| `&b[lo]`, b such a table, lo ∈ ℕ ∩ W, `where` lo ≤ len(b) | &b[lo] | `getelementptr inbounds i8, ptr s, i64 8`, then `getelementptr inbounds i8, ptr %c, i64 lo · sizeof(E)` |
 | `NULL` | C's null pointer | `ptr null` |
 | `...` | none: the prototype's own, after the arguments it names. The function is then of any number of arguments, and what follows is what this declaration gives it, each of a type C passes there: a double and no `float`, 32 bits or more | the function's type at the call, `call i32 (ptr, ...) @F(…)`, and in its `declare`; never `stdcall` |
 | `k`, an integer, in a family's member (ADR 0141) | the constant, of the prototype's parameter set at its position, within it | `iw k`, w that set's width |
 
 `&x` is decided by its binder: a parameter is `const T*`, a result an out-cell. Nothing else of C is
 written here: no casts, arithmetic, macros or fields; a constant only in a family's member. The term is **linear**: every parameter appears
-exactly once, except that a byte table's address appears once and its length at most once, the
+exactly once, except that a table's address appears once and its length at most once, the
 product (address, length) taken apart (ADR 0132); every result written `&r` appears once, and the
-one result not written so is the C function's own return. **A segment** b[lo:hi] passed at a byte
+one result not written so is the C function's own return. **A segment** b[lo:hi] passed at a
 table parameter s is not formed as a table: s is &b[lo] and len(s) is hi − lo, its domain the
 segment's own, 0 ≤ lo ≤ hi ≤ len b, decided where the program writes it (ADR 0084, 0132).
 

@@ -186,6 +186,15 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 		}
 		return false
 	}
+	// a store that follows a place in the life of one table: asked from where any name it goes by is made, for a table that is made anew each round is not the last round's
+	inIts := func(cls V, at, store loc) bool {
+		for v, d := range c.def {
+			if d.r != nil && find(V(v)) == cls && c.under(d.r, at) && c.under(d.r, store) && c.mayFollow(d.r, at, store) {
+				return true
+			}
+		}
+		return false
+	}
 	var held []V // the tables it was put in, which have it as long as they are used, whatever region it was read in
 	if !PlantHeldUnseen {
 		for _, st := range append(slices.Clone(c.stored), c.keyed...) {
@@ -209,8 +218,8 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 		for _, m := range names {
 			md := c.def[m]
 			// WHAT IS KEPT IS USED FOR GOOD, by who keeps it: no store after the read comes after its last use, and the arm it was read in is no end of it
-			if w.at != md && (!PlantKeptUseEnds || c.w11) && c.mayFollow(c.f.Body, md, w.at) &&
-				slices.ContainsFunc(c.uses[m], func(u use) bool { return u.kind == useEscape && u.at != w.at }) {
+			if w.at != md && (!PlantKeptUseEnds || c.w11) &&
+				slices.ContainsFunc(c.uses[m], func(u use) bool { return u.kind == useEscape && u.at != w.at }) && inIts(find(w.a), md, w.at) {
 				return true
 			}
 			if !c.under(md.r, w.at) || w.at == md || !c.mayFollow(md.r, md, w.at) {

@@ -139,6 +139,7 @@ func TestAWordAHostKeepsIsItsOwn(t *testing.T) {
 		{"by a name", table + "h = t[0]\nif nulfree(h) { ignore(held.keep(h)) } else { () }\n" + over},
 		{"read in the arm that gives it", table + "if nulfree(t[0]) { ignore(held.keep(t[0])) } else { () }\n" + over},
 		{"in a loop", table + "loop i = 0 { i >= 2 -> (); else -> { h = t[i]; if nulfree(h) { ignore(held.keep(h)) } else { () }; again(i + 1) } }\n" + over},
+		{"read after the store, in a loop", table + "loop i = 0 { i >= 3 -> (); else -> { t[0] := \"w\" ++ decimal(n + i); if nulfree(t[0]) { ignore(held.keep(t[0])) } else { () }; again(i + 1) } }\nlen(utf8_encode(t[1]))"},
 		{"its bytes", table + "ignore(held.hold(utf8_encode(t[0])))\n" + over},
 		{"a map's value", "var m := map(8)\nm[\"a\"] := \"w\" ++ decimal(n + 447)\nh = case m[\"a\"] { 'some(s) -> s; 'none -> \"\" }\nif nulfree(h) { ignore(held.keep(h)) } else { () }\nm[\"a\"] := \"w\" ++ decimal(n + 1905)\nlen(m)"},
 	}

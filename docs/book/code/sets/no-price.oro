@@ -1,0 +1,10 @@
+use io
+
+fn text(S, x ∈ S) (String) {
+    case S {
+        Int    -> decimal(x)
+        String -> x
+    }
+}
+
+export fn main() { io.print_line(text(D(2, 0..1000), 12.5)) }

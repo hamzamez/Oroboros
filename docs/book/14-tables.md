@@ -910,6 +910,191 @@ language, a loop of `len`, `==` and `<`, the same on every platform, and measure
 own `slices.Compare`. A rule is compared as it is read, so no reversed table is built here
 either. Chapter 10's order on strings is this one, applied to two strings' UTF-8 bytes.
 
+### A table of prices
+
+Chapter 9's numbers with a point go into a table as integers do. A set for the elements says
+how many places they have, and the first thing to try is a price with one place too many:
+
+<!-- file docs/book/code/tables/no-price.oro -->
+```oro
+use io
+use num
+
+fn first(t ∈ Array(D(2, 0..1000))) (D(2, 0..1000)) where len(t) > 0 { t[0] }
+
+export fn main() {
+    io.print_line(num.decimal(first(array { 12.50, 3.995 }), 2))
+}
+```
+
+<!-- gen go docs/book/code/tables/no-price.oro -->
+```
+oro: main, line 7: first's parameter `t[1]` is declared in D(2, 0..1000), and 3.995 is not in it
+```
+
+`D(2, 0..1000)` is the amounts with two places (§9.5), and 3.995 has three. The refusal names
+the entry. With prices that are prices:
+
+<!-- file docs/book/code/tables/prices.oro -->
+```oro
+use io
+use num
+
+fn total(t ∈ Array(D(2, 0..1000))) (D(2, 0..100000)) where len(t) <= 100 {
+    loop i = 0, s = 0.00 {
+        i >= len(t) -> s
+        else        -> again(i + 1, s + t[i])
+    }
+}
+
+export fn main() {
+    prices = array { 12.50, 3.99, 0.25 }
+    io.print_line(num.decimal(total(prices), 2))
+    io.print_line(num.decimal(prices[1] * 2, 2))
+}
+```
+
+<!-- run go docs/book/code/tables/prices.oro -->
+```
+16.74
+7.98
+```
+
+<!-- run windows docs/book/code/tables/prices.oro -->
+```
+16.74
+7.98
+```
+
+Nothing about the loop is new. `t[i]` is a number with a point, `s + t[i]` is exact, and the
+sum is 16.74 and not 16.740000000000002.
+
+§9.10 said how one such number is held: as a whole number of hundredths, the hundred known to
+the compiler and written nowhere. **A table of them is a table of those whole numbers, and the
+whole table has one denominator.** Here is `total` as an entry point, with a second function
+that halves a table of integers:
+
+<!-- file docs/book/code/tables/prices-gen.oro -->
+```oro
+export fn total(t ∈ Array(D(2, 0..1000))) (D(2, 0..100000)) where len(t) <= 100 {
+    loop i = 0, s = 0.00 {
+        i >= len(t) -> s
+        else        -> again(i + 1, s + t[i])
+    }
+}
+
+export fn halves(t ∈ Array(0..1000)) (Array(D(1, 0..500))) {
+    array { t[i] ÷ 2 : i ∈ 0..len(t) - 1 }
+}
+```
+
+<!-- gen go docs/book/code/tables/prices-gen.oro -->
+```go
+func TablesHalves(v0 []uint16) []uint16 {
+    var n2 int = len(v0)
+    v2 := make([]uint16, n2)
+    for v3 := 0; v3 < n2; v3++ {
+        var e2 int
+        e2 = (int(v0[v3]) * 5)
+        v2[v3] = uint16(e2)
+    }
+    return v2
+}
+…
+func TablesTotal(v0 []uint32) int {
+    var v8 int = 0
+    var v9 int = 0
+    for ; ; v8 = (v8 + 1) {
+        if (v8 >= len(v0)) {
+            break
+        }
+        v9 = (v9 + int(v0[v8]))
+        continue
+    }
+    return v9
+}
+```
+
+`TablesTotal` takes a `[]uint32`, the prices in cents, and adds integers. No entry carries its
+denominator, and no division is anywhere. `TablesHalves` is odder at first sight: to halve, it
+multiplies by 5. Its answer is declared in tenths, so 7 ÷ 2, which is 3.5, is held as 35, and
+35 is 7 × 5.
+
+One denominator for the whole table is a rule, and it can be broken. Two tables on different
+grids cannot be one table:
+
+<!-- file docs/book/code/tables/no-grids.oro -->
+```oro
+export fn first(cheap ∈ Bool, a ∈ Array(D(2, 0..1000)), b ∈ Array(D(3, 0..1000))) (D(3, 0..1000))
+    where len(a) > 0 && len(b) > 0 {
+    t = if cheap { a } else { b }
+    t[0]
+}
+```
+
+<!-- gen go docs/book/code/tables/no-grids.oro -->
+```
+oro: first: a table of numbers is declared on the grid 10⁻2ℤ, and what is stored in it is on 10⁻3ℤ: round it there (ADR 0318)
+```
+
+`t` is `a` or `b`, one in hundredths and the other in thousandths. Two single numbers could meet
+here, since the compiler would multiply the coarser one by ten. A table cannot be multiplied
+without making a copy of it, which nobody wrote, so the program is refused, and the words `round
+it there` say what to write: a rule that rounds each entry onto the other grid, `array {
+round(D(3, 0..1000), a[i]) : i ∈ 0..len(a) - 1 }`.
+
+Doubles go into a table too, and so does C's `float` (§9.11):
+
+<!-- file docs/book/code/tables/readings.oro -->
+```oro
+use num
+
+set Reading = set { x ∈ F64 : -1000 <= x && x <= 1000 }
+
+export fn mean(t ∈ Array(Reading)) (F64) where len(t) > 0 && len(t) <= 1000 {
+    loop i = 0, s = round(F64, 0) {
+        i >= len(t) -> round(F64, s ÷ len(t))
+        else        -> again(i + 1, round(F64, s + t[i]))
+    }
+}
+
+export fn third(t ∈ Array(num.F32)) (num.F32) where len(t) > 2 { t[2] }
+```
+
+<!-- gen go docs/book/code/tables/readings.oro -->
+```go
+func TablesMean(v0 []float64) float64 {
+    var v11 int = 0
+    var v12 float64 = 0.0
+    var v10 float64
+    for ; ; v11 = (v11 + 1) {
+        if (v11 >= len(v0)) {
+            v10 = (v12 / (float64(len(v0))))
+            break
+        }
+        v12 = (v12 + v0[v11])
+        continue
+    }
+    return (v10 + 0.0)
+}
+```
+
+A table of doubles is Go's `[]float64`, and the loop is the one a Go programmer writes. The set
+`Reading` is there for §9.11's reason: a sum of a thousand doubles must be proven not to
+overflow, and a thousand readings of at most a thousand cannot.
+
+On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C calls an array of
+`float`, four bytes an entry, and each one is widened to a double as it is read:
+
+<!-- gen windows docs/book/code/tables/readings.oro -->
+```llvm
+  %.f3 = load float, ptr %.e2
+  %v6 = fpext float %.f3 to double
+```
+
+So a table of a million floats takes four megabytes there and not eight, and it can be handed to a
+C function that asks for a `float *` as it stands. Chapter 27 does that.
+
 ### One function for any kind of table
 
 `total` and `each` above have no header. They are checked where they are called, and promise
@@ -1008,6 +1193,57 @@ export fn main() { io.print_int(count(array { "a", "b" }, 1)) }
 ```
 oro: main, line 5: S is left out of this call, and it is String by t and Int by x: no one set is both
 ```
+
+The set need not be written with numbers, either. `order` below holds places in `names`, and
+the set of those is `0..len(names) - 1`:
+
+<!-- file docs/book/code/tables/no-place.oro -->
+```oro
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() {
+    names = array { "Ada", "Grace", "Edsger" }
+    order = array { 2, 0, 3 }                     // places in names, one of them wrong
+    io.print_int(last(0..len(names) - 1, order))
+}
+```
+
+<!-- gen go docs/book/code/tables/no-place.oro -->
+```
+oro: main, line 8: last(0..2)'s parameter t is in Array(0..2), and is given a value outside it: entry 3 is 3
+```
+
+There are three names, so the places are 0, 1 and 2, and the third entry of `order` is no place.
+With a table of places the call stands, and what `last` answers is a place, so `names[place]`
+needs no test:
+
+<!-- file docs/book/code/tables/place.oro -->
+```oro
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() {
+    names = array { "Ada", "Grace", "Edsger" }
+    order = array { 2, 0, 1 }                     // places in names
+    place = last(0..len(names) - 1, order)
+    io.print_int(place)
+    io.print_line(names[place])
+}
+```
+
+<!-- run go docs/book/code/tables/place.oro -->
+```
+1
+Grace
+```
+
+Here the compiler knew `len(names)`. Where a table arrives when the program runs, its length is
+known only then, and `0..len(names) - 1` is still a set that may be given. What the caller owes
+is the same, that every entry is in it, and saying *that* of a table whose entries are not known
+takes a claim about all of them, which is chapter 19's (§19.11).
 
 A set is given to a function only while compiling. An `export` cannot ask for one, since no
 program in another language has a set to give.
@@ -2427,6 +2663,11 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **Two tables walked together need `where len(a) == len(b)`.**
 - **`t[lo:hi]` is a segment**: positions `lo` up to, not including, `hi`. Nothing is copied.
   A part is a value: a choice may give one, and a loop may go round with one, as two numbers.
+- **A table of numbers with a point is a table of whole numbers over one denominator**, the
+  set's: `Array(D(2, 0..1000))` is cents. Two tables on different grids are not one table.
+  `Array(F64)` is a table of doubles, and `Array(num.F32)` takes four bytes an entry on Windows.
+- **The set a function is given may end at a length**, `last(0..len(names) - 1, order)`: the
+  answer is then a place in `names`.
 - **Bytes are `Array(0..255)`**, and text a program examines is handled as bytes.
 - **A tag carries a table**, `'body(Array(0..255))`: what the table holds is owed where the
   value is said to be in the variant, and nothing is copied.
@@ -2472,12 +2713,16 @@ as narrowly as its set is proven
 ([0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md)); the
 midpoint decided in Presburger arithmetic
 ([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); the
-order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)).
+order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md));
+a table of numbers has one denominator
+([0318](../decisions/0318-a-table-of-numbers-has-one-denominator.md)).
 
 The table of §14.11 is in Note G of A. A. Lovelace's notes to her translation of L. F. Menabrea,
 "Sketch of the Analytical Engine Invented by Charles Babbage", *Scientific Memoirs* 3, 1843.
 
-A set as a function's parameter is [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md).
+A set as a function's parameter is [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md),
+and one that ends at a length or has a condition is
+[0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md).
 Strachey's notes are *Fundamental Concepts in Programming Languages*, lectures at the International
 Summer School in Computer Programming, Copenhagen, August 1967, first printed in *Higher-Order and
 Symbolic Computation* 13, 2000. Go's argument is Russ Cox's note *The Generic Dilemma* of 2009, and

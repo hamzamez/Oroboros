@@ -1,0 +1,19 @@
+use io
+use double
+
+fn shown(s ∈ String) (String) {
+    case double.read(s) {
+        'some(x) -> double.decimal(x)
+        'none    -> "no number"
+    }
+}
+
+export fn main() {
+    io.print_line(shown("2.5"))
+    io.print_line(shown("6.02e23"))
+    io.print_line(shown("0.1000000000000000055511151231257827"))
+    io.print_line(shown("-0.30000000000000004"))
+    io.print_line(shown(".5"))
+    io.print_line(shown("1e999"))
+    io.print_line(shown("twelve"))
+}

@@ -1,0 +1,9 @@
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() {
+    names = array { "Ada", "Grace", "Edsger" }
+    order = array { 2, 0, 3 }                     // places in names, one of them wrong
+    io.print_int(last(0..len(names) - 1, order))
+}

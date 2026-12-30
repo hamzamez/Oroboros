@@ -1,0 +1,12 @@
+use num
+
+set Reading = set { x ∈ F64 : -1000 <= x && x <= 1000 }
+
+export fn mean(t ∈ Array(Reading)) (F64) where len(t) > 0 && len(t) <= 1000 {
+    loop i = 0, s = round(F64, 0) {
+        i >= len(t) -> round(F64, s ÷ len(t))
+        else        -> again(i + 1, round(F64, s + t[i]))
+    }
+}
+
+export fn third(t ∈ Array(num.F32)) (num.F32) where len(t) > 2 { t[2] }

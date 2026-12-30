@@ -1,0 +1,8 @@
+use io
+use num
+
+fn first(t ∈ Array(D(2, 0..1000))) (D(2, 0..1000)) where len(t) > 0 { t[0] }
+
+export fn main() {
+    io.print_line(num.decimal(first(array { 12.50, 3.995 }), 2))
+}

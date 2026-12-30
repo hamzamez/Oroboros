@@ -1,0 +1,7 @@
+use io
+
+fn last(S, t ∈ Array(S)) (S) where len(t) > 0 { t[len(t) - 1] }
+
+export fn main() {
+    io.print_int(last(set { x ∈ Nat : x % 2 == 0 }, array { 4, 10, 43 }))
+}

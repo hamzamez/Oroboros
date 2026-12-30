@@ -111,7 +111,7 @@ func faultElsewhere() bool {
 var ofTheRuns = map[string]bool{
 	"ir.PlantConstantsGuessed": true, "ir.PlantUnsaidBelieved": true, "ir.PlantSymbolsMadeUp": true, "ir.PlantSettledOutside": true, "ir.PlantUnmetRefuses": true,
 	"ir.PlantProvenElsewhereUnread": true, "ir.PlantBrokenLawUnsaid": true, "ir.PlantNameOfTwo": true, "eval.PlantDefinitionUnnamed": true,
-	"eval.PlantRefusedAgain": true, "eval.PlantUntoldExplained": true, // what a refusal costs, and nothing is proven by them
+	"eval.PlantRefusedAgain": true, "eval.PlantUntoldExplained": true, "ir.PlantTextsSaidAsNumbers": true, // what a refusal costs, and nothing is proven by them
 }
 
 // done is whether no run is left to make.
@@ -766,7 +766,10 @@ func (x *prover) valuesOf(r *hostRun, s *Stmt) string {
 		if n == "" || strings.Contains(n, " ") || slices.Contains(seen, n) || len(out) == knownMax {
 			continue
 		}
-		if t := valueText(r.env[v], x.f.Types[v]); t != "" {
+		if e := elemOf(x.f.Types[v]); r.env[v].tab && e != "bool" && !isInt(e) && !PlantTextsSaidAsNumbers { // a text here is a number that tells it from another, and none a program writes
+			seen = append(seen, n)
+			out = append(out, fmt.Sprintf("len(%s) = %d", n, len(r.env[v].arr)))
+		} else if t := valueText(r.env[v], x.f.Types[v]); t != "" {
 			seen = append(seen, n)
 			out = append(out, n+" = "+t)
 		}
@@ -805,6 +808,9 @@ func (x *prover) roundsOf(s *Stmt) (out []V) {
 	return out
 }
 
+// PlantTextsSaidAsNumbers writes a table of texts by the numbers that stand for them, as before (TestAFalseClaimIsRunFirst; the book's finding 405).
+var PlantTextsSaidAsNumbers bool
+
 // PlantRoundUnsaid says the values a claim is of and not which round it was (TestAFalseClaimIsRunFirst).
 var PlantRoundUnsaid bool
 
@@ -815,8 +821,12 @@ func valueText(v hval, ty string) string {
 		return ""
 	case v.tab:
 		var es []string
+		of := elemOf(ty)
+		if PlantTextsSaidAsNumbers {
+			of = "int"
+		}
 		for _, e := range v.arr {
-			t := valueText(e, "int")
+			t := valueText(e, of)
 			if t == "" || e.tab {
 				return ""
 			}

@@ -62,9 +62,25 @@ export fn main() { h = tally(array { 3, 1, 4, 10, 5 }); io.print_int(h[5]) }
 	if said := which(); !strings.Contains(said, "is false here\n  false at: i = 3") {
 		t.Errorf("which round it is is not said: %s", said)
 	}
+	// AND A TABLE OF TEXTS IS SAID BY ITS LENGTH: a run has a number for each, and the refusal wrote `names = array { 2, 2, 2 }`
+	const texts = `fn last(t ∈ Array(Int)) (Int) where len(t) > 0 { t[len(t) - 1] }
+export fn pick(names ∈ Array(String), order ∈ Array(Int)) (String) where len(order) > 0 { p = last(order)
+    names[p] }
+`
+	text := func() string { said, _ := asked(texts); return said }
+	if said := text(); !strings.Contains(said, "false at: len(names) = ") || strings.Contains(said, "names = array") {
+		t.Errorf("a table of texts is not said by its length: %s", said)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	func() {
+		ir.PlantTextsSaidAsNumbers = true
+		defer func() { ir.PlantTextsSaidAsNumbers = false }()
+		if said := text(); !strings.Contains(said, "names = array { ") {
+			t.Errorf("the fault does not write it as numbers: %s", said)
+		}
+	}()
 	func() {
 		ir.PlantRoundUnsaid = true
 		defer func() { ir.PlantRoundUnsaid = false }()

@@ -118,12 +118,13 @@ export fn f(n ∈ 0..9) (Int) {
 		if c.also != nil {
 			*c.also = true
 			ir.PlantRingUnread, ir.PlantHeadsForgotten = true, true // nor what is asked of it, a third way (ir/demand.go), nor the loop as it was proven (ir/heads.go)
+			ir.PlantHullUnread = true                               // nor what it is given, joined (ir/claimhull.go)
 		}
 		_, err := onGo(t, c.src)
 		*c.plant = false
 		if c.also != nil {
 			*c.also = false
-			ir.PlantRingUnread, ir.PlantHeadsForgotten = false, false
+			ir.PlantRingUnread, ir.PlantHeadsForgotten, ir.PlantHullUnread = false, false, false
 		}
 		if err == nil {
 			t.Errorf("%s: accepted under its fault, so the case cannot fail", c.what)

@@ -48,8 +48,9 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept = true, true // and with no claim carried back over the loop (joinGoals), which would prove it too
-	defer func() { ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept = false, false }()
+	ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept = true, true // and with no claim carried back over the loop (joinGoals), nor what x is given joined (claimhull.go), which would prove it too
+	ir.PlantHullUnread = true
+	defer func() { ir.PlantRoundsOfTheLoop, ir.PlantResultGoalKept, ir.PlantHullUnread = false, false, false }()
 	if _, err := runOn(t, src, "go"); err == nil {
 		t.Error("one count of rounds for the loop: the program is accepted")
 	}

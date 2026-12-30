@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
@@ -62,6 +63,62 @@ func TestAMemberTakesARecord(t *testing.T) {
 		{"it falls", good, ""},
 		{"it does not", bad, "no parameter of it falls at every mention"},
 	})
+	// of all numbers what is so of it is asked at texts first, for every sort at once, where the fold has no term: so at its own set
+	const whole = way + "fn L(S, a ∈ Array(S), b ∈ Array(S), n ∈ Nat, m ∈ algebra.Way(S)) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])\n" +
+		"    ensure algebra.folded(S, a, n, m) == algebra.folded(S, b, n, m) { if n > 0 { assert L(S, a, b, n - 1, m) } }\n" +
+		"fn same(t ∈ Array(Int), n ∈ Nat) () ensure algebra.folded(t, n, algebra.sum) == algebra.folded(t, n, algebra.sum) { if n <= len(t) { assert L(Int, t, t, n, algebra.sum) } }\n" +
+		"fn total(t ∈ Array(Int), n ∈ Nat) (Int) { algebra.folded(t, n, algebra.sum) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+	logicAsk(t, []logicCase{{"of all numbers", whole, ""}})
 	logicPlantedTwo(t, &core.PlantMembersRecordForgotten, &eval.PlantUnseenUseAllowed, "and nothing asked of it", bad, "")
 	logicPlanted(t, &core.PlantMembersRecordForgotten, "its own call not seen, and its equation speaking of itself", good, "no parameter of it falls at every mention")
+}
+
+// A LAW IS ASKED BY WHAT IS KNOWN EQUAL (ir/lawmatch.go): the step of an induction over a fold uses associativity of what the hypothesis says, where op(op(a, b), c) is nowhere written. Of every combination of terms the one needed
+// was cut off, and by the terms' names alone it is not found.
+func TestALawIsAskedByWhatIsKnownEqual(t *testing.T) {
+	planted.Beside(t)
+	const from = "use next/algebra\n" +
+		"fn all(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(all(S, t, n - 1, m), t[n - 1]) } }\n" +
+		"fn part(S, t ∈ Array(S), k ∈ 0..len(t), n ∈ 0..len(t) - k, m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(part(S, t, k, n - 1, m), t[k + n - 1]) } }\n" +
+		"fn cut(S, t ∈ Array(S), k ∈ Nat, n ∈ Nat, m ∈ algebra.Monoid(S)) () where k + n <= len(t) ensure all(S, t, k + n, m) == m.op(all(S, t, k, m), part(S, t, k, n, m)) { if n > 0 { assert cut(S, t, k, n - 1, m) } }\n"
+	at := func(set, way string) string {
+		return from + "fn L(t ∈ Array(" + set + "), k ∈ 0..len(t)) () ensure 0 <= k { assert cut(" + set + ", t, k, len(t) - k, " + way + ") }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+	}
+	ints, bytes := at("Int", "algebra.sum"), at("0..255", "algebra.modulo(256).plus")
+	other := strings.Replace(ints, "algebra.Monoid(S)", "algebra.Way(S)", 1) // of an operation whose grouping matters it is not so
+	logicAsk(t, []logicCase{{"of all numbers", ints, ""}, {"of a byte's", bytes, ""}, {"with no law", other, "does not establish its `ensure`"}})
+	logicPlanted(t, &ir.PlantLawByNames, "by the terms' names", ints, "does not establish its `ensure`")
+	logicPlanted(t, &ir.PlantNestedNamedApart, "one application by two names", ints, "does not establish its `ensure`")
+	logicPlanted(t, &ir.PlantLawsWithoutEnd, "of what the law made, and again", ints, "does not establish its `ensure`")
+	logicPlanted(t, &eval.PlantTriedIsOwed, "what was tried at texts owed", ints, "cut(String) is not proven")
+}
+
+// A LAW KNOWN TWICE IS ONE LAW (ir/prove.go, quantified): it is known of a theorem's header and of each use of the theorem in its own proof, and that it fails is said at each unfolding of a fold over its operation. Each saying had
+// its own instances of the same terms, and its own elements to be asked at.
+func TestALawKnownTwiceIsOneLaw(t *testing.T) {
+	was := ir.NoCache
+	ir.NoCache = true
+	defer func() { ir.NoCache = was }()
+	const src = "use next/algebra\nfn L(t ∈ Array(0..255), k ∈ 0..len(t)) () ensure 0 <= k { assert algebra.split(0..255, t, k, len(t) - k, algebra.modulo(256).plus) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+	made := func() int {
+		n := ir.InstancesMade.Get()
+		if err := logicGen(t, src); err != nil {
+			t.Error(err)
+		}
+		return ir.InstancesMade.Get() - n
+	}
+	once := made()
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantClaimTakenTwice = true
+	twice := made()
+	ir.PlantClaimTakenTwice = false
+	ir.PlantWitnessEach = true
+	each := made()
+	ir.PlantWitnessEach = false
+	t.Logf("instances: %d, a law taken apart at each saying %d, a witness at each %d", once, twice, each)
+	if twice <= once || 10*each < 15*once {
+		t.Errorf("%d instances made, %d with each law taken apart wherever it is said, %d with a witness at each place", once, twice, each)
+	}
 }

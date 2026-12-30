@@ -20,9 +20,13 @@ import (
 //	       | (set E S)
 //	E     := (const S) | (arg N) | (var S) | (add E E) | (sub E E) | (mul E E) | (div E E) | (rem E E) | (mod E E)
 //	       | (len E) | (at E E) | (sym S E…) | (ite P E E)
-//	       | (spec S (params S…) E E…), a spec applied, its equation the first E, in which (sym S E…) is the spec
+//	       | (spec S (params S…) P [(of P [P])] E E…), a spec applied, where its arguments are in their sets, what is so of its value, and of what is asked for that, and its equation the first E, in
+//	         which (sym S E…) is the spec
 //
 // S is a string; a constant is its decimal in a string, any size.
+
+// PlantSpecsLawsUnwritten writes that a spec's values lie in its set and not of what functions (TestASpecsSetIsReadBack).
+var PlantSpecsLawsUnwritten bool
 
 // PlantSpecUnprinted writes a spec's application as a symbol's, its equation lost (TestWhatIsProvenOfASpecIsTrue).
 var PlantSpecUnprinted bool
@@ -133,7 +137,7 @@ func (o specsOpen) expr(x *Expr) string {
 			if x.Spec.Of != nil {
 				of := append(slices.Clip(o), x.Spec)
 				said := "(of " + of.prop(x.Spec.Of)
-				if x.Spec.Laws != nil {
+				if x.Spec.Laws != nil && !PlantSpecsLawsUnwritten {
 					said += " " + of.prop(x.Spec.Laws)
 				}
 				parts = slices.Insert(parts, 4, said+")")

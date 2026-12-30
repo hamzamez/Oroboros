@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1172 planted faults, registered so that a memo can key on the active ones.
+// 1178 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -156,6 +156,7 @@ func init() {
 		"PlantClaimOfEntries":               &PlantClaimOfEntries,
 		"PlantClaimOfTwoUntried":            &PlantClaimOfTwoUntried,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
+		"PlantClaimTakenTwice":              &PlantClaimTakenTwice,
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
 		"PlantClaimUnprinted":               &PlantClaimUnprinted,
 		"PlantClaimsFactLeft":               &PlantClaimsFactLeft,
@@ -500,9 +501,11 @@ func init() {
 		"PlantLastTextLeft":                 &PlantLastTextLeft,
 		"PlantLatentEffectUnread":           &PlantLatentEffectUnread,
 		"PlantLaterKnown":                   &PlantLaterKnown,
+		"PlantLawByNames":                   &PlantLawByNames,
 		"PlantLawEverywhere":                &PlantLawEverywhere,
 		"PlantLawPastItsSets":               &PlantLawPastItsSets,
 		"PlantLawsAnywhere":                 &PlantLawsAnywhere,
+		"PlantLawsWithoutEnd":               &PlantLawsWithoutEnd,
 		"PlantLayoutRenumbered":             &PlantLayoutRenumbered,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
@@ -625,6 +628,7 @@ func init() {
 		"PlantNegationUnanswered":           &PlantNegationUnanswered,
 		"PlantNegationUnheld":               &PlantNegationUnheld,
 		"PlantNegationUnspelled":            &PlantNegationUnspelled,
+		"PlantNestedNamedApart":             &PlantNestedNamedApart,
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
 		"PlantNeverStopped":                 &PlantNeverStopped,
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
@@ -957,6 +961,7 @@ func init() {
 		"PlantSpecUnmatched":                &PlantSpecUnmatched,
 		"PlantSpecUnprinted":                &PlantSpecUnprinted,
 		"PlantSpecWrongArgument":            &PlantSpecWrongArgument,
+		"PlantSpecsLawsUnwritten":           &PlantSpecsLawsUnwritten,
 		"PlantSpelledTermUnread":            &PlantSpelledTermUnread,
 		"PlantSplitLengthAsked":             &PlantSplitLengthAsked,
 		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
@@ -1145,6 +1150,7 @@ func init() {
 		"PlantWindowNotShared":              &PlantWindowNotShared,
 		"PlantWindowOwnerKept":              &PlantWindowOwnerKept,
 		"PlantWindowOwnerNew":               &PlantWindowOwnerNew,
+		"PlantWitnessEach":                  &PlantWitnessEach,
 		"PlantWordCopiesKept":               &PlantWordCopiesKept,
 		"PlantWordDivisorPrinted":           &PlantWordDivisorPrinted,
 		"PlantWordKeepsStagedRow":           &PlantWordKeepsStagedRow,

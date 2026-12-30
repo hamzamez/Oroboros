@@ -294,7 +294,7 @@ func (p *Program) proveLogic() (err error) {
 		}
 	}
 	for _, n := range ns {
-		if p.Logic[n] == "lemma" {
+		if p.Logic[n] == "lemma" && !p.ForOthers[n] {
 			p.proveLemma(n)
 		}
 	}

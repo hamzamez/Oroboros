@@ -18,7 +18,7 @@
 // ---- what a table of links says ---------------------------------------------
 
 // The least thing of x's class: where the links from x lead.
-pub fn root(p ∈ Array(Int), x ∈ Nat) (Int) { if 0 <= p[x] && p[x] < x { root(p, p[x]) } else { x } }
+pub fn root(p ∈ Array(Int), x ∈ Nat) (0..x) { if 0 <= p[x] && p[x] < x { root(p, p[x]) } else { x } }
 
 // Every link leads to a thing no greater, the least of a class to itself.
 pub fn ok(p) { ∀ x ∈ 0..len(p) - 1 : 0 <= p[x] && p[x] <= x }

@@ -196,11 +196,51 @@ func (p *Program) free(n string) string {
 		}
 		set[i], other = "string", true
 	}
-	if !other {
+	if !other || p.logicKind(of) == "spec" && !p.termAtTexts(of, at, set) {
 		return ""
+	}
+	if !PlantTriedIsOwed {
+		known := len(p.Logic)
+		m := e.makeMember(of, at, set)
+		if len(p.Logic) > known && p.Logic[m] == "lemma" { // the program has none of that name so far; its own use of it is asked there
+			if p.ForOthers == nil {
+				p.ForOthers = map[string]bool{}
+			}
+			p.ForOthers[m] = true
+		}
+		return m
 	}
 	return e.makeMember(of, at, set)
 }
+
+// PlantTriedIsOwed asks of the program what the compiler tried at texts for a member's proof and did not find (TestAMemberTakesARecord).
+var PlantTriedIsOwed bool
+
+// termAtTexts is whether a function of the logic has a term where its sets are texts: the logic's functions answer integers and truths, so one whose value is of such a set, or that is given a function whose
+// answer is, a fold by a record over S, is at its own sets alone. PlantAnswersInTexts.
+func (p *Program) termAtTexts(of string, at []int, set []string) bool {
+	if PlantAnswersInTexts {
+		return true
+	}
+	sig, texts := p.Sigs[of], map[string]bool{}
+	for k, i := range at {
+		texts[sig.Params[i].Name] = set[k] == "string"
+	}
+	if texts[sig.Result] {
+		return false
+	}
+	for _, q := range sig.Params {
+		if q.Arrow != nil {
+			if _, res, _ := core.ArrowParts(q.Arrow); texts[core.TypeTerm(res)] {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// PlantAnswersInTexts makes it at texts all the same, where its functions are no symbols: the compiler stopped (TestAMemberTakesARecord).
+var PlantAnswersInTexts bool
 
 // AND OF A SET WITH A CONDITION, {x ∈ B : φ(x)}, which is a set as another is: the second definition (ADR 0319) is the first one of such a set, and is proven by the first at texts, for every φ. What is asked
 // of a finite set is asked of it, since φ may leave few. Where B is texts itself, that proof is at the set's own sort, and a body that makes a text of its own, `t[0] ++ "a"`, passes it: so there the body is

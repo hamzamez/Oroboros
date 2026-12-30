@@ -120,7 +120,7 @@ func (q *query) contents() bool {
 		var terms []askedAt
 		few := false
 		if q.whole {
-			terms, few = x.wholeSides(s, syms)
+			terms, few = x.wholeSides(s, q.written(syms), q.equations())
 		} else if !q.lawed {
 			vars, _, ok := x.lawPats(s) // one variable has no combinations
 			q.lawed = ok && len(vars) > 1
@@ -148,6 +148,9 @@ func (q *query) contents() bool {
 			x.ofGoal = was
 			x.specDepth = deep
 			done()
+			if few {
+				q.ofLaw(body)
+			}
 			q.add(known.Always(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))) // where ∀ is so, an instance is; the name of ∀ is known at its own place
 		}
 	}

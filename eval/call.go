@@ -1575,12 +1575,36 @@ func (e *ev) said_(name string, as []Val) *core.Term {
 		case num:
 			t.Kids = append(t.Kids, core.Name(v.n.String()))
 		case dyn:
-			t.Kids = append(t.Kids, e.shown(v.v))
+			s := e.shown(v.v)
+			if n := saidSize; !saidWithin(s, &n) && !PlantSaidOfAnySize {
+				s = core.Name("…")
+			}
+			t.Kids = append(t.Kids, s)
 		default:
 			t.Kids = append(t.Kids, core.Name("…"))
 		}
 	}
 	return t
+}
+
+// saidSize is how many parts of an operand a message writes out. WHAT A VALUE IS CALLED IS MADE OF WHAT ITS OPERANDS ARE CALLED, each used as often as it is named: sixty-four `x + x - x` of one another were 3^64 parts, written for a refusal that never
+// came (2026-12-30). What is longer than anybody reads is `…`. PlantSaidOfAnySize.
+const saidSize = 400
+
+// PlantSaidOfAnySize writes any operand out (TestAClaimOfDoublingTermsEnds).
+var PlantSaidOfAnySize bool
+
+// saidWithin counts t's parts off n, and stops where there are more.
+func saidWithin(t *core.Term, n *int) bool {
+	if *n--; *n < 0 {
+		return false
+	}
+	for _, k := range t.Kids {
+		if !saidWithin(k, n) {
+			return false
+		}
+	}
+	return true
 }
 
 // shown is a value as a message shows it: by the name that binds it, or by what computes it.

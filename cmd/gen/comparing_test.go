@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
@@ -29,6 +30,28 @@ func TestAClaimReadsALoopOfKnownRounds(t *testing.T) {
 	}
 	logicPlanted(t, &eval.PlantLoopNotOpened, "a claim over any loop is undecided", either, unmet)
 	logicPlanted(t, &eval.PlantOpenedRoundLost, "a round that goes on is lost", either, unmet)
+}
+
+// A NUMBER USED THREE TIMES IN THE NEXT, sixty-four times over, is 3^64 parts written out and sixty-four sums as code, by which the claim is proven (eval/termsize_test.go has that rule); and what each sum is called, in a refusal that never comes, is of a
+// length too. A refusal of seven of them says `…` where it said all of it.
+func TestAClaimOfDoublingTermsEnds(t *testing.T) {
+	planted.Beside(t)
+	const d = "fn d(x ∈ Int) (Int) { x + x - x }\n"
+	nest := func(k int) string { return strings.Repeat("d(", k) + "a" + strings.Repeat(")", k) }
+	of := func(body string) string {
+		return d + "export fn f(a ∈ 0..9) (r ∈ Int) ensure r == " + nest(64) + " { " + body + " }"
+	}
+	logicAsk(t, []logicCase{{"what it is", of("a"), ""}, {"and one more", of("a + 1"), "does not establish its `ensure`"}})
+	divided := d + "export fn f(a ∈ 0..9) (Int) { 100 / " + nest(7) + " }"
+	logicAsk(t, []logicCase{{"what is long is not written out", divided, "`…` - "}})
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantSaidOfAnySize = true
+	defer func() { eval.PlantSaidOfAnySize = false }()
+	if err := logicGen(t, divided); err == nil || strings.Contains(err.Error(), "…") {
+		t.Errorf("planted, all of it is to be written: %.300v", err)
+	}
 }
 
 // A TABLE OF ANY PARTS IS SORTED (comparing-2026-12-30): what a sort's body does is proven at texts and holds of what goes one to one into them, a number with a point too; a row written out is seen to be in its set; and what a comparator says of two texts and

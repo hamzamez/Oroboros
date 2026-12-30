@@ -299,6 +299,16 @@ func (e *ev) plainSet(v Val, name string) string {
 	return ""
 }
 
+// oneKept is what makes a λ kept as q the function that was kept before.
+type oneKept struct {
+	lam      int
+	env      *env
+	of, held string
+}
+
+// PlantKeptAtEachGift makes a function of a λ each time it is given to C (TestALambdaOfOneVariableHasOneAddress).
+var PlantKeptAtEachGift bool
+
 // PlantKeptAtEachPlace makes a function of a definition at each place it is given to C (TestADefinitionGivenTwiceHasOneAddress).
 var PlantKeptAtEachPlace bool
 
@@ -340,8 +350,23 @@ func (e *ev) kept(f Val, q string) Val {
 	// anything is bound in, so its name and its type are all of it. PlantKeptAtEachPlace.
 	name := fmt.Sprintf("%s~%s~cb", which, q)
 	if !named || len(ids) > 0 || PlantKeptAtEachPlace {
-		e.prog.cbs++
-		name = fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
+		// AND A λ WHAT IT IS BOUND IN: out of one variable it is one text over one environment, and what it touches is in the same slots, so it is the function given before (wall 52). Written at two places, or met in
+		// two rounds, it is two. PlantKeptAtEachGift.
+		c, _ := f.(clo)
+		one := oneKept{lam: c.lam.id, env: c.env, of: q}
+		for _, l := range ids {
+			one.held += fmt.Sprintf("|%d=%s/%s/%v", l, held[l].name, held[l].rec, held[l].path)
+		}
+		if was, ok := e.keptAs[one]; ok && !named && !PlantKeptAtEachGift {
+			name = was
+		} else {
+			e.prog.cbs++
+			name = fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
+			if e.keptAs == nil {
+				e.keptAs = map[oneKept]string{}
+			}
+			e.keptAs[one] = name
+		}
 	}
 	if e.prog.keep == nil {
 		e.refuse("a function the host keeps is built for a program, and this is a part of one")

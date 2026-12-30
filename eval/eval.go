@@ -64,15 +64,16 @@ type ev struct {
 	lentParts map[string][][]string // the parts of its parameter that a function writes by element (written.go)
 	during
 
-	inOne int        // how many of the target's own definitions the call being made is inside of (oneThing)
-	wrote *core.Term // the last call that may write, as the program says it
-	anew  bool       // a table made here is one a header says is new (made)
-	line  int32      // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
-	tg    *emit.Target
-	p     *core.Resolved
-	prog  *Program
-	rd    *reader
-	b     *ir.Builder
+	keptAs map[oneKept]string // the name of each λ given to C as a function it keeps (kept)
+	inOne  int                // how many of the target's own definitions the call being made is inside of (oneThing)
+	wrote  *core.Term         // the last call that may write, as the program says it
+	anew   bool               // a table made here is one a header says is new (made)
+	line   int32              // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
+	tg     *emit.Target
+	p      *core.Resolved
+	prog   *Program
+	rd     *reader
+	b      *ir.Builder
 
 	cur   *region
 	outer []*region

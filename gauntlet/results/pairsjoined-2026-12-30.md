@@ -14,6 +14,7 @@
 - **A compile that did not end**, this branch's own: `games/roundelay/test.oro` went past 7 GB where main takes 53 s. A claim's terms are shared while it is made and written out by whoever reads it. A point turned seventy times, each of its numbers used twice in the next, is a few hundred terms and 2^198 parts. A loop in a claim had stopped it before, until a loop whose rounds are known was read as its rounds ([comparing](comparing-2026-12-30.md)). A term grows so only through a name used twice, so its size is asked where a name in a claim is bound, 65,536 parts at most; a claim that says more is proven at its elements, whose calls are run as code, and code shares what it computes. The program compiles in 32 s. `PlantTermOfAnySize`, `eval/termsize_test.go`.
 - **A host call declared to answer `()` that writes a cell it is lent** answered what C's function did (their wall 53): it is the unit, as any other is.
 - **A refusal that names what takes a thing** named twenty-five functions for an image never unloaded, `UnloadImage` the last but one (their wall 54). It names those after which nothing is owed, and which a program can call. `PlantTakersAll`.
+- **A function written where it is given had a new address each time it was given to C**, also out of one variable (their wall 52), where C finds what to take off by its address. A λ is its text and what it is bound in: out of one variable it is one text over one environment, touching the same slots, so it is the function given before. Written at two places, or answered by a maker at two arguments, it is two. `PlantKeptAtEachGift`.
 
 ## Paid and bought
 
@@ -21,7 +22,7 @@
 - **Proofs counted**: fewer, with the loops that are gone: each such loop was one proven to end and one operation inside its word.
 - **Compile time**: within 10% of main's of the ten longest (hills 34.7 and 36.2 s, who 50.6 and 48.0, unitless 51.6 and 48.8, from empty stores at one moment).
 
-- **Compiler**: about 430 lines in. **Language**: nothing. **Refusals**: none changed but in the values one says.
+- **Compiler**: about 460 lines in. **Language**: nothing. **Refusals**: none changed but in the values one says.
 - **Run time**: owed. The loops taken out wrote each new buffer once, 4,096 bytes at a time in most.
 
 ## Not mended, of what was found

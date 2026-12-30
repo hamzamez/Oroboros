@@ -150,8 +150,46 @@ func (c *relCtx) owedShares() []put {
 			out = append(out, put{st, cls})
 		}
 	}
+	return c.lastMoves(out, made, func(st storedAt) bool { return times[storedAt{a: st.a, at: st.at}] == 1 })
+}
+
+// lastMoves leaves out the last put of a text made here, where each one before it takes a share: n puts are n words that hold it, the one it was made with and n − 1 shares, and what is put last hands the first over. Every other use of
+// it then comes before, an earlier put only lending it to its share. PlantLastPutUnordered asks no order of the puts; PlantLastPutShares shares at each, as before.
+func (c *relCtx) lastMoves(ps []put, made func(V) bool, once func(storedAt) bool) []put {
+	if PlantLastPutShares {
+		return ps
+	}
+	shared := map[V]map[loc]bool{}
+	for _, p := range ps {
+		if shared[p.a] == nil {
+			shared[p.a] = map[loc]bool{}
+		}
+		shared[p.a][p.at] = true
+	}
+	var out []put
+	for _, p := range ps {
+		last := len(shared[p.a]) > 1 && isString(c.f.Types[p.a]) && (c.births[p.a] || made(p.a)) && once(p.storedAt) && !c.loopBetween(c.def[p.a].r, p.at)
+		for _, u := range c.uses[p.a] {
+			if u.at == p.at {
+				continue
+			}
+			before := !c.mayFollow(c.def[p.a].r, p.at, u.at)
+			if shared[p.a][u.at] { // a put in another arm is not before this one, and each would be the last
+				before = before && c.mayFollow(c.def[p.a].r, u.at, p.at)
+			} else {
+				before = before && u.kind == useBorrow
+			}
+			last = last && (before || PlantLastPutUnordered && shared[p.a][u.at])
+		}
+		if !last {
+			out = append(out, p)
+		}
+	}
 	return out
 }
+
+// PlantLastPutShares and PlantLastPutUnordered: lastMoves (TestTheLastPutIsAMove).
+var PlantLastPutShares, PlantLastPutUnordered bool
 
 // intoAnother is whether st fills a fresh table and from is not that one: a list that grows, `t := array { if i < n { t[i] } else { "" } : … }`, copies its words out of one table into another, and moves none about in
 // either. The two go by one name afterwards, the loop's, and were taken for one, so that no text of such a list was given back.

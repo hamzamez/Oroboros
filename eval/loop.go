@@ -103,7 +103,10 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 				if !PlantTailBindsUnread {
 					e.binds(g, as)
 				}
+				path := e.path
+				e.path = along(path, t.node)
 				e.tail(g.lam.Body, &env{as, g.env}, xs, cs)
+				e.path = path
 				return
 			case tup:
 				if len(as) == 1 {
@@ -308,10 +311,32 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 	e.invariant(inv, inits, true, true)
 	was := e.again
 	defer func() { e.again = was }()
-	state := opened(tup{vs: inits})
-	store := copyStore(e.store)
+	// what it settled on a round of the loop around it before (warm.go)
+	key, before := e.remembered(t.node)
+	memory := e.settles
+	defer func() { e.settles = memory }()
+	var inner map[uint64]*settled
+	if before != nil {
+		inner = before.in
+	}
+	begin := func() (Val, map[int]Val) {
+		state, store := opened(tup{vs: inits}), copyStore(e.store)
+		if before == nil {
+			return state, store
+		}
+		state = begunAs(state, before.vars)
+		for id, vars := range before.places {
+			if v, ok := store[id]; ok && id <= e.nloc {
+				store[id] = begunAs(v, vars)
+			}
+		}
+		return state, store
+	}
+	state, store := begin()
 	mark := e.b.Next()
 	for round := 0; ; round++ {
+		LoopRounds.Inc()
+		e.settles = &settling{was: inner, now: map[uint64]*settled{}, nth: map[uint64]int{}}
 		if round > 200 {
 			e.refuse("a loop's state does not settle")
 		}
@@ -373,6 +398,8 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 			e.again = func(vs []Val) { e.invariant(inv, vs, true, false) }
 			e.tail(t.Body, &env{now.(tup).vs, en}, &xs, &cs)
 		})
+		inner = e.settles.now
+		e.settles = memory
 		// A PLACE THE BODY MAKES ITS OWN IS ITS OWN AT THE ENTRY: where a place enters holding a value and a back edge brings a
 		// buffer's version of it (a host it was lent to wrote its copy, own), every round after the first would copy it again;
 		// the copy is the entry's, once, and the loop carries the place's storage (lp: ConstantTimeCopy in a loop copied six
@@ -383,7 +410,8 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 			for _, p := range own {
 				e.store[p.l] = e.ownedAt(e.store[p.l], p.path)
 			}
-			state, store, mark = opened(tup{vs: inits}), copyStore(e.store), e.b.Next()
+			state, store = begin()
+			mark = e.b.Next()
 			continue
 		}
 		// A LOOP THAT ENTERS WITH A TABLE AND GOES ROUND WITH A PART OF ONE carries a part throughout, the whole its first: `loop s = t { …; again(s[1:len(s)]) }`
@@ -393,7 +421,8 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 			for _, i := range is {
 				inits[i] = seg{b: inits[i], lo: integer(0), hi: e.length(inits[i])}
 			}
-			state, store, mark = opened(tup{vs: inits}), copyStore(e.store), e.b.Next()
+			state, store = begin()
+			mark = e.b.Next()
 			continue
 		}
 		for k := range cs {
@@ -418,11 +447,29 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 			e.forget(gone)
 			continue
 		}
+		if before != nil && !PlantWarmBelieved && !e.leastState(before, state, leaves, store, held, cs) { // not the loop it was taken for: from nothing
+			before, inner = nil, nil
+			e.undo(snap)
+			e.forget(gone)
+			state, store = begin()
+			continue
+		}
 		if len(cs) == 0 {
 			// it never goes round: its body, evaluated where it is
 			e.undo(snap)
 			e.forget(gone)
 			return e.eval(t.Body, &env{inits, en})
+		}
+		if memory != nil {
+			s := &settled{vars: variablesOf(state, opened(tup{vs: inits})), places: map[int][]bool{}, in: inner}
+			for id := 1; id <= outer; id++ {
+				if v, ok := store[id]; ok {
+					if vars := variablesOf(v, e.store[id]); vars != nil {
+						s.places[id] = vars
+					}
+				}
+			}
+			memory.now[key] = s
 		}
 		pick := func(assumed, actual Val, put func(Val)) {
 			as, bs := atoms(assumed), like(assumed, actual)

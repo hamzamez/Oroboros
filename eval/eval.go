@@ -50,6 +50,8 @@ type during struct {
 	theorem     bool             // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
 	defining    bool             // a definition is staged at its unknowns, which are no host's
 	unkMod      string           // the module a target definition at its unknowns names its sets in
+	path        uint64           // the applications and the loops being staged in, by their nodes in the text (warm.go)
+	settles     *settling        // what the loops of the round being staged settled on
 }
 
 // back is during as it was when a part was tried, for who catches it given up. PlantGivenUpHolds leaves what held.
@@ -1264,10 +1266,10 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		if l, ok := f.(lit); ok && len(as) == 1 && l.t.Kind != core.KStr && e.logic == nil && !PlantTwoKindsTogether {
 			e.refuse("%s is read as a table or called, and it is %s", e.nameOf(f), e.setOfVal(f))
 		}
-		at := e.node
-		e.node = t.node
+		at, path := e.node, e.path
+		e.node, e.path = t.node, along(e.path, t.node)
 		v := e.apply(f, as)
-		e.node = at
+		e.node, e.path = at, path
 		return v
 	}
 	e.refuse("a tree the evaluator does not know: %T", t)

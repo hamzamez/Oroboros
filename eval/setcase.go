@@ -126,7 +126,11 @@ func (e *ev) armFor(f string, t *core.Term, sub func(string, map[string]string) 
 			}
 		case core.ArmTag:
 			if s, args := e.prog.sumOf(ty); s != nil {
-				return overTags(body, a.Kids[2].Str, s, args, sub)
+				head, _, applied := core.Applied(ty)
+				if !applied {
+					head = ty
+				}
+				return overTags(body, a.Kids[2].Str, core.WordsOf(head), s, args, sub)
 			}
 		}
 	}
@@ -171,32 +175,69 @@ func overFields(body *core.Term, l string, labels, sets []string, sub func(strin
 	})
 }
 
-// overTags writes a case on a value of variant s, one arm to each constructor: that of number i is chosen by the tag i, and what it holds is in its slot (core/sum.go, caseOf).
-func overTags(body *core.Term, c string, s *core.Sum, args []string, sub func(string, map[string]string) string) *core.Term {
-	return overParts(body, c, []string{core.TagPartName}, func(t *core.Term) *core.Term {
-		holds := s.Payloads(args)
+// PlantFirstTagNamed takes any text for the first constructor's name (TestAConstructorIsMadeByItsName).
+var PlantFirstTagNamed bool
+
+// overTags writes a case on a value of variant s, one arm to each constructor: that of number i is chosen by the tag i, and what it holds is in its slot (core/sum.go, caseOf). A case on a text has an arm for each constructor too,
+// chosen by its name, and the last for a text that is none's: the names differ, so at most one is taken.
+func overTags(body *core.Term, c, prefix string, s *core.Sum, args []string, sub func(string, map[string]string) string) *core.Term {
+	holds := s.Payloads(args)
+	return overParts(body, c, []string{core.TagPartName, core.TagNamedName}, func(t *core.Term) *core.Term {
+		named := t.Kids[0].Name == core.TagNamedName
+		none, some := t.Kids[len(t.Kids)-2], t.Kids[len(t.Kids)-1]
 		params := []string{"#t"}
-		for j := range s.Slots() {
-			params = append(params, core.SlotName(j))
-		}
 		var out *core.Term
+		if named {
+			out = t.Kids[2]
+		} else {
+			for j := range s.Slots() {
+				params = append(params, core.SlotName(j))
+			}
+		}
 		for i := len(s.Variants) - 1; i >= 0; i-- {
 			v := s.Variants[i]
-			arm := core.ArmAt(t.Kids[2], []*core.Term{core.Str(core.Spell(v.Name))}, sub)
+			name := core.Str(core.Spell(v.Name))
+			f, is := none, []*core.Term{name}
 			if held, ok := holds[v.Name]; v.Payload != "" {
 				if !ok {
 					held = v.Payload // said by the declaration, and by none of its sets
 				}
-				arm = core.ArmAt(t.Kids[3], []*core.Term{core.Str(core.Spell(v.Name)), setTerm(held), core.Name(core.SlotName(s.SlotOf(v.Name)))}, sub)
+				if f, is = some, append(is, setTerm(held)); !named {
+					is = append(is, core.Name(core.SlotName(s.SlotOf(v.Name))))
+				}
 			}
-			if out == nil {
+			arm := theTag(core.ArmAt(f, is, sub), core.Spell(v.Name), prefix+core.TagSym(v.Name))
+			by := core.Int(int64(i))
+			if named {
+				by = name
+			}
+			if out == nil || named && i == 0 && PlantFirstTagNamed {
 				out = arm
 				continue
 			}
-			out = core.App(core.Name("if"), core.App(core.Name("="), core.Name("#t"), core.Int(int64(i))), arm, out)
+			out = core.App(core.Name("if"), core.App(core.Name("="), core.Name("#t"), by), arm, out)
+		}
+		if named {
+			return core.App(core.Fn(params, out), t.Kids[1])
 		}
 		return core.App(t.Kids[1], core.Fn(params, out))
 	})
+}
+
+// theTag is an arm of the constructor named n with each (#thetag n) that constructor.
+func theTag(t *core.Term, n, ctor string) *core.Term {
+	if t.Kind == core.KApp && t.Kids[0].Kind == core.KName && t.Kids[0].Name == core.TheTagName && t.Kids[1].Kind == core.KStr && t.Kids[1].Str == n {
+		return core.Name(ctor)
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*core.Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = theTag(k, n, ctor)
+	}
+	return &c
 }
 
 // sumOf is the variant a set is, as it is declared, and the sets it is given.

@@ -68,6 +68,34 @@ export fn main() () {
 	answersOn(t, src, want, "go", "windows")
 }
 
+// A VARIANT IS WRITTEN AS JSON AND READ: a constructor alone is a string, its name, and one that holds something an object of one member. A name of another, one that holds where it stands alone, two members and a value outside the
+// set it holds are none of the set.
+func TestAVariantIsReadFromJson(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use next/json
+set Shape = 'dot ∪ 'circle(0..100) ∪ 'box(record { w ∈ 0..100, h ∈ 0..100 }) ∪ 'named(String)
+fn said(s ∈ String) (String) { case json.read(Array(Shape), s) { 'some(t) -> json.text(Array(Shape), t); 'none -> "none" } }
+export fn main() () {
+    texts = array {
+        "[\"dot\", {\"circle\" : 4}, {\"box\":{\"w\":2,\"h\":3}}, {\"named\":\"dot\"}]",
+        "[{\"circle\":400}]", "[\"circle\"]", "[{\"dot\":1}]", "[{\"circle\":4,\"dot\":1}]", "[{}]", "[\"square\"]", "[7]", "[{\"box\":{\"w\":2}}]"
+    }
+    loop i = 0 { i >= len(texts) -> (); else -> { io.print_line(said(texts[i])); again(i + 1) } }
+}
+`
+	want := `["dot",{"circle":4},{"box":{"h":3,"w":2}},{"named":"dot"}]` + strings.Repeat(" none", 8)
+	answersOn(t, src, want, "go", "windows", "java")
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantFirstTagNamed = true
+	defer func() { eval.PlantFirstTagNamed = false }()
+	if got, ok := answeredOn(t, src, want, "go"); ok {
+		t.Errorf("with any text the first constructor's name: %q", got)
+	}
+}
+
 // A NUMBER WITH A POINT IS WRITTEN AS ITS SET SAYS IT, D(k, T) with its k places, a fraction with its denominator, a double by the fewest digits that say it, and from JSON it is read by those places.
 func TestAnArmOfNumbersWithAPoint(t *testing.T) {
 	planted.Beside(t)

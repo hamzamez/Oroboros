@@ -88,3 +88,41 @@ fn k(S, x ∈ S) (Int) {
 		t.Errorf("taken for a call at a part: %v; want no end of it", err)
 	}
 }
+
+// A CONSTRUCTOR IS MADE BY ITS NAME (ADR 0317's variant's arm, read the other way): in `'c(T) -> case w { 'c -> 'c; 'c(U) -> 'c(e); else -> f }` w is a text, the arms are the constructors of the set given, each chosen by its
+// name, and `else` a text that names none.
+func TestAConstructorIsMadeByItsName(t *testing.T) {
+	planted.Beside(t)
+	const made = `set C = 'red ∪ 'held(0..9) ∪ 'pair(0..9, Bool)
+fn of(S, w ∈ String) (Option(S)) {
+    case S { 'c(T) -> case w { 'c -> 'some('c); 'c(U) -> 'some('c(least(U))); else -> 'none }; else -> 'none }
+}
+fn least(S) (S) { case S { Int -> inf(S); Bool -> false; A × B -> (least(A), least(B)) } }
+fn known(x ∈ Option(C)) (Int) { case x { 'none -> 0; 'some(y) -> case y { 'red -> 1; 'held(n) -> 2 + n; 'pair(n, b) -> if b { 20 } else { 10 + n } } } }
+`
+	is := func(w, want string) string {
+		return made + "export fn g(n ∈ 0..9) (Int) { r = known(of(C, " + w + ")); assert r == " + want + "; r }"
+	}
+	by := func(arms string) string {
+		return "set C = 'red ∪ 'held(0..9)\nfn f(S, w ∈ String, d ∈ S) (S) { case S { 'c(T) -> case w { " + arms + " }; else -> d } }\nexport fn g(n ∈ 0..9) (Int) { case f(C, if n == 3 { \"red\" } else { \"held\" }, 'red) { 'red -> 1; 'held(m) -> m } }"
+	}
+	logicAsk(t, []logicCase{
+		{"one that holds nothing", is(`"red"`, "1"), ""},
+		{"one that holds a number", is(`"held"`, "2"), ""},
+		{"one that holds two", is(`"pair"`, "10"), ""},
+		{"a text that names none", is(`"blue"`, "0"), ""},
+		{"a text not known", by("'c -> 'c; 'c(U) -> 'c(inf(U)); else -> d"), ""},
+		{"the set it holds by the arm's own name", by("'c -> 'c; 'c(T) -> 'c(inf(T)); else -> d"), ""},
+		{"a value it may not hold", by("'c -> 'c; 'c(U) -> 'c(sup(U) + 1); else -> d"), "does not establish that its result is in C"},
+		{"the arms in another order", by("'c(U) -> 'c(inf(U)); 'c -> 'c; else -> d"), ""},
+		{"a value and its constructor", "set C = 'red ∪ 'held(0..9)\nfn same(S, x ∈ S) (S) { case S { 'c(T) -> case x { 'c -> 'c; 'c(y) -> 'c(y) }; else -> x } }\nexport fn g(n ∈ 0..9) (Int) { case same(C, 'held(n)) { 'red -> 0; 'held(m) -> { assert m == n; m } } }", ""},
+		{"one arm of the two", by("'c -> 'c; else -> d"), "this case has two arms"},
+		{"an arm after the last", by("'c -> 'c; 'c(U) -> 'c(inf(U)); else -> d; 'c -> 'c"), "an arm after `else`"},
+		{"a set there is", by("'c -> 'c; 'c(Int) -> 'c(0); else -> d"), "`Int` is a set already"},
+		{"a constructor outside", "fn f(S, x ∈ S) (S) { case S { 'c(T) -> 'c; else -> x } }\nexport fn g(n ∈ 0..9) (Int) { f(0..9, n) }", "c is said here of no constructor"},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &eval.PlantFirstTagNamed, "any text taken for the first's name", is(`"held"`, "1"), "")
+}

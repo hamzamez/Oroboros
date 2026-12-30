@@ -3343,6 +3343,9 @@ func (p *parser) primaryUnlined() (Expr, error) {
 		return &Lit{T: Str(t.text)}, nil
 	case tTag:
 		p.next()
+		if q, ok := p.labels[Unspell(t.text)]; ok && q.tag { // of each constructor of the set's (setcase.go)
+			return &Apply{Fn: &Var{Name: TheTagName}, Args: []Expr{&Var{Name: Unspell(t.text)}}}, nil
+		}
 		return &Var{Name: Unspell(t.text), Tag: true}, nil
 	case tQuoted:
 		if t.text == "+inf" || t.text == "-inf" {

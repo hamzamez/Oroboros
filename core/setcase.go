@@ -13,7 +13,8 @@ import (
 //
 // The tree is applications and λs, which every walker has: (#cases (#setof "S") (#arm "KIND" F) …), F the λ of what the arm's pattern names, each a set. Of a record's arm, whose l and T are of each field in turn,
 // nothing is bound but in what goes over the fields: `array { e : l }` is (#eachpart λ(l, T). e), `record { l : e }` (#recpart λ(l, T). e), and x.l there (#getpart l x). Of a variant's, `case x { 'c -> d; 'c(y) -> e }`
-// is (#tagpart x d λ(c, T, y). e), d under λ(c). The arm is chosen, and these are written out, where the member is made (eval/setcase.go).
+// is (#tagpart x d λ(c, T, y). e), d under λ(c); and of a text, `case w { 'c -> d; 'c(U) -> e; else -> f }`, where w names the constructor and none need be named, (#tagnamed w f d λ(c, U). e): so a value is made, as the first takes one apart.
+// `'c` in what an arm gives is the constructor itself, (#thetag c). The arm is chosen, and these are written out, where the member is made (eval/setcase.go).
 const (
 	CasesName    = "#cases"
 	ArmName      = "#arm"
@@ -21,6 +22,8 @@ const (
 	RecPartName  = "#recpart"
 	GetPartName  = "#getpart"
 	TagPartName  = "#tagpart"
+	TagNamedName = "#tagnamed"
+	TheTagName   = "#thetag"
 	InGivenName  = "#ingiven" // e ∈ S, S a set the definition is given
 )
 
@@ -226,7 +229,8 @@ func (p *parser) aLabel(n string) bool {
 	return ok && !q.tag
 }
 
-// tagCase reads the arms of a `case` on a value whose constructors are the label c's of the arm it stands in, its `{` next: `{ 'c -> d; 'c(y) -> e }`, d of a constructor that holds nothing. ok is false where it is no such case.
+// tagCase reads the arms of a `case` on a value whose constructors are the label c's of the arm it stands in, its `{` next: `{ 'c -> d; 'c(y) -> e }`, d of a constructor that holds nothing. With an `else` it is of a text, which names a constructor or
+// none, and there is no value yet: what stands in `'c(U)` is the set the constructor holds. ok is false where it is no such case.
 func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 	t := p.peekN(1)
 	q, is := p.labels[Unspell(t.text)]
@@ -234,13 +238,28 @@ func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 		return nil, false, nil
 	}
 	c := Unspell(t.text)
+	named := p.elseInside()
 	p.next()
 	p.open(false)
-	var none, held Expr
+	over := p.overSets
+	defer func() { p.overSets = over }()
+	var none, held, other Expr
 	for {
 		p.endOfStatement()
 		if p.accept("}") {
 			break
+		}
+		if other != nil {
+			return nil, true, p.errorf("an arm after `else`, which takes every text there is")
+		}
+		if named && p.accept("else") {
+			if err := p.expect("->"); err != nil {
+				return nil, true, err
+			}
+			if other, err = p.expr(); err != nil {
+				return nil, true, err
+			}
+			continue
 		}
 		if p.peek().kind != tTag || Unspell(p.peek().text) != c {
 			return nil, true, p.errorf("this case has two arms, of any constructor '%s of the set: `'%s -> …` where it holds nothing and `'%s(y) -> …`", c, c, c)
@@ -252,6 +271,13 @@ func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 			if err := p.expect(")"); err != nil {
 				return nil, true, err
 			}
+			if named {
+				if _, free := p.freeSet(&Var{Name: y}); !free && y != q.set {
+					return nil, true, p.errorf("%s is a set already: in a `case` of a text, `'%s(U) -> …` names the set the constructor holds, by a name of its own", Spell(y), c)
+				}
+				p.overSets = maps.Clone(over)
+				p.overSets[y] = true
+			}
 		}
 		if err := p.expect("->"); err != nil {
 			return nil, true, err
@@ -260,10 +286,14 @@ func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 		if err != nil {
 			return nil, true, err
 		}
+		p.overSets = over
 		if y == "" && none == nil {
 			none = &Lam{Params: []string{c}, Body: e}
 		} else if y != "" && held == nil {
 			held = &Lam{Params: []string{c, q.set, y}, Body: e}
+			if named {
+				held = &Lam{Params: []string{c, y}, Body: e}
+			}
 		} else {
 			return nil, true, p.errorf("two arms of one shape: `'%s -> …` is of a constructor that holds nothing, `'%s(y) -> …` of one that holds y", c, c)
 		}
@@ -272,7 +302,29 @@ func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 	if none == nil || held == nil {
 		return nil, true, p.errorf("this case has two arms, `'%s -> …` for a constructor that holds nothing and `'%s(y) -> …` for one that holds something", c, c)
 	}
+	if named {
+		return &Apply{Fn: &Var{Name: TagNamedName}, Args: []Expr{scrut, other, none, held}}, true, nil
+	}
 	return &Apply{Fn: &Var{Name: TagPartName}, Args: []Expr{scrut, none, held}}, true, nil
+}
+
+// elseInside is whether the block that comes has an arm `else` of its own.
+func (p *parser) elseInside() bool {
+	depth := 0
+	for i := p.i; i < len(p.toks); i++ {
+		switch t := p.toks[i]; {
+		case t.kind == tString:
+		case t.text == "{" || t.text == "(" || t.text == "[":
+			depth++
+		case t.text == "}" || t.text == ")" || t.text == "]":
+			if depth--; depth == 0 {
+				return false
+			}
+		case t.text == "else" && depth == 1 && i+1 < len(p.toks) && p.toks[i+1].text == "->":
+			return true
+		}
+	}
+	return false
 }
 
 // SetsAt is a term with each name of sets the set it is, in what the term holds as text and as a name. A λ of an arm that binds one of the names again has its own.
@@ -326,7 +378,7 @@ func (p *parser) byItsCases(n string) bool {
 }
 
 // caseOnSet are the names of a case on a set, which nothing binds and no program writes.
-var caseOnSet = map[string]bool{CasesName: true, ArmName: true, EachPartName: true, RecPartName: true, GetPartName: true, TagPartName: true, InGivenName: true}
+var caseOnSet = map[string]bool{CasesName: true, ArmName: true, EachPartName: true, RecPartName: true, GetPartName: true, TagPartName: true, TagNamedName: true, TheTagName: true, InGivenName: true}
 
 // RecordOf is a record of the labels, in their order, its parts evaluated in it too (recordFormer).
 func RecordOf(labels []string, parts []*Term) *Term {
@@ -374,7 +426,7 @@ func PartsOnly(name string, def *Term) bool {
 					for j := range is {
 						is[j] = true
 					}
-				case n == EachPartName || n == RecPartName || n == TagPartName && i == 2:
+				case n == EachPartName || n == RecPartName || n == TagPartName && i == 2 || n == TagNamedName && i == 3:
 					is[1] = true
 				default:
 					is = nil

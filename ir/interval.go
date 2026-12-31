@@ -1403,17 +1403,27 @@ func (a *intervals) stmt(s *Stmt) {
 	for _, v := range s.Args {
 		a.args = append(a.args, a.fs[v])
 	}
+	if PlantArgsWrittenEarly {
+		overwritten(a.args[at:])
+	}
 	a.stmtOf(s, a.args[at:len(a.args):len(a.args)])
 	if PlantArgsOverwritten {
-		for i := range a.args[at:] {
-			a.args[at+i] = fact{v: ivBot, ln: ivBot, el: ivBot, hasLn: true, hasEl: true}
-		}
+		overwritten(a.args[at:])
 	}
 	a.args = a.args[:at]
 }
 
 // PlantArgsOverwritten writes over them once the statement is evaluated: no fault, and every program's code is the same with it on (TestAStatementsArgumentsAreNotKept).
 var PlantArgsOverwritten bool
+
+// PlantArgsWrittenEarly writes over them before it is, a fault, by which the test is known to see one (TestAStatementsArgumentsAreNotKept).
+var PlantArgsWrittenEarly bool
+
+func overwritten(args []fact) {
+	for i := range args {
+		args[i] = fact{v: ivTop}
+	}
+}
 
 func (a *intervals) stmtOf(s *Stmt, args []fact) {
 	one := func(f fact) {

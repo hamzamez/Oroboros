@@ -490,8 +490,8 @@ func putEP(b []byte, e ep) []byte {
 	b = binary.LittleEndian.AppendUint64(b, uint64(e.h))
 	b = binary.LittleEndian.AppendUint64(b, e.m)
 	b = binary.LittleEndian.AppendUint64(b, e.l)
-	b = append(b, e.x...)
-	return append(b, 0)
+	b = binary.AppendUvarint(b, uint64(len(e.x))) // its bytes may be any
+	return append(b, e.x...)
 }
 
 func putV(b []byte, v V) []byte { return binary.LittleEndian.AppendUint64(b, uint64(v)) }

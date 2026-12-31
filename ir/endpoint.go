@@ -28,8 +28,8 @@ import (
 // one never overflow the REPRESENTATION, so each operation only decides
 // whether its result is still an end.
 //
-// AND PAST E THE END IS EXACT (ADR 0179): an integer of any size, its digits in
-// x, the three words zero. A claim above the word is decided on these facts,
+// AND PAST E THE END IS EXACT (ADR 0179): an integer of any size, its sign and its
+// digits in base 2⁸ in x, the three words zero. A claim above the word is decided on these facts,
 // so an end past 2¹⁹⁰ replaced by ∞ left a true claim refused: `sq`'s
 // c·(c + n), c ≈ 2⁹⁷, is about 2¹⁹³, and 3¹⁰⁰ << 77 about 2²³⁶. The digits are
 // a string so that an end is a value Go compares with ==, as a loop's
@@ -39,7 +39,7 @@ import (
 type ep struct {
 	h    int64
 	m, l uint64
-	x    string // the exact value where |v| ≥ 2¹⁹⁰, decimal; "" otherwise
+	x    string // the exact value where |v| ≥ 2¹⁹⁰, its sign and the bytes of |v|, the greatest first (pastE); "" otherwise
 }
 
 // endCap is 2^(2²⁰) in bits: an end at least that large is ∞.
@@ -125,7 +125,16 @@ func (a ep) cmp(b ep) int {
 	return 0
 }
 
-// cmpPast orders two ends one of which at least is past E, held as its decimal digits, "" where an end is in E: such an end is past every
+// pastE is an integer past E as an end holds it. ITS BYTES AND NOT ITS DECIMAL DIGITS (argstack-2026-12-31): the two are as good to compare, and the digits of a loop's bound F^B, made
+// anew at each of its rounds, were a sixth of a program's compile.
+func pastE(v *big.Int) string {
+	if v.Sign() < 0 {
+		return "-" + string(v.Bytes())
+	}
+	return "+" + string(v.Bytes())
+}
+
+// cmpPast orders two ends one of which at least is past E, held as pastE makes them, "" where an end is in E: such an end is past every
 // one in E on its own side of 0, and two of them are ordered by their signs, their lengths and then their digits. Made integers of
 // math/big to be compared, they were a tenth of a compile over 2^4423 (rulevalue-2026-12-19).
 func cmpPast(x, y string) int {
@@ -242,7 +251,10 @@ func (a ep) quo(b ep) ep {
 
 func (a ep) big() *big.Int {
 	if a.x != "" {
-		v, _ := new(big.Int).SetString(a.x, 10)
+		v := new(big.Int).SetBytes([]byte(a.x[1:]))
+		if a.x[0] == '-' {
+			v.Neg(v)
+		}
 		return v
 	}
 	if v, ok := a.i64(); ok {
@@ -272,7 +284,7 @@ func fromBig(v *big.Int) (ep, bool) {
 		if PlantEndsSaturate || v.BitLen() >= endCap {
 			return ep{}, false
 		}
-		return ep{x: v.String()}, true
+		return ep{x: pastE(v)}, true
 	}
 	mag := new(big.Int).Abs(v)
 	mask := new(big.Int).SetUint64(math.MaxUint64)

@@ -30,13 +30,17 @@ pub fn text(S, x ∈ S) (String) {
         F64              -> double.decimal(x)
         Bool             -> if x { "true" } else { "false" }
         String           -> quoted(x)
-        Option(T)        -> case x { 'some(y) -> text(T, y); 'none -> "null" }
+        Option(T)        -> { no_option(T); case x { 'some(y) -> text(T, y); 'none -> "null" } }
         A × B            -> { (a, b) = x; "[" ++ text(A, a) ++ "," ++ text(B, b) ++ "]" }
         Array(T)         -> "[" ++ joined(array { text(T, x[i]) : i ∈ 0..len(x) - 1 }) ++ "]"
         record { l ∈ T } -> "{" ++ joined(array { quoted(l) ++ ":" ++ text(T, x.l) : l }) ++ "}"
         'c(T)            -> case x { 'c -> quoted(c); 'c(y) -> "{" ++ quoted(c) ++ ":" ++ text(T, y) ++ "}" }
     }
 }
+
+// null says of an Option that nothing is there, and of an Option in it the same: which of the two could not be read
+fn null_once(within ∈ Bool) () where !within { () }
+fn no_option(S) () { case S { Option(T) -> null_once(true); else -> () } }
 
 // The text is read once, by RFC 8259's grammar, into a table of the things in it: what each is, where it begins and ends, and which thing comes after it and all it holds. `fits` and `value` go by that table.
 pub fn read(S, s ∈ String) (Option(S)) {
@@ -135,7 +139,7 @@ fn value(S, b ∈ Bytes, t ∈ Things, i ∈ Nat) (S) {
         } else { abandon("json: no number") }
         Bool             -> is(t, i, yes_)
         String           -> word(b, t, i)
-        Option(T)        -> if i >= len(t) || is(t, i, null_) { 'none } else { 'some(value(T, b, t, i)) }
+        Option(T)        -> { no_option(T); if i >= len(t) || is(t, i, null_) { 'none } else { 'some(value(T, b, t, i)) } }
         A × B            -> (value(A, b, t, i + 1), value(B, b, t, second(t, i)))
         Array(T)         -> { at = places(t, i); array { value(T, b, t, at[k]) : k ∈ 0..len(at) - 1 } }
         record { l ∈ T } -> record { l : value(T, b, t, member(b, t, i, l)) }
@@ -199,17 +203,24 @@ fn string_at(b ∈ Bytes, a ∈ Nat, e ∈ Nat) (String) {
             k >= e - 1 -> r ++ part(b, f, e - 1)
             b[k] == 92 && k + 2 < e -> {
                 c = b[k + 1]
-                if c == 117 && k + 6 < e { again(k + 6, k + 6, r ++ part(b, f, k) ++ scalar(b, k + 2)) } else { again(k + 2, k + 2, r ++ part(b, f, k) ++ ascii(array { meant(c) }, 0, 1)) }
+                if c == 117 && k + 6 < e {
+                    (w, long) = scalar(b, k + 2, e)
+                    n = if long { 12 } else { 6 }
+                    if k + n < e { again(k + n, k + n, r ++ part(b, f, k) ++ w) } else { r }
+                } else { again(k + 2, k + 2, r ++ part(b, f, k) ++ ascii(array { meant(c) }, 0, 1)) }
             }
             else -> again(k + 1, f, r)
         }
     }
 }
 
-// the letter four hexadecimal digits name; half of a pair of them, for a letter past 65535, is �
-fn scalar(b ∈ Bytes, k ∈ Nat) (String) where k + 4 <= len(b) {
-    n = ((digit(b[k]) * 16 + digit(b[k + 1])) * 16 + digit(b[k + 2])) * 16 + digit(b[k + 3])
-    if 55296 <= n && n <= 57343 { "\u{FFFD}" } else { string_of(n) }
+fn four(b ∈ Bytes, k ∈ Nat) (0..65535) where k + 4 <= len(b) { loop i = 0, n = 0 { i >= 4 -> n; else -> again(i + 1, (n * 16 + digit(b[k + i])) mod 2^16) } }
+
+// the letter four hexadecimal digits name, and whether it took four more: a letter past 65535 is written in two halves (next/utf16), and half of one alone is �
+fn scalar(b ∈ Bytes, k ∈ Nat, e ∈ Nat) (String, Bool) where k + 4 <= len(b) && e <= len(b) {
+    n = four(b, k)
+    l = if n / 1024 == 54 && k + 10 < e { if b[k + 4] == 92 && b[k + 5] == 117 { four(b, k + 6) } else { 0 } } else { 0 }
+    if l / 1024 == 55 { (string_of(65536 + n % 1024 * 1024 + l % 1024), true) } else if 55296 <= n && n <= 57343 { ("\u{FFFD}", false) } else { (string_of(n), false) }
 }
 fn digit(c ∈ Byte) (0..15) { v = chars.value(c); if v < 16 { v } else { 0 } }
 
@@ -223,9 +234,14 @@ fn quoted(s ∈ String) (String) {
     b = utf8_encode(s)
     loop i = 0, a = 0, r = "\"" invariant 0 <= a && a <= i && i <= len(b) {
         i >= len(b) -> r ++ part(b, a, i) ++ "\""
-        escape(b[i]) != 0 -> again(i + 1, i + 1, r ++ part(b, a, i) ++ "\\" ++ ascii(array { escape(b[i]) }, 0, 1))
+        escape(b[i]) != 0 -> again(i + 1, i + 1, r ++ part(b, a, i) ++ escaped(b[i]))
         else -> again(i + 1, a, r)
     }
 }
 
-fn escape(c ∈ Byte) (0..127) { case c { 34 -> 34; 92 -> 92; 10 -> 110; 9 -> 116; 13 -> 114; 8 -> 98; 12 -> 102; else -> 0 } }
+// what stands after the backslash for the byte c, 0 where c stands for itself: JSON has no byte below 32 in a string, and those with no letter of their own are u and four digits
+fn escape(c ∈ Byte) (0..127) { case c { 34 -> 34; 92 -> 92; 10 -> 110; 9 -> 116; 13 -> 114; 8 -> 98; 12 -> 102; else -> if c < 32 { 117 } else { 0 } } }
+fn escaped(c ∈ Byte) (String) {
+    e = escape(c)
+    if e == 117 { "\\u00" ++ ascii(array { chars.digit_of(c / 16), chars.digit_of(c % 16) }, 0, 2) } else { "\\" ++ ascii(array { e }, 0, 1) }
+}

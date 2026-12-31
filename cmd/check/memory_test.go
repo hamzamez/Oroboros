@@ -65,6 +65,9 @@ func TestTheCheckStaysInItsMemory(t *testing.T) {
 
 const memoryHelperEnv = "ORO_MEMORY_HELPER"
 
+// askAbsurd asks the system for 2,400 GB in one request, and says whether it was given (memory_windows_test.go).
+var askAbsurd func() bool
+
 // TestMemoryHelper is not a test: it is what TestTheCheckEndsPastItsMemory starts in a job, as the check starts itself.
 func TestMemoryHelper(t *testing.T) {
 	switch os.Getenv(memoryHelperEnv) {
@@ -93,6 +96,12 @@ func TestMemoryHelper(t *testing.T) {
 		os.Stdout.WriteString("allocated all\n")
 	case "three":
 		os.Exit(3)
+	case "asks": // for more than the machine has, is refused, and goes on
+		if askAbsurd() {
+			os.Stdout.WriteString("it was given what it asked\n")
+		}
+		time.Sleep(200 * time.Millisecond)
+		os.Stdout.WriteString("went on\n")
 	}
 }
 
@@ -137,8 +146,25 @@ func TestTheCheckEndsPastItsMemory(t *testing.T) {
 	if code, over, _, _ := try("three", room, 50*time.Millisecond); code != 3 || over != "" {
 		t.Errorf("a check that ends with 3: %d, %q", code, over)
 	}
+	// what is refused was never held, and Windows counts it in the peak
+	asks := func() string {
+		code, over, out, _ := try("asks", room, 50*time.Millisecond)
+		if code == 0 && over == "" && strings.Contains(out, "went on") && !strings.Contains(out, "it was given") {
+			return ""
+		}
+		return over + out
+	}
+	if said := asks(); said != "" {
+		t.Errorf("a request of 2,400 GB that was refused: %s", said)
+	}
 	if !planted.Due(t) {
 		return
+	}
+	PlantRefusedIsHeld = true
+	said := asks()
+	PlantRefusedIsHeld = false
+	if said == "" {
+		t.Error("PlantRefusedIsHeld: what was refused is not seen in the peak, so the test cannot fail")
 	}
 	PlantNoGuard = true
 	defer func() { PlantNoGuard = false }()

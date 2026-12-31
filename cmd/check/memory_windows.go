@@ -41,6 +41,16 @@ func systemMemory() (total, avail uint64, ok bool) {
 	return m.totalPhys, availableOf(m.totalPhys, m.availPhys, m.availPage), true
 }
 
+// commitLimit is the most the machine's processes can have committed together, the memory and the page file.
+func commitLimit() uint64 {
+	var m memoryStatus
+	m.length = uint32(unsafe.Sizeof(m))
+	if r, _, _ := globalMemoryStatusEx.Call(uintptr(unsafe.Pointer(&m))); r == 0 {
+		return 0
+	}
+	return m.totalPage
+}
+
 // jobLimits is JOBOBJECT_EXTENDED_LIMIT_INFORMATION.
 type jobLimits struct {
 	perProcessTime, perJobTime int64

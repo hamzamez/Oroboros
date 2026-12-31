@@ -423,10 +423,10 @@ func runCapped(cmd *exec.Cmd, l uint64, lowPriority bool, look time.Duration) (c
 	}
 	ended := make(chan error, 1)
 	go func() { ended <- cmd.Wait() }()
-	reached := func() bool { return !PlantNoGuard && peakMemory(job) > l-l/200 }
+	reached := func() bool { return !PlantNoGuard && mostHeld(job) > l-l/200 }
 	says := func() string {
 		return fmt.Sprintf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
-			float64(peakMemory(job))/gigabyte, holders(jobProcesses(job)))
+			float64(mostHeld(job))/gigabyte, holders(jobProcesses(job)))
 	}
 	for n := 1; ; n++ {
 		if n%200 == 0 { // ten seconds
@@ -455,6 +455,20 @@ func runCapped(cmd *exec.Cmd, l uint64, lowPriority bool, look time.Duration) (c
 		}
 	}
 }
+
+// mostHeld is the most the job has held. WINDOWS COUNTS IN THE PEAK A REQUEST IT REFUSED: a program asked for 2,400 GB, was told no and went on, and a
+// check of 14 GB was ended for it (selfofnobody-2026-12-31). A peak past what the machine can commit at all was never held, and it hides those
+// before it, so what the job holds now is asked instead.
+func mostHeld(job uintptr) uint64 {
+	peak := peakMemory(job)
+	if limit := commitLimit(); limit > 0 && peak > limit && !PlantRefusedIsHeld {
+		return jobMemory(job)
+	}
+	return peak
+}
+
+// PlantRefusedIsHeld takes every peak to have been held (TestTheCheckEndsPastItsMemory).
+var PlantRefusedIsHeld bool
 
 // PlantNoGuard lets a job that reached its budget go on (TestTheCheckEndsPastItsMemory).
 var PlantNoGuard bool

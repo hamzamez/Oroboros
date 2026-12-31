@@ -38,6 +38,7 @@ type during struct {
 	given_      bool             // a definition's body at unknowns: what it owes is its calls'
 	owesBody    bool             // and its body's claims are owed there, all of them (whole),
 	believed    bool             // and taken at a call of it
+	ofBody      bool             // a body compiled once, of whatever process calls it (bodyOf)
 	inRun       bool             // a notation's application is staged, which is run and not printed (notation.go)
 	promises    bool             // where its `ensure` is all the call has of the proof (unneeded)
 	owning      bool             // a table's own elements are being stated (ownElements),

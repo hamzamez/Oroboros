@@ -699,7 +699,7 @@ func main() {
 		fmt.Println("\n   Emission changed. Review it (gauntlet/check/README.md). Keep it with -accept \"reason\"\n" +
 			"   only if it is correct and nothing a benchmark covers got slower; otherwise fix the code.")
 	}
-	if m := peakMemory(0); m > 0 {
+	if m := mostHeld(0); m > 0 {
 		fmt.Printf("── memory: %.1f GB at the most, of the %.1f it may use\n", float64(m)/gigabyte, float64(c.memory)/gigabyte)
 		heldMost.Lock()
 		fmt.Printf("   at %.1f GB: %s\n", float64(heldMost.bytes)/gigabyte, heldMost.by)

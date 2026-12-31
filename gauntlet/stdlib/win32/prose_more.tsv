@@ -143,7 +143,10 @@ msacm.ACMDRIVERENUMCB	ctx	dwInstance	acmDriverEnum's page: a "value that is pass
 msacm.ACMDRIVERENUMCB	ordered		acmDriverEnum's page: it enumerates, "continuing until there are no more drivers or the callback function returns FALSE"
 msacm.acmDriverEnum	ctx	dwInstance fnCallback	its page: a "value that is passed to the callback function along with ACM driver information"
 msacm.acmDriverEnum	ended	fnCallback	its page: it enumerates "until there are no more drivers or the callback function returns FALSE", and answers then
-wingdi.LineDDA	left	its function answers nothing, and one a program lends to C answers an integer	wingdi.h: typedef void (CALLBACK* LINEDDAPROC)(int, int, LPARAM); the compiler refuses it, "its result is (), no C type"
+wingdi.LINEDDAPROC	ctx	#3	LineDDA's page: "In addition to passing the coordinates of a point, this function passes any existing application-defined data"
+wingdi.LINEDDAPROC	ordered		LineDDA's page: it "passes the coordinates for each point along the line, except for the line's ending point, to the application-defined callback function"
+wingdi.LineDDA	ctx	data lpProc	its page: "In addition to passing the coordinates of a point, this function passes any existing application-defined data"
+wingdi.LineDDA	ended	lpProc	its page: it passes each point of the line to the function, and answers whether it did
 consoleapi.WriteConsoleA	is	lpBuffer _In_reads_bytes_(nNumberOfCharsToWrite)	its page: "an array of either char for WriteConsoleA or wchar_t for WriteConsoleW", as many as nNumberOfCharsToWrite
 winuser.QueryDisplayConfig	is	currentTopologyId _Reserved_	its page: "If the flags parameter value is not set to QDC_DATABASE_CURRENT, the currentTopologyId parameter value must be NULL"
 winuser.QueryDisplayConfig	where	flags / 4 % 2 == 0	its page: with QDC_DATABASE_CURRENT, 4, currentTopologyId must not be NULL

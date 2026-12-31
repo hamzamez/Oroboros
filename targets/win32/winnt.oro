@@ -116,6 +116,8 @@ module windows/winnt {
     pub set OSVERSIONINFOEXW = record { dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255), wServicePackMajor ∈ minwindef.WORD, wServicePackMinor ∈ minwindef.WORD, wSuiteMask ∈ minwindef.WORD, wProductType ∈ minwindef.BYTE, wReserved ∈ minwindef.BYTE }
     repr OSVERSIONINFOEXW c(dwOSVersionInfoSize ∈ minwindef.DWORD = size, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[256], wServicePackMajor, wServicePackMinor, wSuiteMask, wProductType, wReserved)
     pub set OS_DEPLOYEMENT_STATE_VALUES = -2^31..2^31-1
+    pub set PAPCFUNC = fn(Parameter ∈ basetsd.ULONG_PTR) ()
+    repr PAPCFUNC c(Parameter) stdcall
     pub set PERFORMANCE_DATA = record { Size ∈ minwindef.WORD, Version ∈ minwindef.BYTE, HwCountersCount ∈ minwindef.BYTE, ContextSwitchCount ∈ minwindef.DWORD, WaitReasonBitMap ∈ basetsd.DWORD64, CycleTime ∈ basetsd.DWORD64, RetryCount ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, HwCounters ∈ Array(0..255) }
     repr PERFORMANCE_DATA c(Size, Version, HwCountersCount, ContextSwitchCount, WaitReasonBitMap, CycleTime, RetryCount, Reserved, HwCounters[256])
     pub set POWER_ACTION = -2^31..2^31-1

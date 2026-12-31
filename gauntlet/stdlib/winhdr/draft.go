@@ -655,6 +655,40 @@ func (m *Model) cellOf(p class) int {
 	return 0
 }
 
+// oneType says every field of a record is of one C type, the same integer's or the same float's, and is one a program gives: no size of the record's own, which its layout writes.
+func (m *Model) oneType(p class) bool {
+	var one *class
+	var all func(c class) bool
+	all = func(c class) bool {
+		rc := m.R.Recs[c.Tag]
+		if rc == nil || rc.Union || len(rc.Fields) == 0 {
+			return false
+		}
+		var sd Dir
+		sd.Read(rc.SAL)
+		if _, sized := m.claim(c.Mod+"."+c.Name, "size"); sized || identifier(sd.StructSize) || len(m.claimsOf(c.Mod+"."+c.Name, "zero")) > 0 {
+			return false
+		}
+		for i, f := range rc.Fields {
+			switch k := m.classOf(f.Type); k.K {
+			case cInt, cFloat:
+				if i == 0 && sizeNamed[f.Name] || f.Name == "" || m.address(c.Tag, f.Name) || one != nil && (k.K != one.K || k.Size != one.Size || k.Signed != one.Signed) {
+					return false
+				}
+				one = &k
+			case cRec:
+				if f.Name == "" || !all(k) {
+					return false
+				}
+			default:
+				return false
+			}
+		}
+		return true
+	}
+	return all(p)
+}
+
 // mayPoint says a record holds an address in a member of a union, or, of all, in any field: `pointers` reads the one member a set is made of, and the host reads the one its tag names.
 func (m *Model) mayPoint(tag string, deep int, all bool) bool {
 	c := m.R.Recs[tag]

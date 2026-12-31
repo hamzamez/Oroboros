@@ -22,103 +22,103 @@ func GenMain() {
 	} else {
 		v13 := (os.Stdout)
 		v14 := (bufio.NewWriter(v13))
-		v41 := []string{"TODO", "FIXME", "BUG", "XXX"}
-		var v43 int = 1
-		var v44 int = 0
-		for ; ; v43 = (v43 + 1) {
-			v45 := len(v0)
-			if (v43 >= v45) {
+		v25 := []string{"TODO", "FIXME", "BUG", "XXX"}
+		var v27 int = 1
+		var v28 int = 0
+		for ; ; v27 = (v27 + 1) {
+			v29 := len(v0)
+			if (v27 >= v29) {
 				break
 			}
-			v51 := v0[v43]
-			v52, v53 := os.Open(v51)
-			var v55 int
-			if (v53 == nil) {
-				v58 := (new(scanner.Scanner))
-				v59 := (v58.Init(v52))
-				v59.Filename = v51
-				v61 := int(scanner.GoTokens)
-				v62 := int(scanner.SkipComments)
-				v63 := (v61 - v62)
-				v59.Mode = uint(v63)
-				v65 := int(v59.Scan())
-				var v66 int = v65
+			v35 := v0[v27]
+			v36, v37 := os.Open(v35)
+			var v39 int
+			if (v37 == nil) {
+				v42 := (new(scanner.Scanner))
+				v43 := (v42.Init(v36))
+				v43.Filename = v35
+				v45 := int(scanner.GoTokens)
+				v46 := int(scanner.SkipComments)
+				v47 := (v45 - v46)
+				v43.Mode = uint(v47)
+				v49 := int(v43.Scan())
+				var v50 int = v49
 				for {
-					v67 := int(scanner.EOF)
-					if (v66 == v67) {
+					v51 := int(scanner.EOF)
+					if (v50 == v51) {
 						break
 					}
-					v74 := int((v59.Position).Line)
-					v75 := int(scanner.Comment)
-					if ((v66 == v75) && (v74 > 0)) {
-						v91 := (strings.Split((v59.TokenText()), "\n"))
-						var v93 int = 0
-						for ; ; v93 = (v93 + 1) {
-							if (v93 >= len(v91)) {
+					v58 := int((v43.Position).Line)
+					v59 := int(scanner.Comment)
+					if ((v50 == v59) && (v58 > 0)) {
+						v75 := (strings.Split((v43.TokenText()), "\n"))
+						var v77 int = 0
+						for ; ; v77 = (v77 + 1) {
+							if (v77 >= len(v75)) {
 								break
 							}
-							v106 := (strings.TrimSuffix((strings.TrimSpace((strings.TrimLeft((strings.TrimSpace(v91[v93])), "/* \t")))), "*/"))
-							var v110 int = 0
-							var v108 string
-							var v109 string
-							for ; ; v110 = (v110 + 1) {
-								if (v110 >= 4) {
-									v108, v109 = "", ""
+							v90 := (strings.TrimSuffix((strings.TrimSpace((strings.TrimLeft((strings.TrimSpace(v75[v77])), "/* \t")))), "*/"))
+							var v94 int = 0
+							var v92 string
+							var v93 string
+							for ; ; v94 = (v94 + 1) {
+								if (v94 >= 4) {
+									v92, v93 = "", ""
 									break
 								}
-								v118, v119 := strings.CutPrefix(v106, v41[v110])
-								v120h, _ := utf8.DecodeRuneInString(v118)
-								v120 := int(v120h)
-								if (v119 && ((!(unicode.IsLetter(int32(v120)))) && (!(v120 == 95)))) {
-									v108, v109 = v41[v110], (strings.TrimSpace((strings.TrimLeft(v118, ": "))))
+								v102, v103 := strings.CutPrefix(v90, v25[v94])
+								v104h, _ := utf8.DecodeRuneInString(v102)
+								v104 := int(v104h)
+								if (v103 && ((!(unicode.IsLetter(int32(v104)))) && (!(v104 == 95)))) {
+									v92, v93 = v25[v94], (strings.TrimSpace((strings.TrimLeft(v102, ": "))))
 									break
 								}
 								continue
 							}
-							if (v108 == "") {
+							if (v92 == "") {
 							} else {
-								fmt.Fprintf(v14, "%s:%d\t%s\t%s\n", v51, ((uint64(v74) + uint64(v93))), v108, v109)
+								fmt.Fprintf(v14, "%s:%d\t%s\t%s\n", v35, ((uint64(v58) + uint64(v77))), v92, v93)
 							}
 							continue
 						}
 					}
-					v156 := int(v59.Scan())
-					v66 = v156
+					v140 := int(v43.Scan())
+					v50 = v140
 					continue
 				}
-				v52.Close()
-				var v161 int
-				if (int(v59.ErrorCount) > 0) {
-					v161 = 1
+				v36.Close()
+				var v145 int
+				if (int(v43.ErrorCount) > 0) {
+					v145 = 1
 				} else {
-					v161 = 0
+					v145 = 0
 				}
-				v55 = v161
+				v39 = v145
 			} else {
-				v168 := (os.Stderr)
-				fmt.Fprintln(v168, "todo:", v53)
-				v55 = 1
+				v152 := (os.Stderr)
+				fmt.Fprintln(v152, "todo:", v37)
+				v39 = 1
 			}
-			var v178 int
-			if (v55 == 1) {
-				v178 = 1
+			var v162 int
+			if (v39 == 1) {
+				v162 = 1
 			} else {
-				v178 = v44
+				v162 = v28
 			}
-			v44 = v178
+			v28 = v162
 			continue
 		}
-		v182 := (v14.Flush())
-		v183 := (v182 == nil)
-		var v184 int
-		if v183 {
-			v184 = v44
+		v166 := (v14.Flush())
+		v167 := (v166 == nil)
+		var v168 int
+		if v167 {
+			v168 = v28
 		} else {
-			v189 := (os.Stderr)
-			fmt.Fprintln(v189, "todo:", v182)
-			v184 = 1
+			v173 := (os.Stderr)
+			fmt.Fprintln(v173, "todo:", v166)
+			v168 = 1
 		}
-		v4 = v184
+		v4 = v168
 	}
 	os.Exit(v4)
 }

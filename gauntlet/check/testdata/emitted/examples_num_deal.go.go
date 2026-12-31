@@ -67,78 +67,78 @@ func GenMain() {
 			return
 		}
 		v45.Shuffle(52, v60)
-		v92 := []string{"C", "D", "H", "S"}
-		v106 := []string{"2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"}
-		var v107 int = 0
-		for ; ; v107 = (v107 + 1) {
-			if (v107 >= 4) {
+		v79 := []string{"C", "D", "H", "S"}
+		v93 := []string{"2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"}
+		var v94 int = 0
+		for ; ; v94 = (v94 + 1) {
+			if (v94 >= 4) {
 				break
 			}
-			var v114 string
-			if (v107 == 0) {
-				v114 = "North"
+			var v101 string
+			if (v94 == 0) {
+				v101 = "North"
 			} else {
-				var v120 string
-				if (v107 == 1) {
-					v120 = "East "
+				var v107 string
+				if (v94 == 1) {
+					v107 = "East "
 				} else {
-					var v126 string
-					if (v107 == 2) {
-						v126 = "South"
+					var v113 string
+					if (v94 == 2) {
+						v113 = "South"
 					} else {
-						v126 = "West "
+						v113 = "West "
 					}
-					v120 = v126
+					v107 = v113
 				}
-				v114 = v120
+				v101 = v107
 			}
-			v132 := (13 * v107)
-			v135 := (new(strings.Builder))
-			var v137 int = 3
-			var v136 string
+			v119 := (13 * v94)
+			v122 := (new(strings.Builder))
+			var v124 int = 3
+			var v123 string
 			for {
-				if (v137 < 0) {
-					v142 := (v135.String())
-					v136 = v142
+				if (v124 < 0) {
+					v129 := (v122.String())
+					v123 = v129
 					break
 				}
-				v135.WriteString(" ")
-				v135.WriteString(v92[v137])
-				v135.WriteString(":")
-				v154 := (new(strings.Builder))
-				var v156 int = 12
-				var v155 string
+				v122.WriteString(" ")
+				v122.WriteString(v79[v124])
+				v122.WriteString(":")
+				v141 := (new(strings.Builder))
+				var v143 int = 12
+				var v142 string
 				for {
-					if (v156 < 0) {
-						v161 := (v154.String())
-						v155 = v161
+					if (v143 < 0) {
+						v148 := (v141.String())
+						v142 = v148
 						break
 					}
-					v167 := ((4 * v156) + v137)
-					var v170 int = 0
-					var v169 bool
-					for ; ; v170 = (v170 + 1) {
-						if (v170 >= 13) {
-							v169 = false
+					v154 := ((4 * v143) + v124)
+					var v157 int = 0
+					var v156 bool
+					for ; ; v157 = (v157 + 1) {
+						if (v157 >= 13) {
+							v156 = false
 							break
 						}
-						if (int(v51[(v132 + v170)]) == v167) {
-							v169 = true
+						if (int(v51[(v119 + v157)]) == v154) {
+							v156 = true
 							break
 						}
 						continue
 					}
-					if v169 {
-						v154.WriteString(v106[v156])
+					if v156 {
+						v141.WriteString(v93[v143])
 					}
-					v156 = (v156 - 1)
+					v143 = (v143 - 1)
 					continue
 				}
-				v135.WriteString(v155)
-				v137 = (v137 - 1)
+				v122.WriteString(v142)
+				v124 = (v124 - 1)
 				continue
 			}
-			fmt.Println(v114, v136)
+			fmt.Println(v101, v123)
 			continue
 		}
 	} else {

@@ -313,7 +313,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // anagram on java, 20 of words; examples/num/unitless.oro brings 177, graph/ladder.oro 32 and json/fleet.oro 18 (wholefill-2026-12-29).
 // 10015: examples/json/tasks.oro brings 31 on windows and 12 on Go, a reader's places and a number's digits, as json/fleet.oro's; examples/num/unitless.oro 5 more on windows, a character
 // written at the end of a text grown in place by a routine of its own (fourtimes-2026-12-31). The programs before them had come to 9967.
-const mostOwed = 10015
+// 10030: a table written several places a turn holds no zero (strides-2026-12-31), and what is read of it is said so where its type still has the zero: graph/freight.oro on the four targets,
+// codec/hexlaw.oro on Go and windows (48..102, a digit), files/du.oro; the rest is utf16law's numbers of a growing text's room, and expenses'. What would say it is the wholly written table, as wholefill's.
+const mostOwed = 10030
 
 func countEmittedN(outs []outcome) int {
 	n := 0

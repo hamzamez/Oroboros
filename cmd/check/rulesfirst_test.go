@@ -198,6 +198,12 @@ func TestTheBudgetGrowsWithWhatIsFree(t *testing.T) {
 	if a, b, c := ask(16, 4), ask(9, 4), ask(2, 4); a != 12 || b != 5 || c != 5 {
 		t.Errorf("of 16 free with 4 held %d, of 9 %d and of 2 %d; want 12, 5 and 5", a, b, c)
 	}
+	keptShare = keptAlone // nobody works at it: 17 free gave 9, and give 13
+	alone := memoryBudget(total, 17*gigabyte) / gigabyte
+	keptShare = keptWithUser
+	if with := memoryBudget(total, 17*gigabyte) / gigabyte; alone != 13 || with != 9 {
+		t.Errorf("of 17 free, %d where nobody works at the machine and %d where somebody does; want 13 and 9", alone, with)
+	}
 	if !planted.Due(t) {
 		return
 	}

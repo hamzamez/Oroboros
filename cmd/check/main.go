@@ -254,6 +254,7 @@ func main() {
 	full := flag.Bool("full", false, "run every step from scratch, reusing no verdict; a plain run is one when the last run from scratch is a day old (cmd/check/keys.go)")
 	witnesses := flag.Bool("witnesses", false, "run the compiler step's tests that plant a fault, every fault planted, and no other step or test: whether a change has blinded a witness, before a run from scratch says so (cmd/check/witnesses.go); it records no verdict")
 	short := flag.Bool("short", false, "a merge's check: -full, but for the tests that gauntlet/check/when.txt leaves to the night and the change does not reach (cmd/check/short.go)")
+	alone := flag.Bool("alone", false, "nobody works at the machine: keep a tenth of its memory for its user, and not a quarter")
 	night := flag.Bool("night", false, "-full, with every planted fault, every random search whole and the tests left to the night, where -full plants the faults the branch affects and draws a quarter (cmd/check/faults.go)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: check [-skip S,…] [-only S,…] [-accept REASON]\n"+
@@ -328,6 +329,9 @@ func main() {
 		}
 	}
 	// the timing check runs at its own priority: a compile's time is judged there
+	if *alone {
+		keptShare = keptAlone
+	}
 	c.memory = takeMemory(!*timing)
 	if c.memory > 0 {
 		c.pool, c.began = newPool(c.memory), time.Now()

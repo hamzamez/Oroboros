@@ -97,6 +97,39 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 		{"left on i > n - 2, one entry short", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; loop i = 0 { i > n - 2 -> o; else -> { o[i] := k % 7; again(i + 1) } } }\n" +
 			"    t[n - 1]\n}\n", false},
+		{"two places a turn, a byte as its letters", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..2 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[2 * i] := k % 7; o[2 * i + 1] := i; again(i + 1) } } }\n" +
+			"    t[n]\n}\n", true},
+		{"two places a turn, the second first and the constant on the right", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n * 2 - 1 }; loop i = 0 { i < n -> { o[i * 2 + 1] := k % 7; o[i * 2] := i; again(i + 1) }; else -> o } }\n" +
+			"    t[n]\n}\n", true},
+		{"two places a turn and one of them on one arm alone", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..2 * n - 1 }; loop i = 0 { i >= n -> o; i == k -> { o[2 * i] := 1; again(i + 1) }; else -> { o[2 * i] := k % 7; o[2 * i + 1] := i; again(i + 1) } } }\n" +
+			"    t[n]\n}\n", false},
+		{"three places a turn and the last not written", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..3 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[3 * i] := k % 7; o[3 * i + 1] := i; again(i + 1) } } }\n" +
+			"    t[2]\n}\n", false},
+		{"two places a turn of a table of three times", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..3 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[2 * i] := k % 7; o[2 * i + 1] := i; again(i + 1) } } }\n" +
+			"    t[3 * n - 1]\n}\n", false},
+		{"the place before the counter's", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..2 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[2 * i] := k % 7; o[2 * i + 2 - 2] := i; again(i + 1) } } }\n" +
+			"    t[1]\n}\n", false},
+		{"a counter of twos, a colour's shape", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) where n % 2 == 0 {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 invariant 0 <= i && i % 2 == 0 { i >= n -> o; else -> { o[i] := k % 7; o[i + 1] := i; again(i + 2) } } }\n" +
+			"    t[1]\n}\n", true},
+		{"a counter of twos that writes one place", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 { i >= n -> o; else -> { o[i] := k % 7; again(i + 2) } } }\n" +
+			"    t[1]\n}\n", false},
+		{"a table of a known size, by fours", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..31 }; loop i = 0 { i >= 8 -> o; else -> { o[4 * i] := k % 7; o[4 * i + 1] := i; o[4 * i + 2] := i; o[4 * i + 3] := n; again(i + 1) } } }\n" +
+			"    t[5]\n}\n", true},
+		{"a table of a known size, and it stops one turn short", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..31 }; loop i = 0 { i >= 7 -> o; else -> { o[4 * i] := k % 7; o[4 * i + 1] := i; o[4 * i + 2] := i; o[4 * i + 3] := n; again(i + 1) } } }\n" +
+			"    t[31]\n}\n", false},
+		{"two places a turn, reading the one that the turn after writes", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..2 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[2 * i] := o[2 * i + 1]; o[2 * i + 1] := i; again(i + 1) } } }\n" +
+			"    t[0]\n}\n", false},
 		{"a fill read where nothing wrote, the sieve's shape", "export fn f(n ∈ 2..100, k ∈ 0..99) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; o[k % n] := 1; o }\n" +
 			"    t[0] + t[1]\n}\n", false},
@@ -116,6 +149,13 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 	PlantFillWithinUnseen = false
 	if len(got) == 0 || !got[0] {
 		t.Errorf("with no region looked into, a buffer read in one should be taken as full; got %v", got)
+	}
+	PlantStrideOneShort = true
+	got = fillOf(t, "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n"+
+		"    t = { var o := array { 0 : _ ∈ 0..3 * n - 1 }; loop i = 0 { i >= n -> o; else -> { o[3 * i] := k % 7; o[3 * i + 1] := i; again(i + 1) } } }\n    t[2]\n}\n")
+	PlantStrideOneShort = false
+	if len(got) == 0 || !got[0] {
+		t.Errorf("with one place fewer asked of a turn, a table whose every third entry nobody wrote should be taken as full; got %v", got)
 	}
 	PlantLeavingArmFirst = true
 	got = fillOf(t, "export fn f(n ∈ 1..100, k ∈ 0..1000) (Int) {\n"+

@@ -33,6 +33,10 @@ import (
 // and indices are compared as affine forms, base + offset, the base by
 // congruence.
 //
+// AND BY SEVERAL PLACES A TURN (strides-2026-12-31). Let the counter i go from 0 by +s, let each continuing path write b[k·i + j] for every j < k·s, and let the loop leave only where k·i ≥ n: on i ≥ e with n = k·e, k and s constants of 1 or more.
+// Then at each iteration's start [0, k·i) is written, since an iteration writes [k·i, k·i + k·s) and passes i + s; so [0, n) is at the exit. The first theorem is k = s = 1. A byte written as its two letters at 2·i and 2·i + 1 is k = 2, and four
+// colours at i … i + 3 with i + 4 passed are s = 4. That n is a multiple of s is not asked: a turn whose places do not all lie in the table is refused by what is owed of a store.
+//
 // Nothing else is proven, and a build the theorem does not cover keeps its
 // zeroed region: a fill not proven dead is a cost, never a wrong answer.
 
@@ -233,10 +237,13 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 	// the exit breaks on (ge i n) or (lt i 0)
 	var ip V = -1
 	asc := false
-	tail := int64(0) // c, the stores the exit arm owes past the loop's bound
+	tail := int64(0)  // c, the stores the exit arm owes past the loop's bound
+	times := int64(1) // k, the places that one step of the counter is
 	switch {
 	case op == OGe && same(cond.Args[1], n):
 		ip, asc = cond.Args[0], true
+	case op == OGe && timesOf(n, cond.Args[1], same, konst, def) > 1:
+		ip, asc, times = cond.Args[0], true, timesOf(n, cond.Args[1], same, konst, def)
 	case op == OGe:
 		bk, ck := affine(cond.Args[1])
 		bn, cn := affine(n)
@@ -309,7 +316,7 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 		case TUnreachable:
 			return true
 		case TContinue:
-			return pathWritesAt(path, bp, k, j, ip, asc, konst, def, claims)
+			return pathWritesAt(path, bp, k, j, ip, asc, times, konst, def, claims)
 		}
 		return false // a second exit could leave before [0, n) is written
 	}
@@ -331,15 +338,15 @@ var PlantLeavingArmFirst bool
 
 // pathWritesAt is the induction step on one path through the continuing
 // side, ending in a continue: the buffer (parameter bp, the k-th) written at
-// the counter ip without being read, and the counter (the j-th) stepped by one.
-func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) (int64, bool), def map[V]*Stmt, claims func(*Stmt) bool) bool {
+// every place from times·ip up to times·(ip + the step), without being read, and the counter (the j-th) stepped, down by one alone.
+func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, times int64, konst func(V) (int64, bool), def map[V]*Stmt, claims func(*Stmt) bool) bool {
 	is := names{}
 	for _, r := range path {
 		is.say(r)
 	}
 	root := is.root
 	chain := map[V]bool{bp: true}
-	wrote := false
+	wrote := map[int64]bool{}
 	for _, r := range path {
 		for i := range r.Stmts {
 			st := &r.Stmts[i]
@@ -358,8 +365,8 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 			}
 			switch {
 			case st.Op == OSet && chain[st.Args[0]] && !chain[st.Args[2]]:
-				if root(st.Args[1]) == ip {
-					wrote = true
+				if c, d, ok := ofCounter(st.Args[1], ip, root, konst, def); ok && c == times {
+					wrote[d] = true
 				}
 				chain[st.Res[0]] = true
 			case st.Op == OLen:
@@ -369,7 +376,7 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 		}
 	}
 	arm := path[len(path)-1]
-	if !wrote || len(arm.Args) <= j || !chain[arm.Args[k]] {
+	if len(arm.Args) <= j || !chain[arm.Args[k]] {
 		return false
 	}
 	step := def[arm.Args[j]]
@@ -377,10 +384,79 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 		return false
 	}
 	c, ok := konst(step.Args[1])
-	if !ok || c != 1 || (asc && step.Op != OAdd) || (!asc && step.Op != OSub) {
+	if !ok || c < 1 || c > mostStride || !asc && c != 1 || (asc && step.Op != OAdd) || (!asc && step.Op != OSub) {
 		return false
 	}
+	owed := times * c
+	if PlantStrideOneShort && owed > 1 {
+		owed--
+	}
+	for d := range owed {
+		if !wrote[d] {
+			return false
+		}
+	}
 	return true
+}
+
+// mostStride is the most places a turn is read for, and the most that one step of the counter may be.
+const mostStride = 64
+
+// PlantStrideOneShort asks one place fewer of a turn that writes several (TestTheWrittenPrefixTheorem).
+var PlantStrideOneShort bool
+
+// timesOf is the constant k of n = k·e, and 0 where n is not said to be one.
+func timesOf(n, e V, same func(a, b V) bool, konst func(V) (int64, bool), def map[V]*Stmt) int64 {
+	k := int64(0)
+	if x, ok := konst(n); ok {
+		if y, ok := konst(e); ok && y > 0 && x%y == 0 {
+			k = x / y
+		}
+	} else if d := def[n]; d != nil && d.Op == OMul && d.Mode != MWrap && len(d.Args) == 2 {
+		if c, ok := konst(d.Args[1]); ok && same(d.Args[0], e) {
+			k = c
+		} else if c, ok := konst(d.Args[0]); ok && same(d.Args[1], e) {
+			k = c
+		}
+	}
+	if k < 1 || k > mostStride {
+		return 0
+	}
+	return k
+}
+
+// ofCounter reads v as c·ip + d, c and d constants, through sums, differences and products by a constant.
+func ofCounter(v, ip V, root func(V) V, konst func(V) (int64, bool), def map[V]*Stmt) (c, d int64, ok bool) {
+	if v = root(v); v == ip {
+		return 1, 0, true
+	}
+	s := def[v]
+	if s == nil || len(s.Args) != 2 || s.Mode == MWrap {
+		return 0, 0, false
+	}
+	x, k := s.Args[0], int64(0)
+	if n, is := konst(s.Args[1]); is {
+		k = n
+	} else if n, is := konst(s.Args[0]); is && s.Op != OSub {
+		x, k = s.Args[1], n
+	} else {
+		return 0, 0, false
+	}
+	if k < -1<<20 || k > 1<<20 {
+		return 0, 0, false
+	}
+	if c, d, ok = ofCounter(x, ip, root, konst, def); !ok || c > 1<<20 || d > 1<<20 || d < -1<<20 {
+		return 0, 0, false
+	}
+	switch s.Op {
+	case OAdd:
+		return c, d + k, true
+	case OSub:
+		return c, d - k, true
+	case OMul:
+		return c * k, d * k, true
+	}
+	return 0, 0, false
 }
 
 // exitWritesTail is the tail's half of the theorem: the exit arm r stores the

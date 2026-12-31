@@ -63,6 +63,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	f = ir.SplitRules(f)
 	p := &printer{tg: tg, f: f, pl: plan.New(tg, f), slots: map[ir.V]string{}, names: map[ir.V]string{}, dbl: ir.Doubles(f), wideNow: map[ir.V]bool{}, own: ir.OwnReferences(f)}
 	p.adders()
+	p.answers()
 	out := p.function()
 	if p.err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, p.err)
@@ -319,9 +320,12 @@ type printer struct {
 	steered map[ir.V][]func() bool // of a truth value, whether each that reads it goes by it
 	asked   map[string]bool        // the questions a branch must be taken by (branched)
 	allocas []string
-	slots   map[ir.V]string // a joined value's alloca
-	names   map[ir.V]string // a value spelled other than %vN: a new table's pointer
-	dbl     map[ir.V]bool   // the values held in the double word, i128 (ADR 0103)
+	passes  map[*ir.Region]*ir.Region // a jump that answers its loop's first question, and the arm that is the answer (thread.go)
+	entered map[*ir.Region][]ir.V     // such an arm, and its loop's variables
+	armOf   map[*ir.Region]string     // an arm's label
+	slots   map[ir.V]string           // a joined value's alloca
+	names   map[ir.V]string           // a value spelled other than %vN: a new table's pointer
+	dbl     map[ir.V]bool             // the values held in the double word, i128 (ADR 0103)
 	// wideNow are the values a wide scope holds at the word (scalar.go, ADR 0127)
 	wideNow map[ir.V]bool
 	// the full adders (ADR 0108, carry.go): a top statement's result → its
@@ -871,19 +875,22 @@ func (p *printer) region(r *ir.Region, x exits) {
 	case ir.TBreak:
 		p.send(x.brk, r.Args)
 	case ir.TContinue:
-		p.send(x.cont, r.Args)
+		t := x.cont
+		if arm := p.passes[r]; arm != nil && t != nil { // it answers its loop's first question (thread.go)
+			t = &target{slots: t.slots, label: p.armOf[arm]}
+		}
+		p.send(t, r.Args)
 	case ir.TBranch:
-		if x.cont != nil && p.speculable(r.Then, ir.TContinue) && p.speculable(r.Else, ir.TContinue) {
+		if x.cont != nil && p.oneJump(r) {
 			p.selects(p.val(r.Cond), r.Then, r.Else, x.cont)
 			p.line("br label %%%s", x.cont.label)
 			return
 		}
 		th, el := p.fresh("then"), p.fresh("else")
 		p.line("br i1 %s, label %%%s, label %%%s", p.val(r.Cond), th, el)
-		p.label(th)
-		p.region(r.Then, x)
-		p.label(el)
-		p.region(r.Else, x)
+		p.armOf[r.Then], p.armOf[r.Else] = th, el
+		p.arm(r.Then, th, x)
+		p.arm(r.Else, el, x)
 	case ir.TUnreachable:
 		p.line("unreachable")
 	default:
@@ -951,8 +958,8 @@ func (p *printer) branched(v ir.V) bool {
 					p.asked[p.question(c)] = true
 				}
 			}
-			if r.T == ir.TBranch {
-				must(r.Cond, r.Then, r.Else, ir.TContinue)
+			if r.T == ir.TBranch && !p.oneJump(r) {
+				p.asked[p.question(r.Cond)] = true
 			}
 			for i := range r.Stmts {
 				if s := &r.Stmts[i]; s.Op == ir.OIf {
@@ -993,7 +1000,7 @@ func (p *printer) steers(v ir.V) bool {
 		at := func(v ir.V, is func() bool) { v = p.pl.Res(v); p.steered[v] = append(p.steered[v], is) }
 		p.f.Walk(func(r *ir.Region) {
 			if r.T == ir.TBranch {
-				at(r.Cond, func() bool { return !p.speculable(r.Then, ir.TContinue) || !p.speculable(r.Else, ir.TContinue) })
+				at(r.Cond, func() bool { return !p.oneJump(r) })
 			}
 			for i := range r.Stmts {
 				s := &r.Stmts[i]

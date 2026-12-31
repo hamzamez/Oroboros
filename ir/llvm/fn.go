@@ -96,7 +96,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 		fc.Results = nil
 	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, slots: map[ir.V]string{}, names: map[ir.V]string{},
-		dbl: p.dbl, wideNow: map[ir.V]bool{}, adder: p.adder, absorbed: p.absorbed, own: p.own, lentRet: lent}
+		dbl: p.dbl, wideNow: map[ir.V]bool{}, adder: p.adder, absorbed: p.absorbed, own: p.own, lentRet: lent, passes: p.passes, entered: p.entered, armOf: p.armOf}
 	envp := "%ctx"
 	if !info.Ctx {
 		envp = "%envp"

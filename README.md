@@ -185,8 +185,9 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch gives a definition one body on every target from a program of 100 statements, by one rule where Windows had another ([ADR 0325](docs/decisions/0325-one-way-of-sharing-a-body.md)), and has memory that a Windows program is finished with serve its next request of that size: a loop that makes a
-table a turn takes a quarter of the time ([deadlist](gauntlet/results/deadlist-2026-12-31.md)). Reading and writing JSON was held to the standard, and three wrong answers mended ([wrong-answers](docs/wrong-answers.md)).
+The latest batch gives twenty-three modules of the library their bare names, `use fold` for `use next/fold`, and looks a name up from where it is written, so a program's own `chars.oro` never hides the library's
+([ADR 0326](docs/decisions/0326-the-library-leaves-next.md)). A row of a sheet that ends too soon is refused by its number and the field it lacks. A text made letter by letter is written in place, on Go and on Windows
+([fourtimes](gauntlet/results/fourtimes-2026-12-31.md)).
 
 ## Try it
 

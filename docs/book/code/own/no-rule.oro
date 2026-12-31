@@ -1,0 +1,4 @@
+use chars
+use format
+
+export fn rule() { format.repeated(chars.dash(), 5) }

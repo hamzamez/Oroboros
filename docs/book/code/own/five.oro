@@ -1,0 +1,3 @@
+use format
+
+export fn five() { format.repeated("-", 5) }

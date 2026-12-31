@@ -102,7 +102,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [25 x i8] } { i64 24, [25 x i8] c"f => g => x => f x (g x)\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c"x => y => x\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"answer~ccd16982f8"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"answer~23c1041f4e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s13 = alloca i1
@@ -428,7 +428,7 @@ entry:
   store ptr %v30, ptr %.s25
   br label %.join23
 .else22:
-  %.agg26 = call { i64, ptr, ptr } @"steps~25649fb93b"(i64 %v10, ptr %v11, ptr %v1)
+  %.agg26 = call { i64, ptr, ptr } @"steps~69c2a0a7fd"(i64 %v10, ptr %v11, ptr %v1)
   %v33 = extractvalue { i64, ptr, ptr } %.agg26, 0
   %v34 = extractvalue { i64, ptr, ptr } %.agg26, 1
   %v35 = extractvalue { i64, ptr, ptr } %.agg26, 2
@@ -4007,11 +4007,11 @@ entry:
   %v2350 = getelementptr i8, ptr %v741, i64 0
   %v2351 = load i64, ptr %v741
   %v2353 = call i1 @term.lang.release(ptr %v2350, i64 %v2351, i64 8)
-  %.agg1915 = call { ptr, ptr, i64 } @"next/prolog.copied~7df14d0aa3"(i64 %v618, ptr %v730)
+  %.agg1915 = call { ptr, ptr, i64 } @"next/prolog.copied~bd444683ec"(i64 %v618, ptr %v730)
   %v2354 = extractvalue { ptr, ptr, i64 } %.agg1915, 0
   %v2355 = extractvalue { ptr, ptr, i64 } %.agg1915, 1
   %v2356 = extractvalue { ptr, ptr, i64 } %.agg1915, 2
-  %v2357 = call ptr @"show~1b38128812"(i64 %v2356, ptr %v2355, ptr %v2354)
+  %v2357 = call ptr @"show~1707b259d0"(i64 %v2356, ptr %v2355, ptr %v2354)
   store ptr %v2357, ptr %.s1918
   br label %.exit52
 .else1902:
@@ -4329,7 +4329,7 @@ entry:
   %.d84 = getelementptr inbounds i8, ptr %v43, i64 8
   %.e85 = getelementptr inbounds ptr, ptr %.d84, i64 %v45
   %v53 = load ptr, ptr %.e85
-  %v54 = call ptr @"answer~ccd16982f8"(ptr %v53)
+  %v54 = call ptr @"answer~23c1041f4e"(ptr %v53)
   %v55 = call ptr @"lang.cat~74ccb95d9a"(ptr %v52, ptr %v54)
   %v56 = getelementptr i8, ptr %v55, i64 0
   %v58 = call i64 @"win/print.write~c26b19088a"(ptr %v56, ptr %v55)
@@ -13164,7 +13164,7 @@ entry:
   ret i64 %v10
 }
 
-define internal { ptr, ptr, i64 } @"next/prolog.copied~7df14d0aa3"(i64 range(i64 -140737488355328, 140737488355329) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, ptr, i64 } @"next/prolog.copied~bd444683ec"(i64 range(i64 -140737488355328, 140737488355329) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -13191,7 +13191,7 @@ entry:
   %.s114 = alloca i64
   %.s118 = alloca ptr
   %.s119 = alloca i64
-  %v2 = call ptr @"next/sequence.new~e01d38192d"()
+  %v2 = call ptr @"sequence.new~e01d38192d"()
   %v5 = call ptr @term.lang.allocate_raw(i64 16, i64 8)
   store i64 16, ptr %v5
   store i64 0, ptr %.s5
@@ -13384,7 +13384,7 @@ entry:
   br label %.join105
 .join105:
   %v150 = load i64, ptr %.s107
-  %.agg108 = call { ptr, i64 } @"next/sequence.put~a9d00cc5d9"(ptr %v27, i64 %v28, i64 %v150)
+  %.agg108 = call { ptr, i64 } @"sequence.put~a9d00cc5d9"(ptr %v27, i64 %v28, i64 %v150)
   %v154 = extractvalue { ptr, i64 } %.agg108, 0
   %v155 = extractvalue { ptr, i64 } %.agg108, 1
   store i64 1, ptr %.s112
@@ -13404,7 +13404,7 @@ entry:
 .else117:
   %v186 = sub nsw i64 %v119, %v159
   %v187 = call i64 @"next/prolog.get~8cf8102893"(i64 %v186, ptr %v1)
-  %.agg122 = call { ptr, i64 } @"next/sequence.put~16fd05335a"(ptr %v160, i64 %v161, i64 %v187)
+  %.agg122 = call { ptr, i64 } @"sequence.put~16fd05335a"(ptr %v160, i64 %v161, i64 %v187)
   %v188 = extractvalue { ptr, i64 } %.agg122, 0
   %v189 = extractvalue { ptr, i64 } %.agg122, 1
   %v191 = add nuw nsw i64 %v159, 1
@@ -13757,7 +13757,7 @@ entry:
   ret i64 %v3
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/sequence.new~43ac6eae13"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sequence.new~43ac6eae13"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -13789,7 +13789,7 @@ entry:
   ret ptr %v5
 }
 
-define internal { ptr, ptr, ptr } @"next/sequence.new~a6468a46bf"() #0 {
+define internal { ptr, ptr, ptr } @"sequence.new~a6468a46bf"() #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
@@ -13850,7 +13850,7 @@ entry:
   ret { ptr, ptr, ptr } %.r28
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/sequence.new~e01d38192d"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sequence.new~e01d38192d"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -13881,7 +13881,7 @@ entry:
   ret ptr %v5
 }
 
-define internal { ptr, i64 } @"next/sequence.put~0e48026a22"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 4194304, 13631744) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~0e48026a22"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 4194304, 13631744) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -13998,7 +13998,7 @@ entry:
   ret { ptr, i64 } %.r60
 }
 
-define internal { ptr, i64 } @"next/sequence.put~16fd05335a"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 -70368744177664, 70368744177665) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~16fd05335a"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 -70368744177664, 70368744177665) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -14112,7 +14112,7 @@ entry:
   ret { ptr, i64 } %.r57
 }
 
-define internal { ptr, i64 } @"next/sequence.put~5cfcf41791"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 0, 4) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~5cfcf41791"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 0, 4) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -14229,7 +14229,7 @@ entry:
   ret { ptr, i64 } %.r60
 }
 
-define internal { ptr, i64 } @"next/sequence.put~a9d00cc5d9"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1048577) %v1, i64 range(i64 -140737488355328, 70368744177665) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~a9d00cc5d9"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1048577) %v1, i64 range(i64 -140737488355328, 70368744177665) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -14343,7 +14343,7 @@ entry:
   ret { ptr, i64 } %.r57
 }
 
-define internal { ptr, i64 } @"next/sequence.put~bff877ea82"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 0, 7) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~bff877ea82"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, i64 range(i64 0, 7) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -14460,7 +14460,7 @@ entry:
   ret { ptr, i64 } %.r60
 }
 
-define internal { ptr, ptr, ptr, i64 } @"next/sequence.put~fda33946e9"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 0, 1024) %v4, i64 range(i64 0, 1024) %v5, i64 range(i64 0, 4157) %v6) #0 {
+define internal { ptr, ptr, ptr, i64 } @"sequence.put~fda33946e9"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1073741841) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr noalias nonnull dereferenceable(8) align 8 %v3, i64 range(i64 0, 1024) %v4, i64 range(i64 0, 1024) %v5, i64 range(i64 0, 4157) %v6) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -14643,7 +14643,7 @@ entry:
   ret { ptr, ptr, ptr, i64 } %.r92
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"show~1b38128812"(i64 range(i64 16, 1073741841) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"show~1707b259d0"(i64 range(i64 16, 1073741841) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -14859,10 +14859,10 @@ entry:
 .else83:
   br i1 %v120, label %.then95, label %.else96
 .then95:
-  %.agg97 = call { ptr, i64 } @"next/sequence.put~5cfcf41791"(ptr %v48, i64 %v95, i64 3)
+  %.agg97 = call { ptr, i64 } @"sequence.put~5cfcf41791"(ptr %v48, i64 %v95, i64 3)
   %v170 = extractvalue { ptr, i64 } %.agg97, 0
   %v171 = extractvalue { ptr, i64 } %.agg97, 1
-  %.agg99 = call { ptr, i64 } @"next/sequence.put~5cfcf41791"(ptr %v170, i64 %v171, i64 0)
+  %.agg99 = call { ptr, i64 } @"sequence.put~5cfcf41791"(ptr %v170, i64 %v171, i64 0)
   %v173 = extractvalue { ptr, i64 } %.agg99, 0
   %v174 = extractvalue { ptr, i64 } %.agg99, 1
   %v176 = call ptr @term.lang.text_add(ptr %v44, ptr @.str.61)
@@ -14903,7 +14903,7 @@ entry:
   %.sel117 = select i1 %v196, i64 2, i64 0
   store i64 %.sel117, ptr %.s118
   %v197 = load i64, ptr %.s118
-  %.agg119 = call { ptr, i64 } @"next/sequence.put~bff877ea82"(ptr %v48, i64 %v95, i64 %v197)
+  %.agg119 = call { ptr, i64 } @"sequence.put~bff877ea82"(ptr %v48, i64 %v95, i64 %v197)
   %v202 = extractvalue { ptr, i64 } %.agg119, 0
   %v203 = extractvalue { ptr, i64 } %.agg119, 1
   %v205 = icmp eq i64 %v99, -323
@@ -14920,14 +14920,14 @@ entry:
   br label %.join124
 .join124:
   %v206 = load i64, ptr %.s125
-  %.agg129 = call { ptr, i64 } @"next/sequence.put~bff877ea82"(ptr %v202, i64 %v203, i64 %v206)
+  %.agg129 = call { ptr, i64 } @"sequence.put~bff877ea82"(ptr %v202, i64 %v203, i64 %v206)
   %v217 = extractvalue { ptr, i64 } %.agg129, 0
   %v218 = extractvalue { ptr, i64 } %.agg129, 1
   %v220 = icmp eq i64 %v99, -291
   %.sel132 = select i1 %v220, i64 0, i64 1
   store i64 %.sel132, ptr %.s133
   %v221 = load i64, ptr %.s133
-  %.agg134 = call { ptr, i64 } @"next/sequence.put~bff877ea82"(ptr %v217, i64 %v218, i64 %v221)
+  %.agg134 = call { ptr, i64 } @"sequence.put~bff877ea82"(ptr %v217, i64 %v218, i64 %v221)
   %v226 = extractvalue { ptr, i64 } %.agg134, 0
   %v227 = extractvalue { ptr, i64 } %.agg134, 1
   %v229 = add nuw nsw i64 %v43, 1
@@ -14944,7 +14944,7 @@ entry:
   %v236 = icmp eq i64 %v99, -226
   br i1 %v236, label %.then139, label %.else140
 .then139:
-  %.agg141 = call { ptr, i64 } @"next/sequence.put~5cfcf41791"(ptr %v48, i64 %v95, i64 0)
+  %.agg141 = call { ptr, i64 } @"sequence.put~5cfcf41791"(ptr %v48, i64 %v95, i64 0)
   %v239 = extractvalue { ptr, i64 } %.agg141, 0
   %v240 = extractvalue { ptr, i64 } %.agg141, 1
   %v242 = add nuw nsw i64 %v43, 1
@@ -15083,7 +15083,7 @@ entry:
   ret ptr %v42
 }
 
-define internal { i64, ptr, ptr } @"steps~25649fb93b"(i64 range(i64 0, 4157) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal { i64, ptr, ptr } @"steps~69c2a0a7fd"(i64 range(i64 0, 4157) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca i64
@@ -15138,8 +15138,8 @@ entry:
   %.s290 = alloca i1
   %.s297 = alloca i64
   %.s306 = alloca i64
-  %v3 = call ptr @"next/sequence.new~43ac6eae13"()
-  %.agg2 = call { ptr, ptr, ptr } @"next/sequence.new~a6468a46bf"()
+  %v3 = call ptr @"sequence.new~43ac6eae13"()
+  %.agg2 = call { ptr, ptr, ptr } @"sequence.new~a6468a46bf"()
   %v4 = extractvalue { ptr, ptr, ptr } %.agg2, 0
   %v5 = extractvalue { ptr, ptr, ptr } %.agg2, 1
   %v6 = extractvalue { ptr, ptr, ptr } %.agg2, 2
@@ -15400,7 +15400,7 @@ entry:
   %v235 = icmp eq i64 %v98, 8
   br i1 %v235, label %.then147, label %.else148
 .then147:
-  %.agg150 = call { ptr, ptr, ptr, i64 } @"next/sequence.put~fda33946e9"(ptr %v23, i64 %v26, ptr %v24, ptr %v25, i64 %v19, i64 %v103, i64 %v20)
+  %.agg150 = call { ptr, ptr, ptr, i64 } @"sequence.put~fda33946e9"(ptr %v23, i64 %v26, ptr %v24, ptr %v25, i64 %v19, i64 %v103, i64 %v20)
   %v241 = extractvalue { ptr, ptr, ptr, i64 } %.agg150, 0
   %v242 = extractvalue { ptr, ptr, ptr, i64 } %.agg150, 1
   %v243 = extractvalue { ptr, ptr, ptr, i64 } %.agg150, 2
@@ -15438,7 +15438,7 @@ entry:
 .then164:
   %v259 = and i64 %v106, 1048575
   %v261 = add nuw nsw i64 9437184, %v259
-  %.agg168 = call { ptr, i64 } @"next/sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v261)
+  %.agg168 = call { ptr, i64 } @"sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v261)
   %v262 = extractvalue { ptr, i64 } %.agg168, 0
   %v263 = extractvalue { ptr, i64 } %.agg168, 1
   store i64 %v247, ptr %.s6
@@ -15495,7 +15495,7 @@ entry:
 .join189:
   %v285 = load i64, ptr %.s193
   %v290 = add nuw nsw i64 13631488, %v285
-  %.agg195 = call { ptr, i64 } @"next/sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v290)
+  %.agg195 = call { ptr, i64 } @"sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v290)
   %v291 = extractvalue { ptr, i64 } %.agg195, 0
   %v292 = extractvalue { ptr, i64 } %.agg195, 1
   store i64 %v247, ptr %.s6
@@ -15533,7 +15533,7 @@ entry:
   br i1 %v296, label %.then208, label %.else209
 .then208:
   %v311 = mul nuw nsw i64 %v98, 1048576
-  %.agg211 = call { ptr, i64 } @"next/sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v311)
+  %.agg211 = call { ptr, i64 } @"sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v311)
   %v312 = extractvalue { ptr, i64 } %.agg211, 0
   %v313 = extractvalue { ptr, i64 } %.agg211, 1
   store i64 %v247, ptr %.s6
@@ -15567,7 +15567,7 @@ entry:
   %v330 = zext i16 %.b224 to i64
   %v332 = and i64 %v330, 1048575
   %v334 = add nuw nsw i64 4194304, %v332
-  %.agg227 = call { ptr, i64 } @"next/sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v334)
+  %.agg227 = call { ptr, i64 } @"sequence.put~0e48026a22"(ptr %v21, i64 %v22, i64 %v334)
   %v335 = extractvalue { ptr, i64 } %.agg227, 0
   %v336 = extractvalue { ptr, i64 } %.agg227, 1
   store i64 %v247, ptr %.s6
@@ -16222,14 +16222,14 @@ entry:
 .else16:
   %v25 = ptrtoint ptr %v0 to i64
   %v26 = inttoptr i64 %v25 to ptr
-  %v28 = mul nuw nsw i64 %v4, 1
-  %v30 = add nuw nsw i64 %v28, 9
-  %v31 = add nuw nsw i64 %v4, %v5
-  %v33 = mul nuw nsw i64 %v31, 1
+  %v27 = add nuw nsw i64 %v4, %v5
+  %v29 = mul nuw nsw i64 %v27, 1
+  %v31 = add nuw nsw i64 %v29, 9
+  %v33 = mul nuw nsw i64 %v4, 1
   %v35 = add nuw nsw i64 %v33, 9
-  %v37 = sub nuw nsw i64 %v30, 1
+  %v37 = sub nuw nsw i64 %v35, 1
   %v39 = or i64 %v37, 63
-  %v41 = sub nuw nsw i64 %v35, 1
+  %v41 = sub nuw nsw i64 %v31, 1
   %v43 = or i64 %v41, 63
   %v44 = and i64 %v39, %v43
   %v45 = xor i64 %v39, %v43
@@ -16239,7 +16239,7 @@ entry:
   store ptr %v26, ptr %.s35
   br label %.join34
 .else33:
-  %v53 = sub nuw nsw i64 %v35, 1
+  %v53 = sub nuw nsw i64 %v31, 1
   %v55 = or i64 %v53, 63
   %v57 = udiv i64 %v55, 2
   %v58 = or i64 %v55, %v57
@@ -16255,7 +16255,7 @@ entry:
   %v73 = or i64 %v70, %v72
   %v75 = add nuw nsw i64 %v73, 1
   %v77 = icmp samesign sle i64 %v75, 140737488355328
-  %.sel52 = select i1 %v77, i64 %v75, i64 %v35
+  %.sel52 = select i1 %v77, i64 %v75, i64 %v31
   store i64 %.sel52, ptr %.s53
   %v78 = load i64, ptr %.s53
   %v82 = icmp samesign sle i64 %v78, 140737488355328

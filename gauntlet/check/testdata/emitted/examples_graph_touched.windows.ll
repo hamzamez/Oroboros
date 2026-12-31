@@ -190,7 +190,7 @@ entry:
   %v115 = getelementptr i8, ptr %v14, i64 0
   %v116 = load i64, ptr %v14
   %v118 = call i1 @term.lang.release(ptr %v115, i64 %v116, i64 2)
-  %.agg85 = call { i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/reach.traced~8a4b78ed6c"(ptr %v97, ptr %v109)
+  %.agg85 = call { i64, ptr, i64, ptr, ptr, ptr, ptr } @"reach.traced~5b1257f6a8"(ptr %v97, ptr %v109)
   %v121 = extractvalue { i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg85, 0
   %v122 = extractvalue { i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg85, 1
   %v123 = extractvalue { i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg85, 2
@@ -226,7 +226,7 @@ entry:
   %v155 = getelementptr i8, ptr %v125, i64 0
   %v156 = load i64, ptr %v125
   %v158 = call i1 @term.lang.release(ptr %v155, i64 %v156, i64 2)
-  %v159 = call ptr @"next/reach.way~2e42e400b6"(i64 %v123, i64 %v154, ptr %v122, ptr %v126, ptr %v127)
+  %v159 = call ptr @"reach.way~2e42e400b6"(i64 %v123, i64 %v154, ptr %v122, ptr %v126, ptr %v127)
   %v160 = call ptr @"lang.render~899383eac7"(i64 %v149)
   %v162 = call ptr @"lang.cat~dd5c3e1f00"(ptr %v160)
   %v164 = call ptr @"lang.cat~ebe2f9b628"(ptr %v162)
@@ -2895,7 +2895,7 @@ entry:
   ret ptr %v23
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/reach.starts~85bb02b2a9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"reach.starts~85bb02b2a9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -2956,13 +2956,13 @@ entry:
   ret ptr %v7
 }
 
-define internal { i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/reach.traced~8a4b78ed6c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { i64, ptr, i64, ptr, ptr, ptr, ptr } @"reach.traced~5b1257f6a8"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %v4 = call ptr @term.lang.allocate(i64 50000, i64 4)
   store i64 50000, ptr %v4
   %v8 = call ptr @term.lang.allocate(i64 50000, i64 2)
   store i64 50000, ptr %v8
-  %.agg3 = call { i64, ptr, ptr, ptr, i64, ptr, ptr } @"next/reach.walk~ba21044674"(ptr %v0, ptr %v4, ptr %v8, ptr %v1)
+  %.agg3 = call { i64, ptr, ptr, ptr, i64, ptr, ptr } @"reach.walk~1423cc9fdc"(ptr %v0, ptr %v4, ptr %v8, ptr %v1)
   %v12 = extractvalue { i64, ptr, ptr, ptr, i64, ptr, ptr } %.agg3, 0
   %v13 = extractvalue { i64, ptr, ptr, ptr, i64, ptr, ptr } %.agg3, 1
   %v14 = extractvalue { i64, ptr, ptr, ptr, i64, ptr, ptr } %.agg3, 2
@@ -2980,7 +2980,7 @@ entry:
   ret { i64, ptr, i64, ptr, ptr, ptr, ptr } %.r11
 }
 
-define internal { i64, ptr, ptr, ptr, i64, ptr, ptr } @"next/reach.walk~ba21044674"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal { i64, ptr, ptr, ptr, i64, ptr, ptr } @"reach.walk~1423cc9fdc"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -3001,7 +3001,7 @@ entry:
   %.s98 = alloca ptr
   %.s99 = alloca ptr
   %.s100 = alloca ptr
-  %v5 = call ptr @"next/reach.starts~85bb02b2a9"(ptr %v0)
+  %v5 = call ptr @"reach.starts~85bb02b2a9"(ptr %v0)
   %v8 = call ptr @term.lang.allocate_raw(i64 50000, i64 2)
   store i64 50000, ptr %v8
   store i64 0, ptr %.s5
@@ -3210,7 +3210,7 @@ entry:
   ret { i64, ptr, ptr, ptr, i64, ptr, ptr } %.r119
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/reach.way~2e42e400b6"(i64 range(i64 50001, 50002) %v0, i64 range(i64 0, 50000) %v1, ptr %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"reach.way~2e42e400b6"(i64 range(i64 50001, 50002) %v0, i64 range(i64 0, 50000) %v1, ptr %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -3741,14 +3741,14 @@ entry:
 .else16:
   %v25 = ptrtoint ptr %v0 to i64
   %v26 = inttoptr i64 %v25 to ptr
-  %v28 = mul nuw nsw i64 %v4, 1
-  %v30 = add nuw nsw i64 %v28, 9
-  %v31 = add nuw nsw i64 %v4, %v5
-  %v33 = mul nuw nsw i64 %v31, 1
+  %v27 = add nuw nsw i64 %v4, %v5
+  %v29 = mul nuw nsw i64 %v27, 1
+  %v31 = add nuw nsw i64 %v29, 9
+  %v33 = mul nuw nsw i64 %v4, 1
   %v35 = add nuw nsw i64 %v33, 9
-  %v37 = sub nuw nsw i64 %v30, 1
+  %v37 = sub nuw nsw i64 %v35, 1
   %v39 = or i64 %v37, 63
-  %v41 = sub nuw nsw i64 %v35, 1
+  %v41 = sub nuw nsw i64 %v31, 1
   %v43 = or i64 %v41, 63
   %v44 = and i64 %v39, %v43
   %v45 = xor i64 %v39, %v43
@@ -3758,7 +3758,7 @@ entry:
   store ptr %v26, ptr %.s35
   br label %.join34
 .else33:
-  %v53 = sub nuw nsw i64 %v35, 1
+  %v53 = sub nuw nsw i64 %v31, 1
   %v55 = or i64 %v53, 63
   %v57 = udiv i64 %v55, 2
   %v58 = or i64 %v55, %v57
@@ -3774,7 +3774,7 @@ entry:
   %v73 = or i64 %v70, %v72
   %v75 = add nuw nsw i64 %v73, 1
   %v77 = icmp samesign sle i64 %v75, 140737488355328
-  %.sel52 = select i1 %v77, i64 %v75, i64 %v35
+  %.sel52 = select i1 %v77, i64 %v75, i64 %v31
   store i64 %.sel52, ptr %.s53
   %v78 = load i64, ptr %.s53
   %v82 = icmp samesign sle i64 %v78, 140737488355328

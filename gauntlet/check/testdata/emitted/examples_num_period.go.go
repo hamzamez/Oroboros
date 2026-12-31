@@ -32,7 +32,7 @@ func GenMain() {
 			v13 = (" has a period of " + (strconv.Itoa(v6)))
 		}
 		var v22 string
-		if (GenNextResiduePrime(v1)) {
+		if (GenResiduePrime(v1)) {
 			v22 = ", and is of a prime"
 		} else {
 			v22 = ""
@@ -45,218 +45,6 @@ func GenMain() {
 		continue
 	}
 	return 
-}
-
-func GenNextResidueAPrime(v0 int) int {
-	var v2 int = v0
-	for {
-		if (v2 < 4) {
-			break
-		}
-		if (GenNextResiduePrime(v2)) {
-			break
-		}
-		v15 := int(GenNextResiduePart(v2))
-		v2 = v15
-		continue
-	}
-	return v2
-}
-
-func GenNextResiduePart(v0 int) int {
-	var v3 int = 0
-	var v2 int
-	for ; ; v3 = (v3 + 1) {
-		if (v3 >= 12) {
-			v2 = 0
-			break
-		}
-		v11 := oroGentbl2b532106304da6cc___byte
-		v12 := int(v11[v3])
-		v14 := ((v12 < v0) && (v0 == ((v0 / v12) * v12)))
-		if v14 {
-			v2 = v12
-			break
-		}
-		continue
-	}
-	if (v2 > 0) {
-		return v2
-	}
-	var v38 int = 1
-	var v39 int = 2
-	var v40 int = 2
-	var v41 int = 1
-	var v42 int = 1
-	var v37 int
-	for {
-		if (v41 <= 0) {
-			var v64 int
-			if (v42 <= (v0 >> 1)) {
-				v64 = (2 * v42)
-			} else {
-				v64 = v42
-			}
-			v39, v41, v42 = v40, v64, v64
-			continue
-		}
-		v73 := int(GenNextResiduePlus(int(GenNextResidueTimes(v40, v40, v0)), v38, v0))
-		var v75 int
-		if (v39 < v73) {
-			v75 = (v73 - v39)
-		} else {
-			v75 = (v39 - v73)
-		}
-		v82 := int(GenIntGcd(v75, v0))
-		if ((1 < v82) && (v82 < v0)) {
-			v37 = v82
-			break
-		}
-		if (v82 == 1) {
-			v40, v41 = v73, (v41 - 1)
-			continue
-		}
-		var v102 int
-		if ((v38 + 1) < v0) {
-			v102 = (v38 + 1)
-		} else {
-			v102 = 1
-		}
-		v38, v39, v40, v41, v42 = v102, 2, 2, 1, 1
-		continue
-	}
-	return v37
-}
-
-func GenNextResiduePasses(v0 int, v1 int, v2 int, v3 int) bool {
-	var v8 int = v0
-	var v9 int = v1
-	var v10 int = 1
-	for {
-		if (v9 <= 0) {
-			break
-		}
-		var v44 int
-		if ((v9 & 1) == 1) {
-			v44 = int(GenNextResidueTimes(v10, v8, v3))
-		} else {
-			v44 = v10
-		}
-		v8, v9, v10 = int(GenNextResidueTimes(v8, v8, v3)), (v9 >> 1), v44
-		continue
-	}
-	if (v10 == 1) {
-		return true
-	}
-	var v55 int = 1
-	var v56 int = v10
-	var v54 bool
-	for ; ; v55 = (v55 + 1) {
-		if (v56 == (v3 - 1)) {
-			v54 = true
-			break
-		}
-		if (v55 >= v2) {
-			v54 = false
-			break
-		}
-		v56 = int(GenNextResidueTimes(v56, v56, v3))
-		continue
-	}
-	return v54
-}
-
-func GenNextResiduePlus(v0 int, v1 int, v2 int) int {
-	if (v0 >= (v2 - v1)) {
-		return (v0 - (v2 - v1))
-	}
-	return (v0 + v1)
-}
-
-func GenNextResiduePower(v0 int, v1 int, v2 int) int {
-	var v7 int = v0
-	var v8 int = v1
-	var v9 int = 1
-	for {
-		if (v8 <= 0) {
-			break
-		}
-		var v43 int
-		if ((v8 & 1) == 1) {
-			v43 = int(GenNextResidueTimes(v9, v7, v2))
-		} else {
-			v43 = v9
-		}
-		v7, v8, v9 = int(GenNextResidueTimes(v7, v7, v2)), (v8 >> 1), v43
-		continue
-	}
-	return v9
-}
-
-func GenNextResiduePrime(v0 int) bool {
-	var v3 int = 0
-	var v2 int
-	for ; ; v3 = (v3 + 1) {
-		if (v3 >= 12) {
-			v2 = 0
-			break
-		}
-		v11 := oroGentbl2b532106304da6cc___byte
-		if ((v0 % int(v11[v3])) == 0) {
-			v17 := oroGentbl2b532106304da6cc___byte
-			v2 = int(v17[v3])
-			break
-		}
-		continue
-	}
-	if ((v2 > 0) || (v0 < 2)) {
-		return (v0 == v2)
-	}
-	if (v0 < 1681) {
-		return true
-	}
-	var v44 int = (v0 - 1)
-	var v45 int = 0
-	for ; ; v45 = (v45 + 1) {
-		if ((v44 & 1) == 1) {
-			break
-		}
-		v44 = (v44 >> 1)
-		continue
-	}
-	var v64 int = 0
-	var v63 bool
-	for ; ; v64 = (v64 + 1) {
-		if (v64 >= 12) {
-			v63 = true
-			break
-		}
-		v72 := oroGentbl2b532106304da6cc___byte
-		if (GenNextResiduePasses(int(v72[v64]), v44, v45, v0)) {
-			continue
-		}
-		v63 = false
-		break
-	}
-	return v63
-}
-
-func GenNextResidueTimes(v0 int, v1 int, v2 int) int {
-	v5h, v5l := bits.Mul64(uint64(v0), uint64(v1))
-	var v12 uint64
-	if ((v5h < uint64(v2))) {
-		v16l := uint64(0)
-		v16h := v5h
-		v17l := (v16l | v5l)
-		v17h := (v16h | uint64(0))
-		v18q, _ := bits.Div64(v17h, v17l, uint64(uint64(v2)))
-		v18 := v18q
-		v12 = v18
-	} else {
-		panic("the double word's division by a word: its high digit is not below the divisor")
-	}
-	v24 := (int(v12) * v2)
-	return (int(((v5l - uint64(v24)))) & 9223372036854775807)
 }
 
 func GenOrder(v0 int, v1 int, v2 int) int {
@@ -277,7 +65,7 @@ func GenOrder(v0 int, v1 int, v2 int) int {
 		if ((v29 <= 1) || (v28 >= len(v30))) {
 			break
 		}
-		v47 := int(GenNextResidueAPrime(v29))
+		v47 := int(GenResidueAPrime(v29))
 		v30[v28] = v47
 		v29 = (v29 / v47)
 		continue
@@ -313,7 +101,7 @@ func GenOrder(v0 int, v1 int, v2 int) int {
 			break
 		}
 		v110 := v30[v98]
-		v113 := ((v110 >= 2) && (int(GenNextResiduePower(v0, (v99 / v110), v1)) == 1))
+		v113 := ((v110 >= 2) && (int(GenResiduePower(v0, (v99 / v110), v1)) == 1))
 		if v113 {
 			v99 = (v99 / v110)
 			continue
@@ -370,7 +158,7 @@ func GenPhi(v0 int) int {
 		if ((v24 <= 1) || (v23 >= len(v25))) {
 			break
 		}
-		v42 := int(GenNextResidueAPrime(v24))
+		v42 := int(GenResidueAPrime(v24))
 		v25[v23] = v42
 		v24 = (v24 / v42)
 		continue
@@ -426,5 +214,217 @@ func GenPhi(v0 int) int {
 		continue
 	}
 	return v94
+}
+
+func GenResidueAPrime(v0 int) int {
+	var v2 int = v0
+	for {
+		if (v2 < 4) {
+			break
+		}
+		if (GenResiduePrime(v2)) {
+			break
+		}
+		v15 := int(GenResiduePart(v2))
+		v2 = v15
+		continue
+	}
+	return v2
+}
+
+func GenResiduePart(v0 int) int {
+	var v3 int = 0
+	var v2 int
+	for ; ; v3 = (v3 + 1) {
+		if (v3 >= 12) {
+			v2 = 0
+			break
+		}
+		v11 := oroGentbl2b532106304da6cc___byte
+		v12 := int(v11[v3])
+		v14 := ((v12 < v0) && (v0 == ((v0 / v12) * v12)))
+		if v14 {
+			v2 = v12
+			break
+		}
+		continue
+	}
+	if (v2 > 0) {
+		return v2
+	}
+	var v38 int = 1
+	var v39 int = 2
+	var v40 int = 2
+	var v41 int = 1
+	var v42 int = 1
+	var v37 int
+	for {
+		if (v41 <= 0) {
+			var v64 int
+			if (v42 <= (v0 >> 1)) {
+				v64 = (2 * v42)
+			} else {
+				v64 = v42
+			}
+			v39, v41, v42 = v40, v64, v64
+			continue
+		}
+		v73 := int(GenResiduePlus(int(GenResidueTimes(v40, v40, v0)), v38, v0))
+		var v75 int
+		if (v39 < v73) {
+			v75 = (v73 - v39)
+		} else {
+			v75 = (v39 - v73)
+		}
+		v82 := int(GenIntGcd(v75, v0))
+		if ((1 < v82) && (v82 < v0)) {
+			v37 = v82
+			break
+		}
+		if (v82 == 1) {
+			v40, v41 = v73, (v41 - 1)
+			continue
+		}
+		var v102 int
+		if ((v38 + 1) < v0) {
+			v102 = (v38 + 1)
+		} else {
+			v102 = 1
+		}
+		v38, v39, v40, v41, v42 = v102, 2, 2, 1, 1
+		continue
+	}
+	return v37
+}
+
+func GenResiduePasses(v0 int, v1 int, v2 int, v3 int) bool {
+	var v8 int = v0
+	var v9 int = v1
+	var v10 int = 1
+	for {
+		if (v9 <= 0) {
+			break
+		}
+		var v44 int
+		if ((v9 & 1) == 1) {
+			v44 = int(GenResidueTimes(v10, v8, v3))
+		} else {
+			v44 = v10
+		}
+		v8, v9, v10 = int(GenResidueTimes(v8, v8, v3)), (v9 >> 1), v44
+		continue
+	}
+	if (v10 == 1) {
+		return true
+	}
+	var v55 int = 1
+	var v56 int = v10
+	var v54 bool
+	for ; ; v55 = (v55 + 1) {
+		if (v56 == (v3 - 1)) {
+			v54 = true
+			break
+		}
+		if (v55 >= v2) {
+			v54 = false
+			break
+		}
+		v56 = int(GenResidueTimes(v56, v56, v3))
+		continue
+	}
+	return v54
+}
+
+func GenResiduePlus(v0 int, v1 int, v2 int) int {
+	if (v0 >= (v2 - v1)) {
+		return (v0 - (v2 - v1))
+	}
+	return (v0 + v1)
+}
+
+func GenResiduePower(v0 int, v1 int, v2 int) int {
+	var v7 int = v0
+	var v8 int = v1
+	var v9 int = 1
+	for {
+		if (v8 <= 0) {
+			break
+		}
+		var v43 int
+		if ((v8 & 1) == 1) {
+			v43 = int(GenResidueTimes(v9, v7, v2))
+		} else {
+			v43 = v9
+		}
+		v7, v8, v9 = int(GenResidueTimes(v7, v7, v2)), (v8 >> 1), v43
+		continue
+	}
+	return v9
+}
+
+func GenResiduePrime(v0 int) bool {
+	var v3 int = 0
+	var v2 int
+	for ; ; v3 = (v3 + 1) {
+		if (v3 >= 12) {
+			v2 = 0
+			break
+		}
+		v11 := oroGentbl2b532106304da6cc___byte
+		if ((v0 % int(v11[v3])) == 0) {
+			v17 := oroGentbl2b532106304da6cc___byte
+			v2 = int(v17[v3])
+			break
+		}
+		continue
+	}
+	if ((v2 > 0) || (v0 < 2)) {
+		return (v0 == v2)
+	}
+	if (v0 < 1681) {
+		return true
+	}
+	var v44 int = (v0 - 1)
+	var v45 int = 0
+	for ; ; v45 = (v45 + 1) {
+		if ((v44 & 1) == 1) {
+			break
+		}
+		v44 = (v44 >> 1)
+		continue
+	}
+	var v64 int = 0
+	var v63 bool
+	for ; ; v64 = (v64 + 1) {
+		if (v64 >= 12) {
+			v63 = true
+			break
+		}
+		v72 := oroGentbl2b532106304da6cc___byte
+		if (GenResiduePasses(int(v72[v64]), v44, v45, v0)) {
+			continue
+		}
+		v63 = false
+		break
+	}
+	return v63
+}
+
+func GenResidueTimes(v0 int, v1 int, v2 int) int {
+	v5h, v5l := bits.Mul64(uint64(v0), uint64(v1))
+	var v12 uint64
+	if ((v5h < uint64(v2))) {
+		v16l := uint64(0)
+		v16h := v5h
+		v17l := (v16l | v5l)
+		v17h := (v16h | uint64(0))
+		v18q, _ := bits.Div64(v17h, v17l, uint64(uint64(v2)))
+		v18 := v18q
+		v12 = v18
+	} else {
+		panic("the double word's division by a word: its high digit is not below the divisor")
+	}
+	v24 := (int(v12) * v2)
+	return (int(((v5l - uint64(v24)))) & 9223372036854775807)
 }
 

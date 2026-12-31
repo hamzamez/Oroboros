@@ -4,7 +4,7 @@ package gauntlet
 
 import "fmt"
 import "math/big"
-import "strings"
+import "unsafe"
 
 func GenMain() {
 	v9 := []string{"C3H8 + O2 = CO2 + H2O", "Fe + O2 = Fe2O3", "KMnO4 + HCl = KCl + MnCl2 + H2O + Cl2", "C2H6 + O2 = CO2 + H2O", "H2 = O2", "C + O2 = CO + CO2", "K4FeC6N6 + KMnO4 + H2SO4 = KHSO4 + Fe2S3O12 + MnSO4 + HNO3 + CO2 + H2O", "C6H12O6 = C2H6O + CO2"}
@@ -465,14 +465,14 @@ func GenMain() {
 				}
 				v815 := (big.NewInt(int64(0)))
 				v817 := (big.NewInt(int64(0)))
-				v818 := (new(strings.Builder))
+				v818 := ([]byte(nil))
 				var v820 int = 0
 				v822 := v815
 				v823 := v817
 				var v819 string
 				for ; ; v820 = (v820 + 1) {
 					if (v820 >= v31) {
-						v829 := (v818.String())
+						v829 := (unsafe.String(unsafe.SliceData(v818), len(v818)))
 						v819 = v829
 						break
 					}
@@ -482,7 +482,7 @@ func GenMain() {
 					} else {
 						v836 = ""
 					}
-					v818.WriteString(v836)
+					v818 = append(v818, v836...)
 					v844 := (new(big.Int).Mul(v719[v820], v769))
 					v846 := (big.NewInt(int64(1)))
 					v847 := (new(big.Int).Mul(v718[v820], v846))
@@ -513,7 +513,7 @@ func GenMain() {
 					} else {
 						v876 = (((v871.String()) + "/") + (v872.String()))
 					}
-					v818.WriteString(v876)
+					v818 = append(v818, v876...)
 					v822, v823 = v871, v872
 					continue
 				}

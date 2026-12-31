@@ -6,8 +6,8 @@ import "fmt"
 import "math/bits"
 import "os"
 import "strconv"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -697,12 +697,12 @@ func GenMain() {
 								if ((utf8.Valid(v1277)) && v1291) {
 									v1317 = (string(v1277))
 								} else {
-									v1321 := (new(strings.Builder))
+									v1321 := ([]byte(nil))
 									var v1323 int = 0
 									var v1322 string
 									for ; ; v1323 = (v1323 + 1) {
 										if (v1323 >= len(v1277)) {
-											v1329 := (v1321.String())
+											v1329 := (unsafe.String(unsafe.SliceData(v1321), len(v1321)))
 											v1322 = v1329
 											break
 										}
@@ -730,7 +730,7 @@ func GenMain() {
 											}
 											v1337 = v1344
 										}
-										v1321.WriteString(v1337)
+										v1321 = append(v1321, v1337...)
 										continue
 									}
 									v1317 = v1322
@@ -823,12 +823,12 @@ func GenMain() {
 										if ((utf8.Valid(v1440)) && v1467) {
 											v1493 = (string(v1440))
 										} else {
-											v1497 := (new(strings.Builder))
+											v1497 := ([]byte(nil))
 											var v1499 int = 0
 											var v1498 string
 											for ; ; v1499 = (v1499 + 1) {
 												if (v1499 >= len(v1440)) {
-													v1505 := (v1497.String())
+													v1505 := (unsafe.String(unsafe.SliceData(v1497), len(v1497)))
 													v1498 = v1505
 													break
 												}
@@ -856,7 +856,7 @@ func GenMain() {
 													}
 													v1513 = v1520
 												}
-												v1497.WriteString(v1513)
+												v1497 = append(v1497, v1513...)
 												continue
 											}
 											v1493 = v1498
@@ -1303,12 +1303,12 @@ func GenMain() {
 							if ((utf8.Valid(v2214)) && v2227) {
 								v2253 = (string(v2214))
 							} else {
-								v2257 := (new(strings.Builder))
+								v2257 := ([]byte(nil))
 								var v2259 int = 0
 								var v2258 string
 								for ; ; v2259 = (v2259 + 1) {
 									if (v2259 >= len(v2214)) {
-										v2265 := (v2257.String())
+										v2265 := (unsafe.String(unsafe.SliceData(v2257), len(v2257)))
 										v2258 = v2265
 										break
 									}
@@ -1336,7 +1336,7 @@ func GenMain() {
 										}
 										v2273 = v2280
 									}
-									v2257.WriteString(v2273)
+									v2257 = append(v2257, v2273...)
 									continue
 								}
 								v2253 = v2258

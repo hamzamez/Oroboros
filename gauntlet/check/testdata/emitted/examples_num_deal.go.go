@@ -6,7 +6,7 @@ import "fmt"
 import "math/rand/v2"
 import "os"
 import "strconv"
-import "strings"
+import "unsafe"
 
 type oroGenMathRandV2SourceKept struct {
 	uint64 func() uint64
@@ -93,24 +93,24 @@ func GenMain() {
 				v101 = v107
 			}
 			v119 := (13 * v94)
-			v122 := (new(strings.Builder))
+			v122 := ([]byte(nil))
 			var v124 int = 3
 			var v123 string
 			for {
 				if (v124 < 0) {
-					v129 := (v122.String())
+					v129 := (unsafe.String(unsafe.SliceData(v122), len(v122)))
 					v123 = v129
 					break
 				}
-				v122.WriteString(" ")
-				v122.WriteString(v79[v124])
-				v122.WriteString(":")
-				v141 := (new(strings.Builder))
+				v122 = append(v122, " "...)
+				v122 = append(v122, v79[v124]...)
+				v122 = append(v122, ":"...)
+				v141 := ([]byte(nil))
 				var v143 int = 12
 				var v142 string
 				for {
 					if (v143 < 0) {
-						v148 := (v141.String())
+						v148 := (unsafe.String(unsafe.SliceData(v141), len(v141)))
 						v142 = v148
 						break
 					}
@@ -129,12 +129,12 @@ func GenMain() {
 						continue
 					}
 					if v156 {
-						v141.WriteString(v93[v143])
+						v141 = append(v141, v93[v143]...)
 					}
 					v143 = (v143 - 1)
 					continue
 				}
-				v122.WriteString(v142)
+				v122 = append(v122, v142...)
 				v124 = (v124 - 1)
 				continue
 			}

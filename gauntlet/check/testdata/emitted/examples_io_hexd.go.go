@@ -4,8 +4,8 @@ package gauntlet
 
 import "fmt"
 import "os"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -78,15 +78,15 @@ func GenMain() int {
 				if (v28 >= len(v12)) {
 					break
 				}
-				v38 := (new(strings.Builder))
-				v39 := (new(strings.Builder))
+				v38 := ([]byte(nil))
+				v39 := ([]byte(nil))
 				var v42 int = 0
 				var v40 string
 				var v41 string
 				for ; ; v42 = (v42 + 1) {
 					if (v42 >= 16) {
-						v48 := (v38.String())
-						v49 := (v39.String())
+						v48 := (unsafe.String(unsafe.SliceData(v38), len(v38)))
+						v49 := (unsafe.String(unsafe.SliceData(v39), len(v39)))
 						v40, v41 = v48, v49
 						break
 					}
@@ -98,7 +98,7 @@ func GenMain() int {
 					}
 					if ((v28 + v42) < len(v12)) {
 						v64 := int(v12[(v28 + v42)])
-						v38.WriteString(v53)
+						v38 = append(v38, v53...)
 						v69 := (v64 >> 4)
 						var v72 int
 						if (v69 < 10) {
@@ -106,7 +106,7 @@ func GenMain() int {
 						} else {
 							v72 = (55 + v69)
 						}
-						v38.WriteString((string(rune(v72))))
+						v38 = utf8.AppendRune(v38, rune(v72))
 						v82 := (v64 & 15)
 						var v85 int
 						if (v82 < 10) {
@@ -114,18 +114,18 @@ func GenMain() int {
 						} else {
 							v85 = (55 + v82)
 						}
-						v38.WriteString((string(rune(v85))))
+						v38 = utf8.AppendRune(v38, rune(v85))
 						var v103 string
 						if ((v64 >= 32) && (v64 < 127)) {
 							v103 = (string(rune(v64)))
 						} else {
 							v103 = "."
 						}
-						v39.WriteString(v103)
+						v39 = append(v39, v103...)
 						continue
 					}
-					v38.WriteString(v53)
-					v38.WriteString("  ")
+					v38 = append(v38, v53...)
+					v38 = append(v38, "  "...)
 					continue
 				}
 				var v118 int
@@ -199,21 +199,21 @@ func GenMain() int {
 				if (v229 <= 0) {
 					v232 = v195
 				} else {
-					v236 := (new(strings.Builder))
+					v236 := ([]byte(nil))
 					var v238 int = v229
 					var v237 string
 					for {
 						if (v238 < 0) {
-							v243 := (v236.String())
+							v243 := (unsafe.String(unsafe.SliceData(v236), len(v236)))
 							v237 = v243
 							break
 						}
 						if (v238 == 0) {
-							v236.WriteString(v195)
+							v236 = append(v236, v195...)
 							v238 = (v238 - 1)
 							continue
 						}
-						v236.WriteString("0")
+						v236 = append(v236, "0"...)
 						v238 = (v238 - 1)
 						continue
 					}

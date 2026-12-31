@@ -21,7 +21,7 @@ declare void @llvm.trap()
 define void @gen_main() #0 {
 entry:
   %.s4 = alloca i64
-  %v0 = call ptr @"next/matrix.of~4db34a6984"()
+  %v0 = call ptr @"matrix.of~4db34a6984"()
   store i64 1, ptr %.s4
   br label %.head2
 .head2:
@@ -29,8 +29,8 @@ entry:
   %v7 = call ptr @"lang.render~92f427d731"(i64 %v2)
   %v9 = call ptr @"lang.cat~6c2ff16116"(ptr %v7)
   %v11 = call ptr @"lang.cat~560af7a006"(ptr %v9)
-  %v12 = call ptr @"next/matrix.of~4a05a5c2e5"()
-  %v13 = call ptr @"next/power.proven~88adefff91"(ptr %v0, i64 %v2, ptr %v12)
+  %v12 = call ptr @"matrix.of~4a05a5c2e5"()
+  %v13 = call ptr @"power.proven~12a52c0041"(ptr %v0, i64 %v2, ptr %v12)
   %.d10 = getelementptr inbounds i8, ptr %v13, i64 8
   %.e11 = getelementptr inbounds i32, ptr %.d10, i64 0
   %.b12 = load i32, ptr %.e11
@@ -843,7 +843,7 @@ entry:
   ret ptr %v12
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.of~4a05a5c2e5"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"matrix.of~4a05a5c2e5"() #0 {
 entry:
   %.s2 = alloca i64
   %.s14 = alloca i64
@@ -877,7 +877,7 @@ entry:
   ret ptr %v2
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.of~4db34a6984"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"matrix.of~4db34a6984"() #0 {
 entry:
   %.s2 = alloca i64
   %v2 = call ptr @term.lang.allocate_raw(i64 4096, i64 1)
@@ -907,7 +907,7 @@ entry:
   ret ptr %v2
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.times~1d639eeac2"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"matrix.times~1d639eeac2"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1032,7 +1032,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/matrix.times~660deed6b7"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"matrix.times~660deed6b7"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1154,7 +1154,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/power.proven~88adefff91"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000000000000000001) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"power.proven~12a52c0041"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1000000000000000001) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s2 = alloca i64
   %.s18 = alloca ptr
@@ -1208,13 +1208,13 @@ entry:
   store ptr %v13, ptr %.s27
   br label %.exit17
 .else24:
-  %v28 = call ptr @"next/matrix.times~660deed6b7"(ptr %v14, ptr %v11)
+  %v28 = call ptr @"matrix.times~660deed6b7"(ptr %v14, ptr %v11)
   %v30 = udiv i64 %v12, 2
   %v32 = urem i64 %v12, 2
   %v34 = icmp eq i64 %v32, 1
   br i1 %v34, label %.then32, label %.else33
 .then32:
-  %v37 = call ptr @"next/matrix.times~1d639eeac2"(ptr %v13, ptr %v11)
+  %v37 = call ptr @"matrix.times~1d639eeac2"(ptr %v13, ptr %v11)
   store ptr %v37, ptr %.s36
   br label %.join34
 .else33:

@@ -3,7 +3,8 @@
 package gauntlet
 
 import "fmt"
-import "strings"
+import "unicode/utf8"
+import "unsafe"
 
 var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
 var oroGentblf312c20715fce3b1___byte = []byte{77, 49, 88, 87, 54, 61, 61, 61}
@@ -848,28 +849,28 @@ func GenMain() {
 			v1693[((5 * v1692) + 4)] = byte((((v2036 & 7) * 32) + (int(GenBase32Digit2(int(v1087[((8 * v1692) + 7)]))) & 31)))
 			continue
 		}
-		v2117 := (new(strings.Builder))
+		v2117 := ([]byte(nil))
 		var v2119 int = 0
 		var v2118 string
 		for ; ; v2119 = (v2119 + 1) {
 			if (v2119 >= len(v643)) {
-				v2125 := (v2117.String())
+				v2125 := (unsafe.String(unsafe.SliceData(v2117), len(v2117)))
 				v2118 = v2125
 				break
 			}
-			v2117.WriteString((string(rune(int(v643[v2119])))))
+			v2117 = utf8.AppendRune(v2117, rune(int(v643[v2119])))
 			continue
 		}
-		v2138 := (new(strings.Builder))
+		v2138 := ([]byte(nil))
 		var v2140 int = 0
 		var v2139 string
 		for ; ; v2140 = (v2140 + 1) {
 			if (v2140 >= len(v1691)) {
-				v2146 := (v2138.String())
+				v2146 := (unsafe.String(unsafe.SliceData(v2138), len(v2138)))
 				v2139 = v2146
 				break
 			}
-			v2138.WriteString((string(rune(int(v1691[v2140])))))
+			v2138 = utf8.AppendRune(v2138, rune(int(v1691[v2140])))
 			continue
 		}
 		fmt.Println((((((("\"" + (GenText((GenBase32Encode(v6))))) + "\" \"") + v2118) + "\" \"") + v2139) + "\""))
@@ -954,16 +955,16 @@ func GenMain() {
 	}
 	var v2602 string
 	if (v2166 >= 0) {
-		v2606 := (new(strings.Builder))
+		v2606 := ([]byte(nil))
 		var v2608 int = 0
 		var v2607 string
 		for ; ; v2608 = (v2608 + 1) {
 			if (v2608 >= len(v2169)) {
-				v2614 := (v2606.String())
+				v2614 := (unsafe.String(unsafe.SliceData(v2606), len(v2606)))
 				v2607 = v2614
 				break
 			}
-			v2606.WriteString((string(rune(int(v2169[v2608])))))
+			v2606 = utf8.AppendRune(v2606, rune(int(v2169[v2608])))
 			continue
 		}
 		v2602 = v2607
@@ -975,16 +976,16 @@ func GenMain() {
 }
 
 func GenText(v0 []byte) string {
-	v6 := (new(strings.Builder))
+	v6 := ([]byte(nil))
 	var v8 int = 0
 	var v7 string
 	for ; ; v8 = (v8 + 1) {
 		if (v8 >= len(v0)) {
-			v14 := (v6.String())
+			v14 := (unsafe.String(unsafe.SliceData(v6), len(v6)))
 			v7 = v14
 			break
 		}
-		v6.WriteString((string(rune(int(v0[v8])))))
+		v6 = utf8.AppendRune(v6, rune(int(v0[v8])))
 		continue
 	}
 	return v7

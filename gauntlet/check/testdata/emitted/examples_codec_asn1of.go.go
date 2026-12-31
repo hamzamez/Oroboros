@@ -7,6 +7,7 @@ import "fmt"
 import "reflect"
 import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -268,7 +269,7 @@ func GenSchema(v0 reflect.Type) int {
 }
 
 func GenUnder(v0 reflect.Type) (reflect.Type, string) {
-	v2 := (new(strings.Builder))
+	v2 := ([]byte(nil))
 	v5 := v0
 	var v4 string
 	for {
@@ -289,11 +290,11 @@ func GenUnder(v0 reflect.Type) (reflect.Type, string) {
 			} else {
 				v26 = "SEQUENCE OF "
 			}
-			v2.WriteString(v26)
+			v2 = append(v2, v26...)
 			v5 = v22
 			continue
 		}
-		v30 := (v2.String())
+		v30 := (unsafe.String(unsafe.SliceData(v2), len(v2)))
 		v4 = v30
 		break
 	}

@@ -9,6 +9,7 @@ import "os"
 import "strconv"
 import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -119,24 +120,24 @@ func GenHandler(v0 string, v1 string) slog.Handler {
 		return v45
 	}
 	v49 := func(v50 []slog.Attr) slog.Handler {
-		v52 := (new(strings.Builder))
-		v52.WriteString(v0)
+		v52 := ([]byte(nil))
+		v52 = append(v52, v0...)
 		var v55 int = 0
 		var v54 string
 		for ; ; v55 = (v55 + 1) {
 			if (v55 == len(v50)) {
-				v61 := (v52.String())
+				v61 := (unsafe.String(unsafe.SliceData(v52), len(v52)))
 				v54 = v61
 				break
 			}
 			v66 := v50[v55]
 			v69 := (v66.Key)
 			v75 := ((v66.Value).String())
-			v52.WriteString(" ")
-			v52.WriteString(v1)
-			v52.WriteString((oroGentext(v69)))
-			v52.WriteString("=")
-			v52.WriteString((oroGentext(v75)))
+			v52 = append(v52, " "...)
+			v52 = append(v52, v1...)
+			v52 = append(v52, (oroGentext(v69))...)
+			v52 = append(v52, "="...)
+			v52 = append(v52, (oroGentext(v75))...)
 			continue
 		}
 		v83 := (GenHandler(v54, v1))

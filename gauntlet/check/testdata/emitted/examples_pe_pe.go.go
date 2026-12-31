@@ -6,8 +6,8 @@ import "errors"
 import "fmt"
 import "io"
 import "os"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -281,15 +281,15 @@ func GenMain() int {
 			if (v439 < v157) {
 				v445 := (v173 + (40 * v439))
 				v449 := (v445 + 8)
-				v454 := (new(strings.Builder))
+				v454 := ([]byte(nil))
 				var v456 int = 0
 				var v455 string
 				for ; ; v456 = (v456 + 1) {
 					if ((v456 < (v449 - v445)) && (!(int(v25[(v445 + v456)]) == 0))) {
-						v454.WriteString((string(rune(int(v25[(v445 + v456)])))))
+						v454 = utf8.AppendRune(v454, rune(int(v25[(v445 + v456)])))
 						continue
 					}
-					v483 := (v454.String())
+					v483 := (unsafe.String(unsafe.SliceData(v454), len(v454)))
 					v455 = v483
 					break
 				}

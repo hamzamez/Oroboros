@@ -3,7 +3,7 @@
 package gauntlet
 
 import "strconv"
-import "strings"
+import "unsafe"
 
 func GenName(v0 []byte, v1 int, v2 int) string {
 	var n3 int = v2
@@ -299,7 +299,7 @@ func GenPlan(v0 []byte) string {
 		v365[v364] = 0
 		continue
 	}
-	v381 := (new(strings.Builder))
+	v381 := ([]byte(nil))
 	var v385 int = 0
 	var v386 int = 0
 	var v387 int = v76
@@ -367,7 +367,7 @@ func GenPlan(v0 []byte) string {
 			continue
 		}
 		if (v387 <= 0) {
-			v508 := (v381.String())
+			v508 := (unsafe.String(unsafe.SliceData(v381), len(v381)))
 			v382 = v508
 			break
 		}
@@ -566,12 +566,12 @@ func GenPlan(v0 []byte) string {
 			} else {
 				panic("sched: the jobs end too late to count")
 			}
-			v381.WriteString((GenName(v0, v78[v709], v79[v709])))
-			v381.WriteString(" ")
-			v381.WriteString((strconv.Itoa(v385)))
-			v381.WriteString(" to ")
-			v381.WriteString((strconv.Itoa(v810)))
-			v381.WriteString("\n")
+			v381 = append(v381, (GenName(v0, v78[v709], v79[v709]))...)
+			v381 = append(v381, " "...)
+			v381 = append(v381, (strconv.Itoa(v385))...)
+			v381 = append(v381, " to "...)
+			v381 = append(v381, (strconv.Itoa(v810))...)
+			v381 = append(v381, "\n"...)
 			v391, v392, v393, v394, v395 = v813, v722, v719, v823, v824
 			continue
 		}

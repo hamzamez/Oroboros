@@ -4,7 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
-import "strings"
+import "unsafe"
 
 func GenMain() {
 	var n1 int = 20
@@ -14,12 +14,12 @@ func GenMain() {
 		e1 = ((v2 * 389) % 1000)
 		v1[v2] = uint16(e1)
 	}
-	v9 := (new(strings.Builder))
+	v9 := ([]byte(nil))
 	var v11 int = 0
 	var v10 string
 	for ; ; v11 = (v11 + 1) {
 		if (v11 >= 20) {
-			v16 := (v9.String())
+			v16 := (unsafe.String(unsafe.SliceData(v9), len(v9)))
 			v10 = v16
 			break
 		}
@@ -29,8 +29,8 @@ func GenMain() {
 		} else {
 			v22 = " "
 		}
-		v9.WriteString(v22)
-		v9.WriteString((strconv.Itoa(int(v1[v11]))))
+		v9 = append(v9, v22...)
+		v9 = append(v9, (strconv.Itoa(int(v1[v11])))...)
 		continue
 	}
 	fmt.Println(v10)
@@ -66,12 +66,12 @@ func GenMain() {
 		v45, v46 = v62, v63
 		continue
 	}
-	v96 := (new(strings.Builder))
+	v96 := ([]byte(nil))
 	var v98 int = 0
 	var v97 string
 	for ; ; v98 = (v98 + 1) {
 		if (v98 >= len(v46)) {
-			v104 := (v96.String())
+			v104 := (unsafe.String(unsafe.SliceData(v96), len(v96)))
 			v97 = v104
 			break
 		}
@@ -81,8 +81,8 @@ func GenMain() {
 		} else {
 			v111 = " "
 		}
-		v96.WriteString(v111)
-		v96.WriteString((strconv.Itoa(int(v46[v98]))))
+		v96 = append(v96, v111...)
+		v96 = append(v96, (strconv.Itoa(int(v46[v98])))...)
 		continue
 	}
 	fmt.Println(v97)
@@ -119,12 +119,12 @@ func GenMain() {
 		v135, v136 = v151, v152
 		continue
 	}
-	v184 := (new(strings.Builder))
+	v184 := ([]byte(nil))
 	var v186 int = 0
 	var v185 string
 	for ; ; v186 = (v186 + 1) {
 		if (v186 >= len(v136)) {
-			v192 := (v184.String())
+			v192 := (unsafe.String(unsafe.SliceData(v184), len(v184)))
 			v185 = v192
 			break
 		}
@@ -134,8 +134,8 @@ func GenMain() {
 		} else {
 			v199 = " "
 		}
-		v184.WriteString(v199)
-		v184.WriteString((strconv.Itoa(int(v136[v186]))))
+		v184 = append(v184, v199...)
+		v184 = append(v184, (strconv.Itoa(int(v136[v186])))...)
 		continue
 	}
 	fmt.Println(v185)
@@ -237,12 +237,12 @@ func GenMain() {
 		v342, v343 = v358, v359
 		continue
 	}
-	v391 := (new(strings.Builder))
+	v391 := ([]byte(nil))
 	var v393 int = 0
 	var v392 string
 	for ; ; v393 = (v393 + 1) {
 		if (v393 >= len(v343)) {
-			v399 := (v391.String())
+			v399 := (unsafe.String(unsafe.SliceData(v391), len(v391)))
 			v392 = v399
 			break
 		}
@@ -252,8 +252,8 @@ func GenMain() {
 		} else {
 			v406 = " "
 		}
-		v391.WriteString(v406)
-		v391.WriteString((strconv.Itoa(int(v343[v393]))))
+		v391 = append(v391, v406...)
+		v391 = append(v391, (strconv.Itoa(int(v343[v393])))...)
 		continue
 	}
 	fmt.Println(v392)

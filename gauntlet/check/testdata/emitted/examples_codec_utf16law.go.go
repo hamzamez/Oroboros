@@ -3,7 +3,8 @@
 package gauntlet
 
 import "fmt"
-import "strings"
+import "unicode/utf8"
+import "unsafe"
 
 func GenMain() {
 	v6 := []string{"M", "\u0430", "\u4E8C", "\U00010302", "\U00012345=Ra"}
@@ -164,28 +165,28 @@ func GenMain() {
 			v472[((2 * v471) + 1)] = byte(int(v454[(int(v420[v471]) & 15)]))
 			continue
 		}
-		v522 := (new(strings.Builder))
+		v522 := ([]byte(nil))
 		var v525 int = 0
 		var v523 int
 		var v524 string
 		for {
 			if (v525 >= v21) {
-				v531 := (v522.String())
+				v531 := (unsafe.String(unsafe.SliceData(v522), len(v522)))
 				v523, v524 = 0, v531
 				break
 			}
 			if (int(v22[v525]) < 55296) {
-				v522.WriteString((string(rune(int(v22[v525])))))
+				v522 = utf8.AppendRune(v522, rune(int(v22[v525])))
 				v525 = (v525 + 1)
 				continue
 			}
 			if (int(v22[v525]) > 57343) {
-				v522.WriteString((string(rune(int(v22[v525])))))
+				v522 = utf8.AppendRune(v522, rune(int(v22[v525])))
 				v525 = (v525 + 1)
 				continue
 			}
 			if ((int(v22[v525]) <= 56319) && ((v525 < (v21 - 1)) && ((int(v22[(0 + (v525 + 1))]) >= 56320) && (int(v22[(0 + (v525 + 1))]) <= 57343)))) {
-				v522.WriteString((string(rune(((65536 + (1024 * (int(v22[v525]) - 55296))) + (int(v22[(v525 + 1)]) - 56320))))))
+				v522 = utf8.AppendRune(v522, rune(((65536 + (1024 * (int(v22[v525]) - 55296))) + (int(v22[(v525 + 1)]) - 56320))))
 				v525 = (v525 + 2)
 				continue
 			}

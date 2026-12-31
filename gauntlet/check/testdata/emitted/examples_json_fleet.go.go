@@ -6,8 +6,8 @@ import "fmt"
 import "math/bits"
 import "os"
 import "strconv"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -71,6 +71,89 @@ var oroGentblb5856d2cd71cc540___byte = []byte{108, 111, 97, 100}
 var oroGentblb7ca1a89ac8c7285___byte = []byte{110, 97, 109, 101}
 var oroGentblc753cb886d22a1ab___byte = []byte{116, 111, 110, 115}
 var oroGentbld02870d27c351b54___byte = []byte{108, 97, 116}
+
+func GenCharsValue(v0 int) int {
+	if ((48 <= v0) && (v0 <= 57)) {
+		return (v0 - 48)
+	}
+	if ((97 <= v0) && (v0 <= 122)) {
+		return (v0 - 87)
+	}
+	if ((65 <= v0) && (v0 <= 90)) {
+		return (v0 - 55)
+	}
+	return 36
+}
+
+func GenFilesRead(v0 string) (int, []byte, int, error) {
+	v1, v2 := os.ReadFile(v0)
+	if (v2 == nil) {
+		return 0, v1, 0, nil
+	}
+	v10h, v11 := GenFilesRefused(v0, 0, v2)
+	v10 := int(v10h)
+	return 1, nil, v10, v11
+}
+
+func GenFilesRefused(v0 string, v1 int, v2 error) (int, error) {
+	v3, v4 := os.Stat(v0)
+	var v6 int
+	if (v4 == nil) {
+		var v10 int
+		if (v3.IsDir()) {
+			v10 = 1
+		} else {
+			v10 = 0
+		}
+		v6 = v10
+	} else {
+		v6 = -1
+	}
+	var v19 int
+	if (v6 == (1 - v1)) {
+		v19 = 3
+	} else {
+		var v26 int
+		if (os.IsNotExist(v2)) {
+			v26 = 0
+		} else {
+			var v29 int
+			if (os.IsExist(v2)) {
+				v29 = 1
+			} else {
+				var v32 int
+				if (os.IsPermission(v2)) {
+					v32 = 2
+				} else {
+					v32 = 4
+				}
+				v29 = v32
+			}
+			v26 = v29
+		}
+		v19 = v26
+	}
+	return v19, v2
+}
+
+func GenFilesSaid(v0 int, v1 error) string {
+	if (v0 == 0) {
+		return "there is none"
+	}
+	if (v0 == 1) {
+		return "something is there already"
+	}
+	if (v0 == 2) {
+		return "not allowed"
+	}
+	if (v0 == 3) {
+		return "it is not of the kind that was asked for"
+	}
+	if (v0 == 4) {
+		return (oroGentext((fmt.Sprint(v1))))
+	}
+	return "this system keeps no such name"
+}
 
 func GenIntNatural(v0 []byte, v1 int, v2 int, v3 int) (int, int) {
 	if (v1 >= v2) {
@@ -175,12 +258,12 @@ func GenMain() {
 		v2[v3] = e2
 	}
 	if (len(v2) == 2) {
-		v12h, v13, v14h, v15 := GenNextFilesRead(v2[1])
+		v12h, v13, v14h, v15 := GenFilesRead(v2[1])
 		v12 := int(v12h)
 		v14 := int(v14h)
 		if (v12 == 1) {
 			v20 := (os.Stderr)
-			fmt.Fprintln(v20, (GenNextFilesSaid(v14, v15)))
+			fmt.Fprintln(v20, (GenFilesSaid(v14, v15)))
 		} else {
 			if (utf8.Valid(v13)) {
 				v27h, v28, v29, v30, v31, v32, v33, v34, v35 := GenNextJsonRead_U005BarrayU0020recordU007BatU003AU0020recordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU003BU0020BoundU003AU0020optionU0028stringU0029U003BU0020fuelU003AU0020intU00200U0020100U003BU0020loadU003AU0020intU00200U0020500000U003BU0020nameU003AU0020stringU003BU0020tonsU003AU0020intU00201U0020400000U007DU005D((string(v13)))
@@ -214,89 +297,6 @@ func GenMain() {
 		fmt.Fprintln(v123, "usage: fleet FILE")
 	}
 	return 
-}
-
-func GenNextCharsValue(v0 int) int {
-	if ((48 <= v0) && (v0 <= 57)) {
-		return (v0 - 48)
-	}
-	if ((97 <= v0) && (v0 <= 122)) {
-		return (v0 - 87)
-	}
-	if ((65 <= v0) && (v0 <= 90)) {
-		return (v0 - 55)
-	}
-	return 36
-}
-
-func GenNextFilesRead(v0 string) (int, []byte, int, error) {
-	v1, v2 := os.ReadFile(v0)
-	if (v2 == nil) {
-		return 0, v1, 0, nil
-	}
-	v10h, v11 := GenNextFilesRefused(v0, 0, v2)
-	v10 := int(v10h)
-	return 1, nil, v10, v11
-}
-
-func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
-	v3, v4 := os.Stat(v0)
-	var v6 int
-	if (v4 == nil) {
-		var v10 int
-		if (v3.IsDir()) {
-			v10 = 1
-		} else {
-			v10 = 0
-		}
-		v6 = v10
-	} else {
-		v6 = -1
-	}
-	var v19 int
-	if (v6 == (1 - v1)) {
-		v19 = 3
-	} else {
-		var v26 int
-		if (os.IsNotExist(v2)) {
-			v26 = 0
-		} else {
-			var v29 int
-			if (os.IsExist(v2)) {
-				v29 = 1
-			} else {
-				var v32 int
-				if (os.IsPermission(v2)) {
-					v32 = 2
-				} else {
-					v32 = 4
-				}
-				v29 = v32
-			}
-			v26 = v29
-		}
-		v19 = v26
-	}
-	return v19, v2
-}
-
-func GenNextFilesSaid(v0 int, v1 error) string {
-	if (v0 == 0) {
-		return "there is none"
-	}
-	if (v0 == 1) {
-		return "something is there already"
-	}
-	if (v0 == 2) {
-		return "not allowed"
-	}
-	if (v0 == 3) {
-		return "it is not of the kind that was asked for"
-	}
-	if (v0 == 4) {
-		return (oroGentext((fmt.Sprint(v1))))
-	}
-	return "this system keeps no such name"
 }
 
 func GenNextJsonAfter(v0 []uint32, v1 []uint32, v2 []uint32, v3 []uint32, v4 int) int {
@@ -550,7 +550,7 @@ func GenNextJsonFour(v0 []byte, v1 int) int {
 			break
 		}
 		v23 := (v15 * 16)
-		v26 := int(GenNextCharsValue(int(v0[(v1 + v14)])))
+		v26 := int(GenCharsValue(int(v0[(v1 + v14)])))
 		var v29 int
 		if (v26 < 16) {
 			v29 = v26
@@ -665,24 +665,24 @@ func GenNextJsonPart6(v0 int, v1 int) string {
 
 func GenNextJsonQuoted3(v0 string) string {
 	v1 := ([]byte(v0))
-	v5 := (new(strings.Builder))
-	v5.WriteString("\"")
+	v5 := ([]byte(nil))
+	v5 = append(v5, "\""...)
 	var v8 int = 0
 	var v9 int = 0
 	var v7 string
 	for ; ; v8 = (v8 + 1) {
 		if (v8 >= len(v1)) {
-			v5.WriteString((GenNextJsonPart(v1, v9, v8)))
-			v5.WriteString("\"")
-			v24 := (v5.String())
+			v5 = append(v5, (GenNextJsonPart(v1, v9, v8))...)
+			v5 = append(v5, "\""...)
+			v24 := (unsafe.String(unsafe.SliceData(v5), len(v5)))
 			v7 = v24
 			break
 		}
 		if (int(GenNextJsonEscape(int(v1[v8]))) == 0) {
 			continue
 		}
-		v5.WriteString((GenNextJsonPart(v1, v9, v8)))
-		v5.WriteString((GenNextJsonEscaped(int(v1[v8]))))
+		v5 = append(v5, (GenNextJsonPart(v1, v9, v8))...)
+		v5 = append(v5, (GenNextJsonEscaped(int(v1[v8])))...)
 		v9 = (v8 + 1)
 		continue
 	}
@@ -1022,14 +1022,14 @@ func GenNextJsonStringAt(v0 []byte, v1 int, v2 int) string {
 	if ((v2 < (v1 + 2)) || (v2 > len(v0))) {
 		return ""
 	}
-	v25 := (new(strings.Builder))
+	v25 := ([]byte(nil))
 	var v27 int = (v1 + 1)
 	var v28 int = (v1 + 1)
 	var v26 string
 	for {
 		if (v27 >= (v2 - 1)) {
-			v25.WriteString((GenNextJsonPart(v0, v28, (v2 - 1))))
-			v42 := (v25.String())
+			v25 = append(v25, (GenNextJsonPart(v0, v28, (v2 - 1)))...)
+			v42 := (unsafe.String(unsafe.SliceData(v25), len(v25)))
 			v26 = v42
 			break
 		}
@@ -1044,18 +1044,18 @@ func GenNextJsonStringAt(v0 []byte, v1 int, v2 int) string {
 					v73 = 6
 				}
 				if ((v27 + v73) < v2) {
-					v25.WriteString((GenNextJsonPart(v0, v28, v27)))
-					v25.WriteString(v71)
+					v25 = append(v25, (GenNextJsonPart(v0, v28, v27))...)
+					v25 = append(v25, v71...)
 					v27, v28 = (v27 + v73), (v27 + v73)
 					continue
 				}
-				v87 := (v25.String())
+				v87 := (unsafe.String(unsafe.SliceData(v25), len(v25)))
 				v26 = v87
 				break
 			}
-			v25.WriteString((GenNextJsonPart(v0, v28, v27)))
+			v25 = append(v25, (GenNextJsonPart(v0, v28, v27))...)
 			v96 := []byte{byte(int(GenNextJsonMeant(v58)))}
-			v25.WriteString((string(v96[0:(0)+(1)])))
+			v25 = append(v25, (string(v96[0:(0)+(1)]))...)
 			v27, v28 = (v27 + 2), (v27 + 2)
 			continue
 		}
@@ -1066,16 +1066,16 @@ func GenNextJsonStringAt(v0 []byte, v1 int, v2 int) string {
 }
 
 func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU003BU0020BoundU003AU0020optionU0028stringU0029U003BU0020fuelU003AU0020intU00200U0020100U003BU0020loadU003AU0020intU00200U0020500000U003BU0020nameU003AU0020stringU003BU0020tonsU003AU0020intU00201U0020400000U007DU005D2(v0 int, v1 int, v2 int, v3 string, v4 int, v5 int, v6 string, v7 int) string {
-	v12 := (new(strings.Builder))
-	v12.WriteString("\"")
+	v12 := ([]byte(nil))
+	v12 = append(v12, "\""...)
 	var v15 int = 0
 	var v16 int = 0
 	var v14 string
 	for ; ; v15 = (v15 + 1) {
 		if (v15 >= 2) {
-			v12.WriteString((GenNextJsonPart6(v16, v15)))
-			v12.WriteString("\"")
-			v30 := (v12.String())
+			v12 = append(v12, (GenNextJsonPart6(v16, v15))...)
+			v12 = append(v12, "\""...)
+			v30 := (unsafe.String(unsafe.SliceData(v12), len(v12)))
 			v14 = v30
 			break
 		}
@@ -1083,24 +1083,24 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 		if (int(GenNextJsonEscape(int(v32[v15]))) == 0) {
 			continue
 		}
-		v12.WriteString((GenNextJsonPart6(v16, v15)))
+		v12 = append(v12, (GenNextJsonPart6(v16, v15))...)
 		v47 := oroGentbl748ad5ab8771ed0b___byte
-		v12.WriteString((GenNextJsonEscaped(int(v47[v15]))))
+		v12 = append(v12, (GenNextJsonEscaped(int(v47[v15])))...)
 		v16 = (v15 + 1)
 		continue
 	}
 	v54 := ((v14 + ":") + (GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0, v1)))
-	v59 := (new(strings.Builder))
-	v59.WriteString("\"")
+	v59 := ([]byte(nil))
+	v59 = append(v59, "\""...)
 	var v62 int = 0
 	var v63 int = 0
 	var v61 string
 	for ; ; v62 = (v62 + 1) {
 		if (v62 >= 5) {
 			v73 := oroGentbl214be9e569fcbee5___byte
-			v59.WriteString((GenNextJsonPart(v73, v63, v62)))
-			v59.WriteString("\"")
-			v78 := (v59.String())
+			v59 = append(v59, (GenNextJsonPart(v73, v63, v62))...)
+			v59 = append(v59, "\""...)
+			v78 := (unsafe.String(unsafe.SliceData(v59), len(v59)))
 			v61 = v78
 			break
 		}
@@ -1109,9 +1109,9 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v93 := oroGentbl214be9e569fcbee5___byte
-		v59.WriteString((GenNextJsonPart(v93, v63, v62)))
+		v59 = append(v59, (GenNextJsonPart(v93, v63, v62))...)
 		v96 := oroGentbl214be9e569fcbee5___byte
-		v59.WriteString((GenNextJsonEscaped(int(v96[v62]))))
+		v59 = append(v59, (GenNextJsonEscaped(int(v96[v62])))...)
 		v63 = (v62 + 1)
 		continue
 	}
@@ -1121,17 +1121,17 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 	} else {
 		v104 = "null"
 	}
-	v114 := (new(strings.Builder))
-	v114.WriteString("\"")
+	v114 := ([]byte(nil))
+	v114 = append(v114, "\""...)
 	var v117 int = 0
 	var v118 int = 0
 	var v116 string
 	for ; ; v117 = (v117 + 1) {
 		if (v117 >= 4) {
 			v128 := oroGentbl8e248b62f0f861d2___byte
-			v114.WriteString((GenNextJsonPart(v128, v118, v117)))
-			v114.WriteString("\"")
-			v133 := (v114.String())
+			v114 = append(v114, (GenNextJsonPart(v128, v118, v117))...)
+			v114 = append(v114, "\""...)
+			v133 := (unsafe.String(unsafe.SliceData(v114), len(v114)))
 			v116 = v133
 			break
 		}
@@ -1140,23 +1140,23 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v148 := oroGentbl8e248b62f0f861d2___byte
-		v114.WriteString((GenNextJsonPart(v148, v118, v117)))
+		v114 = append(v114, (GenNextJsonPart(v148, v118, v117))...)
 		v151 := oroGentbl8e248b62f0f861d2___byte
-		v114.WriteString((GenNextJsonEscaped(int(v151[v117]))))
+		v114 = append(v114, (GenNextJsonEscaped(int(v151[v117])))...)
 		v118 = (v117 + 1)
 		continue
 	}
-	v163 := (new(strings.Builder))
-	v163.WriteString("\"")
+	v163 := ([]byte(nil))
+	v163 = append(v163, "\""...)
 	var v166 int = 0
 	var v167 int = 0
 	var v165 string
 	for ; ; v166 = (v166 + 1) {
 		if (v166 >= 4) {
 			v177 := oroGentblb5856d2cd71cc540___byte
-			v163.WriteString((GenNextJsonPart(v177, v167, v166)))
-			v163.WriteString("\"")
-			v182 := (v163.String())
+			v163 = append(v163, (GenNextJsonPart(v177, v167, v166))...)
+			v163 = append(v163, "\""...)
+			v182 := (unsafe.String(unsafe.SliceData(v163), len(v163)))
 			v165 = v182
 			break
 		}
@@ -1165,23 +1165,23 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v197 := oroGentblb5856d2cd71cc540___byte
-		v163.WriteString((GenNextJsonPart(v197, v167, v166)))
+		v163 = append(v163, (GenNextJsonPart(v197, v167, v166))...)
 		v200 := oroGentblb5856d2cd71cc540___byte
-		v163.WriteString((GenNextJsonEscaped(int(v200[v166]))))
+		v163 = append(v163, (GenNextJsonEscaped(int(v200[v166])))...)
 		v167 = (v166 + 1)
 		continue
 	}
-	v212 := (new(strings.Builder))
-	v212.WriteString("\"")
+	v212 := ([]byte(nil))
+	v212 = append(v212, "\""...)
 	var v215 int = 0
 	var v216 int = 0
 	var v214 string
 	for ; ; v215 = (v215 + 1) {
 		if (v215 >= 4) {
 			v226 := oroGentblb7ca1a89ac8c7285___byte
-			v212.WriteString((GenNextJsonPart(v226, v216, v215)))
-			v212.WriteString("\"")
-			v231 := (v212.String())
+			v212 = append(v212, (GenNextJsonPart(v226, v216, v215))...)
+			v212 = append(v212, "\""...)
+			v231 := (unsafe.String(unsafe.SliceData(v212), len(v212)))
 			v214 = v231
 			break
 		}
@@ -1190,23 +1190,23 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v246 := oroGentblb7ca1a89ac8c7285___byte
-		v212.WriteString((GenNextJsonPart(v246, v216, v215)))
+		v212 = append(v212, (GenNextJsonPart(v246, v216, v215))...)
 		v249 := oroGentblb7ca1a89ac8c7285___byte
-		v212.WriteString((GenNextJsonEscaped(int(v249[v215]))))
+		v212 = append(v212, (GenNextJsonEscaped(int(v249[v215])))...)
 		v216 = (v215 + 1)
 		continue
 	}
-	v261 := (new(strings.Builder))
-	v261.WriteString("\"")
+	v261 := ([]byte(nil))
+	v261 = append(v261, "\""...)
 	var v264 int = 0
 	var v265 int = 0
 	var v263 string
 	for ; ; v264 = (v264 + 1) {
 		if (v264 >= 4) {
 			v275 := oroGentblc753cb886d22a1ab___byte
-			v261.WriteString((GenNextJsonPart(v275, v265, v264)))
-			v261.WriteString("\"")
-			v280 := (v261.String())
+			v261 = append(v261, (GenNextJsonPart(v275, v265, v264))...)
+			v261 = append(v261, "\""...)
+			v280 := (unsafe.String(unsafe.SliceData(v261), len(v261)))
 			v263 = v280
 			break
 		}
@@ -1215,9 +1215,9 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v295 := oroGentblc753cb886d22a1ab___byte
-		v261.WriteString((GenNextJsonPart(v295, v265, v264)))
+		v261 = append(v261, (GenNextJsonPart(v295, v265, v264))...)
 		v298 := oroGentblc753cb886d22a1ab___byte
-		v261.WriteString((GenNextJsonEscaped(int(v298[v264]))))
+		v261 = append(v261, (GenNextJsonEscaped(int(v298[v264])))...)
 		v265 = (v264 + 1)
 		continue
 	}
@@ -1239,17 +1239,17 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 }
 
 func GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0 int, v1 int) string {
-	v6 := (new(strings.Builder))
-	v6.WriteString("\"")
+	v6 := ([]byte(nil))
+	v6 = append(v6, "\""...)
 	var v9 int = 0
 	var v10 int = 0
 	var v8 string
 	for ; ; v9 = (v9 + 1) {
 		if (v9 >= 3) {
 			v20 := oroGentbld02870d27c351b54___byte
-			v6.WriteString((GenNextJsonPart(v20, v10, v9)))
-			v6.WriteString("\"")
-			v25 := (v6.String())
+			v6 = append(v6, (GenNextJsonPart(v20, v10, v9))...)
+			v6 = append(v6, "\""...)
+			v25 := (unsafe.String(unsafe.SliceData(v6), len(v6)))
 			v8 = v25
 			break
 		}
@@ -1258,24 +1258,24 @@ func GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020Lon
 			continue
 		}
 		v40 := oroGentbld02870d27c351b54___byte
-		v6.WriteString((GenNextJsonPart(v40, v10, v9)))
+		v6 = append(v6, (GenNextJsonPart(v40, v10, v9))...)
 		v43 := oroGentbld02870d27c351b54___byte
-		v6.WriteString((GenNextJsonEscaped(int(v43[v9]))))
+		v6 = append(v6, (GenNextJsonEscaped(int(v43[v9])))...)
 		v10 = (v9 + 1)
 		continue
 	}
 	v50 := ((v8 + ":") + (strconv.Itoa(v0)))
-	v55 := (new(strings.Builder))
-	v55.WriteString("\"")
+	v55 := ([]byte(nil))
+	v55 = append(v55, "\""...)
 	var v58 int = 0
 	var v59 int = 0
 	var v57 string
 	for ; ; v58 = (v58 + 1) {
 		if (v58 >= 3) {
 			v69 := oroGentbl8f0cc084bc828339___byte
-			v55.WriteString((GenNextJsonPart(v69, v59, v58)))
-			v55.WriteString("\"")
-			v74 := (v55.String())
+			v55 = append(v55, (GenNextJsonPart(v69, v59, v58))...)
+			v55 = append(v55, "\""...)
+			v74 := (unsafe.String(unsafe.SliceData(v55), len(v55)))
 			v57 = v74
 			break
 		}
@@ -1284,9 +1284,9 @@ func GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020Lon
 			continue
 		}
 		v89 := oroGentbl8f0cc084bc828339___byte
-		v55.WriteString((GenNextJsonPart(v89, v59, v58)))
+		v55 = append(v55, (GenNextJsonPart(v89, v59, v58))...)
 		v92 := oroGentbl8f0cc084bc828339___byte
-		v55.WriteString((GenNextJsonEscaped(int(v92[v58]))))
+		v55 = append(v55, (GenNextJsonEscaped(int(v92[v58])))...)
 		v59 = (v58 + 1)
 		continue
 	}
@@ -1619,17 +1619,17 @@ func GenNextShowQuoted2(v0 string) string {
 	if (((v10 == uint64(0))) && ((v11 == v85))) {
 		return (("\"" + v0) + "\"")
 	}
-	v103 := (new(strings.Builder))
-	v103.WriteString("\"")
+	v103 := ([]byte(nil))
+	v103 = append(v103, "\""...)
 	var v106 int = 0
 	var v107 int = 0
 	var v105 string
 	for ; ; v106 = (v106 + 1) {
 		if (v106 >= len(v1)) {
 			v118 := (GenNextShowPart(v1, v107, v106))
-			v103.WriteString(v118)
-			v103.WriteString("\"")
-			v122 := (v103.String())
+			v103 = append(v103, v118...)
+			v103 = append(v103, "\""...)
+			v122 := (unsafe.String(unsafe.SliceData(v103), len(v103)))
 			v105 = v122
 			break
 		}
@@ -1637,10 +1637,10 @@ func GenNextShowQuoted2(v0 string) string {
 			continue
 		}
 		v137 := (GenNextShowPart(v1, v107, v106))
-		v103.WriteString(v137)
-		v103.WriteString("\\")
+		v103 = append(v103, v137...)
+		v103 = append(v103, "\\"...)
 		v143 := []byte{byte(int(GenNextShowEscape(int(v1[v106]))))}
-		v103.WriteString((string(v143[0:(0)+(1)])))
+		v103 = append(v103, (string(v143[0:(0)+(1)]))...)
 		v107 = (v106 + 1)
 		continue
 	}

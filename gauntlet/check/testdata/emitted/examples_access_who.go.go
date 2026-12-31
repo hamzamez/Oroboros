@@ -17,13 +17,103 @@ var oroGentblbd13f74bd7532167___byte = []byte{0, 2, 0, 0, 2, 2}
 var oroGentblc500e6f7367f0ebd___byte = []byte{0, 2, 4, 4, 6}
 
 func GenAfter(v0 []int, v1 []int) []int {
-	v14h, v15 := GenNextRelationCompose(v0, v1)
+	v14h, v15 := GenRelationCompose(v0, v1)
 	v14 := int(v14h)
 	if (v14 == 0) {
 	} else {
 		panic("more follows from the policy than there is room for")
 	}
 	return v15
+}
+
+func GenCalendarDays(v0 int, v1 int, v2 int) int {
+	v6 := (v0 - 1)
+	var v19 int
+	if (GenCalendarLeap(v0)) {
+		v19 = 1
+	} else {
+		v19 = 0
+	}
+	var v30 int
+	if (v1 <= 2) {
+		v30 = 0
+	} else {
+		v30 = (2 - v19)
+	}
+	return ((((((((365 * v6) + (v6 >> 2)) - (v6 / 100)) + (v6 / 400)) + ((((367 * v1) - 362) / 12) - v30)) + v2) - 1) - 719162)
+}
+
+func GenCalendarLeap(v0 int) bool {
+	if ((v0 & 3) == 0) {
+		return ((!((v0 % 100) == 0)) || ((v0 % 400) == 0))
+	}
+	return false
+}
+
+func GenCalendarLength(v0 int, v1 int) int {
+	if (v1 == 2) {
+		if (GenCalendarLeap(v0)) {
+			return 29
+		}
+		return 28
+	}
+	if ((v1 == 4) || ((v1 == 6) || ((v1 == 9) || (v1 == 11)))) {
+		return 30
+	}
+	return 31
+}
+
+func GenCalendarMoment(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) int {
+	_ = v6
+	return (((((((int(GenCalendarDays(v7, v3, v0)) * 24) + v1) * 60) + v2) * 60000) + (v5 * 1000)) + v4)
+}
+
+func GenCalendarNumber(v0 []byte, v1 int, v2 int) int {
+	v9h, v10h := GenIntReadIn(v0, v1, v2)
+	v9 := int(v9h)
+	v10 := int(v10h)
+	if (v9 == 0) {
+		return v10
+	}
+	return -1
+}
+
+func GenCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int) {
+	v1 := ([]byte(v0))
+	v2 := len(v1)
+	if (((!(v2 == 10)) && (!(v2 == 19))) || ((!(int(v1[4]) == 45)) || (!(int(v1[7]) == 45)))) {
+		return 1, 0, 0, 0, 0, 0, 0, 0, 0
+	}
+	v59 := int(GenCalendarNumber(v1, 0, 4))
+	v62 := int(GenCalendarNumber(v1, 5, 7))
+	v65 := int(GenCalendarNumber(v1, 8, 10))
+	var v68 int
+	var v69 int
+	var v70 int
+	if (v2 == 10) {
+		v68, v69, v70 = 0, 0, 0
+	} else {
+		if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
+			v68, v69, v70 = int(GenCalendarNumber(v1, 11, 13)), int(GenCalendarNumber(v1, 14, 16)), int(GenCalendarNumber(v1, 17, 19))
+		} else {
+			v68, v69, v70 = -1, -1, -1
+		}
+	}
+	if ((!(GenCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59))))))) {
+		return 1, 0, 0, 0, 0, 0, 0, 0, 0
+	}
+	return 0, v65, v68, v69, v62, 0, v70, int(GenCalendarWeekday(v59, v62, v65)), v59
+}
+
+func GenCalendarReal(v0 int, v1 int, v2 int) bool {
+	if ((v0 < 1) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))) {
+		return false
+	}
+	return (v2 <= int(GenCalendarLength(v0, v1)))
+}
+
+func GenCalendarWeekday(v0 int, v1 int, v2 int) int {
+	return (((int(GenCalendarDays(v0, v1, v2)) + 719162) % 7) + 1)
 }
 
 func GenFollows(v0 []int, v1 []int) []int {
@@ -86,7 +176,7 @@ func GenIntReadIn(v0 []byte, v1 int, v2 int) (int, int) {
 }
 
 func GenLasts(v0 string, v1 int) bool {
-	v2h, v3h, v4h, v5h, v6h, v7h, v8h, v9h, v10h := GenNextCalendarRead(v0)
+	v2h, v3h, v4h, v5h, v6h, v7h, v8h, v9h, v10h := GenCalendarRead(v0)
 	v2 := int(v2h)
 	v3 := int(v3h)
 	v4 := int(v4h)
@@ -97,7 +187,7 @@ func GenLasts(v0 string, v1 int) bool {
 	v9 := int(v9h)
 	v10 := int(v10h)
 	if (v2 == 0) {
-		return (v1 < (int(GenNextCalendarMoment(v3, v4, v5, v6, v7, v8, v9, v10)) + 86400000))
+		return (v1 < (int(GenCalendarMoment(v3, v4, v5, v6, v7, v8, v9, v10)) + 86400000))
 	}
 	panic(("a line ends on no day: " + v0))
 }
@@ -115,13 +205,13 @@ func GenMain() {
 	v31 := (GenFollows(v16, v17))
 	GenShow(v15, v16, v31)
 	fmt.Println("without `editors in staff` these are lost:")
-	v40 := (GenNextRelationMinus(v16, v18))
+	v40 := (GenRelationMinus(v16, v18))
 	v44 := (GenStepped(v40, v17))
-	v48 := (GenNextRelationMinus(v31, v44))
+	v48 := (GenRelationMinus(v31, v44))
 	GenShow(v15, v16, v48)
 	v53 := (GenStepped(v16, v17))
-	v57 := (GenNextRelationMinus(v31, v53))
-	v62 := (GenNextRelationMinus(v53, v31))
+	v57 := (GenRelationMinus(v31, v53))
+	v62 := (GenRelationMinus(v53, v31))
 	var v70 string
 	if ((len(v57) + len(v62)) == 0) {
 		v70 = "both ways agree"
@@ -132,97 +222,7 @@ func GenMain() {
 	return 
 }
 
-func GenNextCalendarDays(v0 int, v1 int, v2 int) int {
-	v6 := (v0 - 1)
-	var v19 int
-	if (GenNextCalendarLeap(v0)) {
-		v19 = 1
-	} else {
-		v19 = 0
-	}
-	var v30 int
-	if (v1 <= 2) {
-		v30 = 0
-	} else {
-		v30 = (2 - v19)
-	}
-	return ((((((((365 * v6) + (v6 >> 2)) - (v6 / 100)) + (v6 / 400)) + ((((367 * v1) - 362) / 12) - v30)) + v2) - 1) - 719162)
-}
-
-func GenNextCalendarLeap(v0 int) bool {
-	if ((v0 & 3) == 0) {
-		return ((!((v0 % 100) == 0)) || ((v0 % 400) == 0))
-	}
-	return false
-}
-
-func GenNextCalendarLength(v0 int, v1 int) int {
-	if (v1 == 2) {
-		if (GenNextCalendarLeap(v0)) {
-			return 29
-		}
-		return 28
-	}
-	if ((v1 == 4) || ((v1 == 6) || ((v1 == 9) || (v1 == 11)))) {
-		return 30
-	}
-	return 31
-}
-
-func GenNextCalendarMoment(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) int {
-	_ = v6
-	return (((((((int(GenNextCalendarDays(v7, v3, v0)) * 24) + v1) * 60) + v2) * 60000) + (v5 * 1000)) + v4)
-}
-
-func GenNextCalendarNumber(v0 []byte, v1 int, v2 int) int {
-	v9h, v10h := GenIntReadIn(v0, v1, v2)
-	v9 := int(v9h)
-	v10 := int(v10h)
-	if (v9 == 0) {
-		return v10
-	}
-	return -1
-}
-
-func GenNextCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int) {
-	v1 := ([]byte(v0))
-	v2 := len(v1)
-	if (((!(v2 == 10)) && (!(v2 == 19))) || ((!(int(v1[4]) == 45)) || (!(int(v1[7]) == 45)))) {
-		return 1, 0, 0, 0, 0, 0, 0, 0, 0
-	}
-	v59 := int(GenNextCalendarNumber(v1, 0, 4))
-	v62 := int(GenNextCalendarNumber(v1, 5, 7))
-	v65 := int(GenNextCalendarNumber(v1, 8, 10))
-	var v68 int
-	var v69 int
-	var v70 int
-	if (v2 == 10) {
-		v68, v69, v70 = 0, 0, 0
-	} else {
-		if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
-			v68, v69, v70 = int(GenNextCalendarNumber(v1, 11, 13)), int(GenNextCalendarNumber(v1, 14, 16)), int(GenNextCalendarNumber(v1, 17, 19))
-		} else {
-			v68, v69, v70 = -1, -1, -1
-		}
-	}
-	if ((!(GenNextCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59))))))) {
-		return 1, 0, 0, 0, 0, 0, 0, 0, 0
-	}
-	return 0, v65, v68, v69, v62, 0, v70, int(GenNextCalendarWeekday(v59, v62, v65)), v59
-}
-
-func GenNextCalendarReal(v0 int, v1 int, v2 int) bool {
-	if ((v0 < 1) || ((v1 < 1) || ((v1 > 12) || (v2 < 1)))) {
-		return false
-	}
-	return (v2 <= int(GenNextCalendarLength(v0, v1)))
-}
-
-func GenNextCalendarWeekday(v0 int, v1 int, v2 int) int {
-	return (((int(GenNextCalendarDays(v0, v1, v2)) + 719162) % 7) + 1)
-}
-
-func GenNextNamesFree(v0 []int32, v1 int) int {
+func GenNamesFree(v0 []int32, v1 int) int {
 	var v14 int = (v1 % len(v0))
 	var v15 int = 0
 	for ; ; v15 = (v15 + 1) {
@@ -244,7 +244,7 @@ func GenNextNamesFree(v0 []int32, v1 int) int {
 	return v14
 }
 
-func GenNextNamesHostHash(v0 string) int {
+func GenNamesHostHash(v0 string) int {
 	v1 := ([]byte(v0))
 	var v5 int = 0
 	var v6 int = 2166136261
@@ -258,471 +258,6 @@ func GenNextNamesHostHash(v0 string) int {
 		continue
 	}
 	return v6
-}
-
-func GenNextRelationBegun(v0 []int, v1 int) (int, int) {
-	v10 := int(GenNextRelationPlace(v0, (v1 * 8388608)))
-	return v10, (int(GenNextRelationPlace(v0, ((v1 + 1) * 8388608))) - v10)
-}
-
-func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
-	v15 := make([]uint32, len(v0))
-	v17 := make([]uint32, len(v0))
-	v19 := make([]uint32, len(v0))
-	var v28 int = 0
-	var v29 int = 0
-	v30 := v15
-	v31 := v17
-	v32 := v19
-	var v22 bool
-	for ; ; v28 = (v28 + 1) {
-		if (v28 >= len(v0)) {
-			v22 = true
-			break
-		}
-		v60h, v61h := GenNextRelationBegun(v1, (v0[v28] & 8388607))
-		v60 := int(v60h)
-		v61 := int(v61h)
-		if (v61 > (67108864 - v29)) {
-			v22 = false
-			break
-		}
-		v30[v28] = uint32(v60)
-		v31[v28] = uint32(v61)
-		v32[v28] = uint32(v29)
-		v29 = (v29 + v61)
-		continue
-	}
-	if v22 {
-		v76 := make([]int, v29)
-		var v79 int = 0
-		v80 := v76
-		for ; ; v79 = (v79 + 1) {
-			if (v79 >= v28) {
-				break
-			}
-			var v92 int = 0
-			v93 := v80
-			for ; ; v92 = (v92 + 1) {
-				if (v92 >= int(v31[v79])) {
-					break
-				}
-				v93[(int(v32[v79]) + v92)] = (((v0[v79] >> 23) * 8388608) + (v1[(int(v30[v79]) + v92)] & 8388607))
-				continue
-			}
-			v80 = v93
-			continue
-		}
-		v121 := len(v80)
-		v122 := make([]int, v121)
-		var v125 int = 0
-		v126 := v122
-		for ; ; v125 = (v125 + 1) {
-			if (v125 >= v121) {
-				break
-			}
-			v126[v125] = v80[v125]
-			continue
-		}
-		v136 := make([]int, v121)
-		var v139 int = 0
-		v140 := v136
-		for ; ; v139 = (v139 + 1) {
-			if (v139 >= v121) {
-				break
-			}
-			v140[v139] = v80[v139]
-			continue
-		}
-		var v153 int = 1
-		v154 := v126
-		v155 := v140
-		for {
-			if (v153 >= v121) {
-				break
-			}
-			var v169 int = 0
-			v170 := v155
-			for {
-				if (v169 >= v121) {
-					break
-				}
-				var v181 int
-				if (v153 < (v121 - v169)) {
-					v181 = (v169 + v153)
-				} else {
-					v181 = v121
-				}
-				var v189 int
-				if (v153 < (v121 - v181)) {
-					v189 = (v181 + v153)
-				} else {
-					v189 = v121
-				}
-				var v196 int = v169
-				var v197 int = v181
-				v198 := v170
-				for {
-					if ((v196 < v181) && ((v197 < v189) && (v154[v197] < v154[v196]))) {
-						v198[(v196 + (v197 - v181))] = v154[v197]
-						v197 = (v197 + 1)
-						continue
-					}
-					if (v196 < v181) {
-						v198[(v196 + (v197 - v181))] = v154[v196]
-						v196 = (v196 + 1)
-						continue
-					}
-					if (v197 < v189) {
-						v198[v197] = v154[v197]
-						v197 = (v197 + 1)
-						continue
-					}
-					break
-				}
-				v169, v170 = v189, v198
-				continue
-			}
-			var v253 int
-			if (v153 < (v121 - v153)) {
-				v253 = (2 * v153)
-			} else {
-				v253 = v121
-			}
-			v153, v154, v155 = v253, v170, v154
-			continue
-		}
-		v262 := make([]int, len(v80))
-		var v267 int = 0
-		var v268 int = 0
-		v269 := v262
-		for ; ; v267 = (v267 + 1) {
-			if (v267 >= len(v80)) {
-				break
-			}
-			if ((v268 > 0) && (v269[(v268 - 1)] == v154[v267])) {
-				continue
-			}
-			v269[v268] = v154[v267]
-			v268 = (v268 + 1)
-			continue
-		}
-		var n306 int = v268
-		v306 := make([]int, n306)
-		for v307 := 0; v307 < n306; v307++ {
-			var e306 int
-			e306 = v269[v307]
-			v306[v307] = e306
-		}
-		return 0, v306
-	}
-	return 1, nil
-}
-
-func GenNextRelationMinus(v0 []int, v1 []int) []int {
-	var v22 []int
-	if ((len(v0) >= 1073741824) || (len(v1) >= 1073741824)) {
-		panic("two relations of 2^30 rows or more are not read side by side")
-	} else {
-		v30 := make([]int, (len(v0) + len(v1)))
-		var v36 int = 0
-		var v37 int = 0
-		var v38 int = 0
-		v39 := v30
-		for {
-			if ((v36 < len(v0)) && ((v37 >= len(v1)) || (v0[v36] < v1[v37]))) {
-				v39[v38] = v0[v36]
-				v36, v38 = (v36 + 1), (v38 + 1)
-				continue
-			}
-			if ((v37 < len(v1)) && ((v36 >= len(v0)) || (v1[v37] < v0[v36]))) {
-				v37 = (v37 + 1)
-				continue
-			}
-			if ((v36 < len(v0)) && (v37 < len(v1))) {
-				v36, v37 = (v36 + 1), (v37 + 1)
-				continue
-			}
-			break
-		}
-		var n125 int = v38
-		v125 := make([]int, n125)
-		for v126 := 0; v126 < n125; v126++ {
-			var e125 int
-			e125 = v39[v126]
-			v125[v126] = e125
-		}
-		v22 = v125
-	}
-	return v22
-}
-
-func GenNextRelationOf(v0 []int) []int {
-	v7 := len(v0)
-	v8 := make([]int, v7)
-	var v11 int = 0
-	v12 := v8
-	for ; ; v11 = (v11 + 1) {
-		if (v11 >= v7) {
-			break
-		}
-		v12[v11] = v0[v11]
-		continue
-	}
-	v22 := make([]int, v7)
-	var v25 int = 0
-	v26 := v22
-	for ; ; v25 = (v25 + 1) {
-		if (v25 >= v7) {
-			break
-		}
-		v26[v25] = v0[v25]
-		continue
-	}
-	var v39 int = 1
-	v40 := v12
-	v41 := v26
-	for {
-		if (v39 >= v7) {
-			break
-		}
-		var v55 int = 0
-		v56 := v41
-		for {
-			if (v55 >= v7) {
-				break
-			}
-			var v67 int
-			if (v39 < (v7 - v55)) {
-				v67 = (v55 + v39)
-			} else {
-				v67 = v7
-			}
-			var v75 int
-			if (v39 < (v7 - v67)) {
-				v75 = (v67 + v39)
-			} else {
-				v75 = v7
-			}
-			var v82 int = v55
-			var v83 int = v67
-			v84 := v56
-			for {
-				if ((v82 < v67) && ((v83 < v75) && (v40[v83] < v40[v82]))) {
-					v84[(v82 + (v83 - v67))] = v40[v83]
-					v83 = (v83 + 1)
-					continue
-				}
-				if (v82 < v67) {
-					v84[(v82 + (v83 - v67))] = v40[v82]
-					v82 = (v82 + 1)
-					continue
-				}
-				if (v83 < v75) {
-					v84[v83] = v40[v83]
-					v83 = (v83 + 1)
-					continue
-				}
-				break
-			}
-			v55, v56 = v75, v84
-			continue
-		}
-		var v139 int
-		if (v39 < (v7 - v39)) {
-			v139 = (2 * v39)
-		} else {
-			v139 = v7
-		}
-		v39, v40, v41 = v139, v56, v40
-		continue
-	}
-	v148 := make([]int, len(v0))
-	var v153 int = 0
-	var v154 int = 0
-	v155 := v148
-	for ; ; v153 = (v153 + 1) {
-		if (v153 >= len(v0)) {
-			break
-		}
-		if ((v154 > 0) && (v155[(v154 - 1)] == v40[v153])) {
-			continue
-		}
-		v155[v154] = v40[v153]
-		v154 = (v154 + 1)
-		continue
-	}
-	var n192 int = v154
-	v192 := make([]int, n192)
-	for v193 := 0; v193 < n192; v193++ {
-		var e192 int
-		e192 = v155[v193]
-		v192[v193] = e192
-	}
-	return v192
-}
-
-func GenNextRelationPlace(v0 []int, v1 int) int {
-	var v11 int = 0
-	var v12 int = len(v0)
-	for {
-		if (v11 >= v12) {
-			break
-		}
-		v26 := (v11 + ((v12 - v11) >> 1))
-		if (v0[v26] >= v1) {
-			v12 = v26
-			continue
-		}
-		v11 = (v26 + 1)
-		continue
-	}
-	return v11
-}
-
-func GenNextRelationTurned(v0 []int) []int {
-	v7 := len(v0)
-	v8 := make([]int, v7)
-	var v11 int = 0
-	v12 := v8
-	for ; ; v11 = (v11 + 1) {
-		if (v11 >= v7) {
-			break
-		}
-		v12[v11] = (((v0[v11] & 8388607) * 8388608) + (v0[v11] >> 23))
-		continue
-	}
-	v30 := make([]int, v7)
-	var v33 int = 0
-	v34 := v30
-	for ; ; v33 = (v33 + 1) {
-		if (v33 >= v7) {
-			break
-		}
-		v34[v33] = (((v0[v33] & 8388607) * 8388608) + (v0[v33] >> 23))
-		continue
-	}
-	var v55 int = 1
-	v56 := v12
-	v57 := v34
-	for {
-		if (v55 >= v7) {
-			break
-		}
-		var v71 int = 0
-		v72 := v57
-		for {
-			if (v71 >= v7) {
-				break
-			}
-			var v83 int
-			if (v55 < (v7 - v71)) {
-				v83 = (v71 + v55)
-			} else {
-				v83 = v7
-			}
-			var v91 int
-			if (v55 < (v7 - v83)) {
-				v91 = (v83 + v55)
-			} else {
-				v91 = v7
-			}
-			var v98 int = v71
-			var v99 int = v83
-			v100 := v72
-			for {
-				if ((v98 < v83) && ((v99 < v91) && (v56[v99] < v56[v98]))) {
-					v100[(v98 + (v99 - v83))] = v56[v99]
-					v99 = (v99 + 1)
-					continue
-				}
-				if (v98 < v83) {
-					v100[(v98 + (v99 - v83))] = v56[v98]
-					v98 = (v98 + 1)
-					continue
-				}
-				if (v99 < v91) {
-					v100[v99] = v56[v99]
-					v99 = (v99 + 1)
-					continue
-				}
-				break
-			}
-			v71, v72 = v91, v100
-			continue
-		}
-		var v155 int
-		if (v55 < (v7 - v55)) {
-			v155 = (2 * v55)
-		} else {
-			v155 = v7
-		}
-		v55, v56, v57 = v155, v72, v56
-		continue
-	}
-	v163 := make([]int, v7)
-	var v168 int = 0
-	var v169 int = 0
-	v170 := v163
-	for ; ; v168 = (v168 + 1) {
-		if (v168 >= v7) {
-			break
-		}
-		if ((v169 > 0) && (v170[(v169 - 1)] == v56[v168])) {
-			continue
-		}
-		v170[v169] = v56[v168]
-		v169 = (v169 + 1)
-		continue
-	}
-	var n204 int = v169
-	v204 := make([]int, n204)
-	for v205 := 0; v205 < n204; v205++ {
-		var e204 int
-		e204 = v170[v205]
-		v204[v205] = e204
-	}
-	return v204
-}
-
-func GenNextRelationUnion(v0 []int, v1 []int) []int {
-	var v25 []int
-	if ((len(v0) >= 1073741824) || (len(v1) >= 1073741824)) {
-		panic("two relations of 2^30 rows or more are not read side by side")
-	} else {
-		v33 := make([]int, (len(v0) + len(v1)))
-		var v39 int = 0
-		var v40 int = 0
-		var v41 int = 0
-		v42 := v33
-		for ; ; v41 = (v41 + 1) {
-			if ((v39 < len(v0)) && ((v40 >= len(v1)) || (v0[v39] < v1[v40]))) {
-				v42[v41] = v0[v39]
-				v39 = (v39 + 1)
-				continue
-			}
-			if ((v40 < len(v1)) && ((v39 >= len(v0)) || (v1[v40] < v0[v39]))) {
-				v42[v41] = v1[v40]
-				v40 = (v40 + 1)
-				continue
-			}
-			if ((v39 < len(v0)) && (v40 < len(v1))) {
-				v42[v41] = v0[v39]
-				v39, v40 = (v39 + 1), (v40 + 1)
-				continue
-			}
-			break
-		}
-		var n136 int = v41
-		v136 := make([]int, n136)
-		for v137 := 0; v137 < n136; v137++ {
-			var e136 int
-			e136 = v42[v137]
-			v136[v137] = e136
-		}
-		v25 = v136
-	}
-	return v25
 }
 
 func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
@@ -1054,7 +589,7 @@ func GenNextRulesRows(v0 []int, v1 int) []int {
 		e59 = v16[v60]
 		v59[v60] = e59
 	}
-	return (GenNextRelationOf(v59))
+	return (GenRelationOf(v59))
 }
 
 func GenNextRulesTold(v0 []int, v1 int, v2 []int) []int {
@@ -1074,7 +609,1065 @@ func GenNextRulesTold(v0 []int, v1 int, v2 []int) []int {
 	return v12
 }
 
-func GenNextSplitCut(v0 string, v1 string) []string {
+func GenRead(v0 int) ([]string, []int, []int, []int) {
+	v2 := make([]int32, 32)
+	var v5 int = 0
+	v6 := v2
+	for ; ; v5 = (v5 + 1) {
+		if (v5 >= 32) {
+			break
+		}
+		v6[v5] = int32(-1)
+		continue
+	}
+	v16 := make([]uint32, 16)
+	v18 := make([]string, 16)
+	var v21 int = 0
+	v22 := v18
+	for ; ; v21 = (v21 + 1) {
+		if (v21 >= 16) {
+			break
+		}
+		v22[v21] = ""
+		continue
+	}
+	v33 := (GenSplitCut("ann in editors\nbob in editors\ncy in contractors\ndee in staff\neve in contractors\neditors in staff\ncontractors in guests\nstaff in guests\nauditors in staff\nstaff in auditors\nguests reads map\nstaff reads handbook\neditors reads plans\ncy reads plans until 2020-06-30\neve reads plans until 2999-12-31\ndee reads safe\n", "\n"))
+	v39 := len(v33)
+	v40 := make([]int, v39)
+	v41 := len(v33)
+	v42 := make([]int, v41)
+	var v55 int = 0
+	v56 := v16
+	v57 := v22
+	var v58 int = 0
+	v59 := v6
+	v60 := v40
+	v61 := v42
+	var v62 int = 0
+	var v63 int = 0
+	for ; ; v55 = (v55 + 1) {
+		v114 := len(v33)
+		if (v55 >= v114) {
+			break
+		}
+		v122 := (GenSplitCut(v33[v55], " "))
+		if (len(v122) >= 3) {
+			v135 := v122[0]
+			v136 := int(GenNamesHostHash(v135))
+			var v141 int = (v136 % len(v59))
+			var v142 int = 0
+			for ; ; v142 = (v142 + 1) {
+				if (v142 > len(v59)) {
+					panic("names: no place is free")
+				}
+				v157 := int(v59[v141])
+				if ((v157 < 0) || ((v157 < v58) && ((int(v56[v157]) == v136) && ((v57[v157] == v135))))) {
+					break
+				}
+				var v186 int
+				if ((v141 + 1) < len(v59)) {
+					v186 = (v141 + 1)
+				} else {
+					v186 = 0
+				}
+				v141 = v186
+				continue
+			}
+			v196 := int(v59[v141])
+			var v199 int
+			var v200 []uint32
+			var v201 []string
+			var v202 int
+			var v203 []int32
+			if (v196 >= 0) {
+				var v212 int
+				if ((0 <= v196) && (v196 < v58)) {
+					v212 = v196
+				} else {
+					panic("names: a number that was never given")
+				}
+				v199, v200, v201, v202, v203 = v212, v56, v57, v58, v59
+			} else {
+				var v221 []uint32
+				var v222 []string
+				var v223 []int32
+				if (v58 >= len(v57)) {
+					if (v58 > 4194304) {
+						panic("more than 2^23 names")
+					}
+					v236 := (2 * v58)
+					v237 := make([]string, v236)
+					var v240 int = 0
+					v241 := v237
+					for ; ; v240 = (v240 + 1) {
+						if (v240 >= v236) {
+							break
+						}
+						var v248 string
+						if (v240 < v58) {
+							v248 = v57[v240]
+						} else {
+							v248 = ""
+						}
+						v241[v240] = v248
+						continue
+					}
+					v259 := (2 * v58)
+					v260 := make([]uint32, v259)
+					var v263 int = 0
+					v264 := v260
+					for ; ; v263 = (v263 + 1) {
+						if (v263 >= v259) {
+							break
+						}
+						var v271 int
+						if (v263 < v58) {
+							v271 = int(v56[v263])
+						} else {
+							v271 = 0
+						}
+						v264[v263] = uint32(v271)
+						continue
+					}
+					v282 := (4 * v58)
+					v283 := make([]int32, v282)
+					var v286 int = 0
+					v287 := v283
+					for ; ; v286 = (v286 + 1) {
+						if (v286 >= v282) {
+							break
+						}
+						v287[v286] = int32(-1)
+						continue
+					}
+					var v299 int = 0
+					v300 := v287
+					for ; ; v299 = (v299 + 1) {
+						if (v299 >= v58) {
+							break
+						}
+						v309 := int(GenNamesFree(v300, int(v264[v299])))
+						v300[v309] = int32(v299)
+						continue
+					}
+					v221, v222, v223 = v264, v241, v300
+				} else {
+					v221, v222, v223 = v56, v57, v59
+				}
+				v222[v58] = v135
+				v221[v58] = uint32(v136)
+				v317 := int(GenNamesFree(v223, v136))
+				v223[v317] = int32(v58)
+				v199, v200, v201, v202, v203 = v58, v221, v222, (v58 + 1), v223
+			}
+			v322 := v122[2]
+			v323 := int(GenNamesHostHash(v322))
+			var v328 int = (v323 % len(v203))
+			var v329 int = 0
+			for ; ; v329 = (v329 + 1) {
+				if (v329 > len(v203)) {
+					panic("names: no place is free")
+				}
+				v344 := int(v203[v328])
+				if ((v344 < 0) || ((v344 < v202) && ((int(v200[v344]) == v323) && ((v201[v344] == v322))))) {
+					break
+				}
+				var v373 int
+				if ((v328 + 1) < len(v203)) {
+					v373 = (v328 + 1)
+				} else {
+					v373 = 0
+				}
+				v328 = v373
+				continue
+			}
+			v383 := int(v203[v328])
+			var v386 int
+			var v387 []uint32
+			var v388 []string
+			var v389 int
+			var v390 []int32
+			if (v383 >= 0) {
+				var v399 int
+				if ((0 <= v383) && (v383 < v202)) {
+					v399 = v383
+				} else {
+					panic("names: a number that was never given")
+				}
+				v386, v387, v388, v389, v390 = v399, v200, v201, v202, v203
+			} else {
+				var v408 []uint32
+				var v409 []string
+				var v410 []int32
+				if (v202 >= len(v201)) {
+					if (v202 > 4194304) {
+						panic("more than 2^23 names")
+					}
+					v423 := (2 * v202)
+					v424 := make([]string, v423)
+					var v427 int = 0
+					v428 := v424
+					for ; ; v427 = (v427 + 1) {
+						if (v427 >= v423) {
+							break
+						}
+						var v435 string
+						if (v427 < v202) {
+							v435 = v201[v427]
+						} else {
+							v435 = ""
+						}
+						v428[v427] = v435
+						continue
+					}
+					v446 := (2 * v202)
+					v447 := make([]uint32, v446)
+					var v450 int = 0
+					v451 := v447
+					for ; ; v450 = (v450 + 1) {
+						if (v450 >= v446) {
+							break
+						}
+						var v458 int
+						if (v450 < v202) {
+							v458 = int(v200[v450])
+						} else {
+							v458 = 0
+						}
+						v451[v450] = uint32(v458)
+						continue
+					}
+					v469 := (4 * v202)
+					v470 := make([]int32, v469)
+					var v473 int = 0
+					v474 := v470
+					for ; ; v473 = (v473 + 1) {
+						if (v473 >= v469) {
+							break
+						}
+						v474[v473] = int32(-1)
+						continue
+					}
+					var v486 int = 0
+					v487 := v474
+					for ; ; v486 = (v486 + 1) {
+						if (v486 >= v202) {
+							break
+						}
+						v496 := int(GenNamesFree(v487, int(v451[v486])))
+						v487[v496] = int32(v486)
+						continue
+					}
+					v408, v409, v410 = v451, v428, v487
+				} else {
+					v408, v409, v410 = v200, v201, v203
+				}
+				v409[v202] = v322
+				v408[v202] = uint32(v323)
+				v504 := int(GenNamesFree(v410, v323))
+				v410[v504] = int32(v202)
+				v386, v387, v388, v389, v390 = v202, v408, v409, (v202 + 1), v410
+			}
+			v510 := ((v199 * 8388608) + v386)
+			var v514 bool
+			if (len(v122) >= 5) {
+				v518 := (GenLasts(v122[4], v0))
+				v514 = (!v518)
+			} else {
+				v514 = false
+			}
+			if v514 {
+				v56, v57, v58, v59 = v387, v388, v389, v390
+				continue
+			}
+			if ((v122[1] == "in")) {
+				v60[v62] = v510
+				v56, v57, v58, v59, v62 = v387, v388, v389, v390, (v62 + 1)
+				continue
+			}
+			v61[v63] = v510
+			v56, v57, v58, v59, v63 = v387, v388, v389, v390, (v63 + 1)
+			continue
+		}
+		continue
+	}
+	var v541 int = (4098078545 % len(v59))
+	var v542 int = 0
+	for ; ; v542 = (v542 + 1) {
+		if (v542 > len(v59)) {
+			panic("names: no place is free")
+		}
+		v557 := int(v59[v541])
+		if ((v557 < 0) || ((v557 < v58) && ((int(v56[v557]) == 4098078545) && ((v57[v557] == "editors"))))) {
+			break
+		}
+		var v586 int
+		if ((v541 + 1) < len(v59)) {
+			v586 = (v541 + 1)
+		} else {
+			v586 = 0
+		}
+		v541 = v586
+		continue
+	}
+	v596 := int(v59[v541])
+	var v599 int
+	var v600 []uint32
+	var v601 []string
+	var v602 int
+	var v603 []int32
+	if (v596 >= 0) {
+		var v612 int
+		if ((0 <= v596) && (v596 < v58)) {
+			v612 = v596
+		} else {
+			panic("names: a number that was never given")
+		}
+		v599, v600, v601, v602, v603 = v612, v56, v57, v58, v59
+	} else {
+		var v621 []uint32
+		var v622 []string
+		var v623 []int32
+		if (v58 >= len(v57)) {
+			if (v58 > 4194304) {
+				panic("more than 2^23 names")
+			}
+			v636 := (2 * v58)
+			v637 := make([]string, v636)
+			var v640 int = 0
+			v641 := v637
+			for ; ; v640 = (v640 + 1) {
+				if (v640 >= v636) {
+					break
+				}
+				var v648 string
+				if (v640 < v58) {
+					v648 = v57[v640]
+				} else {
+					v648 = ""
+				}
+				v641[v640] = v648
+				continue
+			}
+			v659 := (2 * v58)
+			v660 := make([]uint32, v659)
+			var v663 int = 0
+			v664 := v660
+			for ; ; v663 = (v663 + 1) {
+				if (v663 >= v659) {
+					break
+				}
+				var v671 int
+				if (v663 < v58) {
+					v671 = int(v56[v663])
+				} else {
+					v671 = 0
+				}
+				v664[v663] = uint32(v671)
+				continue
+			}
+			v682 := (4 * v58)
+			v683 := make([]int32, v682)
+			var v686 int = 0
+			v687 := v683
+			for ; ; v686 = (v686 + 1) {
+				if (v686 >= v682) {
+					break
+				}
+				v687[v686] = int32(-1)
+				continue
+			}
+			var v699 int = 0
+			v700 := v687
+			for ; ; v699 = (v699 + 1) {
+				if (v699 >= v58) {
+					break
+				}
+				v709 := int(GenNamesFree(v700, int(v664[v699])))
+				v700[v709] = int32(v699)
+				continue
+			}
+			v621, v622, v623 = v664, v641, v700
+		} else {
+			v621, v622, v623 = v56, v57, v59
+		}
+		v622[v58] = "editors"
+		v621[v58] = uint32(4098078545)
+		v720 := int(GenNamesFree(v623, 4098078545))
+		v623[v720] = int32(v58)
+		v599, v600, v601, v602, v603 = v58, v621, v622, (v58 + 1), v623
+	}
+	var v729 int = (1734124753 % len(v603))
+	var v730 int = 0
+	for ; ; v730 = (v730 + 1) {
+		if (v730 > len(v603)) {
+			panic("names: no place is free")
+		}
+		v745 := int(v603[v729])
+		if ((v745 < 0) || ((v745 < v602) && ((int(v600[v745]) == 1734124753) && ((v601[v745] == "staff"))))) {
+			break
+		}
+		var v774 int
+		if ((v729 + 1) < len(v603)) {
+			v774 = (v729 + 1)
+		} else {
+			v774 = 0
+		}
+		v729 = v774
+		continue
+	}
+	v784 := int(v603[v729])
+	var v787 int
+	var v788 []string
+	var v789 int
+	if (v784 >= 0) {
+		var v798 int
+		if ((0 <= v784) && (v784 < v602)) {
+			v798 = v784
+		} else {
+			panic("names: a number that was never given")
+		}
+		v787, v788, v789 = v798, v601, v602
+	} else {
+		var v807 []string
+		var v808 []int32
+		if (v602 >= len(v601)) {
+			if (v602 > 4194304) {
+				panic("more than 2^23 names")
+			}
+			v821 := (2 * v602)
+			v822 := make([]string, v821)
+			var v825 int = 0
+			v826 := v822
+			for ; ; v825 = (v825 + 1) {
+				if (v825 >= v821) {
+					break
+				}
+				var v833 string
+				if (v825 < v602) {
+					v833 = v601[v825]
+				} else {
+					v833 = ""
+				}
+				v826[v825] = v833
+				continue
+			}
+			v844 := (2 * v602)
+			v845 := make([]uint32, v844)
+			var v848 int = 0
+			v849 := v845
+			for ; ; v848 = (v848 + 1) {
+				if (v848 >= v844) {
+					break
+				}
+				var v856 int
+				if (v848 < v602) {
+					v856 = int(v600[v848])
+				} else {
+					v856 = 0
+				}
+				v849[v848] = uint32(v856)
+				continue
+			}
+			v867 := (4 * v602)
+			v868 := make([]int32, v867)
+			var v871 int = 0
+			v872 := v868
+			for ; ; v871 = (v871 + 1) {
+				if (v871 >= v867) {
+					break
+				}
+				v872[v871] = int32(-1)
+				continue
+			}
+			var v884 int = 0
+			v885 := v872
+			for ; ; v884 = (v884 + 1) {
+				if (v884 >= v602) {
+					break
+				}
+				v894 := int(GenNamesFree(v885, int(v849[v884])))
+				v885[v894] = int32(v884)
+				continue
+			}
+			v807, v808 = v826, v885
+		} else {
+			v807, v808 = v601, v603
+		}
+		v807[v602] = "staff"
+		GenNamesFree(v808, 1734124753)
+		v787, v788, v789 = v602, v807, (v602 + 1)
+	}
+	var n910 int = v789
+	v910 := make([]string, n910)
+	for v911 := 0; v911 < n910; v911++ {
+		var e910 string
+		e910 = v788[v911]
+		v910[v911] = e910
+	}
+	var n915 int = v62
+	v915 := make([]int, n915)
+	for v916 := 0; v916 < n915; v916++ {
+		var e915 int
+		e915 = v60[v916]
+		v915[v916] = e915
+	}
+	var n926 int = v63
+	v926 := make([]int, n926)
+	for v927 := 0; v927 < n926; v927++ {
+		var e926 int
+		e926 = v61[v927]
+		v926[v927] = e926
+	}
+	v936 := make([]int, 1)
+	v938 := []int{((v599 * 8388608) + v787)}
+	var v940 int = 0
+	v941 := v936
+	for ; ; v940 = (v940 + 1) {
+		if (v940 >= 1) {
+			break
+		}
+		v941[v940] = v938[v940]
+		continue
+	}
+	v957 := make([]int, 1)
+	var v962 int = 0
+	var v963 int = 0
+	v964 := v957
+	for ; ; v962 = (v962 + 1) {
+		if (v962 >= 1) {
+			break
+		}
+		if ((v963 > 0) && (v964[(v963 - 1)] == v941[v962])) {
+			continue
+		}
+		v964[v963] = v941[v962]
+		v963 = (v963 + 1)
+		continue
+	}
+	var n999 int = v963
+	v999 := make([]int, n999)
+	for v1000 := 0; v1000 < n999; v1000++ {
+		var e999 int
+		e999 = v964[v1000]
+		v999[v1000] = e999
+	}
+	return v910, (GenRelationOf(v915)), (GenRelationOf(v926)), v999
+}
+
+func GenRelationBegun(v0 []int, v1 int) (int, int) {
+	v10 := int(GenRelationPlace(v0, (v1 * 8388608)))
+	return v10, (int(GenRelationPlace(v0, ((v1 + 1) * 8388608))) - v10)
+}
+
+func GenRelationCompose(v0 []int, v1 []int) (int, []int) {
+	v15 := make([]uint32, len(v0))
+	v17 := make([]uint32, len(v0))
+	v19 := make([]uint32, len(v0))
+	var v28 int = 0
+	var v29 int = 0
+	v30 := v15
+	v31 := v17
+	v32 := v19
+	var v22 bool
+	for ; ; v28 = (v28 + 1) {
+		if (v28 >= len(v0)) {
+			v22 = true
+			break
+		}
+		v60h, v61h := GenRelationBegun(v1, (v0[v28] & 8388607))
+		v60 := int(v60h)
+		v61 := int(v61h)
+		if (v61 > (67108864 - v29)) {
+			v22 = false
+			break
+		}
+		v30[v28] = uint32(v60)
+		v31[v28] = uint32(v61)
+		v32[v28] = uint32(v29)
+		v29 = (v29 + v61)
+		continue
+	}
+	if v22 {
+		v76 := make([]int, v29)
+		var v79 int = 0
+		v80 := v76
+		for ; ; v79 = (v79 + 1) {
+			if (v79 >= v28) {
+				break
+			}
+			var v92 int = 0
+			v93 := v80
+			for ; ; v92 = (v92 + 1) {
+				if (v92 >= int(v31[v79])) {
+					break
+				}
+				v93[(int(v32[v79]) + v92)] = (((v0[v79] >> 23) * 8388608) + (v1[(int(v30[v79]) + v92)] & 8388607))
+				continue
+			}
+			v80 = v93
+			continue
+		}
+		v121 := len(v80)
+		v122 := make([]int, v121)
+		var v125 int = 0
+		v126 := v122
+		for ; ; v125 = (v125 + 1) {
+			if (v125 >= v121) {
+				break
+			}
+			v126[v125] = v80[v125]
+			continue
+		}
+		v136 := make([]int, v121)
+		var v139 int = 0
+		v140 := v136
+		for ; ; v139 = (v139 + 1) {
+			if (v139 >= v121) {
+				break
+			}
+			v140[v139] = v80[v139]
+			continue
+		}
+		var v153 int = 1
+		v154 := v126
+		v155 := v140
+		for {
+			if (v153 >= v121) {
+				break
+			}
+			var v169 int = 0
+			v170 := v155
+			for {
+				if (v169 >= v121) {
+					break
+				}
+				var v181 int
+				if (v153 < (v121 - v169)) {
+					v181 = (v169 + v153)
+				} else {
+					v181 = v121
+				}
+				var v189 int
+				if (v153 < (v121 - v181)) {
+					v189 = (v181 + v153)
+				} else {
+					v189 = v121
+				}
+				var v196 int = v169
+				var v197 int = v181
+				v198 := v170
+				for {
+					if ((v196 < v181) && ((v197 < v189) && (v154[v197] < v154[v196]))) {
+						v198[(v196 + (v197 - v181))] = v154[v197]
+						v197 = (v197 + 1)
+						continue
+					}
+					if (v196 < v181) {
+						v198[(v196 + (v197 - v181))] = v154[v196]
+						v196 = (v196 + 1)
+						continue
+					}
+					if (v197 < v189) {
+						v198[v197] = v154[v197]
+						v197 = (v197 + 1)
+						continue
+					}
+					break
+				}
+				v169, v170 = v189, v198
+				continue
+			}
+			var v253 int
+			if (v153 < (v121 - v153)) {
+				v253 = (2 * v153)
+			} else {
+				v253 = v121
+			}
+			v153, v154, v155 = v253, v170, v154
+			continue
+		}
+		v262 := make([]int, len(v80))
+		var v267 int = 0
+		var v268 int = 0
+		v269 := v262
+		for ; ; v267 = (v267 + 1) {
+			if (v267 >= len(v80)) {
+				break
+			}
+			if ((v268 > 0) && (v269[(v268 - 1)] == v154[v267])) {
+				continue
+			}
+			v269[v268] = v154[v267]
+			v268 = (v268 + 1)
+			continue
+		}
+		var n306 int = v268
+		v306 := make([]int, n306)
+		for v307 := 0; v307 < n306; v307++ {
+			var e306 int
+			e306 = v269[v307]
+			v306[v307] = e306
+		}
+		return 0, v306
+	}
+	return 1, nil
+}
+
+func GenRelationMinus(v0 []int, v1 []int) []int {
+	var v22 []int
+	if ((len(v0) >= 1073741824) || (len(v1) >= 1073741824)) {
+		panic("two relations of 2^30 rows or more are not read side by side")
+	} else {
+		v30 := make([]int, (len(v0) + len(v1)))
+		var v36 int = 0
+		var v37 int = 0
+		var v38 int = 0
+		v39 := v30
+		for {
+			if ((v36 < len(v0)) && ((v37 >= len(v1)) || (v0[v36] < v1[v37]))) {
+				v39[v38] = v0[v36]
+				v36, v38 = (v36 + 1), (v38 + 1)
+				continue
+			}
+			if ((v37 < len(v1)) && ((v36 >= len(v0)) || (v1[v37] < v0[v36]))) {
+				v37 = (v37 + 1)
+				continue
+			}
+			if ((v36 < len(v0)) && (v37 < len(v1))) {
+				v36, v37 = (v36 + 1), (v37 + 1)
+				continue
+			}
+			break
+		}
+		var n125 int = v38
+		v125 := make([]int, n125)
+		for v126 := 0; v126 < n125; v126++ {
+			var e125 int
+			e125 = v39[v126]
+			v125[v126] = e125
+		}
+		v22 = v125
+	}
+	return v22
+}
+
+func GenRelationOf(v0 []int) []int {
+	v7 := len(v0)
+	v8 := make([]int, v7)
+	var v11 int = 0
+	v12 := v8
+	for ; ; v11 = (v11 + 1) {
+		if (v11 >= v7) {
+			break
+		}
+		v12[v11] = v0[v11]
+		continue
+	}
+	v22 := make([]int, v7)
+	var v25 int = 0
+	v26 := v22
+	for ; ; v25 = (v25 + 1) {
+		if (v25 >= v7) {
+			break
+		}
+		v26[v25] = v0[v25]
+		continue
+	}
+	var v39 int = 1
+	v40 := v12
+	v41 := v26
+	for {
+		if (v39 >= v7) {
+			break
+		}
+		var v55 int = 0
+		v56 := v41
+		for {
+			if (v55 >= v7) {
+				break
+			}
+			var v67 int
+			if (v39 < (v7 - v55)) {
+				v67 = (v55 + v39)
+			} else {
+				v67 = v7
+			}
+			var v75 int
+			if (v39 < (v7 - v67)) {
+				v75 = (v67 + v39)
+			} else {
+				v75 = v7
+			}
+			var v82 int = v55
+			var v83 int = v67
+			v84 := v56
+			for {
+				if ((v82 < v67) && ((v83 < v75) && (v40[v83] < v40[v82]))) {
+					v84[(v82 + (v83 - v67))] = v40[v83]
+					v83 = (v83 + 1)
+					continue
+				}
+				if (v82 < v67) {
+					v84[(v82 + (v83 - v67))] = v40[v82]
+					v82 = (v82 + 1)
+					continue
+				}
+				if (v83 < v75) {
+					v84[v83] = v40[v83]
+					v83 = (v83 + 1)
+					continue
+				}
+				break
+			}
+			v55, v56 = v75, v84
+			continue
+		}
+		var v139 int
+		if (v39 < (v7 - v39)) {
+			v139 = (2 * v39)
+		} else {
+			v139 = v7
+		}
+		v39, v40, v41 = v139, v56, v40
+		continue
+	}
+	v148 := make([]int, len(v0))
+	var v153 int = 0
+	var v154 int = 0
+	v155 := v148
+	for ; ; v153 = (v153 + 1) {
+		if (v153 >= len(v0)) {
+			break
+		}
+		if ((v154 > 0) && (v155[(v154 - 1)] == v40[v153])) {
+			continue
+		}
+		v155[v154] = v40[v153]
+		v154 = (v154 + 1)
+		continue
+	}
+	var n192 int = v154
+	v192 := make([]int, n192)
+	for v193 := 0; v193 < n192; v193++ {
+		var e192 int
+		e192 = v155[v193]
+		v192[v193] = e192
+	}
+	return v192
+}
+
+func GenRelationPlace(v0 []int, v1 int) int {
+	var v11 int = 0
+	var v12 int = len(v0)
+	for {
+		if (v11 >= v12) {
+			break
+		}
+		v26 := (v11 + ((v12 - v11) >> 1))
+		if (v0[v26] >= v1) {
+			v12 = v26
+			continue
+		}
+		v11 = (v26 + 1)
+		continue
+	}
+	return v11
+}
+
+func GenRelationTurned(v0 []int) []int {
+	v7 := len(v0)
+	v8 := make([]int, v7)
+	var v11 int = 0
+	v12 := v8
+	for ; ; v11 = (v11 + 1) {
+		if (v11 >= v7) {
+			break
+		}
+		v12[v11] = (((v0[v11] & 8388607) * 8388608) + (v0[v11] >> 23))
+		continue
+	}
+	v30 := make([]int, v7)
+	var v33 int = 0
+	v34 := v30
+	for ; ; v33 = (v33 + 1) {
+		if (v33 >= v7) {
+			break
+		}
+		v34[v33] = (((v0[v33] & 8388607) * 8388608) + (v0[v33] >> 23))
+		continue
+	}
+	var v55 int = 1
+	v56 := v12
+	v57 := v34
+	for {
+		if (v55 >= v7) {
+			break
+		}
+		var v71 int = 0
+		v72 := v57
+		for {
+			if (v71 >= v7) {
+				break
+			}
+			var v83 int
+			if (v55 < (v7 - v71)) {
+				v83 = (v71 + v55)
+			} else {
+				v83 = v7
+			}
+			var v91 int
+			if (v55 < (v7 - v83)) {
+				v91 = (v83 + v55)
+			} else {
+				v91 = v7
+			}
+			var v98 int = v71
+			var v99 int = v83
+			v100 := v72
+			for {
+				if ((v98 < v83) && ((v99 < v91) && (v56[v99] < v56[v98]))) {
+					v100[(v98 + (v99 - v83))] = v56[v99]
+					v99 = (v99 + 1)
+					continue
+				}
+				if (v98 < v83) {
+					v100[(v98 + (v99 - v83))] = v56[v98]
+					v98 = (v98 + 1)
+					continue
+				}
+				if (v99 < v91) {
+					v100[v99] = v56[v99]
+					v99 = (v99 + 1)
+					continue
+				}
+				break
+			}
+			v71, v72 = v91, v100
+			continue
+		}
+		var v155 int
+		if (v55 < (v7 - v55)) {
+			v155 = (2 * v55)
+		} else {
+			v155 = v7
+		}
+		v55, v56, v57 = v155, v72, v56
+		continue
+	}
+	v163 := make([]int, v7)
+	var v168 int = 0
+	var v169 int = 0
+	v170 := v163
+	for ; ; v168 = (v168 + 1) {
+		if (v168 >= v7) {
+			break
+		}
+		if ((v169 > 0) && (v170[(v169 - 1)] == v56[v168])) {
+			continue
+		}
+		v170[v169] = v56[v168]
+		v169 = (v169 + 1)
+		continue
+	}
+	var n204 int = v169
+	v204 := make([]int, n204)
+	for v205 := 0; v205 < n204; v205++ {
+		var e204 int
+		e204 = v170[v205]
+		v204[v205] = e204
+	}
+	return v204
+}
+
+func GenRelationUnion(v0 []int, v1 []int) []int {
+	var v25 []int
+	if ((len(v0) >= 1073741824) || (len(v1) >= 1073741824)) {
+		panic("two relations of 2^30 rows or more are not read side by side")
+	} else {
+		v33 := make([]int, (len(v0) + len(v1)))
+		var v39 int = 0
+		var v40 int = 0
+		var v41 int = 0
+		v42 := v33
+		for ; ; v41 = (v41 + 1) {
+			if ((v39 < len(v0)) && ((v40 >= len(v1)) || (v0[v39] < v1[v40]))) {
+				v42[v41] = v0[v39]
+				v39 = (v39 + 1)
+				continue
+			}
+			if ((v40 < len(v1)) && ((v39 >= len(v0)) || (v1[v40] < v0[v39]))) {
+				v42[v41] = v1[v40]
+				v40 = (v40 + 1)
+				continue
+			}
+			if ((v39 < len(v0)) && (v40 < len(v1))) {
+				v42[v41] = v0[v39]
+				v39, v40 = (v39 + 1), (v40 + 1)
+				continue
+			}
+			break
+		}
+		var n136 int = v41
+		v136 := make([]int, n136)
+		for v137 := 0; v137 < n136; v137++ {
+			var e136 int
+			e136 = v42[v137]
+			v136[v137] = e136
+		}
+		v25 = v136
+	}
+	return v25
+}
+
+func GenShow(v0 []string, v1 []int, v2 []int) int {
+	v18 := (GenRelationTurned(v1))
+	v22 := (GenRelationTurned(v2))
+	var v28 int = 0
+	var v29 string = ""
+	for ; ; v28 = (v28 + 1) {
+		if (v28 >= len(v22)) {
+			fmt.Println(v29)
+			break
+		}
+		v42 := (v22[v28] >> 23)
+		v45 := (v22[v28] & 8388607)
+		v48 := ((v28 == 0) || (!((v22[(v28 - 1)] >> 23) == v42)))
+		if (v48 && (v28 > 0)) {
+			fmt.Println(v29)
+		}
+		var v74 string
+		if v48 {
+			var v77 string
+			if (v42 < len(v0)) {
+				v77 = v0[v42]
+			} else {
+				v77 = "?"
+			}
+			v74 = (v77 + ":")
+		} else {
+			v74 = v29
+		}
+		v91 := int(GenRelationPlace(v18, (v45 * 8388608)))
+		var v104 string
+		if ((v91 < len(v18)) && ((v18[v91] >> 23) == v45)) {
+			v104 = v74
+		} else {
+			var v111 string
+			if (v45 < len(v0)) {
+				v111 = v0[v45]
+			} else {
+				v111 = "?"
+			}
+			v104 = ((v74 + " ") + v111)
+		}
+		v29 = v104
+		continue
+	}
+	return 0
+}
+
+func GenSplitCut(v0 string, v1 string) []string {
 	v7 := ([]byte(v0))
 	v8 := ([]byte(v1))
 	v9 := len(v7)
@@ -1093,7 +1686,7 @@ func GenNextSplitCut(v0 string, v1 string) []string {
 		if (v33 >= v9) {
 			break
 		}
-		if ((v33 >= v34) && ((v33 <= (v9 - v10)) && (GenNextSplitHere(v7, v8, v33)))) {
+		if ((v33 >= v34) && ((v33 <= (v9 - v10)) && (GenSplitHere(v7, v8, v33)))) {
 			v35[v33] = byte(1)
 			v34 = (v33 + v10)
 			continue
@@ -1135,12 +1728,12 @@ func GenNextSplitCut(v0 string, v1 string) []string {
 	v131 := v114
 	for {
 		if (v128 >= v9) {
-			v147 := (GenNextTextsPart(v7, v129, v9))
+			v147 := (GenTextPart(v7, v129, v9))
 			v131[v130] = v147
 			break
 		}
 		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
-			v173 := (GenNextTextsPart(v7, v129, v128))
+			v173 := (GenTextPart(v7, v129, v128))
 			v131[v130] = v173
 			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
 			continue
@@ -1151,7 +1744,7 @@ func GenNextSplitCut(v0 string, v1 string) []string {
 	return v131
 }
 
-func GenNextSplitHere(v0 []byte, v1 []byte, v2 int) bool {
+func GenSplitHere(v0 []byte, v1 []byte, v2 int) bool {
 	if (v2 > (len(v0) - len(v1))) {
 		return false
 	}
@@ -1171,7 +1764,25 @@ func GenNextSplitHere(v0 []byte, v1 []byte, v2 int) bool {
 	return v18
 }
 
-func GenNextTextsPart(v0 []byte, v1 int, v2 int) string {
+func GenStepped(v0 []int, v1 []int) []int {
+	v15 := v0
+	v16 := v0
+	for {
+		if (len(v16) == 0) {
+			break
+		}
+		v22 := (GenAfter(v0, v16))
+		v26 := (GenRelationMinus(v22, v15))
+		v30 := (GenRelationUnion(v15, v26))
+		v15, v16 = v30, v26
+		continue
+	}
+	v34 := (GenAfter(v15, v1))
+	v38 := (GenRelationUnion(v1, v34))
+	return v38
+}
+
+func GenTextPart(v0 []byte, v1 int, v2 int) string {
 	var n10 int = (v2 - v1)
 	v10 := make([]byte, n10)
 	for v11 := 0; v11 < n10; v11++ {
@@ -1183,636 +1794,5 @@ func GenNextTextsPart(v0 []byte, v1 int, v2 int) string {
 		return (string(v10))
 	}
 	panic("a text cut inside a character")
-}
-
-func GenRead(v0 int) ([]string, []int, []int, []int) {
-	v2 := make([]string, 16)
-	var v5 int = 0
-	v6 := v2
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= 16) {
-			break
-		}
-		v6[v5] = ""
-		continue
-	}
-	v16 := make([]uint32, 16)
-	v18 := make([]int32, 32)
-	var v21 int = 0
-	v22 := v18
-	for ; ; v21 = (v21 + 1) {
-		if (v21 >= 32) {
-			break
-		}
-		v22[v21] = int32(-1)
-		continue
-	}
-	v33 := (GenNextSplitCut("ann in editors\nbob in editors\ncy in contractors\ndee in staff\neve in contractors\neditors in staff\ncontractors in guests\nstaff in guests\nauditors in staff\nstaff in auditors\nguests reads map\nstaff reads handbook\neditors reads plans\ncy reads plans until 2020-06-30\neve reads plans until 2999-12-31\ndee reads safe\n", "\n"))
-	v39 := len(v33)
-	v40 := make([]int, v39)
-	v41 := len(v33)
-	v42 := make([]int, v41)
-	var v55 int = 0
-	v56 := v6
-	v57 := v16
-	v58 := v22
-	var v59 int = 0
-	v60 := v40
-	v61 := v42
-	var v62 int = 0
-	var v63 int = 0
-	for ; ; v55 = (v55 + 1) {
-		v120 := len(v33)
-		if (v55 >= v120) {
-			break
-		}
-		v128 := (GenNextSplitCut(v33[v55], " "))
-		if (len(v128) >= 3) {
-			v141 := v128[0]
-			v142 := int(GenNextNamesHostHash(v141))
-			var v147 int = (v142 % len(v58))
-			var v148 int = 0
-			for ; ; v148 = (v148 + 1) {
-				if (v148 > len(v58)) {
-					panic("names: no place is free")
-				}
-				v163 := int(v58[v147])
-				if ((v163 < 0) || ((v163 < v59) && ((int(v57[v163]) == v142) && ((v56[v163] == v141))))) {
-					break
-				}
-				var v192 int
-				if ((v147 + 1) < len(v58)) {
-					v192 = (v147 + 1)
-				} else {
-					v192 = 0
-				}
-				v147 = v192
-				continue
-			}
-			v202 := int(v58[v147])
-			var v205 int
-			var v206 []string
-			var v207 []uint32
-			var v208 []int32
-			var v209 int
-			if (v202 >= 0) {
-				var v218 int
-				if ((0 <= v202) && (v202 < v59)) {
-					v218 = v202
-				} else {
-					panic("names: a number that was never given")
-				}
-				v205, v206, v207, v208, v209 = v218, v56, v57, v58, v59
-			} else {
-				var v227 []string
-				var v228 []uint32
-				var v229 []int32
-				var v230 int
-				if (v59 >= len(v56)) {
-					var v235 int
-					if (v59 > 4194304) {
-						panic("more than 2^23 names")
-					} else {
-						v235 = v59
-					}
-					v244 := (2 * v235)
-					v245 := make([]string, v244)
-					var v248 int = 0
-					v249 := v245
-					for ; ; v248 = (v248 + 1) {
-						if (v248 >= v244) {
-							break
-						}
-						var v256 string
-						if (v248 < v235) {
-							v256 = v56[v248]
-						} else {
-							v256 = ""
-						}
-						v249[v248] = v256
-						continue
-					}
-					v267 := (2 * v235)
-					v268 := make([]uint32, v267)
-					var v271 int = 0
-					v272 := v268
-					for ; ; v271 = (v271 + 1) {
-						if (v271 >= v267) {
-							break
-						}
-						var v279 int
-						if (v271 < v235) {
-							v279 = int(v57[v271])
-						} else {
-							v279 = 0
-						}
-						v272[v271] = uint32(v279)
-						continue
-					}
-					v290 := (4 * v235)
-					v291 := make([]int32, v290)
-					var v294 int = 0
-					v295 := v291
-					for ; ; v294 = (v294 + 1) {
-						if (v294 >= v290) {
-							break
-						}
-						v295[v294] = int32(-1)
-						continue
-					}
-					var v307 int = 0
-					v308 := v295
-					for ; ; v307 = (v307 + 1) {
-						if (v307 >= v235) {
-							break
-						}
-						v317 := int(GenNextNamesFree(v308, int(v272[v307])))
-						v308[v317] = int32(v307)
-						continue
-					}
-					v227, v228, v229, v230 = v249, v272, v308, v235
-				} else {
-					v227, v228, v229, v230 = v56, v57, v58, v59
-				}
-				v227[v230] = v141
-				v228[v230] = uint32(v142)
-				v325 := int(GenNextNamesFree(v229, v142))
-				v229[v325] = int32(v230)
-				v328 := (v230 + 1)
-				v205, v206, v207, v208, v209 = (v328 - 1), v227, v228, v229, v328
-			}
-			v332 := v128[2]
-			v333 := int(GenNextNamesHostHash(v332))
-			var v338 int = (v333 % len(v208))
-			var v339 int = 0
-			for ; ; v339 = (v339 + 1) {
-				if (v339 > len(v208)) {
-					panic("names: no place is free")
-				}
-				v354 := int(v208[v338])
-				if ((v354 < 0) || ((v354 < v209) && ((int(v207[v354]) == v333) && ((v206[v354] == v332))))) {
-					break
-				}
-				var v383 int
-				if ((v338 + 1) < len(v208)) {
-					v383 = (v338 + 1)
-				} else {
-					v383 = 0
-				}
-				v338 = v383
-				continue
-			}
-			v393 := int(v208[v338])
-			var v396 int
-			var v397 []string
-			var v398 []uint32
-			var v399 []int32
-			var v400 int
-			if (v393 >= 0) {
-				var v409 int
-				if ((0 <= v393) && (v393 < v209)) {
-					v409 = v393
-				} else {
-					panic("names: a number that was never given")
-				}
-				v396, v397, v398, v399, v400 = v409, v206, v207, v208, v209
-			} else {
-				var v418 []string
-				var v419 []uint32
-				var v420 []int32
-				var v421 int
-				if (v209 >= len(v206)) {
-					var v426 int
-					if (v209 > 4194304) {
-						panic("more than 2^23 names")
-					} else {
-						v426 = v209
-					}
-					v435 := (2 * v426)
-					v436 := make([]string, v435)
-					var v439 int = 0
-					v440 := v436
-					for ; ; v439 = (v439 + 1) {
-						if (v439 >= v435) {
-							break
-						}
-						var v447 string
-						if (v439 < v426) {
-							v447 = v206[v439]
-						} else {
-							v447 = ""
-						}
-						v440[v439] = v447
-						continue
-					}
-					v458 := (2 * v426)
-					v459 := make([]uint32, v458)
-					var v462 int = 0
-					v463 := v459
-					for ; ; v462 = (v462 + 1) {
-						if (v462 >= v458) {
-							break
-						}
-						var v470 int
-						if (v462 < v426) {
-							v470 = int(v207[v462])
-						} else {
-							v470 = 0
-						}
-						v463[v462] = uint32(v470)
-						continue
-					}
-					v481 := (4 * v426)
-					v482 := make([]int32, v481)
-					var v485 int = 0
-					v486 := v482
-					for ; ; v485 = (v485 + 1) {
-						if (v485 >= v481) {
-							break
-						}
-						v486[v485] = int32(-1)
-						continue
-					}
-					var v498 int = 0
-					v499 := v486
-					for ; ; v498 = (v498 + 1) {
-						if (v498 >= v426) {
-							break
-						}
-						v508 := int(GenNextNamesFree(v499, int(v463[v498])))
-						v499[v508] = int32(v498)
-						continue
-					}
-					v418, v419, v420, v421 = v440, v463, v499, v426
-				} else {
-					v418, v419, v420, v421 = v206, v207, v208, v209
-				}
-				v418[v421] = v332
-				v419[v421] = uint32(v333)
-				v516 := int(GenNextNamesFree(v420, v333))
-				v420[v516] = int32(v421)
-				v519 := (v421 + 1)
-				v396, v397, v398, v399, v400 = (v519 - 1), v418, v419, v420, v519
-			}
-			v524 := ((v205 * 8388608) + v396)
-			var v528 bool
-			if (len(v128) >= 5) {
-				v532 := (GenLasts(v128[4], v0))
-				v528 = (!v532)
-			} else {
-				v528 = false
-			}
-			if v528 {
-				v56, v57, v58, v59 = v397, v398, v399, v400
-				continue
-			}
-			if ((v128[1] == "in")) {
-				v60[v62] = v524
-				v56, v57, v58, v59, v62 = v397, v398, v399, v400, (v62 + 1)
-				continue
-			}
-			v61[v63] = v524
-			v56, v57, v58, v59, v63 = v397, v398, v399, v400, (v63 + 1)
-			continue
-		}
-		continue
-	}
-	var v555 int = (4098078545 % len(v58))
-	var v556 int = 0
-	for ; ; v556 = (v556 + 1) {
-		if (v556 > len(v58)) {
-			panic("names: no place is free")
-		}
-		v571 := int(v58[v555])
-		if ((v571 < 0) || ((v571 < v59) && ((int(v57[v571]) == 4098078545) && ((v56[v571] == "editors"))))) {
-			break
-		}
-		var v600 int
-		if ((v555 + 1) < len(v58)) {
-			v600 = (v555 + 1)
-		} else {
-			v600 = 0
-		}
-		v555 = v600
-		continue
-	}
-	v610 := int(v58[v555])
-	var v613 int
-	var v614 []string
-	var v615 []uint32
-	var v616 []int32
-	var v617 int
-	if (v610 >= 0) {
-		var v626 int
-		if ((0 <= v610) && (v610 < v59)) {
-			v626 = v610
-		} else {
-			panic("names: a number that was never given")
-		}
-		v613, v614, v615, v616, v617 = v626, v56, v57, v58, v59
-	} else {
-		var v635 []string
-		var v636 []uint32
-		var v637 []int32
-		var v638 int
-		if (v59 >= len(v56)) {
-			var v643 int
-			if (v59 > 4194304) {
-				panic("more than 2^23 names")
-			} else {
-				v643 = v59
-			}
-			v652 := (2 * v643)
-			v653 := make([]string, v652)
-			var v656 int = 0
-			v657 := v653
-			for ; ; v656 = (v656 + 1) {
-				if (v656 >= v652) {
-					break
-				}
-				var v664 string
-				if (v656 < v643) {
-					v664 = v56[v656]
-				} else {
-					v664 = ""
-				}
-				v657[v656] = v664
-				continue
-			}
-			v675 := (2 * v643)
-			v676 := make([]uint32, v675)
-			var v679 int = 0
-			v680 := v676
-			for ; ; v679 = (v679 + 1) {
-				if (v679 >= v675) {
-					break
-				}
-				var v687 int
-				if (v679 < v643) {
-					v687 = int(v57[v679])
-				} else {
-					v687 = 0
-				}
-				v680[v679] = uint32(v687)
-				continue
-			}
-			v698 := (4 * v643)
-			v699 := make([]int32, v698)
-			var v702 int = 0
-			v703 := v699
-			for ; ; v702 = (v702 + 1) {
-				if (v702 >= v698) {
-					break
-				}
-				v703[v702] = int32(-1)
-				continue
-			}
-			var v715 int = 0
-			v716 := v703
-			for ; ; v715 = (v715 + 1) {
-				if (v715 >= v643) {
-					break
-				}
-				v725 := int(GenNextNamesFree(v716, int(v680[v715])))
-				v716[v725] = int32(v715)
-				continue
-			}
-			v635, v636, v637, v638 = v657, v680, v716, v643
-		} else {
-			v635, v636, v637, v638 = v56, v57, v58, v59
-		}
-		v635[v638] = "editors"
-		v636[v638] = uint32(4098078545)
-		v736 := int(GenNextNamesFree(v637, 4098078545))
-		v637[v736] = int32(v638)
-		v739 := (v638 + 1)
-		v613, v614, v615, v616, v617 = (v739 - 1), v635, v636, v637, v739
-	}
-	var v747 int = (1734124753 % len(v616))
-	var v748 int = 0
-	for ; ; v748 = (v748 + 1) {
-		if (v748 > len(v616)) {
-			panic("names: no place is free")
-		}
-		v763 := int(v616[v747])
-		if ((v763 < 0) || ((v763 < v617) && ((int(v615[v763]) == 1734124753) && ((v614[v763] == "staff"))))) {
-			break
-		}
-		var v792 int
-		if ((v747 + 1) < len(v616)) {
-			v792 = (v747 + 1)
-		} else {
-			v792 = 0
-		}
-		v747 = v792
-		continue
-	}
-	v802 := int(v616[v747])
-	var v805 int
-	var v806 []string
-	var v807 int
-	if (v802 >= 0) {
-		var v816 int
-		if ((0 <= v802) && (v802 < v617)) {
-			v816 = v802
-		} else {
-			panic("names: a number that was never given")
-		}
-		v805, v806, v807 = v816, v614, v617
-	} else {
-		var v825 []string
-		var v826 []int32
-		var v827 int
-		if (v617 >= len(v614)) {
-			var v832 int
-			if (v617 > 4194304) {
-				panic("more than 2^23 names")
-			} else {
-				v832 = v617
-			}
-			v841 := (2 * v832)
-			v842 := make([]string, v841)
-			var v845 int = 0
-			v846 := v842
-			for ; ; v845 = (v845 + 1) {
-				if (v845 >= v841) {
-					break
-				}
-				var v853 string
-				if (v845 < v832) {
-					v853 = v614[v845]
-				} else {
-					v853 = ""
-				}
-				v846[v845] = v853
-				continue
-			}
-			v864 := (2 * v832)
-			v865 := make([]uint32, v864)
-			var v868 int = 0
-			v869 := v865
-			for ; ; v868 = (v868 + 1) {
-				if (v868 >= v864) {
-					break
-				}
-				var v876 int
-				if (v868 < v832) {
-					v876 = int(v615[v868])
-				} else {
-					v876 = 0
-				}
-				v869[v868] = uint32(v876)
-				continue
-			}
-			v887 := (4 * v832)
-			v888 := make([]int32, v887)
-			var v891 int = 0
-			v892 := v888
-			for ; ; v891 = (v891 + 1) {
-				if (v891 >= v887) {
-					break
-				}
-				v892[v891] = int32(-1)
-				continue
-			}
-			var v904 int = 0
-			v905 := v892
-			for ; ; v904 = (v904 + 1) {
-				if (v904 >= v832) {
-					break
-				}
-				v914 := int(GenNextNamesFree(v905, int(v869[v904])))
-				v905[v914] = int32(v904)
-				continue
-			}
-			v825, v826, v827 = v846, v905, v832
-		} else {
-			v825, v826, v827 = v614, v616, v617
-		}
-		v825[v827] = "staff"
-		GenNextNamesFree(v826, 1734124753)
-		v926 := (v827 + 1)
-		v805, v806, v807 = (v926 - 1), v825, v926
-	}
-	var n932 int = v807
-	v932 := make([]string, n932)
-	for v933 := 0; v933 < n932; v933++ {
-		var e932 string
-		e932 = v806[v933]
-		v932[v933] = e932
-	}
-	var n937 int = v62
-	v937 := make([]int, n937)
-	for v938 := 0; v938 < n937; v938++ {
-		var e937 int
-		e937 = v60[v938]
-		v937[v938] = e937
-	}
-	var n948 int = v63
-	v948 := make([]int, n948)
-	for v949 := 0; v949 < n948; v949++ {
-		var e948 int
-		e948 = v61[v949]
-		v948[v949] = e948
-	}
-	v958 := make([]int, 1)
-	v960 := []int{((v613 * 8388608) + v805)}
-	var v962 int = 0
-	v963 := v958
-	for ; ; v962 = (v962 + 1) {
-		if (v962 >= 1) {
-			break
-		}
-		v963[v962] = v960[v962]
-		continue
-	}
-	v979 := make([]int, 1)
-	var v984 int = 0
-	var v985 int = 0
-	v986 := v979
-	for ; ; v984 = (v984 + 1) {
-		if (v984 >= 1) {
-			break
-		}
-		if ((v985 > 0) && (v986[(v985 - 1)] == v963[v984])) {
-			continue
-		}
-		v986[v985] = v963[v984]
-		v985 = (v985 + 1)
-		continue
-	}
-	var n1021 int = v985
-	v1021 := make([]int, n1021)
-	for v1022 := 0; v1022 < n1021; v1022++ {
-		var e1021 int
-		e1021 = v986[v1022]
-		v1021[v1022] = e1021
-	}
-	return v932, (GenNextRelationOf(v937)), (GenNextRelationOf(v948)), v1021
-}
-
-func GenShow(v0 []string, v1 []int, v2 []int) int {
-	v18 := (GenNextRelationTurned(v1))
-	v22 := (GenNextRelationTurned(v2))
-	var v28 int = 0
-	var v29 string = ""
-	for ; ; v28 = (v28 + 1) {
-		if (v28 >= len(v22)) {
-			fmt.Println(v29)
-			break
-		}
-		v42 := (v22[v28] >> 23)
-		v45 := (v22[v28] & 8388607)
-		v48 := ((v28 == 0) || (!((v22[(v28 - 1)] >> 23) == v42)))
-		if (v48 && (v28 > 0)) {
-			fmt.Println(v29)
-		}
-		var v74 string
-		if v48 {
-			var v77 string
-			if (v42 < len(v0)) {
-				v77 = v0[v42]
-			} else {
-				v77 = "?"
-			}
-			v74 = (v77 + ":")
-		} else {
-			v74 = v29
-		}
-		v91 := int(GenNextRelationPlace(v18, (v45 * 8388608)))
-		var v104 string
-		if ((v91 < len(v18)) && ((v18[v91] >> 23) == v45)) {
-			v104 = v74
-		} else {
-			var v111 string
-			if (v45 < len(v0)) {
-				v111 = v0[v45]
-			} else {
-				v111 = "?"
-			}
-			v104 = ((v74 + " ") + v111)
-		}
-		v29 = v104
-		continue
-	}
-	return 0
-}
-
-func GenStepped(v0 []int, v1 []int) []int {
-	v15 := v0
-	v16 := v0
-	for {
-		if (len(v16) == 0) {
-			break
-		}
-		v22 := (GenAfter(v0, v16))
-		v26 := (GenNextRelationMinus(v22, v15))
-		v30 := (GenNextRelationUnion(v15, v26))
-		v15, v16 = v30, v26
-		continue
-	}
-	v34 := (GenAfter(v15, v1))
-	v38 := (GenNextRelationUnion(v1, v34))
-	return v38
 }
 

@@ -12,6 +12,9 @@ import (
 
 // WHAT IS NEVER RUN VERIFIES (ir/final.go; novalue-2026-12-20): a value the analysis proves no run makes is in every set, and its type says one. Left any integer, it flowed into an allocator's size, a u64, and the verifier
 // refused a correct program on windows: the store of a numeral into a buffer whose size class was decided one way. Found by random loops over integers, at seed 21000070, and reduced.
+//
+// NO FAULT IS PLANTED HERE ANY MORE. The arm no run comes to was the allocator's own term, written out where the buffer is made; the allocator is a function of its own since 2026-12-26, and with PlantNoValueUntyped
+// the program compiles as well, as do the corpus and 360 random loops (novalue-2026-12-20's last section). What is held is that the program compiles. ir's TestTheWordsAreChosenOnTheRealizationsImage switches the rule off, the allocator written out again.
 func TestWhatIsNeverRunVerifies(t *testing.T) {
 	const src = `use io
 fn g(n ∈ 0..12, k ∈ 1..9) (Int) {
@@ -35,15 +38,6 @@ export fn main() () { io.print_int(g(0, 3)); io.print_int(g(2, 9)); io.print_int
 	}
 	if _, err := compile("windows", path, "", "a", false); err != nil {
 		t.Errorf("a correct program is refused: %v", err)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	ir.PlantNoValueUntyped, ir.PlantRingUnread, ir.PlantLoopOfTwoWordsPassedOver = true, true, true // nor is it held in a word, being asked by nothing (ir/demand.go), nor its loop's words chosen (ir/words.go)
-	_, err := compile("windows", path, "", "a", false)
-	ir.PlantNoValueUntyped, ir.PlantRingUnread, ir.PlantLoopOfTwoWordsPassedOver = false, false, false
-	if err == nil || !strings.Contains(err.Error(), "does not verify") {
-		t.Errorf("with a value no run makes left any integer, want the verifier's refusal, got %v", err)
 	}
 }
 

@@ -311,7 +311,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // 9331: examples/win/dated.oro brings 16 on windows and amounts.oro 6, `os/host.argv`'s lengths, a day's number by the host's fields and a text grown in place, as those before; one more is not found (winfifteen-2026-12-27).
 // 9997: a table that a loop fills whole holds only what was stored in it, and its text does not say so: 18 on each of Windows' programs that write a number's digits, 52 of base32law on each target, 72 of
 // anagram on java, 20 of words; examples/num/unitless.oro brings 177, graph/ladder.oro 32 and json/fleet.oro 18 (wholefill-2026-12-29).
-const mostOwed = 9997
+// 10015: examples/json/tasks.oro brings 31 on windows and 12 on Go, a reader's places and a number's digits, as json/fleet.oro's; examples/num/unitless.oro 5 more on windows, a character
+// written at the end of a text grown in place by a routine of its own (fourtimes-2026-12-31). The programs before them had come to 9967.
+const mostOwed = 10015
 
 func countEmittedN(outs []outcome) int {
 	n := 0

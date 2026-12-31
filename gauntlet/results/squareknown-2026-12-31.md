@@ -1,7 +1,7 @@
 # squareknown: a divisor's square is known past the rung (2026-12-31)
 
 Found by random loops over integers on Windows, three of 360 (`TestALoopsIntegersOnWindows`, seeds 21000107, 21000213 and 21000305): a correct program is refused, *1 of N integer operation(s) cannot be proven to stay
-inside the word*. No wrong answer: it is told at compile time. The compilers of main and of 2026-12-27 refuse them too.
+inside the word*. No wrong answer: it is told at compile time. Main's compiler refuses them too.
 
 ## The program
 

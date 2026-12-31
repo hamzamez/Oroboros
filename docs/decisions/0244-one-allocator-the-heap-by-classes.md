@@ -26,6 +26,10 @@ Measured again with code placed alike ([heapone](../../gauntlet/results/heapone-
    page and not half itself. Monotone and idempotent, as ADR 0107 asks; a class is now a number of bytes, never negative.
 3. **A release is HeapFree**, whatever the class.
 
+**Amended 2026-12-31** ([heapkept](../../gauntlet/results/heapkept-2026-12-31.md)): the largest class is the largest block the heap keeps, 1,008 KB in 64 bits and 504 in 32, and no power of two, since a
+mebibyte is asked of the system at each request; and a program's image says that what is given back stays in the heap, 64 MB of it. "Keeps what it frees" above was true of a block that stands before another, and
+not of one at the end of what the heap has committed.
+
 ## Why not
 
 - **Keep the threshold**: the scaling it costs, measured; the zeroing it saved is not measurable.

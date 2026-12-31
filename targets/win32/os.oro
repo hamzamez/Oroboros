@@ -32,9 +32,12 @@ module llvm/os {
     }
 
     // THE HEAP'S SIZE CLASSES, segregated fits (Knowlton 1965; Wilson et al.
-    // 1995): a request of b bytes takes c(b) = 2^⌈log₂ b⌉, at least 64, up to a
-    // mebibyte, and past it its pages, ⌈b/4096⌉·4096, so a huge table wastes a page
-    // and not half itself. c is monotone and idempotent, so a block freed at class c
+    // 1995): a request of b bytes takes c(b) = min(2^⌈log₂ b⌉, K), at least 64, up to
+    // K = heap_kept(), the largest block the heap keeps for the next request, and past
+    // it its pages, ⌈b/4096⌉·4096, so a huge table wastes a page and not half itself.
+    // K is each member's (space.oro): a power of two past it asked the system at every
+    // request, 150 µs and its pages' faults for one the heap serves in under 1
+    // (heapkept-2026-12-31). c is monotone and idempotent, so a block freed at class c
     // serves every later request of class c from the heap's own free list. A
     // numeral one digit longer than the one just freed is the same class, where an
     // exact size never fits (measured cold: the growing product's allocations 66–81
@@ -44,14 +47,23 @@ module llvm/os {
     fn block(s ∈ 7..20) (r ∈ 128..1048576) pure ensure r == 2^s { host expr "shl nuw nsw i64 1, ${s:v}" }
     pub fn heapclass(b ∈ 0..2^48) (64..2^48+4096) {
         if b <= 64 { 64 } else {
-            s = 64 - llvm.ctlz(b - 1)
-            if s <= 20 { if s <= 6 { 64 } else { block(s) } } else { (llvm.udiv_nat(b - 1, 4096) + 1) * 4096 }
+            if b <= heap_kept() {
+                s = 64 - llvm.ctlz(b - 1)
+                p = if s <= 6 { 64 } else { if s <= 20 { block(s) } else { heap_kept() } }
+                if p <= heap_kept() { p } else { heap_kept() }
+            } else { (llvm.udiv_nat(b - 1, 4096) + 1) * 4096 }
         }
     }
 
+    // WHAT IS GIVEN BACK STAYS THE PROGRAM'S for the next request (heap_keeps, each member's: space.oro). The heap returns a free block at the
+    // end of what it has committed to the system, where it passes 64 KB, and commits it again for the next request, page by page: a table made
+    // and given back at each turn cost 13 to 170 µs or less than one by where it happened to stand (heapkept-2026-12-31). A program's image says
+    // in its load configuration how much stays, DeCommitTotalFreeThreshold: "total amount of memory that must be freed in the process heap
+    // before it is freed (decommitted) to the operating system" (PE Format). It is data the loader reads: no instruction.
     // A REGION GIVEN BACK to the heap, whatever its class: HeapFree frees a whole
     // block. So release ∘ region is the identity on the heap (ADR 0096).
     pub fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool) {
+        heap_keeps()
         r = heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p)
         r != 0
     }

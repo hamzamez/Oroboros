@@ -123,7 +123,7 @@ module lang {
     }
 
     // A TEXT WRITTEN AT ITS END (ADR 0295). THE ROOM OF A GROWING TEXT IS A FUNCTION OF ITS LENGTH: b = bytes(n, 1) bytes lie in a region of 2^⌈log₂ b⌉ at least, 64 or more,
-    // which is the heap's own class of b up to a mebibyte (os.heapclass) and is asked for past it. So nothing is kept beside the text, and it is given back as any other is.
+    // and that power is what is asked for, whatever classes an OS answers by. So nothing is kept beside the text, and it is given back as any other is.
     // text_add(t, x) is t ++ x, t's storage taken: with room for both x is written after t, and otherwise t is moved to a region that has it, and its own given back.
     fn text_byte(p ∈ ptr) (r ∈ -2^63..2^63-1) { host expr "%b${#} = load i8, ${p}\n${r} = zext i8 %b${#} to i64" }
     fn text_put(p ∈ ptr, x ∈ -2^63..2^63-1) () { host stmt "%b${#} = trunc ${x} to i8\nstore i8 %b${#}, ${p}" }
@@ -133,6 +133,11 @@ module lang {
         x = (a - 1) | 63
         y = (b - 1) | 63
         x & y > x ⊕ y
+    }
+    // the power of two that holds b, or b where the address space has no such power
+    fn text_room(b ∈ 1..2^48) (1..2^49) {
+        c = loop c = 64 { c >= b -> c; c >= 2^48 -> b; else -> again(2 * c) }
+        if c <= os.max_bytes() { c } else { b }
     }
     pub fn text_new() (String) {
         p = if 64 <= os.max_bytes() { os.region_raw(64) } else { llvm.trap() }
@@ -151,7 +156,7 @@ module lang {
                 a = bytes(n, 1)
                 b = bytes(n + m, 1)
                 q = if text_fits(a, b) { p } else {
-                    c = if b <= 2^20 || 2 * b > os.max_bytes() { b } else { 2 * b }
+                    c = text_room(b)
                     u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
                     loop i = 0 {
                         i >= n -> ()

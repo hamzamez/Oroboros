@@ -1,0 +1,25 @@
+// keyed: how far it is from one of n places to each of the others, four roads leaving a place: lib/next/keyed.oro, a pop for each place and an offer for each road.
+// A round begins at another place than the one before it, so none meets the comparisons of the last again.
+use bench
+use next/keyed
+
+FAR = 2^31 - 1
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    var to := array { 0 : _ ∈ 0..4 * n - 1 }
+    var far := array { 0 : _ ∈ 0..4 * n - 1 }
+    loop e = 0, s = 1 { e < 4 * n -> { x = bench.next(s); y = bench.next(x); to[e] := x mod n; far[e] := y mod 1000; again(e + 1, y) }; else -> () }
+    bench.times(fn(r) {
+        open = keyed.new(n, FAR)
+        open.set(r mod n, 0)
+        loop a = 0 invariant open.ok() {
+            open.size() > 0 -> {
+                p = open.pop()
+                loop e = 4 * p invariant 4 * p <= e && open.ok() { e < 4 * p + 4 -> { ignore(open.offer(to[e], open.key(p) + far[e])); again(e + 1) }; else -> () }
+                again((a * 3 + p + open.key(p)) mod 2^31)
+            }
+            else -> a
+        }
+    })
+}

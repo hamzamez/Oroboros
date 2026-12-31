@@ -33,6 +33,7 @@ type bench struct {
 
 var benches = []bench{
 	{"heap", "next/heap", 1000, 50, "container/heap"},
+	{"keyed", "next/keyed", 10000, 50, ""},
 	{"ring", "next/ring", 1000, 50, ""},
 	{"fenwick", "next/fenwick", 10000, 50, ""},
 	{"union", "next/union", 100000, 50, ""},

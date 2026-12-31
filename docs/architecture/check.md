@@ -122,8 +122,18 @@ A full run that **fails**, or is **stopped**, can be continued: the same command
 before it may begin. If the total comes too close to the limit, the newest group is stopped and run again later. The check runs below normal
 priority, so the machine stays usable.
 
-A group claims what the heaviest of its tests was measured to hold, for as long as the group runs. So the heavy tests are put in groups of their own,
-and the rest claim little. The gates of §5 ask late and are long, so they take the next free place.
+A group **claims** a third more than the most its heaviest test was seen to hold. So the heavy tests are put in groups of their own, and the rest claim
+little. It is not **granted** all of its claim. A group holds about half of it most of the time, and a dozen groups do not come to their most at once. So
+the groups that run are counted together ([roomclaims](../../gauntlet/results/roomclaims-2026-12-31.md)):
+
+- each for half its claim, or for what it holds now where that is more;
+- and once, beside that, 0.35 of the root of the sum of their claims' squares: what they may stand above their means together.
+
+A step or a gate cannot be stopped and run again, so it is granted its whole claim. This is what bounds the risk: whatever the steps grow to, stopping
+groups makes the room, and a stopped group costs time and never a verdict. After each stop the check counts a group for a tenth more of its claim, and after
+five for all of it.
+
+The gates of §5 ask late and are long, so they take the next free place.
 
 ## 8. What is wrong with it
 

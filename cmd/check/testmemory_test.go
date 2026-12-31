@@ -46,7 +46,7 @@ func TestATestsMemoryIsMeasured(t *testing.T) {
 	}
 	cmd := exec.Command("go", "tool", "test2json", "-t", "-p", "p", os.Args[0], "-test.v=test2json", "-test.run=^(TestHoldsLittleHelper|TestHoldsMuchHelper)$")
 	cmd.Env = append(os.Environ(), holdsEnv+"=parent")
-	var r running
+	r := running{claim: &claimed{}}
 	done, err := watched(cmd, &r)
 	if err != nil {
 		t.Fatal(err)
@@ -59,6 +59,9 @@ func TestATestsMemoryIsMeasured(t *testing.T) {
 	little, much := r.most["TestHoldsLittleHelper"], r.most["TestHoldsMuchHelper"]
 	if little <= 0 || little > 250 || much < little+290 || len(r.most) != 2 || len(r.now) != 0 {
 		t.Errorf("a test that holds little %.0f MB, one that starts a program of 300 MB %.0f; %d told, %d running still", little, much, len(r.most), len(r.now))
+	}
+	if r.claim.holds.Load() == 0 {
+		t.Error("its claim was not told what the group holds")
 	}
 	if _, report := readTestJSON(r.said.Bytes()); len(report) != 2 {
 		t.Errorf("%d of the two tests reported", len(report))

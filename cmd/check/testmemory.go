@@ -96,6 +96,8 @@ type running struct {
 	rest []byte // of a line not ended
 	now  map[string]bool
 	most map[string]float64
+	// claim is told what the group holds, where it has one
+	claim *claimed
 }
 
 func (r *running) Write(b []byte) (int, error) {
@@ -127,6 +129,9 @@ func (r *running) Write(b []byte) (int, error) {
 
 // holds says the group holds so many bytes now.
 func (r *running) holds(n uint64) {
+	if r.claim != nil {
+		r.claim.holds.Store(n)
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for t := range r.now {

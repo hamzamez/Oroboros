@@ -104,7 +104,7 @@ func TestShortTestsAreAskedFirst(t *testing.T) {
 func TestAPlaceInThePoolsQueueIsTakenWhenAsked(t *testing.T) {
 	p := newPool(100)
 	give := p.take(80)
-	first, second := p.ask(60), p.ask(60)
+	first, second := p.ask(&claimed{n: 60}, false), p.ask(&claimed{n: 60}, false)
 	got := make(chan int, 2)
 	go func() { back := second(); got <- 2; back() }()
 	go func() { time.Sleep(10 * time.Millisecond); back := first(); got <- 1; back() }()
@@ -149,7 +149,7 @@ func TestAGateBeginsBeforeTheGroupsThatWait(t *testing.T) {
 	order := func() string {
 		p := newPool(100)
 		give := p.take(80)
-		first, second := p.ask(60), p.ask(60)
+		first, second := p.ask(&claimed{n: 60}, false), p.ask(&claimed{n: 60}, false)
 		said, gate := make(chan string, 3), make(chan struct{})
 		run := func(name string, back func()) { said <- name; back() }
 		go func() { close(gate); back := p.next(60); run("gate", back) }()

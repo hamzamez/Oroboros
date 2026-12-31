@@ -46,8 +46,8 @@ func TestTheCheckStaysInItsMemory(t *testing.T) {
 				if p.most > l {
 					n++
 				}
-				if p.running != 0 || len(p.waiting) != 0 {
-					t.Fatalf("%d bytes still claimed and %d claims waiting", p.running, len(p.waiting))
+				if len(p.running) != 0 || len(p.waiting) != 0 {
+					t.Fatalf("%d claims still running and %d waiting", len(p.running), len(p.waiting))
 				}
 			}
 		}

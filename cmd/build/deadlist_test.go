@@ -86,3 +86,45 @@ export fn main() {
 		}
 	}
 }
+
+// A REGION IS GIVEN BACK AS IT WAS ASKED (ADR 0324): the lists hold it under the size its release says, so that size's class is its block's own. The heap knows each block's, and here each release asks it, in
+// programs that make and drop many tables. THE PLANTED FAULT is the rule before: a short table in a long one's region, given back as short.
+func TestARegionIsGivenBackAsItWasAsked(t *testing.T) {
+	const listed = "        if b <= 32768 {\n            s = length(b)\n            put_next(p, head(s))"
+	asks := func(more ...string) string {
+		dir := filepath.Join(t.TempDir(), "targets")
+		if err := os.CopyFS(dir, os.DirFS("../../targets")); err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(dir, "win32", "os.oro")
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := plantOnce(t, string(b), listed, "        c = heapapi.HeapSize(heapapi.GetProcessHeap(), 0, p)\n"+
+			"        d = if b <= max_bytes() { if b <= 32768 && c != heapclass(b) || c < heapclass(b) { llvm.trap() } else { p } } else { p }\n"+listed)
+		for i := 0; i < len(more); i += 2 {
+			text = plantOnce(t, text, more[i], more[i+1])
+		}
+		if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return dir
+	}
+	runs := func(targets, name string, args ...string) error {
+		exe := filepath.Join(t.TempDir(), name+".exe")
+		if err := run(targets, "../../gauntlet/library/oro/"+name+".oro", "windows", exe, "../../lib", false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		return program(exe, args...).Run()
+	}
+	dir := asks()
+	for _, p := range [][]string{{"csv", "300", "40"}, {"reach", "1000", "3"}, {"relation", "10000", "3"}, {"texts", "200", "3"}, {"format", "200", "3"}, {"parsing", "20", "3"}} {
+		if err := runs(dir, p[0], p[1:]...); err != nil {
+			t.Errorf("%s: %v; a region was given back at a size that is not its block's", p[0], err)
+		}
+	}
+	if err := runs(asks("if b <= 32768 { class(b) == class(k) } else { class(b) <= class(k) }", "class(b) <= class(k)"), "reach", "1000", "3"); err == nil {
+		t.Error("a short table in a long one's region goes unseen")
+	}
+}

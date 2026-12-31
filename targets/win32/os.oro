@@ -113,6 +113,9 @@ module llvm/os {
     // classes are one capacity, at least either request, and HeapFree frees a whole
     // block whatever its size, so either request gives it back.
     pub fn class(b ∈ 0..2^63-1) (0..2^63-1) { if b <= max_bytes() { heapclass(b) } else { b } }
+    // of one class; and past the lists, where the heap knows its own blocks, a longer one's too. A short table in a long one's region would be put on the short list, and the long list be short of it for good: a
+    // program that read a file over and over took 54 MB where it needs one (deadlist-2026-12-31).
+    pub fn serves(k ∈ 0..2^63-1, b ∈ 0..2^63-1) (Bool) { if b <= 32768 { class(b) == class(k) } else { class(b) <= class(k) } }
 
     // A DEAD REGION MADE FRESH: its b bytes zero, as `region` answers them.
     pub fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes() {

@@ -425,15 +425,14 @@ module lang {
     }
 
     // A DEAD REGION SERVES A REQUEST IT HOLDS (R1d, ADR 0107, 0244): a token of k
-    // elements of width w was a table of b(k, w) bytes in a block of its class at
-    // least, and release(p) ; region(b') ≡ zero(p, b') whenever class(b') ≤
-    // class(b(k, w)): one allocator gives any block back whole, so a shorter table
-    // takes a longer one's block too. Given back otherwise; the sizes are the run's,
-    // compared here, where R1b's were equal by the facts.
+    // elements of width w was a table of b(k, w) bytes, and release(p) ; region(b') ≡
+    // zero(p, b') whenever its region serves b' bytes and is one of b' after
+    // (os.serves). Given back otherwise; the sizes are the run's, compared here,
+    // where R1b's were equal by the facts.
     pub fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate(n, w)
-            os.class(bytes(n, w)) <= os.class(bytes(k, w)) -> {
+            os.serves(bytes(k, w), bytes(n, w)) -> {
                 b = bytes(n, w)
                 z = if b <= os.max_bytes() { os.zero(tok, b) } else { llvm.trap() }
                 tok
@@ -445,7 +444,7 @@ module lang {
         case {
             llvm.is_null(tok) -> allocate_raw(n, w)
             // a shorter table's end falls inside its predecessor's elements
-            os.class(bytes(n, w)) <= os.class(bytes(k, w)) -> {
+            os.serves(bytes(k, w), bytes(n, w)) -> {
                 z = llvm.store_zero(llvm.offset(tok, n * w + 8))
                 z1 = llvm.store_zero(llvm.offset(tok, n + 8))
                 tok

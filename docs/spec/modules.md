@@ -145,6 +145,6 @@ Each answer is the compiler's, asked 2026-12-12.
 | `m.a` with no `use m` | *"m is not imported: add `use m` or `use PATH as m`"* |
 | `use nosuch/thing`, and a name of it | *"`use nosuch/thing` matched no file on the search path and this target provides no module nosuch/thing either, so every name from it is unbound. Check the path."* |
 | `use sort` beside a `sort.oro` of the program's own, and `sort.count` | *"module sort has no member count. It is work/sort.oro, which is found before lib/sort.oro: give the first another name to use the second"* |
-| `use chars` and `use format`, beside a `chars.oro` of the program's own | *"chars is two modules here: work/chars.oro, which the program uses, and lib/chars.oro, which the library's format uses. A path names one module (ADR 0166): give the first another name"* |
+| `use chars` and `use format`, beside a `chars.oro` of the program's own | *"chars is two modules here: work/chars.oro, which the program uses, and lib/chars.oro, which the library's module format uses. One path is one module (ADR 0166): give the first another name"* |
 | `use go/strings` and `use go/bytes as strings` | *"the program binds strings to both go/strings and go/bytes — give one of them a different alias"* |
 | `export fn a`, called by `export fn b` | **accepted**: an entry point is a definition too |

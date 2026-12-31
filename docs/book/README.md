@@ -2198,7 +2198,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      (2026-12-31, met writing §4.5; a `text.oro` beside a program that says `use text` and `use path`): *text is two
      modules here: text.oro, which the program uses, and lib/text.oro, which the library's path uses. A path names one
      module (ADR 0166): give the first another name*. "One path is one module", as `spec/modules.md` §3.2 has it, or
-     "a module's path", would not be read as the module. A wording only; the chapter's example is `chars` and `format`.
+     "a module's path", would not be read as the module. A wording only; the chapter's example is `chars` and `format`. *Mended
+     2026-12-31: "which the library's module path uses. One path is one module"*.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -418,7 +418,7 @@ export fn rule() { format.repeated(chars.dash(), 5) }
 
 <!-- gen go docs/book/code/own/no-rule.oro -->
 ```
-oro: docs/book/code/own/no-rule.oro: chars is two modules here: docs/book/code/own/chars.oro, which the program uses, and lib/chars.oro, which the library's format uses. A path names one module (ADR 0166): give the first another name
+oro: docs/book/code/own/no-rule.oro: chars is two modules here: docs/book/code/own/chars.oro, which the program uses, and lib/chars.oro, which the library's module format uses. One path is one module (ADR 0166): give the first another name
 ```
 
 A module is named by its path (§4.2), and this program would have two under the path `chars`:

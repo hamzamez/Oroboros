@@ -662,7 +662,7 @@ func TestALibraryIsNotTheProgramsToChange(t *testing.T) {
 	both := map[string]string{"main.oro": strings.Replace(strings.Replace(main, "use io\n", "use io\nuse chars\n", 1), "format.in_base(255, 16)", "if chars.digit(48) { \"a\" } else { format.in_base(255, 16) }", 1), "chars.oro": own}
 	refused := func() bool {
 		_, err := beside(t, both)
-		return err != nil && strings.Contains(err.Error(), "chars is two modules here: ") && strings.Contains(err.Error(), "/chars.oro, which the program uses, and ../../lib/chars.oro, which the library's format uses")
+		return err != nil && strings.Contains(err.Error(), "chars is two modules here: ") && strings.Contains(err.Error(), "/chars.oro, which the program uses, and ../../lib/chars.oro, which the library's module format uses")
 	}
 	if !refused() {
 		t.Error("one path, two files, and it is not said")

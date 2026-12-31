@@ -425,7 +425,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			}
 			sub, found, err := m.near(path)
 			if err == nil && found && sub[0].File != own.file {
-				return fmt.Errorf("%s is two modules here: %s, which the program uses, and %s, which the library's %s uses. A path names one module (ADR 0166): give the first another name", ShowName(path), own.file, sub[0].File, ShowName(m.Path))
+				return fmt.Errorf("%s is two modules here: %s, which the program uses, and %s, which the library's module %s uses. One path is one module (ADR 0166): give the first another name", ShowName(path), own.file, sub[0].File, ShowName(m.Path))
 			}
 		}
 		return nil

@@ -87,7 +87,7 @@ One load of a key at a time, whoever asks while it runs waiting for it, was trie
 | most that lives | 1,745 and 1,816 MB | 1,090 |
 | most held | 2,730 and 2,773 MB | 2,061 |
 
-It is a compiler file, so it is not in this step. **It should be built**: it is less work too, wherever tests run six at once. The 4.7 GB of 2026-12-28 was not seen again. Then `emit`'s tests were all in one class and any six of them met; by the room's rule 3.7 GB lived in it,
+**Built the same day** (`TestATargetIsLoadedByOne`): it is less work too, wherever tests run six at once. The 4.7 GB of 2026-12-28 was not seen again. Then `emit`'s tests were all in one class and any six of them met; by the room's rule 3.7 GB lived in it,
 some thirteen whole windows, and this is the only cause found that makes so many.
 
     mine := make(chan struct{})

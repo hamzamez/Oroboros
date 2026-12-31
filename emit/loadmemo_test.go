@@ -7,7 +7,10 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -157,5 +160,46 @@ func TestAProgramsFolderIsReadWhereItSpeaks(t *testing.T) {
 	PlantProgramsFolderKeyed = false
 	if n := bases(); n != 2 {
 		t.Errorf("with the folder in every key two folders made %d loads, not two", n)
+	}
+}
+
+// A TARGET IS LOADED BY ONE, whoever asks for it meanwhile waiting: tests side by side each read the whole of windows (roomclaims-2026-12-31).
+func TestATargetIsLoadedByOne(t *testing.T) {
+	tg, err := LoadTarget("../targets/go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	made := func(what string) int64 {
+		var n atomic.Int64
+		begun := make(chan struct{}, 6)
+		load := func() (*Target, error) {
+			n.Add(1)
+			begun <- struct{}{}
+			for end := time.Now().Add(300 * time.Millisecond); len(begun) < 6 && time.Now().Before(end); { // the others have time to begin
+				time.Sleep(time.Millisecond)
+			}
+			return tg.copied(), nil
+		}
+		var all sync.WaitGroup
+		for range 6 {
+			all.Go(func() {
+				if got, err := memoLoad(nil, what, nil, load); err != nil || got.Prims.Len() != tg.Prims.Len() {
+					t.Errorf("%v", err)
+				}
+			})
+		}
+		all.Wait()
+		return n.Load()
+	}
+	if n := made("loaded by one"); n != 1 {
+		t.Errorf("six who ask at one moment loaded it %d times", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantLoadedByEach = true
+	defer func() { PlantLoadedByEach = false }()
+	if n := made("loaded by each"); n < 2 {
+		t.Error("with the fault it is loaded once too: the test cannot fail")
 	}
 }

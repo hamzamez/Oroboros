@@ -183,6 +183,23 @@ func LoadTarget(path string) (*Target, error) {
 	return memoLoad(nil, "target\x00"+path, roots, func() (*Target, error) { return loadTarget(path) })
 }
 
+// loading holds, of each key being loaded, what is closed when it is.
+var loading sync.Map
+
+// PlantLoadedByEach has each who asks at one moment read them, as before (TestATargetIsLoadedByOne).
+var PlantLoadedByEach bool
+
+// loaded is the target kept under key, now the last to go, or nil.
+func loaded(key string) *Target {
+	loadMemo.Lock()
+	defer loadMemo.Unlock()
+	base := loadMemo.base[key]
+	if base != nil {
+		loadMemo.order = append(slices.DeleteFunc(loadMemo.order, func(k string) bool { return k == key }), key)
+	}
+	return base
+}
+
 // memoLoad is load's target under what, reading the files under roots: loaded once while the key holds, each caller given a copy.
 func memoLoad(on *core.Folders, what string, roots []string, load func() (*Target, error)) (*Target, error) {
 	if LoadAlone {
@@ -190,12 +207,20 @@ func memoLoad(on *core.Folders, what string, roots []string, load func() (*Targe
 	}
 	loads.Add(1)
 	key := loadKey(on, what, roots)
-	loadMemo.Lock()
-	base := loadMemo.base[key]
-	if base != nil { // the last to go now
-		loadMemo.order = append(slices.DeleteFunc(loadMemo.order, func(k string) bool { return k == key }), key)
+	base := loaded(key)
+	if base == nil && !PlantLoadedByEach {
+		// WHOEVER ASKS WHILE IT IS BEING LOADED WAITS FOR IT: six tests side by side each loaded the whole of windows, 285 MB kept (roomclaims-2026-12-31)
+		mine := make(chan struct{})
+		for {
+			was, busy := loading.LoadOrStore(key, mine)
+			if !busy {
+				break
+			}
+			<-was.(chan struct{})
+		}
+		defer func() { loading.Delete(key); close(mine) }()
+		base = loaded(key)
 	}
-	loadMemo.Unlock()
 	if base == nil {
 		tg, err := load()
 		if err != nil {

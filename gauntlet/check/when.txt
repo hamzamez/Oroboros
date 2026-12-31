@@ -127,7 +127,7 @@ cmd/build TestSeveralServersAreHeardAsTheySpeak own examples/win/gather.oro targ
 cmd/build TestSortedInABrowser own examples/page/sorted.oro ir/js/
 cmd/build TestSqueezeIsGosCompact own examples/json/peg.oro examples/json/squeeze.oro examples/json/why.oro examples/num/calc.oro examples/text/alarms.oro examples/types/infer.oro lib/grammar.oro
 cmd/build TestSumsAreAMapsKeysInOrder own examples/lines/sums.oro
-cmd/build TestTablesInOrder own examples/graph/fares.oro examples/processes/tickets.oro examples/report/sales.oro examples/report/tills.oro lib/next/fold.oro lib/next/ordered.oro
+cmd/build TestTablesInOrder own examples/graph/fares.oro examples/processes/tickets.oro examples/report/sales.oro examples/report/tills.oro lib/next/fold.oro lib/sort.oro
 cmd/build TestTextsInUnitsInPiecesAndInColumns own examples/access/who.oro examples/codec/utf16law.oro examples/io/hexd.oro examples/net/pages.oro examples/page/links.oro examples/text/expenses.oro examples/win/dated.oro lib/next/format.oro lib/next/split.oro lib/next/utf16.oro
 cmd/build TestTheBitOperationsAboveTheWordRun own examples/big/popcount.oro examples/big/stein.oro
 cmd/build TestTheBooksFindings100And101 own examples/map/ examples/table/

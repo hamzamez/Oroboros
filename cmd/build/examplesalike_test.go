@@ -24,7 +24,7 @@ var (
 	portable   = map[string]bool{"io": true, "num": true, "int": true, "sort": true, "order": true, "result": true, "grammar": true, "text": true,
 		"next/heap": true, "next/ring": true, "next/fenwick": true, "next/union": true, "next/algebra": true, "next/fold": true, "next/matrix": true, "next/ways": true, "next/ratio": true}
 	// and the later modules, whose examples are compared beside the others: one test of all of them took seven minutes
-	portableToo = map[string]bool{"next/road": true, "next/reach": true, "next/residue": true, "next/random": true, "next/units": true, "next/ordered": true, "next/stat": true, "next/sequence": true, "next/prolog": true,
+	portableToo = map[string]bool{"next/road": true, "next/reach": true, "next/residue": true, "next/random": true, "next/units": true, "next/stat": true, "next/sequence": true, "next/prolog": true,
 		"next/keyed": true, "next/exact": true, "next/hex": true, "next/utf16": true, "base64": true, "base32": true}
 )
 

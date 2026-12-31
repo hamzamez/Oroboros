@@ -4,8 +4,8 @@ use io
 use time
 use os
 use order
+use sort
 use next/fold
-use next/ordered
 use next/stat
 
 N       = 1000000
@@ -50,7 +50,7 @@ export fn main() {
             }
             t1 = time.micros()
             half = len(t) / 2
-            m = ordered.least(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]
+            m = sort.least(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]
             t2 = time.micros()
             a = t1 - t0
             b = t2 - t1

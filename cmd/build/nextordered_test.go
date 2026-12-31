@@ -15,7 +15,6 @@ use os
 use sort
 use order
 use next/fold
-use next/ordered
 
 fn next(s ∈ 0..2^31-2) (0..2^31-2) { s * 48271 mod (2^31 - 1) }
 
@@ -46,20 +45,20 @@ fn runs(t ∈ Values) () {
     v = sort.by(t, order.key(tens))
     loop i = 0 {
         i >= len(v) -> ()
-        else -> { j = ordered.run(v, i, order.key(tens)); say(j); again(j) }
+        else -> { j = sort.run(v, i, order.key(tens)); say(j); again(j) }
     }
 }
 
-fn chosen(t ∈ Values, k ∈ Nat) () where k < len(t) { say(tens(ordered.least(t, k, order.key(tens))[k])) }
+fn chosen(t ∈ Values, k ∈ Nat) () where k < len(t) { say(tens(sort.least(t, k, order.key(tens))[k])) }
 
 fn merged(a ∈ Values, b ∈ Values) () where len(a) <= 12 && len(b) <= 12 {
     c = order.key(tens)
     x = sort.by(a, c)
     y = sort.by(b, c)
-    all(ordered.merge(array { if k < len(x) { x[k] } else { y[k - len(x)] } : k ∈ 0..len(x) + len(y) - 1 }, len(x), c))
+    all(sort.merge(array { if k < len(x) { x[k] } else { y[k - len(x)] } : k ∈ 0..len(x) + len(y) - 1 }, len(x), c))
 }
 
-fn place(t ∈ Values) () { say(ordered.first(sort.by(t, order.key(fn(x) { x })), fn(a) { a >= 20 })) }
+fn place(t ∈ Values) () { say(sort.first(sort.by(t, order.key(fn(x) { x })), fn(a) { a >= 20 })) }
 
 export fn main() {
     loop r = 0, s = SEED {
@@ -130,7 +129,7 @@ func orderedAnswers(seed int) []string {
 	return out
 }
 
-// TABLES IN ORDER, HELD TO GO'S STABLE SORT on 40 random tables of 0 to 12 numbers with many beside each other (lib/next/ordered.oro,
+// TABLES IN ORDER, HELD TO GO'S STABLE SORT on 40 random tables of 0 to 12 numbers with many beside each other (lib/sort.oro,
 // lib/order.oro's orders made of orders, fold.top): a sort by one order turned round and then another; the three first by position,
 // which are the first three of the sorted; the ends of the runs; the k-th; two tables merged; the first place at or above 20.
 //
@@ -154,7 +153,7 @@ func TestTablesInOrder(t *testing.T) {
 		return
 	}
 	for _, f := range [][3]string{
-		{"next/ordered.oro", "i < mid && j < len(t) && c(t[j], t[i]) < 0 ->", "i < mid && j < len(t) && c(t[j], t[i]) <= 0 ->"},
+		{"sort.oro", "i < mid && j < len(t) && c(t[j], t[i]) < 0 ->", "i < mid && j < len(t) && c(t[j], t[i]) <= 0 ->"},
 		{"next/fold.oro", "if n < k || c(x, b[k - 1]) < 0 {", "if n < k {"},
 	} {
 		got, err := seeded(t, orderedLaws, "go", libWith(t, f[0], f[1], f[2]), seed)

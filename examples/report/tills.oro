@@ -8,13 +8,13 @@
 // WHAT IS PROVEN. That a roll is in order is the merge's to ask and `roll`'s to prove: its minutes only go on. That the ledger is
 // in order is the merge's promise, and the search asks for it.
 //
-// A PROGRAM THAT NEEDED next/ordered and next/fold. The week is made by a generator, so every target prints the same.
+// A PROGRAM THAT NEEDED sort's `merge`, `run` and `first`, and next/fold. The week is made by a generator, so every target prints the same.
 use io
 use num
 use order
+use sort
 use next/algebra
 use next/fold
-use next/ordered
 
 N    = 118      // the sales of a till
 DAY  = 1440
@@ -48,12 +48,12 @@ export fn main() {
     amount = array { 100 + (i * 7919 + 13) mod 4900 : i ∈ 0..2 * N - 1 }
     // the ledger: the sales' places, in order of time
     by_time = order.key(fn(i) { minute[i] })
-    ledger = ordered.merge(array { i : i ∈ 0..2 * N - 1 }, N, by_time)
+    ledger = sort.merge(array { i : i ∈ 0..2 * N - 1 }, N, by_time)
     loop i = 0 {
         i >= len(ledger) -> ()
         else -> {
             d = minute[ledger[i]] / DAY
-            end = ordered.run(ledger, i, order.key(fn(i) { minute[i] / DAY }))
+            end = sort.run(ledger, i, order.key(fn(i) { minute[i] / DAY }))
             (whole, ends) = fold.over(ledger[i:end],
                 fold.mapping(fn(k) { amount[k] })(fold.both(fold.both(fold.count(), fold.sum()), fold.both(fold.of(algebra.least(5000)), fold.of(algebra.greatest(0))))))
             (n, sum) = whole
@@ -62,6 +62,6 @@ export fn main() {
             again(end)
         }
     }
-    since = ordered.first(ledger, fn(i) { minute[i] >= 3 * DAY })
+    since = sort.first(ledger, fn(i) { minute[i] >= 3 * DAY })
     io.print_line("since Thursday: " ++ decimal(len(ledger) - since))
 }

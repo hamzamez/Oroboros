@@ -176,9 +176,9 @@ func TestWhichTextsAreWrittenInPlace(t *testing.T) {
 		return emittedFor(t, "export fn g(n ∈ 0..9, c ∈ 0..2, w ∈ String) (String) { "+body+" }\n", "go", plants)
 	}
 	for _, f := range growForms {
-		if out := emitted(f.body, ""); strings.Contains(out, "strings.Builder") != f.inPlace {
+		if out := emitted(f.body, ""); strings.Contains(out, "[]byte(nil)") != f.inPlace {
 			t.Errorf("%s\nin place: want %v, and it is\n%s", f.body, f.inPlace, out)
-		} else if strings.Contains(out, "var v") && strings.Contains(out, " *strings.Builder") {
+		} else if strings.Contains(out, "var v") && strings.Contains(out, " []byte\n") {
 			t.Errorf("%s\na version has a variable of its own:\n%s", f.body, out)
 		}
 	}
@@ -192,10 +192,10 @@ func TestWhichTextsAreWrittenInPlace(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	if out := emitted(`loop i = 0, s = "" { i == n -> s; else -> again(i + 1, s ++ (w ++ "=" ++ w)) }`, ""); strings.Contains(out, " + v") || strings.Count(out, "WriteString") != 3 {
+	if out := emitted(`loop i = 0, s = "" { i == n -> s; else -> again(i + 1, s ++ (w ++ "=" ++ w)) }`, ""); strings.Contains(out, " + v") || strings.Count(out, " = append(v") != 3 {
 		t.Errorf("a text made only to be added is made:\n%s", out)
 	}
-	if out := emitted(growForms[0].body, "ir.PlantTextCopied"); strings.Contains(out, "strings.Builder") {
+	if out := emitted(growForms[0].body, "ir.PlantTextCopied"); strings.Contains(out, "[]byte(nil)") {
 		t.Errorf("PlantTextCopied: written in place:\n%s", out)
 	}
 }
@@ -257,7 +257,7 @@ export fn main() {
 		return
 	}
 	// a room taken for twice what it is, and a text moved whose old region is given back by nobody
-	for _, f := range [][]string{{"(a - 1) | 63", "(a - 1) | 127", "(b - 1) | 63", "(b - 1) | 127"}, {"r = release(p, n, 1)\n                    u", "u"}} {
+	for _, f := range [][]string{{"(a - 1) | 63", "(a - 1) | 127", "(b - 1) | 63", "(b - 1) | 127"}, {"r = release(p, n, 1)\n            u", "u"}} {
 		targets := filepath.Join(t.TempDir(), "targets")
 		if err := os.CopyFS(targets, os.DirFS("../../targets")); err != nil {
 			t.Fatal(err)
@@ -308,5 +308,89 @@ export fn main() {
 	defer func() { ir.PlantMadeAskedLate = false }()
 	if got, _ := answeredOn(t, src, want, "windows"); !strings.Contains(got, "kept") {
 		t.Errorf("PlantMadeAskedLate: the texts are given back all the same: %.200s", got)
+	}
+}
+
+// A CHARACTER ADDED TO A GROWING TEXT IS WRITTEN AT ITS END, no text of it made: concat-char!(b, c) is b ++ string_of(c) at both ends of each length its UTF-8 may have, alone and beside texts,
+// where the text it is added to has room and where it has none.
+func TestACharacterIsWrittenAtTheEnd(t *testing.T) {
+	planted.Beside(t)
+	scalars := []int{0x41, 0x7f, 0x80, 0x7ff, 0x800, 0xfff, 0x1000, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x3ffff, 0x40000, 0x10ffff}
+	var list, want []string
+	for _, c := range scalars {
+		list = append(list, fmt.Sprint(c))
+	}
+	hash := func(s string) string {
+		h := 7
+		for i := range len(s) {
+			h = (h*31 + int(s[i])) % 1000003
+		}
+		return fmt.Sprintf("%d %d", len(s), h)
+	}
+	for n := range 40 {
+		s := ""
+		for i := range n {
+			s += string(rune(scalars[i%len(scalars)]))
+			if i%3 == 0 {
+				s += "é" + string(rune(scalars[n%len(scalars)]))
+			}
+		}
+		want = append(want, hash(s))
+	}
+	src := `use io
+use os
+use int
+fn line(t ∈ Array(65..1114111), n ∈ 0..40, k ∈ 0..15) (String) where len(t) == 16 && (∀ i ∈ 0..len(t) - 1 : t[i] <= 55295 || t[i] >= 57344) {
+    loop i = 0, s = "" invariant 0 <= i {
+        i >= n -> s
+        i % 3 == 0 -> again(i + 1, s ++ string_of(t[i % 16]) ++ ("é" ++ string_of(t[k])))
+        else -> again(i + 1, s ++ string_of(t[i % 16]))
+    }
+}
+fn sum(b ∈ Array(0..255)) (0..1000002) { loop i = 0, h = 7 { i < len(b) -> again(i + 1, (h * 31 + b[i]) mod 1000003); else -> h } }
+export fn main() {
+    one = len(os.Args()) mod 2
+    loop n = 0 {
+        n >= 40 -> ()
+        else -> {
+            b = utf8_encode(line(array { ` + strings.Join(list, ", ") + ` }, n * one, n % 16))
+            io.print_line(int.decimal(len(b)) ++ " " ++ int.decimal(sum(b)))
+            again(n + 1)
+        }
+    }
+}
+`
+	for _, target := range []string{"go", "windows"} {
+		if got := ownedRun(t, target, src, ""); strings.TrimSpace(strings.ReplaceAll(got, "\r", "")) != strings.Join(want, "\n") {
+			t.Errorf("on %s:\n%.900s\nand it is to be\n%.900s", target, got, strings.Join(want, "\n"))
+		}
+	}
+	one := "export fn g(n ∈ 0..9, c ∈ 65..90) (String) { loop i = 0, s = \"\" { i == n -> s; else -> again(i + 1, s ++ string_of(c)) } }\n"
+	says := map[string]string{"go": "utf8.AppendRune(", "windows": "@term.lang.text_char("}
+	for target, by := range says {
+		if out := emittedFor(t, one, target, ""); !strings.Contains(out, by) {
+			t.Errorf("on %s a character is made a text:\n%.1500s", target, out)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for target, by := range says {
+		if out := emittedFor(t, one, target, "ir.PlantCharacterMadeAText"); strings.Contains(out, by) {
+			t.Errorf("PlantCharacterMadeAText on %s: it is written at the end", target)
+		}
+	}
+	if got := ranWith(t, "../../targets", src); got != strings.Join(want, " ") {
+		t.Fatalf("with no fault it prints %.300s", got)
+	}
+	for _, f := range [][2]string{
+		{"c < 128 -> 1; c < 2048 -> 2; c < 65536 -> 3; else -> 4", "c < 128 -> 1; c <= 2048 -> 2; c < 65536 -> 3; else -> 4"},
+		{"text_put(e, 192 + llvm.sdiv(c, 64)); text_put(llvm.offset(q, 9 + n), 128 + llvm.srem(c, 64))", "text_put(e, 192 + llvm.sdiv(c, 64)); text_put(llvm.offset(q, 9 + n), 128 + llvm.srem(c, 32))"},
+		{"text_put(e, 224 + llvm.sdiv(c, 4096))", "text_put(e, 224 + llvm.sdiv(c, 8192))"},
+		{"text_put(e, 240 + llvm.sdiv(c, 262144))", "text_put(e, 240)"},
+	} {
+		if got := ranWith(t, changedTargets(t, "../llvm/lang", f[0], f[1]), src); got == strings.Join(want, " ") {
+			t.Errorf("%q for %q: it prints the same", f[1], f[0])
+		}
 	}
 }

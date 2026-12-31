@@ -133,6 +133,7 @@ realize string_of = lang.encode
 realize `++` = lang.cat
 realize text_grow = lang.text_new
 realize `concat!` = lang.text_add
+realize `concat-char!` = lang.text_char
 realize ascii = lang.ascii_of
 realize utf8_decode = lang.text_v
 realize utf8_encode = lang.bytes_of

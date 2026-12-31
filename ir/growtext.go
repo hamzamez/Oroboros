@@ -21,6 +21,8 @@ const (
 	textGrow  = "text-grow"
 	concatIn  = "concat!"
 	textGrown = "text-grown"
+	// charIn : B × scalar → B, text(charIn(b, c)) = text(b) ++ string_of(c): a character written at the end, no text of it made
+	charIn = "concat-char!"
 )
 
 // PlantTextCopied leaves every growing text to be copied, PlantTextOldTaken extends an old version, or hands it on,
@@ -32,7 +34,7 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 	if !ok || PlantTextCopied {
 		return false
 	}
-	g := &growing{f: f, ty: ty, pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, uses: useCounts(f)}
+	g := &growing{f: f, ty: ty, pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, char: map[V]V{}, uses: useCounts(f)}
 	f.Walk(func(r *Region) {
 		for _, q := range r.Pis {
 			g.pi[q.V] = q.Of
@@ -42,6 +44,8 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 				g.lit[s.Res[0]] = s.Lit
 			} else if s.Op == OCall && s.Name == core.ConcatName && len(s.Args) == 2 {
 				g.sum[s.Res[0]] = s.Args
+			} else if s.Op == OCall && s.Name == "string-of" && len(s.Args) == 1 && writesCharacters(tg) {
+				g.char[s.Res[0]] = s.Args[0]
 			}
 		}
 	})
@@ -50,6 +54,18 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 		Canonicalize(f)
 	}
 	return any
+}
+
+// PlantCharacterMadeAText makes a text of each character and adds that, as before: a measure's, the answers being the same.
+var PlantCharacterMadeAText bool
+
+// writesCharacters says tg states charIn.
+func writesCharacters(tg *emit.Target) bool {
+	if _, ok := tg.Prims.Get(charIn); ok {
+		return true
+	}
+	names, _, ok := tg.RealizedNames(charIn)
+	return ok && len(names) > 0
 }
 
 // growingType is B: a host's object, or, where a text is a table of the target's own, a text, whose room is a function of its length (targets/llvm/lang.oro) and whose move is `concat!`'s, a map's growth.
@@ -73,6 +89,7 @@ type growing struct {
 	pi      map[V]V
 	lit     map[V]*core.Term
 	sum     map[V][]V // the two texts of which a `++` is made
+	char    map[V]V   // the number of the character a text is
 	uses    map[V]int
 	class   map[V]bool // the versions
 	appends map[V]bool // those that a `++` makes
@@ -215,6 +232,9 @@ func (g *growing) add(out []Stmt, b, x, to V) []Stmt {
 		}
 		mid := g.f.fresh(g.ty)
 		return g.add(g.add(out, b, xs[0], mid), mid, xs[1], to)
+	}
+	if c, ok := g.char[x]; ok && g.uses[x] == 1 && !PlantCharacterMadeAText {
+		return append(out, Stmt{Op: OCall, Name: charIn, Args: []V{b, c}, Res: []V{to}})
 	}
 	return append(out, Stmt{Op: OCall, Name: concatIn, Args: []V{b, x}, Res: []V{to}})
 }

@@ -52,6 +52,7 @@ realize `big~` = go.`big~`
 realize `big⊕` = go.`big⊕`
 realize `++` = go.`concat`
 realize `concat!` = go.`concat!`
+realize `concat-char!` = go.`concat-char!`
 realize decimal = go.decimal, go.decimal_word, go.decimal_unsigned
 realize `int-of-u64` = go.`int-of-u64`
 realize `nulfree` = go.`nulfree`

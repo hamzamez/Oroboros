@@ -9,7 +9,8 @@ Status: Accepted (hamza, 2026-12-25: "yes", to the compiler adding at the end in
 
 ## Decision
 
-1. **A target may state a text that grows**, B, by three operations: `text-grow` : () → B, `concat!` : B × Σ\* → B, and `text-grown` : B → Σ\*, with text(text-grow()) = "" and text(concat!(b, x)) = text(b) ++ x. `concat!` writes at the end of b and hands b back. Go's is its `strings.Builder`.
+1. **A target may state a text that grows**, B, by three operations: `text-grow` : () → B, `concat!` : B × Σ\* → B, and `text-grown` : B → Σ\*, with text(text-grow()) = "" and text(concat!(b, x)) = text(b) ++ x. `concat!` writes at the end of b and hands b back. Go's was its `strings.Builder`, and since 2026-12-31 is a `[]byte` that is appended to, read as a Builder reads its own.
+   A target may state a fourth, `concat-char!` : B × scalar → B, with text(concat-char!(b, c)) = text(b) ++ string_of(c): a character made only to be added is written at the end and no text of it made ([fourtimes](../../gauntlet/results/fourtimes-2026-12-31.md)).
 2. **The compiler chooses it**, where the types are final (`ir/growtext.go`), and the choice is in the IR's text. The versions of a loop's text are the loop's variable, each `++` onto the current one, and what an `if` or a loop within hands on of it. Every statement reads the version current where it stands or none, each jump hands on the current one, and the way out of the loop reads the text. Anything else is refused and copied as before.
 3. **The versions are one object**, so a printer writes one variable: φ(x, x) = x (`ir/plan/grown.go`).
 4. **b ++ (x ++ y) = (b ++ x) ++ y**: a text made only to be added is not made, and each of its parts is written.

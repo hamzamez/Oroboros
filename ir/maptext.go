@@ -21,7 +21,7 @@ const firstPlaces = 16
 
 // grows says a storage operation answers the table it takes, or a larger one with what it held.
 func grows(op string) bool {
-	return op == "map-grow" || op == "maps-grow" || op == textsGrow || op == concatIn
+	return op == "map-grow" || op == "maps-grow" || op == textsGrow || op == concatIn || op == charIn
 }
 
 // splitTextMaps factors f's maps of texts, where the target's texts have owners, and says whether it had one.

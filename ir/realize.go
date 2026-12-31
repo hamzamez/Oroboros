@@ -813,7 +813,7 @@ func lastDot(s string) int {
 // storageTerms are the operations whose terms are functions of the program: a map's growth, which places every key again, the drop glues, which release what a container owns, a table's
 // making and its release. The loop-free ones were inlined, "which costs the decision nothing": in a program over files they were 23,000 of the 37,670 statements three decisions read (arms-2026-12-26).
 // And `utf8_valid`, whose loop is no storage's: its claim is decided with the program's, and nothing after reads into it.
-var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
+var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, charIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
 	"release-word": true, "release-key": true, "share": true, "alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}
 
 // isInstance says name is a theory's instance, whose terms stay where they are used: it is built once a machine and read back in another process, so it calls nothing the program it is

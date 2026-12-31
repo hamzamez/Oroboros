@@ -266,7 +266,7 @@ realize eq_string = js.eq_string
 
 What a line becomes when it is read, in messages of the compiler's own and in its tests, and in no file: `const` a host's constant, `implements` an `axiom S ⊆ T`,
 `underlying` the integers a host's named type is over, `link` the libraries every
-program is given, `big`, `limbs` and `shift` the subjects of a `repr`, `big+` and its like the host's operations on integers of any size, `text-grow`, `concat!` and `text-grown` a text written at its end (ADR 0295), and the backends `go`, `js`, `java` and `llvm`.
+program is given, `big`, `limbs` and `shift` the subjects of a `repr`, `big+` and its like the host's operations on integers of any size, `text-grow`, `concat!`, `concat-char!` and `text-grown` a text written at its end (ADR 0295), and the backends `go`, `js`, `java` and `llvm`.
 
 ## 10. Edge cases, and what each says
 

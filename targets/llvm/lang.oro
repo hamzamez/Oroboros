@@ -151,6 +151,51 @@ module lang {
         z = llvm.store_zero(llvm.offset(p, 8))
         str.at(p)
     }
+    // where t's n bytes lie with room for m more: where they are, or moved, and then their own region given back
+    fn text_with(t ∈ String, n ∈ 0..2^46, m ∈ 0..2^46) (ptr) {
+        p = llvm.pointer(str.address(t))
+        b = bytes(n + m, 1)
+        if text_fits(bytes(n, 1), b) { p } else {
+            c = text_room(b)
+            u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
+            loop i = 0 {
+                i >= n -> ()
+                else -> { text_put(llvm.offset(u, 8 + i), text_byte(llvm.offset(p, 8 + i))); again(i + 1) }
+            }
+            r = release(p, n, 1)
+            u
+        }
+    }
+    // text_char(t, c) is t ++ string_of(c), t's storage taken: c's UTF-8, one to four bytes (encode), written after t
+    pub fn text_char(t ∈ String, c ∈ 0..1114111) (String) {
+        n = len(str.utf8(t))
+        m = case { c < 128 -> 1; c < 2048 -> 2; c < 65536 -> 3; else -> 4 }
+        case {
+            n > 2^46 || n + m > os.max_len() -> llvm.trap()
+            else -> {
+                q = text_with(t, n, m)
+                e = llvm.offset(q, 8 + n)
+                case {
+                    c < 128 -> text_put(e, c)
+                    c < 2048 -> { text_put(e, 192 + llvm.sdiv(c, 64)); text_put(llvm.offset(q, 9 + n), 128 + llvm.srem(c, 64)) }
+                    c < 65536 -> {
+                        text_put(e, 224 + llvm.sdiv(c, 4096))
+                        text_put(llvm.offset(q, 9 + n), 128 + llvm.srem(llvm.sdiv(c, 64), 64))
+                        text_put(llvm.offset(q, 10 + n), 128 + llvm.srem(c, 64))
+                    }
+                    else -> {
+                        text_put(e, 240 + llvm.sdiv(c, 262144))
+                        text_put(llvm.offset(q, 9 + n), 128 + llvm.srem(llvm.sdiv(c, 4096), 64))
+                        text_put(llvm.offset(q, 10 + n), 128 + llvm.srem(llvm.sdiv(c, 64), 64))
+                        text_put(llvm.offset(q, 11 + n), 128 + llvm.srem(c, 64))
+                    }
+                }
+                z = llvm.store_zero(llvm.offset(q, 8 + n + m))
+                text_size(q, n + m)
+                str.at(q)
+            }
+        }
+    }
     pub fn text_add(t ∈ String, x ∈ String) (String) {
         y = str.utf8(x)
         n = len(str.utf8(t))
@@ -158,19 +203,7 @@ module lang {
         case {
             n > 2^46 || m > 2^46 || n + m > os.max_len() -> llvm.trap()
             else -> {
-                p = llvm.pointer(str.address(t))
-                a = bytes(n, 1)
-                b = bytes(n + m, 1)
-                q = if text_fits(a, b) { p } else {
-                    c = text_room(b)
-                    u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
-                    loop i = 0 {
-                        i >= n -> ()
-                        else -> { text_put(llvm.offset(u, 8 + i), text_byte(llvm.offset(p, 8 + i))); again(i + 1) }
-                    }
-                    r = release(p, n, 1)
-                    u
-                }
+                q = text_with(t, n, m)
                 loop i = 0 {
                     i >= m -> ()
                     else -> { text_put(llvm.offset(q, 8 + n + i), y[i]); again(i + 1) }

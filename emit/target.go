@@ -2248,7 +2248,7 @@ var bigOps = []struct {
 	{"trap-if", 1, false},
 
 	// A TEXT THAT GROWS (ir/growtext.go), where the host has one that is written at its end: made empty, written into, and read.
-	{"text-grow", 0, false}, {"concat!", 2, false}, {"text-grown", 1, false},
+	{"text-grow", 0, false}, {"concat!", 2, false}, {"concat-char!", 2, false}, {"text-grown", 1, false},
 }
 
 // findBySpelling returns the target's own primitive whose UNQUALIFIED name is
@@ -3978,6 +3978,7 @@ func checkVariadic(p Prim, path string) error {
 	case p.Variadic && !spreads:
 		return fmt.Errorf("%s: %s is variadic, so its template spreads the list into the host's call, "+
 			"%%s... or ...%%s (spec/variadic.md)", path, p.Name)
+	case !p.Variadic && spreads && p.Args[len(p.Args)-1] == "string": // a text is no list: `append(b, s...)` is given one value, its bytes (the Go specification, "Appending to and copying slices")
 	case !p.Variadic && spreads:
 		return fmt.Errorf("%s: %s's template spreads its last argument, %%s..., which is the host's "+
 			"variadic call: declare it variadic (spec/variadic.md)", path, p.Name)

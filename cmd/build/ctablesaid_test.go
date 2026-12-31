@@ -42,16 +42,15 @@ func TestWhatATableForCIsToldToWrite(t *testing.T) {
 	planted.Beside(t)
 	asked := []struct {
 		body, says, untold string
-		plant              *bool
 		mended, prints     string
 	}{
-		{"var a := array { 0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\nio.print_line(double.decimal(a[2]))", "which may be NaN or an infinity and is no number until it is read as one", "F64 is required here", &ir.PlantHostEntrySaidByKind,
+		{"var a := array { 0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\nio.print_line(double.decimal(a[2]))", "which may be NaN or an infinity and is no number until it is read as one", "F64 is required here",
 			"var a := array { 0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\nshow(a[2])", "0.25"},
-		{"show(held.weigh(array { 0.1, 0, 0 }, 3))", "or `round(num.F32, 0.1)` in a table given where the host reads llvm.float", "round it, `round(F64, 0.1)`", &ir.PlantTenthToldOneWay,
+		{"show(held.weigh(array { 0.1, 0, 0 }, 3))", "or `round(num.F32, 0.1)` in a table given where the host reads llvm.float", "round it, `round(F64, 0.1)`",
 			"show(held.weigh(array { round(num.F32, 0.1), 0, 0 }, 3))", "0.10000000149011612"},
-		{"var a := array { 0.0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\nif a[1] < 2 { io.print_int(1) } else { io.print_int(2) }", "each a number once `num.of_double` has read it", "is Array(Int), but Array(llvm.float) is required here", &ir.PlantWholeTableUntold,
+		{"var a := array { 0.0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\nif a[1] < 2 { io.print_int(1) } else { io.print_int(2) }", "each a number once `num.of_double` has read it", "is Array(Int), but Array(llvm.float) is required here",
 			"var a := array { 0.0 : _ ∈ 0..2 }\nheld.thirds(a, 3)\ncase num.of_double(a[1]) { 'some(x) -> { if x < 2 { io.print_int(1) } else { io.print_int(2) } }; 'none -> io.print_int(3) }", "1"},
-		{"var m := array { 0 : _ ∈ 0..2 }\nm[k mod 3] := 5\nshow(held.weigh(m, 3))", "`array { round(num.F32, m[i]) : i ∈ 0..len(m) - 1 }`", "is Array(Int), but Array(llvm.float) is required here", &ir.PlantWholeTableUntold,
+		{"var m := array { 0 : _ ∈ 0..2 }\nm[k mod 3] := 5\nshow(held.weigh(m, 3))", "`array { round(num.F32, m[i]) : i ∈ 0..len(m) - 1 }`", "is Array(Int), but Array(llvm.float) is required here",
 			"var m := array { 0 : _ ∈ 0..2 }\nm[k mod 3] := 5\nshow(held.weigh(array { round(num.F32, m[i]) : i ∈ 0..len(m) - 1 }, 3))", "10"},
 	}
 	for _, c := range asked {
@@ -69,12 +68,13 @@ func TestWhatATableForCIsToldToWrite(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for _, c := range asked {
-		*c.plant = true
+	plants := []*bool{&ir.PlantHostEntrySaidByKind, &ir.PlantTenthToldOneWay, &ir.PlantWholeTableUntold, &ir.PlantWholeTableUntold}
+	for i, c := range asked {
+		*plants[i] = true
 		if got := ctableRun(t, "windows", "", c.body); strings.Contains(got, c.says) || !strings.Contains(got, c.untold) {
 			t.Errorf("%s\nwith the fault, want %q and not the advice, got\n%s", c.body, c.untold, got)
 		}
-		*c.plant = false
+		*plants[i] = false
 	}
 }
 

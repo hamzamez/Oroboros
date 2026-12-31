@@ -68,7 +68,7 @@ algorithm by hand, Go / Windows; under 15% is no difference.
 |---|---|---|---|---|---|---|
 | `reach` | where one gets to from a place, and how | proven, but that a way is a shortest, tried | 1, by 1 | GBWJ | 1.05/1.07 (byhand) | `reach` |
 | `road` | the best way from a place | proven of the answer, by a certificate | 1 | GBWJ | .82/.95 (libowed) | `road` |
-| `ways` | the best of all ways, over a semiring | laws asked where given; that it is the best tried | 2 | GBWJ | owed | `ways` |
+| `ways` | the best of all ways, over a semiring | laws asked where given; that it is the best tried | 2 | GBWJ | 1.72/1.18 ([fourtimes](../gauntlet/results/fourtimes-2026-12-31.md)) | `ways` |
 | `relation` | pairs of names as sets | both | 1, by 1 | GBWJ | 1.01/1.03 (byhand) | `relation` |
 | `rules` | Datalog | tried against all that follows | 1 | GBWJ | owed | `rules` |
 | `prolog` | rules that take things apart | tried against another reading | 1 | GBWJ | 1.6 to 2.4 ([prolog](../gauntlet/results/prolog-2026-12-26.md)) | `prolog` |
@@ -80,13 +80,13 @@ algorithm by hand, Go / Windows; under 15% is no difference.
 | `chars` | what a character is, by its number | proven | 0, by 6 | with those | .81/1.97, mended by half since ([choice](../gauntlet/results/choice-2026-12-28.md)) | `chars` |
 | `texts` | trimmed, begins, ends, small letters | `inner` proven, the rest tried beside Go's | 4, by 3 | GBWJ | .80/**4.21**, mended by a quarter since (byhand) | `text`, decided |
 | `occurs` | how many of a table's bytes are x | proven | 0, by 2 | with those | none | inside `split` and `csv`, question 6 |
-| `split` | a text cut at another, and joined | tried | 3, by 1 | GBWJ | owed | `split` |
+| `split` | a text cut at another, and joined | tried | 3, by 1 | GBWJ | .83/.94 ([fourtimes](../gauntlet/results/fourtimes-2026-12-31.md)) | `split` |
 | `format` | widths, columns, grouping, bases | tried | 5 | GBWJ | 1.16/1.57, mended since ([render](../gauntlet/results/render-2026-12-28.md)) | `format` |
 | `hex` | bytes in base 16 | proven in `codec/hexlaw` | 9 | GBWJ | 1.16 of one pass, 1.8 of Go's own ([onepass](../gauntlet/results/onepass-2026-12-29.md)) | `hex` |
-| `utf16` | a text in units of 16 bits | a pair proven, texts tried | 2 | GBWJ | owed | `utf16` |
+| `utf16` | a text in units of 16 bits | a pair proven, texts tried | 2 | GBWJ | 1.15/1.33 ([fourtimes](../gauntlet/results/fourtimes-2026-12-31.md)) | `utf16` |
 | `csv` | a sheet: whole, by pieces, by its rows' record | tried, and beside Go's; **rows by record, asked since today** | 2 | GW; the module on B by its tests | .95 on Go (onepass) | `csv` |
 | `json` | any value as JSON and back | tried; **false until today** (§3) | 1 | GW; the module on B by its tests | owed | `json` |
-| `calendar` | a moment as a date, and back | proven, and beside Go's | 4 | GBWJ | owed | `calendar` |
+| `calendar` | a moment as a date, and back | proven, and beside Go's | 4 | GBWJ | 1.18/.73 ([fourtimes](../gauntlet/results/fourtimes-2026-12-31.md)) | `calendar` |
 
 ### The world
 

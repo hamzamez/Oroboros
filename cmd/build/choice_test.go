@@ -52,8 +52,29 @@ export fn main() {
 }
 `
 
+// the numbers of t that are not 0, kept in order, and how many they are: whether one is kept is asked twice, by what writes it and by the count
+const choiceAsked = `use io
+use time
+fn kept(t ∈ Array(0..255), b ∈ Array(0..255) inout) (r ∈ Nat) where len(t) <= len(b) {
+    loop i = 0, n = 0 invariant 0 <= n && n <= i {
+        i >= len(t) -> n
+        else -> {
+            c = t[i]
+            if c == 0 { () } else { b[n] := c }
+            again(i + 1, if c == 0 { n } else { n + 1 })
+        }
+    }
+}
+export fn main() {
+    k = if time.unix() < 0 { 2 } else { 1 }
+    var b := array { 0 : _ ∈ 0..999 }
+    n = kept(array { (i * 7 + k) mod 4 : i ∈ 0..999 }, b)
+    io.print_int(n * 1000 + b[0] * 100 + b[1] * 10 + b[2])
+}
+`
+
 // A CHOICE IS DATA OR CONTROL BY WHO READS IT (ir/llvm, chosen): a number chosen, and the truth value that chooses it, are computed; a truth value that only says where to go is made by going
-// there; and an arm that may fail is computed where it is taken.
+// there; a number chosen by what a branch is taken by already goes with the branch; and an arm that may fail is computed where it is taken.
 func TestAChoiceIsDataOrControl(t *testing.T) {
 	letters := 0
 	for i := 0; i < 1000; i++ {
@@ -63,6 +84,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	}
 	answersOn(t, choiceOfData, itoa(letters), "windows")
 	answersOn(t, choiceOfControl, "25", "windows")
+	answersOn(t, choiceAsked, "750132", "windows") // 1, 0, 3, 2 and again, the 0 not kept
 	answersOn(t, choiceOfWhatFails, "31 7 5 9223372036854775806", "windows", "windows32")
 	// the choices a program's own function computes
 	computed := func(src, f string) int {
@@ -87,6 +109,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	if n := computed(choiceOfData, "letters"); n < 4 {
 		t.Errorf("a count's choice and the three of its test are computed, and %d are", n)
 	}
+	asked := computed(choiceAsked, "kept")
 	control, fails := computed(choiceOfControl, "begins"), computed(choiceOfWhatFails, "over")
 	if !planted.Due(t) {
 		return
@@ -99,6 +122,7 @@ func TestAChoiceIsDataOrControl(t *testing.T) {
 	}{
 		{"PlantChoiceBranches", &llvm.PlantChoiceBranches, choiceOfData, "letters", func(n int) bool { return n < 4 }},
 		{"PlantControlComputed", &llvm.PlantControlComputed, choiceOfControl, "begins", func(n int) bool { return n > control }},
+		{"PlantAskedComputed", &llvm.PlantAskedComputed, choiceAsked, "kept", func(n int) bool { return n > asked }},
 		{"PlantAnyArmComputed", &llvm.PlantAnyArmComputed, choiceOfWhatFails, "over", func(n int) bool { return n > fails }}, // LLVM may put it behind a branch again, so its text is asked and not its answer
 	} {
 		*c.fault = true

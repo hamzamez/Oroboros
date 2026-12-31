@@ -317,6 +317,7 @@ type printer struct {
 	b       strings.Builder
 	choice  map[*ir.Stmt]bool      // chosen's answers
 	steered map[ir.V][]func() bool // of a truth value, whether each that reads it goes by it
+	asked   map[string]bool        // the questions a branch must be taken by (branched)
 	allocas []string
 	slots   map[ir.V]string // a joined value's alloca
 	names   map[ir.V]string // a value spelled other than %vN: a new table's pointer
@@ -918,7 +919,7 @@ func (p *printer) speculable(r *ir.Region, end ir.Term) bool {
 
 // chosen is whether an `if` whose value is read is a choice of two values, both computed. A CHOICE IS DATA OR CONTROL BY WHO READS IT: a truth value that only says where to go is made by
 // going there, the sooner the better (`c == 32 || c == 9 || …` before a branch: the tokenizer was 1.28 times slower with each comparison made), and a number, or a truth value that
-// chooses one, is computed, so that no branch is guessed (three counts of letters: 0.54; choice-2026-12-28).
+// chooses one, is computed, so that no branch is guessed (three counts of letters: 0.54; choice-2026-12-28). And a question a branch is taken by already is no guess saved (branched).
 func (p *printer) chosen(s *ir.Stmt) bool {
 	if PlantChoiceBranches {
 		return false
@@ -926,13 +927,60 @@ func (p *printer) chosen(s *ir.Stmt) bool {
 	if is, ok := p.choice[s]; ok {
 		return is
 	}
-	is := p.speculable(s.Sub[0], ir.TYield) && p.speculable(s.Sub[1], ir.TYield) && !slices.ContainsFunc(s.Res, p.steers)
+	is := p.speculable(s.Sub[0], ir.TYield) && p.speculable(s.Sub[1], ir.TYield) && !slices.ContainsFunc(s.Res, p.steers) && !p.branched(s.Args[0])
 	if p.choice == nil {
 		p.choice = map[*ir.Stmt]bool{}
 	}
 	p.choice[s] = is
 	return is
 }
+
+// branched is whether the question v answers is one a branch must be taken by, `if c == 0 { … } else { t[k] := c }` beside `if c == 0 { k } else { k + 1 }`: the choice costs nothing where the
+// branch went, and computed it is a wait for c at each round, the JSON tree 1.28 times slower (asked-2026-12-31). A must is an arm that writes, reads a table or calls, so it turns on no other
+// choice. PlantAskedComputed.
+func (p *printer) branched(v ir.V) bool {
+	if p.asked == nil {
+		p.asked = map[string]bool{}
+		p.f.Walk(func(r *ir.Region) {
+			must := func(c ir.V, a, b *ir.Region, t ir.Term) {
+				if !p.speculable(a, t) || !p.speculable(b, t) {
+					p.asked[p.question(c)] = true
+				}
+			}
+			if r.T == ir.TBranch {
+				must(r.Cond, r.Then, r.Else, ir.TContinue)
+			}
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == ir.OIf {
+					must(s.Args[0], s.Sub[0], s.Sub[1], ir.TYield)
+				}
+			}
+		})
+	}
+	return !PlantAskedComputed && p.asked[p.question(v)]
+}
+
+// question is a truth value by what it asks, a comparison by its sides, so that one written twice is one.
+func (p *printer) question(v ir.V) string {
+	v = p.pl.Res(v)
+	d := p.rowDefs()[v]
+	if d == nil || !d.Op.IsCmp() || d.Name != "" || len(d.Args) != 2 {
+		return fmt.Sprint(v)
+	}
+	side := func(a ir.V) string {
+		a = p.pl.Res(a)
+		if c := p.rowDefs()[a]; c != nil && c.Op == ir.OConst {
+			if n, ok := ir.ConstValue(c.Lit); ok {
+				return "= " + n.String()
+			}
+		}
+		return fmt.Sprint(a)
+	}
+	return fmt.Sprint(d.Op, " ", side(d.Args[0]), " ", side(d.Args[1]))
+}
+
+// PlantAskedComputed computes a choice whose question a branch is taken by (TestAChoiceIsDataOrControl).
+var PlantAskedComputed bool
 
 // steers is whether a branch is taken by v: it is the condition of one, or what an `if` answers that one is taken by.
 func (p *printer) steers(v ir.V) bool {

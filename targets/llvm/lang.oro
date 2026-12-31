@@ -134,9 +134,15 @@ module lang {
         y = (b - 1) | 63
         x & y > x ⊕ y
     }
-    // the power of two that holds b, or b where the address space has no such power
-    fn text_room(b ∈ 1..2^48) (1..2^49) {
-        c = loop c = 64 { c >= b -> c; c >= 2^48 -> b; else -> again(2 * c) }
+    // the power of two that holds b, 64 or more: each bit below b - 1's highest set, and one; or b where the address space has no such power
+    fn text_room(b ∈ 1..2^48) (1..2^48) {
+        x = (b - 1) | 63
+        y = x | llvm.udiv_nat(x, 2)
+        z = y | llvm.udiv_nat(y, 2^2)
+        u = z | llvm.udiv_nat(z, 2^4)
+        v = u | llvm.udiv_nat(u, 2^8)
+        w = v | llvm.udiv_nat(v, 2^16)
+        c = (w | llvm.udiv_nat(w, 2^32)) + 1
         if c <= os.max_bytes() { c } else { b }
     }
     pub fn text_new() (String) {

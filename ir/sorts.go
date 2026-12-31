@@ -368,7 +368,7 @@ func writesNumbers(tg *emit.Target, f *Func, s *Stmt) error {
 	p := tg.Prims.At(s.Name)
 	for j, a := range s.Args {
 		e := core.ArrayElem(unbuffer(f.Types[a]))
-		if j >= len(p.Args) || PlantHostWritesNumbers || !p.HostCall() || !tg.IsHostDouble(core.BufferElem(p.Args[j])) || !core.IsF64Set(e) && e != core.NumType || emit.KeepsElements(p, j) {
+		if PlantHostWritesNumbers || writesOf(tg, p, j) == "" || !core.IsF64Set(e) && e != core.NumType {
 			continue
 		}
 		set, x := core.ShowSet(core.BufferElem(p.Args[j])), "it"

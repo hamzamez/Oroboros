@@ -6,4 +6,8 @@
 module llvm/os {
     pub fn max_bytes() (0..2^63-1) { 2147483648 }
     pub fn max_len() (0..2^63-1) { 2147483639 }
+    // the largest block the process heap keeps when it is given back, less a page or two: 508 KB in 32 bits, measured (heapkept-2026-12-31)
+    pub fn heap_kept() (4096..2^20) { 516096 }
+    // 64 MB given back stay in the process heap (os.oro): the image's load configuration, winnt.h's IMAGE_LOAD_CONFIG_DIRECTORY, which the linker finds by this name
+    pub fn heap_keeps() () { host stmt "; what is given back stays in the heap" import "$_load_config_used = comdat any\n@_load_config_used = weak_odr constant { i32, [6 x i32], i32, [40 x i8] } { i32 72, [6 x i32] zeroinitializer, i32 67108864, [40 x i8] zeroinitializer }, comdat, align 4" }
 }

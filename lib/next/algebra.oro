@@ -103,9 +103,9 @@ pub fn folded_alike(S, a ∈ Array(S), b ∈ Array(S), n ∈ Nat, m ∈ Way(S)) 
     if n > 0 { assert folded_alike(S, a, b, n - 1, m) }
 }
 
-// CUT ANYWHERE: the first k things and the n after them, each put together, are the whole put together, for every way in which grouping does not matter. So two may take a part each.
-pub fn split(S, t ∈ Array(S), k ∈ Nat, n ∈ Nat, m ∈ Monoid(S)) () where k + n <= len(t)
+// CUT ANYWHERE: the first k things and the n after them, each put together, are the whole put together, for every way in which grouping does not matter. So two may take a part each. For a proof.
+pub fn parted(S, t ∈ Array(S), k ∈ Nat, n ∈ Nat, m ∈ Monoid(S)) () where k + n <= len(t)
     ensure folded(S, t, k + n, m) == m.op(folded(S, t, k, m), folded_from(S, t, k, n, m))
 {
-    if n > 0 { assert split(S, t, k, n - 1, m) }
+    if n > 0 { assert parted(S, t, k, n - 1, m) }
 }

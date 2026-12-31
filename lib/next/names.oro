@@ -6,7 +6,7 @@
 //   ns.known(s)                     'some(its number), or 'none where s was never numbered
 //   ns.name(k)                      the name whose number is k, where k < ns.size()
 //   ns.size()                       how many names there are
-//   ns.all()                        a table of them, the k-th that whose number is k
+//   ns.table()                      a table of them, the k-th that whose number is k
 //
 // A loop that numbers says `ns.ok()` in its invariant. What is asked of a number no name has is refused by the compiler.
 //
@@ -33,7 +33,7 @@ pub fn new() {
         known : fn(s) { a = host.hash(s); k = slot[place(t, h, slot, n, s, a)]; if k < 0 { 'none } else { 'some(held(k, n)) } },
         name : fn(k) { t[one(k, n)] },
         size : fn() { n },
-        all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
+        table : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
         ok : fn() { 0 <= n && n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t) }
     }
 }

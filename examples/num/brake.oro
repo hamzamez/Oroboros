@@ -1,11 +1,10 @@
 // brake: HOW FAR A CAR GOES BEFORE IT STANDS, and what its brakes take up: the way in the second before the foot is down, and v² / 2a after.
 //
 // A PROGRAM THAT NEEDED units (next/units): a speed in kilometres an hour, a way in metres and an energy in kilojoules, each brought to the other by the
-// formula and by nothing written beside it. The formulas are written as in a book (next/formula). Leave the 2a undivided, or add the speed in place of the way, and it does not compile.
+// formula and by nothing written beside it. The formulas are written as in a book (`formula`, of the same module). Leave the 2a undivided, or add the speed in place of the way, and it does not compile.
 use io
 use num
-use next/units
-use next/formula (formula, unit)
+use next/units (formula, unit)
 
 KMH     = unit { km/h }
 SLOWING = units.of(15 ÷ 2, 1, 0, -2)       // on a dry road, metres a second each second

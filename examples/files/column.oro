@@ -39,8 +39,8 @@ fn added(p ∈ String, name ∈ String) (String) {
         if at < 0 {
             case row.column(name) { 'some(j) -> { at := j; true }; 'none -> wrong("no column is named " ++ name) }
         } else if at >= row.width() { wrong("the row has " ++ decimal(row.width()) ++ " fields, and " ++ name ++ " is field " ++ decimal(at + 1)) } else {
-            case cents(row.text(at)) {
-                'none -> wrong(name ++ " is no amount: " ++ row.text(at))
+            case cents(row.at(at)) {
+                'none -> wrong(name ++ " is no amount: " ++ row.at(at))
                 'some(v) -> {
                     all = sum + v
                     if all < -MOST || all > MOST || n >= 2^50 { wrong("the sum is larger than this program counts") } else {

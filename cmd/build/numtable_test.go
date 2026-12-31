@@ -183,7 +183,7 @@ export fn main() () { n = if time.unix() < 0 { 1 } else { 3 }; case some(n) { 's
 	withFault(t, &eval.PlantOneFieldIsTheRecord, src, "3", "go")
 }
 
-// A SHEET'S ROWS ARE READ BY THEIR RECORD (next/csv): a field by its column's name, wherever the column stands; what is no row of it is said with its row and column; and what is written is read back.
+// A SHEET'S ROWS ARE READ BY THEIR RECORD (next/csv): a field by its column's name, wherever the column stands; what is no row of it is said with its row and column, and so is a row that ends before a field that must be there; and what is written is read back.
 func TestASheetsRowsAreRecords(t *testing.T) {
 	t.Parallel()
 	answersOn(t, `use io
@@ -195,7 +195,7 @@ fn said(s ∈ String) (String) {
     if len(b) > 2^40 { "long" } else {
         case csv.decode(b) {
             result.'err(e) -> csv.said(e)
-            result.'ok(t) -> case csv.records(Spent, t) { result.'ok(r) -> csv.of(Spent, r); result.'err(e) -> csv.lacks(e) ++ "\n" }
+            result.'ok(t) -> case csv.records(Spent, t) { result.'ok(r) -> csv.text(Spent, r); result.'err(e) -> csv.said(e) ++ "\n" }
         }
     }
 }
@@ -204,6 +204,7 @@ export fn main() () {
     io.print(said("Paid,Date,Amount,Rows\n"))
     io.print(said("Paid,Date,Amount,Rows,Rate,Left\ntrue,d,1,1,1,\ntrue,d,1,101,1,\n"))
     io.print(said("Paid,Date,Amount,Rows,Rate,Left\ntrue,d,1.255,1,1,\n"))
+    io.print(said("Rows,Rate,Amount,Paid,Date,Note\n1,1,1,true,,\n1,1,1,true,d\n1,1,1,true\n"))
 }
-`, `Amount,Date,Left,Note,Paid,Rate,Rows -950.00,2026-12-01,,"a, ""b""",true,1e-7,3 0.50,,,,false,2.5,100 no column is named Rate row 2: Rows cannot be "101" row 1: Amount cannot be "1.255"`, "go", "windows")
+`, `Amount,Date,Left,Note,Paid,Rate,Rows -950.00,2026-12-01,,"a, ""b""",true,1e-7,3 0.50,,,,false,2.5,100 no column is named Rate row 2: Rows cannot be "101" row 1: Amount cannot be "1.255" row 3 has no Date`, "go", "windows")
 }

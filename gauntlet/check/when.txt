@@ -25,8 +25,8 @@ cmd/build TestAFileIsSignedBesideIt own examples/win/sealed.oro targets/win32/wi
 cmd/build TestAFolderIsCopied own examples/files/copy.oro examples/files/du.oro examples/files/ls.oro examples/files/photos.oro lib/next/files.oro
 cmd/build TestAFolderIsListedAsItIs own examples/files/ lib/next/files.oro
 cmd/build TestAFolderIsRemovedAndNothingBesideIt own examples/files/copy.oro examples/files/du.oro examples/files/ls.oro examples/files/photos.oro lib/next/files.oro
-cmd/build TestAFormulaIsRefusedWhereItIsWrong own core/ examples/num/brake.oro ir/invariant.go ir/prove.go lib/next/formula.oro lib/next/units.oro presburger/
-cmd/build TestAFormulaIsWhatItSays own examples/num/brake.oro lib/next/formula.oro lib/next/units.oro
+cmd/build TestAFormulaIsRefusedWhereItIsWrong own core/ examples/num/brake.oro ir/invariant.go ir/prove.go lib/next/units.oro presburger/
+cmd/build TestAFormulaIsWhatItSays own examples/num/brake.oro lib/next/units.oro
 cmd/build TestAFractionIsMathBigs own examples/num/balance.oro lib/next/ratio.oro
 cmd/build TestAGenericTypeIsGos own examples/gosrc/api.oro examples/gosrc/typeck.oro targets/go/go/types.oro
 cmd/build TestAGrammarReadBackwards night examples/json/peg.oro examples/json/squeeze.oro examples/json/why.oro examples/num/calc.oro examples/text/alarms.oro examples/types/infer.oro lib/grammar.oro

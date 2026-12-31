@@ -32,12 +32,12 @@ fn work(dir ∈ String, sure ∈ Bool) (Bool) {
             var names := map(65536)
             var bad := false
             if len(t) > 30000 { console.complain("photos: more than 30000 names in one folder"); bad := true } else {
-                loop i = 0 { i >= len(t) -> (); else -> { names[texts.small(t[i].name)] := 1; again(i + 1) } }
+                loop i = 0 { i >= len(t) -> (); else -> { names[texts.lower(t[i].name)] := 1; again(i + 1) } }
                 loop i = 0 {
                     i >= len(t) -> ()
                     else -> {
                         e = t[i]
-                        end = texts.small(path.ending(e.name))
+                        end = texts.lower(path.ending(e.name))
                         case e.kind {
                             files.'file -> if picture(end) && calendar.FIRST <= e.changed && e.changed <= calendar.LAST {
                                 stem = time(calendar.of(e.changed))

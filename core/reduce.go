@@ -291,6 +291,8 @@ type Module struct {
 	record *[]string
 	// made are the target's definitions that encode a host's declaration (Form.Made)
 	made map[string]bool
+	// hides is Form.Hides of the file it was read from, nil where none
+	hides func() string
 	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
 	trees map[string]Expr
 	// ofSet are the definitions that are the values of the module's sets (Form.OfSet), whose names a header may write
@@ -466,6 +468,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			// `use holder/inner` names the file it reads.
 			declared := false
 			for _, m := range subMods {
+				m.hides = sub[0].Hides
 				switch {
 				case m.Path == "" && len(m.Defs) == 0:
 					// the empty anonymous scope every file starts with
@@ -1810,7 +1813,11 @@ func checkExported(mods []*Module, path, name string) error {
 				return fmt.Errorf("module %s defines %s and does not make it `pub`: a declaration is private "+
 					"to its module unless marked `pub` (ADR 0078)", path, ShowName(name))
 			}
-			return fmt.Errorf("module %s has no member %s", path, ShowName(name))
+			says := ""
+			if m.hides != nil {
+				says = m.hides()
+			}
+			return fmt.Errorf("module %s has no member %s%s", path, ShowName(name), says)
 		}
 		return nil
 	}

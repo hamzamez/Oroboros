@@ -97,7 +97,7 @@ func TestALawKnownTwiceIsOneLaw(t *testing.T) {
 	was := ir.NoCache
 	ir.NoCache = true
 	defer func() { ir.NoCache = was }()
-	const src = "use next/algebra\nfn L(t ∈ Array(0..255), k ∈ 0..len(t)) () ensure 0 <= k { assert algebra.split(0..255, t, k, len(t) - k, algebra.modulo(256).plus) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+	const src = "use next/algebra\nfn L(t ∈ Array(0..255), k ∈ 0..len(t)) () ensure 0 <= k { assert algebra.parted(0..255, t, k, len(t) - k, algebra.modulo(256).plus) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
 	made := func() int {
 		n := ir.InstancesMade.Get()
 		if err := logicGen(t, src); err != nil {

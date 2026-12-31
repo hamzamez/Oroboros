@@ -115,7 +115,7 @@ fn wrong(seed ∈ 1..2147483646, sep ∈ csv.Separator) (0..9) {
                         i >= 3 -> 0
                         csv.width(t, i) != widths[i] -> 3
                         else -> {
-                            same = loop j = 0 { j >= csv.width(t, i) || j >= 4 -> true; csv.text(t, i, j) == fields[4 * i + j] -> again(j + 1); else -> false }
+                            same = loop j = 0 { j >= csv.width(t, i) || j >= 4 -> true; csv.at(t, i, j) == fields[4 * i + j] -> again(j + 1); else -> false }
                             if same { again(i + 1) } else { 4 }
                         }
                     }
@@ -192,7 +192,7 @@ export fn main() {
                     result.'ok(t) -> {
                         io.print_line(loop i = 0, w = "" {
                             i >= csv.rows(t) -> w
-                            else -> again(i + 1, loop j = 0, w = w ++ (if i == 0 { "" } else { "\n" }) { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(csv.text(t, i, j))) })
+                            else -> again(i + 1, loop j = 0, w = w ++ (if i == 0 { "" } else { "\n" }) { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(csv.at(t, i, j))) })
                         })
                         case os.WriteFile(av[2], csv.encode(t)) { result.'ok(u) -> 0; result.'err(e) -> 1 }
                     }

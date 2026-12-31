@@ -36,7 +36,7 @@ use next/algebra
 // ---- the tree ---------------------------------------------------------------
 
 // What the nodes of t say of the first k things: node k, t[k - 1], is of those from k & (k - 1) to k - 1, and the nodes before it
-// say the others.
+// say the others. For a proof.
 pub fn before(S, t ∈ Array(S), k ∈ 0..len(t), m ∈ algebra.Way(S)) (S) {
     if k <= 0 { m.unit } else { m.op(before(S, t, k & (k - 1), m), t[k - 1]) }
 }
@@ -86,7 +86,7 @@ fn put(S, t ∈ Array(S) inout, i ∈ Nat, x ∈ S, m ∈ algebra.Commutative(S)
 
 // ---- the tree of a table ----------------------------------------------------
 
-// A tree whose nodes are all unit is that of a table of units.
+// A tree whose nodes are all unit is that of a table of units. For a proof.
 pub fn empty(S, t ∈ Array(S), n ∈ Nat, m ∈ algebra.Monoid(S)) ()
     where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : t[k] == m.unit)
     ensure ∀ k ∈ 0..n : before(S, t, k, m) == m.unit && algebra.folded(S, t, k, m) == m.unit

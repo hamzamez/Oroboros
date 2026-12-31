@@ -2,7 +2,7 @@
 //
 //   use next/csv
 //   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(e)) }
-//   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.rows(t) rows, csv.width(t, i) fields
+//   csv.at(t, i, j)                                               // field j of row i, both from 0; csv.rows(t) rows, csv.width(t, i) fields
 //   case csv.column(t, "Amount") { 'some(j) -> …; 'none -> … }    // which field of the first row says so
 //   sheet = csv.new(44, 65536, fn(row) { … })                     // a sheet by pieces, its rows one after another, however large it is
 //   w = w ++ csv.row(array { "Rent, December", "950" })           // `"Rent, December",950` and the line's end
@@ -17,7 +17,7 @@
 // AN EMPTY LINE IS A ROW OF ONE EMPTY FIELD, since a table of one column has such rows; `row` writes it `""`, which readers that pass over empty lines read too. A line's end within a
 // field is kept as it is. The last row may lack its line's end. What is refused is said in `Fault`, with its line.
 //
-// A table is held as three tables: the bytes of all fields one after another, where each field ends, and up to which field each row goes. `decode` proves it makes one, so `text`
+// A table is held as three tables: the bytes of all fields one after another, where each field ends, and up to which field each row goes. `decode` proves it makes one, so `at`
 // needs no more than i and j in their ranges.
 //
 // The law is tried on random tables, and against Go's encoding/csv (cmd/build/nextcodec_test.go).
@@ -42,8 +42,10 @@ pub set Table = set { t ∈ Flat : len(t.bytes) <= 2^40 && len(t.ends) <= 2^42 &
     (∀ i ∈ 0..len(t.rows) - 1 : ∀ j ∈ 0..len(t.rows) - 1 : i < j ⇒ t.rows[i] < t.rows[j]) }
 
 // what is no table, each with its line, from 1: a quote with no other, a quote in a field that begins without one, more after a field's last quote, a carriage return alone, bytes that are no
-// UTF-8; and of a sheet read by pieces, a row longer than was said
-pub set Fault = 'open(Nat) ∪ 'inside(Nat) ∪ 'after(Nat) ∪ 'alone(Nat) ∪ 'no_text(Nat) ∪ 'long(Nat)
+// UTF-8; and of a sheet read by pieces, a row longer than was said. And why a table is none of a record's: no column of a field's name, a row that ends before a field that must be there, or a
+// cell that is not of its field's set, the row counted from 0, which is the names'
+pub set Fault = 'open(Nat) ∪ 'inside(Nat) ∪ 'after(Nat) ∪ 'alone(Nat) ∪ 'no_text(Nat) ∪ 'long(Nat) ∪
+    'column(String) ∪ 'short(record { row ∈ Nat, name ∈ String }) ∪ 'cell(record { row ∈ Nat, name ∈ String, text ∈ String })
 
 // the field whose first quote is at i, its text to out from p: the place after its last quote, or i where it has none, and where its text ends
 fn quoted(b ∈ Array(Byte), i ∈ Nat, out ∈ Array(Byte) inout, p ∈ Nat) (j ∈ Nat, q ∈ Nat) where i < len(b) && p <= i && len(out) == len(b)
@@ -170,7 +172,7 @@ fn first(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < len(t.rows) ensure r < 
 pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < rows(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
 
 // field j of row i
-pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < rows(t) && j < width(t, i) {
+pub fn at(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < rows(t) && j < width(t, i) {
     k = first(t, i) + j
     lo = if k == 0 { 0 } else { t.ends[k - 1] }
     hi = t.ends[k]
@@ -180,11 +182,11 @@ pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < rows(t) && j <
 // the column of the first row whose field is name
 pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) ensure ∀ j ∈ Nat : r == 'some(j) ⇒ 0 < rows(t) && j < width(t, 0) {
     if rows(t) == 0 { 'none } else {
-        loop j = 0 { j >= width(t, 0) -> 'none; text(t, 0, j) == name -> 'some(j); else -> again(j + 1) }
+        loop j = 0 { j >= width(t, 0) -> 'none; at(t, 0, j) == name -> 'some(j); else -> again(j + 1) }
     }
 }
 
-// what is wrong, and in which line, for a person to read
+// what is wrong, and in which line or row, for a person to read
 pub fn said(e ∈ Fault) (String) {
     line = fn(n, s) { "line " ++ decimal(n) ++ ": " ++ s }
     case e {
@@ -194,6 +196,9 @@ pub fn said(e ∈ Fault) (String) {
         'alone(n) -> line(n, "a carriage return with no newline after it")
         'no_text(n) -> line(n, "the bytes are no UTF-8")
         'long(n) -> line(n, "a row longer than this program takes, or a quote that has no other")
+        'column(name) -> "no column is named " ++ name
+        'short(c) -> "row " ++ decimal(c.row) ++ " has no " ++ c.name
+        'cell(c) -> "row " ++ decimal(c.row) ++ ": " ++ c.name ++ " cannot be \"" ++ c.text ++ "\""
     }
 }
 
@@ -286,23 +291,13 @@ pub fn row(fields ∈ Array(String)) (String) where len(fields) >= 1 { row_by(fi
 // --- rows as records -----------------------------------------------------------------------------------------------------------------------
 
 //   set Spent = record { Date ∈ String, Amount ∈ D(2, -10^9..10^9), Note ∈ Option(String) }
-//   case csv.records(Spent, t) { result.'ok(rows) -> rows[0].Amount …; result.'err(e) -> io.print_line(csv.lacks(e)) }
-//   csv.of(Spent, rows)                                           // "Amount,Date,Note" and a line for each
+//   case csv.records(Spent, t) { result.'ok(rows) -> rows[0].Amount …; result.'err(e) -> io.print_line(csv.said(e))  }
+//   csv.text(Spent, rows)                                         // "Amount,Date,Note" and a line for each
 //
 // The first row names the columns, and a record's fields are found by those names, in whatever order they stand; a column that is no field's is passed over. A field is a number, a Bool, a text, or an Option of one, which is 'none where the
-// cell is empty or there is no such column. records(S, the table of of(S, rows)) is 'ok(rows), but that an Option(String)'s 'some("") is read as 'none, for a sheet writes both alike.
+// cell is empty, or there is no such column, or the row ends before it: where a field is no Option each row is to reach it. records(S, the table of text(S, rows)) is 'ok(rows), but that an Option(String)'s 'some("") is read as 'none, for a sheet writes both alike.
 
-// why a table is no table of S: no column of a field's name, or a cell that is not of its field's set, its row counted from 0, which is the names'
-pub set Lack = 'column(String) ∪ 'cell(record { row ∈ Nat, name ∈ String, text ∈ String })
-
-pub fn lacks(e ∈ Lack) (String) {
-    case e {
-        'column(name) -> "no column is named " ++ name
-        'cell(c) -> "row " ++ decimal(c.row) ++ ": " ++ c.name ++ " cannot be \"" ++ c.text ++ "\""
-    }
-}
-
-pub fn records(S, t ∈ Table) (result.Result(Array(S), Lack)) {
+pub fn records(S, t ∈ Table) (result.Result(Array(S), Fault)) {
     case S {
         record { l ∈ T } -> {
             at = record { l : place(t, l) }
@@ -312,9 +307,12 @@ pub fn records(S, t ∈ Table) (result.Result(Array(S), Lack)) {
             if j < len(names) { result.'err('column(names[j])) } else {
                 (i, k) = loop i = 1 invariant 1 <= i {
                     i >= n -> (0, 0)
-                    else -> { k = first_of(array { !fits(T, cell(t, i, at.l)) : l }); if k < len(names) { (i, k) } else { again(i + 1) } }
+                    else -> { k = first_of(array { at.l >= width(t, i) && !optional(T) || !fits(T, cell(t, i, at.l)) : l }); if k < len(names) { (i, k) } else { again(i + 1) } }
                 }
-                if i > 0 && k < len(names) { result.'err('cell(record { row : i, name : names[k], text : array { cell(t, i, at.l) : l }[k] })) } else {
+                if i > 0 && k < len(names) {
+                    j = array { at.l : l }[k]
+                    result.'err(if j >= width(t, i) { 'short(record { row : i, name : names[k] }) } else { 'cell(record { row : i, name : names[k], text : cell(t, i, j) }) })
+                } else {
                     result.'ok(array { record { l : value(T, cell(t, i + 1, at.l)) } : i ∈ 0..(if n < 1 { 0 } else { n - 1 }) - 1 })
                 }
             }
@@ -323,14 +321,14 @@ pub fn records(S, t ∈ Table) (result.Result(Array(S), Lack)) {
 }
 
 // the rows as a file, their names first
-pub fn of(S, xs ∈ Array(S)) (String) {
+pub fn text(S, xs ∈ Array(S)) (String) {
     case S {
         record { l ∈ T } -> loop i = 0, w = row(array { l : l }) invariant 0 <= i { i >= len(xs) -> w; else -> again(i + 1, w ++ row(array { written(T, xs[i].l) : l })) }
     }
 }
 
 fn place(t ∈ Table, name ∈ String) (r ∈ -1..2^42) { case column(t, name) { 'some(j) -> if j <= 2^42 { j } else { -1 }; 'none -> -1 } }
-fn cell(t ∈ Table, i ∈ Nat, j ∈ Int) (String) { if i < rows(t) && 0 <= j && j < width(t, i) { text(t, i, j) } else { "" } }
+fn cell(t ∈ Table, i ∈ Nat, j ∈ Int) (String) { if i < rows(t) && 0 <= j && j < width(t, i) { at(t, i, j) } else { "" } }
 fn first_of(t ∈ Array(Bool)) (r ∈ Nat) { loop i = 0 invariant 0 <= i { i >= len(t) || t[i] -> i; else -> again(i + 1) } }
 
 fn optional(S) (Bool) { case S { Option(T) -> true; else -> false } }
@@ -371,7 +369,7 @@ fn value(S, s ∈ String) (S) {
 // --- a sheet by pieces ---------------------------------------------------------------------------------------------------------------------
 
 //   sheet = csv.new(44, 65536, fn(row) {                                 // rows whose fields are commas apart, and none longer than 65536
-//       row.width()  row.text(j)  row.column("Amount")  row.line()       // as of a table's row; the line it begins in, from 1
+//       row.width()  row.at(j)    row.column("Amount")  row.line()       // as of a table's row; the line it begins in, from 1
 //       true                                                             // go on
 //   })
 //   files.reading_into(p, 2^20, sheet)                            // sheet.put(b) of each piece b, from wherever they come
@@ -408,10 +406,10 @@ fn turn(q ∈ Int, c ∈ Int, sep ∈ Int) (r ∈ Int) {
     }
 }
 
-// where it stands after the bytes a to h - 1 of b, if it stood at q
+// where it stands after the bytes a to h - 1 of b, if it stood at q. For a proof.
 pub fn after(q ∈ Int, b ∈ Array(Int), a ∈ Nat, h ∈ Nat, sep ∈ Int) (Int) { if h <= a { q } else { turn(after(q, b, a, h - 1, sep), b[h - 1], sep) } }
 
-// THE LAW: where t is x and then y, whoever read x and reads y from there stands where he would who read t.
+// THE LAW: where t is x and then y, whoever read x and reads y from there stands where he would who read t. For a proof.
 pub fn cut(q ∈ Int, t ∈ Array(Int), x ∈ Array(Int), y ∈ Array(Int), n ∈ Nat, sep ∈ Int) ()
     where len(t) == len(x) + len(y) && n <= len(y) && (∀ i ∈ 0..len(x) - 1 : t[i] == x[i]) && (∀ i ∈ 0..len(y) - 1 : t[len(x) + i] == y[i])
     ensure after(q, t, 0, len(x) + n, sep) == after(after(q, x, 0, len(x), sep), y, 0, n, sep)
@@ -501,7 +499,7 @@ pub fn new(sep ∈ Separator, most ∈ 1..2^30, visit) {
             one[0] := k
             t ∈ Table = record { bytes : out[0:p], ends : ends[0:k], rows : one }
             l = from
-            on := visit(record { width : fn() { width(t, 0) }, text : fn(j) { text(t, 0, j) }, column : fn(name) { column(t, name) }, line : fn() { l } })
+            on := visit(record { width : fn() { width(t, 0) }, at : fn(j) { at(t, 0, j) }, column : fn(name) { column(t, name) }, line : fn() { l } })
             p := 0
             k := 0
             from := line

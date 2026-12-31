@@ -7,7 +7,7 @@
 //   x = open.pop()            one with the least key, which is then no more in it, where open.size() > 0
 //   open.least()              the same one, looked at, where open.size() > 0
 //   open.key(x)               the key x has, or had when it was last in it
-//   open.holds(x)             whether x is in it
+//   open.has(x)               whether x is in it
 //
 // next/heap holds numbers, any of them as often as it was put in, and what its order reads of one must not change while it is there. This holds each thing once at most,
 // and its key is what changes. A search that finds a better way to a place it has found before says so with `offer`, and needs room for the places and not for all the
@@ -26,7 +26,7 @@
 //   keyed.set_key(q, x, k, keyed.parent)
 //   keyed.offer(q, x, k, keyed.parent)
 //   x = keyed.pop(q, keyed.parent)            where q.size > 0
-//   keyed.holds(q, x)
+//   keyed.has(q, x)
 //   fn nearest(q ∈ keyed.Keyed(up) inout, up ∈ keyed.Tree) () { … }          given `keyed.parent` too
 //
 // (`parent` is given, and not read where it is defined, for the proof's sake: of (k - 1) / 2 it asks two things alone, `Tree`, and read as it stands it is twice as dear to compile.)
@@ -37,12 +37,12 @@
 
 // ---- the queue, lent as one thing -------------------------------------------
 
-// Where the parent of the one at k stands, for k above 0. The proofs read no more of it than `Tree` says: it is before k, and none has more than two children.
+// Where the parent of the one at k stands, for k above 0. The proofs read no more of it than `Tree` says: it is before k, and none has more than two children. For a proof.
 pub fn parent(k) { (k - 1) / 2 }
 pub set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k) < k && k <= 2 * up(k) + 2 }
 
 // Whether the tables are a queue as far as its n-th place: thing h[i] stands at i with its key, thing v stands at place[v], and no parent of the first `size` is
-// after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one truth of it, and not what it is made of (`opened`, `closed`).
+// after its child. Said by itself at one fewer, so that whoever keeps a queue carries this one truth of it, and not what it is made of (`opened`, `closed`). For a proof.
 pub fn sound(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ fn(k ∈ Nat) (Nat) pure) (Bool) {
     if n == 0 { len(place) == len(h) && len(a) == len(h) && len(key) == len(h) && 0 <= size && size <= len(h) }
     else { sound(a, h, place, key, size, n - 1, up) && 0 <= h[n - 1] && h[n - 1] < len(h) && place[h[n - 1]] == n - 1 && a[n - 1] == key[h[n - 1]] &&
@@ -54,27 +54,27 @@ pub set Keyed(up) = set { q ∈ record { items ∈ Array(Nat), ranks ∈ Array(I
     sound(q.ranks, q.items, q.place, q.key, q.size, len(q.items), up) && len(q.ranks) == len(q.items) && len(q.place) == len(q.items) && len(q.key) == len(q.items) && q.size <= len(q.items) }
 
 // Whether v is in it.
-pub fn holds(q, v) { q.place[v] < q.size }
+pub fn has(q, v) { q.place[v] < q.size }
 
 // x has the key k from here on, whether it was there or not.
 pub fn set_key(q ∈ Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ Tree) ()
     where x < len(q.key)
-    ensure len(q'.key) == len(q.key) && q'.size == q.size + (if holds(q, x) { 0 } else { 1 }) && q'.key[x] == k &&
-        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) || v == x)
+    ensure len(q'.key) == len(q.key) && q'.size == q.size + (if has(q, x) { 0 } else { 1 }) && q'.key[x] == k &&
+        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : has(q', v) ⇔ has(q, v) || v == x)
 { set_in(q.ranks, q.items, q.place, q.key, q.size, x, k, up) }
 
 // x has the key k from here on, if that is less than its own, and is in it then. Whether it is.
 pub fn offer(q ∈ Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ Tree) (less ∈ Bool)
     where x < len(q.key)
     ensure len(q'.key) == len(q.key) && q.size <= q'.size && (less ⇔ k < q.key[x]) && q'.key[x] == (if k < q.key[x] { k } else { q.key[x] }) &&
-        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) || v == x && k < q.key[x])
+        (∀ v ∈ 0..len(q.key) - 1 : v != x ⇒ q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : has(q', v) ⇔ has(q, v) || v == x && k < q.key[x])
 { if k < q.key[x] { set_key(q, x, k, up); true } else { false } }
 
 // One whose key is the least, which is then no more there.
 pub fn pop(q ∈ Keyed(up) inout, up ∈ Tree) (x ∈ Nat)
     where 0 < q.size
-    ensure len(q'.key) == len(q.key) && q'.size == q.size - 1 && x < len(q.key) && holds(q, x) && (∀ v ∈ 0..len(q.key) - 1 : holds(q, v) ⇒ q.key[x] <= q.key[v]) &&
-        (∀ v ∈ 0..len(q.key) - 1 : q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : holds(q', v) ⇔ holds(q, v) && v != x)
+    ensure len(q'.key) == len(q.key) && q'.size == q.size - 1 && x < len(q.key) && has(q, x) && (∀ v ∈ 0..len(q.key) - 1 : has(q, v) ⇒ q.key[x] <= q.key[v]) &&
+        (∀ v ∈ 0..len(q.key) - 1 : q'.key[v] == q.key[v]) && (∀ v ∈ 0..len(q.key) - 1 : has(q', v) ⇔ has(q, v) && v != x)
 { pop_in(q.ranks, q.items, q.place, q.key, q.size, up) }
 
 // ---- of its own, for as long as the block it is made in: things 0 to m - 1, the key of each `far` ----
@@ -92,7 +92,7 @@ pub fn new(m ∈ Nat, far ∈ Int) {
         pop : fn() { pop(q, parent) },
         least : fn() { q.items[top(q.size)] },
         key : fn(x) { q.key[x] },
-        holds : fn(x) { holds(q, x) },
+        has : fn(x) { has(q, x) },
         size : fn() { q.size },
         ok : fn() { sound(q.ranks, q.items, q.place, q.key, q.size, m, parent) && len(q.items) == m && len(q.ranks) == m && len(q.place) == m && len(q.key) == m && 0 <= q.size && q.size <= m }
     }
@@ -227,6 +227,7 @@ fn opened(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Arra
 {
     if n > 0 { assert opened(a, h, place, key, size, n - 1, up) }
 }
+// For a proof.
 pub fn closed(a ∈ Array(Int), h ∈ Array(Int), place ∈ Array(Int), key ∈ Array(Int), size ∈ Int, n ∈ Nat, up ∈ Tree) ()
     where n <= len(h) && 0 <= size && size <= len(h) && matched(a, h, place, key) && (∀ k ∈ 1..size - 1 : a[up(k)] <= a[k])
     ensure sound(a, h, place, key, size, n, up)

@@ -37,7 +37,7 @@ fn wrong(h ∈ 1..4000, w ∈ 1..4000, m ∈ 1..9, long ∈ 0..3000) {
                 else -> {
                     (a, c) = loop j = 0, c = 0 {
                         j >= csv.width(t, i + o) || j > 4000 -> (j, c)
-                        else -> again(j + 1, if csv.text(t, i + o, j) == (if (i * w + j) % m == 0 { string_of(letter(i, j)) } else { "" }) { c } else { c + 1 })
+                        else -> again(j + 1, if csv.at(t, i + o, j) == (if (i * w + j) % m == 0 { string_of(letter(i, j)) } else { "" }) { c } else { c + 1 })
                     }
                     again(i + 1, all + a, bad + c)
                 }

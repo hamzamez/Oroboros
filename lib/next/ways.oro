@@ -1,8 +1,8 @@
 // ways: THE BEST OF ALL WAYS FROM ANY PLACE TO ANY OTHER, for what one means by best.
 //
 //   use next/ways
-//   d = ways.close(ways.table(n, from, to, km, ways.shortest), n, ways.shortest)     d[i * n + j] is how far it is from i to j
-//   d = ways.close(ways.table(n, from, to, tonnes, ways.widest), n, ways.widest)     and what the best way there bears
+//   d = ways.close(ways.of(n, from, to, km, ways.shortest), n, ways.shortest)     d[i * n + j] is how far it is from i to j
+//   d = ways.close(ways.of(n, from, to, tonnes, ways.widest), n, ways.widest)     and what the best way there bears
 //   v = ways.onward(start, from, to, days, ways.longest)                             roads that only go on: when each can begin
 //
 // WHAT IT IS. A road is worth a number. What two roads are worth, one after the other, is `times`, and a choice of two ways is `plus`; to stay where one is is worth `times.unit`,
@@ -91,7 +91,7 @@ pub fn onward(start ∈ Array(Weight), tail ∈ Array(0..2^26-1), head ∈ Array
 }
 
 // The table `close` reads, out of roads: no way between two places that no road joins, staying from a place to itself, and the choice where two do.
-pub fn table(n ∈ 0..2^12, tail ∈ Array(0..2^12-1), head ∈ Array(0..2^12-1), cost ∈ Array(Weight), w ∈ Choice(0..2^31-1)) (d ∈ Array(Weight))
+pub fn of(n ∈ 0..2^12, tail ∈ Array(0..2^12-1), head ∈ Array(0..2^12-1), cost ∈ Array(Weight), w ∈ Choice(0..2^31-1)) (d ∈ Array(Weight))
     where len(head) == len(tail) && len(cost) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n && head[e] < n)
     ensure len(d) == n * n
 {

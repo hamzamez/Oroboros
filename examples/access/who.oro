@@ -48,7 +48,7 @@ fn read(now ∈ Int) (all ∈ Array(String), member ∈ rel.Relation, granted �
         }
     }
     editors = rel.row(ns.number("editors"), ns.number("staff"))
-    (ns.all(), rel.of(alloc(member[0:m])), rel.of(alloc(granted[0:g])), rel.of(array { editors }))
+    (ns.table(), rel.of(alloc(member[0:m])), rel.of(alloc(granted[0:g])), rel.of(array { editors }))
 }
 
 // WHO READS WHAT, by rules.

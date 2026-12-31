@@ -13,7 +13,7 @@ import (
 //
 // A table is a function on [0, len(b)), and `array { b[i] : i ∈ 0..len(b)-1 }` is b, by extensionality. Where neither is stored into again, one name serves for both, and who owns the storage, who gives it back and where
 // a second one is needed after all is what the passes behind this one decide of any value with two uses (contract.go, release.go). A text made of a table is written so on the LLVM layer (`lang.text_v`), a String being the
-// table of its UTF-8 (ADR 0117): each step of a library that goes from a text to a text made its table, copied it, and gave the first back. Of `texts.small(texts.trimmed(s))` that was four regions where two are written.
+// table of its UTF-8 (ADR 0117): each step of a library that goes from a text to a text made its table, copied it, and gave the first back. Of `texts.lower(texts.trimmed(s))` that was four regions where two are written.
 //
 // How wide the entries are is chosen after this, once for a table, by all that reads it (ADR 0083), so what a host's functions ask of the two has to be one width. b is a table of this function's own, made by a rule or a buffer closed, so that what is handed on is its to give; a table given to it is another's.
 

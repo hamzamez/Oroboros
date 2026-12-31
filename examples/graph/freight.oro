@@ -50,11 +50,11 @@ fn network() {
 export fn main() {
     (tail, head, km, tonnes) = network()
     n = TOWNS
-    far = ways.close(ways.table(n, tail, head, km, ways.shortest), n, ways.shortest)
-    load = ways.close(ways.table(n, tail, head, tonnes, ways.widest), n, ways.widest)
+    far = ways.close(ways.of(n, tail, head, km, ways.shortest), n, ways.shortest)
+    load = ways.close(ways.of(n, tail, head, tonnes, ways.widest), n, ways.widest)
 
     // what a lorry of forty tonnes may drive on
-    heavy = ways.close(ways.table(n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }, ways.shortest), n, ways.shortest)
+    heavy = ways.close(ways.of(n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }, ways.shortest), n, ways.shortest)
 
     (worst, at) = loop p = 0, worst = 0, at = 0 invariant 0 <= p && 0 <= at && at < n * n { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
     io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km")

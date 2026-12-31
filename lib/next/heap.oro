@@ -60,7 +60,7 @@ pub fn pop(S, q ∈ Heap(S, c) inout, c ∈ order.Preorder(S)) (x ∈ S)
         (∀ k ∈ 0..q.size - 1 : c(x, q.items[k]) <= 0) && (∀ k ∈ 0..q'.size - 1 : c(x, q'.items[k]) <= 0) &&
         (∀ y ∈ S : sort.count(S, q'.items, q'.size, y) == sort.count(S, q.items, q.size, y) - (if y == x { 1 } else { 0 }))
 {
-    assert least(S, q, c, q.size)
+    assert none_less(S, q, c, q.size)
     x = q.items[0]
     swap(S, q.items, 0, q.size - 1, q.size)
     q.size := q.size - 1
@@ -77,12 +77,12 @@ pub fn arrange(S, q ∈ record { items ∈ Array(S), size ∈ Nat } inout, c ∈
     arranged(S, q.items, q.size, c, fn(k) { (k - 1) / 2 })
 }
 
-// The first of a heap is before or beside every other: j of them, by the parent of the last.
-pub fn least(S, q ∈ Heap(S, c), c ∈ order.Preorder(S), j ∈ Nat) ()
+// The first of a heap is before or beside every other: j of them, by the parent of the last. For a proof.
+pub fn none_less(S, q ∈ Heap(S, c), c ∈ order.Preorder(S), j ∈ Nat) ()
     where j <= q.size
     ensure ∀ k ∈ 0..j - 1 : c(q.items[0], q.items[k]) <= 0
 {
-    if j > 1 { assert least(S, q, c, j - 1); assert through(S, q, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(q.items[0], q.items[0]) == 0 }
+    if j > 1 { assert none_less(S, q, c, j - 1); assert through(S, q, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(q.items[0], q.items[0]) == 0 }
 }
 fn through(S, q ∈ Heap(S, c), c ∈ order.Preorder(S), k ∈ Nat, p ∈ Nat) ()
     where p < k && k < q.size && c(q.items[0], q.items[p]) <= 0 && c(q.items[p], q.items[k]) <= 0

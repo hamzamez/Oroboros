@@ -30,7 +30,6 @@ fn word(s0 ∈ 1..2147483646) (v ∈ 0..2^48-1, s ∈ 1..2147483646) {
 `
 
 const intProgram = `use int
-use next/numeral
 use io
 ` + drawing + `
 fn each(show) {
@@ -38,16 +37,13 @@ fn each(show) {
 }
 fn wide(show) { ignore(loop k = 0, s0 = SEED { k >= 60 -> s0; else -> { x = next(s0); y = next(x); show(x * 2^40, y * 2^30, k % 50 + 2); again(k + 1, y) } }) }
 export fn main() {
-    io.print_line(decimal(int.gcd(0, 0)) ++ decimal(int.gcd(0, 5)) ++ decimal(int.gcd(5, 0)) ++ decimal(int.lcm(0, 0)) ++ decimal(int.lcm(0, 5)) ++ decimal(int.root(0)) ++ decimal(len(numeral.digits(0, 2))))
+    io.print_line(decimal(int.gcd(0, 0)) ++ decimal(int.gcd(0, 5)) ++ decimal(int.gcd(5, 0)) ++ decimal(int.lcm(0, 0)) ++ decimal(int.lcm(0, 5)) ++ decimal(int.root(0)))
     each(fn(a, b, c) { io.print_line(decimal(int.gcd(a, b))) })
     each(fn(a, b, c) { io.print_line(decimal(int.lcm(a, b))) })
     each(fn(a, b, c) { (g, s, t) = int.bezout(a, b); io.print_line(decimal(g) ++ " " ++ decimal(a * s + b * t)) })
     each(fn(a, b, c) { io.print_line(decimal(int.root(a))) })
-    each(fn(a, b, c) { row_of(numeral.digits(a, c)) })
-    each(fn(a, b, c) { io.print_line(decimal(numeral.read(numeral.digits(a, c), c))) })
     wide(fn(a, b, c) { io.print_line(decimal(int.gcd(a, b))) })
     wide(fn(a, b, c) { io.print_line(decimal(int.root(a))) })
-    wide(fn(a, b, c) { row_of(numeral.digits(a, c)) })
 }
 `
 
@@ -55,22 +51,14 @@ func TestIntsFunctionsAreMathBigs(t *testing.T) {
 	t.Parallel()
 	seed := relateSeed(t)
 	d := &draws{seed}
-	var w [9]strings.Builder
-	digits := func(n *big.Int, base int64) string {
-		var ds []int64
-		for n, r := new(big.Int).Set(n), new(big.Int); n.Sign() > 0; {
-			n.QuoRem(n, big.NewInt(base), r)
-			ds = append(ds, r.Int64())
-		}
-		return written(ds)
-	}
+	var w [6]strings.Builder
 	draw := func() int64 {
 		d.s = d.s * 48271 % 2147483647
 		return d.s
 	}
 	for k := range 60 {
 		x, y := draw(), draw()
-		a, b, base := big.NewInt(x>>(k%31)), big.NewInt(y>>(k*7%31)), int64(k%50+2)
+		a, b := big.NewInt(x>>(k%31)), big.NewInt(y>>(k*7%31))
 		g, l := new(big.Int).GCD(nil, nil, a, b), new(big.Int)
 		if g.Sign() > 0 {
 			l.Mul(l.Quo(a, g), b)
@@ -79,19 +67,16 @@ func TestIntsFunctionsAreMathBigs(t *testing.T) {
 		fmt.Fprintln(&w[1], l)
 		fmt.Fprintln(&w[2], g, g)
 		fmt.Fprintln(&w[3], new(big.Int).Sqrt(a))
-		w[4].WriteString(digits(a, base))
-		fmt.Fprintln(&w[5], a)
 		a, b = new(big.Int).Lsh(big.NewInt(x), 40), new(big.Int).Lsh(big.NewInt(y), 30)
-		fmt.Fprintln(&w[6], new(big.Int).GCD(nil, nil, a, b))
-		fmt.Fprintln(&w[7], new(big.Int).Sqrt(a))
-		w[8].WriteString(digits(a, base))
+		fmt.Fprintln(&w[4], new(big.Int).GCD(nil, nil, a, b))
+		fmt.Fprintln(&w[5], new(big.Int).Sqrt(a))
 	}
-	want := "0550000\n"
+	want := "055000\n"
 	for i := range w {
 		want += w[i].String()
 	}
 	src := strings.ReplaceAll(intProgram, "SEED", fmt.Sprint(seed))
-	relateHolds(t, src, want, "numeral.oro", [2]string{"again(i + 1, n + t[i] * p, b * p)", "again(i + 1, n + t[i] * p, b + p)"})
+	relateHolds(t, src, want, "")
 }
 
 const moduloProgram = `use next/residue
@@ -446,7 +431,6 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		bez   = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { (g, s, t) = int.bezout(a, b); g + s + t }\n"
 		lcm   = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.lcm(a, b) }\n"
 		root  = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.root(a) }\n"
-		digit = "use next/numeral\nfn f(a ∈ 1..1000, b ∈ 2..1000) (Int) { len(numeral.digits(a, b)) }\n"
 		inv   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { case residue.inverse(a, 1009) { 'some(x) -> x; 'none -> 0 } }\n"
 		pow   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { residue.power(a, b, 1009) }\n"
 		frac  = "use next/ratio\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { ratio.of(a, b).n }\n"
@@ -471,7 +455,7 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		}
 		return dir
 	}
-	for _, use := range []string{gcd, bez, lcm, root, digit, inv, pow, frac, mix} {
+	for _, use := range []string{gcd, bez, lcm, root, inv, pow, frac, mix} {
 		if got := relateRun(t, "../../lib", use+asked, "go"); strings.HasPrefix(got, "refused: ") {
 			t.Fatalf("the library as it is: %s%s", use, got)
 		}
@@ -482,7 +466,6 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		{bez, "../int.oro", "        x <= 0 -> (y, u, v)\n", "        x <= 0 -> (y, u, v + 1)\n", "does not establish"},
 		{lcm, "../int.oro", "assert shared(a, b, g); a / g * b", "assert shared(a, b, g); a * b", "does not establish"},
 		{root, "../int.oro", "            again((r + n / r) / 2)\n", "            again((r + n / r) / 2 - 1)\n", "invariant does not hold"},
-		{digit, "numeral.oro", "t[i] := int.rest(m, b)", "t[i] := m / b", "invariant does not hold"},
 		{inv, "residue.oro", "        k == 0 -> n - c\n", "        k == 1 -> n - c\n", "does not"},
 		{pow, "residue.oro", "        assert halves(h - 1, int.rest(u * int.rest(b * b, n), n), b, n)\n", "", "does not"},
 		{frac, "ratio.oro", "    assert parted(a, b, g, int.common(a / g, b / g))\n", "", "does not establish"},

@@ -36,19 +36,19 @@ pub fn second(r ∈ Row) (b ∈ Name) { r % 2^23 }
 // a relation is no longer than there are rows, its i-th being i at least
 fn few(r ∈ Array(0..2^46-1), n ∈ Nat) () where n <= len(r) && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) ensure n > 0 ⇒ r[n - 1] >= n - 1 { if n > 0 { assert few(r, n - 1) } }
 
-// 1 where x is among the first n of t, else 0
+// 1 where x is among the first n of t, else 0. For a proof.
 pub fn among(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else if t[n - 1] == x { 1 } else { among(t, n - 1, x) } }
 
-// what no place holds is not among them
+// what no place holds is not among them. For a proof.
 pub fn absent(t ∈ Array(Int), n ∈ Nat, x ∈ Int) () where n <= len(t) && (∀ k ∈ 0..n - 1 : t[k] != x) ensure among(t, n, x) == 0
 { if n > 0 { assert absent(t, n - 1, x) } }
 
-// two tables alike below n have the same among them
+// two tables alike below n have the same among them. For a proof.
 pub fn among_alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
     ensure ∀ x ∈ Int : among(a, n, x) == among(b, n, x)
 { if n > 0 { assert among_alike(a, b, n - 1) } }
 
-// what is among them is what is counted there at least once
+// what is among them is what is counted there at least once. For a proof.
 pub fn counted(t ∈ Array(Int), n ∈ Nat) () ensure ∀ x ∈ Int : sort.count(t, n, x) >= 0 && (among(t, n, x) == 1 ⇔ sort.count(t, n, x) > 0)
 { if n > 0 { assert counted(t, n - 1) } }
 

@@ -8,7 +8,7 @@
 //   residue.factors(n)                          the primes n is the product of, in no order: product(t, m) is n, proven
 //
 // WHAT IT IS. The ring ℤ/n: what n leaves of a number, `int.rest(a, n)`. That what is left of a sum or a product depends on what is left of its parts
-// (`first`) is the one law all of it rests on. Each function says which number it answers, and it is proven.
+// (`rest_first`) is the one law all of it rests on. Each function says which number it answers, and it is proven.
 //
 // A product goes by 126 bits and one division, never by an integer of any size: b · c is below n · n, so its quotient by n is one word.
 use int
@@ -31,8 +31,8 @@ pub fn times(a ∈ Word, b ∈ Word, n ∈ 1..2^63-1) (r ∈ Word) where a < n &
     int.rest(a * b, n) mod 2^63
 }
 
-// a may be taken for what n leaves of it
-pub fn first(n ∈ 1.., a ∈ Nat, c ∈ Nat) () ensure int.rest(int.rest(a, n) * c, n) == int.rest(a * c, n) {
+// a may be taken for what n leaves of it. For a proof.
+pub fn rest_first(n ∈ 1.., a ∈ Nat, c ∈ Nat) () ensure int.rest(int.rest(a, n) * c, n) == int.rest(a * c, n) {
     assert int.euclid(a, n)
     assert int.rest(a, n) * c >= 0
     assert int.euclid(int.rest(a, n) * c, n)
@@ -53,8 +53,8 @@ fn grouped(n ∈ 1.., u ∈ Nat, b ∈ Nat) ()
     assert b * b >= 0
     assert int.euclid(u * b, n)
     assert int.euclid(b * b, n)
-    assert first(n, u * b, b)
-    assert first(n, b * b, u)
+    assert rest_first(n, u * b, b)
+    assert rest_first(n, b * b, u)
     assert u * int.rest(b * b, n) >= 0
     assert int.euclid(u * int.rest(b * b, n), n)
 }
@@ -83,7 +83,7 @@ fn meant(k ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () where u < n ensure upon(
         assert int.euclid(u * b, n)
         assert positive(b, k - 1)
         assert meant(k - 1, int.rest(u * b, n), b, n)
-        assert first(n, u * b, raised(b, k - 1))
+        assert rest_first(n, u * b, raised(b, k - 1))
         assert u * b * raised(b, k - 1) == u * raised(b, k)
     } else { assert int.only(u, n, 0, u) }
 }

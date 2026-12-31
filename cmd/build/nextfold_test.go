@@ -105,7 +105,7 @@ fn or(a, z) { case a { 'none -> z; 'some(x) -> x } }
 fn alone(t ∈ Array(-4..4)) () {
     say(fold.over(t, fold.sum()))
     say(fold.over(t, fold.count()))
-    say(or(fold.over(t, fold.most()), -9))
+    say(or(fold.over(t, fold.greatest()), -9))
     say(or(fold.over(t, fold.least()), 9))
     yes(fold.over(t, fold.any(fn(x) { x == 3 })))
     yes(fold.over(t, fold.all(fn(x) { x != 3 })))
@@ -114,7 +114,7 @@ fn alone(t ∈ Array(-4..4)) () {
 }
 
 fn paired(t ∈ Array(-4..4)) () {
-    (p, q) = fold.over(t, fold.both(fold.both(fold.sum(), fold.count()), fold.both(fold.most(), fold.least())))
+    (p, q) = fold.over(t, fold.both(fold.both(fold.sum(), fold.count()), fold.both(fold.greatest(), fold.least())))
     (a, b) = p
     (c, d) = q
     say(a)
@@ -136,7 +136,7 @@ fn parts(t ∈ Array(-4..4), h ∈ Nat, m) {
 fn halves(t ∈ Array(-4..4), h ∈ 0..12) () {
     say(parts(t, h, fold.sum()))
     say(parts(t, h, fold.count()))
-    say(or(parts(t, h, fold.most()), -9))
+    say(or(parts(t, h, fold.greatest()), -9))
     say(or(parts(t, h, fold.least()), 9))
     yes(parts(t, h, fold.any(fn(x) { x == 3 })))
     yes(parts(t, h, fold.all(fn(x) { x != 3 })))
@@ -269,7 +269,7 @@ fn sums(t ∈ Array(0..90000), group ∈ Array(0..7)) (r ∈ Array(Int)) where l
     fold.over(array { i : i ∈ 0..len(t) - 1 }, fold.by(8, fn(i) { group[i] }, fold.mapping(fn(i) { t[i] })(fold.sum())))
 }
 
-fn greatest(t ∈ Array(0..90000)) (r ∈ Int) where len(t) > 0 ensure ∀ i ∈ 0..len(t) - 1 : t[i] <= r { case fold.over(t, fold.most()) { 'none -> -1; 'some(m) -> m } }
+fn greatest(t ∈ Array(0..90000)) (r ∈ Int) where len(t) > 0 ensure ∀ i ∈ 0..len(t) - 1 : t[i] <= r { case fold.over(t, fold.greatest()) { 'none -> -1; 'some(m) -> m } }
 
 export fn main() {
     t = array { 5, 7, 9 }
@@ -400,7 +400,7 @@ export fn main() () {
 	}
 	for _, c := range []struct{ name, src, want string }{
 		{"a sum of groups", of(by("fold.sum()") + "\n    say(fold.of_groups(m, fold.sum()))"), fmt.Sprint(sum)},
-		{"the greatest of groups", of(by("fold.most()") + "\n    told(fold.of_groups(m, fold.most()))"), fmt.Sprint(most)},
+		{"the greatest of groups", of(by("fold.greatest()") + "\n    told(fold.of_groups(m, fold.greatest()))"), fmt.Sprint(most)},
 		{"the last of pieces", of("last()\n    p = array { fold.over(t[0:3], m), fold.over(t[3:3], m), fold.over(t[3:len(t)], m) }\n    told(fold.joined(p, m))"), fmt.Sprint(last)},
 		{"the last of groups", of(by("fold.last()") + "\n    told(fold.of_groups(m, fold.last()))"), "!also(a, t(i))"},
 		{"a difference", of("of(algebra.monoid(0, fn(a, b) { a - b }))\n    say(fold.joined(t, m))"), "!m.join("},

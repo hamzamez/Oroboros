@@ -422,8 +422,8 @@ export fn main() {
         k >= 60 -> io.print_line("done")
         else -> {
             (s1, tail, head, cost) = roads(s0, k % 24)
-            ignore(row_of(ways.close(ways.table(7, tail, head, cost, ways.shortest), 7, ways.shortest)))
-            ignore(row_of(ways.close(ways.table(7, tail, head, cost, ways.widest), 7, ways.widest)))
+            ignore(row_of(ways.close(ways.of(7, tail, head, cost, ways.shortest), 7, ways.shortest)))
+            ignore(row_of(ways.close(ways.of(7, tail, head, cost, ways.widest), 7, ways.widest)))
             (s2, up, on, days) = ahead(s1)
             ignore(row_of(ways.onward(array { 10 * i : i ∈ 0..6 }, up, on, days, ways.longest)))
             ignore(row_of(ways.onward(array { if i == 0 { 1 } else { 0 } : i ∈ 0..6 }, up, on, days, ways.counted)))

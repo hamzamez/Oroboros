@@ -3,7 +3,7 @@
 //   use next/texts
 //   texts.trimmed("  two words\n")                    // "two words"
 //   texts.begins(name, "photo")   texts.ends(name, ".jpg")
-//   texts.small("Straße 5, PARIS")                    // "straße 5, paris": of A to Z alone
+//   texts.lower("Straße 5, PARIS")                    // "straße 5, paris": of A to Z alone
 //   b = utf8_encode(s)
 //   texts.part(b, a, h)                               // the bytes a to h - 1 of b as a text
 //   (a, h) = texts.inner(b)                           // where what is between the blanks begins and ends
@@ -49,8 +49,8 @@ pub fn trimmed(s ∈ String) (String) {
 }
 
 // A to Z as a to z
-pub fn small(s ∈ String) (String) {
+pub fn lower(s ∈ String) (String) {
     b = utf8_encode(s)
     f = alloc(array { chars.lower(b[i]) : i ∈ 0..len(b) - 1 })
-    if utf8_valid(f) { utf8_decode(f) } else { abandon("texts.small: a text that is none") }
+    if utf8_valid(f) { utf8_decode(f) } else { abandon("texts.lower: a text that is none") }
 }

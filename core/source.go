@@ -178,9 +178,29 @@ func SearchPath(dirs []string) Resolver {
 			return nil, false, err
 		}
 		forms, err := readModule(im, string(b), file, path)
+		if len(forms) > 0 && !PlantHiddenUnsaid {
+			forms[0].Hides = func() string { return hides(dirs, file, path) }
+		}
 		return forms, true, err
 	}
 }
+
+// hides says that file, the module path's on dirs, stands before another of that path, asked only where the module lacks what a program wants of it: a person's own ring.oro beside the program is the module `ring`, and the
+// library's is not (hamza, 2026-12-31: bare names, and a refusal that says so).
+func hides(dirs []string, file, path string) string {
+	for i, d := range dirs {
+		if ExactFile(d, path+".oro") && filepath.Join(d, filepath.FromSlash(path)+".oro") == file {
+			if other, ok := OnPath(dirs[i+1:], path); ok {
+				return fmt.Sprintf(". It is %s, which is found before %s: give the first another name to use the second", filepath.ToSlash(file), filepath.ToSlash(other))
+			}
+			return ""
+		}
+	}
+	return ""
+}
+
+// PlantHiddenUnsaid leaves unsaid that a module hides another of its name (TestAModuleSaysWhatItHides).
+var PlantHiddenUnsaid bool
 
 // onPath is the file a module's path names on a search path: the first directory's that has it, each segment spelled as the directory spells it. The loader and the reader ask it alike.
 func (im *Imports) onPath(dirs []string, path string) (string, bool) {

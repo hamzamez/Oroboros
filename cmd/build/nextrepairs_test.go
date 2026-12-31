@@ -619,6 +619,32 @@ func TestAPathNamesOneModule(t *testing.T) {
 	}
 }
 
+// A MODULE SAYS WHAT IT HIDES (hamza, 2026-12-31): a person's own sort.oro beside the program is the module `sort`, and what is asked of the library's is refused with both files named.
+func TestAModuleSaysWhatItHides(t *testing.T) {
+	const main = "use io\nuse sort\nexport fn main() { io.print_int(sort.WHAT) }\n"
+	own := func(what string) map[string]string {
+		return map[string]string{"main.oro": strings.Replace(main, "WHAT", what, 1), "sort.oro": "pub fn mine(n ∈ 0..9) (0..9) { n }\n"}
+	}
+	if got, err := beside(t, own("mine(4)")); err != nil || got != "4" {
+		t.Errorf("one's own module is the nearest: %s, %v", got, err)
+	}
+	lacks := own("count(array { 1, 1 }, 2, 1)")
+	if _, err := beside(t, lacks); err == nil || !strings.Contains(err.Error(), "module sort has no member count. It is ") || !strings.Contains(err.Error(), "/sort.oro, which is found before ../../lib/sort.oro") {
+		t.Errorf("the library's is hidden: %v", err)
+	}
+	if _, err := beside(t, map[string]string{"main.oro": strings.Replace(main, "WHAT", "no_such(1)", 1)}); err == nil || strings.Contains(err.Error(), "is found before") {
+		t.Errorf("nothing is hidden, and it says so: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantHiddenUnsaid = true
+	defer func() { core.PlantHiddenUnsaid = false }()
+	if _, err := beside(t, lacks); err == nil || strings.Contains(err.Error(), "is found before") {
+		t.Errorf("the fault says nothing of it: %v", err)
+	}
+}
+
 // A TABLE FILLED IN A LOOP HAS THE SET ITS HEADER CLAIMS. What a claim says of every element is tried as what the loop that makes the table keeps, and the set is asked where it
 // stands and not of the storage, which was zeros first: `var t := array { 1 : _ }` filled with 1 + i / 20 was refused Array(1..9), "its elements are [0, 6]".
 func TestATableFilledHasItsClaimedSet(t *testing.T) {

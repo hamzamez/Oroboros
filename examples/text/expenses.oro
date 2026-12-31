@@ -86,7 +86,7 @@ fn report(names ∈ Array(String), counts ∈ Array(0..most), sums ∈ Array(Sum
 // row i of t written again with one field more
 fn row(t, i, jc, category, more) {
     m = csv.width(t, i)
-    csv.row(alloc(array { if j >= m { more } else if j == jc { category } else { csv.text(t, i, j) } : j ∈ 0..m }))
+    csv.row(alloc(array { if j >= m { more } else if j == jc { category } else { csv.at(t, i, j) } : j ∈ 0..m }))
 }
 
 // the sheet t read once: each category's rows and amounts, and the text to write
@@ -100,10 +100,10 @@ fn spent(t, jc, ja, out) {
     {
         i >= n || i >= most -> (0, m, all, w)
         csv.width(t, i) <= jc || csv.width(t, i) <= ja -> (i + 1, m, all, w)
-        else -> case cents(csv.text(t, i, ja)) {
+        else -> case cents(csv.at(t, i, ja)) {
             'none -> (i + 1, m, all, w)
             'some(v) -> {
-                category = csv.text(t, i, jc)
+                category = csv.at(t, i, jc)
                 name = kind(category)
                 k = place(names, m, name)
                 if k >= kinds { (i + 1, m, all, w) } else {

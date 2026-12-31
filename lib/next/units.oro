@@ -1,25 +1,40 @@
-// units: A NUMBER WITH WHAT IT IS A NUMBER OF: metres, kilograms, seconds, and what is made of them.
+// units: A NUMBER WITH WHAT IT IS A NUMBER OF, metres, kilograms, seconds and what is made of them, and formulas over such numbers as they are written.
 //
-//   use next/units
+//   use next/units (formula, unit)
+//   MS = unit { m/s }
+//   KMH = unit { km/h }
+//
+//   fn surface(l ∈ units.Metres(0..1000), w ∈ units.Metres(0..1000)) (units.Of(0..10^6, 2, 0, 0)) { formula { l * w } }
+//   fn fallen(t ∈ units.Seconds(0..100)) { g = unit { m/s^2 }; formula { 1/2 * 9.81 * g * t^2 } }
+//   units.in(formula { 90 * KMH }, MS)                          25: a number again
+//
+//   formula { l + t }                                           refused: a length and a time are not added
+//
+// The same without a formula:
+//
 //   v = units.over(units.metres(100), units.seconds(9))         metres a second
 //   e = units.times(units.kilograms(80), units.times(v, v))     and joules
 //   units.plus(v, e)                                            refused: a speed and an energy are not added
-//   units.in(e, units.joules(1))                                how many joules: a number again
 //
-// In a header a unit is a set, given the numbers it may have, and a formula of the wrong unit is refused where it is written:
-//
-//   fn twice(d ∈ units.Metres(0..1000)) (units.Metres(0..2000)) { units.plus(d, d) }
+// In a header a unit is a set, given the numbers it may have, and a formula of the wrong unit is refused where it is written.
 //
 // WHAT IT IS. A number with three whole exponents, m^a · kg^b · s^c: a product adds them, a quotient takes them away, and a sum is of two that are
 // alike. The exponents are ℤ³, a group, and a formula keeps to it or is refused where it is written.
 //
+// A formula holds names and numbers, + - * / ^ and parentheses. A name is the program's, what it is where the formula stands (ADR 0304), and has a unit; a number written in the formula has none. After ^ stands a whole
+// number, as the unit depends on it. A unit is made of m km cm mm, kg g, s ms min h, N J W Hz Pa: side by side or after a `/`, which is of the next one alone, each with its power, `kg m^2 s^-2`. It is a quantity as any
+// other, one of itself. Both are read while the program is compiled, and what is left of them is the arithmetic.
+//
 // IT COSTS NOTHING: the exponents are known while the program is compiled, so nothing of them is in it, and the numbers are the ones the formula has
 // without them. A loop that changes a unit each time round has none that is known, and `plus` after it is refused.
+use grammar
+use result
+
 pub fn of(v, m, kg, s) { record { v : v, m : m, kg : kg, s : s } }
 
 // the numbers of S with these exponents
 pub set Of(S, m, kg, s) = set { x ∈ record { v ∈ S, m ∈ Int, kg ∈ Int, s ∈ Int } : x.m == m && x.kg == kg && x.s == s }
-// and with u's, a quantity's: `units.Like(0..100, SPEED)` with `SPEED = unit { m/s }` of next/formula
+// and with u's, a quantity's: `units.Like(0..100, SPEED)` with `SPEED = unit { m/s }`
 pub set Like(S, u) = Of(S, u.m, u.kg, u.s)
 pub set Metres(S)    = Of(S, 1, 0, 0)
 pub set Kilograms(S) = Of(S, 0, 1, 0)
@@ -50,3 +65,118 @@ pub fn power(a, n) {
 
 // how many of `one` a is: a number, which is where a unit is left
 pub fn in(a, one) where alike(a, one) && one.v != 0 { a.v ÷ one.v }
+
+// --- formulas as they are written ----------------------------------------------------------------------------------------------------------------
+
+FORMULA = grammar.peg {
+    skip <- [ \t\n\r]*
+    operators sum "a quantity" <- raised {
+        left plus "+" minus "-"
+        left times "*" over "/"
+        prefix negative "-"
+    }
+    rule raised <- (name / number / "(" sum ")") ("^" power)?
+    token name "a name" <- [a-zA-Z_] [a-zA-Z0-9_]* ("." [a-zA-Z_] [a-zA-Z0-9_]*)*
+    token number "a number" <- [0-9]+ ("." [0-9]+)? ![a-zA-Z_]
+    token power "a whole number" <- "-"? [0-9] ![0-9.]
+}
+// what closes, 2 r + 1 for rule r, from 2 as they are written
+PLUS = 7
+MINUS = 9
+TIMES = 11
+OVER = 13
+NEGATIVE = 15
+A_NAME = 19
+A_NUMBER = 21
+A_POWER = 23
+
+// The closes of the text are the formula in postfix, and s is what its parts read so far come to, the last one s(0)
+pub notation formula(w ∈ String, it) {
+    src = utf8_encode(w)
+    (ok, ne, ev) = grammar.parse(FORMULA, src)
+    s = loop i = 0, a = 0, s = fn(k) { number(0) } {
+        i >= ne -> s
+        else -> {
+            x = ev[2 * i]
+            e = ev[2 * i + 1]
+            case {
+                x == PLUS -> again(i + 1, e, fn(k) { if k == 0 { plus(s(1), s(0)) } else { s(k + 1) } })
+                x == MINUS -> again(i + 1, e, fn(k) { if k == 0 { minus(s(1), s(0)) } else { s(k + 1) } })
+                x == TIMES -> again(i + 1, e, fn(k) { if k == 0 { times(s(1), s(0)) } else { s(k + 1) } })
+                x == OVER -> again(i + 1, e, fn(k) { if k == 0 { over(s(1), s(0)) } else { s(k + 1) } })
+                x == NEGATIVE -> again(i + 1, e, fn(k) { if k == 0 { times(number(-1), s(0)) } else { s(k) } })
+                x == A_NAME -> again(i + 1, e, fn(k) { if k == 0 { it(a, e) } else { s(k - 1) } })
+                x == A_NUMBER -> again(i + 1, e, fn(k) { if k == 0 { number(it(a, e)) } else { s(k - 1) } })
+                x == A_POWER -> { n = if src[a] == 45 { 48 - src[a + 1] } else { src[a] - 48 }; again(i + 1, e, fn(k) { if k == 0 { power(s(0), n) } else { s(k) } }) }
+                else -> again(i + 1, e, s)
+            }
+        }
+    }
+    if ok == 1 { result.'ok(s(0)) } else { result.'err(grammar.fault(FORMULA, src)) }
+}
+
+UNIT = grammar.peg {
+    skip <- [ \t\n\r]*
+    rule all "a unit" <- one (over / one)*
+    token over "a `/`" <- "/"
+    rule one <- name ("^" power)?
+    token name "a unit's name" <- [a-zA-Z]+
+    token power "a whole number" <- "-"? [0-9] ![0-9.]
+}
+AN_OVER = 7
+ONE = 9
+A_UNIT = 11
+ITS_POWER = 13
+
+// what the unit named b[a .. e - 1] is: n / d of the metre, the kilogram and the second, each so many times; d is 0 where none has the name
+fn named(b, a, e) {
+    is = fn(w) { t = utf8_encode(w); e - a == len(t) && (loop i = 0 { i >= len(t) -> true; b[a + i] != t[i] -> false; else -> again(i + 1) }) }
+    case {
+        is("m") -> (1, 1, 1, 0, 0)
+        is("km") -> (1000, 1, 1, 0, 0)
+        is("cm") -> (1, 100, 1, 0, 0)
+        is("mm") -> (1, 1000, 1, 0, 0)
+        is("kg") -> (1, 1, 0, 1, 0)
+        is("g") -> (1, 1000, 0, 1, 0)
+        is("s") -> (1, 1, 0, 0, 1)
+        is("ms") -> (1, 1000, 0, 0, 1)
+        is("min") -> (60, 1, 0, 0, 1)
+        is("h") -> (3600, 1, 0, 0, 1)
+        is("N") -> (1, 1, 1, 1, -2)
+        is("J") -> (1, 1, 2, 1, -2)
+        is("W") -> (1, 1, 2, 1, -3)
+        is("Hz") -> (1, 1, 0, 0, -1)
+        is("Pa") -> (1, 1, -1, 1, -2)
+        else -> (1, 0, 0, 0, 0)
+    }
+}
+
+pub notation unit(w ∈ String) {
+    b = utf8_encode(w)
+    (ok, ne, ev) = grammar.parse(UNIT, b)
+    if ok != 1 { result.'err(grammar.fault(UNIT, b)) } else {
+        // u, v: where the name of the one being read begins and ends; p its power; o what a `/` before it does to that
+        (no, n, d, m, kg, s) = loop i = 0, a = 0, u = 0, v = 0, p = 1, o = 1, n = 1, d = 1, m = 0, kg = 0, s = 0 {
+            i >= ne -> (0 - 1, n, d, m, kg, s)
+            else -> {
+                x = ev[2 * i]
+                e = ev[2 * i + 1]
+                case {
+                    x == AN_OVER -> again(i + 1, e, u, v, p, 0 - 1, n, d, m, kg, s)
+                    x == A_UNIT -> again(i + 1, e, a, e, 1, o, n, d, m, kg, s)
+                    x == ITS_POWER -> again(i + 1, e, u, v, if b[a] == 45 { 48 - b[a + 1] } else { b[a] - 48 }, o, n, d, m, kg, s)
+                    x == ONE -> {
+                        (un, ud, um, ukg, us) = named(b, u, v)
+                        q = o * p
+                        if ud == 0 { (u, n, d, m, kg, s) } else {
+                            (n, d) = loop k = 0, n = n, d = d { k >= q && k >= 0 - q -> (n, d); q > 0 -> again(k + 1, n * un, d * ud); else -> again(k + 1, n * ud, d * un) }
+                            again(i + 1, e, u, v, 1, 1, n, d, m + q * um, kg + q * ukg, s + q * us)
+                        }
+                    }
+                    else -> again(i + 1, e, u, v, p, o, n, d, m, kg, s)
+                }
+            }
+        }
+        if no >= 0 { result.'err((no, "no unit has this name")) } else { result.'ok(of(n ÷ d, m, kg, s)) }
+    }
+}

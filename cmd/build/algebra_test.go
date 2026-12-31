@@ -28,7 +28,7 @@ fn asked(w, s0) {
         i >= 10 -> ()
         else -> { a = next(s); b = next(a); c = next(b); tail[i] := a / 64 % N; head[i] := b / 64 % N; cost[i] := c / 64 % 90; again(i + 1, c) }
     }
-    t = ways.table(N, tail, head, cost, w)
+    t = ways.of(N, tail, head, cost, w)
     said(t)
     said(matrix.power(record { rows : N, cols : N, t : t }, 3, w).t)
     said(ways.close(t, N, w))
@@ -225,7 +225,7 @@ fn put(t ∈ Array(Int), from ∈ Nat, n ∈ Nat) (r ∈ Int) where from + n <= 
     loop i = 0, r = 0 invariant 0 <= i && i <= n && r == algebra.folded_from(t, from, i, algebra.sum) { i >= n -> r; else -> again(i + 1, r + t[from + i]) }
 }
 fn both(t ∈ Array(Int), k ∈ Nat) (r ∈ Int) where k <= len(t) ensure r == algebra.folded(t, len(t), algebra.sum) {
-    assert algebra.split(t, k, len(t) - k, algebra.sum)
+    assert algebra.parted(t, k, len(t) - k, algebra.sum)
     loop i = 0, r = 0 invariant 0 <= i && i <= k && r == algebra.folded(t, i, algebra.sum) { i >= k -> r + put(t, k, len(t) - k); else -> again(i + 1, r + t[i]) }
 }
 export fn main() { io.print_int(both(array { i * i : i ∈ 0..9 }, %d)) }

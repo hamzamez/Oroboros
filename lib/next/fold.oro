@@ -2,7 +2,7 @@
 //
 //   use next/fold
 //   total         = fold.over(t, fold.sum())
-//   (n, most)     = fold.over(t, fold.both(fold.count(), fold.most()))                             one pass, two answers
+//   (n, most)     = fold.over(t, fold.both(fold.count(), fold.greatest()))                             one pass, two answers
 //   large         = fold.over(sales, fold.keeping(fn(s) { s.amount > 500 })(fold.count()))         a stage before a fold is a fold
 //   longest       = fold.over(roads, fold.of(algebra.greatest(0)))                           any way to put two together (next/algebra)
 //   by_region     = fold.over(sales, fold.by(8, fn(s) { s.region }, fold.count()))           a fold for each group
@@ -40,18 +40,18 @@ pub fn total_in(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat) (I
 // What a fold has seen, s: the first `upto` of `size` elements, the k-th as it comes to the fold `at(k)`, where `has(k)`, and of
 // those only group g's where the pass is parted in groups. `sifted` is whether a stage may have left one out.
 
-// f of each element seen, added up
+// f of each element seen, added up. For a proof.
 pub fn added(s, f) {
     if s.parted { total_in(taken(s, f), array { s.group(k) : k ∈ 0..s.size - 1 }, s.g, s.upto) } else { total(taken(s, f), s.upto) }
 }
-// the elements seen, put together by m. What was left out is in no group, -1
+// the elements seen, put together by m. What was left out is in no group, -1. For a proof.
 pub fn together(s, m) {
     v = array { s.at(k) : k ∈ 0..s.size - 1 }
     if s.parted || s.sifted { algebra.folded_among(v, array { if s.has(k) { s.group(k) } else { -1 } : k ∈ 0..s.size - 1 }, s.g, s.upto, m) } else { algebra.folded(v, s.upto, m) }
 }
 fn taken(s, f) { array { if s.has(k) { f(s.at(k)) } else { 0 } : k ∈ 0..s.size - 1 } }
 
-// whether the k-th is one of them
+// whether the k-th is one of them. For a proof.
 pub fn there(s, k) { if s.parted { s.has(k) && s.group(k) == s.g } else { s.has(k) } }
 
 // ---- a fold ----------------------------------------------------------------
@@ -64,6 +64,7 @@ pub fn there(s, k) { if s.parted { s.has(k) && s.group(k) == s.g } else { s.has(
 //   holds(a)    what is true of every state
 //   says(a, s)  what a is, of what was seen
 //   answer(a)   what is answered
+// a fold of its parts, all it can do added: for a fold written by hand, as next/stat's
 pub fn made(f) {
     record { start : f.start, step : f.step, join : f.join, full : f.full, holds : f.holds, says : f.says, answer : f.answer, open : opened(f) }
 }
@@ -99,7 +100,7 @@ pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }, fn(a, s) { a == 
 pub fn count() { plain(0, fn(a, x) { a + 1 }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { 1 }) }) }
 
 // the greatest, and the least, 'none where there is none. (Of numbers from lo on, with lo for none, it is of(algebra.greatest(lo)).)
-pub fn most() { best(fn(x, y) { x > y }, fn(x, y) { x <= y }) }
+pub fn greatest() { best(fn(x, y) { x > y }, fn(x, y) { x <= y }) }
 pub fn least() { best(fn(x, y) { x < y }, fn(x, y) { x >= y }) }
 
 // the one that none is better than, the first of those that are alike; `under(x, y)` is that x is no better than y

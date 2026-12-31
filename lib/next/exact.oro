@@ -26,7 +26,7 @@
 use int
 use next/matrix
 
-// row i of t, whose rows are n long, times the column y: the first k of its products, added
+// row i of t, whose rows are n long, times the column y: the first k of its products, added. For a proof.
 pub fn along(t ∈ Array(Int), n ∈ Nat, i ∈ Nat, y ∈ Array(Int), k ∈ Nat) (Int) { if k == 0 { 0 } else { along(t, n, i, y, k - 1) + t[i * n + k - 1] * y[k - 1] } }
 
 // The first n columns of m cleared but for one number in each, a row for each column. c is that number, the same in all of them where the rows above are cleared too, and s is -1 where the
@@ -221,7 +221,7 @@ fn joined(m ∈ Array(Int) inout, v ∈ Array(Int) inout, w ∈ Nat) () where le
 
 pub fn kernel(a) { (r, t) = taken(a.t, a.rows, a.cols); record { rows : r, cols : a.cols, t : t } }
 
-// row i of t times row l of k, both n long: the first c of its products, added
+// row i of t times row l of k, both n long: the first c of its products, added. For a proof.
 pub fn meet(t ∈ Array(Int), k ∈ Array(Int), n ∈ Nat, i ∈ Nat, l ∈ Nat, c ∈ Nat) (Int) { if c == 0 { 0 } else { meet(t, k, n, i, l, c - 1) + t[i * n + c - 1] * k[l * n + c - 1] } }
 
 fn taken(t ∈ Array(Int), rows ∈ Nat, n ∈ Nat) (r ∈ Nat, k ∈ Array(Int)) where len(t) == rows * n

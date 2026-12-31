@@ -263,7 +263,7 @@ export fn main() {
 	}
 }
 
-// ROWS WRITTEN AS A SHEET ARE READ AS THE ROWS (next/csv, `records` of the table of `of`), but that a text there may or may not be, and is there and empty, is read as one that is not.
+// ROWS WRITTEN AS A SHEET ARE READ AS THE ROWS (next/csv, `records` of the table of `text`), but that a text there may or may not be, and is there and empty, is read as one that is not.
 func TestRowsAreReadFromTheirSheet(t *testing.T) {
 	t.Parallel()
 	src := `use next/csv
@@ -277,12 +277,12 @@ fn row(s0 ∈ 1..2147483646) (r ∈ Row, s ∈ 1..2147483646) {
 }
 fn alike(a ∈ Row, b ∈ Row) (Bool) { a.name == b.name && a.sum == b.sum && a.at == b.at && a.paid == b.paid && a.left == b.left && b.note == (case a.note { 'some(w) -> if w == "" { 'none } else { a.note }; 'none -> 'none }) }
 fn said(xs ∈ Array(Row)) (String) {
-    b = utf8_encode(csv.of(Row, xs))
+    b = utf8_encode(csv.text(Row, xs))
     if len(b) > 2^40 { "long" } else {
         case csv.decode(b) {
             result.'err(e) -> csv.said(e)
             result.'ok(t) -> case csv.records(Row, t) {
-                result.'err(e) -> csv.lacks(e)
+                result.'err(e) -> csv.said(e)
                 result.'ok(r) -> if len(r) != len(xs) { "not as many" } else { loop i = 0 invariant 0 <= i { i >= len(xs) || i >= len(r) -> "same"; alike(xs[i], r[i]) -> again(i + 1); else -> "another" } }
             }
         }

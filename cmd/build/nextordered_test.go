@@ -50,7 +50,7 @@ fn runs(t ∈ Values) () {
     }
 }
 
-fn chosen(t ∈ Values, k ∈ Nat) () where k < len(t) { say(tens(ordered.part(t, k, order.key(tens))[k])) }
+fn chosen(t ∈ Values, k ∈ Nat) () where k < len(t) { say(tens(ordered.least(t, k, order.key(tens))[k])) }
 
 fn merged(a ∈ Values, b ∈ Values) () where len(a) <= 12 && len(b) <= 12 {
     c = order.key(tens)

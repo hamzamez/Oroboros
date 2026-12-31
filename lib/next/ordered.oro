@@ -4,7 +4,7 @@
 //   k = ordered.first(t, fn(x) { x >= 7 })         where 7 is or would go in a table that ascends, by halving
 //   j = ordered.run(t, i, c)                       where the elements beside t[i] end: a group, in a table in c's order
 //   u = ordered.merge(t, mid, c)                   t whose two parts are each in order, in order whole
-//   m = ordered.part(t, len(t) / 2, c)[len(t) / 2] the median, without sorting
+//   m = ordered.least(t, len(t) / 2, c)[len(t) / 2] the median, without sorting
 //
 // AN ORDER is sort.by's: c(x, y) is above 0, 0 or below 0 as x comes after, beside or before y, and it is asked of t's elements
 // alone (order.Preorder). A TABLE OF ANYTHING ELSE than integers is searched, merged and chosen in by its positions, as
@@ -89,7 +89,7 @@ fn swap(a ∈ Array(Int) inout, i ∈ Nat, j ∈ Nat) () where i <= j && j < len
 // after, and those beside it together between; the round after is on the part k is in. The work grows as len(t) where
 // the middle elements fall anywhere, and as its square on a table made so that each is the least left: where t may be from an
 // opponent, sort it.
-pub fn part(t ∈ Array(Int), k ∈ Nat, c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
+pub fn least(t ∈ Array(Int), k ∈ Nat, c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
     where k < len(t)
     ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) && (∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)) &&
         (∀ p ∈ 0..k : c(r[p], r[k]) <= 0) && (∀ p ∈ k..len(r) - 1 : c(r[k], r[p]) <= 0)

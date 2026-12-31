@@ -24,7 +24,7 @@ export fn main() () {
         s % 8 < 2 -> { x = s / 64 % 40; q.set(x, next(s) / 64 % 1000 * 40 + x); io.print_int(q.size()); again(i + 1, next(next(s))) }
         s % 8 < 5 -> { x = s / 64 % 40; io.print_int(if q.offer(x, next(s) / 64 % 1000 * 40 + x) { 1 } else { 0 }); again(i + 1, next(next(s))) }
         q.size() > 0 -> { io.print_int(q.key(q.pop())); again(i + 1, next(next(s))) }
-        else -> { io.print_int(if q.holds(s / 64 % 40) { 1 } else { 0 }); again(i + 1, next(next(s))) }
+        else -> { io.print_int(if q.has(s / 64 % 40) { 1 } else { 0 }); again(i + 1, next(next(s))) }
     }
 }
 `

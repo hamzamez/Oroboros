@@ -4,8 +4,8 @@ import (
 	"testing"
 )
 
-// FORMULAS AND UNITS AS THEY ARE WRITTEN (lib/next/formula, ADR 0304): the numbers are known only when the program runs, the units while it is compiled, and the variables have the names that the notation's own meaning has, a, e, f, k and s.
-const formulaUses = "use io\nuse num\nuse time\nuse next/units\nuse next/formula (formula, unit)\n"
+// FORMULAS AND UNITS AS THEY ARE WRITTEN (lib/next/units, ADR 0304): the numbers are known only when the program runs, the units while it is compiled, and the variables have the names that the notation's own meaning has, a, e, f, k and s.
+const formulaUses = "use io\nuse num\nuse time\nuse next/units (formula, unit)\n"
 
 func TestAFormulaIsWhatItSays(t *testing.T) {
 	t.Parallel()

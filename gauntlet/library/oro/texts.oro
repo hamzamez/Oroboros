@@ -22,7 +22,7 @@ export fn main() {
     bench.times(fn(r) {
         loop i = 0, x = r mod 1000 invariant 0 <= i {
             i < n -> {
-                t = texts.small(texts.trimmed(line[i]))
+                t = texts.lower(texts.trimmed(line[i]))
                 b = utf8_encode(t)
                 again(i + 1, (x * 3 + len(b) + (if len(b) > 7 { b[7] } else { 0 }) + (if texts.begins(t, "ab") { 1 } else { 0 }) + (if texts.ends(t, "yz") { 2 } else { 0 })) mod 2^31)
             }

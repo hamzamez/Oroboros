@@ -69,7 +69,7 @@ fn seen(b ∈ Array(0..255), x ∈ 1..2147483646, most ∈ 0..100, longest ∈ 1
     var w := ""
     var n := 0
     sheet = csv.new(44, longest, fn(row) {
-        w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.text(j)))) })
+        w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.at(j)))) })
         n := (n + 1) mod 2^30
         n < rows
     })
@@ -91,7 +91,7 @@ fn whole(b ∈ Array(0..255)) (String) {
     if len(b) > 100000 { "?" } else {
         case csv.decode(b) {
             result.'err(e) -> " " ++ csv.said(e)
-            result.'ok(t) -> loop i = 0, w = "" { i >= csv.rows(t) -> w ++ " end"; else -> again(i + 1, loop j = 0, w = w ++ " " { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(utf8_encode(csv.text(t, i, j)))) }) }
+            result.'ok(t) -> loop i = 0, w = "" { i >= csv.rows(t) -> w ++ " end"; else -> again(i + 1, loop j = 0, w = w ++ " " { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(utf8_encode(csv.at(t, i, j)))) }) }
         }
     }
 }
@@ -293,7 +293,7 @@ export fn main() {
     if len(a) != 3 { () } else {
         size = case int.read(a[2], 1..100000) { 'some(n) -> n; 'none -> 1 }
         var w := ""
-        sheet = csv.new(44, 1000, fn(row) { w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.text(j)))) }); true })
+        sheet = csv.new(44, 1000, fn(row) { w := w ++ " " ++ decimal(row.line()) ++ (loop j = 0, s = "" { j >= row.width() -> s; else -> again(j + 1, s ++ "." ++ shown(utf8_encode(row.at(j)))) }); true })
         said = {
             case files.reading_into(a[1], size, sheet) { result.'err(f) -> files.said(f); result.'ok(_) -> case sheet.end() { 'none -> "end"; 'some(e) -> csv.said(e) } }
         }
@@ -405,7 +405,7 @@ use next/csv
 use os
 export fn main() {
     a = os.Args()
-    sheet = csv.new(44, 100, fn(row) { io.print_line(if row.width() > 1 { row.text(1) } else { "" }); true })
+    sheet = csv.new(44, 100, fn(row) { io.print_line(if row.width() > 1 { row.at(1) } else { "" }); true })
     loop i = 0 invariant 0 <= i && sheet.ok() { i >= len(a) -> (); else -> { b = utf8_encode(a[i]); if len(b) < 1000 { ignore(sheet.put(b)) } else { () }; again(i + 1) } }
     case sheet.end() { 'none -> (); 'some(e) -> io.print_line(csv.said(e)) }
 }
@@ -419,7 +419,7 @@ export fn main() {
 		{"two pieces the wrong way round", strings.Replace(law, "csv.after(csv.after(0, x, 0, len(x), 44), y, 0, len(y), 44)", "csv.after(csv.after(0, y, 0, len(y), 44), x, 0, len(x), 44)", 1), "", "", "ensure"},
 		{"a law that asks nothing of the second piece", law, " && (∀ i ∈ 0..len(y) - 1 : t[len(x) + i] == y[i])\n    ensure after", "\n    ensure after", "cut"},
 		{"a quote within quotes that ends them", reader, "again(j + 1, 4, u, v, l, o)", "again(j + 1, 2, u, v, l, o)", "r == `next/csv`.after(q, b, i, j, sep)"},
-		{"a field asked for that may not be there", strings.Replace(reader, "if row.width() > 1 { row.text(1) } else { \"\" }", "row.text(1)", 1), "", "", "text requires"},
+		{"a field asked for that may not be there", strings.Replace(reader, "if row.width() > 1 { row.at(1) } else { \"\" }", "row.at(1)", 1), "", "", "text requires"},
 		{"a loop that does not say what it keeps", strings.Replace(reader, " && sheet.ok()", "", 1), "", "", "invariant"},
 	} {
 		lib := "../../lib"

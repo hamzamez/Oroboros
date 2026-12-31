@@ -123,7 +123,7 @@ const keyedLent = `use io
 use time
 use next/keyed
 fn nearest(q ∈ keyed.Keyed(up) inout, x ∈ Nat, k ∈ Int, up ∈ keyed.Tree) (y ∈ Nat) where x < len(q.key)
-    ensure y < len(q.key) && q'.key[y] <= k && !keyed.holds(q', y) { keyed.set_key(q, x, k, up); keyed.pop(q, up) }
+    ensure y < len(q.key) && q'.key[y] <= k && !keyed.has(q', y) { keyed.set_key(q, x, k, up); keyed.pop(q, up) }
 export fn main() () {
     k = if time.unix() < 0 { 9 } else { 7 }
     var a := array { 100 : _ ∈ 0..4 }

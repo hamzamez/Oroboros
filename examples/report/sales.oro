@@ -70,7 +70,7 @@ export fn main() {
     }
     if len(t) > 0 {
         half = len(t) / 2
-        io.print_line("median: " ++ money(ordered.part(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]))
+        io.print_line("median: " ++ money(ordered.least(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]))
     } else { () }
     loop p = 0 {
         p >= len(largest) -> ()

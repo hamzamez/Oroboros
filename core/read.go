@@ -172,6 +172,8 @@ type Form struct {
 	OfSet bool
 	// Claims are the claims written in a definition, its header's with them (claimno.go).
 	Claims []Written
+	// Hides, on the first form of a module found on a search path, says which file it was read from where that hides another of its path, and "" where it hides none (SearchPath)
+	Hides func() string
 }
 
 // Sum is a closed, finite, NON-RECURSIVE sum type — Σ over a finite index set,

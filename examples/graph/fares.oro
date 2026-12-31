@@ -44,7 +44,7 @@ fn flights() {
 
 // what the best journey from the first city is worth, by at most 1, 2, 3 and 4 flights and by any number: how many cities it reaches, and the best to one by the sea
 fn journeys(what, tail, head, worth, w) {
-    t = ways.table(CITIES, tail, head, worth, w)
+    t = ways.of(CITIES, tail, head, worth, w)
     any = ways.close(t, CITIES, w)
     m = record { rows : CITIES, cols : CITIES, t : t }
     loop k = 1 invariant 1 <= k {

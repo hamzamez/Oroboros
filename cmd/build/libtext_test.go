@@ -188,7 +188,7 @@ export fn main() {
             u = if i % 3 == 0 { p ++ t } else if i % 3 == 1 { t ++ p } else { t }
             w = utf8_encode(u)
             (lo, hi) = texts.inner(w)
-            io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u)))
+            io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.lower(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u)))
             again(i + 1, next(c))
         }
     }
@@ -264,7 +264,7 @@ export fn main() {
         i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
         else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
     }
-    t = ns.all()
+    t = ns.table()
     loop i = 0, line = decimal(ns.size()) { i >= len(t) -> io.print_line(line); else -> again(i + 1, line ++ " " ++ t[i]) }
 }
 `

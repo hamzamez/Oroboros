@@ -8,7 +8,7 @@
 //   p.head(m)                           the first, where m is not empty
 //   p.tail(m)                           the others, a list there is already, where m is not empty
 //   case p.open(m) { 'none -> …; 'some((x, rest)) -> … }              both at once, and what to do with an empty one
-//   p.fold(m, 0, fn(s, x) { s + x })    from the first to the last; p.over(m, fold.most()) the same with a fold of next/fold
+//   p.fold(m, 0, fn(s, x) { s + x })    from the first to the last; p.over(m, fold.greatest()) the same with a fold of next/fold
 //   p.map(m, f)   p.reverse(m)   p.append(l, m)                       new lists; append copies l and goes on with m itself
 //   p.table(m)   p.onto(t, m)           a list as a table, and the things of a table before a list
 //   p.clear()                           no list is any more, and the room is there again

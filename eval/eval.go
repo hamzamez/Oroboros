@@ -251,7 +251,7 @@ func kind(v Val) string {
 		return fmt.Sprintf("a tuple of %d", len(v.vs))
 	case rec:
 		return "a record"
-	case rule, graph, tab:
+	case rule, graph, tab, eitherOf:
 		return "a table"
 	case mapv, mapLit:
 		return "a map"
@@ -780,6 +780,10 @@ func (e *ev) at(t tab, i Val) Val {
 
 func (e *ev) length(t Val) Val {
 	switch t := t.(type) {
+	case absent: // of no value, none
+		return t
+	case eitherOf:
+		return e.logicChoice(t.p, e.length(t.x), e.length(t.y))
 	case rule:
 		return t.n
 	case graph:
@@ -1008,6 +1012,9 @@ func (e *ev) get(v Val, l string) Val {
 }
 
 func (e *ev) override(v Val, l string, x Val) Val {
+	if _, none := v.(absent); none {
+		return v
+	}
 	r, ok := v.(rec)
 	if !ok {
 		e.refuse("%s is no record, to be overridden at %s", e.kindSaid(v), l)
@@ -2324,6 +2331,9 @@ func (e *ev) global(n string) Val {
 	if core.LanguageSignature[n] {
 		e.refuse("%s is not bound: it is the language's, which a claim may say anywhere, and this target has no realization of it for what is computed (`realize`, ADR 0088)", core.ShowName(n))
 	}
+	if q := map[string]string{core.ForallName: "∀", core.ExistsName: "∃"}[n]; q != "" && !PlantQuantifierUnbound {
+		e.refuse("`%s … : φ` is a formula: a `where`, an `ensure`, an `invariant` or an `assert` states it, and no program computes it. A loop finds it out, one entry after another", q)
+	}
 	e.refuse("%s is not bound: it is not a parameter, not a definition, and not a primitive on this target", core.ShowName(n))
 	return nil
 }
@@ -2875,6 +2885,9 @@ func shownParams(ps []string) []string {
 	return out
 }
 
+// PlantQuantifierUnbound says of a quantifier in a program that its name is not bound, as before (TestAQuantifierIsNoCondition).
+var PlantQuantifierUnbound bool
+
 // PlantPatternShapeUnsaid says only that a value is applied to a function, as before (TestARefusalIsInTheProgramsWords).
 var PlantPatternShapeUnsaid bool
 
@@ -2892,8 +2905,13 @@ func (e *ev) index(t, i Val) Val {
 	if k := e.sortOf(t); (k == "int" || k == "num" || k == "bool") && e.logic == nil && !PlantTwoKindsTogether {
 		e.refuse("%s is read as a table, and it is %s", e.nameOf(t), e.setOfVal(t))
 	}
+	if _, none := t.(absent); none { // an entry of no value is none
+		return t
+	}
 	e.within_(t, i)
 	switch t := t.(type) {
+	case eitherOf:
+		return e.logicAt(t, i)
 	case rule:
 		if _, known := i.(lit); !known && e.logic == nil && e.controls(t.f) && !PlantRuleReadAsRule {
 			if g, one, ok := e.ruleGraph(t); ok {
@@ -2917,6 +2935,9 @@ func (e *ev) index(t, i Val) Val {
 		}
 		if e.logic != nil {
 			return e.logicAt(t, i)
+		}
+		if len(t.vs) == 0 && !PlantNothingIsANumber { // an element of ∅: that i is an index was owed above and no run has one, so whatever is done with it is as what follows a crash is (ADR 0090)
+			return absent{}
 		}
 		if e.nested(t) {
 			// a table of tables, the n-way choice on its index (tables.md)

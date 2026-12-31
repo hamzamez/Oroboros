@@ -42,6 +42,12 @@ type (
 		into string // the set of doubles its entries are included in, where it is given to a host as a table of them (asDouble)
 	}
 	graph struct{ vs []Val }
+	// eitherOf is, in a claim, a choice of two tables of which one is static and so no term of the logic: x where p, y where not. What is said of it is said of
+	// both, each under its arm: v ∈ S is (p ⇒ x ∈ S) ∧ (¬p ⇒ y ∈ S), and its length and its entries are choices of theirs.
+	eitherOf struct {
+		p    *ir.Prop
+		x, y Val
+	}
 	// tab is a table the program has: an element's shape, and a column for each of its atoms. A live one is a buffer's version, and a
 	// fresh one a buffer's whose scope has ended and which nothing else holds.
 	tab struct {

@@ -362,7 +362,7 @@ func (e *ev) termOf(v Val) *ir.Expr {
 		}
 	case prop:
 		return &ir.Expr{K: ir.EIte, Cond: v.p, L: ir.Const(1), R: ir.Const(0)}
-	case seg, rule, graph, shifted:
+	case seg, rule, graph, shifted, eitherOf:
 		panic(undecided{"a table of the compiler's, as a value"})
 	}
 	if t, ok := v.(tup); ok && len(t.vs) == 2 { // a range in a formula is the pair of its ends
@@ -1254,6 +1254,12 @@ func openEnd(v Val) bool {
 // inSet is v ∈ ty as a formula: a range's ends, a product's components, a table's elements.
 func (e *ev) inSet(v Val, ty string) *ir.Prop {
 	ty = e.prog.denotes(ty)
+	if c, ok := v.(eitherOf); ok {
+		if PlantOneArmsSetOwed {
+			return ir.Any(ir.Neg(c.p), e.inSet(c.x, ty))
+		}
+		return ir.All(ir.Any(ir.Neg(c.p), e.inSet(c.x, ty)), ir.Any(c.p, e.inSet(c.y, ty)))
+	}
 	if cs := core.ProdTypes(ty); cs != nil {
 		if t, ok := v.(tup); ok && len(t.vs) == len(cs) {
 			var ps []*ir.Prop
@@ -1404,7 +1410,52 @@ func (e *ev) ofBoth(x, y tup) string {
 // PlantChoiceOfNoVariant forgets it, as before, and two absences are compared by what is beside them (TestTwoAbsencesAreOneInAClaim).
 var PlantChoiceOfNoVariant bool
 
+// PlantNothingIsANumber reads an entry of a table of no entries as a number beside a record too, as before (TestAnEmptyTablesEntryHasItsShape).
+var PlantNothingIsANumber bool
+
+// zerosOf is 0 in the shape of v: what a table of no entries, read in a claim as 0 (logicAt), has at an index where its entries are records or variants.
+// A read outside a table's domain is a value all the same, the logic's functions being total, and one value: of the shape its entries have, and the same whoever asks.
+func zerosOf(v Val) Val {
+	each := func(vs []Val) []Val {
+		out := make([]Val, len(vs))
+		for i, u := range vs {
+			out[i] = zerosOf(u)
+		}
+		return out
+	}
+	switch v := v.(type) {
+	case tup:
+		return tup{vs: each(v.vs), of: v.of}
+	case rec:
+		return rec{v.labels, each(v.vs)}
+	case prop:
+		return prop{ir.False}
+	}
+	if _, ok := truth(v); ok {
+		return prop{ir.False}
+	}
+	return integer(0)
+}
+
+// shaped is x, or the zeros of y's shape where x is the number 0 and y has parts.
+func shaped(x, y Val) Val {
+	n, ok := intOf(x)
+	if !ok || n.Sign() != 0 || PlantNothingIsANumber {
+		return x
+	}
+	switch y := y.(type) {
+	case tup:
+		if len(y.vs) > 0 {
+			return zerosOf(y)
+		}
+	case rec:
+		return zerosOf(y)
+	}
+	return x
+}
+
 func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
+	x, y = shaped(x, y), shaped(y, x)
 	switch u := x.(type) {
 	case tup:
 		if w, ok := y.(tup); ok && len(u.vs) == len(w.vs) {
@@ -1434,7 +1485,25 @@ func (e *ev) logicChoice(p *ir.Prop, x, y Val) Val {
 		a, b := e.propOf(x), e.propOf(y)
 		return prop{ir.Any(ir.All(p, a), ir.All(ir.Neg(p), b))}
 	}
+	if (noTerm(x) || noTerm(y)) && !PlantStaticArmUndecided {
+		return eitherOf{p, x, y}
+	}
 	return term{&ir.Expr{K: ir.EIte, Cond: p, L: e.termOf(x), R: e.termOf(y)}}
+}
+
+// PlantOneArmsSetOwed owes of a choice of two tables the first one's set alone (TestARowIsAddedToATableOfRecords).
+var PlantOneArmsSetOwed bool
+
+// PlantStaticArmUndecided has no form for a choice of a static table and another, as before (TestARowIsAddedToATableOfRecords).
+var PlantStaticArmUndecided bool
+
+// noTerm says v is a table of the compiler's, no term of the logic.
+func noTerm(v Val) bool {
+	switch v.(type) {
+	case seg, rule, graph, shifted, eitherOf:
+		return true
+	}
+	return false
 }
 
 // logicAt is a table's element in the logic.
@@ -1443,6 +1512,8 @@ func (e *ev) logicAt(t Val, i Val) Val {
 		t = tab{shape: m.shape, cols: []Val{m.v}, strided: len(atoms(m.shape)) > 1}
 	}
 	switch t := t.(type) {
+	case eitherOf:
+		return e.logicChoice(t.p, e.elementAt(t.x, term{e.termOf(i)}), e.elementAt(t.y, term{e.termOf(i)}))
 	case tab:
 		if t.strided {
 			as := atoms(t.shape)

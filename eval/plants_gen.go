@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 548 planted faults, registered so that a memo can key on the active ones.
+// 552 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -327,11 +327,13 @@ func init() {
 		"PlantNotationLeftAsCode":        &PlantNotationLeftAsCode,
 		"PlantNotationProven":            &PlantNotationProven,
 		"PlantNotationUnreadUnasked":     &PlantNotationUnreadUnasked,
+		"PlantNothingIsANumber":          &PlantNothingIsANumber,
 		"PlantNumberGiven":               &PlantNumberGiven,
 		"PlantNumbersAreHostsInts":       &PlantNumbersAreHostsInts,
 		"PlantNumbersSayNothing":         &PlantNumbersSayNothing,
 		"PlantNumeralAtRunTime":          &PlantNumeralAtRunTime,
 		"PlantOnceCalledUnasked":         &PlantOnceCalledUnasked,
+		"PlantOneArmsSetOwed":            &PlantOneArmsSetOwed,
 		"PlantOneBodyTwice":              &PlantOneBodyTwice,
 		"PlantOneFieldIsTheRecord":       &PlantOneFieldIsTheRecord,
 		"PlantOneForSeveral":             &PlantOneForSeveral,
@@ -393,6 +395,7 @@ func init() {
 		"PlantProofTrustsTheStaging":     &PlantProofTrustsTheStaging,
 		"PlantProofsKindUnasked":         &PlantProofsKindUnasked,
 		"PlantProvenEachCopy":            &PlantProvenEachCopy,
+		"PlantQuantifierUnbound":         &PlantQuantifierUnbound,
 		"PlantRangeAsPair":               &PlantRangeAsPair,
 		"PlantRangeUnowed":               &PlantRangeUnowed,
 		"PlantRationalUnfolded":          &PlantRationalUnfolded,
@@ -473,6 +476,7 @@ func init() {
 		"PlantSpecSortForgotten":         &PlantSpecSortForgotten,
 		"PlantSpreadAnywhere":            &PlantSpreadAnywhere,
 		"PlantStampBlindToHosts":         &PlantStampBlindToHosts,
+		"PlantStaticArmUndecided":        &PlantStaticArmUndecided,
 		"PlantStaticFromAnArm":           &PlantStaticFromAnArm,
 		"PlantStaticWordNarrowest":       &PlantStaticWordNarrowest,
 		"PlantStepInAStep":               &PlantStepInAStep,

@@ -45,6 +45,11 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		v = e.table(w) // whose element the typing sees, with the loops and the choices in it
 	}
 	switch w := v.(type) {
+	case absent: // an entry of a table that has none
+		e.nothingIn("")
+		if el != "" {
+			e.nothingIn("[]")
+		}
 	case graph:
 		if el == "" {
 			return

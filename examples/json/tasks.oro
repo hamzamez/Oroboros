@@ -1,0 +1,89 @@
+// tasks: WHAT IS TO BE DONE, KEPT AS JSON IN A FILE BETWEEN ONE RUN AND THE NEXT.
+//
+//   tasks FILE                      every task, with its number and where it stands
+//   tasks FILE add TEXT…            one more, open
+//   tasks FILE done N               task N is done, today
+//   tasks FILE wait N WHY…          task N waits, and for what
+//
+// The set List is the file: what one run writes the next reads, `read(List, text(List, l)) == 'some(l)`. A file that is not there is a list with nothing in it, and one that is there and is no such list is left as it is.
+// It is written beside its place and moved there, so a run that is stopped leaves the old list or the new one and never half of one.
+use io
+use os
+use result
+use console
+use files
+use calendar
+use time
+use int
+use next/json
+
+set State = 'open ∪ 'waiting(String) ∪ 'done(String)
+set Task = record { what ∈ String, state ∈ State }
+set List = record { next ∈ 1..1000000, tasks ∈ Array(record { id ∈ 1..1000000, task ∈ Task }) }
+
+fn stands(s ∈ State) (String) {
+    case s { 'open -> "open"; 'waiting(why) -> "waits: " ++ why; 'done(day) -> "done " ++ day }
+}
+
+// the words from the k-th on, a blank between them
+fn words(t ∈ Array(String), k ∈ Nat) (String) {
+    loop i = k, s = "" { i >= len(t) -> s; else -> again(i + 1, if s == "" { t[i] } else { s ++ " " ++ t[i] }) }
+}
+
+fn show_all(l ∈ List) () {
+    loop i = 0 { i >= len(l.tasks) -> (); else -> { t = l.tasks[i]; io.print_line(int.decimal(t.id) ++ "  " ++ t.task.what ++ "  (" ++ stands(t.task.state) ++ ")"); again(i + 1) } }
+}
+
+// l with task n standing at s, 'none where there is no task n
+fn moved(l ∈ List, n ∈ 1..1000000, s ∈ State) (Option(List)) {
+    at = loop k = 0 { k >= len(l.tasks) -> -1; l.tasks[k].id == n -> k; else -> again(k + 1) }
+    if at >= 0 {
+        'some(l with { tasks : array { if k == at { l.tasks[k] with { task.state : s } } else { l.tasks[k] } : k ∈ 0..len(l.tasks) - 1 } })
+    } else { 'none }
+}
+
+fn with_one(l ∈ List, what ∈ String) (List) where l.next < 1000000 {
+    n = len(l.tasks)
+    record { next : l.next + 1, tasks : array { if k < n { l.tasks[k] } else { record { id : l.next, task : record { what : what, state : 'open } } } : k ∈ 0..n } }
+}
+
+fn keep(p ∈ String, l ∈ List) () {
+    q = p ++ ".new"
+    case files.write(q, utf8_encode(json.text(List, l) ++ "\n")) {
+        result.'err(f) -> console.complain(files.said(f))
+        result.'ok(_) -> case files.rename(q, p) { result.'err(f) -> console.complain(files.said(f)); result.'ok(_) -> show_all(l) }
+    }
+}
+
+fn change(p ∈ String, l ∈ List, n ∈ Option(1..1000000), s ∈ State) () {
+    case n {
+        'none -> console.complain("a task is said by its number")
+        'some(n) -> case moved(l, n, s) { 'some(m) -> keep(p, m); 'none -> console.complain("there is no task " ++ int.decimal(n)) }
+    }
+}
+
+fn today() (String) { t = time.unix(); if calendar.FIRST <= t && t <= calendar.LAST { calendar.date(calendar.of(t)) } else { "some day" } }
+
+fn asked(p ∈ String, l ∈ List, av ∈ Array(String)) () {
+    case {
+        len(av) == 2 -> show_all(l)
+        len(av) >= 4 && av[2] == "add" && l.next < 1000000 -> keep(p, with_one(l, words(av, 3)))
+        len(av) == 4 && av[2] == "done" -> change(p, l, int.read(av[3], 1..1000000), 'done(today()))
+        len(av) >= 5 && av[2] == "wait" -> change(p, l, int.read(av[3], 1..1000000), 'waiting(words(av, 4)))
+        else -> console.complain("usage: tasks FILE [add TEXT | done N | wait N WHY]")
+    }
+}
+
+export fn main() () {
+    av = os.Args()
+    if len(av) < 2 { console.complain("usage: tasks FILE [add TEXT | done N | wait N WHY]") } else {
+        case files.read(av[1]) {
+            result.'err(files.'missing(_)) -> asked(av[1], record { next : 1, tasks : array { } }, av)
+            result.'err(f) -> console.complain(files.said(f))
+            result.'ok(b) -> case if utf8_valid(b) { json.read(List, utf8_decode(b)) } else { 'none } {
+                'some(l) -> asked(av[1], l, av)
+                'none -> console.complain(av[1] ++ " is no list of tasks, and is left as it is")
+            }
+        }
+    }
+}

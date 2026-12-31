@@ -137,3 +137,76 @@ func innocuous(g core.Grid) bool {
 }
 
 var PlantDoubleRounding bool
+
+// mostScale is the power of two an operand may be scaled by: 2^±64 and what it makes of F32's numbers are far inside F64's exponents.
+const mostScale = 64
+
+// innocuousScaled is innocuous where operands are numbers of g by powers of two, x·2^k with |k| ≤ mostScale, which F64 holds exactly: they have p digits still, and are on g's grid no more. THEOREM. The two roundings are one of
+// a product and of a quotient whatever is scaled, whose proofs above are of digits alone; and of a sum of which ONE operand is scaled, where 52 ≥ 2p + 2.
+//
+// Let z = a + y with a in g and y scaled, m a midpoint of g, z ≠ m, and 2^e ≤ |m| < 2^(e+1). F64 has m, so r_F64 is wrong only where |z − m| ≤ 2^(e−52), and then
+//
+//   - where |y| ≤ |m|/4, |a| > |m|/2, and a ≠ m, since m is a midpoint: |a − m| is a unit of one of them, 2^(e−p) or more, so |y| > 2^(e−p−1), and the last place of y is 2^(e−2p) or more;
+//   - else, where y = m, z − m = a, a multiple of g's last place, and m is subnormal in g: |a| ≥ 2^(e−p);
+//   - else |y − m| ≥ 2^(e−p−1), so |a| > 2^(e−p−2), and the last place of a is 2^(e−2p−1) or more.
+//
+// Each time z − m is a multiple of 2^(e−2p−1), and is not 0. WITH BOTH SCALED IT IS FALSE: a may be m, 2^−150, and y be 2^−210, which F64 loses beside it, and g then rounds a tie that there was not. PlantBothScaled.
+func innocuousScaled(g core.Grid, op string, scaled int) bool {
+	last := g.Emin - g.P + 1
+	if !innocuous(g) || 2*(last-mostScale) < core.GridF64.Emin-core.GridF64.P+1 || last-(g.Emax+1)-2*mostScale < core.GridF64.Emin || 2*(g.Emax+1+mostScale) > core.GridF64.Emax ||
+		g.Emax+1-last+2*mostScale > core.GridF64.Emax {
+		return false
+	}
+	return op == "*" || op == "÷" || (scaled == 1 || PlantBothScaled) && core.GridF64.P-1 >= 2*g.P+2
+}
+
+// PlantBothScaled takes a sum of two scaled operands for one rounding (TestAScaledOperandIsExact).
+var PlantBothScaled bool
+
+// scaled is t with each operand that is a number by a power of two, `x * 0.5` or `x ÷ 2`, made that double, which is exact where the number is of the format g (raylib's wall 51, `round(F32, 640 - x * 0.5)`). nil where an operand
+// is another term.
+func (d *doubles) scaled(r *Region, t *pterm, g core.Grid, what string, src *core.Term) *pterm {
+	out, n := &pterm{op: t.op, v: t.v, kids: append([]*pterm(nil), t.kids...)}, 0
+	for i, k := range t.kids {
+		if k.op == "" {
+			continue
+		}
+		x := d.byPowerOfTwo(k)
+		if x == nil {
+			return nil
+		}
+		y := d.fresh(core.F64Name)
+		if !d.realize(r, k, y, core.GridF64, what, src) {
+			return nil
+		}
+		d.within = append(d.within, inSet{v: x.v, in: maxOf(g), what: what, of: true, line: d.line})
+		out.kids[i] = &pterm{v: y, exact: true}
+		n++
+	}
+	if n > 0 && !innocuousScaled(g, t.op, n) {
+		return nil
+	}
+	return out
+}
+
+// byPowerOfTwo is x where t is x·2^k or x ÷ 2^k, |k| ≤ mostScale, x a double.
+func (d *doubles) byPowerOfTwo(t *pterm) *pterm {
+	if t.op != "*" && t.op != "÷" {
+		return nil
+	}
+	for i, k := range t.kids {
+		x := t.kids[1-i]
+		q, ok := d.constOf(k)
+		if !ok || x.op != "" || !d.isDouble(x.v) || t.op == "÷" && i == 0 {
+			continue
+		}
+		n, m := new(big.Int).Abs(q.Num()), q.Denom()
+		one := func(v *big.Int) bool {
+			return v.Sign() > 0 && int(v.TrailingZeroBits()) == v.BitLen()-1 && v.BitLen() <= mostScale+1
+		}
+		if one(n) && one(m) {
+			return x
+		}
+	}
+	return nil
+}

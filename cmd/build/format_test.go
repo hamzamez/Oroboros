@@ -224,3 +224,55 @@ func TestANegationOfADoubleIsOne(t *testing.T) {
 	}
 	ir.PlantNegationUnheld = false
 }
+
+// A NUMBER BY A POWER OF TWO IS EXACT, so `640 - x * 0.5` is one rounding of a number of F32 (raylib's wall 51), against Go's own float32 with a fused step's exact half; two of them in a sum are not, nor is x · 0.3.
+func TestAHalfInARoundingIsExact(t *testing.T) {
+	planted.Beside(t)
+	const over = `loop i = 1 { i < 60 -> { a = t[i]; b = t[61 - i]; loop j = 0 { j < 6 -> {
+    say(case { j == 0 -> round(F32, a - b * 0.5); j == 1 -> round(F32, b * 0.5 + a); j == 2 -> round(F32, a * (b * 0.25)); j == 3 -> round(F32, a ÷ (b * 1024)); j == 4 -> round(F32, a * 2 - b); else -> round(F32, 640 - a * 0.5) })
+    again(j + 1) }; else -> () }; again(i + 1) }; else -> () }`
+	const table = "t = array { round(F32, (k * k + 1) ÷ 7) : k ∈ 0..61 }\n  "
+	var want []float64
+	in := func(k int) float64 { return float64(float32(float64(k*k+1) / 7)) }
+	for i := 1; i < 60; i++ {
+		a, b := in(i), in(61-i)
+		for _, x := range []float64{a - b*0.5, b*0.5 + a, a * (b * 0.25), a / (b * 1024), a*2 - b, 640 - a*0.5} { // F64's, whose rounding onto F32 is the one (ir's TestAScaledOperandIsRoundedOnce)
+			want = append(want, float64(float32(x)))
+		}
+	}
+	for _, target := range []string{"go", "browser", "windows"} {
+		got := strings.Fields(f32Says(t, target, table+over+map[bool]string{true: "\n  io.print_int(0)"}[target == "windows"]))
+		if target == "windows" && len(got) > 0 {
+			got = got[:len(got)-1]
+		}
+		if len(got) != len(want) {
+			t.Errorf("%s: %d answers, want %d: %.600s", target, len(got), len(want), strings.Join(got, " "))
+			continue
+		}
+		for i, w := range want {
+			if g, err := strconv.ParseFloat(got[i], 64); err != nil || g != w {
+				t.Errorf("%s: answer %d is %s, want %v", target, i, got[i], w)
+			}
+		}
+	}
+	one := func(e string) string {
+		return "least = round(F32, 1 ÷ 2^149)\n  up = round(F32, 2^70)\n  t = array { round(F32, (k + 1) * least) : k ∈ 0..3 }\n  loop i = 0 { i < 1 -> { say(round(F32, up * round(F32, up * round(F32, " + e + ")))); again(i + 1) }; else -> () }"
+	}
+	for _, e := range []string{"t[i] * 0.3 + 1", "t[i] * 0.5 + t[i] * 0.25", "t[i] * 0.5 * 0.5 + 1", "t[i] * 2^70 + 1"} {
+		if got := f32Says(t, "go", one(e)); !strings.Contains(got, "no declaration of target go realizes it") {
+			t.Errorf("round(F32, %s) is more than one rounding or unread, and it gives\n%.400s", e, got)
+		}
+	}
+	if got := f32Says(t, "go", one("t[i] * 0.5 + t[i]")); got != "0.00390625" { // one and a half of the least number, to the even one above it
+		t.Errorf("the least number and its half: %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	// 2^-150 lies between 0 and F32's least number, and with 2^-210 above it is nearer that: once rounded it is 2^-149, twice rounded 0
+	ir.PlantBothScaled = true
+	if got := f32Says(t, "go", one("t[i] * 0.5 + t[i] ÷ 2^61")); got != "0" {
+		t.Errorf("PlantBothScaled: 2^-150 + 2^-210 rounded twice is 0, and it prints\n%s", got)
+	}
+	ir.PlantBothScaled = false
+}

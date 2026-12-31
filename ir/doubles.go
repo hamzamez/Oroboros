@@ -503,6 +503,8 @@ type pterm struct {
 	op   string // "+", "-", "*", "÷", "neg"; "" for a leaf
 	kids []*pterm
 	v    V
+	// exact: a leaf that is a number of a narrower format by a power of two, computed on F64 with nothing rounded (scaled)
+	exact bool
 }
 
 func (d *doubles) termOf(v V) *pterm {
@@ -655,10 +657,13 @@ func (d *doubles) round(r *Region, s Stmt) {
 	if d.realize(r, t, res, onto, what, s.Src) || onto != core.GridF64 && d.through(r, t, res, onto, what, s.Src) {
 		return
 	}
+	inside := "an exact interior (a term of doubles rounded once) is step 2"
+	if onto != core.GridF64 { // one operand by a power of two is realized (scaled)
+		inside = "so is each operation in it, but for one operand that is a number by a power of two, `x * 0.5`, which is exact"
+	}
 	d.fail("%s: %s: no declaration of target %s realizes it (numbers.md §6.2): a target realizes round(%s, t) by "+
 		"a declaration whose ensure is r == round(%[4]s, t), each operand a double, an integer or a constant that is "+
-		"a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded "+
-		"once) is step 2", d.f.Name, what, d.tg.Name, set)
+		"a double; a rounding inside it is its own operation, and %[5]s", d.f.Name, what, d.tg.Name, set, inside)
 }
 
 // through realizes a rounding onto a format within F64 as one onto F64 and then one onto the format, where the two are one (innocuous): of a double the second alone, of an integer its exact double's.
@@ -676,6 +681,10 @@ func (d *doubles) through(r *Region, t *pterm, res V, onto core.Grid, what strin
 		if !innocuous(onto) && !PlantDoubleRounding {
 			return false
 		}
+		if t = d.scaled(r, t, onto, what, src); t == nil {
+			r.Stmts = held
+			return false
+		}
 		x = d.fresh(core.F64Name)
 		if !d.realize(r, t, x, core.GridF64, what, src) {
 			return false
@@ -683,6 +692,9 @@ func (d *doubles) through(r *Region, t *pterm, res V, onto core.Grid, what strin
 		for _, k := range t.kids {
 			if v := d.calls[x].args; v != nil && !PlantDoubleRounding {
 				for _, a := range d.calls[x].r.params {
+					if k.exact {
+						continue // a number of the format by a power of two, which is owed of that number (scaled)
+					}
 					if v[a] == k.v || d.lit[k.v] != nil && d.lit[v[a]] != nil && d.lit[v[a]].Cmp(d.lit[k.v]) == 0 {
 						d.within = append(d.within, inSet{v: v[a], in: maxOf(onto), what: what, of: true, line: d.line})
 						break

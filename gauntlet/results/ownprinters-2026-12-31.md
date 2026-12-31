@@ -27,7 +27,7 @@ raylib session does already.
 | | |
 |---|---|
 | refused before, accepted now | a number of a format given where a host bounds it by a `where`, when the bounds follow |
-| emitted text | WANT |
+| emitted text | none of 489 examples on Windows, Go and the browser |
 | compile time | a printer's folder read at each compile, where only its files' dates were asked: within the noise of 0.6 s |
 | compiler | 100 lines, 74 of them the printer's key |
 | language, proofs | none changed |

@@ -460,10 +460,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   of the corpus writes it qualified. Trigger: a declaration that cannot, or a second claim found dropped;
 
 - **numbers' exact interiors** (numbers.md §5), an optimization since the rational of any size holds one: a term of N held exactly and rounded once; trigger a
-- **one interior that costs nothing**, a product by a power of two (raylib's wall 51, `round(F32, 640 - x * 0.5)` of a host's float x, refused: the term is of two operations). By the algebra: x ∈ F32 has at most 24 significant bits, x·2^k has the same bits and is exact in F64 where its exponent is inside
-  (from 2^(−149+k) up, F64 reaching 2^−1074), so the last operation has two operands of F32's precision, and the rounding to F64 and then to F32 of one `+ − × ÷` of two such is the one rounding to F32, since 53 ≥ 2·24 + 2 (Figueroa, *When is double rounding innocuous?*, 1995). The constant 640 is one of 24 bits too. The rule is of a
-  target's F32 whose operations are done in F64, and of powers of two alone: x · 0.3 is not exact. In F64 itself no wider host format is there, and the interior is exact where the product's exponent is, x·2^k being then a number of the format: `round(F64, a − x·0.5)` is one operation after an exact one. Until then a program writes
-  `round(F32, 640 - round(F32, x * 0.5))`, which is the same number.
+- `round(F64, a - x * 0.5)` of doubles, one rounding after a product that is exact unless x is among the least of F64's numbers: whether it is, no fact says. Of a format within F64 it is built ([scaled](../../gauntlet/results/scaled-2026-12-31.md)).
   correctly rounded sum or dot product, or an exact geometric predicate (floats-research §18);
 - **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
   names; `sqrt` and fma as realizations, the directed modes, `-checked` for a rounding; F and D's

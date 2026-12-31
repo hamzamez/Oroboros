@@ -2149,6 +2149,9 @@ func (q *query) sees(f *presburger.Formula) {
 	}
 }
 
+// PlantArmsChoiceUnread takes nothing of a number's choice made in such an arm, as before (TestWhatASecondOperandChoseIsKnown).
+var PlantArmsChoiceUnread bool
+
 // PlantTruthPromiseUnseen leaves out what a call of an arm promises of the truth value it answers, as before (TestWhatASecondOperandSaidIsKnown).
 var PlantTruthPromiseUnseen bool
 
@@ -2236,6 +2239,15 @@ func (q *query) armsFacts() {
 // PlantArmsClaimsForgotten keeps of an arm's calls their answers' sets alone, as before (TestWhatASecondOperandSaidIsKnown).
 var PlantArmsClaimsForgotten bool
 
+// armsChoice is a number's choice made in such an arm, or its loop: `i < 7 && j < w(i)`, w(i) either of two numbers, said nothing after the `&&` of what w(i) is, so a call it guarded was refused, where two nested
+// `if`s gave it (andchoice-2026-12-31). PlantArmsChoiceUnread.
+func (q *query) armsChoice(s *Stmt) {
+	if s == nil || s.Op != OIf && s.Op != OLoop || len(s.Res) == 0 || !q.hard || q.x.quick || q.x.inside[s] || q.withinLoop(s) || PlantArmsChoiceUnread || PlantArmsOperandUnranged {
+		return
+	}
+	q.operand(q.x.home[s.Res[0]], []*presburger.Formula{q.x.joined(s, q.depth)})
+}
+
 // spread takes what is known of the variables there are, and of what that is of, as far as n rounds.
 func (q *query) spread(n int) {
 	for k := 0; k < n; k++ {
@@ -2272,6 +2284,7 @@ func (q *query) spread(n int) {
 				}
 			}
 			if _, in := q.way[p.home]; !in && p.home != nil {
+				q.armsChoice(p.s)
 				continue
 			}
 			side := known.Always
@@ -2298,6 +2311,8 @@ func (q *query) spread(n int) {
 			for _, s := range p.ss {
 				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] && !q.withinLoop(s) {
 					q.joined(s)
+				} else if !in {
+					q.armsChoice(s)
 				}
 			}
 			if p.s != nil && q.hard && !q.x.inside[p.s] && !q.withinLoop(p.s) {

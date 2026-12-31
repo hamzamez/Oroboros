@@ -330,7 +330,7 @@ pub fn of(S, xs ∈ Array(S)) (String) {
 }
 
 fn place(t ∈ Table, name ∈ String) (r ∈ -1..2^42) { case column(t, name) { 'some(j) -> if j <= 2^42 { j } else { -1 }; 'none -> -1 } }
-fn cell(t ∈ Table, i ∈ Nat, j ∈ Int) (String) { if i < rows(t) { if 0 <= j && j < width(t, i) { text(t, i, j) } else { "" } } else { "" } }
+fn cell(t ∈ Table, i ∈ Nat, j ∈ Int) (String) { if i < rows(t) && 0 <= j && j < width(t, i) { text(t, i, j) } else { "" } }
 fn first_of(t ∈ Array(Bool)) (r ∈ Nat) { loop i = 0 invariant 0 <= i { i >= len(t) || t[i] -> i; else -> again(i + 1) } }
 
 fn optional(S) (Bool) { case S { Option(T) -> true; else -> false } }

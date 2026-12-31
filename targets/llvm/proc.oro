@@ -29,18 +29,18 @@ module `proc/vec` {
     fn write(p ∈ ptr, x ∈ -2^63..2^63-1) () { host stmt "store ${x}, ${p}" }
 
     // a text of a message that reaches nobody has one owner less
-    pub fn drop(s ∈ String) (Bool) { lang.text_drop(llvm.pointer(str.address(s)), len(str.utf8(s)), 1) }
-    // and a table, its n elements w bytes apart
-    pub fn drop_table(p ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { lang.text_drop(p, n, w) }
+    pub fn drop(s ∈ String) (Bool) { lang.text_drop(llvm.pointer(str.address(s)), 1) }
+    // and a table, its elements w bytes apart
+    pub fn drop_table(p ∈ ptr, w ∈ 1..16) (Bool) { lang.text_drop(p, w) }
 
     // and a table of texts at p: the last to have it ends each word and then its storage
-    pub fn drop_texts(t ∈ Array(String), p ∈ ptr, w ∈ 1..16) (Bool) { if shares.alone(p) { ignore(lang.strs_drop(t)); lang.text_drop(p, len(t), w) } else { shares.last(p) } }
+    pub fn drop_texts(t ∈ Array(String), p ∈ ptr, w ∈ 1..16) (Bool) { if shares.alone(p) { ignore(lang.strs_drop(t)); lang.text_drop(p, w) } else { shares.last(p) } }
 
     // and a table of numbers past the word, each a table of digits d bytes apart that is this table's alone, one digit long the zero
     pub fn drop_numbers(t ∈ Array(Array(nat.Digit)), p ∈ ptr, w ∈ 1..16, d ∈ 1..16) (Bool) {
         if shares.alone(p) {
             loop i = 0 { i >= len(t) -> (); else -> { ignore(lang.num_free(digits(t[i]), len(t[i]), d)); again(i + 1) } }
-            lang.text_drop(p, len(t), w)
+            lang.text_drop(p, w)
         } else { shares.last(p) }
     }
 

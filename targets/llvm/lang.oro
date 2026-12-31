@@ -292,13 +292,14 @@ module lang {
     pub fn text_share(s ∈ String) (String) { shares.add(llvm.pointer(str.address(s))); s }
     // a table's, by where it lies
     pub fn table_share(p ∈ ptr) (Bool) { shares.add(p); true }
-    pub fn text_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if shares.last(t) { release(t, n, w) } else { true } }
+    // Its length is read of the last alone: t may be nowhere, the word that a new table holds before its first store, or a place that a message's constructor has not.
+    pub fn text_drop(t ∈ ptr, w ∈ 1..16) (Bool) { if shares.last(t) { release(t, held(t), w) } else { true } }
+    fn held(t ∈ ptr) (0..2^47-9) { host expr "load i64, ${t}" }
 
     // a key taken out of the map t, by its address
     pub fn key_drop(p ∈ Int, t ∈ Array(Int)) (Bool) {
         if p == 0 { true } else {
-            b = str.utf8(str.at(llvm.pointer(p)))
-            text_drop(llvm.pointer(p), len(b), 1)
+            text_drop(llvm.pointer(p), 1)
         }
     }
 
@@ -905,8 +906,7 @@ module lang {
             map_at(t, s * i) == 0 -> again(i + 1)
             else -> {
                 p = llvm.pointer(map_at(t, s * i + 1))
-                b = str.utf8(str.at(p))
-                r = text_drop(p, len(b), 1)
+                r = text_drop(p, 1)
                 again(i + 1)
             }
         }
@@ -920,8 +920,7 @@ module lang {
         loop i = 0 {
             i >= len(t) -> true
             else -> {
-                b = str.utf8(t[i])
-                r = text_drop(llvm.pointer(str.address(t[i])), len(b), 1)
+                r = text_drop(llvm.pointer(str.address(t[i])), 1)
                 again(i + 1)
             }
         }

@@ -178,6 +178,7 @@ type printer struct {
 	// (fnLit): a narrow integer, `int32(v)`. Empty elsewhere.
 	retConv string
 	retEach []string // and each of several, "" where it is the host's already
+	answers bool     // the func being printed has a result, so every path of it ends in a terminating statement (region)
 	rename  map[ir.V]string
 	spare   map[*ir.Stmt]string // a back-edge build that writes into its loop's spare (reuse)
 	words   map[ir.V]*ir.Stmt   // a table literal written only as a variadic call's list
@@ -522,6 +523,7 @@ func (p *printer) function() (string, error) {
 	p.findObjects()
 	p.kept = ir.KeptFns(p.tg, p.f)
 	p.copies(p.f.Body)
+	p.answers = len(p.f.Results) > 0
 	p.region(p.f.Body, nil, true)
 	p.ind--
 	p.line("}")
@@ -572,7 +574,17 @@ type loopCtx struct {
 	spare  map[int]string // parameter j alternates with this spare (buffer reuse)
 }
 
-// region prints r's statements and terminator. top: the function's body, whose
+// PlantEndUnsaid ends a path that never returns with the call alone, as before (TestAPathThatNeverReturnsEndsItsFunc: Go refuses the func, "missing return").
+var PlantEndUnsaid bool
+
+// lastLine is the last line written.
+func lastLine(s string) string {
+	s = strings.TrimRight(s, "\n")
+	return strings.TrimSpace(s[strings.LastIndexByte(s, '\n')+1:])
+}
+
+// region prints r's statements and terminator. A PATH THAT NEVER RETURNS ENDS IN A TERMINATING STATEMENT where the func has a result: Go's specification ("Terminating statements") knows
+// of the calls only the built-in panic, and `os.Exit(3)` at the end of a func that answers an int is refused, "missing return". The panic after it is never reached. top: the function's body, whose
 // yield returns.
 func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 	for i := range r.Stmts {
@@ -631,6 +643,10 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 			p.assign(lp.result, r.Args)
 		}
 		p.line("break")
+	case ir.TUnreachable:
+		if top && p.answers && !PlantEndUnsaid && !strings.HasPrefix(lastLine(p.b.String()), "panic(") {
+			p.line("panic(\"unreachable\")")
+		}
 	case ir.TBranch:
 		// A boolean coproduct at a tail is its connective (L10): the shape
 		// case-of-case leaves when the continuation is copied into both arms.
@@ -1713,13 +1729,13 @@ func (p *printer) function_(s *ir.Stmt, given []string, head func(params, result
 	if p.ownsCopies(s) {
 		p.copies(body)
 	}
-	saved, savedTo, savedLent, savedUnit, savedEach := p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach
-	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach = "", nil, lent, unit && lent == 0, each
+	saved, savedTo, savedLent, savedUnit, savedEach, savedAnswers := p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach, p.answers
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach, p.answers = "", nil, lent, unit && lent == 0, each, rt != ""
 	if narrow {
 		p.retConv = rt
 	}
 	p.region(body, nil, true)
-	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach = saved, savedTo, savedLent, savedUnit, savedEach
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach, p.answers = saved, savedTo, savedLent, savedUnit, savedEach, savedAnswers
 	p.ind--
 	p.line("}")
 }

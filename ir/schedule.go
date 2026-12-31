@@ -263,7 +263,7 @@ func (w *world) dropAll(vs map[string][]V) {
 				continue
 			}
 			p := w.add(Stmt{Op: OStorage, Args: []V{v}, Res: []V{w.fresh("ptr")}})
-			if ElemOf(w.tg, cl) == "string" { // its words with it, and its length read only where it is the last (one it has not is nowhere)
+			if ElemOf(w.tg, cl) == "string" { // its words with it. Its length is read only where it is the last: a place the constructor has not is nowhere
 				w.call(end, v, p, w.num(int64(ElemBytes(w.tg, cl))))
 				continue
 			}
@@ -271,8 +271,7 @@ func (w *world) dropAll(vs map[string][]V) {
 				w.call(end, v, p, w.num(int64(ElemBytes(w.tg, cl))), w.num(int64(ElemBytes(w.tg, NumeralType(w.tg)))))
 				continue
 			}
-			n := w.add(Stmt{Op: OLen, Args: []V{v}, Res: []V{w.fresh(word)}})
-			w.call(end, p, n, w.num(int64(ElemBytes(w.tg, cl))))
+			w.call(end, p, w.num(int64(ElemBytes(w.tg, cl))))
 		}
 	}
 }

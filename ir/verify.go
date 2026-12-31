@@ -96,6 +96,10 @@ func (v *verifier) run() {
 		}
 		for j, y := range ys {
 			v.flowDeclared(y, v.f.Results[j], "the function's result")
+			// at one width too: a caller of a body compiled apart reads what the header says
+			if v.p.Stage == StageP && !PlantAnsweredWidthUnchecked && v.apart(y, v.f.Results[j]) {
+				v.add("W5: %%%d, of type %s, is what the function answers, and its header says %s", y, v.f.Types[y], v.f.Results[j])
+			}
 		}
 	}
 	// W7: linearity, path by path.
@@ -251,11 +255,7 @@ func (v *verifier) handed() {
 	for _, f := range v.p.Funcs {
 		of[f.Name] = f
 	}
-	apart := func(x V, want string) bool {
-		have := unbuffer(v.f.Types[x])
-		want = unbuffer(want)
-		return ElemOf(v.tg, have) != "" && ElemOf(v.tg, want) != "" && !heldAlike(v.tg, have, want)
-	}
+	apart := v.apart
 	v.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -286,6 +286,16 @@ func (v *verifier) handed() {
 		}
 	})
 }
+
+// apart says x is a table that is not held as want is.
+func (v *verifier) apart(x V, want string) bool {
+	have := unbuffer(v.f.Types[x])
+	want = unbuffer(want)
+	return ElemOf(v.tg, have) != "" && ElemOf(v.tg, want) != "" && !heldAlike(v.tg, have, want)
+}
+
+// PlantAnsweredWidthUnchecked leaves the width of what a function answers unchecked, as before: a body compiled apart made its table eight bytes an element, and its caller read one (TestATableHandedOnIsReadAtOneWidth).
+var PlantAnsweredWidthUnchecked bool
 
 // heldAlike says two tables' types are of one layout: one host type, and as many bytes an element.
 func heldAlike(tg *emit.Target, a, b string) bool {

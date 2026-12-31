@@ -1493,11 +1493,18 @@ func Release(tg *emit.Target, f *Func) int {
 					out = append(out, Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{v}, Res: []V{b}, FromTerm: true})
 					v = b
 				}
+				width := Stmt{Op: OConst, Lit: core.Int(int64(ElemBytes(tg, f.Types[v]))), FromTerm: true}
+				if name == releaseText {
+					out = giveUp(f, out, name, v, width)
+					n++
+					continue
+				}
 				p, ln, w, ok := fresh("ptr"), fresh("int"), fresh("int"), fresh("bool")
+				width.Res = []V{w}
 				out = append(out,
 					Stmt{Op: OStorage, Args: []V{v}, Res: []V{p}, FromTerm: true},
 					Stmt{Op: OLen, Args: []V{v}, Res: []V{ln}, FromTerm: true},
-					Stmt{Op: OConst, Lit: core.Int(int64(ElemBytes(tg, f.Types[v]))), Res: []V{w}, FromTerm: true},
+					width,
 					Stmt{Op: OCall, Name: name, Args: []V{p, ln, w}, Res: []V{ok}, FromTerm: true})
 				n++
 			}
@@ -1747,6 +1754,27 @@ var PlantW11MovedUnread bool
 var PlantReleaseWidthUnread bool
 
 // sameWidths is whether each release's width is that of every birth that may reach it.
+// taken is how many statements before a release its storage is taken, which is how many arguments it has: the storage, the length and the width; and of a text that may be nowhere, the storage and the width.
+func taken(name string) int {
+	switch name {
+	case "release":
+		return 3
+	case releaseText:
+		return 2
+	}
+	return 0
+}
+
+// giveUp says that one who has v has it no more. ITS LENGTH IS READ BY THE RELEASE, once it knows that v is somewhere and whose it is: the word a new table holds before its first store is nowhere, and so is the place of a message that
+// its constructor has not, and the length loaded here of such a one was read at no address. The heap had no use for it, so LLVM left the load out, until the lists of dead regions asked it (wordnowhere-2026-12-31).
+func giveUp(f *Func, out []Stmt, name string, v V, width Stmt) []Stmt {
+	fresh := func(ty string) V { f.Types = append(f.Types, ty); return V(len(f.Types) - 1) }
+	p, w, ok := fresh("ptr"), fresh("int"), fresh("bool")
+	width.Res = []V{w}
+	return append(out, Stmt{Op: OStorage, Args: []V{v}, Res: []V{p}, FromTerm: true}, width,
+		Stmt{Op: OCall, Name: name, Args: []V{p, w}, Res: []V{ok}, FromTerm: true})
+}
+
 func sameWidths(c *relCtx, f *Func, relOf map[loc]V) error {
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
@@ -1763,7 +1791,8 @@ func sameWidths(c *relCtx, f *Func, relOf map[loc]V) error {
 		return 0, false
 	}
 	for at, root := range relOf {
-		w, ok := konst(at.r.Stmts[at.i].Args[2])
+		as := at.r.Stmts[at.i].Args
+		w, ok := konst(as[len(as)-1])
 		if !ok {
 			continue
 		}
@@ -1812,10 +1841,10 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			if s.Op == OCall && (s.Name == "release-keys" || s.Name == releaseWords || s.Name == releaseWordsLast) {
 				drops = append(drops, loc{r, i})
 			}
-			// release(storage(t), len t, w): the table released is the one
+			// release(storage(t), len t, w), and release-text(storage(t), w): the table released is the one
 			// whose storage the first argument is
-			if s.Op == OCall && (s.Name == "release" || s.Name == releaseText) && len(s.Args) == 3 && i >= 3 {
-				if st := &r.Stmts[i-3]; st.Op == OStorage && len(st.Res) == 1 && st.Res[0] == s.Args[0] {
+			if n := taken(s.Name); s.Op == OCall && n > 0 && len(s.Args) == n && i >= n {
+				if st := &r.Stmts[i-n]; st.Op == OStorage && len(st.Res) == 1 && st.Res[0] == s.Args[0] {
 					at := loc{r, i}
 					rels = append(rels, at)
 					relOf[at] = c.rootOf(st.Args[0])
@@ -1931,11 +1960,16 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 				}
 			}
 		}
-		if at.i+4 >= len(at.r.Stmts) || at.r.Stmts[at.i+1].Op != OStorage || c.rootOf(at.r.Stmts[at.i+1].Args[0]) != t ||
-			at.r.Stmts[at.i+4].Name != "release" && at.r.Stmts[at.i+4].Name != releaseText {
+		own := "" // the table's own release, after its storage and what else it is given
+		for _, name := range []string{"release", releaseText} {
+			if j := at.i + 1 + taken(name); j < len(at.r.Stmts) && at.r.Stmts[at.i+1].Op == OStorage && c.rootOf(at.r.Stmts[at.i+1].Args[0]) == t && at.r.Stmts[j].Name == name {
+				own = name
+			}
+		}
+		if own == "" {
 			return fmt.Errorf("W11: %%%d's keys are released apart from its own release", t)
 		}
-		if last := at.r.Stmts[at.i+4].Name == releaseText; last != (s.Name == releaseWordsLast) {
+		if last := own == releaseText; last != (s.Name == releaseWordsLast) {
 			return fmt.Errorf("W11: %%%d's words are ended by one that is not asked whether another has the table", t)
 		}
 		if ds[t] == 0 || ds[t] != n {

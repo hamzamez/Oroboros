@@ -679,13 +679,39 @@ export fn main() {
 		return
 	}
 	defer func() { ir.PlantHeldByHostType, ir.PlantHandedWidthUnchecked = false, false }()
-	// asked of the program compiled whole, where the storage of the table handed on is chosen in one function (eval/bodies.go)
-	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
-	eval.CloseFrom = 0
+	// asked of bodies compiled apart, one that answers the table and one that is handed it, of a table whose set the prover alone knows: the one above is proven wherever it is held since armsChoice (2026-12-31)
+	defer func(n int) { eval.CloseFrom, ir.PlantAnsweredWidthUnchecked = n, false }(eval.CloseFrom)
+	eval.CloseFrom = 1
+	const rests = `use time
+use io
+fn rests(n ∈ 0..100, m ∈ 0..1000000) (r ∈ Array(0..99)) ensure len(r) == n && (∀ j ∈ 0..n - 1 : 0 <= r[j] && r[j] <= 99) {
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0 invariant 0 <= i && (∀ j ∈ 0..n - 1 : 0 <= t[j] && t[j] <= 99) { i >= n -> (); else -> { x = m + i * 7919; q = x / 100; t[i] := x - q * 100; again(i + 1) } }
+    alloc(t)
+}
+fn after(t ∈ Array(0..99), v ∈ 0..99) (Int) {
+    loop i = 0, s = 0 invariant 0 <= i && 0 <= s && s <= 200 * i { i >= len(t) || i >= 100 -> s; t[i] > v -> again(i + 1, s + t[i]); t[i] == v -> again(i + 1, s + 1); else -> again(i + 1, s + 2) }
+}
+export fn main() {
+    loop k = 0 {
+        k >= 4 -> io.print_line("done")
+        else -> {
+            m = time.unix() mod 1 + k * 1234
+            a = rests(5 + k, m)
+            b = rests(9, m + 3)
+            io.print_int(after(a, 50) * 1000 + after(b, 20))
+            io.print_int(after(b, 70) + after(a, 1))
+            again(k + 1)
+        }
+    }
+}
+`
+	const said = "139395 383 222506 558 306414 633 244311 445 done"
+	answersOn(t, rests, said, "go", "windows")
 	ir.PlantHeldByHostType = true
-	answersOn(t, src, want, "windows") // the verifier refuses the form, and another is taken
-	ir.PlantHandedWidthUnchecked = true
-	notWithout(t, src, want, "windows")
+	answersOn(t, rests, said, "windows") // the verifier refuses the form, and another is taken
+	ir.PlantAnsweredWidthUnchecked, ir.PlantHandedWidthUnchecked = true, true
+	notWithout(t, rests, said, "windows")
 	ir.PlantHeldByHostType = false
-	answersOn(t, src, want, "windows")
+	answersOn(t, rests, said, "windows")
 }

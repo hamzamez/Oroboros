@@ -1,0 +1,7 @@
+use d2d
+use num
+use win/print
+
+export fn main() {
+    ignore(print.print_int(d2d.invertible(array { round(num.F32, 0.1), 0, 0, 1, 0, 0 })))
+}

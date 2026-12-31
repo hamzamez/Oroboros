@@ -8288,7 +8288,7 @@
    note: main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/closest.oro windows emitted 18935ef4c80b7545972c2d4771d250ee05e1ede567f0f12b27a2d00741da808a
    note: main: 9 of 9 integer operations bounded; 8 of 8 loop(s) proven terminating
-== examples/num/deal.oro go emitted 6194bc0b6524308002ebbf2df5ecac41230ac65ea5c4c3ebe4ef7ba2a82bc9fc
+== examples/num/deal.oro go emitted e87e6bb83f0a5adaa8f578fb5bbe005dc0611c8be9b96925071223827ea3130c
    note: main: 9 operation(s) or conversion(s) in the unsigned word
    note: main: 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/num/deal.oro browser refused
@@ -8988,7 +8988,7 @@
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
    oro: in main, line 98: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/os/dups.oro go emitted e207e405e1e243bc8850fc3d1364ae3aaa44b2e6e8c0e0a1651a741a2543bd98
+== examples/os/dups.oro go emitted 46cae677663106a87fcc01e7be81fb3b50d4a760f8b79efe97700fefc6247d83
    note: main: 27 of 27 integer operations bounded; 12 of 12 loop(s) proven terminating
 == examples/os/dups.oro browser refused
    oro: examples/os/dups.oro: in digest, line 38: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -13699,7 +13699,7 @@
      `use go/regexp/syntax/Prog` matched no file on the search path and this target provides no module go/regexp/syntax/Prog either, so every name from it is unbound. Check the path.
    oro: in info, line 72: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/text/todo.oro go emitted 52b510f0e7d62b59ef09de95459064fbad8d62445fde15fb62d55699badaf9b5
+== examples/text/todo.oro go emitted d900a88598506024467ece21dfa6d1e5d61fabe480f577c35b1082e6debf171c
    note: main: 3 operation(s) or conversion(s) in the unsigned word
    note: main: 5 of 5 integer operations bounded; 3 of 4 loop(s) proven terminating
 == examples/text/todo.oro browser refused

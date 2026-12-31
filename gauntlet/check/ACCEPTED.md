@@ -18241,3 +18241,15 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `examples/processes/room.oro java`
 - compiler output changed — `examples/processes/tickets.oro java`
 - compiler output changed — `examples/processes/total.oro java`
+
+## 2026-12-31 — on b387c2eed, with uncommitted changes
+
+**Reason:** a loop inside a loop begins where it ended: three programs' names are numbered otherwise
+
+2876 runs: 1549 emitted, 1327 refused; 32571 of 32573 integer operations bounded, 10663 of 10919 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/num/deal.oro go`
+- emitted text renamed (α) — `examples/os/dups.oro go`
+- emitted text renamed (α) — `examples/text/todo.oro go`

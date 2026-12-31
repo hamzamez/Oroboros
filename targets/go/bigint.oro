@@ -151,7 +151,7 @@ module go {
 
     // the bignum's sign, in {−1, 0, 1}, and its magnitude's bit length
     pub fn big_sign(x ∈ big) (-1..1) pure { host expr "${x}.Sign()" import "math/big" }
-    pub fn big_bitlen(x ∈ big) (Nat) pure { host expr "${x}.BitLen()" import "math/big" }
+    pub fn big_bitlen(x ∈ big) (0..2^63-1) pure { host expr "${x}.BitLen()" import "math/big" }
     // a declared range above the word left: a function into ∅ (ADR 0090)
     pub fn bignum_overflow() (∅) { host stmt "panic(\"bignum overflow: the declared range is too small\")" }
 

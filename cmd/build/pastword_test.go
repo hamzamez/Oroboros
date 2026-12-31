@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A DOUBLE OF AN INTEGER ON JAVASCRIPT (emit/pastword.go). js.fint was declared
@@ -75,4 +76,31 @@ func TestADoubleOfAnIntegerOnJavaScript(t *testing.T) {
 		t.Errorf("with the set accepted the host should be handed a BigInt, the fault seen: %q, %v", got, err)
 	}
 	emit.PlantPastWordAccepted = false
+}
+
+// A HOST'S INTEGER HAS TWO ENDS (emit/pastword.go): a function of Go's said to answer a `Nat` was taken for a big integer, and Go's compiler was who refused what was made.
+func TestAHostsIntegerHasTwoEnds(t *testing.T) {
+	planted.Beside(t)
+	build := func(header string) (string, error) {
+		return besideAs(t, "main.oro", map[string]string{
+			"main.oro":   "use io\nuse reg\nexport fn main() { io.print_int(reg.more(3) + 1) }\n",
+			"reg/go.oro": "provides go reg {\n    pub fn more" + header + " pure { host expr \"${x} + 1\" }\n}\n",
+		})
+	}
+	if got, err := build("(x ∈ 0..9) (r ∈ 0..2^63-1)"); err != nil || strings.TrimSpace(got) != "5" {
+		t.Errorf("a count of Go's: %q, %v; want 5", got, err)
+	}
+	for _, header := range []string{"(x ∈ 0..9) (r ∈ Nat)", "(x ∈ Nat) (r ∈ 0..2^63-1)", "(x ∈ 0..9) (r ∈ ..9)"} {
+		if _, err := build(header); err == nil || !strings.Contains(err.Error(), "which has no end on one side, and a host's integer is held in a word of target go") {
+			t.Errorf("more%s: want it refused, got %v", header, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantOpenEndAccepted = true
+	if got, err := build("(x ∈ 0..9) (r ∈ Nat)"); err == nil {
+		t.Errorf("PlantOpenEndAccepted: Go refuses an int where a big integer is taken, and here it prints %q", got)
+	}
+	emit.PlantOpenEndAccepted = false
 }

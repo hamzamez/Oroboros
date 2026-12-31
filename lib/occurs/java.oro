@@ -1,0 +1,7 @@
+// occurs/host on the JVM: the loop
+provides java occurs/host {
+    use occurs/each
+    use sort
+
+    pub fn count(b ∈ Array(0..255), x ∈ 0..255) (r ∈ Nat) ensure r == sort.count(b, len(b), x) && r <= len(b) { each.count(b, x) }
+}

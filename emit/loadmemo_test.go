@@ -117,7 +117,7 @@ func TestAProgramsFolderIsReadWhereItSpeaks(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", folder, err)
 		}
-		return fmt.Sprint(tg.FieldDigests(), tg.LibDirs, tg.OwnLibs)
+		return fmt.Sprint(tg.FieldDigests(), tg.LibDirs, tg.OwnLibs, tg.Dirs)
 	}
 	alone := map[string]string{}
 	LoadAlone = true

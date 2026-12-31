@@ -1,0 +1,7 @@
+// occurs/host on Go: bytes.Count of one byte, which reads 32 at once where the machine can (internal/bytealg). It is written here and not called by the declaration in targets/go/bytes.oro, whose separator is a table of any
+// length and whose promise is of such.
+provides go occurs/host {
+    use sort
+
+    pub fn count(b ∈ Array(0..255), x ∈ 0..255) (r ∈ 0..2^63-1) pure ensure r == sort.count(b, len(b), x) && r <= len(b) { host expr "bytes.Count(${b}, []byte{byte(${x})})" import "bytes" }
+}

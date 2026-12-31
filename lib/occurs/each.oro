@@ -1,0 +1,11 @@
+// occurs/each: how many of a table's bytes are x, each byte asked in turn. LLVM makes it sixteen at a time by itself.
+use sort
+
+set Byte = 0..255
+
+pub fn count(b ∈ Array(Byte), x ∈ Byte) (r ∈ Nat) ensure r == sort.count(b, len(b), x) && r <= len(b) {
+    loop i = 0, c = 0 invariant 0 <= i && i <= len(b) && 0 <= c && c <= i && c == sort.count(b, i, x) {
+        i >= len(b) -> c
+        else -> again(i + 1, if b[i] == x { c + 1 } else { c })
+    }
+}

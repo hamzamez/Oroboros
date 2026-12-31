@@ -15,10 +15,15 @@ import (
 // −2⁵³..2⁵³, a point past JavaScript's word at each end, was handed a BigInt and
 // divided by it, 1 ÷ 1 == 1 false (pastword-2026-11-29). So it is refused: a
 // declaration that takes the host's big integer says `big`, as its arithmetic does.
+//
+// So with a set that has one end, `Nat`: a count of Go's declared in it was taken for a big integer, and Go's compiler was who refused. A plain `Int` is an operator's of the target, whose values are computed at each call.
 
 // PlantPastWordAccepted takes such a declaration, as before
 // (TestADoubleOfAnIntegerOnJavaScript).
 var PlantPastWordAccepted bool
+
+// PlantOpenEndAccepted takes a set with one end, as before.
+var PlantOpenEndAccepted bool
 
 func (tg *Target) checkPastWord() error {
 	if PlantPastWordAccepted {
@@ -32,9 +37,17 @@ func (tg *Target) checkPastWord() error {
 	for _, n := range names {
 		p := tg.Prims.At(n)
 		check := func(what, ty string) error {
-			lo, hi, ok := core.IntRangeBig(ty)
-			if !ok || lo == nil || hi == nil || tg.ValueType(ty) != core.BigType {
+			lo, hi, ok := core.RangeEnds(ty)
+			if !ok || lo == nil && hi == nil || (lo == nil || hi == nil) && p.Form == "" || tg.ValueType(ty) != core.BigType { // a body in the language decides its own claim
 				return nil
+			}
+			if lo == nil || hi == nil {
+				if PlantOpenEndAccepted {
+					return nil
+				}
+				return fmt.Errorf("%s's %s is declared in %s, which has no end on one side, and a host's integer is held in a word of target %s: "+
+					"declare the set of the host's own type (Go's int is -2^63..2^63-1, of a count 0..2^63-1), or `big`, the host's integer of any size (ADR 0190)",
+					core.ShowName(spelled(n)), what, core.ShowSet(ty), tg.Name)
 			}
 			return fmt.Errorf("%s's %s is declared in %s, past every word of target %s, and a host's integer is held in a word: "+
 				"declare a set inside it, or `big`, the host's integer of any size, where that is what the host takes (ADR 0190)",

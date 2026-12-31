@@ -1691,7 +1691,7 @@ func loadPart(on *core.Folders, of *part, name string, dirs []string, libDirs ..
 		}
 	}
 	out.ownLibs(dirs)
-	out.Dirs = dirs
+	out.Dirs = slices.Clone(dirs)
 	if of != nil {
 		out.part, out.cut, out.base, out.own = true, of.cut, of.base, of.own
 	}

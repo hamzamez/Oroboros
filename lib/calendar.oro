@@ -21,7 +21,6 @@
 // HOW: the days are counted from 0001-01-01, for a Gregorian calendar repeats every 400 years, 146097 days, and the year 1 begins such a time: of its four centuries the last is a day longer, of a century's
 // groups of four years the last is a day shorter, and of four years the last is a day longer. So each division is by the length all but the last have.
 
-use int
 
 pub FIRST = -62135596800000
 pub LAST = 253402300799999
@@ -125,15 +124,19 @@ pub fn read(s ∈ String) (Option(Real)) {
     b = utf8_encode(s)
     n = len(b)
     if n != 10 && n != 19 || b[4] != 45 || b[7] != 45 { 'none } else {
-        y = number(b, 0, 4)
-        m = number(b, 5, 7)
-        d = number(b, 8, 10)
-        (h, i, c) = if n == 10 { (0, 0, 0) } else if b[10] == 32 && b[13] == 58 && b[16] == 58 { (number(b, 11, 13), number(b, 14, 16), number(b, 17, 19)) } else { (-1, -1, -1) }
+        (a, e) = (two(b, 0), two(b, 2))
+        y = if a < 0 || e < 0 { -1 } else { 100 * a + e }
+        m = two(b, 5)
+        d = two(b, 8)
+        (h, i, c) = if n == 10 { (0, 0, 0) } else if b[10] == 32 && b[13] == 58 && b[16] == 58 { (two(b, 11), two(b, 14), two(b, 17)) } else { (-1, -1, -1) }
         if !real(y, m, d) || h < 0 || h > 23 || i < 0 || i > 59 || c < 0 || c > 59 { 'none } else {
             'some(record { year : y, month : m, day : d, weekday : weekday(y, m, d), hour : h, minute : i, second : c, ms : 0 })
         }
     }
 }
 
-// what b's bytes a to h - 1 say, at most four digits, and -1 where they are not digits
-fn number(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (-1..9999) where a <= h && h <= len(b) && h - a <= 4 { case int.read_in(b, a, h, 0..9999) { 'some(n) -> n; 'none -> -1 } }
+// the number that b's bytes i and i + 1 write, and -1 where one of them is no digit
+fn two(b ∈ Array(0..255), i ∈ Nat) (-1..99) where i + 1 < len(b) {
+    (x, y) = (b[i] - 48, b[i + 1] - 48)
+    if x < 0 || x > 9 || y < 0 || y > 9 { -1 } else { 10 * x + y }
+}

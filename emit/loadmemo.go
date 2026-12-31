@@ -103,6 +103,7 @@ func loadLayers(on *core.Folders, of *part, name string, dirs []string, libDirs 
 		if tg, err := loadLayers(on, of, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
 			tg.LibDirs, tg.OwnLibs = slices.Clone(libDirs[0]), nil
 			tg.ownLibs(dirs)
+			tg.Dirs = slices.Clone(dirs)
 			return tg, nil
 		} // refused, or it asked: loaded with the folder, whose own message it is
 	}

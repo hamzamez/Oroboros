@@ -458,13 +458,9 @@ fn f(r ∈ Int) (0..Max) pure { host expr "F(${r})" }`: "not pure",
 			t.Errorf("%s: want a refusal containing %q, got %v", decl, why, err)
 		}
 	}
-	// THE CONTROL: an infinite endpoint is not a constant name.
-	tg, err := loadOne(t, "module m {\n    fn f(r ∈ Int) (0..) pure { host expr \"F(${r})\" }\n}")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := tg.Prims.At("m.f").Result; got != "int 0 +inf" {
-		t.Errorf("result %q, want int 0 +inf", got)
+	// THE CONTROL: an infinite endpoint is not a constant name, and what is refused of it is that a host's integer has two ends (pastword.go).
+	if _, err := loadOne(t, "module m {\n    fn f(r ∈ Int) (0..) pure { host expr \"F(${r})\" }\n}"); err == nil || !strings.Contains(err.Error(), "m.f's result is declared in Nat, which has no end on one side") {
+		t.Errorf("an open end: %v", err)
 	}
 }
 

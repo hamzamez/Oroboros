@@ -285,7 +285,7 @@ module go {
     fn `concat-char!`(b ∈ Growing, c ∈ Word) (Growing) { host stmt "${b} = utf8.AppendRune(${b}, rune(${c}))" import "unicode/utf8" }
     fn `text-grown`(b ∈ Growing) (String) { host expr "unsafe.String(unsafe.SliceData(${b}), len(${b}))" import "unsafe" }
     // the text of a table that changes no more, which is its memory (ir/sharetext.go)
-    fn `text-shared`(b ∈ Array(0..255)) (String) pure { host expr "unsafe.String(unsafe.SliceData(${b}), len(${b}))" import "unsafe" }
+    fn `text-shared`(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "unsafe.String(unsafe.SliceData(${b}), len(${b}))" import "unsafe" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where Go's equality computes it:
     // a representation injective on the sort makes the carrier's equality the
     // sort's. A string is its UTF-8, injective on Σ*; slices.Equal and

@@ -87,3 +87,4 @@ realize eq_table = go.eq_table
 realize eq_map = go.eq_map
 realize `text-grow` = go.`text-grow`
 realize `text-grown` = go.`text-grown`
+realize `text-shared` = go.`text-shared`

@@ -2249,6 +2249,8 @@ var bigOps = []struct {
 
 	// A TEXT THAT GROWS (ir/growtext.go), where the host has one that is written at its end: made empty, written into, and read.
 	{"text-grow", 0, false}, {"concat!", 2, false}, {"concat-char!", 2, false}, {"text-grown", 1, false},
+	// and the text that a table which changes no more is (ir/sharetext.go)
+	{"text-shared", 1, false},
 }
 
 // findBySpelling returns the target's own primitive whose UNQUALIFIED name is

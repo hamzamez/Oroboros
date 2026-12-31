@@ -1,6 +1,6 @@
 # What Win32 does, once it has answered, with a table or a text it was given (README.md, "What is lent").
 # a function, its parameters, a verdict, why, where. The verdicts: lends, `P' ↦ _` is claimed; keeps until G; keeps; silent, looked at and not claimed; before, claimed by hand before this file.
-# why: a rule of README.md's by its letter (A, C, P, G, NET, COM), or `page: ` and what the function's page says. where: the page read, a rule's where the rule needs one, or -.
+# why: a rule of README.md's by its letter (A, C, P, G, T, NET, COM), or `page: ` and what the function's page says. where: the page read, a rule's where the rule needs one, or -.
 # A function with no row here and no `back` in prose*.tsv is not settled, and its tables are taken to be kept.
 aclapi.GetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 aclapi.SetNamedSecurityInfoA	pObjectName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1373,7 +1373,7 @@ winevt.EvtSubscribe	ChannelPath,Query	silent	its page says nothing of how long, 
 wingdi.AddFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.AddFontResourceExW	name	silent	a private font is the process's, and the page does not say its file's name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourceexw
 wingdi.AddFontResourceW	a1	lends	P: the system's font table	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourcew
-wingdi.AnimatePalette	ppe	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-animatepalette
+wingdi.AnimatePalette	ppe	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-animatepalette
 wingdi.CheckColorsInGamut	lpRGBTriple	lends	C: measures	-
 wingdi.CopyEnhMetaFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.CopyEnhMetaFileW	lpFileName	silent	it answers a metafile of that file, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-copyenhmetafilew
@@ -1390,7 +1390,7 @@ wingdi.CreateICW	pszDevice,pszDriver,pszPort	silent	the device context may use t
 wingdi.CreateMetaFileA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.CreateMetaFileW	pszFile	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createmetafilew
 wingdi.CreatePalette	plpal	silent	the page does not say the entries are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpalette
-wingdi.CreatePolygonRgn	pptl	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpolygonrgn
+wingdi.CreatePolygonRgn	pptl	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpolygonrgn
 wingdi.CreateScalableFontResourceA	lpszFile,lpszFont,lpszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.CreateScalableFontResourceW	lpszFile,lpszFont,lpszPath	lends	P: a font resource file, into which the name of the font is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createscalablefontresourcew
 wingdi.DrawEscape	lpIn	silent	the data goes to the display driver as it is, and the page does not say what the driver keeps	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-drawescape
@@ -1415,17 +1415,17 @@ wingdi.GetTextExtentPoint32A	s	before	claimed by hand before this file, its reas
 wingdi.GetTextExtentPoint32W	lpString	lends	C: measures	-
 wingdi.GetTextExtentPointI	pgiIn	lends	C: measures	-
 wingdi.GetTextExtentPointW	lpString	lends	C: measures	-
-wingdi.PlgBlt	lpPoint	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
-wingdi.PolyBezier	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
-wingdi.PolyBezierTo	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
-wingdi.PolyDraw	aj,apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
-wingdi.Polygon	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.PlgBlt	lpPoint	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-plgblt
+wingdi.PolyBezier	apt	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-polybezier
+wingdi.PolyBezierTo	apt	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-polybezierto
+wingdi.PolyDraw	aj,apt	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-polydraw
+wingdi.Polygon	apt	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-polygon
 wingdi.Polyline	apt	lends	page: its example writes over the points between two calls with nothing between that flushes	https://learn.microsoft.com/en-us/windows/win32/gdi/defining-the-clipping-region
-wingdi.PolylineTo	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.PolylineTo	apt	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-polylineto
 wingdi.RemoveFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.RemoveFontResourceExW	name	silent	a private font is the process's, and the page does not say where the fonts are listed	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-removefontresourceexw
 wingdi.RemoveFontResourceW	lpFileName	lends	P: the system's font table	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-removefontresourcew
-wingdi.SetDIBColorTable	prgbq	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setdibcolortable
+wingdi.SetDIBColorTable	prgbq	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setdibcolortable
 wingdi.SetDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
 wingdi.SetDIBitsToDevice	lpvBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
 wingdi.SetDeviceGammaRamp	lpRamp	lends	P: the display adapter, whose hardware has the ramp	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setdevicegammaramp
@@ -1433,7 +1433,7 @@ wingdi.SetEnhMetaFileBits	pb	silent	a memory-based metafile made from the data, 
 wingdi.SetICMProfileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.SetICMProfileW	lpFileName	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-seticmprofilew
 wingdi.SetMetaFileBitsEx	lpData	silent	a memory-based metafile made from the data, and the page does not say the data is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setmetafilebitsex
-wingdi.SetPaletteEntries	pPalEntries	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setpaletteentries
+wingdi.SetPaletteEntries	pPalEntries	lends	T	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setpaletteentries
 wingdi.SetWinMetaFileBits	lpMeta16Data	lends	page: converts the metafile to the enhanced format and stores the new one	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setwinmetafilebits
 wingdi.StretchDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
 wingdi.TextOutA	s	before	claimed by hand before this file, its reason not looked for again	-

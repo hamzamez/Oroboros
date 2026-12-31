@@ -34,4 +34,13 @@ Microseconds for the work done once, the least / the median. A ratio is of the l
 
 Geometric mean of the ratios: Go 1.024, Windows 0.986. The start of a program, and the making of what it reads, is taken off each time; it is under 5% of a run, or what it is is said.
 
-What is above 1.15 and not classified yet: `text` on Windows, and `grammar` on both. `sequence` on Go is Go's own `append` exactly.
+## What is above 1.15
+
+- **`text` on Windows, 1.75**: the check that bytes are a text, a byte at a time. Mended the same day, 0.90 ([textcheck](textcheck-2026-12-31.md)).
+- **`grammar` on Windows, 1.43, and 1.22 on the 28th: where the code lies, and no change of ours.** The parser's function is the same text in the compilers before and after the jump. With 16, 32 or 48 bytes put before the first function the same program takes 342 to 430 ms, its best 1.15 times C's one time here. It is a loop over a chain of
+  comparisons, short jumps all through. **A ratio of `grammar` under 1.25 apart says nothing.**
+  Aligning loops to 32 bytes and functions to 64 brings its four places within 338 to 361 ms. Over all twenty-three programs, each at four places, it gains 0.4% and costs 4.6% of size, so it is not taken.
+- **`grammar` on Go, 1.59**: the machine asks at each step whether its place is inside the grammar's table, which is not proven, and Go asks again ([library-byhand-2026-12-27](library-byhand-2026-12-27.md) §3). Not built: an invariant of the program's table.
+- **`sequence` on Go, 1.24**: Go's own `append` to a hundredth.
+- **`ways` on Go, 1.31**: [fourtimes](fourtimes-2026-12-31.md) and [rowread](rowread-2026-12-31.md) say what is left.
+- **`hex` on Windows, 1.24; `format`, `calendar` and `csv` on Go, 1.17 to 1.18; `utf16` on Go, 1.16; `ways` on Windows, 1.17**: not looked into since.

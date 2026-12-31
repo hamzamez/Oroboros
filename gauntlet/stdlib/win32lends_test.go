@@ -2,6 +2,7 @@ package stdlib
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -49,12 +50,12 @@ var (
 	comMods   = strings.Fields("combaseapi objbase coml2api oleauto ole2")
 	reMethod  = regexp.MustCompile(`\.This\[0\]\[\d+\]$`)
 	reVerdict = regexp.MustCompile(`^(lends|keeps|keeps until \S.*|silent|before)$`)
-	reWhy     = regexp.MustCompile(`^(A|G|NET|COM|C: \S.*|P: \S.*|page: \S.*)$`)
+	reWhy     = regexp.MustCompile(`^(A|G|NET|COM|T|C: \S.*|P: \S.*|page: \S.*)$`)
 	reOverlap = regexp.MustCompile(`OVERLAPPED|COMPLETION_ROUTINE`)
 )
 
 // checkLends holds the declarations, lends.tsv and the evidence together. evidence is a function's row by module.Function; back, the functions prose*.tsv says it of.
-func checkLends(ps []lentParam, lends []winhdr.Lend, back map[string]bool, evidence map[string]winhdr.Row) (bad []string) {
+func checkLends(ps []lentParam, lends []winhdr.Lend, back, tested map[string]bool, evidence map[string]winhdr.Row) (bad []string) {
 	say := func(f string, a ...any) { bad = append(bad, fmt.Sprintf(f, a...)) }
 	key := func(fn, p string) string { return fn + "(" + p + ")" }
 	names := map[string]bool{}
@@ -107,6 +108,10 @@ func checkLends(ps []lentParam, lends []winhdr.Lend, back map[string]bool, evide
 			if !strings.HasSuffix(fn, "A") || !twin || !slices.Contains(translates, row.Facts["dll"]) {
 				say("%s: rule A, and it is not the ANSI form of a function of those DLLs", l.Name)
 			}
+		case "T":
+			if !tested[fn] {
+				say("%s: rule T, and win32/keeps.c does not ask it", l.Name)
+			}
 		case "NET":
 			if !slices.Contains(netMods, mod) {
 				say("%s: rule NET, and it is no network management function", l.Name)
@@ -129,6 +134,23 @@ func checkLends(ps []lentParam, lends []winhdr.Lend, back map[string]bool, evide
 		}
 	}
 	return bad
+}
+
+// testedKept are the functions win32/keeps.c asks (TestWhatIsLentIsNotReadAfterTheCall runs it).
+func testedKept(t *testing.T) map[string]bool {
+	b, err := os.ReadFile(filepath.Join(win32Dir(), "keeps.c"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`static const char \*name\[\] = \{([^}]*)\}`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("keeps.c does not list what it asks")
+	}
+	tested := map[string]bool{}
+	for _, q := range regexp.MustCompile(`"(\w+)"`).FindAllSubmatch(m[1], -1) {
+		tested[string(q[1])] = true
+	}
+	return tested
 }
 
 func TestWhatWin32IsLentHasItsEvidence(t *testing.T) {
@@ -157,7 +179,8 @@ func TestWhatWin32IsLentHasItsEvidence(t *testing.T) {
 			evidence[r.Header+"."+r.Name] = r
 		}
 	}
-	if bad := checkLends(ps, lends, back, evidence); len(bad) > 0 {
+	tested := testedKept(t)
+	if bad := checkLends(ps, lends, back, tested, evidence); len(bad) > 0 {
 		t.Errorf("%d: %s", len(bad), strings.Join(bad[:min(len(bad), 30)], "\n"))
 	}
 	kept, fns := map[string]bool{}, map[string]bool{}
@@ -211,9 +234,10 @@ func TestWhatWin32IsLentHasItsEvidence(t *testing.T) {
 		{"rule A of a function with no UTF-16 form", ps, row("winbase.OpenFile", func(l *winhdr.Lend) { l.Why = "A" }), "not the ANSI form"},
 		{"rule A of bytes", ps, row("winbase.ReportEventA", func(l *winhdr.Lend) { l.Why = "A" }), "it is no text"},
 		{"rule C of what may be overlapped", ps, row("winusb.WinUsb_WritePipe", func(l *winhdr.Lend) { l.Why = "C: writes" }), "before it is done"},
+		{"rule T of what nobody tested", ps, row("wingdi.StretchDIBits", func(l *winhdr.Lend) { l.Why = "T" }), "does not ask it"},
 		{"a page not named", ps, row("winsock2.bind", func(l *winhdr.Lend) { l.Where = "-" }), "and no page"},
 	} {
-		if bad := checkLends(c.ps, c.ls, back, evidence); !slices.ContainsFunc(bad, func(s string) bool { return strings.Contains(s, c.says) }) {
+		if bad := checkLends(c.ps, c.ls, back, tested, evidence); !slices.ContainsFunc(bad, func(s string) bool { return strings.Contains(s, c.says) }) {
 			t.Errorf("planted, %s: %v", c.what, bad)
 		}
 	}

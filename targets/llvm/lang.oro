@@ -57,11 +57,20 @@ module lang {
         }
     }
 
+    // whether b[i] to b[i + 7] are each below 128
+    fn eight_below(b ∈ Array(0..255), i ∈ 0..2^47-9) (r ∈ Bool) pure where i + 8 <= len(b) {
+        host expr "%a${#} = getelementptr inbounds i8, ${b}, i64 8\n%p${#} = getelementptr inbounds i8, ptr %a${#}, ${i}\n%w${#} = load i64, ptr %p${#}, align 1\n%t${#} = and i64 %w${#}, -9187201950435737472\n${r} = icmp eq i64 %t${#}, 0"
+    }
+
     // V'S AUTOMATON (ADR 0112, strings.md §11), Table 3-7: the state (k, lo,
     // hi), k continuation bytes still owed and the next one's range. b ∈ V iff
-    // the bytes run from owing nothing back to owing nothing.
+    // the bytes run from owing nothing back to owing nothing. A byte below 128
+    // takes that state to itself, and so do eight, asked at once by the
+    // top bit of each in one word: the bytes before the first eight that are
+    // not all so are passed over by eights, and the automaton begins there.
     pub fn v_accepts(b ∈ Array(0..255)) (Bool) {
-        loop i = 0, k = 0, lo = 128, hi = 191 {
+        a = loop i = 0 { i + 8 <= len(b) && eight_below(b, i) -> again(i + 8); else -> i }
+        loop i = a, k = 0, lo = 128, hi = 191 {
             i >= len(b) -> k == 0
             k > 0 && (b[i] < lo || b[i] > hi) -> false
             k > 0 -> again(i + 1, k - 1, 128, 191)

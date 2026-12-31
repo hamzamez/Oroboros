@@ -300,7 +300,8 @@ The width is read off the table's representative's type, so every alias of a tab
   region_raw, and the zero is a dead store when every element is written before any is read. A rule and
   an array literal are born full by construction, and a build by the written prefix: its loop writes
   b[i] at a counter from 0 up to its length, or down from n − 1, on every continuing path, without
-  reading b. Such a table is allocated by `alloc-raw` over Σ_OS's `region_raw` (`HeapAlloc` without
+  reading b. A turn may write several places: every b[k·i + j] for j < k·s, i going up by s and the
+  loop left only where k·i ≥ n, k and s constants. Such a table is allocated by `alloc-raw` over Σ_OS's `region_raw` (`HeapAlloc` without
   `HEAP_ZERO_MEMORY`) and reused by `reuse-raw`, which does not zero its token. The allocator writes the
   byte past its elements, a string's NUL, at n·w + 8, w the width it is asked, which is the table's
   final layout: W15 (ir.md §3) refuses any other.

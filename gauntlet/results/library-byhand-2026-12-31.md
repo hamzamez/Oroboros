@@ -47,3 +47,26 @@ Geometric mean of the ratios: Go 1.024, Windows 0.986. The start of a program, a
   (built since, [strides](strides-2026-12-31.md): writing the letters is level with C). What is left asks two letters one after the other where C asks both at once. Reading a table's length once before the loop gained 1.5%, and one question about the length in place of two 0.8%; neither is taken.
 - **`format` on Go, 1.18**: two texts copied from tables nobody uses again; 1.06 since [sharetext](sharetext-2026-12-31.md).
 - **`calendar` and `csv` on Go, 1.17 to 1.18; `utf16` on Go, 1.16; `ways` on Windows, 1.17**: not looked into since.
+
+## The same evening, after three more steps
+
+After [strides](strides-2026-12-31.md), [sharetext](sharetext-2026-12-31.md) and [ongo](ongo-2026-12-31.md): taken 22:48, 12 minutes, the calibration 726 ms before and 727 after. Geometric mean of the ratios: **Go 0.956, Windows 0.936**. The rows that moved by 0.04 or are above 1.15:
+
+| module | Go, before | Go, after | Windows, before | Windows, after | Windows to Go |
+|---|---|---|---|---|---|
+| `sequence` | 1.24 | 1.24 | 1.14 | 1.14 | 0.82 |
+| `hex` | 1.10 | 1.03 | 1.24 | 1.17 | 0.54 |
+| `next/csv` | 1.17 | 1.01 | 0.92 | 0.79 | 0.77 |
+| `format` | 1.18 | 1.08 | 0.35 | 0.36 | 0.52 |
+| `text` | 0.74 | 0.52 | 1.75 | 0.90 | 0.50 |
+| `grammar` | 1.59 | 1.08 | 1.43 | 1.43 | 1.07 |
+| `calendar` | 1.18 | 0.82 | 0.73 | 0.72 | 0.84 |
+| `split` | 0.84 | 0.77 | 0.89 | 0.79 | 0.67 |
+| `utf16` | 1.16 | 1.16 | 1.04 | 0.98 | 0.76 |
+| `ways` | 1.31 | 1.21 | 1.17 | 0.98 | 0.53 |
+
+- **`grammar` on Go was not an invariant of its table**, as is said above and was since the 27th: it was a chain of comparisons, which is a `switch` now, and tables that Go read through a variable.
+- **`grammar` on Windows is slower than on Go now**, and is the one row of which that is so. Where its code lies is 25% of it. The rest is a flag: where a letter does not match, the library goes round its loop once more with `fail` at 1, and LLVM adds "it matched", 0 or 1, to both places, so that
+  each step waits for the letter to be read. C's jumps to where a failure is handled, and the processor guesses that there is none. LLVM's own option for it (`-jump-threading-across-loop-headers`, "for testing") takes 302 ms to 261 where C takes 253, `csv`, `utf16` and `reach` 6 to 9% less, and no program more; and with it one
+  of 247 examples, `win/outline`, is not compiled in two minutes. So it is not taken, and the one case, a jump whose constant answers the loop's first question, is ours to print.
+- Left above 1.15 otherwise: `sequence` on Go (Go's own `append`), `ways` on Go, `utf16` on Go (short of room at the start), `hex` on Windows (reading).

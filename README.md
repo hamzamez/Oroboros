@@ -185,10 +185,11 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch is speed, most of it on Windows. Whether bytes are a text is asked eight at a time where they are ASCII, 75 ms to 10, so splitting and joining texts is quicker than the C written by hand for it
-([textcheck](gauntlet/results/textcheck-2026-12-31.md)). A text that grows by a character writes that character and nothing else ([charwrite](gauntlet/results/charwrite-2026-12-31.md)). On Go a loop along a row of a matrix checks its place once,
-not at each element ([rowread](gauntlet/results/rowread-2026-12-31.md)). Ten drawing functions of Windows are known to keep nothing of the points they are given, by Microsoft's rule and a test of each, so a program that draws no longer grows
-([ADR 0327](docs/decisions/0327-a-page-that-says-nothing-is-settled-by-the-default-and-a-test.md)).
+The latest batches are speed. The library's twenty-three measured modules now take 0.956 of the time of the same algorithms by hand on Go, and 0.936 of C's on Windows, by the geometric mean ([library-byhand](gauntlet/results/library-byhand-2026-12-31.md)).
+On Go a chain of tests of one number is a `switch`, a table of constants is an array ([ongo](gauntlet/results/ongo-2026-12-31.md)), a text made of bytes that change no more is those bytes ([sharetext](gauntlet/results/sharetext-2026-12-31.md)), and a loop along a row of a matrix checks its place
+once ([rowread](gauntlet/results/rowread-2026-12-31.md)). On Windows a table is not filled with zeros where the loop that follows writes all of it, two or more at a time ([strides](gauntlet/results/strides-2026-12-31.md)), and whether bytes are a text is asked eight at a time
+([textcheck](gauntlet/results/textcheck-2026-12-31.md)). Ten drawing functions of Windows are known to keep nothing of the points they are given, by Microsoft's rule and a test of each, so a program that draws no longer grows
+([ADR 0327](docs/decisions/0327-a-page-that-says-nothing-is-settled-by-the-default-and-a-test.md)). New in the language: the braces of a rounding may hold a loop's jump, `round(F64) { again(i + 1, s * 0.5 + 1) }` ([ADR 0328](docs/decisions/0328-a-roundings-braces-in-a-tail-may-jump.md)).
 
 ## Try it
 

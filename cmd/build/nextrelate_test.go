@@ -520,7 +520,7 @@ func TestAChoiceOfWaysThatHasNoBestIsRefused(t *testing.T) {
 	// the most over roads that multiply: round and round is more, so being here already is not the best of all; no way at all is 0, and stays it whatever follows
 	got := relateRun(t, "../../lib", "use algebra\nuse ways\nuse io\nexport fn main() { d = ways.close(array { 0 : i ∈ 0..3 }, 2, algebra.semiring(algebra.greatest(0), "+
 		"algebra.monoid(1, fn(a, b) { if a == 0 || b == 0 { 0 } else { if a == 1 { b } else { if b == 1 { a } else { ways.FAR } } } }))); io.print_int(len(d)) }\n", "go")
-	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "`ways`.none_better(") {
+	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "ways.none_better(") {
 		t.Errorf("the longest of ways that go round is taken: %s", got)
 	}
 }

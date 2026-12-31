@@ -356,7 +356,8 @@ a verifier, run after lowering and after every pass that rewrites the IR.
     discharge. It is not a typing question: an unranged `(array int)` flowing into `os.text-of`'s
     `(array (int 0 255))` is well typed in IR_A, and its range is proven or the program is refused;
   - **in IR_P it is containment**, τ ≤ σ iff ⟦τ⟧ ⊆ ⟦σ⟧ (§4.1), covariant in elements, with equal
-    element representations for tables (§4.3).
+    element representations for tables (§4.3). A table handed to a function of the program or answered by one,
+    a body compiled apart among them, is held as wide as the header it is read by says.
 - **W6 (π).** A π's type is contained in its source's type, and its source and other operand are in
   scope. A length π's source is a table or buffer. **And its relation is justified by its arm's guard**
   (Theorem E, §6): the arm is entered only when the guard c has the value b, and the π's literal, or

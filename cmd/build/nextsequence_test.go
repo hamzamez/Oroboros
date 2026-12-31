@@ -153,7 +153,7 @@ export fn main() () {
 `
 	answersOn(t, src, "117 39 y4 same", "go", "windows", "browser")
 	answersOn(t, strings.Replace(src, "z == x", "y == x", 1), "!does not establish its `ensure`", "go")
-	answersOn(t, strings.Replace(src, "sequence.push(P, r, record { a : k, b", "sequence.push(P, r, record { a : k + 9, b", 1), "!`sequence`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
+	answersOn(t, strings.Replace(src, "sequence.push(P, r, record { a : k, b", "sequence.push(P, r, record { a : k + 9, b", 1), "!sequence.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
 }
 
 // WHAT `push`, `pop` AND `table` PROMISE, EACH PART OF IT, IS PROVEN, AND A SEQUENCE IS ONE THING: a sequence that says it has more than there is room for is refused where it is lent.

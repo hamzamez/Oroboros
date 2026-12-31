@@ -104,16 +104,16 @@ func TestALawIsSaidOnce(t *testing.T) {
 	overEven := lawCase{"a law over a set with a condition", lawAt("Even", onlyOfEvens), ""}
 	imported := lawCase{"a set of another module's", way("algebra.Commutative(Int)", "a + b"), ""}
 	broken := lawCase{"a law broken, and where", way("algebra.Commutative(0..8)", "if a == 0 { b } else if b == 0 { a } else { 8 - a }"),
-		"`algebra`.associative(0..8, m.op): m.op(m.op(1, 1), 1) == m.op(1, m.op(1, 1)), which is false"}
+		"algebra.associative(0..8, m.op): m.op(m.op(1, 1), 1) == m.op(1, m.op(1, 1)), which is false"}
 	for _, c := range []lawCase{
 		overRange, overEven, imported, broken,
-		{"false over a range", lawAt("0..8", onlyOfEvens), "`algebra`.commuting(0..8, "},
+		{"false over a range", lawAt("0..8", onlyOfEvens), "algebra.commuting(0..8, "},
 		{"over a union", lawAt("Two", "fn(a, b) { if a == 5 { 1 } else { a + b } }"), ""},
-		{"false over a union", lawAt("Two", "fn(a, b) { if a == 6 { 1 } else { a + b } }"), "`algebra`.commuting(set { "},
-		{"false over a set with a condition", lawAt("set { x ∈ 0..8 : x mod 3 != 1 }", onlyOfEvens), "`algebra`.commuting(set { x ∈ 0..8 : x mod 3 != 1 }, "},
+		{"false over a union", lawAt("Two", "fn(a, b) { if a == 6 { 1 } else { a + b } }"), "algebra.commuting(set { "},
+		{"false over a set with a condition", lawAt("set { x ∈ 0..8 : x mod 3 != 1 }", onlyOfEvens), "algebra.commuting(set { x ∈ 0..8 : x mod 3 != 1 }, "},
 		{"a set of the program's, by the library's law", way("Loose(Int)", "a * b"), ""},
-		{"and false of it", way("Loose(Int)", "a * 2 + b"), "`algebra`.commuting(Int, m.op), which does not hold"},
-		{"a set of another module's, false", way("algebra.Commutative(Int)", "if a == 0 { b } else { a }"), "`algebra`.commuting(Int, m.op), which does not hold"},
+		{"and false of it", way("Loose(Int)", "a * 2 + b"), "algebra.commuting(Int, m.op), which does not hold"},
+		{"a set of another module's, false", way("algebra.Commutative(Int)", "if a == 0 { b } else { a }"), "algebra.commuting(Int, m.op), which does not hold"},
 		{"a range where a number is taken", "fn half(x ∈ Int) (Int) { x / 2 }\nfn g(x ∈ 0..9) (Int) where half(0..9) == 4 { x }\nexport fn f(x ∈ 0..9) (Int) { g(x) }\n", "a pair, or a range, stands where a number does"},
 		{"a set in a computation", evens + "fn k(s) { s }\nexport fn f() (Int) { k(Even) + 1 }\n", "has no value at run time"},
 	} {

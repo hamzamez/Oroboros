@@ -673,8 +673,10 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - **the book's findings 397 to 404** (docs/book/README.md, 2026-12-29), of functions by the cases of their set and of targets with a printer of their own.
 - **what reading the whole compiler found and is not mended** ([pairsjoined](../../gauntlet/results/pairsjoined-2026-12-30.md), 2026-12-30): on Go `(a * b) % m` works out again the remainder `bits.Div64` gives, a multiplication and a subtraction beside two divisions; that it also asks `h % m < m` costs nothing, Go's compiler leaving it out (read in its assembly).
 
-**From what the library needs to leave `next`** ([leavingnext](../../gauntlet/results/leavingnext-2026-12-31.md), 2026-12-31; its seven questions are hamza's, [leaving-next-research](../leaving-next-research.md) §6):
+**From what the library needs to leave `next`** ([leavingnext](../../gauntlet/results/leavingnext-2026-12-31.md), 2026-12-31; its seven questions answered, [ADR 0326](0326-the-library-leaves-next.md), [leaving-next-research](../leaving-next-research.md) §6):
 - `t == array { }` is refused where t is a table of pairs whose length is the run's.
 - `show.text` of a record that holds a function is refused with the set's name left blank.
 - `result.err_map`'s laws are run and not proven.
+- **the set that a definition's result is in is not known where the call is written out** ([leftnext](../../gauntlet/results/leftnext-2026-12-31.md)): `fn rests(…) (r ∈ Array(0..99))`, proven at its definition by its loop's ∀, is refused as an argument of `Array(0..99)`, *not proven here*, unless its `ensure` says the ∀ too. `ev.in` keeps a number's range and drops a table's set. What is to be known is that the value answered is in S, so that no part of S is asked of it again (`tableIn`), and only to the end of the region the call is in: `f(t)` may answer t itself, in S under the `where` that an arm's guard gave. First a count: how many of the questions `tableIn` asks are of such a value.
+- lines 5 to 7 of the research's §5: `web`, whose name is hamza's; `show`, `json`, `csv`; and what lacks a second program.
 - owed a quiet machine: the times of `keyed`, `stat`, `compare`, `ways`, `rules`, `split`, `utf16`, `json` and `calendar`, and again those of `heap`, `fenwick` and `texts` at their new sizes; `parsing` repeats its input.

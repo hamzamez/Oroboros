@@ -3,7 +3,8 @@
 package gauntlet
 
 import "fmt"
-import "strings"
+import "unicode/utf8"
+import "unsafe"
 
 var oroGentbl91cc7f34c694f726___byte = []byte{90, 109, 57, 33}
 var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
@@ -225,16 +226,16 @@ func GenMain() {
 			v232[((3 * v231) + 2)] = byte((((v320 & 3) * 64) + int(GenBase64Digit(int(v39[((4 * v231) + 3)]), 45))))
 			continue
 		}
-		v369 := (new(strings.Builder))
+		v369 := ([]byte(nil))
 		var v371 int = 0
 		var v370 string
 		for ; ; v371 = (v371 + 1) {
 			if (v371 >= len(v230)) {
-				v377 := (v369.String())
+				v377 := (unsafe.String(unsafe.SliceData(v369), len(v369)))
 				v370 = v377
 				break
 			}
-			v369.WriteString((string(rune(int(v230[v371])))))
+			v369 = utf8.AppendRune(v369, rune(int(v230[v371])))
 			continue
 		}
 		fmt.Println((((("\"" + (GenText((GenBase64Encode(v6))))) + "\" \"") + v370) + "\""))
@@ -295,16 +296,16 @@ func GenMain() {
 	}
 	var v579 string
 	if (v422 >= 0) {
-		v583 := (new(strings.Builder))
+		v583 := ([]byte(nil))
 		var v585 int = 0
 		var v584 string
 		for ; ; v585 = (v585 + 1) {
 			if (v585 >= len(v425)) {
-				v591 := (v583.String())
+				v591 := (unsafe.String(unsafe.SliceData(v583), len(v583)))
 				v584 = v591
 				break
 			}
-			v583.WriteString((string(rune(int(v425[v585])))))
+			v583 = utf8.AppendRune(v583, rune(int(v425[v585])))
 			continue
 		}
 		v579 = v584
@@ -316,16 +317,16 @@ func GenMain() {
 }
 
 func GenText(v0 []byte) string {
-	v6 := (new(strings.Builder))
+	v6 := ([]byte(nil))
 	var v8 int = 0
 	var v7 string
 	for ; ; v8 = (v8 + 1) {
 		if (v8 >= len(v0)) {
-			v14 := (v6.String())
+			v14 := (unsafe.String(unsafe.SliceData(v6), len(v6)))
 			v7 = v14
 			break
 		}
-		v6.WriteString((string(rune(int(v0[v8])))))
+		v6 = utf8.AppendRune(v6, rune(int(v0[v8])))
 		continue
 	}
 	return v7

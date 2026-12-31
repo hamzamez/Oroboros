@@ -68,8 +68,8 @@ func GenCopied(v0 string, v1 string) (int, int, error) {
 	if (!v4) {
 		v10 = true
 	} else {
-		v14 := (GenNextPathLast(v1))
-		v10 = (GenNextPathWindows(v14))
+		v14 := (GenPathLast(v1))
+		v10 = (GenPathWindows(v14))
 	}
 	var v16 int
 	var v17 int
@@ -78,10 +78,10 @@ func GenCopied(v0 string, v1 string) (int, int, error) {
 	var v20 int
 	var v21 error
 	if v10 {
-		v22h, v23, v24 := GenNextFilesHostToWrite(v1)
+		v22h, v23, v24 := GenFilesHostToWrite(v1)
 		v22 := int(v22h)
 		if (v22 == 1) {
-			v29h, v30 := GenNextFilesRefused(v1, 0, v24)
+			v29h, v30 := GenFilesRefused(v1, 0, v24)
 			v29 := int(v29h)
 			v16, v17, v18, v19, v20, v21 = 1, v29, v30, 1, 0, nil
 		} else {
@@ -151,14 +151,14 @@ func GenCopied(v0 string, v1 string) (int, int, error) {
 				}
 				v38.Close()
 				if (v63 == 0) {
-					v124h, v125 := GenNextFilesRefused(v0, 0, v64)
+					v124h, v125 := GenFilesRefused(v0, 0, v64)
 					v124 := int(v124h)
 					v41, v42, v43, v44, v45 = 1, v124, v125, v60, v61
 				} else {
 					v41, v42, v43, v44, v45 = 0, 0, nil, v60, v61
 				}
 			} else {
-				v134h, v135 := GenNextFilesRefused(v0, 0, v39)
+				v134h, v135 := GenFilesRefused(v0, 0, v39)
 				v134 := int(v134h)
 				v41, v42, v43, v44, v45 = 1, v134, v135, 1, nil
 			}
@@ -267,12 +267,12 @@ func GenCopy(v0 string, v1 string) bool {
 		v65 := (v42 - 1)
 		v66 := v41[v65]
 		var v68 string
-		if (GenNextPathInside(v66)) {
-			v68 = (GenNextPathJoined(v0, v66))
+		if (GenPathInside(v66)) {
+			v68 = (GenPathJoined(v0, v66))
 		} else {
 			v68 = v0
 		}
-		v70h, v71, v72, _, v74, _, _, _, _ := GenNextFilesList(v68)
+		v70h, v71, v72, _, v74, _, _, _, _ := GenFilesList(v68)
 		v70 := int(v70h)
 		var v92 []string
 		var v93 int
@@ -385,28 +385,28 @@ func GenCopy(v0 string, v1 string) bool {
 		v266 := v244[v254]
 		var v268 string
 		var v269 string
-		if (GenNextPathInside(v266)) {
-			v268, v269 = (GenNextPathJoined(v0, v266)), (GenNextPathJoined(v1, v266))
+		if (GenPathInside(v266)) {
+			v268, v269 = (GenPathJoined(v0, v266)), (GenPathJoined(v1, v266))
 		} else {
 			v268, v269 = v0, v1
 		}
-		v272h, v273, v274, _, v276, v277, v278h, v279h, v280 := GenNextFilesList(v268)
+		v272h, v273, v274, _, v276, v277, v278h, v279h, v280 := GenFilesList(v268)
 		v272 := int(v272h)
 		v278 := int(v278h)
 		v279 := int(v279h)
 		if (v272 == 1) {
 			v305 := (os.Stderr)
-			fmt.Fprintln(v305, ((("copy: " + v268) + ": ") + (GenNextFilesSaid(v279, v280))))
+			fmt.Fprintln(v305, ((("copy: " + v268) + ": ") + (GenFilesSaid(v279, v280))))
 			v255 = true
 			continue
 		}
-		v311h, v312h, v313 := GenNextFilesMake(v269)
+		v311h, v312h, v313 := GenFilesMake(v269)
 		v311 := int(v311h)
 		v312 := int(v312h)
 		var v316 bool
 		if (v311 == 1) {
 			v324 := (os.Stderr)
-			fmt.Fprintln(v324, ((("copy: " + v269) + ": ") + (GenNextFilesSaid(v312, v313))))
+			fmt.Fprintln(v324, ((("copy: " + v269) + ": ") + (GenFilesSaid(v312, v313))))
 			v316 = true
 		} else {
 			v316 = v255
@@ -431,8 +431,8 @@ func GenCopy(v0 string, v1 string) bool {
 			v363 := v276[v352]
 			v364 := v277[v352]
 			if (v362 == 0) {
-				if (GenNextPathOne2(v363)) {
-					v373h, v374h, v375 := GenCopied((GenNextPathJoined(v268, v363)), (GenNextPathJoined(v269, v363)))
+				if (GenPathOne2(v363)) {
+					v373h, v374h, v375 := GenCopied((GenPathJoined(v268, v363)), (GenPathJoined(v269, v363)))
 					v373 := int(v373h)
 					v374 := int(v374h)
 					if (v373 == 1) {
@@ -442,7 +442,7 @@ func GenCopy(v0 string, v1 string) bool {
 						continue
 					}
 					v394 := (os.Stderr)
-					fmt.Fprintln(v394, ((("copy: " + (GenNextPathJoined(v268, v363))) + ": ") + (GenNextFilesSaid(v374, v375))))
+					fmt.Fprintln(v394, ((("copy: " + (GenPathJoined(v268, v363))) + ": ") + (GenFilesSaid(v374, v375))))
 					v353 = true
 					continue
 				}
@@ -466,44 +466,8 @@ func GenCopy(v0 string, v1 string) bool {
 	return (!v255)
 }
 
-func GenMain() {
-	v0 := (os.Args)
-	v1 := len(v0)
-	var n2 int = v1
-	v2 := make([]string, n2)
-	for v3 := 0; v3 < n2; v3++ {
-		var e2 string
-		e2 = (oroGentext(v0[v3]))
-		v2[v3] = e2
-	}
-	var v9 bool
-	if (len(v2) == 3) {
-		v13h, _, _, _, _, _ := GenNextFilesAbout(v2[2])
-		v13 := int(v13h)
-		var v21 bool
-		if (v13 == 0) {
-			v29 := (os.Stderr)
-			fmt.Fprintln(v29, (("copy: " + v2[2]) + " is there already"))
-			v21 = false
-		} else {
-			v39 := (GenCopy(v2[1], v2[2]))
-			v21 = v39
-		}
-		v9 = v21
-	} else {
-		v43 := (os.Stderr)
-		fmt.Fprintln(v43, "usage: copy FROM TO")
-		v9 = false
-	}
-	if v9 {
-	} else {
-		os.Exit(1)
-	}
-	return 
-}
-
-func GenNextFilesAbout(v0 string) (int, int, int, int, int, error) {
-	v1h, v2h, v3h, v4h, v5 := GenNextFilesHostAbout(v0)
+func GenFilesAbout(v0 string) (int, int, int, int, int, error) {
+	v1h, v2h, v3h, v4h, v5 := GenFilesHostAbout(v0)
 	v1 := int(v1h)
 	v2 := int(v2h)
 	v3 := int(v3h)
@@ -550,7 +514,7 @@ func GenNextFilesAbout(v0 string) (int, int, int, int, int, error) {
 	return 0, v3, v26, v2, 0, nil
 }
 
-func GenNextFilesByName(v0 []string) []uint32 {
+func GenFilesByName(v0 []string) []uint32 {
 	v4 := len(v0)
 	v5 := make([]uint32, v4)
 	var v8 int = 0
@@ -633,7 +597,7 @@ func GenNextFilesByName(v0 []string) []uint32 {
 	return v35
 }
 
-func GenNextFilesDone(v0 int, v1 error) (int, int, error) {
+func GenFilesDone(v0 int, v1 error) (int, int, error) {
 	if (v0 == 0) {
 		var v6 int
 		if (os.IsNotExist(v1)) {
@@ -658,10 +622,10 @@ func GenNextFilesDone(v0 int, v1 error) (int, int, error) {
 	return 0, 0, nil
 }
 
-func GenNextFilesHostAbout(v0 string) (int, int, int, int, error) {
+func GenFilesHostAbout(v0 string) (int, int, int, int, error) {
 	v1, v2 := os.Lstat(v0)
 	if (v2 == nil) {
-		v7 := int(GenNextFilesHostKind((v1.Mode())))
+		v7 := int(GenFilesHostKind((v1.Mode())))
 		v8 := int(v1.Size())
 		var v18 int
 		if ((v7 == 0) && (v8 > 0)) {
@@ -674,7 +638,7 @@ func GenNextFilesHostAbout(v0 string) (int, int, int, int, error) {
 	return 0, 0, 0, 0, v2
 }
 
-func GenNextFilesHostKind(v0 fs.FileMode) int {
+func GenFilesHostKind(v0 fs.FileMode) int {
 	var v2 int
 	if (v0.IsRegular()) {
 		v2 = 0
@@ -697,7 +661,7 @@ func GenNextFilesHostKind(v0 fs.FileMode) int {
 	return v2
 }
 
-func GenNextFilesHostToWrite(v0 string) (int, *os.File, error) {
+func GenFilesHostToWrite(v0 string) (int, *os.File, error) {
 	v1 := int(os.O_WRONLY)
 	v2 := int(os.O_CREATE)
 	v3 := (v1 | v2)
@@ -710,7 +674,7 @@ func GenNextFilesHostToWrite(v0 string) (int, *os.File, error) {
 	return 1, nil, v9
 }
 
-func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
+func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
 	v5 := make([]int, 16)
 	v6 := make([]byte, 16)
 	v7 := make([]byte, 16)
@@ -762,7 +726,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			} else {
 				v97 = ""
 			}
-			if ((GenNextPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenNextPathWindows(v97)))) {
+			if ((GenPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenPathWindows(v97)))) {
 				v117, v118 := v38[v60].Info()
 				v119 := (v118 == nil)
 				var v120 fs.FileInfo
@@ -773,7 +737,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 					v120, v121 = *new(fs.FileInfo), v118
 				}
 				if v119 {
-					v127 := int(GenNextFilesHostKind((v120.Mode())))
+					v127 := int(GenFilesHostKind((v120.Mode())))
 					v128 := int(v120.Size())
 					var v138 int
 					if ((v127 == 0) && (v128 > 0)) {
@@ -879,7 +843,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			e268 = v45[v269]
 			v268[v269] = e268
 		}
-		v271 := (GenNextFilesByName(v268))
+		v271 := (GenFilesByName(v268))
 		v275 := make([]int, v47)
 		v276 := make([]byte, v47)
 		v277 := make([]byte, v47)
@@ -909,20 +873,20 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 		}
 		return 0, v287, v288, v289, v290, v291, v41, 0, nil
 	}
-	v320h, v321 := GenNextFilesRefused(v0, 1, v39)
+	v320h, v321 := GenFilesRefused(v0, 1, v39)
 	v320 := int(v320h)
 	return 1, nil, nil, nil, nil, nil, 0, v320, v321
 }
 
-func GenNextFilesMake(v0 string) (int, int, error) {
+func GenFilesMake(v0 string) (int, int, error) {
 	v1 := int(os.PathSeparator)
 	v3 := (v1 == 92)
 	var v9 bool
 	if (!v3) {
 		v9 = true
 	} else {
-		v13 := (GenNextPathLast(v0))
-		v9 = (GenNextPathWindows(v13))
+		v13 := (GenPathLast(v0))
+		v9 = (GenPathWindows(v13))
 	}
 	if v9 {
 		v17 := (os.Mkdir(v0, os.FileMode(511)))
@@ -933,7 +897,7 @@ func GenNextFilesMake(v0 string) (int, int, error) {
 		} else {
 			v19, v20 = 0, v17
 		}
-		v26h, v27h, v28 := GenNextFilesDone(v19, v20)
+		v26h, v27h, v28 := GenFilesDone(v19, v20)
 		v26 := int(v26h)
 		v27 := int(v27h)
 		return v26, v27, v28
@@ -941,7 +905,7 @@ func GenNextFilesMake(v0 string) (int, int, error) {
 	return 1, 5, nil
 }
 
-func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
+func GenFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	v3, v4 := os.Stat(v0)
 	var v6 int
 	if (v4 == nil) {
@@ -982,7 +946,7 @@ func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	return v19, v2
 }
 
-func GenNextFilesSaid(v0 int, v1 error) string {
+func GenFilesSaid(v0 int, v1 error) string {
 	if (v0 == 0) {
 		return "there is none"
 	}
@@ -1001,7 +965,43 @@ func GenNextFilesSaid(v0 int, v1 error) string {
 	return "this system keeps no such name"
 }
 
-func GenNextPathDevice(v0 []byte) bool {
+func GenMain() {
+	v0 := (os.Args)
+	v1 := len(v0)
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		e2 = (oroGentext(v0[v3]))
+		v2[v3] = e2
+	}
+	var v9 bool
+	if (len(v2) == 3) {
+		v13h, _, _, _, _, _ := GenFilesAbout(v2[2])
+		v13 := int(v13h)
+		var v21 bool
+		if (v13 == 0) {
+			v29 := (os.Stderr)
+			fmt.Fprintln(v29, (("copy: " + v2[2]) + " is there already"))
+			v21 = false
+		} else {
+			v39 := (GenCopy(v2[1], v2[2]))
+			v21 = v39
+		}
+		v9 = v21
+	} else {
+		v43 := (os.Stderr)
+		fmt.Fprintln(v43, "usage: copy FROM TO")
+		v9 = false
+	}
+	if v9 {
+	} else {
+		os.Exit(1)
+	}
+	return 
+}
+
+func GenPathDevice(v0 []byte) bool {
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
 		if ((v6 >= len(v0)) || (int(v0[v6]) == 46)) {
@@ -1064,7 +1064,7 @@ func GenNextPathDevice(v0 []byte) bool {
 	return v61
 }
 
-func GenNextPathInside(v0 string) bool {
+func GenPathInside(v0 string) bool {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	var v6 int = 0
@@ -1072,7 +1072,7 @@ func GenNextPathInside(v0 string) bool {
 	var v5 bool
 	for ; ; v6 = (v6 + 1) {
 		if ((v6 >= v2) || (int(v1[v6]) == 47)) {
-			if (GenNextPathNoName(v1, v7, v6)) {
+			if (GenPathNoName(v1, v7, v6)) {
 				v5 = false
 				break
 			}
@@ -1092,7 +1092,7 @@ func GenNextPathInside(v0 string) bool {
 	return v5
 }
 
-func GenNextPathJoined(v0 string, v1 string) string {
+func GenPathJoined(v0 string, v1 string) string {
 	v2 := ([]byte(v0))
 	v3 := len(v2)
 	if (v3 == 0) {
@@ -1104,7 +1104,7 @@ func GenNextPathJoined(v0 string, v1 string) string {
 	return ((v0 + "/") + v1)
 }
 
-func GenNextPathLast(v0 string) string {
+func GenPathLast(v0 string) string {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	var v4 int = v2
@@ -1115,11 +1115,11 @@ func GenNextPathLast(v0 string) string {
 		}
 		break
 	}
-	v41 := (GenNextTextsPart(v1, v4, v2))
+	v41 := (GenTextPart(v1, v4, v2))
 	return v41
 }
 
-func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
+func GenPathNoName(v0 []byte, v1 int, v2 int) bool {
 	if (v1 == v2) {
 		return true
 	}
@@ -1132,9 +1132,9 @@ func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
 	return false
 }
 
-func GenNextPathOne(v0 string) bool {
+func GenPathOne(v0 string) bool {
 	v1 := ([]byte(v0))
-	if (GenNextPathNoName(v1, 0, len(v1))) {
+	if (GenPathNoName(v1, 0, len(v1))) {
 		return false
 	}
 	var v8 int = 0
@@ -1153,9 +1153,9 @@ func GenNextPathOne(v0 string) bool {
 	return v7
 }
 
-func GenNextPathOne2(v0 string) bool {
+func GenPathOne2(v0 string) bool {
 	v1 := ([]byte(v0))
-	if (GenNextPathNoName(v1, 0, len(v1))) {
+	if (GenPathNoName(v1, 0, len(v1))) {
 		return false
 	}
 	var v8 int = 0
@@ -1174,13 +1174,13 @@ func GenNextPathOne2(v0 string) bool {
 	return v7
 }
 
-func GenNextPathWindows(v0 string) bool {
+func GenPathWindows(v0 string) bool {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	if (v2 < 1) {
 		return false
 	}
-	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenNextPathDevice(v1)))) {
+	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenPathDevice(v1)))) {
 		return false
 	}
 	var v31 int = 0
@@ -1199,7 +1199,7 @@ func GenNextPathWindows(v0 string) bool {
 	return v30
 }
 
-func GenNextTextsPart(v0 []byte, v1 int, v2 int) string {
+func GenTextPart(v0 []byte, v1 int, v2 int) string {
 	var n7 int = (v2 - v1)
 	v7 := make([]byte, n7)
 	for v8 := 0; v8 < n7; v8++ {

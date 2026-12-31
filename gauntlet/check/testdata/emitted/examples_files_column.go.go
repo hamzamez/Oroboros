@@ -5,6 +5,7 @@ package gauntlet
 import "errors"
 import "fmt"
 import "io"
+import "math/big"
 import "math/bits"
 import "os"
 import "strconv"
@@ -980,7 +981,26 @@ func GenMain() {
 								if (v1653 == 4) {
 									v1746 = ((("line " + (strconv.Itoa(v1654))) + ": ") + "the bytes are no UTF-8")
 								} else {
-									v1746 = ((("line " + (strconv.Itoa(v1654))) + ": ") + "a row longer than this program takes, or a quote that has no other")
+									var v1758 string
+									if (v1653 == 5) {
+										v1758 = ((("line " + (strconv.Itoa(v1654))) + ": ") + "a row longer than this program takes, or a quote that has no other")
+									} else {
+										var v1770 string
+										if (v1653 == 6) {
+											v1774 := ("no column is named " + "")
+											v1770 = v1774
+										} else {
+											var v1778 string
+											if (v1653 == 7) {
+												v1778 = ((("row " + ((*big.Int)(nil).String())) + " has no ") + "")
+											} else {
+												v1778 = (((((("row " + ((*big.Int)(nil).String())) + ": ") + "") + " cannot be \"") + "") + "\"")
+											}
+											v1770 = v1778
+										}
+										v1758 = v1770
+									}
+									v1746 = v1758
 								}
 								v1734 = v1746
 							}
@@ -992,269 +1012,269 @@ func GenMain() {
 				}
 				v1694 = v1698
 			} else {
-				var v1766 string
+				var v1806 string
 				if ((v1121 == "")) {
-					var v1769 string
+					var v1809 string
 					if (v1116 < 0) {
-						v1769 = (v12 + " is empty")
+						v1809 = (v12 + " is empty")
 					} else {
-						v1780h0, v1780l := bits.Mul64(uint64(v1118), uint64(100))
-						v1780h := v1780h0 + uint64(v1118 >> 63)*uint64(100)
-						v1782 := int(v1780h)
-						v1791 := (0 - int(((uint64(v1782) >> 63))))
-						v1795 := (v1782 ^ v1791)
-						v1797l, v1797c := bits.Sub64(((v1780l ^ uint64(v1791))), uint64(v1791), 0)
-						v1797h := 0 - v1797c
-						v1799 := (v1795 - v1791)
-						v1801 := int(v1797h)
-						v1802 := (v1799 + v1801)
-						v1808l := uint64(0)
-						v1808h := uint64(v1802)
-						v1809l := (v1808l | v1797l)
-						v1809h := (v1808h | uint64(0))
-						_, v1811r := bits.Div64(v1809h, v1809l, uint64(100))
-						v1811 := int(v1811r)
-						var v1826 int
-						if (((uint64(v1782) >= uint64(9223372036854775808))) && (!(v1811 == 0))) {
-							v1826 = (100 - v1811)
+						v1820h0, v1820l := bits.Mul64(uint64(v1118), uint64(100))
+						v1820h := v1820h0 + uint64(v1118 >> 63)*uint64(100)
+						v1822 := int(v1820h)
+						v1831 := (0 - int(((uint64(v1822) >> 63))))
+						v1835 := (v1822 ^ v1831)
+						v1837l, v1837c := bits.Sub64(((v1820l ^ uint64(v1831))), uint64(v1831), 0)
+						v1837h := 0 - v1837c
+						v1839 := (v1835 - v1831)
+						v1841 := int(v1837h)
+						v1842 := (v1839 + v1841)
+						v1848l := uint64(0)
+						v1848h := uint64(v1842)
+						v1849l := (v1848l | v1837l)
+						v1849h := (v1848h | uint64(0))
+						_, v1851r := bits.Div64(v1849h, v1849l, uint64(100))
+						v1851 := int(v1851r)
+						var v1866 int
+						if (((uint64(v1822) >= uint64(9223372036854775808))) && (!(v1851 == 0))) {
+							v1866 = (100 - v1851)
 						} else {
-							v1826 = v1811
+							v1866 = v1851
 						}
-						v1834l, v1834c := bits.Sub64(v1780l, uint64(v1826), 0)
-						v1834h := 0 - v1834c
-						v1839 := int(v1834h)
-						v1840 := (v1782 + v1839)
-						v1848 := (0 - int(((uint64(v1840) >> 63))))
-						v1852 := (v1840 ^ v1848)
-						v1854l, v1854c := bits.Sub64(((v1834l ^ uint64(v1848))), uint64(v1848), 0)
-						v1854h := 0 - v1854c
-						v1856 := (v1852 - v1848)
-						v1858 := int(v1854h)
-						v1859 := (v1856 + v1858)
-						v1865l := uint64(0)
-						v1865h := uint64(v1859)
-						v1866l := (v1865l | v1854l)
-						v1866h := (v1865h | uint64(0))
-						v1868q, _ := bits.Div64(v1866h, v1866l, uint64(100))
-						v1868 := v1868q
-						var v1872 int
-						if ((uint64(v1840) >= uint64(9223372036854775808))) {
-							v1872 = (0 - int(v1868))
+						v1874l, v1874c := bits.Sub64(v1820l, uint64(v1866), 0)
+						v1874h := 0 - v1874c
+						v1879 := int(v1874h)
+						v1880 := (v1822 + v1879)
+						v1888 := (0 - int(((uint64(v1880) >> 63))))
+						v1892 := (v1880 ^ v1888)
+						v1894l, v1894c := bits.Sub64(((v1874l ^ uint64(v1888))), uint64(v1888), 0)
+						v1894h := 0 - v1894c
+						v1896 := (v1892 - v1888)
+						v1898 := int(v1894h)
+						v1899 := (v1896 + v1898)
+						v1905l := uint64(0)
+						v1905h := uint64(v1899)
+						v1906l := (v1905l | v1894l)
+						v1906h := (v1905h | uint64(0))
+						v1908q, _ := bits.Div64(v1906h, v1906l, uint64(100))
+						v1908 := v1908q
+						var v1912 int
+						if ((uint64(v1880) >= uint64(9223372036854775808))) {
+							v1912 = (0 - int(v1908))
 						} else {
-							v1872 = int(v1868)
+							v1912 = int(v1908)
 						}
-						v1879 := (v1826 * 2)
-						v1881 := (v1879 == 100)
-						var v1882 int
-						if (v1879 > 100) {
-							v1882 = (v1872 + 1)
+						v1919 := (v1866 * 2)
+						v1921 := (v1919 == 100)
+						var v1922 int
+						if (v1919 > 100) {
+							v1922 = (v1912 + 1)
 						} else {
-							var v1884 int
-							if v1881 {
-								v1884 = (v1872 + (v1872 & 1))
+							var v1924 int
+							if v1921 {
+								v1924 = (v1912 + (v1912 & 1))
 							} else {
-								v1884 = v1872
+								v1924 = v1912
 							}
-							v1882 = v1884
+							v1922 = v1924
 						}
-						var v1890 int
-						if (v1882 < 0) {
-							v1890 = (0 - v1882)
+						var v1930 int
+						if (v1922 < 0) {
+							v1930 = (0 - v1922)
 						} else {
-							v1890 = v1882
+							v1930 = v1922
 						}
-						var v1897 string
-						if (v1882 < 0) {
-							v1897 = "-"
+						var v1937 string
+						if (v1922 < 0) {
+							v1937 = "-"
 						} else {
-							v1897 = ""
+							v1937 = ""
 						}
-						var v1913 int = 0
-						var v1914 int = (v1890 % 100)
-						var v1915 string = ""
-						for ; ; v1913 = (v1913 + 1) {
-							if (v1913 < 2) {
-								v1914, v1915 = (v1914 / 10), ((string(rune((48 + (v1914 % 10))))) + v1915)
+						var v1953 int = 0
+						var v1954 int = (v1930 % 100)
+						var v1955 string = ""
+						for ; ; v1953 = (v1953 + 1) {
+							if (v1953 < 2) {
+								v1954, v1955 = (v1954 / 10), ((string(rune((48 + (v1954 % 10))))) + v1955)
 								continue
 							}
 							break
 						}
-						var v1936 string
+						var v1976 string
 						if (v1117 > 0) {
-							v1941h0, v1941l := bits.Mul64(uint64(v1119), uint64(100))
-							v1941h := v1941h0 + uint64(v1119 >> 63)*uint64(100)
-							v1943 := int(v1941h)
-							v1952 := (0 - int(((uint64(v1943) >> 63))))
-							v1956 := (v1943 ^ v1952)
-							v1958l, v1958c := bits.Sub64(((v1941l ^ uint64(v1952))), uint64(v1952), 0)
-							v1958h := 0 - v1958c
-							v1960 := (v1956 - v1952)
-							v1962 := int(v1958h)
-							v1963 := (v1960 + v1962)
-							v1969l := uint64(0)
-							v1969h := uint64(v1963)
-							v1970l := (v1969l | v1958l)
-							v1970h := (v1969h | uint64(0))
-							_, v1972r := bits.Div64(v1970h, v1970l, uint64(100))
-							v1972 := int(v1972r)
-							var v1987 int
-							if (((uint64(v1943) >= uint64(9223372036854775808))) && (!(v1972 == 0))) {
-								v1987 = (100 - v1972)
+							v1981h0, v1981l := bits.Mul64(uint64(v1119), uint64(100))
+							v1981h := v1981h0 + uint64(v1119 >> 63)*uint64(100)
+							v1983 := int(v1981h)
+							v1992 := (0 - int(((uint64(v1983) >> 63))))
+							v1996 := (v1983 ^ v1992)
+							v1998l, v1998c := bits.Sub64(((v1981l ^ uint64(v1992))), uint64(v1992), 0)
+							v1998h := 0 - v1998c
+							v2000 := (v1996 - v1992)
+							v2002 := int(v1998h)
+							v2003 := (v2000 + v2002)
+							v2009l := uint64(0)
+							v2009h := uint64(v2003)
+							v2010l := (v2009l | v1998l)
+							v2010h := (v2009h | uint64(0))
+							_, v2012r := bits.Div64(v2010h, v2010l, uint64(100))
+							v2012 := int(v2012r)
+							var v2027 int
+							if (((uint64(v1983) >= uint64(9223372036854775808))) && (!(v2012 == 0))) {
+								v2027 = (100 - v2012)
 							} else {
-								v1987 = v1972
+								v2027 = v2012
 							}
-							v1995l, v1995c := bits.Sub64(v1941l, uint64(v1987), 0)
-							v1995h := 0 - v1995c
-							v2000 := int(v1995h)
-							v2001 := (v1943 + v2000)
-							v2009 := (0 - int(((uint64(v2001) >> 63))))
-							v2013 := (v2001 ^ v2009)
-							v2015l, v2015c := bits.Sub64(((v1995l ^ uint64(v2009))), uint64(v2009), 0)
-							v2015h := 0 - v2015c
-							v2017 := (v2013 - v2009)
-							v2019 := int(v2015h)
-							v2020 := (v2017 + v2019)
-							v2026l := uint64(0)
-							v2026h := uint64(v2020)
-							v2027l := (v2026l | v2015l)
-							v2027h := (v2026h | uint64(0))
-							v2029q, _ := bits.Div64(v2027h, v2027l, uint64(100))
-							v2029 := v2029q
-							var v2033 int
-							if ((uint64(v2001) >= uint64(9223372036854775808))) {
-								v2033 = (0 - int(v2029))
+							v2035l, v2035c := bits.Sub64(v1981l, uint64(v2027), 0)
+							v2035h := 0 - v2035c
+							v2040 := int(v2035h)
+							v2041 := (v1983 + v2040)
+							v2049 := (0 - int(((uint64(v2041) >> 63))))
+							v2053 := (v2041 ^ v2049)
+							v2055l, v2055c := bits.Sub64(((v2035l ^ uint64(v2049))), uint64(v2049), 0)
+							v2055h := 0 - v2055c
+							v2057 := (v2053 - v2049)
+							v2059 := int(v2055h)
+							v2060 := (v2057 + v2059)
+							v2066l := uint64(0)
+							v2066h := uint64(v2060)
+							v2067l := (v2066l | v2055l)
+							v2067h := (v2066h | uint64(0))
+							v2069q, _ := bits.Div64(v2067h, v2067l, uint64(100))
+							v2069 := v2069q
+							var v2073 int
+							if ((uint64(v2041) >= uint64(9223372036854775808))) {
+								v2073 = (0 - int(v2069))
 							} else {
-								v2033 = int(v2029)
+								v2073 = int(v2069)
 							}
-							v2040 := (v1987 * 2)
-							v2042 := (v2040 == 100)
-							var v2043 int
-							if (v2040 > 100) {
-								v2043 = (v2033 + 1)
+							v2080 := (v2027 * 2)
+							v2082 := (v2080 == 100)
+							var v2083 int
+							if (v2080 > 100) {
+								v2083 = (v2073 + 1)
 							} else {
-								var v2045 int
-								if v2042 {
-									v2045 = (v2033 + (v2033 & 1))
+								var v2085 int
+								if v2082 {
+									v2085 = (v2073 + (v2073 & 1))
 								} else {
-									v2045 = v2033
+									v2085 = v2073
 								}
-								v2043 = v2045
+								v2083 = v2085
 							}
-							var v2051 int
-							if (v2043 < 0) {
-								v2051 = (0 - v2043)
+							var v2091 int
+							if (v2083 < 0) {
+								v2091 = (0 - v2083)
 							} else {
-								v2051 = v2043
+								v2091 = v2083
 							}
-							var v2058 string
-							if (v2043 < 0) {
-								v2058 = "-"
+							var v2098 string
+							if (v2083 < 0) {
+								v2098 = "-"
 							} else {
-								v2058 = ""
+								v2098 = ""
 							}
-							var v2074 int = 0
-							var v2075 int = (v2051 % 100)
-							var v2076 string = ""
-							for ; ; v2074 = (v2074 + 1) {
-								if (v2074 < 2) {
-									v2075, v2076 = (v2075 / 10), ((string(rune((48 + (v2075 % 10))))) + v2076)
+							var v2114 int = 0
+							var v2115 int = (v2091 % 100)
+							var v2116 string = ""
+							for ; ; v2114 = (v2114 + 1) {
+								if (v2114 < 2) {
+									v2115, v2116 = (v2115 / 10), ((string(rune((48 + (v2115 % 10))))) + v2116)
 									continue
 								}
 								break
 							}
-							v2099h0, v2099l := bits.Mul64(uint64(v1120), uint64(100))
-							v2099h := v2099h0 + uint64(v1120 >> 63)*uint64(100)
-							v2101 := int(v2099h)
-							v2110 := (0 - int(((uint64(v2101) >> 63))))
-							v2114 := (v2101 ^ v2110)
-							v2116l, v2116c := bits.Sub64(((v2099l ^ uint64(v2110))), uint64(v2110), 0)
-							v2116h := 0 - v2116c
-							v2118 := (v2114 - v2110)
-							v2120 := int(v2116h)
-							v2121 := (v2118 + v2120)
-							v2127l := uint64(0)
-							v2127h := uint64(v2121)
-							v2128l := (v2127l | v2116l)
-							v2128h := (v2127h | uint64(0))
-							_, v2130r := bits.Div64(v2128h, v2128l, uint64(100))
-							v2130 := int(v2130r)
-							var v2145 int
-							if (((uint64(v2101) >= uint64(9223372036854775808))) && (!(v2130 == 0))) {
-								v2145 = (100 - v2130)
+							v2139h0, v2139l := bits.Mul64(uint64(v1120), uint64(100))
+							v2139h := v2139h0 + uint64(v1120 >> 63)*uint64(100)
+							v2141 := int(v2139h)
+							v2150 := (0 - int(((uint64(v2141) >> 63))))
+							v2154 := (v2141 ^ v2150)
+							v2156l, v2156c := bits.Sub64(((v2139l ^ uint64(v2150))), uint64(v2150), 0)
+							v2156h := 0 - v2156c
+							v2158 := (v2154 - v2150)
+							v2160 := int(v2156h)
+							v2161 := (v2158 + v2160)
+							v2167l := uint64(0)
+							v2167h := uint64(v2161)
+							v2168l := (v2167l | v2156l)
+							v2168h := (v2167h | uint64(0))
+							_, v2170r := bits.Div64(v2168h, v2168l, uint64(100))
+							v2170 := int(v2170r)
+							var v2185 int
+							if (((uint64(v2141) >= uint64(9223372036854775808))) && (!(v2170 == 0))) {
+								v2185 = (100 - v2170)
 							} else {
-								v2145 = v2130
+								v2185 = v2170
 							}
-							v2153l, v2153c := bits.Sub64(v2099l, uint64(v2145), 0)
-							v2153h := 0 - v2153c
-							v2158 := int(v2153h)
-							v2159 := (v2101 + v2158)
-							v2167 := (0 - int(((uint64(v2159) >> 63))))
-							v2171 := (v2159 ^ v2167)
-							v2173l, v2173c := bits.Sub64(((v2153l ^ uint64(v2167))), uint64(v2167), 0)
-							v2173h := 0 - v2173c
-							v2175 := (v2171 - v2167)
-							v2177 := int(v2173h)
-							v2178 := (v2175 + v2177)
-							v2184l := uint64(0)
-							v2184h := uint64(v2178)
-							v2185l := (v2184l | v2173l)
-							v2185h := (v2184h | uint64(0))
-							v2187q, _ := bits.Div64(v2185h, v2185l, uint64(100))
-							v2187 := v2187q
-							var v2191 int
-							if ((uint64(v2159) >= uint64(9223372036854775808))) {
-								v2191 = (0 - int(v2187))
+							v2193l, v2193c := bits.Sub64(v2139l, uint64(v2185), 0)
+							v2193h := 0 - v2193c
+							v2198 := int(v2193h)
+							v2199 := (v2141 + v2198)
+							v2207 := (0 - int(((uint64(v2199) >> 63))))
+							v2211 := (v2199 ^ v2207)
+							v2213l, v2213c := bits.Sub64(((v2193l ^ uint64(v2207))), uint64(v2207), 0)
+							v2213h := 0 - v2213c
+							v2215 := (v2211 - v2207)
+							v2217 := int(v2213h)
+							v2218 := (v2215 + v2217)
+							v2224l := uint64(0)
+							v2224h := uint64(v2218)
+							v2225l := (v2224l | v2213l)
+							v2225h := (v2224h | uint64(0))
+							v2227q, _ := bits.Div64(v2225h, v2225l, uint64(100))
+							v2227 := v2227q
+							var v2231 int
+							if ((uint64(v2199) >= uint64(9223372036854775808))) {
+								v2231 = (0 - int(v2227))
 							} else {
-								v2191 = int(v2187)
+								v2231 = int(v2227)
 							}
-							v2198 := (v2145 * 2)
-							v2200 := (v2198 == 100)
-							var v2201 int
-							if (v2198 > 100) {
-								v2201 = (v2191 + 1)
+							v2238 := (v2185 * 2)
+							v2240 := (v2238 == 100)
+							var v2241 int
+							if (v2238 > 100) {
+								v2241 = (v2231 + 1)
 							} else {
-								var v2203 int
-								if v2200 {
-									v2203 = (v2191 + (v2191 & 1))
+								var v2243 int
+								if v2240 {
+									v2243 = (v2231 + (v2231 & 1))
 								} else {
-									v2203 = v2191
+									v2243 = v2231
 								}
-								v2201 = v2203
+								v2241 = v2243
 							}
-							var v2209 int
-							if (v2201 < 0) {
-								v2209 = (0 - v2201)
+							var v2249 int
+							if (v2241 < 0) {
+								v2249 = (0 - v2241)
 							} else {
-								v2209 = v2201
+								v2249 = v2241
 							}
-							var v2216 string
-							if (v2201 < 0) {
-								v2216 = "-"
+							var v2256 string
+							if (v2241 < 0) {
+								v2256 = "-"
 							} else {
-								v2216 = ""
+								v2256 = ""
 							}
-							var v2232 int = 0
-							var v2233 int = (v2209 % 100)
-							var v2234 string = ""
-							for ; ; v2232 = (v2232 + 1) {
-								if (v2232 < 2) {
-									v2233, v2234 = (v2233 / 10), ((string(rune((48 + (v2233 % 10))))) + v2234)
+							var v2272 int = 0
+							var v2273 int = (v2249 % 100)
+							var v2274 string = ""
+							for ; ; v2272 = (v2272 + 1) {
+								if (v2272 < 2) {
+									v2273, v2274 = (v2273 / 10), ((string(rune((48 + (v2273 % 10))))) + v2274)
 									continue
 								}
 								break
 							}
-							v1936 = (((", from " + (((v2058 + (strconv.Itoa((v2051 / 100)))) + ".") + v2076)) + " to ") + (((v2216 + (strconv.Itoa((v2209 / 100)))) + ".") + v2234))
+							v1976 = (((", from " + (((v2098 + (strconv.Itoa((v2091 / 100)))) + ".") + v2116)) + " to ") + (((v2256 + (strconv.Itoa((v2249 / 100)))) + ".") + v2274))
 						} else {
-							v1936 = ""
+							v1976 = ""
 						}
-						fmt.Println((((((strconv.Itoa(v1117)) + " amounts, ") + (((v1897 + (strconv.Itoa((v1890 / 100)))) + ".") + v1915)) + " in all") + v1936))
-						v1769 = ""
+						fmt.Println((((((strconv.Itoa(v1117)) + " amounts, ") + (((v1937 + (strconv.Itoa((v1930 / 100)))) + ".") + v1955)) + " in all") + v1976))
+						v1809 = ""
 					}
-					v1766 = v1769
+					v1806 = v1809
 				} else {
-					v1766 = v1121
+					v1806 = v1121
 				}
-				v1694 = v1766
+				v1694 = v1806
 			}
 			v1067 = v1694
 		}
@@ -1264,8 +1284,8 @@ func GenMain() {
 	}
 	if ((v9 == "")) {
 	} else {
-		v2263 := (os.Stderr)
-		fmt.Fprintln(v2263, ("column: " + v9))
+		v2303 := (os.Stderr)
+		fmt.Fprintln(v2303, ("column: " + v9))
 		os.Exit(1)
 	}
 	return 

@@ -4,7 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
-import "strings"
+import "unsafe"
 
 var oroGentbld584451eb7223ac8___byte = []byte{3, 7, 12, 26, 40, 60}
 
@@ -761,17 +761,17 @@ func GenMain() {
 		e1274 = int(v1253[((v1237 - v1252) + v1275)])
 		v1274[v1275] = uint16(e1274)
 	}
-	v1281 := (new(strings.Builder))
+	v1281 := ([]byte(nil))
 	var v1283 int = 0
 	var v1282 string
 	for ; ; v1283 = (v1283 + 1) {
 		if (v1283 >= len(v1274)) {
-			v1291 := (v1281.String())
+			v1291 := (unsafe.String(unsafe.SliceData(v1281), len(v1281)))
 			v1282 = v1291
 			break
 		}
-		v1281.WriteString(" ")
-		v1281.WriteString((strconv.Itoa(int(v112[int(v1274[v1283])]))))
+		v1281 = append(v1281, " "...)
+		v1281 = append(v1281, (strconv.Itoa(int(v112[int(v1274[v1283])])))...)
 		continue
 	}
 	var v1305 string

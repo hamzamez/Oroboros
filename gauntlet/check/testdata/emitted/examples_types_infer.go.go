@@ -4,8 +4,8 @@ package gauntlet
 
 import "fmt"
 import "strconv"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 var oroGentbl248fa4d506606b86___byte = []byte{3, 7, 9, 20, 29, 39, 48, 53, 70, 77, 84, 91, 2, 118, 96, 96, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
 var oroGentbl318a5b28bbbf59b1___int8 = []int8{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 4, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, -3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 11, 4, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, -2, 0, 0, 0, 0, 3, 0, -2, 0, 0, 0, 0, 3, 0, -2, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0}
@@ -647,12 +647,12 @@ func GenMain() {
 								if ((utf8.Valid(v1331)) && v1345) {
 									v1371 = (string(v1331))
 								} else {
-									v1375 := (new(strings.Builder))
+									v1375 := ([]byte(nil))
 									var v1377 int = 0
 									var v1376 string
 									for ; ; v1377 = (v1377 + 1) {
 										if (v1377 >= len(v1331)) {
-											v1383 := (v1375.String())
+											v1383 := (unsafe.String(unsafe.SliceData(v1375), len(v1375)))
 											v1376 = v1383
 											break
 										}
@@ -680,7 +680,7 @@ func GenMain() {
 											}
 											v1391 = v1398
 										}
-										v1375.WriteString(v1391)
+										v1375 = append(v1375, v1391...)
 										continue
 									}
 									v1371 = v1376
@@ -773,12 +773,12 @@ func GenMain() {
 										if ((utf8.Valid(v1501)) && v1529) {
 											v1555 = (string(v1501))
 										} else {
-											v1559 := (new(strings.Builder))
+											v1559 := ([]byte(nil))
 											var v1561 int = 0
 											var v1560 string
 											for ; ; v1561 = (v1561 + 1) {
 												if (v1561 >= len(v1501)) {
-													v1567 := (v1559.String())
+													v1567 := (unsafe.String(unsafe.SliceData(v1559), len(v1559)))
 													v1560 = v1567
 													break
 												}
@@ -806,7 +806,7 @@ func GenMain() {
 													}
 													v1575 = v1582
 												}
-												v1559.WriteString(v1575)
+												v1559 = append(v1559, v1575...)
 												continue
 											}
 											v1555 = v1560
@@ -1253,12 +1253,12 @@ func GenMain() {
 							if ((utf8.Valid(v2276)) && v2289) {
 								v2315 = (string(v2276))
 							} else {
-								v2319 := (new(strings.Builder))
+								v2319 := ([]byte(nil))
 								var v2321 int = 0
 								var v2320 string
 								for ; ; v2321 = (v2321 + 1) {
 									if (v2321 >= len(v2276)) {
-										v2327 := (v2319.String())
+										v2327 := (unsafe.String(unsafe.SliceData(v2319), len(v2319)))
 										v2320 = v2327
 										break
 									}
@@ -1286,7 +1286,7 @@ func GenMain() {
 										}
 										v2335 = v2342
 									}
-									v2319.WriteString(v2335)
+									v2319 = append(v2319, v2335...)
 									continue
 								}
 								v2315 = v2320
@@ -1644,12 +1644,12 @@ func GenMain() {
 					}
 					v3044, v3045 = v3047, ""
 				} else {
-					v3054 := (new(strings.Builder))
+					v3054 := ([]byte(nil))
 					var v3056 int = v2481
 					var v3055 string
 					for ; ; v3056 = (v3056 + 1) {
 						if ((v3056 >= v2482) || ((v3056 < 0) || (v3056 >= len(v48)))) {
-							v3074 := (v3054.String())
+							v3074 := (unsafe.String(unsafe.SliceData(v3054), len(v3054)))
 							v3055 = v3074
 							break
 						}
@@ -1660,7 +1660,7 @@ func GenMain() {
 							v3097 = 63
 						}
 						v3101 := []byte{byte(v3097)}
-						v3054.WriteString((string(v3101[0:(0)+(1)])))
+						v3054 = append(v3054, (string(v3101[0:(0)+(1)]))...)
 						continue
 					}
 					v3044, v3045 = nil, v3055
@@ -3565,7 +3565,7 @@ func GenMain() {
 								continue
 							}
 							v7039[0] = byte(0)
-							v7056 := (new(strings.Builder))
+							v7056 := ([]byte(nil))
 							var v7058 int = 0
 							var v7060 int = 0
 							var v7061 int = 0
@@ -3575,7 +3575,7 @@ func GenMain() {
 							var v7057 string
 							for ; ; v7061 = (v7061 + 1) {
 								if ((v7064 == 0) || (v7061 > 100000)) {
-									v7099 := (v7056.String())
+									v7099 := (unsafe.String(unsafe.SliceData(v7056), len(v7056)))
 									v7057 = v7099
 									break
 								}
@@ -3607,7 +3607,7 @@ func GenMain() {
 										}
 										v7156 = v7162
 									}
-									v7056.WriteString(v7156)
+									v7056 = append(v7056, v7156...)
 									v7064 = v7103
 									continue
 								}
@@ -3675,7 +3675,7 @@ func GenMain() {
 										v7228, v7229 = v7179, v7225
 									}
 									v7228[v7229] = byte(0)
-									v7056.WriteString("(")
+									v7056 = append(v7056, "("...)
 									v7063, v7064 = v7228, (v7229 + 1)
 									continue
 								}
@@ -3844,7 +3844,7 @@ func GenMain() {
 									} else {
 										v7537 = "?"
 									}
-									v7056.WriteString(v7537)
+									v7056 = append(v7056, v7537...)
 									v7058, v7064 = (v7058 + 1), v7103
 									continue
 								}
@@ -3872,7 +3872,7 @@ func GenMain() {
 								} else {
 									v7589 = "?"
 								}
-								v7056.WriteString(v7589)
+								v7056 = append(v7056, v7589...)
 								var v7610 int
 								if ((v7548 == v7060) && (v7060 < 26)) {
 									v7610 = (v7060 + 1)

@@ -192,7 +192,7 @@ entry:
   call void @ExitProcess(i32 %.c106)
   unreachable
 .else103:
-  %v113 = call ptr @"next/hex.encode~f0777ab303"(ptr %v2)
+  %v113 = call ptr @"hex.encode~0ac1a8d6b3"(ptr %v2)
   %v127 = getelementptr i8, ptr %v113, i64 0
   %v128 = call i64 @"win/print.print_str~7112a10e56"(ptr %v127, ptr %v113)
   %.c110 = getelementptr inbounds i8, ptr %v2, i64 8
@@ -317,7 +317,7 @@ entry:
   ret { i64, ptr } %.r13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode_by~74b8d4aaae"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~74b8d4aaae"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -380,7 +380,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"next/hex.encode~f0777ab303"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~0ac1a8d6b3"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s14 = alloca i64
@@ -442,7 +442,7 @@ entry:
   store i64 %.k33, ptr %.s19
   br label %.tab20
 .tabdone23:
-  %v15 = call ptr @"next/hex.encode_by~74b8d4aaae"(ptr %v0, ptr %v3)
+  %v15 = call ptr @"hex.encode_by~74b8d4aaae"(ptr %v0, ptr %v3)
   ret ptr %v15
 }
 

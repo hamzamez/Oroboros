@@ -5,6 +5,19 @@ const orotbla77ab89e8fc49998_Uint8Array = Uint8Array.of(104, 116, 116, 112, 115,
 let oro_strict = new TextDecoder("utf-8", { fatal: true });
 let oro_utf8 = new TextDecoder("utf-8", { ignoreBOM: true });
 
+export function genCharsValue(v0) {
+	if (((48 <= v0) && (v0 <= 57))) {
+		return (v0 - 48);
+	}
+	if (((97 <= v0) && (v0 <= 122))) {
+		return (v0 - 87);
+	}
+	if (((65 <= v0) && (v0 <= 90))) {
+		return (v0 - 55);
+	}
+	return 36;
+}
+
 export async function genMain() {
 	const v1 = ([]);
 	const v2 = ([]);
@@ -172,7 +185,7 @@ export async function genMain() {
 									if ((v184 >= v156)) {
 										break;
 									}
-									if (((v184 >= v185) && ((v184 <= (v156 - v157)) && (genNextSplitHere(v153, v155, v184))))) {
+									if (((v184 >= v185) && ((v184 <= (v156 - v157)) && (genSplitHere(v153, v155, v184))))) {
 										v186[v184] = 1;
 										v185 = (v184 + v157);
 										continue;
@@ -532,7 +545,7 @@ export async function genMain() {
 							if ((v804 >= v776)) {
 								break;
 							}
-							if (((v804 >= v805) && ((v804 <= (v776 - v777)) && (genNextSplitHere(v773, v775, v804))))) {
+							if (((v804 >= v805) && ((v804 <= (v776 - v777)) && (genSplitHere(v773, v775, v804))))) {
 								v806[v804] = 1;
 								v805 = (v804 + v777);
 								continue;
@@ -629,7 +642,7 @@ export async function genMain() {
 					if ((v1018 >= v990)) {
 						break;
 					}
-					if (((v1018 >= v1019) && ((v1018 <= (v990 - v991)) && (genNextSplitHere(v988, v989, v1018))))) {
+					if (((v1018 >= v1019) && ((v1018 <= (v990 - v991)) && (genSplitHere(v988, v989, v1018))))) {
 						v1020[v1018] = 1;
 						v1019 = (v1018 + v991);
 						continue;
@@ -756,39 +769,6 @@ export function genMark(v0, v1) {
 		v3.after(((" (" + v1) + ")"));
 	}
 	return 0;
-}
-
-export function genNextCharsValue(v0) {
-	if (((48 <= v0) && (v0 <= 57))) {
-		return (v0 - 48);
-	}
-	if (((97 <= v0) && (v0 <= 122))) {
-		return (v0 - 87);
-	}
-	if (((65 <= v0) && (v0 <= 90))) {
-		return (v0 - 55);
-	}
-	return 36;
-}
-
-export function genNextSplitHere(v0, v1, v2) {
-	if ((v2 > (v0.length - v1.length))) {
-		return false;
-	}
-	let v19 = 0;
-	let v18;
-	for (;; v19 = (v19 + 1)) {
-		if ((v19 >= v1.length)) {
-			v18 = true;
-			break;
-		}
-		if ((!(v0[(v2 + v19)] === v1[v19]))) {
-			v18 = false;
-			break;
-		}
-		continue;
-	}
-	return v18;
 }
 
 export function genNextWebBegins(v0) {
@@ -1044,11 +1024,11 @@ export function genNextWebWritten(v0, v1) {
 				return false;
 			}
 			let v62;
-			if (((genNextCharsValue(v0[(v5 + 1)])) >= 16)) {
+			if (((genCharsValue(v0[(v5 + 1)])) >= 16)) {
 				v62 = true;
 			} else {
 				let v72;
-				if (((genNextCharsValue(v0[(v5 + 2)])) >= 16)) {
+				if (((genCharsValue(v0[(v5 + 2)])) >= 16)) {
 					v72 = true;
 				} else {
 					let v81;
@@ -1074,5 +1054,25 @@ export function genNextWebWritten(v0, v1) {
 		}
 		return false;
 	}
+}
+
+export function genSplitHere(v0, v1, v2) {
+	if ((v2 > (v0.length - v1.length))) {
+		return false;
+	}
+	let v19 = 0;
+	let v18;
+	for (;; v19 = (v19 + 1)) {
+		if ((v19 >= v1.length)) {
+			v18 = true;
+			break;
+		}
+		if ((!(v0[(v2 + v19)] === v1[v19]))) {
+			v18 = false;
+			break;
+		}
+		continue;
+	}
+	return v18;
 }
 

@@ -1296,11 +1296,11 @@ entry:
   %v926 = extractvalue { ptr, ptr, i64, i64 } %.agg578, 1
   %v927 = extractvalue { ptr, ptr, i64, i64 } %.agg578, 2
   %v928 = extractvalue { ptr, ptr, i64, i64 } %.agg578, 3
-  %.agg580 = call { ptr, i64 } @"next/sequence.put~7fdf3626f5"(ptr %v854, i64 %v855, i64 %v928)
+  %.agg580 = call { ptr, i64 } @"sequence.put~7fdf3626f5"(ptr %v854, i64 %v855, i64 %v928)
   %v929 = extractvalue { ptr, i64 } %.agg580, 0
   %v930 = extractvalue { ptr, i64 } %.agg580, 1
   %v932 = add nuw nsw i64 %v685, 1
-  %.agg583 = call { ptr, i64 } @"next/sequence.put~37c29dec44"(ptr %v856, i64 %v857, i64 %v932)
+  %.agg583 = call { ptr, i64 } @"sequence.put~37c29dec44"(ptr %v856, i64 %v857, i64 %v932)
   %v933 = extractvalue { ptr, i64 } %.agg583, 0
   %v934 = extractvalue { ptr, i64 } %.agg583, 1
   %v936 = add nuw nsw i64 %v850, 1
@@ -27490,7 +27490,7 @@ entry:
   ret { ptr, ptr, i64, i64 } %.r92
 }
 
-define internal { ptr, i64 } @"next/sequence.put~37c29dec44"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1073741841) %v1, i64 range(i64 1, -9223372036854775808) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~37c29dec44"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1073741841) %v1, i64 range(i64 1, -9223372036854775808) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -27604,7 +27604,7 @@ entry:
   ret { ptr, i64 } %.r57
 }
 
-define internal { ptr, i64 } @"next/sequence.put~7fdf3626f5"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1073741841) %v1, i64 range(i64 2, 1073741840) %v2) #0 {
+define internal { ptr, i64 } @"sequence.put~7fdf3626f5"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 1073741841) %v1, i64 range(i64 2, 1073741840) %v2) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
@@ -28169,14 +28169,14 @@ entry:
 .else16:
   %v25 = ptrtoint ptr %v0 to i64
   %v26 = inttoptr i64 %v25 to ptr
-  %v28 = mul nuw nsw i64 %v4, 1
-  %v30 = add nuw nsw i64 %v28, 9
-  %v31 = add nuw nsw i64 %v4, %v5
-  %v33 = mul nuw nsw i64 %v31, 1
+  %v27 = add nuw nsw i64 %v4, %v5
+  %v29 = mul nuw nsw i64 %v27, 1
+  %v31 = add nuw nsw i64 %v29, 9
+  %v33 = mul nuw nsw i64 %v4, 1
   %v35 = add nuw nsw i64 %v33, 9
-  %v37 = sub nuw nsw i64 %v30, 1
+  %v37 = sub nuw nsw i64 %v35, 1
   %v39 = or i64 %v37, 63
-  %v41 = sub nuw nsw i64 %v35, 1
+  %v41 = sub nuw nsw i64 %v31, 1
   %v43 = or i64 %v41, 63
   %v44 = and i64 %v39, %v43
   %v45 = xor i64 %v39, %v43
@@ -28186,7 +28186,7 @@ entry:
   store ptr %v26, ptr %.s35
   br label %.join34
 .else33:
-  %v53 = sub nuw nsw i64 %v35, 1
+  %v53 = sub nuw nsw i64 %v31, 1
   %v55 = or i64 %v53, 63
   %v57 = udiv i64 %v55, 2
   %v58 = or i64 %v55, %v57
@@ -28202,7 +28202,7 @@ entry:
   %v73 = or i64 %v70, %v72
   %v75 = add nuw nsw i64 %v73, 1
   %v77 = icmp samesign sle i64 %v75, 140737488355328
-  %.sel52 = select i1 %v77, i64 %v75, i64 %v35
+  %.sel52 = select i1 %v77, i64 %v75, i64 %v31
   store i64 %.sel52, ptr %.s53
   %v78 = load i64, ptr %.s53
   %v82 = icmp samesign sle i64 %v78, 140737488355328

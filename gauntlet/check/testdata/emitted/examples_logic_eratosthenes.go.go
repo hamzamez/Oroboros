@@ -4,7 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
-import "strings"
+import "unsafe"
 
 func GenMain() {
 	v1 := make([]byte, 100)
@@ -39,12 +39,12 @@ func GenMain() {
 		v17 = v41
 		continue
 	}
-	v59 := (new(strings.Builder))
+	v59 := ([]byte(nil))
 	var v61 int = 2
 	var v60 string
 	for ; ; v61 = (v61 + 1) {
 		if (v61 >= len(v17)) {
-			v67 := (v59.String())
+			v67 := (unsafe.String(unsafe.SliceData(v59), len(v59)))
 			v60 = v67
 			break
 		}
@@ -55,8 +55,8 @@ func GenMain() {
 			} else {
 				v79 = " "
 			}
-			v59.WriteString(v79)
-			v59.WriteString((strconv.Itoa(v61)))
+			v59 = append(v59, v79...)
+			v59 = append(v59, (strconv.Itoa(v61))...)
 		}
 		continue
 	}

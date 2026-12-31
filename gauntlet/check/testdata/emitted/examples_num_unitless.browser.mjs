@@ -211,811 +211,791 @@ export function genMain() {
 				continue;
 			}
 			if ((v56 === 1)) {
-				const v418 = new Array(16).fill(0);
+				const v418 = new Int32Array(32);
 				let v421 = 0;
 				let v422 = v418;
 				for (;; v421 = (v421 + 1)) {
-					if ((v421 >= 16)) {
+					if ((v421 >= 32)) {
 						break;
 					}
-					v422[v421] = "";
+					v422[v421] = -1;
 					continue;
 				}
 				const v432 = new Uint32Array(16);
-				const v434 = new Int32Array(32);
+				const v434 = new Array(16).fill(0);
 				let v437 = 0;
 				let v438 = v434;
 				for (;; v437 = (v437 + 1)) {
-					if ((v437 >= 32)) {
+					if ((v437 >= 16)) {
 						break;
 					}
-					v438[v437] = -1;
+					v438[v437] = "";
 					continue;
 				}
-				const v448 = new Array(16).fill(0);
+				const v448 = new Int32Array(32);
 				let v451 = 0;
 				let v452 = v448;
 				for (;; v451 = (v451 + 1)) {
-					if ((v451 >= 16)) {
+					if ((v451 >= 32)) {
 						break;
 					}
-					v452[v451] = "";
+					v452[v451] = -1;
 					continue;
 				}
 				const v462 = new Uint32Array(16);
-				const v464 = new Int32Array(32);
+				const v464 = new Array(16).fill(0);
 				let v467 = 0;
 				let v468 = v464;
 				for (;; v467 = (v467 + 1)) {
-					if ((v467 >= 32)) {
+					if ((v467 >= 16)) {
 						break;
 					}
-					v468[v467] = -1;
+					v468[v467] = "";
 					continue;
 				}
 				let v488 = 0;
 				let v489 = 0;
-				let v490 = v422;
-				let v491 = v432;
-				let v492 = v438;
-				let v493 = 0;
-				let v494 = v452;
-				let v495 = v462;
-				let v496 = v468;
-				let v497 = 0;
+				let v490 = v432;
+				let v491 = v438;
+				let v492 = 0;
+				let v493 = v422;
+				let v494 = v462;
+				let v495 = v468;
+				let v496 = 0;
+				let v497 = v452;
 				for (;; v488 = (v488 + 1)) {
 					if ((v488 >= v62)) {
 						break;
 					}
-					const v597 = v67[((2 * v488) + 1)];
-					if (((v67[(2 * v488)] === 9) && (v489 <= v597))) {
-						const n1 = (v597 - v489);
-						const v614 = new Uint8Array(n1);
-						for (let v615 = 0; v615 < n1; v615++) {
+					const v585 = v67[((2 * v488) + 1)];
+					if (((v67[(2 * v488)] === 9) && (v489 <= v585))) {
+						const n1 = (v585 - v489);
+						const v602 = new Uint8Array(n1);
+						for (let v603 = 0; v603 < n1; v603++) {
 							let e2;
-							e2 = v30[(v489 + v615)];
-							v614[v615] = e2;
+							e2 = v30[(v489 + v603)];
+							v602[v603] = e2;
 						}
-						let v619;
-						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v614))) {
-							v619 = (oro_utf8.decode(v614));
+						let v607;
+						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v602))) {
+							v607 = (oro_utf8.decode(v602));
 						} else {
 							throw new Error("a text cut inside a character");
 						}
-						const v623 = (v619.length);
-						let v627 = 0;
-						let v628 = 2166136261;
-						for (;; v627 = (v627 + 1)) {
-							if ((v627 >= v623)) {
+						const v611 = (v607.length);
+						let v615 = 0;
+						let v616 = 2166136261;
+						for (;; v615 = (v615 + 1)) {
+							if ((v615 >= v611)) {
 								break;
 							}
-							v628 = ((((Math.imul(((v628 ^ (v619.charCodeAt(v627)))), 16777619)) & 4294967295) >>> 0));
+							v616 = ((((Math.imul(((v616 ^ (v607.charCodeAt(v615)))), 16777619)) & 4294967295) >>> 0));
 							continue;
 						}
-						let v646 = (((v628 % v492.length) + 0));
-						let v647 = 0;
-						for (;; v647 = (v647 + 1)) {
-							if ((v647 > v492.length)) {
+						let v634 = (((v616 % v493.length) + 0));
+						let v635 = 0;
+						for (;; v635 = (v635 + 1)) {
+							if ((v635 > v493.length)) {
 								throw new Error("names: no place is free");
 							}
-							const v662 = v492[v646];
-							if (((v662 < 0) || ((v662 < v493) && ((v491[v662] === v628) && ((v490[v662] === v619)))))) {
+							const v650 = v493[v634];
+							if (((v650 < 0) || ((v650 < v492) && ((v490[v650] === v616) && ((v491[v650] === v607)))))) {
 								break;
 							}
-							v646 = (((v646 + 1) < v492.length) ? (v646 + 1) : 0);
+							v634 = (((v634 + 1) < v493.length) ? (v634 + 1) : 0);
 							continue;
 						}
-						const v701 = v492[v646];
-						if ((v701 >= 0)) {
-							if (((0 <= v701) && (v701 < v493))) {
+						const v689 = v493[v634];
+						if ((v689 >= 0)) {
+							if (((0 <= v689) && (v689 < v492))) {
 							} else {
 								throw new Error("names: a number that was never given");
 							}
-							v489 = v597;
+							v489 = v585;
 							continue;
 						}
-						let v720;
-						let v721;
-						let v722;
-						let v723;
-						if ((v493 >= v490.length)) {
-							let v728;
-							if ((v493 > 4194304)) {
+						let v708;
+						let v709;
+						let v710;
+						if ((v492 >= v491.length)) {
+							if ((v492 > 4194304)) {
 								throw new Error("more than 2^23 names");
-							} else {
-								v728 = v493;
 							}
-							const v737 = (2 * v728);
-							const v738 = new Array(v737).fill(0);
-							let v741 = 0;
-							let v742 = v738;
-							for (;; v741 = (v741 + 1)) {
-								if ((v741 >= v737)) {
+							const v723 = (2 * v492);
+							const v724 = new Array(v723).fill(0);
+							let v727 = 0;
+							let v728 = v724;
+							for (;; v727 = (v727 + 1)) {
+								if ((v727 >= v723)) {
 									break;
 								}
-								v742[v741] = ((v741 < v728) ? v490[v741] : "");
+								v728[v727] = ((v727 < v492) ? v491[v727] : "");
 								continue;
 							}
-							const v760 = (2 * v728);
-							const v761 = new Uint32Array(v760);
-							let v764 = 0;
-							let v765 = v761;
-							for (;; v764 = (v764 + 1)) {
-								if ((v764 >= v760)) {
+							const v746 = (2 * v492);
+							const v747 = new Uint32Array(v746);
+							let v750 = 0;
+							let v751 = v747;
+							for (;; v750 = (v750 + 1)) {
+								if ((v750 >= v746)) {
 									break;
 								}
-								v765[v764] = ((v764 < v728) ? v491[v764] : 0);
+								v751[v750] = ((v750 < v492) ? v490[v750] : 0);
 								continue;
 							}
-							const v783 = (4 * v728);
-							const v784 = new Int32Array(v783);
-							let v787 = 0;
-							let v788 = v784;
-							for (;; v787 = (v787 + 1)) {
-								if ((v787 >= v783)) {
+							const v769 = (4 * v492);
+							const v770 = new Int32Array(v769);
+							let v773 = 0;
+							let v774 = v770;
+							for (;; v773 = (v773 + 1)) {
+								if ((v773 >= v769)) {
 									break;
 								}
-								v788[v787] = -1;
+								v774[v773] = -1;
 								continue;
 							}
-							let v801 = 0;
-							let v802 = v788;
-							let v803 = v728;
-							for (;; v801 = (v801 + 1)) {
-								if ((v801 >= v803)) {
+							let v786 = 0;
+							let v787 = v774;
+							for (;; v786 = (v786 + 1)) {
+								if ((v786 >= v492)) {
 									break;
 								}
-								let v817 = (((v765[v801] % v802.length) + 0));
-								let v818 = 0;
-								let v816;
-								for (;; v818 = (v818 + 1)) {
-									if ((v818 > v802.length)) {
+								let v800 = (((v751[v786] % v787.length) + 0));
+								let v801 = 0;
+								for (;; v801 = (v801 + 1)) {
+									if ((v801 > v787.length)) {
 										throw new Error("names: no place is free");
 									}
-									if ((v802[v817] < 0)) {
-										v816 = v803;
+									if ((v787[v800] < 0)) {
 										break;
 									}
-									v817 = (((v817 + 1) < v802.length) ? (v817 + 1) : 0);
+									v800 = (((v800 + 1) < v787.length) ? (v800 + 1) : 0);
 									continue;
 								}
-								v802[v817] = v801;
-								v803 = v816;
+								v787[v800] = v786;
 								continue;
 							}
-							v720 = v742;
-							v721 = v765;
-							v722 = v802;
-							v723 = v803;
+							v708 = v751;
+							v709 = v728;
+							v710 = v787;
 						} else {
-							v720 = v490;
-							v721 = v491;
-							v722 = v492;
-							v723 = v493;
+							v708 = v490;
+							v709 = v491;
+							v710 = v493;
 						}
-						v720[v723] = v619;
-						v721[v723] = v628;
-						let v863 = (((v628 % v722.length) + 0));
-						let v864 = 0;
-						for (;; v864 = (v864 + 1)) {
-							if ((v864 > v722.length)) {
+						v709[v492] = v607;
+						v708[v492] = v616;
+						let v846 = (((v616 % v710.length) + 0));
+						let v847 = 0;
+						for (;; v847 = (v847 + 1)) {
+							if ((v847 > v710.length)) {
 								throw new Error("names: no place is free");
 							}
-							if ((v722[v863] < 0)) {
+							if ((v710[v846] < 0)) {
 								break;
 							}
-							v863 = (((v863 + 1) < v722.length) ? (v863 + 1) : 0);
+							v846 = (((v846 + 1) < v710.length) ? (v846 + 1) : 0);
 							continue;
 						}
-						v722[v863] = v723;
-						v489 = v597;
-						v490 = v720;
-						v491 = v721;
-						v492 = v722;
-						v493 = (v723 + 1);
+						v710[v846] = v492;
+						v489 = v585;
+						v490 = v708;
+						v491 = v709;
+						v492 = (v492 + 1);
+						v493 = v710;
 						continue;
 					}
-					if (((v67[(2 * v488)] === 13) && (v489 <= v597))) {
-						const n3 = (v597 - v489);
-						const v916 = new Uint8Array(n3);
-						for (let v917 = 0; v917 < n3; v917++) {
+					if (((v67[(2 * v488)] === 13) && (v489 <= v585))) {
+						const n3 = (v585 - v489);
+						const v898 = new Uint8Array(n3);
+						for (let v899 = 0; v899 < n3; v899++) {
 							let e4;
-							e4 = v30[(v489 + v917)];
-							v916[v917] = e4;
+							e4 = v30[(v489 + v899)];
+							v898[v899] = e4;
 						}
-						let v921;
-						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v916))) {
-							v921 = (oro_utf8.decode(v916));
+						let v903;
+						if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v898))) {
+							v903 = (oro_utf8.decode(v898));
 						} else {
 							throw new Error("a text cut inside a character");
 						}
-						const v925 = (v921.length);
-						let v929 = 0;
-						let v930 = 2166136261;
-						for (;; v929 = (v929 + 1)) {
-							if ((v929 >= v925)) {
+						const v907 = (v903.length);
+						let v911 = 0;
+						let v912 = 2166136261;
+						for (;; v911 = (v911 + 1)) {
+							if ((v911 >= v907)) {
 								break;
 							}
-							v930 = ((((Math.imul(((v930 ^ (v921.charCodeAt(v929)))), 16777619)) & 4294967295) >>> 0));
+							v912 = ((((Math.imul(((v912 ^ (v903.charCodeAt(v911)))), 16777619)) & 4294967295) >>> 0));
 							continue;
 						}
-						let v948 = (((v930 % v496.length) + 0));
-						let v949 = 0;
-						for (;; v949 = (v949 + 1)) {
-							if ((v949 > v496.length)) {
+						let v930 = (((v912 % v497.length) + 0));
+						let v931 = 0;
+						for (;; v931 = (v931 + 1)) {
+							if ((v931 > v497.length)) {
 								throw new Error("names: no place is free");
 							}
-							const v964 = v496[v948];
-							if (((v964 < 0) || ((v964 < v497) && ((v495[v964] === v930) && ((v494[v964] === v921)))))) {
+							const v946 = v497[v930];
+							if (((v946 < 0) || ((v946 < v496) && ((v494[v946] === v912) && ((v495[v946] === v903)))))) {
 								break;
 							}
-							v948 = (((v948 + 1) < v496.length) ? (v948 + 1) : 0);
+							v930 = (((v930 + 1) < v497.length) ? (v930 + 1) : 0);
 							continue;
 						}
-						const v1003 = v496[v948];
-						if ((v1003 >= 0)) {
-							if (((0 <= v1003) && (v1003 < v497))) {
+						const v985 = v497[v930];
+						if ((v985 >= 0)) {
+							if (((0 <= v985) && (v985 < v496))) {
 							} else {
 								throw new Error("names: a number that was never given");
 							}
-							v489 = v597;
+							v489 = v585;
 							continue;
 						}
-						let v1022;
-						let v1023;
-						let v1024;
-						let v1025;
-						if ((v497 >= v494.length)) {
-							let v1030;
-							if ((v497 > 4194304)) {
+						let v1004;
+						let v1005;
+						let v1006;
+						if ((v496 >= v495.length)) {
+							if ((v496 > 4194304)) {
 								throw new Error("more than 2^23 names");
-							} else {
-								v1030 = v497;
 							}
-							const v1039 = (2 * v1030);
-							const v1040 = new Array(v1039).fill(0);
-							let v1043 = 0;
-							let v1044 = v1040;
-							for (;; v1043 = (v1043 + 1)) {
-								if ((v1043 >= v1039)) {
+							const v1019 = (2 * v496);
+							const v1020 = new Array(v1019).fill(0);
+							let v1023 = 0;
+							let v1024 = v1020;
+							for (;; v1023 = (v1023 + 1)) {
+								if ((v1023 >= v1019)) {
 									break;
 								}
-								v1044[v1043] = ((v1043 < v1030) ? v494[v1043] : "");
+								v1024[v1023] = ((v1023 < v496) ? v495[v1023] : "");
 								continue;
 							}
-							const v1062 = (2 * v1030);
-							const v1063 = new Uint32Array(v1062);
-							let v1066 = 0;
-							let v1067 = v1063;
-							for (;; v1066 = (v1066 + 1)) {
-								if ((v1066 >= v1062)) {
+							const v1042 = (2 * v496);
+							const v1043 = new Uint32Array(v1042);
+							let v1046 = 0;
+							let v1047 = v1043;
+							for (;; v1046 = (v1046 + 1)) {
+								if ((v1046 >= v1042)) {
 									break;
 								}
-								v1067[v1066] = ((v1066 < v1030) ? v495[v1066] : 0);
+								v1047[v1046] = ((v1046 < v496) ? v494[v1046] : 0);
 								continue;
 							}
-							const v1085 = (4 * v1030);
-							const v1086 = new Int32Array(v1085);
-							let v1089 = 0;
-							let v1090 = v1086;
-							for (;; v1089 = (v1089 + 1)) {
-								if ((v1089 >= v1085)) {
+							const v1065 = (4 * v496);
+							const v1066 = new Int32Array(v1065);
+							let v1069 = 0;
+							let v1070 = v1066;
+							for (;; v1069 = (v1069 + 1)) {
+								if ((v1069 >= v1065)) {
 									break;
 								}
-								v1090[v1089] = -1;
+								v1070[v1069] = -1;
 								continue;
 							}
-							let v1103 = 0;
-							let v1104 = v1090;
-							let v1105 = v1030;
-							for (;; v1103 = (v1103 + 1)) {
-								if ((v1103 >= v1105)) {
+							let v1082 = 0;
+							let v1083 = v1070;
+							for (;; v1082 = (v1082 + 1)) {
+								if ((v1082 >= v496)) {
 									break;
 								}
-								let v1119 = (((v1067[v1103] % v1104.length) + 0));
-								let v1120 = 0;
-								let v1118;
-								for (;; v1120 = (v1120 + 1)) {
-									if ((v1120 > v1104.length)) {
+								let v1096 = (((v1047[v1082] % v1083.length) + 0));
+								let v1097 = 0;
+								for (;; v1097 = (v1097 + 1)) {
+									if ((v1097 > v1083.length)) {
 										throw new Error("names: no place is free");
 									}
-									if ((v1104[v1119] < 0)) {
-										v1118 = v1105;
+									if ((v1083[v1096] < 0)) {
 										break;
 									}
-									v1119 = (((v1119 + 1) < v1104.length) ? (v1119 + 1) : 0);
+									v1096 = (((v1096 + 1) < v1083.length) ? (v1096 + 1) : 0);
 									continue;
 								}
-								v1104[v1119] = v1103;
-								v1105 = v1118;
+								v1083[v1096] = v1082;
 								continue;
 							}
-							v1022 = v1044;
-							v1023 = v1067;
-							v1024 = v1104;
-							v1025 = v1105;
+							v1004 = v1047;
+							v1005 = v1024;
+							v1006 = v1083;
 						} else {
-							v1022 = v494;
-							v1023 = v495;
-							v1024 = v496;
-							v1025 = v497;
+							v1004 = v494;
+							v1005 = v495;
+							v1006 = v497;
 						}
-						v1022[v1025] = v921;
-						v1023[v1025] = v930;
-						let v1165 = (((v930 % v1024.length) + 0));
-						let v1166 = 0;
-						for (;; v1166 = (v1166 + 1)) {
-							if ((v1166 > v1024.length)) {
+						v1005[v496] = v903;
+						v1004[v496] = v912;
+						let v1142 = (((v912 % v1006.length) + 0));
+						let v1143 = 0;
+						for (;; v1143 = (v1143 + 1)) {
+							if ((v1143 > v1006.length)) {
 								throw new Error("names: no place is free");
 							}
-							if ((v1024[v1165] < 0)) {
+							if ((v1006[v1142] < 0)) {
 								break;
 							}
-							v1165 = (((v1165 + 1) < v1024.length) ? (v1165 + 1) : 0);
+							v1142 = (((v1142 + 1) < v1006.length) ? (v1142 + 1) : 0);
 							continue;
 						}
-						v1024[v1165] = v1025;
-						v489 = v597;
-						v494 = v1022;
-						v495 = v1023;
-						v496 = v1024;
-						v497 = (v1025 + 1);
+						v1006[v1142] = v496;
+						v489 = v585;
+						v494 = v1004;
+						v495 = v1005;
+						v496 = (v496 + 1);
+						v497 = v1006;
 						continue;
 					}
-					v489 = v597;
+					v489 = v585;
 					continue;
 				}
-				if (((v497 > 64) || (v493 > 64))) {
+				if (((v496 > 64) || (v492 > 64))) {
 					console.log("    more than 64 things or units");
 				} else {
-					const v1217 = new Int32Array((v497 * v493));
-					let v1225 = 0;
-					let v1226 = 0;
-					let v1227 = -1;
-					let v1228 = 0;
-					let v1229 = 1;
-					let v1230 = v493;
-					let v1231 = v497;
-					let v1232 = v1217;
-					let v1223;
-					for (;; v1225 = (v1225 + 1)) {
-						if ((v1225 >= v62)) {
-							v1223 = (v1227 + 1);
+					const v1193 = new Int32Array((v496 * v492));
+					let v1201 = 0;
+					let v1202 = 0;
+					let v1203 = -1;
+					let v1204 = 0;
+					let v1205 = 1;
+					let v1206 = v492;
+					let v1207 = v496;
+					let v1208 = v1193;
+					let v1199;
+					for (;; v1201 = (v1201 + 1)) {
+						if ((v1201 >= v62)) {
+							v1199 = (v1203 + 1);
 							break;
 						}
-						const v1295 = v67[(2 * v1225)];
-						const v1300 = v67[((2 * v1225) + 1)];
-						if ((v1295 === 9)) {
-							v1226 = v1300;
-							v1227 = (v1227 + 1);
+						const v1265 = v67[(2 * v1201)];
+						const v1270 = v67[((2 * v1201) + 1)];
+						if ((v1265 === 9)) {
+							v1202 = v1270;
+							v1203 = (v1203 + 1);
 							continue;
 						}
-						if (((v1295 === 13) && (v1226 <= v1300))) {
-							const n5 = (v1300 - v1226);
-							const v1322 = new Uint8Array(n5);
-							for (let v1323 = 0; v1323 < n5; v1323++) {
+						if (((v1265 === 13) && (v1202 <= v1270))) {
+							const n5 = (v1270 - v1202);
+							const v1292 = new Uint8Array(n5);
+							for (let v1293 = 0; v1293 < n5; v1293++) {
 								let e6;
-								e6 = v30[(v1226 + v1323)];
-								v1322[v1323] = e6;
+								e6 = v30[(v1202 + v1293)];
+								v1292[v1293] = e6;
 							}
-							let v1327;
-							if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1322))) {
-								v1327 = (oro_utf8.decode(v1322));
+							let v1297;
+							if ((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v1292))) {
+								v1297 = (oro_utf8.decode(v1292));
 							} else {
 								throw new Error("a text cut inside a character");
 							}
-							const v1331 = (v1327.length);
-							let v1335 = 0;
-							let v1336 = 2166136261;
-							for (;; v1335 = (v1335 + 1)) {
-								if ((v1335 >= v1331)) {
+							const v1301 = (v1297.length);
+							let v1305 = 0;
+							let v1306 = 2166136261;
+							for (;; v1305 = (v1305 + 1)) {
+								if ((v1305 >= v1301)) {
 									break;
 								}
-								v1336 = ((((Math.imul(((v1336 ^ (v1327.charCodeAt(v1335)))), 16777619)) & 4294967295) >>> 0));
+								v1306 = ((((Math.imul(((v1306 ^ (v1297.charCodeAt(v1305)))), 16777619)) & 4294967295) >>> 0));
 								continue;
 							}
-							let v1354 = (((v1336 % v496.length) + 0));
-							let v1355 = 0;
-							for (;; v1355 = (v1355 + 1)) {
-								if ((v1355 > v496.length)) {
+							let v1324 = (((v1306 % v497.length) + 0));
+							let v1325 = 0;
+							for (;; v1325 = (v1325 + 1)) {
+								if ((v1325 > v497.length)) {
 									throw new Error("names: no place is free");
 								}
-								const v1370 = v496[v1354];
-								if (((v1370 < 0) || ((v1370 < v1231) && ((v495[v1370] === v1336) && ((v494[v1370] === v1327)))))) {
+								const v1340 = v497[v1324];
+								if (((v1340 < 0) || ((v1340 < v1207) && ((v494[v1340] === v1306) && ((v495[v1340] === v1297)))))) {
 									break;
 								}
-								v1354 = (((v1354 + 1) < v496.length) ? (v1354 + 1) : 0);
+								v1324 = (((v1324 + 1) < v497.length) ? (v1324 + 1) : 0);
 								continue;
 							}
-							const v1409 = v496[v1354];
-							let v1412;
-							if ((v1409 < 0)) {
-								v1412 = 0;
+							const v1379 = v497[v1324];
+							let v1382;
+							if ((v1379 < 0)) {
+								v1382 = 0;
 							} else {
-								let v1424;
-								if (((0 <= v1409) && (v1409 < v1231))) {
-									v1424 = v1409;
+								let v1394;
+								if (((0 <= v1379) && (v1379 < v1207))) {
+									v1394 = v1379;
 								} else {
 									throw new Error("names: a number that was never given");
 								}
-								v1412 = v1424;
+								v1382 = v1394;
 							}
-							v1226 = v1300;
-							v1228 = ((v1409 >= 0) ? v1412 : 0);
-							v1229 = 1;
+							v1202 = v1270;
+							v1204 = ((v1379 >= 0) ? v1382 : 0);
+							v1205 = 1;
 							continue;
 						}
-						if (((v1295 === 15) && (v1226 <= v1300))) {
-							let v1460;
-							let v1461;
-							if (((v1226 < v1300) && (v30[v1226] === 45))) {
-								const v1465 = (v1226 + 1);
-								let v1467;
-								let v1468;
-								if ((v1465 >= v1300)) {
-									v1467 = 1;
-									v1468 = 0;
+						if (((v1265 === 15) && (v1202 <= v1270))) {
+							let v1430;
+							let v1431;
+							if (((v1202 < v1270) && (v30[v1202] === 45))) {
+								const v1435 = (v1202 + 1);
+								let v1437;
+								let v1438;
+								if ((v1435 >= v1270)) {
+									v1437 = 1;
+									v1438 = 0;
 								} else {
-									let v1478 = v1465;
-									let v1479 = 0;
-									let v1476;
-									let v1477;
-									for (;; v1478 = (v1478 + 1)) {
-										if ((v1478 >= v1300)) {
-											v1476 = 0;
-											v1477 = v1479;
+									let v1448 = v1435;
+									let v1449 = 0;
+									let v1446;
+									let v1447;
+									for (;; v1448 = (v1448 + 1)) {
+										if ((v1448 >= v1270)) {
+											v1446 = 0;
+											v1447 = v1449;
 											break;
 										}
-										const v1494 = (v30[v1478] - 48);
-										if (((v1494 < 0) || ((v1494 > 9) || ((v1479 > 9) || ((v1479 === 9) && (v1494 > 9)))))) {
-											v1476 = 1;
-											v1477 = 0;
+										const v1464 = (v30[v1448] - 48);
+										if (((v1464 < 0) || ((v1464 > 9) || ((v1449 > 9) || ((v1449 === 9) && (v1464 > 9)))))) {
+											v1446 = 1;
+											v1447 = 0;
 											break;
 										}
-										v1479 = ((v1479 * 10) + v1494);
+										v1449 = ((v1449 * 10) + v1464);
 										continue;
 									}
-									v1467 = v1476;
-									v1468 = v1477;
+									v1437 = v1446;
+									v1438 = v1447;
 								}
-								if ((v1467 === 1)) {
-									v1460 = 1;
-									v1461 = 0;
+								if ((v1437 === 1)) {
+									v1430 = 1;
+									v1431 = 0;
 								} else {
-									if (((0 - v1468) > 99)) {
-										v1460 = 1;
-										v1461 = 0;
+									if (((0 - v1438) > 99)) {
+										v1430 = 1;
+										v1431 = 0;
 									} else {
-										v1460 = 0;
-										v1461 = (0 - v1468);
+										v1430 = 0;
+										v1431 = (0 - v1438);
 									}
 								}
 							} else {
-								let v1551;
-								let v1552;
-								if ((v1226 >= v1300)) {
-									v1551 = 1;
-									v1552 = 0;
+								let v1521;
+								let v1522;
+								if ((v1202 >= v1270)) {
+									v1521 = 1;
+									v1522 = 0;
 								} else {
-									let v1562 = v1226;
-									let v1563 = 0;
-									let v1560;
-									let v1561;
-									for (;; v1562 = (v1562 + 1)) {
-										if ((v1562 >= v1300)) {
-											v1560 = 0;
-											v1561 = v1563;
+									let v1532 = v1202;
+									let v1533 = 0;
+									let v1530;
+									let v1531;
+									for (;; v1532 = (v1532 + 1)) {
+										if ((v1532 >= v1270)) {
+											v1530 = 0;
+											v1531 = v1533;
 											break;
 										}
-										const v1578 = (v30[v1562] - 48);
-										if (((v1578 < 0) || ((v1578 > 9) || ((v1563 > 9) || ((v1563 === 9) && (v1578 > 9)))))) {
-											v1560 = 1;
-											v1561 = 0;
+										const v1548 = (v30[v1532] - 48);
+										if (((v1548 < 0) || ((v1548 > 9) || ((v1533 > 9) || ((v1533 === 9) && (v1548 > 9)))))) {
+											v1530 = 1;
+											v1531 = 0;
 											break;
 										}
-										v1563 = ((v1563 * 10) + v1578);
+										v1533 = ((v1533 * 10) + v1548);
 										continue;
 									}
-									v1551 = v1560;
-									v1552 = v1561;
+									v1521 = v1530;
+									v1522 = v1531;
 								}
-								if ((v1551 === 1)) {
-									v1460 = 1;
-									v1461 = 0;
+								if ((v1521 === 1)) {
+									v1430 = 1;
+									v1431 = 0;
 								} else {
-									if ((v1552 < -99)) {
-										v1460 = 1;
-										v1461 = 0;
+									if ((v1522 < -99)) {
+										v1430 = 1;
+										v1431 = 0;
 									} else {
-										v1460 = 0;
-										v1461 = v1552;
+										v1430 = 0;
+										v1431 = v1522;
 									}
 								}
 							}
-							v1226 = v1300;
-							v1229 = ((v1460 === 0) ? v1461 : 1);
+							v1202 = v1270;
+							v1205 = ((v1430 === 0) ? v1431 : 1);
 							continue;
 						}
-						if (((v1295 === 11) && ((0 <= v1227) && ((v1227 < v493) && (v1228 < v497))))) {
-							v1232[((v1228 * v493) + v1227)] = (v1232[((v1228 * v493) + v1227)] + v1229);
-							v1226 = v1300;
+						if (((v1265 === 11) && ((0 <= v1203) && ((v1203 < v492) && (v1204 < v496))))) {
+							v1208[((v1204 * v492) + v1203)] = (v1208[((v1204 * v492) + v1203)] + v1205);
+							v1202 = v1270;
 							continue;
 						}
-						v1226 = v1300;
+						v1202 = v1270;
 						continue;
 					}
-					if ((v1223 === v493)) {
-						const v1677 = (v497 + v493);
-						const v1679 = new Array((v1677 * v1677)).fill(0n);
-						const v1680 = new Array(v1677).fill(0n);
-						let v1683 = 0;
-						let v1684 = v1679;
-						let v1685 = v1680;
-						for (;; v1683 = (v1683 + 1)) {
-							if ((v1683 >= v493)) {
+					if ((v1199 === v492)) {
+						const v1647 = (v496 + v492);
+						const v1649 = new Array((v1647 * v1647)).fill(0n);
+						const v1650 = new Array(v1647).fill(0n);
+						let v1653 = 0;
+						let v1654 = v1649;
+						let v1655 = v1650;
+						for (;; v1653 = (v1653 + 1)) {
+							if ((v1653 >= v492)) {
 								break;
 							}
-							let v1695 = 0;
-							let v1696 = v1685;
-							for (;; v1695 = (v1695 + 1)) {
-								if ((v1695 >= v1677)) {
+							let v1665 = 0;
+							let v1666 = v1655;
+							for (;; v1665 = (v1665 + 1)) {
+								if ((v1665 >= v1647)) {
 									break;
 								}
-								v1696[v1695] = (BigInt(((v1695 < v497) ? v1232[((v1695 * v493) + v1683)] : ((v1695 === ((v1677 - 1) - v1683)) ? 1 : 0))));
+								v1666[v1665] = (BigInt(((v1665 < v496) ? v1208[((v1665 * v492) + v1653)] : ((v1665 === ((v1647 - 1) - v1653)) ? 1 : 0))));
 								continue;
 							}
-							let v1732 = 0;
-							let v1733 = v1684;
-							let v1734 = v1696;
-							let v1729;
-							let v1730;
-							for (;; v1732 = (v1732 + 1)) {
-								if ((v1732 >= v1677)) {
-									v1729 = -1;
-									v1730 = v1733;
+							let v1702 = 0;
+							let v1703 = v1654;
+							let v1704 = v1666;
+							let v1699;
+							let v1700;
+							for (;; v1702 = (v1702 + 1)) {
+								if ((v1702 >= v1647)) {
+									v1699 = -1;
+									v1700 = v1703;
 									break;
 								}
-								if (((v1734[v1732] === (BigInt(0))))) {
+								if (((v1704[v1702] === (BigInt(0))))) {
 									continue;
 								}
-								const v1751 = v1733[((v1732 * v1677) + v1732)];
-								const v1752 = v1734[v1732];
-								if (((v1751 === (BigInt(0))))) {
-									let v1757 = v1732;
-									let v1758 = v1733;
-									for (;; v1757 = (v1757 + 1)) {
-										if ((v1757 >= v1677)) {
+								const v1721 = v1703[((v1702 * v1647) + v1702)];
+								const v1722 = v1704[v1702];
+								if (((v1721 === (BigInt(0))))) {
+									let v1727 = v1702;
+									let v1728 = v1703;
+									for (;; v1727 = (v1727 + 1)) {
+										if ((v1727 >= v1647)) {
 											break;
 										}
-										v1758[((v1732 * v1677) + v1757)] = (((v1752 < (BigInt(0)))) ? (((BigInt(0)) - v1734[v1757])) : v1734[v1757]);
+										v1728[((v1702 * v1647) + v1727)] = (((v1722 < (BigInt(0)))) ? (((BigInt(0)) - v1704[v1727])) : v1704[v1727]);
 										continue;
 									}
-									v1729 = v1732;
-									v1730 = v1758;
+									v1699 = v1702;
+									v1700 = v1728;
 									break;
 								}
-								if (((((((v1752 / v1751)) * v1751)) === v1752))) {
-									const v1782 = ((v1752 / v1751));
-									let v1784 = v1732;
-									let v1785 = v1734;
-									for (;; v1784 = (v1784 + 1)) {
-										if ((v1784 >= v1677)) {
+								if (((((((v1722 / v1721)) * v1721)) === v1722))) {
+									const v1752 = ((v1722 / v1721));
+									let v1754 = v1702;
+									let v1755 = v1704;
+									for (;; v1754 = (v1754 + 1)) {
+										if ((v1754 >= v1647)) {
 											break;
 										}
-										v1785[v1784] = ((v1785[v1784] - ((v1782 * v1733[((v1732 * v1677) + v1784)]))));
+										v1755[v1754] = ((v1755[v1754] - ((v1752 * v1703[((v1702 * v1647) + v1754)]))));
 										continue;
 									}
-									v1734 = v1785;
+									v1704 = v1755;
 									continue;
 								}
-								let v1828 = (((v1751 < (BigInt(0)))) ? (((BigInt(0)) - v1751)) : v1751);
-								let v1829 = (((v1752 < (BigInt(0)))) ? (((BigInt(0)) - v1752)) : v1752);
-								let v1830 = (BigInt(1));
-								let v1831 = (BigInt(0));
-								let v1832 = (BigInt(0));
-								let v1833 = (BigInt(1));
+								let v1798 = (((v1721 < (BigInt(0)))) ? (((BigInt(0)) - v1721)) : v1721);
+								let v1799 = (((v1722 < (BigInt(0)))) ? (((BigInt(0)) - v1722)) : v1722);
+								let v1800 = (BigInt(1));
+								let v1801 = (BigInt(0));
+								let v1802 = (BigInt(0));
+								let v1803 = (BigInt(1));
 								for (;;) {
-									if (((v1828 <= (BigInt(0))))) {
+									if (((v1798 <= (BigInt(0))))) {
 										break;
 									}
-									const v1843 = ((v1829 / v1828));
-									const u7 = v1828;
-									v1828 = ((v1829 - ((((v1829 / u7)) * u7))));
-									v1829 = u7;
-									const u8 = v1830;
-									v1830 = ((v1832 - ((v1843 * u8))));
-									v1832 = u8;
-									const u9 = v1831;
-									v1831 = ((v1833 - ((v1843 * u9))));
-									v1833 = u9;
+									const v1813 = ((v1799 / v1798));
+									const u7 = v1798;
+									v1798 = ((v1799 - ((((v1799 / u7)) * u7))));
+									v1799 = u7;
+									const u8 = v1800;
+									v1800 = ((v1802 - ((v1813 * u8))));
+									v1802 = u8;
+									const u9 = v1801;
+									v1801 = ((v1803 - ((v1813 * u9))));
+									v1803 = u9;
 									continue;
 								}
-								const v1854 = (((v1751 < (BigInt(0)))) ? (((BigInt(0)) - v1832)) : v1832);
-								const v1861 = (((v1752 < (BigInt(0)))) ? (((BigInt(0)) - v1833)) : v1833);
-								const v1865 = ((v1752 / v1829));
-								const v1866 = ((v1751 / v1829));
-								let v1869 = v1732;
-								let v1870 = v1733;
-								let v1871 = v1734;
-								for (;; v1869 = (v1869 + 1)) {
-									if ((v1869 >= v1677)) {
+								const v1824 = (((v1721 < (BigInt(0)))) ? (((BigInt(0)) - v1802)) : v1802);
+								const v1831 = (((v1722 < (BigInt(0)))) ? (((BigInt(0)) - v1803)) : v1803);
+								const v1835 = ((v1722 / v1799));
+								const v1836 = ((v1721 / v1799));
+								let v1839 = v1702;
+								let v1840 = v1703;
+								let v1841 = v1704;
+								for (;; v1839 = (v1839 + 1)) {
+									if ((v1839 >= v1647)) {
 										break;
 									}
-									const v1880 = v1870[((v1732 * v1677) + v1869)];
-									const v1881 = v1871[v1869];
-									v1870[((v1732 * v1677) + v1869)] = ((((v1854 * v1880)) + ((v1861 * v1881))));
-									v1871[v1869] = ((((v1865 * v1880)) - ((v1866 * v1881))));
+									const v1850 = v1840[((v1702 * v1647) + v1839)];
+									const v1851 = v1841[v1839];
+									v1840[((v1702 * v1647) + v1839)] = ((((v1824 * v1850)) + ((v1831 * v1851))));
+									v1841[v1839] = ((((v1835 * v1850)) - ((v1836 * v1851))));
 									continue;
 								}
-								v1733 = v1870;
-								v1734 = v1871;
+								v1703 = v1840;
+								v1704 = v1841;
 								continue;
 							}
-							let v1897 = v1729;
-							let v1898 = v1730;
+							let v1867 = v1699;
+							let v1868 = v1700;
 							for (;;) {
-								if ((v1897 < 0)) {
+								if ((v1867 < 0)) {
 									break;
 								}
-								let v1910;
-								if (((v1898[((v1897 * v1677) + v1897)] === (BigInt(0))))) {
-									v1910 = v1898;
+								let v1880;
+								if (((v1868[((v1867 * v1647) + v1867)] === (BigInt(0))))) {
+									v1880 = v1868;
 								} else {
-									let v1914 = (v1897 + 1);
-									let v1915 = v1898;
-									for (;; v1914 = (v1914 + 1)) {
-										if ((v1914 >= v1677)) {
+									let v1884 = (v1867 + 1);
+									let v1885 = v1868;
+									for (;; v1884 = (v1884 + 1)) {
+										if ((v1884 >= v1647)) {
 											break;
 										}
-										const v1924 = v1915[((v1914 * v1677) + v1914)];
-										const v1927 = v1915[((v1897 * v1677) + v1914)];
-										let v1939;
-										if ((((v1924 > (BigInt(0)))) && (((v1927 < (BigInt(0)))) || ((v1927 >= v1924))))) {
-											const v1943 = (((v1927 < (BigInt(0)))) ? (((BigInt(0)) - ((((((v1924 - (BigInt(1)))) - v1927)) / v1924)))) : ((v1927 / v1924)));
-											let v1954 = v1914;
-											let v1955 = v1915;
-											for (;; v1954 = (v1954 + 1)) {
-												if ((v1954 >= v1677)) {
+										const v1894 = v1885[((v1884 * v1647) + v1884)];
+										const v1897 = v1885[((v1867 * v1647) + v1884)];
+										let v1909;
+										if ((((v1894 > (BigInt(0)))) && (((v1897 < (BigInt(0)))) || ((v1897 >= v1894))))) {
+											const v1913 = (((v1897 < (BigInt(0)))) ? (((BigInt(0)) - ((((((v1894 - (BigInt(1)))) - v1897)) / v1894)))) : ((v1897 / v1894)));
+											let v1924 = v1884;
+											let v1925 = v1885;
+											for (;; v1924 = (v1924 + 1)) {
+												if ((v1924 >= v1647)) {
 													break;
 												}
-												v1955[((v1897 * v1677) + v1954)] = ((v1955[((v1897 * v1677) + v1954)] - ((v1943 * v1955[((v1914 * v1677) + v1954)]))));
+												v1925[((v1867 * v1647) + v1924)] = ((v1925[((v1867 * v1647) + v1924)] - ((v1913 * v1925[((v1884 * v1647) + v1924)]))));
 												continue;
 											}
-											v1939 = v1955;
+											v1909 = v1925;
 										} else {
-											v1939 = v1915;
+											v1909 = v1885;
 										}
-										v1915 = v1939;
+										v1885 = v1909;
 										continue;
 									}
-									v1910 = v1915;
+									v1880 = v1885;
 								}
-								v1897 = (v1897 - 1);
-								v1898 = v1910;
+								v1867 = (v1867 - 1);
+								v1868 = v1880;
 								continue;
 							}
-							v1684 = v1898;
-							v1685 = v1734;
+							v1654 = v1868;
+							v1655 = v1704;
 							continue;
 						}
-						let v1983 = v497;
-						let v1984 = 0;
-						for (;; v1983 = (v1983 + 1)) {
-							if ((v1983 >= v1677)) {
+						let v1953 = v496;
+						let v1954 = 0;
+						for (;; v1953 = (v1953 + 1)) {
+							if ((v1953 >= v1647)) {
 								break;
 							}
-							v1984 = (((v1684[((v1983 * v1677) + v1983)] === (BigInt(0)))) ? v1984 : (v1984 + 1));
+							v1954 = (((v1654[((v1953 * v1647) + v1953)] === (BigInt(0)))) ? v1954 : (v1954 + 1));
 							continue;
 						}
-						const v2005 = new Array((v1984 * v493)).fill(0n);
-						let v2009 = 0;
-						let v2010 = 0;
-						let v2011 = v2005;
-						for (;; v2009 = (v2009 + 1)) {
-							if (((v2009 >= v493) || (v2010 >= v1984))) {
+						const v1975 = new Array((v1954 * v492)).fill(0n);
+						let v1979 = 0;
+						let v1980 = 0;
+						let v1981 = v1975;
+						for (;; v1979 = (v1979 + 1)) {
+							if (((v1979 >= v492) || (v1980 >= v1954))) {
 								break;
 							}
-							const v2031 = ((v1677 - 1) - v2009);
-							if (((v1684[((v2031 * v1677) + v2031)] === (BigInt(0))))) {
+							const v2001 = ((v1647 - 1) - v1979);
+							if (((v1654[((v2001 * v1647) + v2001)] === (BigInt(0))))) {
 								continue;
 							}
-							let v2042 = 0;
-							let v2043 = v2011;
-							for (;; v2042 = (v2042 + 1)) {
-								if ((v2042 >= v493)) {
+							let v2012 = 0;
+							let v2013 = v1981;
+							for (;; v2012 = (v2012 + 1)) {
+								if ((v2012 >= v492)) {
 									break;
 								}
-								v2043[((v2010 * v493) + v2042)] = v1684[((((v2031 * v1677) + v1677) - 1) - v2042)];
+								v2013[((v1980 * v492) + v2012)] = v1654[((((v2001 * v1647) + v1647) - 1) - v2012)];
 								continue;
 							}
-							v2010 = (v2010 + 1);
-							v2011 = v2043;
+							v1980 = (v1980 + 1);
+							v1981 = v2013;
 							continue;
 						}
-						let v2069 = 0;
-						let v2068;
-						for (;; v2069 = (v2069 + 1)) {
-							if ((v2069 >= v1984)) {
-								v2068 = true;
+						let v2039 = 0;
+						let v2038;
+						for (;; v2039 = (v2039 + 1)) {
+							if ((v2039 >= v1954)) {
+								v2038 = true;
 								break;
 							}
-							let v2080 = 0;
-							let v2079;
-							for (;; v2080 = (v2080 + 1)) {
-								if ((v2080 >= v497)) {
-									v2079 = true;
+							let v2050 = 0;
+							let v2049;
+							for (;; v2050 = (v2050 + 1)) {
+								if ((v2050 >= v496)) {
+									v2049 = true;
 									break;
 								}
-								let v2093 = 0;
-								let v2094 = (BigInt(0));
-								for (;; v2093 = (v2093 + 1)) {
-									if ((v2093 >= v493)) {
+								let v2063 = 0;
+								let v2064 = (BigInt(0));
+								for (;; v2063 = (v2063 + 1)) {
+									if ((v2063 >= v492)) {
 										break;
 									}
-									v2094 = ((v2094 + (((BigInt(v1232[((v2080 * v493) + v2093)])) * v2011[((v2069 * v493) + v2093)]))));
+									v2064 = ((v2064 + (((BigInt(v1208[((v2050 * v492) + v2063)])) * v1981[((v2039 * v492) + v2063)]))));
 									continue;
 								}
-								if (((v2094 === (BigInt(0))))) {
+								if (((v2064 === (BigInt(0))))) {
 									continue;
 								}
-								v2079 = false;
+								v2049 = false;
 								break;
 							}
-							if (v2079) {
+							if (v2049) {
 								continue;
 							}
-							v2068 = false;
+							v2038 = false;
 							break;
 						}
-						if (v2068) {
+						if (v2038) {
 						} else {
 							throw new Error("exact.kernel: a row that is not taken to nothing");
 						}
-						if ((v1984 === 0)) {
+						if ((v1954 === 0)) {
 							console.log("    nothing but 1");
 						}
-						let v2132 = 0;
-						for (;; v2132 = (v2132 + 1)) {
-							if ((v2132 >= v1984)) {
+						let v2102 = 0;
+						for (;; v2102 = (v2102 + 1)) {
+							if ((v2102 >= v1954)) {
 								break;
 							}
-							let v2143 = 0;
-							let v2144 = "";
-							for (;; v2143 = (v2143 + 1)) {
-								if ((v2143 >= v493)) {
+							let v2113 = 0;
+							let v2114 = "";
+							for (;; v2113 = (v2113 + 1)) {
+								if ((v2113 >= v492)) {
 									break;
 								}
-								const v2157 = (((BigInt(-1)) * v2011[((v2132 * v493) + v2143)]));
-								v2144 = (((v2157 <= (BigInt(0)))) ? v2144 : (((v2144 + (((v2144 === "")) ? "" : " ")) + v490[v2143]) + (((v2157 === (BigInt(1)))) ? "" : ("^" + (String(v2157))))));
+								const v2127 = (((BigInt(-1)) * v1981[((v2102 * v492) + v2113)]));
+								v2114 = (((v2127 <= (BigInt(0)))) ? v2114 : (((v2114 + (((v2114 === "")) ? "" : " ")) + v491[v2113]) + (((v2127 === (BigInt(1)))) ? "" : ("^" + (String(v2127))))));
 								continue;
 							}
-							let v2183;
-							if (((v2144 === ""))) {
-								let v2187 = 0;
-								let v2188 = "";
-								for (;; v2187 = (v2187 + 1)) {
-									if ((v2187 >= v493)) {
+							let v2153;
+							if (((v2114 === ""))) {
+								let v2157 = 0;
+								let v2158 = "";
+								for (;; v2157 = (v2157 + 1)) {
+									if ((v2157 >= v492)) {
 										break;
 									}
-									const v2201 = (((BigInt(1)) * v2011[((v2132 * v493) + v2187)]));
-									v2188 = (((v2201 <= (BigInt(0)))) ? v2188 : (((v2188 + (((v2188 === "")) ? "" : " ")) + v490[v2187]) + (((v2201 === (BigInt(1)))) ? "" : ("^" + (String(v2201))))));
+									const v2171 = (((BigInt(1)) * v1981[((v2102 * v492) + v2157)]));
+									v2158 = (((v2171 <= (BigInt(0)))) ? v2158 : (((v2158 + (((v2158 === "")) ? "" : " ")) + v491[v2157]) + (((v2171 === (BigInt(1)))) ? "" : ("^" + (String(v2171))))));
 									continue;
 								}
-								v2183 = v2188;
+								v2153 = v2158;
 							} else {
-								let v2228 = 0;
-								let v2229 = "";
-								for (;; v2228 = (v2228 + 1)) {
-									if ((v2228 >= v493)) {
+								let v2198 = 0;
+								let v2199 = "";
+								for (;; v2198 = (v2198 + 1)) {
+									if ((v2198 >= v492)) {
 										break;
 									}
-									const v2242 = (((BigInt(1)) * v2011[((v2132 * v493) + v2228)]));
-									v2229 = (((v2242 <= (BigInt(0)))) ? v2229 : (((v2229 + (((v2229 === "")) ? "" : " ")) + v490[v2228]) + (((v2242 === (BigInt(1)))) ? "" : ("^" + (String(v2242))))));
+									const v2212 = (((BigInt(1)) * v1981[((v2102 * v492) + v2198)]));
+									v2199 = (((v2212 <= (BigInt(0)))) ? v2199 : (((v2199 + (((v2199 === "")) ? "" : " ")) + v491[v2198]) + (((v2212 === (BigInt(1)))) ? "" : ("^" + (String(v2212))))));
 									continue;
 								}
-								v2183 = ((v2229 + " / ") + v2144);
+								v2153 = ((v2199 + " / ") + v2114);
 							}
-							console.log(("    " + v2183));
+							console.log(("    " + v2153));
 							continue;
 						}
 					} else {
@@ -1023,822 +1003,822 @@ export function genMain() {
 					}
 				}
 			} else {
-				const v2283 = ((4 * v30.length) + 64);
-				const v2285 = new Int8Array(1024);
-				const v2287 = new Int32Array(1024);
-				const v2289 = new Uint32Array(1024);
-				const v2291 = new Uint8Array(1024);
-				const v2293 = new Uint8Array(1024);
-				const v2295 = new Uint16Array(1024);
-				const v2297 = new Array(64).fill(0);
-				const v2300 = (v30.length + 1);
-				let v2316 = 0;
-				let v2317 = 0;
-				let v2318 = 0;
-				let v2319 = 0;
-				let v2320 = 0;
-				let v2321 = 0;
-				let v2322 = 0;
-				let v2323 = 0;
-				let v2324 = 0;
-				let v2325 = 0;
-				let v2326 = v2300;
-				let v2327 = 0;
-				let v2328 = v2285;
-				let v2329 = v2287;
-				let v2330 = v2289;
-				let v2331 = v2291;
-				let v2332 = v2293;
-				let v2333 = v2295;
-				let v2334 = v2297;
+				const v2253 = ((4 * v30.length) + 64);
+				const v2255 = new Int8Array(1024);
+				const v2257 = new Int32Array(1024);
+				const v2259 = new Uint32Array(1024);
+				const v2261 = new Uint8Array(1024);
+				const v2263 = new Uint8Array(1024);
+				const v2265 = new Uint16Array(1024);
+				const v2267 = new Array(64).fill(0);
+				const v2270 = (v30.length + 1);
+				let v2286 = 0;
+				let v2287 = 0;
+				let v2288 = 0;
+				let v2289 = 0;
+				let v2290 = 0;
+				let v2291 = 0;
+				let v2292 = 0;
+				let v2293 = 0;
+				let v2294 = 0;
+				let v2295 = 0;
+				let v2296 = v2270;
+				let v2297 = 0;
+				let v2298 = v2255;
+				let v2299 = v2257;
+				let v2300 = v2259;
+				let v2301 = v2261;
+				let v2302 = v2263;
+				let v2303 = v2265;
+				let v2304 = v2267;
 				for (;;) {
-					if (((v2320 >= 4) && (!(v2326 === v2300)))) {
+					if (((v2290 >= 4) && (!(v2296 === v2270)))) {
 						break;
 					}
-					if ((v2320 >= 4)) {
-						v2316 = 0;
-						v2317 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2321 = 0;
-						v2322 = 0;
-						v2323 = 0;
-						v2325 = 0;
-						v2326 = v2324;
-						v2324 = 0;
-						v2327 = (v2320 - 4);
-						v2320 = 0;
+					if ((v2290 >= 4)) {
+						v2286 = 0;
+						v2287 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2291 = 0;
+						v2292 = 0;
+						v2293 = 0;
+						v2295 = 0;
+						v2296 = v2294;
+						v2294 = 0;
+						v2297 = (v2290 - 4);
+						v2290 = 0;
 						continue;
 					}
-					if ((v2320 >= 2)) {
-						const v2416 = (((v2321 === 0) && (v2322 > v2324)) ? v2322 : v2324);
-						let v2422;
-						if ((v2321 === 0)) {
-							let v2425;
-							if ((v2322 === v2326)) {
-								let v2430;
-								if ((v2323 >= 0)) {
-									let v2434;
-									if ((v2325 < 64)) {
-										let v2438 = 0;
-										let v2437;
-										for (;; v2438 = (v2438 + 1)) {
-											if (((v2438 >= v2325) || (v2438 >= 64))) {
-												v2437 = false;
+					if ((v2290 >= 2)) {
+						const v2386 = (((v2291 === 0) && (v2292 > v2294)) ? v2292 : v2294);
+						let v2392;
+						if ((v2291 === 0)) {
+							let v2395;
+							if ((v2292 === v2296)) {
+								let v2400;
+								if ((v2293 >= 0)) {
+									let v2404;
+									if ((v2295 < 64)) {
+										let v2408 = 0;
+										let v2407;
+										for (;; v2408 = (v2408 + 1)) {
+											if (((v2408 >= v2295) || (v2408 >= 64))) {
+												v2407 = false;
 												break;
 											}
-											if ((v2334[v2438] === v2323)) {
-												v2437 = true;
+											if ((v2304[v2408] === v2293)) {
+												v2407 = true;
 												break;
 											}
 											continue;
 										}
-										v2434 = (!v2437);
+										v2404 = (!v2407);
 									} else {
-										v2434 = false;
+										v2404 = false;
 									}
-									v2430 = v2434;
+									v2400 = v2404;
 								} else {
-									v2430 = false;
+									v2400 = false;
 								}
-								v2425 = v2430;
+								v2395 = v2400;
 							} else {
-								v2425 = false;
+								v2395 = false;
 							}
-							v2422 = v2425;
+							v2392 = v2395;
 						} else {
-							v2422 = false;
+							v2392 = false;
 						}
-						if (v2422) {
-							v2334[v2325] = v2323;
-							v2320 = ((v2320 === 2) ? 1 : 0);
-							v2324 = v2416;
-							v2325 = (v2325 + 1);
+						if (v2392) {
+							v2304[v2295] = v2293;
+							v2290 = ((v2290 === 2) ? 1 : 0);
+							v2294 = v2386;
+							v2295 = (v2295 + 1);
 							continue;
 						}
-						v2320 = ((v2320 === 2) ? 1 : 0);
-						v2324 = v2416;
+						v2290 = ((v2290 === 2) ? 1 : 0);
+						v2294 = v2386;
 						continue;
 					}
-					if (((v2320 === 1) && (v2318 <= 0))) {
-						v2316 = 0;
-						v2317 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 4;
-						v2321 = 0;
+					if (((v2290 === 1) && (v2288 <= 0))) {
+						v2286 = 0;
+						v2287 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 4;
+						v2291 = 0;
 						continue;
 					}
-					if ((v2320 === 1)) {
-						const v2521 = v2329[(v2318 - 1)];
-						if ((v2521 >= 0)) {
-							v2316 = v2328[(v2318 - 1)];
-							v2317 = v2521;
-							v2319 = v2330[(v2318 - 1)];
-							v2320 = 0;
-							v2321 = v2331[(v2318 - 1)];
-							v2318 = (v2318 - 1);
+					if ((v2290 === 1)) {
+						const v2491 = v2299[(v2288 - 1)];
+						if ((v2491 >= 0)) {
+							v2286 = v2298[(v2288 - 1)];
+							v2287 = v2491;
+							v2289 = v2300[(v2288 - 1)];
+							v2290 = 0;
+							v2291 = v2301[(v2288 - 1)];
+							v2288 = (v2288 - 1);
 							continue;
 						}
-						const v2539 = (-1 - v2521);
-						let v2542;
-						if ((v2321 === 0)) {
-							const v2546 = orotbl3d2e38c53eb1b35d_Uint8Array;
-							const v2548 = orotbl3d2e38c53eb1b35d_Uint8Array;
-							v2542 = ((v2546[(v2539 + 1)] > v2548[v2539]) && (v2333[(v2318 - 1)] === v2326));
+						const v2509 = (-1 - v2491);
+						let v2512;
+						if ((v2291 === 0)) {
+							const v2516 = orotbl3d2e38c53eb1b35d_Uint8Array;
+							const v2518 = orotbl3d2e38c53eb1b35d_Uint8Array;
+							v2512 = ((v2516[(v2509 + 1)] > v2518[v2509]) && (v2303[(v2288 - 1)] === v2296));
 						} else {
-							v2542 = false;
+							v2512 = false;
 						}
-						if (v2542) {
-							v2320 = 2;
-							v2322 = v2333[(v2318 - 1)];
-							v2323 = (65536 + v2539);
-							v2325 = v2332[(v2318 - 1)];
-							v2318 = (v2318 - 1);
+						if (v2512) {
+							v2290 = 2;
+							v2292 = v2303[(v2288 - 1)];
+							v2293 = (65536 + v2509);
+							v2295 = v2302[(v2288 - 1)];
+							v2288 = (v2288 - 1);
 							continue;
 						}
-						v2318 = (v2318 - 1);
-						v2320 = 1;
+						v2288 = (v2288 - 1);
+						v2290 = 1;
 						continue;
 					}
-					if (((v2316 < 0) || (v2316 >= 67))) {
-						v2316 = 0;
-						v2317 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 4;
-						v2321 = 0;
+					if (((v2286 < 0) || (v2286 >= 67))) {
+						v2286 = 0;
+						v2287 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 4;
+						v2291 = 0;
 						continue;
 					}
-					if ((v2318 >= 1024)) {
-						v2316 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 5;
-						v2321 = 0;
-						v2324 = v2317;
-						v2317 = 0;
+					if ((v2288 >= 1024)) {
+						v2286 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 5;
+						v2291 = 0;
+						v2294 = v2287;
+						v2287 = 0;
 						continue;
 					}
-					if ((v2319 >= v2283)) {
-						v2316 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 6;
-						v2321 = 0;
-						v2324 = v2317;
-						v2317 = 0;
+					if ((v2289 >= v2253)) {
+						v2286 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 6;
+						v2291 = 0;
+						v2294 = v2287;
+						v2287 = 0;
 						continue;
 					}
-					const v2617 = orotblc408c240739e4411_Uint8Array;
-					const v2618 = orotblfde5ecc4f2058553_Uint8Array;
-					const v2619 = orotbld27eed7beb4fe59d_Uint8Array;
-					const v2620 = orotblf3a218fe4b8bfb77_Int8Array;
-					const v2621 = v2617[v2316];
-					const v2622 = v2618[v2316];
-					const v2623 = v2619[v2316];
-					const v2624 = v2620[v2316];
-					if ((v2621 === 0)) {
-						if (((v2317 < v30.length) && (v30[v2317] === v2622))) {
-							v2320 = 0;
-							v2322 = v2317;
-							v2317 = (v2317 + 1);
-							v2323 = v2316;
-							v2316 = (v2316 + 1);
+					const v2587 = orotblc408c240739e4411_Uint8Array;
+					const v2588 = orotblfde5ecc4f2058553_Uint8Array;
+					const v2589 = orotbld27eed7beb4fe59d_Uint8Array;
+					const v2590 = orotblf3a218fe4b8bfb77_Int8Array;
+					const v2591 = v2587[v2286];
+					const v2592 = v2588[v2286];
+					const v2593 = v2589[v2286];
+					const v2594 = v2590[v2286];
+					if ((v2591 === 0)) {
+						if (((v2287 < v30.length) && (v30[v2287] === v2592))) {
+							v2290 = 0;
+							v2292 = v2287;
+							v2287 = (v2287 + 1);
+							v2293 = v2286;
+							v2286 = (v2286 + 1);
 							continue;
 						}
-						v2320 = 2;
-						v2322 = v2317;
-						v2323 = v2316;
+						v2290 = 2;
+						v2292 = v2287;
+						v2293 = v2286;
 						continue;
 					}
-					if ((v2621 === 13)) {
-						if (((v2317 < v30.length) && (v30[v2317] === v2622))) {
-							v2316 = (v2316 + 1);
-							v2317 = (v2317 + 1);
-							v2320 = 0;
+					if ((v2591 === 13)) {
+						if (((v2287 < v30.length) && (v30[v2287] === v2592))) {
+							v2286 = (v2286 + 1);
+							v2287 = (v2287 + 1);
+							v2290 = 0;
 							continue;
 						}
-						v2320 = 2;
+						v2290 = 2;
 						continue;
 					}
-					if ((v2621 === 1)) {
-						let v2674;
-						if ((v2317 < v30.length)) {
-							const v2681 = orotbl4b04274a399d7745_Uint8Array;
-							v2674 = (v2681[((v2623 * 256) + v30[v2317])] === 1);
+					if ((v2591 === 1)) {
+						let v2644;
+						if ((v2287 < v30.length)) {
+							const v2651 = orotbl4b04274a399d7745_Uint8Array;
+							v2644 = (v2651[((v2593 * 256) + v30[v2287])] === 1);
 						} else {
-							v2674 = false;
+							v2644 = false;
 						}
-						if (v2674) {
-							v2316 = (v2316 + 1);
-							v2317 = (v2317 + 1);
-							v2320 = 0;
+						if (v2644) {
+							v2286 = (v2286 + 1);
+							v2287 = (v2287 + 1);
+							v2290 = 0;
 							continue;
 						}
-						v2320 = 2;
-						v2322 = v2317;
-						v2323 = v2316;
+						v2290 = 2;
+						v2292 = v2287;
+						v2293 = v2286;
 						continue;
 					}
-					if ((v2621 === 2)) {
-						let v2701 = v2317;
-						for (;; v2701 = (v2701 + 1)) {
-							let v2704;
-							if ((v2701 < v30.length)) {
-								const v2711 = orotbl4b04274a399d7745_Uint8Array;
-								v2704 = (v2711[((v2623 * 256) + v30[v2701])] === 1);
+					if ((v2591 === 2)) {
+						let v2671 = v2287;
+						for (;; v2671 = (v2671 + 1)) {
+							let v2674;
+							if ((v2671 < v30.length)) {
+								const v2681 = orotbl4b04274a399d7745_Uint8Array;
+								v2674 = (v2681[((v2593 * 256) + v30[v2671])] === 1);
 							} else {
-								v2704 = false;
+								v2674 = false;
 							}
-							if (v2704) {
+							if (v2674) {
 								continue;
 							}
 							break;
 						}
-						v2317 = v2701;
-						v2320 = 3;
-						v2322 = v2701;
-						v2323 = v2316;
-						v2316 = (v2316 + 1);
+						v2287 = v2671;
+						v2290 = 3;
+						v2292 = v2671;
+						v2293 = v2286;
+						v2286 = (v2286 + 1);
 						continue;
 					}
-					if ((v2621 === 3)) {
-						if ((v2317 < v30.length)) {
-							v2316 = (v2316 + 1);
-							v2317 = (v2317 + 1);
-							v2320 = 0;
+					if ((v2591 === 3)) {
+						if ((v2287 < v30.length)) {
+							v2286 = (v2286 + 1);
+							v2287 = (v2287 + 1);
+							v2290 = 0;
 							continue;
 						}
-						v2320 = 2;
-						v2322 = v2317;
-						v2323 = v2316;
+						v2290 = 2;
+						v2292 = v2287;
+						v2293 = v2286;
 						continue;
 					}
-					if ((v2621 === 4)) {
-						v2328[v2318] = (v2316 + v2624);
-						v2329[v2318] = v2317;
-						v2330[v2318] = v2319;
-						v2331[v2318] = v2321;
-						let v2760;
-						if ((((v2316 + v2624) >= 1) && ((v2316 + v2624) <= 67))) {
-							const v2765 = orotblc408c240739e4411_Uint8Array;
-							v2760 = ((v2765[((v2316 + v2624) - 1)] === 10) ? 1 : v2321);
+					if ((v2591 === 4)) {
+						v2298[v2288] = (v2286 + v2594);
+						v2299[v2288] = v2287;
+						v2300[v2288] = v2289;
+						v2301[v2288] = v2291;
+						let v2730;
+						if ((((v2286 + v2594) >= 1) && ((v2286 + v2594) <= 67))) {
+							const v2735 = orotblc408c240739e4411_Uint8Array;
+							v2730 = ((v2735[((v2286 + v2594) - 1)] === 10) ? 1 : v2291);
 						} else {
-							v2760 = v2321;
+							v2730 = v2291;
 						}
-						v2316 = (v2316 + 1);
-						v2318 = (v2318 + 1);
-						v2320 = 0;
-						v2321 = v2760;
+						v2286 = (v2286 + 1);
+						v2288 = (v2288 + 1);
+						v2290 = 0;
+						v2291 = v2730;
 						continue;
 					}
-					if ((v2621 === 5)) {
-						v2316 = (v2316 + v2624);
-						v2318 = ((v2318 > 0) ? (v2318 - 1) : 0);
-						v2320 = 0;
+					if ((v2591 === 5)) {
+						v2286 = (v2286 + v2594);
+						v2288 = ((v2288 > 0) ? (v2288 - 1) : 0);
+						v2290 = 0;
 						continue;
 					}
-					if ((v2621 === 10)) {
-						if (((v2318 > 0) && (v2329[(v2318 - 1)] >= 0))) {
-							v2320 = 2;
-							v2321 = v2331[(v2318 - 1)];
-							v2322 = v2329[(v2318 - 1)];
-							v2318 = (v2318 - 1);
-							v2323 = -1;
+					if ((v2591 === 10)) {
+						if (((v2288 > 0) && (v2299[(v2288 - 1)] >= 0))) {
+							v2290 = 2;
+							v2291 = v2301[(v2288 - 1)];
+							v2292 = v2299[(v2288 - 1)];
+							v2288 = (v2288 - 1);
+							v2293 = -1;
 							continue;
 						}
-						v2316 = 0;
-						v2317 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 4;
-						v2321 = 0;
+						v2286 = 0;
+						v2287 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 4;
+						v2291 = 0;
 						continue;
 					}
-					if ((v2621 === 11)) {
-						v2320 = 2;
-						v2322 = v2317;
-						v2323 = -1;
+					if ((v2591 === 11)) {
+						v2290 = 2;
+						v2292 = v2287;
+						v2293 = -1;
 						continue;
 					}
-					if ((v2621 === 6)) {
-						v2328[v2318] = (v2316 + 1);
-						v2329[v2318] = (-1 - v2622);
-						v2330[v2318] = v2319;
-						v2332[v2318] = v2325;
-						v2333[v2318] = v2317;
-						const v2843 = orotbl2ffc3ae78e2eb5da_Uint8Array;
-						v2316 = v2843[v2622];
-						v2318 = (v2318 + 1);
-						v2320 = 0;
+					if ((v2591 === 6)) {
+						v2298[v2288] = (v2286 + 1);
+						v2299[v2288] = (-1 - v2592);
+						v2300[v2288] = v2289;
+						v2302[v2288] = v2295;
+						v2303[v2288] = v2287;
+						const v2813 = orotbl2ffc3ae78e2eb5da_Uint8Array;
+						v2286 = v2813[v2592];
+						v2288 = (v2288 + 1);
+						v2290 = 0;
 						continue;
 					}
-					if ((v2621 === 7)) {
-						if (((v2318 > 0) && (v2329[(v2318 - 1)] < 0))) {
-							const v2868 = (-1 - v2329[(v2318 - 1)]);
-							let v2876;
-							if ((v2321 === 0)) {
-								let v2879;
-								if ((v2317 === v2326)) {
-									const v2884 = orotbl3d2e38c53eb1b35d_Uint8Array;
-									const v2886 = orotbl3d2e38c53eb1b35d_Uint8Array;
-									let v2889;
-									if ((v2884[(v2868 + 1)] > v2886[v2868])) {
-										const v2892 = orotbl3d2e38c53eb1b35d_Uint8Array;
-										let v2896;
-										if ((v2892[v2868] < 35)) {
-											const v2898 = orotbl3d2e38c53eb1b35d_Uint8Array;
-											const v2900 = orotblc419e56159869a99_Uint8Array;
-											v2896 = (v2900[v2898[v2868]] === 1);
+					if ((v2591 === 7)) {
+						if (((v2288 > 0) && (v2299[(v2288 - 1)] < 0))) {
+							const v2838 = (-1 - v2299[(v2288 - 1)]);
+							let v2846;
+							if ((v2291 === 0)) {
+								let v2849;
+								if ((v2287 === v2296)) {
+									const v2854 = orotbl3d2e38c53eb1b35d_Uint8Array;
+									const v2856 = orotbl3d2e38c53eb1b35d_Uint8Array;
+									let v2859;
+									if ((v2854[(v2838 + 1)] > v2856[v2838])) {
+										const v2862 = orotbl3d2e38c53eb1b35d_Uint8Array;
+										let v2866;
+										if ((v2862[v2838] < 35)) {
+											const v2868 = orotbl3d2e38c53eb1b35d_Uint8Array;
+											const v2870 = orotblc419e56159869a99_Uint8Array;
+											v2866 = (v2870[v2868[v2838]] === 1);
 										} else {
-											v2896 = false;
+											v2866 = false;
 										}
-										v2889 = v2896;
+										v2859 = v2866;
 									} else {
-										v2889 = false;
+										v2859 = false;
 									}
-									v2879 = v2889;
+									v2849 = v2859;
 								} else {
-									v2879 = false;
+									v2849 = false;
 								}
-								v2876 = v2879;
+								v2846 = v2849;
 							} else {
-								v2876 = false;
+								v2846 = false;
 							}
-							v2316 = v2328[(v2318 - 1)];
-							v2320 = 0;
-							v2325 = (v2876 ? v2332[(v2318 - 1)] : v2325);
-							v2318 = (v2318 - 1);
+							v2286 = v2298[(v2288 - 1)];
+							v2290 = 0;
+							v2295 = (v2846 ? v2302[(v2288 - 1)] : v2295);
+							v2288 = (v2288 - 1);
 							continue;
 						}
-						v2316 = 0;
-						v2317 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 4;
-						v2321 = 0;
+						v2286 = 0;
+						v2287 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 4;
+						v2291 = 0;
 						continue;
 					}
-					if ((v2621 === 14)) {
-						v2316 = (((v2318 > 0) && (0 > v2622)) ? (v2316 + 1) : (v2316 + 2));
-						v2320 = 0;
+					if ((v2591 === 14)) {
+						v2286 = (((v2288 > 0) && (0 > v2592)) ? (v2286 + 1) : (v2286 + 2));
+						v2290 = 0;
 						continue;
 					}
-					if ((v2621 === 8)) {
-						v2316 = (v2316 + 1);
-						v2319 = (v2319 + 1);
-						v2320 = 0;
+					if ((v2591 === 8)) {
+						v2286 = (v2286 + 1);
+						v2289 = (v2289 + 1);
+						v2290 = 0;
 						continue;
 					}
-					if ((v2621 === 9)) {
-						v2316 = (v2316 + 1);
-						v2319 = (v2319 + 1);
-						v2320 = 0;
+					if ((v2591 === 9)) {
+						v2286 = (v2286 + 1);
+						v2289 = (v2289 + 1);
+						v2290 = 0;
 						continue;
 					}
-					if ((v2317 === v30.length)) {
-						v2316 = 0;
-						v2318 = 0;
-						v2319 = 0;
-						v2320 = 4;
-						v2321 = 0;
-						v2324 = v2317;
-						v2317 = 0;
+					if ((v2287 === v30.length)) {
+						v2286 = 0;
+						v2288 = 0;
+						v2289 = 0;
+						v2290 = 4;
+						v2291 = 0;
+						v2294 = v2287;
+						v2287 = 0;
 						continue;
 					}
-					v2318 = 0;
-					v2320 = 2;
-					v2322 = v2317;
-					v2323 = v2316;
+					v2288 = 0;
+					v2290 = 2;
+					v2292 = v2287;
+					v2293 = v2286;
 					continue;
 				}
-				let v2984 = v2326;
+				let v2954 = v2296;
 				for (;;) {
-					if (((v2984 > 0) && ((v2984 < v30.length) && ((v30[v2984] >= 128) && (v30[v2984] < 192))))) {
-						v2984 = (v2984 - 1);
+					if (((v2954 > 0) && ((v2954 < v30.length) && ((v30[v2954] >= 128) && (v30[v2954] < 192))))) {
+						v2954 = (v2954 - 1);
 						continue;
 					}
 					break;
 				}
-				let v3021;
-				if ((v2327 === 1)) {
-					v3021 = "it is nested too deep to be read";
+				let v2991;
+				if ((v2297 === 1)) {
+					v2991 = "it is nested too deep to be read";
 				} else {
-					let v3027;
-					if ((v2327 === 2)) {
-						v3027 = "it has more parts than there is room for";
+					let v2997;
+					if ((v2297 === 2)) {
+						v2997 = "it has more parts than there is room for";
 					} else {
-						const v3032 = new Array(64).fill(0);
-						let v3035 = 0;
-						let v3036 = v3032;
-						for (;; v3035 = (v3035 + 1)) {
-							if ((v3035 >= 64)) {
+						const v3002 = new Array(64).fill(0);
+						let v3005 = 0;
+						let v3006 = v3002;
+						for (;; v3005 = (v3005 + 1)) {
+							if ((v3005 >= 64)) {
 								break;
 							}
-							v3036[v3035] = "";
+							v3006[v3005] = "";
 							continue;
 						}
-						const v3046 = new Uint8Array(64);
-						let v3052 = 0;
-						let v3053 = 0;
-						let v3054 = v3036;
-						let v3055 = v3046;
-						for (;; v3052 = (v3052 + 1)) {
-							if (((v3052 >= v2325) || (v3052 >= 64))) {
+						const v3016 = new Uint8Array(64);
+						let v3022 = 0;
+						let v3023 = 0;
+						let v3024 = v3006;
+						let v3025 = v3016;
+						for (;; v3022 = (v3022 + 1)) {
+							if (((v3022 >= v2295) || (v3022 >= 64))) {
 								break;
 							}
-							const v3069 = v2334[v3052];
-							let v3079;
-							let v3080;
-							if (((v3069 >= 65536) && (v3069 < 65792))) {
-								const v3085 = orotbl3d2e38c53eb1b35d_Uint8Array;
-								const v3088 = (v3069 - 65536);
-								const v3091 = orotbl3d2e38c53eb1b35d_Uint8Array;
-								const v3093 = orotbl3d2e38c53eb1b35d_Uint8Array;
-								let v3096;
-								if ((v3091[(v3088 + 1)] > v3093[v3088])) {
-									const v3099 = orotbl3d2e38c53eb1b35d_Uint8Array;
-									let v3103;
-									if ((v3099[v3088] < 35)) {
-										const v3105 = orotbl3d2e38c53eb1b35d_Uint8Array;
-										const v3107 = orotblc419e56159869a99_Uint8Array;
-										v3103 = (v3107[v3105[v3088]] === 1);
+							const v3039 = v2304[v3022];
+							let v3049;
+							let v3050;
+							if (((v3039 >= 65536) && (v3039 < 65792))) {
+								const v3055 = orotbl3d2e38c53eb1b35d_Uint8Array;
+								const v3058 = (v3039 - 65536);
+								const v3061 = orotbl3d2e38c53eb1b35d_Uint8Array;
+								const v3063 = orotbl3d2e38c53eb1b35d_Uint8Array;
+								let v3066;
+								if ((v3061[(v3058 + 1)] > v3063[v3058])) {
+									const v3069 = orotbl3d2e38c53eb1b35d_Uint8Array;
+									let v3073;
+									if ((v3069[v3058] < 35)) {
+										const v3075 = orotbl3d2e38c53eb1b35d_Uint8Array;
+										const v3077 = orotblc419e56159869a99_Uint8Array;
+										v3073 = (v3077[v3075[v3058]] === 1);
 									} else {
-										v3103 = false;
+										v3073 = false;
 									}
-									v3096 = v3103;
+									v3066 = v3073;
 								} else {
-									v3096 = false;
+									v3066 = false;
 								}
-								const v3121 = (v3085[(v3069 - 65536)] + (v3096 ? 1 : 0));
-								let v3124 = 0;
-								for (;; v3124 = (v3124 + 1)) {
-									const v3130 = orotbl3d2e38c53eb1b35d_Uint8Array;
-									if ((((v3121 + v3124) < v3130[((v3069 - 65536) + 1)]) && ((v3121 + v3124) < 35))) {
+								const v3091 = (v3055[(v3039 - 65536)] + (v3066 ? 1 : 0));
+								let v3094 = 0;
+								for (;; v3094 = (v3094 + 1)) {
+									const v3100 = orotbl3d2e38c53eb1b35d_Uint8Array;
+									if ((((v3091 + v3094) < v3100[((v3039 - 65536) + 1)]) && ((v3091 + v3094) < 35))) {
 										continue;
 									}
 									break;
 								}
-								const v3146 = new Uint8Array(v3124);
-								let v3149 = 0;
-								let v3150 = v3146;
-								for (;; v3149 = (v3149 + 1)) {
-									if ((v3149 >= v3124)) {
+								const v3116 = new Uint8Array(v3094);
+								let v3119 = 0;
+								let v3120 = v3116;
+								for (;; v3119 = (v3119 + 1)) {
+									if ((v3119 >= v3094)) {
 										break;
 									}
-									const v3157 = orotblc419e56159869a99_Uint8Array;
-									v3150[v3149] = v3157[(v3121 + v3149)];
+									const v3127 = orotblc419e56159869a99_Uint8Array;
+									v3120[v3119] = v3127[(v3091 + v3119)];
 									continue;
 								}
-								let v3165 = 0;
-								let v3164;
-								for (;; v3165 = (v3165 + 1)) {
-									if ((v3165 >= v3150.length)) {
-										v3164 = true;
+								let v3135 = 0;
+								let v3134;
+								for (;; v3135 = (v3135 + 1)) {
+									if ((v3135 >= v3120.length)) {
+										v3134 = true;
 										break;
 									}
-									if (((v3150[v3165] < 32) || (v3150[v3165] === 127))) {
-										v3164 = false;
+									if (((v3120[v3135] < 32) || (v3120[v3135] === 127))) {
+										v3134 = false;
 										break;
 									}
 									continue;
 								}
-								let v3190;
-								if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v3150)) && v3164)) {
-									v3190 = (oro_utf8.decode(v3150));
+								let v3160;
+								if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v3120)) && v3134)) {
+									v3160 = (oro_utf8.decode(v3120));
 								} else {
-									let v3195 = 0;
-									let v3196 = "";
-									for (;; v3195 = (v3195 + 1)) {
-										if ((v3195 >= v3150.length)) {
+									let v3165 = 0;
+									let v3166 = "";
+									for (;; v3165 = (v3165 + 1)) {
+										if ((v3165 >= v3120.length)) {
 											break;
 										}
-										v3196 = (v3196 + ((v3150[v3195] === 10) ? "\\n" : ((v3150[v3195] === 13) ? "\\r" : ((v3150[v3195] === 9) ? "\\t" : (((v3150[v3195] < 32) || (v3150[v3195] > 126)) ? "?" : (String.fromCodePoint(v3150[v3195])))))));
+										v3166 = (v3166 + ((v3120[v3165] === 10) ? "\\n" : ((v3120[v3165] === 13) ? "\\r" : ((v3120[v3165] === 9) ? "\\t" : (((v3120[v3165] < 32) || (v3120[v3165] > 126)) ? "?" : (String.fromCodePoint(v3120[v3165])))))));
 										continue;
 									}
-									v3190 = v3196;
+									v3160 = v3166;
 								}
-								v3079 = v3190;
-								v3080 = 0;
+								v3049 = v3160;
+								v3050 = 0;
 							} else {
-								if (((v3069 < 0) || (v3069 >= 67))) {
-									v3079 = "nothing";
-									v3080 = 1;
+								if (((v3039 < 0) || (v3039 >= 67))) {
+									v3049 = "nothing";
+									v3050 = 1;
 								} else {
-									const v3256 = orotblc408c240739e4411_Uint8Array;
-									const v3257 = orotblfde5ecc4f2058553_Uint8Array;
-									const v3258 = orotbld27eed7beb4fe59d_Uint8Array;
-									const v3259 = v3256[v3069];
-									const v3260 = v3257[v3069];
-									const v3261 = v3258[v3069];
-									let v3264;
-									let v3265;
-									if ((v3259 === 0)) {
-										v3264 = 1;
-										v3265 = v3260;
+									const v3226 = orotblc408c240739e4411_Uint8Array;
+									const v3227 = orotblfde5ecc4f2058553_Uint8Array;
+									const v3228 = orotbld27eed7beb4fe59d_Uint8Array;
+									const v3229 = v3226[v3039];
+									const v3230 = v3227[v3039];
+									const v3231 = v3228[v3039];
+									let v3234;
+									let v3235;
+									if ((v3229 === 0)) {
+										v3234 = 1;
+										v3235 = v3230;
 									} else {
-										if ((v3259 === 1)) {
-											v3264 = 2;
-											v3265 = v3261;
+										if ((v3229 === 1)) {
+											v3234 = 2;
+											v3235 = v3231;
 										} else {
-											if ((v3259 === 2)) {
-												v3264 = 2;
-												v3265 = v3261;
+											if ((v3229 === 2)) {
+												v3234 = 2;
+												v3235 = v3231;
 											} else {
-												v3264 = ((v3259 === 3) ? 3 : 4);
-												v3265 = 0;
+												v3234 = ((v3229 === 3) ? 3 : 4);
+												v3235 = 0;
 											}
 										}
 									}
-									if ((v3264 === 1)) {
-										let v3292 = 1;
-										for (;; v3292 = (v3292 + 1)) {
-											if (((v3069 + v3292) < 67)) {
-												const v3298 = orotblc408c240739e4411_Uint8Array;
-												if ((v3298[(v3069 + v3292)] === 13)) {
+									if ((v3234 === 1)) {
+										let v3262 = 1;
+										for (;; v3262 = (v3262 + 1)) {
+											if (((v3039 + v3262) < 67)) {
+												const v3268 = orotblc408c240739e4411_Uint8Array;
+												if ((v3268[(v3039 + v3262)] === 13)) {
 													continue;
 												}
 												break;
 											}
 											break;
 										}
-										const v3307 = new Uint8Array(v3292);
-										let v3310 = 0;
-										let v3311 = v3307;
-										for (;; v3310 = (v3310 + 1)) {
-											if ((v3310 >= v3292)) {
+										const v3277 = new Uint8Array(v3262);
+										let v3280 = 0;
+										let v3281 = v3277;
+										for (;; v3280 = (v3280 + 1)) {
+											if ((v3280 >= v3262)) {
 												break;
 											}
-											const v3317 = (v3069 + v3310);
-											const v3318 = orotblc408c240739e4411_Uint8Array;
-											const v3319 = orotblfde5ecc4f2058553_Uint8Array;
-											const v3320 = v3318[v3317];
-											const v3321 = v3319[v3317];
-											v3311[v3310] = ((v3320 === 0) ? v3321 : ((v3320 === 13) ? v3321 : 63));
+											const v3287 = (v3039 + v3280);
+											const v3288 = orotblc408c240739e4411_Uint8Array;
+											const v3289 = orotblfde5ecc4f2058553_Uint8Array;
+											const v3290 = v3288[v3287];
+											const v3291 = v3289[v3287];
+											v3281[v3280] = ((v3290 === 0) ? v3291 : ((v3290 === 13) ? v3291 : 63));
 											continue;
 										}
-										let v3339 = 0;
-										let v3338;
-										for (;; v3339 = (v3339 + 1)) {
-											if ((v3339 >= v3311.length)) {
-												v3338 = true;
+										let v3309 = 0;
+										let v3308;
+										for (;; v3309 = (v3309 + 1)) {
+											if ((v3309 >= v3281.length)) {
+												v3308 = true;
 												break;
 											}
-											if (((v3311[v3339] < 32) || (v3311[v3339] === 127))) {
-												v3338 = false;
+											if (((v3281[v3309] < 32) || (v3281[v3309] === 127))) {
+												v3308 = false;
 												break;
 											}
 											continue;
 										}
-										let v3364;
-										if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v3311)) && v3338)) {
-											v3364 = (oro_utf8.decode(v3311));
+										let v3334;
+										if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v3281)) && v3308)) {
+											v3334 = (oro_utf8.decode(v3281));
 										} else {
-											let v3369 = 0;
-											let v3370 = "";
-											for (;; v3369 = (v3369 + 1)) {
-												if ((v3369 >= v3311.length)) {
+											let v3339 = 0;
+											let v3340 = "";
+											for (;; v3339 = (v3339 + 1)) {
+												if ((v3339 >= v3281.length)) {
 													break;
 												}
-												v3370 = (v3370 + ((v3311[v3369] === 10) ? "\\n" : ((v3311[v3369] === 13) ? "\\r" : ((v3311[v3369] === 9) ? "\\t" : (((v3311[v3369] < 32) || (v3311[v3369] > 126)) ? "?" : (String.fromCodePoint(v3311[v3369])))))));
+												v3340 = (v3340 + ((v3281[v3339] === 10) ? "\\n" : ((v3281[v3339] === 13) ? "\\r" : ((v3281[v3339] === 9) ? "\\t" : (((v3281[v3339] < 32) || (v3281[v3339] > 126)) ? "?" : (String.fromCodePoint(v3281[v3339])))))));
 												continue;
 											}
-											v3364 = v3370;
+											v3334 = v3340;
 										}
-										v3079 = (("`" + v3364) + "`");
-										v3080 = 0;
+										v3049 = (("`" + v3334) + "`");
+										v3050 = 0;
 									} else {
-										if ((v3264 === 2)) {
-											let v3428 = 0;
-											let v3429 = 0;
-											for (;; v3428 = (v3428 + 1)) {
-												if ((v3428 >= 256)) {
+										if ((v3234 === 2)) {
+											let v3398 = 0;
+											let v3399 = 0;
+											for (;; v3398 = (v3398 + 1)) {
+												if ((v3398 >= 256)) {
 													break;
 												}
-												const v3439 = orotbl4b04274a399d7745_Uint8Array;
-												v3429 = ((v3439[((v3265 * 256) + v3428)] === 1) ? (v3429 + 1) : v3429);
+												const v3409 = orotbl4b04274a399d7745_Uint8Array;
+												v3399 = ((v3409[((v3235 * 256) + v3398)] === 1) ? (v3399 + 1) : v3399);
 												continue;
 											}
-											if ((v3429 > 128)) {
-												let v3454 = 0;
-												let v3455 = "";
+											if ((v3399 > 128)) {
+												let v3424 = 0;
+												let v3425 = "";
 												for (;;) {
-													if ((v3454 >= 256)) {
+													if ((v3424 >= 256)) {
 														break;
 													}
-													const v3463 = orotbl4b04274a399d7745_Uint8Array;
-													if ((v3463[((v3265 * 256) + v3454)] === 0)) {
-														let v3469 = v3454;
-														for (;; v3469 = (v3469 + 1)) {
-															let v3472;
-															if ((v3469 < 255)) {
-																const v3479 = orotbl4b04274a399d7745_Uint8Array;
-																v3472 = (v3479[(((v3265 * 256) + v3469) + 1)] === 0);
+													const v3433 = orotbl4b04274a399d7745_Uint8Array;
+													if ((v3433[((v3235 * 256) + v3424)] === 0)) {
+														let v3439 = v3424;
+														for (;; v3439 = (v3439 + 1)) {
+															let v3442;
+															if ((v3439 < 255)) {
+																const v3449 = orotbl4b04274a399d7745_Uint8Array;
+																v3442 = (v3449[(((v3235 * 256) + v3439) + 1)] === 0);
 															} else {
-																v3472 = false;
+																v3442 = false;
 															}
-															if (v3472) {
+															if (v3442) {
 																continue;
 															}
 															break;
 														}
-														v3455 = ((v3455 + (((v3455 === "")) ? "" : ", ")) + ((v3469 === v3454) ? ((v3454 === 32) ? "a space" : ((v3454 === 9) ? "a tab" : ((v3454 === 10) ? "a line's end" : ((v3454 === 13) ? "a carriage return" : (((v3454 > 32) && (v3454 < 127)) ? (("`" + (String.fromCodePoint(v3454))) + "`") : ("byte " + (String(v3454)))))))) : (((v3454 === 48) && (v3469 === 57)) ? "a digit" : ((v3454 >= 128) ? "a character past ASCII" : ((((v3454 === 32) ? "a space" : ((v3454 === 9) ? "a tab" : ((v3454 === 10) ? "a line's end" : ((v3454 === 13) ? "a carriage return" : (((v3454 > 32) && (v3454 < 127)) ? (("`" + (String.fromCodePoint(v3454))) + "`") : ("byte " + (String(v3454)))))))) + " to ") + ((v3469 === 32) ? "a space" : ((v3469 === 9) ? "a tab" : ((v3469 === 10) ? "a line's end" : ((v3469 === 13) ? "a carriage return" : (((v3469 > 32) && (v3469 < 127)) ? (("`" + (String.fromCodePoint(v3469))) + "`") : ("byte " + (String(v3469)))))))))))));
-														v3454 = (v3469 + 2);
+														v3425 = ((v3425 + (((v3425 === "")) ? "" : ", ")) + ((v3439 === v3424) ? ((v3424 === 32) ? "a space" : ((v3424 === 9) ? "a tab" : ((v3424 === 10) ? "a line's end" : ((v3424 === 13) ? "a carriage return" : (((v3424 > 32) && (v3424 < 127)) ? (("`" + (String.fromCodePoint(v3424))) + "`") : ("byte " + (String(v3424)))))))) : (((v3424 === 48) && (v3439 === 57)) ? "a digit" : ((v3424 >= 128) ? "a character past ASCII" : ((((v3424 === 32) ? "a space" : ((v3424 === 9) ? "a tab" : ((v3424 === 10) ? "a line's end" : ((v3424 === 13) ? "a carriage return" : (((v3424 > 32) && (v3424 < 127)) ? (("`" + (String.fromCodePoint(v3424))) + "`") : ("byte " + (String(v3424)))))))) + " to ") + ((v3439 === 32) ? "a space" : ((v3439 === 9) ? "a tab" : ((v3439 === 10) ? "a line's end" : ((v3439 === 13) ? "a carriage return" : (((v3439 > 32) && (v3439 < 127)) ? (("`" + (String.fromCodePoint(v3439))) + "`") : ("byte " + (String(v3439)))))))))))));
+														v3424 = (v3439 + 2);
 														continue;
 													}
-													v3454 = (v3454 + 1);
+													v3424 = (v3424 + 1);
 													continue;
 												}
-												v3079 = ("any character but " + v3455);
-												v3080 = 1;
+												v3049 = ("any character but " + v3425);
+												v3050 = 1;
 											} else {
-												let v3667 = 0;
-												let v3668 = "";
+												let v3637 = 0;
+												let v3638 = "";
 												for (;;) {
-													if ((v3667 >= 256)) {
+													if ((v3637 >= 256)) {
 														break;
 													}
-													const v3676 = orotbl4b04274a399d7745_Uint8Array;
-													if ((v3676[((v3265 * 256) + v3667)] === 1)) {
-														let v3682 = v3667;
-														for (;; v3682 = (v3682 + 1)) {
-															let v3685;
-															if ((v3682 < 255)) {
-																const v3692 = orotbl4b04274a399d7745_Uint8Array;
-																v3685 = (v3692[(((v3265 * 256) + v3682) + 1)] === 1);
+													const v3646 = orotbl4b04274a399d7745_Uint8Array;
+													if ((v3646[((v3235 * 256) + v3637)] === 1)) {
+														let v3652 = v3637;
+														for (;; v3652 = (v3652 + 1)) {
+															let v3655;
+															if ((v3652 < 255)) {
+																const v3662 = orotbl4b04274a399d7745_Uint8Array;
+																v3655 = (v3662[(((v3235 * 256) + v3652) + 1)] === 1);
 															} else {
-																v3685 = false;
+																v3655 = false;
 															}
-															if (v3685) {
+															if (v3655) {
 																continue;
 															}
 															break;
 														}
-														v3668 = ((v3668 + (((v3668 === "")) ? "" : ", ")) + ((v3682 === v3667) ? ((v3667 === 32) ? "a space" : ((v3667 === 9) ? "a tab" : ((v3667 === 10) ? "a line's end" : ((v3667 === 13) ? "a carriage return" : (((v3667 > 32) && (v3667 < 127)) ? (("`" + (String.fromCodePoint(v3667))) + "`") : ("byte " + (String(v3667)))))))) : (((v3667 === 48) && (v3682 === 57)) ? "a digit" : ((v3667 >= 128) ? "a character past ASCII" : ((((v3667 === 32) ? "a space" : ((v3667 === 9) ? "a tab" : ((v3667 === 10) ? "a line's end" : ((v3667 === 13) ? "a carriage return" : (((v3667 > 32) && (v3667 < 127)) ? (("`" + (String.fromCodePoint(v3667))) + "`") : ("byte " + (String(v3667)))))))) + " to ") + ((v3682 === 32) ? "a space" : ((v3682 === 9) ? "a tab" : ((v3682 === 10) ? "a line's end" : ((v3682 === 13) ? "a carriage return" : (((v3682 > 32) && (v3682 < 127)) ? (("`" + (String.fromCodePoint(v3682))) + "`") : ("byte " + (String(v3682)))))))))))));
-														v3667 = (v3682 + 2);
+														v3638 = ((v3638 + (((v3638 === "")) ? "" : ", ")) + ((v3652 === v3637) ? ((v3637 === 32) ? "a space" : ((v3637 === 9) ? "a tab" : ((v3637 === 10) ? "a line's end" : ((v3637 === 13) ? "a carriage return" : (((v3637 > 32) && (v3637 < 127)) ? (("`" + (String.fromCodePoint(v3637))) + "`") : ("byte " + (String(v3637)))))))) : (((v3637 === 48) && (v3652 === 57)) ? "a digit" : ((v3637 >= 128) ? "a character past ASCII" : ((((v3637 === 32) ? "a space" : ((v3637 === 9) ? "a tab" : ((v3637 === 10) ? "a line's end" : ((v3637 === 13) ? "a carriage return" : (((v3637 > 32) && (v3637 < 127)) ? (("`" + (String.fromCodePoint(v3637))) + "`") : ("byte " + (String(v3637)))))))) + " to ") + ((v3652 === 32) ? "a space" : ((v3652 === 9) ? "a tab" : ((v3652 === 10) ? "a line's end" : ((v3652 === 13) ? "a carriage return" : (((v3652 > 32) && (v3652 < 127)) ? (("`" + (String.fromCodePoint(v3652))) + "`") : ("byte " + (String(v3652)))))))))))));
+														v3637 = (v3652 + 2);
 														continue;
 													}
-													v3667 = (v3667 + 1);
+													v3637 = (v3637 + 1);
 													continue;
 												}
-												v3079 = v3668;
-												v3080 = 0;
+												v3049 = v3638;
+												v3050 = 0;
 											}
 										} else {
-											if ((v3264 === 3)) {
-												v3079 = "any character";
-												v3080 = 1;
+											if ((v3234 === 3)) {
+												v3049 = "any character";
+												v3050 = 1;
 											} else {
-												v3079 = "the end of the text";
-												v3080 = 0;
+												v3049 = "the end of the text";
+												v3050 = 0;
 											}
 										}
 									}
 								}
 							}
-							v3054[v3052] = v3079;
-							v3055[v3052] = v3080;
-							v3053 = ((v3080 === 0) ? 1 : v3053);
+							v3024[v3022] = v3049;
+							v3025[v3022] = v3050;
+							v3023 = ((v3050 === 0) ? 1 : v3023);
 							continue;
 						}
-						let v3897 = 0;
-						let v3898 = 0;
-						let v3899 = v3054;
-						for (;; v3897 = (v3897 + 1)) {
-							if (((v3897 >= v2325) || (v3897 >= 64))) {
+						let v3867 = 0;
+						let v3868 = 0;
+						let v3869 = v3024;
+						for (;; v3867 = (v3867 + 1)) {
+							if (((v3867 >= v2295) || (v3867 >= 64))) {
 								break;
 							}
-							const v3913 = v3899[v3897];
-							let v3916 = 0;
-							let v3915;
-							for (;; v3916 = (v3916 + 1)) {
-								if (((v3916 >= v3898) || (v3916 >= 64))) {
-									v3915 = false;
+							const v3883 = v3869[v3867];
+							let v3886 = 0;
+							let v3885;
+							for (;; v3886 = (v3886 + 1)) {
+								if (((v3886 >= v3868) || (v3886 >= 64))) {
+									v3885 = false;
 									break;
 								}
-								if (((v3899[v3916] === v3913))) {
-									v3915 = true;
+								if (((v3869[v3886] === v3883))) {
+									v3885 = true;
 									break;
 								}
 								continue;
 							}
-							if ((v3915 || ((v3053 === 1) && (v3055[v3897] === 1)))) {
+							if ((v3885 || ((v3023 === 1) && (v3025[v3867] === 1)))) {
 								continue;
 							}
-							v3899[v3898] = v3913;
-							v3898 = (v3898 + 1);
+							v3869[v3868] = v3883;
+							v3868 = (v3868 + 1);
 							continue;
 						}
-						let v3957 = 0;
-						let v3958 = "something else";
-						for (;; v3957 = (v3957 + 1)) {
-							if (((v3957 >= v3898) || (v3957 >= 64))) {
+						let v3927 = 0;
+						let v3928 = "something else";
+						for (;; v3927 = (v3927 + 1)) {
+							if (((v3927 >= v3868) || (v3927 >= 64))) {
 								break;
 							}
-							v3958 = ((v3957 === 0) ? v3899[v3957] : ((v3957 === (v3898 - 1)) ? ((v3958 + " or ") + v3899[v3957]) : ((v3958 + ", ") + v3899[v3957])));
+							v3928 = ((v3927 === 0) ? v3869[v3927] : ((v3927 === (v3868 - 1)) ? ((v3928 + " or ") + v3869[v3927]) : ((v3928 + ", ") + v3869[v3927])));
 							continue;
 						}
-						v3027 = ("expected " + v3958);
+						v2997 = ("expected " + v3928);
 					}
-					v3021 = v3027;
+					v2991 = v2997;
 				}
-				let v3998;
-				if ((!(v2327 === 0))) {
-					v3998 = v3021;
+				let v3968;
+				if ((!(v2297 === 0))) {
+					v3968 = v2991;
 				} else {
-					let v4005;
-					if ((v2984 >= v30.length)) {
-						v4005 = "the text ends there";
+					let v3975;
+					if ((v2954 >= v30.length)) {
+						v3975 = "the text ends there";
 					} else {
-						let v4021;
-						if (((v30[v2984] === 10) || (v30[v2984] === 13))) {
-							v4021 = "the line ends there";
+						let v3991;
+						if (((v30[v2954] === 10) || (v30[v2954] === 13))) {
+							v3991 = "the line ends there";
 						} else {
-							let v4026 = 0;
-							for (;; v4026 = (v4026 + 1)) {
-								if (((v4026 >= 24) || ((v2984 + v4026) >= v30.length))) {
+							let v3996 = 0;
+							for (;; v3996 = (v3996 + 1)) {
+								if (((v3996 >= 24) || ((v2954 + v3996) >= v30.length))) {
 									break;
 								}
-								if (((v30[(v2984 + v4026)] === 10) || (v30[(v2984 + v4026)] === 13))) {
+								if (((v30[(v2954 + v3996)] === 10) || (v30[(v2954 + v3996)] === 13))) {
 									break;
 								}
 								continue;
 							}
-							let v4053 = v4026;
+							let v4023 = v3996;
 							for (;;) {
-								if (((v4053 > 1) && ((v2984 + v4053) < v30.length))) {
-									if (((v30[(v2984 + v4053)] >= 128) && (v30[(v2984 + v4053)] < 192))) {
-										v4053 = (v4053 - 1);
+								if (((v4023 > 1) && ((v2954 + v4023) < v30.length))) {
+									if (((v30[(v2954 + v4023)] >= 128) && (v30[(v2954 + v4023)] < 192))) {
+										v4023 = (v4023 - 1);
 										continue;
 									}
 									break;
 								}
 								break;
 							}
-							const v4079 = new Uint8Array(v4053);
-							let v4082 = 0;
-							let v4083 = v4079;
-							for (;; v4082 = (v4082 + 1)) {
-								if ((v4082 >= v4053)) {
+							const v4049 = new Uint8Array(v4023);
+							let v4052 = 0;
+							let v4053 = v4049;
+							for (;; v4052 = (v4052 + 1)) {
+								if ((v4052 >= v4023)) {
 									break;
 								}
-								v4083[v4082] = v30[(v2984 + v4082)];
+								v4053[v4052] = v30[(v2954 + v4052)];
 								continue;
 							}
-							let v4097 = 0;
-							let v4096;
-							for (;; v4097 = (v4097 + 1)) {
-								if ((v4097 >= v4083.length)) {
-									v4096 = true;
+							let v4067 = 0;
+							let v4066;
+							for (;; v4067 = (v4067 + 1)) {
+								if ((v4067 >= v4053.length)) {
+									v4066 = true;
 									break;
 								}
-								if (((v4083[v4097] < 32) || (v4083[v4097] === 127))) {
-									v4096 = false;
+								if (((v4053[v4067] < 32) || (v4053[v4067] === 127))) {
+									v4066 = false;
 									break;
 								}
 								continue;
 							}
-							let v4122;
-							if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v4083)) && v4096)) {
-								v4122 = (oro_utf8.decode(v4083));
+							let v4092;
+							if (((((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(v4053)) && v4066)) {
+								v4092 = (oro_utf8.decode(v4053));
 							} else {
-								let v4127 = 0;
-								let v4128 = "";
-								for (;; v4127 = (v4127 + 1)) {
-									if ((v4127 >= v4083.length)) {
+								let v4097 = 0;
+								let v4098 = "";
+								for (;; v4097 = (v4097 + 1)) {
+									if ((v4097 >= v4053.length)) {
 										break;
 									}
-									v4128 = (v4128 + ((v4083[v4127] === 10) ? "\\n" : ((v4083[v4127] === 13) ? "\\r" : ((v4083[v4127] === 9) ? "\\t" : (((v4083[v4127] < 32) || (v4083[v4127] > 126)) ? "?" : (String.fromCodePoint(v4083[v4127])))))));
+									v4098 = (v4098 + ((v4053[v4097] === 10) ? "\\n" : ((v4053[v4097] === 13) ? "\\r" : ((v4053[v4097] === 9) ? "\\t" : (((v4053[v4097] < 32) || (v4053[v4097] > 126)) ? "?" : (String.fromCodePoint(v4053[v4097])))))));
 									continue;
 								}
-								v4122 = v4128;
+								v4092 = v4098;
 							}
-							v4021 = (("found `" + v4122) + "`");
+							v3991 = (("found `" + v4092) + "`");
 						}
-						v4005 = v4021;
+						v3975 = v3991;
 					}
-					v3998 = ((v3021 + ", ") + v4005);
+					v3968 = ((v2991 + ", ") + v3975);
 				}
-				let v4184 = 0;
-				let v4185 = 1;
-				let v4186 = 1;
-				for (;; v4184 = (v4184 + 1)) {
-					if ((v4184 >= v2984)) {
+				let v4154 = 0;
+				let v4155 = 1;
+				let v4156 = 1;
+				for (;; v4154 = (v4154 + 1)) {
+					if ((v4154 >= v2954)) {
 						break;
 					}
-					if ((v30[v4184] === 10)) {
-						v4185 = (v4185 + 1);
-						v4186 = 1;
+					if ((v30[v4154] === 10)) {
+						v4155 = (v4155 + 1);
+						v4156 = 1;
 						continue;
 					}
-					if (((v30[v4184] >= 128) && (v30[v4184] < 192))) {
+					if (((v30[v4154] >= 128) && (v30[v4154] < 192))) {
 						continue;
 					}
-					v4186 = (v4186 + 1);
+					v4156 = (v4156 + 1);
 					continue;
 				}
-				console.log(("    " + ((((("line " + (String(v4185))) + ", column ") + (String(v4186))) + ": ") + v3998)));
+				console.log(("    " + ((((("line " + (String(v4155))) + ", column ") + (String(v4156))) + ": ") + v3968)));
 			}
 		}
 		continue;

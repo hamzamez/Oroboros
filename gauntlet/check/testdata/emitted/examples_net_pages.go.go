@@ -10,10 +10,10 @@ import "io"
 import "net/http"
 import "os"
 import "strconv"
-import "strings"
 import "sync"
 import "time"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -68,8 +68,85 @@ var oroGentbl5403c23793b59047___byte = []byte{99, 111, 110, 116, 101, 110, 116, 
 var oroGentbl87a446f8596599c9___byte = []byte{104, 116, 116, 112, 58, 47, 47}
 var oroGentbla77ab89e8fc49998___byte = []byte{104, 116, 116, 112, 115, 58, 47, 47}
 
+func GenCharsValue(v0 int) int {
+	if ((48 <= v0) && (v0 <= 57)) {
+		return (v0 - 48)
+	}
+	if ((97 <= v0) && (v0 <= 122)) {
+		return (v0 - 87)
+	}
+	if ((65 <= v0) && (v0 <= 90)) {
+		return (v0 - 55)
+	}
+	return 36
+}
+
+func GenFormatBefore(v0 string, v1 int, v2 string) string {
+	v4 := ([]byte(nil))
+	var v6 int = v1
+	var v5 string
+	for {
+		if (v6 < 0) {
+			v11 := (unsafe.String(unsafe.SliceData(v4), len(v4)))
+			v5 = v11
+			break
+		}
+		if (v6 == 0) {
+			v4 = append(v4, v2...)
+			v6 = (v6 - 1)
+			continue
+		}
+		v4 = append(v4, v0...)
+		v6 = (v6 - 1)
+		continue
+	}
+	return v5
+}
+
+func GenFormatMore(v0 string, v1 string, v2 int) string {
+	v4 := ([]byte(nil))
+	v4 = append(v4, v0...)
+	var v7 int = 0
+	var v6 string
+	for ; ; v7 = (v7 + 1) {
+		if (v7 >= v2) {
+			v12 := (unsafe.String(unsafe.SliceData(v4), len(v4)))
+			v6 = v12
+			break
+		}
+		v4 = append(v4, v1...)
+		continue
+	}
+	return v6
+}
+
+func GenFormatRight(v0 string, v1 int) string {
+	v4 := (v1 - int(GenFormatWidth(v0)))
+	if (v4 <= 0) {
+		return v0
+	}
+	return (GenFormatBefore(" ", v4, v0))
+}
+
+func GenFormatWidth(v0 string) int {
+	v1 := ([]byte(v0))
+	var v5 int = 0
+	var v6 int = 0
+	for ; ; v5 = (v5 + 1) {
+		if (v5 >= len(v1)) {
+			break
+		}
+		if ((int(v1[v5]) >= 128) && (int(v1[v5]) < 192)) {
+			continue
+		}
+		v6 = (v6 + 1)
+		continue
+	}
+	return v6
+}
+
 func GenLine(v0 string, v1 string, v2 string, v3 string) string {
-	return ((((((GenNextFormatMore(v0, " ", (4 - int(GenNextFormatWidth(v0))))) + (GenNextFormatRight(v1, 9))) + "  ") + v2) + "  ") + v3)
+	return ((((((GenFormatMore(v0, " ", (4 - int(GenFormatWidth(v0))))) + (GenFormatRight(v1, 9))) + "  ") + v2) + "  ") + v3)
 }
 
 func GenMain() {
@@ -510,83 +587,6 @@ default:
 	return 
 }
 
-func GenNextCharsValue(v0 int) int {
-	if ((48 <= v0) && (v0 <= 57)) {
-		return (v0 - 48)
-	}
-	if ((97 <= v0) && (v0 <= 122)) {
-		return (v0 - 87)
-	}
-	if ((65 <= v0) && (v0 <= 90)) {
-		return (v0 - 55)
-	}
-	return 36
-}
-
-func GenNextFormatBefore(v0 string, v1 int, v2 string) string {
-	v4 := (new(strings.Builder))
-	var v6 int = v1
-	var v5 string
-	for {
-		if (v6 < 0) {
-			v11 := (v4.String())
-			v5 = v11
-			break
-		}
-		if (v6 == 0) {
-			v4.WriteString(v2)
-			v6 = (v6 - 1)
-			continue
-		}
-		v4.WriteString(v0)
-		v6 = (v6 - 1)
-		continue
-	}
-	return v5
-}
-
-func GenNextFormatMore(v0 string, v1 string, v2 int) string {
-	v4 := (new(strings.Builder))
-	v4.WriteString(v0)
-	var v7 int = 0
-	var v6 string
-	for ; ; v7 = (v7 + 1) {
-		if (v7 >= v2) {
-			v12 := (v4.String())
-			v6 = v12
-			break
-		}
-		v4.WriteString(v1)
-		continue
-	}
-	return v6
-}
-
-func GenNextFormatRight(v0 string, v1 int) string {
-	v4 := (v1 - int(GenNextFormatWidth(v0)))
-	if (v4 <= 0) {
-		return v0
-	}
-	return (GenNextFormatBefore(" ", v4, v0))
-}
-
-func GenNextFormatWidth(v0 string) int {
-	v1 := ([]byte(v0))
-	var v5 int = 0
-	var v6 int = 0
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= len(v1)) {
-			break
-		}
-		if ((int(v1[v5]) >= 128) && (int(v1[v5]) < 192)) {
-			continue
-		}
-		v6 = (v6 + 1)
-		continue
-	}
-	return v6
-}
-
 func GenNextWebBegins(v0 []byte) bool {
 	var v6 int = 0
 	var v5 bool
@@ -1018,17 +1018,17 @@ func GenNextWebValue(v0 []byte, v1 int, v2 int) string {
 	if (utf8.Valid(v72)) {
 		return (string(v72))
 	}
-	v83 := (new(strings.Builder))
+	v83 := ([]byte(nil))
 	var v85 int = 0
 	var v84 string
 	for ; ; v85 = (v85 + 1) {
 		if (v85 >= len(v72)) {
-			v91 := (v83.String())
+			v91 := (unsafe.String(unsafe.SliceData(v83), len(v83)))
 			v84 = v91
 			break
 		}
 		if (int(v72[v85]) > 0) {
-			v83.WriteString((string(rune(int(v72[v85])))))
+			v83 = utf8.AppendRune(v83, rune(int(v72[v85])))
 			continue
 		}
 		continue
@@ -1050,11 +1050,11 @@ func GenNextWebWritten(v0 []byte, v1 int) bool {
 				break
 			}
 			var v36 bool
-			if (int(GenNextCharsValue(int(v0[(v5 + 1)]))) >= 16) {
+			if (int(GenCharsValue(int(v0[(v5 + 1)]))) >= 16) {
 				v36 = true
 			} else {
 				var v46 bool
-				if (int(GenNextCharsValue(int(v0[(v5 + 2)]))) >= 16) {
+				if (int(GenCharsValue(int(v0[(v5 + 2)]))) >= 16) {
 					v46 = true
 				} else {
 					var v55 bool

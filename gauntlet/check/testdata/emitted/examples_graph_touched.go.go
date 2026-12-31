@@ -4,7 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
-import "strings"
+import "unsafe"
 
 func GenMain() {
 	v1 := make([]uint16, 150000)
@@ -155,18 +155,18 @@ func GenMain() {
 		v323[v324] = uint32(e323)
 	}
 	fmt.Println((((("one of the farthest is " + (strconv.Itoa(v294))) + ", ") + (strconv.Itoa(len(v323)))) + " needs away:"))
-	v342 := (new(strings.Builder))
-	v342.WriteString("1000")
+	v342 := ([]byte(nil))
+	v342 = append(v342, "1000"...)
 	var v345 int = 0
 	var v344 string
 	for ; ; v345 = (v345 + 1) {
 		if (v345 >= len(v323)) {
-			v353 := (v342.String())
+			v353 := (unsafe.String(unsafe.SliceData(v342), len(v342)))
 			v344 = v353
 			break
 		}
-		v342.WriteString(" ")
-		v342.WriteString((strconv.Itoa(int(v99[int(v323[v345])]))))
+		v342 = append(v342, " "...)
+		v342 = append(v342, (strconv.Itoa(int(v99[int(v323[v345])])))...)
 		continue
 	}
 	fmt.Println(v344)

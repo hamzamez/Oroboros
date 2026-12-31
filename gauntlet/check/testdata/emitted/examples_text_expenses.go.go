@@ -7,8 +7,8 @@ import "math/big"
 import "math/bits"
 import "os"
 import "strconv"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -127,6 +127,144 @@ func GenCents(v0 string) (int, int) {
 	return v20, v21
 }
 
+func GenFormatDigitsFrom(v0 []byte, v1 int) int {
+	var v5 int = v1
+	for ; ; v5 = (v5 + 1) {
+		var v11 bool
+		if (v5 >= len(v0)) {
+			v11 = true
+		} else {
+			v17 := int(v0[v5])
+			v11 = (!((48 <= v17) && (v17 <= 57)))
+		}
+		if v11 {
+			break
+		}
+		continue
+	}
+	return v5
+}
+
+func GenFormatGrouped(v0 string, v1 string) string {
+	v2 := ([]byte(v0))
+	v3 := len(v2)
+	var v14 int
+	if ((v3 > 0) && (int(v2[0]) == 45)) {
+		v14 = 1
+	} else {
+		v14 = 0
+	}
+	v18 := int(GenFormatDigitsFrom(v2, v14))
+	var v29 int
+	if ((v18 < v3) && (int(v2[v18]) == 46)) {
+		v29 = int(GenFormatDigitsFrom(v2, (v18 + 1)))
+	} else {
+		v29 = v18
+	}
+	if ((v14 >= v18) || (v29 < v3)) {
+		return v0
+	}
+	v47 := ([]byte(v1))
+	v48 := len(v47)
+	var v51 int = 0
+	for ; ; v51 = (v51 + 1) {
+		if ((v51 >= v48) || (int(v47[v51]) >= 128)) {
+			break
+		}
+		continue
+	}
+	if ((v3 <= 16777216) && ((v48 <= 64) && (v51 >= v48))) {
+		return (GenFormatThrees(v2, v14, v18, v47))
+	}
+	v89 := ([]byte(nil))
+	var v91 int = 0
+	var v90 string
+	for ; ; v91 = (v91 + 1) {
+		if ((v91 >= v3) || (int(v2[v91]) > 127)) {
+			v103 := (unsafe.String(unsafe.SliceData(v89), len(v89)))
+			v90 = v103
+			break
+		}
+		v107 := ((v91 > v14) && ((v91 < v18) && (((v18 - v91) % 3) == 0)))
+		if v107 {
+			v89 = append(v89, v1...)
+			v89 = utf8.AppendRune(v89, rune(int(v2[v91])))
+			continue
+		}
+		v89 = utf8.AppendRune(v89, rune(int(v2[v91])))
+		continue
+	}
+	return v90
+}
+
+func GenFormatThrees(v0 []byte, v1 int, v2 int, v3 []byte) string {
+	v19 := len(v0)
+	v20 := len(v3)
+	v25 := (((v2 - v1) - 1) / 3)
+	v27 := (v19 + (v25 * v20))
+	v28 := make([]byte, v27)
+	var v31 int = 0
+	v32 := v28
+	for ; ; v31 = (v31 + 1) {
+		if (v31 >= v27) {
+			break
+		}
+		v32[v31] = byte(45)
+		continue
+	}
+	var v47 int = v1
+	var v48 int = v1
+	var v49 int = v25
+	var v50 int = ((v2 - v1) - (3 * v25))
+	v51 := v32
+	for ; ; v47 = (v47 + 1) {
+		if (v47 >= v19) {
+			break
+		}
+		if ((v50 == 0) && (v49 > 0)) {
+			var v84 int = 0
+			v85 := v51
+			for ; ; v84 = (v84 + 1) {
+				if (v84 >= v20) {
+					break
+				}
+				v85[(v48 + v84)] = byte(int(v3[v84]))
+				continue
+			}
+			v85[(v48 + v20)] = byte(int(v0[v47]))
+			v48, v49, v50, v51 = ((v48 + v20) + 1), (v49 - 1), 2, v85
+			continue
+		}
+		v51[v48] = byte(int(v0[v47]))
+		var v117 int
+		if (v50 > 0) {
+			v117 = (v50 - 1)
+		} else {
+			v117 = 0
+		}
+		v48, v50 = (v48 + 1), v117
+		continue
+	}
+	return (string(v51[0:(0)+(len(v51))]))
+}
+
+func GenFormatWidth(v0 string) int {
+	v1 := ([]byte(v0))
+	var v5 int = 0
+	var v6 int = 0
+	for ; ; v5 = (v5 + 1) {
+		if (v5 >= len(v1)) {
+			break
+		}
+		if ((int(v1[v5]) >= 128) && (int(v1[v5]) < 192)) {
+			continue
+		}
+		v6 = (v6 + 1)
+		continue
+	}
+	return v6
+}
+
 func GenMain() int {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -144,7 +282,7 @@ func GenMain() int {
 			fmt.Println(("expenses: " + ("cannot read " + v2[1])))
 			return 1
 		}
-		v29h, v30 := GenNextUtf16OfFile(v13)
+		v29h, v30 := GenUtf16OfFile(v13)
 		v29 := int(v29h)
 		if (v29 == 1) {
 			fmt.Println(("expenses: " + (v2[1] + " is no text")))
@@ -460,7 +598,7 @@ func GenMain() int {
 				} else {
 					v631 = v499[(v500 + (v614 - 1))]
 				}
-				v641 := (GenNextTextsPart(v498, v631, v499[(v500 + v614)]))
+				v641 := (GenTextPart(v498, v631, v499[(v500 + v614)]))
 				if ((v641 == "Category")) {
 					v612, v613 = 0, v614
 					break
@@ -492,7 +630,7 @@ func GenMain() int {
 				} else {
 					v686 = v499[(v500 + (v669 - 1))]
 				}
-				v696 := (GenNextTextsPart(v498, v686, v499[(v500 + v669)]))
+				v696 := (GenTextPart(v498, v686, v499[(v500 + v669)]))
 				if ((v696 == "Amount")) {
 					v667, v668 = 0, v669
 					break
@@ -537,7 +675,7 @@ func GenMain() int {
 					} else {
 						v758 = v499[(v500 + (v739 - 1))]
 					}
-					v768 := (GenNextTextsPart(v498, v758, v499[(v500 + v739)]))
+					v768 := (GenTextPart(v498, v758, v499[(v500 + v739)]))
 					v748 = v768
 				}
 				v741 = v748
@@ -546,8 +684,8 @@ func GenMain() int {
 			v738[v739] = e738
 		}
 		v770 := (GenNextCsvRowBy(v738, 44))
-		v774 := (new(strings.Builder))
-		v774.WriteString(v770)
+		v774 := ([]byte(nil))
+		v774 = append(v774, v770...)
 		var v783 int = 1
 		var v784 int = 0
 		var v785 int = 0
@@ -558,7 +696,7 @@ func GenMain() int {
 		var v779 string
 		for ; ; v783 = (v783 + 1) {
 			if ((v783 >= v712) || (v783 >= 1000000)) {
-				v816 := (v774.String())
+				v816 := (unsafe.String(unsafe.SliceData(v774), len(v774)))
 				v776, v779 = 0, v816
 				break
 			}
@@ -581,7 +719,7 @@ func GenMain() int {
 				v834 = ((v501[(v500 + v783)] - v844) <= v661)
 			}
 			if v834 {
-				v856 := (v774.String())
+				v856 := (unsafe.String(unsafe.SliceData(v774), len(v774)))
 				v776, v779 = (v783 + 1), v856
 				break
 			}
@@ -598,12 +736,12 @@ func GenMain() int {
 			} else {
 				v872 = v499[(v500 + (v869 - 1))]
 			}
-			v882 := (GenNextTextsPart(v498, v872, v499[(v500 + v869)]))
+			v882 := (GenTextPart(v498, v872, v499[(v500 + v869)]))
 			v883h, v884h := GenCents(v882)
 			v883 := int(v883h)
 			v884 := int(v884h)
 			if (v883 == 1) {
-				v890 := (v774.String())
+				v890 := (unsafe.String(unsafe.SliceData(v774), len(v774)))
 				v776, v779 = (v783 + 1), v890
 				break
 			}
@@ -620,12 +758,12 @@ func GenMain() int {
 			} else {
 				v905 = v499[(v500 + (v902 - 1))]
 			}
-			v915 := (GenNextTextsPart(v498, v905, v499[(v500 + v902)]))
-			v917 := (GenNextSplitCut(v915, "/"))
-			v925 := (GenNextTextsTrimmed(v917[0]))
+			v915 := (GenTextPart(v498, v905, v499[(v500 + v902)]))
+			v917 := (GenSplitCut(v915, "/"))
+			v925 := (GenTextTrimmed(v917[0]))
 			v926 := int(GenPlace2(v787, v784, v925))
 			if (v926 >= 64) {
-				v935 := (v774.String())
+				v935 := (unsafe.String(unsafe.SliceData(v774), len(v774)))
 				v776, v779 = (v783 + 1), v935
 				break
 			}
@@ -749,7 +887,7 @@ func GenMain() int {
 						} else {
 							v1143 = v499[(v500 + (v1140 - 1))]
 						}
-						v1153 := (GenNextTextsPart(v498, v1143, v499[(v500 + v1140)]))
+						v1153 := (GenTextPart(v498, v1143, v499[(v500 + v1140)]))
 						v1125 = v1153
 					}
 					v1119 = v1125
@@ -758,7 +896,7 @@ func GenMain() int {
 				v1116[v1117] = e1116
 			}
 			v1155 := (GenNextCsvRowBy(v1116, 44))
-			v774.WriteString(v1155)
+			v774 = append(v774, v1155...)
 			v784, v785, v787 = v954, (v785 + v884), v938
 			continue
 		}
@@ -894,7 +1032,7 @@ func GenMain() int {
 		v1343 := make([]int, n1343)
 		for v1344 := 0; v1344 < n1343; v1344++ {
 			var e1343 int
-			e1343 = int(GenNextFormatWidth(v1177[v1344]))
+			e1343 = int(GenFormatWidth(v1177[v1344]))
 			v1343[v1344] = e1343
 		}
 		v1348 := make([]int, 4)
@@ -914,12 +1052,12 @@ func GenMain() int {
 			v1352 = v1365
 			continue
 		}
-		v1378 := (new(strings.Builder))
+		v1378 := ([]byte(nil))
 		var v1380 int = 0
 		var v1379 string
 		for ; ; v1380 = (v1380 + 1) {
 			if (v1380 >= v1174) {
-				v1385 := (v1378.String())
+				v1385 := (unsafe.String(unsafe.SliceData(v1378), len(v1378)))
 				v1379 = v1385
 				break
 			}
@@ -928,7 +1066,7 @@ func GenMain() int {
 			v1399 := uint64(0)
 			for ; ; v1396 = (v1396 + 1) {
 				if (v1396 >= 4) {
-					v1378.WriteString("\n")
+					v1378 = append(v1378, "\n"...)
 					break
 				}
 				v1408 := ((v1380 * 4) + v1396)
@@ -941,11 +1079,11 @@ func GenMain() int {
 						if (!((0 < int(v1398)) || (((uint64(0) == v1398)) && ((v1423 < v1399))))) {
 							break
 						}
-						v1378.WriteString(" ")
+						v1378 = append(v1378, " "...)
 						v1423 = ((v1423 + uint64(1)))
 						continue
 					}
-					v1378.WriteString(v1177[v1408])
+					v1378 = append(v1378, v1177[v1408]...)
 					v1454l, v1454c := bits.Add64(uint64(v1411), uint64(2), 0)
 					v1454h := uint64(v1411 >> 63) + v1454c
 					v1456 := int(v1454h)
@@ -973,11 +1111,11 @@ func GenMain() int {
 						v1530 := int(v1486)
 						v1532 := int(v1527h)
 						v1533 := (v1530 + v1532)
-						v1378.WriteString(" ")
+						v1378 = append(v1378, " "...)
 						v1486, v1487 = uint64(v1533), v1527l
 						continue
 					}
-					v1378.WriteString(v1177[v1408])
+					v1378 = append(v1378, v1177[v1408]...)
 					v1398, v1399 = uint64(0), uint64(2)
 					continue
 				}
@@ -986,11 +1124,11 @@ func GenMain() int {
 					if (v1553 >= 0) {
 						break
 					}
-					v1378.WriteString(" ")
+					v1378 = append(v1378, " "...)
 					v1553 = 0
 					continue
 				}
-				v1378.WriteString(v1177[v1408])
+				v1378 = append(v1378, v1177[v1408]...)
 				v1398, v1399 = uint64(0), uint64(0)
 				continue
 			}
@@ -1080,7 +1218,7 @@ func GenMoney(v0 int) string {
 	} else {
 		v122 = ""
 	}
-	return (GenNextFormatGrouped((((v122 + (strconv.Itoa((v115 / 100)))) + ".") + (GenNumPlaces((v115 % 100), 2))), ","))
+	return (GenFormatGrouped((((v122 + (strconv.Itoa((v115 / 100)))) + ".") + (GenNumPlaces((v115 % 100), 2))), ","))
 }
 
 func GenNextCsvCounted2(v0 []byte, v1 int) (int, int) {
@@ -1124,24 +1262,24 @@ func GenNextCsvField(v0 string, v1 int) string {
 		continue
 	}
 	if v26 {
-		v67 := (new(strings.Builder))
-		v67.WriteString("\"")
+		v67 := ([]byte(nil))
+		v67 = append(v67, "\""...)
 		var v70 int = 0
 		var v71 int = 0
 		var v69 string
 		for ; ; v70 = (v70 + 1) {
 			if (v70 >= v24) {
-				v80 := (GenNextTextsPart(v23, v71, v24))
-				v67.WriteString(v80)
-				v67.WriteString("\"")
-				v84 := (v67.String())
+				v80 := (GenTextPart(v23, v71, v24))
+				v67 = append(v67, v80...)
+				v67 = append(v67, "\""...)
+				v84 := (unsafe.String(unsafe.SliceData(v67), len(v67)))
 				v69 = v84
 				break
 			}
 			if (int(v23[v70]) == 34) {
-				v93 := (GenNextTextsPart(v23, v71, v70))
-				v67.WriteString(v93)
-				v67.WriteString("\"")
+				v93 := (GenTextPart(v23, v71, v70))
+				v67 = append(v67, v93...)
+				v67 = append(v67, "\""...)
 				v71 = v70
 				continue
 			}
@@ -1202,13 +1340,13 @@ func GenNextCsvRowBy(v0 []string, v1 int) string {
 	if ((len(v0) == 1) && ((v0[0] == ""))) {
 		return "\"\"\r\n"
 	}
-	v46 := (new(strings.Builder))
+	v46 := ([]byte(nil))
 	var v48 int = 0
 	var v47 string
 	for ; ; v48 = (v48 + 1) {
 		if (v48 >= len(v0)) {
-			v46.WriteString("\r\n")
-			v56 := (v46.String())
+			v46 = append(v46, "\r\n"...)
+			v56 := (unsafe.String(unsafe.SliceData(v46), len(v46)))
 			v47 = v56
 			break
 		}
@@ -1218,9 +1356,9 @@ func GenNextCsvRowBy(v0 []string, v1 int) string {
 		} else {
 			v63 = (string(rune(v1)))
 		}
-		v46.WriteString(v63)
+		v46 = append(v46, v63...)
 		v70 := (GenNextCsvField(v0[v48], v1))
-		v46.WriteString(v70)
+		v46 = append(v46, v70...)
 		continue
 	}
 	return v47
@@ -1242,456 +1380,17 @@ func GenNextCsvSaid(v0 int, v1 int) string {
 	if (v0 == 4) {
 		return ((("line " + (strconv.Itoa(v1))) + ": ") + "the bytes are no UTF-8")
 	}
-	return ((("line " + (strconv.Itoa(v1))) + ": ") + "a row longer than this program takes, or a quote that has no other")
-}
-
-func GenNextFormatDigitsFrom(v0 []byte, v1 int) int {
-	var v5 int = v1
-	for ; ; v5 = (v5 + 1) {
-		var v11 bool
-		if (v5 >= len(v0)) {
-			v11 = true
-		} else {
-			v17 := int(v0[v5])
-			v11 = (!((48 <= v17) && (v17 <= 57)))
-		}
-		if v11 {
-			break
-		}
-		continue
+	if (v0 == 5) {
+		return ((("line " + (strconv.Itoa(v1))) + ": ") + "a row longer than this program takes, or a quote that has no other")
 	}
-	return v5
-}
-
-func GenNextFormatGrouped(v0 string, v1 string) string {
-	v2 := ([]byte(v0))
-	v3 := len(v2)
-	var v14 int
-	if ((v3 > 0) && (int(v2[0]) == 45)) {
-		v14 = 1
-	} else {
-		v14 = 0
+	if (v0 == 6) {
+		v73 := ("no column is named " + "")
+		return v73
 	}
-	v18 := int(GenNextFormatDigitsFrom(v2, v14))
-	var v29 int
-	if ((v18 < v3) && (int(v2[v18]) == 46)) {
-		v29 = int(GenNextFormatDigitsFrom(v2, (v18 + 1)))
-	} else {
-		v29 = v18
+	if (v0 == 7) {
+		return ((("row " + ((*big.Int)(nil).String())) + " has no ") + "")
 	}
-	if ((v14 >= v18) || (v29 < v3)) {
-		return v0
-	}
-	v47 := ([]byte(v1))
-	v48 := len(v47)
-	var v51 int = 0
-	for ; ; v51 = (v51 + 1) {
-		if ((v51 >= v48) || (int(v47[v51]) >= 128)) {
-			break
-		}
-		continue
-	}
-	if ((v3 <= 16777216) && ((v48 <= 64) && (v51 >= v48))) {
-		return (GenNextFormatThrees(v2, v14, v18, v47))
-	}
-	v89 := (new(strings.Builder))
-	var v91 int = 0
-	var v90 string
-	for ; ; v91 = (v91 + 1) {
-		if ((v91 >= v3) || (int(v2[v91]) > 127)) {
-			v103 := (v89.String())
-			v90 = v103
-			break
-		}
-		v107 := ((v91 > v14) && ((v91 < v18) && (((v18 - v91) % 3) == 0)))
-		if v107 {
-			v89.WriteString(v1)
-			v89.WriteString((string(rune(int(v2[v91])))))
-			continue
-		}
-		v89.WriteString((string(rune(int(v2[v91])))))
-		continue
-	}
-	return v90
-}
-
-func GenNextFormatThrees(v0 []byte, v1 int, v2 int, v3 []byte) string {
-	v19 := len(v0)
-	v20 := len(v3)
-	v25 := (((v2 - v1) - 1) / 3)
-	v27 := (v19 + (v25 * v20))
-	v28 := make([]byte, v27)
-	var v31 int = 0
-	v32 := v28
-	for ; ; v31 = (v31 + 1) {
-		if (v31 >= v27) {
-			break
-		}
-		v32[v31] = byte(45)
-		continue
-	}
-	var v47 int = v1
-	var v48 int = v1
-	var v49 int = v25
-	var v50 int = ((v2 - v1) - (3 * v25))
-	v51 := v32
-	for ; ; v47 = (v47 + 1) {
-		if (v47 >= v19) {
-			break
-		}
-		if ((v50 == 0) && (v49 > 0)) {
-			var v84 int = 0
-			v85 := v51
-			for ; ; v84 = (v84 + 1) {
-				if (v84 >= v20) {
-					break
-				}
-				v85[(v48 + v84)] = byte(int(v3[v84]))
-				continue
-			}
-			v85[(v48 + v20)] = byte(int(v0[v47]))
-			v48, v49, v50, v51 = ((v48 + v20) + 1), (v49 - 1), 2, v85
-			continue
-		}
-		v51[v48] = byte(int(v0[v47]))
-		var v117 int
-		if (v50 > 0) {
-			v117 = (v50 - 1)
-		} else {
-			v117 = 0
-		}
-		v48, v50 = (v48 + 1), v117
-		continue
-	}
-	return (string(v51[0:(0)+(len(v51))]))
-}
-
-func GenNextFormatWidth(v0 string) int {
-	v1 := ([]byte(v0))
-	var v5 int = 0
-	var v6 int = 0
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= len(v1)) {
-			break
-		}
-		if ((int(v1[v5]) >= 128) && (int(v1[v5]) < 192)) {
-			continue
-		}
-		v6 = (v6 + 1)
-		continue
-	}
-	return v6
-}
-
-func GenNextSplitCut(v0 string, v1 string) []string {
-	v7 := ([]byte(v0))
-	v8 := ([]byte(v1))
-	v9 := len(v7)
-	v10 := len(v8)
-	if (v9 > 1099511627776) {
-		panic("split.cut: a text of more than a terabyte")
-	}
-	if (v10 > 1099511627776) {
-		panic("split.cut: a separator of more than a terabyte")
-	}
-	v29 := make([]byte, v9)
-	var v33 int = 0
-	var v34 int = 0
-	v35 := v29
-	for ; ; v33 = (v33 + 1) {
-		if (v33 >= v9) {
-			break
-		}
-		if ((v33 >= v34) && ((v33 <= (v9 - v10)) && (GenNextSplitHere(v7, v8, v33)))) {
-			v35[v33] = byte(1)
-			v34 = (v33 + v10)
-			continue
-		}
-		continue
-	}
-	var v74 int = 0
-	var v75 int = 0
-	for ; ; v74 = (v74 + 1) {
-		if (v74 >= len(v35)) {
-			break
-		}
-		var v94 int
-		if (int(v35[v74]) == 1) {
-			v94 = (v75 + 1)
-		} else {
-			v94 = v75
-		}
-		v75 = v94
-		continue
-	}
-	if (v75 > 2147483638) {
-		panic("split.cut: more pieces than a table holds on every target")
-	}
-	v109 := (v75 + 1)
-	v110 := make([]string, v109)
-	var v113 int = 0
-	v114 := v110
-	for ; ; v113 = (v113 + 1) {
-		if (v113 >= v109) {
-			break
-		}
-		v114[v113] = ""
-		continue
-	}
-	var v128 int = 0
-	var v129 int = 0
-	var v130 int = 0
-	v131 := v114
-	for {
-		if (v128 >= v9) {
-			v147 := (GenNextTextsPart(v7, v129, v9))
-			v131[v130] = v147
-			break
-		}
-		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
-			v173 := (GenNextTextsPart(v7, v129, v128))
-			v131[v130] = v173
-			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
-			continue
-		}
-		v128 = (v128 + 1)
-		continue
-	}
-	return v131
-}
-
-func GenNextSplitFits(v0 []string, v1 string) bool {
-	v7 := ([]byte(v1))
-	v8 := len(v0)
-	var v13 int = 0
-	var v12 bool
-	for ; ; v13 = (v13 + 1) {
-		if (v13 >= v8) {
-			v12 = true
-			break
-		}
-		var v23 string
-		if (v13 == (v8 - 1)) {
-			v23 = v0[v13]
-		} else {
-			v23 = (v0[v13] + v1)
-		}
-		v31 := ([]byte(v23))
-		v32 := int(GenNextSplitNext(v31, v7))
-		var v38 bool
-		if (v13 == (v8 - 1)) {
-			v38 = (v32 == len(v31))
-		} else {
-			v38 = (v32 == (len(v31) - len(v7)))
-		}
-		if v38 {
-			continue
-		}
-		v12 = false
-		break
-	}
-	return v12
-}
-
-func GenNextSplitHere(v0 []byte, v1 []byte, v2 int) bool {
-	if (v2 > (len(v0) - len(v1))) {
-		return false
-	}
-	var v17 int = 0
-	var v16 bool
-	for ; ; v17 = (v17 + 1) {
-		if (v17 >= len(v1)) {
-			v16 = true
-			break
-		}
-		if (!(int(v0[(v2 + v17)]) == int(v1[v17]))) {
-			v16 = false
-			break
-		}
-		continue
-	}
-	return v16
-}
-
-func GenNextSplitJoin(v0 []string, v1 string) string {
-	v10 := (new(strings.Builder))
-	var v12 int = 0
-	var v11 string
-	for ; ; v12 = (v12 + 1) {
-		if (v12 >= len(v0)) {
-			v18 := (v10.String())
-			v11 = v18
-			break
-		}
-		var v25 string
-		if (v12 == 0) {
-			v25 = ""
-		} else {
-			v25 = v1
-		}
-		v10.WriteString(v25)
-		v10.WriteString(v0[v12])
-		continue
-	}
-	return v11
-}
-
-func GenNextSplitNext(v0 []byte, v1 []byte) int {
-	var v4 int = 0
-	for ; ; v4 = (v4 + 1) {
-		if (v4 >= len(v0)) {
-			break
-		}
-		if (GenNextSplitHere(v0, v1, v4)) {
-			break
-		}
-		continue
-	}
-	return v4
-}
-
-func GenNextTextsInner(v0 []byte) (int, int) {
-	v1 := len(v0)
-	var v4 int = 0
-	for ; ; v4 = (v4 + 1) {
-		var v9 bool
-		if (v4 < v1) {
-			v12 := int(v0[v4])
-			v9 = ((v12 == 32) || ((9 <= v12) && (v12 <= 13)))
-		} else {
-			v9 = false
-		}
-		if v9 {
-			continue
-		}
-		break
-	}
-	var v35 int = v1
-	for {
-		var v39 bool
-		if (v35 > v4) {
-			v44 := int(v0[(v35 - 1)])
-			v39 = ((v44 == 32) || ((9 <= v44) && (v44 <= 13)))
-		} else {
-			v39 = false
-		}
-		if v39 {
-			v35 = (v35 - 1)
-			continue
-		}
-		break
-	}
-	return v4, v35
-}
-
-func GenNextTextsPart(v0 []byte, v1 int, v2 int) string {
-	var n7 int = (v2 - v1)
-	v7 := make([]byte, n7)
-	for v8 := 0; v8 < n7; v8++ {
-		var e7 int
-		e7 = int(v0[int(((uint64(v1) + uint64(v8))))])
-		v7[v8] = byte(e7)
-	}
-	if (utf8.Valid(v7)) {
-		return (string(v7))
-	}
-	panic("a text cut inside a character")
-}
-
-func GenNextTextsTrimmed(v0 string) string {
-	v1 := ([]byte(v0))
-	v2h, v3h := GenNextTextsInner(v1)
-	v2 := int(v2h)
-	v3 := int(v3h)
-	if ((v2 == 0) && (v3 == len(v1))) {
-		return v0
-	}
-	v13 := (GenNextTextsPart(v1, v2, v3))
-	return v13
-}
-
-func GenNextUtf16Decode(v0 []uint16) (int, string) {
-	v4 := len(v0)
-	v7 := (new(strings.Builder))
-	var v10 int = 0
-	var v8 int
-	var v9 string
-	for {
-		if (v10 >= v4) {
-			v16 := (v7.String())
-			v8, v9 = 0, v16
-			break
-		}
-		if (int(v0[v10]) < 55296) {
-			v7.WriteString((string(rune(int(v0[v10])))))
-			v10 = (v10 + 1)
-			continue
-		}
-		if (int(v0[v10]) > 57343) {
-			v7.WriteString((string(rune(int(v0[v10])))))
-			v10 = (v10 + 1)
-			continue
-		}
-		if ((int(v0[v10]) <= 56319) && ((v10 < (v4 - 1)) && ((int(v0[(v10 + 1)]) >= 56320) && (int(v0[(v10 + 1)]) <= 57343)))) {
-			v7.WriteString((string(rune(((65536 + (1024 * (int(v0[v10]) - 55296))) + (int(v0[(v10 + 1)]) - 56320))))))
-			v10 = (v10 + 2)
-			continue
-		}
-		v8, v9 = 1, ""
-		break
-	}
-	return v8, v9
-}
-
-func GenNextUtf16OfFile(v0 []byte) (int, string) {
-	v1 := len(v0)
-	if ((v1 >= 2) && ((int(v0[0]) == 255) && (int(v0[1]) == 254))) {
-		if ((v1 & 1) == 0) {
-			var n32 int = (((v1 >> 1) - 2) + 1)
-			v32 := make([]uint16, n32)
-			for v33 := 0; v33 < n32; v33++ {
-				var e32 int
-				e32 = (int(v0[((2 * v33) + 2)]) + (256 * int(v0[((2 * v33) + 3)])))
-				v32[v33] = uint16(e32)
-			}
-			v47h, v48 := GenNextUtf16Decode(v32)
-			v47 := int(v47h)
-			return v47, v48
-		}
-		return 1, ""
-	}
-	if ((v1 >= 2) && ((int(v0[0]) == 254) && (int(v0[1]) == 255))) {
-		if ((v1 & 1) == 0) {
-			var n84 int = (((v1 >> 1) - 2) + 1)
-			v84 := make([]uint16, n84)
-			for v85 := 0; v85 < n84; v85++ {
-				var e84 int
-				e84 = ((256 * int(v0[((2 * v85) + 2)])) + int(v0[((2 * v85) + 3)]))
-				v84[v85] = uint16(e84)
-			}
-			v99h, v100 := GenNextUtf16Decode(v84)
-			v99 := int(v99h)
-			return v99, v100
-		}
-		return 1, ""
-	}
-	if ((v1 >= 3) && ((int(v0[0]) == 239) && ((int(v0[1]) == 187) && (int(v0[2]) == 191)))) {
-		var n137 int = ((v1 - 4) + 1)
-		v137 := make([]byte, n137)
-		for v138 := 0; v138 < n137; v138++ {
-			var e137 int
-			e137 = int(v0[(v138 + 3)])
-			v137[v138] = byte(e137)
-		}
-		if (utf8.Valid(v137)) {
-			return 0, (string(v137))
-		}
-		return 1, ""
-	}
-	if (utf8.Valid(v0)) {
-		return 0, (string(v0))
-	}
-	return 1, ""
+	return (((((("row " + ((*big.Int)(nil).String())) + ": ") + "") + " cannot be \"") + "") + "\"")
 }
 
 func GenNumPlaces(v0 int, v1 int) string {
@@ -1769,19 +1468,330 @@ func GenSeparator(v0 []byte) int {
 	return v5
 }
 
+func GenSplitCut(v0 string, v1 string) []string {
+	v7 := ([]byte(v0))
+	v8 := ([]byte(v1))
+	v9 := len(v7)
+	v10 := len(v8)
+	if (v9 > 1099511627776) {
+		panic("split.cut: a text of more than a terabyte")
+	}
+	if (v10 > 1099511627776) {
+		panic("split.cut: a separator of more than a terabyte")
+	}
+	v29 := make([]byte, v9)
+	var v33 int = 0
+	var v34 int = 0
+	v35 := v29
+	for ; ; v33 = (v33 + 1) {
+		if (v33 >= v9) {
+			break
+		}
+		if ((v33 >= v34) && ((v33 <= (v9 - v10)) && (GenSplitHere(v7, v8, v33)))) {
+			v35[v33] = byte(1)
+			v34 = (v33 + v10)
+			continue
+		}
+		continue
+	}
+	var v74 int = 0
+	var v75 int = 0
+	for ; ; v74 = (v74 + 1) {
+		if (v74 >= len(v35)) {
+			break
+		}
+		var v94 int
+		if (int(v35[v74]) == 1) {
+			v94 = (v75 + 1)
+		} else {
+			v94 = v75
+		}
+		v75 = v94
+		continue
+	}
+	if (v75 > 2147483638) {
+		panic("split.cut: more pieces than a table holds on every target")
+	}
+	v109 := (v75 + 1)
+	v110 := make([]string, v109)
+	var v113 int = 0
+	v114 := v110
+	for ; ; v113 = (v113 + 1) {
+		if (v113 >= v109) {
+			break
+		}
+		v114[v113] = ""
+		continue
+	}
+	var v128 int = 0
+	var v129 int = 0
+	var v130 int = 0
+	v131 := v114
+	for {
+		if (v128 >= v9) {
+			v147 := (GenTextPart(v7, v129, v9))
+			v131[v130] = v147
+			break
+		}
+		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
+			v173 := (GenTextPart(v7, v129, v128))
+			v131[v130] = v173
+			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
+			continue
+		}
+		v128 = (v128 + 1)
+		continue
+	}
+	return v131
+}
+
+func GenSplitFits(v0 []string, v1 string) bool {
+	v7 := ([]byte(v1))
+	v8 := len(v0)
+	var v13 int = 0
+	var v12 bool
+	for ; ; v13 = (v13 + 1) {
+		if (v13 >= v8) {
+			v12 = true
+			break
+		}
+		var v23 string
+		if (v13 == (v8 - 1)) {
+			v23 = v0[v13]
+		} else {
+			v23 = (v0[v13] + v1)
+		}
+		v31 := ([]byte(v23))
+		v32 := int(GenSplitNext(v31, v7))
+		var v38 bool
+		if (v13 == (v8 - 1)) {
+			v38 = (v32 == len(v31))
+		} else {
+			v38 = (v32 == (len(v31) - len(v7)))
+		}
+		if v38 {
+			continue
+		}
+		v12 = false
+		break
+	}
+	return v12
+}
+
+func GenSplitHere(v0 []byte, v1 []byte, v2 int) bool {
+	if (v2 > (len(v0) - len(v1))) {
+		return false
+	}
+	var v17 int = 0
+	var v16 bool
+	for ; ; v17 = (v17 + 1) {
+		if (v17 >= len(v1)) {
+			v16 = true
+			break
+		}
+		if (!(int(v0[(v2 + v17)]) == int(v1[v17]))) {
+			v16 = false
+			break
+		}
+		continue
+	}
+	return v16
+}
+
+func GenSplitJoin(v0 []string, v1 string) string {
+	v10 := ([]byte(nil))
+	var v12 int = 0
+	var v11 string
+	for ; ; v12 = (v12 + 1) {
+		if (v12 >= len(v0)) {
+			v18 := (unsafe.String(unsafe.SliceData(v10), len(v10)))
+			v11 = v18
+			break
+		}
+		var v25 string
+		if (v12 == 0) {
+			v25 = ""
+		} else {
+			v25 = v1
+		}
+		v10 = append(v10, v25...)
+		v10 = append(v10, v0[v12]...)
+		continue
+	}
+	return v11
+}
+
+func GenSplitNext(v0 []byte, v1 []byte) int {
+	var v4 int = 0
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= len(v0)) {
+			break
+		}
+		if (GenSplitHere(v0, v1, v4)) {
+			break
+		}
+		continue
+	}
+	return v4
+}
+
+func GenTextInner(v0 []byte) (int, int) {
+	v1 := len(v0)
+	var v4 int = 0
+	for ; ; v4 = (v4 + 1) {
+		var v9 bool
+		if (v4 < v1) {
+			v12 := int(v0[v4])
+			v9 = ((v12 == 32) || ((9 <= v12) && (v12 <= 13)))
+		} else {
+			v9 = false
+		}
+		if v9 {
+			continue
+		}
+		break
+	}
+	var v35 int = v1
+	for {
+		var v39 bool
+		if (v35 > v4) {
+			v44 := int(v0[(v35 - 1)])
+			v39 = ((v44 == 32) || ((9 <= v44) && (v44 <= 13)))
+		} else {
+			v39 = false
+		}
+		if v39 {
+			v35 = (v35 - 1)
+			continue
+		}
+		break
+	}
+	return v4, v35
+}
+
+func GenTextPart(v0 []byte, v1 int, v2 int) string {
+	var n7 int = (v2 - v1)
+	v7 := make([]byte, n7)
+	for v8 := 0; v8 < n7; v8++ {
+		var e7 int
+		e7 = int(v0[int(((uint64(v1) + uint64(v8))))])
+		v7[v8] = byte(e7)
+	}
+	if (utf8.Valid(v7)) {
+		return (string(v7))
+	}
+	panic("a text cut inside a character")
+}
+
+func GenTextTrimmed(v0 string) string {
+	v1 := ([]byte(v0))
+	v2h, v3h := GenTextInner(v1)
+	v2 := int(v2h)
+	v3 := int(v3h)
+	if ((v2 == 0) && (v3 == len(v1))) {
+		return v0
+	}
+	v13 := (GenTextPart(v1, v2, v3))
+	return v13
+}
+
 func GenTidy(v0 string) string {
-	v2 := (GenNextSplitCut(v0, "/"))
+	v2 := (GenSplitCut(v0, "/"))
 	var n9 int = len(v2)
 	v9 := make([]string, n9)
 	for v10 := 0; v10 < n9; v10++ {
 		var e9 string
-		v12 := (GenNextTextsTrimmed(v2[v10]))
+		v12 := (GenTextTrimmed(v2[v10]))
 		e9 = v12
 		v9[v10] = e9
 	}
-	if (GenNextSplitFits(v9, "/")) {
-		return (GenNextSplitJoin(v9, "/"))
+	if (GenSplitFits(v9, "/")) {
+		return (GenSplitJoin(v9, "/"))
 	}
 	return v0
+}
+
+func GenUtf16Decode(v0 []uint16) (int, string) {
+	v4 := len(v0)
+	v7 := ([]byte(nil))
+	var v10 int = 0
+	var v8 int
+	var v9 string
+	for {
+		if (v10 >= v4) {
+			v16 := (unsafe.String(unsafe.SliceData(v7), len(v7)))
+			v8, v9 = 0, v16
+			break
+		}
+		if (int(v0[v10]) < 55296) {
+			v7 = utf8.AppendRune(v7, rune(int(v0[v10])))
+			v10 = (v10 + 1)
+			continue
+		}
+		if (int(v0[v10]) > 57343) {
+			v7 = utf8.AppendRune(v7, rune(int(v0[v10])))
+			v10 = (v10 + 1)
+			continue
+		}
+		if ((int(v0[v10]) <= 56319) && ((v10 < (v4 - 1)) && ((int(v0[(v10 + 1)]) >= 56320) && (int(v0[(v10 + 1)]) <= 57343)))) {
+			v7 = utf8.AppendRune(v7, rune(((65536 + (1024 * (int(v0[v10]) - 55296))) + (int(v0[(v10 + 1)]) - 56320))))
+			v10 = (v10 + 2)
+			continue
+		}
+		v8, v9 = 1, ""
+		break
+	}
+	return v8, v9
+}
+
+func GenUtf16OfFile(v0 []byte) (int, string) {
+	v1 := len(v0)
+	if ((v1 >= 2) && ((int(v0[0]) == 255) && (int(v0[1]) == 254))) {
+		if ((v1 & 1) == 0) {
+			var n32 int = (((v1 >> 1) - 2) + 1)
+			v32 := make([]uint16, n32)
+			for v33 := 0; v33 < n32; v33++ {
+				var e32 int
+				e32 = (int(v0[((2 * v33) + 2)]) + (256 * int(v0[((2 * v33) + 3)])))
+				v32[v33] = uint16(e32)
+			}
+			v47h, v48 := GenUtf16Decode(v32)
+			v47 := int(v47h)
+			return v47, v48
+		}
+		return 1, ""
+	}
+	if ((v1 >= 2) && ((int(v0[0]) == 254) && (int(v0[1]) == 255))) {
+		if ((v1 & 1) == 0) {
+			var n84 int = (((v1 >> 1) - 2) + 1)
+			v84 := make([]uint16, n84)
+			for v85 := 0; v85 < n84; v85++ {
+				var e84 int
+				e84 = ((256 * int(v0[((2 * v85) + 2)])) + int(v0[((2 * v85) + 3)]))
+				v84[v85] = uint16(e84)
+			}
+			v99h, v100 := GenUtf16Decode(v84)
+			v99 := int(v99h)
+			return v99, v100
+		}
+		return 1, ""
+	}
+	if ((v1 >= 3) && ((int(v0[0]) == 239) && ((int(v0[1]) == 187) && (int(v0[2]) == 191)))) {
+		var n137 int = ((v1 - 4) + 1)
+		v137 := make([]byte, n137)
+		for v138 := 0; v138 < n137; v138++ {
+			var e137 int
+			e137 = int(v0[(v138 + 3)])
+			v137[v138] = byte(e137)
+		}
+		if (utf8.Valid(v137)) {
+			return 0, (string(v137))
+		}
+		return 1, ""
+	}
+	if (utf8.Valid(v0)) {
+		return 0, (string(v0))
+	}
+	return 1, ""
 }
 

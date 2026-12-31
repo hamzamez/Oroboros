@@ -116,46 +116,45 @@ func GenMain() {
 					if (v146 >= 0) {
 						break
 					}
-					v152 := []byte{}
-					v147[v146] = byte(int(v152[v146]))
+					v147[v146] = byte(0)
 					continue
 				}
-				v157 := (v101.Sum(v147))
-				v162 := (int(v157[19]) & 15)
-				var v188 int = 0
-				var v189 int = v53
-				var v190 int = 1
-				var v191 int = 10
-				for ; ; v188 = (v188 + 1) {
-					if (v189 == 0) {
+				v156 := (v101.Sum(v147))
+				v161 := (int(v156[19]) & 15)
+				var v187 int = 0
+				var v188 int = v53
+				var v189 int = 1
+				var v190 int = 10
+				for ; ; v187 = (v187 + 1) {
+					if (v188 == 0) {
 						break
 					}
-					if (v188 >= 63) {
+					if (v187 >= 63) {
 						break
 					}
-					var v201 int
-					if ((v189 & 1) == 1) {
-						v201 = (v190 * v191)
+					var v200 int
+					if ((v188 & 1) == 1) {
+						v200 = (v189 * v190)
 					} else {
-						v201 = v190
+						v200 = v189
 					}
-					v204 := (v189 >> 1)
-					var v207 int
-					if (v204 > 0) {
-						v207 = (v191 * v191)
+					v203 := (v188 >> 1)
+					var v206 int
+					if (v203 > 0) {
+						v206 = (v190 * v190)
 					} else {
-						v207 = v191
+						v206 = v190
 					}
-					v189, v190, v191 = v204, v201, v207
+					v188, v189, v190 = v203, v200, v206
 					continue
 				}
-				fmt.Printf("%0*d\n", v53, ((((((int(v157[v162]) & 127) * 16777216) + (int(v157[(v162 + 1)]) * 65536)) + (int(v157[(v162 + 2)]) * 256)) + int(v157[(v162 + 3)])) % v190))
+				fmt.Printf("%0*d\n", v53, ((((((int(v156[v161]) & 127) * 16777216) + (int(v156[(v161 + 1)]) * 65536)) + (int(v156[(v161 + 2)]) * 256)) + int(v156[(v161 + 3)])) % v189))
 				v89 = 0
 			}
 			v30 = v89
 		} else {
-			v217 := (os.Stderr)
-			fmt.Fprintln(v217, "totp: the secret is no base32:", v28)
+			v216 := (os.Stderr)
+			fmt.Fprintln(v216, "totp: the secret is no base32:", v28)
 			v30 = 1
 		}
 		v11 = v30

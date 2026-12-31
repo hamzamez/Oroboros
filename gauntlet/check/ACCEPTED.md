@@ -18870,3 +18870,437 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-31 — on 535ca66fe, with uncommitted changes
+
+**Reason:** Twenty-three library modules leave next, their names bare; a character is written at the end of a growing text, on Go in a []byte and on Windows by a routine of its own; a CSV row too short is refused; a moment's text laid out once
+
+2864 runs: 1539 emitted, 1325 refused; 33135 of 33137 integer operations bounded, 10882 of 11144 loops proven. compiler pass, differential pass, tooling pass.
+
+425 change(s):
+
+- emitted text changed — `examples/access/who.oro browser`
+- compiler output changed — `examples/access/who.oro browser`
+- emitted text changed — `examples/access/who.oro go`
+- compiler output changed — `examples/access/who.oro go`
+- emitted text changed — `examples/access/who.oro java`
+- compiler output changed — `examples/access/who.oro java`
+- emitted text changed — `examples/access/who.oro windows`
+- compiler output changed — `examples/access/who.oro windows`
+- emitted text changed — `examples/codec/asn1of.oro go`
+- emitted text changed — `examples/codec/base32law.oro go`
+- emitted text changed — `examples/codec/base32law.oro windows`
+- compiler output changed — `examples/codec/base32law.oro windows`
+- emitted text changed — `examples/codec/base64law.oro go`
+- emitted text changed — `examples/codec/base64law.oro windows`
+- compiler output changed — `examples/codec/base64law.oro windows`
+- compiler output changed — `examples/codec/codefile.oro browser`
+- emitted text changed — `examples/codec/codefile.oro go`
+- compiler output changed — `examples/codec/codefile.oro java`
+- emitted text changed — `examples/codec/codefile.oro windows`
+- emitted text changed — `examples/codec/hexlaw.oro windows`
+- emitted text changed — `examples/codec/huffman.oro go`
+- emitted text changed — `examples/codec/huffman.oro windows`
+- emitted text changed — `examples/codec/utf16law.oro go`
+- emitted text changed — `examples/codec/utf16law.oro windows`
+- compiler output changed — `examples/codec/utf16law.oro windows`
+- emitted text changed — `examples/containers/sched.oro go`
+- emitted text changed — `examples/containers/sched.oro windows`
+- emitted text changed — `examples/containers/schedule.oro go`
+- emitted text changed — `examples/containers/schedule.oro windows`
+- emitted text changed — `examples/crypto/totp.oro go`
+- compiler output changed — `examples/files/column.oro browser`
+- emitted text changed — `examples/files/column.oro go`
+- compiler output changed — `examples/files/column.oro java`
+- emitted text changed — `examples/files/column.oro windows`
+- compiler output changed — `examples/files/column.oro windows`
+- compiler output changed — `examples/files/copy.oro browser`
+- emitted text changed — `examples/files/copy.oro go`
+- compiler output changed — `examples/files/copy.oro java`
+- emitted text changed — `examples/files/copy.oro windows`
+- compiler output changed — `examples/files/du.oro browser`
+- compiler output changed — `examples/files/du.oro java`
+- emitted text changed — `examples/files/du.oro windows`
+- compiler output changed — `examples/files/ls.oro browser`
+- emitted text changed — `examples/files/ls.oro go`
+- compiler output changed — `examples/files/ls.oro go`
+- compiler output changed — `examples/files/ls.oro java`
+- emitted text changed — `examples/files/ls.oro windows`
+- compiler output changed — `examples/files/ls.oro windows`
+- compiler output changed — `examples/files/photos.oro browser`
+- emitted text changed — `examples/files/photos.oro go`
+- compiler output changed — `examples/files/photos.oro go`
+- compiler output changed — `examples/files/photos.oro java`
+- emitted text changed — `examples/files/photos.oro windows`
+- compiler output changed — `examples/files/photos.oro windows`
+- emitted text changed — `examples/graph/fares.oro windows`
+- emitted text changed — `examples/graph/freight.oro go`
+- emitted text changed — `examples/graph/freight.oro windows`
+- emitted text changed — `examples/graph/ladder.oro go`
+- emitted text changed — `examples/graph/ladder.oro windows`
+- emitted text changed — `examples/graph/touched.oro go`
+- emitted text changed — `examples/graph/touched.oro windows`
+- emitted text changed — `examples/io/hexd.oro go`
+- emitted text changed — `examples/io/hexd.oro windows`
+- compiler output changed — `examples/io/hexd.oro windows`
+- compiler output changed — `examples/json/fleet.oro browser`
+- emitted text changed — `examples/json/fleet.oro go`
+- compiler output changed — `examples/json/fleet.oro java`
+- emitted text changed — `examples/json/fleet.oro windows`
+- emitted text changed — `examples/json/squeeze.oro go`
+- emitted text changed — `examples/json/squeeze.oro windows`
+- new source — `examples/json/tasks.oro browser`
+- new source — `examples/json/tasks.oro go`
+- new source — `examples/json/tasks.oro java`
+- new source — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/json/why.oro go`
+- emitted text changed — `examples/json/why.oro windows`
+- emitted text changed — `examples/logic/cards.oro go`
+- emitted text changed — `examples/logic/cards.oro windows`
+- emitted text changed — `examples/logic/eratosthenes.oro go`
+- emitted text changed — `examples/logic/eratosthenes.oro windows`
+- compiler output changed — `examples/net/pages.oro browser`
+- emitted text changed — `examples/net/pages.oro go`
+- compiler output changed — `examples/net/pages.oro java`
+- emitted text changed — `examples/net/pages.oro windows`
+- compiler output changed — `examples/net/pages.oro windows`
+- emitted text changed — `examples/num/balance.oro go`
+- emitted text changed — `examples/num/balance.oro windows`
+- emitted text changed — `examples/num/calc.oro go`
+- emitted text changed — `examples/num/calc.oro windows`
+- emitted text changed — `examples/num/deal.oro go`
+- emitted text changed — `examples/num/lights.oro windows`
+- emitted text changed — `examples/num/period.oro go`
+- emitted text changed — `examples/num/period.oro windows`
+- emitted text changed — `examples/num/tilings.oro windows`
+- emitted text changed — `examples/num/unitless.oro browser`
+- compiler output changed — `examples/num/unitless.oro browser`
+- emitted text changed — `examples/num/unitless.oro go`
+- compiler output changed — `examples/num/unitless.oro go`
+- emitted text changed — `examples/num/unitless.oro java`
+- compiler output changed — `examples/num/unitless.oro java`
+- emitted text changed — `examples/num/unitless.oro windows`
+- compiler output changed — `examples/num/unitless.oro windows`
+- emitted text changed — `examples/os/orders.oro go`
+- emitted text changed — `examples/page/links.oro browser`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/report/sales.oro windows`
+- emitted text changed — `examples/report/tills.oro windows`
+- emitted text changed — `examples/text/alarms.oro go`
+- emitted text changed — `examples/text/alarms.oro windows`
+- emitted text changed — `examples/text/expenses.oro go`
+- emitted text changed — `examples/text/expenses.oro windows`
+- compiler output changed — `examples/text/expenses.oro windows`
+- emitted text changed — `examples/types/infer.oro go`
+- emitted text changed — `examples/types/infer.oro windows`
+- emitted text changed — `examples/win/accounts.oro windows`
+- emitted text changed — `examples/win/acl.oro windows`
+- emitted text changed — `examples/win/alike.oro windows`
+- emitted text changed — `examples/win/allowed.oro windows`
+- emitted text changed — `examples/win/belongs.oro windows`
+- emitted text changed — `examples/win/dated.oro windows`
+- emitted text changed — `examples/win/dial.oro windows`
+- emitted text changed — `examples/win/lookup.oro windows`
+- emitted text changed — `examples/win/outline.oro windows`
+- emitted text changed — `examples/win/records.oro windows`
+- emitted text changed — `examples/win/roots.oro windows`
+- emitted text changed — `examples/win/shades.oro windows`
+- emitted text changed — `examples/win/sheet.oro windows`
+- emitted text changed — `examples/win/signer.oro windows`
+- emitted text changed — `examples/win/stretch.oro windows`
+- emitted text changed — `examples/win/tasks.oro windows`
+- emitted text changed — `examples/win/traced.oro windows`
+- now emits — `gauntlet/differential/cases/time.oro browser`
+- now emits — `gauntlet/differential/cases/time.oro go`
+- now emits — `gauntlet/differential/cases/time.oro java`
+- now emits — `gauntlet/differential/cases/time.oro windows`
+- new source — `lib/algebra.oro browser`
+- new source — `lib/algebra.oro go`
+- new source — `lib/algebra.oro java`
+- new source — `lib/algebra.oro windows`
+- new source — `lib/calendar.oro browser`
+- new source — `lib/calendar.oro go`
+- new source — `lib/calendar.oro java`
+- new source — `lib/calendar.oro windows`
+- new source — `lib/chars.oro browser`
+- new source — `lib/chars.oro go`
+- new source — `lib/chars.oro java`
+- new source — `lib/chars.oro windows`
+- new source — `lib/console.oro browser`
+- new source — `lib/console.oro go`
+- new source — `lib/console.oro java`
+- new source — `lib/console.oro windows`
+- new source — `lib/console/go.oro browser`
+- new source — `lib/console/go.oro go`
+- new source — `lib/console/go.oro java`
+- new source — `lib/console/go.oro windows`
+- new source — `lib/console/windows.oro browser`
+- new source — `lib/console/windows.oro go`
+- new source — `lib/console/windows.oro java`
+- new source — `lib/console/windows.oro windows`
+- new source — `lib/exact.oro browser`
+- new source — `lib/exact.oro go`
+- new source — `lib/exact.oro java`
+- new source — `lib/exact.oro windows`
+- new source — `lib/files.oro browser`
+- new source — `lib/files.oro go`
+- new source — `lib/files.oro java`
+- new source — `lib/files.oro windows`
+- new source — `lib/files/go.oro browser`
+- new source — `lib/files/go.oro go`
+- new source — `lib/files/go.oro java`
+- new source — `lib/files/go.oro windows`
+- new source — `lib/files/windows.oro browser`
+- new source — `lib/files/windows.oro go`
+- new source — `lib/files/windows.oro java`
+- new source — `lib/files/windows.oro windows`
+- new source — `lib/fold.oro browser`
+- new source — `lib/fold.oro go`
+- new source — `lib/fold.oro java`
+- new source — `lib/fold.oro windows`
+- new source — `lib/format.oro browser`
+- new source — `lib/format.oro go`
+- new source — `lib/format.oro java`
+- new source — `lib/format.oro windows`
+- new source — `lib/heap.oro browser`
+- new source — `lib/heap.oro go`
+- new source — `lib/heap.oro java`
+- new source — `lib/heap.oro windows`
+- new source — `lib/hex.oro browser`
+- new source — `lib/hex.oro go`
+- new source — `lib/hex.oro java`
+- new source — `lib/hex.oro windows`
+- new source — `lib/matrix.oro browser`
+- new source — `lib/matrix.oro go`
+- new source — `lib/matrix.oro java`
+- new source — `lib/matrix.oro windows`
+- new source — `lib/names.oro browser`
+- new source — `lib/names.oro go`
+- new source — `lib/names.oro java`
+- new source — `lib/names.oro windows`
+- new source — `lib/names/go.oro browser`
+- new source — `lib/names/go.oro go`
+- new source — `lib/names/go.oro java`
+- new source — `lib/names/go.oro windows`
+- new source — `lib/names/java.oro browser`
+- new source — `lib/names/java.oro go`
+- new source — `lib/names/java.oro java`
+- new source — `lib/names/java.oro windows`
+- new source — `lib/names/js.oro browser`
+- new source — `lib/names/js.oro go`
+- new source — `lib/names/js.oro java`
+- new source — `lib/names/js.oro windows`
+- new source — `lib/names/windows.oro browser`
+- new source — `lib/names/windows.oro go`
+- new source — `lib/names/windows.oro java`
+- new source — `lib/names/windows.oro windows`
+- source removed — `lib/next/algebra.oro browser`
+- source removed — `lib/next/algebra.oro go`
+- source removed — `lib/next/algebra.oro java`
+- source removed — `lib/next/algebra.oro windows`
+- source removed — `lib/next/calendar.oro browser`
+- source removed — `lib/next/calendar.oro go`
+- source removed — `lib/next/calendar.oro java`
+- source removed — `lib/next/calendar.oro windows`
+- source removed — `lib/next/chars.oro browser`
+- source removed — `lib/next/chars.oro go`
+- source removed — `lib/next/chars.oro java`
+- source removed — `lib/next/chars.oro windows`
+- source removed — `lib/next/console.oro browser`
+- source removed — `lib/next/console.oro go`
+- source removed — `lib/next/console.oro java`
+- source removed — `lib/next/console.oro windows`
+- source removed — `lib/next/console/go.oro browser`
+- source removed — `lib/next/console/go.oro go`
+- source removed — `lib/next/console/go.oro java`
+- source removed — `lib/next/console/go.oro windows`
+- source removed — `lib/next/console/windows.oro browser`
+- source removed — `lib/next/console/windows.oro go`
+- source removed — `lib/next/console/windows.oro java`
+- source removed — `lib/next/console/windows.oro windows`
+- source removed — `lib/next/exact.oro browser`
+- source removed — `lib/next/exact.oro go`
+- source removed — `lib/next/exact.oro java`
+- source removed — `lib/next/exact.oro windows`
+- source removed — `lib/next/files.oro browser`
+- source removed — `lib/next/files.oro go`
+- source removed — `lib/next/files.oro java`
+- source removed — `lib/next/files.oro windows`
+- source removed — `lib/next/files/go.oro browser`
+- source removed — `lib/next/files/go.oro go`
+- source removed — `lib/next/files/go.oro java`
+- source removed — `lib/next/files/go.oro windows`
+- source removed — `lib/next/files/windows.oro browser`
+- source removed — `lib/next/files/windows.oro go`
+- source removed — `lib/next/files/windows.oro java`
+- source removed — `lib/next/files/windows.oro windows`
+- source removed — `lib/next/fold.oro browser`
+- source removed — `lib/next/fold.oro go`
+- source removed — `lib/next/fold.oro java`
+- source removed — `lib/next/fold.oro windows`
+- source removed — `lib/next/format.oro browser`
+- source removed — `lib/next/format.oro go`
+- source removed — `lib/next/format.oro java`
+- source removed — `lib/next/format.oro windows`
+- source removed — `lib/next/formula.oro browser`
+- source removed — `lib/next/formula.oro go`
+- source removed — `lib/next/formula.oro java`
+- source removed — `lib/next/formula.oro windows`
+- source removed — `lib/next/heap.oro browser`
+- source removed — `lib/next/heap.oro go`
+- source removed — `lib/next/heap.oro java`
+- source removed — `lib/next/heap.oro windows`
+- source removed — `lib/next/hex.oro browser`
+- source removed — `lib/next/hex.oro go`
+- source removed — `lib/next/hex.oro java`
+- source removed — `lib/next/hex.oro windows`
+- source removed — `lib/next/matrix.oro browser`
+- source removed — `lib/next/matrix.oro go`
+- source removed — `lib/next/matrix.oro java`
+- source removed — `lib/next/matrix.oro windows`
+- source removed — `lib/next/names.oro browser`
+- source removed — `lib/next/names.oro go`
+- source removed — `lib/next/names.oro java`
+- source removed — `lib/next/names.oro windows`
+- source removed — `lib/next/names/go.oro browser`
+- source removed — `lib/next/names/go.oro go`
+- source removed — `lib/next/names/go.oro java`
+- source removed — `lib/next/names/go.oro windows`
+- source removed — `lib/next/names/java.oro browser`
+- source removed — `lib/next/names/java.oro go`
+- source removed — `lib/next/names/java.oro java`
+- source removed — `lib/next/names/java.oro windows`
+- source removed — `lib/next/names/js.oro browser`
+- source removed — `lib/next/names/js.oro go`
+- source removed — `lib/next/names/js.oro java`
+- source removed — `lib/next/names/js.oro windows`
+- source removed — `lib/next/names/windows.oro browser`
+- source removed — `lib/next/names/windows.oro go`
+- source removed — `lib/next/names/windows.oro java`
+- source removed — `lib/next/names/windows.oro windows`
+- source removed — `lib/next/numeral.oro browser`
+- source removed — `lib/next/numeral.oro go`
+- source removed — `lib/next/numeral.oro java`
+- source removed — `lib/next/numeral.oro windows`
+- source removed — `lib/next/occurs.oro browser`
+- source removed — `lib/next/occurs.oro go`
+- source removed — `lib/next/occurs.oro java`
+- source removed — `lib/next/occurs.oro windows`
+- source removed — `lib/next/ordered.oro browser`
+- source removed — `lib/next/ordered.oro go`
+- source removed — `lib/next/ordered.oro java`
+- source removed — `lib/next/ordered.oro windows`
+- source removed — `lib/next/path.oro browser`
+- source removed — `lib/next/path.oro go`
+- source removed — `lib/next/path.oro java`
+- source removed — `lib/next/path.oro windows`
+- source removed — `lib/next/power.oro browser`
+- source removed — `lib/next/power.oro go`
+- source removed — `lib/next/power.oro java`
+- source removed — `lib/next/power.oro windows`
+- source removed — `lib/next/reach.oro browser`
+- source removed — `lib/next/reach.oro go`
+- source removed — `lib/next/reach.oro java`
+- source removed — `lib/next/reach.oro windows`
+- source removed — `lib/next/relation.oro browser`
+- source removed — `lib/next/relation.oro go`
+- source removed — `lib/next/relation.oro java`
+- source removed — `lib/next/relation.oro windows`
+- source removed — `lib/next/residue.oro browser`
+- source removed — `lib/next/residue.oro go`
+- source removed — `lib/next/residue.oro java`
+- source removed — `lib/next/residue.oro windows`
+- source removed — `lib/next/sequence.oro browser`
+- source removed — `lib/next/sequence.oro go`
+- source removed — `lib/next/sequence.oro java`
+- source removed — `lib/next/sequence.oro windows`
+- source removed — `lib/next/split.oro browser`
+- source removed — `lib/next/split.oro go`
+- source removed — `lib/next/split.oro java`
+- source removed — `lib/next/split.oro windows`
+- source removed — `lib/next/texts.oro browser`
+- source removed — `lib/next/texts.oro go`
+- source removed — `lib/next/texts.oro java`
+- source removed — `lib/next/texts.oro windows`
+- source removed — `lib/next/texts/go.oro browser`
+- source removed — `lib/next/texts/go.oro go`
+- source removed — `lib/next/texts/go.oro java`
+- source removed — `lib/next/texts/go.oro windows`
+- source removed — `lib/next/texts/java.oro browser`
+- source removed — `lib/next/texts/java.oro go`
+- source removed — `lib/next/texts/java.oro java`
+- source removed — `lib/next/texts/java.oro windows`
+- source removed — `lib/next/texts/js.oro browser`
+- source removed — `lib/next/texts/js.oro go`
+- source removed — `lib/next/texts/js.oro java`
+- source removed — `lib/next/texts/js.oro windows`
+- source removed — `lib/next/texts/windows.oro browser`
+- source removed — `lib/next/texts/windows.oro go`
+- source removed — `lib/next/texts/windows.oro java`
+- source removed — `lib/next/texts/windows.oro windows`
+- source removed — `lib/next/utf16.oro browser`
+- source removed — `lib/next/utf16.oro go`
+- source removed — `lib/next/utf16.oro java`
+- source removed — `lib/next/utf16.oro windows`
+- source removed — `lib/next/ways.oro browser`
+- source removed — `lib/next/ways.oro go`
+- source removed — `lib/next/ways.oro java`
+- source removed — `lib/next/ways.oro windows`
+- new source — `lib/occurs.oro browser`
+- new source — `lib/occurs.oro go`
+- new source — `lib/occurs.oro java`
+- new source — `lib/occurs.oro windows`
+- new source — `lib/path.oro browser`
+- new source — `lib/path.oro go`
+- new source — `lib/path.oro java`
+- new source — `lib/path.oro windows`
+- new source — `lib/power.oro browser`
+- new source — `lib/power.oro go`
+- new source — `lib/power.oro java`
+- new source — `lib/power.oro windows`
+- new source — `lib/reach.oro browser`
+- new source — `lib/reach.oro go`
+- new source — `lib/reach.oro java`
+- new source — `lib/reach.oro windows`
+- new source — `lib/relation.oro browser`
+- new source — `lib/relation.oro go`
+- new source — `lib/relation.oro java`
+- new source — `lib/relation.oro windows`
+- new source — `lib/residue.oro browser`
+- new source — `lib/residue.oro go`
+- new source — `lib/residue.oro java`
+- new source — `lib/residue.oro windows`
+- new source — `lib/sequence.oro browser`
+- new source — `lib/sequence.oro go`
+- new source — `lib/sequence.oro java`
+- new source — `lib/sequence.oro windows`
+- new source — `lib/split.oro browser`
+- new source — `lib/split.oro go`
+- new source — `lib/split.oro java`
+- new source — `lib/split.oro windows`
+- new source — `lib/text/go.oro browser`
+- new source — `lib/text/go.oro go`
+- new source — `lib/text/go.oro java`
+- new source — `lib/text/go.oro windows`
+- new source — `lib/text/java.oro browser`
+- new source — `lib/text/java.oro go`
+- new source — `lib/text/java.oro java`
+- new source — `lib/text/java.oro windows`
+- new source — `lib/text/js.oro browser`
+- new source — `lib/text/js.oro go`
+- new source — `lib/text/js.oro java`
+- new source — `lib/text/js.oro windows`
+- new source — `lib/text/windows.oro browser`
+- new source — `lib/text/windows.oro go`
+- new source — `lib/text/windows.oro java`
+- new source — `lib/text/windows.oro windows`
+- new source — `lib/utf16.oro browser`
+- new source — `lib/utf16.oro go`
+- new source — `lib/utf16.oro java`
+- new source — `lib/utf16.oro windows`
+- new source — `lib/ways.oro browser`
+- new source — `lib/ways.oro go`
+- new source — `lib/ways.oro java`
+- new source — `lib/ways.oro windows`

@@ -4,7 +4,7 @@ package gauntlet
 
 import "math/bits"
 import "strconv"
-import "strings"
+import "unsafe"
 
 var oroGentbl7a73afa1cd639d8___byte = []byte{0, 1, 0}
 
@@ -314,12 +314,12 @@ func GenTable(v0 []byte) string {
 		v522 = v535
 		continue
 	}
-	v548 := (new(strings.Builder))
+	v548 := ([]byte(nil))
 	var v550 int = 0
 	var v549 string
 	for ; ; v550 = (v550 + 1) {
 		if (v550 >= v50) {
-			v555 := (v548.String())
+			v555 := (unsafe.String(unsafe.SliceData(v548), len(v548)))
 			v549 = v555
 			break
 		}
@@ -328,7 +328,7 @@ func GenTable(v0 []byte) string {
 		v569 := uint64(0)
 		for ; ; v566 = (v566 + 1) {
 			if (v566 >= 3) {
-				v548.WriteString("\n")
+				v548 = append(v548, "\n"...)
 				break
 			}
 			v578 := ((v550 * 3) + v566)
@@ -341,11 +341,11 @@ func GenTable(v0 []byte) string {
 					if (!((0 < int(v568)) || (((uint64(0) == v568)) && ((v592 < v569))))) {
 						break
 					}
-					v548.WriteString(" ")
+					v548 = append(v548, " "...)
 					v592 = ((v592 + uint64(1)))
 					continue
 				}
-				v548.WriteString(v443[v578])
+				v548 = append(v548, v443[v578]...)
 				v624l, v624c := bits.Add64(uint64(v581), uint64(2), 0)
 				v624h := uint64(v581 >> 63) + v624c
 				v626 := int(v624h)
@@ -373,11 +373,11 @@ func GenTable(v0 []byte) string {
 					v699 := int(v655)
 					v701 := int(v696h)
 					v702 := (v699 + v701)
-					v548.WriteString(" ")
+					v548 = append(v548, " "...)
 					v655, v656 = uint64(v702), v696l
 					continue
 				}
-				v548.WriteString(v443[v578])
+				v548 = append(v548, v443[v578]...)
 				v568, v569 = uint64(0), uint64(2)
 				continue
 			}
@@ -386,11 +386,11 @@ func GenTable(v0 []byte) string {
 				if (v722 >= 0) {
 					break
 				}
-				v548.WriteString(" ")
+				v548 = append(v548, " "...)
 				v722 = 0
 				continue
 			}
-			v548.WriteString(v443[v578])
+			v548 = append(v548, v443[v578]...)
 			v568, v569 = uint64(0), uint64(0)
 			continue
 		}

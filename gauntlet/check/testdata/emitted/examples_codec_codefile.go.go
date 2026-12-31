@@ -6,8 +6,8 @@ import "fmt"
 import "math/bits"
 import "os"
 import "strconv"
-import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -381,12 +381,12 @@ func GenMain() {
 					v543 = v556
 					continue
 				}
-				v569 := (new(strings.Builder))
+				v569 := ([]byte(nil))
 				var v571 int = 0
 				var v570 string
 				for ; ; v571 = (v571 + 1) {
 					if (v571 >= v71) {
-						v576 := (v569.String())
+						v576 := (unsafe.String(unsafe.SliceData(v569), len(v569)))
 						v570 = v576
 						break
 					}
@@ -395,7 +395,7 @@ func GenMain() {
 					v590 := uint64(0)
 					for ; ; v587 = (v587 + 1) {
 						if (v587 >= 3) {
-							v569.WriteString("\n")
+							v569 = append(v569, "\n"...)
 							break
 						}
 						v599 := ((v571 * 3) + v587)
@@ -408,11 +408,11 @@ func GenMain() {
 								if (!((0 < int(v589)) || (((uint64(0) == v589)) && ((v613 < v590))))) {
 									break
 								}
-								v569.WriteString(" ")
+								v569 = append(v569, " "...)
 								v613 = ((v613 + uint64(1)))
 								continue
 							}
-							v569.WriteString(v464[v599])
+							v569 = append(v569, v464[v599]...)
 							v645l, v645c := bits.Add64(uint64(v602), uint64(2), 0)
 							v645h := uint64(v602 >> 63) + v645c
 							v647 := int(v645h)
@@ -440,11 +440,11 @@ func GenMain() {
 								v720 := int(v676)
 								v722 := int(v717h)
 								v723 := (v720 + v722)
-								v569.WriteString(" ")
+								v569 = append(v569, " "...)
 								v676, v677 = uint64(v723), v717l
 								continue
 							}
-							v569.WriteString(v464[v599])
+							v569 = append(v569, v464[v599]...)
 							v589, v590 = uint64(0), uint64(2)
 							continue
 						}
@@ -453,11 +453,11 @@ func GenMain() {
 							if (v743 >= 0) {
 								break
 							}
-							v569.WriteString(" ")
+							v569 = append(v569, " "...)
 							v743 = 0
 							continue
 						}
-						v569.WriteString(v464[v599])
+						v569 = append(v569, v464[v599]...)
 						v589, v590 = uint64(0), uint64(0)
 						continue
 					}

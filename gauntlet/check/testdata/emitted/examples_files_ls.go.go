@@ -59,94 +59,7 @@ func oroGentext(s string) string {
 
 var oroGentbl72f46b3a68f7d19c___byte = []byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
 
-func GenMain() {
-	v0 := (os.Args)
-	v1 := len(v0)
-	var n2 int = v1
-	v2 := make([]string, n2)
-	for v3 := 0; v3 < n2; v3++ {
-		var e2 string
-		e2 = (oroGentext(v0[v3]))
-		v2[v3] = e2
-	}
-	if (len(v2) < 2) {
-		GenShow(".")
-	} else {
-		var v14 int = 1
-		for ; ; v14 = (v14 + 1) {
-			if (v14 >= len(v2)) {
-				break
-			}
-			GenShow(v2[v14])
-			continue
-		}
-	}
-	return 
-}
-
-func GenNextCalendarClock(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	_ = v0
-	_ = v3
-	_ = v4
-	_ = v6
-	_ = v7
-	var v10 string
-	if (v1 < 10) {
-		v10 = ("0" + (strconv.Itoa(v1)))
-	} else {
-		v10 = (strconv.Itoa(v1))
-	}
-	var v21 string
-	if (v2 < 10) {
-		v21 = ("0" + (strconv.Itoa(v2)))
-	} else {
-		v21 = (strconv.Itoa(v2))
-	}
-	var v33 string
-	if (v5 < 10) {
-		v33 = ("0" + (strconv.Itoa(v5)))
-	} else {
-		v33 = (strconv.Itoa(v5))
-	}
-	return ((((v10 + ":") + v21) + ":") + v33)
-}
-
-func GenNextCalendarDate(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	_ = v1
-	_ = v2
-	_ = v4
-	_ = v5
-	_ = v6
-	v9 := (v7 / 100)
-	var v12 string
-	if (v9 < 10) {
-		v12 = ("0" + (strconv.Itoa(v9)))
-	} else {
-		v12 = (strconv.Itoa(v9))
-	}
-	v20 := (v7 % 100)
-	var v23 string
-	if (v20 < 10) {
-		v23 = ("0" + (strconv.Itoa(v20)))
-	} else {
-		v23 = (strconv.Itoa(v20))
-	}
-	var v35 string
-	if (v3 < 10) {
-		v35 = ("0" + (strconv.Itoa(v3)))
-	} else {
-		v35 = (strconv.Itoa(v3))
-	}
-	var v47 string
-	if (v0 < 10) {
-		v47 = ("0" + (strconv.Itoa(v0)))
-	} else {
-		v47 = (strconv.Itoa(v0))
-	}
-	return (((((v12 + v23) + "-") + v35) + "-") + v47)
-}
-
-func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
+func GenCalendarMonth(v0 int, v1 int) (int, int) {
 	var v8 int
 	if (v1 < (59 + v0)) {
 		v8 = v1
@@ -157,7 +70,7 @@ func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
 	return v23, ((v8 - (((367 * v23) - 362) / 12)) + 1)
 }
 
-func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
+func GenCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
 	v2 := (v0 + 62135596800000)
 	v4 := (v2 / 86400000)
 	v6 := (v2 % 86400000)
@@ -185,17 +98,20 @@ func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
 	} else {
 		v67 = 0
 	}
-	v74h, v75h := GenNextCalendarMonth(v67, (v26 - (365 * v32)))
+	v74h, v75h := GenCalendarMonth(v67, (v26 - (365 * v32)))
 	v74 := int(v74h)
 	v75 := int(v75h)
 	return v75, (v6 / 3600000), ((v6 / 60000) % 60), v74, (v6 % 1000), ((v6 / 1000) % 60), ((v4 % 7) + 1), ((((1 + (400 * (v4 / 146097))) + (100 * v16)) + (4 * v24)) + v32)
 }
 
-func GenNextCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	return (((GenNextCalendarDate(v0, v1, v2, v3, v4, v5, v6, v7)) + " ") + (GenNextCalendarClock(v0, v1, v2, v3, v4, v5, v6, v7)))
+func GenCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
+	_ = v4
+	_ = v6
+	v78 := []byte{byte((48 + (v7 / 1000))), byte((48 + ((v7 / 100) % 10))), byte((48 + ((v7 / 10) % 10))), byte((48 + (v7 % 10))), 45, byte((48 + (v3 / 10))), byte((48 + (v3 % 10))), 45, byte((48 + (v0 / 10))), byte((48 + (v0 % 10))), 32, byte((48 + (v1 / 10))), byte((48 + (v1 % 10))), 58, byte((48 + (v2 / 10))), byte((48 + (v2 % 10))), 58, byte((48 + (v5 / 10))), byte((48 + (v5 % 10)))}
+	return (string(v78[0:(0)+(19)]))
 }
 
-func GenNextFilesByName(v0 []string) []uint32 {
+func GenFilesByName(v0 []string) []uint32 {
 	v4 := len(v0)
 	v5 := make([]uint32, v4)
 	var v8 int = 0
@@ -278,7 +194,7 @@ func GenNextFilesByName(v0 []string) []uint32 {
 	return v35
 }
 
-func GenNextFilesHostKind(v0 fs.FileMode) int {
+func GenFilesHostKind(v0 fs.FileMode) int {
 	var v2 int
 	if (v0.IsRegular()) {
 		v2 = 0
@@ -301,7 +217,7 @@ func GenNextFilesHostKind(v0 fs.FileMode) int {
 	return v2
 }
 
-func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
+func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
 	v5 := make([]int, 16)
 	v6 := make([]byte, 16)
 	v7 := make([]byte, 16)
@@ -353,7 +269,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			} else {
 				v97 = ""
 			}
-			if ((GenNextPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenNextPathWindows(v97)))) {
+			if ((GenPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenPathWindows(v97)))) {
 				v117, v118 := v38[v60].Info()
 				v119 := (v118 == nil)
 				var v120 fs.FileInfo
@@ -364,7 +280,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 					v120, v121 = *new(fs.FileInfo), v118
 				}
 				if v119 {
-					v127 := int(GenNextFilesHostKind((v120.Mode())))
+					v127 := int(GenFilesHostKind((v120.Mode())))
 					v128 := int(v120.Size())
 					var v138 int
 					if ((v127 == 0) && (v128 > 0)) {
@@ -470,7 +386,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			e268 = v45[v269]
 			v268[v269] = e268
 		}
-		v271 := (GenNextFilesByName(v268))
+		v271 := (GenFilesByName(v268))
 		v275 := make([]int, v47)
 		v276 := make([]byte, v47)
 		v277 := make([]byte, v47)
@@ -500,12 +416,12 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 		}
 		return 0, v287, v288, v289, v290, v291, v41, 0, nil
 	}
-	v320h, v321 := GenNextFilesRefused(v0, 1, v39)
+	v320h, v321 := GenFilesRefused(v0, 1, v39)
 	v320 := int(v320h)
 	return 1, nil, nil, nil, nil, nil, 0, v320, v321
 }
 
-func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
+func GenFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	v3, v4 := os.Stat(v0)
 	var v6 int
 	if (v4 == nil) {
@@ -546,7 +462,7 @@ func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	return v19, v2
 }
 
-func GenNextFilesSaid(v0 int, v1 error) string {
+func GenFilesSaid(v0 int, v1 error) string {
 	if (v0 == 0) {
 		return "there is none"
 	}
@@ -565,7 +481,32 @@ func GenNextFilesSaid(v0 int, v1 error) string {
 	return "this system keeps no such name"
 }
 
-func GenNextPathDevice(v0 []byte) bool {
+func GenMain() {
+	v0 := (os.Args)
+	v1 := len(v0)
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		e2 = (oroGentext(v0[v3]))
+		v2[v3] = e2
+	}
+	if (len(v2) < 2) {
+		GenShow(".")
+	} else {
+		var v14 int = 1
+		for ; ; v14 = (v14 + 1) {
+			if (v14 >= len(v2)) {
+				break
+			}
+			GenShow(v2[v14])
+			continue
+		}
+	}
+	return 
+}
+
+func GenPathDevice(v0 []byte) bool {
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
 		if ((v6 >= len(v0)) || (int(v0[v6]) == 46)) {
@@ -628,7 +569,7 @@ func GenNextPathDevice(v0 []byte) bool {
 	return v61
 }
 
-func GenNextPathInside(v0 string) bool {
+func GenPathInside(v0 string) bool {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	var v6 int = 0
@@ -636,7 +577,7 @@ func GenNextPathInside(v0 string) bool {
 	var v5 bool
 	for ; ; v6 = (v6 + 1) {
 		if ((v6 >= v2) || (int(v1[v6]) == 47)) {
-			if (GenNextPathNoName(v1, v7, v6)) {
+			if (GenPathNoName(v1, v7, v6)) {
 				v5 = false
 				break
 			}
@@ -656,7 +597,7 @@ func GenNextPathInside(v0 string) bool {
 	return v5
 }
 
-func GenNextPathJoined(v0 string, v1 string) string {
+func GenPathJoined(v0 string, v1 string) string {
 	v2 := ([]byte(v0))
 	v3 := len(v2)
 	if (v3 == 0) {
@@ -668,7 +609,7 @@ func GenNextPathJoined(v0 string, v1 string) string {
 	return ((v0 + "/") + v1)
 }
 
-func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
+func GenPathNoName(v0 []byte, v1 int, v2 int) bool {
 	if (v1 == v2) {
 		return true
 	}
@@ -681,9 +622,9 @@ func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
 	return false
 }
 
-func GenNextPathOne(v0 string) bool {
+func GenPathOne(v0 string) bool {
 	v1 := ([]byte(v0))
-	if (GenNextPathNoName(v1, 0, len(v1))) {
+	if (GenPathNoName(v1, 0, len(v1))) {
 		return false
 	}
 	var v8 int = 0
@@ -702,13 +643,13 @@ func GenNextPathOne(v0 string) bool {
 	return v7
 }
 
-func GenNextPathWindows(v0 string) bool {
+func GenPathWindows(v0 string) bool {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	if (v2 < 1) {
 		return false
 	}
-	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenNextPathDevice(v1)))) {
+	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenPathDevice(v1)))) {
 		return false
 	}
 	var v31 int = 0
@@ -761,12 +702,12 @@ func GenShow(v0 string) int {
 		v46 := (v23 - 1)
 		v47 := v22[v46]
 		var v49 string
-		if (GenNextPathInside(v47)) {
-			v49 = (GenNextPathJoined(v0, v47))
+		if (GenPathInside(v47)) {
+			v49 = (GenPathJoined(v0, v47))
 		} else {
 			v49 = v0
 		}
-		v51h, v52, v53, _, v55, v56, v57h, v58h, v59 := GenNextFilesList(v49)
+		v51h, v52, v53, _, v55, v56, v57h, v58h, v59 := GenFilesList(v49)
 		v51 := int(v51h)
 		v57 := int(v57h)
 		v58 := int(v58h)
@@ -874,7 +815,7 @@ func GenShow(v0 string) int {
 			}
 		} else {
 			v264 := (os.Stderr)
-			fmt.Fprintln(v264, ((("ls: " + v49) + ": ") + (GenNextFilesSaid(v58, v59))))
+			fmt.Fprintln(v264, ((("ls: " + v49) + ": ") + (GenFilesSaid(v58, v59))))
 		}
 		v22, v23 = v75, v76
 		continue
@@ -884,7 +825,7 @@ func GenShow(v0 string) int {
 
 func GenWhen(v0 int) string {
 	if ((-62135596800000 <= v0) && (v0 <= 253402300799999)) {
-		v12h, v13h, v14h, v15h, v16h, v17h, v18h, v19h := GenNextCalendarOf(v0)
+		v12h, v13h, v14h, v15h, v16h, v17h, v18h, v19h := GenCalendarOf(v0)
 		v12 := int(v12h)
 		v13 := int(v13h)
 		v14 := int(v14h)
@@ -893,7 +834,7 @@ func GenWhen(v0 int) string {
 		v17 := int(v17h)
 		v18 := int(v18h)
 		v19 := int(v19h)
-		return (GenNextCalendarText(v12, v13, v14, v15, v16, v17, v18, v19))
+		return (GenCalendarText(v12, v13, v14, v15, v16, v17, v18, v19))
 	}
 	return "                   "
 }

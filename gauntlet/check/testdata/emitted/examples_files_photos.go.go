@@ -59,93 +59,7 @@ func oroGentext(s string) string {
 
 var oroGentbl72f46b3a68f7d19c___byte = []byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
 
-func GenMain() {
-	v0 := (os.Args)
-	v1 := len(v0)
-	var n2 int = v1
-	v2 := make([]string, n2)
-	for v3 := 0; v3 < n2; v3++ {
-		var e2 string
-		e2 = (oroGentext(v0[v3]))
-		v2[v3] = e2
-	}
-	if (len(v2) < 2) {
-		v12 := (os.Stderr)
-		fmt.Fprintln(v12, "usage: photos DIR [--do]")
-		os.Exit(1)
-	} else {
-		v36 := (GenWork(v2[1], ((len(v2) > 2) && ((v2[2] == "--do")))))
-		if v36 {
-		} else {
-			os.Exit(1)
-		}
-	}
-	return 
-}
-
-func GenNextCalendarClock(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	_ = v0
-	_ = v3
-	_ = v4
-	_ = v6
-	_ = v7
-	var v10 string
-	if (v1 < 10) {
-		v10 = ("0" + (strconv.Itoa(v1)))
-	} else {
-		v10 = (strconv.Itoa(v1))
-	}
-	var v21 string
-	if (v2 < 10) {
-		v21 = ("0" + (strconv.Itoa(v2)))
-	} else {
-		v21 = (strconv.Itoa(v2))
-	}
-	var v33 string
-	if (v5 < 10) {
-		v33 = ("0" + (strconv.Itoa(v5)))
-	} else {
-		v33 = (strconv.Itoa(v5))
-	}
-	return ((((v10 + ":") + v21) + ":") + v33)
-}
-
-func GenNextCalendarDate(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	_ = v1
-	_ = v2
-	_ = v4
-	_ = v5
-	_ = v6
-	v9 := (v7 / 100)
-	var v12 string
-	if (v9 < 10) {
-		v12 = ("0" + (strconv.Itoa(v9)))
-	} else {
-		v12 = (strconv.Itoa(v9))
-	}
-	v20 := (v7 % 100)
-	var v23 string
-	if (v20 < 10) {
-		v23 = ("0" + (strconv.Itoa(v20)))
-	} else {
-		v23 = (strconv.Itoa(v20))
-	}
-	var v35 string
-	if (v3 < 10) {
-		v35 = ("0" + (strconv.Itoa(v3)))
-	} else {
-		v35 = (strconv.Itoa(v3))
-	}
-	var v47 string
-	if (v0 < 10) {
-		v47 = ("0" + (strconv.Itoa(v0)))
-	} else {
-		v47 = (strconv.Itoa(v0))
-	}
-	return (((((v12 + v23) + "-") + v35) + "-") + v47)
-}
-
-func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
+func GenCalendarMonth(v0 int, v1 int) (int, int) {
 	var v8 int
 	if (v1 < (59 + v0)) {
 		v8 = v1
@@ -156,7 +70,7 @@ func GenNextCalendarMonth(v0 int, v1 int) (int, int) {
 	return v23, ((v8 - (((367 * v23) - 362) / 12)) + 1)
 }
 
-func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
+func GenCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
 	v2 := (v0 + 62135596800000)
 	v4 := (v2 / 86400000)
 	v6 := (v2 % 86400000)
@@ -184,17 +98,20 @@ func GenNextCalendarOf(v0 int) (int, int, int, int, int, int, int, int) {
 	} else {
 		v67 = 0
 	}
-	v74h, v75h := GenNextCalendarMonth(v67, (v26 - (365 * v32)))
+	v74h, v75h := GenCalendarMonth(v67, (v26 - (365 * v32)))
 	v74 := int(v74h)
 	v75 := int(v75h)
 	return v75, (v6 / 3600000), ((v6 / 60000) % 60), v74, (v6 % 1000), ((v6 / 1000) % 60), ((v4 % 7) + 1), ((((1 + (400 * (v4 / 146097))) + (100 * v16)) + (4 * v24)) + v32)
 }
 
-func GenNextCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	return (((GenNextCalendarDate(v0, v1, v2, v3, v4, v5, v6, v7)) + " ") + (GenNextCalendarClock(v0, v1, v2, v3, v4, v5, v6, v7)))
+func GenCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
+	_ = v4
+	_ = v6
+	v78 := []byte{byte((48 + (v7 / 1000))), byte((48 + ((v7 / 100) % 10))), byte((48 + ((v7 / 10) % 10))), byte((48 + (v7 % 10))), 45, byte((48 + (v3 / 10))), byte((48 + (v3 % 10))), 45, byte((48 + (v0 / 10))), byte((48 + (v0 % 10))), 32, byte((48 + (v1 / 10))), byte((48 + (v1 % 10))), 58, byte((48 + (v2 / 10))), byte((48 + (v2 % 10))), 58, byte((48 + (v5 / 10))), byte((48 + (v5 % 10)))}
+	return (string(v78[0:(0)+(19)]))
 }
 
-func GenNextFilesByName(v0 []string) []uint32 {
+func GenFilesByName(v0 []string) []uint32 {
 	v4 := len(v0)
 	v5 := make([]uint32, v4)
 	var v8 int = 0
@@ -277,7 +194,7 @@ func GenNextFilesByName(v0 []string) []uint32 {
 	return v35
 }
 
-func GenNextFilesDone(v0 int, v1 error) (int, int, error) {
+func GenFilesDone(v0 int, v1 error) (int, int, error) {
 	if (v0 == 0) {
 		var v6 int
 		if (os.IsNotExist(v1)) {
@@ -302,7 +219,7 @@ func GenNextFilesDone(v0 int, v1 error) (int, int, error) {
 	return 0, 0, nil
 }
 
-func GenNextFilesHostKind(v0 fs.FileMode) int {
+func GenFilesHostKind(v0 fs.FileMode) int {
 	var v2 int
 	if (v0.IsRegular()) {
 		v2 = 0
@@ -325,7 +242,7 @@ func GenNextFilesHostKind(v0 fs.FileMode) int {
 	return v2
 }
 
-func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
+func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, int, error) {
 	v5 := make([]int, 16)
 	v6 := make([]byte, 16)
 	v7 := make([]byte, 16)
@@ -377,7 +294,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			} else {
 				v97 = ""
 			}
-			if ((GenNextPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenNextPathWindows(v97)))) {
+			if ((GenPathOne(v97)) && ((!(int(os.PathSeparator) == 92)) || (GenPathWindows(v97)))) {
 				v117, v118 := v38[v60].Info()
 				v119 := (v118 == nil)
 				var v120 fs.FileInfo
@@ -388,7 +305,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 					v120, v121 = *new(fs.FileInfo), v118
 				}
 				if v119 {
-					v127 := int(GenNextFilesHostKind((v120.Mode())))
+					v127 := int(GenFilesHostKind((v120.Mode())))
 					v128 := int(v120.Size())
 					var v138 int
 					if ((v127 == 0) && (v128 > 0)) {
@@ -494,7 +411,7 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 			e268 = v45[v269]
 			v268[v269] = e268
 		}
-		v271 := (GenNextFilesByName(v268))
+		v271 := (GenFilesByName(v268))
 		v275 := make([]int, v47)
 		v276 := make([]byte, v47)
 		v277 := make([]byte, v47)
@@ -524,12 +441,12 @@ func GenNextFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, i
 		}
 		return 0, v287, v288, v289, v290, v291, v41, 0, nil
 	}
-	v320h, v321 := GenNextFilesRefused(v0, 1, v39)
+	v320h, v321 := GenFilesRefused(v0, 1, v39)
 	v320 := int(v320h)
 	return 1, nil, nil, nil, nil, nil, 0, v320, v321
 }
 
-func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
+func GenFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	v3, v4 := os.Stat(v0)
 	var v6 int
 	if (v4 == nil) {
@@ -570,15 +487,15 @@ func GenNextFilesRefused(v0 string, v1 int, v2 error) (int, error) {
 	return v19, v2
 }
 
-func GenNextFilesRename(v0 string, v1 string) (int, int, error) {
+func GenFilesRename(v0 string, v1 string) (int, int, error) {
 	v2 := int(os.PathSeparator)
 	v4 := (v2 == 92)
 	var v10 bool
 	if (!v4) {
 		v10 = true
 	} else {
-		v14 := (GenNextPathLast(v1))
-		v10 = (GenNextPathWindows(v14))
+		v14 := (GenPathLast(v1))
+		v10 = (GenPathWindows(v14))
 	}
 	if v10 {
 		v16 := (os.Rename(v0, v1))
@@ -589,7 +506,7 @@ func GenNextFilesRename(v0 string, v1 string) (int, int, error) {
 		} else {
 			v18, v19 = 0, v16
 		}
-		v25h, v26h, v27 := GenNextFilesDone(v18, v19)
+		v25h, v26h, v27 := GenFilesDone(v18, v19)
 		v25 := int(v25h)
 		v26 := int(v26h)
 		return v25, v26, v27
@@ -597,7 +514,7 @@ func GenNextFilesRename(v0 string, v1 string) (int, int, error) {
 	return 1, 5, nil
 }
 
-func GenNextFilesSaid(v0 int, v1 error) string {
+func GenFilesSaid(v0 int, v1 error) string {
 	if (v0 == 0) {
 		return "there is none"
 	}
@@ -616,7 +533,31 @@ func GenNextFilesSaid(v0 int, v1 error) string {
 	return "this system keeps no such name"
 }
 
-func GenNextPathDevice(v0 []byte) bool {
+func GenMain() {
+	v0 := (os.Args)
+	v1 := len(v0)
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		e2 = (oroGentext(v0[v3]))
+		v2[v3] = e2
+	}
+	if (len(v2) < 2) {
+		v12 := (os.Stderr)
+		fmt.Fprintln(v12, "usage: photos DIR [--do]")
+		os.Exit(1)
+	} else {
+		v36 := (GenWork(v2[1], ((len(v2) > 2) && ((v2[2] == "--do")))))
+		if v36 {
+		} else {
+			os.Exit(1)
+		}
+	}
+	return 
+}
+
+func GenPathDevice(v0 []byte) bool {
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
 		if ((v6 >= len(v0)) || (int(v0[v6]) == 46)) {
@@ -679,7 +620,7 @@ func GenNextPathDevice(v0 []byte) bool {
 	return v61
 }
 
-func GenNextPathEnding(v0 string) string {
+func GenPathEnding(v0 string) string {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	var v4 int = v2
@@ -694,7 +635,7 @@ func GenNextPathEnding(v0 string) string {
 			if ((int(v1[(v4 - 2)]) == 47) || (int(v1[(v4 - 2)]) == 92)) {
 				v50 = ""
 			} else {
-				v55 := (GenNextTextsPart(v1, (v4 - 1), v2))
+				v55 := (GenTextPart(v1, (v4 - 1), v2))
 				v50 = v55
 			}
 			v3 = v50
@@ -706,7 +647,7 @@ func GenNextPathEnding(v0 string) string {
 	return v3
 }
 
-func GenNextPathJoined(v0 string, v1 string) string {
+func GenPathJoined(v0 string, v1 string) string {
 	v2 := ([]byte(v0))
 	v3 := len(v2)
 	if (v3 == 0) {
@@ -718,7 +659,7 @@ func GenNextPathJoined(v0 string, v1 string) string {
 	return ((v0 + "/") + v1)
 }
 
-func GenNextPathLast(v0 string) string {
+func GenPathLast(v0 string) string {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	var v4 int = v2
@@ -729,11 +670,11 @@ func GenNextPathLast(v0 string) string {
 		}
 		break
 	}
-	v41 := (GenNextTextsPart(v1, v4, v2))
+	v41 := (GenTextPart(v1, v4, v2))
 	return v41
 }
 
-func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
+func GenPathNoName(v0 []byte, v1 int, v2 int) bool {
 	if (v1 == v2) {
 		return true
 	}
@@ -746,9 +687,9 @@ func GenNextPathNoName(v0 []byte, v1 int, v2 int) bool {
 	return false
 }
 
-func GenNextPathOne(v0 string) bool {
+func GenPathOne(v0 string) bool {
 	v1 := ([]byte(v0))
-	if (GenNextPathNoName(v1, 0, len(v1))) {
+	if (GenPathNoName(v1, 0, len(v1))) {
 		return false
 	}
 	var v8 int = 0
@@ -767,13 +708,13 @@ func GenNextPathOne(v0 string) bool {
 	return v7
 }
 
-func GenNextPathWindows(v0 string) bool {
+func GenPathWindows(v0 string) bool {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	if (v2 < 1) {
 		return false
 	}
-	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenNextPathDevice(v1)))) {
+	if ((int(v1[(v2 - 1)]) == 32) || ((int(v1[(v2 - 1)]) == 46) || (GenPathDevice(v1)))) {
 		return false
 	}
 	var v31 int = 0
@@ -792,21 +733,31 @@ func GenNextPathWindows(v0 string) bool {
 	return v30
 }
 
-func GenNextTextsPart(v0 []byte, v1 int, v2 int) string {
-	var n7 int = (v2 - v1)
-	v7 := make([]byte, n7)
-	for v8 := 0; v8 < n7; v8++ {
-		var e7 int
-		e7 = int(v0[int(((uint64(v1) + uint64(v8))))])
-		v7[v8] = byte(e7)
+func GenRenamed(v0 string, v1 string, v2 string) bool {
+	var v4 int
+	var v5 int
+	var v6 error
+	if (GenPathOne(v1)) {
+		if (GenPathOne(v2)) {
+			v10h, v11h, v12 := GenFilesRename((GenPathJoined(v0, v1)), (GenPathJoined(v0, v2)))
+			v10 := int(v10h)
+			v11 := int(v11h)
+			v4, v5, v6 = v10, v11, v12
+		} else {
+			v4, v5, v6 = 1, 5, nil
+		}
+	} else {
+		v4, v5, v6 = 1, 5, nil
 	}
-	if (utf8.Valid(v7)) {
-		return (string(v7))
+	if (v4 == 0) {
+		return true
 	}
-	panic("a text cut inside a character")
+	v30 := (os.Stderr)
+	fmt.Fprintln(v30, ((("photos: " + v1) + ": ") + (GenFilesSaid(v5, v6))))
+	return false
 }
 
-func GenNextTextsSmall(v0 string) string {
+func GenTextLower(v0 string) string {
 	v1 := ([]byte(v0))
 	var n3 int = len(v1)
 	v3 := make([]byte, n3)
@@ -825,35 +776,25 @@ func GenNextTextsSmall(v0 string) string {
 	if (utf8.Valid(v3)) {
 		return (string(v3))
 	}
-	panic("texts.small: a text that is none")
+	panic("text.lower: a text that is none")
 }
 
-func GenRenamed(v0 string, v1 string, v2 string) bool {
-	var v4 int
-	var v5 int
-	var v6 error
-	if (GenNextPathOne(v1)) {
-		if (GenNextPathOne(v2)) {
-			v10h, v11h, v12 := GenNextFilesRename((GenNextPathJoined(v0, v1)), (GenNextPathJoined(v0, v2)))
-			v10 := int(v10h)
-			v11 := int(v11h)
-			v4, v5, v6 = v10, v11, v12
-		} else {
-			v4, v5, v6 = 1, 5, nil
-		}
-	} else {
-		v4, v5, v6 = 1, 5, nil
+func GenTextPart(v0 []byte, v1 int, v2 int) string {
+	var n7 int = (v2 - v1)
+	v7 := make([]byte, n7)
+	for v8 := 0; v8 < n7; v8++ {
+		var e7 int
+		e7 = int(v0[int(((uint64(v1) + uint64(v8))))])
+		v7[v8] = byte(e7)
 	}
-	if (v4 == 0) {
-		return true
+	if (utf8.Valid(v7)) {
+		return (string(v7))
 	}
-	v30 := (os.Stderr)
-	fmt.Fprintln(v30, ((("photos: " + v1) + ": ") + (GenNextFilesSaid(v5, v6))))
-	return false
+	panic("a text cut inside a character")
 }
 
 func GenTime(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) string {
-	v9 := ([]byte((GenNextCalendarText(v0, v1, v2, v3, v4, v5, v6, v7))))
+	v9 := ([]byte((GenCalendarText(v0, v1, v2, v3, v4, v5, v6, v7))))
 	var n11 int = len(v9)
 	v11 := make([]byte, n11)
 	for v12 := 0; v12 < n11; v12++ {
@@ -874,12 +815,12 @@ func GenTime(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) str
 }
 
 func GenWork(v0 string, v1 bool) bool {
-	v2h, v3, v4, _, v6, _, _, v9h, v10 := GenNextFilesList(v0)
+	v2h, v3, v4, _, v6, _, _, v9h, v10 := GenFilesList(v0)
 	v2 := int(v2h)
 	v9 := int(v9h)
 	if (v2 == 1) {
 		v31 := (os.Stderr)
-		fmt.Fprintln(v31, ((("photos: " + v0) + ": ") + (GenNextFilesSaid(v9, v10))))
+		fmt.Fprintln(v31, ((("photos: " + v0) + ": ") + (GenFilesSaid(v9, v10))))
 		return false
 	}
 	v38 := make(map[string]int, 256)
@@ -895,7 +836,7 @@ func GenWork(v0 string, v1 bool) bool {
 			if (v56 >= len(v3)) {
 				break
 			}
-			v65 := (GenNextTextsSmall(v6[v56]))
+			v65 := (GenTextLower(v6[v56]))
 			v57[v65] = 1
 			continue
 		}
@@ -908,11 +849,11 @@ func GenWork(v0 string, v1 bool) bool {
 			}
 			v82 := v3[v73]
 			v84 := v6[v73]
-			v85 := (GenNextPathEnding(v84))
-			v86 := (GenNextTextsSmall(v85))
+			v85 := (GenPathEnding(v84))
+			v86 := (GenTextLower(v85))
 			if (int(v4[v73]) == 0) {
 				if ((((v86 == ".jpg")) || (((v86 == ".jpeg")) || (((v86 == ".png")) || ((v86 == ".heic"))))) && ((-62135596800000 <= v82) && (v82 <= 253402300799999))) {
-					v120h, v121h, v122h, v123h, v124h, v125h, v126h, v127h := GenNextCalendarOf(v82)
+					v120h, v121h, v122h, v123h, v124h, v125h, v126h, v127h := GenCalendarOf(v82)
 					v120 := int(v120h)
 					v121 := int(v121h)
 					v122 := int(v122h)

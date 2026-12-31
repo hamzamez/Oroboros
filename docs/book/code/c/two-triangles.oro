@@ -1,0 +1,21 @@
+use region
+use win/print
+
+fn inside(corners, x, y) () {
+    case region.polygon(corners, 3, 1) {
+        'some(r) -> {
+            print.print_int(region.holds(r, x, y))
+            ignore(region.close(r))
+        }
+        'none -> ignore(print.print_str("no region"))
+    }
+}
+
+export fn main() {
+    two = array {
+        record { x : 0, y : 0 }, record { x : 10, y : 0 }, record { x : 0, y : 10 },
+        record { x : 20, y : 20 }, record { x : 30, y : 20 }, record { x : 20, y : 30 }
+    }
+    inside(two[0:3], 22, 22)
+    inside(two[3:6], 22, 22)
+}

@@ -1,0 +1,9 @@
+use d2d
+use win/print
+
+export fn main() {
+    var m := array { 0 : _ ∈ 0..5 }
+    m[0] := 1
+    m[3] := 1
+    ignore(print.print_int(d2d.invertible(m)))
+}

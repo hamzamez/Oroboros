@@ -1,0 +1,8 @@
+provides windows d2d {
+    use llvm
+    use windows/minwindef
+    pub set Point = record { x ∈ llvm.float, y ∈ llvm.float }
+    repr Point c(x, y)
+    pub fn invertible(m ∈ Array(llvm.float)) (r ∈ minwindef.BOOL) where len(m) == 6 ensure m' == m && m' ↦ _ { host expr call D2D1IsMatrixInvertible(m) stdcall lib "d2d1" }
+    pub fn rotation(angle ∈ llvm.float, centre ∈ Point, m ∈ Array(llvm.float) inout) () where len(m) == 6 { host stmt call D2D1MakeRotateMatrix(angle, centre, m) stdcall lib "d2d1" }
+}

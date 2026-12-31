@@ -1,0 +1,22 @@
+use region
+use win/print
+
+fn centre(corners, mode) () {
+    case region.polygon(corners, len(corners), mode) {
+        'some(r) -> {
+            print.print_int(region.holds(r, 0, 0))
+            ignore(region.close(r))
+        }
+        'none -> ignore(print.print_str("no region"))
+    }
+}
+
+export fn main() {
+    // a five-pointed star, drawn without lifting the pen
+    star = array {
+        record { x : 0, y : -100 }, record { x : 59, y : 81 }, record { x : -95, y : -31 },
+        record { x : 95, y : -31 }, record { x : -59, y : 81 }
+    }
+    centre(star, 1)   // ALTERNATE
+    centre(star, 2)   // WINDING
+}

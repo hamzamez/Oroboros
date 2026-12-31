@@ -1,0 +1,7 @@
+provides windows region {
+    use windows/minwindef
+    use windows/windef
+    pub fn polygon(corners ∈ Array(windef.POINT), n ∈ minwindef.INT, mode ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) where 2 <= n && n <= len(corners) && 1 <= mode && mode <= 2 ensure corners' == corners && corners' ↦ _ && r ↦ _ { host expr call CreatePolygonRgn(corners, n, mode) stdcall lib "gdi32" niche NULL }
+    pub fn holds(rg ∈ minwindef.HRGN, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure rg' ↦ _ { host expr call PtInRegion(rg, x, y) stdcall lib "gdi32" }
+    pub fn close(rg ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) where rg ↦ _ { host expr call DeleteObject(rg) stdcall lib "gdi32" }
+}

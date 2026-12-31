@@ -253,7 +253,7 @@ func (d *decl) read() {
 			}
 		}
 		if to := d.cls[i].To; to != nil && !dir.Bytes {
-			if p := d.m.classOf(to); d.cell(p) > 1 { // its count is of values, and its length of bytes
+			if p := d.m.classOf(to); d.cell(p) > 1 && !d.structs(dir, p) { // its count is of values, and its length of bytes
 				continue
 			}
 		}
@@ -1149,8 +1149,7 @@ func (m *Model) callback(from string, c class) string {
 		switch k.K {
 		case cInt:
 			r = "r ∈ " + m.intSet(c.Mod, k)
-		case cVoid:
-			out("%s answers nothing, and a function a program lends to C answers an integer", c.Name)
+		case cVoid: // nothing: LineDDA's
 		default:
 			out("%s answers no integer", c.Name)
 		}
@@ -1195,7 +1194,7 @@ func (d *decl) taken(n string) bool {
 // table is a pointer to many: bytes, in one table.
 func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	bytes := dir.Bytes || p.K == cInt && p.Size.S == 1
-	cell := 1
+	cell, set := 1, "Array(0..255)"
 	if !bytes {
 		switch {
 		case p.K == cHandle:
@@ -1212,6 +1211,12 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 		}
 		if cell == 0 {
 			out("a table of %s, and a C table here is of bytes", or(p.Name, "what is not read"))
+		}
+		if d.structs(dir, p) {
+			if r := d.m.record(p); r.why != "" {
+				out("%s: %s", p.Name, r.why)
+			}
+			set, cell = "Array("+d.m.ref(d.mod, p.Mod, p.Name)+")", 1
 		}
 	}
 	if !dir.In && !dir.Out {
@@ -1256,9 +1261,9 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 		d.say("%s", ended16(n, 2))
 	}
 	if dir.Out {
-		d.add(n, "Array(0..255) inout")
+		d.add(n, set+" inout")
 	} else {
-		d.add(n, "Array(0..255)")
+		d.add(n, set)
 		d.ensure = append(d.ensure, n+"' == "+n)
 	}
 	d.arg(n)
@@ -1267,6 +1272,12 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 // cell is how many bytes one of a table's values has, where a program may give the table as those bytes: an integer, or a record of integers alone, whose size both windows give it. 0 for what is neither,
 // or holds an address, whose bytes are no program's to write. A table of them is `cell * n` bytes, each value's lowest first.
 func (d *decl) cell(p class) int { return d.m.cellOf(p) }
+
+// structs says a table the host reads is given as the records it is of, `Array(windef.POINT)`, and its length is how many: C's array of structs is a table of them where every field is of one C type, for k of
+// one type lie with nothing between them (ADR 0323). One counted in bytes may begin more than one kind of record, and stays bytes; so does one the host writes, which is not built.
+func (d *decl) structs(dir Dir, p class) bool {
+	return dir.In && !dir.Out && !dir.Bytes && p.K == cRec && d.cell(p) > 0 && d.m.oneType(p)
+}
 
 // counts says parameter k, an integer by value, is the count of table t and is read for nothing else.
 func (d *decl) counts(k, t int) bool {

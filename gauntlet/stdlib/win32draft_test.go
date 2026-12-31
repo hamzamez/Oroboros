@@ -193,7 +193,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"ktmw32", "CreateTransaction", "niche -1", "nobody says what it answers where it fails", "ktmw32.CreateTransaction niche", "", ""},
 		{"mmeapi", "waveOutOpen", "fdwOpen / 65536 % 8 != 3", "pub fn", "mmeapi.waveOutOpen", "", ""},
 		{"processenv", "FreeEnvironmentStringsA", "left out", "pub fn", "processenv.FreeEnvironmentStringsA", "", ""},
-		{"wingdi", "Polygon", "cpt >= 0 && 8 * cpt <= len(apt)", "IN or OUT of it, and not that it is one", "", "_In_reads_(cpt)", "IN"},
+		{"wingdi", "Polygon", "apt ∈ Array(windef.POINT)) (r ∈ minwindef.BOOL) where len(apt) <= 2^31-1 ensure", "IN or OUT of it, and not that it is one", "", "_In_reads_(cpt)", "IN"},
 		{"winevt", "EvtSetChannelConfigProperty", "one member of which is an address", "", "", "", ""},
 		{"winbase", "BuildCommDCBA", "lpDCB ∈ DCB", "", "", "", ""},
 		{"evntprov", "EventWrite", "UserDataCount == 0", "16 * UserDataCount <= len(UserData)", "evntprov.EVENT_DATA_DESCRIPTOR", "", ""},
@@ -273,6 +273,44 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		}
 		if got := cmp.Or(faulty(c.mod, c.fn), gone); !strings.Contains(got, c.planted) || strings.Contains(got, c.says) {
 			t.Errorf("planted, %s.%s: %q", c.mod, c.fn, got)
+		}
+	}
+}
+
+// TestAnArrayOfStructsIsATableOfThem: what C reads as an array of structs is a table of them where every field is of one C type (ADR 0323), its length how many. One that C writes, one of several C types and one counted in bytes are bytes. PLANTED: Polygon's points
+// written, and counted in bytes; and a color whose last field is of two bytes.
+func TestAnArrayOfStructsIsATableOfThem(t *testing.T) {
+	t.Parallel()
+	all := func(winhdr.Claim) bool { return true }
+	line := drafted(t, func(*winhdr.Row) {}, all)
+	for _, c := range [][3]string{
+		{"wingdi", "Polyline", "apt ∈ Array(windef.POINT)) (r ∈ minwindef.BOOL) where len(apt) <= 2^31-1 ensure apt' == apt && apt' ↦ _ { host expr call Polyline(hdc, apt, len(apt))"},
+		{"wingdi", "PolyDraw", "where cpt >= 0 && cpt <= len(apt) && cpt >= 0 && cpt <= len(aj) ensure"}, // two tables of one count
+		{"wingdi", "PlgBlt", "lpPoint ∈ Array(windef.POINT)"},
+		{"wingdi", "PlgBlt", "len(lpPoint) >= 3"},
+		{"wingdi", "SetPaletteEntries", "pPalEntries ∈ Array(PALETTEENTRY)) (r ∈ minwindef.UINT) where len(pPalEntries) <= 2^32-1"},
+		{"restartmanager", "RmRegisterResources", "rgApplications ∈ Array(RM_UNIQUE_PROCESS)"}, // a struct in a struct, of one type still
+		{"wingdi", "DPtoLP", "lppt ∈ Array(0..255) inout, c ∈ minwindef.INT) (r ∈ minwindef.BOOL) where c >= 0 && 8 * c <= len(lppt)"},
+		{"wingdi", "GetPaletteEntries", "pPalEntries ∈ Array(0..255) inout"},
+	} {
+		if l := line(c[0], c[1]); !strings.Contains(l, c[2]) {
+			t.Errorf("%s.%s: %q does not say %q", c[0], c[1], l, c[2])
+		}
+	}
+	for _, c := range []struct{ kind, name, from, to, fn, says string }{
+		{"fn", "Polygon", "_In_reads_(cpt)", "_Inout_updates_(cpt)", "Polygon", "apt ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cpt >= 0 && 8 * cpt <= len(apt)"},
+		{"fn", "Polygon", "_In_reads_(cpt)", "_In_reads_bytes_(cpt)", "Polygon", "apt ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(apt) <= 2^31-1"},
+		{"type", "PALETTEENTRY", "BYTE peFlags", "WORD peFlags", "SetPaletteEntries", "where 6 * cEntries <= len(pPalEntries)"},
+	} {
+		done := 0
+		faulty := drafted(t, func(r *winhdr.Row) {
+			if r.Kind == c.kind && strings.HasPrefix(r.Name+",", c.name+",") && strings.Contains(r.Text, c.from) {
+				r.Text = strings.Replace(r.Text, c.from, c.to, 1)
+				done++
+			}
+		}, all)
+		if l := faulty("wingdi", c.fn); done != 1 || !strings.Contains(l, c.says) {
+			t.Errorf("planted %d times, %s of %s: %q does not say %q", done, c.to, c.name, l, c.says)
 		}
 	}
 }

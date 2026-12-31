@@ -41,7 +41,8 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | … of what no program can make a table of, which may be NULL | `Option(ptr)`, and its count a parameter that is 0 |
 | an optional pointer that cannot be given | `Option(ptr)`, and `'none` is what a program has |
 | `_Reserved_` | `NULL`, or an integer that is 0 |
-| `_In_reads_(n) T *p`, T an integer wider than a byte or a record of plain integers | its bytes, `p ∈ Array(0..255)`, `where k * n <= len(p)`, k its size: `Polygon`'s points are eight bytes each. A count of a signed type is `>= 0` too |
+| `_In_reads_(n) T *p`, T a struct whose fields are all of one C type | a table of its records, `p ∈ Array(windef.POINT)`, and `len(p)` where `n` stood ([ADR 0323](../../../docs/decisions/0323-a-table-of-a-c-types-elements-is-cs-array-of-them.md)): `Polygon(dc, corners)`. A table of records C writes is not built, so `_Out_writes_` and `_Inout_updates_` of one stay bytes, and so does one counted in bytes |
+| `_In_reads_(n) T *p`, T an integer wider than a byte or another record of plain integers | its bytes, `p ∈ Array(0..255)`, `where k * n <= len(p)`, k its size: `GradientFill`'s corners are sixteen bytes each. A count of a signed type is `>= 0` too |
 | `IN`, `OUT` alone, no SAL | a direction, and not that it is one: a person says `one P`, or it is left out |
 | nothing at all | a person's row, `sal P S`, off the function's own page, which must say too that it is done when it answers: TAPI's `lineGetAgentCaps` fills its record later |
 | fields of bits | the integer that holds them, `bits`, by Microsoft's packing; a comment above the record says whose bits are which |

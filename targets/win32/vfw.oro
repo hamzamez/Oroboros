@@ -31,7 +31,7 @@ module windows/vfw {
     pub fn DrawDibClose(hdd ∈ HDRAWDIB) (r ∈ minwindef.BOOL) where hdd ↦ _ { host expr call DrawDibClose stdcall lib "msvfw32" }
     pub fn DrawDibGetPalette(hdd ∈ HDRAWDIB) (r ∈ Option(windef.HPALETTE)) ensure hdd' ↦ _ { host expr call DrawDibGetPalette stdcall lib "msvfw32" niche NULL }
     pub fn DrawDibSetPalette(hdd ∈ HDRAWDIB, hpal ∈ Option(windef.HPALETTE)) (r ∈ minwindef.BOOL) ensure hdd' ↦ _ { host expr call DrawDibSetPalette stdcall lib "msvfw32" }
-    pub fn DrawDibChangePalette(hdd ∈ HDRAWDIB, iStart ∈ minwindef.INT, iLen ∈ minwindef.INT, lppe ∈ Array(0..255)) (r ∈ minwindef.BOOL) where iLen >= 0 && 4 * iLen <= len(lppe) ensure lppe' == lppe && hdd' ↦ _ { host expr call DrawDibChangePalette stdcall lib "msvfw32" }
+    pub fn DrawDibChangePalette(hdd ∈ HDRAWDIB, iStart ∈ minwindef.INT, lppe ∈ Array(wingdi.PALETTEENTRY)) (r ∈ minwindef.BOOL) where len(lppe) <= 2^31-1 ensure lppe' == lppe && hdd' ↦ _ { host expr call DrawDibChangePalette(hdd, iStart, len(lppe), lppe) stdcall lib "msvfw32" }
     pub fn DrawDibRealize(hdd ∈ HDRAWDIB, hdc ∈ windef.HDC, fBackground ∈ minwindef.BOOL) (r ∈ minwindef.UINT) ensure hdc' ↦ _ && hdd' ↦ _ { host expr call DrawDibRealize stdcall lib "msvfw32" }
     pub fn DrawDibStart(hdd ∈ HDRAWDIB, rate ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdd' ↦ _ { host expr call DrawDibStart stdcall lib "msvfw32" }
     pub fn DrawDibStop(hdd ∈ HDRAWDIB) (r ∈ minwindef.BOOL) ensure hdd' ↦ _ { host expr call DrawDibStop stdcall lib "msvfw32" }

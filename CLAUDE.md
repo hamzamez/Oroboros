@@ -151,7 +151,7 @@ hits a wall that needs language work, stop, research it, design it.
 ### What is measured
 
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
-  [gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md): geometric means Go 1.007, JavaScript 0.981, Java 1.004, windows 1.018, but 4.1 where a call makes an 800 KB table. Windows runs all seven, G5
+  [gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md): geometric means Go 1.007, JavaScript 0.981, Java 1.004, windows 1.015. Windows runs all seven, G5
   since [f64text](gauntlet/results/f64text-2026-12-23.md). The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
 - **Provability**, once a definition: **32,571 of 32,573** integer operations proven inside their target's word, the two left a host map's count; **10,663 of 10,919** loops proven to end, a representation's own loops counted at each place they serve. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.

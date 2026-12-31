@@ -2223,11 +2223,15 @@ func exactDecimals(tg *emit.Target, f *Func) error {
 			}
 			if _, exact := s.Lit.Dec.Float64(); !exact {
 				d := s.Lit.Dec.String()
+				at := f.at(s)
+				if strings.Contains(at, " of module ") { // given to the library's, whose line is nobody's here
+					at = f.Name
+				}
 				how := fmt.Sprintf("round it, `round(F64, %s)`", d)
 				if h := givesFloats(tg, f); h != "" && !PlantTenthToldOneWay {
 					how += fmt.Sprintf(", or `round(num.F32, %s)` in a table given where the host reads %s", d, h)
 				}
-				err = fmt.Errorf("%s: %s is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; %s", f.at(s), d, how)
+				err = fmt.Errorf("%s: %s is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; %s", at, d, how)
 			}
 		}
 	})

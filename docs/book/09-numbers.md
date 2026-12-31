@@ -1600,7 +1600,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/doubles/no-double-text.oro -->
 ```
-oro: main: 0.1 is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; round it, round(F64, 0.1)
+oro: main: 0.1 is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; round it, `round(F64, 0.1)`
 ```
 
 With the rounding said:

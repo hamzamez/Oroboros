@@ -14,8 +14,8 @@ Status: Accepted (hamza, 2026-12-25: "yes", to the compiler adding at the end in
 3. **The versions are one object**, so a printer writes one variable: φ(x, x) = x (`ir/plan/grown.go`).
 4. **b ++ (x ++ y) = (b ++ x) ++ y**: a text made only to be added is not made, and each of its parts is written.
 
-5. **On Windows B is a text**, and `concat!` a term over the layer's operations that takes b and answers its successor, as a map's growth is (ADR 0215). **The room of a text is a function of its length**: b bytes lie in a region of 2^⌈log₂ b⌉ bytes at least, 64 or more. The heap answers
-   so by its classes up to a mebibyte (ADR 0244), and past it the term asks for twice the bytes. So nothing is carried beside the text, `text-grown` is the identity, and the text is given back as any other: `HeapFree` takes a whole block whatever the length says. With room for both, x is written after b; else b is moved, and its region given back.
+5. **On Windows B is a text**, and `concat!` a term over the layer's operations that takes b and answers its successor, as a map's growth is (ADR 0215). **The room of a text is a function of its length**: b bytes lie in a region of 2^⌈log₂ b⌉ bytes at least, 64 or more. The term
+   asks for that power (since 2026-12-31; it took the heap's classes for it up to a mebibyte before). So nothing is carried beside the text, `text-grown` is the identity, and the text is given back as any other: `HeapFree` takes a whole block whatever the length says. With room for both, x is written after b; else b is moved, and its region given back.
 
 Nothing of the language changes, and no program can tell but by its speed.
 

@@ -27,7 +27,13 @@ These are computed and not run. The computation takes a process to begin in thre
 
 | | |
 |---|---|
-| bought | OWED: the next check's time beside this one's 49 minutes |
+| bought | **not a shorter check yet**: 48 min 52 s after 49 min, with 8 h 7 min of work done in it after about 6 h 45, 62% of the processors' time after 52 (the merge check of this batch, continued after a failure, every step but one run again) |
 | more processes | about 130 test processes for 48, each some seconds to begin |
 | compiler, language, emitted text | none |
 | checked by | `TestAGateBeginsBeforeTheGroupsThatWait` (`PlantGatesLast`), `TestAGroupsTestsHoldAlike` (`PlantMemoryMixed`) |
+
+## What the run says
+
+Its emission was asked alone, 7 minutes, then everything else at once, the compiler's 2,887 tests the longest: 37 minutes, where the schedule above gives 37. So the computation was right of the tests, and the whole is no shorter because
+the work grew. **What is left is in the claims**: the pool could give 13.0 GB, its processes held 8.9 at the most, and they waited 52 hours for it, added together. A group claims the most each of its tests ever held, for as long as it
+runs, and those peaks do not come together. That is the next thing to measure.

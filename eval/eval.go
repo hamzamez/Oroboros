@@ -422,7 +422,7 @@ func (e *ev) scratch(f func()) {
 	e.nloc = sn
 }
 
-// PlantScratchOperandKept leaves them among the claim's (TestAClaimForgetsWhatItForgot).
+// PlantScratchOperandKept leaves them among the claim's (TestAScratchLeavesAClaimItsOwnOperands).
 var PlantScratchOperandKept bool
 
 // table is a static table as one the program has, made where it is wanted, or in front of a loop it was written before (ahead).

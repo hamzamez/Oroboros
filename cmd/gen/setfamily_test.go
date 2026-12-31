@@ -270,7 +270,7 @@ export fn g(p ∈ Bool, q ∈ Bool) (Bool) { r = sort.by(array { record { a : p 
 // A CLAIM FORGETS WHAT IT FORGOT (eval.go, scratch): the sort of a table by a rule is found by reading an entry of it, whose code is thrown away; the claim it was asked in had named the entry's index, a value of
 // no function then, and the compiler stopped on windows.
 func TestAClaimForgetsWhatItForgot(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	src, err := os.ReadFile("../../examples/logic/linkrev.oro")
 	if err != nil {
 		t.Fatal(err)
@@ -287,13 +287,5 @@ func TestAClaimForgetsWhatItForgot(t *testing.T) {
 	}
 	if err := of(); err != nil {
 		t.Errorf("a list turned round: %v", err)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	eval.PlantScratchOperandKept = true
-	defer func() { eval.PlantScratchOperandKept = false }()
-	if err := of(); err == nil || !strings.HasPrefix(err.Error(), "stopped:") {
-		t.Errorf("the operand kept: %v; want the compiler stopped", err)
 	}
 }

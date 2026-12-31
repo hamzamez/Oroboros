@@ -724,14 +724,11 @@ func endOverwritten(tg *emit.Target, f *Func) {
 		for _, s := range r.Stmts {
 			if s.Op == OSet && len(s.Args) == 3 && (ends[find(c.rootOf(s.Args[0]))] || PlantAnyWordEnded && isString(f.Types[s.Args[2]])) && !(s.FromTerm && emptyText(c.defOf[s.Args[2]])) { // not the fill of a fresh table
 				fresh := func(ty string) V { f.Types = append(f.Types, ty); return V(len(f.Types) - 1) }
-				old, b, p, ln, w, ok := fresh("string"), fresh("array int 0 255"), fresh("ptr"), fresh("int"), fresh("int"), fresh("bool")
+				old, b := fresh("string"), fresh("array int 0 255")
 				out = append(out,
 					Stmt{Op: OIndex, Args: []V{s.Args[0], s.Args[1]}, Res: []V{old}, FromTerm: true},
-					Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{old}, Res: []V{b}, FromTerm: true},
-					Stmt{Op: OStorage, Args: []V{b}, Res: []V{p}, FromTerm: true},
-					Stmt{Op: OLen, Args: []V{b}, Res: []V{ln}, FromTerm: true},
-					Stmt{Op: OConst, Lit: core.Int(1), Res: []V{w}, FromTerm: true},
-					Stmt{Op: OCall, Name: releaseWord, Args: []V{p, ln, w}, Res: []V{ok}, FromTerm: true})
+					Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{old}, Res: []V{b}, FromTerm: true})
+				out = giveUp(f, out, releaseWord, b, Stmt{Op: OConst, Lit: core.Int(1), FromTerm: true})
 			}
 			out = append(out, s)
 		}
@@ -831,12 +828,12 @@ func (c *relCtx) checkWords() error {
 			if ends == nil {
 				ends = c.endsWords()
 			}
-			if i < 5 || i+1 >= len(r.Stmts) || r.Stmts[i-5].Op != OIndex || r.Stmts[i+1].Op != OSet || r.Stmts[i+1].Args[0] != r.Stmts[i-5].Args[0] || r.Stmts[i+1].Args[1] != r.Stmts[i-5].Args[1] {
+			if i < 4 || i+1 >= len(r.Stmts) || r.Stmts[i-4].Op != OIndex || r.Stmts[i+1].Op != OSet || r.Stmts[i+1].Args[0] != r.Stmts[i-4].Args[0] || r.Stmts[i+1].Args[1] != r.Stmts[i-4].Args[1] {
 				err = fmt.Errorf("W11: a word of a table is ended, and nothing replaces it")
 			} else if !ends[find(c.rootOf(r.Stmts[i+1].Args[0]))] {
 				err = fmt.Errorf("W11: %%%d's word is ended by a store, and the words are not all its own", r.Stmts[i+1].Args[0])
 			} else {
-				ending[r.Stmts[i-5].Res[0]] = true
+				ending[r.Stmts[i-4].Res[0]] = true
 			}
 		}
 	})

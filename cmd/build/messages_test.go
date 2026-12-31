@@ -2,6 +2,9 @@ package build
 
 import (
 	"cmp"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -305,6 +308,25 @@ func messagesSays(t *testing.T, k int) (string, error) {
 	return runOnMayFail(t, head+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain), "windows")
 }
 
+// messagesHeld says the same where each region given back goes to Windows' heap at once, which stops the program at one given back twice: a list of dead regions takes it again (deadlist-2026-12-31).
+func messagesHeld(t *testing.T, targets string, k int) (string, error) {
+	head, cs := messagesHead, messagesCases
+	if k >= len(cs) {
+		k, head, cs = k-len(cs), tablesHead, tableCases
+	}
+	c := cs[k]
+	p := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(p, []byte(head+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	exe := strings.TrimSuffix(p, "oro") + "exe"
+	if err := run(targets, p, "windows", exe, filepath.Join("..", "..", "lib"), false, false, ""); err != nil {
+		return "", err
+	}
+	b, err := exec.Command(exe).Output()
+	return strings.Join(strings.Fields(string(b)), " "), err
+}
+
 // The same of a table of texts, which owns its words too: how many letters each program counts is what it says on Go.
 const wordsDefs = `fn words(i ∈ 0..1000) (Array(String)) { array { decimal(i * 1000 + j) ++ "!" : j ∈ 0..i mod 4 + 1 } }
 fn letters(t ∈ Array(String)) (0..1000) { loop i = 0, n = 0 { i >= len(t) || i >= 100 -> n; else -> again(i + 1, (n + len(utf8_encode(t[i]))) mod 1000) } }
@@ -439,6 +461,10 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	heap := changedTargets(t, "os", "if b <= 32768 {", "if b < 0 {")
+	if got, err := messagesHeld(t, heap, 32); err != nil || !strings.HasSuffix(got, " kept none") {
+		t.Errorf("each region given back to the heap at once: %q, %v", got, err)
+	}
 	for _, p := range []struct {
 		what  string
 		plant *bool
@@ -459,7 +485,13 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 	} {
 		for _, k := range p.cases {
 			*p.plant = true
-			got, err := messagesSays(t, k)
+			var got string
+			var err error
+			if p.says == "exit" {
+				got, err = messagesHeld(t, heap, k)
+			} else {
+				got, err = messagesSays(t, k)
+			}
 			*p.plant = false
 			if p.says == "" && !strings.Contains(got, "lost") || p.says != "" && (err == nil || !strings.Contains(err.Error(), p.says)) {
 				t.Errorf("%s, planted: %s: %q, %v", p.what, append(slices.Clone(messagesCases), tableCases...)[k].what, got, err)

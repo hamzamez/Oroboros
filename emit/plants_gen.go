@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 208 planted faults, registered so that a memo can key on the active ones.
+// 209 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -67,6 +67,7 @@ func init() {
 		"PlantFolderHasNoFragment":           &PlantFolderHasNoFragment,
 		"PlantFolderIsNoLayer":               &PlantFolderIsNoLayer,
 		"PlantFolderIsNotAsked":              &PlantFolderIsNotAsked,
+		"PlantFormatBoundIsARange":           &PlantFormatBoundIsARange,
 		"PlantFormerByPath":                  &PlantFormerByPath,
 		"PlantFormerUnresolved":              &PlantFormerUnresolved,
 		"PlantFormersApart":                  &PlantFormersApart,

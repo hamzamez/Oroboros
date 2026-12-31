@@ -47,7 +47,7 @@ func (tg *Target) whereBounds() {
 			if i >= len(p.Args) || lo[i] == nil || hi[i] == nil {
 				continue
 			}
-			if p.Args[i] == "f64" && !PlantDoubleBoundIsARange { // a double between 0 and 1 is no integer of 0..1: its conjuncts stay the obligation
+			if tg.ofDoubles(p.Args[i]) { // a double between 0 and 1 is no integer of 0..1: its conjuncts stay the obligation
 				continue
 			}
 			l, h := lo[i], hi[i]
@@ -80,6 +80,17 @@ func (tg *Target) whereBounds() {
 	tg.whereUnions()
 }
 
+// ofDoubles is whether a parameter's set is of doubles, F64 or a format within it (`float(2, 24, -126, 127)`, ADR 0291), by its own name too: between 0 and 1 it has 0.5.
+func (tg *Target) ofDoubles(ty string) bool {
+	if PlantFormatBoundIsARange && ty != core.F64Name || PlantDoubleBoundIsARange {
+		return false
+	}
+	return core.IsF64Set(ty) || core.IsF64Set(tg.UnfoldType("", ty))
+}
+
+// PlantFormatBoundIsARange makes the bounds of a format within F64 the integers between them, as before (TestADoublesWhere).
+var PlantFormatBoundIsARange bool
+
 // PlantDoubleBoundIsARange makes a double's bounds the integers between them, as before: 0.5 was refused at `where 0 <= v && v <= 1` (TestADoublesWhere).
 var PlantDoubleBoundIsARange bool
 
@@ -108,7 +119,7 @@ func (tg *Target) whereUnions() {
 				}
 			}
 			i, members, ok := unionBound(c, p.Names, closers)
-			ok = ok && (i >= len(p.Args) || p.Args[i] != "f64" || PlantDoubleBoundIsARange)
+			ok = ok && (i >= len(p.Args) || !tg.ofDoubles(p.Args[i]))
 			if ok && i < len(p.Bounds) && p.Bounds[i] != "" {
 				// A RANGE ALREADY MOVED IS CONJOINED: [l, h] ∩ (R₁ ∪ … ∪ Rₖ) is
 				// (R₁ ∩ [l, h]) ∪ … ∪ (Rₖ ∩ [l, h]), conjunction distributing

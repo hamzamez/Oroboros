@@ -130,9 +130,12 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 		"PlantPairWordUnascribed": {&ir.PlantPairWordUnascribed, "cannot be proven"},
 		"PlantRungFactsForgotten": {&ir.PlantRungFactsForgotten, "cannot be proven"},
 	} {
+		// what was proven of an operation is carried past the rung by a rule of its own, which knows the accumulator too
+		ir.PlantSquareForgotten = c.plant == &ir.PlantRungFactsForgotten
 		*c.plant = true
 		_, err := runJSMayFail(t, src)
 		*c.plant = false
+		ir.PlantSquareForgotten = false
 		if err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("with %s: want a refusal saying %q, got %v", name, c.why, err)
 		}

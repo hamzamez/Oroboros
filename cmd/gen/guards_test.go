@@ -52,7 +52,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		{"a remainder known by a relation", "go",
 			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid, []*bool{&ir.PlantResultStaysExact}},
 		{"a value the tests around it put in the signed word, held in the unsigned one", "go",
-			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord, nil},
+			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord, []*bool{&ir.PlantSquareForgotten}},
 	} {
 		if err := ask(c.src, c.target); err != nil {
 			t.Errorf("%s, on %s: %v", c.what, c.target, err)

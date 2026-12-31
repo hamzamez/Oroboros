@@ -93,14 +93,14 @@ func ForgetLoads() {
 // memoized, each caller given its own copy.
 func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	sayLoad(nil, dirs)
-	return loadLayers(nil, name, dirs, libDirs...)
+	return loadLayers(core.NewFolders(), nil, name, dirs, libDirs...)
 }
 
 // loadLayers is LoadTargetLayers of a part (loadpart.go).
-func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
-	if !LoadAlone && !PlantProgramsFolderKeyed && len(dirs) > 1 && len(libDirs) == 1 && len(libDirs[0]) > 1 && dirs[0] == libDirs[0][0] && saysNothing(dirs[0], dirs[1:]) {
+func loadLayers(on *core.Folders, of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
+	if !LoadAlone && !PlantProgramsFolderKeyed && len(dirs) > 1 && len(libDirs) == 1 && len(libDirs[0]) > 1 && dirs[0] == libDirs[0][0] && saysNothing(on, dirs[0], dirs[1:]) {
 		lib := libDirs[0][1:]
-		if tg, err := loadLayers(of, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
+		if tg, err := loadLayers(on, of, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
 			tg.LibDirs, tg.OwnLibs = slices.Clone(libDirs[0]), nil
 			tg.ownLibs(dirs)
 			return tg, nil
@@ -114,9 +114,9 @@ func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Tar
 	if of != nil {
 		key = of.key
 	}
-	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%s", name, dirs, libDirs, key), roots,
+	return memoLoad(on, fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%s", name, dirs, libDirs, key), roots,
 		func() (*Target, error) {
-			tg, err := loadPart(of, name, dirs, libDirs...)
+			tg, err := loadPart(on, of, name, dirs, libDirs...)
 			if err == nil && of != nil && !PlantMembersOfThePart {
 				tg.recordNames = of.members
 			}
@@ -131,10 +131,10 @@ func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Tar
 // saysNothing decides the first two of the folder's files; asksNothingOf the third, of what the load made without it asked for.
 
 // saysNothing is whether folder d holds no fragment, and nothing at its top that has the name of a target of the layers.
-func saysNothing(d string, layers []string) bool {
+func saysNothing(on *core.Folders, d string, layers []string) bool {
 	targets := map[string]bool{}
 	for _, l := range layers {
-		es, err := core.ListDir(l)
+		es, err := on.List(l)
 		if err != nil {
 			return false
 		}
@@ -142,7 +142,7 @@ func saysNothing(d string, layers []string) bool {
 			targets[strings.ToLower(strings.TrimSuffix(e.Name(), ".oro"))] = true
 		}
 	}
-	top, err := core.ListDir(d)
+	top, err := on.List(d)
 	if err != nil {
 		return false
 	}
@@ -152,7 +152,7 @@ func saysNothing(d string, layers []string) bool {
 		}
 	}
 	silent := true
-	fragmentsIn(d, func(_, _ string, err error) error {
+	fragmentsIn(on, d, func(_, _ string, err error) error {
 		if err != nil || !PlantFolderHasNoFragment {
 			silent = false
 			return fs.SkipAll
@@ -180,16 +180,16 @@ var PlantProgramsFolderKeyed, PlantFolderIsNoLayer, PlantFolderHasNoFragment, Pl
 func LoadTarget(path string) (*Target, error) {
 	sayLoad(nil, []string{path})
 	roots := append([]string{filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator)))}, siblingLib(path)...)
-	return memoLoad("target\x00"+path, roots, func() (*Target, error) { return loadTarget(path) })
+	return memoLoad(nil, "target\x00"+path, roots, func() (*Target, error) { return loadTarget(path) })
 }
 
 // memoLoad is load's target under what, reading the files under roots: loaded once while the key holds, each caller given a copy.
-func memoLoad(what string, roots []string, load func() (*Target, error)) (*Target, error) {
+func memoLoad(on *core.Folders, what string, roots []string, load func() (*Target, error)) (*Target, error) {
 	if LoadAlone {
 		return load()
 	}
 	loads.Add(1)
-	key := loadKey(what, roots)
+	key := loadKey(on, what, roots)
 	loadMemo.Lock()
 	base := loadMemo.base[key]
 	if base != nil { // the last to go now
@@ -255,7 +255,7 @@ func loadFaults() string {
 
 // loadKey is the load's arguments, the planted faults on that its code reads, the environment's ORO_ switches, and each file under roots by its path,
 // size and time of writing.
-func loadKey(what string, roots []string) string {
+func loadKey(on *core.Folders, what string, roots []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s\x00%s\x00", what, loadFaults())
 	var env []string
@@ -275,7 +275,7 @@ func loadKey(what string, roots []string) string {
 			continue
 		}
 		seen[r] = true
-		core.WalkDir(r, func(p string, e fs.DirEntry, err error) error {
+		on.Walk(r, func(p string, e fs.DirEntry, err error) error {
 			if err != nil || e.IsDir() {
 				return nil
 			}

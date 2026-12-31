@@ -89,7 +89,7 @@ func TestTheIndexIsOfTheTargetsFolder(t *testing.T) {
 			own := t.TempDir()
 			write(filepath.Join(own, "p.oro"), "use w/m1\n\nexport fn f() (Int) { m1.f() }\n")
 			write(filepath.Join(own, "w", "own.oro"), "module w/own {\n    pub fn g() (Int) pure { host expr \"g()\" }\n}\n")
-			p := partFor(filepath.Join(own, "p.oro"), "w", []string{own, targets}, nil)
+			p := partFor(nil, filepath.Join(own, "p.oro"), "w", []string{own, targets}, nil)
 			if p == nil || len(p.text) != 1 || !p.cut["w/own"] {
 				t.Fatalf("the program's part is the one module it uses: %v", p)
 			}
@@ -177,7 +177,7 @@ func TestWhatManyProgramsReadHoldsWhatEachDoes(t *testing.T) {
 			if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			each[i] = slices.Clone(partFor(p, target, dirs, libs).read)
+			each[i] = slices.Clone(partFor(nil, p, target, dirs, libs).read)
 			slices.Sort(each[i])
 			says := []Mentions{MentionsOf(src)}
 			for _, l := range strings.Split(src, "\n") {

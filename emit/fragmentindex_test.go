@@ -32,7 +32,7 @@ func TestAFileThatIsNoFragmentIsNotOpened(t *testing.T) {
 			partIndexes.Clear() // another process
 			fragmentTexts.Clear()
 			var out []string
-			if err := fragmentsIn(dir, func(p, text string, err error) error {
+			if err := fragmentsIn(nil, dir, func(p, text string, err error) error {
 				if err != nil || text != fragment {
 					t.Errorf("%s: %q, %v", p, text, err)
 				}

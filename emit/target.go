@@ -1328,7 +1328,7 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 		if d == "" {
 			continue
 		}
-		err := fragmentsIn(d, func(fp, src string, err error) error {
+		err := fragmentsIn(im.Folders, d, func(fp, src string, err error) error {
 			key := fp
 			if abs, err := filepath.Abs(fp); err == nil {
 				key = abs
@@ -1571,14 +1571,15 @@ func SearchPath(entry, extra string) ([]string, error) {
 // nothing — an absent layer is the empty fragment, which is `⊔`'s identity, so
 // there is no special case for it.
 func loadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
-	return loadPart(nil, name, dirs, libDirs...)
+	return loadPart(nil, nil, name, dirs, libDirs...)
 }
 
 // loadPart is loadTargetLayers of what a part reads (loadpart.go), nil the whole.
-func loadPart(of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
+func loadPart(on *core.Folders, of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	var out *Target
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
+	im.Folders = on
 	if of != nil {
 		im.Without, im.Text = of.without, of.text
 	}
@@ -2689,7 +2690,7 @@ func (tg *Target) ResolveBackend() (string, error) {
 func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	var files []string
 	left := "" // a file the load leaves out, its program saying nothing of it
-	err := core.WalkDir(dir, func(fp string, e fs.DirEntry, err error) error {
+	err := im.Folders.Walk(dir, func(fp string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}

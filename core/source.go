@@ -225,7 +225,7 @@ func (im *Imports) fragmentOf(d, path string) string {
 		at := filepath.Join(d, pkg)
 		of, ok := im.parts[at]
 		if !ok {
-			of = partsUnder(at)
+			of = partsUnder(im.on(), at)
 			if im.parts == nil {
 				im.parts = map[string]map[string]string{}
 			}
@@ -233,7 +233,7 @@ func (im *Imports) fragmentOf(d, path string) string {
 		}
 		return of[path]
 	}
-	return partsUnder(filepath.Join(d, pkg))[path]
+	return partsUnder(nil, filepath.Join(d, pkg))[path]
 }
 
 // PlantPackageWalkedEach walks a package for each module sought there, as before; PackagesWalked counts the walks (TestAPackageIsWalkedOnceALoad).
@@ -242,13 +242,13 @@ var PlantPackageWalkedEach bool
 var PackagesWalked tally.N
 
 // partsUnder is, of each module that a file under folder at provides, the first file that does.
-func partsUnder(at string) map[string]string {
+func partsUnder(on *Folders, at string) map[string]string {
 	if st, err := os.Stat(at); err != nil || !st.IsDir() {
 		return nil
 	}
 	PackagesWalked.Inc()
 	of := map[string]string{}
-	WalkDir(at, func(p string, e fs.DirEntry, err error) error {
+	on.Walk(at, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}

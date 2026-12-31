@@ -48,11 +48,12 @@ type part struct {
 // LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether the whole is to be asked again where the program is refused: under ORO_PART alone, to see a part that is not closed.
 func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Target, bool, error) {
 	var p *part
+	on := core.NewFolders()
 	if !whole && !PlantLoadsWhole {
-		p = partFor(src, name, dirs, libDirs)
+		p = partFor(on, src, name, dirs, libDirs)
 	}
 	sayLoad(p, dirs)
-	tg, err := loadLayers(p, name, dirs, libDirs)
+	tg, err := loadLayers(on, p, name, dirs, libDirs)
 	return tg, p != nil && os.Getenv("ORO_PART") != "", err
 }
 
@@ -74,7 +75,7 @@ func sayLoad(of *part, dirs []string) {
 
 // PartKey names the part of a target that src mentions, so that programs of one part share its load.
 func PartKey(src, name string, dirs, libDirs []string) string {
-	if p := partFor(src, name, dirs, libDirs); p != nil {
+	if p := partFor(core.NewFolders(), src, name, dirs, libDirs); p != nil {
 		return p.key
 	}
 	return ""
@@ -652,8 +653,8 @@ func (r *reached) follow() {
 }
 
 // partFor is what src needs of the target's folders, nil where that is all of it.
-func partFor(src, name string, dirs, libDirs []string) *part {
-	b := partBase(name, dirs, libDirs)
+func partFor(on *core.Folders, src, name string, dirs, libDirs []string) *part {
+	b := partBase(on, name, dirs, libDirs)
 	if b == nil {
 		return nil
 	}
@@ -671,7 +672,7 @@ type basePart struct {
 }
 
 // partBase is the target's, nil where it has no file of modules and so no part.
-func partBase(name string, dirs, libDirs []string) *basePart {
+func partBase(on *core.Folders, name string, dirs, libDirs []string) *basePart {
 	r := &reached{named: map[string]bool{}, products: map[string][]string{}, elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	base := sha256.New() // of what every program reads
 	var files []*partFile
@@ -693,7 +694,7 @@ func partBase(name string, dirs, libDirs []string) *basePart {
 			if _, err := os.Stat(at); err != nil {
 				at += ".oro"
 			}
-			core.WalkDir(at, func(p string, e fs.DirEntry, err error) error {
+			on.Walk(at, func(p string, e fs.DirEntry, err error) error {
 				if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 					return nil
 				}
@@ -741,7 +742,7 @@ func partBase(name string, dirs, libDirs []string) *basePart {
 	if len(files) == 0 {
 		return nil
 	}
-	texts := &libTexts{dirs: libDirs, read: map[string]bool{}}
+	texts := &libTexts{on: on, dirs: libDirs, read: map[string]bool{}}
 	texts.fragments()
 	fragments := texts.said
 	texts.said = nil
@@ -914,6 +915,7 @@ func mentions(text string) []string {
 
 // libTexts are texts and those of each module along dirs that they use and those use, each file once.
 type libTexts struct {
+	on     *core.Folders // the load's
 	dirs   []string
 	read   map[string]bool
 	sought map[string]bool // the modules looked for along dirs, each once
@@ -966,7 +968,7 @@ func (r *libTexts) fragments() {
 		if d == "" {
 			continue
 		}
-		fragmentsIn(d, func(p, text string, err error) error {
+		fragmentsIn(r.on, d, func(p, text string, err error) error {
 			if err == nil && !r.read[p] {
 				r.read[p] = true
 				r.text(text)

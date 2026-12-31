@@ -166,8 +166,8 @@ func partLoader(t *testing.T, target string) (load func(m string, words ...strin
 		if err := os.WriteFile(src, []byte("use "+m+"\nexport fn main() (Int) { 0 }\n"+strings.Join(words, " ")), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		of := partFor(src, target, dirs, libs)
-		tg, err := loadPart(of, target, dirs, libs)
+		of := partFor(nil, src, target, dirs, libs)
+		tg, err := loadPart(nil, of, target, dirs, libs)
 		return tg, of, err
 	}, whole, func(tg *Target) []string { return strangers(tg, whole, held) }
 }
@@ -291,7 +291,7 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	}
 	inside := func() string { // what f takes: the set of functions, or, S unread, a kind of that name
 		dirs := []string{filepath.Join(in, "targets")}
-		tg, err := loadPart(partFor(filepath.Join(in, "p.oro"), "o", dirs, nil), "o", dirs)
+		tg, err := loadPart(nil, partFor(nil, filepath.Join(in, "p.oro"), "o", dirs, nil), "o", dirs)
 		if err != nil {
 			return err.Error()
 		}
@@ -319,7 +319,7 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 		}
 	}
 	through := func() bool {
-		for p := range partFor(filepath.Join(in, "q.oro"), "o", []string{filepath.Join(in, "targets")}, nil).without {
+		for p := range partFor(nil, filepath.Join(in, "q.oro"), "o", []string{filepath.Join(in, "targets")}, nil).without {
 			if filepath.Base(p) == "w.oro" {
 				return false
 			}
@@ -349,7 +349,7 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 		}
 	}
 	out := func() (names []string) {
-		for p := range partFor(filepath.Join(dir, "p.oro"), "a", []string{filepath.Join(dir, "targets")}, nil).without {
+		for p := range partFor(nil, filepath.Join(dir, "p.oro"), "a", []string{filepath.Join(dir, "targets")}, nil).without {
 			names = append(names, filepath.Base(p))
 		}
 		sort.Strings(names)
@@ -422,7 +422,7 @@ func TestWhatTheCompilerNamesIsInEveryPart(t *testing.T) {
 			t.Fatal(err)
 		}
 		dirs, libs := []string{dir, "../targets"}, []string{dir, "../lib"}
-		tg, err := loadPart(partFor(src, target, dirs, libs), target, dirs, libs)
+		tg, err := loadPart(nil, partFor(nil, src, target, dirs, libs), target, dirs, libs)
 		if err != nil {
 			t.Fatal(err)
 		}

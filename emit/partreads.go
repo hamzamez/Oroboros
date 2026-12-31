@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/hamzamez/oroboros/core"
 )
 
 // WHICH FILES OF A TARGET A PROGRAM'S LOAD READS, ASKED OF MANY PROGRAMS (testreads-2026-12-25). partFor answers it of one, reading the folders again each time; the check asks it of every test of the compiler, whose programs are written in its strings. The part is a
@@ -21,7 +23,7 @@ type Reads struct {
 
 // ReadsOf is target name's in the folders dirs, nil where every load of it reads all of it.
 func ReadsOf(name string, dirs, libDirs []string) *Reads {
-	b := partBase(name, dirs, libDirs)
+	b := partBase(core.NewFolders(), name, dirs, libDirs)
 	if b == nil {
 		return nil
 	}

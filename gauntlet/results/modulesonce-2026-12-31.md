@@ -15,7 +15,19 @@ Within one load the files are fixed, and what is read of them is a function of t
 | `text/expenses`, files read | 2,208 | 365 |
 | folders listed | 483 | 85 |
 
-OWED: times on a quiet machine.
+**A folder is listed once a load, too.** A load's key is of every file under its roots, and five passes of the load walked the same folders after it: 334 listings of 106 folders to print one line. What the key saw is what the passes read now (`core.Folders`, passed down the load). A walk of it is held to `filepath.WalkDir`'s, in order, errors and where it stops, by `TestAWalkOfWhatWasListedIsTheWalk` (`PlantFoldersListedEach`).
+
+Compiling again, Go, medians of 7 in turn on a quiet machine, main's compiler against the batch's before the folders (with [argstack](argstack-2026-12-31.md)'s two changes in it):
+
+| | main | batch | |
+|---|---|---|---|
+| `num/unitless` | 2,952 ms | 2,245 | 24% less |
+| `text/expenses` | 2,035 | 1,737 | 15% |
+| `lines/weblog` | 1,404 | 1,361 | 3% |
+| `io/wc` | 163 | 155 | 5% |
+| `hello` | 148 | 147 | none |
+
+FOLDERS
 
 `TestAPackageIsWalkedOnceALoad` asks for a module by its file, by a part, by the first of two parts, on the farther root, spelled in another case, and one nobody has, and wants the answers of a walk of its own for each. `PlantPackageWalkedEach` walks each time.
 
@@ -26,4 +38,4 @@ OWED: times on a quiet machine.
 | bought | the readings above |
 | code size, proofs, refusals, emitted text | unchanged |
 | compiler | a method, an index of a package's parts |
-| not built | a compile makes two loads, the program's own file and its modules, and each has its memo; a target's folders are walked by three askers (`loadKey`, `partBase`, `loadTargetDir`), 25 to 60 folders each |
+| not built | a compile makes two loads, the program's own file and its modules, and each has its memo; 

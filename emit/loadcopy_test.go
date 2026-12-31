@@ -64,11 +64,11 @@ func TestALoadIsKeyedOnItsFiles(t *testing.T) {
 		}
 	}
 	write("a.oro", "x = 1\n")
-	k0 := loadKey("w", []string{dir})
+	k0 := loadKey(nil, "w", []string{dir})
 	write("a.oro", "x = 12\n")
-	k1 := loadKey("w", []string{dir})
+	k1 := loadKey(nil, "w", []string{dir})
 	write("b.oro", "y = 2\n")
-	k2 := loadKey("w", []string{dir})
+	k2 := loadKey(nil, "w", []string{dir})
 	if k0 == k1 || k1 == k2 {
 		t.Error("a file rewritten or added should change the load's key")
 	}
@@ -77,9 +77,9 @@ func TestALoadIsKeyedOnItsFiles(t *testing.T) {
 	}
 	PlantLoadKeyWithoutFiles = true
 	defer func() { PlantLoadKeyWithoutFiles = false }()
-	before := loadKey("w", []string{dir})
+	before := loadKey(nil, "w", []string{dir})
 	write("c.oro", "z = 3\n")
-	if loadKey("w", []string{dir}) != before {
+	if loadKey(nil, "w", []string{dir}) != before {
 		t.Error("with the files unkeyed, a file added should leave the key, so the witness can fail")
 	}
 }
@@ -92,7 +92,7 @@ func TestALoadReadsTheFaultsOfItsOwnCode(t *testing.T) {
 	key := func(a, o bool) string {
 		above, own = a, o
 		defer func() { above, own = false, false }()
-		return loadKey("w", nil)
+		return loadKey(nil, "w", nil)
 	}
 	none := key(false, false)
 	if key(true, false) != none || key(false, true) == none {

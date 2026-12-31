@@ -55,10 +55,10 @@ func indexOf(dir string) *partIndex { return indexOn(dir, "") }
 
 // fragmentsIn visits the fragments of a library's root d, each with its text, or with why it could not be read. WHICH FILES ARE ONES IS KEPT AS THE MODULES ARE: of the library's two hundred files a
 // few dozen are, and each compile opened every one to be told so (loadwalk-2026-12-28).
-func fragmentsIn(d string, visit func(p, text string, err error) error) error {
+func fragmentsIn(on *core.Folders, d string, visit func(p, text string, err error) error) error {
 	ix := indexOn(d, "fragments")
 	defer ix.save()
-	return core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+	return on.Walk(d, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}

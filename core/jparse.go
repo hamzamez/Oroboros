@@ -453,6 +453,8 @@ type Imports struct {
 	files map[string]*importedFile
 	// listed is what each folder an import may be in holds, by a listing of it (holds)
 	listed map[string]map[string]bool
+	// Folders is what this load's folders held when first listed, the load's own where its maker gave it (emit/loadpart.go)
+	Folders *Folders
 	// parts is what the files of each package provide, by its folder: of a module, the first file that does (fragmentOf)
 	parts map[string]map[string]string
 	// Without are the target's files the load leaves out, which its program does not mention (emit/loadpart.go)
@@ -503,6 +505,17 @@ var PlantImportsUnshared bool
 // ImportReads counts the import files read and lexed, for the memo's test.
 var ImportReads tally.N
 
+// on is the folders of im's load.
+func (im *Imports) on() *Folders {
+	if !im.memo() {
+		return nil
+	}
+	if im.Folders == nil {
+		im.Folders = NewFolders()
+	}
+	return im.Folders
+}
+
 func (im *Imports) memo() bool { return im != nil && !PlantImportsUnshared }
 
 // holds is ExactFile of one name, ONE LISTING OF A FOLDER ANSWERING EVERY NAME ASKED OF IT: a target's files use its other modules, `use windows/windef`, and each was looked for in the library,
@@ -513,8 +526,7 @@ func (im *Imports) holds(dir, name string) bool {
 	}
 	names, ok := im.listed[dir]
 	if !ok {
-		es, _ := ListDir(dir) // none where there is no such folder
-		FoldersListed.Inc()
+		es, _ := im.on().List(dir) // none where there is no such folder
 		names = make(map[string]bool, len(es))
 		for _, e := range es {
 			names[e.Name()] = true

@@ -453,6 +453,8 @@ type Imports struct {
 	files map[string]*importedFile
 	// listed is what each folder an import may be in holds, by a listing of it (holds)
 	listed map[string]map[string]bool
+	// parts is what the files of each package provide, by its folder: of a module, the first file that does (fragmentOf)
+	parts map[string]map[string]string
 	// Without are the target's files the load leaves out, which its program does not mention (emit/loadpart.go)
 	Without map[string]bool
 	// Text is what it reads of a file instead of the whole, by file (emit/loadpart.go)
@@ -600,7 +602,7 @@ func (im *Imports) file(path string) *importedFile {
 // finds it.
 func (im *Imports) importFiles(path, dir, root string) []string {
 	if im != nil && im.path != nil {
-		if file, ok := onPath(im.path, path); ok {
+		if file, ok := im.onPath(im.path, path); ok {
 			return []string{file}
 		}
 		return nil

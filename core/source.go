@@ -6,8 +6,9 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
+
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // READING A SOURCE IN J (spec/j.md; ADR 0068). Sources are written in J, and
@@ -164,11 +165,11 @@ func SearchPath(dirs []string) Resolver {
 		im = ImportsOn(dirs)
 	}
 	return func(path string) ([]Form, bool, error) {
-		file, ok := onPath(dirs, path)
+		file, ok := im.onPath(dirs, path)
 		if !ok {
 			return nil, false, nil
 		}
-		if part := fragmentOf(strings.TrimSuffix(file, filepath.FromSlash(path)+".oro"), path); part != "" && !PlantFileHidesFragment {
+		if part := im.fragmentOf(strings.TrimSuffix(file, filepath.FromSlash(path)+".oro"), path); part != "" && !PlantFileHidesFragment {
 			return nil, false, fmt.Errorf("%s is two modules: the file %s, and what a target provides of that name in %s. A path names one module (ADR 0166): rename the file, a program's own among them, or the target's part, "+
 				"`%s/host` as the library's", path, filepath.ToSlash(file), filepath.ToSlash(part), path)
 		}
@@ -182,12 +183,12 @@ func SearchPath(dirs []string) Resolver {
 }
 
 // onPath is the file a module's path names on a search path: the first directory's that has it, each segment spelled as the directory spells it. The loader and the reader ask it alike.
-func onPath(dirs []string, path string) (string, bool) {
+func (im *Imports) onPath(dirs []string, path string) (string, bool) {
 	for _, d := range dirs {
-		if ExactFile(d, path+".oro") {
+		if im.exact(d, path+".oro") {
 			return filepath.Join(d, filepath.FromSlash(path)+".oro"), true
 		}
-		if !PlantFarModuleTakes && saidUnder(d, path) {
+		if !PlantFarModuleTakes && im.fragmentOf(d, path) != "" {
 			return "", false // the module is that root's, and is what its fragment says of it on each target (ADR 0184, item 4)
 		}
 	}
@@ -195,32 +196,72 @@ func onPath(dirs []string, path string) (string, bool) {
 }
 
 // OnPath is onPath, for the loader.
-func OnPath(dirs []string, path string) (string, bool) { return onPath(dirs, path) }
+func OnPath(dirs []string, path string) (string, bool) { return (*Imports)(nil).onPath(dirs, path) }
 
 // PlantFarModuleTakes reads a module's file from a further root than the one whose fragment provides it: a library that gained a module took a program's own of that name (TestTheNearestRootOwnsAModule).
 var PlantFarModuleTakes bool
 
-// saidUnder is whether a fragment in root d's package of path provides that module: `provides go clock` in d/clock/go.oro, of `clock`.
-func saidUnder(d, path string) bool { return fragmentOf(d, path) != "" }
-
-// fragmentOf is a file under root d that provides the module path, "" where none does.
-func fragmentOf(d, path string) string {
-	pkg, _, _ := strings.Cut(path, "/")
-	if st, err := os.Stat(filepath.Join(d, pkg)); err != nil || !st.IsDir() {
-		return ""
+// exact is ExactFile, each folder on the way listed once a load (holds).
+func (im *Imports) exact(dir, rel string) bool {
+	if !im.memo() || PlantCaseBlind || PlantFolderAskedEach {
+		return ExactFile(dir, rel)
 	}
-	found := ""
-	WalkDir(filepath.Join(d, pkg), func(p string, e fs.DirEntry, err error) error {
+	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
+		if !im.holds(dir, seg) {
+			return false
+		}
+		dir = filepath.Join(dir, seg)
+	}
+	return true
+}
+
+// fragmentOf is the first file under root d, in path's package, that provides the module path, "" where none does: `provides go clock` in d/clock/go.oro, of `clock`.
+//
+// A PACKAGE IS WALKED ONCE A LOAD, for all that its files provide: each module sought in `next` read the whole of `next` to know whether one of its parts was that module, 2,208 readings of 131
+// files in one compile (modulesonce-2026-12-31). PlantPackageWalkedEach.
+func (im *Imports) fragmentOf(d, path string) string {
+	pkg, _, _ := strings.Cut(path, "/")
+	if im.memo() && !PlantPackageWalkedEach {
+		at := filepath.Join(d, pkg)
+		of, ok := im.parts[at]
+		if !ok {
+			of = partsUnder(at)
+			if im.parts == nil {
+				im.parts = map[string]map[string]string{}
+			}
+			im.parts[at] = of
+		}
+		return of[path]
+	}
+	return partsUnder(filepath.Join(d, pkg))[path]
+}
+
+// PlantPackageWalkedEach walks a package for each module sought there, as before; PackagesWalked counts the walks (TestAPackageIsWalkedOnceALoad).
+var PlantPackageWalkedEach bool
+
+var PackagesWalked tally.N
+
+// partsUnder is, of each module that a file under folder at provides, the first file that does.
+func partsUnder(at string) map[string]string {
+	if st, err := os.Stat(at); err != nil || !st.IsDir() {
+		return nil
+	}
+	PackagesWalked.Inc()
+	of := map[string]string{}
+	WalkDir(at, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}
-		if b, err := ReadSource(p); err == nil && slices.Contains(FragmentModules(string(b)), path) {
-			found = p
-			return fs.SkipAll
+		if b, err := ReadSource(p); err == nil {
+			for _, m := range FragmentModules(string(b)) {
+				if of[m] == "" {
+					of[m] = p
+				}
+			}
 		}
 		return nil
 	})
-	return found
+	return of
 }
 
 // PlantFileHidesFragment takes a module's file in silence where a target's part beside it provides the same module, as before (TestAPathNamesOneModule).

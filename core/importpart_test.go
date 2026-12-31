@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -69,5 +70,52 @@ func TestAFolderIsListedOnceALoad(t *testing.T) {
 	defer func() { PlantFolderAskedEach = false }()
 	if said, n := ask(); said != "ynnnn" || n != 0 {
 		t.Errorf("PlantFolderAskedEach: %s, and %d listed, so the test cannot fail", said, n)
+	}
+}
+
+// A PACKAGE IS WALKED ONCE A LOAD, whatever number of its modules is sought (modulesonce-2026-12-31): the module a file names, one a fragment provides, which of two fragments is the first, and one nobody has are
+// each found as a walk of its own finds it, on two roots, the nearer owning what both have.
+func TestAPackageIsWalkedOnceALoad(t *testing.T) {
+	near, far := t.TempDir(), t.TempDir()
+	put := func(root, file, text string) {
+		p := filepath.Join(root, filepath.FromSlash(file))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(near, "shape/round.oro", "pub fn f() (Int) { 1 }\n")
+	put(near, "shape/a.oro", "provides go shape/clock {\n}\nprovides windows shape/clock {\n}\n")
+	put(near, "shape/b.oro", "provides go shape/clock {\n}\nprovides go shape/far {\n}\n")
+	put(far, "shape/far.oro", "pub fn g() (Int) { 2 }\n")
+	put(far, "shape/only.oro", "pub fn h() (Int) { 3 }\n")
+	put(far, "other.oro", "pub fn k() (Int) { 4 }\n")
+	dirs := []string{near, far}
+	ask := func() (string, int64) {
+		im, was, said := ImportsOn(dirs), PackagesWalked.Get(), ""
+		for _, m := range []string{"shape/round", "shape/clock", "shape/far", "shape/only", "Shape/round", "other", "none", "shape/none"} {
+			file, ok := im.onPath(dirs, m)
+			said += fmt.Sprintf("%s: %v %s, %s\n", m, ok, strings.TrimPrefix(strings.TrimPrefix(filepath.ToSlash(file), filepath.ToSlash(near)), filepath.ToSlash(far)), filepath.Base(im.fragmentOf(near, m)))
+		}
+		return said, int64(PackagesWalked.Get() - was)
+	}
+	const want = "shape/round: true /shape/round.oro, .\nshape/clock: false , a.oro\nshape/far: false , b.oro\nshape/only: true /shape/only.oro, .\nShape/round: false , .\n" +
+		"other: true /other.oro, .\nnone: false , .\nshape/none: false , .\n"
+	said, n := ask()
+	if said != want {
+		t.Errorf("want\n%sgot\n%s", want, said)
+	}
+	if n > 4 { // of shape on each root, and of Shape, which Windows' folders do not tell apart
+		t.Errorf("%d walks of one package on two roots", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantPackageWalkedEach = true
+	defer func() { PlantPackageWalkedEach = false }()
+	if again, n := ask(); again != want || n < 8 {
+		t.Errorf("PlantPackageWalkedEach: %d walks, so the test cannot fail, and\n%s", n, again)
 	}
 }

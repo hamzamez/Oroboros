@@ -356,6 +356,103 @@ The order in "found by" matters once. **A module of your own keeps its name.** I
 search path has or gains later under the same name. So a new version of the library cannot
 change what a program of yours means by taking a name the program already used.
 
+The library has a module `chars`, of letters and digits. Here is another of that name, ours, with
+a program beside it:
+
+<!-- file docs/book/code/own/chars.oro -->
+```oro
+pub fn dash() { "-" }
+```
+
+<!-- file docs/book/code/own/dash.oro -->
+```oro
+use chars
+
+export fn dash() { chars.dash() }
+```
+
+<!-- gen go docs/book/code/own/dash.oro -->
+```go
+func OwnDash() string {
+    return "-"
+}
+```
+
+The library's `chars` has no `dash`, so that was ours. The rule has a second half, which keeps
+the library from us as the first kept us from the library. **A name is looked up from where it
+is written.** The library's module `format` says `use chars` too, in its own file, and there the
+name means the library's, whatever stands beside your program. In the same folder, a program
+that uses `format` and never names `chars`:
+
+<!-- file docs/book/code/own/five.oro -->
+```oro
+use format
+
+export fn five() { format.repeated("-", 5) }
+```
+
+<!-- gen go docs/book/code/own/five.oro -->
+```go
+func OwnFive() string {
+    return "-----"
+}
+```
+
+`format` was read with the library's `chars`, and our file was not opened. Python reads the
+other way round: the folder of the script comes first for every `import`, the library's own
+included. So a beginner who saves a first program about dice as `random.py` finds that
+`import random` means that file, to the program and to every module of the library that asks for
+`random`, and is told that the module `random` has no `randint`. The question was asked for
+years, and Python 3.13, in October 2024, taught the interpreter to notice the file and say what to
+do with it: rename it.
+
+What cannot be had is both in one program:
+
+<!-- file docs/book/code/own/no-rule.oro -->
+```oro
+use chars
+use format
+
+export fn rule() { format.repeated(chars.dash(), 5) }
+```
+
+<!-- gen go docs/book/code/own/no-rule.oro -->
+```
+oro: docs/book/code/own/no-rule.oro: chars is two modules here: docs/book/code/own/chars.oro, which the program uses, and lib/chars.oro, which the library's format uses. A path names one module (ADR 0166): give the first another name
+```
+
+A module is named by its path (§4.2), and this program would have two under the path `chars`:
+ours, which its own first line asks for, and the library's, which `format` cannot do without.
+Had the compiler quietly taken one for both, either our `chars.dash` or the names `format`
+reads from its `chars` would be unbound, or bound to something else that happens to have the
+name. So it names both files and says which one to change: ours, since the library's name is
+every program's. Under a name of its own, in the same folder:
+
+<!-- file docs/book/code/own/marks.oro -->
+```oro
+pub fn dash() { "-" }
+```
+
+<!-- file docs/book/code/own/rule.oro -->
+```oro
+use marks
+use format
+
+export fn rule() { format.repeated(marks.dash(), 5) }
+```
+
+<!-- gen go docs/book/code/own/rule.oro -->
+```go
+func OwnRule() string {
+    return "-----"
+}
+```
+
+`chars.oro` is still in that folder, and this program does not ask for it. So the promise above
+is to be read exactly. A new version of the library can refuse a program of yours, on the day a
+module you use comes to need one whose name you took, and it says so with both files named. It
+cannot change what the program answers.
+
 A library with entry points of its own:
 
 <!-- file docs/book/code/lib-main.oro -->
@@ -972,6 +1069,9 @@ one day does about sharing code, a program's modules today are files you can see
   the host gets.
 - **The entry file is the one you name; a library is one a `use` reached.** Only the entry file's
   exports are the program's, and only its `main` starts it.
+- **A name is looked up from where it is written.** A file beside your program is yours, and what
+  a library's module uses is the library's. A program that needs both under one path is refused,
+  with both files named.
 - **The entry file may hold several modules**, each in a `module { … }` block. In a file reached by
   `use`, a block is the file's child: `module inner` in `holder.oro` is `use holder/inner`.
 - **What a block defines ends at its brace.** Inside, its own name hides the file's; outside, it
@@ -1003,7 +1103,8 @@ block in a library file is its child
 ([0166](../decisions/0166-a-block-in-a-library-file-is-its-child.md)); a block's definitions end
 with it ([0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md));
 a host module keeps its
-host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)); a target and a library write
+host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)); a name is looked up from
+where it is written ([0326](../decisions/0326-the-library-leaves-next.md)); a target and a library write
 into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
 [0002](../decisions/0002-capability-graph.md)).
 

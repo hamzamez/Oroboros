@@ -64,6 +64,28 @@ func TestAWholeCopyIsTheTable(t *testing.T) {
 	}
 }
 
+// A TABLE FILLED AND CLOSED IS NOT COPIED, on a target that has texts of its own too (copyfree-2026-12-31): one is made here, and it is the one answered.
+func TestAFilledTableIsClosedAndNotCopied(t *testing.T) {
+	const src = `export fn squares(n ∈ 1..1000) (t ∈ Array(Int)) {
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0 invariant 0 <= i { i >= n -> (); else -> { b[i] := i * i; again(i + 1) } }
+    alloc(b)
+}
+`
+	made := map[string]string{"go": "make([]", "browser": "new Array("}
+	for target, by := range made {
+		out := emittedFor(t, src, target, "")
+		if n := strings.Count(out, by); n > 1 {
+			t.Errorf("%s: %d tables are made, and one is answered:\n%s", target, n, out)
+		}
+		if planted.Due(t) {
+			if all := emittedFor(t, src, target, "ir.PlantWholeCopiesMade"); len(all) <= len(out) {
+				t.Errorf("%s: with each copy made the code is no longer:\n%s", target, all)
+			}
+		}
+	}
+}
+
 // a buffer closed into a table and stored into again: by a loop that was lent it, by one that stores before, by none; and closed in an arm, stored into behind it
 const wholeCopiesLent = `use io
 use time
@@ -101,6 +123,7 @@ func TestABufferThatGoesOnIsCopied(t *testing.T) {
 		return
 	}
 	withFault(t, &ir.PlantBufferGoesOn, wholeCopiesLent, want, "windows")
+	withFault(t, &ir.PlantBufferGoesOn, wholeCopiesLent, want, "go")
 }
 
 const numerals = `use io

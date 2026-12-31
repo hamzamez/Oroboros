@@ -782,25 +782,97 @@ function are the constant 10. Even the turning of 45 into the text `45` was done
 `io.print_int` is Go's own `fmt.Println` of a text. (For a number known only when the program runs,
 Go's `strconv.Itoa` makes the text first.)
 
-Windows has neither. There, a number's digits are made by code written in this language, `lang.render`,
-and handed to the system by `win/print`'s `write`. This program uses each three times:
+Nothing was left to call. So give `triangle` a number the compiler cannot know, and use it eight
+times, through two small definitions that each use the one before twice:
 
-<!-- gen windows docs/book/code/tour/kept.oro -->
-```llvm
-note: main: 1 of 1 integer operations bounded; 19 of 19 loop(s) proven terminating
+<!-- file docs/book/code/tour/eight.oro -->
+```oro
+fn triangle(n ∈ 0..1000) (Int) {
+    loop acc = 0, i = 0 {
+        i < n -> again(acc + i, i + 1)
+        else  -> acc
+    }
+}
+
+fn two(n) { triangle(n) + triangle(n + 1) }
+fn four(n) { two(n) + two(n + 2) }
+
+export fn eight(n ∈ 0..900) (Int) { four(n) + four(n + 4) }
+```
+
+<!-- gen go docs/book/code/tour/eight.oro -->
+```go
+note: eight: 8 of 8 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-define void @tour_main() #0 {
-…
-  %v2 = call ptr @"lang.render~ff78065170"(i64 45)
-…
-  %v10 = call ptr @"lang.render~ff78065170"(i64 4950)
-…
-  %v17 = call ptr @"lang.render~ff78065170"(i64 10)
+func TourEight(v0 int) int {
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v5 = (v5 + 1) {
+        if (v5 < v0) {
+            v4 = (v4 + v5)
+            continue
+        }
+        break
+    }
+    v15 := (v0 + 1)
+    var v19 int = 0
+    var v20 int = 0
+    for ; ; v20 = (v20 + 1) {
 …
 ```
 
-One function that makes digits, three calls. `triangle` and `twice` are their answers, as on Go.
-The rules, in short:
+One Go function, and it goes on like this: `triangle`'s loop is in it eight times, once for each
+call, and `two` and `four` are nowhere. That is the vanishing of this section, and for eight loops
+nobody minds. One more line asks for sixteen:
+
+<!-- file docs/book/code/tour/sixteen.oro -->
+```oro
+fn triangle(n ∈ 0..1000) (Int) {
+    loop acc = 0, i = 0 {
+        i < n -> again(acc + i, i + 1)
+        else  -> acc
+    }
+}
+
+fn two(n) { triangle(n) + triangle(n + 1) }
+fn four(n) { two(n) + two(n + 2) }
+fn eight(n) { four(n) + four(n + 4) }
+
+export fn sixteen(n ∈ 0..900) (Int) { eight(n) + eight(n + 8) }
+```
+
+<!-- gen go docs/book/code/tour/sixteen.oro -->
+```go
+note: sixteen: 10 of 10 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+func TourFour(v0 int) int {
+    v7 := (v0 + 2)
+    return ((int(TourTriangle(v0)) + int(TourTriangle((v0 + 1)))) + (int(TourTriangle(v7)) + int(TourTriangle((v7 + 1)))))
+}
+
+func TourSixteen(v0 int) int {
+    v7 := (v0 + 8)
+    return ((int(TourFour(v0)) + int(TourFour((v0 + 4)))) + (int(TourFour(v7)) + int(TourFour((v7 + 4)))))
+}
+
+func TourTriangle(v0 int) int {
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v5 = (v5 + 1) {
+        if (v5 < v0) {
+            v4 = (v4 + v5)
+            continue
+        }
+        break
+    }
+    return v4
+}
+```
+
+That is the whole file, and it is a third the length of the one before. The loop is there once, in
+a function of its own. `four` is a function too, called four times. `two` and `eight` are a line
+each and stay written out where they are used. The source asked for none of this; the two programs
+differ by a line. The rules, in short:
 
 - **A function that takes or returns a function is never kept.** It is always run while
   compiling, which is why higher-order code is free.
@@ -810,7 +882,8 @@ The rules, in short:
   33 times, so a few dozen lines can be enough.
 - **In a smaller one every definition is written out at each call.** On Go and in the browser the
   exports are then the only functions in the output. On the Windows target two pieces of the
-  finished code that are the same become one function, unless they are very short.
+  finished code that are the same become one function, unless they are very short (§3.9 shows
+  one).
 - **No answer changes and no proof is lost.** Where a proof needs to see inside a function, the
   compiler opens it at that call.
 
@@ -1902,9 +1975,9 @@ and one for a grammar, `grammar.peg { … }` (chapter 22).
   there instead. `0.1` is one tenth.
 - **The compiler runs your program before its inputs exist, and writes down only what it could
   not do.** Functions, tuples, records and tables written by a rule are gone by then, and a
-  variant is at most a small integer. A function that would outlive its call is refused. A
-  first-order definition called several times may be kept as one function, where the compiler
-  finds that cheaper, and that changes no answer.
+  variant is at most a small integer. A function that would outlive its call is refused. In a
+  program of some size a definition's body is compiled once and called, and that changes no
+  answer.
 - **An `export` states the set of each parameter**, since its callers are outside the program.
 - **`loop` and `again` are the only iteration**, there is no recursion, and termination is proven.
 - **State is `var`, local to a block.** A table is a value, and an index is proven in range.

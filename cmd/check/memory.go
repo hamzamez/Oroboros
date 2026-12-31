@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"slices"
@@ -9,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -21,8 +23,8 @@ import (
 //
 // It is enforced three times. A POOL the steps share: each claims what it was
 // measured to hold (stepClaims, a test group perProcess) and waits its turn until
-// the claims running fit in the pool, 0.85 L, so their sum never passes it. What
-// this bounds is the CLAIMS; a claim is a measurement and can be wrong. (The first
+// the claims running fit in the pool, 0.85 L: a step's whole, a test group's as
+// what it is expected to hold (claimed). A claim is a measurement and can be wrong. (The first
 // form counted the test groups alone, and a run ended at 9.6 of 10.3 GB, the
 // differential step's 5.5 beside them.) So A WATCH: the check and everything it
 // starts are one Windows job, and where its committed memory passes nine tenths
@@ -122,15 +124,46 @@ func groupClaim(pkg string) uint64 {
 // (TestTheCheckStaysInItsMemory).
 var PlantNoMemoryBound bool
 
+// A GROUP IS GRANTED WHAT IT IS EXPECTED TO HOLD, NOT ITS CLAIM (roomclaims-2026-12-31). A claim cᵢ bounds what a group holds at its peak, and the peaks of a dozen groups do not come together: granted whole, they were 11.6 GB
+// where 8.9 at the most was held. Of ten groups looked at each 0.1 s, a group's mean is 0.48 to 0.79 of its peak, 0.48 of its claim, and it stands 0.10 to 0.26 of the peak about it. What is independent adds as its squares do, so what
+// they hold together stays under
+//
+//	Σ max(hᵢ, cᵢ/2)  +  0.35 √(Σ cᵢ²),
+//
+// hᵢ what the i-th holds now: the means, and nearly three times the deviation of their sum. It is a wager, and may be lost, since a group can be stopped and run again: that costs time and no verdict (yielder). What cannot be stopped, a step or a gate,
+// is granted whole beside that, so that whatever they grow to, stopping groups makes the room. A group alone is granted 0.85 of its claim, a claim being 1.35 of the most it was seen to hold.
+//
+// A WAGER LOST IS NOT MADE AGAIN: each time a work is stopped for the memory, a group is taken for a tenth more of its claim, and after five for all of it. Where the claims are of half what is held, as of a compiler that grew, this is what
+// keeps the check from its end: computed, one run in six of 10 GB ended without it, and none with it.
+const (
+	heldOfClaim  = 0.5
+	aboutTheMean = 0.35
+	aStopTeaches = 0.1
+)
+
+// PlantStopsTeachNothing makes the same wager again after each stop (TestAStopMakesThePoolWary).
+var PlantStopsTeachNothing bool
+
+// PlantClaimsWhole grants a group its claim whole, as before (TestAGroupIsGrantedWhatItIsExpectedToHold), and PlantGroupsHoldHalf takes a group for half its claim whatever it holds (TestAGroupPastItsHalfIsCountedAsItIs).
+var PlantClaimsWhole, PlantGroupsHoldHalf bool
+
+// claimed is a claim of n bytes, and of a work that can be stopped what it holds now, as the look at its job says (testmemory.go).
+type claimed struct {
+	n       uint64
+	yields  bool
+	holds   atomic.Uint64
+	granted chan struct{}
+}
+
 // pool grants claims in the order they were made, each when it fits beside those
 // running; a claim larger than the pool is the pool, run alone.
 type pool struct {
-	mu       sync.Mutex
-	size     uint64 // 0: no bound
-	running  uint64
-	most     uint64
-	waiting  []chan struct{}
-	waitsFor []uint64
+	mu      sync.Mutex
+	size    uint64 // 0: no bound
+	running []*claimed
+	most    uint64 // of what those running needed
+	stops   int    // the works stopped for the memory
+	waiting []*claimed
 	// waited is the time of all the claims' waits together: what the pool cost the run is said at its end
 	waited time.Duration
 	// held is what the check and all it started hold now: a claim is granted beside that, where it is more than the claims say. Nil where nothing tells.
@@ -143,41 +176,39 @@ func newPool(l uint64) *pool { return &pool{size: granted(l)} }
 func granted(l uint64) uint64 { return l / 100 * 85 }
 
 // take waits for n bytes of the pool and returns what gives them back.
-func (p *pool) take(n uint64) func() { return p.ask(n)() }
-
-// ask is a place in the pool's queue for n bytes, taken now, and what waits for them and returns what gives them back.
-func (p *pool) ask(n uint64) func() func() { return p.asked(n, false) }
+func (p *pool) take(n uint64) func() { return p.ask(&claimed{n: n}, false)() }
 
 // next is a place at the queue's head. The gates ask once the book's programs are compiled, when every test group has asked: in the order asked they began when the last group did, and the longest of them, six
 // minutes, ran after all else had ended, half of a check's processors idle (gatefirst-2026-12-31). What asks late and is long begins next: Graham's rule, the longest first, of a queue already standing.
 // PlantGatesLast has them wait their turn.
-func (p *pool) next(n uint64) func() { return p.asked(n, !PlantGatesLast)() }
+func (p *pool) next(n uint64) func() { return p.ask(&claimed{n: n}, !PlantGatesLast)() }
 
 var PlantGatesLast bool
 
-func (p *pool) asked(n uint64, first bool) func() func() {
-	if p == nil || p.size == 0 || n == 0 {
+// ask is a place in the pool's queue for c, taken now, at its head where first, and what waits for c and returns what gives it back.
+func (p *pool) ask(c *claimed, first bool) func() func() {
+	if p == nil || p.size == 0 || c.n == 0 {
 		return func() func() { return func() {} }
 	}
-	n = min(n, p.size)
+	c.granted = make(chan struct{})
 	p.mu.Lock()
-	granted := make(chan struct{})
+	c.n = min(c.n, p.size)
 	at := len(p.waiting)
 	if first {
 		at = 0
 	}
-	p.waiting, p.waitsFor = slices.Insert(p.waiting, at, granted), slices.Insert(p.waitsFor, at, n)
+	p.waiting = slices.Insert(p.waiting, at, c)
 	p.grant()
 	p.mu.Unlock()
 	began := time.Now()
 	return func() func() {
-		<-granted
+		<-c.granted
 		p.mu.Lock()
 		p.waited += time.Since(began)
 		p.mu.Unlock()
 		return func() {
 			p.mu.Lock()
-			p.running -= n
+			p.running = slices.DeleteFunc(p.running, func(d *claimed) bool { return d == c })
 			p.grant()
 			p.mu.Unlock()
 		}
@@ -186,29 +217,62 @@ func (p *pool) asked(n uint64, first bool) func() func() {
 
 // grant starts the first waiting claims that fit, p.mu held.
 func (p *pool) grant() {
-	for len(p.waiting) > 0 && (p.fits(p.waitsFor[0]) || PlantNoMemoryBound) {
-		p.running += p.waitsFor[0]
-		p.most = max(p.most, p.running)
-		close(p.waiting[0])
-		p.waiting, p.waitsFor = p.waiting[1:], p.waitsFor[1:]
+	for len(p.waiting) > 0 && (p.fits(p.waiting[0]) || PlantNoMemoryBound) {
+		c := p.waiting[0]
+		p.running, p.waiting = append(p.running, c), p.waiting[1:]
+		p.most = max(p.most, p.need(nil))
+		close(c.granted)
 	}
 }
 
-// fits is whether a claim of n is granted: beside the claims running, and beside what is held, the larger. An ir test's claim is its process, and by night each starts a generator of 0.9 GB: the claims said 6 GB of
-// 7.5 held, and a run of every planted fault ended after 35 minutes (yield-2026-12-20). Where no claim runs the first is granted, whatever is held, or nothing would. PlantHeldUnread reads the claims alone.
-func (p *pool) fits(n uint64) bool {
-	if p.running == 0 {
-		return true
+// fits is whether c is granted: beside the claims running, and beside what is held, the larger. An ir test's claim is its process, and by night each starts a generator of 0.9 GB: the claims said 6 GB of
+// 7.5 held, and a run of every planted fault ended after 35 minutes (yield-2026-12-20). Where no claim runs the first is granted, whatever is held, or nothing would.
+func (p *pool) fits(c *claimed) bool { return len(p.running) == 0 || p.need(c) <= p.size }
+
+// need is what the claims running, and more where there is one, are expected to hold together. What is held and no group's is the steps', or the check's own. PlantHeldUnread reads the claims alone.
+func (p *pool) need(more *claimed) uint64 {
+	share, whole, groups, squares, theirs := heldOfClaim, 0.0, 0.0, 0.0, 0.0
+	if !PlantStopsTeachNothing {
+		share = min(1, heldOfClaim+aStopTeaches*float64(p.stops))
 	}
-	by := p.running
+	for _, c := range p.running {
+		if PlantClaimsWhole || !c.yields {
+			whole += float64(c.n)
+			continue
+		}
+		h := float64(c.holds.Load())
+		theirs += h
+		if PlantGroupsHoldHalf {
+			h = 0
+		}
+		n := max(h, float64(c.n))
+		groups += max(h, share*n)
+		squares += n * n
+	}
 	if p.held != nil && !PlantHeldUnread {
-		by = max(by, p.held())
+		whole = max(whole, float64(p.held())-theirs)
 	}
-	return by+n <= p.size
+	if more != nil && (PlantClaimsWhole || !more.yields) {
+		whole += float64(more.n)
+	} else if more != nil {
+		groups += share * float64(more.n)
+		squares += float64(more.n) * float64(more.n)
+	}
+	return uint64(whole + groups + aboutTheMean*math.Sqrt(squares))
 }
 
 // PlantHeldUnread grants by the claims alone, as before (TestAClaimWaitsForWhatIsHeld).
 var PlantHeldUnread bool
+
+// stopped says a work was stopped for the memory.
+func (p *pool) stopped() {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	p.stops++
+	p.mu.Unlock()
+}
 
 // again grants what fits now, where what is held has fallen and no claim was given back.
 func (p *pool) again() {
@@ -465,6 +529,7 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 		if m > l/10*9 && y != nil && (time.Since(since) < wait || y.yield()) {
 			if time.Since(since) >= wait {
 				since = time.Now()
+				p.stopped()
 				fmt.Printf("── memory: %.1f GB of %.1f held; the test group or compile that began last is stopped, to run again later\n   %s\n",
 					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses(0)))
 			}

@@ -627,7 +627,8 @@ func (c *checker) compilerStep() result {
 	inOrder(groups)
 	for i, g := range groups {
 		wg.Add(1)
-		place := c.pool.ask(g.claimOf(held))
+		first := &claimed{n: g.claimOf(held), yields: true}
+		place := c.pool.ask(first, false)
 		go func() {
 			defer wg.Done()
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
@@ -648,9 +649,10 @@ func (c *checker) compilerStep() result {
 			left := g.tests
 			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
 			once := func(claim uint64) (text string, err error, report map[testKey]testEvent, took time.Duration, stopped bool) {
-				granted := place
+				mine, granted := first, place
 				if granted == nil {
-					granted = c.pool.ask(claim)
+					mine = &claimed{n: claim, yields: true}
+					granted = c.pool.ask(mine, false)
 				}
 				place = nil
 				defer granted()()
@@ -672,7 +674,7 @@ func (c *checker) compilerStep() result {
 				if reads != "" {
 					cmd.Env = askedEnv(cmd.Env, reads)
 				}
-				var out running
+				out := running{claim: mine}
 				t0 := time.Now()
 				done, err2 := watched(cmd, &out)
 				if err = err2; err != nil {

@@ -369,15 +369,15 @@ export fn stars(n ∈ 0..80) (String) {
 <!-- gen go docs/book/code/loop/many-stars.oro -->
 ```go
 func LoopStars(v0 int) string {
-    v3 := (new(strings.Builder))
+    v3 := ([]byte(nil))
     var v5 int = 0
     var v4 string
     for ; ; v5 = (v5 + 1) {
         if (v5 < v0) {
-            v3.WriteString("*")
+            v3 = append(v3, "*"...)
             continue
         }
-        v16 := (v3.String())
+        v16 := (unsafe.String(unsafe.SliceData(v3), len(v3)))
         v4 = v16
         break
     }
@@ -385,9 +385,11 @@ func LoopStars(v0 int) string {
 }
 ```
 
-A `strings.Builder` is what a Go programmer who knows the story writes by hand: one piece of
-memory that grows, and each `WriteString` puts its letters at the end. The compiler chose it
-because of what the loop does with `s`. Each round uses the text it was handed exactly once,
+This is what a Go programmer who knows the story writes by hand: one piece of memory that
+grows, and each `append` puts its letters at the end. Go's own `strings.Builder` is these same
+lines behind a name, and its last one, which reads the bytes as a text and copies nothing, is
+where the word `unsafe` comes from: it is safe here, for nobody writes them again. The compiler
+chose it because of what the loop does with `s`. Each round uses the text it was handed exactly once,
 to make the next one, and nobody else ever sees the old one. So the old text and the new one
 can be the same memory, and nothing can tell. The paint can moves with the painter.
 

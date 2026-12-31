@@ -314,7 +314,6 @@ export fn main() {
 // A CHARACTER ADDED TO A GROWING TEXT IS WRITTEN AT ITS END, no text of it made: concat-char!(b, c) is b ++ string_of(c) at both ends of each length its UTF-8 may have, alone and beside texts,
 // where the text it is added to has room and where it has none.
 func TestACharacterIsWrittenAtTheEnd(t *testing.T) {
-	planted.Beside(t)
 	scalars := []int{0x41, 0x7f, 0x80, 0x7ff, 0x800, 0xfff, 0x1000, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x3ffff, 0x40000, 0x10ffff}
 	var list, want []string
 	for _, c := range scalars {

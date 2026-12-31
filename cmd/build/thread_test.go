@@ -2,9 +2,13 @@ package build
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -13,7 +17,7 @@ import (
 // is a number and one that is a truth value, a question whose answer is no, one asked by `<`, the arm that is come to holding a loop of its own and handing on what it read, and a jump to the arm out of a choice.
 func TestAJumpThatAnswersTheQuestion(t *testing.T) {
 	planted.Beside(t)
-	const n = 40
+	const rounds = 40
 	loops := []struct{ what, src string }{
 		{"a number", "loop i = 0, s = 0, bad = 0 { bad == 1 -> again((i + 1) % 64, (s + 100 + i) % 65536, 0); i >= n -> s; else -> if t[i] == 3 { again(i, s, 1) } else { again(i + 1, (s + t[i]) % 65536, 0) } }"},
 		{"a truth value", "loop i = 0, s = 0, bad = false { bad -> again((i + 1) % 64, (s + 100 + i) % 65536, false); i >= n -> s; else -> if t[i] == 3 { again(i, s, true) } else { again(i + 1, (s + t[i]) % 65536, false) } }"},
@@ -25,7 +29,7 @@ func TestAJumpThatAnswersTheQuestion(t *testing.T) {
 	src.WriteString("use io\nuse time\n")
 	want := ""
 	sum := 0
-	for i := 0; i < n; i++ {
+	for i := 0; i < rounds; i++ {
 		if x := i * 7 % 5; x == 3 {
 			sum += 100 + i
 		} else {
@@ -48,5 +52,29 @@ func TestAJumpThatAnswersTheQuestion(t *testing.T) {
 	llvm.PlantEveryJumpAnswers = false
 	if err == nil && strings.Join(strings.Fields(got), " ") == want {
 		t.Error("PlantEveryJumpAnswers: a jump that says no goes to yes, and the sums are right all the same")
+	}
+	reads := func() int { // of a loop's variables by an arm of its own
+		dir := t.TempDir()
+		in, out := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.ll")
+		if err := os.WriteFile(in, []byte(prog), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := gen.Run(gen.Options{Target: "windows", Name: "t", Package: "main", Out: out, Targets: "../../targets", Path: "../../lib", Src: in}); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(regexp.MustCompile(`(?m)^\s*%v\d+\S*in\S* = load `).FindAllString(string(b), -1))
+	}
+	if reads() == 0 {
+		t.Error("no arm reads its loop's variables itself, so no jump goes to one")
+	}
+	llvm.PlantNoJumpAnswers = true
+	n := reads()
+	llvm.PlantNoJumpAnswers = false
+	if n != 0 {
+		t.Errorf("PlantNoJumpAnswers: %d variables are read by an arm all the same", n)
 	}
 }

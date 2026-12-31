@@ -154,9 +154,10 @@ func cmpPast(x, y string) int {
 			return -1
 		}
 		return 1
-	case neg(x):
-		return -cmpPast(x[1:], y[1:])
-	case len(x) != len(y):
+	case neg(x): // of one sign, which is not looked for again: a byte may be one
+		x, y = y, x
+	}
+	if len(x) != len(y) {
 		return cmp.Compare(len(x), len(y))
 	}
 	return strings.Compare(x, y)

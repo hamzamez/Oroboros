@@ -1,0 +1,12 @@
+fn triangle(n ∈ 0..1000) (Int) {
+    loop acc = 0, i = 0 {
+        i < n -> again(acc + i, i + 1)
+        else  -> acc
+    }
+}
+
+fn two(n) { triangle(n) + triangle(n + 1) }
+fn four(n) { two(n) + two(n + 2) }
+fn eight(n) { four(n) + four(n + 4) }
+
+export fn sixteen(n ∈ 0..900) (Int) { eight(n) + eight(n + 8) }

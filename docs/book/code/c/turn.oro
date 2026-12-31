@@ -1,0 +1,24 @@
+use d2d
+use double
+use io
+use num
+
+fn show(m) () {
+    case num.numbers(num.F32, m) {
+        'some(t) -> loop i = 0, s = "" {
+            i < len(t) -> again(i + 1, s ++ " " ++ double.decimal(t[i]))
+            else -> io.print_line(s)
+        }
+        'none -> io.print_line(" one of them is no number")
+    }
+}
+
+export fn main() {
+    var m := array { 0 : _ ∈ 0..5 }
+    d2d.rotation(90, record { x : 0, y : 0 }, m)
+    show(m)
+    d2d.rotation(90, record { x : 10, y : 0 }, m)
+    show(m)
+    d2d.rotation(180, record { x : 2^127, y : 0 }, m)
+    show(m)
+}

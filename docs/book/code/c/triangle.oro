@@ -1,0 +1,14 @@
+use region
+use win/print
+
+export fn main() {
+    corners = array { record { x : 0, y : 0 }, record { x : 10, y : 0 }, record { x : 0, y : 10 } }
+    case region.polygon(corners, 3, 1) {
+        'some(r) -> {
+            print.print_int(region.holds(r, 2, 2))
+            print.print_int(region.holds(r, 8, 8))
+            ignore(region.close(r))
+        }
+        'none -> ignore(print.print_str("no region"))
+    }
+}

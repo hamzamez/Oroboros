@@ -184,6 +184,9 @@ func gives(op ir.Op, a, b rng) rng {
 			if h := bits(b.hi); h.Cmp(top) > 0 {
 				top = h
 			}
+			if sum := new(big.Int).Add(a.hi, b.hi); sum.Cmp(top) < 0 { // x + y = (x | y) + (x & y), and x ⊕ y is no more than x | y
+				top = sum
+			}
 			out := rng{lo: new(big.Int), hi: top}
 			if op == ir.OOr {
 				out.lo = a.lo

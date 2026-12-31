@@ -20,6 +20,8 @@ func TestTheTextIsAsked(t *testing.T) {
 	for _, c := range []struct{ what, body, want string }{
 		{"a sum", `(val (%1 (int 1 10)) (add exact %0 %0)) (yield %1)`, "owed"},
 		{"a sum that is", `(val (%1 (int 0 18)) (add exact %0 %0)) (yield %1)`, ""},
+		{"an or is no more than the sum", `(val (%1 (int 4 4)) (const 4)) (val (%2 (int 4 13)) (or exact %0 %1)) (yield %2)`, ""},
+		{"and may be all of it", `(val (%1 (int 4 4)) (const 4)) (val (%2 (int 4 12)) (or exact %0 %1)) (yield %2)`, "owed"},
 		{"a sum that cannot be", `(val (%1 (int 30 40)) (add exact %0 %0)) (yield %1)`, "wrong"},
 		{"a loop's variable", `(val (%1 (int 0 0)) (const 0)) ` + strings.NewReplacer("%%", "%", "RANGE", "(int 0 10)").Replace(loop) + ` (yield %9)`, ""},
 		{"a loop's variable, less than goes round", `(val (%1 (int 0 0)) (const 0)) ` + strings.NewReplacer("%%", "%", "RANGE", "(int 0 9)").Replace(loop) + ` (yield %9)`, "owed"},
@@ -37,7 +39,7 @@ func TestTheTextIsAsked(t *testing.T) {
 		{"an entry of static data, at an index known", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 1 1)) (const 1)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, ""},
 		{"and one that is not that entry", `(val (%1 (array (int 3 9))) (global tb (array 3 9 5))) (val (%2 (int 2 2)) (const 2)) (val (%3 (int 9 9)) (index %1 %2)) (yield %3)`, "wrong"},
 	} {
-		p, err := ir.Read("(ir 1 (target go) (stage P) (ops global index const add div rem assume ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
+		p, err := ir.Read("(ir 1 (target go) (stage P) (ops global index const add or div rem assume ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
 		if err != nil {
 			t.Fatalf("%s: %v", c.what, err)
 		}

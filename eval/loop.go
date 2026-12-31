@@ -294,6 +294,8 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 		if v, ok := e.openedLoop(t, en, inits); ok {
 			return v
 		}
+	} else if e.byCode != nil && !e.byCode.inLoop && e.byCode.home != nil && e.cur != e.byCode.home && !PlantOpenedInAnArm {
+		e.byCode.inArm = e.byCode.inArm || !PlantLoopNotOpened && static(tup{vs: inits})
 	} else if e.byCode != nil && !e.byCode.inLoop {
 		by := e.byCode
 		by.inLoop = true // what is said of a loop within it would be in its text, which is then not the guard's

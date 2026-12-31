@@ -1111,7 +1111,7 @@ func (g *bigs) ofTwoWords(j bigJoin) bool {
 // PlantTwoWordsOneDeep has a choice in another be of neither (TestAChoiceOfTwoWordsInAnother).
 var PlantTwoWordsOneDeep bool
 
-// PlantTwoWordsUnjoined leaves a choice between a signed word and an unsigned one a word (TestAChoiceBetweenTwoWords).
+// PlantTwoWordsUnjoined leaves a choice between a signed word and an unsigned one a word (TestAChoiceOfTwoWordsInAnother).
 var PlantTwoWordsUnjoined bool
 
 // PlantJoinOfHostsExact takes a demanded join of host results exact, as

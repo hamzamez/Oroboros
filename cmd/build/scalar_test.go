@@ -14,7 +14,8 @@ import (
 // hold it in an i32. It is computed, and read of a table: a sum is marked as one
 // that does not overflow, and LLVM may compute it again at 64 bits, which hid the
 // fault from this test (found by the night check of 2026-12-30); an element read
-// goes through 32 bits as it is. And a sum and a product of values in S₃₂, a quotient, a
+// goes through 32 bits as it is. And it is COMPARED, not only printed: what a function is given is said to
+// be in its range, by which LLVM reads the printed one right again. And a sum and a product of values in S₃₂, a quotient, a
 // remainder and both shifts, each printed at 32 bits.
 const wideSrc = "use win/print\nuse os\n\n" +
 	"export fn main() {\n" +
@@ -22,6 +23,7 @@ const wideSrc = "use win/print\nuse os\n\n" +
 	"    x = if a <= 1 { a * 1000000000 + 2000000000 } else { 0 }\n" +
 	"    t = array { 7, 3000000000 }\n" +
 	"    ignore(print.print_int(t[a mod 2]))\n" +
+	"    ignore(print.print_int(if t[a mod 2] > 100 { 1 } else { 0 }))\n" +
 	"    ignore(print.print_int(x))\n" +
 	"    y = if a <= 1 { a * 7 - 100 } else { 0 }\n" +
 	"    ignore(print.print_int(y * 3 + y / 7 + y % 5 + (y >> 2) + (a << 20)))\n" +
@@ -38,7 +40,7 @@ func TestAScalarIsHeldWhereItsRangeIsRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f := strings.Fields(want); len(f) != 3 || f[0] != "3000000000" || f[1] != f[0] {
+	if f := strings.Fields(want); len(f) != 4 || f[0] != "3000000000" || f[1] != "1" || f[2] != f[0] {
 		t.Fatalf("windows: %q", want)
 	}
 	got, err := buildAndRun(t, wideSrc, "windows32", "")

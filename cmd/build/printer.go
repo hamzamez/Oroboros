@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 
@@ -86,7 +87,7 @@ func Printed(tg *emit.Target, text, targets, path string) (string, error) {
 	var ended *exec.ExitError
 	switch refused := errors.As(err, &ended) && ended.ExitCode() == 3; {
 	case err != nil && !refused:
-		return "", said(fmt.Errorf("it stopped: %v\n%s", err, strings.TrimSpace(heard.String())))
+		return "", said(fmt.Errorf("it stopped: %s", stopped(err, heard.String())))
 	case refused:
 		why, err := os.ReadFile(out)
 		if err != nil {
@@ -101,6 +102,19 @@ func Printed(tg *emit.Target, text, targets, path string) (string, error) {
 	return string(b), nil
 }
 
+// stopped is why a printer ended before it answered: what its `abandon` says, where the host shows that among words of its own (Go's `panic: … goroutine 1 [running]`, with a stack of the code nobody wrote), and else all that was heard.
+func stopped(err error, heard string) string {
+	heard = strings.TrimSpace(strings.ReplaceAll(heard, "\r\n", "\n"))
+	if why, ok := strings.CutPrefix(heard, "panic: "); ok && !strings.HasPrefix(why, "runtime error") && !PlantPrintersStackShown {
+		why, _, _ = strings.Cut(why, "\n\ngoroutine ")
+		return strings.TrimSpace(why)
+	}
+	return fmt.Sprintf("%v\n%s", err, heard)
+}
+
+// PlantPrintersStackShown shows a printer's `abandon` as its host does, as before (TestATargetsOwnPrinter).
+var PlantPrintersStackShown bool
+
 // printerHost is the target a printer is compiled for: this machine, by Go where Go is, as `oro run` is.
 func printerHost() string {
 	if _, err := emit.ToolPath("go"); err != nil && runtime.GOOS == "windows" {
@@ -114,6 +128,10 @@ var PlantPrinterKeptByName bool
 
 // printerKey is the hash of what a printer's program is made from: the compiler, and every file of the language in the printer's folder and in the folders of the library and the targets, by its place, size and time of
 // writing. False where the store is off.
+//
+// OF THE PRINTER'S FOLDER, WHAT IT CAN REACH. The programs it prints lie beside it, and one of them edited had the printer compiled again, 18 seconds of raylib's shaders (wall 37). A file there is read by the printer's
+// compile in three ways: by a `use` of its name, from the printer or from what that uses, or as a module of the library or the targets that it hides, `sort.oro` beside a printer whose library uses sort, or for what it `provides` a target. The rest is not in the
+// key. A file is told by the first part of its place, so `vec/two.oro` is reached where `vec` is. PlantPrinterReadsAlone.
 func printerKey(file, targets, path string) (string, bool) {
 	exe, err := os.Executable()
 	if err != nil || os.Getenv("ORO_NOCACHE") != "" {
@@ -130,13 +148,18 @@ func printerKey(file, targets, path string) (string, bool) {
 	if PlantPrinterKeptByName {
 		return hex.EncodeToString(h.Sum(nil)), true
 	}
-	for _, root := range append(append([]string{filepath.Dir(file)}, filepath.SplitList(path)...), filepath.SplitList(targets)...) {
+	own, others := filepath.Dir(file), append(filepath.SplitList(path), filepath.SplitList(targets)...)
+	reached := printerReaches(file, others)
+	for _, root := range append([]string{own}, others...) {
 		if root == "" {
 			continue
 		}
 		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(p, ".oro") {
 				return err
+			}
+			if root == own && !reached(p) {
+				return nil
 			}
 			st, err := d.Info()
 			if err != nil {
@@ -150,4 +173,66 @@ func printerKey(file, targets, path string) (string, bool) {
 		}
 	}
 	return hex.EncodeToString(h.Sum(nil)), true
+}
+
+// PlantPrinterReadsAlone keys a printer on its own file and no other of its folder (TestATargetsOwnPrinter: a module of its changed is not seen).
+var PlantPrinterReadsAlone bool
+
+// used is a `use`, and the first part of what it names.
+var used = regexp.MustCompile(`(?m)(?:^|;)[ \t]*use[ \t]+([^ \t\r\n/(;]+)`)
+
+// printerReaches says which files of the printer's folder its compile may read.
+func printerReaches(file string, others []string) func(string) bool {
+	dir := filepath.Dir(file)
+	first := func(p string) string { // the first part of a file's place, without its ending
+		rel, err := filepath.Rel(dir, p)
+		if err != nil {
+			return p
+		}
+		part, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
+		return strings.TrimSuffix(part, ".oro")
+	}
+	reached := map[string]bool{first(file): true}
+	var read func(p string)
+	name := func(n string) {
+		if reached[n] || PlantPrinterReadsAlone {
+			return
+		}
+		reached[n] = true
+		read(filepath.Join(dir, n+".oro"))
+		filepath.WalkDir(filepath.Join(dir, n), func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".oro") {
+				read(p)
+			}
+			return nil
+		})
+	}
+	read = func(p string) {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return
+		}
+		for _, m := range used.FindAllStringSubmatch(string(b), -1) {
+			name(m[1])
+		}
+	}
+	read(file)
+	hides := func(n string) bool { // a name of the library's or the targets' too
+		for _, o := range others {
+			for _, at := range []string{n, n + ".oro"} {
+				if _, err := os.Stat(filepath.Join(o, at)); o != "" && err == nil {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return func(p string) bool {
+		n := first(p)
+		if reached[n] || PlantPrinterReadsAlone {
+			return reached[n]
+		}
+		b, err := os.ReadFile(p)
+		return err != nil || hides(n) || bytes.Contains(b, []byte("provides")) // which a load of the target reads wherever it stands
+	}
 }

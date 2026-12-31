@@ -962,7 +962,12 @@ A printer reads IR_P and may assume:
   (glsl.sin "sin(%0)"))
 ```
 
-one line for each operation of the target that the program calls, by its name in the `call`; `%0` is the first operand.
+one line for each operation of the target that the program calls, by its name in the `call`; `%0` is the first operand. Where a value of the program is in a set of the target's own, that set's spelling follows, one line each:
+
+```lisp
+(types
+  (glsl.Picture "sampler2D"))
+```
 
 ### 9.2 Structure per host
 

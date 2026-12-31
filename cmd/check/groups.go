@@ -602,7 +602,7 @@ func (c *checker) compilerStep() result {
 	if len(listed) == 0 {
 		return result{status: pass, detail: "every test passed under its key before; " + c.testsReused}
 	}
-	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList, widened(c.root, listed), apart)
+	groups := planByMemory(listed, times, readTestTimes(c.memoryPath()), c.testProcs*c.groupsPerProc(), byList, widened(c.root, listed), apart)
 	type ran struct {
 		g      group
 		text   string

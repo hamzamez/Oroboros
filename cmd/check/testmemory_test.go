@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
@@ -83,5 +84,58 @@ func TestAGroupClaimsWhatItsTestsHeld(t *testing.T) {
 	defer func() { PlantClaimsByPackage = false }()
 	if got := ask(); got[0] != whole {
 		t.Errorf("PlantClaimsByPackage claims %d MB of a group that holds 400, so the test cannot fail", got[0])
+	}
+}
+
+// A GROUP'S TESTS HOLD ALIKE (planByMemory): each listed test is in one group and once, a package of several classes is run by its lists, and what the groups claim over the time they are to take is under half of
+// what it is with the heavy tests, one in ten, spread over all of them. Planted: they are.
+func TestAGroupsTestsHoldAlike(t *testing.T) {
+	listed, times, held := map[string][]string{}, map[testKey]float64{}, map[testKey]float64{}
+	for _, p := range []string{"x/cmd/build", "x/ir"} {
+		for i := range 300 {
+			k := testKey{p, fmt.Sprintf("Test%d", i)}
+			listed[p], times[k], held[k] = append(listed[p], k.test), float64(1+i%17), float64(500+i%40)
+			if i%10 == 0 {
+				held[k] = 3000
+			}
+			if i%50 == 1 {
+				delete(held, k) // nobody measured it
+			}
+		}
+	}
+	listed["x/small"] = []string{"TestA", "TestB"} // run whole, with others of its kind
+	ask := func() (area float64, twice string) {
+		seen := map[testKey]int{}
+		for _, g := range planByMemory(listed, times, held, 24, map[string]bool{"x/ir": true}, nil, nil) {
+			area += g.load * float64(g.claimOf(held)) / gigabyte
+			for _, p := range g.pkgs {
+				for _, n := range listed[p] {
+					seen[testKey{p, n}]++
+				}
+			}
+			for _, n := range g.tests {
+				seen[testKey{g.pkg, n}]++
+			}
+		}
+		for p, ts := range listed {
+			for _, n := range ts {
+				if c := seen[testKey{p, n}]; c != 1 {
+					twice += fmt.Sprintf(" %s %s ×%d", p, n, c)
+				}
+			}
+		}
+		return area, twice
+	}
+	area, twice := ask()
+	if twice != "" {
+		t.Errorf("not once each:%s", twice)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantMemoryMixed = true
+	defer func() { PlantMemoryMixed = false }()
+	if mixed, twice := ask(); mixed < 2*area || twice != "" {
+		t.Errorf("GB × seconds claimed: %.0f with classes and %.0f without, %s", area, mixed, twice)
 	}
 }

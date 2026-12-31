@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
+	"math"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -39,6 +42,52 @@ func (g group) claimOf(held map[testKey]float64) uint64 {
 	}
 	return max(leastClaim, uint64(most*memoryMargin*(1<<20)))
 }
+
+// planByMemory is plan, no group holding tests of two classes of memory (gatefirst-2026-12-31). A group claims for its whole run what the heaviest of its tests held, and one test in ten of cmd/build holds twice
+// what most do: spread by time alone, nearly every group had one, claimed 3 GB, and held one. The classes are √2 apart, so a claim is at most that much more than any test of the group needs; finer ones begin more
+// processes for no more room. A test nobody measured claims its package's, so those of a package are a class.
+func planByMemory(listed map[string][]string, times, held map[testKey]float64, m int, byList map[string]bool, beside, apart map[testKey]bool) []group {
+	if PlantClaimsByPackage || PlantMemoryMixed {
+		return plan(listed, times, m, byList, beside, apart)
+	}
+	of := map[int]map[string][]string{} // by class, a package's tests of it
+	split := maps.Clone(byList)
+	if split == nil {
+		split = map[string]bool{}
+	}
+	total, weight := 0.0, func(p, t string) float64 { return max(times[testKey{p, t}], 0.1) }
+	for p, ts := range listed {
+		classes := map[int]bool{}
+		for _, t := range ts {
+			k := -1
+			if mb, ok := held[testKey{p, t}]; ok {
+				k = int(2 * math.Log2(max(mb, 200)))
+			}
+			if of[k] == nil {
+				of[k] = map[string][]string{}
+			}
+			of[k][p], classes[k] = append(of[k][p], t), true
+			total += weight(p, t)
+		}
+		if len(classes) > 1 {
+			split[p] = true // run by its list, or each class's group would run it whole
+		}
+	}
+	var out []group
+	for _, k := range slices.Sorted(maps.Keys(of)) {
+		own := 0.0
+		for p, ts := range of[k] {
+			for _, t := range ts {
+				own += weight(p, t)
+			}
+		}
+		out = append(out, plan(of[k], times, max(1, int(math.Ceil(own/total*float64(m)))), split, beside, apart)...)
+	}
+	return out
+}
+
+// PlantMemoryMixed plans by time alone, as before (TestAGroupsTestsHoldAlike).
+var PlantMemoryMixed bool
 
 // running reads a group's events as they are written, and knows which of its tests run.
 type running struct {

@@ -122,6 +122,9 @@ A full run that **fails**, or is **stopped**, can be continued: the same command
 before it may begin. If the total comes too close to the limit, the newest group is stopped and run again later. The check runs below normal
 priority, so the machine stays usable.
 
+A group claims what the heaviest of its tests was measured to hold, for as long as the group runs. So the heavy tests are put in groups of their own,
+and the rest claim little. The gates of §5 ask late and are long, so they take the next free place.
+
 ## 8. What is wrong with it
 
 The run of 2026-12-27 took 2 hours 25 minutes. (Continued that night, with room for 14 GB where it had begun with 2.9, what was left took 59 minutes and used 62% of the processors.) What it measured:

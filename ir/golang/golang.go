@@ -192,8 +192,9 @@ type printer struct {
 	folded map[ir.V]*big.Int
 	defs   map[ir.V]*ir.Stmt // each value's statement
 	// along are the reads and stores of elements along a row, each by its place in the row's slice (rowread.go), and rowN how many rows are named
-	along map[*ir.Stmt]string
-	rowN  int
+	along  map[*ir.Stmt]string
+	rowN   int
+	labels int // how many loops have one (switch.go)
 }
 
 // ---------------------------------------------------------------- types
@@ -575,6 +576,9 @@ type loopCtx struct {
 	post   map[int]bool
 	result []string       // where each result is written, "" when it is coalesced or unread
 	spare  map[int]string // parameter j alternates with this spare (buffer reuse)
+	// inSwitch while an arm of a switch in the body prints, and named where a `break` said the loop (switch.go)
+	inSwitch, named bool
+	label           int
 }
 
 // PlantEndUnsaid ends a path that never returns with the call alone, as before (TestAPathThatNeverReturnsEndsItsFunc: Go refuses the func, "missing return").
@@ -644,6 +648,11 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 	case ir.TBreak:
 		if lp != nil {
 			p.assign(lp.result, r.Args)
+			if lp.inSwitch && !PlantSwitchTakesTheBreak {
+				lp.named = true
+				p.line("break %s", p.labelOf(lp))
+				return
+			}
 		}
 		p.line("break")
 	case ir.TUnreachable:
@@ -659,6 +668,10 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 			} else if len(p.yieldTo) == 1 && p.yieldTo[0] != "" {
 				p.line("%s = %s", p.yieldTo[0], e)
 			}
+			return
+		}
+		if x, arms, rest, ok := p.chain(r); ok {
+			p.switched(x, arms, rest, lp, top)
 			return
 		}
 		p.line("if %s {", p.ref(r.Cond))
@@ -947,7 +960,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OConst, ir.OZero:
 		// inline at every read
 	case ir.OGlobal:
-		// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): a package-level slice, the program's one copy, which
+		// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): a package-level array, the program's one copy, which
 		// nothing writes (a table is a value; a buffer made of one is a copy)
 		if xs, ok := ir.GlobalInts(s); ok {
 			if p.words[s.Res[0]] != nil {
@@ -956,8 +969,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 			ty := p.typeOf(s.Res[0])
 			el := p.staticInts(s, xs)
 			n := "oro" + p.tg.Printed().GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (p.tg.Printed().GoUnit)
-			p.tg.Printed().GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
-			p.define(s.Res[0], n)
+			// AN ARRAY, read as the slice of all of it: a slice's address and length are variables, which Go loads at each read and proves nothing of; an array's are constants, so a place shown to be below 145 is asked of a
+			// table of 145 no more (switched-2026-12-31)
+			p.tg.Printed().GoTableDecls[fmt.Sprintf("var %s = [%d]%s{%s}", n, len(el), strings.TrimPrefix(ty, "[]"), strings.Join(el, ", "))] = true
+			p.define(s.Res[0], n+"[:]")
 			return
 		}
 		p.define(s.Res[0], emit.ExportName(s.Name))
@@ -1549,6 +1564,7 @@ func (p *printer) loop(s *ir.Stmt) {
 		p.line("%s := make(%s, %d)", sp, p.typeOf(q), size)
 	}
 	p.rows(s, lp.post, func(j int) bool { return d.Post[j] != nil && d.Post[j].Kind == core.KInt && d.Post[j].Int == 1 })
+	at := p.b.Len()
 	if len(postL) > 0 {
 		p.line("for ; ; %s = %s {", strings.Join(postL, ", "), strings.Join(postR, ", "))
 	} else {
@@ -1561,6 +1577,7 @@ func (p *printer) loop(s *ir.Stmt) {
 	p.yieldTo = old
 	p.ind--
 	p.line("}")
+	p.labelled(lp, at)
 }
 
 // ---------------------------------------------------------------- the Speller (ir/plan)

@@ -35,7 +35,7 @@ func emittedFor(t *testing.T, src, target, plants string) string {
 func TestATableOfWordsIsStaticData(t *testing.T) {
 	const src = "fn at(i ∈ 0..9) (0..2^64-1) { if i > 3 { 2^64 - 1 - i } else { 2^63 + i } }\nts = array { at(i) : i ∈ 0..9 }\nexport fn f(k ∈ 0..9) (0..2^64-1) { ts[k] }\n"
 	for _, c := range []struct{ target, data string }{
-		{"go", "= []uint64{9223372036854775808, 9223372036854775809,"},
+		{"go", "= [10]uint64{9223372036854775808, 9223372036854775809,"},
 		{"windows", "i64 -9223372036854775808, i64 -9223372036854775807,"},
 		{"java", "new long[]{-9223372036854775808L, -9223372036854775807L,"},
 	} {
@@ -52,8 +52,8 @@ func TestATableOfWordsIsStaticData(t *testing.T) {
 		t.Error("PlantEntryIsCode: windows holds the table all the same, or holds none without it")
 	}
 	for _, c := range []struct{ target, data, plant string }{
-		{"go", "= []uint64{9223372036854775808,", "eval.PlantStaticWordNarrowest"},
-		{"go", "= []uint64{9223372036854775808,", "eval.PlantCalledChoiceUnseen"},
+		{"go", "= [10]uint64{9223372036854775808,", "eval.PlantStaticWordNarrowest"},
+		{"go", "= [10]uint64{9223372036854775808,", "eval.PlantCalledChoiceUnseen"},
 	} {
 		if g := emittedFor(t, src, c.target, c.plant); strings.Contains(g, c.data) {
 			t.Errorf("%s: %s holds the table all the same", c.plant, c.target)

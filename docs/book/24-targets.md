@@ -191,7 +191,10 @@ marked, so it is taken to have an effect. The default is the safe one. A declara
 optimization.
 
 **The parameters' sets.** `count ∈ Word`: Go's `int`, the word, which the Go module names once,
-`set Word = -2^63..2^63-1`. Not `Int`, which is every integer and which no Go function takes. A
+`set Word = -2^63..2^63-1`. Not `Int`, which is every integer and which no Go function takes.
+Nor `Nat`: it has no upper end, and a declaration that gives a host's integer a set with one end
+is refused, *"which has no end on one side, and a host's integer is held in a word"*. A count of
+Go's is `0..2^63-1`. A
 call must prove its count is a word, as a table's store must prove its value is. And `where
 count >= 0`: Go's `strings.Repeat` panics on a negative count. Declared this way, that panic is
 chapter 18's obligation. Every call must prove `count >= 0`, and a program that could pass −1

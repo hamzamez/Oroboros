@@ -125,7 +125,7 @@ pub fn read(s ∈ String) (Option(Real)) {
     n = len(b)
     if n != 10 && n != 19 || b[4] != 45 || b[7] != 45 { 'none } else {
         (a, e) = (two(b, 0), two(b, 2))
-        y = if a < 0 || e < 0 { -1 } else { 100 * a + e }
+        y = if e < 0 { -1 } else { 100 * a + e } // and below 1 where a is -1, which is no year
         m = two(b, 5)
         d = two(b, 8)
         (h, i, c) = if n == 10 { (0, 0, 0) } else if b[10] == 32 && b[13] == 58 && b[16] == 58 { (two(b, 11), two(b, 14), two(b, 17)) } else { (-1, -1, -1) }

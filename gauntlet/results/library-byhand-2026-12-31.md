@@ -43,4 +43,6 @@ Geometric mean of the ratios: Go 1.024, Windows 0.986. The start of a program, a
 - **`grammar` on Go, 1.59**: the machine asks at each step whether its place is inside the grammar's table, which is not proven, and Go asks again ([library-byhand-2026-12-27](library-byhand-2026-12-27.md) §3). Not built: an invariant of the program's table.
 - **`sequence` on Go, 1.24**: Go's own `append` to a hundredth.
 - **`ways` on Go, 1.31**: [fourtimes](fourtimes-2026-12-31.md) and [rowread](rowread-2026-12-31.md) say what is left.
-- **`hex` on Windows, 1.24; `format`, `calendar` and `csv` on Go, 1.17 to 1.18; `utf16` on Go, 1.16; `ways` on Windows, 1.17**: not looked into since.
+- **`hex` on Windows, 1.24, and 1.19 alone on the machine**: writing the letters is at 1.05 and reading them back is the rest. Both tables are filled with zeros before they are written, 9 ms of 150: the compiler leaves the zeros out where a loop writes `b[h]`, and not where a turn writes `b[2 * h]` and `b[2 * h + 1]`
+  (not built). What is left asks two letters one after the other where C asks both at once. Reading a table's length once before the loop gained 1.5%, and one question about the length in place of two 0.8%; neither is taken.
+- **`format`, `calendar` and `csv` on Go, 1.17 to 1.18; `utf16` on Go, 1.16; `ways` on Windows, 1.17**: not looked into since.

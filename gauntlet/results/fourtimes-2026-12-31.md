@@ -23,7 +23,7 @@ A ratio to the same algorithm by hand in the same column's language, of the leas
   A slice was no slower than a Builder at 2 to 100,000 pieces of 4 and 40 letters.
   What is left on Windows, 1.33: each character asks whether there is room, writes the length and the zero after the text; not profiled.
 - **`ways`: the compiler, on Go.** Five forms of the emitted inner loop, 128 places 1,500 times, by hand 527 ms and as emitted 861: the two rows taken as slices once, so that Go checks no bound within, 703; Go's `min` in place of the two `if`s, nothing; the rows and no cap on the sum, 585. The cap is the library's, a + b or FAR, and is needless
-  under the least that follows: min(d, min(F, x)) = min(d, x) where d ≤ F. A person sees that; the compiler does not. Neither is built.
+  under the least that follows: min(d, min(F, x)) = min(d, x) where d ≤ F. A person sees that; the compiler does not. The rows are built since ([rowread](rowread-2026-12-31.md)), the least is not.
 - **`split` beside Go's own** (six times faster) is `strings.Index`'s vector instructions, and Go's algorithm by hand is slower than the library.
 
 ## Paid and bought

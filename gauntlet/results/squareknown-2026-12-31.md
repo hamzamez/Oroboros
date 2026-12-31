@@ -32,7 +32,8 @@ operation out of the word. A square's `0 or more` does not, and was lost. It is 
 |---|---|
 | refusals | the three programs compile and answer their meaning; none is refused that was not |
 | compiler lines | 1 changed, and the fault |
-| emitted text, compile time | SWEEP |
+| emitted text | of 489 examples: Windows 2, `partitions` and `map/words`, by the name of a function and nothing else; Go none; the browser 1, `peg`, which no longer adds a 0 |
+| compile time | none seen: Windows 1,709 s and 1,751 s for all the examples, side by side, Go 1,269 s and 1,246 s |
 | language, proofs, rules made less general | none |
 
 ## Witness

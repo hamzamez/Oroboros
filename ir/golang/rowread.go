@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -14,6 +15,9 @@ import (
 //
 // Nothing is proven here again and nothing is assumed: what a turn does proves it. A read in an arm, or a loop that may be left early, proves nothing of the last place, and has no slice. What Go gains is one test of the
 // bound for the row in place of one for each element: j < len row is the loop's own.
+//
+// A TABLE'S BEGINNING IS NO ROW, nor one that begins or ends where a constant says. Go follows a table's length from where it is made to where it is read, and a constant's: of 139 slices t[:n] in the corpus 133 took no check away, and of
+// a table of 57,600 with rows of 240 there was none to take.
 
 // PlantNoRows reads each element of a row by its place in the table, as before (TestALoopAlongARowReadsASlice).
 var PlantNoRows bool
@@ -84,7 +88,7 @@ func (p *printer) rows(s *ir.Stmt, post map[int]bool, one func(int) bool) {
 	}
 	a.j = p.pl.Res(body.Params[at])
 	n, ok := a.free(y)
-	if !ok {
+	if !ok || p.constOf(y) != nil {
 		return
 	}
 	// a parameter that is a table is the same one in each turn, or it is no row's
@@ -107,7 +111,8 @@ func (p *printer) rows(s *ir.Stmt, post map[int]bool, one func(int) bool) {
 			return
 		}
 		b, ok := a.base(st.Args[1])
-		if !ok || b == "" && a.known(t, y) {
+		if !ok || !strings.Contains(b, "v") { // one that begins where a constant says
+
 			return
 		}
 		tab := p.ref(t)
@@ -152,57 +157,37 @@ func (p *printer) rows(s *ir.Stmt, post map[int]bool, one func(int) bool) {
 	if len(rows) == 0 {
 		return
 	}
-	some := false // whether there is a turn for certain
-	if k := p.constOf(y); k != nil && k.Sign() > 0 {
-		some = true
+	for _, r := range rows {
+		p.line("var %s %s", r.name, p.typeOf(a.tableOf(r.tab)))
 	}
-	of := func(r row) string {
-		if r.base == "" {
-			return fmt.Sprintf("%s[:%s]", r.tab, n)
-		}
-		return fmt.Sprintf("%s[%s : %s+%s]", r.tab, r.base, r.base, n)
-	}
-	if some || PlantRowOfNoTurn {
-		for _, r := range rows {
-			p.line("%s := %s", r.name, of(r))
-		}
-	} else {
-		for _, r := range rows {
-			p.line("var %s %s", r.name, p.typeOf(a.tableOf(r.tab)))
-		}
+	if !PlantRowOfNoTurn {
 		p.line("if %s > 0 {", n)
-		for _, r := range rows {
-			p.line("\t%s = %s", r.name, of(r))
-		}
+		p.ind++
+	}
+	for _, r := range rows {
+		p.line("%s = %s[%s : %s+%s]", r.name, r.tab, r.base, r.base, n)
+	}
+	if !PlantRowOfNoTurn {
+		p.ind--
 		p.line("}")
 	}
-	// one length for them all, which the guard reads
-	if !some {
-		for _, r := range rows[1:] {
-			p.line("%s = %s[:len(%s)]", r.name, r.name, rows[0].name)
+	// n long, as Go is told where n is no less than 0: the guard stays as it is, since what it says of n may prove another read
+	if lo, _, ok := core.IntRangeBig(p.f.Types[p.pl.Res(y)]); ok && lo != nil && lo.Sign() >= 0 {
+		for _, r := range rows {
+			p.line("%s = %s[:%s]", r.name, r.name, n)
 		}
-		if v := p.pl.Res(body.Cond); p.inline[v] {
-			p.rename[v] = fmt.Sprintf("(%s >= len(%s))", p.name(a.j), rows[0].name)
-			if op == ir.OLt {
-				p.rename[v] = fmt.Sprintf("(%s < len(%s))", p.name(a.j), rows[0].name)
-			}
+		return
+	}
+	for _, r := range rows[1:] {
+		p.line("%s = %s[:len(%s)]", r.name, r.name, rows[0].name)
+	}
+	if v := p.pl.Res(body.Cond); p.inline[v] {
+		is := ">="
+		if op == ir.OLt {
+			is = "<"
 		}
+		p.rename[v] = fmt.Sprintf("(%s %s len(%s))", p.name(a.j), is, rows[0].name)
 	}
-}
-
-// known is whether Go sees by itself that t has n elements: it was made of n just before, or n is its length.
-func (a *along) known(t, n ir.V) bool {
-	res := a.p.pl.Res
-	for k, q := range a.loop.Sub[0].Params {
-		if q == t && k < len(a.loop.Args) {
-			t = res(a.loop.Args[k])
-		}
-	}
-	if d := a.p.defs[res(n)]; d != nil && d.Op == ir.OLen && res(d.Args[0]) == t {
-		return true
-	}
-	d := a.p.defs[t]
-	return d != nil && d.Op == ir.ONew && len(d.Args) > 0 && res(d.Args[0]) == res(n)
 }
 
 // tableOf is the value a table's name in the text is.

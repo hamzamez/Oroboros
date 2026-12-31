@@ -136,7 +136,8 @@ The run of 2026-12-27 took 2 hours 25 minutes. (Continued that night, with room 
 
 What will be done, in this order (hamza, 2026-12-27: "I agree to the proposals in check.md, implement them"). Built so far: a part of the first (an ordinary
 run keeps the result of a host build or of `clang` where its input is the same), the second ([stopped](../../gauntlet/results/stopped-2026-12-28.md)), and of the fourth what each group asks for
-and how far a test may fill its memory ([testmemory](../../gauntlet/results/testmemory-2026-12-28.md), [testroom](../../gauntlet/results/testroom-2026-12-28.md)):
+and how far a test may fill its memory ([testmemory](../../gauntlet/results/testmemory-2026-12-28.md), [testroom](../../gauntlet/results/testroom-2026-12-28.md)),
+and the check's own `ir` step, 4.8 GB before and 0.6 now ([irstep](../../gauntlet/results/irstep-2026-12-31.md)):
 
 1. **Ask what the compiler produces, and not whether the compiler changed.** Where a program's code is the same as before, do not run the program.
    Where a proof's question is the same and the prover did not change, do not prove it again. This removes work.

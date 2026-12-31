@@ -444,7 +444,7 @@ arm         ::= pattern ( "if" expr )? "->" expr       with a scrutinee
               | "else" "->" expr
 loop_expr   ::= "loop" ( ident "=" expr ),* ( "invariant" formula )? "{" ( ( loop_arm NL )+ | block_body ) "}"
 loop_arm    ::= ( expr | "else" ) "->" tail
-tail        ::= expr | "again" "(" expr,* ")"
+tail        ::= expr | "again" "(" expr,* ")" | "round" "(" set_expr ")" block
               | "{" ( statement NL )* tail "}"
               | try_expr
 try_expr    ::= "try" t_bind,+ block ( "else" handler )?
@@ -467,6 +467,7 @@ pattern     ::= "_" | ident | literal | ( ident "." )? tag ( "(" pattern,* ")" )
 - **A tail** is an expression, an `again`, a block whose statements end in a tail, a `try` whose body
   is a tail, or a `case` or an `if` whose arms are tails (ADR 0076, 0202): the tail sort is closed under a
   sum's eliminator, 𝔹's among them, each arm running once. A choice with an arm that jumps stands only where a tail may.
+  So does a rounding's scope, `round(S) { t }` with t a tail (ADR 0328): it rounds what is written in t, `again`'s arguments too.
   A `try`'s handler arms leave the loop with their value (ADR 0057 item 5; by ADR 0076 item 5 they are
   tails too, when handlers are built).
 - **`try p₁ = e₁ [else h₁], … { body } [else h]`** is the handled bind, a group of n binders n nested

@@ -1,0 +1,17 @@
+use double
+use io
+
+// n rounds of: half of it, and 1
+fn halves(n ∈ 0..99) (F64) {
+    loop i = 0, s = 0.0 {
+        i >= n -> s
+        else -> round(F64) { again(i + 1, s * 0.5 + 1) }
+    }
+}
+
+export fn main() {
+    io.print_line(double.decimal(halves(1)))
+    io.print_line(double.decimal(halves(4)))
+    io.print_line(double.decimal(halves(50)))
+    io.print_line(double.decimal(halves(99)))
+}

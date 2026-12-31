@@ -2853,10 +2853,13 @@ func (p *parser) tailUnlined() (Tail, error) {
 	}
 	// A CASE IN A TAIL may have arms that are tails (ADR 0076). One whose arms
 	// are all expressions is an expression, and the expression goes on from it.
-	if p.is("case") || p.is("if") || p.receiving() {
+	if p.is("case") || p.is("if") || p.receiving() || p.scopeAhead() {
 		read := p.caseAny
 		if p.is("if") {
 			read = p.ifAny
+		}
+		if p.is(RoundName) {
+			read = p.roundAny
 		}
 		if p.is("receive") {
 			read = p.receiveAny
@@ -2883,6 +2886,52 @@ func (p *parser) tailUnlined() (Tail, error) {
 	}
 	return p.expr()
 }
+
+// scopeAhead says the reader stands at `round(S) {`, which in a tail may jump (ADR 0328).
+func (p *parser) scopeAhead() bool {
+	if !p.is(RoundName) || p.peekN(1).text != "(" || PlantRoundingNeverJumps {
+		return false
+	}
+	depth, args := 0, 1
+	for k := 1; p.peekN(k).kind != tEOF; k++ {
+		n := p.peekN(k)
+		if n.kind != tSym {
+			continue
+		}
+		switch n.text {
+		case "(", "[", "{":
+			depth++
+		case ",":
+			if depth == 1 {
+				args++
+			}
+		case ")", "]", "}":
+			if depth--; depth == 0 {
+				return args == 1 && p.peekN(k+1).kind == tSym && p.peekN(k+1).text == "{"
+			}
+		}
+	}
+	return false
+}
+
+// roundAny reads round(S) { … } in a tail, after the word: a value where its block is one.
+func (p *parser) roundAny() (Tail, error) {
+	args, err := p.args()
+	if err != nil {
+		return nil, err
+	}
+	b, err := p.block()
+	if err != nil {
+		return nil, err
+	}
+	if x, ok := b.(Expr); ok {
+		return &Apply{Fn: &Var{Name: RoundScopeName}, Args: []Expr{p.set(args[0]), x}}, nil
+	}
+	return &TRound{Set: p.set(args[0]), Body: b}, nil
+}
+
+// PlantRoundedTailUnrounded lets a jump through a rounding with its operations as they are, and PlantRoundingNeverJumps refuses the jump, as before (TestARoundingMayJump).
+var PlantRoundedTailUnrounded, PlantRoundingNeverJumps bool
 
 func (p *parser) exprAtUnlined(min int) (Expr, error) {
 	left, err := p.unary()
@@ -4023,6 +4072,8 @@ func tailOK(t Tail, arity, line int) error {
 			return err
 		}
 		return tailOK(t.B, arity, line)
+	case *TRound:
+		return tailOK(t.Body, arity, line)
 	case *TCase:
 		// The tail sort closed under the eliminator (ADR 0076): the scrutinee
 		// and the patterns are expressions, each arm a tail.

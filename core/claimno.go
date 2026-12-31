@@ -326,6 +326,8 @@ func (n *numberer) tail(t Tail) {
 		n.tail(t.C)
 		n.tail(t.A)
 		n.tail(t.B)
+	case *TRound:
+		n.tail(t.Body)
 	case *And:
 		n.exprs(t.Xs)
 	case *Or:

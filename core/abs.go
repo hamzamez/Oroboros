@@ -431,6 +431,14 @@ type TSeq struct {
 	Last Tail
 }
 
+// TRound is a rounding's scope whose body is a tail, `round(S) { … again(…) }` (ADR 0328): it rounds each operation written in it, so it is a map of what is written and no value, and goes
+// through a jump as through a call.
+type TRound struct {
+	Pos
+	Set  Expr
+	Body Tail
+}
+
 // TMonad is a `try` or `expect` whose success arm is a tail (ADR 0041).
 type TMonad struct {
 	Pos
@@ -510,6 +518,7 @@ func (*TLocal) tailSort()    {}
 func (*TMonad) tailSort()    {}
 func (*TCase) tailSort()     {}
 func (*TIf) tailSort()       {}
+func (*TRound) tailSort()    {}
 
 func (*Var) exprSort()       {}
 func (*Lit) exprSort()       {}

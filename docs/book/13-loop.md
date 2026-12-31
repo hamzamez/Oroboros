@@ -496,6 +496,41 @@ and each side is an `again`. Without a choice in that place the middle would hav
 out in two guards and again in each `again`, four times. Twenty turns find the root of a
 million million, since each halves what is left.
 
+The braces of a rounding (§9.11) may hold an `again` too. They round each operation written inside
+them, and what an `again` hands on is written inside them:
+
+<!-- file docs/book/code/loop/halves.oro -->
+```oro
+use double
+use io
+
+// n rounds of: half of it, and 1
+fn halves(n ∈ 0..99) (F64) {
+    loop i = 0, s = 0.0 {
+        i >= n -> s
+        else -> round(F64) { again(i + 1, s * 0.5 + 1) }
+    }
+}
+
+export fn main() {
+    io.print_line(double.decimal(halves(1)))
+    io.print_line(double.decimal(halves(4)))
+    io.print_line(double.decimal(halves(50)))
+    io.print_line(double.decimal(halves(99)))
+}
+```
+
+<!-- run go docs/book/code/loop/halves.oro -->
+```
+1
+1.875
+1.9999999999999982
+2
+```
+
+`s * 0.5 + 1` is rounded twice, once at the `*` and once at the `+`, and `i + 1` not at all, being a whole
+number. The sum never reaches 2. The double nearest to it does, after 54 rounds.
+
 With the wrong number of values:
 
 <!-- file docs/book/code/loop/no-arity.oro.txt -->

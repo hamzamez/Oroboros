@@ -107,6 +107,9 @@ func visit(t Tail, f func(Expr)) {
 		case *TSeq:
 			exprs(t.Xs)
 			tail(t.Last)
+		case *TRound:
+			expr(t.Set)
+			tail(t.Body)
 		case *TMonad:
 			exprs(t.Items)
 			tail(t.Body)
@@ -194,6 +197,8 @@ func renamed(t Tail, m map[string]string) Tail {
 		return &If{C: re(t.C), A: re(t.A), B: re(t.B)}
 	case *TIf:
 		return &TIf{C: re(t.C), A: renameTail(t.A, m), B: renameTail(t.B, m)}
+	case *TRound:
+		return &TRound{Set: re(t.Set), Body: renameTail(t.Body, m)}
 	case *And:
 		return &And{Xs: res(t.Xs)}
 	case *Or:

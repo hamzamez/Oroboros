@@ -392,6 +392,11 @@ func (d *desugarer) build(a Tail) *Term {
 		return &Term{Kind: KApp, Kids: kids}
 	case *TIf:
 		return &Term{Kind: KApp, Kids: []*Term{Name("if"), d.term(a.C), d.term(a.A), d.term(a.B)}}
+	case *TRound:
+		if PlantRoundedTailUnrounded {
+			return d.term(a.Body)
+		}
+		return ScopeRounds(d.roundSet(a.Set), d.term(a.Body))
 	case *Monad:
 		return d.monad(a.Form, a.Items, d.term(a.Body))
 	case *TMonad:

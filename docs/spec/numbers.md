@@ -138,6 +138,8 @@ a rewritten operation whose least sort is ℤ is the identity** (`(round S e m s
 IR's least sorts and, conservatively, on the residual), so a loop index inside the scope stays an
 integer. This is IEEE's reading, where an integer operation is not a floating one, and it keeps the
 sorts stable: round(S, t) has sort N exactly when t has, so the rewrite changes no operation's sort.
+Being a rewrite of what is written and no operation on a value, it may stand in a tail and hold a jump (ADR 0328):
+`round(S) { again(a, b) }` is `again(round(S) { a }, round(S) { b })`.
 
 ## 4. Every answer is a function of the inputs
 

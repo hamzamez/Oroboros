@@ -240,6 +240,9 @@ func bv(t Tail, f func(string)) {
 		case *TSeq:
 			exprs(t.Xs)
 			tail(t.Last)
+		case *TRound:
+			expr(t.Set)
+			tail(t.Body)
 		case *TMonad:
 			monad(t.Form, t.Items)
 			tail(t.Body)

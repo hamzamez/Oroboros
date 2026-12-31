@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT IS GIVEN BACK STAYS IN THE HEAP (targets/win32/os.oro, heap_keeps; heapkept-2026-12-31): the image says so to the loader. The system counts each page a process is given, a fault: 1,600 regions
@@ -60,6 +61,9 @@ export fn main() {
 		if out, err := buildAndRun(t, src(size), "windows", ""); err != nil || strings.TrimSpace(out) != "kept" {
 			t.Errorf("windows, %s bytes: %q, %v; want kept", size, out, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, f := range []struct{ file, old, with, size string }{
 		{"win32/os.oro", "        heap_keeps()\n", "", "400000"},

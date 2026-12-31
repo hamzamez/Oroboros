@@ -66,8 +66,9 @@ for a test file the change edits, by `planted.Due(t)` at the head of the test's 
 ([checktime](../results/checktime-2026-11-30.md)).
 
 **The check has a memory budget** (`cmd/check/memory.go`, [targetleak](../results/targetleak-2026-11-28.md)):
-what is available less a quarter of the machine, its user's. Each step claims its measured peak and
-each test group 1.5 GB from one pool of 0.85 L, and waits until the claims running fit; the check and
+what is available less a quarter of the machine, its user's. Each step claims its measured peak, whole, and
+each test group is granted what it is expected to hold, about half of its claim ([roomclaims](../results/roomclaims-2026-12-31.md)),
+from one pool of 0.85 L, and waits until that fits; the check and
 all it starts are one Windows job below normal priority, which ends, naming the programs that hold the
 memory, past nine tenths of L. It prints L first, and last its peak and who held it. The job is
 made and watched by a process outside it ([guardout](../results/guardout-2026-12-22.md)): `check` starts itself.

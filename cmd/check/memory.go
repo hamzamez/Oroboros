@@ -125,7 +125,7 @@ func groupClaim(pkg string) uint64 {
 var PlantNoMemoryBound bool
 
 // A GROUP IS GRANTED WHAT IT IS EXPECTED TO HOLD, NOT ITS CLAIM (roomclaims-2026-12-31). A claim cᵢ bounds what a group holds at its peak, and the peaks of a dozen groups do not come together: granted whole, they were 11.6 GB
-// where 8.9 at the most was held. Of ten groups looked at each 0.1 s, a group's mean is 0.48 to 0.79 of its peak, 0.48 of its claim, and it stands 0.10 to 0.26 of the peak about it. What is independent adds as its squares do, so what
+// where 8.9 at the most was held. Of eleven groups looked at each 0.1 s, a group's mean is 0.48 to 0.79 of its peak, 0.48 of its claim, and it stands 0.10 to 0.26 of the peak about it. What is independent adds as its squares do, so what
 // they hold together stays under
 //
 //	Σ max(hᵢ, cᵢ/2)  +  0.35 √(Σ cᵢ²),

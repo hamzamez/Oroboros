@@ -1011,7 +1011,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			if CompareTreeResolution {
 				m.compareTree(n, mods)
 			}
-			markModule(body, m.Path)
+			body = markModule(body, m.Path)
 			q := m.qualified(n)
 			if _, own := langDefs[q]; own {
 				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+

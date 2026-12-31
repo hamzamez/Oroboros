@@ -126,8 +126,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.007** on Go, **0.981** on JavaScript, **1.004** on Java, **0.998** on Windows ([gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **32,571 of 32,573** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **10,663 of 10,919** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **32,552 of 32,554** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **10,807 of 11,063** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 131 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -159,7 +159,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-31.* [docs/assessment-2026-12-30.md](docs/assessment-2026-12-30.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2026-12-31.* [docs/assessment-2026-12-31.md](docs/assessment-2026-12-31.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -185,7 +185,8 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch mended seven wrong answers and two false proofs, each recorded with its cause ([wrong-answers](docs/wrong-answers.md)). On Windows a count of letters runs in half the time it took ([choice](gauntlet/results/choice-2026-12-28.md)).
+The latest batch gives a definition one body on every target from a program of 100 statements, by one rule where Windows had another ([ADR 0325](docs/decisions/0325-one-way-of-sharing-a-body.md)), and has memory that a Windows program is finished with serve its next request of that size: a loop that makes a
+table a turn takes a quarter of the time ([deadlist](gauntlet/results/deadlist-2026-12-31.md)). Reading and writing JSON was held to the standard, and three wrong answers mended ([wrong-answers](docs/wrong-answers.md)).
 
 ## Try it
 

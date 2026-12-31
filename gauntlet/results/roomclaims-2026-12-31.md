@@ -118,4 +118,5 @@ some thirteen whole windows, and this is the only cause found that makes so many
 | the check's code | about 90 lines, 45 of them comment; 130 of tests |
 | compiler, language, emitted text, proofs, refusals | none |
 | witnesses | `TestAGroupIsGrantedWhatItIsExpectedToHold` (`PlantClaimsWhole`), `TestAGroupPastItsHalfIsCountedAsItIs` (`PlantGroupsHoldHalf`), `TestAStopMakesThePoolWary` (`PlantStopsTeachNothing`), `TestWhatIsGrantedCoversTheGroupsLookedAt`, which holds the two numbers to the table above |
-| owed | the time of the next merge check, its most held and its groups stopped |
+| the next merge check | 52 min 56 s, 9 h 29 min of work at 67% of the processors; the one before 48 min 52 s, 8 h 7 min at 62%, of a smaller batch: the two are no comparison. No group was stopped for memory |
+| owed | its most held: past the machine's limit the check says what is held at the end |

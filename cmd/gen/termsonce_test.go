@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -22,7 +23,9 @@ func TestATermOfTermsIsReadOnce(t *testing.T) {
 		}
 		fmt.Fprintf(&b, "    a%d.x\n}\n", n)
 		ir.NoCache = true
-		defer func() { ir.NoCache = false }()
+		was := eval.CloseFrom
+		eval.CloseFrom = 0 // eight products are over a hundred statements, and their body would be read once
+		defer func() { ir.NoCache, eval.CloseFrom = false, was }()
 		ir.TermsRead.Zero()
 		ir.NamesComputedOf.Zero()
 		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": b.String()}); err != nil {

@@ -53,7 +53,7 @@ func KeptForGood(tg *emit.Target, f *Func) []string {
 				if _, held := p.Holding[j]; held && !slices.ContainsFunc(c.uses[v], func(u use) bool { return u.kind == useEscape }) {
 					continue // until what holds it ends, and then it is given back (ADR 0292)
 				}
-				own, _, _ := strings.Cut(s.Name, "~") // a function kept as one has its header's digest after it
+				own, _, _ := strings.Cut(s.Name, "~") // a function made of a piece has its text's digest after it
 				what, call := "a table", core.ShowName(own)
 				if isString(f.Types[v]) {
 					what = "a text"

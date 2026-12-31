@@ -63,7 +63,7 @@ func TestAGuardsLoopIsTheClaims(t *testing.T) {
 		return
 	}
 	logicPlanted(t, &eval.PlantLoopOfTheProgramsOpened, "the claim's loop is opened and the guard's is not", guarded, "all(t)")
-	logicPlanted(t, &eval.PlantOpenedInAnArm, "what a loop opens to is said in its arm", inArm, "good(t)")
+	logicPlantedTwo(t, &eval.PlantOpenedInAnArm, &ir.PlantArmsChoiceUnread, "what a loop opens to is said in its arm, and an arm is read as itself alone", inArm, "good(t)")
 	logicPlanted(t, &eval.PlantEffectOpened, "a loop that prints is opened", says, "")
 }
 

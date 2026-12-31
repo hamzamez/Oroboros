@@ -54,11 +54,11 @@ export fn main() {
 // keeps each as a function (ADR 0113), were printed as one LLVM symbol, σ_J
 // spelling the path's `-` as `_`: clang refused the second `define`, and with
 // the define fixed alone the call template's own copy of the spelling sent
-// every call to one module, a wrong answer. A symbol is the path as written
-// and the member in J's spelling, one map for definitions and calls. Windows
-// answers Go's on both triples; the fault, the path spelled again, does not.
+// every call to one module, a wrong answer. The two are told apart where
+// the functions are made now, by a number or the text's digest. Windows
+// answers Go's on both triples.
 func TestTwoPathsAreTwoSymbols(t *testing.T) {
-	t.Parallel()
+	closing(t) // a function of each definition, which has a name
 	dir := t.TempDir()
 	body := func(m string) string {
 		return "pub fn k(n ∈ 0..1000) (Int) {\n" +

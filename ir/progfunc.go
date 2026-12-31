@@ -497,20 +497,10 @@ func llvmName(n string) string { return LLVMName(n) }
 // where the name holds anything an LLVM identifier does not (a qualified
 // definition's `os/host.ReadFile`, ADR 0113).
 //
-// THE SYMBOL IS INJECTIVE ON THE PROGRAM'S NAMES: a qualified name is its
-// module's path, kept as written, and a member spelled as J spells it, σ_J's
-// `-` → `_`. σ_J is a bijection on J's identifiers, so a member, or a main
-// module's name (a C export's, book §19.10), is its J spelling; a path is a
-// file's name, outside J's identifiers, where `mod-1` and `mod_1` are two
-// modules, and spelled by σ_J both were `mod_1`: clang refused the second
-// `define` as a redefinition, and a call template's copy sent both modules'
-// calls to one of them.
+// Two definitions have two names before this: a body compiled once is numbered where another has its name (eval/bodies.go), and a
+// piece made a function has its text's digest (outline.go). So `mod-1.k` and `mod_1.k` never meet here (TestTwoPathsAreTwoSymbols).
 func LLVMName(n string) string {
-	if i := strings.LastIndex(n, "."); i >= 0 && !PlantPathSpelled {
-		n = n[:i+1] + strings.ReplaceAll(n[i+1:], "-", "_")
-	} else {
-		n = strings.ReplaceAll(n, "-", "_")
-	}
+	n = strings.ReplaceAll(n, "-", "_")
 	for _, c := range n {
 		if !(c == '_' || c == '.' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
 			return "@" + quote(n)
@@ -518,11 +508,6 @@ func LLVMName(n string) string {
 	}
 	return "@" + n
 }
-
-// PlantPathSpelled spells a qualified name's path by σ_J too, as first built:
-// two modules whose paths differ by `-` and `_` then print one symbol
-// (TestTwoPathsAreTwoSymbols).
-var PlantPathSpelled bool
 
 // IsProgramFunc says name is a program function's: K(ℕ*)'s, or a kept
 // definition's (ADR 0113), registered on tg. A name one program kept was any later program's in the process (sideby-2026-12-23).

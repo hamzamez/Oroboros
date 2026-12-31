@@ -35,7 +35,8 @@ declared by a module.
    another kind is refused, saying which. A notation reports a fault in its text as a value, `'err(at)` of a `Result` (ADR 0040),
    and the program is refused at the block's line and column plus `at`. (Built 2026-12-20,
    [notationfault](../../gauntlet/results/notationfault-2026-12-20.md): the failure of any sum with a marked success, its payload the
-   place, a byte of the text, the words, or both.)
+   place, a byte of the text, the words, or both.) **The run is the compiler's and not the target's**: on a target without texts it is declared by one that has the whole language, and the value alone comes to the target
+   (built 2026-12-31, [notext](../../gauntlet/results/notext-2026-12-31.md)).
 4. **The text.** The block's characters as written. Where `{` (or the fence) ends its line and `}` begins one, that first and last
    line break and the lines' common indentation are removed (Java's text blocks, JEP 378; Swift's). A notation that wants J's
    tokens calls the library's `lex(w)`, J's own lexer with positions, so Shen's list is one function away and the text is never

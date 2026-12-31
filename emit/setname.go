@@ -29,6 +29,9 @@ import (
 // printed Go's `[]/*Nonesuch?*/`, which does not build, and `fn g(x ∈ Nonesuch)`
 // was refused at its first use as though Nonesuch were a set.
 
+// PlantTextsAreTheTargets has String a set only where the target represents it, as it was (TestANotationIsReadWhereNoTextIs).
+var PlantTextsAreTheTargets bool
+
 // PlantPayloadUnbound takes a variant for a set whatever its constructors carry (TestSetsInACircleAreRefused).
 var PlantPayloadUnbound bool
 
@@ -57,6 +60,10 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	// ∅ IS THE LANGUAGE'S ON EVERY TARGET (ADR 0090): it has no element, so
 	// it needs no representation.
 	if ty == core.EmptyType {
+		return ""
+	}
+	// A TEXT IS THE LANGUAGE'S TOO: what a target lacks is its representation, asked of the values that are left (ir/notext.go)
+	if ty == "string" && !PlantTextsAreTheTargets {
 		return ""
 	}
 	if _, _, ok := core.IntRangeBig(ty); ok || core.UnboundedRange(ty) {

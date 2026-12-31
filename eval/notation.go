@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/tally"
 )
@@ -166,6 +167,7 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 func (e *ev) runWhole(x Exp, en *env) (v Val, vals []ir.Static, whole, closed bool, err error) {
 	defer func(was bool) { e.inRun = was }(e.inRun)
 	e.inRun = true
+	defer e.onMachine()()
 	r := &region{Region: &ir.Region{T: ir.TYield}}
 	gone := len(e.log)
 	kinds := e.b.Sorts()
@@ -195,6 +197,39 @@ func (e *ev) runWhole(x Exp, en *env) (v Val, vals []ir.Static, whole, closed bo
 	vals, err = ir.RunRegion(e.tg, e.b, kinds, r.Region, int(e.b.Next()), outside, extra)
 	return v, vals, false, r.closed, err
 }
+
+// machine is the target that a notation's run is declared by.
+//
+// A RUN IS THE COMPILER'S AND NOT THE TARGET'S. The interpreter runs the language's operations by their meanings, whatever the target makes of them, and asks a declaration for their sorts alone, which are the same on every
+// target. So where the target has no texts, as a graphics card has none, the run is declared by one that has all of the language, Go: the text and its bytes are gone when the value is there. Before, a notation was refused on
+// such a target for its own header's `String` (the raylib session's wall 35). PlantRunOnTheTarget.
+func (e *ev) machine() *emit.Target {
+	if _, texts := e.tg.Types["string"]; texts || PlantRunOnTheTarget {
+		return e.tg
+	}
+	if e.prog.machine == nil {
+		tg, err := emit.LoadTargetOf("", "go", e.tg.Dirs, e.tg.LibDirs)
+		if err != nil {
+			return e.tg
+		}
+		e.prog.machine = tg
+	}
+	return e.prog.machine
+}
+
+// onMachine stages by the machine until what it answers is called.
+func (e *ev) onMachine() func() {
+	was, on, asked := e.tg, e.machine(), e.asked
+	if on != was {
+		e.asked = was
+	}
+	e.tg = on
+	e.b.On(on)
+	return func() { e.tg, e.asked = was, asked; e.b.On(was) }
+}
+
+// PlantRunOnTheTarget declares a notation's run by the program's own target, as it was (TestANotationIsReadWhereNoTextIs).
+var PlantRunOnTheTarget bool
 
 // given are v's atoms but the slots its constructor does not write, which the run has no value of.
 func given(v Val) []Val {

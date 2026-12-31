@@ -20,6 +20,7 @@ type Program struct {
 	all        *refusals               // where every refusal is kept, of a program being asked for all of them (others.go)
 	begunText  int                     // how much text those are
 	suspended  map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
+	machine    *emit.Target            // what a notation's run is declared by where the target has no texts (ev.machine)
 	blockOf    map[int]block           // what the notations of constants gave, by the application (notation)
 	equation   map[string]bool         // whether a function of the logic has an equation at sets it was tried at (hasEquation)
 	atSort     map[string]string       // the sorts of a member a call named by leaving its sets out (setLeftOut)

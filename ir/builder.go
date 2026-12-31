@@ -29,6 +29,9 @@ type Builder struct {
 // Refused is a construction the IR has no meaning for, raised as a panic.
 type Refused struct{ Msg string }
 
+// On declares what is built from here on by tg: a notation's run, where the target has not all of the language.
+func (b *Builder) On(tg *emit.Target) { b.tg, b.l.tg = tg, tg }
+
 func NewBuilder(tg *emit.Target, sig *core.Sig) *Builder {
 	b := &Builder{tg: tg, sig: sig, decl: map[V]string{}}
 	b.l = &lowerer{tg: tg, decl: b.decl, opt: Options{Decided: true}, sig: sig}

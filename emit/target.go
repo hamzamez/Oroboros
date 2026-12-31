@@ -595,6 +595,8 @@ type Target struct {
 	// the target was written against, and LibDirs begins at the program's folder. A file eq.oro beside a program was then its `==`, and two
 	// tables that differ were equal (ownlib-2026-12-12). PlantProgramsLibFirst reads LibDirs alone.
 	OwnLibs []string
+	// Dirs are the folders of targets this one was loaded from, where another is found (eval/notation.go's machine).
+	Dirs []string
 	// libForms memoizes readVariant: a library module's forms by its path, read
 	// once per load. Within one load the files are fixed, so readVariant is a
 	// function of (LibDirs, path, name) and the memo changes no answer; before
@@ -1689,6 +1691,7 @@ func loadPart(on *core.Folders, of *part, name string, dirs []string, libDirs ..
 		}
 	}
 	out.ownLibs(dirs)
+	out.Dirs = dirs
 	if of != nil {
 		out.part, out.cut, out.base, out.own = true, of.cut, of.base, of.own
 	}

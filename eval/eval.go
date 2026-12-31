@@ -39,6 +39,7 @@ type during struct {
 	owesBody    bool             // and its body's claims are owed there, all of them (whole),
 	believed    bool             // and taken at a call of it
 	ofBody      bool             // a body compiled once, of whatever process calls it (bodyOf)
+	asked       *emit.Target     // the program's target, while a run is declared by another (notation.go, machine)
 	inRun       bool             // a notation's application is staged, which is run and not printed (notation.go)
 	promises    bool             // where its `ensure` is all the call has of the proof (unneeded)
 	owning      bool             // a table's own elements are being stated (ownElements),
@@ -2330,6 +2331,11 @@ func (e *ev) global(n string) Val {
 	}
 	if core.LanguageSignature[n] {
 		e.refuse("%s is not bound: it is the language's, which a claim may say anywhere, and this target has no realization of it for what is computed (`realize`, ADR 0088)", core.ShowName(n))
+	}
+	if e.asked != nil {
+		if _, ok := e.asked.Prims.Get(n); ok {
+			e.refuse("%s is the host's, which only the program's run calls, and a notation's text is read while compiling (ADR 0251)", core.ShowName(n))
+		}
 	}
 	if q := map[string]string{core.ForallName: "∀", core.ExistsName: "∃"}[n]; q != "" && !PlantQuantifierUnbound {
 		e.refuse("`%s … : φ` is a formula: a `where`, an `ensure`, an `invariant` or an `assert` states it, and no program computes it. A loop finds it out, one entry after another", q)

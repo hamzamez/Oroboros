@@ -299,6 +299,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			if err := leg.RefusalUnder(u.Name, tg, checked); err != nil {
 				return err
 			}
+			if err := ir.TextsHeld(tg, u.Name, r.Sigs[q], f); err != nil {
+				return err
+			}
 			if err := leg.SizeRefusal(u.Name, tg); err != nil {
 				return err
 			}

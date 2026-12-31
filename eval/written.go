@@ -98,6 +98,7 @@ func (e *ev) byParts(t Notation, en *env) (v Val, ok bool) {
 	was := e.ofText
 	defer func() { e.ofText = was }()
 	e.ofText++
+	defer e.onMachine()()
 	r := &region{Region: &ir.Region{T: ir.TYield}}
 	gone, led := len(e.log), e.prog.led.at()
 	e.wasRun = true

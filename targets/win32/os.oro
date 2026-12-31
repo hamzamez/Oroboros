@@ -27,8 +27,11 @@ module llvm/os {
     // item 3): targets/windows/space.oro, targets/windows32/space.oro.
 
     pub fn region(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
-        p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 8, heapclass(b))
-        if llvm.is_null(p) { llvm.trap() } else { p }
+        h = if b <= 32768 { dead(length(b)) } else { llvm.null() }
+        if llvm.is_null(h) {
+            p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 8, heapclass(b))
+            if llvm.is_null(p) { llvm.trap() } else { p }
+        } else { z = winnt.RtlZeroMemory(h, b); h }
     }
 
     // THE HEAP'S SIZE CLASSES, segregated fits (Knowlton 1965; Wilson et al.
@@ -55,6 +58,20 @@ module llvm/os {
         }
     }
 
+    // THE DEAD REGIONS OF A CLASS, up to 32 KB, a list through their own first words (ADR 0324): a dead region serves every request of its class (ADR 0107 item 3), so what is given back is put on its class's list and
+    // the next request takes it, 3 ns where the heap's two calls take 45. A class is told by s, 2^s its bytes. One thread runs a program on Windows (kept-research: a function kept for another thread is not built),
+    // so the lists are plain cells; the day another runs, they are its own.
+    fn length(b ∈ 0..32768) (6..15) { if b <= 64 { 6 } else { s = 64 - llvm.ctlz(b - 1); if s <= 7 { 7 } else { if s <= 15 { s } else { 15 } } } }
+    fn head(s ∈ 6..15) (r ∈ ptr) { host expr "%f${#} = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 ${s:v}\n${r} = load ptr, ptr %f${#}" import "@oro.dead = internal global [16 x ptr] zeroinitializer" }
+    fn put_head(s ∈ 6..15, p ∈ ptr) () { host stmt "%f${#} = getelementptr inbounds [16 x ptr], ptr @oro.dead, i64 0, i64 ${s:v}\nstore ${p}, ptr %f${#}" import "@oro.dead = internal global [16 x ptr] zeroinitializer" }
+    fn next(p ∈ ptr) (ptr) { host expr "load ptr, ${p}" }
+    fn put_next(p ∈ ptr, q ∈ ptr) () { host stmt "store ${q}, ${p}" }
+    // the last region given back of a class, or null
+    fn dead(s ∈ 6..15) (ptr) {
+        h = head(s)
+        if llvm.is_null(h) { h } else { put_head(s, next(h)); h }
+    }
+
     // WHAT IS GIVEN BACK STAYS THE PROGRAM'S for the next request (heap_keeps, each member's: space.oro). The heap returns a free block at the
     // end of what it has committed to the system, where it passes 64 KB, and commits it again for the next request, page by page: a table made
     // and given back at each turn cost 13 to 170 µs or less than one by where it happened to stand (heapkept-2026-12-31). A program's image says
@@ -63,9 +80,16 @@ module llvm/os {
     // A REGION GIVEN BACK to the heap, whatever its class: HeapFree frees a whole
     // block. So release ∘ region is the identity on the heap (ADR 0096).
     pub fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool) {
-        heap_keeps()
-        r = heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p)
-        r != 0
+        if b <= 32768 {
+            s = length(b)
+            put_next(p, head(s))
+            put_head(s, p)
+            true
+        } else {
+            heap_keeps()
+            r = heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p)
+            r != 0
+        }
     }
 
     // THE PROGRAM'S OWN IMAGE: from the address the linker names __ImageBase, SizeOfImage bytes, which its header says (PE Format, optional header, offset 56 in both forms, 80 from the signature, whose
@@ -78,8 +102,11 @@ module llvm/os {
     // A REGION OF ANY CONTENTS, by `region`'s rule without HEAP_ZERO_MEMORY, so
     // release ∘ region_raw is the identity on the heap too.
     pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
-        p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 0, heapclass(b))
-        if llvm.is_null(p) { llvm.trap() } else { p }
+        h = if b <= 32768 { dead(length(b)) } else { llvm.null() }
+        if llvm.is_null(h) {
+            p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 0, heapclass(b))
+            if llvm.is_null(p) { llvm.trap() } else { p }
+        } else { h }
     }
 
     // THE CAPACITY CLASS, the bytes of the block a request is answered with: equal

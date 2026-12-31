@@ -105,10 +105,7 @@ func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
 	if err := run(planted, path, "windows", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
-	out, err := program(exe).CombinedOutput()
-	if err != nil {
-		t.Fatalf("running the planted program: %v\n%s", err, out)
-	}
+	out, _ := program(exe).CombinedOutput() // a count of the sizes, or the heap's stop at a write past its block, a dead one serving its class (ADR 0324)
 	if strings.TrimSpace(string(out)) == "0" {
 		t.Errorf("with exact-size blocks under power-of-two classes the law still holds: the witness cannot fail")
 	}

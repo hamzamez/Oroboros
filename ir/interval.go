@@ -553,6 +553,8 @@ type intervals struct {
 	guarded map[*Region]*Region        // the nearest of those a guard names values of (guardedAbove)
 	guards  map[guardedValue][]guardOf // what they say of a value (guardsOf)
 	halting bool                       // whether each loop ends is asked, and not taken as the decision had it
+	args    []fact                     // the facts of the arguments of the statements being evaluated (stmt)
+	ints    map[*core.Term][]*big.Int  // a static table's integers, by its literal, read once and not at each index (globalInts)
 	keyBuf  []byte                     // a body key's argument, serialized (bodymemo.go), reused
 	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)
 	cur  *Region
@@ -1117,6 +1119,24 @@ func (a *intervals) onlyZeros(v V) bool {
 // PlantZeroCopiedLong says nothing of the length of such a table, as before (cmd/gen, TestARowFindsTheWrongAnswers).
 var PlantZeroCopiedLong bool
 
+// globalInts are GlobalInts, a literal read once.
+func (a *intervals) globalInts(s *Stmt) ([]*big.Int, bool) {
+	if s.Op != OGlobal {
+		return nil, false
+	}
+	if xs, ok := a.ints[s.Lit]; ok {
+		return xs, true
+	}
+	xs, ok := GlobalInts(s)
+	if ok {
+		if a.ints == nil {
+			a.ints = map[*core.Term][]*big.Int{}
+		}
+		a.ints[s.Lit] = xs
+	}
+	return xs, ok
+}
+
 // entries is what a literal table t may hold at an index in i: t(i) ∈ hull t([a, b]) for i ∈ [a, b], where the whole table's hull is the image of all its indices (α of a
 // composite is below the composite of the αs). At a known index it is that entry: a power of ten read from its table at 0 was known as 1..10^18 where an inlined definition is a
 // block and its argument a value, and a product by it left the words (intdecimal-2026-12-13). ⊤ where t is no literal, or is a place, whose entries a store may have changed, and past 64 indices.
@@ -1126,7 +1146,7 @@ func (a *intervals) entries(t V, i iv) iv {
 	if d == nil || len(d.Res) != 1 || d.Res[0] != t || !strings.HasPrefix(a.f.Types[t], "array ") || PlantEntryIsTheTables {
 		return ivTop
 	}
-	xs, static := GlobalInts(d) // static data is a literal's too (ledger's 10^4, read of a table made static, was any of its powers: f64text-2026-12-23)
+	xs, static := a.globalInts(d) // static data is a literal's too (ledger's 10^4, read of a table made static, was any of its powers: f64text-2026-12-23)
 	if !static && d.Op != OArray {
 		return ivTop
 	}
@@ -1376,8 +1396,26 @@ func (a *intervals) arms(s *Stmt) {
 	}
 }
 
+// stmt is a statement's transfer. ITS ARGUMENTS' FACTS STAND ON ONE STACK, the analysis's own, and not each in a slice of the heap: they are read while the statement is evaluated and not after, and those of the statements inside it stand above. They
+// were an eighth of all that a compile with its proofs known allocated (argstack-2026-12-31). What is kept of a statement is copied. PlantArgsOverwritten.
 func (a *intervals) stmt(s *Stmt) {
-	args := a.facts(s.Args)
+	at := len(a.args)
+	for _, v := range s.Args {
+		a.args = append(a.args, a.fs[v])
+	}
+	a.stmtOf(s, a.args[at:len(a.args):len(a.args)])
+	if PlantArgsOverwritten {
+		for i := range a.args[at:] {
+			a.args[at+i] = fact{v: ivBot, ln: ivBot, el: ivBot, hasLn: true, hasEl: true}
+		}
+	}
+	a.args = a.args[:at]
+}
+
+// PlantArgsOverwritten writes over them once the statement is evaluated: no fault, and every program's code is the same with it on (TestAStatementsArgumentsAreNotKept).
+var PlantArgsOverwritten bool
+
+func (a *intervals) stmtOf(s *Stmt, args []fact) {
 	one := func(f fact) {
 		// A STATEMENT'S LEMMA IS A FACT OF ITS VALUE: a power's product's (pow.go), what the prover says of an operation's fit, and what a library's step was proven with (fit.go)
 		if s.Lemma && s.Type != "" {
@@ -1437,7 +1475,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OGlobal:
 		// A TABLE OF CONSTANTS AS STATIC DATA carries its literal (consttables-research): its facts are the literal's, as the
 		// `array` of those constants it replaces has them
-		if xs, ok := GlobalInts(s); ok && !PlantGlobalFactsDeclared {
+		if xs, ok := a.globalInts(s); ok && !PlantGlobalFactsDeclared {
 			out := fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(xs))), hasEl: true, el: ivBot}
 			for _, x := range xs {
 				out.el = joinIV(out.el, pointIV(x))

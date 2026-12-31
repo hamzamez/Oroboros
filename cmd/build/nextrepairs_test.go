@@ -229,7 +229,7 @@ export fn main() () {
 // A CLAIM TRUE BY ITS CONSTANTS ALONE IS NO CLAIM, so a loop that makes one is run while compiling; and a proof with no claim left in it is taken out.
 func TestATableOfTextsIsReadInALoopThatIsRun(t *testing.T) {
 	const src = `use io
-use next/split
+use split
 export fn main() { io.print_line(split.join(array { "a", "b" }, ", ")) }
 `
 	const held = `use io
@@ -560,6 +560,12 @@ export fn main() {
 // beside builds and runs main.oro among other files, on Go.
 func beside(t *testing.T, files map[string]string) (string, error) {
 	t.Helper()
+	return besideAs(t, "main.oro", files)
+}
+
+// besideAs is beside of the program in the file main.
+func besideAs(t *testing.T, main string, files map[string]string) (string, error) {
+	t.Helper()
 	dir := t.TempDir()
 	for n, text := range files {
 		p := filepath.Join(dir, filepath.FromSlash(n))
@@ -572,7 +578,7 @@ func beside(t *testing.T, files map[string]string) (string, error) {
 	}
 	art, mk := artifact(dir, "go")
 	cmd, err := built(mk, func() error {
-		return run("../../targets", filepath.Join(dir, "main.oro"), "go", art, "../../lib", false, false, "")
+		return run("../../targets", filepath.Join(dir, main), "go", art, "../../lib", false, false, "")
 	})
 	if err != nil {
 		return "", err
@@ -645,6 +651,43 @@ func TestAModuleSaysWhatItHides(t *testing.T) {
 	}
 }
 
+// A LIBRARY IS NOT THE PROGRAM'S TO CHANGE: a name is looked up from where it is written, so what a library's module uses is the library's, whatever files stand beside the program. Where the program uses a file of
+// its own of that path, one path would be two modules, and both are named. And a program is no module, so fold.oro that uses `fold` has the library's.
+func TestALibraryIsNotTheProgramsToChange(t *testing.T) {
+	const main = "use io\nuse format\nexport fn main() { io.print_line(format.in_base(255, 16)) }\n"
+	const own = "pub fn letter(c ∈ 0..127) (Bool) { c == 0 }\npub fn digit(c ∈ 0..127) (Bool) { c == 0 }\n"
+	if got, err := beside(t, map[string]string{"main.oro": main, "chars.oro": own}); err != nil || got != "ff" {
+		t.Errorf("a file of the program's that it does not use: %q, %v", got, err)
+	}
+	both := map[string]string{"main.oro": strings.Replace(strings.Replace(main, "use io\n", "use io\nuse chars\n", 1), "format.in_base(255, 16)", "if chars.digit(48) { \"a\" } else { format.in_base(255, 16) }", 1), "chars.oro": own}
+	refused := func() bool {
+		_, err := beside(t, both)
+		return err != nil && strings.Contains(err.Error(), "chars is two modules here: ") && strings.Contains(err.Error(), "/chars.oro, which the program uses, and ../../lib/chars.oro, which the library's format uses")
+	}
+	if !refused() {
+		t.Error("one path, two files, and it is not said")
+	}
+	fold := map[string]string{"fold.oro": "use io\nuse fold\nexport fn main() { io.print_int(fold.over(array { 1, 2, 3 }, fold.sum())) }\n"}
+	if got, err := besideAs(t, "fold.oro", fold); err != nil || got != "6" {
+		t.Errorf("fold.oro that uses `fold`: %q, %v", got, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantLibrarySeesTheProgram = true
+	still := refused()
+	core.PlantLibrarySeesTheProgram = false
+	if still {
+		t.Error("PlantLibrarySeesTheProgram: refused all the same")
+	}
+	core.PlantProgramIsAModule = true
+	_, err := besideAs(t, "fold.oro", fold)
+	core.PlantProgramIsAModule = false
+	if err == nil {
+		t.Error("PlantProgramIsAModule: it has the library's all the same")
+	}
+}
+
 // A TABLE FILLED IN A LOOP HAS THE SET ITS HEADER CLAIMS. What a claim says of every element is tried as what the loop that makes the table keeps, and the set is asked where it
 // stands and not of the storage, which was zeros first: `var t := array { 1 : _ }` filled with 1 + i / 20 was refused Array(1..9), "its elements are [0, 6]".
 func TestATableFilledHasItsClaimedSet(t *testing.T) {
@@ -705,13 +748,39 @@ export fn main() {
 		return
 	}
 	defer func() { ir.PlantHeldByHostType, ir.PlantHandedWidthUnchecked = false, false }()
-	// asked of the program compiled whole, where the storage of the table handed on is chosen in one function (eval/bodies.go)
-	defer func(n int) { eval.CloseFrom = n }(eval.CloseFrom)
-	eval.CloseFrom = 0
+	// asked of bodies compiled apart, one that answers the table and one that is handed it, of a table whose set the prover alone knows: the one above is proven wherever it is held since armsChoice (2026-12-31)
+	defer func(n int) { eval.CloseFrom, ir.PlantAnsweredWidthUnchecked = n, false }(eval.CloseFrom)
+	eval.CloseFrom = 1
+	const rests = `use time
+use io
+fn rests(n ∈ 0..100, m ∈ 0..1000000) (r ∈ Array(0..99)) ensure len(r) == n && (∀ j ∈ 0..n - 1 : 0 <= r[j] && r[j] <= 99) {
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0 invariant 0 <= i && (∀ j ∈ 0..n - 1 : 0 <= t[j] && t[j] <= 99) { i >= n -> (); else -> { x = m + i * 7919; q = x / 100; t[i] := x - q * 100; again(i + 1) } }
+    alloc(t)
+}
+fn after(t ∈ Array(0..99), v ∈ 0..99) (Int) {
+    loop i = 0, s = 0 invariant 0 <= i && 0 <= s && s <= 200 * i { i >= len(t) || i >= 100 -> s; t[i] > v -> again(i + 1, s + t[i]); t[i] == v -> again(i + 1, s + 1); else -> again(i + 1, s + 2) }
+}
+export fn main() {
+    loop k = 0 {
+        k >= 4 -> io.print_line("done")
+        else -> {
+            m = time.unix() mod 1 + k * 1234
+            a = rests(5 + k, m)
+            b = rests(9, m + 3)
+            io.print_int(after(a, 50) * 1000 + after(b, 20))
+            io.print_int(after(b, 70) + after(a, 1))
+            again(k + 1)
+        }
+    }
+}
+`
+	const said = "139395 383 222506 558 306414 633 244311 445 done"
+	answersOn(t, rests, said, "go", "windows")
 	ir.PlantHeldByHostType = true
-	answersOn(t, src, want, "windows") // the verifier refuses the form, and another is taken
-	ir.PlantHandedWidthUnchecked = true
-	notWithout(t, src, want, "windows")
+	answersOn(t, rests, said, "windows") // the verifier refuses the form, and another is taken
+	ir.PlantAnsweredWidthUnchecked, ir.PlantHandedWidthUnchecked = true, true
+	notWithout(t, rests, said, "windows")
 	ir.PlantHeldByHostType = false
-	answersOn(t, src, want, "windows")
+	answersOn(t, rests, said, "windows")
 }

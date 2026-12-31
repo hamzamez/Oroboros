@@ -4,9 +4,9 @@
 // factor of 2 or 5: those are only digits before the first period. No digit is computed. The order divides φ(n), Euler's count of the numbers below n
 // that share no factor with it, so it is φ(n) with every prime taken out of it that can be: 19 digits' n is as quick as 2 digits'.
 //
-// A PROGRAM THAT NEEDED powers modulo n, primes, and what a number is made of (next/residue, and gcd under it).
+// A PROGRAM THAT NEEDED powers modulo n, primes, and what a number is made of (residue, and gcd under it).
 use io
-use next/residue
+use residue
 
 set Word = 0..2^63-1
 

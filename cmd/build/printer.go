@@ -25,7 +25,7 @@ import (
 
 // printerMain is the program that a printer is run by: the IR's text in one file and the code in another. It ends with 3 where the printer refuses, its reason in place of the code.
 const printerMain = `use io
-use next/console
+use console
 use os
 use result
 use %s as printer

@@ -23,10 +23,10 @@
 // The law is tried on random tables, and against Go's encoding/csv (cmd/build/nextcodec_test.go).
 use double
 use int
-use next/occurs
+use occurs
 use num
 use result
-use next/texts
+use text
 use sort
 
 set Byte = 0..255
@@ -176,7 +176,7 @@ pub fn at(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < rows(t) && j < w
     k = first(t, i) + j
     lo = if k == 0 { 0 } else { t.ends[k - 1] }
     hi = t.ends[k]
-    texts.part(t.bytes, lo, hi)
+    text.part(t.bytes, lo, hi)
 }
 
 // the column of the first row whose field is name
@@ -272,8 +272,8 @@ fn field(s ∈ String, sep ∈ Separator) (String) {
     asks = loop i = 0 { i >= n -> false; b[i] == sep || b[i] == 10 || b[i] == 13 || b[i] == 34 -> true; else -> again(i + 1) }
     if !asks { s } else {
         loop i = 0, a = 0, w = "\"" invariant 0 <= a && a <= i && i <= n {
-            i >= n -> w ++ texts.part(b, a, n) ++ "\""
-            b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i) ++ "\"")
+            i >= n -> w ++ text.part(b, a, n) ++ "\""
+            b[i] == 34 -> again(i + 1, i, w ++ text.part(b, a, i) ++ "\"")
             else -> again(i + 1, a, w)
         }
     }

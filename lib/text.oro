@@ -1,3 +1,60 @@
+// text: a text's parts, and what it begins and ends with.
+//
+//   use text
+//   text.trimmed("  two words\n")                    // "two words"
+//   text.begins(name, "photo")   text.ends(name, ".jpg")
+//   text.lower("Straße 5, PARIS")                    // "straße 5, paris": of A to Z alone
+//   b = utf8_encode(s)
+//   text.part(b, a, h)                               // the bytes a to h - 1 of b as a text
+//   (a, h) = text.inner(b)                           // where what is between the blanks begins and ends
+//
+// WHAT IT IS. A text is a word of characters, and p begins s where s is p ++ r for some r. A text has no k-th character here: a program that looks inside one turns it into bytes, once, finds
+// its places among them and takes the parts back out (docs/spec/strings.md §11). In UTF-8 no character's bytes begin within another's, so a text begins with a text where its bytes begin with
+// that one's, and a cut beside a byte below 128 is beside a character.
+//
+// BLANKS are what ASCII has: the blank, the tab, and the bytes 10 to 13, which end lines and pages. The no-break space and the wide ones of other alphabets are letters to this module.
+//
+// SMALL LETTERS are those of A to Z, and everything else is left as it is, É too. That is what names in a file, a key of a protocol and an ending ask for, and it has one answer everywhere. Of
+// other letters the answer changes with the language and with Unicode's year, and is the host's.
+//
+// PROVEN, of `inner`: before it and after it there are blanks alone, and it begins and ends with none. The rest is tried beside Go's strings (cmd/build/libtext_test.go).
+use chars
+use text/host
+
+set Byte = 0..255
+
+pub fn begins(s ∈ String, p ∈ String) (r ∈ Bool) { host.begins(s, p) }
+pub fn ends(s ∈ String, p ∈ String) (r ∈ Bool) { host.ends(s, p) }
+
+// The program ends where a or h is inside a character: a place a program found beside a byte below 128, or at an end of b, is not.
+pub fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    f = alloc(b[a:h])
+    if utf8_valid(f) { utf8_decode(f) } else { abandon("a text cut inside a character") }
+}
+
+pub fn inner(b ∈ Array(Byte)) (a ∈ Nat, h ∈ Nat)
+    ensure a <= h && h <= len(b) && (∀ i ∈ 0..a - 1 : chars.blank(b[i])) && (∀ i ∈ h..len(b) - 1 : chars.blank(b[i])) && (a < h ⇒ !chars.blank(b[a]) && !chars.blank(b[h - 1]))
+{
+    n = len(b)
+    a = loop a = 0 invariant 0 <= a && a <= n && (∀ i ∈ 0..a - 1 : chars.blank(b[i])) { a < n && chars.blank(b[a]) -> again(a + 1); else -> a }
+    h = loop h = n invariant a <= h && h <= n && (∀ i ∈ h..n - 1 : chars.blank(b[i])) { h > a && chars.blank(b[h - 1]) -> again(h - 1); else -> h }
+    (a, h)
+}
+
+// s without the blanks before and after it
+pub fn trimmed(s ∈ String) (String) {
+    b = utf8_encode(s)
+    (a, h) = inner(b)
+    if a == 0 && h == len(b) { s } else { part(b, a, h) }
+}
+
+// A to Z as a to z
+pub fn lower(s ∈ String) (String) {
+    b = utf8_encode(s)
+    f = alloc(array { chars.lower(b[i]) : i ∈ 0..len(b) - 1 })
+    if utf8_valid(f) { utf8_decode(f) } else { abandon("text.lower: a text that is none") }
+}
+
 // A TEXT AS WRITTEN (ADR 0251 item 6): `text { … }` or `text #{ … }#`, of a file that says `use text (text)`, is the block's text, a string with no escapes, a backslash
 // and a quote standing for themselves; the notation that is the identity, so the language has no raw string beside it.
 pub notation text(w ∈ String) (String) { w }

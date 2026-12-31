@@ -1,6 +1,6 @@
 // stat: HOW MANY, THE MEAN, AND HOW FAR FROM IT, of whole numbers and exactly.
 //
-//   use next/fold
+//   use fold
 //   use next/stat
 //   m = fold.over(t, stat.moments())                     m.n, m.sum, m.squares: how many, their sum, the sum of their squares
 //   if m.n > 0 { stat.mean(m.n, m.sum) } else { … }
@@ -16,7 +16,7 @@
 // THE MOMENTS OF ANY TABLE OBEY sum² <= n · squares (Cauchy's inequality for the table and the table of ones). The fold keeps it, a
 // step and a join at a time, so whoever has the answer has it, and `variance` asks for it: with it the variance is at least 0 and
 // has a root. It is the variance of the table (each number of it counted once, the divisor n), and not the estimate from a sample.
-use next/fold
+use fold
 
 // ---- the quotient ----------------------------------------------------------
 

@@ -1,6 +1,6 @@
 // The certificates this machine trusts to vouch for others, its ROOT store: the SHA-256 of each and its name, then how many.
 use llvm/str
-use next/hex
+use hex
 use win/print
 use windows/wincrypt
 

@@ -2,11 +2,11 @@
 // --do it says what it would do and does nothing. A second picture of the same second is "2026-12-26 05.20.39 2.jpg". No name that is there is taken from its file, one whose name begins with its
 // time already stays as it is, and so doing it twice is doing it once. The time is UTC, and it is the file's: what the camera wrote inside the picture is not read.
 use io
-use next/calendar
-use next/console
-use next/files
-use next/path
-use next/texts
+use calendar
+use console
+use files
+use path
+use text
 use os
 use result
 
@@ -32,16 +32,16 @@ fn work(dir ∈ String, sure ∈ Bool) (Bool) {
             var names := map(65536)
             var bad := false
             if len(t) > 30000 { console.complain("photos: more than 30000 names in one folder"); bad := true } else {
-                loop i = 0 { i >= len(t) -> (); else -> { names[texts.lower(t[i].name)] := 1; again(i + 1) } }
+                loop i = 0 { i >= len(t) -> (); else -> { names[text.lower(t[i].name)] := 1; again(i + 1) } }
                 loop i = 0 {
                     i >= len(t) -> ()
                     else -> {
                         e = t[i]
-                        end = texts.lower(path.ending(e.name))
+                        end = text.lower(path.ending(e.name))
                         case e.kind {
                             files.'file -> if picture(end) && calendar.FIRST <= e.changed && e.changed <= calendar.LAST {
                                 stem = time(calendar.of(e.changed))
-                                to = loop k = if texts.begins(e.name, stem) { len(t) + 2 } else { 1 } {
+                                to = loop k = if text.begins(e.name, stem) { len(t) + 2 } else { 1 } {
                                     k > len(t) + 1 -> e.name
                                     else -> {
                                         c = stem ++ (if k == 1 { "" } else { " " ++ decimal(k) }) ++ end

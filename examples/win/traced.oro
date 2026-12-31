@@ -5,7 +5,7 @@
 // A line each, to standard error, the process's number first, so what the command writes is its own. The status is the command's; 125 where it could not be started. A library that is taken from another folder than one thinks, a helper
 // that ends with an error nobody tells, a program that stops before it says why: each is a line here. Windows tells a debugger all of it, and this is one that only listens. A program of 32 bits may trace no other than such a one.
 use llvm/str
-use next/hex
+use hex
 use windows/debugapi
 use windows/errhandlingapi
 use windows/fileapi

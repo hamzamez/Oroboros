@@ -8,9 +8,9 @@
 // out. Of two that are as rare the one that was there first comes first, so the code is the same on every target.
 //
 // It prints nothing and reads no file: codefile.oro gives it a file on Go and Windows, and a page calls `table` with the bytes of a text.
-use next/heap
-use next/fold
-use next/format
+use heap
+use fold
+use format
 
 pub ALL = 2^31  // letters at most
 NODES = 512     // 256 letters, and one less of what is made of two

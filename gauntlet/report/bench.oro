@@ -5,7 +5,7 @@ use time
 use os
 use order
 use sort
-use next/fold
+use fold
 use next/stat
 
 N       = 1000000

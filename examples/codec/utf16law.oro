@@ -1,9 +1,9 @@
-// THE BYTES OF UTF-16 GIVE BACK ITS UNITS, proven: lib/next/utf16.oro, in either order, of any number of units. A unit is u = 256·(u / 256) + u % 256.
+// THE BYTES OF UTF-16 GIVE BACK ITS UNITS, proven: lib/utf16.oro, in either order, of any number of units. A unit is u = 256·(u / 256) + u % 256.
 //
 // The program is the Unicode Standard's own table (§3.9, Table 3-9) and the letter outside the first plane of RFC 2781 §5.
 use io
-use next/hex
-use next/utf16
+use hex
+use utf16
 
 set Unit = 0..65535
 

@@ -1,6 +1,6 @@
-// sequence: n numbers put one behind the other, not knowing how many will come, and read again: lib/next/sequence.oro.
+// sequence: n numbers put one behind the other, not knowing how many will come, and read again: lib/sequence.oro.
 use bench
-use next/sequence
+use sequence
 
 export fn main() {
     n = bench.given(1, 1..2^20)

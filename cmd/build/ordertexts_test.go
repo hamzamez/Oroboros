@@ -15,7 +15,7 @@ func TestAnOrderIsOfTexts(t *testing.T) {
 	const ofTexts = "use io\nuse order\nfn at(c ∈ order.Preorder(String), x ∈ String) (r ∈ Int) { c(x, x) }\nexport fn main() () { io.print_int(at(order.compare_strings, \"b\")) }\n"
 	const inASet = "use io\nuse order\nset H(S, c) = set { t ∈ Array(S) : ok(t, c) }\nfn ok(t, c) { ∀ k ∈ 1..len(t) - 1 : c(t[k - 1], t[k]) <= 0 }\n" +
 		"fn at(S, t ∈ H(S, c), c ∈ order.Preorder(S)) (r ∈ S) where len(t) > 0 { t[0] }\nexport fn main() () { io.print_line(at(array { \"c\" }, order.compare_strings)) }\n"
-	const ofRecords = "use io\nuse next/heap\nuse order\nuse time\nset Job = record { name ∈ String, rank ∈ 0..99 }\nexport fn main() () {\n    n = if time.unix() < 0 { 3 } else { 5 }\n" +
+	const ofRecords = "use io\nuse heap\nuse order\nuse time\nset Job = record { name ∈ String, rank ∈ 0..99 }\nexport fn main() () {\n    n = if time.unix() < 0 { 3 } else { 5 }\n" +
 		"    var q := record { items : array { record { name : \"\", rank : 0 } : _ ∈ 0..9 }, size : 0 }\n    by = order.key(fn(j) { j.rank })\n" +
 		"    heap.push(q, record { name : \"a\", rank : n }, by)\n    heap.push(q, record { name : \"b\", rank : 2 }, by)\n    io.print_line(heap.pop(q, by).name)\n}\n"
 	answersOn(t, ofSet, "0", "go", "windows", "browser")

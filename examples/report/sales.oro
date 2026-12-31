@@ -7,14 +7,14 @@
 // WHAT IS PROVEN. That each region's sum is that of its own sales, `assert`ed in main; and what the library asks: that no sum is
 // too large for its square to be below n times the squares' sum, without which a deviation has no root.
 //
-// A PROGRAM THAT NEEDED next/fold, next/stat AND sort's `least`. The sales are made here, by a generator, so every target prints the
+// A PROGRAM THAT NEEDED fold, next/stat AND sort's `least`. The sales are made here, by a generator, so every target prints the
 // same. Amounts are in cents.
 use int
 use io
 use num
 use order
 use sort
-use next/fold
+use fold
 use next/stat
 
 N       = 1000000

@@ -65,6 +65,7 @@ func ReadCompiled(text, file string, libraries []string) ([]Form, error) {
 	var im *Imports
 	if len(libraries) > 0 { // the search path a driver gives the loader: the file's own directory first
 		im = ImportsOn(append([]string{filepath.Dir(file)}, libraries...))
+		im.program = programFile(file)
 	}
 	forms, err := readModule(im, text, file, path)
 	if err != nil || path == "" || PlantEntryBlocksAbsolute {
@@ -159,27 +160,53 @@ var PlantCaseBlind bool
 
 // SearchPath finds a module on a search path, `use num/vec` in DIR/num/vec.oro,
 // and reads it in J. A path with no file is one the target provides.
-func SearchPath(dirs []string) Resolver {
-	var im *Imports
-	if len(dirs) > 0 {
-		im = ImportsOn(dirs)
+func SearchPath(dirs []string) Resolver { return SearchPathOf("", dirs) }
+
+// SearchPathOf is SearchPath of a program, its file given and its folder the first of dirs. A PROGRAM IS NO MODULE (ADR 0025), so no `use` names it: fold.oro that says `use fold` has the library's.
+func SearchPathOf(program string, dirs []string) Resolver {
+	if len(dirs) == 0 {
+		return func(string) ([]Form, bool, error) { return nil, false, nil }
 	}
+	im := ImportsOn(dirs)
+	im.program = programFile(program)
+	return im.resolver(dirs)
+}
+
+// programFile is a program's file as a path is spelled that is made of its folder and a name.
+func programFile(file string) string {
+	if file == "" || PlantProgramIsAModule {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(file), filepath.Base(file))
+}
+
+// PlantProgramIsAModule lets a program's file be what its own `use` names, as before (TestALibraryIsNotTheProgramsToChange).
+var PlantProgramIsAModule bool
+
+func (im *Imports) resolver(dirs []string) Resolver {
 	return func(path string) ([]Form, bool, error) {
 		file, ok := im.onPath(dirs, path)
 		if !ok {
 			return nil, false, nil
 		}
 		if part := im.fragmentOf(strings.TrimSuffix(file, filepath.FromSlash(path)+".oro"), path); part != "" && !PlantFileHidesFragment {
-			return nil, false, fmt.Errorf("%s is two modules: the file %s, and what a target provides of that name in %s. A path names one module (ADR 0166): rename the file, a program's own among them, or the target's part, "+
+			return nil, false, fmt.Errorf("%s is two modules: the file %s, and what a target provides of that name in %s. A path names one module (ADR 0166): rename the file, a program's own among them, or the "+
 				"`%s/host` as the library's", path, filepath.ToSlash(file), filepath.ToSlash(part), path)
 		}
 		b, err := ReadSource(file)
 		if err != nil {
 			return nil, false, err
 		}
-		forms, err := readModule(im, string(b), file, path)
-		if len(forms) > 0 && !PlantHiddenUnsaid {
-			forms[0].Hides = func() string { return hides(dirs, file, path) }
+		of := im.from(file)
+		forms, err := readModule(of, string(b), file, path)
+		if len(forms) > 0 {
+			forms[0].File = filepath.ToSlash(file)
+			if of != im {
+				forms[0].Near = of.resolver(dirs[1:])
+			}
+			if !PlantHiddenUnsaid {
+				forms[0].Hides = func() string { return hides(dirs, file, path) }
+			}
 		}
 		return forms, true, err
 	}
@@ -205,7 +232,7 @@ var PlantHiddenUnsaid bool
 // onPath is the file a module's path names on a search path: the first directory's that has it, each segment spelled as the directory spells it. The loader and the reader ask it alike.
 func (im *Imports) onPath(dirs []string, path string) (string, bool) {
 	for _, d := range dirs {
-		if im.exact(d, path+".oro") {
+		if im.exact(d, path+".oro") && !(im != nil && im.program != "" && filepath.Join(d, filepath.FromSlash(path)+".oro") == im.program) {
 			return filepath.Join(d, filepath.FromSlash(path)+".oro"), true
 		}
 		if !PlantFarModuleTakes && im.fragmentOf(d, path) != "" {

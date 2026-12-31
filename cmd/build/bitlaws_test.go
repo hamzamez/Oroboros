@@ -14,7 +14,7 @@ import (
 func TestARecordOfBitsKeepsItsLaws(t *testing.T) {
 	planted.Beside(t)
 	const (
-		all = "use io\nuse next/algebra\nfn all(t ∈ Array(S), m ∈ algebra.Commutative(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\nexport fn main() () {\n"
+		all = "use io\nuse algebra\nfn all(t ∈ Array(S), m ∈ algebra.Commutative(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\nexport fn main() () {\n"
 		or  = "io.print_int(all(array { 1, 2, 4 }, record { unit : 0, op : fn(a, b) { a | b } }))"
 		and = "io.print_int(all(array { 6, 3 }, record { unit : TOP, op : fn(a, b) { a & b } }))"
 		xor = "io.print_int(all(array { 5, 9, 5 }, record { unit : 0, op : fn(a, b) { a ⊕ b } }))"
@@ -26,7 +26,7 @@ func TestARecordOfBitsKeepsItsLaws(t *testing.T) {
 	answersOn(t, in("0..15", "15", or+"\n"+and+"\n"+xor), "7 2 9", "go", "windows")
 	answersOn(t, in("-2^40..2^40-1", "-1", or+"\n"+and+"\n"+xor), "7 2 9", "go", "windows")
 	answersOn(t, in("0..9", "", or), "!m.op(2, b) <= 9", "go")
-	answersOn(t, "use io\nuse next/algebra\nfn out(x ∈ 0..2^64-1, y ∈ 0..2^64-1, g ∈ algebra.Group(0..2^64-1)) (0..2^64-1) { g.op(g.op(x, y), g.back(y)) }\nexport fn main() () { io.print_int(out(77, 1000, record { unit : 0, op : fn(a, b) { a ⊕ b }, back : fn(a) { a } })) }\n", "77", "go", "windows")
+	answersOn(t, "use io\nuse algebra\nfn out(x ∈ 0..2^64-1, y ∈ 0..2^64-1, g ∈ algebra.Group(0..2^64-1)) (0..2^64-1) { g.op(g.op(x, y), g.back(y)) }\nexport fn main() () { io.print_int(out(77, 1000, record { unit : 0, op : fn(a, b) { a ⊕ b }, back : fn(a) { a } })) }\n", "77", "go", "windows")
 	if !planted.Due(t) {
 		return
 	}

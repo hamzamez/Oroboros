@@ -5,7 +5,7 @@
 // It prints 32 bytes of HMAC-SHA-256. The time it takes is the count's: 600,000 is what is advised for a password today.
 use int
 use os
-use next/hex
+use hex
 use win/print
 use llvm/str
 use windows/bcrypt

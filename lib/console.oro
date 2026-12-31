@@ -1,0 +1,36 @@
+// console: what a program is told by whoever runs it, and what it says beside its output. Go and Windows; a page has none of these.
+//
+//   use console
+//   case console.read_line() { 'some(s) -> …; 'none -> … }       // the next line of the input, 'none after the last
+//   console.complain("no such folder")                            // a line on the error output, which a pipe does not take with the rest
+//   case console.variable("PATH") { 'some(v) -> …; 'none -> … }  // a variable of the environment, and 'none is not ""
+//   console.finish(1)                                             // the program ends here, and says how it went: 0 well, any other number not
+//
+// THE INPUT IS LINES: each is ended by a line feed, and a carriage return before it is not of the line. The last may have no end, and one of no characters without an end is none: of "a\nb" and of
+// "a\nb\n" the lines are a and b, of "\n" one empty line, of "" none. Bytes that are no UTF-8 become U+FFFD, as os.text_of says. A line is read a byte at a time, so that what comes after it is left
+// for another program or another way of reading; it costs a call of the system for each byte, which is for answers of a person and no way to read a file. An input that fails has ended: the hosts say
+// no more of a pipe whose writer is gone than of one that is finished.
+//
+// WHERE THE HOSTS DIFFER: letters outside ASCII typed at a Windows console, not sent by a pipe or a file, come in the console's own code page and are not read right, by Windows' own ReadFile; Go's
+// asks ReadConsoleW, which is not declared here yet. A name of a variable is the same in capitals and small letters on Windows.
+//
+// The arguments are os.Args, and the output is io.print_line: they are where they were.
+use console/host
+use sequence
+use os
+
+pub fn read_line() (Option(String)) {
+    b = sequence.new(0)
+    last = loop c = host.byte() invariant b.ok() { c < 0 -> true; c == 10 -> false; else -> { b.push(c); again(host.byte()) } }
+    if last && b.size() == 0 { 'none } else {
+        if b.size() > 0 && b.at(b.size() - 1) == 13 { b.cut(b.size() - 1) } else { () }
+        'some(os.text_of(b.table()))
+    }
+}
+
+pub fn complain(s ∈ String) () { host.complain(s) }
+
+pub fn variable(k ∈ String) (Option(String)) { host.variable(k) }
+
+// nothing after it runs: what `reading`, `writing` or `temporary` of files would do at their end is not done, so call it outside them
+pub fn finish(code ∈ 0..255) (∅) { host.finish(code) }

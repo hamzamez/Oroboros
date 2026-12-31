@@ -50,7 +50,7 @@ func stageOn(whole bool, w, notes io.Writer, targetDir, src, target string, step
 	if err != nil {
 		return part, err
 	}
-	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
+	r, err := core.LoadResolved(forms, core.SearchPathOf(src, libDirs(src, path)), tg)
 	if err != nil {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}

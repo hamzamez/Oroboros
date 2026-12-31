@@ -461,7 +461,41 @@ type Imports struct {
 	Without map[string]bool
 	// Text is what it reads of a file instead of the whole, by file (emit/loadpart.go)
 	Text map[string]string
+	// program is the file being compiled, which no `use` names; and far the imports a library's file has, of the libraries alone (from)
+	program string
+	far     *Imports
 }
+
+// from is the imports that a file's own `use`s are read by. A NAME IS LOOKED UP FROM WHERE IT IS WRITTEN, as every other is: the folder of the program stands before the libraries for the program's files, and is not there for a
+// library's. A person's chars.oro beside the program was the `chars` of the library's text (leavingnext2-2026-12-31). PlantLibrarySeesTheProgram.
+func (im *Imports) from(file string) *Imports {
+	if im == nil || len(im.path) < 2 || PlantLibrarySeesTheProgram || !libraryFile(im.path, file) {
+		return im
+	}
+	if im.far == nil {
+		far := *im
+		far.path, far.program, far.far = im.path[1:], "", nil
+		far.files = map[string]*importedFile{}
+		im.far = &far
+		far.far = &far
+	}
+	return im.far
+}
+
+// libraryFile says that file is a library's, of a search path whose first folder is the program's: that of the folders holding it which is nearest to it is a library.
+func libraryFile(dirs []string, file string) bool {
+	most, of := -1, 0
+	for i, d := range dirs {
+		d = filepath.Clean(d)
+		if r, err := filepath.Rel(d, file); err == nil && r != ".." && !strings.HasPrefix(r, ".."+string(filepath.Separator)) && len(d) > most {
+			most, of = len(d), i
+		}
+	}
+	return of > 0
+}
+
+// PlantLibrarySeesTheProgram looks what a library's file uses up in the program's folder first, as before (TestALibraryIsNotTheProgramsToChange).
+var PlantLibrarySeesTheProgram bool
 
 type rootAt struct {
 	dir string
@@ -594,7 +628,7 @@ func (im *Imports) file(path string) *importedFile {
 			f.present = true
 			f.notations = declaredNotations(string(b))
 			// its own notations, from the `use` lines that begin it, so that a library using one is read
-			nots, _, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)))
+			nots, _, _ := notationsOf(im.from(path), string(b), filepath.Dir(path), im.Root(filepath.Dir(path)))
 			f.toks, f.lexErr = lexWith(string(b), keywords(nots))
 			if f.lexErr == nil {
 				f.variants = importedVariants(f.toks)

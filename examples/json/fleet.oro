@@ -8,8 +8,8 @@
 use io
 use os
 use result
-use next/console
-use next/files
+use console
+use files
 use next/json
 use next/show
 

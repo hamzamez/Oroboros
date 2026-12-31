@@ -1,6 +1,6 @@
 // The access list that lets everyone read a file and the system do everything to it, and lets no guest in, as its bytes in hexadecimal: made in memory, and put on nothing.
 // The order is the meaning: whoever asks is answered by the first entries that decide, so the denial is first.
-use next/hex
+use hex
 use win/print
 use windows/processthreadsapi
 use windows/securitybaseapi

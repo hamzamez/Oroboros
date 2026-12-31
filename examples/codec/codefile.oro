@@ -2,7 +2,7 @@
 //
 //   oro run examples/codec/codefile.oro -- examples/containers/jobs.txt
 use huffman
-use next/files
+use files
 use os
 use io
 use result

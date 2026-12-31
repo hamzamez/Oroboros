@@ -16,8 +16,8 @@ func TestALibraryAsksForWhatItAnswersOf(t *testing.T) {
 		t.Skip("refuses programs")
 	}
 	matrix := func(a, b, what string) string {
-		return `use next/algebra
-use next/matrix
+		return `use algebra
+use matrix
 use io
 R = algebra.modulo(97)
 export fn main() {
@@ -28,13 +28,13 @@ export fn main() {
 `
 	}
 	heap := func(at string) string {
-		return "use next/heap\nuse io\nexport fn main() { q = heap.new(0, 4, fn(x, y) { x - y }); q.push(7); " + at + "io.print_line(decimal(q.least())) }\n"
+		return "use heap\nuse io\nexport fn main() { q = heap.new(0, 4, fn(x, y) { x - y }); q.push(7); " + at + "io.print_line(decimal(q.least())) }\n"
 	}
 	ring := func(k string) string {
 		return "use next/ring\nuse io\nexport fn main() { q = ring.new(0, 4); q.put(5); q.put(6); io.print_line(decimal(q.at(" + k + "))) }\n"
 	}
 	day := func(d string) string {
-		return "use next/calendar\nuse io\nexport fn main() { io.print_line(decimal(calendar.days(2026, 2, " + d + "))) }\n"
+		return "use calendar\nuse io\nexport fn main() { io.print_line(decimal(calendar.days(2026, 2, " + d + "))) }\n"
 	}
 	for _, c := range []struct{ what, src, why string }{
 		{"two by three times three by two", matrix("2, 3", "3, 2", "matrix.times(a, b, R)"), ""},
@@ -57,7 +57,7 @@ export fn main() {
 func TestWhatALibraryNowSaysIsProven(t *testing.T) {
 	planted.Beside(t)
 	const (
-		moments = "use next/calendar\nuse time\nfn back(t ∈ Int) (r ∈ Int) where calendar.FIRST <= t && t <= calendar.LAST ensure r == t { calendar.moment(calendar.of(t)) }\nexport fn main() { ignore(back(time.unix())) }\n"
+		moments = "use calendar\nuse time\nfn back(t ∈ Int) (r ∈ Int) where calendar.FIRST <= t && t <= calendar.LAST ensure r == t { calendar.moment(calendar.of(t)) }\nexport fn main() { ignore(back(time.unix())) }\n"
 		orders  = "use next/random\nuse sort\nuse time\nfn hand(n ∈ 1..52) (p ∈ Array(Int)) ensure len(p) == n && (∀ k ∈ 0..n - 1 : p[k] < n) && (∀ x ∈ 0..n - 1 : sort.count(p, n, x) == 1) { (p, s) = random.order(n, random.seed(7)); p }\nexport fn main() { ignore(len(hand(1 + time.now() mod 52))) }\n"
 	)
 	for _, c := range []struct{ what, src, why string }{
@@ -89,7 +89,7 @@ func TestTextsOfMomentsAreInTheOrderOfTime(t *testing.T) {
 	t.Parallel()
 	const n = 3000
 	seed := 1 + uint64(planted.Seed(t))%2147483645
-	src := strings.ReplaceAll(`use next/calendar
+	src := strings.ReplaceAll(`use calendar
 use io
 use order
 use os

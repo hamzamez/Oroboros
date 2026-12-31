@@ -1,0 +1,133 @@
+// calendar: a moment as a date and a time of day, and back, on every target.
+//
+//   use calendar
+//   m = calendar.of(time.unix())          // record { year, month, day, weekday, hour, minute, second, ms }
+//   calendar.text(m)                      // "2026-12-26 05:20:39"
+//   calendar.moment(m)                    // the thousandths of a second it was made of
+//   calendar.real(2026, 2, 29)            // false: there is no such day
+//   calendar.days(2026, 12, 26)           // the days from 1970-01-01 to it, of three numbers that are a day
+//
+// WHAT IT IS. A moment is thousandths of a second since 1970 began, UTC, as time.unix and files.about give it, from the year 1 to the year 9999. The date is the Gregorian calendar's, every day has 86400
+// seconds, as each host's own clock has it, and the time is UTC's. weekday is 1 for Monday to 7 for Sunday, as ISO 8601 counts it.
+//
+// THE YEARS end where a date stops being one text of four, two and two digits: up to 9999 dates in the order of their texts are in the order of time, and one way of writing them is enough. Before the
+// year 1 a year has two names, 1 BC and 0. The rule is carried back past October 1582, when it began: a day that people wrote by the Julian calendar has another date here, 1564-04-26 there 1564-05-06.
+//
+// PROVEN, by the header of `of`: moment(of(t)) == t, and the date is a day there is. `days` and `moment` ask for one, and `real` is how a program knows.
+// ASKED of every day there is, 3,652,059 of them, against Go's own calendar (cmd/build/world_test.go): which date and which weekday it is.
+//
+// NOT HERE: the time where the person is. What it differs from UTC by is a law's and changes with the year, and the tables are each host's: Go's `time`, Windows' GetTimeZoneInformation.
+//
+// HOW: the days are counted from 0001-01-01, for a Gregorian calendar repeats every 400 years, 146097 days, and the year 1 begins such a time: of its four centuries the last is a day longer, of a century's
+// groups of four years the last is a day shorter, and of four years the last is a day longer. So each division is by the length all but the last have.
+
+use int
+
+pub FIRST = -62135596800000
+pub LAST = 253402300799999
+DAY = 86400000
+// the days from 0001-01-01 to 1970-01-01
+BEFORE = 719162
+
+pub set Moment = record { year ∈ 1..9999, month ∈ 1..12, day ∈ 1..31, weekday ∈ 1..7, hour ∈ 0..23, minute ∈ 0..59, second ∈ 0..59, ms ∈ 0..999 }
+
+fn leap(y ∈ 1..9999) (r ∈ Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+// the days of the month m of the year y
+pub fn length(y ∈ 1..9999, m ∈ 1..12) (28..31) {
+    case { m == 2 -> if leap(y) { 29 } else { 28 }; m == 4 || m == 6 || m == 9 || m == 11 -> 30; else -> 31 }
+}
+
+pub fn real(y ∈ Int, m ∈ Int, d ∈ Int) (r ∈ Bool) ensure r ⇒ 1 <= y && y <= 9999 && 1 <= m && m <= 12 && 1 <= d && d <= length(y, m) {
+    if y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 { false } else { d <= length(y, m) }
+}
+
+// THE DAYS OF A YEAR WERE FEBRUARY OF 30: then (367 * m - 362) / 12 of them are before the month m, and a day of March or after is 1 further than it is in a leap year, 2 in another.
+fn before(x ∈ 0..1, m ∈ 1..12) (0..335) { (367 * m - 362) / 12 - (if m <= 2 { 0 } else { 2 - x }) }
+
+// the days of the first n years
+fn years(n ∈ 0..9998) (Int) { 365 * n + n / 4 - n / 100 + n / 400 }
+
+// the days from 1970-01-01 to that day, fewer than 0 before it
+pub fn days(y ∈ 1..9999, m ∈ 1..12, d ∈ 1..31) (-719162..2932896) where d <= length(y, m) {
+    years(y - 1) + before(if leap(y) { 1 } else { 0 }, m) + d - 1 - BEFORE
+}
+
+// the month and the day of the n-th day of a year, from 0, and x is 1 where the year is a leap one
+fn month(x ∈ 0..1, n ∈ 0..365) (m ∈ 1..12, d ∈ Int) where n < 365 + x ensure 1 <= d && d <= 31 && (m == 2 ⇒ d <= 28 + x) && (m == 4 || m == 6 || m == 9 || m == 11 ⇒ d <= 30) && before(x, m) + d - 1 == n {
+    k = if n < 59 + x { n } else { n + 2 - x }
+    m = (12 * k + 6) / 367 + 1
+    (m, k - (367 * m - 362) / 12 + 1)
+}
+
+// the year x of the four, of the q-th four of the c-th century of the a-th 400 years, is a leap one where it is the last and the century's last four have one
+fn fourth(a ∈ 0..24, c ∈ 0..3, q ∈ 0..24, x ∈ 0..3) () where 1 + 400 * a + 100 * c + 4 * q + x <= 9999
+    ensure (leap(1 + 400 * a + 100 * c + 4 * q + x) ⇔ x == 3 && (q < 24 || c == 3)) && years(400 * a + 100 * c + 4 * q + x) == 146097 * a + 36524 * c + 1461 * q + 365 * x { }
+
+// the time of day r, in hours, minutes, seconds and thousandths, is r
+fn parted(n ∈ Int, r ∈ 0..86399999) () ensure ((n * 24 + r / 3600000) * 60 + r / 60000 % 60) * 60000 + r / 1000 % 60 * 1000 + r % 1000 == n * DAY + r {
+    assert r / 60000 / 60 == r / 3600000
+    assert r / 1000 / 60 == r / 60000
+}
+
+fn least(a ∈ Int, b ∈ Int) (r ∈ Int) ensure r <= a && r <= b && (r == a || r == b) { if a < b { a } else { b } }
+
+// the date and the time of day of a moment: it is a day there is, and it gives the moment back
+pub fn of(t ∈ FIRST..LAST) (r ∈ Moment) ensure r.day <= length(r.year, r.month) && days(r.year, r.month, r.day) == (t + BEFORE * DAY) / DAY - BEFORE && moment(r) == t {
+    s = t + BEFORE * DAY
+    z = s / DAY
+    r = s % DAY
+    a = z / 146097
+    e = z % 146097
+    c = least(e / 36524, 3)
+    f = e - 36524 * c
+    q = f / 1461
+    g = f % 1461
+    x = least(g / 365, 3)
+    y = 1 + 400 * a + 100 * c + 4 * q + x
+    assert fourth(a, c, q, x)
+    assert parted(z - BEFORE, r)
+    (m, d) = month(if x == 3 && (q != 24 || c == 3) { 1 } else { 0 }, g - 365 * x)
+    record {
+        year : y, month : m, day : d, weekday : z % 7 + 1, hour : r / 3600000, minute : r / 60000 % 60, second : r / 1000 % 60, ms : r % 1000
+    }
+}
+
+pub fn moment(m ∈ Moment) (t ∈ Int) where m.day <= length(m.year, m.month) { ((days(m.year, m.month, m.day) * 24 + m.hour) * 60 + m.minute) * 60000 + m.second * 1000 + m.ms }
+
+fn two(n ∈ 0..99) (String) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
+
+pub fn date(m ∈ Moment) (String) { two(m.year / 100) ++ two(m.year % 100) ++ "-" ++ two(m.month) ++ "-" ++ two(m.day) }
+pub fn clock(m ∈ Moment) (String) { two(m.hour) ++ ":" ++ two(m.minute) ++ ":" ++ two(m.second) }
+// four digits of the year, two of the month and two of the day, so in the order of their texts moments are in the order of time
+pub fn text(m ∈ Moment) (String) { date(m) ++ " " ++ clock(m) }
+
+// ---- a date read, and the day of the week -----------------------------------
+
+// a moment whose date is a day there is
+pub set Real = set { m ∈ Moment : m.day <= length(m.year, m.month) }
+
+// The day of the week of a day there is, 1 for Monday to 7 for Sunday.
+pub fn weekday(y ∈ 1..9999, m ∈ 1..12, d ∈ 1..31) (1..7) where d <= length(y, m) { (days(y, m, d) + BEFORE) % 7 + 1 }
+
+// THE MOMENT A TEXT SAYS, as `date` and `text` write it: "2026-12-26", the day's midnight, or "2026-12-26 05:20:39". 'none where it is written any other way or there is no such day or time.
+//
+//   case calendar.read("2026-02-29") { 'some(m) -> …; 'none -> … }          // there is none
+//
+// What is read is proven a day there is, so `moment` and `days` take it. That read(text(m)) is m without its thousandths is asked of random moments (cmd/build/libtext_test.go).
+pub fn read(s ∈ String) (Option(Real)) {
+    b = utf8_encode(s)
+    n = len(b)
+    if n != 10 && n != 19 || b[4] != 45 || b[7] != 45 { 'none } else {
+        y = number(b, 0, 4)
+        m = number(b, 5, 7)
+        d = number(b, 8, 10)
+        (h, i, c) = if n == 10 { (0, 0, 0) } else if b[10] == 32 && b[13] == 58 && b[16] == 58 { (number(b, 11, 13), number(b, 14, 16), number(b, 17, 19)) } else { (-1, -1, -1) }
+        if !real(y, m, d) || h < 0 || h > 23 || i < 0 || i > 59 || c < 0 || c > 59 { 'none } else {
+            'some(record { year : y, month : m, day : d, weekday : weekday(y, m, d), hour : h, minute : i, second : c, ms : 0 })
+        }
+    }
+}
+
+// what b's bytes a to h - 1 say, at most four digits, and -1 where they are not digits
+fn number(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (-1..9999) where a <= h && h <= len(b) && h - a <= 4 { case int.read_in(b, a, h, 0..9999) { 'some(n) -> n; 'none -> -1 } }

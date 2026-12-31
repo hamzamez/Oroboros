@@ -21,13 +21,13 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// FILES (lib/next/files) ON GO AND ON WINDOWS, held to its laws on the disk itself, which Go looks at. Nothing is touched outside the test's own folder.
+// FILES (lib/files) ON GO AND ON WINDOWS, held to its laws on the disk itself, which Go looks at. Nothing is touched outside the test's own folder.
 
 // fileDriver answers questions on its input, one line each.
 const fileDriver = `use io
-use next/console
-use next/files
-use next/split
+use console
+use files
+use split
 use result
 
 fn ok(r) (String) { case r { result.'ok(_) -> "ok"; result.'err(f) -> files.said(f) } }
@@ -614,8 +614,8 @@ func TestPicturesAreNamedByTheirTime(t *testing.T) {
 
 // removing removes a place and all in it, or, given nothing, makes a temporary folder with something in it, says where, and leaves.
 const removing = `use io
-use next/files
-use next/path
+use files
+use path
 use os
 use result
 

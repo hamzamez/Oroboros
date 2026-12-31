@@ -21,7 +21,7 @@
 use grammar
 use io
 use next/prolog (prolog)
-use next/sequence
+use sequence
 use result
 
 typing = prolog {

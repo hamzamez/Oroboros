@@ -9,9 +9,9 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A SEQUENCE (lib/next/sequence) IS WHAT WAS PUT INTO IT: random pushes, pops, cuts and changes on a sequence of texts, one of records and one of numbers at once, held to a slice of Go's. Of texts nothing is proven (sequence-2026-12-26 §3),
+// A SEQUENCE (lib/sequence) IS WHAT WAS PUT INTO IT: random pushes, pops, cuts and changes on a sequence of texts, one of records and one of numbers at once, held to a slice of Go's. Of texts nothing is proven (sequence-2026-12-26 §3),
 // so here is where it is asked.
-const sequenceProgram = `use next/sequence
+const sequenceProgram = `use sequence
 use io
 ` + drawing + `
 export fn main() {
@@ -88,7 +88,7 @@ func TestASequenceIsWhatWasPutIntoIt(t *testing.T) {
 }
 
 // sequenceDoubled proves what is in its sequence as it grows, by what `push` promises.
-const sequenceDoubled = `use next/sequence
+const sequenceDoubled = `use sequence
 use io
 use time
 fn doubled(w ∈ Array(Int)) (r ∈ Array(Int)) ensure len(r) == len(w) && (∀ k ∈ 0..len(w) - 1 : r[k] == 2 * w[k]) {
@@ -106,7 +106,7 @@ export fn main() { r = doubled(array { time.now() mod 2 + 2 * k : k ∈ 0..99 })
 func TestASequenceAsksForWhatIsThere(t *testing.T) {
 	t.Parallel()
 	within := func(body string) string {
-		return "use next/sequence\nuse io\nuse time\nexport fn main() {\n    q = sequence.new(\"\")\n    q.push(\"a\")\n    " + body + "\n}\n"
+		return "use sequence\nuse io\nuse time\nexport fn main() {\n    q = sequence.new(\"\")\n    q.push(\"a\")\n    " + body + "\n}\n"
 	}
 	refusedWith(t, "the first", within("io.print_line(q.at(0))"), nil, "")
 	refusedWith(t, "one past the last", within("io.print_line(q.at(1))"), nil, "one requires k < n")
@@ -129,7 +129,7 @@ func TestASequenceIsOfAnySet(t *testing.T) {
 	t.Parallel()
 	const src = `use io
 use int
-use next/sequence
+use sequence
 use time
 set P = record { a ∈ 0..9, b ∈ String }
 fn both(q ∈ sequence.Sequence(String) inout, x ∈ String, y ∈ String) () ensure q'.size == q.size + 2 && q'.items[q.size] == x && q'.items[q.size + 1] == y { sequence.push(q, x); sequence.push(q, y) }
@@ -153,7 +153,7 @@ export fn main() () {
 `
 	answersOn(t, src, "117 39 y4 same", "go", "windows", "browser")
 	answersOn(t, strings.Replace(src, "z == x", "y == x", 1), "!does not establish its `ensure`", "go")
-	answersOn(t, strings.Replace(src, "sequence.push(P, r, record { a : k, b", "sequence.push(P, r, record { a : k + 9, b", 1), "!`next/sequence`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
+	answersOn(t, strings.Replace(src, "sequence.push(P, r, record { a : k, b", "sequence.push(P, r, record { a : k + 9, b", 1), "!`sequence`.push(record { a ∈ 0..9, b ∈ String })'s parameter x.a is in 0..9", "go")
 }
 
 // WHAT `push`, `pop` AND `table` PROMISE, EACH PART OF IT, IS PROVEN, AND A SEQUENCE IS ONE THING: a sequence that says it has more than there is room for is refused where it is lent.
@@ -164,13 +164,13 @@ func TestASequenceKeepsWhatWasThere(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	b, err := os.ReadFile("../../lib/next/sequence.oro")
+	b, err := os.ReadFile("../../lib/sequence.oro")
 	if err != nil {
 		t.Fatal(err)
 	}
 	refusedWith(t, "the library as it is", sequenceDoubled, map[string]string{"sequence": string(b)}, "")
 	const mine = "the body does not establish its `ensure`"
-	const once = "use next/sequence\nuse io\nuse time\nexport fn main() {\n    var q := record { items : array { 0 : _ ∈ 0..3 }, size : 0 }\n    sequence.push(Int, q, time.now())\n    x = sequence.pop(Int, q)\n    io.print_int(x + len(sequence.table(q)))\n}\n"
+	const once = "use sequence\nuse io\nuse time\nexport fn main() {\n    var q := record { items : array { 0 : _ ∈ 0..3 }, size : 0 }\n    sequence.push(Int, q, time.now())\n    x = sequence.pop(Int, q)\n    io.print_int(x + len(sequence.table(q)))\n}\n"
 	refusedWith(t, "one push, one pop", once, map[string]string{"sequence": string(b)}, "")
 	for _, f := range [][3]string{
 		{"if i < q.size { q.items[i] } else { e }", "if i > 0 && i < q.size { q.items[i] } else { e }", mine},   // the first is lost as the table grows
@@ -194,7 +194,7 @@ func TestTwoSequencesGrowInALoop(t *testing.T) {
 	t.Parallel()
 	answersOn(t, `use io
 use os
-use next/sequence
+use sequence
 export fn main() () {
     q = sequence.new(0)
     w = sequence.new(0)

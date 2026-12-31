@@ -1,6 +1,6 @@
 // shades RRGGBB…: a colour as a web page writes it, its hue, how light it is and how strong, each of 240, and the same hue darker and lighter, a fifth of the way to black or to white at each step.
 use os
-use next/hex
+use hex
 use win/print
 use windows/shlwapi
 use windows/windef

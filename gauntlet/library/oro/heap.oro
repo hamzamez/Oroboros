@@ -1,6 +1,6 @@
-// heap: n numbers put in and taken out again, the least first: lib/next/heap.oro by a key that is elsewhere.
+// heap: n numbers put in and taken out again, the least first: lib/heap.oro by a key that is elsewhere.
 use bench
-use next/heap
+use heap
 
 export fn main() {
     n = bench.given(1, 1..2^20)

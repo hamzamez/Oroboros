@@ -170,7 +170,7 @@ export fn main() { io.print_line(decimal(half(decimal(time.now() mod 2 + 84))) +
 }
 
 // A TEXT'S PARTS ARE WHAT GO'S strings SAYS THEY ARE: trimmed of ASCII's blanks, what it begins and ends with, its small letters, and what `inner` finds taken out by `part`; of texts of blanks, letters of one, two and four bytes, and halves alike.
-const partsProgram = `use next/texts
+const partsProgram = `use text
 use io
 ` + drawing + `
 fn piece(k ∈ 0..12) (String) { case k { 0 -> " "; 1 -> "\t"; 2 -> "\n"; 3 -> "\r"; 4 -> "\u{A0}"; 5 -> "é"; 6 -> "è"; 7 -> "𝄞"; 8 -> "Z"; 9 -> "A"; 10 -> "z"; 11 -> "@["; _ -> "a" } }
@@ -187,8 +187,8 @@ export fn main() {
             (p, c) = made(b, b / 64 % 3)
             u = if i % 3 == 0 { p ++ t } else if i % 3 == 1 { t ++ p } else { t }
             w = utf8_encode(u)
-            (lo, hi) = texts.inner(w)
-            io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.lower(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u)))
+            (lo, hi) = text.inner(w)
+            io.print_line(shown(text.trimmed(u)) ++ " " ++ shown(text.lower(u)) ++ " " ++ shown(text.part(w, lo, len(w))) ++ " " ++ yes(text.begins(u, p)) ++ yes(text.ends(u, p)) ++ yes(text.begins(p, u)) ++ yes(text.ends(p, u)))
             again(i + 1, next(c))
         }
     }
@@ -238,7 +238,7 @@ func TestATextsPartsAreGos(t *testing.T) {
 		s = lehmer(c)
 	}
 	src := strings.ReplaceAll(partsProgram, "SEED", fmt.Sprint(seed))
-	relateHolds(t, src, want.String(), "texts.oro",
+	relateHolds(t, src, want.String(), "text.oro",
 		[2]string{"{ chars.lower(b[i]) : i", "{ chars.upper(b[i]) : i"},
 		[2]string{"{ s } else { part(b, a, h) }", "{ s } else { part(b, a, len(b)) }"},
 		[2]string{"{ host.ends(s, p) }", "{ host.begins(s, p) }"})
@@ -246,14 +246,14 @@ func TestATextsPartsAreGos(t *testing.T) {
 		return
 	}
 	// Windows' cell is a loop of its own
-	lib := changedLibrary(t, "texts/windows.oro", "at(a, b, len(a) - len(b))", "at(a, b, 0)")
+	lib := changedLibrary(t, "text/windows.oro", "at(a, b, len(a) - len(b))", "at(a, b, 0)")
 	if relateRun(t, lib, src, "windows") == want.String() {
 		t.Error("an end looked for at the beginning on Windows is not seen")
 	}
 }
 
 // A NAME'S NUMBER IS WHEN IT FIRST CAME, whatever came between and however often the table was exchanged for a larger one, and the number's name is it: as a map of Go's numbers the same names. Two of them, costarring and liquid, have one hash.
-const namesProgram = `use next/names
+const namesProgram = `use names
 use io
 ` + drawing + `
 fn name(z) (String) { k = z / 64 % 900; if k % 7 == 0 { decimal(k) ++ "é" } else if k % 11 == 0 { "" } else if k % 13 == 0 { "costarring" } else if k % 17 == 0 { "liquid" } else { "n" ++ decimal(k) } }
@@ -316,11 +316,11 @@ func TestANamesNumberIsWhenItCame(t *testing.T) {
 			t.Errorf("lent, on %s: not the same names", target)
 		}
 	}
-	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { ns = names.new(); ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }\n", nil, "requires k < n")
+	refusedWith(t, "a number no name has", "use names\nuse io\nuse os\nexport fn main() { ns = names.new(); ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }\n", nil, "requires k < n")
 }
 
 // A MOMENT READ IS THE ONE WRITTEN, and a text that is no date, or a day there is not, is none, as Go's time.Parse has it: random moments, days that nearly are, and one letter changed.
-const datesProgram = `use next/calendar
+const datesProgram = `use calendar
 use io
 ` + drawing + `
 fn two(n) (String) { decimal(n / 10 % 10) ++ decimal(n % 10) }
@@ -406,7 +406,7 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 // BYTES THAT ARE LETTERS, AS A TEXT, are Go's hex, base64 and base32 of them, of every length from none to forty.
 const lettersProgram = `use base32
 use base64
-use next/hex
+use hex
 use io
 ` + drawing + `
 export fn main() {
@@ -519,9 +519,9 @@ func roadsParts(t *testing.T, faults [3][2]string, look [2]string) string {
 		return strings.Index(text, mark)
 	}
 	find, found, said, from := at("\nfn search("), at("\nfn inverse("), at("\npub fn closed("), at("\npub fn from(")
-	uses := at("use next/heap\nuse next/reach\n") // the look reads neither, and the search the first
-	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use next/heap\nuse next/reach\n")
-	search := "use next/heap\n" + head + strings.Replace(text[find:found], "\nfn search(", "\npub fn search(", 1)
+	uses := at("use heap\nuse next/reach\n") // the look reads neither, and the search the first
+	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use heap\nuse next/reach\n")
+	search := "use heap\n" + head + strings.Replace(text[find:found], "\nfn search(", "\npub fn search(", 1)
 	put := func(name, text string, f [2]string) {
 		if strings.Count(text, f[0]) != 1 {
 			t.Fatalf("%s has %q %d times, and the fault changes it once", name, f[0], strings.Count(text, f[0]))

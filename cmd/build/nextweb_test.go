@@ -28,7 +28,7 @@ import (
 
 // webDriver asks for each `ms|most|address`, one after another, and writes a line for each. ARGS is where the host has them.
 const webDriver = `use io
-use next/split
+use split
 use next/web
 use result
 USES
@@ -397,7 +397,7 @@ func webFaulty(t *testing.T, file, is, was string) string {
 	if err := os.CopyFS(dir, os.DirFS("../../lib")); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "next", filepath.FromSlash(file))
+	path := inLibrary(t, dir, file)
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

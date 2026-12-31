@@ -98,7 +98,7 @@ func provenOn(whole bool, targetDir, src, target, path string, verbose, draft bo
 	if err != nil {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}
-	r, err := core.LoadResolved(forms, core.SearchPath(ds), tg)
+	r, err := core.LoadResolved(forms, core.SearchPathOf(src, ds), tg)
 	if err != nil {
 		return part, err
 	}

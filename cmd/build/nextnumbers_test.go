@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/big"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -79,7 +78,7 @@ func TestIntsFunctionsAreMathBigs(t *testing.T) {
 	relateHolds(t, src, want, "")
 }
 
-const moduloProgram = `use next/residue
+const moduloProgram = `use residue
 use io
 ` + wording + `
 export fn main() {
@@ -124,7 +123,7 @@ func TestArithmeticModuloNIsMathBigs(t *testing.T) {
 	relateHolds(t, strings.Replace(moduloProgram, "SEED", fmt.Sprint(seed), 1), w.String(), "residue.oro")
 }
 
-const primeProgram = `use next/residue
+const primeProgram = `use residue
 use io
 ` + wording + `
 fn told(n ∈ 1..2^63-1) () {
@@ -318,9 +317,9 @@ func TestRandomNumbersAreXoshirosAndAShuffleKnuths(t *testing.T) {
 		[2]string{"turned(d, 11)", "turned(d, 12)"}, [2]string{"q = 2^32 / n", "q = 2^32 / n / 2 + 1"})
 }
 
-const matrixProgram = `use next/algebra
-use next/matrix
-use next/residue
+const matrixProgram = `use algebra
+use matrix
+use residue
 use io
 ` + wording + `
 P = 10007
@@ -431,8 +430,8 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		bez   = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { (g, s, t) = int.bezout(a, b); g + s + t }\n"
 		lcm   = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.lcm(a, b) }\n"
 		root  = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.root(a) }\n"
-		inv   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { case residue.inverse(a, 1009) { 'some(x) -> x; 'none -> 0 } }\n"
-		pow   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { residue.power(a, b, 1009) }\n"
+		inv   = "use residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { case residue.inverse(a, 1009) { 'some(x) -> x; 'none -> 0 } }\n"
+		pow   = "use residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { residue.power(a, b, 1009) }\n"
 		frac  = "use next/ratio\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { ratio.of(a, b).n }\n"
 		mix   = "use next/random\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { (p, s) = random.order(a, random.seed(b)); p[0] }\n"
 		asked = "use io\nexport fn main() { loop a = 1 { a > 9 -> (); else -> { io.print_line(decimal(f(a, a + 1))); again(a + 1) } } }\n"
@@ -442,7 +441,7 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		if err := os.CopyFS(dir, os.DirFS("../../lib")); err != nil {
 			t.Fatal(err)
 		}
-		path := filepath.Join(dir, "next", file)
+		path := inLibrary(t, dir, file)
 		b, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

@@ -45,7 +45,7 @@ func TestAQuantifierWhoseVariableIsUnread(t *testing.T) {
 	ir.PlantIdleOfNone = false
 }
 
-const onePass = `use next/algebra
+const onePass = `use algebra
 export fn f(t ∈ Array(0..99), u ∈ Array(0..99)) (Int) where len(t) < 1000 && len(u) == len(t) {
     (some, y, low, z, s) = loop i = 0, some = 0, y = 0, low = 0, z = 0, s = 0
         invariant 0 <= i && i <= len(t) && 0 <= some && some <= 1 && (∀ k ∈ 0..i - 1 : some == 1) && (∀ k ∈ 0..i - 1 : t[k] <= y) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == y)) && (∀ k ∈ 0..i - 1 : low <= t[k]) && (∀ k ∈ 0..i - 1 : u[k] <= z) && (some == 0 || (∃ k ∈ 0..i - 1 : u[k] == z)) && (some == 0 || (∃ k ∈ 0..i - 1 : t[k] == low)) && s == algebra.folded(t, i, algebra.sum)

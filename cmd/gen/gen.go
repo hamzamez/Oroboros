@@ -136,7 +136,7 @@ func runOn(whole bool, note func(string), o Options) (part bool, err error) {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	// THE EVALUATOR (docs/spec/eval.md), beside the old compiler while it is built: every entry point, then the file
-	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
+	r, err := core.LoadResolved(forms, core.SearchPathOf(src, libDirs(src, path)), tg)
 	if err != nil {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}

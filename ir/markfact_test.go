@@ -36,7 +36,7 @@ func TestAMarkIsNoFact(t *testing.T) {
 	if plain == 0 {
 		t.Fatal("what g requires is no fact")
 	}
-	if n := facts("", "next/heap.rise"); n != plain {
+	if n := facts("", "heap.rise"); n != plain {
 		t.Errorf("with two marks there are %d facts, without %d", n, plain)
 	}
 	if !planted.Due(t) {
@@ -44,7 +44,7 @@ func TestAMarkIsNoFact(t *testing.T) {
 	}
 	PlantMarkIsAFact = true
 	defer func() { PlantMarkIsAFact = false }()
-	if n := facts("", "next/heap.rise"); n == plain {
+	if n := facts("", "heap.rise"); n == plain {
 		t.Error("with each mark a fact there are no more of them: this test sees nothing")
 	}
 }

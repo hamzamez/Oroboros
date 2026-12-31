@@ -19,7 +19,7 @@
 // places are looked at in the order they are come to (Moore 1959).
 //
 // WHAT IT COSTS. Each step is looked at once at most: n + m. Whoever wants every pair of places calls it n times, n · (n + m), and
-// needs next/ways' table of n · n numbers only where a way has a length to compare.
+// needs ways' table of n · n numbers only where a way has a length to compare.
 
 // where the steps from each place begin: those from v are at[v] up to at[v + 1]
 fn starts(tail ∈ Array(0..2^26-1), n ∈ 1..2^26) (at ∈ Array(0..2^26))

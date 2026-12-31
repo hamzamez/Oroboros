@@ -293,6 +293,9 @@ type Module struct {
 	made map[string]bool
 	// hides is Form.Hides of the file it was read from, nil where none
 	hides func() string
+	// file and near are Form.File and Form.Near of it
+	file string
+	near Resolver
 	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
 	trees map[string]Expr
 	// ofSet are the definitions that are the values of the module's sets (Form.OfSet), whose names a header may write
@@ -408,16 +411,52 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	for _, m := range mods {
 		seen[m.Path] = true
 	}
+	// A PATH IS ONE MODULE IN ONE PROGRAM (ADR 0166), and a library's `use` finds the library's: where the program has a file of that path which it uses itself, the two are told
+	// and neither is taken for the other.
+	compared := map[string]bool{}
+	twoFiles := func(m *Module, path string) error {
+		if m.near == nil || compared[path] {
+			return nil
+		}
+		compared[path] = true
+		for _, own := range mods {
+			if own.Path != path || own.near != nil || own.file == "" {
+				continue
+			}
+			sub, found, err := m.near(path)
+			if err == nil && found && sub[0].File != own.file {
+				return fmt.Errorf("%s is two modules here: %s, which the program uses, and %s, which the library's %s uses. A path names one module (ADR 0166): give the first another name", ShowName(path), own.file, sub[0].File, ShowName(m.Path))
+			}
+		}
+		return nil
+	}
 	closeImports := func() error {
 		if resolve == nil {
 			return nil
 		}
 		for {
+			// what the program's own files say they use is found first, and all of it, so that what a library then uses is seen to be another file where it is; and last what a set
+			// carried here from another module names (pathAlias), which that module has asked for by then
 			var want string
-			for _, m := range mods {
-				for _, path := range m.Uses {
-					if !seen[path] {
-						want = path
+			var asks *Module
+			for pass := range 3 {
+				for _, m := range mods {
+					if (m.near != nil) != (pass == 1) {
+						continue
+					}
+					for alias, path := range m.Uses {
+						if pass == 0 && strings.HasPrefix(alias, "#") {
+							continue
+						}
+						if !seen[path] {
+							want, asks = path, m
+							break
+						}
+						if err := twoFiles(m, path); err != nil {
+							return err
+						}
+					}
+					if want != "" {
 						break
 					}
 				}
@@ -429,6 +468,10 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				return nil
 			}
 			seen[want] = true
+			resolve := resolve
+			if asks.near != nil {
+				resolve = asks.near
+			}
 			sub, found, err := resolve(want)
 			if err != nil {
 				return fmt.Errorf("use %s: %w", want, err)
@@ -468,7 +511,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			// `use holder/inner` names the file it reads.
 			declared := false
 			for _, m := range subMods {
-				m.hides = sub[0].Hides
+				m.hides, m.file, m.near = sub[0].Hides, sub[0].File, sub[0].Near
 				switch {
 				case m.Path == "" && len(m.Defs) == 0:
 					// the empty anonymous scope every file starts with

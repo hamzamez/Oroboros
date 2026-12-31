@@ -12,7 +12,7 @@
 //
 // It prints nothing and reads no file, so it is the same on every target: schedule.oro gives it a file on Go and Windows, and a page
 // calls plan with the bytes of a text.
-use next/heap
+use heap
 use sort
 use order
 

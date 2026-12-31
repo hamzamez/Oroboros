@@ -12,7 +12,7 @@
 // proven of every alphabet, once, in examples/codec/base64law.oro, and the two of the RFC are its instances. A last group of one or two bytes is cut as if
 // followed by zeros, its letters past the bytes' bits `=`.
 
-use next/chars
+use chars
 set Byte = 0..255
 set Digit = 0..63
 

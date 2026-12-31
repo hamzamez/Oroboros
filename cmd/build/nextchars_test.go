@@ -8,8 +8,8 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A KIND OF CHARACTER IS ITS NUMBERS (next/chars): each of 0 to 300 asked what it is, as Go's numbers say, and what a digit counts found back from its character.
-const charsProgram = `use next/chars
+// A KIND OF CHARACTER IS ITS NUMBERS (chars): each of 0 to 300 asked what it is, as Go's numbers say, and what a digit counts found back from its character.
+const charsProgram = `use chars
 use io
 fn one(b) (String) { if b { "y" } else { "n" } }
 export fn main() {

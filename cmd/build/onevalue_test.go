@@ -15,7 +15,7 @@ import (
 // oneBroken compiles src, which the module as it is takes, with each fault in it, which is to be refused by the function it says.
 func oneBroken(t *testing.T, module, src string, faults [][3]string) {
 	t.Helper()
-	b, err := os.ReadFile("../../lib/next/" + module + ".oro")
+	b, err := os.ReadFile(inLibrary(t, "../../lib", module+".oro"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestARingIsOneThing(t *testing.T) {
 const heapLent = `use io
 use time
 use order
-use next/heap
+use heap
 fn two(S, q ∈ heap.Heap(S, c) inout, c ∈ order.Preorder(S)) (a ∈ S, b ∈ S) where 1 < q.size ensure q'.size == q.size - 2 && c(a, b) <= 0 { a = heap.pop(S, q, c); b = heap.pop(S, q, c); (a, b) }
 export fn main() () {
     k = if time.unix() < 0 { 9 } else { 7 }
@@ -84,7 +84,7 @@ export fn main() () {
 // fenwickLent gives a tree to a function of its own, which proves what it says of the things alone.
 const fenwickLent = `use io
 use time
-use next/algebra
+use algebra
 use next/fenwick
 fn twice(S, m ∈ algebra.Commutative(S), q ∈ fenwick.Tree(S, m) inout, i ∈ Nat, x ∈ S) () where i < len(q.things)
     ensure q'.things[i] == m.op(m.op(q.things[i], x), x) && (∀ k ∈ 0..len(q.things) - 1 : k != i ⇒ q'.things[k] == q.things[k]) { fenwick.add(S, q, i, x, m); fenwick.add(S, q, i, x, m) }

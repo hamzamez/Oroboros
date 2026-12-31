@@ -6,8 +6,8 @@
 use io
 use os
 use result
-use next/format
-use next/hex
+use format
+use hex
 
 fn line(b ∈ Array(0..255), at ∈ 0..2^30) (String) where at < len(b) && len(b) <= 2^30 {
     (codes, letters) = loop j = 0, c = "", l = "" {

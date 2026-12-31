@@ -17,7 +17,7 @@
 use int
 use num
 use double
-use next/chars
+use chars
 use grammar
 
 set Byte = 0..255
@@ -216,7 +216,7 @@ fn string_at(b ∈ Bytes, a ∈ Nat, e ∈ Nat) (String) {
 
 fn four(b ∈ Bytes, k ∈ Nat) (0..65535) where k + 4 <= len(b) { loop i = 0, n = 0 { i >= 4 -> n; else -> again(i + 1, (n * 16 + digit(b[k + i])) mod 2^16) } }
 
-// the letter four hexadecimal digits name, and whether it took four more: a letter past 65535 is written in two halves (next/utf16), and half of one alone is �
+// the letter four hexadecimal digits name, and whether it took four more: a letter past 65535 is written in two halves (utf16), and half of one alone is �
 fn scalar(b ∈ Bytes, k ∈ Nat, e ∈ Nat) (String, Bool) where k + 4 <= len(b) && e <= len(b) {
     n = four(b, k)
     l = if n / 1024 == 54 && k + 10 < e { if b[k + 4] == 92 && b[k + 5] == 117 { four(b, k + 6) } else { 0 } } else { 0 }

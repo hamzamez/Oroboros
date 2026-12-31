@@ -70,7 +70,7 @@ func TestASetLeftOutIsTheSort(t *testing.T) {
 	const (
 		same = "fn same(S, a ∈ S, b ∈ S) (Bool) { a == b }\n"
 		put  = "fn put(S, t ∈ Array(S) inout, x ∈ S) () where len(t) > 0 { t[0] := x }\n"
-		most = "use next/algebra\nfn most(S, t ∈ Array(S), m ∈ algebra.Monoid(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\n" +
+		most = "use algebra\nfn most(S, t ∈ Array(S), m ∈ algebra.Monoid(S)) (S) { loop i = 0, a = m.unit { i >= len(t) -> a; else -> again(i + 1, m.op(a, t[i])) } }\n" +
 			"up = record { unit : 0, op : fn(a, b) { if a > b { a } else { b } } }\n"
 		choice   = "export fn f(k ∈ 0..9) (Int) { t = if k > 3 { array { 9 - i : i ∈ 0..k } } else { array { 8 - i : i ∈ 0..k } }; first(t) }"
 		mapsKeys = "export fn f(k ∈ 0..9) (Int) { var m := map(4); m[k] := 1; t = keys(m); if len(t) > 0 { first(t) } else { 0 } }"

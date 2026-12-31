@@ -6,7 +6,7 @@
 //       result.'ok(bytes) -> …
 //       result.'err(e) -> case e { os.'not_found -> …; os.'other(h) -> …; else -> … }
 //   }
-// Folders, a file by its parts, and failures in words are next/files'.
+// Folders, a file by its parts, and failures in words are files'.
 //
 // THE ALGEBRA. A host's file call is partial, Path ⇀ B*, and its failure is the
 // host's error. A portable call is the host's call composed with err_map(h, _):

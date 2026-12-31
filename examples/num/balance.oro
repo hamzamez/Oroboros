@@ -5,11 +5,11 @@
 // 5 of 4.9999999. Where the solutions are the multiples of one, that one, brought to whole numbers with nothing in common, is the answer; where there
 // is none but nothing at all the reaction cannot be, and where there are more it is two reactions written as one.
 //
-// A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (next/matrix).
+// A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (matrix).
 use int
 use io
-use next/algebra
-use next/matrix
+use algebra
+use matrix
 use next/ratio
 
 Q = matrix.field(algebra.semiring(algebra.monoid(ratio.whole(0), fn(a, b) { ratio.plus(a, b) }), algebra.monoid(ratio.whole(1), fn(a, b) { ratio.times(a, b) })),

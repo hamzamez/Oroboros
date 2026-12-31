@@ -6,7 +6,7 @@
 //   (count, order, place, via, back, worth) = road.from(tail, head, n, a, road.shortest(length))      to every place there is a way to
 //   way = reach.way(tail, head, order, via, back, place[v])                                           and the one to v, where place[v] < count
 //
-// Road e goes from tail[e] to head[e], and they stand in any order; one that can be driven both ways is two. next/reach finds the way of the fewest roads, next/ways how far it is between any
+// Road e goes from tail[e] to head[e], and they stand in any order; one that can be driven both ways is two. next/reach finds the way of the fewest roads, ways how far it is between any
 // two places. Where b can not be come to the worth is `none` and the way is empty; where b is a it is empty too.
 //
 // WHAT IT IS. One stands somewhere with a worth, `start` at first, and a road makes another of it, along(a, e). `rank` says which of two is better, the less the better. The answer to every place is the
@@ -27,7 +27,7 @@
 // Of ways as good as each other the answer is one, the same on every target: of two roads that bring as much the one found first is taken.
 //
 // WHAT IT COSTS. Each road is put in a heap once and looked at twice: m log m.
-use next/heap
+use heap
 use next/reach
 
 pub set Weight = 0..2^31-1

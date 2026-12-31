@@ -85,7 +85,7 @@ func differs(got, want []string) string {
 const foldLaws = `use io
 use num
 use os
-use next/fold
+use fold
 use next/stat
 
 fn next(s ∈ 0..2^31-2) (0..2^31-2) { s * 48271 mod (2^31 - 1) }
@@ -214,7 +214,7 @@ func foldAnswers(seed int) []string {
 	return out
 }
 
-// THE FOLDS' LAWS (lib/next/fold.oro), each asked of 40 random tables of 0 to 12 small numbers and held to loops written in Go:
+// THE FOLDS' LAWS (lib/fold.oro), each asked of 40 random tables of 0 to 12 small numbers and held to loops written in Go:
 //   - each fold's answer is its loop's;
 //   - two folds in one pass answer what they answer in two (`both`);
 //   - the states of a table cut in two, joined, are the state of the whole, `joined` over `by` and `join` alike;
@@ -246,7 +246,7 @@ func TestTheFoldsLaws(t *testing.T) {
 		{"the stages the other way round", "s(t(m))", "t(s(m))", ""},
 		{"a count that counts by two", "pub fn count() { plain(0, fn(a, x) { a + 1 }", "pub fn count() { plain(0, fn(a, x) { a + 2 }", "is not kept by every `again`"},
 	} {
-		got, err := seeded(t, foldLaws, "go", libWith(t, "next/fold.oro", f.old, f.new), seed)
+		got, err := seeded(t, foldLaws, "go", libWith(t, "fold.oro", f.old, f.new), seed)
 		switch {
 		case f.refused != "" && !says(err, f.refused):
 			t.Errorf("%s: want it refused, a fold's words not kept by its loop; got %v", f.what, err)
@@ -259,7 +259,7 @@ func TestTheFoldsLaws(t *testing.T) {
 }
 
 const foldClaims = `use io
-use next/fold
+use fold
 
 fn revenue(t ∈ Array(0..90000)) (r ∈ Int) ensure r == fold.total(array { t[i] : i ∈ 0..len(t) - 1 }, len(t)) { fold.over(t, fold.sum()) }
 
@@ -375,8 +375,8 @@ func TestPartsArePutTogetherByTheirLaws(t *testing.T) {
 	of := func(call string) string {
 		return `use os
 use io
-use next/algebra
-use next/fold
+use algebra
+use fold
 fn told(a) { case a { 'none -> io.print_line("none"); 'some(x) -> io.print_line(decimal(x)) } }
 fn say(x) { io.print_line(decimal(x)) }
 export fn main() () {
@@ -408,7 +408,7 @@ export fn main() () {
 		answersOn(t, c.src, c.want, "go")
 	}
 	const asked = "fn(a, b) { m.join(a, b) == m.join(b, a) }"
-	lib := libWith(t, "next/fold.oro", asked, "fn(a, b) { true }")
+	lib := libWith(t, "fold.oro", asked, "fn(a, b) { true }")
 	if got := relateRun(t, lib, of(by("fold.last()")+"\n    told(fold.of_groups(m, fold.last()))"), "go"); strings.TrimSpace(got) != fmt.Sprint(groups[2]) {
 		t.Errorf("with groups that ask nothing of the order, the last of them is %d; got %s", groups[2], got)
 	}

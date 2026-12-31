@@ -13,7 +13,7 @@ use browser/Node
 use browser/Promise
 use browser/SubtleCrypto
 use browser/TextEncoder
-use next/hex
+use hex
 
 fn say(s ∈ String) () {
     case document.getElementById("hash") {

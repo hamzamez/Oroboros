@@ -6,8 +6,8 @@
 //
 // Status 0 where every page is there, 1 where one is not, and 2 where none was asked for. On Windows they are asked one after another (lib/next/web.oro).
 use io
-use next/console
-use next/format
+use console
+use format
 use next/web
 use os
 use result

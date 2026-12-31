@@ -147,7 +147,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	var fA *ir.Func
 	var leg *ir.Legality
 	// THE EVALUATOR (docs/spec/eval.md, ADR 0203), the compiler since step 5(d); the old one's route went at 5(e1)
-	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
+	r, err := core.LoadResolved(forms, core.SearchPathOf(src, libDirs(src, path)), tg)
 	if err != nil {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}

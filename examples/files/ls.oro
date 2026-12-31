@@ -3,9 +3,9 @@
 //
 // The same lines on Go and on Windows, where examples/os/ls.oro is Go's alone. In a page there is no folder, and it is refused there.
 use io
-use next/calendar
-use next/console
-use next/files
+use calendar
+use console
+use files
 use os
 use result
 

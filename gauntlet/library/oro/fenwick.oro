@@ -1,6 +1,6 @@
 // fenwick: how many of n numbers come before a smaller one, counted as they come: lib/next/fenwick.oro, an ask and an add for each.
 use bench
-use next/algebra
+use algebra
 use next/fenwick
 
 export fn main() {

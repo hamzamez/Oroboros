@@ -17,7 +17,7 @@ func TestAShortCheckRunsWhatAChangeAffects(t *testing.T) {
 		t.Fatal(err)
 	}
 	for f, s := range map[string]string{
-		"when.txt":     "# PACKAGE TEST WHEN FILES\n\nir TestMerge merge\nir TestHeap own lib/next/heap.oro\nir TestDir own targets/win32/\nir TestSearch night ir/big.go\nir TestEdited night ir/big.go\n",
+		"when.txt":     "# PACKAGE TEST WHEN FILES\n\nir TestMerge merge\nir TestHeap own lib/heap.oro\nir TestDir own targets/win32/\nir TestSearch night ir/big.go\nir TestEdited night ir/big.go\n",
 		"ir/x_test.go": "func TestEdited(t *testing.T) {}\nfunc TestEditedToo(t *testing.T) {}\n",
 	} {
 		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(f)), []byte(s), 0o644); err != nil {
@@ -42,12 +42,12 @@ func TestAShortCheckRunsWhatAChangeAffects(t *testing.T) {
 	for _, c := range []struct{ changed, emitted, want string }{
 		{"", "", "Merge Unnamed"},
 		{"ir/prove.go", "", "Merge Unnamed"},
-		{"lib/next/heap.oro", "", "Merge Unnamed Heap"},
+		{"lib/heap.oro", "", "Merge Unnamed Heap"},
 		{"targets/win32/variant.oro", "", "Merge Unnamed Dir"},
 		{"targets/win32x/a.oro", "", "Merge Unnamed"},
 		{"ir/big.go", "", "Merge Unnamed Search Edited"},
 		{"ir/x_test.go", "", "Merge Unnamed Edited"},
-		{"ir/prove.go", "lib/next/heap.oro", "Merge Unnamed Heap"},
+		{"ir/prove.go", "lib/heap.oro", "Merge Unnamed Heap"},
 	} {
 		if got := ran(c.changed, c.emitted); got != c.want {
 			t.Errorf("changed %q, emitted %q: it runs %q, want %q", c.changed, c.emitted, got, c.want)
@@ -72,7 +72,7 @@ func TestAShortCheckRunsWhatAChangeAffects(t *testing.T) {
 	}
 	PlantShortReadsNoEmission = true
 	defer func() { PlantShortReadsNoEmission = false }()
-	if got := ran("ir/prove.go", "lib/next/heap.oro"); got != "Merge Unnamed" {
+	if got := ran("ir/prove.go", "lib/heap.oro"); got != "Merge Unnamed" {
 		t.Errorf("asking of files alone it runs %q: this test sees nothing", got)
 	}
 }

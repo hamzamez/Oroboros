@@ -1,7 +1,7 @@
 // fenwick: THE FIRST k THINGS PUT TOGETHER, asked again and again while the things change.
 //
 //   use next/fenwick
-//   use next/algebra
+//   use algebra
 //   seen = fenwick.new(0..2^32 - 1, 1000, algebra.modulo(2^32).plus)    1000 things, each `unit` at first
 //   seen.add(i, 1)          1 put with thing i
 //   n = seen.upto(k)        things 0 to k - 1 put together, here added up
@@ -10,7 +10,7 @@
 // A table answers the one in a step and the other in k; this answers both in as many steps as k has digits in base 2 that are 1, or
 // n digits in all (Peter M. Fenwick, 1994).
 //
-// THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: a set S of numbers, `op` on it, and `unit`, a record of next/algebra's or of its own. A sum is one modulo a number, 2^32 here, which is the sum
+// THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: a set S of numbers, `op` on it, and `unit`, a record of algebra's or of its own. A sum is one modulo a number, 2^32 here, which is the sum
 // itself while that is below it: a bound is part of what is said, so what the tree holds is known to fit. Also the greatest or
 // the least of two. `&`, `|` and `⊕` too, with 255, 0 and 0 of the numbers below 256. (A common divisor is such a way, and is refused: that it is is not decided yet.) What each operation needs of it is asked, and no more:
 //   - `upto` needs that grouping does not matter and that unit changes nothing (algebra.Monoid). Order may matter.
@@ -31,7 +31,7 @@
 //   fn count(S, m ∈ algebra.Commutative(S), q ∈ fenwick.Tree(S, m) inout) () { … }
 //
 // The things are what is promised of, `q.things[i]` is thing i, and only who reads one has them made: a program that asks for the nodes' answers alone keeps the nodes alone.
-use next/algebra
+use algebra
 
 // ---- the tree ---------------------------------------------------------------
 

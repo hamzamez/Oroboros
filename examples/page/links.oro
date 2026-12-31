@@ -12,7 +12,7 @@ use browser/document
 use browser/window
 use browser/Location
 use js
-use next/split
+use split
 use next/web
 use result
 

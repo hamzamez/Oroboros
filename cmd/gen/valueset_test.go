@@ -49,7 +49,7 @@ func TestAFunctionOfTheLogicSaysTheSetOfItsValues(t *testing.T) {
 // not known for its own, so nothing was asked of its descent, and nothing known of its set.
 func TestAMemberTakesARecord(t *testing.T) {
 	planted.Beside(t)
-	const way = "use next/algebra\n"
+	const way = "use algebra\n"
 	const good = way + "fn f(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(f(S, t, n - 1, m), t[n - 1]) } }\n" +
 		"fn L(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) () ensure f(S, t, n, m) == f(S, t, n, m) && f(0..9, t, n, m) <= 9 { }\n" +
 		"fn M(t ∈ Array(0..9), m ∈ algebra.Way(0..9)) () ensure 0 == 0 { assert L(0..9, t, len(t), m) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
@@ -76,7 +76,7 @@ func TestAMemberTakesARecord(t *testing.T) {
 // was cut off, and by the terms' names alone it is not found.
 func TestALawIsAskedByWhatIsKnownEqual(t *testing.T) {
 	planted.Beside(t)
-	const from = "use next/algebra\n" +
+	const from = "use algebra\n" +
 		"fn all(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(all(S, t, n - 1, m), t[n - 1]) } }\n" +
 		"fn part(S, t ∈ Array(S), k ∈ 0..len(t), n ∈ 0..len(t) - k, m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(part(S, t, k, n - 1, m), t[k + n - 1]) } }\n" +
 		"fn cut(S, t ∈ Array(S), k ∈ Nat, n ∈ Nat, m ∈ algebra.Monoid(S)) () where k + n <= len(t) ensure all(S, t, k + n, m) == m.op(all(S, t, k, m), part(S, t, k, n, m)) { if n > 0 { assert cut(S, t, k, n - 1, m) } }\n"
@@ -97,7 +97,7 @@ func TestALawKnownTwiceIsOneLaw(t *testing.T) {
 	was := ir.NoCache
 	ir.NoCache = true
 	defer func() { ir.NoCache = was }()
-	const src = "use next/algebra\nfn L(t ∈ Array(0..255), k ∈ 0..len(t)) () ensure 0 <= k { assert algebra.parted(0..255, t, k, len(t) - k, algebra.modulo(256).plus) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
+	const src = "use algebra\nfn L(t ∈ Array(0..255), k ∈ 0..len(t)) () ensure 0 <= k { assert algebra.parted(0..255, t, k, len(t) - k, algebra.modulo(256).plus) }\n" + "export fn g(n ∈ 0..9) (Int) { n }"
 	made := func() int {
 		n := ir.InstancesMade.Get()
 		if err := logicGen(t, src); err != nil {

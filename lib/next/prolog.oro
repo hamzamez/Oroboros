@@ -52,7 +52,7 @@
 // unknowns moved. It is made only where the question has an unknown in that place, and compared where it stands otherwise (as Warren's machine does, 1983).
 // What was given to an older unknown is written down, and taken back when another rule is tried.
 use grammar
-use next/sequence
+use sequence
 use result
 
 ARGS = 15           // how many parts a thing has at most

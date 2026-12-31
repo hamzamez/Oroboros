@@ -1,0 +1,81 @@
+// split: a text cut at each place a separator stands, and the pieces joined again.
+//
+//   use split
+//   t = split.cut("a/b//c", "/")                                  // "a", "b", "", "c"
+//   s = split.join(t, "/")                                        // and back
+//
+// WHAT IT IS. For every text s and every sep but the empty one,
+//
+//   join(cut(s, sep), sep) == s,   and   cut(join(t, sep), sep) == t where fits(t, sep).
+//
+// So a separator makes texts and the tables that fit it one to one. `fits` is what it must be for the second to hold, and no more: there is a piece, the last holds no sep, and in
+// each other one followed by sep, the first sep is the one that follows. With a separator of one character that is to say no piece holds it. With a longer one it is
+// not: "xa" before "aa" gives "xaaa", which is cut after the x.
+//
+// `join` asks for it, so a program says `if split.fits(t, sep) { … }` before it joins. To set texts
+// side by side for reading, where nothing is to be cut again, `++` in a loop is as fast.
+//
+// Both laws are tried on random texts (cmd/build/nextcodec_test.go).
+use occurs
+use text
+use sort
+
+set Byte = 0..255
+
+// whether p stands in b at i
+fn here(b ∈ Array(Byte), p ∈ Array(Byte), i ∈ Nat) (Bool) {
+    if i > len(b) - len(p) { false } else {
+        loop j = 0 invariant 0 <= j { j >= len(p) -> true; b[i + j] != p[j] -> false; else -> again(j + 1) }
+    }
+}
+
+// where p first stands in b, and len(b) where it does not
+fn next(b ∈ Array(Byte), p ∈ Array(Byte)) {
+    loop i = 0 { i >= len(b) -> i; here(b, p, i) -> i; else -> again(i + 1) }
+}
+
+pub fn cut(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" ensure len(r) >= 1 {
+    b = utf8_encode(s)
+    p = utf8_encode(sep)
+    n = len(b)
+    m = len(p)
+    if n > 2^40 { abandon("split.cut: a text of more than a terabyte") } else { () }
+    if m > 2^40 { abandon("split.cut: a separator of more than a terabyte") } else { () }
+    // the places where a separator begins, none before the end e of the one before it
+    var at := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, e = 0 invariant 0 <= i && i <= n && len(at) == n {
+        i >= n -> ()
+        i >= e && i <= n - m && here(b, p, i) -> { at[i] := 1; again(i + 1, i + m) }
+        else -> again(i + 1, e)
+    }
+    c = occurs.count(at, 1)
+    if c > 2^31 - 10 { abandon("split.cut: more pieces than a table holds on every target") } else { () }
+    var t := array { "" : _ ∈ 0..c }
+    loop i = 0, a = 0, k = 0 invariant 0 <= a && a <= i && i <= n && len(t) == c + 1 && len(at) == n && c == sort.count(at, n, 1) && 0 <= k && k <= sort.count(at, i, 1) {
+        i >= n -> { assert k <= c; t[k] := text.part(b, a, n); t }
+        at[i] == 1 && i <= n - m && m > 0 -> {
+            assert occurs.grows(at, i + 1, n, 1)
+            assert occurs.grows(at, i + 1, i + m, 1)
+            t[k] := text.part(b, a, i)
+            again(i + m, i + m, k + 1)
+        }
+        else -> { assert occurs.grows(at, i, n, 1); again(i + 1, a, k) }
+    }
+}
+
+pub fn fits(t ∈ Array(String), sep ∈ String) (Bool) {
+    p = utf8_encode(sep)
+    m = len(t)
+    m > 0 && loop i = 0 {
+        i >= m -> true
+        else -> {
+            b = utf8_encode(if i == m - 1 { t[i] } else { t[i] ++ sep })
+            f = next(b, p)
+            if (if i == m - 1 { f == len(b) } else { f == len(b) - len(p) }) { again(i + 1) } else { false }
+        }
+    }
+}
+
+pub fn join(t ∈ Array(String), sep ∈ String) (String) where fits(t, sep) {
+    loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { sep }) ++ t[i]) }
+}

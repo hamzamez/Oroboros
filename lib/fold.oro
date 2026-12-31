@@ -1,0 +1,280 @@
+// fold: ONE PASS OVER A TABLE, MADE OF PARTS. The elements are taken first to last.
+//
+//   use fold
+//   total         = fold.over(t, fold.sum())
+//   (n, most)     = fold.over(t, fold.both(fold.count(), fold.greatest()))                             one pass, two answers
+//   large         = fold.over(sales, fold.keeping(fn(s) { s.amount > 500 })(fold.count()))         a stage before a fold is a fold
+//   longest       = fold.over(roads, fold.of(algebra.greatest(0)))                           any way to put two together (algebra)
+//   by_region     = fold.over(sales, fold.by(8, fn(s) { s.region }, fold.count()))           a fold for each group
+//
+// WHAT IT IS. A fold is a state it starts from, a step that takes an element in, and an answer read off the state. What is done
+// here to folds gives folds: `both` runs two at once and answers the pair, `mapping(f)` and `keeping(p)` stand before one and
+// change or drop what it is given, `by` runs one for each group. Whatever is made of them is one loop over the table: a fold is a
+// value of the compiler's, and nothing of it is left in the program.
+//
+// TWO FOLDS IN ONE PASS ANSWER WHAT THEY ANSWER IN TWO: over(t, both(m, n)) is (over(t, m), over(t, n)).
+//
+// A FOLD SAYS WHAT ITS STATE MEANS, and `over` proves it of the loop, so that a program that uses one may claim it:
+//
+//   fn revenue(t ∈ Array(Sale)) (r ∈ Int) ensure r == fold.total(array { t[i].amount : i ∈ 0..len(t) - 1 }, len(t)) {
+//       fold.over(t, fold.mapping(fn(s) { s.amount })(fold.sum()))
+//   }
+//
+// (The table is written as the elements the fold is given, one by one, also where that is t itself.)
+// `both` says what its two folds say. A stage says what the fold after it says of the elements as they come out of the stage, and
+// `by` says it of each group's. So a claim is written once, in the smallest fold, and holds in every pass it is a part of.
+//
+// A FOLD THAT JOINS has a `join`: of the states of two tables it makes the state of the one after the other. That is what lets the
+// whole be had from its pieces, `joined`, or from groups, `of_groups`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s; of groups, `first` and `last` do not either.
+
+use algebra
+
+// ---- what a fold says ------------------------------------------------------
+
+// t[0] + … + t[n - 1]
+pub fn total(t ∈ Array(Int), n ∈ Nat) (Int) { algebra.folded(t, n, algebra.sum) }
+
+// the same of the elements in group g alone, group[k] being the group t[k] is in
+pub fn total_in(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat) (Int) { algebra.folded_among(t, group, g, n, algebra.sum) }
+
+// What a fold has seen, s: the first `upto` of `size` elements, the k-th as it comes to the fold `at(k)`, where `has(k)`, and of
+// those only group g's where the pass is parted in groups. `sifted` is whether a stage may have left one out.
+
+// f of each element seen, added up. For a proof.
+pub fn added(s, f) {
+    if s.parted { total_in(taken(s, f), array { s.group(k) : k ∈ 0..s.size - 1 }, s.g, s.upto) } else { total(taken(s, f), s.upto) }
+}
+// the elements seen, put together by m. What was left out is in no group, -1. For a proof.
+pub fn together(s, m) {
+    v = array { s.at(k) : k ∈ 0..s.size - 1 }
+    if s.parted || s.sifted { algebra.folded_among(v, array { if s.has(k) { s.group(k) } else { -1 } : k ∈ 0..s.size - 1 }, s.g, s.upto, m) } else { algebra.folded(v, s.upto, m) }
+}
+fn taken(s, f) { array { if s.has(k) { f(s.at(k)) } else { 0 } : k ∈ 0..s.size - 1 } }
+
+// whether the k-th is one of them. For a proof.
+pub fn there(s, k) { if s.parted { s.has(k) && s.group(k) == s.g } else { s.has(k) } }
+
+// ---- a fold ----------------------------------------------------------------
+
+// A fold of a state that is a value, from what it is:
+//   start()     the state of no element
+//   step(a, x)  the state with x taken in
+//   join(a, b)  the state of the elements a is of, and then those b is of
+//   full(a)     whether no element can change a, where the pass may stop
+//   holds(a)    what is true of every state
+//   says(a, s)  what a is, of what was seen
+//   answer(a)   what is answered
+// a fold of its parts, all it can do added: for a fold written by hand, as next/stat's
+pub fn made(f) {
+    record { start : f.start, step : f.step, join : f.join, full : f.full, holds : f.holds, says : f.says, answer : f.answer, open : opened(f) }
+}
+
+// the state in a cell of its own, one for each pass that is opened
+fn opened(f) { fn() {
+    var a := f.start()
+    record {
+        put : fn(x) { a := f.step(a, x) },
+        full : fn() { f.full(a) },
+        says : fn(s) { f.holds(a) && f.says(a, s) },
+        answer : fn() { f.answer(a) }
+    }
+} }
+
+// A fold of a program's own, from where it starts and how it takes an element in. It says nothing and does not join.
+pub fn from(start, step) {
+    m = record { start : fn() { start }, step : step, full : fn(a) { false }, holds : fn(a) { true }, says : fn(a, s) { true }, answer : fn(a) { a } }
+    record { start : m.start, step : m.step, full : m.full, holds : m.holds, says : m.says, answer : m.answer, open : opened(m) }
+}
+
+fn plain(start, step, join, says) {
+    made(record { start : fn() { start }, step : step, join : join, full : fn(a) { false }, holds : fn(a) { true }, says : says, answer : fn(a) { a } })
+}
+
+// Any way to put two whole numbers together, a record of algebra's: from what changes nothing, each element put with those before it. In groups 0..n - 1, and what `keeping` leaves
+// out counts for nothing. Whoever puts the states of two tables together, `joined`, asks that grouping does not matter.
+pub fn of(m) { plain(m.unit, m.op, m.op, fn(a, s) { a == together(s, m) }) }
+
+pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { x }) }) }
+
+// how many
+pub fn count() { plain(0, fn(a, x) { a + 1 }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { 1 }) }) }
+
+// the greatest, and the least, 'none where there is none. (Of numbers from lo on, with lo for none, it is of(algebra.greatest(lo)).)
+pub fn greatest() { best(fn(x, y) { x > y }, fn(x, y) { x <= y }) }
+pub fn least() { best(fn(x, y) { x < y }, fn(x, y) { x >= y }) }
+
+// the one that none is better than, the first of those that are alike; `under(x, y)` is that x is no better than y
+fn best(better, under) {
+    m = record {
+        start : fn() { 'none },
+        step : fn(a, x) { case a { 'none -> 'some(x); 'some(y) -> 'some(if better(x, y) { x } else { y }) } },
+        join : fn(a, b) { case b { 'none -> a; 'some(y) -> case a { 'none -> 'some(y); 'some(x) -> 'some(if better(y, x) { y } else { x }) } } },
+        full : fn(a) { false }, holds : fn(a) { true }, answer : fn(a) { a },
+        says : fn(a, s) {
+            (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ (case a { 'none -> false; 'some(x) -> under(s.at(k), x) })) &&
+                (case a { 'none -> true; 'some(x) -> ∃ k ∈ 0..s.upto - 1 : there(s, k) && s.at(k) == x })
+        }
+    }
+    made(m)
+}
+
+// whether p is so of one of them, and of every one. The pass stops where it is known.
+pub fn any(p) {
+    made(record {
+        start : fn() { false }, step : fn(a, x) { a || p(x) }, join : fn(a, b) { a || b }, full : fn(a) { a }, holds : fn(a) { true },
+        says : fn(a, s) { (a ⇒ (∃ k ∈ 0..s.upto - 1 : there(s, k) && p(s.at(k)))) && (!a ⇒ (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ !p(s.at(k)))) },
+        answer : fn(a) { a }
+    })
+}
+
+pub fn all(p) {
+    made(record {
+        start : fn() { true }, step : fn(a, x) { a && p(x) }, join : fn(a, b) { a && b }, full : fn(a) { !a }, holds : fn(a) { true },
+        says : fn(a, s) { (a ⇒ (∀ k ∈ 0..s.upto - 1 : there(s, k) ⇒ p(s.at(k)))) && (!a ⇒ (∃ k ∈ 0..s.upto - 1 : there(s, k) && !p(s.at(k)))) },
+        answer : fn(a) { a }
+    })
+}
+
+// the first one and the last one, 'none where there is none
+pub fn first() {
+    made(record {
+        start : fn() { 'none }, step : fn(a, x) { either(a, 'some(x)) }, join : fn(a, b) { either(a, b) },
+        full : fn(a) { case a { 'none -> false; 'some(x) -> true } }, holds : fn(a) { true }, says : fn(a, s) { true }, answer : fn(a) { a }
+    })
+}
+pub fn last() { plain('none, fn(a, x) { 'some(x) }, fn(a, b) { either(b, a) }, fn(a, s) { true }) }
+fn either(a, b) { case a { 'none -> b; 'some(x) -> 'some(x) } }
+
+// ---- folds made of folds ---------------------------------------------------
+
+// both in one pass, the answer the pair of theirs
+pub fn both(m, n) {
+    record {
+        start : fn() { (m.start(), n.start()) },
+        step : fn(a, x) { (p, q) = a; (m.step(p, x), n.step(q, x)) },
+        join : fn(a, b) { (p, q) = a; (u, v) = b; (m.join(p, u), n.join(q, v)) },
+        full : fn(a) { (p, q) = a; m.full(p) && n.full(q) },
+        holds : fn(a) { (p, q) = a; m.holds(p) && n.holds(q) },
+        says : fn(a, s) { (p, q) = a; m.says(p, s) && n.says(q, s) },
+        answer : fn(a) { (p, q) = a; (m.answer(p), n.answer(q)) },
+        open : fn() {
+            p = m.open()
+            q = n.open()
+            record {
+                put : fn(x) { p.put(x); q.put(x) },
+                full : fn() { p.full() && q.full() },
+                says : fn(s) { p.says(s) && q.says(s) },
+                answer : fn() { (p.answer(), q.answer()) }
+            }
+        }
+    }
+}
+
+// a stage: each element changed by f before the fold is given it
+pub fn mapping(f) { fn(m) {
+    m with {
+        step : fn(a, x) { m.step(a, f(x)) },
+        says : fn(a, s) { m.says(a, s with { at : fn(k) { f(s.at(k)) } }) },
+        open : fn() {
+            p = m.open()
+            p with {
+                put : fn(x) { p.put(f(x)) },
+                says : fn(s) { p.says(s with { at : fn(k) { f(s.at(k)) } }) }
+            }
+        }
+    }
+} }
+
+// a stage: the elements p is so of, and no others
+pub fn keeping(p) { fn(m) {
+    m with {
+        step : fn(a, x) { if p(x) { m.step(a, x) } else { a } },
+        says : fn(a, s) { m.says(a, s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) },
+        open : fn() {
+            q = m.open()
+            q with {
+                put : fn(x) { if p(x) { q.put(x) } else { () } },
+                says : fn(s) { q.says(s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) }
+            }
+        }
+    }
+} }
+
+// one stage and then another
+pub fn then(s, t) { fn(m) { s(t(m)) } }
+
+// m for each of the groups 0..n - 1, the element x being in group key(x): the table of their answers
+pub fn by(n, key, m) {
+    record { open : fn() {
+        var a := array { m.start() : _ ∈ 0..n - 1 }
+        record {
+            put : fn(x) { g = key(x); a[g] := m.step(a[g], x) },
+            full : fn() { false },
+            says : fn(s) { ∀ g ∈ 0..n - 1 : m.holds(a[g]) && m.says(a[g], s with { parted : true, group : fn(k) { key(s.at(k)) }, g : g }) },
+            answer : fn() { alloc(array { m.answer(a[g]) : g ∈ 0..n - 1 }) }
+        }
+    } }
+}
+
+// the first k in c's order, the first first, of two beside each other the one that came first; all of them where there are fewer.
+// For a k that is small: an element that is among the first so far moves each it comes before.
+pub fn top(k, c) {
+    record { open : fn() {
+        var b := array { 0 : _ ∈ 0..k - 1 }
+        var n := 0
+        record {
+            put : fn(x) {
+                if n < k || c(x, b[k - 1]) < 0 {
+                    last = if n < k { n } else { k - 1 }
+                    at = loop p = last
+                        invariant 0 <= p && p <= last && (∀ q ∈ p + 1..last : c(x, b[q]) < 0) &&
+                            (∀ u ∈ 0..last : ∀ v ∈ 0..last : u != p && v != p && u <= v ⇒ c(b[u], b[v]) <= 0)
+                    {
+                        p > 0 && c(x, b[p - 1]) < 0 -> { b[p] := b[p - 1]; again(p - 1) }
+                        else -> p
+                    }
+                    b[at] := x
+                    n := last + 1
+                } else { () }
+            },
+            full : fn() { false },
+            says : fn(s) { 0 <= n && n <= k && (∀ p ∈ 0..n - 1 : ∀ q ∈ 0..n - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) },
+            answer : fn() { alloc(array { b[p] : p ∈ 0..n - 1 }) }
+        }
+    } }
+}
+
+// ---- running one -----------------------------------------------------------
+
+// m over t's elements, the first first
+pub fn over(t, m) {
+    a = m.open()
+    loop i = 0 invariant 0 <= i && i <= len(t) &&
+        a.says(record { size : len(t), upto : i, at : fn(k) { t[k] }, has : fn(k) { true }, parted : false, sifted : false, group : fn(k) { 0 }, g : 0 })
+    {
+        i >= len(t) -> a.answer()
+        a.full() -> a.answer()
+        else -> { a.put(t[i]); again(i + 1) }
+    }
+}
+
+// WHAT WAS TAKEN IN PARTS, PUT TOGETHER: t holds what m came to in each part.
+//
+// `joined` is of pieces of one table that follow each other, and rests on it that it does not matter which two are put together first, and that a part with nothing in it adds nothing.
+// `of_groups` is of groups, `by`'s table, and rests also on it that the order does not matter: a group brings together elements that were not side by side. A sum has both,
+// texts one after another only the first, and so `last` of groups is refused: the last group with one in it need not have the last. Each asks its laws of m where it is used.
+pub fn joined(t, m) { together_by(t, m, fn(a, b) { true }) }
+pub fn of_groups(t, m) { together_by(t, m, fn(a, b) { m.join(a, b) == m.join(b, a) }) }
+
+// `also` is what is asked of two states beside the laws of `joined`
+fn together_by(t, m, also) {
+    loop i = 0, a = m.start() invariant 0 <= i && i <= len(t) && m.holds(a) {
+        i >= len(t) -> m.answer(a)
+        else -> {
+            assert m.join(m.start(), t[i]) == t[i] && m.join(t[i], m.start()) == t[i]
+            assert also(a, t[i])
+            assert ∀ k ∈ 0..len(t) - 1 : m.join(m.join(a, t[i]), t[k]) == m.join(a, m.join(t[i], t[k]))
+            again(i + 1, m.join(a, t[i]))
+        }
+    }
+}

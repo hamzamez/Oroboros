@@ -8,13 +8,13 @@
 // WHAT IS PROVEN. That a roll is in order is the merge's to ask and `roll`'s to prove: its minutes only go on. That the ledger is
 // in order is the merge's promise, and the search asks for it.
 //
-// A PROGRAM THAT NEEDED sort's `merge`, `run` and `first`, and next/fold. The week is made by a generator, so every target prints the same.
+// A PROGRAM THAT NEEDED sort's `merge`, `run` and `first`, and fold. The week is made by a generator, so every target prints the same.
 use io
 use num
 use order
 use sort
-use next/algebra
-use next/fold
+use algebra
+use fold
 
 N    = 118      // the sales of a till
 DAY  = 1440

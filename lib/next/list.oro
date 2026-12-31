@@ -8,7 +8,7 @@
 //   p.head(m)                           the first, where m is not empty
 //   p.tail(m)                           the others, a list there is already, where m is not empty
 //   case p.open(m) { 'none -> …; 'some((x, rest)) -> … }              both at once, and what to do with an empty one
-//   p.fold(m, 0, fn(s, x) { s + x })    from the first to the last; p.over(m, fold.greatest()) the same with a fold of next/fold
+//   p.fold(m, 0, fn(s, x) { s + x })    from the first to the last; p.over(m, fold.greatest()) the same with a fold of fold
 //   p.map(m, f)   p.reverse(m)   p.append(l, m)                       new lists; append copies l and goes on with m itself
 //   p.table(m)   p.onto(t, m)           a list as a table, and the things of a table before a list
 //   p.clear()                           no list is any more, and the room is there again
@@ -16,7 +16,7 @@
 // A list is a number: which pair of its pool is its first, 0 where it is empty. So it goes wherever a number goes, in a table, a record or another list, and says nothing without its pool. Of a list of another pool,
 // or from before `clear`, only the number can be asked, `p.has(l)`. A loop that makes lists says `p.ok() && p.has(l)` in its invariant, and of a table of them `∀ k ∈ 0..n - 1 : p.has(t[k])`.
 //
-// WHAT IT IS. A finite sequence of things of one set, as next/sequence is: the free monoid over the set, here in its other presentation, a list being empty or a thing before a list. WHICH OF THE TWO: a sequence has room at its end, finds
+// WHAT IT IS. A finite sequence of things of one set, as sequence is: the free monoid over the set, here in its other presentation, a list being empty or a thing before a list. WHICH OF THE TWO: a sequence has room at its end, finds
 // its k-th at once, and is one thing that changes. A list has room at its front, finds its k-th by going there, and never changes: whoever has one keeps it, whatever others put before it. Take this one where many go on from
 // one, each its own way: the ways of a search, the names around a place in a program, what there was before each change. Else take a sequence, or a table.
 //
@@ -28,8 +28,8 @@
 //
 // HOW IT IS HELD. Pair k has its thing at heads[k] and its tail at tails[k], which is less than k. So a list has no more things than its number says, and a walk here counts down from that number beside the list it is at: the compiler sees that
 // it ends. A program's own loop over tails ends for the same reason, and the compiler says so where it counts too.
-use next/chars
-use next/fold
+use chars
+use fold
 use result
 
 // ---- a pool as one value, where a function is to be given it, or a program to prove what is in it ----------------------------------------------

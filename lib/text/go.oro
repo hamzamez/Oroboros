@@ -1,0 +1,7 @@
+// text on Go, whose strings are UTF-8: nothing is copied
+provides go text/host {
+    use go/strings
+
+    pub fn begins(s ∈ String, p ∈ String) (Bool) { strings.HasPrefix(s, p) }
+    pub fn ends(s ∈ String, p ∈ String) (Bool) { strings.HasSuffix(s, p) }
+}

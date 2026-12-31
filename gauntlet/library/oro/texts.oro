@@ -1,6 +1,6 @@
-// texts: n lines, each without its blanks, in small letters, and asked how it begins and ends: lib/next/texts.oro.
+// texts: n lines, each without its blanks, in small letters, and asked how it begins and ends: lib/text.oro.
 use bench
-use next/texts
+use text
 
 export fn main() {
     n = bench.given(1, 1..2^20)
@@ -22,9 +22,9 @@ export fn main() {
     bench.times(fn(r) {
         loop i = 0, x = r mod 1000 invariant 0 <= i {
             i < n -> {
-                t = texts.lower(texts.trimmed(line[i]))
+                t = text.lower(text.trimmed(line[i]))
                 b = utf8_encode(t)
-                again(i + 1, (x * 3 + len(b) + (if len(b) > 7 { b[7] } else { 0 }) + (if texts.begins(t, "ab") { 1 } else { 0 }) + (if texts.ends(t, "yz") { 2 } else { 0 })) mod 2^31)
+                again(i + 1, (x * 3 + len(b) + (if len(b) > 7 { b[7] } else { 0 }) + (if text.begins(t, "ab") { 1 } else { 0 }) + (if text.ends(t, "yz") { 2 } else { 0 })) mod 2^31)
             }
             else -> x
         }

@@ -69,7 +69,7 @@ func relateHolds(t *testing.T, src, want, file string, faults ...[2]string) {
 		if err := os.CopyFS(dir, os.DirFS("../../lib")); err != nil {
 			t.Fatal(err)
 		}
-		path := filepath.Join(dir, "next", file)
+		path := inLibrary(t, dir, file)
 		b, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -390,7 +390,7 @@ func TestARuleThatIsNoneIsRefusedWhereItIsWrong(t *testing.T) {
 
 // THE WAYS: the best over all ways, against the best over all walks of at most n edges, made one edge at a time by the definition.
 
-const waysProgram = `use next/ways
+const waysProgram = `use ways
 use io
 ` + drawing + `
 fn roads(s0, m) {
@@ -518,9 +518,9 @@ func TestTheBestOfAllWays(t *testing.T) {
 func TestAChoiceOfWaysThatHasNoBestIsRefused(t *testing.T) {
 	t.Parallel()
 	// the most over roads that multiply: round and round is more, so being here already is not the best of all; no way at all is 0, and stays it whatever follows
-	got := relateRun(t, "../../lib", "use next/algebra\nuse next/ways\nuse io\nexport fn main() { d = ways.close(array { 0 : i ∈ 0..3 }, 2, algebra.semiring(algebra.greatest(0), "+
+	got := relateRun(t, "../../lib", "use algebra\nuse ways\nuse io\nexport fn main() { d = ways.close(array { 0 : i ∈ 0..3 }, 2, algebra.semiring(algebra.greatest(0), "+
 		"algebra.monoid(1, fn(a, b) { if a == 0 || b == 0 { 0 } else { if a == 1 { b } else { if b == 1 { a } else { ways.FAR } } } }))); io.print_int(len(d)) }\n", "go")
-	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "`next/ways`.none_better(") {
+	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "`ways`.none_better(") {
 		t.Errorf("the longest of ways that go round is taken: %s", got)
 	}
 }

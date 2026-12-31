@@ -12,7 +12,7 @@
 use int
 use io
 use next/call
-use next/fold
+use fold
 use next/pool
 use next/server
 use supervise

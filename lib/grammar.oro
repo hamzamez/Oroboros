@@ -31,7 +31,7 @@
 // operators need; and `grammar.peg { … }` is a grammar as people write one,
 // with its operators by levels.
 
-use next/chars
+use chars
 use result
 
 // the machine's instructions: a sum, each tag's payload its own set (ADR 0247)

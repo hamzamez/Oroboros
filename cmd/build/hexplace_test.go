@@ -10,11 +10,11 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// hexPlaces says of each of its arguments what lib/next/hex.oro's read and decode answer.
+// hexPlaces says of each of its arguments what lib/hex.oro's read and decode answer.
 const hexPlaces = `use io
 use os
 use result
-use next/hex
+use hex
 fn said(b ∈ Array(0..255)) (String) { if len(b) > 1000 { "?" } else { hex.text(b) } }
 export fn main() {
     a = os.Args()

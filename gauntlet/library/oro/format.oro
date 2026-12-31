@@ -1,6 +1,6 @@
-// format: n numbers as a person reads them, 1,234,567 set to a width, and in base 16: lib/next/format.oro.
+// format: n numbers as a person reads them, 1,234,567 set to a width, and in base 16: lib/format.oro.
 use bench
-use next/format
+use format
 
 export fn main() {
     n = bench.given(1, 1..2^20)

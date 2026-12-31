@@ -11,7 +11,7 @@
 // A word may be come to again by another ladder that is as long as the first, and by no longer one. So the ladders found are the shortest, and all of them.
 use io
 use next/list
-use next/sequence
+use sequence
 use text (text)
 
 WORDS = 71

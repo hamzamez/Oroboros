@@ -71,6 +71,13 @@ NAME.member         a member, by the alias
 the compiler says which targets accept it. A host type's methods are a companion's, `go/strings/Replacer`
 ([theories.md](theories.md) §4).
 
+### 3.2 Which file a path is
+
+`use p` is `p.oro` on the search path: the folder of the program, and then the libraries ([ADR 0326](../decisions/0326-the-library-leaves-next.md)).
+- **A name is looked up from where it is written.** The folder of the program is on the path of the program's own files alone. What a module of a library uses is a library's, whatever file of that name stands beside the program.
+- **One path is one module in a program.** Where the program uses a file of its own and a library's module needs the library's of that path, both files are named and the program is refused.
+- **A program is no module**, so no `use` names the file being compiled: `fold.oro` that says `use fold` has the library's.
+
 ## 4. What a target declares
 
 A target's modules are declared in its files and need no library file: a `use` with no file on the search path and a target that provides it
@@ -137,5 +144,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `m.b`, b not `pub` | *"module m defines b and does not make it `pub`: a declaration is private to its module unless marked `pub`"* |
 | `m.a` with no `use m` | *"m is not imported: add `use m` or `use PATH as m`"* |
 | `use nosuch/thing`, and a name of it | *"`use nosuch/thing` matched no file on the search path and this target provides no module nosuch/thing either, so every name from it is unbound. Check the path."* |
+| `use sort` beside a `sort.oro` of the program's own, and `sort.count` | *"module sort has no member count. It is work/sort.oro, which is found before lib/sort.oro: give the first another name to use the second"* |
+| `use chars` and `use format`, beside a `chars.oro` of the program's own | *"chars is two modules here: work/chars.oro, which the program uses, and lib/chars.oro, which the library's format uses. A path names one module (ADR 0166): give the first another name"* |
 | `use go/strings` and `use go/bytes as strings` | *"the program binds strings to both go/strings and go/bytes — give one of them a different alias"* |
 | `export fn a`, called by `export fn b` | **accepted**: an entry point is a definition too |

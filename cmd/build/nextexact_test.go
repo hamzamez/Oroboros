@@ -9,11 +9,11 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// EXACT NUMBERS: next/exact's determinant and solution held on random matrices to elimination over math/big's fractions, which shares nothing with Bareiss' but the answer; and residue.factors' product.
+// EXACT NUMBERS: exact's determinant and solution held on random matrices to elimination over math/big's fractions, which shares nothing with Bareiss' but the answer; and residue.factors' product.
 
 // It draws numbers of a few digits, a third of them 0, and in every fourth matrix of up to 47 bits; every third matrix has a row that is the sum of two others.
-const exactProgram = `use next/exact
-use next/matrix
+const exactProgram = `use exact
+use matrix
 use io
 ` + wording + `
 fn drawn(k ∈ Nat, rows ∈ 1..7, cols ∈ 1..8, s0 ∈ 1..2147483646) {
@@ -146,15 +146,15 @@ func TestWhatExactNumbersClaimIsProven(t *testing.T) {
 		return
 	}
 	const (
-		solve = `use next/exact
-use next/matrix
+		solve = `use exact
+use matrix
 use io
 export fn main() {
     (d, y) = exact.solve(matrix.of(3, 3, fn(i, j) { (i + 2) * (j + 3) mod 7 + i }), array { 1, 2, 3 })
     io.print_line(decimal(d) ++ " " ++ decimal(y[0]))
 }
 `
-		parts = `use next/residue
+		parts = `use residue
 use io
 export fn main() { loop n = 60 { n > 61 -> (); else -> { (t, m) = residue.factors(n); io.print_line(decimal(m)); again(n + 1) } } }
 `

@@ -15,7 +15,7 @@ import (
 // claims having been asked at the first heap's. The heap is the one of numbers the library had then (testdata), whose pop reaches the step limit where the loop is tried.
 func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	planted.Beside(t)
-	const with = "use next/heap\nuse io\n" +
+	const with = "use heap\nuse io\n" +
 		"fn last_digit(x ∈ Nat, y ∈ Nat) (Int) { if x % 10 != y % 10 { x % 10 - y % 10 } else { x - y } }\n" +
 		"fn lent(use_it) { use_it(heap.new(0..99, 0, 9, last_digit)) }\n" // the part that is staged is a function that is given
 	const loop = "        q.push(34)\n        q.push(7)\n        loop i = 0 invariant 0 <= i && q.ok() { q.size() > 0 -> { io.print_int(q.pop()); again(i + 1) }; else -> () }\n"
@@ -36,7 +36,7 @@ func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := strings.NewReplacer("next/heap", "held/heap", "heap.new(0..99, 0, 9, last_digit)", "heap.new(9, 100, last_digit)").Replace(program("n + 50"))
+	src := strings.NewReplacer("heap", "held/heap", "heap.new(0..99, 0, 9, last_digit)", "heap.new(9, 100, last_digit)").Replace(program("n + 50"))
 	asked := func() string {
 		_, err := surfaceGen(t, "go", map[string]string{"held/heap.oro": string(heap), "p.oro": src})
 		return errText(err)

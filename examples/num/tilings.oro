@@ -5,10 +5,10 @@
 // nothing sticking out at either end are its first number. A power is had in as many products as n has binary digits: a floor 10^18 long in 60 or so
 // and as many again, where a row at a time would never end.
 //
-// A PROGRAM THAT NEEDED a matrix's power, over words modulo a prime (next/matrix, next/power).
+// A PROGRAM THAT NEEDED a matrix's power, over words modulo a prime (matrix, power).
 use io
-use next/algebra
-use next/matrix
+use algebra
+use matrix
 
 P    = 998244353
 WIDE = 6

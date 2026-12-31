@@ -1,7 +1,7 @@
-// fold: one pass over n numbers with four answers, one of them for each of eight groups: lib/next/fold.oro.
+// fold: one pass over n numbers with four answers, one of them for each of eight groups: lib/fold.oro.
 use bench
-use next/algebra
-use next/fold
+use algebra
+use fold
 
 export fn main() {
     n = bench.given(1, 1..2^20)

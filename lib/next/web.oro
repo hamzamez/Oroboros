@@ -38,7 +38,7 @@
 //   - From https to http a redirect is followed or not as the host likes. Two headers of one name are told in the server's order; of a header that goes on in a second line, which HTTP gave up, nothing is said.
 //
 // Not here yet: anything but GET, headers of the program's own, a body by parts. A host's own modules have them: go/net/http, windows/winhttp, browser/window.
-use next/chars
+use chars
 use next/web/host
 use result
 

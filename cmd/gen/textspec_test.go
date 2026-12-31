@@ -14,7 +14,7 @@ func TestAFunctionOfTheLogicMayBeInTexts(t *testing.T) {
 	const up = "fn up(n ∈ Nat) (String) { if n == 0 { \"\" } else { up(n - 1) } }\nfn none(n ∈ Nat) () ensure up(n) == \"\" { if n > 0 { assert none(n - 1) } }\n"
 	of := func(s string) string { return up + "export fn f(n ∈ 0..9) (Int) { " + s + "; 1 }\n" }
 	all := func(step string) string {
-		return "use next/algebra\n" +
+		return "use algebra\n" +
 			"export fn all(t ∈ Array(String)) (r ∈ String) ensure r == algebra.folded(String, t, len(t), algebra.monoid(\"\", fn(a, b) { a ++ b })) {\n    loop i = 0, s = \"\" invariant 0 <= i && i <= len(t) && s == algebra.folded(String, t, i, algebra.monoid(\"\", fn(a, b) { a ++ b })) { i >= len(t) -> s; else -> again(i + 1, " + step + ") }\n}\n"
 	}
 	logicAsk(t, []logicCase{
@@ -38,7 +38,7 @@ func TestAFunctionOfTheLogicIsAtTextsWhereItsBodyIs(t *testing.T) {
 			"fn L(S, x ∈ S, n ∈ Nat) () ensure f(S, x, n) == f(S, x, 0) { if n > 0 { assert L(S, x, n - 1) } }\n" +
 			"fn M(n ∈ Nat) () ensure f(" + set + ", " + x + ", n) == " + is + " { assert L(" + set + ", " + x + ", n) }\nexport fn g(n ∈ 0..9) (Int) { n }\n"
 	}
-	const sums = "use next/algebra\nfn f(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(f(S, t, n - 1, m), t[n - 1]) } }\n" +
+	const sums = "use algebra\nfn f(S, t ∈ Array(S), n ∈ 0..len(t), m ∈ algebra.Way(S)) (S) { if n <= 0 { m.unit } else { m.op(f(S, t, n - 1, m), t[n - 1]) } }\n" +
 		"fn L(t ∈ Array(0..9), n ∈ 0..len(t)) () ensure f(0..9, t, n, record { unit : 0, op : fn(a, b) { a + b } }) <= 9 { }\nexport fn g(n ∈ 0..9) (Int) { n }\n"
 	const swaps = "fn L(S, x ∈ S, y ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure) () where ∀ a ∈ S : ∀ b ∈ S : op(a, b) == op(b, a) ensure op(x, y) == op(y, x) { }\n"
 	logicAsk(t, []logicCase{

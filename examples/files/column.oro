@@ -10,9 +10,9 @@
 //
 // Status 1 where the file is not read, is no sheet, has no such column, or holds a row whose amount is none: that is said with the row's line, and no sum is printed, since a sum with a hole in it is none.
 use io
-use next/console
+use console
 use next/csv
-use next/files
+use files
 use num
 use os
 use result

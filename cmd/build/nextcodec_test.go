@@ -56,7 +56,7 @@ func changedLibrary(t *testing.T, file, old, new string) string {
 	if err := os.CopyFS(dir, os.DirFS("../../lib")); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "next", file)
+	path := inLibrary(t, dir, file)
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +156,7 @@ func TestATableOfTextsReadsBackAsItWasWritten(t *testing.T) {
 	}
 	for _, f := range [][2]string{
 		// a quote within a field written once
-		{`b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i) ++ "\"")`, `b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i))`},
+		{`b[i] == 34 -> again(i + 1, i, w ++ text.part(b, a, i) ++ "\"")`, `b[i] == 34 -> again(i + 1, i, w ++ text.part(b, a, i))`},
 		// a lone carriage return left bare
 		{`b[i] == sep || b[i] == 10 || b[i] == 13 || b[i] == 34 -> true; else -> again(i + 1) }
     if !asks`, `b[i] == sep || b[i] == 10 || b[i] == 34 -> true; else -> again(i + 1) }
@@ -176,7 +176,7 @@ const csvTool = `use io
 use os
 use result
 use next/csv
-use next/hex
+use hex
 
 fn shown(s ∈ String) (String) { b = utf8_encode(s); if len(b) > 100000 { "?" } else { h = hex.encode(b); ascii(h, 0, len(h)) } }
 
@@ -286,10 +286,10 @@ func TestACsvFileIsReadAsGoReadsIt(t *testing.T) {
 
 // textsTool says what utf16, split and format make of texts of its own drawing, one line for each, and what they are, for Go to judge.
 const textsTool = `use io
-use next/format
-use next/hex
-use next/split
-use next/utf16
+use format
+use hex
+use split
+use utf16
 
 fn draw(x ∈ 1..2147483646) (r ∈ 1..2147483646) { y = 48271 * x % 2147483647; if y < 1 { 1 } else { y } }
 
@@ -441,7 +441,7 @@ func TestTextsInUnitsInPiecesAndInColumns(t *testing.T) {
 // A program that joins what may not fit is refused, and says so.
 func TestAJoinThatMayNotFitIsRefused(t *testing.T) {
 	t.Parallel()
-	const src = "use io\nuse os\nuse next/split\nexport fn main() {\n    a = os.Args()\n    io.print_line(split.join(a, \",\"))\n}\n"
+	const src = "use io\nuse os\nuse split\nexport fn main() {\n    a = os.Args()\n    io.print_line(split.join(a, \",\"))\n}\n"
 	_, err := nextProgram(t, "../../lib", src, "go")
 	if err == nil || !strings.Contains(err.Error(), "join requires") || !strings.Contains(err.Error(), "fits") {
 		t.Errorf("a join of the program's arguments: %v", err)
@@ -455,7 +455,7 @@ func TestAJoinThatMayNotFitIsRefused(t *testing.T) {
 func TestGroupingAndBasesAtTheirEdges(t *testing.T) {
 	t.Parallel()
 	const src = `use io
-use next/format
+use format
 fn text(i ∈ 0..15) (String) {
     case i {
         0 -> ""; 1 -> "-"; 2 -> "."; 3 -> "-1."; 4 -> "1.2.3"; 5 -> "1234é"; 6 -> "1234567.89é"; 7 -> "--1234"; 8 -> ".1234"; 9 -> "+1234"
@@ -514,7 +514,7 @@ export fn main() {
 // A TEXT KNOWN WHEN THE PROGRAM RUNS IS CUT ON EVERY TARGET: it may have a piece more than its length, which on windows32 is more than a table holds, and the program was refused (numeralwidth-2026-12-31).
 func TestATextIsCutOnEveryTarget(t *testing.T) {
 	t.Parallel()
-	const src = "use io\nuse int\nuse next/split\nuse time\nexport fn main() () {\n    s = if time.unix() < 0 { \"a\" } else { \"a b  c\" }\n    io.print_line(int.decimal(len(split.cut(s, \" \"))))\n}\n"
+	const src = "use io\nuse int\nuse split\nuse time\nexport fn main() () {\n    s = if time.unix() < 0 { \"a\" } else { \"a b  c\" }\n    io.print_line(int.decimal(len(split.cut(s, \" \"))))\n}\n"
 	for _, target := range []string{"go", "windows", "windows32"} {
 		if got, err := runOnMayFail(t, src, target); err != nil || got != "4" {
 			t.Errorf("%s: %q, %v; want 4", target, got, err)

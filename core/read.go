@@ -174,6 +174,9 @@ type Form struct {
 	Claims []Written
 	// Hides, on the first form of a module found on a search path, says which file it was read from where that hides another of its path, and "" where it hides none (SearchPath)
 	Hides func() string
+	// File is the module's file, on its first form; and Near finds what the module's own `use`s name where that is not what the program's do: of a library's file, in the libraries alone (source.go).
+	File string
+	Near Resolver
 }
 
 // Sum is a closed, finite, NON-RECURSIVE sum type — Σ over a finite index set,

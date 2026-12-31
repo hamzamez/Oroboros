@@ -1,10 +1,10 @@
 // copy FROM TO: the folder FROM and all that is in it, as a new folder TO. TO must not be there yet: nothing is ever written over. A file is copied by parts, so its size does
 // not matter; a link is told and not copied, for what it points to may be another place from there. How much was copied is said at the end, and the program ends with 1 where anything was not.
 use io
-use next/console
-use next/files
-use next/path
-use next/sequence
+use console
+use files
+use path
+use sequence
 use os
 use result
 

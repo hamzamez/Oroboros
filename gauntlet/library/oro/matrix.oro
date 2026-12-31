@@ -1,7 +1,7 @@
-// matrix: the product of two matrices of n rows and columns, of numbers modulo a prime: lib/next/matrix.oro.
+// matrix: the product of two matrices of n rows and columns, of numbers modulo a prime: lib/matrix.oro.
 use bench
-use next/algebra
-use next/matrix
+use algebra
+use matrix
 
 P = 1000003
 

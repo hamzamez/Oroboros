@@ -36,7 +36,7 @@ func TestAClaimReadsALoopOfKnownRounds(t *testing.T) {
 	logicPlanted(t, &eval.PlantOpenedRoundLost, "a round that goes on is lost", every, "`assert`")
 }
 
-// A GUARD'S LOOP IS THE CLAIM'S: of the program's own values a claim's loop is not opened, for what a guard asked before the call is the loop (the merge check of 2026-12-30: next/split's join after its fits was refused where the table's length was known). And no
+// A GUARD'S LOOP IS THE CLAIM'S: of the program's own values a claim's loop is not opened, for what a guard asked before the call is the loop (the merge check of 2026-12-30: split's join after its fits was refused where the table's length was known). And no
 // loop with an effect is opened, whatever it speaks of.
 func TestAGuardsLoopIsTheClaims(t *testing.T) {
 	planted.Beside(t)
@@ -89,7 +89,7 @@ func TestAClaimOfDoublingTermsEnds(t *testing.T) {
 	}
 }
 
-// A LOOP THAT DOES NOT END IS OPENED ONCE in the opening it stands in (the merge check of 2026-12-30: next/format's columns, three loops over texts of no known length, took 4 GB and did not end). The rounds are counted, for the answer is the same:
+// A LOOP THAT DOES NOT END IS OPENED ONCE in the opening it stands in (the merge check of 2026-12-30: format's columns, three loops over texts of no known length, took 4 GB and did not end). The rounds are counted, for the answer is the same:
 // the claim is proven by the loops' promises either way.
 func TestALoopThatDoesNotEndIsOpenedOnce(t *testing.T) {
 	planted.Beside(t)

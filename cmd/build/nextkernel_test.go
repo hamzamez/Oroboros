@@ -4,14 +4,13 @@ import (
 	"fmt"
 	"math/big"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// WHAT A MATRIX TAKES TO NOTHING: next/exact's kernel, whose rows are held to be the one basis of { x ∈ ℤⁿ : a · x = 0 } of its shape, by a judge that shares nothing with it.
+// WHAT A MATRIX TAKES TO NOTHING: exact's kernel, whose rows are held to be the one basis of { x ∈ ℤⁿ : a · x = 0 } of its shape, by a judge that shares nothing with it.
 
 const kernelPrinted = `
 fn printed(k) {
@@ -26,8 +25,8 @@ fn printed(k) {
 // Kernels known without the library: of nothing lost, of all lost, of no equation, one that fractions do not find, of numbers with a common part two by two and none together, of numbers past the word, and a reaction's.
 func TestKernelsThatAreKnown(t *testing.T) {
 	t.Parallel()
-	const src = `use next/exact
-use next/matrix
+	const src = `use exact
+use matrix
 use io
 ` + kernelPrinted + `
 export fn main() {
@@ -70,8 +69,8 @@ func codecTargetsNamed() []string {
 }
 
 // It draws matrices of 1 to 5 rows and 1 to 6 columns: a third of the numbers 0 and the rest below 13, in every fifth matrix of up to 47 bits; in every third the last row is the first two's sum.
-const kernelProgram = `use next/exact
-use next/matrix
+const kernelProgram = `use exact
+use matrix
 use io
 ` + wording + kernelPrinted + `
 export fn main() {
@@ -196,7 +195,7 @@ func TestAKernelIsAllThatIsTakenToNothing(t *testing.T) {
 	}
 }
 
-// theBasis is whether the rows of ks are the basis of { x ∈ ℤⁿ : a · x = 0 } that next/exact says it answers, and whether some last number is above 1. FOUR THINGS SAY SO: each is taken to 0; there
+// theBasis is whether the rows of ks are the basis of { x ∈ ℤⁿ : a · x = 0 } that exact says it answers, and whether some last number is above 1. FOUR THINGS SAY SO: each is taken to 0; there
 // are n - rank(a) of them, which their last numbers, each further right, make independent; the largest minors have no part in common, so that nothing whole lies between them (a lattice is all the
 // whole points of its space where its elementary divisors are 1, whose product that is: Smith 1861); and the shape, which one basis has (Hermite 1851).
 func theBasis(a, ks [][]*big.Int) (bool, error) {
@@ -298,7 +297,7 @@ func TestWhatAKernelClaimsIsProven(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	const src = `use next/exact
+	const src = `use exact
 use io
 use os
 export fn main() {
@@ -309,7 +308,7 @@ export fn main() {
 `
 	asked := func(from, to string) string {
 		dir := changedLibrary(t, "exact.oro", from, to)
-		path := filepath.Join(dir, "next", "exact.oro")
+		path := inLibrary(t, dir, "exact.oro")
 		b, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

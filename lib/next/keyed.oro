@@ -9,7 +9,7 @@
 //   open.key(x)               the key x has, or had when it was last in it
 //   open.has(x)               whether x is in it
 //
-// next/heap holds numbers, any of them as often as it was put in, and what its order reads of one must not change while it is there. This holds each thing once at most,
+// heap holds numbers, any of them as often as it was put in, and what its order reads of one must not change while it is there. This holds each thing once at most,
 // and its key is what changes. A search that finds a better way to a place it has found before says so with `offer`, and needs room for the places and not for all the
 // ways that were found. The greatest first is a key of -k; an order that is no number is a rank, a thing's place in it (order.Preorder is the integers' order along one).
 //
@@ -31,7 +31,7 @@
 //
 // (`parent` is given, and not read where it is defined, for the proof's sake: of (k - 1) / 2 it asks two things alone, `Tree`, and read as it stands it is twice as dear to compile.)
 //
-// HOW. A heap (next/heap) that knows where each thing stands, so that one whose key changed is found at once and brought up or down from there (Dijkstra's search of
+// HOW. A heap (heap) that knows where each thing stands, so that one whose key changed is found at once and brought up or down from there (Dijkstra's search of
 // 1959 with Williams' heap of 1964, as Johnson has it, 1977). h is all the things, those in the heap first, and `place` its inverse: h[place[v]] = v and place[h[i]] = i.
 // So v is in it where place[v] < size, and nothing is ever looked for. The keys stand beside the things, a[i] = key[h[i]], so that two are compared where they stand.
 

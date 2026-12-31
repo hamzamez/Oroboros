@@ -3,7 +3,7 @@
 // The things are taken in the first ranking's order, and of each it is asked how many before it come after it in the other. That is a
 // count of a stretch of the other ranking while it fills: a Fenwick tree of counts (lib/next/fenwick.oro), n · log n for n things where
 // asking each pair is n · (n - 1) / 2.
-use next/algebra
+use algebra
 use next/fenwick
 use sort
 use io

@@ -9,12 +9,12 @@
 // So a is worked out over the integers, once, and answers for every number of colours: y with a · y = d · p, and then x = -y / d modulo n. Modulo n itself it
 // cannot be done by elimination where n is no prime: 2 is not 0 modulo 4 and nothing can be divided by it.
 //
-// A PROGRAM THAT NEEDED a determinant and a solution over the integers (next/exact), and the primes of a number (next/residue).
+// A PROGRAM THAT NEEDED a determinant and a solution over the integers (exact), and the primes of a number (residue).
 use io
 use int
-use next/exact
-use next/matrix
-use next/residue
+use exact
+use matrix
+use residue
 
 fn moves(w, h) { matrix.of(w * h, w * h, fn(i, j) { r = int.abs(i / w - j / w); c = int.abs(i % w - j % w); if r + c <= 1 { 1 } else { 0 } }) }
 

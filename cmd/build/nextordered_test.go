@@ -14,7 +14,7 @@ use num
 use os
 use sort
 use order
-use next/fold
+use fold
 
 fn next(s ∈ 0..2^31-2) (0..2^31-2) { s * 48271 mod (2^31 - 1) }
 
@@ -154,7 +154,7 @@ func TestTablesInOrder(t *testing.T) {
 	}
 	for _, f := range [][3]string{
 		{"sort.oro", "i < mid && j < len(t) && c(t[j], t[i]) < 0 ->", "i < mid && j < len(t) && c(t[j], t[i]) <= 0 ->"},
-		{"next/fold.oro", "if n < k || c(x, b[k - 1]) < 0 {", "if n < k {"},
+		{"fold.oro", "if n < k || c(x, b[k - 1]) < 0 {", "if n < k {"},
 	} {
 		got, err := seeded(t, orderedLaws, "go", libWith(t, f[0], f[1], f[2]), seed)
 		if err != nil {

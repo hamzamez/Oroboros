@@ -143,11 +143,11 @@ makes it real, and that is [g7](../derivations/g7-aliasing.md)'s open question.
 | `sqrt` | **1** | IEEE-754 requires correct rounding |
 | `dict-empty`, `dict-inc` | **1** behaviourally | impure; aliasing unchecked |
 | `proc/clock.micros`, `unix`, read as `time.micros`, `time.now` and `time.unix` | **1** by their laws alone | of two readings of `micros` the later is not less, on every target; `unix` is the wall's and has none. What is read is no function of the program, so no value of either is promised ([0286](../decisions/0286-a-message-may-be-sent-for-later.md); `gauntlet/differential/cases/time.oro`) |
-| `next/path`, `next/calendar` | **1** | functions of their arguments, on every target; `gauntlet/differential/cases/paths.oro`, `calendar.oro` |
-| `next/files`: `read`, `write`, `reading`, `writing`, `writing_new`, `about`, `list`, `folders`, `make`, `remove`, `remove_all`, `rename` | **1 by their laws**, where the host has files | the laws at the head of `lib/next/files.oro`, while nobody else changes the disk, asked of Go and of Windows on the disk itself (`cmd/build/worldfiles_test.go`). A page has none, and the program is refused there |
-| the last name of a new place, in `next/files` | **1 where `path.portable`** | elsewhere the host keeps it or `'no_name` says it does not |
-| `next/files`' `host_said`, `rename` over a folder, the kind of failure of a place under a file, `remove` of a file that is open | **2** | the host's answer, and said so in the file |
-| `next/console`: `read_line`, `variable`, `complain`, `finish` | **1** on Go and Windows | `TestTheConsoleIsLines`; letters outside ASCII typed at a Windows console are **2** |
+| `path`, `calendar` | **1** | functions of their arguments, on every target; `gauntlet/differential/cases/paths.oro`, `calendar.oro` |
+| `files`: `read`, `write`, `reading`, `writing`, `writing_new`, `about`, `list`, `folders`, `make`, `remove`, `remove_all`, `rename` | **1 by their laws**, where the host has files | the laws at the head of `lib/files.oro`, while nobody else changes the disk, asked of Go and of Windows on the disk itself (`cmd/build/worldfiles_test.go`). A page has none, and the program is refused there |
+| the last name of a new place, in `files` | **1 where `path.portable`** | elsewhere the host keeps it or `'no_name` says it does not |
+| `files`' `host_said`, `rename` over a folder, the kind of failure of a place under a file, `remove` of a file that is open | **2** | the host's answer, and said so in the file |
+| `console`: `read_line`, `variable`, `complain`, `finish` | **1** on Go and Windows | `TestTheConsoleIsLines`; letters outside ASCII typed at a Windows console are **2** |
 | `next/web`: `good`, `text`, `header`, `said` | **1** | `good` and `text` are functions of their arguments; `header` of a page is asked of Go, Windows, Node and Chrome |
 | `next/web`: `get` | **1 by its laws**, where the host has a client | the laws at the head of `lib/next/web.oro`, asked of servers that do each thing an answer may do (`cmd/build/nextweb_test.go`). The plain JVM has none, and the program is refused there |
 | the text in `'unanswered` and `'cut`, how soon after its time `'late` is told, whether other processes go on meanwhile, headers that break off, another site's answer in a page | **2** | said in the file, under WHERE THE HOSTS DIFFER |

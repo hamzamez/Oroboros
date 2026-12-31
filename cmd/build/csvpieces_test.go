@@ -19,7 +19,7 @@ import (
 // piecesTool makes sheets of its own drawing, right ones and wrong ones, reads each cut at random and whole, and says what it was and what was seen.
 const piecesTool = `use io
 use next/csv
-use next/hex
+use hex
 use result
 
 fn draw(x ∈ 1..2147483646) (r ∈ 1..2147483646) { y = 48271 * x % 2147483647; if y < 1 { 1 } else { y } }
@@ -281,8 +281,8 @@ func TestASheetIsItsPieces(t *testing.T) {
 const piecesFile = `use int
 use io
 use next/csv
-use next/files
-use next/hex
+use files
+use hex
 use os
 use result
 
@@ -419,7 +419,7 @@ export fn main() {
 		{"two pieces the wrong way round", strings.Replace(law, "csv.after(csv.after(0, x, 0, len(x), 44), y, 0, len(y), 44)", "csv.after(csv.after(0, y, 0, len(y), 44), x, 0, len(x), 44)", 1), "", "", "ensure"},
 		{"a law that asks nothing of the second piece", law, " && (∀ i ∈ 0..len(y) - 1 : t[len(x) + i] == y[i])\n    ensure after", "\n    ensure after", "cut"},
 		{"a quote within quotes that ends them", reader, "again(j + 1, 4, u, v, l, o)", "again(j + 1, 2, u, v, l, o)", "r == `next/csv`.after(q, b, i, j, sep)"},
-		{"a field asked for that may not be there", strings.Replace(reader, "if row.width() > 1 { row.at(1) } else { \"\" }", "row.at(1)", 1), "", "", "text requires"},
+		{"a field asked for that may not be there", strings.Replace(reader, "if row.width() > 1 { row.at(1) } else { \"\" }", "row.at(1)", 1), "", "", "at requires"},
 		{"a loop that does not say what it keeps", strings.Replace(reader, " && sheet.ok()", "", 1), "", "", "invariant"},
 	} {
 		lib := "../../lib"

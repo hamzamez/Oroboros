@@ -7,9 +7,9 @@
 // A line for each: the date in the order that sorts, its day of the week and of the year, and how the country writes it; and after the first, how many days it is from the one before. What begins with # is a spreadsheet's number, days since the
 // end of 1899 and the time as their part; a time alone is of the day 0, 30 December 1899.
 use int
-use next/calendar
-use next/format
-use next/texts
+use calendar
+use format
+use text
 use num
 use os
 use win/print
@@ -29,7 +29,7 @@ fn weekday(n) (String) { case { n == 0 -> "Sunday"; n == 1 -> "Monday"; n == 2 -
 fn read(s ∈ String, place) {
     b = utf8_encode(s)
     marked = len(b) > 0 && b[0] == 35
-    t = if marked { texts.part(b, 1, len(b)) } else { s }
+    t = if marked { text.part(b, 1, len(b)) } else { s }
     if !nulfree(t) { 'none } else {
         w = stringapiset.wide(t)
         (d, r) = if marked { oleauto.VarR8FromStr(w, place, winnls.LOCALE_NOUSEROVERRIDE) } else { oleauto.VarDateFromStr(w, place, winnls.LOCALE_NOUSEROVERRIDE) }

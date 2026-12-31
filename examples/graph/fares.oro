@@ -2,18 +2,18 @@
 //
 // Flights have a price and so many free seats. A journey costs what its flights cost together, and as many can take it as there are seats in its fullest flight; of two journeys one
 // takes the cheaper, or the one with more seats. These are two ways to put numbers together, one within the other, and each is said once: ways.shortest and ways.widest, records of
-// next/algebra's kind. ONE SUCH RECORD GOES TO THREE MODULES that know nothing of each other:
-//   next/matrix   the best by at most k flights is the table of the flights k times one after the other, a power
-//   next/ways     the best by any number of flights
-//   next/fold     the best of a row of answers, by the record's `plus` alone
+// algebra's kind. ONE SUCH RECORD GOES TO THREE MODULES that know nothing of each other:
+//   matrix   the best by at most k flights is the table of the flights k times one after the other, a power
+//   ways     the best by any number of flights
+//   fold     the best of a row of answers, by the record's `plus` alone
 // So what holds for prices holds for seats, and the program says "at most so many flights" once, for both.
 //
-// A PROGRAM THAT NEEDED next/algebra. The flights are made here, by a generator, so every target prints the same.
+// A PROGRAM THAT NEEDED algebra. The flights are made here, by a generator, so every target prints the same.
 use io
-use next/algebra
-use next/fold
-use next/matrix
-use next/ways
+use algebra
+use fold
+use matrix
+use ways
 
 CITIES  = 24
 FLIGHTS = 80

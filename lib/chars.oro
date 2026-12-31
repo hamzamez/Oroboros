@@ -1,0 +1,31 @@
+// chars: KINDS OF CHARACTERS, a digit, a letter, a blank: one place for what each of them is.
+//
+//   use chars
+//   chars.digit(c)      0 to 9
+//   chars.small(c)      a to z, chars.capital(c)  A to Z, chars.letter(c)  either
+//   chars.blank(c)      a space, a tab, a line's end, and whatever else moves the pen and writes nothing: 32, and 9 to 13
+//   chars.lower(c)      a capital's small letter, and any other character itself; chars.upper(c) the other way
+//   chars.value(c)      what c counts as a digit, "0" to "9" and then the letters of either case, 0 to 35; and 36 where c is no digit in any base
+//   chars.digit_of(v)   the character that counts v, the letters small: digit_of(11) is "b"
+//
+// c is a character's number, `b[i]` of a text's bytes among them.
+//
+// WHAT IT IS. A kind is a set of numbers, and what is said of sets is said of kinds by `||`, `&&` and `!`: a letter or a digit is `letter(c) || digit(c)`, and nobody needs another name for it.
+// These are ASCII's alone. Of a text's bytes that is exact: UTF-8 writes every other character in bytes of 128 and above, and none of those is of any kind here. What a letter is in every
+// language is tables of a hundred thousand characters, which each host has, and this library has none.
+//
+// PROVEN: each kind is its numbers, and `value(digit_of(v)) == v`.
+
+pub fn digit(c ∈ Int) (r ∈ Bool) ensure r ⇔ 48 <= c && c <= 57 { 48 <= c && c <= 57 }
+pub fn small(c ∈ Int) (r ∈ Bool) ensure r ⇔ 97 <= c && c <= 122 { 97 <= c && c <= 122 }
+pub fn capital(c ∈ Int) (r ∈ Bool) ensure r ⇔ 65 <= c && c <= 90 { 65 <= c && c <= 90 }
+pub fn letter(c ∈ Int) (r ∈ Bool) ensure r ⇔ 97 <= c && c <= 122 || 65 <= c && c <= 90 { small(c) || capital(c) }
+pub fn blank(c ∈ Int) (r ∈ Bool) ensure r ⇔ c == 32 || 9 <= c && c <= 13 { c == 32 || 9 <= c && c <= 13 }
+
+pub fn lower(c ∈ Int) (r ∈ Int) ensure (capital(c) ⇒ r == c + 32) && (!capital(c) ⇒ r == c) { if capital(c) { c + 32 } else { c } }
+pub fn upper(c ∈ Int) (r ∈ Int) ensure (small(c) ⇒ r == c - 32) && (!small(c) ⇒ r == c) { if small(c) { c - 32 } else { c } }
+
+pub fn value(c ∈ Int) (v ∈ 0..36) ensure (digit(c) ⇒ v == c - 48) && (small(c) ⇒ v == c - 87) && (capital(c) ⇒ v == c - 55) && (!digit(c) && !letter(c) ⇒ v == 36) {
+    case { digit(c) -> c - 48; small(c) -> c - 87; capital(c) -> c - 55; else -> 36 }
+}
+pub fn digit_of(v ∈ 0..35) (c ∈ 48..122) ensure value(c) == v && (v < 10 ⇒ c == 48 + v) && (v >= 10 ⇒ c == 87 + v) { if v < 10 { 48 + v } else { 87 + v } }

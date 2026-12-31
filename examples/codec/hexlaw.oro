@@ -1,9 +1,9 @@
-// DECODING UNDOES ENCODING, proven: hexadecimal (lib/next/hex.oro, RFC 4648 §8), of bytes of any number and of every alphabet.
+// DECODING UNDOES ENCODING, proven: hexadecimal (lib/hex.oro, RFC 4648 §8), of bytes of any number and of every alphabet.
 //
 // A byte is the two digits it is cut into, x = 16·(x / 16) + x % 16, and of a codec of one digit (algebra.Codec: `from` undoes `to`) the digits read back are the digits written.
 use io
-use next/algebra
-use next/hex
+use algebra
+use hex
 use result
 
 set Byte = 0..255

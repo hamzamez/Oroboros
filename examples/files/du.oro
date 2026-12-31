@@ -4,9 +4,9 @@
 // `files.folders` comes to a folder before those in it, so the folders on the way to the one it is at are open, each with what is counted so far, at its depth: coming to one at depth d
 // closes all that are at d or deeper, each printed and added to the one above.
 use io
-use next/console
-use next/files
-use next/path
+use console
+use files
+use path
 use os
 use result
 

@@ -19,7 +19,7 @@
 // bytes is cut as if followed by zeros into ⌈8k/5⌉ = 2, 4, 5 or 7 letters, the rest of its eight `=`; so an encoding of n bytes has
 // (8n + 4)/5 letters before its padding, and m letters are m·5/8 bytes.
 
-use next/chars
+use chars
 set Byte = 0..255
 set Digit = 0..31
 

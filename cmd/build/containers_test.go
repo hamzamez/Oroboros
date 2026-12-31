@@ -10,7 +10,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// THE CONTAINERS (lib/next/heap, ring, fenwick, union): what they promise is proven where they are written, so here is asked what a proof does
+// THE CONTAINERS (lib/heap, ring, fenwick, union): what they promise is proven where they are written, so here is asked what a proof does
 // not say: that the promise is the one meant (against a definition anybody can read, on operations drawn at random), that a library that
 // broke it would be refused, that a program is refused for what it leaves out, and that the programs answer alike.
 
@@ -96,7 +96,7 @@ func TestTheSchedulerPlansAFile(t *testing.T) {
 }
 
 // plainly is a program that does the same random operations to each container and to a definition of what it is, and prints for each how many answers differ.
-const plainly = `use next/heap
+const plainly = `use heap
 use next/ring
 use next/fenwick
 use next/union
@@ -199,15 +199,29 @@ func TestTheContainersAreWhatTheyAreSaidToBe(t *testing.T) {
 	}
 }
 
+// inLibrary is the file of a module under a library's folder, in next/ or out of it (ADR 0326).
+func inLibrary(t *testing.T, lib, file string) string {
+	t.Helper()
+	for _, d := range []string{"next", ""} {
+		at := filepath.Join(lib, d, filepath.FromSlash(file))
+		if _, err := os.Stat(at); err == nil {
+			return at
+		}
+	}
+	t.Fatalf("no module %s under %s", file, lib)
+	return ""
+}
+
 // refusedWith builds a program for Go, with library modules changed where changed says, and requires the refusal to say why.
 func refusedWith(t *testing.T, what, src string, changed map[string]string, why string) {
 	t.Helper()
-	dir := t.TempDir()
-	for name, text := range changed {
-		if err := os.MkdirAll(filepath.Join(dir, "next"), 0o755); err != nil {
+	dir, lib := t.TempDir(), t.TempDir()
+	for name, text := range changed { // a library's file, before the library's own
+		at := filepath.Join(lib, strings.TrimPrefix(inLibrary(t, "../../lib", name+".oro"), filepath.FromSlash("../../lib")))
+		if err := os.MkdirAll(filepath.Dir(at), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "next", name+".oro"), []byte(text), 0o644); err != nil {
+		if err := os.WriteFile(at, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -215,7 +229,7 @@ func refusedWith(t *testing.T, what, src string, changed map[string]string, why 
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err := run("../../targets", path, "go", filepath.Join(dir, "p.exe"), "../../lib", false, false, "")
+	err := run("../../targets", path, "go", filepath.Join(dir, "p.exe"), lib+string(filepath.ListSeparator)+"../../lib", false, false, "")
 	switch {
 	case why == "" && err != nil:
 		t.Errorf("%s: %v", what, err)
@@ -225,7 +239,7 @@ func refusedWith(t *testing.T, what, src string, changed map[string]string, why 
 }
 
 var containerUse = map[string]string{
-	"heap": `use next/heap
+	"heap": `use heap
 use io
 export fn main() () {
     q = heap.new(0..99, 0, 9, fn(x, y) { x - y })
@@ -269,17 +283,17 @@ func TestABrokenContainerIsRefused(t *testing.T) {
 		{"what is put, put after", "fenwick", "        j > 0 -> {\n", "        j > 1 -> {\n", "walked"},
 		{"the lesser end linked to the greater", "union", "link(p, v, u); true } else if", "link(p, u, v); true } else if", "link"},
 	} {
-		b, err := os.ReadFile("../../lib/next/" + c.module + ".oro")
+		b, err := os.ReadFile(inLibrary(t, "../../lib", c.module+".oro"))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if strings.Count(string(b), c.of) != 1 {
-			t.Fatalf("%s: lib/next/%s.oro has %q %d times", c.what, c.module, c.of, strings.Count(string(b), c.of))
+			t.Fatalf("%s: %s.oro has %q %d times", c.what, c.module, c.of, strings.Count(string(b), c.of))
 		}
 		refusedWith(t, c.what, containerUse[c.module], map[string]string{c.module: strings.Replace(string(b), c.of, c.to, 1)}, c.why)
 	}
 	for module, src := range containerUse { // the copy is what is read, and whole it is taken
-		b, err := os.ReadFile("../../lib/next/" + module + ".oro")
+		b, err := os.ReadFile(inLibrary(t, "../../lib", module+".oro"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -298,7 +312,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 		{"a take from a queue that may be empty", "ring", "i < 200 && q.size() > 0 ->", "i < 200 ->", ""},
 		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "push(0..99) requires q < len(q.items), which does not follow"},
 		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "push(0..99)'s parameter x is in 0..99, which is not proven here"},
-		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "next/heap"},
+		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "heap"},
 		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "`.commuting(0..2^20-1, m.op), which does not hold"},
 		{"an op grouping matters to", "fenwick", "(x + y) mod 2^20", "(x * y + 1) mod 2^20", "m.op"},
 		{"a unit that changes something", "fenwick", "unit : 0", "unit : 1", "m.unit"},
@@ -319,7 +333,7 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 // WHAT A PROGRAM PROVES OF ONE: a table put into a heap and taken out is in order, by what push and pop promise.
 func TestWhatComesOutOfAHeapIsInOrder(t *testing.T) {
 	t.Parallel()
-	const src = `use next/heap
+	const src = `use heap
 use io
 fn sorted(t ∈ Array(Nat)) (r ∈ Array(Nat)) where len(t) <= 1000
     ensure len(r) == len(t) && (∀ k ∈ 1..len(r) - 1 : r[k - 1] <= r[k])

@@ -8,14 +8,14 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// THE WAYS TO PUT TWO THINGS TOGETHER (lib/next/algebra). What is proven of them is proven where they are taken; asked here is that one record means one thing in every module that takes
+// THE WAYS TO PUT TWO THINGS TOGETHER (lib/algebra). What is proven of them is proven where they are taken; asked here is that one record means one thing in every module that takes
 // it, that the laws are true of the records of which they cannot be asked, and that what is no such way is refused, with the law it breaks.
 
-const threeModules = `use next/algebra
+const threeModules = `use algebra
 use next/fenwick
-use next/fold
-use next/matrix
-use next/ways
+use fold
+use matrix
+use ways
 use io
 N = 6
 fn next(s) { s * 48271 mod (2^31 - 1) }
@@ -135,8 +135,8 @@ func TestOneRecordIsTakenByFiveModules(t *testing.T) {
 
 // The laws of the records no program can ask them of: of numbers modulo a large prime the machine's words are not enough for the proof, and fractions and matrices are no numbers.
 // Each law is counted on things drawn at random, and - , which keeps none, is counted beside them.
-const lawsTried = `use next/algebra
-use next/matrix
+const lawsTried = `use algebra
+use matrix
 use next/random
 use next/ratio
 use io
@@ -205,7 +205,7 @@ func TestAWayThatBreaksALawIsRefused(t *testing.T) {
 		{"numbers modulo 97", "Semiring(0..96)", "algebra.modulo(97)", ""},
 		{"a longest way", "Semiring(0..100)", "algebra.semiring(algebra.greatest(0), algebra.monoid(0, fn(a, b) { if a + b > 100 { 100 } else { a + b } }))", "ending(0..100, m.plus.unit, m.times.op): m.times.op(m.plus.unit, 1) == m.plus.unit, which is false"},
 	} {
-		got := relateRun(t, "../../lib", "use next/algebra\nuse io\nfn lawful(m ∈ algebra."+c.set+") () { }\nexport fn main() { lawful("+c.record+"); io.print_int(3) }\n", "go")
+		got := relateRun(t, "../../lib", "use algebra\nuse io\nfn lawful(m ∈ algebra."+c.set+") () { }\nexport fn main() { lawful("+c.record+"); io.print_int(3) }\n", "go")
 		if c.says == "" && got != "3\n" {
 			t.Errorf("%s is refused: %s", c.name, got)
 		}
@@ -219,7 +219,7 @@ func TestAWayThatBreaksALawIsRefused(t *testing.T) {
 func TestATableIsPutTogetherInParts(t *testing.T) {
 	t.Parallel()
 	k := planted.Seed(t) % 11 & 7
-	src := fmt.Sprintf(`use next/algebra
+	src := fmt.Sprintf(`use algebra
 use io
 fn put(t ∈ Array(Int), from ∈ Nat, n ∈ Nat) (r ∈ Int) where from + n <= len(t) ensure r == algebra.folded_from(t, from, n, algebra.sum) {
     loop i = 0, r = 0 invariant 0 <= i && i <= n && r == algebra.folded_from(t, from, i, algebra.sum) { i >= n -> r; else -> again(i + 1, r + t[from + i]) }

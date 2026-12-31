@@ -13,7 +13,7 @@ func TestALawIsAskedWhereItStands(t *testing.T) {
 	was := ir.NoCache
 	ir.NoCache = true
 	defer func() { ir.NoCache = was }()
-	const src = `use next/algebra
+	const src = `use algebra
 use io
 
 fn taken(p ∈ SET, q ∈ SET, m ∈ algebra.Group(SET)) (r ∈ Int) ensure m.op(p, r) == q {
@@ -35,7 +35,7 @@ export fn main() { io.print_int(1) }
 	if _, _, err := ask(strings.ReplaceAll(src, "SET", "Nat")); err != nil {
 		t.Errorf("a group on ℕ: %v", err)
 	}
-	wrong := `use next/algebra
+	wrong := `use algebra
 use io
 
 fn taken(p ∈ Nat, q ∈ Nat, m ∈ algebra.Monoid(Nat)) (r ∈ Int) ensure r == m.op(q, p) { m.op(p, q) }

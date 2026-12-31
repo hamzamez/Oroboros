@@ -19,7 +19,7 @@ import (
 // calendarLaw prints a sum over days BEGIN, BEGIN + 1, … before END, each with a time of day of its own, of everything `of` answers, and counts the days whose way back is another moment, or whose `days` is not
 // the day, or that `real` denies.
 const calendarLaw = `use io
-use next/calendar
+use calendar
 
 export fn main() {
     (sum, bad) = loop d = BEGIN, sum = 0, bad = 0 invariant BEGIN <= d && 0 <= sum && sum < 1000000007 && 0 <= bad {
@@ -83,9 +83,9 @@ func TestTheCalendarIsGos(t *testing.T) {
 	}
 }
 
-// pathLaw asks of each text it is given what next/path says of it, one line each.
+// pathLaw asks of each text it is given what path says of it, one line each.
 const pathLaw = `use io
-use next/path
+use path
 use os
 
 fn yes(b ∈ Bool) (String) { if b { "1" } else { "0" } }
@@ -196,7 +196,7 @@ func TestAPathIsItsNames(t *testing.T) {
 }
 
 const consoleLaw = `use io
-use next/console
+use console
 
 export fn main() {
     loop more = true {
@@ -270,7 +270,7 @@ func TestAProgramOfFilesIsRefusedInAPage(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	alone := filepath.Join(dir, "alone.oro")
-	os.WriteFile(alone, []byte("use io\nuse next/files\nuse result\nexport fn main() { case files.make(\"d\") { result.'ok(_) -> (); result.'err(f) -> { io.print_line(files.said(f)) } } }\n"), 0o644)
+	os.WriteFile(alone, []byte("use io\nuse files\nuse result\nexport fn main() { case files.make(\"d\") { result.'ok(_) -> (); result.'err(f) -> { io.print_line(files.said(f)) } } }\n"), 0o644)
 	// the compiler says the first part it does not find: of the four programs, the console's or the files'
 	refused := func(src, target, part string) {
 		err := run("../../targets", src, target, filepath.Join(dir, "p"), "../../lib", false, false, "")
@@ -296,7 +296,7 @@ func TestTheWorldsPartsHaveTheSameNames(t *testing.T) {
 	public := regexp.MustCompile(`(?m)^    pub (?:fn |set )?([a-z_A-Z?]+)`)
 	for _, m := range []string{"files", "console"} {
 		names := func(target string) string {
-			b, err := os.ReadFile("../../lib/next/" + m + "/" + target + ".oro")
+			b, err := os.ReadFile(inLibrary(t, "../../lib", m+"/"+target+".oro"))
 			if err != nil {
 				t.Fatal(err)
 			}

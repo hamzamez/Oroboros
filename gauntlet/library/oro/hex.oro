@@ -1,6 +1,6 @@
-// hex: n bytes written as letters and read back: lib/next/hex.oro.
+// hex: n bytes written as letters and read back: lib/hex.oro.
 use bench
-use next/hex
+use hex
 
 export fn main() {
     n = bench.given(1, 1..2^24)

@@ -17,10 +17,10 @@ use num
 use os
 use result
 use next/csv
-use next/format
-use next/split
-use next/texts
-use next/utf16
+use format
+use split
+use text
+use utf16
 
 set Byte = 0..255
 set Cents = -10^12..10^12
@@ -57,12 +57,12 @@ fn money(c) (String) { format.grouped(num.decimal(c * 0.01, 2), ",") }
 // a category as it is written again: `Home / Rent` is Home/Rent
 fn tidy(s ∈ String) (String) {
     t = split.cut(s, "/")
-    p = alloc(array { texts.trimmed(t[i]) : i ∈ 0..len(t) - 1 })
+    p = alloc(array { text.trimmed(t[i]) : i ∈ 0..len(t) - 1 })
     if split.fits(p, "/") { split.join(p, "/") } else { s }
 }
 
 // and its first part, what it is counted under
-fn kind(s ∈ String) (String) { texts.trimmed(split.cut(s, "/")[0]) }
+fn kind(s ∈ String) (String) { text.trimmed(split.cut(s, "/")[0]) }
 
 // the place of name among the first m names, or m
 fn place(names, m, name) { loop k = 0 { k >= m || k >= len(names) -> m; names[k] == name -> k; else -> again(k + 1) } }

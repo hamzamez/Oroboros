@@ -12,11 +12,11 @@
 // program asks that they agree. For four rules the rules are the better: what is wrong in a rule can be seen by reading it.
 use io
 use time
-use next/calendar
-use next/names
+use calendar
+use names
 use next/relation as rel
 use next/rules (rules)
-use next/split
+use split
 
 policy = "ann in editors\nbob in editors\ncy in contractors\ndee in staff\neve in contractors\n" ++
     "editors in staff\ncontractors in guests\nstaff in guests\nauditors in staff\nstaff in auditors\n" ++

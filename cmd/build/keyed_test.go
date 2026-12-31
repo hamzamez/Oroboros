@@ -10,7 +10,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A HEAP WHOSE KEYS CHANGE (lib/next/keyed), AND ONE MADE OF A WHOLE TABLE (lib/next/heap's arrange and of). What they promise is proven where they are written. Asked here is that the
+// A HEAP WHOSE KEYS CHANGE (lib/next/keyed), AND ONE MADE OF A WHOLE TABLE (lib/heap's arrange and of). What they promise is proven where they are written. Asked here is that the
 // promise is the one meant, against plain definitions; that a library that broke it is refused; and that a program is refused for what it leaves out.
 
 // keyedDrawn does random things to forty keys and prints each answer: whether an offer was taken, the key of what is popped, how many there are, and whether one is there.
@@ -30,7 +30,7 @@ export fn main() () {
 `
 
 // heapDrawn is sixty numbers in a heap at once, one more, and all out again, the greatest first.
-const heapDrawn = `use next/heap
+const heapDrawn = `use heap
 use io
 use time
 export fn main() () {
@@ -119,7 +119,7 @@ export fn main() () {
     io.print_int(q.pop())
 }
 `
-const heapedUsed = `use next/heap
+const heapedUsed = `use heap
 use io
 use time
 export fn main() () {
@@ -145,12 +145,12 @@ func TestAKeyedHeapThatBrokeItsWordIsRefused(t *testing.T) {
 		{"the last that has a child left as it is", "heap", "loop i = n / 2", "loop i = n / 2 - 1", "invariant"},
 		{"nothing brought down", "heap", "{ lower(S, h, i - 1, n, c, up); again(i - 1) }", "{ again(i - 1) }", "arranged(Int), line"},
 	} {
-		b, err := os.ReadFile("../../lib/next/" + c.module + ".oro")
+		b, err := os.ReadFile(inLibrary(t, "../../lib", c.module+".oro"))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if n := strings.Count(string(b), c.of); n != 1 {
-			t.Fatalf("%s: lib/next/%s.oro has %q %d times", c.what, c.module, c.of, n)
+			t.Fatalf("%s: %s.oro has %q %d times", c.what, c.module, c.of, n)
 		}
 		src := map[string]string{"keyed": keyedUsed, "heap": heapedUsed}[c.module]
 		refusedWith(t, c.what, src, map[string]string{c.module: strings.Replace(string(b), c.of, c.to, 1)}, c.why)

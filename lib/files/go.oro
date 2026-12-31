@@ -1,0 +1,98 @@
+// files on Go, over its package os: what each operation of lib/files.oro is here. A failure is Go's own error value.
+provides go files/host {
+    use result
+    use path
+    use go
+    use go/errors
+    use go/fmt
+    use go/io as gio
+    use go/io/fs
+    use go/io/fs/DirEntry as de
+    use go/io/fs/FileInfo as fi
+    use go/io/fs/FileMode as fm
+    use go/os as gos
+    use go/os/File
+    use go/time/Time
+
+    pub set Handle = gos.File
+
+    pub missing? = gos.IsNotExist
+    pub there? = gos.IsExist
+    pub denied? = gos.IsPermission
+
+    pub fn said(e ∈ error) (String) { go.text(fmt.Sprint(e)) }
+
+    fn failure(r) (Option(error)) { case r { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } }
+
+    // the place as this host is to be told it: Go's os makes a long one ready for Windows itself
+    pub fn place(p ∈ String) (String) { p }
+
+    pub fn read(p ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(p) }
+    pub fn write(p ∈ String, b ∈ Array(0..255)) (Option(error)) { failure(gos.WriteFile(p, b, 438)) }
+
+    pub fn to_read(p ∈ String) (result.Result(Handle, error)) { gos.Open(p) }
+    // O_CREATE with O_WRONLY, and O_EXCL where the file is to be a new one or O_TRUNC where not; 438 is 0666
+    pub fn to_write(p ∈ String, new ∈ Bool) (result.Result(Handle, error)) {
+        gos.OpenFile(p, gos.`O_WRONLY` | gos.`O_CREATE`() | (if new { gos.`O_EXCL`() } else { gos.`O_TRUNC`() }), 438)
+    }
+    pub fn close(h ∈ Handle) (Option(error)) { failure(File.Close(h)) }
+
+    // b filled from h, but for its last part where the file ends: io.ReadFull, whose EOF and ErrUnexpectedEOF say no more than that
+    pub fn fill(h ∈ Handle, b ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ Option(error)) ensure n <= len(b) && len(b') == len(b) {
+        (n, r) = gio.ReadFull(h, b)
+        (n, case r { result.'ok(_) -> 'none; result.'err(e) -> if errors.Is(e, gio.EOF()) || errors.Is(e, gio.ErrUnexpectedEOF()) { 'none } else { 'some(e) } })
+    }
+    pub fn put(h ∈ Handle, b ∈ Array(0..255)) (Option(error)) { (_, r) = File.Write(h, b); failure(r) }
+
+    // file 0, folder 1, link 2, something else 3. "type FileMode uint32" (src/io/fs/fs.go), whose bits its methods do not all tell
+    fn bits(m ∈ fs.FileMode) (0..2^32-1) pure { host expr "uint32(${m})" }
+    fn kind(m) (0..3) { if fm.IsRegular(m) { 0 } else if fm.IsDir(m) { 1 } else if bits(m) / gos.ModeSymlink % 2 == 1 { 2 } else { 3 } }
+
+    fn sized(k, i) (0..2^63-1) { n = fi.Size(i); if k == 0 && n > 0 { n } else { 0 } }
+
+    // whether a folder is at p, 1, or something else, 0; -1 of nothing
+    pub fn folder(p ∈ String) (-1..1) { case gos.Stat(p) { result.'err(_) -> -1; result.'ok(i) -> if fi.IsDir(i) { 1 } else { 0 } } }
+
+    pub fn about(p ∈ String) (k ∈ 0..3, size ∈ 0..2^63-1, changed ∈ -2^63..2^63-1, e ∈ Option(error)) {
+        case gos.Lstat(p) {
+            result.'err(e) -> (0, 0, 0, 'some(e))
+            result.'ok(i) -> { k = kind(fi.Mode(i)); (k, sized(k, i), Time.UnixMilli(fi.ModTime(i)), 'none) }
+        }
+    }
+
+    fn on_windows() (Bool) { gos.PathSeparator() == 92 }
+
+    // THE FOLDER p, ONE ENTRY AFTER ANOTHER. How many were passed over is answered: their names are no text, hold what a name of ours may not, or, where Go runs on Windows, are none that
+    // Windows opens again. One that is gone before it was looked at is not in the folder. holds() is what is true of the program's own at each step.
+    pub fn scan(p ∈ String, holds, step) (lost ∈ Nat, e ∈ Option(error)) {
+        (es, r) = gos.ReadDir(p)
+        case r {
+            result.'err(e) -> (0, 'some(e))
+            result.'ok(_) -> loop i = 0, lost = 0 invariant 0 <= lost && holds() {
+                i >= len(es) -> (lost, 'none)
+                else -> {
+                    b = go.bytes_of_string(de.Name(es[i]))
+                    s = if utf8_valid(b) { utf8_decode(b) } else { "" }
+                    if path.one(s) && (!on_windows() || path.windows(s)) {
+                        case de.Info(es[i]) {
+                            result.'ok(f) -> { k = kind(fi.Mode(f)); step(s, k, sized(k, f), Time.UnixMilli(fi.ModTime(f))); again(i + 1, lost) }
+                            result.'err(e) -> if missing?(e) { again(i + 1, lost) } else { again(i + 1, lost + 1) }
+                        }
+                    } else { again(i + 1, lost + 1) }
+                }
+            }
+        }
+    }
+
+    // the last name of p is one the system keeps as it is written
+    pub fn keeps(p ∈ String) (Bool) { !on_windows() || path.windows(path.last(p)) }
+
+    pub fn make(p ∈ String) (Option(error)) { failure(gos.Mkdir(p, 511)) }
+    pub fn remove(p ∈ String) (Option(error)) { failure(gos.Remove(p)) }
+    pub fn remove_all(p ∈ String) (Option(error)) { failure(gos.RemoveAll(p)) }
+    pub fn rename(a ∈ String, b ∈ String) (Option(error)) { failure(gos.Rename(a, b)) }
+
+    pub fn fresh() (result.Result(String, error)) {
+        case gos.MkdirTemp("", "oro-*") { result.'ok(p) -> result.'ok(go.text(p)); result.'err(e) -> result.'err(e) }
+    }
+}

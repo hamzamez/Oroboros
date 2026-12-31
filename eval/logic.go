@@ -245,8 +245,10 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 		e.owedHere().Is()
 		return
 	}
-	if p = e.sureOf(p); p.K == ir.PTrue {
+	if q := e.sureOf(p); q != p && q.K == ir.PTrue { // nothing of it is sure in a draft
 		return
+	} else {
+		p = q
 	}
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_, Parts: parts, Key: k, End: e.owedUnless()}})
 }
@@ -265,8 +267,10 @@ func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string,
 		e.owedHere().Is()
 		return
 	}
-	if p = e.sureOf(p); p.K == ir.PTrue {
+	if q := e.sureOf(p); q != p && q.K == ir.PTrue { // nothing of it is sure in a draft
 		return
+	} else {
+		p = q
 	}
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_,
 		Parts: parts, SayPart: sayPart, FalsePart: falsePart, Key: k, End: e.owedUnless()}})

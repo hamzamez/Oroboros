@@ -185,9 +185,10 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch gives twenty-three modules of the library their bare names, `use fold` for `use next/fold`, and looks a name up from where it is written, so a program's own `chars.oro` never hides the library's
-([ADR 0326](docs/decisions/0326-the-library-leaves-next.md)). A row of a sheet that ends too soon is refused by its number and the field it lacks. A text made letter by letter is written in place, on Go and on Windows
-([fourtimes](gauntlet/results/fourtimes-2026-12-31.md)).
+The latest batch is speed, most of it on Windows. Whether bytes are a text is asked eight at a time where they are ASCII, 75 ms to 10, so splitting and joining texts is quicker than the C written by hand for it
+([textcheck](gauntlet/results/textcheck-2026-12-31.md)). A text that grows by a character writes that character and nothing else ([charwrite](gauntlet/results/charwrite-2026-12-31.md)). On Go a loop along a row of a matrix checks its place once,
+not at each element ([rowread](gauntlet/results/rowread-2026-12-31.md)). Ten drawing functions of Windows are known to keep nothing of the points they are given, by Microsoft's rule and a test of each, so a program that draws no longer grows
+([ADR 0327](docs/decisions/0327-a-page-that-says-nothing-is-settled-by-the-default-and-a-test.md)).
 
 ## Try it
 

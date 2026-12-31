@@ -95,12 +95,18 @@ pub fn of(t ∈ FIRST..LAST) (r ∈ Moment) ensure r.day <= length(r.year, r.mon
 
 pub fn moment(m ∈ Moment) (t ∈ Int) where m.day <= length(m.year, m.month) { ((days(m.year, m.month, m.day) * 24 + m.hour) * 60 + m.minute) * 60000 + m.second * 1000 + m.ms }
 
-fn two(n ∈ 0..99) (String) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
-
-pub fn date(m ∈ Moment) (String) { two(m.year / 100) ++ two(m.year % 100) ++ "-" ++ two(m.month) ++ "-" ++ two(m.day) }
-pub fn clock(m ∈ Moment) (String) { two(m.hour) ++ ":" ++ two(m.minute) ++ ":" ++ two(m.second) }
+// its characters, all ASCII and all known in number, are laid out once
+pub fn date(m ∈ Moment) (String) {
+    ascii(array { 48 + m.year / 1000, 48 + m.year / 100 % 10, 48 + m.year / 10 % 10, 48 + m.year % 10, 45, 48 + m.month / 10, 48 + m.month % 10, 45, 48 + m.day / 10, 48 + m.day % 10 }, 0, 10)
+}
+pub fn clock(m ∈ Moment) (String) {
+    ascii(array { 48 + m.hour / 10, 48 + m.hour % 10, 58, 48 + m.minute / 10, 48 + m.minute % 10, 58, 48 + m.second / 10, 48 + m.second % 10 }, 0, 8)
+}
 // four digits of the year, two of the month and two of the day, so in the order of their texts moments are in the order of time
-pub fn text(m ∈ Moment) (String) { date(m) ++ " " ++ clock(m) }
+pub fn text(m ∈ Moment) (String) {
+    ascii(array { 48 + m.year / 1000, 48 + m.year / 100 % 10, 48 + m.year / 10 % 10, 48 + m.year % 10, 45, 48 + m.month / 10, 48 + m.month % 10, 45, 48 + m.day / 10, 48 + m.day % 10, 32,
+        48 + m.hour / 10, 48 + m.hour % 10, 58, 48 + m.minute / 10, 48 + m.minute % 10, 58, 48 + m.second / 10, 48 + m.second % 10 }, 0, 19)
+}
 
 // ---- a date read, and the day of the week -----------------------------------
 

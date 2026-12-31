@@ -400,7 +400,9 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 		[2]string{"(number(b, 11, 13), number(b, 14, 16), number(b, 17, 19))", "(number(b, 11, 13), number(b, 14, 16), number(b, 18, 19))"},
 		[2]string{"if !real(y, m, d) ||", "if m < 1 || m > 12 || d < 1 || d > 31 || y < 1 ||"},
 		[2]string{"y > 9999 || m < 1", "y > 9999 || y == 1 || m < 1"},
-		[2]string{"{ two(m.year / 100) ++ two(m.year % 100) ++", "{ decimal(m.year) ++"})
+		[2]string{"48 + m.day % 10 }, 0, 10)", "48 + m.day % 9 }, 0, 10)"},
+		[2]string{"pub fn text(m ∈ Moment) (String) {\n    ascii(array { 48 + m.year / 1000,", "pub fn text(m ∈ Moment) (String) {\n    ascii(array { 48,"},
+		[2]string{"48 + m.second % 10 }, 0, 19)", "48 + m.second % 10 }, 0, 18)"})
 }
 
 // BYTES THAT ARE LETTERS, AS A TEXT, are Go's hex, base64 and base32 of them, of every length from none to forty.

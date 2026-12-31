@@ -193,7 +193,7 @@ pub notation rules(w ∈ String) {
     }
 }
 
-// The number of a relation the rules name; a name they do not have is refused where the program is compiled.
+// The number of a relation the rules name; of a name they do not have it is -1, and `told` and `rows`, given that, are refused.
 pub fn called(r, name) {
     b = utf8_encode(name)
     loop i = 0 {

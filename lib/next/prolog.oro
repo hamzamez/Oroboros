@@ -104,7 +104,8 @@ fn among(src, st, ln, from, n, o, e) {
     }
 }
 
-pub fn name_word(k, a) { 0 - 1 - 16 * (2 * k) - a }
+fn a_word(k, a) { 0 - 1 - 16 * (2 * k) - a }
+pub fn name_word(k ∈ Nat, a ∈ Nat) (Int) { a_word(k, a) }
 pub fn number_word(n ∈ 0..2^40) (Int) { 0 - 1 - 16 * (2 * n + 1) }
 
 pub notation prolog(w ∈ String) {
@@ -144,7 +145,7 @@ pub notation prolog(w ∈ String) {
         lo = if b < ps { sl[b] } else { nc }
         loop i = b { i >= ps -> (); else -> { put(st[i]); again(i + 1) } }
         low[nc] := lo
-        put(name_word(o, ps - b))
+        put(a_word(o, ps - b))
         ps := b
         part(2 * nc - 1, lo)
     }
@@ -199,14 +200,14 @@ pub notation prolog(w ∈ String) {
                         b = fb[d]
                         k = fo[d]
                         if ps - b > ARGS { (fp[d], "a thing is of 15 parts at most") } else {
-                            if ps == b { part(name_word(k, 0), nc) } else { close(k, b) }
+                            if ps == b { part(a_word(k, 0), nc) } else { close(k, b) }
                             d := d - 1
                             again(i + 1, o)
                         }
                     }
                     x == A_LIST -> {
                         b = fb[d]
-                        if fo[d] == 0 { part(name_word(1, 0), nc) } else { () }
+                        if fo[d] == 0 { part(a_word(1, 0), nc) } else { () }
                         d := d - 1
                         // from the last on, each before the rest
                         loop { ps <= b + 1 -> (); else -> { rest = st[ps - 1]; close(2, ps - 2); again() } }
@@ -252,7 +253,7 @@ pub notation prolog(w ∈ String) {
     }
 }
 
-// The number of a name the rules have; one they do not have is refused where the program is compiled.
+// The number of a name the rules have; of one they do not have it is -1, and `ask`, `name`, `term` and `name_word`, given that, are refused.
 pub fn called(r, name) {
     b = utf8_encode(name)
     loop i = FIRST {
@@ -427,7 +428,7 @@ pub fn new(r, room) {
         top = g[TOP]
         if many <= ARGS && 0 <= top && top < room - many {
             loop i = 0 invariant 0 <= i { i >= many -> (); else -> { h[top + i] := cell(args[i]); again(i + 1) } }
-            h[top + many] := name_word(o, many)
+            h[top + many] := a_word(o, many)
             g[TOP] := cell(top + many + 1)
             2 * (top + many) + 1
         } else { g[FULL] := 1; NONE }
@@ -562,7 +563,7 @@ pub fn new(r, room) {
             g[FULL] == 1 -> 'out_of_room
             g[STATE] == IDLE -> 'no
             s >= steps -> 'out_of_steps
-            g[STATE] == ASKED -> { undo(0); g[PICKED] := 0; g[BASE] := cell(g[TOP]); g[NEXT] := 0; w = thing(AND, array { g[GOALS], name_word(DONE, 0) }); g[GOALS] := cell(w); g[STATE] := TAKE; again(s + 1) }
+            g[STATE] == ASKED -> { undo(0); g[PICKED] := 0; g[BASE] := cell(g[TOP]); g[NEXT] := 0; w = thing(AND, array { g[GOALS], a_word(DONE, 0) }); g[GOALS] := cell(w); g[STATE] := TAKE; again(s + 1) }
             g[STATE] == TAKE -> {
                 goals = seen(g[GOALS])
                 g[GOALS] := cell(goals)
@@ -577,9 +578,9 @@ pub fn new(r, room) {
     record {
         any : fn() { w = 2 * g[TOP]; put(w); w },
         number : fn(n) { number_word(n) },
-        name : fn(o) { name_word(known(o), 0) },
+        name : fn(o) { a_word(known(o), 0) },
         term : fn(o, args) { thing(known(o), args) },
-        list : fn(args) { loop i = len(args), w = name_word(EMPTY, 0) invariant i <= len(args) { i < 1 -> w; else -> again(i - 1, thing(CONS, array { args[i - 1], w })) } },
+        list : fn(args) { loop i = len(args), w = a_word(EMPTY, 0) invariant i <= len(args) { i < 1 -> w; else -> again(i - 1, thing(CONS, array { args[i - 1], w })) } },
         ask : fn(o, args) {
             w = thing(asked(o, if o < 0 { 0 } else { r.many[o] }, len(args)), args)
             g[GOALS] := cell(w)

@@ -16,7 +16,7 @@
 //
 // err_map IS FUNCTORIALITY in E. Result is a bifunctor (T, E) ↦ T + E, and
 // err_map(f, r) = (id + f)(r) moves a result between error types where one module's
-// errors meet another's. Read off its one line, and asked by no test:
+// errors meet another's. Tried by cmd/build/librarysays_test.go:
 //
 //   err_map(id, r) = r            err_map(g ∘ f, r) = err_map(g, err_map(f, r))
 pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant

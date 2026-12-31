@@ -315,7 +315,7 @@ pub fn records(S, t ∈ Table) (result.Result(Array(S), Lack)) {
                     else -> { k = first_of(array { !fits(T, cell(t, i, at.l)) : l }); if k < len(names) { (i, k) } else { again(i + 1) } }
                 }
                 if i > 0 && k < len(names) { result.'err('cell(record { row : i, name : names[k], text : array { cell(t, i, at.l) : l }[k] })) } else {
-                    result.'ok(array { record { l : value(T, cell(t, i + 1, at.l)) } : i ∈ 0..n - 2 })
+                    result.'ok(array { record { l : value(T, cell(t, i + 1, at.l)) } : i ∈ 0..(if n < 1 { 0 } else { n - 1 }) - 1 })
                 }
             }
         }

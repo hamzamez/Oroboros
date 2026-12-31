@@ -307,8 +307,8 @@ its name (``go.`f*` ``) is given the number as it is held, and so are a table's 
 
 The language's operations and its `==` read no host's double, NaN being in no order and not equal to itself. The refusal
 names the way back, **the decode `num.of_double(x)`**, an `Option(F64)`: none at NaN and ±∞, and −0 read as 0.
-**A table of them is read by `num.numbers(S, t)`** (ADR 0322), an `Option(Array(S))`: none where one of them is no number, each one rounded onto S, which is itself where S is F64, or F32 of C's floats. A table of numbers
-is no table for a host to write its doubles in, F64 ⊆ `llvm.double` being true of what is read and not of what is written, and is refused there.
+**A table of them is read by `num.numbers(S, t)`** (ADR 0322), an `Option(Array(S))`: none where one of them is no number, each one rounded onto S, which is itself where S is F64, or F32 of C's floats. A table
+a host writes its doubles in is of the host's set at every version, whatever numbers the program put there first: F64 ⊆ `llvm.double` is true of what is read and not of what is written. One that a header says is of numbers is refused there.
 
 ```oro
 use go/math

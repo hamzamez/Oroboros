@@ -375,8 +375,8 @@ func writesNumbers(tg *emit.Target, f *Func, s *Stmt) error {
 		if j < len(p.Names) {
 			x = core.ShowName(p.Names[j])
 		}
-		return fmt.Errorf("%s: %s writes what is in %s's set, NaN and the infinities too, in %s, and the table given there is of numbers: give it a table of %s, as a function whose answer is `Array(%s)` makes one, and read each number of it by `num.of_double` (ADR 0322)",
-			f.at(s), core.ShowName(s.Name), set, x, set, set)
+		return fmt.Errorf("%s: %s writes what is in %s's set, NaN and the infinities too, in %s, and the table given there is of numbers to whoever gave it: say `Array(%s)` where it comes in, and read each number of it by `num.of_double`, or all of them by `num.numbers` (ADR 0322)",
+			f.at(s), core.ShowName(s.Name), set, x, set)
 	}
 	return nil
 }

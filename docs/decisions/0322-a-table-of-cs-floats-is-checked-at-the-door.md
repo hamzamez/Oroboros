@@ -15,7 +15,7 @@ over the primitive.
 
 1. **The declaration says what C has**: `Array(llvm.float)`, or a record of `llvm.float`. No more is claimed of C than C does.
 2. **A table C only reads may be of a smaller set**: `Array(num.F32)` is given where `Array(llvm.float)` is asked, since F32 ⊆ `llvm.float`, with no copy and nothing asked.
-3. **A table C writes is of C's floats**, and one of `num.F32` is refused there: its owner would go on reading numbers.
+3. **A table C writes is of C's floats**: its set is the join of all that is put in it, by the program and by C, so a table the program makes is of `llvm.float` from its birth where C will fill it, whatever numbers it held first, and what is read of it is no number until `num.of_double` says so. One that comes from elsewhere, a header's `Array(num.F32)`, is refused there: its owner would go on reading numbers.
 4. **One check takes the whole table in**: a function of the library, a table of C's floats to `Option` of a table of `num.F32`, `'some` where every element is a number. It is `num.of_double` of a table. After it each element is a number, known, and nothing later asks again.
 5. **A wrapper is that function round the primitive**, written in the language beside the declaration, so a program calls the wrapper and is given numbers or `'none`. Where the function's page promises numbers, its declaration says `num.F32` with the page as evidence, and there is no check.
 6. **What a program does with `'none` is the program's**: it is not stopped, and no element is made a number it was not.

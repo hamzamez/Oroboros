@@ -222,7 +222,7 @@ func packageReads(pkg, p string) bool {
 		strings.HasPrefix(p, "gauntlet/stdlib/") && strings.HasSuffix(p, ".go"):
 		return false
 	case strings.HasPrefix(p, "gauntlet/") && !PlantEvidenceKeyed: // these name what they read there, and it is these
-		return strings.HasPrefix(p, "gauntlet/differential/cases/") || p == "gauntlet/notbuilt.txt" || strings.HasPrefix(p, "gauntlet/stdlib/acceptance/")
+		return strings.HasPrefix(p, "gauntlet/differential/cases/") || p == "gauntlet/notbuilt.txt" || strings.HasPrefix(p, "gauntlet/stdlib/acceptance/") || strings.HasPrefix(p, "gauntlet/library/oro/")
 	}
 	return true
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -120,6 +121,9 @@ func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
 // outlined by the evaluator were named llvm.os.class~…, which clang refuses to define. PlantOutlineSlashDot names them so again.
 func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 	namesAddresses(t)
+	was := eval.CloseFrom
+	eval.CloseFrom = 0 // a body compiled once has a name of the program's own; a piece of the code made a function has its definition's
+	defer func() { eval.CloseFrom = was }()
 	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
 		t.Fatalf("the capacity law on windows: %q, %v; want 0", out, err)
 	}

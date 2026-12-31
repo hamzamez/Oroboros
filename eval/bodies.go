@@ -1044,7 +1044,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	b = &body{def: f.def, name: p.bodyName(f.def)}
 	e := p.ev(nil)
 	b.e, b.region = e, &region{Region: &ir.Region{T: ir.TYield}, kept: true}
-	e.cur, e.fname, e.entryOf, e.defs = b.region, b.name, f.def, 1
+	e.cur, e.fname, e.entryOf, e.defs, e.ofBody = b.region, b.name, f.def, 1, true
 	slots, cbs := p.slots, p.cbs
 	defer func() {
 		no := func(s string) {

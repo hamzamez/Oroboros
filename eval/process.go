@@ -121,6 +121,9 @@ func (e *ev) processOp(name string, as []Val) (Val, bool) {
 		return absent{}, true
 	case core.SelfName:
 		m := e.messages
+		if m == "" && e.ofBody && !PlantSelfOfNobody { // a body compiled once is not told whose process it runs in, as `receive` is not: its call is written out (bodies.go)
+			e.refuse("`self` in a function whose header does not say what its process takes, `receive M` (ADR 0272)")
+		}
 		if m == "" { // a definition with a clause decided alone, or an entry with none
 			m = core.EmptyType
 		}
@@ -133,6 +136,9 @@ func (e *ev) processOp(name string, as []Val) (Val, bool) {
 	}
 	return nil, false
 }
+
+// PlantSelfOfNobody has `self`, in a body compiled once, be the address of a process that takes nothing (TestABodyKnowsNoProcess).
+var PlantSelfOfNobody bool
 
 // longest is the longest a message may be asked to take, in thousandths of a second: some 24 days.
 const longest = "int 0 2147483647"

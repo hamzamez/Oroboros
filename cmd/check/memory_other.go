@@ -32,6 +32,8 @@ func jobTime(job uintptr) time.Duration { return 0 }
 
 func peakMemory(job uintptr) uint64 { return 0 }
 
+func commitLimit() uint64 { return 0 }
+
 func stopTree(p *os.Process) { _ = p.Kill() }
 
 func raiseCap(job uintptr, budget uint64) bool { return false }

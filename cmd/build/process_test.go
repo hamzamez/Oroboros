@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -47,6 +48,37 @@ func TestTheProgramsOfProcesses(t *testing.T) {
 		if err == nil && got == want["total"] {
 			t.Error("planted, and the sum is right still")
 		}
+	}
+}
+
+// A BODY COMPILED ONCE IS OF WHATEVER PROCESS CALLS IT, so it does not know what its process takes: `self` there was the address of a process that takes nothing, and a program whose main gives its own to
+// two others was refused on windows, from the day bodies were compiled once from 100 statements there (selfofnobody-2026-12-31). Its call is written out, as one that receives is.
+func TestABodyKnowsNoProcess(t *testing.T) {
+	closing(t)
+	const src = `use io
+use int
+use supervise
+set ToScreen = 'sum(Int) ∪ 'begun(0..1)
+fn group(k ∈ 0..1, screen ∈ Address(ToScreen)) () receive Ending { send(screen, 'begun(k)) }
+export fn main() () receive ToScreen {
+    here = self
+    ignore(start(supervise.keep(2, fn() { group(1, here) })))
+    ignore(start(supervise.keep(2, fn() { group(1, here) })))
+    receive { 'begun(k) -> io.print_line("begun " ++ int.decimal(k)); 'sum(n) -> () }
+}
+`
+	for _, target := range []string{"windows", "windows32", "go"} {
+		if got, err := runOnMayFail(t, src, target); err != nil || strings.TrimSpace(got) != "begun 1" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantSelfOfNobody = true
+	defer func() { eval.PlantSelfOfNobody = false }()
+	if _, err := runOnMayFail(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "here is Address(∅)") {
+		t.Errorf("planted, and it is said: %v", err)
 	}
 }
 

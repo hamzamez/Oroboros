@@ -1,7 +1,7 @@
 # 0324 — A dead region serves the next of its class
 
 Date: 2026-12-31
-Status: Accepted (by the measure; hamza is told, and may reverse it). **Reverses one "Why not" of [ADR 0107](0107-a-region-is-answered-by-its-capacity-class.md)**, an allocator of our own in the layer. Built with
+Status: Accepted (hamza, 2026-12-31). **Reverses one "Why not" of [ADR 0107](0107-a-region-is-answered-by-its-capacity-class.md)**, an allocator of our own in the layer. Built with
 [deadlist](../../gauntlet/results/deadlist-2026-12-31.md).
 
 ## Context

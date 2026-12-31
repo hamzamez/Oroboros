@@ -372,12 +372,12 @@ export fn main() {
 		}
 	}
 	// its text is not made beside it, and what is rarely run is a function of its own
-	apart := []string{"@term.lang.text_move(", "%v2) cold noinline #0 {"}
+	ofItsOwn := []string{"@term.lang.text_move(", "%v2) cold noinline #0 {"}
 	out := emittedFor(t, one, "windows", "")
 	if strings.Contains(out, "@term.lang.v_accepts(") {
 		t.Errorf("on windows the character's text is made and read by nothing:\n%.1500s", out)
 	}
-	for _, a := range apart {
+	for _, a := range ofItsOwn {
 		if !strings.Contains(out, a) {
 			t.Errorf("on windows %q is not said", a)
 		}
@@ -389,8 +389,8 @@ export fn main() {
 		t.Error("PlantWrittenTextMade: the character's text is not made all the same")
 	}
 	for i, f := range []string{"ir.PlantTextMovedWithin", "ir.PlantGrowthBesideWrite"} {
-		if out := emittedFor(t, one, "windows", f); strings.Contains(out, apart[i]) {
-			t.Errorf("%s: %q is said all the same", f, apart[i])
+		if out := emittedFor(t, one, "windows", f); strings.Contains(out, ofItsOwn[i]) {
+			t.Errorf("%s: %q is said all the same", f, ofItsOwn[i])
 		}
 	}
 	for target, by := range says {

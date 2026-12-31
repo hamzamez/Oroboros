@@ -55,9 +55,10 @@ func TestATextSharesTheTableItIsMadeOf(t *testing.T) {
 			t.Errorf("%s: %q, %v; it is to print %q", c.name, got, err, c.want)
 		}
 	}
-	// a rule's table, a buffer closed behind two loops, a table that a host gives, and the text of each
+	// a table written out, a rule's, a buffer closed behind two loops, a table that a host gives, and the text of each
 	const whole = `use result
 use go/os as gos
+export fn digits(n ∈ 0..99) (String) { ascii(array { 48 + n / 10, 48 + n % 10 }, 0, 2) }
 export fn rule(n ∈ 0..50) (String) { ascii(alloc(array { 65 + k % 20 : k ∈ 0..n - 1 }), 0, n) }
 export fn file(p ∈ String) (String) where nulfree(p) { case gos.ReadFile(p) { result.'ok(b) -> if utf8_valid(b) { utf8_decode(b) } else { "?" }; result.'err(_) -> "none" } }
 export fn closed(n ∈ 1..50, m ∈ 1..5) (String) {
@@ -67,8 +68,8 @@ export fn closed(n ∈ 1..50, m ∈ 1..5) (String) {
 }
 `
 	const by = "unsafe.String(unsafe.SliceData("
-	if out := emittedFor(t, whole, "go", ""); strings.Count(out, by) != 3 || strings.Contains(out, "string(v") {
-		t.Errorf("three texts are their tables' memory, and of these %d are:\n%.2500s", strings.Count(out, by), out)
+	if out := emittedFor(t, whole, "go", ""); strings.Count(out, by) != 4 || strings.Contains(out, "string(v") {
+		t.Errorf("four texts are their tables' memory, and of these %d are:\n%.2500s", strings.Count(out, by), out)
 	}
 	if !planted.Due(t) {
 		return

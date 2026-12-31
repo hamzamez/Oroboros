@@ -13,7 +13,7 @@ import (
 // A host's text and a table of bytes are two types there, and `utf8_decode(t)` and `ascii(t, 0, len(t))` are a copy between them. A text never changes, so the two may be one memory where the table never changes either: strings.Builder answers its own so.
 // A table is a value: no operation of the IR writes into one, and a function that may write into what it is given is not given one (ADR 0191). What is written into is a buffer, and one closed here is refused by the verifier wherever it is named again (W7). So it is asked:
 //
-//   - that the table is the program's own: made by a rule, a buffer closed, or answered by a host's function that says its memory is new (`ensure r ↦ _`). Another that a host answers may be written by the host later;
+//   - that the table is the program's own: written out, made by a rule, a buffer closed, or answered by a host's function that says its memory is new (`ensure r ↦ _`). Another that a host answers may be written by the host later;
 //   - that it is read whole. A text of a few letters would keep all of a large table.
 //
 // A target states the reading, `text-shared` : Array(0..255) → Σ*; one that states none keeps the copy. A target whose texts are tables of its own has wholecopy.go.
@@ -69,7 +69,7 @@ func textsShared(tg *emit.Target, f *Func) int {
 					keep = append(keep, Stmt{Op: OFreeze, Args: []V{b}, Res: []V{t}, Line: s.Line, Src: s.Src})
 				}
 				b = t
-			case made != nil && (made.Op == OFreeze || made.Op == OTabulate || made.Op == OCall && (tg.Prims.At(made.Name).Gives(slices.Index(made.Res, b)) || PlantTextOfAnothers)):
+			case made != nil && (made.Op == OArray || made.Op == OFreeze || made.Op == OTabulate || made.Op == OCall && (tg.Prims.At(made.Name).Gives(slices.Index(made.Res, b)) || PlantTextOfAnothers)):
 			default:
 				keep = append(keep, s)
 				continue
@@ -99,7 +99,10 @@ func wholeText(s *Stmt, def map[V]*Stmt, root func(V) V) (V, bool) {
 		if lo == nil || lo.Op != OConst || lo.Lit == nil || lo.Lit.Kind != core.KInt || lo.Lit.Int != 0 {
 			return 0, false
 		}
-		d := def[n]
+		d, t := def[n], def[b]
+		if t != nil && t.Op == OArray && d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int == int64(len(t.Args)) {
+			return b, true // `array { a, b, c }` and 3
+		}
 		return b, PlantTextOfAPart || lengthOf(b, def, root, 0) == n || d != nil && d.Op == OLen && root(d.Args[0]) == b
 	}
 	return 0, false

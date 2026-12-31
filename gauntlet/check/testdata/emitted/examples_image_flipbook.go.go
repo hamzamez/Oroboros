@@ -63,6 +63,37 @@ func oroGentext(s string) string {
 }
 
 
+func GenColours() color.Palette {
+	v0h := palette.Plan9
+	v0 := v0h[:]
+	v1 := len(v0)
+	v2 := make([]color.Color, v1)
+	var v5 int = 0
+	v6 := v2
+	for ; ; v5 = (v5 + 1) {
+		if (v5 >= v1) {
+			break
+		}
+		v6[v5] = v0[v5]
+		continue
+	}
+	v22 := (color.Transparent)
+	v6[(len(v6) - 1)] = v22
+	return (color.Palette(v6))
+}
+
+func GenFrame(v0 image.Image, v1 image.Rectangle, v2 int, v3 int) *image.Paletted {
+	v7 := (GenColours())
+	v8 := (image.NewPaletted((image.Rect(0, 0, v2, v3)), v7))
+	v12 := (image.Transparent)
+	v15 := (image.Pt(0, 0))
+	v16 := int(int(draw.Src))
+	draw.Draw(v8, (image.Rect(0, 0, v2, v3)), v12, v15, draw.Op(v16))
+	v18 := (draw.FloydSteinberg)
+	v18.Draw(v8, (image.Rect(0, 0, v2, v3)), v0, (v1.Min))
+	return v8
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -73,216 +104,152 @@ func GenMain() {
 		fmt.Fprintln(v14, "usage: flipbook DELAY OUT FRAME...    (1 to 4096 frames)")
 		v13 = 2
 	} else {
-		v21 := len(v0)
-		v23 := (v21 - 3)
-		v25 := v0[1]
-		v26h, v27 := strconv.Atoi(v25)
-		v26 := int(v26h)
-		var v29 int
-		if (v27 == nil) {
-			var v41 int
-			if ((v26 < 0) || (v26 > 65535)) {
-				v42 := (os.Stderr)
-				fmt.Fprintln(v42, "flipbook:", "the delay is 0 to 65535, and is", v26)
-				v41 = 2
+		v22 := len(v0)
+		v24 := (v22 - 3)
+		v26 := v0[1]
+		v27h, v28 := strconv.Atoi(v26)
+		v27 := int(v27h)
+		var v30 int
+		if (v28 == nil) {
+			var v42 int
+			if ((v27 < 0) || (v27 > 65535)) {
+				v44 := (os.Stderr)
+				fmt.Fprintln(v44, "flipbook:", "the delay is 0 to 65535, and is", v27)
+				v42 = 2
 			} else {
-				v52 := v0[3]
-				v53, v54 := os.Open(v52)
-				var v56 int
-				var v57 image.Image
-				var v58 error
-				if (v54 == nil) {
-					v61 := (bufio.NewReader(v53))
-					v62, v63 := png.Decode(v61)
-					var v65 int
-					var v66 image.Image
-					var v67 error
-					if (v63 == nil) {
-						v65, v66, v67 = 0, v62, nil
-					} else {
-						v65, v66, v67 = 1, *new(image.Image), v63
-					}
-					v53.Close()
-					v56, v57, v58 = v65, v66, v67
+				v54 := v0[3]
+				v55h, v56, v57 := GenPicture(v54)
+				v55 := int(v55h)
+				var v60 int
+				if (v55 == 1) {
+					v63 := v0[3]
+					v64 := (oroGentext(v63))
+					v66 := (v64 + ":")
+					v67 := (os.Stderr)
+					fmt.Fprintln(v67, "flipbook:", v66, v57)
+					v60 = 2
 				} else {
-					v56, v57, v58 = 1, *new(image.Image), v54
-				}
-				var v79 int
-				if (v56 == 1) {
-					v82 := v0[3]
-					v83 := (oroGentext(v82))
-					v85 := (v83 + ":")
-					v86 := (os.Stderr)
-					fmt.Fprintln(v86, "flipbook:", v85, v58)
-					v79 = 2
-				} else {
-					v93 := (v57.Bounds())
-					v94 := int(v93.Dx())
-					v95 := int(v93.Dy())
-					var v119 int
-					if ((v94 < 1) || ((v95 < 1) || ((v94 > 16384) || (v95 > 16384)))) {
-						v121 := v0[3]
-						v122 := (os.Stderr)
-						fmt.Fprintln(v122, "flipbook:", "not 1 to 16384 pixels by 1 to 16384:", v121)
-						v119 = 2
+					v74 := (v56.Bounds())
+					v75 := int(v74.Dx())
+					v76 := int(v74.Dy())
+					var v100 int
+					if ((v75 < 1) || ((v76 < 1) || ((v75 > 16384) || (v76 > 16384)))) {
+						v102 := v0[3]
+						v104 := (os.Stderr)
+						fmt.Fprintln(v104, "flipbook:", "not 1 to 16384 pixels by 1 to 16384:", v102)
+						v100 = 2
 					} else {
-						v133 := make([]*image.Paletted, v23)
-						var v136 int = 0
-						v137 := v133
-						for ; ; v136 = (v136 + 1) {
-							if (v136 >= v23) {
+						v115 := make([]*image.Paletted, v24)
+						var v118 int = 0
+						v119 := v115
+						for ; ; v118 = (v118 + 1) {
+							if (v118 >= v24) {
 								break
 							}
-							v148h := palette.Plan9
-							v148 := v148h[:]
-							v149 := len(v148)
-							v150 := make([]color.Color, v149)
-							var v153 int = 0
-							v154 := v150
-							for ; ; v153 = (v153 + 1) {
-								if (v153 >= v149) {
-									break
-								}
-								v154[v153] = v148[v153]
-								continue
-							}
-							v170 := (color.Transparent)
-							v154[(len(v154) - 1)] = v170
-							v173 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v154))))
-							v177 := (image.Transparent)
-							v180 := (image.Pt(0, 0))
-							v181 := int(int(draw.Src))
-							draw.Draw(v173, (image.Rect(0, 0, v94, v95)), v177, v180, draw.Op(v181))
-							v183 := (draw.FloydSteinberg)
-							v183.Draw(v173, (image.Rect(0, 0, v94, v95)), v57, (v93.Min))
-							v137[v136] = v173
+							v127 := (GenFrame(v56, v74, v75, v76))
+							v119[v118] = v127
 							continue
 						}
-						var v193 int = 1
-						v194 := v137
-						var v191 int
-						for ; ; v193 = (v193 + 1) {
-							if (v193 >= v23) {
-								v191 = 0
+						var v132 int = 1
+						v133 := v119
+						var v130 int
+						for ; ; v132 = (v132 + 1) {
+							if (v132 >= v24) {
+								v130 = 0
 								break
 							}
-							v204, v205 := os.Open(v0[(v193 + 3)])
-							var v207 int
-							var v208 image.Image
-							var v209 error
-							if (v205 == nil) {
-								v212 := (bufio.NewReader(v204))
-								v213, v214 := png.Decode(v212)
-								var v216 int
-								var v217 image.Image
-								var v218 error
-								if (v214 == nil) {
-									v216, v217, v218 = 0, v213, nil
-								} else {
-									v216, v217, v218 = 1, *new(image.Image), v214
-								}
-								v204.Close()
-								v207, v208, v209 = v216, v217, v218
-							} else {
-								v207, v208, v209 = 1, *new(image.Image), v205
-							}
-							if (v207 == 1) {
-								v237 := (os.Stderr)
-								fmt.Fprintln(v237, "flipbook:", ((oroGentext(v0[(v193 + 3)])) + ":"), v209)
-								v191 = 2
+							v143h, v144, v145 := GenPicture(v0[(v132 + 3)])
+							v143 := int(v143h)
+							if (v143 == 1) {
+								v155 := (os.Stderr)
+								fmt.Fprintln(v155, "flipbook:", ((oroGentext(v0[(v132 + 3)])) + ":"), v145)
+								v130 = 2
 								break
 							}
-							v244 := (v208.Bounds())
-							v248h := palette.Plan9
-							v248 := v248h[:]
-							v249 := len(v248)
-							v250 := make([]color.Color, v249)
-							var v253 int = 0
-							v254 := v250
-							for ; ; v253 = (v253 + 1) {
-								if (v253 >= v249) {
-									break
-								}
-								v254[v253] = v248[v253]
-								continue
-							}
-							v270 := (color.Transparent)
-							v254[(len(v254) - 1)] = v270
-							v273 := (image.NewPaletted((image.Rect(0, 0, v94, v95)), (color.Palette(v254))))
-							v277 := (image.Transparent)
-							v280 := (image.Pt(0, 0))
-							v281 := int(int(draw.Src))
-							draw.Draw(v273, (image.Rect(0, 0, v94, v95)), v277, v280, draw.Op(v281))
-							v283 := (draw.FloydSteinberg)
-							v283.Draw(v273, (image.Rect(0, 0, v94, v95)), v208, (v244.Min))
-							v194[v193] = v273
+							v163 := (GenFrame(v144, (v144.Bounds()), v75, v76))
+							v133[v132] = v163
 							continue
 						}
-						var v294 int
-						if (v191 == 0) {
-							v297 := v0[2]
-							var n298 int = v23
-							v298 := make([]int, n298)
-							for v299 := 0; v299 < n298; v299++ {
-								var e298 int
-								e298 = v26
-								v298[v299] = e298
+						var v169 int
+						if (v130 == 0) {
+							v172 := v0[2]
+							var n173 int = v24
+							v173 := make([]int, n173)
+							for v174 := 0; v174 < n173; v174++ {
+								var e173 int
+								e173 = v27
+								v173[v174] = e173
 							}
-							var n300 int = v23
-							v300 := make([]byte, n300)
-							for v301 := 0; v301 < n300; v301++ {
-								var e300 int
-								v302 := int(gif.DisposalBackground)
-								e300 = v302
-								v300[v301] = byte(e300)
+							var n175 int = v24
+							v175 := make([]byte, n175)
+							for v176 := 0; v176 < n175; v176++ {
+								var e175 int
+								v177 := int(gif.DisposalBackground)
+								e175 = v177
+								v175[v176] = byte(e175)
 							}
-							v304 := (&gif.GIF{Image: v194, Delay: v298, Disposal: v300, LoopCount: int(0)})
-							v305, v306 := os.Create(v297)
-							var v308 int
-							if (v306 == nil) {
-								v311 := (gif.EncodeAll(v305, v304))
-								v313 := (v305.Close())
-								v314 := (v313 == nil)
-								var v315 int
-								if (v311 == nil) {
-									var v317 int
-									if v314 {
-										v317 = 0
-									} else {
-										v321 := (os.Stderr)
-										fmt.Fprintln(v321, "flipbook:", "the output:", v313)
-										v317 = 2
-									}
-									v315 = v317
-								} else {
-									v329 := (os.Stderr)
-									fmt.Fprintln(v329, "flipbook:", "the output:", v311)
-									v315 = 2
-								}
-								v308 = v315
-							} else {
-								v338 := (os.Stderr)
-								fmt.Fprintln(v338, "flipbook:", "the output:", v306)
-								v308 = 2
-							}
-							v294 = v308
+							v179 := (&gif.GIF{Image: v133, Delay: v173, Disposal: v175, LoopCount: int(0)})
+							v180 := int(GenWrite(v172, v179))
+							v169 = v180
 						} else {
-							v294 = v191
+							v169 = v130
 						}
-						v119 = v294
+						v100 = v169
 					}
-					v79 = v119
+					v60 = v100
 				}
-				v41 = v79
+				v42 = v60
 			}
-			v29 = v41
+			v30 = v42
 		} else {
-			v348 := (os.Stderr)
-			fmt.Fprintln(v348, "flipbook:", "the delay:", v27)
-			v29 = 2
+			v185 := (os.Stderr)
+			fmt.Fprintln(v185, "flipbook:", "the delay:", v28)
+			v30 = 2
 		}
-		v13 = v29
+		v13 = v30
 	}
 	os.Exit(v13)
+}
+
+func GenPicture(v0 string) (int, image.Image, error) {
+	v1, v2 := os.Open(v0)
+	if (v2 == nil) {
+		v6 := (bufio.NewReader(v1))
+		v7, v8 := png.Decode(v6)
+		var v10 int
+		var v11 image.Image
+		var v12 error
+		if (v8 == nil) {
+			v10, v11, v12 = 0, v7, nil
+		} else {
+			v10, v11, v12 = 1, *new(image.Image), v8
+		}
+		v1.Close()
+		return v10, v11, v12
+	}
+	return 1, *new(image.Image), v2
+}
+
+func GenWrite(v0 string, v1 *gif.GIF) int {
+	v2, v3 := os.Create(v0)
+	if (v3 == nil) {
+		v7 := (gif.EncodeAll(v2, v1))
+		v9 := (v2.Close())
+		v10 := (v9 == nil)
+		if (v7 == nil) {
+			if v10 {
+				return 0
+			}
+			v16 := (os.Stderr)
+			fmt.Fprintln(v16, "flipbook:", "the output:", v9)
+			return 2
+		}
+		v25 := (os.Stderr)
+		fmt.Fprintln(v25, "flipbook:", "the output:", v7)
+		return 2
+	}
+	v35 := (os.Stderr)
+	fmt.Fprintln(v35, "flipbook:", "the output:", v3)
+	return 2
 }
 

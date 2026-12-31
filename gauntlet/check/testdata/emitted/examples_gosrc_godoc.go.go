@@ -11,320 +11,224 @@ import "go/token"
 import "os"
 import "path/filepath"
 
+func GenFuncs(v0 *doc.Package, v1 string, v2 []*doc.Func) int {
+	var v4 int = 0
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= len(v2)) {
+			break
+		}
+		fmt.Printf("%s %s: %s\n", v1, (v2[v4].Name), (v0.Synopsis((v2[v4].Doc))))
+		continue
+	}
+	return 0
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
 	if v3 {
 		v6 := v0[1]
-		v8, v9 := build.ImportDir(v6, build.ImportMode(0))
-		var v11 int
-		if (v9 == nil) {
-			v14 := (token.NewFileSet())
-			v16 := v0[1]
-			v17 := (v8.GoFiles)
-			v18 := (v8.ImportPath)
-			var v22 int
-			if (len(v17) == 0) {
-				v22 = 1
-			} else {
-				v30 := int(int(parser.ParseComments))
-				v31 := int(int(parser.SkipObjectResolution))
-				v32 := (v30 + v31)
-				v33, v34 := parser.ParseFile(v14, (filepath.Join(v16, v17[0])), nil, parser.Mode(v32))
-				var v36 int
-				var v37 *ast.File
-				if (v33 == nil) {
-					v36, v37 = 1, nil
-				} else {
-					v36, v37 = 0, v33
-				}
-				var v42 int
-				var v43 *ast.File
-				if (v34 == nil) {
-					v42, v43 = v36, v37
-				} else {
-					v48 := (os.Stderr)
-					fmt.Fprintln(v48, v34)
-					v42, v43 = 1, nil
-				}
-				var v56 int
-				if (v42 == 1) {
-					v56 = 1
-				} else {
-					v60 := len(v17)
-					v61 := make([]*ast.File, v60)
-					var v64 int = 0
-					v65 := v61
-					for ; ; v64 = (v64 + 1) {
-						if (v64 >= v60) {
-							break
-						}
-						v65[v64] = v43
-						continue
-					}
-					var v77 int = 1
-					v78 := v65
-					var v75 bool
-					for ; ; v77 = (v77 + 1) {
-						if (v77 >= len(v17)) {
-							v75 = true
-							break
-						}
-						v89 := int(int(parser.ParseComments))
-						v90 := int(int(parser.SkipObjectResolution))
-						v91 := (v89 + v90)
-						v92, v93 := parser.ParseFile(v14, (filepath.Join(v16, v17[v77])), nil, parser.Mode(v91))
-						var v95 int
-						var v96 *ast.File
-						if (v92 == nil) {
-							v95, v96 = 1, nil
-						} else {
-							v95, v96 = 0, v92
-						}
-						var v101 int
-						var v102 *ast.File
-						if (v93 == nil) {
-							v101, v102 = v95, v96
-						} else {
-							v107 := (os.Stderr)
-							fmt.Fprintln(v107, v93)
-							v101, v102 = 1, nil
-						}
-						if (v101 == 1) {
-							v75 = false
-							break
-						}
-						v78[v77] = v102
-						continue
-					}
-					var v121 int
-					if v75 {
-						v123, v124 := doc.NewFromFiles(v14, v78, v18, doc.Mode(0))
-						var v126 int
-						if (v124 == nil) {
-							fmt.Printf("package %s: %s\n\n%s\n", (v123.Name), (v123.Synopsis((v123.Doc))), (string((v123.Text((v123.Doc))))))
-							v138 := (v123.Consts)
-							var n140 int = len(v138)
-							v140 := make([]*doc.Value, n140)
-							for v141 := 0; v141 < n140; v141++ {
-								var e140 *doc.Value
-								e140 = v138[v141]
-								v140[v141] = e140
-							}
-							var v144 int = 0
-							for ; ; v144 = (v144 + 1) {
-								if (v144 >= len(v140)) {
-									break
-								}
-								v152 := (v140[v144].Names)
-								var n154 int = len(v152)
-								v154 := make([]string, n154)
-								for v155 := 0; v155 < n154; v155++ {
-									var e154 string
-									e154 = v152[v155]
-									v154[v155] = e154
-								}
-								var v158 int = 0
-								for ; ; v158 = (v158 + 1) {
-									if (v158 >= len(v154)) {
-										break
-									}
-									if (ast.IsExported(v154[v158])) {
-										fmt.Printf("%s %s: %s\n", "const", v154[v158], (v123.Synopsis((v140[v144].Doc))))
-									}
-									continue
-								}
-								continue
-							}
-							v179 := (v123.Vars)
-							var n181 int = len(v179)
-							v181 := make([]*doc.Value, n181)
-							for v182 := 0; v182 < n181; v182++ {
-								var e181 *doc.Value
-								e181 = v179[v182]
-								v181[v182] = e181
-							}
-							var v185 int = 0
-							for ; ; v185 = (v185 + 1) {
-								if (v185 >= len(v181)) {
-									break
-								}
-								v193 := (v181[v185].Names)
-								var n195 int = len(v193)
-								v195 := make([]string, n195)
-								for v196 := 0; v196 < n195; v196++ {
-									var e195 string
-									e195 = v193[v196]
-									v195[v196] = e195
-								}
-								var v199 int = 0
-								for ; ; v199 = (v199 + 1) {
-									if (v199 >= len(v195)) {
-										break
-									}
-									if (ast.IsExported(v195[v199])) {
-										fmt.Printf("%s %s: %s\n", "var", v195[v199], (v123.Synopsis((v181[v185].Doc))))
-									}
-									continue
-								}
-								continue
-							}
-							v220 := (v123.Funcs)
-							var n222 int = len(v220)
-							v222 := make([]*doc.Func, n222)
-							for v223 := 0; v223 < n222; v223++ {
-								var e222 *doc.Func
-								e222 = v220[v223]
-								v222[v223] = e222
-							}
-							var v226 int = 0
-							for ; ; v226 = (v226 + 1) {
-								if (v226 >= len(v222)) {
-									break
-								}
-								fmt.Printf("%s %s: %s\n", "func", (v222[v226].Name), (v123.Synopsis((v222[v226].Doc))))
-								continue
-							}
-							v244 := (v123.Types)
-							var n246 int = len(v244)
-							v246 := make([]*doc.Type, n246)
-							for v247 := 0; v247 < n246; v247++ {
-								var e246 *doc.Type
-								e246 = v244[v247]
-								v246[v247] = e246
-							}
-							var v250 int = 0
-							for ; ; v250 = (v250 + 1) {
-								if (v250 >= len(v246)) {
-									break
-								}
-								fmt.Printf("%s %s: %s\n", "type", (v246[v250].Name), (v123.Synopsis((v246[v250].Doc))))
-								v267 := (v246[v250].Consts)
-								var n269 int = len(v267)
-								v269 := make([]*doc.Value, n269)
-								for v270 := 0; v270 < n269; v270++ {
-									var e269 *doc.Value
-									e269 = v267[v270]
-									v269[v270] = e269
-								}
-								var v273 int = 0
-								for ; ; v273 = (v273 + 1) {
-									if (v273 >= len(v269)) {
-										break
-									}
-									v281 := (v269[v273].Names)
-									var n283 int = len(v281)
-									v283 := make([]string, n283)
-									for v284 := 0; v284 < n283; v284++ {
-										var e283 string
-										e283 = v281[v284]
-										v283[v284] = e283
-									}
-									var v287 int = 0
-									for ; ; v287 = (v287 + 1) {
-										if (v287 >= len(v283)) {
-											break
-										}
-										if (ast.IsExported(v283[v287])) {
-											fmt.Printf("%s %s: %s\n", "const", v283[v287], (v123.Synopsis((v269[v273].Doc))))
-										}
-										continue
-									}
-									continue
-								}
-								v309 := (v246[v250].Vars)
-								var n311 int = len(v309)
-								v311 := make([]*doc.Value, n311)
-								for v312 := 0; v312 < n311; v312++ {
-									var e311 *doc.Value
-									e311 = v309[v312]
-									v311[v312] = e311
-								}
-								var v315 int = 0
-								for ; ; v315 = (v315 + 1) {
-									if (v315 >= len(v311)) {
-										break
-									}
-									v323 := (v311[v315].Names)
-									var n325 int = len(v323)
-									v325 := make([]string, n325)
-									for v326 := 0; v326 < n325; v326++ {
-										var e325 string
-										e325 = v323[v326]
-										v325[v326] = e325
-									}
-									var v329 int = 0
-									for ; ; v329 = (v329 + 1) {
-										if (v329 >= len(v325)) {
-											break
-										}
-										if (ast.IsExported(v325[v329])) {
-											fmt.Printf("%s %s: %s\n", "var", v325[v329], (v123.Synopsis((v311[v315].Doc))))
-										}
-										continue
-									}
-									continue
-								}
-								v351 := (v246[v250].Funcs)
-								var n353 int = len(v351)
-								v353 := make([]*doc.Func, n353)
-								for v354 := 0; v354 < n353; v354++ {
-									var e353 *doc.Func
-									e353 = v351[v354]
-									v353[v354] = e353
-								}
-								var v357 int = 0
-								for ; ; v357 = (v357 + 1) {
-									if (v357 >= len(v353)) {
-										break
-									}
-									fmt.Printf("%s %s: %s\n", "func", (v353[v357].Name), (v123.Synopsis((v353[v357].Doc))))
-									continue
-								}
-								v376 := (v246[v250].Methods)
-								var n378 int = len(v376)
-								v378 := make([]*doc.Func, n378)
-								for v379 := 0; v379 < n378; v379++ {
-									var e378 *doc.Func
-									e378 = v376[v379]
-									v378[v379] = e378
-								}
-								var v382 int = 0
-								for ; ; v382 = (v382 + 1) {
-									if (v382 >= len(v378)) {
-										break
-									}
-									fmt.Printf("%s %s: %s\n", "method", (v378[v382].Name), (v123.Synopsis((v378[v382].Doc))))
-									continue
-								}
-								continue
-							}
-							v126 = 0
-						} else {
-							v405 := (os.Stderr)
-							fmt.Fprintln(v405, v124)
-							v126 = 1
-						}
-						v121 = v126
-					} else {
-						v121 = 1
-					}
-					v56 = v121
-				}
-				v22 = v56
-			}
-			v11 = v22
+		v9, v10 := build.ImportDir(v6, build.ImportMode(0))
+		var v12 int
+		if (v10 == nil) {
+			v15 := (token.NewFileSet())
+			v17 := v0[1]
+			v20 := int(GenShowAll(v15, v17, (v9.GoFiles), (v9.ImportPath)))
+			v12 = v20
 		} else {
-			v413 := (os.Stderr)
-			fmt.Fprintln(v413, v9)
-			v11 = 1
+			v23 := (os.Stderr)
+			fmt.Fprintln(v23, v10)
+			v12 = 1
 		}
-		os.Exit(v11)
+		os.Exit(v12)
 	} else {
-		v420 := (os.Stderr)
-		fmt.Fprintln(v420, "usage: godoc DIR")
+		v30 := (os.Stderr)
+		fmt.Fprintln(v30, "usage: godoc DIR")
 		os.Exit(2)
 	}
+}
+
+func GenShow(v0 *doc.Package) int {
+	fmt.Printf("package %s: %s\n\n%s\n", (v0.Name), (v0.Synopsis((v0.Doc))), (string((v0.Text((v0.Doc))))))
+	v10 := (v0.Consts)
+	var n12 int = len(v10)
+	v12 := make([]*doc.Value, n12)
+	for v13 := 0; v13 < n12; v13++ {
+		var e12 *doc.Value
+		e12 = v10[v13]
+		v12[v13] = e12
+	}
+	GenValues(v0, "const", v12)
+	v17 := (v0.Vars)
+	var n19 int = len(v17)
+	v19 := make([]*doc.Value, n19)
+	for v20 := 0; v20 < n19; v20++ {
+		var e19 *doc.Value
+		e19 = v17[v20]
+		v19[v20] = e19
+	}
+	GenValues(v0, "var", v19)
+	v24 := (v0.Funcs)
+	var n26 int = len(v24)
+	v26 := make([]*doc.Func, n26)
+	for v27 := 0; v27 < n26; v27++ {
+		var e26 *doc.Func
+		e26 = v24[v27]
+		v26[v27] = e26
+	}
+	GenFuncs(v0, "func", v26)
+	v31 := (v0.Types)
+	var n33 int = len(v31)
+	v33 := make([]*doc.Type, n33)
+	for v34 := 0; v34 < n33; v34++ {
+		var e33 *doc.Type
+		e33 = v31[v34]
+		v33[v34] = e33
+	}
+	var v37 int = 0
+	for ; ; v37 = (v37 + 1) {
+		if (v37 >= len(v33)) {
+			break
+		}
+		fmt.Printf("%s %s: %s\n", "type", (v33[v37].Name), (v0.Synopsis((v33[v37].Doc))))
+		v55 := (v33[v37].Consts)
+		var n57 int = len(v55)
+		v57 := make([]*doc.Value, n57)
+		for v58 := 0; v58 < n57; v58++ {
+			var e57 *doc.Value
+			e57 = v55[v58]
+			v57[v58] = e57
+		}
+		GenValues(v0, "const", v57)
+		v63 := (v33[v37].Vars)
+		var n65 int = len(v63)
+		v65 := make([]*doc.Value, n65)
+		for v66 := 0; v66 < n65; v66++ {
+			var e65 *doc.Value
+			e65 = v63[v66]
+			v65[v66] = e65
+		}
+		GenValues(v0, "var", v65)
+		v71 := (v33[v37].Funcs)
+		var n73 int = len(v71)
+		v73 := make([]*doc.Func, n73)
+		for v74 := 0; v74 < n73; v74++ {
+			var e73 *doc.Func
+			e73 = v71[v74]
+			v73[v74] = e73
+		}
+		GenFuncs(v0, "func", v73)
+		v79 := (v33[v37].Methods)
+		var n81 int = len(v79)
+		v81 := make([]*doc.Func, n81)
+		for v82 := 0; v82 < n81; v82++ {
+			var e81 *doc.Func
+			e81 = v79[v82]
+			v81[v82] = e81
+		}
+		GenFuncs(v0, "method", v81)
+		continue
+	}
+	return 0
+}
+
+func GenShowAll(v0 *token.FileSet, v1 string, v2 []string, v3 string) int {
+	if (len(v2) == 0) {
+		return 1
+	}
+	v12h, v13 := GenTree(v0, v1, v2[0])
+	v12 := int(v12h)
+	if (v12 == 1) {
+		return 1
+	}
+	v19 := len(v2)
+	v20 := make([]*ast.File, v19)
+	var v23 int = 0
+	v24 := v20
+	for ; ; v23 = (v23 + 1) {
+		if (v23 >= v19) {
+			break
+		}
+		v24[v23] = v13
+		continue
+	}
+	var v36 int = 1
+	v37 := v24
+	var v34 bool
+	for ; ; v36 = (v36 + 1) {
+		if (v36 >= len(v2)) {
+			v34 = true
+			break
+		}
+		v46h, v47 := GenTree(v0, v1, v2[v36])
+		v46 := int(v46h)
+		if (v46 == 1) {
+			v34 = false
+			break
+		}
+		v37[v36] = v47
+		continue
+	}
+	if v34 {
+		v58, v59 := doc.NewFromFiles(v0, v37, v3, doc.Mode(0))
+		if (v59 == nil) {
+			GenShow(v58)
+			return 0
+		}
+		v67 := (os.Stderr)
+		fmt.Fprintln(v67, v59)
+		return 1
+	}
+	return 1
+}
+
+func GenTree(v0 *token.FileSet, v1 string, v2 string) (int, *ast.File) {
+	v5 := int(int(parser.ParseComments))
+	v6 := int(int(parser.SkipObjectResolution))
+	v7 := (v5 + v6)
+	v8, v9 := parser.ParseFile(v0, (filepath.Join(v1, v2)), nil, parser.Mode(v7))
+	var v11 int
+	var v12 *ast.File
+	if (v8 == nil) {
+		v11, v12 = 1, nil
+	} else {
+		v11, v12 = 0, v8
+	}
+	if (v9 == nil) {
+		return v11, v12
+	}
+	v21 := (os.Stderr)
+	fmt.Fprintln(v21, v9)
+	return 1, nil
+}
+
+func GenValues(v0 *doc.Package, v1 string, v2 []*doc.Value) int {
+	var v4 int = 0
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= len(v2)) {
+			break
+		}
+		v12 := (v2[v4].Names)
+		var n14 int = len(v12)
+		v14 := make([]string, n14)
+		for v15 := 0; v15 < n14; v15++ {
+			var e14 string
+			e14 = v12[v15]
+			v14[v15] = e14
+		}
+		var v18 int = 0
+		for ; ; v18 = (v18 + 1) {
+			if (v18 >= len(v14)) {
+				break
+			}
+			if (ast.IsExported(v14[v18])) {
+				fmt.Printf("%s %s: %s\n", v1, v14[v18], (v0.Synopsis((v2[v4].Doc))))
+			}
+			continue
+		}
+		continue
+	}
+	return 0
 }
 

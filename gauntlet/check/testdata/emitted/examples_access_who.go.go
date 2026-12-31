@@ -266,7 +266,7 @@ func GenNextRelationBegun(v0 []int, v1 int) (int, int) {
 }
 
 func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
-	v15 := make([]int, len(v0))
+	v15 := make([]uint32, len(v0))
 	v17 := make([]uint32, len(v0))
 	v19 := make([]uint32, len(v0))
 	var v28 int = 0
@@ -287,7 +287,7 @@ func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
 			v22 = false
 			break
 		}
-		v30[v28] = v60
+		v30[v28] = uint32(v60)
 		v31[v28] = uint32(v61)
 		v32[v28] = uint32(v29)
 		v29 = (v29 + v61)
@@ -307,7 +307,7 @@ func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
 				if (v92 >= int(v31[v79])) {
 					break
 				}
-				v93[(int(v32[v79]) + v92)] = (((v0[v79] >> 23) * 8388608) + (v1[(v30[v79] + v92)] & 8388607))
+				v93[(int(v32[v79]) + v92)] = (((v0[v79] >> 23) * 8388608) + (v1[(int(v30[v79]) + v92)] & 8388607))
 				continue
 			}
 			v80 = v93
@@ -420,41 +420,41 @@ func GenNextRelationCompose(v0 []int, v1 []int) (int, []int) {
 }
 
 func GenNextRelationMinus(v0 []int, v1 []int) []int {
-	var v25 []int
+	var v22 []int
 	if ((len(v0) >= 1073741824) || (len(v1) >= 1073741824)) {
 		panic("two relations of 2^30 rows or more are not read side by side")
 	} else {
-		v33 := make([]int, (len(v0) + len(v1)))
-		var v39 int = 0
-		var v40 int = 0
-		var v41 int = 0
-		v42 := v33
+		v30 := make([]int, (len(v0) + len(v1)))
+		var v36 int = 0
+		var v37 int = 0
+		var v38 int = 0
+		v39 := v30
 		for {
-			if ((v39 < len(v0)) && ((v40 >= len(v1)) || (v0[v39] < v1[v40]))) {
-				v42[v41] = v0[v39]
-				v39, v41 = (v39 + 1), (v41 + 1)
+			if ((v36 < len(v0)) && ((v37 >= len(v1)) || (v0[v36] < v1[v37]))) {
+				v39[v38] = v0[v36]
+				v36, v38 = (v36 + 1), (v38 + 1)
 				continue
 			}
-			if ((v40 < len(v1)) && ((v39 >= len(v0)) || (v1[v40] < v0[v39]))) {
-				v40 = (v40 + 1)
+			if ((v37 < len(v1)) && ((v36 >= len(v0)) || (v1[v37] < v0[v36]))) {
+				v37 = (v37 + 1)
 				continue
 			}
-			if ((v39 < len(v0)) && (v40 < len(v1))) {
-				v39, v40 = (v39 + 1), (v40 + 1)
+			if ((v36 < len(v0)) && (v37 < len(v1))) {
+				v36, v37 = (v36 + 1), (v37 + 1)
 				continue
 			}
 			break
 		}
-		var n128 int = v41
-		v128 := make([]int, n128)
-		for v129 := 0; v129 < n128; v129++ {
-			var e128 int
-			e128 = v42[v129]
-			v128[v129] = e128
+		var n125 int = v38
+		v125 := make([]int, n125)
+		for v126 := 0; v126 < n125; v126++ {
+			var e125 int
+			e125 = v39[v126]
+			v125[v126] = e125
 		}
-		v25 = v128
+		v22 = v125
 	}
-	return v25
+	return v22
 }
 
 func GenNextRelationOf(v0 []int) []int {
@@ -1115,37 +1115,40 @@ func GenNextSplitCut(v0 string, v1 string) []string {
 		v75 = v94
 		continue
 	}
-	v100 := (v75 + 1)
-	v101 := make([]string, v100)
-	var v104 int = 0
-	v105 := v101
-	for ; ; v104 = (v104 + 1) {
-		if (v104 >= v100) {
+	if (v75 > 2147483638) {
+		panic("split.cut: more pieces than a table holds on every target")
+	}
+	v109 := (v75 + 1)
+	v110 := make([]string, v109)
+	var v113 int = 0
+	v114 := v110
+	for ; ; v113 = (v113 + 1) {
+		if (v113 >= v109) {
 			break
 		}
-		v105[v104] = ""
+		v114[v113] = ""
 		continue
 	}
-	var v119 int = 0
-	var v120 int = 0
-	var v121 int = 0
-	v122 := v105
+	var v128 int = 0
+	var v129 int = 0
+	var v130 int = 0
+	v131 := v114
 	for {
-		if (v119 >= v9) {
-			v138 := (GenNextTextsPart(v7, v120, v9))
-			v122[v121] = v138
+		if (v128 >= v9) {
+			v147 := (GenNextTextsPart(v7, v129, v9))
+			v131[v130] = v147
 			break
 		}
-		if ((int(v35[v119]) == 1) && ((v119 <= (v9 - v10)) && (v10 > 0))) {
-			v164 := (GenNextTextsPart(v7, v120, v119))
-			v122[v121] = v164
-			v119, v120, v121 = (v119 + v10), (v119 + v10), (v121 + 1)
+		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
+			v173 := (GenNextTextsPart(v7, v129, v128))
+			v131[v130] = v173
+			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
 			continue
 		}
-		v119 = (v119 + 1)
+		v128 = (v128 + 1)
 		continue
 	}
-	return v122
+	return v131
 }
 
 func GenNextSplitHere(v0 []byte, v1 []byte, v2 int) bool {

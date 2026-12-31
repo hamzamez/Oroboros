@@ -351,7 +351,34 @@ func GenNextJsonEscape(v0 int) int {
 	if (v0 == 12) {
 		return 102
 	}
+	if (v0 < 32) {
+		return 117
+	}
 	return 0
+}
+
+func GenNextJsonEscaped(v0 int) string {
+	v1 := int(GenNextJsonEscape(v0))
+	if (v1 == 117) {
+		v6 := (v0 >> 4)
+		var v9 int
+		if (v6 < 10) {
+			v9 = (48 + v6)
+		} else {
+			v9 = (87 + v6)
+		}
+		v17 := (v0 & 15)
+		var v20 int
+		if (v17 < 10) {
+			v20 = (48 + v17)
+		} else {
+			v20 = (87 + v17)
+		}
+		v27 := []byte{byte(v9), byte(v20)}
+		return ("\\u00" + (string(v27[0:(0)+(2)])))
+	}
+	v34 := []byte{byte(v1)}
+	return ("\\" + (string(v34[0:(0)+(1)])))
 }
 
 func GenNextJsonFits_U005BarrayU0020recordU007BatU003AU0020recordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU003BU0020BoundU003AU0020optionU0028stringU0029U003BU0020fuelU003AU0020intU00200U0020100U003BU0020loadU003AU0020intU00200U0020500000U003BU0020nameU003AU0020stringU003BU0020tonsU003AU0020intU00201U0020400000U007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) bool {
@@ -515,6 +542,28 @@ func GenNextJsonFits_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020Lon
 	return false
 }
 
+func GenNextJsonFour(v0 []byte, v1 int) int {
+	var v14 int = 0
+	var v15 int = 0
+	for ; ; v14 = (v14 + 1) {
+		if (v14 >= 4) {
+			break
+		}
+		v23 := (v15 * 16)
+		v26 := int(GenNextCharsValue(int(v0[(v1 + v14)])))
+		var v29 int
+		if (v26 < 16) {
+			v29 = v26
+		} else {
+			v29 = 0
+		}
+		v33 := (v23 + v29)
+		v15 = (v33 & 65535)
+		continue
+	}
+	return v15
+}
+
 func GenNextJsonIs(v0 []uint32, v1 []uint32, v2 []uint32, v3 []uint32, v4 int, v5 int) bool {
 	_ = v1
 	_ = v3
@@ -633,9 +682,7 @@ func GenNextJsonQuoted3(v0 string) string {
 			continue
 		}
 		v5.WriteString((GenNextJsonPart(v1, v9, v8)))
-		v5.WriteString("\\")
-		v45 := []byte{byte(int(GenNextJsonEscape(int(v1[v8]))))}
-		v5.WriteString((string(v45[0:(0)+(1)])))
+		v5.WriteString((GenNextJsonEscaped(int(v1[v8]))))
 		v9 = (v8 + 1)
 		continue
 	}
@@ -945,40 +992,30 @@ func GenNextJsonRead_U005BarrayU0020recordU007BatU003AU0020recordU007BlatU003AU0
 	return 1, nil, nil, nil, nil, nil, nil, nil, nil
 }
 
-func GenNextJsonScalar(v0 []byte, v1 int) string {
-	v10 := int(GenNextCharsValue(int(v0[v1])))
-	var v13 int
-	if (v10 < 16) {
-		v13 = v10
+func GenNextJsonScalar(v0 []byte, v1 int, v2 int) (string, bool) {
+	v12 := int(GenNextJsonFour(v0, v1))
+	var v24 int
+	if (((v12 >> 10) == 54) && ((v1 + 10) < v2)) {
+		var v40 int
+		if ((int(v0[(v1 + 4)]) == 92) && (int(v0[(v1 + 5)]) == 117)) {
+			v40 = int(GenNextJsonFour(v0, (v1 + 6)))
+		} else {
+			v40 = 0
+		}
+		v24 = v40
 	} else {
-		v13 = 0
+		v24 = 0
 	}
-	v22 := int(GenNextCharsValue(int(v0[(v1 + 1)])))
-	var v25 int
-	if (v22 < 16) {
-		v25 = v22
+	if ((v24 >> 10) == 55) {
+		return (string(rune(((65536 + ((v12 & 1023) * 1024)) + (v24 & 1023))))), true
+	}
+	var v73 string
+	if ((55296 <= v12) && (v12 <= 57343)) {
+		v73 = "\uFFFD"
 	} else {
-		v25 = 0
+		v73 = (string(rune(v12)))
 	}
-	v35 := int(GenNextCharsValue(int(v0[(v1 + 2)])))
-	var v38 int
-	if (v35 < 16) {
-		v38 = v35
-	} else {
-		v38 = 0
-	}
-	v48 := int(GenNextCharsValue(int(v0[(v1 + 3)])))
-	var v51 int
-	if (v48 < 16) {
-		v51 = v48
-	} else {
-		v51 = 0
-	}
-	v55 := ((((((v13 * 16) + v25) * 16) + v38) * 16) + v51)
-	if ((55296 <= v55) && (v55 <= 57343)) {
-		return "\uFFFD"
-	}
-	return (string(rune(v55)))
+	return v73, false
 }
 
 func GenNextJsonStringAt(v0 []byte, v1 int, v2 int) string {
@@ -999,14 +1036,26 @@ func GenNextJsonStringAt(v0 []byte, v1 int, v2 int) string {
 		if ((int(v0[v27]) == 92) && ((v27 + 2) < v2)) {
 			v58 := int(v0[(v27 + 1)])
 			if ((v58 == 117) && ((v27 + 6) < v2)) {
-				v25.WriteString((GenNextJsonPart(v0, v28, v27)))
-				v25.WriteString((GenNextJsonScalar(v0, (v27 + 2))))
-				v27, v28 = (v27 + 6), (v27 + 6)
-				continue
+				v71, v72 := GenNextJsonScalar(v0, (v27 + 2), v2)
+				var v73 int
+				if v72 {
+					v73 = 12
+				} else {
+					v73 = 6
+				}
+				if ((v27 + v73) < v2) {
+					v25.WriteString((GenNextJsonPart(v0, v28, v27)))
+					v25.WriteString(v71)
+					v27, v28 = (v27 + v73), (v27 + v73)
+					continue
+				}
+				v87 := (v25.String())
+				v26 = v87
+				break
 			}
 			v25.WriteString((GenNextJsonPart(v0, v28, v27)))
-			v87 := []byte{byte(int(GenNextJsonMeant(v58)))}
-			v25.WriteString((string(v87[0:(0)+(1)])))
+			v96 := []byte{byte(int(GenNextJsonMeant(v58)))}
+			v25.WriteString((string(v96[0:(0)+(1)])))
 			v27, v28 = (v27 + 2), (v27 + 2)
 			continue
 		}
@@ -1035,170 +1084,158 @@ func GenNextJsonText_U005BrecordU007BatU003AU0020recordU007BlatU003AU0020intU002
 			continue
 		}
 		v12.WriteString((GenNextJsonPart6(v16, v15)))
-		v12.WriteString("\\")
-		v49 := oroGentbl748ad5ab8771ed0b___byte
-		v52 := []byte{byte(int(GenNextJsonEscape(int(v49[v15]))))}
-		v12.WriteString((string(v52[0:(0)+(1)])))
+		v47 := oroGentbl748ad5ab8771ed0b___byte
+		v12.WriteString((GenNextJsonEscaped(int(v47[v15]))))
 		v16 = (v15 + 1)
 		continue
 	}
-	v60 := ((v14 + ":") + (GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0, v1)))
-	v65 := (new(strings.Builder))
-	v65.WriteString("\"")
-	var v68 int = 0
-	var v69 int = 0
-	var v67 string
-	for ; ; v68 = (v68 + 1) {
-		if (v68 >= 5) {
-			v79 := oroGentbl214be9e569fcbee5___byte
-			v65.WriteString((GenNextJsonPart(v79, v69, v68)))
-			v65.WriteString("\"")
-			v84 := (v65.String())
-			v67 = v84
+	v54 := ((v14 + ":") + (GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0, v1)))
+	v59 := (new(strings.Builder))
+	v59.WriteString("\"")
+	var v62 int = 0
+	var v63 int = 0
+	var v61 string
+	for ; ; v62 = (v62 + 1) {
+		if (v62 >= 5) {
+			v73 := oroGentbl214be9e569fcbee5___byte
+			v59.WriteString((GenNextJsonPart(v73, v63, v62)))
+			v59.WriteString("\"")
+			v78 := (v59.String())
+			v61 = v78
 			break
 		}
-		v86 := oroGentbl214be9e569fcbee5___byte
-		if (int(GenNextJsonEscape(int(v86[v68]))) == 0) {
+		v80 := oroGentbl214be9e569fcbee5___byte
+		if (int(GenNextJsonEscape(int(v80[v62]))) == 0) {
 			continue
 		}
-		v99 := oroGentbl214be9e569fcbee5___byte
-		v65.WriteString((GenNextJsonPart(v99, v69, v68)))
-		v65.WriteString("\\")
-		v104 := oroGentbl214be9e569fcbee5___byte
-		v107 := []byte{byte(int(GenNextJsonEscape(int(v104[v68]))))}
-		v65.WriteString((string(v107[0:(0)+(1)])))
-		v69 = (v68 + 1)
+		v93 := oroGentbl214be9e569fcbee5___byte
+		v59.WriteString((GenNextJsonPart(v93, v63, v62)))
+		v96 := oroGentbl214be9e569fcbee5___byte
+		v59.WriteString((GenNextJsonEscaped(int(v96[v62]))))
+		v63 = (v62 + 1)
 		continue
 	}
-	var v116 string
+	var v104 string
 	if (v2 == 0) {
-		v116 = (GenNextJsonQuoted3(v3))
+		v104 = (GenNextJsonQuoted3(v3))
 	} else {
-		v116 = "null"
+		v104 = "null"
 	}
-	v126 := (new(strings.Builder))
-	v126.WriteString("\"")
-	var v129 int = 0
-	var v130 int = 0
-	var v128 string
-	for ; ; v129 = (v129 + 1) {
-		if (v129 >= 4) {
-			v140 := oroGentbl8e248b62f0f861d2___byte
-			v126.WriteString((GenNextJsonPart(v140, v130, v129)))
-			v126.WriteString("\"")
-			v145 := (v126.String())
-			v128 = v145
+	v114 := (new(strings.Builder))
+	v114.WriteString("\"")
+	var v117 int = 0
+	var v118 int = 0
+	var v116 string
+	for ; ; v117 = (v117 + 1) {
+		if (v117 >= 4) {
+			v128 := oroGentbl8e248b62f0f861d2___byte
+			v114.WriteString((GenNextJsonPart(v128, v118, v117)))
+			v114.WriteString("\"")
+			v133 := (v114.String())
+			v116 = v133
 			break
 		}
-		v147 := oroGentbl8e248b62f0f861d2___byte
-		if (int(GenNextJsonEscape(int(v147[v129]))) == 0) {
+		v135 := oroGentbl8e248b62f0f861d2___byte
+		if (int(GenNextJsonEscape(int(v135[v117]))) == 0) {
 			continue
 		}
-		v160 := oroGentbl8e248b62f0f861d2___byte
-		v126.WriteString((GenNextJsonPart(v160, v130, v129)))
-		v126.WriteString("\\")
-		v165 := oroGentbl8e248b62f0f861d2___byte
-		v168 := []byte{byte(int(GenNextJsonEscape(int(v165[v129]))))}
-		v126.WriteString((string(v168[0:(0)+(1)])))
-		v130 = (v129 + 1)
+		v148 := oroGentbl8e248b62f0f861d2___byte
+		v114.WriteString((GenNextJsonPart(v148, v118, v117)))
+		v151 := oroGentbl8e248b62f0f861d2___byte
+		v114.WriteString((GenNextJsonEscaped(int(v151[v117]))))
+		v118 = (v117 + 1)
 		continue
 	}
-	v181 := (new(strings.Builder))
-	v181.WriteString("\"")
-	var v184 int = 0
-	var v185 int = 0
-	var v183 string
-	for ; ; v184 = (v184 + 1) {
-		if (v184 >= 4) {
-			v195 := oroGentblb5856d2cd71cc540___byte
-			v181.WriteString((GenNextJsonPart(v195, v185, v184)))
-			v181.WriteString("\"")
-			v200 := (v181.String())
-			v183 = v200
+	v163 := (new(strings.Builder))
+	v163.WriteString("\"")
+	var v166 int = 0
+	var v167 int = 0
+	var v165 string
+	for ; ; v166 = (v166 + 1) {
+		if (v166 >= 4) {
+			v177 := oroGentblb5856d2cd71cc540___byte
+			v163.WriteString((GenNextJsonPart(v177, v167, v166)))
+			v163.WriteString("\"")
+			v182 := (v163.String())
+			v165 = v182
 			break
 		}
-		v202 := oroGentblb5856d2cd71cc540___byte
-		if (int(GenNextJsonEscape(int(v202[v184]))) == 0) {
+		v184 := oroGentblb5856d2cd71cc540___byte
+		if (int(GenNextJsonEscape(int(v184[v166]))) == 0) {
 			continue
 		}
-		v215 := oroGentblb5856d2cd71cc540___byte
-		v181.WriteString((GenNextJsonPart(v215, v185, v184)))
-		v181.WriteString("\\")
-		v220 := oroGentblb5856d2cd71cc540___byte
-		v223 := []byte{byte(int(GenNextJsonEscape(int(v220[v184]))))}
-		v181.WriteString((string(v223[0:(0)+(1)])))
-		v185 = (v184 + 1)
+		v197 := oroGentblb5856d2cd71cc540___byte
+		v163.WriteString((GenNextJsonPart(v197, v167, v166)))
+		v200 := oroGentblb5856d2cd71cc540___byte
+		v163.WriteString((GenNextJsonEscaped(int(v200[v166]))))
+		v167 = (v166 + 1)
 		continue
 	}
-	v236 := (new(strings.Builder))
-	v236.WriteString("\"")
-	var v239 int = 0
-	var v240 int = 0
-	var v238 string
-	for ; ; v239 = (v239 + 1) {
-		if (v239 >= 4) {
-			v250 := oroGentblb7ca1a89ac8c7285___byte
-			v236.WriteString((GenNextJsonPart(v250, v240, v239)))
-			v236.WriteString("\"")
-			v255 := (v236.String())
-			v238 = v255
+	v212 := (new(strings.Builder))
+	v212.WriteString("\"")
+	var v215 int = 0
+	var v216 int = 0
+	var v214 string
+	for ; ; v215 = (v215 + 1) {
+		if (v215 >= 4) {
+			v226 := oroGentblb7ca1a89ac8c7285___byte
+			v212.WriteString((GenNextJsonPart(v226, v216, v215)))
+			v212.WriteString("\"")
+			v231 := (v212.String())
+			v214 = v231
 			break
 		}
-		v257 := oroGentblb7ca1a89ac8c7285___byte
-		if (int(GenNextJsonEscape(int(v257[v239]))) == 0) {
+		v233 := oroGentblb7ca1a89ac8c7285___byte
+		if (int(GenNextJsonEscape(int(v233[v215]))) == 0) {
 			continue
 		}
-		v270 := oroGentblb7ca1a89ac8c7285___byte
-		v236.WriteString((GenNextJsonPart(v270, v240, v239)))
-		v236.WriteString("\\")
-		v275 := oroGentblb7ca1a89ac8c7285___byte
-		v278 := []byte{byte(int(GenNextJsonEscape(int(v275[v239]))))}
-		v236.WriteString((string(v278[0:(0)+(1)])))
-		v240 = (v239 + 1)
+		v246 := oroGentblb7ca1a89ac8c7285___byte
+		v212.WriteString((GenNextJsonPart(v246, v216, v215)))
+		v249 := oroGentblb7ca1a89ac8c7285___byte
+		v212.WriteString((GenNextJsonEscaped(int(v249[v215]))))
+		v216 = (v215 + 1)
 		continue
 	}
-	v291 := (new(strings.Builder))
-	v291.WriteString("\"")
-	var v294 int = 0
-	var v295 int = 0
-	var v293 string
-	for ; ; v294 = (v294 + 1) {
-		if (v294 >= 4) {
-			v305 := oroGentblc753cb886d22a1ab___byte
-			v291.WriteString((GenNextJsonPart(v305, v295, v294)))
-			v291.WriteString("\"")
-			v310 := (v291.String())
-			v293 = v310
+	v261 := (new(strings.Builder))
+	v261.WriteString("\"")
+	var v264 int = 0
+	var v265 int = 0
+	var v263 string
+	for ; ; v264 = (v264 + 1) {
+		if (v264 >= 4) {
+			v275 := oroGentblc753cb886d22a1ab___byte
+			v261.WriteString((GenNextJsonPart(v275, v265, v264)))
+			v261.WriteString("\"")
+			v280 := (v261.String())
+			v263 = v280
 			break
 		}
-		v312 := oroGentblc753cb886d22a1ab___byte
-		if (int(GenNextJsonEscape(int(v312[v294]))) == 0) {
+		v282 := oroGentblc753cb886d22a1ab___byte
+		if (int(GenNextJsonEscape(int(v282[v264]))) == 0) {
 			continue
 		}
-		v325 := oroGentblc753cb886d22a1ab___byte
-		v291.WriteString((GenNextJsonPart(v325, v295, v294)))
-		v291.WriteString("\\")
-		v330 := oroGentblc753cb886d22a1ab___byte
-		v333 := []byte{byte(int(GenNextJsonEscape(int(v330[v294]))))}
-		v291.WriteString((string(v333[0:(0)+(1)])))
-		v295 = (v294 + 1)
+		v295 := oroGentblc753cb886d22a1ab___byte
+		v261.WriteString((GenNextJsonPart(v295, v265, v264)))
+		v298 := oroGentblc753cb886d22a1ab___byte
+		v261.WriteString((GenNextJsonEscaped(int(v298[v264]))))
+		v265 = (v264 + 1)
 		continue
 	}
-	v344 := []string{v60, ((v67 + ":") + v116), ((v128 + ":") + (strconv.Itoa(v4))), ((v183 + ":") + (strconv.Itoa(v5))), ((v238 + ":") + (GenNextJsonQuoted3(v6))), ((v293 + ":") + (strconv.Itoa(v7)))}
-	var v346 int = 0
-	var v347 string = ""
+	v308 := []string{v54, ((v61 + ":") + v104), ((v116 + ":") + (strconv.Itoa(v4))), ((v165 + ":") + (strconv.Itoa(v5))), ((v214 + ":") + (GenNextJsonQuoted3(v6))), ((v263 + ":") + (strconv.Itoa(v7)))}
+	var v310 int = 0
+	var v311 string = ""
 	for {
-		if (v346 >= 6) {
+		if (v310 >= 6) {
 			break
 		}
-		if (v346 == 0) {
-			v346, v347 = 1, v60
+		if (v310 == 0) {
+			v310, v311 = 1, v54
 			continue
 		}
-		v346, v347 = (v346 + 1), ((v347 + ",") + v344[v346])
+		v310, v311 = (v310 + 1), ((v311 + ",") + v308[v310])
 		continue
 	}
-	return (("{" + v347) + "}")
+	return (("{" + v311) + "}")
 }
 
 func GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU005D(v0 int, v1 int) string {
@@ -1222,56 +1259,52 @@ func GenNextJsonText_U005BrecordU007BlatU003AU0020intU002090U002090U003BU0020Lon
 		}
 		v40 := oroGentbld02870d27c351b54___byte
 		v6.WriteString((GenNextJsonPart(v40, v10, v9)))
-		v6.WriteString("\\")
-		v45 := oroGentbld02870d27c351b54___byte
-		v48 := []byte{byte(int(GenNextJsonEscape(int(v45[v9]))))}
-		v6.WriteString((string(v48[0:(0)+(1)])))
+		v43 := oroGentbld02870d27c351b54___byte
+		v6.WriteString((GenNextJsonEscaped(int(v43[v9]))))
 		v10 = (v9 + 1)
 		continue
 	}
-	v56 := ((v8 + ":") + (strconv.Itoa(v0)))
-	v61 := (new(strings.Builder))
-	v61.WriteString("\"")
-	var v64 int = 0
-	var v65 int = 0
-	var v63 string
-	for ; ; v64 = (v64 + 1) {
-		if (v64 >= 3) {
-			v75 := oroGentbl8f0cc084bc828339___byte
-			v61.WriteString((GenNextJsonPart(v75, v65, v64)))
-			v61.WriteString("\"")
-			v80 := (v61.String())
-			v63 = v80
+	v50 := ((v8 + ":") + (strconv.Itoa(v0)))
+	v55 := (new(strings.Builder))
+	v55.WriteString("\"")
+	var v58 int = 0
+	var v59 int = 0
+	var v57 string
+	for ; ; v58 = (v58 + 1) {
+		if (v58 >= 3) {
+			v69 := oroGentbl8f0cc084bc828339___byte
+			v55.WriteString((GenNextJsonPart(v69, v59, v58)))
+			v55.WriteString("\"")
+			v74 := (v55.String())
+			v57 = v74
 			break
 		}
-		v82 := oroGentbl8f0cc084bc828339___byte
-		if (int(GenNextJsonEscape(int(v82[v64]))) == 0) {
+		v76 := oroGentbl8f0cc084bc828339___byte
+		if (int(GenNextJsonEscape(int(v76[v58]))) == 0) {
 			continue
 		}
-		v95 := oroGentbl8f0cc084bc828339___byte
-		v61.WriteString((GenNextJsonPart(v95, v65, v64)))
-		v61.WriteString("\\")
-		v100 := oroGentbl8f0cc084bc828339___byte
-		v103 := []byte{byte(int(GenNextJsonEscape(int(v100[v64]))))}
-		v61.WriteString((string(v103[0:(0)+(1)])))
-		v65 = (v64 + 1)
+		v89 := oroGentbl8f0cc084bc828339___byte
+		v55.WriteString((GenNextJsonPart(v89, v59, v58)))
+		v92 := oroGentbl8f0cc084bc828339___byte
+		v55.WriteString((GenNextJsonEscaped(int(v92[v58]))))
+		v59 = (v58 + 1)
 		continue
 	}
-	v114 := []string{v56, ((v63 + ":") + (strconv.Itoa(v1)))}
-	var v116 int = 0
-	var v117 string = ""
+	v102 := []string{v50, ((v57 + ":") + (strconv.Itoa(v1)))}
+	var v104 int = 0
+	var v105 string = ""
 	for {
-		if (v116 >= 2) {
+		if (v104 >= 2) {
 			break
 		}
-		if (v116 == 0) {
-			v116, v117 = 1, v56
+		if (v104 == 0) {
+			v104, v105 = 1, v50
 			continue
 		}
-		v116, v117 = (v116 + 1), ((v117 + ",") + v114[v116])
+		v104, v105 = (v104 + 1), ((v105 + ",") + v102[v104])
 		continue
 	}
-	return (("{" + v117) + "}")
+	return (("{" + v105) + "}")
 }
 
 func GenNextJsonValue_U005BarrayU0020recordU007BatU003AU0020recordU007BlatU003AU0020intU002090U002090U003BU0020LonU003AU0020intU0020180U0020180U007DU003BU0020BoundU003AU0020optionU0028stringU0029U003BU0020fuelU003AU0020intU00200U0020100U003BU0020loadU003AU0020intU00200U0020500000U003BU0020nameU003AU0020stringU003BU0020tonsU003AU0020intU00201U0020400000U007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) ([]int8, []int16, []byte, []string, []byte, []uint32, []string, []uint32) {

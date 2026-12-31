@@ -10,200 +10,164 @@ import "math/rand/v2"
 import "os"
 import "strconv"
 
+func GenKeep(v0 *rand.PCG, v1 string) int {
+	v2, v3 := v0.MarshalBinary()
+	if (v3 == nil) {
+		v9 := (os.WriteFile(v1, v2, os.FileMode(420)))
+		if (v9 == nil) {
+			return 0
+		}
+		v16 := (os.Stderr)
+		fmt.Fprintln(v16, "visits:", v9)
+		return 1
+	}
+	v24 := (os.Stderr)
+	fmt.Fprintln(v24, "visits:", v3)
+	return 1
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 4)
 	var v11 int
 	if (v3 || (len(v0) > 5)) {
-		v12 := (os.Stderr)
-		fmt.Fprintln(v12, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
+		v13 := (os.Stderr)
+		fmt.Fprintln(v13, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
 		v11 = 1
 	} else {
-		v21 := v0[1]
-		v22h, v23 := strconv.Atoi(v21)
-		v22 := int(v22h)
-		var v25 int
-		var v26 int
-		if (v23 == nil) {
-			if ((0 <= v22) && (v22 <= 1099511627776)) {
-				v25, v26 = 0, v22
-			} else {
-				v25, v26 = 1, 0
-			}
-		} else {
-			v25, v26 = 1, 0
-		}
-		var v45 int
+		v24 := v0[1]
+		v25h, v26h := GenNumber(v24)
+		v25 := int(v25h)
+		v26 := int(v26h)
+		var v29 int
 		if (v25 == 1) {
-			v47 := (os.Stderr)
-			fmt.Fprintln(v47, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
-			v45 = 1
+			v32 := (os.Stderr)
+			fmt.Fprintln(v32, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
+			v29 = 1
 		} else {
-			v56 := v0[2]
-			v57h, v58 := strconv.Atoi(v56)
-			v57 := int(v57h)
-			var v60 int
-			var v61 int
-			if (v58 == nil) {
-				if ((0 <= v57) && (v57 <= 1099511627776)) {
-					v60, v61 = 0, v57
-				} else {
-					v60, v61 = 1, 0
-				}
+			v43 := v0[2]
+			v44h, v45h := GenNumber(v43)
+			v44 := int(v44h)
+			v45 := int(v45h)
+			var v48 int
+			if (v44 == 1) {
+				v51 := (os.Stderr)
+				fmt.Fprintln(v51, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
+				v48 = 1
 			} else {
-				v60, v61 = 1, 0
-			}
-			var v80 int
-			if (v60 == 1) {
-				v82 := (os.Stderr)
-				fmt.Fprintln(v82, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
-				v80 = 1
-			} else {
-				v91 := v0[3]
-				v92h, v93 := strconv.Atoi(v91)
-				v92 := int(v92h)
-				var v95 int
-				var v96 int
-				if (v93 == nil) {
-					if ((0 <= v92) && (v92 <= 1099511627776)) {
-						v95, v96 = 0, v92
-					} else {
-						v95, v96 = 1, 0
-					}
+				v62 := v0[3]
+				v63h, v64h := GenNumber(v62)
+				v63 := int(v63h)
+				v64 := int(v64h)
+				var v67 int
+				if (v63 == 1) {
+					v70 := (os.Stderr)
+					fmt.Fprintln(v70, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
+					v67 = 1
 				} else {
-					v95, v96 = 1, 0
-				}
-				var v115 int
-				if (v95 == 1) {
-					v117 := (os.Stderr)
-					fmt.Fprintln(v117, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
-					v115 = 1
-				} else {
-					var v127 int
-					if (v96 == 0) {
-						v129 := (os.Stderr)
-						fmt.Fprintln(v129, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
-						v127 = 1
+					var v82 int
+					if (v64 == 0) {
+						v85 := (os.Stderr)
+						fmt.Fprintln(v85, "visits:", "usage: visits SEED N PAGES [STATE], none below 0 or past 2^40, PAGES 1 or more")
+						v82 = 1
 					} else {
-						v140 := (rand.NewPCG(uint64(uint64(v26)), uint64(uint64(0))))
-						v141 := len(v0)
-						v143 := (v141 == 4)
-						var v144 int
-						if v143 {
-							v146 := (os.Stdout)
-							v147 := (bufio.NewWriter(v146))
-							v148 := (rand.New(v140))
-							v154 := (rand.NewZipf(v148, 1.2, 1.0, uint64(uint64((v96 - 1)))))
-							if (v154 == nil) {
-							} else {
-								var v157 int = 0
-								for ; ; v157 = (v157 + 1) {
-									if (v157 < v61) {
-										v161 := (v154.Uint64())
-										fmt.Fprintln(v147, v161)
-										continue
-									}
-									break
-								}
-							}
-							v169 := (v147.Flush())
-							v170 := (v169 == nil)
-							var v171 int
-							if v170 {
-								v171 = 0
-							} else {
-								v173 := (os.Stderr)
-								fmt.Fprintln(v173, "visits:", v169)
-								v171 = 1
-							}
-							v144 = v171
+						v98 := (rand.NewPCG(uint64(uint64(v26)), uint64(uint64(0))))
+						v99 := len(v0)
+						v101 := (v99 == 4)
+						var v102 int
+						if v101 {
+							v104 := int(GenWrite(v98, v45, v64))
+							v102 = v104
 						} else {
-							v181 := v0[4]
-							v182, v183 := os.ReadFile(v181)
-							var v185 int
-							var v186 error
-							if (v183 == nil) {
-								v187 := (v140.UnmarshalBinary(v182))
-								if (v187 == nil) {
-									v185, v186 = 1, nil
-								} else {
-									v185, v186 = 0, v187
-								}
+							v107 := v0[4]
+							v108h, v109 := GenResume(v98, v107)
+							v108 := int(v108h)
+							var v112 int
+							if (v108 == 0) {
+								v114 := (os.Stderr)
+								fmt.Fprintln(v114, "visits:", v109)
+								v112 = 1
 							} else {
-								v192 := (fs.ErrNotExist)
-								v193 := (errors.Is(v183, v192))
-								if v193 {
-									v185, v186 = 1, nil
+								v121 := int(GenWrite(v98, v45, v64))
+								var v124 int
+								if (v121 == 0) {
+									v127 := v0[4]
+									v128 := int(GenKeep(v98, v127))
+									v124 = v128
 								} else {
-									v185, v186 = 0, v183
+									v124 = v121
 								}
+								v112 = v124
 							}
-							var v199 int
-							if (v185 == 0) {
-								v201 := (os.Stderr)
-								fmt.Fprintln(v201, "visits:", v186)
-								v199 = 1
-							} else {
-								v208 := (os.Stdout)
-								v209 := (bufio.NewWriter(v208))
-								v210 := (rand.New(v140))
-								v216 := (rand.NewZipf(v210, 1.2, 1.0, uint64(uint64((v96 - 1)))))
-								if (v216 == nil) {
-								} else {
-									var v219 int = 0
-									for ; ; v219 = (v219 + 1) {
-										if (v219 < v61) {
-											v223 := (v216.Uint64())
-											fmt.Fprintln(v209, v223)
-											continue
-										}
-										break
-									}
-								}
-								v231 := (v209.Flush())
-								v232 := (v231 == nil)
-								var v233 int
-								if v232 {
-									v235 := v0[4]
-									v236, v237 := v140.MarshalBinary()
-									var v239 int
-									if (v237 == nil) {
-										v241 := (os.WriteFile(v235, v236, os.FileMode(420)))
-										var v243 int
-										if (v241 == nil) {
-											v243 = 0
-										} else {
-											v245 := (os.Stderr)
-											fmt.Fprintln(v245, "visits:", v241)
-											v243 = 1
-										}
-										v239 = v243
-									} else {
-										v251 := (os.Stderr)
-										fmt.Fprintln(v251, "visits:", v237)
-										v239 = 1
-									}
-									v233 = v239
-								} else {
-									v257 := (os.Stderr)
-									fmt.Fprintln(v257, "visits:", v231)
-									v233 = 1
-								}
-								v199 = v233
-							}
-							v144 = v199
+							v102 = v112
 						}
-						v127 = v144
+						v82 = v102
 					}
-					v115 = v127
+					v67 = v82
 				}
-				v80 = v115
+				v48 = v67
 			}
-			v45 = v80
+			v29 = v48
 		}
-		v11 = v45
+		v11 = v29
 	}
 	os.Exit(v11)
+}
+
+func GenNumber(v0 string) (int, int) {
+	v1h, v2 := strconv.Atoi(v0)
+	v1 := int(v1h)
+	if (v2 == nil) {
+		if ((0 <= v1) && (v1 <= 1099511627776)) {
+			return 0, v1
+		}
+		return 1, 0
+	}
+	return 1, 0
+}
+
+func GenResume(v0 *rand.PCG, v1 string) (int, error) {
+	v2, v3 := os.ReadFile(v1)
+	if (v3 == nil) {
+		v7 := (v0.UnmarshalBinary(v2))
+		if (v7 == nil) {
+			return 1, nil
+		}
+		return 0, v7
+	}
+	v16 := (fs.ErrNotExist)
+	v17 := (errors.Is(v3, v16))
+	if v17 {
+		return 1, nil
+	}
+	return 0, v3
+}
+
+func GenWrite(v0 *rand.PCG, v1 int, v2 int) int {
+	v3 := (os.Stdout)
+	v4 := (bufio.NewWriter(v3))
+	v5 := (rand.New(v0))
+	v11 := (rand.NewZipf(v5, 1.2, 1.0, uint64(uint64((v2 - 1)))))
+	if (v11 == nil) {
+	} else {
+		var v14 int = 0
+		for ; ; v14 = (v14 + 1) {
+			if (v14 < v1) {
+				v18 := (v11.Uint64())
+				fmt.Fprintln(v4, v18)
+				continue
+			}
+			break
+		}
+	}
+	v26 := (v4.Flush())
+	v27 := (v26 == nil)
+	if v27 {
+		return 0
+	}
+	v29 := (os.Stderr)
+	fmt.Fprintln(v29, "visits:", v26)
+	return 1
 }
 

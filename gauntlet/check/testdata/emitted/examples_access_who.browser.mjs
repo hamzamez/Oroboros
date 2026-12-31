@@ -225,7 +225,7 @@ export function genNextRelationBegun(v0, v1) {
 }
 
 export function genNextRelationCompose(v0, v1) {
-	const v15 = new Array(v0.length).fill(0);
+	const v15 = new Uint32Array(v0.length);
 	const v17 = new Uint32Array(v0.length);
 	const v19 = new Uint32Array(v0.length);
 	let v28 = 0;
@@ -364,43 +364,43 @@ export function genNextRelationCompose(v0, v1) {
 }
 
 export function genNextRelationMinus(v0, v1) {
-	let v25;
+	let v22;
 	if (((v0.length >= 1073741824) || (v1.length >= 1073741824))) {
 		throw new Error("two relations of 2^30 rows or more are not read side by side");
 	} else {
-		const v33 = new Array((v0.length + v1.length)).fill(0);
-		let v39 = 0;
-		let v40 = 0;
-		let v41 = 0;
-		let v42 = v33;
+		const v30 = new Array((v0.length + v1.length)).fill(0);
+		let v36 = 0;
+		let v37 = 0;
+		let v38 = 0;
+		let v39 = v30;
 		for (;;) {
-			if (((v39 < v0.length) && ((v40 >= v1.length) || (v0[v39] < v1[v40])))) {
-				v42[v41] = v0[v39];
-				v39 = (v39 + 1);
-				v41 = (v41 + 1);
+			if (((v36 < v0.length) && ((v37 >= v1.length) || (v0[v36] < v1[v37])))) {
+				v39[v38] = v0[v36];
+				v36 = (v36 + 1);
+				v38 = (v38 + 1);
 				continue;
 			}
-			if (((v40 < v1.length) && ((v39 >= v0.length) || (v1[v40] < v0[v39])))) {
-				v40 = (v40 + 1);
+			if (((v37 < v1.length) && ((v36 >= v0.length) || (v1[v37] < v0[v36])))) {
+				v37 = (v37 + 1);
 				continue;
 			}
-			if (((v39 < v0.length) && (v40 < v1.length))) {
-				v39 = (v39 + 1);
-				v40 = (v40 + 1);
+			if (((v36 < v0.length) && (v37 < v1.length))) {
+				v36 = (v36 + 1);
+				v37 = (v37 + 1);
 				continue;
 			}
 			break;
 		}
-		const n1 = v41;
-		const v128 = new Array(n1).fill(0);
-		for (let v129 = 0; v129 < n1; v129++) {
+		const n1 = v38;
+		const v125 = new Array(n1).fill(0);
+		for (let v126 = 0; v126 < n1; v126++) {
 			let e2;
-			e2 = v42[v129];
-			v128[v129] = e2;
+			e2 = v39[v126];
+			v125[v126] = e2;
 		}
-		v25 = v128;
+		v22 = v125;
 	}
-	return v25;
+	return v22;
 }
 
 export function genNextRelationOf(v0) {
@@ -502,7 +502,7 @@ export function genNextRelationPlace(v0, v1) {
 		if ((v11 >= v12)) {
 			return v11;
 		}
-		const v26 = (v11 + ((Math.trunc((v12 - v11) / 2) + 0)));
+		const v26 = (v11 + ((v12 - v11) >> 1));
 		if ((v0[v26] >= v1)) {
 			v12 = v26;
 			continue;
@@ -963,39 +963,42 @@ export function genNextSplitCut(v0, v1) {
 		v75 = ((v35[v74] === 1) ? (v75 + 1) : v75);
 		continue;
 	}
-	const v100 = (v75 + 1);
-	const v101 = new Array(v100).fill(0);
-	let v104 = 0;
-	let v105 = v101;
-	for (;; v104 = (v104 + 1)) {
-		if ((v104 >= v100)) {
+	if ((v75 > 2147483638)) {
+		throw new Error("split.cut: more pieces than a table holds on every target");
+	}
+	const v109 = (v75 + 1);
+	const v110 = new Array(v109).fill(0);
+	let v113 = 0;
+	let v114 = v110;
+	for (;; v113 = (v113 + 1)) {
+		if ((v113 >= v109)) {
 			break;
 		}
-		v105[v104] = "";
+		v114[v113] = "";
 		continue;
 	}
-	let v119 = 0;
-	let v120 = 0;
-	let v121 = 0;
-	let v122 = v105;
+	let v128 = 0;
+	let v129 = 0;
+	let v130 = 0;
+	let v131 = v114;
 	for (;;) {
-		if ((v119 >= v9)) {
-			const v138 = (genNextTextsPart(v7, v120, v9));
-			v122[v121] = v138;
+		if ((v128 >= v9)) {
+			const v147 = (genNextTextsPart(v7, v129, v9));
+			v131[v130] = v147;
 			break;
 		}
-		if (((v35[v119] === 1) && ((v119 <= (v9 - v10)) && (v10 > 0)))) {
-			const v164 = (genNextTextsPart(v7, v120, v119));
-			v122[v121] = v164;
-			v120 = (v119 + v10);
-			v119 = (v119 + v10);
-			v121 = (v121 + 1);
+		if (((v35[v128] === 1) && ((v128 <= (v9 - v10)) && (v10 > 0)))) {
+			const v173 = (genNextTextsPart(v7, v129, v128));
+			v131[v130] = v173;
+			v129 = (v128 + v10);
+			v128 = (v128 + v10);
+			v130 = (v130 + 1);
 			continue;
 		}
-		v119 = (v119 + 1);
+		v128 = (v128 + 1);
 		continue;
 	}
-	return v122;
+	return v131;
 }
 
 export function genNextSplitHere(v0, v1, v2) {

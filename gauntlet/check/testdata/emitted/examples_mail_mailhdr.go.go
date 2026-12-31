@@ -11,130 +11,81 @@ import "os"
 import "strings"
 import "time"
 
+func GenAddresses(v0 mail.Header, v1 string) int {
+	v2, v3 := v0.AddressList(v1)
+	if (v3 == nil) {
+		var n7 int = len(v2)
+		v7 := make([]string, n7)
+		for v8 := 0; v8 < n7; v8++ {
+			var e7 string
+			e7 = (v2[v8].String())
+			v7[v8] = e7
+		}
+		fmt.Printf("%s: %s\n", v1, (strings.Join(v7, ", ")))
+		return 0
+	}
+	v18 := (mail.ErrHeaderNotPresent)
+	v19 := (errors.Is(v3, v18))
+	if v19 {
+		return 0
+	}
+	v21 := (os.Stderr)
+	fmt.Fprintln(v21, "mailhdr:", v1, v3)
+	return 1
+}
+
 func GenMain() {
 	v0 := (os.Stdin)
 	v1, v2 := mail.ReadMessage(v0)
 	if (v2 == nil) {
 		v6 := (v1.Header)
-		v8, v9 := v6.AddressList("From")
-		var v11 int
-		if (v9 == nil) {
-			var n14 int = len(v8)
-			v14 := make([]string, n14)
-			for v15 := 0; v15 < n14; v15++ {
-				var e14 string
-				e14 = (v8[v15].String())
-				v14[v15] = e14
-			}
-			fmt.Printf("%s: %s\n", "From", (strings.Join(v14, ", ")))
-			v11 = 0
+		v8 := int(GenAddresses(v6, "From"))
+		v10 := int(GenAddresses(v6, "To"))
+		v13 := int(GenAddresses(v6, "Cc"))
+		v16 := (v6.Get("Subject"))
+		v17 := (new(mime.WordDecoder))
+		v18, v19 := v17.DecodeHeader(v16)
+		var v21 string
+		if (v19 == nil) {
+			v21 = v18
 		} else {
-			v26 := (mail.ErrHeaderNotPresent)
-			v27 := (errors.Is(v9, v26))
-			var v28 int
-			if v27 {
-				v28 = 0
+			v21 = v16
+		}
+		fmt.Println("Subject:", v21)
+		v27, v28 := v6.Date()
+		var v30 int
+		if (v28 == nil) {
+			v33 := (time.RFC3339)
+			fmt.Println("Date:", ((v27.UTC()).Format(v33)))
+			v30 = 0
+		} else {
+			v40 := (mail.ErrHeaderNotPresent)
+			v41 := (errors.Is(v28, v40))
+			var v42 int
+			if v41 {
+				v42 = 0
 			} else {
-				v30 := (os.Stderr)
-				fmt.Fprintln(v30, "mailhdr:", "From", v9)
-				v28 = 1
+				v44 := (os.Stderr)
+				fmt.Fprintln(v44, "mailhdr: Date", v28)
+				v42 = 1
 			}
-			v11 = v28
+			v30 = v42
 		}
-		v38, v39 := v6.AddressList("To")
-		var v41 int
-		if (v39 == nil) {
-			var n44 int = len(v38)
-			v44 := make([]string, n44)
-			for v45 := 0; v45 < n44; v45++ {
-				var e44 string
-				e44 = (v38[v45].String())
-				v44[v45] = e44
-			}
-			fmt.Printf("%s: %s\n", "To", (strings.Join(v44, ", ")))
-			v41 = 0
+		v50 := (io.Discard)
+		v51 := (v1.Body)
+		v52h, _ := io.Copy(v50, v51)
+		v52 := int(v52h)
+		fmt.Println("Body:", v52, "bytes")
+		var v61 int
+		if ((((v8 + v10) + v13) + v30) > 0) {
+			v61 = 1
 		} else {
-			v56 := (mail.ErrHeaderNotPresent)
-			v57 := (errors.Is(v39, v56))
-			var v58 int
-			if v57 {
-				v58 = 0
-			} else {
-				v60 := (os.Stderr)
-				fmt.Fprintln(v60, "mailhdr:", "To", v39)
-				v58 = 1
-			}
-			v41 = v58
+			v61 = 0
 		}
-		v69, v70 := v6.AddressList("Cc")
-		var v72 int
-		if (v70 == nil) {
-			var n75 int = len(v69)
-			v75 := make([]string, n75)
-			for v76 := 0; v76 < n75; v76++ {
-				var e75 string
-				e75 = (v69[v76].String())
-				v75[v76] = e75
-			}
-			fmt.Printf("%s: %s\n", "Cc", (strings.Join(v75, ", ")))
-			v72 = 0
-		} else {
-			v87 := (mail.ErrHeaderNotPresent)
-			v88 := (errors.Is(v70, v87))
-			var v89 int
-			if v88 {
-				v89 = 0
-			} else {
-				v91 := (os.Stderr)
-				fmt.Fprintln(v91, "mailhdr:", "Cc", v70)
-				v89 = 1
-			}
-			v72 = v89
-		}
-		v100 := (v6.Get("Subject"))
-		v101 := (new(mime.WordDecoder))
-		v102, v103 := v101.DecodeHeader(v100)
-		var v105 string
-		if (v103 == nil) {
-			v105 = v102
-		} else {
-			v105 = v100
-		}
-		fmt.Println("Subject:", v105)
-		v111, v112 := v6.Date()
-		var v114 int
-		if (v112 == nil) {
-			v117 := (time.RFC3339)
-			fmt.Println("Date:", ((v111.UTC()).Format(v117)))
-			v114 = 0
-		} else {
-			v124 := (mail.ErrHeaderNotPresent)
-			v125 := (errors.Is(v112, v124))
-			var v126 int
-			if v125 {
-				v126 = 0
-			} else {
-				v128 := (os.Stderr)
-				fmt.Fprintln(v128, "mailhdr: Date", v112)
-				v126 = 1
-			}
-			v114 = v126
-		}
-		v134 := (io.Discard)
-		v135 := (v1.Body)
-		v136h, _ := io.Copy(v134, v135)
-		v136 := int(v136h)
-		fmt.Println("Body:", v136, "bytes")
-		var v145 int
-		if ((((v11 + v41) + v72) + v114) > 0) {
-			v145 = 1
-		} else {
-			v145 = 0
-		}
-		os.Exit(v145)
+		os.Exit(v61)
 	} else {
-		v153 := (os.Stderr)
-		fmt.Fprintln(v153, "mailhdr:", v2)
+		v69 := (os.Stderr)
+		fmt.Fprintln(v69, "mailhdr:", v2)
 		os.Exit(1)
 	}
 }

@@ -1424,37 +1424,40 @@ func GenNextSplitCut(v0 string, v1 string) []string {
 		v75 = v94
 		continue
 	}
-	v100 := (v75 + 1)
-	v101 := make([]string, v100)
-	var v104 int = 0
-	v105 := v101
-	for ; ; v104 = (v104 + 1) {
-		if (v104 >= v100) {
+	if (v75 > 2147483638) {
+		panic("split.cut: more pieces than a table holds on every target")
+	}
+	v109 := (v75 + 1)
+	v110 := make([]string, v109)
+	var v113 int = 0
+	v114 := v110
+	for ; ; v113 = (v113 + 1) {
+		if (v113 >= v109) {
 			break
 		}
-		v105[v104] = ""
+		v114[v113] = ""
 		continue
 	}
-	var v119 int = 0
-	var v120 int = 0
-	var v121 int = 0
-	v122 := v105
+	var v128 int = 0
+	var v129 int = 0
+	var v130 int = 0
+	v131 := v114
 	for {
-		if (v119 >= v9) {
-			v138 := (GenNextTextsPart(v7, v120, v9))
-			v122[v121] = v138
+		if (v128 >= v9) {
+			v147 := (GenNextTextsPart(v7, v129, v9))
+			v131[v130] = v147
 			break
 		}
-		if ((int(v35[v119]) == 1) && ((v119 <= (v9 - v10)) && (v10 > 0))) {
-			v164 := (GenNextTextsPart(v7, v120, v119))
-			v122[v121] = v164
-			v119, v120, v121 = (v119 + v10), (v119 + v10), (v121 + 1)
+		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
+			v173 := (GenNextTextsPart(v7, v129, v128))
+			v131[v130] = v173
+			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
 			continue
 		}
-		v119 = (v119 + 1)
+		v128 = (v128 + 1)
 		continue
 	}
-	return v122
+	return v131
 }
 
 func GenNextSplitFits(v0 []string, v1 string) bool {

@@ -16,6 +16,8 @@ It is asked (`ir/sharetext.go`):
 - **that a buffer is named nowhere after**. It is closed there, and the verifier (W7) refuses a use of a closed one, whoever closed it;
 - **that the table is read whole**. A text of three letters would keep all of a large table.
 
+A table written out may be on Go's stack, whose memory the next turn writes over. Go follows the memory through `unsafe.String` as through a slice (`cmd/compile/internal/escape`, call.go), so a table whose text outlives the turn is put on the heap: `-gcflags=-m` says so of a loop that keeps its last two texts, and they are right.
+
 ## What failed first
 
 - It was asked of a buffer that its length be found back to where it was made, by the function that asks this of copies on Windows. That one does not look into a loop within a loop, and `format.grouped` has one. What matters is only that the buffer was made here, so its origins are followed instead.

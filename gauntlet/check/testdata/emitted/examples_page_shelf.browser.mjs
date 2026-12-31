@@ -2,250 +2,192 @@
 
 let genMain_slot2_0 = 0;
 
+export function genLine(v0) {
+	const v3 = (v0["title"]);
+	if ((((typeof v3) === "string"))) {
+		const v8 = ((String(v3)).toWellFormed());
+		const v15 = (Number.parseFloat((String((v0["year"])))));
+		const v16 = (Number.isSafeInteger(v15));
+		const v17 = (v16 ? (v15 + 0) : 0);
+		if (v16) {
+			return ((v8 + ", ") + (String(v17)));
+		}
+		return v8;
+	}
+	return "a book without a title";
+}
+
 export function genMain() {
 	genMain_slot2_0 = 0;
-	const v3 = (document.getElementById("shelf"));
-	if ((v3 === null)) {
+	const v4 = (document.getElementById("shelf"));
+	if ((v4 === null)) {
 	} else {
-		const v7 = (((x) => typeof HTMLSelectElement === "function" && x instanceof HTMLSelectElement ? x : null)(v3));
-		if ((v7 === null)) {
+		const v8 = (((x) => typeof HTMLSelectElement === "function" && x instanceof HTMLSelectElement ? x : null)(v4));
+		if ((v8 === null)) {
 		} else {
-			const v12 = (v13) => {
-				const v14 = (v7.value);
-				const v16 = (genMain_slot2_0);
-				const v19 = ((v16 < 9007199254740991) ? (v16 + 1) : 0);
-				genMain_slot2_0 = v19;
-				const v26 = (window.fetch((v14.toWellFormed())));
-				const v27 = (v28) => {
-					const v29 = (v28.ok);
-					if (v29) {
-						const v30 = (v28.text());
-						const v31 = (v32) => {
-							const v33 = (genMain_slot2_0);
-							if ((v33 === v19)) {
-								const v38 = (document.getElementById("books"));
-								if ((v38 === null)) {
+			const v13 = (v14) => {
+				const v15 = (v8.value);
+				const v17 = (genMain_slot2_0);
+				const v20 = ((v17 < 9007199254740991) ? (v17 + 1) : 0);
+				genMain_slot2_0 = v20;
+				const v27 = (window.fetch((v15.toWellFormed())));
+				const v28 = (v29) => {
+					const v30 = (v29.ok);
+					if (v30) {
+						const v31 = (v29.text());
+						const v32 = (v33) => {
+							const v34 = (genMain_slot2_0);
+							if ((v34 === v20)) {
+								(genShow(v33));
+							}
+							return;
+						};
+						const v42 = (v43) => {
+							const v44 = (genMain_slot2_0);
+							if ((v44 === v20)) {
+								const v52 = (document.getElementById("why"));
+								if ((v52 === null)) {
 								} else {
-									v38.textContent = "";
-								}
-								let v44, v45;
-								try { v44 = JSON.parse(v32); v45 = null; } catch ($oroE) { v44 = null; v45 = $oroE; }
-								if ((v45 === null)) {
-									if ((Array.isArray(v44))) {
-										const v51 = (document.getElementById("why"));
-										if ((v51 === null)) {
-										} else {
-											v51.textContent = "";
-										}
-										const v58 = (document.getElementById("books"));
-										if ((v58 === null)) {
-										} else {
-											let v63 = 0;
-											for (;; v63 = (v63 + 1)) {
-												if (((v63 < 1000) && (v63 < v44.length))) {
-													const v73 = (v44[v63]);
-													const v75 = (document.createElement("li"));
-													let v83;
-													if (((((typeof v73) === "object")) && (v73 !== (null)))) {
-														const v85 = (v73["title"]);
-														let v89;
-														if ((((typeof v85) === "string"))) {
-															const v91 = ((String(v85)).toWellFormed());
-															const v97 = (Number.parseFloat((String((v73["year"])))));
-															const v98 = (Number.isSafeInteger(v97));
-															const v99 = (v98 ? (v97 + 0) : 0);
-															v89 = (v98 ? ((v91 + ", ") + (String(v99))) : v91);
-														} else {
-															v89 = "a book without a title";
-														}
-														v83 = v89;
-													} else {
-														v83 = "no book";
-													}
-													v75.textContent = v83;
-													(v58.appendChild(v75));
-													continue;
-												}
-												break;
-											}
-										}
-									} else {
-										const v120 = (document.getElementById("why"));
-										if ((v120 === null)) {
-										} else {
-											v120.textContent = "the shelf is no list";
-										}
-									}
-								} else {
-									const v128 = (String(v45?.name ?? ""));
-									const v131 = ("the shelf is no JSON: " + (v128.toWellFormed()));
-									const v133 = (document.getElementById("why"));
-									if ((v133 === null)) {
-									} else {
-										v133.textContent = v131;
-									}
+									v52.textContent = "the answer is cut short";
 								}
 							}
 							return;
 						};
-						const v141 = (v142) => {
-							const v143 = (genMain_slot2_0);
-							if ((v143 === v19)) {
-								const v148 = (document.getElementById("why"));
-								if ((v148 === null)) {
-								} else {
-									v148.textContent = "the answer is cut short";
-								}
-							}
-							return;
-						};
-						v30.then(v31, v141);
+						v31.then(v32, v42);
 					} else {
-						const v158 = (genMain_slot2_0);
-						if ((v158 === v19)) {
-							const v162 = (v28.status);
-							const v165 = ("the server says " + (String(v162)));
-							const v167 = (document.getElementById("why"));
-							if ((v167 === null)) {
+						const v63 = (genMain_slot2_0);
+						if ((v63 === v20)) {
+							const v67 = (v29.status);
+							const v70 = ("the server says " + (String(v67)));
+							const v74 = (document.getElementById("why"));
+							if ((v74 === null)) {
 							} else {
-								v167.textContent = v165;
+								v74.textContent = v70;
 							}
 						}
 					}
 					return;
 				};
-				const v175 = (v176) => {
-					const v177 = (genMain_slot2_0);
-					if ((v177 === v19)) {
-						const v182 = (document.getElementById("why"));
-						if ((v182 === null)) {
+				const v82 = (v83) => {
+					const v84 = (genMain_slot2_0);
+					if ((v84 === v20)) {
+						const v92 = (document.getElementById("why"));
+						if ((v92 === null)) {
 						} else {
-							v182.textContent = "no answer";
+							v92.textContent = "no answer";
 						}
 					}
 					return;
 				};
-				v26.then(v27, v175);
+				v27.then(v28, v82);
 				return;
 			};
-			v7.addEventListener("change", v12);
-			const v194 = (v7.value);
-			const v196 = (genMain_slot2_0);
-			const v199 = ((v196 < 9007199254740991) ? (v196 + 1) : 0);
-			genMain_slot2_0 = v199;
-			const v206 = (window.fetch((v194.toWellFormed())));
-			const v207 = (v208) => {
-				const v209 = (v208.ok);
-				if (v209) {
-					const v210 = (v208.text());
-					const v211 = (v212) => {
-						const v213 = (genMain_slot2_0);
-						if ((v213 === v199)) {
-							const v218 = (document.getElementById("books"));
-							if ((v218 === null)) {
+			v8.addEventListener("change", v13);
+			const v105 = (v8.value);
+			const v107 = (genMain_slot2_0);
+			const v110 = ((v107 < 9007199254740991) ? (v107 + 1) : 0);
+			genMain_slot2_0 = v110;
+			const v117 = (window.fetch((v105.toWellFormed())));
+			const v118 = (v119) => {
+				const v120 = (v119.ok);
+				if (v120) {
+					const v121 = (v119.text());
+					const v122 = (v123) => {
+						const v124 = (genMain_slot2_0);
+						if ((v124 === v110)) {
+							(genShow(v123));
+						}
+						return;
+					};
+					const v132 = (v133) => {
+						const v134 = (genMain_slot2_0);
+						if ((v134 === v110)) {
+							const v142 = (document.getElementById("why"));
+							if ((v142 === null)) {
 							} else {
-								v218.textContent = "";
-							}
-							let v224, v225;
-							try { v224 = JSON.parse(v212); v225 = null; } catch ($oroE) { v224 = null; v225 = $oroE; }
-							if ((v225 === null)) {
-								if ((Array.isArray(v224))) {
-									const v231 = (document.getElementById("why"));
-									if ((v231 === null)) {
-									} else {
-										v231.textContent = "";
-									}
-									const v238 = (document.getElementById("books"));
-									if ((v238 === null)) {
-									} else {
-										let v243 = 0;
-										for (;; v243 = (v243 + 1)) {
-											if (((v243 < 1000) && (v243 < v224.length))) {
-												const v253 = (v224[v243]);
-												const v255 = (document.createElement("li"));
-												let v263;
-												if (((((typeof v253) === "object")) && (v253 !== (null)))) {
-													const v265 = (v253["title"]);
-													let v269;
-													if ((((typeof v265) === "string"))) {
-														const v271 = ((String(v265)).toWellFormed());
-														const v277 = (Number.parseFloat((String((v253["year"])))));
-														const v278 = (Number.isSafeInteger(v277));
-														const v279 = (v278 ? (v277 + 0) : 0);
-														v269 = (v278 ? ((v271 + ", ") + (String(v279))) : v271);
-													} else {
-														v269 = "a book without a title";
-													}
-													v263 = v269;
-												} else {
-													v263 = "no book";
-												}
-												v255.textContent = v263;
-												(v238.appendChild(v255));
-												continue;
-											}
-											break;
-										}
-									}
-								} else {
-									const v300 = (document.getElementById("why"));
-									if ((v300 === null)) {
-									} else {
-										v300.textContent = "the shelf is no list";
-									}
-								}
-							} else {
-								const v308 = (String(v225?.name ?? ""));
-								const v311 = ("the shelf is no JSON: " + (v308.toWellFormed()));
-								const v313 = (document.getElementById("why"));
-								if ((v313 === null)) {
-								} else {
-									v313.textContent = v311;
-								}
+								v142.textContent = "the answer is cut short";
 							}
 						}
 						return;
 					};
-					const v321 = (v322) => {
-						const v323 = (genMain_slot2_0);
-						if ((v323 === v199)) {
-							const v328 = (document.getElementById("why"));
-							if ((v328 === null)) {
-							} else {
-								v328.textContent = "the answer is cut short";
-							}
-						}
-						return;
-					};
-					v210.then(v211, v321);
+					v121.then(v122, v132);
 				} else {
-					const v338 = (genMain_slot2_0);
-					if ((v338 === v199)) {
-						const v342 = (v208.status);
-						const v345 = ("the server says " + (String(v342)));
-						const v347 = (document.getElementById("why"));
-						if ((v347 === null)) {
+					const v153 = (genMain_slot2_0);
+					if ((v153 === v110)) {
+						const v157 = (v119.status);
+						const v160 = ("the server says " + (String(v157)));
+						const v164 = (document.getElementById("why"));
+						if ((v164 === null)) {
 						} else {
-							v347.textContent = v345;
+							v164.textContent = v160;
 						}
 					}
 				}
 				return;
 			};
-			const v355 = (v356) => {
-				const v357 = (genMain_slot2_0);
-				if ((v357 === v199)) {
-					const v362 = (document.getElementById("why"));
-					if ((v362 === null)) {
+			const v172 = (v173) => {
+				const v174 = (genMain_slot2_0);
+				if ((v174 === v110)) {
+					const v182 = (document.getElementById("why"));
+					if ((v182 === null)) {
 					} else {
-						v362.textContent = "no answer";
+						v182.textContent = "no answer";
 					}
 				}
 				return;
 			};
-			v206.then(v207, v355);
+			v117.then(v118, v172);
 		}
 	}
 	return;
+}
+
+export function genShow(v0) {
+	const v5 = (document.getElementById("books"));
+	if ((v5 === null)) {
+	} else {
+		v5.textContent = "";
+	}
+	let v12, v13;
+	try { v12 = JSON.parse(v0); v13 = null; } catch ($oroE) { v12 = null; v13 = $oroE; }
+	if ((v13 === null)) {
+		if ((Array.isArray(v12))) {
+			const v22 = (document.getElementById("why"));
+			if ((v22 === null)) {
+			} else {
+				v22.textContent = "";
+			}
+			const v31 = (document.getElementById("books"));
+			if ((v31 === null)) {
+			} else {
+				let v36 = 0;
+				for (;; v36 = (v36 + 1)) {
+					if (((v36 < 1000) && (v36 < v12.length))) {
+						const v46 = (v12[v36]);
+						const v48 = (document.createElement("li"));
+						v48.textContent = (((((typeof v46) === "object")) && (v46 !== (null))) ? (genLine(v46)) : "no book");
+						(v31.appendChild(v48));
+						continue;
+					}
+					break;
+				}
+			}
+		} else {
+			const v67 = (document.getElementById("why"));
+			if ((v67 === null)) {
+			} else {
+				v67.textContent = "the shelf is no list";
+			}
+		}
+	} else {
+		const v76 = (String(v13?.name ?? ""));
+		const v79 = ("the shelf is no JSON: " + (v76.toWellFormed()));
+		const v83 = (document.getElementById("why"));
+		if ((v83 === null)) {
+		} else {
+			v83.textContent = v79;
+		}
+	}
+	return 0;
 }
 

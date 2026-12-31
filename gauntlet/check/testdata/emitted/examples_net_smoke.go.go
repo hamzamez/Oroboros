@@ -60,249 +60,149 @@ func oroGentext(s string) string {
 }
 
 
+func GenAsk(v0 *testing.T, v1 string, v2 string, v3 string) (int, http.Header) {
+	v4 := (GenUrl(v2))
+	v5 := (http.NoBody)
+	v6, v7 := http.NewRequest(v1, v4, v5)
+	if (v7 == nil) {
+		if (((oroGentext(v3)) == "")) {
+		} else {
+			(v6.Header).Set("If-None-Match", v3)
+		}
+		v17 := (http.DefaultClient)
+		v18, v19 := v17.Do(v6)
+		if (v19 == nil) {
+			v23 := (io.Discard)
+			io.Copy(v23, (v18.Body))
+			(v18.Body).Close()
+			return int(v18.StatusCode), (v18.Header)
+		}
+		v0.Fatal(v19)
+		panic("unreachable")
+	}
+	v0.Fatal(v7)
+	panic("unreachable")
+}
+
+func GenAsk3(v0 *testing.T, v1 string, v2 string, v3 string) (int, http.Header) {
+	v4 := (GenUrl(v2))
+	v5 := (http.NoBody)
+	v6, v7 := http.NewRequest(v1, v4, v5)
+	if (v7 == nil) {
+		if (((oroGentext(v3)) == "")) {
+		} else {
+			(v6.Header).Set("If-None-Match", v3)
+		}
+		v17 := (http.DefaultClient)
+		v18, v19 := v17.Do(v6)
+		if (v19 == nil) {
+			v23 := (io.Discard)
+			io.Copy(v23, (v18.Body))
+			(v18.Body).Close()
+			return int(v18.StatusCode), (v18.Header)
+		}
+		v0.Fatal(v19)
+		panic("unreachable")
+	}
+	v0.Fatal(v7)
+	panic("unreachable")
+}
+
+func GenFirst(v0 *testing.T) int {
+	v4h, v5 := GenAsk(v0, "GET", "/", "")
+	v4 := int(v4h)
+	if (v4 == 200) {
+	} else {
+		v0.Errorf("GET / answered %d", v4)
+	}
+	if (((oroGentext((v5.Get("Content-Type")))) == "")) {
+		v0.Error("GET / said no Content-Type")
+	}
+	return 0
+}
+
 func GenMain() {
 	flag.String("url", "", "the site's address")
 	v4 := (regexp.MatchString)
 	v6 := func(v7 *testing.T)  {
-		v9 := (flag.Lookup("url"))
-		v10 := (v9 == nil)
-		var v11 string
-		if v10 {
-			v11 = "/"
-		} else {
-			v17 := (v9.Value)
-			v18 := (v17.String())
-			v20 := (strings.TrimSuffix(v18, "/"))
-			v24 := (fmt.Sprintf("%s%s", v20, "/"))
-			v11 = v24
-		}
-		v25 := (http.NoBody)
-		v27, v28 := http.NewRequest("GET", v11, v25)
-		var v30 int
-		var v31 http.Header
-		if (v28 == nil) {
-			v35 := (oroGentext(""))
-			v37 := ((v35 == ""))
-			if v37 {
-			} else {
-				(v27.Header).Set("If-None-Match", "")
-			}
-			v42 := (http.DefaultClient)
-			v43, v44 := v42.Do(v27)
-			var v46 int
-			var v47 http.Header
-			if (v44 == nil) {
-				v50 := (io.Discard)
-				io.Copy(v50, (v43.Body))
-				(v43.Body).Close()
-				v46, v47 = int(v43.StatusCode), (v43.Header)
-			} else {
-				v7.Fatal(v44)
-			}
-			v30, v31 = v46, v47
-		} else {
-			v7.Fatal(v28)
-		}
-		if (v30 == 200) {
-		} else {
-			v7.Errorf("GET / answered %d", v30)
-		}
-		if (((oroGentext((v31.Get("Content-Type")))) == "")) {
-			v7.Error("GET / said no Content-Type")
+		GenFirst(v7)
+		return
+	}
+	v10 := (testing.InternalTest{Name: "TestFirstPage", F: v6})
+	v12 := func(v13 *testing.T)  {
+		GenMissing(v13)
+		return
+	}
+	v16 := (testing.InternalTest{Name: "TestMissing", F: v12})
+	v18 := func(v19 *testing.T)  {
+		GenSame(v19)
+		return
+	}
+	v22 := (testing.InternalTest{Name: "TestSamePage", F: v18})
+	v24 := func(v25 *testing.T)  {
+		v29h, _ := GenAsk(v25, "BREW", "/", "")
+		v29 := int(v29h)
+		if ((200 <= v29) && (v29 <= 299)) {
+			v25.Errorf("BREW / answered %d", v29)
 		}
 		return
 	}
-	v82 := (testing.InternalTest{Name: "TestFirstPage", F: v6})
-	v84 := func(v85 *testing.T)  {
-		var v87 int = 0
-		for ; ; v87 = (v87 + 1) {
-			if (v87 == 3) {
-				break
-			}
-			v95 := []string{"/no-such-page", "/no/such/page.html", "/%20"}
-			v96 := v95[v87]
-			v99 := func(v100 *testing.T)  {
-				v100.Parallel()
-				v103 := (flag.Lookup("url"))
-				v104 := (v103 == nil)
-				var v105 string
-				if v104 {
-					v105 = v96
-				} else {
-					v110 := (v103.Value)
-					v111 := (v110.String())
-					v113 := (strings.TrimSuffix(v111, "/"))
-					v105 = (fmt.Sprintf("%s%s", v113, v96))
-				}
-				v117 := (http.NoBody)
-				v119, v120 := http.NewRequest("GET", v105, v117)
-				var v122 int
-				if (v120 == nil) {
-					v126 := (oroGentext(""))
-					v128 := ((v126 == ""))
-					if v128 {
-					} else {
-						(v119.Header).Set("If-None-Match", "")
-					}
-					v133 := (http.DefaultClient)
-					v134, v135 := v133.Do(v119)
-					var v137 int
-					if (v135 == nil) {
-						v140 := (io.Discard)
-						io.Copy(v140, (v134.Body))
-						(v134.Body).Close()
-						v137 = int(v134.StatusCode)
-					} else {
-						v100.Fatal(v135)
-					}
-					v122 = v137
-				} else {
-					v100.Fatal(v120)
-				}
-				if (v122 == 404) {
-				} else {
-					v100.Errorf("GET %s answered %d", v96, v122)
-				}
-				return
-			}
-			v85.Run((strings.TrimPrefix(v96, "/")), v99)
-			continue
+	v46 := (testing.InternalTest{Name: "TestUnknownMethod", F: v24})
+	v47 := []testing.InternalTest{v10, v16, v22, v46}
+	v48 := []testing.InternalBenchmark{}
+	v49 := []testing.InternalExample{}
+	testing.Main(v4, v47, v48, v49)
+}
+
+func GenMissing(v0 *testing.T) int {
+	v5 := []string{"/no-such-page", "/no/such/page.html", "/%20"}
+	var v6 int = 0
+	for ; ; v6 = (v6 + 1) {
+		if (v6 == 3) {
+			break
 		}
-		return
+		v11 := v5[v6]
+		v14 := func(v15 *testing.T)  {
+			v15.Parallel()
+			v19h, _ := GenAsk(v15, "GET", v11, "")
+			v19 := int(v19h)
+			if (v19 == 404) {
+			} else {
+				v15.Errorf("GET %s answered %d", v11, v19)
+			}
+			return
+		}
+		v0.Run((strings.TrimPrefix(v11, "/")), v14)
+		continue
 	}
-	v167 := (testing.InternalTest{Name: "TestMissing", F: v84})
-	v169 := func(v170 *testing.T)  {
-		v172 := (flag.Lookup("url"))
-		v173 := (v172 == nil)
-		var v174 string
-		if v173 {
-			v174 = "/"
+	return 0
+}
+
+func GenSame(v0 *testing.T) int {
+	_, v5 := GenAsk(v0, "GET", "/", "")
+	v7 := (v5.Get("ETag"))
+	if (((oroGentext(v7)) == "")) {
+		v0.Skip("the first page has no ETag")
+	} else {
+		v16h, _ := GenAsk3(v0, "GET", "/", v7)
+		v16 := int(v16h)
+		if (v16 == 304) {
 		} else {
-			v180 := (v172.Value)
-			v181 := (v180.String())
-			v183 := (strings.TrimSuffix(v181, "/"))
-			v187 := (fmt.Sprintf("%s%s", v183, "/"))
-			v174 = v187
+			v0.Errorf("GET / of the page it had answered %d", v16)
 		}
-		v188 := (http.NoBody)
-		v190, v191 := http.NewRequest("GET", v174, v188)
-		var v193 http.Header
-		if (v191 == nil) {
-			v197 := (oroGentext(""))
-			v199 := ((v197 == ""))
-			if v199 {
-			} else {
-				(v190.Header).Set("If-None-Match", "")
-			}
-			v204 := (http.DefaultClient)
-			v205, v206 := v204.Do(v190)
-			var v208 http.Header
-			if (v206 == nil) {
-				v211 := (io.Discard)
-				io.Copy(v211, (v205.Body))
-				(v205.Body).Close()
-				v208 = (v205.Header)
-			} else {
-				v170.Fatal(v206)
-			}
-			v193 = v208
-		} else {
-			v170.Fatal(v191)
-		}
-		v227 := (v193.Get("ETag"))
-		if (((oroGentext(v227)) == "")) {
-			v170.Skip("the first page has no ETag")
-		} else {
-			v235 := (flag.Lookup("url"))
-			v236 := (v235 == nil)
-			var v237 string
-			if v236 {
-				v237 = "/"
-			} else {
-				v243 := (v235.Value)
-				v244 := (v243.String())
-				v246 := (strings.TrimSuffix(v244, "/"))
-				v250 := (fmt.Sprintf("%s%s", v246, "/"))
-				v237 = v250
-			}
-			v251 := (http.NoBody)
-			v253, v254 := http.NewRequest("GET", v237, v251)
-			var v256 int
-			if (v254 == nil) {
-				if (((oroGentext(v227)) == "")) {
-				} else {
-					(v253.Header).Set("If-None-Match", v227)
-				}
-				v265 := (http.DefaultClient)
-				v266, v267 := v265.Do(v253)
-				var v269 int
-				if (v267 == nil) {
-					v272 := (io.Discard)
-					io.Copy(v272, (v266.Body))
-					(v266.Body).Close()
-					v269 = int(v266.StatusCode)
-				} else {
-					v170.Fatal(v267)
-				}
-				v256 = v269
-			} else {
-				v170.Fatal(v254)
-			}
-			if (v256 == 304) {
-			} else {
-				v170.Errorf("GET / of the page it had answered %d", v256)
-			}
-		}
-		return
 	}
-	v298 := (testing.InternalTest{Name: "TestSamePage", F: v169})
-	v300 := func(v301 *testing.T)  {
-		v303 := (flag.Lookup("url"))
-		v304 := (v303 == nil)
-		var v305 string
-		if v304 {
-			v305 = "/"
-		} else {
-			v311 := (v303.Value)
-			v312 := (v311.String())
-			v314 := (strings.TrimSuffix(v312, "/"))
-			v318 := (fmt.Sprintf("%s%s", v314, "/"))
-			v305 = v318
-		}
-		v319 := (http.NoBody)
-		v321, v322 := http.NewRequest("BREW", v305, v319)
-		var v324 int
-		if (v322 == nil) {
-			v328 := (oroGentext(""))
-			v330 := ((v328 == ""))
-			if v330 {
-			} else {
-				(v321.Header).Set("If-None-Match", "")
-			}
-			v335 := (http.DefaultClient)
-			v336, v337 := v335.Do(v321)
-			var v339 int
-			if (v337 == nil) {
-				v342 := (io.Discard)
-				io.Copy(v342, (v336.Body))
-				(v336.Body).Close()
-				v339 = int(v336.StatusCode)
-			} else {
-				v301.Fatal(v337)
-			}
-			v324 = v339
-		} else {
-			v301.Fatal(v322)
-		}
-		if ((200 <= v324) && (v324 <= 299)) {
-			v301.Errorf("BREW / answered %d", v324)
-		}
-		return
+	return 0
+}
+
+func GenUrl(v0 string) string {
+	v3 := (flag.Lookup("url"))
+	v4 := (v3 == nil)
+	if v4 {
+		return v0
 	}
-	v372 := (testing.InternalTest{Name: "TestUnknownMethod", F: v300})
-	v373 := []testing.InternalTest{v82, v167, v298, v372}
-	v374 := []testing.InternalBenchmark{}
-	v375 := []testing.InternalExample{}
-	testing.Main(v4, v373, v374, v375)
+	v9 := (v3.Value)
+	v10 := (v9.String())
+	v12 := (strings.TrimSuffix(v10, "/"))
+	return (fmt.Sprintf("%s%s", v12, v0))
 }
 

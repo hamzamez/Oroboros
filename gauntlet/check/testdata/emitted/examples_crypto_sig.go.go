@@ -8,6 +8,12 @@ import "fmt"
 import "io"
 import "os"
 
+func GenBad(v0 string) int {
+	v1 := (os.Stderr)
+	fmt.Fprintln(v1, (("sig: not " + v0) + " in hex"))
+	return 0
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -15,44 +21,43 @@ func GenMain() {
 	var v12 int
 	if (v3 && (v0[1] == "pub")) {
 		v15 := v0[2]
-		v16, v17 := hex.DecodeString(v15)
-		var v19 int
-		var v20 []byte
-		if (v17 == nil) {
-			if (len(v16) == 32) {
-				v19, v20 = 0, v16
+		v17, v18 := hex.DecodeString(v15)
+		var v20 int
+		var v21 []byte
+		if (v18 == nil) {
+			if (len(v17) == 32) {
+				v20, v21 = 0, v17
 			} else {
-				v19, v20 = 1, nil
+				v20, v21 = 1, nil
 			}
 		} else {
-			v19, v20 = 1, nil
+			v20, v21 = 1, nil
 		}
-		var v35 int
-		if (v19 == 0) {
-			v37h := ed25519.NewKeyFromSeed(v20)
-			v37 := v37h[:]
-			var n39 int = 32
-			v39 := make([]byte, n39)
-			for v40 := 0; v40 < n39; v40++ {
-				var e39 int
-				e39 = int(v37[(32 + v40)])
-				v39[v40] = byte(e39)
+		var v37 int
+		if (v20 == 0) {
+			v39h := ed25519.NewKeyFromSeed(v21)
+			v39 := v39h[:]
+			var n41 int = 32
+			v41 := make([]byte, n41)
+			for v42 := 0; v42 < n41; v42++ {
+				var e41 int
+				e41 = int(v39[(32 + v42)])
+				v41[v42] = byte(e41)
 			}
-			fmt.Println((hex.EncodeToString(v39)))
-			v35 = 0
+			fmt.Println((hex.EncodeToString(v41)))
+			v37 = 0
 		} else {
-			v49 := (os.Stderr)
-			fmt.Fprintln(v49, "sig: not a seed of 32 bytes in hex")
-			v35 = 2
+			GenBad("a seed of 32 bytes")
+			v37 = 2
 		}
-		v12 = v35
+		v12 = v37
 	} else {
-		v55 := len(v0)
-		v57 := (v55 == 3)
-		var v66 int
-		if (v57 && (v0[1] == "sign")) {
-			v69 := v0[2]
-			v70, v71 := hex.DecodeString(v69)
+		v54 := len(v0)
+		v56 := (v54 == 3)
+		var v65 int
+		if (v56 && (v0[1] == "sign")) {
+			v68 := v0[2]
+			v70, v71 := hex.DecodeString(v68)
 			var v73 int
 			var v74 []byte
 			if (v71 == nil) {
@@ -64,86 +69,83 @@ func GenMain() {
 			} else {
 				v73, v74 = 1, nil
 			}
-			var v89 int
+			var v90 int
 			if (v73 == 0) {
-				v91h := ed25519.NewKeyFromSeed(v74)
-				v92 := (os.Stdin)
-				v93, _ := io.ReadAll(v92)
-				v95h := ed25519.Sign(v91h[:], v93)
-				fmt.Println((hex.EncodeToString(v95h[:])))
-				v89 = 0
+				v92h := ed25519.NewKeyFromSeed(v74)
+				v93 := (os.Stdin)
+				v94, _ := io.ReadAll(v93)
+				v96h := ed25519.Sign(v92h[:], v94)
+				fmt.Println((hex.EncodeToString(v96h[:])))
+				v90 = 0
 			} else {
-				v101 := (os.Stderr)
-				fmt.Fprintln(v101, "sig: not a seed of 32 bytes in hex")
-				v89 = 2
+				GenBad("a seed of 32 bytes")
+				v90 = 2
 			}
-			v66 = v89
+			v65 = v90
 		} else {
-			v107 := len(v0)
-			v109 := (v107 == 4)
-			var v118 int
-			if (v109 && (v0[1] == "verify")) {
-				v121 := v0[2]
-				v122, v123 := hex.DecodeString(v121)
-				var v125 int
-				var v126 []byte
-				if (v123 == nil) {
-					if (len(v122) == 32) {
-						v125, v126 = 0, v122
+			v105 := len(v0)
+			v107 := (v105 == 4)
+			var v116 int
+			if (v107 && (v0[1] == "verify")) {
+				v119 := v0[2]
+				v121, v122 := hex.DecodeString(v119)
+				var v124 int
+				var v125 []byte
+				if (v122 == nil) {
+					if (len(v121) == 32) {
+						v124, v125 = 0, v121
 					} else {
-						v125, v126 = 1, nil
+						v124, v125 = 1, nil
 					}
 				} else {
-					v125, v126 = 1, nil
+					v124, v125 = 1, nil
 				}
 				var v141 int
-				if (v125 == 0) {
+				if (v124 == 0) {
 					v144 := v0[3]
-					v145, v146 := hex.DecodeString(v144)
-					var v148 int
-					var v149 []byte
-					if (v146 == nil) {
-						if (len(v145) == 64) {
-							v148, v149 = 0, v145
+					v146, v147 := hex.DecodeString(v144)
+					var v149 int
+					var v150 []byte
+					if (v147 == nil) {
+						if (len(v146) == 64) {
+							v149, v150 = 0, v146
 						} else {
-							v148, v149 = 1, nil
+							v149, v150 = 1, nil
 						}
 					} else {
-						v148, v149 = 1, nil
+						v149, v150 = 1, nil
 					}
-					var v164 int
-					if (v148 == 0) {
-						v166 := (os.Stdin)
-						v167, _ := io.ReadAll(v166)
-						var v170 int
-						if (ed25519.Verify(v126, v167, v149)) {
+					var v166 int
+					if (v149 == 0) {
+						v168 := (os.Stdin)
+						v169, _ := io.ReadAll(v168)
+						var v172 int
+						if (ed25519.Verify(v125, v169, v150)) {
 							fmt.Println("ok")
-							v170 = 0
+							v172 = 0
 						} else {
 							fmt.Println("bad")
-							v170 = 1
+							v172 = 1
 						}
-						v164 = v170
+						v166 = v172
 					} else {
-						v180 := (os.Stderr)
-						fmt.Fprintln(v180, "sig: not a signature of 64 bytes in hex")
-						v164 = 2
+						GenBad("a signature of 64 bytes")
+						v166 = 2
 					}
-					v141 = v164
+					v141 = v166
 				} else {
-					v187 := (os.Stderr)
-					fmt.Fprintln(v187, "sig: not a public key of 32 bytes in hex")
+					GenBad("a public key of 32 bytes")
 					v141 = 2
 				}
-				v118 = v141
+				v116 = v141
 			} else {
-				v193 := (os.Stderr)
-				fmt.Fprintln(v193, "usage: sig pub SEED | sig sign SEED < MESSAGE | sig verify PUB SIG < MESSAGE")
-				v118 = 2
+				v189 := (os.Stderr)
+				fmt.Fprintln(v189, "usage: sig pub SEED | sig sign SEED < MESSAGE | sig verify PUB SIG < MESSAGE")
+				v116 = 2
 			}
-			v66 = v118
+			v65 = v116
 		}
-		v12 = v66
+		v12 = v65
 	}
 	os.Exit(v12)
 }

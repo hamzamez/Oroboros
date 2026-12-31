@@ -14,238 +14,173 @@ import "runtime/trace"
 import "sort"
 import "strings"
 
+func GenCycles() uint64 {
+	v1 := make([]metrics.Sample, 1)
+	v3 := (metrics.Sample{Name: "/gc/cycles/total:gc-cycles"})
+	v1[0] = v3
+	metrics.Read(v1)
+	v8 := v1[0]
+	v9 := (v8.Value)
+	v10 := int(int(v9.Kind()))
+	v11 := int(int(metrics.KindUint64))
+	v12 := (v10 == v11)
+	if v12 {
+		v15 := (v9.Uint64())
+		return v15
+	}
+	return uint64(0)
+}
+
+func GenFile(v0 []string, v1 string) (int, *os.File) {
+	v2 := int(GenFlag(v0, v1))
+	if ((v2 == 0) || ((v2 + 1) >= len(v0))) {
+		return 1, nil
+	}
+	v21, v22 := os.Create(v0[(v2 + 1)])
+	if (v22 == nil) {
+		return 0, v21
+	}
+	v30 := (os.Stderr)
+	fmt.Fprintln(v30, "sortlines:", v0[(v2 + 1)], v22)
+	return 1, nil
+}
+
+func GenFlag(v0 []string, v1 string) int {
+	var v4 int = 1
+	var v3 int
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= len(v0)) {
+			v3 = 0
+			break
+		}
+		if (v0[v4] == v1) {
+			v3 = v4
+			break
+		}
+		continue
+	}
+	return v3
+}
+
 func GenMain() {
 	v0 := (os.Args)
-	var v3 int = 1
-	var v2 int
-	for ; ; v3 = (v3 + 1) {
-		v4 := len(v0)
-		if (v3 >= v4) {
-			v2 = 0
+	v2 := int(GenFlag(v0, "-stats"))
+	v6 := (v2 > 0)
+	v7 := (new(runtime.MemStats))
+	runtime.ReadMemStats(v7)
+	v9 := (v7.TotalAlloc)
+	v10 := (GenCycles())
+	v12h, v13 := GenFile(v0, "-cpu")
+	v12 := int(v12h)
+	if (v12 == 1) {
+	} else {
+		v18 := (pprof.StartCPUProfile(v13))
+		if (v18 == nil) {
+		} else {
+			v23 := (os.Stderr)
+			fmt.Fprintln(v23, "sortlines:", "-cpu:", v18)
+		}
+	}
+	v30h, v31 := GenFile(v0, "-trace")
+	v30 := int(v30h)
+	if (v30 == 1) {
+	} else {
+		v36 := (trace.Start(v31))
+		if (v36 == nil) {
+		} else {
+			v41 := (os.Stderr)
+			fmt.Fprintln(v41, "sortlines:", "-trace:", v36)
+		}
+	}
+	GenSorted()
+	if (v30 == 1) {
+	} else {
+		trace.Stop()
+		v31.Close()
+	}
+	if (v12 == 1) {
+	} else {
+		pprof.StopCPUProfile()
+		v13.Close()
+	}
+	v61h, v62 := GenFile(v0, "-heap")
+	v61 := int(v61h)
+	if (v61 == 1) {
+	} else {
+		runtime.GC()
+		v68 := (pprof.WriteHeapProfile(v62))
+		if (v68 == nil) {
+		} else {
+			v73 := (os.Stderr)
+			fmt.Fprintln(v73, "sortlines:", "-heap:", v68)
+		}
+		v62.Close()
+	}
+	if v6 {
+		runtime.ReadMemStats(v7)
+		v82 := (v7.TotalAlloc)
+		v83 := (os.Stderr)
+		v84 := ((v82 >= v9))
+		var v85 uint64
+		if v84 {
+			v88 := ((v82 - v9))
+			v85 = v88
+		} else {
+			v85 = uint64(0)
+		}
+		v93 := (GenCycles())
+		v94 := ((v93 >= v10))
+		var v95 uint64
+		if v94 {
+			v98 := ((v93 - v10))
+			v95 = v98
+		} else {
+			v95 = uint64(0)
+		}
+		v103 := (runtime.GOOS)
+		v104 := (runtime.GOARCH)
+		fmt.Fprintf(v83, "%d bytes allocated, %d collections, %s/%s\n", v85, v95, v103, v104)
+	}
+	return 
+}
+
+func GenSorted() int {
+	v0 := (os.Stdin)
+	v1, v2 := io.ReadAll(v0)
+	if (v2 == nil) {
+	} else {
+		v9 := (os.Stderr)
+		fmt.Fprintln(v9, "sortlines:", "the input:", v2)
+	}
+	v19 := (strings.Split((strings.TrimSuffix((string(v1)), "\n")), "\n"))
+	v20 := len(v19)
+	v21 := make([]string, v20)
+	var v24 int = 0
+	v25 := v21
+	for ; ; v24 = (v24 + 1) {
+		if (v24 >= v20) {
 			break
 		}
-		if (v0[v3] == "-stats") {
-			v2 = v3
-			break
-		}
+		v25[v24] = v19[v24]
 		continue
 	}
-	v18 := (new(runtime.MemStats))
-	runtime.ReadMemStats(v18)
-	v20 := (v18.TotalAlloc)
-	v22 := make([]metrics.Sample, 1)
-	v24 := (metrics.Sample{Name: "/gc/cycles/total:gc-cycles"})
-	v22[0] = v24
-	metrics.Read(v22)
-	v29 := v22[0]
-	v30 := (v29.Value)
-	v31 := int(int(v30.Kind()))
-	v32 := int(int(metrics.KindUint64))
-	v33 := (v31 == v32)
-	var v34 uint64
-	if v33 {
-		v37 := (v30.Uint64())
-		v34 = v37
-	} else {
-		v34 = uint64(0)
-	}
-	var v44 int = 1
-	var v43 int
-	for ; ; v44 = (v44 + 1) {
-		v45 := len(v0)
-		if (v44 >= v45) {
-			v43 = 0
-			break
-		}
-		if (v0[v44] == "-cpu") {
-			v43 = v44
-			break
-		}
-		continue
-	}
-	var v67 int
-	var v68 *os.File
-	if ((v43 == 0) || ((v43 + 1) >= len(v0))) {
-		v67, v68 = 1, nil
-	} else {
-		v75, v76 := os.Create(v0[(v43 + 1)])
-		if (v76 == nil) {
-			v67, v68 = 0, v75
-		} else {
-			v84 := (os.Stderr)
-			fmt.Fprintln(v84, "sortlines:", v0[(v43 + 1)], v76)
-			v67, v68 = 1, nil
-		}
-	}
-	if (v67 == 1) {
-	} else {
-		v95 := (pprof.StartCPUProfile(v68))
-		if (v95 == nil) {
-		} else {
-			v99 := (os.Stderr)
-			fmt.Fprintln(v99, "sortlines:", "-cpu:", v95)
-		}
-	}
-	var v107 int = 1
-	var v106 int
-	for ; ; v107 = (v107 + 1) {
-		v108 := len(v0)
-		if (v107 >= v108) {
-			v106 = 0
-			break
-		}
-		if (v0[v107] == "-trace") {
-			v106 = v107
-			break
-		}
-		continue
-	}
-	var v130 int
-	var v131 *os.File
-	if ((v106 == 0) || ((v106 + 1) >= len(v0))) {
-		v130, v131 = 1, nil
-	} else {
-		v138, v139 := os.Create(v0[(v106 + 1)])
-		if (v139 == nil) {
-			v130, v131 = 0, v138
-		} else {
-			v147 := (os.Stderr)
-			fmt.Fprintln(v147, "sortlines:", v0[(v106 + 1)], v139)
-			v130, v131 = 1, nil
-		}
-	}
-	if (v130 == 1) {
-	} else {
-		v158 := (trace.Start(v131))
-		if (v158 == nil) {
-		} else {
-			v162 := (os.Stderr)
-			fmt.Fprintln(v162, "sortlines:", "-trace:", v158)
-		}
-	}
-	v168 := (os.Stdin)
-	v169, v170 := io.ReadAll(v168)
-	if (v170 == nil) {
-	} else {
-		v176 := (os.Stderr)
-		fmt.Fprintln(v176, "sortlines:", "the input:", v170)
-	}
-	v186 := (strings.Split((strings.TrimSuffix((string(v169)), "\n")), "\n"))
-	v187 := len(v186)
-	v188 := make([]string, v187)
-	var v191 int = 0
-	v192 := v188
-	for ; ; v191 = (v191 + 1) {
-		if (v191 >= v187) {
-			break
-		}
-		v192[v191] = v186[v191]
-		continue
-	}
-	v202 := (context.Background())
-	v204 := (trace.StartRegion(v202, "sort"))
-	sort.Strings(v192)
-	v204.End()
-	v207 := (os.Stdout)
-	v208 := (bufio.NewWriter(v207))
-	if (len(v169) > 0) {
-		var v214 int = 0
-		for ; ; v214 = (v214 + 1) {
-			if (v214 >= len(v192)) {
+	v35 := (context.Background())
+	v37 := (trace.StartRegion(v35, "sort"))
+	sort.Strings(v25)
+	v37.End()
+	v40 := (os.Stdout)
+	v41 := (bufio.NewWriter(v40))
+	if (len(v1) > 0) {
+		var v47 int = 0
+		for ; ; v47 = (v47 + 1) {
+			if (v47 >= len(v25)) {
 				break
 			}
-			fmt.Fprintln(v208, v192[v214])
+			fmt.Fprintln(v41, v25[v47])
 			continue
 		}
 	}
-	v208.Flush()
-	if (v130 == 1) {
-	} else {
-		trace.Stop()
-		v131.Close()
-	}
-	if (v67 == 1) {
-	} else {
-		pprof.StopCPUProfile()
-		v68.Close()
-	}
-	var v243 int = 1
-	var v242 int
-	for ; ; v243 = (v243 + 1) {
-		v244 := len(v0)
-		if (v243 >= v244) {
-			v242 = 0
-			break
-		}
-		if (v0[v243] == "-heap") {
-			v242 = v243
-			break
-		}
-		continue
-	}
-	var v266 int
-	var v267 *os.File
-	if ((v242 == 0) || ((v242 + 1) >= len(v0))) {
-		v266, v267 = 1, nil
-	} else {
-		v274, v275 := os.Create(v0[(v242 + 1)])
-		if (v275 == nil) {
-			v266, v267 = 0, v274
-		} else {
-			v283 := (os.Stderr)
-			fmt.Fprintln(v283, "sortlines:", v0[(v242 + 1)], v275)
-			v266, v267 = 1, nil
-		}
-	}
-	if (v266 == 1) {
-	} else {
-		runtime.GC()
-		v295 := (pprof.WriteHeapProfile(v267))
-		if (v295 == nil) {
-		} else {
-			v299 := (os.Stderr)
-			fmt.Fprintln(v299, "sortlines:", "-heap:", v295)
-		}
-		v267.Close()
-	}
-	if (v2 > 0) {
-		runtime.ReadMemStats(v18)
-		v308 := (v18.TotalAlloc)
-		v309 := (os.Stderr)
-		v310 := ((v308 >= v20))
-		var v311 uint64
-		if v310 {
-			v314 := ((v308 - v20))
-			v311 = v314
-		} else {
-			v311 = uint64(0)
-		}
-		v320 := make([]metrics.Sample, 1)
-		v322 := (metrics.Sample{Name: "/gc/cycles/total:gc-cycles"})
-		v320[0] = v322
-		metrics.Read(v320)
-		v327 := v320[0]
-		v328 := (v327.Value)
-		v329 := int(int(v328.Kind()))
-		v330 := int(int(metrics.KindUint64))
-		v331 := (v329 == v330)
-		var v332 uint64
-		if v331 {
-			v335 := (v328.Uint64())
-			v332 = v335
-		} else {
-			v332 = uint64(0)
-		}
-		var v341 uint64
-		if ((v332 >= v34)) {
-			v341 = ((v332 - v34))
-		} else {
-			v341 = uint64(0)
-		}
-		v349 := (runtime.GOOS)
-		v350 := (runtime.GOARCH)
-		fmt.Fprintf(v309, "%d bytes allocated, %d collections, %s/%s\n", v311, v341, v349, v350)
-	}
-	return 
+	v41.Flush()
+	return 0
 }
 

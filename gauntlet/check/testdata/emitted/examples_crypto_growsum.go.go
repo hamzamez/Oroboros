@@ -8,8 +8,111 @@ import "encoding/binary"
 import "encoding/hex"
 import "errors"
 import "fmt"
+import "hash"
 import "io"
 import "os"
+
+func GenGrown(v0 *os.File, v1 hash.Hash, v2 uint64, v3 string) int {
+	v4 := int(io.SeekEnd)
+	v7h, v8 := v0.Seek(int64(0), v4)
+	v7 := int(v7h)
+	if (v8 == nil) {
+		if ((v7 < 0) || ((v2 > (uint64(v7))))) {
+			v20 := (os.Stderr)
+			fmt.Fprintln(v20, "growsum:", "the file:", "shorter than it was")
+			return 1
+		}
+		v33 := int(io.SeekStart)
+		_, v36 := v0.Seek(int64(int(v2)), v33)
+		if (v36 == nil) {
+			v42h, v43 := io.CopyN(v1, v0, int64((v7 - int(v2))))
+			v42 := int(v42h)
+			if (v43 == nil) {
+				v48 := make([]byte, 0)
+				v49 := (v1.Sum(v48))
+				fmt.Println((hex.EncodeToString(v49)), v42)
+				v54h, v55 := GenKeep(v1, v7, v3)
+				v54 := int(v54h)
+				if (v54 == 1) {
+					v60 := (os.Stderr)
+					fmt.Fprintln(v60, "growsum:", "the state:", v55)
+					return 1
+				}
+				return 0
+			}
+			v72 := (os.Stderr)
+			fmt.Fprintln(v72, "growsum:", "the file:", v43)
+			return 1
+		}
+		v82 := (os.Stderr)
+		fmt.Fprintln(v82, "growsum:", "the file:", v36)
+		return 1
+	}
+	v92 := (os.Stderr)
+	fmt.Fprintln(v92, "growsum:", "the file:", v8)
+	return 1
+}
+
+func GenGrown2(v0 *os.File, v1 hash.Hash, v2 int, v3 string) int {
+	v4 := int(io.SeekEnd)
+	v7h, v8 := v0.Seek(int64(0), v4)
+	v7 := int(v7h)
+	if (v8 == nil) {
+		if (v7 < v2) {
+			v17 := (os.Stderr)
+			fmt.Fprintln(v17, "growsum:", "the file:", "shorter than it was")
+			return 1
+		}
+		v30 := int(io.SeekStart)
+		_, v32 := v0.Seek(int64(v2), v30)
+		if (v32 == nil) {
+			v37h, v38 := io.CopyN(v1, v0, int64((v7 - v2)))
+			v37 := int(v37h)
+			if (v38 == nil) {
+				v43 := make([]byte, 0)
+				v44 := (v1.Sum(v43))
+				fmt.Println((hex.EncodeToString(v44)), v37)
+				v49h, v50 := GenKeep(v1, v7, v3)
+				v49 := int(v49h)
+				if (v49 == 1) {
+					v55 := (os.Stderr)
+					fmt.Fprintln(v55, "growsum:", "the state:", v50)
+					return 1
+				}
+				return 0
+			}
+			v67 := (os.Stderr)
+			fmt.Fprintln(v67, "growsum:", "the file:", v38)
+			return 1
+		}
+		v77 := (os.Stderr)
+		fmt.Fprintln(v77, "growsum:", "the file:", v32)
+		return 1
+	}
+	v87 := (os.Stderr)
+	fmt.Fprintln(v87, "growsum:", "the file:", v8)
+	return 1
+}
+
+func GenKeep(v0 hash.Hash, v1 int, v2 string) (int, error) {
+	v3, v4 := any(v0).(encoding.BinaryAppender)
+	if v4 {
+		v7 := make([]byte, 8)
+		v8 := (binary.BigEndian)
+		v8.PutUint64(v7, uint64(v1))
+		v10, v11 := v3.AppendBinary(v7)
+		if (v11 == nil) {
+			v14 := (os.WriteFile(v2, v10, os.FileMode(420)))
+			if (v14 == nil) {
+				return 0, nil
+			}
+			return 1, v14
+		}
+		return 1, v11
+	}
+	v22 := (errors.New("this digest does not give its state"))
+	return 1, v22
+}
 
 func GenMain() {
 	v0 := (os.Args)
@@ -28,219 +131,76 @@ func GenMain() {
 			if (v18 == nil) {
 				var v26 int
 				if (len(v17) < 8) {
-					v28 := (os.Stderr)
-					fmt.Fprintln(v28, "growsum:", "the state:", "too short")
+					v30 := (os.Stderr)
+					fmt.Fprintln(v30, "growsum:", "the state:", "too short")
 					v26 = 1
 				} else {
-					v37 := (binary.BigEndian)
-					v38 := (v37.Uint64(v17))
-					v39, v40 := any(v14).(encoding.BinaryUnmarshaler)
-					var v41 int
-					var v42 error
-					if v40 {
-						v46 := (v39.UnmarshalBinary(v17[8:len(v17)]))
-						if (v46 == nil) {
-							v41, v42 = 0, nil
-						} else {
-							v41, v42 = 1, v46
-						}
+					v42 := (binary.BigEndian)
+					v43 := (v42.Uint64(v17))
+					v44h, v45 := GenTake(v14, v17)
+					v44 := int(v44h)
+					var v50 int
+					if (v44 == 1) {
+						v53 := (os.Stderr)
+						fmt.Fprintln(v53, "growsum:", "the state:", v45)
+						v50 = 1
 					} else {
-						v53 := (errors.New("this digest cannot be taken up again"))
-						v41, v42 = 1, v53
-					}
-					var v57 int
-					if (v41 == 1) {
-						v59 := (os.Stderr)
-						fmt.Fprintln(v59, "growsum:", "the state:", v42)
-						v57 = 1
-					} else {
-						var v69 int
-						if ((v38 < uint64(9223372036854775808))) {
-							v72 := v0[2]
-							v74 := int(io.SeekEnd)
-							v76h, v77 := v8.Seek(int64(0), v74)
-							v76 := int(v76h)
-							var v79 int
-							if (v77 == nil) {
-								var v83 int
-								if (v76 < int(v38)) {
-									v86 := (os.Stderr)
-									fmt.Fprintln(v86, "growsum:", "the file:", "shorter than it was")
-									v83 = 1
-								} else {
-									v96 := int(io.SeekStart)
-									_, v98 := v8.Seek(int64(int(v38)), v96)
-									var v100 int
-									if (v98 == nil) {
-										v104h, v105 := io.CopyN(v14, v8, int64((v76 - int(v38))))
-										v104 := int(v104h)
-										var v107 int
-										if (v105 == nil) {
-											v111 := make([]byte, 0)
-											v112 := (v14.Sum(v111))
-											v114 := (hex.EncodeToString(v112))
-											fmt.Println(v114, v104)
-											v117, v118 := any(v14).(encoding.BinaryAppender)
-											var v119 int
-											var v120 error
-											if v118 {
-												v123 := make([]byte, 8)
-												v124 := (binary.BigEndian)
-												v124.PutUint64(v123, uint64(v76))
-												v126, v127 := v117.AppendBinary(v123)
-												if (v127 == nil) {
-													v130 := (os.WriteFile(v72, v126, os.FileMode(420)))
-													if (v130 == nil) {
-														v119, v120 = 0, nil
-													} else {
-														v119, v120 = 1, v130
-													}
-												} else {
-													v119, v120 = 1, v127
-												}
-											} else {
-												v138 := (errors.New("this digest does not give its state"))
-												v119, v120 = 1, v138
-											}
-											var v142 int
-											if (v119 == 1) {
-												v144 := (os.Stderr)
-												fmt.Fprintln(v144, "growsum:", "the state:", v120)
-												v142 = 1
-											} else {
-												v142 = 0
-											}
-											v107 = v142
-										} else {
-											v155 := (os.Stderr)
-											fmt.Fprintln(v155, "growsum:", "the file:", v105)
-											v107 = 1
-										}
-										v100 = v107
-									} else {
-										v164 := (os.Stderr)
-										fmt.Fprintln(v164, "growsum:", "the file:", v98)
-										v100 = 1
-									}
-									v83 = v100
-								}
-								v79 = v83
-							} else {
-								v173 := (os.Stderr)
-								fmt.Fprintln(v173, "growsum:", "the file:", v77)
-								v79 = 1
-							}
-							v69 = v79
+						var v63 int
+						if ((v43 < uint64(9223372036854775808))) {
+							v66 := v0[2]
+							v69 := int(GenGrown(v8, v14, v43, v66))
+							v63 = v69
 						} else {
-							v181 := (os.Stderr)
-							fmt.Fprintln(v181, "growsum:", "the state:", "of no file")
-							v69 = 1
+							v73 := (os.Stderr)
+							fmt.Fprintln(v73, "growsum:", "the state:", "of no file")
+							v63 = 1
 						}
-						v57 = v69
+						v50 = v63
 					}
-					v26 = v57
+					v26 = v50
 				}
 				v20 = v26
 			} else {
-				v191 := (os.ErrNotExist)
-				v192 := (errors.Is(v18, v191))
-				var v193 int
-				if v192 {
-					v195 := v0[2]
-					v196 := int(io.SeekEnd)
-					v198h, v199 := v8.Seek(int64(0), v196)
-					v198 := int(v198h)
-					var v201 int
-					if (v199 == nil) {
-						var v206 int
-						if (v198 < 0) {
-							v208 := (os.Stderr)
-							fmt.Fprintln(v208, "growsum:", "the file:", "shorter than it was")
-							v206 = 1
-						} else {
-							v217 := int(io.SeekStart)
-							_, v220 := v8.Seek(int64(0), v217)
-							var v222 int
-							if (v220 == nil) {
-								v227h, v228 := io.CopyN(v14, v8, int64(v198))
-								v227 := int(v227h)
-								var v230 int
-								if (v228 == nil) {
-									v234 := make([]byte, 0)
-									v235 := (v14.Sum(v234))
-									v237 := (hex.EncodeToString(v235))
-									fmt.Println(v237, v227)
-									v240, v241 := any(v14).(encoding.BinaryAppender)
-									var v242 int
-									var v243 error
-									if v241 {
-										v246 := make([]byte, 8)
-										v247 := (binary.BigEndian)
-										v247.PutUint64(v246, uint64(v198))
-										v249, v250 := v240.AppendBinary(v246)
-										if (v250 == nil) {
-											v253 := (os.WriteFile(v195, v249, os.FileMode(420)))
-											if (v253 == nil) {
-												v242, v243 = 0, nil
-											} else {
-												v242, v243 = 1, v253
-											}
-										} else {
-											v242, v243 = 1, v250
-										}
-									} else {
-										v261 := (errors.New("this digest does not give its state"))
-										v242, v243 = 1, v261
-									}
-									var v265 int
-									if (v242 == 1) {
-										v267 := (os.Stderr)
-										fmt.Fprintln(v267, "growsum:", "the state:", v243)
-										v265 = 1
-									} else {
-										v265 = 0
-									}
-									v230 = v265
-								} else {
-									v278 := (os.Stderr)
-									fmt.Fprintln(v278, "growsum:", "the file:", v228)
-									v230 = 1
-								}
-								v222 = v230
-							} else {
-								v287 := (os.Stderr)
-								fmt.Fprintln(v287, "growsum:", "the file:", v220)
-								v222 = 1
-							}
-							v206 = v222
-						}
-						v201 = v206
-					} else {
-						v296 := (os.Stderr)
-						fmt.Fprintln(v296, "growsum:", "the file:", v199)
-						v201 = 1
-					}
-					v193 = v201
+				v86 := (os.ErrNotExist)
+				v87 := (errors.Is(v18, v86))
+				var v88 int
+				if v87 {
+					v90 := v0[2]
+					v92 := int(GenGrown2(v8, v14, 0, v90))
+					v88 = v92
 				} else {
-					v303 := (os.Stderr)
-					fmt.Fprintln(v303, "growsum:", "the state:", v18)
-					v193 = 1
+					v94 := (os.Stderr)
+					fmt.Fprintln(v94, "growsum:", "the state:", v18)
+					v88 = 1
 				}
-				v20 = v193
+				v20 = v88
 			}
 			v8.Close()
 			v11 = v20
 		} else {
-			v313 := (os.Stderr)
-			fmt.Fprintln(v313, "growsum:", "the file:", v9)
+			v105 := (os.Stderr)
+			fmt.Fprintln(v105, "growsum:", "the file:", v9)
 			v11 = 1
 		}
 		v4 = v11
 	} else {
-		v321 := (os.Stderr)
-		fmt.Fprintln(v321, "usage: growsum FILE STATE")
+		v113 := (os.Stderr)
+		fmt.Fprintln(v113, "usage: growsum FILE STATE")
 		v4 = 2
 	}
 	os.Exit(v4)
+}
+
+func GenTake(v0 hash.Hash, v1 []byte) (int, error) {
+	v8, v9 := any(v0).(encoding.BinaryUnmarshaler)
+	if v9 {
+		v14 := (v8.UnmarshalBinary(v1[8:len(v1)]))
+		if (v14 == nil) {
+			return 0, nil
+		}
+		return 1, v14
+	}
+	v21 := (errors.New("this digest cannot be taken up again"))
+	return 1, v21
 }
 

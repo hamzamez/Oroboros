@@ -12,6 +12,89 @@ import "io"
 import "os"
 import "testing/iotest"
 
+func GenDecoded(v0 string, v1 *bytes.Reader) int {
+	v2, v3 := gzip.NewReader(v1)
+	if (v3 == nil) {
+		v7, v8 := io.ReadAll(v2)
+		if (v8 == nil) {
+			v12h := sha256.Sum256(v7)
+			fmt.Printf("%s %d %s\n", (hex.EncodeToString(v12h[:])), len(v7), v0)
+			return 0
+		}
+		v21 := (os.Stderr)
+		fmt.Fprintln(v21, "cuts:", v8)
+		return 1
+	}
+	v29 := (os.Stderr)
+	fmt.Fprintln(v29, "cuts:", v3)
+	return 1
+}
+
+func GenDecoded2(v0 string, v1 io.Reader) int {
+	v2, v3 := gzip.NewReader(v1)
+	if (v3 == nil) {
+		v7, v8 := io.ReadAll(v2)
+		if (v8 == nil) {
+			v12h := sha256.Sum256(v7)
+			fmt.Printf("%s %d %s\n", (hex.EncodeToString(v12h[:])), len(v7), v0)
+			return 0
+		}
+		v21 := (os.Stderr)
+		fmt.Fprintln(v21, "cuts:", v8)
+		return 1
+	}
+	v29 := (os.Stderr)
+	fmt.Fprintln(v29, "cuts:", v3)
+	return 1
+}
+
+func GenJudged(v0 []byte) int {
+	v1 := (bytes.NewReader(v0))
+	v2, v3 := gzip.NewReader(v1)
+	if (v3 == nil) {
+		v7, _ := io.ReadAll(v2)
+		v9 := (bytes.NewReader(v0))
+		v10, v11 := gzip.NewReader(v9)
+		var v13 int
+		if (v11 == nil) {
+			v16 := (iotest.TestReader(v10, v7))
+			var v18 int
+			if (v16 == nil) {
+				v18 = 0
+			} else {
+				v24 := (os.Stderr)
+				fmt.Fprintln(v24, "cuts:", v16)
+				v18 = 1
+			}
+			v13 = v18
+		} else {
+			v32 := (os.Stderr)
+			fmt.Fprintln(v32, "cuts:", v11)
+			v13 = 1
+		}
+		v38 := (bytes.NewReader(v0))
+		v39 := (iotest.OneByteReader(v38))
+		v40 := (iotest.TimeoutReader(v39))
+		_, v42 := gzip.NewReader(v40)
+		if (v42 == nil) {
+			v46 := (os.Stderr)
+			fmt.Fprintln(v46, "cuts:", "a stream broken at its second byte was read")
+			return 1
+		}
+		v56 := (iotest.ErrTimeout)
+		v57 := (errors.Is(v42, v56))
+		if v57 {
+			return v13
+		}
+		v58 := (os.Stderr)
+		fmt.Fprintln(v58, "cuts:", v42)
+		return 1
+	}
+	v66 := (os.Stderr)
+	fmt.Fprintln(v66, "cuts:", v3)
+	return 1
+}
+
 func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -21,159 +104,32 @@ func GenMain() {
 		v7, v8 := os.ReadFile(v6)
 		if (v8 == nil) {
 			v12 := (bytes.NewReader(v7))
-			v13, v14 := gzip.NewReader(v12)
-			var v16 int
-			if (v14 == nil) {
-				v19, v20 := io.ReadAll(v13)
-				var v22 int
-				if (v20 == nil) {
-					v25h := sha256.Sum256(v19)
-					fmt.Printf("%s %d %s\n", (hex.EncodeToString(v25h[:])), len(v19), "whole")
-					v22 = 0
-				} else {
-					v35 := (os.Stderr)
-					fmt.Fprintln(v35, "cuts:", v20)
-					v22 = 1
-				}
-				v16 = v22
+			v14 := int(GenDecoded("whole", v12))
+			v15 := (bytes.NewReader(v7))
+			v16 := (iotest.OneByteReader(v15))
+			v18 := int(GenDecoded2("a byte at a time", v16))
+			v19 := (bytes.NewReader(v7))
+			v20 := (iotest.HalfReader(v19))
+			v22 := int(GenDecoded2("halves", v20))
+			v23 := (bytes.NewReader(v7))
+			v24 := (iotest.DataErrReader(v23))
+			v26 := int(GenDecoded2("the end beside the data", v24))
+			v30 := int(GenJudged(v7))
+			var v34 int
+			if (((((v14 + v18) + v22) + v26) + v30) > 0) {
+				v34 = 1
 			} else {
-				v43 := (os.Stderr)
-				fmt.Fprintln(v43, "cuts:", v14)
-				v16 = 1
+				v34 = 0
 			}
-			v49 := (bytes.NewReader(v7))
-			v50 := (iotest.OneByteReader(v49))
-			v51, v52 := gzip.NewReader(v50)
-			var v54 int
-			if (v52 == nil) {
-				v57, v58 := io.ReadAll(v51)
-				var v60 int
-				if (v58 == nil) {
-					v63h := sha256.Sum256(v57)
-					fmt.Printf("%s %d %s\n", (hex.EncodeToString(v63h[:])), len(v57), "a byte at a time")
-					v60 = 0
-				} else {
-					v73 := (os.Stderr)
-					fmt.Fprintln(v73, "cuts:", v58)
-					v60 = 1
-				}
-				v54 = v60
-			} else {
-				v81 := (os.Stderr)
-				fmt.Fprintln(v81, "cuts:", v52)
-				v54 = 1
-			}
-			v87 := (bytes.NewReader(v7))
-			v88 := (iotest.HalfReader(v87))
-			v89, v90 := gzip.NewReader(v88)
-			var v92 int
-			if (v90 == nil) {
-				v95, v96 := io.ReadAll(v89)
-				var v98 int
-				if (v96 == nil) {
-					v101h := sha256.Sum256(v95)
-					fmt.Printf("%s %d %s\n", (hex.EncodeToString(v101h[:])), len(v95), "halves")
-					v98 = 0
-				} else {
-					v111 := (os.Stderr)
-					fmt.Fprintln(v111, "cuts:", v96)
-					v98 = 1
-				}
-				v92 = v98
-			} else {
-				v119 := (os.Stderr)
-				fmt.Fprintln(v119, "cuts:", v90)
-				v92 = 1
-			}
-			v125 := (bytes.NewReader(v7))
-			v126 := (iotest.DataErrReader(v125))
-			v127, v128 := gzip.NewReader(v126)
-			var v130 int
-			if (v128 == nil) {
-				v133, v134 := io.ReadAll(v127)
-				var v136 int
-				if (v134 == nil) {
-					v139h := sha256.Sum256(v133)
-					fmt.Printf("%s %d %s\n", (hex.EncodeToString(v139h[:])), len(v133), "the end beside the data")
-					v136 = 0
-				} else {
-					v149 := (os.Stderr)
-					fmt.Fprintln(v149, "cuts:", v134)
-					v136 = 1
-				}
-				v130 = v136
-			} else {
-				v157 := (os.Stderr)
-				fmt.Fprintln(v157, "cuts:", v128)
-				v130 = 1
-			}
-			v166 := (bytes.NewReader(v7))
-			v167, v168 := gzip.NewReader(v166)
-			var v170 int
-			if (v168 == nil) {
-				v173, _ := io.ReadAll(v167)
-				v175 := (bytes.NewReader(v7))
-				v176, v177 := gzip.NewReader(v175)
-				var v179 int
-				if (v177 == nil) {
-					v182 := (iotest.TestReader(v176, v173))
-					var v184 int
-					if (v182 == nil) {
-						v184 = 0
-					} else {
-						v190 := (os.Stderr)
-						fmt.Fprintln(v190, "cuts:", v182)
-						v184 = 1
-					}
-					v179 = v184
-				} else {
-					v198 := (os.Stderr)
-					fmt.Fprintln(v198, "cuts:", v177)
-					v179 = 1
-				}
-				v204 := (bytes.NewReader(v7))
-				v205 := (iotest.OneByteReader(v204))
-				v206 := (iotest.TimeoutReader(v205))
-				_, v208 := gzip.NewReader(v206)
-				var v210 int
-				if (v208 == nil) {
-					v212 := (os.Stderr)
-					fmt.Fprintln(v212, "cuts:", "a stream broken at its second byte was read")
-					v210 = 1
-				} else {
-					v220 := (iotest.ErrTimeout)
-					v221 := (errors.Is(v208, v220))
-					var v222 int
-					if v221 {
-						v222 = v179
-					} else {
-						v223 := (os.Stderr)
-						fmt.Fprintln(v223, "cuts:", v208)
-						v222 = 1
-					}
-					v210 = v222
-				}
-				v170 = v210
-			} else {
-				v231 := (os.Stderr)
-				fmt.Fprintln(v231, "cuts:", v168)
-				v170 = 1
-			}
-			var v240 int
-			if (((((v16 + v54) + v92) + v130) + v170) > 0) {
-				v240 = 1
-			} else {
-				v240 = 0
-			}
-			os.Exit(v240)
+			os.Exit(v34)
 		} else {
-			v248 := (os.Stderr)
-			fmt.Fprintln(v248, "cuts:", v8)
+			v42 := (os.Stderr)
+			fmt.Fprintln(v42, "cuts:", v8)
 			os.Exit(1)
 		}
 	} else {
-		v256 := (os.Stderr)
-		fmt.Fprintln(v256, "usage: cuts FILE.gz")
+		v50 := (os.Stderr)
+		fmt.Fprintln(v50, "usage: cuts FILE.gz")
 		os.Exit(2)
 	}
 }

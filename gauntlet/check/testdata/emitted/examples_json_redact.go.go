@@ -15,144 +15,142 @@ func GenMain() {
 	v3 := (v1 < 2)
 	var v4 int
 	if v3 {
-		v6 := (os.Stderr)
-		fmt.Fprintln(v6, "redact:", "usage:", "redact NAME... < IN > OUT")
+		v8 := (os.Stderr)
+		fmt.Fprintln(v8, "redact:", "usage:", "redact NAME... < IN > OUT")
 		v4 = 2
 	} else {
-		v15 := len(v0)
-		v16 := (os.Stdin)
-		v18 := (jsontext.NewDecoder(v16))
-		v19 := (os.Stdout)
-		v21 := (jsontext.NewEncoder(v19))
-		var v25 int = 0
-		var v23 bool
+		v20 := len(v0)
+		v21 := (os.Stdin)
+		v23 := (jsontext.NewDecoder(v21))
+		v24 := (os.Stdout)
+		v26 := (jsontext.NewEncoder(v24))
+		var v30 int = 0
+		var v28 bool
 		for {
-			v26, v27 := v18.ReadToken()
-			var v29 jsontext.Token
-			var v30 error
-			var v31 bool
-			if (v27 == nil) {
-				v29, v30, v31 = v26, nil, false
+			v31, v32 := v23.ReadToken()
+			var v34 jsontext.Token
+			var v35 error
+			var v36 bool
+			if (v32 == nil) {
+				v34, v35, v36 = v31, nil, false
 			} else {
-				v29, v30, v31 = *new(jsontext.Token), v27, true
+				v34, v35, v36 = *new(jsontext.Token), v32, true
 			}
-			if v31 {
-				v38 := (io.EOF)
-				v39 := (errors.Is(v30, v38))
-				var v40 bool
-				if v39 {
-					v40 = false
+			if v36 {
+				v43 := (io.EOF)
+				v44 := (errors.Is(v35, v43))
+				var v45 bool
+				if v44 {
+					v45 = false
 				} else {
-					v42, v43 := errors.AsType[*jsontext.SyntacticError](v30)
-					if v43 {
-						v52 := (os.Stderr)
-						fmt.Fprintln(v52, "redact:", (fmt.Sprintf("byte %d, at %q:", int(v42.ByteOffset), (string((v42.JSONPointer))))), (v42.Error()))
-					} else {
-						v58 := (os.Stderr)
-						fmt.Fprintln(v58, "redact:", "the input:", v30)
-					}
-					v40 = true
+					GenWrong(v35)
+					v45 = true
 				}
-				v23 = v40
+				v28 = v45
 				break
 			}
-			v66 := int(byte(jsontext.KindString))
-			var v68 bool
-			if (int(v29.Kind()) == v66) {
-				v72h, v73h := v18.StackIndex(int(v18.StackDepth()))
-				v72 := int(v72h)
-				v73 := int(v73h)
-				v74 := int(byte(jsontext.KindBeginObject))
-				var v86 bool
-				if ((v72 == v74) && ((v73 & 1) == 1)) {
-					v89 := (v29.String())
-					v91 := (v15 - 1)
-					var n92 int = v91
-					v92 := make([]string, n92)
-					for v93 := 0; v93 < n92; v93++ {
-						var e92 string
-						e92 = v0[(1 + v93)]
-						v92[v93] = e92
+			v50 := int(byte(jsontext.KindString))
+			var v52 bool
+			if (int(v34.Kind()) == v50) {
+				v56h, v57h := v23.StackIndex(int(v23.StackDepth()))
+				v56 := int(v56h)
+				v57 := int(v57h)
+				v58 := int(byte(jsontext.KindBeginObject))
+				var v70 bool
+				if ((v56 == v58) && ((v57 & 1) == 1)) {
+					v73 := (v34.String())
+					v75 := (v20 - 1)
+					var n76 int = v75
+					v76 := make([]string, n76)
+					for v77 := 0; v77 < n76; v77++ {
+						var e76 string
+						e76 = v0[(1 + v77)]
+						v76[v77] = e76
 					}
-					v86 = (slices.Contains(v92, v89))
+					v70 = (slices.Contains(v76, v73))
 				} else {
-					v86 = false
+					v70 = false
 				}
-				v68 = v86
+				v52 = v70
 			} else {
-				v68 = false
+				v52 = false
 			}
-			v102 := (v21.WriteToken(v29))
-			var v104 error
-			var v105 bool
-			if (v102 == nil) {
-				v104, v105 = nil, false
+			v86 := (v26.WriteToken(v34))
+			var v88 error
+			var v89 bool
+			if (v86 == nil) {
+				v88, v89 = nil, false
 			} else {
-				v104, v105 = v102, true
+				v88, v89 = v86, true
 			}
-			if v105 {
-				v111 := (os.Stderr)
-				fmt.Fprintln(v111, "redact:", "the output:", v104)
-				v23 = true
+			if v89 {
+				v96 := (os.Stderr)
+				fmt.Fprintln(v96, "redact:", "the output:", v88)
+				v28 = true
 				break
 			}
-			if (!v68) {
+			if (!v52) {
 				continue
 			}
-			v125 := (v18.SkipValue())
-			var v127 error
-			var v128 bool
-			if (v125 == nil) {
-				v127, v128 = nil, false
+			v110 := (v23.SkipValue())
+			var v112 error
+			var v113 bool
+			if (v110 == nil) {
+				v112, v113 = nil, false
 			} else {
-				v127, v128 = v125, true
+				v112, v113 = v110, true
 			}
-			if v128 {
-				v134, v135 := errors.AsType[*jsontext.SyntacticError](v127)
-				if v135 {
-					v144 := (os.Stderr)
-					fmt.Fprintln(v144, "redact:", (fmt.Sprintf("byte %d, at %q:", int(v134.ByteOffset), (string((v134.JSONPointer))))), (v134.Error()))
-				} else {
-					v150 := (os.Stderr)
-					fmt.Fprintln(v150, "redact:", "the input:", v127)
-				}
-				v23 = true
+			if v113 {
+				GenWrong(v112)
+				v28 = true
 				break
 			}
-			v158 := (jsontext.String("***"))
-			v159 := (v21.WriteToken(v158))
-			var v161 error
-			var v162 bool
-			if (v159 == nil) {
-				v161, v162 = nil, false
+			v122 := (jsontext.String("***"))
+			v123 := (v26.WriteToken(v122))
+			var v125 error
+			var v126 bool
+			if (v123 == nil) {
+				v125, v126 = nil, false
 			} else {
-				v161, v162 = v159, true
+				v125, v126 = v123, true
 			}
-			if v162 {
-				v168 := (os.Stderr)
-				fmt.Fprintln(v168, "redact:", "the output:", v161)
-				v23 = true
+			if v126 {
+				v133 := (os.Stderr)
+				fmt.Fprintln(v133, "redact:", "the output:", v125)
+				v28 = true
 				break
 			}
-			var v177 int
-			if (v25 < 9007199254740992) {
-				v177 = (v25 + 1)
+			var v142 int
+			if (v30 < 9007199254740992) {
+				v142 = (v30 + 1)
 			} else {
-				v177 = v25
+				v142 = v30
 			}
-			v25 = v177
+			v30 = v142
 			continue
 		}
-		v182 := (os.Stderr)
-		fmt.Fprintf(v182, "redact: %d taken out\n", v25)
-		var v187 int
-		if v23 {
-			v187 = 1
+		v147 := (os.Stderr)
+		fmt.Fprintf(v147, "redact: %d taken out\n", v30)
+		var v153 int
+		if v28 {
+			v153 = 1
 		} else {
-			v187 = 0
+			v153 = 0
 		}
-		v4 = v187
+		v4 = v153
 	}
 	os.Exit(v4)
+}
+
+func GenWrong(v0 error) int {
+	v1, v2 := errors.AsType[*jsontext.SyntacticError](v0)
+	if v2 {
+		v11 := (os.Stderr)
+		fmt.Fprintln(v11, "redact:", (fmt.Sprintf("byte %d, at %q:", int(v1.ByteOffset), (string((v1.JSONPointer))))), (v1.Error()))
+	} else {
+		v18 := (os.Stderr)
+		fmt.Fprintln(v18, "redact:", "the input:", v0)
+	}
+	return 0
 }
 

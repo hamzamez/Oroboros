@@ -8,6 +8,7 @@ import "crypto/sha256"
 import "crypto/sha512"
 import "flag"
 import "fmt"
+import "hash"
 import "hash/crc32"
 import "io"
 import "os"
@@ -29,83 +30,65 @@ func GenMain() {
 		v37, v38 := io.ReadAll(v36)
 		if (v38 == nil) {
 			v42 := (crc32.NewIEEE())
-			v43 := func(v44 *testing.B)  {
-				v44.SetBytes(int64(len(v37)))
-				var v48 int = 0
-				for ; ; v48 = (v48 + 1) {
-					if (v48 >= int(v44.N)) {
-						break
-					}
-					v42.Reset()
-					v42.Write(v37)
-					continue
-				}
+			GenMeasure("CRC32", v42, v37)
+			v45 := (md5.New())
+			GenMeasure2("MD5", v45, v37)
+			v48 := (sha256.New())
+			GenMeasure2("SHA256", v48, v37)
+			v51 := (sha512.New())
+			GenMeasure2("SHA512", v51, v37)
+			v54 := (sha256.New())
+			v56 := func()  {
+				v54.Reset()
+				v54.Write(v37)
 				return
 			}
-			v61 := (testing.Benchmark(v43))
-			fmt.Printf("Benchmark%s %s %s\n", "CRC32", (v61.String()), (v61.MemString()))
-			v68 := (md5.New())
-			v69 := func(v70 *testing.B)  {
-				v70.SetBytes(int64(len(v37)))
-				var v74 int = 0
-				for ; ; v74 = (v74 + 1) {
-					if (v74 >= int(v70.N)) {
-						break
-					}
-					v68.Reset()
-					v68.Write(v37)
-					continue
-				}
-				return
-			}
-			v87 := (testing.Benchmark(v69))
-			fmt.Printf("Benchmark%s %s %s\n", "MD5", (v87.String()), (v87.MemString()))
-			v94 := (sha256.New())
-			v95 := func(v96 *testing.B)  {
-				v96.SetBytes(int64(len(v37)))
-				var v100 int = 0
-				for ; ; v100 = (v100 + 1) {
-					if (v100 >= int(v96.N)) {
-						break
-					}
-					v94.Reset()
-					v94.Write(v37)
-					continue
-				}
-				return
-			}
-			v113 := (testing.Benchmark(v95))
-			fmt.Printf("Benchmark%s %s %s\n", "SHA256", (v113.String()), (v113.MemString()))
-			v120 := (sha512.New())
-			v121 := func(v122 *testing.B)  {
-				v122.SetBytes(int64(len(v37)))
-				var v126 int = 0
-				for ; ; v126 = (v126 + 1) {
-					if (v126 >= int(v122.N)) {
-						break
-					}
-					v120.Reset()
-					v120.Write(v37)
-					continue
-				}
-				return
-			}
-			v139 := (testing.Benchmark(v121))
-			fmt.Printf("Benchmark%s %s %s\n", "SHA512", (v139.String()), (v139.MemString()))
-			v146 := (sha256.New())
-			v148 := func()  {
-				v146.Reset()
-				v146.Write(v37)
-				return
-			}
-			v153 := (testing.AllocsPerRun(100, v148))
-			fmt.Printf("%v allocations\n", v153)
+			v61 := (testing.AllocsPerRun(100, v56))
+			fmt.Printf("%v allocations\n", v61)
 			os.Exit(0)
 		} else {
-			v161 := (os.Stderr)
-			fmt.Fprintln(v161, "speed:", v38)
+			v69 := (os.Stderr)
+			fmt.Fprintln(v69, "speed:", v38)
 			os.Exit(1)
 		}
 	}
+}
+
+func GenMeasure(v0 string, v1 hash.Hash32, v2 []byte) int {
+	v3 := func(v4 *testing.B)  {
+		v4.SetBytes(int64(len(v2)))
+		var v8 int = 0
+		for ; ; v8 = (v8 + 1) {
+			if (v8 >= int(v4.N)) {
+				break
+			}
+			v1.Reset()
+			v1.Write(v2)
+			continue
+		}
+		return
+	}
+	v21 := (testing.Benchmark(v3))
+	fmt.Printf("Benchmark%s %s %s\n", v0, (v21.String()), (v21.MemString()))
+	return 0
+}
+
+func GenMeasure2(v0 string, v1 hash.Hash, v2 []byte) int {
+	v3 := func(v4 *testing.B)  {
+		v4.SetBytes(int64(len(v2)))
+		var v8 int = 0
+		for ; ; v8 = (v8 + 1) {
+			if (v8 >= int(v4.N)) {
+				break
+			}
+			v1.Reset()
+			v1.Write(v2)
+			continue
+		}
+		return
+	}
+	v21 := (testing.Benchmark(v3))
+	fmt.Printf("Benchmark%s %s %s\n", v0, (v21.String()), (v21.MemString()))
+	return 0
 }
 

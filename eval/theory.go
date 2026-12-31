@@ -58,6 +58,15 @@ func stageEntry(tg *emit.Target, r *core.Resolved, name, irName string) (*ir.Fun
 	return f, err
 }
 
+// termCall is a term's call of another that is a function of its own, moving a text (ir.CalledTerm): its header is asked as any call's, and its body is not written in the caller.
+func (e *ev) termCall(def string, as []Val) Val {
+	name, err := ir.TermFunction(e.tg, def)
+	if err != nil {
+		e.refuse("%v", err)
+	}
+	return e.one(ir.Stmt{Op: ir.OCall, Name: name, Args: e.atoms(as)})
+}
+
 // PlantTheoryHeaderIsHosts reads a theory instance's header as an entry point's host interface, as before: a limb instance's
 // `Array(Int)` a table of ℤ, and windows' fixed-limb programs refused by W5 (TestTheLimbsInstancesByTheEvaluator).
 var PlantTheoryHeaderIsHosts bool

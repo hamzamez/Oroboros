@@ -257,7 +257,7 @@ export fn main() {
 		return
 	}
 	// a room taken for twice what it is, and a text moved whose old region is given back by nobody
-	for _, f := range [][]string{{"(a - 1) | 63", "(a - 1) | 127", "(b - 1) | 63", "(b - 1) | 127"}, {"r = release(p, n, 1)\n            u", "u"}} {
+	for _, f := range [][]string{{"(a - 1) | 63", "(a - 1) | 127", "(b - 1) | 63", "(b - 1) | 127"}, {"r = release(p, n, 1)\n        u", "u"}} {
 		targets := filepath.Join(t.TempDir(), "targets")
 		if err := os.CopyFS(targets, os.DirFS("../../targets")); err != nil {
 			t.Fatal(err)
@@ -371,8 +371,27 @@ export fn main() {
 			t.Errorf("on %s a character is made a text:\n%.1500s", target, out)
 		}
 	}
+	// its text is not made beside it, and what is rarely run is a function of its own
+	apart := []string{"@term.lang.text_move(", "%v2) cold noinline #0 {"}
+	out := emittedFor(t, one, "windows", "")
+	if strings.Contains(out, "@term.lang.v_accepts(") {
+		t.Errorf("on windows the character's text is made and read by nothing:\n%.1500s", out)
+	}
+	for _, a := range apart {
+		if !strings.Contains(out, a) {
+			t.Errorf("on windows %q is not said", a)
+		}
+	}
 	if !planted.Due(t) {
 		return
+	}
+	if out := emittedFor(t, one, "windows", "ir.PlantWrittenTextMade"); !strings.Contains(out, "@term.lang.v_accepts(") {
+		t.Error("PlantWrittenTextMade: the character's text is not made all the same")
+	}
+	for i, f := range []string{"ir.PlantTextMovedWithin", "ir.PlantGrowthBesideWrite"} {
+		if out := emittedFor(t, one, "windows", f); strings.Contains(out, apart[i]) {
+			t.Errorf("%s: %q is said all the same", f, apart[i])
+		}
 	}
 	for target, by := range says {
 		if out := emittedFor(t, one, target, "ir.PlantCharacterMadeAText"); strings.Contains(out, by) {

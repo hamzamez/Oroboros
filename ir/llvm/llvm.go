@@ -635,7 +635,11 @@ func (p *printer) function() string {
 	}
 	p.region(p.f.Body, exits{ret: true})
 	var out strings.Builder
-	fmt.Fprintf(&out, "define internal %s %s(%s) #0 {\nentry:\n", ret, Name(p.f.Name), strings.Join(params, ", "))
+	attrs := "#0"
+	if ir.RarelyRun(p.tg, p.f.Name) {
+		attrs = "cold noinline #0"
+	}
+	fmt.Fprintf(&out, "define internal %s %s(%s) %s {\nentry:\n", ret, Name(p.f.Name), strings.Join(params, ", "), attrs)
 	for _, a := range p.allocas {
 		out.WriteString(a + "\n")
 	}

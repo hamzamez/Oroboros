@@ -2754,6 +2754,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 			as = e.general(f.def, as)
 			if isValue {
 				v = value
+			} else if e.prog.theory && ir.CalledTerm(e.tg, f.def) {
+				v = e.termCall(f.def, as)
 			} else if k, ok := e.closedCall(f, as, whole, promised); ok {
 				v, closed = k, true
 			} else {

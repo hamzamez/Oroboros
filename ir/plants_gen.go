@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1220 planted faults, registered so that a memo can key on the active ones.
+// 1223 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -405,6 +405,7 @@ func init() {
 		"PlantGrowEscapes":                  &PlantGrowEscapes,
 		"PlantGrowNotConsumed":              &PlantGrowNotConsumed,
 		"PlantGrownIsMovedAbout":            &PlantGrownIsMovedAbout,
+		"PlantGrowthBesideWrite":            &PlantGrowthBesideWrite,
 		"PlantGrowthOfOneLoop":              &PlantGrowthOfOneLoop,
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
 		"PlantGuardEndsUntried":             &PlantGuardEndsUntried,
@@ -1087,6 +1088,7 @@ func init() {
 		"PlantTermEndRounded":               &PlantTermEndRounded,
 		"PlantTermsReadAsTrees":             &PlantTermsReadAsTrees,
 		"PlantTextCopied":                   &PlantTextCopied,
+		"PlantTextMovedWithin":              &PlantTextMovedWithin,
 		"PlantTextOldTaken":                 &PlantTextOldTaken,
 		"PlantTextPartsSwapped":             &PlantTextPartsSwapped,
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
@@ -1208,6 +1210,7 @@ func init() {
 		"PlantWrapUnstated":                 &PlantWrapUnstated,
 		"PlantWrappedReadExact":             &PlantWrappedReadExact,
 		"PlantWritesNoBranch":               &PlantWritesNoBranch,
+		"PlantWrittenTextMade":              &PlantWrittenTextMade,
 		"PlantXorQuantified":                &PlantXorQuantified,
 		"PlantYieldThroughBranch":           &PlantYieldThroughBranch,
 		"PlantZeroAnyEmpty":                 &PlantZeroAnyEmpty,

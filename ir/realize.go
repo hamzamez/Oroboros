@@ -813,8 +813,31 @@ func lastDot(s string) int {
 // storageTerms are the operations whose terms are functions of the program: a map's growth, which places every key again, the drop glues, which release what a container owns, a table's
 // making and its release. The loop-free ones were inlined, "which costs the decision nothing": in a program over files they were 23,000 of the 37,670 statements three decisions read (arms-2026-12-26).
 // And `utf8_valid`, whose loop is no storage's: its claim is decided with the program's, and nothing after reads into it.
-var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, charIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
+var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, charIn: true, textMove: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
 	"release-word": true, "release-key": true, "share": true, "alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}
+
+// textMove moves a text to a larger region.
+const textMove = "text-move"
+
+// CalledTerm says def is a term that another calls and does not hold.
+func CalledTerm(tg *emit.Target, def string) bool {
+	return !PlantTextMovedWithin && storageOfDef(tg, def) == textMove
+}
+
+// TermFunction is termCallee, for the evaluator.
+func TermFunction(tg *emit.Target, def string) (string, error) { return termCallee(tg, def) }
+
+// PlantTextMovedWithin writes the move of a text in each function that adds to one: a measure's, the answers being the same.
+var PlantTextMovedWithin bool
+
+// RarelyRun says name is the function that moves a growing text to a larger region. A region's length doubles, so of n writes about log n come here: a call costs them nothing, and its text beside the write costs
+// every write the registers it needs (charwrite-2026-12-31). A map's growth is not told so: measured, 2% less in one program and 2% more in the gauntlet's two.
+func RarelyRun(tg *emit.Target, name string) bool {
+	return storageOp(tg, name) == textMove && !PlantGrowthBesideWrite
+}
+
+// PlantGrowthBesideWrite leaves LLVM to write the move where it is called: a measure's.
+var PlantGrowthBesideWrite bool
 
 // isInstance says name is a theory's instance, whose terms stay where they are used: it is built once a machine and read back in another process, so it calls nothing the program it is
 // read into has not defined; and it is built under the lock that termCallee takes.

@@ -151,20 +151,21 @@ module lang {
         z = llvm.store_zero(llvm.offset(p, 8))
         str.at(p)
     }
-    // where t's n bytes lie with room for m more: where they are, or moved, and then their own region given back
+    // the text of n bytes at p in a region with room for m more, its own given back. A function of its own, printed as one that is rarely run
+    pub fn text_move(p ∈ ptr, n ∈ 0..2^46, m ∈ 0..2^46) (ptr) {
+        c = text_room(bytes(n + m, 1))
+        u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
+        loop i = 0 {
+            i >= n -> ()
+            else -> { text_put(llvm.offset(u, 8 + i), text_byte(llvm.offset(p, 8 + i))); again(i + 1) }
+        }
+        r = release(p, n, 1)
+        u
+    }
+    // where t's n bytes lie with room for m more: where they are, or moved
     fn text_with(t ∈ String, n ∈ 0..2^46, m ∈ 0..2^46) (ptr) {
         p = llvm.pointer(str.address(t))
-        b = bytes(n + m, 1)
-        if text_fits(bytes(n, 1), b) { p } else {
-            c = text_room(b)
-            u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
-            loop i = 0 {
-                i >= n -> ()
-                else -> { text_put(llvm.offset(u, 8 + i), text_byte(llvm.offset(p, 8 + i))); again(i + 1) }
-            }
-            r = release(p, n, 1)
-            u
-        }
+        if text_fits(bytes(n, 1), bytes(n + m, 1)) { p } else { text_move(p, n, m) }
     }
     // text_char(t, c) is t ++ string_of(c), t's storage taken: c's UTF-8, one to four bytes (encode), written after t
     pub fn text_char(t ∈ String, c ∈ 0..1114111) (String) {

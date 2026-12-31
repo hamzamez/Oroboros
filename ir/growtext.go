@@ -34,7 +34,7 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 	if !ok || PlantTextCopied {
 		return false
 	}
-	g := &growing{f: f, ty: ty, pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, char: map[V]V{}, uses: useCounts(f)}
+	g := &growing{f: f, ty: ty, pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, char: map[V]V{}, uses: useCounts(f), gone: map[V]bool{}}
 	f.Walk(func(r *Region) {
 		for _, q := range r.Pis {
 			g.pi[q.V] = q.Of
@@ -51,6 +51,10 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 	})
 	any := g.in(f.Body)
 	if any {
+		// A TEXT WHOSE PARTS ARE WRITTEN IS NOT MADE: what made it goes with its one reader (charwrite-2026-12-31)
+		f.Walk(func(r *Region) {
+			r.Stmts = slices.DeleteFunc(r.Stmts, func(s Stmt) bool { return len(s.Res) == 1 && g.gone[s.Res[0]] && !PlantWrittenTextMade })
+		})
 		Canonicalize(f)
 	}
 	return any
@@ -58,6 +62,9 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 
 // PlantCharacterMadeAText makes a text of each character and adds that, as before: a measure's, the answers being the same.
 var PlantCharacterMadeAText bool
+
+// PlantWrittenTextMade leaves the making of a text whose parts are written already.
+var PlantWrittenTextMade bool
 
 // writesCharacters says tg states charIn.
 func writesCharacters(tg *emit.Target) bool {
@@ -91,6 +98,7 @@ type growing struct {
 	sum     map[V][]V // the two texts of which a `++` is made
 	char    map[V]V   // the number of the character a text is
 	uses    map[V]int
+	gone    map[V]bool // the texts whose parts are written in their place
 	class   map[V]bool // the versions
 	appends map[V]bool // those that a `++` makes
 }
@@ -230,10 +238,12 @@ func (g *growing) add(out []Stmt, b, x, to V) []Stmt {
 		if PlantTextPartsSwapped {
 			xs = []V{xs[1], xs[0]}
 		}
+		g.gone[x] = true
 		mid := g.f.fresh(g.ty)
 		return g.add(g.add(out, b, xs[0], mid), mid, xs[1], to)
 	}
 	if c, ok := g.char[x]; ok && g.uses[x] == 1 && !PlantCharacterMadeAText {
+		g.gone[x] = true
 		return append(out, Stmt{Op: OCall, Name: charIn, Args: []V{b, c}, Res: []V{to}})
 	}
 	return append(out, Stmt{Op: OCall, Name: concatIn, Args: []V{b, x}, Res: []V{to}})

@@ -234,11 +234,11 @@ Two declarations.
 
 The folder is the rule, not a habit. A module's path starts with its package, `clock` here,
 and a fragment is read only inside its package's folder. Put a fragment for a module
-`calendar` in a folder named `dates`:
+`daytime` in a folder named `dates`:
 
 <!-- file docs/book/code/hosts/dates/go.oro -->
 ```oro
-provides go calendar {
+provides go daytime {
     pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
 }
 ```
@@ -246,15 +246,15 @@ provides go calendar {
 <!-- file docs/book/code/hosts/when.oro -->
 ```oro
 use io
-use calendar
+use daytime
 
-export fn main() { io.print_int(calendar.seconds()) }
+export fn main() { io.print_int(daytime.seconds()) }
 ```
 
 <!-- gen go docs/book/code/hosts/when.oro -->
 ```
-oro: docs/book/code/hosts/when.oro: in main, line 4: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target
-  `use calendar` matched no file on the search path and this target provides no module calendar either. docs/book/code/hosts/dates/go.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into calendar/, beside the program or in lib/.
+oro: docs/book/code/hosts/when.oro: in main, line 4: daytime.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target
+  `use daytime` matched no file on the search path and this target provides no module daytime either. docs/book/code/hosts/dates/go.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into daytime/, beside the program or in lib/.
 ```
 
 A library says what its own modules are on a host, and no other library's. If any file could

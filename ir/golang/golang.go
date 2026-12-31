@@ -594,7 +594,11 @@ func lastLine(s string) string {
 // of the calls only the built-in panic, and `os.Exit(3)` at the end of a func that answers an int is refused, "missing return". The panic after it is never reached. top: the function's body, whose
 // yield returns.
 func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
-	for i := range r.Stmts {
+	for i := 0; i < len(r.Stmts); i++ {
+		if last, ok := p.copied(r, i); ok { // copies.go
+			i = last
+			continue
+		}
 		p.stmt(&r.Stmts[i])
 	}
 	p.moving = r.T == ir.TYield || r.T == ir.TContinue || r.T == ir.TBreak

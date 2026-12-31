@@ -274,7 +274,7 @@ func TestAProgramOfFilesIsRefusedInAPage(t *testing.T) {
 	// the compiler says the first part it does not find: of the four programs, the console's or the files'
 	refused := func(src, target, part string) {
 		err := run("../../targets", src, target, filepath.Join(dir, "p"), "../../lib", false, false, "")
-		if err == nil || !strings.Contains(err.Error(), "this target provides no module next/"+part) || !strings.Contains(err.Error(), "/host either") {
+		if err == nil || !strings.Contains(err.Error(), "this target provides no module "+part) || !strings.Contains(err.Error(), "/host either") {
 			t.Errorf("%s on %s: %v", src, target, err)
 		}
 	}

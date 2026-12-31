@@ -75,6 +75,7 @@ type prover struct {
 	Stats        ProveStats
 	gen, joinsOf int
 	final        bool      // the last attempt
+	parting      bool      // and the one a program is refused by (neverCome)
 	made         *[]madeAt // the values a rule's body makes that are named at an index (content.go, madeBy)
 	quick        bool      // the quick decision alone
 	joins        map[string]*join_
@@ -1039,6 +1040,23 @@ var PlantBitBoxUnread bool
 // PlantU64NoInteger reads U as no integer, as before (TestTheUnsignedWordIsAnIntegerToTheLogic).
 var PlantU64NoInteger bool
 
+// quotientOf is n where q is the quotient of n by d, two unknowns: then n = q · d + n % d, the division's equation, which is what `/` and `%` are where d is not zero. By a constant it is how both are read (divide); by an unknown each
+// was a symbol with its bounds and nothing said they were of one division. It is said where a program multiplies the quotient by its divisor, so a remainder alone costs what it did (remainder-2026-12-31). PlantDivisionUntied.
+func (x *prover) quotientOf(q, d presburger.Lin) (presburger.Lin, bool) {
+	ts := q.Terms()
+	if len(ts) != 1 || PlantDivisionUntied || q.String() != presburger.Var(ts[0].X).String() {
+		return q, false
+	}
+	s, ok := x.syms[ts[0].X]
+	if !ok || s.f != "#div" || len(s.as) != 2 || s.as[1].String() != d.String() {
+		return q, false
+	}
+	return s.as[0], true
+}
+
+// PlantDivisionUntied says nothing of a quotient times its divisor but what a product has, as before (TestAQuotientTimesItsDivisor).
+var PlantDivisionUntied bool
+
 // arith is a product, a quotient or a bit operation: exact by a constant, and a variable with what is known of it.
 func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	ka, oka := number(a)
@@ -1141,6 +1159,12 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 				one(a, b)
 				if a.String() != b.String() {
 					one(b, a)
+				}
+			}
+			for _, qd := range [][2]presburger.Lin{{a, b}, {b, a}} {
+				if n, is := x.quotientOf(qd[0], qd[1]); is {
+					nonzero := presburger.Not(presburger.EqF(qd[1]))
+					out = append(out, presburger.Implies(nonzero, presburger.EqF(n.Add(l, -1).Add(x.arith(ORem, n, qd[1]), -1))))
 				}
 			}
 			out = append(out, x.envelope(l, a, b)...)
@@ -2340,7 +2364,7 @@ func (q *query) spread(n int) {
 				// A CONDITION ON THE WAY IS TAKEN WHATEVER IT TOUCHES, in the pass that takes joins: `if nw >= 1 { a[0] }` with nw
 				// a loop's count says nothing of len(a) until the loop's join relates them, and the join is taken only once nw is
 				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
-				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch || f.at < 0 && q.hard && q.bare && !PlantNowhereUnasked {
+				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch || (f.at < 0 || q.x.parting) && q.hard && q.bare && !PlantNowhereUnasked {
 					q.used[r][i] = true
 					q.add(known.Said(q.x.place[r].Past(f.at), f.f))
 				}
@@ -3408,6 +3432,9 @@ var PlantPredicateByItsText bool
 // such a choice in a claim, the first written at 0 and the next at 1, and neither was read of it: two byte tables in one table were not a table of byte tables, and
 // their lengths were nothing's. PlantChoiceOfTablesUnread.
 func ofChoice(e *Expr) (*Expr, bool) {
+	if e.K == ESym {
+		return choiceOfCalls(e)
+	}
 	if e.K != EAt && e.K != ELen || e.L == nil || PlantChoiceOfTablesUnread {
 		return nil, false
 	}
@@ -3426,6 +3453,78 @@ func ofChoice(e *Expr) (*Expr, bool) {
 
 // PlantChoiceOfTablesUnread reads nothing of a choice of tables in a claim, as before (TestALiteralsRowsAreTheOnesWritten).
 var PlantChoiceOfTablesUnread bool
+
+// choiceOfCalls carries a function into a choice its argument holds: f(c ? a : b) = c ? f(a) : f(b), and an operation as it does. The argument had no one term, so the call was a new value at each place it was
+// written, and `common(abs(r), d) == common(abs(r), d)` was refused, abs(r) being the choice -r or r (remainder-2026-12-31). An argument of mostChoices or more is left as it was, each being two
+// calls for one. PlantChoiceInACallUnread.
+func choiceOfCalls(e *Expr) (*Expr, bool) {
+	if PlantChoiceInACallUnread {
+		return nil, false
+	}
+	n := 0
+	for _, a := range e.Args {
+		n += choicesIn(a)
+	}
+	if n == 0 || n > mostChoices {
+		return nil, false
+	}
+	for i, a := range e.Args {
+		c, ok := asChoice(a)
+		if !ok {
+			continue
+		}
+		at := func(v *Expr) *Expr {
+			f := *e
+			f.Args = slices.Clone(e.Args)
+			f.Args[i] = v
+			return &f
+		}
+		return &Expr{K: EIte, Cond: c.Cond, L: at(c.L), R: at(c.R)}, true
+	}
+	return nil, false
+}
+
+const mostChoices = 4
+
+// choicesIn counts the choices a number is made of, outside a table's reading, which carries its own (ofChoice).
+func choicesIn(e *Expr) int {
+	n := 0
+	switch e.K {
+	case EIte:
+		n = 1 + choicesIn(e.L) + choicesIn(e.R)
+	case EAdd, ESub, EMul, EDiv, ERem, EMod:
+		n = choicesIn(e.L) + choicesIn(e.R)
+	case ESym:
+		for _, a := range e.Args {
+			n += choicesIn(a)
+		}
+	}
+	return n
+}
+
+// asChoice is a term as the choice it is or is an operation on.
+func asChoice(e *Expr) (*Expr, bool) {
+	switch e.K {
+	case EIte:
+		return e, true
+	case ESym:
+		return choiceOfCalls(e)
+	case EAdd, ESub, EMul, EDiv, ERem, EMod:
+		l, r := *e, *e
+		if c, ok := asChoice(e.L); ok {
+			l.L, r.L = c.L, c.R
+			return &Expr{K: EIte, Cond: c.Cond, L: &l, R: &r}, true
+		}
+		if c, ok := asChoice(e.R); ok {
+			l.R, r.R = c.L, c.R
+			return &Expr{K: EIte, Cond: c.Cond, L: &l, R: &r}, true
+		}
+	}
+	return nil, false
+}
+
+// PlantChoiceInACallUnread has a call of the logic whose argument holds a choice be a value of its own at each place, as before (TestACallAtAChoiceIsAChoiceOfCalls).
+var PlantChoiceInACallUnread bool
 
 func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCase {
 	if c, ok := ofChoice(e); ok {
@@ -4239,7 +4338,10 @@ func (x *prover) provenClaims(f *Func, only *Stmt) {
 			at := x.claimAt[s]
 			x.final = true
 			x.lastHyps = nil
-			if x.holds(at.r, at.at, s.Claim.P, s.Args) {
+			x.parting = !s.Claim.Asked
+			held := x.holds(at.r, at.at, s.Claim.P, s.Args)
+			x.parting = false
+			if held {
 				x.Stats.Invariant++
 				x.Stats.Open--
 			} else {
@@ -4309,9 +4411,25 @@ func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool
 	}
 	hyps := x.lastHyps
 	ok := (!chosen || short) && x.atExits(r, at, p, args, depth)
+	if !ok && x.parting {
+		ok = x.neverCome(r, at)
+	}
 	x.lastHyps = hyps
 	return ok
 }
+
+// neverCome is whether what is known at a point contradicts itself, so that no run comes there and any claim holds: ex falso quodlibet. A claim's attempts take what is known of ITS values, so an arm whose own facts
+// contradict one another, g(r) <= g(m) and g(m) < g(r), showed nothing of m < r, though `assert g(m) < g(m)` was proven beside it (remainder-2026-12-31). It is the claim of no value, of all that is known on the way, asked where a claim is
+// about to refuse the program and nowhere before, since a claim that follows does so of its own values. PlantContradictionUnasked.
+func (x *prover) neverCome(r *Region, at int) bool {
+	if PlantContradictionUnasked {
+		return false
+	}
+	return x.proveTo(r, at, &Prop{K: POr}, nil, 4) > 0
+}
+
+// PlantContradictionUnasked refuses a claim of a point no run comes to where its own values do not show it, as before (TestAnArmThatContradictsItself).
+var PlantContradictionUnasked bool
 
 // PlantLongChainFirst asks all the exits of a chain of many arms before the join (TestAProofAsksWhereItIsKnown).
 var PlantLongChainFirst bool

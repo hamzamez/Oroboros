@@ -186,27 +186,6 @@ export fn f(k ∈ 0..1) (Int) {
     loop i = 0, t = 0 { i == 16 -> t; else -> again(i + 1, t + (case q[i] { 'some(n) -> g(n); 'none -> 0 })) }
 }
 
-## remainder-of-an-unknown go
-a % d is not tied to a / d where d is no constant (ir/prove.go, arith). `int.rest` is written with the quotient for it.
-refused: "does not establish its `ensure`"
-fn whole(a ∈ Nat, d ∈ 1..) () ensure a == a / d * d + a % d { }
-export fn main() (Int) { 0 }
-
-## contradiction-in-an-arm go
-An arm whose facts contradict one another shows anything; here up gives g(r) <= g(m) against g(m) < g(r).
-refused: "does not establish its `ensure`, m < r"
-fn g(k ∈ Nat) (Int) { if k == 0 { 1 } else { 2 * g(k - 1) } }
-fn up(m ∈ Nat, r ∈ Nat) () where m >= r ensure 1 <= g(r) && g(r) <= g(m) { if m > r { assert up(m - 1, r) } else { if m > 0 { assert up(m - 1, m - 1) } } }
-fn below(m ∈ Nat, r ∈ Nat) () where g(m) < g(r) ensure m < r { if m >= r { assert up(m, r) } }
-export fn main() (Int) { 0 }
-
-## choice-in-an-argument go
-A call of the logic whose argument holds an `if`, beside itself.
-refused: "does not establish its `ensure`"
-use int
-fn L(n ∈ Int, d ∈ 1..) (r ∈ Int) ensure int.common(int.abs(r), d) == int.common(int.abs(r), d) { if n > d { n } else { -n } }
-export fn main() (Int) { 0 }
-
 ## empty-table-of-records go
 An empty table of records has no columns.
 refused: "gives a table of one shape and another of another"

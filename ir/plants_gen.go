@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1222 planted faults, registered so that a memo can key on the active ones.
+// 1225 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -145,6 +145,7 @@ func init() {
 		"PlantChainIsDeep":                  &PlantChainIsDeep,
 		"PlantChainUnmemoized":              &PlantChainUnmemoized,
 		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
+		"PlantChoiceInACallUnread":          &PlantChoiceInACallUnread,
 		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
 		"PlantChoiceOfTablesUnread":         &PlantChoiceOfTablesUnread,
 		"PlantChosenConstantOfN":            &PlantChosenConstantOfN,
@@ -215,6 +216,7 @@ func init() {
 		"PlantConstantsHaveAPlace":          &PlantConstantsHaveAPlace,
 		"PlantConstantsKnownWhereMade":      &PlantConstantsKnownWhereMade,
 		"PlantConstantsOfAnyPlace":          &PlantConstantsOfAnyPlace,
+		"PlantContradictionUnasked":         &PlantContradictionUnasked,
 		"PlantConversionF64Alone":           &PlantConversionF64Alone,
 		"PlantConversionRounds":             &PlantConversionRounds,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
@@ -259,6 +261,7 @@ func init() {
 		"PlantDigitsAreATable":              &PlantDigitsAreATable,
 		"PlantDividedByNegative":            &PlantDividedByNegative,
 		"PlantDivisionByKernel":             &PlantDivisionByKernel,
+		"PlantDivisionUntied":               &PlantDivisionUntied,
 		"PlantDivisorByItsInterval":         &PlantDivisorByItsInterval,
 		"PlantDivisorPastTheWord":           &PlantDivisorPastTheWord,
 		"PlantDivisorUnproven":              &PlantDivisorUnproven,

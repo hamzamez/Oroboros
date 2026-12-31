@@ -156,6 +156,40 @@ export fn main() () { run(2) }
 	}
 }
 
+// A DIVISOR'S SQUARE IS KNOWN PAST THE RUNG (ir/big.go, carried; squareknown-2026-12-31): (k + b)·(k + b) + 3 is 3 or more by a law of the square, so c, which two words hold, is divided by a word. The rung reads b back from
+// a numeral, the two sums are no longer one value, and the square was any product of their sets, below 0 as well: a correct program was refused on windows. Found by random loops, at seeds 21000107, 21000213 and 21000305.
+func TestADivisorsSquareIsKnownPastTheRung(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use os
+fn f(n ∈ 0..12, k ∈ 1..9) (Int) {
+    loop i = 0, b = 1, c = k * 10^30 {
+        i >= n -> c
+        else -> again(i + 1, (4 - k) % 10^300, c % ((k + b) * (k + b) + 3))
+    }
+}
+export fn main() () {
+    a = len(os.Args()) mod 1
+    loop q = 0 { q > 8 -> (); else -> { io.print_int(f(q + a, q + 1)); again(q + 1) } }
+}
+`
+	const want = "1000000000000000000000000000000 8 2 4 5 13 12 8 1"
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != want {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantSquareForgotten = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantSquareForgotten = false
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("with the square forgotten it should be refused, got %v", err)
+	}
+}
+
 // A DEAD OPERATION THAT READS WHAT IS PAST THE WORD IS 0 (ir/big.go, never; pastrung-2026-12-28 §2): n is no 9 where the last arm would run, and what no execution computes is in the empty set, which lies in every word. So (n + 1)·n was read back into one,
 // and after the rung the test is the host's, nothing says the arm is dead, and the product is any number. The second is found dead by the last decision alone, after decideGuards has written those it saw. TestRandomGuards drew one such program in some hundreds.
 func TestADeadOperationThatReadsPastTheWord(t *testing.T) {

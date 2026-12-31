@@ -1426,10 +1426,13 @@ func (g *bigs) carried(s *Stmt) {
 	default:
 		return
 	}
-	if !in(box) {
+	if !in(box) || !PlantSquareForgotten && !box.within(x.lo, x.hi) {
 		s.Lemma, s.Type = true, rangeText(x)
 	}
 }
+
+// PlantSquareForgotten carries what was proven of an operation past the rung only where its operands' own sets take it out of the word, as before (TestADivisorsSquareIsKnownPastTheRung).
+var PlantSquareForgotten bool
 
 // flows states, of each value that leaves r for a join held in the word, the set proven of the join, where the value's own does not say it.
 //

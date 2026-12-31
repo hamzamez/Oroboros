@@ -191,6 +191,9 @@ type printer struct {
 	// folded are the closed values computed exactly, each printed as its literal (fold)
 	folded map[ir.V]*big.Int
 	defs   map[ir.V]*ir.Stmt // each value's statement
+	// along are the reads and stores of elements along a row, each by its place in the row's slice (rowread.go), and rowN how many rows are named
+	along map[*ir.Stmt]string
+	rowN  int
 }
 
 // ---------------------------------------------------------------- types
@@ -1041,7 +1044,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		p.call(s)
 	case ir.OIndex:
-		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))))
+		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], p.place(s)))
 	case ir.OLen:
 		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
 	case ir.OArray:
@@ -1066,7 +1069,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OKeys:
 		p.keys(s)
 	case ir.OSet:
-		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
+		p.line("%s = %s", p.place(s), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
 	case ir.OInsert:
 		if s.Removes() {
 			p.line("delete(%s, %s)", p.ref(s.Args[0]), p.ref(s.Args[1]))
@@ -1545,6 +1548,7 @@ func (p *printer) loop(s *ir.Stmt) {
 		size := sb.Len
 		p.line("%s := make(%s, %d)", sp, p.typeOf(q), size)
 	}
+	p.rows(s, lp.post, func(j int) bool { return d.Post[j] != nil && d.Post[j].Kind == core.KInt && d.Post[j].Int == 1 })
 	if len(postL) > 0 {
 		p.line("for ; ; %s = %s {", strings.Join(postL, ", "), strings.Join(postR, ", "))
 	} else {
@@ -1572,7 +1576,18 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 	return "(" + emit.Fill(f, args...) + ")"
 }
 
+// place is where a read or a store of an element is: in its row, where the loop has one (rowread.go).
+func (p *printer) place(s *ir.Stmt) string {
+	if row := p.along[s]; row != "" {
+		return row
+	}
+	return p.ref(s.Args[0]) + "[" + p.ref(s.Args[1]) + "]"
+}
+
 func (p *printer) Index(s *ir.Stmt, t, i string) string {
+	if row := p.along[s]; row != "" {
+		return p.outOf(s.Args[0], s.Res[0], row)
+	}
 	return p.outOf(s.Args[0], s.Res[0], t+"["+i+"]")
 }
 

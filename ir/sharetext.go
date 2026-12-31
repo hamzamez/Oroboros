@@ -82,6 +82,9 @@ func textsShared(tg *emit.Target, f *Func) int {
 		r.Stmts = keep
 	}
 	walk(f.Body, func(func(V) bool) bool { return false })
+	if n > 0 { // a buffer closed here is a value more, and what is printed is what the text says, in its numbers
+		Canonicalize(f)
+	}
 	return n
 }
 

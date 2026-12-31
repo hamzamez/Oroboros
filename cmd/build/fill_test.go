@@ -66,3 +66,33 @@ export fn main() () {
 	defer func() { ir.PlantFillWithinUnseen = false }()
 	notWithout(t, src, "361080", "windows")
 }
+
+// A TABLE WRITTEN THREE PLACES A TURN IS MADE WITHOUT ZEROS, and one of which a turn writes two of its three is made with them (strides-2026-12-31): the memory of both held something else before.
+func TestATableWrittenByStridesReadsNoOldMemory(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use time
+fn two(n ∈ 0..2000) (Int) {
+    var a := array { 0 : _ ∈ 0..3 * n - 1 }
+    loop k = 0 { k >= n -> (); else -> { a[3 * k] := 5; a[3 * k + 1] := k % 7; again(k + 1) } }
+    loop i = 0, s = 0 invariant 0 <= i { i >= 3 * n || s > 2^40 -> s; else -> again(i + 1, s + a[i]) }
+}
+fn three(n ∈ 0..2000) (Int) {
+    var a := array { 0 : _ ∈ 0..3 * n - 1 }
+    loop k = 0 { k >= n -> (); else -> { a[3 * k + 2] := k % 4; a[3 * k] := 5; a[k * 3 + 1] := k % 7; again(k + 1) } }
+    loop i = 0, s = 0 invariant 0 <= i { i >= 3 * n || s > 2^40 -> s; else -> again(i + 1, s + a[i]) }
+}
+fn dirt(n ∈ 0..6000) (Int) { t = array { 1 + k % 5 : k ∈ 0..n - 1 }; loop i = 0, s = 0 invariant 0 <= i { i >= n || s > 2^40 -> s; else -> again(i + 1, s + t[i]) } }
+export fn main() () {
+    n = 1000 + (if time.unix() < 0 { 0 } else { 1 })
+    loop r = 0, s = 0 invariant 0 <= r { r >= 30 -> io.print_int(s); else -> { d = dirt(3 * n); u = two(n); e = dirt(3 * n); again(r + 1, (s + d + u + (e - e) + three(n)) mod 1000000007) } }
+}
+`
+	answersOn(t, src, "795660", "go", "windows")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantStrideOneShort = true
+	defer func() { ir.PlantStrideOneShort = false }()
+	notWithout(t, src, "795660", "windows")
+}

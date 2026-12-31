@@ -146,14 +146,27 @@ func granted(l uint64) uint64 { return l / 100 * 85 }
 func (p *pool) take(n uint64) func() { return p.ask(n)() }
 
 // ask is a place in the pool's queue for n bytes, taken now, and what waits for them and returns what gives them back.
-func (p *pool) ask(n uint64) func() func() {
+func (p *pool) ask(n uint64) func() func() { return p.asked(n, false) }
+
+// next is a place at the queue's head. The gates ask once the book's programs are compiled, when every test group has asked: in the order asked they began when the last group did, and the longest of them, six
+// minutes, ran after all else had ended, half of a check's processors idle (gatefirst-2026-12-31). What asks late and is long begins next: Graham's rule, the longest first, of a queue already standing.
+// PlantGatesLast has them wait their turn.
+func (p *pool) next(n uint64) func() { return p.asked(n, !PlantGatesLast)() }
+
+var PlantGatesLast bool
+
+func (p *pool) asked(n uint64, first bool) func() func() {
 	if p == nil || p.size == 0 || n == 0 {
 		return func() func() { return func() {} }
 	}
 	n = min(n, p.size)
 	p.mu.Lock()
 	granted := make(chan struct{})
-	p.waiting, p.waitsFor = append(p.waiting, granted), append(p.waitsFor, n)
+	at := len(p.waiting)
+	if first {
+		at = 0
+	}
+	p.waiting, p.waitsFor = slices.Insert(p.waiting, at, granted), slices.Insert(p.waitsFor, at, n)
 	p.grant()
 	p.mu.Unlock()
 	began := time.Now()

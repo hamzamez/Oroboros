@@ -143,3 +143,36 @@ func TestANewTestWeighsAsItsPackages(t *testing.T) {
 		t.Errorf("with a new test light, %d in a group: this cannot see it", n)
 	}
 }
+
+// WHAT ASKS LATE AND IS LONG BEGINS NEXT (pool.next): before the groups that asked before it, and not before what runs. Planted: in its turn, it is last.
+func TestAGateBeginsBeforeTheGroupsThatWait(t *testing.T) {
+	order := func() string {
+		p := newPool(100)
+		give := p.take(80)
+		first, second := p.ask(60), p.ask(60)
+		said, gate := make(chan string, 3), make(chan struct{})
+		run := func(name string, back func()) { said <- name; back() }
+		go func() { close(gate); back := p.next(60); run("gate", back) }()
+		<-gate
+		for asked := 0; asked < 3; time.Sleep(time.Millisecond) {
+			p.mu.Lock()
+			asked = len(p.waiting)
+			p.mu.Unlock()
+		}
+		go func() { run("first", first()) }()
+		go func() { run("second", second()) }()
+		give()
+		return <-said + " " + <-said + " " + <-said
+	}
+	if got := order(); got != "gate first second" {
+		t.Errorf("they began %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantGatesLast = true
+	defer func() { PlantGatesLast = false }()
+	if got := order(); got != "first second gate" {
+		t.Errorf("the gate in its turn, they began %s: this cannot see it", got)
+	}
+}

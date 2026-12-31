@@ -616,7 +616,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	}
 	// a host's answer is named in messages by its call, `strings.Repeat("ab", 3)`, as the program wrote it
 	if len(res) == 1 && !PlantHostAnswerUnnamed {
-		if _, named := e.names[res[0]]; !named {
+		if t := e.tableWritten(p, as); t != nil { // a table lent to it to be written is after it the table it was, by its name (the book's finding 419)
+			e.names[res[0]] = t
+		} else if _, named := e.names[res[0]]; !named {
 			args := make([]*core.Term, len(as))
 			for i, a := range as {
 				args[i] = core.Name("…")
@@ -632,6 +634,28 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	}
 	return res
 }
+
+// tableWritten is the name of the one table a call was lent to write, nil of any other call and of a table with no name.
+func (e *ev) tableWritten(p emit.Prim, as []Val) *core.Term {
+	k := p.LendArg
+	if p.Lends() == 0 && p.Kind == "stmt" { // a statement's answer is its written argument's next version
+		k = p.Value
+	}
+	if p.Lends() > 1 || k >= len(as) || k >= len(p.Args) || core.BufferElem(p.Args[k]) == "" || PlantTableNamedByItsCall {
+		return nil
+	}
+	a := e.read(as[k])
+	if w, ok := a.(tab); ok && len(w.cols) == 1 {
+		a = w.cols[0]
+	}
+	if t := e.shownVal(a); t != nil && t.Kind == core.KName && t.Name != "…" {
+		return t
+	}
+	return nil
+}
+
+// PlantTableNamedByItsCall names a table a host's function wrote by that call, as before (TestATableTheHostFilledIsSaidOfOnce).
+var PlantTableNamedByItsCall bool
 
 // asDoubles makes each integer given to a host's function a double where that is what it takes.
 func (e *ev) asDoubles(p emit.Prim, as []Val) {

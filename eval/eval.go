@@ -2131,6 +2131,9 @@ func (e *ev) the(t The, en *env) Val {
 			e.refuse("the claim ∈ %s names %s, which is no set: not one of the language's and not declared by target %s "+
 				"(spec/typevalues.md §1a)", core.ShowSet(l.T.Str), core.ShowName(u), e.tg.Name)
 		}
+		if l.T.Str == zerosOfPoint { // what the table is made of, which types it: what is stored in it is claimed above, and the host may write its own there (ir/hostwrites.go)
+			defer e.b.MadeOfZeros(e.b.SortsOwed())
+		}
 		return e.in(v, l.T.Str, core.ClaimDef, "the value")
 	}
 	if _, ok := t.Set.(Var); ok { // a set the definition is given (core/desugar.go)

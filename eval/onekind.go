@@ -385,13 +385,16 @@ func unfoundOf(id int) ir.V { return ir.V(-1000 - id) }
 
 func madeLeaf(v ir.V) bool { return v < -1 && v > -1000 }
 
+// zerosOfPoint is what a buffer made of `0.0` is claimed to be.
+const zerosOfPoint = "buffer f64"
+
 var madeOf = map[string]struct {
 	leaf             ir.V
 	sort, elem, said string
 }{
 	core.ZerosSet: {-2, "num", core.NumType, "0, a number"},
 	"buffer bool": {-3, "bool", "bool", "false, a truth value"},
-	"buffer f64":  {-4, "num", "f64", "0.0, a number"},
+	zerosOfPoint:  {-4, "num", "f64", "0.0, a number"},
 }
 
 // zeroParts is a fresh buffer made of a product of zeros: its elements have those parts, of those kinds, and each column is the host's zeroed memory.

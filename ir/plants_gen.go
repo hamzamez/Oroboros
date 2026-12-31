@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1217 planted faults, registered so that a memo can key on the active ones.
+// 1221 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -446,6 +446,7 @@ func init() {
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,
 		"PlantHostDoubleUnbounded":          &PlantHostDoubleUnbounded,
+		"PlantHostEntrySaidByKind":          &PlantHostEntrySaidByKind,
 		"PlantHostEntryUnchecked":           &PlantHostEntryUnchecked,
 		"PlantHostGivenTwoZeros":            &PlantHostGivenTwoZeros,
 		"PlantHostJoinFirst":                &PlantHostJoinFirst,
@@ -1081,6 +1082,7 @@ func init() {
 		"PlantTakesWhereUnfound":            &PlantTakesWhereUnfound,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,
+		"PlantTenthToldOneWay":              &PlantTenthToldOneWay,
 		"PlantTermCalledUnbuilt":            &PlantTermCalledUnbuilt,
 		"PlantTermEndRounded":               &PlantTermEndRounded,
 		"PlantTermsReadAsTrees":             &PlantTermsReadAsTrees,
@@ -1174,6 +1176,7 @@ func init() {
 		"PlantWayOutIsARound":               &PlantWayOutIsARound,
 		"PlantWaysUnbounded":                &PlantWaysUnbounded,
 		"PlantWholeCopiesMade":              &PlantWholeCopiesMade,
+		"PlantWholeTableUntold":             &PlantWholeTableUntold,
 		"PlantWideInTheWords":               &PlantWideInTheWords,
 		"PlantWideLiteralKept":              &PlantWideLiteralKept,
 		"PlantWideSignDropped":              &PlantWideSignDropped,
@@ -1215,6 +1218,7 @@ func init() {
 		"PlantZeroHolds":                    &PlantZeroHolds,
 		"PlantZeroTableUnplaced":            &PlantZeroTableUnplaced,
 		"PlantZeroUnnumbered":               &PlantZeroUnnumbered,
+		"PlantZerosClaimedTwice":            &PlantZerosClaimedTwice,
 		"PlantZerosOfAnyKind":               &PlantZerosOfAnyKind,
 		"PlantZerosStayWritten":             &PlantZerosStayWritten,
 		"PlantZoneReplayedStays":            &PlantZoneReplayedStays,

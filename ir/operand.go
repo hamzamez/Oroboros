@@ -21,6 +21,37 @@ var PlantKindsLeftToTheVerifier bool
 // PlantLiteralLeftToTheVerifier leaves a literal of another kind than its value's to it, which a proof does not ask (TestABodyThatMakesAnElementIsProvenAtItsSet).
 var PlantLiteralLeftToTheVerifier bool
 
+// wholeForFloats says what to write where a table of whole numbers, t as the program names it, is given for the host's floats, "" of any other two (the book's finding 421).
+func wholeForFloats(tg *emit.Target, f *Func, x V, got, want, t string) string {
+	e := core.ArrayElem(unbuffer(want))
+	if !tg.IsHostDouble(e) || valueKind(core.ArrayElem(unbuffer(got))) != "integer" || PlantWholeTableUntold {
+		return ""
+	}
+	how := ": it is held as whole numbers, which is what the program stores in it or compares it with, and "
+	written := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for j, a := range r.Stmts[i].Args {
+				written = written || a == x && r.Stmts[i].Op == OCall && writesOf(tg, tg.Prims.At(r.Stmts[i].Name), j) != ""
+			}
+		}
+	})
+	if written {
+		return how + "the host writes its own floats there, each a number once `num.of_double` has read it"
+	}
+	set := "F64"
+	if _, bytes := tg.CElem(e); bytes == 4 {
+		set = "num.F32"
+	}
+	if strings.Contains(t, " ") { // no name of a program's
+		t = "t"
+	}
+	return how + fmt.Sprintf("a table of them as the host's floats is `array { round(%s, %s[i]) : i ∈ 0..len(%s) - 1 }`", set, t, t)
+}
+
+// PlantWholeTableUntold says of a table of integers given where the host reads floats its set alone (TestWhatATableForCIsToldToWrite).
+var PlantWholeTableUntold bool
+
 func checkKinds(tg *emit.Target, f *Func, proof bool) error {
 	if PlantKindsLeftToTheVerifier {
 		return nil
@@ -43,6 +74,9 @@ func checkKinds(tg *emit.Target, f *Func, proof bool) error {
 			if valueKind(got) == "string" && v.cur != nil && v.cur.Op.IsCmp() && v.cur.Op != OEq && v.cur.Op != ONe {
 				more = ": the order of texts is `order.compare_strings(s, t) < 0`, with `use order`"
 			}
+		}
+		if how := wholeForFloats(tg, f, x, got, want, f.said(x, v.def)); how != "" {
+			more = how
 		}
 		err = fmt.Errorf("%s: in %s: %s is %s, but %s is required here%s", f.at(v.cur), f.takes(v.cur, x, where), f.said(x, v.def), setSaid(got), said, more)
 	}

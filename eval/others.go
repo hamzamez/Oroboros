@@ -362,6 +362,9 @@ func others(tg *emit.Target, r *core.Resolved, prefix string, checked bool, firs
 		}
 		seen := map[string]bool{kindOf(told): true}
 		for _, m := range all.said {
+			if strings.Contains(m, "does not verify:") && !PlantVerifierAmongOthers { // of a function made without what was refused, and no refusal of the program's
+				continue
+			}
 			m = said(m)
 			if k := kindOf(m); !seen[k] {
 				seen[k] = true
@@ -386,6 +389,9 @@ func Told(tg *emit.Target, r *core.Resolved, prefix string, checked bool, err er
 	}
 	return &Refused{err, func() []string { return others(tg, r, prefix, checked, err) }}
 }
+
+// PlantVerifierAmongOthers says after a program's refusal what the verifier found of what was left of it (TestATableTheHostFilledIsSaidOfOnce).
+var PlantVerifierAmongOthers bool
 
 // PlantFirstRefusalAlone says a program's first refusal and no other, as before; PlantRefusedRead reads what is refused, so that what rests on it is said to be refused too
 // (TestEveryRefusalOfAProgram).

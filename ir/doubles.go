@@ -2189,7 +2189,28 @@ var PlantDecimalAtDoubleRounded bool
 // one lossy operation and is written. It holds whether or not anything rounds onto F64, so it is no part of the doubles' pass,
 // which runs only then. The old lowering refused it; the evaluator's path, which builds no lowering, printed `v0 + 0.1`, a
 // wrong answer since 5(d).
-func exactDecimals(f *Func) error {
+// givesFloats is the host's set of 4-byte floats that a call of f reads a table of, "" where none does: a numeral stored there is rounded to those (the book's finding 420).
+func givesFloats(tg *emit.Target, f *Func) (set string) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall {
+				for _, a := range tg.Prims.At(s.Name).Args {
+					if e := core.ArrayElem(unbuffer(a)); tg.IsHostDouble(e) {
+						if _, bytes := tg.CElem(e); bytes == 4 {
+							set = core.ShowSet(e)
+						}
+					}
+				}
+			}
+		}
+	})
+	return set
+}
+
+// PlantTenthToldOneWay advises F64's rounding alone, which a table for C's floats refuses (TestWhatATableForCIsToldToWrite).
+var PlantTenthToldOneWay bool
+
+func exactDecimals(tg *emit.Target, f *Func) error {
 	if PlantDecimalAtDoubleRounded {
 		return nil
 	}
@@ -2201,8 +2222,12 @@ func exactDecimals(f *Func) error {
 				continue
 			}
 			if _, exact := s.Lit.Dec.Float64(); !exact {
-				err = fmt.Errorf("%s is not a double, and a numeral is exact (ADR 0086): no representation holds it at a "+
-					"double; round it, round(F64, %s)", s.Lit.Dec, s.Lit.Dec)
+				d := s.Lit.Dec.String()
+				how := fmt.Sprintf("round it, `round(F64, %s)`", d)
+				if h := givesFloats(tg, f); h != "" && !PlantTenthToldOneWay {
+					how += fmt.Sprintf(", or `round(num.F32, %s)` in a table given where the host reads %s", d, h)
+				}
+				err = fmt.Errorf("%s: %s is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; %s", f.at(s), d, how)
 			}
 		}
 	})

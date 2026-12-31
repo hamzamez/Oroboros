@@ -78,7 +78,7 @@ func selectNumbersFor(tg *emit.Target, f *Func, decide bool) (*numbers, bool, er
 // x ∈ F64 ∩ [lo, hi] reads (require.go).
 func selectBoth(tg *emit.Target, f *Func, decide bool) (*numbers, *doubles, bool, error) {
 	unscope(f)
-	if err := exactDecimals(f); err != nil {
+	if err := exactDecimals(tg, f); err != nil {
 		return nil, nil, false, err
 	}
 	// THE DOUBLES FIRST (doubles.go): each rounding onto F64 becomes the

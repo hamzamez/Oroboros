@@ -23,12 +23,25 @@ type sortClaim struct {
 	line int32
 	made string // v is a buffer made of this value, and what is stored in it is to be of its set
 	end  *End   // the claim's, where the typing answers it
+	zero bool   // v is a buffer made of 0.0, said so by its making and by no program
 }
 
 // OwesSortFor claims that v is of ty's kind, decided once v is typed, of a claim whose end is x, written where v's type is found to be of ty's kind at every depth.
 func (b *Builder) OwesSortFor(v V, ty, said string, line int32, x *End) {
-	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, "", x})
+	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, "", x, false})
 }
+
+// SortsOwed is how many claims of sorts there are, and MadeOfZeros says of those after the first n that they are a table's making and not a program's claim.
+func (b *Builder) SortsOwed() int { return len(b.sorts) }
+
+func (b *Builder) MadeOfZeros(n int) {
+	for i := n; i < len(b.sorts); i++ {
+		b.sorts[i].zero = true
+	}
+}
+
+// PlantZerosClaimedTwice holds a table made of 0.0 to numbers after the host wrote in it (TestATableOfZerosIsGivenToBeFilled).
+var PlantZerosClaimedTwice bool
 
 // Asked is the values whose kind is asked, for Prune. PlantAskedOfTheGone keeps none of them (TestABodyThatMakesAnElementIsProvenAtItsSet).
 func (b *Builder) Asked() (vs []V) {
@@ -46,7 +59,7 @@ var PlantAskedOfTheGone bool
 // stored in one made of 0, what was never written read as that kind's zero, "" where the program says 0 (zeros-2026-12-23). PlantZerosOfAnyKind.
 func (b *Builder) OwesElement(v V, el, made string, line int32) {
 	if !PlantZerosOfAnyKind {
-		b.sorts = append(b.sorts, sortClaim{v, "array " + el, "", line, made, nil})
+		b.sorts = append(b.sorts, sortClaim{v, "array " + el, "", line, made, nil, false})
 	}
 }
 
@@ -219,6 +232,9 @@ func kindHeld(tg *emit.Target, have, want string) bool {
 // PlantHeaderTakesAnyObject gives a definition an object of whatever set the host made it at, as before (TestAHeadersSetIsAskedOfAnObject).
 var PlantHeaderTakesAnyObject bool
 
+// PlantHostEntrySaidByKind says of an entry the host wrote that its set is another, and not how it is read (TestWhatATableForCIsToldToWrite).
+var PlantHostEntrySaidByKind bool
+
 // kindShown is a type's kind as a program writes it.
 func kindShown(ty string) string {
 	if k := inKind(ty); !strings.Contains(k, "prod(") {
@@ -258,8 +274,14 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 			}
 			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, kindShown(f.Types[c.v]), kindShown(tg.UnfoldType("", c.ty)))
 		}
-		if int(c.v) < len(f.Types) && c.made == "" && !PlantHeaderTakesAnyObject && objectsApart(tg, f.Types[c.v], c.ty) {
-			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, core.ShowSet(held(f.Types[c.v])), core.ShowSet(c.ty))
+		if int(c.v) < len(f.Types) && c.made == "" && !PlantHeaderTakesAnyObject && objectsApart(tg, f.Types[c.v], c.ty) &&
+			!(c.zero && tg.IsHostDouble(core.ArrayElem(held(f.Types[c.v]))) && !PlantZerosClaimedTwice) {
+			if tg.IsHostDouble(f.Types[c.v]) && core.IsF64Set(tg.UnfoldType("", c.ty)) && !PlantHostEntrySaidByKind { // an entry of a table the host fills, whose set is known once the table is typed (the book's finding 419)
+				return fmt.Errorf("%s: %s is the host's %s, which may be NaN or an infinity and is no number until it is read as one: `num.of_double` of the entry, or `num.numbers` of the whole table, each an Option (ADR 0322)",
+					f.at(&Stmt{Line: c.line}), c.said, core.ShowSet(f.Types[c.v]))
+			}
+			return fmt.Errorf("%s: %s is %s, but %s is required here%s", f.at(&Stmt{Line: c.line}), c.said, core.ShowSet(held(f.Types[c.v])), core.ShowSet(c.ty),
+				wholeForFloats(tg, f, c.v, f.Types[c.v], c.ty, strings.TrimSpace(c.said[strings.LastIndex(c.said, ": ")+1:])))
 		}
 		if c.end != nil && int(c.v) < len(f.Types) && kindHeld(tg, f.Types[c.v], c.ty) {
 			c.end.done()

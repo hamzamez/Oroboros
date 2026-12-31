@@ -153,7 +153,7 @@ fn value(s0 ∈ 1..2147483646) (v ∈ V, s ∈ 1..2147483646) {
 }
 `
 
-// A VALUE'S JSON IS READ AS THE VALUE (next/json), and is JSON to others: Go reads it, and finds the name there. The first asked had a byte below 32 in it, and was written as it stood: no JSON, and not read.
+// A VALUE'S JSON IS READ AS THE VALUE (next/json), and is JSON to others: Go reads it, and finds the name there. The first value's name is of the bytes that JSON has a letter for and of two it has none for: one draw in ten held no backspace. The first asked had a byte below 32 in it, and was written as it stood: no JSON, and not read.
 func TestAnyValueIsReadFromItsJson(t *testing.T) {
 	t.Parallel()
 	const rounds = 60
@@ -162,7 +162,8 @@ use io
 ` + drawing + strings.ReplaceAll(saidValue, "TURN", `\u{202e}`) + `
 export fn main() {
     ignore(loop k = 0, s0 = ` + fmt.Sprint(relateSeed(t)) + ` { k >= ` + fmt.Sprint(rounds) + ` -> s0; else -> {
-        (v, s) = value(s0)
+        (v0, s) = value(s0)
+        v = if k == 0 { v0 with { name : "\u{8}\u{9}\u{a}\u{c}\u{d}\u{1}\u{1f}" } } else { v0 }
         w = json.text(V, v)
         io.print_line((case json.read(V, w) { 'some(u) -> if u == v { "same " } else { "another " }; 'none -> "none " }) ++ w)
         again(k + 1, s)

@@ -58,12 +58,23 @@ MORE}
 // ctableRun runs a body whose k is 1 and not known while compiling, beside ctableC.
 func ctableRun(t *testing.T, target, more, body string) string {
 	t.Helper()
+	return ctableOf(t, target, more, "", body)
+}
+
+// ctableWith is ctableRun on windows with functions of the program's own.
+func ctableWith(t *testing.T, fns, body string) string {
+	t.Helper()
+	return ctableOf(t, "windows", "", fns, body)
+}
+
+func ctableOf(t *testing.T, target, more, fns, body string) string {
+	t.Helper()
 	return besideC(t, target, ctableC, strings.Replace(ctableHeld, "MORE", more, 1), "use held\nuse io\nuse os\nuse double\nuse num\nuse llvm\n"+
 		"fn show(x) () { case num.of_double(x) { 'some(y) -> io.print_line(double.decimal(y)); 'none -> io.print_line(\"none\") } }\n"+
 		"fn blank(n ∈ 0..100) (Array(llvm.float)) { array { 0.0 : _ ∈ 0..n - 1 } }\n"+
 		"fn weight(t ∈ Array(num.F32)) (llvm.float) where len(t) <= 100 { held.weigh(t, len(t)) }\n"+
 		"fn points(k ∈ 0..9) (Array(record { x ∈ num.F32, y ∈ num.F32 })) { array { record { x : round(num.F32, (i + k) ÷ 2), y : i } : i ∈ 0..3 } }\n"+
-		"export fn main() {\nk = len(os.Args()) mod 10\n"+body+"\n}\n")
+		fns+"export fn main() {\nk = len(os.Args()) mod 10\n"+body+"\n}\n")
 }
 
 // A TABLE OF A C TYPE'S ELEMENTS IS C's ARRAY OF THEM (ADR 0323): four bytes a float and an int, two a short, nothing copied, a part of one its place in it.
@@ -185,7 +196,8 @@ func TestCWritesNoTableOfNumbers(t *testing.T) {
 	// in an arm that ends a loop's turn, which nothing asked
 	const inLoop = "var a := array { round(F64, (i + k) ÷ 2) : i ∈ 0..3 }\nloop j = 0 { j >= 2 -> (); else -> { if a[3] > 2 { io.print_int(1) } else { io.print_int(2) }; held.doubles(a, 4); again(j + 1) } }"
 	for _, body := range []string{wrote, inLoop} {
-		if got := ctableRun(t, "windows", "", body); !strings.HasPrefix(got, "refused") || !strings.Contains(got, "the table given there is of numbers") {
+		// the table is C's from its birth (ir/hostwrites.go), and what is read of it is no number
+		if got := ctableRun(t, "windows", "", body); !strings.HasPrefix(got, "refused") || !strings.Contains(got, "is no number until it is read as one") {
 			t.Errorf("%s\nwant a refusal, got\n%s", body, got)
 		}
 	}

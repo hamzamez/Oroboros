@@ -368,15 +368,15 @@ func writesNumbers(tg *emit.Target, f *Func, s *Stmt) error {
 	p := tg.Prims.At(s.Name)
 	for j, a := range s.Args {
 		e := core.ArrayElem(unbuffer(f.Types[a]))
-		if j >= len(p.Args) || PlantHostWritesNumbers || !p.HostCall() || !tg.IsHostDouble(core.BufferElem(p.Args[j])) || !core.IsF64Set(e) && e != core.NumType || emit.KeepsElements(p, j) {
+		if PlantHostWritesNumbers || writesOf(tg, p, j) == "" || !core.IsF64Set(e) && e != core.NumType {
 			continue
 		}
 		set, x := core.ShowSet(core.BufferElem(p.Args[j])), "it"
 		if j < len(p.Names) {
 			x = core.ShowName(p.Names[j])
 		}
-		return fmt.Errorf("%s: %s writes what is in %s's set, NaN and the infinities too, in %s, and the table given there is of numbers: give it a table of %s, as a function whose answer is `Array(%s)` makes one, and read each number of it by `num.of_double` (ADR 0322)",
-			f.at(s), core.ShowName(s.Name), set, x, set, set)
+		return fmt.Errorf("%s: %s writes what is in %s's set, NaN and the infinities too, in %s, and the table given there is of numbers to whoever gave it: say `Array(%s)` where it comes in, and read each number of it by `num.of_double`, or all of them by `num.numbers` (ADR 0322)",
+			f.at(s), core.ShowName(s.Name), set, x, set)
 	}
 	return nil
 }

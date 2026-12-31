@@ -754,6 +754,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			f.Types[pi.V] = f.Types[pi.Of]
 		}
 	})
+	joinHostWrites(tg, f, decl)
 	joinFlows(tg, f)
 	// The function's results are the types of what its body yields.
 	f.Results = nil

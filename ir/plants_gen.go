@@ -454,6 +454,7 @@ func init() {
 		"PlantHostRunBitsGuessed":           &PlantHostRunBitsGuessed,
 		"PlantHostValuesEndOpen":            &PlantHostValuesEndOpen,
 		"PlantHostWordUnread":               &PlantHostWordUnread,
+		"PlantHostWriteUnjoined":            &PlantHostWriteUnjoined,
 		"PlantHostWritesNumbers":            &PlantHostWritesNumbers,
 		"PlantHostsWordProven":              &PlantHostsWordProven,
 		"PlantHullOfOneCall":                &PlantHullOfOneCall,

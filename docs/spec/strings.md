@@ -343,9 +343,9 @@ the word b[lo, lo+n) as text. It is total and a monoid homomorphism, ι(uv) = ι
 needs no validation; its domain is the table's element set, one interval, which the decision proves
 (a table that may hold 200 is refused, naming 0..127 and [0, 200]).
 
-| target | realization, one copy |
+| target | realization, one copy at most |
 |---|---|
-| Go | `string(b[lo:lo+n])` |
+| Go | `string(b[lo:lo+n])`; the table's own memory where it is read whole and changes no more ([ir.md](ir.md) §7) |
 | JVM | `new String(b, lo, n, US_ASCII)` |
 | JavaScript | `new TextDecoder().decode(Uint8Array.from(b.slice(lo, lo+n)))` |
 | windows | a helper copying n bytes behind an i64 length and before the NUL (§9) |
@@ -399,7 +399,7 @@ utf8_encode(utf8_decode(b)) = b where utf8_valid(b); e is a monoid homomorphism,
 monotone for the lexicographic orders, so Σ\*'s order is B\*'s pulled back along it (ADR 0187).
 e of a literal folds to its bytes, a homomorphism being determined on its generators.
 
-utf8_decode is ι_V = e⁻¹ on V, the inverse of the representation, one copy on every target. Its
+utf8_decode is ι_V = e⁻¹ on V, the inverse of the representation, one copy at most on every target. Its
 obligation is decided as `nulfree`'s (§9): on an array literal by φ, its bytes run through A; on a
 table whose elements are proven in 0..127 by (B₇)* ⊆ V, since each byte below 128 takes A's start
 state to itself, so φ is the identity on (B₇)* (asciiv-2026-11-25: an element claim in Γ, content

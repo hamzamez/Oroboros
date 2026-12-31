@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 210 words of the core**, and j.md §1.4's keywords.
+**Result: 211 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 189 |
+| `specified` — a spec states it | 190 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -313,6 +313,7 @@ precision names the host rung needs: the target declares them, and the compiler 
 | `big-`, `big*`, `big/`, `big%`, `big<`, `big<=`, `big>`, `big>=`, `big=`, `big-of`, `decimal` | recorded — "`big+` and the rest" in target-files.md §3 names the family, not these words | [bigrep-2026-09-02](../../gauntlet/results/bigrep-2026-09-02.md) |
 | `big+!`, `big-!`, `big*!`, `big/!`, `big%!`, `big-of!` | recorded — the in-place forms | [bigreuse-2026-09-02](../../gauntlet/results/bigreuse-2026-09-02.md) |
 | `text-grow`, `concat!`, `concat-char!`, `text-grown` | specified — a text written at its end: made empty, a text added, a character added, read (ADR 0295); on Go a `[]byte`, and on Windows the text itself | [ir.md](ir.md) §7 |
+| `text-shared` | specified — the text of a table of bytes that changes no more, which is its memory; on Go alone | [ir.md](ir.md) §7 |
 | `big-unsigned` | specified — the retraction r : ℤ ⇀ U onto the unsigned word, exact on U; applied only where the value's fact is inside U (ADR 0234) | [integers.md](integers.md) §1a |
 | `big-word` | specified — the retraction r : ℤ ⇀ S, the inclusion `big-of`'s partial inverse, exact on S; applied only where the value's fact is inside the word (ADR 0079 item 4) | [integers.md](integers.md) §1a |
 | `big-box` | specified — a value of U held exactly at a host's parameter of any type on a target whose U is a pair: its decimal string, as `pair-box` gives on the digits, since a representation changes no value (ADR 0151 item 7; JavaScript's `toString`) | [ADR 0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) |

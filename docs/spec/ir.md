@@ -818,6 +818,10 @@ version of q is of the one current there, and is one of: the left of a `concat`,
 q's own place in a `continue`; a `break`, where `text-grown` reads the text. At least one path to a `continue` extends it. Where the target states `concat-char!` too, text(concat-char!(b, c)) = text(b) ++ string-of(c), and a character made only to be added is written so, the call that made its text gone with its one reader. Its versions have B's type, and each `concat` is a `concat!`, of each part of a
 text made only to be added. A printer gives all of them one variable, since a φ of one variable is that variable. `concat!` is an effect on b, so nothing is moved across it.
 
+**A text that is its table's memory** (`ir/sharetext.go`), after it, where the target states `text-shared` : Array(0..255) → Σ\* (Go does): `utf8-decode t`, and `ascii t 0 n` where n is len(t), are `text-shared t`, the copy not made, where t is the program's own: a rule's table, a buffer that every
+way begins at a `new` of the function and nothing names after, closed there by a `freeze`, so that W7 refuses a use after it; or the answer of a host's function that says its memory is new, `ensure r ↦ _`. A table is written into by no operation and given to no function that may write into it
+(ADR 0191), and a text is written into by none, so one memory serves both. A part of a table is copied: a text of a few letters would keep all of it.
+
 **The fixed-limb rung** (`SelectRung`, `LowerLimbs`, ADR 0035), where the target holds a value above
 the word as n limbs in base 2²⁴. `SelectBig` writes the host's shape with no `big-fit` and no
 destinations. Then each operation is replaced by an **instance** of the limb library

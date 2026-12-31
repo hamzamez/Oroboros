@@ -107,119 +107,119 @@ func GenMain() int {
 							v72 = (55 + v69)
 						}
 						v38 = utf8.AppendRune(v38, rune(v72))
-						v82 := (v64 & 15)
-						var v85 int
-						if (v82 < 10) {
-							v85 = (48 + v82)
+						v81 := (v64 & 15)
+						var v84 int
+						if (v81 < 10) {
+							v84 = (48 + v81)
 						} else {
-							v85 = (55 + v82)
+							v84 = (55 + v81)
 						}
-						v38 = utf8.AppendRune(v38, rune(v85))
-						var v103 string
+						v38 = utf8.AppendRune(v38, rune(v84))
+						var v101 string
 						if ((v64 >= 32) && (v64 < 127)) {
-							v103 = (string(rune(v64)))
+							v101 = (string(rune(v64)))
 						} else {
-							v103 = "."
+							v101 = "."
 						}
-						v39 = append(v39, v103...)
+						v39 = append(v39, v101...)
 						continue
 					}
 					v38 = append(v38, v53...)
 					v38 = append(v38, "  "...)
 					continue
 				}
-				var v118 int
+				var v116 int
 				if (v28 < 0) {
-					v118 = (0 - v28)
+					v116 = (0 - v28)
 				} else {
-					v118 = v28
+					v116 = v28
 				}
-				var v125 int
+				var v123 int
 				if (v28 < 0) {
-					v125 = 1
+					v123 = 1
 				} else {
-					v125 = 0
+					v123 = 0
 				}
-				var v135 int = (v118 >> 4)
-				var v136 int = (v125 + 1)
-				for ; ; v136 = (v136 + 1) {
-					if (v135 <= 0) {
+				var v133 int = (v116 >> 4)
+				var v134 int = (v123 + 1)
+				for ; ; v134 = (v134 + 1) {
+					if (v133 <= 0) {
 						break
 					}
-					if (v136 >= 1073741824) {
+					if (v134 >= 1073741824) {
 						panic("format.in_base: a number of a billion digits")
 					}
-					v135 = (v135 >> 4)
+					v133 = (v133 >> 4)
 					continue
 				}
-				v153 := make([]byte, v136)
-				var v156 int = 0
-				v157 := v153
-				for ; ; v156 = (v156 + 1) {
-					if (v156 >= v136) {
+				v151 := make([]byte, v134)
+				var v154 int = 0
+				v155 := v151
+				for ; ; v154 = (v154 + 1) {
+					if (v154 >= v134) {
 						break
 					}
-					v157[v156] = byte(45)
+					v155[v154] = byte(45)
 					continue
 				}
-				var v170 int = (v136 - 1)
-				var v171 int = v118
-				v172 := v157
+				var v168 int = (v134 - 1)
+				var v169 int = v116
+				v170 := v155
 				for {
-					if (v170 < v125) {
+					if (v168 < v123) {
 						break
 					}
-					v179 := (v171 & 15)
-					var v182 int
-					if (v179 < 10) {
-						v182 = (48 + v179)
+					v177 := (v169 & 15)
+					var v180 int
+					if (v177 < 10) {
+						v180 = (48 + v177)
 					} else {
-						v182 = (87 + v179)
+						v180 = (87 + v177)
 					}
-					v172[v170] = byte(v182)
-					v170, v171 = (v170 - 1), (v171 >> 4)
+					v170[v168] = byte(v180)
+					v168, v169 = (v168 - 1), (v169 >> 4)
 					continue
 				}
-				v195 := (string(v172[0:(0)+(v136)]))
-				v196 := ([]byte(v195))
-				var v200 int = 0
-				var v201 int = 0
-				for ; ; v200 = (v200 + 1) {
-					if (v200 >= len(v196)) {
+				v193 := (string(v170[0:(0)+(v134)]))
+				v194 := ([]byte(v193))
+				var v198 int = 0
+				var v199 int = 0
+				for ; ; v198 = (v198 + 1) {
+					if (v198 >= len(v194)) {
 						break
 					}
-					if ((int(v196[v200]) >= 128) && (int(v196[v200]) < 192)) {
+					if ((int(v194[v198]) >= 128) && (int(v194[v198]) < 192)) {
 						continue
 					}
-					v201 = (v201 + 1)
+					v199 = (v199 + 1)
 					continue
 				}
-				v229 := (8 - v201)
-				var v232 string
-				if (v229 <= 0) {
-					v232 = v195
+				v227 := (8 - v199)
+				var v230 string
+				if (v227 <= 0) {
+					v230 = v193
 				} else {
-					v236 := ([]byte(nil))
-					var v238 int = v229
-					var v237 string
+					v234 := ([]byte(nil))
+					var v236 int = v227
+					var v235 string
 					for {
-						if (v238 < 0) {
-							v243 := (unsafe.String(unsafe.SliceData(v236), len(v236)))
-							v237 = v243
+						if (v236 < 0) {
+							v241 := (unsafe.String(unsafe.SliceData(v234), len(v234)))
+							v235 = v241
 							break
 						}
-						if (v238 == 0) {
-							v236 = append(v236, v195...)
-							v238 = (v238 - 1)
+						if (v236 == 0) {
+							v234 = append(v234, v193...)
+							v236 = (v236 - 1)
 							continue
 						}
-						v236 = append(v236, "0"...)
-						v238 = (v238 - 1)
+						v234 = append(v234, "0"...)
+						v236 = (v236 - 1)
 						continue
 					}
-					v232 = v237
+					v230 = v235
 				}
-				fmt.Println((((((v232 + " ") + v40) + "  |") + v41) + "|"))
+				fmt.Println((((((v230 + " ") + v40) + "  |") + v41) + "|"))
 				continue
 			}
 			return 0

@@ -581,11 +581,19 @@ func GenMain() {
 				}
 				var v971 int = 0
 				v972 := v961
+				var row0 []byte
+				var row1 []*big.Int
+				if v899 > 0 {
+					row0 = v903[(v960 * v899) : (v960 * v899)+v899]
+					row1 = v972[(v960 * v955) : (v960 * v955)+v899]
+				}
+				row0 = row0[:v899]
+				row1 = row1[:v899]
 				for ; ; v971 = (v971 + 1) {
 					if (v971 >= v899) {
 						break
 					}
-					v972[((v960 * v955) + v971)] = (big.NewInt(int64(int(v903[((v960 * v899) + v971)]))))
+					row1[v971] = (big.NewInt(int64(int(row0[v971]))))
 					continue
 				}
 				v972[((v960 * v955) + v899)] = (big.NewInt(int64(int(v939[v960]))))

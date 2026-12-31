@@ -122,9 +122,14 @@ func GenMain() {
 			var v178 int = 0
 			var v179 int = v154
 			var v180 int = v155
+			var row0 []byte
+			if (v174 - v147) > 0 {
+				row0 = v144[v147 : v147+(v174 - v147)]
+			}
+			row0 = row0[:(v174 - v147)]
 			for ; ; v178 = (v178 + 1) {
 				if (v178 < (v174 - v147)) {
-					v189 := ((v179 + int(v144[(v147 + v178)])) % 65521)
+					v189 := ((v179 + int(row0[v178])) % 65521)
 					v179, v180 = v189, ((v180 + v189) % 65521)
 					continue
 				}

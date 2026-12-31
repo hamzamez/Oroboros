@@ -60,11 +60,15 @@ func GenRun(v0 int) int {
 	}
 	var v70 int = 0
 	var v71 int = 7
+	var row0 []byte
+	if (v34 - v33) > 0 {
+		row0 = v32[v33 : v33+(v34 - v33)]
+	}
 	for ; ; v70 = (v70 + 1) {
-		if (v70 >= (v34 - v33)) {
+		if (v70 >= len(row0)) {
 			break
 		}
-		v71 = (((v71 * 10) + int(v32[(v33 + v70)])) % 99991)
+		v71 = (((v71 * 10) + int(row0[v70])) % 99991)
 		continue
 	}
 	var v90 int

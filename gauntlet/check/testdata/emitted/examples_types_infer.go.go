@@ -1229,11 +1229,16 @@ func GenMain() {
 							v2272 := make([]byte, v2246)
 							var v2275 int = 0
 							v2276 := v2272
+							var row0 []byte
+							if v2246 > 0 {
+								row0 = v48[v1160 : v1160+v2246]
+							}
+							row0 = row0[:v2246]
 							for ; ; v2275 = (v2275 + 1) {
 								if (v2275 >= v2246) {
 									break
 								}
-								v2276[v2275] = byte(int(v48[(v1160 + v2275)]))
+								v2276[v2275] = byte(int(row0[v2275]))
 								continue
 							}
 							var v2290 int = 0
@@ -2052,6 +2057,11 @@ func GenMain() {
 						if ((0 <= v3892) && (v3892 < (65536 - v3890))) {
 							var v3911 int = 0
 							v3912 := v3846
+							var row1 []int
+							if v3890 > 0 {
+								row1 = v3912[v3892 : v3892+v3890]
+							}
+							row1 = row1[:v3890]
 							for ; ; v3911 = (v3911 + 1) {
 								if (v3911 >= v3890) {
 									break
@@ -2063,7 +2073,7 @@ func GenMain() {
 								} else {
 									v3931 = 0
 								}
-								v3912[(v3892 + v3911)] = v3931
+								row1[v3911] = v3931
 								continue
 							}
 							v3912[(v3892 + v3890)] = (-161 - v3890)

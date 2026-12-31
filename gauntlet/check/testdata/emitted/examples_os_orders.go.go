@@ -131,30 +131,30 @@ func GenHandler(v0 string, v1 string) slog.Handler {
 				break
 			}
 			v66 := v50[v55]
-			v69 := (v66.Key)
-			v75 := ((v66.Value).String())
+			v68 := (v66.Key)
+			v72 := ((v66.Value).String())
 			v52 = append(v52, " "...)
 			v52 = append(v52, v1...)
-			v52 = append(v52, (oroGentext(v69))...)
+			v52 = append(v52, (oroGentext(v68))...)
 			v52 = append(v52, "="...)
-			v52 = append(v52, (oroGentext(v75))...)
+			v52 = append(v52, (oroGentext(v72))...)
 			continue
 		}
-		v83 := (GenHandler(v54, v1))
-		return v83
+		v79 := (GenHandler(v54, v1))
+		return v79
 	}
-	v84 := func(v85 string) slog.Handler {
-		var v88 string
-		if ((v85 == "")) {
-			v88 = v1
+	v80 := func(v81 string) slog.Handler {
+		var v84 string
+		if ((v81 == "")) {
+			v84 = v1
 		} else {
-			v88 = ((v1 + (oroGentext(v85))) + ".")
+			v84 = ((v1 + (oroGentext(v81))) + ".")
 		}
-		v93 := (GenHandler(v0, v88))
-		return v93
+		v89 := (GenHandler(v0, v84))
+		return v89
 	}
-	v94 := (&oroGenLogSlogHandlerKept{v2, v8, v49, v84})
-	return v94
+	v90 := (&oroGenLogSlogHandlerKept{v2, v8, v49, v80})
+	return v90
 }
 
 func GenMain() {

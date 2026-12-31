@@ -96,12 +96,17 @@ func GenMain() {
 											var v135 int = 0
 											v136 := v93
 											var v133 int
+											var row0 []parse.Node
+											if v120 > 0 {
+												row0 = v136[v110 : v110+v120]
+											}
+											row0 = row0[:v120]
 											for ; ; v135 = (v135 + 1) {
 												if (v135 >= v120) {
 													v133 = (v110 + v120)
 													break
 												}
-												v136[(v110 + v135)] = v119[((v120 - 1) - v135)]
+												row0[v135] = v119[((v120 - 1) - v135)]
 												continue
 											}
 											v92, v93 = v133, v136
@@ -363,12 +368,17 @@ func GenMain() {
 											var v579 int = 0
 											v580 := v93
 											var v577 int
+											var row1 []parse.Node
+											if v564 > 0 {
+												row1 = v580[v110 : v110+v564]
+											}
+											row1 = row1[:v564]
 											for ; ; v579 = (v579 + 1) {
 												if (v579 >= v564) {
 													v577 = (v110 + v564)
 													break
 												}
-												v580[(v110 + v579)] = v563[((v564 - 1) - v579)]
+												row1[v579] = v563[((v564 - 1) - v579)]
 												continue
 											}
 											v92, v93 = v577, v580
@@ -390,12 +400,17 @@ func GenMain() {
 											var v622 int = 0
 											v623 := v93
 											var v620 int
+											var row2 []parse.Node
+											if v607 > 0 {
+												row2 = v623[v110 : v110+v607]
+											}
+											row2 = row2[:v607]
 											for ; ; v622 = (v622 + 1) {
 												if (v622 >= v607) {
 													v620 = (v110 + v607)
 													break
 												}
-												v623[(v110 + v622)] = v606[((v607 - 1) - v622)]
+												row2[v622] = v606[((v607 - 1) - v622)]
 												continue
 											}
 											v92, v93 = v620, v623

@@ -5,20 +5,20 @@ public final class examples_callbacks_kadane.java {
 
 	public static void genMain() {
 		final long[] v0 = orotbl487b96d52f4241d0_long__;
-		final long[] v2 = { 0 };
-		final long[] v4 = { 0 };
+		final int[] v2 = { 0 };
+		final int[] v4 = { 0 };
 		java.util.Arrays.stream(v0).forEachOrdered((v6) -> {
-			final long v7 = v2[0];
-			final long v8 = v4[0];
+			final int v7 = v2[0];
+			final int v8 = v4[0];
 			final boolean v10 = (-1000000 < v6);
 			final boolean v11 = (v10 && ((v6 < 1000000) && ((-1000000000 < v7) && (v7 < 1000000000))));
-			long v32 = 0;
+			int v32 = 0;
 			if (v11) {
-				final long v37 = (v7 + v6);
+				final int v37 = (int) ((v7 + v6));
 				final boolean v39 = (v37 > 0);
-				long v40 = 0;
+				int v40 = 0;
 				if (v39) {
-					final long v42 = (v7 + v6);
+					final int v42 = (int) ((v7 + v6));
 					v40 = v42;
 				} else {
 					v40 = 0;
@@ -28,7 +28,7 @@ public final class examples_callbacks_kadane.java {
 				v32 = v7;
 			}
 			final boolean v45 = (v32 > v8);
-			long v46 = 0;
+			int v46 = 0;
 			if (v45) {
 				v46 = v32;
 			} else {
@@ -38,7 +38,7 @@ public final class examples_callbacks_kadane.java {
 			v4[0] = v46;
 			return;
 		});
-		final long v54 = v4[0];
+		final int v54 = v4[0];
 		final String v55 = (Long.toString(v54));
 		final String v57 = (v55.concat("\n"));
 		final byte[] v58 = (v57.getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -63,20 +63,20 @@ public final class examples_callbacks_kadane.java {
 					e2 = v82;
 					v72[v73] = e2;
 				}
-				final long[] v84 = { 0 };
-				final long[] v86 = { 0 };
+				final int[] v84 = { 0 };
+				final int[] v86 = { 0 };
 				java.util.Arrays.stream(v72).forEachOrdered((v88) -> {
-					final long v89 = v84[0];
-					final long v90 = v86[0];
+					final int v89 = v84[0];
+					final int v90 = v86[0];
 					final boolean v92 = (-1000000 < v88);
 					final boolean v93 = (v92 && ((v88 < 1000000) && ((-1000000000 < v89) && (v89 < 1000000000))));
-					long v114 = 0;
+					int v114 = 0;
 					if (v93) {
-						final long v119 = (v89 + v88);
+						final int v119 = (int) ((v89 + v88));
 						final boolean v121 = (v119 > 0);
-						long v122 = 0;
+						int v122 = 0;
 						if (v121) {
-							final long v124 = (v89 + v88);
+							final int v124 = (int) ((v89 + v88));
 							v122 = v124;
 						} else {
 							v122 = 0;
@@ -86,7 +86,7 @@ public final class examples_callbacks_kadane.java {
 						v114 = v89;
 					}
 					final boolean v127 = (v114 > v90);
-					long v128 = 0;
+					int v128 = 0;
 					if (v127) {
 						v128 = v114;
 					} else {
@@ -96,9 +96,10 @@ public final class examples_callbacks_kadane.java {
 					v86[0] = v128;
 					return;
 				});
-				final long v136 = v86[0];
+				final int v136 = v86[0];
 				int v140 = 0;
 				long v141 = 0;
+				int v139 = 0;
 				for (;; v140 = (v140 + 1)) {
 					final boolean v143 = (v140 < 12);
 					if (v143) {
@@ -130,9 +131,10 @@ public final class examples_callbacks_kadane.java {
 						v141 = v149;
 						continue;
 					}
+					v139 = (int) (v141);
 					break;
 				}
-				final boolean v171 = (v136 == v141);
+				final boolean v171 = (v136 == v139);
 				final boolean v174 = (v171 && (v67 < 100));
 				long v183 = 0;
 				if (v174) {

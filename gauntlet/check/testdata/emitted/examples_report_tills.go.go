@@ -65,11 +65,16 @@ func GenMain() {
 		var v160 int = 0
 		var v161 int = 5000
 		var v162 int = 0
+		var row0 []byte
+		if (v123 - v109) > 0 {
+			row0 = v33[v109 : v109+(v123 - v109)]
+		}
+		row0 = row0[:(v123 - v109)]
 		for ; ; v158, v159 = (v158 + 1), (v159 + 1) {
 			if (v158 >= (v123 - v109)) {
 				break
 			}
-			v182 := (100 + (((int(v33[(v109 + v158)]) * 7919) + 13) % 4900))
+			v182 := (100 + (((int(row0[v158]) * 7919) + 13) % 4900))
 			var v187 int
 			if (v161 <= v182) {
 				v187 = v161

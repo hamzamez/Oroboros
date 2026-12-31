@@ -66,7 +66,7 @@ define void @gen_main() #0 {
 entry:
   %.s4 = alloca i64
   %.s17 = alloca i64
-  %v0 = call ptr @"partitions~8fd47a2bdd"()
+  %v0 = call ptr @"partitions~f5d7f233a6"()
   store i64 1, ptr %.s4
   br label %.head2
 .head2:
@@ -23010,7 +23010,7 @@ entry:
   ret ptr %v473
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"partitions~8fd47a2bdd"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"partitions~f5d7f233a6"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

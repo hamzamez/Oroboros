@@ -1073,11 +1073,16 @@ func GenMain() {
 							}
 							var v2048 int = 0
 							v2049 := v2017
+							var row0 []*big.Int
+							if v492 > 0 {
+								row0 = v2049[(v2016 * v492) : (v2016 * v492)+v492]
+							}
+							row0 = row0[:v492]
 							for ; ; v2048 = (v2048 + 1) {
 								if (v2048 >= v492) {
 									break
 								}
-								v2049[((v2016 * v492) + v2048)] = v1657[((((v2037 * v1650) + v1650) - 1) - v2048)]
+								row0[v2048] = v1657[((((v2037 * v1650) + v1650) - 1) - v2048)]
 								continue
 							}
 							v2016, v2017 = (v2016 + 1), v2049
@@ -2257,11 +2262,16 @@ func GenMain() {
 							v4101 := make([]byte, v4075)
 							var v4104 int = 0
 							v4105 := v4101
+							var row1 []byte
+							if v4075 > 0 {
+								row1 = v30[v3002 : v3002+v4075]
+							}
+							row1 = row1[:v4075]
 							for ; ; v4104 = (v4104 + 1) {
 								if (v4104 >= v4075) {
 									break
 								}
-								v4105[v4104] = byte(int(v30[(v3002 + v4104)]))
+								v4105[v4104] = byte(int(row1[v4104]))
 								continue
 							}
 							var v4119 int = 0

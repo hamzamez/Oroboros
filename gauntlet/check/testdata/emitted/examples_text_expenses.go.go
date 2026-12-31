@@ -224,11 +224,16 @@ func GenFormatThrees(v0 []byte, v1 int, v2 int, v3 []byte) string {
 		if ((v50 == 0) && (v49 > 0)) {
 			var v84 int = 0
 			v85 := v51
+			var row0 []byte
+			if v20 > 0 {
+				row0 = v85[v48 : v48+v20]
+			}
+			row0 = row0[:v20]
 			for ; ; v84 = (v84 + 1) {
 				if (v84 >= v20) {
 					break
 				}
-				v85[(v48 + v84)] = byte(int(v3[v84]))
+				row0[v84] = byte(int(v3[v84]))
 				continue
 			}
 			v85[(v48 + v20)] = byte(int(v0[v47]))

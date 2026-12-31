@@ -1279,11 +1279,16 @@ func GenMain() {
 							v2210 := make([]byte, v2184)
 							var v2213 int = 0
 							v2214 := v2210
+							var row0 []byte
+							if v2184 > 0 {
+								row0 = v15[v1111 : v1111+v2184]
+							}
+							row0 = row0[:v2184]
 							for ; ; v2213 = (v2213 + 1) {
 								if (v2213 >= v2184) {
 									break
 								}
-								v2214[v2213] = byte(int(v15[(v1111 + v2213)]))
+								v2214[v2213] = byte(int(row0[v2213]))
 								continue
 							}
 							var v2228 int = 0

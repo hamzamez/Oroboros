@@ -128,7 +128,8 @@ someone else's compiler release ([ADR 0008](decisions/0008-measurement-over-prin
 Go, JavaScript, Java and windows, whose reference is hand-written C compiled by the same clang
 ([gauntlet/windows/](../gauntlet/windows/README.md)). Windows runs all seven since 2026-12-23: word
 count over the language's own map ([g4win-2026-12-07](../gauntlet/results/g4win-2026-12-07.md)), and the
-report since a double's text is the library's ([f64text-2026-12-23](../gauntlet/results/f64text-2026-12-23.md)).
+report since a double's text is the library's ([f64text-2026-12-23](../gauntlet/results/f64text-2026-12-23.md)). Last run whole on
+2026-12-31 ([gauntlet-2026-12-31](../gauntlet/results/gauntlet-2026-12-31.md)).
 
 - [x] Reference implementations in Go
 - [x] Reference implementations in JavaScript

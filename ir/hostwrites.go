@@ -7,7 +7,7 @@ import (
 
 // WHAT THE HOST WRITES IN A TABLE IS STORED THERE, as what the program stores is (ADR 0322 item 3). A table's element is the join of all that is put in it (joinFlows), and a host call that
 // fills one with its own floats puts NaN and the infinities among them: the table is of the host's set, F64 ⊆ it, whatever numbers the program put there first. `array { 3.5 : _ ∈ 0..n - 1 }`
-// given to be filled was refused as a table of numbers where `array { 0.0 : … }`, whose zeros are no store, was taken (hostwrites-2026-12-31).
+// given to be filled was refused as a table of numbers where `array { 0.0 : … }`, whose zeros are no store, was taken (ctables-2026-12-31).
 //
 // THE JOIN IS OF ONE STORAGE, every version of it: the versions are one table's bytes, held one way, so the set is the same before the call as after. One of them that something else types, a
 // parameter or what a function answered, is of a set its owner goes on reading, which nothing here can raise, and the call is refused (writesNumbers). A header is asked what it leaves in a table

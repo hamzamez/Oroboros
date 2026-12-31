@@ -2177,22 +2177,23 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      table of floats; `repro/findings-418-421/zeros.oro`): `var m := array { 0.0 : _ ∈ 0..5 }` then `d2d.rotation(90, …,
      m)`, m `Array(llvm.float) inout`, is refused *main, line 15: the claim ∈ buffer(F64): a value is
      Array(llvm.float), but Array(F64) is required here*. With `0`, `0.5` or `1.0` in the same rule, or six `0.0`
-     written out, it builds and runs. The chapter writes `0`.
+     written out, it builds and runs. The chapter writes `0`. **Fixed** (2026-12-31): a table's making is no claim of the program's.
 419. **Reading as a number a table that C filled is refused twice, the second time by the verifier** (2026-12-31,
      `repro/findings-418-421/no-read.oro`): `double.decimal(m[1])` after the call is refused *main, line 9:
      double.decimal's x: d2d.rotation(angle, `…`, `…`)[1] is llvm.float, but F64 is required here*, which names the
      call where the program wrote `m`, and then *main: IR_P does not verify: main: W5: %10 is llvm.float and flows
      into llvm.f-bits's argument 1, which is f64*. The chapter says it is refused and shows no message.
+     **Fixed** (2026-12-31): once, of `m[1]`, with `num.of_double` and `num.numbers` named.
 420. **A tenth in a table given where C wants floats is refused with no line, and its advice is refused in turn**
      (2026-12-31, `no-tenth.oro`, `no-tenth2.oro`): `d2d.invertible(array { 0.1, 0, 0, 1, 0, 0 })` says *main: 0.1 is
      not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; round it, round(F64,
      0.1)*. `round(F64, 0.1)` there is refused by ADR 0291's long sentence on one table held in one way, which names
      `float(2, 24, -126, 127)`. `round(num.F32, 0.1)` is what builds. At one float, `crt.sqrtf(0.1)`, the refusal
-     names the parameter and its set (§27.5).
+     names the parameter and its set (§27.5). **Fixed** (2026-12-31): it has its line, and names `round(num.F32, 0.1)` too.
 421. **A buffer of whole numbers given where C wants floats is refused without saying what to write** (2026-12-31,
      `code/c/no-whole.oro`): *in argument 1 of d2d.invertible: m is Array(Int), but Array(llvm.float) is required
      here*. The same six numbers written as a table are taken, and nothing in the message says that the difference is
-     a table made already, or that `array { round(num.F32, m[i]) : i ∈ … }` is the other table.
+     a table made already, or that `array { round(num.F32, m[i]) : i ∈ … }` is the other table. **Fixed** (2026-12-31): it says so, and shows that table.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

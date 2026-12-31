@@ -1,0 +1,66 @@
+1,NativeBench:dot n=65536 hand-written,29466.2
+2,NativeBench:dot n=65536 hand-written,29454.6
+3,NativeBench:dot n=65536 hand-written,29404.4
+1,NativeBench:dot n=65536 GENERATED,29467.2
+2,NativeBench:dot n=65536 GENERATED,29626.6
+3,NativeBench:dot n=65536 GENERATED,29601.4
+1,NativeBench:dot n=1024 hand-written,436.7
+2,NativeBench:dot n=1024 hand-written,435.7
+3,NativeBench:dot n=1024 hand-written,436.1
+1,NativeBench:dot n=1024 GENERATED,439.2
+2,NativeBench:dot n=1024 GENERATED,441.0
+3,NativeBench:dot n=1024 GENERATED,439.2
+1,NativeBench:centroid hand-written,29480.0
+2,NativeBench:centroid hand-written,29365.8
+3,NativeBench:centroid hand-written,29423.0
+1,NativeBench:centroid GENERATED,29360.0
+2,NativeBench:centroid GENERATED,29585.0
+3,NativeBench:centroid GENERATED,29392.4
+1,NativeBench:wordcount hand; unfused,3193668.0
+2,NativeBench:wordcount hand; unfused,3225987.5
+3,NativeBench:wordcount hand; unfused,3204557.5
+1,NativeBench:wordcount GENERATED,3230090.5
+2,NativeBench:wordcount GENERATED,3238789.0
+3,NativeBench:wordcount GENERATED,3238144.0
+1,NativeBench:search early hand-written,4.1
+2,NativeBench:search early hand-written,4.1
+3,NativeBench:search early hand-written,4.1
+1,NativeBench:search early GENERATED,4.1
+2,NativeBench:search early GENERATED,4.1
+3,NativeBench:search early GENERATED,4.1
+1,NativeBench:search late hand-written,16230.0
+2,NativeBench:search late hand-written,16217.8
+3,NativeBench:search late hand-written,16443.5
+1,NativeBench:search late GENERATED,16599.7
+2,NativeBench:search late GENERATED,16584.7
+3,NativeBench:search late GENERATED,16350.3
+1,NativeBench2:sum-of hand-written,29343.8
+2,NativeBench2:sum-of hand-written,29373.2
+3,NativeBench2:sum-of hand-written,29366.2
+1,NativeBench2:sum-of GENERATED,29289.3
+2,NativeBench2:sum-of GENERATED,29274.7
+3,NativeBench2:sum-of GENERATED,29321.2
+1,NativeBench2:alloc hand-written,89251.6
+2,NativeBench2:alloc hand-written,89360.8
+3,NativeBench2:alloc hand-written,89767.0
+1,NativeBench2:alloc GENERATED,88745.8
+2,NativeBench2:alloc GENERATED,89461.4
+3,NativeBench2:alloc GENERATED,88443.4
+1,NativeBench2:into (reuse) hand-written,58606.2
+2,NativeBench2:into (reuse) hand-written,58697.2
+3,NativeBench2:into (reuse) hand-written,58709.0
+1,NativeBench2:into (reuse) GENERATED,58855.2
+2,NativeBench2:into (reuse) GENERATED,58629.4
+3,NativeBench2:into (reuse) GENERATED,58794.0
+1,JsonTokBench:J tokenize byte[] hand,7411.0
+2,JsonTokBench:J tokenize byte[] hand,7385.8
+3,JsonTokBench:J tokenize byte[] hand,7396.4
+1,JsonTokBench:J tokenize byte[] GEN,7916.4
+2,JsonTokBench:J tokenize byte[] GEN,7614.0
+3,JsonTokBench:J tokenize byte[] GEN,7877.9
+1,JsonTreeBench:T tree flat int[] hand,5162.5
+2,JsonTreeBench:T tree flat int[] hand,5163.0
+3,JsonTreeBench:T tree flat int[] hand,5211.1
+1,JsonTreeBench:T tree flat GEN,4897.9
+2,JsonTreeBench:T tree flat GEN,4909.2
+3,JsonTreeBench:T tree flat GEN,4940.5

@@ -9,7 +9,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A TABLE THE HOST FILLS IS OF THE HOST'S SET, whatever numbers the program stored in it first, and at every version of it (ADR 0322 item 3, hostwrites-2026-12-31): the host's thirds are
+// A TABLE THE HOST FILLS IS OF THE HOST'S SET, whatever numbers the program stored in it first, and at every version of it (ADR 0322 item 3, ctables-2026-12-31): the host's thirds are
 // −¼ 0 ¼ ½, and the tenth NaN. One that something else types, a parameter or a function's answer, is of numbers to its owner, and the call is refused; and none that was written is read as numbers.
 func TestATableTheHostFillsIsTheHosts(t *testing.T) {
 	planted.Beside(t)

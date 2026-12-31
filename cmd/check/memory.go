@@ -17,7 +17,7 @@ import (
 // 2 to 4 GB each took a 32 GB machine to 96%, and a machine that pages is blocked
 // for its user. So the check takes a budget L and nothing it starts may pass it.
 //
-//	L = available − reserve, reserve = a quarter of the machine, for its user.
+//	L = available − reserve, reserve = a quarter of the machine, for its user, or a tenth where its user has left it (-alone).
 //
 // It is enforced three times. A POOL the steps share: each claims what it was
 // measured to hold (stepClaims, a test group perProcess) and waits its turn until
@@ -43,9 +43,15 @@ const (
 	leastBudget = 2 * gigabyte
 )
 
+// keptShare is the part of the machine kept for its user, one in so many: a quarter, and a tenth where they say that nobody works at it. With 16.6 GB free a check had 8.6, and its tests waited 36 hours of processes together for memory with the
+// processors at 38% (irstep-2026-12-31). It is said and never guessed: a machine that is quiet now may be wanted in an hour.
+var keptShare uint64 = keptWithUser
+
+const keptWithUser, keptAlone = 4, 10
+
 // memoryBudget is L, of a machine of total bytes with avail of them available.
 func memoryBudget(total, avail uint64) uint64 {
-	reserve := total / 4
+	reserve := total / keptShare
 	if avail < reserve+leastBudget {
 		return leastBudget
 	}

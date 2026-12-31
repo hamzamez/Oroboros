@@ -116,10 +116,9 @@ new, so nearly everything runs again, whatever the line did.
 | `check -night` | `-full`, with every planted fault, all the random tests, and every run of each compile's claims (`ORO_FALSE=whole`), a tenth of them by day | a free night |
 | `check -timing` | compile times only | a quiet machine |
 
-A full run that **fails** can be continued: the same command runs only what did not pass, and what the mend affects. A full run that is **stopped**
-cannot, because the record is written at the end.
+A full run that **fails**, or is **stopped**, can be continued: the same command runs only what did not pass, and what the mend affects.
 
-**Memory.** At the start the check takes what is free, less a quarter of the machine for its user. Each step and each group of tests must fit in that
+**Memory.** At the start the check takes what is free, less a quarter of the machine for its user, or a tenth with `-alone`, which says that nobody works at it. Each step and each group of tests must fit in that
 before it may begin. If the total comes too close to the limit, the newest group is stopped and run again later. The check runs below normal
 priority, so the machine stays usable.
 

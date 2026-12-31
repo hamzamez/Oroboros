@@ -193,19 +193,19 @@ func GenMain() {
 			v523, v524 = 1, ""
 			break
 		}
-		var v624 string
+		var v621 string
 		if (v523 == 0) {
-			var v627 string
+			var v624 string
 			if ((v524 == v12)) {
-				v627 = v524
+				v624 = v524
 			} else {
-				v627 = "another text"
+				v624 = "another text"
 			}
-			v624 = v627
+			v621 = v624
 		} else {
-			v624 = "no text"
+			v621 = "no text"
 		}
-		fmt.Println((((((string(v314[0:(0)+(len(v314))])) + " ") + (string(v472[0:(0)+(len(v472))]))) + " ") + v624))
+		fmt.Println((((((string(v314[0:(0)+(len(v314))])) + " ") + (string(v472[0:(0)+(len(v472))]))) + " ") + v621))
 		continue
 	}
 	fmt.Println("no text")

@@ -151,9 +151,14 @@ func GenDoubleShortestWritten(v0 bool, v1 int, v2 int) string {
 	if ((-6 < v5) && (v5 <= 0)) {
 		var v28 int = 0
 		v29 := v9
+		var row0 []byte
+		if (2 - v5) > 0 {
+			row0 = v29[v8 : v8+(2 - v5)]
+		}
+		row0 = row0[:(2 - v5)]
 		for ; ; v28 = (v28 + 1) {
 			if (v28 < (2 - v5)) {
-				v29[(v8 + v28)] = byte(48)
+				row0[v28] = byte(48)
 				continue
 			}
 			break

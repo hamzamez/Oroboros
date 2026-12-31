@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A DEAD REGION SERVES THE NEXT OF ITS CLASS (targets/win32/os.oro, dead; ADR 0324): a region is on one list or is one table's, never both, and one asked for zeroed is zero whatever was in it. 300 texts of
@@ -13,6 +15,7 @@ import (
 //
 // THE PLANTED FAULTS: a list whose head stays when it is given, a region given back that the list forgets to point past, and a dead region taken for a zeroed one.
 func TestADeadRegionServesTheNextOfItsClass(t *testing.T) {
+	planted.Beside(t)
 	const src = `use io
 use os
 fn word(i ∈ 0..100000) (String) { loop j = 0, s = "" { j >= i * 7919 % 97 -> s ++ decimal(i); else -> again(j + 1, s ++ "ab") } }
@@ -62,6 +65,9 @@ export fn main() {
 			t.Errorf("%s: %q; want no text changed and no region dirty, 0 0", target, got)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	for _, f := range [][2]string{
 		{"else { put_head(s, next(h)); h }", "else { h }"},
 		{"            put_next(p, head(s))\n", ""},
@@ -90,6 +96,7 @@ export fn main() {
 // A REGION IS GIVEN BACK AS IT WAS ASKED (ADR 0324): the lists hold it under the size its release says, so that size's class is its block's own. The heap knows each block's, and here each release asks it, in
 // programs that make and drop many tables. THE PLANTED FAULT is the rule before: a short table in a long one's region, given back as short.
 func TestARegionIsGivenBackAsItWasAsked(t *testing.T) {
+	planted.Beside(t)
 	const listed = "        if b <= 32768 {\n            s = length(b)\n            put_next(p, head(s))"
 	asks := func(more ...string) string {
 		dir := filepath.Join(t.TempDir(), "targets")
@@ -123,6 +130,9 @@ func TestARegionIsGivenBackAsItWasAsked(t *testing.T) {
 		if err := runs(dir, p[0], p[1:]...); err != nil {
 			t.Errorf("%s: %v; a region was given back at a size that is not its block's", p[0], err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	if err := runs(asks("if b <= 32768 { class(b) == class(k) } else { class(b) <= class(k) }", "class(b) <= class(k)"), "reach", "1000", "3"); err == nil {
 		t.Error("a short table in a long one's region goes unseen")

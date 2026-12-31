@@ -27,7 +27,14 @@ Compiling again, Go, medians of 7 in turn on a quiet machine, main's compiler ag
 | `io/wc` | 163 | 155 | 5% |
 | `hello` | 148 | 147 | none |
 
-FOLDERS
+And what the folders add, medians of 25 in turn:
+
+| | before | after | |
+|---|---|---|---|
+| `hello` | 147.1 ms | 135.6 | 8% less |
+| `table/sieve` | 139.5 | 134.7 | 3% |
+| `io/wc` | 149.9 | 144.6 | 4% |
+| `num/deal` | 167.6 | 161.9 | 3% |
 
 `TestAPackageIsWalkedOnceALoad` asks for a module by its file, by a part, by the first of two parts, on the farther root, spelled in another case, and one nobody has, and wants the answers of a walk of its own for each. `PlantPackageWalkedEach` walks each time.
 
@@ -38,4 +45,4 @@ FOLDERS
 | bought | the readings above |
 | code size, proofs, refusals, emitted text | unchanged |
 | compiler | a method, an index of a package's parts |
-| not built | a compile makes two loads, the program's own file and its modules, and each has its memo; 
+| not built | a compile makes two loads, of the target and of the program's own modules, and each has its memo |

@@ -24,7 +24,7 @@
 // WHAT IS PROVEN is that it stays in its tables. That it says all that follows and no more is tried, on random facts, against every name in every
 // place (cmd/build/nextrelate_test.go). It is a program's answer and no proof: no claim of the logic rests on it.
 use grammar
-use next/relation as rel
+use relation as rel
 use result
 
 WORDS = 32          // how many relations, and

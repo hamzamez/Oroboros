@@ -317,7 +317,7 @@ func TestANameTheRulesHaveNotIsRefused(t *testing.T) {
 	t.Parallel()
 	const datalog = `use io
 use next/rules (rules)
-use next/relation as rel
+use relation as rel
 r = rules { inside(who, g) if member(who, g) }
 export fn main() () {
     given = rules.told(rules.nothing, rules.called(r, "TOLD"), rel.of(array { rel.row(1, 2) }))

@@ -1,6 +1,6 @@
-// reach: a graph of n places, three steps from each: what is reached from one, the nearest first, and a way to the last. lib/next/reach.oro.
+// reach: a graph of n places, three steps from each: what is reached from one, the nearest first, and a way to the last. lib/reach.oro.
 use bench
-use next/reach
+use reach
 
 // where each step goes
 fn steps(n ∈ 1..2^20) (head ∈ Array(0..2^20-1)) ensure len(head) == 3 * n && (∀ e ∈ 0..3 * n - 1 : head[e] < n) {

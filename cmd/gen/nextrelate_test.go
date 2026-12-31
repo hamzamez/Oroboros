@@ -11,7 +11,7 @@ import (
 // reach.always (lib/next) is a theorem and no program runs it: here a claim is asked that rests on it, with it and without.
 func TestAWalkStaysWhereOneCanGet(t *testing.T) {
 	t.Parallel()
-	const src = `use next/reach
+	const src = `use reach
 export fn at(tail ∈ Array(0..1000), head ∈ Array(0..1000), place ∈ Array(0..1000), c ∈ 0..1000, w ∈ Array(0..1000), k ∈ 0..1000) (r ∈ 0..1000)
     where len(head) == len(tail) && k < len(w) && (∀ i ∈ 0..len(w) - 1 : w[i] < len(tail)) && (∀ i ∈ 0..len(w) - 2 : tail[w[i + 1]] == head[w[i]]) &&
         (∀ e ∈ 0..len(tail) - 1 : tail[e] < len(place) && head[e] < len(place)) && place[tail[w[0]]] < c && (∀ e ∈ 0..len(tail) - 1 : place[tail[e]] < c ⇒ place[head[e]] < c)
@@ -28,7 +28,7 @@ export fn at(tail ∈ Array(0..1000), head ∈ Array(0..1000), place ∈ Array(0
 // A DEFINITION CALLED ONCE IS ASKED BY ITSELF BEFORE A PROGRAM IS REFUSED (eval/shared.go). `traced` stands under its header, called at two places it was proven so, and at one it was proven among what its caller knows of tables of its own, and refused.
 func TestADefinitionCalledOnceStandsAlone(t *testing.T) {
 	planted.Beside(t)
-	const src = `use next/reach
+	const src = `use reach
 
 fn next(s ∈ 1..2147483646) (r ∈ 1..2147483646) { a = s * 48271 % 2147483647; if a < 1 { 1 } else { a } }
 

@@ -1,7 +1,7 @@
 // relation: two relations of n rows made, and of them the union, what the first has and the second has not, and one after the other:
-// lib/next/relation.oro.
+// lib/relation.oro.
 use bench
-use next/relation as rel
+use relation as rel
 
 export fn main() {
     n = bench.given(1, 1..2^20)

@@ -6,7 +6,7 @@
 //   (count, order, place, via, back, worth) = road.from(tail, head, n, a, road.shortest(length))      to every place there is a way to
 //   way = reach.way(tail, head, order, via, back, place[v])                                           and the one to v, where place[v] < count
 //
-// Road e goes from tail[e] to head[e], and they stand in any order; one that can be driven both ways is two. next/reach finds the way of the fewest roads, ways how far it is between any
+// Road e goes from tail[e] to head[e], and they stand in any order; one that can be driven both ways is two. reach finds the way of the fewest roads, ways how far it is between any
 // two places. Where b can not be come to the worth is `none` and the way is empty; where b is a it is empty too.
 //
 // WHAT IT IS. One stands somewhere with a worth, `start` at first, and a road makes another of it, along(a, e). `rank` says which of two is better, the less the better. The answer to every place is the
@@ -28,7 +28,7 @@
 //
 // WHAT IT COSTS. Each road is put in a heap once and looked at twice: m log m.
 use heap
-use next/reach
+use reach
 
 pub set Weight = 0..2^31-1
 
@@ -131,7 +131,7 @@ fn lists(tail ∈ Array(0..2^26-1), n ∈ 1..2^26) (first ∈ Array(0..2^26), th
 
 // ---- what was found, gone through -------------------------------------------
 
-// `order` a permutation of the n places and `place` its inverse (as next/reach's walk)
+// `order` a permutation of the n places and `place` its inverse (as reach's walk)
 fn inverse(order, place, n) {
     len(order) == n && len(place) == n && (∀ i ∈ 0..n - 1 : 0 <= order[i] && order[i] < n && place[order[i]] == i) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < n && order[place[v]] == v)
 }

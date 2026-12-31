@@ -453,7 +453,7 @@ const bothTexts = `    two(x, z) if e(x, y), e(y, z)
 `
 
 const bothByRules = `use next/rules (rules)
-use next/relation as rel
+use relation as rel
 use io
 fn said(m ∈ Array(0..1)) (String) { loop i = 0, s = "" { i >= len(m) -> s; else -> again(i + 1, s ++ decimal(m[i])) } }
 fn marked(r ∈ Array(rel.Row)) (Array(0..1)) {

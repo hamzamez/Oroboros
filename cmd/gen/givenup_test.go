@@ -36,7 +36,7 @@ func TestWhatIsGivenUpHoldsNoMore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := strings.NewReplacer("heap", "held/heap", "heap.new(0..99, 0, 9, last_digit)", "heap.new(9, 100, last_digit)").Replace(program("n + 50"))
+	src := strings.NewReplacer("use heap", "use held/heap", "heap.new(0..99, 0, 9, last_digit)", "heap.new(9, 100, last_digit)").Replace(program("n + 50"))
 	asked := func() string {
 		_, err := surfaceGen(t, "go", map[string]string{"held/heap.oro": string(heap), "p.oro": src})
 		return errText(err)

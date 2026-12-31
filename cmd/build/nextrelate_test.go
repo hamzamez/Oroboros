@@ -125,7 +125,7 @@ func ascending(m map[int64]bool) []int64 {
 	return xs
 }
 
-const relationProgram = `use next/relation as rel
+const relationProgram = `use relation as rel
 use io
 ` + drawing + `
 fn some(s0, n) {
@@ -525,7 +525,7 @@ func TestAChoiceOfWaysThatHasNoBestIsRefused(t *testing.T) {
 	}
 }
 
-const reachProgram = `use next/reach
+const reachProgram = `use reach
 use io
 ` + drawing + `
 fn graph(s0) {

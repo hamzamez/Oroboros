@@ -39,8 +39,8 @@ var benches = []bench{
 	{"ring", "next/ring", 1000, 50, ""},
 	{"fenwick", "next/fenwick", 100000, 50, ""},
 	{"union", "next/union", 100000, 50, ""},
-	{"relation", "next/relation", 10000, 50, "slices.Sort, another algorithm"},
-	{"reach", "next/reach", 100000, 50, ""},
+	{"relation", "relation", 10000, 50, "slices.Sort, another algorithm"},
+	{"reach", "reach", 100000, 50, ""},
 	{"fold", "fold", 100000, 50, ""},
 	{"sequence", "sequence", 10000, 50, "append"},
 	{"matrix", "matrix", 64, 7, ""},
@@ -53,6 +53,10 @@ var benches = []bench{
 	{"sorting", "sort", 10000, 50, "slices.SortStableFunc, another algorithm"},
 	{"parsing", "grammar", 200, 5, ""},
 	{"gcd", "int", 1000, 50, ""},
+	{"calendar", "calendar", 1000, 50, "time"},
+	{"split", "split", 10000, 50, "strings.Split and Join, no law asked"},
+	{"utf16", "utf16", 10000, 50, "unicode/utf16"},
+	{"ways", "ways", 128, 7, ""},
 }
 
 // The forms of a bench, in the order of the table. Each target's is held to the one by hand beside it.

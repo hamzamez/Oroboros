@@ -1,0 +1,25 @@
+// split: a text of n fields cut at one of two separators, and put together again: lib/split.oro.
+use bench
+use split
+
+export fn main() {
+    n = bench.given(1, 2..2^20)
+    // each field is ten bytes: eight small letters and ", " or "; "
+    var all := array { 32 : _ ∈ 0..10 * n - 1 }
+    loop i = 0, s = 1 invariant 0 <= i {
+        i < n -> {
+            s = bench.next(s)
+            loop k = 0 invariant 0 <= k { k < 8 -> { all[10 * i + k] := 97 + (s / 2^k) mod 26; again(k + 1) }; else -> () }
+            all[10 * i + 8] := if s / 1024 mod 2 == 0 { 44 } else { 59 }
+            again(i + 1, s)
+        }
+        else -> ()
+    }
+    t = ascii(all, 0, 10 * n)
+    bench.times(fn(r) {
+        p = if r mod 2 == 0 { ", " } else { "; " }
+        f = split.cut(t, p)
+        x = f[r mod len(f)]
+        if split.fits(f, p) { (len(f) * 1000 + len(utf8_encode(split.join(f, p))) + len(utf8_encode(x))) mod 2^31 } else { 0 - 1 }
+    })
+}

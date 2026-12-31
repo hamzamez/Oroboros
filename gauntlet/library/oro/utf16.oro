@@ -1,0 +1,24 @@
+// utf16: a text of n characters of one, two, three and four bytes as units of 16 bits, the units as bytes, and both back: lib/utf16.oro.
+use bench
+use utf16
+
+export fn main() {
+    n = bench.given(1, 1..2^20)
+    s = loop i = 0, x = 1, s = "" invariant 0 <= i {
+        i < n -> {
+            x = bench.next(x)
+            y = x / 1024 mod 128
+            again(i + 1, x, s ++ string_of(case { x mod 8 < 5 -> y; x mod 8 == 5 -> 0x100 + y; x mod 8 == 6 -> 0x3000 + y; else -> 0x1F600 + y }))
+        }
+        else -> s
+    }
+    bench.times(fn(r) {
+        u = utf16.encode(s)
+        if len(u) > 2^21 { 0 - 1 } else {
+        b = utf16.little(u)
+        case utf16.decode(utf16.of_little(b)) {
+            'some(t) -> { c = utf8_encode(t); (len(u) * 7 + (if len(b) > 0 { b[r mod len(b)] * 1000 } else { 0 }) + len(c) + (if len(c) > 0 { c[r mod len(c)] } else { 0 })) mod 2^31 }
+            'none -> 0 - 1
+        } }
+    })
+}

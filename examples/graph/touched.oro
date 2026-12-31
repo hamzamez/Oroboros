@@ -1,13 +1,13 @@
 // touched: ONE FILE CHANGES; WHAT IS BUILT AGAIN, AND WHY.
 //
 // A file is built again when one it needs is. So what a change touches is what can be reached from it along `is needed by`, however the
-// needs go round, and why is the shortest chain from the one to the other. `traced` finds both in one walk of the graph (next/reach): the
+// needs go round, and why is the shortest chain from the one to the other. `traced` finds both in one walk of the graph (reach): the
 // files touched, the nearest first, and for each the need by which it was first come to. That the chain printed is one, need after need from
 // the file that changed, is not hoped: `way` promises it. Nothing here is n files times n files: the walk looks at each need once.
 //
 // Fifty thousand files, made here by a generator, so every target prints the same.
 use io
-use next/reach
+use reach
 
 FILES = 50000
 NEEDS = 3           // the most a file needs

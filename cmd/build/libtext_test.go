@@ -519,8 +519,8 @@ func roadsParts(t *testing.T, faults [3][2]string, look [2]string) string {
 		return strings.Index(text, mark)
 	}
 	find, found, said, from := at("\nfn search("), at("\nfn inverse("), at("\npub fn closed("), at("\npub fn from(")
-	uses := at("use heap\nuse next/reach\n") // the look reads neither, and the search the first
-	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use heap\nuse next/reach\n")
+	uses := at("use heap\nuse reach\n") // the look reads neither, and the search the first
+	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use heap\nuse reach\n")
 	search := "use heap\n" + head + strings.Replace(text[find:found], "\nfn search(", "\npub fn search(", 1)
 	put := func(name, text string, f [2]string) {
 		if strings.Count(text, f[0]) != 1 {

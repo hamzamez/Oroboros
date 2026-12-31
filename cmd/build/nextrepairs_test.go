@@ -720,7 +720,7 @@ func TestATableFilledHasItsClaimedSet(t *testing.T) {
 // A TABLE HANDED TO A FUNCTION IS READ AT THE WIDTH IT WAS WRITTEN. A join's rows were written eight bytes each and given to a kept search reading four, which found none: on Windows every table is a
 // pointer, and the host's type was asked for the width. Both the choice and the verifier know better now, and either alone is enough.
 func TestATableHandedOnIsReadAtOneWidth(t *testing.T) {
-	const src = `use next/relation as rel
+	const src = `use relation as rel
 use io
 fn next(s) { s * 48271 % 2147483647 }
 fn some(s0, n) {

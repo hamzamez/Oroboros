@@ -6,7 +6,7 @@ Built with [leftnext](../../gauntlet/results/leftnext-2026-12-31.md).
 
 ## Context
 
-The library was built under `next/`, a name that promises nothing. ADR 0297 lets a module leave when a second program has used it unchanged, its laws are asked and its time is known. Twenty-one have come so far. What a module is called when
+The library was built under `next/`, a name that promises nothing. ADR 0297 lets a module leave when a second program has used it unchanged, its laws are asked and its time is known. Twenty-three have come so far. What a module is called when
 it has left cannot be changed without breaking who uses it, so names, and how a name is found, are decided before.
 
 ## Decision

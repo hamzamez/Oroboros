@@ -1,6 +1,6 @@
 // relation: WHO IS TIED TO WHOM, a table of pairs of names, each once and in order.
 //
-//   use next/relation as rel
+//   use relation as rel
 //   member = rel.of(array { rel.row(ann, editors), rel.row(editors, staff) })
 //   rel.has(member, rel.row(ann, editors))                      rel.union(r, s)  rel.minus(r, s)  rel.common(r, s)
 //   rel.compose(member, member)                                 'some of (a, c) for each (a, b) and (b, c): ann in staff
@@ -204,7 +204,7 @@ pub fn join(r ∈ Relation, s ∈ Relation, made ∈ fn(a ∈ Name, b ∈ Name, 
 // (a, c) for every (a, b) in r and (b, c) in s: one after the other.
 pub fn compose(r ∈ Relation, s ∈ Relation) (Option(Relation)) { join(r, s, fn(a, b, c) { row(a, c) }) }
 
-// A relation as a graph, for next/reach: where each tie begins and ends, and a number no name reaches.
+// A relation as a graph, for reach: where each tie begins and ends, and a number no name reaches.
 pub fn graph(r ∈ Relation) (tail ∈ Array(Name), head ∈ Array(Name), n ∈ 1..2^23)
     ensure len(tail) == len(r) && len(head) == len(r) && (∀ i ∈ 0..len(r) - 1 : tail[i] == r[i] / 2^23 && head[i] == r[i] % 2^23) &&
         (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i <= j ⇒ tail[i] <= tail[j]) && (∀ i ∈ 0..len(r) - 1 : tail[i] < n && head[i] < n)

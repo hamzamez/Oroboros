@@ -20,7 +20,7 @@
 // algorithm L). When the names fill their room it is made twice as large and the slots are filled again from the hashes, which are kept. So a number costs the same over many, however many
 // names there are, and no name is hashed twice. The language's own map would do where how many names come is known before; it can not be exchanged for a larger one.
 //
-// It holds 2^23 names at most, as many as next/relation has room for, and one more ends the program.
+// It holds 2^23 names at most, as many as relation has room for, and one more ends the program.
 // THE SAME NAMES AS ONE VALUE, where a function is to be given them. They are a record, and lent as one:
 //
 //   var q := names.none()                       none yet

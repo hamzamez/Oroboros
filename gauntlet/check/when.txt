@@ -77,7 +77,7 @@ cmd/build TestATermOfTheRingIsItsValue night ir/demand.go ir/fuse.go
 cmd/build TestATraversalAndAStackFoldOneTree own examples/os/du.oro examples/os/tree.oro targets/go/
 cmd/build TestAVersionIsOneValueOfItsTargetWhichIsFreed own emit/version.go ir/registry.go
 cmd/build TestAVoiceIsG711s own examples/win/voice.oro targets/win32/msacm.oro
-cmd/build TestAWalkComesToAPlaceByTheFewestSteps own examples/graph/touched.oro lib/next/reach.oro
+cmd/build TestAWalkComesToAPlaceByTheFewestSteps own examples/graph/touched.oro lib/reach.oro
 cmd/build TestAWindowProcedureReadsWhatItIsLent own emit/ ir/invariant.go ir/prove.go presburger/ targets/win32/lent.oro targets/win32/winuser.oro
 cmd/build TestAmountsAreAddedExactly own examples/win/amounts.oro targets/win32/
 cmd/build TestAnAddressIsAskedOfFirst own examples/net/pages.oro examples/page/links.oro lib/next/web/
@@ -118,8 +118,8 @@ cmd/build TestRandomTablesOwnTheirNumerals night ir/contract.go ir/ownnum.go
 cmd/build TestRandomTablesOwnTheirWords night ir/contract.go ir/release.go
 cmd/build TestRandomTermsAnswerOnGoAndWindows night eval/ ir/
 cmd/build TestReflectWritesNoTable own cmd/build/testdata/golib-reflect/tables.oro examples/codec/asn1of.oro examples/crypto/certfields.oro examples/json/jsoneq.oro examples/net/fetchwith.oro targets/go/reflect.oro
-cmd/build TestRelationsAsSets night examples/access/who.oro lib/next/relation.oro
-cmd/build TestRelationsTurnedAndJoined own examples/access/who.oro lib/next/relation.oro
+cmd/build TestRelationsAsSets night examples/access/who.oro lib/relation.oro
+cmd/build TestRelationsTurnedAndJoined own examples/access/who.oro lib/relation.oro
 cmd/build TestRulesSayAllThatFollows own examples/access/who.oro lib/next/rules.oro
 cmd/build TestRulesSayNoMoreThanFollows own examples/access/who.oro ir/invariant.go ir/prove.go lib/next/rules.oro presburger/
 cmd/build TestServeServesAsGosHandlersDo own examples/net/lookup.oro examples/net/serve.oro targets/go/net/http/
@@ -192,7 +192,7 @@ cmd/gen TestASortsProofIsLazy night ir/content.go ir/invariant.go ir/prove.go pr
 cmd/gen TestASortsProofReadsItsElements night eval/logic.go ir/invariant.go ir/prove.go presburger/
 cmd/gen TestASortsProofSearchesDeep night presburger/
 cmd/gen TestATablesGrowthHoldsOfEveryRun night ir/interval.go ir/trip.go
-cmd/gen TestAWalkStaysWhereOneCanGet own examples/graph/touched.oro ir/invariant.go ir/prove.go lib/next/reach.oro presburger/
+cmd/gen TestAWalkStaysWhereOneCanGet own examples/graph/touched.oro ir/invariant.go ir/prove.go lib/reach.oro presburger/
 cmd/gen TestEachHandleHasItsOwnEnd own ir/taken.go targets/win32/
 cmd/gen TestHowAKindEndsIsItsModules own emit/implicit.go
 cmd/gen TestNoProgramOfHostCallsReachesTheVerifier night emit/ eval/ targets/go/bytes.oro targets/go/strconv.oro targets/go/strings.oro

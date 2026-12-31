@@ -14,7 +14,7 @@ use io
 use time
 use calendar
 use names
-use next/relation as rel
+use relation as rel
 use next/rules (rules)
 use split
 

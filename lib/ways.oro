@@ -21,7 +21,7 @@
 // WHAT IS PROVEN of `close`, for every such record: between any two places it answers nothing worse than the road there is. That it is the
 // best of all ways is the theorem above, and tried on random graphs against the best of every walk (cmd/build/nextrelate_test.go).
 //
-// WHAT IT COSTS: n · n · n, and n · n numbers. For whether there is a way at all, or the fewest steps, from one place or a few, next/reach
+// WHAT IT COSTS: n · n · n, and n · n numbers. For whether there is a way at all, or the fewest steps, from one place or a few, reach
 // looks at each step once. Where roads only go on, from a place to a later one, `onward` does too, and then nothing need be bounded: the most
 // days a plan takes and in how many ways it is reached are numbers, `longest` and `counted`.
 use algebra

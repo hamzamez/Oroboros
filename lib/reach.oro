@@ -1,6 +1,6 @@
 // reach: WHERE ONE CAN GET TO FROM A PLACE, one step after another, and by which way.
 //
-//   use next/reach
+//   use reach
 //   (count, order, place) = reach.from(tail, head, n, s)          place[v] < count where v can be reached from s
 //   (count, order, place, via, back) = reach.traced(tail, head, n, s)
 //   steps = reach.way(tail, head, order, via, back, place[v])     the steps from s to v, one after another

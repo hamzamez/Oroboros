@@ -1,0 +1,23 @@
+// ways: the shortest way between any two of n places, five roads from each: lib/ways.oro.
+use bench
+use ways
+
+fn below(m ∈ 1..2^20, n ∈ 1..2^12, seed ∈ 1..2^20) (t ∈ Array(0..2^12-1)) ensure len(t) == m && (∀ e ∈ 0..m - 1 : t[e] < n) {
+    var t := array { 0 : _ ∈ 0..m - 1 }
+    loop e = 0, s = seed invariant 0 <= e && len(t) == m && (∀ f ∈ 0..m - 1 : 0 <= t[f] && t[f] < n) { e < m -> { s = bench.next(s); t[e] := s mod n; again(e + 1, s) }; else -> () }
+    t
+}
+
+export fn main() {
+    n = bench.given(1, 1..512)
+    m = 5 * n
+    tail = below(m, n, 1)
+    head = below(m, n, 2)
+    var cost := array { 0 : _ ∈ 0..m - 1 }
+    loop e = 0, s = 3 invariant 0 <= e { e < m -> { s = bench.next(s); cost[e] := 1 + s mod 1000; again(e + 1, s) }; else -> () }
+    bench.times(fn(r) {
+        cost[r mod m] := 1 + (cost[r mod m] + 7) mod 1000
+        d = ways.close(ways.of(n, tail, head, alloc(cost), ways.shortest), n, ways.shortest)
+        if len(d) > 0 { (d[r mod len(d)] + d[r * 7919 mod len(d)]) mod 2^31 } else { 0 }
+    })
+}

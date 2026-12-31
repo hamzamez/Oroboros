@@ -1,0 +1,9 @@
+use d2d
+use double
+use io
+
+export fn main() {
+    var m := array { 0 : _ ∈ 0..5 }
+    d2d.rotation(90, record { x : 0, y : 0 }, m)
+    io.print_line(double.decimal(m[1]))
+}

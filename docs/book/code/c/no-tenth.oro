@@ -1,0 +1,6 @@
+use d2d
+use win/print
+
+export fn main() {
+    ignore(print.print_int(d2d.invertible(array { 0.1, 0, 0, 1, 0, 0 })))
+}

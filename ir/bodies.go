@@ -664,3 +664,49 @@ func MayCrash(r *Region) bool {
 
 // HostSet reports a set of the host's own, whose values only the host makes.
 func HostSet(tg *emit.Target, ty string) bool { return hostSet(tg, ty) }
+
+// CloneRegion is a deep copy of r.
+func CloneRegion(r *Region) *Region { return cloneRegion(r) }
+
+// Copy is a copy of f that shares nothing with it: Clone's, and the maps a pass writes in place (exactDemand, marks, same, …), so a
+// pass run on the copy leaves f as it was.
+func (f *Func) Copy() *Func {
+	g := f.Clone()
+	g.facts = append([]fact(nil), f.facts...)
+	g.exactDemand = copyMap(f.exactDemand)
+	g.keyStride, g.rows = copyMap(f.keyStride), copyMap(f.rows)
+	g.exactResults = copyMap(f.exactResults)
+	g.same = copyMap(f.same)
+	g.predictedE = copyMap(f.predictedE)
+	g.origin = append([]V(nil), f.origin...)
+	g.ResultTok = append([]V(nil), f.ResultTok...)
+	if f.marks != nil {
+		g.marks = map[*core.Term][]V{}
+		for k, v := range f.marks {
+			g.marks[k] = append([]V(nil), v...)
+		}
+	}
+	if f.elemMarks != nil {
+		g.elemMarks = map[*core.Term][]V{}
+		for k, v := range f.elemMarks {
+			g.elemMarks[k] = append([]V(nil), v...)
+		}
+	}
+	return g
+}
+
+// ForgetDefinition removes a body compiled apart, of a compile begun again.
+func ForgetDefinition(tg *emit.Target, name string) {
+	calleeMu.Lock()
+	delete(regOf(tg).callees, calleeKey{name, false})
+	calleeMu.Unlock()
+	tg.DeletePrim(name)
+	reg := regOf(tg)
+	var keep []*Func
+	for _, g := range reg.blocked {
+		if g.Name != name {
+			keep = append(keep, g)
+		}
+	}
+	reg.blocked = keep
+}

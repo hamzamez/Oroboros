@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -62,13 +61,6 @@ func TestTheTreesScanIsOneSwitch(t *testing.T) {
 		t.Errorf("PlantCaseOfCaseOutlined: space? is still no function, so this test cannot see the fault")
 	}
 	ir.PlantCaseOfCaseOutlined = false
-	// AND A PREDICATE IS NO KEPT DEFINITION WHERE ITS CALLER CHOOSES BY IT (ADR 0214): the same case of a case, made before the
-	// outliner, by the factoring
-	eval.PlantPredicateKept = true
-	if !predicate.MatchString(gen()) {
-		t.Errorf("PlantPredicateKept: space? is still no function, so this test cannot see the fault")
-	}
-	eval.PlantPredicateKept = false
 	ir.PlantReleasePerExit = true
 	if n := releases(gen()); n != 4 {
 		t.Errorf("PlantReleasePerExit: the measured parser releases %d times, not its four exits' four", n)

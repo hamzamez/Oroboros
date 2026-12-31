@@ -235,7 +235,6 @@ eval TestEveryDeclarationsClaimIsAFormula own emit/ targets/
 eval TestEveryTargetDefinitionResolves own emit/ targets/
 eval TestKNStarsInstancesByTheEvaluator night eval/theory.go ir/reuse.go targets/llvm/nat.oro
 eval TestTheEvaluatorsRelevanceIsUsages own core/usage.go eval/
-eval TestTheSecondStagingDecidesNothing own eval/
 ir TestABodysRelationsAreTrue own eval/ ir/relations.go
 ir TestACarriedBodyIsTheOneEvaluated night eval/ ir/carried.go
 ir TestAChainIsItsPoints own ir/release.go

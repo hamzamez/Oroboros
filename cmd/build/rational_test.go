@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -147,9 +146,8 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	// in the pipeline inlined: factored, a − a mod v is proven where the program was decided inlined, before the rung (ADR 0214)
-	ir.PlantRungOpaque, eval.Factor = true, false
-	defer func() { ir.PlantRungOpaque, eval.Factor = false, true }()
+	ir.PlantRungOpaque = true
+	defer func() { ir.PlantRungOpaque = false }()
 	for _, target := range []string{"go", "windows"} {
 		if out, err := runOn(t, byDigits(src), target); err == nil {
 			t.Errorf("%s: with the remainder ⊤ the program should be refused, and answered %q", target, out)

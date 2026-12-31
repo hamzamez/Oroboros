@@ -126,11 +126,6 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 	if out, stopped, err := plant(&eval.PlantOpenBelieved, wrong); err != nil || stopped || out == "" {
 		t.Errorf("with an open claim believed the wrong board should be shown: %q, stopped %v, %v", out, stopped, err)
 	}
-	eval.PlantCheckStagedOver = true
-	if out, stopped, err := runChecked(t, prog("io.print_int(t[4 * n])"), "windows"); err != nil || stopped {
-		t.Errorf("staged over, windows should read past the table and go on: %q, stopped %v, %v", out, stopped, err)
-	}
-	eval.PlantCheckStagedOver = false
 	if _, stopped, err := plant(&ir.PlantFalseRun, prog("assert 2 * n == 2 * n + 1")); err != nil || !stopped {
 		t.Errorf("with a false claim left to the run it should compile and stop: stopped %v, %v", stopped, err)
 	}

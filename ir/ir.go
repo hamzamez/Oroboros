@@ -260,8 +260,7 @@ type Stmt struct {
 	// ir/storage.go): the value `alloc` answered, one or none. Printed
 	// `store %p` after the operation's name, and renamed with Args.
 	Store []V
-	// RawW is the element width a raw region was asked at for this table (0
-	// when its region is zeroed): W15 holds it to the table's final layout.
+	// RawW is the element width this table's region was asked at: W15 holds it to the table's final layout.
 	RawW int64
 	// Src is PROVENANCE: the application this statement lowers, which a
 	// diagnostic names (a refusal says which source operation it could not
@@ -278,7 +277,7 @@ type Stmt struct {
 	// Wrote is a store, or a call that may write, as the program says it: for a refusal of a claim it ended (ended.go). In memory only.
 	Wrote *core.Term
 	// Node is the application in the program's text a staged operation is an instance of, 0 where none is known: in memory only,
-	// as Src is (eval's factor.go reads an operation's instances by it)
+	// as Src is (5(c): a count is of the text's operations)
 	Node int
 	// At are the states it reads, To those it makes, and In those a body it has begins at (states.go, spec/states.md). In memory only: no printer reads one.
 	At, To, In []State

@@ -127,4 +127,14 @@ func TestAMessageHoldsATableOfNumbersPastTheWord(t *testing.T) {
 			}
 		}
 	}
+	// A DIGIT OF i686 IS FOUR BYTES, and a number asked for at eight and given back at four goes on the list of another size: W15 says so, and unasked it is lost
+	defer func(was bool) { ir.NoCache = was }(ir.NoCache)
+	ir.NoCache, ir.PlantNumeralClaimedLate = true, true
+	_, err := says(0, "windows32")
+	ir.PlantLayoutNarrowed = true
+	got, lost := says(0, "windows32")
+	ir.PlantLayoutNarrowed, ir.PlantNumeralClaimedLate = false, false
+	if err == nil || !strings.Contains(err.Error(), "W15") || lost != nil || !strings.Contains(got, " lost") {
+		t.Errorf("a number's digits claimed late: %v; and with its layout unasked %q, %v", err, got, lost)
+	}
 }

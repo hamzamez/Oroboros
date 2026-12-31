@@ -404,12 +404,11 @@ a verifier, run after lowering and after every pass that rewrites the IR.
     it is handed last, (tok, k), as a `reuse-fit` would, at the width of its result's elements; and
     inside the variant the token parameters are a source, named once, by the `reuse-fit` that
     stores the table every return yields, outside any loop.
-- **W15 (a raw region's layout).** A table Storage gave a region with no zero fill (`alloc-raw`, ADR
-  0097) was asked at w bytes an element, recorded on its statement (`RawW`), and the allocator wrote
-  its zero byte at n·w + 8 and n + 8. Its final layout b, ElemBytes of its IR_P type, must be 1 or
-  w: wider is an allocation smaller than the table, and any other narrower width a NUL nothing
-  wrote (`ir.CheckStorageLayout`, run by ToP after Finalize; `PlantW15Strict` asks b = w, and the
-  corpus's narrowed byte tables are reported, windows32-2026-11-17).
+- **W15 (a region's layout).** A table's storage was asked at w bytes an element, recorded on its
+  statement (`RawW`), and its final layout b, ElemBytes of its IR_P type, is w: wider is an allocation
+  smaller than the table, and narrower a region given back at a size it was not asked at, which goes on
+  another size's list (ADR 0324) and is lost (`ir.CheckStorageLayout`, run by ToP after Finalize;
+  `PlantLayoutNarrowed` lets it be narrower, numeralwidth-2026-12-31).
 - **W18 (a window).** A table a call that is not pure answers, its declaration not claiming it given
   (`ensure r ↦ _`, ADR 0191), is a window, and no call that may write its memory lies between the
   definition of a value that may share that memory and a use of it, nor does one leave the function

@@ -131,11 +131,6 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		if !(s.Op.IsArith() || s.Op.IsBit()) {
 			return
 		}
-		// what the program decided inlined proved in its word is a word's, whatever this staging's facts forget (ADR 0214): jsonfmt's counters, read through their tests, were held
-		// exactly here and the whole program inlined for it (TestTheSecondStagingDecidesNothing)
-		if s.Held && !PlantHeldTakenExactly {
-			return
-		}
 		v := s.Res[0]
 		x := fs[v].v
 		// A DIVISION OF WHAT NO WORD HOLDS BY AN UNSIGNED WORD, where the double word has none (its divisor is a constant, or its quotient a word): exact, and its answer, proven in a
@@ -272,9 +267,6 @@ func digitQuotient(tg *emit.Target, f *Func, fs []fact, s *Stmt) bool {
 	_, ok := a.numeralQuotient(s.Args[0], s.Args[1])
 	return ok
 }
-
-// PlantHeldTakenExactly asks an operation held as proven for its facts again (TestTheSecondStagingDecidesNothing).
-var PlantHeldTakenExactly bool
 
 // PlantDivisorPastTheWord leaves such a division to the words (TestAnExactValueComesBackIntoTheUnsignedWord).
 var PlantDivisorPastTheWord bool

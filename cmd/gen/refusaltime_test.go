@@ -55,7 +55,7 @@ func TestARefusalIsDecidedOnce(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for name, p := range map[string]*bool{"decided again": &eval.PlantRefusedAgain, "explained to nobody": &eval.PlantUntoldExplained} {
+	for name, p := range map[string]*bool{"explained to nobody": &eval.PlantUntoldExplained} {
 		if n, same := ask(p); n <= once || same != said {
 			t.Errorf("%s: %d attempts beside %d, and it says\n%s\nand\n%s", name, n, once, same, said)
 		}

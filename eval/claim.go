@@ -57,7 +57,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 		held := false // a cell whose kind is asked here, of what it holds
 		if pl, ok := as[i].(place); ok {
 			e.lentAt(pl, p.Type)
-			if el := core.CellElem(p.Type); el != "" && !e.decided() {
+			if el := core.CellElem(p.Type); el != "" {
 				was := e.asks(p.No, p.Name)
 				if ty := e.prog.denotes(el); e.keptIn(pl, ty) {
 					e.ended(kinds_)
@@ -737,8 +737,7 @@ func listed(before string, at []string) string {
 // holds owes or assumes a condition at arguments.
 func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	defer func(was bool) { e.assuming = was }(e.assuming)
-	// proven where the definition is, of every argument, or decided when the program was staged first
-	assumed = assumed || e.believed || e.decided()
+	assumed = assumed || e.believed // proven where the definition is, of every argument
 	e.assuming = assumed || e.given_ && !e.owesBody
 	// A TABLE OF THE COMPILER'S IS A TABLE IN A CONDITION, as at a set (tableIn): a literal argument is no term of the logic until
 	// it is made, the table of constants whose facts are its literal's (ADR 0209). `g(array { 104, 105 })` at `where
@@ -1025,7 +1024,7 @@ func (e *ev) where(t Where, en *env) {
 		e.into("[φ]")
 	}
 	p, args, why := e.owedFormula(func() Val { return e.eval(t.Cond, en) })
-	if p == nil && (e.believed || e.decided()) { // a claim of a body proven whole, which has no formula at this call's arguments
+	if p == nil && e.believed { // a claim of a body proven whole, which has no formula at this call's arguments
 		return
 	}
 	if p == nil {

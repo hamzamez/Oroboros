@@ -1,10 +1,21 @@
-fn sum_below(n ∈ 0..65536) (Int) {
-    loop i = 0, acc = 0 {
-        i < n -> again(i + 1, acc + i)
-        else  -> acc
+fn divides(d ∈ 2..1000, n ∈ 2..1000) (Bool) { n % d == 0 }
+
+fn prime(n ∈ 2..1000) (Bool) {
+    loop d = 2 {
+        d * d > n     -> true
+        divides(d, n) -> false
+        else          -> again(d + 1)
     }
 }
 
-export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (Int) {
-    sum_below(a) + sum_below(b) + sum_below(c) + sum_below(d)
+fn primes_to(n ∈ 0..1000) (Int) {
+    loop k = 2, count = 0 {
+        k > n    -> count
+        prime(k) -> again(k + 1, count + 1)
+        else     -> again(k + 1, count)
+    }
+}
+
+export fn four(a ∈ 0..1000, b ∈ 0..1000, c ∈ 0..1000, d ∈ 0..1000) (Int) {
+    primes_to(a) + primes_to(b) + primes_to(c) + primes_to(d)
 }

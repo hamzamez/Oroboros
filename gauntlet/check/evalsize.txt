@@ -1,5 +1,5 @@
 # The evaluator's executables held to a size: SOURCE TARGET BYTES, each at most BYTES (cmd/build's TestTheEvaluatorsSizeIsHeld).
 # The old compiler's emission is held byte for byte by the baseline; the evaluator's was held by nothing, and TinyRetroPad grew by
 # 8 KB unseen for a day (getput-2026-12-02); it held TinyRetroPad until that program left the repository (2026-12-21). Lower a bound when a build shrinks; raise one only with a result saying why.
-examples/native/caret-win.oro windows 9216
-examples/native/note-win.oro windows 5632
+examples/native/caret-win.oro windows 9728
+examples/native/note-win.oro windows 6656

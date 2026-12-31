@@ -44,7 +44,7 @@ type Legality struct {
 	// would hold (wordsel.go): the pipeline selects words and decides again.
 	InU bool
 	// Unheld counts the unproven operations whose interval neither the unsigned word nor the double word holds: where it is 0,
-	// those words, selected after the decision, may prove them all (factor.go reads legality so)
+	// those words, selected after the decision, may prove them all
 	Unheld  int
 	Trapped int // operations given `trap`
 	// Untrapped: under -checked, an unproven operation the target has no
@@ -690,3 +690,9 @@ var PlantEndsLeft bool
 
 // PlantClaimArithmeticUnmoded leaves an operation only an assumption reads with no mode, as before (TestAClaimFoldsItsNumerals).
 var PlantClaimArithmeticUnmoded bool
+
+// countedOp says s is an operation the decision counts, as Decide reads one.
+func countedOp(s *Stmt) bool {
+	return len(s.Res) == 1 && s.Name == "" && (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == OPow || s.Op == ONeg ||
+		s.Op == ODiv || s.Op.IsBit())
+}

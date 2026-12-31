@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
-	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -103,32 +102,5 @@ func TestAnInstanceItsContractDoesNotProveIsInlined(t *testing.T) {
 		if _, err := callsOn(t, src); err == nil || !strings.Contains(err.Error(), "nat.div-small: 1 of") {
 			t.Errorf("with the fallback removed: want div-small's own refusal, got %v: the witness cannot fail", err)
 		}
-	}
-}
-
-// A CONSTANT BELOW 0 IS IN NO UNSIGNED WORD: what the prover said of the instances that are operations is not said of an application one of whose instances was folded to one. THE PLANTED FAULT forgets it.
-func TestAnInstanceBelowZeroIsInNoUnsignedWord(t *testing.T) {
-	tg, err := emit.LoadTarget("../targets/windows")
-	if err != nil {
-		t.Fatal(err)
-	}
-	says := func(below bool) int {
-		f := &Func{Body: &Region{T: TYield, Stmts: []Stmt{{Op: OAdd, Args: []V{0, 1}, Res: []V{2}, Node: 7}}}, Types: []string{"int", "int", "int"}}
-		a := Said{7: {asked: true, wide: true}}
-		if below {
-			a.Below(7)
-		}
-		return SayAgain(tg, f, a, map[int]bool{})
-	}
-	if a, b := says(false), says(true); a != 1 || b != 0 {
-		t.Errorf("said of %d, and of %d where an instance was below 0; want 1 and 0", a, b)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	PlantBelowUnsaid = true
-	defer func() { PlantBelowUnsaid = false }()
-	if says(true) != 1 {
-		t.Error("with the fault it is not said either: the test cannot fail")
 	}
 }

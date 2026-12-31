@@ -49,6 +49,7 @@ pub fn cut(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" e
         else -> again(i + 1, e)
     }
     c = occurs.count(at, 1)
+    if c > 2^31 - 10 { abandon("split.cut: more pieces than a table holds on every target") } else { () }
     var t := array { "" : _ ∈ 0..c }
     loop i = 0, a = 0, k = 0 invariant 0 <= a && a <= i && i <= n && len(t) == c + 1 && len(at) == n && c == sort.count(at, n, 1) && 0 <= k && k <= sort.count(at, i, 1) {
         i >= n -> { assert k <= c; t[k] := texts.part(b, a, n); t }

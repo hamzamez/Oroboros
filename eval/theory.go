@@ -18,7 +18,7 @@ func init() {
 	// the switches an instance's staging reads are part of its stored key (ir/instcache.go): a test that runs every loop as
 	// code (fuel 0) reads no instance staged with its loops run
 	ir.CacheExtra = func() string {
-		return fmt.Sprintf("fuel=%d factor=%v outline=%d close=%d schedule=%v", StaticLoopFuel, Factor, OutlineAt, CloseFrom, !NoSchedule)
+		return fmt.Sprintf("fuel=%d outline=%d close=%d schedule=%v", StaticLoopFuel, OutlineAt, CloseFrom, !NoSchedule)
 	}
 }
 

@@ -195,15 +195,14 @@ type asked struct {
 	kind bool // the part's kind has had an answer
 }
 
-// runs is whether what is staged here is code that runs, or a proof of it: a claim met anywhere else is another's to ask, a body's at unknowns its calls', and a program's
-// staged again its first staging's (factor.go).
+// runs is whether what is staged here is code that runs, or a proof of it: a claim met anywhere else is another's to ask, a body's at unknowns its calls'.
 func (e *ev) runs() bool {
-	return e.prog.led != nil && !e.decided() && e.logic == nil && !e.cur.closed && (!e.given_ || e.owesBody)
+	return e.prog.led != nil && e.logic == nil && !e.cur.closed && (!e.given_ || e.owesBody)
 }
 
-// paid is whether what is staged here has had its claims asked elsewhere: a body proven whole, by this compile or an earlier one, or the program staged again with its definitions kept (factor.go).
+// paid is whether what is staged here has had its claims asked elsewhere: a body proven whole, by this compile or an earlier one.
 // A host's operation called there is counted where the proof called it, which may be under another name: a table that is a part of a buffer here was a table there (emit/segment.go).
-func (e *ev) paid() bool { return e.fromMemo || e.believed && !PlantBelievedCallCounted || e.decided() }
+func (e *ev) paid() bool { return e.fromMemo || e.believed && !PlantBelievedCallCounted }
 
 // PlantBelievedCallCounted counts a host's operation as called in a body whose claims its proof has asked, so a program is told of what was asked under another name (TestAPartsOperationIsAskedInItsProof).
 var PlantBelievedCallCounted bool

@@ -249,9 +249,6 @@ entry:
   %v117 = add nuw nsw i64 %v115, 8
   %v118 = getelementptr inbounds i8, ptr %v24, i64 %v117
   store i8 0, ptr %v118
-  %v121 = add nsw i64 %v0, 8
-  %v122 = getelementptr inbounds i8, ptr %v24, i64 %v121
-  store i8 0, ptr %v122
   ret ptr %v24
 .else8:
   call void @llvm.trap()

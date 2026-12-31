@@ -17,7 +17,7 @@ eleven bytes the two calls take 45 ns and the writes 10. Four million short text
 1. **A region of 32 KB or less that dies is put on its class's list**, through its own first word, and the next request of the class takes it from there. The heap is asked where the list is empty. It is the same law, applied by the program as
    it runs, and its proof is ADR 0107's.
 2. **Past 32 KB a region is the heap's**, as before ([ADR 0244](0244-one-allocator-the-heap-by-classes.md)): filling it costs far more than the two calls, and the heap can give it back to the system.
-3. **A region is given back as it was asked.** The list files it under the size its release states, so that size's class is its block's own. A shorter table took a longer one's block since December; now it takes only one of its class,
+3. **A region is given back as it was asked.** The list files it under the size its release states, so that size's class is its block's own, which W15 holds: a table is asked for at its final width ([onceonly](../../gauntlet/results/onceonly-2026-12-31.md)). A shorter table took a longer one's block since December; now it takes only one of its class,
    and past 32 KB a longer one's still. The layer asks its OS, `os.serves(k, b)`.
 4. **It is the target's own file**, `targets/win32/os.oro`, in the language: no pass, no runtime, nothing in the core.
 

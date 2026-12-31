@@ -22,12 +22,11 @@ import (
 // ran on. It failed for some paths and not others, on both triples (ADR 0122's
 // windows32 finding).
 //
-// The allocator now writes the zero at n·w + 8 and at n + 8, and W15 holds
-// the final layout to {1, w}. The witness:
+// A table is asked at its final layout since guards-2026-12-13, and W15 holds
+// the two equal (ADR 0324). The witness:
 //   - crc32 of a file reached by paths of both parities, on windows and
 //     windows32, is Go's IEEE CRC of the file;
-//   - THE PLANTED FAULT asks W15 for the exact width (PlantW15Strict), and the
-//     narrowed byte table is reported, so the second zero is load-bearing.
+//   - THE PLANTED FAULT gives the final layout up, and W15 reports the byte table.
 func TestARawRegionsZeroByteIsAtItsLayout(t *testing.T) {
 	dir := t.TempDir()
 	content := []byte("twelve bytes")
@@ -60,10 +59,10 @@ func TestARawRegionsZeroByteIsAtItsLayout(t *testing.T) {
 		return
 	}
 	// A table is asked at its final width since guards-2026-12-13, so a narrowed one is the fault that gives the final width up, and W11, which compares the two widths at the release, is off
-	ir.PlantW15Strict, ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = true, true, true
+	ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = true, true
 	_, err = buildAndRunNoExec(t, string(src), "windows")
-	ir.PlantW15Strict, ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = false, false, false
+	ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = false, false
 	if err == nil || !strings.Contains(err.Error(), "W15") {
-		t.Errorf("with W15 asking the exact width, a narrowed byte table should be reported, so the test reaches the rule; got %v", err)
+		t.Errorf("a narrowed byte table should be reported, so the test reaches the rule; got %v", err)
 	}
 }

@@ -78,7 +78,6 @@ export fn f(n ∈ 0..75, a ∈ Array(0..255)) (r ∈ 0..1) { if n == 0 || !whole
 }
 
 // A BLOCK IN A BLOCK THAT ANSWERS A TABLE'S LENGTH. `past` compares what `sum` answers, the length of the table both read, and the function made of past's block had a name saying so of the table, by a guard that is of the answer.
-// The definitions are not kept as functions first, or neither is a block.
 func TestABlockInABlockThatAnswersALength(t *testing.T) {
 	const src = `fn sum(r ∈ Array(0..99), n ∈ 0..50) (s ∈ Int, l ∈ Int) where n <= len(r) ensure l == len(r) && 0 <= s && s <= 4100 {
     s = loop i = 0, t = 0 { i < n && t < 4000 -> again(i + 1, t + r[i]); else -> t }
@@ -92,8 +91,6 @@ export fn f(a ∈ Array(0..99), b ∈ Array(0..99), i ∈ 0..500, j ∈ 0..500) 
     if len(a) >= 50 && len(b) >= 40 { past(a, 50, i) + past(b, 40, j) } else { 0 }
 }
 `
-	eval.Factor = false
-	defer func() { eval.Factor = true }()
 	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err != nil {
 		t.Error(err)
 	}

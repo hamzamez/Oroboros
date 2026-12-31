@@ -4,12 +4,11 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1225 planted faults, registered so that a memo can key on the active ones.
+// 1218 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
 		"PlantAbsentAnyDouble":              &PlantAbsentAnyDouble,
-		"PlantAddedByDifference":            &PlantAddedByDifference,
 		"PlantAddendOfTheLastEdge":          &PlantAddendOfTheLastEdge,
 		"PlantAddressBorrows":               &PlantAddressBorrows,
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -64,7 +63,6 @@ func init() {
 		"PlantAscriptionDemands":            &PlantAscriptionDemands,
 		"PlantAscriptionNoThreshold":        &PlantAscriptionNoThreshold,
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
-		"PlantAskedAgain":                   &PlantAskedAgain,
 		"PlantAskedOfTheGone":               &PlantAskedOfTheGone,
 		"PlantAskedTwice":                   &PlantAskedTwice,
 		"PlantAskedWithoutState":            &PlantAskedWithoutState,
@@ -80,7 +78,6 @@ func init() {
 		"PlantBegunWithATable":              &PlantBegunWithATable,
 		"PlantBegunWithAlone":               &PlantBegunWithAlone,
 		"PlantBegunWithWords":               &PlantBegunWithWords,
-		"PlantBelowUnsaid":                  &PlantBelowUnsaid,
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
@@ -224,7 +221,6 @@ func init() {
 		"PlantCopyTwice":                    &PlantCopyTwice,
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
-		"PlantCopysHeadsUnread":             &PlantCopysHeadsUnread,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
 		"PlantCrashBeforeMade":              &PlantCrashBeforeMade,
@@ -347,8 +343,6 @@ func init() {
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
 		"PlantExplainsForEver":              &PlantExplainsForEver,
 		"PlantFactOfTheLast":                &PlantFactOfTheLast,
-		"PlantFactoredCallsOwed":            &PlantFactoredCallsOwed,
-		"PlantFactoredOpsUnheld":            &PlantFactoredOpsUnheld,
 		"PlantFactorsWhole":                 &PlantFactorsWhole,
 		"PlantFactsUnrenumbered":            &PlantFactsUnrenumbered,
 		"PlantFailedDefsKept":               &PlantFailedDefsKept,
@@ -438,7 +432,6 @@ func init() {
 		"PlantHeldForgotten":                &PlantHeldForgotten,
 		"PlantHeldTableLent":                &PlantHeldTableLent,
 		"PlantHeldTableWritten":             &PlantHeldTableWritten,
-		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHeldUnnamed":                  &PlantHeldUnnamed,
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
@@ -534,6 +527,7 @@ func init() {
 		"PlantLawPastItsSets":               &PlantLawPastItsSets,
 		"PlantLawsAnywhere":                 &PlantLawsAnywhere,
 		"PlantLawsWithoutEnd":               &PlantLawsWithoutEnd,
+		"PlantLayoutNarrowed":               &PlantLayoutNarrowed,
 		"PlantLayoutRenumbered":             &PlantLayoutRenumbered,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
@@ -698,6 +692,7 @@ func init() {
 		"PlantNumbersCostNothing":           &PlantNumbersCostNothing,
 		"PlantNumbersSentKept":              &PlantNumbersSentKept,
 		"PlantNumbersUnasked":               &PlantNumbersUnasked,
+		"PlantNumeralClaimedLate":           &PlantNumeralClaimedLate,
 		"PlantNumeralNarrowed":              &PlantNumeralNarrowed,
 		"PlantNumeralOnFixedLimbs":          &PlantNumeralOnFixedLimbs,
 		"PlantNumeralPutUncopied":           &PlantNumeralPutUncopied,
@@ -962,7 +957,6 @@ func init() {
 		"PlantSentUnshared":                 &PlantSentUnshared,
 		"PlantSetValueUnchecked":            &PlantSetValueUnchecked,
 		"PlantSettledOutside":               &PlantSettledOutside,
-		"PlantShapeOneClassOff":             &PlantShapeOneClassOff,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
 		"PlantSharedNumeralPut":             &PlantSharedNumeralPut,
 		"PlantSharedReleased":               &PlantSharedReleased,
@@ -1175,7 +1169,6 @@ func init() {
 		"PlantW11MovedUnread":               &PlantW11MovedUnread,
 		"PlantW14JoinsUnread":               &PlantW14JoinsUnread,
 		"PlantW14TableUnread":               &PlantW14TableUnread,
-		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantW5DoubleJoinRange":            &PlantW5DoubleJoinRange,
 		"PlantWayOutIsARound":               &PlantWayOutIsARound,
 		"PlantWaysUnbounded":                &PlantWaysUnbounded,

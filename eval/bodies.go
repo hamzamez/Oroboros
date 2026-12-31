@@ -390,7 +390,7 @@ func (c *closing) open(open map[*body]error) {
 // PlantCrashInABody leaves a body that may crash a function where its caller is a process (TestACrashInABodyEndsItsProcess).
 var PlantCrashInABody bool
 
-// AN INTEGER OF ANY SIZE IS NEVER THE CLOSING'S (factor-research §2's one class): where a function holds a value past the words, of what all its calls give or since a call hides how big its answer is, what it calls is opened, and
+// AN INTEGER OF ANY SIZE IS NEVER THE CLOSING'S: where a function holds a value past the words, of what all its calls give or since a call hides how big its answer is, what it calls is opened, and
 // itself; what still is so with every call opened is the program's own. PlantClosedExact.
 var errExact = errors.New("it holds an integer past every word")
 
@@ -1399,13 +1399,14 @@ var PlantBodyNamedAsAnEntry bool
 // CloseFrom is how many statements an entry has, with every call its body, for each definition's body to be compiled once: 1 of every program, 0 of none. ORO_CLOSED says another.
 //
 // Over the 465 examples on Go (2026-12-27) the 41 of 300 statements or more took 0.94 of the time compiled so, and the small ones 1.03.
+// From 100 (2026-12-31): 15 of 293 programs change on Go, to two thirds of their bytes, and 36 of 246 on windows, which needs no other way of sharing a body (onceonly-2026-12-31).
 var CloseFrom = closeFrom(os.Getenv("ORO_CLOSED"))
 
 func closeFrom(s string) int {
 	if n, err := strconv.Atoi(s); err == nil {
 		return n
 	}
-	return 300
+	return 100
 }
 
 // littleApart is of 20 the part of a program's statements which the bodies apart have, over which each body once saves too little of the proving for what is hidden in a call.
@@ -1973,3 +1974,10 @@ var PlantNumberGiven bool
 
 // PlantAllBlamedForOne opens every body a function calls for what one is given (TestABodyIsGivenNoNumberOfNoGrid).
 var PlantAllBlamedForOne bool
+
+// trace says which bodies are compiled apart and why, where ORO_FACTOR_TRACE asks.
+func trace(format string, args ...any) {
+	if os.Getenv("ORO_FACTOR_TRACE") != "" {
+		fmt.Fprintf(os.Stderr, format+"\n", args...)
+	}
+}

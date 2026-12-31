@@ -1,6 +1,6 @@
 # ADR 0214: Legality per instance, representation per shape
 
-Status: Accepted (hamza, 2026-12-06: "go ahead. always mathematical and algebraic", on route 2 of
+Status: **items 2 to 4 reversed by [ADR 0325](0325-one-way-of-sharing-a-body.md), 2026-12-31**. Accepted (hamza, 2026-12-06: "go ahead. always mathematical and algebraic", on route 2 of
 [slowcompiles-2026-12-06](../../gauntlet/results/slowcompiles-2026-12-06.md); the research note
 [factor-research.md](../factor-research.md); built in [factor-2026-12-06](../../gauntlet/results/factor-2026-12-06.md))
 

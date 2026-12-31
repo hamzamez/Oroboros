@@ -271,6 +271,12 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 		}
 	}
 	f.carries = true
+	// ITS RESULT IS A NUMERAL'S TABLE BEFORE ITS STORAGE IS ASKED FOR, or it is asked at a word a digit and given back at a digit's bytes, which on i686 are half (PlantNumeralClaimedLate). The claim is asked of
+	// the body below, where it is done.
+	numeral := len(f.Results) == 1 && f.Results[0] == "array int"
+	if numeral && !PlantNumeralClaimedLate {
+		f.Results[0] = NumeralType(tg)
+	}
 	if leg, err = afterRung(tg, f, name, &sig, false, leg, func(Note) {}); err != nil {
 		return nil, err
 	}
@@ -286,7 +292,7 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	// THE RESULT'S SET IS A CLAIM ITS BODY PROVES (ADR 0072, on a table): every
 	// returned table's elements in [0, B), by its stores, before the callers
 	// may read it as a numeral's
-	if len(f.Results) == 1 && f.Results[0] == "array int" {
+	if numeral {
 		if err := proveResultElems(tg, f, ei(0), u64Max); err != nil {
 			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s: %v", fn, err)
 		}
@@ -321,6 +327,9 @@ func numeralSets(tg *emit.Target, fn string, in *core.Sig) core.Sig {
 	}
 	return sig
 }
+
+// PlantNumeralClaimedLate types a numeral function's result after its storage is asked for, as before (TestAMessageHoldsATableOfNumbersPastTheWord).
+var PlantNumeralClaimedLate bool
 
 // PlantResultUnproven declares a program function's result a numeral's
 // without asking its body.
@@ -779,10 +788,6 @@ func setEndsExact(tg *emit.Target, ty string) (ep, ep, bool) {
 	return lo, hi, ok1 && ok2
 }
 
-// PlantFactoredCallsOwed owes a kept definition's call its parameters' sets again, on the facts of the program with its
-// definitions kept, which are wider than the ones that proved them (factor-research §2): a program then falls back to inlining.
-var PlantFactoredCallsOwed bool
-
 // PlantNoCallSets admits every argument to a program function, its set unasked.
 var PlantNoCallSets bool
 
@@ -829,7 +834,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 	var err error
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
-			if err != nil || s.Op != OCall || !tg.Prims.At(s.Name).Program || tg.Prims.At(s.Name).Factored && !PlantFactoredCallsOwed {
+			if err != nil || s.Op != OCall || !tg.Prims.At(s.Name).Program {
 				continue
 			}
 			p := tg.Prims.At(s.Name)

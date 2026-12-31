@@ -96,10 +96,6 @@ type Prim struct {
 	Words []bool
 	// Holds says, of each parameter of a program function, that the function may keep it or a part of it, having given it to one that does (ir's holdsOf); nil where it keeps none.
 	Holds []bool
-	// Factored says a program function is a definition kept at the hull of its calls (eval's factor.go): each call's arguments
-	// were proven in its parameters' sets, and its results in its `ensure`, where the program was decided with it inlined, so no
-	// call owes them again and each believes them (factor-research §2).
-	Factored bool
 	// Unit says a program function's declared result is `()`: the IR's is 0, the unit's
 	// one value, and in the residual the call is the unit, as the definition was.
 	Unit bool

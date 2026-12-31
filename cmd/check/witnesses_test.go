@@ -20,7 +20,7 @@ func TestDue(t *testing.T) {
 }
 
 func TestOn(t *testing.T) {
-	ir.@X, eval.Factor = true, false
+	ir.@X, ir.NoCache = true, false
 }
 
 func TestByHelper(t *testing.T) {

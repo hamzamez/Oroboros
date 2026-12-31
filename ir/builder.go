@@ -212,19 +212,6 @@ var PlantResultSetUnstated bool
 
 // Complete takes a function made by a Builder through the decision and the representations, as Entry takes a residual's.
 func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, error) {
-	g, _, leg, err := CompleteSplit(tg, f, sig, all, checked, note)
-	return g, leg, err
-}
-
-// CompleteSplit is Complete, answering legality's decision (legal's) beside the last one: what the representations' terms add is
-// their difference (factor-research: counted once a function).
-func CompleteSplit(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, *Legality, error) {
-	return CompleteGuarded(tg, f, sig, all, checked, note, nil)
-}
-
-// CompleteGuarded is CompleteSplit, legality's decision first given to guard, whose error stops it before the representations.
-func CompleteGuarded(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
-	guard func(*Legality) error) (*Func, *Legality, *Legality, error) {
 	if note == nil {
 		note = func(Note) {}
 	}
@@ -238,57 +225,16 @@ func CompleteGuarded(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, c
 		plan, first, err := legal(tg, f, sig, all, checked, note, inline)
 		var g *Func
 		var leg *Legality
-		if err == nil && guard != nil {
-			err = guard(first)
-		}
 		if err == nil {
-			var at Legality
-			at = *first // represent decides again and answers a new one; the first is kept as it was
-			first = &at
 			g, leg, err = represent(tg, f, sig, checked, note, plan, first)
 		}
 		var cs *CallSetError
 		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
-			return g, first, leg, err
+			return g, leg, err
 		}
 		inline[cs.instance()] = true
 		f = staged.Clone()
 	}
-}
-
-// Legalized is a function whose legality is decided and whose representations are not yet chosen (factor-research): Legal's, to be
-// continued by Represent where nothing is factored.
-type Legalized struct {
-	f       *Func
-	sig     *core.Sig
-	plan    emit.BigPlan
-	leg     *Legality
-	checked bool
-}
-
-// LegalOf is Legal, its function kept to be represented.
-func LegalOf(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Legalized, error) {
-	if note == nil {
-		note = func(Note) {}
-	}
-	plan, leg, err := legal(tg, f, sig, all, checked, note, map[string]bool{})
-	if err != nil {
-		return nil, err
-	}
-	return &Legalized{f: f, sig: sig, plan: plan, leg: leg, checked: checked}, nil
-}
-
-// Func is the function decided; Leg its legality.
-func (l *Legalized) Func() *Func    { return l.f }
-func (l *Legalized) Leg() *Legality { return l.leg }
-
-// Represent takes the function on through the representations, as Complete would have: its marks' arguments dropped first.
-func (l *Legalized) Represent(tg *emit.Target, note func(Note)) (*Func, *Legality, error) {
-	if note == nil {
-		note = func(Note) {}
-	}
-	at := *l.leg
-	return represent(tg, l.f, l.sig, l.checked, note, l.plan, &at)
 }
 
 // legal is complete's first half: what decides a verdict.
@@ -513,24 +459,6 @@ func eraseWide(tg *emit.Target, f *Func) {
 // TestAnEntrysLentBufferIsHandedBackInItsSet).
 var PlantBoundaryTableUnasked bool
 
-// Added is what b counts beyond a: the representations' terms, b being a's function after them. What b leaves unproven is the
-// terms' (a's own operations a verdict decided elsewhere, factor-research §2), so the operations added are proven but those.
-// THE TERMS' OPERATIONS, NOT THE DIFFERENCE: a representation also absorbs operations of the program's (i686's double word
-// takes a 64-bit one into its expansion), which its node already counts, so b.Ops − a.Ops undercounted the terms and went
-// negative: windows32's runtime read "10 of 5" and "3 of −3" (owedsweep-2026-12-10). The terms' are b's term operations beyond
-// a's, which only grow. PlantAddedByDifference counts the difference again.
-func (b *Legality) Added(a *Legality) Legality {
-	ops := b.TermCounted - a.TermCounted
-	if PlantAddedByDifference {
-		ops = b.Ops - a.Ops
-	}
-	d := Legality{Ops: ops, TermCounted: b.TermCounted - a.TermCounted, Trapped: b.Trapped - a.Trapped,
-		Closed: b.Closed - a.Closed, Loops: b.Loops - a.Loops, Halts: b.Halts - a.Halts, Sizes: b.Sizes - a.Sizes}
-	d.Proven = d.Ops - d.Trapped - d.Closed - (b.Ops - b.Proven - b.Trapped - b.Closed)
-	// a representation's terms have no node of the program's text: what b adds is counted per instance (5(c)), d carrying no node
-	return d
-}
-
 // Add counts d beside l's own, a node proven where both say so (5(c)).
 func (l *Legality) Add(d Legality) {
 	l.Ops, l.Proven, l.TermCounted, l.Trapped = l.Ops+d.Ops, l.Proven+d.Proven, l.TermCounted+d.TermCounted, l.Trapped+d.Trapped
@@ -557,6 +485,3 @@ func andNodes(a, b map[int]bool) map[int]bool {
 	}
 	return out
 }
-
-// PlantAddedByDifference counts what the representations add as b.Ops − a.Ops, as before (Added).
-var PlantAddedByDifference bool

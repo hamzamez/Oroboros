@@ -510,3 +510,14 @@ export fn main() {
 		}
 	}
 }
+
+// A TEXT KNOWN WHEN THE PROGRAM RUNS IS CUT ON EVERY TARGET: it may have a piece more than its length, which on windows32 is more than a table holds, and the program was refused (numeralwidth-2026-12-31).
+func TestATextIsCutOnEveryTarget(t *testing.T) {
+	t.Parallel()
+	const src = "use io\nuse int\nuse next/split\nuse time\nexport fn main() () {\n    s = if time.unix() < 0 { \"a\" } else { \"a b  c\" }\n    io.print_line(int.decimal(len(split.cut(s, \" \"))))\n}\n"
+	for _, target := range []string{"go", "windows", "windows32"} {
+		if got, err := runOnMayFail(t, src, target); err != nil || got != "4" {
+			t.Errorf("%s: %q, %v; want 4", target, got, err)
+		}
+	}
+}

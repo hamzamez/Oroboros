@@ -2743,8 +2743,6 @@ func (e *ev) apply(f Val, as []Val) Val {
 			as = e.general(f.def, as)
 			if isValue {
 				v = value
-			} else if k, ok := e.keptCall(f.def, as); ok {
-				v = k
 			} else if k, ok := e.closedCall(f, as, whole, promised); ok {
 				v, closed = k, true
 			} else {
@@ -2756,7 +2754,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 					e.fromMemo = true
 				}
 				ends := e.copyOf(f.def, as)
-				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
+				v = e.block(f.def, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
 				ends()
 				e.believed, e.promises, e.fromMemo = now, nowPromises, memo
 			}

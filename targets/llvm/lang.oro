@@ -405,23 +405,15 @@ module lang {
             n >= 0 && n <= (2^63 - 9) / 16 -> {
                 b = bytes(n, w)
                 p = if b <= os.max_bytes() { os.region_raw(b) } else { llvm.trap() }
-                // THE BYTE PAST THE ELEMENTS AT EITHER LAYOUT (ADR 0122's
-                // windows32 finding): a table is asked at w and laid out at
-                // b ∈ {1, w}, b final only after every pass (W15), so the zero
-                // is written at n·w + 8 and at n + 8. Laid out at w, n + 8 is
-                // among the elements, all written after (born full); laid out
-                // at 1, it is the string's NUL, where the heap's byte was.
+                // the byte past the elements, a string's NUL: w is the table's final layout (W15)
                 z = llvm.store_zero(llvm.offset(p, n * w + 8))
-                z1 = llvm.store_zero(llvm.offset(p, n + 8))
                 p
             }
             else -> llvm.trap()
         }
     }
     pub fn reuse_raw(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
-        // its predecessor's elements overwrote n + 8 (laid out at w), so the
-        // zero of the narrower layout is written again
-        if llvm.is_null(tok) { allocate_raw(n, w) } else { z1 = llvm.store_zero(llvm.offset(tok, n + 8)); tok }
+        if llvm.is_null(tok) { allocate_raw(n, w) } else { tok }
     }
 
     // A DEAD REGION SERVES A REQUEST IT HOLDS (R1d, ADR 0107, 0244): a token of k
@@ -446,7 +438,6 @@ module lang {
             // a shorter table's end falls inside its predecessor's elements
             os.serves(bytes(k, w), bytes(n, w)) -> {
                 z = llvm.store_zero(llvm.offset(tok, n * w + 8))
-                z1 = llvm.store_zero(llvm.offset(tok, n + 8))
                 tok
             }
             else -> { r = release(tok, k, w); allocate_raw(n, w) }

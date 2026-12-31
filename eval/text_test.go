@@ -23,12 +23,10 @@ import (
 //   - two parameters every call gives one value, read as two in the body, W6 told by memory alone (PlantSameUnread);
 //   - which functions the module keeps internal, `(internal)` (ir/newstore_test.go's round trip).
 func TestTheFileIsItsTextsPrint(t *testing.T) {
-	// asked with factoring off (ADR 0214 keeps the definition first, and its program reaches this rule only inlined); the check
-	// had run none of eval's own tests, and the witness was lost unseen (storagecall-2026-12-07's follow-up)
-	// and with no body compiled once, which leaves no function outlined with its caller's facts
-	was, from := eval.Factor, eval.CloseFrom
-	eval.Factor, eval.CloseFrom = false, 0
-	defer func() { eval.Factor, eval.CloseFrom = was, from }()
+	// with no body compiled once, which leaves no function outlined with its caller's facts
+	from := eval.CloseFrom
+	eval.CloseFrom = 0
+	defer func() { eval.CloseFrom = from }()
 	cases := []struct {
 		src   string
 		plant *bool

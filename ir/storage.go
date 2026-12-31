@@ -83,9 +83,7 @@ func Storage(tg *emit.Target, f *Func) int {
 			if termRealized(tg, "alloc-raw") && (s.Op != ONew || fillDead(f, &s)) {
 				name = "alloc-raw"
 			}
-			if name == "alloc-raw" {
-				s.RawW = w
-			}
+			s.RawW = w
 			out = append(out, Stmt{Op: OCall, Name: name, Args: []V{count, wv}, Res: []V{p}, Src: s.Src, FromTerm: true})
 			s.Store = []V{p}
 			out = append(out, s)
@@ -173,15 +171,10 @@ func finalTableTypes(tg *emit.Target, f *Func) bool {
 // PlantWidthsUnsaid leaves a table of two widths to the check of what is given back (TestATableIsCsArray).
 var PlantWidthsUnsaid bool
 
-// CheckStorageLayout is W15: every table Storage gave a raw region is laid
-// out at a width the allocator wrote its zero byte for (ADR 0092, 0097,
-// 0117). A raw region is zero only where something writes it, and the
-// allocator writes it at n·w + 8 and n + 8, w the width it was asked: the
-// table's final layout b, ElemBytes of its IR_P type, is fixed only after
-// every pass, and narrows w (facts only refine), so b ≤ w, and only a table of bytes
-// is read past its end. A layout wider than w is an allocation smaller than the table,
-// refused. Run on the final
-// function, after every round of storage and ι.
+// CheckStorageLayout is W15: a table's storage is asked for at its final layout. It is given back at that layout, and a dead region goes on
+// the list of the size it is given back at (ADR 0324): asked at eight bytes a digit and given back at four, a numeral's region on i686 went on a
+// list nothing of its size reads, and a thousand messages lost a megabyte. A layout wider than what was asked for is written past its end. Until the
+// lists a narrower one was let be, the heap knowing its own blocks. Run on the final function, after every round of storage and ι.
 func CheckStorageLayout(tg *emit.Target, f *Func) error {
 	var err error
 	f.Walk(func(r *Region) {
@@ -200,20 +193,14 @@ func CheckStorageLayout(tg *emit.Target, f *Func) error {
 			if table < 0 || int(table) >= len(f.Types) {
 				continue
 			}
-			// the allocator writes the zero at n·RawW + 8 and at n + 8, the two
-			// layouts a NUL can be read past (a string's is of bytes); a layout
-			// between them is inside the region, and one wider is an overflow
-			if b := int64(ElemBytes(tg, f.Types[table])); b > s.RawW || PlantW15Strict && b != s.RawW {
-				err = fmt.Errorf("W15: table %%%d (%s) took a raw region at %d bytes an element and its layout is %d: "+
-					"the allocator's zero bytes are at n·%d + 8 and n + 8, and its elements past what it holds (ADR 0097, 0117)",
-					table, f.Types[table], s.RawW, b, s.RawW)
+			if b := int64(ElemBytes(tg, f.Types[table])); b > s.RawW || b != s.RawW && !PlantLayoutNarrowed {
+				err = fmt.Errorf("W15: table %%%d (%s) was asked for at %d bytes an element and its layout is %d, at which it is given back (ADR 0324)",
+					table, f.Types[table], s.RawW, b)
 			}
 		}
 	})
 	return err
 }
 
-// PlantW15Strict asks the layout to equal the width exactly, without the
-// allocator's second zero: TestARawRegionsZeroByteIsAtItsLayout must see the
-// corpus's narrowed byte tables reported.
-var PlantW15Strict bool
+// PlantLayoutNarrowed lets a layout be narrower than what was asked for, as before the lists (TestARawRegionsZeroByteIsAtItsLayout).
+var PlantLayoutNarrowed bool

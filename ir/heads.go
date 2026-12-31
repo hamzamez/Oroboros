@@ -45,8 +45,8 @@ var headTags atomic.Int64
 // (TestACarriedInvariantIsAsked). PlantHeadsUnderChecked carries them where an operation may trap (TestAPowerPastTheWordIsHeldInZ).
 var PlantHeadsForgotten, PlantHeadsBelieved, PlantHeadsUnderChecked bool
 
-// PlantVerdictsHeadsUnasked searches each loop again in the decisions before the verdict, and PlantCopysHeadsUnread in the entry's first after its copy's, as before (TestAProgramsLoopsAreSearchedOnce).
-var PlantVerdictsHeadsUnasked, PlantCopysHeadsUnread bool
+// PlantVerdictsHeadsUnasked searches each loop again in the decisions before the verdict, as before (TestAProgramsLoopsAreSearchedOnce).
+var PlantVerdictsHeadsUnasked bool
 
 // HeadsAsked, when a test sets it, is told whether each invariant carried held.
 var HeadsAsked func(held bool)
@@ -55,31 +55,9 @@ var HeadsAsked func(held bool)
 // forget ends both.
 func (f *Func) remember() {
 	f.remembers = true
-	if f.tag == 0 { // but where it was given its copy's (HeadsOf)
-		f.tag = headTags.Add(1)
-	}
+	f.tag = headTags.Add(1)
 }
 
-// HeadsOf gives f the invariants found of g, the copy of it whose marks carry their calls' arguments (CallFacts): one program, its loops' variables of one name in both, so what holds of a loop there holds here, and is asked here as any other carried.
-// PlantCopysHeadsUnread.
-func (f *Func) HeadsOf(g *Func) {
-	if g.tag == 0 || PlantCopysHeadsUnread {
-		return
-	}
-	of := map[V]*loopHeads{}
-	each := func(f *Func, do func(*Stmt)) {
-		f.Walk(func(r *Region) {
-			for i := range r.Stmts {
-				if s := &r.Stmts[i]; s.Op == OLoop && len(s.Sub) > 0 && len(s.Sub[0].Params) > 0 {
-					do(s)
-				}
-			}
-		})
-	}
-	each(g, func(s *Stmt) { of[s.Sub[0].Params[0]] = s.heads })
-	each(f, func(s *Stmt) { s.heads = of[s.Sub[0].Params[0]] })
-	f.tag = g.tag
-}
 func (f *Func) forget() {
 	f.remembers, f.carries, f.last, f.tag, f.bodies = false, false, nil, 0, nil
 	f.Walk(func(r *Region) {

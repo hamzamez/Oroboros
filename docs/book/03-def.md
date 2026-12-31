@@ -924,59 +924,115 @@ func DefBoth(v0 int, v1 int) int {
 
 Two loops, because the name was used twice. Nothing ran twice that the source did not ask to run
 twice; what doubled is the *code*. For most definitions that is the right trade: no call, and
-each copy proven and optimized for its own arguments. Where it is not, the compiler may keep a
-definition as one host function, on a target and for a definition where it can prove that
-changes no answer and no verdict; the source says nothing either way, and means the same.
+each copy proven and optimized for its own arguments. Where it is not, the compiler makes one host
+function of a definition, where it can prove that this changes no answer and no verdict. The source
+says nothing either way, and means the same.
 
-Today that target is windows, whose LLVM IR the compiler writes with functions of its own; Go,
-JavaScript and Java get every copy. There, a definition that takes and gives integers, or tables
-of them, and is called more than once from one entry point, is one function. The same file for
-windows:
+It does so in a program of some size: a hundred statements or more, counted with every call written
+out. This one counts primes six times:
 
-<!-- gen windows docs/book/code/def/copies.oro -->
-```llvm
-note: both: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
-…
-define i64 @def_both(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1) #0 {
-…
-  %v2 = call i64 @"sum_below#kept"(i64 %v0)
-  %v3 = call i64 @"sum_below#kept"(i64 %v1)
-…
-define internal i64 @"sum_below#kept"(i64 range(i64 0, 65537) %v0) #0 {
-```
-
-One function, two calls. Its header states what its calls pass, an argument in `0..65536`: the
-function is made for exactly the values this program gives it, and the compiler proved each call
-first as if it had been copied. Call it four times and it is still one function:
-
-<!-- file docs/book/code/def/kept.oro -->
+<!-- file docs/book/code/def/once.oro -->
 ```oro
-fn sum_below(n ∈ 0..65536) (Int) {
-    loop i = 0, acc = 0 {
-        i < n -> again(i + 1, acc + i)
-        else  -> acc
+fn divides(d ∈ 2..1000, n ∈ 2..1000) (Bool) { n % d == 0 }
+
+fn prime(n ∈ 2..1000) (Bool) {
+    loop d = 2 {
+        d * d > n     -> true
+        divides(d, n) -> false
+        else          -> again(d + 1)
     }
 }
 
-export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (Int) {
-    sum_below(a) + sum_below(b) + sum_below(c) + sum_below(d)
+fn primes_to(n ∈ 0..1000) (Int) {
+    loop k = 2, count = 0 {
+        k > n    -> count
+        prime(k) -> again(k + 1, count + 1)
+        else     -> again(k + 1, count)
+    }
+}
+
+export fn six(t ∈ Array(0..1000)) (Int) where len(t) == 6 {
+    primes_to(t[0]) + primes_to(t[1]) + primes_to(t[2]) + primes_to(t[3]) + primes_to(t[4]) + primes_to(t[5])
+}
+```
+
+<!-- gen go docs/book/code/def/once.oro -->
+```go
+note: six: 10 of 10 integer operations bounded; 2 of 2 loop(s) proven terminating
+…
+func DefPrime(v0 int) bool {
+…
+func DefPrimesTo(v0 int) int {
+    var v4 int = 2
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 > v0) {
+            break
+        }
+        if (DefPrime(v4)) {
+            v5 = (v5 + 1)
+            continue
+        }
+        continue
+    }
+    return v5
+}
+
+func DefSix(v0 []uint16) int {
+    return (((((int(DefPrimesTo(int(v0[0]))) + int(DefPrimesTo(int(v0[1])))) + int(DefPrimesTo(int(v0[2])))) + int(DefPrimesTo(int(v0[3])))) + int(DefPrimesTo(int(v0[4])))) + int(DefPrimesTo(int(v0[5]))))
+}
+```
+
+One function for each of the two, and six calls. `divides` is a line, and stays written where it is
+called. The compiler takes what the six calls pass, any number in `0..1000`, and decides the body
+once, for exactly those.
+
+Below a hundred statements Go, JavaScript and Java get every copy. Windows, whose LLVM IR the
+compiler writes with functions of its own, compares the finished code instead: two pieces of one
+text, unless they are very short, become one function. With four calls the program is a small one:
+
+<!-- file docs/book/code/def/kept.oro -->
+```oro
+fn divides(d ∈ 2..1000, n ∈ 2..1000) (Bool) { n % d == 0 }
+
+fn prime(n ∈ 2..1000) (Bool) {
+    loop d = 2 {
+        d * d > n     -> true
+        divides(d, n) -> false
+        else          -> again(d + 1)
+    }
+}
+
+fn primes_to(n ∈ 0..1000) (Int) {
+    loop k = 2, count = 0 {
+        k > n    -> count
+        prime(k) -> again(k + 1, count + 1)
+        else     -> again(k + 1, count)
+    }
+}
+
+export fn four(a ∈ 0..1000, b ∈ 0..1000, c ∈ 0..1000, d ∈ 0..1000) (Int) {
+    primes_to(a) + primes_to(b) + primes_to(c) + primes_to(d)
 }
 ```
 
 <!-- gen windows docs/book/code/def/kept.oro -->
 ```llvm
-note: four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: four: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
-define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
+  %v4 = call i64 @"primes_to~1a4e495bde"(i64 %v0)
+  %v5 = call i64 @"primes_to~1a4e495bde"(i64 %v1)
+…
+define internal range(i64 0, 1000) i64 @"primes_to~1a4e495bde"(i64 range(i64 0, 1001) %v0) #0 {
 ```
 
-The same file for Go is four loops in one function. The note still says one loop and five
-operations, because it counts what the program wrote (chapter 0), each proven at every call it is
-copied into:
+The name after `~` is made of the code itself. For Go the same file is four pairs of loops in one
+function. The note still says two loops and eight operations, because it counts what the program
+wrote (chapter 0), each proven at every call it is copied into:
 
 <!-- gen go docs/book/code/def/kept.oro -->
 ```go
-note: four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: four: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 ```
 
 A definition can also be an alias, which costs nothing and leaves no trace:

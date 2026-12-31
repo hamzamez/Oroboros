@@ -782,42 +782,37 @@ function are the constant 10. Even the turning of 45 into the text `45` was done
 `io.print_int` is Go's own `fmt.Println` of a text. (For a number known only when the program runs,
 Go's `strconv.Itoa` makes the text first.)
 
-Windows has neither. There, `io.print_int` is a function written in this language, which turns an
-integer into digits and hands them to the system. Its work is the library `win/print`'s, whose name
-the emitted function has, and this program uses it three times:
+Windows has neither. There, a number's digits are made by code written in this language, `lang.render`,
+and handed to the system by `win/print`'s `write`. This program uses each three times:
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: main: 1 of 1 integer operations bounded; 7 of 7 loop(s) proven terminating
+note: main: 1 of 1 integer operations bounded; 19 of 19 loop(s) proven terminating
 …
 define void @tour_main() #0 {
 …
-  %v2 = call i1 @"win/print.print_int#kept"(i64 45)
-  %v5 = call i1 @"win/print.print_int#kept"(i64 4950)
-  %v7 = call i1 @"win/print.print_int#kept"(i64 10)
+  %v2 = call ptr @"lang.render~ff78065170"(i64 45)
 …
-define internal i1 @"win/print.print_int#kept"(i64 range(i64 10, 4951) %v0) #0 {
+  %v10 = call ptr @"lang.render~ff78065170"(i64 4950)
+…
+  %v17 = call ptr @"lang.render~ff78065170"(i64 10)
 …
 ```
 
-One function for `io.print_int`, three calls. `triangle` and `twice` are their answers, as on Go.
+One function that makes digits, three calls. `triangle` and `twice` are their answers, as on Go.
 The rules, in short:
 
 - **A function that takes or returns a function is never kept.** It is always run while
   compiling, which is why higher-order code is free.
-- **A first-order definition called more than once is kept**, where what its calls pass are
-  integers or tables of them inside the word, and its value is not a truth value its caller then
-  tests: one function, made under the hull of what its calls pass, `io.print_int`'s 10..4950.
-- **Where it happens depends on the target and on the program's size.** On the Windows target it
-  is as above. On Go and in the browser a small program still has every definition written out at
-  each call, and the exports are the only functions in the output. In a larger one each
-  definition's body is compiled once and called there too. "Larger" is counted with every call
-  written out: 300 statements or more, where keeping the bodies apart saves at least three parts
-  in twenty. A loop in a definition called 33 times counts 33 times, so a few dozen lines can be
-  enough.
-- **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
-  the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
-  back to copying.
+- **In a program of some size each definition's body is compiled once**, and called where it is
+  used. The size is counted with every call written out: 100 statements or more, where keeping the
+  bodies apart saves at least three parts in twenty. A loop in a definition called 33 times counts
+  33 times, so a few dozen lines can be enough.
+- **In a smaller one every definition is written out at each call.** On Go and in the browser the
+  exports are then the only functions in the output. On the Windows target two pieces of the
+  finished code that are the same become one function, unless they are very short.
+- **No answer changes and no proof is lost.** Where a proof needs to see inside a function, the
+  compiler opens it at that call.
 
 So write functions for the reader. Whether one is a call is not yours to decide, and you cannot
 get it wrong.

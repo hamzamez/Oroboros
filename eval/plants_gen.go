@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 558 planted faults, registered so that a memo can key on the active ones.
+// 547 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -87,7 +87,6 @@ func init() {
 		"PlantCellLeftUnclaimed":         &PlantCellLeftUnclaimed,
 		"PlantCellLentUnclaimed":         &PlantCellLentUnclaimed,
 		"PlantCellTableShared":           &PlantCellTableShared,
-		"PlantCheckStagedOver":           &PlantCheckStagedOver,
 		"PlantChoiceAppliedWhole":        &PlantChoiceAppliedWhole,
 		"PlantChoiceOfFunctionsRefused":  &PlantChoiceOfFunctionsRefused,
 		"PlantChoiceOfNoVariant":         &PlantChoiceOfNoVariant,
@@ -170,7 +169,6 @@ func init() {
 		"PlantExportClaimUnasked":        &PlantExportClaimUnasked,
 		"PlantExportsNamesAlone":         &PlantExportsNamesAlone,
 		"PlantFactTakenForItsCondition":  &PlantFactTakenForItsCondition,
-		"PlantFactoredClaimsOwed":        &PlantFactoredClaimsOwed,
 		"PlantFallForgetsHelpers":        &PlantFallForgetsHelpers,
 		"PlantFalseClaimForgotten":       &PlantFalseClaimForgotten,
 		"PlantFalseUnsaid":               &PlantFalseUnsaid,
@@ -323,7 +321,6 @@ func init() {
 		"PlantNoEntryFirst":              &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":          &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":            &PlantNoStaticTables,
-		"PlantNodesUnraised":             &PlantNodesUnraised,
 		"PlantNormalFormNoEta":           &PlantNormalFormNoEta,
 		"PlantNotationEffectDropped":     &PlantNotationEffectDropped,
 		"PlantNotationFaultKept":         &PlantNotationFaultKept,
@@ -380,7 +377,6 @@ func init() {
 		"PlantPlainInAnyOption":          &PlantPlainInAnyOption,
 		"PlantPlainNoOption":             &PlantPlainNoOption,
 		"PlantPointNoText":               &PlantPointNoText,
-		"PlantPredicateKept":             &PlantPredicateKept,
 		"PlantPredicateNoSymbol":         &PlantPredicateNoSymbol,
 		"PlantPrimeIsBefore":             &PlantPrimeIsBefore,
 		"PlantPrinterNamesSaid":          &PlantPrinterNamesSaid,
@@ -407,7 +403,6 @@ func init() {
 		"PlantRecordsSetUnsaid":          &PlantRecordsSetUnsaid,
 		"PlantReferenceOwed":             &PlantReferenceOwed,
 		"PlantRefusalLineDropped":        &PlantRefusalLineDropped,
-		"PlantRefusedAgain":              &PlantRefusedAgain,
 		"PlantRefusedMemberLeft":         &PlantRefusedMemberLeft,
 		"PlantRefusedOfWhoAsked":         &PlantRefusedOfWhoAsked,
 		"PlantRefusedRead":               &PlantRefusedRead,
@@ -460,19 +455,13 @@ func init() {
 		"PlantSegmentsOverlap":           &PlantSegmentsOverlap,
 		"PlantSegmentsUnjoined":          &PlantSegmentsUnjoined,
 		"PlantSelfCompared":              &PlantSelfCompared,
-		"PlantSendsKept":                 &PlantSendsKept,
 		"PlantSetAtEveryUse":             &PlantSetAtEveryUse,
 		"PlantSetNameUnfolded":           &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":         &PlantSetNamesUnchecked,
 		"PlantSetOfAnyFunction":          &PlantSetOfAnyFunction,
 		"PlantSetOfItself":               &PlantSetOfItself,
 		"PlantSetOfValuesByItsFormula":   &PlantSetOfValuesByItsFormula,
-		"PlantShapeAcrossEntries":        &PlantShapeAcrossEntries,
-		"PlantShapeAnyCall":              &PlantShapeAnyCall,
-		"PlantShapeNetOff":               &PlantShapeNetOff,
-		"PlantShapeOfOneCall":            &PlantShapeOfOneCall,
 		"PlantShapeOfThePlace":           &PlantShapeOfThePlace,
-		"PlantShapeOneInstance":          &PlantShapeOneInstance,
 		"PlantSharedTouchedApart":        &PlantSharedTouchedApart,
 		"PlantSharedUnproven":            &PlantSharedUnproven,
 		"PlantSlotsZeroUnsaid":           &PlantSlotsZeroUnsaid,

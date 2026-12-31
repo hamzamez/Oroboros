@@ -141,11 +141,14 @@ export fn main() () {
 }
 `
 	const want = "530\n100 500\n200 400\n300 300\n400 200\n500 100"
-	fell := eval.Factored.FellBack.Get()
+	from := eval.CloseFrom
+	eval.CloseFrom = 1 // each body once, so `note` is a function
+	defer func() { eval.CloseFrom = from }()
+	opened := eval.Bodies.Opened.Get()
 	if got := ownedRun(t, "windows", src, held); got != want {
 		t.Errorf("the lengths of ten tables the host holds are\n%s", got)
 	}
-	if n := eval.Factored.FellBack.Get(); n != fell {
+	if n := eval.Bodies.Opened.Get(); n != opened {
 		t.Error("a definition that gives its table to a host that keeps it is kept as a function, and is not")
 	}
 	if !planted.Due(t) {
@@ -154,7 +157,7 @@ export fn main() () {
 	ir.PlantProgramKeepsNothing = true
 	defer func() { ir.PlantProgramKeepsNothing = false }()
 	ownedRun(t, "windows", src, held)
-	if eval.Factored.FellBack.Get() == fell { // W11 refuses the program with its definitions kept, and they are written out instead
+	if eval.Bodies.Opened.Get() == opened { // W11 refuses the program with its bodies apart, and the one is written out instead
 		t.Error("PlantProgramKeepsNothing: a table given back while the host has it, W11 says nothing")
 	}
 }
@@ -183,13 +186,5 @@ export fn main() () receive M {
 `
 	if got := ownedRun(t, "windows", src, ""); got != "40 60" {
 		t.Errorf("ten tables sent by one definition are read as\n%s", got)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	eval.PlantSendsKept = true
-	defer func() { eval.PlantSendsKept = false }()
-	if got := ownedRun(t, "windows", src, ""); !strings.HasPrefix(got, "refused: ") {
-		t.Errorf("PlantSendsKept: a definition that sends is kept as a function, and the program prints\n%s", got)
 	}
 }

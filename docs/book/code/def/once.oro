@@ -1,0 +1,21 @@
+fn divides(d ∈ 2..1000, n ∈ 2..1000) (Bool) { n % d == 0 }
+
+fn prime(n ∈ 2..1000) (Bool) {
+    loop d = 2 {
+        d * d > n     -> true
+        divides(d, n) -> false
+        else          -> again(d + 1)
+    }
+}
+
+fn primes_to(n ∈ 0..1000) (Int) {
+    loop k = 2, count = 0 {
+        k > n    -> count
+        prime(k) -> again(k + 1, count + 1)
+        else     -> again(k + 1, count)
+    }
+}
+
+export fn six(t ∈ Array(0..1000)) (Int) where len(t) == 6 {
+    primes_to(t[0]) + primes_to(t[1]) + primes_to(t[2]) + primes_to(t[3]) + primes_to(t[4]) + primes_to(t[5])
+}

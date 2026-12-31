@@ -253,18 +253,6 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := p.Claims(); err != nil {
 		return nil, err
 	}
-	// LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor.go): every entry's legality decided inlined, then the definitions
-	// its calls make one shape kept as functions at their hulls
-	var legA map[string]*ir.Legality
-	if Factor && p.blocks && backend == "llvm" && !p.normal && all == nil && !how.closed {
-		var es [][2]string
-		for _, q := range r.Exports {
-			es = append(es, [2]string{q, prefix + "-" + strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)})
-		}
-		if legA, err = p.factor(es, sigs, checked); err != nil {
-			return nil, err
-		}
-	}
 	// each entry's refusal is its own: where every one is asked for, the next is asked too
 	one := func(q string) error {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
@@ -347,7 +335,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			p.closing = &closing{of: map[string]*body{}, first: map[string]string{}, fails: map[string]int{}, sigs: sigs, finish: func(b *body) error { return finishAs(b.f, b.leg, nil, true) }}
 			defer func() { p.closing = nil }()
 		}
-		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
+		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, finish)
 		if err != nil {
 			if p.untold {
 				return err
@@ -444,146 +432,8 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 // PlantAnyIsUnstated reads a stated `Any` as no set, as before (TestAnEntryPointsAnyIsAStatedSet).
 var PlantAnyIsUnstated bool
 
-// factor decides each entry's legality with its definitions inlined, and keeps as functions the definitions its calls make one
-// shape (factor.go). It answers each entry's legality, or nil where an entry's is not decided so, the program then compiled as
-// before, whose own answer is the verdict.
-func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (map[string]*ir.Legality, error) {
-	legs := map[string]*ir.Legality{}
-	callsOf := map[string][]ir.BlockCall{}
-	in, out := map[int]bool{}, map[int]bool{}
-	p.folded, p.said = map[int]bool{}, ir.Said{}
-	p.counters = map[string][2]int{}
-	p.record = true
-	for _, qn := range entries {
-		q := qn[0]
-		p.counters[q] = [2]int{p.slots, p.cbs}
-		f, sig, err := p.Entry(q, qn[1])
-		if err != nil {
-			if p.record = false; errors.Is(err, errLarge) {
-				return nil, err
-			}
-			return nil, nil
-		}
-		// ITS CALLS' FACTS, read off a copy whose marks carry them (entry's); the entry itself decided as it is compiled
-		marked := p.marked
-		if marked == nil {
-			p.record = false
-			return nil, nil
-		}
-		if err := ir.CallFacts(p.Target, marked, checked); err != nil {
-			p.record = false
-			return nil, nil
-		}
-		f.HeadsOf(marked)
-		// ITS LEGALITY, KEPT TO BE CONTINUED where nothing is factored: what it notes said then, in its place
-		var notes []ir.Note
-		l, err := ir.LegalOf(p.Target, f, sig, sigs, checked, func(n ir.Note) { notes = append(notes, n) })
-		if p.phaseA == nil {
-			p.phaseA = map[string]*legalized{}
-		}
-		p.phaseA[q] = &legalized{l, notes, err}
-		if err != nil {
-			p.record = false
-			return nil, nil
-		}
-		leg := l.Leg()
-		err = leg.RefusalUnder(qn[1], p.Target, checked)
-		// AN OPERATION IN U OR E IS DECIDED WITH ITS WORD, selected after legality (ADR 0033, 0103): counted proven here, it is
-		// proven in the second staging or that staging falls back, and the program is compiled as before, which decides it
-		if err != nil && !checked && len(leg.Unproven) > 0 && leg.Unheld == 0 && leg.Trapped == 0 && leg.Closed == 0 && len(leg.SizeUnproven) == 0 {
-			l := *leg
-			l.Proven += len(l.Unproven)
-			l.Unproven, l.InU = nil, false
-			// AND ITS NODES SAY SO: a node is proven iff every instance is (5(c)), and every instance is counted proven now.
-			// Left as decided, the instances read proven and the nodes not, and the entry this definition is first counted
-			// at read more proven than counted: windows32's runtime, "15 of 10" (owedsweep-2026-12-10). PlantNodesUnraised.
-			if l.Proven >= l.Ops && !PlantNodesUnraised {
-				nodes := make(map[int]bool, len(l.Nodes))
-				for n := range l.Nodes {
-					nodes[n] = true
-				}
-				l.Nodes, l.NodeProven = nodes, l.NodeOps
-			}
-			leg, err = &l, nil
-		}
-		// UNDER -checked A TRAP IS A SITE'S, which the second staging could not find again: such a program is compiled as before
-		if err == nil && (leg.Trapped > 0 || leg.Closed > 0) {
-			err = fmt.Errorf("%d operation(s) trapped", leg.Trapped+leg.Closed)
-		}
-		// AND A CLAIM'S CHECK IS A SITE'S (runclaim.go): the second staging takes every claim for decided, so one that is run was run the first time alone, and
-		// windows read past a table where Go stopped (openclaim-2026-12-12). PlantCheckStagedOver.
-		if err == nil && len(p.run) > 0 && !PlantCheckStagedOver {
-			err = fmt.Errorf("%d claim(s) run", len(p.run))
-		}
-		if err != nil {
-			trace("factor: %s's legality: %v", q, err)
-			p.record = false
-			return nil, nil
-		}
-		legs[q] = leg
-		callsOf[q] = ir.BlockCalls(p.Target, marked)
-		ir.OpNodes(p.Target, marked, in, out)
-		p.said.Read(p.Target, l.Func())
-	}
-	p.record = false
-	p.proven = map[int]bool{}
-	for n := range in {
-		if !out[n] && !p.folded[n] {
-			p.proven[n] = true
-		}
-	}
-	if os.Getenv("ORO_FACTOR_NOKEEP") != "" { // the first staging continued alone, for a comparison
-		return nil, nil
-	}
-	// A SHAPE IS ONE ENTRY'S (ADR 0214): an entry is a host's function of its own, specialized to its own calls, and a definition
-	// called once in each of two shares nothing within either (examples/json/tree.oro's `walk`, 1.5–3.5% slower kept across its
-	// two entries). PlantShapeAcrossEntries takes the calls of every entry together.
-	p.keptBy = map[string]map[string]keptDef{}
-	if PlantShapeAcrossEntries {
-		var all []ir.BlockCall
-		for _, qn := range entries {
-			all = append(all, callsOf[qn[0]]...)
-		}
-		for _, qn := range entries {
-			callsOf[qn[0]] = all
-		}
-	}
-	any := false
-	for _, qn := range entries {
-		q, calls := qn[0], callsOf[qn[0]]
-		for _, c := range calls {
-			trace("factor: %s: call %s in %q at node %d kinds %q %v res %q %v", q, c.Def, c.In, c.Node, c.Kinds, c.Args, c.ResKinds, c.Res)
-		}
-		if err := p.keepDefs(hulls(p.Target, calls), calleesFirst(calls), sigs, OutlineAt); err != nil {
-			p.forgetKept()
-			return nil, err // PlantShapeNetOff's: a kept definition's refusal taken for the program's
-		}
-		p.keptBy[q] = p.kept
-		any = any || len(p.kept) > 0
-		if PlantShapeAcrossEntries {
-			for _, rest := range entries {
-				p.keptBy[rest[0]] = p.kept
-			}
-			break
-		}
-	}
-	p.kept = nil
-	if !any {
-		return nil, nil
-	}
-	return legs, nil
-}
-
-// PlantShapeAcrossEntries keeps a definition by the calls of every entry together, as the first build did: tree's `walk`, one
-// call in each of its two entries, is then one function, and the measured entry 1.5–3.5% slower (TestAShapeIsOneEntrys).
-var PlantShapeAcrossEntries bool
-
-// completed is an entry staged and taken through the decision and the representations, then finish's checks and IR_P. Where
-// definitions are kept (factor.go), it is staged calling them, and its legality is the one decided with them inlined (legA): a
-// failure there of any kind, finish's included, compiles it as before, with every definition inlined, what it noted unsaid.
-// staging says an error is the staging's.
-func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note func(string), legA *ir.Legality,
-	finish func(*ir.Func, *ir.Legality, func(string)) error) (*ir.Func, *ir.Legality, bool, error) {
+// completed is an entry staged and taken through the decision and the representations, then finish's checks and IR_P. staging says an error is the staging's.
+func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note func(string), finish func(*ir.Func, *ir.Legality, func(string)) error) (*ir.Func, *ir.Legality, bool, error) {
 	say := func(f *ir.Func, note func(string)) func(ir.Note) {
 		return func(n ir.Note) {
 			if p.closing != nil && p.closing.notes.hold(n) {
@@ -593,124 +443,6 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 				note(s)
 			}
 		}
-	}
-	pa := p.phaseA[q]
-	delete(p.phaseA, q)
-	p.kept = p.keptBy[q]
-	defer func() { p.kept = nil }()
-	if legA != nil && len(p.kept) > 0 {
-		var said []string
-		held := func(s string) { said = append(said, s) }
-		p.factored = true
-		c := p.counters[q]
-		p.slots, p.cbs = c[0], c[1]
-		f, sig, err := p.Entry(q, name)
-		p.factored = false
-		if err == nil {
-			ir.HoldNodes(f, p.proven)
-			ir.SayAgain(p.Target, f, p.said, p.folded)
-		}
-		var g *ir.Func
-		var leg, first *ir.Legality
-		if err == nil {
-			// NOR A WIDER CLASS: a value held above the words where the program decided inlined held none (factor-research §2)
-			g, first, leg, err = ir.CompleteGuarded(p.Target, f, sig, sigs, checked, say(f, held), func(first *ir.Legality) error {
-				if first.Exact && !legA.Exact && !ir.PlantShapeOneClassOff {
-					return fmt.Errorf("%s: holds an operation in ℤ that the program decided inlined does not", name)
-				}
-				return nil
-			})
-		}
-		// ITS OWN DECISION DECIDES NO VERDICT, and a refusal there is no proof's but the hull's: the program is compiled as before
-		if err == nil {
-			err = leg.RefusalUnder(name, p.Target, checked)
-			if err != nil {
-				for _, u := range ir.UnprovenOps(p.Target, g) {
-					trace("  unproven %s", u)
-				}
-			}
-		}
-
-		if err == nil {
-			// THE COUNT: legality as decided inlined, each instance's (legA), and what the representations' terms add, once a
-			// function: the entry's, and each kept definition's at the first entry that calls it
-			out := *legA
-			out.Add(leg.Added(first))
-			var defs []string
-			for _, c := range ir.Callees(p.Target, g) {
-				for def, k := range p.kept {
-					if k.name == c.Name && !p.counted[k.name] {
-						defs = append(defs, def)
-					}
-				}
-			}
-			sort.Strings(defs)
-			for _, def := range defs {
-				out.Add(p.kept[def].added)
-				said = append(said, p.kept[def].said...)
-			}
-			if err = finish(g, &out, held); err == nil {
-				for _, def := range defs {
-					if p.counted == nil {
-						p.counted = map[string]bool{}
-					}
-					p.counted[p.kept[def].name] = true
-				}
-				for _, s := range said {
-					if note != nil {
-						note(s)
-					}
-				}
-				Factored.Entries.Inc()
-				trace("factor %s: kept %d; legality inlined %d/%d %d/%d, counted %d/%d %d/%d", name, len(p.kept),
-					legA.Proven, legA.Ops, legA.Halts, legA.Loops, out.Proven, out.Ops, out.Halts, out.Loops)
-				return g, &out, false, nil
-			}
-		}
-		if PlantShapeNetOff || errors.As(err, new(*ir.Judged)) && !PlantJudgeOpens {
-			return nil, nil, false, err
-		}
-		trace("factor %s: falls back: %v", name, err)
-		Factored.FellBack.Inc()
-		p.kept = nil
-		c = p.counters[q]
-		p.slots, p.cbs = c[0], c[1]
-	}
-	// WHERE NOTHING IS FACTORED, THE FIRST STAGING CONTINUED: its legality decided already, its representations chosen now, as
-	// Complete would have; where they fail, it is staged again, whose answer is the verdict
-	// AND A REFUSAL THERE IS THE PROGRAM'S: the same function is not decided again, which cost a refusal twice what it is (the raylib session's wall 8). PlantRefusedAgain.
-	if pa != nil && pa.err != nil && !PlantRefusedAgain {
-		for _, n := range pa.notes {
-			if s := n.Say(name); note != nil && s != "" {
-				note(s)
-			}
-		}
-		return nil, nil, false, pa.err
-	}
-	if pa != nil && pa.err == nil {
-		f := pa.l.Func()
-		var said []string
-		held := func(s string) { said = append(said, s) }
-		for _, n := range pa.notes {
-			say(f, held)(n)
-		}
-		g, leg, err := pa.l.Represent(p.Target, say(f, held))
-		if err == nil {
-			if err = finish(g, leg, held); err == nil {
-				for _, s := range said {
-					if note != nil {
-						note(s)
-					}
-				}
-				return g, leg, false, nil
-			}
-		}
-		trace("factor %s: the first staging continued fails: %v", name, err)
-	}
-	// STAGED AGAIN, NAMED AS FIRST: its places and callbacks are numbered from where its first staging began, a refusal saying
-	// the names the program alone would give them
-	if c, ok := p.counters[q]; ok {
-		p.slots, p.cbs = c[0], c[1]
 	}
 	f, sig, err := p.Entry(q, name)
 	if err != nil {
@@ -743,16 +475,6 @@ func (p *Program) untoldWith(general, checked bool) bool {
 
 // PlantUntoldExplained looks for the reasons of a refusal nobody is told, as before (TestARefusalIsDecidedOnce).
 var PlantUntoldExplained bool
-
-// PlantRefusedAgain decides an entry again whose first staging was refused, as before (TestARefusalIsDecidedOnce).
-var PlantRefusedAgain bool
-
-// legalized is an entry's first staging, its legality decided or refused, and what that noted.
-type legalized struct {
-	l     *ir.Legalized
-	notes []ir.Note
-	err   error
-}
 
 // entryCount is an entry's legality, kept until every entry is decided.
 type entryCount struct {
@@ -802,6 +524,3 @@ func andInto(a, b map[int]bool) map[int]bool {
 	}
 	return a
 }
-
-// PlantNodesUnraised leaves a kept definition's nodes as decided where its unproven instances are counted proven (compile.go).
-var PlantNodesUnraised bool

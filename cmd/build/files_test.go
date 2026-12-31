@@ -63,13 +63,11 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	if _, err := build(); err == nil || !strings.Contains(err.Error(), "is asked at 8 bytes an element and given back at 1") {
 		t.Fatalf("the first types kept: %v; want W11 to refuse the two widths", err)
 	}
-	// AND THE RELEASE NO LONGER RESTS ON IT: one allocator gives a block back whole by its address (ADR 0244), so with the
-	// widths unread the file is read, printed and given back. Before, the width chose VirtualFree or HeapFree and the process
-	// faulted here; W11's refusal above still guards the allocation's layout, which every access reads.
+	// and with the release's widths unread, W15, which asks the allocation alone
 	ir.PlantReleaseWidthUnread = true
 	defer func() { ir.PlantReleaseWidthUnread = false }()
-	if out, err := build(); err != nil || out != string(want) {
-		t.Fatalf("the two widths unread: %v, %d bytes back; want the file, its block freed whole", err, len(out))
+	if _, err := build(); err == nil || !strings.Contains(err.Error(), "W15") {
+		t.Fatalf("the two widths unread: %v; want W15 to refuse the allocation", err)
 	}
 }
 

@@ -16,7 +16,7 @@ const hole = "\x00"
 
 // copyOf begins a copy of def at arguments as, and is what ends it.
 func (e *ev) copyOf(def string, as []Val) func() {
-	if PlantProvenEachCopy || e.logic != nil || e.cur.closed || e.believed || e.prog.checked || e.prog.normal || e.prog.theory || e.prog.factored || e.byCode != nil {
+	if PlantProvenEachCopy || e.logic != nil || e.cur.closed || e.believed || e.prog.checked || e.prog.normal || e.prog.theory || e.byCode != nil {
 		return func() {}
 	}
 	was := e.copy

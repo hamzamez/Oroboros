@@ -21,6 +21,7 @@ fn size(s ∈ String) (0..2^20) { len(utf8_encode(s)) mod 2^20 }
 set ToMain = 'n(0..2^40) ∪ 's(String)
 `
 
+// What is kept may be the table of the processes, eight bytes for each one started, and those it outgrew: 17,664 bytes for a thousand. A region lost in each round is 64,000 at the least.
 const messagesMain = `export fn main() () receive ToMain {
 BEFORE
     a = live()
@@ -29,7 +30,7 @@ ROUND
         again(i + 1, (r + k) mod 1000003) } }
     b = live()
     say(int.decimal(r))
-    say(if b - a > 10000 { "lost " ++ int.decimal(b - a) } else { "kept none" })
+    say(if b - a > 20000 { "lost " ++ int.decimal(b - a) } else { "kept none" })
 }
 `
 

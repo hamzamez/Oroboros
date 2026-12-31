@@ -26,9 +26,6 @@ var PlantOpenRefused bool
 // PlantOpenBelieved takes a claim found open for true, and runs nothing (TestAnOpenClaimIsRun).
 var PlantOpenBelieved bool
 
-// PlantCheckStagedOver stages a program that runs claims a second time, believing them (TestAnOpenClaimIsRun).
-var PlantCheckStagedOver bool
-
 // ran compiles with one, knowing which claims to run, those of run first, until no more are found open.
 func ran(checked bool, run map[string]bool, note func(string), one func(map[string]bool) error) error {
 	for n := 0; ; n++ {

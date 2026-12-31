@@ -66,12 +66,12 @@ var PlantPromiseIsMemory bool
 
 // stepClaims is what each step that starts processes of its own claims, above its
 // measured peak alone (targetleak-2026-11-28: differential 5.5 GB, book 1.6,
-// tooling 1.1, and 1.6 more in the Chrome its tests ask what throws, which is held to 3). The compiler step claims none: its groups claim, one by one. The ir step holds every emitted program's text and IR in the check itself, and
-// grows with the corpus: 2.5 GB of 961 programs (2026-12-22), where a claim of 1, measured of fewer, let the cap be reached.
+// tooling 1.1, and 1.6 more in the Chrome its tests ask what throws, which is held to 3). The compiler step claims none: its groups claim, one by one. The ir step held
+// the target of every program it had read, 4.8 GB of 1,549; it lets each go, and is 0.6 GB (irstep-2026-12-31).
 var stepClaims = map[string]uint64{
 	"differential": 6 * gigabyte, "differential-windows32": 6 * gigabyte,
 	"book": 2 * gigabyte, "tooling": 5 * gigabyte / 2, "acceptance": 3 * gigabyte / 2,
-	"ir": 5 * gigabyte / 2, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
+	"ir": 5 * gigabyte / 4, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 
 // gateClaim is one target's gate, the eval step's: a process each, 1.4 and 1.8 GB measured of two at once (2026-12-25). It claimed nothing, the pool gave what they held to others, and two checks from scratch ended themselves a tenth under their budget.
@@ -84,7 +84,7 @@ var claimsApart = map[string]string{
 }
 
 // irLimit is where the collector works harder in the ir step, under its claim.
-const irLimit = 2 * gigabyte
+const irLimit = gigabyte
 
 // ownMemory is what the check itself holds beside its steps, claimed by none of them.
 const ownMemory = gigabyte / 2

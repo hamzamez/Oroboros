@@ -2,11 +2,15 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
@@ -55,84 +59,24 @@ func (c *checker) ir() result {
 	// 2 GB that no claim counted, and the cap was reached (stdmerge-2026-12-22)
 	defer debug.FreeOSMemory()
 	defer debug.SetMemoryLimit(debug.SetMemoryLimit(irLimit))
-	dir := irDir(c.work)
 	var missing, stray, failed, drift, unfactored []string
-	targets := map[string]*emit.Target{}
 	lowered, funcs, stmts, empty := 0, 0, 0, 0
 	var judged judge.Report
 	var denied []string
 	owed := 0
 	memo := c.newItemMemo("ir", c.memoized() && !c.timing)
-	for _, o := range c.emitted {
-		file := filepath.Join(dir, irName(o.Source, o.Target))
-		_, errIR := os.Stat(file)
-		errText, errErr := os.ReadFile(file + ".err")
-		switch {
-		case o.Emitted && errErr == nil:
-			failed = append(failed, fmt.Sprintf("%s %s: %s", o.Source, o.Target, firstLines(string(errText), 3)))
-		case o.Emitted && errIR != nil:
-			missing = append(missing, o.Source+" "+o.Target)
-		case !o.Emitted && (errIR == nil || errErr == nil):
-			stray = append(stray, o.Source+" "+o.Target)
-		case o.Emitted:
-			text, err := os.ReadFile(file)
-			if err != nil {
-				failed = append(failed, fmt.Sprintf("%s %s: %v", o.Source, o.Target, err))
-				continue
-			}
-			emittedText, _ := os.ReadFile(filepath.Join(c.work, "emitted", emittedName(o.Source, o.Target)))
-			k := memo.key(o.Target, string(text), string(emittedText))
-			var r irItem
-			if memo.recall(k, &r) {
-				lowered++
-				judged.Said, judged.By, judged.Related = judged.Said+r.Said, judged.By+r.By, judged.Related+r.Related
-				owed += r.Owed
-				denied = append(denied, r.Denied...)
-				funcs, stmts = funcs+r.Funcs, stmts+r.Stmts
-				if r.Funcs == 0 {
-					empty++
-				}
-				continue
-			}
-			p, err := ir.Read(string(text))
-			if err != nil {
-				failed = append(failed, fmt.Sprintf("%s %s: the reader refuses the printer's text: %v", o.Source, o.Target, err))
-				continue
-			}
-			if again := ir.Print(p); again != string(text) {
-				drift = append(drift, o.Source+" "+o.Target)
-				continue
-			}
-			want, err := os.ReadFile(filepath.Join(c.work, "emitted", emittedName(o.Source, o.Target)))
-			if err != nil {
-				failed = append(failed, fmt.Sprintf("%s %s: %v", o.Source, o.Target, err))
-				continue
-			}
-			got, seen, err := printText(targets, o.Source, o.Target, p)
-			if err != nil {
-				unfactored = append(unfactored, fmt.Sprintf("%s %s: %s", o.Source, o.Target, firstLines(err.Error(), 2)))
-				continue
-			}
-			if got != string(want) {
-				unfactored = append(unfactored, o.Source+" "+o.Target+": the printer writes a different file from the text")
-				continue
-			}
+	for _, r := range c.irEach(memo) {
+		missing, stray, failed = append(missing, r.missing...), append(stray, r.stray...), append(failed, r.failed...)
+		drift, unfactored = append(drift, r.drift...), append(unfactored, r.unfactored...)
+		if r.lowered {
 			lowered++
-			judged.Said, judged.By, judged.Related = judged.Said+seen.Said, judged.By+seen.By, judged.Related+seen.Related
-			owed += len(seen.Owed)
-			item := irItem{Said: seen.Said, By: seen.By, Related: seen.Related, Owed: len(seen.Owed), Funcs: len(p.Funcs)}
-			for _, w := range seen.Wrong {
-				denied = append(denied, o.Source+" "+o.Target+" "+w.String())
-				item.Denied = append(item.Denied, o.Source+" "+o.Target+" "+w.String())
-			}
-			funcs += len(p.Funcs)
-			if len(p.Funcs) == 0 {
+			judged.Said, judged.By, judged.Related = judged.Said+r.Said, judged.By+r.By, judged.Related+r.Related
+			owed += r.Owed
+			denied = append(denied, r.Denied...)
+			funcs, stmts = funcs+r.Funcs, stmts+r.Stmts
+			if r.Funcs == 0 {
 				empty++
 			}
-			for _, f := range p.Funcs {
-				f.Walk(func(r *ir.Region) { stmts += len(r.Stmts); item.Stmts += len(r.Stmts) })
-			}
-			memo.store(k, item)
 		}
 	}
 	// A program with no export and no top-level term emits no function at all:
@@ -178,6 +122,152 @@ func (c *checker) ir() result {
 		return result{status: fail, detail: summary}
 	}
 	return result{status: pass, detail: summary}
+}
+
+// irFound is what the step found of one program: its item where its text is right, or the one thing wrong with it.
+type irFound struct {
+	irItem
+	lowered                                   bool
+	missing, stray, failed, drift, unfactored []string
+}
+
+// irAtOnce is how many programs the step reads at once: beside the tests, and each with a target of its own in memory.
+const irAtOnce = 6
+
+// irTogether is the most programs of one target that one reader takes, so that a target many programs share is no long tail.
+const irTogether = 12
+
+// irEach reads each program's text, in the corpus's order. A PROGRAM'S TARGET IS THE PART OF IT THAT THE PROGRAM MENTIONS (emit.PartKey), so 1,298 programs load 500, 414 of them for one program. They were read one after another and each target
+// was held to the end: 7m50s in one thread, and 4.5 GB that the tests beside it were not given (irstep-2026-12-31). Now those of one target are read together, the target is let go after them, and the groups run side by side. PlantOneReader.
+func (c *checker) irEach(memo *itemMemo) []irFound {
+	found := make([]irFound, len(c.emitted))
+	keys := make([]string, len(c.emitted))
+	n := irAtOnce
+	if PlantOneReader {
+		n = 1
+	}
+	sideBySide(n, len(c.emitted), func(i int) { found[i], keys[i] = c.irKept(memo, c.emitted[i]) })
+	of := map[string][]int{}
+	var groups [][]int
+	for i, k := range keys {
+		if k != "" {
+			of[k] = append(of[k], i)
+		}
+	}
+	for _, k := range slices.Sorted(maps.Keys(of)) {
+		groups = slices.AppendSeq(groups, slices.Chunk(of[k], irTogether))
+	}
+	sideBySide(n, len(groups), func(g int) {
+		var tg *emit.Target
+		for _, i := range groups[g] {
+			found[i] = c.irRead(memo, &tg, c.emitted[i])
+		}
+	})
+	return found
+}
+
+// PlantOneReader reads one program at a time (TestTheIRStepSaysTheSameByManyReaders).
+var PlantOneReader bool
+
+// sideBySide does do(0) … do(n-1), at most `most` of them at once.
+func sideBySide(most, n int, do func(int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(most, n) {
+		wg.Go(func() {
+			for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+				do(i)
+			}
+		})
+	}
+	wg.Wait()
+}
+
+// irTexts are a program's IR and what was emitted of it.
+func (c *checker) irTexts(o outcome) (text, emitted string, err error) {
+	b, err := os.ReadFile(filepath.Join(irDir(c.work), irName(o.Source, o.Target)))
+	if err != nil {
+		return "", "", err
+	}
+	e, err := os.ReadFile(filepath.Join(c.work, "emitted", emittedName(o.Source, o.Target)))
+	return string(b), string(e), err
+}
+
+// irKept is what is known of a program without reading its text, and otherwise the key of the target it is to be read with.
+func (c *checker) irKept(memo *itemMemo, o outcome) (r irFound, key string) {
+	file := filepath.Join(irDir(c.work), irName(o.Source, o.Target))
+	_, errIR := os.Stat(file)
+	errText, errErr := os.ReadFile(file + ".err")
+	at := o.Source + " " + o.Target
+	switch {
+	case o.Emitted && errErr == nil:
+		r.failed = []string{at + ": " + firstLines(string(errText), 3)}
+	case o.Emitted && errIR != nil:
+		r.missing = []string{at}
+	case !o.Emitted && (errIR == nil || errErr == nil):
+		r.stray = []string{at}
+	case o.Emitted:
+		text, emitted, err := c.irTexts(o)
+		if err != nil {
+			r.failed = []string{at + ": " + err.Error()}
+			return r, ""
+		}
+		if memo.recall(memo.key(o.Target, text, emitted), &r.irItem) {
+			r.lowered = true
+			return r, ""
+		}
+		layers, libs, err := irPaths(o.Source)
+		if err != nil {
+			r.unfactored = []string{at + ": " + firstLines(err.Error(), 2)}
+			return r, ""
+		}
+		return r, o.Target + "|" + strings.Join(layers, "|") + "|" + strings.Join(libs, "|") + "|" + emit.PartKey(o.Source, o.Target, layers, libs)
+	}
+	return r, ""
+}
+
+// irRead reads a program's text, prints it again, and has it judged.
+func (c *checker) irRead(memo *itemMemo, tg **emit.Target, o outcome) (r irFound) {
+	at := o.Source + " " + o.Target
+	text, want, err := c.irTexts(o)
+	if err != nil {
+		r.failed = []string{at + ": " + err.Error()}
+		return r
+	}
+	p, err := ir.Read(text)
+	if err != nil {
+		r.failed = []string{fmt.Sprintf("%s: the reader refuses the printer's text: %v", at, err)}
+		return r
+	}
+	if ir.Print(p) != text {
+		r.drift = []string{at}
+		return r
+	}
+	got, seen, err := printText(tg, o.Source, o.Target, p)
+	if err != nil {
+		r.unfactored = []string{at + ": " + firstLines(err.Error(), 2)}
+		return r
+	}
+	if got != want {
+		r.unfactored = []string{at + ": the printer writes a different file from the text"}
+		return r
+	}
+	r.lowered = true
+	r.irItem = irItem{Said: seen.Said, By: seen.By, Related: seen.Related, Owed: len(seen.Owed), Funcs: len(p.Funcs)}
+	for _, w := range seen.Wrong {
+		r.Denied = append(r.Denied, at+" "+w.String())
+	}
+	for _, f := range p.Funcs {
+		f.Walk(func(g *ir.Region) { r.Stmts += len(g.Stmts) })
+	}
+	memo.store(memo.key(o.Target, text, want), r.irItem)
+	return r
+}
+
+// irPaths are where a source's target and its library are looked for.
+func irPaths(source string) (layers, libs []string, err error) {
+	layers, err = emit.SearchPath(source, "targets")
+	return layers, []string{filepath.Dir(source), "lib"}, err
 }
 
 // mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It falls as the text comes to say the reason (carried-research step 6),
@@ -242,25 +332,21 @@ func firstLines(s string, n int) string {
 }
 
 // printText prints a program read from its IR_P text with its target's printer,
-// and wraps it as gen does. The target is loaded as gen loads it, once per
-// layer set; the printer is handed the reader's program and nothing else.
-func printText(targets map[string]*emit.Target, source, target string, p *ir.Program) (string, judge.Report, error) {
+// and wraps it as gen does. The target is loaded as gen loads it, for the first program read with it; the printer is handed the reader's program and nothing else.
+func printText(at **emit.Target, source, target string, p *ir.Program) (string, judge.Report, error) {
 	if p.Stage != ir.StageP {
 		return "", judge.Report{}, fmt.Errorf("the file is stage %s; a printer reads only P", p.Stage)
 	}
-	layers, err := emit.SearchPath(source, "targets")
-	if err != nil {
-		return "", judge.Report{}, err
-	}
-	libs := []string{filepath.Dir(source), "lib"}
-	key := target + "|" + strings.Join(layers, "|") + "|" + strings.Join(libs, "|") + "|" + emit.PartKey(source, target, layers, libs)
-	tg := targets[key]
-	if tg == nil {
-		if tg, _, err = emit.LoadTargetFor(false, source, target, layers, libs); err != nil {
+	if *at == nil {
+		layers, libs, err := irPaths(source)
+		if err != nil {
 			return "", judge.Report{}, err
 		}
-		targets[key] = tg
+		if *at, _, err = emit.LoadTargetFor(false, source, target, layers, libs); err != nil {
+			return "", judge.Report{}, err
+		}
 	}
+	tg := *at
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return "", judge.Report{}, err

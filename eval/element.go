@@ -292,11 +292,13 @@ var PlantClaimEffectRun bool
 
 // coded is what a proof at elements has made.
 type coded struct {
-	under  bool  // the claim speaks of a quantified variable
-	inLoop bool  // a loop of the program's own values is being run for it
-	asked  bool  // the claim's own formula is being made, whose calls are run; a claim met while running them makes its own
-	rules  []Val // each rule given to a claimed definition,
-	tabs   []Val // and the table it is
+	under  bool    // the claim speaks of a quantified variable
+	inLoop bool    // a loop of the program's own values is being run for it
+	home   *region // where the call being run for it began,
+	inArm  bool    // and whether a loop of known rounds stood in an arm there
+	asked  bool    // the claim's own formula is being made, whose calls are run; a claim met while running them makes its own
+	rules  []Val   // each rule given to a claimed definition,
+	tabs   []Val   // and the table it is
 }
 
 // inProof is a region of a proof's own, of its parameters: what is made in it nothing reads.
@@ -506,8 +508,24 @@ func (e *ev) ran(f Val, as []Val) (Val, bool) {
 	logic := e.logic
 	e.logic, e.byCode.asked = nil, false
 	defer func() { e.logic, e.byCode.asked = logic, true }()
-	return e.apply(f, vs), true
+	by := e.byCode
+	home, inArm := by.home, by.inArm
+	defer func() { by.home, by.inArm = home, inArm }()
+	by.home, by.inArm = e.cur, false
+	v := e.apply(f, vs)
+	// THE CALL'S TEXT IS THE GUARD'S, OR NEITHER FOLLOWS FROM THE OTHER. What a loop opens to is said after the loop, which adds to the text of the region it stands in: in an `if`'s arm that is the `if`'s own, and
+	// `if n > 0 && good(x) { ask(x) }`, ask's `where` good(x), was refused for a loop of eight rounds in an arm of good's (goodask-2026-12-31). So there it is not opened in place: the call is run once more with its loops
+	// opened, and the two are one value. PlantOpenedInAnArm.
+	if by.inArm && !by.under && !e.cur.closed {
+		by.under = true
+		defer func() { by.under = false }()
+		e.alsoOpened(v, e.apply(f, vs))
+	}
+	return v, true
 }
+
+// PlantOpenedInAnArm says what a loop opens to in the arm it stands in, as before (TestAGuardsLoopIsTheClaims).
+var PlantOpenedInAnArm bool
 
 // A HOST'S FUNCTION WHOSE PROMISE IS NO LAW IS RUN SO TOO. What a pure function promises of integers alone goes with its symbol wherever that stands (ir.Law). What `strings.Compare(a, b)` promises is of the bytes
 // of two strings, where they first differ, and a symbol had none of it: `sort.by(…, strings.Compare)` was refused its order, which the declaration says. Called at an element it has it, as anywhere in a program.

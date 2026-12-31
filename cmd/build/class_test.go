@@ -1,14 +1,20 @@
 package build
 
 import (
+	"github.com/hamzamez/oroboros/core"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
 )
+
+// namesAddresses lets a test's program name the allocator's own terms, whose headers have addresses: it is a target's and no program's (ADR 0084 item 3, core/address.go).
+func namesAddresses(t *testing.T) {
+	core.PlantAddressesNamed = true
+	t.Cleanup(func() { core.PlantAddressesNamed = false })
+}
 
 // A REGION IS ANSWERED BY ITS CAPACITY CLASS (ADR 0107): class(b') = class(b)
 // means the block region(b) answers holds b' bytes, so a dead region serves
@@ -77,8 +83,7 @@ const classSrc = "use win/print\n" +
 // The program names the allocator's own terms, whose headers have addresses, so
 // it is a target's and no program's (ADR 0084 item 3, core/address.go).
 func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
-	core.PlantAddressesNamed = true
-	defer func() { core.PlantAddressesNamed = false }()
+	namesAddresses(t)
 	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
 		t.Fatalf("the capacity law on windows: %q sizes fail, %v; want 0", out, err)
 	}
@@ -114,8 +119,7 @@ func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
 // AN OUTLINED NAME IS NO INTRINSIC'S (ir/outline.go): LLVM reserves llvm.*, and the allocator's terms, of the module llvm/os,
 // outlined by the evaluator were named llvm.os.class~…, which clang refuses to define. PlantOutlineSlashDot names them so again.
 func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
-	core.PlantAddressesNamed = true
-	defer func() { core.PlantAddressesNamed = false }()
+	namesAddresses(t)
 	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
 		t.Fatalf("the capacity law on windows: %q, %v; want 0", out, err)
 	}

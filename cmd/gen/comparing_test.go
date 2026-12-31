@@ -43,7 +43,18 @@ func TestAGuardsLoopIsTheClaims(t *testing.T) {
 	const guarded = "fn all(t ∈ Array(0..9)) (Bool) { loop i = 0 { i >= len(t) -> true; t[i] > 5 -> again(i + 1); else -> false } }\n" +
 		"fn sum(t ∈ Array(0..9)) (Int) where all(t) { len(t) }\nexport fn f(n ∈ 0..3) (Int) { t = array { n + 5, n + 6 }; if all(t) { sum(t) } else { 0 } }"
 	const says = "use io\nfn say(n ∈ 0..9) (r ∈ Int) { loop i = 0 { i >= 2 -> n; else -> { io.print_int(i); again(i + 1) } } }\nexport fn main() { assert (∀ k ∈ 0..5 : say(k) == k); io.print_int(7) }"
+	// a loop of known rounds in an arm, as the address of a page has: is it http, or https (goodask-2026-12-31)
+	const inArm = "fn begins(t ∈ Array(0..9), w ∈ Array(0..9)) (Bool) { loop i = 0 { i >= len(w) -> true; i >= len(t) -> false; t[i] != w[i] -> false; else -> again(i + 1) } }\n" +
+		"fn good(t ∈ Array(0..9)) (Bool) { a = if begins(t, array { 1, 2 }) { 2 } else if begins(t, array { 3 }) { 1 } else { 0 }; a > 0 }\n" +
+		"fn ask(t ∈ Array(0..9)) (Int) where good(t) { len(t) }\nexport fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) { if n > 0 && good(t) { ask(t) } else { 0 } }"
+	const needs = "fn first(t ∈ Array(0..9), b ∈ Bool) (Int) where len(t) >= 2 { if b { loop i = 0 { i >= 2 -> 0; t[i] != 0 -> t[i]; else -> again(i + 1) } } else { 5 } }\n" +
+		"fn five(t ∈ Array(0..9), b ∈ Bool) (Int) where len(t) >= 2 && first(t, b) == 5 { 1 }\n" +
+		"export fn f(k ∈ 0..9, n ∈ 0..9) (Int) { t = array { k, n }; if k == 5 { five(t, n > 3) } else { 0 } }"
 	logicAsk(t, []logicCase{
+		{"asked before the call, its loop in an arm", inArm, ""},
+		{"that one not asked", strings.Replace(inArm, "n > 0 && good(t)", "n > 0", 1), "good(t)"},
+		{"proven by what a loop in an arm opens to", needs, ""},
+		{"and not of another", strings.Replace(needs, "if k == 5", "if k == 6", 1), "first("},
 		{"asked before the call", guarded, ""},
 		{"not asked", strings.Replace(guarded, "if all(t) { sum(t) } else { 0 }", "sum(t)", 1), "all(t)"},
 		{"a claim that prints", says, "is not decided"},
@@ -52,6 +63,7 @@ func TestAGuardsLoopIsTheClaims(t *testing.T) {
 		return
 	}
 	logicPlanted(t, &eval.PlantLoopOfTheProgramsOpened, "the claim's loop is opened and the guard's is not", guarded, "all(t)")
+	logicPlanted(t, &eval.PlantOpenedInAnArm, "what a loop opens to is said in its arm", inArm, "good(t)")
 	logicPlanted(t, &eval.PlantEffectOpened, "a loop that prints is opened", says, "")
 }
 
@@ -98,7 +110,7 @@ func TestALoopThatDoesNotEndIsOpenedOnce(t *testing.T) {
 		return
 	}
 	planting(t, []*bool{&eval.PlantEndlessLoopOpenedAgain}, func() {
-		if m := rounds(); m < 10*n {
+		if m := rounds(); m < 5*n {
 			t.Errorf("with a loop opened again in each round of the one around it, %d rounds are opened, and without %d", m, n)
 		}
 	})

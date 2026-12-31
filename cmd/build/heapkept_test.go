@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT IS GIVEN BACK STAYS IN THE HEAP (targets/win32/os.oro, heap_keeps; heapkept-2026-12-31): the image says so to the loader. The system counts each page a process is given, a fault: 1,600 regions
@@ -14,8 +14,7 @@ import (
 //
 // THE PLANTED FAULTS: a program that does not say it, whose regions are given pages again at every turn; and the class of a mebibyte, which the heap asks the system for at each request.
 func TestWhatIsGivenBackStaysInTheHeap(t *testing.T) {
-	core.PlantAddressesNamed = true
-	defer func() { core.PlantAddressesNamed = false }()
+	namesAddresses(t)
 	src := func(size string) string {
 		return `use win/print
 use llvm/os
@@ -60,6 +59,9 @@ export fn main() {
 		if out, err := buildAndRun(t, src(size), "windows", ""); err != nil || strings.TrimSpace(out) != "kept" {
 			t.Errorf("windows, %s bytes: %q, %v; want kept", size, out, err)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, f := range []struct{ file, old, with, size string }{
 		{"win32/os.oro", "        heap_keeps()\n", "", "400000"},

@@ -90,7 +90,7 @@ fn plain(start, step, join, says) {
     made(record { start : fn() { start }, step : step, join : join, full : fn(a) { false }, holds : fn(a) { true }, says : says, answer : fn(a) { a } })
 }
 
-// Any way to put two together, a record of next/algebra's: from what changes nothing, each element put with those before it. In groups 0..n - 1, and what `keeping` leaves
+// Any way to put two whole numbers together, a record of next/algebra's: from what changes nothing, each element put with those before it. In groups 0..n - 1, and what `keeping` leaves
 // out counts for nothing. Whoever puts the states of two tables together, `joined`, asks that grouping does not matter.
 pub fn of(m) { plain(m.unit, m.op, m.op, fn(a, s) { a == together(s, m) }) }
 

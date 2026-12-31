@@ -304,10 +304,18 @@ func TestANamesNumberIsWhenItCame(t *testing.T) {
 	}
 	want.WriteString("\n" + strings.Join(append([]string{fmt.Sprint(len(all))}, all...), " ") + "\n")
 	relateHolds(t, strings.ReplaceAll(namesProgram, "SEED", fmt.Sprint(seed)), want.String(), "names.oro",
-		[2]string{"slot[free(slot, h[i])] := i;", "slot[free(slot, 0)] := i;"},
-		[2]string{"t := array { if i < n { t[i] } else { \"\" }", "t := array { if i < n - 1 { t[i] } else { \"\" }"},
+		[2]string{"q.slots[free(q.slots, q.hashes[i])] := i;", "q.slots[free(q.slots, 0)] := i;"},
+		[2]string{"q.items := array { if i < n { q.items[i] } else { \"\" }", "q.items := array { if i < n - 1 { q.items[i] } else { \"\" }"},
 		[2]string{"i < n && h[i] == a && t[i] == s", "i < n && h[i] == a"},
-		[2]string{"        n := n + 1\n        n - 1", "        n := n + 1\n        n - 2"})
+		[2]string{"        q.size := n + 1\n        n\n", "        q.size := n + 1\n        n - 1\n"})
+	// and the same names as one record, lent to a function of the program's
+	lent := strings.NewReplacer("export fn main", "fn first(q ∈ names.Names inout, s ∈ String) (0..2^23-1) { names.number(q, s) }\nexport fn main", "ns = names.new()", "var ns := names.none()",
+		"ns.ok()", "names.ok(ns)", "ns.known(s)", "names.known(ns, s)", "ns.name(k)", "names.name(ns, k)", "ns.number(s)", "first(ns, s)", "ns.table()", "names.table(ns)", "ns.size()", "ns.size")
+	for _, target := range []string{"go", "windows"} {
+		if got := relateRun(t, "../../lib", lent.Replace(strings.ReplaceAll(namesProgram, "SEED", fmt.Sprint(seed))), target); got != want.String() {
+			t.Errorf("lent, on %s: not the same names", target)
+		}
+	}
 	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { ns = names.new(); ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }\n", nil, "requires k < n")
 }
 

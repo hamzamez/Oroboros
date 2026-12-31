@@ -21,44 +21,61 @@
 // names there are, and no name is hashed twice. The language's own map would do where how many names come is known before; it can not be exchanged for a larger one.
 //
 // It holds 2^23 names at most, as many as next/relation has room for, and one more ends the program.
+// THE SAME NAMES AS ONE VALUE, where a function is to be given them. They are a record, and lent as one:
+//
+//   var q := names.none()                       none yet
+//   k = names.number(q, s)                      s's number
+//   names.known(q, s), names.name(q, k), names.table(q), names.ok(q), q.size
+//   fn read(q ∈ names.Names inout, line ∈ String) () { … }
 use next/names/host
 
+// The names, their hashes, the slots where they are found (a name's number, or -1), and how many there are.
+pub set Names = set { q ∈ record { items ∈ Array(String), hashes ∈ Array(0..2^32-1), slots ∈ Array(-1..2^23-1), size ∈ Nat } : ok(q) }
+
+// What is true of names between two calls, for the invariant of a loop that numbers.
+pub fn ok(q) { q.size <= len(q.items) && 16 <= len(q.items) && len(q.items) <= 2^23 && len(q.hashes) == len(q.items) && len(q.slots) == 2 * len(q.items) }
+
+pub fn none() { record { items : array { "" : _ ∈ 0..15 }, hashes : array { 0 : _ ∈ 0..15 }, slots : array { -1 : _ ∈ 0..31 }, size : 0 } }
+
 pub fn new() {
-    var t := array { "" : _ ∈ 0..15 }       // the names,
-    var h := array { 0 : _ ∈ 0..15 }        // their hashes,
-    var slot := array { -1 : _ ∈ 0..31 }    // and where they are found: a name's number, or -1
-    var n := 0
+    var q := none()
     record {
-        number : fn(s) { number(t, h, slot, n, s) },
-        known : fn(s) { a = host.hash(s); k = slot[place(t, h, slot, n, s, a)]; if k < 0 { 'none } else { 'some(held(k, n)) } },
-        name : fn(k) { t[one(k, n)] },
-        size : fn() { n },
-        table : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
-        ok : fn() { 0 <= n && n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t) }
+        number : fn(s) { number(q, s) },
+        known : fn(s) { known(q, s) },
+        name : fn(k) { name(q, k) },
+        size : fn() { q.size },
+        table : fn() { table(q) },
+        ok : fn() { ok(q) }
     }
 }
 
-fn number(t ∈ Array(String) inout, h ∈ Array(0..2^32-1) inout, slot ∈ Array(-1..2^23-1) inout, n ∈ Nat inout, s ∈ String) (r ∈ 0..2^23-1)
-    where n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t)
-    ensure r < n' && n' <= len(t') && 16 <= len(t') && len(t') <= 2^23 && len(h') == len(t') && len(slot') == 2 * len(t')
-{
+// s's number: the one it has, or the next.
+pub fn number(q ∈ Names inout, s ∈ String) (r ∈ 0..2^23-1) ensure r < q'.size && q.size <= q'.size {
     a = host.hash(s)
-    k = slot[place(t, h, slot, n, s, a)]
-    if k >= 0 { held(k, n) } else {
-        if n >= len(t) {
+    k = q.slots[place(q.items, q.hashes, q.slots, q.size, s, a)]
+    if k >= 0 { held(k, q.size) } else {
+        n = q.size
+        if n >= len(q.items) {
             if n > 2^22 { abandon("more than 2^23 names") } else { () }
-            t := array { if i < n { t[i] } else { "" } : i ∈ 0..2 * n - 1 }
-            h := array { if i < n { h[i] } else { 0 } : i ∈ 0..2 * n - 1 }
-            slot := array { -1 : _ ∈ 0..4 * n - 1 }
-            loop i = 0 invariant 0 <= i { i >= n -> (); else -> { slot[free(slot, h[i])] := i; again(i + 1) } }
+            q.items := array { if i < n { q.items[i] } else { "" } : i ∈ 0..2 * n - 1 }
+            q.hashes := array { if i < n { q.hashes[i] } else { 0 } : i ∈ 0..2 * n - 1 }
+            q.slots := array { -1 : _ ∈ 0..4 * n - 1 }
+            loop i = 0 invariant 0 <= i { i >= n -> (); else -> { q.slots[free(q.slots, q.hashes[i])] := i; again(i + 1) } }
         } else { () }
-        t[n] := s
-        h[n] := a
-        slot[free(slot, a)] := n
-        n := n + 1
-        n - 1
+        q.items[n] := s
+        q.hashes[n] := a
+        q.slots[free(q.slots, a)] := n
+        q.size := n + 1
+        n
     }
 }
+
+// 'some of the number s has, or 'none.
+pub fn known(q, s) { k = q.slots[place(q.items, q.hashes, q.slots, q.size, s, host.hash(s))]; if k < 0 { 'none } else { 'some(held(k, q.size)) } }
+
+// The name whose number is k, where k < q.size, and a table of them all.
+pub fn name(q, k) { q.items[one(k, q.size)] }
+pub fn table(q) { alloc(array { q.items[k] : k ∈ 0..q.size - 1 }) }
 
 // where s is, or the free place it would have
 fn place(t ∈ Array(String), h ∈ Array(0..2^32-1), slot ∈ Array(-1..2^23-1), n ∈ Nat, s ∈ String, a ∈ 0..2^32-1) (r ∈ Nat) where 0 < len(slot) && n <= len(t) && n <= len(h) ensure r < len(slot) {

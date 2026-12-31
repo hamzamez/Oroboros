@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -15,8 +14,7 @@ import (
 //
 // THE PLANTED FAULTS: a program that does not say it, whose regions are given pages again at every turn; and the class of a mebibyte, which the heap asks the system for at each request.
 func TestWhatIsGivenBackStaysInTheHeap(t *testing.T) {
-	core.PlantAddressesNamed = true
-	defer func() { core.PlantAddressesNamed = false }()
+	namesAddresses(t)
 	src := func(size string) string {
 		return `use win/print
 use llvm/os

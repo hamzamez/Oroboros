@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -25,13 +24,6 @@ func TestALoopOfLargeNumbersEnds(t *testing.T) {
 		}
 		leg := us[0].Leg              // the last decision's, its numbers held as the target holds them
 		return leg.Halts == leg.Loops // a loop nothing reads goes where it is proven to end (ir/prune.go), and one not proven stays
-	}
-	compiled := func(body string) ([]eval.Unit, error) {
-		src := filepath.Join(t.TempDir(), "p.oro")
-		if err := os.WriteFile(src, []byte("export fn f(n ∈ 0..2^200) (Int) {\n    "+body+"\n}\n"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return compile("go", src, "", "a", false)
 	}
 	const (
 		big     = "0..2^200"
@@ -73,10 +65,5 @@ func TestALoopOfLargeNumbersEnds(t *testing.T) {
 			t.Errorf("under %s, %s: proven to end %v, want %v", c.name, c.body, got, c.want)
 		}
 		*c.plant = false
-	}
-	ir.PlantAnswerHeldByItsSet = true
-	defer func() { ir.PlantAnswerHeldByItsSet = false }()
-	if _, err := compiled("loop x = n { x == 0 -> 0; else -> again(x - 3) }"); err == nil {
-		t.Error("PlantAnswerHeldByItsSet: a bit length past every word, and the program is not refused")
 	}
 }

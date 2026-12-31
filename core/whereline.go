@@ -40,27 +40,45 @@ func moduleNumber(path string) int32 {
 	return n
 }
 
-// markModule gives every line of t that has no module the module at path.
-func markModule(t *Term, path string) {
+// markModule is t with every line that has no module given the module at path. It writes into no term: a number and a bound name are resolved to the very node they were (resolve), and a target's definitions are
+// one for every compile of a process, so a mark written there was written by two at once (TestCompilesBesideEachOther, by Go's race detector, 2026-12-31).
+func markModule(t *Term, path string) *Term {
 	n := moduleNumber(path)
 	if n == 0 || PlantLineModuleUnmarked {
-		return
+		return t
 	}
-	seen := map[*Term]bool{}
-	var walk func(*Term)
-	walk = func(t *Term) {
-		if t == nil || seen[t] {
-			return
+	seen := map[*Term]*Term{} // one term in two places is one still
+	var walk func(*Term) *Term
+	walk = func(t *Term) *Term {
+		if t == nil {
+			return nil
 		}
-		seen[t] = true
+		if u, ok := seen[t]; ok {
+			return u
+		}
+		u := t
+		own := func() {
+			if u == t {
+				c := *t
+				u = &c
+			}
+		}
 		if t.Line > 0 && t.Line < 1<<lineBits {
-			t.Line |= n << lineBits
+			own()
+			u.Line |= n << lineBits
 		}
-		for _, k := range t.Kids {
-			walk(k)
+		for i, k := range t.Kids {
+			if q := walk(k); q != k {
+				if own(); &u.Kids[0] == &t.Kids[0] {
+					u.Kids = append([]*Term(nil), t.Kids...)
+				}
+				u.Kids[i] = q
+			}
 		}
+		seen[t] = u
+		return u
 	}
-	walk(t)
+	return walk(t)
 }
 
 // LineIn is a term's line in its own module's text.

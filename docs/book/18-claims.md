@@ -568,7 +568,7 @@ func ClaimsElement(v0 []byte) int {
 }
 
 func ClaimsEquation(v0 int) int {
-    v4 := oroClaimstbledd3ceb7c8489272___byte
+    v4 := oroClaimstbledd3ceb7c8489272___byte[:]
     return int(v4[((v0 + 1) - v0)])
 }
 

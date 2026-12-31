@@ -888,7 +888,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/squares-known.oro -->
 ```go
-var oroStatetbl18f098605a65f40e___byte = []byte{0, 1, 4, 9, 16, 25, 36, 49, 64, 81}
+var oroStatetbl18f098605a65f40e___byte = [10]byte{0, 1, 4, 9, 16, 25, 36, 49, 64, 81}
 …
     fmt.Println((strconv.Itoa(int(v2[(len(v10) % 10)]))))
 ```

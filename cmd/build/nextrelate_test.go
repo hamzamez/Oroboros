@@ -511,6 +511,7 @@ func TestTheBestOfAllWays(t *testing.T) {
 	want.WriteString("done\n")
 	relateHolds(t, strings.Replace(waysProgram, "SEED", fmt.Sprint(seed), 1), want.String(), "ways.oro",
 		[2]string{"loop k = 0 invariant", "loop k = 1 invariant"},
+		[2]string{"if c <= x + y { c }", "if c < x + y - 1 { c }"}, // a step that is not plus of times: algebra.one_step
 		[2]string{"if p % (n + 1) == 0 { w.times.unit }", "if p % (n + 1) == 1 { w.times.unit }"},
 		[2]string{"w.plus.op(v[head[e]], w.along(v[tail[e]], cost[e]))", "w.plus.op(start[head[e]], w.along(v[tail[e]], cost[e]))"})
 }

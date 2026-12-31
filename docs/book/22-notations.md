@@ -412,12 +412,12 @@ line reads a row the program does not know until it runs (with no arguments `k` 
 
 <!-- gen go docs/book/code/notation/face.oro -->
 ```go
-var oroNotationtblc297825bacea0bba___byte = []byte{102, 102, 0, 129, 126, 0, 0, 0}
+var oroNotationtblc297825bacea0bba___byte = [8]byte{102, 102, 0, 129, 126, 0, 0, 0}
 …
     fmt.Println("102")
     fmt.Println("126")
 …
-    v15 := oroNotationtblc297825bacea0bba___byte
+    v15 := oroNotationtblc297825bacea0bba___byte[:]
     fmt.Println((strconv.Itoa(int(v15[(len(v8) & 7)]))))
 ```
 

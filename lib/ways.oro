@@ -36,7 +36,10 @@ pub fn none_better(S, stay, plus) { ∀ a ∈ S : plus(stay, a) == stay }
 
 // Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does.
 pub FAR = 2^31 - 1
-pub shortest = algebra.semiring(algebra.least(FAR), sum)
+pub shortest = record {
+    plus : algebra.least(FAR), times : sum,
+    add : fn(c, x, y) { if c <= x + y { c } else { x + y } } // no c is past FAR, so neither is the lesser, and nothing need be cut off
+}
 pub widest = algebra.semiring(algebra.greatest(0), algebra.least(FAR))
 sum = algebra.monoid(0, fn(a, b) { capped(a, b) })
 fn capped(a, b) { if a + b >= FAR { FAR } else { a + b } }

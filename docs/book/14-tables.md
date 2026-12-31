@@ -124,7 +124,7 @@ export fn days_in(month ∈ 1..12) (28..31) {
 <!-- gen go docs/book/code/tables/month.oro -->
 ```go
 func TablesDaysIn(v0 int) int {
-    v3 := oroTablestbl4471b1b48894c63f___byte
+    v3 := oroTablestbl4471b1b48894c63f___byte[:]
     return int(v3[(v0 - 1)])
 }
 ```
@@ -134,7 +134,8 @@ proven here, all while compiling:
 
 - `month - 1` is in 0..11, and the table has 12 positions, so the lookup is inside.
 - Every value in the table is between 28 and 31, so the result's claim `(28..31)` holds.
-- Every value fits in a byte, so Go was given a `[]byte`: twelve bytes, not twelve words.
+- Every value fits in a byte, so Go was given a `[12]byte`: twelve bytes, not twelve words. (The name before `[:]`
+  is that array, a variable of the Go file, and `[:]` is all of it, as Go writes a table.)
 
 ---
 
@@ -2388,7 +2389,7 @@ export fn main() {
 ```go
 func TablesMain() {
     v4 := []string{"Mars", "Jupiter", "Saturn"}
-    v5 := oroTablestblb8403e8c7de7a078___byte
+    v5 := oroTablestblb8403e8c7de7a078___byte[:]
     var v6 int = 0
     for ; ; v6 = (v6 + 1) {
         if (v6 >= 3) {

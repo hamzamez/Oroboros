@@ -4805,7 +4805,7 @@ func notationsOf(im *Imports, src, dir, root string) (nots map[string]string, un
 		}
 		names, found := []string(nil), false
 		for _, file := range files {
-			if names, found = declaredIn(file); found {
+			if names, found = im.declaredIn(file); found {
 				break
 			}
 		}
@@ -4884,9 +4884,9 @@ func writtenBare(err error, src string, unasked map[string][]asked) error {
 var bareBlock = regexp.MustCompile(`([\p{L}_][\p{L}\p{N}_]*)[ \t]*(?:\([^()\n]*\))?[ \t]*#*\{`)
 
 // declaredIn is the notations the file at path declares, and whether it is a file; memoized by its path, size and time of writing.
-func declaredIn(path string) ([]string, bool) {
+func (im *Imports) declaredIn(path string) ([]string, bool) {
 	info, err := os.Stat(path)
-	if err != nil || info.IsDir() || !ExactFile(filepath.Dir(path), filepath.Base(path)) {
+	if err != nil || info.IsDir() || !im.holds(filepath.Dir(path), filepath.Base(path)) {
 		return nil, false
 	}
 	key := fmt.Sprintf("%s\x00%d\x00%d", path, info.Size(), info.ModTime().UnixNano())

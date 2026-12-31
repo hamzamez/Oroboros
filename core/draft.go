@@ -14,16 +14,19 @@ type Draft struct {
 	// unheld are the parts of loops' invariants that are neither proven nor run, by the name each has, as they are said; and fresh is that one was found in this staging, whose loop had taken it as known
 	unheld map[string]string
 	fresh  bool
+	// Cut is that the first way ended at a claim where the program has another way to be compiled, in which it may be proven
+	Cut bool
 	// Way is which of its compiles this is
 	Way DraftWay
 }
 
-// DraftWay is how a draft is compiled, of two ways: as the program is, and, where that is refused, with what is open run where it stands, or left.
+// DraftWay is how a draft is compiled: as the program is, and, where that is refused, with what is open run where it stands, or left; and where that is refused too, as the program is by every way it has.
 type DraftWay int
 
 const (
 	DraftAsIs DraftWay = iota
 	DraftRun
+	DraftWhole // as the program is, by every way it has: only what is no draft's claims is left to say, so a draft is refused last
 )
 
 // Runs is whether claims are run and left, and Begins whether what is found open is run in the way after this one, whose refusal is the draft's: this one's is told to nobody.

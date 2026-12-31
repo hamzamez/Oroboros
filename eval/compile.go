@@ -119,7 +119,9 @@ func attempts(tg *emit.Target, d *core.Draft, checked bool, note func(string), o
 		err = try(first, note)
 	}
 	var o *ir.OpenClaims
-	if d.Begins() && (errors.As(err, &o) || errors.As(err, new(*ir.ClaimRefused)) || errors.As(err, new(*ir.NotFollows))) { // what is not proven is run in a draft's way after this one, and is not sought in each of these (eval/draft.go)
+	if d.Begins() && (errors.As(err, &o) || errors.As(err, new(*ir.ClaimRefused)) || errors.As(err, new(*ir.NotFollows))) {
+		d.Cut = byBlocks(tg) && !PlantGeneralVerdict || !PlantOnceCalledUnasked && errors.As(err, new(*ir.ClaimRefused))
+		// what is not proven is run in a draft's way after this one, and is not sought in each of these (eval/draft.go)
 		return err
 	}
 	if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)

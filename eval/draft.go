@@ -248,9 +248,22 @@ func drafted(d *core.Draft, checked bool, note func(string), one func(checked bo
 			owes = append(owes, "  not checked: "+l)
 		}
 		tell(owes...)
+		return nil
+	}
+	// A DRAFT TAKES EVERY PROGRAM THAT IS TAKEN WITHOUT IT. Its first way ends at the first claim not proven, and on Windows a program has another way to be compiled, its blocks no functions of their own, where the claim may be: so before a draft
+	// is refused the program is compiled as it is, by every way (examples/net/pages.oro, refused as a draft of a claim that no run decides). PlantDraftRefusedEarly.
+	if d.Cut && !isFalse(err) && !PlantDraftRefusedEarly {
+		d.Way, said = core.DraftWhole, nil
+		if ran(false, map[string]bool{}, noted, func(open map[string]bool) error { return one(false, noted, open) }) == nil {
+			tell("a draft: every claim is proven")
+			return nil
+		}
 	}
 	return err
 }
+
+// PlantDraftRefusedEarly refuses it there, as before (TestADraftTakesWhatIsTakenWithoutIt).
+var PlantDraftRefusedEarly bool
 
 // isFalse is whether a refusal is of a claim seen to be false.
 func isFalse(err error) bool {

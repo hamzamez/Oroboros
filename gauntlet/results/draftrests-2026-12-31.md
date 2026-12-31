@@ -8,6 +8,9 @@ asked again, and named. No wrong code came of it: an index is tested still (`lea
 
 **A function that nothing calls** and whose claim is not proven was "internal: a claim was asked of nobody", under `-draft` and `-checked`. It is what a program half written holds. A draft names it, *nothing calls it*; `-checked` has nothing to run; one that is false is refused in both.
 
+**A draft refused a program that is taken without it.** Every example was compiled strictly and as a draft, each from an empty store, on Go and on Windows (488 each): `examples/net/pages.oro` on Windows alone was refused as a draft. On Windows a program refused with its blocks as functions of their own is compiled again
+without, and there its claim is proven. A draft's first way ended at the claim, to save that time, and no run decides it. Now, before a draft is refused, the program is compiled as it is by every way (`DraftWhole`): 30 s, and the same code as without the flag. A refused draft on Windows costs that much more; one that is taken, nothing.
+
 | | before | now |
 |---|---|---|
 | an exported function's own claim, that no run decides (416) | refused by a draft | named, as any other's |

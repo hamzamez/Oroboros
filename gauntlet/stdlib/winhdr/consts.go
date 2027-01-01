@@ -50,7 +50,7 @@ func constLine(i int, n string) string {
 }
 
 var (
-	reErrLine = regexp.MustCompile(`consts\.c:(\d+):\d+: (?:fatal )?error:`)
+	reErrLine = regexp.MustCompile(`(?:consts|after)\.c:(\d+):\d+: (?:fatal )?error:`)
 	reValue   = regexp.MustCompile(`^@([vu])_(\d+) = .*constant i\d+ (-?\d+)`)
 )
 

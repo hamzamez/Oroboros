@@ -1,0 +1,17 @@
+// COM's WICImagingFactory, as the Windows SDK 10.0.26100.0 declares it in wincodec.h: each method's place and prototype are its line of gauntlet/stdlib/win32/wincodec.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec/WICImagingFactory {
+    use result
+    use windows/com
+    use windows/guiddef
+    use windows/minwindef
+    use windows/wincodec/IWICImagingFactory
+    use windows/winnt
+    CLSID = record { Data1 : 3402297954, Data2 : 37744, Data3 : 17941, Data4 : array { 161, 59, 159, 85, 57, 218, 76, 10 } }
+    IID = record { Data1 : 3965634729, Data2 : 50069, Data3 : 17172, Data4 : array { 156, 119, 84, 215, 169, 53, 255, 112 } }
+    fn CoCreateInstance(a ∈ com.Apartment, rclsid ∈ guiddef.GUID, dwClsContext ∈ minwindef.DWORD, riid ∈ guiddef.GUID) (ppv ∈ Option(IWICImagingFactory.IWICImagingFactory), r ∈ winnt.HRESULT) ensure ppv ↦ a && a' ↦ _ {
+        host expr call CoCreateInstance(&rclsid, NULL, dwClsContext, &riid, &ppv) stdcall lib "ole32"
+    }
+    // a new one, by this process or by a server of its own on this machine; 'err is why there is none
+    pub fn new(a ∈ com.Apartment) (result.Result(IWICImagingFactory.IWICImagingFactory, winnt.HRESULT)) { (p, r) = CoCreateInstance(a, CLSID, 5, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}

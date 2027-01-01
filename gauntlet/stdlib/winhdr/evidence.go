@@ -53,9 +53,18 @@ func WriteEvidence(dir, targets string) error {
 	for h := range m.fns {
 		want[h] = true
 	}
-	for _, r := range rows { // and of each interface asked for
+	var of func(mod string)
+	of = func(mod string) {
+		if !want["of "+mod] {
+			want["of "+mod], want[mod] = true, true
+			for up := range m.uses[mod] {
+				of(up)
+			}
+		}
+	}
+	for _, r := range rows { // and of each interface asked for, and of what its methods' sets are of: dcommon.h declares no function, and D2D1_ALPHA_MODE is its
 		if r.Kind == "interface" {
-			want[r.Header] = true
+			of(r.Header)
 		}
 	}
 	consts, not, err := Constants(clang, sdk, units, macros, want)

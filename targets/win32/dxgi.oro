@@ -1,14 +1,89 @@
 // dxgi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgi.tsv.
+module windows/dxgi {
+    use result
+    use windows/dxgi/IDXGIFactory1
+    use windows/guiddef
+    use windows/winnt
+
+    // WHO LISTS THE GRAPHICS ADAPTERS. Its page asks for no apartment, and it is new: "the reference count on the IDXGIFactory1 interface is incremented" (its page). Of CreateDXGIFactory and this one a program uses one alone
+    fn CreateDXGIFactory1(riid ∈ guiddef.GUID) (p ∈ Option(IDXGIFactory1.IDXGIFactory1), r ∈ winnt.HRESULT) ensure p ↦ _ { host expr call CreateDXGIFactory1(&riid, &p) stdcall lib "dxgi" }
+    pub fn new() (result.Result(IDXGIFactory1.IDXGIFactory1, winnt.HRESULT)) { (p, r) = CreateDXGIFactory1(IDXGIFactory1.IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dxgi {
+    use windows/basetsd
     use windows/dxgicommon
     use windows/dxgitype
     use windows/guiddef
     use windows/minwindef
     use windows/windef
+    use windows/winnt
+    pub set DXGI_ADAPTER_DESC = record { Description ∈ Array(0..255), VendorId ∈ minwindef.UINT, DeviceId ∈ minwindef.UINT, SubSysId ∈ minwindef.UINT, Revision ∈ minwindef.UINT, DedicatedVideoMemory ∈ basetsd.SIZE_T, DedicatedSystemMemory ∈ basetsd.SIZE_T, SharedSystemMemory ∈ basetsd.SIZE_T, AdapterLuid ∈ winnt.LUID }
+    repr DXGI_ADAPTER_DESC c(Description[256], VendorId, DeviceId, SubSysId, Revision, DedicatedVideoMemory, DedicatedSystemMemory, SharedSystemMemory, AdapterLuid)
+    pub set DXGI_ADAPTER_DESC1 = record { Description ∈ Array(0..255), VendorId ∈ minwindef.UINT, DeviceId ∈ minwindef.UINT, SubSysId ∈ minwindef.UINT, Revision ∈ minwindef.UINT, DedicatedVideoMemory ∈ basetsd.SIZE_T, DedicatedSystemMemory ∈ basetsd.SIZE_T, SharedSystemMemory ∈ basetsd.SIZE_T, AdapterLuid ∈ winnt.LUID, Flags ∈ minwindef.UINT }
+    repr DXGI_ADAPTER_DESC1 c(Description[256], VendorId, DeviceId, SubSysId, Revision, DedicatedVideoMemory, DedicatedSystemMemory, SharedSystemMemory, AdapterLuid, Flags)
+    pub set DXGI_FRAME_STATISTICS = record { PresentCount ∈ minwindef.UINT, PresentRefreshCount ∈ minwindef.UINT, SyncRefreshCount ∈ minwindef.UINT, SyncQPCTime ∈ winnt.LARGE_INTEGER, SyncGPUTime ∈ winnt.LARGE_INTEGER }
+    repr DXGI_FRAME_STATISTICS c(PresentCount, PresentRefreshCount, SyncRefreshCount, SyncQPCTime, SyncGPUTime)
+    pub set DXGI_OUTPUT_DESC = record { DeviceName ∈ Array(0..255), DesktopCoordinates ∈ windef.RECT, AttachedToDesktop ∈ minwindef.BOOL, Rotation ∈ dxgitype.DXGI_MODE_ROTATION, Monitor ∈ Option(windef.HMONITOR) }
+    repr DXGI_OUTPUT_DESC c(DeviceName[64], DesktopCoordinates, AttachedToDesktop, Rotation, Monitor)
     pub set DXGI_SWAP_CHAIN_DESC = record { BufferDesc ∈ dxgitype.DXGI_MODE_DESC, SampleDesc ∈ dxgicommon.DXGI_SAMPLE_DESC, BufferUsage ∈ DXGI_USAGE, BufferCount ∈ minwindef.UINT, OutputWindow ∈ Option(windef.HWND), Windowed ∈ minwindef.BOOL, SwapEffect ∈ DXGI_SWAP_EFFECT, Flags ∈ minwindef.UINT }
     repr DXGI_SWAP_CHAIN_DESC c(BufferDesc, SampleDesc, BufferUsage, BufferCount, OutputWindow, Windowed, SwapEffect, Flags)
     pub set DXGI_SWAP_EFFECT = -2^31..2^31-1
     pub set DXGI_USAGE = 0..2^32-1
+    pub DXGI_USAGE_SHADER_INPUT = 16
+    pub DXGI_USAGE_RENDER_TARGET_OUTPUT = 32
+    pub DXGI_USAGE_BACK_BUFFER = 64
+    pub DXGI_USAGE_SHARED = 128
+    pub DXGI_USAGE_READ_ONLY = 256
+    pub DXGI_USAGE_DISCARD_ON_PRESENT = 512
+    pub DXGI_USAGE_UNORDERED_ACCESS = 1024
+    pub DXGI_RESOURCE_PRIORITY_MINIMUM = 671088640
+    pub DXGI_RESOURCE_PRIORITY_LOW = 1342177280
+    pub DXGI_RESOURCE_PRIORITY_NORMAL = 2013265920
+    pub DXGI_RESOURCE_PRIORITY_HIGH = 2684354560
+    pub DXGI_RESOURCE_PRIORITY_MAXIMUM = 3355443200
+    pub DXGI_MAP_READ = 1
+    pub DXGI_MAP_WRITE = 2
+    pub DXGI_MAP_DISCARD = 4
+    pub DXGI_ENUM_MODES_INTERLACED = 1
+    pub DXGI_ENUM_MODES_SCALING = 2
+    pub DXGI_MAX_SWAP_CHAIN_BUFFERS = 16
+    pub DXGI_PRESENT_TEST = 1
+    pub DXGI_PRESENT_DO_NOT_SEQUENCE = 2
+    pub DXGI_PRESENT_RESTART = 4
+    pub DXGI_PRESENT_DO_NOT_WAIT = 8
+    pub DXGI_PRESENT_STEREO_PREFER_RIGHT = 16
+    pub DXGI_PRESENT_STEREO_TEMPORARY_MONO = 32
+    pub DXGI_PRESENT_RESTRICT_TO_OUTPUT = 64
+    pub DXGI_PRESENT_USE_DURATION = 256
+    pub DXGI_PRESENT_ALLOW_TEARING = 512
+    pub DXGI_MWA_NO_WINDOW_CHANGES = 1
+    pub DXGI_MWA_NO_ALT_ENTER = 2
+    pub DXGI_MWA_NO_PRINT_SCREEN = 4
+    pub DXGI_MWA_VALID = 7
+    pub DXGI_RESIDENCY_FULLY_RESIDENT = 1
+    pub DXGI_RESIDENCY_RESIDENT_IN_SHARED_MEMORY = 2
+    pub DXGI_RESIDENCY_EVICTED_TO_DISK = 3
+    pub DXGI_SWAP_EFFECT_DISCARD = 0
+    pub DXGI_SWAP_EFFECT_SEQUENTIAL = 1
+    pub DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL = 3
+    pub DXGI_SWAP_EFFECT_FLIP_DISCARD = 4
+    pub DXGI_SWAP_CHAIN_FLAG_NONPREROTATED = 1
+    pub DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH = 2
+    pub DXGI_SWAP_CHAIN_FLAG_GDI_COMPATIBLE = 4
+    pub DXGI_SWAP_CHAIN_FLAG_RESTRICTED_CONTENT = 8
+    pub DXGI_SWAP_CHAIN_FLAG_RESTRICT_SHARED_RESOURCE_DRIVER = 16
+    pub DXGI_SWAP_CHAIN_FLAG_DISPLAY_ONLY = 32
+    pub DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT = 64
+    pub DXGI_SWAP_CHAIN_FLAG_FOREGROUND_LAYER = 128
+    pub DXGI_SWAP_CHAIN_FLAG_FULLSCREEN_VIDEO = 256
+    pub DXGI_SWAP_CHAIN_FLAG_YUV_VIDEO = 512
+    pub DXGI_SWAP_CHAIN_FLAG_HW_PROTECTED = 1024
+    pub DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING = 2048
+    pub DXGI_SWAP_CHAIN_FLAG_RESTRICTED_TO_ALL_HOLOGRAPHIC_DISPLAYS = 4096
+    pub DXGI_ADAPTER_FLAG_NONE = 0
+    pub DXGI_ADAPTER_FLAG_REMOTE = 1
+    pub DXGI_ADAPTER_FLAG_SOFTWARE = 2
+    pub DXGI_ADAPTER_FLAG_FORCE_DWORD = -1
 }
-// left out, an address answered through a pointer: CreateDXGIFactory, CreateDXGIFactory1
+// left out, an address answered through a pointer: CreateDXGIFactory

@@ -1,0 +1,20 @@
+// COM's IDXGIObject, as the Windows SDK 10.0.26100.0 declares it in dxgi.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dxgi.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi/IDXGIObject {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IDXGIObject = host "IDXGIObject*"
+    axiom IDXGIObject ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDXGIObject) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2931961784, Data2 : 30451, Data3 : 17977, Data4 : array { 155, 224, 40, 235, 67, 166, 122, 46 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDXGIObject), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDXGIObject, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn SetPrivateData(This ∈ IDXGIObject, Name ∈ guiddef.GUID, pData ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pData) <= 2^32-1 ensure This' ↦ _ && pData' == pData && pData' ↦ _ { host expr call This[0][3](This, &Name, len(pData), pData) stdcall }
+    pub fn SetPrivateDataInterface(This ∈ IDXGIObject, Name ∈ guiddef.GUID, pUnknown ∈ Option(IUnknown.IUnknown)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pUnknown' ↦ _ { host expr call This[0][4](This, &Name, pUnknown) stdcall }
+    pub fn GetPrivateData(This ∈ IDXGIObject, Name ∈ guiddef.GUID, pDataSize ∈ minwindef.UINT inout, pData ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where pDataSize <= len(pData) ensure This' ↦ _ && pData' ↦ _ { host expr call This[0][5](This, &Name, &pDataSize, pData) stdcall }
+}
+// left out, an address answered through a pointer: GetParent

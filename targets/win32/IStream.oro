@@ -1,0 +1,26 @@
+// COM's IStream, as the Windows SDK 10.0.26100.0 declares it in objidlbase.h: each method's place and prototype are its line of gauntlet/stdlib/win32/objidlbase.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/objidlbase/IStream {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/objidlbase
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IStream = host "IStream*"
+    axiom IStream ⊆ `windows/objidlbase/ISequentialStream`.ISequentialStream ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IStream) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 12, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IStream), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IStream, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn Seek(This ∈ IStream, dlibMove ∈ winnt.LARGE_INTEGER, dwOrigin ∈ minwindef.DWORD) (plibNewPosition ∈ winnt.ULARGE_INTEGER, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, dlibMove, dwOrigin, &plibNewPosition) stdcall }
+    pub fn SetSize(This ∈ IStream, libNewSize ∈ winnt.ULARGE_INTEGER) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, libNewSize) stdcall }
+    pub fn CopyTo(This ∈ IStream, pstm ∈ IStream, cb ∈ winnt.ULARGE_INTEGER) (pcbRead ∈ winnt.ULARGE_INTEGER, pcbWritten ∈ winnt.ULARGE_INTEGER, r ∈ winnt.HRESULT) ensure This' ↦ _ && pstm' ↦ _ { host expr call This[0][7](This, pstm, cb, &pcbRead, &pcbWritten) stdcall }
+    pub fn Commit(This ∈ IStream, grfCommitFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This, grfCommitFlags) stdcall }
+    pub fn Revert(This ∈ IStream) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This) stdcall }
+    pub fn LockRegion(This ∈ IStream, libOffset ∈ winnt.ULARGE_INTEGER, cb ∈ winnt.ULARGE_INTEGER, dwLockType ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This, libOffset, cb, dwLockType) stdcall }
+    pub fn UnlockRegion(This ∈ IStream, libOffset ∈ winnt.ULARGE_INTEGER, cb ∈ winnt.ULARGE_INTEGER, dwLockType ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This, libOffset, cb, dwLockType) stdcall }
+    pub fn Stat(This ∈ IStream, grfStatFlag ∈ minwindef.DWORD) (pstatstg ∈ objidlbase.STATSTG, r ∈ winnt.HRESULT) where (grfStatFlag == 1) ensure This' ↦ _ { host expr call This[0][12](This, &pstatstg, grfStatFlag) stdcall }
+    pub fn Clone(This ∈ IStream) (ppstm ∈ Option(IStream), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppstm ↦ This { host expr call This[0][13](This, &ppstm) stdcall }
+}

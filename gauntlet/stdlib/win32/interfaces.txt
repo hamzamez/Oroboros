@@ -11,3 +11,26 @@ IRegisteredTask
 class TaskScheduler ITaskService
 ISequentialStream
 IXmlReader
+# DXGI, for examples/win/adapters.oro: the factory lists the adapters, an adapter its outputs; a base before what extends it
+IDXGIObject
+IDXGIFactory
+IDXGIFactory1
+IDXGIAdapter
+IDXGIAdapter1
+IDXGIOutput
+# Direct2D, DirectWrite and WIC, for examples/win/card.oro: a picture in memory, what draws on it, a line of text's font, and the file's encoder; a base before what extends it
+IStream
+IWICBitmapSource
+IWICBitmap
+IWICStream
+IWICBitmapFrameEncode
+IWICBitmapEncoder
+IWICImagingFactory
+class WICImagingFactory IWICImagingFactory
+ID2D1Resource
+ID2D1Brush
+ID2D1SolidColorBrush
+ID2D1RenderTarget
+ID2D1Factory
+IDWriteTextFormat
+IDWriteFactory

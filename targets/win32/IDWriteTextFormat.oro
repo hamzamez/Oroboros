@@ -1,0 +1,42 @@
+// COM's IDWriteTextFormat, as the Windows SDK 10.0.26100.0 declares it in dwrite.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dwrite.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dwrite/IDWriteTextFormat {
+    use result
+    use windows/basetsd
+    use windows/dwrite
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IDWriteTextFormat = host "IDWriteTextFormat*"
+    axiom IDWriteTextFormat ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDWriteTextFormat) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2626709528, Data2 : 12759, Data3 : 20435, Data4 : array { 161, 81, 124, 94, 34, 93, 181, 90 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDWriteTextFormat), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDWriteTextFormat, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn SetTextAlignment(This ∈ IDWriteTextFormat, textAlignment ∈ dwrite.DWRITE_TEXT_ALIGNMENT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][3](This, textAlignment) stdcall }
+    pub fn SetParagraphAlignment(This ∈ IDWriteTextFormat, paragraphAlignment ∈ dwrite.DWRITE_PARAGRAPH_ALIGNMENT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, paragraphAlignment) stdcall }
+    pub fn SetWordWrapping(This ∈ IDWriteTextFormat, wordWrapping ∈ dwrite.DWRITE_WORD_WRAPPING) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, wordWrapping) stdcall }
+    pub fn SetReadingDirection(This ∈ IDWriteTextFormat, readingDirection ∈ dwrite.DWRITE_READING_DIRECTION) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, readingDirection) stdcall }
+    pub fn SetFlowDirection(This ∈ IDWriteTextFormat, flowDirection ∈ dwrite.DWRITE_FLOW_DIRECTION) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, flowDirection) stdcall }
+    pub fn SetIncrementalTabStop(This ∈ IDWriteTextFormat, incrementalTabStop ∈ minwindef.FLOAT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This, incrementalTabStop) stdcall }
+    pub fn SetTrimming(This ∈ IDWriteTextFormat, trimmingOptions ∈ dwrite.DWRITE_TRIMMING, trimmingSign ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This, &trimmingOptions, trimmingSign) stdcall }
+    pub fn SetLineSpacing(This ∈ IDWriteTextFormat, lineSpacingMethod ∈ dwrite.DWRITE_LINE_SPACING_METHOD, lineSpacing ∈ minwindef.FLOAT, baseline ∈ minwindef.FLOAT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This, lineSpacingMethod, lineSpacing, baseline) stdcall }
+    pub fn GetTextAlignment(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_TEXT_ALIGNMENT) ensure This' ↦ _ { host expr call This[0][11](This) stdcall }
+    pub fn GetParagraphAlignment(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_PARAGRAPH_ALIGNMENT) ensure This' ↦ _ { host expr call This[0][12](This) stdcall }
+    pub fn GetWordWrapping(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_WORD_WRAPPING) ensure This' ↦ _ { host expr call This[0][13](This) stdcall }
+    pub fn GetReadingDirection(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_READING_DIRECTION) ensure This' ↦ _ { host expr call This[0][14](This) stdcall }
+    pub fn GetFlowDirection(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_FLOW_DIRECTION) ensure This' ↦ _ { host expr call This[0][15](This) stdcall }
+    pub fn GetIncrementalTabStop(This ∈ IDWriteTextFormat) (r ∈ minwindef.FLOAT) ensure This' ↦ _ { host expr call This[0][16](This) stdcall }
+    pub fn GetLineSpacing(This ∈ IDWriteTextFormat) (lineSpacingMethod ∈ dwrite.DWRITE_LINE_SPACING_METHOD, lineSpacing ∈ minwindef.FLOAT, baseline ∈ minwindef.FLOAT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][18](This, &lineSpacingMethod, &lineSpacing, &baseline) stdcall }
+    pub fn GetFontFamilyNameLength(This ∈ IDWriteTextFormat) (r ∈ basetsd.UINT32) ensure This' ↦ _ { host expr call This[0][20](This) stdcall }
+    pub fn GetFontFamilyName(This ∈ IDWriteTextFormat, fontFamilyName ∈ Array(0..255) inout, nameSize ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) where 2 * nameSize <= len(fontFamilyName) ensure This' ↦ _ && fontFamilyName' ↦ _ { host expr call This[0][21](This, fontFamilyName, nameSize) stdcall }
+    pub fn GetFontWeight(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_FONT_WEIGHT) ensure This' ↦ _ { host expr call This[0][22](This) stdcall }
+    pub fn GetFontStyle(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_FONT_STYLE) ensure This' ↦ _ { host expr call This[0][23](This) stdcall }
+    pub fn GetFontStretch(This ∈ IDWriteTextFormat) (r ∈ dwrite.DWRITE_FONT_STRETCH) ensure This' ↦ _ { host expr call This[0][24](This) stdcall }
+    pub fn GetFontSize(This ∈ IDWriteTextFormat) (r ∈ minwindef.FLOAT) ensure This' ↦ _ { host expr call This[0][25](This) stdcall }
+    pub fn GetLocaleNameLength(This ∈ IDWriteTextFormat) (r ∈ basetsd.UINT32) ensure This' ↦ _ { host expr call This[0][26](This) stdcall }
+    pub fn GetLocaleName(This ∈ IDWriteTextFormat, localeName ∈ Array(0..255) inout, nameSize ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) where 2 * nameSize <= len(localeName) ensure This' ↦ _ && localeName' ↦ _ { host expr call This[0][27](This, localeName, nameSize) stdcall }
+}
+// left out, a COM interface: GetFontCollection, GetTrimming

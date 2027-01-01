@@ -1,0 +1,72 @@
+// THE GRAPHICS ADAPTERS of this machine, as DXGI lists them: each one's name, its memory, and the displays it has, each with its size and its place on the desktop.
+//
+//   oro run examples/win/adapters.oro
+//
+// A list is asked for one by one, from 0, and DXGI_ERROR_NOT_FOUND is its end and no failure; any other negative answer is one, and is said. Nothing here is given back by hand: an adapter, a display and the factory are
+// each ended after their last use. Windows' own software adapter is among the adapters, and has no display.
+use io
+use result
+use windows/dxgi
+use windows/dxgi/IDXGIAdapter
+use windows/dxgi/IDXGIAdapter1
+use windows/dxgi/IDXGIFactory1
+use windows/dxgi/IDXGIOutput
+use windows/stringapiset
+use windows/windef
+use windows/winerror
+
+// the text of the letters before the first zero
+fn text(b ∈ Array(0..255)) (String) { stringapiset.narrow(b, stringapiset.units(b)) }
+
+fn megabytes(n ∈ 0..2^64-1) (String) { decimal(n / 2^20) ++ " MB" }
+
+fn box(r ∈ windef.RECT) (String) { decimal(r.right - r.left) ++ "x" ++ decimal(r.bottom - r.top) ++ " at " ++ decimal(r.left) ++ "," ++ decimal(r.top) }
+
+fn stopped(what ∈ String, hr ∈ Int) () { if hr == winerror.DXGI_ERROR_NOT_FOUND { () } else { io.print_line("stopped at " ++ what ++ ": " ++ decimal(hr)) } }
+
+fn displays(a ∈ IDXGIAdapter1.IDXGIAdapter1) () {
+    loop i = 0 {
+        i >= 1000 -> ()
+        else -> {
+            (o, hr) = IDXGIAdapter.EnumOutputs(a, i)
+            case o {
+                'none -> stopped("a display", hr)
+                'some(o) -> {
+                    (d, hr) = IDXGIOutput.GetDesc(o)
+                    if hr < 0 { stopped("a display's description", hr) } else {
+                        io.print_line("  " ++ text(d.DeviceName) ++ ": " ++ box(d.DesktopCoordinates) ++ (if d.AttachedToDesktop != 0 { "" } else { ", off" }))
+                    }
+                    again(i + 1)
+                }
+            }
+        }
+    }
+}
+
+fn adapters(f ∈ IDXGIFactory1.IDXGIFactory1) (Nat) {
+    loop i = 0 {
+        i >= 1000 -> i
+        else -> {
+            (a, hr) = IDXGIFactory1.EnumAdapters1(f, i)
+            case a {
+                'none -> { stopped("an adapter", hr); i }
+                'some(a) -> {
+                    (d, hr) = IDXGIAdapter1.GetDesc1(a)
+                    if hr < 0 { stopped("an adapter's description", hr) } else {
+                        io.print_line(text(d.Description) ++ ": " ++ megabytes(d.DedicatedVideoMemory) ++ " of its own, " ++ megabytes(d.SharedSystemMemory) ++ " shared"
+                            ++ (if (d.Flags & dxgi.DXGI_ADAPTER_FLAG_SOFTWARE) != 0 { ", software" } else { "" }))
+                    }
+                    displays(a)
+                    again(i + 1)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    case dxgi.new() {
+        result.'ok(f) -> io.print_line(decimal(adapters(f)) ++ " adapters")
+        result.'err(hr) -> io.print_line("no factory: " ++ decimal(hr))
+    }
+}

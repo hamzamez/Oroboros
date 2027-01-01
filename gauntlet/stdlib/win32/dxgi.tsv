@@ -1,9 +1,106 @@
 fn	CreateDXGIFactory	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory(const IID *const riid, _COM_Outptr_ void **ppFactory)
 fn	CreateDXGIFactory1	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory1(const IID *const riid, _COM_Outptr_ void **ppFactory)
+interface	IDXGIObject	iid=aec22fb8-76f3-4639-9be0-28eb43a67a2e base=IUnknown	
+method	IDXGIObject.SetPrivateData	place=3	HRESULT __stdcall IDXGIObject_SetPrivateData(IDXGIObject *This, _In_ const GUID *const Name, UINT DataSize, _In_reads_bytes_(DataSize) const void *pData)
+method	IDXGIObject.SetPrivateDataInterface	place=4	HRESULT __stdcall IDXGIObject_SetPrivateDataInterface(IDXGIObject *This, _In_ const GUID *const Name, _In_opt_ const IUnknown *pUnknown)
+method	IDXGIObject.GetPrivateData	place=5	HRESULT __stdcall IDXGIObject_GetPrivateData(IDXGIObject *This, _In_ const GUID *const Name, _Inout_ UINT *pDataSize, _Out_writes_bytes_(*pDataSize) void *pData)
+method	IDXGIObject.GetParent	place=6	HRESULT __stdcall IDXGIObject_GetParent(IDXGIObject *This, _In_ const IID *const riid, _COM_Outptr_ void **ppParent)
+interface	IDXGIFactory	iid=7b7166ec-21c7-44ae-b21a-c9ae321ae369 base=IDXGIObject	
+method	IDXGIFactory.EnumAdapters	place=7	HRESULT __stdcall IDXGIFactory_EnumAdapters(IDXGIFactory *This, UINT Adapter, _COM_Outptr_ IDXGIAdapter **ppAdapter)
+method	IDXGIFactory.MakeWindowAssociation	place=8	HRESULT __stdcall IDXGIFactory_MakeWindowAssociation(IDXGIFactory *This, HWND WindowHandle, UINT Flags)
+method	IDXGIFactory.GetWindowAssociation	place=9	HRESULT __stdcall IDXGIFactory_GetWindowAssociation(IDXGIFactory *This, _Out_ HWND *pWindowHandle)
+method	IDXGIFactory.CreateSwapChain	place=10	HRESULT __stdcall IDXGIFactory_CreateSwapChain(IDXGIFactory *This, _In_ IUnknown *pDevice, _In_ DXGI_SWAP_CHAIN_DESC *pDesc, _COM_Outptr_ IDXGISwapChain **ppSwapChain)
+method	IDXGIFactory.CreateSoftwareAdapter	place=11	HRESULT __stdcall IDXGIFactory_CreateSoftwareAdapter(IDXGIFactory *This, HMODULE Module, _COM_Outptr_ IDXGIAdapter **ppAdapter)
+interface	IDXGIFactory1	iid=770aae78-f26f-4dba-a829-253c83d1b387 base=IDXGIFactory	
+method	IDXGIFactory1.EnumAdapters1	place=12	HRESULT __stdcall IDXGIFactory1_EnumAdapters1(IDXGIFactory1 *This, UINT Adapter, _COM_Outptr_ IDXGIAdapter1 **ppAdapter)
+method	IDXGIFactory1.IsCurrent	place=13	BOOL __stdcall IDXGIFactory1_IsCurrent(IDXGIFactory1 *This)
+interface	IDXGIAdapter	iid=2411e7e1-12ac-4ccf-bd14-9798e8534dc0 base=IDXGIObject	
+method	IDXGIAdapter.EnumOutputs	place=7	HRESULT __stdcall IDXGIAdapter_EnumOutputs(IDXGIAdapter *This, UINT Output, _COM_Outptr_ IDXGIOutput **ppOutput)
+method	IDXGIAdapter.GetDesc	place=8	HRESULT __stdcall IDXGIAdapter_GetDesc(IDXGIAdapter *This, _Out_ DXGI_ADAPTER_DESC *pDesc)
+method	IDXGIAdapter.CheckInterfaceSupport	place=9	HRESULT __stdcall IDXGIAdapter_CheckInterfaceSupport(IDXGIAdapter *This, _In_ const GUID *const InterfaceName, _Out_ LARGE_INTEGER *pUMDVersion)
+interface	IDXGIAdapter1	iid=29038f61-3839-4626-91fd-086879011a05 base=IDXGIAdapter	
+method	IDXGIAdapter1.GetDesc1	place=10	HRESULT __stdcall IDXGIAdapter1_GetDesc1(IDXGIAdapter1 *This, _Out_ DXGI_ADAPTER_DESC1 *pDesc)
+interface	IDXGIOutput	iid=ae02eedb-c735-4690-8d52-5a8dc20213aa base=IDXGIObject	
+method	IDXGIOutput.GetDesc	place=7	HRESULT __stdcall IDXGIOutput_GetDesc(IDXGIOutput *This, _Out_ DXGI_OUTPUT_DESC *pDesc)
+method	IDXGIOutput.GetDisplayModeList	place=8	HRESULT __stdcall IDXGIOutput_GetDisplayModeList(IDXGIOutput *This, DXGI_FORMAT EnumFormat, UINT Flags, _Inout_ UINT *pNumModes, _Out_writes_to_opt_(*pNumModes, *pNumModes) DXGI_MODE_DESC *pDesc)
+method	IDXGIOutput.FindClosestMatchingMode	place=9	HRESULT __stdcall IDXGIOutput_FindClosestMatchingMode(IDXGIOutput *This, _In_ const DXGI_MODE_DESC *pModeToMatch, _Out_ DXGI_MODE_DESC *pClosestMatch, _In_opt_ IUnknown *pConcernedDevice)
+method	IDXGIOutput.WaitForVBlank	place=10	HRESULT __stdcall IDXGIOutput_WaitForVBlank(IDXGIOutput *This)
+method	IDXGIOutput.TakeOwnership	place=11	HRESULT __stdcall IDXGIOutput_TakeOwnership(IDXGIOutput *This, _In_ IUnknown *pDevice, BOOL Exclusive)
+method	IDXGIOutput.ReleaseOwnership	place=12	void __stdcall IDXGIOutput_ReleaseOwnership(IDXGIOutput *This)
+method	IDXGIOutput.GetGammaControlCapabilities	place=13	HRESULT __stdcall IDXGIOutput_GetGammaControlCapabilities(IDXGIOutput *This, _Out_ DXGI_GAMMA_CONTROL_CAPABILITIES *pGammaCaps)
+method	IDXGIOutput.SetGammaControl	place=14	HRESULT __stdcall IDXGIOutput_SetGammaControl(IDXGIOutput *This, _In_ const DXGI_GAMMA_CONTROL *pArray)
+method	IDXGIOutput.GetGammaControl	place=15	HRESULT __stdcall IDXGIOutput_GetGammaControl(IDXGIOutput *This, _Out_ DXGI_GAMMA_CONTROL *pArray)
+method	IDXGIOutput.SetDisplaySurface	place=16	HRESULT __stdcall IDXGIOutput_SetDisplaySurface(IDXGIOutput *This, _In_ IDXGISurface *pScanoutSurface)
+method	IDXGIOutput.GetDisplaySurfaceData	place=17	HRESULT __stdcall IDXGIOutput_GetDisplaySurfaceData(IDXGIOutput *This, _In_ IDXGISurface *pDestination)
+method	IDXGIOutput.GetFrameStatistics	place=18	HRESULT __stdcall IDXGIOutput_GetFrameStatistics(IDXGIOutput *This, _Out_ DXGI_FRAME_STATISTICS *pStats)
+type	IDXGIObject		typedef struct IDXGIObject IDXGIObject
 type	IDXGISurface		typedef struct IDXGISurface IDXGISurface
 type	IDXGIAdapter		typedef struct IDXGIAdapter IDXGIAdapter
+type	IDXGIOutput		typedef struct IDXGIOutput IDXGIOutput
 type	IDXGISwapChain		typedef struct IDXGISwapChain IDXGISwapChain
+type	IDXGIFactory		typedef struct IDXGIFactory IDXGIFactory
 type	IDXGIDevice		typedef struct IDXGIDevice IDXGIDevice
+type	IDXGIFactory1		typedef struct IDXGIFactory1 IDXGIFactory1
+type	IDXGIAdapter1		typedef struct IDXGIAdapter1 IDXGIAdapter1
 type	DXGI_USAGE		typedef UINT DXGI_USAGE
+type	DXGI_FRAME_STATISTICS		typedef struct DXGI_FRAME_STATISTICS { UINT PresentCount; UINT PresentRefreshCount; UINT SyncRefreshCount; LARGE_INTEGER SyncQPCTime; LARGE_INTEGER SyncGPUTime; } DXGI_FRAME_STATISTICS
+type	DXGI_ADAPTER_DESC		typedef struct DXGI_ADAPTER_DESC { WCHAR Description[128]; UINT VendorId; UINT DeviceId; UINT SubSysId; UINT Revision; SIZE_T DedicatedVideoMemory; SIZE_T DedicatedSystemMemory; SIZE_T SharedSystemMemory; LUID AdapterLuid; } DXGI_ADAPTER_DESC
+type	DXGI_OUTPUT_DESC		typedef struct DXGI_OUTPUT_DESC { WCHAR DeviceName[32]; RECT DesktopCoordinates; BOOL AttachedToDesktop; DXGI_MODE_ROTATION Rotation; HMONITOR Monitor; } DXGI_OUTPUT_DESC
 type	DXGI_SWAP_EFFECT		typedef enum DXGI_SWAP_EFFECT { DXGI_SWAP_EFFECT_DISCARD = 0, DXGI_SWAP_EFFECT_SEQUENTIAL = 1, DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL = 3, DXGI_SWAP_EFFECT_FLIP_DISCARD = 4 } DXGI_SWAP_EFFECT
 type	DXGI_SWAP_CHAIN_DESC		typedef struct DXGI_SWAP_CHAIN_DESC { DXGI_MODE_DESC BufferDesc; DXGI_SAMPLE_DESC SampleDesc; DXGI_USAGE BufferUsage; UINT BufferCount; HWND OutputWindow; BOOL Windowed; DXGI_SWAP_EFFECT SwapEffect; UINT Flags; } DXGI_SWAP_CHAIN_DESC
+type	DXGI_ADAPTER_DESC1		typedef struct DXGI_ADAPTER_DESC1 { WCHAR Description[128]; UINT VendorId; UINT DeviceId; UINT SubSysId; UINT Revision; SIZE_T DedicatedVideoMemory; SIZE_T DedicatedSystemMemory; SIZE_T SharedSystemMemory; LUID AdapterLuid; UINT Flags; } DXGI_ADAPTER_DESC1
+const	DXGI_USAGE_SHADER_INPUT	16
+const	DXGI_USAGE_RENDER_TARGET_OUTPUT	32
+const	DXGI_USAGE_BACK_BUFFER	64
+const	DXGI_USAGE_SHARED	128
+const	DXGI_USAGE_READ_ONLY	256
+const	DXGI_USAGE_DISCARD_ON_PRESENT	512
+const	DXGI_USAGE_UNORDERED_ACCESS	1024
+const	DXGI_RESOURCE_PRIORITY_MINIMUM	671088640
+const	DXGI_RESOURCE_PRIORITY_LOW	1342177280
+const	DXGI_RESOURCE_PRIORITY_NORMAL	2013265920
+const	DXGI_RESOURCE_PRIORITY_HIGH	2684354560
+const	DXGI_RESOURCE_PRIORITY_MAXIMUM	3355443200
+const	DXGI_MAP_READ	1
+const	DXGI_MAP_WRITE	2
+const	DXGI_MAP_DISCARD	4
+const	DXGI_ENUM_MODES_INTERLACED	1
+const	DXGI_ENUM_MODES_SCALING	2
+const	DXGI_MAX_SWAP_CHAIN_BUFFERS	16
+const	DXGI_PRESENT_TEST	1
+const	DXGI_PRESENT_DO_NOT_SEQUENCE	2
+const	DXGI_PRESENT_RESTART	4
+const	DXGI_PRESENT_DO_NOT_WAIT	8
+const	DXGI_PRESENT_STEREO_PREFER_RIGHT	16
+const	DXGI_PRESENT_STEREO_TEMPORARY_MONO	32
+const	DXGI_PRESENT_RESTRICT_TO_OUTPUT	64
+const	DXGI_PRESENT_USE_DURATION	256
+const	DXGI_PRESENT_ALLOW_TEARING	512
+const	DXGI_MWA_NO_WINDOW_CHANGES	1
+const	DXGI_MWA_NO_ALT_ENTER	2
+const	DXGI_MWA_NO_PRINT_SCREEN	4
+const	DXGI_MWA_VALID	7
+const	DXGI_RESIDENCY_FULLY_RESIDENT	1
+const	DXGI_RESIDENCY_RESIDENT_IN_SHARED_MEMORY	2
+const	DXGI_RESIDENCY_EVICTED_TO_DISK	3
+const	DXGI_SWAP_EFFECT_DISCARD	0
+const	DXGI_SWAP_EFFECT_SEQUENTIAL	1
+const	DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL	3
+const	DXGI_SWAP_EFFECT_FLIP_DISCARD	4
+const	DXGI_SWAP_CHAIN_FLAG_NONPREROTATED	1
+const	DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH	2
+const	DXGI_SWAP_CHAIN_FLAG_GDI_COMPATIBLE	4
+const	DXGI_SWAP_CHAIN_FLAG_RESTRICTED_CONTENT	8
+const	DXGI_SWAP_CHAIN_FLAG_RESTRICT_SHARED_RESOURCE_DRIVER	16
+const	DXGI_SWAP_CHAIN_FLAG_DISPLAY_ONLY	32
+const	DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT	64
+const	DXGI_SWAP_CHAIN_FLAG_FOREGROUND_LAYER	128
+const	DXGI_SWAP_CHAIN_FLAG_FULLSCREEN_VIDEO	256
+const	DXGI_SWAP_CHAIN_FLAG_YUV_VIDEO	512
+const	DXGI_SWAP_CHAIN_FLAG_HW_PROTECTED	1024
+const	DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING	2048
+const	DXGI_SWAP_CHAIN_FLAG_RESTRICTED_TO_ALL_HOLOGRAPHIC_DISPLAYS	4096
+const	DXGI_ADAPTER_FLAG_NONE	0
+const	DXGI_ADAPTER_FLAG_REMOTE	1
+const	DXGI_ADAPTER_FLAG_SOFTWARE	2
+const	DXGI_ADAPTER_FLAG_FORCE_DWORD	-1

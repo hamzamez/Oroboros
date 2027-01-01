@@ -1,0 +1,19 @@
+// COM's ID2D1Brush, as the Windows SDK 10.0.26100.0 declares it in d2d1.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d2d1.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1/ID2D1Brush {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID2D1Brush = host "ID2D1Brush*"
+    axiom ID2D1Brush ⊆ `windows/d2d1/ID2D1Resource`.ID2D1Resource ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID2D1Brush) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 752420520, Data2 : 4834, Data3 : 4572, Data4 : array { 159, 237, 0, 17, 67, 160, 85, 249 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID2D1Brush), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID2D1Brush, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn SetOpacity(This ∈ ID2D1Brush, opacity ∈ minwindef.FLOAT) () ensure This' ↦ _ { host stmt call This[0][4](This, opacity) stdcall }
+    pub fn GetOpacity(This ∈ ID2D1Brush) (r ∈ minwindef.FLOAT) ensure This' ↦ _ { host expr call This[0][6](This) stdcall }
+}
+// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: GetTransform, SetTransform

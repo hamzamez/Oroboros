@@ -1,0 +1,18 @@
+// COM's ID2D1SolidColorBrush, as the Windows SDK 10.0.26100.0 declares it in d2d1.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d2d1.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1/ID2D1SolidColorBrush {
+    use result
+    use windows/dxgitype
+    use windows/guiddef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID2D1SolidColorBrush = host "ID2D1SolidColorBrush*"
+    axiom ID2D1SolidColorBrush ⊆ `windows/d2d1/ID2D1Brush`.ID2D1Brush ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID2D1SolidColorBrush) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 752420521, Data2 : 4834, Data3 : 4572, Data4 : array { 159, 237, 0, 17, 67, 160, 85, 249 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID2D1SolidColorBrush), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID2D1SolidColorBrush, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn SetColor(This ∈ ID2D1SolidColorBrush, color ∈ dxgitype.D3DCOLORVALUE) () ensure This' ↦ _ { host stmt call This[0][8](This, &color) stdcall }
+    pub fn GetColor(This ∈ ID2D1SolidColorBrush) (answer ∈ dxgitype.D3DCOLORVALUE) ensure This' ↦ _ { host stmt call This[0][9](This, &answer) stdcall }
+}

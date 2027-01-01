@@ -652,6 +652,9 @@ var readByAPerson = map[string]string{
 	"CryptVerifyDetachedMessageSignature": "what was signed is a table of pieces, the target's of one, and the signer's certificate is given",
 
 	"CreateXmlReader":                   "it answers an object of the interface its first argument names, a `void **`",
+	"CreateDXGIFactory1":                "it answers an object of the interface its first argument names, a `void **`",
+	"D2D1CreateFactory":                 "it answers an object of the interface its second argument names, a `void **`",
+	"DWriteCreateFactory":               "it answers an object of the interface its second argument names, which its type says is an IUnknown",
 	"GetSecurityDescriptorDacl":         "it answers where a list is inside the descriptor it is given, `_Outptr_` of a PACL, read by a fold and given to nobody",
 	"DuplicateHandle":                   "a handle it writes, `_Outptr_` of an LPHANDLE, which the survey reads as an address",
 	"DnsQuery_UTF8":                     "a list it makes, which DnsFree gives back, read here record by record",

@@ -1,0 +1,24 @@
+// COM's IDXGIFactory, as the Windows SDK 10.0.26100.0 declares it in dxgi.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dxgi.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi/IDXGIFactory {
+    use result
+    use windows/dxgi
+    use windows/dxgi/IDXGIAdapter
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/windef
+    use windows/winnt
+    pub set IDXGIFactory = host "IDXGIFactory*"
+    axiom IDXGIFactory ⊆ `windows/dxgi/IDXGIObject`.IDXGIObject ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDXGIFactory) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2071029484, Data2 : 8647, Data3 : 17582, Data4 : array { 178, 26, 201, 174, 50, 26, 227, 105 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDXGIFactory), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDXGIFactory, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn EnumAdapters(This ∈ IDXGIFactory, Adapter ∈ minwindef.UINT) (ppAdapter ∈ Option(IDXGIAdapter.IDXGIAdapter), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppAdapter ↦ This { host expr call This[0][7](This, Adapter, &ppAdapter) stdcall }
+    pub fn MakeWindowAssociation(This ∈ IDXGIFactory, WindowHandle ∈ windef.HWND, Flags ∈ minwindef.UINT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This, WindowHandle, Flags) stdcall }
+    pub fn GetWindowAssociation(This ∈ IDXGIFactory) (pWindowHandle ∈ Option(windef.HWND), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This, &pWindowHandle) stdcall }
+    pub fn CreateSoftwareAdapter(This ∈ IDXGIFactory, Module ∈ minwindef.HMODULE) (ppAdapter ∈ Option(IDXGIAdapter.IDXGIAdapter), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppAdapter ↦ This { host expr call This[0][11](This, Module, &ppAdapter) stdcall }
+}
+// left out, a COM interface: CreateSwapChain

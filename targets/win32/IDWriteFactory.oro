@@ -1,0 +1,25 @@
+// COM's IDWriteFactory, as the Windows SDK 10.0.26100.0 declares it in dwrite.h: each method's place and prototype are its line of gauntlet/stdlib/win32/dwrite.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dwrite/IDWriteFactory {
+    use result
+    use windows/basetsd
+    use windows/d2d1
+    use windows/dcommon
+    use windows/dwrite
+    use windows/dwrite/IDWriteTextFormat
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/windef
+    use windows/winnt
+    pub set IDWriteFactory = host "IDWriteFactory*"
+    axiom IDWriteFactory ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IDWriteFactory) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 3092901466, Data2 : 55352, Data3 : 19291, Data4 : array { 162, 232, 26, 220, 125, 147, 219, 72 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IDWriteFactory), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IDWriteFactory, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn CreateTextFormat(This ∈ IDWriteFactory, fontFamilyName ∈ Array(0..255), fontCollection ∈ Option(ptr), fontWeight ∈ dwrite.DWRITE_FONT_WEIGHT, fontStyle ∈ dwrite.DWRITE_FONT_STYLE, fontStretch ∈ dwrite.DWRITE_FONT_STRETCH, fontSize ∈ minwindef.FLOAT, localeName ∈ Array(0..255)) (textFormat ∈ Option(IDWriteTextFormat.IDWriteTextFormat), r ∈ winnt.HRESULT) where len(fontFamilyName) >= 2 && len(fontFamilyName) % 2 == 0 && fontFamilyName[len(fontFamilyName)-1] == 0 && fontFamilyName[len(fontFamilyName)-2] == 0 && len(localeName) >= 2 && len(localeName) % 2 == 0 && localeName[len(localeName)-1] == 0 && localeName[len(localeName)-2] == 0 ensure This' ↦ _ && fontFamilyName' == fontFamilyName && localeName' == localeName && textFormat ↦ This && fontFamilyName' ↦ _ && localeName' ↦ _ { host expr call This[0][15](This, fontFamilyName, fontCollection, fontWeight, fontStyle, fontStretch, fontSize, localeName, &textFormat) stdcall }
+}
+// left out, a COM interface: CreateCustomFontCollection, CreateCustomFontFileReference, CreateCustomRenderingParams, CreateEllipsisTrimmingSign, CreateFontFileReference, CreateGdiCompatibleTextLayout, CreateGlyphRunAnalysis, CreateMonitorRenderingParams, CreateNumberSubstitution, CreateRenderingParams, CreateTextAnalyzer, CreateTextLayout, CreateTypography, GetGdiInterop, GetSystemFontCollection, RegisterFontCollectionLoader, RegisterFontFileLoader, UnregisterFontCollectionLoader, UnregisterFontFileLoader
+// left out, a table of addresses: CreateFontFace

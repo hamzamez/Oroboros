@@ -1,0 +1,34 @@
+// COM's IWICImagingFactory, as the Windows SDK 10.0.26100.0 declares it in wincodec.h: each method's place and prototype are its line of gauntlet/stdlib/win32/wincodec.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec/IWICImagingFactory {
+    use result
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/objidlbase/IStream
+    use windows/unknwnbase/IUnknown
+    use windows/wincodec
+    use windows/wincodec/IWICBitmap
+    use windows/wincodec/IWICBitmapEncoder
+    use windows/wincodec/IWICBitmapSource
+    use windows/wincodec/IWICStream
+    use windows/windef
+    use windows/winnt
+    pub set IWICImagingFactory = host "IWICImagingFactory*"
+    axiom IWICImagingFactory ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IWICImagingFactory) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 3965634729, Data2 : 50069, Data3 : 17172, Data4 : array { 156, 119, 84, 215, 169, 53, 255, 112 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IWICImagingFactory), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IWICImagingFactory, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn CreateEncoder(This ∈ IWICImagingFactory, guidContainerFormat ∈ guiddef.GUID, pguidVendor ∈ Option(ptr)) (ppIEncoder ∈ Option(IWICBitmapEncoder.IWICBitmapEncoder), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIEncoder ↦ This { host expr call This[0][8](This, &guidContainerFormat, pguidVendor, &ppIEncoder) stdcall }
+    pub fn CreateEncoder_pguidVendor(This ∈ IWICImagingFactory, guidContainerFormat ∈ guiddef.GUID, pguidVendor ∈ guiddef.GUID) (ppIEncoder ∈ Option(IWICBitmapEncoder.IWICBitmapEncoder), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIEncoder ↦ This { host expr call This[0][8](This, &guidContainerFormat, &pguidVendor, &ppIEncoder) stdcall }
+    pub fn CreateStream(This ∈ IWICImagingFactory) (ppIWICStream ∈ Option(IWICStream.IWICStream), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIWICStream ↦ This { host expr call This[0][14](This, &ppIWICStream) stdcall }
+    pub fn CreateBitmap(This ∈ IWICImagingFactory, uiWidth ∈ minwindef.UINT, uiHeight ∈ minwindef.UINT, pixelFormat ∈ guiddef.GUID, option ∈ wincodec.WICBitmapCreateCacheOption) (ppIBitmap ∈ Option(IWICBitmap.IWICBitmap), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIBitmap ↦ This { host expr call This[0][17](This, uiWidth, uiHeight, &pixelFormat, option, &ppIBitmap) stdcall }
+    pub fn CreateBitmapFromSource(This ∈ IWICImagingFactory, pIBitmapSource ∈ Option(IWICBitmapSource.IWICBitmapSource), option ∈ wincodec.WICBitmapCreateCacheOption) (ppIBitmap ∈ Option(IWICBitmap.IWICBitmap), r ∈ winnt.HRESULT) ensure This' ↦ _ && pIBitmapSource' ↦ _ && ppIBitmap ↦ This { host expr call This[0][18](This, pIBitmapSource, option, &ppIBitmap) stdcall }
+    pub fn CreateBitmapFromSourceRect(This ∈ IWICImagingFactory, pIBitmapSource ∈ Option(IWICBitmapSource.IWICBitmapSource), x ∈ minwindef.UINT, y ∈ minwindef.UINT, width ∈ minwindef.UINT, height ∈ minwindef.UINT) (ppIBitmap ∈ Option(IWICBitmap.IWICBitmap), r ∈ winnt.HRESULT) ensure This' ↦ _ && pIBitmapSource' ↦ _ && ppIBitmap ↦ This { host expr call This[0][19](This, pIBitmapSource, x, y, width, height, &ppIBitmap) stdcall }
+    pub fn CreateBitmapFromHBITMAP(This ∈ IWICImagingFactory, hBitmap ∈ windef.HBITMAP, hPalette ∈ Option(windef.HPALETTE), options ∈ wincodec.WICBitmapAlphaChannelOption) (ppIBitmap ∈ Option(IWICBitmap.IWICBitmap), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIBitmap ↦ This { host expr call This[0][21](This, hBitmap, hPalette, options, &ppIBitmap) stdcall }
+    pub fn CreateBitmapFromHICON(This ∈ IWICImagingFactory, hIcon ∈ windef.HICON) (ppIBitmap ∈ Option(IWICBitmap.IWICBitmap), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIBitmap ↦ This { host expr call This[0][22](This, hIcon, &ppIBitmap) stdcall }
+}
+// left out, a COM interface: CreateBitmapClipper, CreateBitmapFlipRotator, CreateBitmapScaler, CreateColorContext, CreateColorTransformer, CreateComponentEnumerator, CreateComponentInfo, CreateDecoder, CreateDecoderFromFileHandle, CreateDecoderFromFilename, CreateDecoderFromStream, CreateFastMetadataEncoderFromDecoder, CreateFastMetadataEncoderFromFrameDecode, CreateFormatConverter, CreatePalette, CreateQueryWriter, CreateQueryWriterFromReader
+// left out, a count written SAL_name: CreateBitmapFromMemory

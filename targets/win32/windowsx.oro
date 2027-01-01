@@ -22,7 +22,7 @@ module windows/windowsx {
     pub fn SelectFont(dc ∈ windef.HDC, h ∈ windef.HFONT) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(font(o)) } }
     pub fn SelectBitmap(dc ∈ windef.HDC, h ∈ windef.HBITMAP) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(bitmap(o)) } }
 
-    // 0 where the handle is none of GDI's, or is selected into a context. Each is a declaration of its own and no call of wingdi.DeleteObject: the end that the compiler asks for is one of the kind made, and HGDIOBJ is a wider one
+    // 0 where the handle is none of GDI's, or is selected into a context. Each is a declaration of its own, so that what is said of a pen forgotten names DeletePen, beside wingdi.DeleteObject, which ends any
     pub fn DeletePen(h ∈ windef.HPEN) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
     pub fn DeleteBrush(h ∈ windef.HBRUSH) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
     pub fn DeleteFont(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }

@@ -47,7 +47,7 @@ module windows/wingdi {
     // another's, and what GetStockObject does is Windows': neither gives it, and it cannot be deleted. HGDIOBJ has the six kinds in it, so any is deleted here, and windowsx.oro has a name for each kind's.
     pub fn DeleteObject(h ∈ windef.HGDIOBJ) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
 
-    // A CONTEXT THE PROGRAM MADE is of a kind of its own, inside HDC, and is drawn on as any: DeleteDC takes one of those and no other, since its page says that one GetDC answered is not to be deleted. An HDC is what ReleaseDC takes, so one made is taken there too, which its page says is not to be done.
+    // A CONTEXT THE PROGRAM MADE is of a kind of its own, inside HDC, and is drawn on as any: DeleteDC takes one of those and no other, since its page says that one GetDC answered is not to be deleted. A window's is of winuser.WINDOWDC, inside HDC too, which ReleaseDC takes and no other.
     pub fn DeleteDC(d ∈ MADEDC) (r ∈ minwindef.BOOL) where d ↦ _ { host expr call DeleteDC stdcall lib "gdi32" }
     pub fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) ensure d' ↦ _ { host expr call GetDeviceCaps stdcall lib "gdi32" }
     pub fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) ensure d' ↦ _ { host expr call SetBkMode stdcall lib "gdi32" }

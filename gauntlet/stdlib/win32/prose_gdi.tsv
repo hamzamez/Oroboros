@@ -194,6 +194,7 @@ winuser.CreateIconIndirect	lent	piconinfo	its page: the system copies the two bi
 winuser.DestroyCursor	takes	hCursor	its page: it destroys the cursor
 winuser.DestroyIcon	takes	hIcon	its page: it destroys the icon
 winuser.DrawStateA	lent	hbrFore	a brush, by rule E
+winuser.GetDCEx	kind	- WINDOWDC	its page: ReleaseDC ends it, and DeleteDC's that DeleteDC must not
 winuser.GetDCEx	takes	hrgnClip	its page: the system assumes ownership of the region, and deletes it
 winuser.GetDCEx	gives	-	its page: ReleaseDC must be called
 winuser.GetIconInfo	gives	piconinfo.hbmMask	its page: the caller deletes these bitmaps
@@ -201,6 +202,7 @@ winuser.GetIconInfo	gives	piconinfo.hbmColor	its page: the caller deletes these 
 winuser.GetIconInfo	lent	hIcon	an icon, by rule E
 winuser.GetTabbedTextExtentA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
 winuser.GetUpdateRgn	lent	hRgn	a region, by rule E
+winuser.GetWindowDC	kind	- WINDOWDC	its page: ReleaseDC ends it, and DeleteDC's that DeleteDC must not
 winuser.GetWindowDC	gives	-	its page: ReleaseDC must be called
 winuser.GetWindowRgn	lent	hRgn	a region, by rule E
 winuser.GrayStringA	lent	hBrush	a brush, by rule E
@@ -216,3 +218,4 @@ winuser.SetSystemCursor	takes	hcur	its page: the system destroys the cursor, whi
 winuser.SetWindowRgn	takes	hRgn	its page: the system owns the region after, and deletes it
 winuser.TabbedTextOutA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
 winuser.ValidateRgn	lent	hRgn	a region, by rule E
+winuser.WINDOWDC	sub	windef.HDC	GetWindowDC's page: a device context, drawn on as any

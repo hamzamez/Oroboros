@@ -142,9 +142,10 @@ module windows/winuser {
         host expr call GetWindowTextA(w, b, len(b)) stdcall lib "user32"
     }
     // HDC GetDC(_In_opt_ HWND hWnd): the window's device context, the screen's for none; NULL on failure. int ReleaseDC(_In_opt_ HWND
-    // hWnd, _In_ HDC hDC) gives it back: 1 where it did.
-    pub fn GetDC(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) ensure r ↦ _ { host expr call GetDC stdcall lib "user32" niche NULL }
-    pub fn ReleaseDC(w ∈ Option(windef.HWND), d ∈ windef.HDC) (r ∈ minwindef.INT) where d ↦ _ { host expr call ReleaseDC stdcall lib "user32" }
+    // hWnd, _In_ HDC hDC) gives it back: 1 where it did. A window's context is of a kind of its own, WINDOWDC, inside HDC and drawn on as any: DeleteDC must not be given one, nor ReleaseDC one that the program made (wingdi.MADEDC), by both pages.
+    // BeginPaint's is a plain HDC, which neither takes: EndPaint ends it, with the paint.
+    pub fn GetDC(w ∈ Option(windef.HWND)) (r ∈ Option(WINDOWDC)) ensure r ↦ _ { host expr call GetDC stdcall lib "user32" niche NULL }
+    pub fn ReleaseDC(w ∈ Option(windef.HWND), d ∈ WINDOWDC) (r ∈ minwindef.INT) where d ↦ _ { host expr call ReleaseDC stdcall lib "user32" }
     // int DrawTextA(_In_ HDC, lpchText, _In_ int, _Inout_ LPRECT, _In_ UINT format): it reads the text to its zero or its count, whichever is first, and
     // with DT_MODIFYSTRING, 65536, writes up to four characters more in it, which a text of the program's has no room for: that flag is outside its domain.
     pub fn DrawTextA(hdc ∈ windef.HDC, lpchText ∈ String, cchText ∈ minwindef.INT, lprc ∈ windef.RECT inout, format ∈ minwindef.UINT) (r ∈ minwindef.INT)
@@ -509,6 +510,8 @@ module windows/winuser {
     repr TRACKMOUSEEVENT c(cbSize ∈ minwindef.DWORD = size, dwFlags, hwndTrack, dwHoverTime)
     pub set UPDATELAYEREDWINDOWINFO = record { hdcDst ∈ Option(windef.HDC), pptDst ∈ basetsd.ULONG_PTR, psize ∈ basetsd.ULONG_PTR, hdcSrc ∈ Option(windef.HDC), pptSrc ∈ basetsd.ULONG_PTR, crKey ∈ windef.COLORREF, pblend ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, prcDirty ∈ basetsd.ULONG_PTR }
     repr UPDATELAYEREDWINDOWINFO c(cbSize ∈ minwindef.DWORD = size, hdcDst, pptDst, psize, hdcSrc, pptSrc, crKey, pblend, dwFlags, prcDirty)
+    pub set WINDOWDC = host "WINDOWDC__*"
+    axiom WINDOWDC ⊆ `windows/windef`.HDC
     pub set WINDOWINFO = record { rcWindow ∈ windef.RECT, rcClient ∈ windef.RECT, dwStyle ∈ minwindef.DWORD, dwExStyle ∈ minwindef.DWORD, dwWindowStatus ∈ minwindef.DWORD, cxWindowBorders ∈ minwindef.UINT, cyWindowBorders ∈ minwindef.UINT, atomWindowType ∈ minwindef.ATOM, wCreatorVersion ∈ minwindef.WORD }
     repr WINDOWINFO c(cbSize ∈ minwindef.DWORD = size, rcWindow, rcClient, dwStyle, dwExStyle, dwWindowStatus, cxWindowBorders, cyWindowBorders, atomWindowType, wCreatorVersion)
     pub set WINDOWPLACEMENT = record { flags ∈ minwindef.UINT, showCmd ∈ minwindef.UINT, ptMinPosition ∈ windef.POINT, ptMaxPosition ∈ windef.POINT, rcNormalPosition ∈ windef.RECT }
@@ -795,8 +798,8 @@ module windows/winuser {
     pub fn AllowSetForegroundWindow(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AllowSetForegroundWindow stdcall lib "user32" }
     pub fn LockSetForegroundWindow(uLockCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call LockSetForegroundWindow stdcall lib "user32" }
     pub fn WindowFromDC(hDC ∈ windef.HDC) (r ∈ Option(windef.HWND)) ensure hDC' ↦ _ { host expr call WindowFromDC stdcall lib "user32" niche NULL }
-    pub fn GetDCEx(hWnd ∈ Option(windef.HWND), hrgnClip ∈ Option(minwindef.HRGN), flags ∈ minwindef.DWORD) (r ∈ Option(windef.HDC)) where hrgnClip ↦ _ ensure r ↦ _ { host expr call GetDCEx stdcall lib "user32" niche NULL }
-    pub fn GetWindowDC(hWnd ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) ensure r ↦ _ { host expr call GetWindowDC stdcall lib "user32" niche NULL }
+    pub fn GetDCEx(hWnd ∈ Option(windef.HWND), hrgnClip ∈ Option(minwindef.HRGN), flags ∈ minwindef.DWORD) (r ∈ Option(WINDOWDC)) where hrgnClip ↦ _ ensure r ↦ _ { host expr call GetDCEx stdcall lib "user32" niche NULL }
+    pub fn GetWindowDC(hWnd ∈ Option(windef.HWND)) (r ∈ Option(WINDOWDC)) ensure r ↦ _ { host expr call GetWindowDC stdcall lib "user32" niche NULL }
     pub fn GetUpdateRect(hWnd ∈ windef.HWND, bErase ∈ minwindef.BOOL) (lpRect ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call GetUpdateRect(hWnd, &lpRect, bErase) stdcall lib "user32" }
     pub fn GetUpdateRgn(hWnd ∈ windef.HWND, hRgn ∈ minwindef.HRGN, bErase ∈ minwindef.BOOL) (r ∈ minwindef.INT) ensure hRgn' ↦ _ { host expr call GetUpdateRgn stdcall lib "user32" }
     pub fn SetWindowRgn(hWnd ∈ windef.HWND, hRgn ∈ Option(minwindef.HRGN), bRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) where hRgn ↦ _ { host expr call SetWindowRgn stdcall lib "user32" }

@@ -65,7 +65,7 @@ export fn main() {
 	}
 	// The fault: a pen that nobody gives. The program that forgets it then builds, and Windows' count has a thousand more.
 	forgets := strings.Replace(src, "if windowsx.DeletePen(p) != 0 { 1 } else { 0 }", "wingdi.GetObjectType(p)", 1)
-	if got := refusedOf(t, "forgets", forgets); !strings.Contains(got, "what `windows/wingdi`.CreatePen gives is not given up on every path: `windows/windowsx`.DeletePen takes it") {
+	if got := refusedOf(t, "forgets", forgets); !strings.Contains(got, "what `windows/wingdi`.CreatePen gives is not given up on every path: `windows/windowsx`.DeletePen or `windows/wingdi`.DeleteObject takes it") {
 		t.Errorf("a pen is forgotten: %q", got)
 	}
 	silent := changedTargets(t, "wingdi", "ensure r ↦ _ { host expr call CreatePen stdcall", "{ host expr call CreatePen stdcall")

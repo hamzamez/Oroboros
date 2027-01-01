@@ -865,6 +865,12 @@ integers lack supplied by the interval domain.
   whose measure is bounded at the loop head, the loop terminates. By Ramsey's theorem an infinite run
   factors into segments with one idempotent graph, along which μⱼ falls without bound.
 
+- **Where it fails, the prover is asked** (`ir/ends.go`, [ADR 0329](../decisions/0329-a-loops-end-is-a-claim.md)):
+  of each number p and each continue, p′ < p and p′ ≤ p, and 0 ≤ p at the head, with the claims known
+  at their points. The answers make a lexicographic order: a number that falls on some continues and
+  rises on none of those left takes the ones it falls on away, and where none is left the loop ends.
+  At most 64 questions a loop, their answers stored, and no invariant is searched for one.
+
 A loop whose continues are all dead, or which is never entered, halts vacuously. Termination is
 reported, not required.
 

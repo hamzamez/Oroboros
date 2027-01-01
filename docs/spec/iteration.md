@@ -207,7 +207,7 @@ What was considered and not taken, a loop with a name, a checked tail-recursive 
 - **Facts.** An arm's condition holds in its body, and the earlier ones do not. A variable's interval is the loop's least fixed point,
   widened at the program's own thresholds; a counter is bounded by its trip count (`ir/interval.go`, `ir/trip.go`); what relates two
   variables is found (`ir/invariant.go`) or stated, `invariant`.
-- **Termination** is computed, by size-change (`ir/sct.go`), and reported: *n of m loop(s) proven terminating*. A loop that is not proven
+- **Termination** is computed, by size-change (`ir/sct.go`) and then by the claims' prover (`ir/ends.go`), and reported: *n of m loop(s) proven terminating*. A loop that is not proven
   is accepted, since a program may run until it is told to stop. Portability is a property computed of a program and not a promise about
   all of them ([ADR 0001](../decisions/0001-parasite-model.md)), and termination is the same.
 

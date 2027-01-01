@@ -1,0 +1,32 @@
+# 0329 — A loop's end is a claim
+
+Date: 2027-01-01
+Status: Accepted. It changes no program's text and refuses nothing. **Built**: [ends](../../gauntlet/results/ends-2027-01-01.md).
+
+## Context
+
+Whether a loop ends is decided by size-change termination (Lee, Jones and Ben-Amram 2001, `ir/sct.go`): for each way back to the loop's head, which of its numbers fall there, read off the intervals. The intervals know no relation that the program states. Euclid's gcd goes from (x, y) to (y mod x, x). The library's own lemma says the remainder is below x, the
+result is proven by it, and the loop was "not proven to end". So were Heron's root, the inverse modulo n, the search for a prime factor and Stein's gcd.
+
+It is not only a count. A claim may call only a function that ends, and a process's step, a callback and a proof must end.
+
+## Decision
+
+1. **Where the theorem fails, the prover is asked**, as it is asked whether a number fits its word ([0239](0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)). For each number p of the loop and each way back, `p' < p` and `p' ≤ p`, and `0 ≤ p` at the head, each with all that the program claims known at its point.
+2. **The answers make a lexicographic order** (Dershowitz and Manna 1979): a number that falls on some ways and rises on none of those left takes the ones it falls on away. Where none is left the loop ends.
+3. **A question refuses nothing**, and no invariant is searched for it. What it needs beyond the program's own claims is for the program to say.
+4. **It is asked before a claim's function is refused** for having a loop with no proven end.
+
+**Why it is sound.** A run with no end takes some set W of the ways for ever. Take the first number chosen that falls on a way of W. No way of W was taken away before it, so it rises on none of them: after some round it never rises, falls for ever, and is at least 0.
+
+## Why not
+
+- **`decreases`, a measure the program writes** (Dafny's): each loop above has one of its own numbers for it. A loop whose measure is none of them, Dijkstra's by the places settled, can carry that number in its state today. A word for it waits for a program where that costs something.
+- **A linear ranking found by linear programming** (Podelski and Rybalchenko 2004; [solvers-research](../solvers-research.md) §4 item 4): it was to be counted first, and the count is that the loops left need no sum of their numbers. Each needs one fact the intervals do not have, and none of those left shrinks a range from both ends, which was the case it was proposed for.
+- **Searching an invariant for it**: a search is the dearest thing a question costs, and the answer most often is no, since most of the loops left read a file until it is over.
+- **Two numbers in order on one way**, f' = f + 1 and k' = 0, or f' = f and k' = k + 1: one program has it (`graph/touched`). It asks a pair's questions, the square of the numbers.
+
+## Consequences
+
+- A loop that was proven pays nothing, and a loop that is not pays at most 64 questions, whose answers are stored.
+- A copy of a library's definition that is proven by itself is staged without its claims, so its loop is asked with fewer: union-find's `find` is proven to end where it is proven, and not in a program that calls it. Left in [not-built.md](not-built.md).

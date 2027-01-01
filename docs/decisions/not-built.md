@@ -650,8 +650,11 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 **From the library's owed tests and times** ([libowed](../../gauntlet/results/libowed-2026-12-26.md)): **(1)** a table read once by columns whose texts are each a block of the heap: `int.read` over a million texts is 1.75 times Go's on Windows and level over a thousand; Go keeps a text's length in the table, Windows in front of its bytes (the memory model, reasoned and not counted). **(2)** an empty rule's table as an arm, on the plain JVM: its loop counts in a `long`, and javac refuses it. **(3)** `examples/access/who.oro` is 96 s from an empty store, 77 of them the invariants sought of `main`, into which everything is opened. **(4)** a program run by no test: `expenses`. Five more are in [notbuilt.txt](../../gauntlet/notbuilt.txt).
 
 **From a list by cons** ([conslist](../../gauntlet/results/conslist-2026-12-29.md) §5, 2026-12-29; the first is asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):
-- a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims;
-- that a loop ends is not read from a claim, `t = p.tail(at); assert t < at; again(t, …)`: the size-change analysis reads intervals and guards.
+- a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims.
+
+**From a loop's end asked of the prover** ([ADR 0329](0329-a-loops-end-is-a-claim.md), [ends](../../gauntlet/results/ends-2027-01-01.md)):
+- a definition proven by itself is staged in a program without its claims, so a loop of it is asked with fewer: union-find's `find` ends where it is proven, and not where it is called. Whether its loops end should be kept with its proof, as its claims are, and be so of every copy;
+- two numbers in order on one way, `(f + 1, 0)` or `(f, k + 1)` chosen before the `again`: one program, `graph/touched`.
 
 **From the sort of any set** ([sortany](../../gauntlet/results/sortany-2026-12-29.md), 2026-12-29): the second buffer of `sort.by` begins as a copy of the table, 6% of sorting integers on Windows. Nothing reads what it began with, and the compiler does not see that across the exchange of the two buffers (`ir/fill.go`'s theorem is of one). A table of a host's own texts, `strings.Fields(s)`, is given to a function of any set with the set written, `n(go.bytestring, strings.Fields(s))`: a set of the host's that is no kind is not found by itself.
 

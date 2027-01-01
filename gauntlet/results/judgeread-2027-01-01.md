@@ -29,7 +29,7 @@ A program has up to four ways to be compiled: each definition's body once, all o
 
 `ir.Unverified` keeps each on the target, whose life is one compile's. Where the program is then taken, its user is told in a note that it is a fault of this compiler, and the check, which judges, is refused.
 
-**Nothing was hidden**: 488 programs on Go, Windows and the browser, 1,464 compiles, and no text that does not verify. Nor did 1,229 planted faults of the IR, over `freq` and part of the way through `weblog`, make one that a later way stood without (the run was stopped at its time limit, its tail not asked). So the witness gives the verifier a text that is wrong by hand, in the first of two ways.
+**Nothing was hidden**: 488 programs on Go, Windows and the browser, 1,464 compiles, and no text that does not verify. The planted faults of the IR were tried one by one for one that a later way stands without, twice, and each run was stopped at its time limit with none found and how far it had come not recorded: it says nothing. So the witness gives the verifier a text that is wrong by hand, in the first of two ways.
 
 ## Paid and bought
 

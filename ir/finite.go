@@ -46,7 +46,7 @@ func Closed(p *Prop) (holds, known bool) {
 	if !known {
 		b = '2'
 	}
-	writeEntry(path, []byte{b})
+	writeByte(path, b)
 	AnswerStats.Stores.Inc()
 	return holds, known
 }

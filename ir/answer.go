@@ -67,6 +67,14 @@ func answerPath(kind string, hyps []*presburger.Formula, last bool) (dir, path s
 	return dir, filepath.Join(dir, key[:2], key)
 }
 
+// writeByte stores one byte at a path, where it goes and by no other file and no renaming: a file of one byte is read whole or as none (answered), so nobody reads a part of it. Written as the rest of the store is, and its folder asked for each
+// time, a first compile spent a seventh of its time on it (onebyte-2027-01-01). Two that write it write the same.
+func writeByte(path string, b byte) {
+	if os.WriteFile(path, []byte{b}, 0o644) != nil && os.MkdirAll(filepath.Dir(path), 0o755) == nil {
+		_ = os.WriteFile(path, []byte{b}, 0o644)
+	}
+}
+
 // answered is the byte stored at a path.
 func answered(dir, path string) (byte, bool) {
 	b, err := os.ReadFile(path)
@@ -103,7 +111,7 @@ func (x *prover) stored(kind string, hyps []*presburger.Formula, last bool, ask 
 		if yes {
 			b[0] = '1'
 		}
-		writeEntry(path, b)
+		writeByte(path, b[0])
 		AnswerStats.Stores.Inc()
 	}
 	return yes
@@ -126,7 +134,7 @@ func (x *prover) quickly(hyps []*presburger.Formula) presburger.Result {
 		return presburger.Result(b - '0'), known
 	})
 	if path != "" && !known && time.Since(from) >= quickWorth {
-		writeEntry(path, []byte{'0' + byte(r)})
+		writeByte(path, '0'+byte(r))
 		AnswerStats.Stores.Inc()
 	}
 	return r

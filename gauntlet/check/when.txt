@@ -6,6 +6,7 @@ cmd/build TestABodyIsOfTheKindsItSays own eval/bodies.go
 cmd/build TestABodyNobodyCallsIsLeftOut night eval/bodies.go examples/lines/weblog.oro
 cmd/build TestABrokenContainerIsRefused own examples/containers/desk.oro examples/containers/network.oro examples/containers/rankings.oro examples/containers/sched.oro ir/invariant.go ir/prove.go lib/next/fenwick.oro lib/heap.oro lib/next/ring.oro lib/next/union.oro presburger/
 cmd/build TestACFunctionTakesAFloat own emit/hostdouble.go ir/llvm/
+cmd/build TestAChoiceLooksAhead own cmd/build/testdata/grammar_ahead.oro examples/json/peg.oro examples/json/squeeze.oro examples/json/why.oro examples/num/calc.oro examples/text/alarms.oro examples/types/infer.oro lib/grammar.oro
 cmd/build TestACommandsProcessesAreTraced own examples/win/traced.oro targets/win32/debugapi.oro targets/win32/minwinbase.oro
 cmd/build TestAConsoleAChainAndAnEventsFileAreGivenUp own ir/taken.go targets/win32/consoleapi.oro targets/win32/handleapi.oro targets/win32/wincrypt.oro
 cmd/build TestAContainerAsksWhatItNeeds own examples/containers/desk.oro examples/containers/network.oro examples/containers/rankings.oro examples/containers/sched.oro ir/invariant.go ir/prove.go lib/next/ presburger/

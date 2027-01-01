@@ -29,7 +29,7 @@ pub MEMBER = 299    // an instruction of a host's call that names something: the
 pub BEGIN = 300     // a method, of the function at a place, and its end
 pub FIN = 301
 pub REFUSE = 302    // what this printer does not write, at a place
-pub EXACT = 303     // a method the printer calls itself: arithmetic that stops at the word's end, 0 a sum, 1 a difference, 2 a product; and 3, whether two texts are one
+pub EXACT = 303     // a method the printer calls itself: arithmetic that stops at the word's end, 0 a sum, 1 a difference, 2 a product
 pub OP = 304        // the operation at a place, which makes a value, its operands first
 pub TEST = 305      // a jump to a label, where a value is false or where it is true
 pub ASK = 306       // the same of the comparison at a place
@@ -278,14 +278,18 @@ pub fn items(p ∈ Text, s ∈ Scan, u ∈ Uses) {
                             emit(4, 0); emit(STORE + types.INT, v)
                             emit(LABEL, l)
                         }
-                        answers && o == "array" -> {
+                        answers && (o == "array" || o == "global" && words.w(p, k + 4) == "array") -> {
+                            // a table written out: of values, or of literals, `(global NAME (array 3 1 4))`, which is made each time it is asked for
+                            whole = o == "global"
+                            from = if whole { k + 5 } else { k + 2 }
                             bind(q + 2)
                             kd = types.kind_of(types.letter(types.desc(p, q + 4), 1))
-                            m = loop j = k + 2 invariant 0 <= j && j <= 2^25 { words.id(p, j) < 0 -> j - k - 2; else -> again(j + 1) }
+                            m = loop j = from invariant 0 <= j && j <= 2^25 + 5 { words.w(p, j) == ")" || words.w(p, j) == "(" || words.w(p, j) == "" -> j - from; else -> again(j + 1) }
+                            if words.w(p, from + m) == "(" { emit(REFUSE, k) } else { () }
                             emit(CONST + types.NONE, m); emit(MAKE, q + 4); emit(STORE + types.REF, v)
                             loop j = 0 invariant 0 <= j {
                                 j >= m -> ()
-                                else -> { emit(PEEK + types.REF, v); emit(CONST + types.NONE, j); emit(VAL + kd, words.id(p, k + 2 + j)); emit(types.load(types.letter(types.desc(p, q + 4), 1)) + 33, 0); again(j + 1) }
+                                else -> { emit(PEEK + types.REF, v); emit(CONST + types.NONE, j); if whole { emit(CONST + kd, from + j) } else { emit(VAL + kd, words.id(p, from + j)) }; emit(types.load(types.letter(types.desc(p, q + 4), 1)) + 33, 0); again(j + 1) }
                             }
                         }
                         else -> {

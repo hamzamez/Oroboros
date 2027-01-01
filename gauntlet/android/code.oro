@@ -61,7 +61,7 @@ fn member_key(h ∈ String) (String) {
         (if t == "invokeinterface" { "I" } else { if types.letter(t, 0) == 105 { "m" } else { "f" } }) ++ owner ++ " " ++ name ++ " " ++ types.token(h, 2)
     }
 }
-fn own_key(a ∈ 0..2^60) (String) { case { a == 0 -> "mjava/lang/Math addExact (JJ)J"; a == 1 -> "mjava/lang/Math subtractExact (JJ)J"; a == 2 -> "mjava/lang/Math multiplyExact (JJ)J"; else -> "mjava/lang/String equals (Ljava/lang/Object;)Z" } }
+fn own_key(a ∈ 0..2^60) (String) { case { a == 0 -> "mjava/lang/Math addExact (JJ)J"; a == 1 -> "mjava/lang/Math subtractExact (JJ)J"; else -> "mjava/lang/Math multiplyExact (JJ)J" } }
 
 // ---- literals ------------------------------------------------------------------
 
@@ -134,8 +134,7 @@ fn others(p ∈ Text, slot ∈ Array(Int), o ∈ Int, a ∈ 0..2^60, x ∈ 0..65
             if l < 256 && -128 <= d && d <= 127 { (3, 132 * 65536 + l * 256 + d mod 256) } else { (6, (196 * 256 + 132) * 2^32 + l * 65536 + d mod 65536) }
         }
         o == lower.MAKE -> if x == 0 { (2, 188 * 256 + types.code_of(types.letter(types.desc(p, lower.near(a)), 1))) } else { (3, 189 * 65536 + x) }
-        o == lower.FN || o == lower.EXACT && a < 3 -> (3, 184 * 65536 + x)
-        o == lower.EXACT -> (3, 182 * 65536 + x)
+        o == lower.FN || o == lower.EXACT -> (3, 184 * 65536 + x)
         o == lower.MEMBER -> {
             h = said(p, a)
             c = types.opcode(types.token(h, 0))
@@ -155,7 +154,7 @@ fn rise(p ∈ Text, o ∈ Int, a ∈ 0..2^60) (-520..2) {
         lower.STORE <= o && o <= lower.STORE + 4 -> 0 - types.size(kind(o - lower.STORE))
         o == lower.CONST -> 1
         lower.CONST < o && o <= lower.CONST + 4 -> types.size(kind(o - lower.CONST))
-        o == lower.EXACT -> if a < 3 { -2 } else { -1 }
+        o == lower.EXACT -> -2
         o == lower.FN -> { d = method_type(p, lower.near(a)); size(types.gives(d)) - types.words_taken(d) }
         o == lower.MEMBER -> {
             h = said(p, a)

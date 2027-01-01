@@ -138,11 +138,11 @@ pub fn part(s ∈ String, i ∈ 0..999) (String) {
 // The i-th instruction of the host's call h, where a method that Java has one of for each type is said of the type at k, `println (?)V` of a long println (J)V: what the class file names is one method, and of one type.
 pub fn said(p ∈ Text, h ∈ String, i ∈ 0..999, k ∈ words.Near) (String) {
     s = part(h, i)
-    d = token(s, 2)
-    b = words.bytes(d)
-    if len(b) < 4 || b[1] != 63 { s } else {
+    b = words.bytes(s)
+    q = loop j = 1 invariant 1 <= j && j <= 2^28 + 1 { j >= len(b) -> 0; b[j] == 63 && b[j - 1] == 40 -> j; else -> again(j + 1) }
+    if q == 0 { s } else {
         x = desc(p, k)
-        token(s, 0) ++ " " ++ token(s, 1) ++ " (" ++ (if kind_of(letter(x, 0)) == REF && x != "Ljava/lang/String;" { "Ljava/lang/Object;" } else { x }) ++ words.part(b, 2, len(b))
+        words.part(b, 0, q) ++ (if kind_of(letter(x, 0)) == REF && x != "Ljava/lang/String;" { "Ljava/lang/Object;" } else { x }) ++ words.part(b, q + 1, len(b))
     }
 }
 // The instructions that name something: of a field or a method, which have its type behind it, and of a class.
@@ -152,7 +152,7 @@ pub fn class?(s ∈ String) (Bool) { s == "new" || s == "checkcast" || s == "ins
 pub fn opcode(s ∈ String) (0..255) {
     case {
         s == "ladd" -> 97; s == "lsub" -> 101; s == "lmul" -> 105; s == "ldiv" -> 109; s == "lrem" -> 113; s == "lneg" -> 117
-        s == "iadd" -> 96; s == "isub" -> 100; s == "imul" -> 104; s == "idiv" -> 108; s == "irem" -> 112; s == "ineg" -> 116
+        s == "iadd" -> 96; s == "isub" -> 100; s == "imul" -> 104; s == "idiv" -> 108; s == "irem" -> 112; s == "ineg" -> 116; s == "iand" -> 126; s == "ior" -> 128; s == "ixor" -> 130
         s == "dadd" -> 99; s == "dsub" -> 103; s == "dmul" -> 107; s == "ddiv" -> 111; s == "drem" -> 115; s == "dneg" -> 119
         s == "l2d" -> 138; s == "i2d" -> 135; s == "l2i" -> 136; s == "i2l" -> 133; s == "d2l" -> 143; s == "d2i" -> 142
         s == "lconst_0" -> 9; s == "lconst_1" -> 10; s == "iconst_0" -> 3; s == "iconst_1" -> 4; s == "dconst_0" -> 14; s == "aconst_null" -> 1
@@ -191,6 +191,41 @@ pub fn asked(s ∈ String, j ∈ 0..999, m ∈ 0..999) (Kind) {
         else -> named(letter(n, 0))
     }
 }
-// What a whole call leaves. And whether it is arithmetic and nothing else, which may be done when it is wanted, and not at all where it is not.
-pub fn answer(s ∈ String) (Kind) { loop i = 0, k = 0 invariant 0 <= i && i <= 99 { i >= 99 || part(s, i) == "" -> k; else -> again(i + 1, left(part(s, i))) } }
+// How many things an instruction takes from the stack, in all.
+fn taken(s ∈ String) (0..256) {
+    n = token(s, 0)
+    k = opcode(n)
+    case {
+        n == "invokestatic" -> count(token(s, 2))
+        178 <= k && k <= 181 -> case { k == 178 -> 0; k == 181 -> 2; else -> 1 }
+        member?(n) -> count(token(s, 2)) + 1
+        n == "new" || n == "push" || n == "dup" || k <= 15 -> 0
+        79 <= k && k <= 84 -> 3
+        96 <= k && k <= 115 || 126 <= k && k <= 131 -> 2
+        else -> 1
+    }
+}
+// What a whole call leaves: what is on top behind its last instruction. The stack is a numeral of the base 5, a kind a digit, and `push` is taken to put references there.
+pub fn answer(s ∈ String) (Kind) {
+    w = loop i = 0, w = 0 invariant 0 <= i && i <= 99 && 0 <= w && w < 5 ^ 20 {
+        x = part(s, i)
+        case {
+            i >= 99 || x == "" -> w
+            else -> {
+                f = case { member?(token(x, 0)) -> 3; class?(token(x, 0)) -> 2; else -> 1 }
+                given = loop m = 0 invariant 0 <= m && m <= 99 { m >= 99 || token(x, f + m) == "" -> m; else -> again(m + 1) }
+                n = token(x, 0)
+                below = loop j = given, w = w invariant 0 <= j && 0 <= w && w < 5 ^ 20 { n == "push" || j >= taken(x) -> w; else -> again(j + 1, w / 5) }
+                put = fn(w, k) { if k == NONE { w } else { (w * 5 + k) % 5 ^ 20 } }
+                again(i + 1, case {
+                    n == "dup"  -> put(w, w % 5)
+                    n == "push" -> loop j = given, w = w invariant 0 <= j && 0 <= w && w < 5 ^ 20 { j <= 0 -> w; else -> again(j - 1, put(w, REF)) }
+                    else        -> put(below, left(x))
+                })
+            }
+        }
+    }
+    w % 5
+}
+// And whether it is arithmetic and nothing else, which may be done when it is wanted, and not at all where it is not.
 pub fn simple?(s ∈ String) (Bool) { k = opcode(token(s, 0)); part(s, 1) == "" && (96 <= k && k <= 119 || 133 <= k && k <= 143) }

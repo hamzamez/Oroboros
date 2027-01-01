@@ -27,6 +27,8 @@ realize `<=` = java.`<=`, java.fle
 realize `>` = java.`>`, java.fgt
 realize `>=` = java.`>=`, java.fge
 realize `=` = java.`=`, java.feq
+realize eq_string = java.eq_string
+realize eq_bool = java.eq_bool
 realize abandon = java.abandon
 realize `!=` = java.`!=`
 
@@ -51,6 +53,9 @@ module java {
     pub fn fgt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "gt ${a} ${b}" }
     pub fn fge(a ∈ F64, b ∈ F64) (Bool) pure { host expr "ge ${a} ${b}" }
     pub fn feq(a ∈ F64, b ∈ F64) (Bool) pure { host expr "eq ${a} ${b}" }
+
+    pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "invokevirtual java/lang/String.equals (Ljava/lang/Object;)Z ${a} ${b}" }
+    pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "ixor ${a} ${b} / iconst_1 / ixor" }
 
     pub fn set_double(a ∈ double_array, i ∈ Int, x ∈ F64) (r ∈ double_array) ensure len(r) == len(a) { host stmt "dastore ${a} ${i} ${x}" }
     // the end of the process, which the language's `abandon` is, with its reason

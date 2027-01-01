@@ -92,7 +92,6 @@ pub fn all(p ∈ Text, s ∈ Scan, u ∈ Uses, c ∈ Items) {
                     case {
                         r == 6 -> push(lower.TEST, lower.root(p, s, x) * 2^28 + l * 2 + if sense { 0 } else { 1 })
                         kd == types.DOUBLE -> { push(153 + turned(r, sense), l); push(if r == 2 || r == 5 { 152 } else { 151 }, 0); value(y, kd); value(x, kd) }
-                        kd == types.REF && r < 2 && types.desc(p, lower.at(s.type, lower.root(p, s, x))) == "Ljava/lang/String;" -> { push(153 + turned(1 - r, sense), l); push(lower.EXACT, 3); value(y, kd); value(x, kd) }
                         kd == types.LONG -> { push(153 + turned(r, sense), l); push(148, 0); value(y, kd); value(x, kd) }
                         kd == types.INT && b > 0 && words.w(p, b + 2) == "0" -> { push(153 + turned(r, sense), l); value(x, kd) }
                         kd == types.INT -> { push(159 + turned(r, sense), l); value(y, kd); value(x, kd) }

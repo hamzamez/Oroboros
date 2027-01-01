@@ -46,7 +46,7 @@ The batch merged since [assessment-2027-01-01](assessment-2027-01-01.md), and th
 | analyses | 1% | 5% |
 | the evaluator | 4% | 3% |
 
-A question the solver had answered already, under any naming, is 7 to 8% of the solver's time, by a count made apart. Of the memory asked for, two thirds on Go and half on Windows is the prover's.
+A question the solver had answered already, under any naming, is 7 to 8% of the solver's time, by a count made apart. Of the time spent asking for memory, two thirds on Go and half on Windows is the prover's.
 
 **So no step of the redesign buys speed.** They are for right answers and for less code, and are to be judged by those. Speed is in three places that are not design: a solver that makes less garbage, the store's small files, and the first loading of a target.
 

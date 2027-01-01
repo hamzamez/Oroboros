@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1246 planted faults, registered so that a memo can key on the active ones.
+// 1249 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -508,6 +508,7 @@ func init() {
 		"PlantKeptAskedAgain":               &PlantKeptAskedAgain,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptFnRunsNow":                &PlantKeptFnRunsNow,
+		"PlantKeptKeyIsAnys":                &PlantKeptKeyIsAnys,
 		"PlantKeptRangeUnsaid":              &PlantKeptRangeUnsaid,
 		"PlantKeptTableOwn":                 &PlantKeptTableOwn,
 		"PlantKeptUnsaid":                   &PlantKeptUnsaid,
@@ -755,10 +756,12 @@ func init() {
 		"PlantOwnStoreNamed":                &PlantOwnStoreNamed,
 		"PlantOwnerGraphUnbuilt":            &PlantOwnerGraphUnbuilt,
 		"PlantOwnerInATable":                &PlantOwnerInATable,
+		"PlantPairApart":                    &PlantPairApart,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairDecimalOfTheWord":         &PlantPairDecimalOfTheWord,
 		"PlantPairEntryAsWord":              &PlantPairEntryAsWord,
 		"PlantPairInTable":                  &PlantPairInTable,
+		"PlantPairOfAnotherRound":           &PlantPairOfAnotherRound,
 		"PlantPairOpStays":                  &PlantPairOpStays,
 		"PlantPairResultAnySet":             &PlantPairResultAnySet,
 		"PlantPairSeedOfBig":                &PlantPairSeedOfBig,

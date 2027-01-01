@@ -573,18 +573,14 @@ func (t *takenCtx) known(s *Stmt) error {
 				}
 				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", t.named(s), x, x, t.whose(r, g))
 			}
-			// THE PAIR: what is given of an object is taken with it, GlobalLock(h) and GlobalUnlock(h, p). An argument of both, of one kind, is one value.
-			for k, b := range s.Args {
-				for m, c := range g.Args {
-					if k == i || PlantTakenOfAnother || !t.w.object(b) || t.f.Types[b] != t.f.Types[c] {
-						continue
-					}
-					if rb, rc := t.roots(b), t.roots(c); len(rb) != 1 || len(rc) != 1 || !t.one(rb[0], rc[0]) {
-						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", t.named(s), x, t.named(g),
-							core.Spell(paramName(gp, m)), core.Spell(paramName(p, k)))
-					}
-				}
-			}
+		}
+		if k, by := t.keptOf(s, i); k >= 0 {
+			return fmt.Errorf("%s takes %s, which the program's state had, and its own %s is not known to be the one it was given of by %s: what is kept says nothing of that, so give %s up before the function ends (ADR 0261)",
+				t.named(s), x, core.Spell(paramName(p, k)), core.ShowName(by), x)
+		}
+		if g, m, k := t.ofOne(s, i); g != nil {
+			gp, _ := t.tg.Prims.Get(g.Name)
+			return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", t.named(s), x, t.named(g), core.Spell(paramName(gp, m)), core.Spell(paramName(p, k)))
 		}
 	}
 	return nil

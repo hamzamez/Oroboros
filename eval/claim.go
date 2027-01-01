@@ -953,6 +953,12 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 				// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
 				// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
 				if inst, law := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
+					for _, n := range c.ns { // a part of a table, whose ends the part itself owes by what the program wrote (segOwes): owed here too, and refused there
+						if core.Occurs(inst, n) && strings.HasSuffix(n, "#hi") && !PlantOutsideAtOnce {
+							e.requireSaying(p, args, of, e.what(p, args), "", "")
+							return
+						}
+					}
 					said := core.ShowTerm(inst)
 					if law != nil { // the law by its name, and where it breaks
 						said = core.ShowTerm(law) + ": " + said

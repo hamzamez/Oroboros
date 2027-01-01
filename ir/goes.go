@@ -14,15 +14,17 @@ type goesTo struct {
 	tg    *emit.Target
 	f     *Func
 	def   map[V]*Stmt
-	same  map[V][]V // a value to those it flows to unchanged, a π's, a loop's or a join's, and an object to one a call answers, which may be it
-	flow  map[V][]V // a value to those with memory that may share its own, or hold it
-	asks  map[V][]V // a value to what a call given it answers, unless the call says it is new
+	same  map[V][]V          // a value to those it flows to unchanged, a π's, a loop's or a join's, and an object to one a call answers, which may be it
+	flow  map[V][]V          // a value to those with memory that may share its own, or hold it
+	asks  map[V][]V          // a value to what a call given it answers, unless the call says it is new
+	moves map[V][]sideBySide // the ways into a value, what comes with it in each (paired.go)
+	round map[V]*Stmt        // a loop's variable to its loop
 	loops []*Stmt
 	facts []fact // of f, asked where a program ends by a status that is no constant (endsWell)
 }
 
 func whereItGoes(tg *emit.Target, f *Func) *goesTo {
-	w := &goesTo{tg: tg, f: f, def: map[V]*Stmt{}, same: map[V][]V{}, flow: map[V][]V{}, asks: map[V][]V{}}
+	w := &goesTo{tg: tg, f: f, def: map[V]*Stmt{}, same: map[V][]V{}, flow: map[V][]V{}, asks: map[V][]V{}, moves: map[V][]sideBySide{}, round: map[V]*Stmt{}}
 	w.scan(f.Body, nil)
 	return w
 }
@@ -48,6 +50,10 @@ func (w *goesTo) edge(from, to V) {
 
 // flows are the edges of values that stay themselves.
 func (w *goesTo) flows(as, bs []V) {
+	m := sideBySide{as[:min(len(as), len(bs))], bs[:min(len(as), len(bs))]}
+	for _, b := range m.to {
+		w.moves[b] = append(w.moves[b], m)
+	}
 	for i, a := range as {
 		if i < len(bs) {
 			w.edge(a, bs[i])
@@ -82,6 +88,9 @@ func (w *goesTo) scan(r *Region, out []V) {
 			w.call(s)
 		case OLoop:
 			w.flows(s.Args, s.Sub[0].Params)
+			for _, v := range s.Sub[0].Params {
+				w.round[v] = s
+			}
 			w.loops = append(w.loops, s)
 		case OIf:
 			to = s.Res

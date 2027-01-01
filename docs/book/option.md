@@ -49,7 +49,7 @@ eventually mistake for an answer.
 
 **`Maybe(T)`** has a parameter: `T` stands for whatever set the `'just` case carries. It is
 one declaration for "an integer or nothing", "a string or nothing", and so on. (A set with a
-parameter is a function from sets to sets; [chapter 14](def.md)'s "a definition is an abbreviation"
+parameter is a function from sets to sets; [chapter 15](def.md)'s "a definition is an abbreviation"
 covers it.)
 
 Most languages answer this question with a special value that every reference may secretly
@@ -112,7 +112,7 @@ func DataFive(v0 int) bool {
 
 No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is that test, and the
 payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
-depends on the run is taken apart inside the choice that made it; [§24.2](becomes.md#what-a-variant-becomes) looks at it squarely.
+depends on the run is taken apart inside the choice that made it; [§25.2](becomes.md#what-a-variant-becomes) looks at it squarely.
 
 **The library answers this way.** [Chapter 7](numbers.md) wrote a double as a text, `double.decimal`, and left
 the way back for here. `double.read` gives the double nearest the number a text says. Not every
@@ -242,7 +242,7 @@ oro: large, line 2: one arm of a choice gives Int and another an Option: no set 
 ```
 
 Write `'some(n)` and it is accepted. The same holds for what a table holds, for a record's field
-([chapter 25](records.md)) and for what a tag carries. The reason is the reader. At a call, the header that says
+([chapter 13](records.md)) and for what a tag carries. The reason is the reader. At a call, the header that says
 `Option` is the one the call names. In a body, an arm that says `n` beside one that says `'none`
 reads as two different sets, and one would have to find the header to learn that it is one. Where
 a `case` will read the value, the word that the `case` matches is written.
@@ -985,7 +985,7 @@ export fn main() {
 A call with a value of another variant is refused where the two meet, as in [§11.4](data.md#every-case-or-the-program-is-refused): `wait('on)`,
 with `'on` a `Switch`'s, is *a value of Switch* tested *for a constructor of Light*.
 What is not built is the same header on an `export`. A host calls an entry point with the host's
-own values, a variant would have to arrive as its tag number and its slots ([§24.3](becomes.md#at-the-program-s-edge) shows that
+own values, a variant would have to arrive as its tag number and its slots ([§25.3](becomes.md#at-the-program-s-edge) shows that
 form for a result), and that arrangement for a parameter is decided and not built. Until it is,
 an entry point takes the integers or text that say which case is meant, and builds the variant
 inside.
@@ -1077,10 +1077,10 @@ it is written. So a shape made here and a shape made in `shapes` are values of o
 each module's functions take the other's.
 
 The `pub` is what lets the name out. A set declared without it is its module's alone, and
-naming it from another file is refused, as a private function is ([chapter 15](modules.md)). A variant without
+naming it from another file is refused, as a private function is ([chapter 16](modules.md)). A variant without
 `pub` keeps its tags to itself too: with `set Kind = 'small ∪ 'large` in a module `kinds`,
 writing `kinds.'small` outside it is refused, *module kinds defines 'small and does not make it
-`pub`*. And since a block is a module ([chapter 15](modules.md)), a `pub` set declared in a block `tank` of
+`pub`*. And since a block is a module ([chapter 16](modules.md)), a `pub` set declared in a block `tank` of
 this very file is `Level` inside the block and `tank.Level` after its brace.
 
 ## What to remember
@@ -1157,4 +1157,4 @@ The plain 4 is `'some(4)`: a value given where an `Option` is taken is something
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants).
 
-Next: [chapter 25](records.md), Records: a tuple whose parts have names.
+Next: [chapter 13](records.md), Records: a tuple whose parts have names.

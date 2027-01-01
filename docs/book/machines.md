@@ -5,7 +5,7 @@ happens, they change what they remember, and they wait again. Most programs that
 that: a lift, a lock, a bank, a protocol between two computers. This chapter is about writing such a program so that
 the compiler can check *what it will never do*, on every run, however long.
 
-It needs no new word of the language. Everything here is chapters [11](data.md), [25](records.md) and [31](claims.md) to 22, used on
+It needs no new word of the language. Everything here is chapters [11](data.md), [13](records.md) and [31](claims.md) to 22, used on
 one shape of program.
 
 > **A machine is a set of states and a step.** The step is a function from the state now, and what

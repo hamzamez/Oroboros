@@ -467,7 +467,7 @@ func IntegersWide(v0 int) *big.Int {
 `small` claims `Int` and is one multiplication on an `int`: a result claimed in ℤ is held as its
 value needs, and −1000..1000 squared fits the word. `wide` takes an `int`, since 2⁴⁰ fits one,
 and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wide`'s result and
-it is the same function; `(0..2^80)` says more, and the compiler proves it ([§18.3](word.md#above-the-word)).
+it is the same function; `(0..2^80)` says more, and the compiler proves it ([§19.3](word.md#above-the-word)).
 
 **Or ask for a test when the program runs.** `-checked` is a flag of the compiler. What the program
 states and the compiler cannot prove then becomes a test at that place, and the program stops if the
@@ -514,8 +514,8 @@ unproven, is refused with the flag as without it: there is nothing to wait for.
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
 operation, unproven and unchecked. Wrapping, where it is meant, is written as the
-remainder it is, `mod 2^64` ([chapter 20](bits.md)). And a value inside an expression, which no claim, table or
-host holds, needs none of the three: the compiler finds a way to compute it exactly ([§19.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)).
+remainder it is, `mod 2^64` ([chapter 21](bits.md)). And a value inside an expression, which no claim, table or
+host holds, needs none of the three: the compiler finds a way to compute it exactly ([§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)).
 
 ## What to remember
 
@@ -620,4 +620,4 @@ The six. `d + 1` is in 2..7, and 7 is no throw of a die. `main` only ever asks f
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers).
 
-Next: [chapter 18](word.md), the machine's word.
+Next: [chapter 19](word.md), the machine's word.

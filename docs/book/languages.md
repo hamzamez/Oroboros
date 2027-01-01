@@ -220,7 +220,7 @@ the same operation, written as the mathematics writes it.
 **Nominal or structural.** C, Go, Java, OCaml and F# make two record types with the same fields
 different, by name. That catches a `Celsius` passed where a `Fahrenheit` was meant, if you wrote
 both as types. TypeScript, Elm and this language make them the same, which means a program never
-converts between two identical definitions, and a function asks only for what it reads ([§25.4](records.md#the-order-is-not-part-of-it)).
+converts between two identical definitions, and a function asks only for what it reads ([§13.4](records.md#the-order-is-not-part-of-it)).
 The `Celsius` mistake is caught here another way: by a claim on the range, [chapter 5](integers.md), or by keeping
 different quantities in different labels.
 
@@ -236,7 +236,7 @@ cut.
 
 **In place, or a copy.** C and Go update a field in place. That is fast, and it is also how one part
 of a program changes a value another part is still looking at. Here `with` always means a new
-value, and the compiler is the one who decides, by the laws of [§25.6](records.md#four-laws), when nothing needs copying.
+value, and the compiler is the one who decides, by the laws of [§13.6](records.md#four-laws), when nothing needs copying.
 [Chapter 27](state.md) shows a record that *is* changed in place, in a `var`, where the language can see
 nobody else is looking.
 
@@ -306,7 +306,7 @@ freeze, and the freeze is free.
 
 The idea that a buffer may be updated in place *because* nothing else can see it is from the
 language Clean (1987), under the name *uniqueness*, and the theory behind it is linear logic,
-which [chapter 17](effects.md) met: a thing that must be used exactly once.
+which [chapter 18](effects.md) met: a thing that must be used exactly once.
 
 ## Failures
 

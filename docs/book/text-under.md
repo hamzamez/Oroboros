@@ -1,4 +1,4 @@
-# 23. Text underneath
+# 24. Text underneath
 
 [Chapter 8](text.md) wrote text, joined it and compared it, and said that no program sees how a
 machine stores it. This chapter is about the edges of that: which numbers are characters at all,
@@ -8,7 +8,7 @@ join, and the strings that a host calls its own.
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/text-under.md`
 re-runs every block.
 
-## 23.1 Not every number is a character
+## 24.1 Not every number is a character
 
 `string_of` has a precondition: its argument must be a character's number.
 
@@ -112,7 +112,7 @@ Why would a table of characters have 2048 numbers reserved for nothing? The mess
 away: "the UTF-16 encoding form". The hole is a scar left by a storage format, and the next
 section is about storage.
 
-## 23.2 From bytes to text, and back
+## 24.2 From bytes to text, and back
 
 Text arrives from outside as bytes: a file, a network connection, a keyboard. Two operations
 turn bytes into a `String`. Both take a list of numbers written `array { … }`, which is
@@ -295,7 +295,7 @@ host computes that meaning its fastest correct way. Go compares its bytes direct
 its strings already are UTF-8. On JavaScript and Java a short correction is applied to their
 own comparison where a pair of units is met.
 
-## 23.3 A property that survives joining
+## 24.3 A property that survives joining
 
 One more operation, and it is here for what it teaches about proofs.
 
@@ -377,7 +377,7 @@ A joined string has a zero in it only if one of the pieces did. So the property 
 structure of the string: check the pieces once, and every string built from them by `++` is
 known good without looking at it again. One scan in the emitted Go, not two.
 
-This is the same idea as [chapter 20](bits.md)'s "the machine may wrap early". There, taking a remainder
+This is the same idea as [chapter 21](bits.md)'s "the machine may wrap early". There, taking a remainder
 commuted with `+` and `*`. Here, "has no zero" commutes with `++`, turning it into `&&`. A
 function that turns one monoid's operation into another's is called a **homomorphism**, and it
 is the most useful shape a property can have: it can be computed piece by piece. Length would
@@ -466,9 +466,9 @@ home/usr/bin/
 `"" ++ "home"` is non-empty because one side is. `names[i]` is non-empty for every `i` because
 each of the three entries is, so the compiler checks the table's entries rather than knowing `i`.
 
-## 23.4 The host's own strings
+## 24.4 The host's own strings
 
-[Chapter 15](modules.md) said a target can supply modules. Go's standard library is full of string
+[Chapter 16](modules.md) said a target can supply modules. Go's standard library is full of string
 functions, and a program for Go may use them:
 
 <!-- file docs/book/code/text/host.oro -->

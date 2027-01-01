@@ -758,7 +758,7 @@ int main(void) { printer_main(); return 0; }
 
 The last line is the printer's doing: C starts at a function called `main`, so where the program
 exports one, the printer writes C's `main` to call it. `6 * 7` and `2^40` were computed while
-compiling, as on any target ([chapter 13](fn.md)).
+compiling, as on any target ([chapter 14](fn.md)).
 
 ## 38.10 Running it
 

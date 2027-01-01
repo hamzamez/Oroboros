@@ -10,7 +10,7 @@ re-runs every block.
 
 ## 30.1 A question asked of each number
 
-And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 20](bits.md)'s `x & (x
+And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 21](bits.md)'s `x & (x
 - 1)` clears the lowest 1 of `x`, so counting how often it can be done before `x` is 0 counts the
 ones (Peter Wegner, 1960):
 
@@ -46,7 +46,7 @@ is `x` itself: a number with one of its ones cleared is a smaller number, and it
 outright of each of the loop's numbers, at each `again`: is the new value less than the old, and
 is it never below 0? Here both are so, by what it knows of `&`. In this program it did not need
 to ask. Both calls give `ones` a number the program wrote, so every value the loop takes is known
-while compiling, and the compiler runs the loop itself ([§16.12](choice-staged.md#where-staging-stops-in-a-loop)): a run that ends is a proof that
+while compiling, and the compiler runs the loop itself ([§17.12](choice-staged.md#where-staging-stops-in-a-loop)): a run that ends is a proof that
 the loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
 read at run time, the same loop is code again, and is proven by the question.
 

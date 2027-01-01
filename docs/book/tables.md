@@ -249,7 +249,7 @@ func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
   because you wrote it and it does something: it decides what to return.
 - **`maybe` answers "something or nothing"** ([chapter 11](data.md)), which is the honest result of a
   lookup that can fail. In the Go no variant is left: its `case` is taken apart inside the test
-  that chose it ([chapter 11](data.md) [§24.2](becomes.md#what-a-variant-becomes)), and the element is returned where it is read. Its
+  that chose it ([chapter 11](data.md) [§25.2](becomes.md#what-a-variant-becomes)), and the element is returned where it is read. Its
   `i ∈ Int` is any integer, since nothing in the header bounds it, so Go hands over a
   `*big.Int`: the test compares one, and inside it `i` is proven a valid position and comes back
   into an `int` to index. `tested` is the same. An index is a word; `i ∈ -2^63..2^63-1` would
@@ -644,9 +644,9 @@ There is no table in either function. No `make`, no storage, nothing filled in.
 
 It follows from [§26.1](#many-values-of-one-kind): a table is a function. A table given by a rule is a function given by
 a formula, and **looking up position `k` in it is calling that function**: put `k` where the
-rule has `i`. So `sq[i]` is `i * i`, by [chapter 13](fn.md)'s substitution. `len(sq)` is `n`, because
+rule has `i`. So `sq[i]` is `i * i`, by [chapter 14](fn.md)'s substitution. `len(sq)` is `n`, because
 the rule says so. `sq[3]` is `3 * 3`, which is 9, computed while compiling. The name `sq` was
-an abbreviation ([chapter 14](def.md)), and nothing is left of it.
+an abbreviation ([chapter 15](def.md)), and nothing is left of it.
 
 It composes. Double every value, add one to each, and sum:
 
@@ -734,7 +734,7 @@ narrowest element the proof allows, a quarter of the memory of a table of Go `in
 
 "The rule runs where the table is read" is safe to say only because a rule like `k * k` *does*
 nothing. Run it once, twice or never, and no one can tell. A rule may also do something, print
-for one ([chapter 17](effects.md)), and then how often it runs is no longer a private matter:
+for one ([chapter 18](effects.md)), and then how often it runs is no longer a private matter:
 
 <!-- file docs/book/code/tables/once.oro -->
 ```oro
@@ -762,7 +762,7 @@ made
 The four numbers are printed once each, in order, at the line where the table is written, and
 before `made`. The two reads after it print nothing more. A rule that does something happens
 once at each position, where it is written, whether the table is read twice, once or not at all.
-That is [chapter 17](effects.md)'s rule for every effect, kept here: work that can be seen stays where the
+That is [chapter 18](effects.md)'s rule for every effect, kept here: work that can be seen stays where the
 program put it. Only a rule that does nothing is free to wait until it is read.
 
 ---
@@ -803,7 +803,7 @@ export fn main() {
 ```
 
 `each(f, t)` is the table you get by applying `f` at every position of `t`: other languages
-call it `map`. It takes a *function* as an argument ([chapter 13](fn.md)), and it is three lines of
+call it `map`. It takes a *function* as an argument ([chapter 14](fn.md)), and it is three lines of
 ordinary code, not something built into the language. The sum of the squares is 173. The
 third line sums only the even values, by turning the odd ones into 0.
 
@@ -970,7 +970,7 @@ export fn main() {
 Nothing about the loop is new. `t[i]` is a number with a point, `s + t[i]` is exact, and the
 sum is 16.74 and not 16.740000000000002.
 
-[§21.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
+[§22.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
 the compiler and written nowhere. **A table of them is a table of those whole numbers, and the
 whole table has one denominator.** Here is `total` as an entry point, with a second function
 that halves a table of integers:
@@ -1044,7 +1044,7 @@ without making a copy of it, which nobody wrote, so the program is refused, and 
 it there` say what to write: a rule that rounds each entry onto the other grid, `array {
 round(D(3, 0..1000), a[i]) : i ∈ 0..len(a) - 1 }`.
 
-Doubles go into a table too, and so does C's `float` ([§21.2](doubles.md#doubles)):
+Doubles go into a table too, and so does C's `float` ([§22.2](doubles.md#doubles)):
 
 <!-- file docs/book/code/tables/readings.oro -->
 ```oro
@@ -1081,7 +1081,7 @@ func TablesMean(v0 []float64) float64 {
 ```
 
 A table of doubles is Go's `[]float64`, and the loop is the one a Go programmer writes. The set
-`Reading` is there for [§21.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
+`Reading` is there for [§22.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
 overflow, and a thousand readings of at most a thousand cannot.
 
 On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C calls an array of
@@ -1864,7 +1864,7 @@ Past the first arm, `0 <= lo`, `lo < hi` and `hi <= len(t)`. The index is lo + q
 d = hi − lo ≥ 1 and q = ⌊d/2⌋, so 2q ≤ d, and q ≤ d − 1 because d ≥ 1. Then
 lo ≤ lo + q ≤ lo + d − 1 = hi − 1 < len(t): the index is in the table. Intervals cannot see it,
 because `lo` occurs twice, in lo + q and inside q, and the box of each forgets the other.
-[Chapter 5](integers.md) [§19.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
+[Chapter 5](integers.md) [§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
 Presburger arithmetic and decides it. Until 2026-11-21 it did not, this search was refused,
 and the chapter carried `m` and the guard to hand it the facts. The guarded form above is kept
 because it shows how to supply a fact the compiler cannot find, which is the next loop's
@@ -2085,7 +2085,7 @@ published until 1962.
 
 ## 26.11 Lists, records and grids, from tables
 
-[Chapter 11](data.md) left a debt and [chapter 25](records.md) another: a variant may not contain itself, and neither
+[Chapter 11](data.md) left a debt and [chapter 13](records.md) another: a variant may not contain itself, and neither
 may a record. Both are paid the same way, and so is a third thing, a great many records of one
 kind.
 
@@ -2130,7 +2130,7 @@ func TablesMain() {
 
 `t[i].area` reads a record out of a table and a part out of the record. And look at what ran:
 no table at all, no `side`, and no loop. Every value is known, so the compiler ran `total`'s
-loop itself ([chapter 9](loop.md) [§16.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
+loop itself ([chapter 9](loop.md) [§17.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
 and [§26.5](#a-rule-takes-no-memory)'s rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
 where it is read. A table of records written as a list of values,
 `array { record { … }, record { … } }`, works the same way, and where it must be stored it is

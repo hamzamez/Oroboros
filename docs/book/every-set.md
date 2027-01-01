@@ -535,7 +535,7 @@ name
 field's name, as a text. Three fields, three entries.
 
 **They come in the order of their names**, `born` before `died` before `name`, and not in the
-order the program wrote them. A record is a function on its labels ([chapter 25](records.md)), and `record {
+order the program wrote them. A record is a function on its labels ([chapter 13](records.md)), and `record {
 name : "Ada", born : 1815 }` is the same value as `record { born : 1815, name : "Ada" }`. Two
 writings of one value must give one answer, so the order cannot be the writing's. The alphabet's
 is the one order every record has.

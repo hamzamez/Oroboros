@@ -1408,7 +1408,7 @@ And an operation whose order matters, "the first of two that is not 0", given to
 oro: main, line 27: turned's `where` is false at a call: turned requires commuting(Int, m.op), which does not hold
 ```
 
-The third record, `either`, joins numbers by `|`, [chapter 20](bits.md)'s "or" of bits. Its laws are decided for
+The third record, `either`, joins numbers by `|`, [chapter 21](bits.md)'s "or" of bits. Its laws are decided for
 numbers of any size, because a law written with `&`, `|` and `⊕` alone is true of numbers exactly
 when it is true of one bit, and one bit has two values to try.
 
@@ -2069,7 +2069,7 @@ oro: name, line 6: case on Colour is not exhaustive: green is unmatched. Add it 
 ```
 
 On records, an intersection narrows each part, since a record is in a set of records when each part
-is in its own set ([§25.3](records.md#each-label-once-every-label-given)):
+is in its own set ([§13.3](records.md#each-label-once-every-label-given)):
 
 <!-- file docs/book/code/claims/no-record-meet.oro -->
 ```oro
@@ -2091,7 +2091,7 @@ oro: main, line 8: area's parameter s.width is declared in 5..9, and a call pass
 The compiler worked the two ranges out: a width in 0..9 and in 5..99 is in 5..9. A width of 7 is
 accepted, and the program prints 14.
 
-An intersection never *adds* a label. A set of records means exactly its labels ([§25.4](records.md#the-order-is-not-part-of-it)), so nothing
+An intersection never *adds* a label. A set of records means exactly its labels ([§13.4](records.md#the-order-is-not-part-of-it)), so nothing
 is in two of them with different labels, and the compiler says so where the header is written:
 
 <!-- file docs/book/code/claims/no-record-labels.oro -->

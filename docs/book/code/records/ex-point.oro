@@ -1,0 +1,13 @@
+use io
+
+set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
+
+fn right(p ∈ Point) { p with { x : 0 - p.x } }
+
+export fn main() {
+    p = record { x : 3, y : 4 }
+    q = right(p)
+    io.print_int(q.x)
+    io.print_int(q.y)
+    io.print_int(p.x)
+}

@@ -139,7 +139,7 @@ comment at the top of the file, and it is there. It is also, as the next section
 
 Neither function has a header. They are four lines used in one place each, their arguments are
 bytes because of where they are called, and the compiler works out the rest
-([chapter 14](def.md)).
+([chapter 15](def.md)).
 
 ## 43.3 Where a word ends
 
@@ -162,7 +162,7 @@ Otherwise the word ends here.
 The first arm is the proof that `src[j]` is a position ([chapter 26](tables.md)): the read
 is in an arm reached only when `j < len(src)` is true. A position has two ends, and the other one,
 `0 <= j`, is written nowhere. The function has no header, so it is checked where it is called
-([chapter 14](def.md)), and there `i` is a position that the caller has just read. `j` starts above
+([chapter 15](def.md)), and there `i` is a position that the caller has just read. `j` starts above
 it and only goes up. No line of this function is there for the compiler: the test is the one the
 problem needs.
 
@@ -200,7 +200,7 @@ fills it, and its last line, `m`, hands it out frozen: after `count` returns nob
 word to it ([chapter 27](state.md) [§27.4](state.md#freezing)).
 
 **`w = ascii(low, i, e - i)`** makes the text of one word: `e - i` bytes of `low` starting at
-`i` ([chapter 8](text.md) [§23.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
+`i` ([chapter 8](text.md) [§24.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
 128, since that is what makes a byte a character by itself. `low`'s elements are `fold`'s
 results, and `fold` never gives 128 or more: its third arm is what the proof rests on. Take the
 folding away and cut the word from the raw file instead:

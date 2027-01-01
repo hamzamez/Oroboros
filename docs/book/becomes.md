@@ -1,4 +1,4 @@
-# 24. What data becomes
+# 25. What data becomes
 
 A tuple is several values at once and a variant is one of several cases ([chapter 11](data.md)), and
 neither exists when the program runs. This chapter shows what is there in their place, and the
@@ -7,11 +7,11 @@ one place where they must have a shape a host can see: the program's edge.
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/becomes.md`
 re-runs every block.
 
-## 24.1 A tuple is not a thing
+## 25.1 A tuple is not a thing
 
 In many languages a pair is an object: memory is set aside for it, the two values are copied
 in, and later they are read back out. Here a tuple is a way of *writing* a program. Watch what
-the compiler, running the program ahead of time (chapters [13](fn.md) and [14](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
+the compiler, running the program ahead of time (chapters [14](fn.md) and [15](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
 `y` are unknown operations that stay as written.
 
 <!-- file docs/book/code/data/gone.oro -->
@@ -102,7 +102,7 @@ which kind would it be? And a tuple cannot be
 the set of a *parameter*; a function that wants two values takes two parameters, which is the
 same thing. Tuples of tuples, and tuples stored in tables, come with [chapter 26](tables.md).
 
-## 24.2 What a variant becomes
+## 25.2 What a variant becomes
 
 A variant is not an object, on any target. What is left of one depends on a single question:
 does the compiler know its tag?
@@ -127,7 +127,7 @@ func DataFixed() int {
 }
 ```
 
-**The tag is known: nothing is left.** `fixed` is [chapter 13](fn.md)'s rule. The compiler runs
+**The tag is known: nothing is left.** `fixed` is [chapter 14](fn.md)'s rule. The compiler runs
 `area('square(4))`, the `case` sees a square and takes that arm, and `4 * 4` is 16. No tag, no
 test.
 
@@ -178,7 +178,7 @@ The `'amber` arm had to be written ([§11.4](data.md#every-case-or-the-program-i
 amber, which the compiler sees when the tag it would test is one of two constants.
 
 Whatever tested `n == 0` already knew which case it was making. That is a law, *a `case` applied
-to a choice is a choice between `case`s*, the one [§16.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
+to a choice is a choice between `case`s*, the one [§17.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
 and the compiler applies it in three steps: a tag chosen by a test is that test; a payload read
 where the test is known is what that arm put there; and two choices on one test, one right after
 the other, are one, so a payload an arm computes is read in that arm.
@@ -209,7 +209,7 @@ func DataValue(v0 int) int {
 And the claim `(0..9)` was proven through the variant: in the `'just` arm, `d` is `c - 48`
 where `c` is between 48 and 57.
 
-## 24.3 At the program's edge
+## 25.3 At the program's edge
 
 Inside a program a variant is the compiler's own business: local integers, or nothing. Its form
 has to be *fixed* in one place: when an exported function *returns* one, because the caller is
@@ -282,7 +282,7 @@ func DataMake(v0 int, v1 int) (int, int, int, int) {
 ```
 
 Four integers: the tag, the circle's radius, and the rectangle's width and height. The pair
-itself is nowhere, as [§24.1](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
+itself is nowhere, as [§25.1](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
 
 So the question "which one is it?" has to be carried: one small integer. The question "what
 is inside?" needs room for the largest possibility. That is all a variant ever costs, here or
@@ -310,7 +310,7 @@ oro: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int
 ```
 
 Inside the program there is no edge. The same function, not exported, is inlined at each call
-and its variant is handled as [§24.2](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
+and its variant is handled as [§25.2](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
 
 <!-- file docs/book/code/data/sum-param.oro -->
 ```oro
@@ -330,6 +330,110 @@ export fn main() {
 0
 ```
 
+## 25.4 Where did the record go?
+
+Here is what a host receives for two functions over points:
+
+<!-- file docs/book/code/records/header.oro -->
+```oro
+set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
+
+export fn mirror(p ∈ Point) (Point) { record { x : p.y, y : p.x } }
+
+export fn norm1(p ∈ Point) (0..2000) {
+    ax = if p.x < 0 { 0 - p.x } else { p.x }
+    ay = if p.y < 0 { 0 - p.y } else { p.y }
+    ax + ay
+}
+```
+
+<!-- gen go docs/book/code/records/header.oro -->
+```go
+func RecordsMirror(v0 int, v1 int) (int, int) {
+    return v1, v0
+}
+…
+```
+
+<!-- gen browser docs/book/code/records/header.oro -->
+```js
+export function recordsMirror(v0, v1) {
+    return {f0: v1, f1: v0};
+}
+
+export function recordsNorm1(v0, v1) {
+    return (((v0 < 0) ? (0 - v0) : v0) + ((v1 < 0) ? (0 - v1) : v1));
+}
+```
+
+**The record is gone.** A `Point` parameter became two integer parameters, `v0` for `x` and `v1`
+for `y`, and a `Point` result became two results on Go. The labels decided which position each
+part takes (alphabetical order, so the same on every host, whatever order the program wrote), and
+then the labels were no longer needed.
+
+This is [chapter 11](data.md)'s tuple story again. A tuple did not exist at run time either. A record is a
+tuple with names, and the names are for the program, not for the machine. `mirror` builds no
+object and reads no field: it returns its two arguments the other way round, which is what
+mirroring a point is.
+
+(Where a record *is* stored, in a table of records or in a map, it is laid out as its parts side
+by side. Chapters [26](tables.md) and [28](maps.md) show it.)
+
+A record inside a tag goes the same way. Two functions over [§13.8](records.md#records-with-tuples-tuples-with-records)'s shapes, one that knows which
+shape it has and one that does not:
+
+<!-- file docs/book/code/records/shapes-edge.oro -->
+```oro
+set Rect = record { width ∈ 0..1000, height ∈ 0..1000 }
+set Shape = 'circle(0..1000) ∪ 'rect(Rect) ∪ 'point
+
+fn area(s ∈ Shape) (0..3000000) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'rect(b) -> b.width * b.height
+        'point -> 0
+    }
+}
+
+export fn taller(w ∈ 0..1000, h ∈ 0..999) (0..3000000) {
+    area('rect(record { width : w, height : h } with { height : h + 1 }))
+}
+
+export fn make(w ∈ 0..1000, h ∈ 0..1000) (Shape) {
+    case { w == 0 && h == 0 -> 'point; w == h -> 'circle(w); else -> 'rect(record { width : w, height : h }) }
+}
+```
+
+<!-- gen go docs/book/code/records/shapes-edge.oro -->
+```go
+func RecordsTaller(v0 int, v1 int) int {
+    return (v0 * (v1 + 1))
+}
+```
+
+`taller` builds a record, replaces a part of it, wraps it in a tag and hands it to `area`,
+which asks which case it has been given and reads two labels. The host receives one
+multiplication. The record, the `with`, the tag and the `case` were all settled while
+compiling, because every one of them was known.
+
+<!-- gen go docs/book/code/records/shapes-edge.oro -->
+```go
+func RecordsMake(v0 int, v1 int) (int, int, int, int) {
+    if ((v0 == 0) && (v1 == 0)) {
+        return 2, 0, 0, 0
+    }
+    if (v0 == v1) {
+        return 0, v0, 0, 0
+    }
+    return 1, 0, v1, v0
+}
+```
+
+`make` cannot know the case until it runs, so it answers as [§25.3](#at-the-program-s-edge) said a variant does at the
+edge: the tag, then a slot for the circle's radius, then the record's parts. Look at the last
+line: `v1, v0`, the height before the width, though the program wrote the width first. It is
+the alphabetical order again.
+
 ## What to remember
 
 - **A variant whose tag is known while compiling leaves nothing.** One whose tag depends on the
@@ -340,4 +444,4 @@ export fn main() {
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants).
 
-Next: [chapter 25](records.md), Records.
+Next: [chapter 26](tables.md), the old chapters, until Part 2 is put in order.

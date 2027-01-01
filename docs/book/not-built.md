@@ -126,7 +126,7 @@ warning is argued in [def.md §11](../spec/def.md).
 ## Modules
 
 Not built, and not designed: separate compilation, versions, and fetching a module from anywhere
-but the search path ([§15.11](modules.md#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
+but the search path ([§16.11](modules.md#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
 when writing a library for several targets: a `provides TARGET MODULE { … }` block is read only
 from a file in that module's own package, the first segment of its path
 ([ADR 0184](../decisions/0184-a-fragment-is-its-packages.md)).
@@ -239,7 +239,7 @@ level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
 
 Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
 slower) unless it stands under a `mod 2^64`. And a rotation has no operator of its own: it is written
-with two shifts as in [§20.9](bits.md#the-complement-with-a-width-and-a-rotation).
+with two shifts as in [§21.9](bits.md#the-complement-with-a-width-and-a-rotation).
 
 The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
 integers and no type, and the bit operators are the integers' own
@@ -302,7 +302,7 @@ Not built, each waiting for a program that needs it:
   a program examines is bytes (`utf8_encode`, [chapter 26](tables.md)), made a `String` at the end.
 - **Graphemes**, what a reader calls a character (a flag, an accented letter in two parts), and
   the rest of Unicode's tables: case, normalization, collation by language. A host's library has
-  them ([§23.4](text-under.md#the-host-s-own-strings)).
+  them ([§24.4](text-under.md#the-host-s-own-strings)).
 - **Windows' text in a code page**: a C string read from one of Windows' `A` functions goes back
   to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: [chapter 40](c.md) has the
   four definitions that go between the two.
@@ -372,7 +372,7 @@ Not built, each waiting for a program that needs it:
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a
-record that contains itself ([§25.10](records.md#what-a-record-cannot-do)).
+record that contains itself ([§13.9](records.md#what-a-record-cannot-do)).
 
 The decisions behind the chapter, each with what was rejected: a record is built whole, with
 `with`, paths and `zero`
@@ -536,7 +536,7 @@ associativity of a block's bindings. Until then `counter` was refused, *a place 
 scope*, and a library lent its cell to a function it was given.
 
 The bank account is in Abelson, Sussman and Sussman, *Structure and Interpretation of Computer
-Programs* (MIT Press, 1985), [§14.1](def.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
+Programs* (MIT Press, 1985), [§15.1](def.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
 processors `W1` and `W2`. Anton van Straaten's story is a message to the ll1-discuss list in the
 thread "What's so cool about Scheme?", early June 2003; its master is named Qc Na, after Christian
 Queinnec and Norman Adams, to whom the two sayings are credited.
@@ -1216,7 +1216,7 @@ for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, Ap
 the program's maker says what the spoiled data did to it; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
 Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
 C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
-[§17.1](effects.md#a-value-and-something-else); M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
+[§18.1](effects.md#a-value-and-something-else); M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
 Distributed System", *Communications of the ACM* 21(7), 1978; that it is a law of this
 language is hamza's decision of 2026-12-25, and the specification's §4 is to gain it. For the leap second:
 J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudflare's blog,

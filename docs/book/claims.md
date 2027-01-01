@@ -326,7 +326,7 @@ oro: gap, line 2: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 
   run at a = 1, b = 0: false there
 ```
 
-You have met this second line since [chapter 13](fn.md). Here is what it is. The first line gives the
+You have met this second line since [chapter 14](fn.md). Here is what it is. The first line gives the
 goal, the two inequalities the set stands for. The `known:` line gives what the goal was set
 against: the facts in force at that place, written in the program's own names. Here there are
 four, all from the header. Inside, the compiler keeps each in one standard shape, *something
@@ -379,7 +379,7 @@ oro: share, line 1: `/` requires n & 6 - 1 != 0, which does not follow here
   run at n = 1: it holds there: what the compiler knows does not decide it
 ```
 
-The divisor is 0 only where `n & 6` is 1. But `n & 6` keeps the bits worth 2 and 4 and no other ([chapter 20](bits.md)),
+The divisor is 0 only where `n & 6` is 1. But `n & 6` keeps the bits worth 2 and 4 and no other ([chapter 21](bits.md)),
 so it is always even, and never 1. The compiler does not know that. To its second method `n & 6` is a number
 somewhere in a range, and for all it can tell it might be 1. It offered n = 1, ran `share(1)`, and got a divisor
 of −1. So it says so: *it holds there*. The refusal stands, since one good run proves nothing about the

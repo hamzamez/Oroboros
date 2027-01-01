@@ -1,12 +1,12 @@
-# 22. A double's text, and C's float
+# 23. A double's text, and C's float
 
-[Chapter 21](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
+[Chapter 22](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
 one, which took the world until 2022 to do well, and then meets the double's narrower relative.
 
 The examples are in [code/doubles/](code/doubles/) and [code/floats/](code/floats/).
 `go run docs/book/check.go docs/book/double-text.md` re-runs every block.
 
-## 22.1 A double's text
+## 23.1 A double's text
 
 This section has compared doubles with exact numerals and has not printed one. `num.decimal`
 is the first thing to try:
@@ -185,7 +185,7 @@ note: mean-text: 96 of 96 integer operations bounded; 6 of 6 loop(s) proven term
 ```
 
 On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
-and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 20](bits.md)'s, and the note says
+and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 21](bits.md)'s, and the note says
 every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
 
@@ -196,7 +196,7 @@ shown.
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
 section said is no element of `F64`. [Chapter 37](targets.md) shows how such a value becomes one.
 
-## 22.2 A narrower grid: C's `float`
+## 23.2 A narrower grid: C's `float`
 
 The double has a smaller brother, and a great deal of the world's numeric data is stored in it: C's
 `float`, thirty-two bits where the double has sixty-four. A graphics card computes in it, a

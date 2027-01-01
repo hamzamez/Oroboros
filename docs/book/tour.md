@@ -556,7 +556,7 @@ func TourMain() {
 ```
 
 Every value in that loop is written in the program, so the compiler runs the loop itself and the
-Go only prints the number, a `*big.Int` constant ([§16.12](choice-staged.md#where-staging-stops-in-a-loop): a loop whose values are all known is run
+Go only prints the number, a `*big.Int` constant ([§17.12](choice-staged.md#where-staging-stops-in-a-loop): a loop whose values are all known is run
 while compiling). Read the 3 or the 7 from outside and the loop is Go's own, its counter `i` an
 `int` and its product a `*big.Int`. Windows has no big-integer library to call, and prints the
 same 62 digits from a table of 64-bit digits, written in this language:
@@ -777,7 +777,7 @@ func TourMain() {
 ```
 
 On Go everything vanished. Every value is known, so each call of `triangle` was run while
-compiling, its loop and all ([§16.12](choice-staged.md#where-staging-stops-in-a-loop)), and is its answer, 45 or 4950. `twice` and its anonymous
+compiling, its loop and all ([§17.12](choice-staged.md#where-staging-stops-in-a-loop)), and is its answer, 45 or 4950. `twice` and its anonymous
 function are the constant 10. Even the turning of 45 into the text `45` was done while compiling, so
 `io.print_int` is Go's own `fmt.Println` of a text. (For a number known only when the program runs,
 Go's `strconv.Itoa` makes the text first.)
@@ -882,7 +882,7 @@ differ by a line. The rules, in short:
   33 times, so a few dozen lines can be enough.
 - **In a smaller one every definition is written out at each call.** On Go and in the browser the
   exports are then the only functions in the output. On the Windows target two pieces of the
-  finished code that are the same become one function, unless they are very short ([§14.9](def.md#what-reaches-the-host) shows
+  finished code that are the same become one function, unless they are very short ([§15.9](def.md#what-reaches-the-host) shows
   one).
 - **No answer changes and no proof is lost.** Where a proof needs to see inside a function, the
   compiler opens it at that call.
@@ -1014,7 +1014,7 @@ func TourMain() {
 `gcd` is the oldest program in this book. It is Proposition 2 of Book VII of Euclid's *Elements*,
 written about 300 BC, and it has been run unchanged ever since. `fact` is the first one most of us
 wrote. Here both are given numbers the program writes, so the compiler runs both loops itself and
-the Go prints their answers ([§16.12](choice-staged.md#where-staging-stops-in-a-loop), a loop whose values are all known is run while compiling);
+the Go prints their answers ([§17.12](choice-staged.md#where-staging-stops-in-a-loop), a loop whose values are all known is run while compiling);
 called with numbers read at run time, each is a loop in the Go.
 
 Read a `loop` as a table. `loop i = 1, acc = 1` names the variables and their first values. Each
@@ -1668,7 +1668,7 @@ func TourMain() {
 **Like:** a `struct` read by its fields, and OCaml's and F#'s `{ r with x = … }` for a changed copy.
 **Unlike:** `with` never changes `start`, two record sets with the same labels are one set whatever
 they are called, and here every value was known, so the compiler computed the whole program: the
-records, the steps and the copies are gone, and `main` prints three numbers. [Chapter 25](records.md).
+records, the steps and the copies are gone, and `main` prints three numbers. [Chapter 13](records.md).
 
 ## 1.12 Bits
 

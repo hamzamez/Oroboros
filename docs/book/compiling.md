@@ -226,7 +226,7 @@ body run; a computation on known values is computed; a choice whose condition is
 arm.
 
 When it reaches the end, what has been written down is the program that is left to run, called
-the **residual**. Your functions are not in it, because they have been run. Chapters [13](fn.md) to [17](effects.md) are
+the **residual**. Your functions are not in it, because they have been run. Chapters [14](fn.md) to [18](effects.md) are
 about this step. A function given the wrong number of arguments stops here, as it would stop an
 interpreter:
 
@@ -431,7 +431,7 @@ decide whether you mind.
 **`tutorial` is a target that only teaches.** It names a few functions it knows nothing about, `f`,
 `g` and `h` of one, one and two arguments, and `x()`, which stands for a value from outside, so
 that staging has to write them down and you see the shape of what is left. It has no host, so `oro` is the
-only tool that runs on it, and chapters [13](fn.md) to [17](effects.md) use it throughout:
+only tool that runs on it, and chapters [14](fn.md) to [18](effects.md) use it throughout:
 
 <!-- file docs/book/code/compile/shape.oro -->
 ```oro
@@ -604,7 +604,7 @@ my-project/
 42
 ```
 
-`pub` puts a name in a module's interface, and [chapter 15](modules.md) is about modules.
+`pub` puts a name in a module's interface, and [chapter 16](modules.md) is about modules.
 
 ---
 

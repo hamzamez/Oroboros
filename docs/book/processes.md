@@ -290,7 +290,7 @@ inside the word or the program is refused. The counter keeps its count below 100
 would stop counting at a limit, as `mean` does in [§41.9](#what-is-proven).
 
 The word is the bound of an *operation*, and not of a message. A set past the word is a set
-([chapter 20](bits.md)), and a number in it may be sent:
+([chapter 21](bits.md)), and a number in it may be sent:
 
 <!-- file docs/book/code/processes/large.oro -->
 ```oro

@@ -87,12 +87,12 @@ cap_in = 2^16
 it that is a matter of law and not of arithmetic: which way a half-cent of tax rounds.
 [Chapter 7](numbers.md) said that choice belongs in the program text. It belongs in the first comment too.
 
-**Four `use` lines** ([chapter 15](modules.md)). Not one of them is the language. `io` prints, `os` reads
+**Four `use` lines** ([chapter 16](modules.md)). Not one of them is the language. `io` prints, `os` reads
 files, `num` writes a number as text, `result` is the variant a fallible function returns.
 [Chapter 37](targets.md) showed what each is underneath: a folder with a file per target. This program
 never says which target, and that is why it runs on every one that can read a file.
 
-**`cap_in = 2^16`** is a constant ([chapter 14](def.md)): a name for a number, computed while
+**`cap_in = 2^16`** is a constant ([chapter 15](def.md)): a name for a number, computed while
 compiling. It is the largest file the program accepts, 65536 bytes, and [§42.7](#taking-the-guards-out) asks what
 depends on it.
 
@@ -137,7 +137,7 @@ Three things are packed into those six lines.
   point for that reason: it makes the third arm a number of the same kind as the other two.
 
 Neither function exists when the program runs. Both are run by the compiler where they are called
-([chapter 14](def.md)).
+([chapter 15](def.md)).
 
 ---
 
@@ -166,7 +166,7 @@ one expression.
   that the loop maintains, and [§42.6](#the-world) removes that bound to show the refusal.
 
 Then three lines of output. `num.decimal(sum, 2)` is the number as text with two places,
-`++` joins text ([chapter 8](text.md)), and `io.print_line` is the effect ([chapter 17](effects.md)). The three prints
+`++` joins text ([chapter 8](text.md)), and `io.print_line` is the effect ([chapter 18](effects.md)). The three prints
 happen in the order written because effects are never reordered.
 
 `sum + tax` is exact, since both are decimals, so the three numbers printed always add up.
@@ -329,7 +329,7 @@ pub fn run(path) {
 }
 ```
 
-The last function, and the only `pub` one ([chapter 15](modules.md)): the module's whole interface.
+The last function, and the only `pub` one ([chapter 16](modules.md)): the module's whole interface.
 
 `os.ReadFile(path)` returns a result ([chapter 29](failures.md)), and the `case` answers for both tags.
 There is no way to reach `src` except through the `'ok` arm, so there is no way to forget
@@ -476,7 +476,7 @@ The first seven lines of the Go, and the rest follows the source as closely.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
   result is the test `v3 == nil`, the bytes `v2` read where it holds. The `result` variant made
-  by the call and taken apart at once by the `case` leaves no tag behind ([chapter 11](data.md) [§24.2](becomes.md#what-a-variant-becomes)):
+  by the call and taken apart at once by the `case` leaves no tag behind ([chapter 11](data.md) [§25.2](becomes.md#what-a-variant-becomes)):
   the whole rest of the program is that test's first arm, and "cannot read that file" its
   other, at the function's end.
 - `cap_in` is `65536`, in the test a few lines further on.
@@ -495,7 +495,7 @@ loop(s) proven terminating*.
 It is also long: about 245 lines of Go from 74 of source, because `num.decimal` is written out
 at each of its three uses, with its loop. That is the price of writing every call out, it is
 the kind of cost this project measures and has not finished bringing down (on Windows such a
-definition is already one function, [chapter 14](def.md) [§14.9](def.md#what-reaches-the-host)), and it should be said.
+definition is already one function, [chapter 15](def.md) [§15.9](def.md#what-reaches-the-host)), and it should be said.
 
 ---
 
@@ -541,7 +541,7 @@ This book has taught what is decided and built. The repository holds a good deal
 
 **Programs to read.** `examples/` has larger ones in the same style: `io/wc.oro` counts
 lines, words and characters; `io/freq.oro` counts words and sorts them; `json/` reads JSON
-into a table of nodes; `hash/` computes the checksums of [chapter 20](bits.md) over a file; `big/`
+into a table of nodes; `hash/` computes the checksums of [chapter 21](bits.md) over a file; `big/`
 computes factorials, Fibonacci numbers and the digits of π, as many as you ask for; `lines/head.oro` is a
 command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of [chapter 33](induction.md) among them.
 Each is a few screens,

@@ -316,7 +316,7 @@ func FailQuarter(v0 int) (int, int, int) {
 }
 ```
 
-Read it with [chapter 11](data.md) [§24.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
+Read it with [chapter 11](data.md) [§25.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
 `'ok` where it holds, so the `try` is taken apart inside it: `v7` is what that `'ok` carries, read
 in the arm that computed it. Two tests of "is it even?", which the problem requires, and three
 `return`s, the code a person would write. No result was allocated and nothing was thrown: a
@@ -671,7 +671,7 @@ oro: f, line 7: o holds a value of a relevant type (spec/errors.md §7), and on 
 
 Read an element of `o` in a `case`, and the program is accepted.
 
-[Chapter 17](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
+[Chapter 18](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may
 not be dropped has a name, relevance logic, and that is where the word is from.
 

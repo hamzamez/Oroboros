@@ -67,21 +67,21 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | 10 | [A loop you can trust](loop-trust.md) | where `again` may stand; a loop's arithmetic proven to fit; whether it stops, counted and shown |
 | 11 | [Tuples and variants](data.md) | "and" and "or" of data; `case`, which answers for every case; a tag that carries a value |
 | 12 | [Something or nothing, and patterns](option.md) | `Option`; a pattern is a set; a loop that answers a pair or an `Option`; products and sums |
+| 13 | [Records](records.md) | a record is a function on its labels; `with`; the zero |
 | | **I. How a program is run before its inputs exist** | |
-| 13 | [`fn`](fn.md) | applying a function; staging is compilation |
-| 14 | [Definitions](def.md) | δ; a name is an abbreviation |
-| 15 | [Modules](modules.md) | where a name lives; the target can supply it |
-| 16 | [Choice, staged](choice-staged.md) | `Bool`, `if`, guards; a known condition keeps one branch |
-| 17 | [Effects](effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
+| 14 | [`fn`](fn.md) | applying a function; staging is compilation |
+| 15 | [Definitions](def.md) | δ; a name is an abbreviation |
+| 16 | [Modules](modules.md) | where a name lives; the target can supply it |
+| 17 | [Choice, staged](choice-staged.md) | `Bool`, `if`, guards; a known condition keeps one branch |
+| 18 | [Effects](effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
 | | **II. What a program computes with** | |
-| 18 | [The machine's word](word.md) | intervals; what a test says of how a number is held; above the word; which word each target has |
-| 19 | [The other half of the word](unsigned.md) | the unsigned word, the double word and ℤ; the midpoint bug that cannot be written |
-| 20 | [Bits](bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 21 | [Doubles](doubles.md) | how a machine holds an exact number; a double is m × 2ᵉ; the processor's arithmetic as a rounding after every operation; what doubles may not do |
-| 22 | [A double's text, and C's float](double-text.md) | the shortest decimal that rounds back; `num.F32`, a set inside `F64` |
-| 23 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
-| 24 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
-| 25 | [Records](records.md) | a record is a function on its labels; `with`; the zero |
+| 19 | [The machine's word](word.md) | intervals; what a test says of how a number is held; above the word; which word each target has |
+| 20 | [The other half of the word](unsigned.md) | the unsigned word, the double word and ℤ; the midpoint bug that cannot be written |
+| 21 | [Bits](bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
+| 22 | [Doubles](doubles.md) | how a machine holds an exact number; a double is m × 2ᵉ; the processor's arithmetic as a rounding after every operation; what doubles may not do |
+| 23 | [A double's text, and C's float](double-text.md) | the shortest decimal that rounds back; `num.F32`, a set inside `F64` |
+| 24 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
+| 25 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
 | | **III. Repetition and storage** | |
 | 26 | [Tables](tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
 | 27 | [State](state.md) | `var`, buffers, `inout`; why a table never changes under you |

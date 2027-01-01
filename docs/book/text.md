@@ -659,7 +659,7 @@ Be clear about how much that is. A program in this language can *produce* any te
 two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
 last words say where that work goes: "`utf8_encode` gives its bytes". Text that a program must examine
 is handled as a table of bytes ([chapter 26](tables.md)), where length and position are plain integer
-questions with one answer each, and it becomes a `String` at the end, by [§23.2](text-under.md#from-bytes-to-text-and-back)'s operations. The
+questions with one answer each, and it becomes a `String` at the end, by [§24.2](text-under.md#from-bytes-to-text-and-back)'s operations. The
 repository's JSON reader and its word counter are written this way.
 
 Why not simply count characters, the one count every host could agree on? It could be done,

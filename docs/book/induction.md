@@ -245,7 +245,7 @@ export fn main() {
 
 `odds` is defined the way a mathematician defines it. The sum of no odd numbers is 0. The sum of
 n of them is the sum of n − 1 of them and the n-th, which is 2n − 1. It calls itself, which
-[chapter 13](fn.md) said a function may not do. That is still so for a function that runs. One that calls
+[chapter 14](fn.md) said a function may not do. That is still so for a function that runs. One that calls
 itself is therefore not run: it is a **function of the logic**, a thing that claims speak of.
 Asking for its value is refused:
 

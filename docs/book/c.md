@@ -539,9 +539,9 @@ Much of Windows takes structs. A rectangle is four `LONG`s, a point two:
     repr POINT c(x, y)
 ```
 
-**`set RECT = record { … }` is [chapter 25](records.md)'s record**, nothing more. **`repr RECT c(left, top, right,
+**`set RECT = record { … }` is [chapter 13](records.md)'s record**, nothing more. **`repr RECT c(left, top, right,
 bottom)`** says how C lays it out: those fields, in that order, each where C's rules put it. A
-record has no order ([§25.4](records.md#the-order-is-not-part-of-it)); a C struct has one, and this line is where it is stated. The compiler
+record has no order ([§13.4](records.md#the-order-is-not-part-of-it)); a C struct has one, and this line is where it is stated. The compiler
 computes each field's offset and the struct's size from the processor's data model, and a test
 asks a C compiler, clang, for the same numbers on the same processor and compares.
 
@@ -1054,7 +1054,7 @@ export fn main() {
 oro: main, line 4: crt.sqrtf's parameter x is declared in float(2, 24, -126, 127), and 0.1 is not in it
 ```
 
-A tenth is not a float ([§21.2](doubles.md#doubles)). C would narrow it and call. Here the program says the rounding, or gives
+A tenth is not a float ([§22.2](doubles.md#doubles)). C would narrow it and call. Here the program says the rounding, or gives
 a number that needs none:
 
 <!-- file docs/book/code/c/root.oro -->
@@ -1088,7 +1088,7 @@ no number
 The first line is the float nearest to √2, printed with a double's digits. The third is C's answer to the
 root of −1, a NaN, which `num.of_double` turned into `'none`: it reads C's `float` as it reads C's `double`.
 
-And here is where a float is four bytes. In the program it was a double all along ([§21.2](doubles.md#doubles)), and at the
+And here is where a float is four bytes. In the program it was a double all along ([§22.2](doubles.md#doubles)), and at the
 call, and only there, it is narrowed and widened again:
 
 <!-- gen windows docs/book/code/c/root.oro -->
@@ -1731,7 +1731,7 @@ is kept to the range where the two integers are only integers.
 
 A window receives its messages by calling a function the program gives it: the *window
 procedure*. Every Windows program with a window has one. It is the one place in this book where a
-function survives to run time ([chapter 13](fn.md) said a function may not outlive staging), and the
+function survives to run time ([chapter 14](fn.md) said a function may not outlive staging), and the
 exception is narrow:
 
 <!-- file docs/book/code/c/window.oro -->
@@ -3100,7 +3100,7 @@ pass.
 That decides what an export may take and return, because C's integers are its fixed widths,
 `int64_t` and smaller, and C has no integer of any size. Inside a Windows program there is one: a
 value past the word is a table of 64-bit digits with its sign and size in the last entry (chapter
-7, [§18.3](word.md#above-the-word)). That table is the program's own arrangement of memory, not a type a C caller has.
+7, [§19.3](word.md#above-the-word)). That table is the program's own arrangement of memory, not a type a C caller has.
 
 **Inside a program, nothing changes.** A `main` takes nothing, so no caller passes it anything, and
 it computes with integers of any size:
@@ -3196,7 +3196,7 @@ define nonnull dereferenceable(8) align 8 ptr @c_fact(i64 range(i64 0, 31) %v0) 
 ```
 
 Both return a pointer, `ptr`, to the program's own table of digits: `acc * i` passes the word and
-the double word, and is held as the integer it is ([chapter 5](integers.md), [§19.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C caller can call it, and then
+the double word, and is held as the integer it is ([chapter 5](integers.md), [§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C caller can call it, and then
 holds memory in a format this book does not promise to keep: the digits' base, their order, where
 the sign is and who frees the table are this compiler's choices today, written down nowhere a C
 header could say. So treat it as not for C callers.

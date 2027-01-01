@@ -7,7 +7,7 @@ use io
 ```
 
 `io.print_line` is not part of the language. Neither is `io.print_int`, nor `os.ReadFile`,
-nor `num.decimal`. [Chapter 13](fn.md) said the compiler runs a program until only names the target provides
+nor `num.decimal`. [Chapter 14](fn.md) said the compiler runs a program until only names the target provides
 are left to write down, and stopped there. Fifteen chapters later it is time to look at the other side of
 that sentence. So the question of this chapter is: **where do the names at the bottom come
 from, and how does one program come out as Go, JavaScript, Java and a Windows executable?**
@@ -78,7 +78,7 @@ module js/console {
 Read it a piece at a time.
 
 - **`module js/console { … }`**: a module of the target `js`, named after the thing in the host it describes.
-- **`pub fn log(data ∈ Array(Any)) ()`**: an ordinary header, `pub` so that other files may name it ([chapter 15](modules.md)'s
+- **`pub fn log(data ∈ Array(Any)) ()`**: an ordinary header, `pub` so that other files may name it ([chapter 16](modules.md)'s
   rule). It takes a list of values of any kind and gives back nothing, `()`: the standard's `log` returns `undefined`.
 - **`variadic`**: a call writes the list as its arguments, `console.log("at", n)`, as many as it likes.
 - **`ensure data' == data`**: `log` leaves what it is given as it was.
@@ -88,7 +88,7 @@ Read it a piece at a time.
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
 The compiler stops at a declared name and writes the call down, because there is no body to run. That is the precise
-meaning of [chapter 13](fn.md)'s "until only what the target provides is left".
+meaning of [chapter 14](fn.md)'s "until only what the target provides is left".
 
 `io` itself declares nothing. It is a library written over declarations like that one, a small file for each
 target. Here is Go's:
@@ -184,7 +184,7 @@ expression: `strings.Index(a, b) + 1`. A *statement* is done for its effect and 
 line of its own: `fmt.Println(s)`. The declaration says which the host text is, because the
 emitter has to know where it may be put.
 
-**`pure`, or its absence.** [Chapter 17](effects.md): an effect may not be dropped, copied or moved, and a
+**`pure`, or its absence.** [Chapter 18](effects.md): an effect may not be dropped, copied or moved, and a
 pure computation may. `strings.Index` only looks, so it is `pure`. `print_line` is not
 marked, so it is taken to have an effect. The default is the safe one. A declaration with no
 `pure` is never reordered or removed, and the worst a forgotten `pure` costs is a missed
@@ -231,7 +231,7 @@ Two declarations.
 
 - **`seconds`** reads the clock: seconds since the start of 1970, the way nearly every
   computer counts time. It has no `pure`, and must not: two calls give two different
-  answers. It is the effect of [chapter 17](effects.md) that was called "reading the world".
+  answers. It is the effect of [chapter 18](effects.md) that was called "reading the world".
 - **`year_of`** computes the calendar year of such a count. Same input, same output, no
   effect: `pure`.
 
@@ -344,7 +344,7 @@ is where that fact came from.
 ### A short name means one path
 
 A fragment has `use` lines of its own between its braces, as any module has, and they may give
-short names with `as` ([chapter 15](modules.md)). Go makes it easy to want the same short name twice: its
+short names with `as` ([chapter 16](modules.md)). Go makes it easy to want the same short name twice: its
 `strings` package has a `Reader`, and its `bytes` package has another.
 
 <!-- file docs/book/code/hosts/alias/twice/go.oro -->
@@ -378,7 +378,7 @@ oro: docs/book/code/hosts/alias/no-twice.oro: module twice, which the program us
 Only a program that uses `twice` is told; another in the same folder has nothing to do with it.
 And the two lines may be further apart than here. In a host's files a module may be written
 inside another, as `Buffer`'s functions are inside `go/bytes`, and it reads the `use` lines of
-the one around it as well as its own. (A program's own `module` blocks do not: [chapter 15](modules.md).) So
+the one around it as well as its own. (A program's own `module` blocks do not: [chapter 16](modules.md).) So
 the two lines need not stand side by side to collide. One short name, one path:
 
 <!-- file docs/book/code/hosts/named/once/go.oro -->
@@ -514,7 +514,7 @@ export fn main() {
 Both lies were acted on, faithfully.
 
 The first line of `main` printed nothing. `say` was declared pure, its result was not used,
-and a pure computation nobody reads is dropped. The compiler did what [chapter 17](effects.md) says it may.
+and a pure computation nobody reads is dropped. The compiler did what [chapter 18](effects.md) says it may.
 
 The second line printed nonsense. `small() * 10^18` was "proven" to fit the word, since 9 ×
 10¹⁸ does. The true value, 1000 × 10¹⁸, does not, and Go's multiplication wrapped round:
@@ -844,7 +844,7 @@ ROT13 twice is the identity: a rotation by 13 in a cycle of 26, done twice, is a
 And `Map` keeps that, because it maps each scalar and nothing else, so mapping by f and then
 by g is mapping by g ∘ f.
 
-The λ is written at the call, as [chapter 13](fn.md) wrote one. Its parameter takes the set Go's
+The λ is written at the call, as [chapter 14](fn.md) wrote one. Its parameter takes the set Go's
 declaration gives it:
 
 ```oro
@@ -1971,7 +1971,7 @@ repr 0..255 host "Uint8Array"
 ```
 
 A word of ±(2⁵³ − 1): that one line is why [chapter 5](integers.md)'s `n * n` over `0..2^31` was accepted
-on Go and refused on JavaScript, and why [chapter 20](bits.md) went to such lengths over 32-bit
+on Go and refused on JavaScript, and why [chapter 21](bits.md) went to such lengths over 32-bit
 operations there.
 
 The word, the storage sizes, the spelling of a table, the spelling of each operation: none
@@ -2113,7 +2113,7 @@ no number
 3.141592653589793
 ```
 
-- The root of 2 is a number, and `d` in its arm is an `F64`, which `double.decimal` prints ([§21.2](doubles.md#doubles)).
+- The root of 2 is a number, and `d` in its arm is an `F64`, which `double.decimal` prints ([§22.2](doubles.md#doubles)).
 - The root of −1 is Go's NaN, and `math.Inf(1)` its infinity. Each is `'none`, and the program had to say what it does
   then: there is no arm to forget, since a `case` covers every tag ([chapter 11](data.md)).
 - `math.Copysign(0, 0 - 1)` is Go's zero with a minus sign. It is read as 0, the one zero `F64` has.
@@ -2219,7 +2219,7 @@ handing back. Its host text is `*p`, Go's way of looking in the place.
 
 Now see what is *not* written: none of the three says `pure`. That is the whole of the declaration's care.
 `intValue(p)` before `Parse()` and after it are two different numbers, so the call must stay where the program put it
-([chapter 17](effects.md)), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
+([chapter 18](effects.md)), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
 must happen:
 
 <!-- part examples/lines/head.oro -->

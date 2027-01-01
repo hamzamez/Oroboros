@@ -169,7 +169,7 @@ nothing in its body that [chapter 9](loop.md) did not teach. **A notation is a f
 the block's text.
 
 Another file uses it as it uses anything of a module's, by the module's name, a dot and its own
-([chapter 15](modules.md)), and then the block:
+([chapter 16](modules.md)), and then the block:
 
 <!-- file docs/book/code/notation/year.oro -->
 ```oro
@@ -202,7 +202,7 @@ func NotationMain() {
 
 There is no loop, no table of letters, and no Roman numeral. The compiler ran `roman` on the text,
 three times, did the subtraction, and wrote down what was left to do when the program runs, which
-is to print two lines. This is [chapter 13](fn.md)'s idea, that a program is run as far as it can be before
+is to print two lines. This is [chapter 14](fn.md)'s idea, that a program is run as far as it can be before
 its inputs exist, and a block of text is an input that always exists.
 
 So `numerals.roman { MCMXCIV }` *is* 1994, as much as `1994` is. It can stand wherever the program
@@ -372,7 +372,7 @@ pub notation loud(w ∈ String) (Int) {
 }
 ```
 
-`bitmap` is [chapter 27](state.md)'s buffer and [chapter 20](bits.md)'s bits: eight rows, each starting at 0, and for
+`bitmap` is [chapter 27](state.md)'s buffer and [chapter 21](bits.md)'s bits: eight rows, each starting at 0, and for
 every `#` (the byte 35) the row is doubled and one is added, for every `.` (46) it is only
 doubled, and a line's end (10) moves to the next row. The early home computers' fonts and icons
 of the 1980s were stored this way, a byte a row, and many were typed in as numbers by someone

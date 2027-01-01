@@ -175,7 +175,7 @@ export fn main() {
 oro: main, line 4: a map written out has each key once, and 1 is there twice (docs/spec/maps.md §3.1)
 ```
 
-It is [chapter 25](records.md)'s rule for a record, "each label once", for the same reason. Where the keys are the
+It is [chapter 13](records.md)'s rule for a record, "each label once", for the same reason. Where the keys are the
 program's values, that they differ is owed like any other claim:
 
 <!-- part docs/book/code/state/no-keys-alike.oro -->
@@ -499,7 +499,7 @@ discovered in production.
 `tally` above needed neither a header nor a test, because it is called on a table written
 out in the program, eleven values long, and the compiler can count to eleven.
 
-A map's values may be records, read with [chapter 25](records.md)'s dot after the `case` has found one:
+A map's values may be records, read with [chapter 13](records.md)'s dot after the `case` has found one:
 
 <!-- file docs/book/code/state/mapped.oro -->
 ```oro

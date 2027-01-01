@@ -78,7 +78,7 @@ func (p *Plan) filledFrom(made, l *ir.Stmt) (ir.V, bool) {
 	for j := range k.Stmts {
 		switch s := &k.Stmts[j]; {
 		case s.Op == ir.OConst || !p.Live(s):
-		case asks == nil && s.Res[0] == p.Res(k.Cond) && len(s.Args) == 2 && p.Res(s.Args[0]) == p.Res(at) && p.Res(s.Args[1]) == n:
+		case asks == nil && s.Res[0] == p.Res(k.Cond) && len(s.Args) == 2 && p.Res(s.Args[0]) == p.Res(at) && p.same(s.Args[1], n):
 			asks = s
 		default:
 			return 0, false
@@ -125,6 +125,15 @@ func (p *Plan) nothing(ss []ir.Stmt) bool {
 		}
 	}
 	return true
+}
+
+// same says two values are one, or one number written twice: `5` is a statement at each place it is asked.
+func (p *Plan) same(v, w ir.V) bool {
+	if p.Res(v) == p.Res(w) {
+		return true
+	}
+	a, b := p.IntConst(v), p.IntConst(w)
+	return a != nil && b != nil && a.Cmp(b) == 0
 }
 
 func (p *Plan) isInt(v ir.V, n int64) bool {

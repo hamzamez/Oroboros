@@ -11,7 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// a copy of the first places by a rule, one stored into after, one of a buffer that goes on, one made anew at each round, one of texts, and one of integers of any size, which a buffer writes in
+// a copy of the first places by a rule, one stored into after, one of five places, one of a buffer that goes on, one made anew at each round, one of texts, and one of integers of any size, which a buffer writes in
 const copiesSrc = `use io
 use time
 fn sum(t ∈ Array(0..999)) (r ∈ Nat) { loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, (s * 3 + t[i]) mod 65536) } }
@@ -27,12 +27,14 @@ export fn main() {
     var b := array { t[i] : i ∈ 0..19 }
     b[3] := 7
     kept = alloc(b)
+    var h := array { t[i] : i ∈ 0..4 }
+    h[k] := 5
     b[4] := 8
     r = loop j = 0, s = 0 { j >= 5 -> s; else -> { var c := array { t[i] : i ∈ 0..9 + j }; c[j] := j; again(j + 1, (s + sum(alloc(c))) mod 65536) } }
     big = alloc(array { 2^70 + i + k : i ∈ 0..4 })
     var g := array { big[i] : i ∈ 0..3 }
     g[1] := big[1] * 3
-    io.print_line(decimal(len(part)) ++ " " ++ decimal(sum(part)) ++ " " ++ decimal(sum(doubled(t, 12))) ++ " " ++ decimal(sum(kept)) ++ " " ++ decimal(sum(alloc(b))) ++ " " ++ decimal(sum(t)) ++ " " ++ decimal(r) ++ " " ++ decimal(g[1] - big[1] * 3 + big[1] - big[0]))
+    io.print_line(decimal(len(part)) ++ " " ++ decimal(sum(part)) ++ " " ++ decimal(sum(doubled(t, 12))) ++ " " ++ decimal(sum(kept)) ++ " " ++ decimal(sum(alloc(h))) ++ " " ++ decimal(sum(alloc(b))) ++ " " ++ decimal(sum(t)) ++ " " ++ decimal(r) ++ " " ++ decimal(g[1] - big[1] * 3 + big[1] - big[0]))
 }
 `
 
@@ -62,9 +64,11 @@ func TestACopyIsOneOperation(t *testing.T) {
 		}
 		return string(b)
 	}
-	made := strings.Count(emitted(), "{}, ")
-	if made < 4 {
-		t.Errorf("%d tables are copied by one append, and four at least are", made)
+	copies := func(text string) (appended, moved int) {
+		return strings.Count(text, "{}, "), strings.Count(text, "\tcopy(")
+	}
+	if a, m := copies(emitted()); a < 3 || m < 1 || a+m < 4 {
+		t.Errorf("%d tables are copied by append and %d of a known length by copy, and four at least are", a, m)
 	}
 	if !planted.Due(t) {
 		return
@@ -76,8 +80,8 @@ func TestACopyIsOneOperation(t *testing.T) {
 		t.Error("PlantCopiedWhole: a part is the whole table, and the answers are right all the same")
 	}
 	golang.PlantCopiedByPlaces = true
-	if n := strings.Count(emitted(), "{}, "); n != 0 {
-		t.Errorf("PlantCopiedByPlaces: %d are copied by one append all the same", n)
+	if a, m := copies(emitted()); a+m != 0 {
+		t.Errorf("PlantCopiedByPlaces: %d are copied by one operation all the same", a+m)
 	}
 	golang.PlantCopiedByPlaces = false
 }

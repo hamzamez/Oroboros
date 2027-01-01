@@ -57,7 +57,7 @@ If at the end of the three steps the compiler is not smaller, a redesign of the 
 ## 6. The measures
 
 - **The balance**, `python gauntlet/balance.py`: **7.3 → 7.4 : 1**.
-- **Proofs**: 33,148 of 33,150 operations inside their word → PROVEN; loops proven to end 11,060 of 11,278 → LOOPS.
+- **Proofs**: 33,184 of 33,186 operations inside their word → **33,268 of 33,270**; loops proven to end **11,061 of 11,253**, the same. What is new is the grammars that look ahead.
 - **Languages against their references**: not run again since [gauntlet-2026-12-31](../gauntlet/results/gauntlet-2026-12-31.md).
 
 ## 7. The next plan

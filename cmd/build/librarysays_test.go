@@ -302,6 +302,32 @@ export fn main() {
 	unsaid(t, src, saysOnly(strings.Repeat("same\n", 20)), [3]string{"next/csv.oro", `Bool      -> if x { "true" } else { "false" }`, `Bool      -> if x { "false" } else { "true" }`})
 }
 
+// A MEMBER IS FOUND BY ITS NAME'S BYTES (jsonread-2027-01-01): a name is compared where it stands, and a text is made of it only behind a backslash. Names one letter off at either end, shorter, longer and empty; the name itself with an escape
+// at its start, in it and at its end; and names past ASCII.
+func TestAMemberIsFoundByItsNamesBytes(t *testing.T) {
+	src := `use io
+use next/json
+
+set N = record { name ∈ Int }
+
+fn in_n(s ∈ String) () { case json.read(N, s) { 'some(r) -> io.print_int(r.name); 'none -> io.print("none") }; io.print(" ") }
+
+export fn main() () {
+    in_n("{\"name\": 1}")
+    in_n("{\"nam\": 9, \"names\": 9, \"\": 9, \"xame\": 9, \"namx\": 9, \"Name\": 9, \"name\": 2}")
+    in_n("{\"nam\": 9, \"names\": 9, \"\": 9}")
+    in_n("{\"n\\u0061me\": 3}")
+    in_n("{\"\\u006eame\": 4}")
+    in_n("{\"nam\\u0065\": 5}")
+    in_n("{\"nam\\u0066\": 9, \"x\\u0061me\": 9, \"name\\n\": 9, \"na\\u006de\": 6}")
+    in_n("{\"name\\n\": 9}")
+    in_n("{\"namé\": 9, \"名name\": 9, \"name\": 7}")
+    io.print_line("")
+}
+`
+	answersOn(t, src, "1 2 none 3 4 5 6 none 7", "go", "windows")
+}
+
 // AN OPTION OF AN OPTION IS NO JSON (next/json): 'none and 'some('none) would both be null. It was taken, written and read as another; it is refused where it is written and where it is read, and an Option in a table in one is not.
 func TestAnOptionOfAnOptionIsNoJson(t *testing.T) {
 	t.Parallel()

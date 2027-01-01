@@ -175,10 +175,25 @@ fn places(t ∈ Things, i ∈ Nat) (Array(Nat)) {
 // the value of the member l of object i, len(t) where it has none
 fn member(b ∈ Bytes, t ∈ Things, i ∈ Nat, l ∈ String) (r ∈ Nat) ensure r <= len(t) {
     if i >= len(t) { len(t) } else {
+        name = utf8_encode(l)
         loop j = i + 1 invariant i < j {
             j + 1 >= len(t) || j >= t[i].after -> len(t)
-            string_at(b, t[j].from, t[j].to) == l -> j + 1
+            named(b, t[j].from, t[j].to, name, l) -> j + 1
             else -> again(after(t, j + 1))
+        }
+    }
+}
+
+// Is the string at a..e - 1 the one whose bytes are w, which is l? Asked of the bytes, and no text is made. Up to the first backslash the string's bytes are b's own, and no two tables of bytes are one text: where one of them is not w's the texts differ, and where
+// all are w's, and there are no more, they are one. From a backslash on the string is made and compared.
+fn named(b ∈ Bytes, a ∈ Nat, e ∈ Nat, w ∈ Bytes, l ∈ String) (Bool) {
+    if e < a + 2 || e > len(b) { len(w) == 0 } else {
+        loop k = 0 invariant 0 <= k && k <= len(w) && a + 1 + k < e {
+            a + 1 + k >= e - 1 -> k == len(w)
+            b[a + 1 + k] == 92 -> string_at(b, a, e) == l
+            k >= len(w) -> false
+            b[a + 1 + k] != w[k] -> false
+            else -> again(k + 1)
         }
     }
 }

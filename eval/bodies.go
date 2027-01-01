@@ -636,11 +636,26 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 			}
 		}
 	}
-	lent := e.modes(f.def, f)
+	// A PLACE THAT IT IS LENT is what the place holds, given, and what is left in it, answered: `x ∈ T inout` is T → T × R (ADR 0335, 0336). A place that holds a table or a map is not, whose storage the body would write.
+	lent, places := e.modes(f.def, f), []place(nil)
 	for i := range as {
-		if lent != nil && lent(i) {
+		if lent == nil || !lent(i) {
+			continue
+		}
+		p, ok := as[i].(place)
+		if !ok || p.of != nil || f.into != nil || PlantLentCallOpened {
 			return nil, false
 		}
+		if _, held := e.store[p.l].(slot); held {
+			return nil, false
+		}
+		if places == nil {
+			as = slices.Clone(as)
+		}
+		if as[i] = e.read(p); !noStorage(as[i]) {
+			return nil, false
+		}
+		places = append(places, p)
 	}
 	open := false
 	// at is the call's arguments as its body is given them, whole tables of constants among them or not
@@ -704,7 +719,30 @@ func (e *ev) closedCall(f clo, as []Val, whole, promised bool) (Val, bool) {
 		i++
 		return r
 	})
+	if len(places) > 0 {
+		t := v.(tup)
+		for i, p := range places {
+			e.write(p, t.vs[i])
+		}
+		v = t.vs[len(places)]
+	}
 	return v, true
+}
+
+// PlantLentCallOpened stages a body at each call that lends it a place, as before (TestABodyLentAPlaceIsCompiledOnce).
+var PlantLentCallOpened bool
+
+// noStorage says v has no storage in it: numbers, texts, truth values and variants of them.
+func noStorage(v Val) bool {
+	switch a := v.(type) {
+	case dyn, lit, num:
+		return true
+	case rec:
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !noStorage(x) })
+	case tup:
+		return !slices.ContainsFunc(a.vs, func(x Val) bool { return !noStorage(x) })
+	}
+	return false
 }
 
 // heldNotes are how many operations a function has in the unsigned word and past every word: the program's are its functions' together, said once.
@@ -1140,6 +1178,7 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 	for _, v := range in {
 		e.oneLength(v)
 	}
+	e.places(f.def, f, in)
 	e.given(f.def, in)
 	before := e.before(f, in)
 	if whole {
@@ -1156,6 +1195,25 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		return
 	}
 	v, ok := e.asGiven(e.settled(v), false)
+	var back []Val
+	var backSaid []string
+	for i, x := range in {
+		if _, is := x.(place); is && ok {
+			if x, ok = e.asGiven(e.settled(e.read(x)), false); !ok {
+				break
+			}
+			back = append(back, x)
+			said := ""
+			if sig != nil && len(sig.Params) == len(as) {
+				said = p.denotes(core.CellElem(sig.Params[i].Type))
+			}
+			backSaid = append(backSaid, p.saidOf(x, said, false)...)
+		}
+	}
+	answer := v
+	if len(back) > 0 {
+		v = tup{vs: append(back, v)}
+	}
 	if ok {
 		b.val, ok = e.remade(v, nil, func(d dyn) dyn { b.outs = append(b.outs, d.v); return d })
 	}
@@ -1174,7 +1232,14 @@ func (p *Program) bodyOf(o *ev, f clo, as []Val, whole, promised bool) (b *body)
 		if len(tys) == 0 && sig.Result != "" {
 			tys = []string{sig.Result}
 		}
-		if parts := p.saidOfAnswers(v, tys, len(sig.Tags) > 0 && sig.Tags[0] != nil); len(parts) == len(b.outs) {
+		parts := p.saidOfAnswers(answer, tys, len(sig.Tags) > 0 && sig.Tags[0] != nil)
+		if len(back) > 0 {
+			if u, unit := answer.(tup); unit && len(u.vs) == 0 {
+				parts = nil
+			}
+			parts = append(backSaid, parts...)
+		}
+		if len(parts) == len(b.outs) {
 			for j, x := range b.outs {
 				b.says = append(b.says, p.denotes(parts[j]))
 				switch t := b.says[j]; {

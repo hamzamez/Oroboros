@@ -225,6 +225,11 @@ func (p *Program) decideClaim(name string) status {
 			return proven
 		}
 	}
+	get, put := p.verdict(name)
+	if p.heldBefore(name, get) {
+		p.claimed[name] = proven
+		return proven
+	}
 	f, err := p.atUnknowns(name)
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("DEF", name, err)
@@ -269,6 +274,7 @@ func (p *Program) decideClaim(name string) status {
 		if was != nil {
 			p.endsKept(name, p.endsIn(name, was))
 		}
+		p.keepVerdict(name, put)
 	}
 	return p.claimed[name]
 }

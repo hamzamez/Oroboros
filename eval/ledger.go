@@ -60,6 +60,8 @@ type ledger struct {
 	ran     map[int]bool
 	// stored are the definitions proven whole by an earlier compile, whose body owes nothing more, and memo those called within one that was, whose arguments were asked of then too
 	stored, memo map[string]bool
+	// said are those whose result and `ensure` alone were, and whose body owes what it owes (verdict.go)
+	said map[string]bool
 	// left are the definitions whose claim no proof at their unknowns decides, and so each call's, each with why
 	left map[string]bool
 	// eachs are those whose claim was asked and not proven, so each call's to run (-checked) or to leave (a draft), and what it was
@@ -182,7 +184,7 @@ func asTable(ty string) string {
 }
 
 func newLedger(p *Program) *ledger {
-	return &ledger{p: p, ends: map[endKey]*ir.End{}, need: map[int64][]claimPart{}, seen: map[int64]bool{}, entered: map[string]bool{}, ran: map[int]bool{}, stored: map[string]bool{}, memo: map[string]bool{},
+	return &ledger{p: p, ends: map[endKey]*ir.End{}, need: map[int64][]claimPart{}, seen: map[int64]bool{}, entered: map[string]bool{}, ran: map[int]bool{}, stored: map[string]bool{}, memo: map[string]bool{}, said: map[string]bool{},
 		left: map[string]bool{}, eachs: map[string]error{}, believed: map[string]bool{}, hosts: map[string]int64{}, given: map[string]int64{}, used: map[string]bool{}}
 }
 
@@ -778,6 +780,9 @@ func (l *ledger) lost(name string, proof bool) (out []lostClaim) {
 			continue
 		}
 		if l.memo[h] || l.stored[h] && w.Kind != core.ClaimOfParam && w.Kind != core.ClaimOfWhere && w.Kind != core.ClaimOfReceive {
+			continue
+		}
+		if l.said[h] && (w.Kind == core.ClaimOfResult || w.Kind == core.ClaimOfEnsure) {
 			continue
 		}
 		if ps := l.open(w.No, l.asksOf(w, h, proof)); len(ps) > 0 {

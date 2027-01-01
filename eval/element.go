@@ -110,8 +110,14 @@ func (p *Program) asWritten(b *strings.Builder, n string) {
 	fmt.Fprintf(b, "%s %s = %s\n", p.Logic[n], n, p.Defs[n])
 	if sig := p.Sigs[n]; sig != nil {
 		for _, q := range sig.Params {
-			fmt.Fprintf(b, "  %s : %s %v\n", q.Name, q.Type, q.Arrow)
+			fmt.Fprintf(b, "  %s : %s %v %v %v\n", q.Name, q.Type, q.Arrow, q.Unstated, q.IsSet)
 		}
+		for _, t := range sig.Tags {
+			if t != nil {
+				fmt.Fprintf(b, "  tag %s %v\n", t.Key, t.Names)
+			}
+		}
+		fmt.Fprintf(b, "  %q %q %v %v %v\n", sig.Takes, sig.Whole, sig.Unstated, sig.Entry, sig.Derived)
 		fmt.Fprintf(b, "  %s %v where %v ensure %v\n", sig.Result, sig.Results, sig.Written, sig.Stated())
 	}
 }

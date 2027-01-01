@@ -65,9 +65,14 @@ func typeFormer(n string) bool {
 	switch n {
 	case "tuple", "array", "buffer", "map", "int", core.FloatSetName:
 		return true
+	case core.F64GridName: // `set { a ∈ F64 : 0 <= a && a <= 1 }`, which a named set was and one written in a result was not (raylib's wall 64)
+		return !PlantResultsSetUnread
 	}
 	return false
 }
+
+// PlantResultsSetUnread takes a set of decimals written in a result for a variant's name, as before (TestAHostsAnswerIsInItsSetOfDecimals).
+var PlantResultsSetUnread bool
 
 // tupleComponents reads `(tuple A B …)` as the reader leaves it, the Church
 // term `(fn (#k) (#k A B …))`, and the unit `(fn (#k) (#k))`.

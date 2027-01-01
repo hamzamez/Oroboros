@@ -5,7 +5,9 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -49,5 +51,39 @@ func TestAHostsSetOfDecimalsIsAsked(t *testing.T) {
 	core.PlantFormatsEndsSaid = false
 	if err == nil || !strings.Contains(err.Error(), "17976931348623157") {
 		t.Errorf("with each end said the format's own is to be, got %v", err)
+	}
+}
+
+// AND WHAT A HOST ANSWERS IN ONE IS A DOUBLE OF THAT SET (raylib's wall 64), whether the set has a name or is written where it stands. Written there it was refused by a name nobody wrote, and named it was compared as no double: with 0 the compiler's own
+// text did not verify, and with 0.5 a product past the word was asked.
+func TestAHostsAnswerIsInItsSetOfDecimals(t *testing.T) {
+	ask := func(x string) error {
+		const share = "set { a ∈ F64 : 0 <= a && a <= 1 }"
+		return genWith(t, "provides go hx {\n    pub set Share = "+share+"\n    pub fn here() (a ∈ "+share+") pure { host expr \"math.Abs(0.25)\" import \"math\" }\n"+
+			"    pub fn named() (a ∈ Share) pure { host expr \"math.Abs(0.25)\" import \"math\" }\n    pub fn any() (a ∈ F64) pure { host expr \"math.Abs(0.25)\" import \"math\" }\n}\n",
+			"use hx\nuse io\nfn takes(x ∈ hx.Share) (Int) { if x > 0.5 { 1 } else { 2 } }\nexport fn main() { io.print_int("+x+") }\n")
+	}
+	for _, x := range []string{"if hx.here() > 0.5 { 1 } else { 2 }", "if hx.named() > 0 { 1 } else { 2 }", "if hx.named() > 0.5 { 1 } else { 2 }", "takes(hx.named())", "takes(hx.here())"} {
+		if err := ask(x); err != nil {
+			t.Errorf("%s: %v", x, err)
+		}
+	}
+	if err := ask("takes(hx.any())"); err == nil || !strings.Contains(err.Error(), "not proven") {
+		t.Errorf("an F64 given where a share is taken is to be refused, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantResultsSetUnread = true
+	err := ask("takes(hx.here())")
+	emit.PlantResultsSetUnread = false
+	if err == nil || !strings.Contains(err.Error(), "neither declares") {
+		t.Errorf("with a result's own set unread it is to be refused as a name, got %v", err)
+	}
+	ir.PlantHostsNumbersPlain = true
+	err = ask("if hx.named() > 0 { 1 } else { 2 }")
+	ir.PlantHostsNumbersPlain = false
+	if err == nil {
+		t.Error("with a host's answer taken for no double of its set nothing is refused")
 	}
 }

@@ -256,6 +256,11 @@ func needsDoubles(f *Func) bool {
 		}
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if s.Op == OCall && !PlantHostsNumbersPlain {
+				for _, v := range s.Res {
+					found = found || bounded(f.Types[v])
+				}
+			}
 			switch {
 			case s.Op == ORound && core.IsF64Set(s.Type), s.Claim != nil && asksASet(s.Claim.P):
 				found = true
@@ -289,6 +294,17 @@ func (d *doubles) declare() {
 		}
 	}
 	d.assumed()
+	d.f.Walk(func(r *Region) { // what the host says of its answers, a fact as its `ensure` is
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall && !PlantHostsNumbersPlain {
+				for _, v := range s.Res {
+					if b, _, ok := bounds(d.f.Types[v]); ok {
+						d.declared[v] = b
+					}
+				}
+			}
+		}
+	})
 	d.results = make([]rv, len(d.f.Results))
 	d.hasRes = make([]bool, len(d.f.Results))
 	for j, ty := range d.f.Results {
@@ -303,6 +319,9 @@ func (d *doubles) declare() {
 		}
 	}
 }
+
+// PlantHostsNumbersPlain takes a host's answer in a set of decimals for no double, as before (TestAHostsAnswerIsInItsSetOfDecimals).
+var PlantHostsNumbersPlain bool
 
 // assumed takes the bounds the header's `where` gives a parameter, `x <= 1000.0`, as those of its set: { x ∈ F64 : φ } and x ∈ F64 where φ are one claim (ADR 0062). It reads what stands before the body's first operation, which holds of every call;
 // what is assumed later is of the runs that came so far, and a value has one interval here. PlantDoubleWhereUnread.
@@ -1733,7 +1752,11 @@ func (a *dfacts) stmt(s *Stmt) {
 			return
 		}
 		for _, v := range s.Res {
-			a.set(v, rvF64)
+			b, said := a.d.declared[v]
+			if !said {
+				b = rvF64
+			}
+			a.set(v, b)
 		}
 		if q := a.d.tg.Prims.At(s.Name); res >= 0 && q.Kind == "stmt" && q.Value < len(s.Args) && q.Value < len(q.Names) && !PlantGivenTableForgotten {
 			// THE TABLE IT WAS GIVEN, AS IT STANDS AFTER: of what it held, where the declaration says that is all it holds

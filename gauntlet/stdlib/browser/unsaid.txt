@@ -29,6 +29,7 @@ Element.append	tree	document.body.append(document.createElement("div").attachSha
 Element.before	tree	document.documentElement.before(document.createElement("p"))	HierarchyRequestError
 Element.before_Strings	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.before("a") })()	HierarchyRequestError
 Element.insertAdjacentElement	tree	document.documentElement.insertAdjacentElement("afterend", document.createElement("p"))	HierarchyRequestError
+Element.insertAdjacentText	tree	document.documentElement.insertAdjacentText("beforebegin", "a b")	HierarchyRequestError
 Element.prepend	tree	document.createElement("font").prepend(...[document])	HierarchyRequestError
 Element.replaceChildren	tree	((new AudioContext()).createMediaElementSource(document.createElement("audio")).mediaElement).replaceChildren(...[Document.parseHTML("a").createAttributeNS("http://a.test/", "a"), document.createElementNS("http://www.w3.org/2000/svg", "feDiffuseLighting")])	HierarchyRequestError
 Element.replaceWith	tree	document.documentElement.replaceWith(document.createElement("a"), document.createElement("b"))	HierarchyRequestError

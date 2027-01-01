@@ -17,6 +17,7 @@ func TestWhatATableHoldsIsOfOneKind(t *testing.T) {
 		return "use io\n\nfn g(x ∈ " + set + ") (Int) { len(x) }\n\nexport fn main() {\n" + body + "    io.print_int(g(" + of + "))\n}\n"
 	}
 	const ints, texts = "    var m := map(4)\n    m[1] := 2\n", "    var m := map(4)\n    m[\"a\"] := 2\n"
+	const unread = "    var b := array { k : k ∈ 0..3 }\n    b[1] := \"a\"\n    io.print_int(len(b))\n"
 	const read = "    io.print_int(case m[1] { 'some(x) -> x; 'none -> 0 })\n"
 	logicAsk(t, []logicCase{
 		{"a map of integers", at("Map(Int, Int)", ints, "m"), ""},
@@ -40,9 +41,15 @@ func TestWhatATableHoldsIsOfOneKind(t *testing.T) {
 		{"a read of a map as written", main("    m = map { \"a\" : 2 }\n" + read), "a key is Int, and every key of this map is in String"},
 		{"rows of two kinds", main("    m = map { 1 : 2, \"a\" : 3 }\n    io.print_int(len(m))\n"), "a map's keys are of one sort"},
 		{"rows of two kinds of value", main("    m = map { 1 : 2, 2 : \"a\" }\n    io.print_int(len(m))\n"), "a map's values are of one sort"},
-		{"a store of another kind", main("    var b := array { k : k ∈ 0..3 }\n    b[1] := \"a\"\n    io.print_int(len(b))\n"), "the value stored is String"},
+		{"a store of another kind", main("    var b := array { k : k ∈ 0..3 }\n    b[1] := \"a\"\n    io.print_int(b[2])\n"), "the value stored is String"},
+		{"a store of another kind in a table whose length alone is read", main(unread), "main, line 5: the value stored is String"},
+		{"and in one that nothing reads", main("    var b := array { k : k ∈ 0..3 }\n    b[1] := \"a\"\n    io.print_int(4)\n"), "main, line 5: the value stored is String"},
+		{"a key of another kind in a map that nothing reads", main("    var m := map(4)\n    m[1] := 2\n    m[\"a\"] := 3\n    io.print_int(4)\n"), "main, line 6: a key is String"},
+		{"an index of another kind, what is there read by nothing", main("    t = array { 1, 2 }\n    u = t[\"a\"]\n    io.print_int(4)\n"), "main, line 5: an index is String"},
+		{"a table that nothing reads", main("    var b := array { k : k ∈ 0..3 }\n    b[1] := 7\n    io.print_int(len(b))\n"), ""},
 		{"an index of another kind", main("    t = array { 1, 2 }\n    io.print_int(t[\"a\"])\n"), "an index is String"},
 		{"a host's map", "use go/maps\nuse io\n\nexport fn main() {\n" + ints + "    maps.Keys(m, fn(k) { true })\n}\n", "in argument 1 of `go/maps`.Keys: m is Map(Int, Int)"},
 	})
 	logicPlanted(t, &ir.PlantInnerKindsUnasked, "unasked, a map of integers is one of texts", at("Map(String, Int)", ints, "m"), "")
+	logicPlanted(t, &ir.PlantKindsOfTheReadAlone, "asked of what is read alone, a text is in a table of integers", main(unread), "")
 }

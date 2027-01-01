@@ -600,7 +600,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 
 // finished is what e staged over params as a function of the IR.
 func (p *Program) finished(e *ev, name string, params []ir.V, body *ir.Region) (*ir.Func, error) {
-	reads, told := e.b.ReadsOf(params, body), e.b.Told(params, body)
+	reads, told, written := e.b.ReadsOf(params, body), e.b.Told(params, body), e.b.Written(params, body)
 	ir.Prune(p.Target, body, params)
 	if err := e.b.ReadsKept(reads, params, body); err != nil {
 		return nil, err
@@ -610,6 +610,11 @@ func (p *Program) finished(e *ev, name string, params []ir.V, body *ir.Region) (
 	}
 	e.tellCopies()
 	f, err := e.b.Finish(name, params, body)
+	if err == nil {
+		if err = e.b.KindsOfTheGone(f, written); err != nil {
+			return nil, err
+		}
+	}
 	if f != nil {
 		f.ParamNames = e.paramNames(params)
 		if p.all != nil {

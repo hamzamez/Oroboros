@@ -45,6 +45,7 @@ type runner struct {
 	steps int
 	seen  int
 	pures map[string][]any // what a pure host's function answered, by its arguments
+	laid  map[string]int   // how long the tables are that a kept function holds, each as it was laid down
 }
 
 type renv map[ir.V]any
@@ -376,6 +377,29 @@ func (r *runner) call(s *ir.Stmt, e renv) {
 				e[v] = big.NewInt(0)
 			}
 			return
+		}
+		// A TABLE A KEPT FUNCTION HOLDS has one length, the one it was laid down with, and entries nobody here knows: the host may have run the function since
+		if place, ok := strings.CutSuffix(s.Name, "~set"); ok && strings.Contains(place, "~slot") {
+			if t, ok := arg(0).(*rtab); ok {
+				if r.laid == nil {
+					r.laid = map[string]int{}
+				}
+				r.laid[place] = len(t.els)
+			}
+		}
+		if place, ok := strings.CutSuffix(s.Name, "~get"); ok && len(s.Res) == 1 {
+			if n, ok := r.laid[place]; ok {
+				t := &rtab{}
+				for len(t.els) < n {
+					x, ok := value(r.rnd, core.ArrayElem(r.f.Types[s.Res[0]]))
+					if !ok {
+						r.stop("an entry of a table that a kept function holds")
+					}
+					t.els = append(t.els, x)
+				}
+				e[s.Res[0]] = t
+				return
+			}
 		}
 		// A PURE FUNCTION OF VALUES IS A FUNCTION: asked twice of the same, it answers the same, which a proof rests on (congruence) and so a run keeps
 		key, plain := s.Name, r.tg.Prims.At(s.Name).Pure

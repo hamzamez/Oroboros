@@ -40,6 +40,61 @@ func (b *Builder) MadeOfZeros(n int) {
 	}
 }
 
+// Written is a body as it was written, before what nothing reads is gone: nil where it asks nothing of any kind.
+func (b *Builder) Written(params []V, body *Region) *Func {
+	if PlantKindsOfTheReadAlone || len(b.sorts) == 0 && len(kindsAsked(body)) == 0 {
+		return nil
+	}
+	return &Func{Params: params, Body: cloneRegion(body), Process: b.Process}
+}
+
+// kindsAsked are the operations on a table or a map that body has, each by what it answers.
+func kindsAsked(body *Region) map[V]bool {
+	on := map[V]bool{}
+	(&Func{Body: body}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; len(s.Res) > 0 && (s.Op == OIndex || s.Op == OSet || s.Op == ORead || s.Op == OInsert) {
+				on[s.Res[0]] = true
+			}
+		}
+	})
+	return on
+}
+
+// KindsOfTheGone asks what was written its kinds, where part of what asks one is gone from f: a store of a text in a table of integers that nothing reads is as wrong as one that is read, and a table
+// given to a header's set is claimed in it though the definition reads its length alone (TestWhatATableHoldsIsOfOneKind).
+func (b *Builder) KindsOfTheGone(f, was *Func) error {
+	if was == nil {
+		return nil
+	}
+	left := kindsAsked(f.Body)
+	gone := false
+	for v := range kindsAsked(was.Body) {
+		gone = gone || !left[v]
+	}
+	claims := make([]sortClaim, len(b.sorts))
+	for i, c := range b.sorts {
+		gone = gone || int(c.v) < len(f.Types) && f.Types[c.v] == ""
+		claims[i] = c
+		if c.end != nil { // whose answer is the body's that is left
+			claims[i].end = &End{}
+		}
+	}
+	if !gone {
+		return nil
+	}
+	was.Name, was.Types = f.Name, make([]string, b.l.nv)
+	typeFunc(b.tg, was, b.decl, b.declared())
+	includeIntegers(b.tg, was, b.decl, b.declared())
+	for promote(b.tg, was, Options{Decided: true}) {
+		typeFunc(b.tg, was, b.decl, b.declared())
+	}
+	return checkSorts(b.tg, was, claims)
+}
+
+// PlantKindsOfTheReadAlone asks nothing of the kind of what nothing reads, as before (TestWhatATableHoldsIsOfOneKind).
+var PlantKindsOfTheReadAlone bool
+
 // PlantZerosClaimedTwice holds a table made of 0.0 to numbers after the host wrote in it (TestATableOfZerosIsGivenToBeFilled).
 var PlantZerosClaimedTwice bool
 

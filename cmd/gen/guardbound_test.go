@@ -48,7 +48,7 @@ func TestOneThatIsSetIsAtMostAnother(t *testing.T) {
 `
 	logicAsk(t, []logicCase{
 		{"the backslashes are of what is written", src, ""},
-		{"one less than those", strings.Replace(src, "o[k - ns + ns / 2] := 34", "o[k - ns - 1] := 34", 1), "o[-1] := … is a store"},
+		{"one less than those", strings.Replace(src, "o[k - ns + ns / 2] := 34", "o[k - ns - 1] := 34", 1), "o[k - ns - 1] := … is a store, defined only on its table's domain, and 0 <= k - ns - 1 does not follow"},
 	})
 	if !planted.Due(t) {
 		return

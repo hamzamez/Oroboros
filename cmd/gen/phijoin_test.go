@@ -64,8 +64,8 @@ func TestAJoinKnowsWhatBothArmsKnow(t *testing.T) {
 	if _, err := onGo(t, body(19)); err != nil {
 		t.Errorf("19 and 2 of 20 entries: %v", err)
 	}
-	if _, err := onGo(t, body(20)); err == nil || !strings.Contains(err.Error(), "k < len") {
-		t.Errorf("20 of 20 entries: want it refused naming k < len, got %v", err)
+	if _, err := onGo(t, body(20)); err == nil || !strings.Contains(err.Error(), "k < 20 does not follow") {
+		t.Errorf("20 of 20 entries: want it refused naming k < 20, got %v", err)
 	}
 	const edge = `export fn f(n ∈ 0..1000) (Int) {
     var b := array { 0 : i ∈ 0..19 }

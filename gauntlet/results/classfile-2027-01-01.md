@@ -109,7 +109,7 @@ First looks, on a machine that others used.
 | smooth, a loop | 1.04 | | json/tree | 0.97 |
 | smooth, into a given table | 1.03 | | | |
 
-So no difference past the noise but one, and that one is known: Java's `merge` looks a word up once, and the `get` and `put` here look it up twice. It waits for a second class, or `invokedynamic`, which `d8` has to take apart.
+So no difference past the noise but one. Its likely cause, not profiled: Java's `merge` looks a word up once, and the `get` and `put` here look it up twice. To write it as Java does waits for a second class, or `invokedynamic`, which `d8` has to take apart.
 
 ## Paid and bought
 
@@ -128,7 +128,7 @@ So no difference past the noise but one, and that one is known: Java's `merge` l
 
 ## Not built
 
-- **ART**: nothing was run on it. `gauntlet/android/judge/` has what a run wants.
+- **ART**: nothing was run on it. The harness classes of `gauntlet/android/judge/` were made into DEX with both versions and wait for a machine that gives the emulator 4 GB; `Time.java` wants `System.nanoTime` there.
 - Maps of the language, integers past 64 bits, functions of several answers, functions given to the host, arithmetic past an `int` that wraps, tables of tables written out, `++` and the rest of the texts, line numbers.
 - **A table written out is made each time it is asked for.** Java's version has a `static final`. It wants a field and a class's beginning.
 - A value whose set is one number is worked out and not written as the number, where Java's text lets `javac` do it: `treeRun` is 60 instructions against 34.

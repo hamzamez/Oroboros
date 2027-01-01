@@ -156,7 +156,7 @@ entry:
   %v99 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v98)
   %v101 = sdiv i64 %v36, 240
   %v103 = srem i64 %v36, 240
-  %.agg58 = call { i64, ptr } @"next/road.best~49dbc57ff0"(ptr %v0, i64 %v80, ptr %v79, i64 %v101, ptr %v2, ptr %v1, i64 %v84, ptr %v83, i64 %v90, ptr %v89, i64 %v92, ptr %v91, i64 %v103)
+  %.agg58 = call { i64, ptr } @"next/road.best~09328fb6f4"(ptr %v0, i64 %v80, ptr %v79, i64 %v101, ptr %v2, ptr %v1, i64 %v84, ptr %v83, i64 %v90, ptr %v89, i64 %v92, ptr %v91, i64 %v103)
   %v104 = extractvalue { i64, ptr } %.agg58, 0
   %v105 = extractvalue { i64, ptr } %.agg58, 1
   %v108 = call ptr @"lang.text_new~f5912584ff"()
@@ -5749,11 +5749,11 @@ entry:
   ret ptr %v23
 }
 
-define internal { i64, ptr } @"next/road.best~49dbc57ff0"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 140737488355320) %v6, ptr %v7, i64 range(i64 0, 140737488355320) %v8, ptr %v9, i64 range(i64 0, 140737488355320) %v10, ptr %v11, i64 range(i64 0, 240) %v12) #0 {
+define internal { i64, ptr } @"next/road.best~09328fb6f4"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 140737488355320) %v6, ptr %v7, i64 range(i64 0, 140737488355320) %v8, ptr %v9, i64 range(i64 0, 140737488355320) %v10, ptr %v11, i64 range(i64 0, 240) %v12) #0 {
 entry:
   %.s19 = alloca i64
   %.s20 = alloca i64
-  %.agg1 = call { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/road.from~8656ebe7f5"(ptr %v0, i64 %v1, ptr %v2, i64 %v3, ptr %v4, ptr %v5, i64 %v6, ptr %v7, i64 %v8, ptr %v9, i64 %v10, ptr %v11)
+  %.agg1 = call { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/road.from~1c5de32b23"(ptr %v0, i64 %v1, ptr %v2, i64 %v3, ptr %v4, ptr %v5, i64 %v6, ptr %v7, i64 %v8, ptr %v9, i64 %v10, ptr %v11)
   %v13 = extractvalue { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg1, 0
   %v14 = extractvalue { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg1, 1
   %v15 = extractvalue { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } %.agg1, 2
@@ -6123,11 +6123,11 @@ entry:
   ret { ptr, i64, ptr, ptr, ptr, ptr } %.r174
 }
 
-define internal { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/road.from~8656ebe7f5"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 140737488355320) %v6, ptr %v7, i64 range(i64 0, 140737488355320) %v8, ptr %v9, i64 range(i64 0, 140737488355320) %v10, ptr %v11) #0 {
+define internal { i64, ptr, i64, ptr, i64, ptr, ptr, ptr, ptr } @"next/road.from~1c5de32b23"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5, i64 range(i64 0, 140737488355320) %v6, ptr %v7, i64 range(i64 0, 140737488355320) %v8, ptr %v9, i64 range(i64 0, 140737488355320) %v10, ptr %v11) #0 {
 entry:
   %.cell15 = alloca i32
   %.cell21 = alloca i32
-  %.agg1 = call { i64, ptr, ptr, i64, ptr } @"next/road.search~6f9792565e"(ptr %v0, i64 %v1, ptr %v2, i64 %v3, ptr %v4, ptr %v5)
+  %.agg1 = call { i64, ptr, ptr, i64, ptr } @"next/road.search~aa8965f7fd"(ptr %v0, i64 %v1, ptr %v2, i64 %v3, ptr %v4, ptr %v5)
   %v12 = extractvalue { i64, ptr, ptr, i64, ptr } %.agg1, 0
   %v13 = extractvalue { i64, ptr, ptr, i64, ptr } %.agg1, 1
   %v14 = extractvalue { i64, ptr, ptr, i64, ptr } %.agg1, 2
@@ -6297,7 +6297,7 @@ entry:
   ret i1 %v7
 }
 
-define internal { i64, ptr, ptr, i64, ptr } @"next/road.search~6f9792565e"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5) #0 {
+define internal { i64, ptr, ptr, i64, ptr } @"next/road.search~aa8965f7fd"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2, i64 range(i64 0, 240) %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr

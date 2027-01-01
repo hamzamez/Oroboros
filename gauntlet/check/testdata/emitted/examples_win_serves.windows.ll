@@ -350,7 +350,7 @@ entry:
   ret { i64, ptr } %.r23
 }
 
-define internal range(i64 0, -9223372036854775808) i64 @"each~a6f611a0f9"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
+define internal range(i64 0, -9223372036854775808) i64 @"each~4cc33ecc41"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s9 = alloca i64
@@ -848,7 +848,7 @@ entry:
   %v20 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v19)
   ret i64 0
 .else5:
-  %v24 = call i64 @"each~a6f611a0f9"(ptr %v3, ptr %v0)
+  %v24 = call i64 @"each~4cc33ecc41"(ptr %v3, ptr %v0)
   %v26 = icmp eq i64 %v24, 0
   br i1 %v26, label %.then12, label %.else13
 .then12:

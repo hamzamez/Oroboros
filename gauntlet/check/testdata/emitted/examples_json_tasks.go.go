@@ -984,22 +984,19 @@ func GenNextJsonAfter(v0 []uint32, v1 []uint32, v2 []uint32, v3 []uint32, v4 int
 }
 
 func GenNextJsonCount(v0 []uint32, v1 []uint32, v2 []uint32, v3 []uint32, v4 int) int {
-	var v19 int
 	if (v4 >= len(v0)) {
-		v19 = 0
-	} else {
-		var v29 int = (v4 + 1)
-		var v30 int = 0
-		for ; ; v30 = (v30 + 1) {
-			if ((v29 >= int(v0[v4])) || (v29 >= len(v0))) {
-				break
-			}
-			v29 = int(GenNextJsonAfter(v0, v1, v2, v3, v29))
-			continue
-		}
-		v19 = v30
+		return 0
 	}
-	return v19
+	var v28 int = (v4 + 1)
+	var v29 int = 0
+	for ; ; v29 = (v29 + 1) {
+		if ((v28 >= int(v0[v4])) || (v28 >= len(v0))) {
+			break
+		}
+		v28 = int(GenNextJsonAfter(v0, v1, v2, v3, v28))
+		continue
+	}
+	return v29
 }
 
 func GenNextJsonEscape(v0 int) int {
@@ -1085,8 +1082,7 @@ func GenNextJsonFits_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000
 				v25 = true
 				break
 			}
-			v41 := (GenNextJsonFits_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, v26))
-			if v41 {
+			if (GenNextJsonFits_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, v26)) {
 				v26 = int(GenNextJsonAfter(v1, v2, v3, v4, v26))
 				continue
 			}
@@ -1116,10 +1112,7 @@ func GenNextJsonFits_U005BintU00201U00201000000U005D(v0 []byte, v1 []uint32, v2 
 
 func GenNextJsonFits_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) bool {
 	if (GenNextJsonIs(v1, v2, v3, v4, v5, 3)) {
-		v24 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "id"))
-		v27 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "task"))
-		v28 := (GenNextJsonFits_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0, v1, v2, v3, v4, v27))
-		v30 := []bool{(GenNextJsonFits_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, v24)), v28}
+		v30 := []bool{(GenNextJsonFits_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "id")))), (GenNextJsonFits_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "task"))))}
 		var v32 int = 0
 		var v31 bool
 		for ; ; v32 = (v32 + 1) {
@@ -1140,10 +1133,7 @@ func GenNextJsonFits_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020
 
 func GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) bool {
 	if (GenNextJsonIs(v1, v2, v3, v4, v5, 3)) {
-		v24 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "next"))
-		v27 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "tasks"))
-		v28 := (GenNextJsonFits_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, v27))
-		v30 := []bool{(GenNextJsonFits_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, v24)), v28}
+		v30 := []bool{(GenNextJsonFits_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "next")))), (GenNextJsonFits_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "tasks"))))}
 		var v32 int = 0
 		var v31 bool
 		for ; ; v32 = (v32 + 1) {
@@ -1164,9 +1154,7 @@ func GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU00
 
 func GenNextJsonFits_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) bool {
 	if (GenNextJsonIs(v1, v2, v3, v4, v5, 3)) {
-		v24 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "state"))
-		v27 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "what"))
-		v31 := []bool{(GenNextJsonFits_U005BStateU005D(v0, v1, v2, v3, v4, v24)), (GenNextJsonIs(v1, v2, v3, v4, v27, 8))}
+		v31 := []bool{(GenNextJsonFits_U005BStateU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "state")))), (GenNextJsonIs(v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "what")), 8))}
 		var v33 int = 0
 		var v32 bool
 		for ; ; v33 = (v33 + 1) {
@@ -1253,27 +1241,53 @@ func GenNextJsonMeant(v0 int) int {
 }
 
 func GenNextJsonMember(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int, v6 string) int {
-	var v24 int
 	if (v5 >= len(v1)) {
-		v24 = len(v1)
-	} else {
-		var v33 int = (v5 + 1)
-		var v32 int
-		for {
-			if (((v33 + 1) >= len(v1)) || (v33 >= int(v1[v5]))) {
-				v32 = len(v1)
-				break
-			}
-			if (((GenNextJsonStringAt(v0, int(v2[v33]), int(v4[v33]))) == v6)) {
-				v32 = (v33 + 1)
-				break
-			}
-			v33 = int(GenNextJsonAfter(v1, v2, v3, v4, (v33 + 1)))
-			continue
-		}
-		v24 = v32
+		return len(v1)
 	}
-	return v24
+	v29 := ([]byte(v6))
+	var v33 int = (v5 + 1)
+	var v32 int
+	for {
+		if (((v33 + 1) >= len(v1)) || (v33 >= int(v1[v5]))) {
+			v32 = len(v1)
+			break
+		}
+		if (GenNextJsonNamed(v0, int(v2[v33]), int(v4[v33]), v29, v6)) {
+			v32 = (v33 + 1)
+			break
+		}
+		v33 = int(GenNextJsonAfter(v1, v2, v3, v4, (v33 + 1)))
+		continue
+	}
+	return v32
+}
+
+func GenNextJsonNamed(v0 []byte, v1 int, v2 int, v3 []byte, v4 string) bool {
+	if ((v2 < (v1 + 2)) || (v2 > len(v0))) {
+		return (len(v3) == 0)
+	}
+	var v26 int = 0
+	var v25 bool
+	for ; ; v26 = (v26 + 1) {
+		if (((v1 + 1) + v26) >= (v2 - 1)) {
+			v25 = (v26 == len(v3))
+			break
+		}
+		if (int(v0[((v1 + 1) + v26)]) == 92) {
+			v25 = (((GenNextJsonStringAt(v0, v1, v2)) == v4))
+			break
+		}
+		if (v26 >= len(v3)) {
+			v25 = false
+			break
+		}
+		if (!(int(v0[((v1 + 1) + v26)]) == int(v3[v26]))) {
+			v25 = false
+			break
+		}
+		continue
+	}
+	return v25
 }
 
 func GenNextJsonNumber(v0 []byte, v1 int, v2 int, v3 int, v4 int) (int, int) {
@@ -1636,8 +1650,7 @@ func GenNextJsonRead_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU00
 		v506 = v635
 		continue
 	}
-	v657 := (GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v507, v508, v509, v510, 0))
-	if v657 {
+	if (GenNextJsonFits_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v507, v508, v509, v510, 0)) {
 		v659h, v660, v661, v662, v663 := GenNextJsonValue_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v1, v507, v508, v509, v510, 0)
 		v659 := int(v659h)
 		return 0, v659, v660, v661, v662, v663
@@ -2327,53 +2340,38 @@ func GenNextJsonValue_U005BarrayU0020recordU007BidU003AU0020intU00201U0020100000
 }
 
 func GenNextJsonValue_U005BintU00201U00201000000U005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) int {
-	var v23 int
 	if (GenNextJsonIs(v1, v2, v3, v4, v5, 11)) {
-		v28h, v29h := GenNextJsonNumber(v0, int(v1[v5]), int(v2[v5]), int(v3[v5]), int(v4[v5]))
+		v27h, v28h := GenNextJsonNumber(v0, int(v1[v5]), int(v2[v5]), int(v3[v5]), int(v4[v5]))
+		v27 := int(v27h)
 		v28 := int(v28h)
-		v29 := int(v29h)
-		var v32 int
-		if (v28 == 0) {
-			var v43 int
-			if ((1 <= v29) && (v29 <= 1000000)) {
-				v43 = v29
-			} else {
-				panic("json: a number outside its set")
+		if (v27 == 0) {
+			if ((1 <= v28) && (v28 <= 1000000)) {
+				return v28
 			}
-			v32 = v43
-		} else {
-			panic("json: no number")
+			panic("json: a number outside its set")
 		}
-		v23 = v32
-	} else {
 		panic("json: no number")
 	}
-	return v23
+	panic("json: no number")
 }
 
 func GenNextJsonValue_U005BrecordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, int, string, string) {
-	v22 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "id"))
-	v23 := int(GenNextJsonValue_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, v22))
-	v25 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "task"))
-	v26h, v27, v28 := GenNextJsonValue_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0, v1, v2, v3, v4, v25)
+	v23 := int(GenNextJsonValue_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "id"))))
+	v26h, v27, v28 := GenNextJsonValue_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "task")))
 	v26 := int(v26h)
 	return v23, v26, v27, v28
 }
 
 func GenNextJsonValue_U005BrecordU007BnextU003AU0020intU00201U00201000000U003BU0020tasksU003AU0020arrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, []uint32, []byte, []string, []string) {
-	v22 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "next"))
-	v23 := int(GenNextJsonValue_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, v22))
-	v25 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "tasks"))
-	v26, v27, v28, v29 := GenNextJsonValue_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, v25)
+	v23 := int(GenNextJsonValue_U005BintU00201U00201000000U005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "next"))))
+	v26, v27, v28, v29 := GenNextJsonValue_U005BarrayU0020recordU007BidU003AU0020intU00201U00201000000U003BU0020taskU003AU0020recordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU007DU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "tasks")))
 	return v23, v26, v27, v28, v29
 }
 
 func GenNextJsonValue_U005BrecordU007BstateU003AU0020StateU003BU0020whatU003AU0020stringU007DU005D(v0 []byte, v1 []uint32, v2 []uint32, v3 []uint32, v4 []uint32, v5 int) (int, string, string) {
-	v22 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "state"))
-	v23h, v24 := GenNextJsonValue_U005BStateU005D(v0, v1, v2, v3, v4, v22)
+	v23h, v24 := GenNextJsonValue_U005BStateU005D(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "state")))
 	v23 := int(v23h)
-	v26 := int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "what"))
-	return v23, v24, (GenNextJsonWord(v0, v1, v2, v3, v4, v26))
+	return v23, v24, (GenNextJsonWord(v0, v1, v2, v3, v4, int(GenNextJsonMember(v0, v1, v2, v3, v4, v5, "what"))))
 }
 
 func GenNextJsonWhole(v0 []byte, v1 int, v2 int) bool {

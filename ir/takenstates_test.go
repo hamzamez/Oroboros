@@ -183,6 +183,21 @@ func TestPathsThatLeaveItAlikeAreOne(t *testing.T) {
 	}
 }
 
+// neverEnds is a function that gives up what it was given on one way of a choice, and on the other goes round for ever: what the choice made is what the loop goes round by. Where the two ways meet it is known of neither which it was (meet), and only
+// the walk of each by itself sees that nobody comes to the end with the thing in hand.
+const neverEnds = takenGives + `
+(val (%3 (int 0 4294967295)) (call windows/sysinfoapi.GetTickCount ))
+(val (%4 (int 7 7)) (const 7))
+(val (%5 bool) (gt %3 %4))
+(val (%6 (int 1 2)) (if %5 (region (val (%7 (int 1 1)) (const 1)) (yield %7)) (region (val (%8 (int 2 2)) (const 2)) (yield %8))))
+(val (%9 (int 1 2)) (loop (init %6) (region (params (%10 (int 1 2)))
+  (val (%11 (int 1 1)) (const 1))
+  (val (%12 bool) (eq %10 %11))
+  (branch %12 (region (continue %10)) (region (break %10))))))
+(val (%13 (int 1 2)) (if %5 (region (yield %9)) (region (val (%14 (int -2147483648 2147483647)) (call "#raw:windows/winuser:ReleaseDC" %1 %2)) (yield %9))))
+(yield %0))))
+`
+
 // WHAT A PATH FORGETS CHANGES NO VERDICT (takenCtx.deciding), and k choices that say nothing of what was given are walked in 2k steps and not in 2^k: a program of 20 such choices took a compile 21 GB (views-2026-12-26).
 func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 	planted.Beside(t)
@@ -213,11 +228,11 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		t.Errorf("10 choices are walked in %d states, 40 in %d", a, b)
 	}
 	rnd := rand.New(rand.NewSource(planted.Seed(t)))
-	verdicts, endless := map[bool]int{}, 0
+	verdicts := map[bool]int{}
 	if !planted.Due(t) { // the other side of the comparison is the walk that forgets nothing
 		return
 	}
-	for i := 0; i < 1200 || endless == 0 && i < 12000; i++ { // a draw in five has no loop that tells
+	for range 1200 {
 		g := &takenText{n: 2, rnd: rnd, left: 14}
 		g.b.WriteString(takenGives)
 		g.stmts(nil, 3)
@@ -229,22 +244,27 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		PlantTakenForgetsNothing = true
 		_, whole := checkTaken(tg, readTaken(t, g.b.String()))
 		PlantTakenForgetsNothing = false
-		PlantLoopsAllEnd = true
-		_, all := checkTaken(tg, readTaken(t, g.b.String()))
-		PlantLoopsAllEnd = false
-		if (all == nil) != (whole == nil) {
-			endless++
-		}
 		if (err == nil) != (whole == nil) {
 			t.Fatalf("forgetting says %v, and the whole walk %v:\n%s", err, whole, g.b.String())
 		}
 		verdicts[err == nil]++
 	}
-	if t.Logf("%d given up once on every path, %d not; %d told apart by a loop that may not end", verdicts[true], verdicts[false], endless); min(verdicts[true], verdicts[false]) < 10 {
+	if t.Logf("%d given up once on every path, %d not", verdicts[true], verdicts[false]); min(verdicts[true], verdicts[false]) < 10 {
 		t.Errorf("the draw is of one kind: %v", verdicts)
 	}
-	if endless == 0 {
-		t.Error("every loop taken for one that ends changes no verdict of the draw: whether that is asked is not seen")
+	verdict := func(plant *bool) error { // the draw shows it no more, since the walk where paths meet takes what it showed (2027-01-01)
+		if plant != nil {
+			*plant = true
+			defer func() { *plant = false }()
+		}
+		_, err := checkTaken(tg, readTaken(t, neverEnds))
+		return err
+	}
+	if err := verdict(nil); err != nil {
+		t.Errorf("given up on the one way that comes to an end, and refused: %v", err)
+	}
+	if verdict(&PlantLoopsAllEnd) == nil {
+		t.Error("every loop taken for one that ends, and what goes round for ever is taken still: whether that is asked is not seen")
 	}
 	PlantTakenForgetsNothing = true
 	a, b := states(6), states(9)

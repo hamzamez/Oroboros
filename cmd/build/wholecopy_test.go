@@ -64,7 +64,7 @@ func TestAWholeCopyIsTheTable(t *testing.T) {
 	}
 }
 
-// A TABLE FILLED AND CLOSED IS NOT COPIED, on a target that has texts of its own too (copyfree-2026-12-31): one is made here, and it is the one answered.
+// A TABLE FILLED AND CLOSED IS NOT COPIED, on a target that has texts of its own too (copyfree-2027-01-01): one is made here, and it is the one answered.
 func TestAFilledTableIsClosedAndNotCopied(t *testing.T) {
 	const src = `export fn squares(n ∈ 1..1000) (t ∈ Array(Int)) {
     var b := array { 0 : _ ∈ 0..n - 1 }

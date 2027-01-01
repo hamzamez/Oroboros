@@ -30,7 +30,7 @@ export fn main() () receive Int {
 
 | | is | what it means |
 |---|---|---|
-| `receive M` | a clause of a header, after the result | the function's own messages are elements of M |
+| `receive M` | a clause of a header, after the result | the function's own messages are elements of M, which may be a set that the function is given, `fn newest(M, first ∈ M) (M) receive M` ([0334](../decisions/0334-a-function-may-receive-a-set-it-is-given.md)) |
 | `receive { p -> e; … }` | an expression, the one new form | the first of the process's messages that a pattern matches, taken out; the others stay as they were |
 | `self` | a name the clause binds, in `Address(M)` | the process's own address |
 | `start(f(x))` | a function, whose argument is a call not made here; f or x may be a function | a new process that does f(x); its address |

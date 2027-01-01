@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -163,6 +164,14 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 	if t == nil {
 		return nil
 	}
+	if t.Kind == KApp && t.Kids[0].Kind == KName && takes != givenTakes { // a set that it is given and receives, where the call names it
+		if s := p.Sigs[t.Kids[0].Name]; s != nil && len(t.Kids) == len(s.Params)+1 && s.givenIts(s.Takes) {
+			i := slices.IndexFunc(s.Params, func(q SigParam) bool { return q.Name == s.Takes })
+			if m, own := p.setSaid(t.Kids[i+1]), p.setSaid(Name(ShowSet(takes))); m != "" && m != own && (own != "" || takes == "") {
+				return refuse(t.Kids[0], "%s is given %s, whose messages it takes, and is called in %s, %s (ADR 0272)", ShowName(t.Kids[0].Name), m, ShowName(in), takesSaid(takes))
+			}
+		}
+	}
 	if t.Kind == KName {
 		switch t.Name {
 		case ReceiveName, WatchName:
@@ -170,11 +179,8 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 				return refuse(t, "`%s` in a function whose header does not say what its process takes: write it after the result, `fn %s(…) () receive M` (ADR 0272)", w, ShowName(in))
 			}
 		}
-		if s := p.Sigs[t.Name]; s != nil && s.Takes != "" && s.Takes != takes && takes != givenTakes {
-			own := "which takes none"
-			if takes != "" {
-				own = "which takes " + ShowSet(takes)
-			}
+		if s := p.Sigs[t.Name]; s != nil && s.Takes != "" && s.Takes != takes && takes != givenTakes && !s.givenIts(s.Takes) {
+			own := takesSaid(takes)
 			return refuse(t, "%s takes messages of %s, and is called in %s, %s: a function's messages are its process's own, so one that takes others is begun as a process, `start(%s(…))` (ADR 0272)",
 				ShowName(t.Name), ShowSet(s.Takes), ShowName(in), own, ShowName(t.Name))
 		}
@@ -225,6 +231,33 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 	}
 	return nil
 }
+
+// setSaid is the set that a term says outright, one of the language's or a variant, and "" for another: a name may stand for a set, and two names for one.
+func (p *Program) setSaid(t *Term) string {
+	if t.Kind != KName {
+		return ""
+	}
+	n := strings.TrimPrefix(t.Name, SetMark)
+	if p.Sums[n] != nil || n == "Int" || n == "String" || n == "Bool" {
+		return n
+	}
+	return ""
+}
+
+func takesSaid(takes string) string {
+	if takes == "" {
+		return "which takes none"
+	}
+	return "which takes " + ShowSet(takes)
+}
+
+// givenIts is whether a set is one that the definition is given, `fn newest(M, first ∈ M) (M) receive M`: which set it is, each call says, and is asked there (eval's underClause).
+func (s *Sig) givenIts(set string) bool {
+	return !PlantGivenClauseIsItsName && slices.ContainsFunc(s.Params, func(q SigParam) bool { return q.Name == set })
+}
+
+// PlantGivenClauseIsItsName takes the set that a definition is given and receives for one of its name, as before (TestAFunctionReceivesTheSetItIsGiven).
+var PlantGivenClauseIsItsName bool
 
 // givenTakes stands for the clause a function given to another, or bound to a name, is called under, which only its calls say.
 const givenTakes = "#given"

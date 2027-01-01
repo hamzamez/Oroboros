@@ -61,6 +61,9 @@ func FamilyAt(sig *Sig, named func(string) []string) (at []int) {
 				}
 			}
 			note(sig.Result)
+			if !PlantGivenClauseIsItsName {
+				note(sig.Takes)
+			}
 			for _, r := range append(append([]string(nil), sig.Results...), sig.Whole...) {
 				note(r)
 			}

@@ -465,7 +465,8 @@ pattern     ::= "_" | ident | literal | ( ident "." )? tag ( "(" pattern,* ")" )
   decided at the loop by Hoare's rule: I(z⃗) on the initial values, and I(x⃗′) at every `again` assuming
   I and the arm's guard; then I holds at every iteration and is assumed in the body. Its variables are
   the loop's; a buffer or cell in scope appears in I only as `len(b)`, which no store changes. A
-  claim never prints: I is logic, decided and erased (ADR 0049).
+  claim never prints: I is logic, decided and erased (ADR 0049). It is said of the definition at every value its
+  header takes, and refused where a run finds it false, whatever the calls are (ADR 0333).
 - **A tail** is an expression, an `again`, a block whose statements end in a tail, a `try` whose body
   is a tail, or a `case` or an `if` whose arms are tails (ADR 0076, 0202): the tail sort is closed under a
   sum's eliminator, 𝔹's among them, each arm running once. A choice with an arm that jumps stands only where a tail may.

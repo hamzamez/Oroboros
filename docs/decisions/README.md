@@ -368,3 +368,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0331](0331-a-set-may-have-one-case.md) | A set may have one case, `set ToCounter = 'add(Int)`: its one arm is total and asks whose value it takes apart, and the name costs nothing inside a program |
 | [0332](0332-a-negative-power-is-its-number.md) | `2^-21` is 1 ÷ 2^21, a numeral, where both numbers are known; of an exponent known when the program runs it owes `n >= 0` still |
 | [0333](0333-a-written-invariant-is-of-its-definition.md) | A loop's invariant is said of its definition at every value its header takes: it is run there, and refused where a run finds it false, called or not |
+| [0334](0334-a-function-may-receive-a-set-it-is-given.md) | `fn newest(M, first ∈ M) (M) receive M`: a function may receive a set that it is given, called in a process that takes that set, or begun by `start` at any |

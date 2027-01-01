@@ -188,8 +188,11 @@ func (e *ev) suspend(c App, en *env) (string, []Val) {
 	if !ok {
 		e.refuse("`start` is given a call of a definition or of a function, which the new process makes, `start(f(x))`, and what is called here is %s (spec/processes.md §3)", kind(f))
 	}
-	name = fn.def
 	as := e.evals(c.Args, en)
+	if m, bs, is := e.memberOf(fn, as); is && !core.PlantGivenClauseIsItsName { // what it takes may be a set that it is given
+		fn, as = m.(clo), bs
+	}
+	name = fn.def
 	sig := e.p.Sigs[name]
 	if len(fn.lam.Params) != len(as) {
 		e.refuse("`start(%s(…))`: %s takes %d argument(s), and is given %d", startedName(fn), startedName(fn), len(fn.lam.Params), len(as))
@@ -285,6 +288,13 @@ func (e *ev) underClause(f clo) {
 	if e.messages != "" {
 		own = "which takes " + core.ShowSet(e.messages)
 	}
-	n := core.ShowName(f.def)
-	e.refuse("%s takes messages of %s, and is called in %s, %s: a function's messages are its process's own, so one that takes others is begun as a process, `start(%s(…))` (ADR 0272)", n, core.ShowSet(s.Takes), core.ShowName(e.fname), own, n)
+	n, in := core.ShowName(f.def), e.fname
+	begun := n + "("
+	if m, ok := strings.CutSuffix(n, ")"); ok { // a member, newest(Int), is called newest(Int, …)
+		begun = m + ", "
+	}
+	if e.entryOf != "" {
+		in = e.entryOf
+	}
+	e.refuse("%s takes messages of %s, and is called in %s, %s: a function's messages are its process's own, so one that takes others is begun as a process, `start(%s…))` (ADR 0272)", n, core.ShowSet(s.Takes), core.ShowName(in), own, begun)
 }

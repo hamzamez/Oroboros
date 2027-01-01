@@ -4721,7 +4721,7 @@ entry:
   %v1243 = icmp samesign sge i64 %v1241, 8
   br i1 %v1243, label %.then1623, label %.else1624
 .then1623:
-  %v1248 = call i1 @gen_next_web_begins(ptr %v1240)
+  %v1248 = call i1 @gen_next_http_begins(ptr %v1240)
   store i1 %v1248, ptr %.s1627
   br label %.join1625
 .else1624:
@@ -4738,7 +4738,7 @@ entry:
   %v1257 = icmp samesign sge i64 %v1255, 7
   br i1 %v1257, label %.then1633, label %.else1634
 .then1633:
-  %v1263 = call i1 @gen_next_web_begins_2(ptr %v1240, ptr @orotbl87a446f8596599c9_i8)
+  %v1263 = call i1 @gen_next_http_begins_2(ptr %v1240, ptr @orotbl87a446f8596599c9_i8)
   store i1 %v1263, ptr %.s1637
   br label %.join1635
 .else1634:
@@ -4793,12 +4793,12 @@ entry:
   br label %.head1640
 .exit1641:
   %v1271 = load i64, ptr %.s1646
-  %v1299 = call i64 @gen_next_web_next(ptr %v1240, i64 %v1252, i64 %v1271, i64 58)
+  %v1299 = call i64 @gen_next_http_next(ptr %v1240, i64 %v1252, i64 %v1271, i64 58)
   %v1300 = icmp samesign slt i64 %v1299, %v1271
   br i1 %v1300, label %.then1664, label %.else1665
 .then1664:
   %v1305 = add nuw nsw i64 %v1299, 1
-  %v1306 = call i64 @gen_next_web_port_of(ptr %v1240, i64 %v1305, i64 %v1271)
+  %v1306 = call i64 @gen_next_http_port_of(ptr %v1240, i64 %v1305, i64 %v1271)
   store i64 %v1306, ptr %.s1669
   br label %.join1666
 .else1665:
@@ -4821,13 +4821,13 @@ entry:
   %v1321 = icmp samesign sgt i64 %v1301, 0
   br i1 %v1321, label %.then1679, label %.else1680
 .then1679:
-  %v1326 = call i1 @gen_next_web_host_name(ptr %v1240, i64 %v1252, i64 %v1299)
+  %v1326 = call i1 @gen_next_http_host_name(ptr %v1240, i64 %v1252, i64 %v1299)
   br i1 %v1326, label %.then1683, label %.else1684
 .then1683:
-  %v1328 = call i1 @gen_next_web_written(ptr %v1240, i64 %v1271)
+  %v1328 = call i1 @gen_next_http_written(ptr %v1240, i64 %v1271)
   br i1 %v1328, label %.then1687, label %.else1688
 .then1687:
-  %v1330 = call i1 @gen_next_web_no_dots(ptr %v1240, i64 %v1271)
+  %v1330 = call i1 @gen_next_http_no_dots(ptr %v1240, i64 %v1271)
   store i1 %v1330, ptr %.s1691
   br label %.join1689
 .else1688:
@@ -4866,7 +4866,7 @@ entry:
   %v1345 = icmp samesign sge i64 %v1343, 8
   br i1 %v1345, label %.then1702, label %.else1703
 .then1702:
-  %v1350 = call i1 @gen_next_web_begins(ptr %v1342)
+  %v1350 = call i1 @gen_next_http_begins(ptr %v1342)
   store i1 %v1350, ptr %.s1706
   br label %.join1704
 .else1703:
@@ -4883,7 +4883,7 @@ entry:
   %v1359 = icmp samesign sge i64 %v1357, 7
   br i1 %v1359, label %.then1712, label %.else1713
 .then1712:
-  %v1365 = call i1 @gen_next_web_begins_2(ptr %v1342, ptr @orotbl87a446f8596599c9_i8)
+  %v1365 = call i1 @gen_next_http_begins_2(ptr %v1342, ptr @orotbl87a446f8596599c9_i8)
   store i1 %v1365, ptr %.s1716
   br label %.join1714
 .else1713:
@@ -4938,12 +4938,12 @@ entry:
   br label %.head1719
 .exit1720:
   %v1373 = load i64, ptr %.s1725
-  %v1401 = call i64 @gen_next_web_next(ptr %v1342, i64 %v1354, i64 %v1373, i64 58)
+  %v1401 = call i64 @gen_next_http_next(ptr %v1342, i64 %v1354, i64 %v1373, i64 58)
   %v1402 = icmp samesign slt i64 %v1401, %v1373
   br i1 %v1402, label %.then1743, label %.else1744
 .then1743:
   %v1407 = add nuw nsw i64 %v1401, 1
-  %v1408 = call i64 @gen_next_web_port_of(ptr %v1342, i64 %v1407, i64 %v1373)
+  %v1408 = call i64 @gen_next_http_port_of(ptr %v1342, i64 %v1407, i64 %v1373)
   store i64 %v1408, ptr %.s1748
   br label %.join1745
 .else1744:
@@ -4960,7 +4960,7 @@ entry:
   br label %.join1745
 .join1745:
   %v1403 = load i64, ptr %.s1748
-  %v1416 = call ptr @gen_next_web_part(ptr %v1342, i64 %v1354, i64 %v1401)
+  %v1416 = call ptr @gen_next_http_part(ptr %v1342, i64 %v1354, i64 %v1401)
   %v1417 = load i64, ptr %v1342
   %v1418 = icmp samesign slt i64 %v1373, %v1417
   br i1 %v1418, label %.then1755, label %.else1756
@@ -4980,12 +4980,12 @@ entry:
   br i1 %v1419, label %.then1763, label %.else1764
 .then1763:
   %v1431 = load i64, ptr %v1342
-  %v1432 = call ptr @gen_next_web_part(ptr %v1342, i64 %v1373, i64 %v1431)
+  %v1432 = call ptr @gen_next_http_part(ptr %v1342, i64 %v1373, i64 %v1431)
   store ptr %v1432, ptr %.s1767
   br label %.join1765
 .else1764:
   %v1433 = load i64, ptr %v1342
-  %v1434 = call ptr @gen_next_web_part(ptr %v1342, i64 %v1373, i64 %v1433)
+  %v1434 = call ptr @gen_next_http_part(ptr %v1342, i64 %v1373, i64 %v1433)
   %v1436 = getelementptr i8, ptr @.str.6, i64 0
   %v1437 = getelementptr i8, ptr %v1434, i64 0
   %v1438 = load i64, ptr %v1436
@@ -5517,7 +5517,7 @@ entry:
   %v1842 = icmp eq ptr %v1841, null
   br i1 %v1842, label %.then2084, label %.else2085
 .then2084:
-  %.agg2087 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg2087 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v1850 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2087, 0
   %v1851 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2087, 1
   %v1852 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2087, 2
@@ -6032,7 +6032,7 @@ entry:
   %v2287 = icmp eq ptr %v2286, null
   br i1 %v2287, label %.then2396, label %.else2397
 .then2396:
-  %.agg2399 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg2399 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v2295 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2399, 0
   %v2296 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2399, 1
   %v2297 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2399, 2
@@ -6966,7 +6966,7 @@ entry:
   %v3089 = icmp eq ptr %v3088, null
   br i1 %v3089, label %.then2956, label %.else2957
 .then2956:
-  %.agg2959 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg2959 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v3097 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2959, 0
   %v3098 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2959, 1
   %v3099 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg2959, 2
@@ -7045,7 +7045,7 @@ entry:
   br label %.join2989
 .join2989:
   %v3144 = load ptr, ptr %.s2990
-  %v3172 = call i64 @gen_next_web_host_left(i64 %v1341, i64 10000)
+  %v3172 = call i64 @gen_next_http_host_left(i64 %v1341, i64 10000)
   %v3174 = icmp samesign slt i64 %v3172, 1
   %.sel3014 = select i1 %v3174, i64 1, i64 %v3172
   store i64 %.sel3014, ptr %.s3015
@@ -7130,7 +7130,7 @@ entry:
   %v3234 = load i1, ptr %.s3063
   br i1 %v3234, label %.then3064, label %.else3065
 .then3064:
-  %v3244 = call i64 @gen_next_web_host_left(i64 %v1341, i64 10000)
+  %v3244 = call i64 @gen_next_http_host_left(i64 %v1341, i64 10000)
   %v3246 = icmp samesign slt i64 %v3244, 1
   %.sel3069 = select i1 %v3246, i64 1, i64 %v3244
   store i64 %.sel3069, ptr %.s3070
@@ -7183,7 +7183,7 @@ entry:
   store i64 %v3285.in3097, ptr %.s3100
   br label %.exit3088
 .else3094:
-  %v3302 = call i64 @gen_next_web_host_left(i64 %v1341, i64 10000)
+  %v3302 = call i64 @gen_next_http_host_left(i64 %v1341, i64 10000)
   %v3304 = icmp samesign slt i64 %v3302, 1
   %.sel3103 = select i1 %v3304, i64 1, i64 %v3302
   store i64 %.sel3103, ptr %.s3104
@@ -7200,7 +7200,7 @@ entry:
   %v3313 = sext i32 %.c3111 to i64
   %.c3112 = load i32, ptr %v3312
   %v3314 = zext i32 %.c3112 to i64
-  %v3316 = call i64 @gen_next_web_host_left(i64 %v1341, i64 10000)
+  %v3316 = call i64 @gen_next_http_host_left(i64 %v1341, i64 10000)
   %v3318 = icmp samesign slt i64 %v3316, 1
   br i1 %v3318, label %.then3115, label %.else3116
 .then3115:
@@ -7220,7 +7220,7 @@ entry:
   %v3332 = icmp eq i64 %v3314, 0
   br i1 %v3332, label %.then3121, label %.else3122
 .then3121:
-  %v3336 = call i64 @gen_next_web_host_promised(ptr %v3088)
+  %v3336 = call i64 @gen_next_http_host_promised(ptr %v3088)
   %v3337 = icmp samesign slt i64 %v3285, %v3336
   %.sel3125 = select i1 %v3337, i64 5, i64 0
   store i64 %.sel3125, ptr %.s3126
@@ -7346,8 +7346,8 @@ entry:
   %v3420 = icmp eq i64 %v3280, 0
   br i1 %v3420, label %.then3184, label %.else3185
 .then3184:
-  %v3429 = call i64 @gen_next_web_host_status(ptr %v3088)
-  %v3430 = call ptr @gen_next_web_host_head(ptr %v3088)
+  %v3429 = call i64 @gen_next_http_host_status(ptr %v3088)
+  %v3430 = call ptr @gen_next_http_host_head(ptr %v3088)
   %v3435 = call ptr @term.lang.allocate_raw(i64 %v3282, i64 1)
   store i64 %v3282, ptr %v3435
   store i64 0, ptr %.s3190
@@ -7381,7 +7381,7 @@ entry:
   %v3443 = icmp eq i64 %v3280, 2
   br i1 %v3443, label %.then3209, label %.else3210
 .then3209:
-  %.agg3212 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 2, i64 %v1341, i64 10000)
+  %.agg3212 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 2, i64 %v1341, i64 10000)
   %v3454 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3212, 0
   %v3455 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3212, 1
   %v3456 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3212, 2
@@ -7532,7 +7532,7 @@ entry:
   store ptr %v3530, ptr %.s3283
   br label %.join3085
 .else3084:
-  %.agg3284 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg3284 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v3537 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3284, 0
   %v3538 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3284, 1
   %v3539 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3284, 2
@@ -7579,7 +7579,7 @@ entry:
   store ptr %v3566, ptr %.s3297
   br label %.join2423
 .else2422:
-  %.agg3298 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg3298 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v3573 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3298, 0
   %v3574 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3298, 1
   %v3575 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3298, 2
@@ -7626,7 +7626,7 @@ entry:
   store ptr %v3602, ptr %.s3311
   br label %.join2130
 .else2129:
-  %.agg3312 = call { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 1, i64 %v1341, i64 10000)
+  %.agg3312 = call { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 1, i64 %v1341, i64 10000)
   %v3609 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3312, 0
   %v3610 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3312, 1
   %v3611 = extractvalue { i64, i64, ptr, ptr, ptr } %.agg3312, 2
@@ -7671,7 +7671,7 @@ entry:
   %v3647 = icmp eq i64 %v1843, 0
   br i1 %v3647, label %.then3323, label %.else3324
 .then3323:
-  %v3657 = call i1 @gen_next_web_redirects(i64 %v1844)
+  %v3657 = call i1 @gen_next_http_redirects(i64 %v1844)
   br i1 %v3657, label %.then3327, label %.else3328
 .then3327:
   %v3658 = getelementptr i8, ptr %v1845, i64 0
@@ -7734,7 +7734,7 @@ entry:
   store ptr @.str.11, ptr %.s3364
   br label %.join3325
 .else3328:
-  %v3684 = call i1 @gen_next_web_coded(ptr %v1845)
+  %v3684 = call i1 @gen_next_http_coded(ptr %v1845)
   br i1 %v3684, label %.then3366, label %.else3367
 .then3366:
   %v3685 = getelementptr i8, ptr %v1845, i64 0
@@ -10879,7 +10879,7 @@ entry:
   br i1 %v6200, label %.then5111, label %.else5112
 .then5111:
   %v6207 = icmp eq i64 %v6159, 200
-  %.agg5115 = call { i64, ptr } @gen_next_web_field_3(ptr %v6156)
+  %.agg5115 = call { i64, ptr } @gen_next_http_field_3(ptr %v6156)
   %v6208 = extractvalue { i64, ptr } %.agg5115, 0
   %v6209 = extractvalue { i64, ptr } %.agg5115, 1
   %v6211 = icmp eq i64 %v6208, 0
@@ -11362,7 +11362,7 @@ entry:
   %v6616 = icmp slt i64 %v6162, %v6127
   br i1 %v6616, label %.then5390, label %.else5391
 .then5390:
-  %v6620 = call ptr @gen_next_web_said(i64 %v6165, ptr %v6166)
+  %v6620 = call ptr @gen_next_http_said(i64 %v6165, ptr %v6166)
   %v6622 = add nuw nsw i64 %v6162, 1
   %.d5395 = getelementptr inbounds i8, ptr %v6124, i64 8
   %.e5396 = getelementptr inbounds ptr, ptr %.d5395, i64 %v6622
@@ -11552,7 +11552,7 @@ entry:
   ret void
 }
 
-define internal i1 @gen_next_web_begins(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @gen_next_http_begins(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s7 = alloca i1
@@ -11605,7 +11605,7 @@ entry:
   ret i1 %v7
 }
 
-define internal i1 @gen_next_web_begins_2(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i1 @gen_next_http_begins_2(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s7 = alloca i1
@@ -11659,7 +11659,7 @@ entry:
   ret i1 %v13
 }
 
-define internal i1 @gen_next_web_coded(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @gen_next_http_coded(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s14 = alloca i64
   %.s18 = alloca i1
@@ -11670,7 +11670,7 @@ entry:
   %.s52 = alloca i1
   %.s63 = alloca i1
   %.s67 = alloca i1
-  %.agg1 = call { i64, ptr } @gen_next_web_field(ptr %v0)
+  %.agg1 = call { i64, ptr } @gen_next_http_field(ptr %v0)
   %v4 = extractvalue { i64, ptr } %.agg1, 0
   %v5 = extractvalue { i64, ptr } %.agg1, 1
   %v7 = icmp eq i64 %v4, 0
@@ -11813,7 +11813,7 @@ entry:
   ret i1 false
 }
 
-define internal { i64, ptr } @gen_next_web_field(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @gen_next_http_field(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -11873,7 +11873,7 @@ entry:
   %v35 = icmp samesign slt i64 %v14, %v12
   br i1 %v35, label %.then24, label %.else25
 .then24:
-  %v39 = call i1 @gen_next_web_named(ptr %v0, i64 %v13, i64 %v14)
+  %v39 = call i1 @gen_next_http_named(ptr %v0, i64 %v13, i64 %v14)
   store i1 %v39, ptr %.s28
   br label %.join26
 .else25:
@@ -11894,7 +11894,7 @@ entry:
   br i1 %v34, label %.then33, label %.else34
 .then33:
   %v54 = add nuw nsw i64 %v14, 1
-  %v55 = call ptr @gen_next_web_value(ptr %v0, i64 %v54, i64 %v12)
+  %v55 = call ptr @gen_next_http_value(ptr %v0, i64 %v54, i64 %v12)
   br i1 %v16, label %.then37, label %.else38
 .then37:
   %v58 = getelementptr i8, ptr %v17, i64 0
@@ -12159,7 +12159,7 @@ entry:
   ret { i64, ptr } %.r171
 }
 
-define internal { i64, ptr } @gen_next_web_field_3(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @gen_next_http_field_3(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -12219,7 +12219,7 @@ entry:
   %v35 = icmp samesign slt i64 %v14, %v12
   br i1 %v35, label %.then24, label %.else25
 .then24:
-  %v39 = call i1 @gen_next_web_named_4(ptr %v0, i64 %v13, i64 %v14)
+  %v39 = call i1 @gen_next_http_named_4(ptr %v0, i64 %v13, i64 %v14)
   store i1 %v39, ptr %.s28
   br label %.join26
 .else25:
@@ -12240,7 +12240,7 @@ entry:
   br i1 %v34, label %.then33, label %.else34
 .then33:
   %v54 = add nuw nsw i64 %v14, 1
-  %v55 = call ptr @gen_next_web_value(ptr %v0, i64 %v54, i64 %v12)
+  %v55 = call ptr @gen_next_http_value(ptr %v0, i64 %v54, i64 %v12)
   br i1 %v16, label %.then37, label %.else38
 .then37:
   %v58 = getelementptr i8, ptr %v17, i64 0
@@ -12505,7 +12505,7 @@ entry:
   ret { i64, ptr } %.r171
 }
 
-define internal { i64, i64, ptr, ptr, ptr } @gen_next_web_host_failed(i64 range(i64 1, 3) %v0, i64 range(i64 10000, 4294967306000) %v1, i64 range(i64 10000, 10001) %v2) #0 {
+define internal { i64, i64, ptr, ptr, ptr } @gen_next_http_host_failed(i64 range(i64 1, 3) %v0, i64 range(i64 10000, 4294967306000) %v1, i64 range(i64 10000, 10001) %v2) #0 {
 entry:
   %.s7 = alloca i64
   %.s18 = alloca i64
@@ -12513,7 +12513,7 @@ entry:
   %.s45 = alloca i64
   %.c1 = call i32 @GetLastError()
   %v3 = zext i32 %.c1 to i64
-  %v4 = call i64 @gen_next_web_host_left(i64 %v1, i64 %v2)
+  %v4 = call i64 @gen_next_http_host_left(i64 %v1, i64 %v2)
   %v7 = icmp samesign slt i64 %v4, 1
   br i1 %v7, label %.then4, label %.else5
 .then4:
@@ -12600,7 +12600,7 @@ entry:
   store i64 %.k54, ptr %.s45
   br label %.tab46
 .tabdone49:
-  %v36 = call ptr @gen_next_web_host_text(i64 %v3)
+  %v36 = call ptr @gen_next_http_host_text(i64 %v3)
   %.r56 = insertvalue { i64, i64, ptr, ptr, ptr } undef, i64 %v0, 0
   %.r57 = insertvalue { i64, i64, ptr, ptr, ptr } %.r56, i64 0, 1
   %.r58 = insertvalue { i64, i64, ptr, ptr, ptr } %.r57, ptr %v26, 2
@@ -12609,7 +12609,7 @@ entry:
   ret { i64, i64, ptr, ptr, ptr } %.r60
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @gen_next_web_host_head(ptr %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_http_host_head(ptr %v0) #0 {
 entry:
   %.cell1 = alloca i32
   %.s11 = alloca i1
@@ -13578,7 +13578,7 @@ entry:
   ret ptr %v16
 }
 
-define internal range(i64 0, 10001) i64 @gen_next_web_host_left(i64 range(i64 10000, 4294967306000) %v0, i64 range(i64 10000, 10001) %v1) #0 {
+define internal range(i64 0, 10001) i64 @gen_next_http_host_left(i64 range(i64 10000, 4294967306000) %v0, i64 range(i64 10000, 10001) %v1) #0 {
 entry:
   %v2 = call i64 @gen_llvm_os_micros()
   %v4 = sdiv i64 %v2, 1000
@@ -13596,7 +13596,7 @@ entry:
   ret i64 %v1
 }
 
-define internal i1 @gen_next_web_host_name(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 9) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
+define internal i1 @gen_next_http_host_name(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 9) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -13938,7 +13938,7 @@ entry:
   ret i1 %v13
 }
 
-define internal range(i64 0, 4294967296) i64 @gen_next_web_host_promised(ptr %v0) #0 {
+define internal range(i64 0, 4294967296) i64 @gen_next_http_host_promised(ptr %v0) #0 {
 entry:
   %.cell2 = alloca i32
   %.s13 = alloca i1
@@ -13947,7 +13947,7 @@ entry:
   %.cell24 = alloca i32
   %.s34 = alloca i64
   %.s54 = alloca i64
-  %v1 = call i64 @gen_next_web_host_status(ptr %v0)
+  %v1 = call i64 @gen_next_http_host_status(ptr %v0)
   %.c3 = trunc i64 0 to i32
   store i32 %.c3, ptr %.cell2
   %v3 = getelementptr i8, ptr %.cell2, i64 0
@@ -14064,7 +14064,7 @@ entry:
   ret i64 %v28
 }
 
-define internal range(i64 0, 65536) i64 @gen_next_web_host_status(ptr %v0) #0 {
+define internal range(i64 0, 65536) i64 @gen_next_http_host_status(ptr %v0) #0 {
 entry:
   %.cell2 = alloca i32
   %.s12 = alloca i64
@@ -14104,7 +14104,7 @@ entry:
   ret i64 %v13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @gen_next_web_host_text(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_http_host_text(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %.s24 = alloca i64
   %.s39 = alloca ptr
@@ -14452,7 +14452,7 @@ entry:
   ret ptr %v195
 }
 
-define internal i1 @gen_next_web_named(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355318) %v2) #0 {
+define internal i1 @gen_next_http_named(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355318) %v2) #0 {
 entry:
   %.s6 = alloca i1
   %.s11 = alloca i64
@@ -14537,7 +14537,7 @@ entry:
   ret i1 %v23
 }
 
-define internal i1 @gen_next_web_named_4(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355318) %v2) #0 {
+define internal i1 @gen_next_http_named_4(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355318) %v2) #0 {
 entry:
   %.s6 = alloca i1
   %.s11 = alloca i64
@@ -14622,7 +14622,7 @@ entry:
   ret i1 %v23
 }
 
-define internal range(i64 0, 140737488355320) i64 @gen_next_web_next(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 9) %v1, i64 range(i64 0, 140737488355320) %v2, i64 range(i64 58, 59) %v3) #0 {
+define internal range(i64 0, 140737488355320) i64 @gen_next_http_next(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 9) %v1, i64 range(i64 0, 140737488355320) %v2, i64 range(i64 58, 59) %v3) #0 {
 entry:
   %.s3 = alloca i64
   %.s7 = alloca i64
@@ -14654,7 +14654,7 @@ entry:
   ret i64 %v10
 }
 
-define internal i1 @gen_next_web_no_dots(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
+define internal i1 @gen_next_http_no_dots(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -14746,7 +14746,7 @@ entry:
   ret i1 %v8
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @gen_next_web_part(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_http_part(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1, i64 range(i64 0, 140737488355320) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %v9 = sub nsw i64 %v2, %v1
@@ -14786,7 +14786,7 @@ entry:
   ret ptr @.str.2
 }
 
-define internal i1 @gen_next_web_plain(i64 range(i64 0, 256) %v0) #0 {
+define internal i1 @gen_next_http_plain(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s6 = alloca i1
   %.s14 = alloca i1
@@ -14865,7 +14865,7 @@ entry:
   ret i1 %v63
 }
 
-define internal range(i64 0, 65536) i64 @gen_next_web_port_of(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 140737488355320) %v1, i64 range(i64 1, 140737488355320) %v2) #0 {
+define internal range(i64 0, 65536) i64 @gen_next_http_port_of(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 140737488355320) %v1, i64 range(i64 1, 140737488355320) %v2) #0 {
 entry:
   %.s5 = alloca i1
   %.s14 = alloca i64
@@ -14957,7 +14957,7 @@ entry:
   ret i64 %v23
 }
 
-define internal i1 @gen_next_web_redirects(i64 range(i64 0, 65536) %v0) #0 {
+define internal i1 @gen_next_http_redirects(i64 range(i64 0, 65536) %v0) #0 {
 entry:
   %v2 = icmp eq i64 %v0, 301
   br i1 %v2, label %.then2, label %.else3
@@ -14983,7 +14983,7 @@ entry:
   ret i1 %v22
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @gen_next_web_said(i64 range(i64 0, 4) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_http_said(i64 range(i64 0, 4) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s14 = alloca i64
   %.s26 = alloca i64
@@ -15173,7 +15173,7 @@ entry:
   ret ptr @.str.31
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @gen_next_web_value(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 140737488355319) %v1, i64 range(i64 1, 140737488355319) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @gen_next_http_value(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 140737488355319) %v1, i64 range(i64 1, 140737488355319) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s15 = alloca i1
@@ -15400,7 +15400,7 @@ entry:
   ret ptr %v110
 }
 
-define internal i1 @gen_next_web_written(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
+define internal i1 @gen_next_http_written(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s7 = alloca i1
@@ -15510,7 +15510,7 @@ entry:
   %.e61 = getelementptr inbounds i8, ptr %.d60, i64 %v8
   %.b62 = load i8, ptr %.e61
   %v75 = zext i8 %.b62 to i64
-  %v76 = call i1 @gen_next_web_plain(i64 %v75)
+  %v76 = call i1 @gen_next_http_plain(i64 %v75)
   br i1 %v76, label %.then64, label %.else65
 .then64:
   %v78 = add nuw nsw i64 %v8, 1

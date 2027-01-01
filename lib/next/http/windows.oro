@@ -1,6 +1,6 @@
-// next/web on Windows, over its own client, winhttp.h: a page is waited for where it is asked, since nothing of Windows' calls a function of the program's later (not-built.md), and what comes of it is sent as on any
+// next/http on Windows, over its own client, winhttp.h: a page is waited for where it is asked, since nothing of Windows' calls a function of the program's later (not-built.md), and what comes of it is sent as on any
 // host. The proxy is the one the person set.
-provides win32 next/web/host {
+provides win32 next/http/host {
     use time
     use windows/errhandlingapi
     use windows/minwindef
@@ -67,7 +67,7 @@ provides win32 next/web/host {
     fn left(over, ms) { n = over - time.now(); if n < 1 { 0 } else if n < ms { n } else { ms } }
     fn limit(h, over, ms) () { n = left(over, ms); m = if n < 1 { 1 } else { n }; ignore(winhttp.WinHttpSetTimeouts(h, m, m, m, m)) }
 
-    // how it went, as web.oro has it: k, the status, the headers, the body, and why there is none
+    // how it went, as http.oro has it: k, the status, the headers, the body, and why there is none
     fn failed(k, over, ms) { e = errhandlingapi.GetLastError(); if left(over, ms) < 1 { (3, 0, nothing(), nothing(), "") } else { (k, 0, nothing(), nothing(), text(e)) } }
 
     pub fn get(u, parts, ms, most, hear) () {

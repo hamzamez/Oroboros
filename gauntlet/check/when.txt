@@ -6,6 +6,7 @@ cmd/build TestABodyIsOfTheKindsItSays own eval/bodies.go
 cmd/build TestABodyNobodyCallsIsLeftOut night eval/bodies.go examples/lines/weblog.oro
 cmd/build TestABrokenContainerIsRefused own examples/containers/desk.oro examples/containers/network.oro examples/containers/rankings.oro examples/containers/sched.oro ir/invariant.go ir/prove.go lib/next/fenwick.oro lib/heap.oro lib/next/ring.oro lib/next/union.oro presburger/
 cmd/build TestACFunctionTakesAFloat own emit/hostdouble.go ir/llvm/
+cmd/build TestAChoiceLooksAhead own cmd/build/testdata/grammar_ahead.oro examples/json/peg.oro examples/json/squeeze.oro examples/json/why.oro examples/num/calc.oro examples/text/alarms.oro examples/types/infer.oro lib/grammar.oro
 cmd/build TestACommandsProcessesAreTraced own examples/win/traced.oro targets/win32/debugapi.oro targets/win32/minwinbase.oro
 cmd/build TestAConsoleAChainAndAnEventsFileAreGivenUp own ir/taken.go targets/win32/consoleapi.oro targets/win32/handleapi.oro targets/win32/wincrypt.oro
 cmd/build TestAContainerAsksWhatItNeeds own examples/containers/desk.oro examples/containers/network.oro examples/containers/rankings.oro examples/containers/sched.oro ir/invariant.go ir/prove.go lib/next/ presburger/
@@ -44,10 +45,10 @@ cmd/build TestAMessageAPacketAndAnEngineAreGivenUp own examples/win/ ir/taken.go
 cmd/build TestANamesAddressesAreGos own examples/win/lookup.oro targets/win32/winsock2.oro targets/win32/ws2tcpip.oro
 cmd/build TestANamesNumberIsWhenItCame night examples/access/who.oro lib/names.oro
 cmd/build TestANumberIsReadAsItWasWritten own examples/num/balance.oro examples/num/brake.oro examples/num/cash.oro examples/num/ledger.oro examples/num/lights.oro examples/num/strangers.oro examples/num/ybc7289.oro examples/page/reflex.oro examples/page/ring.oro examples/processes/front.oro examples/processes/group.oro examples/processes/late.oro examples/processes/primes.oro examples/processes/room.oro examples/processes/tickets.oro examples/processes/total.oro examples/report/sales.oro examples/report/tills.oro examples/text/expenses.oro examples/win/amounts.oro examples/win/chart.oro examples/win/dated.oro examples/win/events.oro examples/win/explain.oro examples/win/family.oro examples/win/fetch.oro examples/win/fold.oro examples/win/gather.oro examples/win/hops.oro examples/win/kin.oro examples/win/loaded.oro examples/win/logs.oro examples/win/measure.oro examples/win/outline.oro examples/win/relay.oro examples/win/reply.oro examples/win/stretch.oro examples/win/tongues.oro examples/win/web.oro examples/win/wireless.oro examples/win/zones.oro lib/int.oro lib/num.oro
-cmd/build TestAPageFindsItsDeadLinks own examples/net/pages.oro examples/page/links.oro lib/next/web.oro
+cmd/build TestAPageFindsItsDeadLinks own examples/net/pages.oro examples/page/links.oro lib/next/http.oro
 cmd/build TestAPageIsFetchedAndSent own examples/win/fetch.oro targets/win32/winhttp.oro
-cmd/build TestAPageOfTheWebInChrome own examples/net/pages.oro examples/page/links.oro lib/next/web.oro lib/next/web/ targets/browser/
-cmd/build TestAPageOfTheWebIsOneOnEveryHost own examples/net/pages.oro examples/page/links.oro lib/next/web/
+cmd/build TestAPageOfTheWebInChrome own examples/net/pages.oro examples/page/links.oro lib/next/http.oro lib/next/http/ targets/browser/
+cmd/build TestAPageOfTheWebIsOneOnEveryHost own examples/net/pages.oro examples/page/links.oro lib/next/http/
 cmd/build TestAPathIsItsNames night examples/files/copy.oro examples/files/du.oro examples/files/photos.oro lib/path.oro
 cmd/build TestAPrinterAWatchAndASpoolFileAreGivenUp own ir/taken.go targets/win32/fileapi.oro targets/win32/handleapi.oro targets/win32/synchapi.oro targets/win32/winspool.oro
 cmd/build TestAProcessIsMadeOfItsFiles own examples/win/loaded.oro targets/win32/imagehlp.oro
@@ -80,7 +81,7 @@ cmd/build TestAVoiceIsG711s own examples/win/voice.oro targets/win32/msacm.oro
 cmd/build TestAWalkComesToAPlaceByTheFewestSteps own examples/graph/touched.oro lib/reach.oro
 cmd/build TestAWindowProcedureReadsWhatItIsLent own emit/ ir/invariant.go ir/prove.go presburger/ targets/win32/lent.oro targets/win32/winuser.oro
 cmd/build TestAmountsAreAddedExactly own examples/win/amounts.oro targets/win32/
-cmd/build TestAnAddressIsAskedOfFirst own examples/net/pages.oro examples/page/links.oro lib/next/web/
+cmd/build TestAnAddressIsAskedOfFirst own examples/net/pages.oro examples/page/links.oro lib/next/http/
 cmd/build TestAnInstallersDatabaseKeepsWhatItIsGiven own examples/win/catalog.oro targets/win32/msi.oro
 cmd/build TestAnXMLReaderReadsTheProgramsStream own examples/win/outline.oro targets/win32/ISequentialStream.oro targets/win32/xmllite.oro
 cmd/build TestApiSaysWhatAPackageExports own examples/gosrc/api.oro targets/go/go/types.oro
@@ -103,7 +104,7 @@ cmd/build TestMirrorInABrowser own examples/page/mirror.oro ir/js/
 cmd/build TestNoonInGreenwichElsewhere own examples/win/zones.oro targets/win32/timezoneapi.oro
 cmd/build TestOneRecordIsTakenByFiveModules own examples/codec/hexlaw.oro examples/containers/rankings.oro examples/graph/fares.oro examples/num/balance.oro examples/num/tilings.oro lib/algebra.oro
 cmd/build TestPagesOverPlainHTTP own examples/page/ targets/browser/
-cmd/build TestPagesSaysWhichAreThere own examples/net/pages.oro examples/page/links.oro lib/next/web.oro lib/next/web/
+cmd/build TestPagesSaysWhichAreThere own examples/net/pages.oro examples/page/links.oro lib/next/http.oro lib/next/http/
 cmd/build TestPegIsTheCombinatorsGrammar own eval/eval.go examples/json/peg.oro examples/json/squeeze.oro examples/json/why.oro examples/num/calc.oro examples/text/alarms.oro examples/types/infer.oro lib/grammar.oro lib/next/
 cmd/build TestPicturesAreNamedByTheirTime own examples/files/photos.oro
 cmd/build TestPlayerInABrowser own examples/page/player.oro ir/js/
@@ -146,7 +147,7 @@ cmd/build TestThePrintersAreTheRegistrys own examples/win/printers.oro targets/w
 cmd/build TestTheRecordsAreNslookups night examples/win/records.oro targets/win32/windns.oro
 cmd/build TestTheScheduledTasksAreListed own examples/win/schedule.oro targets/win32/taskschd.oro
 cmd/build TestTheSchedulerPlansAFile own examples/containers/sched.oro examples/containers/schedule.oro
-cmd/build TestTheServerIsAskedForWhatTheAddressSays own examples/net/pages.oro examples/page/links.oro lib/next/web/
+cmd/build TestTheServerIsAskedForWhatTheAddressSays own examples/net/pages.oro examples/page/links.oro lib/next/http/
 cmd/build TestTheServicesAreWhatScSays own examples/win/services.oro targets/win32/winsvc.oro
 cmd/build TestTheSoundDevicesAreNamed own examples/win/sound.oro targets/win32/mmeapi.oro
 cmd/build TestTheStatisticsAreExact own examples/report/sales.oro lib/next/stat.oro

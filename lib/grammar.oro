@@ -125,12 +125,14 @@ pub fn capture(r, f) {
 }
 
 // --- a grammar: rules in the order of their numbers, the first the start --------------------------------------------
-// (code, classes, starts, n, names, at). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for
+// (code, classes, starts, n, names, at, ahead). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for
 // starts at a `fail`, so `starts[r]` is defined at every r a call may hold, and the machine needs no test of it. The code begins with
 // the call of rule 0, the end, and that `fail`. Rule r's name for a reader, "a number", is the bytes names[at[r]..at[r + 1]), none for
 // a rule that is not named, and a byte 1 before them where it is a token. Class 0 is no byte at all, so that a grammar that writes no
-// class has a table for the machine to read.
-pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..255 }, array { 2 : _ ∈ 0..255 }, 0, array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..256 }) }
+// class has a table for the machine to read. `ahead` is what each choice's first way may begin with (WHAT A WAY MAY BEGIN WITH, below), which
+// `peg` finds, and is empty of a grammar made by `add`.
+pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..255 }, array { 2 : _ ∈ 0..255 }, 0, array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..256 }, unseen) }
+unseen = (array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..-1 })
 // rule n added: its code, then a return
 pub fn add(g, f) { added(g, utf8_encode(""), f) }
 // rule n added, and what a reader calls it, "a number", which a failure says in place of what the rule is made of
@@ -138,11 +140,93 @@ pub fn add_named(g, name, f) { added(g, utf8_encode(name), f) }
 // rule n added, a token: one thing to a reader, `12` and not two digits, so nobody is told how it might have gone on
 pub fn add_token(g, name, f) { added(g, cat(array { 1 }, utf8_encode(name)), f) }
 fn added(g, b, f) {
-    (code, cls, starts, n, names, at) = g
+    (code, cls, starts, n, names, at, _) = g
     (a, ca) = f
     (cat(code, cat(shifted(a, len(cls) / 256), array { 'ret })), cat(cls, ca),
         array { if k == n { len(code) } else { starts[k] } : k ∈ 0..255 }, n + 1,
-        cat(names, b), array { if k > n { len(names) + len(b) } else { at[k] } : k ∈ 0..256 })
+        cat(names, b), array { if k > n { len(names) + len(b) } else { at[k] } : k ∈ 0..256 }, unseen)
+}
+
+// --- what a way may begin with ---------------------------------------------------------------------------------------
+// A CHOICE f / g NEED NOT TRY f WHERE NO TEXT OF f BEGINS WITH THE BYTE THERE. Let B(f) hold every byte a match of f may begin with, and let
+// f match nothing without a byte. At a byte outside B(f), and at the text's end, f fails, and f / g is g: so f*, f? and !f are as if f had
+// failed. Of a JSON value that is a number, six ways before it were tried and failed.
+//   Both facts are of the grammar alone. They are the least solution of: a byte or a class begins with itself; a call with what its rule
+// begins with, and with what follows it where the rule may match nothing; a choice with what either way does. Too many bytes in B(f) cost a
+// try and no answer, so a predicate's are counted in. WHERE f MAY MATCH NOTHING IT IS ALWAYS TRIED, and what follows f is not
+// looked at: in (a* / b) c at a b, a* matches nothing and is the choice, and there is no going back to b.
+//   A grammar is known while compiling, so these are numbers of 256 bits that no program holds, and what is left of them is a table.
+//
+// of the code from `from` to `to`, the bytes it may begin with and whether it may get to `to` with none; F and N the rules' own, so far
+fn begins(code, nc, rows, starts, F, N, from, to) {
+    var seen := array { 0 : _ ∈ 0..nc - 1 }
+    var todo := array { 0 : _ ∈ 0..2 * nc + 2 }
+    todo[0] := from
+    loop n = 1, b = 0, e = 0 {
+        n == 0 -> (b, e)
+        todo[n - 1] == to -> again(n - 1, b, 1)
+        seen[todo[n - 1]] == 1 -> again(n - 1, b, e)
+        else -> {
+            pc = todo[n - 1]
+            seen[pc] := 1
+            case code[pc] {
+                'byte(c) -> again(n - 1, b | (1 << c), e)
+                'next(c) -> again(n - 1, b | (1 << c), e)
+                'set(c) -> again(n - 1, b | rows[c], e)
+                'any -> again(n - 1, (1 << 256) - 1, e)
+                'span(c) -> { todo[n - 1] := pc + 1; again(n, b | rows[c], e) }
+                'open(_) -> { todo[n - 1] := pc + 1; again(n, b, e) }
+                'close(_) -> { todo[n - 1] := pc + 1; again(n, b, e) }
+                'commit(d) -> { todo[n - 1] := pc + d; again(n, b, e) }
+                'choice(d) -> { todo[n - 1] := pc + 1; todo[n] := pc + d; again(n + 1, b, e) }
+                'level(_) -> { todo[n - 1] := pc + 1; todo[n] := pc + 2; again(n + 1, b, e) }
+                'call(r) -> if N[r] == 1 { todo[n - 1] := pc + 1; again(n, b | F[r], e) } else { again(n - 1, b | F[r], e) }
+                'fail -> again(n - 1, b, e)
+                'failtwice -> again(n - 1, b, e)
+                'ret -> again(n - 1, b, 1)
+                'end -> again(n - 1, b, 1)
+            }
+        }
+    }
+}
+// of a grammar's code, nc instructions, and its classes, nk entries, (see, firsts): of the choice at pc, see[pc] is 0 where its first way is always tried, and else firsts[(see[pc] - 1) * 256 + c] is 1 where that
+// way may begin with byte c
+fn foreseen(code, nc, cls, nk, starts) {
+    var rows := array { 0 : _ ∈ 0..nk / 256 - 1 }
+    loop i = 0 { i >= nk -> (); else -> { rows[i / 256] := rows[i / 256] | (cls[i] << (i mod 256)); again(i + 1) } }
+    var F := array { 0 : _ ∈ 0..255 }
+    var N := array { 0 : _ ∈ 0..255 }
+    // round after round until none says more
+    loop r = 0, more = 0 {
+        r >= 256 -> if more == 1 { again(0, 0) } else { () }
+        starts[r] == 2 -> again(r + 1, more)
+        else -> {
+            (b, e) = begins(code, nc, rows, starts, F, N, starts[r], 0 - 1)
+            new = if b == F[r] && e == N[r] { more } else { 1 }
+            F[r] := b
+            N[r] := e
+            again(r + 1, new)
+        }
+    }
+    var see := array { 0 : _ ∈ 0..nc - 1 }
+    var sets := array { 0 : _ ∈ 0..nc }
+    n = loop pc = 0, n = 0 {
+        pc >= nc -> n
+        else -> case code[pc] {
+            'choice(d) -> {
+                (b, e) = begins(code, nc, rows, starts, F, N, pc + 1, pc + d - 1)
+                if e == 1 { again(pc + 1, n) } else {
+                    // one table of two ways that begin alike
+                    k = loop k = 0 { k >= n -> n; sets[k] == b -> k; else -> again(k + 1) }
+                    sets[k] := b
+                    see[pc] := k + 1
+                    again(pc + 1, if k == n { n + 1 } else { n })
+                }
+            }
+            _ -> again(pc + 1, n)
+        }
+    }
+    (array { see[k] : k ∈ 0..nc - 1 }, array { (sets[k / 256] >> (k mod 256)) & 1 : k ∈ 0..(if n == 0 { 1 } else { n }) * 256 - 1 })
 }
 
 // --- the machine -----------------------------------------------------------------------------------------------------
@@ -164,7 +248,8 @@ fn past(starts, r, place) {
 
 pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
     ensure 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
-    (code, cls, starts, _, _, _) = g
+    (code, cls, starts, _, _, _, ahead) = g
+    (see, firsts) = ahead
     evcap = 4 * len(src) + 64
     var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
     var kpos := array { 0 : _ ∈ 0..stackcap - 1 }
@@ -190,10 +275,13 @@ pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(In
             }
             'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
             'choice(d) -> {
-                kpc[sp] := pc + d
-                kpos[sp] := pos
-                kev[sp] := ne
-                again(pc + 1, pos, sp + 1, ne, 0)
+                f = if pc < len(see) { see[pc] } else { 0 }
+                if f > 0 && (pos >= len(src) || firsts[(f - 1) * 256 + src[pos]] == 0) { again(pc + d, pos, sp, ne, 0) } else {
+                    kpc[sp] := pc + d
+                    kpos[sp] := pos
+                    kev[sp] := ne
+                    again(pc + 1, pos, sp + 1, ne, 0)
+                }
             }
             'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
             'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1)
@@ -250,7 +338,7 @@ wantcap = 64
 alone = record { stopped : fn(kpos, kat, sp, quiet, w, goal) { () }, undo : fn(r, s) { () }, ended : fn() { () }, right? : fn() { false } }
 
 fn trace(g, src ∈ Array(0..255), on) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) where len(src) < 2^24 ensure far <= len(src) && nw <= len(want) {
-    (code, cls, starts, _, names, at) = g
+    (code, cls, starts, _, names, at, _) = g
     evcap = 4 * len(src) + 64
     // a frame of the stack: a backtrack point its instruction, place, events and whether it is in a not-predicate; a return its
     // address and -1 - r, and how many things were expected when rule r was called and where it was called
@@ -385,7 +473,7 @@ fn size(cls, c) { loop i = 0, n = 0 { i >= 256 -> n; else -> again(i + 1, if cls
 
 // an expected thing in words, and 1 where it is most letters there are
 fn said(g, x) (text ∈ String, wide ∈ 0..1) {
-    (code, cls, _, _, names, at) = g
+    (code, cls, _, _, names, at, _) = g
     case {
         x >= 65536 && x < 65536 + 256 -> {
             a = at[x - 65536] + (if token?(names, at, x - 65536) { 1 } else { 0 })
@@ -519,7 +607,7 @@ mostfaults = 32
 
 pub fn faults(g, src ∈ Array(0..255), on) (n ∈ 0..mostfaults, at ∈ Array(Int), why ∈ Array(String), whole ∈ Bool, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
     ensure n <= len(at) && n <= len(why) && (∀ i ∈ 0..n - 1 : 0 <= at[i] && at[i] <= len(src)) && 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
-    (code, cls, starts, rules, names, places) = g
+    (code, cls, starts, rules, names, places, _) = g
     mends = 2 * mostfaults
     var to := array { case { j < 256 -> starts[j]; j < 512 -> loop i = 0 { i >= len(on) -> 0 - 1; else -> { (r, rest) = on[i]; if r == j - 256 { rest } else { again(i + 1) } } }; else -> 0 - 1 } : j ∈ 0..512 + 3 * mends - 1 }
     var at := array { 0 : _ ∈ 0..mostfaults - 1 }
@@ -538,7 +626,7 @@ pub fn faults(g, src ∈ Array(0..255), on) (n ∈ 0..mostfaults, at ∈ Array(I
             fr := 0 - 1
             fs := 0 - 1
             ur := 0 - 1
-            (far, nw, want, full) = trace((code, cls, to, rules, names, places), src, record {
+            (far, nw, want, full) = trace((code, cls, to, rules, names, places, unseen), src, record {
                 ended : fn() { right := true }, right? : fn() { right },
                 undo : fn(r, s) { ur := r; us := s },
                 stopped : fn(kpos, kat, sp, quiet, w, goal) {
@@ -584,7 +672,8 @@ pub fn faults(g, src ∈ Array(0..255), on) (n ∈ 0..mostfaults, at ∈ Array(I
             }
         }
     }
-    (_, ne, ev) = parse((code, cls, to, rules, names, places), src)
+    // a call of a mended grammar may go on past its rule, so nothing is known of what one begins with
+    (_, ne, ev) = parse((code, cls, to, rules, names, places, unseen), src)
     (n, at, why, whole, if whole { ne } else { 0 }, ev)
 }
 fn one_fault(g, src ∈ Array(0..255), far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) (at ∈ Nat, why ∈ String) where far <= len(src) && len(src) < 2^24 && nw <= len(want) ensure at <= len(src) {
@@ -647,7 +736,7 @@ pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) &&
 pub fn unparse(g, src ∈ Array(0..255), ne ∈ Nat, ev ∈ Array(Int), gap ∈ String) (ok ∈ 0..2, n ∈ Nat, out ∈ Array(0..255))
     where len(src) < 2^24 && ne < 2^27 && 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src))
     ensure n <= len(out) {
-    (code, cls, starts, _, names, at) = g
+    (code, cls, starts, _, names, at, _) = g
     space = utf8_encode(gap)
     room = 4 * len(src) + 32 * ne + 64
     var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
@@ -793,7 +882,7 @@ ALONE = 3
 BEFORE = 4
 AFTER = 5
 fn ranks(g, r) {
-    (code, _, starts, _, _, _) = g
+    (code, _, starts, _, _, _, _) = g
     var lev := array { 0 : _ ∈ 0..255 }
     var how := array { 0 : _ ∈ 0..255 }
     ins = fn(i) { if 0 <= i && i < len(code) { code[i] } else { 'end } }
@@ -1463,6 +1552,8 @@ fn pg_folded(src, ne, ev) {
             again(r + 1, e)
         }
     }
-    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, qn, array { gn[q] : q ∈ 0..nb - 1 }, array { ga[q] : q ∈ 0..256 }))
+    // of a grammar that writes no class, class 0, which is no byte, as of `empty`
+    ahead = foreseen(gc, pn, gk, kn, gs)
+    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..(if kn == 0 { 256 } else { kn }) - 1 }, array { gs[q] : q ∈ 0..255 }, qn, array { gn[q] : q ∈ 0..nb - 1 }, array { ga[q] : q ∈ 0..256 }, ahead))
     } } } }
 }

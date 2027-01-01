@@ -384,6 +384,12 @@ func (in *interp) stmt(s *Stmt) {
 		} else {
 			wrap(new(big.Int).Rsh(a(0).i, uint(k.Int64())))
 		}
+	case OPow:
+		x, k := a(0).i, a(1).i
+		if k.Sign() < 0 || k.Cmp(big.NewInt(1<<14)) > 0 || x.BitLen()*int(k.Int64()) > 1<<18 {
+			panic(outside("%s ^ %s", x, k))
+		}
+		wrap(new(big.Int).Exp(x, k, nil))
 	case OMod:
 		if a(1).i.Sign() <= 0 {
 			panic(outside("mod by %s", a(1).i))

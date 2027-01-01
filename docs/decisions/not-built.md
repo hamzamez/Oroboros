@@ -137,7 +137,9 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0038](0038-the-irs-text-is-read-not-written.md) | the IR's file self-contained, carrying a program's own `provides` fragments; a writer outside the repository | **trigger**: "waits for the first reader outside the repository" |
-| [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | Android's toolkit: android-research's six decisions; the double word's carries on ART | **trigger**; ART an Android build owed (ADR 0149) |
+| [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | the double word's carries on ART | ART an Android build owed (ADR 0149) |
+| [0330](0330-android-gets-class-files-from-a-printer-in-the-language.md) | all of it: a printer that answers bytes; the prototype; the corpus run from both printers; an object that extends a class of the host's; the first application | after the redesign's three steps (middle-research 5, 7, 8) |
+| [com-research](../com-research.md), DirectX (hamza, 2027-01-01: "if the algebra says they come first in windows declarations then sure") | DXGI, then Direct3D 11, then Direct2D with DirectWrite and the part of WIC it names: a declaration comes after the sets it names, and by the headers DXGI names none of the others, 11 names DXGI, Direct2D names DXGI, DirectWrite and WIC. Direct3D 12 after 11, by need | **work**, off the headers by `interfaces.txt`, a program first. It waits for nothing else of Windows, nor the rest for it: of the 6,437 functions of the SDK's headers not declared under their names (2027-01-01), about 630 name an interface or ask for one by its id. Started after the merge |
 | [0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0089](0089-a-realization-is-a-term-over-the-hosts-operations.md) | realizations stated for the JVM, which is to be archived (Go's and JavaScript's are); item 8's templates: ~~a call with two results (the overflow intrinsics), a call into ∅~~ **built** (`llvm.sadd.with.overflow`, `llvm.trap`), pointers as values, ~~UTF-8 validity as a claim~~ **built** (`utf8_valid` in a `where`) | **trigger**: each with "a stated reason" (0089 item 8) |
 | [0118](0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md) | `store8` of a computed byte through a pointer | **trigger**: "until a program stores a computed byte through a pointer" |
 | [0119](0119-a-store-owes-its-tables-domain.md) | each guard's proof: count-then-build as a builder; K(ℕ\*)'s carrier as a set | **trigger** |
@@ -265,7 +267,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | browser-research, callbacks-research §4 | a λ the host keeps on the JVM, and on Windows at a parameter (~~on Go~~ **built**, [gokept](../../gauntlet/results/gokept-2026-12-22.md)); `removeEventListener`; one a list item | **trigger** |
 | browser-research Theorem 3 | asynchronous browser functions, `fetch` and files | **dependency** on 0081 |
 | containment-research §4, §7 | on windows a word overwritten in a table, or moved out of a dying one, released; an arena a map | **trigger**: a leak, no wrong answer |
-| android-research §5–7 | class files in place of Java's source; ART in the differential suite; the first Activity | **trigger** |
+| android-research §5–7 | ART in the differential suite; the rest is [0330](0330-android-gets-class-files-from-a-printer-in-the-language.md)'s | with 0330 |
 | outparams §5.7, §6.4 | an address a host keeps (`flag.IntVar`: needs no language, Go's own cell and its address are declared as they are, asked of the compiler 2026-12-23; the declaration is not written); a cell a host writes, on JavaScript | **trigger** |
 
 **The language and the logic**:
@@ -510,8 +512,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   a C struct of digits and count or decimal text, decided both ways at once; trigger a library that
   hands such integers to C callers;
 - ~~a callback on another thread while the call blocks (Go's `T.Run`, `RunParallel`, `WaitGroup.Go`)~~ **built** on Go ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); the JVM's parallel streams not;
-- **concurrency's** ~~three questions left~~ **decided** (ADR 0270, 0272, 0273), its building in §1, **Android's toolkit**'s six decisions
-  ([android-research.md](../android-research.md)), **printing**'s three algebras
+- **concurrency's** ~~three questions left~~ **decided** (ADR 0270, 0272, 0273), its building in §1, **printing**'s three algebras
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
 
@@ -653,8 +654,9 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims.
 
 **From reading JSON** ([jsonread](../../gauntlet/results/jsonread-2027-01-01.md)):
-- **a grammar's machine turned into code**: `grammar.parse` runs rules that are known while compiling by fetching each instruction from a table, 57% of `json.read`'s time. It is Futamura's first projection, which [tower-research](../tower-research.md) §3.5 says staging already is, and is not here because the place in the rules is not static: it is, though, one of finitely many
+- **a grammar's machine turned into code**: `grammar.parse` runs rules that are known while compiling by fetching each instruction from a table, 57% of `json.read`'s time, and less since a choice looks ahead ([ahead](../../gauntlet/results/ahead-2027-01-01.md)). It is Futamura's first projection, which [tower-research](../tower-research.md) §3.5 says staging already is, and is not here because the place in the rules is not static: it is, though, one of finitely many
   (Jones, Gomard and Sestoft 1993, "the trick"), so the loop's turn is a `case` over the places a loop or a return can come back to, and from each the instructions are run while compiling up to the next such place. Only rules on a cycle need the stack ([jsongrammar](../../gauntlet/results/jsongrammar-2026-12-17.md)). To be judged by the prover's time too, whose loop then has an arm a place.
+- **a way that alone may begin with the byte there needs no place to go back to** ([ahead](../../gauntlet/results/ahead-2027-01-01.md)): no other way would match, so a value of JSON would be chosen with no stack.
 
 **From a loop's end asked of the prover** ([ADR 0329](0329-a-loops-end-is-a-claim.md), [ends](../../gauntlet/results/ends-2027-01-01.md)):
 - two numbers in order on one way, `(f + 1, 0)` or `(f, k + 1)` chosen before the `again`: one program, `graph/touched`.
@@ -695,5 +697,5 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - `show.text` of a record that holds a function is refused with the set's name left blank.
 - `result.err_map`'s laws are run and not proven.
 - **the set that a definition's result is in is not known where the call is written out** ([leftnext](../../gauntlet/results/leftnext-2026-12-31.md)): `fn rests(…) (r ∈ Array(0..99))`, proven at its definition by its loop's ∀, is refused as an argument of `Array(0..99)`, *not proven here*, unless its `ensure` says the ∀ too. `ev.in` keeps a number's range and drops a table's set. What is to be known is that the value answered is in S, so that no part of S is asked of it again (`tableIn`), and only to the end of the region the call is in: `f(t)` may answer t itself, in S under the `where` that an arm's guard gave. First a count: how many of the questions `tableIn` asks are of such a value.
-- lines 5 to 7 of the research's §5: `web`, whose name is hamza's; `show`, `json`, `csv`; and what lacks a second program.
+- lines 5 to 7 of the research's §5: `http` (`web` until 2027-01-01, named by hamza); `show`, `json`, `csv`; and what lacks a second program.
 - owed a quiet machine: the times of `keyed`, `stat`, `compare`, `ways`, `rules`, `split`, `utf16`, `json` and `calendar`, and again those of `heap`, `fenwick` and `texts` at their new sizes; `parsing` repeats its input.

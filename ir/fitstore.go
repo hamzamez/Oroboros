@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"slices"
+
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/tally"
 )
@@ -15,6 +17,9 @@ import (
 
 // PlantFitsForgotten asks every question again, as before, and PlantFitsWithoutFacts leaves what the decision found out of the key (TestAnAnswerToAFitIsStored).
 var PlantFitsForgotten, PlantFitsWithoutFacts bool
+
+// QuestionsSought counts the questions whose proof was sought, for tests.
+var QuestionsSought tally.N
 
 // FitsRead counts the rounds of questions answered from the store.
 var FitsRead tally.N
@@ -45,7 +50,10 @@ func fitsOpen(tg *emit.Target, f *Func) map[*Claim]bool {
 			return left
 		}
 	}
+	back := runFirst(tg, f, left)
+	QuestionsSought.Add(len(asked) - len(left))
 	_, open := proveWith(tg, f, nil, true, nil)
+	back()
 	for _, s := range open {
 		left[s.Claim] = true
 	}
@@ -59,6 +67,35 @@ func fitsOpen(tg *emit.Target, f *Func) map[*Claim]bool {
 		writeCached(key, b)
 	}
 	return left
+}
+
+// PlantQuestionUnrun asks the prover what a run says no to, as before (TestAQuestionIsRunFirst).
+var PlantQuestionUnrun bool
+
+// runFirst takes out of f the questions that a run of it says no to, which are put into left, until back is called.
+//
+// A QUESTION IS RUN BEFORE IT IS ASKED (runends-2027-01-01), as a claim is (runfalse.go) and a relation (relations.go). Most questions are answered no, and the prover says no when it has tried all it has: of the questions whether a number of a loop falls each
+// time round, 28 of num/period's were answered no in 5.8 s and 7 yes in 0.06, in a first compile of 12. A run that goes round once has the values. It may only take a question away: what is left is proven as before.
+func runFirst(tg *emit.Target, f *Func, left map[*Claim]bool) (back func()) {
+	if PlantQuestionUnrun {
+		return func() {}
+	}
+	no := counters(tg, f)
+	stood := map[*Region][]Stmt{}
+	f.Walk(func(r *Region) {
+		if gone := func(s Stmt) bool { return s.Op == ORequire && no[s.Claim] }; slices.ContainsFunc(r.Stmts, gone) {
+			stood[r] = r.Stmts
+			r.Stmts = slices.DeleteFunc(slices.Clone(r.Stmts), gone)
+		}
+	})
+	for c := range no {
+		left[c] = true
+	}
+	return func() {
+		for r, ss := range stood {
+			r.Stmts = ss
+		}
+	}
 }
 
 // fitsKey is what the answers to f's questions are stored under, false where nothing is stored.

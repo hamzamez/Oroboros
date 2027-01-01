@@ -1,17 +1,17 @@
-// web: A PAGE ASKED OF A SERVER, on every host: Go, Windows and the browser.
+// http: A PAGE ASKED OF A SERVER, on every host: Go, Windows and the browser.
 //
-//   use next/web
-//   set Heard = 'page(0..9, web.Page) ∪ 'failed(0..9, web.Fault)
+//   use next/http
+//   set Heard = 'page(0..9, http.Page) ∪ 'failed(0..9, http.Fault)
 //   …
-//   if web.good(u) {
-//       web.get(u, 10000, 2^20, self, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+//   if http.good(u) {
+//       http.get(u, 10000, 2^20, self, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
 //   } else { … }                              u is asked for, k is which question it was: ten seconds, and a million bytes at most
 //   receive {
 //       'page(k, p) -> …                      p.status, 404 too, and p.body, its bytes
-//       'failed(k, f) -> io.print_line(web.said(f))
+//       'failed(k, f) -> io.print_line(http.said(f))
 //   }
-//   web.text(p)                               // 'some(s), or 'none where the bytes are no UTF-8
-//   web.header(p, "Content-Type")             // 'some("text/html"), 'none where the server said none
+//   http.text(p)                               // 'some(s), or 'none where the bytes are no UTF-8
+//   http.header(p, "Content-Type")             // 'some("text/html"), 'none where the server said none
 //
 // WHAT IT IS. A partial function that the world computes, from an address to a page, or why there is none. `get` asks and does not wait: the answer is a message, m(r) sent to a, as `watch` and `time.after` send theirs,
 // so a program asks for many and takes them as they come. Of each `get` one message comes, a page or a Fault. It is HTTP's GET, which changes nothing at the server and may be asked again.
@@ -39,7 +39,7 @@
 //
 // Not here yet: anything but GET, headers of the program's own, a body by parts. A host's own modules have them: go/net/http, windows/winhttp, browser/window.
 use chars
-use next/web/host
+use next/http/host
 use result
 
 set Byte = 0..255

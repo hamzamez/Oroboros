@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1240 planted faults, registered so that a memo can key on the active ones.
+// 1243 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -90,6 +90,7 @@ func init() {
 		"PlantBodiesForgotten":              &PlantBodiesForgotten,
 		"PlantBodyAnswerMade":               &PlantBodyAnswerMade,
 		"PlantBodyGivesAlways":              &PlantBodyGivesAlways,
+		"PlantBodyKeepsNoObject":            &PlantBodyKeepsNoObject,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
@@ -666,7 +667,6 @@ func init() {
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
 		"PlantNewUnreleased":                &PlantNewUnreleased,
 		"PlantNextRoundUnread":              &PlantNextRoundUnread,
-		"PlantNicheKeeps":                   &PlantNicheKeeps,
 		"PlantNoBell":                       &PlantNoBell,
 		"PlantNoBlockShare":                 &PlantNoBlockShare,
 		"PlantNoCallSets":                   &PlantNoCallSets,
@@ -821,6 +821,7 @@ func init() {
 		"PlantProvenTestKept":               &PlantProvenTestKept,
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
+		"PlantPureKeeps":                    &PlantPureKeeps,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
 		"PlantPureUnprinted":                &PlantPureUnprinted,
 		"PlantPureWritesNoCell":             &PlantPureWritesNoCell,
@@ -834,6 +835,7 @@ func init() {
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
 		"PlantQuestionSoughtWide":           &PlantQuestionSoughtWide,
+		"PlantQuestionUnrun":                &PlantQuestionUnrun,
 		"PlantQuestionsInRounds":            &PlantQuestionsInRounds,
 		"PlantQuotientAgainstNumbers":       &PlantQuotientAgainstNumbers,
 		"PlantQuotientFault":                &PlantQuotientFault,
@@ -1016,6 +1018,7 @@ func init() {
 		"PlantStateMadeTwice":               &PlantStateMadeTwice,
 		"PlantStateUnread":                  &PlantStateUnread,
 		"PlantStateUnsaid":                  &PlantStateUnsaid,
+		"PlantStatementAnswers":             &PlantStatementAnswers,
 		"PlantStatementIsAnEffect":          &PlantStatementIsAnEffect,
 		"PlantStatementLineUnsaid":          &PlantStatementLineUnsaid,
 		"PlantStatementsTableIsNew":         &PlantStatementsTableIsNew,

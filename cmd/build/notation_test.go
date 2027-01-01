@@ -28,7 +28,7 @@ func TestANotationIsComputedWhileCompiling(t *testing.T) {
 		}
 		return strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n")), lastCode
 	}
-	const want = "21\n18\n3\n2\n10"
+	const want = "21\n18\n3\n2\n10\n58"
 	out, code := build()
 	if out != want {
 		t.Errorf("printed\n%s\nwant\n%s", out, want)

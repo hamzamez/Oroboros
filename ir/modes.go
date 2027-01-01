@@ -363,8 +363,13 @@ func holdsOf(tg *emit.Target, f *Func) []bool {
 		}
 	}
 	var out []bool
+	var w *goesTo
 	for j, p := range f.Params {
-		if c.table(p) && kept[find(c.rootOf(p))] {
+		object := !c.table(p) && tg.Object(f.Types[p]) && !PlantBodyKeepsNoObject
+		if object && w == nil {
+			w = whereItGoes(tg, f)
+		}
+		if c.table(p) && kept[find(c.rootOf(p))] || object && w.keptBy(w.sharing(w.shared(), nil, []V{p})) != "" {
 			if out == nil {
 				out = make([]bool, len(f.Params))
 			}
@@ -373,6 +378,9 @@ func holdsOf(tg *emit.Target, f *Func) []bool {
 	}
 	return out
 }
+
+// PlantBodyKeepsNoObject says of tables alone what a function of the program keeps, as before: a handle that a body gave to a host which keeps it was given up by who called the body (TestABodyKeepsWhatItsHostDoes).
+var PlantBodyKeepsNoObject bool
 
 // PlantProgramKeepsNothing takes a function of the program to keep nothing it is given, as before: a table given by it to a host that keeps it was given back (TestADefinitionKeepsWhatItsHostDoes).
 var PlantProgramKeepsNothing bool

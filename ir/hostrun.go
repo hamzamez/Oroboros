@@ -172,21 +172,25 @@ func hostsFound(name, when string, ran int, err error) error {
 // gcd(0, 7) is 7. So a run may only take a question away (Ernst et al. 2001, and the guess and the check of Sharma et al. 2013), and what is left is proven as before.
 func counters(tg *emit.Target, f *Func) map[*Claim]bool {
 	no := map[*Claim]bool{}
-	for seed, last := uint64(1), uint64(0); seed <= last+counterRuns; seed++ {
-		n := len(no)
+	for seed, runs, steps := uint64(1), 0, 0; runs < counterRuns && steps < counterSteps; seed++ {
+		n, left := len(no), 0
 		func() {
 			defer func() { recover() }() // a run that cannot go on says nothing
-			runAsking(tg, f, seed, false, nil, no)
+			r, _, _ := runAsking(tg, f, seed, false, nil, no)
+			left = max(r.left, 0)
 		}()
-		if len(no) > n {
-			last = seed
+		// a program that builds its tables for all the statements a run has comes no nearer to the question the next time: a second of graph/hills' compile (runends-2027-01-01)
+		if runs, steps = runs+1, steps+hostSteps-left; len(no) > n {
+			runs, steps = 0, 0
 		}
 	}
 	return no
 }
 
-// counterRuns is after how many runs that say nothing new the rest is left to the prover.
-const counterRuns = 12
+const (
+	counterRuns  = 12            // after how many runs that say nothing new the rest is left to the prover
+	counterSteps = 2 * hostSteps // and after how many statements of them
+)
 
 // JUDGED IS WHAT A RUN FOUND: a fault of the compiler's and none of the program's. So it ends the compile, where a claim that does not follow has the body it is of opened at its calls (eval/bodies.go). Until 2026-12-28 a run's stop opened
 // them too, and said nothing: in the check, where the runs are, 62 programs were compiled otherwise than for who uses them, and what the runs would have found of those bodies nobody was told (judgeopens-2026-12-28).

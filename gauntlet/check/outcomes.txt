@@ -3855,9 +3855,9 @@
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted 4bfb5b4014dbc324561d67fc8b4f29c7466a1cff4870e6e102bc744b00e61809
    note: main: 80 of 80 integer operations bounded; 19 of 19 loop(s) proven terminating
-== examples/json/fleet.oro go emitted e6b237673623445ab9d10ce8b9c5269ba71c4b8bdc82e4e647c8e9a7934564f9
+== examples/json/fleet.oro go emitted b56f5f80e4752c9f2522469c97bfc9dc2bf9e7db2bc39754f47a0953c0d964c5
    note: main: 14 operation(s) or conversion(s) in the unsigned word
-   note: main: 157 of 157 integer operations bounded; 23 of 24 loop(s) proven terminating
+   note: main: 161 of 161 integer operations bounded; 23 of 24 loop(s) proven terminating
 == examples/json/fleet.oro browser refused
    oro: examples/json/fleet.oro: in console.complain, line 31: `console/host`.complain is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use console/host` matched no file on the search path and this target provides no module console/host either, so every name from it is unbound. Check the path.
@@ -3870,8 +3870,8 @@
      `use console/host` matched no file on the search path and this target provides no module console/host either, so every name from it is unbound. Check the path.
    oro: in files.about, line 92: `files/host`.about is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use files/host` matched no file on the search path and this target provides no module files/host either, so every name from it is unbound. Check the path.
-== examples/json/fleet.oro windows emitted ebc7129ec1071ae45f3ff61cb208a2cb6c8eb554cdb7bf945db8b9581611c77a
-   note: main: 244 of 244 integer operations bounded; 111 of 112 loop(s) proven terminating
+== examples/json/fleet.oro windows emitted e6ec63905226d9a319a9a5461e091752a5239f194e0d5b3a69bc43daba96d651
+   note: main: 248 of 248 integer operations bounded; 111 of 112 loop(s) proven terminating
 == examples/json/jget.oro go emitted bcd96bccceed28e6aa2c59c66673aa6dbe86efba41c6b2df3a00b9d4b69db48e
    note: main: 21 of 21 integer operations bounded; 1 of 3 loop(s) proven terminating
 == examples/json/jget.oro browser refused
@@ -4095,13 +4095,13 @@
    oro: in main, line 60: `go/encoding/json/v2`.UnmarshalDecode is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/encoding/json/v2` matched no file on the search path and this target provides no module go/encoding/json/v2 either, so every name from it is unbound. Check the path.
    oro: and 3 more
-== examples/json/peg.oro go emitted 49904422c29a04b3c8a9b379a33d25715bedba0019b1ae4d43820a4351898193
+== examples/json/peg.oro go emitted b089b0693f9137ce6c234816d19f4ccef0c3643dc85d7bf2aac43ae9e3d56fa0
    note: parse: 70 of 70 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro browser emitted 8a39b5dad367b6e255cb9ad4f571ebd3aba0de63d9c60e13430399665d174e71
+== examples/json/peg.oro browser emitted c2f6ddaf9cc5b56206db43fba55a9077b2de2ee156e5723a6c7514795118f588
    note: parse: 70 of 70 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro java emitted 662dc10e34ee47aa2f1899bcbcb727a4d67443bd92fded0ad5fc09e533f33ae1
+== examples/json/peg.oro java emitted 25c405d4fc7137500e14d25b8c5577cbc9d36d523d8ec7839d30a2ef73d36ba8
    note: parse: 70 of 70 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro windows emitted 947cd1b235ba6be589ddfdaf12756065d4f9929c446c246891330422d35fb12e
+== examples/json/peg.oro windows emitted 371b6a192ab7e270819ffd84f7f60f855d7678049d77ffe6f74381635282a395
    note: parse: 70 of 70 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/redact.oro go emitted 6e679c6ed2143a936fa17c69d968ef27a7339c1bfeb76cfd46554cd42abe1a24
    note: main: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
@@ -4171,21 +4171,21 @@
    oro: in run, line 54: go.bytestring is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
    oro: and 2 more
-== examples/json/squeeze.oro go emitted 2c2dc8c9c9f23b65d021ba042a5f8e27f770da4b983562f9e8e0ebe011268b8d
+== examples/json/squeeze.oro go emitted a97bdc10a548215a98f576fc13665b14f429d910ae9c38ecd320e205538d6d16
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 263 of 263 integer operations bounded; 25 of 28 loop(s) proven terminating
+   note: main: 267 of 267 integer operations bounded; 25 of 28 loop(s) proven terminating
 == examples/json/squeeze.oro browser refused
    oro: examples/json/squeeze.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/json/squeeze.oro java emitted e6f96c6aa9417d7606c5ee6d6a9b1d73cb7000ce15b9c622066c06f678b9642e
+== examples/json/squeeze.oro java emitted 7711a091271c4c968595f30272bb6193c17f449fc651bc8ca8b93956e7472e80
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 263 of 263 integer operations bounded; 25 of 28 loop(s) proven terminating
-== examples/json/squeeze.oro windows emitted 228b20cd465ff6903f618ae3abc8e772250d98bf331a9557c0eef00a275ad8d0
+   note: main: 267 of 267 integer operations bounded; 25 of 28 loop(s) proven terminating
+== examples/json/squeeze.oro windows emitted 37cc44c874caa57c744ef46aaf51ad3282ad7939153a2cb694b5befe97a776ee
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 338 of 338 integer operations bounded; 90 of 93 loop(s) proven terminating
-== examples/json/tasks.oro go emitted e35d810bb3c242620558a035f7621aa31ba89e00e8bcedadbd0f2b6e0a2ba7cb
+   note: main: 342 of 342 integer operations bounded; 90 of 93 loop(s) proven terminating
+== examples/json/tasks.oro go emitted 871a7b1e042e2db64700f6c133b9d28612d7a0f252807307ca249553ba176075
    note: main: 8 operation(s) or conversion(s) in the unsigned word
-   note: main: 217 of 217 integer operations bounded; 35 of 36 loop(s) proven terminating
+   note: main: 221 of 221 integer operations bounded; 35 of 36 loop(s) proven terminating
 == examples/json/tasks.oro browser refused
    oro: examples/json/tasks.oro: in console.complain, line 31: `console/host`.complain is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use console/host` matched no file on the search path and this target provides no module console/host either, so every name from it is unbound. Check the path.
@@ -4198,8 +4198,8 @@
      `use console/host` matched no file on the search path and this target provides no module console/host either, so every name from it is unbound. Check the path.
    oro: in files.about, line 92: `files/host`.about is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use files/host` matched no file on the search path and this target provides no module files/host either, so every name from it is unbound. Check the path.
-== examples/json/tasks.oro windows emitted f9d1c4cc9cd205badf50ce28ee2d023e7da4ceaa8b9244a564cc3a369fc9aa74
-   note: main: 308 of 308 integer operations bounded; 155 of 156 loop(s) proven terminating
+== examples/json/tasks.oro windows emitted 2e92292bbed9625ca6fd1a4b84388466800c98d83c7ed372f1d11eef7b7fa0d4
+   note: main: 312 of 312 integer operations bounded; 155 of 156 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 9ee8d119b2bb5a057385f17e8fc419b1049187860aff8bf065f1a3449735769d
    note: tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: run: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -4224,18 +4224,18 @@
 == examples/json/tree.oro windows emitted c3559725b592e7aabd9f57e8d4b3d8a9a618bee69922cb6780687129b3e6535d
    note: measure: 42 of 42 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: run: 5 of 5 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/json/why.oro go emitted 6cb70c44518826f8597a9778ad04715de42c6bb713ee0dd2ebe8af1f20ca605f
+== examples/json/why.oro go emitted 454f29e56120b934c62afe71cbfb0b51ee7a61eb497bdb14f28ad9f997937fa8
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 156 of 156 integer operations bounded; 23 of 25 loop(s) proven terminating
+   note: main: 160 of 160 integer operations bounded; 23 of 25 loop(s) proven terminating
 == examples/json/why.oro browser refused
    oro: examples/json/why.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/json/why.oro java emitted 529d67f6938a4aa56e0b371a1b71b19faa28f9a4a4867af1b4314e0ca20cd92d
+== examples/json/why.oro java emitted a35c5e8c3c3f64973be56754a041dcb65928b34524b4fca392bdc0eb7143734f
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 156 of 156 integer operations bounded; 23 of 25 loop(s) proven terminating
-== examples/json/why.oro windows emitted 2a0658279f44ffd473d739ecd437c6950603a8411f706f54b5e9e9e027294417
+   note: main: 160 of 160 integer operations bounded; 23 of 25 loop(s) proven terminating
+== examples/json/why.oro windows emitted 8f98f5ea8456b42be9b379aff88ad9ced76eb405f3fd159d5c0cc5e02deaef90
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 234 of 234 integer operations bounded; 90 of 92 loop(s) proven terminating
+   note: main: 238 of 238 integer operations bounded; 90 of 92 loop(s) proven terminating
 == examples/kara/core.oro go emitted cfbab02398e4d7549b3c8446d9c2db6f74d88858584fee4a94b258eeae37bb20
    note: run: 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -7311,7 +7311,7 @@
    oro: in main, line 56: `go/net/http/cgi`.Request is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/net/http/cgi` matched no file on the search path and this target provides no module go/net/http/cgi either, so every name from it is unbound. Check the path.
    oro: and 2 more
-== examples/net/pages.oro go emitted 703593d08b1de5d845af752ce99fb0e8b24b65ff87964c2432f17fd4e25d3cd6
+== examples/net/pages.oro go emitted b076964d76037af323727e655f0eff0177acdf9662f6a2a664b46a6b10fe916d
    note: main: 9 operation(s) or conversion(s) in the unsigned word
    note: main: 74 of 74 integer operations bounded; 20 of 20 loop(s) proven terminating
 == examples/net/pages.oro browser refused
@@ -7322,9 +7322,9 @@
 == examples/net/pages.oro java refused
    oro: examples/net/pages.oro: in console.complain, line 31: `console/host`.complain is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use console/host` matched no file on the search path and this target provides no module console/host either, so every name from it is unbound. Check the path.
-   oro: in `next/web`.get, line 169: `next/web/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use next/web/host` matched no file on the search path and this target provides no module next/web/host either, so every name from it is unbound. Check the path.
-== examples/net/pages.oro windows emitted 55b6d594e0c9fb88a8404078214fd972360d3daf308600706546c7532d0fc041
+   oro: in `next/http`.get, line 169: `next/http/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use next/http/host` matched no file on the search path and this target provides no module next/http/host either, so every name from it is unbound. Check the path.
+== examples/net/pages.oro windows emitted 9b566a193d3202f516c53e7119c15dcb44c09553272700491b00577bd774d5ea
    note: main: 1 operation(s) or conversion(s) in the unsigned word
    note: main: 200 of 200 integer operations bounded; 85 of 85 loop(s) proven terminating
 == examples/net/patient.oro go emitted 437e2e60a4760024f7e5b45f6120c72d4ee1170199833815029b849efc6ff050
@@ -8255,16 +8255,16 @@
    note: main: 0 of 0 integer operations bounded; 8 of 8 loop(s) proven terminating
 == examples/num/brake.oro windows emitted f11f0fa4d49c490001fa5724a9b6bd3e305d3096bcccf2602a747c8879e09cf2
    note: main: 1 of 1 integer operations bounded; 8 of 8 loop(s) proven terminating
-== examples/num/calc.oro go emitted 8721e5a55977b6ecf09c78bc33805052339ba829261dcda6d50204ac98302607
-   note: main: 206 of 206 integer operations bounded; 26 of 28 loop(s) proven terminating
+== examples/num/calc.oro go emitted 599e44e98377e27f49fbc597814977e09125d26af3486d15aac667f115350af2
+   note: main: 210 of 210 integer operations bounded; 26 of 28 loop(s) proven terminating
 == examples/num/calc.oro browser refused
    oro: examples/num/calc.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/num/calc.oro java emitted 977d6febd44fccf237037d62c2c0bc9163d7ebee31fc13d99d68734cc3587697
-   note: main: 206 of 206 integer operations bounded; 26 of 28 loop(s) proven terminating
-== examples/num/calc.oro windows emitted b08038feb52394622d93ac471fb2a2325590306cba010aa40a9bed18384dd69f
+== examples/num/calc.oro java emitted b36c86064f5b3fa29cb56e244d33d449fdff130206ea6039a6953bdf51338449
+   note: main: 210 of 210 integer operations bounded; 26 of 28 loop(s) proven terminating
+== examples/num/calc.oro windows emitted c1d7bc97b300ace7b379d583e89d25a2daea8a49309628b66e6286938c981a01
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 281 of 281 integer operations bounded; 109 of 111 loop(s) proven terminating
+   note: main: 285 of 285 integer operations bounded; 109 of 111 loop(s) proven terminating
 == examples/num/cash.oro go emitted 6a99f3286056ad9d75b6858131908494c349c8cc050bc1b4aa26751cecd0a7fa
    note: receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -8622,23 +8622,23 @@
      `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
    oro: in main, line 59: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
-== examples/num/unitless.oro go emitted 05ddff29e619eb972040cb3835a34625edfc54c12e8cf3e6c741258bbd7ca82e
+== examples/num/unitless.oro go emitted 025546c9c6b149533c2bc323ddb175659e61fd730dd91fad5affc11610ba4360
    note: main: 38 operation(s) past every word and the double word, held exactly: 0 - v[j]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + c]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + j]; v[j] - v[c] / m[c * w + c] * m[c * w + j]; 0 - m[c * w + c]; 0 - v[c]; y / x; y / x; y / x * x; y - y / x * x; y / x * s; u - y / x * s; y / x * t; v - y / x * t; 0 - `result#whole1`; 0 - `result#whole2`; v[c] / g; m[c * w + c] / g; result * m[c * w + j]; result * v[j]; result * m[c * w + j] + result * v[j]; v[c] / g * m[c * w + j]; m[c * w + c] / g * v[j]; v[c] / g * m[c * w + j] - m[c * w + c] / g * ...; m[c * w + c] - 1; m[c * w + c] - 1 - m[i * w + c]; (m[c * w + c] - 1 - m[i * w + c]) / m[c * w + c]; 0 - (m[c * w + c] - 1 - m[i * w + c]) / m[c *...; m[i * w + c] / m[c * w + c]; q * m[c * w + j]; m[i * w + j] - q * m[c * w + j]; t[i * n + c] * k[l * n + c]; s + t[i * n + c] * k[l * n + c]; -1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]
    note: main: 63 operation(s) in arbitrary precision
-   note: main: 282 of 282 integer operations bounded; 58 of 60 loop(s) proven terminating
-== examples/num/unitless.oro browser emitted 898558aba530279cc3113380ce33c74e81b74a05cf3542c33ae7cf0503ee9194
+   note: main: 286 of 286 integer operations bounded; 58 of 60 loop(s) proven terminating
+== examples/num/unitless.oro browser emitted 06588a7c68c9c0b8050462938ac4147eeab3c6ff74c8cfecbf8206ddc51c007c
    note: main: 38 operation(s) past every word and the double word, held exactly: 0 - v[j]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + c]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + j]; v[j] - v[c] / m[c * w + c] * m[c * w + j]; 0 - m[c * w + c]; 0 - v[c]; y / x; y / x; y / x * x; y - y / x * x; y / x * s; u - y / x * s; y / x * t; v - y / x * t; 0 - `result#whole1`; 0 - `result#whole2`; v[c] / g; m[c * w + c] / g; result * m[c * w + j]; result * v[j]; result * m[c * w + j] + result * v[j]; v[c] / g * m[c * w + j]; m[c * w + c] / g * v[j]; v[c] / g * m[c * w + j] - m[c * w + c] / g * ...; m[c * w + c] - 1; m[c * w + c] - 1 - m[i * w + c]; (m[c * w + c] - 1 - m[i * w + c]) / m[c * w + c]; 0 - (m[c * w + c] - 1 - m[i * w + c]) / m[c *...; m[i * w + c] / m[c * w + c]; q * m[c * w + j]; m[i * w + j] - q * m[c * w + j]; t[i * n + c] * k[l * n + c]; s + t[i * n + c] * k[l * n + c]; -1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]
    note: main: 63 operation(s) in arbitrary precision
-   note: main: 282 of 282 integer operations bounded; 58 of 60 loop(s) proven terminating
-== examples/num/unitless.oro java emitted 7b2c05336a99d86ee77d6b17773a42dd98e45b98f3be9ce5c7ab6d3c7372ed9f
+   note: main: 286 of 286 integer operations bounded; 58 of 60 loop(s) proven terminating
+== examples/num/unitless.oro java emitted 5211d65c747855bf05e0b3a5b7250aaa7ffe8cd2372212771b3a6765eea8fdf0
    note: main: 38 operation(s) past every word and the double word, held exactly: 0 - v[j]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + c]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + j]; v[j] - v[c] / m[c * w + c] * m[c * w + j]; 0 - m[c * w + c]; 0 - v[c]; y / x; y / x; y / x * x; y - y / x * x; y / x * s; u - y / x * s; y / x * t; v - y / x * t; 0 - `result#whole1`; 0 - `result#whole2`; v[c] / g; m[c * w + c] / g; result * m[c * w + j]; result * v[j]; result * m[c * w + j] + result * v[j]; v[c] / g * m[c * w + j]; m[c * w + c] / g * v[j]; v[c] / g * m[c * w + j] - m[c * w + c] / g * ...; m[c * w + c] - 1; m[c * w + c] - 1 - m[i * w + c]; (m[c * w + c] - 1 - m[i * w + c]) / m[c * w + c]; 0 - (m[c * w + c] - 1 - m[i * w + c]) / m[c *...; m[i * w + c] / m[c * w + c]; q * m[c * w + j]; m[i * w + j] - q * m[c * w + j]; t[i * n + c] * k[l * n + c]; s + t[i * n + c] * k[l * n + c]; -1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]
    note: main: 63 operation(s) in arbitrary precision
-   note: main: 282 of 282 integer operations bounded; 58 of 60 loop(s) proven terminating
-== examples/num/unitless.oro windows emitted c126e110307dee1816381cf20dcf5a4bdff17fb9b955bd1a3e374488d66b65dc
+   note: main: 286 of 286 integer operations bounded; 58 of 60 loop(s) proven terminating
+== examples/num/unitless.oro windows emitted 2b59f3939fb078ac661c69c34bb1bcc8ebe413594d3840c2f38ad4c50f2615a7
    note: products-2: 38 operation(s) past every word and the double word, held exactly: 0 - v[j]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + c]; v[c] / m[c * w + c]; v[c] / m[c * w + c] * m[c * w + j]; v[j] - v[c] / m[c * w + c] * m[c * w + j]; 0 - p; 0 - x; y / x; y / x; y / x * x; y - y / x * x; y / x * s; u - y / x * s; y / x * t; v - y / x * t; 0 - `result#whole1`; 0 - `result#whole2`; v[c] / g; m[c * w + c] / g; `result#whole1` * m[c * w + j]; `result#whole2` * v[j]; `result#whole1` * m[c * w + j] + `result#whol...; v[c] / g * m[c * w + j]; m[c * w + c] / g * v[j]; v[c] / g * m[c * w + j] - m[c * w + c] / g * ...; m[c * w + c] - 1; m[c * w + c] - 1 - m[i * w + c]; (m[c * w + c] - 1 - m[i * w + c]) / m[c * w + c]; 0 - (m[c * w + c] - 1 - m[i * w + c]) / m[c *...; m[i * w + c] / m[c * w + c]; q * m[c * w + j]; m[i * w + j] - q * m[c * w + j]; t[i * n + c] * k[l * n + c]; s + t[i * n + c] * k[l * n + c]; -1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]; 1 * `result#whole1`[l * cols + j]
    note: main: 291 operation(s) or conversion(s) in the unsigned word
    note: main: 74 operation(s) in arbitrary precision
-   note: main: 332 of 332 integer operations bounded; 110 of 112 loop(s) proven terminating
+   note: main: 336 of 336 integer operations bounded; 110 of 112 loop(s) proven terminating
 == examples/num/visits.oro go emitted 67677c19acf65d43161c6e3cee224c974590d5cd8781fefbffb95e0848f04abb
    note: main: 3 operation(s) or conversion(s) in the unsigned word
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -11140,7 +11140,7 @@
      `use browser/Location` matched no file on the search path and this target provides no module browser/Location either, so every name from it is unbound. Check the path.
    oro: in main, line 37: `browser/window`.location is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/window` matched no file on the search path and this target provides no module browser/window either, so every name from it is unbound. Check the path.
-== examples/page/links.oro browser emitted 03f1fa404284afd369b08ed8c80fe3888efacb306064c89cb9a4a479ad0ee601
+== examples/page/links.oro browser emitted 2cbebcae8e66672234822bc3553af4edb04d36c68bb4d0f310b4dec7f3ddb9a5
    note: main: 79 of 79 integer operations bounded; 15 of 15 loop(s) proven terminating
 == examples/page/links.oro java refused
    oro: examples/page/links.oro: in address, line 29: `browser/HTMLCollection`.item is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -11161,8 +11161,8 @@
      `use browser/Location` matched no file on the search path and this target provides no module browser/Location either, so every name from it is unbound. Check the path.
    oro: in main, line 37: `browser/window`.location is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/window` matched no file on the search path and this target provides no module browser/window either, so every name from it is unbound. Check the path.
-   oro: in `next/web`.get, line 169: `next/web/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use next/web/host` matched no file on the search path and this target provides no module next/web/host either, so every name from it is unbound. Check the path.
+   oro: in `next/http`.get, line 169: `next/http/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use next/http/host` matched no file on the search path and this target provides no module next/http/host either, so every name from it is unbound. Check the path.
 == examples/page/links.oro windows refused
    oro: examples/page/links.oro: in address, line 29: `browser/HTMLCollection`.item is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLCollection` matched no file on the search path and this target provides no module browser/HTMLCollection either, so every name from it is unbound. Check the path.
@@ -13229,13 +13229,13 @@
    oro: in main, line 54: `go/crypto/sha512`.New is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/crypto/sha512` matched no file on the search path and this target provides no module go/crypto/sha512 either, so every name from it is unbound. Check the path.
    oro: and 3 more
-== examples/text/alarms.oro go emitted 3343e4d7618d4df9cbdc3f0a2874dd6a600c15c25504af752dac032a40ad132c
+== examples/text/alarms.oro go emitted 9ed0c0d7574d1d0739ccb263a943edf1be1955c852c3a584118f9fed12723967
    note: main: 414 of 414 integer operations bounded; 44 of 47 loop(s) proven terminating
-== examples/text/alarms.oro browser emitted 6d1d7a8374506aee214cad52ce9e6b45e9b0040ab217f8cc3a979aa1bb126d0b
+== examples/text/alarms.oro browser emitted 41063d2c3d6fa0728cde94d6ae5c34e3619901214e08925f6ac71dcf55c77cc5
    note: main: 414 of 414 integer operations bounded; 44 of 47 loop(s) proven terminating
-== examples/text/alarms.oro java emitted 3308f2926dfd624f40cb69895fa7e9a1cefcb3e1c34ed83af70d8384bd15f424
+== examples/text/alarms.oro java emitted 1f1b8d9c6392659bb5cd71fddd54d05e32ffa5eb02d75b79fa74c121af754f4e
    note: main: 414 of 414 integer operations bounded; 44 of 47 loop(s) proven terminating
-== examples/text/alarms.oro windows emitted ecb605528c4048009073ebe3a522aee67af1c1e69540485a7d7e355983df0389
+== examples/text/alarms.oro windows emitted 5034067d80b44cefc2c30e8eb734f2d8e6ae46a0371efc53055ef06e99eb4c27
    note: main: 436 of 436 integer operations bounded; 141 of 144 loop(s) proven terminating
 == examples/text/bill.oro go emitted 3c376632644315131ce6c668038158bda78ed7f3d280468f39a2dc0891d0b737
    note: main: 8 of 8 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -13829,17 +13829,17 @@
    note: main: 32 of 32 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/types/basket.oro windows emitted b7f824e12a3790011984da29ad0a037884901ae02fce41bc40bf6ba4d22c301c
    note: main: 34 of 34 integer operations bounded; 27 of 27 loop(s) proven terminating
-== examples/types/infer.oro go emitted 4733f7a9a37f7d6f6ec86cf1cbe79044e69900f28150bf6aa4203545a0997993
+== examples/types/infer.oro go emitted df4a957efa7a46f30788d6312ce9b5956dd67ccc359d95ce445c1feb90c8e619
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro browser emitted 427d89372f84a0b014f4e0cde4563749f33f605f7f98423c23636203491d7f77
-   note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro java emitted a0ad9d2b36cc5c232d338d247acea195abc952194204fcb9086f372e8a0a5f6f
+   note: main: 336 of 336 integer operations bounded; 49 of 53 loop(s) proven terminating
+== examples/types/infer.oro browser emitted 715208b5b44d7df577e8a05174cde5231b832be19469b9564e740b292c38b8fd
+   note: main: 336 of 336 integer operations bounded; 49 of 53 loop(s) proven terminating
+== examples/types/infer.oro java emitted 2ad51aa1ca070fafacf28755252b76d54a884976aaefc29d01dd3aabef17c328
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 332 of 332 integer operations bounded; 49 of 53 loop(s) proven terminating
-== examples/types/infer.oro windows emitted 2d371a0c87e166e4ec6961054ed88c1cc0da1ae9475123455d58ade554bac04d
+   note: main: 336 of 336 integer operations bounded; 49 of 53 loop(s) proven terminating
+== examples/types/infer.oro windows emitted bc19533814337f4a03229339500ee2428bb6ffa9d9b496420a9e39f85f3adde9
    note: main: 20 operation(s) or conversion(s) in the unsigned word
-   note: main: 333 of 333 integer operations bounded; 109 of 113 loop(s) proven terminating
+   note: main: 337 of 337 integer operations bounded; 109 of 113 loop(s) proven terminating
 == examples/u128/factorials.oro go emitted 07a5668cb3e1422560223c6edfe649f96cc7f293ac93b02efc578be13b326cf2
    note: main: 3 operation(s) past every word and the double word, held exactly: add; h * `18446744073709551616`; h * `18446744073709551616` + l
    note: main: 10 operation(s) in arbitrary precision
@@ -20099,6 +20099,36 @@
 == lib/next/fenwick.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/next/fenwick.oro java emitted 553312285fc185fd21cc0a110218d6e0891c9bb56688f35d0b4d1b86511f06a4
 == lib/next/fenwick.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/next/http.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== lib/next/http.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== lib/next/http.oro java refused
+   oro: lib/next/http.oro: in `next/http`.get, line 169: `next/http/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use next/http/host` matched no file on the search path and this target provides no module next/http/host either. lib/next/http/browser.oro, lib/next/http/go.oro, lib/next/http/windows.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into next/, beside the program or in lib/.
+== lib/next/http.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/next/http/browser.oro go refused
+   oro: lib\next\http\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/browser.oro browser refused
+   oro: lib\next\http\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/browser.oro java refused
+   oro: lib/next/http/browser.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== lib/next/http/browser.oro windows refused
+   oro: lib\next\http\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/go.oro go refused
+   oro: lib\next\http\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/go.oro browser refused
+   oro: lib\next\http\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/go.oro java refused
+   oro: lib/next/http/go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== lib/next/http/go.oro windows refused
+   oro: lib\next\http\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/windows.oro go refused
+   oro: lib\next\http\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/windows.oro browser refused
+   oro: lib\next\http\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/next/http/windows.oro java refused
+   oro: lib/next/http/windows.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== lib/next/http/windows.oro windows refused
+   oro: lib\next\http\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/next/json.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/next/json.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/next/json.oro java emitted 33b7c793aeec98ba8445cfbe8206d18385103fc8335f2ee913a44dcc082eddde
@@ -20159,36 +20189,6 @@
 == lib/next/units.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/next/units.oro java emitted 6ffeaf7d5658c95dc045d63941eb5dc8c345f0b4bc65a4d23f6269ea52455a6a
 == lib/next/units.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/next/web.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
-== lib/next/web.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
-== lib/next/web.oro java refused
-   oro: lib/next/web.oro: in `next/web`.get, line 169: `next/web/host`.get is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use next/web/host` matched no file on the search path and this target provides no module next/web/host either. lib/next/web/browser.oro, lib/next/web/go.oro, lib/next/web/windows.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into next/, beside the program or in lib/.
-== lib/next/web.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/next/web/browser.oro go refused
-   oro: lib\next\web\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/browser.oro browser refused
-   oro: lib\next\web\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/browser.oro java refused
-   oro: lib/next/web/browser.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== lib/next/web/browser.oro windows refused
-   oro: lib\next\web\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/go.oro go refused
-   oro: lib\next\web\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/go.oro browser refused
-   oro: lib\next\web\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/go.oro java refused
-   oro: lib/next/web/go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== lib/next/web/go.oro windows refused
-   oro: lib\next\web\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/windows.oro go refused
-   oro: lib\next\web\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/windows.oro browser refused
-   oro: lib\next\web\browser.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/next/web/windows.oro java refused
-   oro: lib/next/web/windows.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== lib/next/web/windows.oro windows refused
-   oro: lib\next\web\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/num.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/num.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/num.oro java emitted 7ee875b9aaefa008f6b40ad47d54fed65cba07d29e0e51acac58d24fe131b61b

@@ -297,7 +297,7 @@ func GenMain() {
 						}
 						v177 := v119[(v163 + 1)]
 						v178 := ([]byte(v177))
-						v184 := ((len(v178) >= 8) && (GenNextWebBegins(v178)))
+						v184 := ((len(v178) >= 8) && (GenNextHttpBegins(v178)))
 						var v190 int
 						if v184 {
 							v190 = 8
@@ -305,7 +305,7 @@ func GenMain() {
 							var v198 bool
 							if (len(v178) >= 7) {
 								v200 := oroGentbl87a446f8596599c9___byte[:]
-								v198 = (GenNextWebBegins2(v178, v200))
+								v198 = (GenNextHttpBegins2(v178, v200))
 							} else {
 								v198 = false
 							}
@@ -327,10 +327,10 @@ func GenMain() {
 							}
 							continue
 						}
-						v237 := int(GenNextWebNext(v178, v190, v210, 58))
+						v237 := int(GenNextHttpNext(v178, v190, v210, 58))
 						var v239 int
 						if (v237 < v210) {
-							v239 = int(GenNextWebPortOf(v178, (v237 + 1), v210))
+							v239 = int(GenNextHttpPortOf(v178, (v237 + 1), v210))
 						} else {
 							var v248 int
 							if v184 {
@@ -340,7 +340,7 @@ func GenMain() {
 							}
 							v239 = v248
 						}
-						if ((v190 > 0) && ((v239 > 0) && ((GenNextWebHostName(v178, v190, v237)) && ((GenNextWebWritten(v178, v210)) && (GenNextWebNoDots(v178, v210)))))) {
+						if ((v190 > 0) && ((v239 > 0) && ((GenNextHttpHostName(v178, v190, v237)) && ((GenNextHttpWritten(v178, v210)) && (GenNextHttpNoDots(v178, v210)))))) {
 							k275_163 := v163
 							v275 := func()  {
 								v276 := (new(http.Client))
@@ -385,10 +385,10 @@ default:
 											var v343 int
 											var v344 int
 											var v345 string
-											if (GenNextWebRedirects(v334)) {
+											if (GenNextHttpRedirects(v334)) {
 												v340, v341, v342, v343, v344, v345 = 1, nil, nil, 0, 0, "a redirect that leads nowhere"
 											} else {
-												if (GenNextWebCoded(v336)) {
+												if (GenNextHttpCoded(v336)) {
 													v340, v341, v342, v343, v344, v345 = 1, nil, nil, 0, 0, "the page is in a coding nobody asked for"
 												} else {
 													if ((200 <= v334) && (v334 <= 599)) {
@@ -504,7 +504,7 @@ default:
 				v579 := (v515 + 1)
 				if ((v524 + -1) == 0) {
 					v583 := (v538 == 200)
-					v584h, v585 := GenNextWebField3(v535)
+					v584h, v585 := GenNextHttpField3(v535)
 					v584 := int(v584h)
 					var v590 string
 					if (v584 == 0) {
@@ -537,7 +537,7 @@ default:
 				}
 				var v626 []string
 				if (v541 < v506) {
-					v518[v541] = (GenLine("no", "", (GenNextWebSaid(v544, v545)), v503[(v541 + 1)]))
+					v518[v541] = (GenLine("no", "", (GenNextHttpSaid(v544, v545)), v503[(v541 + 1)]))
 					v626 = v518
 				} else {
 					v626 = v518
@@ -581,7 +581,7 @@ default:
 	return 
 }
 
-func GenNextWebBegins(v0 []byte) bool {
+func GenNextHttpBegins(v0 []byte) bool {
 	var v6 int = 0
 	var v5 bool
 	for ; ; v6 = (v6 + 1) {
@@ -603,7 +603,7 @@ func GenNextWebBegins(v0 []byte) bool {
 	return v5
 }
 
-func GenNextWebBegins2(v0 []byte, v1 []byte) bool {
+func GenNextHttpBegins2(v0 []byte, v1 []byte) bool {
 	var v12 int = 0
 	var v11 bool
 	for ; ; v12 = (v12 + 1) {
@@ -624,8 +624,8 @@ func GenNextWebBegins2(v0 []byte, v1 []byte) bool {
 	return v11
 }
 
-func GenNextWebCoded(v0 []byte) bool {
-	v1h, v2 := GenNextWebField(v0)
+func GenNextHttpCoded(v0 []byte) bool {
+	v1h, v2 := GenNextHttpField(v0)
 	v1 := int(v1h)
 	if (v1 == 0) {
 		if (!((v2 == ""))) {
@@ -636,7 +636,7 @@ func GenNextWebCoded(v0 []byte) bool {
 	return false
 }
 
-func GenNextWebField(v0 []byte) (int, string) {
+func GenNextHttpField(v0 []byte) (int, string) {
 	var v9 int = 0
 	var v10 int = 0
 	var v11 int = 0
@@ -650,8 +650,8 @@ func GenNextWebField(v0 []byte) (int, string) {
 		if (int(v0[v9]) == 10) {
 			v44 := (v9 + 1)
 			v46 := (v9 + 1)
-			if (v12 && ((v11 < v9) && (GenNextWebNamed(v0, v10, v11)))) {
-				v52 := (GenNextWebValue(v0, (v11 + 1), v9))
+			if (v12 && ((v11 < v9) && (GenNextHttpNamed(v0, v10, v11)))) {
+				v52 := (GenNextHttpValue(v0, (v11 + 1), v9))
 				var v53 string
 				if v13 {
 					v53 = ((v14 + ", ") + v52)
@@ -683,7 +683,7 @@ func GenNextWebField(v0 []byte) (int, string) {
 	return 1, ""
 }
 
-func GenNextWebField3(v0 []byte) (int, string) {
+func GenNextHttpField3(v0 []byte) (int, string) {
 	var v9 int = 0
 	var v10 int = 0
 	var v11 int = 0
@@ -697,8 +697,8 @@ func GenNextWebField3(v0 []byte) (int, string) {
 		if (int(v0[v9]) == 10) {
 			v44 := (v9 + 1)
 			v46 := (v9 + 1)
-			if (v12 && ((v11 < v9) && (GenNextWebNamed4(v0, v10, v11)))) {
-				v52 := (GenNextWebValue(v0, (v11 + 1), v9))
+			if (v12 && ((v11 < v9) && (GenNextHttpNamed4(v0, v10, v11)))) {
+				v52 := (GenNextHttpValue(v0, (v11 + 1), v9))
 				var v53 string
 				if v13 {
 					v53 = ((v14 + ", ") + v52)
@@ -730,7 +730,7 @@ func GenNextWebField3(v0 []byte) (int, string) {
 	return 1, ""
 }
 
-func GenNextWebHostName(v0 []byte, v1 int, v2 int) bool {
+func GenNextHttpHostName(v0 []byte, v1 int, v2 int) bool {
 	var v11 int = v1
 	var v12 int = v1
 	var v13 bool = true
@@ -780,7 +780,7 @@ func GenNextWebHostName(v0 []byte, v1 int, v2 int) bool {
 	return v10
 }
 
-func GenNextWebNamed(v0 []byte, v1 int, v2 int) bool {
+func GenNextHttpNamed(v0 []byte, v1 int, v2 int) bool {
 	if (!((v2 - v1) == 16)) {
 		return false
 	}
@@ -815,7 +815,7 @@ func GenNextWebNamed(v0 []byte, v1 int, v2 int) bool {
 	return v21
 }
 
-func GenNextWebNamed4(v0 []byte, v1 int, v2 int) bool {
+func GenNextHttpNamed4(v0 []byte, v1 int, v2 int) bool {
 	if (!((v2 - v1) == 12)) {
 		return false
 	}
@@ -850,7 +850,7 @@ func GenNextWebNamed4(v0 []byte, v1 int, v2 int) bool {
 	return v21
 }
 
-func GenNextWebNext(v0 []byte, v1 int, v2 int, v3 int) int {
+func GenNextHttpNext(v0 []byte, v1 int, v2 int, v3 int) int {
 	var v8 int = v1
 	var v7 int
 	for ; ; v8 = (v8 + 1) {
@@ -867,7 +867,7 @@ func GenNextWebNext(v0 []byte, v1 int, v2 int, v3 int) int {
 	return v7
 }
 
-func GenNextWebNoDots(v0 []byte, v1 int) bool {
+func GenNextHttpNoDots(v0 []byte, v1 int) bool {
 	var v6 int = v1
 	var v7 int = 3
 	var v5 bool
@@ -898,7 +898,7 @@ func GenNextWebNoDots(v0 []byte, v1 int) bool {
 	return v5
 }
 
-func GenNextWebPlain(v0 int) bool {
+func GenNextHttpPlain(v0 int) bool {
 	if ((40 <= v0) && (v0 <= 59)) {
 		return true
 	}
@@ -923,7 +923,7 @@ func GenNextWebPlain(v0 int) bool {
 	return ((v0 == 38) || (v0 == 126))
 }
 
-func GenNextWebPortOf(v0 []byte, v1 int, v2 int) int {
+func GenNextHttpPortOf(v0 []byte, v1 int, v2 int) int {
 	if ((v1 >= v2) || (int(v0[v1]) == 48)) {
 		return 0
 	}
@@ -946,7 +946,7 @@ func GenNextWebPortOf(v0 []byte, v1 int, v2 int) int {
 	return v20
 }
 
-func GenNextWebRedirects(v0 int) bool {
+func GenNextHttpRedirects(v0 int) bool {
 	if (v0 == 301) {
 		return true
 	}
@@ -959,7 +959,7 @@ func GenNextWebRedirects(v0 int) bool {
 	return ((v0 == 307) || (v0 == 308))
 }
 
-func GenNextWebSaid(v0 int, v1 string) string {
+func GenNextHttpSaid(v0 int, v1 string) string {
 	if (v0 == 0) {
 		return ("no answer: " + v1)
 	}
@@ -972,7 +972,7 @@ func GenNextWebSaid(v0 int, v1 string) string {
 	return "more than was asked for"
 }
 
-func GenNextWebValue(v0 []byte, v1 int, v2 int) string {
+func GenNextHttpValue(v0 []byte, v1 int, v2 int) string {
 	var v10 int = v1
 	for ; ; v10 = (v10 + 1) {
 		var v14 bool
@@ -1031,7 +1031,7 @@ func GenNextWebValue(v0 []byte, v1 int, v2 int) string {
 	return v84
 }
 
-func GenNextWebWritten(v0 []byte, v1 int) bool {
+func GenNextHttpWritten(v0 []byte, v1 int) bool {
 	var v5 int = v1
 	var v4 bool
 	for {
@@ -1070,7 +1070,7 @@ func GenNextWebWritten(v0 []byte, v1 int) bool {
 			v5 = (v5 + 3)
 			continue
 		}
-		if (GenNextWebPlain(int(v0[v5]))) {
+		if (GenNextHttpPlain(int(v0[v5]))) {
 			v5 = (v5 + 1)
 			continue
 		}

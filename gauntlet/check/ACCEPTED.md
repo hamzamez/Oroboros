@@ -19933,3 +19933,108 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `examples/win/numbered.oro windows`
 - emitted text changed — `examples/win/serves.oro windows`
 - compiler output changed — `examples/win/serves.oro windows`
+
+## 2027-01-01 — on 81b127f48, with uncommitted changes
+
+**Reason:** Compile times of 2027-01-01, on a quiet machine
+
+2884 runs: 1540 emitted, 1344 refused; 33184 of 33186 integer operations bounded, 11061 of 11253 loops proven. compiler pass, differential pass, tooling skip.
+
+
+The initial compile-time baseline, the minimum of two sweeps.
+
+## 2027-01-01 — on 3f9be940c, with uncommitted changes
+
+**Reason:** A grammar looks a byte ahead; a question is run before it is asked; the library module web is http; who has a thing after a call is one row, and two wrong programs are refused
+
+2884 runs: 1540 emitted, 1344 refused; 33268 of 33270 integer operations bounded, 11061 of 11253 loops proven. compiler pass, differential pass, tooling pass.
+
+87 change(s), 5 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/json/fleet.oro go`
+- compiler output changed — `examples/json/fleet.oro go`
+- emitted text changed — `examples/json/fleet.oro windows`
+- compiler output changed — `examples/json/fleet.oro windows`
+- emitted text renamed (α) — `examples/json/peg.oro browser`
+- emitted text renamed (α) — `examples/json/peg.oro go`
+- emitted text renamed (α) — `examples/json/peg.oro java`
+- emitted text changed — `examples/json/peg.oro windows`
+- emitted text changed — `examples/json/squeeze.oro go`
+- compiler output changed — `examples/json/squeeze.oro go`
+- emitted text changed — `examples/json/squeeze.oro java`
+- compiler output changed — `examples/json/squeeze.oro java`
+- emitted text changed — `examples/json/squeeze.oro windows`
+- compiler output changed — `examples/json/squeeze.oro windows`
+- emitted text changed — `examples/json/tasks.oro go`
+- compiler output changed — `examples/json/tasks.oro go`
+- emitted text changed — `examples/json/tasks.oro windows`
+- compiler output changed — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/json/why.oro go`
+- compiler output changed — `examples/json/why.oro go`
+- emitted text changed — `examples/json/why.oro java`
+- compiler output changed — `examples/json/why.oro java`
+- emitted text changed — `examples/json/why.oro windows`
+- compiler output changed — `examples/json/why.oro windows`
+- emitted text changed — `examples/net/pages.oro go`
+- compiler output changed — `examples/net/pages.oro java`
+- emitted text changed — `examples/net/pages.oro windows`
+- emitted text changed — `examples/num/calc.oro go`
+- compiler output changed — `examples/num/calc.oro go`
+- emitted text changed — `examples/num/calc.oro java`
+- compiler output changed — `examples/num/calc.oro java`
+- emitted text changed — `examples/num/calc.oro windows`
+- compiler output changed — `examples/num/calc.oro windows`
+- emitted text changed — `examples/num/unitless.oro browser`
+- compiler output changed — `examples/num/unitless.oro browser`
+- emitted text changed — `examples/num/unitless.oro go`
+- compiler output changed — `examples/num/unitless.oro go`
+- emitted text changed — `examples/num/unitless.oro java`
+- compiler output changed — `examples/num/unitless.oro java`
+- emitted text changed — `examples/num/unitless.oro windows`
+- compiler output changed — `examples/num/unitless.oro windows`
+- emitted text changed — `examples/page/links.oro browser`
+- compiler output changed — `examples/page/links.oro java`
+- emitted text renamed (α) — `examples/text/alarms.oro browser`
+- emitted text changed — `examples/text/alarms.oro go`
+- emitted text renamed (α) — `examples/text/alarms.oro java`
+- emitted text changed — `examples/text/alarms.oro windows`
+- emitted text changed — `examples/types/infer.oro browser`
+- compiler output changed — `examples/types/infer.oro browser`
+- emitted text changed — `examples/types/infer.oro go`
+- compiler output changed — `examples/types/infer.oro go`
+- emitted text changed — `examples/types/infer.oro java`
+- compiler output changed — `examples/types/infer.oro java`
+- emitted text changed — `examples/types/infer.oro windows`
+- compiler output changed — `examples/types/infer.oro windows`
+- new source — `lib/next/http.oro browser`
+- new source — `lib/next/http.oro go`
+- new source — `lib/next/http.oro java`
+- new source — `lib/next/http.oro windows`
+- new source — `lib/next/http/browser.oro browser`
+- new source — `lib/next/http/browser.oro go`
+- new source — `lib/next/http/browser.oro java`
+- new source — `lib/next/http/browser.oro windows`
+- new source — `lib/next/http/go.oro browser`
+- new source — `lib/next/http/go.oro go`
+- new source — `lib/next/http/go.oro java`
+- new source — `lib/next/http/go.oro windows`
+- new source — `lib/next/http/windows.oro browser`
+- new source — `lib/next/http/windows.oro go`
+- new source — `lib/next/http/windows.oro java`
+- new source — `lib/next/http/windows.oro windows`
+- source removed — `lib/next/web.oro browser`
+- source removed — `lib/next/web.oro go`
+- source removed — `lib/next/web.oro java`
+- source removed — `lib/next/web.oro windows`
+- source removed — `lib/next/web/browser.oro browser`
+- source removed — `lib/next/web/browser.oro go`
+- source removed — `lib/next/web/browser.oro java`
+- source removed — `lib/next/web/browser.oro windows`
+- source removed — `lib/next/web/go.oro browser`
+- source removed — `lib/next/web/go.oro go`
+- source removed — `lib/next/web/go.oro java`
+- source removed — `lib/next/web/go.oro windows`
+- source removed — `lib/next/web/windows.oro browser`
+- source removed — `lib/next/web/windows.oro go`
+- source removed — `lib/next/web/windows.oro java`
+- source removed — `lib/next/web/windows.oro windows`

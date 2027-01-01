@@ -22,6 +22,17 @@ pub notation counts(w ∈ String) (Array(Int)) {
     }
 }
 
+// the set of its digits as the number Σ 2^d, a power in a buffer that is written while compiling
+pub notation members(w ∈ String) (Array(Int)) {
+    b = utf8_encode(w)
+    var h := array { 0 : _ ∈ 0..0 }
+    loop i = 0 {
+        i >= len(b) -> h
+        b[i] >= 48 && b[i] <= 57 -> { h[0] := h[0] | 2 ^ (b[i] - 48); again(i + 1) }
+        else -> again(i + 1)
+    }
+}
+
 // a notation that prints: no run while compiling makes an effect
 pub notation shout(w ∈ String) (Int) {
     io.print_line(w)

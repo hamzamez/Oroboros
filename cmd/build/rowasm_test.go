@@ -91,8 +91,8 @@ func rowAnswers() string {
 	return strings.Join(out, " ")
 }
 
-// rowSigned is the same loop written in the language over digits of either sign, which is no row of naturals.
-const rowSigned = "use io\n\n" +
+// rowSigned is the same loop written in the language over digits of either sign, which is no row of naturals. The table hangs on the program's arguments: one written out is folded into the loop, which is then no row of a table from outside, and the faults below changed nothing (the night of 2027-01-01).
+const rowSigned = "use io\nuse os\n\n" +
 	"fn row(a ∈ Array(-2^62..2^62), y ∈ -2^62..2^62, n ∈ 0..10) () where n <= len(a) {\n" +
 	"    var o := array { 0 : j ∈ 0..9 }\n" +
 	"    c = loop i = 0, k = 0 {\n" +
@@ -110,10 +110,14 @@ const rowSigned = "use io\n\n" +
 	"    io.print_line(decimal(c))\n" +
 	"}\n\n" +
 	"export fn main() {\n" +
+	"    t = array { -5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12 }\n" +
+	"    m = len(os.Args())\n" +
+	"    var b := array { if m < 9 { t[i] } else { 0 } : i ∈ 0..9 }\n" +
+	"    a = alloc(b)\n" +
 	"    loop n = 0 {\n" +
 	"        n >= 3 -> ()\n" +
 	"        else -> {\n" +
-	"            row(array { -5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12 }, (n - 1) * 4000000000000000000 + n, 8 + n)\n" +
+	"            row(a, (n - 1) * 4000000000000000000 + n, 8 + n)\n" +
 	"            again(n + 1)\n" +
 	"        }\n" +
 	"    }\n" +

@@ -99,8 +99,57 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
 		}
 	}
+	// W11's LAST CLAUSE ONCE MORE: the blocks' functions are given what they read, and a table given back before its block is not to be read there. Each function's releases were checked before its blocks left it; the two faults of this kind were both made here, and nothing asked again.
+	if len(o.made) > 0 && !PlantReleasesUnasked {
+		for _, f := range append(append([]*Func(nil), fs...), o.made...) {
+			if err := readsNothingReleased(tg, f); err != nil {
+				return nil, fmt.Errorf("%s: what its blocks were given does not verify:\n%v", f.Name, err)
+			}
+		}
+	}
 	return o.made, nil
 }
+
+// readsNothingReleased is W11's last clause where the releases are the target's terms, `term.lang.release`, and no longer `release`: no statement after a table's release reads it (storageOp says which operation a term is).
+func readsNothingReleased(tg *emit.Target, f *Func) error {
+	type end struct {
+		at loc
+		of V
+	}
+	var ends []end
+	storage := map[V]V{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; {
+			case s.Op == OStorage && len(s.Res) == 1:
+				storage[s.Res[0]] = s.Args[0]
+			case s.Op == OCall && len(s.Args) > 0 && taken(storageOp(tg, s.Name)) > 0:
+				if v, ok := storage[s.Args[0]]; ok {
+					ends = append(ends, end{loc{r, i}, v})
+				}
+			}
+		}
+	})
+	if len(ends) == 0 {
+		return nil
+	}
+	c := newRelCtxOf(tg, f, true)
+	for _, e := range ends {
+		v, d := c.rootOf(e.of), f.Body // where a parameter is from
+		if at, ok := c.def[v]; ok && at.r != nil {
+			d = at.r
+		}
+		for _, u := range c.uses[v] {
+			if u.at != e.at && c.mayFollow(d, e.at, u.at) {
+				return fmt.Errorf("W11: %%%d is used after it is released", v)
+			}
+		}
+	}
+	return nil
+}
+
+// PlantReleasesUnasked does not ask W11 again after the blocks left their functions, as before (TestAGuardIsNoReadOfATable).
+var PlantReleasesUnasked bool
 
 // PlantPiOfPartKept leaves a π whose guard is built of what a block made, as before (TestAGuardOfAnOutlinedTest).
 var PlantPiOfPartKept bool
@@ -491,13 +540,45 @@ func (o *outliner) shape(f *Func, r *Region, reads *reads, at, end int, name str
 	// t's storage, which may be released by then. So it is made again only where each argument with storage already lives at the
 	// block, free in it as written: words' `decimal(n)`, n = len(ks) taken before ks's release, outlined as a function of ks
 	// called after it, printed a freed header (stepfive, (d)(iii)). PlantLenCopiedFree makes every one again.
+	// AND A π IS NO READ: it says of a table what a guard showed and the table may be given back by then, so a table only π's name is not alive at the block, and they go, for the block's function would take it for nothing. `m = len(os.Args())`, the arguments given
+	// back, and `m < 9` asked in a loop after: the loop's function took them and read a length out of freed memory (outlinedlen-2027-01-01, a wrong answer). PlantPiReadsStorage.
+	stored := func(v V) bool { return isSized(f.Types[v]) || f.Types[v] == "string" || f.Types[v] == "ptr" }
 	lives := map[V]bool{}
-	for _, v := range free {
-		lives[o.root(f, v)] = true
+	live := func(vs []V) {
+		for _, v := range vs {
+			lives[o.root(f, v)] = true
+		}
+	}
+	if PlantPiReadsStorage {
+		live(free)
+	}
+	(&Func{Body: blk}).Walk(func(q *Region) { // what it reads, through a π or not
+		for i := range q.Stmts {
+			live(q.Stmts[i].Args)
+			live(q.Stmts[i].Store)
+		}
+		live(q.Args)
+	})
+	if !PlantPiReadsStorage && !PlantLenCopiedFree {
+		gone := false
+		(&Func{Body: blk}).Walk(func(q *Region) {
+			kept := q.Pis[:0:0]
+			for _, p := range q.Pis {
+				if !stored(p.Of) || lives[o.root(f, p.Of)] {
+					kept = append(kept, p)
+				}
+			}
+			gone = gone || len(kept) < len(q.Pis)
+			q.Pis = kept
+		})
+		if gone {
+			reads.stale = true
+			free = freeIn(blk)
+		}
 	}
 	alive := func(d *Stmt) bool {
 		for _, a := range d.Args {
-			if (isSized(f.Types[a]) || f.Types[a] == "string" || f.Types[a] == "ptr") && !lives[o.root(f, a)] && !PlantLenCopiedFree {
+			if stored(a) && !lives[o.root(f, a)] && !PlantLenCopiedFree {
 				return false
 			}
 		}
@@ -1293,6 +1374,9 @@ var PlantOutlineSlashDot bool
 // PlantLenCopiedFree makes every length a block reads again inside it, as first built: a table's length read after its release
 // (TestALengthIsMadeAgainOnlyWhereItsTableLives).
 var PlantLenCopiedFree bool
+
+// PlantPiReadsStorage has a π of a table count as a read of it, as before (TestAGuardIsNoReadOfATable).
+var PlantPiReadsStorage bool
 
 // doubleCrosses says a block would hand a value of the double word across its function's boundary, as an argument or a
 // result: E is a term computed in place (ADR 0103, 0153; W14), never a function's value, so the block stays where it is.

@@ -519,6 +519,9 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 	right := 0
 	// what each of the faults below takes for an address, asked in every draw: a run whose draw had none saw nothing with the fault on
 	certain := []string{"http://a/x/../y", "http://a/./y", "http://1.2.3/", "http://a/x..y/"}
+	for k := range 12 { // and as many addresses as the count below asks for: a night's draw had nine
+		certain = append(certain, fmt.Sprintf("https://a.b%d:%d/%%20?q=%d", k, 80+k, k))
+	}
 	for i := 0; i < 260; i++ {
 		var u string
 		if i%2 == 0 { // near an address, and judged alone: it is asked with no time, so nothing is looked for outside

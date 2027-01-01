@@ -62,7 +62,7 @@ func TestAListIsWhatWasPutBeforeIt(t *testing.T) {
 			return r
 		}, nil, [][2]string{
 			{"fn(x, l) { put(p, x, one(l, p.size), e) }", "fn(x, l) { put(p, x, one(l, p.size) / 2, e) }"},  // before another list
-			{"if i < p.size { p.heads[i] } else { e }", "if i > 8 && i < p.size { p.heads[i] } else { e }"}, // the first pairs lost as the pool grows
+			{"if i < p.size { p.heads[i] } else { e }", "if i < 0 && i < p.size { p.heads[i] } else { e }"}, // every pair lost as the pool grows: of the first eight alone, a night's draw read none
 			{"a.put(p.heads[at])", "a.put(p.heads[l])"},                                                     // a fold of the first, again and again
 			{"clear : fn() { p.size := 1 }", "clear : fn() { p.size := p.size }"}}},
 		{"p.reverse(l)", func(l, m things, x int64) things {

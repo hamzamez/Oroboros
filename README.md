@@ -185,11 +185,14 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch is about Windows. A pen, a brush or a font that a program makes is deleted by it, once, or the program is refused, as a file left open is ([drawdelete](gauntlet/results/drawdelete-2027-01-01.md)). A C function may fill a table of records, points or colors, which the program then reads as its own, and 19 functions of Windows are declared so
+The latest batch is about proving a thing once. That a function keeps what its header says is remembered on the machine, so compiling a program again that reads JSON takes half the time it did ([verdicts](gauntlet/results/verdicts-2027-01-01.md)); and that a loop ends is settled where the loop is written, for every program that uses it
+([onceends](gauntlet/results/onceends-2027-01-01.md)). Reading records from JSON takes 3.5 ms where it took 6.6, on Go, where `encoding/json` takes 1.8 ([jsonread](gauntlet/results/jsonread-2027-01-01.md)).
+
+Before it, a loop is proven to end by what the program says of it and not by its bounds alone: Euclid's gcd, the inverse modulo n, the whole root and Stein's gcd ([ends](gauntlet/results/ends-2027-01-01.md), [ADR 0329](docs/decisions/0329-a-loops-end-is-a-claim.md)).
+
+And Windows. A pen, a brush or a font that a program makes is deleted by it, once, or the program is refused, as a file left open is ([drawdelete](gauntlet/results/drawdelete-2027-01-01.md)). A C function may fill a table of records, points or colors, which the program then reads as its own, and 19 functions of Windows are declared so
 ([crows](gauntlet/results/crows-2027-01-01.md)). Two wrong answers on Windows are closed: a length read of a table already given back ([outlinedlen](gauntlet/results/outlinedlen-2027-01-01.md)), and a number cut to C's `float` in silence. A loop that has just answered its own first question goes straight to the answer, a tenth off the time of the library's parser
 ([thread](gauntlet/results/thread-2027-01-01.md)); and on Go a copy of a table is one operation, by which the library's count of ways is faster than by hand ([copyfree](gauntlet/results/copyfree-2027-01-01.md)).
-
-After it, a loop is proven to end by what the program says of it and not by its bounds alone: Euclid's gcd, the inverse modulo n, the whole root and Stein's gcd ([ends](gauntlet/results/ends-2027-01-01.md), [ADR 0329](docs/decisions/0329-a-loops-end-is-a-claim.md)).
 
 Before it, the library's twenty-three measured modules were brought to 0.956 of the time of the same algorithms by hand on Go, and 0.936 of C's on Windows, by the geometric mean ([library-byhand](gauntlet/results/library-byhand-2026-12-31.md)). The braces of a rounding may hold a loop's jump, `round(F64) { again(i + 1, s * 0.5 + 1) }`
 ([ADR 0328](docs/decisions/0328-a-roundings-braces-in-a-tail-may-jump.md)).

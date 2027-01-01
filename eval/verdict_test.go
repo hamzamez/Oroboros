@@ -92,7 +92,8 @@ export fn main() { n = len(os.Args()) % 4; io.print_int(f(n, n)) }
 	eval.PlantVerdictKeyedByName = false
 
 	fresh()
-	eval.PlantVerdictUntold, eval.ToldUnderPlants = true, true
+	eval.ToldUnderPlants = true
+	eval.PlantVerdictUntold = true
 	defer func() { eval.PlantVerdictUntold, eval.ToldUnderPlants = false, false }()
 	compile(src(good, "")) // kept under the fault, whose compiler is another
 	if _, err := compile(src(good, "")); !refused(err, "asked of nobody") {

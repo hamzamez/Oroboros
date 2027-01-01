@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE HULL OF A HEADER'S SETS IS A CLOSURE: what it narrows once it narrows no more, and each parameter a `where` bounds through another is bounded, whatever their order. PLANTED: one pass, by which `a <= h && h <= len(b)` leaves a open, and a second finds it.
@@ -30,6 +31,9 @@ func TestAHullIsClosed(t *testing.T) {
 	}
 	if twice := hullSig(tg, once); types(twice) != types(once) {
 		t.Errorf("narrowed again they are %v, and were %v", types(twice), types(once))
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantHullOnce = true
 	defer func() { PlantHullOnce = false }()

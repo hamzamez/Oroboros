@@ -1,7 +1,9 @@
 package build
 
 import (
+	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,15 +15,31 @@ import (
 // planted out of a copy of the library.
 func TestAChoiceLooksAhead(t *testing.T) {
 	planted.Beside(t)
-	otherwise := func(lib string) (of, other int) {
+	// of the grammars named, how many read a text and how many read one otherwise
+	otherwise := func(lib string, names ...string) (of, other int) {
 		t.Helper()
-		exe := filepath.Join(t.TempDir(), "a.exe")
-		if err := run("../../targets", "testdata/grammar_ahead.oro", "go", exe, lib, false, false, ""); err != nil {
+		b, err := os.ReadFile("testdata/grammar_ahead.oro")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var kept []string
+		for l := range strings.Lines(string(b)) {
+			if name, is := strings.CutPrefix(l, "    said(\""); is && !slices.Contains(names, name[:strings.Index(name, "\"")]) {
+				continue
+			}
+			kept = append(kept, l)
+		}
+		dir := t.TempDir()
+		exe, src := filepath.Join(dir, "a.exe"), filepath.Join(dir, "ahead.oro")
+		if err := os.WriteFile(src, []byte(strings.Join(kept, "")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := run("../../targets", src, "go", exe, lib, false, false, ""); err != nil {
 			t.Fatal(err)
 		}
 		out, err := program(exe).Output()
 		words := strings.Fields(string(out))
-		if err != nil || len(words) != 18 {
+		if err != nil || len(words) != 3*len(names) {
 			t.Fatalf("%q, %v", out, err)
 		}
 		for i := 0; i < len(words); i += 3 {
@@ -34,21 +52,21 @@ func TestAChoiceLooksAhead(t *testing.T) {
 		}
 		return of, other
 	}
-	if of, other := otherwise("../../lib"); of != 6 || other != 0 {
+	if of, other := otherwise("../../lib", "nothing", "ahead", "empties", "far", "levels", "spaced"); of != 6 || other != 0 {
 		t.Errorf("%d of 6 grammars read a text, and %d read one otherwise", of, other)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	for what, change := range map[string][2]string{
-		"a way that may match nothing is passed":         {"if e == 1 { again(pc + 1, n) } else {", "if e == 2 { again(pc + 1, n) } else {"},
-		"the rules asked once":                           {"if more == 1 { again(0, 0) }", "if more == 2 { again(0, 0) }"},
-		"nothing begins after a call that matches none":  {"if N[r] == 1 { todo", "if N[r] == 2 { todo"},
-		"nothing begins after a class that repeats":      {"'span(c) -> { todo[n - 1] := pc + 1; again(n, b | rows[c], e) }", "'span(c) -> again(n - 1, b | rows[c], e)"},
-		"what follows a choice's first way is not begun": {"todo[n] := pc + d; again(n + 1, b, e)", "todo[n] := pc + d; again(n, b, e)"},
+	for _, p := range [][4]string{
+		{"nothing", "a way that may match nothing is passed", "if e == 1 { again(pc + 1, n) } else {", "if e == 2 { again(pc + 1, n) } else {"},
+		{"far", "the rules asked once", "if more == 1 { again(0, 0) }", "if more == 2 { again(0, 0) }"},
+		{"empties", "nothing begins after a call that matches none", "if N[r] == 1 { todo", "if N[r] == 2 { todo"},
+		{"spaced", "nothing begins after a class that repeats", "'span(c) -> { todo[n - 1] := pc + 1; again(n, b | rows[c], e) }", "'span(c) -> again(n - 1, b | rows[c], e)"},
+		{"ahead", "a choice's second way begins nothing", "todo[n] := pc + d; again(n + 1, b, e)", "todo[n] := pc + d; again(n, b, e)"},
 	} {
-		if _, other := otherwise(libraryWith(t, change[0], change[1])); other == 0 {
-			t.Errorf("planted: %s, and no text says so", what)
+		if _, other := otherwise(libraryWith(t, p[2], p[3]), p[0]); other == 0 {
+			t.Errorf("planted: %s, and no text says so", p[1])
 		}
 	}
 }

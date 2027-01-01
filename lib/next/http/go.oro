@@ -1,5 +1,5 @@
-// next/web on Go, over its net/http: a goroutine for each page, by the one client a program of Go's has by default, which keeps its connections and takes the proxy the environment names.
-provides go next/web/host {
+// next/http on Go, over its net/http: a goroutine for each page, by the one client a program of Go's has by default, which keeps its connections and takes the proxy the environment names.
+provides go next/http/host {
     use go
     use go/bytes
     use go/bytes/Buffer

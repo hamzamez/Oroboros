@@ -13,10 +13,10 @@ use browser/window
 use browser/Location
 use js
 use split
-use next/web
+use next/http
 use result
 
-set Heard = 'page(0..999, web.Page) ∪ 'failed(0..999, web.Fault)
+set Heard = 'page(0..999, http.Page) ∪ 'failed(0..999, http.Fault)
 
 fn write(id ∈ String, s ∈ String) () { case document.getElementById(id) { 'none -> (); 'some(e) -> Node.set_textContent(e, s) } }
 
@@ -39,8 +39,8 @@ export fn main() () receive Heard {
         k >= 1000 || k >= HTMLCollection.length(document.links()) -> asked
         else -> {
             u = address(k)
-            if web.good(u) {
-                web.get(u, 5000, 2^24, me, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+            if http.good(u) {
+                http.get(u, 5000, 2^24, me, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
                 again(k + 1, asked + 1)
             } else { again(k + 1, asked) }
         }
@@ -50,7 +50,7 @@ export fn main() () receive Heard {
         else -> {
             receive {
                 'page(k, p) -> if p.status < 400 { again(i + 1, dead) } else { mark(k, decimal(p.status)); again(i + 1, dead + 1) }
-                'failed(k, f) -> if split.cut(address(k) ++ "/", here)[0] == "" { mark(k, web.said(f)); again(i + 1, dead + 1) } else { again(i + 1, dead) }
+                'failed(k, f) -> if split.cut(address(k) ++ "/", here)[0] == "" { mark(k, http.said(f)); again(i + 1, dead + 1) } else { again(i + 1, dead) }
             }
         }
     }

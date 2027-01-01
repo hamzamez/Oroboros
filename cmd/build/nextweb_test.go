@@ -24,22 +24,22 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A PAGE OF THE WEB (lib/next/web), one program held to one table on Go, on Windows, and in the browser's fetch, which is Node's and Chrome's. Every server is here, on 127.0.0.1.
+// A PAGE OF THE WEB (lib/next/http), one program held to one table on Go, on Windows, and in the browser's fetch, which is Node's and Chrome's. Every server is here, on 127.0.0.1.
 
 // webDriver asks for each `ms|most|address`, one after another, and writes a line for each. ARGS is where the host has them.
 const webDriver = `use io
 use split
-use next/web
+use next/http
 use result
 USES
 
-set Heard = 'page(0..999, web.Page) ∪ 'failed(0..999, web.Fault)
+set Heard = 'page(0..999, http.Page) ∪ 'failed(0..999, http.Fault)
 
 fn number(s ∈ String) (0..2^30) {
     b = utf8_encode(s)
     loop i = 0, n = 0 invariant 0 <= n && n <= 2^30 { i >= len(b) || n > 100000000 -> n; b[i] < 48 || b[i] > 57 -> n; else -> again(i + 1, 10 * n + b[i] - 48) }
 }
-fn named(p, n) { case web.header(p, n) { 'some(s) -> " " ++ n ++ "=" ++ s; 'none -> "" } }
+fn named(p, n) { case http.header(p, n) { 'some(s) -> " " ++ n ++ "=" ++ s; 'none -> "" } }
 fn sum(b ∈ Array(0..255)) (Int) { loop i = 0, s = 0 invariant 0 <= s && s < 1000003 { i >= len(b) -> s; else -> again(i + 1, (s * 31 + b[i]) % 1000003) } }
 
 export fn main() () receive Heard {
@@ -48,18 +48,18 @@ export fn main() () receive Heard {
         k >= len(av) || k > 999 -> ()
         else -> {
             q = split.cut(av[k], "|")
-            said = if len(q) != 3 { "?" } else if !web.good(q[2]) { "no address" } else {
+            said = if len(q) != 3 { "?" } else if !http.good(q[2]) { "no address" } else {
                 ms = number(q[0])
                 t = time.now()
-                web.get(q[2], if ms < 1 { 1 } else { ms }, number(q[1]), self, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+                http.get(q[2], if ms < 1 { 1 } else { ms }, number(q[1]), self, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
                 receive {
-                    'page(j, p) if j == k -> decimal(p.status) ++ " " ++ decimal(len(p.body)) ++ " " ++ (case web.text(p) { 'some(s) -> if len(p.body) < 100 { s } else { decimal(sum(p.body)) }; 'none -> decimal(sum(p.body)) }) ++
+                    'page(j, p) if j == k -> decimal(p.status) ++ " " ++ decimal(len(p.body)) ++ " " ++ (case http.text(p) { 'some(s) -> if len(p.body) < 100 { s } else { decimal(sum(p.body)) }; 'none -> decimal(sum(p.body)) }) ++
                         named(p, "X-Two") ++ named(p, "x-TWO") ++ named(p, "x-raw") ++ named(p, "Set-Cookie") ++ named(p, "Content-Length") ++ named(p, "content-encoding") ++ named(p, "X-None")
                     'failed(j, f) if j == k -> case f {
-                        web.'unanswered(_) -> "unanswered"
-                        web.'cut(_) -> "cut"
-                        web.'late -> { d = time.now() - t; if d < ms { "late, too soon" } else if d > ms + 6000 { "late, too late" } else { "late" } }
-                        web.'large -> "large"
+                        http.'unanswered(_) -> "unanswered"
+                        http.'cut(_) -> "cut"
+                        http.'late -> { d = time.now() - t; if d < ms { "late, too soon" } else if d > ms + 6000 { "late, too late" } else { "late" } }
+                        http.'large -> "large"
                     }
                 }
             }
@@ -355,19 +355,19 @@ func TestAPageOfTheWebIsOneOnEveryHost(t *testing.T) {
 		return
 	}
 	for _, f := range []struct{ target, file, asks, is, was string }{ // each asked of the page it is wrong of
-		{"windows", "web/windows.oro", "/cut", "if n < promised(request) { 5 } else { 0 }", "0"},                                                                        // Windows' silence of a body cut short
-		{"windows", "web/windows.oro", "/hop/20", "four(20)", "four(10)"},                                                                                               // its own number of redirects
-		{"windows", "web/windows.oro", "/drop", "n = over - time.now();", "n = ms;"},                                                                                    // the time asked of each read alone
-		{"windows", "web/windows.oro", "/cookie", "winhttp.WINHTTP_DISABLE_COOKIES + winhttp.WINHTTP_DISABLE_AUTHENTICATION", "winhttp.WINHTTP_DISABLE_AUTHENTICATION"}, // its cookies
-		{"go", "web/go.oro", "/hop/20", "len(via) > 20", "len(via) >= 10"},                                                                                              // Go's own number of redirects
-		{"go", "web/go.oro", "4999|/size/5000", "most + 1", "most"},                                                                                                     // a page cut to what was asked for
-		{"go", "web/go.oro", "/never", "{ 3 } else { k }", "{ k } else { k }"},                                                                                          // the time told as a failure
-		{"go", "web.oro", "/nowhere", "if redirects(status)", "if false"},                                                                                               // a redirect given as the page
-		{"go", "web.oro", "/page", "chars.lower(b[a + i]) != chars.lower(w[i])", "b[a + i] != w[i]"},                                                                    // a header's name by its letters' case
-		{"go", "web.oro", "/page", "s ++ \", \" ++ v", "v"},                                                                                                             // the last of a header's values for all of them
-		{"browser", "web/browser.oro", "/never", "if AbortSignal.aborted(over) { 3 } else { k }", "k"},                                                                  // the time told as a failure
-		{"browser", "web/browser.oro", "/page", "(b[i + 1] + 64) % 256", "b[i + 1]"},                                                                                    // a header's bytes past ASCII
-		{"browser", "web.oro", "/page", "if hidden(w)", "if false"},                                                                                                     // what the wire was
+		{"windows", "http/windows.oro", "/cut", "if n < promised(request) { 5 } else { 0 }", "0"},                                                                        // Windows' silence of a body cut short
+		{"windows", "http/windows.oro", "/hop/20", "four(20)", "four(10)"},                                                                                               // its own number of redirects
+		{"windows", "http/windows.oro", "/drop", "n = over - time.now();", "n = ms;"},                                                                                    // the time asked of each read alone
+		{"windows", "http/windows.oro", "/cookie", "winhttp.WINHTTP_DISABLE_COOKIES + winhttp.WINHTTP_DISABLE_AUTHENTICATION", "winhttp.WINHTTP_DISABLE_AUTHENTICATION"}, // its cookies
+		{"go", "http/go.oro", "/hop/20", "len(via) > 20", "len(via) >= 10"},                                                                                              // Go's own number of redirects
+		{"go", "http/go.oro", "4999|/size/5000", "most + 1", "most"},                                                                                                     // a page cut to what was asked for
+		{"go", "http/go.oro", "/never", "{ 3 } else { k }", "{ k } else { k }"},                                                                                          // the time told as a failure
+		{"go", "http.oro", "/nowhere", "if redirects(status)", "if false"},                                                                                               // a redirect given as the page
+		{"go", "http.oro", "/page", "chars.lower(b[a + i]) != chars.lower(w[i])", "b[a + i] != w[i]"},                                                                    // a header's name by its letters' case
+		{"go", "http.oro", "/page", "s ++ \", \" ++ v", "v"},                                                                                                             // the last of a header's values for all of them
+		{"browser", "http/browser.oro", "/never", "if AbortSignal.aborted(over) { 3 } else { k }", "k"},                                                                  // the time told as a failure
+		{"browser", "http/browser.oro", "/page", "(b[i + 1] + 64) % 256", "b[i + 1]"},                                                                                    // a header's bytes past ASCII
+		{"browser", "http.oro", "/page", "if hidden(w)", "if false"},                                                                                                     // what the wire was
 	} {
 		if f.target == "browser" && len(webTargets()) < 3 {
 			continue
@@ -460,14 +460,14 @@ func TestAPageOfTheWebInChrome(t *testing.T) {
 	if m == nil {
 		t.Fatalf("the page is %s", page)
 	}
-	want = strings.Replace(want, "33: unanswered", "33: 200 0 ", 1) // /head/cut: Chrome takes headers that break off for all there are, over http, which web.oro says
+	want = strings.Replace(want, "33: unanswered", "33: 200 0 ", 1) // /head/cut: Chrome takes headers that break off for all there are, over http, which http.oro says
 	if got := strings.ReplaceAll(html.UnescapeString(m[1]), "\r\n", "\n"); got != want {
 		t.Errorf("%s", firstDifference(got, want))
 	}
 	w.nothingTold(t, "Chrome")
 }
 
-// webGood is the rule of an address written again: what next/web says of one.
+// webGood is the rule of an address written again: what next/http says of one.
 func webGood(s string) bool {
 	m := regexp.MustCompile(`^https?://([A-Za-z0-9._-]+)(?::([1-9][0-9]*))?((?:[/?](?:[A-Za-z0-9!$&()*+,./:;=?@_~-]|%[0-9A-Fa-f]{2})*)?)$`).FindStringSubmatch(s)
 	if m == nil || len(m[1]) > 253 || regexp.MustCompile(`(?i)%2e`).MatchString(m[3]) {
@@ -558,8 +558,8 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 	}
 	source := func(target string) string {
 		s := webSource(target)
-		s = strings.Replace(s, `if len(q) != 3 { "?" } else`, `if len(q) != 3 { "?" } else if q[0] == "judge" { if web.good(q[2]) { "true" } else { "false" } } else`, 1)
-		return strings.Replace(s, `decimal(p.status) ++ " " ++ decimal(len(p.body)) ++ " " ++ (case web.text(p) { 'some(s) -> if len(p.body) < 100 { s } else { decimal(sum(p.body)) }; 'none -> decimal(sum(p.body)) })`, `(case web.text(p) { 'some(s) -> s; 'none -> "?" })`, 1)
+		s = strings.Replace(s, `if len(q) != 3 { "?" } else`, `if len(q) != 3 { "?" } else if q[0] == "judge" { if http.good(q[2]) { "true" } else { "false" } } else`, 1)
+		return strings.Replace(s, `decimal(p.status) ++ " " ++ decimal(len(p.body)) ++ " " ++ (case http.text(p) { 'some(s) -> if len(p.body) < 100 { s } else { decimal(sum(p.body)) }; 'none -> decimal(sum(p.body)) })`, `(case http.text(p) { 'some(s) -> s; 'none -> "?" })`, 1)
 	}
 	for _, target := range webTargets() {
 		art, err := webBuilt(t, target, "../../lib", source(target))
@@ -581,7 +581,7 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 		if f.target == "browser" && len(webTargets()) < 3 {
 			continue
 		}
-		art, err := webBuilt(t, f.target, webFaulty(t, "web.oro", f.is, f.was), source(f.target))
+		art, err := webBuilt(t, f.target, webFaulty(t, "http.oro", f.is, f.was), source(f.target))
 		if err != nil {
 			t.Errorf("the fault %q is refused: %v", f.was, err)
 			continue
@@ -652,25 +652,25 @@ func TestAPageFindsItsDeadLinks(t *testing.T) {
 // A PROGRAM THAT DID NOT ASK whether its text is an address is refused, and so is one on a host that has no client.
 func TestAnAddressIsAskedOfFirst(t *testing.T) {
 	t.Parallel()
-	const program = `use next/web
+	const program = `use next/http
 use os
 use result
-set Heard = 'page(web.Page) ∪ 'failed(web.Fault)
+set Heard = 'page(http.Page) ∪ 'failed(http.Fault)
 export fn main() () receive Heard {
     av = os.Args()
     if len(av) > 1 {
         u = av[1]
-        web.get(u, 1000, 1000, self, fn(r) { case r { result.'ok(p) -> 'page(p); result.'err(f) -> 'failed(f) } })
+        http.get(u, 1000, 1000, self, fn(r) { case r { result.'ok(p) -> 'page(p); result.'err(f) -> 'failed(f) } })
         receive { 'page(_) -> (); 'failed(_) -> () }
     } else { () }
 }
 `
-	asking := strings.Replace(strings.Replace(program, "        web.get(", "        if web.good(u) { web.get(", 1), "'failed(f) } })\n", "'failed(f) } }) } else { () }\n", 1)
+	asking := strings.Replace(strings.Replace(program, "        http.get(", "        if http.good(u) { http.get(", 1), "'failed(f) } })\n", "'failed(f) } }) } else { () }\n", 1)
 	for _, c := range []struct{ target, src, why string }{
-		{"go", program, "requires `next/web`.good(av[1])"},
-		{"windows", program, "requires `next/web`.good(av[1])"},
+		{"go", program, "requires `next/http`.good(av[1])"},
+		{"windows", program, "requires `next/http`.good(av[1])"},
 		{"go", asking, ""},
-		{"java", strings.NewReplacer("use os\n", "", "os.Args()", `array { "", "http://a/" }`).Replace(asking), "next/web/host"},
+		{"java", strings.NewReplacer("use os\n", "", "os.Args()", `array { "", "http://a/" }`).Replace(asking), "next/http/host"},
 	} {
 		_, err := webBuilt(t, c.target, "../../lib", c.src)
 		if (err == nil) != (c.why == "") || err != nil && !strings.Contains(err.Error(), c.why) {

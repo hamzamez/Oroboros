@@ -1,5 +1,5 @@
-// next/web in a page, over its fetch. Its answers are promises, whose functions the page runs while the program waits for a message, and what they send is that message.
-provides browser next/web/host {
+// next/http in a page, over its fetch. Its answers are promises, whose functions the page runs while the program waits for a message, and what they send is that message.
+provides browser next/http/host {
     use browser
     use browser/AbortSignal
     use browser/Headers

@@ -1,0 +1,5 @@
+use io
+
+io.print_int(1)
+
+export fn main() { io.print_int(2) }

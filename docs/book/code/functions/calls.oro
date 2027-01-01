@@ -1,0 +1,12 @@
+use io
+
+fn square(n) { n * n }
+fn sum(a, b) { a + b }
+fn seven() { 7 }
+
+export fn main() {
+    io.print_int(sum(2, 3))
+    io.print_int(seven())
+    io.print_int(square(square(3)))
+    io.print_int(sum(square(3), square(4)))
+}

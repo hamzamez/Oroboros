@@ -1,0 +1,10 @@
+use io
+
+days = 7
+hours = days * 24
+fn minutes(h) { h * 60 }
+
+export fn main() {
+    io.print_int(hours)
+    io.print_int(minutes(hours))
+}

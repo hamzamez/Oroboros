@@ -1,4 +1,4 @@
-# 6. Effects
+# 8. Effects
 
 Four bricks so far: a [function](fn.md), a [name](def.md), a [place](modules.md) for the
 name, and a [choice](choice.md). Every one of them was explained by saying what the compiler
@@ -6,7 +6,7 @@ does with a program before the program's inputs exist: it calls a function, look
 takes the branch of a choice whose condition is known, and writes down what is left. Each time
 the claim was that the program written down *means the same* as the one you wrote.
 
-That claim leans on one thing, and [chapter 2](fn.md) stated it in one section ([§2.11](fn.md#how-often-is-an-argument-evaluated)) and moved on: what
+That claim leans on one thing, and [chapter 4](fn.md) stated it in one section ([§4.11](fn.md#how-often-is-an-argument-evaluated)) and moved on: what
 the compiler tidies away must do nothing but have a value. This chapter is the fifth brick, and
 it is not a new form. **There is no effect form**: no `IO`, no `do`, no `async`, nothing to
 import. There is one word in a target's file, and a rule about what the compiler may not do to
@@ -24,7 +24,7 @@ Checked 2026-12-23.
 
 ---
 
-## 6.1 A value, and something else
+## 8.1 A value, and something else
 
 <!-- file docs/book/code/effects/hello.oro -->
 ```oro
@@ -42,9 +42,9 @@ one
 two
 ```
 
-Ask what `io.print_line("one")` *is*. In chapters [2](fn.md) to [5](choice.md) the answer to that question was always a
+Ask what `io.print_line("one")` *is*. In chapters [4](fn.md) to [7](choice.md) the answer to that question was always a
 value: `3 < 4` is `true`, `h(1, 2)` is whatever `h` gives for 1 and 2. This call has a value too
-(it is `()`, which is what "nothing" is here, [§2.4](fn.md#parameters)). But nobody wrote it for its value. It was written because,
+(it is `()`, which is what "nothing" is here, [§4.4](fn.md#parameters)). But nobody wrote it for its value. It was written because,
 when it is evaluated, a line appears on a screen.
 
 > **An effect is anything an expression does besides having a value.** Printing is one. So is
@@ -54,7 +54,7 @@ A function in mathematics has no effects. `sin` does not do anything; it *is* a 
 `sin(0)` is `0` today and tomorrow. A function with an effect is a different kind of thing, and
 the simplest way to see the difference is to try to replace it by its value.
 
-## 6.2 Equals for equals
+## 8.2 Equals for equals
 
 `f` is a function with no effect, and `tick` reads a clock that advances each time it is read.
 Each is written once and its value used twice, and then written twice:
@@ -95,12 +95,12 @@ change the answer.
 > name for it, **referential transparency**. It holds for an expression with no effect, and fails
 > for one with an effect, because such an expression is not only its value.
 
-Everything the compiler did in chapters [2](fn.md) to [5](choice.md), sharing a value used twice, removing one used
+Everything the compiler did in chapters [4](fn.md) to [7](choice.md), sharing a value used twice, removing one used
 never, writing one where it is used, was a replacement of equals by equals. So the whole
 question of this chapter is: **what does the compiler do when it meets an expression for which
 that law fails?**
 
-## 6.3 One word, in the target's file
+## 8.3 One word, in the target's file
 
 First, how does the compiler know? Here are six declarations from
 [targets/tutorial.oro](../../targets/tutorial.oro):
@@ -120,7 +120,7 @@ fn tick() (num) { host expr "tick()" }
 ```
 
 One word. `f` has `pure` and `shout` does not. A target is the list of operations the host
-provides ([chapter 4](modules.md)), and whoever writes the list says, for each operation,
+provides ([chapter 6](modules.md)), and whoever writes the list says, for each operation,
 whether it is a function in the mathematical sense. Nothing else in the language knows about
 effects: not the reader, not the forms of the language, not the sets in a header. `shout` takes a `num`
 and gives a `num`, exactly as `f` does.
@@ -128,7 +128,7 @@ and gives a `num`, exactly as `f` does.
 Three things follow, and each gets a section later:
 
 - **The word belongs to a host operation, and a program cannot write it** on its own functions.
-  Whether a function you define has an effect is computed from what it calls ([§6.10](#a-function-has-an-effect-if-applying-it-reaches-one)).
+  Whether a function you define has an effect is computed from what it calls ([§8.10](#a-function-has-an-effect-if-applying-it-reaches-one)).
 
 <!-- file docs/book/code/effects/no-pure.oro.txt -->
 ```oro
@@ -142,13 +142,13 @@ export fn run() { mine(1) }
 oro: docs/book/code/effects/no-pure.oro.txt: line 1: "pure" where "{" was expected
 ```
 
-- **An operation with no word has an effect.** The default is the careful one ([§6.13](#the-default-is-has-an-effect-and-why)).
+- **An operation with no word has an effect.** The default is the careful one ([§8.13](#the-default-is-has-an-effect-and-why)).
 - **The word is believed.** A target that calls a printing operation `pure` is wrong the way a
   target that spells `+` as `-` is wrong, and the compiler can check neither.
 
-## 6.4 Three liberties, and where they end
+## 8.4 Three liberties, and where they end
 
-[Chapter 2](fn.md)'s rule for a call was: each argument is evaluated once, where it is written, in order,
+[Chapter 4](fn.md)'s rule for a call was: each argument is evaluated once, where it is written, in order,
 and then the body runs. That is all the compiler does when it runs your program, and for an
 argument it cannot evaluate yet, "evaluated here" means "written down here". Afterwards it tidies
 what it wrote. Look at what the tidying does, and does not do:
@@ -218,7 +218,7 @@ exactly the thing they are false of. So the rule of this chapter is one sentence
 
 The next three sections take the three clauses one at a time.
 
-## 6.5 Dropping: only what does nothing
+## 8.5 Dropping: only what does nothing
 
 <!-- file docs/book/code/effects/drop.oro -->
 ```oro
@@ -255,7 +255,7 @@ fn() { t = tick(); 7 }
 
 Dead-code elimination is one of the first things any optimizing compiler does. Here it has one
 condition, and one thing it does not excuse. A line that is removed for being unread has still
-been *said*: if it divides, its divisor is still owed, and if it indexes, its index ([§2.11](fn.md#how-often-is-an-argument-evaluated), "what
+been *said*: if it divides, its divisor is still owed, and if it indexes, its index ([§4.11](fn.md#how-often-is-an-argument-evaluated), "what
 a line says, it owes"). Only the work goes away, never the claim.
 
 The condition is where compilers have hurt people. A careful C program that has finished with a
@@ -274,7 +274,7 @@ effect. The repair, years later, was a second function the compiler promises nev
 (`explicit_bzero`, `memset_s`, `SecureZeroMemory`). Whether an operation "does something" is a
 decision somebody has to write down, and here it is written in one place, beside the operation.
 
-## 6.6 Copying: purity is not cheapness
+## 8.6 Copying: purity is not cheapness
 
 <!-- file docs/book/code/effects/copy.oro -->
 ```oro
@@ -310,7 +310,7 @@ fn() { n = shout(9); h(n, 2) }
 `costly` and `loud` came out the same, bound once and read twice, for **two different reasons**:
 
 - `shout(9)` is bound because copying it would be *wrong*.
-- `f(9)` is bound because copying it would be *slow* ([§2.11](fn.md#how-often-is-an-argument-evaluated)): the same answer, computed twice.
+- `f(9)` is bound because copying it would be *slow* ([§4.11](fn.md#how-often-is-an-argument-evaluated)): the same answer, computed twice.
 
 The last pair tells them apart. Used once, `f(9)` goes straight to where it is used, since
 nothing is gained by naming it. Used once, `shout(9)` is still bound where it was written. And a
@@ -326,7 +326,7 @@ Two questions, then, and it is worth keeping them apart: *is it safe to move thi
 cheap to repeat this?* A compiler that confused them would either repeat effects or refuse to
 copy a `5`.
 
-## 6.7 Moving: the order is the one you wrote
+## 8.7 Moving: the order is the one you wrote
 
 <!-- file docs/book/code/effects/order.oro -->
 ```oro
@@ -372,7 +372,7 @@ the order *unspecified* so that each machine may choose the faster. That was a r
 This language fixes it too, and since the compiler is free to move everything that has no effect,
 fixing it costs nothing.
 
-## 6.8 Where an effect stays: where it was written
+## 8.8 Where an effect stays: where it was written
 
 "Where it was written" is doing real work. A parameter's uses can be anywhere in a body: inside
 one branch of a choice, for instance. Putting the effect where the parameter is *used* would move
@@ -413,18 +413,18 @@ fn() { shout(1) }
   so it happens whether `c` is true or not, and it stays outside.
 - `pure_goes_in`: the same program with `f(5)`. It moved *into* the branch, and now `f(5)` is
   computed only when `c` is true. Nothing can tell, and work was saved.
-- `a_block_too`: a block is a function applied ([§2.12](fn.md#a-block-is-a-function-applied)), so `n = shout(5)` on its own line is the
+- `a_block_too`: a block is a function applied ([§4.12](fn.md#a-block-is-a-function-applied)), so `n = shout(5)` on its own line is the
   same program as the first and comes out the same.
 - `written_inside`: the reverse case. An effect written inside a branch stays inside it. One of
-  the two happens, never both: that is what a choice is ([§5.2](choice.md#if-chooses)).
+  the two happens, never both: that is what a choice is ([§7.2](choice.md#if-chooses)).
 - `in_the_condition`: a condition may have an effect. It is evaluated once, before either branch.
-- `known`: the condition is known, so one branch is kept ([§5.11](choice.md#a-choice-made-at-compile-time)) and the other is deleted, with
+- `known`: the condition is known, so one branch is kept ([§7.11](choice.md#a-choice-made-at-compile-time)) and the other is deleted, with
   its `whisper`. That is no violation of anything. The whisper was never going to happen; the
   compiler removed code that could not run, not an effect that would have.
 
 ### `&&` and `||` skip effects, as they skip everything
 
-[Chapter 5](choice.md) said `a && b` is `if a { b } else { false }`. So its right side is inside a branch:
+[Chapter 7](choice.md) said `a && b` is `if a { b } else { false }`. So its right side is inside a branch:
 
 <!-- file docs/book/code/effects/short.oro -->
 ```oro
@@ -468,7 +468,7 @@ either
 `b` and `d` were never printed. `a` was false, so `&&` had its answer; `c` was true, so `||` had
 its own.
 
-## 6.9 A function is a value, whatever is in it
+## 8.9 A function is a value, whatever is in it
 
 <!-- file docs/book/code/effects/value.oro -->
 ```oro
@@ -510,7 +510,7 @@ fn(c) { if c { shout(1) } else { whisper(2) } }
 > function may always be dropped, copied and moved, whatever its body does.
 
 - `both_run`: `pick` looks like `if`, and is not. Its arguments are evaluated before it is
-  applied, both of them, and then one *value* is chosen. This is [§5.4](choice.md#if-is-not-a-function)'s lesson again, and with
+  applied, both of them, and then one *value* is chosen. This is [§7.4](choice.md#if-is-not-a-function)'s lesson again, and with
   effects it is no longer only a matter of wasted work.
 - `one_runs`: the cure. Wrap each argument in a function of no parameters, and apply only the one
   chosen. What is passed is now two values, and only one is ever run.
@@ -523,7 +523,7 @@ two functions are gone, and what is left is the `if` you would have written by h
 
 ### The same rule, for a name
 
-[Chapter 3](def.md) ([§3.3](def.md#a-definition-is-unfolded-not-stored)) refused this, and can now say why:
+[Chapter 5](def.md) ([§5.3](def.md#a-definition-is-unfolded-not-stored)) refused this, and can now say why:
 
 <!-- file docs/book/code/def/no-effect.oro -->
 ```oro
@@ -545,7 +545,7 @@ definitions are not in any order and do not run. So a top-level definition must 
 `fn` is one. Inside a function, `noisy = shout(1)` is fine: a block is in order, and the shout
 happens at that line.
 
-## 6.10 A function has an effect if applying it reaches one
+## 8.10 A function has an effect if applying it reaches one
 
 You never mark your own functions. Whether applying one has an effect is computed from its body.
 
@@ -615,12 +615,12 @@ There is one place the word may be asked for, and it is the other way round: a f
 *receive*. A definition that takes a function as a parameter may require a pure one, `c ∈
 fn(u ∈ Int, v ∈ Int) (Int) pure`, and then each call owes an argument that reaches no effect.
 That is how a sort can reason about its comparator, which must also be proven to stop and to be an
-order, and it is [chapter 19](proofs.md)'s, since it needs sets. The word is still a claim about what is called, never a declaration that makes
+order, and it is [chapter 21](proofs.md)'s, since it needs sets. The word is still a claim about what is called, never a declaration that makes
 something so.
 
-## 6.11 A statement is a binding nobody reads
+## 8.11 A statement is a binding nobody reads
 
-[Chapter 2](fn.md) ([§2.12](fn.md#a-block-is-a-function-applied)) showed that a line with an expression on it and no name is a binding whose name
+[Chapter 4](fn.md) ([§4.12](fn.md#a-block-is-a-function-applied)) showed that a line with an expression on it and no name is a binding whose name
 is thrown away. Now it can be said why that is all a statement needs to be.
 
 <!-- file docs/book/code/effects/stmt.oro -->
@@ -651,14 +651,14 @@ oro: docs/book/code/effects/stmt.oro: forgot_the_call, line 9: a statement's val
 ```
 
 - `three`: "do this, then that" is two bindings to names nobody reads. They stay, in order,
-  **because dropping is denied to an effect** ([§6.5](#dropping-only-what-does-nothing)).
+  **because dropping is denied to an effect** ([§8.5](#dropping-only-what-does-nothing)).
   Sequencing is not a feature that was added. It is what is left when a binding may not be
   removed.
 - `pure_statement`: the same shape with `f(1)`, and the line is gone. A statement with no effect
   does nothing, by definition, and so it is nothing.
 - `in_a_branch`: a branch is a block, so it may hold statements.
 - `one_armed`: an `if` with no `else` is a statement. Its missing branch is `()`, the value that
-  carries no information ([§5.9](choice.md#an-if-with-no-else)).
+  carries no information ([§7.9](choice.md#an-if-with-no-else)).
 - `forgot_the_call` is refused. `shout` without parentheses is the function, not a call of it,
   and a function has no effect until it is applied, so the statement could only be dead code. It
   is the likeliest slip of someone arriving from a language where a bare name can be a call, and
@@ -670,7 +670,7 @@ statements (which do something), with separate rules for each. Here there is one
 "statement" is an expression whose value is not kept, and the only expressions worth writing that
 way are the ones with effects.
 
-## 6.12 On a real target
+## 8.12 On a real target
 
 Three functions, compiled for Go:
 
@@ -796,7 +796,7 @@ printed though nobody reads it. `4` comes before `5`, and both before their sum.
 are a Go compiler, a JavaScript engine and LLVM, and they agree, because the order was settled
 before any of them saw the program.
 
-## 6.13 The default is "has an effect", and why
+## 8.13 The default is "has an effect", and why
 
 Someone writes a target and forgets the word `pure` on an operation.
 [targets/tutorial-sloppy.oro](../../targets/tutorial-sloppy.oro) is the tutorial target with that
@@ -833,7 +833,7 @@ fn() { 3 * 4 }
 
 On the careless target a multiplication nobody needs is still performed, two multiplications are
 pinned in place, and `3 * 4` is left for run time, since computing it at compile time would be
-performing an effect at the wrong moment ([§2.3](fn.md#what-is-computed-and-what-waits)'s folding is replacing equals by equals, and so it
+performing an effect at the wrong moment ([§4.3](fn.md#what-is-computed-and-what-waits)'s folding is replacing equals by equals, and so it
 has this chapter's condition too). The program is **slower**. It is not wrong, and the damage can
 be seen in the output.
 
@@ -847,17 +847,17 @@ That is a design rule far beyond this language. A door that fails locked or unlo
 signal that shows red when its wire breaks: the question is always what happens when somebody
 forgets, and the answer should be chosen, not left to chance.
 
-## 6.14 What is still to come
+## 8.14 What is still to come
 
 Three later chapters meet effects again, and each adds one thing:
 
-- **Repetition** ([chapter 13](loop.md)). A function's body may run many times. An effect
+- **Repetition** ([chapter 15](loop.md)). A function's body may run many times. An effect
   written outside a loop and used inside it must not be moved in, or one print becomes a
-  thousand. It is [§6.8](#where-an-effect-stays-where-it-was-written)'s rule with a loop where the branch was.
-- **State** ([chapter 15](state.md)). Writing to storage is an effect, and so is reading storage
+  thousand. It is [§8.8](#where-an-effect-stays-where-it-was-written)'s rule with a loop where the branch was.
+- **State** ([chapter 17](state.md)). Writing to storage is an effect, and so is reading storage
   that may be written. It is an effect the language itself has, where all of this chapter's came
   from the host.
-- **Failures** ([chapter 17](failures.md)). Giving up is an effect too: it is something an
+- **Failures** ([chapter 19](failures.md)). Giving up is an effect too: it is something an
   expression does besides having a value.
 
 ---
@@ -869,7 +869,7 @@ Three later chapters meet effects again, and each adds one thing:
   replacement of equals by equals, so effects are its one condition.
 - **One word, `pure`, on each host operation**, in the target's file. No word means an effect. A
   program cannot write it on its own definitions; a function of yours has an effect if applying it
-  reaches one. A definition may *require* a pure function as a parameter ([chapter 19](proofs.md)).
+  reaches one. A definition may *require* a pure function as a parameter ([chapter 21](proofs.md)).
 - **Every line is evaluated once, where it is written, in order.** Without an effect, an
   expression may then be dropped, shared and moved, though what it requires is still owed. With
   an effect, it stays exactly where it was written. Gentzen's weakening, contraction and
@@ -892,6 +892,6 @@ Three later chapters meet effects again, and each adds one thing:
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#effects). What other languages do about it is in [Coming from another language](languages.md#effects).
 
-Next: [chapter 7](integers.md), Integers. Part I was about how a program is run before its inputs exist; part II
+Next: [chapter 9](integers.md), Integers. Part I was about how a program is run before its inputs exist; part II
 is about what it computes with, starting with the numbers that have been standing in the examples
 since [chapter 1](tour.md).

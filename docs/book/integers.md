@@ -1,4 +1,4 @@
-# 7. Integers
+# 9. Integers
 
 Part I was about how a program is run before its inputs exist: [functions](fn.md), [names](def.md),
 [modules](modules.md), [choices](choice.md), [effects](effects.md). Numbers stood in the
@@ -25,7 +25,7 @@ The examples are in [code/integers/](code/integers/), compiled for real targets,
 
 ---
 
-## 7.1 Writing one
+## 9.1 Writing one
 
 <!-- file docs/book/code/integers/literals.oro -->
 ```oro
@@ -64,12 +64,12 @@ export fn main() {
 - **`^` is a power**, as in mathematics, and it binds tighter than `*`: `2 * 3^2` is 18. Its
   exponent is a natural number, and x⁰ is 1, 0⁰ included. With both sides known, `2^10`, `10^6`,
   `2^63-1`, the compiler computes it, as here; otherwise the program does. (In C and its
-  descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 8](bits.md) is
+  descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 10](bits.md) is
   about it.)
 - `*`, `/` and `%` bind tighter than `+` and `-`, and operators of the same strength group from
   the left: `10 - 3 - 2` is `(10 - 3) - 2`, and `100 / 10 / 5` is `(100 / 10) / 5`. That is the
   convention of school arithmetic and of nearly every language.
-- All of these were computed by the compiler ([§2.3](fn.md#what-is-computed-and-what-waits)). The program that runs prints ten constants.
+- All of these were computed by the compiler ([§4.3](fn.md#what-is-computed-and-what-waits)). The program that runs prints ten constants.
 
 Two things you might try, and cannot:
 
@@ -100,8 +100,8 @@ There is no digit separator (the long literals measured were powers): a million
 is `1000000` or `10^6`. And a power's exponent cannot be
 negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call,
 as a divisor's
-being nonzero is ([§7.2](#division-and-what-is-left-over)), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
-compiles, and its result, 1 to 1024, is decided like any other operation's ([§7.4](#the-machine-s-integer)):
+being nonzero is ([§9.2](#division-and-what-is-left-over)), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
+compiles, and its result, 1 to 1024, is decided like any other operation's ([§9.4](#the-machine-s-integer)):
 
 <!-- file docs/book/code/integers/power.oro -->
 ```oro
@@ -127,7 +127,7 @@ multiplying, x^(m + n) = x^m · x^n, and that is all the loop uses. Each product
 of 2 no larger than the answer, so where the answer fits the machine's word, so does every
 product, which is why both are plain `*` here.
 
-## 7.2 Division, and what is left over
+## 9.2 Division, and what is left over
 
 Addition, subtraction and multiplication of integers give integers. Division does not: 7 divided
 by 2 is three and a half. So "integer division" needs a decision about the half, and a second
@@ -265,7 +265,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 oro: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
-`a < b` is a `Bool` ([§5.1](choice.md#two-values)), and a `Bool` is not less than anything. C accepts this line and
+`a < b` is a `Bool` ([§7.1](choice.md#two-values)), and a `Bool` is not less than anything. C accepts this line and
 compares `c` with 0 or 1. Mathematics means `a < b` and `b < c`, and that is how to write it:
 
 <!-- file docs/book/code/integers/chain.oro -->
@@ -273,7 +273,7 @@ compares `c` with 0 or 1. Mathematics means `a < b` and `b < c`, and that is how
 export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b && b < c }
 ```
 
-## 7.3 A range is a set
+## 9.3 A range is a set
 
 <!-- file docs/book/code/integers/sets.oro -->
 ```oro
@@ -332,7 +332,7 @@ knowing `b` is not negative, wrote the division as a shift, which is what you wo
 What a set is *not* is a size in memory. In C, `short`, `int` and `long` say how many bytes a
 value occupies, and the range follows from that. Here the source says what the values are, and
 the compiler chooses how to hold them. Four of the five functions above take a Go `int`; `any`
-takes every integer, and Go's type for every integer is `*big.Int` ([§7.4](#the-machine-s-integer)).
+takes every integer, and Go's type for every integer is `*big.Int` ([§9.4](#the-machine-s-integer)).
 
 **A range is a set, and a set exists only while compiling.** You may ask a range for its ends,
 `inf(lo..hi)` and `sup(lo..hi)`, the least and the greatest member, by its name or written
@@ -426,7 +426,7 @@ not anything reads it:
 oro: line 3: the claim half ∈ 0..100 is false: its value is 200
 ```
 
-## 7.4 The machine's integer
+## 9.4 The machine's integer
 
 Here is the function everything in this chapter turns on:
 
@@ -497,7 +497,7 @@ func IntegersSquare(v0 *big.Int) *big.Int {
 
 `*big.Int` is Go's integer of any size, from its library `math/big`. The compiler said what it
 did, *1 operation in arbitrary precision*, because it costs: a big integer is an allocation and a
-loop over its digits, where a word is one instruction. [§7.10](#above-the-word) is about integers above the word.
+loop over its digits, where a word is one instruction. [§9.10](#above-the-word) is about integers above the word.
 
 **When you want the machine's word, say so, as a set.** A word is `-2^63..2^63-1`:
 
@@ -536,7 +536,7 @@ one machine multiplication with nothing checked.
 
 **The word is the target's.** Go, the JVM and Windows have the 64-bit word. JavaScript has no
 integers at all: its numbers are floating-point, exact only from −(2⁵³ − 1) to 2⁵³ − 1, and that
-is its word ([§7.11](#which-word-and-so-which-targets)).
+is its word ([§9.11](#which-word-and-so-which-targets)).
 
 ### The year 2038, written down
 
@@ -578,7 +578,7 @@ export fn main() {
 
 In C the second line prints −2147483648, which a calendar reads as a Friday in December 1901.
 
-## 7.5 How the compiler knows: intervals
+## 9.5 How the compiler knows: intervals
 
 The proof that an operation stays inside the word is arithmetic on **intervals**, and it is
 simple enough to do in your head.
@@ -642,10 +642,10 @@ Interval arithmetic is from Ramon Moore's work on numerical error (1966). Using 
 facts about a program without running it is the founding example of **abstract interpretation**
 (Patrick and Radhia Cousot, 1977): run the program not on numbers but on *descriptions* of
 numbers, here "somewhere between lo and hi", and whatever holds of the description holds of
-every run. The compiler has finer tools than intervals, and [chapter 18](claims.md) is about
+every run. The compiler has finer tools than intervals, and [chapter 20](claims.md) is about
 them. Most of the time intervals are enough.
 
-## 7.6 A condition is a fact
+## 9.6 A condition is a fact
 
 An interval starts from what a header says. It is narrowed by every condition on the way to an
 operation.
@@ -681,11 +681,11 @@ func IntegersBothSides(v0 int) int {
 - `distance`: in the first branch `n > 50` is known, so `n` is in 51..100 and `n - 50` in 1..50.
   In the other, `n` is in 0..50 and `50 - n` in 0..50. The claim `(0..50)` holds on both.
 - `magnitude`: the absolute value. Where `n < 0`, `-n` is in 1..9.
-- `both_sides`: this is `square` from [§7.4](#the-machine-s-integer), in the word. `n` is any word, and inside the branch
+- `both_sides`: this is `square` from [§9.4](#the-machine-s-integer), in the word. `n` is any word, and inside the branch
   it is in 0..999, so the product is under a million and one machine multiplication. A test you
   would have written anyway is the proof.
 - `the_other_way`: the `else` of a condition knows its negation. Not (`n < 0` or `n >= 1000`) is
-  `n >= 0` and `n < 1000`, by De Morgan's law ([§5.5](choice.md#and-or-not)).
+  `n >= 0` and `n < 1000`, by De Morgan's law ([§7.5](choice.md#and-or-not)).
 - `through_a_name`: the condition may be computed first and tested later. The fact follows the
   value.
 
@@ -728,7 +728,7 @@ expression on the left is computed once, however many comparisons read it. The s
 in a claim, `where x ∈ 0..9`, where the compiler reads it as the two comparisons it is.
 
 The same operators build a set in a header, and that lets a set have a hole. A divisor may be anything but zero
-([§7.2](#division-and-what-is-left-over)), and "−9 to 9, without 0" is a set you can write:
+([§9.2](#division-and-what-is-left-over)), and "−9 to 9, without 0" is a set you can write:
 
 <!-- file docs/book/code/integers/nonzero.oro -->
 ```oro
@@ -788,7 +788,7 @@ func IntegersCube(v0 *big.Int) int {
 Past the test `v10` is the same number in a machine word, and the two products are machine
 multiplications. Nothing was cast, in the source: the test said it fits, and the compiler used that.
 
-A fact also survives a function, since the compiler runs a function where it is called ([§2.2](fn.md#applying-it)):
+A fact also survives a function, since the compiler runs a function where it is called ([§4.2](fn.md#applying-it)):
 
 <!-- file docs/book/code/integers/clamp.oro -->
 ```oro
@@ -807,7 +807,7 @@ note: squared: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminat
 after unfolding it: the result is `0`, or `1000`, or an `n` that is neither below 0 nor above
 1000. So `c` is in 0..1000 and its square is at most a million, which is what `squared` claims.
 
-## 7.7 Dividing by zero
+## 9.7 Dividing by zero
 
 Overflow is one way an integer operation can fail to mean anything. Division has another.
 
@@ -887,7 +887,7 @@ func IntegersGuarded(v0 int, v1 int) int {
 - `guarded` tests, and decides what the answer is when there is nobody to share with. The test
   is in the emitted code because it is in the source.
 - `by_its_set` says zero people is not a case: `people ∈ 1..100`.
-- `by_a_where` says the same with a `where`, the place in a header for a condition ([§7.12](#a-header-carries-claims)).
+- `by_a_where` says the same with a `where`, the place in a header for a condition ([§9.12](#a-header-carries-claims)).
 
 The second and third emit a bare division. They have moved the obligation to whoever calls
 them, and for a function inside the program the compiler will check each call. An `export` is
@@ -898,12 +898,12 @@ called by the host, from outside, so there its header is a promise the caller ma
 > runs, if at all. Here they are checked when it is compiled, and one that does not follow is an
 > error with a list of what was known.
 
-## 7.8 Three ways to clear a refusal
+## 9.8 Three ways to clear a refusal
 
 Back to `square64`, refused because its claim of the word is false. There are three things you
 can say, and each is visible in the source or on the command line.
 
-**Narrow the set**, so the operation provably fits, as `word.oro` did and as [§7.6](#a-condition-is-a-fact)'s tests do.
+**Narrow the set**, so the operation provably fits, as `word.oro` did and as [§9.6](#a-condition-is-a-fact)'s tests do.
 **Or claim a wider set**, a range above the word or `Int` itself, which is exact arithmetic
 however large the result:
 
@@ -930,11 +930,11 @@ func IntegersWide(v0 int) *big.Int {
 `small` claims `Int` and is one multiplication on an `int`: a result claimed in ℤ is held as its
 value needs, and −1000..1000 squared fits the word. `wide` takes an `int`, since 2⁴⁰ fits one,
 and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wide`'s result and
-it is the same function; `(0..2^80)` says more, and the compiler proves it ([§7.10](#above-the-word)).
+it is the same function; `(0..2^80)` says more, and the compiler proves it ([§9.10](#above-the-word)).
 
 **Or ask for a test when the program runs.** `-checked` is a flag of the compiler. What the program
 states and the compiler cannot prove then becomes a test at that place, and the program stops if the
-test fails. The division of [§7.7](#dividing-by-zero), called with fewer and fewer people:
+test fails. The division of [§9.7](#dividing-by-zero), called with fewer and fewer people:
 
 <!-- file docs/book/code/integers/no-share-run.oro -->
 ```oro
@@ -965,7 +965,7 @@ panic: `/`'s `where` is false at a call: `/` requires people != 0, which does no
 …
 ```
 
-Where a value must be held in a word, as a host's own function asks ([chapter 24](targets.md)), the test is
+Where a value must be held in a word, as a host's own function asks ([chapter 26](targets.md)), the test is
 the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
 unproven, is refused with the flag as without it: there is nothing to wait for.
 
@@ -977,10 +977,10 @@ unproven, is refused with the flag as without it: there is nothing to wait for.
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
 operation, unproven and unchecked. Wrapping, where it is meant, is written as the
-remainder it is, `mod 2^64` ([chapter 8](bits.md)). And a value inside an expression, which no claim, table or
-host holds, needs none of the three: the compiler finds a way to compute it exactly ([§7.9](#the-other-half-of-the-word-and-a-famous-bug)).
+remainder it is, `mod 2^64` ([chapter 10](bits.md)). And a value inside an expression, which no claim, table or
+host holds, needs none of the three: the compiler finds a way to compute it exactly ([§9.9](#the-other-half-of-the-word-and-a-famous-bug)).
 
-## 7.9 The other half of the word, and a famous bug
+## 9.9 The other half of the word, and a famous bug
 
 A machine word has a second half that nothing so far has used. The same 64 bits can be read as a signed
 number, −2⁶³ to 2⁶³ − 1, or as an unsigned one, 0 to 2⁶⁴ − 1. Go calls the two readings `int`
@@ -1034,9 +1034,9 @@ export fn main() {
 
 That is 2⁶⁴ − 1, about two thousand years of the world's present wheat harvest, and it is to the
 grain the largest number an unsigned 64-bit word holds: sixty-four squares, sixty-four bits, each
-square one bit set. (`loop` is [chapter 13](loop.md)'s; read it here as *start with these three values, and
+square one bit set. (`loop` is [chapter 15](loop.md)'s; read it here as *start with these three values, and
 while the square is on the board, go round with the next three*.) Counting one square further is
-the subject of [§7.10](#above-the-word).
+the subject of [§9.10](#above-the-word).
 
 Now the bug. To search a sorted list you look at the middle, and the middle of `lo` and `hi` is
 their average:
@@ -1211,7 +1211,7 @@ func IntegersAfter(v0 int, v1 int, v2 int) int {
 An addition and a subtraction. If the sum goes past the top of the word it wraps round, the subtraction
 wraps it back, and the answer is exact. This is a theorem about clocks: add 9 hours and take away 8 in
 either order, and it does not matter whether the hand passed twelve on the way. `+`, `-` and `*` all
-respect it ([chapter 8](bits.md) shows why, at *why the machine may wrap early*). Division and comparison do not:
+respect it ([chapter 10](bits.md) shows why, at *why the machine may wrap early*). Division and comparison do not:
 whether a sum is *more than 100* depends on the sum and not on where the hand stands. So what must fit
 is a value at the place where it is read, and you may add and subtract in any order you like. A
 C programmer is told to rearrange such a sum by hand, because there a signed overflow is undefined even on
@@ -1254,7 +1254,7 @@ double word is one multiplication, 0.6 ns, and its algebraic form `h == 0 || w <
 a division, 2.3 ns. A rewrite keeps a value inside a word; whether that is cheaper than the double
 word is a measurement, and against a big integer it always is.
 
-**How the compiler finds the third step.** [§7.5](#how-the-compiler-knows-intervals)'s intervals give each value a box, and a box
+**How the compiler finds the third step.** [§9.5](#how-the-compiler-knows-intervals)'s intervals give each value a box, and a box
 forgets where a value came from. The box of q is [0, 2⁶³ − 1] and the box of lo is
 [−2⁶³, 2⁶³ − 1], so the box of lo + q is [−2⁶³, 2⁶⁴ − 2], out of the word, although no execution
 reaches past hi. A box is exact when each name occurs once in the expression (R. E. Moore,
@@ -1350,7 +1350,7 @@ one past the word. Exclude either the one dividend or the one divisor and the cl
 claim `Int` and the quotient is 2⁶³, computed exactly. The remainder never leaves the word and
 needs nothing.
 
-## 7.10 Above the word
+## 9.10 Above the word
 
 Some integers do not fit in 64 bits, and some programs need them: a factorial, a cryptographic
 key, the national debt in cents. A set whose members can exceed the word is the request to
@@ -1416,7 +1416,7 @@ The three targets hold these numbers three different ways, and the source names 
 | Windows | a table of 64-bit digits, written in this language, since there is no library to call |
 
 **Exactness is paid for only where it is needed.** The same `square`, used on small numbers, is
-the machine's multiplication: a function inside the program is run at each call ([§2.2](fn.md#applying-it)),
+the machine's multiplication: a function inside the program is run at each call ([§4.2](fn.md#applying-it)),
 and what decides how a value is held is what is *proven* about it there, not what was claimed
 for the function in general. The claim `Nat` gave permission to leave the word. It did not
 oblige anyone to.
@@ -1445,10 +1445,10 @@ func IntegersNatural(v0 *big.Int) *big.Int {
 ```
 
 Here, at last, `n + 1` is the next integer with no "unless". `Int` at an entry point is the
-same: [§7.3](#a-range-is-a-set)'s `any` and [§7.4](#the-machine-s-integer)'s `square` take a `*big.Int`, since a host may pass them any integer.
+same: [§9.3](#a-range-is-a-set)'s `any` and [§9.4](#the-machine-s-integer)'s `square` take a `*big.Int`, since a host may pass them any integer.
 
-**A claim above the word is decided when the program is compiled**, as one inside it is ([§7.12](#a-header-carries-claims)):
-proven, or the program is refused. `wide` of [§7.8](#three-ways-to-clear-a-refusal), in full:
+**A claim above the word is decided when the program is compiled**, as one inside it is ([§9.12](#a-header-carries-claims)):
+proven, or the program is refused. `wide` of [§9.8](#three-ways-to-clear-a-refusal), in full:
 
 <!-- gen go docs/book/code/integers/above.oro -->
 ```go
@@ -1481,7 +1481,7 @@ oro: square, line 3: the body does not establish 0 <= result && result <= 120892
 breaks it need not be written for the program to be refused.
 
 **A value above the word comes back down where it is proven to fit.** Squaring gives a number
-up to 2⁸⁰, which the double word holds ([§7.9](#the-other-half-of-the-word-and-a-famous-bug)), and dividing by 2⁴⁰ gives one in [0, 2⁴⁰], which
+up to 2⁸⁰, which the double word holds ([§9.9](#the-other-half-of-the-word-and-a-famous-bug)), and dividing by 2⁴⁰ gives one in [0, 2⁴⁰], which
 the compiler brings back into the word, losing nothing on a value proven inside it. `square`'s
 `Nat` is a claim, and chooses nothing:
 
@@ -1503,7 +1503,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 
 ### The compiler's own arithmetic obeys the rule
 
-[§2.3](fn.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
+[§4.3](fn.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
 of this chapter applies to it too:
 
 <!-- file docs/book/code/integers/no-fold.oro -->
@@ -1521,7 +1521,7 @@ would write −2⁶³ into the program; one that folded it exactly and then stor
 would do the same a step later. This one computes 2⁶³ and notices that it does not fit where the
 header says it goes. Claim `(Int)` and the function returns 2⁶³, exactly. **Computing at compile time never changes an answer**.
 
-## 7.11 Which word, and so which targets
+## 9.11 Which word, and so which targets
 
 The word is the target's, so whether a program is legal depends on the program *and* the target.
 That is computed, and there is a tool to ask:
@@ -1549,8 +1549,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size ([chapter 27](c.md),
-[§27.10](c.md#your-own-functions-called-from-c), has the
+a Windows program's callers are C's, and C has no integer of any size ([chapter 29](c.md),
+[§29.10](c.md#your-own-functions-called-from-c), has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1609,7 +1609,7 @@ note names the operations so held. Neither function is a choice you make; on Go,
 Windows both are one 64-bit word.
 
 A value of the unsigned word crosses an entry point as the integer a JavaScript caller holds
-it in, a `BigInt`, both ways. [§7.9](#the-other-half-of-the-word-and-a-famous-bug)'s `next` takes one and returns one:
+it in, a `BigInt`, both ways. [§9.9](#the-other-half-of-the-word-and-a-famous-bug)'s `next` takes one and returns one:
 
 <!-- gen browser docs/book/code/integers/next-u.oro -->
 ```javascript
@@ -1624,7 +1624,7 @@ export function integersNext(v0) {
 door; the sum is done on the halves, its carry from the low half into the high one; and the
 answer is put back together as a `BigInt` for the caller.
 
-## 7.12 A header carries claims
+## 9.12 A header carries claims
 
 Every header in this chapter has been making claims. Here is the form in full:
 
@@ -1651,7 +1651,7 @@ oro: run, line 3: digit's parameter d is in 0..9, which is not proven here
 
 `digit` is still run where it is called, as every function is. Its claim goes with it: at the
 place it was called, `n <= 9` must be provable, and all that is known is `0 <= n <= 100`. This
-is [§7.7](#dividing-by-zero)'s division by zero again. `/` is a function with a precondition on its right side;
+is [§9.7](#dividing-by-zero)'s division by zero again. `/` is a function with a precondition on its right side;
 `digit` is a function with one you wrote. Make it provable, and the claim costs nothing:
 
 <!-- file docs/book/code/integers/claims.oro -->
@@ -1759,7 +1759,7 @@ func IntegersGrows(v0 int, v1 int) int {
 }
 ```
 
-Chapters [18](claims.md) and [19](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
+Chapters [20](claims.md) and [21](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
 "there is".
 
 **An entry point's parameters need their sets.** A function used only inside the program takes
@@ -1812,7 +1812,7 @@ oro: double, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
 **A λ carries a header too**, and it means what the same header means on a definition: a λ and a
-definition differ only by a name ([chapter 3](def.md)), so the compiler gives the λ one, *the λ at
+definition differ only by a name ([chapter 5](def.md)), so the compiler gives the λ one, *the λ at
 line 1* in a message, and checks it as one. Its result is a claim about every argument its
 parameters accept, not about the one it is applied to. 1 is in `0..9`; `n` is not, for every `n`:
 
@@ -1892,14 +1892,14 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-How harder claims are proven is [chapter 18](claims.md). Most claims live on a function, in its
-header. A binding may carry one too, as `half ∈ 0..cap` did in [§7.3](#a-range-is-a-set), and so may a loop and a point in a
-body (chapters [18](claims.md) and [19](proofs.md)). An expression carries none: there are no casts to write.
+How harder claims are proven is [chapter 20](claims.md). Most claims live on a function, in its
+header. A binding may carry one too, as `half ∈ 0..cap` did in [§9.3](#a-range-is-a-set), and so may a loop and a point in a
+body (chapters [20](claims.md) and [21](proofs.md)). An expression carries none: there are no casts to write.
 
 ## What to remember
 
 - **`x ∈ S` in a computation is a test**, the set's characteristic function, on a set of integers:
-  a range, a union, intersection or difference of ranges, or a set given by a formula ([chapter 19](proofs.md)).
+  a range, a union, intersection or difference of ranges, or a set given by a formula ([chapter 21](proofs.md)).
   `x ∉ S` is its negation.
 
 - **An integer is an integer.** `Int` is ℤ, everywhere, an `export` included. An operation
@@ -1946,5 +1946,5 @@ body (chapters [18](claims.md) and [19](proofs.md)). An expression carries none:
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers). What other languages do about it is in [Coming from another language](languages.md#integers).
 
-Next: [chapter 8](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
+Next: [chapter 10](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
 shifts, and arithmetic that wraps on purpose.

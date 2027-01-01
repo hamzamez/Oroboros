@@ -122,7 +122,7 @@ exactly as you write `mod 2^32`. The difference is the cost. Python really does 
 104-bit product and then cut it down. Here the same source compiles to the single machine
 multiply, because the compiler can prove the high bits are never looked at.
 
-So the position is the one [chapter 7](integers.md) took, carried one step further. The meaning is the
+So the position is the one [chapter 9](integers.md) took, carried one step further. The meaning is the
 mathematical one, with no width in it. The width is something you state, once, where it
 matters. And the machine's fast, narrow, wrapping instruction is what runs, wherever a proof
 says it computes that meaning.
@@ -220,8 +220,8 @@ the same operation, written as the mathematics writes it.
 **Nominal or structural.** C, Go, Java, OCaml and F# make two record types with the same fields
 different, by name. That catches a `Celsius` passed where a `Fahrenheit` was meant, if you wrote
 both as types. TypeScript, Elm and this language make them the same, which means a program never
-converts between two identical definitions, and a function asks only for what it reads ([§12.4](records.md#the-order-is-not-part-of-it)).
-The `Celsius` mistake is caught here another way: by a claim on the range, [chapter 7](integers.md), or by keeping
+converts between two identical definitions, and a function asks only for what it reads ([§14.4](records.md#the-order-is-not-part-of-it)).
+The `Celsius` mistake is caught here another way: by a claim on the range, [chapter 9](integers.md), or by keeping
 different quantities in different labels.
 
 **More than was asked.** In 1984 Luca Cardelli wrote down a rule that many languages with typed
@@ -236,8 +236,8 @@ cut.
 
 **In place, or a copy.** C and Go update a field in place. That is fast, and it is also how one part
 of a program changes a value another part is still looking at. Here `with` always means a new
-value, and the compiler is the one who decides, by the laws of [§12.6](records.md#four-laws), when nothing needs copying.
-[Chapter 15](state.md) shows a record that *is* changed in place, in a `var`, where the language can see
+value, and the compiler is the one who decides, by the laws of [§14.6](records.md#four-laws), when nothing needs copying.
+[Chapter 17](state.md) shows a record that *is* changed in place, in a `var`, where the language can see
 nobody else is looking.
 
 ## `loop`
@@ -260,7 +260,7 @@ The proof assistants at the bottom take the other road on Turing's theorem: ever
 *must* come with a proof that it stops, and the price is that some ordinary programs need a
 real mathematical argument before they compile. This language sits between them and the
 rest: it proves what it can, lets the program run either way, and tells you the score. Only where
-a *claim* rests on a loop must the loop be proven to stop ([chapter 20](induction.md)).
+a *claim* rests on a loop must the loop be proven to stop ([chapter 22](induction.md)).
 
 ## Tables
 
@@ -296,17 +296,17 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 
 Rust is the nearest relative for the fourth chapter running. Its rule is "any number of
 readers, or exactly one writer, never both", checked by the *borrow checker*; `&mut` is this
-chapter's `inout`, and the thing it refuses is [§15.5](state.md#one-name-that-writes)'s alias. Rust tracks this for every
+chapter's `inout`, and the thing it refuses is [§17.5](state.md#one-name-that-writes)'s alias. Rust tracks this for every
 value through the whole program, with lifetimes. Here the rule is narrower and needs no
 annotations beyond the one word: a buffer is written through one name, in one scope, and then it
 is frozen.
 
-Clojure's transients are the closest match for [§15.4](state.md#freezing): build in place under one owner, then
+Clojure's transients are the closest match for [§17.4](state.md#freezing): build in place under one owner, then
 freeze, and the freeze is free.
 
 The idea that a buffer may be updated in place *because* nothing else can see it is from the
 language Clean (1987), under the name *uniqueness*, and the theory behind it is linear logic,
-which [chapter 6](effects.md) met: a thing that must be used exactly once.
+which [chapter 8](effects.md) met: a thing that must be used exactly once.
 
 ## Failures
 
@@ -341,7 +341,7 @@ passes it on with one word.
 
 | | what can be stated | who checks | when | if it cannot be shown |
 |---|---|---|---|---|
-| Oroboros | sets, ranges, linear relations, `∀` and `∃` over them, and functions defined by recursion ([chapter 20](induction.md)) | the compiler's own procedures | compiling | refused; add a fact, a proof, a test or `-checked` |
+| Oroboros | sets, ranges, linear relations, `∀` and `∃` over them, and functions defined by recursion ([chapter 22](induction.md)) | the compiler's own procedures | compiling | refused; add a fact, a proof, a test or `-checked` |
 | C, Go, Java | coarse types | a type checker | compiling | n/a: finer facts cannot be stated |
 | Eiffel, and `assert` anywhere | any condition | the running program | at run time | the program stops |
 | Ada SPARK, Dafny, Why3 | any formula | an external theorem prover (SMT) | compiling | a timeout or "unknown"; add annotations |
@@ -386,7 +386,7 @@ recursive definition a meaning. They were in somebody's head.
 
 ## A function for every set
 
-Every language with records has met [§21.1](every-set.md#the-same-line-again), and there are four answers in use.
+Every language with records has met [§23.1](every-set.md#the-same-line-again), and there are four answers in use.
 
 **The programmer writes it, each time.** C, as told above, and for many years Java: a method
 `toString` on every class, written by hand or by the editor. A
@@ -436,7 +436,7 @@ hardest to live with, because the result is code, and a reader must know what ea
 to before they can read the page.
 
 A notation here is deliberately less than a macro. It receives text and returns a *value*: a
-number, a table, a grammar. Where it asks for the program's expressions ([§22.9](notations.md#a-block-that-uses-the-program-s-names)), it is given their
+number, a table, a grammar. Where it asks for the program's expressions ([§24.9](notations.md#a-block-that-uses-the-program-s-names)), it is given their
 values and never their names. It cannot make new control flow or bind a name, and the words around
 it mean what they always mean. What it shares with the compiler's own constructs is the two
 things that matter for text in another language: it is read while compiling, and what is wrong
@@ -474,13 +474,13 @@ every language has to have one, because the operating system is foreign to all o
 
 Two of those rows are close relatives.
 
-TypeScript's declaration files are this chapter's [§24.5](targets.md#a-declaration-is-believed). A `.d.ts` file states the types of
+TypeScript's declaration files are this chapter's [§26.5](targets.md#a-declaration-is-believed). A `.d.ts` file states the types of
 a JavaScript library that was written without any, the compiler believes it, and a wrong
 one makes the type checker confidently wrong. The TypeScript community's answer is the
 same as this project's: write them carefully, keep them in one known place, and test them
 against the real library.
 
-Kotlin Multiplatform's `expect` and `actual` are [§24.4](targets.md#one-name-several-hosts): declare a name once, provide it
+Kotlin Multiplatform's `expect` and `actual` are [§26.4](targets.md#one-name-several-hosts): declare a name once, provide it
 per platform. The difference here is that the provided thing may be one line of host text,
 with no wrapper function left at run time. `io.print_line("hello")` on Go *is*
 `fmt.Println("hello")`, and nothing stands between them.
@@ -516,8 +516,8 @@ honest: making a target takes this book, a file of declarations, and a few hundr
 
 | language | who may write | reading too late | giving back |
 |---|---|---|---|
-| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults [§26.1](memory.md#a-value-that-changed) counted | by hand: `free` |
-| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as [§26.1](memory.md#a-value-that-changed) and a scanner's bytes show | a collector |
+| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults [§28.1](memory.md#a-value-that-changed) counted | by hand: `free` |
+| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as [§28.1](memory.md#a-value-that-changed) and a scanner's bytes show | a collector |
 | Rust | one writer or many readers, checked; how long a borrow lasts is part of a function's type | refused by the compiler | where the owner goes out of scope |
 | Haskell | nobody: values do not change | not possible | a collector |
 | this language | nobody, for a table; one scope, for a buffer; the host, for a window | refused by the compiler, naming the call | a collector where the host has one; at the last use where it has none |

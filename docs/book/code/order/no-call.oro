@@ -1,0 +1,8 @@
+use io
+
+fn greet() { io.print_line("hello") }
+
+export fn main() {
+    greet
+    io.print_line("done")
+}

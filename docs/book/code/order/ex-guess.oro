@@ -1,0 +1,10 @@
+use io
+
+fn say(n) { io.print_int(n); n }
+fn first(a, b) { a }
+
+export fn main() {
+    x = say(1)
+    y = first(say(2), say(3))
+    io.print_int(x + y + say(4))
+}

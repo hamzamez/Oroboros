@@ -1,0 +1,5 @@
+use io
+
+fn same(x, x) { x }
+
+export fn main() { io.print_int(same(1, 2)) }

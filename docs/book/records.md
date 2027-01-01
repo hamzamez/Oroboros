@@ -1,6 +1,6 @@
-# 12. Records
+# 14. Records
 
-[Chapter 11](data.md) put several values side by side in a tuple, `(3, 4)`, and took them apart by position:
+[Chapter 13](data.md) put several values side by side in a tuple, `(3, 4)`, and took them apart by position:
 `(w, h) = size`. That works while there are two parts and everyone remembers which is which. It
 stops working the day a size grows a third part, or a function takes a size and a position that
 are both `(Int, Int)`, and someone swaps them. Nothing in `(3, 4)` says which number is the width.
@@ -27,7 +27,7 @@ re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 12.1 A tuple with names
+## 14.1 A tuple with names
 
 A point on a grid has an `x` and a `y`:
 
@@ -62,7 +62,7 @@ export fn main() {
 Three new things, all in the first lines.
 
 **`record { x ∈ Int, y ∈ Int }` is a set**: every value with an `x` in `Int` and a `y` in `Int`.
-`set Point = …` gives it a name, as `set` has given names to variants since [chapter 11](data.md).
+`set Point = …` gives it a name, as `set` has given names to variants since [chapter 13](data.md).
 
 **`record { x : 2, y : 3 }` is a value**: an `x` that is 2 and a `y` that is 3. The difference
 from the set is one character after each label: `∈` says "is a member of", as everywhere in this
@@ -70,7 +70,7 @@ language, and `:` says "is".
 
 **`p.x` reads a part.** The distance walks 3 across and 4 up: 7.
 
-`shop` was written `y` first. That made no difference to anything, and [§12.4](#the-order-is-not-part-of-it) says why.
+`shop` was written `y` first. That made no difference to anything, and [§14.4](#the-order-is-not-part-of-it) says why.
 
 ### The pair everyone swaps
 
@@ -128,18 +128,18 @@ north
 south, or on the line
 ```
 
-The last line is `zero(Place)`, latitude 0 and longitude 0, which [§12.7](#the-zero) explains. That place
+The last line is `zero(Place)`, latitude 0 and longitude 0, which [§14.7](#the-zero) explains. That place
 exists: it is a patch of the Gulf of Guinea about 600 kilometres off the coast of Ghana, where
 the equator meets the meridian of Greenwich, and there is nothing there but a weather buoy.
 Mapmakers call it *Null Island*, because so much of the world's data arrives at it: every address
 a program failed to locate and recorded as zero, zero. Shops, photographs, crimes and earthquakes
-have all been plotted there. It is [§11.7](data.md#something-or-nothing)'s magic value again, a real member of the set doing duty
+have all been plotted there. It is [§13.7](data.md#something-or-nothing)'s magic value again, a real member of the set doing duty
 for "unknown". A place that might not be known is an `Option` of a `Place`, and its `'none` is on
 no map.
 
 ---
 
-## 12.2 What a record is
+## 14.2 What a record is
 
 A tuple `(2, 3)` is a function from positions to values: position 0 gives 2, position 1 gives 3.
 A record is the same thing with names for positions: a **function from labels to values**. The
@@ -169,7 +169,7 @@ exactly the pairs (x, 2) and (y, 3).
 
 ---
 
-## 12.3 Each label once, every label given
+## 14.3 Each label once, every label given
 
 **A function has one value at each point**, so a label may not appear twice:
 
@@ -205,7 +205,7 @@ export fn main() {
 oro: main, line 4: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
 ```
 
-`p ∈ Point = …` is [chapter 7](integers.md)'s claim on a binding, used on a record. Without the claim,
+`p ∈ Point = …` is [chapter 9](integers.md)'s claim on a binding, used on a record. Without the claim,
 `record { x : 2 }` would be a perfectly good record: a record of one label, in the set
 `record { x ∈ Int }`. It is the claim that says which labels there must be.
 
@@ -267,14 +267,14 @@ oro: main, line 4: the claim ink ∈ 0..255 is false: its value is 300
 
 The program reads only `p.width`, and the claim on `p.ink` is refused anyway. A claim is about
 the value, not about the parts someone happens to use: the line said it, so the line owes it
-([chapter 2](fn.md) [§2.11](fn.md#how-often-is-an-argument-evaluated)).
+([chapter 4](fn.md) [§4.11](fn.md#how-often-is-an-argument-evaluated)).
 
 That is the rule for a set of records, in one line: a record is in `record { ink ∈ 0..255, … }`
 when each part is in its own set. A claim on a record is a claim on each part.
 
 ---
 
-## 12.4 The order is not part of it
+## 14.4 The order is not part of it
 
 A function has no order on its domain: "x gives 2 and y gives 3" is the same function as "y gives
 3 and x gives 2". So two record sets with the same labels and the same sets at each label are
@@ -335,7 +335,7 @@ export fn main() {
 ```
 
 The second record has a `colour`, which `area` never reads. Nothing asked for it, so nothing
-minds it. ([Chapter 3](def.md) said why this costs nothing: `area` is unfolded at each call, and each copy
+minds it. ([Chapter 5](def.md) said why this costs nothing: `area` is unfolded at each call, and each copy
 reads the record it was given.)
 
 ### More labels than a function asks
@@ -363,7 +363,7 @@ export fn main() {
 9
 ```
 
-Accepted. But [§12.3](#each-label-once-every-label-given) refused `p ∈ Point = record { x : 2, y : 3, z : 4 }`, a record with a label too
+Accepted. But [§14.3](#each-label-once-every-label-given) refused `p ∈ Point = record { x : 2, y : 3, z : 4 }`, a record with a label too
 many. The two do not contradict each other, because they are two different acts:
 
 - **A claim says what a value is.** `p ∈ Point` says `p` is in the set, and a set of records means
@@ -386,11 +386,11 @@ oro: tint, line 5: a record of height, width has no colour (data.md §4.2, X3)
 
 The cut is safe for a plain reason. Whatever `area` knows or claims about its `s` is said in terms
 of `width` and `height`. Taking a `colour` away changes nothing it can see. And it costs nothing: a
-record is its parts by the time the program runs ([§12.9](#where-did-the-record-go)), so a part nobody reads was never there.
+record is its parts by the time the program runs ([§14.9](#where-did-the-record-go)), so a part nobody reads was never there.
 
 ---
 
-## 12.5 A changed copy: `with`
+## 14.5 A changed copy: `with`
 
 A record, like every value in this book, never changes. To get a point one step up, you make a new
 point that is the old one except at `y`:
@@ -465,7 +465,7 @@ not, `corner.x` and `corner.y` are.
 
 ---
 
-## 12.6 Four laws
+## 14.6 Four laws
 
 Every language with records has some way to "update one field", and every one of them either obeys
 four laws or has a bug. They are named after what they compose: *get* is reading a part, *put* is
@@ -513,7 +513,7 @@ put that obey them a *very well-behaved lens* (Foster et al., 2007), and the nam
 
 ---
 
-## 12.7 The zero
+## 14.7 The zero
 
 Often you want a record that is "nothing yet" and then set a few parts. `zero(T)` is the record of
 `T` whose every part is its set's zero:
@@ -605,7 +605,7 @@ when nobody looked. Say which you mean: `zero(Lamp)` is refused, and
 
 ---
 
-## 12.8 Records with tuples, tuples with records
+## 14.8 Records with tuples, tuples with records
 
 A record goes wherever a tuple goes, and holds what a tuple holds. A record with tuple parts:
 
@@ -634,7 +634,7 @@ export fn main() {
 diagonal
 ```
 
-`Int × Int` is the set of pairs, [chapter 11](data.md)'s product. `l.from` is a pair, and [chapter 11](data.md)'s pattern
+`Int × Int` is the set of pairs, [chapter 13](data.md)'s product. `l.from` is a pair, and [chapter 13](data.md)'s pattern
 takes it apart.
 
 And a function that returns two records returns a tuple of them:
@@ -669,7 +669,7 @@ export fn main() {
 ```
 
 The smallest box around two points: its low corner takes the smaller of each coordinate, its high
-corner the larger. A header may name the two results and claim something of their parts ([chapter 19](proofs.md)), and
+corner the larger. A header may name the two results and claim something of their parts ([chapter 21](proofs.md)), and
 the claim is proven of every pair of points:
 
 <!-- file docs/book/code/records/box.oro -->
@@ -703,7 +703,7 @@ export fn main() {
 
 ### A record in a tag
 
-[Chapter 11](data.md) gave a rectangle its two sides as a pair, `'rect(Int, Int)`, and left it to the
+[Chapter 13](data.md) gave a rectangle its two sides as a pair, `'rect(Int, Int)`, and left it to the
 reader to remember which side comes first. A tag carries a record as readily as a pair, and
 then the sides have names. A first attempt forgets one:
 
@@ -734,7 +734,7 @@ export fn main() {
 oro: main, line 15: a value of record { height ∈ 0..1000, width ∈ 0..1000 } gives no height (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
 ```
 
-It is [§12.3](#each-label-once-every-label-given)'s refusal, and being inside a tag changes nothing about it: a `Rect` has both
+It is [§14.3](#each-label-once-every-label-given)'s refusal, and being inside a tag changes nothing about it: a `Rect` has both
 labels wherever it is. With both:
 
 <!-- file docs/book/code/records/shapes.oro -->
@@ -767,7 +767,7 @@ export fn main() {
 ```
 
 In the `'rect(b)` arm, `b` is the record, and `b.width` and `b.height` read it. A circle has no
-width to read, by [chapter 11](data.md)'s rule: `b` exists in that arm only.
+width to read, by [chapter 13](data.md)'s rule: `b` exists in that arm only.
 
 The ranges in `Rect` are claims on each part, and they are owed through the tag as they would
 be without it. A rectangle 4,000 high:
@@ -804,7 +804,7 @@ claim, `0..3000000`, is proven with no test in the program.
 
 ---
 
-## 12.9 Where did the record go?
+## 14.9 Where did the record go?
 
 Here is what a host receives for two functions over points:
 
@@ -845,15 +845,15 @@ for `y`, and a `Point` result became two results on Go. The labels decided which
 part takes (alphabetical order, so the same on every host, whatever order the program wrote), and
 then the labels were no longer needed.
 
-This is [chapter 11](data.md)'s tuple story again. A tuple did not exist at run time either. A record is a
+This is [chapter 13](data.md)'s tuple story again. A tuple did not exist at run time either. A record is a
 tuple with names, and the names are for the program, not for the machine. `mirror` builds no
 object and reads no field: it returns its two arguments the other way round, which is what
 mirroring a point is.
 
 (Where a record *is* stored, in a table of records or in a map, it is laid out as its parts side
-by side. Chapters [14](tables.md) and [16](maps.md) show it.)
+by side. Chapters [16](tables.md) and [18](maps.md) show it.)
 
-A record inside a tag goes the same way. Two functions over [§12.8](#records-with-tuples-tuples-with-records)'s shapes, one that knows which
+A record inside a tag goes the same way. Two functions over [§14.8](#records-with-tuples-tuples-with-records)'s shapes, one that knows which
 shape it has and one that does not:
 
 <!-- file docs/book/code/records/shapes-edge.oro -->
@@ -903,14 +903,14 @@ func RecordsMake(v0 int, v1 int) (int, int, int, int) {
 }
 ```
 
-`make` cannot know the case until it runs, so it answers as [§11.10](data.md#at-the-program-s-edge) said a variant does at the
+`make` cannot know the case until it runs, so it answers as [§13.10](data.md#at-the-program-s-edge) said a variant does at the
 edge: the tag, then a slot for the circle's radius, then the record's parts. Look at the last
 line: `v1, v0`, the height before the width, though the program wrote the width first. It is
 the alphabetical order again.
 
 ---
 
-## 12.10 What a record cannot do
+## 14.10 What a record cannot do
 
 **A record is equal only to a record:**
 
@@ -929,7 +929,7 @@ oro: main, line 4: `==` between a record and an integer literal: Δ_S is a relat
 ```
 
 `==` relates two values of one kind, and a record is not an integer. Two records are compared as
-tuples are ([chapter 11](data.md)), part by part, `a == b`
+tuples are ([chapter 13](data.md)), part by part, `a == b`
 being `a.x == b.x && a.y == b.y`, whatever the parts are:
 
 <!-- file docs/book/code/records/equal.oro -->
@@ -950,7 +950,7 @@ different
 ```
 
 The same record of a number and a string, two ways. (`b with { x : 2 }` is `b` with its `x`
-replaced, [§12.5](#a-changed-copy-with).)
+replaced, [§14.5](#a-changed-copy-with).)
 
 **Two branches must give records of the same labels:**
 
@@ -966,7 +966,7 @@ oro: pick, line 1: one arm of a choice gives record { x ∈ Int } and another re
 ```
 
 Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and
-a record's labels are known before. If `c` were a constant, [chapter 5](choice.md)'s rule would keep one branch
+a record's labels are known before. If `c` were a constant, [chapter 7](choice.md)'s rule would keep one branch
 and the question would go away.
 
 **A record cannot contain itself:**
@@ -983,11 +983,11 @@ export fn main() { io.print_int(1) }
 oro: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itself, so the set contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
 ```
 
-[Chapter 11](data.md) refused a variant that contains itself, for the same reason: a `Node` would be infinitely
-large. A linked list, a tree, a graph: [chapter 14](tables.md) builds each from a table and positions in it.
+[Chapter 13](data.md) refused a variant that contains itself, for the same reason: a `Node` would be infinitely
+large. A linked list, a tree, a graph: [chapter 16](tables.md) builds each from a table and positions in it.
 
 **Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
-the program runs would be a dictionary, and [chapter 16](maps.md)'s maps are that.
+the program runs would be a dictionary, and [chapter 18](maps.md)'s maps are that.
 
 ---
 
@@ -1017,4 +1017,4 @@ the program runs would be a dictionary, and [chapter 16](maps.md)'s maps are tha
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records).
 
-Next: [chapter 13](loop.md), `loop`. Doing something more than once, and knowing that it stops.
+Next: [chapter 15](loop.md), `loop`. Doing something more than once, and knowing that it stops.

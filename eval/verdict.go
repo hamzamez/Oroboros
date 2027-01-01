@@ -52,7 +52,7 @@ func (p *Program) verdict(name string) (get func() []byte, put func([]byte)) {
 			text += fmt.Sprint(p.general, p.alone, p.blocks)
 		}
 	}
-	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictUntold", "eval.PlantVerdictByWay", "eval.PlantVerdictKeyedByName")
+	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictUntold", "eval.PlantVerdictByWay", "eval.PlantVerdictKeyedByName", "emit.PlantFragmentsInNoOrder")
 }
 
 // heldBefore is whether name's header was proven by an earlier compile, and its loops' ends are then known too.

@@ -772,6 +772,11 @@ func partBase(on *core.Folders, name string, dirs, libDirs []string) *basePart {
 	for _, t := range fragments {
 		fmt.Fprintf(base, "\x00%d\x00%s", len(t), t)
 	}
+	// WHICH ONE IS READ IS SAID TOO. Two folders may each have a fragment of one package, and both may lie in the program's own, which is a root itself: the texts are the same whichever `-lib` names, and what was proven of the one was
+	// taken of the other (libroots-2027-01-01). A fragment is its package's under the first root that has it, so the roots are written in their order with what is where in each. PlantFragmentsInNoOrder.
+	if !PlantFragmentsInNoOrder {
+		base.Write([]byte(texts.found.String()))
+	}
 	if !PlantCompilerUnread {
 		for _, m := range compilerMentions {
 			r.path(m)
@@ -780,6 +785,9 @@ func partBase(on *core.Folders, name string, dirs, libDirs []string) *basePart {
 	r.follow()
 	return &basePart{r, files, read, texts, base}
 }
+
+// PlantFragmentsInNoOrder keys a load by the texts of the libraries' fragments and not by where each is, as before (TestTheStoreKnowsWhichLibraryIsRead).
+var PlantFragmentsInNoOrder bool
 
 // of is the part of a program of these texts.
 func (r *basePart) of(mine []string) *part {
@@ -940,6 +948,7 @@ type libTexts struct {
 	read   map[string]bool
 	sought map[string]bool // the modules looked for along dirs, each once
 	said   []string
+	found  strings.Builder // each root of a library with its fragments, in the order the roots are asked
 }
 
 // ModulesSought counts the modules looked for along the folders; PlantModuleSoughtEach looks at each `use` for a module that one before it named, as before (TestAModuleIsSoughtOnceALoad).
@@ -988,7 +997,15 @@ func (r *libTexts) fragments() {
 		if d == "" {
 			continue
 		}
+		first := true
 		fragmentsIn(r.on, d, func(p, text string, err error) error {
+			if rel, no := filepath.Rel(d, p); err == nil && no == nil {
+				if first {
+					r.found.WriteString("\x00root")
+				}
+				first = false
+				fmt.Fprintf(&r.found, "\x00%s\x00%x", filepath.ToSlash(rel), sha256.Sum256([]byte(text)))
+			}
 			if err == nil && !r.read[p] {
 				r.read[p] = true
 				r.text(text)

@@ -292,6 +292,16 @@ and in a cell, and in a table on windows, four bytes an element (llvm.md §4). x
   that is the target's own conversion and 2⁵³ where F64's is, the largest interval of integers that lie in the format. Past it the conversion would round, which a program writes: `round(F32, n)`.
 - A `float` past F64, `fp128`'s or a decimal one, is refused saying so.
 
+**A host whose operation is nearly the rounding** does not realize it, since `round(F, t)` is one number. It is a function of the host's, whose `ensure` says how near it is, and a program that is content with that calls it by its name:
+
+```
+pub fn over(a ∈ F32, b ∈ F32) (r ∈ F32) pure where 0 <= a && 0.5 <= b
+    ensure (a ÷ b) * (1 - 1 ÷ 2^21) <= r && r <= (a ÷ b) * (1 + 1 ÷ 2^21) { host expr "${a} / ${b}" }
+```
+
+This is the standard model of an inexact operation, fl(t) = t(1 + δ) with |δ| ≤ ε (Higham 2002, §2.2), and *within k units of the last place* is |δ| ≤ k · 2^(1−p) wherever the result is not subnormal. Each end is an interval's, rounded outward, so what is known of r is exact in neither direction and true in both. Where a may be below 0 the two ends change places, and
+the promise is the one or the other, `0 <= a && … || a <= 0 && …`.
+
 **In a claim** a double is an integer of the grid it lies in: φ(x) = x·u, with u a multiple of 2¹⁰⁷⁴, embeds (F64, +, ≤) in (ℤ, +, ≤), an integer n beside it is n·u, and Presburger's procedures decide a
 linear claim of the two (`ir/dgrid.go`, [doubleclaim](../../gauntlet/results/doubleclaim-2026-12-24.md)). A product of doubles, and the host's double (§6.3), are terms of which nothing is known.
 

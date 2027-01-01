@@ -16,7 +16,8 @@ import (
 // usageAgreement compares, for every parameter of every definition of every program that loads on Go, the spec's usage 𝒰 on
 // the trees (core.UsageEnv, abstract.md §8.1: is the parameter used on every path that ends) with the evaluator's own walk
 // (everyPath, with no arm staging proves dead). It answers the pairs that disagree, and how many it compared.
-func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
+// With first it ends at the first program with a disagreement that is no handing on: a planted fault is seen by one.
+func usageAgreement(t *testing.T, first bool) (disagree []string, params, programs int) {
 	t.Helper()
 	tg, err := emit.LoadTargetLayers("go", []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
 	if err != nil {
@@ -114,6 +115,9 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 				}
 			}
 			programs++
+			if first && slices.ContainsFunc(disagree, func(x string) bool { return !strings.HasSuffix(x, "handed on") }) {
+				return filepath.SkipAll
+			}
 			return nil
 		})
 	}
@@ -202,8 +206,8 @@ func handedOn(defs map[string]*core.Term, body *core.Term, depth, j int) bool {
 // evaluator to it. THE PLANTED FAULT counts one arm's use as every path's, and the walk says more than 𝒰 where nothing is
 // handed on.
 func TestTheEvaluatorsRelevanceIsUsages(t *testing.T) {
-	check := func() (bad []string, n, programs int) {
-		d, n, programs := usageAgreement(t)
+	check := func(first bool) (bad []string, n, programs int) {
+		d, n, programs := usageAgreement(t, first)
 		for _, x := range d {
 			if !strings.HasSuffix(x, "handed on") {
 				bad = append(bad, x)
@@ -211,7 +215,7 @@ func TestTheEvaluatorsRelevanceIsUsages(t *testing.T) {
 		}
 		return bad, n, programs
 	}
-	bad, n, programs := check()
+	bad, n, programs := check(false)
 	t.Logf("%d parameters of %d programs compared", n, programs)
 	for _, x := range bad {
 		t.Error(x)
@@ -223,14 +227,14 @@ func TestTheEvaluatorsRelevanceIsUsages(t *testing.T) {
 		return
 	}
 	PlantFillIsALoop = true
-	bad, _, _ = check()
+	bad, _, _ = check(true)
 	PlantFillIsALoop = false
 	if len(bad) == 0 {
 		t.Error("the filling loop read as a loop agrees too: no program's `var` is filled by its parameter")
 	}
 	PlantEveryPathOneArm = true
 	defer func() { PlantEveryPathOneArm = false }()
-	if bad, _, _ := check(); len(bad) == 0 {
+	if bad, _, _ := check(true); len(bad) == 0 {
 		t.Error("with one arm's use counted as every path's, nothing disagreed, so the test cannot see the walk")
 	}
 }

@@ -87,3 +87,18 @@ func TestAHostsAnswerIsInItsSetOfDecimals(t *testing.T) {
 		t.Error("with a host's answer taken for no double of its set nothing is refused")
 	}
 }
+
+// A HOST THAT IS NEARLY RIGHT SAYS HOW NEARLY (raylib's wall 23): a quotient within a share of the true one is a function of the host's with two ends, and what is known of it where it is used is those. It needs no word of its own, and `round(F, a ÷ b)` stays the one number.
+func TestAHostMaySayHowNearItIs(t *testing.T) {
+	ask := func(most string) error {
+		return genWith(t, "provides go hx {\n    pub fn over(a ∈ F64, b ∈ F64) (r ∈ F64) pure where 0 <= a && 1 <= b ensure (a ÷ b) * (1 - 1 ÷ 2^21) <= r && r <= (a ÷ b) * (1 + 1 ÷ 2^21) { host expr \"${a} / ${b}\" }\n}\n",
+			"use hx\nuse io\nuse os\nset Few = set { x ∈ F64 : 0 <= x && x <= "+most+" }\nfn part(n ∈ 0..100, d ∈ 1..9) (Few) { hx.over(round(F64, n), round(F64, d)) }\n"+
+				"export fn main() { n = len(os.Args()) % 9; io.print_int(if part(n, n + 1) >= 0 { 1 } else { 2 }) }\n")
+	}
+	if err := ask("100.0001"); err != nil {
+		t.Errorf("a quotient within a 2^21st part of one of 100 or less: %v", err)
+	}
+	if err := ask("100"); err == nil || !strings.Contains(err.Error(), "not proven") {
+		t.Errorf("it may be past 100 by a last digit, and is to be refused: %v", err)
+	}
+}

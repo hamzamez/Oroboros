@@ -294,17 +294,6 @@ func (d *doubles) declare() {
 		}
 	}
 	d.assumed()
-	d.f.Walk(func(r *Region) { // what the host says of its answers, a fact as its `ensure` is
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OCall && !PlantHostsNumbersPlain {
-				for _, v := range s.Res {
-					if b, _, ok := bounds(d.f.Types[v]); ok {
-						d.declared[v] = b
-					}
-				}
-			}
-		}
-	})
 	d.results = make([]rv, len(d.f.Results))
 	d.hasRes = make([]bool, len(d.f.Results))
 	for j, ty := range d.f.Results {
@@ -1752,11 +1741,7 @@ func (a *dfacts) stmt(s *Stmt) {
 			return
 		}
 		for _, v := range s.Res {
-			b, said := a.d.declared[v]
-			if !said {
-				b = rvF64
-			}
-			a.set(v, b)
+			a.set(v, rvF64)
 		}
 		if q := a.d.tg.Prims.At(s.Name); res >= 0 && q.Kind == "stmt" && q.Value < len(s.Args) && q.Value < len(q.Names) && !PlantGivenTableForgotten {
 			// THE TABLE IT WAS GIVEN, AS IT STANDS AFTER: of what it held, where the declaration says that is all it holds

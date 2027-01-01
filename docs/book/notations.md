@@ -1,4 +1,4 @@
-# 50. Notations
+# 58. Notations
 
 This chapter is about *text* written in another language, inside your own program.
 
@@ -27,7 +27,7 @@ docs/book/notations.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
-## 50.1 A path that is not a path
+## 58.1 A path that is not a path
 
 A program wants to print the name of a file on Windows:
 
@@ -57,7 +57,7 @@ more than one language. People count them with a finger on the screen.
 
 The cure here is to stop asking the string to be two things. A library module, `text`, gives a
 notation of the same name, which takes a block and answers its text, with nothing in it read as
-anything else. (The `(text)` on the `use` line asks for the short name. [§50.3](#a-notation-of-your-own) comes to it.)
+anything else. (The `(text)` on the `use` line asks for the short name. [§58.3](#a-notation-of-your-own) comes to it.)
 
 <!-- file docs/book/code/notation/raw.oro -->
 ```oro
@@ -93,7 +93,7 @@ written.
 
 ---
 
-## 50.2 The block
+## 58.2 The block
 
 A block is text between two marks, and there are no escapes in it. A backslash is a backslash and
 a quote is a quote. Since nothing inside can be escaped, the only question is where the block
@@ -118,7 +118,7 @@ kept the two spaces that only its middle line had.
 
 ---
 
-## 50.3 A notation of your own
+## 58.3 A notation of your own
 
 `text` is not built into the language. It is one line in a library file, and anyone can write
 another. The year a film was made is written at the end of its credits in Roman numerals, a
@@ -257,7 +257,7 @@ adds a notation takes no word from anyone.
 
 ---
 
-## 50.4 What a notation may not do
+## 58.4 What a notation may not do
 
 A function called in the ordinary way would have given the same Go here, because the compiler
 runs whatever it can. The word `notation` adds a promise the ordinary call does not make: **the
@@ -333,7 +333,7 @@ notation its name is short already, as every name is in its own file.
 
 ---
 
-## 50.5 A picture, and an argument
+## 58.5 A picture, and an argument
 
 A number is the smallest thing a notation can answer. Here are two that do more.
 
@@ -467,12 +467,12 @@ oro: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a
 
 ---
 
-## 50.6 A text that is wrong
+## 58.6 A text that is wrong
 
-`roman` in [§50.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
+`roman` in [§58.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
 no Roman numeral is worth 0, so `numerals.roman { MMXXVJ }`, with a slip of the finger at the end, is
 2025, and the program is wrong by one year without a word from anyone. A notation that accepts
-every text has moved the problem of [§50.1](#a-path-that-is-not-a-path) and not solved it.
+every text has moved the problem of [§58.1](#a-path-that-is-not-a-path) and not solved it.
 
 [Chapter 23](failures.md) gave failure a shape: a `Result`, which is `'ok` with the answer or `'err` with the
 reason. A notation may answer one, and then **the program gets the answer and the compiler gets
@@ -549,7 +549,7 @@ export fn main() {
 
 ---
 
-## 50.7 A grammar
+## 58.7 A grammar
 
 Now the notation this construct was built for.
 
@@ -736,7 +736,7 @@ again at a loop the count does not vouch for, and this is one.
 
 ### A grammar that is wrong
 
-A grammar is a text in a notation, so [§50.6](#a-text-that-is-wrong) applies to it. An extra parenthesis:
+A grammar is a text in a notation, so [§58.6](#a-text-that-is-wrong) applies to it. An extra parenthesis:
 
 <!-- file docs/book/code/notation/no-grammar.oro -->
 ```oro
@@ -780,7 +780,7 @@ of a program that no test happens to reach.
 
 ---
 
-## 50.8 JSON in nine lines
+## 58.8 JSON in nine lines
 
 JSON is the format most data on the internet travels in. Its inventor, Douglas Crockford, liked
 to say that its grammar fits on the back of a business card. Here it is:
@@ -853,7 +853,7 @@ each need a backslash inside a string. In a `text #{ … }#` block they are just
 
 ---
 
-## 50.9 A block that uses the program's names
+## 58.9 A block that uses the program's names
 
 A greeting is a text with holes in it, and what goes in the holes is the program's. Every notation
 so far reads its block and answers a value, and has never heard of the program around it. So a
@@ -1149,4 +1149,4 @@ still move, and it is not shown here.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations). What other languages do about it is in [Coming from another language](languages.md#notations).
 
-Next: [chapter 48](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.
+Next: [chapter 55](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.

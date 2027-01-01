@@ -1,11 +1,11 @@
-# 48. State machines
+# 55. State machines
 
 The programs so far computed an answer and stopped. Many programs do not. They wait, something
 happens, they change what they remember, and they wait again. Most programs that matter are like
 that: a lift, a lock, a bank, a protocol between two computers. This chapter is about writing such a program so that
 the compiler can check *what it will never do*, on every run, however long.
 
-It needs no new word of the language. Everything here is chapters [11](data.md), [13](records.md) and [45](claims.md) to 22, used on
+It needs no new word of the language. Everything here is chapters [11](data.md), [13](records.md) and [44](claims.md) to [54](sorted.md), used on
 one shape of program.
 
 > **A machine is a set of states and a step.** The step is a function from the state now, and what
@@ -16,9 +16,8 @@ one shape of program.
 Every block below is checked: `go run docs/book/check.go docs/book/machines.md` re-runs it.
 Checked 2026-12-23.
 
----
 
-## 48.1 A state and a step
+## 55.1 A state and a step
 
 A turnstile at a station is locked until someone pays. A coin opens it. A push lets one person
 through and locks it again. That is the whole machine, and it has two states and two things that
@@ -101,9 +100,7 @@ oro: step, line 5: case on Event is not exhaustive: push is unmatched. Add it a 
 "What if someone pushes a locked gate?" is the question whoever wrote this did not ask. In most
 languages the program would find out at the station.
 
----
-
-## 48.2 The states are a set, and the set is a claim
+## 55.2 The states are a set, and the set is a claim
 
 Leslie Lamport's book on specifying systems (2002) opens its examples with a clock that shows
 only the hour. It is the smallest machine with a number in it, and it is enough to show the first
@@ -123,7 +120,7 @@ export fn after(h ∈ 1..12) (Int) { next(h) }
 oro: next, line 3: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
 ```
 
-There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and [chapter 45](claims.md)'s rule is
+There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and [chapter 44](claims.md)'s rule is
 that a header's result is a claim the compiler proves or refuses. The step after twelve was
 forgotten:
 
@@ -157,12 +154,10 @@ hour, tick it a million times, and it shows an hour. Nobody ran it a million tim
 two steps long. The clock starts in the set. Every step from inside the set lands inside the set.
 So it never leaves.
 
-That argument has a name, **induction**, and [chapter 47](induction.md) used it on numbers. Here it is used on
+That argument has a name, **induction**, and [chapter 52](induction.md) used it on numbers. Here it is used on
 time. The rest of this chapter is the same argument with stronger claims in place of "is an hour".
 
----
-
-## 48.3 A choice from outside
+## 55.3 A choice from outside
 
 In the film *Die Hard with a Vengeance* (1995), John McClane and Zeus Carver stand at a fountain
 with a bomb, a 3-gallon jug and a 5-gallon jug. The bomb stops if exactly 4 gallons are put on its
@@ -238,9 +233,7 @@ small and 4 in the big, the big jug would hold 7. The compiler did not try that 
 the correct `step` for all 24 states and all 6 actions at once, by arithmetic on `least`, and could
 not prove this one.
 
----
-
-## 48.4 Something every step keeps
+## 55.4 Something every step keeps
 
 A set of states says where each number may be. The interesting claims say how the numbers stand
 *to each other*. A bank with two accounts moves money between them, and whatever else happens,
@@ -371,7 +364,7 @@ func MachinesDay(v0 []uint16) int {
 Two things happened that the source does not show.
 
 **The compiler found the loop's invariant itself.** Each trip calls `pay`, and `pay` requires the
-total to be 1000. The loop never says it is. [Chapter 45](claims.md) [§45.5](claims.md#where-facts-come-from) showed the compiler looking for a
+total to be 1000. The loop never says it is. [Chapter 44](claims.md) [§45.2](facts.md#where-facts-come-from) showed the compiler looking for a
 fact that holds at a loop's start and is kept by each trip; here the fact it needed was written on
 `pay`'s own header, on both sides, so it tried that and it held. You may write `invariant s.a +
 s.b == 1000` on the loop, and where the fact a loop needs is on no header you will have to.
@@ -380,9 +373,7 @@ s.b == 1000` on the loop, and where the fact a loop needs is on no header you wi
 computes it. The invariant was used to prove the program and then, like every claim, it was erased.
 A checked machine costs what an unchecked one costs.
 
----
-
-## 48.5 True, and still not kept
+## 55.5 True, and still not kept
 
 Two programs share a printer, or a file, or a beam of radiation. Only one may use it at a time.
 Edsger Dijkstra posed this problem in 1965, in a paper of a single page, and it has been called
@@ -398,10 +389,10 @@ on the program alone.
 
 Here is the simplest cure, a lock, as a machine. Each of two processes, `a` and `b`, is idle,
 waiting, or in its critical section. A process asks; it enters if the lock is free, and takes it;
-it leaves, and frees it. Which process moves next is not the machine's choice, so by [§48.3](#a-choice-from-outside) it is an
+it leaves, and frees it. Which process moves next is not the machine's choice, so by [§55.3](#a-choice-from-outside) it is an
 argument, `who`.
 
-The claim wanted is that the two are never in their critical sections together. Write it as [§48.4](#something-every-step-keeps)
+The claim wanted is that the two are never in their critical sections together. Write it as [§55.4](#something-every-step-keeps)
 wrote the bank's:
 
 <!-- file docs/book/code/machines/no-lock.oro -->
@@ -514,7 +505,7 @@ whole, two sentences about three fields, and tries it as the loop's invariant: i
 first state, where both are idle and the lock is free, and `step`'s `ensure` gives it of the next.
 So the full argument is there, though you wrote it once: the first state satisfies the invariant,
 `step` keeps it, and the loop that runs the machine carries it from one trip to the next. An
-`invariant` line is for a fact no header states, as in [§48.7](#every-run-at-once)'s ledger.
+`invariant` line is for a fact no header states, as in [§56.1](runs.md#every-run-at-once)'s ledger.
 
 ### Three bugs
 
@@ -549,9 +540,7 @@ The third bug is a process that leaves without freeing the lock. It does not bre
 invariant's first half at all: nobody is ever inside together, because after the first visit nobody
 is ever inside again. That is a different kind of fault, and the next section's.
 
----
-
-## 48.6 Nothing gets stuck
+## 55.6 Nothing gets stuck
 
 "Never both inside" is satisfied by a machine that does nothing. A lock must also let someone
 through. The least one can ask is that the machine is never *stuck*: in every state it can be in,
@@ -607,409 +596,6 @@ oro: somebody, line 19: the body does not establish its `ensure`, r
 Both waiting, the lock taken, nobody inside to free it: neither can move, and the claim that
 somebody can is refused.
 
----
-
-## 48.7 Every run at once
-
-So far the argument "it starts true and every step keeps it, so it is always true" has been made
-in prose, by this book. [Chapter 47](induction.md) has the means to make it a theorem the compiler checks: a
-function of the logic to say what a run *is*, and a theorem to prove something of every run by
-induction.
-
-A run of the bank is a table of payments. Account `a` after the first n of them is defined the way
-[chapter 47](induction.md) defined a sum: after none, 1000; after n, what one more payment does to what was there
-after n − 1.
-
-<!-- file docs/book/code/machines/always.oro -->
-```oro
-use io
-
-// account a after the first n payments of a behaviour: it starts with 1000, and a payment it cannot make is skipped
-fn left(pays ∈ Array(0..1000), n ∈ Nat) (Int) {
-    if n == 0 { 1000 } else { if pays[n - 1] <= left(pays, n - 1) { left(pays, n - 1) - pays[n - 1] } else { left(pays, n - 1) } }
-}
-
-// in every behaviour, at every step, the account is between 0 and 1000
-fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) <= 1000 {
-    if n > 0 { assert always(pays, n - 1) }
-}
-
-// the program: the same machine, run
-fn run(pays ∈ Array(0..1000)) (r ∈ 0..1000) ensure r == left(pays, len(pays)) {
-    loop i = 0, a = 1000 invariant 0 <= i && i <= len(pays) && a == left(pays, i) {
-        i >= len(pays) -> { assert always(pays, len(pays)); a }
-        pays[i] <= a -> again(i + 1, a - pays[i])
-        else -> again(i + 1, a)
-    }
-}
-
-export fn main() { io.print_int(run(array { 300, 900, 200 })) }
-```
-
-<!-- run go docs/book/code/machines/always.oro -->
-```
-500
-```
-
-Three things are stated, and each is proven.
-
-- `left` says what the machine does, as mathematics. It is never run.
-- `always` says that for **every** table of payments and **every** n, the account is within its
-  bounds. The proof is one line: it holds after n steps because it held after n − 1. No table was
-  tried. A tool that explores runs one by one could not do this, because there is no longest run.
-- `run` is the loop a machine would actually execute, and its `ensure` says it computes exactly
-  `left`. So what was proven of the mathematics is proven of the program.
-
-And a claim that is slightly too strong fails where it should, at the very first state:
-
-<!-- part docs/book/code/machines/no-always.oro -->
-```oro
-fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <= left(pays, n) && left(pays, n) < 1000 {
-```
-
-<!-- gen go docs/book/code/machines/no-always.oro -->
-```
-oro: always, line 10: the body does not establish its `ensure`, left(pays, n) < 1000, which does not hold
-```
-
-Before anything is paid, the account holds exactly 1000.
-
----
-
-## 48.8 One machine in place of another
-
-The owner asked for an hour clock, [§48.2](#the-states-are-a-set-and-the-set-is-a-claim)'s. What the engineer built counts the hours since it was
-switched on, in one growing number, and computes what to show. Is the thing that was built the
-thing that was asked for?
-
-It is if every step of the one, looked at through its face, is a step of the other:
-
-<!-- file docs/book/code/machines/ticks.oro -->
-```oro
-use io
-
-// what the owner asked for: an hour clock
-set Hour = 1..12
-fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
-
-// what was built: a count of the hours since it was started, and what its face shows
-fn shown(count ∈ 0..10^9) (Hour) { count % 12 + 1 }
-
-// one tick of the count is one step of the clock
-fn tick(count ∈ 0..10^9 - 1) (t ∈ 0..10^9) ensure shown(t) == next(shown(count)) { count + 1 }
-
-export fn main() { io.print_int(shown(tick(tick(10)))) }
-```
-
-<!-- run go docs/book/code/machines/ticks.oro -->
-```
-1
-```
-
-`tick`'s `ensure` is the whole statement: showing the count after a tick is the same as showing
-it before and then advancing the clock. `shown` is the map from the machine that was built to the
-machine that was asked for, and the claim says the map carries steps to steps. A count that
-advanced by two would show a clock that skips, and is refused:
-
-<!-- part docs/book/code/machines/no-ticks.oro -->
-```oro
-fn tick(count ∈ 0..10^9 - 2) (t ∈ 0..10^9) ensure shown(t) == next(shown(count)) { count + 2 }
-```
-
-<!-- gen go docs/book/code/machines/no-ticks.oro -->
-```
-oro: tick, line 11: the body does not establish its `ensure`, shown(t) == next(shown(count))
-```
-
-### A step that shows nothing
-
-A real clock counts something faster than hours. Count minutes, and fifty-nine ticks in sixty
-leave the face as it was. Demand that every tick advance the hour and the claim is false:
-
-<!-- part docs/book/code/machines/no-minutes.oro -->
-```oro
-fn tick(minutes ∈ 0..10^9 - 1) (t ∈ 0..10^9)
-    ensure shown(t) == next(shown(minutes))
-{ minutes + 1 }
-```
-
-<!-- gen go docs/book/code/machines/no-minutes.oro -->
-```
-oro: tick, line 11: the body does not establish its `ensure`, shown(t) == next(shown(minutes))
-```
-
-The right statement allows a step of the finer machine to be *no step* of the coarser one:
-
-<!-- file docs/book/code/machines/minutes.oro -->
-```oro
-use io
-
-set Hour = 1..12
-fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
-
-// a count of minutes: most of its ticks leave the hour where it was
-fn shown(minutes ∈ 0..10^9) (Hour) { minutes / 60 % 12 + 1 }
-
-fn tick(minutes ∈ 0..10^9 - 1) (t ∈ 0..10^9)
-    ensure shown(t) == shown(minutes) || shown(t) == next(shown(minutes))
-{ minutes + 1 }
-
-export fn main() {
-    io.print_int(shown(tick(58)))
-    io.print_int(shown(tick(59)))
-}
-```
-
-<!-- run go docs/book/code/machines/minutes.oro -->
-```
-1
-2
-```
-
-Minute 58 to 59 leaves the hour at 1, and 59 to 60 moves it to 2. Either the face is unchanged or
-it advanced by one hour, on every tick of a billion. Lamport's name for the unchanged case is a
-*stuttering* step, and he built his whole method so that a specification always allows them, for
-this reason: any machine, looked at closely enough, is made of steps that its description does not
-mention.
-
----
-
-## 48.9 Looking at every state
-
-Back to the fountain. Suppose the plan of [§48.3](#a-choice-from-outside) had not occurred to anyone, and the question were
-whether 4 gallons can be measured at all. Try the tool of this chapter: claim the big jug *never*
-holds 4, as something every step keeps.
-
-<!-- part docs/book/code/machines/no-never.oro -->
-```oro
-// the claim that the big jug never holds 4, written as something every step keeps
-fn step(s ∈ Jugs, a ∈ Act) (t ∈ Jugs) where s.big != 4 ensure t.big != 4 {
-```
-
-<!-- gen go docs/book/code/machines/no-never.oro -->
-```
-oro: step, line 8: the body does not establish its `ensure`, result.big != 4
-```
-
-Refused. But [§48.5](#true-and-still-not-kept) taught what that is worth: a refusal says the claim is *not kept*, which is not
-the same as *false*. Some state with something other than 4 in the big jug steps to one with 4.
-Whether the machine ever reaches that state, from two empty jugs, the refusal does not say. For the
-lock the answer was "no, say more". Here nobody knows what more to say.
-
-There is another way to settle it, and it needs no cleverness. The jugs have 4 × 6 = 24 states.
-Look at all of them. Start from the empty jugs; find every state one step away; then every state
-one step from those; and stop when a round finds nothing new.
-
-<!-- part docs/book/code/machines/search.oro -->
-```oro
-fn act(k ∈ 0..5) (Act) {
-    case { k == 0 -> 'fill_small; k == 1 -> 'fill_big; k == 2 -> 'empty_small; k == 3 -> 'empty_big; k == 4 -> 'small_to_big; else -> 'big_to_small }
-}
-
-// Every state that can be reached from two empty jugs, a round at a time. A state is numbered
-// small * 6 + big, and reached[c] is the round that first reached state c, or -1.
-// The answer is the fewest steps after which the big jug holds `goal`, or -1 if it never does.
-fn fewest(goal ∈ 0..9) (-1..24) {
-    var reached := array { -1 : _ ∈ 0..23 }
-    reached[0] := 0
-    loop depth = 0 {
-        depth >= 24 -> -1
-        else -> {
-            found = loop c = 0, found = false {
-                c >= 24 -> found
-                reached[c] != depth -> again(c + 1, found)
-                else -> {
-                    s = record { small : c / 6, big : c % 6 }
-                    loop k = 0 {
-                        k >= 6 -> ()
-                        else -> {
-                            n = step(s, act(k))
-                            code = n.small * 6 + n.big
-                            if reached[code] < 0 { reached[code] := depth + 1 }
-                            again(k + 1)
-                        }
-                    }
-                    again(c + 1, found || s.big == goal)
-                }
-            }
-            if found { depth } else { again(depth + 1) }
-        }
-    }
-}
-
-export fn main() {
-    io.print_int(fewest(4))
-    io.print_int(fewest(2))
-    io.print_int(fewest(6))
-}
-```
-
-<!-- run go docs/book/code/machines/search.oro -->
-```
-6
-2
--1
-```
-
-The file's `Jugs`, `Act` and `step` are [§48.3](#a-choice-from-outside)'s, unchanged. The search treats `step` as what it
-is, a function, and calls it on every state it has found with every action there is. Four gallons
-are six steps away, so the film's plan is as short as any. Two gallons take two steps. Six gallons
-never happen, which the set `0..5` could have told us.
-
-So "the big jug never holds 4" is false, with a number to show for it, and "it never holds 6" is
-true, because every state the machine can reach was looked at. Nothing was proven by argument.
-Everything was checked by visiting.
-
-This is **model checking**. Edmund Clarke and Allen Emerson in the United States, and Jean-Pierre
-Queille and Joseph Sifakis in France, came to it independently around 1981, and Clarke, Emerson and
-Sifakis received the Turing Award for it in 2007. It finds what people do not. Engineers at Amazon
-wrote in 2015 that a model of one of their databases, checked this way, showed a fault in its
-replication whose shortest path from the start was 35 steps long. Nobody draws a 35-step path on a
-whiteboard.
-
-The two methods of this chapter have opposite strengths:
-
-| | an invariant, proven | every state, visited |
-|---|---|---|
-| how many states | any number, even without end | as many as fit in memory |
-| what you must supply | the invariant, which may take thought | nothing but the machine |
-| when the claim is false | "not kept", and no more | the state, and how far away it is |
-| when the claim is true | a proof for every size | a result for this size |
-
-They are used together. Search a small machine until the claim survives, then look for the
-invariant that makes it true of the large one.
-
----
-
-## 48.10 The search, while compiling
-
-`search.oro` finds its answer when the program runs. But the machine, the start and the goal are
-all in the source. [Chapter 50](notations.md) has the means to ask the question earlier: a notation is computed
-while compiling, and may refuse its text.
-
-Put the machine and the search in a module, and give it two notations:
-
-<!-- part docs/book/code/machines/diehard.oro -->
-```oro
-// steps { 4 }: the fewest steps until the big jug holds 4
-pub notation steps(w ∈ String) (Int) { fewest(digit(w)) }
-
-// never { 4 }: the claim that the big jug never holds 4, asked of every state that can be reached
-pub notation never(w ∈ String) {
-    d = fewest(digit(w))
-    if d < 0 { result.'ok(0) } else { result.'err((0, "the big jug holds it after " ++ decimal(d) ++ " steps")) }
-}
-```
-
-`digit` reads the block's one digit, and the rest of the module is [§48.9](#looking-at-every-state)'s, word for word. A
-program uses them like any notation:
-
-<!-- file docs/book/code/machines/plan.oro -->
-```oro
-use diehard
-use io
-
-export fn main() {
-    io.print_int(diehard.steps { 4 })
-    io.print_int(diehard.never { 6 })
-}
-```
-
-<!-- gen go docs/book/code/machines/plan.oro -->
-```go
-…
-func MachinesMain() {
-    fmt.Println("6")
-    fmt.Println("0")
-    return
-}
-```
-
-The whole search ran inside the compiler. What is left is the digit 6 in a string. And a claim
-that is false does not print a wrong number at run time. It stops the build:
-
-<!-- file docs/book/code/machines/no-plan.oro -->
-```oro
-use diehard
-use io
-
-export fn main() {
-    io.print_int(diehard.never { 4 })
-}
-```
-
-<!-- gen go docs/book/code/machines/no-plan.oro -->
-```
-oro: main, line 5: the notation's text is refused at line 5, column 33, `4`: the big jug holds it after 6 steps
-```
-
-A model checker, of this one machine, written as a library, whose verdict is a compile error at
-the line that made the claim. A program that ships with `diehard.never { 6 }` in it was built by
-a compiler that had looked.
-
----
-
-## 48.11 It gets there
-
-Everything so far has the form "something bad never happens": never thirteen o'clock, never two
-inside, never a lost coin. Lamport named these **safety** properties in 1977, and in the same
-paper named the other kind: **liveness**, "something good eventually happens". The lift arrives.
-The waiting process gets in. The message is delivered. Bowen Alpern and Fred Schneider showed in
-1985 that every property of a machine's runs is one of each kind, joined by "and".
-
-The two kinds are proven differently, and this language is much stronger on the first. Here is
-what it has for the second. A lift is called from one floor to another:
-
-<!-- file docs/book/code/machines/lift.oro -->
-```oro
-// a lift at floor `at`, called to floor `to`
-fn ride(at ∈ 0..100, to ∈ 0..100) (r ∈ 0..100) ensure r == to {
-    up = loop f = at { f < to -> again(f + 1); else -> f }
-    loop f = up { f > to -> again(f - 1); else -> f }
-}
-
-export fn call(at ∈ 0..100, to ∈ 0..100) (0..100) { ride(at, to) }
-```
-
-<!-- gen go docs/book/code/machines/lift.oro -->
-```
-note: call: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
-…
-```
-
-"It gets there" is two facts. `ensure r == to` says that *if* the ride ends, it ends at the right
-floor. That is safety, and it is proven or refused like every claim of this chapter. And *2 of 2
-loop(s) proven terminating* says the ride ends: [chapter 9](loop.md)'s measure, a whole number that shrinks
-each trip and has a floor, here the distance still to go.
-
-Now a lift whose way down goes up:
-
-<!-- part docs/book/code/machines/lost.oro -->
-```oro
-    loop f = up { f > to -> again(f + 1); else -> f }
-```
-
-<!-- gen go docs/book/code/machines/lost.oro -->
-```
-note: call: 1 operation(s) past every word and the double word, held exactly: f + 1
-note: call: 2 operation(s) in arbitrary precision
-note: call: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
-…
-```
-
-It compiles. `ensure r == to` is still true, for the plain reason that a ride which never ends
-never ends at the wrong floor. What changed is the count, *1 of 2*, and a floor number that the
-compiler now holds as an integer of any size, because it has no bound. **A loop that is not proven
-to end is counted, not refused** ([chapter 9](loop.md) [§10.3](loop-trust.md#does-it-stop)). For a machine, read that count as you would
-read a refusal.
-
-That is the whole of what the language says about "eventually" today. It cannot say "if `b` keeps
-getting turns, `b` gets in", because that is a statement about an endless run and about a scheduler
-being fair, and the language has no way to state either. For the lock of [§48.5](#true-and-still-not-kept) the honest summary
-is: proven never to let two in, proven never to be stuck, and not proven to be fair to `b`.
-
----
-
 ## What to remember
 
 - **A machine is a set of states and a step function.** A loop holds the state and hands it back.
@@ -1023,18 +609,9 @@ is: proven never to let two in, proven never to be stuck, and not proven to be f
   allows, reachable or not. Add the fact that made you believe the claim.
 - **Not stuck** is a function that tries every move, with `ensure` that one of them changes
   something.
-- **Every run at once**: a function of the logic for the state after n steps, and a theorem by
-  induction.
-- **One machine stands for another** when a map from its states carries each of its steps to a
-  step of the other, or to no step at all.
-- **A small machine can be searched whole**, and a notation runs the search while compiling, so a
-  false claim is a refusal at its line.
-- **Safety is proven or refused. "It ends" is counted.** Nothing is said yet about fairness or
-  "eventually" in a run without end.
 
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines). What other languages do about it is in [Coming from another language](languages.md#state-machines).
 
-Next: [chapter 52](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
-function so that the compiler can check what you say about it.
+Next: [chapter 56](runs.md), Every run at once.

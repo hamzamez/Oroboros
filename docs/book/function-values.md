@@ -149,9 +149,9 @@ compiled as one, and is no value of the program's:
 
 - a λ at a host's callback parameter, applied only during the call, as Go's `strings.Map` applies its
   mapping to each character and a sort its comparator, on every target
-  ([chapter 52](targets.md), [§52.6](targets.md#a-function-the-host-calls));
+  ([chapter 60](targets.md), [§60.6](targets.md#a-function-the-host-calls));
 - a window procedure, a λ at a field of a struct that Windows calls with each message
-  ([chapter 55](c.md), [§55.7](c.md#a-function-windows-calls)).
+  ([chapter 63](c.md), [§63.7](c.md#a-function-windows-calls)).
 
 Both are written where the host takes them, so nothing has to remember a run-time value the host
 cannot see: what the λ reads from around it is handed to the host's function along with it.
@@ -291,7 +291,7 @@ A refusal like this one has four lines.
 
 The last two are there when the compiler finds such values and can run the function at them, which is
 often and not always. Where they are missing, read `known:`. The fix is to make that line say more, or to
-change the program. ([Chapter 45](claims.md) is about how the compiler uses what it knows, and about the case where
+change the program. ([Chapter 44](claims.md) is about how the compiler uses what it knows, and about the case where
 the last line says the opposite.)
 
 `first` throws its second argument away, and the program is refused all the same. The division
@@ -341,7 +341,7 @@ it recursion in a calculus that has none. Since the compiler runs the program, a
 never finishes being run is one that cannot be compiled, and the compiler stops when its calls are
 nested too deep and says which function it was calling. A *named* function that mentions
 its own name is refused before staging starts ([chapter 32](def.md)). Repetition is `loop`, not
-self-reference. ([Chapter 47](induction.md) has functions that do mention themselves. They belong to proofs, and no
+self-reference. ([Chapter 52](induction.md) has functions that do mention themselves. They belong to proofs, and no
 program ever runs one.)
 
 ## 30.4 A λ carries a header

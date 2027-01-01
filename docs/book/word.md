@@ -71,7 +71,7 @@ Interval arithmetic is from Ramon Moore's work on numerical error (1966). Using 
 facts about a program without running it is the founding example of **abstract interpretation**
 (Patrick and Radhia Cousot, 1977): run the program not on numbers but on *descriptions* of
 numbers, here "somewhere between lo and hi", and whatever holds of the description holds of
-every run. The compiler has finer tools than intervals, and [chapter 45](claims.md) is about
+every run. The compiler has finer tools than intervals, and [chapter 44](claims.md) is about
 them. Most of the time intervals are enough.
 
 ## 36.2 A test says how a number is held
@@ -320,8 +320,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size ([chapter 55](c.md),
-[§55.10](c.md#your-own-functions-called-from-c), has the
+a Windows program's callers are C's, and C has no integer of any size ([chapter 63](c.md),
+[§63.10](c.md#your-own-functions-called-from-c), has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->

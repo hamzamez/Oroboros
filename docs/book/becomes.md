@@ -610,4 +610,4 @@ program put it. Only a rule that does nothing is free to wait until it is read.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants).
 
-Next: Part 3, Proving, which begins with [chapter 44](stops.md).
+Next: Part 3, Proving, which begins with [chapter 44](claims.md).

@@ -4,7 +4,7 @@
     { "title": "Before the bricks", "chapters": ["compiling", "tour"] },
     { "title": "1. Writing programs", "chapters": ["functions", "order", "choice", "integers", "refusals", "numbers", "text", "loop", "loop-trust", "data", "option", "records", "tables", "table-work", "search", "rows", "state", "buffers", "lending", "maps", "map-values", "failures", "results", "modules", "whole", "words"] },
     { "title": "2. Under the program", "chapters": ["staging", "scope", "function-values", "church", "def", "modules-staged", "effects", "choice-staged", "word", "unsigned", "bits", "wrap", "doubles", "double-text", "text-under", "becomes"] },
-    { "title": "3. Proving", "chapters": ["stops", "claims", "proofs", "induction", "machines"] },
+    { "title": "3. Proving", "chapters": ["claims", "facts", "proofs", "stops", "table-claims", "function-sets", "edge", "type-set", "induction", "sums", "sorted", "machines", "runs"] },
     { "title": "4. Larger designs", "chapters": ["every-set", "notations", "processes"] },
     { "title": "5. Hosts and targets", "chapters": ["targets", "printer", "memory", "c"] }
   ],

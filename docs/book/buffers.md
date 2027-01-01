@@ -683,7 +683,7 @@ remainders. It only works because a store can land anywhere: crossing out the mu
 writes positions 49, 56, 63, …, scattered across the table.
 
 Two sentences above were reasons, why `cross` may start at `i * i` and why `sieve` may stop early, and you
-took them on trust. [Chapter 47](induction.md) ends with this program and a proof of both.
+took them on trust. [Chapter 52](induction.md) ends with this program and a proof of both.
 
 ## 19.4 A buffer and a count
 

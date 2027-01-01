@@ -334,7 +334,7 @@ On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C cal
 ```
 
 So a table of a million floats takes four megabytes there and not eight, and it can be handed to a
-C function that asks for a `float *` as it stands. [Chapter 55](c.md) does that.
+C function that asks for a `float *` as it stands. [Chapter 63](c.md) does that.
 
 ### One function for any kind of table
 
@@ -484,7 +484,7 @@ Grace
 Here the compiler knew `len(names)`. Where a table arrives when the program runs, its length is
 known only then, and `0..len(names) - 1` is still a set that may be given. What the caller owes
 is the same, that every entry is in it, and saying *that* of a table whose entries are not known
-takes a claim about all of them, which is [chapter 46](proofs.md)'s ([§46.11](proofs.md#a-type-is-a-set)).
+takes a claim about all of them, which is [chapter 46](proofs.md)'s ([§51.1](type-set.md#a-type-is-a-set)).
 
 A set is given to a function only while compiling. An `export` cannot ask for one, since no
 program in another language has a set to give.

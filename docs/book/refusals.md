@@ -379,7 +379,7 @@ func IntegersGrows(v0 int, v1 int) int {
 }
 ```
 
-Chapters [45](claims.md) and [46](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
+Chapters [44](claims.md) and [46](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
 "there is".
 
 **An entry point's parameters need their sets.** A function used only inside the program takes
@@ -431,9 +431,9 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 oro: double, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
-How harder claims are proven is [chapter 45](claims.md). Most claims live on a function, in its
+How harder claims are proven is [chapter 44](claims.md). Most claims live on a function, in its
 header. A binding may carry one too, as `half ∈ 0..cap` did in [§5.3](integers.md#a-range-is-a-set), and so may a loop and a point in a
-body (chapters [45](claims.md) and [46](proofs.md)). An expression carries none: there are no casts to write.
+body (chapters [44](claims.md) and [46](proofs.md)). An expression carries none: there are no casts to write.
 
 ## 6.6 Three ways to clear a refusal
 
@@ -502,7 +502,7 @@ panic: `/`'s `where` is false at a call: `/` requires people != 0, which does no
 …
 ```
 
-Where a value must be held in a word, as a host's own function asks ([chapter 52](targets.md)), the test is
+Where a value must be held in a word, as a host's own function asks ([chapter 60](targets.md)), the test is
 the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
 unproven, is refused with the flag as without it: there is nothing to wait for.
 

@@ -285,7 +285,7 @@ oro: make: a function is a value of staging, and here the program would hold one
 **4. Proving the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims.
 During staging each became a line of its own in what was written down: *this must hold here.*
 Now the compiler proves each one or refuses the program. (A flag, `-checked`, asks for a third
-ending: what is not proven is tested while the program runs. [§1.13](tour.md#modules-and-the-host) shows it and [§46.10](proofs.md#sound-and-not-complete) explains
+ending: what is not proven is tested while the program runs. [§1.13](tour.md#modules-and-the-host) shows it and [§50.2](edge.md#sound-and-not-complete) explains
 it.) This one says the result is at most 150,
 and `n * 2` reaches 200:
 
@@ -365,7 +365,7 @@ below has an `int` parameter, since `n` fits one, and a `long` result, since the
 `Int`.
 
 **6. Printing.** One printer per host writes the IR as that host's source. Four are the compiler's own. A target
-may name another, a program in this language, which [chapter 53](printer.md) writes:
+may name another, a program in this language, which [chapter 61](printer.md) writes:
 
 <!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
@@ -568,7 +568,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is [chapter 55](c.md) [§55.10](c.md#your-own-functions-called-from-c)'s.
+**Windows.** A function exported for C callers is [chapter 63](c.md) [§63.10](c.md#your-own-functions-called-from-c)'s.
 
 ## 0.6 A project of your own
 

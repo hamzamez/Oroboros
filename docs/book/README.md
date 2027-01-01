@@ -102,20 +102,28 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | 42 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
 | 43 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
 | | **3. Proving** | |
-| 44 | [Does it stop?](stops.md) | what the compiler asks of a loop whose measure it does not see |
-| 45 | [Claims](claims.md) | how a header's sets are proven: intervals, facts, invariants |
-| 46 | [Proofs](proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
-| 47 | [Induction](induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
-| 48 | [State machines](machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| 44 | [Claims](claims.md) | three ways of knowing; what gets proven; the first method, intervals |
+| 45 | [Facts, and where they come from](facts.md) | the second method, facts, and how they combine; where facts come from; an invariant you state; a claim on a binding |
+| 46 | [`ensure`, `∀` and `assert`](proofs.md) | `ensure`, `∀` and `∃`, `assert`; the set of what a function gives back; claims about a function |
+| 47 | [Does it stop?](stops.md) | what the compiler asks of a loop whose measure it does not see, and how an invariant or an `assert` answers |
+| 48 | [Claims about tables](table-claims.md) | a `∀` over a table's positions; the search, proven; a table a function fills, and what it leaves alone |
+| 49 | [Sets of functions](function-sets.md) | a set of functions by its arrow; a record of functions with its laws; a law said once |
+| 50 | [The edge of the method](edge.md) | what the methods cannot prove; sound and not complete; what a proof costs |
+| 51 | [A type is a set](type-set.md) | a type is a set; `∪`, `∩` and `∖` on sets; a set given to a call |
+| 52 | [Theorems with names](induction.md) | a theorem is a function that answers `()`; a function that calls itself is the logic's; saying what a thing is |
+| 53 | [The sum of a table](sums.md) | a loop and its meaning; a fact about every sum; any operation, once; a power, quickly |
+| 54 | [A sort and a sieve, proven](sorted.md) | what a sort promises; a sort that never compares; the sieve, with nothing to trust; what a proof may not do |
+| 55 | [State machines](machines.md) | a state and a step; the states are a set; a claim every step keeps; true and still not kept; not stuck |
+| 56 | [Every run at once](runs.md) | every run at once; one machine for another; every state searched, while compiling; it gets there |
 | | **4. Larger designs** | |
-| 49 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
-| 50 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 51 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
+| 57 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
+| 58 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
+| 59 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
 | | **5. Hosts and targets** | |
-| 52 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 53 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
-| 54 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 55 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
+| 60 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
+| 61 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
+| 62 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
+| 63 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
 | | **Reference** | |
 | | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
 | | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |

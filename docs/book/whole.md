@@ -89,7 +89,7 @@ it that is a matter of law and not of arithmetic: which way a half-cent of tax r
 
 **Four `use` lines** ([chapter 25](modules.md)). Not one of them is the language. `io` prints, `os` reads
 files, `num` writes a number as text, `result` is the variant a fallible function returns.
-[Chapter 52](targets.md) showed what each is underneath: a folder with a file per target. This program
+[Chapter 60](targets.md) showed what each is underneath: a folder with a file per target. This program
 never says which target, and that is why it runs on every one that can read a file.
 
 **`cap_in = 2^16`** is a constant ([chapter 32](def.md)): a name for a number, computed while
@@ -128,7 +128,7 @@ Three things are packed into those six lines.
 
 - **`0.01` is one hundredth, exactly** ([chapter 7](numbers.md)). `digits * 0.01` is an exact decimal. No
   double is anywhere in this program.
-- **The header's sets are claims** (chapters [5](integers.md) and [45](claims.md)). `digits ∈ 0..10^7` and `places ∈
+- **The header's sets are claims** (chapters [5](integers.md) and [44](claims.md)). `digits ∈ 0..10^7` and `places ∈
   0..2` are obligations on whoever calls `price`. The loop must prove them, and [§26.5](#the-loop) shows
   how.
 - **The three arms give three different scales**: hundredths, tenths, units. The compiler
@@ -454,7 +454,7 @@ line to see what breaks is how you find which lines carry the proof.
 One honest note about the messages. Remove `digits < 10^6` and the refusal comes from far
 away, inside the library function that prints the result, which is the first place the
 too-large number gets somewhere it does not fit. The compiler tells you where the proof
-broke, and that is not always where the cause is. [Chapter 45](claims.md)'s advice applies: state what
+broke, and that is not always where the cause is. [Chapter 44](claims.md)'s advice applies: state what
 you believe near where you believe it, and the refusal moves there.
 
 ---
@@ -543,7 +543,7 @@ This book has taught what is decided and built. The repository holds a good deal
 lines, words and characters; `io/freq.oro` counts words and sorts them; `json/` reads JSON
 into a table of nodes; `hash/` computes the checksums of [chapter 38](bits.md) over a file; `big/`
 computes factorials, Fibonacci numbers and the digits of π, as many as you ask for; `lines/head.oro` is a
-command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of [chapter 47](induction.md) among them.
+command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of [chapter 52](induction.md) among them.
 Each is a few screens,
 and each leans on a chapter of this book harder than the chapter's own examples could.
 

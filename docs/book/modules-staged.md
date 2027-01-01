@@ -302,7 +302,7 @@ oro: docs/book/code/no-member.oro: run, line 3: module geometry has no member vo
 ```
 
 - **Private is the default.** A module's interface is exactly what it marks. `pub` goes on a
-  function, a value or a `set`, and on the two kinds of definition that [chapter 47](induction.md) adds for proofs.
+  function, a value or a `set`, and on the two kinds of definition that [chapter 52](induction.md) adds for proofs.
 - **`pub` controls only the outside view.** Inside the module every definition is in scope: a
   `pub` function may call a private one, and the private one is unfolded into the caller's code
   like any other.

@@ -184,7 +184,7 @@ func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
 Row 2, column 1 of a grid 3 wide is position 2 × 3 + 1 = 7. Every image, every spreadsheet
 and every matrix in every program is stored this way underneath. The position is tested
 against the length here because nothing says how long the table is. (If the header says that the grid
-has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 47](induction.md)
+has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 52](induction.md)
 shows why.)
 
 ## 17.2 Pairs in a table

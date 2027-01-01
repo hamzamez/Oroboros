@@ -603,8 +603,15 @@ func (d *desugarer) seq(pre []Expr, last *Term) *Term {
 }
 
 func (d *desugarer) monad(form string, items []Expr, body *Term) *Term {
-	return &Term{Kind: KApp, Kids: append(append([]*Term{Name(form)}, d.terms(items)...), body)}
+	kids := append([]*Term{Name(form)}, d.terms(items)...)
+	if len(items) > 1 && !PlantTryBinderShared { // its pattern binds in what follows as an arm's does, whatever the value's name is
+		kids[1], body = armApart(kids[1], body)
+	}
+	return &Term{Kind: KApp, Kids: append(kids, body)}
 }
+
+// PlantTryBinderShared leaves the pattern of a `try` under a binding of its name, as before (TestATrysBinderIsItsOwn).
+var PlantTryBinderShared bool
 
 // loop is ADR 0015's loop, or match.md's: the arms fold into a chain of `if`
 // over the state, a match arm's patterns becoming its guard and renaming its

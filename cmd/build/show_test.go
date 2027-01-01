@@ -137,7 +137,7 @@ export fn main() () {
 	core.PlantGridNoArgument = false
 	core.PlantRoundedAtNoSet = true
 	defer func() { core.PlantRoundedAtNoSet = false }()
-	if got, ok := answeredOn(t, src, want, "go"); ok || !strings.Contains(got, "round onto") {
+	if got, ok := answeredOn(t, src, want, "go"); ok || !strings.Contains(got, "names S, which is no set") {
 		t.Errorf("with a rounding onto the set as the definition names it: %q", got)
 	}
 }

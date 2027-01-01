@@ -33,6 +33,6 @@ Main has the same fault wherever nothing reads the thing at all: a store of a te
 |---|---|
 | bought | four wrong programs refused, three of them accepted in main |
 | compiler | about 55 lines |
-| compile time | a body is typed twice where something of a kind is thrown away: TIME |
+| compile time | a body is typed twice where something of a kind is thrown away; none of it seen: the processor's time of a first compile, the least of three, `weblog.oro` 6.41 s before and 6.33 after, `card.oro` for windows 4.44 and 4.36 |
 | emitted text | none changed |
 | refusals of right programs | none in the corpus |

@@ -1,4 +1,4 @@
-# 30. Notations
+# 31. Notations
 
 This chapter is about *text* written in another language, inside your own program.
 
@@ -27,7 +27,7 @@ docs/book/notations.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
-## 30.1 A path that is not a path
+## 31.1 A path that is not a path
 
 A program wants to print the name of a file on Windows:
 
@@ -46,7 +46,7 @@ C:
 ew	able.txt
 ```
 
-[Chapter 18](text.md) said that inside quotes a backslash starts an *escape*: `\n` is the end of a line and
+[Chapter 8](text.md) said that inside quotes a backslash starts an *escape*: `\n` is the end of a line and
 `\t` is a tab. Windows separates folders with a backslash. So this path has a line break after
 `C:` and a tab before `able`, and nothing was refused, because it is a perfectly good string. It
 is only not the one that was meant.
@@ -57,7 +57,7 @@ more than one language. People count them with a finger on the screen.
 
 The cure here is to stop asking the string to be two things. A library module, `text`, gives a
 notation of the same name, which takes a block and answers its text, with nothing in it read as
-anything else. (The `(text)` on the `use` line asks for the short name. [§30.3](#a-notation-of-your-own) comes to it.)
+anything else. (The `(text)` on the `use` line asks for the short name. [§31.3](#a-notation-of-your-own) comes to it.)
 
 <!-- file docs/book/code/notation/raw.oro -->
 ```oro
@@ -93,7 +93,7 @@ written.
 
 ---
 
-## 30.2 The block
+## 31.2 The block
 
 A block is text between two marks, and there are no escapes in it. A backslash is a backslash and
 a quote is a quote. Since nothing inside can be escaped, the only question is where the block
@@ -118,14 +118,14 @@ kept the two spaces that only its middle line had.
 
 ---
 
-## 30.3 A notation of your own
+## 31.3 A notation of your own
 
 `text` is not built into the language. It is one line in a library file, and anyone can write
 another. The year a film was made is written at the end of its credits in Roman numerals, a
 notation about two thousand years older than any programming language. Here is a module that
 reads it.
 
-First, what each letter is worth. [Chapter 18](text.md) turned a string into its bytes with `utf8_encode`,
+First, what each letter is worth. [Chapter 8](text.md) turned a string into its bytes with `utf8_encode`,
 and a capital `I` is the byte 73:
 
 <!-- file docs/book/code/notation/letters.oro -->
@@ -164,12 +164,12 @@ pub notation roman(w ∈ String) (Int) {
 
 Read the first line of it slowly, because it is almost a line you know. Put `fn` where
 `notation` stands and this is an ordinary public function from a string to an integer, with
-nothing in its body that [chapter 21](loop.md) did not teach. **A notation is a function. The word
+nothing in its body that [chapter 22](loop.md) did not teach. **A notation is a function. The word
 `notation` changes how it is called**, and nothing about how it is written. Its last parameter is
 the block's text.
 
 Another file uses it as it uses anything of a module's, by the module's name, a dot and its own
-([chapter 10](modules.md)), and then the block:
+([chapter 11](modules.md)), and then the block:
 
 <!-- file docs/book/code/notation/year.oro -->
 ```oro
@@ -202,7 +202,7 @@ func NotationMain() {
 
 There is no loop, no table of letters, and no Roman numeral. The compiler ran `roman` on the text,
 three times, did the subtraction, and wrote down what was left to do when the program runs, which
-is to print two lines. This is [chapter 8](fn.md)'s idea, that a program is run as far as it can be before
+is to print two lines. This is [chapter 9](fn.md)'s idea, that a program is run as far as it can be before
 its inputs exist, and a block of text is an input that always exists.
 
 So `numerals.roman { MCMXCIV }` *is* 1994, as much as `1994` is. It can stand wherever the program
@@ -257,7 +257,7 @@ adds a notation takes no word from anyone.
 
 ---
 
-## 30.4 What a notation may not do
+## 31.4 What a notation may not do
 
 A function called in the ordinary way would have given the same Go here, because the compiler
 runs whatever it can. The word `notation` adds a promise the ordinary call does not make: **the
@@ -333,7 +333,7 @@ notation its name is short already, as every name is in its own file.
 
 ---
 
-## 30.5 A picture, and an argument
+## 31.5 A picture, and an argument
 
 A number is the smallest thing a notation can answer. Here are two that do more.
 
@@ -372,7 +372,7 @@ pub notation loud(w ∈ String) (Int) {
 }
 ```
 
-`bitmap` is [chapter 23](state.md)'s buffer and [chapter 15](bits.md)'s bits: eight rows, each starting at 0, and for
+`bitmap` is [chapter 24](state.md)'s buffer and [chapter 16](bits.md)'s bits: eight rows, each starting at 0, and for
 every `#` (the byte 35) the row is doubled and one is added, for every `.` (46) it is only
 doubled, and a line's end (10) moves to the next row. The early home computers' fonts and icons
 of the 1980s were stored this way, a byte a row, and many were typed in as numbers by someone
@@ -424,7 +424,7 @@ var oroNotationtblc297825bacea0bba___byte = [8]byte{102, 102, 0, 129, 126, 0, 0,
 The picture is eight bytes of data. Where the row was known the answer is printed outright, and
 where it was not, one read of that table is left. The buffer that `bitmap` wrote row by row, the
 loop over the text and the text itself were all used up while compiling. (The compiler even chose
-bytes for the rows, since no row passes 255: [chapter 22](tables.md)'s table of small numbers.)
+bytes for the rows, since no row passes 255: [chapter 23](tables.md)'s table of small numbers.)
 
 **A notation may take arguments before its block.** They go in parentheses after the keyword, and
 the text is still the last parameter:
@@ -467,14 +467,14 @@ oro: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a
 
 ---
 
-## 30.6 A text that is wrong
+## 31.6 A text that is wrong
 
-`roman` in [§30.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
+`roman` in [§31.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
 no Roman numeral is worth 0, so `numerals.roman { MMXXVJ }`, with a slip of the finger at the end, is
 2025, and the program is wrong by one year without a word from anyone. A notation that accepts
-every text has moved the problem of [§30.1](#a-path-that-is-not-a-path) and not solved it.
+every text has moved the problem of [§31.1](#a-path-that-is-not-a-path) and not solved it.
 
-[Chapter 25](failures.md) gave failure a shape: a `Result`, which is `'ok` with the answer or `'err` with the
+[Chapter 26](failures.md) gave failure a shape: a `Result`, which is `'ok` with the answer or `'err` with the
 reason. A notation may answer one, and then **the program gets the answer and the compiler gets
 the reason**:
 
@@ -549,7 +549,7 @@ export fn main() {
 
 ---
 
-## 30.7 A grammar
+## 31.7 A grammar
 
 Now the notation this construct was built for.
 
@@ -699,7 +699,7 @@ func NotationMain() {
 
 Five answers. The grammar was read while compiling, as a notation must be. But these five texts
 were known too, so the compiler went on and ran the five *parses* as well, and the walks over
-their events, and kept the sums. Nothing here is special to grammars. It is [chapter 21](loop.md)'s rule
+their events, and kept the sums. Nothing here is special to grammars. It is [chapter 22](loop.md)'s rule
 that a loop whose every value is known is run while compiling.
 
 A text that arrives when the program runs is another matter:
@@ -731,12 +731,12 @@ parser: the grammar, turned into a few short tables of bytes, and the loop of a 
 that follows them. That is what `peg` computed. The text of the grammar, and the code that read
 it, are not in the program. Every operation is proven inside the word, and five loops of six
 are proven to end. The one that is not is the machine's own: how long a parse runs depends on the
-grammar it was handed, and the compiler does not reason about that. [Chapter 21](loop.md) said to look
+grammar it was handed, and the compiler does not reason about that. [Chapter 22](loop.md) said to look
 again at a loop the count does not vouch for, and this is one.
 
 ### A grammar that is wrong
 
-A grammar is a text in a notation, so [§30.6](#a-text-that-is-wrong) applies to it. An extra parenthesis:
+A grammar is a text in a notation, so [§31.6](#a-text-that-is-wrong) applies to it. An extra parenthesis:
 
 <!-- file docs/book/code/notation/no-grammar.oro -->
 ```oro
@@ -780,7 +780,7 @@ of a program that no test happens to reach.
 
 ---
 
-## 30.8 JSON in nine lines
+## 31.8 JSON in nine lines
 
 JSON is the format most data on the internet travels in. Its inventor, Douglas Crockford, liked
 to say that its grammar fits on the back of a business card. Here it is:
@@ -838,7 +838,7 @@ export fn main() {
 
 Two things in the grammar are new. `value` is used inside `object` and `array`, which are used
 inside `value`: a grammar's rules may refer to each other in a circle, which nothing else in this
-language may ([chapter 21](loop.md)). The circle is a property of the text being described, a list inside a
+language may ([chapter 22](loop.md)). The circle is a property of the text being described, a list inside a
 list inside a list, and it lives in the parsing machine's own stack when it runs. And the `string`
 line says: a quote, then any number of either a backslash with whatever follows it, or any byte
 that is not a quote or a backslash, then a quote.
@@ -853,7 +853,7 @@ each need a backslash inside a string. In a `text #{ … }#` block they are just
 
 ---
 
-## 30.9 A block that uses the program's names
+## 31.9 A block that uses the program's names
 
 A greeting is a text with holes in it, and what goes in the holes is the program's. Every notation
 so far reads its block and answers a value, and has never heard of the program around it. So a
@@ -1149,4 +1149,4 @@ still move, and it is not shown here.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations). What other languages do about it is in [Coming from another language](languages.md#notations).
 
-Next: [chapter 31](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.
+Next: [chapter 32](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.

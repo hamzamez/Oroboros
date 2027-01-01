@@ -1,4 +1,4 @@
-# 37. A whole program
+# 38. A whole program
 
 Twenty chapters, each about one idea, each with examples of five or ten lines. A reader
 could finish them knowing every construct and still not know what a *program* looks like:
@@ -25,7 +25,7 @@ run docs/book/check.go docs/book/whole.md` re-runs every block. Checked 2026-12-
 
 ---
 
-## 37.1 Running it
+## 38.1 Running it
 
 Before reading it, watch it work. The program is a module, `ledger`, with one public
 function, and a three-line entry program names the file:
@@ -66,7 +66,7 @@ with no runtime under it. Now the source.
 
 ---
 
-## 37.2 The header
+## 38.2 The header
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```oro
@@ -87,18 +87,18 @@ cap_in = 2^16
 it that is a matter of law and not of arithmetic: which way a half-cent of tax rounds.
 [Chapter 7](numbers.md) said that choice belongs in the program text. It belongs in the first comment too.
 
-**Four `use` lines** ([chapter 10](modules.md)). Not one of them is the language. `io` prints, `os` reads
+**Four `use` lines** ([chapter 11](modules.md)). Not one of them is the language. `io` prints, `os` reads
 files, `num` writes a number as text, `result` is the variant a fallible function returns.
-[Chapter 32](targets.md) showed what each is underneath: a folder with a file per target. This program
+[Chapter 33](targets.md) showed what each is underneath: a folder with a file per target. This program
 never says which target, and that is why it runs on every one that can read a file.
 
-**`cap_in = 2^16`** is a constant ([chapter 9](def.md)): a name for a number, computed while
-compiling. It is the largest file the program accepts, 65536 bytes, and [§37.7](#taking-the-guards-out) asks what
+**`cap_in = 2^16`** is a constant ([chapter 10](def.md)): a name for a number, computed while
+compiling. It is the largest file the program accepts, 65536 bytes, and [§38.7](#taking-the-guards-out) asks what
 depends on it.
 
 ---
 
-## 37.3 Two small functions
+## 38.3 Two small functions
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```oro
@@ -115,8 +115,8 @@ fn price(digits ∈ 0..10^7, places ∈ 0..2) {
 }
 ```
 
-**`digit?`** asks whether a byte is one of the characters `0` to `9`. [Chapter 18](text.md): those are
-numbers 48 to 57 in ASCII, in order. The file is read as bytes ([chapter 22](tables.md)), so the question
+**`digit?`** asks whether a byte is one of the characters `0` to `9`. [Chapter 8](text.md): those are
+numbers 48 to 57 in ASCII, in order. The file is read as bytes ([chapter 23](tables.md)), so the question
 is a comparison of numbers. A `?` may end a name, and here it marks a function that answers
 yes or no.
 
@@ -128,8 +128,8 @@ Three things are packed into those six lines.
 
 - **`0.01` is one hundredth, exactly** ([chapter 7](numbers.md)). `digits * 0.01` is an exact decimal. No
   double is anywhere in this program.
-- **The header's sets are claims** (chapters [5](integers.md) and [26](claims.md)). `digits ∈ 0..10^7` and `places ∈
-  0..2` are obligations on whoever calls `price`. The loop must prove them, and [§37.5](#the-loop) shows
+- **The header's sets are claims** (chapters [5](integers.md) and [27](claims.md)). `digits ∈ 0..10^7` and `places ∈
+  0..2` are obligations on whoever calls `price`. The loop must prove them, and [§38.5](#the-loop) shows
   how.
 - **The three arms give three different scales**: hundredths, tenths, units. The compiler
   holds a decimal as an integer numerator at a scale known while compiling ([chapter 7](numbers.md)), so
@@ -137,11 +137,11 @@ Three things are packed into those six lines.
   point for that reason: it makes the third arm a number of the same kind as the other two.
 
 Neither function exists when the program runs. Both are run by the compiler where they are called
-([chapter 9](def.md)).
+([chapter 10](def.md)).
 
 ---
 
-## 37.4 The report
+## 38.4 The report
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```oro
@@ -163,10 +163,10 @@ one expression.
   two places. *Within what*: 0 to 10¹⁰. *Which way*: `'half_away`, a half-cent goes up. That
   mode is the tax authority's choice. The default, ties to even, would be the statistician's.
 - The rounding **must land in its set**, an obligation. It is proven from a bound on `sum`
-  that the loop maintains, and [§37.6](#the-world) removes that bound to show the refusal.
+  that the loop maintains, and [§38.6](#the-world) removes that bound to show the refusal.
 
 Then three lines of output. `num.decimal(sum, 2)` is the number as text with two places,
-`++` joins text ([chapter 18](text.md)), and `io.print_line` is the effect ([chapter 12](effects.md)). The three prints
+`++` joins text ([chapter 8](text.md)), and `io.print_line` is the effect ([chapter 13](effects.md)). The three prints
 happen in the order written because effects are never reordered.
 
 `sum + tax` is exact, since both are decimals, so the three numbers printed always add up.
@@ -174,7 +174,7 @@ In a program that used doubles they would add up most of the time.
 
 ---
 
-## 37.5 The loop
+## 38.5 The loop
 
 This is the heart: thirty-six lines that turn bytes into a sum.
 
@@ -190,7 +190,7 @@ fn ledger(src) {
     var bad := false
 ```
 
-**Seven cells** ([chapter 23](state.md)). Together they are everything the program remembers while it
+**Seven cells** ([chapter 24](state.md)). Together they are everything the program remembers while it
 reads:
 
 | cell | what it holds |
@@ -203,7 +203,7 @@ reads:
 | `sum` | the subtotal of all finished lines: a decimal |
 | `bad` | whether any line was malformed |
 
-[Chapter 23](state.md) said a cell is a notation for a loop variable, and that cells are the better
+[Chapter 24](state.md) said a cell is a notation for a loop variable, and that cells are the better
 spelling when a value changes on some trips and not others. This loop is that case exactly.
 On a typical trip one or two of the seven change. Written with `again(…)` carrying all
 seven, every arm would list seven values, six of them unchanged.
@@ -216,7 +216,7 @@ seven, every arm would list seven values, six of them unchanged.
             b = if i < len(src) { src[i] } else { 10 }
 ```
 
-**One loop variable, `i`**, the position in the file ([chapter 21](loop.md)), and two arms.
+**One loop variable, `i`**, the position in the file ([chapter 22](loop.md)), and two arms.
 
 The first arm is the exit. Note `i > len(src)`, not `>=`: the loop takes one trip *past* the
 end. The line below explains why. At the position one past the last byte, `b` is 10, the
@@ -224,7 +224,7 @@ newline character. Many files do not end with a newline, and a last line with no
 never be finished. Pretending there is one more newline closes it, and costs nothing when
 the file already had one.
 
-That line is also the proof that `src[i]` is a position ([chapter 22](tables.md)). The guard `i <
+That line is also the proof that `src[i]` is a position ([chapter 23](tables.md)). The guard `i <
 len(src)` is right there, and `i` started at 0 and only goes up. Nothing else in the program
 reads `src`.
 
@@ -253,8 +253,8 @@ the line is over.
 - If a price was begun and no quantity followed, the line is malformed.
 - Then five cells go back to their starting values, ready for the next line.
 
-The `&& sum < 10^10` is a guard of the kind [chapter 21](loop.md) described: a bound stated where the
-compiler can lean on it. [§37.6](#the-world) returns to it.
+The `&& sum < 10^10` is a guard of the kind [chapter 22](loop.md) described: a bound stated where the
+compiler can lean on it. [§38.6](#the-world) returns to it.
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```oro
@@ -278,7 +278,7 @@ The other bytes, one arm each:
 
 - **A space** (32), while reading the price: the price is over, the quantity begins.
 - **A point** (46), in the price, if there has not been one already.
-- **A digit in the price.** `digits * 10 + (b - 48)` is positional notation, [chapter 18](text.md) run
+- **A digit in the price.** `digits * 10 + (b - 48)` is positional notation, [chapter 8](text.md) run
   forwards: shift what you have one place left and add the new digit. `b - 48` is the
   digit's value. If the point has gone by, count a place.
 - **A digit in the quantity**: the same step.
@@ -289,7 +289,7 @@ The other bytes, one arm each:
 
 Then `again(i + 1)`: on to the next byte.
 
-What you are looking at is a **state machine** ([chapter 19](data.md)): the cells are the state, each
+What you are looking at is a **state machine** ([chapter 20](data.md)): the cells are the state, each
 byte is an input, and the arms are the table of what each input does in each state. Every
 program that reads text is one, underneath. This one is written out plainly.
 
@@ -310,14 +310,14 @@ before, it is below 1000 after, which bounds the product.
 
 They also do a second job. A price with too many digits, or a quantity over 999, fails its
 guard, falls through to `else`, and the line is reported as bad. So **the limit the proof
-needs and the limit the user is told about are the same test.** That is [chapter 21](loop.md)'s lesson
+needs and the limit the user is told about are the same test.** That is [chapter 22](loop.md)'s lesson
 in its best form. A program that reads numbers from a file has to have *some* largest number
 it accepts. Here the compiler made the author pick one, write it down, and say what happens
 past it.
 
 ---
 
-## 37.6 The world
+## 38.6 The world
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```oro
@@ -329,9 +329,9 @@ pub fn run(path) {
 }
 ```
 
-The last function, and the only `pub` one ([chapter 10](modules.md)): the module's whole interface.
+The last function, and the only `pub` one ([chapter 11](modules.md)): the module's whole interface.
 
-`os.ReadFile(path)` returns a result ([chapter 25](failures.md)), and the `case` answers for both tags.
+`os.ReadFile(path)` returns a result ([chapter 26](failures.md)), and the `case` answers for both tags.
 There is no way to reach `src` except through the `'ok` arm, so there is no way to forget
 that the file might not be there.
 
@@ -378,7 +378,7 @@ job.
 
 ---
 
-## 37.7 Taking the guards out
+## 38.7 Taking the guards out
 
 The claim of this book is that those guards are not decoration. The way to check a claim
 like that is to remove one and see what happens. Each program below is the ledger with one
@@ -391,7 +391,7 @@ change, and all but the last are refused.
 oro: run, line 69: case on Result is not exhaustive: err is unmatched. Add it a clause, or an `else`
 ```
 
-[Chapter 19](data.md): a `case` answers for every tag.
+[Chapter 20](data.md): a `case` answers for every tag.
 
 **Read one byte past the end.** Replace `b = if i < len(src) { src[i] } else { 10 }` with
 `b = src[i]`:
@@ -403,7 +403,7 @@ oro: ledger, line 43: src[i] is an indexing, and i < len(src) does not follow
   false at: i = 1
 ```
 
-[Chapter 22](tables.md). The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
+[Chapter 23](tables.md). The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
 
 **Let a price have any number of places.** Remove `&& places < 2`:
 
@@ -454,12 +454,12 @@ line to see what breaks is how you find which lines carry the proof.
 One honest note about the messages. Remove `digits < 10^6` and the refusal comes from far
 away, inside the library function that prints the result, which is the first place the
 too-large number gets somewhere it does not fit. The compiler tells you where the proof
-broke, and that is not always where the cause is. [Chapter 26](claims.md)'s advice applies: state what
+broke, and that is not always where the cause is. [Chapter 27](claims.md)'s advice applies: state what
 you believe near where you believe it, and the refusal moves there.
 
 ---
 
-## 37.8 What came out
+## 38.8 What came out
 
 <!-- gen go docs/book/code/whole/purchases.oro -->
 ```go
@@ -476,7 +476,7 @@ The first seven lines of the Go, and the rest follows the source as closely.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
   result is the test `v3 == nil`, the bytes `v2` read where it holds. The `result` variant made
-  by the call and taken apart at once by the `case` leaves no tag behind ([chapter 19](data.md) [§19.9](data.md#what-a-variant-becomes)):
+  by the call and taken apart at once by the `case` leaves no tag behind ([chapter 20](data.md) [§20.9](data.md#what-a-variant-becomes)):
   the whole rest of the program is that test's first arm, and "cannot read that file" its
   other, at the function's end.
 - `cap_in` is `65536`, in the test a few lines further on.
@@ -495,11 +495,11 @@ loop(s) proven terminating*.
 It is also long: about 245 lines of Go from 74 of source, because `num.decimal` is written out
 at each of its three uses, with its loop. That is the price of writing every call out, it is
 the kind of cost this project measures and has not finished bringing down (on Windows such a
-definition is already one function, [chapter 9](def.md) [§9.9](def.md#what-reaches-the-host)), and it should be said.
+definition is already one function, [chapter 10](def.md) [§10.9](def.md#what-reaches-the-host)), and it should be said.
 
 ---
 
-## 37.9 What the program is made of
+## 38.9 What the program is made of
 
 Count the 74 lines by what they are for.
 
@@ -520,7 +520,7 @@ Almost none are about proof alone. There is no annotation here that exists only 
 the compiler: no invariant, no assertion, no cast. What there is instead are five small
 tests (`digits < 10^6`, `places < 2`, `qty < 100`, `sum < 10^10`, `len(src) >= cap_in`), and
 each is also a statement of what input the program accepts. The sets on `price`'s header
-are two more. That is the whole cost of every guarantee in [§37.7](#taking-the-guards-out).
+are two more. That is the whole cost of every guarantee in [§38.7](#taking-the-guards-out).
 
 It is worth saying what those guarantees are, for this one program, as a list:
 
@@ -535,15 +535,15 @@ every file that could ever be given to it.
 
 ---
 
-## 37.10 Where to go from here
+## 38.10 Where to go from here
 
 This book has taught what is decided and built. The repository holds a good deal more.
 
 **Programs to read.** `examples/` has larger ones in the same style: `io/wc.oro` counts
 lines, words and characters; `io/freq.oro` counts words and sorts them; `json/` reads JSON
-into a table of nodes; `hash/` computes the checksums of [chapter 15](bits.md) over a file; `big/`
+into a table of nodes; `hash/` computes the checksums of [chapter 16](bits.md) over a file; `big/`
 computes factorials, Fibonacci numbers and the digits of π, as many as you ask for; `lines/head.oro` is a
-command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of [chapter 28](induction.md) among them.
+command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of [chapter 29](induction.md) among them.
 Each is a few screens,
 and each leans on a chapter of this book harder than the chapter's own examples could.
 
@@ -585,4 +585,4 @@ and a program that waits, a text editor with a window.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-whole-program).
 
-Next: [chapter 38](words.md), a second program: counting words, and an argument from 1986.
+Next: [chapter 39](words.md), a second program: counting words, and an argument from 1986.

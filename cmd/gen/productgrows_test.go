@@ -24,8 +24,8 @@ func TestAProductGrowsWithItsFactor(t *testing.T) {
 		{"export fn f(" + box + ", x ∈ 0..2^16) (Int) where m <= w && x < m { assert (x + 1) * w / m <= w; 1 }", &ir.PlantQuotientAgainstNumbers},
 		{"export fn f(" + box + ", x ∈ 0..2^16) (Int) where m <= w { assert x * w / m < (x + 1) * w / m; 1 }", &ir.PlantQuotientAgainstNumbers},
 		{"export fn f(" + box + ", x ∈ 0..2^16, l ∈ 0..2^16) (Int) where x < m { assert l + x * w / m <= 2^17; 1 }", nil},
-		{"export fn f(x ∈ 0..100, n ∈ 1..10) (Int) { m = x / n; assert m * n <= x && x < m * n + n; 1 }", &ir.PlantQuotientNotUndone},
-		{"export fn f(x ∈ 0..100, n ∈ 0..10) (Int) where n > 0 { assert n * (x / n) <= x; 1 }", &ir.PlantQuotientNotUndone},
+		{"export fn f(x ∈ 0..100, n ∈ 1..10) (Int) { m = x / n; assert m * n <= x && x < m * n + n; 1 }", &ir.PlantDivisionUntied},
+		{"export fn f(x ∈ 0..100, n ∈ 0..10) (Int) where n > 0 { assert n * (x / n) <= x; 1 }", &ir.PlantDivisionUntied},
 		{host + "h * m <= 2^16 * m; 1 } }", &ir.PlantGuardsBoundNoProduct},
 		{host + "h * m / w <= 2^16; 1 } }", &ir.PlantGuardsBoundNoProduct},
 	}

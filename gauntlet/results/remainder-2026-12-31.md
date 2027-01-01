@@ -38,3 +38,8 @@ what is known at the head of each region, and a lemma's answer stands after it.
 | a refusal | asks one question more, whether the point is come to; its time was not measured apart |
 | compiler | 122 lines of `ir/prove.go`, a third of them comments |
 | rules made less general | none |
+
+## Afterwards, 2027-01-01: a rule it made needless
+
+`undone` (shrink-2026-12-20) said 0 ≤ a − (a / b)·b < b for a ≥ 0 and b > 0, where a question holds the product of a quotient by its own divisor. This step's equation, n = q·d + n mod d, holds under the same condition and gives the same, since 0 ≤ n mod d < d. The night check found it: with `undone` switched off,
+the two claims of `TestAProductGrowsWithItsFactor` that rested on it were still proven. It is deleted, 34 lines, and the two claims are held to the equation: with that one off they are refused.

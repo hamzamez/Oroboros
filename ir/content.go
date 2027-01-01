@@ -491,7 +491,6 @@ func (q *query) grows() {
 			ps = append(ps, n)
 		}
 	}
-	q.undone(ps)
 	bound := q.bounded()
 	q.within(ps, bound)
 	natural := map[string]bool{} // the factors known to be no negative number: a law of another has a premise nothing gives, and is a case of the search and no more (the wrong cube's refusal made 20 times the rows)
@@ -527,39 +526,6 @@ func (q *query) grows() {
 		}
 	}
 }
-
-// undone is what a quotient times its own divisor is: for a ≥ 0 and b > 0, 0 ≤ a − (a / b)·b < b, Euclid's division. galoisAt asks a quotient at the terms it is compared with, and `m = x / n; m * n <= x` compares the product and never the quotient.
-// So it is asked where a product of the question has a quotient for one factor and that quotient's divisor for the other. PlantQuotientNotUndone.
-func (q *query) undone(ps []string) {
-	x := q.x
-	if PlantQuotientNotUndone {
-		return
-	}
-	for _, p := range ps {
-		s := x.syms[p].as
-		if len(s) != 2 {
-			continue
-		}
-		for j, l := range s {
-			if l.Len() != 1 || l.String() != presburger.Var(l.Terms()[0].X).String() {
-				continue
-			}
-			n := l.Terms()[0].X
-			d, key := x.syms[n], "euclid@"+n
-			if d.f != "#div" || len(d.as) != 2 || d.as[1].String() != s[1-j].String() || q.read[key] {
-				continue
-			}
-			q.read[key] = true
-			a, b := d.as[0], d.as[1]
-			rest := a.Add(presburger.Var(p), -1)
-			q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(a), presburger.Ge(b.Add(presburger.Const(1), -1))),
-				presburger.And(presburger.Ge(rest), presburger.Ge(b.Add(rest, -1).Add(presburger.Const(1), -1))))))
-		}
-	}
-}
-
-// PlantQuotientNotUndone says nothing of a quotient times its divisor (TestAProductGrowsWithItsFactor).
-var PlantQuotientNotUndone bool
 
 // within is grows where the other factor is a number: for c ≥ 0, a ≤ N gives c·a ≤ N·c, of each bound N of a factor the question states. The envelope has it of the bounds the intervals know, which are of a value where it is made; a guard's
 // is the question's, `w > 2^16 -> … else` (shrink-2026-12-20). PlantGuardsBoundNoProduct.

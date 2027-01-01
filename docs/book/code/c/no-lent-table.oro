@@ -1,0 +1,16 @@
+use windows/wingdi
+use win/print
+
+export fn main() {
+    case wingdi.CreateCompatibleDC('none) {
+        'some(dc) -> {
+            (was, ok) = wingdi.SetViewportOrgEx(dc, 100, 50)
+            corners = array { record { x : 0, y : 0 }, record { x : 10, y : 0 }, record { x : 0, y : 10 } }
+            ignore(wingdi.LPtoDP(dc, corners))
+            ignore(print.print_int(corners[1].x))
+            ignore(print.print_int(corners[2].y))
+            ignore(wingdi.DeleteDC(dc))
+        }
+        'none -> ignore(print.print_str("no context"))
+    }
+}

@@ -41,16 +41,7 @@ func decideMemory(tg *emit.Target, f *Func) error {
 		return nil
 	}
 	w := whereItGoes(tg, f)
-	on := map[V][]V{} // a value to those that may share its memory
-	for _, by := range []map[V][]V{w.flow, w.same, w.asks} {
-		for a, bs := range by {
-			for _, b := range bs {
-				if w.mem(a) && w.mem(b) {
-					on[a] = append(on[a], b)
-				}
-			}
-		}
-	}
+	on := w.shared()
 	back := map[V][]V{}
 	for a, bs := range on {
 		for _, b := range bs {
@@ -143,6 +134,21 @@ func decideMemory(tg *emit.Target, f *Func) error {
 	return nil
 }
 
+// shared takes a value to those that may have its memory, or a part of it, after it.
+func (w *goesTo) shared() map[V][]V {
+	on := map[V][]V{}
+	for _, by := range []map[V][]V{w.flow, w.same, w.asks} {
+		for a, bs := range by {
+			for _, b := range bs {
+				if w.mem(a) && w.mem(b) {
+					on[a] = append(on[a], b)
+				}
+			}
+		}
+	}
+	return on
+}
+
 // sharing are the values that may be a name of one of vs, or share its memory.
 func (w *goesTo) sharing(on, back map[V][]V, vs []V) map[V]bool {
 	out := map[V]bool{}
@@ -180,6 +186,12 @@ func (w *goesTo) holdsMore(v V, said map[V]bool) *HoldsUnsaid {
 	}
 	return nil
 }
+
+// PlantStatementAnswers takes what a host's statement was given for its answer, as before, so that it kept nothing (TestABodyKeepsWhatItsHostDoes).
+var PlantStatementAnswers bool
+
+// PlantPureKeeps has a pure call that answers a number keep what it read, as before (TestWhatAPureCallReadIsGivenBack).
+var PlantPureKeeps bool
 
 // PlantHoldingUnsaid lets a function answer what holds a table without saying so (TestATableIsHeldUntilItsHolderEnds).
 var PlantHoldingUnsaid bool
@@ -239,12 +251,12 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 			if ok && !p.HostCall() && !ours || isNull(s.Name) && !PlantNicheKeeps {
 				continue // a niche's test compares an address and keeps nothing
 			}
-			if slices.ContainsFunc(s.Res, func(v V) bool { return names[v] }) {
-				continue
+			if slices.ContainsFunc(s.Res, func(v V) bool { return names[v] }) && (p.Kind != "stmt" || PlantStatementAnswers) {
+				continue // and a statement answers nothing: its result is what it was given, by the name it has after
 			}
 			for k, a := range s.Args {
 				switch {
-				case !names[a] || holdsArg(p, k) || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind || p.Takes[k]: // what gives it up has it on a path of its own, W19's to ask
+				case !names[a] || p.Left(k) != emit.LeftAnyone && !(PlantPureKeeps && p.Left(k) == emit.LeftAnswer && !holdsArg(p, k)): // what gives it up has it on a path of its own, W19's to ask; and what a pure call answers of it would be a name of it
 				case ok && p.Kind == emit.ProcessKind:
 					why = "it is given to a process, which has it when this function is over"
 				case ours:

@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1241 planted faults, registered so that a memo can key on the active ones.
+// 1244 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -90,6 +90,7 @@ func init() {
 		"PlantBodiesForgotten":              &PlantBodiesForgotten,
 		"PlantBodyAnswerMade":               &PlantBodyAnswerMade,
 		"PlantBodyGivesAlways":              &PlantBodyGivesAlways,
+		"PlantBodyKeepsNoObject":            &PlantBodyKeepsNoObject,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
@@ -821,6 +822,7 @@ func init() {
 		"PlantProvenTestKept":               &PlantProvenTestKept,
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
+		"PlantPureKeeps":                    &PlantPureKeeps,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
 		"PlantPureUnprinted":                &PlantPureUnprinted,
 		"PlantPureWritesNoCell":             &PlantPureWritesNoCell,
@@ -1017,6 +1019,7 @@ func init() {
 		"PlantStateMadeTwice":               &PlantStateMadeTwice,
 		"PlantStateUnread":                  &PlantStateUnread,
 		"PlantStateUnsaid":                  &PlantStateUnsaid,
+		"PlantStatementAnswers":             &PlantStatementAnswers,
 		"PlantStatementIsAnEffect":          &PlantStatementIsAnEffect,
 		"PlantStatementLineUnsaid":          &PlantStatementLineUnsaid,
 		"PlantStatementsTableIsNew":         &PlantStatementsTableIsNew,

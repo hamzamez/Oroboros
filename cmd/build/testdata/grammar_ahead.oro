@@ -1,0 +1,69 @@
+// grammar_ahead: EACH GRAMMAR READS EVERY TEXT ALIKE WITH AND WITHOUT WHAT ITS WAYS MAY BEGIN WITH (lib/grammar.oro, WHAT A WAY MAY BEGIN WITH). Of each: how many texts of the letters
+// a b c d and a space, up to six long, are of it, and how many are read otherwise, in the answer or in an event.
+use grammar
+use io
+
+// a way that may match nothing is the choice where it does
+nothing = grammar.peg { rule s <- ("a"* / "b") "c" / "d" }
+// ways that are predicates, and a repetition of several
+ahead = grammar.peg { rule s <- (!"a" "b"? "c" / &"a" . "d" / "b" "b")+ }
+// a call that may match nothing, and then a byte
+empties = grammar.peg {
+    rule s <- t* "d"
+    rule t <- u "b" / "c"
+    rule u <- "a"*
+}
+// what a rule begins with is known by the third after it
+far = grammar.peg {
+    rule s <- x "d" / "b" / "(" s ")"
+    rule x <- y "a"?
+    rule y <- z / "a" s
+    rule z <- "c" / [d]* "a"
+}
+// operators, by their levels
+levels = grammar.peg {
+    operators e <- "c" / "d" e "d" {
+        left plus "a"
+        prefix less "b"
+    }
+}
+spaced = grammar.peg {
+    skip <- [ ]*
+    rule s <- ("a" "b" / "c")* "d"?
+}
+bare = array { 0 : _ ∈ 0..-1 }
+letters = array { 97, 98, 99, 100, 32 }
+
+fn tried(g) (Int, Int) {
+    (code, cls, starts, n, names, at, _) = g
+    h = (code, cls, starts, n, names, at, (bare, bare))
+    loop long = 0, k = 0, of = 1, right = 0, other = 0 {
+        long > 6 -> (right, other)
+        k >= of || k >= 100000 -> again(long + 1, 0, if of < 100000 { of * 5 } else { of }, right, other)
+        else -> {
+            var t := array { 0 : _ ∈ 0..long - 1 }
+            ignore(loop i = 0, x = k { i >= long -> 0; else -> { t[i] := letters[x mod 5]; again(i + 1, x / 5) } })
+            s = array { t[i] : i ∈ 0..long - 1 }
+            (ok, ne, ev) = grammar.parse(g, s)
+            (ok2, ne2, ev2) = grammar.parse(h, s)
+            same = ok == ok2 && (ok == 0 || ne == ne2 && loop i = 0 { i >= 2 * ne || i >= len(ev) || i >= len(ev2) -> true; ev[i] != ev2[i] -> false; else -> again(i + 1) })
+            again(long, k + 1, of, if ok2 == 1 && right < 2^40 { right + 1 } else { right }, if same || other >= 2^40 { other } else { other + 1 })
+        }
+    }
+}
+
+fn said(name, g) () {
+    (right, other) = tried(g)
+    io.print(name ++ " ")
+    io.print_int(right)
+    io.print_int(other)
+}
+
+export fn main() () {
+    said("nothing", nothing)
+    said("ahead", ahead)
+    said("empties", empties)
+    said("far", far)
+    said("levels", levels)
+    said("spaced", spaced)
+}

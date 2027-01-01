@@ -1549,7 +1549,8 @@ fn pg_folded(src, ne, ev) {
             again(r + 1, e)
         }
     }
+    // of a grammar that writes no class, class 0, which is no byte, as of `empty`
     ahead = foreseen(gc, pn, gk, kn, gs)
-    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, qn, array { gn[q] : q ∈ 0..nb - 1 }, array { ga[q] : q ∈ 0..256 }, ahead))
+    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..(if kn == 0 { 256 } else { kn }) - 1 }, array { gs[q] : q ∈ 0..255 }, qn, array { gn[q] : q ∈ 0..nb - 1 }, array { ga[q] : q ∈ 0..256 }, ahead))
     } } } }
 }

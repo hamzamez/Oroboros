@@ -1,4 +1,4 @@
-# 12. The machine's word
+# 13. The machine's word
 
 An operation is proven inside the machine's word, or the program is refused ([chapter 5](integers.md)).
 This chapter is the proof: how the compiler bounds a value, what a test does to the way a number
@@ -7,7 +7,7 @@ is held, what happens above the word, and which word each target has.
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
 `go run docs/book/check.go docs/book/word.md` re-runs every block.
 
-## 12.1 How the compiler knows: intervals
+## 13.1 How the compiler knows: intervals
 
 The proof that an operation stays inside the word is arithmetic on **intervals**, and it is
 simple enough to do in your head.
@@ -71,10 +71,10 @@ Interval arithmetic is from Ramon Moore's work on numerical error (1966). Using 
 facts about a program without running it is the founding example of **abstract interpretation**
 (Patrick and Radhia Cousot, 1977): run the program not on numbers but on *descriptions* of
 numbers, here "somewhere between lo and hi", and whatever holds of the description holds of
-every run. The compiler has finer tools than intervals, and [chapter 24](claims.md) is about
+every run. The compiler has finer tools than intervals, and [chapter 26](claims.md) is about
 them. Most of the time intervals are enough.
 
-## 12.2 A test says how a number is held
+## 13.2 A test says how a number is held
 
 A test does more than prove. It also says how the number may be held. `n` here is any integer, so it
 arrives as one of any size, and inside the test it is an ordinary one:
@@ -102,7 +102,7 @@ func IntegersCube(v0 *big.Int) int {
 Past the test `v10` is the same number in a machine word, and the two products are machine
 multiplications. Nothing was cast, in the source: the test said it fits, and the compiler used that.
 
-A fact also survives a function, since the compiler runs a function where it is called ([§7.2](fn.md#applying-it)):
+A fact also survives a function, since the compiler runs a function where it is called ([§8.2](fn.md#applying-it)):
 
 <!-- file docs/book/code/integers/clamp.oro -->
 ```oro
@@ -121,7 +121,7 @@ note: squared: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminat
 after unfolding it: the result is `0`, or `1000`, or an `n` that is neither below 0 nor above
 1000. So `c` is in 0..1000 and its square is at most a million, which is what `squared` claims.
 
-## 12.3 Above the word
+## 13.3 Above the word
 
 Some integers do not fit in 64 bits, and some programs need them: a factorial, a cryptographic
 key, the national debt in cents. A set whose members can exceed the word is the request to
@@ -187,7 +187,7 @@ The three targets hold these numbers three different ways, and the source names 
 | Windows | a table of 64-bit digits, written in this language, since there is no library to call |
 
 **Exactness is paid for only where it is needed.** The same `square`, used on small numbers, is
-the machine's multiplication: a function inside the program is run at each call ([§7.2](fn.md#applying-it)),
+the machine's multiplication: a function inside the program is run at each call ([§8.2](fn.md#applying-it)),
 and what decides how a value is held is what is *proven* about it there, not what was claimed
 for the function in general. The claim `Nat` gave permission to leave the word. It did not
 oblige anyone to.
@@ -252,7 +252,7 @@ oro: square, line 3: the body does not establish 0 <= result && result <= 120892
 breaks it need not be written for the program to be refused.
 
 **A value above the word comes back down where it is proven to fit.** Squaring gives a number
-up to 2⁸⁰, which the double word holds ([§13.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)), and dividing by 2⁴⁰ gives one in [0, 2⁴⁰], which
+up to 2⁸⁰, which the double word holds ([§14.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)), and dividing by 2⁴⁰ gives one in [0, 2⁴⁰], which
 the compiler brings back into the word, losing nothing on a value proven inside it. `square`'s
 `Nat` is a claim, and chooses nothing:
 
@@ -274,7 +274,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 
 ### The compiler's own arithmetic obeys the rule
 
-[§7.3](fn.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
+[§8.3](fn.md#what-is-computed-and-what-waits) said the compiler computes what it can. It computes integers, not words, so the question
 of this chapter applies to it too:
 
 <!-- file docs/book/code/integers/no-fold.oro -->
@@ -292,7 +292,7 @@ would write −2⁶³ into the program; one that folded it exactly and then stor
 would do the same a step later. This one computes 2⁶³ and notices that it does not fit where the
 header says it goes. Claim `(Int)` and the function returns 2⁶³, exactly. **Computing at compile time never changes an answer**.
 
-## 12.4 Which word, and so which targets
+## 13.4 Which word, and so which targets
 
 The word is the target's, so whether a program is legal depends on the program *and* the target.
 That is computed, and there is a tool to ask:
@@ -320,8 +320,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size ([chapter 33](c.md),
-[§33.10](c.md#your-own-functions-called-from-c), has the
+a Windows program's callers are C's, and C has no integer of any size ([chapter 35](c.md),
+[§35.10](c.md#your-own-functions-called-from-c), has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -380,7 +380,7 @@ note names the operations so held. Neither function is a choice you make; on Go,
 Windows both are one 64-bit word.
 
 A value of the unsigned word crosses an entry point as the integer a JavaScript caller holds
-it in, a `BigInt`, both ways. [§13.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)'s `next` takes one and returns one:
+it in, a `BigInt`, both ways. [§14.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)'s `next` takes one and returns one:
 
 <!-- gen browser docs/book/code/integers/next-u.oro -->
 ```javascript
@@ -412,4 +412,4 @@ answer is put back together as a `BigInt` for the caller.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers).
 
-Next: [chapter 13](unsigned.md), the other half of the word.
+Next: [chapter 14](unsigned.md), the other half of the word.

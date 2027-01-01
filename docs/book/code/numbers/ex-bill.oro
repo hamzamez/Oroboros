@@ -1,0 +1,9 @@
+use io
+use num
+
+fn share(bill) { round(D(2, 0..10^6), bill ÷ 3, 'down) }
+
+export fn main() {
+    io.print_line(num.decimal(share(47.50), 2))
+    io.print_line(num.decimal(47.50 - 3 * share(47.50), 2))
+}

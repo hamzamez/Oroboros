@@ -1,11 +1,11 @@
-# 22. Maps
+# 24. Maps
 
 A table answers one kind of question: *what is at position 7?* Most of the questions a program
 asks are not about positions. How many times have I seen this word? What is the name for error
 404? Have I met this customer number before? The thing you have in your hand is not a place in
 a row. It is a number from anywhere, or a piece of text.
 
-[Chapter 21](state.md) ended with a buffer and a count beside it. This chapter is one more
+[Chapter 23](state.md) ended with a buffer and a count beside it. This chapter is one more
 kind of state, built on that one, and it is the data structure programs lean on more than any
 other except the table itself. So the question is: **how does a program find something by what
 it is, and not by where it was put?**
@@ -24,12 +24,12 @@ Along the way: the answer every language gives when a key is missing and why mos
 wrong, an IBM memorandum from 1953, the one web request that, it was shown in 2011, could stall most of the web's servers,
 and the program a map was invented for, counting words.
 
-The examples are in [code/state/](code/state/), with [chapter 21](state.md)'s. `go run docs/book/check.go
+The examples are in [code/state/](code/state/), with [chapter 23](state.md)'s. `go run docs/book/check.go
 docs/book/maps.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 22.1 A table with keys you choose
+## 24.1 A table with keys you choose
 
 A table's positions are 0, 1, 2, … in a row. Often the thing you want to look up *by* is not
 like that: a customer number, an error code, a year. A **map** is a table whose positions,
@@ -78,11 +78,11 @@ export fn main() {
 
 A table's positions are known from its length, so the compiler can *prove* `t[i]` is there.
 A map's keys are whatever was stored, and nothing can know while compiling whether 418 is
-among them. So `m[k]` does not give a value. It gives [chapter 17](data.md)'s "something or nothing":
+among them. So `m[k]` does not give a value. It gives [chapter 19](data.md)'s "something or nothing":
 **`'some(v)`** if the key is there, **`'none`** if it is not. You cannot use the answer
 without a `case`, and the `case` must say what to do about `'none`. `look` says "−1".
 
-[Chapter 20](tables.md) called a table a function on its positions. A map is a function on its keys, and
+[Chapter 22](tables.md) called a table a function on its positions. A map is a function on its keys, and
 each kind of function pays for "is this argument allowed?" in its own way:
 
 | | defined on | how you know the argument is allowed |
@@ -175,7 +175,7 @@ export fn main() {
 oro: main, line 4: a map written out has each key once, and 1 is there twice (docs/spec/maps.md §3.1)
 ```
 
-It is [chapter 18](records.md)'s rule for a record, "each label once", for the same reason. Where the keys are the
+It is [chapter 20](records.md)'s rule for a record, "each label once", for the same reason. Where the keys are the
 program's values, that they differ is owed like any other claim:
 
 <!-- part docs/book/code/state/no-keys-alike.oro -->
@@ -195,7 +195,7 @@ oro: pair, line 4: a map written out has each key once, and a and b are two of i
 ```
 
 With `where a != b` in `pair`'s header it compiles. (A store, `m[k] := v`, is another matter: a second
-store at a key replaces the first, [§22.2](#the-capacity-is-a-promise).)
+store at a key replaces the first, [§24.2](#the-capacity-is-a-promise).)
 
 A function that takes a map says both kinds in its header, `Map(String, Int)`, and a call is
 held to it:
@@ -289,9 +289,9 @@ is the same "something or nothing" with the flag carried beside the value. JavaS
 nothing of the kind: a missing key gives `undefined`, and the compiler turns that into the
 flag, and the value into 0, what Go's `v` holds for a missing key. A `'none` has no value, but
 its place holds the same 0 wherever a `'none` comes from, so two `'none`s compare equal
-([chapter 17](data.md)) whether one was looked up and the other written.
+([chapter 19](data.md)) whether one was looked up and the other written.
 
-A map is filled the way [§21.3](state.md#building-a-table-in-place)'s histogram was, and it removes the histogram's restriction to
+A map is filled the way [§23.3](state.md#building-a-table-in-place)'s histogram was, and it removes the histogram's restriction to
 digits. Count how often each value occurs, whatever the values are:
 
 <!-- file docs/book/code/state/tally.oro -->
@@ -342,8 +342,8 @@ end
 
 Seven different values, 5 seen three times, 7 never. `look(m, t[i])` reads the count so far
 (0 if the key is new), and the store writes it back one higher. The `if` around `c + 1` is
-[chapter 19](loop.md)'s stated bound, how high a count may go before it stops counting. Here it is caution and
-not need: the loop bounds the count by itself, and [§22.3](#words-as-keys) counts without one.
+[chapter 21](loop.md)'s stated bound, how high a count may go before it stops counting. Here it is caution and
+not need: the loop bounds the count by itself, and [§24.3](#words-as-keys) counts without one.
 
 **`keys(m)`** is a table of the map's keys, **in ascending order**. That is a decision worth
 knowing. Most languages hand back a map's keys in whatever order their hash table happens to
@@ -370,11 +370,11 @@ The compiler builds the map from a table and the program does not change:
 end
 ```
 
-## 22.2 The capacity is a promise
+## 24.2 The capacity is a promise
 
 The 16 in `map(16)` is the most keys the map will ever hold. Go's maps and JavaScript's
 grow without limit, so why say it? Because "without limit" is not something a program can be
-held to. A bound is: it is the number an attacker cannot push you past ([§22.3](#words-as-keys) has the story), the
+held to. A bound is: it is the number an attacker cannot push you past ([§24.3](#words-as-keys) has the story), the
 number that sizes whatever the map's contents are copied into, and the one thing about a map
 the compiler can prove before the program runs.
 
@@ -499,7 +499,7 @@ discovered in production.
 `tally` above needed neither a header nor a test, because it is called on a table written
 out in the program, eleven values long, and the compiler can count to eleven.
 
-A map's values may be records, read with [chapter 18](records.md)'s dot after the `case` has found one:
+A map's values may be records, read with [chapter 20](records.md)'s dot after the `case` has found one:
 
 <!-- file docs/book/code/state/mapped.oro -->
 ```oro
@@ -682,7 +682,7 @@ of places, and where a key lands depends on what was inserted before it, so two 
 be two different tables: there `==` is a loop in the language, over the keys of one, looking
 each up in the other, after comparing how many keys each has.
 
-## 22.3 Words as keys
+## 24.3 Words as keys
 
 A key may also be a string, and then a map counts words:
 
@@ -740,7 +740,7 @@ a function. The word was never counted, and a program that asked would be told i
 language's map answers for what was stored and for nothing else, on every host: Go's
 `map[string]int`, the JVM's `HashMap`, JavaScript's `Map`, and on Windows the program's own
 table, where a word is found by a **hash**, a number computed from its letters, so that two
-equal words begin looking in the same place. `keys` are in the order on strings ([chapter 16](text.md)).
+equal words begin looking in the same place. `keys` are in the order on strings ([chapter 18](text.md)).
 
 Nothing here needed a guard. A count starts at 1 and grows by one each time round, and the loop
 goes round at most a hundred times, so `n + 1` is proven: what is read back from a map is
@@ -776,7 +776,7 @@ export fn flags(b ∈ Bool) (Int) {
 oro: flags, line 3: a map's key is an integer or a string, and b is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
-## 22.4 Two numbers that add up
+## 24.4 Two numbers that add up
 
 The best-known small problem a map solves is the first one on the list every programmer
 practises from before an interview: *given some numbers and a target, find two of them that add
@@ -850,7 +850,7 @@ Three small things, each from an earlier section.
   such key was ever stored, the answer is `'none`, and nothing needed guarding. A table could
   not be asked that question at all.
 - **`j < 16` is the room.** The map was made for sixteen keys and one is stored per trip, so
-  the guard is what proves each store fits ([§22.2](#the-capacity-is-a-promise)). A real version would take the capacity
+  the guard is what proves each store fits ([§24.2](#the-capacity-is-a-promise)). A real version would take the capacity
   from the table's length.
 - **`first < 0` stops at the first pair.** A `loop` has no `break`; the condition for going on
   says it.
@@ -858,9 +858,9 @@ Three small things, each from an earlier section.
 The quadratic program and this one give the same answers, and `examples/map/twosum.oro` in the
 repository runs both on every target and counts the agreements.
 
-## 22.5 A map as a value
+## 24.5 A map as a value
 
-A map made in a scope and handed out of it is a value, as a table is ([chapter 21](state.md)): it is read
+A map made in a scope and handed out of it is a value, as a table is ([chapter 23](state.md)): it is read
 and never changes. A definition given one may read it. It may not store into it:
 
 <!-- file docs/book/code/state/no-map-store.oro -->
@@ -882,7 +882,7 @@ oro: add, line 3: `:=` writes a `var`, and the place written here, a map, is non
 ```
 
 `m` in `add` is a parameter bound to a value. To be written, a map is lent, `inout`, as a
-buffer is ([§21.6](state.md#lending-a-buffer)); and a map *value* put into a `var` is a copy of it, which the program may
+buffer is ([§23.6](state.md#lending-a-buffer)); and a map *value* put into a `var` is a copy of it, which the program may
 then write while the value stays as it was:
 
 <!-- file docs/book/code/state/map-value.oro -->
@@ -962,13 +962,13 @@ export fn main() {
 The set says both kinds, `Map(String, Int)`, as a header does, and in the `'index(m)` arm `m`
 is that map.
 
-## 22.6 Taking a key out
+## 24.6 Taking a key out
 
 A table of who is connected, a cache of answers, a list of jobs still to do: each of these
 loses entries as well as gaining them. A map that could only grow would have to keep a mark
 for "gone" beside every value, and would count the gone among its keys for ever. So a key can
 be taken out, with `remove(m, k)`. It is written as a call because it is one: `remove` is a
-function of the language, and it is *lent* the map, as `bump` was lent it in [§22.5](#a-map-as-a-value).
+function of the language, and it is *lent* the map, as `bump` was lent it in [§24.5](#a-map-as-a-value).
 
 <!-- file docs/book/code/state/remove.oro -->
 ```oro
@@ -1136,7 +1136,7 @@ that wants both gives its own function another name.
 
 ### Does the room come back?
 
-[§22.2](#the-capacity-is-a-promise) said every store is proven to have room. Removing a key makes room, so this ought to
+[§24.2](#the-capacity-is-a-promise) said every store is proven to have room. Removing a key makes room, so this ought to
 pass:
 
 <!-- file docs/book/code/state/no-remove-room.oro -->
@@ -1162,7 +1162,7 @@ It does not, and the reason is honest. After `remove(seats, 1)` the compiler kno
 *at most* as many keys as before, and at least one fewer than that. It does not know which,
 because it does not track whether a given key is present: the `remove` might have been of a
 key that was not there. So what it knows is `len(seats) <= 2`, and the store needs `< 2`. The
-room is there when the program runs. Say so with the guard [§22.2](#the-capacity-is-a-promise) taught:
+room is there when the program runs. Say so with the guard [§24.2](#the-capacity-is-a-promise) taught:
 
 <!-- file docs/book/code/state/remove-room.oro -->
 ```oro
@@ -1198,7 +1198,7 @@ On Go and in the browser this is the host's own deletion. On Windows the map is 
 table, and a removed slot is closed up by the entries after it, so a lookup still stops at the
 first empty slot and no mark for "gone" is ever stored.
 
-## 22.7 What is not here
+## 24.7 What is not here
 
 What maps do not do today, plainly:
 
@@ -1252,4 +1252,4 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps).
 
-Next: [chapter 23](failures.md), Failures. What a function says when it cannot do what it was asked.
+Next: [chapter 25](failures.md), Failures. What a function says when it cannot do what it was asked.

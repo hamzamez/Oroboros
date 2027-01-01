@@ -1,4 +1,4 @@
-# 13. The other half of the word
+# 14. The other half of the word
 
 A word has 2⁶⁴ states, and read as a signed number half of them are negative. This chapter is
 about the other reading, what the compiler does when an intermediate value fits neither, and the
@@ -7,7 +7,7 @@ most famous one-line bug in computing, which this language cannot express.
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
 `go run docs/book/check.go docs/book/unsigned.md` re-runs every block.
 
-## 13.1 The other half of the word, and a famous bug
+## 14.1 The other half of the word, and a famous bug
 
 A machine word has a second half that nothing so far has used. The same 64 bits can be read as a signed
 number, −2⁶³ to 2⁶³ − 1, or as an unsigned one, 0 to 2⁶⁴ − 1. Go calls the two readings `int`
@@ -61,9 +61,9 @@ export fn main() {
 
 That is 2⁶⁴ − 1, about two thousand years of the world's present wheat harvest, and it is to the
 grain the largest number an unsigned 64-bit word holds: sixty-four squares, sixty-four bits, each
-square one bit set. (`loop` is [chapter 19](loop.md)'s; read it here as *start with these three values, and
+square one bit set. (`loop` is [chapter 21](loop.md)'s; read it here as *start with these three values, and
 while the square is on the board, go round with the next three*.) Counting one square further is
-the subject of [§12.3](word.md#above-the-word).
+the subject of [§13.3](word.md#above-the-word).
 
 Now the bug. To search a sorted list you look at the middle, and the middle of `lo` and `hi` is
 their average:
@@ -238,7 +238,7 @@ func IntegersAfter(v0 int, v1 int, v2 int) int {
 An addition and a subtraction. If the sum goes past the top of the word it wraps round, the subtraction
 wraps it back, and the answer is exact. This is a theorem about clocks: add 9 hours and take away 8 in
 either order, and it does not matter whether the hand passed twelve on the way. `+`, `-` and `*` all
-respect it ([chapter 14](bits.md) shows why, at *why the machine may wrap early*). Division and comparison do not:
+respect it ([chapter 15](bits.md) shows why, at *why the machine may wrap early*). Division and comparison do not:
 whether a sum is *more than 100* depends on the sum and not on where the hand stands. So what must fit
 is a value at the place where it is read, and you may add and subtract in any order you like. A
 C programmer is told to rearrange such a sum by hand, because there a signed overflow is undefined even on
@@ -281,7 +281,7 @@ double word is one multiplication, 0.6 ns, and its algebraic form `h == 0 || w <
 a division, 2.3 ns. A rewrite keeps a value inside a word; whether that is cheaper than the double
 word is a measurement, and against a big integer it always is.
 
-**How the compiler finds the third step.** [§12.1](word.md#how-the-compiler-knows-intervals)'s intervals give each value a box, and a box
+**How the compiler finds the third step.** [§13.1](word.md#how-the-compiler-knows-intervals)'s intervals give each value a box, and a box
 forgets where a value came from. The box of q is [0, 2⁶³ − 1] and the box of lo is
 [−2⁶³, 2⁶³ − 1], so the box of lo + q is [−2⁶³, 2⁶⁴ − 2], out of the word, although no execution
 reaches past hi. A box is exact when each name occurs once in the expression (R. E. Moore,
@@ -391,5 +391,5 @@ needs nothing.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers).
 
-Next: [chapter 14](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
+Next: [chapter 15](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
 shifts, and arithmetic that wraps on purpose.

@@ -1,4 +1,4 @@
-# 10. Choice, staged
+# 11. Choice, staged
 
 Three bricks so far: a [function](fn.md), a [name](def.md) for one, and a
 [place](modules.md) for the name. With those a program can only ever do one thing: the same
@@ -22,7 +22,7 @@ false*. [Chapter 5](integers.md) is about that notation; here it is only a label
 
 ---
 
-## 10.1 Two values
+## 11.1 Two values
 
 <!-- file docs/book/code/choice/values.oro -->
 ```oro
@@ -52,11 +52,11 @@ the two is called `Bool`, after George Boole. They are literals, as `7` is.
 
 Where do they come from? Mostly from **comparisons**. `3 < 4` is not a statement that something
 is so; it is an expression, with a value, and the value is `true`. The compiler worked two of
-them out, since both sides were literals ([§7.3](fn.md#what-is-computed-and-what-waits)), and left the third for run time.
+them out, since both sides were literals ([§8.3](fn.md#what-is-computed-and-what-waits)), and left the third for run time.
 
 The comparisons on integers are `<`, `<=`, `>`, `>=`, `==` and `!=`.
 
-## 10.2 `if` chooses
+## 11.2 `if` chooses
 
 <!-- file docs/book/code/choice/if.oro -->
 ```oro
@@ -134,7 +134,7 @@ fn(c) { h(if c { 1 } else { 2 }, 3) }
 ```
 
 - The condition needs no parentheses, and may have them.
-- A branch is a block ([§7.12](fn.md#a-block-is-a-function-applied)): it may bind names, and its value is its last expression.
+- A branch is a block ([§8.12](fn.md#a-block-is-a-function-applied)): it may bind names, and its value is its last expression.
 - The braces are not optional, and there is no `c ? a : b`. `if` already is that:
 
 <!-- file docs/book/code/choice/no-braces.oro.txt -->
@@ -160,7 +160,7 @@ oro: docs/book/code/choice/no-ternary.oro.txt: line 1: "?" starts no token
 > **Statements and expressions.** Fortran's `IF` (1957) and C's `if` are *statements*: they do
 > something, and have no value, which is why C needed a second conditional, `?:`, for use inside
 > an expression. McCarthy's conditional *expression* (1960, for Lisp) has a value, so one form
-> does both jobs. This language has no statements of that kind at all ([§7.12](fn.md#a-block-is-a-function-applied)), so its `if` is
+> does both jobs. This language has no statements of that kind at all ([§8.12](fn.md#a-block-is-a-function-applied)), so its `if` is
 > McCarthy's.
 
 Because the braces are always there, one famous ambiguity cannot be written. In C,
@@ -186,7 +186,7 @@ could pass for the server. Nobody knows whether it was a merge gone wrong or a s
 editor. With required braces the duplicated line is inside the `if` or visibly outside it, and
 either way a reader sees which.
 
-## 10.3 Only a `Bool` chooses
+## 11.3 Only a `Bool` chooses
 
 In C, `if (n)` means *if n is not zero*. In Python and JavaScript an empty string, an empty list
 and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one:
@@ -231,10 +231,10 @@ export fn run(c ∈ Bool) { if c { 1 } else { "two" } }
 oro: run, line 1: the branches of a conditional are Int and String
 ```
 
-## 10.4 `if` is not a function
+## 11.4 `if` is not a function
 
-[Chapter 8](def.md) built booleans out of functions: `yes(t, e)` gave back `t`, `no(t, e)` gave back `e`
-([§8.10](def.md#everything-from-nothing)). So why is `if` part of the language? Could it not be a function of three arguments?
+[Chapter 9](def.md) built booleans out of functions: `yes(t, e)` gave back `t`, `no(t, e)` gave back `e`
+([§9.10](def.md#everything-from-nothing)). So why is `if` part of the language? Could it not be a function of three arguments?
 
 <!-- file docs/book/code/choice/lazy.oro -->
 ```oro
@@ -258,7 +258,7 @@ fn(c) { if c { f(1) } else { g(2) } }
 ```
 
 `with_if` shouts once, `1` or `2`. `with_a_function` shouts **twice**, and then chooses between
-the two answers. That is [§7.11](fn.md#how-often-is-an-argument-evaluated)'s rule: `shout(1)` and `shout(2)` were written as arguments, and an
+the two answers. That is [§8.11](fn.md#how-often-is-an-argument-evaluated)'s rule: `shout(1)` and `shout(2)` were written as arguments, and an
 argument with an effect is evaluated exactly once, where it was written.
 
 > **An `if` evaluates only the branch it takes. A function evaluates all of its arguments.**
@@ -271,7 +271,7 @@ is nearly all of them) needs its conditional to be special for this reason.
 When the arguments have no effects, as in `pure_arguments`, the difference cannot be observed,
 and the compiler moved each into its branch: neither is computed unless it is chosen.
 
-## 10.5 And, or, not
+## 11.5 And, or, not
 
 Three operators combine `Bool`s, and each is an `if`:
 
@@ -467,7 +467,7 @@ fn(p, q) { !(p && q) }
 The printer writes parentheses only where they are needed, so `and_first` came back without any:
 `p || q && r` *is* `p || (q && r)`.
 
-## 10.6 The right side waits
+## 11.6 The right side waits
 
 `p && q` is `if p { q } else { false }`, and an `if` evaluates only the branch it takes. So:
 
@@ -504,10 +504,10 @@ fn(c) { q = shout(1) < 2; c && q }
 the left is false.** This is *short-circuit evaluation*, and it follows from the definition; it
 is not an extra rule.
 
-- In `never_reached` the `shout` is gone. That does not break [§7.11](fn.md#how-often-is-an-argument-evaluated)'s promise that an effect is
+- In `never_reached` the `shout` is gone. That does not break [§8.11](fn.md#how-often-is-an-argument-evaluated)'s promise that an effect is
   never dropped. There the effect was an *argument*, which is evaluated. Here it is a *branch*
   that is not taken, which is not.
-- `a_function_is_eager` is [§10.4](#if-is-not-a-function) again: pass the same thing to a function, and it is evaluated
+- `a_function_is_eager` is [§11.4](#if-is-not-a-function) again: pass the same thing to a function, and it is evaluated
   first, whatever `c` is.
 
 Short-circuiting is not only about effects. It is how one test protects the next, and the
@@ -550,7 +550,7 @@ they are not the same, because the left side is a *fact* the right side may rely
 `if c { … }`, and to the right of `c &&`, the compiler knows `c`.** That one idea is most of how
 [chapter 1](tour.md)'s proofs worked, and it starts here.
 
-## 10.7 Equality is one value, twice
+## 11.7 Equality is one value, twice
 
 `x == y` is true exactly when `x` and `y` are the same value. Mathematics calls the set of such
 pairs the *diagonal*: draw every value along both sides of a square, and the pairs that are equal
@@ -596,8 +596,8 @@ and `q` does not.
 
 Every kind of value the coming chapters build has an equality, and it is always the same
 idea: two values are equal when they are built the same way from equal parts. Text is equal
-when it has the same characters in the same order ([chapter 16](text.md)), a pair when both its parts are
-([chapter 17](data.md)), and so on. One kind has none, the function:
+when it has the same characters in the same order ([chapter 18](text.md)), a pair when both its parts are
+([chapter 19](data.md)), and so on. One kind has none, the function:
 
 <!-- file docs/book/code/choice/no-fn-equal.oro -->
 ```oro
@@ -632,9 +632,9 @@ oro: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required h
 
 Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
 order. An order on other kinds of values is the library's, `order.compare` for tables and
-`order.compare_strings` for strings (chapters [20](tables.md) and [16](text.md)), and `<` stays the integers'.
+`order.compare_strings` for strings (chapters [22](tables.md) and [18](text.md)), and `<` stays the integers'.
 
-## 10.8 More than two ways
+## 11.8 More than two ways
 
 A choice among several things is a choice inside a choice:
 
@@ -719,7 +719,7 @@ func ChoiceGrade(v0 int) string {
 so the line means *80 to 89* without saying so. `wrong_order` has the same four lines and gives
 everybody from 70 up a C: a 95 is `>= 70`, and that guard comes first. Its second and third arms
 can never be reached. It compiles, and nothing warns you: a guard whose every value an earlier
-guard takes is not refused yet. (A `case` on patterns refuses such an arm, [chapter 17](data.md); for
+guard takes is not refused yet. (A `case` on patterns refuses such an arm, [chapter 19](data.md); for
 guards it is not built.) When guards overlap, put the narrowest first.
 
 **The last arm is `else`, always.** A chain with no `else` would have no value when every guard
@@ -802,9 +802,9 @@ fn(n) { case { n < 0 -> -1; 0 < n -> 1; else -> 0 } }
 
 A `case` can do one more thing, take a value apart by what it *is* and not by a test on it:
 `case m { 2 -> …; 4 -> …; else -> … }`. That form needs a kind of data this book has not introduced
-and is [chapter 17](data.md), which also shows it refusing `wrong_order`'s mistake ([§17.8](data.md#a-pattern-is-a-set)).
+and is [chapter 19](data.md), which also shows it refusing `wrong_order`'s mistake ([§19.8](data.md#a-pattern-is-a-set)).
 
-## 10.9 An `if` with no `else`
+## 11.9 An `if` with no `else`
 
 <!-- file docs/book/code/choice/one-arm.oro -->
 ```oro
@@ -821,7 +821,7 @@ quiet =
 fn(c) { if c { shout(1); () } else { () }; () }
 ```
 
-An `if` with one branch is an `if` whose other branch is `()`, nothing ([§7.4](fn.md#parameters)). It is for doing
+An `if` with one branch is an `if` whose other branch is `()`, nothing ([§8.4](fn.md#parameters)). It is for doing
 something or not, where the something is done for its effect and nobody wants a value: here, to
 shout or stay quiet. `then_more` is how it is used: on a line of its own, followed by what comes
 next. The printed form shows what that means: on a line of its own the branch's value is thrown
@@ -864,7 +864,7 @@ C would return whatever was lying in a register, and Go refuses with *missing re
 here is the same as Go's, said as a fact about values: the function claims an `Int`, and on one
 path it has nothing to give.
 
-## 10.10 A choice moves to where it is needed
+## 11.10 A choice moves to where it is needed
 
 Staging rearranges choices as it writes them down, and each rearrangement is a small theorem
 about `if`. They hold of the compiled code on every target, not only of what `oro` prints.
@@ -902,22 +902,22 @@ fn(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }
 
 - **Applying a choice is choosing between applications.** `(if c { f } else { g })(7)` became
   `if c { f(7) } else { g(7) }`. The application moved *into* the branches, where each one meets
-  a function it knows. This is why [§7.10](fn.md#functions-as-arguments-and-as-results) could say no function is ever a run-time value, even
+  a function it knows. This is why [§8.10](fn.md#functions-as-arguments-and-as-results) could say no function is ever a run-time value, even
   when which function is called is decided at run time.
 - A choice whose condition is a choice is one choice on both conditions.
-- A choice bound to a name follows [§7.11](fn.md#how-often-is-an-argument-evaluated): used once, it goes where it is used; used twice, it is
+- A choice bound to a name follows [§8.11](fn.md#how-often-is-an-argument-evaluated): used once, it goes where it is used; used twice, it is
   made once.
 - `same_test_twice` tests `c` again inside a branch where `c` is already known to be true, and the
-  inner test is decided: this is [§10.5](#and-or-not)'s `p && (q || !p)`, for any two branches. It holds for a
+  inner test is decided: this is [§11.5](#and-or-not)'s `p && (q || !p)`, for any two branches. It holds for a
   `Bool` with a name. A comparison written twice, `same_comparison_twice`, is tested twice:
   staging knows a named `Bool` inside its branches, and does not carry a comparison's answer into
-  them. The analysis that proves things does ([§10.6](#the-right-side-waits)), and a host's compiler will remove the second
+  them. The analysis that proves things does ([§11.6](#the-right-side-waits)), and a host's compiler will remove the second
   test, but it is still better not to write it.
 
-## 10.11 A choice made at compile time
+## 11.11 A choice made at compile time
 
-Put the pieces together: definitions unfold ([chapter 8](def.md)), arithmetic on literals is worked out
-([§7.3](fn.md#what-is-computed-and-what-waits)), and a choice on a known condition keeps one branch ([§10.2](#if-chooses)).
+Put the pieces together: definitions unfold ([chapter 9](def.md)), arithmetic on literals is worked out
+([§8.3](fn.md#what-is-computed-and-what-waits)), and a choice on a known condition keeps one branch ([§11.2](#if-chooses)).
 
 <!-- file docs/book/code/choice/clamp.oro -->
 ```oro
@@ -1005,13 +1005,13 @@ export fn main() {
 (`io.print_line` prints a line and `decimal` is a number's text; both are [chapter 1](tour.md)'s.) Programs
 get the middle test wrong in both directions. Lotus 1-2-3, the spreadsheet of the 1980s, treated
 1900 as a leap year; Microsoft Excel copied the mistake on purpose so that Lotus files would open
-with the same dates, and to this day Excel has a 29 February 1900 that never happened. [Chapter 25](proofs.md)
+with the same dates, and to this day Excel has a 29 February 1900 that never happened. [Chapter 27](proofs.md)
 comes back to this function and proves a claim about it.
 
 Every piece of this chapter is in that output. The `&&` is an `if`, with `false` for its other
 branch. The right side waits: a year not divisible by 4 never has its remainder by 100 taken.
 The `||` is Go's own, which short-circuits too. And `y % 4` became `y & 3`, because for a year
-that cannot be negative they are the same, and the second is cheaper; [chapter 14](bits.md) is about why.
+that cannot be negative they are the same, and the second is cheaper; [chapter 15](bits.md) is about why.
 
 ---
 

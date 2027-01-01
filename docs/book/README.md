@@ -2205,6 +2205,11 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      the `again` outside it*, where `1 + round(F64) { again(…) }` stands on line 4 and line 5 is the loop's closing
      brace. The same in a second trial, written on line 7 and said of line 8. The sentence itself is right. **Fixed** (2027-01-01): it
      names the line of the braces.
+424. **A loop's end is asked without what the compiler itself knows of the loop's number** (2027-01-01, `code/loop/odd-part.oro`,
+     §13.8 and §19.3): `loop x = n { x % 2 == 0 -> again(x / 2); else -> x }` with `n ∈ 1..10^9` is counted *0 of 1*.
+     `assert 1 <= x` before the `again` is proven at once and makes it *1 of 1*, and so does `assert x / 2 < x`: the
+     fact was there and the question did not have it. ADR 0329's item 3 says no invariant is searched for the question;
+     this one needs no search, since the function's result `(1..10^9)` is accepted by the same fact. The chapters teach the `assert`.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

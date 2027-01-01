@@ -1352,7 +1352,7 @@ the halting problem. You cannot always prove your loop stops for the reason you 
 can always *make* it stop, by counting, and then the proof is trivial and the doubt has
 become a visible −1.
 
-And here is a loop whose measure you can name, and the compiler cannot see. Chapter 8's `x & (x
+And here is a loop in which no subtraction and no halving shows what shrinks. Chapter 8's `x & (x
 - 1)` clears the lowest 1 of `x`, so counting how often it can be done before `x` is 0 counts the
 ones (Peter Wegner, 1960):
 
@@ -1383,14 +1383,39 @@ note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 3¹⁰⁰⁰ is a number of 1585 bits, held exactly (chapter 7), and 758 of them are ones. The measure
-is the number of ones in `x`: each trip removes one, so the loop runs exactly that many times and
-stops. The compiler's own check could not see it: it compares sizes of values, and the number of
-ones in a 1585-bit number is not a size it knows how to read. Here it does not need to. Both
-calls give `ones` a number the program wrote, so every value the loop takes is known while
-compiling, and the compiler runs the loop itself (§13.10): a run that ends is a proof that the
-loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
-read at run time, the same loop is code again, and counted not proven: the loop is right, and
-the count is honest about who proved it, you.
+is `x` itself: a number with one of its ones cleared is a smaller number, and it cannot go below
+0. Where the compiler sees nothing shrink by the shape of the arithmetic, it asks the question
+outright of each of the loop's numbers, at each `again`: is the new value less than the old, and
+is it never below 0? Here both are so, by what it knows of `&`. In this program it did not need
+to ask. Both calls give `ones` a number the program wrote, so every value the loop takes is known
+while compiling, and the compiler runs the loop itself (§13.10): a run that ends is a proof that
+the loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
+read at run time, the same loop is code again, and is proven by the question.
+
+The question is answered from what the program says, and a program may not have said enough. The
+odd part of a number is what is left when every factor of two is taken out:
+
+<!-- file docs/book/code/loop/odd-part.oro -->
+```oro
+export fn odd_part(n ∈ 1..10^9) (1..10^9) {
+    loop x = n {
+        x % 2 == 0 -> again(x / 2)
+        else -> x
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/odd-part.oro -->
+```
+note: odd-part: 1 of 1 integer operations bounded; 0 of 1 loop(s) proven terminating
+…
+```
+
+Half of `x` is less than `x`, for an `x` of at least 1. And `x` is at least 1 every time round: it
+starts so, and an even number that is at least 1 is at least 2, whose half is at least 1 again.
+That is a proof, and it is yours. Its middle step is a statement about the loop that nothing on the
+page makes, so **0 of 1**: the loop is right, and the count is honest about who proved it, you.
+Chapter 19 has the word that says such a step (§19.3), and with it the count is 1 of 1.
 
 ---
 
@@ -1662,10 +1687,10 @@ a *claim* rests on a loop must the loop be proven to stop (chapter 20).
 
 Not built, each waiting for a program that needs it:
 
-- **Termination by a measure you state.** The compiler finds a measure when sizes shrink; it
-  does not yet take one from the program (*this quantity falls each trip*), so a loop that stops for a
-  reason of its own, as one that halves a number only while it is even, is counted as unproven though
-  its author knows why it stops.
+- **A measure that is none of the loop's own numbers.** The compiler asks of each number a loop
+  carries whether it falls, knowing what the program has claimed (§18.5, §19.3). A loop that stops
+  because some other quantity falls has to carry that quantity: there is no word yet for *this
+  falls each trip*.
 - **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
   without an index.
 - **An unproven loop is reported and not refused** (§13.8), except where a claim rests on it; there is
@@ -1686,7 +1711,9 @@ variable held in the double word
 loop is written in place
 ([0295](../decisions/0295-a-text-that-grows-is-written-in-place.md), measured in
 [concat-2026-12-25](../../gauntlet/results/concat-2026-12-25.md): 10,000 rounds of four letters
-took 83 ms on Go before it and 0.07 after). That what a compile computes is bounded by its
+took 83 ms on Go before it and 0.07 after); where nothing is seen to shrink, a loop's end is a
+question asked of what the program claims
+([0329](../decisions/0329-a-loops-end-is-a-claim.md)). That what a compile computes is bounded by its
 digits as well as its rounds is
 [digits-2026-12-25](../../gauntlet/results/digits-2026-12-25.md): squared forty-five times, a
 constant had the compiler never end.

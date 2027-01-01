@@ -278,8 +278,8 @@ note: gcd: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
 ```
 
 Each difference is at least 1 under its arm's comparison, so `p` and `q` stay in 1..1000 and so
-does the answer. (That the loop stops is true and not proven: the larger of `p` and `q` falls
-every trip, a measure chapter 13's check does not look for.)
+does the answer. (That the loop stops is true and not proven yet: **0 of 1**. §18.5 comes back
+to it.)
 
 ---
 
@@ -849,6 +849,36 @@ positions, so it waits for chapter 19 (§19.4). And it may say what the loop has
 "`p` is the factorial of `i - 1`", which needs a word for *factorial* that no formula here has:
 chapter 20 gives it.
 
+**An invariant may also be why a loop ends.** §18.3 left Euclid's subtracting loop at *0 of 1
+loop(s) proven terminating*. On one way back `p` becomes `p - q` and `q` stays; on the other `q`
+becomes `q - p` and `p` stays. So one number falls and the other does not rise, whichever way is
+taken, provided that what is subtracted is at least 1. The compiler asks exactly that of a loop
+whose end it does not see, of each number and each `again`: does it fall, does it stay, is it never
+below 0? And it answers from what the program has claimed there. The loop had claimed nothing.
+With its invariant:
+
+<!-- file docs/book/code/claims/subtract-ends.oro -->
+```oro
+export fn gcd(a ∈ 1..1000, b ∈ 1..1000) (1..1000) {
+    loop p = a, q = b invariant 1 <= p && 1 <= q {
+        p == q -> p
+        p > q -> again(p - q, q)
+        else -> again(p, q - p)
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/subtract-ends.oro -->
+```
+note: gcd: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+```
+
+With `1 <= q`, `p - q` is less than `p`; with `1 <= p`, `q - p` is less than `q`. Two numbers of
+which one falls at every step while the other stays cannot go on for ever, since neither goes
+below 1. Write the invariant as `0 <= p && 0 <= q`, which is also true, and the count is 0 of 1
+again: subtracting 0 makes nothing fall.
+
 ---
 
 ## 18.6 A claim on a binding
@@ -969,8 +999,8 @@ or there is no program.
 
 ## Not built yet, and the decisions
 
-Not built: an invariant that speaks of a cell's value across a loop, and termination by a
-measure the program states (chapter 13). What a claim can say beyond a range is the next two
+Not built: an invariant that speaks of a cell's value across a loop, and a word for a measure
+that is none of the loop's own numbers (chapter 13). What a claim can say beyond a range is the next two
 chapters'.
 
 The decisions behind the chapter, each with what was rejected: types are sets, and the claims
@@ -988,7 +1018,9 @@ is checked whoever reads it ([0137](../decisions/0137-an-unread-binders-typing-c
 a condition narrows what is known, case by case
 ([0183](../decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md)); where
 intervals forget a relation, Presburger arithmetic decides
-([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)).
+([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md));
+a loop's end is asked of what the program claims
+([0329](../decisions/0329-a-loops-end-is-a-claim.md)).
 What may be claimed, who owes it and what each refusal says is
 [spec/claims.md](../spec/claims.md).
 

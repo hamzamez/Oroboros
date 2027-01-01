@@ -1,0 +1,6 @@
+export fn odd_part(n ∈ 1..10^9) (1..10^9) {
+    loop x = n {
+        x % 2 == 0 -> { assert x / 2 < x; again(x / 2) }
+        else -> x
+    }
+}

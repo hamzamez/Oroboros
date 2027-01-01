@@ -1083,6 +1083,7 @@ func (p *Program) Claims() (err error) {
 		}
 		p.each(n, func() { p.claim(n) })
 	}
+	p.invariantsRun()
 	// A DEFINITION OVER SETS THAT NOTHING CALLS is asked at texts, the program's own (family.go): a library's is where it is written
 	var lost []string
 	for n := range p.Sigs {

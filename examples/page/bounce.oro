@@ -1,7 +1,8 @@
 // A ball, a bat and a floor: the game is a step sixty times a second over numbers of main's
 // own block, and a frame of the browser's draws where they are. The bat goes as an arrow is
 // held, or a gamepad's stick is pushed, which the browser tells nobody of and is asked at
-// each step. The page is bounce.html beside this file:
+// each frame. What the browser calls later sends main a message, a key or a frame, and main
+// takes them one at a time. The page is bounce.html beside this file:
 //
 //   oro build -target=browser -o=bounce.mjs examples/page/bounce.oro
 use browser
@@ -49,16 +50,23 @@ fn stick() (-1..1) {
 
 fn clamp(n, lo, hi) { if n < lo { lo } else if n > hi { hi } else { n } }
 
+set ToGame = 'key(-1..1) ∪ 'frame(F64)     // which way is held now; the time
+
 // What an arrow asks for, down or up: any other key asks for nothing new.
-fn press(e ∈ browser.Event, down ∈ Bool, way ∈ -1..1 inout) () {
+fn press(game ∈ Address(ToGame), e ∈ browser.Event, down ∈ Bool) () {
     case `browser.as`(browser.KeyboardEvent)(e) {
         'none -> ()
         'some(k) -> {
             key = js.text(KeyboardEvent.key(k))
-            if key == "ArrowLeft" { way := if down { -1 } else { 0 } }
-            if key == "ArrowRight" { way := if down { 1 } else { 0 } }
+            if key == "ArrowLeft" { send(game, 'key(if down { -1 } else { 0 })) }
+            if key == "ArrowRight" { send(game, 'key(if down { 1 } else { 0 })) }
         }
     }
+}
+
+// Asks for the browser's next frame, which says the time in thousandths of a second: a step is sixteen.
+fn next(game ∈ Address(ToGame)) () {
+    ignore(window.requestAnimationFrame(fn(t) { send(game, 'frame(t)) }))
 }
 
 fn step(x ∈ r..right inout, y ∈ r..low inout, dx ∈ -3..3 inout, dy ∈ -3..3 inout, at ∈ 0..end inout, way ∈ -1..1, kept ∈ 0..10^9 inout, missed ∈ 0..10^9 inout) () {
@@ -94,7 +102,7 @@ fn context(id ∈ String) (Option(browser.CanvasRenderingContext2D)) {
     }
 }
 
-export fn main() {
+export fn main() () receive ToGame {
     case context("field") {
         'none -> ()
         'some(c) -> {
@@ -108,15 +116,26 @@ export fn main() {
             var way := 0
             var kept := 0
             var missed := 0
-            EventTarget.addEventListener(window.window(), "keydown", fn(e) { press(e, true, way) })
-            EventTarget.addEventListener(window.window(), "keyup", fn(e) { press(e, false, way) })
-            ignore(window.setInterval(fn() {
-                held = way
-                pushed = stick()
-                step(x, y, dx, dy, at, if held != 0 { held } else { pushed }, kept, missed)
-                (bx, by, left) = (x, y, at)
-                ignore(window.requestAnimationFrame(fn(_) { draw(c, ball, bx, by, left) }))
-            }, 16))
+            game = self
+            EventTarget.addEventListener(window.window(), "keydown", fn(e) { press(game, e, true) })
+            EventTarget.addEventListener(window.window(), "keyup", fn(e) { press(game, e, false) })
+            next(game)
+            loop was = 0.0 {
+                receive {
+                    'key(held) -> { way := held; again(was) }
+                    'frame(now) -> {
+                        pushed = if way != 0 { way } else { stick() }
+                        // the steps that are due; where the page was hidden for long, no more than eight
+                        (n, upto) = loop i = 0, u = was {
+                            i < 8 && round(F64, u + 16) <= now -> { step(x, y, dx, dy, at, pushed, kept, missed); again(i + 1, round(F64, u + 16)) }
+                            else -> (i, u)
+                        }
+                        draw(c, ball, x, y, at)
+                        next(game)
+                        again(if n == 8 { now } else { upto })
+                    }
+                }
+            }
         }
     }
 }

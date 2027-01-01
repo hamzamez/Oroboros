@@ -289,7 +289,7 @@ func (d *desugarer) noLocalRecursion(decls []Decl) error {
 				err = fmt.Errorf("line %d: %s is recursive: it is defined in terms of itself, and recursion is "+
 					"not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). "+
 					"Iteration is `loop` with `again` (ADR 0015).\n  To call an earlier %s from a new one, bind "+
-					"it: `%s = fn(…) { … }`", l.Line, n, n, n)
+					"it: `%s = fn(…) { … }`%s", l.Line, n, n, n, calledLater(d.term(l), l.Self))
 				return
 			}
 			walk(v.Elem())

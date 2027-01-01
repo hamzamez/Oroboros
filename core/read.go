@@ -954,10 +954,7 @@ func readSum(t *Term) (*Sum, error) {
 		seen[v.Name] = true
 		sum.Variants = append(sum.Variants, v)
 	}
-	if len(sum.Variants) < 2 {
-		return nil, fmt.Errorf("set %s: a variant has two constructors or more: one alone says nothing its payload does not",
-			SetJName(sum.Name))
-	}
+
 	if sum.Success != "" && !seen[sum.Success] {
 		return nil, fmt.Errorf("set %s: success '%s names no constructor of it (spec/errors.md §2)",
 			SetJName(sum.Name), sum.Success)

@@ -267,7 +267,7 @@ export fn code(n ∈ 0..2) (Int) {
 }
 ```
 
-A set of tags joined by `∪`, each with a payload's set or none. `success` and `relevant` are roles a failure's set declares ([errors.md](errors.md) §2).
+One tag or more joined by `∪`, each with a payload's set or none. `set M = 'm(Int)` is not `Int`: `3` is no value of it, and the one arm of its `case` is total ([ADR 0331](../decisions/0331-a-set-may-have-one-case.md)). `success` and `relevant` are roles a failure's set declares ([errors.md](errors.md) §2).
 
 ### 5.2 What it is called
 
@@ -361,7 +361,6 @@ Each answer is the compiler's, asked 2026-12-12.
 | `zero(P)`, P with a `String` | refused, X11, naming the component |
 | `'some(n)[0]` | *"an Option is taken apart by `case`, and is no function"* |
 | `set L = 'nil ∪ 'cons(L)` | *"the set is defined by itself, which the language has not"* |
-| `set L = 'one(Int)` | *"a variant has two constructors or more: one alone says nothing its payload does not"* |
 | two sets of a module with a tag `'a` | *"a tag is of one set"* |
 | a header `(Option)` | *"which is a function of 1 set: write Option(T) with its set"* |
 | `'x`, of no set in scope | *"'x is no constructor of a set in scope"* |

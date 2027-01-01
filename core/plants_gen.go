@@ -2,7 +2,7 @@
 
 package core
 
-// 212 planted faults, registered so that a memo can key on the active ones.
+// 216 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":            &PlantAddressCarries,
@@ -90,6 +90,7 @@ func init() {
 		"PlantLangSetUnbound":            &PlantLangSetUnbound,
 		"PlantLanguageBinder":            &PlantLanguageBinder,
 		"PlantLatentUnread":              &PlantLatentUnread,
+		"PlantLaterUnsaid":               &PlantLaterUnsaid,
 		"PlantLaterWayUnread":            &PlantLaterWayUnread,
 		"PlantLawLostWithItsSet":         &PlantLawLostWithItsSet,
 		"PlantLawTakesNoRange":           &PlantLawTakesNoRange,
@@ -114,10 +115,13 @@ func init() {
 		"PlantModuleNoClose":             &PlantModuleNoClose,
 		"PlantNamedIndexFilled":          &PlantNamedIndexFilled,
 		"PlantNearestWins":               &PlantNearestWins,
+		"PlantNegativePowerUnread":       &PlantNegativePowerUnread,
 		"PlantNestedTagBinds":            &PlantNestedTagBinds,
+		"PlantNestedTagIsAName":          &PlantNestedTagIsAName,
 		"PlantNoStringPattern":           &PlantNoStringPattern,
 		"PlantNumeralByParts":            &PlantNumeralByParts,
 		"PlantOnceIsOneTests":            &PlantOnceIsOneTests,
+		"PlantOneCaseUnasked":            &PlantOneCaseUnasked,
 		"PlantOneSetNamesItsNames":       &PlantOneSetNamesItsNames,
 		"PlantOpenEndUnbound":            &PlantOpenEndUnbound,
 		"PlantOpenSetNoValue":            &PlantOpenSetNoValue,

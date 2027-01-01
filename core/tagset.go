@@ -11,8 +11,8 @@ import (
 // integer, 'x(5) of S is Option's some(5) or none by its place alone. So a tag's
 // literal keeps T_S beside the integer, as an annotation that no rule of the
 // reducer reads and every rule carries, and T_S meets another T_R only where an
-// eliminator tests it, `(= t c)`: every case has such a test, a variant having
-// two constructors or more. There
+// eliminator tests it, `(= t c)`: every case has such a test, a set of one
+// constructor's last arm too (ofItsSet, ADR 0331). There
 //
 //   - of two literals, `=` is Δ on one set (ADR 0186), and two sets' is refused;
 //   - of a tag known only at run time, the test is left in the residual, and its

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 576 planted faults, registered so that a memo can key on the active ones.
+// 581 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsenceComparedInAClaim":   &PlantAbsenceComparedInAClaim,
@@ -176,6 +176,8 @@ func init() {
 		"PlantFactTakenForItsCondition":  &PlantFactTakenForItsCondition,
 		"PlantFallForgetsHelpers":        &PlantFallForgetsHelpers,
 		"PlantFalseClaimForgotten":       &PlantFalseClaimForgotten,
+		"PlantFalseInvariantUnasked":     &PlantFalseInvariantUnasked,
+		"PlantFalseRemembered":           &PlantFalseRemembered,
 		"PlantFalseUnsaid":               &PlantFalseUnsaid,
 		"PlantFamilyUnmade":              &PlantFamilyUnmade,
 		"PlantFieldRowsAsHeld":           &PlantFieldRowsAsHeld,
@@ -302,6 +304,7 @@ func init() {
 		"PlantLoopOfTheProgramsOpened":   &PlantLoopOfTheProgramsOpened,
 		"PlantLoopPartsShut":             &PlantLoopPartsShut,
 		"PlantLoopSortsUnchecked":        &PlantLoopSortsUnchecked,
+		"PlantLoopTagOfNoSet":            &PlantLoopTagOfNoSet,
 		"PlantLoopVariableUnowed":        &PlantLoopVariableUnowed,
 		"PlantLoopWritesValues":          &PlantLoopWritesValues,
 		"PlantLoopsCallsKept":            &PlantLoopsCallsKept,
@@ -443,6 +446,7 @@ func init() {
 		"PlantRowsOfVariantsOneColumn":   &PlantRowsOfVariantsOneColumn,
 		"PlantRowsShared":                &PlantRowsShared,
 		"PlantRowsUnflattened":           &PlantRowsUnflattened,
+		"PlantRowsVariantUnasked":        &PlantRowsVariantUnasked,
 		"PlantRuleClaimedAsFormula":      &PlantRuleClaimedAsFormula,
 		"PlantRuleEffectAtReads":         &PlantRuleEffectAtReads,
 		"PlantRuleGraphAlways":           &PlantRuleGraphAlways,
@@ -515,6 +519,7 @@ func init() {
 		"PlantTablesBlockReadAgain":      &PlantTablesBlockReadAgain,
 		"PlantTablesSetUnsaid":           &PlantTablesSetUnsaid,
 		"PlantTagClashUnsorted":          &PlantTagClashUnsorted,
+		"PlantTagReadOfNoSet":            &PlantTagReadOfNoSet,
 		"PlantTagsOfTwoSetsShared":       &PlantTagsOfTwoSetsShared,
 		"PlantTailBindsUnread":           &PlantTailBindsUnread,
 		"PlantTailSortsUnchecked":        &PlantTailSortsUnchecked,

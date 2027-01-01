@@ -125,6 +125,7 @@ operations, which the decision then proves inside the word (pairs-2026-10-28).
 x⁰ = 1 (0⁰ included) and x^(m + n) = x^m · x^n. It owes `n >= 0`, a `where` the language declares
 on every target; no target declares `^` (its own `^` is the host's XOR, the language's `⊕`).
 
+- **A negative exponent** is 1 ÷ x⁻ⁿ, a number of ℚ, where both operands are closed and x ≠ 0 ([ADR 0332](../decisions/0332-a-negative-power-is-its-number.md)): `2^-3` is `0.125`.
 - **Folded** where both operands are closed, exactly at any size (ADR 0156), but past 2²⁰ bits
   for |x| ≥ 2, which is left to the program.
 - **Decided** as one operation: for x ∈ [a, b] and n ∈ [c, d], the hull over k ∈ {c, c + 1,

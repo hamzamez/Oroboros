@@ -41,7 +41,6 @@ func TestAVariantsDeclarationIsRefusedAsItIsWritten(t *testing.T) {
 	const f = "export fn f(n ∈ 0..9) (Int) { 1 }\n"
 	for _, c := range []struct{ src, want string }{
 		{"set L = 'nil ∪ 'cons(L)\n" + f, "set L: 'cons carries a L, so the set is defined by itself"},
-		{"set L = 'one(Int)\n" + f, "set L: a variant has two constructors or more"},
 		{"set W(T) = 'a(Int) ∪ 'b\n" + f, "set W: no constructor carries its parameter T"},
 		{"set A = 'a(Int) ∪ 'a(String)\n" + f, "set A: 'a is declared twice"},
 		{"set A = 'a ∪ 'b\nset B = 'a ∪ 'c\n" + f, "'a is a constructor of two sets of one module"},

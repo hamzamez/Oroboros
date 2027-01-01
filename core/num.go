@@ -643,6 +643,17 @@ func constRat(e Expr) (*big.Rat, bool) {
 	return nil, false
 }
 
+// NegativePower is x^n of a negative n, 1 ÷ x^−n: the power's homomorphism from ℕ goes over to ℤ where x has an inverse, which every x ≠ 0 has in ℚ (ADR 0332).
+func NegativePower(x, n *big.Int) (*big.Rat, bool) {
+	if x.Sign() == 0 || n.Sign() >= 0 || !n.IsInt64() || n.Int64() < -1<<15 || int64(x.BitLen())*-n.Int64() > 1<<18 {
+		return nil, false
+	}
+	return new(big.Rat).SetFrac(big.NewInt(1), new(big.Int).Exp(x, new(big.Int).Neg(n), nil)), true
+}
+
+// PlantNegativePowerUnread leaves 2^-21 a power that no one reads (TestAPowerOfANegativeNumber).
+var PlantNegativePowerUnread bool
+
 // Double is the nearest double: the element itself where it lies in F64.
 func (d *Dec) Double() float64 {
 	f, _ := d.Float64()

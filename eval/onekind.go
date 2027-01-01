@@ -244,8 +244,39 @@ func (e *ev) ofLeaves(shape Val, vs []Val) []Val {
 			e.hostTy[x.v], e.sorts[x.v] = e.hostTy[d.v], e.sorts[d.v]
 		}
 	}
+	if !PlantTagReadOfNoSet {
+		e.tagLeaves(shape, vs)
+	}
 	return vs
 }
+
+// tagLeaves gives each tag among the leaves vs of a value of this shape the set that the shape says it is of (ADR 0196): a tag read back was of none, and a `case` of another set took it apart.
+func (e *ev) tagLeaves(shape Val, vs []Val) {
+	if len(vs) == 0 {
+		return
+	}
+	var parts []Val
+	switch t := shape.(type) {
+	case tup:
+		if x, ok := vs[0].(dyn); ok && len(t.vs) > 0 && t.of != "" && t.of != plainProduct && e.tagsOf[x.v] == "" {
+			e.tagsOf[x.v] = t.of
+		}
+		parts = t.vs
+	case rec:
+		parts = t.vs
+	}
+	for _, p := range parts {
+		n := len(atoms(p))
+		if n > len(vs) {
+			return
+		}
+		e.tagLeaves(p, vs[:n])
+		vs = vs[n:]
+	}
+}
+
+// PlantTagReadOfNoSet: a tag read back out of a table or a map is of no set (TestATagReadBackIsOfItsSet).
+var PlantTagReadOfNoSet bool
 
 // holdsAddresses asks that an address stored among others is of their set; a table that has none yet is begun again as one of its set.
 func (e *ev) holdsAddresses(shape, x Val, where string) {

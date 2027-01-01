@@ -315,6 +315,21 @@ func (e *ev) oneSet(a, b Val) {
 	}
 }
 
+// onlyTag says two tags are of one set that has one case, so they are one (ADR 0331).
+func (e *ev) onlyTag(a, b Val) bool {
+	x := e.tagOf(a)
+	if x == "" || x != e.tagOf(b) {
+		return false
+	}
+	n := 0
+	for _, set := range e.prog.tagSets() {
+		if set == x {
+			n++
+		}
+	}
+	return n == 1
+}
+
 // ---- relevance
 
 // owing marks a relevant variant's value: what it is bound to is used on every path.

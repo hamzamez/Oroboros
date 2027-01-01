@@ -228,6 +228,9 @@ func caseOf(t *Term, look ctorLookup) (*Term, error) {
 	tag := tagName(k)
 	last := cls[len(cls)-1]
 	body := renameFree(last.body, bindOf(last.bind, slotOf(last), k))
+	if len(on.sum.Variants) == 1 && last.variant != "" {
+		body = ofItsSet(App(Name("="), Name(tag), Name(last.tag)), body)
+	}
 	for i := len(cls) - 2; i >= 0; i-- {
 		c := cls[i]
 		test := &Term{Kind: KApp, Kids: []*Term{
@@ -241,6 +244,18 @@ func caseOf(t *Term, look ctorLookup) (*Term, error) {
 	}
 	return &Term{Kind: KApp, Line: t.Line, Kids: []*Term{scrut, Fn(params, body)}}, nil
 }
+
+// ofItsSet is the last arm of a case, which has no test, of a set of one case: no arm asks whose value it is, and 'a(3) was taken apart as a 'b. Its tag is asked, which holds as the program is staged
+// and leaves nothing behind; the other way is into ∅, and owes nothing (ADR 0331).
+func ofItsSet(test, body *Term) *Term {
+	if PlantOneCaseUnasked {
+		return body
+	}
+	return App(Name("if"), test, body, App(Name("abandon"), Str("a value of another set")))
+}
+
+// PlantOneCaseUnasked asks nothing of what a case of one arm takes apart (TestASetMayHaveOneCase).
+var PlantOneCaseUnasked bool
 
 // PlantCaseBinderCaptures gives every case the generation-0 spellings, the
 // capture of finding 53: TestTwoPayloadsInScopeAreTwoNames must catch it.

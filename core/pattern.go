@@ -113,6 +113,9 @@ func (p *parser) casePattern() (Expr, error) {
 	return pat, nil
 }
 
+// PlantNestedTagIsAName has the tag of a pattern inside another a name as any, so that a variable of its spelling takes its place (TestATagInAPatternIsNoVariable).
+var PlantNestedTagIsAName bool
+
 // patternOf is the pattern x is. At the root a tag keeps the spelling every case
 // had, so a case of tags alone keeps its elimination; below it, a tag is
 // (#pat-tag c p), and a name is a binder.
@@ -123,7 +126,7 @@ func (p *parser) patternOf(x Expr, root bool, line int) (Expr, error) {
 				return c, nil
 			}
 		}
-		args := []Expr{&Var{Name: c.Name}}
+		args := []Expr{&Var{Name: c.Name, Tag: c.Tag && !PlantNestedTagIsAName}}
 		for _, a := range payload {
 			sub, err := p.patternOf(a, false, line)
 			if err != nil {
@@ -744,6 +747,9 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 			return m.all(n.kids, vals)
 		case on != nil && n.kind == pTag:
 			eq := m.tagTest(Name(tagName(k)), n)
+			if m.alone && len(on.sum.Variants) > 1 {
+				eq = nil
+			}
 			if len(n.kids) == 0 {
 				return eq, idWrap, nil
 			}
@@ -786,6 +792,17 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 		return nil, err
 	}
 	body := lw(last.body)
+	if !last.isElse {
+		m.alone = true
+		t, _, err := armOf(last, false)
+		m.alone = false
+		if err != nil {
+			return nil, err
+		}
+		if t != nil {
+			body = ofItsSet(t, body)
+		}
+	}
 	if !last.isElse && !complete && !PlantCaseCoverDropped {
 		o, _, err := full(last, true)
 		if err != nil {
@@ -856,6 +873,7 @@ func idWrap(b *Term) *Term { return b }
 // Below the root a tag's value and a tuple's are taken apart by application, the
 // product's own eliminator: (v (fn (t s…) …)) and (v (fn (x₁ … xₙ) …)).
 type matcher struct {
+	alone bool // the tests of sets of one case, and no others: those of an arm that every value left is in
 	claim bool // in an obligation a tag is its integer, which a claim's term keeps
 	fresh func() string
 }
@@ -887,6 +905,9 @@ func (m *matcher) node(n *pnode, v *Term) (*Term, func(*Term) *Term, error) {
 		return nil, bind(n.sc.name), nil
 	case pScalar:
 		t, err := n.sc.test(v)
+		if m.alone {
+			t = nil
+		}
 		return t, bind(n.sc.name), err
 	case pTag:
 		sum := n.ref.ref.sum
@@ -896,6 +917,9 @@ func (m *matcher) node(n *pnode, v *Term) (*Term, func(*Term) *Term, error) {
 			params = append(params, m.fresh())
 		}
 		test := m.tagTest(Name(t), n)
+		if m.alone && len(sum.Variants) > 1 {
+			test = nil
+		}
 		w := idWrap
 		if len(n.kids) == 1 {
 			kt, kw, err := m.node(n.kids[0], Name(params[1+sum.SlotOf(n.ref.local)]))
@@ -905,7 +929,10 @@ func (m *matcher) node(n *pnode, v *Term) (*Term, func(*Term) *Term, error) {
 			test = andTerm(test, kt)
 			w = kw
 		}
-		out := App(v, Fn(params, test))
+		var out *Term
+		if test != nil {
+			out = App(v, Fn(params, test))
+		}
 		if !n.binds() {
 			return out, idWrap, nil
 		}

@@ -84,6 +84,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 	case seg:
 		e.fitsWithin(w.b, ty, where)
 	case tab:
+		e.variantsWithin(v, w.shape, el, where)
 		cs := core.ProdTypes(el)
 		if flat := e.asItLies(w, ty); flat != ty { // each part's end is the one column's
 			for _, l := range e.prog.columnsOf(el, "[]") {
@@ -123,6 +124,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		}
 	case mapv:
 		if isMap {
+			e.variantsWithin(v, w.shape, x, where)
 			claims(w.v, ty)
 		}
 	case dyn: // of a kind the evaluator knows, and what is in it the typing
@@ -145,6 +147,52 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		}
 	}
 }
+
+// variantsWithin asks that the variants a table's or a map's rows hold, which its shape remembers, are those of the set claimed of them: a tag's column is of integers, and a table of one variant's
+// values was taken for a table of another's by a header that read its length alone (ADR 0196).
+func (e *ev) variantsWithin(v, shape Val, ty, where string) {
+	if e.logic != nil || PlantRowsVariantUnasked {
+		return
+	}
+	ty = e.prog.denotes(asTable(ty))
+	vr, sum := e.prog.variant(ty)
+	switch t := shape.(type) {
+	case tup:
+		if !sum {
+			if t.of != "" && t.of != plainProduct && len(core.ProdTypes(ty)) > 0 {
+				e.refuse("%s: %s holds %s, but values of %s are required here", where, e.nameOf(v), e.shapeSaid(t), core.ShowSet(ty))
+			}
+			if cs := core.ProdTypes(ty); len(cs) == len(t.vs) {
+				for i, c := range cs {
+					e.variantsWithin(v, t.vs[i], c, where)
+				}
+			}
+			return
+		}
+		head, _, applied := core.Applied(ty)
+		if !applied {
+			head = ty
+		}
+		if t.of != "" && t.of != head {
+			e.refuse("%s: %s holds %s, but values of %s are required here", where, e.nameOf(v), e.shapeSaid(t), core.ShowSet(ty))
+		}
+		for j, s := range vr.slots {
+			if j+1 < len(t.vs) && !vr.unit[j] {
+				e.variantsWithin(v, t.vs[j+1], s, where)
+			}
+		}
+	case rec:
+		ls, ts := core.RecordFields(ty)
+		for i, l := range ls {
+			if j := slices.Index(t.labels, l); j >= 0 {
+				e.variantsWithin(v, t.vs[j], ts[i], where)
+			}
+		}
+	}
+}
+
+// PlantRowsVariantUnasked asks nothing of which variant the rows of a table or a map hold (TestATagReadBackIsOfItsSet).
+var PlantRowsVariantUnasked bool
 
 // PlantRuleOfHostsUnasked asks nothing of a rule's element where the set is a host's, as before (TestARulesEntriesAreOfTheirKind).
 var PlantRuleOfHostsUnasked bool

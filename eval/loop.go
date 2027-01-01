@@ -356,6 +356,9 @@ func (e *ev) loop(t Loop, en *env) (res Val) {
 					out[i] = dyn{p}
 					if len(enter) == len(as) {
 						e.sortIs(p, e.leafSort(enter[i]))
+						if t := e.tagOf(enter[i]); t != "" && !PlantLoopTagOfNoSet {
+							e.tagsOf[p] = t // a tag's variable is of the set it enters with, which every back edge is asked for (loopSort)
+						}
 					}
 					if d, ok := enter0(enter, i, len(as)); ok { // an address is of the set of the one it enters with, which every back edge is asked for (loopSort)
 						if _, is := core.AddressOf(e.hostTy[d.v]); is && !PlantAddressSetForgotten {
@@ -643,6 +646,13 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 		return changes{}
 	}
 	if same(now, got, 1<<30) {
+		if as, bs := atoms(now), atoms(got); len(as) == len(bs) { // one number, which two sets' tags may be
+			for i, x := range as {
+				if e.tagOf(x) != e.tagOf(bs[i]) {
+					e.loopSort(x, bs[i])
+				}
+			}
+		}
 		return assumed
 	}
 	if gotAbsent {
@@ -736,13 +746,22 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 // sort, as a choice's is (join.go). `loop i = 0 { …; else -> again("x") }` printed `v3 = "x"` into a Go int, since the evaluator
 // (emitstaged-2026-12-06). PlantLoopSortsUnchecked widens them so again.
 func (e *ev) loopSort(was, got Val) {
-	if PlantLoopSortsUnchecked || e.logic != nil || e.shaping != 0 || e.tagOf(was) != "" || e.tagOf(got) != "" {
+	if PlantLoopSortsUnchecked || e.logic != nil || e.shaping != 0 {
+		return
+	}
+	if s, t := e.tagOf(was), e.tagOf(got); s != "" || t != "" {
+		if s != "" && t != "" && s != t && !PlantLoopTagOfNoSet {
+			e.refuse("a loop's variable is a value of %s, and a back edge brings a value of %s: two variants are two sets, whatever their shapes (ADR 0196)", core.ShowSet(s), core.ShowSet(t))
+		}
 		return
 	}
 	if e.twoSets(was, got) {
 		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", e.kindSaid(was), e.armSaid(was), e.kindSaid(got), e.armSaid(got))
 	}
 }
+
+// PlantLoopTagOfNoSet: a tag carried around a loop is of no set (TestATagReadBackIsOfItsSet).
+var PlantLoopTagOfNoSet bool
 
 // PlantLoopSortsUnchecked widens a loop's variable over a back edge of another sort, as before (emit's
 // TestALoopsVariableIsOfOneSort).

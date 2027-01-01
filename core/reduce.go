@@ -2604,12 +2604,56 @@ func (e *Env) checkRecursion() error {
 			"is not in the language, since δ unfolds a definition and a cycle has no normal form "+
 			"(ADR 0014). Iteration is `loop` with `again` (ADR 0015).\n"+
 			"  If the self-reference was not deliberate, this definition is shadowing "+
-			"the %s you meant.", names[0], names[0])
+			"the %s you meant.%s", names[0], names[0], calledLater(e.Defs[names[0]], names[0]))
 	}
 	return fmt.Errorf("%s are mutually recursive, and recursion is not in the language, since δ "+
 		"unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with "+
 		"`again` (ADR 0015)", strings.Join(names, ", "))
 }
+
+// calledLater is what to write where a definition names itself to be called later, `fn tick(t) { requestAnimationFrame(tick) }`: what comes later is a message (ADR 0270), and a loop takes each. "" where it names itself otherwise.
+func calledLater(t *Term, name string) string {
+	if PlantLaterUnsaid {
+		return ""
+	}
+	host := ""
+	var walk func(t *Term, given string) // given is the module's function that the term is an argument of
+	walk = func(t *Term, given string) {
+		switch {
+		case t == nil || host != "":
+			return
+		case t.Kind == KName && t.Name == name:
+			host = given
+			return
+		case t.Kind != KApp || len(t.Kids) == 0:
+			for _, k := range t.Kids {
+				walk(k, given)
+			}
+			return
+		}
+		to, head := given, t.Kids[0]
+		if head.Kind == KName && head.Name == name {
+			host = given
+		} else if head.Kind == KName && strings.Contains(strings.Trim(head.Name, "."), ".") {
+			to = head.Name
+		} else if head.Kind == KFn { // a block's binding
+			walk(head, given)
+		}
+		for _, k := range t.Kids[1:] {
+			walk(k, to)
+		}
+	}
+	walk(t, "")
+	if host == "" {
+		return ""
+	}
+	return fmt.Sprintf("\n  If %s is to call it later, what comes later is a message: in a function that says `receive F64`, of the set of what comes,\n"+
+		"    here = self\n"+
+		"    loop { %s(fn(t) { send(here, t) }); receive { t -> { …; again() } } }   (ADR 0270, examples/page/bounce.oro)", ShowName(host), ShowName(host))
+}
+
+// PlantLaterUnsaid says of a definition that names itself to be called later only that it is recursive, as before (TestAFrameLoopIsShown).
+var PlantLaterUnsaid bool
 
 // Shadowed reports definitions the target provides natively.
 //

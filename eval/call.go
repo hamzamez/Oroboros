@@ -1376,6 +1376,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	if len(as) == 2 && (name == "=" || name == "==") {
 		e.oneSet(as[0], as[1])
 		e.oneSort(as[0], as[1])
+		if e.onlyTag(as[0], as[1]) {
+			return lit{core.Bool(true)}
+		}
 	}
 	// A FOLD IS AN EQUATION BETWEEN PURE TERMS (ADR 0114): an operator folds at constants only where the target's primitive
 	// is pure, as `tutorial-sloppy`'s `*` is not. PlantFoldImpure folds it all the same.
@@ -2286,6 +2289,12 @@ func fold(name string, as []Val) (Val, bool) {
 			z.Rsh(x, uint(y.Int64()))
 		}
 	case "^":
+		if q, ok := core.NegativePower(x, y); ok && !core.PlantNegativePowerUnread {
+			if q.IsInt() {
+				return constant(q.Num()), true
+			}
+			return numeral(q), true
+		}
 		if y.Sign() < 0 || y.Cmp(big.NewInt(1<<14)) > 0 || !foldable(x.BitLen()*int(y.Int64())) {
 			return nil, false
 		}

@@ -3090,15 +3090,20 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 	case op == "⊆": // two sets (ADR 0314)
 		return &Apply{Fn: &Var{Name: op}, Args: []Expr{p.toSet(l, ""), p.toSet(r, "")}}
 	case op == "^":
-		// A NEGATIVE OR ABSURD EXPONENT IS NOT FOLDED, so a bound written with
-		// one is refused as no compile-time integer: big.Int's Exp gives 1 for a
-		// negative exponent, and the cap — 2^1000000 is far past any
+		// AN ABSURD EXPONENT IS NOT FOLDED: the cap — 2^1000000 is far past any
 		// representation anyone will ask for — keeps a typo from asking the
-		// reader for a gigabyte-long integer.
+		// reader for a gigabyte-long integer. A negative one is the number of ℚ it is (ADR 0332).
 		base, bok := p.literal(l)
 		if bok && rf && rv.Sign() >= 0 && rv.IsInt64() && rv.Int64() <= 1000000 {
 			v := new(big.Int).Exp(base, rv, nil)
 			return p.fold(v)
+		}
+		if bok && rf && !PlantNegativePowerUnread {
+			if q, ok := NegativePower(base, rv); ok && q.IsInt() {
+				return p.fold(q.Num())
+			} else if ok {
+				return &Lit{T: Decimal(DecOfRat(q))}
+			}
 		}
 	case (op == "-" || op == "+") && lf && rf:
 		v := new(big.Int)

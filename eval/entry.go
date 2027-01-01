@@ -524,14 +524,24 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				if declared == 0 && sig.Result != "" && sig.Result != core.UnitType {
 					declared = 1
 				}
-				if produced := len(e.results(v)); produced == declared+len(back) && !PlantEntryBackUndeclared {
-					var ts []string
-					for i := range as {
-						if lent != nil && lent(i) && i < len(sig.Params) {
-							ts = append(ts, sig.Params[i].Type) // as written: its class is its parameter's, which fixes it
-						}
+				// AND OF A PLACE'S SET, each part of it (ADR 0335): `n ∈ 0..9 inout` is answered as its new value, as a record's fields are. PlantEntryPlaceUndeclared.
+				var ts []string
+				ps := sig.Params
+				if own := p.Sigs[name]; own != nil && !PlantEntryPlaceUndeclared {
+					ps = own.Params // by the header's own, sig's being each a part of one
+				}
+				for i := range as {
+					if lent == nil || !lent(i) || i >= len(ps) {
+						continue
 					}
-					if len(ts) == len(back) {
+					if el := core.CellElem(ps[i].Type); el != "" && !PlantEntryPlaceUndeclared {
+						ts = append(ts, p.resultLeaves(el)...)
+					} else {
+						ts = append(ts, ps[i].Type) // as written: its class is its parameter's, which fixes it
+					}
+				}
+				if produced := len(e.results(v)); produced == declared+len(ts) && !PlantEntryBackUndeclared {
+					{
 						rest := sig.Results
 						if len(rest) == 0 && declared == 1 {
 							rest = []string{sig.Result}
@@ -1228,6 +1238,9 @@ var PlantNormalFormNoEta bool
 
 // PlantTheoryBufferFrozen freezes a lent buffer a theory's instance hands back (TestTheRealizationsByTheEvaluator).
 var PlantTheoryBufferFrozen bool
+
+// PlantEntryPlaceUndeclared declares a place that an entry point is lent as the place and not what is in it, as before (TestAnExportAnswersItsPlaces).
+var PlantEntryPlaceUndeclared bool
 
 // PlantEntryBackUndeclared leaves what an entry hands back of a lent buffer its header does not state to inference, and a result's
 // `Array(Int)` the word's, as before (emit's TestAnEntrysLentBufferIsHandedBackInItsSet).

@@ -19820,3 +19820,73 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - emitted text changed — `examples/win/walk.oro windows`
 - emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
 - emitted text changed — `gauntlet/differential/cases/codecs.oro go`
+
+## 2027-01-01 — on b908552a9, with uncommitted changes
+
+**Reason:** A loop is proven to end by what the program says of it: where the intervals see no number of it fall, the prover is asked; Stein's gcd says its sets; a judge's complaint is a refusal and no line of the baseline
+
+2884 runs: 1540 emitted, 1344 refused; 33148 of 33150 integer operations bounded, 11060 of 11278 loops proven. compiler pass, differential pass, tooling pass.
+
+61 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- compiler output changed — `examples/access/who.oro browser`
+- compiler output changed — `examples/access/who.oro go`
+- compiler output changed — `examples/access/who.oro java`
+- compiler output changed — `examples/access/who.oro windows`
+- emitted text renamed (α) — `examples/big/stein.oro browser`
+- compiler output changed — `examples/big/stein.oro browser`
+- emitted text renamed (α) — `examples/big/stein.oro go`
+- compiler output changed — `examples/big/stein.oro go`
+- emitted text renamed (α) — `examples/big/stein.oro java`
+- compiler output changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/lines/request.oro browser`
+- compiler output changed — `examples/lines/request.oro go`
+- compiler output changed — `examples/lines/request.oro java`
+- compiler output changed — `examples/lines/request.oro windows`
+- compiler output changed — `examples/lines/weblog.oro browser`
+- compiler output changed — `examples/lines/weblog.oro go`
+- compiler output changed — `examples/lines/weblog.oro java`
+- compiler output changed — `examples/lines/weblog.oro windows`
+- compiler output changed — `examples/native/find-win.oro browser`
+- compiler output changed — `examples/native/find-win.oro go`
+- compiler output changed — `examples/native/find-win.oro java`
+- compiler output changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/net/pages.oro browser`
+- compiler output changed — `examples/net/pages.oro go`
+- compiler output changed — `examples/net/pages.oro java`
+- compiler output changed — `examples/net/pages.oro windows`
+- compiler output changed — `examples/num/lights.oro browser`
+- compiler output changed — `examples/num/lights.oro go`
+- compiler output changed — `examples/num/lights.oro java`
+- compiler output changed — `examples/num/lights.oro windows`
+- compiler output changed — `examples/num/period.oro browser`
+- compiler output changed — `examples/num/period.oro go`
+- compiler output changed — `examples/num/period.oro java`
+- compiler output changed — `examples/num/period.oro windows`
+- compiler output changed — `examples/num/unitless.oro browser`
+- compiler output changed — `examples/num/unitless.oro go`
+- compiler output changed — `examples/num/unitless.oro java`
+- emitted text changed — `examples/num/unitless.oro windows`
+- compiler output changed — `examples/num/unitless.oro windows`
+- compiler output changed — `examples/page/links.oro browser`
+- compiler output changed — `examples/page/links.oro go`
+- compiler output changed — `examples/page/links.oro java`
+- compiler output changed — `examples/page/links.oro windows`
+- compiler output changed — `examples/processes/tickets.oro browser`
+- compiler output changed — `examples/processes/tickets.oro go`
+- compiler output changed — `examples/processes/tickets.oro java`
+- compiler output changed — `examples/processes/tickets.oro windows`
+- compiler output changed — `examples/report/sales.oro browser`
+- compiler output changed — `examples/report/sales.oro go`
+- compiler output changed — `examples/report/sales.oro java`
+- compiler output changed — `examples/report/sales.oro windows`
+- compiler output changed — `examples/types/basket.oro browser`
+- compiler output changed — `examples/types/basket.oro go`
+- compiler output changed — `examples/types/basket.oro java`
+- compiler output changed — `examples/types/basket.oro windows`
+- compiler output changed — `lib/next/compare.oro browser`
+- compiler output changed — `lib/next/compare.oro go`
+- compiler output changed — `lib/next/compare.oro java`
+- compiler output changed — `lib/next/compare.oro windows`

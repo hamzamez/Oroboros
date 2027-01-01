@@ -76,77 +76,77 @@ public final class examples_big_stein.java {
 				final java.math.BigInteger v48 = (v44.and(v47));
 				java.math.BigInteger v50 = v8;
 				for (;;) {
-					final java.math.BigInteger v52 = (java.math.BigInteger.valueOf(1));
-					final java.math.BigInteger v53 = (v50.and(v52));
-					final long v54 = (v53.longValue());
-					final boolean v56 = (v54 == 0);
-					if (v56) {
-						final java.math.BigInteger v59 = (v50.shiftRight((int) Math.min(1, 2147483647L)));
-						v50 = v59;
+					final java.math.BigInteger v56 = (java.math.BigInteger.valueOf(1));
+					final java.math.BigInteger v57 = (v50.and(v56));
+					final long v58 = (v57.longValue());
+					final boolean v60 = (v58 == 0);
+					if (v60) {
+						final java.math.BigInteger v63 = (v50.shiftRight((int) Math.min(1, 2147483647L)));
+						v50 = v63;
 						continue;
 					}
 					break;
 				}
-				java.math.BigInteger v62 = v25;
+				java.math.BigInteger v66 = v25;
 				for (;;) {
-					final java.math.BigInteger v64 = (java.math.BigInteger.valueOf(1));
-					final java.math.BigInteger v65 = (v62.and(v64));
-					final long v66 = (v65.longValue());
-					final boolean v68 = (v66 == 0);
-					if (v68) {
-						final java.math.BigInteger v71 = (v62.shiftRight((int) Math.min(1, 2147483647L)));
-						v62 = v71;
-						continue;
-					}
-					break;
-				}
-				java.math.BigInteger v74 = v50;
-				java.math.BigInteger v75 = v62;
-				java.math.BigInteger v73 = null;
-				for (;;) {
-					final boolean v76 = (v74.compareTo(v75) == 0);
+					final java.math.BigInteger v72 = (java.math.BigInteger.valueOf(1));
+					final java.math.BigInteger v73 = (v66.and(v72));
+					final long v74 = (v73.longValue());
+					final boolean v76 = (v74 == 0);
 					if (v76) {
-						final java.math.BigInteger v77 = (v48.multiply(v74));
-						v73 = v77;
+						final java.math.BigInteger v79 = (v66.shiftRight((int) Math.min(1, 2147483647L)));
+						v66 = v79;
+						continue;
+					}
+					break;
+				}
+				java.math.BigInteger v82 = v50;
+				java.math.BigInteger v83 = v66;
+				java.math.BigInteger v81 = null;
+				for (;;) {
+					final boolean v90 = (v82.compareTo(v83) == 0);
+					if (v90) {
+						final java.math.BigInteger v91 = (v48.multiply(v82));
+						v81 = v91;
 						break;
 					}
-					final boolean v78 = (v74.compareTo(v75) > 0);
-					if (v78) {
-						final java.math.BigInteger v79 = (v74.subtract(v75));
-						java.math.BigInteger v81 = v79;
+					final boolean v92 = (v82.compareTo(v83) > 0);
+					if (v92) {
+						final java.math.BigInteger v93 = (v82.subtract(v83));
+						java.math.BigInteger v95 = v93;
 						for (;;) {
-							final java.math.BigInteger v83 = (java.math.BigInteger.valueOf(1));
-							final java.math.BigInteger v84 = (v81.and(v83));
-							final long v85 = (v84.longValue());
-							final boolean v87 = (v85 == 0);
-							if (v87) {
-								final java.math.BigInteger v90 = (v81.shiftRight((int) Math.min(1, 2147483647L)));
-								v81 = v90;
+							final java.math.BigInteger v101 = (java.math.BigInteger.valueOf(1));
+							final java.math.BigInteger v102 = (v95.and(v101));
+							final long v103 = (v102.longValue());
+							final boolean v105 = (v103 == 0);
+							if (v105) {
+								final java.math.BigInteger v108 = (v95.shiftRight((int) Math.min(1, 2147483647L)));
+								v95 = v108;
 								continue;
 							}
 							break;
 						}
-						v74 = v81;
+						v82 = v95;
 						continue;
 					}
-					final java.math.BigInteger v92 = (v75.subtract(v74));
-					java.math.BigInteger v94 = v92;
+					final java.math.BigInteger v110 = (v83.subtract(v82));
+					java.math.BigInteger v112 = v110;
 					for (;;) {
-						final java.math.BigInteger v96 = (java.math.BigInteger.valueOf(1));
-						final java.math.BigInteger v97 = (v94.and(v96));
-						final long v98 = (v97.longValue());
-						final boolean v100 = (v98 == 0);
-						if (v100) {
-							final java.math.BigInteger v103 = (v94.shiftRight((int) Math.min(1, 2147483647L)));
-							v94 = v103;
+						final java.math.BigInteger v118 = (java.math.BigInteger.valueOf(1));
+						final java.math.BigInteger v119 = (v112.and(v118));
+						final long v120 = (v119.longValue());
+						final boolean v122 = (v120 == 0);
+						if (v122) {
+							final java.math.BigInteger v125 = (v112.shiftRight((int) Math.min(1, 2147483647L)));
+							v112 = v125;
 							continue;
 						}
 						break;
 					}
-					v75 = v94;
+					v83 = v112;
 					continue;
 				}
-				v43 = v73;
+				v43 = v81;
 			}
 			v39 = v43;
 		}

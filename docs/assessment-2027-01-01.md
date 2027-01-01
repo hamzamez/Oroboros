@@ -28,7 +28,7 @@ Four batches merged since [assessment-2026-12-31](assessment-2026-12-31.md), and
 - **The balance**, `python gauntlet/balance.py`: **7.3 → 7.3 : 1**. The compiler 239,229 → 242,191 lines, its tests 49,421 → 49,728; the language's programs 32,908 → 32,972; the declarations of hosts 140,082 → 140,183.
 - **Proofs**: 33,148 of 33,150 operations inside their word, from 32,552 of 32,554; 11,060 of 11,278 loops proven to end, from 10,807 of 11,063. The loops not proven are 218, from 256.
 - **Languages against their references**: not run again since [gauntlet-2026-12-31](../gauntlet/results/gauntlet-2026-12-31.md).
-- **The check**: the last merge took 57 minutes, 12 h of work on 79% of the processors, and failed on one test; the same command then finished in 3. 134 tests, 65 minutes of their own, were left to the night.
+- **The check**: the last merge took 57 minutes, 12 h of work on 79% of the processors, and failed on one test; the same command then finished in 3. This batch's took 50 minutes, 9 h 43 min of work on 72%, and passed at once. 134 tests, 65 minutes of their own, were left to the night.
 
 ## 4. Process
 

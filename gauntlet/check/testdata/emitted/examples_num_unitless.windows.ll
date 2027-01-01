@@ -127,7 +127,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.8 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"`\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [6 x i8] } { i64 5, [6 x i8] c"byte \00" }, align 8
 
-define internal { ptr, ptr } @"exact.joined~fa762089d2"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 129) %v2) #0 {
+define internal { ptr, ptr } @"exact.joined~48a64c76ab"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 129) %v2) #0 {
 entry:
   %.s8 = alloca i64
   %.s9 = alloca ptr
@@ -7176,7 +7176,7 @@ entry:
   ret i1 %v6
 }
 
-define internal { i64, ptr } @"exact.taken~bf08f602f0"(i64 range(i64 0, 65) %v0, i64 range(i64 0, 65) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal { i64, ptr } @"exact.taken~502e8255bb"(i64 range(i64 0, 65) %v0, i64 range(i64 0, 65) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
@@ -7509,7 +7509,7 @@ entry:
   br label %.head47
 .exit48:
   %v61 = load ptr, ptr %.s54
-  %.agg141 = call { ptr, ptr } @"exact.joined~fa762089d2"(ptr %v34, ptr %v61, i64 %v3)
+  %.agg141 = call { ptr, ptr } @"exact.joined~48a64c76ab"(ptr %v34, ptr %v61, i64 %v3)
   %v192 = extractvalue { ptr, ptr } %.agg141, 0
   %v193 = extractvalue { ptr, ptr } %.agg141, 1
   %v195 = add nuw nsw i64 %v33, 1
@@ -12272,7 +12272,7 @@ entry:
   %v257 = icmp eq i64 %v132, %v30
   br i1 %v257, label %.then180, label %.else181
 .then180:
-  %.agg183 = call { i64, ptr } @"exact.taken~bf08f602f0"(i64 %v33, i64 %v30, ptr %v133)
+  %.agg183 = call { i64, ptr } @"exact.taken~502e8255bb"(i64 %v33, i64 %v30, ptr %v133)
   %v260 = extractvalue { i64, ptr } %.agg183, 0
   %v261 = extractvalue { i64, ptr } %.agg183, 1
   %v263 = icmp eq i64 %v260, 0

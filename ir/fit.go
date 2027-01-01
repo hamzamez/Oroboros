@@ -320,12 +320,14 @@ func (f *Func) withClaims() *Func {
 	if PlantSizeWithoutClaims || PlantSizeUnasked {
 		return nil
 	}
-	claims, by := false, map[V]bool{}
+	claims, by, marked := false, map[V]bool{}, false
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			switch s := &r.Stmts[i]; s.Op {
 			case ORequire:
 				claims = claims || s.Claim != nil
+			case OLoop: // whether it ends may rest on them too (ends.go)
+				s.sized, marked = &sized{}, true
 			case OTabulate, ONew:
 				if len(s.Args) > 0 {
 					by[s.Args[0]] = true
@@ -333,10 +335,9 @@ func (f *Func) withClaims() *Func {
 			}
 		}
 	})
-	if !claims || len(by) == 0 {
+	if !claims || len(by) == 0 && !marked {
 		return nil
 	}
-	marked := false
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; (s.Op == OSub || s.Op == OAdd || s.Op == OMul) && len(s.Res) == 1 && by[s.Res[0]] {
@@ -350,18 +351,23 @@ func (f *Func) withClaims() *Func {
 	return f.Clone()
 }
 
+// claimsProven makes the claims of f, a function as it was with its claims, facts, each at its point: they were proven after it was made, or the program was refused.
+func (f *Func) claimsProven() {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && s.Claim.Memory == 0 {
+				c := *s.Claim
+				c.Assumed, c.Theorem = true, true
+				s.Claim = &c
+			}
+		}
+	})
+}
+
 // sizesOfClaims asks of g, f with its claims, what f's tables are allocated by, and says in f what is proven.
 func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int {
-	if !checked && !PlantProvenClaimsAskedAgain { // they were proven after g was made, or the program was refused: facts, each at its point
-		g.Walk(func(r *Region) {
-			for i := range r.Stmts {
-				if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && s.Claim.Memory == 0 {
-					c := *s.Claim
-					c.Assumed, c.Theorem = true, true
-					s.Claim = &c
-				}
-			}
-		})
+	if !checked && !PlantProvenClaimsAskedAgain {
+		g.claimsProven()
 	}
 	claimTables(tg, g)
 	Decide(tg, g, checked)
@@ -416,6 +422,9 @@ func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) 
 		leg = Decide(tg, f, checked)
 	}
 	if len(leg.SizeUnproven) > 0 && claimed != nil && sizesOfClaims(tg, f, claimed, sig, checked) > 0 {
+		leg = Decide(tg, f, checked)
+	}
+	if len(leg.Endless) > 0 && claimed != nil && endsOfClaims(tg, f, claimed, checked) > 0 {
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && HoldResidues(tg, f) > 0 {

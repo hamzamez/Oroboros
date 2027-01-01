@@ -423,6 +423,11 @@ func TestAClaimCallsWhatEnds(t *testing.T) {
 		{"a comparison with no end", sortSrc + bad + "export fn f(t ∈ Array(0..9)) (Int) where len(t) == 1 { sort.by(t, fn(u, v) { z = bad(u); u - v + 1 + z - z })[0] }", "a loop that is not proven to end"},
 	})
 	logicPlanted(t, &ir.PlantEndlessInClaim, "with the promise of one with no end believed", claim, "")
+	// and one whose end the intervals do not see and the prover does may be called (ends-2027-01-01)
+	const euclid = "fn common(a ∈ Nat, b ∈ Nat) (r ∈ Nat) { loop x = a, y = b invariant 0 <= x && 0 <= y { x <= 0 -> y; else -> { assert y / x * x <= y; again(y - y / x * x, x) } } }\n" +
+		"export fn f(n ∈ 0..9) (Int) { assert common(n, 6) >= 0; 1 }"
+	logicAsk(t, []logicCase{{"one that ends by a remainder", euclid, ""}})
+	logicPlanted(t, &ir.PlantEndsUnasked, "with the prover asked of no end", euclid, "a loop that is not proven to end")
 }
 
 // AN INDUCTION OVER AN ORDER (the containers' sixth finding): each step's comparison with the hypothesis gives the next by the order's own transitivity, c(0, n − 1) <= 0 and c(n − 1, n) <= 0. The hypothesis shares no value with the goal, and was not asked of; with a premise it does not need, `0 <= n ⇒`, it was.

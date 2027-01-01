@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1235 planted faults, registered so that a memo can key on the active ones.
+// 1238 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -319,6 +319,7 @@ func init() {
 		"PlantEndsByTheSign":                &PlantEndsByTheSign,
 		"PlantEndsLeft":                     &PlantEndsLeft,
 		"PlantEndsSaturate":                 &PlantEndsSaturate,
+		"PlantEndsUnasked":                  &PlantEndsUnasked,
 		"PlantEnsureAffineUnread":           &PlantEnsureAffineUnread,
 		"PlantEnsureDifferenceUnread":       &PlantEnsureDifferenceUnread,
 		"PlantEnsurePremiseUnread":          &PlantEnsurePremiseUnread,
@@ -374,6 +375,7 @@ func init() {
 		"PlantFitsWithoutFacts":             &PlantFitsWithoutFacts,
 		"PlantFloatTableUnproven":           &PlantFloatTableUnproven,
 		"PlantFloatsNumberAny":              &PlantFloatsNumberAny,
+		"PlantFloorUnasked":                 &PlantFloorUnasked,
 		"PlantFlowAskedAlone":               &PlantFlowAskedAlone,
 		"PlantFlowForgotten":                &PlantFlowForgotten,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
@@ -917,6 +919,7 @@ func init() {
 		"PlantRingOfOneWordOnly":            &PlantRingOfOneWordOnly,
 		"PlantRingReadByAny":                &PlantRingReadByAny,
 		"PlantRingUnread":                   &PlantRingUnread,
+		"PlantRiseForgotten":                &PlantRiseForgotten,
 		"PlantRoundOfADouble":               &PlantRoundOfADouble,
 		"PlantRoundTooFew":                  &PlantRoundTooFew,
 		"PlantRoundUnprinted":               &PlantRoundUnprinted,

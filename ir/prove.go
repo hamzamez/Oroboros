@@ -4859,6 +4859,9 @@ func provenOr(tg *emit.Target, f *Func, checked, every bool, keys *[]string) err
 		}
 	})
 	Decide(tg, f, checked)
+	if endsUnrun(tg, f) != nil { // the prover may know more of a loop than its intervals
+		askEnds(tg, f)
+	}
 	if err := endsUnrun(tg, f); err != nil {
 		return err
 	}

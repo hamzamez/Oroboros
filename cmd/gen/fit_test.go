@@ -39,9 +39,12 @@ func TestAFitIsAClaim(t *testing.T) {
 			t.Errorf("with no fit asked a - c + b is to be refused on %s, got %v", target, err)
 		}
 		// A QUESTION STATES NOTHING: that 10^15·10^15 is in a word is asked, and is false; taken as known by the next question, it put 3·10^30 in a word
+		// A run says no to it before it is stated (runFirst), so the fault is seen with that off.
 		ir.PlantQuestionBelieved = true
+		ir.PlantQuestionUnrun = true
 		h, err := heldBy(t, target, big)
 		ir.PlantQuestionBelieved = false
+		ir.PlantQuestionUnrun = false
 		if h == inAnySize {
 			t.Errorf("with a question believed (q + 1) * 10^30 is to be held wrongly on %s, got %v, %v", target, h, err)
 		}

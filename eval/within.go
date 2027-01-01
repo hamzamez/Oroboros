@@ -85,7 +85,18 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		e.fitsWithin(w.b, ty, where)
 	case tab:
 		cs := core.ProdTypes(el)
-		if leaves := e.prog.columnsOf(el, "[]"); len(leaves) == len(w.cols) && (len(leaves) > 1 || core.IsRecord(el) && !PlantOneFieldIsTheRecord) && !PlantInnerSizesUnasked {
+		if flat := e.asItLies(w, ty); flat != ty { // each part's end is the one column's
+			for _, l := range e.prog.columnsOf(el, "[]") {
+				for _, over := range l.over {
+					was := e.into(over)
+					e.ended(kind_)
+					e.on = was
+				}
+				was := e.into(l.path)
+				claims(w.cols[0], flat)
+				e.on = was
+			}
+		} else if leaves := e.prog.columnsOf(el, "[]"); len(leaves) == len(w.cols) && (len(leaves) > 1 || core.IsRecord(el) && !PlantOneFieldIsTheRecord) && !PlantInnerSizesUnasked {
 			for i, c := range w.cols {
 				for _, over := range leaves[i].over {
 					was := e.into(over)

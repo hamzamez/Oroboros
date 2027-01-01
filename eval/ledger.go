@@ -324,6 +324,7 @@ func (e *ev) kindLeft(v Val, ty, where string) {
 	}
 	if w, ok := x.(tab); ok && len(w.cols) == 1 {
 		x = w.cols[0]
+		ty = e.asItLies(w, ty)
 	}
 	if w, ok := x.(mapv); ok {
 		x = w.v
@@ -332,6 +333,26 @@ func (e *ev) kindLeft(v Val, ty, where string) {
 		e.b.OwesSortFor(d.v, ty, where+": "+e.nameOf(v), e.line, e.ends(kinds_))
 	}
 }
+
+// rowOf is a table's element, or a buffer's.
+func rowOf(ty string) string {
+	if el := core.ArrayElem(ty); el != "" {
+		return el
+	}
+	return strings.TrimPrefix(ty, "buffer ")
+}
+
+// asItLies is the set a table's one column is to be in, for the table to be in ty. A TABLE OF ROWS IN ONE COLUMN IS ASKED AS IT LIES: an unknown table of records of numbers is one table of them all, and asked whether that is a table of records it was
+// Array(Int), so no definition that handed such a table on was proven by itself, and each was proven again at every call (verdicts-2027-01-01). Of rows of another size ty stays, and is refused. PlantRowsAskedAsColumn.
+func (e *ev) asItLies(w tab, ty string) string {
+	if u := e.tg.UnfoldType("", ty); w.strided && !PlantRowsAskedAsColumn && len(atoms(w.shape)) == len(leaves(rowOf(u))) {
+		return flatTable(u, ty)
+	}
+	return ty
+}
+
+// PlantRowsAskedAsColumn asks of a table of rows in one column whether that column is a table of rows, as before (TestATableOfRecordsIsHandedOn).
+var PlantRowsAskedAsColumn bool
 
 // PlantKindLeftUnasked asks nothing more of a value whose kind is not known as it is staged (TestEveryClaimWrittenIsAsked).
 var PlantKindLeftUnasked bool

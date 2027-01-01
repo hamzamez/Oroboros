@@ -2222,6 +2222,9 @@ func (e *ev) givenSet(v Val) (string, string) {
 	return "", kind(v) + ", which is no set"
 }
 
+// PlantRoundedOntoNoSet says of a rounding onto a name that is no set what a later one could not do with it, as before (TestARoundingNamesASet).
+var PlantRoundedOntoNoSet bool
+
 // PlantRoundedConstantOfNoClaim gives a constant's rounding no value in a claim, as before: `array { round(F32, 1) : _ ∈ 0..2 }` given to a function that compares its elements was not decided (TestARoundedConstantIsReadInAClaim).
 var PlantRoundedConstantOfNoClaim bool
 
@@ -2252,6 +2255,11 @@ func (e *ev) roundedHere(set_, mode string, x Val) (Val, bool) {
 func (e *ev) round(t Round, en *env) Val {
 	if !emit.PlantRoundedNameUnread { // the set is what its name denotes, a target's or a module's of it too, `glsl.F32`
 		t.Set = e.prog.denotes(t.Set)
+	}
+	// and is asked here, before a second rounding is refused for what this one gives (raylib's wall 61)
+	if u := e.tg.UnboundSet(t.Set, e.p.Sums); u != "" && !PlantRoundedOntoNoSet {
+		e.refuse("round(%s, …) names %s, which is no set: not one of the language's and not declared by target %s "+
+			"(spec/typevalues.md §1a)", core.ShowSet(t.Set), core.ShowName(u), e.tg.Name)
 	}
 	s := ir.Stmt{Op: ir.ORound, Type: t.Set, Name: t.Mode, Scoped: t.Scoped}
 	if q, ok := t.X.(App); ok {

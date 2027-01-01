@@ -208,7 +208,7 @@ func (t *takenCtx) takenWhere(at loc, v V) *TakesWhere {
 			continue
 		}
 		for _, meets := range []bool{true, false} { // as pathsOf
-			t.probe, t.when, t.answer, t.meets = &givenEnds{}, nil, tag, meets && !PlantPathsNeverMeet
+			t.probe, t.when, t.answer, t.meets = &givenEnds{}, nil, tag, meets && !PlantPathsNeverMeet && !PlantTakenForgetsNothing
 			err := t.pathsKnowing(at, v, nil, "what it is given to give up")
 			t.meets = false
 			p := t.probe

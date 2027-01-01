@@ -1065,7 +1065,9 @@ var PlantWaysUnbounded bool
 func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error {
 	t.seen, t.todo, t.kind, t.by = map[[16]byte]bool{}, nil, t.f.Types[v], by
 	t.knew, t.waits, t.next = map[[16]byte]map[V]int64{}, map[[16]byte]lockState{}, nil
-	t.decide = t.deciding(v, holds)
+	if t.decide = nil; !t.meets { // where paths meet, what one alone knows is forgotten there
+		t.decide = t.deciding(v, holds)
+	}
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
 	if t.probe != nil || t.when != nil && !PlantGivenAlways {
 		h.answers[t.answer] = true

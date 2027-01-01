@@ -239,7 +239,7 @@ var PlantUnwrittenNotInherited bool
 
 // mayWrite reports that a call of p may write the table it is given at i.
 func (tg *Target) mayWrite(p Prim, i int) bool {
-	return !p.Pure && p.HostCall() && i < len(p.Args) && tableArg(p.Args[i]) && p.Lent(i).Writes && !PlantTablesUnwritten
+	return !p.Pure && p.HostCall() && i < len(p.Args) && tableArg(p.Args[i]) && p.Writes(i) && !PlantTablesUnwritten
 }
 
 // MayWrite reports that a call of p may write the table it is given at i.
@@ -248,7 +248,7 @@ func (tg *Target) MayWrite(p Prim, i int) bool { return tg.mayWrite(p, i) }
 // MayWriteGiven is MayWrite of a table that IS given there: at a set of the host's that holds every value, `Any`, the call has the table as it has one at a
 // set of tables. `Array.pop(ns)` of a finished table was a call that writes no table, and `len(ns)` after it was believed (wrong-answers.md). PlantAnyWritesNothing.
 func (tg *Target) MayWriteGiven(p Prim, i int) bool {
-	return tg.mayWrite(p, i) || !PlantAnyWritesNothing && !PlantTablesUnwritten && !p.Pure && p.HostCall() && i < len(p.Args) && tg.HoldsATable(p.Args[i]) && p.Lent(i).Writes
+	return tg.mayWrite(p, i) || !PlantAnyWritesNothing && !PlantTablesUnwritten && !p.Pure && p.HostCall() && i < len(p.Args) && tg.HoldsATable(p.Args[i]) && p.Writes(i)
 }
 
 // HoldsATable reports a host's set a table may be given at: its empty interface, or `Any`, every value there is.

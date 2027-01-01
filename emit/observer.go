@@ -122,7 +122,7 @@ func (tg *Target) Observes(p Prim, i int) bool { return tg.observes(p, i) }
 // (unwritten.go): a pure declaration's `ensure x' ↦ _` is the whole triple. PlantPureNotUnwritten asks a pure one for the
 // claim it may not write, so it never gives a table back (TestAPureCallThatKeepsNothingGivesItsTableBack).
 func (p Prim) givesBack(i int) bool {
-	return p.Lent(i) == Lent{} && !PlantGivenBackConsumed
+	return !p.Writes(i) && p.Left(i) == LeftBack && !PlantGivenBackConsumed
 }
 
 // PlantPureNotUnwritten reads a pure declaration's table as written unless it says otherwise, which it may not.

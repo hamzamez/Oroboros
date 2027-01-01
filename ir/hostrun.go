@@ -1143,7 +1143,7 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 		for i, a := range s.Args {
 			v := r.env[a]
 			cell := i < len(p.Args) && core.IsCell(p.Args[i])
-			if !p.Lent(i).Writes || p.Pure && !cell || PlantHostKind || p.LendN > 0 && i >= p.LendArg {
+			if !p.Writes(i) || p.Pure && !cell || PlantHostKind || p.LendN > 0 && i >= p.LendArg {
 				continue
 			}
 			for _, g := range v.things(nil) {

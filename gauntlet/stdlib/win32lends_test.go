@@ -35,7 +35,7 @@ func lentParams(t *testing.T) (ps []lentParam) {
 		}
 		for i, a := range p.Args {
 			if i < len(p.Names) && (a == "string" || emit.Holds(p, i)) {
-				ps = append(ps, lentParam{mod + "." + p.CSym, p.Names[i], name, a == "string", p.Lent(i).Keeps})
+				ps = append(ps, lentParam{mod + "." + p.CSym, p.Names[i], name, a == "string", p.Left(i) != emit.LeftBack})
 			}
 		}
 	}

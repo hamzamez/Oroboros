@@ -41,7 +41,7 @@ func (n *namer) givenAway() (err error) {
 				continue
 			}
 			for i, a := range s.Args {
-				if len(n.lent[a]) > 0 && (!ok || p.Lent(i) != (emit.Lent{})) {
+				if len(n.lent[a]) > 0 && (!ok || p.Writes(i) || p.Left(i) != emit.LeftBack) {
 					err = n.whileRead(a, s)
 				}
 			}

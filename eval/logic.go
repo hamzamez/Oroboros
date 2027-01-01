@@ -1630,7 +1630,7 @@ func onlyRead(p emit.Prim) bool {
 	for i, a := range p.Args {
 		switch {
 		case a == "bool", a == "string", a == "int", strings.HasPrefix(a, "int "):
-		case strings.HasPrefix(a, emit.CallbackPrefix), p.Lent(i).Writes:
+		case strings.HasPrefix(a, emit.CallbackPrefix), p.Writes(i):
 			return false
 		}
 	}

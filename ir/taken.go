@@ -1407,7 +1407,7 @@ func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
 			if h.out[a] && p.Takes[i] && !PlantHeldEndedFirst { // an object held, as a shortcut holds its thread's apartment
 				return fmt.Errorf("%s holds what it was made from, `ensure k ↦ %s`, and %s gives that up before %s ends what holds it (ADR 0292)", t.by, t.held, t.named(s), t.takers())
 			}
-			if h.out[a] && !t.w.object(a) && (p.HostCall() && p.Lent(i).Writes || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
+			if h.out[a] && !t.w.object(a) && (p.HostCall() && p.Writes(i) || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
 				return refuse("given to " + t.named(s) + ", which may write it,")
 			}
 		}

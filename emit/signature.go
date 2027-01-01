@@ -14,34 +14,51 @@ import "github.com/hamzamez/oroboros/core"
 //	x' ↦ _         written, not kept    pure            not written; kept by an answer alone, and by none where x' ↦ _
 //	both           neither
 //
-// Every reader asks this, and none a flag of the declaration: a window's end, what is known of an object, a table a call may write, its release.
+// Every reader asks these, and none a flag of the declaration: Writes, and Left, who has it once the call is over.
 
-// Lent is what a call may do with one parameter's memory.
-type Lent struct{ Writes, Keeps bool }
+// Writes is whether the call may write the memory it is given as parameter i. A parameter past the declared ones, a variadic's list written out, is unsaid.
+func (p Prim) Writes(i int) bool {
+	switch {
+	case p.Program, containsInt(p.InStructs, i):
+		return false // the frame rule: what a function of the program is lent it reads and gives back (ADR 0101, W13); and `_In_`: a fresh copy the host only reads (llvm.md §6b)
+	case p.exclusive(i):
+		return true // lent and returned
+	}
+	x := p.nameOf(i)
+	if PlantUnsaidIsNothing && !p.Unwritten[x] && !p.Back[x] {
+		return false
+	}
+	return !p.Unwritten[x] && (!p.Pure || PlantPureNotUnwritten)
+}
 
-// Lent is parameter i's row of the signature. A parameter past the declared ones, a variadic's list written out, is unsaid.
-func (p Prim) Lent(i int) Lent {
-	if p.Program {
-		if i < len(p.Holds) && p.Holds[i] {
-			return Lent{Keeps: true}
-		}
-		return Lent{} // the frame rule: what a function of the program is lent it reads and gives back (ADR 0101, W13)
+// keeps is whether what it is given as parameter i, or a part of it, is held once it is over, by whoever it is: what Left makes of the declaration's own words.
+func (p Prim) keeps(i int) bool {
+	switch {
+	case p.Program:
+		return i < len(p.Holds) && p.Holds[i]
+	case containsInt(p.InStructs, i):
+		return false
+	case p.exclusive(i):
+		return p.Kept[i]
 	}
-	if containsInt(p.InStructs, i) {
-		return Lent{} // `_In_`: a fresh copy the host only reads (llvm.md §6b)
+	x := p.nameOf(i)
+	if PlantUnsaidIsNothing && !p.Unwritten[x] && !p.Back[x] {
+		return false
 	}
-	if i < len(p.Args) && (core.IsBuffer(p.Args[i]) || core.IsCell(p.Args[i])) {
-		return Lent{Writes: true, Keeps: p.Kept[i]} // linear and inout: exclusive, lent and returned
-	}
-	x := ""
+	return !p.Back[x]
+}
+
+// exclusive is a linear or `inout` parameter.
+func (p Prim) exclusive(i int) bool {
+	return i < len(p.Args) && (core.IsBuffer(p.Args[i]) || core.IsCell(p.Args[i]))
+}
+
+// nameOf is parameter i's name, "" where it has none, which no claim is of.
+func (p Prim) nameOf(i int) string {
 	if i < len(p.Names) {
-		x = p.Names[i]
+		return p.Names[i]
 	}
-	unwritten, back := x != "" && p.Unwritten[x], x != "" && p.Back[x]
-	if PlantUnsaidIsNothing && !unwritten && !back {
-		return Lent{}
-	}
-	return Lent{Writes: !unwritten && (!p.Pure || PlantPureNotUnwritten), Keeps: !back}
+	return ""
 }
 
 // Left is who has what a call was given once the call is over. Each way is one, and whoever asks what may still read, write or end it asks this (ownership-research §6, step 5).
@@ -64,7 +81,7 @@ func (p Prim) Left(i int) Left {
 		return LeftAnyone
 	case held:
 		return LeftAnswer
-	case !p.Lent(i).Keeps:
+	case !p.keeps(i):
 		return LeftBack
 	case p.Pure && !p.Program:
 		return LeftAnswer

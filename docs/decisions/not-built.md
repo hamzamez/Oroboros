@@ -653,8 +653,9 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims.
 
 **From reading JSON** ([jsonread](../../gauntlet/results/jsonread-2027-01-01.md)):
-- **a grammar's machine turned into code**: `grammar.parse` runs rules that are known while compiling by fetching each instruction from a table, 57% of `json.read`'s time. It is Futamura's first projection, which [tower-research](../tower-research.md) §3.5 says staging already is, and is not here because the place in the rules is not static: it is, though, one of finitely many
+- **a grammar's machine turned into code**: `grammar.parse` runs rules that are known while compiling by fetching each instruction from a table, 57% of `json.read`'s time, and less since a choice looks ahead ([ahead](../../gauntlet/results/ahead-2027-01-01.md)). It is Futamura's first projection, which [tower-research](../tower-research.md) §3.5 says staging already is, and is not here because the place in the rules is not static: it is, though, one of finitely many
   (Jones, Gomard and Sestoft 1993, "the trick"), so the loop's turn is a `case` over the places a loop or a return can come back to, and from each the instructions are run while compiling up to the next such place. Only rules on a cycle need the stack ([jsongrammar](../../gauntlet/results/jsongrammar-2026-12-17.md)). To be judged by the prover's time too, whose loop then has an arm a place.
+- **a way that alone may begin with the byte there needs no place to go back to** ([ahead](../../gauntlet/results/ahead-2027-01-01.md)): no other way would match, so a value of JSON would be chosen with no stack.
 
 **From a loop's end asked of the prover** ([ADR 0329](0329-a-loops-end-is-a-claim.md), [ends](../../gauntlet/results/ends-2027-01-01.md)):
 - two numbers in order on one way, `(f + 1, 0)` or `(f, k + 1)` chosen before the `again`: one program, `graph/touched`.

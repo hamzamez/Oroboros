@@ -315,7 +315,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // written at the end of a text grown in place by a routine of its own (fourtimes-2026-12-31). The programs before them had come to 9967.
 // 10030: a table written several places a turn holds no zero (strides-2026-12-31), and what is read of it is said so where its type still has the zero: graph/freight.oro on the four targets,
 // codec/hexlaw.oro on Go and windows (48..102, a digit), files/du.oro; the rest is utf16law's numbers of a growing text's room, and expenses'. What would say it is the wholly written table, as wholefill's.
-const mostOwed = 10030
+// 10045: a table filled and closed is no longer copied (copyfree-2027-01-01), and its copy's type said once what is now owed where each is read: graph/freight.oro, 5 more on each of three targets. The rest is
+// win/ink.oro's and win/picture.oro's, which give back what they draw with now and have lines they had not.
+const mostOwed = 10045
 
 func countEmittedN(outs []outcome) int {
 	n := 0

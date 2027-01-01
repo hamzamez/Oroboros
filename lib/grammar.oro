@@ -274,11 +274,14 @@ pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(In
                 again(pc + 1, p, sp, ne, 0)
             }
             'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
-            'choice(d) -> if pc < len(see) && see[pc] > 0 && (pos >= len(src) || firsts[(see[pc] - 1) * 256 + src[pos]] == 0) { again(pc + d, pos, sp, ne, 0) } else {
-                kpc[sp] := pc + d
-                kpos[sp] := pos
-                kev[sp] := ne
-                again(pc + 1, pos, sp + 1, ne, 0)
+            'choice(d) -> {
+                f = if pc < len(see) { see[pc] } else { 0 }
+                if f > 0 && (pos >= len(src) || firsts[(f - 1) * 256 + src[pos]] == 0) { again(pc + d, pos, sp, ne, 0) } else {
+                    kpc[sp] := pc + d
+                    kpos[sp] := pos
+                    kev[sp] := ne
+                    again(pc + 1, pos, sp + 1, ne, 0)
+                }
             }
             'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
             'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1)

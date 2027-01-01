@@ -82,9 +82,6 @@ func (tg *Target) rowsLaid(q *Prim) error {
 		if err != nil {
 			return err
 		}
-		if core.IsBuffer(a) || tg.mayWrite(*q, i) {
-			return fmt.Errorf("%s writes %s, a table of records: C reads one, `ensure %s' == %s`, and writing one is not built (ADR 0323)", q.CSym, core.ShowName(nameAt(q.Names, i)), core.ShowName(nameAt(q.Names, i)), core.ShowName(nameAt(q.Names, i)))
-		}
 		q.Rows = maps.Clone(q.Rows)
 		q.Rows[i] = Rows{Set: r.Set, At: at}
 	}

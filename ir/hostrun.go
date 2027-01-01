@@ -1158,7 +1158,7 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 				w := hval{tab: true, arr: make([]hval, len(v.arr))}
 				e := strings.TrimPrefix(r.f.Types[a], "buffer ")
 				if i < len(p.Args) { // the set it is lent at, which may be less than what it holds
-					if x := r.tg.UnfoldType("", p.Args[i]); strings.HasPrefix(x, "buffer ") {
+					if x := flatOf(r.tg, r.tg.UnfoldType("", p.Args[i])); strings.HasPrefix(x, "buffer ") {
 						e = strings.TrimPrefix(x, "buffer ")
 					} else if x = core.ArrayElem(x); x != "" {
 						e = x

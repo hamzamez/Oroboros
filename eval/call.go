@@ -58,9 +58,11 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	}
 	e.apart(name, args)
 	given := e.reads_(args)
+	var rows map[int]emit.Rows
 	if g, ok := f.(glob); ok {
 		n := e.byBuffer(g.name, args)
 		if p, ok := e.tg.Prims.Get(n); ok {
+			rows = p.Rows
 			if !PlantOwedBeforeCounted {
 				e.counted(name, p, len(args))
 			}
@@ -68,7 +70,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 	}
 	isLent := map[int]bool{}
-	places := make([]place, len(lent))
+	places, laid := make([]place, len(lent)), map[int]tab{}
 	for k, i := range lent {
 		isLent[i] = true
 		p, ok := args[i].(place)
@@ -78,6 +80,12 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		places[k] = p
 		e.own(p)
 		args[i] = e.read(p)
+		if r, ok := rows[i]; ok {
+			if t, ok := args[i].(tab); ok && !t.laidAs(r.At) { // C's array of structs: a copy side by side is lent, and read back (ADR 0323)
+				laid[k] = e.laidOut(t, r.At)
+				args[i] = laid[k]
+			}
+		}
 	}
 	type ref struct {
 		at int
@@ -221,6 +229,14 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				}
 			}
 		}
+		if t, ok := laid[k]; ok && !PlantRowsNotReadBack {
+			b := e.read(p).(tab)
+			e.write(p, e.fillFrom(b, e.length(b), e.version(t, e.later(t, parts[k])).(tab)))
+			continue
+		}
+		if _, ok := laid[k]; ok {
+			continue // the fault's
+		}
 		e.write(p, e.version(e.read(p), e.later(e.read(p), parts[k])))
 	}
 	var answer Val // what the call says of whether it did what it was asked (emit/givenwhen.go)
@@ -352,9 +368,9 @@ func (e *ev) version(old, v Val) Val {
 		e.versionIs(o.cols, v)
 		switch n := v.(type) {
 		case tab:
-			return tab{shape: o.shape, cols: n.cols, live: true, strided: o.strided}
+			return tab{shape: o.shape, cols: n.cols, live: true, strided: o.strided, at: o.at}
 		case dyn:
-			return tab{shape: o.shape, cols: []Val{n}, live: true, strided: o.strided}
+			return tab{shape: o.shape, cols: []Val{n}, live: true, strided: o.strided, at: o.at}
 		}
 	case mapv:
 		e.writes(o.v, "a call it is lent to")
@@ -753,10 +769,18 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 // asRows is a table of records as C's array of structs, each field at its place in the struct (emit/ctable.go).
 func (e *ev) asRows(a Val, at []int) Val {
 	t := e.table(e.read(a))
-	if len(t.cols) == 1 && !t.strided || t.strided && slices.IsSorted(at) {
+	if t.laidAs(at) {
 		return a
 	}
 	return e.interleave(t, at)
+}
+
+// PlantRowsNotReadBack leaves what C wrote in the copy (TestATableOfStructsCWritesIsReadBack).
+var PlantRowsNotReadBack bool
+
+// laidAs says that t lies as C's array of structs whose fields are at these places: of one field it does, as every table does.
+func (t tab) laidAs(at []int) bool {
+	return len(t.cols) == 1 && !t.strided || t.strided && (slices.Equal(t.at, at) || t.at == nil && slices.IsSorted(at))
 }
 
 // A CALL HOLDS WHAT IT WRITES (separation: {x ↦ _} C {x ↦ _} owns x for the whole of C; Reynolds 1978, a procedure and its argument do not interfere), so a function it is

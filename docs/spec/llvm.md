@@ -425,7 +425,7 @@ triple (ADR 0126).
 | `Option(K)`, K a handle kind (ADR 0146) | K, `ptr` | some(h) ↦ h, none ↦ `null` | the declaration's `niche` ↦ none, h ↦ some(h) |
 | `String`, `where nulfree(a)` | `const char *`, `ptr` | its bytes, s + 8 (§4) | — |
 | `Array(E)`, E one of the integers above, `llvm.float` or `llvm.double` (ADR 0323) | `const E*`, or `E*` where C writes it, `ptr` | the address of its first element, s + 8 (§4); the call asks its width, `sizeof(E)`, of the table | the table |
-| `Array(R)`, R a record whose layout (§6b) has every field of one C type | `const R*`, `ptr` | the columns laid side by side in the layout's order, a table of the call's own | — |
+| `Array(R)`, R a record whose layout (§6b) has every field of one C type | `const R*`, or `R*` where C writes it, `ptr` | the columns laid side by side in the layout's order, a table of the call's own | each column, read back out of it where the table is lent `inout` |
 | ∅, or `host stmt` | `void` | — | — |
 
 **A program has no addresses** (ADR 0084 item 3, `core/address.go`, finding 213). An operation over `ptr` has a

@@ -998,9 +998,21 @@ func (a *intervals) premisePairs(tg *emit.Target, s *Stmt) {
 	walk(p.Ensures)
 }
 
+// flatOf is a declared type as the storage has it: C's array of structs is one table of their fields (ADR 0323), and a table of records, asked what its elements are, said nothing of what C may have written in it.
+func flatOf(tg *emit.Target, ty string) string {
+	if PlantRowsDeclaredWhole {
+		return ty
+	}
+	return tg.Flat(ty)
+}
+
+// PlantRowsDeclaredWhole reads a table of structs' elements off its record (TestATableOfStructsCWritesIsReadBack).
+var PlantRowsDeclaredWhole bool
+
 // declared is what a declared type says of a value: an integer range, or a
 // table's length and element range.
 func (a *intervals) declared(ty string) fact {
+	ty = flatOf(a.tg, ty)
 	out := topFact
 	out.v = a.rangeOf(ty)
 	if e := ElemOf(a.tg, unbuffer(ty)); e != "" {
@@ -1543,7 +1555,7 @@ func (a *intervals) stmtOf(s *Stmt, args []fact) {
 			if out.hasEl {
 				out.el = ivTop
 				if len(p.Args) > p.Value {
-					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(p.Args[p.Value]))); ok {
+					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(flatOf(a.tg, p.Args[p.Value])))); ok {
 						out.el = rangeIV(lo, hi)
 					}
 				}
@@ -1567,7 +1579,7 @@ func (a *intervals) stmtOf(s *Stmt, args []fact) {
 			if out.hasEl {
 				out.el = ivTop
 				if len(p.Args) > p.Value {
-					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(p.Args[p.Value]))); ok {
+					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(flatOf(a.tg, p.Args[p.Value])))); ok {
 						out.el = rangeIV(lo, hi)
 					}
 				}

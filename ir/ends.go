@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // A LOOP'S END IS A CLAIM (ends-2027-01-01). The size-change theorem (sct.go) asks of each back edge which of a loop's numbers fall, and reads it off the intervals, which know no relation that the program states. Euclid's gcd goes from (x, y) to (y mod x, x):
@@ -22,6 +23,9 @@ var PlantEndsUnasked, PlantRiseForgotten, PlantFloorUnasked bool
 
 // PlantRisingUnasked asks of no number whether it rises to an end it has, and PlantCeilingUnread takes one that has none (TestALoopsEndIsAClaim).
 var PlantRisingUnasked, PlantCeilingUnread bool
+
+// EndsSought counts the loops whose end the prover was asked, for tests.
+var EndsSought tally.N
 
 // endsAsked is how many questions one loop is worth: a parsing machine of twenty numbers and thirty edges is none of them proven, and would be asked 1,200.
 const endsAsked = 64
@@ -68,15 +72,15 @@ func endsOfClaims(tg *emit.Target, f, g *Func, checked bool) int {
 	return n
 }
 
-// LoopsEnding is which loops of f, a definition's body at unknowns with its claims in it, proven after it was made, end: of each node of the text, whether every loop of it does (eval/endsof.go).
-func LoopsEnding(tg *emit.Target, f *Func) map[int]bool {
+// LoopsEnding is which loops of f, a definition's body at unknowns with its claims in it, proven after it was made, end: of each node of the text, whether every loop of it does. Of the nodes given alone is it asked, of every one where none is (eval/endsof.go).
+func LoopsEnding(tg *emit.Target, f *Func, of []int) map[int]bool {
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return nil
 	}
 	f.claimsProven()
 	claimTables(tg, f)
 	Decide(tg, f, false)
-	askEnds(tg, f)
+	askEndsOf(tg, f, func(s *Stmt) bool { return of == nil || slices.Contains(of, s.Node) })
 	ends := map[int]bool{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -90,7 +94,10 @@ func LoopsEnding(tg *emit.Target, f *Func) map[int]bool {
 }
 
 // askEnds asks of each loop of g that its decision left not proven to end whether it does, what g claims being known at its point, and says so in g.
-func askEnds(tg *emit.Target, g *Func) {
+func askEnds(tg *emit.Target, g *Func) { askEndsOf(tg, g, func(*Stmt) bool { return true }) }
+
+// askEndsOf is askEnds of the loops that are wanted.
+func askEndsOf(tg *emit.Target, g *Func, wanted func(*Stmt) bool) {
 	if PlantEndsUnasked || len(g.facts) != g.NV() {
 		return
 	}
@@ -119,7 +126,7 @@ func askEnds(tg *emit.Target, g *Func) {
 	g.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != OLoop || s.Halts {
+			if s.Op != OLoop || s.Halts || !wanted(s) || s.Node != 0 && slices.Contains(g.EndsAsked, s.Node) {
 				continue
 			}
 			body := s.Sub[0]
@@ -157,6 +164,7 @@ func askEnds(tg *emit.Target, g *Func) {
 				}
 			}
 			if len(l.down) > 0 && n <= endsAsked {
+				EndsSought.Inc()
 				loops = append(loops, l)
 			}
 		}

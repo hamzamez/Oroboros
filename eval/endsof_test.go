@@ -8,11 +8,12 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
 // A DEFINITION'S LOOPS END WHERE ITS CLAIM IS PROVEN (onceends-2027-01-01), and so do their copies. Union-find's `find` rests on claims that a copy of it is staged without, so it ended where it is proven and in no program. And what a definition calls is not its
-// own: `low` gives `walk` the one argument from which it ends, and a program that gives it another is told that it may not. PLANTED: each copy asked by itself; the loops of what is called kept with the caller's.
+// own: `low` gives `walk` the one argument from which it ends, and a program that gives it another is told that it may not. PLANTED: each copy asked by itself; the loops of what is called kept with the caller's; a copy asked again what its definition did not prove.
 func TestALoopEndsOnce(t *testing.T) {
 	if !planted.Due(t) {
 		return
@@ -68,4 +69,15 @@ export fn main() { n = len(os.Args()) % 100; io.print_int(low(n) + walk(n)) }
 		t.Errorf("PlantEndsOfThoseItCalls: %s, and it is not seen", got)
 	}
 	eval.PlantEndsOfThoseItCalls = false
+	sought := func() int {
+		was := ir.EndsSought.Get()
+		loops("other", other)
+		return ir.EndsSought.Get() - was
+	}
+	once := sought()
+	eval.PlantEndsAskedOfACopyToo = true
+	if again := sought(); once == 0 || again <= once {
+		t.Errorf("PlantEndsAskedOfACopyToo: %d loops asked and %d with it, and it is not seen", once, again)
+	}
+	eval.PlantEndsAskedOfACopyToo = false
 }

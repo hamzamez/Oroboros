@@ -1,8 +1,6 @@
 package eval
 
 import (
-	"slices"
-
 	"github.com/hamzamez/oroboros/ir"
 )
 
@@ -12,6 +10,9 @@ import (
 
 // PlantEndsOfEachCopy asks each copy whether its loops end, as before (TestALoopEndsOnce).
 var PlantEndsOfEachCopy bool
+
+// PlantEndsAskedOfACopyToo asks a copy what its definition was asked and not proven (TestALoopEndsOnce).
+var PlantEndsAskedOfACopyToo bool
 
 // PlantEndsOfThoseItCalls keeps with a definition the ends of the loops of what it calls too, proven at the arguments it gives (TestALoopEndsOnce).
 var PlantEndsOfThoseItCalls bool
@@ -23,7 +24,12 @@ func (p *Program) endsIn(name string, f *ir.Func) []byte {
 	if f == nil || len(nodes) == 0 {
 		return out
 	}
-	ends := ir.LoopsEnding(p.Target, f)
+	p.endsMarked(f) // what it calls has been asked already, where it is defined
+	own := nodes
+	if PlantEndsOfThoseItCalls {
+		own = nil
+	}
+	ends := ir.LoopsEnding(p.Target, f, own)
 	for i, n := range nodes {
 		if ends[n] {
 			out[i] = 1
@@ -50,7 +56,7 @@ func (p *Program) asItWas(name string, f *ir.Func) *ir.Func {
 
 // endsKept keeps what endsIn said of name.
 func (p *Program) endsKept(name string, ends []byte) {
-	if !slices.Contains(ends, 1) || PlantEndsOfEachCopy {
+	if len(ends) == 0 || PlantEndsOfEachCopy {
 		return
 	}
 	if p.ends == nil {
@@ -96,15 +102,23 @@ func (p *Program) endsOfWhole(name, text string, found []byte) {
 	p.endsKept(name, found)
 }
 
-// endsMarked marks the loops of f that are copies of one proven to end.
+// endsMarked marks the loops of f that are copies of one proven to end. ONE THAT WAS ASKED THERE AND IS NOT PROVEN IS LEFT: Brent's search for a factor was asked where it is written and again in each copy, seconds each time, and a copy has the same claims or fewer.
+// Its intervals still say what they see of it, which may be more at the arguments it has.
 func (p *Program) endsMarked(f *ir.Func) {
 	if len(p.endsAt) == 0 {
 		return
 	}
 	f.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == ir.OLoop && p.endsAt[s.Node] {
+			s := &r.Stmts[i]
+			if s.Op != ir.OLoop {
+				continue
+			}
+			switch ends, asked := p.endsAt[s.Node]; {
+			case ends:
 				s.Halts, s.HaltsAsked = true, true
+			case asked && !PlantEndsAskedOfACopyToo:
+				f.EndsAsked = append(f.EndsAsked, s.Node)
 			}
 		}
 	})

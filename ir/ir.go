@@ -370,8 +370,10 @@ type Func struct {
 	Params  []V
 	// ParamNames are its parameters' names in the program, for a refusal's `known:` (known.go); in memory only
 	ParamNames []string
-	Results    []string // canonical types
-	Body       *Region
+	// EndsAsked are the loops of the text whose end the prover was asked where they are defined, and did not prove: a copy is not asked again (eval/endsof.go); in memory only
+	EndsAsked []int
+	Results   []string // canonical types
+	Body      *Region
 	// Unjoined says, in the program's words, that a value is of two of the host's types and no type stands for it (hostjoin.go). In memory only.
 	Unjoined string
 	// Unrun says the function is a lemma's proof, believed and never run (endsUnrun). In memory only.

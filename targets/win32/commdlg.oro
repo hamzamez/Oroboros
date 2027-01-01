@@ -22,7 +22,7 @@ module windows/commdlg {
     // and no template is used.
     pub set PRINTDLGA = record {
         hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL),
-        hDC ∈ Option(windef.HDC), // each NULL its none (ADR 0164), the last three the dialog's to write
+        hDC ∈ Option(wingdi.MADEDC), // each NULL its none (ADR 0164), the last three the dialog's to write
         Flags ∈ minwindef.DWORD, nFromPage ∈ minwindef.WORD, nToPage ∈ minwindef.WORD, nMinPage ∈ minwindef.WORD,
         nMaxPage ∈ minwindef.WORD, nCopies ∈ minwindef.WORD
     }
@@ -33,8 +33,10 @@ module windows/commdlg {
         hSetupTemplate ∈ ptr = 0) pack(ILP32 : 1)
 
     // BOOL PrintDlgA(_Inout_ LPPRINTDLGA pPD): with PD_RETURNDEFAULT (0x400)
-    // the default printer's, and no dialog shown.
-    pub fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) { host expr call PrintDlgA stdcall lib "comdlg32" }
+    // the default printer's, and no dialog shown. What it leaves in hDC is a context where Flags has PD_RETURNDC (0x100) or PD_RETURNIC (0x200), the program's to delete by DeleteDC, and PRINTDLGA's page
+    // says that it is not defined where they have neither. So PrintDlgA is asked with one of the two, and PrintDlgA_null with none.
+    pub fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) where pd.Flags / 256 % 4 != 0 ensure (r != 0 ⇒ pd'.hDC ↦ _) { host expr call PrintDlgA stdcall lib "comdlg32" }
+    pub fn PrintDlgA_null(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) where pd.Flags / 256 % 4 == 0 { host expr call PrintDlgA(&pd) stdcall lib "comdlg32" }
     // typedef struct tagPSDA { DWORD lStructSize; HWND hwndOwner; HGLOBAL hDevMode; HGLOBAL hDevNames; DWORD Flags; POINT ptPaperSize; RECT
     // rtMinMargin; RECT rtMargin; HINSTANCE hInstance; LPARAM lCustData; LPPAGESETUPHOOK lpfnPageSetupHook; LPPAGEPAINTHOOK
     // lpfnPagePaintHook; LPCSTR lpPageSetupTemplateName; HGLOBAL hPageSetupTemplate; } PAGESETUPDLGA: no hook and no template, each 0.

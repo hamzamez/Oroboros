@@ -8,13 +8,17 @@ import (
 	"testing"
 )
 
-// A KIND THAT IS GIVEN HAS AN END (win32/README.md, "What another function ends"): what a declaration of `targets/win32` gives of a kind of prose_kinds.tsv's, another takes, of that kind or of one it is in. Without one no program could use it.
+// A KIND THAT IS GIVEN HAS AN END (win32/README.md, "What another function ends"): what a declaration of `targets/win32` gives of a kind of prose_kinds.tsv's or prose_gdi.tsv's, another takes, of that kind or of one it is in. Without one no program could use it.
 // And no kind of these is a HANDLE, which CloseHandle takes.
 func TestEveryKindGivenHasItsEnd(t *testing.T) {
 	t.Parallel()
-	rows, err := os.ReadFile(filepath.Join("win32", "prose_kinds.tsv"))
-	if err != nil {
-		t.Fatal(err)
+	var rows []byte
+	for _, f := range []string{"prose_kinds.tsv", "prose_gdi.tsv"} {
+		b, err := os.ReadFile(filepath.Join("win32", f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows = append(append(rows, b...), '\n')
 	}
 	kinds := map[string]bool{} // `module.K`
 	for _, l := range strings.Split(string(rows), "\n") {

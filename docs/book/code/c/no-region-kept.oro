@@ -1,0 +1,11 @@
+use windows/wingdi
+use windows/windowsx
+use win/print
+
+export fn main() {
+    corners = array { record { x : 0, y : 0 }, record { x : 10, y : 0 }, record { x : 0, y : 10 } }
+    case wingdi.CreatePolygonRgn(corners, 1) {
+        'some(r) -> ignore(print.print_int(wingdi.PtInRegion(r, 2, 2)))
+        'none -> ignore(print.print_str("no region"))
+    }
+}

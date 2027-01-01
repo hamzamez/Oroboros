@@ -3,41 +3,32 @@
 // of the first five, and SelectObject(dc, h) writes the one of h's kind and answers what was there. So at a kind K it is a function into K, and SelectK is that function: the answer's kind is the argument's.
 // THE LAWS, by SelectObject's and DeleteObject's pages. SelectK(dc, SelectK(dc, k)) puts dc back as it was. A bitmap is selected into a memory context alone, and into one at a time. What is selected is not to be deleted:
 // the one before is selected again first. A stock object need not be deleted.
-// NOT HERE. SelectObject of a region answers an integer and not a region: wingdi.SelectClipRgn is the function to use. A handle used once it was deleted is accepted, as C accepts it.
+// WHAT IS MADE IS DELETED, ONCE: a maker of wingdi gives its object, `ensure r ↦ _`, and DeleteK takes it, `where h ↦ _` (ADR 0306). SelectK and GetStockK give nothing: what they answer was another's or is Windows'.
+// NOT HERE. SelectObject of a region answers an integer and not a region: wingdi.SelectClipRgn is the function to use. An object deleted while a context has it is accepted, as C accepts it.
 module windows/windowsx {
     use windows/minwindef
     use windows/windef
     use windows/wingdi
 
-    // THE KINDS IN HGDIOBJ AND BACK, a cast in C: the same handle, its kind said by who made it
-    fn of_pen(h ∈ windef.HPEN) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn of_brush(h ∈ windef.HBRUSH) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn of_font(h ∈ windef.HFONT) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn of_bitmap(h ∈ windef.HBITMAP) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    // BACK FROM HGDIOBJ, a cast in C: the same handle, its kind said by who made it. A pen is an HGDIOBJ with none (windef.oro)
     fn pen(h ∈ windef.HGDIOBJ) (windef.HPEN) pure { host expr "getelementptr i8, ${h}, i64 0" }
     fn brush(h ∈ windef.HGDIOBJ) (windef.HBRUSH) pure { host expr "getelementptr i8, ${h}, i64 0" }
     fn font(h ∈ windef.HGDIOBJ) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
     fn bitmap(h ∈ windef.HGDIOBJ) (windef.HBITMAP) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    // wingdi.DeleteObject is declared of a font, and the C function takes any of the six: each is given to it by the same cast
-    fn pen_font(h ∈ windef.HPEN) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn brush_font(h ∈ windef.HBRUSH) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn bitmap_font(h ∈ windef.HBITMAP) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn palette_font(h ∈ windef.HPALETTE) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
-    fn region_font(h ∈ minwindef.HRGN) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
 
     // the object selected, and what answers is the one it replaces: none where the page says NULL, an error
-    pub fn SelectPen(dc ∈ windef.HDC, h ∈ windef.HPEN) { case wingdi.SelectObject(dc, of_pen(h)) { 'none -> 'none; 'some(o) -> 'some(pen(o)) } }
-    pub fn SelectBrush(dc ∈ windef.HDC, h ∈ windef.HBRUSH) { case wingdi.SelectObject(dc, of_brush(h)) { 'none -> 'none; 'some(o) -> 'some(brush(o)) } }
-    pub fn SelectFont(dc ∈ windef.HDC, h ∈ windef.HFONT) { case wingdi.SelectObject(dc, of_font(h)) { 'none -> 'none; 'some(o) -> 'some(font(o)) } }
-    pub fn SelectBitmap(dc ∈ windef.HDC, h ∈ windef.HBITMAP) { case wingdi.SelectObject(dc, of_bitmap(h)) { 'none -> 'none; 'some(o) -> 'some(bitmap(o)) } }
+    pub fn SelectPen(dc ∈ windef.HDC, h ∈ windef.HPEN) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(pen(o)) } }
+    pub fn SelectBrush(dc ∈ windef.HDC, h ∈ windef.HBRUSH) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(brush(o)) } }
+    pub fn SelectFont(dc ∈ windef.HDC, h ∈ windef.HFONT) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(font(o)) } }
+    pub fn SelectBitmap(dc ∈ windef.HDC, h ∈ windef.HBITMAP) { case wingdi.SelectObject(dc, h) { 'none -> 'none; 'some(o) -> 'some(bitmap(o)) } }
 
-    // 0 where the handle is none of GDI's, or is selected into a context
-    pub fn DeletePen(h ∈ windef.HPEN) { wingdi.DeleteObject(pen_font(h)) }
-    pub fn DeleteBrush(h ∈ windef.HBRUSH) { wingdi.DeleteObject(brush_font(h)) }
-    pub fn DeleteFont(h ∈ windef.HFONT) { wingdi.DeleteObject(h) }
-    pub fn DeleteBitmap(h ∈ windef.HBITMAP) { wingdi.DeleteObject(bitmap_font(h)) }
-    pub fn DeletePalette(h ∈ windef.HPALETTE) { wingdi.DeleteObject(palette_font(h)) }
-    pub fn DeleteRgn(h ∈ minwindef.HRGN) { wingdi.DeleteObject(region_font(h)) }
+    // 0 where the handle is none of GDI's, or is selected into a context. Each is a declaration of its own, so that what is said of a pen forgotten names DeletePen, beside wingdi.DeleteObject, which ends any
+    pub fn DeletePen(h ∈ windef.HPEN) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeleteBrush(h ∈ windef.HBRUSH) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeleteFont(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeleteBitmap(h ∈ windef.HBITMAP) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeletePalette(h ∈ windef.HPALETTE) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeleteRgn(h ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call DeleteObject stdcall lib "gdi32" }
 
     // wingdi.h's stock brushes are 0 to 5 and 18, its pens 6 to 8 and 19, its fonts 10 to 14, 16 and 17
     pub fn GetStockBrush(i) where (0 <= i && i <= 5) || i == 18 { case wingdi.GetStockObject(i) { 'none -> 'none; 'some(o) -> 'some(brush(o)) } }

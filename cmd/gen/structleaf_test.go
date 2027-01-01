@@ -32,14 +32,14 @@ export fn main() {
 `
 	}
 	const rect = "record { left : 0, top : 0, right : 10, bottom : 10 }"
-	const pd = "var pd := record { hwndOwner : 'none, hDevMode : 'none, hDevNames : 'none, hDC : 'none, Flags : FLAGS, nFromPage : 0, nToPage : 0, nMinPage : 0, nMaxPage : 0, nCopies : 1 }\n            ignore(commdlg.PrintDlgA(pd))"
+	const pd = "var pd := record { hwndOwner : 'none, hDevMode : 'none, hDevNames : 'none, hDC : 'none, Flags : 0, nFromPage : 0, nToPage : 0, nMinPage : 0, nMaxPage : 0, nCopies : COPIES }\n            ignore(commdlg.PrintDlgA_null(pd))"
 	for _, c := range []struct{ what, use, yes, no string }{
 		{"by its address", "ignore(richedit.ExSetSel(e, record { cpMin : V, cpMax : 0 }))", "m", "k"},
 		{"a literal", "ignore(richedit.ExSetSel(e, record { cpMin : V, cpMax : 0 }))", "2^31 - 1", "2^31"},
 		{"a nested record", "ignore(winuser.PtInRect(record { left : V, top : 0, right : 10, bottom : 10 }, record { x : 1, y : 1 }))", "m", "k"},
 		{"by value", "ignore(winuser.PtInRect(" + rect + ", record { x : V, y : 1 }))", "m", "2^32 + 1"},
 		{"a cell", "var r := record { cpMin : 0, cpMax : 0 }\n            r.cpMin := V\n            ignore(richedit.ExSetSel(e, r))", "m", "k"},
-		{"lent to be written", strings.Replace(pd, "FLAGS", "V", 1), "m", "k"},
+		{"lent to be written", strings.Replace(pd, "COPIES", "V", 1), "m", "k"},
 		{"another's result", "(cr, g) = richedit.ExGetSel(e)\n            ignore(richedit.ExSetSel(e, record { cpMin : V, cpMax : cr.cpMax }))", "cr.cpMin", "cr.cpMin + 1"},
 	} {
 		gen := func(v string) error {

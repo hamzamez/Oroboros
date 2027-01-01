@@ -85,7 +85,7 @@ func fragmentsIn(on *core.Folders, d string, visit func(p, text string, err erro
 }
 
 // what an index of fragments says of a file, in the form its modules are said in
-const noFragment, aFragment = "0;;;;", "1;;;;"
+const noFragment, aFragment = "0;;;;;", "1;;;;;"
 
 // PlantFragmentsAsked opens each file of a library to know whether it is a fragment, as before (TestAFileThatIsNoFragmentIsNotOpened).
 var PlantFragmentsAsked bool
@@ -125,7 +125,7 @@ func indexOn(dir, what string) *partIndex {
 	}
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
-		if len(f) != 4 || strings.Count(f[3], ";") != 4 { // as it was written before it said who takes a kind, what an axiom says of another module's set, what a value is got out of, or which module is a product's
+		if len(f) != 4 || strings.Count(f[3], ";") != 5 { // as it was written before it said who takes a kind, what an axiom says of another module's set, what a value is got out of, which module is a product's, or what set is in what
 			continue
 		}
 		size, _ := strconv.ParseInt(f[1], 10, 64)
@@ -162,9 +162,9 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 		}
 		text = string(b)
 		if ms, only := modulesAlone(text); only {
-			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ") + ";" + strings.Join(giversIn(text), " ") + ";" + strings.Join(productsIn(text), " ")
+			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ") + ";" + strings.Join(giversIn(text), " ") + ";" + strings.Join(productsIn(text), " ") + ";" + strings.Join(withinIn(text), " ")
 		} else {
-			m = ";;;;"
+			m = ";;;;;"
 		}
 		ix.new = true
 	}
@@ -173,6 +173,12 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 	by, ups, _ := strings.Cut(by, ";")
 	ups, outs, _ := strings.Cut(ups, ";")
 	outs, products, _ := strings.Cut(outs, ";")
+	products, within, _ := strings.Cut(products, ";")
+	for _, t := range strings.Fields(within) {
+		if kind, in, ok := strings.Cut(t, "|"); ok {
+			takers = append(takers, taker{kind: kind, within: in})
+		}
+	}
 	for _, t := range strings.Fields(products) {
 		if kind, mod, ok := strings.Cut(t, "|"); ok {
 			takers = append(takers, taker{kind: kind, module: mod, product: true})
@@ -203,6 +209,22 @@ type taker struct {
 	of                 string // its module
 	out                bool   // or a call that answers whatever value was put in one of the kind
 	product            bool   // or no call: module says the kind is a product, which a record is given as (ADR 0285)
+	within             string // or no call: the set an axiom puts the kind in
+}
+
+var reWithin = regexp.MustCompile("(?m)^ *axiom (\\S+) ⊆ (.*?)\r?$")
+
+// withinIn are a file's axioms, `set|set it is in`, by their words: what ends a set ends each kind in it, so a part that gives a session has who closes any of four (drawdelete-2027-01-01).
+func withinIn(text string) (out []string) {
+	for _, x := range reWithin.FindAllStringSubmatch(text, -1) {
+		for _, in := range strings.Split(x[2], "∩") {
+			if a, b := lastWord(x[1]), lastWord(strings.TrimSpace(in)); a != "" && b != "" && !strings.ContainsAny(a+b, "|; ") {
+				out = append(out, a+"|"+b)
+			}
+		}
+	}
+	sort.Strings(out)
+	return slices.Compact(out)
 }
 
 var reProduct = regexp.MustCompile("(?m)^ +repr (\\S+) record\r?$")

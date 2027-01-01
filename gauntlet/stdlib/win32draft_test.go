@@ -586,7 +586,7 @@ var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
 var handSaid = map[string]string{
 	"lo": "llVal", "hi": "pRecInfo", // a VARIANT's two words, the second a record's second address
-	"VARIANT_owned": "VARIANT", "held": "byref", "LONG_2": "struct { LONG first; LONG second; }", "SAFEARRAYBOUND_2": "struct { SAFEARRAYBOUND first; SAFEARRAYBOUND second; }", // and the first as what its value owns
+	"WNDCLASSA_brush": "WNDCLASSA", "VARIANT_owned": "VARIANT", "held": "byref", "LONG_2": "struct { LONG first; LONG second; }", "SAFEARRAYBOUND_2": "struct { SAFEARRAYBOUND first; SAFEARRAYBOUND second; }", // and the first as what its value owns
 	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOA_within": "STARTUPINFOA", "EVENT_FILE": "struct { HANDLE hFile; }", "ONE_PIECE": "struct { const BYTE *piece; }", "ONE_LENGTH": "struct { DWORD n; }", "ONE_CERTIFICATE": "struct { PCCERT_CONTEXT c; }", "ONE_USAGE": "struct { LPSTR oid; }",
 	"CTL_USAGE_one": "CTL_USAGE", "CERT_USAGE_MATCH_one": "CERT_USAGE_MATCH", "CERT_CHAIN_PARA_one": "CERT_CHAIN_PARA", "CRYPT_SIGN_MESSAGE_PARA_one": "CRYPT_SIGN_MESSAGE_PARA", "CERT_CHAIN_POLICY_PARA_ssl": "CERT_CHAIN_POLICY_PARA", "CERT_CHAIN_POLICY_STATUS_plain": "CERT_CHAIN_POLICY_STATUS",
 	"INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",

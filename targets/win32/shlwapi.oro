@@ -21,7 +21,7 @@ module windows/shlwapi {
     pub fn PathAddExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathAddExtensionA stdcall lib "shlwapi" }
     pub fn PathRenameExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathRenameExtensionA stdcall lib "shlwapi" }
     pub fn PathQuoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 260 && lpsz[len(lpsz)-1] == 0 { host expr call PathQuoteSpacesA stdcall lib "shlwapi" }
-    pub fn PathCompactPathA(hDC ∈ Option(windef.HDC), pszPath ∈ Array(0..255) inout, dx ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathCompactPathA stdcall lib "shlwapi" }
+    pub fn PathCompactPathA(hDC ∈ Option(windef.HDC), pszPath ∈ Array(0..255) inout, dx ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 ensure hDC' ↦ _ { host expr call PathCompactPathA stdcall lib "shlwapi" }
     pub fn PathFindOnPathA(pszPath ∈ Array(0..255) inout, ppszOtherDirs ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathFindOnPathA stdcall lib "shlwapi" }
 
     // Its page: "Returns 0 through 25" for A to Z, "or -1 otherwise".

@@ -5,6 +5,13 @@
 //
 // A RECT holds its left and its top and not its right and its bottom, so its width is right − left; a POINT is in it by PtInRect. A COLORREF is 0x00BBGGRR,
 // red its low byte. A handle is a name the system gave, and only the call that gave it says who gives it back.
+// AN OBJECT OF GDI'S is of one of six kinds, each a set with functions of its own, and HGDIOBJ is their union, what DeleteObject ends and SelectObject takes: a pen where an object is asked is itself, with no cast (ADR 0146).
+axiom `windows/windef`.HPEN ⊆ `windows/windef`.HGDIOBJ
+axiom `windows/windef`.HBRUSH ⊆ `windows/windef`.HGDIOBJ
+axiom `windows/windef`.HFONT ⊆ `windows/windef`.HGDIOBJ
+axiom `windows/windef`.HBITMAP ⊆ `windows/windef`.HGDIOBJ
+axiom `windows/windef`.HPALETTE ⊆ `windows/windef`.HGDIOBJ
+axiom `windows/minwindef`.HRGN ⊆ `windows/windef`.HGDIOBJ
 module windows/windef {
     use windows/winnt
 

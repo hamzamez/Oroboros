@@ -33,9 +33,17 @@ The batch merged since [assessment-2027-01-01](assessment-2027-01-01.md), and th
 
 - **Step 5, ownership, is needed for right answers**: its places disagreed, and the disagreements were programs.
 - **Step 7, facts carried, buys little speed**: at most 7.5% on Windows and 2.3% on Go. Its goal, "Windows' one in ten under 5%", is a third of what it is today. What it buys is that a fact is not lost or stale between two analyses, and it is to be judged by that.
-- **Step 8, a definition decided once, is where the time is**, since most of a compile is the prover's, and is asked again for each copy of a body.
+- **Step 8, a definition decided once, buys little more speed as it was meant.** I had written here that most of a compile is the prover's, asked again for each copy of a body. The first half is true and the second is not, once it was counted. The same list, a first compile of each with the store on and empty, by the clock:
 
-So the order is 5, 8, 7, and not 5, 7, 8. Nothing in 8 was shown to rest on 7 ([middle-research](middle-research.md) §7 said so already).
+| | Go, 46 programs | Windows, 41 |
+|---|---:|---:|
+| proving, of the whole | 73% | 34% |
+| the solver itself, of the whole | 29% | 13% |
+| of the solver, questions it had answered already, under any naming | 7% | 8% |
+
+What is built of step 8, bodies compiled apart and verdicts kept, has done its work: a question asked twice is 2% of a compile. What is left is that each question is *put together* anew, which on Go is more than answering it: the facts seen from a claim are gathered for it, and again for the next one beside it. That is the thing to take up, and it is nearer to step 7 than to step 8: **what is known at a point is known once, and every claim there asks of it.**
+
+So the order is 5, then that, then what is left of 8, the printed functions on disk.
 
 ## 3. Has it shrunk
 
@@ -65,8 +73,8 @@ If at the end of the three steps the compiler is not smaller, a redesign of the 
 By dependence, agreed with hamza today:
 
 1. **Ownership**: one row read by every place, and the conditions that repeat it gone (step 5).
-2. **A definition decided once** (step 8). It is built for an entry of 100 statements or more ([modular-research](modular-research.md) §4). Left: the smaller ones, a body that is opened all the same, and the printed functions on disk. First to be counted: what share of the prover's time is a question asked before.
-3. **Facts are carried** (step 7), the printers' last analysis first.
+2. **What is known at a point is gathered once**, and each claim there asks of it, the prover's half of step 7. First to be found: what of the gathering is the same from one claim to the next.
+3. **The rest of steps 7 and 8**: the printers' last analysis; the printed functions on disk.
 4. **Objects whose methods the system calls** ([methods-research](methods-research.md)), which Android and later WinUI need.
 5. **Android**: the class-file prototype, and then the first application (ADR 0330).
 6. **Beside it, by workers**: DXGI, Direct3D 11, Direct2D with DirectWrite, a program first.

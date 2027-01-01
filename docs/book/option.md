@@ -49,7 +49,7 @@ eventually mistake for an answer.
 
 **`Maybe(T)`** has a parameter: `T` stands for whatever set the `'just` case carries. It is
 one declaration for "an integer or nothing", "a string or nothing", and so on. (A set with a
-parameter is a function from sets to sets; [chapter 29](def.md)'s "a definition is an abbreviation"
+parameter is a function from sets to sets; [chapter 32](def.md)'s "a definition is an abbreviation"
 covers it.)
 
 Most languages answer this question with a special value that every reference may secretly
@@ -112,7 +112,7 @@ func DataFive(v0 int) bool {
 
 No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is that test, and the
 payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
-depends on the run is taken apart inside the choice that made it; [§39.2](becomes.md#what-a-variant-becomes) looks at it squarely.
+depends on the run is taken apart inside the choice that made it; [§43.2](becomes.md#what-a-variant-becomes) looks at it squarely.
 
 **The library answers this way.** [Chapter 7](numbers.md) wrote a double as a text, `double.decimal`, and left
 the way back for here. `double.read` gives the double nearest the number a text says. Not every
@@ -252,7 +252,7 @@ One more limit: where `T` is itself an `Option`, nothing is put. A `'none` given
 is the program's to say.
 
 The rule earns its place at the edge of a program. A host is full of functions that take "a text
-or nothing", "a handle or nothing" ([chapter 48](targets.md), [chapter 51](c.md)), and a
+or nothing", "a handle or nothing" ([chapter 52](targets.md), [chapter 55](c.md)), and a
 program that has the text gives it as it is.
 
 Looking something up in a map ([chapter 21](maps.md)) answers with it, and [chapter 23](failures.md)'s failures are the
@@ -477,7 +477,7 @@ Fizz
 
 An arm with a guard takes only some of its pattern's values, so by itself it covers nothing for
 certain. Two guards can cover something together, and that is a claim about arithmetic, which the
-logic of [chapter 42](proofs.md) decides. These two leave out 0:
+logic of [chapter 46](proofs.md) decides. These two leave out 0:
 
 <!-- file docs/book/code/data/no-guard-cover.oro -->
 ```oro
@@ -985,7 +985,7 @@ export fn main() {
 A call with a value of another variant is refused where the two meet, as in [§11.4](data.md#every-case-or-the-program-is-refused): `wait('on)`,
 with `'on` a `Switch`'s, is *a value of Switch* tested *for a constructor of Light*.
 What is not built is the same header on an `export`. A host calls an entry point with the host's
-own values, a variant would have to arrive as its tag number and its slots ([§39.3](becomes.md#at-the-program-s-edge) shows that
+own values, a variant would have to arrive as its tag number and its slots ([§43.3](becomes.md#at-the-program-s-edge) shows that
 form for a result), and that arrangement for a parameter is decided and not built. Until it is,
 an entry point takes the integers or text that say which case is meant, and builds the variant
 inside.

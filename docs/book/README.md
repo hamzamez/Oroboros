@@ -85,33 +85,37 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | 26 | [A whole program](whole.md) | one real program read line by line |
 | 27 | [A second program: counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 | | **2. Under the program** | |
-| 28 | [`fn`](fn.md) | applying a function; staging is compilation |
-| 29 | [Definitions](def.md) | δ; a name is an abbreviation |
-| 30 | [Modules, staged](modules-staged.md) | where a name lives; the target can supply it |
-| 31 | [Choice, staged](choice-staged.md) | `Bool`, `if`, guards; a known condition keeps one branch |
-| 32 | [Effects](effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
-| 33 | [The machine's word](word.md) | intervals; what a test says of how a number is held; above the word; which word each target has |
-| 34 | [The other half of the word](unsigned.md) | the unsigned word, the double word and ℤ; the midpoint bug that cannot be written |
-| 35 | [Bits](bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 36 | [Doubles](doubles.md) | how a machine holds an exact number; a double is m × 2ᵉ; the processor's arithmetic as a rounding after every operation; what doubles may not do |
-| 37 | [A double's text, and C's float](double-text.md) | the shortest decimal that rounds back; `num.F32`, a set inside `F64` |
-| 38 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
-| 39 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
+| 28 | [Staging](staging.md) | the compiler runs the program before its inputs exist: a function is a value, β, δ, what is computed and what waits, what reaches the host |
+| 29 | [Names and their scope](scope.md) | parameters; bound and free; shadowing; a name means what it meant where it was written; a block is a function applied |
+| 30 | [Functions as values](function-values.md) | functions as arguments and results; how often an argument is worked out; Ω; a λ's header; a function with an effect in it |
+| 31 | [Everything from nothing](church.md) | booleans, numbers and pairs made of functions alone |
+| 32 | [Definitions](def.md) | a file's definitions are a set; which meaning a name has; the target's own beats a definition; no definition mentions itself |
+| 33 | [Modules, staged](modules-staged.md) | where a name lives; the target can supply it |
+| 34 | [What the compiler may move: effects](effects.md) | what the compiler may not drop, copy or move; one word, `pure`, in the target's file |
+| 35 | [A choice made while compiling](choice-staged.md) | `if` is not a function; a choice moves to where it is needed; a choice made while compiling; staging in a loop |
+| 36 | [The machine's word](word.md) | intervals; what a test says of how a number is held; above the word; which word each target has |
+| 37 | [The other half of the word](unsigned.md) | the unsigned word, the double word and ℤ; the midpoint bug that cannot be written |
+| 38 | [Bits](bits.md) | the bits are the integer's: `&`, `|`, `⊕`, shifts, masks, sets of small numbers, packed fields |
+| 39 | [Wrapping, on purpose](wrap.md) | wrapping is `mod 2ⁿ`, written where it is meant; what the machine may do early; the same past the word |
+| 40 | [Doubles](doubles.md) | how a machine holds an exact number; a double is m × 2ᵉ; the processor's arithmetic as a rounding after every operation; what doubles may not do |
+| 41 | [A double's text, and C's float](double-text.md) | the shortest decimal that rounds back; `num.F32`, a set inside `F64` |
+| 42 | [Text underneath](text-under.md) | which numbers are characters; bytes to text and back; a property that survives joining; the host's own strings |
+| 43 | [What data becomes](becomes.md) | a tuple is not a thing; what a variant becomes; the program's edge |
 | | **3. Proving** | |
-| 40 | [Does it stop?](stops.md) | what the compiler asks of a loop whose measure it does not see |
-| 41 | [Claims](claims.md) | how a header's sets are proven: intervals, facts, invariants |
-| 42 | [Proofs](proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
-| 43 | [Induction](induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
-| 44 | [State machines](machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| 44 | [Does it stop?](stops.md) | what the compiler asks of a loop whose measure it does not see |
+| 45 | [Claims](claims.md) | how a header's sets are proven: intervals, facts, invariants |
+| 46 | [Proofs](proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
+| 47 | [Induction](induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
+| 48 | [State machines](machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **4. Larger designs** | |
-| 45 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
-| 46 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 47 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
+| 49 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
+| 50 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
+| 51 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
 | | **5. Hosts and targets** | |
-| 48 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 49 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
-| 50 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 51 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
+| 52 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
+| 53 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
+| 54 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
+| 55 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
 | | **Reference** | |
 | | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
 | | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |

@@ -298,7 +298,7 @@ Alan 1912
 
 The order you give must *be* one: `x % 10 - y % 10 + 1`, which says that 13 comes after 13, is refused at
 the call. And the sort's header promises what a sort is, the same elements in your order, so a program
-may rely on it without looking. [Chapter 43](induction.md) reads that header, and has `sort.places`, which promises
+may rely on it without looking. [Chapter 47](induction.md) reads that header, and has `sort.places`, which promises
 the order of ties as well.
 
 **A function that is given its set may ask about it.** Does anything occur twice in a table? Of any table, by
@@ -354,7 +354,7 @@ oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is give
 ```
 
 Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running
-program, so neither is a question about one. [Chapter 45](every-set.md) asks a set more than what it is a part of: whether it
+program, so neither is a question about one. [Chapter 49](every-set.md) asks a set more than what it is a part of: whether it
 is a record, and of which fields.
 
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:

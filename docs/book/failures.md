@@ -311,7 +311,7 @@ func FailQuarter(v0 int) (int, int, int) {
 }
 ```
 
-Read it with [chapter 11](data.md) [§39.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
+Read it with [chapter 11](data.md) [§43.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
 `'ok` where it holds, so the `try` is taken apart inside it: `v7` is what that `'ok` carries, read
 in the arm that computed it. Two tests of "is it even?", which the problem requires, and three
 `return`s, the code a person would write. No result was allocated and nothing was thrown: a

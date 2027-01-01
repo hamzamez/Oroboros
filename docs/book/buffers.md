@@ -298,7 +298,7 @@ oro: histogram, line 7: h[`…`] is an indexing, and `…` < len(h) is false her
   false at: i = 11
 ```
 
-`histogram` is a definition, so it is checked where it is unfolded ([§29.3](def.md#a-definition-is-unfolded-not-stored)), here at one table
+`histogram` is a definition, so it is checked where it is unfolded ([§28.6](staging.md#a-definition-is-unfolded-not-stored)), here at one table
 written out. The compiler reads that table's values, 1 to 10, and 10 has no position in `h`.
 Drop the 10 and this program compiles as it stands, because every value written is a digit. A
 test inside the loop says it for every table, whatever the caller passes. So does a set in the
@@ -683,7 +683,7 @@ remainders. It only works because a store can land anywhere: crossing out the mu
 writes positions 49, 56, 63, …, scattered across the table.
 
 Two sentences above were reasons, why `cross` may start at `i * i` and why `sieve` may stop early, and you
-took them on trust. [Chapter 43](induction.md) ends with this program and a proof of both.
+took them on trust. [Chapter 47](induction.md) ends with this program and a proof of both.
 
 ## 19.4 A buffer and a count
 

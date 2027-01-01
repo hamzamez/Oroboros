@@ -139,7 +139,7 @@ comment at the top of the file, and it is there. It is also, as the next section
 
 Neither function has a header. They are four lines used in one place each, their arguments are
 bytes because of where they are called, and the compiler works out the rest
-([chapter 29](def.md)).
+([chapter 32](def.md)).
 
 ## 27.3 Where a word ends
 
@@ -162,7 +162,7 @@ Otherwise the word ends here.
 The first arm is the proof that `src[j]` is a position ([chapter 14](tables.md)): the read
 is in an arm reached only when `j < len(src)` is true. A position has two ends, and the other one,
 `0 <= j`, is written nowhere. The function has no header, so it is checked where it is called
-([chapter 29](def.md)), and there `i` is a position that the caller has just read. `j` starts above
+([chapter 32](def.md)), and there `i` is a position that the caller has just read. `j` starts above
 it and only goes up. No line of this function is there for the compiler: the test is the one the
 problem needs.
 
@@ -191,7 +191,7 @@ fn count(src) {
 This is the program. Four things are worth a slow look.
 
 **`low` is the whole file, folded**, as a table by a rule stored once with `alloc`
-([chapter 14](tables.md) [§39.5](becomes.md#a-rule-takes-no-memory)). It is stored because `ascii` below needs real bytes to make
+([chapter 14](tables.md) [§43.5](becomes.md#a-rule-takes-no-memory)). It is stored because `ascii` below needs real bytes to make
 text from, and it is folded in one pass so that the words cut from it are already in small
 letters.
 
@@ -200,7 +200,7 @@ fills it, and its last line, `m`, hands it out frozen: after `count` returns nob
 word to it ([chapter 18](state.md) [§19.2](buffers.md#freezing)).
 
 **`w = ascii(low, i, e - i)`** makes the text of one word: `e - i` bytes of `low` starting at
-`i` ([chapter 8](text.md) [§38.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
+`i` ([chapter 8](text.md) [§42.2](text-under.md#from-bytes-to-text-and-back)). `ascii` demands that every byte it is given be below
 128, since that is what makes a byte a character by itself. `low`'s elements are `fold`'s
 results, and `fold` never gives 128 or more: its third arm is what the proof rests on. Take the
 folding away and cut the word from the raw file instead:

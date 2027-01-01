@@ -9,7 +9,7 @@ body links to no decision; this page is where they are.
 | you may look for | |
 |---|---|
 | `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` ([§1.3](tour.md#a-block-s-value-is-its-last-expression), [§1.7](tour.md#one-loop-and-no-recursion)) |
-| recursion | refused; a `loop` ([§1.7](tour.md#one-loop-and-no-recursion)). A claim's own functions, which never run, may recur ([chapter 43](induction.md)), and a function given a set may call itself at a part of the set ([chapter 45](every-set.md)) |
+| recursion | refused; a `loop` ([§1.7](tour.md#one-loop-and-no-recursion)). A claim's own functions, which never run, may recur ([chapter 47](induction.md)), and a function given a set may call itself at a part of the set ([chapter 49](every-set.md)) |
 | `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` ([§1.8](tour.md#state-and-tables)) |
 | exceptions, `try`/`catch`/`finally` | a failure is a value ([§1.10](tour.md#a-failure-is-a-value)) |
 | integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven ([§1.4](tour.md#a-type-is-a-set), [§1.5](tour.md#an-integer-is-an-integer)) |
@@ -28,7 +28,7 @@ body links to no decision; this page is where they are.
 
 Specified and not built, so not in this chapter: handlers on `try` and a function a host returns.
 Built, and not in this tour: many things at once, as processes that share nothing and send each
-other messages, which is [chapter 47](processes.md).
+other messages, which is [chapter 51](processes.md).
 [spec/j.md](../spec/j.md)'s status table is the exact list, and
 [not-built.md](../decisions/not-built.md) the decisions' open items.
 
@@ -126,7 +126,7 @@ warning is argued in [def.md §11](../spec/def.md).
 ## Modules
 
 Not built, and not designed: separate compilation, versions, and fetching a module from anywhere
-but the search path ([§30.11](modules-staged.md#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
+but the search path ([§33.11](modules-staged.md#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
 when writing a library for several targets: a `provides TARGET MODULE { … }` block is read only
 from a file in that module's own package, the first segment of its path
 ([ADR 0184](../decisions/0184-a-fragment-is-its-packages.md)).
@@ -193,7 +193,7 @@ Not built, each waiting for a program that needs it:
 
 - **An integer of any size at a Windows export.** A C caller has no such type, so an exported
   parameter that is any integer is refused there, and the format a library would hand one to C in
-  (digits and a count, or text) is undecided. [Chapter 51](c.md) [§51.10](c.md#your-own-functions-called-from-c).
+  (digits and a count, or text) is undecided. [Chapter 55](c.md) [§55.10](c.md#your-own-functions-called-from-c).
 - **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
   shift by a variable, outside a `mod 2^64`; those values are `BigInt`s, correct and slower.
 - **A dead guard** is not refused ([chapter 4](choice.md)).
@@ -239,7 +239,7 @@ level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
 
 Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
 slower) unless it stands under a `mod 2^64`. And a rotation has no operator of its own: it is written
-with two shifts as in [§35.9](bits.md#the-complement-with-a-width-and-a-rotation).
+with two shifts as in [§39.2](wrap.md#the-complement-with-a-width-and-a-rotation).
 
 The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
 integers and no type, and the bit operators are the integers' own
@@ -302,9 +302,9 @@ Not built, each waiting for a program that needs it:
   a program examines is bytes (`utf8_encode`, [chapter 14](tables.md)), made a `String` at the end.
 - **Graphemes**, what a reader calls a character (a flag, an accented letter in two parts), and
   the rest of Unicode's tables: case, normalization, collation by language. A host's library has
-  them ([§38.4](text-under.md#the-host-s-own-strings)).
+  them ([§42.4](text-under.md#the-host-s-own-strings)).
 - **Windows' text in a code page**: a C string read from one of Windows' `A` functions goes back
-  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: [chapter 51](c.md) has the
+  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: [chapter 55](c.md) has the
   four definitions that go between the two.
 - **A regular pattern as a set of strings**, so that "a date" or "an identifier" could be a
   claim, is in the research and not in the language.
@@ -368,7 +368,7 @@ Not built, each waiting for a program that needs it:
   record have a zero, so `zero` of a record with a table part is refused, even where the part's set
   says its length, `set { b ∈ Array(0..9) : len(b) == 81 }`.
 - **A record whose layout the program chooses** (which part first, how many bytes each) exists
-  only for a C struct, declared by a target ([chapter 51](c.md)). A program's own record has no layout,
+  only for a C struct, declared by a target ([chapter 55](c.md)). A program's own record has no layout,
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a
@@ -399,7 +399,7 @@ check"; I state it from use and did not look up when it was added.
 Not built, each waiting for a program that needs it:
 
 - **A measure that is none of the loop's own numbers.** The compiler asks of each number a loop
-  carries whether it falls, knowing what the program has claimed ([§41.5](claims.md#where-facts-come-from), [§42.3](proofs.md#assert)). A loop that stops
+  carries whether it falls, knowing what the program has claimed ([§45.5](claims.md#where-facts-come-from), [§46.3](proofs.md#assert)). A loop that stops
   because some other quantity falls has to carry that quantity: there is no word yet for *this
   falls each trip*.
 - **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
@@ -498,9 +498,9 @@ not look up.
   `var` ([§18.2](state.md#what-a-cell-really-is), [§19.1](buffers.md#building-a-table-in-place)), and where a block answers such functions the cell lives on with the block
   that receives them ([§18.2](state.md#what-a-cell-really-is)). Nothing the run decides may hold one: no entry point answers it, and
   no `if` on the program's input chooses it. A function handed to a platform may write one only where the platform promises the order of
-  its calls ([§48.6](targets.md#a-function-the-host-calls)). To give state to a definition, lend it, a buffer or a cell, with
+  its calls ([§52.6](targets.md#a-function-the-host-calls)). To give state to a definition, lend it, a buffer or a cell, with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
-  in a cell of the block around it. [Chapter 51](c.md).)
+  in a cell of the block around it. [Chapter 55](c.md).)
 - **No growing.** A buffer's length is fixed where it is made ([§19.4](buffers.md#a-buffer-and-a-count)). Appending to a table
   that grows is not in the language.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
@@ -517,10 +517,10 @@ Not built, each waiting for a program that needs it:
 - **A number with a point in a buffer** ([chapter 7](numbers.md)). A cell holds one.
 - **A store into one cell of a buffer of tables**, `g[1][2] := 5`: store the row.
 - **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
-  to something that keeps it; [chapter 51](c.md) has the one case built, a window's state.
+  to something that keeps it; [chapter 55](c.md) has the one case built, a window's state.
 - **Two things writing one buffer at the same time.** There is no way to say it. A program does
   many things at once as processes that share nothing and send each other messages, and a `var`
-  never crosses from one to another: [chapter 47](processes.md).
+  never crosses from one to another: [chapter 51](processes.md).
 
 Deliberately not in the language: a global variable, and a second name for a cell or a buffer.
 (Two names for the functions that reach a cell are two names for one thing, [§18.2](state.md#what-a-cell-really-is).)
@@ -536,7 +536,7 @@ associativity of a block's bindings. Until then `counter` was refused, *a place 
 scope*, and a library lent its cell to a function it was given.
 
 The bank account is in Abelson, Sussman and Sussman, *Structure and Interpretation of Computer
-Programs* (MIT Press, 1985), [§29.1](def.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
+Programs* (MIT Press, 1985), [§28.5](staging.md#naming-a-term).1, "Local State Variables": `make-withdraw` and the two
 processors `W1` and `W2`. Anton van Straaten's story is a message to the ll1-discuss list in the
 thread "What's so cool about Scheme?", early June 2003; its master is named Qc Na, after Christian
 Queinnec and Norman Adams, to whom the two sayings are credited.
@@ -580,7 +580,7 @@ Not built, each waiting for a program that needs it:
 - **A number with a point as a map's value** ([chapter 7](numbers.md)).
 - **A map of pairs handed to an entry point by its host.** One of integers or text is: Go's own
   `map[string]int` is a `Map(String, Int)`.
-- **A set with a property among a map's values** ([chapter 42](proofs.md)).
+- **A set with a property among a map's values** ([chapter 46](proofs.md)).
 
 The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
 buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its
@@ -611,7 +611,7 @@ Not built, each waiting for a program that needs it:
 - **A crash that another part of the same process survives.** `expect` stops the process it is
   in, which in the programs of this chapter is the whole program. A part that may fail without
   taking the rest with it is a process of its own, watched and begun again by another:
-  [chapter 47](processes.md).
+  [chapter 51](processes.md).
 - **The reasons a host can give are four**, not found, exists, permission and other; a host's
   finer reasons are read through the host's own module.
 
@@ -659,7 +659,7 @@ What may be claimed, who owes it and what each refusal says is
 Running a function on drawn arguments before proving anything of it is the idea of QuickCheck (Claessen
 and Hughes, 2000); what it gave here is measured in the compiler's result `runfalse-2026-12-29`. A
 refusal whose `false at:` stood under a claim that is true was finding 395 in the [index](README.md);
-such a line now ends *for all that is known of* the function whose value it leaves free ([§42.10](proofs.md#sound-and-not-complete)).
+such a line now ends *for all that is known of* the function whose value it leaves free ([§46.10](proofs.md#sound-and-not-complete)).
 
 ---
 
@@ -705,7 +705,7 @@ loop over a `Monoid(Nat)` had to say `a >= 0` until 2026-12-28 is finding 392 in
 and the `case` over a difference is finding 396. That a law of `&`, `|` and `⊕` is decided on one bit
 is the compiler's result `onebit-2026-12-28`.
 
-The theorem behind [§42.11](proofs.md#a-type-is-a-set)'s last pages is J. C. Reynolds, "Types, Abstraction and Parametric
+The theorem behind [§46.11](proofs.md#a-type-is-a-set)'s last pages is J. C. Reynolds, "Types, Abstraction and Parametric
 Polymorphism", *Information Processing 83*, 1983, and its name is from P. Wadler, "Theorems for
 free!", *Functional Programming Languages and Computer Architecture*, 1989.
 
@@ -751,15 +751,15 @@ Considered Slightly Harmful*, ICFP 2009.
   given by a name, `set Dated = Int × String`, or left out.
 - **Reading back.** `show` writes. The function that reads a text and answers a value of `S`, or
   says that the text is none, is written the same way, by the cases of `S`, and is longer: it has
-  to say what happens when the text is wrong. [§45.9](every-set.md#other-functions-for-every-set)'s `named` is its smallest piece, a variant
+  to say what happens when the text is wrong. [§49.9](every-set.md#other-functions-for-every-set)'s `named` is its smallest piece, a variant
   from one word.
 - **An entry point is given no set** ([§15.1](table-work.md#functions-over-tables)). A function for every set is called from the
   program's own code.
 
 Not built: a set written with `×` as an argument; a text of a module's own for a set of its own,
 which would be given to `show` and not found by it; a set with a condition given to a function
-that goes by the cases of its set ([§45.11](every-set.md#what-it-costs-and-what-a-set-cannot-say)); and one proof of a claim for all sets of a function
-that goes by cases, as [§42.11](proofs.md#a-type-is-a-set)'s `last` has for being one that only moves its elements.
+that goes by the cases of its set ([§49.11](every-set.md#what-it-costs-and-what-a-set-cannot-say)); and one proof of a claim for all sets of a function
+that goes by cases, as [§46.11](proofs.md#a-type-is-a-set)'s `last` has for being one that only moves its elements.
 
 Three things this chapter met are in the [findings](README.md): a value whose header says
 `Option(Int)` still has to have its set written at the call (398), a `case` on a set the function
@@ -797,7 +797,7 @@ Not built, each waiting for a program that needs it:
 - **Names for a grammar's parts.** A fold over a parse compares event numbers, 6 and 7, counted by
   hand from the order of the rules.
 - **A promise from the parse** that its positions lie inside the text and that a token's bytes are
-  the ones its rule allows ([§46.7](notations.md#a-grammar)): today the fold tests them again.
+  the ones its rule allows ([§50.7](notations.md#a-grammar)): today the fold tests them again.
 - **A notation for regular expressions**, and for dates, colours and the other small languages a
   program carries.
 - **A notation's answer as the end of a header's range**, `x ∈ 0..numerals.roman { M }`, or written directly
@@ -832,17 +832,17 @@ Not built, each waiting for a program that needs it:
 
 - **Processes as machines.** Here two processes are two fields of one record and a `who`. A
   process as a thing of the language, with messages and a supervisor that restarts it, is
-  [chapter 47](processes.md)'s. Searching every order in which such processes may take their
+  [chapter 51](processes.md)'s. Searching every order in which such processes may take their
   steps, as this chapter searches a machine's states, is not built.
 - **"Eventually", "until" and fairness**, the statements of temporal logic, and a check of them
   over a finite machine.
 - **The state that breaks a claim.** A refused `ensure` names the claim and not a state; a refused
-  `where` or index does say where it is false ([chapter 41](claims.md)).
-- **A search the compiler writes.** [§44.9](machines.md#looking-at-every-state)'s is a program, with the states numbered by hand, and
+  `where` or index does say where it is false ([chapter 45](claims.md)).
+- **A search the compiler writes.** [§48.9](machines.md#looking-at-every-state)'s is a program, with the states numbered by hand, and
   nothing checks that it visits them all.
 - **Sets and sequences as states**, such as "the messages in flight": a state here has a fixed
   shape, of records, variants, and tables and maps of a stated size.
-- **Requiring that a loop ends.** It is counted ([§44.11](machines.md#it-gets-there)).
+- **Requiring that a loop ends.** It is counted ([§48.11](machines.md#it-gets-there)).
 
 The decisions behind the chapter, each with what was rejected: a header's sets are claims, and a
 declared result is decided at its definition
@@ -884,7 +884,7 @@ Not built, each waiting for a program that needs it:
   app is made of (an activity, a view) need decisions that are written down and not taken
   ([android-research.md](../android-research.md)).
 - **A chapter on the browser's page.** The browser target is built and checked against the browser's
-  own interface descriptions, and [§48.6](targets.md#a-function-the-host-calls) uses an element and its events; a chapter of their own is
+  own interface descriptions, and [§52.6](targets.md#a-function-the-host-calls) uses an element and its events; a chapter of their own is
   owed.
 - **Linux, macOS and ARM** have no targets.
 - **A host's reflection** is set aside.
@@ -998,12 +998,12 @@ What is designed and not built is in [ownership-research](../ownership-research.
 [carried-research](../carried-research.md). That what a host hands to a function, and what it
 leaves in a cell, is anyone's was two faults found in the compiler by naming each state of a
 thing that changes ([states-2026-12-25](../../gauntlet/results/states-2026-12-25.md),
-[ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): [§50.5](memory.md#memory-a-host-gives-you)'s
+[ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): [§54.5](memory.md#memory-a-host-gives-you)'s
 `no-shown.oro` printed `SECON` before it. That a rule's entries are rounds, and that a kept
 function runs at any later call, came the same way
 ([epochs-2026-12-25](../../gauntlet/results/epochs-2026-12-25.md),
 [oneowner-2026-12-25](../../gauntlet/results/oneowner-2026-12-25.md)): `no-entries.oro` was
-accepted before them, and three false claims of `x' ↦ _` were believed. [§50.2](memory.md#nothing-changes-under-a-name)'s `no-put.oro`
+accepted before them, and three false claims of `x' ↦ _` were believed. [§54.2](memory.md#nothing-changes-under-a-name)'s `no-put.oro`
 was a wrong answer until 2026-12-26, finding 383 in the [index](README.md): it printed 7 where
 it had put 5. What an answer holds, `k ↦ x`, is
 [ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md),
@@ -1032,7 +1032,7 @@ of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`; and Java's documentati
 ## Calling C
 
 **A pointer that may be left out can only be left out.** A pointer to a struct that may be `NULL`, as
-`CreateFileA`'s security attributes, is `Option(ptr)`, and `'none` is all a program has for it ([§51.4](c.md#a-handle-is-a-type-of-its-own)): the
+`CreateFileA`'s security attributes, is `Option(ptr)`, and `'none` is all a program has for it ([§55.4](c.md#a-handle-is-a-type-of-its-own)): the
 struct itself is not passed there yet. And a window class's background may be a system colour instead of a brush,
 `(HBRUSH)(COLOR_WINDOW + 1)` in C, a small number where a handle goes, which `Option(HBRUSH)` does not
 allow. Windows' pseudo-handles, `HWND_TOPMOST` and the like passed where `SetWindowPos` takes a
@@ -1040,7 +1040,7 @@ window, are not built either.
 
 **When a pen may be deleted.** A pen, a brush or a font is selected into a device context and drawn with,
 and it must not be deleted while it is there: the one before it is selected back first. The compiler asks
-that each be deleted once ([§51.5](c.md#a-struct-is-a-record)), and not that it be out of every device context by then. C's short form
+that each be deleted once ([§55.5](c.md#a-struct-is-a-record)), and not that it be out of every device context by then. C's short form
 `DeleteObject(SelectObject(dc, old))` is refused: what `SelectObject` answers is any object the context
 had, and the line does not say that it is the program's. Select the old one back, then delete the pen by its own name.
 
@@ -1049,31 +1049,31 @@ anything but bytes inside a struct. A list of strings Windows hands back, an env
 either.
 
 **A table of structs of several types.** A table of records is C's array of structs where the struct's
-fields are all of one C type, as `POINT`'s are ([§51.5](c.md#a-struct-is-a-record)). A struct that holds an `int` beside a `float`
+fields are all of one C type, as `POINT`'s are ([§55.5](c.md#a-struct-is-a-record)). A struct that holds an `int` beside a `float`
 has fields at widths of their own, and a table of them is refused where it is declared.
 
 **Text from an `A` function stays bytes.** A window's text comes back as a table of bytes proven to be a
-C string ([§51.9](c.md#text-from-windows)), and goes out as it is, to a file or back to Windows. Taking it into a `String`
+C string ([§55.9](c.md#text-from-windows)), and goes out as it is, to a file or back to Windows. Taking it into a `String`
 needs its bytes read in Windows' code page, and is not built. The `W` form of the same function
-answers a wide text, which `narrow` does read into a `String` ([§51.9](c.md#text-from-windows)); no program of this chapter
+answers a wide text, which `narrow` does read into a `String` ([§55.9](c.md#text-from-windows)); no program of this chapter
 asks a window for one.
 
 **A wide text is not a `String`'s representation.** A program's strings are UTF-8, and it declares
 UTF-8 its code page, so the `A` functions take them unchanged. A `W` function takes a copy that `wide`
-makes ([§51.9](c.md#text-from-windows)), at each call.
+makes ([§55.9](c.md#text-from-windows)), at each call.
 
 **An integer of any size at a Windows export.** A parameter of any size is refused, and a result
-past the word is returned as the program's own table ([§51.10](c.md#your-own-functions-called-from-c)). A boundary format for C callers waits on a program that needs it.
+past the word is returned as the program's own table ([§55.10](c.md#your-own-functions-called-from-c)). A boundary format for C callers waits on a program that needs it.
 
 The list above is what a program meets as missing. Behind it, decided or being decided:
 
-- **A kind for every class of window** ([§51.4](c.md#a-handle-is-a-type-of-its-own)): the rich edit control, a file search and a
+- **A kind for every class of window** ([§55.4](c.md#a-handle-is-a-type-of-its-own)): the rich edit control, a file search and a
   block of global memory have theirs; a button, a list, a status bar and the rest are plain
   window handles still, and a message for one can be sent to another.
-- **A reader for every message that carries an address** ([§51.7](c.md#a-function-windows-calls)): the ones the programs here
+- **A reader for every message that carries an address** ([§55.7](c.md#a-function-windows-calls)): the ones the programs here
   meet are declared, a few of several hundred.
 - **Windows' text as a `String`**, and the `W` functions' UTF-16.
-- **An integer of any size across an export** ([§51.10](c.md#your-own-functions-called-from-c)).
+- **An integer of any size across an export** ([§55.10](c.md#your-own-functions-called-from-c)).
 - **Other C libraries.** Everything here is Win32. The same declarations would describe any C
   library; there is no Linux or macOS target to link one on.
 
@@ -1170,12 +1170,12 @@ the six floats of a matrix its page for `D2D_MATRIX_3X2_F`. What writing the sec
 - **No limit on waiting messages** that a program can state, and no way to ask how many wait.
 - **No report yet of a message no arm takes**, of a process nobody watches, or of two
   processes that each wait for the other. The first two are quiet mistakes; the third is
-  found when it happens, by the failure of [§47.6](processes.md#a-death-touches-no-one-else).
+  found when it happens, by the failure of [§51.6](processes.md#a-death-touches-no-one-else).
 - **No step that goes on for ever, and no proof that a whole process ends.** A step is proven
-  to end or the program is refused ([§47.9](processes.md#what-is-proven)). A process that sends itself a message in every round
+  to end or the program is refused ([§51.9](processes.md#what-is-proven)). A process that sends itself a message in every round
   is accepted and may never stop: each of its steps ends.
 - **Not on the plain JVM**: a program of processes is checked there and not built.
-- **Go's own goroutines and channels** are Go's, and [chapter 48](targets.md) has them. A
+- **Go's own goroutines and channels** are Go's, and [chapter 52](targets.md) has them. A
   program that uses them runs on Go alone; a program of this chapter runs everywhere.
 
 The specification is [spec/processes.md](../spec/processes.md), and the research behind the
@@ -1205,8 +1205,8 @@ and what was measured, is in
 
 Not built: the reports listed above, equality of addresses, the catch of a host's own failure
 (which ends the program), and the plain JVM. Findings 360 to 362 in the
-[index](README.md) are this chapter's, all three mended; 361 is the refusal of [§47.9](processes.md#what-is-proven). Findings
-369 to 371 are [§47.8](processes.md#time)'s, all three mended: a process whose one message is `()`, which is
+[index](README.md) are this chapter's, all three mended; 361 is the refusal of [§51.9](processes.md#what-is-proven). Findings
+369 to 371 are [§51.8](processes.md#time)'s, all three mended: a process whose one message is `()`, which is
 `wake.oro` now, and two refusals of a function the host keeps that said less than they could.
 A number past the word in a message is
 [bigmessages-2026-12-25](../../gauntlet/results/bigmessages-2026-12-25.md).
@@ -1216,7 +1216,7 @@ for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, Ap
 the program's maker says what the spoiled data did to it; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
 Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
 C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
-[§32.1](effects.md#a-value-and-something-else); M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
+[§34.1](effects.md#a-value-and-something-else); M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
 Distributed System", *Communications of the ACM* 21(7), 1978; that it is a law of this
 language is hamza's decision of 2026-12-25, and the specification's §4 is to gain it. For the leap second:
 J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudflare's blog,
@@ -1263,7 +1263,7 @@ a rule stored where the author says
 A third program is too large for a chapter and has a tutorial of its own:
 **[Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/)** reads a whole text editor, a window with menus,
 dialogs, files and printing, 1,091 lines in twelve lessons. It picks up where
-[chapter 51](c.md) stops.
+[chapter 55](c.md) stops.
 
 This is the last chapter. The idea under all of them is small enough to say in a breath.
 *Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into

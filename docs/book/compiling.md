@@ -226,7 +226,7 @@ body run; a computation on known values is computed; a choice whose condition is
 arm.
 
 When it reaches the end, what has been written down is the program that is left to run, called
-the **residual**. Your functions are not in it, because they have been run. Chapters [18](fn.md) to [22](effects.md) are
+the **residual**. Your functions are not in it, because they have been run. Chapters [21](fn.md) to [25](effects.md) are
 about this step. A function given the wrong number of arguments stops here, as it would stop an
 interpreter:
 
@@ -285,7 +285,7 @@ oro: make: a function is a value of staging, and here the program would hold one
 **4. Proving the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims.
 During staging each became a line of its own in what was written down: *this must hold here.*
 Now the compiler proves each one or refuses the program. (A flag, `-checked`, asks for a third
-ending: what is not proven is tested while the program runs. [§1.13](tour.md#modules-and-the-host) shows it and [§35.10](proofs.md#sound-and-not-complete) explains
+ending: what is not proven is tested while the program runs. [§1.13](tour.md#modules-and-the-host) shows it and [§37.10](proofs.md#sound-and-not-complete) explains
 it.) This one says the result is at most 150,
 and `n * 2` reaches 200:
 
@@ -365,7 +365,7 @@ below has an `int` parameter, since `n` fits one, and a `long` result, since the
 `Int`.
 
 **6. Printing.** One printer per host writes the IR as that host's source. Four are the compiler's own. A target
-may name another, a program in this language, which [chapter 41](printer.md) writes:
+may name another, a program in this language, which [chapter 43](printer.md) writes:
 
 <!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
@@ -431,7 +431,7 @@ decide whether you mind.
 **`tutorial` is a target that only teaches.** It names a few functions it knows nothing about, `f`,
 `g` and `h` of one, one and two arguments, and `x()`, which stands for a value from outside, so
 that staging has to write them down and you see the shape of what is left. It has no host, so `oro` is the
-only tool that runs on it, and chapters [18](fn.md) to [22](effects.md) use it throughout:
+only tool that runs on it, and chapters [21](fn.md) to [25](effects.md) use it throughout:
 
 <!-- file docs/book/code/compile/shape.oro -->
 ```oro
@@ -568,7 +568,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is [chapter 43](c.md) [§43.10](c.md#your-own-functions-called-from-c)'s.
+**Windows.** A function exported for C callers is [chapter 45](c.md) [§45.10](c.md#your-own-functions-called-from-c)'s.
 
 ## 0.6 A project of your own
 
@@ -604,7 +604,7 @@ my-project/
 42
 ```
 
-`pub` puts a name in a module's interface, and [chapter 20](modules.md) is about modules.
+`pub` puts a name in a module's interface, and [chapter 23](modules.md) is about modules.
 
 ---
 

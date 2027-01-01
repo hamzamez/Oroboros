@@ -1,0 +1,14 @@
+use io
+
+fn fill(b ∈ Array(Int) inout, v ∈ 0..9) {
+    loop i = 0 {
+        i < len(b) -> { b[i] := v; again(i + 1) }
+        else -> ()
+    }
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..3 }
+    fill(b, 7)
+    io.print_int(b[0] + b[3])
+}

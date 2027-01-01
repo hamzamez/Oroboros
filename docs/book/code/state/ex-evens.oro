@@ -1,0 +1,11 @@
+use io
+
+fn bit(c) { if c { 1 } else { 0 } }
+
+export fn main() {
+    var evens := 0
+    evens := evens + bit(4 % 2 == 0)
+    evens := evens + bit(7 % 2 == 0)
+    evens := evens + bit(10 % 2 == 0)
+    io.print_int(evens)
+}

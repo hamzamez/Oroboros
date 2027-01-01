@@ -1,6 +1,6 @@
-# 43. Calling C
+# 45. Calling C
 
-[Chapter 40](targets.md) declared a host's function by writing the host's own text: `host expr "strings.Index(${s},
+[Chapter 42](targets.md) declared a host's function by writing the host's own text: `host expr "strings.Index(${s},
 ${t})"`, Go source with holes. That works for Go, JavaScript and Java, which have source to write.
 Windows has none. Its operating system is a few thousand functions in DLLs, each described by a
 C prototype in a header file:
@@ -25,12 +25,12 @@ The answer is three sentences.
 >
 > **A C struct is a record**, laid out as the C compiler lays it out, and checked against it.
 
-The examples run on Windows, and need the Windows target ([chapter 40](targets.md)). They are in
+The examples run on Windows, and need the Windows target ([chapter 42](targets.md)). They are in
 [code/c/](code/c/). `go run docs/book/check.go docs/book/c.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
-## 43.1 Writing to the console, the way C does
+## 45.1 Writing to the console, the way C does
 
 <!-- file docs/book/code/c/write.oro -->
 ```oro
@@ -71,7 +71,7 @@ back, the count and whether it succeeded. Where did the rest go? Into the declar
 
 ---
 
-## 43.2 The declaration
+## 45.2 The declaration
 
 <!-- part targets/win32/fileapi.oro -->
 ```oro
@@ -96,9 +96,9 @@ a count separately, which is how a C function reads past an array's end when the
 here one value whose length cannot be wrong. `&put` is C's *out-parameter*, the callee writing its
 answer through a pointer, and here it is simply a result: `(put, ok) = WriteFile(…)`. And the
 `where` bounds the length by the 32 bits C's `DWORD` holds. `ensure s' == s` says the bytes are the same
-after the call, which is C's `const` in the prototype ([§40.5](targets.md#a-declaration-is-believed)), and `s' ↦ _` says the memory is given back:
+after the call, which is C's `const` in the prototype ([§42.5](targets.md#a-declaration-is-believed)), and `s' ↦ _` says the memory is given back:
 `WriteFile` keeps no pointer into it, nor the handle, `h' ↦ _`, which matters when the handle is to be closed
-([§43.9](#text-from-windows)). Together they make the call a *read* of `s`, so a buffer can be written
+([§45.9](#text-from-windows)). Together they make the call a *read* of `s`, so a buffer can be written
 to the console, changed, and written again:
 
 <!-- file docs/book/code/c/twice.oro -->
@@ -135,7 +135,7 @@ and nobody can write it wrong.
 **The declaration is read against Microsoft's own.** The target file is grouped by C header, as
 the Windows documentation is: `WriteFile` is in `fileapi.oro` because it is in `fileapi.h`. And a
 test reads every declaration against the prototype in the Windows SDK, position by position, so a
-`DWORD` declared where the SDK has a pointer fails before any program meets it. [Chapter 40](targets.md) said a
+`DWORD` declared where the SDK has a pointer fails before any program meets it. [Chapter 42](targets.md) said a
 declaration is believed. Here it is believed *and* checked, because the SDK states the types in
 a form a program can read.
 
@@ -240,7 +240,7 @@ carrying the unfinished line of a file to the front of its buffer before the nex
 
 ---
 
-## 43.3 A string for C
+## 45.3 A string for C
 
 C has no strings. It has a pointer to bytes, and the string ends at the first byte that is 0. So a
 string with a 0 inside, U+0000, is cut short by every C function that reads it, and a file name
@@ -252,7 +252,7 @@ string parameter says so:
     pub fn GetModuleHandleA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call GetModuleHandleA stdcall lib "kernel32" niche NULL }
 ```
 
-Its answer, `Option(minwindef.HMODULE)` and `niche NULL`, is [§43.4](#a-handle-is-a-type-of-its-own)'s, and `ensure p' ↦ _` is [chapter 42](memory.md)'s:
+Its answer, `Option(minwindef.HMODULE)` and `niche NULL`, is [§45.4](#a-handle-is-a-type-of-its-own)'s, and `ensure p' ↦ _` is [chapter 44](memory.md)'s:
 the call keeps no part of the text it was given. A literal is decided at once:
 
 <!-- file docs/book/code/c/no-nul.oro -->
@@ -305,7 +305,7 @@ a NUL in the name
 
 `GetModuleHandleA` answers whether a library is loaded: `kernel32.dll` always is, `nosuch.dll`
 never, and the third name never reaches Windows. Inside `if nulfree(name)` the call is proven, by
-[chapter 34](claims.md)'s rule: a condition is a fact in its branch. The string itself is passed as it is, with
+[chapter 36](claims.md)'s rule: a condition is a fact in its branch. The string itself is passed as it is, with
 no copy: this language's strings are UTF-8 bytes, and a string with no 0 in it already *is* a C
 string.
 
@@ -335,12 +335,12 @@ yes
 no
 ```
 
-`GetModuleHandleA` answers an `Option` ([chapter 32](failures.md)): `'some(m)`, the library's handle, or `'none`,
+`GetModuleHandleA` answers an `Option` ([chapter 34](failures.md)): `'some(m)`, the library's handle, or `'none`,
 which is how Windows says "no such library", its C `NULL`. The next section is why.
 
 ---
 
-## 43.4 A handle is a type of its own
+## 45.4 A handle is a type of its own
 
 Windows gives a program **handles**: a window, a file, a device context, a menu. A handle is a name
 for something Windows holds, and the program never sees the thing itself, only the name. C writes
@@ -361,7 +361,7 @@ written on converting to `STRICT`, and the made-up structs are still in the head
     pub set HDC = host "HDC__*"             // DECLARE_HANDLE(HDC)
 ```
 
-`host "…"` is [chapter 40](targets.md)'s: a type the host defines, named as the host names it. Two kinds are one
+`host "…"` is [chapter 42](targets.md)'s: a type the host defines, named as the host names it. Two kinds are one
 type exactly when their spellings are, so a device context is no window:
 
 <!-- file docs/book/code/c/no-kind.oro -->
@@ -392,7 +392,7 @@ failure, so the declaration says its answer is an `Option`, and which value is t
 ```
 
 `niche -1` names the failure, and `niche NULL` does for a function that fails with `NULL`, as
-`CreateWindowExA` does. The program meets it as [chapter 32](failures.md)'s `case`, and so cannot forget it:
+`CreateWindowExA` does. The program meets it as [chapter 34](failures.md)'s `case`, and so cannot forget it:
 
 <!-- file docs/book/code/c/missing.oro -->
 ```oro
@@ -469,7 +469,7 @@ oro: docs/book/code/c/no-address.oro: main: `windows/heapapi`.HeapFree has an ad
 Freeing one block twice corrupts the heap, and nothing in `HeapFree`'s header says whose block `p` is
 or whether it is still there. Until December 2026 this program compiled, and Windows stopped it with
 `STATUS_HEAP_CORRUPTION`. Memory in a program is a table: `var b := array { … }` made by the program,
-lent to a call for as long as it runs ([§43.2](#the-declaration)), and released when nothing reads it. An address Windows
+lent to a call for as long as it runs ([§45.2](#the-declaration)), and released when nothing reads it. An address Windows
 gives and keeps is a kind of its own, as a handle is: `GetCommandLineA` answers a `CommandLine`, which
 `lstrlenA` and `lstrcpynA` take and nothing else does.
 
@@ -526,7 +526,7 @@ A window is equal to itself, and not to another window.
 
 ---
 
-## 43.5 A struct is a record
+## 45.5 A struct is a record
 
 Much of Windows takes structs. A rectangle is four `LONG`s, a point two:
 
@@ -688,7 +688,7 @@ Open
 0
 ```
 
-The declaration takes the struct `inout`, [chapter 30](state.md)'s mode, so the call writes the `var` it is
+The declaration takes the struct `inout`, [chapter 18](state.md)'s mode, so the call writes the `var` it is
 given:
 
 <!-- part targets/win32/winuser.oro -->
@@ -947,7 +947,7 @@ In the C of 1989, `-17 / 5` had two right answers. A compiler could round the qu
 program that had to know called `div`, which was added for that: it always rounds toward zero, and since
 a divide instruction usually makes the quotient and the remainder together, it hands back both, in a struct.
 (Ten years later the standard fixed `/` to round toward zero as well, and `div` has been a curiosity
-since.) It is in the C library of every Windows, and nothing in the target's files declares it. A folder and a file do, as [§40.3](targets.md#writing-one) did for Go's clock:
+since.) It is in the C library of every Windows, and nothing in the target's files declares it. A folder and a file do, as [§42.3](targets.md#writing-one) did for Go's clock:
 
 <!-- file docs/book/code/c/crt/windows.oro -->
 ```oro
@@ -1027,7 +1027,7 @@ declare dllimport void @lldiv(ptr sret([16 x i8]) align 8, i64, i64)
 A `div_t` is eight bytes, and on this processor a struct of one, two, four or eight bytes comes back in
 a register, as if it were one integer: `div` answers an `i64` with the quotient in its low half. An
 `lldiv_t` is sixteen, too many, so the *caller* makes room and passes its address as a hidden first
-argument, and the function answers nothing. That is the processor's rule, the same one [§43.2](#the-declaration) said nobody
+argument, and the function answers nothing. That is the processor's rule, the same one [§45.2](#the-declaration) said nobody
 writes, and both declarations above are one line of the same shape. In C the rule is equally invisible,
 until someone declares the function by hand with the wrong size.
 
@@ -1035,8 +1035,8 @@ until someone declares the function by hand with the wrong size.
 
 The third declaration takes and answers a `float`, [chapter 7](numbers.md)'s `num.F32`. Its sets are not written
 `num.F32`, though. They are `llvm.float`, the *host's* float, which is a little larger: C's `float` also holds NaN
-and the two infinities, which are no numbers ([§40.7](targets.md#what-else-a-target-says)). Every `num.F32` is an `llvm.float`, so a number
-goes in as it is. What comes out may be no number, and is read as [chapter 40](targets.md) read Go's double.
+and the two infinities, which are no numbers ([§42.7](targets.md#what-else-a-target-says)). Every `num.F32` is an `llvm.float`, so a number
+goes in as it is. What comes out may be no number, and is read as [chapter 42](targets.md) read Go's double.
 
 First what is owed going in:
 
@@ -1054,7 +1054,7 @@ export fn main() {
 oro: main, line 4: crt.sqrtf's parameter x is declared in float(2, 24, -126, 127), and 0.1 is not in it
 ```
 
-A tenth is not a float ([§26.2](doubles.md#doubles)). C would narrow it and call. Here the program says the rounding, or gives
+A tenth is not a float ([§29.2](doubles.md#doubles)). C would narrow it and call. Here the program says the rounding, or gives
 a number that needs none:
 
 <!-- file docs/book/code/c/root.oro -->
@@ -1088,7 +1088,7 @@ no number
 The first line is the float nearest to √2, printed with a double's digits. The third is C's answer to the
 root of −1, a NaN, which `num.of_double` turned into `'none`: it reads C's `float` as it reads C's `double`.
 
-And here is where a float is four bytes. In the program it was a double all along ([§26.2](doubles.md#doubles)), and at the
+And here is where a float is four bytes. In the program it was a double all along ([§29.2](doubles.md#doubles)), and at the
 call, and only there, it is narrowed and widened again:
 
 <!-- gen windows docs/book/code/c/root.oro -->
@@ -1107,7 +1107,7 @@ bytes in the layout, a `num.F32` going in and something to read coming out.
 ### A table is C's array
 
 C has no table. A function that takes many of something takes the address of the first and a count,
-`const POINT *pptl, int cPoint`, and trusts the two to agree. [§43.2](#the-declaration) made the pair one table, and every
+`const POINT *pptl, int cPoint`, and trusts the two to agree. [§45.2](#the-declaration) made the pair one table, and every
 table since has been a table of bytes. It need not be. A table whose elements are of a C type is
 already what C calls an array of them: the same elements, one after another, each at C's width.
 
@@ -1144,7 +1144,7 @@ provides windows region {
 
 `len(corners)` counts points, not bytes, and `n <= len(corners)` is the agreement C leaves to the
 programmer. The rest has been met: the corners are as they were after the call and Windows keeps
-nothing of them, and a region is given, `r ↦ _`, which `close` takes ([§43.9](#text-from-windows)). C's header says nothing
+nothing of them, and a region is given, `r ↦ _`, which `close` takes ([§45.9](#text-from-windows)). C's header says nothing
 of that: it is on the page of `CreatePolygonRgn`, and the target's line above says it too.
 
 First the count that C would have believed:
@@ -1226,7 +1226,7 @@ computed is laid out at the call, in one pass, and the copy is given back after 
 nothing. A table of plain integers or of floats has nothing to lay out, and is given where it
 stands.
 
-**A part of a table** is given the same way, as [§43.2](#the-declaration)'s two parts of one buffer were:
+**A part of a table** is given the same way, as [§45.2](#the-declaration)'s two parts of one buffer were:
 
 <!-- file docs/book/code/c/two-triangles.oro -->
 ```oro
@@ -1397,7 +1397,7 @@ export fn main() {
 oro: main, line 8: in argument 1 of d2d.invertible: m is Array(Int), but Array(llvm.float) is required here: it is held as whole numbers, which is what the program stores in it or compares it with, and a table of them as the host's floats is `array { round(num.F32, m[i]) : i ∈ 0..len(m) - 1 }`
 ```
 
-A `var` is storage ([chapter 30](state.md)), and its six integers are already there, at an integer's width. To
+A `var` is storage ([chapter 18](state.md)), and its six integers are already there, at an integer's width. To
 hand C floats, another table would have to be made, and the language makes no table the program did
 not write. A table that is *written*, entry by entry or by a rule, is still a function ([chapter 14](tables.md)),
 and its values are taken for the floats they are:
@@ -1459,7 +1459,7 @@ export fn main() {
 ```
 
 **What C writes** is the other direction, and the reason the set is the host's. `rotation` takes
-its table `inout`, [chapter 30](state.md)'s mode, and C fills it. The first thing a program would do with it then
+its table `inout`, [chapter 18](state.md)'s mode, and C fills it. The first thing a program would do with it then
 is read an entry:
 
 <!-- file docs/book/code/c/no-read.oro -->
@@ -1604,7 +1604,7 @@ every path*; write it twice and it is refused as *given up again*.
 
 ---
 
-## 43.6 One function, many messages
+## 45.6 One function, many messages
 
 A window control is talked to through one function, `SendMessageA(window, message, w, l)`: the
 message is a number, and what `w` and `l` mean depends on it. For the message 1076, `EM_EXGETSEL`,
@@ -1727,11 +1727,11 @@ most of Windows' own messages one of them is secretly an address. A declaration 
 message knows which, and takes a string or a struct there. The bare function cannot know, so it
 is kept to the range where the two integers are only integers.
 
-## 43.7 A function Windows calls
+## 45.7 A function Windows calls
 
 A window receives its messages by calling a function the program gives it: the *window
 procedure*. Every Windows program with a window has one. It is the one place in this book where a
-function survives to run time ([chapter 18](fn.md) said a function may not outlive staging), and the
+function survives to run time ([chapter 21](fn.md) said a function may not outlive staging), and the
 exception is narrow:
 
 <!-- file docs/book/code/c/window.oro -->
@@ -1799,7 +1799,7 @@ What makes this possible, and safe:
   the one place a λ is allowed to reach the host, because the field's set says it is a window
   procedure.
 - **Its state is `var s` in `main`'s block**, and the `fn` reads and writes it through `step`'s
-  `inout` ([chapter 30](state.md)). The cell lives as long as the block, and the block holds the message loop,
+  `inout` ([chapter 18](state.md)). The cell lives as long as the block, and the block holds the message loop,
   so every message Windows delivers arrives while `s` exists. Windows may even call the procedure
   again from inside itself (some messages are sent, not posted), and each call reads the state the
   last one left.
@@ -1810,7 +1810,7 @@ What makes this possible, and safe:
 
 Sending is one direction. In the other, Windows hands the window procedure a message whose `l`
 is an address, and the procedure must read there: a notification from a control says *the
-details are in a struct, here*. A program has no addresses ([§43.4](#a-handle-is-a-type-of-its-own)), so something has to license
+details are in a struct, here*. A program has no addresses ([§45.4](#a-handle-is-a-type-of-its-own)), so something has to license
 that read, and it is a sentence in the procedure's header:
 
 <!-- part docs/book/code/c/notify.oro -->
@@ -1856,7 +1856,7 @@ key or a click in an edit control), and each asks the fact and its own number.
 [TinyRetroPad](https://github.com/hamzamez/tinyretropad), a text editor written in this language, uses two of them, and
 [its tutorial](https://hamzamez.github.io/tinyretropad/) reads that editor whole, as twelve lessons on programming Windows.
 
-It is a fact believed, as [chapter 40](targets.md)'s declarations are, and it is honest to say what it rests
+It is a fact believed, as [chapter 42](targets.md)'s declarations are, and it is honest to say what it rests
 on: Windows delivers what its documentation says. What it removes is the program's own part in
 the mistake.
 
@@ -1988,7 +1988,7 @@ buffer and sends your window a message. It stops when the dialog closes, which m
 In C this is a bug waiting: put the struct in a local variable of the function that opens the dialog, and the function returns, and
 Windows goes on writing into memory that is now something else's. Every Windows programmer has made the mistake once.
 
-The declaration says what the function does with it, `where fr ↦ _`. That is the fourth row of [§42.7](memory.md#reading)'s table: the call takes the
+The declaration says what the function does with it, `where fr ↦ _`. That is the fourth row of [§44.7](memory.md#reading)'s table: the call takes the
 struct, and nothing in the header gives it back:
 
 <!-- part targets/win32/commdlg.oro -->
@@ -2115,7 +2115,7 @@ out, and everyone reads what was written last. Three things follow.
 `step` may be lent `fr` and may open the dialog itself, as a menu command does: a function that hands its `inout` parameter to
 `FindTextA` keeps it too, and what it is given is asked the same.
 
-## 43.8 A function Windows calls during one call
+## 45.8 A function Windows calls during one call
 
 `EnumWindows` passes each top-level window, in turn, to a function, and stops at the first that
 answers 0; then it answers 0 itself. So for a function p that only computes, its answer is "p holds
@@ -2166,7 +2166,7 @@ export fn main() {
 
 It needs one window to exist, which a desktop has: over no windows at all, ∀ is 1 for every p.
 
-The `fn` is [chapter 40](targets.md)'s callback during the call, with one more step, because a C function is
+The `fn` is [chapter 42](targets.md)'s callback during the call, with one more step, because a C function is
 code alone, with nowhere to keep `a` and `b`. Its declaration says where Windows hands back a word
 of the caller's choosing:
 
@@ -2180,7 +2180,7 @@ pub fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) { host expr call En
 its address as `ctx(f)`, and the function it makes for the `fn` reads them back from there. A
 program never writes `ctx`; it writes `EnumWindows(fn(h) { … })`.
 
-`ordered` is [chapter 40](targets.md)'s promise ([§40.6](targets.md#a-function-the-host-calls)). Windows documents that it passes "the handle to each window, in turn":
+`ordered` is [chapter 42](targets.md)'s promise ([§42.6](targets.md#a-function-the-host-calls)). Windows documents that it passes "the handle to each window, in turn":
 one call after another, and what it passes is its answer, a list given one element at a time. So the
 `fn` may do what a loop's body over that list may: count, keep what it meets, stop. What Windows
 does not promise is how many windows there are, or in which order they come. A program that keeps
@@ -2254,13 +2254,13 @@ Which windows they were is Windows' to say, so the program prints nothing that d
 
 ---
 
-## 43.9 Text from Windows
+## 45.9 Text from Windows
 
-[§43.3](#a-string-for-c) sent a string to C. The other way, Windows fills a buffer with a C string and says
+[§45.3](#a-string-for-c) sent a string to C. The other way, Windows fills a buffer with a C string and says
 how long it is. `GetWindowTextA` copies a window's text into a buffer, and its page says the count
 it returns is "the length, in characters, of the copied string, not including the terminating null
 character". A C string's length is the position of its first 0, so that sentence is a claim about
-the buffer, and the declaration states it as [chapter 35](proofs.md)'s `∀`:
+the buffer, and the declaration states it as [chapter 37](proofs.md)'s `∀`:
 
 <!-- part targets/win32/winuser.oro -->
 ```oro
@@ -2273,7 +2273,7 @@ the buffer, and the declaration states it as [chapter 35](proofs.md)'s `∀`:
 ```
 
 In the `ensure`, `b'` is the buffer after the call, the text Windows wrote, and a bare `b` would
-be the buffer as it was given ([§40.5](targets.md#a-declaration-is-believed)). A length is the same either way, so `len(b)` needs no
+be the buffer as it was given ([§42.5](targets.md#a-declaration-is-believed)). A length is the same either way, so `len(b)` needs no
 mark. When the call fails, r is 0 and the page says nothing of the buffer, so its 0 is promised
 only for r > 0.
 
@@ -2392,9 +2392,9 @@ its own and each failure a `case`.
 **And back to Windows.** The text can go back to Windows as it came, as the name of a file, without
 becoming a `String` on the way. What C reads at a `const char *` is the bytes before the first 0, so
 a table holding a 0 already is a C string, at the same address a string's bytes would be. A C-string
-parameter takes either: a `String` with no 0 in it ([§43.3](#a-string-for-c)), or a table with one, its first 0 ending
+parameter takes either: a `String` with no 0 in it ([§45.3](#a-string-for-c)), or a table with one, its first 0 ending
 the string and the bytes after it ignored. What the table owes is that it holds a 0,
-`∃ i ∈ 0..len(b) - 1 : b[i] == 0`, the `∃` of [chapter 35](proofs.md). Here the window's text names a file to
+`∃ i ∈ 0..len(b) - 1 : b[i] == 0`, the `∃` of [chapter 37](proofs.md). Here the window's text names a file to
 create and then remove, and nothing tests the count:
 
 <!-- file docs/book/code/c/no-cbuf.oro -->
@@ -2508,7 +2508,7 @@ sentence that the buffer must hold the path "including the terminating NULL char
 buffer too small is a failure. The text it reads goes into a table one byte longer than the file,
 the program stores the 0 after what `ReadFile` wrote, and `SetWindowTextA` takes that table too.
 
-A call with a part of a buffer, `t[8:40]` ([§43.1](#writing-to-the-console-the-way-c-does)), gets the promise about that part: its 0 at
+A call with a part of a buffer, `t[8:40]` ([§45.1](#writing-to-the-console-the-way-c-does)), gets the promise about that part: its 0 at
 `t[8 + n]`, which is proven, and not at `t[n]`, which is refused (`examples/logic/segment.oro`).
 
 ### Text that Windows lends: the clipboard
@@ -2520,7 +2520,7 @@ After the unlock, Windows may move it or free it, and the address the program wa
 at whatever is there next.
 
 That is a pair of calls with a rule between them, and C states the rule in prose. Here it is in
-the two declarations, with [chapter 42](memory.md)'s symbol:
+the two declarations, with [chapter 44](memory.md)'s symbol:
 
 <!-- part targets/win32/winbase.oro -->
 ```oro
@@ -2739,7 +2739,7 @@ stops: one process may hold a little under seventeen million handles, and after 
 opens anything fails.
 
 `CloseHandle` is declared as `ReleaseDC` was, `where h ↦ _`: it takes what a call gave. So the call
-that answers a handle has to say that it gives one. `CreateFileA` does, in [§43.4](#a-handle-is-a-type-of-its-own), `ensure r ↦ _`, and
+that answers a handle has to say that it gives one. `CreateFileA` does, in [§45.4](#a-handle-is-a-type-of-its-own), `ensure r ↦ _`, and
 its `'none` gave nothing and owes nothing. `GetStdHandle` says no such thing, so the console's handle
 cannot be closed, which is right: the console was there before the program, and is not the
 program's to close.
@@ -2858,7 +2858,7 @@ one is found, if it is found, while the program runs. A search is not alone in t
 by `HeapDestroy`, an event log by `CloseEventLog`, a watch on a folder by
 `FindCloseChangeNotification`, and the declarations here count 114 such kinds.
 
-[§43.4](#a-handle-is-a-type-of-its-own) said that a handle is a type of its own, so that a window is no device context. The same
+[§45.4](#a-handle-is-a-type-of-its-own) said that a handle is a type of its own, so that a window is no device context. The same
 answers this. What another function than `CloseHandle` ends is a set of its own, and no `HANDLE`:
 
 <!-- part targets/win32/heapapi.oro -->
@@ -2889,7 +2889,7 @@ export fn main() {
 oro: main, line 7: in argument 1 of `win/print`.print_int: in argument 1 of `windows/handleapi`.CloseHandle: a value is `windows/heapapi`.HEAP, but `windows/winnt`.HANDLE is required here
 ```
 
-It is [§43.4](#a-handle-is-a-type-of-its-own)'s refusal, word for word, and nothing was added to the language for it. With the heap's
+It is [§45.4](#a-handle-is-a-type-of-its-own)'s refusal, word for word, and nothing was added to the language for it. With the heap's
 own end, the program runs:
 
 <!-- file docs/book/code/c/heap.oro -->
@@ -2961,7 +2961,7 @@ oro: main, line 7: `windows/shlwapi`.StrCmpLogicalW's `where` is false at a call
 
 `a` is `f9` with no end, and C would have read on through memory until two zero bytes turned
 up. The part that fails is the one it says: the last unit is 57 and 0, and its first byte should be
-0 too. It is [§43.3](#a-string-for-c)'s `nulfree` again, for units of two bytes.
+0 too. It is [§45.3](#a-string-for-c)'s `nulfree` again, for units of two bytes.
 
 Nobody writes those tables by hand. Four definitions of `windows/stringapiset` go between a
 program's text and Windows' wide one: `wide(s)` makes the table, with its zero; `units(b)`
@@ -3014,7 +3014,7 @@ The name is short for *Basic string*: it came from Visual Basic, whose strings k
 length, and COM's automation took it over in the 1990s. Forgetting the second call is the
 classic leak of that whole world.
 
-`windows/bstr` declares the kind with [§42.8](memory.md#when-memory-is-given-back)'s word on its ending call, so there is nothing to
+`windows/bstr` declares the kind with [§44.8](memory.md#when-memory-is-given-back)'s word on its ending call, so there is nothing to
 forget:
 
 <!-- part targets/win32/bstr.oro -->
@@ -3089,7 +3089,7 @@ oro: main: what `windows/bstr`.of gives is read after `windows/bstr`.free, which
 
 ---
 
-## 43.10 Your own functions, called from C
+## 45.10 Your own functions, called from C
 
 Everything so far in this chapter was this language calling C. The other direction is an `export`.
 On Go, JavaScript and Java an export is a function of that host's, called by that host's code. On
@@ -3100,7 +3100,7 @@ pass.
 That decides what an export may take and return, because C's integers are its fixed widths,
 `int64_t` and smaller, and C has no integer of any size. Inside a Windows program there is one: a
 value past the word is a table of 64-bit digits with its sign and size in the last entry (chapter
-7, [§23.3](word.md#above-the-word)). That table is the program's own arrangement of memory, not a type a C caller has.
+7, [§26.3](word.md#above-the-word)). That table is the program's own arrangement of memory, not a type a C caller has.
 
 **Inside a program, nothing changes.** A `main` takes nothing, so no caller passes it anything, and
 it computes with integers of any size:
@@ -3196,7 +3196,7 @@ define nonnull dereferenceable(8) align 8 ptr @c_fact(i64 range(i64 0, 31) %v0) 
 ```
 
 Both return a pointer, `ptr`, to the program's own table of digits: `acc * i` passes the word and
-the double word, and is held as the integer it is ([chapter 5](integers.md), [§24.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C caller can call it, and then
+the double word, and is held as the integer it is ([chapter 5](integers.md), [§27.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C caller can call it, and then
 holds memory in a format this book does not promise to keep: the digits' base, their order, where
 the sign is and who frees the table are this compiler's choices today, written down nowhere a C
 header could say. So treat it as not for C callers.
@@ -3255,4 +3255,4 @@ count, or as its decimal text, and it will be chosen when a program asks for one
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c). What other languages do about it is in [Coming from another language](languages.md#calling-c).
 
-Next: [chapter 44](processes.md), Processes. Many things at once, with nothing shared.
+Next: [chapter 46](processes.md), Processes. Many things at once, with nothing shared.

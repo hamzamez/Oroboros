@@ -2,10 +2,10 @@
   "first": 0,
   "parts": [
     { "title": "Before the bricks", "chapters": ["compiling", "tour"] },
-    { "title": "1. Writing programs", "chapters": ["functions", "order", "choice", "integers", "refusals", "numbers", "text", "loop", "loop-trust", "data", "option", "records", "tables", "table-work", "search", "rows"] },
+    { "title": "1. Writing programs", "chapters": ["functions", "order", "choice", "integers", "refusals", "numbers", "text", "loop", "loop-trust", "data", "option", "records", "tables", "table-work", "search", "rows", "state", "buffers", "lending"] },
     { "title": "I. How a program is run before its inputs exist", "chapters": ["fn", "def", "modules", "choice-staged", "effects"] },
     { "title": "II. What a program computes with", "chapters": ["word", "unsigned", "bits", "doubles", "double-text", "text-under", "becomes"] },
-    { "title": "III. Repetition and storage", "chapters": ["state", "maps", "failures"] },
+    { "title": "III. Repetition and storage", "chapters": ["maps", "failures"] },
     { "title": "IV. Claims and proofs", "chapters": ["stops", "claims", "proofs", "induction"] },
     { "title": "V. Sets, languages and machines", "chapters": ["every-set", "notations", "machines"] },
     { "title": "VI. Hosts", "chapters": ["targets", "printer", "memory", "c"] },

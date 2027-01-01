@@ -1,4 +1,4 @@
-# 33. Does it stop?
+# 35. Does it stop?
 
 [Chapter 10](loop-trust.md) gave the one argument there is for a loop ending: a whole number that gets
 smaller every time round and cannot go below a floor. Where the compiler sees that number by the
@@ -8,9 +8,9 @@ see it, what it asks then, and what a program can say to answer.
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/stops.md`
 re-runs every block.
 
-## 33.1 A question asked of each number
+## 35.1 A question asked of each number
 
-And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 25](bits.md)'s `x & (x
+And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 28](bits.md)'s `x & (x
 - 1)` clears the lowest 1 of `x`, so counting how often it can be done before `x` is 0 counts the
 ones (Peter Wegner, 1960):
 
@@ -46,7 +46,7 @@ is `x` itself: a number with one of its ones cleared is a smaller number, and it
 outright of each of the loop's numbers, at each `again`: is the new value less than the old, and
 is it never below 0? Here both are so, by what it knows of `&`. In this program it did not need
 to ask. Both calls give `ones` a number the program wrote, so every value the loop takes is known
-while compiling, and the compiler runs the loop itself ([§21.12](choice-staged.md#where-staging-stops-in-a-loop)): a run that ends is a proof that
+while compiling, and the compiler runs the loop itself ([§24.12](choice-staged.md#where-staging-stops-in-a-loop)): a run that ends is a proof that
 the loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
 read at run time, the same loop is code again, and is proven by the question.
 
@@ -73,7 +73,7 @@ Half of `x` is less than `x`, for an `x` of at least 1. And `x` is at least 1 ev
 starts so, and an even number that is at least 1 is at least 2, whose half is at least 1 again.
 That is a proof, and it is yours. Its middle step is a statement about the loop that nothing on the
 page makes, so **0 of 1**: the loop is right, and the count is honest about who proved it, you.
-[Chapter 35](proofs.md) has the word that says such a step ([§35.3](proofs.md#assert)), and with it the count is 1 of 1.
+[Chapter 37](proofs.md) has the word that says such a step ([§37.3](proofs.md#assert)), and with it the count is 1 of 1.
 
 ## What to remember
 
@@ -86,4 +86,4 @@ page makes, so **0 of 1**: the loop is right, and the count is honest about who 
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#loop).
 
-Next: [chapter 34](claims.md), Claims.
+Next: [chapter 36](claims.md), Claims.

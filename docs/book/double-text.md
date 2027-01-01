@@ -1,12 +1,12 @@
-# 27. A double's text, and C's float
+# 30. A double's text, and C's float
 
-[Chapter 26](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
+[Chapter 29](doubles.md) compared doubles with exact numerals and printed none. This chapter prints
 one, which took the world until 2022 to do well, and then meets the double's narrower relative.
 
 The examples are in [code/doubles/](code/doubles/) and [code/floats/](code/floats/).
 `go run docs/book/check.go docs/book/double-text.md` re-runs every block.
 
-## 27.1 A double's text
+## 30.1 A double's text
 
 This section has compared doubles with exact numerals and has not printed one. `num.decimal`
 is the first thing to try:
@@ -185,7 +185,7 @@ note: mean-text: 96 of 96 integer operations bounded; 6 of 6 loop(s) proven term
 ```
 
 On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
-and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 25](bits.md)'s, and the note says
+and finds the digits by integer arithmetic, [chapter 5](integers.md)'s and [chapter 28](bits.md)'s, and the note says
 every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
 
@@ -194,9 +194,9 @@ may say no number at all, and what a function answers then is [chapter 11](data.
 shown.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
-section said is no element of `F64`. [Chapter 40](targets.md) shows how such a value becomes one.
+section said is no element of `F64`. [Chapter 42](targets.md) shows how such a value becomes one.
 
-## 27.2 A narrower grid: C's `float`
+## 30.2 A narrower grid: C's `float`
 
 The double has a smaller brother, and a great deal of the world's numeric data is stored in it: C's
 `float`, thirty-two bits where the double has sixty-four. A graphics card computes in it, a
@@ -579,7 +579,7 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
 format says so: an argument of a C function, a field of a C struct, and a table of them on
-Windows, which takes four bytes an entry ([§15.1](table-work.md#functions-over-tables)). The first two are [chapter 43](c.md)'s.
+Windows, which takes four bytes an entry ([§15.1](table-work.md#functions-over-tables)). The first two are [chapter 45](c.md)'s.
 
 ---
 

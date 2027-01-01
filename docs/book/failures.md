@@ -1,4 +1,4 @@
-# 32. Failures
+# 34. Failures
 
 Every function so far has done what it was asked. Give `half` an even number and it halves
 it. But ask for half of 7, or for the contents of a file that is not there, or for the
@@ -35,7 +35,7 @@ docs/book/failures.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 32.1 Three answers that do not work
+## 34.1 Three answers that do not work
 
 **Return a special number.** C's `getchar` returns −1 at the end of input; `indexOf` returns
 −1 for "not found". [Chapter 11](data.md) met this: the special number is also an ordinary number, and
@@ -65,7 +65,7 @@ find out by reading the manual, or by an outage.
 
 ---
 
-## 32.2 A failure is a value
+## 34.2 A failure is a value
 
 [Chapter 11](data.md) already has the right tool. "An answer, or a reason there is none" is a variant
 with two cases.
@@ -101,7 +101,7 @@ pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 
 a variant with two cases and two parameters: **`'ok(T)`** carries an answer of kind `T`, and
 **`'err(E)`** carries a description of the failure, of kind `E`. (The two words after the
-cases, `success` and `relevant`, are what this chapter is about. They come in [§32.3](#passing-a-failure-on-try) and [§32.5](#a-result-must-be-used).)
+cases, `success` and `relevant`, are what this chapter is about. They come in [§34.3](#passing-a-failure-on-try) and [§34.5](#a-result-must-be-used).)
 Since it lives in another module, its tags are written `result.'ok` and `result.'err`
 ([chapter 11](data.md)).
 
@@ -120,7 +120,7 @@ know which of several things went wrong, use the second.
 
 ---
 
-## 32.3 Passing a failure on: `try`
+## 34.3 Passing a failure on: `try`
 
 One step that can fail is easy. Real work is several in a row, each needing the one before:
 open the file, *then* read it, *then* parse what was read. If any step fails, the whole
@@ -316,7 +316,7 @@ func FailQuarter(v0 int) (int, int, int) {
 }
 ```
 
-Read it with [chapter 11](data.md) [§29.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
+Read it with [chapter 11](data.md) [§32.2](becomes.md#what-a-variant-becomes) in hand. The first test of evenness is also the first `half`'s tag,
 `'ok` where it holds, so the `try` is taken apart inside it: `v7` is what that `'ok` carries, read
 in the arm that computed it. Two tests of "is it even?", which the problem requires, and three
 `return`s, the code a person would write. No result was allocated and nothing was thrown: a
@@ -328,7 +328,7 @@ The result exists only at the export's edge, as [chapter 11](data.md)'s tag and 
 
 ---
 
-## 32.4 A step that needs an earlier answer
+## 34.4 A step that needs an earlier answer
 
 In `eighth` each step used the answer of the one just before. Often a later step needs
 answers from *two* earlier ones: half of `a` plus half of `b`. Put one `try` inside the
@@ -426,7 +426,7 @@ fail, and the reader should be able to see the whole sequence at a glance.
 
 ---
 
-## 32.5 A result must be used
+## 34.5 A result must be used
 
 Failure-as-a-value has one weakness that exceptions do not: a value can be thrown away. Call
 a function that can fail, ignore what it returns, and you have C's `errno` again. This is
@@ -671,13 +671,13 @@ oro: f, line 7: o holds a value of a relevant type (spec/errors.md §7), and on 
 
 Read an element of `o` in a `case`, and the program is accepted.
 
-[Chapter 22](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
+[Chapter 25](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may
 not be dropped has a name, relevance logic, and that is where the word is from.
 
 ---
 
-## 32.6 Giving up on purpose: `expect`
+## 34.6 Giving up on purpose: `expect`
 
 Some failures are part of the job. The user typed a file name that does not exist: tell them
 and carry on. Others mean the program itself is wrong. The configuration this program wrote
@@ -753,7 +753,7 @@ the last two lines never ran.
 
 The reason is not optional, and that is the point of the construct. `expect` is where the language lets
 you say "trust me". (It is written over a smaller thing, `abandon("why")`, which stops the program where it
-stands and may be called by itself; and [chapter 35](proofs.md)'s `-checked` stops one at a claim that fails.) The sentence after `else` is
+stands and may be called by itself; and [chapter 37](proofs.md)'s `-checked` stops one at a claim that fails.) The sentence after `else` is
 you writing down *why* you believe it, for the person who will read it on the day it turns
 out to be false. `"unreachable"` and `"cannot happen"` are bad reasons. `"the config file was
 written by this run"` is a good one.
@@ -768,7 +768,7 @@ written by this run"` is a good one.
 Stopping at the first broken assumption sounds drastic, and it is one of the better ideas in
 the field. The telephone switches Erlang was built for in the 1980s ran for years without a
 break on the rule "let it crash": a part that finds itself confused stops at once, and
-something outside it starts a fresh copy ([chapter 44](processes.md) is that rule, built). The alternative, a part that keeps running on
+something outside it starts a fresh copy ([chapter 46](processes.md) is that rule, built). The alternative, a part that keeps running on
 values it knows are wrong, is how small faults become large ones.
 
 ### What is known after giving up
@@ -821,7 +821,7 @@ branch wrapped round everything that follows. The second call stops the program 
 reason, and the third never runs.
 
 
-`expect` may stand beside a buffer's writes too ([chapter 30](state.md)). `put` writes an element only
+`expect` may stand beside a buffer's writes too ([chapter 18](state.md)). `put` writes an element only
 where the index is inside the buffer, and gives up otherwise:
 
 <!-- file docs/book/code/fail/put.oro -->
@@ -858,7 +858,7 @@ and the program stops.
 
 ---
 
-## 32.7 Failure in a loop
+## 34.7 Failure in a loop
 
 A `try` may be the last thing in a loop's arm, with `again` inside its block. If the step
 succeeds the loop goes round. If it fails, the failure is the loop's answer, and the loop is
@@ -910,7 +910,7 @@ its complete list of ways round, and the `try` adds one way out.
 
 ---
 
-## 32.8 The world can say no
+## 34.8 The world can say no
 
 So far the failures were invented. Here is a real one. Reading a file can fail in ways no
 program can prevent, and the library function says so in what it returns:
@@ -1020,12 +1020,12 @@ func FailSave(v0 string, v1 []byte) int {
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
 the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
 that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
-the bridge that turns the exception back into a value ([chapter 40](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
+the bridge that turns the exception back into a value ([chapter 42](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ---
 
-## 32.9 Failures of your own
+## 34.9 Failures of your own
 
 `Result` is a library declaration, not a built-in. Any variant can say which case is its
 success and that it must not be dropped:
@@ -1172,4 +1172,4 @@ compare per step.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#failures). What other languages do about it is in [Coming from another language](languages.md#failures).
 
-Next: [chapter 34](claims.md), Claims. How the compiler proves what a header says.
+Next: [chapter 36](claims.md), Claims. How the compiler proves what a header says.

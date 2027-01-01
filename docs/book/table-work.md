@@ -43,7 +43,7 @@ export fn main() {
 ```
 
 `each(f, t)` is the table you get by applying `f` at every position of `t`: other languages
-call it `map`. It takes a *function* as an argument ([chapter 18](fn.md)), and it is three lines of
+call it `map`. It takes a *function* as an argument ([chapter 21](fn.md)), and it is three lines of
 ordinary code, not something built into the language. The sum of the squares is 173. The
 third line sums only the even values, by turning the odd ones into 0.
 
@@ -103,7 +103,7 @@ equal
 ```
 
 Reversing twice changes nothing, reversing once does here, and `1, 2, 1` reads the same both
-ways. No reversed table is ever built: `reversed(t)` is a rule ([§29.5](becomes.md#a-rule-takes-no-memory)), and comparing a rule with a
+ways. No reversed table is ever built: `reversed(t)` is a rule ([§32.5](becomes.md#a-rule-takes-no-memory)), and comparing a rule with a
 table reads both at each position, so the comparison is one loop over `t`. Where two stored tables
 are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
 `Arrays.equals`), and on a host with none, a loop written in the language.
@@ -210,7 +210,7 @@ export fn main() {
 Nothing about the loop is new. `t[i]` is a number with a point, `s + t[i]` is exact, and the
 sum is 16.74 and not 16.740000000000002.
 
-[§26.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
+[§29.1](doubles.md#how-a-machine-holds-12-50) said how one such number is held: as a whole number of hundredths, the hundred known to
 the compiler and written nowhere. **A table of them is a table of those whole numbers, and the
 whole table has one denominator.** Here is `total` as an entry point, with a second function
 that halves a table of integers:
@@ -284,7 +284,7 @@ without making a copy of it, which nobody wrote, so the program is refused, and 
 it there` say what to write: a rule that rounds each entry onto the other grid, `array {
 round(D(3, 0..1000), a[i]) : i ∈ 0..len(a) - 1 }`.
 
-Doubles go into a table too, and so does C's `float` ([§26.2](doubles.md#doubles)):
+Doubles go into a table too, and so does C's `float` ([§29.2](doubles.md#doubles)):
 
 <!-- file docs/book/code/tables/readings.oro -->
 ```oro
@@ -321,7 +321,7 @@ func TablesMean(v0 []float64) float64 {
 ```
 
 A table of doubles is Go's `[]float64`, and the loop is the one a Go programmer writes. The set
-`Reading` is there for [§26.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
+`Reading` is there for [§29.2](doubles.md#doubles)'s reason: a sum of a thousand doubles must be proven not to
 overflow, and a thousand readings of at most a thousand cannot.
 
 On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C calls an array of
@@ -334,7 +334,7 @@ On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C cal
 ```
 
 So a table of a million floats takes four megabytes there and not eight, and it can be handed to a
-C function that asks for a `float *` as it stands. [Chapter 43](c.md) does that.
+C function that asks for a `float *` as it stands. [Chapter 45](c.md) does that.
 
 ### One function for any kind of table
 
@@ -484,7 +484,7 @@ Grace
 Here the compiler knew `len(names)`. Where a table arrives when the program runs, its length is
 known only then, and `0..len(names) - 1` is still a set that may be given. What the caller owes
 is the same, that every entry is in it, and saying *that* of a table whose entries are not known
-takes a claim about all of them, which is [chapter 35](proofs.md)'s ([§35.11](proofs.md#a-type-is-a-set)).
+takes a claim about all of them, which is [chapter 37](proofs.md)'s ([§37.11](proofs.md#a-type-is-a-set)).
 
 A set is given to a function only while compiling. An `export` cannot ask for one, since no
 program in another language has a set to give.

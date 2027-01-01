@@ -51,7 +51,7 @@ Neither was seen by a refusal or a wrong answer in the tests. The comparison of 
 |---|---|
 | bought | growth that cannot happen is not emitted; a class of right programs is accepted |
 | compiler | +150 −45 lines |
-| proofs | OPS |
+| proofs, the whole batch's | operations inside their word 33,268 of 33,270 → **33,459 of 33,461**; loops proven to end 11,061 of 11,253 → **11,224 of 11,417**, the one more that is not being of a new program, `examples/os/without.oro`, which reads until its input is over |
 | compile time | of six first compiles, the processor's time, beside other work: 62.7 s before and 63.6 after; `big/stein` 14.5 and 15.7. A first look |
 | run time | not measured; of the gauntlet's files two change, a length printed as its number and the names and order of two functions |
 | language | none |

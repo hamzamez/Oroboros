@@ -118,6 +118,9 @@ func (d *doubles) storeFloats(a *dfacts) error {
 	}}); err != nil {
 		return err
 	}
+	if err := d.storedInC(a); err != nil {
+		return err
+	}
 	for v := range d.f.Types {
 		if d.tg.FloatTable(c.Types[v]) == "" || d.tg.IsHostDouble(core.ArrayElem(unbuffer(d.f.Types[v]))) {
 			continue // what C made is of its set, and no number to be asked of
@@ -144,6 +147,54 @@ func (d *doubles) storeFloats(a *dfacts) error {
 	}
 	return nil
 }
+
+// storedInC refuses a number the program stores in a table held as the host's floats, where it is not proven to be one. What C made is of its set and nothing is asked of it, and a table C writes in is of that set whole (joinHostWrites):
+// so what the program puts there is asked of store by store, or a tenth kept beside C's numbers was read back as the nearest float, and no rounding had been written (crows-2027-01-01).
+func (d *doubles) storedInC(a *dfacts) error {
+	if PlantStoredInCUnasked {
+		return nil
+	}
+	var bad []failed
+	d.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			var put []V
+			switch s.Op {
+			case OSet:
+				put = s.Args[2:]
+			case OArray:
+				put = s.Args
+			case OTabulate:
+				for _, sub := range s.Sub {
+					for _, xs := range exitsOf(sub, TYield) {
+						put = append(put, xs...)
+					}
+				}
+			}
+			if len(put) == 0 {
+				continue
+			}
+			t := d.f.Types[s.Res[0]]
+			if e := core.ArrayElem(unbuffer(t)); !d.tg.IsHostDouble(e) || d.tg.OwedAt(e) == "" {
+				continue
+			}
+			g, _ := elemGrid(d.tg, t)
+			for _, x := range put {
+				if at := a.get(x); len(bad) == 0 && !d.tg.IsHostDouble(d.f.Types[x]) && !at.within(maxOf(g)) {
+					bad = append(bad, failed{s.Line, fmt.Sprintf("the host holds this table as its %s, and a number put in it is not proven to be one (it is in %s): round it onto the set, round(%s, …)",
+						core.ShowSet(core.ArrayElem(unbuffer(t))), at, core.ShowSet(core.FloatType(g, nil, nil)))})
+				}
+			}
+		}
+	})
+	if len(bad) > 0 {
+		return refusedAt(d.f, bad, " (ADR 0322)")
+	}
+	return nil
+}
+
+// PlantStoredInCUnasked asks nothing of a number put in a table of the host's floats, as before (TestANumberBesideTheHostsIsOne).
+var PlantStoredInCUnasked bool
 
 // floatClasses is what the choice of a class nothing fixes asks: the tables something of a format was put in, and whether all a table ever holds lies in it.
 type floatClasses struct {

@@ -21,7 +21,7 @@ func writesOf(tg *emit.Target, p emit.Prim, j int) string {
 	if j >= len(p.Args) || !p.HostCall() || emit.KeepsElements(p, j) {
 		return ""
 	}
-	if e := core.BufferElem(p.Args[j]); tg.IsHostDouble(e) {
+	if e := core.BufferElem(flatOf(tg, p.Args[j])); tg.IsHostDouble(e) {
 		return e
 	}
 	return ""

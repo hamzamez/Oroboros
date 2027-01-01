@@ -656,13 +656,56 @@ func (e *ev) strideAt(t tab, i Val, c int) Val {
 
 // interleave is a table of products as the one table a host reads, an element's atoms beside each other.
 func (e *ev) interleave(t tab, at []int) Val {
-	k := int64(len(t.cols))
-	n := e.prim("*", []Val{e.length(t), integer(k)})
+	out := e.freeze(tab{shape: dyn{-1}, cols: e.laidOut(t, at).cols, live: true})
+	return out.cols[0]
+}
+
+// laidOut is a buffer of t's elements so, each atom at its place in C's struct.
+func (e *ev) laidOut(t tab, at []int) tab {
+	n := e.prim("*", []Val{e.length(t), integer(int64(len(atoms(t.shape))))})
 	flat := e.fresh(n, dyn{-1})
 	flat.shape, flat.strided, flat.at = t.shape, true, at
-	b := e.fillStrided(flat, e.length(t), t)
-	out := e.freeze(tab{shape: dyn{-1}, cols: b.cols, live: true})
-	return out.cols[0]
+	out := e.fillStrided(flat, e.length(t), t)
+	out.at = at
+	return out
+}
+
+// fillFrom stores each element of t, which C wrote, in the buffer b it was laid out of.
+func (e *ev) fillFrom(b tab, n Val, t tab) tab {
+	body := &region{Region: &ir.Region{Params: e.b.FreshN(1 + len(b.cols))}}
+	i, held, was := dyn{body.Params[0]}, b, []ir.V{e.atom(integer(0))}
+	held.cols = nil
+	for k, c := range b.cols {
+		held.cols, was = append(held.cols, dyn{body.Params[1+k]}), append(was, e.atom(c))
+	}
+	e.within(body, func() {
+		cv := e.atom(e.prim(">=", []Val{i, n}))
+		th, el := &region{Region: &ir.Region{T: ir.TBreak}}, &region{Region: &ir.Region{T: ir.TContinue}}
+		body.T, body.Cond, body.Then, body.Else = ir.TBranch, cv, th.Region, el.Region
+		e.within(th, func() {
+			e.assume(cv, true)
+			for _, c := range held.cols {
+				th.Args = append(th.Args, e.atom(c))
+			}
+		})
+		e.within(el, func() {
+			e.assume(cv, false)
+			next := e.put(held, i, e.at(t, i))
+			el.Args = []ir.V{e.atom(e.prim("+", []Val{i, integer(1)}))}
+			for _, c := range next.cols {
+				el.Args = append(el.Args, e.atom(c))
+			}
+		})
+	})
+	out := b
+	out.cols = nil
+	l := ir.Stmt{Op: ir.OLoop, Args: was, Sub: []*ir.Region{body.Region}}
+	for range b.cols {
+		v := e.b.Fresh()
+		l.Res, out.cols = append(l.Res, v), append(out.cols, dyn{v})
+	}
+	e.emit(l)
+	return out
 }
 
 // fillStrided stores each element of t in the strided b.

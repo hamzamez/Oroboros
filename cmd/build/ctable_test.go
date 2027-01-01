@@ -157,11 +157,11 @@ func TestATableOfRecordsIsCsArrayOfStructs(t *testing.T) {
 			t.Errorf("%s: a table of colours: want 217, got\n%s", target, got)
 		}
 	}
-	for _, c := range []struct{ more, why string }{
-		{"    pub fn mixed(t ∈ Array(Mixed)) () where len(t) <= 2^31-1 { host stmt call ints(t, len(t)) lib \"cfloat\" }\n", "of one C type"},
-		{"    pub fn moved(t ∈ Array(V2) inout) () where len(t) <= 2^31-1 { host stmt call along(t, len(t)) lib \"cfloat\" }\n", "writing one is not built"},
+	for _, c := range []struct{ more, why, body string }{
+		{"    pub fn mixed(t ∈ Array(Mixed)) () where len(t) <= 2^31-1 { host stmt call ints(t, len(t)) lib \"cfloat\" }\n", "of one C type", points},
+		{"    pub fn sly(t ∈ Array(V2)) () where len(t) <= 2^31-1 { host stmt call along(t, len(t)) lib \"cfloat\" }\n", "is a table the call may write", "p = alloc(points(k))\nheld.sly(p)\nshow(held.along(p, len(p)))"},
 	} {
-		if got := ctableRun(t, "windows", c.more, points); !strings.HasPrefix(got, "refused") || !strings.Contains(got, c.why) {
+		if got := ctableRun(t, "windows", c.more, c.body); !strings.HasPrefix(got, "refused") || !strings.Contains(got, c.why) {
 			t.Errorf("want a refusal saying %q, got\n%s", c.why, got)
 		}
 	}

@@ -1517,6 +1517,9 @@ func TypeName(t *Term) string {
 	return ""
 }
 
+// PlantVariantPlaceNoSet reads no set in a place that holds a variant, as before (TestAPlaceOfAVariantIsLent).
+var PlantVariantPlaceNoSet bool
+
 // PlantVariantTableCrosses lets a table of a variant be an entry point's, whose caller has none (TestATableOfAVariantIsASet).
 var PlantVariantTableCrosses bool
 
@@ -1560,6 +1563,12 @@ func TypeTerm(t *Term) string {
 	if t != nil && t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && (t.Kids[0].Name == "array" || t.Kids[0].Name == "buffer") && !PlantVariantTableNoSet {
 		if el := TypeTerm(t.Kids[1]); el != "" && !IsBuffer(el) && !prodHoldsBuffer(el) {
 			return t.Kids[0].Name + " " + el
+		}
+	}
+	// AND A PLACE THAT HOLDS ONE, `k ∈ Option(T) inout`: a place's set is its value's (ADR 0135), and a parameter's may be a variant (ADR 0165).
+	if t != nil && t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == "cell" && !PlantVariantPlaceNoSet {
+		if el := TypeTerm(t.Kids[1]); el != "" && !IsBuffer(el) && !IsCell(el) && !IsProd(el) {
+			return "cell " + el
 		}
 	}
 	if t == nil || t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName || typeFormers[t.Kids[0].Name] {

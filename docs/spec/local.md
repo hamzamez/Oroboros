@@ -159,7 +159,7 @@ export fn nines(n ∈ 1..99) (Array(0..9)) {
 }
 ```
 
-A cell's set is owed at the call and what comes back is in it. A mode is read at a call, by the name of what is called, so a definition with
+A cell's set is owed at the call and what comes back is in it. It may be a variant's, `k ∈ Option(0..9) inout`, except at an entry point, where a variant is no parameter ([variantplace](../../gauntlet/results/variantplace-2027-01-01.md)). A mode is read at a call, by the name of what is called, so a definition with
 one is not bound to another name or handed on (M1, [modes](../../gauntlet/results/modes-2026-11-29.md)).
 
 **To a host.** A host function f : X × Ref T → R that writes through the address it is given, and keeps none, is f′ : X × T → R × T. So the

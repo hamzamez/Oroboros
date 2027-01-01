@@ -845,9 +845,13 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				// a program's own variant, `set Light = 'red ∪ 'green`, is one as Option(T) is: the evaluator's unknown of it,
 				// its tag and slots, made it a pair of integers no caller was given (the book's finding 307). PlantOwnSumParam
 				// reads only an applied set as a variant, as before.
-				_, _, applied := Applied(pm.Type)
+				of := pm.Type
+				if el := CellElem(of); el != "" { // a place that holds one
+					of = el
+				}
+				_, _, applied := Applied(of)
 				if !applied && !PlantOwnSumParam && m.Exports[n] {
-					if inst, err := m.instance(q, pm.Type, byPath); err == nil && inst != nil {
+					if inst, err := m.instance(q, of, byPath); err == nil && inst != nil {
 						applied = true
 					}
 				}
@@ -855,7 +859,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 					return nil, nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a variant, and %s is an entry point: a "+
 						"variant crosses an entry point as a result, its tag and its slots, and as a parameter it is "+
 						"not built. Inside the program a definition may take one", ShowName(q), ShowName(pm.Name),
-						ShowSet(pm.Type), ShowName(q))
+						ShowSet(of)+map[bool]string{true: " inout"}[of != pm.Type], ShowName(q))
 				}
 			}
 			if len(sig.Results) > 0 {

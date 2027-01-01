@@ -1390,6 +1390,9 @@ var PlantOutsideForgotten bool
 // outsideProvides refuses a form that a library's file has outside its `provides`, and says where it goes.
 func outsideProvides(form core.TargetForm, fp string) error {
 	f, ok := form.(core.SettingForm)
+	if _, use := form.(core.UseForm); use {
+		return fmt.Errorf("%s: a `use` stands outside the `provides`, whose declarations do not see it: write it inside the braces", fp)
+	}
 	switch {
 	case ok && (f.Word == "window" || f.Word == "console"):
 		return fmt.Errorf("%s: `%s` stands outside the `provides`, where it is not said of which target it is: write it inside the braces, before the calls it names", fp, f.Word)

@@ -44,7 +44,7 @@ func TestASetOfAModuleNotUsed(t *testing.T) {
 	for _, c := range []struct{ before, in, set, host, want string }{
 		{"", "", "minwindef.DWORD", "Sleep(ms)", want},
 		{"", "", "minwindef.DWORD", "Sleep", want},
-		{"use windows/minwindef\n", "", "minwindef.DWORD", "Sleep(ms)", want}, // a file's own use is not the braces'
+		{"use windows/minwindef\n", "", "minwindef.DWORD", "Sleep(ms)", "a `use` stands outside the `provides`"}, // a file's own use is not the braces'
 		{"", use, "minwindef.DWORDS", "Sleep(ms)", "no module used here as minwindef has a set DWORDS"},
 	} {
 		if got := said(c.before, c.in, c.set, c.host); !strings.Contains(got, c.want) {

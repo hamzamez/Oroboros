@@ -1,6 +1,6 @@
 # Research: how to reach Android — Java source, bytecode, DEX, or Kotlin
 
-2026-10-05. **Research, not a decision.** hamza named Android a primary target
+2026-10-05. **Decided 2027-01-01 as its candidate A2, written in the language: [ADR 0330](decisions/0330-android-gets-class-files-from-a-printer-in-the-language.md).** hamza named Android a primary target
 ([ADR 0039](decisions/0039-the-targets-are-go-windows-android-and-the-browser.md)) and asked: should
 the language still be compiled to Java, or is it better to compile to bytecode? ADR 0004 answered in
 three unmeasured paragraphs on 2026-08-13 ("Java source"). This answers with measurements on ART

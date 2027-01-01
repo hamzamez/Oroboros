@@ -137,7 +137,8 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0038](0038-the-irs-text-is-read-not-written.md) | the IR's file self-contained, carrying a program's own `provides` fragments; a writer outside the repository | **trigger**: "waits for the first reader outside the repository" |
-| [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | Android's toolkit: android-research's six decisions; the double word's carries on ART | **trigger**; ART an Android build owed (ADR 0149) |
+| [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | the double word's carries on ART | ART an Android build owed (ADR 0149) |
+| [0330](0330-android-gets-class-files-from-a-printer-in-the-language.md) | all of it: a printer that answers bytes; the prototype; the corpus run from both printers; an object that extends a class of the host's; the first application | after the redesign's three steps (middle-research 5, 7, 8) |
 | [0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0089](0089-a-realization-is-a-term-over-the-hosts-operations.md) | realizations stated for the JVM, which is to be archived (Go's and JavaScript's are); item 8's templates: ~~a call with two results (the overflow intrinsics), a call into ∅~~ **built** (`llvm.sadd.with.overflow`, `llvm.trap`), pointers as values, ~~UTF-8 validity as a claim~~ **built** (`utf8_valid` in a `where`) | **trigger**: each with "a stated reason" (0089 item 8) |
 | [0118](0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md) | `store8` of a computed byte through a pointer | **trigger**: "until a program stores a computed byte through a pointer" |
 | [0119](0119-a-store-owes-its-tables-domain.md) | each guard's proof: count-then-build as a builder; K(ℕ\*)'s carrier as a set | **trigger** |
@@ -265,7 +266,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | browser-research, callbacks-research §4 | a λ the host keeps on the JVM, and on Windows at a parameter (~~on Go~~ **built**, [gokept](../../gauntlet/results/gokept-2026-12-22.md)); `removeEventListener`; one a list item | **trigger** |
 | browser-research Theorem 3 | asynchronous browser functions, `fetch` and files | **dependency** on 0081 |
 | containment-research §4, §7 | on windows a word overwritten in a table, or moved out of a dying one, released; an arena a map | **trigger**: a leak, no wrong answer |
-| android-research §5–7 | class files in place of Java's source; ART in the differential suite; the first Activity | **trigger** |
+| android-research §5–7 | ART in the differential suite; the rest is [0330](0330-android-gets-class-files-from-a-printer-in-the-language.md)'s | with 0330 |
 | outparams §5.7, §6.4 | an address a host keeps (`flag.IntVar`: needs no language, Go's own cell and its address are declared as they are, asked of the compiler 2026-12-23; the declaration is not written); a cell a host writes, on JavaScript | **trigger** |
 
 **The language and the logic**:
@@ -510,8 +511,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   a C struct of digits and count or decimal text, decided both ways at once; trigger a library that
   hands such integers to C callers;
 - ~~a callback on another thread while the call blocks (Go's `T.Run`, `RunParallel`, `WaitGroup.Go`)~~ **built** on Go ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); the JVM's parallel streams not;
-- **concurrency's** ~~three questions left~~ **decided** (ADR 0270, 0272, 0273), its building in §1, **Android's toolkit**'s six decisions
-  ([android-research.md](../android-research.md)), **printing**'s three algebras
+- **concurrency's** ~~three questions left~~ **decided** (ADR 0270, 0272, 0273), its building in §1, **printing**'s three algebras
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
 

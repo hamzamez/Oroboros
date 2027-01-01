@@ -1,0 +1,16 @@
+use io
+
+set Line = record { item ∈ String, price ∈ 0..1000 }
+
+fn total(lines ∈ Array(Line)) (Int) where len(lines) <= 1000 {
+    loop i = 0, s = 0 {
+        i < len(lines) -> again(i + 1, s + lines[i].price)
+        else -> s
+    }
+}
+
+export fn main() {
+    bill = array { record { item : "tea", price : 3 }, record { item : "cake", price : 5 } }
+    io.print_line(bill[1].item)
+    io.print_int(total(bill))
+}

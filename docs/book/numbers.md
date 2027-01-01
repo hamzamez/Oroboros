@@ -282,7 +282,7 @@ export fn main() {
 as in all three lines here. The third line needs it because `2.0`, although it equals 2, was
 written with a point: a numeral with a point is a number, and `<<` wants an integer.
 
-The operations of chapters [5](integers.md) and [21](bits.md) that only make sense on integers stay on integers: `/`,
+The operations of chapters [5](integers.md) and [25](bits.md) that only make sense on integers stay on integers: `/`,
 `%`, `mod`, and all the bit operations.
 
 <!-- file docs/book/code/numbers/no-slash.oro -->
@@ -846,7 +846,7 @@ toward zero. The other lines are the divisions `/` cannot do: how many boxes of 
 things (`'up`, 4), and the nearest whole number of halves, where 3.5 and 4.5 both go to the
 even 4.
 
-[Chapter 21](bits.md) met the same thing from another side: `a >> 1` halves and rounds *down*, so
+[Chapter 25](bits.md) met the same thing from another side: `a >> 1` halves and rounds *down*, so
 `-7 >> 1` is −4 where `-7 / 2` is −3. Two operations, one real quotient, two modes. Languages
 disagree about integer division of negative numbers (Python floors, C truncates) because each
 picked one mode and gave it the only symbol.
@@ -962,7 +962,7 @@ each `round` is proven inside its set. Nobody had asked the Exchange's program w
 could go.
 
 The four changes stand in a table, `array { … }`, and `moves[trade % 4]` reads one of them.
-[Chapter 26](tables.md) is about tables, and [§26.6](tables.md#functions-over-tables) says how one of numbers with a point is held.
+[Chapter 14](tables.md) is about tables, and [§15.1](table-work.md#functions-over-tables) says how one of numbers with a point is held.
 
 ---
 
@@ -1008,7 +1008,7 @@ export fn main() {
 - **A double is not written without a rounding.** `0.1` alone is one tenth, exactly.
 
 That is all this part of the book needs of doubles. What a double is made of, what it may not
-do, and how its text is found are [chapter 22](doubles.md) and [chapter 23](double-text.md).
+do, and how its text is found are [chapter 26](doubles.md) and [chapter 27](double-text.md).
 
 ## 7.11 Which one to use
 

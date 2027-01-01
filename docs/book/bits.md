@@ -1,4 +1,4 @@
-# 21. Bits
+# 25. Bits
 
 [Chapter 5](integers.md) said an integer is an integer, and spent its length keeping the
 machine out of the picture: the word was a place an answer either fits or does not. But a great
@@ -25,7 +25,7 @@ re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 21.1 An integer, written in twos
+## 25.1 An integer, written in twos
 
 You write numbers in base ten: 305 means 3 hundreds, 0 tens and 5 ones, and the places are
 powers of ten. The same number can be written with any base. In base two the places are powers
@@ -86,7 +86,7 @@ Two facts worth carrying in your head, both visible above:
   10³ − 1.)
 - **A 1 followed by n zeros is 2ⁿ.** `0x100` is 2⁸.
 
-## 21.2 Three operations, one position at a time
+## 25.2 Three operations, one position at a time
 
 Take two numerals and line them up. Three operations combine them **column by column**, each
 column on its own, with no carry from one to the next:
@@ -226,7 +226,7 @@ export fn main() {
 1
 ```
 
-- `&` and the shifts `<<` `>>` ([§21.4](#shifts)) group like `*`: they bind tighter than `|` and `⊕`, which
+- `&` and the shifts `<<` `>>` ([§25.4](#shifts)) group like `*`: they bind tighter than `|` and `⊕`, which
   group like `+`. So `1 | 2 & 3` is `1 | (2 & 3)`, and `1 + 2 << 3` is `1 + (2 << 3)`. The
   analogy is exact: `&` is the multiplication of single bits, and a shift is a multiplication.
 - All of them bind tighter than a comparison, so `6 & 3 == 2` asks whether `6 & 3` is 2.
@@ -234,7 +234,7 @@ export fn main() {
   `(1 + 2) << 3`, which is 24, and `x & mask == 0` as `x & (mask == 0)`, a mistake its own
   designers regretted in print. The grouping here is Go's, which fixed both.
 
-## 21.3 Negative numbers have infinitely many ones
+## 25.3 Negative numbers have infinitely many ones
 
 What are the bits of −1?
 
@@ -301,9 +301,9 @@ export fn main() {
 
 None of these answers depends on a width. There is no "32-bit not" or "64-bit not" in the
 language: `~12` is −13 on every target, as `12 + 1` is 13 on every target. (When you *want* the
-32-bit complement, the one that turns `0x0000FFFF` into `0xFFFF0000`, you say so; [§21.9](#the-complement-with-a-width-and-a-rotation).)
+32-bit complement, the one that turns `0x0000FFFF` into `0xFFFF0000`, you say so; [§25.9](#the-complement-with-a-width-and-a-rotation).)
 
-## 21.4 Shifts
+## 25.4 Shifts
 
 `a << k` moves the numeral `k` places to the left, filling with zeros. `a >> k` moves it `k`
 places to the right, and the bits that fall off the end are gone.
@@ -415,7 +415,7 @@ func BitsShrink(v0 int, v1 int) int {
   only makes a number smaller in size. Go's `>>` happens to give the mathematical answer for
   large counts, so that is all that is emitted.
 
-## 21.5 A mask is a proof
+## 25.5 A mask is a proof
 
 [Chapter 5](integers.md)'s method was: every value has an interval, and every operation is checked against the
 word. The bit operations fit that method unusually well, because several of them *bound* their
@@ -473,7 +473,7 @@ used, each one something you can check on your fingers:
 - **`n mod 256` and `n & 255` are the same function**, on every integer, negative ones
   included: both keep the low eight bits. The compiler knows it. Look at `BitsLowMod`: you wrote
   a remainder and the machine does an and. This holds for every power of two, `n mod 2ᵏ` is
-  `n & (2ᵏ − 1)`, and it is the hinge of [§21.8](#wrapping-on-purpose).
+  `n & (2ᵏ − 1)`, and it is the hinge of [§25.8](#wrapping-on-purpose).
 - `top` shifts a 32-bit number right by 24: what is left is below 2⁸.
 
 "Below the next power of two" is sharper than it may look. An or can exceed both of its
@@ -492,7 +492,7 @@ oro: join, line 1: the body does not establish 0 <= result && result <= 200; its
 The refusal is right: `128 | 100` is 228. Two numbers up to 200 can light any of the low eight
 bits between them, so 255 is the honest bound.
 
-## 21.6 A set of small numbers is an integer
+## 25.6 A set of small numbers is an integer
 
 Here is the first place the bit operations earn their keep. Take a small universe, say three
 things a user may do to a file: read it, write it, run it. Give each thing a bit. A *set* of
@@ -512,7 +512,7 @@ squares the white pawns stand on" is one word, and "the squares they attack" is 
 and masked. The Soviet program Kaissa, world champion in 1974, was built on such *bitboards*, the first that was, and
 most strong engines since have been.
 
-The set operations of school are the bit operations of [§21.2](#three-operations-one-position-at-a-time):
+The set operations of school are the bit operations of [§25.2](#three-operations-one-position-at-a-time):
 
 | sets | bits |
 |---|---|
@@ -569,11 +569,11 @@ export fn main() {
 
 - The three constants are 1, 2 and 4: `1 << 0`, `1 << 1`, `1 << 2`. One bit each.
 - `grant` is idempotent, `a | a == a`: granting a right twice is granting it once. `revoke` of
-  a right not held changes nothing (the sixth line). Those are [§21.2](#three-operations-one-position-at-a-time)'s laws doing work.
+  a right not held changes nothing (the sixth line). Those are [§25.2](#three-operations-one-position-at-a-time)'s laws doing work.
 - **`revoke` is `r & ~what`**, "and with everything except". `~what` is a negative number, ones
   forever to the left with holes where `what` has ones. That is fine: `r` has zeros forever, so
   the and is back in `0..7`, and the compiler proved the declared `Rights` from exactly that
-  reasoning ([§21.5](#a-mask-is-a-proof)'s first row, read the other way round).
+  reasoning ([§25.5](#a-mask-is-a-proof)'s first row, read the other way round).
 - `flip(r, read | run)` toggles two rights at once: 011 ⊕ 101 is 110, which is 6.
 
 This is how Unix stores file permissions (the 7 in `chmod 755` is `read | write | run`), how
@@ -583,7 +583,7 @@ pawn: one word, 64 switches, and a set operation on all of them in one instructi
 A set written this way is also a claim you can state. `Rights` is `0..7`: three bits and no
 more. A function that returns a `Rights` has been proven never to set a fourth.
 
-## 21.7 Packing several numbers into one
+## 25.7 Packing several numbers into one
 
 The other everyday use: a number made of fields. A colour on a screen is three intensities,
 red, green and blue, each from 0 to 255: each a byte, eight bits. Put the three side by side
@@ -648,7 +648,7 @@ func BitsPack(v0 int, v1 int, v2 int) int {
 
 - 3381759 is `0x3399FF`. The three fields come back out as 51, 153 and 255, which are `0x33`,
   `0x99` and `0xFF`.
-- `r << 16 | g << 8 | b` needs no parentheses: shifts bind tighter than `|` ([§21.2](#three-operations-one-position-at-a-time)).
+- `r << 16 | g << 8 | b` needs no parentheses: shifts bind tighter than `|` ([§25.2](#three-operations-one-position-at-a-time)).
 - **Every set in the file was proven.** `rgb` returns a `Colour` because a byte shifted left by
   16 is below 2²⁴ and an or of numbers below 2²⁴ is below 2²⁴. `red` returns a `Byte` because a
   `Colour` shifted right by 16 is below 2⁸. `green` because of its mask.
@@ -657,10 +657,10 @@ func BitsPack(v0 int, v1 int, v2 int) int {
   green glued together. You do not have to remember which fields need the mask, since the set
   on the result asks the question for you.
 - Here `|` could have been `+`: the three fields share no column, so nothing carries. That is
-  [§21.2](#three-operations-one-position-at-a-time)'s identity `a | b == (a ⊕ b) + (a & b)` with `a & b` equal to 0. Writing `|` says what
+  [§25.2](#three-operations-one-position-at-a-time)'s identity `a | b == (a ⊕ b) + (a & b)` with `a & b` equal to 0. Writing `|` says what
   you mean.
 
-## 21.8 Wrapping, on purpose
+## 25.8 Wrapping, on purpose
 
 Now the second sentence of the chapter. Some arithmetic is *supposed* to throw the high bits
 away. A **hash function** takes some bytes and stirs them into one number, such that different
@@ -689,7 +689,7 @@ A 32-bit number times 16777619 is a 56-bit number; it is not in `U32`. In C, wit
 this line is the whole hash: the multiplication wraps and nobody writes anything. The wrapping
 is real, the algorithm depends on it, and the source does not mention it.
 
-Here you mention it. "Keeping the low 32 bits" is `mod 2^32` ([§21.5](#a-mask-is-a-proof)):
+Here you mention it. "Keeping the low 32 bits" is `mod 2^32` ([§25.5](#a-mask-is-a-proof)):
 
 <!-- file docs/book/code/bits/wrap.oro -->
 ```oro
@@ -1040,7 +1040,7 @@ it, and the residue of a product is the product of the residues. The second is t
 read by a division, and a third of a number is not the third of its residue: the division needs
 the whole product. Its 80 bits are held in two words, `v2h` the upper one and `v2l` the lower, and
 divided there, and only then is it reduced. A number that two words do not hold is held as the
-integer it is ([chapter 5](integers.md), [§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C compiler accepts both, and the second quietly computes a third
+integer it is ([chapter 5](integers.md), [§24.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)). A C compiler accepts both, and the second quietly computes a third
 of the wrong number.
 
 **A right shift is in between.** It does not commute either, since the bits it brings down were
@@ -1069,11 +1069,11 @@ and would not fit. This is how the compiler decides every case in this section: 
 number how many of its low bits are read, adds what a shift brings down, and lets the number wrap
 where a machine word has that many. A division by 3 reads them all.
 
-## 21.9 The complement with a width, and a rotation
+## 25.9 The complement with a width, and a rotation
 
 Two idioms that every C programmer writes without thinking, and that need one more word here.
 
-**The 32-bit complement.** `~a` is `-a - 1` ([§21.3](#negative-numbers-have-infinitely-many-ones)): negative whenever `a` is not. A checksum
+**The 32-bit complement.** `~a` is `-a - 1` ([§25.3](#negative-numbers-have-infinitely-many-ones)): negative whenever `a` is not. A checksum
 that says "invert all 32 bits" wants `0x0000FFFF` to become `0xFFFF0000`, a positive number.
 
 <!-- file docs/book/code/bits/no-not.oro -->
@@ -1112,7 +1112,7 @@ export fn main() {
 4294901760
 ```
 
-Xor with thirty-two ones flips exactly thirty-two bits ([§21.2](#three-operations-one-position-at-a-time): xor with 1 flips, with 0 keeps).
+Xor with thirty-two ones flips exactly thirty-two bits ([§25.2](#three-operations-one-position-at-a-time): xor with 1 flips, with 0 keeps).
 Or flip all of them and keep the low thirty-two. 4294901760 is `0xFFFF0000`.
 
 **A rotation.** A shift drops the bits that fall off the end. A *rotation* brings them round to
@@ -1195,7 +1195,7 @@ func BitsTurn(v0 uint64, v1 int) uint64 {
 
 At k = 0 both counts are 0, the or joins `x` with itself, and the answer is `x`.
 
-## 21.10 Three small tricks, and why they work
+## 25.10 Three small tricks, and why they work
 
 Bit tricks have a reputation as magic. Each is a short consequence of how carrying and
 borrowing work, and each is worth understanding once.
@@ -1240,7 +1240,7 @@ export fn main() {
   1, and leaves everything above alone: 96 is `110 0000`, 95 is `101 1111`. So `n & (n - 1)` is
   `n` **with its lowest 1 removed**: `100 0000`, 64.
 - A power of two has exactly one 1. Remove it and nothing is left: **`n & (n - 1) == 0`**.
-- **`-n`** is `~n + 1` ([§21.3](#negative-numbers-have-infinitely-many-ones), rearranged). Flipping makes the zeros below the lowest 1 into
+- **`-n`** is `~n + 1` ([§25.3](#negative-numbers-have-infinitely-many-ones), rearranged). Flipping makes the zeros below the lowest 1 into
   ones; adding 1 carries through them and stops at that lowest position, restoring it. Above
   it everything is flipped, below it everything is 0. So `n & -n` is **the lowest 1 alone**:
   32.
@@ -1287,14 +1287,14 @@ arithmetic fact, and is told a limit it can check instead.) The method was publi
 Wegner in 1960 and is usually called Kernighan's, after the book that made it famous. [Chapter 9](loop.md)
 comes back to this loop for numbers of any size, where no such limit can be written.
 
-Counting ones matters more than it looks. It is the size of a set stored as bits ([§21.6](#a-set-of-small-numbers-is-an-integer)): how many
+Counting ones matters more than it looks. It is the size of a set stored as bits ([§25.6](#a-set-of-small-numbers-is-an-integer)): how many
 permissions, how many pawns. It is the distance between two messages, the number of positions in
 which they differ, which is `ones(a ⊕ b)`. That second use is why, by an old and unconfirmed
 story, the codebreakers of the American National Security Agency asked for it as a single machine
 instruction on the supercomputers they bought in the 1960s. Ordinary processors got the same
 instruction, `popcnt`, in 2007 and 2008.
 
-## 21.11 JavaScript's bit operators see 32 bits
+## 25.11 JavaScript's bit operators see 32 bits
 
 [Chapter 5](integers.md) ended on portability: a program is legal on a target or it is not, and the compiler
 says which. The bit operations add one line to that story.
@@ -1398,7 +1398,7 @@ W(go, browser, java, windows) = [-9007199254740991, 9007199254740991]   (the mee
 The cost differs by target and the answer does not: a `BigInt` `&` per call on JavaScript, an
 `and` instruction elsewhere.
 
-## 21.12 The bits of a number past the word
+## 25.12 The bits of a number past the word
 
 [Chapter 5](integers.md) computed with integers too large for the word, exactly. Their bits are the same infinite
 numeral as any integer's, so everything in this chapter applies to them unchanged:
@@ -1445,7 +1445,7 @@ export fn main() {
 ```
 
 3¹⁰⁰ has 159 bits. Its low eight are 209, and what is left above bit 150 is 361. `x & -x` is
-[§21.10](#three-small-tricks-and-why-they-work)'s trick for the lowest 1, and on 3¹⁰⁰ shifted left by five it is 32, since 3¹⁰⁰ is odd.
+[§25.10](#three-small-tricks-and-why-they-work)'s trick for the lowest 1, and on 3¹⁰⁰ shifted left by five it is 32, since 3¹⁰⁰ is odd.
 The negative number shifts toward minus infinity, `>> 70` rounding down as `>>` always does, and
 its low sixteen bits are those of its infinite numeral of ones. `mod` is never negative.
 
@@ -1476,7 +1476,7 @@ func BitsLow(v0 *big.Int) int {
 }
 ```
 
-`n & 255` is in `0..255` whatever `n` is, by [§21.5](#a-mask-is-a-proof)'s mask law, so `low` returns a machine integer:
+`n & 255` is in `0..255` whatever `n` is, by [§25.5](#a-mask-is-a-proof)'s mask law, so `low` returns a machine integer:
 the big number goes in, a small one comes out. `half` returns `Nat`, so its result stays exact.
 The compiler decides each from what is proven, the rule of [chapter 5](integers.md).
 

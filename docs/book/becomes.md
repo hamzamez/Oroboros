@@ -1,4 +1,4 @@
-# 25. What data becomes
+# 29. What data becomes
 
 A tuple is several values at once and a variant is one of several cases ([chapter 11](data.md)), and
 neither exists when the program runs. This chapter shows what is there in their place, and the
@@ -7,11 +7,11 @@ one place where they must have a shape a host can see: the program's edge.
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/becomes.md`
 re-runs every block.
 
-## 25.1 A tuple is not a thing
+## 29.1 A tuple is not a thing
 
 In many languages a pair is an object: memory is set aside for it, the two values are copied
 in, and later they are read back out. Here a tuple is a way of *writing* a program. Watch what
-the compiler, running the program ahead of time (chapters [14](fn.md) and [15](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
+the compiler, running the program ahead of time (chapters [18](fn.md) and [19](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
 `y` are unknown operations that stay as written.
 
 <!-- file docs/book/code/data/gone.oro -->
@@ -100,9 +100,9 @@ a part by its number, written out: `divmod(17, 5)[1]` is 2. A pattern is the usu
 names the parts. A position that is computed is refused: the parts may be of different kinds, so
 which kind would it be? And a tuple cannot be
 the set of a *parameter*; a function that wants two values takes two parameters, which is the
-same thing. Tuples of tuples, and tuples stored in tables, come with [chapter 26](tables.md).
+same thing. Tuples of tuples, and tuples stored in tables, come with [chapter 14](tables.md).
 
-## 25.2 What a variant becomes
+## 29.2 What a variant becomes
 
 A variant is not an object, on any target. What is left of one depends on a single question:
 does the compiler know its tag?
@@ -127,7 +127,7 @@ func DataFixed() int {
 }
 ```
 
-**The tag is known: nothing is left.** `fixed` is [chapter 14](fn.md)'s rule. The compiler runs
+**The tag is known: nothing is left.** `fixed` is [chapter 18](fn.md)'s rule. The compiler runs
 `area('square(4))`, the `case` sees a square and takes that arm, and `4 * 4` is 16. No tag, no
 test.
 
@@ -178,7 +178,7 @@ The `'amber` arm had to be written ([§11.4](data.md#every-case-or-the-program-i
 amber, which the compiler sees when the tag it would test is one of two constants.
 
 Whatever tested `n == 0` already knew which case it was making. That is a law, *a `case` applied
-to a choice is a choice between `case`s*, the one [§17.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
+to a choice is a choice between `case`s*, the one [§21.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
 and the compiler applies it in three steps: a tag chosen by a test is that test; a payload read
 where the test is known is what that arm put there; and two choices on one test, one right after
 the other, are one, so a payload an arm computes is read in that arm.
@@ -209,7 +209,7 @@ func DataValue(v0 int) int {
 And the claim `(0..9)` was proven through the variant: in the `'just` arm, `d` is `c - 48`
 where `c` is between 48 and 57.
 
-## 25.3 At the program's edge
+## 29.3 At the program's edge
 
 Inside a program a variant is the compiler's own business: local integers, or nothing. Its form
 has to be *fixed* in one place: when an exported function *returns* one, because the caller is
@@ -282,7 +282,7 @@ func DataMake(v0 int, v1 int) (int, int, int, int) {
 ```
 
 Four integers: the tag, the circle's radius, and the rectangle's width and height. The pair
-itself is nowhere, as [§25.1](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
+itself is nowhere, as [§29.1](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
 
 So the question "which one is it?" has to be carried: one small integer. The question "what
 is inside?" needs room for the largest possibility. That is all a variant ever costs, here or
@@ -310,7 +310,7 @@ oro: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int
 ```
 
 Inside the program there is no edge. The same function, not exported, is inlined at each call
-and its variant is handled as [§25.2](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
+and its variant is handled as [§29.2](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
 
 <!-- file docs/book/code/data/sum-param.oro -->
 ```oro
@@ -330,7 +330,7 @@ export fn main() {
 0
 ```
 
-## 25.4 Where did the record go?
+## 29.4 Where did the record go?
 
 Here is what a host receives for two functions over points:
 
@@ -377,7 +377,7 @@ object and reads no field: it returns its two arguments the other way round, whi
 mirroring a point is.
 
 (Where a record *is* stored, in a table of records or in a map, it is laid out as its parts side
-by side. Chapters [26](tables.md) and [28](maps.md) show it.)
+by side. Chapters [14](tables.md) and [31](maps.md) show it.)
 
 A record inside a tag goes the same way. Two functions over [§13.8](records.md#records-with-tuples-tuples-with-records)'s shapes, one that knows which
 shape it has and one that does not:
@@ -429,10 +429,176 @@ func RecordsMake(v0 int, v1 int) (int, int, int, int) {
 }
 ```
 
-`make` cannot know the case until it runs, so it answers as [§25.3](#at-the-program-s-edge) said a variant does at the
+`make` cannot know the case until it runs, so it answers as [§29.3](#at-the-program-s-edge) said a variant does at the
 edge: the tag, then a slot for the circle's radius, then the record's parts. Look at the last
 line: `v1, v0`, the height before the width, though the program wrote the width first. It is
 the alphabetical order again.
+
+## 29.5 A rule takes no memory
+
+Here is the sentence from the top of the chapter that sounds too good. Add up the first `n`
+squares, by making the table of squares and then walking it:
+
+<!-- file docs/book/code/tables/fused.oro -->
+```oro
+export fn sum_of_squares(n ∈ 0..1000) (Int) {
+    sq = array { i * i : i ∈ 0..n-1 }
+    loop i = 0, s = 0 {
+        i < len(sq) -> again(i + 1, s + sq[i])
+        else -> s
+    }
+}
+
+export fn two_of_them(n ∈ 0..99) (Int) {
+    sq = array { i * i : i ∈ 0..99 }
+    sq[n] + sq[3]
+}
+```
+
+<!-- gen go docs/book/code/tables/fused.oro -->
+```go
+func TablesSumOfSquares(v0 int) int {
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < v0) {
+            v5 = (v5 + (v4 * v4))
+            continue
+        }
+        break
+    }
+    return v5
+}
+
+func TablesTwoOfThem(v0 int) int {
+    return ((v0 * v0) + 9)
+}
+```
+
+There is no table in either function. No `make`, no storage, nothing filled in.
+
+It follows from [§14.1](tables.md#many-values-of-one-kind): a table is a function. A table given by a rule is a function given by
+a formula, and **looking up position `k` in it is calling that function**: put `k` where the
+rule has `i`. So `sq[i]` is `i * i`, by [chapter 18](fn.md)'s substitution. `len(sq)` is `n`, because
+the rule says so. `sq[3]` is `3 * 3`, which is 9, computed while compiling. The name `sq` was
+an abbreviation ([chapter 19](def.md)), and nothing is left of it.
+
+It composes. Double every value, add one to each, and sum:
+
+<!-- file docs/book/code/tables/chain.oro -->
+```oro
+export fn run(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
+    doubled = array { 2 * t[i] : i ∈ 0..len(t)-1 }
+    plus_one = array { doubled[i] + 1 : i ∈ 0..len(doubled)-1 }
+    loop i = 0, s = 0 {
+        i < len(plus_one) -> again(i + 1, s + plus_one[i])
+        else -> s
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/chain.oro -->
+```go
+func TablesRun(v0 []uint16) int {
+    v4 := len(v0)
+    var v8 int = 0
+    var v9 int = 0
+    for ; ; v8 = (v8 + 1) {
+        if (v8 < v4) {
+            v9 = (v9 + ((2 * int(v0[v8])) + 1))
+            continue
+        }
+        break
+    }
+    return v9
+}
+```
+
+Three passes in the source: make `doubled`, make `plus_one`, add up. One loop in the Go, which
+reads each input value once and computes `2 * x + 1` on the way to the sum. In a language
+where each step builds a real list, this program allocates two lists of a million numbers and
+throws them away. That saving has a name, **fusion** (or deforestation), and compilers for
+other languages work hard to find it. Here it is not an optimization that may or may not
+happen. It is what the words mean.
+
+So when *is* a rule stored? When it has to exist as a block of memory: above all, when a
+table is the result of an exported function, as in [§14.4](tables.md#a-table-by-a-rule). The caller is outside the program
+and cannot be handed a formula. Inside a program a rule is a formula until something
+forces the issue.
+
+A rule is recomputed at each lookup. That is the price: `sq[i]` costs a multiplication each
+time, where a stored table costs a memory read. For a cheap rule that is a good trade. For a
+rule that is expensive and looked up many times, you want it stored, and you say so:
+**`alloc(rule)`** is the same table, written out in memory once.
+
+<!-- file docs/book/code/tables/stored.oro -->
+```oro
+export fn both_ends(n ∈ 0..1000) (Int) {
+    sq = alloc(array { k * k : k ∈ 0..n-1 })
+    loop i = 0, acc = 0 {
+        i < n -> again(i + 1, acc + sq[i] * sq[n - 1 - i])
+        else -> acc
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/stored.oro -->
+```go
+func TablesBothEnds(v0 int) int {
+    var n1 int = v0
+    v1 := make([]uint32, n1)
+    for v2 := 0; v2 < n1; v2++ {
+        var e1 int
+        e1 = (v2 * v2)
+        v1[v2] = uint32(e1)
+    }
+…
+            v8 = (v8 + (int(v1[v7]) * int(v1[((v0 - 1) - v7)])))
+…
+```
+
+Now there is a `make`, a loop that fills it, and two reads per trip where the rule alone would
+have multiplied twice. Notice the element: a `uint32`. Nobody wrote a width. The squares of
+numbers below 1000 are below a million, which fits in 32 bits, and the compiler chose the
+narrowest element the proof allows, a quarter of the memory of a table of Go `int`s.
+
+`alloc` changes no answer, only where the work is done, so try the program without it first.
+[Chapter 30](state.md) has the other way to get a table in memory: build it a piece at a time.
+
+### A rule that does something
+
+"The rule runs where the table is read" is safe to say only because a rule like `k * k` *does*
+nothing. Run it once, twice or never, and no one can tell. A rule may also do something, print
+for one ([chapter 22](effects.md)), and then how often it runs is no longer a private matter:
+
+<!-- file docs/book/code/tables/once.oro -->
+```oro
+use io
+
+export fn main() {
+    squares = array { { io.print_int(k); k * k } : k ∈ 0..3 }
+    io.print_line("made")
+    io.print_int(squares[2])
+    io.print_int(squares[2])
+}
+```
+
+<!-- run go docs/book/code/tables/once.oro -->
+```
+0
+1
+2
+3
+made
+4
+4
+```
+
+The four numbers are printed once each, in order, at the line where the table is written, and
+before `made`. The two reads after it print nothing more. A rule that does something happens
+once at each position, where it is written, whether the table is read twice, once or not at all.
+That is [chapter 22](effects.md)'s rule for every effect, kept here: work that can be seen stays where the
+program put it. Only a rule that does nothing is free to wait until it is read.
 
 ## What to remember
 
@@ -444,4 +610,4 @@ the alphabetical order again.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants).
 
-Next: [chapter 26](tables.md), the old chapters, until Part 2 is put in order.
+Next: [chapter 14](tables.md), the old chapters, until Part 2 is put in order.

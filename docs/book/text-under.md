@@ -1,4 +1,4 @@
-# 24. Text underneath
+# 28. Text underneath
 
 [Chapter 8](text.md) wrote text, joined it and compared it, and said that no program sees how a
 machine stores it. This chapter is about the edges of that: which numbers are characters at all,
@@ -8,7 +8,7 @@ join, and the strings that a host calls its own.
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/text-under.md`
 re-runs every block.
 
-## 24.1 Not every number is a character
+## 28.1 Not every number is a character
 
 `string_of` has a precondition: its argument must be a character's number.
 
@@ -112,11 +112,11 @@ Why would a table of characters have 2048 numbers reserved for nothing? The mess
 away: "the UTF-16 encoding form". The hole is a scar left by a storage format, and the next
 section is about storage.
 
-## 24.2 From bytes to text, and back
+## 28.2 From bytes to text, and back
 
 Text arrives from outside as bytes: a file, a network connection, a keyboard. Two operations
 turn bytes into a `String`. Both take a list of numbers written `array { … }`, which is
-[chapter 26](tables.md)'s subject; here it is only a way to write some bytes down.
+[chapter 14](tables.md)'s subject; here it is only a way to write some bytes down.
 
 <!-- file docs/book/code/text/bytes.oro -->
 ```oro
@@ -290,12 +290,12 @@ stored as two units of which the first, 0xD83D, is below 0xFF61. UTF-8 does not 
 problem. A character's first byte grows with its number, and a longer encoding's first byte
 is larger than any shorter one's. So comparing two strings' UTF-8 bytes in order *is*
 comparing their characters, and that is what `compare_strings` means:
-`order.compare(utf8_encode(s), utf8_encode(t))`, the order on tables of [chapter 26](tables.md). Each
+`order.compare(utf8_encode(s), utf8_encode(t))`, the order on tables of [chapter 14](tables.md). Each
 host computes that meaning its fastest correct way. Go compares its bytes directly, since
 its strings already are UTF-8. On JavaScript and Java a short correction is applied to their
 own comparison where a pair of units is met.
 
-## 24.3 A property that survives joining
+## 28.3 A property that survives joining
 
 One more operation, and it is here for what it teaches about proofs.
 
@@ -312,7 +312,7 @@ C string is, nothing stops a program writing past the end of the space set aside
 November 1988 a graduate student's program used exactly that, in a network service that read a
 line of text into 512 bytes without counting, to copy itself from machine to machine; within a
 day it had stopped about a tenth of the computers then on the internet. That was the Morris worm,
-the first of a kind that has not ended. [Chapter 26](tables.md) is about why a read or a write past the end
+the first of a kind that has not ended. [Chapter 14](tables.md) is about why a read or a write past the end
 does not compile here.
 
 Character 0 is a legitimate character here (U+0000), so a `String` may contain it. The
@@ -377,7 +377,7 @@ A joined string has a zero in it only if one of the pieces did. So the property 
 structure of the string: check the pieces once, and every string built from them by `++` is
 known good without looking at it again. One scan in the emitted Go, not two.
 
-This is the same idea as [chapter 21](bits.md)'s "the machine may wrap early". There, taking a remainder
+This is the same idea as [chapter 25](bits.md)'s "the machine may wrap early". There, taking a remainder
 commuted with `+` and `*`. Here, "has no zero" commutes with `++`, turning it into `&&`. A
 function that turns one monoid's operation into another's is called a **homomorphism**, and it
 is the most useful shape a property can have: it can be computed piece by piece. Length would
@@ -423,7 +423,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-[Chapter 40](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
+[Chapter 43](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -466,9 +466,9 @@ home/usr/bin/
 `"" ++ "home"` is non-empty because one side is. `names[i]` is non-empty for every `i` because
 each of the three entries is, so the compiler checks the table's entries rather than knowing `i`.
 
-## 24.4 The host's own strings
+## 28.4 The host's own strings
 
-[Chapter 16](modules.md) said a target can supply modules. Go's standard library is full of string
+[Chapter 20](modules.md) said a target can supply modules. Go's standard library is full of string
 functions, and a program for Go may use them:
 
 <!-- file docs/book/code/text/host.oro -->
@@ -611,7 +611,7 @@ Compare first and convert when a text is needed.
 What is compared must still be one kind of thing. A host's string and a number are refused as
 [chapter 4](choice.md)'s `true == 1` was, and so are two of a host's sets that have no value in common.
 
-[Chapter 37](targets.md) is about writing those declarations.
+[Chapter 40](targets.md) is about writing those declarations.
 
 ## What to remember
 

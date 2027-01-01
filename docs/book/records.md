@@ -267,7 +267,7 @@ oro: main, line 4: the claim ink ∈ 0..255 is false: its value is 300
 
 The program reads only `p.width`, and the claim on `p.ink` is refused anyway. A claim is about
 the value, not about the parts someone happens to use: the line said it, so the line owes it
-([chapter 14](fn.md) [§14.11](fn.md#how-often-is-an-argument-evaluated)).
+([chapter 18](fn.md) [§18.11](fn.md#how-often-is-an-argument-evaluated)).
 
 That is the rule for a set of records, in one line: a record is in `record { ink ∈ 0..255, … }`
 when each part is in its own set. A claim on a record is a claim on each part.
@@ -335,7 +335,7 @@ export fn main() {
 ```
 
 The second record has a `colour`, which `area` never reads. Nothing asked for it, so nothing
-minds it. ([Chapter 15](def.md) said why this costs nothing: `area` is unfolded at each call, and each copy
+minds it. ([Chapter 19](def.md) said why this costs nothing: `area` is unfolded at each call, and each copy
 reads the record it was given.)
 
 ### More labels than a function asks
@@ -386,7 +386,7 @@ oro: tint, line 5: a record of height, width has no colour (data.md §4.2, X3)
 
 The cut is safe for a plain reason. Whatever `area` knows or claims about its `s` is said in terms
 of `width` and `height`. Taking a `colour` away changes nothing it can see. And it costs nothing: a
-record is its parts by the time the program runs ([§25.4](becomes.md#where-did-the-record-go)), so a part nobody reads was never there.
+record is its parts by the time the program runs ([§29.4](becomes.md#where-did-the-record-go)), so a part nobody reads was never there.
 
 ---
 
@@ -669,7 +669,7 @@ export fn main() {
 ```
 
 The smallest box around two points: its low corner takes the smaller of each coordinate, its high
-corner the larger. A header may name the two results and claim something of their parts ([chapter 32](proofs.md)), and
+corner the larger. A header may name the two results and claim something of their parts ([chapter 35](proofs.md)), and
 the claim is proven of every pair of points:
 
 <!-- file docs/book/code/records/box.oro -->
@@ -878,10 +878,10 @@ oro: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itse
 ```
 
 [Chapter 11](data.md) refused a variant that contains itself, for the same reason: a `Node` would be infinitely
-large. A linked list, a tree, a graph: [chapter 26](tables.md) builds each from a table and positions in it.
+large. A linked list, a tree, a graph: [chapter 14](tables.md) builds each from a table and positions in it.
 
 **Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
-the program runs would be a dictionary, and [chapter 28](maps.md)'s maps are that.
+the program runs would be a dictionary, and [chapter 31](maps.md)'s maps are that.
 
 ---
 
@@ -965,4 +965,4 @@ export fn main() {
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records).
 
-Next: [chapter 26](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.
+Next: [chapter 14](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

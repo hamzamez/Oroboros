@@ -1,4 +1,4 @@
-# 22. Doubles
+# 26. Doubles
 
 [Chapter 7](numbers.md) said that a number with a point is exactly the number written, and met
 doubles in one page. This chapter is the rest: how the machine holds an exact number, what a
@@ -7,7 +7,7 @@ double is, what the processor's arithmetic does, and what a double may not do.
 The examples are in [code/numbers/](code/numbers/) and [code/doubles/](code/doubles/).
 `go run docs/book/check.go docs/book/doubles.md` re-runs every block.
 
-## 22.1 How a machine holds 12.50
+## 26.1 How a machine holds 12.50
 
 There is no "decimal chip" in your computer. So what did those programs run on? Look at one.
 
@@ -73,7 +73,7 @@ dividing by 25 and keeping the floor: take off the remainder, then divide. The r
 
 A numerator is an integer, so everything [chapter 5](integers.md) said about integers applies to it. Each
 operation on numerators is held in the first of the machine's readings that holds it, the word, the
-unsigned word or the double word, and past them as the integer itself ([chapter 5](integers.md), [§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)):
+unsigned word or the double word, and past them as the integer itself ([chapter 5](integers.md), [§24.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)):
 
 <!-- file docs/book/code/numbers/two-scales.oro -->
 ```oro
@@ -165,7 +165,7 @@ A thousandth is not an amount of money. The fix is to say how the thousandths be
 
 ---
 
-## 22.2 Doubles
+## 26.2 Doubles
 
 Exact decimals are right for money, quantities, rates: anything a person wrote down. They are
 the wrong tool for a physics simulation, a sound filter or a neural network. Those multiply
@@ -175,7 +175,7 @@ arithmetic built in, standardized in 1985 as IEEE 754. Its common format is the 
 
 Here is what a double is, in this chapter's terms. **A double is a number of the form
 m × 2ᵉ, where m is an integer of at most 53 bits** and e is between about −1074 and 971. It
-is [chapter 21](bits.md)'s binary numeral with a binary point that may sit anywhere. Compare:
+is [chapter 25](bits.md)'s binary numeral with a binary point that may sit anywhere. Compare:
 
 ```
  a decimal of scale k    m / 10ᵏ      the point is fixed when compiling
@@ -272,7 +272,7 @@ No one multiplied wrongly. A constant that could not be written in the machine's
 anyway, and the language of the program had no way to say that anything had been lost. Here that
 line would have to be `round(…, 0.1, 'down)`, with the set it rounds onto, written by someone.
 
-## 22.3 IEEE arithmetic is "round after every operation"
+## 26.3 IEEE arithmetic is "round after every operation"
 
 When a C program computes `0.1 + 0.2` with doubles it does three roundings: 0.1 to the nearest
 double, 0.2 to the nearest double, and their exact sum to the nearest double. Written out,
@@ -318,7 +318,7 @@ do three roundings give?", and the trouble in other languages is only that the r
 invisible. Outside the block the same literals are exact ([§7.2](numbers.md#which-numbers-these-are)'s `laws.oro` printed 1 for the
 same grouping test). The block's braces show you exactly which operations are approximate.
 
-## 22.4 Doubles at run time
+## 26.4 Doubles at run time
 
 Everything above was folded while compiling, exactly. Here is a function whose doubles arrive
 at run time.
@@ -341,7 +341,7 @@ special value called infinity. This language has no infinity: `F64` is a set of 
 infinity is not a number. So the sum must be proven to fit, and the message says how.
 
 Say how large the inputs really are. `set { x ∈ S : φ }` is the elements of S for which φ holds, as in
-mathematics ([chapter 32](proofs.md) has more of it):
+mathematics ([chapter 35](proofs.md) has more of it):
 
 <!-- file docs/book/code/numbers/mean.oro -->
 ```oro
@@ -386,7 +386,7 @@ source is one instruction in the output, or it is refused.
 
 Here `÷` runs on every target: the processor divides and rounds in one step.
 
-## 22.5 Comparing a double with a decimal is exact
+## 26.5 Comparing a double with a decimal is exact
 
 <!-- file docs/book/code/numbers/below.oro -->
 ```oro
@@ -412,7 +412,7 @@ above one tenth, and `x <= 0.1` here is false for it, and is written `x < 0.1`. 
 comparison with a decimal the host cannot hold becomes a comparison with the one double just
 above it, so a comparison and its negation use the same constant.
 
-## 22.6 An integer becomes a double when it is one
+## 26.6 An integer becomes a double when it is one
 
 <!-- file docs/book/code/numbers/half.oro -->
 ```oro
@@ -498,7 +498,7 @@ export fn floored(n ∈ 0..2^60, x ∈ Small) (F64) {
 oro: floored, line 4: what is chosen here, an integer where a double is asked, must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
 ```
 
-## 22.7 What doubles may not do
+## 26.7 What doubles may not do
 
 **Arithmetic on doubles must be rounded.** The sum of two doubles is usually not a double, and
 nothing at run time can hold it:
@@ -589,9 +589,9 @@ true and the laws of [chapter 4](choice.md) survive.
 That is what `+ 0.0` does at the end of `dot2`. Whoever calls it from Go may give it negative zeros,
 and the sum of two is a third. Adding 0 makes it the one zero and leaves every other number as it is.
 
-## 22.8 A rounding around a loop's turn
+## 26.8 A rounding around a loop's turn
 
-The braces of a rounding ([§22.2](#doubles)) may hold an `again` too, where they are the last thing the arm
+The braces of a rounding ([§26.2](#doubles)) may hold an `again` too, where they are the last thing the arm
 does. As with an `if`, nothing may wait for their value:
 
 <!-- file docs/book/code/loop/no-round-waits.oro.txt -->
@@ -659,4 +659,4 @@ number. The sum never reaches 2. The double nearest to it does, after 54 rounds.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#numbers-with-a-point).
 
-Next: [chapter 23](double-text.md), a double's text, and C's `float`.
+Next: [chapter 27](double-text.md), a double's text, and C's `float`.

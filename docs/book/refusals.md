@@ -379,7 +379,7 @@ func IntegersGrows(v0 int, v1 int) int {
 }
 ```
 
-Chapters [31](claims.md) and [32](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
+Chapters [34](claims.md) and [35](proofs.md) say how such a promise is decided, and what else one may say: "for every" and
 "there is".
 
 **An entry point's parameters need their sets.** A function used only inside the program takes
@@ -431,9 +431,9 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 oro: double, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
-How harder claims are proven is [chapter 31](claims.md). Most claims live on a function, in its
+How harder claims are proven is [chapter 34](claims.md). Most claims live on a function, in its
 header. A binding may carry one too, as `half ∈ 0..cap` did in [§5.3](integers.md#a-range-is-a-set), and so may a loop and a point in a
-body (chapters [31](claims.md) and [32](proofs.md)). An expression carries none: there are no casts to write.
+body (chapters [34](claims.md) and [35](proofs.md)). An expression carries none: there are no casts to write.
 
 ## 6.6 Three ways to clear a refusal
 
@@ -467,7 +467,7 @@ func IntegersWide(v0 int) *big.Int {
 `small` claims `Int` and is one multiplication on an `int`: a result claimed in ℤ is held as its
 value needs, and −1000..1000 squared fits the word. `wide` takes an `int`, since 2⁴⁰ fits one,
 and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wide`'s result and
-it is the same function; `(0..2^80)` says more, and the compiler proves it ([§19.3](word.md#above-the-word)).
+it is the same function; `(0..2^80)` says more, and the compiler proves it ([§23.3](word.md#above-the-word)).
 
 **Or ask for a test when the program runs.** `-checked` is a flag of the compiler. What the program
 states and the compiler cannot prove then becomes a test at that place, and the program stops if the
@@ -502,7 +502,7 @@ panic: `/`'s `where` is false at a call: `/` requires people != 0, which does no
 …
 ```
 
-Where a value must be held in a word, as a host's own function asks ([chapter 37](targets.md)), the test is
+Where a value must be held in a word, as a host's own function asks ([chapter 40](targets.md)), the test is
 the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
 unproven, is refused with the flag as without it: there is nothing to wait for.
 
@@ -514,13 +514,13 @@ unproven, is refused with the flag as without it: there is nothing to wait for.
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
 operation, unproven and unchecked. Wrapping, where it is meant, is written as the
-remainder it is, `mod 2^64` ([chapter 21](bits.md)). And a value inside an expression, which no claim, table or
-host holds, needs none of the three: the compiler finds a way to compute it exactly ([§20.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)).
+remainder it is, `mod 2^64` ([chapter 25](bits.md)). And a value inside an expression, which no claim, table or
+host holds, needs none of the three: the compiler finds a way to compute it exactly ([§24.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug)).
 
 ## What to remember
 
 - **`x ∈ S` in a computation is a test**, the set's characteristic function, on a set of integers:
-  a range, a union, intersection or difference of ranges, or a set given by a formula ([chapter 32](proofs.md)).
+  a range, a union, intersection or difference of ranges, or a set given by a formula ([chapter 35](proofs.md)).
   `x ∉ S` is its negation.
 
 - **Division requires a divisor that is not zero**, a precondition. Supply the fact by a test,
@@ -620,4 +620,4 @@ The six. `d + 1` is in 2..7, and 7 is no throw of a die. `main` only ever asks f
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers).
 
-Next: [chapter 19](word.md), the machine's word.
+Next: [chapter 23](word.md), the machine's word.

@@ -97,7 +97,7 @@ reason: whoever receives the answer must know what it holds, and no set has both
 a number in it. "A place, or nothing" is a real thing to want, and [§12.1](option.md#something-or-nothing) is where it is
 written.
 
-You have been using tuples since [chapter 14](fn.md) without the word. A function's parameter list
+You have been using tuples since [chapter 18](fn.md) without the word. A function's parameter list
 `(a, b)` is a tuple pattern, and its argument list `(17, 5)` is a tuple. And [chapter 4](choice.md)'s `()`,
 "nothing", is the tuple with no parts.
 
@@ -190,7 +190,7 @@ oro: divmod, line 2: the body does not establish that component 1 of its result 
 
 A traffic light is red, green or amber. Never two, never none, never a fourth thing.
 
-How would you write that with what you have? [Chapter 21](bits.md)'s answer is an integer: 0 for red, 1
+How would you write that with what you have? [Chapter 25](bits.md)'s answer is an integer: 0 for red, 1
 for green, 2 for amber. It works, and it has every problem a convention has. Nothing stops 3.
 Nothing stops adding a light to a temperature. Nothing tells the reader that 1 means green.
 And when a fourth state is added one day, nothing finds the places that assumed three.
@@ -363,7 +363,7 @@ oro: seconds, line 6: in argument 1 of io.print_int: a `case` takes apart a valu
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
-`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` ([§25.2](becomes.md#what-a-variant-becomes)). Compare the two
+`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` ([§29.2](becomes.md#what-a-variant-becomes)). Compare the two
 numbers and `'on` *is* `'green`: the answer is 25, and nothing in the machine objects. The number is
 the tag's place in its own variant, and it says nothing of which variant. (The compiler did get it
 wrong until 2026-11-29.) So two variants are two sets however alike their members look, and
@@ -530,7 +530,7 @@ This is the shape to copy for anything that comes from outside: one place tests 
 turns it into a variant, and everything after that place holds a `'level`, which cannot be out
 of range, or an `'unknown`, which cannot be subtracted from. (`reading ∈ Int` is any integer at
 all, so the Go compares it as one; the level it becomes is a machine word. No `Tank` is left in
-the Go: [§25.2](becomes.md#what-a-variant-becomes) shows where it went.)
+the Go: [§29.2](becomes.md#what-a-variant-becomes) shows where it went.)
 
 A tag alone owes nothing. `'level(250)` is a perfectly good value, of the variant whose levels go
 that high. It is refused only where it is said to be a `Tank`.
@@ -637,7 +637,7 @@ export fn main() {
 Three spellings of one thing. `'rect(side)` gives the tag a pair by its name. `'rect((7, 8))`
 writes the pair out in its own parentheses: the outer ones are the tag's, the inner ones the
 pair's. `'rect(3, 4)` leaves the inner ones out. In the arm, `p` is the pair, and `p[0]` and
-`p[1]` are its parts by their numbers, as [§25.1](becomes.md#a-tuple-is-not-a-thing) read one. The declaration may be written
+`p[1]` are its parts by their numbers, as [§29.1](becomes.md#a-tuple-is-not-a-thing) read one. The declaration may be written
 either way too: `'rect((Int, Int))` is the same set.
 
 The rule reads in both directions, so a circle given two numbers has been given a pair:

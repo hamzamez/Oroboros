@@ -65,7 +65,7 @@ If at the end of the three steps the compiler is not smaller, a redesign of the 
 By dependence, agreed with hamza today:
 
 1. **Ownership**: one row read by every place, and the conditions that repeat it gone (step 5).
-2. **A definition decided once** (step 8): modular-research §4.
+2. **A definition decided once** (step 8). It is built for an entry of 100 statements or more ([modular-research](modular-research.md) §4). Left: the smaller ones, a body that is opened all the same, and the printed functions on disk. First to be counted: what share of the prover's time is a question asked before.
 3. **Facts are carried** (step 7), the printers' last analysis first.
 4. **Objects whose methods the system calls** ([methods-research](methods-research.md)), which Android and later WinUI need.
 5. **Android**: the class-file prototype, and then the first application (ADR 0330).

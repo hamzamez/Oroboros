@@ -44,9 +44,11 @@ func TestALoopsEndIsAClaim(t *testing.T) {
 		lex    = "loop x = a, y = 0 invariant 0 <= x && 0 <= y && y <= 1000 { x <= 0 -> y; y > 0 -> again(x, rest(a, y)); else -> again(rest(b, x), 1000) }"
 		turns  = "loop x = a, y = b invariant 0 <= x && 0 <= y { x == 7 && y == 7 -> y; x > 9 -> again(rest(b, x), y + 5); y > 0 -> again(x + 5, rest(a, y)); else -> x }" // each falls where the other rises
 		down   = "loop x = a, y = b invariant 0 <= y && x <= a { x == 7 -> y; else -> again(x - 1 - rest(y, 3), y) }"                                                      // no least value: past 7 it goes on
-		equal  = "loop x = a, y = b invariant 0 <= x && 0 <= y { x == 7 -> y; else -> again(rest(x, x + 1) + (if y > 3 { 0 } else { 0 }), y) }"                            // rest(x, x + 1) is x
+		rising = "loop x = 0, y = b invariant 0 <= x && x <= 100 && 0 <= y { x >= 100 -> y; else -> again(100 - rest(y, 100 - x), y) }"
+		above  = "loop x = 0, y = b invariant 0 <= x && 0 <= y { x == 7 -> y; else -> again(x + 1 + rest(y, 3), y) }"                           // it rises past 7 and has no end
+		equal  = "loop x = a, y = b invariant 0 <= x && 0 <= y { x == 7 -> y; else -> again(rest(x, x + 1) + (if y > 3 { 0 } else { 0 }), y) }" // rest(x, x + 1) is x
 	)
-	for _, c := range []struct{ body, want string }{{euclid, "1 of 1"}, {two, "1 of 1"}, {lex, "1 of 1"}, {turns, "0 of 1"}, {down, "0 of 1"}, {equal, "0 of 1"}} {
+	for _, c := range []struct{ body, want string }{{euclid, "1 of 1"}, {two, "1 of 1"}, {lex, "1 of 1"}, {turns, "0 of 1"}, {down, "0 of 1"}, {equal, "0 of 1"}, {rising, "1 of 1"}, {above, "0 of 1"}} {
 		if got := loops(c.body); got != c.want {
 			t.Errorf("%s: %s loops are proven to end, and are to be %s", c.body, got, c.want)
 		}
@@ -56,7 +58,8 @@ func TestALoopsEndIsAClaim(t *testing.T) {
 		p     *bool
 		body  string
 		wrong string
-	}{{"PlantEndsUnasked", &ir.PlantEndsUnasked, euclid, "0 of 1"}, {"PlantRiseForgotten", &ir.PlantRiseForgotten, turns, "1 of 1"}, {"PlantFloorUnasked", &ir.PlantFloorUnasked, down, "1 of 1"}} {
+	}{{"PlantEndsUnasked", &ir.PlantEndsUnasked, euclid, "0 of 1"}, {"PlantRiseForgotten", &ir.PlantRiseForgotten, turns, "1 of 1"}, {"PlantFloorUnasked", &ir.PlantFloorUnasked, down, "1 of 1"},
+		{"PlantRisingUnasked", &ir.PlantRisingUnasked, rising, "0 of 1"}, {"PlantCeilingUnread", &ir.PlantCeilingUnread, above, "1 of 1"}} {
 		*c.p = true
 		if got := loops(c.body); got != c.wrong {
 			t.Errorf("%s: %s, and it is not seen", c.name, got)

@@ -13,11 +13,15 @@ import (
 //
 // What is made of the answers is the lexicographic order (Dershowitz and Manna 1979): a number that falls on some edges and rises on none of those left takes the
 // edges it falls on out, and where none is left the loop ends. For a run with no end takes some set of edges for ever; the first number chosen that falls on one of them rises on none of them, and falls for ever, and is at least 0.
+// A number p that rises and has an end above it, N by its interval, is the number N − p that falls: `p' > p` and `p' ≥ p` are asked of it, and nothing of its end.
 //
 // Asked where the theorem has failed, so a loop that was proven pays nothing, and never searched for: an invariant it needs is one the program states.
 
 // PlantEndsUnasked asks the prover of no loop's end, as before; PlantRiseForgotten takes a number that may rise on another edge, and PlantFloorUnasked one that may fall for ever (TestALoopsEndIsAClaim).
 var PlantEndsUnasked, PlantRiseForgotten, PlantFloorUnasked bool
+
+// PlantRisingUnasked asks of no number whether it rises to an end it has, and PlantCeilingUnread takes one that has none (TestALoopsEndIsAClaim).
+var PlantRisingUnasked, PlantCeilingUnread bool
 
 // endsAsked is how many questions one loop is worth: a parsing machine of twenty numbers and thirty edges is none of them proven, and would be asked 1,200.
 const endsAsked = 64
@@ -104,12 +108,12 @@ func askEnds(tg *emit.Target, g *Func) {
 		is    V
 	}
 	type asked struct {
-		loop  *Stmt
-		edges int
-		of    []number
+		loop     *Stmt
+		edges    int
+		down, up []number // what may fall to 0, and what may rise to an end it has
 	}
-	var loops []asked
-	less := func(op string) *Claim {
+	var loops []*asked
+	how := func(op string) *Claim {
 		return &Claim{Of: "a loop's end", What: "a loop's end", Asked: true, Unsought: true, P: Cmp(op, &Expr{K: EArg}, &Expr{K: EArg, I: 1})}
 	}
 	g.Walk(func(r *Region) {
@@ -126,121 +130,128 @@ func askEnds(tg *emit.Target, g *Func) {
 					taken = append(taken, cr)
 				}
 			}
-			var numbers []int
-			n := 0
+			n, l := 0, &asked{loop: s, edges: len(taken)}
 			for j, p := range body.Params {
-				if !isZ(g.Types[p]) {
+				if !isZ(g.Types[p]) || !slices.ContainsFunc(taken, func(cr *Region) bool { return same(cr.Args[j]) != p }) {
 					continue
 				}
-				moves := 0
-				for _, cr := range taken {
-					if same(cr.Args[j]) != p {
-						moves++
+				number := func(less, most string) number {
+					of := number{head: body, is: p}
+					for _, cr := range taken {
+						if same(cr.Args[j]) == p {
+							of.at = append(of.at, edge{kept: true})
+							continue
+						}
+						n++
+						of.at = append(of.at, edge{falls: how(less), stays: how(most), at: cr, args: []V{cr.Args[j], p}})
 					}
+					return of
 				}
-				if moves > 0 {
-					numbers = append(numbers, j)
-					n += 2*moves + 1
+				down, v := number("lt", "le"), g.facts[p].v
+				if v.nlo {
+					down.floor = &Claim{Of: "a loop's end", What: "a loop's end", Asked: true, Unsought: true, P: Cmp("ge", &Expr{K: EArg}, Const(0))}
+				}
+				l.down = append(l.down, down)
+				if !v.phi || PlantCeilingUnread { // an end of its own, if only its word's: how near it is to it falls
+					l.up = append(l.up, number("gt", "ge"))
 				}
 			}
-			if len(taken) == 0 || len(numbers) == 0 || n > endsAsked {
-				continue
+			if len(l.down) > 0 && n <= endsAsked {
+				loops = append(loops, l)
 			}
-			l := asked{loop: s, edges: len(taken)}
-			for _, j := range numbers {
-				p := body.Params[j]
-				of := number{head: body, is: p}
-				if v := g.facts[p].v; v.nlo {
-					of.floor = &Claim{Of: "a loop's end", What: "a loop's end", Asked: true, Unsought: true, P: Cmp("ge", &Expr{K: EArg}, Const(0))}
-				}
-				for _, cr := range taken {
-					if same(cr.Args[j]) == p {
-						of.at = append(of.at, edge{kept: true})
-						continue
-					}
-					of.at = append(of.at, edge{falls: less("lt"), stays: less("le"), at: cr, args: []V{cr.Args[j], p}})
-				}
-				l.of = append(l.of, of)
-			}
-			loops = append(loops, l)
 		}
 	})
-	if len(loops) == 0 {
-		return
+	yes := map[*Claim]bool{} // what was asked and proven, and nothing else
+	fallsSomewhere := func(of number) bool {
+		return slices.ContainsFunc(of.at, func(e edge) bool { return !e.kept && yes[e.falls] })
 	}
-	// WHAT FALLS IS ASKED FIRST: a way back on which no number falls has none to take it away, whatever else is so, and the rest of that loop's questions would be for nothing.
-	first := &asking{}
-	for _, l := range loops {
-		for _, of := range l.of {
-			for _, e := range of.at {
-				if !e.kept {
-					first.at(e.at, e.falls, e.args...)
+	// WHAT FALLS IS ASKED FIRST: a way back on which no number falls has none to take it away, whatever else is so, and the rest of that loop's questions would be for nothing. And what rises only of a loop that falling has not
+	// brought to an end.
+	for _, rising := range []bool{false, true} {
+		if rising && PlantRisingUnasked {
+			break
+		}
+		first := &asking{}
+		for _, l := range loops {
+			of := l.down
+			if rising {
+				of = l.up
+			}
+			for _, of := range of {
+				for _, e := range of.at {
+					if !e.kept {
+						first.at(e.at, e.falls, e.args...)
+					}
 				}
 			}
 		}
-	}
-	no := first.answers(tg, g)
-	then, open := &asking{}, loops[:0]
-	for _, l := range loops {
-		falls := make([]bool, l.edges)
-		for _, of := range l.of {
-			for k, e := range of.at {
-				falls[k] = falls[k] || !e.kept && !no[e.falls]
+		first.answers(tg, g, yes)
+		then, near, left := &asking{}, []*asked(nil), []*asked(nil)
+		for _, l := range loops {
+			if rising {
+				l.down = append(l.down, l.up...)
 			}
-		}
-		if slices.Contains(falls, false) {
-			continue
-		}
-		open = append(open, l)
-		for _, of := range l.of {
-			if !slices.ContainsFunc(of.at, func(e edge) bool { return !e.kept && !no[e.falls] }) {
+			falls := make([]bool, l.edges)
+			for _, of := range l.down {
+				for k, e := range of.at {
+					falls[k] = falls[k] || !e.kept && yes[e.falls]
+				}
+			}
+			if slices.Contains(falls, false) {
+				left = append(left, l)
 				continue
 			}
-			if of.floor != nil {
-				then.head(of.head, of.floor, of.is)
-			}
-			if l.edges > 1 {
+			near = append(near, l)
+			for _, of := range l.down {
+				if !fallsSomewhere(of) {
+					continue
+				}
+				if of.floor != nil {
+					then.head(of.head, of.floor, of.is)
+				}
 				for _, e := range of.at {
-					if !e.kept && no[e.falls] {
+					if l.edges > 1 && !e.kept && !yes[e.falls] {
 						then.at(e.at, e.stays, e.args...)
 					}
 				}
 			}
 		}
-	}
-	loops = open
-	for c := range then.answers(tg, g) {
-		no[c] = true
-	}
-	for _, l := range loops {
-		out := make([]bool, l.edges) // the edges a run with no end does not take for ever
-		left := l.edges
-		for more := true; more && left > 0; {
-			more = false
-			for _, of := range l.of {
-				if of.floor != nil && no[of.floor] && !PlantFloorUnasked {
-					continue
-				}
-				rises, falls := false, false
-				for k, e := range of.at {
-					if !out[k] && !e.kept {
-						falls = falls || !no[e.falls]
-						rises = rises || no[e.stays] && no[e.falls]
+		then.answers(tg, g, yes)
+		for _, l := range near {
+			out := make([]bool, l.edges) // the edges a run with no end does not take for ever
+			open := l.edges
+			for more := true; more && open > 0; {
+				more = false
+				for _, of := range l.down {
+					if of.floor != nil && !yes[of.floor] && !PlantFloorUnasked {
+						continue
 					}
-				}
-				if !falls || rises && !PlantRiseForgotten {
-					continue
-				}
-				for k, e := range of.at {
-					if !out[k] && !e.kept && !no[e.falls] {
-						out[k], more = true, true
-						left--
+					rises, falls := false, false
+					for k, e := range of.at {
+						if !out[k] && !e.kept {
+							falls = falls || yes[e.falls]
+							rises = rises || !yes[e.stays] && !yes[e.falls]
+						}
+					}
+					if !falls || rises && !PlantRiseForgotten {
+						continue
+					}
+					for k, e := range of.at {
+						if !out[k] && !e.kept && yes[e.falls] {
+							out[k], more = true, true
+							open--
+						}
 					}
 				}
 			}
+			if open == 0 {
+				l.loop.Halts, l.loop.HaltsAsked = true, true
+			} else {
+				left = append(left, l)
+			}
 		}
-		if left == 0 {
-			l.loop.Halts, l.loop.HaltsAsked = true, true
+		if loops = left; len(loops) == 0 {
+			break
 		}
 	}
 }
@@ -262,10 +273,10 @@ func (a *asking) at(r *Region, c *Claim, vs ...V) {
 	a.ends[r] = append(a.ends[r], Stmt{Op: ORequire, Claim: c, Args: vs})
 }
 
-// answers is which of them are not answered yes.
-func (a *asking) answers(tg *emit.Target, g *Func) map[*Claim]bool {
+// answers puts into yes which of them are proven.
+func (a *asking) answers(tg *emit.Target, g *Func, yes map[*Claim]bool) {
 	if len(a.heads)+len(a.ends) == 0 {
-		return nil
+		return
 	}
 	stood := map[*Region][]Stmt{}
 	for _, m := range []map[*Region][]Stmt{a.heads, a.ends} {
@@ -280,7 +291,13 @@ func (a *asking) answers(tg *emit.Target, g *Func) map[*Claim]bool {
 	for r, ss := range stood {
 		r.Stmts = ss
 	}
-	return no
+	for _, m := range []map[*Region][]Stmt{a.heads, a.ends} {
+		for _, ss := range m {
+			for _, q := range ss {
+				yes[q.Claim] = !no[q.Claim]
+			}
+		}
+	}
 }
 
 // throughPis is each value of f through its πs and its ascriptions, which are the value.

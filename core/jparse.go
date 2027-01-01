@@ -1099,6 +1099,17 @@ func isLent(set Expr) bool {
 	return ok && (v.Name == "buffer" || v.Name == "map")
 }
 
+// nameBound reads the name a construct binds, refused where what stands there is none: a literal was a variable nothing names, in a loop, a `var`, a table's rule and a quantifier as in a definition's parameters (the book's finding 425).
+func (p *parser) nameBound(what string) (string, error) {
+	if k := p.peek().kind; k != tIdent && k != tQuoted && !PlantLiteralIsAParameter {
+		return "", p.errorf("%s where %s is named", p.peek(), what)
+	}
+	return p.name(), nil
+}
+
+// PlantLiteralIsAParameter reads `fn f(0) { 1 }` as a function of one parameter that nothing names, as before (TestAParameterIsAName).
+var PlantLiteralIsAParameter bool
+
 // lamHeader reads a definition's parameters, result, clauses and body: a λ
 // carrying its claims (ADR 0051), the claim present when the header states a
 // set, a result, a precondition or a postcondition. An anonymous λ, `anon`,
@@ -1117,7 +1128,10 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	claimed, moded := false, false
 	defer p.underItsNames()()
 	for !p.is(")") {
-		if k := p.peek().kind; anon && k != tIdent && k != tQuoted {
+		if k := p.peek().kind; k != tIdent && k != tQuoted && (anon || !PlantLiteralIsAParameter) {
+			if !anon {
+				return nil, p.errorf("%s in a definition's parameters, which are names, each with an optional set `∈ S`, separated by \",\". What is done of one value is an arm of the body, `case { n == 0 -> …; else -> … }`", p.peek())
+			}
 			return nil, p.errorf("%s in a λ's parameters, which are names, each with an optional set `∈ S`, separated by \",\"", p.peek())
 		}
 		n := p.name()
@@ -1436,7 +1450,10 @@ func (p *parser) arrowSet() (Expr, error) {
 	var sets []Expr
 	var names []string
 	for !p.is(")") {
-		n := p.name()
+		n, err := p.nameBound("a parameter")
+		if err != nil {
+			return nil, err
+		}
 		names = append(names, n)
 		if err := p.expect("∈"); err != nil {
 			p.close()
@@ -1941,7 +1958,11 @@ func (p *parser) setFnDecl() (string, setFn, error) {
 	p.next() // (
 	var params []string
 	for !p.is(")") {
-		params = append(params, p.name())
+		n, err := p.nameBound("a set's parameter")
+		if err != nil {
+			return "", setFn{}, err
+		}
+		params = append(params, n)
 		if !p.accept(",") {
 			break
 		}
@@ -2505,7 +2526,10 @@ func (p *parser) statementUnlined() (stmt, error) {
 	t := p.peek()
 	switch {
 	case p.accept("var"):
-		name := p.name()
+		name, err := p.nameBound("a `var`")
+		if err != nil {
+			return stmt{}, err
+		}
 		if err := p.expect(":="); err != nil {
 			return stmt{}, err
 		}
@@ -3187,7 +3211,10 @@ func (p *parser) unaryUnlined() (Expr, error) {
 		for {
 			var xs []string
 			for {
-				x := p.name()
+				x, err := p.nameBound("a quantifier's variable")
+				if err != nil {
+					return nil, err
+				}
 				if x == "" {
 					return nil, p.errorf("a quantifier binds a name, `∀ x ∈ S : φ` (ADR 0145)")
 				}
@@ -3651,6 +3678,11 @@ func (p *parser) arrayUnlined() (Expr, error) {
 		return nil, err
 	}
 	if p.accept(":") {
+		at := p.i
+		if _, err := p.nameBound("a table's index"); err != nil {
+			return nil, err
+		}
+		p.i = at
 		k := p.next().text
 		if p.aLabel(Unspell(k)) && p.is("}") { // of each field (setcase.go)
 			return p.overParts(EachPartName, Unspell(k), first), p.expect("}")
@@ -3917,7 +3949,11 @@ func (p *parser) loopUnlined() (Expr, error) {
 	l := &Loop{}
 	line := p.peek().line
 	for !p.is("{") { // of no variables, a loop's state is ()
-		l.Vars = append(l.Vars, p.name())
+		x, err := p.nameBound("a loop's variable")
+		if err != nil {
+			return nil, err
+		}
+		l.Vars = append(l.Vars, x)
 		if err := p.expect("="); err != nil {
 			return nil, err
 		}
@@ -4312,7 +4348,10 @@ func (p *parser) replacement() (Expr, error) {
 	}
 	args := []Expr{e}
 	for {
-		x := p.name()
+		x, err := p.nameBound("a replacement's variable")
+		if err != nil {
+			return nil, err
+		}
 		if x == "" || !p.accept("∈") {
 			return nil, p.errorf("a replacement's binders follow its colon, `set { 3 * k : k ∈ 0..9 }` (ADR 0229)")
 		}

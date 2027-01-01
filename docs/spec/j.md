@@ -291,6 +291,8 @@ name        ::= ident | quoted
 
 A child `module` whose name is a set's in its parent is that set's companion (theories.md §3.3): its
 definitions are the set's operations, its constructor among them as `new` (ADR 0063).
+**What a construct binds is a name**: a definition's parameter, a loop's variable, a `var`, a table's index, a quantifier's variable. A literal there is refused, since a definition has one body and its cases are the arms of a `case`.
+
 `self` is an ordinary parameter name, conventional for the value an operation acts on. `alias.T.m`
 names member m of T's companion: `fs.DirEntry.Name(ent)`.
 

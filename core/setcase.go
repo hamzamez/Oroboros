@@ -267,7 +267,10 @@ func (p *parser) tagCase(scrut Expr) (out Expr, ok bool, err error) {
 		p.next()
 		y := ""
 		if p.accept("(") {
-			y = p.name()
+			var err error
+			if y, err = p.nameBound("what a constructor holds"); err != nil {
+				return nil, true, err
+			}
 			if err := p.expect(")"); err != nil {
 				return nil, true, err
 			}

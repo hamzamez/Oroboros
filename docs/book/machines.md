@@ -1,11 +1,11 @@
-# 32. State machines
+# 34. State machines
 
 The programs so far computed an answer and stopped. Many programs do not. They wait, something
 happens, they change what they remember, and they wait again. Most programs that matter are like
 that: a lift, a lock, a bank, a protocol between two computers. This chapter is about writing such a program so that
 the compiler can check *what it will never do*, on every run, however long.
 
-It needs no new word of the language. Everything here is chapters [20](data.md), [21](records.md) and [27](claims.md) to 22, used on
+It needs no new word of the language. Everything here is chapters [22](data.md), [23](records.md) and [29](claims.md) to 22, used on
 one shape of program.
 
 > **A machine is a set of states and a step.** The step is a function from the state now, and what
@@ -18,7 +18,7 @@ Checked 2026-12-23.
 
 ---
 
-## 32.1 A state and a step
+## 34.1 A state and a step
 
 A turnstile at a station is locked until someone pays. A coin opens it. A push lets one person
 through and locks it again. That is the whole machine, and it has two states and two things that
@@ -75,7 +75,7 @@ Two things about this program are worth noticing before going on.
 the state, in `g`, and hands it back each time round. So the machine can be run, as here, or
 reasoned about, as in the rest of the chapter, and it is the same text.
 
-**A cell left empty is refused.** [Chapter 20](data.md)'s rule that a `case` covers every tag means a state
+**A cell left empty is refused.** [Chapter 22](data.md)'s rule that a `case` covers every tag means a state
 machine cannot forget a combination:
 
 <!-- file docs/book/code/machines/no-gate.oro -->
@@ -103,7 +103,7 @@ languages the program would find out at the station.
 
 ---
 
-## 32.2 The states are a set, and the set is a claim
+## 34.2 The states are a set, and the set is a claim
 
 Leslie Lamport's book on specifying systems (2002) opens its examples with a clock that shows
 only the hour. It is the smallest machine with a number in it, and it is enough to show the first
@@ -123,7 +123,7 @@ export fn after(h ∈ 1..12) (Int) { next(h) }
 oro: next, line 3: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
 ```
 
-There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and [chapter 27](claims.md)'s rule is
+There is no thirteen o'clock. `next` says it takes an `Hour` to an `Hour`, and [chapter 29](claims.md)'s rule is
 that a header's result is a claim the compiler proves or refuses. The step after twelve was
 forgotten:
 
@@ -157,12 +157,12 @@ hour, tick it a million times, and it shows an hour. Nobody ran it a million tim
 two steps long. The clock starts in the set. Every step from inside the set lands inside the set.
 So it never leaves.
 
-That argument has a name, **induction**, and [chapter 29](induction.md) used it on numbers. Here it is used on
+That argument has a name, **induction**, and [chapter 31](induction.md) used it on numbers. Here it is used on
 time. The rest of this chapter is the same argument with stronger claims in place of "is an hour".
 
 ---
 
-## 32.3 A choice from outside
+## 34.3 A choice from outside
 
 In the film *Die Hard with a Vengeance* (1995), John McClane and Zeus Carver stand at a fountain
 with a bomb, a 3-gallon jug and a 5-gallon jug. The bomb stops if exactly 4 gallons are put on its
@@ -240,7 +240,7 @@ not prove this one.
 
 ---
 
-## 32.4 Something every step keeps
+## 34.4 Something every step keeps
 
 A set of states says where each number may be. The interesting claims say how the numbers stand
 *to each other*. A bank with two accounts moves money between them, and whatever else happens,
@@ -263,7 +263,7 @@ export fn main() (Int) { pay(record { a : 1000, b : 0 }, 300).b }
 oro: pay, line 5: the body does not establish its `ensure`, result.a + result.b == 1000
 ```
 
-The header is [chapter 28](proofs.md)'s, read in a new way. `where s.a + s.b == 1000` is what is true before
+The header is [chapter 30](proofs.md)'s, read in a new way. `where s.a + s.b == 1000` is what is true before
 the step. `ensure t.a + t.b == 1000` is the same sentence about the state after it. Together they
 say: **if the total was 1000, it still is.** A claim of that shape, the same before and after, is
 called an **invariant**. The fee breaks it, and the compiler says so.
@@ -371,7 +371,7 @@ func MachinesDay(v0 []uint16) int {
 Two things happened that the source does not show.
 
 **The compiler found the loop's invariant itself.** Each trip calls `pay`, and `pay` requires the
-total to be 1000. The loop never says it is. [Chapter 27](claims.md) [§27.5](claims.md#where-facts-come-from) showed the compiler looking for a
+total to be 1000. The loop never says it is. [Chapter 29](claims.md) [§29.5](claims.md#where-facts-come-from) showed the compiler looking for a
 fact that holds at a loop's start and is kept by each trip; here the fact it needed was written on
 `pay`'s own header, on both sides, so it tried that and it held. You may write `invariant s.a +
 s.b == 1000` on the loop, and where the fact a loop needs is on no header you will have to.
@@ -382,7 +382,7 @@ A checked machine costs what an unchecked one costs.
 
 ---
 
-## 32.5 True, and still not kept
+## 34.5 True, and still not kept
 
 Two programs share a printer, or a file, or a beam of radiation. Only one may use it at a time.
 Edsger Dijkstra posed this problem in 1965, in a paper of a single page, and it has been called
@@ -398,10 +398,10 @@ on the program alone.
 
 Here is the simplest cure, a lock, as a machine. Each of two processes, `a` and `b`, is idle,
 waiting, or in its critical section. A process asks; it enters if the lock is free, and takes it;
-it leaves, and frees it. Which process moves next is not the machine's choice, so by [§32.3](#a-choice-from-outside) it is an
+it leaves, and frees it. Which process moves next is not the machine's choice, so by [§34.3](#a-choice-from-outside) it is an
 argument, `who`.
 
-The claim wanted is that the two are never in their critical sections together. Write it as [§32.4](#something-every-step-keeps)
+The claim wanted is that the two are never in their critical sections together. Write it as [§34.4](#something-every-step-keeps)
 wrote the bank's:
 
 <!-- file docs/book/code/machines/no-lock.oro -->
@@ -514,7 +514,7 @@ whole, two sentences about three fields, and tries it as the loop's invariant: i
 first state, where both are idle and the lock is free, and `step`'s `ensure` gives it of the next.
 So the full argument is there, though you wrote it once: the first state satisfies the invariant,
 `step` keeps it, and the loop that runs the machine carries it from one trip to the next. An
-`invariant` line is for a fact no header states, as in [§32.7](#every-run-at-once)'s ledger.
+`invariant` line is for a fact no header states, as in [§34.7](#every-run-at-once)'s ledger.
 
 ### Three bugs
 
@@ -551,7 +551,7 @@ is ever inside again. That is a different kind of fault, and the next section's.
 
 ---
 
-## 32.6 Nothing gets stuck
+## 34.6 Nothing gets stuck
 
 "Never both inside" is satisfied by a machine that does nothing. A lock must also let someone
 through. The least one can ask is that the machine is never *stuck*: in every state it can be in,
@@ -609,15 +609,15 @@ somebody can is refused.
 
 ---
 
-## 32.7 Every run at once
+## 34.7 Every run at once
 
 So far the argument "it starts true and every step keeps it, so it is always true" has been made
-in prose, by this book. [Chapter 29](induction.md) has the means to make it a theorem the compiler checks: a
+in prose, by this book. [Chapter 31](induction.md) has the means to make it a theorem the compiler checks: a
 function of the logic to say what a run *is*, and a theorem to prove something of every run by
 induction.
 
 A run of the bank is a table of payments. Account `a` after the first n of them is defined the way
-[chapter 29](induction.md) defined a sum: after none, 1000; after n, what one more payment does to what was there
+[chapter 31](induction.md) defined a sum: after none, 1000; after n, what one more payment does to what was there
 after n − 1.
 
 <!-- file docs/book/code/machines/always.oro -->
@@ -676,9 +676,9 @@ Before anything is paid, the account holds exactly 1000.
 
 ---
 
-## 32.8 One machine in place of another
+## 34.8 One machine in place of another
 
-The owner asked for an hour clock, [§32.2](#the-states-are-a-set-and-the-set-is-a-claim)'s. What the engineer built counts the hours since it was
+The owner asked for an hour clock, [§34.2](#the-states-are-a-set-and-the-set-is-a-claim)'s. What the engineer built counts the hours since it was
 switched on, in one growing number, and computes what to show. Is the thing that was built the
 thing that was asked for?
 
@@ -774,9 +774,9 @@ mention.
 
 ---
 
-## 32.9 Looking at every state
+## 34.9 Looking at every state
 
-Back to the fountain. Suppose the plan of [§32.3](#a-choice-from-outside) had not occurred to anyone, and the question were
+Back to the fountain. Suppose the plan of [§34.3](#a-choice-from-outside) had not occurred to anyone, and the question were
 whether 4 gallons can be measured at all. Try the tool of this chapter: claim the big jug *never*
 holds 4, as something every step keeps.
 
@@ -791,7 +791,7 @@ fn step(s ∈ Jugs, a ∈ Act) (t ∈ Jugs) where s.big != 4 ensure t.big != 4 {
 oro: step, line 8: the body does not establish its `ensure`, result.big != 4
 ```
 
-Refused. But [§32.5](#true-and-still-not-kept) taught what that is worth: a refusal says the claim is *not kept*, which is not
+Refused. But [§34.5](#true-and-still-not-kept) taught what that is worth: a refusal says the claim is *not kept*, which is not
 the same as *false*. Some state with something other than 4 in the big jug steps to one with 4.
 Whether the machine ever reaches that state, from two empty jugs, the refusal does not say. For the
 lock the answer was "no, say more". Here nobody knows what more to say.
@@ -851,7 +851,7 @@ export fn main() {
 -1
 ```
 
-The file's `Jugs`, `Act` and `step` are [§32.3](#a-choice-from-outside)'s, unchanged. The search treats `step` as what it
+The file's `Jugs`, `Act` and `step` are [§34.3](#a-choice-from-outside)'s, unchanged. The search treats `step` as what it
 is, a function, and calls it on every state it has found with every action there is. Four gallons
 are six steps away, so the film's plan is as short as any. Two gallons take two steps. Six gallons
 never happen, which the set `0..5` could have told us.
@@ -881,10 +881,10 @@ invariant that makes it true of the large one.
 
 ---
 
-## 32.10 The search, while compiling
+## 34.10 The search, while compiling
 
 `search.oro` finds its answer when the program runs. But the machine, the start and the goal are
-all in the source. [Chapter 31](notations.md) has the means to ask the question earlier: a notation is computed
+all in the source. [Chapter 33](notations.md) has the means to ask the question earlier: a notation is computed
 while compiling, and may refuse its text.
 
 Put the machine and the search in a module, and give it two notations:
@@ -901,7 +901,7 @@ pub notation never(w ∈ String) {
 }
 ```
 
-`digit` reads the block's one digit, and the rest of the module is [§32.9](#looking-at-every-state)'s, word for word. A
+`digit` reads the block's one digit, and the rest of the module is [§34.9](#looking-at-every-state)'s, word for word. A
 program uses them like any notation:
 
 <!-- file docs/book/code/machines/plan.oro -->
@@ -949,7 +949,7 @@ a compiler that had looked.
 
 ---
 
-## 32.11 It gets there
+## 34.11 It gets there
 
 Everything so far has the form "something bad never happens": never thirteen o'clock, never two
 inside, never a lost coin. Lamport named these **safety** properties in 1977, and in the same
@@ -979,7 +979,7 @@ note: call: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 
 "It gets there" is two facts. `ensure r == to` says that *if* the ride ends, it ends at the right
 floor. That is safety, and it is proven or refused like every claim of this chapter. And *2 of 2
-loop(s) proven terminating* says the ride ends: [chapter 22](loop.md)'s measure, a whole number that shrinks
+loop(s) proven terminating* says the ride ends: [chapter 9](loop.md)'s measure, a whole number that shrinks
 each trip and has a floor, here the distance still to go.
 
 Now a lift whose way down goes up:
@@ -1000,12 +1000,12 @@ note: call: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
 It compiles. `ensure r == to` is still true, for the plain reason that a ride which never ends
 never ends at the wrong floor. What changed is the count, *1 of 2*, and a floor number that the
 compiler now holds as an integer of any size, because it has no bound. **A loop that is not proven
-to end is counted, not refused** ([chapter 22](loop.md) [§22.8](loop.md#does-it-stop)). For a machine, read that count as you would
+to end is counted, not refused** ([chapter 9](loop.md) [§10.3](loop-trust.md#does-it-stop)). For a machine, read that count as you would
 read a refusal.
 
 That is the whole of what the language says about "eventually" today. It cannot say "if `b` keeps
 getting turns, `b` gets in", because that is a statement about an endless run and about a scheduler
-being fair, and the language has no way to state either. For the lock of [§32.5](#true-and-still-not-kept) the honest summary
+being fair, and the language has no way to state either. For the lock of [§34.5](#true-and-still-not-kept) the honest summary
 is: proven never to let two in, proven never to be stuck, and not proven to be fair to `b`.
 
 ---
@@ -1036,5 +1036,5 @@ is: proven never to let two in, proven never to be stuck, and not proven to be f
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines). What other languages do about it is in [Coming from another language](languages.md#state-machines).
 
-Next: [chapter 33](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
+Next: [chapter 35](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
 function so that the compiler can check what you say about it.

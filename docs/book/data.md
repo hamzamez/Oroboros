@@ -1,4 +1,4 @@
-# 20. Tuples and variants
+# 22. Tuples and variants
 
 So far a value has been one thing: an integer, a number, a boolean, a string. Real programs
 deal in things with parts and things with alternatives. A division has a quotient *and* a
@@ -29,7 +29,7 @@ re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 20.1 Two answers at once
+## 22.1 Two answers at once
 
 [Chapter 5](integers.md) divided 17 by 5 twice: `17 / 5` for the quotient and `17 % 5` for the remainder. They
 are two halves of one answer, and a function should be able to give both.
@@ -94,16 +94,16 @@ oro: place, line 1: one arm of a choice gives (Int, Int) and another Int: no set
 
 The compiler says each side by what it is, a pair of integers and an integer, and then the
 reason: whoever receives the answer must know what it holds, and no set has both a pair and
-a number in it. "A place, or nothing" is a real thing to want, and [§20.7](#something-or-nothing) is where it is
+a number in it. "A place, or nothing" is a real thing to want, and [§22.7](#something-or-nothing) is where it is
 written.
 
-You have been using tuples since [chapter 9](fn.md) without the word. A function's parameter list
+You have been using tuples since [chapter 11](fn.md) without the word. A function's parameter list
 `(a, b)` is a tuple pattern, and its argument list `(17, 5)` is a tuple. And [chapter 4](choice.md)'s `()`,
 "nothing", is the tuple with no parts.
 
 ---
 
-## 20.2 A tuple in a header
+## 22.2 A tuple in a header
 
 A header says which set a result is in. For a tuple it says so part by part:
 
@@ -190,11 +190,11 @@ oro: divmod, line 2: the body does not establish that component 1 of its result 
 
 ---
 
-## 20.3 A tuple is not a thing
+## 22.3 A tuple is not a thing
 
 In many languages a pair is an object: memory is set aside for it, the two values are copied
 in, and later they are read back out. Here a tuple is a way of *writing* a program. Watch what
-the compiler, running the program ahead of time (chapters [9](fn.md) and [10](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
+the compiler, running the program ahead of time (chapters [11](fn.md) and [12](def.md)), does to it. The target is the tutorial one, where `h`, `x` and
 `y` are unknown operations that stay as written.
 
 <!-- file docs/book/code/data/gone.oro -->
@@ -283,15 +283,15 @@ a part by its number, written out: `divmod(17, 5)[1]` is 2. A pattern is the usu
 names the parts. A position that is computed is refused: the parts may be of different kinds, so
 which kind would it be? And a tuple cannot be
 the set of a *parameter*; a function that wants two values takes two parameters, which is the
-same thing. Tuples of tuples, and tuples stored in tables, come with [chapter 23](tables.md).
+same thing. Tuples of tuples, and tuples stored in tables, come with [chapter 24](tables.md).
 
 ---
 
-## 20.4 One of several
+## 22.4 One of several
 
 A traffic light is red, green or amber. Never two, never none, never a fourth thing.
 
-How would you write that with what you have? [Chapter 16](bits.md)'s answer is an integer: 0 for red, 1
+How would you write that with what you have? [Chapter 18](bits.md)'s answer is an integer: 0 for red, 1
 for green, 2 for amber. It works, and it has every problem a convention has. Nothing stops 3.
 Nothing stops adding a light to a temperature. Nothing tells the reader that 1 means green.
 And when a fourth state is added one day, nothing finds the places that assumed three.
@@ -349,7 +349,7 @@ set of states and a rule for moving between them is a **state machine**, and a v
 
 ---
 
-## 20.5 Every case, or the program is refused
+## 22.5 Every case, or the program is refused
 
 The compiler knows all three members of `Light`, so it can check that a `case` answers for
 each. Forget one:
@@ -466,7 +466,7 @@ oro: seconds, line 6: in argument 1 of io.print_int: a `case` takes apart a valu
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
-`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` ([§20.9](#what-a-variant-becomes)). Compare the two
+`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` ([§22.9](#what-a-variant-becomes)). Compare the two
 numbers and `'on` *is* `'green`: the answer is 25, and nothing in the machine objects. The number is
 the tag's place in its own variant, and it says nothing of which variant. (The compiler did get it
 wrong until 2026-11-29.) So two variants are two sets however alike their members look, and
@@ -474,7 +474,7 @@ a value of one becomes a value of the other only by a `case` that says which mem
 
 ---
 
-## 20.6 A case that carries a value
+## 22.6 A case that carries a value
 
 A shape is a circle with a radius, or a square with a side, or a point with nothing. The
 alternatives do not hold the same information, so each tag says what comes with it:
@@ -635,7 +635,7 @@ This is the shape to copy for anything that comes from outside: one place tests 
 turns it into a variant, and everything after that place holds a `'level`, which cannot be out
 of range, or an `'unknown`, which cannot be subtracted from. (`reading ∈ Int` is any integer at
 all, so the Go compares it as one; the level it becomes is a machine word. No `Tank` is left in
-the Go: [§20.9](#what-a-variant-becomes) shows where it went.)
+the Go: [§22.9](#what-a-variant-becomes) shows where it went.)
 
 A tag alone owes nothing. `'level(250)` is a perfectly good value, of the variant whose levels go
 that high. It is refused only where it is said to be a `Tank`.
@@ -670,7 +670,7 @@ export fn main() {
 oro: main, line 14: in argument 1 of io.print_int: what `'rect` carries in area's parameter s: an integer literal is Int, but Int × Int is required here
 ```
 
-`Int × Int` is how the compiler writes the set of pairs of integers ([§20.11](#why-they-are-called-products-and-sums) says why it is a
+`Int × Int` is how the compiler writes the set of pairs of integers ([§22.11](#why-they-are-called-products-and-sums) says why it is a
 multiplication sign), and 3 is not a pair. A rectangle with a width and no height cannot be
 handed to `area`. With both:
 
@@ -707,7 +707,7 @@ export fn main() {
 
 The message above said *pairs*, and that is the whole of the rule: **a tag still carries one
 value, and two values written in its parentheses are one pair.** `'rect(3, 4)` is
-`'rect((3, 4))`, the tag given [§20.1](#two-answers-at-once)'s pair, and the comma is only a shorter way to write it.
+`'rect((3, 4))`, the tag given [§22.1](#two-answers-at-once)'s pair, and the comma is only a shorter way to write it.
 So a pair that already exists goes in whole, and an arm may take it whole:
 
 <!-- file docs/book/code/data/rect-whole.oro -->
@@ -742,7 +742,7 @@ export fn main() {
 Three spellings of one thing. `'rect(side)` gives the tag a pair by its name. `'rect((7, 8))`
 writes the pair out in its own parentheses: the outer ones are the tag's, the inner ones the
 pair's. `'rect(3, 4)` leaves the inner ones out. In the arm, `p` is the pair, and `p[0]` and
-`p[1]` are its parts by their numbers, as [§20.3](#a-tuple-is-not-a-thing) read one. The declaration may be written
+`p[1]` are its parts by their numbers, as [§22.3](#a-tuple-is-not-a-thing) read one. The declaration may be written
 either way too: `'rect((Int, Int))` is the same set.
 
 The rule reads in both directions, so a circle given two numbers has been given a pair:
@@ -808,7 +808,7 @@ have.
 
 ---
 
-## 20.7 Something or nothing
+## 22.7 Something or nothing
 
 The most useful variant has two cases, and almost every program needs it. Is this character a
 digit, and if so which?
@@ -850,7 +850,7 @@ eventually mistake for an answer.
 
 **`Maybe(T)`** has a parameter: `T` stands for whatever set the `'just` case carries. It is
 one declaration for "an integer or nothing", "a string or nothing", and so on. (A set with a
-parameter is a function from sets to sets; [chapter 10](def.md)'s "a definition is an abbreviation"
+parameter is a function from sets to sets; [chapter 12](def.md)'s "a definition is an abbreviation"
 covers it.)
 
 Most languages answer this question with a special value that every reference may secretly
@@ -913,7 +913,7 @@ func DataFive(v0 int) bool {
 
 No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is that test, and the
 payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
-depends on the run is taken apart inside the choice that made it; [§20.9](#what-a-variant-becomes) looks at it squarely.
+depends on the run is taken apart inside the choice that made it; [§22.9](#what-a-variant-becomes) looks at it squarely.
 
 **The library answers this way.** [Chapter 7](numbers.md) wrote a double as a text, `double.decimal`, and left
 the way back for here. `double.read` gives the double nearest the number a text says. Not every
@@ -1027,7 +1027,7 @@ The program wrote no `'some`, and the message says one: 12 stands for `'some(12)
 is refused in the same words.
 
 This is a rule for arguments, and for nothing else. **An answer says which it is.** A function
-that answers a number on one side and `'none` on the other is refused, as [§20.1](#two-answers-at-once)'s two shapes
+that answers a number on one side and `'none` on the other is refused, as [§22.1](#two-answers-at-once)'s two shapes
 were:
 
 <!-- file docs/book/code/data/no-plain-answer.oro -->
@@ -1043,7 +1043,7 @@ oro: large, line 2: one arm of a choice gives Int and another an Option: no set 
 ```
 
 Write `'some(n)` and it is accepted. The same holds for what a table holds, for a record's field
-([chapter 21](records.md)) and for what a tag carries. The reason is the reader. At a call, the header that says
+([chapter 23](records.md)) and for what a tag carries. The reason is the reader. At a call, the header that says
 `Option` is the one the call names. In a body, an arm that says `n` beside one that says `'none`
 reads as two different sets, and one would have to find the header to learn that it is one. Where
 a `case` will read the value, the word that the `case` matches is written.
@@ -1053,15 +1053,15 @@ One more limit: where `T` is itself an `Option`, nothing is put. A `'none` given
 is the program's to say.
 
 The rule earns its place at the edge of a program. A host is full of functions that take "a text
-or nothing", "a handle or nothing" ([chapter 33](targets.md), [chapter 36](c.md)), and a
+or nothing", "a handle or nothing" ([chapter 35](targets.md), [chapter 38](c.md)), and a
 program that has the text gives it as it is.
 
-Looking something up in a map ([chapter 25](maps.md)) answers with it, and [chapter 26](failures.md)'s failures are the
+Looking something up in a map ([chapter 26](maps.md)) answers with it, and [chapter 27](failures.md)'s failures are the
 same shape with a reason attached to the "nothing".
 
 ---
 
-## 20.8 A pattern is a set
+## 22.8 A pattern is a set
 
 So far a pattern has been a tag. An integer has no tags, and yet the oldest choice in programming
 is a choice on a number. How many days has a month?
@@ -1280,7 +1280,7 @@ Fizz
 
 An arm with a guard takes only some of its pattern's values, so by itself it covers nothing for
 certain. Two guards can cover something together, and that is a claim about arithmetic, which the
-logic of [chapter 28](proofs.md) decides. These two leave out 0:
+logic of [chapter 30](proofs.md) decides. These two leave out 0:
 
 <!-- file docs/book/code/data/no-guard-cover.oro -->
 ```oro
@@ -1521,7 +1521,7 @@ export fn main() {
 7
 ```
 
-A tuple inside a tag is taken apart in the pattern too, as `'rect(w, h)` took [§20.6](#a-case-that-carries-a-value)'s, and a
+A tuple inside a tag is taken apart in the pattern too, as `'rect(w, h)` took [§22.6](#a-case-that-carries-a-value)'s, and a
 guard may ask about its parts.
 A rectangle whose two sides are equal has a name of its own:
 
@@ -1566,7 +1566,7 @@ Here they are ordinary questions about sets, because a type already is one.
 
 ---
 
-## 20.9 What a variant becomes
+## 22.9 What a variant becomes
 
 A variant is not an object, on any target. What is left of one depends on a single question:
 does the compiler know its tag?
@@ -1591,7 +1591,7 @@ func DataFixed() int {
 }
 ```
 
-**The tag is known: nothing is left.** `fixed` is [chapter 9](fn.md)'s rule. The compiler runs
+**The tag is known: nothing is left.** `fixed` is [chapter 11](fn.md)'s rule. The compiler runs
 `area('square(4))`, the `case` sees a square and takes that arm, and `4 * 4` is 16. No tag, no
 test.
 
@@ -1599,7 +1599,7 @@ test.
 depending on `n`, and nobody knows while compiling which. Then the variant is held the cheapest way
 there is: one small integer saying *which case*, numbered in the order the cases were declared, and
 one slot for *what it carries*. Where the `case` that takes it apart follows the choice that made
-it, as in [§20.7](#something-or-nothing)'s `or_zero` and `five`, even those go: the tag chosen by `if n > 4` is that test,
+it, as in [§22.7](#something-or-nothing)'s `or_zero` and `five`, even those go: the tag chosen by `if n > 4` is that test,
 and the payload where the test holds is `n`, so `or_zero` is `if n > 4 { return n }; return 0`.
 Nothing is allocated, there is no pointer to follow, and a host's compiler sees at most two
 ordinary local variables.
@@ -1638,11 +1638,11 @@ func DataCode(v0 int) int {
 
 A light inside a maybe, two `case`s deep, and neither tag is left: each `case` is the test that
 chose its variant, `n == 0` and then `n == 1`, so the program is the two tests and three answers.
-The `'amber` arm had to be written ([§20.5](#every-case-or-the-program-is-refused)), and it is gone from the Go: `signal` never makes an
+The `'amber` arm had to be written ([§22.5](#every-case-or-the-program-is-refused)), and it is gone from the Go: `signal` never makes an
 amber, which the compiler sees when the tag it would test is one of two constants.
 
 Whatever tested `n == 0` already knew which case it was making. That is a law, *a `case` applied
-to a choice is a choice between `case`s*, the one [§12.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
+to a choice is a choice between `case`s*, the one [§14.10](choice-staged.md#a-choice-moves-to-where-it-is-needed) applies to a function chosen by an `if`,
 and the compiler applies it in three steps: a tag chosen by a test is that test; a payload read
 where the test is known is what that arm put there; and two choices on one test, one right after
 the other, are one, so a payload an arm computes is read in that arm.
@@ -1675,7 +1675,7 @@ where `c` is between 48 and 57.
 
 ---
 
-## 20.10 At the program's edge
+## 22.10 At the program's edge
 
 Inside a program a variant is the compiler's own business: local integers, or nothing. Its form
 has to be *fixed* in one place: when an exported function *returns* one, because the caller is
@@ -1723,7 +1723,7 @@ carry.** The tags are numbered in the order they were declared: `'circle` is 0, 
   fills the string and leaves 0 in the integer; `'count(n)` does the opposite; `'quiet`
   leaves both empty.
 
-Two values in a tag are two slots more. [§20.6](#a-case-that-carries-a-value)'s rectangle, made at the edge:
+Two values in a tag are two slots more. [§22.6](#a-case-that-carries-a-value)'s rectangle, made at the edge:
 
 <!-- file docs/book/code/data/rect-edge.oro -->
 ```oro
@@ -1748,7 +1748,7 @@ func DataMake(v0 int, v1 int) (int, int, int, int) {
 ```
 
 Four integers: the tag, the circle's radius, and the rectangle's width and height. The pair
-itself is nowhere, as [§20.3](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
+itself is nowhere, as [§22.3](#a-tuple-is-not-a-thing) promised of every tuple; its parts are two of the results.
 
 So the question "which one is it?" has to be carried: one small integer. The question "what
 is inside?" needs room for the largest possibility. That is all a variant ever costs, here or
@@ -1760,7 +1760,7 @@ have the caller look at the error first. That is a variant spelled as a tuple: t
 where the rule "exactly one of them means something" lives in the programmer's head. Here the
 rule is in the declaration, and the tuple is what the compiler emits to honour it.
 
-On JavaScript the same three functions return `{f0: …, f1: …}`, as [§20.2](#a-tuple-in-a-header)'s tuples did.
+On JavaScript the same three functions return `{f0: …, f1: …}`, as [§22.2](#a-tuple-in-a-header)'s tuples did.
 
 **Into an exported function, a variant does not go.** A caller outside the program would have to
 send the tag and the slots itself, and that is not built:
@@ -1776,7 +1776,7 @@ oro: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int
 ```
 
 Inside the program there is no edge. The same function, not exported, is inlined at each call
-and its variant is handled as [§20.9](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
+and its variant is handled as [§22.9](#what-a-variant-becomes) said; `x ∈ Option(Int)` is a claim each call's argument must meet:
 
 <!-- file docs/book/code/data/sum-param.oro -->
 ```oro
@@ -1798,7 +1798,7 @@ export fn main() {
 
 ---
 
-## 20.11 Why they are called products and sums
+## 22.11 Why they are called products and sums
 
 Count values.
 
@@ -1837,7 +1837,99 @@ is its `case`. [Chapter 4](choice.md) was this chapter with two cases and no pay
 
 ---
 
-## 20.12 What is not here
+## 22.12 A loop's answer may be a pair, or something or nothing
+
+A loop's answer can be any value. A tuple, a variant:
+
+<!-- file docs/book/code/loop/values.oro -->
+```oro
+use io
+
+fn divmod(a ∈ 0..10^6, b ∈ 1..10^6) {
+    loop q = 0, r = a {
+        r >= b -> again(q + 1, r - b)
+        else -> (q, r)
+    }
+}
+
+fn root(n ∈ 0..10^6) {
+    loop r = 0 {
+        r > 1000 -> 'none
+        r * r == n -> 'some(r)
+        r * r > n -> 'none
+        else -> again(r + 1)
+    }
+}
+
+fn show(found) {
+    case found {
+        'some(r) -> io.print_int(r)
+        'none -> io.print_int(-1)
+    }
+}
+
+export fn main() {
+    (q, r) = divmod(17, 5)
+    io.print_int(q)
+    io.print_int(r)
+    show(root(144))
+    show(root(145))
+}
+```
+
+<!-- run go docs/book/code/loop/values.oro -->
+```
+3
+2
+12
+-1
+```
+
+`divmod` is division the way you first learned it: keep taking `b` away, counting, until what
+is left is smaller than `b`. Its exit gives [chapter 22](data.md)'s pair. `root` searches for an exact
+square root and answers `'some(r)` or `'none`: a search is the natural home of [chapter 22](data.md)'s
+"something or nothing".
+
+An inner loop may give several values, which a tuple pattern takes apart before the outer loop
+goes on:
+
+<!-- file docs/book/code/loop/digitsums.oro -->
+```oro
+use io
+
+export fn main() {
+    // the digit sums and the digit counts of 1 to 1000, all at once
+    (sum, count) = loop i = 1, sum = 0, count = 0 {
+        i <= 1000 -> {
+            (s, d) = loop m = i, s = 0, d = 0 {
+                m > 0 -> again(m / 10, s + m % 10, d + 1)
+                else -> (s, d)
+            }
+            again(i + 1, sum + s, count + d)
+        }
+        else -> (sum, count)
+    }
+    io.print_int(sum)
+    io.print_int(count)
+}
+```
+
+<!-- run go docs/book/code/loop/digitsums.oro -->
+```
+13501
+2893
+```
+
+<!-- gen go docs/book/code/loop/digitsums.oro -->
+```
+note: main: 0 of 0 integer operations bounded; 2 of 2 loop(s) proven terminating
+…
+```
+
+`(s, d) = loop …` is [chapter 22](data.md)'s pattern over a loop's value, and `again` after it belongs to the
+outer loop. Both loops stop, `m / 10` shrinking `m` and `i` climbing to 1000.
+
+## 22.13 What is not here
 
 **A variant cannot contain itself.**
 
@@ -1854,7 +1946,7 @@ oro: docs/book/code/data/no-recursive.oro.txt: set List: 'more carries a List, s
 ```
 
 A list, a tree, a document: anything of unbounded size is a *table* here, and a "pointer" to
-another node is a position in that table. [Chapter 23](tables.md) builds one. It is the layout a careful C
+another node is a position in that table. [Chapter 24](tables.md) builds one. It is the layout a careful C
 programmer chooses for speed anyway (everything in one block of memory, no chasing pointers),
 and it keeps the promise that a variant is a tag and a few slots.
 
@@ -1929,10 +2021,10 @@ export fn main() {
 5
 ```
 
-A call with a value of another variant is refused where the two meet, as in [§20.5](#every-case-or-the-program-is-refused): `wait('on)`,
+A call with a value of another variant is refused where the two meet, as in [§22.5](#every-case-or-the-program-is-refused): `wait('on)`,
 with `'on` a `Switch`'s, is *a value of Switch* tested *for a constructor of Light*.
 What is not built is the same header on an `export`. A host calls an entry point with the host's
-own values, a variant would have to arrive as its tag number and its slots ([§20.10](#at-the-program-s-edge) shows that
+own values, a variant would have to arrive as its tag number and its slots ([§22.10](#at-the-program-s-edge) shows that
 form for a result), and that arrangement for a parameter is decided and not built. Until it is,
 an entry point takes the integers or text that say which case is meant, and builds the variant
 inside.
@@ -2024,10 +2116,10 @@ it is written. So a shape made here and a shape made in `shapes` are values of o
 each module's functions take the other's.
 
 The `pub` is what lets the name out. A set declared without it is its module's alone, and
-naming it from another file is refused, as a private function is ([chapter 11](modules.md)). A variant without
+naming it from another file is refused, as a private function is ([chapter 13](modules.md)). A variant without
 `pub` keeps its tags to itself too: with `set Kind = 'small ∪ 'large` in a module `kinds`,
 writing `kinds.'small` outside it is refused, *module kinds defines 'small and does not make it
-`pub`*. And since a block is a module ([chapter 11](modules.md)), a `pub` set declared in a block `tank` of
+`pub`*. And since a block is a module ([chapter 13](modules.md)), a `pub` set declared in a block `tank` of
 this very file is `Level` inside the block and `tank.Level` after its brace.
 
 ---
@@ -2069,4 +2161,4 @@ this very file is `Level` inside the block and `tank.Level` after its brace.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants). What other languages do about it is in [Coming from another language](languages.md#tuples-and-variants).
 
-Next: [chapter 21](records.md), Records. A tuple whose parts have names.
+Next: [chapter 23](records.md), Records. A tuple whose parts have names.

@@ -1,0 +1,13 @@
+use io
+
+fn sum_of_squares(n ∈ 0..1000) (0..10^10) {
+    loop i = 1, s = 0 {
+        i <= n -> again(i + 1, s + i * i)
+        else -> s
+    }
+}
+
+export fn main() {
+    io.print_int(sum_of_squares(3))
+    io.print_int(sum_of_squares(1000))
+}

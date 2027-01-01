@@ -319,7 +319,7 @@ An operation whose grouping does not matter, with a value that changes nothing, 
 The name is worth having because of what it buys. If grouping does not matter, a long join can
 be done in any grouping: left to right, right to left, or in halves on two processors at once,
 and the answer is the same. Every fast algorithm that splits work in two leans on exactly this
-law, and [chapter 23](tables.md) will use it.
+law, and [chapter 24](tables.md) will use it.
 
 Strings are the *plainest* monoid there is: joining obeys those laws and **no others**. With
 numbers, 2 + 3 and 4 + 1 are the same number made two ways. With strings, two different lists
@@ -432,7 +432,7 @@ ABC
 
 86, 69, 78, 73 are V, E, N, I. The `% 26` is what takes X, Y, Z round to A, B, C. The functions
 take a letter's number and not a string because a program cannot yet walk along a string, which
-[§8.8](#so-there-is-no-length-and-no-index-but-there-is) explains; [chapter 23](tables.md) does a whole message, as a table of bytes. As a cipher it kept
+[§8.8](#so-there-is-no-length-and-no-index-but-there-is) explains; [chapter 24](tables.md) does a whole message, as a table of bytes. As a cipher it kept
 secrets from people who could not read at all, and Caesar's successor Augustus is said to have
 used a shift of one.
 
@@ -658,8 +658,8 @@ asks whether two strings are the same object, which equal strings need not be).
 Be clear about how much that is. A program in this language can *produce* any text, and compare
 two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
 last words say where that work goes: "`utf8_encode` gives its bytes". Text that a program must examine
-is handled as a table of bytes ([chapter 23](tables.md)), where length and position are plain integer
-questions with one answer each, and it becomes a `String` at the end, by [§19.2](text-under.md#from-bytes-to-text-and-back)'s operations. The
+is handled as a table of bytes ([chapter 24](tables.md)), where length and position are plain integer
+questions with one answer each, and it becomes a `String` at the end, by [§21.2](text-under.md#from-bytes-to-text-and-back)'s operations. The
 repository's JSON reader and its word counter are written this way.
 
 Why not simply count characters, the one count every host could agree on? It could be done,
@@ -807,4 +807,4 @@ the same
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#text). What other languages do about it is in [Coming from another language](languages.md#text).
 
-Next: [chapter 22](loop.md), `loop`: doing a thing many times, and saying how it ends.
+Next: [chapter 9](loop.md), `loop`: doing a thing many times, and saying how it ends.

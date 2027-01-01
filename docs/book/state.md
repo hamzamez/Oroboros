@@ -1,13 +1,13 @@
-# 24. State
+# 25. State
 
 For twelve chapters nothing has changed. A name is bound once. A string is never altered. A
-table is what it was when it was made. [Chapter 22](loop.md) got repetition without change, by binding
+table is what it was when it was made. [Chapter 9](loop.md) got repetition without change, by binding
 the loop's names afresh each time round.
 
 That discipline bought a great deal: any part of a program can hold any value and be sure of
 it. But some programs are naturally told as a sequence of changes. "Start the count at zero;
 for each word, add one." "Make a row of a thousand zeros; for each number that arrives, mark
-its slot." [Chapter 23](tables.md)'s rule fills a table by saying what each position *is*. It cannot say
+its slot." [Chapter 24](tables.md)'s rule fills a table by saying what each position *is*. It cannot say
 "for each input, go and change position such-and-such", and a great many algorithms are
 that.
 
@@ -33,7 +33,7 @@ docs/book/state.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 24.1 A name that can be written again
+## 25.1 A name that can be written again
 
 <!-- file docs/book/code/state/cell.oro -->
 ```oro
@@ -101,7 +101,7 @@ oro: f, line 3: `:=` writes a `var`, and the place written here, an integer lite
 
 ---
 
-## 24.2 What a cell really is
+## 25.2 What a cell really is
 
 Here is the surprise. A cell does not add anything to the language. It is a way of
 *writing*, and what it stands for is something you already have.
@@ -155,7 +155,7 @@ later `x := n` gave `x` a new value and could not reach back and alter `y`: the 
 `1 + n`. A value you have taken stays the value you took. That is the guarantee of the first
 twelve chapters, and cells do not weaken it.
 
-A cell written inside a loop becomes one of the loop's variables. [Chapter 22](loop.md)'s sum, written
+A cell written inside a loop becomes one of the loop's variables. [Chapter 9](loop.md)'s sum, written
 with a cell:
 
 <!-- file docs/book/code/state/sum.oro -->
@@ -185,7 +185,7 @@ func StateSumTo(v0 int) int {
 }
 ```
 
-The same Go as [chapter 22](loop.md)'s `loop i = 1, s = 0 { … again(i + 1, s + i) … }`. The two
+The same Go as [chapter 9](loop.md)'s `loop i = 1, s = 0 { … again(i + 1, s + i) … }`. The two
 spellings are one program. Use whichever reads better: a second loop variable when a value
 changes on every trip, a cell when it changes on some trips and not others.
 
@@ -297,7 +297,7 @@ export fn main() {
 6
 ```
 
-`p.x := 3` is [chapter 21](records.md)'s `with`, done in program order: it means `p := p with { x : 3 }`, and
+`p.x := 3` is [chapter 23](records.md)'s `with`, done in program order: it means `p := p with { x : 3 }`, and
 `p.y := p.x * 2` reads the `x` just written. Nothing is changed that anyone else could see,
 because only `p`'s own block can name `p`. Every value here is known, so the compiler computed
 the program: `main` prints −2 and 6.
@@ -397,7 +397,7 @@ export fn main() {
 
 What should "the cell" mean inside a function, which is a value and may be called twice, or
 never, or from somewhere else? It means **the cell as it is when the function is called.** That
-is what you would guess, and [chapter 9](fn.md) is why it can be so: the compiler runs the program in
+is what you would guess, and [chapter 11](fn.md) is why it can be so: the compiler runs the program in
 order, so when it reaches `add(1)` it knows what `n` holds at that moment, runs `add`'s body
 there, and `n` moves on. `get()` after it reads what `add` left. Nothing is stored anywhere for
 the two functions to share; each call is simply a few more lines in the order the program is
@@ -414,7 +414,7 @@ func StateMain() {
 
 This is the one place where the language gives you what looks like an object with methods, a
 counter with `add` and `get`, and it costs nothing because it is not one. The limit is the one
-[chapter 9](fn.md) set for every function: the compiler must know, at each call, which function is meant.
+[chapter 11](fn.md) set for every function: the compiler must know, at each call, which function is meant.
 Within that limit `add` may travel. *A function that makes a counter*, below, hands two such
 functions out of the block that declares their cell.
 
@@ -448,7 +448,7 @@ export fn main() {
 `twice` calls its function twice, so `n` is written twice, each write at the moment of its call.
 `twice` knows nothing about cells and needs to know nothing.
 
-A table by a rule, [chapter 23](tables.md)'s `array { e : k ∈ … }`, looks like a function written in braces,
+A table by a rule, [chapter 24](tables.md)'s `array { e : k ∈ … }`, looks like a function written in braces,
 and here it differs from one:
 
 <!-- file docs/book/code/state/table-value.oro -->
@@ -560,7 +560,7 @@ export fn main() {
 
 `=` binds a value that never changes, and here the value is the two functions. `d` is a second name
 for them, and both names reach the one cell. (A second name for a *buffer* is another matter,
-[§24.5](#one-name-that-writes): that one is the contents at the moment it was named.)
+[§25.5](#one-name-that-writes): that one is the contents at the moment it was named.)
 
 In a loop, the cells are the loop's variables, as any cell written in a loop is:
 
@@ -601,7 +601,7 @@ func StateTally(v0 []byte) (int, int) {
 
 Two counters, two integers, and no trace of a record or of `bump`.
 
-**What it may not do** is what no function may do ([§9.10](fn.md#functions-as-arguments-and-as-results)): be something the *run* decides. The
+**What it may not do** is what no function may do ([§11.10](fn.md#functions-as-arguments-and-as-results)): be something the *run* decides. The
 compiler opens each call of `a.bump()` where it stands, so it has to know which counter `a` is.
 Choose one by a value the program is given:
 
@@ -620,7 +620,7 @@ oro: pick, line 9: which function a choice gives is not known before the program
 ```
 
 "Apply it in each arm" is the cure: put `c.bump(); c.value()` inside each arm of the `if`, where
-which counter it is, is known. And an entry point may not answer one, for the reason [§9.10](fn.md#functions-as-arguments-and-as-results) gave: the
+which counter it is, is known. And an entry point may not answer one, for the reason [§11.10](fn.md#functions-as-arguments-and-as-results) gave: the
 host would have to hold it.
 
 <!-- part docs/book/code/state/no-answered-counter.oro -->
@@ -672,7 +672,7 @@ is.
 
 ---
 
-## 24.3 Building a table in place
+## 25.3 Building a table in place
 
 A cell holds a number or a string. When a `var` is given a table, it becomes something
 stronger: a **buffer**, which can be written one position at a time.
@@ -705,7 +705,7 @@ func StateSquares(v0 int) []int {
 }
 ```
 
-- **`var b := array { 0 : _ ∈ 0..n-1 }`** makes a buffer of `n` zeros. It is [chapter 23](tables.md)'s
+- **`var b := array { 0 : _ ∈ 0..n-1 }`** makes a buffer of `n` zeros. It is [chapter 24](tables.md)'s
   rule, "the value at every position is 0". The `_` is a name you write when you do not need
   the name: the rule does not depend on the position.
 - **`b[i] := i * i`** is a **store**: put this value at position `i`.
@@ -830,7 +830,7 @@ export fn main() {
 ```
 
 Now the empty text at position 1 is one the program wrote. The rule is the same for every
-kind: a buffer of flags is made of `false`, as [§24.7](#the-sieve)'s sieve will make its own, and a buffer
+kind: a buffer of flags is made of `false`, as [§25.7](#the-sieve)'s sieve will make its own, and a buffer
 of pairs of `(0, 0)`.
 
 And once made, a buffer holds one kind. A store of another is refused at the store:
@@ -856,7 +856,7 @@ of the wrong thing, so it names both ends and leaves the choice to you.
 
 ### A buffer filled from what is known
 
-[Chapter 22](loop.md) said that a loop whose every value is known is run while compiling. A loop that
+[Chapter 9](loop.md) said that a loop whose every value is known is run while compiling. A loop that
 writes a buffer is no exception, as long as nothing it reads comes from the run:
 
 <!-- file docs/book/code/state/squares-known.oro -->
@@ -901,7 +901,7 @@ and what ships is the table.
 
 ### A store's position must be inside, too
 
-[Chapter 23](tables.md)'s rule for reading, "`t[i]` only where `i` is proven a position", is the rule for
+[Chapter 24](tables.md)'s rule for reading, "`t[i]` only where `i` is proven a position", is the rule for
 writing as well, with more at stake: reading past the end leaks a secret, and writing past
 the end corrupts whatever is there.
 
@@ -961,11 +961,11 @@ oro: histogram, line 7: h[`…`] is an indexing, and `…` < len(h) is false her
   false at: i = 11
 ```
 
-`histogram` is a definition, so it is checked where it is unfolded ([§10.3](def.md#a-definition-is-unfolded-not-stored)), here at one table
+`histogram` is a definition, so it is checked where it is unfolded ([§12.3](def.md#a-definition-is-unfolded-not-stored)), here at one table
 written out. The compiler reads that table's values, 1 to 10, and 10 has no position in `h`.
 Drop the 10 and this program compiles as it stands, because every value written is a digit. A
 test inside the loop says it for every table, whatever the caller passes. So does a set in the
-header, the one [§23.3](tables.md#walking-a-table) put on a table:
+header, the one [§24.3](tables.md#walking-a-table) put on a table:
 
 <!-- file docs/book/code/state/digits.oro -->
 ```oro
@@ -1025,7 +1025,7 @@ oro: main, line 12: histogram's parameter t is in Array(0..9), and is given a va
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
 promise about every value, not about the ones a body happens to read.
 
-A function may write a buffer as [§24.2](#what-a-cell-really-is)'s `add` wrote a cell, and means the buffer as it is when
+A function may write a buffer as [§25.2](#what-a-cell-really-is)'s `add` wrote a cell, and means the buffer as it is when
 it is called:
 
 <!-- file docs/book/code/state/count.oro -->
@@ -1108,7 +1108,7 @@ copied: `h` is written in place, as in the loop above.
 
 ### A buffer of rows
 
-A buffer's elements may be tables ([§23.11](tables.md#lists-records-and-grids-from-tables)). What is stored is then a whole row. A single number inside a
+A buffer's elements may be tables ([§24.11](tables.md#lists-records-and-grids-from-tables)). What is stored is then a whole row. A single number inside a
 row is not a place you can write:
 
 <!-- file docs/book/code/state/no-cell.oro -->
@@ -1175,7 +1175,7 @@ integers of any size: ask for row 100 and its middle number has thirty digits.
 
 ---
 
-## 24.4 Freezing
+## 25.4 Freezing
 
 A buffer lives in a **scope**: the block of braces in which its `var` was declared. When the
 scope ends and the buffer is given as its value, the buffer becomes a table. It is **frozen**.
@@ -1283,7 +1283,7 @@ The order is fixed, and there is no way back.
 
 ---
 
-## 24.5 One name that writes
+## 25.5 One name that writes
 
 A buffer changes, and a value never does. What happens where the two meet, when a buffer is
 given a second name? Here is the program the rule forbids:
@@ -1316,7 +1316,7 @@ either being wrong on its own:
 ```
 
 Two names for one changeable thing is called **aliasing**. Every "who changed my list?" bug
-is this. [§24.2](#what-a-cell-really-is) said `y = x` takes a value that then stays put, and that has to hold
+is this. [§25.2](#what-a-cell-really-is) said `y = x` takes a value that then stays put, and that has to hold
 for tables as well. With a number it is free: the number is copied. With a million-element
 buffer there are only three choices. Copy it (slow, and silently so). Let the two names share
 it (the bug above). Or say that `d` is the contents *as they were*, and refuse any read of `d`
@@ -1423,7 +1423,7 @@ call sees the buffer as it is at that moment: 5, then 5 + 6, then 0 + 6.
 
 ---
 
-## 24.6 Lending a buffer
+## 25.6 Lending a buffer
 
 A function that only reads a buffer takes it like any table. A function that *writes* one
 has to say so in its header:
@@ -1487,7 +1487,7 @@ bottom. Everything below `i` is already in order when `sink` starts, so one valu
 into place keeps it in order.
 
 The swap is three lines and a name, `tmp`. `tmp = b[j]` takes the *value* at `j`, a number,
-which stays what it was when `b[j]` is overwritten on the next line: [§24.2](#what-a-cell-really-is) again.
+which stays what it was when `b[j]` is overwritten on the next line: [§25.2](#what-a-cell-really-is) again.
 
 `sink`'s first arm is its guard and its proof: below it `0 < j` and `j < len(b)`, so both
 `b[j]` and `b[j - 1]` are positions.
@@ -1547,7 +1547,7 @@ digit it put 34 of them somewhere else than its stable sort did. `sort.by` is wr
 language, a merge sort (one step merges two sorted halves, the left one winning a tie), so it is
 one program on every target, and its answer is the program's.
 
-And `sort.by` sorts a table of anything ([§23.6](tables.md#functions-over-tables)), since all it ever does with an element is move it and hand
+And `sort.by` sorts a table of anything ([§24.6](tables.md#functions-over-tables)), since all it ever does with an element is move it and hand
 it to your order. People, by the year they were born:
 
 <!-- file docs/book/code/state/by-year.oro -->
@@ -1576,7 +1576,7 @@ Alan 1912
 
 The order you give must *be* one: `x % 10 - y % 10 + 1`, which says that 13 comes after 13, is refused at
 the call. And the sort's header promises what a sort is, the same elements in your order, so a program
-may rely on it without looking. [Chapter 29](induction.md) reads that header, and has `sort.places`, which promises
+may rely on it without looking. [Chapter 31](induction.md) reads that header, and has `sort.places`, which promises
 the order of ties as well.
 
 **A function that is given its set may ask about it.** Does anything occur twice in a table? Of any table, by
@@ -1632,7 +1632,7 @@ oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is give
 ```
 
 Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running
-program, so neither is a question about one. [Chapter 30](every-set.md) asks a set more than what it is a part of: whether it
+program, so neither is a question about one. [Chapter 32](every-set.md) asks a set more than what it is a part of: whether it
 is a record, and of which fields.
 
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
@@ -1652,7 +1652,7 @@ export fn both(n ∈ 0..100) (Int) {
 oro: both, line 5: one place is lent to one call of mix twice (ADR 0205, P2)
 ```
 
-Inside `mix`, `a` and `c` would be two names for one buffer: [§24.5](#one-name-that-writes)'s alias, arriving through
+Inside `mix`, `a` and `c` would be two names for one buffer: [§25.5](#one-name-that-writes)'s alias, arriving through
 the parameter list.
 
 <!-- run browser docs/book/code/state/insertion.oro -->
@@ -1683,7 +1683,7 @@ sorted
 
 ### A part of a buffer, lent
 
-[Chapter 23](tables.md)'s `t[lo:hi]` is the part of a table from `lo` up to `hi`. A part of a buffer can be lent as a buffer can, and
+[Chapter 24](tables.md)'s `t[lo:hi]` is the part of a table from `lo` up to `hi`. A part of a buffer can be lent as a buffer can, and
 then what the function stores, it stores in that part:
 
 <!-- file docs/book/code/state/rotate.oro -->
@@ -1849,7 +1849,7 @@ export fn run() (Int) {
 oro: run, line 5: one place is lent to one call of both twice (ADR 0205, P2)
 ```
 
-A function given beside the cell may read and write *another* cell, by [§24.2](#what-a-cell-really-is)'s rule: its writes
+A function given beside the cell may read and write *another* cell, by [§25.2](#what-a-cell-really-is)'s rule: its writes
 happen when `inc` calls it.
 
 <!-- file docs/book/code/state/lambda-writes.oro -->
@@ -1888,7 +1888,7 @@ export fn run() (Int) { apply(inc, 7) }
 oro: apply, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
 ```
 
-This is also how a function that writes a cell carries a claim. [§24.2](#what-a-cell-really-is)'s `twice` was handed a
+This is also how a function that writes a cell carries a claim. [§25.2](#what-a-cell-really-is)'s `twice` was handed a
 function writing `n`; give that function a header and it is refused:
 
 <!-- file docs/book/code/state/no-claimed-cell.oro.txt -->
@@ -1976,9 +1976,9 @@ showed; at an export the caller is a host, and the header is what it reads.
 
 ---
 
-## 24.7 The sieve
+## 25.7 The sieve
 
-[Chapter 22](loop.md) tested one number for primality by trial division. To find *all* the primes up to
+[Chapter 9](loop.md) tested one number for primality by trial division. To find *all* the primes up to
 a limit there is a far better way, published by Eratosthenes of Cyrene around 240 BC, and it
 is the classic scatter.
 
@@ -2043,11 +2043,11 @@ remainders. It only works because a store can land anywhere: crossing out the mu
 writes positions 49, 56, 63, …, scattered across the table.
 
 Two sentences above were reasons, why `cross` may start at `i * i` and why `sieve` may stop early, and you
-took them on trust. [Chapter 29](induction.md) ends with this program and a proof of both.
+took them on trust. [Chapter 31](induction.md) ends with this program and a proof of both.
 
 ---
 
-## 24.8 A buffer and a count
+## 25.8 A buffer and a count
 
 Often you do not know in advance how many values you will produce. Make the buffer as big as
 it could need to be, and keep a cell saying how much of it is used:
@@ -2084,7 +2084,7 @@ export fn main() {
 ```
 
 A buffer `b` and a cell `n`, side by side. Each even value is stored at position `n`, and
-`n` goes up. The exit gives both, as [chapter 20](data.md)'s tuple: the table and how much of it means
+`n` goes up. The exit gives both, as [chapter 22](data.md)'s tuple: the table and how much of it means
 anything. The first arm stops when the input is used up *or the buffer is full* (`n >= 10`),
 and that second half is what proves `b[n]` is a position.
 
@@ -2134,6 +2134,34 @@ is emitted the record is gone, and `items` is one buffer, made once.
 
 ---
 
+## 25.9 A loop with no variable
+
+A loop's body may be any one expression that says `again` where it ends ([chapter 10](loop-trust.md)). So a
+loop needs no variable when what changes is somewhere else, in a cell. This one counts down:
+
+<!-- file docs/book/code/loop/countdown.oro -->
+```oro
+use io
+
+export fn main() {
+    var left := 3
+    loop {
+        if left > 0 { io.print_int(left); left := left - 1; again() } else { io.print_int(0) }
+    }
+}
+```
+
+<!-- run go docs/book/code/loop/countdown.oro -->
+```
+3
+2
+1
+0
+```
+
+`loop { … }` has nothing after the word, and `again()` takes nothing. The `if` is the body:
+one side ends in `again()`, the other is the loop's answer.
+
 ## What to remember
 
 - **`x = e` says what `x` is. `var x := e` makes a cell, and `x := e` writes it.** Only a
@@ -2168,5 +2196,5 @@ is emitted the record is gone, and `items` is one buffer, made once.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state). What other languages do about it is in [Coming from another language](languages.md#state).
 
-Next: [chapter 25](maps.md), Maps. A table whose positions are not 0, 1, 2 but whatever you
+Next: [chapter 26](maps.md), Maps. A table whose positions are not 0, 1, 2 but whatever you
 choose: a number, a word.

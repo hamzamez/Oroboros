@@ -53,7 +53,7 @@ func TestWhatAProofRestsOnIsInItsText(t *testing.T) {
 	}
 	apart := map[reflect.Type]map[string]string{
 		reflect.TypeFor[Func](): {
-			"unasked onRung holds words made fusedMasks assumes facts taken exactDemand saidNew keyStride exactResults undecided origin predictedE ResultTok never last remembers bodies tag carries numTables same": "found of the function after it is proven, or by the proof itself of what the text says",
+			"unasked makes onRung holds words made fusedMasks assumes facts taken exactDemand saidNew keyStride exactResults undecided origin predictedE ResultTok never last remembers bodies tag carries numTables same": "found of the function after it is proven, or by the proof itself of what the text says",
 			"ParamNames Unjoined Unsaid Within Every spared": "for the words of a refusal",
 			"Unrun Process ranNodes marks elemMarks claims":  "asked of the function whether its proof is stored or not",
 			"EndsAsked":     "a question not put again: a loop in it is left unproven, which no proof rests on",

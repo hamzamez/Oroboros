@@ -117,7 +117,12 @@ func Rel(o Op) string          { return cmpRel[o] }
 // Finish is the function the statements made, typed and canonical.
 func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err error) {
 	sig, tg := b.sig, b.tg
-	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process}
+	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process, makes: b.sorts}
+	defer func() { // its values are about to be numbered again
+		if f != nil {
+			f.makes = nil
+		}
+	}()
 	f.claims, f.copies, f.rows = claimsOwed(f), b.copies, b.rows
 	var declared []string
 	if sig != nil {

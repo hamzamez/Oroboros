@@ -317,7 +317,7 @@ func constantsOf(r *Region, yield func(int64)) {
 }
 
 func (b *Builder) told(params []V, body *Region, near []*big.Int) (out []hostTold) {
-	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
+	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body), makes: b.sorts}
 	typeFunc(b.tg, f, b.decl, b.declared())
 	for seed := uint64(1); seed <= hosts; seed++ {
 		r, ran, err := runAgainst(b.tg, f, seed, false, near)

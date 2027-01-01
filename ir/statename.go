@@ -56,7 +56,7 @@ func (b *Builder) ReadsOf(params []V, body *Region) map[V]string {
 	if !StatesOn {
 		return nil
 	}
-	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
+	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body), makes: b.sorts}
 	typeFunc(b.tg, f, b.decl, b.declared())
 	nameStates(b.tg, f, true)
 	made := map[State]string{}

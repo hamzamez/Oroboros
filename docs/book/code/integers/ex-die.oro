@@ -1,0 +1,9 @@
+use io
+
+set Die = 1..6
+
+fn opposite(d ∈ Die) (Die) { 7 - d }
+
+export fn main() {
+    io.print_int(opposite(2))
+}

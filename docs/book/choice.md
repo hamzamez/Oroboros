@@ -623,5 +623,5 @@ no
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#choice).
 
-Next: [chapter 10](integers.md), Integers: the whole numbers, and how the compiler knows that a
+Next: [chapter 5](integers.md), Integers: the whole numbers, and how the compiler knows that a
 division by 0 is coming.

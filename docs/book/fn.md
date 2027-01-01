@@ -1,4 +1,4 @@
-# 5. `fn`
+# 7. `fn`
 
 The book builds the language one brick at a time, and this is the first. A program is made of seven
 kinds of thing ([spec/state.md §1](../spec/state.md)): a name, an integer, a numeral, a string,
@@ -23,13 +23,13 @@ oro stage -target=tutorial apply.oro
 Three things about that line.
 
 - **`export fn name() { … }`** is only scaffolding here. A file holds named things, `oro stage` prints
-  the exported ones, and naming is [chapter 6](def.md). `export fn one() { e }` is a function of
+  the exported ones, and naming is [chapter 8](def.md). `export fn one() { e }` is a function of
   nothing whose body is `e`, so its output reads `fn() { … }` with what `e` became inside.
 - **`tutorial` is a target that exists to teach**
   ([targets/tutorial.oro](../../targets/tutorial.oro)). It supplies arithmetic, and six names we
   know nothing about: `f` and `g` take one argument, `h` takes two, and `x()`, `y()`, `z()` stand
   for a value from outside. The compiler cannot run them, so they stay in the output and show
-  its *shape*. It also has `shout`, which has a side effect, for [§5.11](#how-often-is-an-argument-evaluated).
+  its *shape*. It also has `shout`, which has a side effect, for [§7.11](#how-often-is-an-argument-evaluated).
 - **A file whose name begins `no-` is meant to be refused**, and its refusal is printed. One the
   *reader* refuses, before any meaning is involved, ends in `.oro.txt`.
 
@@ -38,7 +38,7 @@ Checked 2026-12-23.
 
 ---
 
-## 5.1 A function is a value
+## 7.1 A function is a value
 
 ```oro
 fn(n) { n * n }
@@ -72,7 +72,7 @@ There is nothing to run until somebody calls it. Two things to notice.
 - `fn square(n) { … }` and `square = fn(n) { … }` are the same declaration in two spellings. A
   named function is a name and a function; the function has no name of its own.
 - `make` is a function whose value is a function. Functions can be made, passed and returned like
-  any value, which is [§5.10](#functions-as-arguments-and-as-results).
+  any value, which is [§7.10](#functions-as-arguments-and-as-results).
 
 This is the λ of Alonzo Church's λ-calculus, `λn. n × n`, with the binder spelled `fn` and the body
 in braces. Church published it in 1936 as an answer to a question in logic, what it means for a
@@ -80,7 +80,7 @@ function to be computable at all, a few months before Alan Turing, who then came
 him, answered the same question with a machine. Nobody had a computer to run either on. Every programming language since
 has had Church's two ideas in it somewhere; this one has almost nothing else.
 
-## 5.2 Applying it
+## 7.2 Applying it
 
 Put arguments in parentheses after a function:
 
@@ -128,7 +128,7 @@ down, and that is what would be emitted.
 - `pair(2, 3)` went the same way: the name stands for its function, and the function was called.
   **Calling a function you defined leaves no call.**
 
-## 5.3 What is computed, and what waits
+## 7.3 What is computed, and what waits
 
 <!-- file docs/book/code/fn/fold.oro -->
 ```oro
@@ -161,12 +161,12 @@ fn() { 18446744073709551616 }
   every host function wait the same way: only the host knows what they do.
 - **Computing ahead of time never changes an answer**,
   and `7 / 0` has none, so it is left as written. What `oro` shows here is not what runs: compiled
-  for a target, `7 / 0` is refused, since dividing by zero is not defined ([chapter 10](integers.md), [§10.7](integers.md#dividing-by-zero)).
+  for a target, `7 / 0` is refused, since dividing by zero is not defined ([chapter 5](integers.md), [§6.2](refusals.md#dividing-by-zero)).
 
 `unknown` did something worth a second look. The argument `x()` was not copied into both places
-`n` stands; it was bound once, as `n = x()`. [§5.11](#how-often-is-an-argument-evaluated) is about exactly when that happens.
+`n` stands; it was bound once, as `n = x()`. [§7.11](#how-often-is-an-argument-evaluated) is about exactly when that happens.
 
-## 5.4 Parameters
+## 7.4 Parameters
 
 A parameter is a **name**: a letter or `_`, then letters, digits and `_`, with an optional final
 `?`. Letters are Unicode's, and case distinguishes names without meaning anything.
@@ -255,7 +255,7 @@ oro: docs/book/code/fn/no-qualified.oro.txt: line 1: "." in a λ's parameters, w
 What a parameter may carry is **a set**, after `∈`: the parameter says which values it accepts,
 and a result in parentheses after the parameters says which values the function gives. A function
 written without a name carries them as one written with a name does, since the two differ only by
-the name ([chapter 6](def.md)):
+the name ([chapter 8](def.md)):
 
 <!-- file docs/book/code/fn/claimed.oro -->
 ```oro
@@ -276,7 +276,7 @@ fn() { 8 }
 that each argument is in its parameter's set and that the body gives a result in the result's set,
 for every argument the parameter accepts, and refuses the program where it cannot. The tutorial
 target shows only what is left to run; what a set is, and how a claim is checked on a real target, is
-[chapter 10](integers.md)'s ([§10.12](integers.md#a-header-carries-claims)).
+[chapter 5](integers.md)'s ([§6.5](refusals.md#a-header-carries-claims)).
 
 And the body is always in braces. There is no `fn(n) n * n` and no arrow form:
 
@@ -302,7 +302,7 @@ nothing_of =
 fn(n) { () }
 ```
 
-## 5.5 Bound and free
+## 7.5 Bound and free
 
 Inside a body, a name is **bound** if a `fn` around it has it as a parameter, and **free**
 otherwise.
@@ -349,7 +349,7 @@ export fn run() { 7 }
 oro: docs/book/code/fn/no-typo.oro: in never_called, line 1: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
-## 5.6 Shadowing, and what a name really is
+## 7.6 Shadowing, and what a name really is
 
 An inner `fn` may use a name an outer one already uses. From there inward, the inner one is meant.
 
@@ -446,7 +446,7 @@ fn() { fn(plus) { 3 } }
 Shadowing is legal in source and occasionally reads well. If you did it by accident, it is a bug
 that reads as correct code; prefer distinct names.
 
-## 5.7 A name means what it meant where it was written
+## 7.7 A name means what it meant where it was written
 
 Here is the shape that breaks a careless implementation of functions:
 
@@ -488,7 +488,7 @@ written, never where it happens to be called, and two variables cannot be confus
 spelling. This is *lexical scope*, and it is the rule in every language you are likely to use
 today.
 
-## 5.8 Arity is exact
+## 7.8 Arity is exact
 
 <!-- file docs/book/code/fn/no-few.oro -->
 ```oro
@@ -554,7 +554,7 @@ fn() { fn(b) { h(1, b) } }
 `f(1)(2)` applies `f` to `1` and the result to `2`. Given only the first argument, a function is
 left that remembers it.
 
-## 5.9 The compiler runs a body before its inputs exist
+## 7.9 The compiler runs a body before its inputs exist
 
 Most languages leave a function's body alone until the function is called with real values. Here
 the compiler runs the body of each `export` *without* them:
@@ -577,7 +577,7 @@ fn(n) { v = n * n; v * v }
 ```
 
 Nobody has called `run`. The compiler ran its body anyway, with `n` standing for *whatever
-integer arrives*. The inner function was called, as [§5.2](#applying-it)'s was; the multiplication could not be
+integer arrives*. The inner function was called, as [§7.2](#applying-it)'s was; the multiplication could not be
 done without `n`, so it was written down. This is the most important thing to understand about
 the language:
 
@@ -635,7 +635,7 @@ applied =
 fn() { f(3) }
 ```
 
-## 5.10 Functions as arguments, and as results
+## 7.10 Functions as arguments, and as results
 
 A function is a value, so it can be an argument. Every example below is a small higher-order
 function, used, and gone.
@@ -708,7 +708,7 @@ None of these says anything about types. `twice`, `compose` and `id` work at wha
 given, because each call is run with what it was given; that is all of generic programming here,
 and it has no syntax.
 
-[Chapter 6](def.md) ends by spending this: with nothing but functions and their names it builds booleans,
+[Chapter 8](def.md) ends by spending this: with nothing but functions and their names it builds booleans,
 pairs, numbers and lists, as Church did, and none of them is left when staging is done.
 
 ### A function that would survive
@@ -763,7 +763,7 @@ oro: apply, line 1: its parameter k states no set: a compiled entry point is cal
 ```
 
 An entry point's header is all its callers have, so each of its parameters must state a set
-([chapter 1](tour.md) [§1.6](tour.md#functions-vanish-unless-the-compiler-keeps-one)). A set of functions can be written ([chapter 22](proofs.md)), but not here: a host has none of
+([chapter 1](tour.md) [§1.6](tour.md#functions-vanish-unless-the-compiler-keeps-one)). A set of functions can be written ([chapter 25](proofs.md)), but not here: a host has none of
 this language's functions to pass. `twice`, above, takes a function and is fine. It is not an entry point, and
 every call of it is one the compiler runs itself.
 
@@ -777,14 +777,14 @@ compiled as one, and is no value of the program's:
 
 - a λ at a host's callback parameter, applied only during the call, as Go's `strings.Map` applies its
   mapping to each character and a sort its comparator, on every target
-  ([chapter 27](targets.md), [§27.6](targets.md#a-function-the-host-calls));
+  ([chapter 30](targets.md), [§30.6](targets.md#a-function-the-host-calls));
 - a window procedure, a λ at a field of a struct that Windows calls with each message
-  ([chapter 30](c.md), [§30.7](c.md#a-function-windows-calls)).
+  ([chapter 33](c.md), [§33.7](c.md#a-function-windows-calls)).
 
 Both are written where the host takes them, so nothing has to remember a run-time value the host
 cannot see: what the λ reads from around it is handed to the host's function along with it.
 
-## 5.11 How often is an argument evaluated?
+## 7.11 How often is an argument evaluated?
 
 Once. Every argument is evaluated exactly once, where it is written, left to right, before the
 function's body starts, whether the body uses it twice, once or never. That is the rule most
@@ -882,12 +882,12 @@ once, where you wrote it.
 runs, because it was written as an argument and arguments are evaluated. An `if` does not evaluate
 the branch it does not take; a function you wrote to stand for an `if` evaluates all of its
 arguments. Purity is one declared bit on each of the target's operations, and
-[chapter 9](effects.md) is about it.
+[chapter 11](effects.md) is about it.
 
 ### What a line says, it owes
 
 There is one more thing an argument can do besides compute and have an effect: it can *require*
-something. A division requires a divisor that is not zero ([chapter 10](integers.md)). Where is that owed, if the
+something. A division requires a divisor that is not zero ([chapter 5](integers.md)). Where is that owed, if the
 value is never used?
 
 <!-- file docs/book/code/fn/no-owed.oro -->
@@ -919,7 +919,7 @@ A refusal like this one has four lines.
 
 The last two are there when the compiler finds such values and can run the function at them, which is
 often and not always. Where they are missing, read `known:`. The fix is to make that line say more, or to
-change the program. ([Chapter 21](claims.md) is about how the compiler uses what it knows, and about the case where
+change the program. ([Chapter 24](claims.md) is about how the compiler uses what it knows, and about the case where
 the last line says the opposite.)
 
 `first` throws its second argument away, and the program is refused all the same. The division
@@ -947,7 +947,7 @@ functions away, and a false statement could hide for ever in a line whose value 
 to need. So: **a line owes what it says, where it says it, read or not.** Deleting the line is
 how you stop owing it.
 
-## 5.12 A block is a function, applied
+## 7.12 A block is a function, applied
 
 [Chapter 1](tour.md) showed blocks binding names, `n = e`, with no keyword. Here is what that is:
 
@@ -988,15 +988,15 @@ fn() { n = h(3, 3); h(n, n) }
 
 **`{ n = e; body }` is `fn(n) { body }(e)`.** The first two are the same program, and print the same.
 A block is not a second binding construct; it is how an applied function is written when you want
-the name first. Everything [§5.11](#how-often-is-an-argument-evaluated) said about arguments is therefore true of bindings.
+the name first. Everything [§7.11](#how-often-is-an-argument-evaluated) said about arguments is therefore true of bindings.
 
 - `in_sequence`: each binding sees the ones before it, because each is a function applied inside
   the one before.
 - `rebound`: `a = g(a)` does not change `a`. It is a new, inner `a`, shadowing the outer one as in
-  [§5.6](#shadowing-and-what-a-name-really-is); and since each is pure and used once, they are printed as `g(f(1))`.
+  [§7.6](#shadowing-and-what-a-name-really-is); and since each is pure and used once, they are printed as `g(f(1))`.
 - `a_statement`: an expression on a line of its own is a binding whose name nobody reads. That is
   all of sequencing; there is no `;` operator with a meaning of its own. `shout(1)` stays because
-  it has an effect; a pure statement would vanish, after owing what it says ([§5.11](#how-often-is-an-argument-evaluated)).
+  it has an effect; a pure statement would vanish, after owing what it says ([§7.11](#how-often-is-an-argument-evaluated)).
 - `a_pair`: a tuple on the left takes a tuple apart.
 - `a_local_fn`: a function bound in a block is a local function. It was used twice and is gone.
 
@@ -1037,7 +1037,7 @@ oro: docs/book/code/fn/no-local-later.oro: in run, line 2: second is not bound �
 
 Swap the two lines and it compiles. Languages differ on this. Scheme's `let` works this way and its
 `letrec` lets the bindings see each other; ML makes the same choice with `let` and `let rec`. This
-language has only the first, for a reason [§6.8](def.md#a-definition-may-not-mention-itself) gives.
+language has only the first, for a reason [§8.8](def.md#a-definition-may-not-mention-itself) gives.
 
 ### Where a newline falls
 
@@ -1072,7 +1072,7 @@ effect until it is applied, so a statement whose value is one can only be a mist
 refused where it was written.
 Inside parentheses a newline is only space, so arguments wrap freely, as `arguments_wrap` does.
 
-## 5.13 A function cannot call itself
+## 7.13 A function cannot call itself
 
 A `fn` has no name inside its own body, so it has no way to mention itself. The classical way
 round that is to pass a function to itself:
@@ -1093,11 +1093,97 @@ seed of the famous Y combinator, which wraps the same self-application around a 
 it recursion in a calculus that has none. Since the compiler runs the program, a program that
 never finishes being run is one that cannot be compiled, and the compiler stops when its calls are
 nested too deep and says which function it was calling. A *named* function that mentions
-its own name is refused before staging starts ([chapter 6](def.md)). Repetition is `loop`, not
-self-reference. ([Chapter 23](induction.md) has functions that do mention themselves. They belong to proofs, and no
+its own name is refused before staging starts ([chapter 8](def.md)). Repetition is `loop`, not
+self-reference. ([Chapter 26](induction.md) has functions that do mention themselves. They belong to proofs, and no
 program ever runs one.)
 
 ---
+
+## 7.14 A λ carries a header
+
+(This section uses sets, `0..9`, which [chapter 5](integers.md) introduces. It stands here until this
+chapter is divided.)
+
+**A λ carries a header too**, and it means what the same header means on a definition: a λ and a
+definition differ only by a name ([chapter 8](def.md)), so the compiler gives the λ one, *the λ at
+line 1* in a message, and checks it as one. Its result is a claim about every argument its
+parameters accept, not about the one it is applied to. 1 is in `0..9`; `n` is not, for every `n`:
+
+<!-- file docs/book/code/integers/no-lambda-result.oro -->
+```oro
+export fn run() (Int) { fn(n ∈ Int) (0..9) { n }(1) }
+```
+
+<!-- gen go docs/book/code/integers/no-lambda-result.oro -->
+```
+oro: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]
+…
+```
+
+and its parameter's set is an obligation where it is applied:
+
+<!-- file docs/book/code/integers/no-lambda-arg.oro -->
+```oro
+export fn run() (Int) { fn(d ∈ 0..9) (Int) { d * 2 }(10) }
+```
+
+<!-- gen go docs/book/code/integers/no-lambda-arg.oro -->
+```
+oro: run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10
+```
+
+A λ sees the names around it. A name it sees is, for its claim, a parameter it did not write, and
+the claim is decided for every value that name may have: a parameter of the definition around it
+has its set, so here `k` is in `0..5`, and `n + k` is in `0..14` for every `n` and every `k`:
+
+<!-- file docs/book/code/integers/lambda.oro -->
+```oro
+export fn run(k ∈ 0..5) (Int) {
+    fn(n ∈ 0..9) (0..14) { n + k }(3)
+}
+```
+
+<!-- gen go docs/book/code/integers/lambda.oro -->
+```go
+func IntegersRun(v0 int) int {
+    return (3 + v0)
+}
+```
+
+Any other name it sees has no set there (the λ is lifted over the names it sees,
+and only the definition's parameters bring their sets), so a claim that holds only by what the
+body around it computed is refused, though `j` is `k + 1` and so in `1..6`:
+
+<!-- file docs/book/code/integers/no-lambda-context.oro -->
+```oro
+export fn run(k ∈ 0..5) (Int) {
+    j = k + 1
+    fn(n ∈ 0..9) (0..15) { n + j }(3)
+}
+```
+
+<!-- gen go docs/book/code/integers/no-lambda-context.oro -->
+```
+oro: the λ at line 3: the body does not establish 0 <= result && result <= 15; its result is [-inf, +inf]
+…
+```
+
+Say what the claim rests on, as a parameter with its set, and pass the value:
+
+<!-- file docs/book/code/integers/lambda-context.oro -->
+```oro
+export fn run(k ∈ 0..5) (Int) {
+    j = k + 1
+    fn(n ∈ 0..9, i ∈ 1..6) (0..15) { n + i }(3, j)
+}
+```
+
+<!-- gen go docs/book/code/integers/lambda-context.oro -->
+```go
+func IntegersRun(v0 int) int {
+    return (3 + (v0 + 1))
+}
+```
 
 ## What to remember
 
@@ -1122,7 +1208,7 @@ program ever runs one.)
 - **A block is a function applied**: `{ n = e; body }` is `fn(n) { body }(e)`. A statement is a
   binding nobody reads.
 - **A function, named or not, may carry a header**, saying what its parameters and result are.
-  That is [chapter 10](integers.md)'s.
+  That is [chapter 5](integers.md)'s.
 - **Integer arithmetic on literals is computed at compile time**, exactly, at any size; `7 / 0`,
   which has no answer, is left, and refused when compiled.
 

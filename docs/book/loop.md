@@ -1,11 +1,11 @@
-# 16. `loop`
+# 19. `loop`
 
 Twelve chapters, and not one program has done anything more than a fixed number of times.
-[Chapter 11](bits.md) hashed the three letters of `abc` by writing the step out three times. [Chapter 13](text.md)
+[Chapter 14](bits.md) hashed the three letters of `abc` by writing the step out three times. [Chapter 16](text.md)
 turned a two-digit number into text and stopped at two digits. Each time the text said "that
-needs [chapter 16](loop.md)".
+needs [chapter 19](loop.md)".
 
-The usual ways to repeat are closed here. A function may not call itself: [chapter 6](def.md) refused
+The usual ways to repeat are closed here. A function may not call itself: [chapter 8](def.md) refused
 that, because a definition is an abbreviation and an abbreviation of itself has no end. And
 there is no variable to count with, because a name is bound once and never changes. So the
 question of this chapter is: **how does a program do something an unknown number of times,
@@ -31,7 +31,7 @@ re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 16.1 Adding up
+## 19.1 Adding up
 
 The sum of the numbers from 1 to n.
 
@@ -131,7 +131,7 @@ change its value, because each trip round is a fresh binding of the names.
 
 ---
 
-## 16.2 All at once
+## 19.2 All at once
 
 <!-- file docs/book/code/loop/fib.oro -->
 ```oro
@@ -164,7 +164,7 @@ export fn main() {
 
 The Fibonacci numbers: 0, 1, 1, 2, 3, 5, 8, … each the sum of the two before. The loop keeps
 two neighbours, `a` and `b`, and steps them along. (The `b <= 4 * 10^18` is there for the
-compiler, and [§16.7](#the-word-in-a-loop) explains it. For `n` up to 90 it is never false.)
+compiler, and [§19.7](#the-word-in-a-loop) explains it. For `n` up to 90 it is never false.)
 
 Look at `again(i + 1, b, a + b)`. The new `a` is the old `b`. The new `b` is the old `a` plus
 the old `b`. **All of `again`'s arguments are computed from the current values, and then all
@@ -227,7 +227,7 @@ Go can assign two variables at once (`v3, v4 = v4, (v3 % v4)`). JavaScript canno
 
 ---
 
-## 16.3 Euclid
+## 19.3 Euclid
 
 That last function deserves a proper look. It is the oldest algorithm still in daily use:
 Euclid wrote it down around 300 BC, and every secure connection your computer opens runs it.
@@ -277,15 +277,15 @@ how many times this loop goes round. For 48 and 18 it is three. For two neighbou
 Fibonacci numbers it is as many as it can possibly be. That is the kind of repetition a fixed
 number of written-out steps can never do.
 
-`x % y` needs `y` not to be zero ([chapter 10](integers.md)). It is proven: the first arm took the case
+`x % y` needs `y` not to be zero ([chapter 5](integers.md)). It is proven: the first arm took the case
 `y == 0`, so in the `else` arm the compiler knows `y` is not zero. An arm's guard is a fact in
 that arm and its opposite is a fact in every arm below it.
 
 ---
 
-## 16.4 Doing things
+## 19.4 Doing things
 
-A loop's body can have effects ([chapter 9](effects.md)), and then each trip round does them:
+A loop's body can have effects ([chapter 11](effects.md)), and then each trip round does them:
 
 <!-- file docs/book/code/loop/count.oro -->
 ```oro
@@ -348,7 +348,7 @@ In December 2001 Joel Spolsky wrote of Shlemiel, who paints the dotted line down
 a road. Each day he paints less than the day before. Asked why, he says that every day he is
 farther from the paint can. C's `strcat` is Shlemiel: to add a piece to a
 text it walks the whole text to find its end, every time, so adding n pieces walks 1 + 2 + … +
-n letters, about n²/2. A text here is a value ([chapter 13](text.md)), and `s ++ "*"` is a new text,
+n letters, about n²/2. A text here is a value ([chapter 16](text.md)), and `s ++ "*"` is a new text,
 so the loop above looks like the same painter: each round would copy all the stars so far to
 make room for one more.
 
@@ -398,14 +398,14 @@ on Go and on windows; a browser's JavaScript engine already did as much for its 
 loop that *does* look at an old text after making a longer one is still right, and is copied
 as it always was.
 
-`s` starts as the empty string, [chapter 13](text.md)'s "value that changes nothing", and each trip joins
+`s` starts as the empty string, [chapter 16](text.md)'s "value that changes nothing", and each trip joins
 one more star to it. This is the shape of nearly every loop you will write: one variable that
 counts, and one that **accumulates** an answer, starting from the value that changes nothing
 for the operation in use. 0 for a sum. 1 for a product. `""` for a join.
 
 ---
 
-## 16.5 Where `again` may stand
+## 19.5 Where `again` may stand
 
 `again` is not a function, though it is written like a call. It is a **jump**: go back to the
 top with these values. A jump has to be the last thing an arm does, because nothing can
@@ -496,7 +496,7 @@ and each side is an `again`. Without a choice in that place the middle would hav
 out in two guards and again in each `again`, four times. Twenty turns find the root of a
 million million, since each halves what is left.
 
-The braces of a rounding ([§12.11](numbers.md#doubles)) may hold an `again` too, where they are the last thing the arm
+The braces of a rounding ([§15.11](numbers.md#doubles)) may hold an `again` too, where they are the last thing the arm
 does. As with an `if`, nothing may wait for their value:
 
 <!-- file docs/book/code/loop/no-round-waits.oro.txt -->
@@ -629,7 +629,7 @@ The reader saw a body that was not `again` in a tail, took it for the start of a
 asked for the arrow.
 
 Two things follow from the rule. A loop needs no variable when what changes is somewhere else,
-in a cell say ([chapter 18](state.md) is where cells are taught; this one counts down):
+in a cell say ([chapter 21](state.md) is where cells are taught; this one counts down):
 
 <!-- file docs/book/code/loop/countdown.oro -->
 ```oro
@@ -654,9 +654,9 @@ export fn main() {
 `loop { … }` has nothing after the word, and `again()` takes nothing. The `if` is the body:
 one side ends in `again()`, the other is the loop's answer.
 
-And the body may be a `case` by patterns ([chapter 14](data.md)), which is the natural way
+And the body may be a `case` by patterns ([chapter 17](data.md)), which is the natural way
 to loop on something that may be missing. A letter is sent to a house whose people have moved,
-and moved again; a map says where each address forwards to ([chapter 19](maps.md)):
+and moved again; a map says where each address forwards to ([chapter 22](maps.md)):
 
 <!-- file docs/book/code/loop/chain.oro -->
 ```oro
@@ -734,7 +734,7 @@ for the same reason a recursive function does: each call has its own `i`.
 
 ---
 
-## 16.6 More than one way out, and any kind of answer
+## 19.6 More than one way out, and any kind of answer
 
 Is 91 prime? Try dividing by 2, 3, 4, … If something divides it, that is its smallest
 divisor. If you get past its square root with no luck, it has none, and it is prime.
@@ -829,11 +829,11 @@ export fn main() {
 ```
 
 `divmod` is division the way you first learned it: keep taking `b` away, counting, until what
-is left is smaller than `b`. Its exit gives [chapter 14](data.md)'s pair. `root` searches for an exact
-square root and answers `'some(r)` or `'none`: a search is the natural home of [chapter 14](data.md)'s
+is left is smaller than `b`. Its exit gives [chapter 17](data.md)'s pair. `root` searches for an exact
+square root and answers `'some(r)` or `'none`: a search is the natural home of [chapter 17](data.md)'s
 "something or nothing".
 
-And now [chapter 13](text.md)'s promise can be kept. A number of any size, as text:
+And now [chapter 16](text.md)'s promise can be kept. A number of any size, as text:
 
 <!-- file docs/book/code/loop/digits.oro -->
 ```oro
@@ -885,9 +885,9 @@ total: 42 items
 
 ---
 
-## 16.7 The word, in a loop
+## 19.7 The word, in a loop
 
-[Chapter 10](integers.md)'s rule has not gone anywhere: an operation computes the integer it means, in the
+[Chapter 5](integers.md)'s rule has not gone anywhere: an operation computes the integer it means, in the
 machine's word where that is proven to hold it, and a value claimed in a set it is not proven to
 be in is refused. A loop makes the proof harder, because an operation in a loop is not done once.
 Take the first example, loosen its header, and claim the word for its result:
@@ -924,7 +924,7 @@ sums, because adding the same bounded amount a bounded number of times is a mult
 
 The bound can lie past the word and still be a bound. With `n ∈ 0..2^40` and the result
 claimed `Int`, `s` is at most n(n + 1)/2, below 2⁸⁰: past the word, inside the double word of
-[chapter 10](integers.md), two words side by side. So the loop carries `s` as two words, each trip an addition
+[chapter 5](integers.md), two words side by side. So the loop carries `s` as two words, each trip an addition
 with its carry, and only the end makes it the `*big.Int` the claim asks for:
 
 <!-- file docs/book/code/loop/wide-sum.oro -->
@@ -1023,7 +1023,7 @@ into the loop as a guard, as `fib`'s `b <= 4 * 10^18` was. Be
 honest with yourself about such a guard. If it *could* be false, the loop stops early and returns
 a wrong answer without a word. Writing it is a claim that it cannot, and the claim is yours.
 
-**Or leave the word.** [Chapter 10](integers.md)'s other answer: claim `Int`, or a result that does not fit,
+**Or leave the word.** [Chapter 5](integers.md)'s other answer: claim `Int`, or a result that does not fit,
 and the value is held with as many digits as it needs.
 
 <!-- file docs/book/code/loop/fact-run.oro -->
@@ -1063,7 +1063,7 @@ overflow. 25 factorial has 26 digits. It costs what big numbers cost, and it is 
 
 ### When only the end is cut
 
-A third kind of loop has a number that grows without end and a result that does not. [Chapter 11](bits.md)'s
+A third kind of loop has a number that grows without end and a result that does not. [Chapter 14](bits.md)'s
 random-number generators are made so: multiply by a constant, add another, and keep 32 bits. There
 the `mod 2^32` was written in every round. Here it is written once, where the number is read:
 
@@ -1111,13 +1111,13 @@ note: main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
 
 One machine multiply and one add, which wrap, and nothing is refused. The only reader of `s` at the
 end asks for 32 bits, and each round's `s` is read by the next through a product and a sum, which ask
-no more of it than is asked of them ([chapter 11](bits.md), [§11.8](bits.md#wrapping-on-purpose)). So 32 low bits are all that any round owes the
+no more of it than is asked of them ([chapter 14](bits.md), [§14.8](bits.md#wrapping-on-purpose)). So 32 low bits are all that any round owes the
 next, and a word has them. Change the last `s mod 2^32` to `s / 2^20` and every bit is asked for:
 the number is then held as large as it grows.
 
 ---
 
-## 16.8 Does it stop?
+## 19.8 Does it stop?
 
 Every `oro gen` in this chapter has printed a line you may have skimmed:
 
@@ -1176,7 +1176,7 @@ The argument is the same each time, and it is the only argument there is for a l
 - `down`: `i` itself shrinks and the guard keeps it above 0.
 - `halvings`: `x / 2` is less than `x` when `x > 1`.
 - `meet`: the gap `j - i` shrinks by 2.
-- And Euclid's loop from [§16.3](#euclid): `x % y` is always less than `y`, so `y` shrinks, and it cannot
+- And Euclid's loop from [§19.3](#euclid): `x % y` is always less than `y`, so `y` shrinks, and it cannot
   go below 0. That is Euclid's own proof that his method ends.
 
 Such a number is called a **measure** (or a variant, or a ranking function). When you write a
@@ -1303,7 +1303,7 @@ note: year-of: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminat
 
 Day 10593 is the day the players froze, and it is in 2008. **1 of 1 proven** now: on every arm
 that goes round, `d` shrinks, and it cannot pass below 1. (The first arm, `y >= 2300 -> y`, is there for the other
-proof, that `y + 1` stays in the range the header claims; [§16.7](#the-word-in-a-loop).)
+proof, that `y + 1` stays in the range the header claims; [§19.7](#the-word-in-a-loop).)
 
 Here is a loop no one can prove, in any language:
 
@@ -1352,7 +1352,7 @@ the halting problem. You cannot always prove your loop stops for the reason you 
 can always *make* it stop, by counting, and then the proof is trivial and the doubt has
 become a visible −1.
 
-And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 11](bits.md)'s `x & (x
+And here is a loop in which no subtraction and no halving shows what shrinks. [Chapter 14](bits.md)'s `x & (x
 - 1)` clears the lowest 1 of `x`, so counting how often it can be done before `x` is 0 counts the
 ones (Peter Wegner, 1960):
 
@@ -1382,13 +1382,13 @@ note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
-3¹⁰⁰⁰ is a number of 1585 bits, held exactly ([chapter 10](integers.md)), and 758 of them are ones. The measure
+3¹⁰⁰⁰ is a number of 1585 bits, held exactly ([chapter 5](integers.md)), and 758 of them are ones. The measure
 is `x` itself: a number with one of its ones cleared is a smaller number, and it cannot go below
 0. Where the compiler sees nothing shrink by the shape of the arithmetic, it asks the question
 outright of each of the loop's numbers, at each `again`: is the new value less than the old, and
 is it never below 0? Here both are so, by what it knows of `&`. In this program it did not need
 to ask. Both calls give `ones` a number the program wrote, so every value the loop takes is known
-while compiling, and the compiler runs the loop itself ([§16.10](#where-staging-stops-in-a-loop)): a run that ends is a proof that
+while compiling, and the compiler runs the loop itself ([§19.10](#where-staging-stops-in-a-loop)): a run that ends is a proof that
 the loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
 read at run time, the same loop is code again, and is proven by the question.
 
@@ -1415,11 +1415,11 @@ Half of `x` is less than `x`, for an `x` of at least 1. And `x` is at least 1 ev
 starts so, and an even number that is at least 1 is at least 2, whose half is at least 1 again.
 That is a proof, and it is yours. Its middle step is a statement about the loop that nothing on the
 page makes, so **0 of 1**: the loop is right, and the count is honest about who proved it, you.
-[Chapter 22](proofs.md) has the word that says such a step ([§22.3](proofs.md#assert)), and with it the count is 1 of 1.
+[Chapter 25](proofs.md) has the word that says such a step ([§25.3](proofs.md#assert)), and with it the count is 1 of 1.
 
 ---
 
-## 16.9 Loops inside loops
+## 19.9 Loops inside loops
 
 A loop is an expression, so it can stand anywhere a value can, including inside another
 loop's arm:
@@ -1472,7 +1472,7 @@ Each `again` belongs to the nearest loop around it: the inner one restarts the i
 the outer one the outer. Both loops are proven to stop, and all four additions to fit, the
 inner bound depending on the outer variable.
 
-When a loop body grows, the cleaner habit is [§16.4](#doing-things)'s: give the inner loop a name by making it
+When a loop body grows, the cleaner habit is [§19.4](#doing-things)'s: give the inner loop a name by making it
 a function (`stars`), and call it.
 
 An inner loop may give several values, which a tuple pattern takes apart before the outer loop
@@ -1511,14 +1511,14 @@ note: main: 0 of 0 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 ```
 
-`(s, d) = loop …` is [chapter 14](data.md)'s pattern over a loop's value, and `again` after it belongs to the
+`(s, d) = loop …` is [chapter 17](data.md)'s pattern over a loop's value, and `again` after it belongs to the
 outer loop. Both loops stop, `m / 10` shrinking `m` and `i` climbing to 1000.
 
 ---
 
-## 16.10 Where staging stops in a loop
+## 19.10 Where staging stops in a loop
 
-Chapters [5](fn.md) to [4](choice.md) had a refrain: the compiler runs the program, and whatever it knows, it computes.
+Chapters [7](fn.md) to [4](choice.md) had a refrain: the compiler runs the program, and whatever it knows, it computes.
 A call of a known function is made, an `if` on a known condition picks its branch. A loop too,
 up to a point, and the point is the subject of this section.
 
@@ -1625,7 +1625,7 @@ fold =
 fn(u) { loop i = 0, s = u { i < 3 -> again(i + 1, h(s, i)); else -> s } }
 ```
 
-This gives the language its two levels, which [chapter 5](fn.md) hinted at. Functions, tuples,
+This gives the language its two levels, which [chapter 7](fn.md) hinted at. Functions, tuples,
 variants and `case` on known things belong to the level that is gone by the time the program
 runs. A `loop` over values that arrive at run time is the level that remains.
 
@@ -1654,7 +1654,7 @@ runs. A `loop` over values that arrive at run time is the level that remains.
   floor. The count "n of m loop(s) proven terminating" is printed. An unproven loop still
   compiles: look at it again.
 - **When no measure exists, make one**: count the steps and give up at a limit.
-- **The compiler runs a loop only when everything in it is known** ([§16.10](#where-staging-stops-in-a-loop)), for 4,096 rounds
+- **The compiler runs a loop only when everything in it is known** ([§19.10](#where-staging-stops-in-a-loop)), for 4,096 rounds
   and until a number passes 2¹⁸ bits. The others are what is left for the machine.
 - **A text built with `++` in a loop is written in place** where each round only adds to it:
   n pieces cost n, not n².
@@ -1663,4 +1663,4 @@ runs. A `loop` over values that arrive at run time is the level that remains.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#loop). What other languages do about it is in [Coming from another language](languages.md#loop).
 
-Next: [chapter 17](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.
+Next: [chapter 20](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

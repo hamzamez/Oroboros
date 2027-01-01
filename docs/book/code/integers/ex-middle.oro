@@ -1,0 +1,7 @@
+use io
+
+fn middle(a ∈ 0..100, b ∈ 0..100) (0..100) { (a + b) / 2 }
+
+export fn main() {
+    io.print_int(middle(10, 21))
+}

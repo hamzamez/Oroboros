@@ -135,7 +135,7 @@ oro: apply, line 1: its parameter k states no set: a compiled entry point is cal
 ```
 
 An entry point's header is all its callers have, so each of its parameters must state a set
-([chapter 1](tour.md) [§1.6](tour.md#functions-vanish-unless-the-compiler-keeps-one)). A set of functions can be written ([chapter 46](proofs.md)), but not here: a host has none of
+([chapter 1](tour.md) [chapter 28](staging.md)). A set of functions can be written ([chapter 46](proofs.md)), but not here: a host has none of
 this language's functions to pass. `twice`, above, takes a function and is fine. It is not an entry point, and
 every call of it is one the compiler runs itself.
 

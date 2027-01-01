@@ -38,14 +38,19 @@ before 2027-01-01, `13-loop`, still answers and sends its reader on. The finding
 written against the numbers of their day, and the tool leaves them alone.
 
 **The reorganization** (hamza, 2027-01-01; the outline is `exchange/book-outline-2027-01-01.md`). The book
-is becoming short chapters in five parts: writing programs, under the program, proving, larger designs,
-hosts and targets. It is done on the branch `book-part1`. **Part 1 is made** (2027-01-01): 26 chapters that
-teach with programs that run and print, each ending with exercises whose answers the checker runs. Three of
-them were written new (Functions and names, Doing things in order, Choice, Modules); the rest were divided
-from the old chapters, and what left them is in Parts 2 and 3. **Parts 2 to 5 are not yet put in order**:
-their chapters are the old ones, whole or the remainders of a division, and `fn`, Definitions, "Modules,
-staged", "Choice, staged" and Effects still teach by staging what Part 1 teaches by running. Several
-openings and "Next:" lines there still speak of the old order. The tour is still the long one.
+is 81 short chapters in five parts: writing programs, under the program, proving, larger designs, hosts
+and targets. It was done on the branch `book-part1`. Part 1 teaches with programs that run and print, each
+chapter ending with exercises whose answers the checker runs; four of its chapters were written new
+(Functions and names, Doing things in order, Choice, Modules) and the rest divided from the old chapters.
+Parts 2 to 5 were made by dividing the old chapters, with no text rewritten but openings, "Next:" lines and
+the stories that Part 1 now tells. The tour is ten programs taken from the chapters. **Left as it was**:
+"From a file to a program"; the text of Part 1's chapters, which the outline would shorten by a seventh
+into a reference of edges; the headings of `languages.md` and `not-built.md`, which are the old chapters'
+names; and in Part 2 the chapters that show by staging what Part 1 shows by running.
+
+**The example files under `code/` are listed in `gauntlet/check/book-outcomes.txt`**, which the repository's
+check compiles and holds to its outcomes. So an example file that a chapter no longer quotes is not
+deleted here: it is left, and named to the compiler's session, whose list it is.
 
 **A chapter no longer ends with what is not built** (2027-01-01). Each chapter's "What other languages
 do", "Not built yet, and the decisions" and "What is not here" are its part of the reference's two

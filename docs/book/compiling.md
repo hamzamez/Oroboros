@@ -285,7 +285,7 @@ oro: make: a function is a value of staging, and here the program would hold one
 **4. Proving the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims.
 During staging each became a line of its own in what was written down: *this must hold here.*
 Now the compiler proves each one or refuses the program. (A flag, `-checked`, asks for a third
-ending: what is not proven is tested while the program runs. [§1.13](tour.md#modules-and-the-host) shows it and [§50.2](edge.md#sound-and-not-complete) explains
+ending: what is not proven is tested while the program runs. [chapter 25](modules.md) shows it and [§50.2](edge.md#sound-and-not-complete) explains
 it.) This one says the result is at most 150,
 and `n * 2` reaches 200:
 

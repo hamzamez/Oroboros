@@ -8,21 +8,21 @@ body links to no decision; this page is where they are.
 
 | you may look for | |
 |---|---|
-| `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` ([§1.3](tour.md#a-block-s-value-is-its-last-expression), [§1.7](tour.md#one-loop-and-no-recursion)) |
-| recursion | refused; a `loop` ([§1.7](tour.md#one-loop-and-no-recursion)). A claim's own functions, which never run, may recur ([chapter 52](induction.md)), and a function given a set may call itself at a part of the set ([chapter 57](every-set.md)) |
-| `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` ([§1.8](tour.md#state-and-tables)) |
-| exceptions, `try`/`catch`/`finally` | a failure is a value ([§1.10](tour.md#a-failure-is-a-value)) |
-| integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven ([§1.4](tour.md#a-type-is-a-set), [§1.5](tour.md#an-integer-is-an-integer)) |
+| `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` ([chapter 2](functions.md), [chapter 9](loop.md)) |
+| recursion | refused; a `loop` ([chapter 9](loop.md)). A claim's own functions, which never run, may recur ([chapter 52](induction.md)), and a function given a set may call itself at a part of the set ([chapter 57](every-set.md)) |
+| `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` ([chapter 18](state.md)) |
+| exceptions, `try`/`catch`/`finally` | a failure is a value ([chapter 23](failures.md)) |
+| integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven ([chapter 51](type-set.md), [chapter 5](integers.md)) |
 | implicit conversions, truthiness | none: an `if` takes a `Bool` |
-| `NaN`, `Infinity`, `-0` | none: a number is a number ([§1.5](tour.md#an-integer-is-an-integer)) |
-| an `assert` that runs | a claim, proven when compiled ([§1.4](tour.md#a-type-is-a-set)), or tested under `-checked` ([§1.13](tour.md#modules-and-the-host)) |
-| generics, `<T>`, interfaces, traits | a definition is run where it is called, with what it is given ([§1.6](tour.md#functions-vanish-unless-the-compiler-keeps-one)) |
+| `NaN`, `Infinity`, `-0` | none: a number is a number ([chapter 5](integers.md)) |
+| an `assert` that runs | a claim, proven when compiled ([chapter 51](type-set.md)), or tested under `-checked` ([chapter 25](modules.md)) |
+| generics, `<T>`, interfaces, traits | a definition is run where it is called, with what it is given ([chapter 28](staging.md)) |
 | classes, methods, inheritance, `this` | functions in modules; data is tables, tuples, records and variants |
-| closures at run time | refused; a λ a host applies during its call is allowed ([§1.6](tour.md#functions-vanish-unless-the-compiler-keeps-one)) |
-| mutable arrays, shared mutable state | `var`, local to a block ([§1.8](tour.md#state-and-tables)) |
-| macros, annotations, pragmas, doc comments | none; a comment is erased and means nothing. A notation reads a block of text and answers a value ([§1.13](tour.md#modules-and-the-host)) |
-| raw strings, a grammar in a file of its own | a notation: `text #{ … }#`, `peg { … }` ([§1.13](tour.md#modules-and-the-host)) |
-| a string library (split, upper, format) | the host's, by name ([§1.13](tour.md#modules-and-the-host)); the language's own are `++`, `string_of` and `decimal` |
+| closures at run time | refused; a λ a host applies during its call is allowed ([chapter 28](staging.md)) |
+| mutable arrays, shared mutable state | `var`, local to a block ([chapter 18](state.md)) |
+| macros, annotations, pragmas, doc comments | none; a comment is erased and means nothing. A notation reads a block of text and answers a value ([chapter 25](modules.md)) |
+| raw strings, a grammar in a file of its own | a notation: `text #{ … }#`, `peg { … }` ([chapter 25](modules.md)) |
+| a string library (split, upper, format) | the host's, by name ([chapter 25](modules.md)); the language's own are `++`, `string_of` and `decimal` |
 | operator overloading | none |
 | a garbage collector or runtime of its own | none ([§1.1](tour.md#hello)) |
 

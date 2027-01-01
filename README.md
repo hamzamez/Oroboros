@@ -126,8 +126,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.007** on Go, **0.981** on JavaScript, **1.004** on Java, **0.998** on Windows ([gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **33,140 of 33,142** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **11,015 of 11,277** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **33,148 of 33,150** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination, and then the prover | **11,060 of 11,278** loops proven; the rest read input until it is over, run a machine that may not stop (a grammar, a Prolog program), or step to a place that a function gives without saying that it is farther on |
 | **every platform agrees** | 131 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -159,7 +159,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2026-12-31.* [docs/assessment-2026-12-31.md](docs/assessment-2026-12-31.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2027-01-01.* [docs/assessment-2027-01-01.md](docs/assessment-2027-01-01.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -188,6 +188,8 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
 The latest batch is about Windows. A pen, a brush or a font that a program makes is deleted by it, once, or the program is refused, as a file left open is ([drawdelete](gauntlet/results/drawdelete-2027-01-01.md)). A C function may fill a table of records, points or colors, which the program then reads as its own, and 19 functions of Windows are declared so
 ([crows](gauntlet/results/crows-2027-01-01.md)). Two wrong answers on Windows are closed: a length read of a table already given back ([outlinedlen](gauntlet/results/outlinedlen-2027-01-01.md)), and a number cut to C's `float` in silence. A loop that has just answered its own first question goes straight to the answer, a tenth off the time of the library's parser
 ([thread](gauntlet/results/thread-2027-01-01.md)); and on Go a copy of a table is one operation, by which the library's count of ways is faster than by hand ([copyfree](gauntlet/results/copyfree-2027-01-01.md)).
+
+After it, a loop is proven to end by what the program says of it and not by its bounds alone: Euclid's gcd, the inverse modulo n, the whole root and Stein's gcd ([ends](gauntlet/results/ends-2027-01-01.md), [ADR 0329](docs/decisions/0329-a-loops-end-is-a-claim.md)).
 
 Before it, the library's twenty-three measured modules were brought to 0.956 of the time of the same algorithms by hand on Go, and 0.936 of C's on Windows, by the geometric mean ([library-byhand](gauntlet/results/library-byhand-2026-12-31.md)). The braces of a rounding may hold a loop's jump, `round(F64) { again(i + 1, s * 0.5 + 1) }`
 ([ADR 0328](docs/decisions/0328-a-roundings-braces-in-a-tail-may-jump.md)).

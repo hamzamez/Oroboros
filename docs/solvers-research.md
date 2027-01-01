@@ -75,7 +75,7 @@ The authors of SHAKE found the same of Dafny's and others' questions: 96 to 99 f
 1. **Solve the loops** (solve-research), which takes the questions away instead of answering them faster.
 2. **Keep the facts a proof needed, and the models.** Small, inside `ir/answer.go` and the simplex, which already knows which choices a contradiction rests on, though not which facts. A wrong kept set would prove what is false, so: a planted fault, and each kept set asked again alone when it is made.
 3. **Bound what the runs cost**: a claim's runs stop when they stop being informative. Refused programs wait on this most.
-4. **A ranking by linear programming** for the loops not proven to end. Counted, 2027-01-01: none of those left needs a sum of its numbers, and what they needed is asked of the prover ([ADR 0329](decisions/0329-a-loops-end-is-a-claim.md)).
+4. **A ranking by linear programming** for the loops not proven to end. Looked at, 2027-01-01: of 21 read none shrinks a range from both ends, and what others needed is asked of the prover ([ADR 0329](decisions/0329-a-loops-end-is-a-claim.md)).
 5. The cube test, if the questions given up on are still there after 1.
 
 ## Why not

@@ -447,7 +447,7 @@ func TestRestrictNeedsItsPremise(t *testing.T) {
 			t.Fatal(err)
 		}
 		if err := Verify(tg, p); err != nil {
-			t.Fatalf("%s: IR_P does not verify: %v", src, err)
+			t.Fatalf("%s: the text does not verify: %v", src, err)
 		}
 		n := 0
 		for _, f := range p.Funcs {

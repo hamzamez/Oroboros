@@ -22,7 +22,7 @@ It is not only a count. A claim may call only a function that ends, and a proces
 ## Why not
 
 - **`decreases`, a measure the program writes** (Dafny's): each loop above has one of its own numbers for it. A loop whose measure is none of them, Dijkstra's by the places settled, can carry that number in its state today. A word for it waits for a program where that costs something.
-- **A linear ranking found by linear programming** (Podelski and Rybalchenko 2004; [solvers-research](../solvers-research.md) §4 item 4): it was to be counted first, and the count is that the loops left need no sum of their numbers. Each needs one fact the intervals do not have, and none of those left shrinks a range from both ends, which was the case it was proposed for.
+- **A linear ranking found by linear programming** (Podelski and Rybalchenko 2004; [solvers-research](../solvers-research.md) §4 item 4): it was to be counted first, and those that the rule now proves needed no sum of their numbers, each one fact the intervals do not have. Of the loops still left 21 that are not plainly a host's were read, and none shrinks a range from both ends, which was the case it was proposed for.
 - **Searching an invariant for it**: a search is the dearest thing a question costs, and the answer most often is no, since most of the loops left read a file until it is over.
 - **Two numbers in order on one way**, f' = f + 1 and k' = 0, or f' = f and k' = k + 1: one program has it (`graph/touched`). It asks a pair's questions, the square of the numbers.
 

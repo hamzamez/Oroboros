@@ -120,7 +120,7 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-31.md](docs/assessment-2026-12-31.md).** How the compiler and the check work is written in [docs/architecture/](docs/architecture/).
+**The current assessment is [assessment-2027-01-01.md](docs/assessment-2027-01-01.md).** How the compiler and the check work is written in [docs/architecture/](docs/architecture/).
 
 ### The plan in force, set 2026-12-28: the check asks less, the middle carried on, and the library on top of it
 
@@ -153,7 +153,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md): geometric means Go 1.007, JavaScript 0.981, Java 1.004, windows 0.998. Windows runs all seven, G5
   since [f64text](gauntlet/results/f64text-2026-12-23.md). The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **33,140 of 33,142** integer operations proven inside their target's word, the two left a host map's count; **11,015 of 11,277** loops proven to end, a representation's own loops counted at each place they serve. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **33,148 of 33,150** integer operations proven inside their target's word, the two left a host map's count; **11,060 of 11,278** loops proven to end, a representation's own loops counted at each place they serve. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 45.1%. Declared by hand and checked against the host: 9,307 of the 9,439 names of 171 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 8,133 drafted from the SDK's headers.

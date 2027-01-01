@@ -43,7 +43,7 @@ func TestAnEntryIsOfItsTablesKind(t *testing.T) {
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": less})
 	_, wrong := surfaceGen(t, "go", map[string]string{"p.oro": long})
 	ir.PlantKindsLeftToTheVerifier = false
-	if err == nil || !strings.Contains(err.Error(), "IR_P does not verify") || wrong != nil {
+	if err == nil || !strings.Contains(err.Error(), "does not verify:") || wrong != nil {
 		t.Errorf("planted, left to the verifier: want its W5 and a text's length accepted, got %v and %v", err, wrong)
 	}
 	eval.PlantConstantTextIndexed = true

@@ -83,6 +83,7 @@ func hullSig(tg *Target, sig *core.Sig) *core.Sig {
 	}
 	walk(sig.Where)
 	var out *core.Sig
+	narrowed := false
 	for i, p := range sig.Params {
 		lo, hi, ok := core.RangeEnds(p.Type)
 		if !ok || (lo != nil && hi != nil) {
@@ -113,12 +114,21 @@ func hullSig(tg *Target, sig *core.Sig) *core.Sig {
 			out = &c
 		}
 		out.Params[i].Type = fmt.Sprintf("int %s %s", lo, hi)
+		narrowed = true
 	}
-	if out == nil {
+	if !narrowed {
 		return sig
 	}
-	return out
+	// TO ITS FIXED POINT: `a <= h && h <= len(b)` bounds h by the table, and a by h, which one pass in the parameters' order had not bounded yet. Left so, a second attempt at the program began from what the first had narrowed, had a bounded too, and proved
+	// every definition again under another header (verdicts-2027-01-01). Each round closes a set that was open, so there are no more of them than parameters. PlantHullOnce.
+	if PlantHullOnce {
+		return out
+	}
+	return hullSig(tg, out)
 }
+
+// PlantHullOnce narrows by one pass over the parameters (TestAHullIsClosed).
+var PlantHullOnce bool
 
 // PlantNoTelescopeHull leaves a telescope's open end open: the export's
 // parameter is then held above the word (TestATelescopeIsASeparation).

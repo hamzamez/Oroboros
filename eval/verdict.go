@@ -18,6 +18,10 @@ import (
 // THE LEDGER CLOSES AS IT DID. A proof at unknowns is no code that runs, so it reaches nothing: what a body's claims owe is asked of the code that reaches them, the verdict read or not, and a claim in an arm no call takes is asked of nobody either way.
 // The header's two are all a proof alone may end, and those a verdict read ends (ledger.said).
 
+// A WAY OF COMPILING IS NO PART OF THE KEY. A large program is staged two ways, its blocks' numbers known or its bodies apart, and none changes what it means (attempt), so what is proven one way is read by the other, in the one compile too.
+// PlantVerdictByWay has each way prove its own (TestAVerdictIsKept).
+var PlantVerdictByWay bool
+
 // VerdictsRead counts the verdicts read, for tests.
 var VerdictsRead tally.N
 
@@ -43,9 +47,12 @@ func (p *Program) verdict(name string) (get func() []byte, put func([]byte)) {
 	}
 	text := ""
 	if !PlantVerdictKeyedByName {
-		text = fmt.Sprintf("%s\x00general=%v alone=%v blocks=%v theory=%v normal=%v", p.reads(name), p.general, p.alone, p.blocks, p.theory, p.normal)
+		text = fmt.Sprintf("%s\x00theory=%v normal=%v", p.reads(name), p.theory, p.normal)
+		if PlantVerdictByWay {
+			text += fmt.Sprint(p.general, p.alone, p.blocks)
+		}
 	}
-	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictUntold", "eval.PlantVerdictKeyedByName")
+	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictUntold", "eval.PlantVerdictByWay", "eval.PlantVerdictKeyedByName")
 }
 
 // heldBefore is whether name's header was proven by an earlier compile, and its loops' ends are then known too.

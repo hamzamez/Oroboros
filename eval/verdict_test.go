@@ -64,6 +64,25 @@ export fn main() { n = len(os.Args()) % 4; io.print_int(f(n, n)) }
 	}
 	eval.PlantVerdictForgotten = false
 
+	// a large program is compiled two ways on Windows, and what the first proves the second reads, in the one compile
+	twoWays := func() int {
+		defer func(was int) { eval.CloseFrom = was }(eval.CloseFrom)
+		eval.CloseFrom = 2
+		fresh()
+		was := eval.VerdictsRead.Get()
+		if _, err := compileWith("windows", p, "", "a", false, nil); err != nil {
+			t.Error(err)
+		}
+		return eval.VerdictsRead.Get() - was
+	}
+	compile(src(good, ""))
+	both := twoWays()
+	eval.PlantVerdictByWay = true
+	each := twoWays()
+	if eval.PlantVerdictByWay = false; both <= each {
+		t.Errorf("one compile of two ways reads %d verdicts, and %d where each way has its own", both, each)
+	}
+
 	fresh()
 	eval.PlantVerdictKeyedByName = true
 	compile(src(good, ""))

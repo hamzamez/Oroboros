@@ -1121,35 +1121,6 @@ still move, and it is not shown here.
 
 ---
 
-## 22.10 What other languages do
-
-**Strings, checked when the program runs.** This is what nearly everyone does. A regular
-expression in Go or Java or Python is a string handed to a function, and a mistake in it is an
-error, or a crash, the first time that line runs. Go's library has a function whose name admits
-the arrangement, `MustCompile`: it stops the program if the pattern is wrong.
-
-**One notation the compiler was taught.** C's `printf("%d items", n)` takes a string in a small
-language of its own, and C compilers learned to read that one string and compare it with the
-arguments. It works well and it is one notation, built into the compiler by its authors.
-
-**A separate tool.** yacc and its descendants, and the tools that turn a database's queries or a
-network's message formats into code. The notation is checked before the program is compiled,
-which is right, by a second program with its own files, versions and error messages.
-
-**Macros.** Lisp, and later Rust and others, let a program define new syntax: code that receives
-a piece of the program and returns another piece. It is the most powerful answer and the
-hardest to live with, because the result is code, and a reader must know what each macro expands
-to before they can read the page.
-
-A notation here is deliberately less than a macro. It receives text and returns a *value*: a
-number, a table, a grammar. Where it asks for the program's expressions ([§22.9](#a-block-that-uses-the-program-s-names)), it is given their
-values and never their names. It cannot make new control flow or bind a name, and the words around
-it mean what they always mean. What it shares with the compiler's own constructs is the two
-things that matter for text in another language: it is read while compiling, and what is wrong
-with it is said where it stands.
-
----
-
 ## What to remember
 
 - **A notation is a name and a block of text**: `numerals.roman { MCMXCIV }`, and with arguments
@@ -1174,40 +1145,6 @@ with it is said where it stands.
   loop folds into whatever the program wants.
 - **A text known while compiling is parsed while compiling**, like any loop over known values.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **Names for a grammar's parts.** A fold over a parse compares event numbers, 6 and 7, counted by
-  hand from the order of the rules.
-- **A promise from the parse** that its positions lie inside the text and that a token's bytes are
-  the ones its rule allows ([§22.7](#a-grammar)): today the fold tests them again.
-- **A notation for regular expressions**, and for dates, colours and the other small languages a
-  program carries.
-- **A notation's answer as the end of a header's range**, `x ∈ 0..numerals.roman { M }`, or written directly
-  inside a claim.
-- **New syntax for the language itself.** Deliberately not: a program cannot add a construct, and
-  a notation's block is the only place where another language's rules hold.
-
-The decisions behind the chapter, each with what was rejected: a notation is a keyword applied to
-a block of text while compiling
-([ADR 0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md));
-its text may hold the program's expressions, and it is one function of the text and of them
-([0304](../decisions/0304-a-notations-text-may-hold-the-programs-expressions.md));
-its name is its module's, and short only where a file asks
-([0258](../decisions/0258-a-notations-name-is-its-modules.md));
-a grammar is a module a program calls, and there is no user syntax
-([0246](../decisions/0246-a-grammar-is-a-module-a-program-calls.md)); a loop whose inputs are all
-known is run while compiling, after its proof
-([0250](../decisions/0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md),
-[0217](../decisions/0217-a-loop-whose-state-stays-static-is-run-by-staging.md)).
-
-The article of 1998 is rain.forest.puppy, *NT Web Technology Vulnerabilities*, Phrack 54, of 25
-December; it is widely credited with bringing the fault to the public, and nobody claims it was the
-first to know of it. The comic is xkcd 327, *Exploits of a Mom*, of October 2007. Tagged templates
-are in ECMAScript 2015. How the passage on a guard came to say "known while compiling" is finding
-394 in the [index](README.md).
-
 ---
 
-Next: [chapter 23](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations). What other languages do about it is in [Coming from another language](languages.md#notations).

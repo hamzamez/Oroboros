@@ -2146,36 +2146,6 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
 
 ---
 
-## 9.13 What other languages do
-
-| | Oroboros | C, Java, JavaScript, Python | Go |
-|---|---|---|---|
-| the literal `0.1` | one tenth | the double nearest to one tenth | one tenth as a constant; a double once stored in a variable |
-| `0.1 + 0.2 == 0.3` | true | false | true for constants, false for variables |
-| mixing an integer and a fraction | allowed; integers are numbers | converted silently to a double | a compile error without a conversion |
-| `1 / 3` on non-integers | written `÷`, and it is one third | 0.3333333333333333, silently | 0.3333333333333333, silently |
-| exact decimals | the default | a library: `BigDecimal`, `decimal.Decimal`; allocated objects, slower | a library |
-| rounding a half | you say; ties-to-even by default | differs by language and by function | away from zero (`math.Round`) |
-| overflow of a double | must be proven impossible | becomes infinity | becomes infinity |
-| `float` | a set inside the doubles; a value enters it by a `round` that is written | a type; a double given for one is narrowed silently | a type, `float32`; a conversion is written, its rounding is not |
-| 0 ÷ 0 | the divisor must be proven nonzero | NaN, which is not equal to itself | NaN |
-
-Three notes on that table.
-
-Go's constants are the nearest relative: Go computes constant expressions exactly, so
-`0.1 + 0.2 == 0.3` is true there too, until the values are stored in variables. This language
-extends that idea from constants to every value whose denominator it can track.
-
-"Differs by function" is literal. Python's `round(2.5)` is 2 (ties to even) and JavaScript's
-`Math.round(2.5)` is 3; `Math.round(-2.5)` is −2 (a half goes *up*, toward +∞), where C's
-`round(-2.5)` is −3 (away from zero). Four functions called "round", three rules.
-
-Java's `BigDecimal` is a library of decimals and not of fractions: `new BigDecimal(1).divide(new
-BigDecimal(3))` throws an exception, "non-terminating decimal expansion", unless you pass a
-rounding mode. Here one third is a number like any other.
-
----
-
 ## What to remember
 
 - **A numeral with a point is exactly that number.** The numbers are the fractions of two
@@ -2210,44 +2180,6 @@ rounding mode. Here one third is a number like any other.
   it is refused.
 - **No NaN, no infinity, no −0.** Overflow and a zero divisor are things to prove.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A format that is not inside `F64`**: decimal floating point, `float(10, 16, -383, 384)`, and
-  the 128-bit binary format. Each is refused. A format inside `F64` is a set and can be rounded
-  onto, and only C's `float` has a place where it is stored at its own width.
-- **A literal in another base**: `num.base` makes a number from its digits in any base ([§9.4](#division)),
-  and there is no way to write one as a literal, such as a binary or hexadecimal fraction.
-- **A number with a point in a map, or in a cell that a host writes**: it lives in bindings,
-  parameters, a `var` and a table ([§14.6](tables.md#functions-over-tables)).
-- **`sqrt`, a fused multiply-add, and the directed rounding modes onto `F64`**: only rounding to
-  the nearest is realized on every target.
-- **A sum or a dot product rounded once**, exactly: the terms can be held exactly, and the single
-  correct rounding at the end is not an operation yet.
-
-The decisions behind the chapter, each with what was rejected: a number is exact and `round` is
-the one place precision is lost
-([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md));
-the numbers are the fractions, `÷` is exact, and `fixed` names a grid
-([0188](../decisions/0188-the-numeric-sort-is-the-field-q.md), with
-[bases-research.md](../bases-research.md) for why a number has no base); a double is written
-as its shortest decimal ([0274](../decisions/0274-a-double-is-written-as-its-shortest-decimal.md));
-a format within `F64` is a set, held as a double and narrowed where it is stored
-([0291](../decisions/0291-a-format-within-f64-is-a-set-held-as-a-double.md)).
-The specification is
-[spec/numbers.md](../spec/numbers.md).
-
-That a set of numbers declared as a result is a claim like a range, and that a float's
-negative is a float, are measured in
-[numbersets-2026-12-25](../../gauntlet/results/numbersets-2026-12-25.md); findings 376 and
-378 to 382 in the [index](README.md) were the float's, and are mended.
-The decimal formats came with IEEE 754-2008. That the first C computed every `float` in double precision
-is B. Kernighan and D. Ritchie, *The C Programming Language*, 1978, appendix A; that rounding
-twice is harmless for the four operations is S. Figueroa, "When is double rounding
-innocuous?", *SIGNUM Newsletter* 30(3), 1995.
-
 ---
 
-Next: [chapter 10](text.md), Text. What a string is made of, and why its length is a harder question than
-it looks.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#numbers-with-a-point). What other languages do about it is in [Coming from another language](languages.md#numbers-with-a-point).

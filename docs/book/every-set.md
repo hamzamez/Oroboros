@@ -1170,52 +1170,6 @@ oro: main, line 5: kind is given a set with a condition, which is not built for 
 
 The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
 
-## 21.12 What is not here
-
-- **Three in a row.** `A × B` takes pairs. `(1815, "Ada", 36)` is of `Int × String × Int`, which
-  needs an arm of its own, `A × B × C`.
-- **A set written with `×` at a call.** `text(Int × String, p)` is refused. A set of pairs is
-  given by a name, `set Dated = Int × String`, or left out.
-- **Reading back.** `show` writes. The function that reads a text and answers a value of `S`, or
-  says that the text is none, is written the same way, by the cases of `S`, and is longer: it has
-  to say what happens when the text is wrong. [§21.9](#other-functions-for-every-set)'s `named` is its smallest piece, a variant
-  from one word.
-- **An entry point is given no set** ([§14.6](tables.md#functions-over-tables)). A function for every set is called from the
-  program's own code.
-
-## 21.13 What other languages do
-
-Every language with records has met [§21.1](#the-same-line-again), and there are four answers in use.
-
-**The programmer writes it, each time.** C, as told above, and for many years Java: a method
-`toString` on every class, written by hand or by the editor. A
-Java object that has none prints as its class's name and a number, such as `Person@1b6d3586`,
-which has disappointed every Java programmer once.
-
-**The compiler writes it, for a few functions it knows.** Haskell has had `deriving` since its
-first report in 1990: after a type's declaration, `deriving (Show, Eq)` asks the compiler for a
-function that prints its values and one that compares them. It is free and it is right. The list
-of functions is the compiler's, and JSON is not on it.
-
-**The value is asked what it is, when the program runs.** Java's reflection, Python, and Go's
-`fmt`: `fmt.Printf("%+v", p)` prints `{Name:Ada Born:1815}` for a struct it has never been told
-about, by reading a description of the type that the program carries with it. Any function can be
-written this way. It costs time at every call, and the mistakes come out when the program runs:
-Go's `fmt.Printf("%d", "Ada")` compiles, and prints `%!d(string=Ada)`.
-
-**A function is written by the shape of the type, and made while compiling.** This is the answer
-here. It was worked out for Haskell in the 1990s: Patrik Jansson and Johan Jeuring's PolyP in
-1997, and Ralf Hinze's paper of 2000, which gave the form used in this chapter: a function is
-said for the simple types, for pairs and for alternatives, and from that it is known for every
-type. Rust reaches the same place by another road, with `#[derive(…)]`: a program that reads the
-declaration of a type and writes the function, which is how its libraries for JSON work.
-
-What differs here is small. The thing in the `case` is a set, so an arm can be `0..255`, and the
-function is an ordinary one with an ordinary header, whose claims are proven for each set it is
-used at.
-
----
-
 ## What to remember
 
 - **A set is made in a few ways**, and `case S { … }` has an arm for each: a set itself (`Int`,
@@ -1233,40 +1187,6 @@ used at.
 - **It costs what the arms cost.** The choosing is free, and there is a body for each set.
 - **A set is what is in it.** Two names for one set are one set.
 
-## Not built yet, and the decisions
-
-Not built: a set written with `×` as an argument; a text of a module's own for a set of its own,
-which would be given to `show` and not found by it; a set with a condition given to a function
-that goes by the cases of its set ([§21.11](#what-it-costs-and-what-a-set-cannot-say)); and one proof of a claim for all sets of a function
-that goes by cases, as [§19.11](proofs.md#a-type-is-a-set)'s `last` has for being one that only moves its elements.
-
-Three things this chapter met are in the [findings](README.md): a value whose header says
-`Option(Int)` still has to have its set written at the call (398), a `case` on a set the function
-was not given is refused in words that are the compiler's own (399), and a `case` on a text that
-names every constructor of a set is told that its `else` is dead (413).
-
-Decisions: a definition over sets is a family, and a call makes its member
-([0311](../decisions/0311-a-definition-over-sets-is-a-family.md)); a condition may ask what a
-given set is a part of
-([0314](../decisions/0314-a-condition-may-ask-what-its-set-is-a-part-of.md)); a definition may be
-by the cases of its set, and may call itself at a part's
-([0317](../decisions/0317-a-definition-may-be-by-the-cases-of-its-set.md)); a set given to a call
-may have a condition, and where that is refused
-([0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)); recursion is not in
-the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)). The derivation is
-[parts-research](../parts-research.md), and what was measured is in
-[setcase](../../gauntlet/results/setcase-2026-12-29.md) and, for a value made by its name,
-[jsonvariants](../../gauntlet/results/jsonvariants-2026-12-30.md).
-
-Sources. R. Hinze, "A new approach to generic functional programming", POPL 2000, checked. The
-rest is from memory and was not looked up again: P. Jansson and J. Jeuring, "PolyP: a polytypic
-programming language extension", POPL 1997; R. Lämmel and S. Peyton Jones, "Scrap your
-boilerplate: a practical design pattern for generic programming", TLDI 2003, whose company and
-whose names the example borrows; J. McCarthy, "Recursive functions of symbolic expressions and
-their computation by machine, part I", 1960; the Haskell report of 1990. What Go prints was run:
-`{Name:Ada Born:1815}` and `%!d(string=Ada)`. *Adventure*, its year, its commands of a word or
-two and `xyzzy` were looked up for this chapter.
-
 ---
 
-Next: [chapter 22](notations.md), Notations. Text written in another language, read while compiling.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-function-for-every-set). What other languages do about it is in [Coming from another language](languages.md#a-function-for-every-set).

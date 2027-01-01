@@ -11,6 +11,7 @@
     { "title": "VII. Many at once", "chapters": ["processes"] },
     { "title": "VIII. Whole programs", "chapters": ["whole", "words"] }
   ],
+  "reference": { "title": "Reference", "chapters": ["languages", "not-built"] },
   "moved": {
     "00-compiling": "compiling", "01-tour": "tour", "02-fn": "fn", "03-def": "def", "04-modules": "modules",
     "05-choice": "choice", "06-effects": "effects", "07-integers": "integers", "08-bits": "bits",

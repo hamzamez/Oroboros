@@ -37,6 +37,12 @@ The site is built from the same file ([site/build.mjs](site/build.mjs)), and a c
 before 2027-01-01, `13-loop`, still answers and sends its reader on. The findings below are a log,
 written against the numbers of their day, and the tool leaves them alone.
 
+**A chapter no longer ends with what is not built** (2027-01-01). Each chapter's "What other languages
+do", "Not built yet, and the decisions" and "What is not here" are its part of the reference's two
+pages, under the chapter's name: [languages.md](languages.md) and [not-built.md](not-built.md). So a
+change to the language that makes a "not built" untrue is mended there. The two sections that hold
+examples stay in their chapters for now, "What is not here" of Tuples and variants and of Maps.
+
 | | chapter | the one idea |
 |---|---|---|
 | 0 | [From a file to a program](compiling.md) | the tools, the eight stages, the targets, working outside the repository |
@@ -78,6 +84,9 @@ written against the numbers of their day, and the tool leaves them alone.
 | | **VIII. Whole programs** | |
 | 29 | [A ledger](whole.md) | one real program read line by line |
 | 30 | [Counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| | **Reference** | |
+| | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
+| | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |
 
 **A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
 TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.

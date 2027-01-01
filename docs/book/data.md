@@ -2032,29 +2032,6 @@ this very file is `Level` inside the block and `tank.Level` after its brace.
 
 ---
 
-## 11.13 What other languages do
-
-| | "and" | "or" | must a choice cover every case? | "nothing" |
-|---|---|---|---|---|
-| Oroboros | tuple | variant | yes, or `else` | `'none`, a case you must handle |
-| C | `struct` | `enum` plus `union`, tag kept by hand | no | `NULL`, any pointer |
-| Go | `struct`, multiple results | constants, or an interface | no | `nil`, any pointer or interface |
-| Java | class, `record` | `enum`; `sealed` types since 17 | in a `switch` over a sealed type | `null`, any reference |
-| TypeScript | object | union of object types with a `kind` field | if you ask for it | `null` and `undefined`, declared |
-| Rust | tuple, `struct` | `enum` | yes | `Option`, a case you must handle |
-| Haskell, ML | tuple, record | `data` | a warning | `Maybe` |
-
-Rust is the nearest again: its `enum` and `match` are this chapter, and `Option<T>` is
-`'some`/`'none`. The difference is in what remains afterwards. Rust lays an `enum` out in
-memory, a tag and a union of the payloads. Here it has no layout inside the program at all:
-it is nothing where its tag is known and a few local integers where it is not, at the price of
-the restrictions in 11.12: no recursion, and nothing stored except in tables.
-
-C has every ingredient and none of the guarantees: an `enum` for the tag, a `union` for the
-payloads, and a comment asking you to check the tag before reading the union.
-
----
-
 ## What to remember
 
 - **A tuple is several values at once**: `(a, b)`, any number of parts, any kinds. `()` is
@@ -2088,36 +2065,6 @@ payloads, and a comment asking you to check the tag before reading the union.
   impossible states.
 - **No recursive variants and no one-case variants.** Unbounded data is a table.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A variant as an entry point's parameter** ([§11.12](#what-is-not-here)): a definition takes one, an `export`
-  does not yet.
-- **A guard chain's dead arm** is not refused, though a pattern's is ([§11.8](#a-pattern-is-a-set), [chapter 5](choice.md)).
-- **Symbols**, tags that belong to no declared variant, are specified and not built.
-
-Deliberately not in the language: a variant that contains itself, and a variant of one case
-([§11.12](#what-is-not-here)).
-
-The decisions behind the chapter, each with what was rejected: a tag is a quoted symbol and a
-variant a union of them ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
-[0060](../decisions/0060-j-set-operators-and-qualified-tags.md)); a variant's value at the
-program's edge is its tag and one slot per kind of payload
-([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)); a plain value where an
-`Option` is taken
-([0282](../decisions/0282-a-plain-value-given-where-an-option-is-taken-is-some-of-it.md)); a tag belongs to its own
-variant's set ([0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md)); a pattern is
-a subset and the arms a partition
-([0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md)); a variant at a
-definition's parameter ([0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md));
-a scope's value may be several values at once
-([0031](../decisions/0031-a-builds-result-is-a-product.md)); what a tag carries may be a range or
-any set written in place ([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md));
-a tag's several arguments are one pair, and a module's set is its definition wherever it is named
-([0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)). The specifications are
-[spec/products.md](../spec/products.md) and [spec/data.md](../spec/data.md).
-
 ---
 
-Next: [chapter 12](records.md), Records. A tuple whose parts have names.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants). What other languages do about it is in [Coming from another language](languages.md#tuples-and-variants).

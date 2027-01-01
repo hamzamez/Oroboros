@@ -1348,32 +1348,6 @@ What is compared must still be one kind of thing. A host's string and a number a
 
 ---
 
-## 10.13 What other languages do
-
-| | a string is | `length` counts | `s[i]` gives | can hold ill-formed text? |
-|---|---|---|---|---|
-| Oroboros | a sequence of Unicode scalar values | not in the language | not in the language | no |
-| C | bytes up to the first 0 | bytes (`strlen` walks them) | a byte | yes |
-| Go | bytes, by convention UTF-8 | bytes | a byte | yes |
-| Java, JavaScript, C# | UTF-16 units | UTF-16 units | a unit, maybe half a character | yes, a lone surrogate |
-| Python 3 | code points | code points | a code point | yes, a lone surrogate |
-| Rust | bytes, always valid UTF-8 | bytes | a compile error | no |
-| Swift | graphemes | graphemes, by walking the string | a grapheme, by a special index type | no |
-
-Rust is the nearest relative. Its strings are guaranteed well-formed, and `s[0]` on a string
-does not compile there either, for the reason given here: there is no one right answer, so
-the programmer is asked which they mean (`.bytes()`, `.chars()`).
-
-Swift went the other way and chose the answer a person would give, graphemes, and paid for
-it: counting is a walk of the whole string, and the answer can change when the operating
-system updates its Unicode tables.
-
-Python 3 counts code points and so nearly agrees with this chapter's "character", except that
-it lets the hole in: `'\ud83d'` is a Python string, and writing it to a file raises an error
-far from where it was made.
-
----
-
 ## What to remember
 
 - **A string is a finite sequence of characters; a character is a Unicode number.** `String`
@@ -1406,39 +1380,6 @@ far from where it was made.
 - **A host's string is the host's** (`go.bytestring`, `js.DOMString`); `go.text` and `js.text` bring one into `String`.
   `==` between a `String` and a host's string needs neither.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **Walking a string**: a length in characters, the n-th character, a loop over characters. Text
-  a program examines is bytes (`utf8_encode`, [chapter 14](tables.md)), made a `String` at the end.
-- **Graphemes**, what a reader calls a character (a flag, an accented letter in two parts), and
-  the rest of Unicode's tables: case, normalization, collation by language. A host's library has
-  them ([§10.12](#the-host-s-own-strings)).
-- **Windows' text in a code page**: a C string read from one of Windows' `A` functions goes back
-  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: [chapter 27](c.md) has the
-  four definitions that go between the two.
-- **A regular pattern as a set of strings**, so that "a date" or "an identifier" could be a
-  claim, is in the research and not in the language.
-
-The decisions behind the chapter, each with what was rejected: a host's string is the host's,
-and ours is entered by one decode
-([ADR 0030](../decisions/0030-a-hosts-string-is-the-hosts.md)); UTF-8 is a one-to-one
-correspondence between strings and valid bytes, and the order on strings comes from it
-([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); equality is
-each kind's own ([0186](../decisions/0186-equality-is-the-diagonal.md)), and between a `String` and a
-host's string it is the host's
-([0283](../decisions/0283-two-values-are-compared-over-the-set-both-lie-in.md)), whose set in
-JavaScript is `js.DOMString`
-([0281](../decisions/0281-javascripts-string-is-javascripts.md)); text from ASCII bytes
-([0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md));
-a C string is a string with no character 0, and that property is proven piece by piece
-([0091](../decisions/0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md),
-[0163](../decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md),
-[0168](../decisions/0168-a-buffer-holding-a-c-string-is-one.md)). The specification is
-[spec/strings.md](../spec/strings.md).
-
 ---
 
-Next: [chapter 11](data.md), Tuples and variants. Two values at once, and one value out of several
-kinds.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#text). What other languages do about it is in [Coming from another language](languages.md#text).

@@ -1631,30 +1631,6 @@ runs. A `loop` over values that arrive at run time is the level that remains.
 
 ---
 
-## 13.11 What other languages do
-
-| | repetition | what changes | may leave from the middle? | is stopping checked? |
-|---|---|---|---|---|
-| Oroboros | `loop` / `again` | nothing; variables are rebound together | yes: any arm without `again` | proven where possible, and counted |
-| C, Java, Go, JavaScript | `while`, `for` | variables are assigned, one at a time | `break`, `return` | no |
-| Python | `while`, `for … in` | assignment | `break` | no |
-| Scheme, Haskell, ML | a function calling itself | nothing | it is a function's result | no (Haskell, ML); proper tail calls are guaranteed in Scheme |
-| Clojure | `loop` / `recur` | nothing; rebound together | yes | no |
-| Rust | `loop`, `while`, `for` | assignment, checked by the borrow rules | `break` with a value | no |
-| Coq, Agda, Lean | recursion on a shrinking argument | nothing | — | **required**: a function that is not proven to stop is refused |
-
-Clojure's `loop` and `recur` are the same construct as this chapter's, for the same reason:
-its host, the JVM, cannot make a self-call free, so the language gives the free kind its own
-keyword and refuses it anywhere but last. Scheme's "named `let`" is the ancestor of both.
-
-The proof assistants at the bottom take the other road on Turing's theorem: every function
-*must* come with a proof that it stops, and the price is that some ordinary programs need a
-real mathematical argument before they compile. This language sits between them and the
-rest: it proves what it can, lets the program run either way, and tells you the score. Only where
-a *claim* rests on a loop must the loop be proven to stop ([chapter 20](induction.md)).
-
----
-
 ## What to remember
 
 - **`loop x = a, y = b { … }`** binds loop variables to starting values and tries its arms in
@@ -1683,44 +1659,6 @@ a *claim* rests on a loop must the loop be proven to stop ([chapter 20](inductio
 - **A text built with `++` in a loop is written in place** where each round only adds to it:
   n pieces cost n, not n².
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A measure that is none of the loop's own numbers.** The compiler asks of each number a loop
-  carries whether it falls, knowing what the program has claimed ([§18.5](claims.md#where-facts-come-from), [§19.3](proofs.md#assert)). A loop that stops
-  because some other quantity falls has to carry that quantity: there is no word yet for *this
-  falls each trip*.
-- **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
-  without an index.
-- **An unproven loop is reported and not refused** ([§13.8](#does-it-stop)), except where a claim rests on it; there is
-  no flag yet that refuses it.
-
-Deliberately not in the language: `break`, `continue`, `while`, `for`, and recursion.
-
-The decisions behind the chapter, each with what was rejected: recursion is not in the language
-([ADR 0014](../decisions/0014-recursion-is-not-in-the-language.md)); `loop` and `again`
-([0015](../decisions/0015-loop-and-again.md)), a loop's variables bound as a function's
-parameters are ([0055](../decisions/0055-a-loop-variable-is-bound-by-application.md)); where
-`again` may stand ([0027](../decisions/0027-a-host-calls-continuation-is-a-tail.md),
-[0041](../decisions/0041-a-success-arm-is-a-tail.md),
-[0076](../decisions/0076-a-case-in-a-tail-is-a-tail-when-its-arms-are.md),
-[0139](../decisions/0139-a-tuple-pattern-over-a-loop-is-a-let-of-several-names.md)); a loop's
-variable held in the double word
-([0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)); a text that grows in a
-loop is written in place
-([0295](../decisions/0295-a-text-that-grows-is-written-in-place.md), measured in
-[concat-2026-12-25](../../gauntlet/results/concat-2026-12-25.md): 10,000 rounds of four letters
-took 83 ms on Go before it and 0.07 after); where nothing is seen to shrink, a loop's end is a
-question asked of what the program claims
-([0329](../decisions/0329-a-loops-end-is-a-claim.md)). That what a compile computes is bounded by its
-digits as well as its rounds is
-[digits-2026-12-25](../../gauntlet/results/digits-2026-12-25.md): squared forty-five times, a
-constant had the compiler never end.
-
-Shlemiel the painter is from J. Spolsky, "Back to Basics", *Joel on Software*, 11 December
-2001.
-
 ---
 
-Next: [chapter 14](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#loop). What other languages do about it is in [Coming from another language](languages.md#loop).

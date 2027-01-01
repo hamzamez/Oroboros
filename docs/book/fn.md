@@ -1126,31 +1126,6 @@ program ever runs one.)
 - **Integer arithmetic on literals is computed at compile time**, exactly, at any size; `7 / 0`,
   which has no answer, is left, and refused when compiled.
 
-## Not built yet, and the decisions
-
-Nothing this chapter teaches is waiting to be built. One limit stated above is deliberate and one
-is open: a function the *host* returns to the program, to be applied later, is specified and not
-built ([ADR 0053](../decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md)).
-
-The decisions behind the chapter, each with what was rejected: integer constants are exact at any
-size ([ADR 0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md)) and computing ahead
-of time never changes an answer ([0009](../decisions/0009-staging-preserves-results.md)); staging
-is the compiler running the program ([0203](../decisions/0203-staging-is-evaluation.md)), and a
-line owes what it says where it says it
-([0204](../decisions/0204-a-line-owes-what-it-says-where-it-says-it.md)); an entry point states
-its sets ([0206](../decisions/0206-an-entry-point-states-its-sets.md)); binders
-are named apart in what staging leaves
-([0036](../decisions/0036-a-residuals-binders-are-named-apart.md)); no binder takes one of the
-language's own names
-([0159](../decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md)); work stays where
-it was written ([0071](../decisions/0071-work-stays-where-it-was-written.md)); a statement whose
-value is a function is refused
-([0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)); a claimed λ is a
-definition ([0158](../decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md));
-functions the host calls
-([0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),
-[0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md)).
-
 ---
 
-Next: [definitions](def.md), what it means to give a term a name.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#fn).

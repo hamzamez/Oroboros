@@ -581,18 +581,6 @@ and a program that waits, a text editor with a window.
   for.
 - **Nothing that helped you write the program is left in what runs.**
 
-## Not built yet, and the decisions
-
-What this program had to work around is in its chapters' own lists: text is examined as bytes
-([chapter 10](text.md)), a number with a point lives in bindings and cells of a fixed
-scale ([chapter 9](numbers.md)), and the file is read whole, with a stated limit.
-
-The decisions the program leans on: exact numbers and one written rounding
-([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md));
-a failure is a value ([0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md)); local
-state as cells ([0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md));
-portability computed ([0026](../decisions/0026-an-int-is-an-integer.md)).
-
 ---
 
-Next: [chapter 30](words.md), a second program: counting words, and an argument from 1986.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-whole-program).

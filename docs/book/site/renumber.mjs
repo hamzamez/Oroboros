@@ -52,6 +52,7 @@ function relabel(text, t, file, at) {
   const m = text.match(/^((?:[Cc]hapters?\s+)|§)?(\d+(?:\.\d+)?)$/)
   if (!m) return text
   const prefix = m[1] ?? ''
+  if (t.c.number === null) { complain(file, at, `[${text}] is a number, and ${t.c.name}.md has none`); return text }
   if (!t.id) {
     if (m[2].includes('.')) complain(file, at, `[${text}] names a section and points at a chapter`)
     return prefix + t.c.number
@@ -101,12 +102,12 @@ function rewrite(text, here, file) {
   const secAt = new Map((here?.sections ?? []).map(s => [s.at, s]))
   return lines(text).map(({ line, code }, at) => {
     if (code || /^<!--/.test(line)) return line
-    if (here && /^#\s/.test(line)) return `# ${here.number}. ${here.title}`
+    if (here && /^#\s/.test(line)) return here.number === null ? `# ${here.title}` : `# ${here.number}. ${here.title}`
     const s = secAt.get(at)
     if (s) return s.numbered ? `## ${s.number} ${s.title}` : line
     // The README's table of chapters: the first cell is the number of the chapter the second links to.
     const row = line.match(/^\| *\d* *\| \[[^\]]*\]\(([a-z0-9-]+)\.md\)/)
-    if (row && byName.has(row[1])) line = line.replace(/^\| *\d* *\|/, `| ${byName.get(row[1]).number} |`)
+    if (row && byName.has(row[1])) line = line.replace(/^\| *\d* *\|/, byName.get(row[1]).number === null ? '| |' : `| ${byName.get(row[1]).number} |`)
     let before = ''
     return parts(line).map(p => {
       let out = p

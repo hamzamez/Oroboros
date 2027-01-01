@@ -1145,37 +1145,6 @@ compare per step.
 
 ---
 
-## 17.10 What other languages do
-
-| | a failure is | passing it on | can it be silently dropped? | giving up |
-|---|---|---|---|---|
-| Oroboros | a value: a variant with a `success` case | `try` | no (`relevant`); `ignore` to mean it | `expect … else "why"` |
-| C | a special return value, or `errno` | by hand | yes, and usually is | `abort`, `assert` |
-| Go | a second result, `err` | `if err != nil { return err }` | yes: `_ =`, or just not naming it | `panic` |
-| Java | an exception; some must be declared | automatic, invisible | no, but `catch (Exception e) {}` | an unchecked exception |
-| Python, JavaScript | an exception | automatic, invisible | by an empty `except` / `catch` | let it propagate |
-| Rust | a value: `Result<T, E>` | the `?` operator | a warning (`#[must_use]`) | `.expect("why")`, `.unwrap()` |
-| Haskell | a value: `Either e a` | `>>=`, `do` | yes | `error` |
-| Zig | a value: an error union | `try` | no | `catch unreachable` |
-| Erlang | a tagged tuple, or an exit | pattern match | by matching loosely | let it crash; a supervisor restarts |
-
-Rust is the nearest relative again, for the fifth chapter. Its `Result`, its `?` (this
-chapter's `try`) and its `.expect("…")` are the same three ideas, and its `#[must_use]` is
-`relevant` as a warning where here it is a refusal. Rust also has `.unwrap()`, an `expect`
-with no reason given, and experienced Rust programmers will tell you to avoid it.
-
-Go made the choice this chapter makes, that errors are values and exits are visible, and
-stopped one step short: nothing in Go makes you look at the `err`, and the pass-it-on line
-is written out every time.
-
-Java's *checked exceptions* (1995) were the first serious attempt to put failure in the
-header. They are widely disliked, mostly because the header became a list every caller had
-to copy or swallow. The value-and-`try` design gets the same honesty with less ceremony: the
-failure is part of the result's set, and a caller that does not care about the details
-passes it on with one word.
-
----
-
 ## What to remember
 
 - **A failure is a value.** A function that can fail returns a variant. The library's is
@@ -1199,31 +1168,6 @@ passes it on with one word.
   an object, often none where the test that chose it is still at hand, and a failure leaving a
   function is a plain return.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A handler on `try`**: doing something with a failure on its way out (adding where it
-  happened, releasing something) without writing the `case` by hand.
-- **A crash that another part of the same process survives.** `expect` stops the process it is
-  in, which in the programs of this chapter is the whole program. A part that may fail without
-  taking the rest with it is a process of its own, watched and begun again by another:
-  [chapter 28](processes.md).
-- **The reasons a host can give are four**, not found, exists, permission and other; a host's
-  finer reasons are read through the host's own module.
-
-Deliberately not in the language: exceptions, and a `null`.
-
-The decisions behind the chapter, each with what was rejected: a failure is a value of a marked
-variant, `try` passes it on and `expect` gives up with a reason
-([ADR 0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md),
-[0057](../decisions/0057-the-handled-bind-and-its-tail.md)); a success arm may hold `again`
-([0041](../decisions/0041-a-success-arm-is-a-tail.md)); a `relevant` value is used on every path
-([0043](../decisions/0043-relevance-is-checked-where-a-binder-meets-its-value.md),
-[0044](../decisions/0044-a-partial-successs-error-is-relevant.md)); a function that never returns
-([0090](../decisions/0090-a-function-into-the-empty-set-never-returns.md)). The specification is
-[spec/errors.md](../spec/errors.md).
-
 ---
 
-Next: [chapter 18](claims.md), Claims. How the compiler proves what a header says.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#failures). What other languages do about it is in [Coming from another language](languages.md#failures).

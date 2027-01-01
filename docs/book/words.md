@@ -357,32 +357,6 @@ the last section are true of every file anyone will ever give it.
 - **Read the loop count.** An unproven loop is not a wrong loop; it is one whose reason you
   hold and have not written down.
 
-## Not built yet, and the decisions
-
-What this program had to work around, each named in its own chapter: there is no way to walk a
-string, so the text is handled as bytes and words are made with `ascii`
-([chapter 10](text.md)); a map does not grow, so its capacity is chosen at the start
-([chapter 16](maps.md)); and words with letters outside ASCII are cut at them, because the rest
-of Unicode's tables (which characters are letters, how they fold) are the host's and not the
-language's.
-
-The decisions the program leans on: a map keyed by text
-([ADR 0189](../decisions/0189-a-table-is-represented-position-by-position.md)) with a capacity
-that is a claim ([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); the
-language's own stable sort
-([0173](../decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md)); text from
-ASCII bytes ([0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md));
-a rule stored where the author says
-([0115](../decisions/0115-a-rule-at-an-exports-boundary-is-its-extension.md)).
-
 ---
 
-A third program is too large for a chapter and has a tutorial of its own:
-**[Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/)** reads a whole text editor, a window with menus,
-dialogs, files and printing, 1,091 lines in twelve lessons. It picks up where
-[chapter 27](c.md) stops.
-
-This is the last chapter. The idea under all of them is small enough to say in a breath.
-*Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into
-what the host already does well. And have it prove, before the program exists, that the two
-agree.*
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-second-program-counting-words).

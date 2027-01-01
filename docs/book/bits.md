@@ -1480,30 +1480,6 @@ func BitsLow(v0 *big.Int) int {
 the big number goes in, a small one comes out. `half` returns `Nat`, so its result stays exact.
 The compiler decides each from what is proven, the rule of [chapter 7](integers.md).
 
-## 8.13 What other languages do
-
-| | xor is written | `~12` | `-7 >> 1` | `1 << 64` | `5 >> 100` | wrapping |
-|---|---|---|---|---|---|---|
-| C, C++ | `^` | −13 | −4 or 2147483644, the compiler's choice until C++20 | undefined | undefined | unsigned types always wrap; signed overflow is undefined |
-| Java | `^` | −13 | −4 (`>>`), a huge positive (`>>>`) | 1: the count is taken mod 64 | 0 only by luck: it is `5 >> 36` | always, silently |
-| Go | `^` | −13, written `^12` | −4 | 0 | 0 | always, silently |
-| JavaScript | `^` | −13 | −4 | 1: the count is taken mod 32 | 0 only by luck: it is `5 >> 4` | everything is cut to 32 bits |
-| Python | `^` | −13 | −4 | 18446744073709551616 | 0 | never; you write `& 0xFFFFFFFF` |
-| this language | `⊕` | −13 | −4 | 18446744073709551616 | 0 | where you write `mod 2ⁿ` |
-
-Python is the nearest relative: its integers are unbounded, its bit operations work on the
-infinite numeral, and a Python programmer who wants 32-bit wrapping writes `& 0xFFFFFFFF`
-exactly as you write `mod 2^32`. The difference is the cost. Python really does compute the
-104-bit product and then cut it down. Here the same source compiles to the single machine
-multiply, because the compiler can prove the high bits are never looked at.
-
-So the position is the one [chapter 7](integers.md) took, carried one step further. The meaning is the
-mathematical one, with no width in it. The width is something you state, once, where it
-matters. And the machine's fast, narrow, wrapping instruction is what runs, wherever a proof
-says it computes that meaning.
-
----
-
 ## What to remember
 
 - **Every integer has a binary numeral**, zeros forever to the left if it is not negative, ones
@@ -1535,25 +1511,6 @@ says it computes that meaning.
 - **A number past the word has the same bits**, and every operation here works on it exactly;
   a result proven small, as `n & 255` is, comes back as a machine integer.
 
-## Not built yet, and the decisions
-
-Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
-slower) unless it stands under a `mod 2^64`. And a rotation has no operator of its own: it is written
-with two shifts as in [§8.9](#the-complement-with-a-width-and-a-rotation).
-
-The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
-integers and no type, and the bit operators are the integers' own
-([ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)); a
-result's set is a claim
-([0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)); the meet of
-the targets' words is computed ([0026](../decisions/0026-an-int-is-an-integer.md)); JavaScript's
-two halves ([0083](../decisions/0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
-[0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md)). The
-measurements of the bit operations past the word are in
-[bigbits-2026-11-19](../../gauntlet/results/bigbits-2026-11-19.md) and
-[split53-2026-11-21](../../gauntlet/results/split53-2026-11-21.md).
-
 ---
 
-Next: [chapter 9](numbers.md), Numbers with a point. What 0.1 + 0.2 is, and the one operation that is
-allowed to lose anything.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#bits). What other languages do about it is in [Coming from another language](languages.md#bits).

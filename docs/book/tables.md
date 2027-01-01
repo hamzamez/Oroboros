@@ -2611,39 +2611,6 @@ compare slices at all.
 
 ---
 
-## 14.12 What is not here
-
-- **A table cannot be changed.** Building one a piece at a time, or updating a position, is
-  [chapter 15](state.md).
-- **A table does not grow.** Its length is fixed when it is made.
-- **A table of a variant does not cross the program's edge.** A definition takes one; an entry
-  point does not yet ([§14.11](#lists-records-and-grids-from-tables)).
-
----
-
-## 14.13 What other languages do
-
-| | a position outside the table | where the check happens | a chain of maps | the first position |
-|---|---|---|---|---|
-| Oroboros | the program is refused | when compiling | one loop, always | 0 |
-| C, C++ | reads or writes other memory | never | what you write by hand | 0 |
-| Go | panic | at run time, each access | what you write by hand | 0 |
-| Java, C# | exception | at run time, each access | streams: objects per stage | 0 |
-| Python | exception; negative counts from the end | at run time | a new list per stage, or generators | 0 |
-| JavaScript | `undefined` | none | a new array per `.map` | 0 |
-| Rust | panic, or `get` returns an `Option` | at run time, removed where the compiler can | iterators: usually one loop | 0 |
-| Haskell | exception | at run time | one loop where the rules fire | 0 |
-| Fortran, Lua, MATLAB | varies | varies | varies | 1 |
-
-Rust is the nearest again: `t.get(i)` returning `Option` is this chapter's `maybe`, and its
-iterators are fused by construction. The difference is that `t[i]` in Rust still compiles
-with an unproven index and checks at run time.
-
-The table-as-function idea is from the mathematical specification languages (Z, TLA+), and
-the rule that takes no memory until needed is from APL (1962) and its descendants.
-
----
-
 ## What to remember
 
 - **A table is many values of one kind in a row**: `array { 2, 3, 5 }`. It never changes.
@@ -2680,57 +2647,6 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **For records, lists, trees and grids, hold positions where others hold pointers.** A table of
   tables may be written out, made by a rule or received; its rows may differ in length.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A store into one cell of a table of tables**, `g[1][2] := 5` ([chapter 15](state.md)): a whole row is stored at a
-  time.
-- **A fold run several elements at a time.** A sum or a comparison over a table is the kind of
-  loop a processor's vector instructions do four or eight elements at once; the rule that says
-  when that is correct is decided
-  ([ADR 0085](../decisions/0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md))
-  and not built.
-- **A part of a buffer as a loop's variable** ([§14.10](#thirty-steps-to-search-a-billion)): a part of a table is a value and may
-  be one; a buffer, [chapter 15](state.md)'s table that is written, is a place, and its part may not yet
-  ([spec/tables.md](../spec/tables.md) §14.5).
-- **A table of a variant at an entry point** ([§14.11](#lists-records-and-grids-from-tables)): what crosses is not decided for each host.
-- **A loop over a table's elements without an index**, and the comprehensions other languages
-  have (filter, group), are researched and wait for programs that ask
-  ([formers-research.md](../formers-research.md)).
-
-The decisions behind the chapter, each with what was rejected: a table is a function on its
-positions, and every data form is a function with a different domain
-([spec/tables.md](../spec/tables.md), [spec/data.md](../spec/data.md)); one former for
-collections ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md));
-a rule is stored at the program's edge, or where the author writes `alloc`
-([0115](../decisions/0115-a-rule-at-an-exports-boundary-is-its-extension.md),
-[0176](../decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md)); a table's set is a
-claim about each element, owed at a call
-([0170](../decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md),
-[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)); each element is held
-as narrowly as its set is proven
-([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); a part of a table
-([0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md)); the
-midpoint decided in Presburger arithmetic
-([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); the
-order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md));
-a table of numbers has one denominator
-([0318](../decisions/0318-a-table-of-numbers-has-one-denominator.md)).
-
-The table of [§14.11](#lists-records-and-grids-from-tables) is in Note G of A. A. Lovelace's notes to her translation of L. F. Menabrea,
-"Sketch of the Analytical Engine Invented by Charles Babbage", *Scientific Memoirs* 3, 1843.
-
-A set as a function's parameter is [ADR 0311](../decisions/0311-a-definition-over-sets-is-a-family.md),
-and one that ends at a length or has a condition is
-[0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md).
-Strachey's notes are *Fundamental Concepts in Programming Languages*, lectures at the International
-Summer School in Computer Programming, Copenhagen, August 1967, first printed in *Higher-Order and
-Symbolic Computation* 13, 2000. Go's argument is Russ Cox's note *The Generic Dilemma* of 2009, and
-generics came with Go 1.18 on 15 March 2022. What ML, C++, Rust and Java do I state from use, and did
-not look up.
-
 ---
 
-Next: [chapter 15](state.md), State. Building a table a piece at a time, and why a table still never
-changes under you.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tables). What other languages do about it is in [Coming from another language](languages.md#tables).

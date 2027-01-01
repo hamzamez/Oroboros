@@ -609,7 +609,7 @@ standing there, has none.
 
 This is a real limit, and it should be said plainly. Nothing in a definition's header says whether
 it has an effect. You cannot write "this function does not print" on a function of yours and have
-it checked: effect types were decided against, and [§6.14](#what-other-languages-do-and-what-this-one-gave-up) says what was bought with that.
+it checked: effect types were decided against, and [Coming from another language](languages.md#effects) says what was bought with that.
 
 There is one place the word may be asked for, and it is the other way round: a function you
 *receive*. A definition that takes a function as a parameter may require a pure one, `c ∈
@@ -847,48 +847,7 @@ That is a design rule far beyond this language. A door that fails locked or unlo
 signal that shows red when its wire breaks: the question is always what happens when somebody
 forgets, and the answer should be chosen, not left to chance.
 
-## 6.14 What other languages do, and what this one gave up
-
-The problem of this chapter is every language's problem. The answers fall in three families.
-
-**Fix the order of everything.** C, Java, Go, Python, JavaScript: a program is a sequence of
-steps, and the compiler must prove that a step has no effect before it moves it. That proof is
-hard in a language where any call might do anything, so such compilers move less than they could.
-
-**Put the effect in the type.** Haskell's answer (Moggi 1991, Wadler 1992): a function that
-prints does not return an `Int`, it returns an `IO Int`, a different type, and the type checker
-keeps the two worlds apart. You can read a function's type and know it cannot print. The price is
-a second way of writing programs, for the effectful half, and the work of moving between them.
-Effect systems (Lucassen and Gifford 1988) are relatives: a function's type lists the effects it
-may have, and the list is checked.
-
-**Mark the operations, and constrain the rewriting.** This language. An effect is not in any
-type. It is a word on a host operation, and one condition on the compiler's tidying. What that buys: there is
-nothing to write, no wrapper around a value, no second notation, and no cost at run time, since
-an effect is simply left where it was. What it gives up is the thing the second family has: here
-no header can promise that a function is free of effects.
-
-For a language whose commitment is that the code it emits is the code you would have written by
-hand, that is the right side of the trade. For proving that a database layer never sends mail, it
-would be the wrong one.
-
-There is a pleasant footnote. Logics that give up some of Gentzen's three rules have been studied
-for most of a century, and they are called **substructural**:
-
-| logic | drop | copy | reorder | a thing is used… |
-|---|---|---|---|---|
-| ordinary | yes | yes | yes | any number of times |
-| affine (Rust's ownership) | yes | no | yes | at most once |
-| linear (Girard 1987) | no | no | yes | exactly once |
-| ordered (Lambek 1958) | no | no | no | exactly once, in place |
-
-The bottom row is this chapter's rule, word for word. Lambek invented it to describe the order of
-words in a sentence, twenty years before anyone applied it to programs. The rule here was not
-taken from him; it was arrived at from three ways a compiler could get a program wrong, and
-turned out to be something with a name. Expressions with no effect live in the top row, those
-with an effect in the bottom, and one word in a target's file says which.
-
-## 6.15 What is still to come
+## 6.14 What is still to come
 
 Three later chapters meet effects again, and each adds one thing:
 
@@ -929,26 +888,6 @@ Three later chapters meet effects again, and each adds one thing:
 - **The default is "has an effect"**, because a forgotten mark should make a program slow, not
   wrong.
 
-## Not built yet, and the decisions
-
-Not built, by decision: an effect in a type. No header of a definition says "this does not
-print", and none is planned. The one checked use of the word outside a target's file is a
-parameter that must be a pure function
-([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)).
-
-The decisions behind the chapter, each with what was rejected: effects are a condition on
-what the compiler may rearrange and not a form ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), whose
-"Why not" is the case against effect types); work stays where it was written
-([0071](../decisions/0071-work-stays-where-it-was-written.md)) and a line owes what it says there
-([0204](../decisions/0204-a-line-owes-what-it-says-where-it-says-it.md)); a fold is an equation between pure
-terms ([0114](../decisions/0114-a-fold-is-an-equation-between-pure-terms.md)); a top-level constant
-is a value
-([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
-statement whose value is a function is refused
-([0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)).
-
 ---
 
-Next: [chapter 7](integers.md), Integers. Part I was about how a program is run before its inputs exist; part II
-is about what it computes with, starting with the numbers that have been standing in the examples
-since [chapter 1](tour.md).
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#effects). What other languages do about it is in [Coming from another language](languages.md#effects).

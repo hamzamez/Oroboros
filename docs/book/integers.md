@@ -1896,32 +1896,6 @@ How harder claims are proven is [chapter 18](claims.md). Most claims live on a f
 header. A binding may carry one too, as `half ∈ 0..cap` did in [§7.3](#a-range-is-a-set), and so may a loop and a point in a
 body (chapters [18](claims.md) and [19](proofs.md)). An expression carries none: there are no casts to write.
 
-## 7.13 What other languages do
-
-| | `n + 1` at the top of the word | to compute it exactly |
-|---|---|---|
-| C | undefined: the compiler may assume it never happens | a library |
-| Java, Go, C# | wraps to the most negative number | a library: `BigInteger`, `math/big` |
-| JavaScript | a nearby number that is not `n + 1` | `BigInt`, a separate type that does not mix with numbers |
-| Rust | stops the program in a debug build, wraps in a release build | a library |
-| Swift | stops the program | a library |
-| Python, Lisp, Haskell's `Integer` | exact, always | nothing: every integer may be big, and every operation checks |
-| Ada, SPARK | a range on the type, checked at run time, or proven by a separate tool | a library |
-| this language | exact: the next integer | nothing: a word where it is proven to fit, the host's big integer where not |
-
-Three positions, really. *Fast and sometimes wrong* (the first three rows). *Right and always
-paying for it*, a test on every operation (Swift, Python). And the one taken here, which Ada
-and SPARK came closest to: say what the numbers are, and let a proof decide, operation by
-operation, whether the machine's own instruction is the right answer. Where the proof succeeds,
-which in the programs written so far is nearly always, the cost is the same as C's and the
-answer is Python's. Where it does not, the answer is still Python's, and the compiler says
-what it cost.
-
-The price is the one you have seen all chapter. To get the machine's instruction, you have to
-say what your numbers are.
-
----
-
 ## What to remember
 
 - **`x ∈ S` in a computation is a test**, the set's characteristic function, on a set of integers:
@@ -1968,53 +1942,6 @@ say what your numbers are.
   the result, proven or refused. A λ's header is a definition's, its result decided for every
   argument and every value of a name it sees that has no set.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **An integer of any size at a Windows export.** A C caller has no such type, so an exported
-  parameter that is any integer is refused there, and the format a library would hand one to C in
-  (digits and a count, or text) is undecided. [Chapter 27](c.md) [§27.10](c.md#your-own-functions-called-from-c).
-- **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
-  shift by a variable, outside a `mod 2^64`; those values are `BigInt`s, correct and slower.
-- **A dead guard** is not refused ([chapter 5](choice.md)).
-
-The decisions behind the chapter, each with what was rejected: an `Int` is an integer
-([ADR 0026](../decisions/0026-an-int-is-an-integer.md)), at an entry point too
-([0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md));
-bounded by default, proven or refused ([0019](../decisions/0019-precision-by-declaration.md)); a
-declared result is a claim decided at its definition
-([0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), above the
-word like any other
-([0179](../decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md)); a set is a claim
-and the facts choose the representation
-([0213](../decisions/0213-a-range-is-a-static-set-and-erased-or-refused.md): a range is a static set;
-[0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md),
-[0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md)); the unsigned word
-([0033](../decisions/0033-an-integers-representation-is-chosen-on-the-ir.md)) and JavaScript's two
-halves ([0083](../decisions/0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
-[0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md)); the
-double word ([0103](../decisions/0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md),
-[0149](../decisions/0149-the-double-word-is-every-hosts.md),
-[0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)); where intervals forget a
-relation, Presburger arithmetic decides
-([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); an
-integer with no host bignum is the language's own digits
-([0099](../decisions/0099-an-unbounded-integer-is-a-numeral-of-any-length-with-its-signed-size-last.md));
-constants are exact ([0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md),
-[0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)); `mod` and the power
-([0182](../decisions/0182-mod-is-the-languages-definition-over-rem.md),
-[0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md)); an operation's
-domain is its `where` ([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md));
-a header's sets are claims at each call
-([0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md),
-[0154](../decisions/0154-a-calls-sort-claim-is-decided-at-the-call.md),
-[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)), a λ's too
-([0158](../decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md)); an
-unbounded end is omitted ([0077](../decisions/0077-an-unbounded-end-is-omitted.md)); the lexical
-level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
-
 ---
 
-Next: [chapter 8](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
-shifts, and arithmetic that wraps on purpose.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers). What other languages do about it is in [Coming from another language](languages.md#integers).

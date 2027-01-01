@@ -1010,23 +1010,6 @@ is: proven never to let two in, proven never to be stuck, and not proven to be f
 
 ---
 
-## 23.12 What other tools do
-
-| | what you write | how it is checked | is it the program that runs? |
-|---|---|---|---|
-| Oroboros | the machine, as functions; claims on their headers | invariants proven; a search you write, run while compiling | yes |
-| TLA+ (Lamport) | a specification in mathematics: a first state, a step relation, properties in temporal logic | TLC visits every state of a small instance; TLAPS checks written proofs | no: the program is written separately |
-| SPIN (Holzmann) | a model in its own language, Promela | visits every state; properties in temporal logic | no |
-| Alloy (Jackson) | relations and constraints | a solver searches all instances up to a size | no |
-| tests | the program | the runs you thought of | yes |
-
-The tools in the middle of the table are far ahead on what can be *said*: fairness, "eventually",
-"until", many processes at once, sets and sequences of any size as a state. This chapter's method
-says less. What it has that they do not is the last column. The `step` that was proven is the
-`step` in the binary, so there is no second text to drift away from the first.
-
----
-
 ## What to remember
 
 - **A machine is a set of states and a step function.** A loop holds the state and hands it back.
@@ -1049,48 +1032,6 @@ says less. What it has that they do not is the last column. The `step` that was 
 - **Safety is proven or refused. "It ends" is counted.** Nothing is said yet about fairness or
   "eventually" in a run without end.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **Processes as machines.** Here two processes are two fields of one record and a `who`. A
-  process as a thing of the language, with messages and a supervisor that restarts it, is
-  [chapter 28](processes.md)'s. Searching every order in which such processes may take their
-  steps, as this chapter searches a machine's states, is not built.
-- **"Eventually", "until" and fairness**, the statements of temporal logic, and a check of them
-  over a finite machine.
-- **The state that breaks a claim.** A refused `ensure` names the claim and not a state; a refused
-  `where` or index does say where it is false ([chapter 18](claims.md)).
-- **A search the compiler writes.** [§23.9](#looking-at-every-state)'s is a program, with the states numbered by hand, and
-  nothing checks that it visits them all.
-- **Sets and sequences as states**, such as "the messages in flight": a state here has a fixed
-  shape, of records, variants, and tables and maps of a stated size.
-- **Requiring that a loop ends.** It is counted ([§23.11](#it-gets-there)).
-
-The decisions behind the chapter, each with what was rejected: a header's sets are claims, and a
-declared result is decided at its definition
-([ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)); the
-logic is the language's own and its procedures decide what they can
-([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md),
-[0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)); a
-notation is computed while compiling
-([0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md));
-and concurrency is typed processes, each a machine of this chapter's kind
-([0081](../decisions/0081-concurrency-is-typed-processes.md)), with its reasons in
-[concurrency-research](../concurrency-research.md). What the design took from TLA+, and what it
-declined, is in [settypes-research](../settypes-research.md) §4.1.
-
-The sources of the chapter's history: G. H. Mealy, "A Method for Synthesizing Sequential
-Circuits", *Bell System Technical Journal* 34(5), 1955; E. F. Moore, "Gedanken-experiments on
-Sequential Machines", in *Automata Studies*, Princeton, 1956; R. W. Floyd, "Assigning Meanings to
-Programs", *Proc. Symposia in Applied Mathematics* 19, 1967; E. W. Dijkstra, "Solution of a Problem
-in Concurrent Programming Control", *Communications of the ACM* 8(9), 1965; L. Lamport, "Proving the
-Correctness of Multiprocess Programs", 1977, and *Specifying Systems*, 2002; B. Alpern and F. B.
-Schneider, "Defining Liveness", *Information Processing Letters* 21(4), 1985; N. G. Leveson and C.
-S. Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7), 1993; C. Newcombe
-and others, "How Amazon Web Services Uses Formal Methods", *Communications of the ACM* 58(4), 2015.
-
 ---
 
-Next: [chapter 24](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
-function so that the compiler can check what you say about it.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines). What other languages do about it is in [Coming from another language](languages.md#state-machines).

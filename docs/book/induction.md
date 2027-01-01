@@ -1388,28 +1388,6 @@ is [chapter 24](targets.md).
 
 ---
 
-## 20.9 What other languages do
-
-| | a function only proofs use | a theorem | who finds the steps |
-|---|---|---|---|
-| Oroboros | a `fn` that calls itself | a `fn` that answers `()` and has an `ensure` | you, and the compiler fills in the arithmetic |
-| Dafny | `ghost function` | `lemma` | you, and a solver fills in what it can |
-| Coq, Lean, Agda | any function | a theorem, proven by a term or tactics | you, every step checked by a small kernel |
-| SPARK | a ghost function | a ghost procedure | you, and several solvers |
-| C, Go, Java | a comment | a comment | nobody |
-
-Dafny (Rustan Leino, 2009) is the nearest, and a reader of it will find this chapter familiar. Dafny has a
-word for each column. Here both are `fn`, and what a definition is can be read off it: one that calls itself is
-never run, and one that answers `()` has nothing to run for. The other difference is what fills the gaps. Dafny hands them to a general solver, which can do more and may, on another day or
-another version, do less. Here the steps between two `assert`s are linear arithmetic, a table's reads, a
-definition's equation and multiplying out, always the same way. You may have to write more steps. Once it is
-proven it stays proven.
-
-In the last row the theorem is there too. Every loop anyone has ever trusted had an invariant, and every
-recursive definition a meaning. They were in somebody's head.
-
----
-
 ## What to remember
 
 - **`fn L(x ∈ S) () where φ ensure ψ { steps }`** is a theorem: for every x, if φ then ψ. It is proven
@@ -1432,36 +1410,6 @@ recursive definition a meaning. They were in somebody's head.
   **`sort.places`** promises the order of ties as well.
 - **A proof must end and must do nothing**, and leaves nothing in the program.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A function of the logic whose values are tables, or anything but numbers, truths and texts.**
-- **Two functions of the logic that use each other**, and an induction in which several parameters fall
-  together.
-- **A choice before a proof's end.** The cases of a proof are its last step.
-
-The decisions behind the chapter, each with what was rejected: a function of the logic may take
-a function ([ADR 0299](../decisions/0299-a-function-of-the-logic-may-take-a-function.md)); it says the set of its
-values ([0320](../decisions/0320-a-function-of-the-logic-says-the-set-of-its-values.md)); a function of the logic is a name with its
-equation, and a theorem a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md),
-which gave each a word of its own, `spec` and `lemma`); both are written `fn`, and the old words are refused
-with the new spelling ([0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md));
-what a sort asks of its comparison, and that a body is proven once
-([0231](../decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)); that it gives
-back its table's own elements ([0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)); ties,
-and the positions ([0236](../decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)); an equation speaks of its
-header's sets only, and a proof may be by cases
-([0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)); no axioms in a program
-([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)); a draft, and
-what it names ([0321](../decisions/0321-a-draft-runs-what-is-not-quickly-proven.md)). The rules and every
-refusal are in [spec/claims.md](../spec/claims.md) §7 and §8.
-
-MapReduce is Dean and Ghemawat, *MapReduce: Simplified Data Processing on Large Clusters*, OSDI 2004;
-its section on the combiner function is where the operation is asked to be commutative and
-associative. Steele's talk is *Organizing Functional Code for Parallel Execution; or, foldl and foldr
-Considered Slightly Harmful*, ICFP 2009.
-
 ---
 
-Next: [chapter 21](every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#induction). What other languages do about it is in [Coming from another language](languages.md#induction).

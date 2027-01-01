@@ -997,39 +997,6 @@ or there is no program.
 - **`x ∈ S = e` claims a binding.** Use it to get a relational fact to a result, and to ask
   the compiler what it knows.
 
-## Not built yet, and the decisions
-
-Not built: an invariant that speaks of a cell's value across a loop, and a word for a measure
-that is none of the loop's own numbers ([chapter 13](loop.md)). What a claim can say beyond a range is the next two
-chapters'.
-
-The decisions behind the chapter, each with what was rejected: types are sets, and the claims
-are a second language that never runs
-([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md), with
-[settypes-research.md](../settypes-research.md)); a header is a statement of membership
-([0062](../decisions/0062-a-header-is-a-membership-statement-and-the-logic-has-three-definitions.md));
-a parameter's set is owed at each call and a result's decided at its definition
-([0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md),
-[0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md),
-[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)); every obligation is in
-the program and decided by one procedure
-([0037](../decisions/0037-a-programs-obligations-are-in-its-residual.md)); a claim on a binding
-is checked whoever reads it ([0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md));
-a condition narrows what is known, case by case
-([0183](../decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md)); where
-intervals forget a relation, Presburger arithmetic decides
-([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md));
-a loop's end is asked of what the program claims
-([0329](../decisions/0329-a-loops-end-is-a-claim.md)).
-What may be claimed, who owes it and what each refusal says is
-[spec/claims.md](../spec/claims.md).
-
-Running a function on drawn arguments before proving anything of it is the idea of QuickCheck (Claessen
-and Hughes, 2000); what it gave here is measured in the compiler's result `runfalse-2026-12-29`. A
-refusal whose `false at:` stood under a claim that is true was finding 395 in the [index](README.md);
-such a line now ends *for all that is known of* the function whose value it leaves free ([§19.10](proofs.md#sound-and-not-complete)).
-
 ---
 
-Next: [chapter 19](proofs.md), Proofs. Saying more than a range: what a function promises
-about its result, statements about every element of a table, and where the method stops.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#claims).

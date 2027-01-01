@@ -1901,66 +1901,6 @@ the two numbers and no Roman numeral. A notation that finds its text wrong refus
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
 and one for a grammar, `grammar.peg { … }` ([chapter 22](notations.md)).
 
-## 1.14 What is not here
-
-| you may look for | |
-|---|---|
-| `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` ([§1.3](#a-block-s-value-is-its-last-expression), [§1.7](#one-loop-and-no-recursion)) |
-| recursion | refused; a `loop` ([§1.7](#one-loop-and-no-recursion)). A claim's own functions, which never run, may recur ([chapter 20](induction.md)), and a function given a set may call itself at a part of the set ([chapter 21](every-set.md)) |
-| `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` ([§1.8](#state-and-tables)) |
-| exceptions, `try`/`catch`/`finally` | a failure is a value ([§1.10](#a-failure-is-a-value)) |
-| integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven ([§1.4](#a-type-is-a-set), [§1.5](#an-integer-is-an-integer)) |
-| implicit conversions, truthiness | none: an `if` takes a `Bool` |
-| `NaN`, `Infinity`, `-0` | none: a number is a number ([§1.5](#an-integer-is-an-integer)) |
-| an `assert` that runs | a claim, proven when compiled ([§1.4](#a-type-is-a-set)), or tested under `-checked` ([§1.13](#modules-and-the-host)) |
-| generics, `<T>`, interfaces, traits | a definition is run where it is called, with what it is given ([§1.6](#functions-vanish-unless-the-compiler-keeps-one)) |
-| classes, methods, inheritance, `this` | functions in modules; data is tables, tuples, records and variants |
-| closures at run time | refused; a λ a host applies during its call is allowed ([§1.6](#functions-vanish-unless-the-compiler-keeps-one)) |
-| mutable arrays, shared mutable state | `var`, local to a block ([§1.8](#state-and-tables)) |
-| macros, annotations, pragmas, doc comments | none; a comment is erased and means nothing. A notation reads a block of text and answers a value ([§1.13](#modules-and-the-host)) |
-| raw strings, a grammar in a file of its own | a notation: `text #{ … }#`, `peg { … }` ([§1.13](#modules-and-the-host)) |
-| a string library (split, upper, format) | the host's, by name ([§1.13](#modules-and-the-host)); the language's own are `++`, `string_of` and `decimal` |
-| operator overloading | none |
-| a garbage collector or runtime of its own | none ([§1.1](#hello)) |
-
-## 1.15 From what you write to what you write here
-
-| elsewhere | here |
-|---|---|
-| `let x = e`, `const x = e`, `x := e` (Go) | `x = e` |
-| `x = e`, an assignment | `x := e`, with `x` declared `var x := …` |
-| `return e` | `e`, last in the block |
-| `fn f(x: T) -> R`, `func f(x T) R` | `fn f(x ∈ T) (R)` |
-| `x: u8`, `x uint8` | `x ∈ 0..255` |
-| `x: i64`, `x int64` | `x ∈ -2^63..2^63-1` |
-| `big.Int`, `BigInt`, `BigInteger` | `Int`: nothing to write |
-| `assert(n > 0)` at the top of a function | `where n > 0` in its header, proven at each call |
-| `assert(φ)` in a body | `assert φ`, proven when compiled |
-| `c ? a : b` | `if c { a } else { b }` |
-| `if … else if … else …` | the same, or `case { φ -> a; else -> b }` |
-| `for (i = 0; i < n; i++) acc += i` | `loop i = 0, acc = 0 { i < n -> again(i + 1, acc + i); else -> acc }` |
-| `while (c) { … }` | `loop … { c -> { …; again(…) }; else -> … }` |
-| `[1, 2, 3]` | `array { 1, 2, 3 }` |
-| `[f(k) for k in range(n)]` | `array { f(k) : k ∈ 0..n-1 }` |
-| `Vec<T>`, `[]T`, `T[]` | `Array(T)` |
-| `a[i]`, `len(a)` | `a[i]`, `len(a)`, the index proven |
-| `enum E { A, B(T) }` | `set E = 'a ∪ 'b(T)` |
-| `match e { … }`, `switch` | `case e { 'a -> …; 'b(x) -> … }` |
-| `Option<T>`, `T?` | `'some(v)`, `'none` |
-| `e?` (Rust) | `try 'ok(x) = e { … }` |
-| `e.unwrap()`, `panic("why")` | `expect 'ok(x) = e else "why"` |
-| `s + t` on strings | `s ++ t` |
-| `strconv.Itoa(n)`, `str(n)`, `n.toString()` | `decimal(n)` |
-| `a ^ b`, xor | `a ⊕ b`; `2^10` is 1024 |
-| `(a * b) & 0xFFFFFFFF`, or a `uint32` | `(a * b) mod 2^32` |
-| `import m`, `import m as a` | `use m`, `use m as a` |
-| `pub`, `public`, a capital letter (Go) | `pub` |
-| `main`, `#[no_mangle]`, `module.exports` | `export` |
-| `x.method(y)` | `module.method(x, y)` |
-| `// comment` | `// comment` |
-
----
-
 ## What to remember
 
 - **It looks like what you know**, and compiles to what you would have written by hand, on each of
@@ -1985,36 +1925,6 @@ and one for a grammar, `grammar.peg { … }` ([chapter 22](notations.md)).
 - **`pub` is for other modules, `export` is for the host.** A host's library is used under its own
   names, and how portable that leaves a program is computed.
 
-## Not built yet
-
-Specified and not built, so not in this chapter: handlers on `try` and a function a host returns.
-Built, and not in this tour: many things at once, as processes that share nothing and send each
-other messages, which is [chapter 28](processes.md).
-[spec/j.md](../spec/j.md)'s status table is the exact list, and
-[not-built.md](../decisions/not-built.md) the decisions' open items.
-
-The decisions behind this chapter, for a reader who wants the argument and what was rejected:
-a language that lives on its hosts ([ADR 0001](../decisions/0001-parasite-model.md)) and which
-hosts ([ADR 0039](../decisions/0039-the-targets-are-go-windows-android-and-the-browser.md));
-types as sets ([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md));
-`Int` as ℤ ([ADR 0026](../decisions/0026-an-int-is-an-integer.md),
-[0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md)),
-its constants ([0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md),
-[0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)) and its representation chosen from
-what is proven ([0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md));
-exact numbers ([0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md),
-[0188](../decisions/0188-the-numeric-sort-is-the-field-q.md));
-staging as running the program ([0203](../decisions/0203-staging-is-evaluation.md)) and an
-entry point stating its sets ([0206](../decisions/0206-an-entry-point-states-its-sets.md));
-definitions kept as functions ([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md),
-[0214](../decisions/0214-legality-per-instance-representation-per-shape.md));
-no recursion and one loop ([0014](../decisions/0014-recursion-is-not-in-the-language.md),
-[0015](../decisions/0015-loop-and-again.md));
-wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md));
-`pub` and `export` ([0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)).
-
 ---
 
-Next: [`fn`](fn.md), and how staging does all of this. From there the book goes one brick at a
-time, each chapter using only what the ones before it introduced; [the book's README](README.md)
-lists the chapters and says which are written.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-tour). What other languages do about it is in [Coming from another language](languages.md#a-tour).

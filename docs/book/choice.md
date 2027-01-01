@@ -1032,24 +1032,6 @@ that cannot be negative they are the same, and the second is cheaper; [chapter 8
   nothing.
 - **An `if` is not a function**: a function evaluates all its arguments before it can choose.
 
-## Not built yet, and the decisions
-
-Not built: a guard chain's dead arm is not refused. `wrong_order` in [§5.8](#more-than-two-ways) compiles though two of
-its arms can never be taken; the rule that would refuse it is decided for a `case` on patterns
-([ADR 0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md), [chapter 11](data.md)) and
-is owed for guards.
-
-The decisions behind the chapter, each with what was rejected: booleans and `if` are the
-language's ([ADR 0017](../decisions/0017-booleans-are-in-the-language.md)); one grammar of arms
-for choice and iteration, the last arm `else`
-([0056](../decisions/0056-the-surface-is-d-or-j-and-its-choice-and-iteration.md)); equality is the
-diagonal of each kind of value ([0186](../decisions/0186-equality-is-the-diagonal.md)); the order
-on text and tables is the library's
-([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); an operation
-owes its domain where it is used, as `/` owes a divisor that is not zero
-([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)).
-
 ---
 
-Next: [effects](effects.md), what it means for an expression to *do* something, and why that
-is the one thing staging may not move.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#choice).

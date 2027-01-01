@@ -1085,30 +1085,6 @@ one day does about sharing code, a program's modules today are files you can see
   fallback for a target's own operation.
 - **A functor is a function.** Modules stayed small because `fn` had already done the hard part.
 
-## Not built yet, and the decisions
-
-Not built, and not designed: separate compilation, versions, and fetching a module from anywhere
-but the search path ([§4.11](#what-a-module-is-not)). One rule is built and not taught above because a program meets it only
-when writing a library for several targets: a `provides TARGET MODULE { … }` block is read only
-from a file in that module's own package, the first segment of its path
-([ADR 0184](../decisions/0184-a-fragment-is-its-packages.md)).
-
-The decisions behind the chapter, each with what was rejected: modules are resolved before
-staging ([ADR 0011](../decisions/0011-modules-add-nothing-to-the-reducer.md)); a module's
-interface is what it marks `pub`, and `export` is the host's
-([0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)); a file is a module and a
-declaration a header and a body
-([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
-block in a library file is its child
-([0166](../decisions/0166-a-block-in-a-library-file-is-its-child.md)); a block's definitions end
-with it ([0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md));
-a host module keeps its
-host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)); a name is looked up from
-where it is written ([0326](../decisions/0326-the-library-leaves-next.md)); a target and a library write
-into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
-[0002](../decisions/0002-capability-graph.md)).
-
 ---
 
-Next: [choice](choice.md), the first piece of data: a value that is one of two, and what a
-program does with it.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#modules).

@@ -1401,28 +1401,6 @@ but the target's operations. The language's own tuples, variants and tables by a
 - **Functions and definitions alone can encode booleans, pairs, numbers and lists**, and here the
   encodings cost nothing, because whatever takes one apart is known at compile time.
 
-## Not built yet, and the decisions
-
-Everything in this chapter is built. What it leaves open is a matter of where, not whether: only
-the windows targets keep a definition as a function today, since only their output is
-printed with functions of the compiler's own; Go, JavaScript and Java copy every definition.
-
-The decisions behind the chapter, each with what was rejected: a file is a set of declarations
-([ADR 0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)) and
-a definition is a named λ ([0051](../decisions/0051-a-definition-is-a-named-lambda.md)); no module
-defines one of the language's own names, and no binder takes one
-([0159](../decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md),
-[0160](../decisions/0160-the-language-signature-is-the-names-the-language-interprets.md)); a
-program and its target share only the language's names
-([0161](../decisions/0161-a-program-and-its-target-share-only-the-language.md)); recursion is not
-in the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)) and `loop` is
-([0015](../decisions/0015-loop-and-again.md)); a definition may be kept as a function where that
-changes nothing
-([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md),
-[0102](../decisions/0102-factoring-never-changes-an-answer-or-a-verdict.md),
-[0214](../decisions/0214-legality-per-instance-representation-per-shape.md)). Shadowing without a
-warning is argued in [def.md §11](../spec/def.md).
-
 ---
 
-Next: [modules](modules.md), how a name in another file is reached.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#definitions).

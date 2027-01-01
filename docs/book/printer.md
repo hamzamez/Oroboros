@@ -918,28 +918,6 @@ oro: half, line 1: `/` is not bound: it is the language's, which a claim may say
   target of your own may say one for its own compiler.
 - **Running.** `oro run` has nothing to run it with.
 
-## 25.13 What other languages do
-
-**Most compilers have their printers inside.** GCC has had a new machine described in files of
-its own since the 1980s, which was a large part of why it spread, but those files are read when
-GCC itself is built. LLVM's backends are C++ in LLVM's tree. A new target for either is a change
-to the compiler, reviewed by its owners, and shipped in its next release.
-
-**Writing another language is the old way round that.** Cfront wrote C. So, since, have compilers
-for Eiffel, for Scheme, for Haskell in its first years, and Nim does today. Many languages reach
-the browser by writing JavaScript. In each case the "printer" is the whole compiler, and the
-language underneath is treated as a machine.
-
-**A text in the middle that anyone may read** is UNCOL's idea, and LLVM's IR is the nearest thing
-to it that was ever widely used: many languages write it, and many tools read it. What is
-different here is which side of the text the proof is on. The ranges, the `exact`, the loop that
-`ends` are in the text because they were proven, and a printer may lean on them.
-
-And the printer is a program in the language it prints. That is why the title of this chapter is
-honest: making a target takes this book, a file of declarations, and a few hundred lines.
-
----
-
 ## What to remember
 
 - **`printer "../FILE.oro"`** in a target's file names the program that writes its code. It
@@ -954,36 +932,6 @@ honest: making a target takes this book, a file of declarations, and a few hundr
 - **It is believed.** Refuse what you were not taught, read the words that carry a proof, and
   compare your target's answers with another's.
 
-## Not built yet, and the decisions
-
-Not built: a way to run what such a target writes; a library that reads the IR's text into
-values, so that a second printer need not begin with its words.
-
-Five things this chapter met are in the [findings](README.md): a target that glues one with a
-printer may not name its own (400); the text does not say whether a target's name is a statement
-or an expression (401); `%0` marks an operand's place, and so does part of a C format such as
-`%05d` (402); the refusal of a printer that is no function names a line of a file the reader has
-not seen (403); and a statement's `val` carries the range of its operand (404).
-
-Decisions: a target names its own printer
-([0315](../decisions/0315-a-target-names-its-own-printer.md)); the IR's text is the printers'
-whole input ([0038](../decisions/0038-the-irs-text-is-read-not-written.md)); a function's
-parameter may be a function, and a pure one is asked to be pure
-([0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md));
-a target states its realization of each language name
-([0088](../decisions/0088-a-target-states-its-realization-of-each-language-name.md)). What was
-measured is in [ownprinter](../../gauntlet/results/ownprinter-2026-12-29.md).
-
-Sources. Checked: J. Strong, J. Wegstein, A. Tritter, J. Olsztyn, O. Mock and T. Steel, "The
-problem of programming communication with changing machines", *Communications of the ACM*, August
-and September 1958; K. Samelson and F. L. Bauer, "Sequentielle Formelübersetzung", 1959, in
-English as "Sequential formula translation", *Communications of the ACM*, February 1960, and
-Bauer's Computer Pioneer Award of 1988; the Pascal-P compiler of Zürich, 1973; Cfront, around
-1983, its first commercial release in October 1985. From memory, and not looked up again: the
-count of languages that have compiled to C, and what GCC's machine descriptions are. A larger
-printer, for the shading language of graphics cards, is in the raylib binding's repository.
-
 ---
 
-Next: [chapter 26](memory.md), Memory. Who may write a table, until when it may be read, and
-when it is given back.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-target-of-your-own). What other languages do about it is in [Coming from another language](languages.md#a-target-of-your-own).

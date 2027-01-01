@@ -1248,40 +1248,6 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
 - **On Go, the JVM and JavaScript a map is the host's own.** On Windows it is a table in this
   language, each key found by a hash of its bytes, and the answers are the same.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **An integer past the word as a key stored** ([§16.1](#a-table-with-keys-you-choose)): reading at one is built, and so is a value past the word.
-- **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
-- **A map with no bound at all.**
-- **That a key is there, as a fact.** So a `remove` is not known to make room ([§16.6](#taking-a-key-out)), and a
-  store under a key just looked up is still asked for room.
-- **A key taken out of a map that is a part of a record** ([§16.6](#taking-a-key-out)): `remove` is lent a map by
-  its name.
-- **A number with a point as a map's value** ([chapter 9](numbers.md)).
-- **A map of pairs handed to an entry point by its host.** One of integers or text is: Go's own
-  `map[string]int` is a `Map(String, Int)`.
-- **A set with a property among a map's values** ([chapter 19](proofs.md)).
-
-The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
-buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its
-capacity is a claim about how many keys it holds
-([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); to remove a key is total, and means that the key is absent
-([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)), and it is done by a function that is lent the map
-([0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)); on the hosts without a
-map it is a table of cells, made after everything is proven
-([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)), which
-grows with what it holds
-([0215](../decisions/0215-a-maps-table-grows-with-its-contents.md)); a map value put into a
-`var` is its copy
-([0216](../decisions/0216-a-map-value-into-a-buffer-is-its-copy.md)); a map is
-held position by position as a table is, and its key may be anything with an equality every
-host can decide, which today is integers and text
-([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); equality of maps
-([0186](../decisions/0186-equality-is-the-diagonal.md)). The specification is
-[spec/maps.md](../spec/maps.md).
-
 ---
 
-Next: [chapter 17](failures.md), Failures. What a function says when it cannot do what it was asked.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps).

@@ -132,10 +132,10 @@ function escapeProse(line) {
 }
 
 // The sidebar is contents.json's parts, in its order.
-const grouped = contents.parts.map(part => ({ text: part.title, collapsed: false, items: [] }))
+const grouped = [...contents.parts, ...(contents.reference ? [contents.reference] : [])].map(part => ({ text: part.title, collapsed: false, items: [] }))
 for (const c of chapters) {
   fs.writeFileSync(path.join(OUT, c.name + '.md'), transform(c.text, c.name + '.md'))
-  grouped.find(g => g.text === c.part).items.push({ text: `${c.number}. ${c.title}`.replace(/`/g, ''), link: '/' + c.name })
+  grouped.find(g => g.text === c.part).items.push({ text: (c.number === null ? c.title : `${c.number}. ${c.title}`).replace(/`/g, ''), link: '/' + c.name })
 }
 fs.writeFileSync(path.join(OUT, 'sidebar.json'), JSON.stringify(grouped, null, 2))
 

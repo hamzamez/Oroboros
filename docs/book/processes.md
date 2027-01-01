@@ -1915,35 +1915,6 @@ times in rising order, as `by-due.oro` does, and that one has a single answer:
 by-due.oro: one answer in 30 orders
 ```
 
-## 28.13 What is not here
-
-- **No shared memory, no lock, no thread.** A program cannot ask for them. How processes are
-  run is the target's business: today a program of processes is one loop that gives each
-  message to the process it is for, on every target. A consequence worth knowing: a step that
-  takes long holds everyone else up meanwhile.
-- **No stopping another process.** A process ends by finishing or failing. One that must stop
-  when another does watches it.
-- **No comparing two addresses.** `a == b` on addresses is not built.
-- **No taking a message by who sent it.** A `receive` matches on what a message is. To know
-  the sender, put an address in the message.
-- **No `sleep`, and no taking back a message for later.** A wait is a message to oneself. One
-  that is no longer wanted comes anyway: give it a number, and let who takes it look at the
-  number.
-- **No date, no zone, no time written out.** `time.unix()` is a number of milliseconds, and a
-  calendar is an algebra of its own, waiting for a program.
-- **No function kept on windows** after the call that was given it, so nothing sends from
-  outside there. Messages for later are on every target.
-- **No limit on waiting messages** that a program can state, and no way to ask how many wait.
-- **No report yet of a message no arm takes**, of a process nobody watches, or of two
-  processes that each wait for the other. The first two are quiet mistakes; the third is
-  found when it happens, by the failure of [§28.6](#a-death-touches-no-one-else).
-- **No step that goes on for ever, and no proof that a whole process ends.** A step is proven
-  to end or the program is refused ([§28.9](#what-is-proven)). A process that sends itself a message in every round
-  is accepted and may never stop: each of its steps ends.
-- **Not on the plain JVM**: a program of processes is checked there and not built.
-- **Go's own goroutines and channels** are Go's, and [chapter 24](targets.md) has them. A
-  program that uses them runs on Go alone; a program of this chapter runs everywhere.
-
 ## What to remember
 
 - A process is a function with `receive M` in its header. `start(f(x))` begins one and answers
@@ -1983,54 +1954,6 @@ by-due.oro: one answer in 30 orders
 - `oro run -orders=30` runs a program in thirty of its orders and says when two answers differ;
   `-order=N` shows one of them again. Two answers prove a race. One answer proves nothing.
 
-## Not built yet, and the decisions
-
-The specification is [spec/processes.md](../spec/processes.md), and the research behind the
-surface is [messages-research.md](../messages-research.md) and
-[concurrency-research.md](../concurrency-research.md). The decisions: what a process is and
-what a death loses
-([0270](../decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)); the
-clause on the header
-([0272](../decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)); `watch`
-([0273](../decisions/0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md)); what
-`start` is given, and the supervisor as a definition
-([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md));
-a message for later
-([0286](../decisions/0286-a-message-may-be-sent-for-later.md)), which of two arrives first
-([0303](../decisions/0303-of-two-messages-for-later-the-one-due-first-arrives-first.md)), and one from outside
-([0287](../decisions/0287-the-outside-is-a-sender.md)); what may be
-shared
-([0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md));
-`remove`
-([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md),
-[0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)); a run in another
-order ([0301](../decisions/0301-several-processors-give-one-processors-run.md), built and held to a
-second judge in [orders-2026-12-26](../../gauntlet/results/orders-2026-12-26.md), which also says
-which orders are drawn and which are not). How it is built,
-and what was measured, is in
-[processes-2026-12-24](../../gauntlet/results/processes-2026-12-24.md).
-
-Not built: the reports of [§28.13](#what-is-not-here), equality of addresses, the catch of a host's own failure
-(which ends the program), and the plain JVM. Findings 360 to 362 in the
-[index](README.md) are this chapter's, all three mended; 361 is the refusal of [§28.9](#what-is-proven). Findings
-369 to 371 are [§28.8](#time)'s, all three mended: a process whose one message is `()`, which is
-`wake.oro` now, and two refusals of a function the host keeps that said less than they could.
-A number past the word in a message is
-[bigmessages-2026-12-25](../../gauntlet/results/bigmessages-2026-12-25.md).
-
-The history: the final report of the U.S.–Canada Power System Outage Task Force (April 2004)
-for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, April 2004, where
-the program's maker says what the spoiled data did to it; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
-Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
-C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
-[§6.1](effects.md#a-value-and-something-else); M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
-Distributed System", *Communications of the ACM* 21(7), 1978; that it is a law of this
-language is hamza's decision of 2026-12-25, and the specification's §4 is to gain it. For the leap second:
-J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudflare's blog,
-1 January 2017, and R. Cox, "Proposal: Monotonic Elapsed Time Measurements in Go" (design
-12914, January 2017), built in Go 1.9. Erlang's ports are in its reference manual, under
-`open_port`. The limit of `setTimeout` is in MDN's page for it.
-
 ---
 
-Next: [chapter 29](whole.md), a whole program, read line by line.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#processes).

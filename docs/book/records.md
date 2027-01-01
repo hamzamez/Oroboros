@@ -311,7 +311,7 @@ programmers who each write `record { width ∈ Int, height ∈ Int }` have writt
 neither has to import the other's.
 
 That is called *structural* typing, and its opposite, *nominal* typing, is what C, Go and Java
-do: there, two `struct`s with the same fields and different names are different types. [§12.11](#what-other-languages-do)
+do: there, two `struct`s with the same fields and different names are different types. [Coming from another language](languages.md#records)
 says what each costs.
 
 A function that never names a set for its argument asks for exactly what it reads:
@@ -991,48 +991,6 @@ the program runs would be a dictionary, and [chapter 16](maps.md)'s maps are tha
 
 ---
 
-## 12.11 What other languages do
-
-| | a record is | a field the type lacks | update | two types, same fields |
-|---|---|---|---|---|
-| C | a `struct`, laid out in declaration order | refused | assignment, in place | different types |
-| Go | a `struct` | refused | assignment, in place; a copy if passed by value | different types |
-| Java | a `record` class (since 16) or a class | refused | none for `record`: a new one, by hand | different types |
-| JavaScript | an object, a dictionary | `undefined`, at run time | in place, or `{ ...r, x: 5 }` | the same, nobody checks |
-| TypeScript | an object, typed by its shape | refused | `{ ...r, x: 5 }` | the same type |
-| OCaml, F# | a record | refused | `{ r with x = 5 }` | different types, and the field name picks one |
-| Elm | a record | refused | `{ r \| x = 5 }` | the same type |
-| TLA+ | a function on its labels | refused | `[r EXCEPT !.x = 5]` | the same set |
-| here | a function on its labels, erased into its parts | refused, before it runs | `r with { x : 5 }` | the same set |
-
-The shared word is *with*: OCaml and F# have the same `{ r with x = 5 }`, and TLA+'s `EXCEPT` is
-the same operation, written as the mathematics writes it.
-
-**Nominal or structural.** C, Go, Java, OCaml and F# make two record types with the same fields
-different, by name. That catches a `Celsius` passed where a `Fahrenheit` was meant, if you wrote
-both as types. TypeScript, Elm and this language make them the same, which means a program never
-converts between two identical definitions, and a function asks only for what it reads ([§12.4](#the-order-is-not-part-of-it)).
-The `Celsius` mistake is caught here another way: by a claim on the range, [chapter 7](integers.md), or by keeping
-different quantities in different labels.
-
-**More than was asked.** In 1984 Luca Cardelli wrote down a rule that many languages with typed
-records follow today: a record with more fields may stand wherever one with fewer is expected. In
-that reading a record type is *open*: `{ width, height }` means "at least these". TypeScript reads
-its object types so, with one exception that shows the rule's cost: a record written out in full at
-the call is checked for fields nobody asked for, because there an extra one is nearly always a
-misspelling. TLA+ reads the other way: its set of records `[width : Int, height : Int]` holds the
-records with exactly those two fields. This language takes TLA+'s reading for the set, so that a
-set of records means one thing, and gets the convenience back at the call, where a larger record is
-cut.
-
-**In place, or a copy.** C and Go update a field in place. That is fast, and it is also how one part
-of a program changes a value another part is still looking at. Here `with` always means a new
-value, and the compiler is the one who decides, by the laws of [§12.6](#four-laws), when nothing needs copying.
-[Chapter 15](state.md) shows a record that *is* changed in place, in a `var`, where the language can see
-nobody else is looking.
-
----
-
 ## What to remember
 
 - **`record { x ∈ Int, y ∈ Int }` is a set, and `record { x : 2, y : 3 }` a value.** `∈` is
@@ -1055,38 +1013,6 @@ nobody else is looking.
   parts' claims are owed through the tag.
 - **No records whose labels depend on a run-time choice**, and no record that contains itself.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for a program that needs it:
-
-- **A zero for a record with a table in it**: only an integer set holding 0, an `Option` and a
-  record have a zero, so `zero` of a record with a table part is refused, even where the part's set
-  says its length, `set { b ∈ Array(0..9) : len(b) == 81 }`.
-- **A record whose layout the program chooses** (which part first, how many bytes each) exists
-  only for a C struct, declared by a target ([chapter 27](c.md)). A program's own record has no layout,
-  because it has no existence at run time.
-
-Deliberately not in the language: a record whose labels depend on a run-time choice, and a
-record that contains itself ([§12.10](#what-a-record-cannot-do)).
-
-The decisions behind the chapter, each with what was rejected: a record is built whole, with
-`with`, paths and `zero`
-([ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md), with
-[records-research.md](../records-research.md)); a binder's claim is checked whoever reads it
-([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md),
-[0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)); equality part by part
-([0186](../decisions/0186-equality-is-the-diagonal.md)); a variant's payload
-([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)), which may be any set
-([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)); a set of records is exact,
-and a larger record is cut where it is given
-([0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), hamza's decision of
-2026-12-27). The specification is [spec/data.md](../spec/data.md) §4.
-
-Cardelli's rule is in *A Semantics of Multiple Inheritance* (1984, the journal version 1988). That
-TLA+'s `[a : S, b : T]` is the set of records with exactly those fields is in Lamport's *Specifying
-Systems* (2002). TypeScript's check of a record written out at a call is its "excess property
-check"; I state it from use and did not look up when it was added.
-
 ---
 
-Next: [chapter 13](loop.md), `loop`. Doing something more than once, and knowing that it stops.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records).

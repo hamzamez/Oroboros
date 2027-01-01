@@ -64,5 +64,12 @@ export function readBook(BOOK) {
       number++
     }
   }
+  // The reference's pages have no number: they are looked up, not read in order.
+  for (const name of contents.reference?.chapters ?? []) {
+    const file = path.join(BOOK, name + '.md')
+    const text = fs.readFileSync(file, 'utf8')
+    const title = (text.match(/^#\s+(.*)$/m)?.[1] ?? name).trim()
+    chapters.push({ name, file, number: null, title, text, sections: sections(text), part: contents.reference.title })
+  }
   return { contents, chapters }
 }

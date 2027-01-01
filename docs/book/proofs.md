@@ -2260,35 +2260,6 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 
 ---
 
-## 19.13 What other languages do
-
-| | what can be stated | who checks | when | if it cannot be shown |
-|---|---|---|---|---|
-| Oroboros | sets, ranges, linear relations, `∀` and `∃` over them, and functions defined by recursion ([chapter 20](induction.md)) | the compiler's own procedures | compiling | refused; add a fact, a proof, a test or `-checked` |
-| C, Go, Java | coarse types | a type checker | compiling | n/a: finer facts cannot be stated |
-| Eiffel, and `assert` anywhere | any condition | the running program | at run time | the program stops |
-| Ada SPARK, Dafny, Why3 | any formula | an external theorem prover (SMT) | compiling | a timeout or "unknown"; add annotations |
-| Liquid Haskell, F* | types refined by formulas | an SMT solver | compiling | the same |
-| Rust | types, ownership, lifetimes | the compiler | compiling | refused for ownership; bounds are checked at run time |
-| Coq, Lean, Agda | anything | a small trusted kernel | compiling | you write the proof yourself |
-
-The nearest relatives are in the fourth and fifth rows: languages where a claim is a
-formula and a machine proves it. They state more than this language can (sets and sequences
-as values of a proof, properties of linked structures), and they pay with an external
-solver whose answers depend on its version and its time limit. A proof that went through
-yesterday can time out today.
-
-This language chose the other side of that trade. It decides a smaller class of statements,
-with procedures that are part of the compiler, always finish and give the same answer every
-time. What it cannot decide it says so, in a message that lists what it knew.
-
-The idea that a type can be a set with a formula attached, checked by a decision procedure,
-is called *refinement types* and dates from 1991 (Freeman and Pfenning). The procedure for
-linear integer arithmetic that the compiler's is checked against is William Pugh's *Omega
-test* (1991), a descendant of Fourier's.
-
----
-
 ## What to remember
 
 - **`ensure` names the result and states something about it**, proven at the definition for
@@ -2318,53 +2289,6 @@ test* (1991), a descendant of Fourier's.
   at a length. The caller owes that every element is in it, and the answer is in it.
 - **A proven claim is erased.** It costs nothing at run time.
 
-## Not built yet, and the decisions
-
-Not built, each waiting for its turn in the plan or for a program that needs it:
-
-- **A set with a property among a map's values**, or in a constructor you declare: give the variant a
-  parameter, as `Option` has, and put the set there.
-- **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
-  patterns, which are in the research and not in the language.
-- **A dead guard** is not refused ([chapter 5](choice.md)).
-- **An order of texts in a claim.** `<` and `+` take numbers in a claim as in a program, and
-  between two texts they are refused. [Chapter 10](text.md)'s `order.compare_strings` is the order of texts.
-
-The decisions behind the chapter, each with what was rejected: the logic's formulas, `assert`,
-and what is proven by which procedure
-([ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md),
-with [logic-research.md](../logic-research.md)); a table's set is a statement about each element
-([0170](../decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md)); a function as
-a parameter, its set an arrow, and a pure one something the logic can reason about
-([0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md));
-a named set of functions, an order read through its rank, and what a sort owes
-([0180](../decisions/0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md),
-[0181](../decisions/0181-a-sort-owes-its-comparators-law-over-its-elements.md),
-[0177](../decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md)); a square
-is one number twice ([0110](../decisions/0110-a-square-is-the-products-quadratic-form-by-polarization.md));
-a record of functions with its laws
-([0298](../decisions/0298-a-record-of-functions-with-laws-is-a-parameters-set.md)); a law said once by its name, the
-set operators by membership on every kind of set, and a set of records exact
-([0308](../decisions/0308-a-record-set-is-exact-and-a-law-is-said-once.md), hamza's decisions of 2026-12-27); own decision procedures and no external prover, with what that gives up
-([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)); a claim not proven is run where it can
-be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)), and a draft
-names what cannot be ([0321](../decisions/0321-a-draft-runs-what-is-not-quickly-proven.md)); a set with a
-property inside another, and a set by its elements' formula
-([0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md),
-[0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md));
-a set given to a call may have a condition, and why one proof serves every such set
-([0319](../decisions/0319-a-set-given-to-a-call-may-have-a-condition.md)).
-
-Haskell's laws for `Monoid` are in the documentation of `Data.Monoid`, in its `base` library. That the
-loop over a `Monoid(Nat)` had to say `a >= 0` until 2026-12-28 is finding 392 in the [index](README.md),
-and the `case` over a difference is finding 396. That a law of `&`, `|` and `⊕` is decided on one bit
-is the compiler's result `onebit-2026-12-28`.
-
-The theorem behind [§19.11](#a-type-is-a-set)'s last pages is J. C. Reynolds, "Types, Abstraction and Parametric
-Polymorphism", *Information Processing 83*, 1983, and its name is from P. Wadler, "Theorems for
-free!", *Functional Programming Languages and Computer Architecture*, 1989.
-
 ---
 
-Next: [chapter 20](induction.md), Induction. Over the wall of [§19.9](#the-edge-of-the-method): proofs with a name, and a way to
-say what a loop computes.
+What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#proofs). What other languages do about it is in [Coming from another language](languages.md#proofs).

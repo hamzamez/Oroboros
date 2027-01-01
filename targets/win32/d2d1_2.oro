@@ -1,0 +1,7 @@
+// d2d1_2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d2d1_2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1_2 {
+    use windows/dcommon
+    use windows/minwindef
+    pub fn D2D1ComputeMaximumScaleFactor(matrix ∈ dcommon.D2D_MATRIX_3X2_F) (r ∈ minwindef.FLOAT) { host expr call D2D1ComputeMaximumScaleFactor(&matrix) stdcall lib "d2d1" }
+}

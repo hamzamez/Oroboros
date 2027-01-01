@@ -99,7 +99,7 @@ module windows/rpcndr {
     pub PROXY_UNMARSHAL = 4
 }
 // left out, MIDL_STUB_MESSAGE: it holds an address, and a program has none to give: NdrContextHandleInitialize, NdrServerContextNewUnmarshall
-// left out, NDR_SCONTEXT: its field pad is an array of what is no byte, and only bytes are held inside a record: NDRSContextMarshall, NDRSContextMarshall2, NDRSContextMarshallEx
+// left out, NDR_SCONTEXT: its field pad is an array of arrays, which a record here does not hold: NDRSContextMarshall, NDRSContextMarshall2, NDRSContextMarshallEx
 // left out, NDR_USER_MARSHAL_INFO: it holds a union no one member of which says it whole: NdrGetUserMarshalInfo
 // left out, a COM interface: NdrCreateServerInterfaceFromStub, NdrDcomAsyncStubCall
 // left out, a pointer to what the header does not say: NDRCContextMarshall, NDRCContextUnmarshall, NDRSContextUnmarshall, NDRSContextUnmarshallEx, NdrOleFree, NdrRpcSmClientFree, NdrRpcSsDefaultFree, RpcSmClientFree, RpcSmFree, RpcSsFree

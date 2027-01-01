@@ -7,6 +7,8 @@ module windows/dcommon {
     pub set D2D1_ALPHA_MODE = -2^31..2^31-1
     pub set D2D1_PIXEL_FORMAT = record { format ∈ dxgiformat.DXGI_FORMAT, alphaMode ∈ D2D1_ALPHA_MODE }
     repr D2D1_PIXEL_FORMAT c(format, alphaMode)
+    pub set D2D_MATRIX_3X2_F = record { m11 ∈ minwindef.FLOAT, m12 ∈ minwindef.FLOAT, m21 ∈ minwindef.FLOAT, m22 ∈ minwindef.FLOAT, dx ∈ minwindef.FLOAT, dy ∈ minwindef.FLOAT }
+    repr D2D_MATRIX_3X2_F c(m11, m12, m21, m22, dx, dy)
     pub set D2D_POINT_2F = record { x ∈ minwindef.FLOAT, y ∈ minwindef.FLOAT }
     repr D2D_POINT_2F c(x, y)
     pub set D2D_RECT_F = record { left ∈ minwindef.FLOAT, top ∈ minwindef.FLOAT, right ∈ minwindef.FLOAT, bottom ∈ minwindef.FLOAT }

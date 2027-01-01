@@ -346,6 +346,9 @@ func rowOf(ty string) string {
 // Array(Int), so no definition that handed such a table on was proven by itself, and each was proven again at every call (verdicts-2027-01-01). Of rows of another size ty stays, and is refused. PlantRowsAskedAsColumn.
 func (e *ev) asItLies(w tab, ty string) string {
 	if u := e.tg.UnfoldType("", ty); w.strided && !PlantRowsAskedAsColumn && len(atoms(w.shape)) == len(leaves(rowOf(u))) {
+		if ls := leaves(rowOf(u)); e.tg.IsHostDouble(ls[0]) && !slices.ContainsFunc(ls, func(l string) bool { return l != ls[0] }) {
+			return strings.TrimSuffix(u, rowOf(u)) + ls[0] // C's floats, side by side
+		}
 		return flatTable(u, ty)
 	}
 	return ty

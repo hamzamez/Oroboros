@@ -246,7 +246,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	for _, r := range refs {
 		if rec := structs[r.at]; rec != "" {
 			at := r.at
-			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
+			e.write(r.p, e.readBack(r.r, rec, structOf(cd, at), e.read(r.p), func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
 			continue
 		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
@@ -255,7 +255,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	for k, o := range outs {
 		if outRecs[k] != "" {
 			at := outAt[k]
-			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
+			val = append(val, e.readBack(o, outRecs[k], structOf(cd, at), nil, func(j int) string { return cd.LenAt(at, j) }, e.tg.StructParts(name, at, false), answer))
 			continue
 		}
 		// WHAT A HOST WRITES IS OF THE SET THE CELL IS OF, known as its answer is: a time.Time out of json.Unmarshal went to a function of another host's type, and
@@ -690,6 +690,12 @@ func (e *ev) asDoubles(p emit.Prim, as []Val) {
 				ty = "array " + e.tg.UnfoldType("", r.Set)
 			}
 			as[i] = e.asDouble(as[i], ty)
+			if c := core.CellElem(ty); c != "" {
+				ty = c // a struct given by its address
+			}
+			if _, r, ok := e.tg.CStruct(ty); ok {
+				as[i] = e.tablesIncluded(as[i], r)
+			}
 		}
 	}
 }

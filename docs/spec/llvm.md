@@ -628,7 +628,7 @@ primitives carry it: `#cstr-bytes`, `#null:K` and `#null?:K`, the LLVM layer's `
 typed at the kind.
 
 **An inline array** (ADR 0136 item 3), `cFileName[260]` in the layout (read `(arr "cFileName" 260)`) over a record's `cFileName ∈
-Array(0..255)`, is 260 bytes of the struct itself, aligned 1. The field is a fresh copy of the table, as a table
+Array(0..255)`, is 260 bytes of the struct itself, aligned 1; of another C type, `m[6]` over `m ∈ Array(llvm.float)`, or of a record with a layout, `at[2]` over `at ∈ Array(V2)`, it is N of them side by side, aligned as one is ([inlinearray](../../gauntlet/results/inlinearray-2027-01-01.md)). The field is a fresh copy of the table, as a table
 field's is, and its length is the declarator's: claimed, len(t) ∈ {260}, at a cell the program writes
 (core/outcell.go) and at an `_In_` struct (core/record.go), since the printer copies that many bytes into the struct
 before the call, and out of it into the copy where the leaf is read. An `out` struct with one is a reference to the
@@ -645,7 +645,7 @@ by pointer whose set has no C layout is refused at the load.
 **A struct C answers** (ADR 0291's step), `fn GetColor(x) (Color) { host expr call GetColor(x) }`: the call is a map S → T read as the writing of T's cell, so the result is one written through `&r` that C's prototype says differently. Of 1, 2, 4 or 8 bytes it comes back in registers, `iN`, stored in the
 cell; of any other size the call is given the cell's address, `ptr sret([N x i8]) align A`, on both triples, as clang 23.1.4 prints them. With `stdcall` on i686 it is refused, saying so: no function we declare is one.
 
-Not yet (ADR 0128 item 13): a nested struct whose pointer may be NULL, and an inline array of anything but bytes.
+Not yet (ADR 0128 item 13): a nested struct whose pointer may be NULL.
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)
 

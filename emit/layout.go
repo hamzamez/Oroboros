@@ -338,6 +338,8 @@ type LeafLayout struct {
 	// leaf: the bytes of the table's copy lie at Offset in the struct itself,
 	// written into it before the call and read back into the copy after.
 	Inline int64
+	// Bytes is an inline array's size in the struct: N of its elements', each as C holds it.
+	Bytes int64
 	// Rows is, where the field is a table of a C struct, the place in the struct of each field of the record's, in the record's order (rowsLayout).
 	Rows []int
 }
@@ -423,7 +425,7 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 				continue
 			}
 			at[fl.label] = len(leaves)
-			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems, Inline: fl.inline, Rows: fl.rows})
+			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems, Inline: fl.inline, Bytes: fl.size, Rows: fl.rows})
 		}
 		for _, fl := range f.fields {
 			switch fl.det {
@@ -470,6 +472,9 @@ var PlantNestedByValue bool
 // host then writes the array's bytes over the fields after it, and past the
 // struct's end (TestAnInlineArrayIsTheStructsOwn).
 var PlantInlineAsPointer bool
+
+// PlantInlineAsBytes counts an inline array's elements for its bytes (TestAnInlineArrayIsOfAnyCType).
+var PlantInlineAsBytes bool
 
 // PlantFieldTableAtItsLength gives C, at a record's field, a table of elements wider than a byte from its length on, as before 2027-01-01 (TestATableInARecordIsCsArray).
 var PlantFieldTableAtItsLength bool
@@ -589,13 +594,17 @@ func (tg *Target) fold(k string) (folded, error) {
 			}
 			fl.size, fl.align = sz, sz
 			// AN INLINE ARRAY IS A TABLE FIELD OF ITS LENGTH, laid out in the
-			// struct: N bytes, aligned as its element (ADR 0136 item 3)
+			// struct: N of them, aligned as its element (ADR 0136 item 3)
 			if n, in := lay.Inline[l]; in && !PlantInlineAsPointer {
-				if cross != "elems" {
-					return folded{}, fmt.Errorf("%s's field %s[%d] ∈ %s: an inline array is a table of bytes "+
+				atoms, wide := tg.CElem(core.ArrayElem(u))
+				if cross != "elems" && cross != "table" || atoms == 0 {
+					return folded{}, fmt.Errorf("%s's field %s[%d] ∈ %s: an inline array is a table of a C type's elements "+
 						"(ADR 0136 item 3)", k, core.Spell(l), n, core.ShowSet(u))
 				}
-				fl.ll, fl.inline, fl.size, fl.align = "i8", n, n, 1
+				fl.ll, fl.inline, fl.size, fl.align = "i8", n, n*int64(atoms*wide), int64(wide)
+				if PlantInlineAsBytes {
+					fl.size = n
+				}
 			}
 		}
 		a := fl.align

@@ -94,7 +94,7 @@ module windows/synchapi {
     pub SYNCHRONIZATION_BARRIER_FLAGS_BLOCK_ONLY = 2
     pub SYNCHRONIZATION_BARRIER_FLAGS_NO_DELETE = 4
 }
-// left out, RTL_BARRIER: its field Reserved3 is an array of ULONG_PTR, and only bytes are held inside a record: DeleteSynchronizationBarrier, EnterSynchronizationBarrier, InitializeSynchronizationBarrier
+// left out, RTL_BARRIER: its field Reserved3 is an array of ULONG_PTR, which a record here does not hold: DeleteSynchronizationBarrier, EnterSynchronizationBarrier, InitializeSynchronizationBarrier
 // left out, RTL_CONDITION_VARIABLE: it may be neither moved nor copied, and a record here is: InitializeConditionVariable, SleepConditionVariableCS, SleepConditionVariableSRW, WakeAllConditionVariable, WakeConditionVariable
 // left out, RTL_CRITICAL_SECTION: it may be neither moved nor copied, and a record here is: DeleteCriticalSection, EnterCriticalSection, InitializeCriticalSection, InitializeCriticalSectionAndSpinCount, InitializeCriticalSectionEx, LeaveCriticalSection, SetCriticalSectionSpinCount, TryEnterCriticalSection
 // left out, RTL_RUN_ONCE: it may be neither moved nor copied, and a record here is: InitOnceBeginInitialize, InitOnceComplete

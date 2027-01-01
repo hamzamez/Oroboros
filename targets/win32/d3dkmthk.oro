@@ -1039,7 +1039,7 @@ module windows/d3dkmthk {
 // left out, D3DKMT_CREATEPROTECTEDSESSION: it holds an address, and a program has none to give: D3DKMTCreateProtectedSession
 // left out, D3DKMT_CREATESYNCHRONIZATIONOBJECT2: its field Info is a D3DDDI_SYNCHRONIZATIONOBJECTINFO2: it holds a union no one member of which says it whole: D3DKMTCreateSynchronizationObject2
 // left out, D3DKMT_CREATE_DOORBELL: it holds an address, and a program has none to give: D3DKMTCreateDoorbell
-// left out, D3DKMT_CREATE_OUTPUTDUPL: its field KeyedMutexs is an array of D3DKMT_OUTPUTDUPL_KEYEDMUTEX, and only bytes are held inside a record: D3DKMTCreateOutputDupl
+// left out, D3DKMT_CREATE_OUTPUTDUPL: its field KeyedMutexs is an array of D3DKMT_OUTPUTDUPL_KEYEDMUTEX, which a record here does not hold: D3DKMTCreateOutputDupl
 // left out, D3DKMT_DESTROYALLOCATION2: it holds an address, and a program has none to give: D3DKMTDestroyAllocation2
 // left out, D3DKMT_DESTROYALLOCATION: it holds an address, and a program has none to give: D3DKMTDestroyAllocation
 // left out, D3DKMT_ENUMADAPTERS2: it holds an address, and a program has none to give: D3DKMTEnumAdapters2
@@ -1109,6 +1109,6 @@ module windows/d3dkmthk {
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2: its layout is one `repr` cannot say: D3DKMTWaitForSynchronizationObject2
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU: it holds an address, and a program has none to give: D3DKMTWaitForSynchronizationObjectFromCpu
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU: it holds a union no one member of which says it whole: D3DKMTWaitForSynchronizationObjectFromGpu
-// left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, and only bytes are held inside a record: D3DKMTWaitForVerticalBlankEvent2
+// left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, which a record here does not hold: D3DKMTWaitForVerticalBlankEvent2
 // left out, a handle of the program's written again through a pointer: D3DKMTGetPresentQueueEvent
 // left out, the header says IN or OUT of it, and not that it is one: D3DKMTWaitForIdle

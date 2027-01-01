@@ -84,6 +84,7 @@ module windows/d3d11/ID3D11Device {
     pub fn CreateBlendState(This ∈ ID3D11Device, pBlendStateDesc ∈ d3d11.D3D11_BLEND_DESC, ppBlendState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][20](This, &pBlendStateDesc, ppBlendState) stdcall }
     pub fn CreateDepthStencilState(This ∈ ID3D11Device, pDepthStencilDesc ∈ d3d11.D3D11_DEPTH_STENCIL_DESC, ppDepthStencilState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][21](This, &pDepthStencilDesc, ppDepthStencilState) stdcall }
     pub fn CreateRasterizerState(This ∈ ID3D11Device, pRasterizerDesc ∈ d3d11.D3D11_RASTERIZER_DESC, ppRasterizerState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][22](This, &pRasterizerDesc, ppRasterizerState) stdcall }
+    pub fn CreateSamplerState(This ∈ ID3D11Device, pSamplerDesc ∈ d3d11.D3D11_SAMPLER_DESC, ppSamplerState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][23](This, &pSamplerDesc, ppSamplerState) stdcall }
     pub fn CreateQuery(This ∈ ID3D11Device, pQueryDesc ∈ d3d11.D3D11_QUERY_DESC, ppQuery ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][24](This, &pQueryDesc, ppQuery) stdcall }
     pub fn CreatePredicate(This ∈ ID3D11Device, pPredicateDesc ∈ d3d11.D3D11_QUERY_DESC, ppPredicate ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][25](This, &pPredicateDesc, ppPredicate) stdcall }
     pub fn CreateCounter(This ∈ ID3D11Device, pCounterDesc ∈ d3d11.D3D11_COUNTER_DESC, ppCounter ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][26](This, &pCounterDesc, ppCounter) stdcall }
@@ -113,7 +114,6 @@ module windows/d3d11/ID3D11Device {
     pub fn GetExceptionMode(This ∈ ID3D11Device) (r ∈ minwindef.UINT) ensure This' ↦ _ { host expr call This[0][42](This) stdcall }
 }
 // left out, D3D11_INPUT_ELEMENT_DESC: it holds an address, and a program has none to give: CreateInputLayout
-// left out, D3D11_SAMPLER_DESC: its field BorderColor is an array of FLOAT, and only bytes are held inside a record: CreateSamplerState
 // left out, a COM interface: CreateClassLinkage
 // left out, a pointer to what the header does not say: CreateComputeShader, CreateDomainShader, CreateGeometryShader, CreateGeometryShaderWithStreamOutput, CreateHullShader
 // left out, the object keeps what it is given, and nobody counts the apartment that may be of: an object of the shell's given to a factory and its apartment left, the program died at the factory's end (d3d11-2027-01-01): SetPrivateDataInterface

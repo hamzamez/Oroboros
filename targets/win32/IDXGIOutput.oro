@@ -21,11 +21,11 @@ module windows/dxgi/IDXGIOutput {
     pub fn GetDisplayModeList_null(This ∈ IDXGIOutput, EnumFormat ∈ dxgiformat.DXGI_FORMAT, Flags ∈ minwindef.UINT, pNumModes ∈ minwindef.UINT inout) (r ∈ winnt.HRESULT) where pNumModes == 0 ensure This' ↦ _ { host expr call This[0][8](This, EnumFormat, Flags, &pNumModes, NULL) stdcall }
     pub fn FindClosestMatchingMode(This ∈ IDXGIOutput, pModeToMatch ∈ dxgitype.DXGI_MODE_DESC, pConcernedDevice ∈ Option(IUnknown.IUnknown)) (pClosestMatch ∈ dxgitype.DXGI_MODE_DESC, r ∈ winnt.HRESULT) ensure This' ↦ _ && pConcernedDevice' ↦ _ { host expr call This[0][9](This, &pModeToMatch, &pClosestMatch, pConcernedDevice) stdcall }
     pub fn WaitForVBlank(This ∈ IDXGIOutput) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This) stdcall }
+    pub fn GetGammaControlCapabilities(This ∈ IDXGIOutput) (pGammaCaps ∈ dxgitype.DXGI_GAMMA_CONTROL_CAPABILITIES, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][13](This, &pGammaCaps) stdcall }
     pub fn SetGammaControl(This ∈ IDXGIOutput, pArray ∈ dxgitype.DXGI_GAMMA_CONTROL) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][14](This, &pArray) stdcall }
     pub fn GetGammaControl(This ∈ IDXGIOutput) (pArray ∈ dxgitype.DXGI_GAMMA_CONTROL, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, &pArray) stdcall }
     pub fn GetFrameStatistics(This ∈ IDXGIOutput) (pStats ∈ dxgi.DXGI_FRAME_STATISTICS, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][18](This, &pStats) stdcall }
 }
-// left out, DXGI_GAMMA_CONTROL_CAPABILITIES: its field ControlPointPositions is an array of float, and only bytes are held inside a record: GetGammaControlCapabilities
 // left out, a COM interface: GetDisplaySurfaceData, SetDisplaySurface
 // left out, its page's twin takes it, and no program may: ReleaseOwnership
 // left out, no program may call it: TakeOwnership

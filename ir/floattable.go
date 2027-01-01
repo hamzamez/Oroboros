@@ -56,6 +56,14 @@ func eachFloatTable(tg *emit.Target, f *Func, has func(v V, ty string)) {
 			case OThe:
 				at(s.Res[0], s.Type)
 				at(s.Res[0], f.Types[s.Res[0]])
+			case OCellRef: // a C struct's tables, as a call's
+				if _, rec, ok := tg.CStruct(s.Type); ok && s.Type != "" {
+					for j, ty := range tg.StoredLeaves(rec) {
+						if j < len(s.Args) {
+							at(s.Args[j], ty)
+						}
+					}
+				}
 			case OCall:
 				p := tg.Prims.At(s.Name)
 				for j, a := range s.Args {

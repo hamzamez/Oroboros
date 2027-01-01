@@ -408,6 +408,7 @@ module windows/winuser {
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winuser {
+    use llvm
     use windows/basetsd
     use windows/guiddef
     use windows/minwindef
@@ -455,6 +456,8 @@ module windows/winuser {
     pub set INPUT_MESSAGE_ORIGIN_ID = -2^31..2^31-1
     pub set INPUT_MESSAGE_SOURCE = record { deviceType ∈ INPUT_MESSAGE_DEVICE_TYPE, originId ∈ INPUT_MESSAGE_ORIGIN_ID }
     repr INPUT_MESSAGE_SOURCE c(deviceType, originId)
+    pub set INPUT_TRANSFORM = record { _11 ∈ llvm.float, _12 ∈ llvm.float, _13 ∈ llvm.float, _14 ∈ llvm.float, _21 ∈ llvm.float, _22 ∈ llvm.float, _23 ∈ llvm.float, _24 ∈ llvm.float, _31 ∈ llvm.float, _32 ∈ llvm.float, _33 ∈ llvm.float, _34 ∈ llvm.float, _41 ∈ llvm.float, _42 ∈ llvm.float, _43 ∈ llvm.float, _44 ∈ llvm.float }
+    repr INPUT_TRANSFORM c(_11, _12, _13, _14, _21, _22, _23, _24, _31, _32, _33, _34, _41, _42, _43, _44)
     pub set LASTINPUTINFO = record { dwTime ∈ minwindef.DWORD }
     repr LASTINPUTINFO c(cbSize ∈ minwindef.UINT = size, dwTime)
     // MENUBARINFO.bits, by its bits: fBarFocused 0, fFocused 1, fUnused 2..31

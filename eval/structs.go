@@ -43,6 +43,12 @@ func (e *ev) structRef(st, rec string, v Val, lens func(j int) string, copied bo
 // PlantFieldRowsAsHeld gives C, at a struct's field, a table of records in the order of the record's labels and not of the struct's (TestATableInARecordIsCsArray).
 var PlantFieldRowsAsHeld bool
 
+// structOf is the C struct that the cell argument i of a call is of.
+func structOf(cd core.CellDecl, i int) string {
+	st, _ := cd.StructAt(i)
+	return st
+}
+
 // along is a record's component at a path.
 func (e *ev) along(v Val, path []string) Val {
 	for _, l := range path {
@@ -68,7 +74,7 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, rows []int, copied bool) Val 
 		f := e.eval(e.rd.exp(core.CStringListTerm(lf)), nil)
 		return e.apply(f, []Val{x})
 	case core.ArrayElem(lf.Type) != "":
-		x = e.asDouble(x, lf.Type)
+		x = e.asDouble(x, lf.Type) // a cell's, and one of a struct only read is so already (asDoubles)
 		n := e.length(x)
 		if set != "" {
 			if p, args, _ := e.formula(func() Val { return prop{e.inSet(n, set)} }); p != nil {
@@ -77,10 +83,12 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, rows []int, copied bool) Val 
 			}
 		}
 		if rows != nil && !PlantFieldRowsAsHeld {
-			if copied {
-				e.refuse("%s is a table of records in a struct the call may write, and what C writes in such a table is read back only where the table is given by itself (ADR 0323 item 4)", path)
+			if copied && len(rows) > 1 { // what C writes there is read back out of the copy, and the program's own table stays as it is
+				return e.interleave(e.table(e.read(x)), rows)
 			}
-			return e.asRows(x, rows)
+			if !copied {
+				return e.asRows(x, rows)
+			}
 		}
 		if !copied {
 			return x
@@ -184,7 +192,11 @@ func (e *ev) retraction(h Val, x string) Val {
 }
 
 // readBack is the record a struct's region holds, each leaf read; a leaf the host only reads is what was written.
-func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gives map[string]emit.Prim, answer Val) Val {
+func (e *ev) readBack(r dyn, rec, st string, before Val, lens func(j int) string, gives map[string]emit.Prim, answer Val) Val {
+	lay, err := e.tg.Layout(st)
+	if err != nil {
+		e.refuse("%v", err)
+	}
 	j := 0
 	var build func(ty string, path []string) Val
 	build = func(ty string, path []string) Val {
@@ -212,13 +224,20 @@ func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string, gi
 							if e.lens == nil {
 								e.lens = map[ir.V]Val{}
 							}
+							n *= int64(max(1, len(lay.Leaves[j].Rows))) // the one column has each record's fields beside each other
 							e.lens[d.v] = integer(n)
 							e.saysLen(d, n)
 						}
 					}
-					if before != nil {
-						e.sameLen(tab{shape: dyn{-1}, cols: []Val{d}}, e.along(before, p))
+					back := e.known(d.v, t)
+					if tb, ok := back.(tab); ok && tb.strided && !PlantFieldRowsAsHeld {
+						tb.at = lay.Leaves[j].Rows
+						back = tb
 					}
+					if before != nil {
+						e.sameLen(back, e.along(before, p))
+					}
+					return back
 				}
 				if core.OptionElem(t) == "" {
 					return e.known(d.v, t)
@@ -255,7 +274,7 @@ func (e *ev) zeroLeaves(d core.CellDecl, i int, rec_ string) Val {
 				continue
 			}
 			if n, fixed := core.FixedLenOf(d.LenAt(i, j)); fixed {
-				vs[k] = e.tabulate(rule{n: integer(n), f: zeroRule})
+				vs[k] = e.tabulate(rule{n: integer(n), f: e.zerosOf(t, n)})
 			} else if strings.HasPrefix(t, "int") {
 				vs[k] = integer(0)
 			} else if x := core.OptionElem(t); x != "" {
@@ -268,6 +287,30 @@ func (e *ev) zeroLeaves(d core.CellDecl, i int, rec_ string) Val {
 		return rec{ls, vs}
 	}
 	return build(rec_)
+}
+
+// zerosOf is n zeros of the elements of t, a table's set.
+func (e *ev) zerosOf(t string, n int64) Val {
+	el := core.ArrayElem(t)
+	if !core.IsRecord(el) && !e.tg.IsHostDouble(el) {
+		return zeroRule
+	}
+	zero := func(ty string) Val {
+		if e.tg.IsHostDouble(ty) {
+			return lit{core.Decimal(core.DecOfFloat64(0))}
+		}
+		return integer(0)
+	}
+	z := zero(el)
+	if core.IsRecord(el) { // of one C type each, so a field's is a number's
+		ls, ts := core.RecordFields(el)
+		r := rec{ls, make([]Val, len(ts))}
+		for i, f := range ts {
+			r.vs[i] = zero(f)
+		}
+		z = r
+	}
+	return graph{vs: slices.Repeat([]Val{z}, int(n))}
 }
 
 // zeroRule is the rule of a table of zeros.

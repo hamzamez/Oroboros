@@ -1,6 +1,7 @@
 package build
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
@@ -15,6 +16,9 @@ typedef struct { const short *p; int n; } Shorts;
 typedef struct { int id; Ints in; } Around;
 typedef struct { float y, x; } V2;
 typedef struct { const V2 *p; int n; } Path;
+typedef struct { int b, a; } Pair;
+typedef struct { const Pair *p; int n; Pair at[2]; } Pairs;
+typedef struct { char k; float m[6]; short s[3]; double d[2]; V2 at[2]; int ms[2]; } Grid;
 #define OUT __declspec(dllexport)
 int _fltused;
 OUT float floats(const Floats *s) { float r = 0; for (int i = 0; i < s->n; i++) r += (float)(i + 1) * s->p[i]; return r; }
@@ -22,6 +26,10 @@ OUT double doubles(const Doubles *s) { double r = 0; for (int i = 0; i < s->n; i
 OUT int ints(const Ints *s) { int r = 0; for (int i = 0; i < s->n; i++) r += (i + 1) * s->p[i]; return r; }
 OUT int shorts(const Shorts *s) { int r = 0; for (int i = 0; i < s->n; i++) r += (i + 1) * s->p[i]; return r; }
 OUT float path(const Path *s) { float r = 0; for (int i = 0; i < s->n; i++) r += (float)(i + 1) * (100 * s->p[i].x + s->p[i].y); return r; }
+OUT double grid(const Grid *g) { double r = g->k; for (int i = 0; i < 6; i++) r += g->m[i]; for (int i = 0; i < 3; i++) r += 100 * g->s[i]; return r + 1000 * (g->d[0] + 2 * g->d[1]) + 10000 * (g->at[0].x + 2 * g->at[1].x) + 100000 * (g->at[0].y + 2 * g->at[1].y) + 1000000 * (g->ms[0] + 2 * g->ms[1]); }
+OUT void fill(Grid *g) { g->k = 1; for (int i = 0; i < 6; i++) g->m[i] = i + 0.5f; for (int i = 0; i < 3; i++) g->s[i] = -i; g->d[0] = 7; g->d[1] = 8; for (int i = 0; i < 2; i++) { g->at[i].x = i + 1; g->at[i].y = i + 3; g->ms[i] = 50 + i; } }
+OUT int pairs(const Pairs *s) { int r = 0; for (int i = 0; i < s->n; i++) r += (i + 1) * (10 * s->p[i].a + s->p[i].b); return 1000 * r + 10 * s->at[1].a + s->at[1].b; }
+OUT void shift(Path *s) { for (int i = 0; i < s->n; i++) ((V2 *)s->p)[i].y += 10; }
 OUT void squares(Ints *s) { for (int i = 0; i < s->n; i++) ((int *)s->p)[i] = i * i; }
 OUT int around(const Around *s) { return 1000 * s->id + ints(&s->in); }
 `
@@ -44,6 +52,16 @@ const fieldTableHeld = `provides TARGET held {
     pub set Path = record { p ∈ Array(V2), n ∈ I }
     repr Path c(p, n)
     pub fn path(s ∈ Path) (llvm.float) where s.n <= len(s.p) { host expr call path(&s) lib "cfloat" }
+    pub set Pair = record { a ∈ I, b ∈ I }
+    repr Pair c(b, a)
+    pub set Pairs = record { p ∈ Array(Pair), n ∈ I, at ∈ Array(Pair) }
+    repr Pairs c(p, n, at[2])
+    pub fn pairs(s ∈ Pairs) (I) where s.n <= len(s.p) { host expr call pairs(&s) lib "cfloat" }
+    pub set Grid = record { k ∈ -128..127, m ∈ Array(llvm.float), s ∈ Array(-2^15..2^15-1), d ∈ Array(llvm.double), at ∈ Array(V2), ms ∈ Array(I) }
+    repr Grid c(k, m[6], s[3], d[2], at[2], ms[2])
+    pub fn grid(g ∈ Grid) (llvm.double) { host expr call grid(&g) lib "cfloat" }
+    pub fn fill() (g ∈ Grid) { host stmt call fill(&g) lib "cfloat" }
+    pub fn shift(s ∈ Path inout) () where s.n <= len(s.p) { host stmt call shift(&s) lib "cfloat" }
     pub fn squares(s ∈ Ints inout) () where s.n <= len(s.p) { host stmt call squares(&s) lib "cfloat" }
     pub fn floats(s ∈ Floats) (llvm.float) where s.n <= len(s.p) { host expr call floats(&s) lib "cfloat" }
     pub fn doubles(s ∈ Doubles) (llvm.double) where s.n <= len(s.p) { host expr call doubles(&s) lib "cfloat" }
@@ -93,4 +111,36 @@ func TestATableInARecordIsCsArray(t *testing.T) {
 		t.Error("PlantFieldRowsAsHeld: C reads the points all the same, so this test cannot see the rule")
 	}
 	eval.PlantFieldRowsAsHeld = false
+}
+
+// AN INLINE ARRAY IS OF ANY C TYPE'S ELEMENTS (ADR 0136 item 3), each as wide as C's and where C has it, read, and written and read back; and of a table of C's structs in a struct the call writes, what C wrote.
+func TestAnInlineArrayIsOfAnyCType(t *testing.T) {
+	planted.Beside(t)
+	const grid = "show(held.grid(record { k : k, m : array { round(num.F32, (i + k) ÷ 2) : i ∈ 0..5 }, s : array { i + k : i ∈ 0..2 }, d : array { k, 3 }, at : array { record { x : k, y : 2 }, record { x : 3, y : 4 } }, ms : array { k, 5 } }))"
+	const back = "\ng = held.fill()\nshow(held.grid(g))\nshow(g.m[5])\nio.print_int(g.s[2])\nshow(g.at[1].x)\nshow(g.at[1].y)\nio.print_int(len(g.at) * 100 + len(g.m))"
+	const wrote = "\nvar s := record { p : array { record { x : round(num.F32, (i + k) ÷ 2), y : i } : i ∈ 0..3 }, n : 4 }\nheld.shift(s)\nshow(held.path(record { p : s.p, n : 4 }))\nshow(s.p[3].y)"
+	// small whole numbers, which a width chosen by what they are would hold in a byte: 1·(10·1 + 0) + 2·(20 + 1) + 3·(30 + 2) = 148
+	const pairs = "\nio.print_int(held.pairs(record { p : array { record { a : i + k, b : i } : i ∈ 0..2 }, n : 3, at : array { record { a : 1, b : 2 }, record { a : 3, b : 4 } } }))"
+	for _, target := range []string{"windows", "windows32"} {
+		if got := fieldTableRun(t, target, grid+back+wrote+pairs); got != "12077611.5\n153172719\n5.5\n-2\n2\n4\n206\n1620\n13\n148034" {
+			t.Errorf("%s: it prints\n%s", target, got)
+		}
+	}
+	// and its length is the declarator's, as of bytes
+	if got := fieldTableRun(t, "windows", strings.Replace(grid, "0..5", "0..4", 1)); !strings.Contains(got, "refused") || !strings.Contains(got, "len(m)") {
+		t.Errorf("five numbers for m[6]: %s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantInlineAsBytes = true
+	if got := fieldTableRun(t, "windows", grid); got == "12077611.5" {
+		t.Error("PlantInlineAsBytes: C reads the arrays all the same, so this test cannot see the rule")
+	}
+	emit.PlantInlineAsBytes = false
+	emit.PlantLeafTableAsRecords = true
+	if got := fieldTableRun(t, "windows", strings.TrimSpace(pairs)); got == "148034" {
+		t.Error("PlantLeafTableAsRecords: C reads the pairs all the same, so this test cannot see the rule")
+	}
+	emit.PlantLeafTableAsRecords = false
 }

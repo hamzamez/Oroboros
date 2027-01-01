@@ -31,6 +31,8 @@ module windows/d2d1/ID2D1RenderTarget {
     pub fn DrawEllipse(This ∈ ID2D1RenderTarget, ellipse ∈ d2d1.D2D1_ELLIPSE, brush ∈ ID2D1Brush.ID2D1Brush, strokeWidth ∈ minwindef.FLOAT, strokeStyle ∈ Option(ptr)) () ensure This' ↦ _ && brush' ↦ _ { host stmt call This[0][20](This, &ellipse, brush, strokeWidth, strokeStyle) stdcall }
     pub fn FillEllipse(This ∈ ID2D1RenderTarget, ellipse ∈ d2d1.D2D1_ELLIPSE, brush ∈ ID2D1Brush.ID2D1Brush) () ensure This' ↦ _ && brush' ↦ _ { host stmt call This[0][21](This, &ellipse, brush) stdcall }
     pub fn DrawText(This ∈ ID2D1RenderTarget, string ∈ Array(0..255), stringLength ∈ basetsd.UINT32, textFormat ∈ IDWriteTextFormat.IDWriteTextFormat, layoutRect ∈ dcommon.D2D_RECT_F, defaultFillBrush ∈ ID2D1Brush.ID2D1Brush, options ∈ d2d1.D2D1_DRAW_TEXT_OPTIONS, measuringMode ∈ dcommon.DWRITE_MEASURING_MODE) () where 2 * stringLength <= len(string) ensure This' ↦ _ && string' == string && textFormat' ↦ _ && defaultFillBrush' ↦ _ && string' ↦ _ { host stmt call This[0][27](This, string, stringLength, textFormat, &layoutRect, defaultFillBrush, options, measuringMode) stdcall }
+    pub fn SetTransform(This ∈ ID2D1RenderTarget, transform ∈ dcommon.D2D_MATRIX_3X2_F) () ensure This' ↦ _ { host stmt call This[0][30](This, &transform) stdcall }
+    pub fn GetTransform(This ∈ ID2D1RenderTarget) (transform ∈ dcommon.D2D_MATRIX_3X2_F) ensure This' ↦ _ { host stmt call This[0][31](This, &transform) stdcall }
     pub fn SetAntialiasMode(This ∈ ID2D1RenderTarget, antialiasMode ∈ d2d1.D2D1_ANTIALIAS_MODE) () ensure This' ↦ _ { host stmt call This[0][32](This, antialiasMode) stdcall }
     pub fn GetAntialiasMode(This ∈ ID2D1RenderTarget) (r ∈ d2d1.D2D1_ANTIALIAS_MODE) ensure This' ↦ _ { host expr call This[0][33](This) stdcall }
     pub fn SetTextAntialiasMode(This ∈ ID2D1RenderTarget, textAntialiasMode ∈ d2d1.D2D1_TEXT_ANTIALIAS_MODE) () ensure This' ↦ _ { host stmt call This[0][34](This, textAntialiasMode) stdcall }
@@ -54,7 +56,6 @@ module windows/d2d1/ID2D1RenderTarget {
     pub fn IsSupported(This ∈ ID2D1RenderTarget, renderTargetProperties ∈ d2d1.D2D1_RENDER_TARGET_PROPERTIES) (r ∈ minwindef.BOOL) ensure This' ↦ _ { host expr call This[0][56](This, &renderTargetProperties) stdcall }
 }
 // left out, D2D1_LAYER_PARAMETERS: it holds an address, and a program has none to give: PushLayer
-// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: GetTransform, SetTransform
 // left out, a COM interface: CreateBitmap, CreateBitmapBrush, CreateBitmapFromWicBitmap, CreateCompatibleRenderTarget, CreateGradientStopCollection, CreateLayer, CreateLinearGradientBrush, CreateMesh, CreateRadialGradientBrush, DrawBitmap, DrawGeometry, DrawTextLayout, FillGeometry, FillMesh, FillOpacityMask, GetTextRenderingParams, RestoreDrawingState, SaveDrawingState
 // left out, a pointer to what the header does not say: CreateSharedBitmap
 // left out, its DWRITE_GLYPH_RUN is dwrite.h's record of three addresses, and d2d1.h has its name alone: DrawGlyphRun

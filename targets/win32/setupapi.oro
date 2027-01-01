@@ -1105,7 +1105,7 @@ module windows/setupapi {
 // left out, SP_DEVINSTALL_PARAMS_A: it holds an address, and a program has none to give: SetupDiSetDeviceInstallParamsA
 // left out, SP_DEVINSTALL_PARAMS_W: it holds an address, and a program has none to give: SetupDiSetDeviceInstallParamsW
 // left out, SP_INF_INFORMATION: its last field, VersionData, is as long as the rest of it: SetupQueryInfFileInformationA, SetupQueryInfFileInformationW, SetupQueryInfOriginalFileInformationA, SetupQueryInfOriginalFileInformationW, SetupQueryInfVersionInformationA, SetupQueryInfVersionInformationW
-// left out, SP_INSTALLWIZARD_DATA: its field DynamicPages is an array of HPROPSHEETPAGE, and only bytes are held inside a record: SetupDiGetWizardPage
+// left out, SP_INSTALLWIZARD_DATA: its field DynamicPages is an array of HPROPSHEETPAGE, which a record here does not hold: SetupDiGetWizardPage
 // left out, a pointer to what the header does not say: SetupDefaultQueueCallbackA, SetupDefaultQueueCallbackW, SetupGetInfInformationA, SetupGetInfInformationW, SetupTermDefaultQueueCallback
 // left out, a table of addresses: SetupSetSourceListA, SetupSetSourceListW
 // left out, an address answered through a pointer: SetupFreeSourceListA, SetupFreeSourceListW

@@ -986,8 +986,12 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 			if e.K == cRec && m.mayPoint(e.Tag, 0, true) {
 				cell = 0
 			}
+			if e.K == cFloat { // C's floats, side by side in the record (inlinearray-2027-01-01)
+				fs = append(fs, leaf{name + " ∈ Array(" + m.ref(c.Mod, e.Mod, e.Name) + ")", fmt.Sprintf("%s[%d]", name, n), z, at, ""})
+				continue
+			}
 			if cell == 0 {
-				out("its field %s is an array of %s, and only bytes are held inside a record", f.Name, or(e.Name, "what is no byte"))
+				out("its field %s is an array of %s, which a record here does not hold", f.Name, or(e.Name, "arrays"))
 			}
 			fs = append(fs, leaf{name + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", name, n*cell), Size{z.S, 1, z.S86, 1}, at, ""}) // what is no byte, as its bytes
 		case cPtr, cCOM, cFunc:
@@ -1075,7 +1079,7 @@ func (m *Model) union(c class, u *Rec, z Size, at [2]int, mode string, seen map[
 	return []leaf{{n + " ∈ " + m.intSet(c.Mod, k), n, z, at, f.Held}}
 }
 
-// choose is the member a union is read as: of its size and alignment before one of its size alone, an integer before a record.
+// choose is the member a union is read as: of its size and alignment before one of its size alone, an integer before a record. D2D_MATRIX_3X2_F says its six floats three ways, by two sets of names and as a table: its first names.
 func (m *Model) choose(u *Rec) *Param {
 	l := m.layout(u.Tag)
 	if l.err != nil {
@@ -1109,7 +1113,7 @@ func (m *Model) choose(u *Rec) *Param {
 func (m *Model) plainInside(tag string) bool {
 	for _, f := range m.R.Recs[tag].Fields {
 		switch k := m.classOf(f.Type); k.K {
-		case cInt, cHandle, cRec:
+		case cInt, cFloat, cHandle, cRec:
 		default:
 			return false
 		}

@@ -87,6 +87,8 @@ module windows/d3d11 {
     repr D3D11_RENDER_TARGET_VIEW_DESC c(Format, ViewDimension, MipSlice, FirstArraySlice, ArraySize)
     pub set D3D11_RESOURCE_DIMENSION = -2^31..2^31-1
     pub set D3D11_RTV_DIMENSION = -2^31..2^31-1
+    pub set D3D11_SAMPLER_DESC = record { Filter ∈ D3D11_FILTER, AddressU ∈ D3D11_TEXTURE_ADDRESS_MODE, AddressV ∈ D3D11_TEXTURE_ADDRESS_MODE, AddressW ∈ D3D11_TEXTURE_ADDRESS_MODE, MipLODBias ∈ minwindef.FLOAT, MaxAnisotropy ∈ minwindef.UINT, ComparisonFunc ∈ D3D11_COMPARISON_FUNC, BorderColor ∈ Array(minwindef.FLOAT), MinLOD ∈ minwindef.FLOAT, MaxLOD ∈ minwindef.FLOAT }
+    repr D3D11_SAMPLER_DESC c(Filter, AddressU, AddressV, AddressW, MipLODBias, MaxAnisotropy, ComparisonFunc, BorderColor[4], MinLOD, MaxLOD)
     pub set D3D11_SHADER_RESOURCE_VIEW_DESC = record { Format ∈ dxgiformat.DXGI_FORMAT, ViewDimension ∈ D3D11_SRV_DIMENSION, MostDetailedMip ∈ minwindef.UINT, MipLevels ∈ minwindef.UINT, FirstArraySlice ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT }
     repr D3D11_SHADER_RESOURCE_VIEW_DESC c(Format, ViewDimension, MostDetailedMip, MipLevels, FirstArraySlice, ArraySize)
     pub set D3D11_SRV_DIMENSION = -2^31..2^31-1

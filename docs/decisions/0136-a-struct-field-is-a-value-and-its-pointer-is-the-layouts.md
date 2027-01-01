@@ -44,6 +44,7 @@ Four struct shapes were open: a buffer and its length in a struct (OPENFILENAMEA
 3. **An inline array is a table field of its length**, the layout writing C's declarator:
    `repr PAINTSTRUCT c(…, rgbReserved[32])`, and the record `rgbReserved ∈ {t ∈ Array(0..255) : len(t) = 32}`.
    Its 32 bytes are the struct's own leaves, carried by `BeginPaint`'s result to `EndPaint`'s `&ps`.
+   Since 2027-01-01 of any C type's elements, and of records with a layout, as item 1's are ([inlinearray](../../gauntlet/results/inlinearray-2027-01-01.md)).
 4. **An optional C string is `Option(String)`**, `'none` the null pointer, a niche, and `'some(s)`
    s's bytes under `nulfree(s)` (ADR 0091): DOCINFOA's `lpszOutput ∈ Option(String)`.
 

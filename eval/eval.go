@@ -784,8 +784,18 @@ func (e *ev) at(t tab, i Val) Val {
 	if t.strided {
 		as := atoms(t.shape)
 		vs := make([]Val, len(as))
+		var of []string // of a host's table of structs, what each field's values are
+		if d, ok := t.cols[0].(dyn); ok && !PlantHostReadUnmade {
+			if el := core.ArrayElem(strings.TrimPrefix(e.hostTy[d.v], "buffer ")); core.IsRecord(el) {
+				of = core.RecordLeafTypes(el)
+			}
+		}
 		for c := range as {
-			vs[c] = e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t.cols[0]), e.atom(e.strideAt(t, i, c))}})
+			d := e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t.cols[0]), e.atom(e.strideAt(t, i, c))}})
+			if c < len(of) && len(of) == len(as) && e.tg.IsHostDouble(of[c]) {
+				e.hostTy[d.v] = of[c]
+			}
+			vs[c] = d
 		}
 		return with(t.shape, e.ofLeaves(t.shape, vs))
 	}

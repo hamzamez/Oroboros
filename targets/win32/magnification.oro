@@ -20,7 +20,7 @@ module windows/magnification {
     pub MW_FILTERMODE_EXCLUDE = 0
     pub MW_FILTERMODE_INCLUDE = 1
 }
-// left out, MAGCOLOREFFECT: its field transform is an array of what is no byte, and only bytes are held inside a record: MagGetFullscreenColorEffect, MagSetFullscreenColorEffect
+// left out, MAGCOLOREFFECT: its field transform is an array of arrays, which a record here does not hold: MagGetFullscreenColorEffect, MagSetFullscreenColorEffect
 // left out, a pointer whose direction the header does not say: MagGetColorEffect, MagGetWindowFilterList, MagGetWindowTransform, MagSetWindowFilterList, MagSetWindowTransform
 // left out, it answers an address: MagGetImageScalingCallback
 // left out, it is given a function, and SAL does not say until when the host calls it: MagSetImageScalingCallback

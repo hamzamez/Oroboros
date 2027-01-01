@@ -109,7 +109,7 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 				if lf.Inline > 0 {
 					// an inline array: the copy's bytes into the struct itself
 					if !PlantInlineUnwritten {
-						p.bytes(v, 8, c, lf.Offset, lf.Inline)
+						p.bytes(v, 8, c, lf.Offset, lf.Bytes)
 					}
 					continue
 				}
@@ -196,7 +196,7 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 			if lf.Inline > 0 && !PlantInlineUnread {
 				// the host wrote the struct's own bytes: into the copy, whose
 				// length is the declarator's
-				p.bytes(from, lf.Offset, p.val(ref.Args[j]), 8, lf.Inline)
+				p.bytes(from, lf.Offset, p.val(ref.Args[j]), 8, lf.Bytes)
 			}
 			p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], p.val(ref.Args[j]))
 			return true

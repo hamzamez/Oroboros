@@ -2,6 +2,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d2d1/ID2D1Brush {
     use result
+    use windows/dcommon
     use windows/guiddef
     use windows/minwindef
     use windows/unknwnbase/IUnknown
@@ -14,6 +15,7 @@ module windows/d2d1/ID2D1Brush {
     // the same object, by this interface; 'err where it has none
     pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID2D1Brush, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
     pub fn SetOpacity(This ∈ ID2D1Brush, opacity ∈ minwindef.FLOAT) () ensure This' ↦ _ { host stmt call This[0][4](This, opacity) stdcall }
+    pub fn SetTransform(This ∈ ID2D1Brush, transform ∈ dcommon.D2D_MATRIX_3X2_F) () ensure This' ↦ _ { host stmt call This[0][5](This, &transform) stdcall }
     pub fn GetOpacity(This ∈ ID2D1Brush) (r ∈ minwindef.FLOAT) ensure This' ↦ _ { host expr call This[0][6](This) stdcall }
+    pub fn GetTransform(This ∈ ID2D1Brush) (transform ∈ dcommon.D2D_MATRIX_3X2_F) ensure This' ↦ _ { host stmt call This[0][7](This, &transform) stdcall }
 }
-// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: GetTransform, SetTransform

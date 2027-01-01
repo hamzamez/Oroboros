@@ -20,8 +20,8 @@ module windows/d2d1 {
     pub set D2D1_ANTIALIAS_MODE = -2^31..2^31-1
     pub set D2D1_BITMAP_PROPERTIES = record { pixelFormat ∈ dcommon.D2D1_PIXEL_FORMAT, dpiX ∈ minwindef.FLOAT, dpiY ∈ minwindef.FLOAT }
     repr D2D1_BITMAP_PROPERTIES c(pixelFormat, dpiX, dpiY)
-    pub set D2D1_BRUSH_PROPERTIES = record { opacity ∈ minwindef.FLOAT, transform ∈ Array(0..255) }
-    repr D2D1_BRUSH_PROPERTIES c(opacity, transform[24])
+    pub set D2D1_BRUSH_PROPERTIES = record { opacity ∈ minwindef.FLOAT, transform ∈ dcommon.D2D_MATRIX_3X2_F }
+    repr D2D1_BRUSH_PROPERTIES c(opacity, transform)
     pub set D2D1_CAP_STYLE = -2^31..2^31-1
     pub set D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS = -2^31..2^31-1
     pub set D2D1_DASH_STYLE = -2^31..2^31-1
@@ -37,8 +37,8 @@ module windows/d2d1 {
     pub set D2D1_HWND_RENDER_TARGET_PROPERTIES = record { hwnd ∈ Option(windef.HWND), pixelSize ∈ dcommon.D2D_SIZE_U, presentOptions ∈ D2D1_PRESENT_OPTIONS }
     repr D2D1_HWND_RENDER_TARGET_PROPERTIES c(hwnd, pixelSize, presentOptions)
     pub set D2D1_LAYER_OPTIONS = -2^31..2^31-1
-    pub set D2D1_LAYER_PARAMETERS = record { contentBounds ∈ dcommon.D2D_RECT_F, geometricMask ∈ basetsd.ULONG_PTR, maskAntialiasMode ∈ D2D1_ANTIALIAS_MODE, maskTransform ∈ Array(0..255), opacity ∈ minwindef.FLOAT, opacityBrush ∈ basetsd.ULONG_PTR, layerOptions ∈ D2D1_LAYER_OPTIONS }
-    repr D2D1_LAYER_PARAMETERS c(contentBounds, geometricMask, maskAntialiasMode, maskTransform[24], opacity, opacityBrush, layerOptions)
+    pub set D2D1_LAYER_PARAMETERS = record { contentBounds ∈ dcommon.D2D_RECT_F, geometricMask ∈ basetsd.ULONG_PTR, maskAntialiasMode ∈ D2D1_ANTIALIAS_MODE, maskTransform ∈ dcommon.D2D_MATRIX_3X2_F, opacity ∈ minwindef.FLOAT, opacityBrush ∈ basetsd.ULONG_PTR, layerOptions ∈ D2D1_LAYER_OPTIONS }
+    repr D2D1_LAYER_PARAMETERS c(contentBounds, geometricMask, maskAntialiasMode, maskTransform, opacity, opacityBrush, layerOptions)
     pub set D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES = record { startPoint ∈ dcommon.D2D_POINT_2F, endPoint ∈ dcommon.D2D_POINT_2F }
     repr D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES c(startPoint, endPoint)
     pub set D2D1_LINE_JOIN = -2^31..2^31-1
@@ -56,6 +56,10 @@ module windows/d2d1 {
     pub set D2D1_TAG = 0..2^64-1
     pub set D2D1_TEXT_ANTIALIAS_MODE = -2^31..2^31-1
     pub set DWRITE_GLYPH_RUN = host "DWRITE_GLYPH_RUN*"
+    pub fn D2D1MakeRotateMatrix(angle ∈ minwindef.FLOAT, center ∈ dcommon.D2D_POINT_2F) (matrix ∈ dcommon.D2D_MATRIX_3X2_F) { host stmt call D2D1MakeRotateMatrix(angle, center, &matrix) stdcall lib "d2d1" }
+    pub fn D2D1MakeSkewMatrix(angleX ∈ minwindef.FLOAT, angleY ∈ minwindef.FLOAT, center ∈ dcommon.D2D_POINT_2F) (matrix ∈ dcommon.D2D_MATRIX_3X2_F) { host stmt call D2D1MakeSkewMatrix(angleX, angleY, center, &matrix) stdcall lib "d2d1" }
+    pub fn D2D1IsMatrixInvertible(matrix ∈ dcommon.D2D_MATRIX_3X2_F) (r ∈ minwindef.BOOL) { host expr call D2D1IsMatrixInvertible(&matrix) stdcall lib "d2d1" }
+    pub fn D2D1InvertMatrix(matrix ∈ dcommon.D2D_MATRIX_3X2_F inout) (r ∈ minwindef.BOOL) { host expr call D2D1InvertMatrix(&matrix) stdcall lib "d2d1" }
     pub D2D1_INTERPOLATION_MODE_DEFINITION_NEAREST_NEIGHBOR = 0
     pub D2D1_INTERPOLATION_MODE_DEFINITION_LINEAR = 1
     pub D2D1_INTERPOLATION_MODE_DEFINITION_CUBIC = 2
@@ -179,4 +183,3 @@ module windows/d2d1 {
     pub D2D1_FACTORY_TYPE_MULTI_THREADED = 1
     pub D2D1_FACTORY_TYPE_FORCE_DWORD = -1
 }
-// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: D2D1InvertMatrix, D2D1IsMatrixInvertible, D2D1MakeRotateMatrix, D2D1MakeSkewMatrix

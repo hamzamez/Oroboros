@@ -119,6 +119,35 @@ func (e *ev) included(x Val, el string) Val {
 	return rec{r.labels, vs}
 }
 
+// tablesIncluded is a C struct's record with each table in it, at any depth, as the field's set has its entries; a number there is made its double where the struct is written (leaf).
+func (e *ev) tablesIncluded(x Val, ty string) Val {
+	r, ok := e.read(x).(rec)
+	if !ok {
+		return x
+	}
+	labels, sets := core.RecordFields(ty)
+	var vs []Val
+	for i, l := range labels {
+		for j, n := range r.labels {
+			if n != l || !core.IsRecord(sets[i]) && core.ArrayElem(sets[i]) == "" {
+				continue
+			}
+			if vs == nil {
+				vs = append(vs, r.vs...)
+			}
+			if core.IsRecord(sets[i]) {
+				vs[j] = e.tablesIncluded(vs[j], sets[i])
+			} else {
+				vs[j] = e.asDouble(vs[j], sets[i])
+			}
+		}
+	}
+	if vs == nil {
+		return x
+	}
+	return rec{r.labels, vs}
+}
+
 // owesInclusion is whether an entry is an integer where el says a double, or holds one there.
 func (e *ev) owesInclusion(x Val, el string) bool {
 	if r, ok := e.read(x).(rec); ok && core.IsRecord(el) {

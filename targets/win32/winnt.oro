@@ -4208,7 +4208,7 @@ module windows/winnt {
 }
 // left out, CONTEXT: it differs between x86_64 and i686: RtlCaptureContext, RtlRestoreContext
 // left out, CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG: it holds an address, and a program has none to give: RtlRaiseCustomSystemEventTrigger
-// left out, EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: RtlRaiseException
+// left out, EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, which a record here does not hold: RtlRaiseException
 // left out, SLIST_HEADER: it differs between x86_64 and i686: RtlFirstEntrySList, RtlInitializeSListHead, RtlInterlockedFlushSList, RtlInterlockedPopEntrySList, RtlInterlockedPushEntrySList, RtlInterlockedPushListSListEx, RtlQueryDepthSList
 // left out, a handle of the program's written again through a pointer: RtlNormalizeSecurityDescriptor
 // left out, a pointer to what the header does not say: RtlPcToFileHeader, RtlUnwind

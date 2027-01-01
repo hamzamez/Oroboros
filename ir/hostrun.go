@@ -459,7 +459,7 @@ func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
 		for k, l := range fs {
 			y := r.make(core.CLeafType(l.Type), key+"."+l.PathOf(), g, c)
 			if err == nil && k < len(lay.Leaves) && lay.Leaves[k].Inline > 0 && !PlantInlineOfAnyLength {
-				y.arr = r.entries(int(lay.Leaves[k].Inline), core.ArrayElem(l.Type), y.key, g, c)
+				y.arr = r.entries(int(lay.Leaves[k].Inline)*max(1, len(lay.Leaves[k].Rows)), core.ArrayElem(l.Type), y.key, g, c)
 			}
 			x.arr = append(x.arr, y)
 		}
@@ -497,7 +497,11 @@ func (r *hostRun) fields(ty string) []core.Leaf {
 	if !ok || PlantStructIsOneThing {
 		return nil
 	}
-	return core.LeavesOf(rec)
+	ls := slices.Clone(core.LeavesOf(rec))
+	for i, t := range r.tg.StoredLeaves(rec) {
+		ls[i].Type = t
+	}
+	return ls
 }
 
 // PlantStructIsOneThing has a run hold one thing for a struct, as before (TestAStructsNumberIsNoThing).

@@ -312,7 +312,7 @@ func classTypes(tg *emit.Target, f *Func, q *floatClasses) error {
 				}
 				if s.Op == OCellRef && s.Type != "" {
 					if _, rec, ok := tg.CStruct(s.Type); ok {
-						ts := core.RecordLeafTypes(rec)
+						ts := tg.StoredLeaves(rec)
 						for j, a := range s.Args {
 							if j < len(ts) && core.ArrayElem(ts[j]) != "" && !core.IsCStringList(ts[j]) {
 								fix(a, ts[j])

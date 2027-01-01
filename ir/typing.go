@@ -642,7 +642,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					// A TABLE FIELD IS C's char * (ADR 0136 item 1): its copy is a
 					// table of its field's set, bytes, as a C parameter's argument is
 					if _, rec, ok := tg.CStruct(s.Type); ok && !PlantTableFieldWide {
-						ts := core.RecordLeafTypes(rec)
+						ts := tg.StoredLeaves(rec)
 						for j, a := range s.Args {
 							if j < len(ts) && core.ArrayElem(ts[j]) != "" && !core.IsCStringList(ts[j]) {
 								demands = append(demands, struct {
@@ -1438,7 +1438,7 @@ func partOf(tg *emit.Target, st string, s *Stmt) string {
 		return ""
 	}
 	_, rec, _ := tg.CStruct(st)
-	ts := core.RecordLeafTypes(rec)
+	ts := tg.StoredLeaves(rec)
 	if j := int(s.Lit.Int); j >= 0 && j < len(ts) {
 		return core.CLeafType(ts[j])
 	}

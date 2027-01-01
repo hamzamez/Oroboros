@@ -76,7 +76,7 @@ module windows/rpcasync {
 // left out, RPC_ASYNC_NOTIFICATION_INFO: its field APC is a struct of no name: RpcServerSubscribeForNotification
 // left out, RPC_ASYNC_STATE: it holds a union no one member of which says it whole: I_RpcAsyncAbortCall, RpcAsyncAbortCall, RpcAsyncCancelCall, RpcAsyncCompleteCall, RpcAsyncGetCallStatus, RpcAsyncRegisterInfo
 // left out, RPC_ERROR_ENUM_HANDLE: it holds an address, and a program has none to give: RpcErrorEndEnumeration, RpcErrorGetNextRecord, RpcErrorGetNumberOfRecords, RpcErrorResetEnumeration, RpcErrorSaveErrorInfo
-// left out, RPC_EXTENDED_ERROR_INFO: its field Parameters is an array of RPC_EE_INFO_PARAM, and only bytes are held inside a record: RpcErrorAddRecord
+// left out, RPC_EXTENDED_ERROR_INFO: its field Parameters is an array of RPC_EE_INFO_PARAM, which a record here does not hold: RpcErrorAddRecord
 // left out, RPC_MESSAGE: it holds an address, and a program has none to give: I_RpcAsyncSetHandle
 // left out, a pointer to what the header does not say: RpcServerInqCallAttributesA, RpcServerInqCallAttributesW, RpcSsContextLockExclusive, RpcSsContextLockShared
 // left out, an address answered through a pointer: RpcFreeAuthorizationContext, RpcGetAuthorizationContextForClient

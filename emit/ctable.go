@@ -62,6 +62,22 @@ func (tg *Target) Flat(ty string) string {
 	return ty[:len(ty)-len(e)] + core.RecordLeafTypes(e)[0]
 }
 
+// StoredLeaves is the sets of a C struct's leaves as the program holds them: a table of records in it is a table of their numbers, as one given by itself is (Flat).
+func (tg *Target) StoredLeaves(rec string) []string {
+	ts := core.RecordLeafTypes(rec)
+	if PlantLeafTableAsRecords {
+		return ts
+	}
+	out := make([]string, len(ts))
+	for i, t := range ts {
+		out[i] = tg.Flat(t)
+	}
+	return out
+}
+
+// PlantLeafTableAsRecords reads a struct's table of records as one of records, which no storage is (TestAnInlineArrayIsOfAnyCType).
+var PlantLeafTableAsRecords bool
+
 // Rows is a table of a C struct at a parameter: the struct's set, and of each field in the order the record holds them its place in C's.
 type Rows struct {
 	Set string

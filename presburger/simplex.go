@@ -464,7 +464,8 @@ type Context struct {
 	since   time.Time             // and when it began
 	left    int                   // the work a question of many searches may still do, where counted is set (Lazily)
 	counted bool
-	Long    func() // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
+	depths  []*[2][]due // each depth of the search its buffers (unsat)
+	Long    func()      // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
 }
 
 // Remembering is Quick, and once the question has taken long it asks known, one time, whether it has an answer already: that is the answer then, and the search ends. A short question asks nobody, a look costing more than its search.
@@ -906,9 +907,14 @@ func (f *qf) of() {
 //
 // pending is the callee's: each caller builds it for the call and reads nothing of it after. A round's work and the
 // disjunctions it leaves are two buffers that trade places, the second the next round's work, so a round copies nothing.
+// The second is its depth's, and so is what it gives its callee: a depth is entered again when it has been left, and made
+// anew they were two thirds of what the search asked the memory for (solvergarbage-2027-01-01).
 func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
-	var ors []due
-	work := pending
+	for len(q.depths) <= depth {
+		q.depths = append(q.depths, &[2][]due{})
+	}
+	mine := q.depths[depth]
+	ors, work, traded := mine[0][:0], pending, false
 	for {
 		changed := false
 		ors = ors[:0]
@@ -978,10 +984,15 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				}
 			}
 		}
-		work, ors = ors, work[:0]
+		work, ors, traded = ors, work[:0], !traded
 		if !changed {
 			break
 		}
+	}
+	if traded { // work is this depth's own, which may have grown
+		mine[0] = work
+	} else {
+		mine[0] = ors
 	}
 	ors = work // the last round's disjunctions
 	q.look()
@@ -1003,6 +1014,9 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	// the budget (preorderlaw-2026-12-12). Unsat is still said of a search that tried every side. PlantEveryChoiceMade.
 	best, broken := -1, false
 	for i, o := range ors {
+		if broken && o.open >= ors[best].open { // it is not the one, whatever the values say of it
+			continue
+		}
 		b := PlantEveryChoiceMade || !q.met(o.f)
 		if best < 0 || b && !broken || b == broken && o.open < ors[best].open {
 			best, broken = i, b
@@ -1016,7 +1030,6 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	if q.made++; q.most > 0 && q.made > q.most {
 		panic(errBudget)
 	}
-	rest := append(append([]due(nil), ors[:best]...), ors[best+1:]...)
 	me := bit(depth)
 	all := ors[best].dep
 	var open []*qf
@@ -1025,11 +1038,10 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 			open = append(open, x)
 		}
 	}
-	var branch []due
 	for _, x := range open {
 		mark := len(q.trail)
-		branch = append(append(branch[:0], rest...), due{f: x, dep: me | ors[best].dep})
-		ok, why := q.unsat(branch, depth+1)
+		mine[1] = append(append(append(mine[1][:0], ors[:best]...), ors[best+1:]...), due{f: x, dep: me | ors[best].dep})
+		ok, why := q.unsat(mine[1], depth+1)
 		q.back(mark)
 		if !ok {
 			return false, 0

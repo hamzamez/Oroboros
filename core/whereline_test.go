@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // A MARK IS WRITTEN IN NO TERM IT IS GIVEN: a number and a bound name are resolved to the very node they were, and a target's are every compile's (whereline.go).
 func TestAMarkLeavesTheTermItWasGiven(t *testing.T) {
@@ -18,5 +21,15 @@ func TestAMarkLeavesTheTermItWasGiven(t *testing.T) {
 	}
 	if again := markModule(got, "c"); again != got {
 		t.Error("a term marked already is made again")
+	}
+}
+
+// TestARoundingsRefusalNamesItsLine: the braces that jump where a value is awaited are refused at their own line, and not where the reader stands after them (the book's finding 423).
+func TestARoundingsRefusalNamesItsLine(t *testing.T) {
+	t.Parallel()
+	const src = "export fn halves(n ∈ 0..99) (F64) {\n    loop i = 0, s = 0.0 {\n        i >= n -> s\n        else -> 1 + round(F64) {\n            again(i + 1, s * 0.5 + 1)\n        }\n    }\n}\n"
+	_, err := ReadEntry(src, "p.oro")
+	if err == nil || !strings.Contains(err.Error(), "line 4: round(S) { … } is a value, so its body does not jump") {
+		t.Errorf("got %v", err)
 	}
 }

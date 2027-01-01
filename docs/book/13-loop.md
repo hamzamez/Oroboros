@@ -511,7 +511,7 @@ export fn halves(n ∈ 0..99) (F64) {
 
 <!-- gen go docs/book/code/loop/no-round-waits.oro.txt -->
 ```
-oro: docs/book/code/loop/no-round-waits.oro.txt: line 5: round(S) { … } is a value, so its body does not jump: write the `again` outside it
+oro: docs/book/code/loop/no-round-waits.oro.txt: line 4: round(S) { … } is a value, so its body does not jump: write the `again` outside it
 ```
 
 Without the `1 +` the braces are the arm's end. They round each operation written inside them, and

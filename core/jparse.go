@@ -3300,14 +3300,15 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			// THE SCOPE round(S) { body } (ADR 0086 item 6, numbers.md §3): IEEE's
 			// per-operation rounding, written once over a body.
 			if v, ok := e.(*Var); ok && v.Name == RoundName && len(args) == 1 && p.is("{") {
+				at := p.peek().line // the reader is past the block when it is refused (the book's finding 423)
 				b, err := p.block()
 				if err != nil {
 					return nil, err
 				}
 				x, ok := b.(Expr)
 				if !ok {
-					return nil, p.errorf("round(S) { … } is a value, so its body does not jump: write the " +
-						"`again` outside it")
+					return nil, fmt.Errorf("line %d: round(S) { … } is a value, so its body does not jump: write the "+
+						"`again` outside it", at)
 				}
 				e = &Apply{Fn: &Var{Name: RoundScopeName}, Args: []Expr{args[0], x}}
 				continue

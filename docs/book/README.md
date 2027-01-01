@@ -2203,7 +2203,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 423. **The refusal of a rounding's braces that jump where a value is awaited names the line after them** (2027-01-01,
      `code/loop/no-round-waits.oro.txt`, §13.5): *line 5: round(S) { … } is a value, so its body does not jump: write
      the `again` outside it*, where `1 + round(F64) { again(…) }` stands on line 4 and line 5 is the loop's closing
-     brace. The same in a second trial, written on line 7 and said of line 8. The sentence itself is right.
+     brace. The same in a second trial, written on line 7 and said of line 8. The sentence itself is right. **Fixed** (2027-01-01): it
+     names the line of the braces.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

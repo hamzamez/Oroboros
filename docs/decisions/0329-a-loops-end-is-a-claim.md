@@ -14,8 +14,10 @@ It is not only a count. A claim may call only a function that ends, and a proces
 
 1. **Where the theorem fails, the prover is asked**, as it is asked whether a number fits its word ([0239](0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)). For each number p of the loop and each way back, `p' < p` and `p' ≤ p`, and `0 ≤ p` at the head, each with all that the program claims known at its point. What falls is asked first: a way back on which no number falls ends the matter, and the rest is asked only where each has one.
 2. **The answers make a lexicographic order** (Dershowitz and Manna 1979): a number that falls on some ways and rises on none of those left takes the ones it falls on away. Where none is left the loop ends.
-3. **A question refuses nothing**, and no invariant is searched for it. What it needs beyond the program's own claims is for the program to say.
-4. **It is asked before a claim's function is refused** for having a loop with no proven end.
+3. **What rises to an end it has is what falls** (added the same day, [onceends](../../gauntlet/results/onceends-2027-01-01.md)): of p with an upper end N by its interval the number is N − p, and `p' > p` and `p' ≥ p` are asked. Only of a loop that falling has not brought to an end.
+4. **It is asked where the loop is written**, once, of a definition whose claim is proven, and holds of every copy. One asked there and not proven is not asked of a copy again; the copy's intervals still say what they see.
+5. **A question refuses nothing**, and no invariant is searched for it. What it needs beyond the program's own claims is for the program to say.
+6. **It is asked before a claim's function is refused** for having a loop with no proven end.
 
 **Why it is sound.** A run with no end takes some set W of the ways for ever. Take the first number chosen that falls on a way of W. No way of W was taken away before it, so it rises on none of them: after some round it never rises, falls for ever, and is at least 0.
 
@@ -29,4 +31,5 @@ It is not only a count. A claim may call only a function that ends, and a proces
 ## Consequences
 
 - A loop that was proven pays nothing, and a loop that is not pays at most 64 questions, whose answers are stored.
-- A copy of a library's definition that is proven by itself is staged without its claims, so its loop is asked with fewer: union-find's `find` is proven to end where it is proven, and not in a program that calls it. Left in [not-built.md](not-built.md).
+- A library's loop is asked once a machine for each target, with the library's own claims for facts: union-find's `find`, whose copies are staged without them, ends in every program that calls it.
+- A copy whose arguments alone bring a loop to an end is proven by its intervals or not at all, where its definition was asked in vain.

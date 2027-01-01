@@ -869,7 +869,9 @@ integers lack supplied by the interval domain.
   of each number p and each continue, p′ < p and p′ ≤ p, and 0 ≤ p at the head, with the claims known
   at their points. The answers make a lexicographic order: a number that falls on some continues and
   rises on none of those left takes the ones it falls on away, and where none is left the loop ends.
-  At most 64 questions a loop, their answers stored, and no invariant is searched for one.
+  A number that rises and has an upper end is asked the same turned round. At most 64 questions a loop,
+  their answers stored, and no invariant is searched for one. A definition's loops are asked where its
+  claim is proven, and its copies take the answer (`eval/endsof.go`).
 
 A loop whose continues are all dead, or which is never entered, halts vacuously. Termination is
 reported, not required.

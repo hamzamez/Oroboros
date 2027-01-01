@@ -44,7 +44,7 @@ By dependence:
 1. **A definition decided once**: whether its loops end kept with its proof, and so of every copy; then the verdicts on disk.
 2. **The table of compile times**, and the programs that are slowest to compile read from it.
 3. **Loops**: a turn recorded once, bounds of differences, closed forms ([solve-research](solve-research.md)).
-4. **The library**: an `ensure` that a place is farther on, in `json`, `csv` and where else a walk goes by one; then `show`, `json` and `csv` out of `next`.
+4. **The library**: `show`, `json` and `csv` out of `next`. (This said that `json` and `csv` lack an `ensure` that a place is farther on. They have it, and the rule did not ask: [onceends](../gauntlet/results/onceends-2027-01-01.md).)
 5. **The check**: the gate and both judges in the rounds before it.
 6. **Tables of records given to C**: several types in a record.
 

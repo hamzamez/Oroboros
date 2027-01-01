@@ -653,8 +653,9 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - a number that only a claim keeps in the word is held in arbitrary precision, and refused as an index: the intervals choose how it is held, and do not read the claims.
 
 **From a loop's end asked of the prover** ([ADR 0329](0329-a-loops-end-is-a-claim.md), [ends](../../gauntlet/results/ends-2027-01-01.md)):
-- a definition proven by itself is staged in a program without its claims, so a loop of it is asked with fewer: union-find's `find` ends where it is proven, and not where it is called. Whether its loops end should be kept with its proof, as its claims are, and be so of every copy;
 - two numbers in order on one way, `(f + 1, 0)` or `(f, k + 1)` chosen before the `again`: one program, `graph/touched`.
+- **what a remainder's test says of the number** (the book's finding 424): `loop x = n { x % 2 == 0 -> again(x / 2); else -> x }` from n ≥ 1 is not proven to end without `assert 1 <= x`. In the arm x is even and at least 1, so at least 2, and x / 2 is at least 1 and below x. That is the product of intervals and remainders (Granger 1989): under x ≡ c (mod m)
+  each end of x moves in to the nearest number that is so, lo to lo + ((c − lo) mod m). An arm has a name of its own (a π) for what its test compares, which is x % 2 and not x, so x needs one there, and with it the text of every program that tests a remainder changes.
 
 **From the sort of any set** ([sortany](../../gauntlet/results/sortany-2026-12-29.md), 2026-12-29): the second buffer of `sort.by` begins as a copy of the table, 6% of sorting integers on Windows. Nothing reads what it began with, and the compiler does not see that across the exchange of the two buffers (`ir/fill.go`'s theorem is of one). A table of a host's own texts, `strings.Fields(s)`, is given to a function of any set with the set written, `n(go.bytestring, strings.Fields(s))`: a set of the host's that is no kind is not found by itself.
 

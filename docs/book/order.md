@@ -328,5 +328,5 @@ The first `shown(n)` is a statement, and the second is the function's value.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#doing-things-in-order).
 
-Next: [chapter 7](choice.md), Choice: a value that is one of two, and how a program does one thing
+Next: [chapter 4](choice.md), Choice: a value that is one of two, and how a program does one thing
 or another.

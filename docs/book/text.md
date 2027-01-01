@@ -1,4 +1,4 @@
-# 12. Text
+# 13. Text
 
 Every chapter so far has printed text and none has said what text is. `"hello, world"` went to
 `io.print_line` in [chapter 1](tour.md) and has been taken on trust since.
@@ -26,7 +26,7 @@ The answer is two sentences.
 
 Along the way: where the numbers came from, why there is a hole in them, the three ways
 machines store text and why they disagree about length, a structure called a monoid that you
-have been using since [chapter 7](choice.md), and the one-byte decision in 1972 that security teams are
+have been using since [chapter 4](choice.md), and the one-byte decision in 1972 that security teams are
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/text.md`
@@ -34,7 +34,7 @@ re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 12.1 Writing text
+## 13.1 Writing text
 
 <!-- file docs/book/code/text/hello.oro -->
 ```oro
@@ -98,12 +98,12 @@ func TextGreet(v0 string) string {
 ```
 
 A string is a value like any other. An `if` can choose between two, a function can take one
-and return one. `++` joins two strings and is the subject of [§12.4](#joining). On Go a `String` is Go's own
+and return one. `++` joins two strings and is the subject of [§13.4](#joining). On Go a `String` is Go's own
 `string` and `++` is Go's own `+`: nothing was wrapped.
 
 ---
 
-## 12.2 A character is a number
+## 13.2 A character is a number
 
 A machine stores numbers. To store text, someone has to decide which number means which
 character, and everyone who exchanges text has to agree.
@@ -147,14 +147,14 @@ A
 🙂
 ```
 
-65 and 0x41 are the same number ([chapter 10](bits.md)), so they are the same letter.
+65 and 0x41 are the same number ([chapter 11](bits.md)), so they are the same letter.
 
 ASCII was laid out by people who had to build the hardware, and three of its patterns are
 still useful:
 
 - **The digits are in order from 48**: the character for the digit `d` is number 48 + d.
 - **The letters are in order**: `a` to `z` are 97 to 122, `A` to `Z` are 65 to 90.
-- **A lower-case letter is its capital plus 32**, and 32 is one bit ([chapter 10](bits.md)'s bit 5). So
+- **A lower-case letter is its capital plus 32**, and 32 is one bit ([chapter 11](bits.md)'s bit 5). So
   flipping that bit changes a letter's case.
 
 <!-- file docs/book/code/text/ascii.oro -->
@@ -192,7 +192,7 @@ table lookup, and belongs to the host.)
 
 ---
 
-## 12.3 Writing the characters you cannot type
+## 13.3 Writing the characters you cannot type
 
 Most characters can stand for themselves between the quotes. A few cannot: the quote itself
 would end the literal, and a line break inside a literal is far more often a forgotten closing
@@ -276,7 +276,7 @@ find.
 
 ---
 
-## 12.4 Joining
+## 13.4 Joining
 
 `a ++ b` is the string `a` followed by the string `b`.
 
@@ -323,7 +323,7 @@ An operation whose grouping does not matter, with a value that changes nothing, 
 The name is worth having because of what it buys. If grouping does not matter, a long join can
 be done in any grouping: left to right, right to left, or in halves on two processors at once,
 and the answer is the same. Every fast algorithm that splits work in two leans on exactly this
-law, and [chapter 16](tables.md) will use it.
+law, and [chapter 17](tables.md) will use it.
 
 Strings are the *plainest* monoid there is: joining obeys those laws and **no others**. With
 numbers, 2 + 3 and 4 + 1 are the same number made two ways. With strings, two different lists
@@ -367,11 +367,11 @@ oro: main, line 4: in argument 1 of io.print_line: in argument 2 of `++`: an int
 
 5 is a number, and a number is not text.
 Turning one into the other is a computation, and `decimal` is the function that does it:
-`"n = " ++ decimal(5)` is `"n = 5"`. [§12.6](#a-number-as-text) writes one.
+`"n = " ++ decimal(5)` is `"n = 5"`. [§13.6](#a-number-as-text) writes one.
 
 ---
 
-## 12.5 Building text with functions
+## 13.5 Building text with functions
 
 Since strings are values and `++` is an operation, text is built the way numbers are: with
 small functions.
@@ -409,7 +409,7 @@ one that adds no line break of its own) writes the table.
 
 The oldest text-processing program is of this kind. Suetonius records that Julius Caesar wrote
 to his friends with every letter replaced by the one three places further along the alphabet, D
-for A, and that anyone who wanted the sense had to count back. A letter is a number ([§12.2](#a-character-is-a-number)), so
+for A, and that anyone who wanted the sense had to count back. A letter is a number ([§13.2](#a-character-is-a-number)), so
 the cipher is arithmetic and `string_of`:
 
 <!-- file docs/book/code/text/caesar.oro -->
@@ -438,7 +438,7 @@ ABC
 
 86, 69, 78, 73 are V, E, N, I. The `% 26` is what takes X, Y, Z round to A, B, C. The functions
 take a letter's number and not a string because a program cannot yet walk along a string, which
-[§12.9](#so-there-is-no-length-and-no-index-but-there-is) explains; [chapter 16](tables.md) does a whole message, as a table of bytes. As a cipher it kept
+[§13.9](#so-there-is-no-length-and-no-index-but-there-is) explains; [chapter 17](tables.md) does a whole message, as a table of bytes. As a cipher it kept
 secrets from people who could not read at all, and Caesar's successor Augustus is said to have
 used a shift of one.
 
@@ -449,7 +449,7 @@ place, and Java made its strings unchangeable in 1995 for exactly this reason.)
 
 ---
 
-## 12.6 A number, as text
+## 13.6 A number, as text
 
 `io.print_int(42)` printed `42`. Somebody turned the number forty-two into the two characters
 `4` and `2`. Here is how, for a small number.
@@ -488,7 +488,7 @@ export fn main() {
 2026-11-16
 ```
 
-`two` is the whole idea. [Chapter 9](integers.md)'s division gives the tens (`n / 10`) and the remainder
+`two` is the whole idea. [Chapter 10](integers.md)'s division gives the tens (`n / 10`) and the remainder
 gives the ones (`n % 10`); `digit` turns each into its character; `++` puts them side by side.
 Positional notation, run backwards.
 
@@ -498,7 +498,7 @@ and the program is refused: a three-digit number has no two-digit numeral.
 
 A number of any size needs repetition: divide by ten until nothing is left. That is chapter
 13's `loop`, and it is what the language's own `decimal(n)` does, for an integer of any size, and
-`num.decimal` from [chapter 11](numbers.md), for a number with a point. With the second, formatting money is one
+`num.decimal` from [chapter 12](numbers.md), for a number with a point. With the second, formatting money is one
 line:
 
 <!-- file docs/book/code/text/price.oro -->
@@ -524,7 +524,7 @@ total: $12.55
 
 ---
 
-## 12.7 Not every number is a character
+## 13.7 Not every number is a character
 
 `string_of` has a precondition: its argument must be a character's number.
 
@@ -606,7 +606,7 @@ func TextWide(v0 int) string {
 }
 ```
 
-Each arm's guard is the fact that arm needs ([chapter 9](integers.md): a condition is a fact).
+Each arm's guard is the fact that arm needs ([chapter 10](integers.md): a condition is a fact).
 
 The hole cannot be written in a literal either:
 
@@ -630,7 +630,7 @@ section is about storage.
 
 ---
 
-## 12.8 How machines store it, and why "length" has three answers
+## 13.8 How machines store it, and why "length" has three answers
 
 A string is a sequence of numbers up to about a million. A machine's memory is a sequence of
 bytes, each 0 to 255. There are three common ways to fit one into the other, and they are
@@ -724,9 +724,9 @@ The program is portable anyway, because it never asked.
 
 ---
 
-## 12.9 So there is no length and no index, but there is `==`
+## 13.9 So there is no length and no index, but there is `==`
 
-This language's rule ([chapter 9](integers.md) said it for integers) is that a program means one thing on
+This language's rule ([chapter 10](integers.md) said it for integers) is that a program means one thing on
 every target. "The length of a string" does not, so it is not in the language:
 
 <!-- file docs/book/code/text/no-len.oro -->
@@ -752,7 +752,7 @@ oro: first, line 1: an index is a table's, and a String is text, the free monoid
 ```
 
 Equality is another matter. Two strings are equal when they hold the same characters in the
-same order: the diagonal of [chapter 7](choice.md), for the free monoid of [§12.4](#joining). And that has one answer on
+same order: the diagonal of [chapter 4](choice.md), for the free monoid of [§13.4](#joining). And that has one answer on
 every host, because each host stores text in a way that never gives two different strings the
 same form. UTF-8 and UTF-16 are both one-to-one: a character has exactly one encoding in each, so
 two encodings are equal exactly when the strings are. Each host's own comparison is therefore
@@ -776,8 +776,8 @@ asks whether two strings are the same object, which equal strings need not be).
 Be clear about how much that is. A program in this language can *produce* any text, and compare
 two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
 last words say where that work goes: "`utf8_encode` gives its bytes". Text that a program must examine
-is handled as a table of bytes ([chapter 16](tables.md)), where length and position are plain integer
-questions with one answer each, and it becomes a `String` at the end, by [§12.10](#from-bytes-to-text-and-back)'s operations. The
+is handled as a table of bytes ([chapter 17](tables.md)), where length and position are plain integer
+questions with one answer each, and it becomes a `String` at the end, by [§13.10](#from-bytes-to-text-and-back)'s operations. The
 repository's JSON reader and its word counter are written this way.
 
 Why not simply count characters, the one count every host could agree on? It could be done,
@@ -841,11 +841,11 @@ was the table at the top of this chapter.
 
 ---
 
-## 12.10 From bytes to text, and back
+## 13.10 From bytes to text, and back
 
 Text arrives from outside as bytes: a file, a network connection, a keyboard. Two operations
 turn bytes into a `String`. Both take a list of numbers written `array { … }`, which is
-[chapter 16](tables.md)'s subject; here it is only a way to write some bytes down.
+[chapter 17](tables.md)'s subject; here it is only a way to write some bytes down.
 
 <!-- file docs/book/code/text/bytes.oro -->
 ```oro
@@ -872,7 +872,7 @@ Hi!
 ```
 
 **`utf8_decode(bytes)`** is the string those bytes encode in UTF-8. One byte for `A`, two for
-`é`, three for `日`, four for the smile: [§12.8](#how-machines-store-it-and-why-length-has-three-answers)'s table, run forwards. Work the second one by
+`é`, three for `日`, four for the smile: [§13.8](#how-machines-store-it-and-why-length-has-three-answers)'s table, run forwards. Work the second one by
 hand. C3 is `11000011` and A9 is `10101001`; the table's second row says keep the last five
 bits of the first and the last six of the second: `00011` and `101001`, together `11101001`,
 which is 0xE9, `é`.
@@ -969,7 +969,7 @@ The valid byte sequences and the strings are two descriptions of one thing: each
 reads as exactly one string, and each string writes as exactly one sequence. Mathematics
 calls that an *isomorphism*. It respects joining as well, `utf8_encode(a ++ b)` being the
 bytes of `a` followed by the bytes of `b`. So `len(utf8_encode(s))` is a length with one
-answer on every host: the length *in UTF-8 bytes*, which names its encoding, where [§12.9](#so-there-is-no-length-and-no-index-but-there-is)'s
+answer on every host: the length *in UTF-8 bytes*, which names its encoding, where [§13.9](#so-there-is-no-length-and-no-index-but-there-is)'s
 "length" did not.
 
 ### Which string comes first
@@ -1019,14 +1019,14 @@ stored as two units of which the first, 0xD83D, is below 0xFF61. UTF-8 does not 
 problem. A character's first byte grows with its number, and a longer encoding's first byte
 is larger than any shorter one's. So comparing two strings' UTF-8 bytes in order *is*
 comparing their characters, and that is what `compare_strings` means:
-`order.compare(utf8_encode(s), utf8_encode(t))`, the order on tables of [chapter 16](tables.md). Each
+`order.compare(utf8_encode(s), utf8_encode(t))`, the order on tables of [chapter 17](tables.md). Each
 host computes that meaning its fastest correct way. Go compares its bytes directly, since
 its strings already are UTF-8. On JavaScript and Java a short correction is applied to their
 own comparison where a pair of units is met.
 
 ---
 
-## 12.11 A property that survives joining
+## 13.11 A property that survives joining
 
 One more operation, and it is here for what it teaches about proofs.
 
@@ -1043,7 +1043,7 @@ C string is, nothing stops a program writing past the end of the space set aside
 November 1988 a graduate student's program used exactly that, in a network service that read a
 line of text into 512 bytes without counting, to copy itself from machine to machine; within a
 day it had stopped about a tenth of the computers then on the internet. That was the Morris worm,
-the first of a kind that has not ended. [Chapter 16](tables.md) is about why a read or a write past the end
+the first of a kind that has not ended. [Chapter 17](tables.md) is about why a read or a write past the end
 does not compile here.
 
 Character 0 is a legitimate character here (U+0000), so a `String` may contain it. The
@@ -1070,7 +1070,7 @@ export fn main() {
 ```
 
 A function that will pass its argument to the operating system says so in its header, with
-[chapter 9](integers.md)'s `where`:
+[chapter 10](integers.md)'s `where`:
 
 <!-- file docs/book/code/text/cname.oro -->
 ```oro
@@ -1108,7 +1108,7 @@ A joined string has a zero in it only if one of the pieces did. So the property 
 structure of the string: check the pieces once, and every string built from them by `++` is
 known good without looking at it again. One scan in the emitted Go, not two.
 
-This is the same idea as [chapter 10](bits.md)'s "the machine may wrap early". There, taking a remainder
+This is the same idea as [chapter 11](bits.md)'s "the machine may wrap early". There, taking a remainder
 commuted with `+` and `*`. Here, "has no zero" commutes with `++`, turning it into `&&`. A
 function that turns one monoid's operation into another's is called a **homomorphism**, and it
 is the most useful shape a property can have: it can be computed piece by piece. Length would
@@ -1154,7 +1154,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-[Chapter 29](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
+[Chapter 30](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -1199,9 +1199,9 @@ each of the three entries is, so the compiler checks the table's entries rather 
 
 ---
 
-## 12.12 The host's own strings
+## 13.12 The host's own strings
 
-[Chapter 6](modules.md) said a target can supply modules. Go's standard library is full of string
+[Chapter 7](modules.md) said a target can supply modules. Go's standard library is full of string
 functions, and a program for Go may use them:
 
 <!-- file docs/book/code/text/host.oro -->
@@ -1260,7 +1260,7 @@ reserves for "something unreadable was here". It never fails. `strings.ToUpper` 
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
 JavaScript's strings are bigger than `String` too, in a way of their own. They are made of 16-bit
-units, and a character such as `😀` takes two of them ([§12.8](#how-machines-store-it-and-why-length-has-three-answers)). JavaScript's `slice` counts in
+units, and a character such as `😀` takes two of them ([§13.8](#how-machines-store-it-and-why-length-has-three-answers)). JavaScript's `slice` counts in
 units, so it may cut between the two and leave half a character:
 
 <!-- file docs/book/code/text/half.oro -->
@@ -1342,9 +1342,9 @@ it, and `js.text` makes `�` of anything unreadable, so it says "equal" of two 
 Compare first and convert when a text is needed.
 
 What is compared must still be one kind of thing. A host's string and a number are refused as
-[chapter 7](choice.md)'s `true == 1` was, and so are two of a host's sets that have no value in common.
+[chapter 4](choice.md)'s `true == 1` was, and so are two of a host's sets that have no value in common.
 
-[Chapter 26](targets.md) is about writing those declarations.
+[Chapter 27](targets.md) is about writing those declarations.
 
 ---
 
@@ -1384,5 +1384,5 @@ What is compared must still be one kind of thing. A host's string and a number a
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#text). What other languages do about it is in [Coming from another language](languages.md#text).
 
-Next: [chapter 13](data.md), Tuples and variants. Two values at once, and one value out of several
+Next: [chapter 14](data.md), Tuples and variants. Two values at once, and one value out of several
 kinds.

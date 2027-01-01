@@ -1,6 +1,6 @@
-# 5. Definitions
+# 6. Definitions
 
-[Chapter 4](fn.md) was about `fn`, which makes a function and gives it no name. This chapter is
+[Chapter 5](fn.md) was about `fn`, which makes a function and gives it no name. This chapter is
 the second brick: **giving a term a name.** It is a smaller step than it sounds, and a stranger
 one, because a name here is not what it is in most languages. It is not a variable, not a memory
 location, and not a function the program calls. It is an abbreviation.
@@ -14,9 +14,9 @@ fn square(n) { n * n }       // a function; the same as  square = fn(n) { n * n 
 ```
 
 Inside the compiler this form is called `def`, and the rule that uses one is called **δ**. Those
-two words are all this chapter adds to [chapter 4](fn.md)'s β.
+two words are all this chapter adds to [chapter 5](fn.md)'s β.
 
-The examples are files in [code/def/](code/def/), run as [chapter 4](fn.md)'s were:
+The examples are files in [code/def/](code/def/), run as [chapter 5](fn.md)'s were:
 
 ```bash
 oro stage -target=tutorial name.oro
@@ -30,7 +30,7 @@ block. Checked 2026-12-23.
 
 ---
 
-## 5.1 Naming a term
+## 6.1 Naming a term
 
 <!-- file docs/book/code/def/name.oro -->
 ```oro
@@ -73,7 +73,7 @@ export fn run() { 1 }
 oro: docs/book/code/def/no-bare.oro.txt: line 1: "h" begins no declaration; a file holds fn, set, use, module and NAME = e (ADR 0064)
 ```
 
-## 5.2 Order does not matter
+## 6.2 Order does not matter
 
 <!-- file docs/book/code/def/order.oro -->
 ```oro
@@ -92,7 +92,7 @@ fn() { h(4, 3) }
 
 A file's definitions are a **set**, not a sequence. Use a name before its definition, and put
 definitions in whatever order reads best; there are no forward declarations and no prototypes.
-This is the difference from a block ([§4.12](fn.md#a-block-is-a-function-applied)), whose bindings are applications, one inside the
+This is the difference from a block ([§5.12](fn.md#a-block-is-a-function-applied)), whose bindings are applications, one inside the
 other, and so are ordered.
 
 Here is what that means. In a block, a name is bound on the lines below the one that binds it, to
@@ -112,7 +112,7 @@ export fn reversed() {
 oro: docs/book/code/def/no-block-order.oro: in reversed, line 2: a is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
-The same two lines the other way round work. [§4.12](fn.md#a-block-is-a-function-applied) said a block is a function applied, `{ n = e;
+The same two lines the other way round work. [§5.12](fn.md#a-block-is-a-function-applied) said a block is a function applied, `{ n = e;
 body }` is `fn(n) { body }(e)`, and writing the block out that way shows why the order is the
 meaning:
 
@@ -161,7 +161,7 @@ reversed =
 fn() { h(7, 2) }
 ```
 
-The block's own `a = f(1)` is gone: `f` is pure, and its result is read by nothing ([§4.11](fn.md#how-often-is-an-argument-evaluated)).
+The block's own `a = f(1)` is gone: `f` is pure, and its result is read by nothing ([§5.11](fn.md#how-often-is-an-argument-evaluated)).
 
 The order is also what lets a block bind a name again. Each `a` below is a new, inner one, and each
 line reads the one bound above it:
@@ -183,7 +183,7 @@ fn() { a = f(1); h(a, a) }
 
 A file can do neither. Its definitions are all in scope everywhere in it at once, so there is no
 "above" for a use to be on, and no "the one before" for a second definition of a name to replace:
-a name is defined once in a file, and [§5.4](#what-can-be-a-name) shows the second refused.
+a name is defined once in a file, and [§6.4](#what-can-be-a-name) shows the second refused.
 
 | | a block's bindings | a file's definitions |
 |---|---|---|
@@ -192,7 +192,7 @@ a name is defined once in a file, and [§5.4](#what-can-be-a-name) shows the sec
 | used before it is written | not bound there: refused, or the outer meaning | fine |
 | the same name twice | the second shadows the first, below it | refused |
 
-## 5.3 A definition is unfolded, not stored
+## 6.3 A definition is unfolded, not stored
 
 This is the one that surprises people, so here it is early.
 
@@ -221,7 +221,7 @@ replacement is δ:
 name   ⟶   the term it is defined as
 ```
 
-Compare a name bound in a block, which [chapter 4](fn.md) showed is an application and is shared:
+Compare a name bound in a block, which [chapter 5](fn.md) showed is an application and is shared:
 
 <!-- file docs/book/code/def/share.oro -->
 ```oro
@@ -304,9 +304,9 @@ A function may always be copied, because copying one runs nothing; the effect ha
 *applied*. `run` applies it twice and shouts twice, which is what it says. `once` applies it once
 and uses the answer twice.
 
-## 5.4 What can be a name
+## 6.4 What can be a name
 
-The rules are a parameter's ([§4.4](fn.md#parameters)): a letter or `_`, then letters, digits and `_`, an optional
+The rules are a parameter's ([§5.4](fn.md#parameters)): a letter or `_`, then letters, digits and `_`, an optional
 final `?`. Letters are Unicode's.
 
 <!-- file docs/book/code/def/unicode.oro -->
@@ -403,7 +403,7 @@ oro: docs/book/code/def/no-language.oro: the program defines len, which is the l
 ```
 
 That includes the operators. The backquotes in `` `+` `` are only its spelling, so `` `+` `` is the
-very name `a + b` is written with ([§4.6](fn.md#shadowing-and-what-a-name-really-is) shows `` `+`(1, 2) `` is `3`). [§4.6](fn.md#shadowing-and-what-a-name-really-is) refused a *parameter*
+very name `a + b` is written with ([§5.6](fn.md#shadowing-and-what-a-name-really-is) shows `` `+`(1, 2) `` is `3`). [§5.6](fn.md#shadowing-and-what-a-name-really-is) refused a *parameter*
 named `` `+` ``, which would have changed what `a + b` means inside one function. A *definition* of
 `+` would change it in every line of the file, and is refused for the same reason: a definition
 introduces a fresh name, as a binder does.
@@ -422,9 +422,9 @@ oro: docs/book/code/def/no-operator.oro: the program defines `+`, which is the l
 
 **There is no operator overloading**, and this is where it is refused.
 
-## 5.5 Every definition is checked
+## 6.5 Every definition is checked
 
-A definition's body follows [§4.5](fn.md#bound-and-free)'s rule: each free name must be a parameter, a definition, or the
+A definition's body follows [§5.5](fn.md#bound-and-free)'s rule: each free name must be a parameter, a definition, or the
 target's. And it is checked whether or not anything uses it.
 
 <!-- file docs/book/code/def/no-helper.oro -->
@@ -441,7 +441,7 @@ oro: docs/book/code/def/no-helper.oro: in helper, line 1: qq is not bound — it
 
 `run` never mentions `helper`. A typo in a function you have not called yet is still a typo.
 
-## 5.6 Which meaning a name has
+## 6.6 Which meaning a name has
 
 Three things can give a name its meaning. When more than one does, the nearest wins.
 
@@ -469,19 +469,19 @@ fn() { f(5) }
 - In `plain`, `double` is the definition, and it unfolded.
 - In `a_parameter`, `double` is the parameter. Nothing unfolds: the definition is not what is
   meant there.
-- In `a_binding`, `double` is the block's binding, which is a parameter too ([§4.12](fn.md#a-block-is-a-function-applied)).
+- In `a_binding`, `double` is the block's binding, which is a parameter too ([§5.12](fn.md#a-block-is-a-function-applied)).
 
 > **A parameter or a binding beats a definition.**
 
 Nothing warns you when this happens, and that is a decision ([def.md §11](../spec/def.md)): the
 meaning is the same on every target, and a program that shadows by mistake usually fails to type
 check a line later. Prefer distinct names. The one shadowing that is refused is of a name the
-language owns, `+` or `if`, as [§4.6](fn.md#shadowing-and-what-a-name-really-is) showed for a parameter: that is no name being shadowed but a
+language owns, `+` or `if`, as [§5.6](fn.md#shadowing-and-what-a-name-really-is) showed for a parameter: that is no name being shadowed but a
 construct being captured.
 
 The third thing that can supply a name is the target, and there the order runs the other way.
 
-## 5.7 The target's own beats a definition, and that is the design
+## 6.7 The target's own beats a definition, and that is the design
 
 `f` is one of the `tutorial` target's own names. Define it anyway:
 
@@ -538,7 +538,7 @@ box =
 fn(w, h) { geometry.area(w, h) }
 ```
 
-[Chapter 4](fn.md) said the compiler writes down only what it cannot run, the target's own operations.
+[Chapter 5](fn.md) said the compiler writes down only what it cannot run, the target's own operations.
 This is the other half of that sentence: **which names are the target's own is the target's
 choice**, so the same program leaves different things on different targets, each run as far as
 that target needs.
@@ -590,7 +590,7 @@ theories are put together, a symbol of one is the same as a symbol of the other 
 from a part they share. Two authors who used one word by accident have agreed on nothing.
 `geometry.area` above is different because the target offers that name on purpose, at that path.
 
-`decimal`, the language's function from an integer to its text ([§9.10](integers.md#above-the-word)), is the one name of this kind
+`decimal`, the language's function from an integer to its text ([§10.10](integers.md#above-the-word)), is the one name of this kind
 you may call without defining it. It works like a name in another language's *prelude*, the library
 every program starts with: your own definition replaces it in your module, and nowhere else.
 
@@ -633,13 +633,13 @@ Two functions, two names. In C++ or Java the two could share one name and the co
 the kind of argument, which is called *overloading*. Here kinds are sets, and sets overlap: 5 is in
 `0..9` and in `Int`. Of two functions called `f`, one for each set, which is `f(5)`? Either they agree,
 and are one function, or 5 has two answers. So a name means one thing in a place, and where cases
-really differ, a tag says which ([chapter 13](data.md)).
+really differ, a tag says which ([chapter 14](data.md)).
 
 So the full order is:
 
 > **parameter or binding**, then **what the target offers**, then **definition**.
 
-## 5.8 A definition may not mention itself
+## 6.8 A definition may not mention itself
 
 <!-- file docs/book/code/def/no-countdown.oro -->
 ```oro
@@ -654,11 +654,11 @@ oro: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined 
   If the self-reference was not deliberate, this definition is shadowing the countdown you meant.
 ```
 
-**Recursion is not in the language**, and [§5.3](#a-definition-is-unfolded-not-stored) is why. A definition is an abbreviation, and δ
+**Recursion is not in the language**, and [§6.3](#a-definition-is-unfolded-not-stored) is why. A definition is an abbreviation, and δ
 replaces it by what it abbreviates. An abbreviation that contains itself never finishes being
 written out, and since the compiler runs the program to compile it, a definition it could never
 finish running is a program that never finishes compiling. It is refused at the definition,
-before anything is run. (The rule is about what runs. [Chapter 22](induction.md) has functions that are only
+before anything is run. (The rule is about what runs. [Chapter 23](induction.md) has functions that are only
 reasoned about and never run, and those may call themselves.)
 
 A cycle of any length is found the same way, through functions or values:
@@ -691,7 +691,7 @@ export fn run() { 1 }
 oro: docs/book/code/def/no-cycle.oro: a, b are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015)
 ```
 
-A local function ([§4.12](fn.md#a-block-is-a-function-applied)) is held to the same rule, though its name could mean something else:
+A local function ([§5.12](fn.md#a-block-is-a-function-applied)) is held to the same rule, though its name could mean something else:
 
 <!-- file docs/book/code/def/no-local-self.oro.txt -->
 ```oro
@@ -781,9 +781,9 @@ oro: docs/book/code/def/no-size.oro: size is recursive: it is defined in terms o
 
 That is rarely a recursive `size`. It is a `size` meant to call some *other* `size`, one you
 forgot to `use` or spelled differently, and the definition being written took its name. The
-message says so, and, as in [§5.5](#every-definition-is-checked), it says so though nothing calls `size`.
+message says so, and, as in [§6.5](#every-definition-is-checked), it says so though nothing calls `size`.
 
-## 5.9 What reaches the host
+## 6.9 What reaches the host
 
 `export` marks the definitions a host can call. `oro` prints them; a real target emits one host
 function for each.
@@ -815,7 +815,7 @@ fn() { h(1, 64) }
 exists only in the places it was used.**
 
 That file is the tutorial target's: `h` and `g` are names only it has, so a real target refuses it at
-`never_used`, which is checked though nothing calls it ([§5.5](#every-definition-is-checked)). The same exports in a file of the
+`never_used`, which is checked though nothing calls it ([§6.5](#every-definition-is-checked)). The same exports in a file of the
 language's own operations, compiled for Go:
 
 <!-- file docs/book/code/def/exports-host.oro -->
@@ -846,7 +846,7 @@ One host function per export. An exported value is a function of no arguments th
 `DefLimit()`. And on a real target an export's parameter carries its set, `n ∈ 0..100`: the host
 calls it with an argument nothing in the program has seen, and the set is what the compiler knows
 of it. Without one, `n * 2` could be any integer, and the word cannot be shown to hold it
-([chapter 9](integers.md), [§9.12](integers.md#a-header-carries-claims)). Here is what becomes of definitions that are not exported, compiled for Go:
+([chapter 10](integers.md), [§10.12](integers.md#a-header-carries-claims)). Here is what becomes of definitions that are not exported, compiled for Go:
 
 <!-- file docs/book/code/def/emitted.oro -->
 ```oro
@@ -1054,7 +1054,7 @@ fn() { h(3, 3) }
 
 ---
 
-## 5.10 Everything from nothing
+## 6.10 Everything from nothing
 
 Now the part that is not about this language.
 
@@ -1065,7 +1065,7 @@ paper, which the end of this section is about.
 
 Two textbook names are taken: `true` and `false` are literals here, so the encodings below are
 spelled `yes` and `no`. The connectives keep Church's names, `not`, `and` and `or`, with `xor`.
-They are free to define because the language's own connectives are not these names: [chapter 7](choice.md)
+They are free to define because the language's own connectives are not these names: [chapter 4](choice.md)
 writes them `!`, `&&` and `||`, which are `if`, and a definition of `and` here takes nothing from
 them. The shapes are Church's.
 
@@ -1259,13 +1259,13 @@ fn(v) { v }
 ```
 
 `S(K)(K)` came out as `fn(c) { c }`, the identity. The compiler proved *SKK = I* with no argument
-in sight, because it runs a function's body before its inputs exist ([§4.9](fn.md#the-compiler-runs-a-body-before-its-inputs-exist)).
+in sight, because it runs a function's body before its inputs exist ([§5.9](fn.md#the-compiler-runs-a-body-before-its-inputs-exist)).
 
 ### Where it stops
 
 Two limits, and both are honest.
 
-**Arity is exact** ([§4.8](fn.md#arity-is-exact)). The textbook calculus is curried, every function taking one argument,
+**Arity is exact** ([§5.8](fn.md#arity-is-exact)). The textbook calculus is curried, every function taking one argument,
 and some classic encodings lean on it. Exponentiation, *exp m n = n m*, applies a two-parameter
 numeral to one argument:
 
@@ -1326,9 +1326,9 @@ run =
 oro: docs/book/code/def/no-y.oro: Y, line 1: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
 
-No definition there mentions itself, so [§5.8](#a-definition-may-not-mention-itself)'s check has nothing to refuse; but running `Y(f)`
+No definition there mentions itself, so [§6.8](#a-definition-may-not-mention-itself)'s check has nothing to refuse; but running `Y(f)`
 calls `f(f(f(…)))` without end, and the depth limit is the guard in front of that. It is the same
-fact as [§5.8](#a-definition-may-not-mention-itself), met from the other side: recursion is not a thing you can smuggle in, because what
+fact as [§6.8](#a-definition-may-not-mention-itself), met from the other side: recursion is not a thing you can smuggle in, because what
 is missing is not a keyword but an end to the run.
 
 ### The encoding that is in the library

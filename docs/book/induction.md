@@ -1,6 +1,6 @@
-# 22. Induction
+# 23. Induction
 
-[Chapter 21](proofs.md) ended at a wall. A table in which *each element is at most the next* has
+[Chapter 22](proofs.md) ended at a wall. A table in which *each element is at most the next* has
 a first element that is at most its last. Anybody can see it. The compiler refused it, and said
 why: the reason is a chain, `a[0] <= a[1] <= a[2] <= …`, with as many links as the table is long,
 and no fixed number of facts makes a chain of every length.
@@ -12,7 +12,7 @@ noticing. He showed that *if* it is so as far as one odd number, *then* it is so
 and it is so at the start. Blaise Pascal, eighty years later, said plainly what such an argument
 is worth: the statement has infinitely many cases, and two lines prove them all.
 
-You have used it already. A loop's `invariant` ([chapter 20](claims.md)) is proven by those two lines: true on
+You have used it already. A loop's `invariant` ([chapter 21](claims.md)) is proven by those two lines: true on
 entry, and kept by every `again`. The question of this chapter is: **how do you prove something
 about every length when there is no loop to carry it, and how do you say what a loop computes?**
 
@@ -37,7 +37,7 @@ docs/book/induction.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
-## 22.1 A theorem with a name
+## 23.1 A theorem with a name
 
 Here is the wall again, and the way over it:
 
@@ -68,7 +68,7 @@ export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
 1
 ```
 
-`ends` is [chapter 21](proofs.md)'s function, refused there and accepted here. What changed is one line in it,
+`ends` is [chapter 22](proofs.md)'s function, refused there and accepted here. What changed is one line in it,
 `assert climb(a, len(a) - 1)`, and the function `climb` above it.
 
 `climb` is a theorem, written as a function. Its `where` is what must be true for the theorem to
@@ -139,7 +139,7 @@ export fn main() (Int) { 0 }
 oro: square is a theorem defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
 ```
 
-(`odds`, on the first line, is [§22.2](#saying-what-a-thing-is)'s. The theorem claims one too many, and is false.) The message
+(`odds`, on the first line, is [§23.2](#saying-what-a-thing-is)'s. The theorem claims one too many, and is false.) The message
 states the rule. One parameter must have a least value, as `Nat` has 0, and every mention of the
 theorem in its own proof must give that parameter something smaller. Going up is refused with the
 reason:
@@ -208,10 +208,10 @@ fn same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..) ()
 
 ---
 
-## 22.2 Saying what a thing is
+## 23.2 Saying what a thing is
 
 What did the abbot prove? That the sum of the first n odd numbers is n². To state it you need a
-word for "the sum of the first n odd numbers", and no formula of [chapter 21](proofs.md) is one: it is a sum of n
+word for "the sum of the first n odd numbers", and no formula of [chapter 22](proofs.md) is one: it is a sum of n
 terms, and n is not known. A function that calls itself gives the word:
 
 <!-- file docs/book/code/induction/odds.oro -->
@@ -245,7 +245,7 @@ export fn main() {
 
 `odds` is defined the way a mathematician defines it. The sum of no odd numbers is 0. The sum of
 n of them is the sum of n − 1 of them and the n-th, which is 2n − 1. It calls itself, which
-[chapter 4](fn.md) said a function may not do. That is still so for a function that runs. One that calls
+[chapter 5](fn.md) said a function may not do. That is still so for a function that runs. One that calls
 itself is therefore not run: it is a **function of the logic**, a thing that claims speak of.
 Asking for its value is refused:
 
@@ -268,21 +268,21 @@ may stand in a claim too, where the compiler reads its body, and it runs where a
 
 Now the proof. At n above 0 the theorem one step down gives `odds(n - 1) == (n - 1) * (n - 1)`.
 The equation turns `odds(n)` into `(n - 1) * (n - 1) + 2 * n - 1`. Multiply out: n² − 2n + 1 + 2n − 1,
-which is n². [Chapter 21](proofs.md) said a product of two unknowns is outside the method, and it is, but
+which is n². [Chapter 22](proofs.md) said a product of two unknowns is outside the method, and it is, but
 *multiplying out* is not: the compiler writes every product of sums as a sum of products, the way you
 would on paper, and compares what is left.
 
 ### The loop and its meaning
 
 `add_odds` is the program, and the interesting line is its invariant: `s == odds(k)`. It says what the
-loop has computed so far, in words that are not the loop's. The two halves of [chapter 20](claims.md)'s proof are
+loop has computed so far, in words that are not the loop's. The two halves of [chapter 21](claims.md)'s proof are
 then small. On entry, `s` is 0 and `odds(0)` is 0. One turn adds `2 * k + 1`, which is the equation of
 `odds` at `k + 1`. And on the way out `k` is n, so `s` is `odds(n)`, and the theorem, used on that arm,
 makes it `n * n`.
 
 Three functions say the same thing in three ways: `odds` says what is meant, the loop in `add_odds` says how
 it is computed, and `square` says what it comes to. They are checked against each other once. Both calls
-here are known while compiling, so the loop is run there, as [chapter 15](loop.md)'s loops over known values are,
+here are known while compiling, so the loop is run there, as [chapter 16](loop.md)'s loops over known values are,
 and the Go that is left is the two answers:
 
 <!-- gen go docs/book/code/induction/odds.oro -->
@@ -345,7 +345,7 @@ the compiler would believe that 0 is 1.)
 ### A question, said the same way
 
 `odds` answers a number. A function of the logic may answer yes or no as well, and then it is the
-word for a property that no formula of [chapter 21](proofs.md) could spell out step by step. "The first n
+word for a property that no formula of [chapter 22](proofs.md) could spell out step by step. "The first n
 entries are in order" is one: the first n − 1 are, and the last two of them are. Here it is, with
 a loop that claims to compute it and does not:
 
@@ -439,7 +439,7 @@ oro: rate, line 8: the body does not establish 0 <= result && result <= 100; its
 The compiler took the largest `c` its set allows, multiplied by 100, and stopped. It knows that
 `c` is `passes(t, len(t))`, and it knows the equation of `passes`. What it does not know is what
 you see at once: nobody counts more passes than there are marks. That is a fact about every n,
-so it is an induction, and [§22.1](#a-theorem-with-a-name)'s way is to write it as a theorem and name it here, and again
+so it is an induction, and [§23.1](#a-theorem-with-a-name)'s way is to write it as a theorem and name it here, and again
 at the next place that needs it.
 
 The header can say it instead. One line changes:
@@ -488,7 +488,7 @@ never falls as n grows is a relation between two values, and is still a theorem'
 
 ---
 
-## 22.3 The sum of a table
+## 23.3 The sum of a table
 
 The last chapter's list of things that could not be said began with "the sum of this table is …". Here
 it is said:
@@ -518,7 +518,7 @@ export fn main() { io.print_int(total(array { 71, 100, 58, 93 })) }
 all of them. No theorem is needed: the loop walks the table in the order `sum` does, so each turn is
 `sum`'s equation, once.
 
-[Chapter 16](tables.md) said the commonest mistake in a loop is being off by one. Start this one at 1 instead of 0:
+[Chapter 17](tables.md) said the commonest mistake in a loop is being off by one. Start this one at 1 instead of 0:
 
 <!-- part docs/book/code/induction/no-skip.oro -->
 ```oro
@@ -530,7 +530,7 @@ all of them. No theorem is needed: the loop walks the table in the order `sum` d
 oro: total, line 6: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
 ```
 
-This is a different kind of refusal from [chapter 16](tables.md)'s. Every index in that loop is inside the table.
+This is a different kind of refusal from [chapter 17](tables.md)'s. Every index in that loop is inside the table.
 The loop stops. It is perfectly safe, and it computes the wrong number. Only a program that says what
 it *means* can be told so.
 
@@ -562,7 +562,7 @@ oro: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t)
 ```
 
 That is right, and it is also in the way: you would like to see the loop print 322 before you
-spend an hour on what `s` is. [Chapter 21](proofs.md) had a flag for a claim not proven yet, `-checked`, which
+spend an hour on what `s` is. [Chapter 22](proofs.md) had a flag for a claim not proven yet, `-checked`, which
 tests it where it stands. It cannot test this one:
 
 <!-- gen go docs/book/code/induction/no-half.oro -checked -->
@@ -570,8 +570,8 @@ tests it where it stands. It cannot test this one:
 oro: total, line 7: the body does not establish its `ensure`, r == sum(t, len(t)), and -checked cannot run it: it speaks of sum, a function of the logic
 ```
 
-`sum` is never run ([§22.2](#saying-what-a-thing-is)), so there is nothing to test `r` against. Nearly every claim in this
-chapter speaks of such a function, which makes this the chapter where [chapter 21](proofs.md)'s other flag,
+`sum` is never run ([§23.2](#saying-what-a-thing-is)), so there is nothing to test `r` against. Nearly every claim in this
+chapter speaks of such a function, which makes this the chapter where [chapter 22](proofs.md)'s other flag,
 `-draft`, earns its place:
 
 <!-- gen go docs/book/code/induction/no-half.oro -draft -->
@@ -609,7 +609,7 @@ proven*. It does not go on past one that was *seen to be false*.
 
 So a draft that builds has said two things. What it names may still be wrong, and nothing may
 lean on it: a function that used `total(t)` as a place in another table, on the strength of that
-claim, has the place tested when the program runs, as [chapter 21](proofs.md)'s `pick` had. And what it does
+claim, has the place tested when the program runs, as [chapter 22](proofs.md)'s `pick` had. And what it does
 not name is proven. When the list is empty the flag changes nothing, and can go.
 
 ### A fact about every sum
@@ -724,11 +724,11 @@ export fn main() {
 ```
 
 The invariant has two parts that speak of the sum, one of the running total and one of every balance
-already written. It is [chapter 21](proofs.md)'s running maximum with a word for what is being kept.
+already written. It is [chapter 22](proofs.md)'s running maximum with a word for what is being kept.
 
 ### Any operation, once
 
-The largest mark, the product of the marks and their sum are one loop with another operation in it, and so is what each of them means. [Chapter 21](proofs.md) named the operations a loop like this can take: a *monoid*, a
+The largest mark, the product of the marks and their sum are one loop with another operation in it, and so is what each of them means. [Chapter 22](proofs.md) named the operations a loop like this can take: a *monoid*, a
 value and an operation that groups as one likes. `total` takes one, as any definition does, and is a function of the logic all the same:
 
 <!-- file docs/book/code/induction/folds.oro -->
@@ -854,7 +854,7 @@ first is another text. A law that not every monoid has is no law of a monoid.
 
 ### The grid
 
-[Chapter 16](tables.md) laid a grid out as one table, row after row: cell (row, col) is at position
+[Chapter 17](tables.md) laid a grid out as one table, row after row: cell (row, col) is at position
 `row * width + col`, and the program *tested* that this is inside. Surely it must be, if the table has
 `height * width` cells, `row` is below `height` and `col` below `width`. It must, and it needs no
 induction:
@@ -915,12 +915,12 @@ func InductionArea(v0 int, v1 int) int {
 }
 ```
 
-So the first row of [§21.9](proofs.md#the-edge-of-the-method)'s table of walls has a door in it: a step in the middle. An induction is for what
-no number of such steps reaches, as every sum of [§22.3](#the-sum-of-a-table) was.
+So the first row of [§22.9](proofs.md#the-edge-of-the-method)'s table of walls has a door in it: a step in the middle. An induction is for what
+no number of such steps reaches, as every sum of [§23.3](#the-sum-of-a-table) was.
 
 ---
 
-## 22.4 A power, quickly
+## 23.4 A power, quickly
 
 To raise x to the 100th, multiply a hundred times:
 
@@ -1026,9 +1026,9 @@ and Horner's rule for computing it, with none.
 
 ---
 
-## 22.5 What a sort promises
+## 23.5 What a sort promises
 
-[Chapter 17](state.md) sorted a table, and [chapter 21](proofs.md) proved that a merge gives a table in order. "In order" is not
+[Chapter 18](state.md) sorted a table, and [chapter 22](proofs.md) proved that a merge gives a table in order. "In order" is not
 enough. Here is a sorting function whose answer is always in order:
 
 <!-- file docs/book/code/induction/no-lost.oro -->
@@ -1055,7 +1055,7 @@ and never run:
 pub fn count(S, t ∈ Array(S), n ∈ Nat, x ∈ S) (Int) { if n == 0 { 0 } else { count(S, t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
 ```
 
-`S` is the set the table is of ([§16.6](tables.md#functions-over-tables)), and a call leaves it out: `sort.count(r, len(r), x)` is of the integers, because `r` is.
+`S` is the set the table is of ([§17.6](tables.md#functions-over-tables)), and a call leaves it out: `sort.count(r, len(r), x)` is of the integers, because `r` is.
 
 The impostor does not keep the count:
 
@@ -1076,7 +1076,7 @@ pub fn by(S, t ∈ Array(S), c ∈ order.Preorder(elems(t))) (r ∈ Array(S))
 
 Four promises: as long as `t`, made of `t`'s elements, each as often as in `t`, and in `c`'s order.
 `elems(t)` is the set of t's elements, and it is what `c` is asked to order: not every element of S, only
-those that are there. So the function you give must *be* an order of them ([§21.8](proofs.md#naming-a-set-of-functions)), and one that is not is
+those that are there. So the function you give must *be* an order of them ([§22.8](proofs.md#naming-a-set-of-functions)), and one that is not is
 refused where you call:
 
 <!-- file docs/book/code/induction/no-order.oro -->
@@ -1102,7 +1102,7 @@ happens to notice.
 
 ### Using the promise
 
-A promise is worth what it lets the caller prove. [Chapter 21](proofs.md)'s `least` asks for a table in order and
+A promise is worth what it lets the caller prove. [Chapter 22](proofs.md)'s `least` asks for a table in order and
 answers its first element. Sort a table first, the wrong way round:
 
 <!-- file docs/book/code/induction/no-unsorted.oro -->
@@ -1130,7 +1130,7 @@ oro: lowest, line 11: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(
 
 `v - u` puts the greatest first. With `fn(u, v) { u - v }` it compiles. The compiler has connected the
 two headers, the sort's `ensure` and `least`'s `where`, through the comparison you wrote between them.
-`examples/logic/lookup.oro` goes one further, and gives the sorted table to [chapter 21](proofs.md)'s binary search:
+`examples/logic/lookup.oro` goes one further, and gives the sorted table to [chapter 22](proofs.md)'s binary search:
 a search that answers wrongly on an unsorted table cannot be given one.
 
 Counting answers questions by itself, too. Two words are **anagrams** when each letter is as often in
@@ -1148,7 +1148,7 @@ places hold each x as often.
 
 ### Ties
 
-[Chapter 17](state.md)'s sort by the last digit kept 41 before 31, because it came first, and called that **stable**.
+[Chapter 18](state.md)'s sort by the last digit kept 41 before 31, because it came first, and called that **stable**.
 The order calls the two equal, so "in order" says nothing of which comes first, and `sort.by`'s header
 does not either. When you need it promised, ask for the *positions*:
 
@@ -1184,7 +1184,7 @@ before Eve. Positions have no ties, so for them there is nothing left unsaid.
 
 ---
 
-## 22.6 A machine that never compares
+## 23.6 A machine that never compares
 
 The 1890 census of the United States was counted by Herman Hollerith's machines, from holes in cards,
 and the sorters that grew out of them were in offices for the next seventy years. A sorter looks at *one
@@ -1244,9 +1244,9 @@ four theorems `run` needs, is [cards.oro](../../examples/logic/cards.oro).
 
 ---
 
-## 22.7 The sieve, with nothing to trust
+## 23.7 The sieve, with nothing to trust
 
-[Chapter 17](state.md) crossed out multiples to find the primes, and gave two reasons in prose. Crossing out may
+[Chapter 18](state.md) crossed out multiples to find the primes, and gave two reasons in prose. Crossing out may
 start at i·i, "because the smaller multiples were crossed out when 2, 3, … had their turn". And the whole
 thing may stop once i·i passes n. Both are true. Both are exactly the kind of sentence that is
 written in a comment, believed, and one day found wrong by one.
@@ -1265,7 +1265,7 @@ fn clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 
 ```
 
 `k` divides `n` where `left(n, k)` is 0. A number is prime where nothing from 2 up to one below it
-divides it, `clean(n, n - 1) == 1`. (`clean` could answer true and false, as [§22.2](#saying-what-a-thing-is)'s `sorted` does. It answers 1
+divides it, `clean(n, n - 1) == 1`. (`clean` could answer true and false, as [§23.2](#saying-what-a-thing-is)'s `sorted` does. It answers 1
 and 0 because those are the numbers the sieve's table holds, so the claim below is a plain equality.) Nothing
 here is efficient, and nothing has to be. It is the definition, as short as it can be made, because
 the definition is the one part nobody can check for you.
@@ -1311,7 +1311,7 @@ cases**: suppose it is 1, and the five steps end in a contradiction; suppose it 
 Each case owes the conclusion at its end. And the theorems in the first case are used *at* `many(i, k)`,
 the other factor itself, which no variable holds.
 
-The program at the bottom is [chapter 17](state.md)'s, two loops and a store:
+The program at the bottom is [chapter 18](state.md)'s, two loops and a store:
 
 <!-- run go examples/logic/eratosthenes.oro -->
 ```
@@ -1324,7 +1324,7 @@ is now known, is that the program would be right for any bound you gave it.
 
 ---
 
-## 22.8 What a proof may not do
+## 23.8 What a proof may not do
 
 **It must end.** A loop that never ends makes every claim after it true, since nothing comes after it. In a
 program that is harmless: the program hangs, and the false claim is never reached. A proof is not run, so
@@ -1384,7 +1384,7 @@ oro: f: its header says it answers Int, and its body answers nothing, ()
 
 **And there are no axioms.** A theorem with no proof is refused, so there is no way to write "trust me" in
 a program. What is believed without proof comes from one place only, the host's own functions, and that
-is [chapter 26](targets.md).
+is [chapter 27](targets.md).
 
 ---
 
@@ -1414,4 +1414,4 @@ is [chapter 26](targets.md).
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#induction). What other languages do about it is in [Coming from another language](languages.md#induction).
 
-Next: [chapter 23](every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.
+Next: [chapter 24](every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.

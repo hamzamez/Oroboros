@@ -1,6 +1,6 @@
-# 11. Numbers with a point
+# 12. Numbers with a point
 
-[Chapter 9](integers.md) said an integer is an integer, and [chapter 10](bits.md) said
+[Chapter 10](integers.md) said an integer is an integer, and [chapter 11](bits.md) said
 wrapping is something you write. Both chapters were about whole numbers. Prices, rates,
 averages and measurements are not whole.
 
@@ -32,7 +32,7 @@ docs/book/numbers.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 11.1 The sum
+## 12.1 The sum
 
 <!-- file docs/book/code/numbers/sum.oro -->
 ```oro
@@ -96,11 +96,11 @@ export fn main() {
 
 Asking for more places than the number has pads with zeros. Asking for fewer has to drop
 something: 12.5 with no places printed 12, and 13.5 printed 14. Hold on to that pair. One went
-down and one went up, and [§11.6](#why-would-anyone-round-a-half-to-the-even-side) says why.
+down and one went up, and [§12.6](#why-would-anyone-round-a-half-to-the-even-side) says why.
 
 ---
 
-## 11.2 Which numbers these are
+## 12.2 Which numbers these are
 
 A numeral with a point is a whole number and a place for the point: 12.5 is 125 with the point
 moved one place left, 0.0825 is 825 with the point moved four.
@@ -113,7 +113,7 @@ moved one place left, 0.0825 is 825 with the point moved four.
 
 So every such number is **an integer divided by a power of ten**. Call the integer the
 **numerator** and the count of places the **scale**. These are the numbers a program can
-write. Dividing them makes more ([§11.4](#division)), and the whole set, every fraction of two integers, is
+write. Dividing them makes more ([§12.4](#division)), and the whole set, every fraction of two integers, is
 what the compiler's messages call **N**, so this chapter will too.
 
 A literal can be written several ways, and each way names one number:
@@ -231,7 +231,7 @@ These numbers are another, a bigger one with the integers inside it.
 
 ---
 
-## 11.3 Integers are numbers; numbers are not all integers
+## 12.3 Integers are numbers; numbers are not all integers
 
 Every integer is one of these numbers, so an integer may go anywhere a number may. The other
 direction needs care:
@@ -282,7 +282,7 @@ export fn main() {
 as in all three lines here. The third line needs it because `2.0`, although it equals 2, was
 written with a point: a numeral with a point is a number, and `<<` wants an integer.
 
-The operations of chapters [9](integers.md) and [10](bits.md) that only make sense on integers stay on integers: `/`,
+The operations of chapters [10](integers.md) and [11](bits.md) that only make sense on integers stay on integers: `/`,
 `%`, `mod`, and all the bit operations.
 
 <!-- file docs/book/code/numbers/no-slash.oro -->
@@ -300,12 +300,12 @@ export fn main() {
 oro: main, line 5: in argument 1 of io.print_int: in argument 1 of `/`: 7 * 0.5 is N, but Int is required here
 ```
 
-`/` is the integer quotient of [chapter 9](integers.md), the one where `7 / 2` is 3. It has no meaning on
+`/` is the integer quotient of [chapter 10](integers.md), the one where `7 / 2` is 3. It has no meaning on
 3.5. What you wanted is the next section.
 
 ---
 
-## 11.4 Division
+## 12.4 Division
 
 Share 1 among 3. Each gets one third. Write one third with a point:
 
@@ -572,7 +572,7 @@ export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
 oro: x, line 3: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
 ```
 
-## 11.5 Rounding: a grid and a direction
+## 12.5 Rounding: a grid and a direction
 
 A rounding needs two things said.
 
@@ -714,12 +714,12 @@ the documentation has a paragraph explaining that this is not a bug: Python's 2.
 2.675, but a number a hair below it. Here it is 2.675, so the tie is a real tie and the rule
 for ties applies.
 
-That also explains [§11.1](#the-sum)'s pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
+That also explains [§12.1](#the-sum)'s pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
 12.5 printed 12 and 13.5 printed 14.
 
 ---
 
-## 11.6 Why would anyone round a half to the even side?
+## 12.6 Why would anyone round a half to the even side?
 
 School teaches "a half rounds up". It is simple, and it has a flaw you can measure.
 
@@ -757,7 +757,7 @@ arithmetic, and that is why it is an argument and not a setting buried in a libr
 
 ---
 
-## 11.7 A rounding must land in its set
+## 12.7 A rounding must land in its set
 
 The set you round onto has ends, and the result has to be between them:
 
@@ -776,7 +776,7 @@ export fn main() {
 oro: main, line 5: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
 ```
 
-5.5 is on the grid of hundredths and is not between 0 and 1. This is [chapter 9](integers.md)'s rule again: a
+5.5 is on the grid of hundredths and is not between 0 and 1. This is [chapter 10](integers.md)'s rule again: a
 set is a claim, and a claim that is not proven is refused. The message even shows how the
 compiler holds the value: as the numerator 550, in hundredths, against a set whose numerators
 run from 0 to 100.
@@ -812,9 +812,9 @@ export fn main() {
 
 ---
 
-## 11.8 Integer division was a rounding all along
+## 12.8 Integer division was a rounding all along
 
-[Chapter 9](integers.md) said `7 / 2` is 3 and called it "the quotient, rounded toward zero". Now that
+[Chapter 10](integers.md) said `7 / 2` is 3 and called it "the quotient, rounded toward zero". Now that
 sentence can be written in the language:
 
 <!-- file docs/book/code/numbers/quotient.oro -->
@@ -846,14 +846,14 @@ toward zero. The other lines are the divisions `/` cannot do: how many boxes of 
 things (`'up`, 4), and the nearest whole number of halves, where 3.5 and 4.5 both go to the
 even 4.
 
-[Chapter 10](bits.md) met the same thing from another side: `a >> 1` halves and rounds *down*, so
+[Chapter 11](bits.md) met the same thing from another side: `a >> 1` halves and rounds *down*, so
 `-7 >> 1` is −4 where `-7 / 2` is −3. Two operations, one real quotient, two modes. Languages
 disagree about integer division of negative numbers (Python floors, C truncates) because each
 picked one mode and gave it the only symbol.
 
 ---
 
-## 11.9 Where you round is part of the program
+## 12.9 Where you round is part of the program
 
 A shop sells three items at 0.99 each, and the sales tax is 8.25%.
 
@@ -899,7 +899,7 @@ recomputed from the prices, it was 1098.892. Nearly half its value had been thro
 of a thousandth at a time, and nobody had written a line that said *subtract*. (The opposite
 trick, collecting the dropped fractions into an account of one's own, is the plot of more than
 one film and at least one real fraud.) A rounding to the nearest loses nothing on average, and
-[§11.6](#why-would-anyone-round-a-half-to-the-even-side)'s rule for ties is there to make that true even of the halves.
+[§12.6](#why-would-anyone-round-a-half-to-the-even-side)'s rule for ties is there to make that true even of the halves.
 
 Here is that mistake, small enough to read. It is a model and not the Exchange's program: the
 market below goes nowhere. Four trades move the index by +0.0134, −0.0056, +0.0016 and −0.0094,
@@ -955,18 +955,18 @@ A day of three thousand trades costs a point and a half. Twenty-two months cost 
 market that never moved. The real index lost 574 in that time; its trades were not these four.
 The two functions differ by one word, `'down`.
 
-One arm of the loop is there for the compiler. `off_the_board` is [§11.7](#a-rounding-must-land-in-its-set)'s rule: a rounding must
+One arm of the loop is there for the compiler. `off_the_board` is [§12.7](#a-rounding-must-land-in-its-set)'s rule: a rounding must
 land in its set, and nothing else in the loop says an index stays between 0 and 10,000. Without
 that arm the program is refused. With it the program stops if an index leaves the board, and
 each `round` is proven inside its set. Nobody had asked the Exchange's program where its index
 could go.
 
 The four changes stand in a table, `array { … }`, and `moves[trade % 4]` reads one of them.
-[Chapter 16](tables.md) is about tables, and [§16.6](tables.md#functions-over-tables) says how one of numbers with a point is held.
+[Chapter 17](tables.md) is about tables, and [§17.6](tables.md#functions-over-tables) says how one of numbers with a point is held.
 
 ---
 
-## 11.10 How a machine holds 12.50
+## 12.10 How a machine holds 12.50
 
 There is no "decimal chip" in your computer. So what did those programs run on? Look at one.
 
@@ -990,7 +990,7 @@ func NumbersDearer(v0 int, v1 int) bool {
 ```
 
 Integers, and nothing else. No point anywhere, no library, no allocation. Read it as
-[§11.2](#which-numbers-these-are)'s school arithmetic:
+[§12.2](#which-numbers-these-are)'s school arithmetic:
 
 - `money(a)` is `a` hundredths: the numerator is `a` itself, over 100.
 - `0.005` is 1/200. To add, both go over 200: `a * 2` two-hundredths plus 1.
@@ -1026,13 +1026,13 @@ func NumbersTax(v0 int) int {
 0.08 is 2/25, so `cents * 0.08` is `cents * 2` over 25. Rounding it down onto the integers is
 dividing by 25 and keeping the floor: take off the remainder, then divide. The remainder is
 `mod`'s, Euclid's, and the numerator is never negative, so it is the platform's `%` alone (chapter
-7, [§9.2](integers.md#division-and-what-is-left-over)).
+7, [§10.2](integers.md#division-and-what-is-left-over)).
 
 ### The numerators and the machine's readings
 
-A numerator is an integer, so everything [chapter 9](integers.md) said about integers applies to it. Each
+A numerator is an integer, so everything [chapter 10](integers.md) said about integers applies to it. Each
 operation on numerators is held in the first of the machine's readings that holds it, the word, the
-unsigned word or the double word, and past them as the integer itself ([chapter 9](integers.md), [§9.9](integers.md#the-other-half-of-the-word-and-a-famous-bug)):
+unsigned word or the double word, and past them as the integer itself ([chapter 10](integers.md), [§10.9](integers.md#the-other-half-of-the-word-and-a-famous-bug)):
 
 <!-- file docs/book/code/numbers/two-scales.oro -->
 ```oro
@@ -1124,7 +1124,7 @@ A thousandth is not an amount of money. The fix is to say how the thousandths be
 
 ---
 
-## 11.11 Doubles
+## 12.11 Doubles
 
 Exact decimals are right for money, quantities, rates: anything a person wrote down. They are
 the wrong tool for a physics simulation, a sound filter or a neural network. Those multiply
@@ -1134,7 +1134,7 @@ arithmetic built in, standardized in 1985 as IEEE 754. Its common format is the 
 
 Here is what a double is, in this chapter's terms. **A double is a number of the form
 m × 2ᵉ, where m is an integer of at most 53 bits** and e is between about −1074 and 971. It
-is [chapter 10](bits.md)'s binary numeral with a binary point that may sit anywhere. Compare:
+is [chapter 11](bits.md)'s binary numeral with a binary point that may sit anywhere. Compare:
 
 ```
  a decimal of scale k    m / 10ᵏ      the point is fixed when compiling
@@ -1187,7 +1187,7 @@ Line by line:
    tenth. Every language that prints `0.1` for it is rounding again while printing.
 4. 2⁵³ is a double.
 5. 2⁵³ + 1 is not: it needs 54 bits. From 2⁵³ upward the doubles are two apart, and the tie
-   goes to the even one. This is the 2⁵³ of [chapter 9](integers.md), where JavaScript's word ended.
+   goes to the even one. This is the 2⁵³ of [chapter 10](integers.md), where JavaScript's word ended.
 
 That 0.1 is not a binary number has a casualty list. On 25 February 1991, during the Gulf War, a
 Patriot missile battery at Dhahran in Saudi Arabia failed to fire at an incoming Scud, which hit a
@@ -1274,7 +1274,7 @@ no rounding at all.
 
 So the famous wrong answer is not wrong. It is the right answer to a different question, "what
 do three roundings give?", and the trouble in other languages is only that the roundings are
-invisible. Outside the block the same literals are exact ([§11.2](#which-numbers-these-are)'s `laws.oro` printed 1 for the
+invisible. Outside the block the same literals are exact ([§12.2](#which-numbers-these-are)'s `laws.oro` printed 1 for the
 same grouping test). The block's braces show you exactly which operations are approximate.
 
 ### Doubles at run time
@@ -1294,13 +1294,13 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 oro: add, line 2: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
-Refused, and for [§11.7](#a-rounding-must-land-in-its-set)'s reason: a rounding must land in its set. `F64` has a largest element,
+Refused, and for [§12.7](#a-rounding-must-land-in-its-set)'s reason: a rounding must land in its set. `F64` has a largest element,
 about 1.8 × 10³⁰⁸. Add two doubles near it and the sum is past the end. IEEE's answer is a
 special value called infinity. This language has no infinity: `F64` is a set of numbers, and
 infinity is not a number. So the sum must be proven to fit, and the message says how.
 
 Say how large the inputs really are. `set { x ∈ S : φ }` is the elements of S for which φ holds, as in
-mathematics ([chapter 21](proofs.md) has more of it):
+mathematics ([chapter 22](proofs.md) has more of it):
 
 <!-- file docs/book/code/numbers/mean.oro -->
 ```oro
@@ -1543,7 +1543,7 @@ not numbers: two infinities, a second zero with a minus sign, and "not a number"
 is what 0 ÷ 0 gives and which is not equal even to itself. `F64` has none of them. An
 operation that would produce one has an obligation instead: a sum that might overflow, a
 divisor that might be zero. Equality on `F64` is equality of numbers, so `x == x` is always
-true and the laws of [chapter 7](choice.md) survive.
+true and the laws of [chapter 4](choice.md) survive.
 
 That is what `+ 0.0` does at the end of `dot2`. Whoever calls it from Go may give it negative zeros,
 and the sum of two is a third. Adding 0 makes it the one zero and leaves every other number as it is.
@@ -1727,16 +1727,16 @@ note: mean-text: 96 of 96 integer operations bounded; 6 of 6 loop(s) proven term
 ```
 
 On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
-and finds the digits by integer arithmetic, [chapter 9](integers.md)'s and [chapter 10](bits.md)'s, and the note says
+and finds the digits by integer arithmetic, [chapter 10](integers.md)'s and [chapter 11](bits.md)'s, and the note says
 every one of its 96 operations was proven to stay in its word. No double is rounded on the
 way, so there is nothing to get slightly wrong.
 
 The way back, from a text to the double nearest the number it says, is `double.read`. A text
-may say no number at all, and what a function answers then is [chapter 13](data.md)'s ([§13.7](data.md#something-or-nothing)), where it is
+may say no number at all, and what a function answers then is [chapter 14](data.md)'s ([§14.7](data.md#something-or-nothing)), where it is
 shown.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
-section said is no element of `F64`. [Chapter 26](targets.md) shows how such a value becomes one.
+section said is no element of `F64`. [Chapter 27](targets.md) shows how such a value becomes one.
 
 ### A narrower grid: C's `float`
 
@@ -1833,7 +1833,7 @@ oro: docs/book/code/floats/no-decimal.oro: line 3: float(10, 16, -383, 384) is a
 ```
 
 No double is a tenth, so no set of doubles holds the decimals. The refusal points at what
-does, and you have met it: `D(k, lo..hi)`, [§11.4](#division)'s set of numbers with k places.
+does, and you have met it: `D(k, lo..hi)`, [§12.4](#division)'s set of numbers with k places.
 
 The library names C's, so nobody has to remember the four numbers: `num.F32`.
 
@@ -1967,7 +1967,7 @@ oro: third, line 7: third's value inside its set: not proven (it is in [-3.33333
 
 The header says the answer is a float, and the body rounds onto the double's grid. The
 quotient is small enough, as the message grants, and it is on the wrong marks: the double
-nearest to a third has 53 digits, and a float has 24. A declared result is a claim ([§9.12](integers.md#a-header-carries-claims)
+nearest to a third has 53 digits, and a float has 24. A declared result is a claim ([§10.12](integers.md#a-header-carries-claims)
 said so of a range of integers), and this one is false for almost every x. The body rounds onto the set its header names:
 
 <!-- file docs/book/code/floats/third.oro -->
@@ -2121,11 +2121,11 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
 format says so: an argument of a C function, a field of a C struct, and a table of them on
-Windows, which takes four bytes an entry ([§16.6](tables.md#functions-over-tables)). The first two are [chapter 29](c.md)'s.
+Windows, which takes four bytes an entry ([§17.6](tables.md#functions-over-tables)). The first two are [chapter 30](c.md)'s.
 
 ---
 
-## 11.12 Which one to use
+## 12.12 Which one to use
 
 | | decimals, `D(k, lo..hi)` | doubles, `F64` |
 |---|---|---|
@@ -2166,7 +2166,7 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
 - **Where the `round` stands is part of the program**: tax per line and tax on the total are
   different programs.
 - **A number is held as an integer numerator** over a denominator fixed when compiling. The
-  numerator is an integer like any other, held where [chapter 9](integers.md) says integers are.
+  numerator is an integer like any other, held where [chapter 10](integers.md) says integers are.
 - **A double is m × 2ᵉ with 53 bits of m; `F64` is the set of them.** 0.1 is not in it.
 - **`float(2, p, emin, emax)` is a format, and a set.** `F64` is `float(2, 53, -1022, 1023)`, and
   C's `float` is `num.F32`, `float(2, 24, -126, 127)`. A float is a double, held as one, and
@@ -2175,7 +2175,7 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
   double. Outside the block nothing is.
 - **`double.decimal(x)` is a double's text**: the shortest decimal that rounds back to it, the
   same on every target. `0.30000000000000004` is that for 0.1 + 0.2 in doubles. **`double.read(s)`**
-  is the way back ([§13.7](data.md#something-or-nothing)): the nearest double, or nothing for a text that says no number.
+  is the way back ([§14.7](data.md#something-or-nothing)): the nearest double, or nothing for a text that says no number.
 - **An integer beside a double is that integer as a double**, where it is within ±2⁵³; past that
   it is refused.
 - **No NaN, no infinity, no −0.** Overflow and a zero divisor are things to prove.
@@ -2184,5 +2184,5 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#numbers-with-a-point). What other languages do about it is in [Coming from another language](languages.md#numbers-with-a-point).
 
-Next: [chapter 12](text.md), Text. What a string is made of, and why its length is a harder question than
+Next: [chapter 13](text.md), Text. What a string is made of, and why its length is a harder question than
 it looks.

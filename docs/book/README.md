@@ -58,43 +58,44 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | | **1. Writing programs** (the new Part 1, being written: see "The reorganization" below) | |
 | 2 | [Functions and names](functions.md) | a function, a call, a block, a definition; a file's definitions are a set; no function calls itself |
 | 3 | [Doing things in order](order.md) | an effect; a statement; once, where it is written, left to right, on every target |
+| 4 | [Choice](choice.md) | `Bool`, `if`, `&&` and `||` whose right side waits, `==`, `case` with its `else`; an `if` with no `else` is a statement |
 | | **I. How a program is run before its inputs exist** | |
-| 4 | [`fn`](fn.md) | applying a function; staging is compilation |
-| 5 | [Definitions](def.md) | δ; a name is an abbreviation |
-| 6 | [Modules](modules.md) | where a name lives; the target can supply it |
-| 7 | [Choice](choice.md) | `Bool`, `if`, guards; a known condition keeps one branch |
-| 8 | [Effects](effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
+| 5 | [`fn`](fn.md) | applying a function; staging is compilation |
+| 6 | [Definitions](def.md) | δ; a name is an abbreviation |
+| 7 | [Modules](modules.md) | where a name lives; the target can supply it |
+| 8 | [Choice, staged](choice-staged.md) | `Bool`, `if`, guards; a known condition keeps one branch |
+| 9 | [Effects](effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
 | | **II. What a program computes with** | |
-| 9 | [Integers](integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
-| 10 | [Bits](bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 11 | [Numbers with a point](numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it, which formats are sets and which are refused |
-| 12 | [Text](text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
-| 13 | [Tuples and variants](data.md) | "and" and "or" of data; `case` with patterns |
-| 14 | [Records](records.md) | a record is a function on its labels; `with`; the zero |
+| 10 | [Integers](integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
+| 11 | [Bits](bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
+| 12 | [Numbers with a point](numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it, which formats are sets and which are refused |
+| 13 | [Text](text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
+| 14 | [Tuples and variants](data.md) | "and" and "or" of data; `case` with patterns |
+| 15 | [Records](records.md) | a record is a function on its labels; `with`; the zero |
 | | **III. Repetition and storage** | |
-| 15 | [`loop`](loop.md) | the one iteration; termination; a text that grows in a loop, written in place |
-| 16 | [Tables](tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
-| 17 | [State](state.md) | `var`, buffers, `inout`; why a table never changes under you |
-| 18 | [Maps](maps.md) | a table with keys you choose, integers or text; a capacity is a promise; `remove(m, k)`, a function that is lent the map |
-| 19 | [Failures](failures.md) | `Result`, `try`, `expect`, `relevant` |
+| 16 | [`loop`](loop.md) | the one iteration; termination; a text that grows in a loop, written in place |
+| 17 | [Tables](tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
+| 18 | [State](state.md) | `var`, buffers, `inout`; why a table never changes under you |
+| 19 | [Maps](maps.md) | a table with keys you choose, integers or text; a capacity is a promise; `remove(m, k)`, a function that is lent the map |
+| 20 | [Failures](failures.md) | `Result`, `try`, `expect`, `relevant` |
 | | **IV. Claims and proofs** | |
-| 20 | [Claims](claims.md) | how a header's sets are proven: intervals, facts, invariants |
-| 21 | [Proofs](proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
-| 22 | [Induction](induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
+| 21 | [Claims](claims.md) | how a header's sets are proven: intervals, facts, invariants |
+| 22 | [Proofs](proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; a record of functions with its laws; sound and not complete |
+| 23 | [Induction](induction.md) | a theorem is a function that answers `()`, and a function that calls itself is the logic's; a loop and its meaning; a fold cut in two, proven for every monoid; what a sort promises; the sieve proven |
 | | **V. Sets, languages and machines** | |
-| 23 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
-| 24 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 25 | [State machines](machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| 24 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
+| 25 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
+| 26 | [State machines](machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
-| 26 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 27 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
-| 28 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 29 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
+| 27 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
+| 28 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
+| 29 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
+| 30 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
 | | **VII. Many at once** | |
-| 30 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
+| 31 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
 | | **VIII. Whole programs** | |
-| 31 | [A ledger](whole.md) | one real program read line by line |
-| 32 | [Counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 32 | [A ledger](whole.md) | one real program read line by line |
+| 33 | [Counting words](words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 | | **Reference** | |
 | | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
 | | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |

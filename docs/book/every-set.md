@@ -1,6 +1,6 @@
-# 23. A function for every set
+# 24. A function for every set
 
-Look back at how the programs of this book have written their values out. A person, in [chapter 17](state.md):
+Look back at how the programs of this book have written their values out. A person, in [chapter 18](state.md):
 
 ```oro
 io.print_line(r[i].name ++ " " ++ decimal(r[i].born))
@@ -10,7 +10,7 @@ A line of this kind was written by hand for every record that was printed, in ev
 record of ten fields takes ten pieces, a table of them takes a loop around that, and the next
 record, which differs by one field, takes all of it again.
 
-[§16.6](tables.md#functions-over-tables) gave a function a set, `fn last(S, t ∈ Array(S))`, and `last` then worked on a table of
+[§17.6](tables.md#functions-over-tables) gave a function a set, `fn last(S, t ∈ Array(S))`, and `last` then worked on a table of
 anything. But `last` does nothing with an element except hand it back. A function that writes a
 value out has to look inside it, and what is inside depends on the set. So the question of this
 chapter is: **can one function be written for the values of every set, a record that nobody has
@@ -35,7 +35,7 @@ docs/book/every-set.md` re-runs every block. Checked 2026-12-29.
 
 ---
 
-## 23.1 The same line, again
+## 24.1 The same line, again
 
 Here are two values, each written the way a program writes it:
 
@@ -77,9 +77,9 @@ value there is.
 A language with records, tables and variants has more ways than one. But it has only a few, and
 that is the idea this chapter rests on.
 
-## 23.2 Three tries
+## 24.2 Three tries
 
-The function we want takes any value and answers its text. [§16.6](tables.md#functions-over-tables) says how its header goes: the set
+The function we want takes any value and answers its text. [§17.6](tables.md#functions-over-tables) says how its header goes: the set
 first, then a value of it.
 
 <!-- file docs/book/code/sets/no-decimal.oro -->
@@ -104,7 +104,7 @@ and its body is fine. `text("Ada")` is `text` with `String` for `S`, another fun
 body, and `decimal` of a text means nothing. A function over `S` may only do what can be done with
 every set it is called at.
 
-[§17.6](state.md#lending-a-buffer) had a way to ask about the set. `S ⊆ Int` is true or false while compiling, so each of the
+[§18.6](state.md#lending-a-buffer) had a way to ask about the set. `S ⊆ Int` is true or false while compiling, so each of the
 two functions keeps one side of the `if`:
 
 <!-- file docs/book/code/sets/two-kinds.oro -->
@@ -146,9 +146,9 @@ A record is not an integer, so it took the `else`, which hands back the value as
 function needs is to ask *"is `S` a record at all?"*, and then to be told what its fields are.
 `⊆` cannot say that.
 
-## 23.3 An arm for each kind of set
+## 24.3 An arm for each kind of set
 
-`case` has chosen by a value since [chapter 13](data.md). Given a set, it chooses by the set:
+`case` has chosen by a value since [chapter 14](data.md). Given a set, it chooses by the set:
 
 <!-- file docs/book/code/sets/cases.oro -->
 ```oro
@@ -215,7 +215,7 @@ something else
 ```
 
 The value is 7 in the first four calls, and the answers differ, because the choice is by the set
-and never by the value. The fourth call leaves the set out. [§16.6](tables.md#functions-over-tables) said what it is then: the whole
+and never by the value. The fourth call leaves the set out. [§17.6](tables.md#functions-over-tables) said what it is then: the whole
 kind, `Int`, even though 7 would fit in a byte. To get the byte's arm, say `0..9`, and it is owed.
 
 `else` is the arm for every set that came through the others. Without one, a set that no arm takes
@@ -241,7 +241,7 @@ export fn main() { io.print_line(text((1815, "Ada"))) }
 oro: main, line 11: text: its `case` on a set has no arm for Int × String
 ```
 
-That is a better answer than the `else` of [§23.2](#three-tries) gave. A function that has no text for a pair now
+That is a better answer than the `else` of [§24.2](#three-tries) gave. A function that has no text for a pair now
 says so, at the call that asked for one.
 
 **A number with a point is no `Int`.** The same function, asked for the text of a price:
@@ -265,7 +265,7 @@ export fn main() { io.print_line(text(D(2, 0..1000), 12.5)) }
 oro: main, line 10: text: its `case` on a set has no arm for D(2, 0..1000)
 ```
 
-[Chapter 11](numbers.md)'s sets have arms of their own. `D(k, T)` takes a set of numbers with k places, and in
+[Chapter 12](numbers.md)'s sets have arms of their own. `D(k, T)` takes a set of numbers with k places, and in
 its body `k` is that number of places and `T` the range the set was cut to. `F64` takes the
 doubles:
 
@@ -307,9 +307,9 @@ For these the set has to be written at the call. Left out, an integer's set is `
 with a point has no such whole kind to fall back on, and `text(12.5)` is refused, asking for the
 set.
 
-## 23.4 A pair, and a function that calls itself
+## 24.4 A pair, and a function that calls itself
 
-`Int × String` is the set of pairs of an integer and a text ([§13.11](data.md#why-they-are-called-products-and-sums)). There are as many sets of
+`Int × String` is the set of pairs of an integer and a text ([§14.11](data.md#why-they-are-called-products-and-sums)). There are as many sets of
 pairs as there are pairs of sets, so no list of arms can name them all. An arm can say what they
 have in common:
 
@@ -323,7 +323,7 @@ For `Int × String`, `A` is `Int` and `B` is `String`.
 Now the text of a pair `(a, b)` is easy to say: a bracket, the text of `a`, a comma, the text of
 `b`, a bracket. "The text of `a`" is the function we are writing. So `text` has to call `text`.
 
-The language has refused that since [chapter 15](loop.md):
+The language has refused that since [chapter 16](loop.md):
 
 <!-- file docs/book/code/sets/no-down.oro -->
 ```oro
@@ -366,7 +366,7 @@ export fn main() {
 ((1, 2), (true, x))
 ```
 
-**Why this is allowed.** [§16.6](tables.md#functions-over-tables) said that `last` for `Int` and `last` for `String` are two
+**Why this is allowed.** [§17.6](tables.md#functions-over-tables) said that `last` for `Int` and `last` for `String` are two
 functions. The same holds here. `text` for `Int × String` is one function. In its body, `text(A,
 a)` is `text` for `Int`, and `text(B, b)` is `text` for `String`: two other functions. Nothing has
 called itself. `down(n - 1)` is different: it is `down` again, the same function, called a number
@@ -438,7 +438,7 @@ oro: text, line 7: text: its `case` on a set has no arm for Bool
 That was `text((1815, ("Ada", true)))`. The pair has an arm, the pair inside it has an arm, and the
 `true` at the bottom has none.
 
-## 23.5 A table
+## 24.5 A table
 
 A table's arm names the set of its elements:
 
@@ -486,7 +486,7 @@ array { (1, one), (2, two) }
 array { array { 1, 2 }, array { 3 } }
 ```
 
-`array { text(T, x[i]) : i ∈ 0..len(x) - 1 }` is a table by a rule ([§16.4](tables.md#a-table-by-a-rule)): the text of each
+`array { text(T, x[i]) : i ∈ 0..len(x) - 1 }` is a table by a rule ([§17.4](tables.md#a-table-by-a-rule)): the text of each
 element, in order. `text(T, …)` is one function, made once, and the rule calls it for every
 element. How many elements there are is the run's to know. What each of them is, the compiler
 knows.
@@ -494,7 +494,7 @@ knows.
 The arms work together without being told to. A table of pairs uses the pair's arm for its
 elements, and a table of tables uses its own.
 
-## 23.6 A record
+## 24.6 A record
 
 A pair has two parts and a table has one kind of part. A record has as many as it has fields, each
 with a name and a set of its own. One arm takes them all:
@@ -535,7 +535,7 @@ name
 field's name, as a text. Three fields, three entries.
 
 **They come in the order of their names**, `born` before `died` before `name`, and not in the
-order the program wrote them. A record is a function on its labels ([chapter 14](records.md)), and `record {
+order the program wrote them. A record is a function on its labels ([chapter 15](records.md)), and `record {
 name : "Ada", born : 1815 }` is the same value as `record { born : 1815, name : "Ada" }`. Two
 writings of one value must give one answer, so the order cannot be the writing's. The alphabet's
 is the one order every record has.
@@ -565,13 +565,13 @@ record { lat : 51, lon : 0 }
 array { record { born : 1815, loves : array { engines, numbers }, name : Ada }, record { born : 1906, loves : array { engines, numbers }, name : Grace } }
 ```
 
-The rest of the file is [§23.5](#a-table)'s. One line was added, and it prints the two records of [§23.1](#the-same-line-again), a
+The rest of the file is [§24.5](#a-table)'s. One line was added, and it prints the two records of [§24.1](#the-same-line-again), a
 record with a table in it, and a table of records. Nobody told `text` about `lat`, or about
 `loves`. Add a field to a record tomorrow and the text has it.
 
-## 23.7 A variant
+## 24.7 A variant
 
-The last way of making a set is by cases, `'circle(Int) ∪ 'square(Int) ∪ 'dot` ([§13.4](data.md#one-of-several)). Its arm is
+The last way of making a set is by cases, `'circle(Int) ∪ 'square(Int) ∪ 'dot` ([§14.4](data.md#one-of-several)). Its arm is
 written with one constructor that stands for each of them:
 
 ```oro
@@ -613,7 +613,7 @@ This `case` on the value does run. Which shape `x` is, only the run knows, so th
 its tag, as any `case` on a variant does. What was done while compiling is the writing of that
 `case`: three arms, one for each constructor of `Shape`, from the two that the function gave.
 
-`Option(T)` ([§13.7](data.md#something-or-nothing)) is a variant, and may have an arm that names it, for a function that wants to
+`Option(T)` ([§14.7](data.md#something-or-nothing)) is a variant, and may have an arm that names it, for a function that wants to
 say something else of it:
 
 <!-- file docs/book/code/sets/option.oro -->
@@ -645,7 +645,7 @@ These calls write the set. A variant's value does not always say which set it is
 `Option(Int)` and in `Option(String)`. Where the set is left out and nothing says it, the call is
 refused, and the refusal says to write it.
 
-## 23.8 The whole of it
+## 24.8 The whole of it
 
 Put the arms in one module, and it is done. This is all of it:
 
@@ -730,9 +730,9 @@ program's own. Nothing in the compiler knows the word `show`.
 
 This `show` is short of the real thing in one place. A text that holds a quote or the end of a
 line is written wrongly between its quotes, and would not read back. Mending it is a loop over
-the text's bytes ([§16.9](tables.md#bytes-are-a-table)), and nothing in it is about sets.
+the text's bytes ([§17.9](tables.md#bytes-are-a-table)), and nothing in it is about sets.
 
-## 23.9 Other functions for every set
+## 24.9 Other functions for every set
 
 `text` is one such function. The form is not about texts.
 
@@ -818,9 +818,9 @@ together, once, for every company there will ever be.
 
 One thing to know before using it on a real company: `raised` raises *every* integer it finds.
 Give an employee a year of birth and that goes up by a tenth as well. An arm is chosen by what is
-in a set, and a salary and a year are both integers. [§23.11](#what-it-costs-and-what-a-set-cannot-say) comes back to this.
+in a set, and a salary and a year are both integers. [§24.11](#what-it-costs-and-what-a-set-cannot-say) comes back to this.
 
-**JSON**, the format most data on the internet travels in ([chapter 24](notations.md) has its story), is `show`
+**JSON**, the format most data on the internet travels in ([chapter 25](notations.md) has its story), is `show`
 with other punctuation:
 
 <!-- file docs/book/code/sets/json.oro -->
@@ -925,9 +925,9 @@ export fn main() {
 
 - 3 is before 7.
 - The two pairs have the same year, so the months decide, as texts: "April" is before "July"
-  ([chapter 12](text.md)'s `compare_strings`).
+  ([chapter 13](text.md)'s `compare_strings`).
 - The last two lines differ in one word and give opposite answers. A record's fields go in the
-  order of their names ([§23.6](#a-record)), and that is the only order they have. `born` is before `name`,
+  order of their names ([§24.6](#a-record)), and that is the only order they have. `born` is before `name`,
   so the first two people are compared by the year, and Grace Hopper, born in 1906, comes first.
   `name` is before `year`, so the same two people are then compared by name, and Alan comes
   first.
@@ -966,7 +966,7 @@ oro: named, line 6: a `case` reads a variant's tag and its payload, and "north" 
 
 A text is no variant, and `'north` in an arm is a tag to find in a value, which a text has not.
 The refusal says where a text may name a constructor: in the variant's arm of a `case S`. There
-a `case` on a *text* is the other side of [§23.7](#a-variant)'s `case` on a value:
+a `case` on a *text* is the other side of [§24.7](#a-variant)'s `case` on a value:
 
 ```oro
 'c(T) -> case w { 'c -> …; 'c(U) -> …; else -> … }
@@ -1019,7 +1019,7 @@ I do not know that word
 `w` becomes five comparisons of texts, one after another, and what is left over is the `else`.
 Give the same function the suits of a deck of cards and it reads those.
 
-The third line is `wait 30`. A `'wait` holds one of `0..9`, so the test `n ∈ U` ([§19.6](failures.md#giving-up-on-purpose-expect)) fails
+The third line is `wait 30`. A `'wait` holds one of `0..9`, so the test `n ∈ U` ([§20.6](failures.md#giving-up-on-purpose-expect)) fails
 and the answer is `'none`. The test is owed. With the arm written `'c(U) -> 'some('c(n))`:
 
 <!-- gen go docs/book/code/sets/no-wait.oro -->
@@ -1030,9 +1030,9 @@ oro: named(Move), line 6: the body does not establish that its result is in Opti
 
 `'wait(-1)` is no move, and the function for `Move` would have made one.
 
-## 23.10 A claim is owed by each of them
+## 24.10 A claim is owed by each of them
 
-A function for every set has one header, and the header may make a claim ([chapter 20](claims.md)). Who proves
+A function for every set has one header, and the header may make a claim ([chapter 21](claims.md)). Who proves
 it? `count` answers how many simple values a value holds, and claims there is at least one:
 
 <!-- file docs/book/code/sets/no-count.oro -->
@@ -1083,10 +1083,10 @@ fn count(S, x ∈ S) (r ∈ Nat) {
 A function nobody calls at tables is never made at tables, and is not asked. The claim is proven
 for the sets a program uses, each time one is used, and not once for all sets.
 
-## 23.11 What it costs, and what a set cannot say
+## 24.11 What it costs, and what a set cannot say
 
 **No time when the program runs, to choose.** The choice of arm is made while compiling, and what
-is left is the arm. [§23.4](#a-pair-and-a-function-that-calls-itself) showed a pair's text come out as the one line a programmer would write.
+is left is the arm. [§24.4](#a-pair-and-a-function-that-calls-itself) showed a pair's text come out as the one line a programmer would write.
 
 **The loops you wrote are still loops.** For a record, the arm makes a table of the fields' texts
 and `joined` goes over it. Written by hand, the same text is one line:
@@ -1150,7 +1150,7 @@ write a ratio as `3/4` because it "is a `Ratio`", and `raised` cannot leave a ye
 it "is a `Year`". Where a program wants that, it says so in the value: a variant `'pay(Int)`
 differs from `'year(Int)`, and the variant's arm is handed the name.
 
-**A set with a condition has no arm.** [§21.11](proofs.md#a-type-is-a-set) gave a function a set written with a condition,
+**A set with a condition has no arm.** [§22.11](proofs.md#a-type-is-a-set) gave a function a set written with a condition,
 the even numbers. A function that only moves its elements about takes it. One that goes by the
 cases of its set does not:
 
@@ -1191,4 +1191,4 @@ The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-function-for-every-set). What other languages do about it is in [Coming from another language](languages.md#a-function-for-every-set).
 
-Next: [chapter 24](notations.md), Notations. Text written in another language, read while compiling.
+Next: [chapter 25](notations.md), Notations. Text written in another language, read while compiling.

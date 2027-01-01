@@ -1,0 +1,11 @@
+use io
+
+fn larger(a, b) { if a < b { b } else { a } }
+fn distance(a, b) { if a < b { b - a } else { a - b } }
+
+export fn main() {
+    io.print_int(larger(3, 8))
+    io.print_int(distance(3, 8))
+    io.print_int(distance(8, 3))
+    io.print_int(100 + if 3 < 8 { 1 } else { 2 })
+}

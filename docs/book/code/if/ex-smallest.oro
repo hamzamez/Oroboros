@@ -1,0 +1,9 @@
+use io
+
+fn smaller(a, b) { if a < b { a } else { b } }
+fn smallest(a, b, c) { smaller(a, smaller(b, c)) }
+
+export fn main() {
+    io.print_int(smallest(7, 3, 5))
+    io.print_int(smallest(1, 1, 1))
+}

@@ -2,8 +2,8 @@
   "first": 0,
   "parts": [
     { "title": "Before the bricks", "chapters": ["compiling", "tour"] },
-    { "title": "1. Writing programs", "chapters": ["functions", "order"] },
-    { "title": "I. How a program is run before its inputs exist", "chapters": ["fn", "def", "modules", "choice", "effects"] },
+    { "title": "1. Writing programs", "chapters": ["functions", "order", "choice"] },
+    { "title": "I. How a program is run before its inputs exist", "chapters": ["fn", "def", "modules", "choice-staged", "effects"] },
     { "title": "II. What a program computes with", "chapters": ["integers", "bits", "numbers", "text", "data", "records"] },
     { "title": "III. Repetition and storage", "chapters": ["loop", "tables", "state", "maps", "failures"] },
     { "title": "IV. Claims and proofs", "chapters": ["claims", "proofs", "induction"] },

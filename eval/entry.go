@@ -722,29 +722,19 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	if strings.HasPrefix(ty, "cell ") {
 		return e.unknown(ty[5:], params)
 	}
-	// AN UNKNOWN OF Option(T) IS A VARIANT (ADR 0042): its tag one of 'some's and 'none's, its slot an unknown of T. A plain value
-	// there was applied to a `case`'s arms, so the definition was not decided at its unknowns and its claim fell back to each
-	// call's own argument: `f(m ∈ Option(0..9)) (1..9)` answering 0 for 'none was accepted. PlantUnknownSumPlain makes it plain.
-	if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && !PlantUnknownSumPlain {
-		some, ok1 := intOf(e.global(core.SomeTag()))
-		none, ok2 := intOf(e.global(core.NoneTag()))
-		if ok1 && ok2 {
-			lo, hi := some, none
-			if lo.Cmp(hi) > 0 {
-				lo, hi = hi, lo
-			}
-			t := e.b.Fresh()
-			*params = append(*params, t)
-			e.b.Declare(t, "int "+lo.String()+" "+hi.String())
-			e.sorts[t] = "int"
-			e.tagsOf[t] = e.prog.tagSets()[core.SomeTag()]
-			return tup{vs: []Val{dyn{t}, e.unknown(args[0], params)}}
+	// AN UNKNOWN OF A VARIANT IS ITS TAG AND ITS SLOTS (ADR 0042, 0196), a program's and Option: the tag one of its constructors', each slot an unknown of its type. A plain value there was applied to a `case`'s arms, so the definition
+	// was not decided at its unknowns and its claim fell back to each call's own argument: `f(m ∈ Option(0..9)) (1..9)` answering 0 for 'none was accepted, and `f(s ∈ S, n ∈ 0..9) (0..9)` answering 10 − n for 'c at f('b, n).
+	// PlantUnknownSumPlain makes it plain.
+	if tag, slots, ok := e.sumApart(ty); ok {
+		t := e.b.Fresh()
+		*params = append(*params, t)
+		e.b.Declare(t, tag.set)
+		e.sorts[t], e.tagsOf[t] = "int", tag.name
+		vs := []Val{dyn{t}}
+		for _, st := range slots {
+			vs = append(vs, e.unknown(st, params))
 		}
-	}
-	// AN UNKNOWN OF A PROGRAM'S VARIANT IS ITS TAG AND ITS SLOTS (ADR 0042, 0196): the tag one of its constructors', each slot an
-	// unknown of its type. `f(s ∈ S, n ∈ 0..9) (0..9)` answering 10 − n for 'c was accepted at f('b, n), decided per call.
-	if v, ok := e.unknownSum(ty, params); ok {
-		return v
+		return tup{vs: vs}
 	}
 	if v, ok := e.rowsApart(ty, params); ok {
 		return v
@@ -778,19 +768,12 @@ func (e *ev) rowsApart(ty string, params *[]ir.V) (Val, bool) {
 	if x, live := strings.CutPrefix(u, "buffer "); live {
 		kind, el = "buffer ", x
 	}
-	if !e.defining || PlantMixedRowsOneColumn || core.ProdTypes(el) == nil && !core.IsRecord(el) || flatTable(u, ty) != ty {
+	if _, _, sum := e.sumApart(el); !e.defining || PlantMixedRowsOneColumn || core.ProdTypes(el) == nil && !core.IsRecord(el) && !sum || flatTable(u, ty) != ty {
 		return nil, false
 	}
-	sh, ls := e.ofSet(el), leaves(el)
-	if len(ls) < 1 || len(atoms(sh)) != len(ls) {
+	sh, ls, ok := e.rowShape(el)
+	if !ok || len(ls) < 1 || len(atoms(sh)) != len(ls) {
 		return nil, false
-	}
-	for _, l := range ls {
-		_, _, isMap := core.MapTypes(l)
-		_, sum := e.prog.variant(l)
-		if isMap || sum || core.ArrayElem(l) != "" || core.OptionElem(l) != "" {
-			return nil, false
-		}
 	}
 	out := tab{shape: sh, live: kind == "buffer "}
 	for i, l := range ls {
@@ -806,43 +789,90 @@ func (e *ev) rowsApart(ty string, params *[]ir.V) (Val, bool) {
 	return out, true
 }
 
-// unknownSum is an unknown of a declared variant's set: a tag over its constructors' and an unknown per slot.
-func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
+// rowShape is the shape of a row of the set ty and the sets of its columns, a variant's its tag's and then its slots', as a table the program makes of them has (columnsOf): a row of one column for the whole of a variant had no tag to be told apart by, and a
+// definition of a table of such rows was proven by nobody but its calls (verdicts-2027-01-01). Not ok where a part is a table or a map, which a column holds none of.
+func (e *ev) rowShape(ty string) (sh Val, cols []string, ok bool) {
+	ty = strings.TrimSpace(ty)
+	if !strings.ContainsAny(ty, " ()") {
+		ty = strings.TrimSpace(e.tg.UnfoldType("", ty))
+	}
+	each := func(tys []string) ([]Val, bool) {
+		vs := make([]Val, len(tys))
+		for i, t := range tys {
+			v, cs, ok := e.rowShape(t)
+			if !ok {
+				return nil, false
+			}
+			vs[i], cols = v, append(cols, cs...)
+		}
+		return vs, true
+	}
+	if core.IsRecord(ty) {
+		ls, ts := core.RecordFields(ty)
+		vs, ok := each(ts)
+		return rec{ls, vs}, cols, ok
+	}
+	if cs := core.ProdTypes(ty); cs != nil {
+		vs, ok := each(cs)
+		return tup{vs: vs}, cols, ok
+	}
+	if tag, slots, ok := e.sumApart(ty); ok && !PlantRowsOfVariantsOneColumn {
+		t := e.b.Fresh()
+		e.sorts[t], e.tagsOf[t] = "int", tag.name
+		cols = append(cols, tag.set)
+		vs, ok := each(slots)
+		return tup{vs: append([]Val{dyn{t}}, vs...)}, cols, ok
+	}
+	_, _, isMap := core.MapTypes(ty)
+	_, sum := e.prog.variant(ty)
+	return e.ofSet(ty), []string{ty}, !isMap && !sum && core.ArrayElem(ty) == ""
+}
+
+// tagSet is a variant's tags: its name, and the range they lie in.
+type tagSet struct{ name, set string }
+
+// PlantRowsOfVariantsOneColumn leaves an unknown table of rows that hold a variant one column, as before (TestATableOfRecordsIsHandedOn).
+var PlantRowsOfVariantsOneColumn bool
+
+// sumApart is the set of a variant's tags and those of its slots, of one a program declares and of Option.
+func (e *ev) sumApart(ty string) (tag tagSet, slots []string, ok bool) {
 	if PlantUnknownSumPlain {
-		return nil, false
+		return tagSet{}, nil, false
+	}
+	ends := func(tags ...string) string {
+		var lo, hi *big.Int
+		for _, g := range tags {
+			t, ok := intOf(e.global(g))
+			if !ok {
+				return ""
+			}
+			if lo == nil || t.Cmp(lo) < 0 {
+				lo = t
+			}
+			if hi == nil || t.Cmp(hi) > 0 {
+				hi = t
+			}
+		}
+		return "int " + lo.String() + " " + hi.String()
 	}
 	name, args := ty, []string(nil)
 	if f, as, ok := core.Applied(ty); ok {
 		name, args = f, as
 	}
+	if name == "option" && len(args) == 1 {
+		set := ends(core.SomeTag(), core.NoneTag())
+		return tagSet{e.prog.tagSets()[core.SomeTag()], set}, args, set != ""
+	}
 	s := e.p.Sums[name]
 	if s == nil || len(s.Variants) == 0 {
-		return nil, false
+		return tagSet{}, nil, false
 	}
-	path := core.WordsOf(name)
-	var lo, hi *big.Int
+	var tags []string
 	for _, v := range s.Variants {
-		t, ok := intOf(e.global(path + core.TagSym(v.Name) + "#tag"))
-		if !ok {
-			return nil, false
-		}
-		if lo == nil || t.Cmp(lo) < 0 {
-			lo = t
-		}
-		if hi == nil || t.Cmp(hi) > 0 {
-			hi = t
-		}
+		tags = append(tags, core.WordsOf(name)+core.TagSym(v.Name)+"#tag")
 	}
-	t := e.b.Fresh()
-	*params = append(*params, t)
-	e.b.Declare(t, "int "+lo.String()+" "+hi.String())
-	e.sorts[t] = "int"
-	e.tagsOf[t] = name
-	vs := []Val{dyn{t}}
-	for _, st := range s.SlotTypes(args) {
-		vs = append(vs, e.unknown(st, params))
-	}
-	return tup{vs: vs}, true
+	set := ends(tags...)
+	return tagSet{name, set}, s.SlotTypes(args), set != ""
 }
 
 // PlantUnknownSumPlain makes an unknown of Option(T) a plain value, as before (TestAnOptionsUnknownIsAVariant).

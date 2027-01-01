@@ -79,3 +79,69 @@ export fn main() { n = len(os.Args()) % 4; io.print_int(f(n, n)) }
 		t.Errorf("PlantVerdictUntold: %v", err)
 	}
 }
+
+// A DEFINITION THAT HANDS ITS TABLE ON IS PROVEN BY ITSELF, whatever its rows are: records of numbers, which lie in one column, and records or Options that hold a variant, a column to the tag and one to each slot. Each was proven again at every call, in
+// every program (verdicts-2027-01-01). Seen by the verdicts a second compile reads, which are kept of what is proven by itself alone. And a table of other rows is refused as it was. PLANTED: the one column asked whether it is a table of rows; a row with a
+// variant left one column.
+func TestATableOfRecordsIsHandedOn(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	p := filepath.Join(t.TempDir(), "p.oro")
+	compile := func(src string) (read int, err error) {
+		t.Helper()
+		if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		was := eval.VerdictsRead.Get()
+		_, err = compileWith("go", p, "", "a", false, nil)
+		return eval.VerdictsRead.Get() - was, err
+	}
+	kept := func(src string) int {
+		t.Helper()
+		t.Setenv("ORO_CACHE_DIR", t.TempDir())
+		if _, err := compile(src); err != nil {
+			t.Fatal(err)
+		}
+		n, err := compile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	// over rows of the set T, made by the rule row, and a number read of one by of: `after` asserts nothing, `second` hands its table to it
+	src := func(sets, of, row string) string {
+		return `use io
+use os
+` + sets + `
+fn after(t ∈ Array(T), j ∈ Nat) (r ∈ Nat) where j < len(t) ensure j < r && r <= len(t) { a = ` + of + `; if j < a && a <= len(t) { a } else { len(t) } }
+fn second(t ∈ Array(T), i ∈ Nat) (r ∈ Nat) ensure r <= len(t) { if i + 1 < len(t) { after(t, i + 1) } else { len(t) } }
+export fn main() { n = len(os.Args()) % 9; t = array { ` + row + ` : k ∈ 0..n }; io.print_int(second(t, n)) }
+`
+	}
+	const state = "set S = 'on ∪ 'off(Nat)\n"
+	for _, c := range []struct {
+		what, src string
+		plant     *bool
+	}{
+		{"records of numbers", src("set T = record { a ∈ Nat, b ∈ Nat }", "t[j].b", "record { a : k, b : k + 1 }"), &eval.PlantRowsAskedAsColumn},
+		{"pairs of numbers", src("set T = Nat × Nat", "{ (_, q) = t[j]; q }", "(k, k + 1)"), &eval.PlantRowsAskedAsColumn},
+		{"records with a variant", src(state+"set T = record { a ∈ S, b ∈ Nat }", "case t[j].a { 'on -> t[j].b; 'off(m) -> m }", "record { a : if k > 3 { 'on } else { 'off(k) }, b : k + 1 }"), &eval.PlantRowsOfVariantsOneColumn},
+		{"Options of a variant", src(state+"set T = Option(S)", "case t[j] { 'none -> 0; 'some(s) -> case s { 'on -> 1; 'off(m) -> m } }", "if k == 2 { 'none } else { 'some(if k > 3 { 'on } else { 'off(k) }) }"), &eval.PlantRowsOfVariantsOneColumn},
+	} {
+		n := kept(c.src)
+		*c.plant = true
+		without := kept(c.src)
+		*c.plant = false
+		if n <= without {
+			t.Errorf("%s: %d definitions are proven by themselves, and %d with the fault planted", c.what, n, without)
+		}
+	}
+	t.Setenv("ORO_CACHE_DIR", t.TempDir())
+	good := src("set T = record { a ∈ Nat, b ∈ Nat }\nset U = record { c ∈ Nat, d ∈ Nat }\nset V = record { a ∈ Nat, b ∈ Nat, c ∈ Nat }", "t[j].b", "record { a : k, b : k + 1 }")
+	for _, of := range []string{"Array(U)", "Array(V)", "Array(Nat)", "Array(Int)", "Array(Nat × Nat)", "Array(String)"} {
+		if _, err := compile(strings.Replace(good, "fn second(t ∈ Array(T)", "fn second(t ∈ "+of, 1)); err == nil {
+			t.Errorf("a table in %s is handed on as one of records of two other numbers, and it is taken", of)
+		}
+	}
+}

@@ -114,8 +114,8 @@ pub fn uses(p ∈ Text, s ∈ Scan) {
                         if !skip && r < len(n) {
                             n[r] := if n[r] < 9 { n[r] + 1 } else { 9 }
                             near[r] := at(s.ring, f)
-                            // a truth that is the answer of a truth that is asked is asked itself
-                            asked[r] := if o == "if" || o == "branch" || o == "not" || o == "yield" && 0 <= g && g < len(n) && n[g] == 1 && asked[g] == 1 { 1 } else { 0 }
+                            // a truth that is the one answer of a truth that is asked is asked itself
+                            asked[r] := if o == "if" || o == "branch" || o == "not" || o == "yield" && words.w(p, k + 3) == ")" && 0 <= g && g < len(n) && n[g] == 1 && asked[g] == 1 { 1 } else { 0 }
                         } else { () }
                         again(j + 1, c + 1)
                     }

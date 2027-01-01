@@ -12,7 +12,7 @@ It is not only a count. A claim may call only a function that ends, and a proces
 
 ## Decision
 
-1. **Where the theorem fails, the prover is asked**, as it is asked whether a number fits its word ([0239](0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)). For each number p of the loop and each way back, `p' < p` and `p' ≤ p`, and `0 ≤ p` at the head, each with all that the program claims known at its point.
+1. **Where the theorem fails, the prover is asked**, as it is asked whether a number fits its word ([0239](0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)). For each number p of the loop and each way back, `p' < p` and `p' ≤ p`, and `0 ≤ p` at the head, each with all that the program claims known at its point. What falls is asked first: a way back on which no number falls ends the matter, and the rest is asked only where each has one.
 2. **The answers make a lexicographic order** (Dershowitz and Manna 1979): a number that falls on some ways and rises on none of those left takes the ones it falls on away. Where none is left the loop ends.
 3. **A question refuses nothing**, and no invariant is searched for it. What it needs beyond the program's own claims is for the program to say.
 4. **It is asked before a claim's function is refused** for having a loop with no proven end.

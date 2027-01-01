@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"slices"
+
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -9,7 +11,7 @@ import (
 //
 //	p' < p, or p' ≤ p, at the edge, and 0 ≤ p where the loop is entered and at every round.
 //
-// What is made of the answers is the lexicographic order (Dershowitz and Manna 1979; complete for rankings of linear loops' variables taken one by one, Alias et al. 2010): a number that falls on some edges and rises on none of those left takes the
+// What is made of the answers is the lexicographic order (Dershowitz and Manna 1979): a number that falls on some edges and rises on none of those left takes the
 // edges it falls on out, and where none is left the loop ends. For a run with no end takes some set of edges for ever; the first number chosen that falls on one of them rises on none of them, and falls for ever, and is at least 0.
 //
 // Asked where the theorem has failed, so a loop that was proven pays nothing, and never searched for: an invariant it needs is one the program states.
@@ -68,25 +70,24 @@ func askEnds(tg *emit.Target, g *Func) {
 		return
 	}
 	same := throughPis(g)
-	type edge struct {
-		falls, stays *Claim // of one number across one edge: nil where it is the number itself
-		kept         bool
+	type edge struct { // of one number across one way back
+		falls, stays *Claim
+		kept         bool // it is the number itself
+		at           *Region
+		args         []V
+	}
+	type number struct {
+		floor *Claim
+		at    []edge
+		head  *Region
+		is    V
 	}
 	type asked struct {
 		loop  *Stmt
 		edges int
-		of    []struct {
-			floor *Claim
-			at    []edge
-		}
+		of    []number
 	}
 	var loops []asked
-	type put struct {
-		c    *Claim
-		args []V
-	}
-	puts := map[*Region][]put{}
-	heads := map[*Region][]put{}
 	less := func(op string) *Claim {
 		return &Claim{Of: "a loop's end", What: "a loop's end", Asked: true, Unsought: true, P: Cmp(op, &Expr{K: EArg}, &Expr{K: EArg, I: 1})}
 	}
@@ -127,22 +128,16 @@ func askEnds(tg *emit.Target, g *Func) {
 			l := asked{loop: s, edges: len(taken)}
 			for _, j := range numbers {
 				p := body.Params[j]
-				var of struct {
-					floor *Claim
-					at    []edge
-				}
+				of := number{head: body, is: p}
 				if v := g.facts[p].v; v.nlo {
 					of.floor = &Claim{Of: "a loop's end", What: "a loop's end", Asked: true, Unsought: true, P: Cmp("ge", &Expr{K: EArg}, Const(0))}
-					heads[body] = append(heads[body], put{of.floor, []V{p}})
 				}
 				for _, cr := range taken {
 					if same(cr.Args[j]) == p {
 						of.at = append(of.at, edge{kept: true})
 						continue
 					}
-					e := edge{falls: less("lt"), stays: less("le")}
-					puts[cr] = append(puts[cr], put{e.falls, []V{cr.Args[j], p}}, put{e.stays, []V{cr.Args[j], p}})
-					of.at = append(of.at, e)
+					of.at = append(of.at, edge{falls: less("lt"), stays: less("le"), at: cr, args: []V{cr.Args[j], p}})
 				}
 				l.of = append(l.of, of)
 			}
@@ -152,27 +147,49 @@ func askEnds(tg *emit.Target, g *Func) {
 	if len(loops) == 0 {
 		return
 	}
-	stood := map[*Region][]Stmt{}
-	for _, m := range []map[*Region][]put{heads, puts} {
-		for r := range m {
-			if _, had := stood[r]; had {
-				continue
+	// WHAT FALLS IS ASKED FIRST: a way back on which no number falls has none to take it away, whatever else is so, and the rest of that loop's questions would be for nothing.
+	first := &asking{}
+	for _, l := range loops {
+		for _, of := range l.of {
+			for _, e := range of.at {
+				if !e.kept {
+					first.at(e.at, e.falls, e.args...)
+				}
 			}
-			stood[r] = r.Stmts
-			var out []Stmt
-			for _, p := range heads[r] {
-				out = append(out, Stmt{Op: ORequire, Claim: p.c, Args: p.args})
-			}
-			out = append(out, r.Stmts...)
-			for _, p := range puts[r] {
-				out = append(out, Stmt{Op: ORequire, Claim: p.c, Args: p.args})
-			}
-			r.Stmts = out
 		}
 	}
-	no := fitsOpen(tg, g)
-	for r, ss := range stood {
-		r.Stmts = ss
+	no := first.answers(tg, g)
+	then, open := &asking{}, loops[:0]
+	for _, l := range loops {
+		falls := make([]bool, l.edges)
+		for _, of := range l.of {
+			for k, e := range of.at {
+				falls[k] = falls[k] || !e.kept && !no[e.falls]
+			}
+		}
+		if slices.Contains(falls, false) {
+			continue
+		}
+		open = append(open, l)
+		for _, of := range l.of {
+			if !slices.ContainsFunc(of.at, func(e edge) bool { return !e.kept && !no[e.falls] }) {
+				continue
+			}
+			if of.floor != nil {
+				then.head(of.head, of.floor, of.is)
+			}
+			if l.edges > 1 {
+				for _, e := range of.at {
+					if !e.kept && no[e.falls] {
+						then.at(e.at, e.stays, e.args...)
+					}
+				}
+			}
+		}
+	}
+	loops = open
+	for c := range then.answers(tg, g) {
+		no[c] = true
 	}
 	for _, l := range loops {
 		out := make([]bool, l.edges) // the edges a run with no end does not take for ever
@@ -205,6 +222,44 @@ func askEnds(tg *emit.Target, g *Func) {
 			l.loop.Halts, l.loop.HaltsAsked = true, true
 		}
 	}
+}
+
+// asking is questions put into a function, at a region's head or its end, and taken out again.
+type asking struct{ heads, ends map[*Region][]Stmt }
+
+func (a *asking) head(r *Region, c *Claim, vs ...V) {
+	if a.heads == nil {
+		a.heads = map[*Region][]Stmt{}
+	}
+	a.heads[r] = append(a.heads[r], Stmt{Op: ORequire, Claim: c, Args: vs})
+}
+
+func (a *asking) at(r *Region, c *Claim, vs ...V) {
+	if a.ends == nil {
+		a.ends = map[*Region][]Stmt{}
+	}
+	a.ends[r] = append(a.ends[r], Stmt{Op: ORequire, Claim: c, Args: vs})
+}
+
+// answers is which of them are not answered yes.
+func (a *asking) answers(tg *emit.Target, g *Func) map[*Claim]bool {
+	if len(a.heads)+len(a.ends) == 0 {
+		return nil
+	}
+	stood := map[*Region][]Stmt{}
+	for _, m := range []map[*Region][]Stmt{a.heads, a.ends} {
+		for r := range m {
+			if _, had := stood[r]; !had {
+				stood[r] = r.Stmts
+				r.Stmts = slices.Concat(a.heads[r], r.Stmts, a.ends[r])
+			}
+		}
+	}
+	no := fitsOpen(tg, g)
+	for r, ss := range stood {
+		r.Stmts = ss
+	}
+	return no
 }
 
 // throughPis is each value of f through its πs and its ascriptions, which are the value.

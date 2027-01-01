@@ -317,7 +317,8 @@ func irPaths(source string) (layers, libs []string, err error) {
 // codec/hexlaw.oro on Go and windows (48..102, a digit), files/du.oro; the rest is utf16law's numbers of a growing text's room, and expenses'. What would say it is the wholly written table, as wholefill's.
 // 10045: a table filled and closed is no longer copied (copyfree-2027-01-01), and its copy's type said once what is now owed where each is read: graph/freight.oro, 5 more on each of three targets. The rest is
 // win/ink.oro's and win/picture.oro's, which give back what they draw with now and have lines they had not.
-const mostOwed = 10045
+// 10087: examples/big/stein.oro brings 42 on windows, where its numbers said to be above 0 have their halving written out in `odd` and `gcd`: a digit read of a number of any size (ends-2027-01-01).
+const mostOwed = 10087
 
 func countEmittedN(outs []outcome) int {
 	n := 0

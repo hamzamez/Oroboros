@@ -698,6 +698,7 @@ var readByAPerson = map[string]string{
 	"WTSQuerySessionInformationA":       "a block it makes, which WTSFreeMemory gives back, read here at its address",
 	"EvtNext":                           "handles written one after another, of which the target asks for one",
 	"WinVerifyTrust":                    "a struct whose text is behind an address, which its page says it reads",
+	"D3DCompile":                        "its macros, which end at an empty one, and who opens what its text includes: its page lets both be NULL, and both are",
 	"EnumSystemCodePagesA":              "its page has it call the function for each, and answer after the last",
 	"Wow64DisableWow64FsRedirection":    "a value through a pointer to an address, which its page says is nothing but what Wow64RevertWow64FsRedirection is given",
 }

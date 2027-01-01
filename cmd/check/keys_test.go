@@ -534,6 +534,8 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		{`gauntlet/stdlib/winhdr/fn.go: "// left out, "`, "J the generator writes"},
 		{`gauntlet/stdlib/winhdr/fn.go: "// "`, "J the generator writes"},
 		{`gauntlet/stdlib/winhdr/freed.go: "// "`, "J the generator writes"},
+		{`gauntlet/stdlib/win32d3d11_test.go: "// ---- drafted off"`, "J the generator writes"},
+		{`gauntlet/stdlib/winhdr/classes.go: "//[^\\n]*"`, "a C header's comments"},
 		{`cmd/check/quotes.go: "// gone"`, "the endings step's, which reads every file and is never reused"},
 		{`cmd/build/win_link_test.go: "//other.example/z"`, "a link with no scheme"},
 		{`ir/changed_test.go: "//[^\\n]*"`, "a program's comments, blanked before its claims are mutated"},

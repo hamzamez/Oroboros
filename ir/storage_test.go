@@ -46,7 +46,7 @@ func TestATablesStorageIsItsLayout(t *testing.T) {
 		// files-2026-11-16): a table whose elements are proven bytes is held in
 		// bytes and allocated so, one past the byte in words
 		{"a Boolean table", "export fn f(n ∈ 1..100) (Bool) { var t := array { false : _ ∈ 0..n-1 }; t[0] := true; t[n - 1] }", 1},
-		{"a table of bytes", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n; t[n - 1] }", 1},
+		{"bytes in a table", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n; t[n - 1] }", 1},
 		{"a table of words", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 2^40; t[n - 1] }", 8},
 		{"a table of 32-bit words", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[n - 1] }", 4},
 		{"an array literal of bytes", "export fn f(n ∈ 0..1) (Int) { t = array { n + 5, 6, 7 }; t[n] }", 1},

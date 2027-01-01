@@ -1368,6 +1368,12 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 				return fmt.Errorf("%s: a library fragment does not parse, so nothing it provides "+
 					"exists: %w", fp, err)
 			}
+			// WHAT STANDS OUTSIDE THE BRACES IS OF NO TARGET, and was read and then forgotten: a `window` of a name that is nowhere, a `link`, a `triple` (the raylib session's wall 59)
+			for _, form := range forms {
+				if _, ok := form.(core.ModuleForm); !ok && !PlantOutsideForgotten {
+					return outsideProvides(form, fp)
+				}
+			}
 			found = append(found, libFragment{di, fp, pkg, forms})
 			return nil
 		})
@@ -1376,6 +1382,21 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 		}
 	}
 	return found, misplaced, nil
+}
+
+// PlantOutsideForgotten reads what a library's file says outside its `provides` and forgets it, as before (TestALibrarySaysItsCallsWait).
+var PlantOutsideForgotten bool
+
+// outsideProvides refuses a form that a library's file has outside its `provides`, and says where it goes.
+func outsideProvides(form core.TargetForm, fp string) error {
+	f, ok := form.(core.SettingForm)
+	switch {
+	case ok && (f.Word == "window" || f.Word == "console"):
+		return fmt.Errorf("%s: `%s` stands outside the `provides`, where it is not said of which target it is: write it inside the braces, before the calls it names", fp, f.Word)
+	case ok:
+		return fmt.Errorf("%s: `%s` is a target's, and a library says only what its own modules are: it is written in the target's own file", fp, f.Word)
+	}
+	return fmt.Errorf("%s: a form stands outside the `provides`, where it is of no target: a library says of a target what is inside the braces", fp)
 }
 
 // LibraryWalks counts the walks, so a test can see one serve a whole chain (TestALoadWalksTheLibraryOnce).
@@ -4096,11 +4117,34 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 		case core.LayoutForm:
 			frag.declareLayout(f, qualify(mod, f.Name))
+		case core.SettingForm:
+			if err := declareModulesCalls(f, frag, mod, path); err != nil {
+				return err
+			}
 		case core.ModuleForm:
 			return fmt.Errorf("%s: `provides` belongs to no module: a fragment is a file's own form", path)
 		default:
 			return fmt.Errorf("%s: module %s holds a form of the target's model, which is written outside every module", path, mod)
 		}
+	}
+	return nil
+}
+
+// declareModulesCalls records which of a module's own calls wait for a window's messages, and which use the console (ADR 0264, item 5). A LIBRARY'S DLL MAY DO THE WAITING: raylib's does, so no program of it calls GetMessageA, and each opened a
+// console. The line stands in the module because there it is said of which target it is, and a library says what its own modules are and no other's (ADR 0184).
+func declareModulesCalls(f core.SettingForm, frag *Target, mod, path string) error {
+	of := map[string]*[]string{"window": &frag.WindowCalls, "console": &frag.ConsoleCalls}[f.Word]
+	if of == nil {
+		return fmt.Errorf("%s: `%s` is of a target and of none of its modules: it is written in the target's own file, outside every module", path, f.Word)
+	}
+	for _, n := range f.Args {
+		if !strings.Contains(n, ".") {
+			n = qualify(mod, n)
+		}
+		if m := n[:strings.LastIndex(n, ".")]; m != mod {
+			return fmt.Errorf("%s: `%s` in module %s names a call of its own, and %s is %s's", path, f.Word, mod, core.ShowName(n), m)
+		}
+		*of = append(*of, n)
 	}
 	return nil
 }

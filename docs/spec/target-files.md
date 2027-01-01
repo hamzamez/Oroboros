@@ -48,6 +48,7 @@ module go/encoding/hex {
 | `set int32 = -2^31..2^31-1` | a name for a set |
 | `fn f(…) (R) clauses { host … }` | a host's operation (§3) |
 | `fn f(…) (R) { e }` | an operation the target makes, in the language |
+| `window f`, `console g` | which of the module's own calls wait for a window's messages, and which use the console: a library's `provides` says it here ([ADR 0264](../decisions/0264-a-windows-program-opens-no-console.md), item 5) |
 | `MaxRune ∈ set { 1114111 } = host "utf8.MaxRune"` | a host's constant |
 | `fn size(a ∈ S) (0..2^63-1)` | a fact's name, known only where a host gives it |
 | `module Builder { … }`, `axiom Builder ⊆ Writer` | a set's operations, another's with them |

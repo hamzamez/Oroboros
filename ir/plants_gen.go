@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1243 planted faults, registered so that a memo can key on the active ones.
+// 1242 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -726,7 +726,6 @@ func init() {
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
 		"PlantOneRound":                     &PlantOneRound,
 		"PlantOneVersion":                   &PlantOneVersion,
-		"PlantOneWalk":                      &PlantOneWalk,
 		"PlantOnlyHostsKeep":                &PlantOnlyHostsKeep,
 		"PlantOnlyProvenSets":               &PlantOnlyProvenSets,
 		"PlantOnlyValuesAsk":                &PlantOnlyValuesAsk,
@@ -779,6 +778,7 @@ func init() {
 		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
 		"PlantPastValueAlive":               &PlantPastValueAlive,
+		"PlantPathsNeverMeet":               &PlantPathsNeverMeet,
 		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
 		"PlantPiForgetsItsWindow":           &PlantPiForgetsItsWindow,
@@ -863,7 +863,6 @@ func init() {
 		"PlantReadByItsArm":                 &PlantReadByItsArm,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
 		"PlantReadWhileChanged":             &PlantReadWhileChanged,
-		"PlantReadingDecides":               &PlantReadingDecides,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantReceivedDigitsSigned":         &PlantReceivedDigitsSigned,
 		"PlantReceivedGivenUp":              &PlantReceivedGivenUp,

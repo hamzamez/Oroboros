@@ -207,10 +207,10 @@ func (t *takenCtx) takenWhere(at loc, v V) *TakesWhere {
 		if ty := t.f.Types[tag]; tag == v || ty != "int" && !strings.HasPrefix(ty, "int ") {
 			continue
 		}
-		for _, coarse := range []bool{true, false} { // as pathsOf
-			t.probe, t.when, t.answer, t.coarse = &givenEnds{}, nil, tag, coarse
+		for _, meets := range []bool{true, false} { // as pathsOf
+			t.probe, t.when, t.answer, t.meets = &givenEnds{}, nil, tag, meets && !PlantPathsNeverMeet
 			err := t.pathsKnowing(at, v, nil, "what it is given to give up")
-			t.coarse = false
+			t.meets = false
 			p := t.probe
 			if err != nil || !p.takes || !p.keeps {
 				continue

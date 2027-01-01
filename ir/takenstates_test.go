@@ -158,7 +158,7 @@ func roundsText(k int) string {
 }
 
 // THE CHOICES OF A ROUND ARE FORGOTTEN FIRST, where the loop holds what was given and ends it after: k cells written in the round, all read by what says whether another comes, are not 2^k states.
-func TestALoopsChoicesAreForgottenFirst(t *testing.T) {
+func TestPathsThatLeaveItAlikeAreOne(t *testing.T) {
 	planted.Beside(t)
 	tg := llvmTarget(t)
 	states := func(k int) int {
@@ -175,9 +175,9 @@ func TestALoopsChoicesAreForgottenFirst(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantOneWalk = true
+	PlantPathsNeverMeet = true
 	a, b := states(4), states(8)
-	PlantOneWalk = false
+	PlantPathsNeverMeet = false
 	if b < 8*a {
 		t.Errorf("walked once, 4 cells take %d states and 8 take %d: the test sees nothing", a, b)
 	}
@@ -421,10 +421,10 @@ func TestWhatIsHeldOverChoicesIsWalkedOnce(t *testing.T) {
 		return
 	}
 	PlantLoopsEndUnseen = true
-	PlantOneWalk = true // the walk that knows less first ends it too, for what is held here needs none of the loops' ends
+	PlantPathsNeverMeet = true // the walk that knows less first ends it too, for what is held here needs none of the loops' ends
 	a, b := states(5), states(8)
 	PlantLoopsEndUnseen = false
-	PlantOneWalk = false
+	PlantPathsNeverMeet = false
 	if b < 5*a {
 		t.Errorf("each loop one that may come to no end, 5 choices are walked in %d states and 8 in %d", a, b)
 	}
@@ -475,9 +475,9 @@ func TestWhatChoosesAReadingIsForgotten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantReadingDecides = true
+	PlantPathsNeverMeet = true
 	a, b := of(4), of(8)
-	PlantReadingDecides = false
+	PlantPathsNeverMeet = false
 	if b < 8*a {
 		t.Errorf("what chose the reading remembered, 4 numbers are walked in %d states and 8 in %d: the test sees nothing", a, b)
 	}

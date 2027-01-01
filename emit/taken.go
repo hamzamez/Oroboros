@@ -215,13 +215,40 @@ func hostKind(ty string) bool {
 	return !strings.Contains(ty, " ")
 }
 
-// takenKey is the target's cache of who takes each kind.
-type takenKey struct{}
+// takenKey is the target's cache of who takes each set, and takenOf that of who takes a kind.
+type (
+	takenKey struct{}
+	takenOf  struct{ kind string }
+)
 
-// TakenBy are the calls that take a kind, `where p ↦ _` of a parameter p of it, in order.
+// PlantTakenExactly looks for who takes a kind among the calls of that kind's name alone, as before (TestAnEndOfAWiderSetIsAnEnd).
+var PlantTakenExactly bool
+
+// TakenBy are the calls that take a kind, in order: `where p ↦ _` of a parameter p whose set the kind is in. WHAT ENDS A SET ENDS EACH KIND IN IT (drawdelete-2027-01-01): a call that closes any of four is the end of each.
 func (tg *Target) TakenBy(kind string) []string {
+	takers := tg.takers()
+	if PlantTakenExactly {
+		return takers[kind]
+	}
+	if v, ok := tg.Cache().Load(takenOf{kind}); ok {
+		return v.([]string)
+	}
+	var out []string
+	for set, ns := range takers {
+		if tg.Subsumes(kind, set) {
+			out = append(out, ns...)
+		}
+	}
+	sort.Strings(out)
+	out = slices.Compact(out)
+	tg.Cache().Store(takenOf{kind}, out)
+	return out
+}
+
+// takers are the calls that take a parameter, by its set.
+func (tg *Target) takers() map[string][]string {
 	if v, ok := tg.Cache().Load(takenKey{}); ok {
-		return v.(map[string][]string)[kind]
+		return v.(map[string][]string)
 	}
 	out := map[string][]string{}
 	for n, p := range tg.Prims.All() {
@@ -244,7 +271,7 @@ func (tg *Target) TakenBy(kind string) []string {
 		sort.Strings(ns)
 	}
 	tg.Cache().Store(takenKey{}, out)
-	return out[kind]
+	return out
 }
 
 // EndedBy are those of TakenBy a refusal names: the calls a program may make after which nothing is owed. One that gives another in its place leaves as much owed as it found, and one a module keeps to itself is nobody's to call: of an

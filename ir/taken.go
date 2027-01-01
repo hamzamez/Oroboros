@@ -501,6 +501,34 @@ func (t *takenCtx) roots(v V) []V {
 	return out
 }
 
+// PlantAnswerIsItsArgument has what a call answers its program's to give up where what it was given is, as before (TestWhatACallAnswersIsNotGiven).
+var PlantAnswerIsItsArgument bool
+
+// owners are what v is, one of them on each path, for whether v is the function's to give up. TO HAVE x IS NOT TO HAVE f(x) (drawdelete-2027-01-01): what a call answers may be what it was given, and is read after that is
+// given up as that is (roots); but nothing says that it is, and only `ensure r ↦ _` says that it is the program's. So where roots goes on to the call's arguments, this stops at the call.
+func (t *takenCtx) owners(v V) []V {
+	if PlantAnswerIsItsArgument {
+		return t.roots(v)
+	}
+	var out []V
+	seen, todo := map[V]bool{v: true}, []V{v}
+	for len(todo) > 0 {
+		x := todo[0]
+		todo = todo[1:]
+		if g := t.w.def[x]; len(t.from[x]) == 0 || g != nil && g.Op == OCall && !t.w.itsArgument(g) {
+			out = append(out, x)
+			continue
+		}
+		for _, y := range t.from[x] {
+			if !seen[y] {
+				seen[y] = true
+				todo = append(todo, y)
+			}
+		}
+	}
+	return out
+}
+
 // known refuses a taking of what no call gave, or gave of another object.
 func (t *takenCtx) known(s *Stmt) error {
 	p, _ := t.tg.Prims.Get(s.Name)
@@ -509,8 +537,7 @@ func (t *takenCtx) known(s *Stmt) error {
 			continue
 		}
 		x := core.Spell(paramName(p, i))
-		rs := t.roots(a)
-		for _, r := range rs {
+		for _, r := range t.owners(a) {
 			g := t.w.def[r]
 			if g != nil && (g.Op == OZero || g.Op == OCall && strings.HasPrefix(g.Name, "#null:")) {
 				continue // 'none's payload, which stands for nothing and is read on no path (sums.md): a program writes no zero of a host's kind, and what gives one up is under the test that it is there
@@ -574,6 +601,14 @@ func (t *takenCtx) one(a, b V) bool {
 // PlantNullsApart takes each NULL for another object, as before (TestADeviceContextIsGivenBack).
 var PlantNullsApart bool
 
+// private reports a call that its module keeps to itself and that is no function of the host's.
+func (t *takenCtx) private(s *Stmt) bool {
+	name := emit.CallOf(strings.TrimPrefix(s.Name, "#host:"))
+	p, ok := t.tg.Prims.Get(s.Name)
+	i := strings.LastIndexByte(name, '.')
+	return ok && p.CSym == "" && i > 0 && t.tg.Hides(name[:i], name[i+1:]) && !PlantPrivateNamed
+}
+
 // named is a call as a program knows it: a declaration its module keeps to itself is called by the host's function it is, which the program's writer may look up, `GetStdHandle` for windows/processenv's private `standard` (the book's finding 393).
 func (t *takenCtx) named(s *Stmt) string {
 	if s != nil && s.Op == OCall && !PlantPrivateNamed {
@@ -608,6 +643,9 @@ var PlantPrivateNamed bool
 
 // whose says where a value no call gave comes from.
 func (t *takenCtx) whose(v V, made *Stmt) string {
+	for made != nil && made.Op == OCall && len(made.Args) == 1 && t.private(made) { // windowsx's own cast of what SelectObject answers: it is what was cast that the program wrote
+		v, made = made.Args[0], t.w.def[made.Args[0]]
+	}
 	for _, p := range t.f.Params {
 		if p == v {
 			return "its caller's"

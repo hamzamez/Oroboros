@@ -20,6 +20,9 @@ var PlantPlainNoOption bool
 // (TestAPlainValueStandsForSomeOfIt).
 var PlantPlainInAnyOption bool
 
+// PlantOptionOfItsKind puts 'some for a value of T's own kind alone, and none for one of a kind in it, as before (TestAValueOfAKindWithinStandsForSomeOfIt).
+var PlantOptionOfItsKind bool
+
 // embedded is an argument at a parameter of set ty: 'some of it where ty is Option(T) and it is a value of T.
 func (e *ev) embedded(v Val, ty string) Val {
 	if x, ok := e.asProduct(v, ty); ok {
@@ -47,7 +50,8 @@ func (e *ev) embedded(v Val, ty string) Val {
 			return v
 		}
 	}
-	if have != "" && want != "" && have != want && !(have == "int" && want == "num") && !(have == "record" && want == "tuple") {
+	// a kind in T is a value of T (drawdelete-2027-01-01): a context made is a device's context
+	if have != "" && want != "" && have != want && (PlantOptionOfItsKind || !e.tg.Subsumes(have, want)) && !(have == "int" && want == "num") && !(have == "record" && want == "tuple") {
 		return v // no value of T, and the refusal is of what was written
 	}
 	return e.apply(e.global(core.SomeName()), []Val{v})

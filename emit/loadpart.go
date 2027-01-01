@@ -461,6 +461,7 @@ type reached struct {
 	takers  []taker            // who takes each kind, and who gets a value out of it, of all the target
 	// elsewhere are, by a module, the axioms of its sets that stand in another's file
 	elsewhere map[string][]taker
+	within    map[string][]string // what an axiom of the target puts a set in, by their words
 	products  map[string][]string // a host's product to the modules that say it is one
 	named     map[string]bool     // the words of the program and of the declarations kept
 	did       *undo               // what it sets in the files, nil where nobody else reads them (Reads)
@@ -558,8 +559,9 @@ func (r *reached) keep(d *decl) {
 			given, put := reGiven.MatchString(says) && !PlantPartWithoutTakers, reAnyIn.MatchString(says) && !PlantPartWithoutGivers
 			if given || put {
 				wordsOf(says, func(w string) {
+					in := r.sets(w)
 					for _, t := range r.takers {
-						if t.kind == w && (t.out && put || !t.out && given) {
+						if (t.kind == w || given && slices.Contains(in, t.kind)) && (t.out && put || !t.out && given) {
 							r.path(t.module)
 							r.text(t.name, nil)
 						}
@@ -568,6 +570,20 @@ func (r *reached) keep(d *decl) {
 			}
 		})
 	}
+}
+
+// sets are those that the kind w is in, as the axioms of the whole target say.
+func (r *reached) sets(w string) (out []string) {
+	if PlantTakenExactly {
+		return nil
+	}
+	for todo := r.within[w]; len(todo) > 0; todo = todo[1:] {
+		if s := todo[0]; !slices.Contains(out, s) {
+			out = append(out, s)
+			todo = append(slices.Clone(todo), r.within[s]...)
+		}
+	}
+	return out
 }
 
 func (r *reached) path(p string) {
@@ -673,7 +689,7 @@ type basePart struct {
 
 // partBase is the target's, nil where it has no file of modules and so no part.
 func partBase(on *core.Folders, name string, dirs, libDirs []string) *basePart {
-	r := &reached{named: map[string]bool{}, products: map[string][]string{}, elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	r := &reached{named: map[string]bool{}, within: map[string][]string{}, products: map[string][]string{}, elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	base := sha256.New() // of what every program reads
 	var files []*partFile
 	var always, read []string
@@ -702,6 +718,10 @@ func partBase(on *core.Folders, name string, dirs, libDirs []string) *basePart {
 				for _, t := range takers {
 					if t.product {
 						r.products[t.kind] = append(r.products[t.kind], t.module)
+						continue
+					}
+					if t.within != "" {
+						r.within[t.kind] = append(r.within[t.kind], t.within)
 						continue
 					}
 					if t.above {

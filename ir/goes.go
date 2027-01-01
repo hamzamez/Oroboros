@@ -135,12 +135,12 @@ func yielded(r *Region) int {
 }
 
 func (w *goesTo) call(s *Stmt) {
-	p, ok := w.tg.Prims.Get(s.Name)
+	p, _ := w.tg.Prims.Get(s.Name)
 	for j, v := range s.Res {
 		if p.Gives(j) {
 			continue
 		}
-		if ok && !p.Pure && p.Kind == "stmt" && len(s.Args) > p.Value { // a statement's value is its argument
+		if w.itsArgument(s) {
 			w.flows(s.Args[p.Value:p.Value+1], s.Res[j:j+1])
 			continue
 		}
@@ -148,6 +148,12 @@ func (w *goesTo) call(s *Stmt) {
 			w.answers(a, v)
 		}
 	}
+}
+
+// itsArgument says that what s answers is what it was given: a host's statement, whose value is its argument.
+func (w *goesTo) itsArgument(s *Stmt) bool {
+	p, ok := w.tg.Prims.Get(s.Name)
+	return ok && !p.Pure && p.Kind == "stmt" && len(s.Args) > p.Value
 }
 
 // callText is a call as the program wrote it, for a message.

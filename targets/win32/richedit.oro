@@ -131,8 +131,9 @@ module windows/richedit {
         host expr call SendMessageA(w, 1082, scope, &cf) stdcall lib "user32"
     }
     // EM_FORMATRANGE (WM_USER + 57): the text of fr's range laid out in its rectangle on its device, drawn where draw is 1 and
-    // measured where 0; the index after the last character that fits
-    pub fn FormatRange(w ∈ RICHEDIT, draw ∈ minwindef.WPARAM, fr ∈ FORMATRANGE) (r ∈ minwindef.LRESULT) {
+    // measured where 0; the index after the last character that fits. Its page says that the control keeps "cached information" of the device until FormatRangeDone, and not that it keeps the device context: that is lent for the
+    // call, by rule E, and a program calls FormatRangeDone before it deletes the context, which is not asked of it
+    pub fn FormatRange(w ∈ RICHEDIT, draw ∈ minwindef.WPARAM, fr ∈ FORMATRANGE) (r ∈ minwindef.LRESULT) ensure fr' ↦ _ {
         host expr call SendMessageA(w, 1081, draw, &fr) stdcall lib "user32"
     }
     // EM_FORMATRANGE at NULL: what the control keeps of the layout is let go

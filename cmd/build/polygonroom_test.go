@@ -37,6 +37,7 @@ export fn main() {
     b = held()
     ignore(print.print_int(n))
     ignore(print.print_int(b - a))
+    ignore(wingdi.DeleteDC(dc))
 }
 `
 	more := func(out string, err error) int {
@@ -55,8 +56,8 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	const said = "where len(apt) <= 2^31-1 ensure apt' == apt && apt' ↦ _ { host expr call Polygon("
-	if kib := more(ranWith(t, changedTargets(t, "wingdi", said, "where len(apt) <= 2^31-1 ensure apt' == apt { host expr call Polygon("), src), nil); kib < 10240 {
+	const said = "where len(apt) <= 2^31-1 ensure apt' == apt && apt' ↦ _ && hdc' ↦ _ { host expr call Polygon("
+	if kib := more(ranWith(t, changedTargets(t, "wingdi", said, "where len(apt) <= 2^31-1 ensure apt' == apt && hdc' ↦ _ { host expr call Polygon("), src), nil); kib < 10240 {
 		t.Errorf("with the points taken to be kept the process holds only %d KiB more", kib)
 	}
 }

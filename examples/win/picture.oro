@@ -42,4 +42,7 @@ export fn main() {
     var h2 := header(32, 24)
     told("rows read", wingdi.GetDIBits(dc, large, 0, 24, twice, h2, 0))
     colors(twice)
+    ignore(wingdi.DeleteDC(dc))
+    ignore(windowsx.DeleteBitmap(large))
+    ignore(windowsx.DeleteBitmap(small))
 }

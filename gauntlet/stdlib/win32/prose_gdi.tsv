@@ -1,0 +1,218 @@
+# Who makes an object of GDI's, an icon or a metafile and has it to delete, who ends one, and who is lent it for the call: a page's own word, the table of its makers and enders (Win32's "GDI Objects"), or rule E of README.md, "What another function ends".
+commctrl.ImageList_Add	lent	hbmImage	its page: it copies the bitmap, which the caller deletes after
+commctrl.ImageList_Add	lent	hbmMask	its page: it copies the bitmap, which the caller deletes after
+commctrl.ImageList_AddMasked	lent	hbmImage	its page: it copies the bitmap, which the caller deletes after
+commctrl.ImageList_Draw	lent	hdcDst	its page: it is given the device context to work in, and says no word of its end
+commctrl.ImageList_DrawEx	lent	hdcDst	its page: it is given the device context to work in, and says no word of its end
+commctrl.ImageList_GetIcon	gives	-	its page: the caller destroys it by DestroyIcon
+commctrl.ImageList_Replace	lent	hbmImage	its page: it copies the bitmap, which the caller deletes after
+commctrl.ImageList_Replace	lent	hbmMask	its page: it copies the bitmap, which the caller deletes after
+commctrl.ImageList_ReplaceIcon	lent	hicon	its page: the icon is not saved, and can be destroyed after
+dsclient.DsGetIcon	gives	-	its page: the caller destroys it by DestroyIcon
+dwmapi.DwmSetIconicLivePreviewBitmap	lent	hbmp	its page: the caller retains the bitmap
+dwmapi.DwmSetIconicThumbnail	lent	hbmp	its page: the caller retains the bitmap
+olectl.OleIconToCursor	gives	-	its page: the caller deletes it by DestroyCursor
+olectl.OleIconToCursor	lent	hIcon	an icon, by rule E
+olectl.OleTranslateColor	lent	hpal	a palette, by rule E
+setupapi.SetupDiLoadClassIcon	gives	LargeIcon	its page: the caller destroys it by DestroyIcon
+setupapi.SetupDiLoadDeviceIcon	gives	hIcon	its page: the caller destroys it by DestroyIcon
+shellapi.DuplicateIcon	gives	-	its page: the caller destroys it by DestroyIcon
+shellapi.DuplicateIcon	lent	hIcon	an icon, by rule E
+shellapi.ExtractAssociatedIconA	gives	-	its page: the caller destroys it by DestroyIcon
+shellapi.ExtractAssociatedIconExA	gives	-	its page: the caller destroys it by DestroyIcon
+shellapi.ExtractIconA	gives	-	its page: the caller destroys it by DestroyIcon
+shellapi.ShellAboutA	lent	hIcon	an icon, by rule E
+shlobj_core.SHDefExtractIconA	gives	phiconLarge	its page: the caller destroys it by DestroyIcon
+shlobj_core.SHDefExtractIconA	gives	phiconSmall	its page: the caller destroys it by DestroyIcon
+uxtheme.DrawThemeText	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeTextEx	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeBackgroundRegion	gives	pRegion	its page: released by DeleteObject
+uxtheme.GetThemeFont	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeSysColorBrush	gives	-	its page: released by DeleteObject
+uxtheme.GetThemeTextExtent	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.HitTestThemeBackground	lent	hrgn	a region, by rule E
+wingdi.AngleArc	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.AnimatePalette	lent	hPal	a palette, by rule E
+wingdi.CheckColorsInGamut	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.CloseEnhMetaFile	kind	hdc ENHMETAFILEDC	its page: the context CreateEnhMetaFile made
+wingdi.CloseEnhMetaFile	takes	hdc	its page: it closes the context
+wingdi.CloseEnhMetaFile	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.CloseMetaFile	kind	hdc METAFILEDC	its page: the context CreateMetaFile made
+wingdi.CloseMetaFile	takes	hdc	its page: it closes the context
+wingdi.CloseMetaFile	gives	-	its page: the caller deletes it by DeleteMetaFile
+wingdi.ColorCorrectPalette	lent	hPal	a palette, by rule E
+wingdi.CopyEnhMetaFileA	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.CopyEnhMetaFileA	lent	hEnh	a metafile, by rule E
+wingdi.CopyEnhMetaFileW	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.CopyEnhMetaFileW	lent	hEnh	a metafile, by rule E
+wingdi.CopyMetaFileA	gives	-	its page: the caller deletes it by DeleteMetaFile
+wingdi.CopyMetaFileA	lent	#1	a metafile, by rule E
+wingdi.CopyMetaFileW	gives	-	its page: the caller deletes it by DeleteMetaFile
+wingdi.CopyMetaFileW	lent	#1	a metafile, by rule E
+wingdi.CreateBrushIndirect	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateColorSpaceA	gives	-	its page: the caller deletes it by DeleteColorSpace
+wingdi.CreateColorSpaceW	gives	-	its page: the caller deletes it by DeleteColorSpace
+wingdi.CreateDCA	kind	- MADEDC	its page: DeleteDC ends it, and ReleaseDC's that ReleaseDC does not
+wingdi.CreateDCA	gives	-	its page: the caller deletes it by DeleteDC
+wingdi.CreateDCW	kind	- MADEDC	its page: DeleteDC ends it, and ReleaseDC's that ReleaseDC does not
+wingdi.CreateDCW	gives	-	its page: the caller deletes it by DeleteDC
+wingdi.CreateDIBPatternBrush	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateDIBitmap	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateDiscardableBitmap	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateEllipticRgn	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateEllipticRgnIndirect	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateEnhMetaFileA	kind	- ENHMETAFILEDC	GDI Objects' table: a metafile's context, CloseEnhMetaFile ends it
+wingdi.CreateEnhMetaFileA	gives	-	GDI Objects' table: a metafile's context, CloseEnhMetaFile ends it
+wingdi.CreateEnhMetaFileW	kind	- ENHMETAFILEDC	GDI Objects' table: a metafile's context, CloseEnhMetaFile ends it
+wingdi.CreateEnhMetaFileW	gives	-	GDI Objects' table: a metafile's context, CloseEnhMetaFile ends it
+wingdi.CreateFontA	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateFontIndirectExA	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateFontIndirectExW	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateFontIndirectW	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateFontW	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateHalftonePalette	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateHatchBrush	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateICA	kind	- MADEDC	its page: DeleteDC ends it, and ReleaseDC's that ReleaseDC does not
+wingdi.CreateICA	gives	-	its page: the caller deletes it by DeleteDC
+wingdi.CreateICW	kind	- MADEDC	its page: DeleteDC ends it, and ReleaseDC's that ReleaseDC does not
+wingdi.CreateICW	gives	-	its page: the caller deletes it by DeleteDC
+wingdi.CreateMetaFileA	kind	- METAFILEDC	GDI Objects' table: a metafile's context, CloseMetaFile ends it
+wingdi.CreateMetaFileA	gives	-	GDI Objects' table: a metafile's context, CloseMetaFile ends it
+wingdi.CreateMetaFileW	kind	- METAFILEDC	GDI Objects' table: a metafile's context, CloseMetaFile ends it
+wingdi.CreateMetaFileW	gives	-	GDI Objects' table: a metafile's context, CloseMetaFile ends it
+wingdi.CreatePatternBrush	gives	-	its page: "You can delete a pattern brush", by DeleteObject
+wingdi.CreatePatternBrush	lent	hbm	its page and DeleteObject's: the brush and its bitmap are deleted each by itself
+wingdi.CreatePen	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreatePenIndirect	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreatePolygonRgn	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateRectRgn	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateRectRgnIndirect	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateRoundRectRgn	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.CreateSolidBrush	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.DPtoLP	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.DeleteColorSpace	takes	hcs	its page: it destroys the color space
+wingdi.DeleteEnhMetaFile	takes	hmf	its page: it deletes the metafile's handle
+wingdi.DeleteMetaFile	takes	hmf	its page: it deletes the metafile
+wingdi.ENHMETAFILEDC	sub	windef.HDC	CreateEnhMetaFile's page: a device context, drawn on as any
+wingdi.EqualRgn	lent	hrgn1	a region, by rule E
+wingdi.EqualRgn	lent	hrgn2	a region, by rule E
+wingdi.ExtCreatePen	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.ExtCreateRegion	gives	-	GDI Objects' table: a region it makes, DeleteObject destroys
+wingdi.ExtSelectClipRgn	lent	hrgn	its page: "Only a copy" is used, and the region can be deleted
+wingdi.FrameRgn	lent	hrgn	a region, by rule E
+wingdi.FrameRgn	lent	hbr	a brush, by rule E
+wingdi.GdiGradientFill	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetBitmapBits	lent	hbit	a bitmap, by rule E
+wingdi.GetBitmapDimensionEx	lent	hbit	a bitmap, by rule E
+wingdi.GetCharABCWidthsA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharABCWidthsFloatA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharABCWidthsFloatW	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharABCWidthsI	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharWidth32A	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharWidthA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharWidthI	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetCharWidthW	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetClipRgn	lent	hrgn	its page: what the handle names is made a copy
+wingdi.GetDIBColorTable	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetEnhMetaFileA	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.GetEnhMetaFileBits	lent	hEMF	a metafile, by rule E
+wingdi.GetEnhMetaFileDescriptionA	lent	hemf	a metafile, by rule E
+wingdi.GetEnhMetaFileDescriptionW	lent	hemf	a metafile, by rule E
+wingdi.GetEnhMetaFileHeader	lent	hemf	a metafile, by rule E
+wingdi.GetEnhMetaFilePaletteEntries	lent	hemf	a metafile, by rule E
+wingdi.GetEnhMetaFilePixelFormat	lent	hemf	a metafile, by rule E
+wingdi.GetEnhMetaFileW	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.GetGlyphIndicesA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetKerningPairsA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetLogColorSpaceA	lent	hColorSpace	a color space, by rule E
+wingdi.GetLogColorSpaceW	lent	hColorSpace	a color space, by rule E
+wingdi.GetMetaFileBitsEx	lent	hMF	a metafile, by rule E
+wingdi.GetMetaRgn	lent	hrgn	its page: what the handle names is made a copy
+wingdi.GetMiterLimit	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetNearestPaletteIndex	lent	h	a palette, by rule E
+wingdi.GetObjectType	lent	h	an object, by rule E
+wingdi.GetObjectW	kind	h windef.HGDIOBJ	its page: a bitmap, a palette, a brush, a pen or a font
+wingdi.GetObjectW	lent	h	an object, by rule E
+wingdi.GetPaletteEntries	lent	hpal	a palette, by rule E
+wingdi.GetRandomRgn	lent	hrgn	its page: what the handle names is made a copy
+wingdi.GetRgnBox	lent	hrgn	a region, by rule E
+wingdi.GetSystemPaletteEntries	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetTextExtentExPointI	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetTextExtentPointI	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GetWinMetaFileBits	lent	hemf	a metafile, by rule E
+wingdi.GetWorldTransform	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.GradientFill	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.InvertRgn	lent	hrgn	a region, by rule E
+wingdi.LPtoDP	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.MADEDC	sub	windef.HDC	CreateCompatibleDC's page: a device context, drawn on as any
+wingdi.METAFILEDC	sub	windef.HDC	CreateMetaFile's page: a device context, drawn on as any
+wingdi.MaskBlt	lent	hbmMask	a bitmap, by rule E
+wingdi.OffsetRgn	lent	hrgn	a region, by rule E
+wingdi.PathToRegion	gives	-	its page: the caller deletes it by DeleteObject
+wingdi.PlayEnhMetaFile	lent	hmf	a metafile, by rule E
+wingdi.PlayMetaFile	lent	hmf	a metafile, by rule E
+wingdi.PlgBlt	lent	hdcDest	its page: it is given the device context to work in, and says no word of its end
+wingdi.PlgBlt	lent	hdcSrc	its page: it is given the device context to work in, and says no word of its end
+wingdi.PlgBlt	lent	hbmMask	a bitmap, by rule E
+wingdi.PolyBezier	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.PolyBezierTo	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.PolyDraw	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.Polygon	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.Polyline	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.PolylineTo	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.PtInRegion	lent	hrgn	a region, by rule E
+wingdi.RectInRegion	lent	hrgn	a region, by rule E
+wingdi.ResizePalette	lent	hpal	a palette, by rule E
+wingdi.SelectObject	lent	h	SelectObject's page and DeleteObject's: the context has it until another is selected, and it is deleted then
+wingdi.SelectPalette	lent	hPal	as SelectObject: the context has it until another is selected
+wingdi.SetBitmapBits	lent	hbm	a bitmap, by rule E
+wingdi.SetBitmapDimensionEx	lent	hbm	a bitmap, by rule E
+wingdi.SetColorSpace	lent	hcs	as SelectObject: the context has it until another is set
+wingdi.SetDIBColorTable	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.SetEnhMetaFileBits	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.SetMetaFileBitsEx	gives	-	its page: the caller deletes it by DeleteMetaFile
+wingdi.SetMiterLimit	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.SetPaletteEntries	lent	hpal	a palette, by rule E
+wingdi.SetRectRgn	lent	hrgn	a region, by rule E
+wingdi.SetWinMetaFileBits	gives	-	its page: the caller deletes it by DeleteEnhMetaFile
+wingdi.SetWorldTransform	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+wingdi.UnrealizeObject	lent	h	an object, by rule E
+wingdi.wglCopyContext	lent	#1	a rendering context, by rule E
+wingdi.wglCopyContext	lent	#2	a rendering context, by rule E
+wingdi.wglCreateContext	gives	-	its page: the caller disposes of it by wglDeleteContext
+wingdi.wglCreateLayerContext	gives	-	its page: the caller disposes of it by wglDeleteContext
+wingdi.wglDeleteContext	takes	#1	its page: it deletes the rendering context
+wingdi.wglDescribeLayerPlane	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglMakeCurrent	lent	#2	wglDeleteContext's page: one that is current is made not so, and deleted
+wingdi.wglShareLists	lent	#1	a rendering context, by rule E
+wingdi.wglShareLists	lent	#2	a rendering context, by rule E
+winuser.CopyIcon	gives	-	its page: the caller destroys it by DestroyIcon
+winuser.CopyIcon	lent	hIcon	an icon, by rule E
+winuser.CreateCaret	lent	hBitmap	its page: the program destroys it, once the caret is destroyed
+winuser.CreateIconIndirect	gives	-	its page: the caller destroys it by DestroyIcon
+winuser.CreateIconIndirect	lent	piconinfo	its page: the system copies the two bitmaps, which the caller deletes
+winuser.DestroyCursor	takes	hCursor	its page: it destroys the cursor
+winuser.DestroyIcon	takes	hIcon	its page: it destroys the icon
+winuser.DrawStateA	lent	hbrFore	a brush, by rule E
+winuser.GetDCEx	takes	hrgnClip	its page: the system assumes ownership of the region, and deletes it
+winuser.GetDCEx	gives	-	its page: ReleaseDC must be called
+winuser.GetIconInfo	gives	piconinfo.hbmMask	its page: the caller deletes these bitmaps
+winuser.GetIconInfo	gives	piconinfo.hbmColor	its page: the caller deletes these bitmaps
+winuser.GetIconInfo	lent	hIcon	an icon, by rule E
+winuser.GetTabbedTextExtentA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+winuser.GetUpdateRgn	lent	hRgn	a region, by rule E
+winuser.GetWindowDC	gives	-	its page: ReleaseDC must be called
+winuser.GetWindowRgn	lent	hRgn	a region, by rule E
+winuser.GrayStringA	lent	hBrush	a brush, by rule E
+winuser.InvalidateRgn	lent	hRgn	a region, by rule E
+winuser.LoadBitmapA	gives	-	its page: the caller deletes it by DeleteObject
+winuser.RedrawWindow	lent	hrgnUpdate	a region, by rule E
+winuser.ScrollDC	lent	hrgnUpdate	a region, by rule E
+winuser.ScrollWindowEx	lent	hrgnUpdate	a region, by rule E
+winuser.SetCursor	lent	hCursor	DestroyCursor's page: it is not destroyed while in use, and so after another is set
+winuser.SetMenuItemBitmaps	lent	hBitmapUnchecked	its page: the program destroys it, once the menu is destroyed
+winuser.SetMenuItemBitmaps	lent	hBitmapChecked	its page: the program destroys it, once the menu is destroyed
+winuser.SetSystemCursor	takes	hcur	its page: the system destroys the cursor, which is not one of LoadCursor's
+winuser.SetWindowRgn	takes	hRgn	its page: the system owns the region after, and deletes it
+winuser.TabbedTextOutA	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+winuser.ValidateRgn	lent	hRgn	a region, by rule E

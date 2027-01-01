@@ -46,7 +46,7 @@ func TestADeterminedFieldIsTheDeclarations(t *testing.T) {
 		"    ignore(print.print_int(ok))\n    ignore(print.print_int(m.dwMemoryLoad))\n" +
 		"    ignore(print.print_int(m.ullTotalPhys / 1048576))\n" +
 		"    var pd := zero(commdlg.PRINTDLGA) with { Flags : 1024 }\n" +
-		"    r = commdlg.PrintDlgA(pd)\n" +
+		"    r = commdlg.PrintDlgA_null(pd)\n" +
 		"    ignore(print.print_int(r))\n    ignore(print.print_int(commdlg.CommDlgExtendedError()))\n}\n"
 	for _, target := range []string{"windows", "windows32"} {
 		n := numbers(t, src, target, 5)

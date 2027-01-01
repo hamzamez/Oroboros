@@ -334,7 +334,7 @@ On Go a table of `num.F32` is a `[]float64` as well. On Windows it is what C cal
 ```
 
 So a table of a million floats takes four megabytes there and not eight, and it can be handed to a
-C function that asks for a `float *` as it stands. [Chapter 63](c.md) does that.
+C function that asks for a `float *` as it stands. [Chapter 74](c.md) does that.
 
 ### One function for any kind of table
 

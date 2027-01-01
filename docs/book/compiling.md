@@ -365,7 +365,7 @@ below has an `int` parameter, since `n` fits one, and a `long` result, since the
 `Int`.
 
 **6. Printing.** One printer per host writes the IR as that host's source. Four are the compiler's own. A target
-may name another, a program in this language, which [chapter 61](printer.md) writes:
+may name another, a program in this language, which [chapter 69](printer.md) writes:
 
 <!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
@@ -568,7 +568,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is [chapter 63](c.md) [§63.10](c.md#your-own-functions-called-from-c)'s.
+**Windows.** A function exported for C callers is [chapter 74](c.md) [§77.4](windows-calls.md#your-own-functions-called-from-c)'s.
 
 ## 0.6 A project of your own
 

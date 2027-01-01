@@ -423,7 +423,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-[Chapter 63](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
+[Chapter 74](c.md) needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -611,7 +611,7 @@ Compare first and convert when a text is needed.
 What is compared must still be one kind of thing. A host's string and a number are refused as
 [chapter 4](choice.md)'s `true == 1` was, and so are two of a host's sets that have no value in common.
 
-[Chapter 60](targets.md) is about writing those declarations.
+[Chapter 64](targets.md) is about writing those declarations.
 
 ## What to remember
 

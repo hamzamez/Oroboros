@@ -116,14 +116,29 @@ examples stay in their chapters for now, "What is not here" of Tuples and varian
 | 55 | [State machines](machines.md) | a state and a step; the states are a set; a claim every step keeps; true and still not kept; not stuck |
 | 56 | [Every run at once](runs.md) | every run at once; one machine for another; every state searched, while compiling; it gets there |
 | | **4. Larger designs** | |
-| 57 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; a text of any value, written once |
-| 58 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar; a block that holds the program's expressions |
-| 59 | [Processes](processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends; a program run in another of its orders |
+| 57 | [A function for every set](every-set.md) | `case S`, an arm for each way a set is made; a function that calls itself at a part's set; the text of any value |
+| 58 | [Other functions for every set](every-set-more.md) | other functions for every set; a claim owed by each; what it costs, and what a set cannot say |
+| 59 | [Notations](notations.md) | a keyword and a block of text, computed while compiling; a notation of your own; a text that is wrong |
+| 60 | [Grammars](grammars.md) | a grammar is a notation that makes notations; JSON in nine lines; a block that holds the program's names |
+| 61 | [Processes](processes.md) | a function running on its own; `start`, `send`, `receive`; a death that touches no one else; a supervisor |
+| 62 | [Time](time.md) | a message for later; to wait is to send yourself a message; what time it is; a message from outside |
+| 63 | [What is proven of processes](process-proofs.md) | what is proven of a process; one process for each prime; a room; one meaning, many runs |
 | | **5. Hosts and targets** | |
-| 60 | [Targets](targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 61 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; what it is handed, what it answers, and that it is believed |
-| 62 | [Memory](memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, an answer that holds a table, reading `↦`, and an object the compiler ends |
-| 63 | [Calling C](c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text, and a BSTR the compiler frees; what a program owes when it ends; a handle that has to be closed, and what another function ends; an export as a C function |
+| 64 | [Targets](targets.md) | what `io.print_line` is; the anatomy of a declaration; writing one; one name on several hosts |
+| 65 | [A declaration is believed](declarations.md) | a declaration is believed, and what that has cost; `pure`; the four targets |
+| 66 | [A function the host calls](callbacks.md) | a function of the program's that a host calls during one call |
+| 67 | [Functions the host keeps, and objects](kept.md) | a function the host keeps; an object the host calls, a record of functions; Go's goroutines and channels |
+| 68 | [What else a target says](target-says.md) | a value whose type the host reads; a double that may be no number; a host that throws; options as a record |
+| 69 | [A target of your own](printer.md) | a target's file names its printer, a program in the language; the IR's text as words; one line of C for one value |
+| 70 | [The printer, finished](printer-more.md) | what is open; a loop; the target's own names; running it; a printer is believed |
+| 71 | [Memory](memory.md) | a value that changed; nothing changes under a name; the cheapest memory is none; lending two parts of one buffer |
+| 72 | [Memory a host gives you](host-memory.md) | a host's answer is a window; what a host does with what you give it; an answer that holds what it was given |
+| 73 | [Reading `↦`](points-to.md) | reading `↦` on a declaration and on your own function; when memory is given back; the three questions |
+| 74 | [Calling C](c.md) | a C function by its prototype; a string for C; a handle is a type of its own |
+| 75 | [A struct is a record](structs.md) | a struct is a record with C's layout; a buffer, an array, a struct, a list of strings, a pointer that may be `NULL` inside one |
+| 76 | [Structs and tables that C writes](c-tables.md) | a struct C answers; C's `float`; a table is C's array, of numbers or of structs |
+| 77 | [Functions Windows calls](windows-calls.md) | one function, many messages; a window procedure; a function Windows calls during one call; your own functions called from C |
+| 78 | [Text from Windows](windows-text.md) | text from Windows; the clipboard; a handle that has to be closed; UTF-16; a text the compiler frees |
 | | **Reference** | |
 | | [Coming from another language](languages.md) | what other languages do about each chapter's subject |
 | | [What is not built, and the decisions](not-built.md) | for each chapter: what is not here, what is not built yet, and the decisions behind what is |

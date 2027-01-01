@@ -320,8 +320,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size ([chapter 63](c.md),
-[§63.10](c.md#your-own-functions-called-from-c), has the
+a Windows program's callers are C's, and C has no integer of any size ([chapter 74](c.md),
+[§77.4](windows-calls.md#your-own-functions-called-from-c), has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->

@@ -591,7 +591,7 @@ oro: square, line 3: its parameter n ∈ Int is any integer, and an entry point 
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. [Chapter 63](c.md) says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. [Chapter 74](c.md) says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -945,8 +945,8 @@ func TourMain() {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. [Chapter 60](targets.md) is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. [Chapter 63](c.md) is the one function
+outlives the call. [Chapter 64](targets.md) is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. [Chapter 74](c.md) is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1899,7 +1899,7 @@ func NotationMain() {
 its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
 the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
-and one for a grammar, `grammar.peg { … }` ([chapter 58](notations.md)).
+and one for a grammar, `grammar.peg { … }` ([chapter 59](notations.md)).
 
 ## What to remember
 

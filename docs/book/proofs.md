@@ -246,7 +246,7 @@ not a digit
 ```
 
 `o == 'some(c - 48)` is [chapter 11](data.md)'s equality of variants, the tag and then what it carries, used
-as a claim. [Chapter 60](targets.md) meets the same shape on a host's function, where "no error" has to mean
+as a claim. [Chapter 64](targets.md) meets the same shape on a host's function, where "no error" has to mean
 "all of it was written".
 
 ## 46.3 `assert`

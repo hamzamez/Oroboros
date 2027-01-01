@@ -436,7 +436,7 @@ hardest to live with, because the result is code, and a reader must know what ea
 to before they can read the page.
 
 A notation here is deliberately less than a macro. It receives text and returns a *value*: a
-number, a table, a grammar. Where it asks for the program's expressions ([§58.9](notations.md#a-block-that-uses-the-program-s-names)), it is given their
+number, a table, a grammar. Where it asks for the program's expressions ([§60.3](grammars.md#a-block-that-uses-the-program-s-names)), it is given their
 values and never their names. It cannot make new control flow or bind a name, and the words around
 it mean what they always mean. What it shares with the compiler's own constructs is the two
 things that matter for text in another language: it is read while compiling, and what is wrong
@@ -474,13 +474,13 @@ every language has to have one, because the operating system is foreign to all o
 
 Two of those rows are close relatives.
 
-TypeScript's declaration files are this chapter's [§60.5](targets.md#a-declaration-is-believed). A `.d.ts` file states the types of
+TypeScript's declaration files are this chapter's [§65.1](declarations.md#a-declaration-is-believed). A `.d.ts` file states the types of
 a JavaScript library that was written without any, the compiler believes it, and a wrong
 one makes the type checker confidently wrong. The TypeScript community's answer is the
 same as this project's: write them carefully, keep them in one known place, and test them
 against the real library.
 
-Kotlin Multiplatform's `expect` and `actual` are [§60.4](targets.md#one-name-several-hosts): declare a name once, provide it
+Kotlin Multiplatform's `expect` and `actual` are [§64.4](targets.md#one-name-several-hosts): declare a name once, provide it
 per platform. The difference here is that the provided thing may be one line of host text,
 with no wrapper function left at run time. `io.print_line("hello")` on Go *is*
 `fmt.Println("hello")`, and nothing stands between them.
@@ -516,8 +516,8 @@ honest: making a target takes this book, a file of declarations, and a few hundr
 
 | language | who may write | reading too late | giving back |
 |---|---|---|---|
-| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults [§62.1](memory.md#a-value-that-changed) counted | by hand: `free` |
-| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as [§62.1](memory.md#a-value-that-changed) and a scanner's bytes show | a collector |
+| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults [§71.1](memory.md#a-value-that-changed) counted | by hand: `free` |
+| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as [§71.1](memory.md#a-value-that-changed) and a scanner's bytes show | a collector |
 | Rust | one writer or many readers, checked; how long a borrow lasts is part of a function's type | refused by the compiler | where the owner goes out of scope |
 | Haskell | nobody: values do not change | not possible | a collector |
 | this language | nobody, for a table; one scope, for a buffer; the host, for a window | refused by the compiler, naming the call | a collector where the host has one; at the last use where it has none |

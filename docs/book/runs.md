@@ -275,7 +275,7 @@ invariant that makes it true of the large one.
 ## 56.4 The search, while compiling
 
 `search.oro` finds its answer when the program runs. But the machine, the start and the goal are
-all in the source. [Chapter 58](notations.md) has the means to ask the question earlier: a notation is computed
+all in the source. [Chapter 59](notations.md) has the means to ask the question earlier: a notation is computed
 while compiling, and may refuse its text.
 
 Put the machine and the search in a module, and give it two notations:

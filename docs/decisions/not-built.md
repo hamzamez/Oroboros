@@ -661,6 +661,12 @@ one and past another (`TestTheTablesOfAnAnswerMayBeOne`). So it cannot see a pro
 - **what a remainder's test says of the number** (the book's finding 424): `loop x = n { x % 2 == 0 -> again(x / 2); else -> x }` from n ≥ 1 is not proven to end without `assert 1 <= x`. In the arm x is even and at least 1, so at least 2, and x / 2 is at least 1 and below x. That is the product of intervals and remainders (Granger 1989): under x ≡ c (mod m)
   each end of x moves in to the nearest number that is so, lo to lo + ((c − lo) mod m). An arm has a name of its own (a π) for what its test compares, which is x % 2 and not x, so x needs one there, and with it the text of every program that tests a remainder changes.
 
+**From verdicts kept on disk** ([verdicts](../../gauntlet/results/verdicts-2027-01-01.md)):
+- **what it is to be an element of a table that is a rule**: `sort.by(array { k : k ∈ 0..n - 1 }, …)` is not proven where it is written, for `v ∈ elems(t)` of a rule has no term, and it is proven at each call, where the table is made first. Two definitions, `files.by_name` and `relation.turned`. By the meaning it is ∃ k ∈ 0..n - 1 : v = e(k), which
+  the prover is weak at, so a name for the rule with its entries for a law is the likely form;
+- **the printed functions on disk**, and what the kinds of a definition are found to be: a second compile still stages each definition once to ask its kinds, 0.2 s of `json/tasks`' 3.7;
+- a value of the wrong kind in an arm that no call takes is not told, `if k == 2 { len(x) }` with x an integer and k given as 1.
+
 **From the sort of any set** ([sortany](../../gauntlet/results/sortany-2026-12-29.md), 2026-12-29): the second buffer of `sort.by` begins as a copy of the table, 6% of sorting integers on Windows. Nothing reads what it began with, and the compiler does not see that across the exchange of the two buffers (`ir/fill.go`'s theorem is of one). A table of a host's own texts, `strings.Fields(s)`, is given to a function of any set with the set written, `n(go.bytestring, strings.Fields(s))`: a set of the host's that is no kind is not found by itself.
 
 **From four containers that are each one record** ([onerecord](../../gauntlet/results/onerecord-2026-12-29.md) §4, 2026-12-29; the first two are asked by [notbuilt.txt](../../gauntlet/notbuilt.txt)):

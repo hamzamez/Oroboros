@@ -10,6 +10,8 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
+func refused(err error, why string) bool { return err != nil && strings.Contains(err.Error(), why) }
+
 // A VERDICT IS KEPT (verdicts-2027-01-01): that a definition's header is proven of its body is read by a later compile, and by no compile of another text: its own edited, or what it calls edited, is proven again. What its body asserts is no part of it, and is
 // refused in the second compile as in the first. PLANTED: none kept; one kept by the name alone; one read and the ledger not told.
 func TestAVerdictIsKept(t *testing.T) {
@@ -27,7 +29,6 @@ func TestAVerdictIsKept(t *testing.T) {
 		return eval.VerdictsRead.Get() - was, err
 	}
 	fresh := func() { t.Setenv("ORO_CACHE_DIR", t.TempDir()) }
-	refused := func(err error, why string) bool { return err != nil && strings.Contains(err.Error(), why) }
 
 	src := func(step, more string) string {
 		return `use io

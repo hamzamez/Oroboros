@@ -266,8 +266,10 @@ func kind(v Val) string {
 		return "a set with a condition"
 	case seg:
 		return "a segment"
+	case prop:
+		return "a formula"
 	}
-	return fmt.Sprintf("%T", v)
+	return "a value" // and not the compiler's own name for it
 }
 
 // emit writes a statement where the program is; after a crash nothing is written.

@@ -64,7 +64,7 @@ and it is what Go does with a package's export data.
    What the body may do is its effect, computed once ([ADR 0269](decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), which this step rests on.
 3. **The caller decided with K's calls opaque**, and opened by need, as above.
 4. **Each of K taken through the passes once, and printed as a function**, on every target. LLVM's printer does; Go's, JavaScript's and the JVM's learn it. A definition called once, or smaller than a call, is inlined as today.
-5. **The verdicts and the printed functions on disk**, in the cache the instances have, keyed as §3 says.
+5. **The verdicts and the printed functions on disk**, in the cache the instances have, keyed as §3 says. The verdicts are ([verdicts](../gauntlet/results/verdicts-2027-01-01.md)): that a header is proven of its body, read by a later compile of the same text. The printed functions are not.
 
 Each is a step with its own result, and 3 is of use without 4: the decision is smaller where the text is not.
 

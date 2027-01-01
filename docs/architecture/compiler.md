@@ -238,7 +238,8 @@ tested yet.
 ## 10. What the compiler remembers between runs
 
 Some answers are kept on disk, in `%LocalAppData%\oroboros`: the compiler's own arithmetic functions, already compiled for a target, and claims
-already proven of exactly the same text by the same compiler, and whether an operation fits its word is asked once too. `ORO_NOCACHE=1` turns this off.
+already proven of exactly the same text by the same compiler. That a definition keeps what its header says is kept too, so a later compile does not stage it again to ask
+([eval/verdict.go](../../eval/verdict.go)); what its body asserts is still asked at each call. Whether an operation fits its word is asked once as well. `ORO_NOCACHE=1` turns this off.
 
 ## Useful switches
 

@@ -252,7 +252,7 @@ oro: f, line 7: o holds a value of a relevant type (spec/errors.md §7), and on 
 
 Read an element of `o` in a `case`, and the program is accepted.
 
-[Chapter 29](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
+[Chapter 32](effects.md) had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may
 not be dropped has a name, relevance logic, and that is where the word is from.
 
@@ -332,7 +332,7 @@ the last two lines never ran.
 
 The reason is not optional, and that is the point of the construct. `expect` is where the language lets
 you say "trust me". (It is written over a smaller thing, `abandon("why")`, which stops the program where it
-stands and may be called by itself; and [chapter 39](proofs.md)'s `-checked` stops one at a claim that fails.) The sentence after `else` is
+stands and may be called by itself; and [chapter 42](proofs.md)'s `-checked` stops one at a claim that fails.) The sentence after `else` is
 you writing down *why* you believe it, for the person who will read it on the day it turns
 out to be false. `"unreachable"` and `"cannot happen"` are bad reasons. `"the config file was
 written by this run"` is a good one.
@@ -347,7 +347,7 @@ written by this run"` is a good one.
 Stopping at the first broken assumption sounds drastic, and it is one of the better ideas in
 the field. The telephone switches Erlang was built for in the 1980s ran for years without a
 break on the rule "let it crash": a part that finds itself confused stops at once, and
-something outside it starts a fresh copy ([chapter 48](processes.md) is that rule, built). The alternative, a part that keeps running on
+something outside it starts a fresh copy ([chapter 47](processes.md) is that rule, built). The alternative, a part that keeps running on
 values it knows are wrong, is how small faults become large ones.
 
 ### What is known after giving up
@@ -545,7 +545,7 @@ func FailSave(v0 string, v1 []byte) int {
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
 the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
 that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
-the bridge that turns the exception back into a value ([chapter 44](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
+the bridge that turns the exception back into a value ([chapter 48](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ## 24.4 Failures of your own
@@ -707,4 +707,4 @@ export fn main() {
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#failures).
 
-Next: [chapter 27](modules.md), Modules: where a name lives.
+Next: [chapter 25](modules.md), Modules: where a name lives.

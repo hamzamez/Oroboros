@@ -1,0 +1,3 @@
+pub fn cents(dollars, rest) { hundred(dollars) + rest }
+
+fn hundred(n) { n * 100 }

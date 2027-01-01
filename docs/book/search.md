@@ -146,7 +146,7 @@ Past the first arm, `0 <= lo`, `lo < hi` and `hi <= len(t)`. The index is lo + q
 d = hi − lo ≥ 1 and q = ⌊d/2⌋, so 2q ≤ d, and q ≤ d − 1 because d ≥ 1. Then
 lo ≤ lo + q ≤ lo + d − 1 = hi − 1 < len(t): the index is in the table. Intervals cannot see it,
 because `lo` occurs twice, in lo + q and inside q, and the box of each forgets the other.
-[Chapter 5](integers.md) [§31.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
+[Chapter 5](integers.md) [§34.1](unsigned.md#the-other-half-of-the-word-and-a-famous-bug) showed what the compiler does there: it writes the index as a formula of
 Presburger arithmetic and decides it. Until 2026-11-21 it did not, this search was refused,
 and the chapter carried `m` and the guard to hand it the facts. The guarded form above is kept
 because it shows how to supply a fact the compiler cannot find, which is the next loop's

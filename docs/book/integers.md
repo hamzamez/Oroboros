@@ -61,7 +61,7 @@ export fn main() {
 - **`^` is a power**, as in mathematics, and it binds tighter than `*`: `2 * 3^2` is 18. Its
   exponent is a natural number, and x⁰ is 1, 0⁰ included. With both sides known, `2^10`, `10^6`,
   `2^63-1`, the compiler computes it, as here; otherwise the program does. (In C and its
-  descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 32](bits.md) is
+  descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 35](bits.md) is
   about it.)
 - `*`, `/` and `%` bind tighter than `+` and `-`, and operators of the same strength group from
   the left: `10 - 3 - 2` is `(10 - 3) - 2`, and `100 / 10 / 5` is `(100 / 10) / 5`. That is the
@@ -474,7 +474,7 @@ func IntegersSquare(v0 *big.Int) *big.Int {
 
 `*big.Int` is Go's integer of any size, from its library `math/big`. The compiler said what it
 did, *1 operation in arbitrary precision*, because it costs: a big integer is an allocation and a
-loop over its digits, where a word is one instruction. [§30.3](word.md#above-the-word) is about integers above the word.
+loop over its digits, where a word is one instruction. [§33.3](word.md#above-the-word) is about integers above the word.
 
 **When you want the machine's word, say so, as a set.** A word is `-2^63..2^63-1`:
 
@@ -513,7 +513,7 @@ one machine multiplication with nothing checked.
 
 **The word is the target's.** Go, the JVM and Windows have the 64-bit word. JavaScript has no
 integers at all: its numbers are floating-point, exact only from −(2⁵³ − 1) to 2⁵³ − 1, and that
-is its word ([§30.4](word.md#which-word-and-so-which-targets)).
+is its word ([§33.4](word.md#which-word-and-so-which-targets)).
 
 ### The year 2038, written down
 

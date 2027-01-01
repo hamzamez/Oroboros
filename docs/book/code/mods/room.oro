@@ -1,0 +1,7 @@
+use geometry
+use io
+
+export fn main() {
+    io.print_int(geometry.area(3, 4))
+    io.print_int(geometry.perimeter(3, 4))
+}

@@ -54,8 +54,8 @@ func TablesMain() {
 
 `t[i].area` reads a record out of a table and a part out of the record. And look at what ran:
 no table at all, no `side`, and no loop. Every value is known, so the compiler ran `total`'s
-loop itself ([chapter 9](loop.md) [§28.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
-and [§36.5](becomes.md#a-rule-takes-no-memory)'s rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
+loop itself ([chapter 9](loop.md) [§31.12](choice-staged.md#where-staging-stops-in-a-loop)) and printed 285; given a table it cannot know, the loop is code,
+and [§39.5](becomes.md#a-rule-takes-no-memory)'s rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
 where it is read. A table of records written as a list of values,
 `array { record { … }, record { … } }`, works the same way, and where it must be stored it is
 stored as its parts, one table for each.
@@ -184,7 +184,7 @@ func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
 Row 2, column 1 of a grid 3 wide is position 2 × 3 + 1 = 7. Every image, every spreadsheet
 and every matrix in every program is stored this way underneath. The position is tested
 against the length here because nothing says how long the table is. (If the header says that the grid
-has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 40](induction.md)
+has `height * width` cells and that `row < height` and `col < width`, no test is needed. [Chapter 43](induction.md)
 shows why.)
 
 ## 17.2 Pairs in a table

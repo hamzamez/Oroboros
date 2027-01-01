@@ -1,4 +1,4 @@
-# 44. Targets
+# 48. Targets
 
 One line has been in nearly every program since [chapter 1](tour.md), and it has never been explained:
 
@@ -7,7 +7,7 @@ use io
 ```
 
 `io.print_line` is not part of the language. Neither is `io.print_int`, nor `os.ReadFile`,
-nor `num.decimal`. [Chapter 25](fn.md) said the compiler runs a program until only names the target provides
+nor `num.decimal`. [Chapter 28](fn.md) said the compiler runs a program until only names the target provides
 are left to write down, and stopped there. Fifteen chapters later it is time to look at the other side of
 that sentence. So the question of this chapter is: **where do the names at the bottom come
 from, and how does one program come out as Go, JavaScript, Java and a Windows executable?**
@@ -32,7 +32,7 @@ docs/book/targets.md` re-runs every block. Checked 2026-12-23.
 
 ---
 
-## 44.1 What `io.print_line` is
+## 48.1 What `io.print_line` is
 
 <!-- file docs/book/code/hosts/hello.oro -->
 ```oro
@@ -78,7 +78,7 @@ module js/console {
 Read it a piece at a time.
 
 - **`module js/console { … }`**: a module of the target `js`, named after the thing in the host it describes.
-- **`pub fn log(data ∈ Array(Any)) ()`**: an ordinary header, `pub` so that other files may name it ([chapter 27](modules.md)'s
+- **`pub fn log(data ∈ Array(Any)) ()`**: an ordinary header, `pub` so that other files may name it ([chapter 25](modules.md)'s
   rule). It takes a list of values of any kind and gives back nothing, `()`: the standard's `log` returns `undefined`.
 - **`variadic`**: a call writes the list as its arguments, `console.log("at", n)`, as many as it likes.
 - **`ensure data' == data`**: `log` leaves what it is given as it was.
@@ -88,7 +88,7 @@ Read it a piece at a time.
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
 The compiler stops at a declared name and writes the call down, because there is no body to run. That is the precise
-meaning of [chapter 25](fn.md)'s "until only what the target provides is left".
+meaning of [chapter 28](fn.md)'s "until only what the target provides is left".
 
 `io` itself declares nothing. It is a library written over declarations like that one, a small file for each
 target. Here is Go's:
@@ -157,7 +157,7 @@ export function hostsShow(v0) {
 
 ---
 
-## 44.2 The anatomy of a declaration
+## 48.2 The anatomy of a declaration
 
 Go's own library is declared the same way, a file per package, under `targets/go/`. Three
 declarations from `go/strings`, which [chapter 8](text.md) used:
@@ -184,7 +184,7 @@ expression: `strings.Index(a, b) + 1`. A *statement* is done for its effect and 
 line of its own: `fmt.Println(s)`. The declaration says which the host text is, because the
 emitter has to know where it may be put.
 
-**`pure`, or its absence.** [Chapter 29](effects.md): an effect may not be dropped, copied or moved, and a
+**`pure`, or its absence.** [Chapter 32](effects.md): an effect may not be dropped, copied or moved, and a
 pure computation may. `strings.Index` only looks, so it is `pure`. `print_line` is not
 marked, so it is taken to have an effect. The default is the safe one. A declaration with no
 `pure` is never reordered or removed, and the worst a forgotten `pure` costs is a missed
@@ -197,7 +197,7 @@ is refused, *"which has no end on one side, and a host's integer is held in a wo
 Go's is `0..2^63-1`. A
 call must prove its count is a word, as a table's store must prove its value is. And `where
 count >= 0`: Go's `strings.Repeat` panics on a negative count. Declared this way, that panic is
-[chapter 38](claims.md)'s obligation. Every call must prove `count >= 0`, and a program that could pass −1
+[chapter 41](claims.md)'s obligation. Every call must prove `count >= 0`, and a program that could pass −1
 does not compile.
 
 **The result's set.** `(-1..2^63-1)` for `Index`: Go's documentation says it returns −1 for
@@ -213,7 +213,7 @@ treats a call of it exactly as it treats a call of yours.
 
 ---
 
-## 44.3 Writing one
+## 48.3 Writing one
 
 Declarations are not reserved for the people who wrote the compiler. Go has a clock, and
 nothing in the library reaches it. Make a folder named for the module, and in it a file
@@ -231,7 +231,7 @@ Two declarations.
 
 - **`seconds`** reads the clock: seconds since the start of 1970, the way nearly every
   computer counts time. It has no `pure`, and must not: two calls give two different
-  answers. It is the effect of [chapter 29](effects.md) that was called "reading the world".
+  answers. It is the effect of [chapter 32](effects.md) that was called "reading the world".
 - **`year_of`** computes the calendar year of such a count. Same input, same output, no
   effect: `pure`.
 
@@ -344,7 +344,7 @@ is where that fact came from.
 ### A short name means one path
 
 A fragment has `use` lines of its own between its braces, as any module has, and they may give
-short names with `as` ([chapter 27](modules.md)). Go makes it easy to want the same short name twice: its
+short names with `as` ([chapter 25](modules.md)). Go makes it easy to want the same short name twice: its
 `strings` package has a `Reader`, and its `bytes` package has another.
 
 <!-- file docs/book/code/hosts/alias/twice/go.oro -->
@@ -378,7 +378,7 @@ oro: docs/book/code/hosts/alias/no-twice.oro: module twice, which the program us
 Only a program that uses `twice` is told; another in the same folder has nothing to do with it.
 And the two lines may be further apart than here. In a host's files a module may be written
 inside another, as `Buffer`'s functions are inside `go/bytes`, and it reads the `use` lines of
-the one around it as well as its own. (A program's own `module` blocks do not: [chapter 27](modules.md).) So
+the one around it as well as its own. (A program's own `module` blocks do not: [chapter 25](modules.md).) So
 the two lines need not stand side by side to collide. One short name, one path:
 
 <!-- file docs/book/code/hosts/named/once/go.oro -->
@@ -408,7 +408,7 @@ export fn main() { io.print_int(once.left(strings.NewReader("tea"))) }
 
 ---
 
-## 44.4 One name, several hosts
+## 48.4 One name, several hosts
 
 The program above says `clock.year_of`. It does not say Go. Give JavaScript a file of its
 own:
@@ -477,7 +477,7 @@ right to object to a hand-written print routine in a language that has `fmt`.
 
 ---
 
-## 44.5 A declaration is believed
+## 48.5 A declaration is believed
 
 Here is the uncomfortable part. Nothing checks a declaration against the host. The compiler
 cannot read Go's source, or JavaScript's engine, or Windows. It takes your header as true.
@@ -514,7 +514,7 @@ export fn main() {
 Both lies were acted on, faithfully.
 
 The first line of `main` printed nothing. `say` was declared pure, its result was not used,
-and a pure computation nobody reads is dropped. The compiler did what [chapter 29](effects.md) says it may.
+and a pure computation nobody reads is dropped. The compiler did what [chapter 32](effects.md) says it may.
 
 The second line printed nonsense. `small() * 10^18` was "proven" to fit the word, since 9 ×
 10¹⁸ does. The true value, 1000 × 10¹⁸, does not, and Go's multiplication wrapped round:
@@ -561,7 +561,7 @@ one place, and be readable by a person. Here it is a set of headers, in the lang
 notation, in files you can open.
 
 This is why the project's host declarations are written by hand, by someone who read the
-host's source or documentation, with the evidence in a comment beside each ([§44.2](#the-anatomy-of-a-declaration)'s million
+host's source or documentation, with the evidence in a comment beside each ([§48.2](#the-anatomy-of-a-declaration)'s million
 inputs). A tool then compares each one with the host's actual signature and reports any
 that disagree. A declaration that claims less than the truth is safe and merely weak:
 `(Int)` where `(0..9)` would do loses you a proof and nothing else. A declaration that
@@ -802,13 +802,13 @@ So a fact learned by asking an object is good until the object is next touched, 
 the first call in the block that is not pure, whichever object that call was about. (That last
 part is the cautious reading, for an object like this one whose declaration does not say where
 it came from. Where a declaration says an object is new, only calls that can reach that object
-end what is known of it, and [chapter 46](memory.md) shows how that is written.)
+end what is known of it, and [chapter 50](memory.md) shows how that is written.)
 
 When the answer is a table and not a yes or no, the same rule has teeth: the table may be the
 object's own memory, and it must be read before the object is changed, or copied. That is a
-*window*, as above, and [§46.5](memory.md#memory-a-host-gives-you) takes it up for pure calls.
+*window*, as above, and [§50.5](memory.md#memory-a-host-gives-you) takes it up for pure calls.
 
-## 44.6 A function the host calls
+## 48.6 A function the host calls
 
 Some host functions take a function. Go's `strings.Map` takes one from scalars to scalars and
 applies it to every scalar of a string:
@@ -844,7 +844,7 @@ ROT13 twice is the identity: a rotation by 13 in a cycle of 26, done twice, is a
 And `Map` keeps that, because it maps each scalar and nothing else, so mapping by f and then
 by g is mapping by g ∘ f.
 
-The λ is written at the call, as [chapter 25](fn.md) wrote one. Its parameter takes the set Go's
+The λ is written at the call, as [chapter 28](fn.md) wrote one. Its parameter takes the set Go's
 declaration gives it:
 
 ```oro
@@ -854,11 +854,11 @@ pub fn Map(mapping ∈ runeMap, s ∈ bytestring) (String) pure ensure mapping' 
 }
 ```
 
-`runeMap` is a *claim*, the set of functions of that shape ([chapter 39](proofs.md)). The host promises
+`runeMap` is a *claim*, the set of functions of that shape ([chapter 42](proofs.md)). The host promises
 `r ∈ int32`, so the λ's body is decided under that. The λ owes its result in `int32`, because
 Go receives it as one; `fn(r) { r + 1 }` is refused, since `r + 1` can reach 2³¹. And the λ
 is applied only during the call. `ensure mapping' ↦ _` is the declaration saying so: `mapping'`
-is the function after the call, and nothing of Go's holds it then ([§44.5](#a-declaration-is-believed) read the same arrow of
+is the function after the call, and nothing of Go's holds it then ([§48.5](#a-declaration-is-believed) read the same arrow of
 memory). So the λ may read the values around it, here none, in place.
 
 Look at the two names' first letters. `Map` is Go's: look it up in the documentation of `strings`
@@ -1111,7 +1111,7 @@ variable of the program's, and one given to `allMatch` may not.
 
 A third kind of host promises its calls one after another and no order for them: it hands over a
 list one element at a time, and the list is its answer. A directory's listing is such an answer,
-and so are the windows of [§47.8](c.md#a-function-windows-calls-during-one-call). Its declaration is `ordered` too, since the calls are a sequence,
+and so are the windows of [§51.8](c.md#a-function-windows-calls-during-one-call). Its declaration is `ordered` too, since the calls are a sequence,
 and a count or a collection of what it visits is as good as a loop's over that list. What is not
 `ordered` is a host whose calls are only how it computes something else, as `allMatch`'s are.
 
@@ -1182,7 +1182,7 @@ in, a `nil` becomes `'none` and anything else `'some` of it. Coming out, `'some(
 is the *zero* of Go's type, `error(nil)`. They are exact because the test that reads a missing value
 (`== nil`) holds of the zero that writes one, and a type of which that is not so is refused.
 
-`ordered` is a claim like `pure` ([§44.5](#a-declaration-is-believed)): believed, not proven. The project keeps, beside each
+`ordered` is a claim like `pure` ([§48.5](#a-declaration-is-believed)): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and
 for JavaScript and Windows the sentence and the page it came from are kept, read once by a person.
@@ -1316,9 +1316,9 @@ clicks and on nothing else.
 declaration is checked against the standard's interface file, against TypeScript's account of the same
 interface, and by asking a browser.
 
-A function the host keeps may do one thing more, and it needs [chapter 48](processes.md)'s processes: `send` a
+A function the host keeps may do one thing more, and it needs [chapter 47](processes.md)'s processes: `send` a
 message to one. That is how a click, or a timer of Go's, reaches a program made of processes, and
-[§48.8](processes.md#time) has it.
+[§47.8](processes.md#time) has it.
 
 ### An object the host calls
 
@@ -1716,7 +1716,7 @@ sorted files.
 
 ### Go's own goroutines and channels
 
-[Chapter 48](processes.md) is how this language does many things at once, on every target.
+[Chapter 47](processes.md) is how this language does many things at once, on every target.
 Go has its own way, older than this language and known to every Go programmer: `go f()` runs a
 function beside everything else, and a *channel* carries values between such functions. A
 target's layer offers what the target has, so a program that says it is Go's may use them, by
@@ -1730,7 +1730,7 @@ Go's names:
 | `close(c)` | `go.close(T)(c)` | no more will be sent |
 | `go f()` | `go.go(f)` | run `f` beside everything |
 
-The danger of `go f()` in Go is the one [chapter 48](processes.md) opened with: two goroutines that write one
+The danger of `go f()` in Go is the one [chapter 47](processes.md) opened with: two goroutines that write one
 variable. Go finds that while the program runs, if a tool is asked to look. Here it is
 refused while compiling:
 
@@ -1799,7 +1799,7 @@ it, and it is, since `i <= 5`. What Go is given is what a Go programmer would wr
 ```
 
 Go's `v, ok := <-c` is the `Option`: `ok` false is `'none`. The declaration says so with one
-word, `comma_ok`, as [§44.7](#what-else-a-target-says) will say it of a nil.
+word, `comma_ok`, as [§48.7](#what-else-a-target-says) will say it of a nil.
 
 Go's `select` waits for whichever of several channels is ready first. The library's `select`
 module has it for two, as a variant that says which side it was:
@@ -1841,9 +1841,9 @@ too slow
 
 `time.After(d)` is Go's: a channel on which the time arrives after `d`. `select.either`
 answers `'left` with what the first channel gave, or `'right` with the second's, and the `case`
-names all three ways it can end. It is [chapter 48](processes.md)'s `late.oro`, said in Go's words.
+names all three ways it can end. It is [chapter 47](processes.md)'s `late.oro`, said in Go's words.
 
-**Which should a program use?** [Chapter 48](processes.md)'s processes, unless it is a program of Go alone
+**Which should a program use?** [Chapter 47](processes.md)'s processes, unless it is a program of Go alone
 that wants Go's. The compiler says what the choice costs:
 
 <!-- portable docs/book/code/hosts/squares.oro -->
@@ -1856,7 +1856,7 @@ good, and a send on a closed channel is Go's panic. A process's `send` can do ne
 
 ---
 
-## 44.7 What else a target says
+## 48.7 What else a target says
 
 Declarations of functions are most of a target. The rest is a short list of facts about the
 host, and several things earlier chapters stated as given were read from it.
@@ -1971,12 +1971,12 @@ repr 0..255 host "Uint8Array"
 ```
 
 A word of ±(2⁵³ − 1): that one line is why [chapter 5](integers.md)'s `n * n` over `0..2^31` was accepted
-on Go and refused on JavaScript, and why [chapter 32](bits.md) went to such lengths over 32-bit
+on Go and refused on JavaScript, and why [chapter 35](bits.md) went to such lengths over 32-bit
 operations there.
 
 The word, the storage sizes, the spelling of a table, the spelling of each operation: none
 of it is in the compiler's code. It is data, in files a person can read and change. A new
-host is, in principle, a new directory of such files and a printer for its syntax. [Chapter 45](printer.md) makes
+host is, in principle, a new directory of such files and a printer for its syntax. [Chapter 49](printer.md) makes
 one.
 
 ---
@@ -2113,7 +2113,7 @@ no number
 3.141592653589793
 ```
 
-- The root of 2 is a number, and `d` in its arm is an `F64`, which `double.decimal` prints ([§33.2](doubles.md#doubles)).
+- The root of 2 is a number, and `d` in its arm is an `F64`, which `double.decimal` prints ([§36.2](doubles.md#doubles)).
 - The root of −1 is Go's NaN, and `math.Inf(1)` its infinity. Each is `'none`, and the program had to say what it does
   then: there is no arm to forget, since a `case` covers every tag ([chapter 11](data.md)).
 - `math.Copysign(0, 0 - 1)` is Go's zero with a minus sign. It is read as 0, the one zero `F64` has.
@@ -2219,7 +2219,7 @@ handing back. Its host text is `*p`, Go's way of looking in the place.
 
 Now see what is *not* written: none of the three says `pure`. That is the whole of the declaration's care.
 `intValue(p)` before `Parse()` and after it are two different numbers, so the call must stay where the program put it
-([chapter 29](effects.md)), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
+([chapter 32](effects.md)), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
 must happen:
 
 <!-- part examples/lines/head.oro -->
@@ -2368,12 +2368,12 @@ is the options, and a plain value given where an `Option` is taken is `'some` of
 ([chapter 11](data.md)): the same rule let the counter above write
 `Node.set_textContent(e, decimal(n))` where the browser takes a text or `null`.
 
-## 44.8 The four targets
+## 48.8 The four targets
 
 | target | the host | a program becomes |
 |---|---|---|
 | `go` | the Go toolchain | Go source |
-| `browser` | a browser: a JavaScript engine and a page's document ([§44.6](#a-function-the-host-calls)) | an ES module |
+| `browser` | a browser: a JavaScript engine and a page's document ([§48.6](#a-function-the-host-calls)) | an ES module |
 | `java` | the Java virtual machine: Android | Java source |
 | `windows` | Windows on x86-64, through LLVM | LLVM IR, then a native executable |
 
@@ -2406,7 +2406,7 @@ operating system's exported calls, and things such as printing an integer or joi
 strings are written in this language on top of those. [Chapter 8](text.md)'s string of bytes with its
 length in front, [chapter 18](state.md)'s block of memory for a buffer: on Windows somebody had to
 decide those, and it is all in `targets/llvm/`, `targets/win32/` and each member's directory.
-Calling the operating system from a program, as C does, is [chapter 47](c.md).
+Calling the operating system from a program, as C does, is [chapter 51](c.md).
 
 That the same source means the same thing on all of them is the claim the whole design is
 built to keep. It is why an integer is an integer and not a machine word ([chapter 5](integers.md)), why a
@@ -2468,5 +2468,5 @@ says which.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets). What other languages do about it is in [Coming from another language](languages.md#targets).
 
-Next: [chapter 45](printer.md), A target of your own. The directory of files and the printer, for a host the
+Next: [chapter 49](printer.md), A target of your own. The directory of files and the printer, for a host the
 compiler has never heard of.

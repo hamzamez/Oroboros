@@ -394,7 +394,7 @@ export fn main() {
 
 What should "the cell" mean inside a function, which is a value and may be called twice, or
 never, or from somewhere else? It means **the cell as it is when the function is called.** That
-is what you would guess, and [chapter 25](fn.md) is why it can be so: the compiler runs the program in
+is what you would guess, and [chapter 28](fn.md) is why it can be so: the compiler runs the program in
 order, so when it reaches `add(1)` it knows what `n` holds at that moment, runs `add`'s body
 there, and `n` moves on. `get()` after it reads what `add` left. Nothing is stored anywhere for
 the two functions to share; each call is simply a few more lines in the order the program is
@@ -411,7 +411,7 @@ func StateMain() {
 
 This is the one place where the language gives you what looks like an object with methods, a
 counter with `add` and `get`, and it costs nothing because it is not one. The limit is the one
-[chapter 25](fn.md) set for every function: the compiler must know, at each call, which function is meant.
+[chapter 28](fn.md) set for every function: the compiler must know, at each call, which function is meant.
 Within that limit `add` may travel. *A function that makes a counter*, below, hands two such
 functions out of the block that declares their cell.
 
@@ -598,7 +598,7 @@ func StateTally(v0 []byte) (int, int) {
 
 Two counters, two integers, and no trace of a record or of `bump`.
 
-**What it may not do** is what no function may do ([§25.10](fn.md#functions-as-arguments-and-as-results)): be something the *run* decides. The
+**What it may not do** is what no function may do ([§28.10](fn.md#functions-as-arguments-and-as-results)): be something the *run* decides. The
 compiler opens each call of `a.bump()` where it stands, so it has to know which counter `a` is.
 Choose one by a value the program is given:
 
@@ -617,7 +617,7 @@ oro: pick, line 9: which function a choice gives is not known before the program
 ```
 
 "Apply it in each arm" is the cure: put `c.bump(); c.value()` inside each arm of the `if`, where
-which counter it is, is known. And an entry point may not answer one, for the reason [§25.10](fn.md#functions-as-arguments-and-as-results) gave: the
+which counter it is, is known. And an entry point may not answer one, for the reason [§28.10](fn.md#functions-as-arguments-and-as-results) gave: the
 host would have to hold it.
 
 <!-- part docs/book/code/state/no-answered-counter.oro -->

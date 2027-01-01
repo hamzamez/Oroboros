@@ -1,6 +1,6 @@
-# 39. Proofs
+# 42. Proofs
 
-[Chapter 38](claims.md) showed how the compiler proves the claims a program makes almost
+[Chapter 41](claims.md) showed how the compiler proves the claims a program makes almost
 without noticing: this number is in that range, this position is inside that table. Those
 claims are all of one shape, a value and a set. Programs are right or wrong about more than
 that. *The result is the larger of the two arguments. This table is sorted. Every element
@@ -33,12 +33,12 @@ Along the way: the leap year proven and a wrong one caught, a sorted table and a
 what it means for a function to obey a law, the theorem that says where every such checker
 must stop, and what all of this costs when the program runs, which is nothing.
 
-The examples are in [code/claims/](code/claims/), with [chapter 38](claims.md)'s. `go run docs/book/check.go
+The examples are in [code/claims/](code/claims/), with [chapter 41](claims.md)'s. `go run docs/book/check.go
 docs/book/proofs.md` re-runs every block. Checked 2026-12-27.
 
 ---
 
-## 39.1 `ensure`
+## 42.1 `ensure`
 
 A header's `ensure` states something about the result by name:
 
@@ -88,7 +88,7 @@ func ClaimsClamp(v0 *big.Int, v1 *big.Int, v2 *big.Int) *big.Int {
 (`Int` is every integer, so a host hands `clamp` three `*big.Int`s, [chapter 5](integers.md)'s rule; the claim
 is the same at any size.) The claim is about the three branches at once, and the compiler takes it apart the same way. In
 the first, `x < lo` and the result is `lo`. In the second, `x > hi` and it is `hi`. In the third,
-the two failed tests leave `lo <= x <= hi`. Each case is a question of the kind [§38.4](claims.md#the-second-method-facts) answers.
+the two failed tests leave `lo <= x <= hi`. Each case is a question of the kind [§41.4](claims.md#the-second-method-facts) answers.
 
 A function with several results names each, and a claim may relate them. Half of a number, rounded down, and
 the rest of it:
@@ -134,7 +134,7 @@ export fn main() {
 34
 ```
 
-## 39.2 Claims with `∀` and `∃`
+## 42.2 Claims with `∀` and `∃`
 
 A claim may say "for every" and "there is":
 - `∀ x ∈ S : φ`: φ holds for every x in the set S;
@@ -199,10 +199,10 @@ decided, true or false (Presburger, 1929). Two steps make it practical:
   about which nothing is known. The quantifier becomes a name.
 - **"There is" in what is to be proven is the hard case.** The compiler removes it by Cooper's
   method (1972), which turns `∃ k ∈ Int : y == 4 * k` into "4 divides y". What is left has no
-  quantifier, and is decided by the method of [§38.4](claims.md#the-second-method-facts) with integers instead of fractions (the Omega
+  quantifier, and is decided by the method of [§41.4](claims.md#the-second-method-facts) with integers instead of fractions (the Omega
   test, 1991).
 
-`y % 4`, a remainder, is read exactly here, as `y = 4 · q + m` with `0 <= m <= 3`, which [§39.9](#the-edge-of-the-method)'s
+`y % 4`, a remainder, is read exactly here, as `y = 4 · q + m` with `0 <= m <= 3`, which [§42.9](#the-edge-of-the-method)'s
 table says the facts cannot do. A formula is the place to say it.
 
 ### A claim about an answer that may be nothing
@@ -247,10 +247,10 @@ not a digit
 ```
 
 `o == 'some(c - 48)` is [chapter 11](data.md)'s equality of variants, the tag and then what it carries, used
-as a claim. [Chapter 44](targets.md) meets the same shape on a host's function, where "no error" has to mean
+as a claim. [Chapter 48](targets.md) meets the same shape on a host's function, where "no error" has to mean
 "all of it was written".
 
-## 39.3 `assert`
+## 42.3 `assert`
 
 `assert φ` in a block claims φ at that point. It is proven from the facts there, or the program is
 refused, and after it φ is one more fact. A midpoint that is exactly halfway is a mistake when
@@ -335,10 +335,10 @@ note: odd-part: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven termina
 ```
 
 The `assert` is proven where it stands, from what is known of `x` there, and then it is a fact at
-the `again`, which is where the compiler asks whether the loop's number falls ([§38.5](claims.md#where-facts-come-from)). An
+the `again`, which is where the compiler asks whether the loop's number falls ([§41.5](claims.md#where-facts-come-from)). An
 `assert` that is false is refused as any other, so a loop cannot be talked into ending.
 
-## 39.4 Claims about a table
+## 42.4 Claims about a table
 
 A `∀` may range over a table's positions, and say something about the elements there. A table is
 *sorted* when every element is at most every element after it:
@@ -397,7 +397,7 @@ claim reads, here 0 and k: i = 0 and j = k give `0 <= k ⇒ a[0] <= a[k]`, which
 those positions always suffice, when every read inside the `∀` is at its own variable, is a
 theorem (Bradley, Manna and Sipma, 2006), and so the method is complete there.
 
-A loop's invariant ([§38.5](claims.md#where-facts-come-from)) may be such a statement too. A table's greatest element is kept in `m`
+A loop's invariant ([§41.5](claims.md#where-facts-come-from)) may be such a statement too. A table's greatest element is kept in `m`
 while `i` walks the table, and the invariant says `m` is at least everything walked so far. Here
 the step keeps the smaller one, a mistake:
 
@@ -676,10 +676,10 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 ```
 
 A "there is" that is *known*, as a promise of one, names its position: a position about which
-exactly that is known, and nothing else. The C chapter's buffers are proven so ([§47.9](c.md#text-from-windows)): Windows
+exactly that is known, and nothing else. The C chapter's buffers are proven so ([§51.9](c.md#text-from-windows)): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
 
-## 39.5 A table a function fills
+## 42.5 A table a function fills
 
 A function that is lent a buffer returns nothing for what it did to it. What it did is the buffer, after the call.
 In an `ensure`, `b'` is that: the buffer b handed back.
@@ -863,7 +863,7 @@ and the compiler does not follow the test to see that one of them is skipped. St
 and the same claim is proven. Where you mean "this part and not that", say it with where the loop starts and stops,
 or with the part you lend.
 
-## 39.6 The set of what a function gives back
+## 42.6 The set of what a function gives back
 
 `Array(0..9)` in a header says "every element is in 0..9" wherever it stands. At a parameter the call owes it
 ([chapter 18](state.md)). As a result, the body does:
@@ -943,7 +943,7 @@ It matters on both sides, because each side relies on the other. The body of `to
 0..9, and what that proves, its `ensure` with it, the caller may use. A caller that did not owe the elements would be
 using a proof about a table it does not have.
 
-## 39.7 Claims about a function
+## 42.7 Claims about a function
 
 A parameter may be a function. Its set is written the way a λ's header is, without the body: `c ∈
 fn(u ∈ Int, v ∈ Int) (Int) pure` is every function from two integers to an integer, and `pure` keeps
@@ -1037,7 +1037,7 @@ definition proves inside it, a loop's invariant included, is proven once for eve
 kind: every answer for every argument in its parameters' sets, owed by the λ at the call and assumed
 in the body wherever c is applied inside those sets.
 
-## 39.8 Naming a set of functions
+## 42.8 Naming a set of functions
 
 A law written in every header that needs it is a law written many times. A set can be named with
 parameters, `set F(S) = e`, and `F(Int)` is then e with `Int` for S, as a `set` without parameters
@@ -1208,7 +1208,7 @@ is in order, proven once for every order there is. Nothing the program computes 
 invariants and assertions do. A table only the claims read is the logic's, and the logic never
 prints, so once every claim is decided the compiler takes the table out with what wrote it, and
 the Go it prints is the sort without its proof: two tables, and no trace of `rs`. (A sort promises
-more than order, that nothing is lost. Saying that takes a way to *count*, and [chapter 40](induction.md) has it.)
+more than order, that nothing is lost. Saying that takes a way to *count*, and [chapter 43](induction.md) has it.)
 
 ### A record of functions, with its laws
 
@@ -1332,7 +1332,7 @@ oro: main, line 22: combine requires ∀ a ∈ Int : ∀ b ∈ Int : ∀ c ∈ I
 (5 − 3) − 1 is 1 and 5 − (3 − 1) is 3, so the grouping is not free, and a total would depend on which
 end of the table the loop began at. The message says *does not follow* where the first said *does
 not hold*: there the compiler had a number that breaks the law, and here it has no proof of it, which
-is as much of a refusal ([§39.10](#sound-and-not-complete)).
+is as much of a refusal ([§42.10](#sound-and-not-complete)).
 
 ### A law said once
 
@@ -1408,7 +1408,7 @@ And an operation whose order matters, "the first of two that is not 0", given to
 oro: main, line 27: turned's `where` is false at a call: turned requires commuting(Int, m.op), which does not hold
 ```
 
-The third record, `either`, joins numbers by `|`, [chapter 32](bits.md)'s "or" of bits. Its laws are decided for
+The third record, `either`, joins numbers by `|`, [chapter 35](bits.md)'s "or" of bits. Its laws are decided for
 numbers of any size, because a law written with `&`, `|` and `⊕` alone is true of numbers exactly
 when it is true of one bit, and one bit has two values to try.
 
@@ -1417,9 +1417,9 @@ known only while the program runs, the Go that `combine` becomes is a loop with 
 
 ---
 
-## 39.9 The edge of the method
+## 42.9 The edge of the method
 
-[Chapter 38](claims.md)'s two methods, intervals and facts, and this chapter's formulas over them, are
+[Chapter 41](claims.md)'s two methods, intervals and facts, and this chapter's formulas over them, are
 strong on one kind of statement: sums of unknowns, each multiplied by a constant, compared with
 `<=`, `<`, `==`. That is called **linear** arithmetic. Outside it
 the compiler knows less than you do, and it is worth collecting, in one place, every wall
@@ -1427,9 +1427,9 @@ this book has walked into.
 
 | the true thing | why it is not found | seen in |
 |---|---|---|
-| `a <= b` gives `a * a <= b * b` | a product of two unknowns is not linear, and these two share no factor | [chapter 40](induction.md) |
+| `a <= b` gives `a * a <= b * b` | a product of two unknowns is not linear, and these two share no factor | [chapter 43](induction.md) |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | [chapter 8](text.md) |
-| each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below, and [chapter 40](induction.md) |
+| each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below, and [chapter 43](induction.md) |
 
 One product is not on the list, and it shows how a wall is taken down:
 
@@ -1517,7 +1517,7 @@ oro: parity, line 1: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
 ```
 
 "Not equal" is a harder fact than it looks, since it means "less *or* greater", two cases, and
-the method of [§38.4](claims.md#the-second-method-facts) works with single inequalities. The compiler splits it for you:
+the method of [§41.4](claims.md#the-second-method-facts) works with single inequalities. The compiler splits it for you:
 
 <!-- file docs/book/code/claims/unequal.oro -->
 ```oro
@@ -1555,8 +1555,8 @@ oro: ends, line 7: the body does not establish its `ensure`, r
 the last. But that takes one step per position, `a[0] <= a[1] <= … <= a[n-1]`, as many steps as
 the table is long: an induction, and applying the `∀` at a few chosen positions never makes one.
 The read `a[i+1]` is not at the `∀`'s own variable, which is exactly where the theorem above stops.
-Say *sorted* the way [§39.4](#claims-about-a-table) does, every pair, and it is one step. Or make the induction yourself:
-[chapter 40](induction.md) gives a proof a name and lets it use itself, and this very program is its first example.
+Say *sorted* the way [§42.4](#claims-about-a-table) does, every pair, and it is one step. Or make the induction yourself:
+[chapter 43](induction.md) gives a proof a name and lets it use itself, and this very program is its first example.
 
 Some of these are gaps that will close, as the square's and `mod`'s did, and some are yours to
 close, with a proof of your own. But the wall as a whole is not an accident, and the next section is
@@ -1564,7 +1564,7 @@ why.
 
 ---
 
-## 39.10 Sound, and not complete
+## 42.10 Sound, and not complete
 
 Two words describe any checker.
 
@@ -1573,7 +1573,7 @@ accepted.
 
 This compiler aims to be sound and makes no attempt to be complete. That is a choice, and
 it is forced. In 1929 Mojżesz Presburger proved that statements of linear arithmetic over
-the whole numbers, the kind in [§38.4](claims.md#the-second-method-facts), can *always* be decided: there is a procedure that
+the whole numbers, the kind in [§41.4](claims.md#the-second-method-facts), can *always* be decided: there is a procedure that
 answers true or false for every one. Add multiplication of unknowns and the picture
 changes completely. In 1970 Yuri Matiyasevich finished the proof that no procedure can
 decide whether an equation in whole numbers with multiplication has a solution. And in 1953
@@ -1593,9 +1593,9 @@ sometimes answers "does not follow" about something true.
 
 That changes how to read a refusal. **"Does not follow" is not "this is wrong".** It is "I
 could not show this from what I have". Sometimes the program is wrong, and the compiler has
-just saved you ([§38.4](claims.md#the-second-method-facts)'s `no-strict`, every off-by-one in [chapter 14](tables.md)). Sometimes the program
+just saved you ([§41.4](claims.md#the-second-method-facts)'s `no-strict`, every off-by-one in [chapter 14](tables.md)). Sometimes the program
 is right and the compiler is short of a fact or of a method. The `run at` line tells you which,
-where there is one ([§38.4](claims.md#the-second-method-facts)): *false there* is a bug with its input attached, *it holds there* is a
+where there is one ([§41.4](claims.md#the-second-method-facts)): *false there* is a bug with its input attached, *it holds there* is a
 gap, and *not decided there either* says the run could not tell. Here is that third one:
 
 <!-- file docs/book/code/claims/no-ones.oro -->
@@ -1841,7 +1841,7 @@ Manuel Blum and Sampath Kannan in 1989.)
 
 ---
 
-## 39.11 A type is a set
+## 42.11 A type is a set
 
 One more thing was quietly true all along. This book has never used the word *type* for
 something separate from *set*. In `fn f(n ∈ 0..9, s ∈ String, t ∈ Array(Int))`, the three
@@ -2157,7 +2157,7 @@ oro: winner, line 4: last requires t ∈ Array(S), which does not follow here
 
 `S` is the header's name for the set that was given, the places in `names`. The counter-example is
 the plainest there is: no names at all and one entry in `order`, which then cannot be a place.
-The caller of `winner` has to promise that each entry is one, and [§39.4](#claims-about-a-table)'s `∀` says it:
+The caller of `winner` has to promise that each entry is one, and [§42.4](#claims-about-a-table)'s `∀` says it:
 
 <!-- file docs/book/code/claims/places.oro -->
 ```oro
@@ -2226,12 +2226,12 @@ function that does no more than move, compare for equality and store its element
 new one, so whatever was true of every element of the table is true of its answer. John Reynolds
 proved that in 1983, and Philip Wadler's 1989 paper gave it the name it goes by, *Theorems for
 free!*: from a function's header alone, with its set left open, a theorem about what it can do.
-A function that asks what its set is, as [chapter 41](every-set.md)'s do, is not covered by it, and [§41.11](every-set.md#what-it-costs-and-what-a-set-cannot-say) shows
+A function that asks what its set is, as [chapter 45](every-set.md)'s do, is not covered by it, and [§45.11](every-set.md#what-it-costs-and-what-a-set-cannot-say) shows
 the refusal.
 
 ---
 
-## 39.12 What it costs
+## 42.12 What it costs
 
 Go back through the emitted code of this chapter and the last and look for the claims. `chain`'s three-part
 `where` is one table read. `gap`'s claim on a binding is one subtraction. `third`'s header,
@@ -2270,7 +2270,7 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 - **An `assert` is proven where it stands, or the program is refused.** It does not run.
 - **A `∀` over a table's positions** is proven by applying the known ones at the positions read:
   sortedness in a `where`, and an invariant over the part of a table a loop has walked. A chain
-  of steps, each element against the next, needs induction: [chapter 40](induction.md).
+  of steps, each element against the next, needs induction: [chapter 43](induction.md).
 - **A function may be a parameter**, its set an arrow, `c ∈ fn(u ∈ S, v ∈ S) (Int) pure`, and a
   law it must obey a named set of functions; a call owes the law of what it passes.
 - **A law is said once**, as a function whose body is a formula, `fn associative(S, op) { ∀ a, b, c
@@ -2293,5 +2293,5 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#proofs). What other languages do about it is in [Coming from another language](languages.md#proofs).
 
-Next: [chapter 40](induction.md), Induction. Over the wall of [§39.9](#the-edge-of-the-method): proofs with a name, and a way to
+Next: [chapter 43](induction.md), Induction. Over the wall of [§42.9](#the-edge-of-the-method): proofs with a name, and a way to
 say what a loop computes.

@@ -2,23 +2,20 @@
   "first": 0,
   "parts": [
     { "title": "Before the bricks", "chapters": ["compiling", "tour"] },
-    { "title": "1. Writing programs", "chapters": ["functions", "order", "choice", "integers", "refusals", "numbers", "text", "loop", "loop-trust", "data", "option", "records", "tables", "table-work", "search", "rows", "state", "buffers", "lending", "maps", "map-values", "failures", "results"] },
-    { "title": "I. How a program is run before its inputs exist", "chapters": ["fn", "def", "modules", "choice-staged", "effects"] },
-    { "title": "II. What a program computes with", "chapters": ["word", "unsigned", "bits", "doubles", "double-text", "text-under", "becomes"] },
-    { "title": "IV. Claims and proofs", "chapters": ["stops", "claims", "proofs", "induction"] },
-    { "title": "V. Sets, languages and machines", "chapters": ["every-set", "notations", "machines"] },
-    { "title": "VI. Hosts", "chapters": ["targets", "printer", "memory", "c"] },
-    { "title": "VII. Many at once", "chapters": ["processes"] },
-    { "title": "VIII. Whole programs", "chapters": ["whole", "words"] }
+    { "title": "1. Writing programs", "chapters": ["functions", "order", "choice", "integers", "refusals", "numbers", "text", "loop", "loop-trust", "data", "option", "records", "tables", "table-work", "search", "rows", "state", "buffers", "lending", "maps", "map-values", "failures", "results", "modules", "whole", "words"] },
+    { "title": "2. Under the program", "chapters": ["fn", "def", "modules-staged", "choice-staged", "effects", "word", "unsigned", "bits", "doubles", "double-text", "text-under", "becomes"] },
+    { "title": "3. Proving", "chapters": ["stops", "claims", "proofs", "induction", "machines"] },
+    { "title": "4. Larger designs", "chapters": ["every-set", "notations", "processes"] },
+    { "title": "5. Hosts and targets", "chapters": ["targets", "printer", "memory", "c"] }
   ],
-  "reference": { "title": "Reference", "chapters": ["languages", "not-built"] },
+  "reference": {"title": "Reference", "chapters": ["languages", "not-built"]},
   "moved": {
     "00-compiling": "compiling", "01-tour": "tour", "02-fn": "fn", "03-def": "def", "04-modules": "modules",
-    "05-choice": "choice", "06-effects": "effects", "07-integers": "integers", "08-bits": "bits",
-    "09-numbers": "numbers", "10-text": "text", "11-data": "data", "12-records": "records", "13-loop": "loop",
-    "14-tables": "tables", "15-state": "state", "16-maps": "maps", "17-failures": "failures", "18-claims": "claims",
-    "19-proofs": "proofs", "20-induction": "induction", "21-every-set": "every-set", "22-notations": "notations",
-    "23-machines": "machines", "24-targets": "targets", "25-printer": "printer", "26-memory": "memory", "27-c": "c",
-    "28-processes": "processes", "29-whole": "whole", "30-words": "words"
+    "05-choice": "choice", "06-effects": "effects", "07-integers": "integers", "08-bits": "bits", "09-numbers": "numbers",
+    "10-text": "text", "11-data": "data", "12-records": "records", "13-loop": "loop", "14-tables": "tables",
+    "15-state": "state", "16-maps": "maps", "17-failures": "failures", "18-claims": "claims", "19-proofs": "proofs",
+    "20-induction": "induction", "21-every-set": "every-set", "22-notations": "notations", "23-machines": "machines", "24-targets": "targets",
+    "25-printer": "printer", "26-memory": "memory", "27-c": "c", "28-processes": "processes", "29-whole": "whole",
+    "30-words": "words"
   }
 }

@@ -21,7 +21,7 @@ The rule is applied after the texts' operations are their terms and before any t
 | | |
 |---|---|
 | run time, Windows | `texts` 1,354 to 974 ms, `format` 725 to 580, the median of three each, one after another, on a machine with other work; `csv`, `chars` and `grammar` the same |
-| other targets | nothing: the rule is of the LLVM layer. Go copies where a String is made of bytes, and has to |
+| other targets | nothing then: the rule was asked on the LLVM layer alone. Since 2027-01-01 a table, and no text, is asked on every target ([copyfree](copyfree-2027-01-01.md)) |
 | emitted code | 44 of the 369 programs on Windows are other text; 42 ask for a region at fewer places, `utf16law` at one more (`hex.encode_by` is kept in two shapes, not one: a place more in the text, no request more in the run) and `hills` at as many |
 | proofs, refusals | none changed |
 | compiler | +226 lines |

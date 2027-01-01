@@ -2,7 +2,7 @@ package plan
 
 import "github.com/hamzamez/oroboros/ir"
 
-// A COPY OF A TABLE'S BEGINNING IS ONE OPERATION OF THE HOST'S (copyfree-2026-12-31): `array { t[i] : i ∈ 0..n - 1 }` is t restricted to [0, n), and a table to be stored into is made of another so, by a rule or,
+// A COPY OF A TABLE'S BEGINNING IS ONE OPERATION OF THE HOST'S (copyfree-2027-01-01): `array { t[i] : i ∈ 0..n - 1 }` is t restricted to [0, n), and a table to be stored into is made of another so, by a rule or,
 // where it is a buffer from its birth, by a loop that fills it. A host copies memory many places at a time.
 //
 // That n is no more than len(t) is known, since each t[i] was proven inside it.

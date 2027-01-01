@@ -7,7 +7,7 @@ import (
 	"github.com/hamzamez/oroboros/ir"
 )
 
-// A JUMP THAT ANSWERS ITS LOOP'S FIRST QUESTION GOES TO THE ANSWER (thread-2026-12-31).
+// A JUMP THAT ANSWERS ITS LOOP'S FIRST QUESTION GOES TO THE ANSWER (thread-2027-01-01).
 //
 // A loop whose body begins `x == c -> A; else -> B` over a variable x is two states, A and B, and the question which. A jump out of B that gives x a constant for which the answer is A is
 // step ∘ again where the step is known: it is A at the values the jump gives. So it stores them in the loop's slots, as any jump, and goes to A and not to the question. A reads the loop's variables from the

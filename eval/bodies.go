@@ -87,6 +87,7 @@ type closing struct {
 	fails  map[string]int    // how often a function's claims did not follow
 	order  []*body
 	sigs   []*core.Sig
+	why    string   // the first operation or claim not proven in a body by itself, for which bodies were opened
 	told   []saying // what the bodies' values were said to be since they were staged
 	// finish is what is done to a body decided, and tail makes the entry's function of its statements
 	finish func(*body) error
@@ -103,8 +104,39 @@ var Bodies struct{ Staged, Calls, Entries, Opened, Fell, Sought, United tally.N 
 // (TestWhatFallsBackCompiles).
 var PlantFallForgetsHelpers bool
 
-// closedly compiles a program with each definition's body staged once, and says whether it stands.
-func closedly(tg *emit.Target, note func(string), try func(how attempt, note func(string)) error) (bool, error) {
+// fell is why a program does not stand with its bodies apart, and why, where there is one, the operation or claim not proven for which they were opened.
+type fell struct {
+	error
+	why string
+}
+
+func (f *fell) Unwrap() error { return f.error }
+
+// unproven is the operation or the claim that err is not proven for, in a line, and nothing for a body opened for another reason: its answer's kind, a number past every word.
+func unproven(err error) string {
+	if n := (*ir.NotBounded)(nil); errors.As(err, &n) {
+		return n.First
+	}
+	if n := (*ir.NotFollows)(nil); errors.As(err, &n) {
+		said, _, _ := strings.Cut(n.Err.Error(), "\n")
+		return said
+	}
+	return ""
+}
+
+// ToldFrom is how many statements, with every call written out, a program has from which its second compile is told of: a small one's is a moment.
+var ToldFrom = 5000
+
+// PlantSecondCompileUnsaid compiles a program again, with every call written out, and tells nobody what for, as before (TestWhatAProgramIsCompiledAgainForIsSaid).
+var PlantSecondCompileUnsaid bool
+
+// againFor is the note of a program compiled twice for one operation: the raylib session's printer took two minutes for the end of one number, and nothing said which (its wall 15, the book's B129).
+func againFor(why string) string {
+	return "compiled twice, the second time with every call written out, for what is not proven where a definition is compiled once: " + why + ". Where its set, or a loop's invariant, says it, the program is compiled once"
+}
+
+// closedly compiles a program with each definition's body staged once, and says whether it stands, and where it does not, the operation or claim that is why, if it is one.
+func closedly(tg *emit.Target, note func(string), why *string, try func(how attempt, note func(string)) error) (bool, error) {
 	var said []string
 	at := time.Now()
 	made := func() []string { // the functions of the program declared
@@ -137,6 +169,9 @@ func closedly(tg *emit.Target, note func(string), try func(how attempt, note fun
 		}
 	}
 	Bodies.Fell.Inc()
+	if f := (*fell)(nil); errors.As(err, &f) && !PlantSecondCompileUnsaid {
+		*why = f.why
+	}
 	return false, nil
 }
 
@@ -317,7 +352,10 @@ func (p *Program) settled_() (*ir.Func, error) {
 	for {
 		c.drop()
 		if whole, apart, _, _ := c.sizes(); CloseFrom > 1 && (apart*20 > whole*littleApart || whole < CloseFrom) { // asked again as bodies are opened
-			return nil, errLittleApart
+			if whole < ToldFrom {
+				c.why = ""
+			}
+			return nil, &fell{errLittleApart, c.why}
 		}
 		if err := p.infer(); err != nil {
 			return nil, err
@@ -381,6 +419,9 @@ func (c *closing) open(open map[*body]error) {
 	for _, b := range slices.Clone(c.order) { // callees first
 		if err := open[b]; err != nil {
 			trace("closed: %s is opened: %v", b.name, err)
+			if c.why == "" {
+				c.why = unproven(err)
+			}
 			Bodies.Opened.Inc()
 			c.put(b)
 		}

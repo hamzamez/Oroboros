@@ -563,8 +563,7 @@ a method that answers an object (`slog.Handler`'s `WithAttrs`); a kept object th
 The answer that is an object is built on Go ([ADR 0289](0289-a-definition-may-name-itself-in-the-object-it-answers.md)); an object with a cell of its own is "not yet" (hamza, 2026-12-24), its question [answered-objects-research](../answered-objects-research.md) §6 (b). Known to be missing: a relation between a cell such functions share and a length, `n <= len(q)`, since the stores of a
 cell are followed as an interval alone ([slotset](../../gauntlet/results/slotset-2026-12-24.md)); a table's length after `if … { abandon } else { () }`, asked of intervals only; the sets of kept cells on windows; a cell under `-checked`, which stays in the signed word. `io.ByteReader`: **waits for a program**, `bufio.Reader` being one already.
 
-**Why a large program is compiled a second time is told to nobody.** Where a body does not stand by itself, every call is written out and the program compiled again. Raylib's printer took over two minutes for one operation, `in - 1`, whose end a loop's invariant did not say, and about half with it said (the book's B129). Owed: a note with the operation and its line; and that an operation which opening
-one body did not prove is not asked again of each of the others.
+**An operation which opening one body did not prove is asked again after every other is opened** (the book's B129). Raylib's printer took over two minutes for `in - 1`, whose end a loop's invariant did not say. What it is compiled twice for is told now ([again](../../gauntlet/results/again-2027-01-01.md)); the time is not less.
 
 **A constant power with a negative exponent**, `2^-21`, where a number of ℚ is meant: an end of a host's `ensure` does not read it and nothing says so ([hostnear](../../gauntlet/results/hostnear-2027-01-01.md)); `1 ÷ 2^21` is read. Either it is the number everywhere, or it is refused where it is written.
 

@@ -426,8 +426,17 @@ func (l *Legality) Refusal(what string, tg *emit.Target) error {
 	if l.Proven == l.Ops {
 		return nil
 	}
-	return fmt.Errorf("%s", emit.UnboundedText(what, l.Ops, l.Proven, tg, l.Outside, l.Unproven))
+	n := &NotBounded{text: emit.UnboundedText(what, l.Ops, l.Proven, tg, l.Outside, l.Unproven)}
+	if len(l.Unproven) > 0 {
+		n.First = l.Unproven[0]
+	}
+	return n
 }
+
+// NotBounded refuses a program for integer operations not proven inside their word, First the first of them: what it is, its ends and its line.
+type NotBounded struct{ First, text string }
+
+func (n *NotBounded) Error() string { return n.text }
 
 // CheckedRefusal is the error that refuses a program built with -checked, or
 // nil when every counted operation is proven or trapped. An operation neither

@@ -116,10 +116,20 @@ func closesOn(tg *emit.Target) bool {
 //
 // A LARGE PROGRAM HAS EACH DEFINITION'S BODY ONCE (closedly) and a small one all of them at their calls, where what a call gives is known: which is said by the entry staged, so a small program is asked nothing it was not before.
 func attempts(tg *emit.Target, d *core.Draft, checked bool, note func(string), open map[string]bool, try func(how attempt, note func(string)) error) error {
+	why := ""
+	err := attempted(tg, d, checked, note, open, &why, try)
+	if err == nil && why != "" && note != nil { // refused, the refusal is said and not this
+		note(againFor(why))
+	}
+	return err
+}
+
+// attempted is attempts, and sets why to the operation for which a program was compiled a second time.
+func attempted(tg *emit.Target, d *core.Draft, checked bool, note func(string), open map[string]bool, why *string, try func(how attempt, note func(string)) error) error {
 	first := attempt{general: true}
 	closes := !checked && len(open) == 0 && CloseFrom > 0 && closesOn(tg)
 	if closes && CloseFrom == 1 {
-		if stands, judged := closedly(tg, note, try); stands || judged != nil {
+		if stands, judged := closedly(tg, note, why, try); stands || judged != nil {
 			return judged
 		}
 		closes = false
@@ -129,7 +139,7 @@ func attempts(tg *emit.Target, d *core.Draft, checked bool, note func(string), o
 		var said []string
 		if err = try(first, func(s string) { said = append(said, s) }); errors.Is(err, errLarge) {
 			first.probe = false
-			if stands, judged := closedly(tg, note, try); stands || judged != nil {
+			if stands, judged := closedly(tg, note, why, try); stands || judged != nil {
 				return judged
 			}
 			err = try(first, note)

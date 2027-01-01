@@ -77,7 +77,7 @@ func TestATableOfStructsCWritesIsReadBack(t *testing.T) {
 	}
 	eval.PlantRowsNotReadBack = false
 	ir.PlantRowsDeclaredWhole = true
-	if got := crowsRun(t, "windows", turned); !strings.Contains(got, "only a value in the signed word widens") {
+	if got := crowsRun(t, "windows", turned); !strings.Contains(got, "its elements are [-inf, +inf]") {
 		t.Errorf("PlantRowsDeclaredWhole: nothing is known of what C wrote, and here\n%s", got)
 	}
 	ir.PlantRowsDeclaredWhole = false

@@ -175,6 +175,8 @@ Each is checked by the old compiler: the emitted text is the same, or the differ
 **Where they stand** (2026-12-25). Built: 1 ([loops](../gauntlet/results/loops-2026-12-25.md)), 2 ([corners](../gauntlet/results/corners-2026-12-25.md)), 3 ([states](../gauntlet/results/states-2026-12-25.md)), 4 ([epochs](../gauntlet/results/epochs-2026-12-25.md)) and 6
 ([claimends](../gauntlet/results/claimends-2026-12-25.md)). Begun: 5 ([oneowner](../gauntlet/results/oneowner-2026-12-25.md), and tables of texts in messages, [sentwords](../gauntlet/results/sentwords-2026-12-25.md)), where every pass that writes into a storage again asks the one fixed point, and the question of who keeps what is still asked in four places. Not begun: 7 and 8.
 
+**And since** (2027-01-01). 5 is built: who has a thing after a call is one row ([fate](../gauntlet/results/fate-2027-01-01.md)). **7 is closed by a count, and not by building it** ([carriedcount](../gauntlet/results/carriedcount-2027-01-01.md)): a function nothing changed keeps its facts, a loop's go on from where they were, and what is left to save is under 7% of a first compile on Windows and 2% on Go.
+
 **Step 3 decides the design, and its limits are set now.** I drop the design if one of these is so:
 
 - the check misses more than 3 of the 28 entries it should find (of the 33, five are of two threads at once or of a false declaration, which no name can mend);

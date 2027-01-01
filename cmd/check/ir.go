@@ -318,7 +318,9 @@ func irPaths(source string) (layers, libs []string, err error) {
 // 10045: a table filled and closed is no longer copied (copyfree-2027-01-01), and its copy's type said once what is now owed where each is read: graph/freight.oro, 5 more on each of three targets. The rest is
 // win/ink.oro's and win/picture.oro's, which give back what they draw with now and have lines they had not.
 // 10087: examples/big/stein.oro brings 42 on windows, where its numbers said to be above 0 have their halving written out in `odd` and `gcd`: a digit read of a number of any size (ends-2027-01-01).
-const mostOwed = 10087
+// 10111: DirectX's three programs bring 72 on windows and os/without.oro 1 on Go, mostly a host's answer said to be of its C type where the call's own set is not in the text; the rest lost 49 to
+// lengths known after loops (storedlen-2027-01-01).
+const mostOwed = 10111
 
 func countEmittedN(outs []outcome) int {
 	n := 0

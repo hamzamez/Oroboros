@@ -1417,8 +1417,7 @@ func roundsToZ(ty string) bool {
 }
 
 // PlantTableFieldWide leaves a table field's copy untyped by its field, so
-// the copy is laid out at the word: GetMenuItemInfoA's text then reads back as
-// one 64-bit element (TestATableFieldIsCopiedWithItsStruct).
+// the copy is laid out as its numbers ask: small ones of C's ints as bytes, which C reads four to a number (TestATableFieldIsCopiedWithItsStruct).
 var PlantTableFieldWide bool
 
 // PartsOf says the set leaf Lit of a struct cell of f holds, read off the statement that made the cell's reference: the cells are found once. Found again at each, by a walk of the function, they were an eighth of a game's compile (takenways-2026-12-29).

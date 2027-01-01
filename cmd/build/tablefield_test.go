@@ -54,13 +54,19 @@ export fn main() {
 			t.Errorf("%s: GetMenuItemInfoA's text read back as %v, want %v", target, n, want)
 		}
 	}
+	// Small numbers in a field of C's ints: typed by what they are, the copy would be of bytes. (Of bytes themselves the fault no longer shows: the copy's numbers give their width.)
+	ints := func() string {
+		return fieldTableRun(t, "windows", "io.print_int(held.ints(record { p : array { i + k : i ∈ 0..3 }, n : 4 }))")
+	}
+	if got := ints(); got != "30" {
+		t.Errorf("1·1 + 2·2 + 3·3 + 4·4: %s", got)
+	}
 	ir.PlantTableFieldWide = true
 	defer func() { ir.PlantTableFieldWide = false }()
-	// the copy is given back at the word's size, which W11 refuses before anything runs
-	_, err := buildAndRunNoExec(t, src, "windows")
+	got := ints()
 	ir.PlantTableFieldWide = false
-	if err == nil || !strings.Contains(err.Error(), "at 1 bytes an element and given back at 8") {
-		t.Errorf("with the copy laid out at the word: want it refused by W11, and got %v", err)
+	if got == "30" {
+		t.Error("a field's table typed by its numbers and not by the field: C reads it all the same")
 	}
 	// cch unwritten is 0: no text is copied, and GetMenuItemInfoA rewrites
 	// dwTypeData, so a table read back through the field's pointer is the

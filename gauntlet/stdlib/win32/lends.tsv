@@ -243,6 +243,7 @@ consoleapi3.GetConsoleAliasesW	ExeName	lends	P: the console's server	https://lea
 consoleapi3.GetConsoleCommandHistoryLengthW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi3.GetConsoleCommandHistoryW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi3.SetConsoleNumberOfCommandsW	ExeName	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+d3dcompiler.D3DCompile	pEntrypoint,pSrcData,pTarget	lends	C: compiles a text, and its code and what it says of it are made there	https://learn.microsoft.com/en-us/windows/win32/api/d3dcompiler/nf-d3dcompiler-d3dcompile
 datetimeapi.GetDateFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
 datetimeapi.GetDateFormatW	lpFormat	lends	C: formats or compares by a locale	-
 datetimeapi.GetDurationFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-

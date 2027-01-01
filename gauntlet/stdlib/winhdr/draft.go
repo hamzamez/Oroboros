@@ -273,6 +273,7 @@ type class struct {
 	Size    Size
 	Signed  bool
 	To      *Type
+	Len     string // of how many, an array's
 	Const   bool
 	SAL     []Ann
 	Tag     string
@@ -329,7 +330,7 @@ func (m *Model) classOf(t *Type) class {
 	case KFunc:
 		return class{K: cFunc, Fn: t.Fn}
 	case KArray:
-		return class{K: cArray, To: t.To}
+		return class{K: cArray, To: t.To, Len: t.Len}
 	case KTag:
 		if m.R.IsInterface(t.Name) {
 			return class{K: cCOM, Name: t.Name}

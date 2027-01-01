@@ -1,0 +1,155 @@
+// A TRIANGLE DRAWN BY DIRECT3D 11, one corner red, one green, one blue, in a picture written to FILE.bmp.
+//
+//   oro run examples/win/triangle.oro triangle.bmp
+//
+// Windows' own software draws it, so it is the same on a machine with no graphics card, and no window is made. The picture is a texture that only the device reads; it is copied into a second one, which a program may read, and
+// that one's rows are read between Map and Unmap. Nothing is given back by hand but the mapping: every object is ended after its last use.
+use bytes
+use io
+use os
+use result
+use windows/d3d11
+use windows/d3d11/ID3D11Device
+use windows/d3d11/ID3D11DeviceContext
+use windows/d3dcommon
+use windows/d3dcommon/ID3D10Blob
+use windows/d3dcompiler
+use windows/dxgiformat
+
+wide = 250
+high = 200
+head = 54 // a BMP's two headers
+size = head + 4 * wide * high
+
+// Each corner is its place, from -1 to 1 across and from -1 to 1 up, and its colour. What lies between is between.
+shader = "struct Corner { float4 at : SV_POSITION; float3 colour : COLOUR; };\n" ++
+    "Corner vs(float2 at : PLACE, float3 colour : COLOUR) { Corner c; c.at = float4(at, 0, 1); c.colour = colour; return c; }\n" ++
+    "float4 ps(Corner c) : SV_TARGET { return float4(c.colour, 1); }\n"
+
+// clockwise, which is the side that is drawn
+corners = array {
+    0, 0.75, 1, 0, 0,
+    0.75, -0.5, 0, 1, 0,
+    -0.75, -0.75, 0, 0, 1
+}
+
+u16 = bytes.codec(0..2^16-1, bytes.'le)
+u32 = bytes.codec(0..2^32-1, bytes.'le)
+
+// what a call left, or what was asked for and the number that says why there is none
+fn made(what ∈ String, left) { (p, hr) = left; case p { 'some(k) -> result.'ok(k); 'none -> result.'err(what ++ ": " ++ decimal(hr)) } }
+
+fn compiled(entry ∈ String, model ∈ String) where nulfree(entry) && nulfree(model) {
+    (code, said, hr) = d3dcompiler.D3DCompile(utf8_encode(shader), entry, model, d3dcompiler.D3DCOMPILE_ENABLE_STRICTNESS, 0)
+    case code {
+        'some(c) -> case ID3D10Blob.bytes(c) { 'some(b) -> result.'ok(b); 'none -> result.'err("the shader is too long") }
+        'none -> result.'err("the shader: " ++ case said { 'some(m) -> text(m); 'none -> decimal(hr) })
+    }
+}
+
+// what the compiler says of a shader it refuses, each fault with its line: a text with a zero after it
+fn text(m ∈ ID3D10Blob.ID3D10Blob) (String) {
+    case ID3D10Blob.bytes(m) {
+        'some(b) -> {
+            n = loop i = 0 { i >= len(b) || b[i] == 0 -> i; else -> again(i + 1) }
+            if utf8_valid(b[0:n]) { utf8_decode(b[0:n]) } else { "what is wrong with it is no text" }
+        }
+        'none -> "too much is wrong with it"
+    }
+}
+
+fn input(name ∈ String, format ∈ dxgiformat.DXGI_FORMAT, at ∈ 0..100) {
+    record { SemanticName : name, SemanticIndex : 0, Format : format, InputSlot : 0, AlignedByteOffset : at, InputSlotClass : d3d11.D3D11_INPUT_PER_VERTEX_DATA, InstanceDataStepRate : 0 }
+}
+
+// a texture of the picture's size, blue, green, red and one byte more a texel, as Windows' pictures are
+fn texture(usage ∈ 0..3, bind ∈ 0..255, access ∈ 0..2^18) {
+    record {
+        Width : wide, Height : high, MipLevels : 1, ArraySize : 1, Format : dxgiformat.DXGI_FORMAT_B8G8R8A8_UNORM, SampleDesc : record { Count : 1, Quality : 0 },
+        Usage : usage, BindFlags : bind, CPUAccessFlags : access, MiscFlags : 0
+    }
+}
+
+fn picture() (result.Result(Array(0..255), String)) {
+    (d, _, c, hr) = d3d11.D3D11CreateDevice_own(d3dcommon.D3D_DRIVER_TYPE_WARP, 0)
+    try
+        result.'ok(device) = made("the device", (d, hr)),
+        result.'ok(draw) = made("its context", (c, hr)),
+        result.'ok(vertex) = compiled("vs", "vs_4_0"),
+        result.'ok(pixel) = compiled("ps", "ps_4_0"),
+        result.'ok(vs) = made("the vertex shader", ID3D11Device.CreateVertexShader(device, vertex)),
+        result.'ok(ps) = made("the pixel shader", ID3D11Device.CreatePixelShader(device, pixel)),
+        result.'ok(inputs) = made("the inputs", ID3D11Device.CreateInputLayout_two(device, record {
+            first : input("PLACE", dxgiformat.DXGI_FORMAT_R32G32_FLOAT, 0),
+            second : input("COLOUR", dxgiformat.DXGI_FORMAT_R32G32B32_FLOAT, 8)
+        }, vertex)),
+        result.'ok(buffer) = made("the corners", ID3D11Device.CreateBuffer(device, record {
+            ByteWidth : 4 * len(corners), Usage : d3d11.D3D11_USAGE_DEFAULT, BindFlags : d3d11.D3D11_BIND_VERTEX_BUFFER, CPUAccessFlags : 0, MiscFlags : 0, StructureByteStride : 0
+        }, 'none)),
+        result.'ok(drawn) = made("the picture", ID3D11Device.CreateTexture2D(device, texture(d3d11.D3D11_USAGE_DEFAULT, d3d11.D3D11_BIND_RENDER_TARGET, 0), 'none)),
+        result.'ok(target) = made("the target", ID3D11Device.CreateRenderTargetView(device, drawn, 'none)),
+        result.'ok(read) = made("its copy", ID3D11Device.CreateTexture2D(device, texture(d3d11.D3D11_USAGE_STAGING, 0, d3d11.D3D11_CPU_ACCESS_READ), 'none))
+    {
+        ID3D11DeviceContext.UpdateSubresource_floats(draw, buffer, corners)
+        ID3D11DeviceContext.ClearRenderTargetView(draw, target, array { 0.0625, 0.125, 0.25, 1 })
+        ID3D11DeviceContext.OMSetRenderTargets_one(draw, target)
+        ID3D11DeviceContext.RSSetViewports(draw, 1, array { record { TopLeftX : 0, TopLeftY : 0, Width : wide, Height : high, MinDepth : 0, MaxDepth : 1 } })
+        ID3D11DeviceContext.IASetInputLayout(draw, 'some(inputs))
+        ID3D11DeviceContext.IASetPrimitiveTopology(draw, d3dcommon.D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST)
+        ID3D11DeviceContext.IASetVertexBuffers_one(draw, 0, buffer, 20, 0)
+        ID3D11DeviceContext.VSSetShader(draw, 'some(vs), 'none, 0)
+        ID3D11DeviceContext.PSSetShader(draw, 'some(ps), 'none, 0)
+        ID3D11DeviceContext.Draw(draw, 3, 0)
+        ID3D11DeviceContext.CopyResource(draw, read, drawn)
+        rows(draw, read)
+    }
+}
+
+fn rows(draw, read) (result.Result(Array(0..255), String)) {
+    (rows, pitch, hr) = ID3D11DeviceContext.Map(draw, read, 0, d3d11.D3D11_MAP_READ, 0)
+    case rows {
+        'none -> result.'err("its rows: " ++ decimal(hr))
+        'some(p) -> {
+            var b := array { 0 : _ ∈ 0..4*wide*high-1 }
+            loop y = 0 {
+                y >= high -> ()
+                else -> {
+                    ID3D11DeviceContext.row(p, pitch, y, b[4 * wide * y : 4 * wide * (y + 1)])
+                    again(y + 1)
+                }
+            }
+            ID3D11DeviceContext.Unmap(draw, read, 0, p)
+            result.'ok(b)
+        }
+    }
+}
+
+// a BMP of 32 bits a pixel, its rows from the top down, which a height below 0 says
+fn bmp(b ∈ Array(0..255)) (Array(0..255)) {
+    var f := array { 0 : _ ∈ 0..size-1 }
+    f[0] := 66
+    f[1] := 77
+    bytes.put(f, 2, u32, size)
+    bytes.put(f, 10, u32, head)
+    bytes.put(f, 14, u32, 40)
+    bytes.put(f, 18, u32, wide)
+    bytes.put(f, 22, u32, 2^32 - high)
+    bytes.put(f, 26, u16, 1)
+    bytes.put(f, 28, u16, 32)
+    bytes.put(f, 34, u32, 4 * wide * high)
+    loop i = 0 { i >= 4 * wide * high || i >= len(b) -> (); else -> { f[head + i] := b[i]; again(i + 1) } }
+    f
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) != 2 { io.print_line("triangle FILE.bmp") } else {
+        case picture() {
+            result.'err(why) -> io.print_line("no picture, for " ++ why)
+            result.'ok(b) -> case os.WriteFile(a[1], bmp(b)) {
+                result.'ok(_) -> io.print_line(a[1] ++ ": " ++ decimal(wide) ++ " by " ++ decimal(high))
+                result.'err(_) -> io.print_line(a[1] ++ " cannot be written")
+            }
+        }
+    }
+}

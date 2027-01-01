@@ -142,6 +142,8 @@ var takings = map[string]func() bool{
 		w32("ws2_32", "getsockname", s, uintptr(ptr(&name)), uintptr(ptr(&n)))
 		return name[4] == 127 && name[2]|name[3] != 0
 	},
+	"d3dcompiler.D3DCompile":                    compiledOfAPage,
+	"d3d11/ID3D11Device":                        drawnOfAPage,
 	"planted.UpdateProcThreadAttribute":         func() bool { return started(true) },
 	"planted.UpdateProcThreadAttribute, unhurt": func() bool { return started(false) },
 }

@@ -243,8 +243,9 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 		// the fifteenth stage's (winfifteen-2026-12-27)
 		{"d2d1_1", "D2D1Vec3Length", "z ∈ minwindef.FLOAT) (r ∈ minwindef.FLOAT) {", "", "", "", ""},
-		{"wingdi", "CombineTransform", "call CombineTransform(&lpxfOut, &lpxf1, &lpxf2)", "", "", "", ""}, // a record of six floats
-		{"mfapi", "MFConvertToFP16Array", "a table of float", "", "", "", ""},                             // four bytes an entry, and a table of floats has eight
+		{"wingdi", "CombineTransform", "call CombineTransform(&lpxfOut, &lpxf1, &lpxf2)", "", "", "", ""},                                                                                     // a record of six floats
+		{"mfapi", "MFConvertToFP16Array", "pSrc ∈ Array(llvm.float), dwCount ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where 2 * dwCount <= len(pDest) && dwCount <= len(pSrc)", "", "", "", ""}, // C's floats, four bytes an entry (ADR 0323)
+		{"d3d11/ID3D11DeviceContext", "IAGetVertexBuffers", "it answers nothing and writes two tables", "", "", "", ""},
 		{"oleauto", "VarR8FromCy", "(pdblOut ∈ wtypesbase.DOUBLE, r ∈ winnt.HRESULT)", "whose direction the header does not say", "oleauto.VarR8FromCy sal", "", ""},
 		{"oleauto", "VarBstrFromDate", "ensure pbstrOut ↦ _ {", "", "", "", ""}, // on every path, for the compiler ends it on every path (planted in cmd/build/win32fifteen_test.go)
 		{"oleauto", "SysFreeString", "() where bstrString ↦ _ {", "", "", "", ""},
@@ -588,6 +589,7 @@ var handSaid = map[string]string{
 	"lo": "llVal", "hi": "pRecInfo", // a VARIANT's two words, the second a record's second address
 	"WNDCLASSA_brush": "WNDCLASSA", "VARIANT_owned": "VARIANT", "held": "byref", "LONG_2": "struct { LONG first; LONG second; }", "SAFEARRAYBOUND_2": "struct { SAFEARRAYBOUND first; SAFEARRAYBOUND second; }", // and the first as what its value owns
 	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOA_within": "STARTUPINFOA", "EVENT_FILE": "struct { HANDLE hFile; }", "ONE_PIECE": "struct { const BYTE *piece; }", "ONE_LENGTH": "struct { DWORD n; }", "ONE_CERTIFICATE": "struct { PCCERT_CONTEXT c; }", "ONE_USAGE": "struct { LPSTR oid; }",
+	"D3D11_INPUT_ELEMENT_DESC_two": "struct { D3D11_INPUT_ELEMENT_DESC first; D3D11_INPUT_ELEMENT_DESC second; }", "ONE_BUFFER": "struct { ID3D11Buffer *buffer; }", "ONE_VIEW": "struct { ID3D11RenderTargetView *view; }", "ONE_NUMBER": "struct { UINT n; }",
 	"CTL_USAGE_one": "CTL_USAGE", "CERT_USAGE_MATCH_one": "CERT_USAGE_MATCH", "CERT_CHAIN_PARA_one": "CERT_CHAIN_PARA", "CRYPT_SIGN_MESSAGE_PARA_one": "CRYPT_SIGN_MESSAGE_PARA", "CERT_CHAIN_POLICY_PARA_ssl": "CERT_CHAIN_POLICY_PARA", "CERT_CHAIN_POLICY_STATUS_plain": "CERT_CHAIN_POLICY_STATUS",
 	"INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
 	"WINHTTP_AUTOPROXY_OPTIONS_network": "WINHTTP_AUTOPROXY_OPTIONS", "WINHTTP_AUTOPROXY_OPTIONS_script": "WINHTTP_AUTOPROXY_OPTIONS",

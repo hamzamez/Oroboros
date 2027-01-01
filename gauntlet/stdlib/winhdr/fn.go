@@ -226,7 +226,10 @@ func (d *decl) read() {
 			dir.In, dir.Out = td.In, td.Out
 		}
 		dir.Other = append(dir.Other, td.Other...)
-		if c.K == cArray {
+		if c.K == cArray { // `const FLOAT Color[4]`, which C passes as an address: of as many as it says, and not of one
+			if !dir.Counted && !instead[i] {
+				dir.Counted, dir.Count = true, c.Len
+			}
 			c = class{K: cPtr, To: c.To}
 		}
 		if c.table != nil && (dir.Counted || instead[i]) {
@@ -452,7 +455,7 @@ func (d *decl) draft() string {
 	}
 	if _, back := d.m.claim(full, "back"); back || d.row.Kind == "method" { // what it is lent is the program's again when it answers
 		for _, p := range d.params {
-			if n, s, _ := strings.Cut(p, " ∈ "); s == "String" || s == "Array(0..255)" || d.row.Kind == "method" && s == "Array(0..255) inout" {
+			if n, s, _ := strings.Cut(p, " ∈ "); s == "String" || strings.HasPrefix(s, "Array(") && (d.row.Kind == "method" || !strings.HasSuffix(s, " inout")) {
 				d.ensure = append(d.ensure, n+"' ↦ _")
 			}
 		}
@@ -507,6 +510,16 @@ func (d *decl) draft() string {
 		d.where = append(d.where, d.names[i]+" ↦ _")
 	}
 	d.where = append(d.where, d.m.claimsOf(full, "where")...) // a domain its page states
+	if written := 0; len(outs) == 0 {
+		for _, p := range d.params {
+			if strings.Contains(p, " ∈ Array(") && strings.HasSuffix(p, " inout") {
+				written++
+			}
+		}
+		if written > 1 {
+			out("it answers nothing and writes two tables, which no declaration says yet (ADR 0070)")
+		}
+	}
 	result := "(" + strings.Join(outs, ", ") + ")"
 	if d.fn.NoReturn {
 		result, kind = "(∅)", "stmt"
@@ -902,7 +915,7 @@ func (d *decl) parameter(i int) {
 		narrow = true
 	}
 	if dir.OutPtr {
-		if dir.Opt {
+		if dir.Opt && !p.com { // an object a method leaves where it is asked for: a program that does not want it has it ended
 			null()
 			return
 		}
@@ -1206,7 +1219,9 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 		case p.K == cCOM:
 			out("a COM interface")
 		}
-		if cell = d.cell(p); dir.In && p.K == cRec && d.m.mayPoint(p.Tag, 0, true) {
+		if p.K == cFloat { // C's array of them is a table of them, each in C's width (ADR 0323)
+			cell, set = 1, "Array("+d.m.ref(d.mod, p.Mod, p.Name)+")"
+		} else if cell = d.cell(p); dir.In && p.K == cRec && d.m.mayPoint(p.Tag, 0, true) {
 			out("%s: it holds an address, and a program has none to give", p.Name)
 		}
 		if cell == 0 {

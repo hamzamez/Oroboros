@@ -1,0 +1,37 @@
+// COM's ID3D10Blob, as the Windows SDK 10.0.26100.0 declares it in d3dcommon.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3dcommon.tsv (docs/com-research.md §4).
+// ID3DBlob is its other name in the header.
+module windows/d3dcommon/ID3D10Blob {
+    use windows/basetsd
+
+    // WHAT IT HOLDS, its bytes in a table of the program's. The address is good while the object is, so k holds it (`k ↦ This`) until the copy, which takes k, and the object is ended after; extent(k) is how many bytes are there, a symbol of the
+    // logic which GetBufferSize answers. 'none is of 2^31 bytes or near it, more than a table here
+    set Held = host "BLOB_BYTES__*"
+    fn extent(k ∈ Held) (basetsd.SIZE_T)
+    fn GetBufferPointer(This ∈ ID3D10Blob) (p ∈ ptr) ensure This' ↦ _ { host expr call This[0][3](This) stdcall }
+    fn held(This ∈ ID3D10Blob, p ∈ ptr, n ∈ basetsd.SIZE_T) (k ∈ Held) ensure k ↦ This && extent(k) == n { host expr "getelementptr i8, ${p}, i64 0" }
+    fn taken(k ∈ Held, d ∈ Array(0..255) inout, n ∈ basetsd.SIZE_T) () where n <= len(d) && n <= extent(k) && k ↦ _ ensure d' ↦ _ { host stmt call RtlMoveMemory(d, k, n) stdcall lib "kernel32" }
+    pub fn bytes(This ∈ ID3D10Blob) (Option(Array(0..255))) {
+        n = GetBufferSize(This)
+        if n >= 2147483000 { 'none } else {
+            var b := array { 0 : _ ∈ 0..n - 1 }
+            taken(held(This, GetBufferPointer(This), n), b, n)
+            'some(b)
+        }
+    }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3dcommon/ID3D10Blob {
+    use result
+    use windows/basetsd
+    use windows/guiddef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D10Blob = host "ID3D10Blob*"
+    axiom ID3D10Blob ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D10Blob) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2342910728, Data2 : 20885, Data3 : 16610, Data4 : array { 172, 88, 13, 152, 156, 58, 1, 2 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D10Blob), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D10Blob, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetBufferSize(This ∈ ID3D10Blob) (r ∈ basetsd.SIZE_T) ensure This' ↦ _ { host expr call This[0][4](This) stdcall }
+}

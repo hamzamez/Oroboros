@@ -1,0 +1,23 @@
+// COM's ID3D11DeviceChild, as the Windows SDK 10.0.26100.0 declares it in d3d11.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3d11.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11/ID3D11DeviceChild {
+    use result
+    use windows/d3d11/ID3D11Device
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D11DeviceChild = host "ID3D11DeviceChild*"
+    axiom ID3D11DeviceChild ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D11DeviceChild) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 406971848, Data2 : 5808, Data3 : 18587, Data4 : array { 188, 200, 68, 207, 176, 213, 222, 174 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D11DeviceChild), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D11DeviceChild, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetDevice(This ∈ ID3D11DeviceChild) (ppDevice ∈ Option(ID3D11Device.ID3D11Device)) ensure This' ↦ _ && ppDevice ↦ This { host stmt call This[0][3](This, &ppDevice) stdcall }
+    pub fn GetPrivateData(This ∈ ID3D11DeviceChild, guid ∈ guiddef.GUID, pDataSize ∈ minwindef.UINT inout, pData ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where pDataSize <= len(pData) ensure This' ↦ _ && pData' ↦ _ { host expr call This[0][4](This, &guid, &pDataSize, pData) stdcall }
+    pub fn GetPrivateData_null(This ∈ ID3D11DeviceChild, guid ∈ guiddef.GUID, pDataSize ∈ minwindef.UINT inout) (r ∈ winnt.HRESULT) where pDataSize == 0 ensure This' ↦ _ { host expr call This[0][4](This, &guid, &pDataSize, NULL) stdcall }
+    pub fn SetPrivateData(This ∈ ID3D11DeviceChild, guid ∈ guiddef.GUID, pData ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pData) <= 2^32-1 ensure This' ↦ _ && pData' == pData && pData' ↦ _ { host expr call This[0][5](This, &guid, len(pData), pData) stdcall }
+    pub fn SetPrivateData_null(This ∈ ID3D11DeviceChild, guid ∈ guiddef.GUID, DataSize ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where DataSize == 0 ensure This' ↦ _ { host expr call This[0][5](This, &guid, DataSize, NULL) stdcall }
+}
+// left out, the object keeps what it is given, and nobody counts the apartment that may be of: an object of the shell's given to a factory and its apartment left, the program died at the factory's end (d3d11-2027-01-01): SetPrivateDataInterface

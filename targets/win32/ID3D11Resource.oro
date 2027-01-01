@@ -1,0 +1,20 @@
+// COM's ID3D11Resource, as the Windows SDK 10.0.26100.0 declares it in d3d11.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3d11.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11/ID3D11Resource {
+    use result
+    use windows/d3d11
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D11Resource = host "ID3D11Resource*"
+    axiom ID3D11Resource ⊆ `windows/d3d11/ID3D11DeviceChild`.ID3D11DeviceChild ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D11Resource) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 3700319219, Data2 : 53547, Data3 : 18770, Data4 : array { 180, 123, 94, 69, 2, 106, 134, 45 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D11Resource), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D11Resource, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetType(This ∈ ID3D11Resource) (pResourceDimension ∈ d3d11.D3D11_RESOURCE_DIMENSION) ensure This' ↦ _ { host stmt call This[0][7](This, &pResourceDimension) stdcall }
+    pub fn SetEvictionPriority(This ∈ ID3D11Resource, EvictionPriority ∈ minwindef.UINT) () ensure This' ↦ _ { host stmt call This[0][8](This, EvictionPriority) stdcall }
+    pub fn GetEvictionPriority(This ∈ ID3D11Resource) (r ∈ minwindef.UINT) ensure This' ↦ _ { host expr call This[0][9](This) stdcall }
+}

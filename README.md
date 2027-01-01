@@ -126,7 +126,7 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.007** on Go, **0.981** on JavaScript, **1.004** on Java, **0.998** on Windows ([gauntlet-2026-12-31](gauntlet/results/gauntlet-2026-12-31.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **33,184 of 33,186** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **33,268 of 33,270** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
 | **loops stop** | size-change termination, and then the prover | **11,061 of 11,253** loops proven; the rest read input until it is over, run a machine that may not stop (a grammar, a Prolog program), or step to a place that a function gives without saying that it is farther on |
 | **every platform agrees** | 131 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 2,000 faults, each named in the result that planted it in [gauntlet/results/](gauntlet/results/) |
@@ -159,7 +159,7 @@ against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## Current work
 
-*Updated 2027-01-01.* [docs/assessment-2027-01-01.md](docs/assessment-2027-01-01.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
+*Updated 2027-01-01.* [docs/assessment-2027-01-01b.md](docs/assessment-2027-01-01b.md) scored the last round, and [an earlier one](docs/assessment-2026-12-28.md) set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design, and the library on top of it**. A thing that changes has a new name at each change now, as
@@ -181,12 +181,12 @@ rule after another ([states](gauntlet/results/states-2026-12-25.md)).
    sort takes any set now and proves its claims for it ([setfamily](gauntlet/results/setfamily-2026-12-29.md)). There is a list made by `cons`, as Lisp has it, with no memory asked of the machine for each pair ([conslist](gauntlet/results/conslist-2026-12-29.md)). A function may be written by the ways a set is made, so any value has a text, and any set, variants too, is read from JSON and written to it, from the library alone ([setcase](gauntlet/results/setcase-2026-12-29.md), [jsonvariants](gauntlet/results/jsonvariants-2026-12-30.md)).
    A table may hold numbers with a point, so a sheet of prices is read as records and added up exactly ([numbertable](gauntlet/results/numbertable-2026-12-29.md)).
    **A target can be made without touching the compiler**: a file that says what the host has, and a printer written in the language ([ADR 0315](docs/decisions/0315-a-target-names-its-own-printer.md)).
-5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,133 functions drafted and 131 by hand. A table of numbers or of points is given to a C function as it stands, and one C fills is checked once
+5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 8,133 functions drafted and 131 by hand. DirectX is next. A table of numbers or of points is given to a C function as it stands, and one C fills is checked once
    ([ctables](gauntlet/results/ctables-2026-12-31.md)); and the
    [book](docs/book/README.md)'s findings as they come.
 
-The latest batch is about proving a thing once. That a function keeps what its header says is remembered on the machine, so compiling a program again that reads JSON takes half the time it did ([verdicts](gauntlet/results/verdicts-2027-01-01.md)); and that a loop ends is settled where the loop is written, for every program that uses it
-([onceends](gauntlet/results/onceends-2027-01-01.md)). Reading records from JSON takes 3.5 ms where it took 6.6, on Go, where `encoding/json` takes 1.8 ([jsonread](gauntlet/results/jsonread-2027-01-01.md)).
+The latest batch: a grammar looks one byte ahead, so reading records from JSON takes 2.8 ms where it took 3.6, on Go, where `encoding/json` takes 1.8 ([ahead](gauntlet/results/ahead-2027-01-01.md)); and whether a loop ends is tried in a run before it is proven, which halves the first compile of some programs
+([runends](gauntlet/results/runends-2027-01-01.md)). Who still has a thing once a call is over is one rule now, which found two programs accepted that were wrong ([fate](gauntlet/results/fate-2027-01-01.md)). The library's `web` is named `http`. Android is to get its class files from a printer written in the language ([ADR 0330](docs/decisions/0330-android-gets-class-files-from-a-printer-in-the-language.md)).
 
 Before it, a loop is proven to end by what the program says of it and not by its bounds alone: Euclid's gcd, the inverse modulo n, the whole root and Stein's gcd ([ends](gauntlet/results/ends-2027-01-01.md), [ADR 0329](docs/decisions/0329-a-loops-end-is-a-claim.md)).
 

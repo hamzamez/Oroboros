@@ -1,12 +1,15 @@
 package presburger
 
 import (
+	"cmp"
 	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
 	"math/bits"
+	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -461,7 +464,8 @@ type Context struct {
 	since   time.Time             // and when it began
 	left    int                   // the work a question of many searches may still do, where counted is set (Lazily)
 	counted bool
-	Long    func() // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
+	depths  []*[2][]due // each depth of the search its buffers (unsat)
+	Long    func()      // called at each step of a search, for who may have a question ended: by a panic of its own, after which the context is not to be used
 }
 
 // Remembering is Quick, and once the question has taken long it asks known, one time, whether it has an answer already: that is the answer then, and the search ends. A short question asks nobody, a look costing more than its search.
@@ -903,9 +907,14 @@ func (f *qf) of() {
 //
 // pending is the callee's: each caller builds it for the call and reads nothing of it after. A round's work and the
 // disjunctions it leaves are two buffers that trade places, the second the next round's work, so a round copies nothing.
+// The second is its depth's, and so is what it gives its callee: a depth is entered again when it has been left, and made
+// anew they were two thirds of what the search asked the memory for (solvergarbage-2027-01-01).
 func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
-	var ors []due
-	work := pending
+	for len(q.depths) <= depth {
+		q.depths = append(q.depths, &[2][]due{})
+	}
+	mine := q.depths[depth]
+	ors, work, traded := mine[0][:0], pending, false
 	for {
 		changed := false
 		ors = ors[:0]
@@ -975,10 +984,15 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				}
 			}
 		}
-		work, ors = ors, work[:0]
+		work, ors, traded = ors, work[:0], !traded
 		if !changed {
 			break
 		}
+	}
+	if traded { // work is this depth's own, which may have grown
+		mine[0] = work
+	} else {
+		mine[0] = ors
 	}
 	ors = work // the last round's disjunctions
 	q.look()
@@ -989,13 +1003,20 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 		panic(errBudget)
 	}
 	if len(ors) == 0 {
-		return q.integers(8, depth)
+		no, why := q.integers(8, depth)
+		if !no && !q.model {
+			q.inward(depth)
+		}
+		return no, why
 	}
 	// WHAT THE VALUES IN HAND SATISFY NEEDS NO CHOICE: a disjunction is branched on where they break it, the smallest first, and where they break none and
 	// are integers they are a model. Every disjunction was chosen in before, so a hundred facts that held already were a hundred decisions and past
 	// the budget (preorderlaw-2026-12-12). Unsat is still said of a search that tried every side. PlantEveryChoiceMade.
 	best, broken := -1, false
 	for i, o := range ors {
+		if broken && o.open >= ors[best].open { // it is not the one, whatever the values say of it
+			continue
+		}
 		b := PlantEveryChoiceMade || !q.met(o.f)
 		if best < 0 || b && !broken || b == broken && o.open < ors[best].open {
 			best, broken = i, b
@@ -1009,7 +1030,6 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	if q.made++; q.most > 0 && q.made > q.most {
 		panic(errBudget)
 	}
-	rest := append(append([]due(nil), ors[:best]...), ors[best+1:]...)
 	me := bit(depth)
 	all := ors[best].dep
 	var open []*qf
@@ -1018,11 +1038,10 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 			open = append(open, x)
 		}
 	}
-	var branch []due
 	for _, x := range open {
 		mark := len(q.trail)
-		branch = append(append(branch[:0], rest...), due{f: x, dep: me | ors[best].dep})
-		ok, why := q.unsat(branch, depth+1)
+		mine[1] = append(append(append(mine[1][:0], ors[:best]...), ors[best+1:]...), due{f: x, dep: me | ors[best].dep})
+		ok, why := q.unsat(mine[1], depth+1)
 		q.back(mark)
 		if !ok {
 			return false, 0
@@ -1192,6 +1211,90 @@ func (q *quick) dive(depth int) bool {
 }
 
 const diveSteps = 64
+
+// inward dives from the inside of the terms out. A QUOTIENT AND ITS REMAINDER ARE FUNCTIONS of what is divided: of every value of that there is one of each, so they refuse none, and a model is chosen at what is divided
+// alone. Rounded in any order, a quotient was settled before its dividend, and then no dividend fitted it: a congruence taken twice sent a claim that is false to the Omega test for 35 s a question
+// (the raylib session's wall 60). A term's name holds the names it is made of, so the shorter comes first; each is fixed at a whole number, the nearer one, or at the one beside it. PlantNoInward.
+func (q *quick) inward(depth int) bool {
+	if PlantNoInward || PlantNoDive {
+		return false
+	}
+	type named struct {
+		x string
+		v int
+	}
+	var all []named
+	for x, g := range q.vars {
+		if g < len(q.local) && q.local[g] > 0 {
+			all = append(all, named{x, int(q.local[g]) - 1})
+		}
+	}
+	if len(all) > mostInward {
+		return false
+	}
+	slices.SortFunc(all, func(a, b named) int { return cmp.Or(len(a.x)-len(b.x), strings.Compare(a.x, b.x)) })
+	start := len(q.trail)
+	defer q.back(start)
+	me := bit(depth)
+	at := func(v int, k Z) bool {
+		mark := len(q.trail)
+		for _, hi := range []bool{true, false} {
+			if ok, _ := q.assert(v, hi, k, me); !ok {
+				q.back(mark)
+				return false
+			}
+		}
+		if ok, _ := q.check(); !ok {
+			q.back(mark)
+			return false
+		}
+		return true
+	}
+	fits := func() int { // the first that is given no value, -1 where each is
+		for i, n := range all {
+			f := q.val[n.v].floor()
+			near, far := f, f.Add(zOne)
+			if !q.val[n.v].sub(ratOf(f)).less(rat{1, 2, nil}) {
+				near, far = far, near
+			}
+			if !at(n.v, near) && !at(n.v, far) {
+				return i
+			}
+		}
+		return -1
+	}
+	// WHAT FITS NOWHERE IS FIXED FIRST THE NEXT TIME: of `256 <= n % 1000` the remainder says what n may be, and not n
+	for again := 0; ; again++ {
+		i := fits()
+		if i < 0 {
+			break
+		}
+		if i == 0 || again == inwardAgain {
+			return false
+		}
+		q.back(start)
+		if ok, _ := q.check(); !ok {
+			return false
+		}
+		first := all[i]
+		copy(all[1:i+1], all[:i])
+		all[0] = first
+	}
+	if !q.whole() {
+		return false
+	}
+	q.values()
+	q.model = true
+	return true
+}
+
+const (
+	mostInward  = 64 // the variables it is tried with
+	inwardAgain = 6  // and how often it begins again
+)
+
+// PlantNoInward has a model dived for in the order the variables were met, and no other (TestAModelIsFoundFromTheInside).
+var PlantNoInward bool
 
 // PlantNoDive leaves what eight branches do not settle to the Omega test (TestAModelIsDivedFor).
 var PlantNoDive bool

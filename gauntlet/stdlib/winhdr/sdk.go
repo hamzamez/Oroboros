@@ -21,6 +21,8 @@ var Triples = map[string]string{"x64": "x86_64-pc-windows-msvc", "x86": "i686-pc
 type Unit struct {
 	Name                  string
 	Defines, Before, Read []string
+	Classes, Whole        []string // the headers whose interfaces C++ alone has, and those C reads nothing of (classes.go)
+	Tables                string   // those in C
 }
 
 // Units reads headers.txt.
@@ -47,8 +49,24 @@ func Units(path string) ([]Unit, error) {
 			out[len(out)-1].Before = append(out[len(out)-1].Before, v)
 		case "read":
 			out[len(out)-1].Read = append(out[len(out)-1].Read, v)
+		case "classes":
+			out[len(out)-1].Classes = append(out[len(out)-1].Classes, v)
+		case "cplusplus":
+			out[len(out)-1].Whole = append(out[len(out)-1].Whole, v)
 		default:
 			return nil, fmt.Errorf("%s:%d: %q is no line of a unit's", path, n+1, l)
+		}
+	}
+	for i, u := range out {
+		if len(u.Classes)+len(u.Whole) == 0 {
+			continue
+		}
+		sdk, err := NewestSDK()
+		if err != nil {
+			return nil, err
+		}
+		if out[i].Tables, err = Tables(sdk, u.Classes, u.Whole); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil
@@ -62,6 +80,10 @@ func (u Unit) Source() string {
 	}
 	for _, h := range append(append([]string(nil), u.Before...), u.Read...) {
 		b.WriteString("#include <" + h + ">\n")
+	}
+	if u.Tables != "" { // lines after it are counted again as they stand, in a file of this name
+		b.WriteString(u.Tables)
+		fmt.Fprintf(&b, "#line %d \"after.c\"\n", strings.Count(b.String(), "\n")+2)
 	}
 	return b.String()
 }

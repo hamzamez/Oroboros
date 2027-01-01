@@ -1,0 +1,29 @@
+// COM's IWICBitmapEncoder, as the Windows SDK 10.0.26100.0 declares it in wincodec.h: each method's place and prototype are its line of gauntlet/stdlib/win32/wincodec.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec/IWICBitmapEncoder {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/objidlbase/IStream
+    use windows/unknwnbase/IUnknown
+    use windows/wincodec
+    use windows/wincodec/IWICBitmapFrameEncode
+    use windows/wincodec/IWICBitmapSource
+    use windows/winnt
+    pub set IWICBitmapEncoder = host "IWICBitmapEncoder*"
+    axiom IWICBitmapEncoder ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IWICBitmapEncoder) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 259, Data2 : 43250, Data3 : 18551, Data4 : array { 186, 10, 253, 43, 102, 69, 251, 148 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IWICBitmapEncoder), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IWICBitmapEncoder, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn Initialize(This ∈ IWICBitmapEncoder, pIStream ∈ Option(IStream.IStream), cacheOption ∈ wincodec.WICBitmapEncoderCacheOption) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pIStream' ↦ _ { host expr call This[0][3](This, pIStream, cacheOption) stdcall }
+    pub fn GetContainerFormat(This ∈ IWICBitmapEncoder) (pguidContainerFormat ∈ guiddef.GUID, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, &pguidContainerFormat) stdcall }
+    pub fn SetPalette(This ∈ IWICBitmapEncoder, pIPalette ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, pIPalette) stdcall }
+    pub fn SetThumbnail(This ∈ IWICBitmapEncoder, pIThumbnail ∈ Option(IWICBitmapSource.IWICBitmapSource)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pIThumbnail' ↦ _ { host expr call This[0][8](This, pIThumbnail) stdcall }
+    pub fn SetPreview(This ∈ IWICBitmapEncoder, pIPreview ∈ Option(IWICBitmapSource.IWICBitmapSource)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pIPreview' ↦ _ { host expr call This[0][9](This, pIPreview) stdcall }
+    pub fn CreateNewFrame(This ∈ IWICBitmapEncoder, ppIEncoderOptions ∈ Option(ptr)) (ppIFrameEncode ∈ Option(IWICBitmapFrameEncode.IWICBitmapFrameEncode), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppIFrameEncode ↦ This { host expr call This[0][10](This, &ppIFrameEncode, ppIEncoderOptions) stdcall }
+    pub fn Commit(This ∈ IWICBitmapEncoder) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This) stdcall }
+}
+// left out, a COM interface: GetEncoderInfo, GetMetadataQueryWriter
+// left out, a table of addresses: SetColorContexts

@@ -1,0 +1,24 @@
+// COM's IWICBitmapSource, as the Windows SDK 10.0.26100.0 declares it in wincodec.h: each method's place and prototype are its line of gauntlet/stdlib/win32/wincodec.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec/IWICBitmapSource {
+    use llvm
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/wincodec
+    use windows/winnt
+    pub set IWICBitmapSource = host "IWICBitmapSource*"
+    axiom IWICBitmapSource ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IWICBitmapSource) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 288, Data2 : 43250, Data3 : 18551, Data4 : array { 186, 10, 253, 43, 102, 69, 251, 148 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IWICBitmapSource), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IWICBitmapSource, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetSize(This ∈ IWICBitmapSource) (puiWidth ∈ minwindef.UINT, puiHeight ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][3](This, &puiWidth, &puiHeight) stdcall }
+    pub fn GetPixelFormat(This ∈ IWICBitmapSource) (pPixelFormat ∈ guiddef.GUID, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, &pPixelFormat) stdcall }
+    pub fn GetResolution(This ∈ IWICBitmapSource) (pDpiX ∈ llvm.double, pDpiY ∈ llvm.double, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, &pDpiX, &pDpiY) stdcall }
+    pub fn CopyPalette(This ∈ IWICBitmapSource, pIPalette ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, pIPalette) stdcall }
+    pub fn CopyPixels(This ∈ IWICBitmapSource, prc ∈ Option(ptr), cbStride ∈ minwindef.UINT, pbBuffer ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbBuffer) <= 2^32-1 ensure This' ↦ _ && pbBuffer' ↦ _ { host expr call This[0][7](This, prc, cbStride, len(pbBuffer), pbBuffer) stdcall }
+    pub fn CopyPixels_prc(This ∈ IWICBitmapSource, prc ∈ wincodec.WICRect, cbStride ∈ minwindef.UINT, pbBuffer ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbBuffer) <= 2^32-1 ensure This' ↦ _ && pbBuffer' ↦ _ { host expr call This[0][7](This, &prc, cbStride, len(pbBuffer), pbBuffer) stdcall }
+}

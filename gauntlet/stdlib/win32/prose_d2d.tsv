@@ -1,0 +1,5 @@
+# Direct2D's, DirectWrite's and WIC's methods (gauntlet/results/d2d-2027-01-01.md): what a page says and no annotation does. The words are README.md's.
+d2d1/ID2D1RenderTarget.DrawGlyphRun	left	its DWRITE_GLYPH_RUN is dwrite.h's record of three addresses, and d2d1.h has its name alone	d2d1.h: typedef struct DWRITE_GLYPH_RUN DWRITE_GLYPH_RUN; dwrite.h has its fields, glyphIndices, glyphAdvances and glyphOffsets tables of glyphCount
+d2d1/ID2D1RenderTarget.PopLayer	left	its page's twin pushes the layer it pops, and is not here	PushLayer takes a layer, ID2D1Layer, and a record that holds objects
+objidlbase/IStream.Stat	where	(grfStatFlag == 1)	STATFLAG_NONAME: with 0 the name in the record is a text of CoTaskMemAlloc's that the caller frees, and no program could; STATFLAG_NOOPEN is not implemented (STATFLAG's page)
+d2d1/ID2D1Factory.CreateWicBitmapRenderTarget	keeps	target	it draws on the bitmap, an object of WIC's and so of an apartment, which Direct2D's factory is not of: with the apartment left the program ended by an access violation (TestATargetKeepsItsBitmapsApartment)

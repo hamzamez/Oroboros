@@ -1,9 +1,21 @@
 // wincodec.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincodec.tsv.
+module windows/wincodec {
+    // THE GUIDS THE HEADER DEFINES, each by its name there: a file's format, and how a picture's points are held. PBGRA has its colours multiplied by how opaque they are, which Direct2D draws on
+    pub GUID_ContainerFormatPng = record { Data1 : 461175540, Data2 : 28991, Data3 : 18236, Data4 : array { 187, 205, 97, 55, 66, 95, 174, 175 } }
+    pub GUID_WICPixelFormat32bppBGRA = record { Data1 : 1876804388, Data2 : 19971, Data3 : 19454, Data4 : array { 177, 133, 61, 119, 118, 141, 201, 15 } }
+    pub GUID_WICPixelFormat32bppPBGRA = record { Data1 : 1876804388, Data2 : 19971, Data3 : 19454, Data4 : array { 177, 133, 61, 119, 118, 141, 201, 16 } }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wincodec {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
+    pub set WICBitmapAlphaChannelOption = -2^31..2^31-1
+    pub set WICBitmapCreateCacheOption = -2^31..2^31-1
+    pub set WICBitmapEncoderCacheOption = -2^31..2^31-1
+    pub set WICDecodeOptions = -2^31..2^31-1
+    pub set WICRect = record { X ∈ minwindef.INT, Y ∈ minwindef.INT, Width ∈ minwindef.INT, Height ∈ minwindef.INT }
+    repr WICRect c(X, Y, Width, Height)
     pub set WICSectionAccessLevel = -2^31..2^31-1
     pub fn WICMapGuidToShortName(guid ∈ guiddef.GUID, cchName ∈ minwindef.UINT, wzName ∈ Array(0..255) inout) (pcchActual ∈ minwindef.UINT, r ∈ winnt.HRESULT) where 2 * cchName <= len(wzName) { host expr call WICMapGuidToShortName(&guid, cchName, wzName, &pcchActual) stdcall lib "windowscodecs" }
     pub fn WICMapGuidToShortName_null(guid ∈ guiddef.GUID, cchName ∈ minwindef.UINT) (pcchActual ∈ minwindef.UINT, r ∈ winnt.HRESULT) where cchName == 0 { host expr call WICMapGuidToShortName(&guid, cchName, NULL, &pcchActual) stdcall lib "windowscodecs" }

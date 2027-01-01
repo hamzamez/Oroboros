@@ -1,9 +1,20 @@
 interface	ISequentialStream	iid=0c733a30-2a1c-11ce-ade5-00aa0044773d base=IUnknown	
 method	ISequentialStream.Read	place=3	HRESULT __stdcall ISequentialStream_Read(ISequentialStream *This, _Out_writes_bytes_to_(cb, *pcbRead) void *pv, _In_ ULONG cb, _Out_opt_ ULONG *pcbRead)
 method	ISequentialStream.Write	place=4	HRESULT __stdcall ISequentialStream_Write(ISequentialStream *This, _In_reads_bytes_(cb) const void *pv, _In_ ULONG cb, _Out_opt_ ULONG *pcbWritten)
+interface	IStream	iid=0000000c-0000-0000-C000-000000000046 base=ISequentialStream	
+method	IStream.Seek	place=5	HRESULT __stdcall IStream_Seek(IStream *This, LARGE_INTEGER dlibMove, DWORD dwOrigin, _Out_opt_ ULARGE_INTEGER *plibNewPosition)
+method	IStream.SetSize	place=6	HRESULT __stdcall IStream_SetSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, ULARGE_INTEGER libNewSize)
+method	IStream.CopyTo	place=7	HRESULT __stdcall IStream_CopyTo(IStream *This, _In_ IStream *pstm, ULARGE_INTEGER cb, _Out_opt_ ULARGE_INTEGER *pcbRead, _Out_opt_ ULARGE_INTEGER *pcbWritten)
+method	IStream.Commit	place=8	HRESULT __stdcall IStream_Commit(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, DWORD grfCommitFlags)
+method	IStream.Revert	place=9	HRESULT __stdcall IStream_Revert(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This)
+method	IStream.LockRegion	place=10	HRESULT __stdcall IStream_LockRegion(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
+method	IStream.UnlockRegion	place=11	HRESULT __stdcall IStream_UnlockRegion(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
+method	IStream.Stat	place=12	HRESULT __stdcall IStream_Stat(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) STATSTG *pstatstg, DWORD grfStatFlag)
+method	IStream.Clone	place=13	HRESULT __stdcall IStream_Clone(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IStream *This, _SA_annotes3(SAL_name, "__RPC__deref_out_opt", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__deref_out", "", "1.2") _Group_(_Outptr_ _SAL_nop_impl_) _SAL_nop_impl_) IStream **ppstm)
 type	IMarshal		typedef struct IMarshal IMarshal
 type	IActivationFilter		typedef struct IActivationFilter IActivationFilter
 type	IMalloc		typedef struct IMalloc IMalloc
+type	IEnumUnknown		typedef struct IEnumUnknown IEnumUnknown
 type	ISequentialStream		typedef struct ISequentialStream ISequentialStream
 type	IStream		typedef struct IStream IStream
 type	IChannelHook		typedef struct IChannelHook IChannelHook
@@ -14,7 +25,117 @@ type	LPMARSHAL		typedef IMarshal *LPMARSHAL
 type	LPMALLOC		typedef IMalloc *LPMALLOC
 type	MULTI_QI	pack=8	typedef struct tagMULTI_QI { const IID *pIID; IUnknown *pItf; HRESULT hr; } MULTI_QI
 type	LPSTREAM		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IStream *LPSTREAM
+type	STATSTG	pack=8	typedef struct tagSTATSTG { LPOLESTR pwcsName; DWORD type; ULARGE_INTEGER cbSize; FILETIME mtime; FILETIME ctime; FILETIME atime; DWORD grfMode; DWORD grfLocksSupported; CLSID clsid; DWORD grfStateBits; DWORD reserved; } STATSTG
 type	SOLE_AUTHENTICATION_SERVICE	pack=8	typedef struct tagSOLE_AUTHENTICATION_SERVICE { DWORD dwAuthnSvc; DWORD dwAuthzSvc; OLECHAR *pPrincipalName; HRESULT hr; } SOLE_AUTHENTICATION_SERVICE
 type	LPSURROGATE		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) ISurrogate *LPSURROGATE
 type	APTTYPEQUALIFIER		typedef enum _APTTYPEQUALIFIER { APTTYPEQUALIFIER_NONE = 0, APTTYPEQUALIFIER_IMPLICIT_MTA = 1, APTTYPEQUALIFIER_NA_ON_MTA = 2, APTTYPEQUALIFIER_NA_ON_STA = 3, APTTYPEQUALIFIER_NA_ON_IMPLICIT_MTA = 4, APTTYPEQUALIFIER_NA_ON_MAINSTA = 5, APTTYPEQUALIFIER_APPLICATION_STA = 6, APTTYPEQUALIFIER_RESERVED_1 = 7 } APTTYPEQUALIFIER
 type	APTTYPE		typedef enum _APTTYPE { APTTYPE_CURRENT = - 1, APTTYPE_STA = 0, APTTYPE_MTA = 1, APTTYPE_NA = 2, APTTYPE_MAINSTA = 3 } APTTYPE
+const	ACTIVATIONTYPE_UNCATEGORIZED	0
+const	ACTIVATIONTYPE_FROM_MONIKER	1
+const	ACTIVATIONTYPE_FROM_DATA	2
+const	ACTIVATIONTYPE_FROM_STORAGE	4
+const	ACTIVATIONTYPE_FROM_STREAM	8
+const	ACTIVATIONTYPE_FROM_FILE	16
+const	EXTCONN_STRONG	1
+const	EXTCONN_WEAK	2
+const	EXTCONN_CALLABLE	4
+const	STGTY_STORAGE	1
+const	STGTY_STREAM	2
+const	STGTY_LOCKBYTES	3
+const	STGTY_PROPERTY	4
+const	STREAM_SEEK_SET	0
+const	STREAM_SEEK_CUR	1
+const	STREAM_SEEK_END	2
+const	LOCK_WRITE	1
+const	LOCK_EXCLUSIVE	2
+const	LOCK_ONLYONCE	4
+const	EOAC_NONE	0
+const	EOAC_MUTUAL_AUTH	1
+const	EOAC_STATIC_CLOAKING	32
+const	EOAC_DYNAMIC_CLOAKING	64
+const	EOAC_ANY_AUTHORITY	128
+const	EOAC_MAKE_FULLSIC	256
+const	EOAC_DEFAULT	2048
+const	EOAC_SECURE_REFS	2
+const	EOAC_ACCESS_CONTROL	4
+const	EOAC_APPID	8
+const	EOAC_DYNAMIC	16
+const	EOAC_REQUIRE_FULLSIC	512
+const	EOAC_AUTO_IMPERSONATE	1024
+const	EOAC_DISABLE_AAA	4096
+const	EOAC_NO_CUSTOM_MARSHAL	8192
+const	EOAC_RESERVED1	16384
+const	COMBND_RPCTIMEOUT	1
+const	COMBND_SERVER_LOCALITY	2
+const	COMBND_RESERVED1	4
+const	COMBND_RESERVED2	5
+const	COMBND_RESERVED3	8
+const	COMBND_RESERVED4	16
+const	SERVER_LOCALITY_PROCESS_LOCAL	0
+const	SERVER_LOCALITY_MACHINE_LOCAL	1
+const	SERVER_LOCALITY_REMOTE	2
+const	COMGLB_EXCEPTION_HANDLING	1
+const	COMGLB_APPID	2
+const	COMGLB_RPC_THREADPOOL_SETTING	3
+const	COMGLB_RO_SETTINGS	4
+const	COMGLB_UNMARSHALING_POLICY	5
+const	COMGLB_PROPERTIES_RESERVED1	6
+const	COMGLB_PROPERTIES_RESERVED2	7
+const	COMGLB_PROPERTIES_RESERVED3	8
+const	COMGLB_EXCEPTION_HANDLE	0
+const	COMGLB_EXCEPTION_DONOT_HANDLE_FATAL	1
+const	COMGLB_EXCEPTION_DONOT_HANDLE	1
+const	COMGLB_EXCEPTION_DONOT_HANDLE_ANY	2
+const	COMGLB_RPC_THREADPOOL_SETTING_DEFAULT_POOL	0
+const	COMGLB_RPC_THREADPOOL_SETTING_PRIVATE_POOL	1
+const	COMGLB_STA_MODALLOOP_REMOVE_TOUCH_MESSAGES	1
+const	COMGLB_STA_MODALLOOP_SHARED_QUEUE_REMOVE_INPUT_MESSAGES	2
+const	COMGLB_STA_MODALLOOP_SHARED_QUEUE_DONOT_REMOVE_INPUT_MESSAGES	4
+const	COMGLB_FAST_RUNDOWN	8
+const	COMGLB_RESERVED1	16
+const	COMGLB_RESERVED2	32
+const	COMGLB_RESERVED3	64
+const	COMGLB_STA_MODALLOOP_SHARED_QUEUE_REORDER_POINTER_MESSAGES	128
+const	COMGLB_RESERVED4	256
+const	COMGLB_RESERVED5	512
+const	COMGLB_RESERVED6	1024
+const	COMGLB_UNMARSHALING_POLICY_NORMAL	0
+const	COMGLB_UNMARSHALING_POLICY_STRONG	1
+const	COMGLB_UNMARSHALING_POLICY_HYBRID	2
+const	DCOM_NONE	0
+const	DCOM_CALL_COMPLETE	1
+const	DCOM_CALL_CANCELED	2
+const	APTTYPEQUALIFIER_NONE	0
+const	APTTYPEQUALIFIER_IMPLICIT_MTA	1
+const	APTTYPEQUALIFIER_NA_ON_MTA	2
+const	APTTYPEQUALIFIER_NA_ON_STA	3
+const	APTTYPEQUALIFIER_NA_ON_IMPLICIT_MTA	4
+const	APTTYPEQUALIFIER_NA_ON_MAINSTA	5
+const	APTTYPEQUALIFIER_APPLICATION_STA	6
+const	APTTYPEQUALIFIER_RESERVED_1	7
+const	APTTYPE_CURRENT	-1
+const	APTTYPE_STA	0
+const	APTTYPE_MTA	1
+const	APTTYPE_NA	2
+const	APTTYPE_MAINSTA	3
+const	THDTYPE_BLOCKMESSAGES	0
+const	THDTYPE_PROCESSMESSAGES	1
+const	CO_MARSHALING_SOURCE_IS_APP_CONTAINER	0
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_1	-2147483648
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_2	-2147483647
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_3	-2147483646
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_4	-2147483645
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_5	-2147483644
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_6	-2147483643
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_7	-2147483642
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_8	-2147483641
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_9	-2147483640
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_10	-2147483639
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_11	-2147483638
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_12	-2147483637
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_13	-2147483636
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_14	-2147483635
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_15	-2147483634
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_16	-2147483633
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_17	-2147483632
+const	CO_MARSHALING_CONTEXT_ATTRIBUTE_RESERVED_18	-2147483631

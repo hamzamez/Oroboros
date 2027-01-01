@@ -1,0 +1,21 @@
+// COM's IWICStream, as the Windows SDK 10.0.26100.0 declares it in wincodec.h: each method's place and prototype are its line of gauntlet/stdlib/win32/wincodec.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincodec/IWICStream {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/objidlbase/IStream
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IWICStream = host "IWICStream*"
+    axiom IWICStream ⊆ `windows/objidlbase/IStream`.IStream ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IWICStream) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 325056608, Data2 : 8887, Data3 : 19935, Data4 : array { 176, 246, 33, 143, 79, 41, 154, 67 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IWICStream), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IWICStream, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn InitializeFromIStream(This ∈ IWICStream, pIStream ∈ Option(IStream.IStream)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pIStream' ↦ _ { host expr call This[0][14](This, pIStream) stdcall }
+    pub fn InitializeFromFilename(This ∈ IWICStream, wzFileName ∈ Array(0..255), dwDesiredAccess ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(wzFileName) >= 2 && len(wzFileName) % 2 == 0 && wzFileName[len(wzFileName)-1] == 0 && wzFileName[len(wzFileName)-2] == 0 ensure This' ↦ _ && wzFileName' == wzFileName && wzFileName' ↦ _ { host expr call This[0][15](This, wzFileName, dwDesiredAccess) stdcall }
+    pub fn InitializeFromIStreamRegion(This ∈ IWICStream, pIStream ∈ Option(IStream.IStream), ulOffset ∈ winnt.ULARGE_INTEGER, ulMaxSize ∈ winnt.ULARGE_INTEGER) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pIStream' ↦ _ { host expr call This[0][17](This, pIStream, ulOffset, ulMaxSize) stdcall }
+}
+// left out, a count written SAL_name: InitializeFromMemory

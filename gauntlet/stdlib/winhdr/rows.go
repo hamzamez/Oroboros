@@ -377,6 +377,11 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 			}
 		}
 	}
+	for _, i := range coms.Interfaces {
+		if !seenCom[i] {
+			return nil, nil, nil, fmt.Errorf("interfaces.txt: no header read has a table of %s", i)
+		}
+	}
 	return rows, unlinked, macros, nil
 }
 

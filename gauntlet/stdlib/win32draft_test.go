@@ -160,6 +160,14 @@ func TestAMethodIsThroughItsTable(t *testing.T) {
 	if l := line("shlwapi", "SHSetThreadRef"); !strings.Contains(l, "punk ∈ Option(ptr)") || strings.Contains(l, "punk'") {
 		t.Errorf("SHSetThreadRef keeps an object with no owner of its own, and is drafted so: %s", l)
 	}
+	const made = "renderTarget ↦ target_ {"
+	if l := line("d2d1/ID2D1Factory", "CreateWicBitmapRenderTarget"); !strings.Contains(l, made) {
+		t.Errorf("a target is not held with the bitmap it draws on: %s", l)
+	}
+	unsaid := drafted(t, func(*winhdr.Row) {}, func(c winhdr.Claim) bool { return c.Says != "keeps" })
+	if l := unsaid("d2d1/ID2D1Factory", "CreateWicBitmapRenderTarget"); strings.Contains(l, made) || !strings.Contains(l, "renderTarget ↦ This {") {
+		t.Errorf("planted, nobody says what a target keeps: %s", l)
+	}
 	moved := drafted(t, func(r *winhdr.Row) {
 		if r.Kind == "method" && r.Name == "Load" {
 			r.Facts["place"] = "6"
@@ -409,7 +417,7 @@ var (
 	reBits  = regexp.MustCompile(`(^|\.)bits\d*$`)
 	reHeld  = regexp.MustCompile(`(?m)^    // (\w+)\.(bits\d*), by its bits: (.*)$`)
 	reLaid  = regexp.MustCompile(`^\s*(\d+):(\d+)-(\d+) \| .*?(\w+)\r?$`)
-	reError = regexp.MustCompile(`ask\.c:(\d+):\d+: (?:fatal )?error: (.*)`)
+	reError = regexp.MustCompile(`(?:ask|after)\.c:(\d+):\d+: (?:fatal )?error: (.*)`)
 )
 
 // questions are those of a target: its functions, its drafted records, and the constants of its files.
@@ -956,6 +964,7 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 		if fns < 5000 || consts < 50000 || len(qs)-fns-consts < 700 {
 			t.Errorf("%s: fewer than there are", target)
 		}
+		qs = slices.DeleteFunc(qs, func(q question) bool { return inClasses(units, q) }) // TestAClassIsItsTable asks those
 		if bad := clangRefuses(t, clang, units, of, on, qs); len(bad) > 0 {
 			t.Errorf("%s: %d refused by clang:\n%s", target, len(bad), strings.Join(bad[:min(len(bad), 40)], "\n"))
 		}

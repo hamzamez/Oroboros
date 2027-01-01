@@ -1,0 +1,122 @@
+// A CARD: a line of text in a rounded box, drawn by Direct2D with DirectWrite's letters, and written by Windows' own PNG encoder.
+//
+//   oro run examples/win/card.oro "Good morning" card.png
+//
+// Direct2D draws on a bitmap of WIC's, in memory: no window is made. What is drawn says nothing of its failure; the first one is kept, and EndDraw answers it. So the picture is written only where EndDraw said that it was drawn.
+// Nothing here is given back by hand: a brush, the target, the file and the three factories are each ended after their last use, and the file is closed so.
+use io
+use num
+use os
+use result
+use windows/com
+use windows/d2d1
+use windows/d2d1/ID2D1Factory
+use windows/d2d1/ID2D1RenderTarget
+use windows/dcommon
+use windows/dwrite
+use windows/dwrite/IDWriteFactory
+use windows/dwrite/IDWriteTextFormat
+use windows/dxgiformat
+use windows/stringapiset
+use windows/wincodec
+use windows/wincodec/IWICBitmap
+use windows/wincodec/IWICBitmapEncoder
+use windows/wincodec/IWICBitmapFrameEncode
+use windows/wincodec/IWICImagingFactory
+use windows/wincodec/IWICStream
+use windows/wincodec/WICImagingFactory
+use windows/winnt
+
+width = 640
+height = 200
+
+// what failed, and Windows' number for it
+set Failed = record { what ∈ String, hr ∈ winnt.HRESULT }
+
+fn step(what ∈ String, r ∈ winnt.HRESULT) (result.Result((), Failed)) { if r < 0 { result.'err(record { what : what, hr : r }) } else { result.'ok(()) } }
+
+fn made(what, p, r) { case p { 'some(k) -> result.'ok(k); 'none -> result.'err(record { what : what, hr : r }) } }
+
+// red, green and blue, each from 0 to 1, and nothing seen through it
+fn colour(r, g, b) { record { r : round(num.F32, r), g : round(num.F32, g), b : round(num.F32, b), a : 1 } }
+
+paper = colour(0.96, 0.94, 0.9)
+blue = colour(0.16, 0.32, 0.56)
+white = colour(1, 1, 1)
+
+box = record { left : 20, top : 20, right : 620, bottom : 180 }
+
+fn drawn(d ∈ ID2D1Factory.ID2D1Factory, text ∈ String, picture ∈ IWICBitmap.IWICBitmap) (result.Result((), Failed)) where nulfree(text) {
+    target = record { type : d2d1.D2D1_RENDER_TARGET_TYPE_DEFAULT, pixelFormat : record { format : dxgiformat.DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode : dcommon.D2D1_ALPHA_MODE_PREMULTIPLIED },
+        dpiX : 96, dpiY : 96, usage : 0, minLevel : 0 }
+    (c0, r) = ID2D1Factory.CreateWicBitmapRenderTarget(d, picture, target)
+    try result.'ok(c) = made("a place to draw", c0, r), result.'ok(w) = lettering(), result.'ok(font) = letters(w) {
+        (f0, r) = ID2D1RenderTarget.CreateSolidColorBrush(c, blue, 'none)
+        (i0, r2) = ID2D1RenderTarget.CreateSolidColorBrush(c, white, 'none)
+        try result.'ok(fill) = made("a brush", f0, r), result.'ok(ink) = made("a brush", i0, r2) {
+            s = stringapiset.wide(text)
+            ID2D1RenderTarget.BeginDraw(c)
+            ID2D1RenderTarget.Clear_clearColor(c, paper)
+            ID2D1RenderTarget.FillRoundedRectangle(c, record { rect : box, radiusX : 30, radiusY : 30 }, fill)
+            ID2D1RenderTarget.DrawText(c, s, len(s) / 2 - 1, font, box, ink, d2d1.D2D1_DRAW_TEXT_OPTIONS_CLIP, dcommon.DWRITE_MEASURING_MODE_NATURAL)
+            (_, _, r) = ID2D1RenderTarget.EndDraw(c)
+            step("the drawing", r)
+        }
+    }
+}
+
+// DirectWrite's, which outlives the call in the font that holds it
+fn lettering() { case dwrite.new() { result.'ok(w) -> result.'ok(w); result.'err(r) -> result.'err(record { what : "DirectWrite", hr : r }) } }
+
+// the letters, in the middle of their box both ways
+fn letters(w ∈ IDWriteFactory.IDWriteFactory) {
+    (f0, r) = IDWriteFactory.CreateTextFormat(w, stringapiset.wide("Segoe UI"), 'none, dwrite.DWRITE_FONT_WEIGHT_SEMI_BOLD, dwrite.DWRITE_FONT_STYLE_NORMAL, dwrite.DWRITE_FONT_STRETCH_NORMAL, 40, stringapiset.wide("en-us"))
+    try result.'ok(font) = made("a font", f0, r),
+        result.'ok(_) = step("the letters' places", IDWriteTextFormat.SetTextAlignment(font, dwrite.DWRITE_TEXT_ALIGNMENT_CENTER)),
+        result.'ok(_) = step("the letters' places", IDWriteTextFormat.SetParagraphAlignment(font, dwrite.DWRITE_PARAGRAPH_ALIGNMENT_CENTER)) { result.'ok(font) }
+}
+
+// the picture as a PNG: a stream over the file, an encoder over the stream, and the one frame that a PNG has
+fn written(wic ∈ IWICImagingFactory.IWICImagingFactory, picture ∈ IWICBitmap.IWICBitmap, path ∈ String) (result.Result((), Failed)) where nulfree(path) {
+    (f0, r) = IWICImagingFactory.CreateStream(wic)
+    (p0, r2) = IWICImagingFactory.CreateEncoder(wic, wincodec.GUID_ContainerFormatPng, 'none)
+    try result.'ok(file) = made("a stream", f0, r), result.'ok(png) = made("the encoder", p0, r2),
+        result.'ok(_) = step("the file", IWICStream.InitializeFromFilename(file, stringapiset.wide(path), winnt.GENERIC_WRITE)),
+        result.'ok(_) = step("the encoder", IWICBitmapEncoder.Initialize(png, 'some(file), wincodec.WICBitmapEncoderNoCache)) {
+        (n0, r) = IWICBitmapEncoder.CreateNewFrame(png, 'none)
+        try result.'ok(frame) = made("a frame", n0, r),
+            result.'ok(_) = step("the frame", IWICBitmapFrameEncode.Initialize(frame, 'none)),
+            result.'ok(_) = step("the frame", IWICBitmapFrameEncode.SetSize(frame, width, height)) {
+            var as := wincodec.GUID_WICPixelFormat32bppBGRA
+            try result.'ok(_) = step("the frame", IWICBitmapFrameEncode.SetPixelFormat(frame, as)),
+                result.'ok(_) = step("the points", IWICBitmapFrameEncode.WriteSource(frame, 'some(picture), 'none)),
+                result.'ok(_) = step("the frame", IWICBitmapFrameEncode.Commit(frame)) { step("the file", IWICBitmapEncoder.Commit(png)) }
+        }
+    }
+}
+
+fn card(text ∈ String, path ∈ String) (result.Result((), Failed)) where nulfree(text) && nulfree(path) {
+    case com.enter() {
+        result.'err(r) -> result.'err(record { what : "COM", hr : r })
+        result.'ok(a) -> case WICImagingFactory.new(a) {
+            result.'err(r) -> result.'err(record { what : "WIC", hr : r })
+            result.'ok(wic) -> case d2d1.new() {
+                result.'err(r) -> result.'err(record { what : "Direct2D", hr : r })
+                result.'ok(d) -> {
+                    (p0, r) = IWICImagingFactory.CreateBitmap(wic, width, height, wincodec.GUID_WICPixelFormat32bppPBGRA, wincodec.WICBitmapCacheOnLoad)
+                    try result.'ok(picture) = made("a picture", p0, r), result.'ok(_) = drawn(d, text, picture) { written(wic, picture, path) }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) == 3 && nulfree(a[1]) && nulfree(a[2]) {
+        case card(a[1], a[2]) {
+            result.'ok(_) -> io.print_line(a[2] ++ ": " ++ decimal(width) ++ "x" ++ decimal(height))
+            result.'err(f) -> io.print_line("card: " ++ f.what ++ " failed, " ++ decimal(f.hr))
+        }
+    } else { io.print_line("card TEXT FILE.png") }
+}

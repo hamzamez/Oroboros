@@ -1,10 +1,182 @@
 // d2d1.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d2d1.tsv.
-// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d2d1 {
-    use windows/dcommon
+    use result
+    use windows/d2d1/ID2D1Factory
     use windows/guiddef
     use windows/minwindef
-    pub set D2D1_FACTORY_TYPE = -2^31..2^31-1
+    use windows/winnt
+
+    // WHAT MAKES EVERY OBJECT OF DIRECT2D'S. A program is one thread, so no lock is taken. Its page asks for no apartment, and says that the factory is new
+    fn D2D1CreateFactory(factoryType ∈ minwindef.INT, riid ∈ guiddef.GUID) (p ∈ Option(ID2D1Factory.ID2D1Factory), r ∈ winnt.HRESULT) ensure p ↦ _ { host expr call D2D1CreateFactory(factoryType, &riid, NULL, &p) stdcall lib "d2d1" }
+    pub fn new() (result.Result(ID2D1Factory.ID2D1Factory, winnt.HRESULT)) { (p, r) = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, ID2D1Factory.IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1 {
+    use windows/basetsd
+    use windows/dcommon
+    use windows/dxgitype
+    use windows/minwindef
+    use windows/windef
+    pub set D2D1_ANTIALIAS_MODE = -2^31..2^31-1
+    pub set D2D1_BITMAP_PROPERTIES = record { pixelFormat ∈ dcommon.D2D1_PIXEL_FORMAT, dpiX ∈ minwindef.FLOAT, dpiY ∈ minwindef.FLOAT }
+    repr D2D1_BITMAP_PROPERTIES c(pixelFormat, dpiX, dpiY)
+    pub set D2D1_BRUSH_PROPERTIES = record { opacity ∈ minwindef.FLOAT, transform ∈ Array(0..255) }
+    repr D2D1_BRUSH_PROPERTIES c(opacity, transform[24])
+    pub set D2D1_CAP_STYLE = -2^31..2^31-1
+    pub set D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS = -2^31..2^31-1
+    pub set D2D1_DASH_STYLE = -2^31..2^31-1
+    pub set D2D1_DRAW_TEXT_OPTIONS = -2^31..2^31-1
+    pub set D2D1_ELLIPSE = record { point ∈ dcommon.D2D_POINT_2F, radiusX ∈ minwindef.FLOAT, radiusY ∈ minwindef.FLOAT }
+    repr D2D1_ELLIPSE c(point, radiusX, radiusY)
+    pub set D2D1_EXTEND_MODE = -2^31..2^31-1
+    pub set D2D1_FEATURE_LEVEL = -2^31..2^31-1
+    pub set D2D1_FILL_MODE = -2^31..2^31-1
+    pub set D2D1_GAMMA = -2^31..2^31-1
+    pub set D2D1_GRADIENT_STOP = record { position ∈ minwindef.FLOAT, color ∈ dxgitype.D3DCOLORVALUE }
+    repr D2D1_GRADIENT_STOP c(position, color)
+    pub set D2D1_HWND_RENDER_TARGET_PROPERTIES = record { hwnd ∈ Option(windef.HWND), pixelSize ∈ dcommon.D2D_SIZE_U, presentOptions ∈ D2D1_PRESENT_OPTIONS }
+    repr D2D1_HWND_RENDER_TARGET_PROPERTIES c(hwnd, pixelSize, presentOptions)
+    pub set D2D1_LAYER_OPTIONS = -2^31..2^31-1
+    pub set D2D1_LAYER_PARAMETERS = record { contentBounds ∈ dcommon.D2D_RECT_F, geometricMask ∈ basetsd.ULONG_PTR, maskAntialiasMode ∈ D2D1_ANTIALIAS_MODE, maskTransform ∈ Array(0..255), opacity ∈ minwindef.FLOAT, opacityBrush ∈ basetsd.ULONG_PTR, layerOptions ∈ D2D1_LAYER_OPTIONS }
+    repr D2D1_LAYER_PARAMETERS c(contentBounds, geometricMask, maskAntialiasMode, maskTransform[24], opacity, opacityBrush, layerOptions)
+    pub set D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES = record { startPoint ∈ dcommon.D2D_POINT_2F, endPoint ∈ dcommon.D2D_POINT_2F }
+    repr D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES c(startPoint, endPoint)
+    pub set D2D1_LINE_JOIN = -2^31..2^31-1
+    pub set D2D1_PRESENT_OPTIONS = -2^31..2^31-1
+    pub set D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES = record { center ∈ dcommon.D2D_POINT_2F, gradientOriginOffset ∈ dcommon.D2D_POINT_2F, radiusX ∈ minwindef.FLOAT, radiusY ∈ minwindef.FLOAT }
+    repr D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES c(center, gradientOriginOffset, radiusX, radiusY)
+    pub set D2D1_RENDER_TARGET_PROPERTIES = record { type ∈ D2D1_RENDER_TARGET_TYPE, pixelFormat ∈ dcommon.D2D1_PIXEL_FORMAT, dpiX ∈ minwindef.FLOAT, dpiY ∈ minwindef.FLOAT, usage ∈ D2D1_RENDER_TARGET_USAGE, minLevel ∈ D2D1_FEATURE_LEVEL }
+    repr D2D1_RENDER_TARGET_PROPERTIES c(type, pixelFormat, dpiX, dpiY, usage, minLevel)
+    pub set D2D1_RENDER_TARGET_TYPE = -2^31..2^31-1
+    pub set D2D1_RENDER_TARGET_USAGE = -2^31..2^31-1
+    pub set D2D1_ROUNDED_RECT = record { rect ∈ dcommon.D2D_RECT_F, radiusX ∈ minwindef.FLOAT, radiusY ∈ minwindef.FLOAT }
+    repr D2D1_ROUNDED_RECT c(rect, radiusX, radiusY)
+    pub set D2D1_STROKE_STYLE_PROPERTIES = record { startCap ∈ D2D1_CAP_STYLE, endCap ∈ D2D1_CAP_STYLE, dashCap ∈ D2D1_CAP_STYLE, lineJoin ∈ D2D1_LINE_JOIN, miterLimit ∈ minwindef.FLOAT, dashStyle ∈ D2D1_DASH_STYLE, dashOffset ∈ minwindef.FLOAT }
+    repr D2D1_STROKE_STYLE_PROPERTIES c(startCap, endCap, dashCap, lineJoin, miterLimit, dashStyle, dashOffset)
+    pub set D2D1_TAG = 0..2^64-1
+    pub set D2D1_TEXT_ANTIALIAS_MODE = -2^31..2^31-1
+    pub set DWRITE_GLYPH_RUN = host "DWRITE_GLYPH_RUN*"
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_NEAREST_NEIGHBOR = 0
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_LINEAR = 1
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_CUBIC = 2
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_MULTI_SAMPLE_LINEAR = 3
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_ANISOTROPIC = 4
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_HIGH_QUALITY_CUBIC = 5
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_FANT = 6
+    pub D2D1_INTERPOLATION_MODE_DEFINITION_MIPMAP_LINEAR = 7
+    pub D2D1_GAMMA_2_2 = 0
+    pub D2D1_GAMMA_1_0 = 1
+    pub D2D1_GAMMA_FORCE_DWORD = -1
+    pub D2D1_OPACITY_MASK_CONTENT_GRAPHICS = 0
+    pub D2D1_OPACITY_MASK_CONTENT_TEXT_NATURAL = 1
+    pub D2D1_OPACITY_MASK_CONTENT_TEXT_GDI_COMPATIBLE = 2
+    pub D2D1_OPACITY_MASK_CONTENT_FORCE_DWORD = -1
+    pub D2D1_EXTEND_MODE_CLAMP = 0
+    pub D2D1_EXTEND_MODE_WRAP = 1
+    pub D2D1_EXTEND_MODE_MIRROR = 2
+    pub D2D1_EXTEND_MODE_FORCE_DWORD = -1
+    pub D2D1_ANTIALIAS_MODE_PER_PRIMITIVE = 0
+    pub D2D1_ANTIALIAS_MODE_ALIASED = 1
+    pub D2D1_ANTIALIAS_MODE_FORCE_DWORD = -1
+    pub D2D1_TEXT_ANTIALIAS_MODE_DEFAULT = 0
+    pub D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE = 1
+    pub D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE = 2
+    pub D2D1_TEXT_ANTIALIAS_MODE_ALIASED = 3
+    pub D2D1_TEXT_ANTIALIAS_MODE_FORCE_DWORD = -1
+    pub D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR = 0
+    pub D2D1_BITMAP_INTERPOLATION_MODE_LINEAR = 1
+    pub D2D1_BITMAP_INTERPOLATION_MODE_FORCE_DWORD = -1
+    pub D2D1_DRAW_TEXT_OPTIONS_NO_SNAP = 1
+    pub D2D1_DRAW_TEXT_OPTIONS_CLIP = 2
+    pub D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT = 4
+    pub D2D1_DRAW_TEXT_OPTIONS_DISABLE_COLOR_BITMAP_SNAPPING = 8
+    pub D2D1_DRAW_TEXT_OPTIONS_NONE = 0
+    pub D2D1_DRAW_TEXT_OPTIONS_FORCE_DWORD = -1
+    pub D2D1_ARC_SIZE_SMALL = 0
+    pub D2D1_ARC_SIZE_LARGE = 1
+    pub D2D1_ARC_SIZE_FORCE_DWORD = -1
+    pub D2D1_CAP_STYLE_FLAT = 0
+    pub D2D1_CAP_STYLE_SQUARE = 1
+    pub D2D1_CAP_STYLE_ROUND = 2
+    pub D2D1_CAP_STYLE_TRIANGLE = 3
+    pub D2D1_CAP_STYLE_FORCE_DWORD = -1
+    pub D2D1_DASH_STYLE_SOLID = 0
+    pub D2D1_DASH_STYLE_DASH = 1
+    pub D2D1_DASH_STYLE_DOT = 2
+    pub D2D1_DASH_STYLE_DASH_DOT = 3
+    pub D2D1_DASH_STYLE_DASH_DOT_DOT = 4
+    pub D2D1_DASH_STYLE_CUSTOM = 5
+    pub D2D1_DASH_STYLE_FORCE_DWORD = -1
+    pub D2D1_LINE_JOIN_MITER = 0
+    pub D2D1_LINE_JOIN_BEVEL = 1
+    pub D2D1_LINE_JOIN_ROUND = 2
+    pub D2D1_LINE_JOIN_MITER_OR_BEVEL = 3
+    pub D2D1_LINE_JOIN_FORCE_DWORD = -1
+    pub D2D1_COMBINE_MODE_UNION = 0
+    pub D2D1_COMBINE_MODE_INTERSECT = 1
+    pub D2D1_COMBINE_MODE_XOR = 2
+    pub D2D1_COMBINE_MODE_EXCLUDE = 3
+    pub D2D1_COMBINE_MODE_FORCE_DWORD = -1
+    pub D2D1_GEOMETRY_RELATION_UNKNOWN = 0
+    pub D2D1_GEOMETRY_RELATION_DISJOINT = 1
+    pub D2D1_GEOMETRY_RELATION_IS_CONTAINED = 2
+    pub D2D1_GEOMETRY_RELATION_CONTAINS = 3
+    pub D2D1_GEOMETRY_RELATION_OVERLAP = 4
+    pub D2D1_GEOMETRY_RELATION_FORCE_DWORD = -1
+    pub D2D1_GEOMETRY_SIMPLIFICATION_OPTION_CUBICS_AND_LINES = 0
+    pub D2D1_GEOMETRY_SIMPLIFICATION_OPTION_LINES = 1
+    pub D2D1_GEOMETRY_SIMPLIFICATION_OPTION_FORCE_DWORD = -1
+    pub D2D1_FIGURE_BEGIN_FILLED = 0
+    pub D2D1_FIGURE_BEGIN_HOLLOW = 1
+    pub D2D1_FIGURE_BEGIN_FORCE_DWORD = -1
+    pub D2D1_FIGURE_END_OPEN = 0
+    pub D2D1_FIGURE_END_CLOSED = 1
+    pub D2D1_FIGURE_END_FORCE_DWORD = -1
+    pub D2D1_PATH_SEGMENT_NONE = 0
+    pub D2D1_PATH_SEGMENT_FORCE_UNSTROKED = 1
+    pub D2D1_PATH_SEGMENT_FORCE_ROUND_LINE_JOIN = 2
+    pub D2D1_PATH_SEGMENT_FORCE_DWORD = -1
+    pub D2D1_SWEEP_DIRECTION_COUNTER_CLOCKWISE = 0
+    pub D2D1_SWEEP_DIRECTION_CLOCKWISE = 1
+    pub D2D1_SWEEP_DIRECTION_FORCE_DWORD = -1
+    pub D2D1_FILL_MODE_ALTERNATE = 0
+    pub D2D1_FILL_MODE_WINDING = 1
+    pub D2D1_FILL_MODE_FORCE_DWORD = -1
+    pub D2D1_LAYER_OPTIONS_NONE = 0
+    pub D2D1_LAYER_OPTIONS_INITIALIZE_FOR_CLEARTYPE = 1
+    pub D2D1_LAYER_OPTIONS_FORCE_DWORD = -1
+    pub D2D1_WINDOW_STATE_NONE = 0
+    pub D2D1_WINDOW_STATE_OCCLUDED = 1
+    pub D2D1_WINDOW_STATE_FORCE_DWORD = -1
+    pub D2D1_RENDER_TARGET_TYPE_DEFAULT = 0
+    pub D2D1_RENDER_TARGET_TYPE_SOFTWARE = 1
+    pub D2D1_RENDER_TARGET_TYPE_HARDWARE = 2
+    pub D2D1_RENDER_TARGET_TYPE_FORCE_DWORD = -1
+    pub D2D1_FEATURE_LEVEL_DEFAULT = 0
+    pub D2D1_FEATURE_LEVEL_9 = 37120
+    pub D2D1_FEATURE_LEVEL_10 = 40960
+    pub D2D1_FEATURE_LEVEL_FORCE_DWORD = -1
+    pub D2D1_RENDER_TARGET_USAGE_NONE = 0
+    pub D2D1_RENDER_TARGET_USAGE_FORCE_BITMAP_REMOTING = 1
+    pub D2D1_RENDER_TARGET_USAGE_GDI_COMPATIBLE = 2
+    pub D2D1_RENDER_TARGET_USAGE_FORCE_DWORD = -1
+    pub D2D1_PRESENT_OPTIONS_NONE = 0
+    pub D2D1_PRESENT_OPTIONS_RETAIN_CONTENTS = 1
+    pub D2D1_PRESENT_OPTIONS_IMMEDIATELY = 2
+    pub D2D1_PRESENT_OPTIONS_FORCE_DWORD = -1
+    pub D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_NONE = 0
+    pub D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_GDI_COMPATIBLE = 1
+    pub D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_FORCE_DWORD = -1
+    pub D2D1_DC_INITIALIZE_MODE_COPY = 0
+    pub D2D1_DC_INITIALIZE_MODE_CLEAR = 1
+    pub D2D1_DC_INITIALIZE_MODE_FORCE_DWORD = -1
+    pub D2D1_DEBUG_LEVEL_NONE = 0
+    pub D2D1_DEBUG_LEVEL_ERROR = 1
+    pub D2D1_DEBUG_LEVEL_WARNING = 2
+    pub D2D1_DEBUG_LEVEL_INFORMATION = 3
+    pub D2D1_DEBUG_LEVEL_FORCE_DWORD = -1
+    pub D2D1_FACTORY_TYPE_SINGLE_THREADED = 0
+    pub D2D1_FACTORY_TYPE_MULTI_THREADED = 1
+    pub D2D1_FACTORY_TYPE_FORCE_DWORD = -1
 }
 // left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: D2D1InvertMatrix, D2D1IsMatrixInvertible, D2D1MakeRotateMatrix, D2D1MakeSkewMatrix
-// left out, an address answered through a pointer: D2D1CreateFactory

@@ -1,7 +1,37 @@
 // dcommon.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dcommon.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dcommon {
+    use windows/basetsd
+    use windows/dxgiformat
     use windows/minwindef
+    pub set D2D1_ALPHA_MODE = -2^31..2^31-1
+    pub set D2D1_PIXEL_FORMAT = record { format ∈ dxgiformat.DXGI_FORMAT, alphaMode ∈ D2D1_ALPHA_MODE }
+    repr D2D1_PIXEL_FORMAT c(format, alphaMode)
     pub set D2D_POINT_2F = record { x ∈ minwindef.FLOAT, y ∈ minwindef.FLOAT }
     repr D2D_POINT_2F c(x, y)
+    pub set D2D_RECT_F = record { left ∈ minwindef.FLOAT, top ∈ minwindef.FLOAT, right ∈ minwindef.FLOAT, bottom ∈ minwindef.FLOAT }
+    repr D2D_RECT_F c(left, top, right, bottom)
+    pub set D2D_SIZE_F = record { width ∈ minwindef.FLOAT, height ∈ minwindef.FLOAT }
+    repr D2D_SIZE_F c(width, height)
+    pub set D2D_SIZE_U = record { width ∈ basetsd.UINT32, height ∈ basetsd.UINT32 }
+    repr D2D_SIZE_U c(width, height)
+    pub set DWRITE_MEASURING_MODE = -2^31..2^31-1
+    pub DWRITE_MEASURING_MODE_NATURAL = 0
+    pub DWRITE_MEASURING_MODE_GDI_CLASSIC = 1
+    pub DWRITE_MEASURING_MODE_GDI_NATURAL = 2
+    pub DWRITE_GLYPH_IMAGE_FORMATS_NONE = 0
+    pub DWRITE_GLYPH_IMAGE_FORMATS_TRUETYPE = 1
+    pub DWRITE_GLYPH_IMAGE_FORMATS_CFF = 2
+    pub DWRITE_GLYPH_IMAGE_FORMATS_COLR = 4
+    pub DWRITE_GLYPH_IMAGE_FORMATS_SVG = 8
+    pub DWRITE_GLYPH_IMAGE_FORMATS_PNG = 16
+    pub DWRITE_GLYPH_IMAGE_FORMATS_JPEG = 32
+    pub DWRITE_GLYPH_IMAGE_FORMATS_TIFF = 64
+    pub DWRITE_GLYPH_IMAGE_FORMATS_PREMULTIPLIED_B8G8R8A8 = 128
+    pub DWRITE_GLYPH_IMAGE_FORMATS_COLR_PAINT_TREE = 256
+    pub D2D1_ALPHA_MODE_UNKNOWN = 0
+    pub D2D1_ALPHA_MODE_PREMULTIPLIED = 1
+    pub D2D1_ALPHA_MODE_STRAIGHT = 2
+    pub D2D1_ALPHA_MODE_IGNORE = 3
+    pub D2D1_ALPHA_MODE_FORCE_DWORD = -1
 }

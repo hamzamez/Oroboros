@@ -73,6 +73,11 @@ func (h *Header) comRows(h86 *Header, a Wanted, done map[string]bool, need map[*
 			return nil, err
 		}
 		m := regexp.MustCompile(`MIDL_INTERFACE\(` + guid + `\)\s*` + i + `\b\s*(?::\s*public\s+(\w+))?`).FindStringSubmatch(text)
+		class := false // C++ alone has it (classes.go)
+		if m == nil {
+			m = regexp.MustCompile(`(?m)^interface\s+\w+\(` + guid + `\)\s+` + i + `\s*:\s*public\s+(\w+)`).FindStringSubmatch(text)
+			class = m != nil
+		}
 		if m == nil {
 			return nil, fmt.Errorf("%s: its header does not say its number", i)
 		}
@@ -106,6 +111,9 @@ func (h *Header) comRows(h86 *Header, a Wanted, done map[string]bool, need map[*
 				continue
 			}
 			r := Row{Header: mod, Kind: "method", Name: f[0], Text: f[1], Facts: map[string]string{"place": strconv.Itoa(k)}}
+			if class {
+				r.Text = h.byAddress(f[1], h.Recs["struct "+i+"Vtbl"].Fields[k])
+			}
 			if k >= len(ms86) || ms86[k] != f {
 				r.Facts["no"] = "its prototype is another on i686"
 			}
@@ -125,13 +133,44 @@ func (h *Header) comRows(h86 *Header, a Wanted, done map[string]bool, need map[*
 			return nil, err
 		}
 		m := regexp.MustCompile(`DECLSPEC_UUID\(` + guid + `\)\s*` + c[0] + `\s*;`).FindStringSubmatch(text)
-		if m == nil {
+		clsid := ""
+		if m != nil {
+			clsid = m[1]
+		} else if m = regexp.MustCompile(`DEFINE_GUID\(\s*CLSID_` + c[0] + `\s*,([^)]*)\)`).FindStringSubmatch(text); m != nil { // or as the eleven numbers a GUID is made of
+			if clsid, err = eleven(m[1]); err != nil {
+				return nil, fmt.Errorf("class %s: %v", c[0], err)
+			}
+		} else {
 			return nil, fmt.Errorf("class %s: %s's header does not say its number", c[0], c[1])
 		}
 		done["class "+c[0]] = true
-		rows = append(rows, Row{Header: Module(h.Files[d.File]) + "/" + c[0], Kind: "class", Name: c[0], Facts: map[string]string{"clsid": m[1], "makes": c[1]}})
+		rows = append(rows, Row{Header: Module(h.Files[d.File]) + "/" + c[0], Kind: "class", Name: c[0], Facts: map[string]string{"clsid": clsid, "makes": c[1]}})
 	}
 	return rows, nil
+}
+
+// byAddress is the prototype of a class's method, which writes a struct it answers where its caller says: C's own rule for a function that answers one is another, and a method of C++ has this one whatever the struct's length.
+func (h *Header) byAddress(text string, f Param) string {
+	t := f.Type
+	for t != nil && t.K == KPtr {
+		t = t.To
+	}
+	if t == nil || t.K != KFunc {
+		return text
+	}
+	r := t.Fn.Result.Type
+	for r != nil && r.K == KName {
+		r = h.Types[r.Name]
+	}
+	if r == nil || r.K != KTag || strings.HasPrefix(r.Name, "enum ") {
+		return text
+	}
+	of, rest, _ := strings.Cut(text, " __stdcall ")
+	this, args, more := strings.Cut(strings.TrimSuffix(rest, ")"), ", ")
+	if more {
+		args = ", " + args
+	}
+	return "void __stdcall " + this + ", _Out_ " + of + " *answer" + args + ")"
 }
 
 var reMethod = regexp.MustCompile(`^(.*?)\(__stdcall \*(\w+)\)\((.*)\)$`)
@@ -206,6 +245,26 @@ func number(s string) string {
 		bs = append(bs, strconv.FormatUint(at(i, i+2), 10))
 	}
 	return fmt.Sprintf("record { Data1 : %d, Data2 : %d, Data3 : %d, Data4 : array { %s } }", at(0, 8), at(8, 12), at(12, 16), strings.Join(bs, ", "))
+}
+
+// eleven is a GUID written as DEFINE_GUID's arguments, in the form an annotation has.
+func eleven(args string) (string, error) {
+	var n []uint64
+	for i, a := range strings.Split(args, ",") {
+		bits := 8
+		if i < 3 {
+			bits = []int{32, 16, 16}[i]
+		}
+		v, err := strconv.ParseUint(strings.TrimSpace(a), 0, bits)
+		if err != nil {
+			return "", err
+		}
+		n = append(n, v)
+	}
+	if len(n) != 11 {
+		return "", fmt.Errorf("a GUID of %d numbers", len(n))
+	}
+	return fmt.Sprintf("%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x", n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10]), nil
 }
 
 const unknown = "unknwnbase/IUnknown"

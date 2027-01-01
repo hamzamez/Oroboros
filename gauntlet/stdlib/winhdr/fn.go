@@ -916,7 +916,13 @@ func (d *decl) parameter(i int) {
 			if p.whole {
 				d.ensure = append(d.ensure, a+" ↦ _")
 			} else if p.com {
-				d.ensure = append(d.ensure, a+" ↦ "+d.names[0])
+				of := 0
+				if p, ok := m.claim(d.mod+"."+d.row.Name, "keeps"); ok { // it holds another than its maker, which may be of an apartment its maker is not of
+					if of = d.param(p); of < 0 {
+						out("`keeps` of %q, which is no parameter", p)
+					}
+				}
+				d.ensure = append(d.ensure, a+" ↦ "+d.names[of])
 			}
 			d.plain = false
 			return

@@ -15,4 +15,5 @@ fn	HRGN_UserMarshal64	dll=api-ms-win-core-marshal-l1-1-0 x86=none	unsigned char 
 fn	HRGN_UserUnmarshal64	dll=api-ms-win-core-marshal-l1-1-0 x86=none	unsigned char *__stdcall HRGN_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HRGN *)
 fn	HRGN_UserFree64	dll=api-ms-win-core-marshal-l1-1-0 x86=none	void __stdcall HRGN_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HRGN *)
 type	IConnectionPoint		typedef struct IConnectionPoint IConnectionPoint
+type	IPropertyBag2		typedef struct IPropertyBag2 IPropertyBag2
 type	OLE_COLOR		typedef DWORD OLE_COLOR

@@ -1,0 +1,26 @@
+// COM's ID2D1Factory, as the Windows SDK 10.0.26100.0 declares it in d2d1.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d2d1.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d2d1/ID2D1Factory {
+    use result
+    use windows/basetsd
+    use windows/d2d1
+    use windows/d2d1/ID2D1RenderTarget
+    use windows/dcommon
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/wincodec/IWICBitmap
+    use windows/winnt
+    pub set ID2D1Factory = host "ID2D1Factory*"
+    axiom ID2D1Factory ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID2D1Factory) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 102048327, Data2 : 28496, Data3 : 18010, Data4 : array { 146, 69, 17, 139, 253, 59, 96, 7 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID2D1Factory), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID2D1Factory, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn ReloadSystemMetrics(This ∈ ID2D1Factory) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][3](This) stdcall }
+    pub fn GetDesktopDpi(This ∈ ID2D1Factory) (dpiX ∈ minwindef.FLOAT, dpiY ∈ minwindef.FLOAT) ensure This' ↦ _ { host stmt call This[0][4](This, &dpiX, &dpiY) stdcall }
+    pub fn CreateWicBitmapRenderTarget(This ∈ ID2D1Factory, target_ ∈ IWICBitmap.IWICBitmap, renderTargetProperties ∈ d2d1.D2D1_RENDER_TARGET_PROPERTIES) (renderTarget ∈ Option(ID2D1RenderTarget.ID2D1RenderTarget), r ∈ winnt.HRESULT) ensure This' ↦ _ && target_' ↦ _ && renderTarget ↦ target_ { host expr call This[0][13](This, target_, &renderTargetProperties, &renderTarget) stdcall }
+}
+// left out, a COM interface: CreateDCRenderTarget, CreateDrawingStateBlock, CreateDxgiSurfaceRenderTarget, CreateEllipseGeometry, CreateHwndRenderTarget, CreatePathGeometry, CreateRectangleGeometry, CreateRoundedRectangleGeometry, CreateStrokeStyle, CreateTransformedGeometry
+// left out, a table of addresses: CreateGeometryGroup

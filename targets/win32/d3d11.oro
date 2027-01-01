@@ -1,10 +1,107 @@
 // d3d11.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3d11.tsv.
-// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/d3d11 {
+    use windows/basetsd
+    use windows/d3d11/ID3D11Buffer
+    use windows/d3d11/ID3D11Device
+    use windows/d3d11/ID3D11DeviceContext
+    use windows/d3d11/ID3D11RenderTargetView
     use windows/d3dcommon
-    use windows/dxgi
+    use windows/dxgicommon
+    use windows/dxgiformat
     use windows/minwindef
     use windows/winnt
+
+    // A DEVICE, which makes what is drawn with, AND ITS CONTEXT, which draws. No adapter is named: the default one's device, or Windows' own software for D3D_DRIVER_TYPE_WARP, which needs no graphics card. Each is given, by COM's
+    // rule that what goes out is counted. Its page: of no adapter "the DriverType cannot be set to D3D_DRIVER_TYPE_UNKNOWN", 0, and where it is D3D_DRIVER_TYPE_SOFTWARE, 3, there must be a library, which this names none of.
+    // Each call of the two comes from the program's one thread.
+    pub fn D3D11CreateDevice_own(DriverType ∈ d3dcommon.D3D_DRIVER_TYPE, Flags ∈ minwindef.UINT) where DriverType != 0 && DriverType != 3 { create(DriverType, Flags, 0, D3D11_SDK_VERSION) }
+    fn create(DriverType ∈ d3dcommon.D3D_DRIVER_TYPE, Flags ∈ minwindef.UINT, FeatureLevels ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT) (ppDevice ∈ Option(ID3D11Device.ID3D11Device), pFeatureLevel ∈ d3dcommon.D3D_FEATURE_LEVEL, ppImmediateContext ∈ Option(ID3D11DeviceContext.ID3D11DeviceContext), r ∈ winnt.HRESULT)
+            where FeatureLevels == 0 ensure ppDevice ↦ _ && ppImmediateContext ↦ _ {
+        host expr call D3D11CreateDevice(NULL, DriverType, NULL, Flags, NULL, FeatureLevels, SDKVersion, &ppDevice, &pFeatureLevel, &ppImmediateContext) stdcall lib "d3d11"
+    }
+
+    // a texture: each of its rows Width texels held as Format says
+    pub set D3D11_TEXTURE2D_DESC = record { Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, MipLevels ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT, Format ∈ dxgiformat.DXGI_FORMAT, SampleDesc ∈ dxgicommon.DXGI_SAMPLE_DESC, Usage ∈ -2^31..2^31-1, BindFlags ∈ minwindef.UINT, CPUAccessFlags ∈ minwindef.UINT, MiscFlags ∈ minwindef.UINT }
+    repr D3D11_TEXTURE2D_DESC c(Width, Height, MipLevels, ArraySize, Format, SampleDesc, Usage, BindFlags, CPUAccessFlags, MiscFlags)
+
+    // how a texture is mapped, and where its bytes then are (ID3D11DeviceContext.Map)
+    pub set D3D11_MAP = -2^31..2^31-1
+    pub set D3D11_MAPPED_SUBRESOURCE = record { pData ∈ basetsd.ULONG_PTR, RowPitch ∈ minwindef.UINT, DepthPitch ∈ minwindef.UINT }
+    repr D3D11_MAPPED_SUBRESOURCE c(pData, RowPitch, DepthPitch)
+
+    // an input of a vertex shader: the name it has there, and where in a vertex it lies
+    pub set D3D11_INPUT_ELEMENT_DESC = record { SemanticName ∈ String, SemanticIndex ∈ minwindef.UINT, Format ∈ dxgiformat.DXGI_FORMAT, InputSlot ∈ minwindef.UINT, AlignedByteOffset ∈ minwindef.UINT, InputSlotClass ∈ -2^31..2^31-1, InstanceDataStepRate ∈ minwindef.UINT }
+    repr D3D11_INPUT_ELEMENT_DESC c(SemanticName, SemanticIndex, Format, InputSlot, AlignedByteOffset, InputSlotClass, InstanceDataStepRate)
+    pub set D3D11_INPUT_ELEMENT_DESC_two = record { first ∈ D3D11_INPUT_ELEMENT_DESC, second ∈ D3D11_INPUT_ELEMENT_DESC }
+    repr D3D11_INPUT_ELEMENT_DESC_two c(first, second)
+
+    // tables of one: a buffer, a view and a number, each where C takes a table of them
+    pub set ONE_BUFFER = record { buffer ∈ ID3D11Buffer.ID3D11Buffer }
+    repr ONE_BUFFER c(buffer)
+    pub set ONE_VIEW = record { view ∈ ID3D11RenderTargetView.ID3D11RenderTargetView }
+    repr ONE_VIEW c(view)
+    pub set ONE_NUMBER = record { n ∈ minwindef.UINT }
+    repr ONE_NUMBER c(n)
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11 {
+    use windows/basetsd
+    use windows/d3dcommon
+    use windows/dxgi
+    use windows/dxgiformat
+    use windows/minwindef
+    use windows/winnt
+    pub set D3D11_BLEND_DESC = record { AlphaToCoverageEnable ∈ minwindef.BOOL, IndependentBlendEnable ∈ minwindef.BOOL, RenderTarget ∈ Array(0..255) }
+    repr D3D11_BLEND_DESC c(AlphaToCoverageEnable, IndependentBlendEnable, RenderTarget[256])
+    pub set D3D11_BOX = record { left ∈ minwindef.UINT, top ∈ minwindef.UINT, front ∈ minwindef.UINT, right ∈ minwindef.UINT, bottom ∈ minwindef.UINT, back ∈ minwindef.UINT }
+    repr D3D11_BOX c(left, top, front, right, bottom, back)
+    pub set D3D11_BUFFER_DESC = record { ByteWidth ∈ minwindef.UINT, Usage ∈ D3D11_USAGE, BindFlags ∈ minwindef.UINT, CPUAccessFlags ∈ minwindef.UINT, MiscFlags ∈ minwindef.UINT, StructureByteStride ∈ minwindef.UINT }
+    repr D3D11_BUFFER_DESC c(ByteWidth, Usage, BindFlags, CPUAccessFlags, MiscFlags, StructureByteStride)
+    pub set D3D11_COMPARISON_FUNC = -2^31..2^31-1
+    pub set D3D11_COUNTER = -2^31..2^31-1
+    pub set D3D11_COUNTER_DESC = record { Counter ∈ D3D11_COUNTER, MiscFlags ∈ minwindef.UINT }
+    repr D3D11_COUNTER_DESC c(Counter, MiscFlags)
+    pub set D3D11_COUNTER_INFO = record { LastDeviceDependentCounter ∈ D3D11_COUNTER, NumSimultaneousCounters ∈ minwindef.UINT, NumDetectableParallelUnits ∈ basetsd.UINT8 }
+    repr D3D11_COUNTER_INFO c(LastDeviceDependentCounter, NumSimultaneousCounters, NumDetectableParallelUnits)
+    pub set D3D11_COUNTER_TYPE = -2^31..2^31-1
+    pub set D3D11_CULL_MODE = -2^31..2^31-1
+    pub set D3D11_DEPTH_STENCILOP_DESC = record { StencilFailOp ∈ D3D11_STENCIL_OP, StencilDepthFailOp ∈ D3D11_STENCIL_OP, StencilPassOp ∈ D3D11_STENCIL_OP, StencilFunc ∈ D3D11_COMPARISON_FUNC }
+    repr D3D11_DEPTH_STENCILOP_DESC c(StencilFailOp, StencilDepthFailOp, StencilPassOp, StencilFunc)
+    pub set D3D11_DEPTH_STENCIL_DESC = record { DepthEnable ∈ minwindef.BOOL, DepthWriteMask ∈ D3D11_DEPTH_WRITE_MASK, DepthFunc ∈ D3D11_COMPARISON_FUNC, StencilEnable ∈ minwindef.BOOL, StencilReadMask ∈ basetsd.UINT8, StencilWriteMask ∈ basetsd.UINT8, FrontFace ∈ D3D11_DEPTH_STENCILOP_DESC, BackFace ∈ D3D11_DEPTH_STENCILOP_DESC }
+    repr D3D11_DEPTH_STENCIL_DESC c(DepthEnable, DepthWriteMask, DepthFunc, StencilEnable, StencilReadMask, StencilWriteMask, FrontFace, BackFace)
+    pub set D3D11_DEPTH_STENCIL_VIEW_DESC = record { Format ∈ dxgiformat.DXGI_FORMAT, ViewDimension ∈ D3D11_DSV_DIMENSION, Flags ∈ minwindef.UINT, MipSlice ∈ minwindef.UINT, FirstArraySlice ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT }
+    repr D3D11_DEPTH_STENCIL_VIEW_DESC c(Format, ViewDimension, Flags, MipSlice, FirstArraySlice, ArraySize)
+    pub set D3D11_DEPTH_WRITE_MASK = -2^31..2^31-1
+    pub set D3D11_DEVICE_CONTEXT_TYPE = -2^31..2^31-1
+    pub set D3D11_DSV_DIMENSION = -2^31..2^31-1
+    pub set D3D11_FEATURE = -2^31..2^31-1
+    pub set D3D11_FILL_MODE = -2^31..2^31-1
+    pub set D3D11_FILTER = -2^31..2^31-1
+    pub set D3D11_PRIMITIVE_TOPOLOGY = -2^31..2^31-1
+    pub set D3D11_QUERY = -2^31..2^31-1
+    pub set D3D11_QUERY_DESC = record { Query ∈ D3D11_QUERY, MiscFlags ∈ minwindef.UINT }
+    repr D3D11_QUERY_DESC c(Query, MiscFlags)
+    pub set D3D11_RASTERIZER_DESC = record { FillMode ∈ D3D11_FILL_MODE, CullMode ∈ D3D11_CULL_MODE, FrontCounterClockwise ∈ minwindef.BOOL, DepthBias ∈ minwindef.INT, DepthBiasClamp ∈ minwindef.FLOAT, SlopeScaledDepthBias ∈ minwindef.FLOAT, DepthClipEnable ∈ minwindef.BOOL, ScissorEnable ∈ minwindef.BOOL, MultisampleEnable ∈ minwindef.BOOL, AntialiasedLineEnable ∈ minwindef.BOOL }
+    repr D3D11_RASTERIZER_DESC c(FillMode, CullMode, FrontCounterClockwise, DepthBias, DepthBiasClamp, SlopeScaledDepthBias, DepthClipEnable, ScissorEnable, MultisampleEnable, AntialiasedLineEnable)
+    pub set D3D11_RENDER_TARGET_VIEW_DESC = record { Format ∈ dxgiformat.DXGI_FORMAT, ViewDimension ∈ D3D11_RTV_DIMENSION, MipSlice ∈ minwindef.UINT, FirstArraySlice ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT }
+    repr D3D11_RENDER_TARGET_VIEW_DESC c(Format, ViewDimension, MipSlice, FirstArraySlice, ArraySize)
+    pub set D3D11_RESOURCE_DIMENSION = -2^31..2^31-1
+    pub set D3D11_RTV_DIMENSION = -2^31..2^31-1
+    pub set D3D11_SHADER_RESOURCE_VIEW_DESC = record { Format ∈ dxgiformat.DXGI_FORMAT, ViewDimension ∈ D3D11_SRV_DIMENSION, MostDetailedMip ∈ minwindef.UINT, MipLevels ∈ minwindef.UINT, FirstArraySlice ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT }
+    repr D3D11_SHADER_RESOURCE_VIEW_DESC c(Format, ViewDimension, MostDetailedMip, MipLevels, FirstArraySlice, ArraySize)
+    pub set D3D11_SRV_DIMENSION = -2^31..2^31-1
+    pub set D3D11_STENCIL_OP = -2^31..2^31-1
+    pub set D3D11_TEXTURE1D_DESC = record { Width ∈ minwindef.UINT, MipLevels ∈ minwindef.UINT, ArraySize ∈ minwindef.UINT, Format ∈ dxgiformat.DXGI_FORMAT, Usage ∈ D3D11_USAGE, BindFlags ∈ minwindef.UINT, CPUAccessFlags ∈ minwindef.UINT, MiscFlags ∈ minwindef.UINT }
+    repr D3D11_TEXTURE1D_DESC c(Width, MipLevels, ArraySize, Format, Usage, BindFlags, CPUAccessFlags, MiscFlags)
+    pub set D3D11_TEXTURE3D_DESC = record { Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, Depth ∈ minwindef.UINT, MipLevels ∈ minwindef.UINT, Format ∈ dxgiformat.DXGI_FORMAT, Usage ∈ D3D11_USAGE, BindFlags ∈ minwindef.UINT, CPUAccessFlags ∈ minwindef.UINT, MiscFlags ∈ minwindef.UINT }
+    repr D3D11_TEXTURE3D_DESC c(Width, Height, Depth, MipLevels, Format, Usage, BindFlags, CPUAccessFlags, MiscFlags)
+    pub set D3D11_TEXTURE_ADDRESS_MODE = -2^31..2^31-1
+    pub set D3D11_UAV_DIMENSION = -2^31..2^31-1
+    pub set D3D11_UNORDERED_ACCESS_VIEW_DESC = record { Format ∈ dxgiformat.DXGI_FORMAT, ViewDimension ∈ D3D11_UAV_DIMENSION, FirstElement ∈ minwindef.UINT, NumElements ∈ minwindef.UINT, Flags ∈ minwindef.UINT }
+    repr D3D11_UNORDERED_ACCESS_VIEW_DESC c(Format, ViewDimension, FirstElement, NumElements, Flags)
+    pub set D3D11_USAGE = -2^31..2^31-1
+    pub set D3D11_VIEWPORT = record { TopLeftX ∈ minwindef.FLOAT, TopLeftY ∈ minwindef.FLOAT, Width ∈ minwindef.FLOAT, Height ∈ minwindef.FLOAT, MinDepth ∈ minwindef.FLOAT, MaxDepth ∈ minwindef.FLOAT }
+    repr D3D11_VIEWPORT c(TopLeftX, TopLeftY, Width, Height, MinDepth, MaxDepth)
     pub fn D3D11CreateDevice(pAdapter ∈ Option(ptr), DriverType ∈ d3dcommon.D3D_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, pFeatureLevels ∈ Array(0..255), FeatureLevels ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, ppDevice ∈ Option(ptr), ppImmediateContext ∈ Option(ptr)) (pFeatureLevel ∈ d3dcommon.D3D_FEATURE_LEVEL, r ∈ winnt.HRESULT) where 4 * FeatureLevels <= len(pFeatureLevels) ensure pFeatureLevels' == pFeatureLevels { host expr call D3D11CreateDevice(pAdapter, DriverType, Software, Flags, pFeatureLevels, FeatureLevels, SDKVersion, ppDevice, &pFeatureLevel, ppImmediateContext) stdcall lib "d3d11" }
     pub fn D3D11CreateDevice_null(pAdapter ∈ Option(ptr), DriverType ∈ d3dcommon.D3D_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, FeatureLevels ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, ppDevice ∈ Option(ptr), ppImmediateContext ∈ Option(ptr)) (pFeatureLevel ∈ d3dcommon.D3D_FEATURE_LEVEL, r ∈ winnt.HRESULT) where FeatureLevels == 0 { host expr call D3D11CreateDevice(pAdapter, DriverType, Software, Flags, NULL, FeatureLevels, SDKVersion, ppDevice, &pFeatureLevel, ppImmediateContext) stdcall lib "d3d11" }
     pub fn D3D11CreateDeviceAndSwapChain(pAdapter ∈ Option(ptr), DriverType ∈ d3dcommon.D3D_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, pFeatureLevels ∈ Array(0..255), FeatureLevels ∈ minwindef.UINT, SDKVersion ∈ minwindef.UINT, pSwapChainDesc ∈ Option(ptr), ppSwapChain ∈ Option(ptr), ppDevice ∈ Option(ptr), ppImmediateContext ∈ Option(ptr)) (pFeatureLevel ∈ d3dcommon.D3D_FEATURE_LEVEL, r ∈ winnt.HRESULT) where 4 * FeatureLevels <= len(pFeatureLevels) ensure pFeatureLevels' == pFeatureLevels { host expr call D3D11CreateDeviceAndSwapChain(pAdapter, DriverType, Software, Flags, pFeatureLevels, FeatureLevels, SDKVersion, pSwapChainDesc, ppSwapChain, ppDevice, &pFeatureLevel, ppImmediateContext) stdcall lib "d3d11" }

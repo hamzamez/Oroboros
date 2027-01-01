@@ -330,6 +330,7 @@ module windows/fileapi {
     pub DIRECTORY_FLAGS_NONE = 0
     pub DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1
 }
+// left out, a table whose length the header does not say: ReadFileScatter, WriteFileGather
 // left out, bytes, and the header does not say how many: SetFileIoOverlappedRange
-// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather
+// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: ReadFileEx, UnlockFileEx, WriteFileEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateDirectory2W, CreateDirectoryW, CreateFileW, DeleteFile2W, DeleteFileW, FindFirstChangeNotificationW, FindFirstFileExW, FindFirstFileW, FindNextFileW, GetCompressedFileSizeW, GetDiskFreeSpaceExW, GetDiskFreeSpaceW, GetDiskSpaceInformationW, GetDriveTypeW, GetFileAttributesExW, GetFileAttributesW, GetFinalPathNameByHandleW, GetFullPathNameW, GetLongPathNameW, GetTempFileNameW, GetTempPath2W, GetTempPathW, GetVolumeInformationW, RemoveDirectory2W, RemoveDirectoryW, SetFileAttributesW

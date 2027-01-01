@@ -1,0 +1,119 @@
+// COM's ID3D11Device, as the Windows SDK 10.0.26100.0 declares it in d3d11.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3d11.tsv (docs/com-research.md §4).
+module windows/d3d11/ID3D11Device {
+    use windows/basetsd
+    use windows/d3d11
+    use windows/d3d11/ID3D11Buffer
+    use windows/d3d11/ID3D11InputLayout
+    use windows/d3d11/ID3D11PixelShader
+    use windows/d3d11/ID3D11Texture2D
+    use windows/d3d11/ID3D11VertexShader
+    use windows/dxgiformat
+    use windows/minwindef
+    use windows/winnt
+
+    // A BUFFER, as long as its description says and with nothing in it yet: what it begins with is given by a struct that holds a table's address (a wall: gauntlet/results/d3d11-2027-01-01.md), and here it is filled by
+    // ID3D11DeviceContext.UpdateSubresource_floats
+    pub fn CreateBuffer(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_BUFFER_DESC, pInitialData ∈ Option(ptr)) {
+        (p, r) = CreateBuffer_made(This, pDesc, pInitialData)
+        (held(p, This, pDesc.ByteWidth, pDesc.Usage), r)
+    }
+    fn CreateBuffer_made(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_BUFFER_DESC, pInitialData ∈ Option(ptr)) (ppBuffer ∈ Option(Made), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][3](This, &pDesc, pInitialData, &ppBuffer) stdcall }
+    fn held(p ∈ Option(Made), This ∈ ID3D11Device, n ∈ minwindef.UINT, as ∈ d3d11.D3D11_USAGE) (b ∈ Option(ID3D11Buffer.ID3D11Buffer)) ensure b ↦ This && ID3D11Buffer.extent(b) == n && ID3D11Buffer.usage(b) == as {
+        host expr "getelementptr i8, ${p}, i64 0" niche NULL
+    }
+
+    // A TEXTURE, of what its description says; nothing is in it yet
+    pub fn CreateTexture2D(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_TEXTURE2D_DESC, pInitialData ∈ Option(ptr)) {
+        (p, r) = CreateTexture2D_made(This, pDesc, pInitialData)
+        (described(p, This, pDesc.Width, pDesc.Height, pDesc.Format), r)
+    }
+    set Made = host "D3D11_MADE__*" // the address, before anything is said of it
+    fn CreateTexture2D_made(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_TEXTURE2D_DESC, pInitialData ∈ Option(ptr)) (ppTexture2D ∈ Option(Made), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, &pDesc, pInitialData, &ppTexture2D) stdcall }
+    fn described(p ∈ Option(Made), This ∈ ID3D11Device, wide ∈ minwindef.UINT, high ∈ minwindef.UINT, as ∈ dxgiformat.DXGI_FORMAT) (t ∈ Option(ID3D11Texture2D.ID3D11Texture2D)) ensure t ↦ This && ID3D11Texture2D.width(t) == wide && ID3D11Texture2D.height(t) == high && ID3D11Texture2D.format(t) == as {
+        host expr "getelementptr i8, ${p}, i64 0" niche NULL
+    }
+
+    // WHERE IN A VERTEX EACH INPUT OF THE SHADER IS. C takes a table of descriptions, each with a text in it, which no table here can be given as: so a record of two, which has the same bytes as C's table of two
+    pub fn CreateInputLayout_two(This ∈ ID3D11Device, pInputElementDescs ∈ d3d11.D3D11_INPUT_ELEMENT_DESC_two, pShaderBytecodeWithInputSignature ∈ Array(0..255)) where nulfree(pInputElementDescs.first.SemanticName) && nulfree(pInputElementDescs.second.SemanticName) && len(pShaderBytecodeWithInputSignature) <= sup(basetsd.SIZE_T) {
+        CreateInputLayout_all(This, pInputElementDescs, 2, pShaderBytecodeWithInputSignature)
+    }
+    fn CreateInputLayout_all(This ∈ ID3D11Device, pInputElementDescs ∈ d3d11.D3D11_INPUT_ELEMENT_DESC_two, NumElements ∈ minwindef.UINT, pShaderBytecodeWithInputSignature ∈ Array(0..255)) (ppInputLayout ∈ Option(ID3D11InputLayout.ID3D11InputLayout), r ∈ winnt.HRESULT)
+            where NumElements == 2 && nulfree(pInputElementDescs.first.SemanticName) && nulfree(pInputElementDescs.second.SemanticName) && len(pShaderBytecodeWithInputSignature) <= sup(basetsd.SIZE_T)
+            ensure This' ↦ _ && pInputElementDescs' ↦ _ && pShaderBytecodeWithInputSignature' == pShaderBytecodeWithInputSignature && pShaderBytecodeWithInputSignature' ↦ _ && ppInputLayout ↦ This {
+        host expr call This[0][11](This, &pInputElementDescs, NumElements, pShaderBytecodeWithInputSignature, len(pShaderBytecodeWithInputSignature), &ppInputLayout) stdcall
+    }
+
+    // A SHADER, of what the compiler made of its text, with no class linkage
+    pub fn CreateVertexShader(This ∈ ID3D11Device, pShaderBytecode ∈ Array(0..255)) (ppVertexShader ∈ Option(ID3D11VertexShader.ID3D11VertexShader), r ∈ winnt.HRESULT) where len(pShaderBytecode) <= sup(basetsd.SIZE_T) ensure This' ↦ _ && pShaderBytecode' == pShaderBytecode && pShaderBytecode' ↦ _ && ppVertexShader ↦ This {
+        host expr call This[0][12](This, pShaderBytecode, len(pShaderBytecode), NULL, &ppVertexShader) stdcall
+    }
+    pub fn CreatePixelShader(This ∈ ID3D11Device, pShaderBytecode ∈ Array(0..255)) (ppPixelShader ∈ Option(ID3D11PixelShader.ID3D11PixelShader), r ∈ winnt.HRESULT) where len(pShaderBytecode) <= sup(basetsd.SIZE_T) ensure This' ↦ _ && pShaderBytecode' == pShaderBytecode && pShaderBytecode' ↦ _ && ppPixelShader ↦ This {
+        host expr call This[0][15](This, pShaderBytecode, len(pShaderBytecode), NULL, &ppPixelShader) stdcall
+    }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11/ID3D11Device {
+    use result
+    use windows/d3d11
+    use windows/d3d11/ID3D11DeviceContext
+    use windows/d3d11/ID3D11RenderTargetView
+    use windows/d3d11/ID3D11Resource
+    use windows/d3dcommon
+    use windows/dxgiformat
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D11Device = host "ID3D11Device*"
+    axiom ID3D11Device ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D11Device) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 3681512923, Data2 : 44151, Data3 : 20104, Data4 : array { 130, 83, 129, 157, 249, 187, 241, 64 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D11Device), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D11Device, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn CreateTexture1D(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_TEXTURE1D_DESC, pInitialData ∈ Option(ptr), ppTexture1D ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, &pDesc, pInitialData, ppTexture1D) stdcall }
+    pub fn CreateTexture3D(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_TEXTURE3D_DESC, pInitialData ∈ Option(ptr), ppTexture3D ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, &pDesc, pInitialData, ppTexture3D) stdcall }
+    pub fn CreateShaderResourceView(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ Option(ptr), ppSRView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][7](This, pResource, pDesc, ppSRView) stdcall }
+    pub fn CreateShaderResourceView_pDesc(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ d3d11.D3D11_SHADER_RESOURCE_VIEW_DESC, ppSRView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][7](This, pResource, &pDesc, ppSRView) stdcall }
+    pub fn CreateUnorderedAccessView(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ Option(ptr), ppUAView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][8](This, pResource, pDesc, ppUAView) stdcall }
+    pub fn CreateUnorderedAccessView_pDesc(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ d3d11.D3D11_UNORDERED_ACCESS_VIEW_DESC, ppUAView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][8](This, pResource, &pDesc, ppUAView) stdcall }
+    pub fn CreateRenderTargetView(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ Option(ptr)) (ppRTView ∈ Option(ID3D11RenderTargetView.ID3D11RenderTargetView), r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ && ppRTView ↦ This { host expr call This[0][9](This, pResource, pDesc, &ppRTView) stdcall }
+    pub fn CreateRenderTargetView_pDesc(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ d3d11.D3D11_RENDER_TARGET_VIEW_DESC) (ppRTView ∈ Option(ID3D11RenderTargetView.ID3D11RenderTargetView), r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ && ppRTView ↦ This { host expr call This[0][9](This, pResource, &pDesc, &ppRTView) stdcall }
+    pub fn CreateDepthStencilView(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ Option(ptr), ppDepthStencilView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][10](This, pResource, pDesc, ppDepthStencilView) stdcall }
+    pub fn CreateDepthStencilView_pDesc(This ∈ ID3D11Device, pResource ∈ ID3D11Resource.ID3D11Resource, pDesc ∈ d3d11.D3D11_DEPTH_STENCIL_VIEW_DESC, ppDepthStencilView ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pResource' ↦ _ { host expr call This[0][10](This, pResource, &pDesc, ppDepthStencilView) stdcall }
+    pub fn CreateBlendState(This ∈ ID3D11Device, pBlendStateDesc ∈ d3d11.D3D11_BLEND_DESC, ppBlendState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][20](This, &pBlendStateDesc, ppBlendState) stdcall }
+    pub fn CreateDepthStencilState(This ∈ ID3D11Device, pDepthStencilDesc ∈ d3d11.D3D11_DEPTH_STENCIL_DESC, ppDepthStencilState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][21](This, &pDepthStencilDesc, ppDepthStencilState) stdcall }
+    pub fn CreateRasterizerState(This ∈ ID3D11Device, pRasterizerDesc ∈ d3d11.D3D11_RASTERIZER_DESC, ppRasterizerState ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][22](This, &pRasterizerDesc, ppRasterizerState) stdcall }
+    pub fn CreateQuery(This ∈ ID3D11Device, pQueryDesc ∈ d3d11.D3D11_QUERY_DESC, ppQuery ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][24](This, &pQueryDesc, ppQuery) stdcall }
+    pub fn CreatePredicate(This ∈ ID3D11Device, pPredicateDesc ∈ d3d11.D3D11_QUERY_DESC, ppPredicate ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][25](This, &pPredicateDesc, ppPredicate) stdcall }
+    pub fn CreateCounter(This ∈ ID3D11Device, pCounterDesc ∈ d3d11.D3D11_COUNTER_DESC, ppCounter ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][26](This, &pCounterDesc, ppCounter) stdcall }
+    pub fn CreateDeferredContext(This ∈ ID3D11Device, ContextFlags ∈ minwindef.UINT) (ppDeferredContext ∈ Option(ID3D11DeviceContext.ID3D11DeviceContext), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppDeferredContext ↦ This { host expr call This[0][27](This, ContextFlags, &ppDeferredContext) stdcall }
+    pub fn OpenSharedResource(This ∈ ID3D11Device, hResource ∈ winnt.HANDLE, ReturnedInterface ∈ guiddef.GUID, ppResource ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][28](This, hResource, &ReturnedInterface, ppResource) stdcall }
+    pub fn CheckFormatSupport(This ∈ ID3D11Device, Format ∈ dxgiformat.DXGI_FORMAT) (pFormatSupport ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][29](This, Format, &pFormatSupport) stdcall }
+    pub fn CheckMultisampleQualityLevels(This ∈ ID3D11Device, Format ∈ dxgiformat.DXGI_FORMAT, SampleCount ∈ minwindef.UINT) (pNumQualityLevels ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][30](This, Format, SampleCount, &pNumQualityLevels) stdcall }
+    pub fn CheckCounterInfo(This ∈ ID3D11Device) (pCounterInfo ∈ d3d11.D3D11_COUNTER_INFO) ensure This' ↦ _ { host stmt call This[0][31](This, &pCounterInfo) stdcall }
+    pub fn CheckCounter(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, szName ∈ Array(0..255) inout, pNameLength ∈ minwindef.UINT inout, szUnits ∈ Array(0..255) inout, pUnitsLength ∈ minwindef.UINT inout, szDescription ∈ Array(0..255) inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength <= len(szName) && pUnitsLength <= len(szUnits) && pDescriptionLength <= len(szDescription) ensure This' ↦ _ && szName' ↦ _ && szUnits' ↦ _ && szDescription' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, szName, &pNameLength, szUnits, &pUnitsLength, szDescription, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szName(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, pNameLength ∈ minwindef.UINT inout, szUnits ∈ Array(0..255) inout, pUnitsLength ∈ minwindef.UINT inout, szDescription ∈ Array(0..255) inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength == 0 && pUnitsLength <= len(szUnits) && pDescriptionLength <= len(szDescription) ensure This' ↦ _ && szUnits' ↦ _ && szDescription' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, NULL, &pNameLength, szUnits, &pUnitsLength, szDescription, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szUnits(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, szName ∈ Array(0..255) inout, pNameLength ∈ minwindef.UINT inout, pUnitsLength ∈ minwindef.UINT inout, szDescription ∈ Array(0..255) inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength <= len(szName) && pUnitsLength == 0 && pDescriptionLength <= len(szDescription) ensure This' ↦ _ && szName' ↦ _ && szDescription' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, szName, &pNameLength, NULL, &pUnitsLength, szDescription, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szDescription(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, szName ∈ Array(0..255) inout, pNameLength ∈ minwindef.UINT inout, szUnits ∈ Array(0..255) inout, pUnitsLength ∈ minwindef.UINT inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength <= len(szName) && pUnitsLength <= len(szUnits) && pDescriptionLength == 0 ensure This' ↦ _ && szName' ↦ _ && szUnits' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, szName, &pNameLength, szUnits, &pUnitsLength, NULL, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szUnits_szDescription(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, szName ∈ Array(0..255) inout, pNameLength ∈ minwindef.UINT inout, pUnitsLength ∈ minwindef.UINT inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength <= len(szName) && pUnitsLength == 0 && pDescriptionLength == 0 ensure This' ↦ _ && szName' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, szName, &pNameLength, NULL, &pUnitsLength, NULL, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szName_szDescription(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, pNameLength ∈ minwindef.UINT inout, szUnits ∈ Array(0..255) inout, pUnitsLength ∈ minwindef.UINT inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength == 0 && pUnitsLength <= len(szUnits) && pDescriptionLength == 0 ensure This' ↦ _ && szUnits' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, NULL, &pNameLength, szUnits, &pUnitsLength, NULL, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_szName_szUnits(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, pNameLength ∈ minwindef.UINT inout, pUnitsLength ∈ minwindef.UINT inout, szDescription ∈ Array(0..255) inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength == 0 && pUnitsLength == 0 && pDescriptionLength <= len(szDescription) ensure This' ↦ _ && szDescription' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, NULL, &pNameLength, NULL, &pUnitsLength, szDescription, &pDescriptionLength) stdcall }
+    pub fn CheckCounter_null_tables(This ∈ ID3D11Device, pDesc ∈ d3d11.D3D11_COUNTER_DESC, pNameLength ∈ minwindef.UINT inout, pUnitsLength ∈ minwindef.UINT inout, pDescriptionLength ∈ minwindef.UINT inout) (pType ∈ d3d11.D3D11_COUNTER_TYPE, pActiveCounters ∈ minwindef.UINT, r ∈ winnt.HRESULT) where pNameLength == 0 && pUnitsLength == 0 && pDescriptionLength == 0 ensure This' ↦ _ { host expr call This[0][32](This, &pDesc, &pType, &pActiveCounters, NULL, &pNameLength, NULL, &pUnitsLength, NULL, &pDescriptionLength) stdcall }
+    pub fn CheckFeatureSupport(This ∈ ID3D11Device, Feature ∈ d3d11.D3D11_FEATURE, pFeatureSupportData ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pFeatureSupportData) <= 2^32-1 ensure This' ↦ _ && pFeatureSupportData' ↦ _ { host expr call This[0][33](This, Feature, pFeatureSupportData, len(pFeatureSupportData)) stdcall }
+    pub fn GetPrivateData(This ∈ ID3D11Device, guid ∈ guiddef.GUID, pDataSize ∈ minwindef.UINT inout, pData ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where pDataSize <= len(pData) ensure This' ↦ _ && pData' ↦ _ { host expr call This[0][34](This, &guid, &pDataSize, pData) stdcall }
+    pub fn GetPrivateData_null(This ∈ ID3D11Device, guid ∈ guiddef.GUID, pDataSize ∈ minwindef.UINT inout) (r ∈ winnt.HRESULT) where pDataSize == 0 ensure This' ↦ _ { host expr call This[0][34](This, &guid, &pDataSize, NULL) stdcall }
+    pub fn SetPrivateData(This ∈ ID3D11Device, guid ∈ guiddef.GUID, pData ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pData) <= 2^32-1 ensure This' ↦ _ && pData' == pData && pData' ↦ _ { host expr call This[0][35](This, &guid, len(pData), pData) stdcall }
+    pub fn SetPrivateData_null(This ∈ ID3D11Device, guid ∈ guiddef.GUID, DataSize ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where DataSize == 0 ensure This' ↦ _ { host expr call This[0][35](This, &guid, DataSize, NULL) stdcall }
+    pub fn GetFeatureLevel(This ∈ ID3D11Device) (r ∈ d3dcommon.D3D_FEATURE_LEVEL) ensure This' ↦ _ { host expr call This[0][37](This) stdcall }
+    pub fn GetCreationFlags(This ∈ ID3D11Device) (r ∈ minwindef.UINT) ensure This' ↦ _ { host expr call This[0][38](This) stdcall }
+    pub fn GetDeviceRemovedReason(This ∈ ID3D11Device) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][39](This) stdcall }
+    pub fn GetImmediateContext(This ∈ ID3D11Device) (ppImmediateContext ∈ Option(ID3D11DeviceContext.ID3D11DeviceContext)) ensure This' ↦ _ && ppImmediateContext ↦ This { host stmt call This[0][40](This, &ppImmediateContext) stdcall }
+    pub fn SetExceptionMode(This ∈ ID3D11Device, RaiseFlags ∈ minwindef.UINT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][41](This, RaiseFlags) stdcall }
+    pub fn GetExceptionMode(This ∈ ID3D11Device) (r ∈ minwindef.UINT) ensure This' ↦ _ { host expr call This[0][42](This) stdcall }
+}
+// left out, D3D11_INPUT_ELEMENT_DESC: it holds an address, and a program has none to give: CreateInputLayout
+// left out, D3D11_SAMPLER_DESC: its field BorderColor is an array of FLOAT, and only bytes are held inside a record: CreateSamplerState
+// left out, a COM interface: CreateClassLinkage
+// left out, a pointer to what the header does not say: CreateComputeShader, CreateDomainShader, CreateGeometryShader, CreateGeometryShaderWithStreamOutput, CreateHullShader
+// left out, the object keeps what it is given, and nobody counts the apartment that may be of: an object of the shell's given to a factory and its apartment left, the program died at the factory's end (d3d11-2027-01-01): SetPrivateDataInterface

@@ -1,0 +1,15 @@
+// COM's ID3D11PixelShader, as the Windows SDK 10.0.26100.0 declares it in d3d11.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3d11.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11/ID3D11PixelShader {
+    use result
+    use windows/guiddef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D11PixelShader = host "ID3D11PixelShader*"
+    axiom ID3D11PixelShader ⊆ `windows/d3d11/ID3D11DeviceChild`.ID3D11DeviceChild ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D11PixelShader) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 3934446605, Data2 : 20956, Data3 : 20275, Data4 : array { 147, 212, 219, 124, 145, 37, 174, 140 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D11PixelShader), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D11PixelShader, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}

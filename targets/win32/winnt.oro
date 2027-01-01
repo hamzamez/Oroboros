@@ -77,7 +77,6 @@ module windows/winnt {
     pub set EXECUTION_STATE = 0..2^32-1
     pub set FILE_ID_128 = record { Identifier ∈ Array(0..255) }
     repr FILE_ID_128 c(Identifier[16])
-    pub set FILE_SEGMENT_ELEMENT = 0..2^64-1
     pub set FILE_STAT_BASIC_INFORMATION = record { FileId ∈ LARGE_INTEGER, CreationTime ∈ LARGE_INTEGER, LastAccessTime ∈ LARGE_INTEGER, LastWriteTime ∈ LARGE_INTEGER, ChangeTime ∈ LARGE_INTEGER, AllocationSize ∈ LARGE_INTEGER, EndOfFile ∈ LARGE_INTEGER, FileAttributes ∈ minwindef.DWORD, ReparseTag ∈ minwindef.DWORD, NumberOfLinks ∈ minwindef.DWORD, DeviceType ∈ minwindef.DWORD, DeviceCharacteristics ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, VolumeSerialNumber ∈ LARGE_INTEGER, FileId128 ∈ FILE_ID_128 }
     repr FILE_STAT_BASIC_INFORMATION c(FileId, CreationTime, LastAccessTime, LastWriteTime, ChangeTime, AllocationSize, EndOfFile, FileAttributes, ReparseTag, NumberOfLinks, DeviceType, DeviceCharacteristics, Reserved, VolumeSerialNumber, FileId128)
     pub set FIRMWARE_TYPE = -2^31..2^31-1

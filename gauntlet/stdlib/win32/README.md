@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 8,255 functions and methods of the Windows SDK's headers off this folder, beside the declarations a person wrote (2027-01-01). This folder is the evidence, a row a name, and what a person says beside it. Of COM's interfaces it declares those that `interfaces.txt` names, and no other.
+`targets/win32` declares 8,388 functions and methods of the Windows SDK's headers off this folder, beside the declarations a person wrote (2027-01-01). This folder is the evidence, a row a name, and what a person says beside it. Of COM's interfaces it declares those that `interfaces.txt` names, and no other.
 
 | file | what it has |
 |---|---|
@@ -22,7 +22,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 |---|---|
 | a type's name, `DWORD`, `HANDLE` | a set of that name, once, in the module of the header that defines it: `minwindef.DWORD` |
 | an enum | `-2^31..2^31-1`, and its members constants |
-| `double`, `float` | LLVM's two, `pub set DATE = llvm.double`: given, answered, left at an address and in a record; `num.of_double` reads one. A table of `float` is left out, for a table's entry is a double ([ADR 0291](../../../docs/decisions/0291-a-format-within-f64-is-a-set-held-as-a-double.md)) |
+| `double`, `float` | LLVM's two, `pub set DATE = llvm.double`: given, answered, left at an address and in a record; `num.of_double` reads one. A table of `float` is `Array(FLOAT)`, C's own four bytes an entry ([ADR 0323](../../../docs/decisions/0323-a-table-of-a-c-types-elements-is-cs-array-of-them.md)) |
 | a pointer to a struct nobody defines, a `void*` typedef named as a handle | a host set, a handle |
 | a `HANDLE` that another function than `CloseHandle` ends | a host set of its own, by `prose_kinds.tsv` |
 | `_In_` an integer, a handle | a parameter; `_In_opt_` a handle, `Option(HANDLE)` |
@@ -32,8 +32,10 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | `_Inout_ LPSTR`, no size | left out, but where `within P` says that what the host writes fits |
 | `_In_reads_(n) BYTE *p, DWORD n` | one table, `p ∈ Array(0..255)`, and `len(p)` where `n` stood, with `len(p) <= 2^32-1` |
 | … whose count is `SIZE_T` | the table and the count, `where n <= len(p)`: `len` as a C integer has one width, and `SIZE_T` two |
+| `const FLOAT x[4]`, an array by its length | a table, `4 <= len(x)` |
 | `_Out_writes_(n)`, `_Inout_updates_(n)` | the same, `inout` |
 | `_Out_ T *r` | a result, `&r`, before the function's own; of a handle, `Option(HANDLE)`, NULL where the host wrote none |
+| `_COM_Outptr_opt_ I **p` of a method | a result too: a program that has no use for the object has it ended |
 | `_Inout_ T *x` | a cell, `x ∈ T inout` |
 | `const T *x` with `_In_`, T a struct | a record, `&x` |
 | `_In_opt_`, `_Inout_opt_` of a string or a record | two declarations: `F`, given it or its address, and `F_null` or `F_x`, for the other |
@@ -111,7 +113,7 @@ Why it lends is what the function's own page says, `page: …`, or one of seven 
 - **T**, tested ([ADR 0327](../../../docs/decisions/0327-a-page-that-says-nothing-is-settled-by-the-default-and-a-test.md)). The page says nothing, and the default is that a function does not use what it was given once it has returned ([Ground rules](https://devblogs.microsoft.com/oldnewthing/20060320-13/?p=31853)). `keeps.c` asks it of the function on this Windows: its table is
   written over and made unreadable the moment the call answers, and what was drawn or made must not change. Not of a function `keeps.c` does not ask, nor of one whose page says the table is kept: the page is the authority.
 - **NET**, the network management functions: what is sent is the caller's to allocate and to free ([Buffers](https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers)).
-- **COM**, its libraries' functions, and each method of an interface: what goes in is allocated and freed by the caller ([Memory Management Rules](https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules)). A method has no row in `lends.tsv`, the generator saying it of every one.
+- **COM**, its libraries' functions, and each method of an interface: what goes in is allocated and freed by the caller ([Memory Management Rules](https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules)). A method has no row in `lends.tsv`, the generator saying it of every one. Where a method keeps an object it counts it, and nobody counts the apartment that object may be of: so `SetPrivateDataInterface` is `left` in each interface that has it, for what one has already is not said to rest on another from a call on.
 
 A rule is a judgement of a person about a family, and weaker than a sentence about the function: a row says which it has.
 

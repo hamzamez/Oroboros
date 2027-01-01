@@ -1,7 +1,28 @@
 // dxgiformat.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgiformat.tsv.
-// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+// How a texel is held: its channels in their order from the first byte, the bits of each, and how they are read.
 module windows/dxgiformat {
     pub set DXGI_FORMAT = -2^31..2^31-1
+
+    // HOW MANY BYTES n TEXELS SIDE BY SIDE TAKE, by the bits a texel's format's name says, where each texel has bytes of its own; 0 of a format that holds several together, as the compressed ones do, or one a bit, or is a film's
+    pub fn texels(f ∈ DXGI_FORMAT, n ∈ 0..2^32-1) (0..2^36-1) {
+        case {
+            f < 1 -> 0
+            f <= 4 -> 16 * n
+            f <= 8 -> 12 * n
+            f <= 22 -> 8 * n
+            f <= 47 -> 4 * n
+            f <= 59 -> 2 * n
+            f <= 65 -> n
+            f == 67 -> 4 * n
+            f < 85 -> 0
+            f <= 86 -> 2 * n
+            f <= 93 -> 4 * n
+            else -> 0
+        }
+    }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgiformat {
     pub DXGI_FORMAT_DEFINED = 1
     pub DXGI_FORMAT_UNKNOWN = 0
     pub DXGI_FORMAT_R32G32B32A32_TYPELESS = 1

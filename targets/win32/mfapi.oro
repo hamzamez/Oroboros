@@ -1,6 +1,7 @@
 // mfapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mfapi.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/mfapi {
+    use llvm
     use windows/basetsd
     use windows/dxgiformat
     use windows/guiddef
@@ -59,6 +60,8 @@ module windows/mfapi {
     pub fn MFGetStrideForBitmapInfoHeader(format ∈ minwindef.DWORD, dwWidth ∈ minwindef.DWORD) (pStride ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call MFGetStrideForBitmapInfoHeader(format, dwWidth, &pStride) stdcall lib "mfplat" }
     pub fn MFIsFormatYUV(Format ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call MFIsFormatYUV stdcall lib "evr" }
     pub fn MFGetPlaneSize(format ∈ minwindef.DWORD, dwWidth ∈ minwindef.DWORD, dwHeight ∈ minwindef.DWORD) (pdwPlaneSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFGetPlaneSize(format, dwWidth, dwHeight, &pdwPlaneSize) stdcall lib "mfplat" }
+    pub fn MFConvertFromFP16Array(pDest ∈ Array(llvm.float) inout, pSrc ∈ Array(0..255), dwCount ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where dwCount <= len(pDest) && 2 * dwCount <= len(pSrc) ensure pSrc' == pSrc { host expr call MFConvertFromFP16Array stdcall lib "mfplat" }
+    pub fn MFConvertToFP16Array(pDest ∈ Array(0..255) inout, pSrc ∈ Array(llvm.float), dwCount ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where 2 * dwCount <= len(pDest) && dwCount <= len(pSrc) ensure pSrc' == pSrc { host expr call MFConvertToFP16Array stdcall lib "mfplat" }
     pub fn MFllMulDiv(a ∈ winnt.LONGLONG, b ∈ winnt.LONGLONG, c ∈ winnt.LONGLONG, d ∈ winnt.LONGLONG) (r ∈ winnt.LONGLONG) { host expr call MFllMulDiv stdcall lib "mfplat" }
     pub fn MFGetContentProtectionSystemCLSID(guidProtectionSystemID ∈ guiddef.GUID) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call MFGetContentProtectionSystemCLSID(&guidProtectionSystemID, &pclsid) stdcall lib "mfplat" }
     pub MF_SDK_VERSION = 2
@@ -179,7 +182,6 @@ module windows/mfapi {
 // left out, a count written _Inexpressible_(abs(lDestStride) *dwLines): MFCopyImage
 // left out, a pointer to what the header does not say: MFCreateMediaTypeFromRepresentation
 // left out, a pointer whose direction the header does not say: MFHeapFree
-// left out, a table of float, and a C table here is of bytes: MFConvertFromFP16Array, MFConvertToFP16Array
 // left out, an address answered through a pointer: MFCreate2DMediaBuffer, MFCreateAlignedMemoryBuffer, MFCreateAttributes, MFCreateAudioMediaType, MFCreateEventQueue, MFCreateFile, MFCreateMediaEvent, MFCreateMediaExtensionActivate, MFCreateMemoryBuffer, MFCreateSample, MFCreateTempFile, MFCreateVideoMediaTypeFromBitMapInfoHeader, MFCreateVideoMediaTypeFromBitMapInfoHeaderEx, MFCreateVideoMediaTypeFromSubtype, MFCreateVideoSampleAllocatorEx, MFGetPluginControl, MFTEnum, MFTEnum2, MFTEnumEx
 // left out, it answers an address: MFHeapAlloc
 // left out, it is given a function, and SAL does not say until when the host calls it: MFAddPeriodicCallback

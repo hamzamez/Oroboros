@@ -1,0 +1,26 @@
+// COM's ID3D11Texture2D, as the Windows SDK 10.0.26100.0 declares it in d3d11.h: each method's place and prototype are its line of gauntlet/stdlib/win32/d3d11.tsv (docs/com-research.md §4).
+module windows/d3d11/ID3D11Texture2D {
+    use windows/d3d11
+    use windows/dxgiformat
+    use windows/minwindef
+
+    // HOW WIDE A TEXTURE IS, HOW HIGH, AND HOW A TEXEL IS HELD: symbols of the logic. They never change, ID3D11Device.CreateTexture2D makes them what its description says, and GetDesc answers them
+    pub fn width(t ∈ ID3D11Texture2D) (minwindef.UINT)
+    pub fn height(t ∈ ID3D11Texture2D) (minwindef.UINT)
+    pub fn format(t ∈ ID3D11Texture2D) (dxgiformat.DXGI_FORMAT)
+    pub fn GetDesc(This ∈ ID3D11Texture2D) (pDesc ∈ d3d11.D3D11_TEXTURE2D_DESC) ensure This' ↦ _ && pDesc.Width == width(This) && pDesc.Height == height(This) && pDesc.Format == format(This) { host stmt call This[0][10](This, &pDesc) stdcall }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d11/ID3D11Texture2D {
+    use result
+    use windows/guiddef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ID3D11Texture2D = host "ID3D11Texture2D*"
+    axiom ID3D11Texture2D ⊆ `windows/d3d11/ID3D11Resource`.ID3D11Resource ∩ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ID3D11Texture2D) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 1863690994, Data2 : 53768, Data3 : 20105, Data4 : array { 154, 180, 72, 149, 53, 211, 79, 156 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ID3D11Texture2D), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ID3D11Texture2D, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}

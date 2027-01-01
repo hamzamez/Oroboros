@@ -34,3 +34,16 @@ ID2D1RenderTarget
 ID2D1Factory
 IDWriteTextFormat
 IDWriteFactory
+# Direct3D 11, for examples/win/triangle.oro: the device makes what is drawn with, its context draws, and what a shader is compiled to is a blob; a base before what extends it
+ID3D10Blob
+ID3D11DeviceChild
+ID3D11Resource
+ID3D11Buffer
+ID3D11Texture2D
+ID3D11View
+ID3D11RenderTargetView
+ID3D11InputLayout
+ID3D11VertexShader
+ID3D11PixelShader
+ID3D11DeviceContext
+ID3D11Device

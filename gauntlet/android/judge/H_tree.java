@@ -1,0 +1,1 @@
+public class H_tree { public static void main(String[] a) { for (int i = 0; i < 12; i++) System.out.println(Main.treeRun(i)); for (int i = 0; i < 40000; i++) System.out.println(Main.treeMeasure(Gen.doc(i))); } }

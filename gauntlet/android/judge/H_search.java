@@ -1,0 +1,1 @@
+public class H_search { public static void main(String[] a) { for (int i = 0; i < 5000; i++) { int n = Gen.r.nextInt(i % 50 + 1); double[] x = Gen.ds(n); System.out.println(Main.searchFindFirst(x, n > 0 && i % 2 == 0 ? x[Gen.r.nextInt(n)] : Gen.d() * 2)); } } }

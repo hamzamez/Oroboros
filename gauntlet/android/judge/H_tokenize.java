@@ -1,0 +1,1 @@
+public class H_tokenize { public static void main(String[] a) { for (int i = 0; i < 12; i++) System.out.println(Main.tokenizeRun(i)); for (int i = 0; i < 40000; i++) System.out.println(Main.tokenizeTokens(Gen.doc(i))); } }

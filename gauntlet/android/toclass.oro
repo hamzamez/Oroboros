@@ -10,7 +10,7 @@
 //
 // EACH IS A FUNCTION OF THE ONES BEFORE IT, and none changes what another made. The class is always `Main`, for the text does not say what the program's class is to be called.
 //
-// WHAT IS NOT WRITTEN is refused by its name: a map, a whole number past 64 bits, a constant table of the program's, a function given to the host, a function of more than one answer, arithmetic that wraps.
+// WHAT IS NOT WRITTEN is refused by its name: a map, a whole number past 64 bits, a constant table of tables, a function given to the host, a function of more than one answer, arithmetic that wraps.
 use result
 use words
 use scan

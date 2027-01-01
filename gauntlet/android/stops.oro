@@ -1,0 +1,4 @@
+// stops: what ends a program, arithmetic past the word under -checked and the program's own `abandon`.
+export fn grow(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^63..2^63-1) { a * 3 + b }
+export fn less(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^63..2^63-1) { a - b }
+export fn stops(a ∈ 0..9) (0..9) { if a > 5 { abandon("more than \"five\" é") } else { a } }

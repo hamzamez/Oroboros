@@ -314,6 +314,30 @@ export fn main() {
 `m` is a name for `lo + (hi - lo) / 2`, and a claim about `m` is a claim about that term. Like
 every claim, an `assert` costs nothing at run time: it is erased once proven.
 
+An `assert` before an `again` can say why a loop stops. Chapter 13 left one at *0 of 1 loop(s)
+proven terminating*, the odd part of a number (§13.8): its author knew that half of `x` is less
+than `x`, and the page did not say it. Say what falls, where it falls:
+
+<!-- file docs/book/code/claims/odd-part.oro -->
+```oro
+export fn odd_part(n ∈ 1..10^9) (1..10^9) {
+    loop x = n {
+        x % 2 == 0 -> { assert x / 2 < x; again(x / 2) }
+        else -> x
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/odd-part.oro -->
+```
+note: odd-part: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+```
+
+The `assert` is proven where it stands, from what is known of `x` there, and then it is a fact at
+the `again`, which is where the compiler asks whether the loop's number falls (§18.5). An
+`assert` that is false is refused as any other, so a loop cannot be talked into ending.
+
 ## 19.4 Claims about a table
 
 A `∀` may range over a table's positions, and say something about the elements there. A table is

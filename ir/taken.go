@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"cmp"
+	inorder "container/heap"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -417,17 +419,21 @@ type takenCtx struct {
 	from   map[V][]V            // a value to those it is, by a π, a loop or a join
 	when   emit.When            // the answers what is asked of was given under, and the name of the answer (emit/givenwhen.go)
 	answer V
-	asked  int                 // how many states were walked
-	reads  *lastRead           // where each value is last read
-	says   map[V]asProposition // what each comparison says, by the first that says it (takenprop.go)
-	often  map[V]int           // how many comparisons say what one does
-	uses   map[V]int           // how many times each value is read
-	ended  map[*Stmt]bool      // the loops seen to end
-	decide map[V]bool          // the values that decide what becomes of what is being followed, nil where a cell is
-	alias  map[V]V             // a π to what it renames
-	owns   map[string]bool     // the slot leaves it gives something to, or takes something out of
-	said   map[V]bool          // what the function says it gives, `ensure r ↦ _`
-	seen   map[[16]byte]bool   // the states asked, each by its digest
+	asked  int                      // how many states were walked
+	reads  *lastRead                // where each value is last read
+	says   map[V]asProposition      // what each comparison says, by the first that says it (takenprop.go)
+	often  map[V]int                // how many comparisons say what one does
+	uses   map[V]int                // how many times each value is read
+	ended  map[*Stmt]bool           // the loops seen to end
+	decide map[V]bool               // the values that decide what becomes of what is being followed, nil where a cell is
+	alias  map[V]V                  // a π to what it renames
+	owns   map[string]bool          // the slot leaves it gives something to, or takes something out of
+	said   map[V]bool               // what the function says it gives, `ensure r ↦ _`
+	seen   map[[16]byte]bool        // the states asked, each by its digest
+	meets  bool                     // paths that left it alike are one (meet)
+	knew   map[[16]byte]map[V]int64 // and what is known where they meet
+	waits  map[[16]byte]lockState   // those that are to be walked
+	next   metPlaces                // in this order
 	todo   []lockState
 	kind   string // the set of what was given
 	held   string // the table it holds, as the declaration names it
@@ -720,11 +726,80 @@ func (t *takenCtx) ask(h lockState) {
 	if h.leaf == "" && h.taken != "" && len(h.is)+len(h.part) == 0 && !(h.put && len(h.out) > 0) && !PlantTakenForgetsNothing {
 		return // taken, and nothing after reads it
 	}
+	if t.meets {
+		t.meet(h)
+		return
+	}
 	if k := h.key(); !t.seen[k] {
 		t.seen[k] = true
 		t.asked++
 		t.todo = append(t.todo, h)
 	}
+}
+
+// meet brings h together with the paths that came to its place before, where what was given is as it is on them: they know what all of them know, and false where that was known already.
+//
+// TWO PATHS THAT LEAVE IT ALIKE ARE ONE, AND KNOW WHAT BOTH KNOW (Das, Lerner and Seigle, ESP, 2002). Each kept what it had chosen, and k choices made while a thing is held were 2^k states: a game of two fonts, with a menu that loads a third, was refused for
+// having more than 262,144 (the raylib session's wall 62). What they differ in is kept where it says what became of the thing, since it is another then on each. Every time one comes here what is known is less, so each place is walked at most once for each truth it
+// knew, and to know less adds paths and takes none away.
+//
+// A PLACE IS WALKED WHEN WHAT COMES BEFORE IT IN THE TEXT HAS BEEN, so where two arms meet both have come. Taken as they were found, one game's places were walked 32 times each, a truth fewer each time.
+func (t *takenCtx) meet(h lockState) {
+	all := h.truth
+	h.truth = nil
+	k := h.key()
+	if known, was := t.knew[k]; was {
+		both := map[V]int64{}
+		for v, b := range known {
+			if x, ok := all[v]; ok && x == b {
+				both[v] = b
+			}
+		}
+		if len(both) == len(known) {
+			return
+		}
+		all = both
+	}
+	t.knew[k], h.truth = all, all
+	if _, waits := t.waits[k]; !waits {
+		inorder.Push(&t.next, metAt{t.reads.at[h.at], t.asked, k})
+		t.asked++
+	}
+	t.waits[k] = h
+}
+
+// metAt is a place to be walked: its number in the text, and what was given is as its digest says.
+type metAt struct {
+	at, nth int
+	of      [16]byte
+}
+
+type metPlaces []metAt
+
+func (q metPlaces) Len() int           { return len(q) }
+func (q metPlaces) Less(i, j int) bool { return cmp.Or(q[i].at-q[j].at, q[i].nth-q[j].nth) < 0 }
+func (q metPlaces) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+func (q *metPlaces) Push(x any)        { *q = append(*q, x.(metAt)) }
+func (q *metPlaces) Pop() any {
+	x := (*q)[len(*q)-1]
+	*q = (*q)[:len(*q)-1]
+	return x
+}
+
+// walkMet walks each place, where what was given is as it is there, with what all the paths to it know.
+func (t *takenCtx) walkMet() error {
+	for from := t.asked; len(t.next) > 0; {
+		if t.asked-from > t.most && !PlantWaysUnbounded {
+			return tooManyWays{t.by, t.most}
+		}
+		k := inorder.Pop(&t.next).(metAt).of
+		h := t.waits[k]
+		delete(t.waits, k)
+		if err := t.step(h.copy()); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // lastRead says where each value is last mentioned: a place's number is its order in the function's text, and what a loop reads of outside it is read until the loop ends, by its next round.
@@ -963,6 +1038,9 @@ func (t *takenCtx) onlyReads(s *Stmt, near map[V]bool) bool {
 // PlantReadingDecides has it remember what chose a reading, as before (TestWhatChoosesAReadingIsForgotten).
 var PlantReadingDecides bool
 
+// PlantPathsNeverMeet follows each path by itself, as before (TestPathsThatLeaveItAlikeAreOne).
+var PlantPathsNeverMeet bool
+
 // PlantOneWalk walks once, keeping what every loop's end rests on, as before (TestALoopsChoicesAreForgottenFirst).
 var PlantOneWalk bool
 
@@ -982,6 +1060,15 @@ func (t *takenCtx) pathsOf(at loc, v V, holds map[V]bool, by string) error {
 		return t.pathsKnowing(at, v, holds, by)
 	}
 	owns := maps.Clone(t.owns)
+	if t.probe == nil && !PlantPathsNeverMeet {
+		t.meets = true
+		err := t.pathsKnowing(at, v, maps.Clone(holds), by)
+		t.meets = false
+		if err == nil {
+			return nil
+		}
+		t.owns = maps.Clone(owns)
+	}
 	t.coarse = true
 	err := t.pathsKnowing(at, v, maps.Clone(holds), by)
 	t.coarse = false
@@ -1018,6 +1105,7 @@ var PlantWaysUnbounded bool
 
 func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error {
 	t.seen, t.todo, t.kind, t.by = map[[16]byte]bool{}, nil, t.f.Types[v], by
+	t.knew, t.waits, t.next = map[[16]byte]map[V]int64{}, map[[16]byte]lockState{}, nil
 	t.decide = t.deciding(v, holds)
 	h := lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}, out: holds, asks: map[V]int64{}, stale: map[V]bool{}, answers: map[V]bool{}}
 	if t.probe != nil || t.when != nil && !PlantGivenAlways {
@@ -1029,6 +1117,9 @@ func (t *takenCtx) pathsKnowing(at loc, v V, holds map[V]bool, by string) error 
 }
 
 func (t *takenCtx) walk() error {
+	if t.meets {
+		return t.walkMet()
+	}
 	for len(t.todo) > 0 {
 		if len(t.seen) > t.most && !PlantWaysUnbounded {
 			return tooManyWays{t.by, t.most}

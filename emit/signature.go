@@ -44,6 +44,34 @@ func (p Prim) Lent(i int) Lent {
 	return Lent{Writes: !unwritten && (!p.Pure || PlantPureNotUnwritten), Keeps: !back}
 }
 
+// Left is who has what a call was given once the call is over. Each way is one, and whoever asks what may still read, write or end it asks this (ownership-research §6, step 5).
+type Left uint8
+
+const (
+	LeftBack   Left = iota // whoever gave it, and nobody else has a part of it
+	LeftGone               // nobody: the call gave it up, `where x ↦ _`
+	LeftAnswer             // an answer has it, or a part of it, and nobody else beside who gave it: `ensure k ↦ x`, or a pure call's, which has nowhere else to put it
+	LeftAnyone             // the host, another process, or what the program keeps for longer
+)
+
+// Left is parameter i's.
+func (p Prim) Left(i int) Left {
+	_, held := p.Holding[i]
+	switch {
+	case p.Takes[i]:
+		return LeftGone
+	case p.Kind == ProcessKind:
+		return LeftAnyone
+	case held:
+		return LeftAnswer
+	case !p.Lent(i).Keeps:
+		return LeftBack
+	case p.Pure && !p.Program:
+		return LeftAnswer
+	}
+	return LeftAnyone
+}
+
 // Gives reports that answer j's memory is new, `ensure r ↦ _`: no other name has it.
 func (p Prim) Gives(j int) bool {
 	for _, n := range p.New {

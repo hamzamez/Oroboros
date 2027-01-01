@@ -1261,7 +1261,7 @@ func (t *takenCtx) step(h lockState) error {
 						return d != nil && d.Op == OCellRef && slices.Contains(d.Args, a)
 					})
 				}
-			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !holdsArg(p, i) && !PlantTakenWhenKept {
+			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && (p.HostCall() || p.Program) && p.Left(i) == emit.LeftAnyone && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
 				what := ""
 				if d := t.w.def[a]; d != nil && d.Op == OFn {

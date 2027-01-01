@@ -1,0 +1,28 @@
+// toclass: the printer of the target `android`. It is handed a program as the compiler's last text, and answers a class file, version 50, or why there is none.
+use result
+use sequence
+use pool
+
+pub fn print(ir ∈ String) (result.Result(Array(0..255), String)) {
+    var p := pool.empty()
+    this = pool.class(p, "Main")
+    super = pool.class(p, "java/lang/Object")
+    name = pool.utf8(p, "answer")
+    ty = pool.utf8(p, "()J")
+    code = pool.utf8(p, "Code")
+    num = pool.utf8(p, "Main")
+    var m := record { items : array { 0 : _ ∈ 0..255 }, size : 0 }
+    pool.u2(m, 9); pool.u2(m, name); pool.u2(m, ty); pool.u2(m, 1)
+    pool.u2(m, code); pool.u4(m, 17); pool.u2(m, 2); pool.u2(m, 0); pool.u4(m, 5)
+    pool.u1(m, 16); pool.u1(m, 42); pool.u1(m, 133); pool.u1(m, 173); pool.u1(m, 0)
+    pool.u2(m, 0); pool.u2(m, 0)
+    var out := record { items : array { 0 : _ ∈ 0..1023 }, size : 0 }
+    pool.u4(out, 0xCAFEBABE); pool.u4(out, 50)
+    pool.u2(out, p.next)
+    all = fn(q) { loop i = 0 invariant 0 <= i { i >= q.size -> (); else -> { pool.u1(out, q.items[i]); again(i + 1) } } }
+    all(p.bytes)
+    pool.u2(out, 33); pool.u2(out, this); pool.u2(out, super); pool.u2(out, 0); pool.u2(out, 0); pool.u2(out, 1)
+    all(m)
+    pool.u2(out, 0)
+    result.'ok(sequence.table(out))
+}

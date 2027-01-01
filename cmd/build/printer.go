@@ -25,16 +25,22 @@ import (
 // tables of its own, and neither write nor read anything else, so that one text has one code, as of the four printers in the compiler (cmd/check's `ir` step).
 
 // printerMain is the program that a printer is run by: the IR's text in one file and the code in another. It ends with 3 where the printer refuses, its reason in place of the code.
+//
+// THE CODE IS A TEXT OR BYTES (ADR 0330 item 3): `print` answers `result.Result(String, String)`, or `result.Result(Array(0..255), String)` where what it writes is no text, as a class file is none. Which of the two it is, is
+// found at its own header (ADR 0317), and nothing else of the language's is a printer's answer: a table of numbers past a byte is refused at the arrow.
 const printerMain = `use io
 use console
 use os
 use result
 use %s as printer
 
-fn printed(f ∈ fn(ir ∈ String) (result.Result(String, String)) pure, ir ∈ String) { f(ir) }
+// a text's bytes, or the bytes that were answered
+fn bytes(S, s ∈ S) { case S { String -> utf8_encode(s); Array(T) -> s } }
 
-fn written(file, s, code ∈ 0..3) {
-    case os.WriteFile(file, utf8_encode(s)) { result.'err(_) -> console.finish(2); result.'ok(_) -> if code > 0 { console.finish(code) } else { () } }
+fn printed(f ∈ fn(ir ∈ String) (result.Result(Array(0..255), String)) pure, ir ∈ String) { f(ir) }
+
+fn written(file, b, code ∈ 0..3) {
+    case os.WriteFile(file, b) { result.'err(_) -> console.finish(2); result.'ok(_) -> if code > 0 { console.finish(code) } else { () } }
 }
 
 export fn main() () {
@@ -43,7 +49,10 @@ export fn main() () {
         case os.ReadFile(a[1]) {
             result.'err(_) -> console.finish(2)
             result.'ok(b) -> if len(b) > 2^30 || !utf8_valid(b) { console.finish(2) } else {
-                case printed(fn(ir) { printer.print(ir) }, utf8_decode(b)) { result.'err(why) -> written(a[2], why, 3); result.'ok(s) -> written(a[2], s, 0) }
+                case printed(fn(ir) { case printer.print(ir) { result.'err(why) -> result.'err(why); result.'ok(s) -> result.'ok(bytes(s)) } }, utf8_decode(b)) {
+                    result.'err(why) -> written(a[2], utf8_encode(why), 3)
+                    result.'ok(b) -> written(a[2], b, 0)
+                }
             }
         }
     }

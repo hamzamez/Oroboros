@@ -1,0 +1,2 @@
+// The smallest program a class file can be: a number.
+export fn answer() (Int) { 42 }

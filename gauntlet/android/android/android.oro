@@ -1,0 +1,57 @@
+// Android, as a target made outside the compiler (ADR 0330).
+printer "../toclass.oro"
+artifact "Main.class"
+
+set Int = host "J"
+set Bool = host "Z"
+set F64 = host "D"
+set String = host "Ljava/lang/String;"
+set Array(A) = host "[${A}"
+repr -2^63..2^63-1 word
+repr -128..127 host "B"
+repr 0..255 host "B" read "i2b" write "i2b"
+repr -32768..32767 host "S"
+repr -2^31..2^31-1 host "I"
+axiom ∀ a ∈ Array(A) : len(a) <= (2^31-1)
+
+realize `+` = jvm.add checked jvm.add_exact
+realize `-` = jvm.sub checked jvm.sub_exact
+realize `*` = jvm.mul checked jvm.mul_exact
+realize `/` = jvm.div
+realize `%` = jvm.rem
+realize `<` = jvm.lt, jvm.flt
+realize `<=` = jvm.le, jvm.fle
+realize `>` = jvm.gt, jvm.fgt
+realize `>=` = jvm.ge, jvm.fge
+realize `=` = jvm.eq, jvm.feq
+realize `!=` = jvm.ne
+
+module jvm {
+    pub fn add(a ∈ Int, b ∈ Int) (Int) pure { host expr "ladd ${a} ${b}" }
+    pub fn sub(a ∈ Int, b ∈ Int) (Int) pure { host expr "lsub ${a} ${b}" }
+    pub fn mul(a ∈ Int, b ∈ Int) (Int) pure { host expr "lmul ${a} ${b}" }
+    pub fn div(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "ldiv ${a} ${b}" }
+    pub fn rem(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "lrem ${a} ${b}" }
+    pub fn add_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.addExact (JJ)J ${a} ${b}" }
+    pub fn sub_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.subtractExact (JJ)J ${a} ${b}" }
+    pub fn mul_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.multiplyExact (JJ)J ${a} ${b}" }
+
+    pub fn lt(a ∈ Int, b ∈ Int) (Bool) pure { host expr "lt ${a} ${b}" }
+    pub fn le(a ∈ Int, b ∈ Int) (Bool) pure { host expr "le ${a} ${b}" }
+    pub fn gt(a ∈ Int, b ∈ Int) (Bool) pure { host expr "gt ${a} ${b}" }
+    pub fn ge(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ge ${a} ${b}" }
+    pub fn eq(a ∈ Int, b ∈ Int) (Bool) pure { host expr "eq ${a} ${b}" }
+    pub fn ne(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ne ${a} ${b}" }
+    pub fn flt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "lt ${a} ${b}" }
+    pub fn fle(a ∈ F64, b ∈ F64) (Bool) pure { host expr "le ${a} ${b}" }
+    pub fn fgt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "gt ${a} ${b}" }
+    pub fn fge(a ∈ F64, b ∈ F64) (Bool) pure { host expr "ge ${a} ${b}" }
+    pub fn feq(a ∈ F64, b ∈ F64) (Bool) pure { host expr "eq ${a} ${b}" }
+
+    // IEEE 754's four operations, each its exact result rounded to a double, ties to even
+    fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "dadd ${a} ${b}" }
+    fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "dsub ${a} ${b}" }
+    fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "dmul ${a} ${b}" }
+    fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "ddiv ${a} ${b}" }
+    fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "l2d ${n}" }
+}

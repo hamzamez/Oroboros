@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 1243 planted faults, registered so that a memo can key on the active ones.
+// 1246 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -330,6 +330,7 @@ func init() {
 		"PlantEntryIsTheTables":             &PlantEntryIsTheTables,
 		"PlantEntryMadeOnce":                &PlantEntryMadeOnce,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
+		"PlantEntryReadAtEach":              &PlantEntryReadAtEach,
 		"PlantEntryTableOfNumerals":         &PlantEntryTableOfNumerals,
 		"PlantEntryWordUnchecked":           &PlantEntryWordUnchecked,
 		"PlantEntrysLengthANumber":          &PlantEntrysLengthANumber,
@@ -344,6 +345,7 @@ func init() {
 		"PlantEveryRoundBlocked":            &PlantEveryRoundBlocked,
 		"PlantEveryStatementEnds":           &PlantEveryStatementEnds,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
+		"PlantExchangedStateKept":           &PlantExchangedStateKept,
 		"PlantExitsAskedLast":               &PlantExitsAskedLast,
 		"PlantExitsUnasked":                 &PlantExitsUnasked,
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
@@ -547,6 +549,7 @@ func init() {
 		"PlantLeftLost":                     &PlantLeftLost,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
 		"PlantLenCopiedFree":                &PlantLenCopiedFree,
+		"PlantLengthByItsName":              &PlantLengthByItsName,
 		"PlantLengthUnnumbered":             &PlantLengthUnnumbered,
 		"PlantLengthUnsaid":                 &PlantLengthUnsaid,
 		"PlantLentAgainLost":                &PlantLentAgainLost,

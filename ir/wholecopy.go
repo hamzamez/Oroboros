@@ -2,6 +2,7 @@ package ir
 
 import (
 	"maps"
+	"math/big"
 	"slices"
 	"strings"
 
@@ -182,13 +183,36 @@ func wholeOf(s *Stmt, def map[V]*Stmt, root func(V) V) (V, bool) {
 	d, made := def[n], def[b]
 	switch {
 	case d != nil && d.Op == OLen && root(d.Args[0]) == b, PlantCopyOfAnyLength:
-	case made != nil && made.Op == OTabulate && len(made.Args) == 1 && root(made.Args[0]) == n: // as long as it was made
-	case lengthOf(b, def, root, 0) == n:
+	case made != nil && made.Op == OArray && constAt(d) != nil && constAt(d).Cmp(big.NewInt(int64(len(made.Args)))) == 0 && !PlantLengthByItsName: // as long as it is written
+	case asLong(lengthOf(b, def, root, 0), n, def): // as long as it was made
 	default:
 		return 0, false
 	}
 	return b, true
 }
+
+// asLong is whether two lengths are one: one value, or two constants of one number, each written where it is used.
+func asLong(a, b V, def map[V]*Stmt) bool {
+	if a == b || PlantLengthByItsName {
+		return a == b
+	}
+	x, y := constAt(def[a]), constAt(def[b])
+	return x != nil && y != nil && x.Cmp(y) == 0
+}
+
+// constAt is the integer that a statement says, nil where it is no constant of ℤ.
+func constAt(d *Stmt) *big.Int {
+	if d == nil || d.Op != OConst || d.Lit == nil {
+		return nil
+	}
+	if d.Lit.Kind == core.KInt {
+		return big.NewInt(d.Lit.Int)
+	}
+	return nil
+}
+
+// PlantLengthByItsName takes two constants of one number for two lengths, as before (TestACopyOfAConstantLengthIsWhole).
+var PlantLengthByItsName bool
 
 // lengthOf is the number b was made with, a buffer's kept by each store and by each loop that hands it round, -1 where it is not found.
 func lengthOf(b V, def map[V]*Stmt, root func(V) V, deep int) V {
@@ -215,49 +239,93 @@ func lengthOf(b V, def map[V]*Stmt, root func(V) V, deep int) V {
 
 // loopLength is the length of the i-th result of a loop, which is a state of it that is stored into and never exchanged.
 func loopLength(l *Stmt, i int, def map[V]*Stmt, root func(V) V, deep int) V {
-	params := l.Sub[0].Params
-	var state func(v V) int // the place of the state v is, or was stored into from
-	state = func(v V) int {
-		for v = root(v); ; v = root(def[v].Args[0]) {
-			for k, p := range params {
-				if p == v {
-					return k
-				}
-			}
-			if d := def[v]; d == nil || d.Op != OSet {
-				return -1
-			}
-		}
-	}
-	at := -1
-	ok := true
-	var ends func(r *Region)
-	ends = func(r *Region) {
-		switch r.T {
-		case TBranch:
-			ends(r.Then)
-			ends(r.Else)
-		case TBreak:
-			k := state(r.Args[i])
-			ok = ok && k >= 0 && (at < 0 || at == k)
-			at = k
-		}
-	}
-	if ends(l.Sub[0]); !ok || at < 0 {
-		return -1
-	}
-	var rounds func(r *Region)
-	rounds = func(r *Region) {
-		switch r.T {
-		case TBranch:
-			rounds(r.Then)
-			rounds(r.Else)
-		case TContinue:
-			ok = ok && state(r.Args[at]) == at
-		}
-	}
-	if rounds(l.Sub[0]); !ok {
+	at := keptState(l, i, def, root)
+	if at < 0 {
 		return -1
 	}
 	return lengthOf(root(l.Args[at]), def, root, deep+1)
+}
+
+// keptState is the state of a loop that its i-th result is, stored into and never exchanged, or -1: every end hands it out and every round hands it on. A store changes no length, so the result is as long as what the state began with.
+func keptState(l *Stmt, i int, def map[V]*Stmt, root func(V) V) int {
+	params := l.Sub[0].Params
+	var state func(v V, deep int) int // the place of the state v is, or was stored into from
+	state = func(v V, deep int) int {
+		v = root(v)
+		if k := slices.Index(params, v); k >= 0 || deep > 20 {
+			return k
+		}
+		d := def[v]
+		if d == nil {
+			return -1
+		}
+		switch k := slices.Index(d.Res, v); d.Op {
+		case OSet:
+			return state(d.Args[0], deep+1)
+		case OIf: // of both arms, where both come back
+			at := -1
+			for _, r := range d.Sub {
+				if r.T != TYield {
+					continue
+				}
+				if n := state(r.Args[k], deep+1); n < 0 || at >= 0 && n != at {
+					return -1
+				} else {
+					at = n
+				}
+			}
+			return at
+		case OLoop:
+			if n := keptState(d, k, def, root); n >= 0 {
+				return state(d.Args[n], deep+1)
+			}
+		}
+		return -1
+	}
+	at := -1
+	ok := true
+	var walk func(r *Region, t Term, f func(r *Region))
+	walk = func(r *Region, t Term, f func(r *Region)) {
+		switch r.T {
+		case TBranch:
+			walk(r.Then, t, f)
+			walk(r.Else, t, f)
+		case t:
+			f(r)
+		}
+	}
+	walk(l.Sub[0], TBreak, func(r *Region) {
+		k := state(r.Args[i], 0)
+		ok = ok && k >= 0 && (at < 0 || at == k)
+		at = k
+	})
+	if at < 0 || !ok {
+		return -1
+	}
+	walk(l.Sub[0], TContinue, func(r *Region) { ok = ok && (state(r.Args[at], 0) == at || PlantExchangedStateKept) })
+	if !ok {
+		return -1
+	}
+	return at
+}
+
+// PlantExchangedStateKept takes a state that a round gives another table for one only stored into (TestAStoredTableIsAsLong).
+var PlantExchangedStateKept bool
+
+// KeptStates is keptState at each result of l, of what l itself says.
+func KeptStates(l *Stmt) []int {
+	f := &Func{Body: l.Sub[0]}
+	is, def := namesOf(f), map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	out := make([]int, len(l.Res))
+	for i := range out {
+		out[i] = keptState(l, i, def, is.root)
+	}
+	return out
 }

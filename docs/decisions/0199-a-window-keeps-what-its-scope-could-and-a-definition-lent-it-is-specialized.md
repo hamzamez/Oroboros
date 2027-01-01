@@ -27,9 +27,14 @@ there: TinyRetroPad's procedure over 30 such definitions was one term of all of 
 5. **A kept call is marked once** with its `where` (ADR 0113, 0028): its normal form is the call under its mark, which is a fixed point. An argument
    with an effect is bound, f(e) = let x = e in f(x), and the mark reads the name.
 
+**Added 2027-01-01** ([kepttable](../../gauntlet/results/kepttable-2027-01-01.md)): *item 2 holds on every target, and an entry is read and
+written where it stands.* On Go and in the browser a table of a kept function's state was refused, and there its elements may be texts too, since
+what holds them is given back by the host. The index of an entry owes `0 <= i < N`, and N is known, so the store's laws are all it needs. Why not
+a table of any length on the two targets that could hold one: the program would then be one target's for a reason nothing in it says.
+
 ## Why not
 
-- **An index of elements written in place**, `s.path[i] := v`: a table in a record is written whole (data.md §4.7). No program has asked.
+- **An index of elements written in place**, `s.path[i] := v`: a table in a record is written whole (data.md §4.7). No program has asked. (*One asks since 2027-01-01: built, above.*)
 - **A table of any length, held by a pointer**: whose storage it is, and when it dies, is a question the static slot does not have.
 - **A read that is the region itself**: it would change under what reads it at the next message, a value that is none.
 - **Passing the slot's address to f**: every read through it is of an unknown place, which is what f's inlining was for.

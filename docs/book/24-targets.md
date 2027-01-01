@@ -1297,15 +1297,21 @@ One counter for the left button and one for the right. What cannot be done is a 
 number of copies only the run would know, one made on each trip of a loop, since no fixed set of
 variables could hold them.
 
-Three more things the counter shows.
+Four more things, three of which the counter shows.
 
 - **The number's set is a claim, and it is proven.** `up` is lent `n ∈ 0..1000 inout` and must leave it
   in that set whatever it was. That is why the test is there: take `if k < 1000` out, and the program is
   refused. It is an invariant, true before every click because it was true after the last.
-- **`k = n` reads once.** Between two reads of a cell the host shares, something may have run, so two
-  reads are two values, and what was tested of one says nothing of the other.
+- **`k = n` reads once.** Between two reads of a cell the host shares, something may have run if the
+  host was called between them. Then two reads are two values, and what was tested of one says nothing
+  of the other. With no call between, they are one.
 - **What else a kept function names is a value**, the one it had when the function was given away. A
   function made in a loop with the loop's `i` in it keeps that `i`.
+- **What is kept may be a table**, of a length known while compiling. With `var words := array { "" : _ ∈ 0..31 }`
+  in `main`, a kept function may write `words[n] := s`, and that one entry is written where it stands.
+  `examples/os/without.oro` gathers the words of a flag given several times in this way. A table whose
+  length only the run knows is refused, as the cell made in a loop is: what the program lays down before
+  it starts has one size.
 
 Nothing here is concurrency. A browser runs one function to its end before it starts the next, and the
 declaration says that too: the set of a listener is `fn(event ∈ Event) () ordered`. So a page

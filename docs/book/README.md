@@ -1913,7 +1913,7 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `var b := array { 1, 2, 3 }`, `time.AfterFunc(d, fn() { send(me, 'rows(b)) })` is refused *a callback's state is given
      a set where it is lent, `s ∈ S inout`, and this one is lent nowhere (ADR 0133)*. A cell read there is refused well, by
      ADR 0267's sentence (*n is read here, and a function given to a host that may run two calls of it at once touches it
-     too*). The chapter says a `var` stays where it is and quotes nothing. (`repro/finding-371/`.) **Fixed** (2026-12-25, L212): *a function the host keeps touches b, a `var`, which holds a table: what such a function reads and writes later is a number, a Bool, or a value of a set that is said where the `var` is lent*.
+     too*). The chapter says a `var` stays where it is and quotes nothing. (`repro/finding-371/`.) **Fixed** (2026-12-25, L212): *a function the host keeps touches b, a `var`, which holds a table: what such a function reads and writes later is a number, a Bool, or a value of a set that is said where the `var` is lent*. Since 2027-01-01 such a place may hold a table, and this one is refused by ADR 0267's sentence, as the cell is.
 372. **Three refusals of `remove` end by saying that a map is a map** (2026-12-24, §16.6): `remove(club.members, 1)`, a
      record's part, and `f = remove; f(room, 1)` are both refused *… what is given here in the map's place is a map*; and
      where a program's own `remove(n, k)` hides the language's, `remove(room, 1)` is *remove's n: a map is a map, but 0..100

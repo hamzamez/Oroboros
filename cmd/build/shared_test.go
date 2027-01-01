@@ -13,6 +13,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -235,8 +236,47 @@ export fn main() { var n := 0; wrap(n) }`, "it is given inside a step that has n
 // examples/net/hits.oro COUNTS ITS VISITS over the network: 2,000 of 20 clients at once are given 1 to 2,000, each once, and /health counts nothing.
 func TestHitsCountsItsVisits(t *testing.T) {
 	t.Parallel()
+	countsItsVisits(t, "../../examples/net/hits.oro")
+}
+
+// A STEP IS LENT A TABLE (kepttable-2027-01-01): the same server, its counts a table's entries, one a page. The lock is around the step whole, so two steps that write two entries lose neither.
+func TestAStepIsLentATable(t *testing.T) {
+	planted.Beside(t)
+	b, err := os.ReadFile("../../examples/net/hits.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := string(b)
+	for _, c := range [][2]string{
+		{"fn hit(n ∈ 0..2^62 inout) (0..2^62) { if n < 2^62 { n := n + 1 }; n }", "fn hit(n ∈ Array(0..2^62) inout, k ∈ 0..3) (0..2^62) where len(n) == 4 { if n[k] < 2^62 { n[k] := n[k] + 1 }; n[k] }"},
+		{"var n := 0", "var n := array { 0 : _ ∈ 0..3 }"}, {"hit(n)", "hit(n, 1)"}, {`{ ignore(fmt.Fprintf(w, "ok\n"))`, `{ ignore(hit(n, 2)); ignore(fmt.Fprintf(w, "ok\n"))`},
+	} {
+		if strings.Count(src, c[0]) != 1 {
+			t.Fatalf("the program no longer holds %s once", c[0])
+		}
+		src = strings.Replace(src, c[0], c[1], 1)
+	}
+	p := filepath.Join(t.TempDir(), "pages.oro")
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	countsItsVisits(t, p)
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantTableNoStep = true
+	_, err = runOnMayFail(t, src, "go")
+	eval.PlantTableNoStep = false
+	if !says(err, "another call may change it (ADR 0267)") {
+		t.Errorf("with no table a step's: want it refused, got %v", err)
+	}
+}
+
+// countsItsVisits runs the server src and asks it of 20 clients at once.
+func countsItsVisits(t *testing.T, src string) {
+	t.Helper()
 	exe := filepath.Join(t.TempDir(), "hits.exe")
-	if err := run("../../targets", "../../examples/net/hits.oro", "go", exe, "../../lib", false, false, ""); err != nil {
+	if err := run("../../targets", src, "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
 	c := exec.Command(exe, "-a", "127.0.0.1:0")

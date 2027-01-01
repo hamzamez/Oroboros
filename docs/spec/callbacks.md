@@ -133,13 +133,17 @@ wc = record { …, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) } }
   program refused. In the step a parameter's read is the slot's load and its write the slot's store,
   so its writes are the caller's cell's, in program order.
 - **A leaf is an integer, a Boolean, a pointer, a handle, an `Option` of these two, or a table of integers of one length**
-  (ADR 0199). An Option is a pointer, NULL its `'none` (ADR 0164). A table is N cells, N the constant length its initial value
-  gives it: a read is a copy, a write owes `len(t) == N` and the elements' set. `s.l` loads l alone, and `s.l := e` stores it.
+  (ADR 0199). An Option is a pointer, NULL its `'none` (ADR 0164). `s.l` loads l alone, and `s.l := e` stores it. On Go and in
+  the browser a leaf is an integer, a Boolean, a text, or a table of these of one length.
+- **A table is N cells**, N the constant length its initial value gives it, on every target. Read whole it is a copy, and written
+  whole it owes `len(t) == N` and the elements' set. One entry is read and written where it stands: `s.t[i]` and `s.t[i] := e` owe
+  `0 <= i < N`, and the write `e`'s set. Nothing says a set of a plain `var` of `main`'s: its entries are in the word.
 - **A definition lent the slot is specialized to it**, f(…, N, …) = f_N(…) (ADR 0199 item 4), and kept where it pays, unless a
   formula of its header names the place.
-- **A read knows only S.** Two reads are two loads, and nothing proves them equal, even with no host
-  call between: a guard on `s.clicks` does not bound a later `s.clicks`. A program keeps the fact by
-  reading once, `c = s.clicks`, and guarding and writing through `c`.
+- **A read knows S, and what was read or written since the last host call.** Two reads of one leaf, or of one entry at one index,
+  with no host call and no write of it between are one value, so a guard on `s.clicks` or `s.hits[k]` holds of it until then. A write
+  of an entry leaves nothing known of the table's others, which may be the same one. What a program keeps past a call it reads once,
+  `c = s.clicks`.
 
 ```oro
 fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {

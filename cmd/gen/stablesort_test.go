@@ -92,7 +92,7 @@ func TestAnAssertionStandsBeforeAJump(t *testing.T) {
 }
 
 // A CLAIMED BINDER'S COMPUTED END IS KNOWN (ADR 0236 item 4): `at ∈ 0..n - 1 = m` is a name of m, and from there on the intervals know it below n, so `at + 1` fits the word where what proves
-// m < n is the logic's alone, as in the radix sort, whose count runs on through ten rounds over the deck. A constant end was known and a computed one not. THE PLANTED FAULT knows none.
+// m < n is the logic's alone. A constant end was known and a computed one not. THE PLANTED FAULT knows none.
 func TestABindersComputedEndIsKnown(t *testing.T) {
 	src := func(result string) string {
 		return "export fn f(n ∈ 1..9, m ∈ 0..100) (" + result + ") where m < n {\n    at ∈ 0..n - 1 = m\n    at\n}\n"
@@ -106,14 +106,15 @@ func TestABindersComputedEndIsKnown(t *testing.T) {
 	if _, err := onGo(t, strings.Replace(src("0..8"), " where m < n", "", 1)); err == nil || !strings.Contains(err.Error(), "the claim at ∈ 0..n - 1 is not proven") {
 		t.Errorf("with nothing known of m: %v; want the claim refused", err)
 	}
-	b, err := os.ReadFile("../../examples/logic/cards.oro")
-	if err != nil {
-		t.Fatal(err)
+	// what a table says of its elements is the logic's alone, and one more than a word's last is past the word (the radix sort, whose witness this was, has tables of a known length since 2027-01-01, and needs it no more)
+	const entry = "export fn f(t ∈ Array(0..2^63 - 1), i ∈ 0..99) (1..100) where i < len(t) && len(t) <= 100 && (∀ k ∈ 0..len(t) - 1 : t[k] < len(t)) {\n    at ∈ 0..len(t) - 1 = t[i]\n    at + 1\n}\n"
+	if _, err := onGo(t, entry); err != nil {
+		t.Errorf("one more than an entry below the table's length: %v", err)
 	}
 	eval.PlantComputedEndUnread = true
 	defer func() { eval.PlantComputedEndUnread = false }()
-	if _, err := onGo(t, strings.ReplaceAll(string(b), "\r\n", "\n")); err == nil || !strings.Contains(err.Error(), "word") {
-		t.Errorf("planted: %v; want the radix sort's count past the word", err)
+	if _, err := onGo(t, entry); err == nil || !strings.Contains(err.Error(), "word") {
+		t.Errorf("planted: %v; want the sum past the word", err)
 	}
 }
 

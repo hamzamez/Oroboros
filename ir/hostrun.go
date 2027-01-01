@@ -1092,6 +1092,8 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 				r.slots[s.Name] = x
 			}
 			r.env[s.Res[0]] = x
+		case "at": // an entry, of which nothing is promised but its set
+			r.env[s.Res[0]] = r.thing(s.Res[0], s.Name, r.world)
 		case "set":
 			r.slots[s.Name[:len(s.Name)-len("set")]+"get"] = r.env[s.Args[0]]
 		}

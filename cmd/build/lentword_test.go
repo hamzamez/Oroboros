@@ -109,7 +109,7 @@ func TestWhatIsKeptAndWhatIsLentIsSaid(t *testing.T) {
 	const maps = "set Club = record { members ∈ Map(Int, Int) }\nfn sub(n ∈ 0..9) (0..9) { n }\nexport fn main() {\n    var room := map(8)\n    room[1] := 1\n    %s\n}\n"
 	for _, c := range []struct{ in, line, why string }{
 		{messages, "ignore(time.AfterFunc(20000000, fn() { send(me, 'rang, 50) }))", "`send(a, m, ms)` in a function the host calls later"},
-		{messages, "ignore(time.AfterFunc(20000000, fn() { send(me, 'rows(b)) }))", "a function the host keeps touches b, a `var`, which holds a table"},
+		{messages, "ignore(time.AfterFunc(20000000, fn() { send(me, 'rows(b)) }))", "b is read here, and a function given to a host that may run two calls of it at once touches it too"},
 		{maps, "f = remove; f(room, 1); ()", "this map is given by none"},
 		{maps, "ignore(sub(room)); ()", "sub's n is a map, but 0..9 is required here"},
 	} {

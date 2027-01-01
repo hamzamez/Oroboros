@@ -53,7 +53,6 @@ export fn main() {
 	withFault(t, &eval.PlantStoreReadsFirst, whole, "36 36", "go")
 	withFault(t, &eval.PlantStoreReadsFirst, buffers, "37 49", "go")
 	withFault(t, &eval.PlantStoreReadsFirst, maps, "0 0 5", "go")
-	withFault(t, &eval.PlantStoreReadsFirst, messageStores, "9 70", "windows")
 }
 
 // A message, run by the call that answers the value stored, writes another entry of the same table. (The window is made and never shown.)

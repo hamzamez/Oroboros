@@ -1,12 +1,12 @@
-# 60. Grammars
+# 64. Grammars
 
-A notation is a function from a text to a value, run while compiling ([chapter 59](notations.md)). The
+A notation is a function from a text to a value, run while compiling ([chapter 63](notations.md)). The
 notation most worth having is one that makes notations: a grammar. This chapter writes one, reads
 JSON with nine lines of it, and lets a block hold the program's own names.
 
 The examples are in [code/notation/](code/notation/). `go run docs/book/check.go docs/book/grammars.md` re-runs every block.
 
-## 60.1 A grammar
+## 64.1 A grammar
 
 Now the notation this construct was built for.
 
@@ -193,7 +193,7 @@ again at a loop the count does not vouch for, and this is one.
 
 ### A grammar that is wrong
 
-A grammar is a text in a notation, so [§59.6](notations.md#a-text-that-is-wrong) applies to it. An extra parenthesis:
+A grammar is a text in a notation, so [§63.6](notations.md#a-text-that-is-wrong) applies to it. An extra parenthesis:
 
 <!-- file docs/book/code/notation/no-grammar.oro -->
 ```oro
@@ -235,7 +235,7 @@ Notice that `main` in both programs never mentions `numbers`. A notation's block
 is written, whether or not anything uses the answer, so a broken grammar cannot hide in a corner
 of a program that no test happens to reach.
 
-## 60.2 JSON in nine lines
+## 64.2 JSON in nine lines
 
 JSON is the format most data on the internet travels in. Its inventor, Douglas Crockford, liked
 to say that its grammar fits on the back of a business card. Here it is:
@@ -306,7 +306,7 @@ forbids, so it is not JSON.
 And both notations of this chapter are at work together. The JSON is full of quotes, which would
 each need a backslash inside a string. In a `text #{ … }#` block they are just quotes.
 
-## 60.3 A block that uses the program's names
+## 64.3 A block that uses the program's names
 
 A greeting is a text with holes in it, and what goes in the holes is the program's. Every notation
 so far reads its block and answers a value, and has never heard of the program around it. So a
@@ -586,4 +586,4 @@ still move, and it is not shown here.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations).
 
-Next: [chapter 61](processes.md), Processes.
+Next: Part 6, Hosts and targets, which begins with [chapter 65](targets.md).

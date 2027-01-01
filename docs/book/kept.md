@@ -1,12 +1,12 @@
-# 67. Functions the host keeps, and objects
+# 68. Functions the host keeps, and objects
 
-[Chapter 66](callbacks.md) gave a host a function for the length of one call. This chapter gives it one to
+[Chapter 67](callbacks.md) gave a host a function for the length of one call. This chapter gives it one to
 keep and call later, a record of functions that a host takes as an object, and meets Go's own
 goroutines and channels.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go docs/book/kept.md` re-runs every block.
 
-## 67.1 A function the host keeps
+## 68.1 A function the host keeps
 
 Every function so far was called during the call it was given to. A page in a browser is the other
 kind. A button is told once what to do when it is clicked, `addEventListener` returns, the program's
@@ -135,11 +135,11 @@ clicks and on nothing else.
 declaration is checked against the standard's interface file, against TypeScript's account of the same
 interface, and by asking a browser.
 
-A function the host keeps may do one thing more, and it needs [chapter 61](processes.md)'s processes: `send` a
+A function the host keeps may do one thing more, and it needs [chapter 57](processes.md)'s processes: `send` a
 message to one. That is how a click, or a timer of Go's, reaches a program made of processes, and
-[chapter 62](time.md) has it.
+[chapter 58](time.md) has it.
 
-## 67.2 An object the host calls
+## 68.2 An object the host calls
 
 Some of a host's functions ask for more than one function. Go's `sort.Sort` sorts anything at all,
 and to do it asks three questions of what it is given: how many places have you, is the one at
@@ -533,9 +533,9 @@ written this way yet; and an object that is kept may write a cell and not yet a 
 `container/heap` asks five methods and gets them in `examples/lines/merge.oro`, which merges
 sorted files.
 
-## 67.3 Go's own goroutines and channels
+## 68.3 Go's own goroutines and channels
 
-[Chapter 61](processes.md) is how this language does many things at once, on every target.
+[Chapter 57](processes.md) is how this language does many things at once, on every target.
 Go has its own way, older than this language and known to every Go programmer: `go f()` runs a
 function beside everything else, and a *channel* carries values between such functions. A
 target's layer offers what the target has, so a program that says it is Go's may use them, by
@@ -549,7 +549,7 @@ Go's names:
 | `close(c)` | `go.close(T)(c)` | no more will be sent |
 | `go f()` | `go.go(f)` | run `f` beside everything |
 
-The danger of `go f()` in Go is the one [chapter 61](processes.md) opened with: two goroutines that write one
+The danger of `go f()` in Go is the one [chapter 57](processes.md) opened with: two goroutines that write one
 variable. Go finds that while the program runs, if a tool is asked to look. Here it is
 refused while compiling:
 
@@ -618,7 +618,7 @@ it, and it is, since `i <= 5`. What Go is given is what a Go programmer would wr
 ```
 
 Go's `v, ok := <-c` is the `Option`: `ok` false is `'none`. The declaration says so with one
-word, `comma_ok`, as [§68.1](target-says.md#what-else-a-target-says) will say it of a nil.
+word, `comma_ok`, as [§69.1](target-says.md#what-else-a-target-says) will say it of a nil.
 
 Go's `select` waits for whichever of several channels is ready first. The library's `select`
 module has it for two, as a variant that says which side it was:
@@ -660,9 +660,9 @@ too slow
 
 `time.After(d)` is Go's: a channel on which the time arrives after `d`. `select.either`
 answers `'left` with what the first channel gave, or `'right` with the second's, and the `case`
-names all three ways it can end. It is [chapter 61](processes.md)'s `late.oro`, said in Go's words.
+names all three ways it can end. It is [chapter 57](processes.md)'s `late.oro`, said in Go's words.
 
-**Which should a program use?** [Chapter 61](processes.md)'s processes, unless it is a program of Go alone
+**Which should a program use?** [Chapter 57](processes.md)'s processes, unless it is a program of Go alone
 that wants Go's. The compiler says what the choice costs:
 
 <!-- portable docs/book/code/hosts/squares.oro -->
@@ -683,4 +683,4 @@ good, and a send on a closed channel is Go's panic. A process's `send` can do ne
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets).
 
-Next: [chapter 68](target-says.md), What else a target says.
+Next: [chapter 69](target-says.md), What else a target says.

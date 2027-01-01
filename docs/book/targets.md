@@ -1,4 +1,4 @@
-# 64. Targets
+# 65. Targets
 
 One line has been in nearly every program since [chapter 1](tour.md), and it has never been explained:
 
@@ -31,7 +31,7 @@ The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
 docs/book/targets.md` re-runs every block.
 
 
-## 64.1 What `io.print_line` is
+## 65.1 What `io.print_line` is
 
 <!-- file docs/book/code/hosts/hello.oro -->
 ```oro
@@ -154,7 +154,7 @@ export function hostsShow(v0) {
 }
 ```
 
-## 64.2 The anatomy of a declaration
+## 65.2 The anatomy of a declaration
 
 Go's own library is declared the same way, a file per package, under `targets/go/`. Three
 declarations from `go/strings`, which [chapter 8](text.md) used:
@@ -208,7 +208,7 @@ So a host function with a precondition, a failure mode and a range of results is
 down as a header, in the same notation as your own functions, and from then on the compiler
 treats a call of it exactly as it treats a call of yours.
 
-## 64.3 Writing one
+## 65.3 Writing one
 
 Declarations are not reserved for the people who wrote the compiler. Go has a clock, and
 nothing in the library reaches it. Make a folder named for the module, and in it a file
@@ -401,7 +401,7 @@ export fn main() { io.print_int(once.left(strings.NewReader("tea"))) }
 3
 ```
 
-## 64.4 One name, several hosts
+## 65.4 One name, several hosts
 
 The program above says `clock.year_of`. It does not say Go. Give JavaScript a file of its
 own:
@@ -484,4 +484,4 @@ right to object to a hand-written print routine in a language that has `fmt`.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets). What other languages do about it is in [Coming from another language](languages.md#targets).
 
-Next: [chapter 65](declarations.md), A declaration is believed.
+Next: [chapter 66](declarations.md), A declaration is believed.

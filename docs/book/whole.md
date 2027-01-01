@@ -89,7 +89,7 @@ it that is a matter of law and not of arithmetic: which way a half-cent of tax r
 
 **Four `use` lines** ([chapter 25](modules.md)). Not one of them is the language. `io` prints, `os` reads
 files, `num` writes a number as text, `result` is the variant a fallible function returns.
-[Chapter 64](targets.md) showed what each is underneath: a folder with a file per target. This program
+[Chapter 65](targets.md) showed what each is underneath: a folder with a file per target. This program
 never says which target, and that is why it runs on every one that can read a file.
 
 **`cap_in = 2^16`** is a constant ([chapter 32](def.md)): a name for a number, computed while

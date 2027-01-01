@@ -149,9 +149,9 @@ compiled as one, and is no value of the program's:
 
 - a λ at a host's callback parameter, applied only during the call, as Go's `strings.Map` applies its
   mapping to each character and a sort its comparator, on every target
-  ([chapter 64](targets.md), [§66.1](callbacks.md#a-function-the-host-calls));
+  ([chapter 65](targets.md), [§67.1](callbacks.md#a-function-the-host-calls));
 - a window procedure, a λ at a field of a struct that Windows calls with each message
-  ([chapter 74](c.md), [§77.2](windows-calls.md#a-function-windows-calls)).
+  ([chapter 75](c.md), [§78.2](windows-calls.md#a-function-windows-calls)).
 
 Both are written where the host takes them, so nothing has to remember a run-time value the host
 cannot see: what the λ reads from around it is handed to the host's function along with it.

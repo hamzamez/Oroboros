@@ -358,7 +358,7 @@ oro: f: its header says it answers Int, and its body answers nothing, ()
 
 **And there are no axioms.** A theorem with no proof is refused, so there is no way to write "trust me" in
 a program. What is believed without proof comes from one place only, the host's own functions, and that
-is [chapter 64](targets.md).
+is [chapter 65](targets.md).
 
 ## What to remember
 

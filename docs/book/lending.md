@@ -354,7 +354,7 @@ oro: main, line 28: repeats(0..99)'s parameter t is in Array(0..99), and is give
 ```
 
 Such a question stands where a test does, in an `if` or an arm of a `case`. A set is no value of a running
-program, so neither is a question about one. [Chapter 57](every-set.md) asks a set more than what it is a part of: whether it
+program, so neither is a question about one. [Chapter 61](every-set.md) asks a set more than what it is a part of: whether it
 is a record, and of which fields.
 
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:

@@ -1,11 +1,11 @@
-# 68. What else a target says
+# 69. What else a target says
 
 A target's files declare the host's functions. They also say a few things about the host itself,
 and about values that are the host's and not the language's. This chapter goes through them.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go docs/book/target-says.md` re-runs every block.
 
-## 68.1 What else a target says
+## 69.1 What else a target says
 
 Declarations of functions are most of a target. The rest is a short list of facts about the
 host, and several things earlier chapters stated as given were read from it.
@@ -125,7 +125,7 @@ operations there.
 
 The word, the storage sizes, the spelling of a table, the spelling of each operation: none
 of it is in the compiler's code. It is data, in files a person can read and change. A new
-host is, in principle, a new directory of such files and a printer for its syntax. [Chapter 69](printer.md) makes
+host is, in principle, a new directory of such files and a printer for its syntax. [Chapter 70](printer.md) makes
 one.
 
 ---
@@ -533,4 +533,4 @@ is the options, and a plain value given where an `Option` is taken is `'some` of
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets).
 
-Next: [chapter 69](printer.md), A target of your own.
+Next: [chapter 70](printer.md), A target of your own.

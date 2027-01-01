@@ -1,12 +1,12 @@
-# 71. Memory
+# 72. Memory
 
 Every table in a program lies somewhere in the machine's memory, and three questions can be asked
 of it. *Who may write it? Until when may I read it? When is it given back?* In most languages the
 answers are in the programmer's head, or in a comment, or in nobody's head at all. Here they are
 in the program, and the compiler checks them.
 
-Chapters [18](state.md), [21](maps.md) and [64](targets.md) each answered a part. This chapter puts the answers side by side, adds
-what those chapters left out, and teaches the one symbol that says the rest: `↦`. [Chapter 74](c.md), on
+Chapters [18](state.md), [21](maps.md) and [65](targets.md) each answered a part. This chapter puts the answers side by side, adds
+what those chapters left out, and teaches the one symbol that says the rest: `↦`. [Chapter 75](c.md), on
 C, leans on it.
 
 > **A table is a value. Once it has a name, nothing changes it.**
@@ -19,7 +19,7 @@ Every block below is checked: `go run docs/book/check.go docs/book/memory.md` re
 Checked 2026-12-23.
 
 
-## 71.1 A value that changed
+## 72.1 A value that changed
 
 Here is a Go program. Read it and say what it prints before you look.
 
@@ -68,7 +68,7 @@ So the three questions are not housekeeping. A language answers them somehow:
 The rest of the chapter is the last row, one cell at a time, with the program that is refused in
 each.
 
-## 71.2 Nothing changes under a name
+## 72.2 Nothing changes under a name
 
 [Chapter 14](tables.md) said a table is a function on its positions, and a function does not change. That has
 a consequence for memory that is easy to miss: **a second name costs nothing.**
@@ -125,7 +125,7 @@ Both loops read `v0`. No copy was made, and none was needed, because no name can
 table to a function, naming it again, putting it in a tuple: all free, and all safe, for the same
 reason.
 
-Now the program of [§71.1](#a-value-that-changed), in this language. A table cannot be written, so the thing to write must
+Now the program of [§72.1](#a-value-that-changed), in this language. A table cannot be written, so the thing to write must
 be a buffer, a `var` ([chapter 18](state.md)):
 
 <!-- file docs/book/code/memory/draft.oro -->
@@ -272,7 +272,7 @@ uses of a value, a program can update in place and still be read as if nothing e
 `var` of [chapter 18](state.md) is that idea: one name writes, and when the writing is over the buffer is
 frozen into a table that any number of names may read.
 
-## 71.3 The cheapest memory is none
+## 72.3 The cheapest memory is none
 
 Before asking who owns a table, ask whether it is there at all.
 
@@ -314,7 +314,7 @@ This is the first thing to remember about memory here. A table written as a rule
 only if something makes it be: `alloc`, a `var`, or someone outside the program who needs it
 there. When you want to know which, read the emitted code and look for the word `make`.
 
-## 71.4 Lending, and two parts of one buffer
+## 72.4 Lending, and two parts of one buffer
 
 A buffer has one writer. [Chapter 18](state.md) showed how a function can be that writer for a while: its
 parameter is marked `inout`, the buffer is *lent* to the call, and when the call returns the
@@ -416,7 +416,7 @@ export fn main() {
 ababcd
 ```
 
-([§74.2](c.md#the-declaration) meets the same refusal calling the function Windows has for moving bytes, and shows how
+([§75.2](c.md#the-declaration) meets the same refusal calling the function Windows has for moving bytes, and shows how
 a test in the program can be the proof that two parts are apart.)
 
 ## What to remember
@@ -434,4 +434,4 @@ a test in the program can be the proof that two parts are apart.)
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#memory). What other languages do about it is in [Coming from another language](languages.md#memory).
 
-Next: [chapter 72](host-memory.md), Memory a host gives you.
+Next: [chapter 73](host-memory.md), Memory a host gives you.

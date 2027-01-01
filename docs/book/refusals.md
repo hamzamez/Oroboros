@@ -502,7 +502,7 @@ panic: `/`'s `where` is false at a call: `/` requires people != 0, which does no
 …
 ```
 
-Where a value must be held in a word, as a host's own function asks ([chapter 64](targets.md)), the test is
+Where a value must be held in a word, as a host's own function asks ([chapter 65](targets.md)), the test is
 the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
 unproven, is refused with the flag as without it: there is nothing to wait for.
 

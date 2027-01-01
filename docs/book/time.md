@@ -1,12 +1,12 @@
-# 62. Time
+# 58. Time
 
-A process waits for a message, and so far every message was sent at once ([chapter 61](processes.md)).
+A process waits for a message, and so far every message was sent at once ([chapter 57](processes.md)).
 This chapter adds the clock: a message for later, waiting, a question that may never be answered,
 what time it is, and a message that comes from outside the program.
 
 The examples are in [code/processes/](code/processes/). `go run docs/book/check.go docs/book/time.md` re-runs every block.
 
-## 62.1 A message for later
+## 58.1 A message for later
 
 A process sometimes has to do something *at a time*: try again in a second, give up after five.
 Most languages answer with a way for a thread to sleep. A sleeping thread hears nothing, and
@@ -67,7 +67,7 @@ export fn main() () receive () {
 up
 ```
 
-## 62.2 By their times, not by their order
+## 58.2 By their times, not by their order
 
 <!-- file docs/book/code/processes/in-order.oro -->
 ```oro
@@ -92,7 +92,7 @@ third
 ```
 
 Three sends, one after the other, and none of them waits. The messages arrive by their times.
-[§61.2](processes.md#a-process-and-its-messages) said that two messages from one process to another arrive in the order they were sent:
+[§57.2](processes.md#a-process-and-its-messages) said that two messages from one process to another arrive in the order they were sent:
 that is a rule about messages sent for *now*. A message for later is on its way by itself, and
 comes when its time has come.
 
@@ -105,7 +105,7 @@ Two things are not promised, and the program above leans on both of them.
 
 Nothing is said between a message for later and one for now. "first" was sent for now, and on
 any machine it will usually be there before a message a tenth of a second away. No rule says it
-must be. The same program can be run so that it is not, and [§63.4](process-proofs.md#one-meaning-many-runs) says what this flag asks
+must be. The same program can be run so that it is not, and [§59.2](process-proofs.md#one-meaning-many-runs) says what this flag asks
 for:
 
 <!-- run go docs/book/code/processes/in-order.oro -order=1 -->
@@ -146,7 +146,7 @@ second
 third
 ```
 
-## 62.3 To wait is to send yourself a message
+## 58.3 To wait is to send yourself a message
 
 There is no `sleep`. A process that wants to do nothing for a fifth of a second sends itself a
 message for a fifth of a second from now, and receives it:
@@ -205,16 +205,16 @@ Three smaller things are in this program.
 - **The third beat still comes.** It was sent before `'stop` arrived, to a process that has
   ended since, and it is dropped there, as any message to the dead is.
 - **"Nothing can happen" is not said.** Between two beats every process of this program is
-  waiting. But a message is on its way, and [§61.6](processes.md#a-death-touches-no-one-else)'s failure is said only where none is. The
+  waiting. But a message is on its way, and [§57.6](processes.md#a-death-touches-no-one-else)'s failure is said only where none is. The
   program waits for it.
 - **The library has no `sleep(ms)`, and could not have one that every process may call.** The
   message that ends the wait has to be in the process's own set, so the wait is written in the
   process, with its own name for it.
 
-Nothing that is proven of a program depends on its times. The proofs of [§63.1](process-proofs.md#what-is-proven) hold if every
+Nothing that is proven of a program depends on its times. The proofs of [§59.1](process-proofs.md#what-is-proven) hold if every
 message for later comes a year late.
 
-## 62.4 The question that may never be answered
+## 58.4 The question that may never be answered
 
 The famous use of a time is this one. A program asks a server for a page. The server may be
 slow, or dead. What the asker wants to say is "I will wait this long", and it says it with two
@@ -272,9 +272,9 @@ workers of a group do.
 
 A program that prints by the clock is the one kind whose output this chapter cannot promise in
 general. In these three programs the times are far apart, so the order is the same on every
-machine that keeps up. [§63.4](process-proofs.md#one-meaning-many-runs) comes back to what that is worth.
+machine that keeps up. [§59.2](process-proofs.md#one-meaning-many-runs) comes back to what that is worth.
 
-## 62.5 What time it is, and how long it took
+## 58.5 What time it is, and how long it took
 
 At midnight on the first of January 2017 the world's clocks were given one second more: the
 last minute of 2016 had sixty-one. Cloudflare's servers of names, a program in Go called
@@ -371,11 +371,11 @@ whose clock says another year has no clock anyone can use, and the program ends 
 so. Neither function has anything to do with processes: a program without one may ask the
 time.
 
-## 62.6 A message from outside
+## 58.6 A message from outside
 
 Everything so far was sent by a process. But a program does not live among processes only. A
 press of a button, a timer of the host's, a goroutine that finishes: each of these is a
-function the program gave its host ([chapter 64](targets.md)), which the host calls when it
+function the program gave its host ([chapter 65](targets.md)), which the host calls when it
 likes, and on Go perhaps on another thread.
 
 Erlang met this first, and its answer is worth knowing. An Erlang program talks to a file, a
@@ -439,13 +439,13 @@ closed
 
 - **Only `send(a, m)`.** Not `start`, not `watch`, and not a message for later. A function
   that wants one of them sends a plain message to a process, and the process does it.
-- **What crosses is what may cross between processes** ([§61.3](processes.md#what-may-be-sent)): the message is in the set of
+- **What crosses is what may cross between processes** ([§57.3](processes.md#what-may-be-sent)): the message is in the set of
   the address, and a `var` stays where it is.
 - **Order is promised for one call only.** Two messages that one call of the function sends
   to one process arrive in the order they were sent. Between them and anything else, nothing
   is said.
 
-A goroutine's answer is the same thing. [Chapter 64](targets.md) started goroutines with
+A goroutine's answer is the same thing. [Chapter 65](targets.md) started goroutines with
 `go.go(f)` and heard from them through Go's channels. With an address they need no channel:
 
 <!-- file docs/book/code/processes/ends.oro -->
@@ -475,10 +475,10 @@ export fn main() () receive Msg {
 
 Three goroutines, each on a thread Go chooses, each sends one square. `main` counts three
 messages and adds them: 1 + 4 + 9. Which came first is not said, and a sum does not care. A
-program that printed each as it came would be one of [§63.4](process-proofs.md#one-meaning-many-runs)'s, with more than one right
+program that printed each as it came would be one of [§59.2](process-proofs.md#one-meaning-many-runs)'s, with more than one right
 output.
 
-## 62.7 A program that is open
+## 58.7 A program that is open
 
 A program that gives its host such a function is **open**: where every process waits and no
 message is on its way, it waits too, since the host may still call. "Nothing can happen" is a
@@ -543,7 +543,7 @@ export fn main() () receive Msg {
 ```
 
 Each button is given a function that sends, and one process owns the count. Compare
-[chapter 64](targets.md)'s pages, where the listeners wrote a cell they were lent: here
+[chapter 65](targets.md)'s pages, where the listeners wrote a cell they were lent: here
 there is no cell. The count is `n`, a loop's own variable, which no listener can reach, and
 two presses are two messages, taken one at a time. `main` never ends, which on a page is
 right.
@@ -592,4 +592,4 @@ yet.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#processes).
 
-Next: [chapter 63](process-proofs.md), What is proven of processes.
+Next: [chapter 59](process-proofs.md), What is proven of processes.

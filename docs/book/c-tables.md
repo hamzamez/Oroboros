@@ -1,11 +1,11 @@
-# 76. Structs and tables that C writes
+# 77. Structs and tables that C writes
 
-[Chapter 75](structs.md) handed C a struct to read. This chapter is about what C hands back or writes: a
+[Chapter 76](structs.md) handed C a struct to read. This chapter is about what C hands back or writes: a
 struct it answers, its `float`, and a table, which is C's array, of numbers or of structs.
 
 The examples are in [code/c/](code/c/). `go run docs/book/check.go docs/book/c-tables.md` re-runs every block.
 
-## 76.1 A struct C answers
+## 77.1 A struct C answers
 
 So far a struct went *in*, by its address. C also lets a function *return* one, whole, and the
 best known such function in the standard library is a division.
@@ -15,7 +15,7 @@ In the C of 1989, `-17 / 5` had two right answers. A compiler could round the qu
 program that had to know called `div`, which was added for that: it always rounds toward zero, and since
 a divide instruction usually makes the quotient and the remainder together, it hands back both, in a struct.
 (Ten years later the standard fixed `/` to round toward zero as well, and `div` has been a curiosity
-since.) It is in the C library of every Windows, and nothing in the target's files declares it. A folder and a file do, as [§64.3](targets.md#writing-one) did for Go's clock:
+since.) It is in the C library of every Windows, and nothing in the target's files declares it. A folder and a file do, as [§65.3](targets.md#writing-one) did for Go's clock:
 
 <!-- file docs/book/code/c/crt/windows.oro -->
 ```oro
@@ -95,16 +95,16 @@ declare dllimport void @lldiv(ptr sret([16 x i8]) align 8, i64, i64)
 A `div_t` is eight bytes, and on this processor a struct of one, two, four or eight bytes comes back in
 a register, as if it were one integer: `div` answers an `i64` with the quotient in its low half. An
 `lldiv_t` is sixteen, too many, so the *caller* makes room and passes its address as a hidden first
-argument, and the function answers nothing. That is the processor's rule, the same one [§74.2](c.md#the-declaration) said nobody
+argument, and the function answers nothing. That is the processor's rule, the same one [§75.2](c.md#the-declaration) said nobody
 writes, and both declarations above are one line of the same shape. In C the rule is equally invisible,
 until someone declares the function by hand with the wrong size.
 
-## 76.2 C's `float`
+## 77.2 C's `float`
 
 The third declaration takes and answers a `float`, [chapter 7](numbers.md)'s `num.F32`. Its sets are not written
 `num.F32`, though. They are `llvm.float`, the *host's* float, which is a little larger: C's `float` also holds NaN
-and the two infinities, which are no numbers ([§68.1](target-says.md#what-else-a-target-says)). Every `num.F32` is an `llvm.float`, so a number
-goes in as it is. What comes out may be no number, and is read as [chapter 64](targets.md) read Go's double.
+and the two infinities, which are no numbers ([§69.1](target-says.md#what-else-a-target-says)). Every `num.F32` is an `llvm.float`, so a number
+goes in as it is. What comes out may be no number, and is read as [chapter 65](targets.md) read Go's double.
 
 First what is owed going in:
 
@@ -172,10 +172,10 @@ declare dllimport float @sqrtf(float)
 `fpext` never loses anything. A field of a struct is the same: declare it `llvm.float` and it is four
 bytes in the layout, a `num.F32` going in and something to read coming out.
 
-## 76.3 A table is C's array
+## 77.3 A table is C's array
 
 C has no table. A function that takes many of something takes the address of the first and a count,
-`const POINT *pptl, int cPoint`, and trusts the two to agree. [§74.2](c.md#the-declaration) made the pair one table, and every
+`const POINT *pptl, int cPoint`, and trusts the two to agree. [§75.2](c.md#the-declaration) made the pair one table, and every
 table since has been a table of bytes. It need not be. A table whose elements are of a C type is
 already what C calls an array of them: the same elements, one after another, each at C's width.
 
@@ -212,7 +212,7 @@ provides windows region {
 
 `len(corners)` counts points, not bytes, and `n <= len(corners)` is the agreement C leaves to the
 programmer. The rest has been met: the corners are as they were after the call and Windows keeps
-nothing of them, and a region is given, `r ↦ _`, which `close` takes ([§78.1](windows-text.md#text-from-windows)). C's header says nothing
+nothing of them, and a region is given, `r ↦ _`, which `close` takes ([§79.1](windows-text.md#text-from-windows)). C's header says nothing
 of that: it is on the page of `CreatePolygonRgn`, and the target's line above says it too.
 
 First the count that C would have believed:
@@ -294,7 +294,7 @@ computed is laid out at the call, in one pass, and the copy is given back after 
 nothing. A table of plain integers or of floats has nothing to lay out, and is given where it
 stands.
 
-**A part of a table** is given the same way, as [§74.2](c.md#the-declaration)'s two parts of one buffer were:
+**A part of a table** is given the same way, as [§75.2](c.md#the-declaration)'s two parts of one buffer were:
 
 <!-- file docs/book/code/c/two-triangles.oro -->
 ```oro
@@ -680,4 +680,4 @@ every path*; write it twice and it is refused as *given up again*.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c).
 
-Next: [chapter 77](windows-calls.md), Functions Windows calls.
+Next: [chapter 78](windows-calls.md), Functions Windows calls.

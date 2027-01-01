@@ -1,10 +1,10 @@
-# 69. A target of your own
+# 70. A target of your own
 
-[Chapter 64](targets.md) ended its tour of a target's files with a sentence that promised more than it showed:
+[Chapter 65](targets.md) ended its tour of a target's files with a sentence that promised more than it showed:
 
 > A new host is, in principle, a new directory of such files and a printer for its syntax.
 
-The directory of files, anyone can write. [Chapter 64](targets.md) wrote several. The printer was another
+The directory of files, anyone can write. [Chapter 65](targets.md) wrote several. The printer was another
 matter. [Chapter 0](compiling.md) counted four of them, for Go, JavaScript, Java and LLVM, and all four are inside
 the compiler, written in Go. So a fifth host meant changing the compiler: learning its code,
 rebuilding it, and persuading its owner to take the change.
@@ -30,7 +30,7 @@ was also compiled with clang 23.1.4 and run, by hand, on 2026-12-29: those block
 checker does not repeat them.
 
 
-## 69.1 One language in the middle
+## 70.1 One language in the middle
 
 In 1958 there were a handful of programming languages and a growing number of machines, no two
 alike. A language that was to run on a machine needed a compiler for that pair. Five languages on
@@ -59,12 +59,12 @@ That text is where a target made from outside comes in. Everything before it is 
 work: reading, checking, proving, choosing how each number is held. Everything after it is
 spelling.
 
-## 69.2 What C has
+## 70.2 What C has
 
 The host of this chapter is C. It is a real gap: the compiler writes Go, JavaScript, Java and
 LLVM's IR, and not C. And everyone has a C compiler.
 
-[Chapter 64](targets.md) added modules to targets that were already there ([§64.3](targets.md#writing-one)). A whole target is one step
+[Chapter 65](targets.md) added modules to targets that were already there ([§65.3](targets.md#writing-one)). A whole target is one step
 more: a folder with the target's name, lying beside the programs that use it, and in it a file of
 the same name. Here is that file, without anything that writes code yet:
 
@@ -101,16 +101,16 @@ module io {
 }
 ```
 
-Most of it is [chapter 64](targets.md)'s. `set Int = host "long long"` says how the host spells an integer, and
-`repr -2^63..2^63-1 word` is the word of [§68.1](target-says.md#what-else-a-target-says): inside that range C's `long long` computes the
+Most of it is [chapter 65](targets.md)'s. `set Int = host "long long"` says how the host spells an integer, and
+`repr -2^63..2^63-1 word` is the word of [§69.1](target-says.md#what-else-a-target-says): inside that range C's `long long` computes the
 true answer. The nine `fn` lines are declarations of nine things C can do.
 
 **`realize`** is new. The language has a `+`, and so far nothing says that C's `+` is it.
 ``realize `+` = plus`` does: where a program adds, this target's `plus` is what happens. A target
 realizes what it is sure of and nothing else. This one leaves out `/` on purpose. C's division
 rounds as the language's does ([§5.2](integers.md#division-and-what-is-left-over)), but C does not say what happens when the divisor is 0, so
-its declaration needs a `where` ([§64.2](targets.md#the-anatomy-of-a-declaration)), and a file that left it out would be a lie of the kind
-[§65.1](declarations.md#a-declaration-is-believed) was about. A program that divides is refused on this target ([§70.6](printer-more.md#what-is-not-here) shows it), which is
+its declaration needs a `where` ([§65.2](targets.md#the-anatomy-of-a-declaration)), and a file that left it out would be a lie of the kind
+[§66.1](declarations.md#a-declaration-is-believed) was about. A program that divides is refused on this target ([§71.6](printer-more.md#what-is-not-here) shows it), which is
 the right answer until somebody writes the division down carefully.
 
 The `module io` at the end gives C the one name of `io` this chapter uses. A program that says
@@ -138,7 +138,7 @@ refusal is the other way.
 (Each step of this chapter is a target folder of its own, `step1`, `step2`, `seen`, `flat` and at
 last `c`, so that every step can still be run. Yours would be one folder that you go on editing.)
 
-## 69.3 Naming a printer
+## 70.3 Naming a printer
 
 One line in the target's file:
 
@@ -148,7 +148,7 @@ glue step1
 printer "../print/nobody.oro"
 ```
 
-`glue step1` takes everything `step1` declares, as `windows` takes Win32's ([§65.2](declarations.md#the-four-targets)), so the nine
+`glue step1` takes everything `step1` declares, as `windows` takes Win32's ([§66.2](declarations.md#the-four-targets)), so the nine
 operations are not written twice. `printer` names a file, and the path is from the file that says it: up out of the target's
 folder, then into a folder `print`.
 
@@ -163,7 +163,7 @@ The printer may not live *in* the target's folder. Every file there declares the
 program put there is read as declarations and refused, with a hint: *a program, as its printer is,
 stands beside the folder*.
 
-## 69.4 The smallest printer
+## 70.4 The smallest printer
 
 A printer is a module with one public function, and its header is fixed:
 
@@ -215,13 +215,13 @@ printer ever sees.
 - **`(yield %4)`** is the region's answer.
 - **`(ops const add mul yield)`** lists every kind of thing the program does, before the
   program. A printer can look there first and decline early.
-- **`(hosts)`** is empty here. [§70.3](printer-more.md#the-target-s-own-names) fills it.
+- **`(hosts)`** is empty here. [§71.3](printer-more.md#the-target-s-own-names) fills it.
 
 What is *not* there is the lesson. There is no `w` and no `h`, no call of anything, no claim to
 check, no question of how big a number may get. A printer does not need to know the language. It
 needs to know this notation, which is a dozen words.
 
-## 69.5 The text as words
+## 70.5 The text as words
 
 The text is brackets inside brackets. To do anything with it, a program first needs it in pieces:
 `(`, `val`, `(`, `%2`, and so on. That is forty lines, they are about bytes ([§15.2](table-work.md#bytes-are-a-table)), and nothing
@@ -302,9 +302,9 @@ pub fn past(t ∈ Words, k ∈ Nat) (r ∈ Nat) ensure r > k {
 at every use. `past(t, k)` steps over one thing: a word, or a whole bracket with all it holds. It
 counts brackets going in and coming out, and stops when the count is back where it started.
 
-## 69.6 One line of C for one `val`
+## 70.6 One line of C for one `val`
 
-Look at [§69.4](#the-smallest-printer)'s text once more. Each `val` says: *this value is that operation of those values*.
+Look at [§70.4](#the-smallest-printer)'s text once more. Each `val` says: *this value is that operation of those values*.
 C says the same thing as `long long v2 = v0 * v1;`. So a `val` is one line of C, and the work is
 three small translations.
 
@@ -411,7 +411,7 @@ long long printer_area(long long v0, long long v1) {
 ```
 
 That is C, from a language whose compiler has never heard of C, and nothing in the compiler was
-touched. `v3` is a clumsy way to say 1. A C compiler folds it away, and [§70.5](printer-more.md#a-printer-is-a-function-and-it-is-believed) says why the
+touched. `v3` is a clumsy way to say 1. A C compiler folds it away, and [§71.5](printer-more.md#a-printer-is-a-function-and-it-is-believed) says why the
 printer should not try.
 
 **And it can say no.** A program with an `if` in it has a `branch` in its text, which `flat`
@@ -445,4 +445,4 @@ refuses. A printer that skipped what it did not know would write C with a piece 
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-target-of-your-own). What other languages do about it is in [Coming from another language](languages.md#a-target-of-your-own).
 
-Next: [chapter 70](printer-more.md), The printer, finished.
+Next: [chapter 71](printer-more.md), The printer, finished.

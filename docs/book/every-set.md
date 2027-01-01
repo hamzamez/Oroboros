@@ -1,4 +1,4 @@
-# 57. A function for every set
+# 61. A function for every set
 
 Look back at how the programs of this book have written their values out. A person, in [chapter 18](state.md):
 
@@ -34,7 +34,7 @@ The examples are in [code/sets/](code/sets/). `go run docs/book/check.go
 docs/book/every-set.md` re-runs every block.
 
 
-## 57.1 The same line, again
+## 61.1 The same line, again
 
 Here are two values, each written the way a program writes it:
 
@@ -76,7 +76,7 @@ value there is.
 A language with records, tables and variants has more ways than one. But it has only a few, and
 that is the idea this chapter rests on.
 
-## 57.2 Three tries
+## 61.2 Three tries
 
 The function we want takes any value and answers its text. [§15.1](table-work.md#functions-over-tables) says how its header goes: the set
 first, then a value of it.
@@ -145,7 +145,7 @@ A record is not an integer, so it took the `else`, which hands back the value as
 function needs is to ask *"is `S` a record at all?"*, and then to be told what its fields are.
 `⊆` cannot say that.
 
-## 57.3 An arm for each kind of set
+## 61.3 An arm for each kind of set
 
 `case` has chosen by a value since [chapter 11](data.md). Given a set, it chooses by the set:
 
@@ -240,7 +240,7 @@ export fn main() { io.print_line(text((1815, "Ada"))) }
 oro: main, line 11: text: its `case` on a set has no arm for Int × String
 ```
 
-That is a better answer than the `else` of [§57.2](#three-tries) gave. A function that has no text for a pair now
+That is a better answer than the `else` of [§61.2](#three-tries) gave. A function that has no text for a pair now
 says so, at the call that asked for one.
 
 **A number with a point is no `Int`.** The same function, asked for the text of a price:
@@ -306,7 +306,7 @@ For these the set has to be written at the call. Left out, an integer's set is `
 with a point has no such whole kind to fall back on, and `text(12.5)` is refused, asking for the
 set.
 
-## 57.4 A pair, and a function that calls itself
+## 61.4 A pair, and a function that calls itself
 
 `Int × String` is the set of pairs of an integer and a text ([§12.4](option.md#why-they-are-called-products-and-sums)). There are as many sets of
 pairs as there are pairs of sets, so no list of arms can name them all. An arm can say what they
@@ -437,7 +437,7 @@ oro: text, line 7: text: its `case` on a set has no arm for Bool
 That was `text((1815, ("Ada", true)))`. The pair has an arm, the pair inside it has an arm, and the
 `true` at the bottom has none.
 
-## 57.5 A table
+## 61.5 A table
 
 A table's arm names the set of its elements:
 
@@ -493,7 +493,7 @@ knows.
 The arms work together without being told to. A table of pairs uses the pair's arm for its
 elements, and a table of tables uses its own.
 
-## 57.6 A record
+## 61.6 A record
 
 A pair has two parts and a table has one kind of part. A record has as many as it has fields, each
 with a name and a set of its own. One arm takes them all:
@@ -564,11 +564,11 @@ record { lat : 51, lon : 0 }
 array { record { born : 1815, loves : array { engines, numbers }, name : Ada }, record { born : 1906, loves : array { engines, numbers }, name : Grace } }
 ```
 
-The rest of the file is [§57.5](#a-table)'s. One line was added, and it prints the two records of [§57.1](#the-same-line-again), a
+The rest of the file is [§61.5](#a-table)'s. One line was added, and it prints the two records of [§61.1](#the-same-line-again), a
 record with a table in it, and a table of records. Nobody told `text` about `lat`, or about
 `loves`. Add a field to a record tomorrow and the text has it.
 
-## 57.7 A variant
+## 61.7 A variant
 
 The last way of making a set is by cases, `'circle(Int) ∪ 'square(Int) ∪ 'dot` ([§11.3](data.md#one-of-several)). Its arm is
 written with one constructor that stands for each of them:
@@ -644,7 +644,7 @@ These calls write the set. A variant's value does not always say which set it is
 `Option(Int)` and in `Option(String)`. Where the set is left out and nothing says it, the call is
 refused, and the refusal says to write it.
 
-## 57.8 The whole of it
+## 61.8 The whole of it
 
 Put the arms in one module, and it is done. This is all of it:
 
@@ -749,4 +749,4 @@ the text's bytes ([§15.2](table-work.md#bytes-are-a-table)), and nothing in it 
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-function-for-every-set). What other languages do about it is in [Coming from another language](languages.md#a-function-for-every-set).
 
-Next: [chapter 58](every-set-more.md), Other functions for every set.
+Next: [chapter 62](every-set-more.md), Other functions for every set.

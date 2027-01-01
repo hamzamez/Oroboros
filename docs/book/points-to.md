@@ -1,4 +1,4 @@
-# 73. Reading `↦`
+# 74. Reading `↦`
 
 The last two chapters used one sign for who holds what: `↦`. This chapter reads it slowly, on a
 host's declaration and on a function of the program's own, says when memory is given back, and
@@ -6,7 +6,7 @@ answers the three questions the part on memory began with.
 
 The examples are in [code/memory/](code/memory/). `go run docs/book/check.go docs/book/points-to.md` re-runs every block.
 
-## 73.1 Reading `↦`
+## 74.1 Reading `↦`
 
 The claims of the last two sections are all written with one symbol. Here are three declarations
 from the module the targets give for Go's `bytes`, next to each other:
@@ -31,25 +31,25 @@ who gives and who gets:
 
 The third row is said of a function too. `strings.Map`'s `ensure mapping' ↦ _` says that Go has let go
 of the function it was given when the call ends, and a declaration without it may keep the function
-and call it later ([§66.1](callbacks.md#a-function-the-host-calls)).
+and call it later ([§67.1](callbacks.md#a-function-the-host-calls)).
 
 The fourth row is the one claim written in a `where`, before the call and not after it. It is
-for memory that one call hands out and a later call takes back, and [§78.1](windows-text.md#text-from-windows) has the pair of
-Windows' functions that work this way. `x'` is x after the call ([§65.1](declarations.md#a-declaration-is-believed)). So the first declaration says: `buf` is left as it was, and the
+for memory that one call hands out and a later call takes back, and [§79.1](windows-text.md#text-from-windows) has the pair of
+Windows' functions that work this way. `x'` is x after the call ([§66.1](declarations.md#a-declaration-is-believed)). So the first declaration says: `buf` is left as it was, and the
 `Buffer` is new. Look at how it can promise that. Its Go is not `bytes.NewBuffer(buf)` but
 `bytes.NewBuffer(bytes.Clone(buf))`: whoever wrote the declaration read Go's warning and chose to
-pay for a copy, so that every program may use it without thinking. [§72.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s `over` made the other
+pay for a copy, so that every program may use it without thinking. [§73.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s `over` made the other
 choice for the same function, no copy and a buffer that is gone. Both are true of what they call.
 The third declaration, `NewReader`, says the reader does not write the table, and does not say
 the reader is new or that the table is given back, because a `Reader` goes on reading `b`'s
-memory for as long as it lives. So a buffer given to it is handed on. [§72.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s `lent.over` is the
+memory for as long as it lives. So a buffer given to it is handed on. [§73.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s `lent.over` is the
 same Go function with the fifth row added, and a `done` to end it: the buffer comes back.
 
 ### A declaration is believed
 
-[§65.1](declarations.md#a-declaration-is-believed) said it of numbers, and it holds of memory. The compiler cannot read Go's source. A claim
+[§66.1](declarations.md#a-declaration-is-believed) said it of numbers, and it holds of memory. The compiler cannot read Go's source. A claim
 written with `↦` is a promise *you* make on the host's behalf, and the compiler builds on it.
-`lie` in [§72.2](host-memory.md#what-a-host-does-with-what-you-give-it) makes two promises that are false of `bytes.NewBuffer`:
+`lie` in [§73.2](host-memory.md#what-a-host-does-with-what-you-give-it) makes two promises that are false of `bytes.NewBuffer`:
 
 <!-- file docs/book/code/memory/lie.oro -->
 ```oro
@@ -75,7 +75,7 @@ First
 
 The buffer was made from `first`, and nothing in the program writes to `b`. It prints `First`
 all the same, because `b` kept `line`'s memory and the program, told that it had not, went on
-writing there. This is [§71.1](memory.md#a-value-that-changed)'s Go program again, brought in through one false line of a
+writing there. This is [§72.1](memory.md#a-value-that-changed)'s Go program again, brought in through one false line of a
 declaration. The first line printed is wrong, and no check anywhere said so.
 
 That is the price of the symbol, and the reason the default is the weak side. Forget to write
@@ -105,7 +105,7 @@ The function answers the table it was given, which is not new at all. This is `l
 section, written in the language and not in a declaration, and here it does not compile.
 
 Now a claim that is true. The program reads lines and keeps the longest one while it goes on
-reading, which is exactly what a scanner's window cannot be used for ([§72.1](host-memory.md#memory-a-host-gives-you)):
+reading, which is exactly what a scanner's window cannot be used for ([§73.1](host-memory.md#memory-a-host-gives-you)):
 
 <!-- file docs/book/code/memory/keep.oro -->
 ```oro
@@ -192,8 +192,8 @@ oro: first, line 3: the body does not establish its `ensure`, line' ↦ _: it is
 After the call `all[0]` *is* `line`: the caller's table of lines holds it, which is the plainest
 way there is of keeping something. The compiler looks for every keeper, and there are four. A
 table the caller has, as here. An object of the host's made over it, as `bytes.NewBuffer` makes
-one ([§72.2](host-memory.md#what-a-host-does-with-what-you-give-it)). A function the host keeps that reads it ([§72.1](host-memory.md#memory-a-host-gives-you)). And a process it is sent to, which
-is [chapter 61](processes.md)'s. A body that does any of these with `x` has not given `x` back. What the
+one ([§73.2](host-memory.md#what-a-host-does-with-what-you-give-it)). A function the host keeps that reads it ([§73.1](host-memory.md#memory-a-host-gives-you)). And a process it is sent to, which
+is [chapter 57](processes.md)'s. A body that does any of these with `x` has not given `x` back. What the
 message asks for is one line:
 
 <!-- file docs/book/code/memory/first.oro -->
@@ -243,11 +243,11 @@ Around 2000, John Reynolds and Peter O'Hearn made a logic of it, *separation log
 paper of 2002 is the usual reference. Its basic sentence is `x ↦ v`: at address x there is the
 value v, and *this sentence owns that cell*. Its basic connective, written ∗, joins two such
 sentences and adds that they speak of different memory. "A call owns what it is lent separately"
-in [§71.4](memory.md#lending-and-two-parts-of-one-buffer)'s refusal is that connective, and so is the rule that two scanners made apart cannot
+in [§72.4](memory.md#lending-and-two-parts-of-one-buffer)'s refusal is that connective, and so is the rule that two scanners made apart cannot
 write each other. The programs in this chapter were refused by a small piece of a logic that was
 invented to prove C.
 
-## 73.2 When memory is given back
+## 74.2 When memory is given back
 
 The third question. The language has no `free`. You cannot give memory back too early, or twice,
 because there is no word for giving it back at all. Something still has to, and who it is depends
@@ -335,7 +335,7 @@ The rule the compiler follows is one-sided on purpose. It frees a table only whe
 that the table has one owner and has been used for the last time, with no loop between its
 making and that last use. Where it cannot show that, it does not free, and the memory stays
 until the program ends. That can waste memory. It cannot
-read memory that was given back, which is the fault [§71.1](memory.md#a-value-that-changed) counted.
+read memory that was given back, which is the fault [§72.1](memory.md#a-value-that-changed) counted.
 
 A text is the one thing with a second rule. The same word may be put in a table twice, be a
 map's key, and travel in a message, so it has no one owner to find. There the holders are
@@ -353,7 +353,7 @@ know about who can still reach a value, which is why this chapter came before th
 
 ### A host's object, ended for you
 
-[§72.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s reader had to be let go by a call the program wrote, and a program that forgot was
+[§73.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s reader had to be let go by a call the program wrote, and a program that forgot was
 refused. That is safe, and it is a chore: the compiler knew where the call was missing, so it
 knew where the call belongs. One word in the declaration hands it the chore:
 
@@ -363,7 +363,7 @@ knew where the call belongs. One word in the declaration hands it the chore:
     pub fn done(k ∈ Reader) () implicit where k ↦ _ { host stmt "${k}.Reset(nil)" }
 ```
 
-The module is [§72.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s with that word added and nothing else changed. Now the program that
+The module is [§73.2](host-memory.md#what-a-host-does-with-what-you-give-it)'s with that word added and nothing else changed. Now the program that
 never mentions `done` is accepted:
 
 <!-- file docs/book/code/memory/last-use.oro -->
@@ -432,14 +432,14 @@ mention would. Then that call is the end, and a use after it is refused as befor
 
 `implicit` is the word of whoever declares the host, and only the module that owns a kind may
 say how it ends. A value of such a kind may not be put in a table, where the compiler could not
-follow each element. [§78.1](windows-text.md#text-from-windows) has the kind it was built for, a text that Windows makes and a
+follow each element. [§79.1](windows-text.md#text-from-windows) has the kind it was built for, a text that Windows makes and a
 program must free.
 
-## 73.3 The three questions, answered
+## 74.3 The three questions, answered
 
 | what you hold | who may write it | until when may you read it | given back |
 |---|---|---|---|
-| a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as [§73.2](#when-memory-is-given-back) says for the target |
+| a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as [§74.2](#when-memory-is-given-back) says for the target |
 | a table by a rule, never made | there is nothing to write | always: it is computed | never taken |
 | a buffer, `var b := …` | the one scope that has it | while it is yours | at its last use |
 | a buffer lent, `b ∈ … inout` | the call it is lent to | after the call, with what was stored | by its owner |
@@ -466,4 +466,4 @@ says what the call did to your right to read or write.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#memory).
 
-Next: [chapter 74](c.md), Calling C.
+Next: [chapter 75](c.md), Calling C.

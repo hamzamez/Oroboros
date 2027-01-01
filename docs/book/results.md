@@ -347,7 +347,7 @@ written by this run"` is a good one.
 Stopping at the first broken assumption sounds drastic, and it is one of the better ideas in
 the field. The telephone switches Erlang was built for in the 1980s ran for years without a
 break on the rule "let it crash": a part that finds itself confused stops at once, and
-something outside it starts a fresh copy ([chapter 61](processes.md) is that rule, built). The alternative, a part that keeps running on
+something outside it starts a fresh copy ([chapter 57](processes.md) is that rule, built). The alternative, a part that keeps running on
 values it knows are wrong, is how small faults become large ones.
 
 ### What is known after giving up
@@ -545,7 +545,7 @@ func FailSave(v0 string, v1 []byte) int {
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
 the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
 that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
-the bridge that turns the exception back into a value ([chapter 64](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
+the bridge that turns the exception back into a value ([chapter 65](targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ## 24.4 Failures of your own

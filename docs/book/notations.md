@@ -1,4 +1,4 @@
-# 59. Notations
+# 63. Notations
 
 This chapter is about *text* written in another language, inside your own program.
 
@@ -26,7 +26,7 @@ The examples are in [code/notation/](code/notation/). `go run docs/book/check.go
 docs/book/notations.md` re-runs every block.
 
 
-## 59.1 A path that is not a path
+## 63.1 A path that is not a path
 
 A program wants to print the name of a file on Windows:
 
@@ -56,7 +56,7 @@ more than one language. People count them with a finger on the screen.
 
 The cure here is to stop asking the string to be two things. A library module, `text`, gives a
 notation of the same name, which takes a block and answers its text, with nothing in it read as
-anything else. (The `(text)` on the `use` line asks for the short name. [§59.3](#a-notation-of-your-own) comes to it.)
+anything else. (The `(text)` on the `use` line asks for the short name. [§63.3](#a-notation-of-your-own) comes to it.)
 
 <!-- file docs/book/code/notation/raw.oro -->
 ```oro
@@ -90,7 +90,7 @@ Yours.
 `text` is the first **notation** of this chapter, and those five lines show every way a block is
 written.
 
-## 59.2 The block
+## 63.2 The block
 
 A block is text between two marks, and there are no escapes in it. A backslash is a backslash and
 a quote is a quote. Since nothing inside can be escaped, the only question is where the block
@@ -113,7 +113,7 @@ the code around it. Where the opening mark ends its line and the closing mark be
 text is the lines between them, with the indentation they all share taken off. The letter above
 kept the two spaces that only its middle line had.
 
-## 59.3 A notation of your own
+## 63.3 A notation of your own
 
 `text` is not built into the language. It is one line in a library file, and anyone can write
 another. The year a film was made is written at the end of its credits in Roman numerals, a
@@ -250,7 +250,7 @@ here may be called `roman`, because the reader must know, at the word, that a bl
 follows. So the words a file gives up are the ones its own first lines name, and a library that
 adds a notation takes no word from anyone.
 
-## 59.4 What a notation may not do
+## 63.4 What a notation may not do
 
 A function called in the ordinary way would have given the same Go here, because the compiler
 runs whatever it can. The word `notation` adds a promise the ordinary call does not make: **the
@@ -324,7 +324,7 @@ compiler learns which names are notations from the `use` lines that begin a file
 anything else, so a `use` that asks for a short name belongs there. In the file that declares a
 notation its name is short already, as every name is in its own file.
 
-## 59.5 A picture, and an argument
+## 63.5 A picture, and an argument
 
 A number is the smallest thing a notation can answer. Here are two that do more.
 
@@ -456,12 +456,12 @@ export fn main() {
 oro: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a call passes 40
 ```
 
-## 59.6 A text that is wrong
+## 63.6 A text that is wrong
 
-`roman` in [§59.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
+`roman` in [§63.3](#a-notation-of-your-own) has a flaw that every example so far shares: it reads anything. A letter that is
 no Roman numeral is worth 0, so `numerals.roman { MMXXVJ }`, with a slip of the finger at the end, is
 2025, and the program is wrong by one year without a word from anyone. A notation that accepts
-every text has moved the problem of [§59.1](#a-path-that-is-not-a-path) and not solved it.
+every text has moved the problem of [§63.1](#a-path-that-is-not-a-path) and not solved it.
 
 [Chapter 23](failures.md) gave failure a shape: a `Result`, which is `'ok` with the answer or `'err` with the
 reason. A notation may answer one, and then **the program gets the answer and the compiler gets
@@ -557,4 +557,4 @@ export fn main() {
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations). What other languages do about it is in [Coming from another language](languages.md#notations).
 
-Next: [chapter 60](grammars.md), Grammars.
+Next: [chapter 64](grammars.md), Grammars.

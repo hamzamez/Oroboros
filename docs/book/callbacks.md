@@ -1,4 +1,4 @@
-# 66. A function the host calls
+# 67. A function the host calls
 
 So far the program called the host. Many hosts want it the other way round: sort these by your
 rule, call this for each element, tell me when the button is pressed. This chapter is about a
@@ -6,7 +6,7 @@ function of the program's that a host calls while the call that was given it las
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go docs/book/callbacks.md` re-runs every block.
 
-## 66.1 A function the host calls
+## 67.1 A function the host calls
 
 Some host functions take a function. Go's `strings.Map` takes one from scalars to scalars and
 applies it to every scalar of a string:
@@ -56,7 +56,7 @@ pub fn Map(mapping ∈ runeMap, s ∈ bytestring) (String) pure ensure mapping' 
 `r ∈ int32`, so the λ's body is decided under that. The λ owes its result in `int32`, because
 Go receives it as one; `fn(r) { r + 1 }` is refused, since `r + 1` can reach 2³¹. And the λ
 is applied only during the call. `ensure mapping' ↦ _` is the declaration saying so: `mapping'`
-is the function after the call, and nothing of Go's holds it then ([§65.1](declarations.md#a-declaration-is-believed) read the same arrow of
+is the function after the call, and nothing of Go's holds it then ([§66.1](declarations.md#a-declaration-is-believed) read the same arrow of
 memory). So the λ may read the values around it, here none, in place.
 
 Look at the two names' first letters. `Map` is Go's: look it up in the documentation of `strings`
@@ -309,7 +309,7 @@ variable of the program's, and one given to `allMatch` may not.
 
 A third kind of host promises its calls one after another and no order for them: it hands over a
 list one element at a time, and the list is its answer. A directory's listing is such an answer,
-and so are the windows of [§77.3](windows-calls.md#a-function-windows-calls-during-one-call). Its declaration is `ordered` too, since the calls are a sequence,
+and so are the windows of [§78.3](windows-calls.md#a-function-windows-calls-during-one-call). Its declaration is `ordered` too, since the calls are a sequence,
 and a count or a collection of what it visits is as good as a loop's over that list. What is not
 `ordered` is a host whose calls are only how it computes something else, as `allMatch`'s are.
 
@@ -380,7 +380,7 @@ in, a `nil` becomes `'none` and anything else `'some` of it. Coming out, `'some(
 is the *zero* of Go's type, `error(nil)`. They are exact because the test that reads a missing value
 (`== nil`) holds of the zero that writes one, and a type of which that is not so is refused.
 
-`ordered` is a claim like `pure` ([§65.1](declarations.md#a-declaration-is-believed)): believed, not proven. The project keeps, beside each
+`ordered` is a claim like `pure` ([§66.1](declarations.md#a-declaration-is-believed)): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and
 for JavaScript and Windows the sentence and the page it came from are kept, read once by a person.
@@ -394,4 +394,4 @@ for JavaScript and Windows the sentence and the page it came from are kept, read
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets).
 
-Next: [chapter 67](kept.md), Functions the host keeps, and objects.
+Next: [chapter 68](kept.md), Functions the host keeps, and objects.

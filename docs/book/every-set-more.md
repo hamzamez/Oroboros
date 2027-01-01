@@ -1,12 +1,12 @@
-# 58. Other functions for every set
+# 62. Other functions for every set
 
-[Chapter 57](every-set.md) wrote one function that gives the text of a value of any set. The same way of
+[Chapter 61](every-set.md) wrote one function that gives the text of a value of any set. The same way of
 writing makes others: this chapter has several, says what each of them owes, and what the whole
 thing costs.
 
 The examples are in [code/sets/](code/sets/). `go run docs/book/check.go docs/book/every-set-more.md` re-runs every block.
 
-## 58.1 Other functions for every set
+## 62.1 Other functions for every set
 
 `text` is one such function. The form is not about texts.
 
@@ -92,9 +92,9 @@ together, once, for every company there will ever be.
 
 One thing to know before using it on a real company: `raised` raises *every* integer it finds.
 Give an employee a year of birth and that goes up by a tenth as well. An arm is chosen by what is
-in a set, and a salary and a year are both integers. [§58.3](#what-it-costs-and-what-a-set-cannot-say) comes back to this.
+in a set, and a salary and a year are both integers. [§62.3](#what-it-costs-and-what-a-set-cannot-say) comes back to this.
 
-**JSON**, the format most data on the internet travels in ([chapter 59](notations.md) has its story), is `show`
+**JSON**, the format most data on the internet travels in ([chapter 63](notations.md) has its story), is `show`
 with other punctuation:
 
 <!-- file docs/book/code/sets/json.oro -->
@@ -201,7 +201,7 @@ export fn main() {
 - The two pairs have the same year, so the months decide, as texts: "April" is before "July"
   ([chapter 8](text.md)'s `compare_strings`).
 - The last two lines differ in one word and give opposite answers. A record's fields go in the
-  order of their names ([§57.6](every-set.md#a-record)), and that is the only order they have. `born` is before `name`,
+  order of their names ([§61.6](every-set.md#a-record)), and that is the only order they have. `born` is before `name`,
   so the first two people are compared by the year, and Grace Hopper, born in 1906, comes first.
   `name` is before `year`, so the same two people are then compared by name, and Alan comes
   first.
@@ -240,7 +240,7 @@ oro: named, line 6: a `case` reads a variant's tag and its payload, and "north" 
 
 A text is no variant, and `'north` in an arm is a tag to find in a value, which a text has not.
 The refusal says where a text may name a constructor: in the variant's arm of a `case S`. There
-a `case` on a *text* is the other side of [§57.7](every-set.md#a-variant)'s `case` on a value:
+a `case` on a *text* is the other side of [§61.7](every-set.md#a-variant)'s `case` on a value:
 
 ```oro
 'c(T) -> case w { 'c -> …; 'c(U) -> …; else -> … }
@@ -304,7 +304,7 @@ oro: named(Move), line 6: the body does not establish that its result is in Opti
 
 `'wait(-1)` is no move, and the function for `Move` would have made one.
 
-## 58.2 A claim is owed by each of them
+## 62.2 A claim is owed by each of them
 
 A function for every set has one header, and the header may make a claim ([chapter 44](claims.md)). Who proves
 it? `count` answers how many simple values a value holds, and claims there is at least one:
@@ -357,10 +357,10 @@ fn count(S, x ∈ S) (r ∈ Nat) {
 A function nobody calls at tables is never made at tables, and is not asked. The claim is proven
 for the sets a program uses, each time one is used, and not once for all sets.
 
-## 58.3 What it costs, and what a set cannot say
+## 62.3 What it costs, and what a set cannot say
 
 **No time when the program runs, to choose.** The choice of arm is made while compiling, and what
-is left is the arm. [§57.4](every-set.md#a-pair-and-a-function-that-calls-itself) showed a pair's text come out as the one line a programmer would write.
+is left is the arm. [§61.4](every-set.md#a-pair-and-a-function-that-calls-itself) showed a pair's text come out as the one line a programmer would write.
 
 **The loops you wrote are still loops.** For a record, the arm makes a table of the fields' texts
 and `joined` goes over it. Written by hand, the same text is one line:
@@ -454,4 +454,4 @@ The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-function-for-every-set).
 
-Next: [chapter 59](notations.md), Notations.
+Next: [chapter 63](notations.md), Notations.

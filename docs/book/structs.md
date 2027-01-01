@@ -1,4 +1,4 @@
-# 75. A struct is a record
+# 76. A struct is a record
 
 C puts several values in one place and calls it a struct. This language has had that since Part 1,
 and calls it a record ([chapter 13](records.md)). This chapter gives a record C's layout, and goes
@@ -7,7 +7,7 @@ that may be `NULL`.
 
 The examples are in [code/c/](code/c/). `go run docs/book/check.go docs/book/structs.md` re-runs every block.
 
-## 75.1 A struct is a record
+## 76.1 A struct is a record
 
 Much of Windows takes structs. A rectangle is four `LONG`s, a point two:
 
@@ -433,4 +433,4 @@ Without the mask's `NOCLOSEPROCESS` Windows writes nothing there, and the same p
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c).
 
-Next: [chapter 76](c-tables.md), Structs and tables that C writes.
+Next: [chapter 77](c-tables.md), Structs and tables that C writes.

@@ -1,6 +1,6 @@
-# 74. Calling C
+# 75. Calling C
 
-[Chapter 64](targets.md) declared a host's function by writing the host's own text: `host expr "strings.Index(${s},
+[Chapter 65](targets.md) declared a host's function by writing the host's own text: `host expr "strings.Index(${s},
 ${t})"`, Go source with holes. That works for Go, JavaScript and Java, which have source to write.
 Windows has none. Its operating system is a few thousand functions in DLLs, each described by a
 C prototype in a header file:
@@ -25,11 +25,11 @@ The answer is three sentences.
 >
 > **A C struct is a record**, laid out as the C compiler lays it out, and checked against it.
 
-The examples run on Windows, and need the Windows target ([chapter 64](targets.md)). They are in
+The examples run on Windows, and need the Windows target ([chapter 65](targets.md)). They are in
 [code/c/](code/c/). `go run docs/book/check.go docs/book/c.md` re-runs every block.
 
 
-## 74.1 Writing to the console, the way C does
+## 75.1 Writing to the console, the way C does
 
 <!-- file docs/book/code/c/write.oro -->
 ```oro
@@ -68,7 +68,7 @@ pointer to the bytes, how many bytes, a pointer to where it should store the cou
 pointer that is usually `NULL`. The program passed two, a handle and a table, and got two answers
 back, the count and whether it succeeded. Where did the rest go? Into the declaration.
 
-## 74.2 The declaration
+## 75.2 The declaration
 
 <!-- part targets/win32/fileapi.oro -->
 ```oro
@@ -93,9 +93,9 @@ a count separately, which is how a C function reads past an array's end when the
 here one value whose length cannot be wrong. `&put` is C's *out-parameter*, the callee writing its
 answer through a pointer, and here it is simply a result: `(put, ok) = WriteFile(…)`. And the
 `where` bounds the length by the 32 bits C's `DWORD` holds. `ensure s' == s` says the bytes are the same
-after the call, which is C's `const` in the prototype ([§65.1](declarations.md#a-declaration-is-believed)), and `s' ↦ _` says the memory is given back:
+after the call, which is C's `const` in the prototype ([§66.1](declarations.md#a-declaration-is-believed)), and `s' ↦ _` says the memory is given back:
 `WriteFile` keeps no pointer into it, nor the handle, `h' ↦ _`, which matters when the handle is to be closed
-([§78.1](windows-text.md#text-from-windows)). Together they make the call a *read* of `s`, so a buffer can be written
+([§79.1](windows-text.md#text-from-windows)). Together they make the call a *read* of `s`, so a buffer can be written
 to the console, changed, and written again:
 
 <!-- file docs/book/code/c/twice.oro -->
@@ -132,7 +132,7 @@ and nobody can write it wrong.
 **The declaration is read against Microsoft's own.** The target file is grouped by C header, as
 the Windows documentation is: `WriteFile` is in `fileapi.oro` because it is in `fileapi.h`. And a
 test reads every declaration against the prototype in the Windows SDK, position by position, so a
-`DWORD` declared where the SDK has a pointer fails before any program meets it. [Chapter 64](targets.md) said a
+`DWORD` declared where the SDK has a pointer fails before any program meets it. [Chapter 65](targets.md) said a
 declaration is believed. Here it is believed *and* checked, because the SDK states the types in
 a form a program can read.
 
@@ -235,7 +235,7 @@ position 3 is still 3. Where the parts do overlap, move the elements one by one,
 each before it is overwritten; [examples/native/tail-win.oro](../../examples/native/tail-win.oro) does both,
 carrying the unfinished line of a file to the front of its buffer before the next read.
 
-## 74.3 A string for C
+## 75.3 A string for C
 
 C has no strings. It has a pointer to bytes, and the string ends at the first byte that is 0. So a
 string with a 0 inside, U+0000, is cut short by every C function that reads it, and a file name
@@ -247,7 +247,7 @@ string parameter says so:
     pub fn GetModuleHandleA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call GetModuleHandleA stdcall lib "kernel32" niche NULL }
 ```
 
-Its answer, `Option(minwindef.HMODULE)` and `niche NULL`, is [§74.4](#a-handle-is-a-type-of-its-own)'s, and `ensure p' ↦ _` is [chapter 71](memory.md)'s:
+Its answer, `Option(minwindef.HMODULE)` and `niche NULL`, is [§75.4](#a-handle-is-a-type-of-its-own)'s, and `ensure p' ↦ _` is [chapter 72](memory.md)'s:
 the call keeps no part of the text it was given. A literal is decided at once:
 
 <!-- file docs/book/code/c/no-nul.oro -->
@@ -333,7 +333,7 @@ no
 `GetModuleHandleA` answers an `Option` ([chapter 23](failures.md)): `'some(m)`, the library's handle, or `'none`,
 which is how Windows says "no such library", its C `NULL`. The next section is why.
 
-## 74.4 A handle is a type of its own
+## 75.4 A handle is a type of its own
 
 Windows gives a program **handles**: a window, a file, a device context, a menu. A handle is a name
 for something Windows holds, and the program never sees the thing itself, only the name. C writes
@@ -354,7 +354,7 @@ written on converting to `STRICT`, and the made-up structs are still in the head
     pub set HDC = host "HDC__*"             // DECLARE_HANDLE(HDC)
 ```
 
-`host "…"` is [chapter 64](targets.md)'s: a type the host defines, named as the host names it. Two kinds are one
+`host "…"` is [chapter 65](targets.md)'s: a type the host defines, named as the host names it. Two kinds are one
 type exactly when their spellings are, so a device context is no window:
 
 <!-- file docs/book/code/c/no-kind.oro -->
@@ -462,7 +462,7 @@ oro: docs/book/code/c/no-address.oro: main: `windows/heapapi`.HeapFree has an ad
 Freeing one block twice corrupts the heap, and nothing in `HeapFree`'s header says whose block `p` is
 or whether it is still there. Until December 2026 this program compiled, and Windows stopped it with
 `STATUS_HEAP_CORRUPTION`. Memory in a program is a table: `var b := array { … }` made by the program,
-lent to a call for as long as it runs ([§74.2](#the-declaration)), and released when nothing reads it. An address Windows
+lent to a call for as long as it runs ([§75.2](#the-declaration)), and released when nothing reads it. An address Windows
 gives and keeps is a kind of its own, as a handle is: `GetCommandLineA` answers a `CommandLine`, which
 `lstrlenA` and `lstrcpynA` take and nothing else does.
 
@@ -534,4 +534,4 @@ A window is equal to itself, and not to another window.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c). What other languages do about it is in [Coming from another language](languages.md#calling-c).
 
-Next: [chapter 75](structs.md), A struct is a record.
+Next: [chapter 76](structs.md), A struct is a record.

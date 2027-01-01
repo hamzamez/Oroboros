@@ -1,12 +1,12 @@
-# 70. The printer, finished
+# 71. The printer, finished
 
-[Chapter 69](printer.md) printed one line of C for one value. This chapter finishes the printer: what is
+[Chapter 70](printer.md) printed one line of C for one value. This chapter finishes the printer: what is
 open and must be closed, a loop, the target's own names, running what it wrote, and what it means
 that a printer is believed.
 
 The examples are in [code/printer/](code/printer/). `go run docs/book/check.go docs/book/printer-more.md` re-runs every block.
 
-## 70.1 What is open
+## 71.1 What is open
 
 An `if` is where one line for one `val` stops being enough. Here is what the printer is handed
 for `larger`:
@@ -160,7 +160,7 @@ long long printer_twice_larger(long long v0, long long v1) {
 }
 ```
 
-## 70.2 A loop, and two values that change places
+## 71.2 A loop, and two values that change places
 
 A loop in the text is a `val` too. It says what it begins with, names the values that change
 from one round to the next, and inside it a `break` leaves with the answer and a `continue` goes
@@ -263,10 +263,10 @@ long long printer_swapped(long long v0, long long v1, long long v2) {
 }
 ```
 
-Keep this section in mind for [§70.5](#a-printer-is-a-function-and-it-is-believed). The compiler had proven `swapped`. The proof was about the
+Keep this section in mind for [§71.5](#a-printer-is-a-function-and-it-is-believed). The compiler had proven `swapped`. The proof was about the
 program, and said nothing of a printer that would have written the second row.
 
-## 70.3 The target's own names
+## 71.3 The target's own names
 
 `io.print_int` is no operation of the language. It is a name this target declared, with the C to
 write for it. The printer is told, after the program:
@@ -333,7 +333,7 @@ The last line is the printer's doing: C starts at a function called `main`, so w
 exports one, the printer writes C's `main` to call it. `6 * 7` and `2^40` were computed while
 compiling, as on any target ([chapter 28](staging.md)).
 
-## 70.4 Running it
+## 71.4 Running it
 
 `oro gen` writes the code. `oro build` writes it too, into the file the target calls its
 `artifact`, or wherever `-o` says. Running is another matter:
@@ -407,9 +407,9 @@ export fn main() {
 ```
 
 Built for `c`, compiled with clang and run by hand, it printed the same sixteen lines. That
-comparison is the only test a printer has, and [§70.5](#a-printer-is-a-function-and-it-is-believed) says why it is worth keeping.
+comparison is the only test a printer has, and [§71.5](#a-printer-is-a-function-and-it-is-believed) says why it is worth keeping.
 
-## 70.5 A printer is a function, and it is believed
+## 71.5 A printer is a function, and it is believed
 
 **It is a function.** The compiler does not merely hope that a printer answers the same code for
 the same text. It asks for it, the way [§46.5](proofs.md#claims-about-a-function) asked it of a function handed to another. A printer
@@ -453,7 +453,7 @@ program means 3. No refusal, no warning.
 This is not a new weakness. The compiler's own four printers are believed in the same way. What
 holds them to account is that there are four: the same programs are run on every target, and
 their answers compared, at every change to the compiler. A target made outside has that test to
-write for itself, and [§70.4](#running-it) was its first line: one source, two targets, the same output.
+write for itself, and [§71.4](#running-it) was its first line: one source, two targets, the same output.
 
 Three habits follow from being believed, and `toc` keeps them:
 
@@ -463,7 +463,7 @@ Three habits follow from being believed, and `toc` keeps them:
   plainly the text it came from. A C compiler removes the clumsiness for nothing. Every clever
   thing a printer does is one more thing that is believed.
 
-## 70.6 What is not here
+## 71.6 What is not here
 
 - **Most of the IR.** `toc` knows integers, truth values, `if`, loops and the target's own
   calls. Tables, texts, records, integers past the word and numbers with a point all have forms
@@ -475,7 +475,7 @@ Three habits follow from being believed, and `toc` keeps them:
 oro: target "c" has no code for this program: a function of two results: C has one
 ```
 
-- **Division**, left out in [§69.2](printer.md#what-c-has):
+- **Division**, left out in [§70.2](printer.md#what-c-has):
 
 <!-- gen c docs/book/code/printer/half.oro -->
 ```
@@ -503,4 +503,4 @@ oro: half, line 1: `/` is not bound: it is the language's, which a claim may say
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-target-of-your-own).
 
-Next: [chapter 71](memory.md), Memory.
+Next: [chapter 72](memory.md), Memory.

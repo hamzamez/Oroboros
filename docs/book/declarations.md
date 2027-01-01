@@ -1,12 +1,12 @@
-# 65. A declaration is believed
+# 66. A declaration is believed
 
-A declaration says what a host's function takes and gives ([chapter 64](targets.md)), and the compiler has
+A declaration says what a host's function takes and gives ([chapter 65](targets.md)), and the compiler has
 no way to look inside the host. This chapter is about what follows: a declaration is believed, so
 what it says must be true, and the four targets each have their own.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go docs/book/declarations.md` re-runs every block.
 
-## 65.1 A declaration is believed
+## 66.1 A declaration is believed
 
 Here is the uncomfortable part. Nothing checks a declaration against the host. The compiler
 cannot read Go's source, or JavaScript's engine, or Windows. It takes your header as true.
@@ -90,7 +90,7 @@ one place, and be readable by a person. Here it is a set of headers, in the lang
 notation, in files you can open.
 
 This is why the project's host declarations are written by hand, by someone who read the
-host's source or documentation, with the evidence in a comment beside each ([§64.2](targets.md#the-anatomy-of-a-declaration)'s million
+host's source or documentation, with the evidence in a comment beside each ([§65.2](targets.md#the-anatomy-of-a-declaration)'s million
 inputs). A tool then compares each one with the host's actual signature and reports any
 that disagree. A declaration that claims less than the truth is safe and merely weak:
 `(Int)` where `(0..9)` would do loses you a proof and nothing else. A declaration that
@@ -331,18 +331,18 @@ So a fact learned by asking an object is good until the object is next touched, 
 the first call in the block that is not pure, whichever object that call was about. (That last
 part is the cautious reading, for an object like this one whose declaration does not say where
 it came from. Where a declaration says an object is new, only calls that can reach that object
-end what is known of it, and [chapter 71](memory.md) shows how that is written.)
+end what is known of it, and [chapter 72](memory.md) shows how that is written.)
 
 When the answer is a table and not a yes or no, the same rule has teeth: the table may be the
 object's own memory, and it must be read before the object is changed, or copied. That is a
-*window*, as above, and [§72.1](host-memory.md#memory-a-host-gives-you) takes it up for pure calls.
+*window*, as above, and [§73.1](host-memory.md#memory-a-host-gives-you) takes it up for pure calls.
 
-## 65.2 The four targets
+## 66.2 The four targets
 
 | target | the host | a program becomes |
 |---|---|---|
 | `go` | the Go toolchain | Go source |
-| `browser` | a browser: a JavaScript engine and a page's document ([§66.1](callbacks.md#a-function-the-host-calls)) | an ES module |
+| `browser` | a browser: a JavaScript engine and a page's document ([§67.1](callbacks.md#a-function-the-host-calls)) | an ES module |
 | `java` | the Java virtual machine: Android | Java source |
 | `windows` | Windows on x86-64, through LLVM | LLVM IR, then a native executable |
 
@@ -375,7 +375,7 @@ operating system's exported calls, and things such as printing an integer or joi
 strings are written in this language on top of those. [Chapter 8](text.md)'s string of bytes with its
 length in front, [chapter 18](state.md)'s block of memory for a buffer: on Windows somebody had to
 decide those, and it is all in `targets/llvm/`, `targets/win32/` and each member's directory.
-Calling the operating system from a program, as C does, is [chapter 74](c.md).
+Calling the operating system from a program, as C does, is [chapter 75](c.md).
 
 That the same source means the same thing on all of them is the claim the whole design is
 built to keep. It is why an integer is an integer and not a machine word ([chapter 5](integers.md)), why a
@@ -412,4 +412,4 @@ says which.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets).
 
-Next: [chapter 66](callbacks.md), A function the host calls.
+Next: [chapter 67](callbacks.md), A function the host calls.

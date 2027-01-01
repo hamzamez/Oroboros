@@ -1,6 +1,6 @@
 # 1. A tour
 
-This chapter is the whole language in ten programs, for someone who already programs in Go,
+This chapter is the whole language in eleven programs, for someone who already programs in Go,
 Python, JavaScript, Java, C or Rust. Most of what you will see looks like what you know: braces,
 `fn`, `f(x)`, `t[i]`, infix arithmetic, `//` comments, `if` and `else`. The chapter's job is to
 point at the places where it only *looks* that way. It explains little. Each program is taken from
@@ -388,7 +388,43 @@ not a digit: 120
 There are no exceptions. A function that can fail answers `'ok` or `'err`, and `try` passes a
 failure on: each place a function can leave early says so. [Chapter 23](failures.md).
 
-## 1.10 Two files
+## 1.10 Many at once
+
+<!-- file docs/book/code/processes/count.oro -->
+```oro
+use io
+
+set ToCount = 'add(0..100) ∪ 'ask(Address(Int))
+
+fn count() () receive ToCount {
+    loop n = 0 {
+        receive {
+            'add(k)    -> again((n + k) % 1000)
+            'ask(from) -> { send(from, n); again(n) }
+        }
+    }
+}
+
+export fn main() () receive Int {
+    c = start(count())
+    send(c, 'add(3))
+    send(c, 'add(4))
+    send(c, 'ask(self))
+    receive { n -> io.print_int(n) }
+}
+```
+
+<!-- run go docs/book/code/processes/count.oro -->
+```
+7
+```
+
+A process is a function running on its own. Nothing else can read or write what it holds, and the
+only way to it is a message: `start` begins one and answers its address, `send` never waits, and
+`receive` takes a message that one of its patterns matches. The header says which messages a
+process takes, and a `send` of anything else does not compile. [Chapter 57](processes.md).
+
+## 1.11 Two files
 
 <!-- file docs/book/code/mods/geometry.oro -->
 ```oro
@@ -419,13 +455,14 @@ export fn main() {
 A file is a module, named by its path. `pub` lets another file name a definition, and a name from
 another module is always written with the module in front. [Chapter 25](modules.md).
 
-## 1.11 Where the book goes from here
+## 1.12 Where the book goes from here
 
-Part 1 teaches what these ten programs used, one brick at a time, and ends with two whole programs.
-Part 2 looks under a program: what the compiler makes of it, and how a machine holds its values.
-Part 3 is about proving: what the compiler proves, how to say more, and where the method ends.
-Part 4 has larger designs: a function for every set, notations, processes. Part 5 is about hosts:
-declaring one, making a target, memory, C and Windows.
+Part 1 teaches what most of these programs used, one brick at a time, and ends with two whole
+programs. Part 2 looks under a program: what the compiler makes of it, and how a machine holds its
+values. Part 3 is about proving: what the compiler proves, how to say more, and where the method
+ends. Part 4 is many things at once: processes, messages, time. Part 5 has larger designs: a
+function for every set, and notations. Part 6 is about hosts: declaring one, making a target,
+memory, C and Windows.
 
 ---
 

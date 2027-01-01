@@ -1,4 +1,4 @@
-# 77. Functions Windows calls
+# 78. Functions Windows calls
 
 A program with a window does not call Windows so much as get called by it. This chapter is about
 one C function that means many things, the procedure Windows calls for each message, a function
@@ -6,7 +6,7 @@ it calls during one call, and a function of the program's own that C may call.
 
 The examples are in [code/c/](code/c/). `go run docs/book/check.go docs/book/windows-calls.md` re-runs every block.
 
-## 77.1 One function, many messages
+## 78.1 One function, many messages
 
 A window control is talked to through one function, `SendMessageA(window, message, w, l)`: the
 message is a number, and what `w` and `l` mean depends on it. For the message 1076, `EM_EXGETSEL`,
@@ -129,7 +129,7 @@ most of Windows' own messages one of them is secretly an address. A declaration 
 message knows which, and takes a string or a struct there. The bare function cannot know, so it
 is kept to the range where the two integers are only integers.
 
-## 77.2 A function Windows calls
+## 78.2 A function Windows calls
 
 A window receives its messages by calling a function the program gives it: the *window
 procedure*. Every Windows program with a window has one. It is the one place in this book where a
@@ -212,7 +212,7 @@ What makes this possible, and safe:
 
 Sending is one direction. In the other, Windows hands the window procedure a message whose `l`
 is an address, and the procedure must read there: a notification from a control says *the
-details are in a struct, here*. A program has no addresses ([§74.4](c.md#a-handle-is-a-type-of-its-own)), so something has to license
+details are in a struct, here*. A program has no addresses ([§75.4](c.md#a-handle-is-a-type-of-its-own)), so something has to license
 that read, and it is a sentence in the procedure's header:
 
 <!-- part docs/book/code/c/notify.oro -->
@@ -258,7 +258,7 @@ key or a click in an edit control), and each asks the fact and its own number.
 [TinyRetroPad](https://github.com/hamzamez/tinyretropad), a text editor written in this language, uses two of them, and
 [its tutorial](https://hamzamez.github.io/tinyretropad/) reads that editor whole, as twelve lessons on programming Windows.
 
-It is a fact believed, as [chapter 64](targets.md)'s declarations are, and it is honest to say what it rests
+It is a fact believed, as [chapter 65](targets.md)'s declarations are, and it is honest to say what it rests
 on: Windows delivers what its documentation says. What it removes is the program's own part in
 the mistake.
 
@@ -390,7 +390,7 @@ buffer and sends your window a message. It stops when the dialog closes, which m
 In C this is a bug waiting: put the struct in a local variable of the function that opens the dialog, and the function returns, and
 Windows goes on writing into memory that is now something else's. Every Windows programmer has made the mistake once.
 
-The declaration says what the function does with it, `where fr ↦ _`. That is the fourth row of [§73.1](points-to.md#reading)'s table: the call takes the
+The declaration says what the function does with it, `where fr ↦ _`. That is the fourth row of [§74.1](points-to.md#reading)'s table: the call takes the
 struct, and nothing in the header gives it back:
 
 <!-- part targets/win32/commdlg.oro -->
@@ -517,7 +517,7 @@ out, and everyone reads what was written last. Three things follow.
 `step` may be lent `fr` and may open the dialog itself, as a menu command does: a function that hands its `inout` parameter to
 `FindTextA` keeps it too, and what it is given is asked the same.
 
-## 77.3 A function Windows calls during one call
+## 78.3 A function Windows calls during one call
 
 `EnumWindows` passes each top-level window, in turn, to a function, and stops at the first that
 answers 0; then it answers 0 itself. So for a function p that only computes, its answer is "p holds
@@ -568,7 +568,7 @@ export fn main() {
 
 It needs one window to exist, which a desktop has: over no windows at all, ∀ is 1 for every p.
 
-The `fn` is [chapter 64](targets.md)'s callback during the call, with one more step, because a C function is
+The `fn` is [chapter 65](targets.md)'s callback during the call, with one more step, because a C function is
 code alone, with nowhere to keep `a` and `b`. Its declaration says where Windows hands back a word
 of the caller's choosing:
 
@@ -582,7 +582,7 @@ pub fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) { host expr call En
 its address as `ctx(f)`, and the function it makes for the `fn` reads them back from there. A
 program never writes `ctx`; it writes `EnumWindows(fn(h) { … })`.
 
-`ordered` is [chapter 64](targets.md)'s promise ([§66.1](callbacks.md#a-function-the-host-calls)). Windows documents that it passes "the handle to each window, in turn":
+`ordered` is [chapter 65](targets.md)'s promise ([§67.1](callbacks.md#a-function-the-host-calls)). Windows documents that it passes "the handle to each window, in turn":
 one call after another, and what it passes is its answer, a list given one element at a time. So the
 `fn` may do what a loop's body over that list may: count, keep what it meets, stop. What Windows
 does not promise is how many windows there are, or in which order they come. A program that keeps
@@ -654,7 +654,7 @@ The first line says that `EnumWindows` answered 0 exactly when the `fn` stopped 
 promises. The second is the difference between the three flags kept and the visible windows counted.
 Which windows they were is Windows' to say, so the program prints nothing that depends on it.
 
-## 77.4 Your own functions, called from C
+## 78.4 Your own functions, called from C
 
 Everything so far in this chapter was this language calling C. The other direction is an `export`.
 On Go, JavaScript and Java an export is a function of that host's, called by that host's code. On
@@ -791,4 +791,4 @@ count, or as its decimal text, and it will be chosen when a program asks for one
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c).
 
-Next: [chapter 78](windows-text.md), Text from Windows.
+Next: [chapter 79](windows-text.md), Text from Windows.

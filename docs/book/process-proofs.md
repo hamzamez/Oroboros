@@ -1,12 +1,12 @@
-# 63. What is proven of processes
+# 59. What is proven of processes
 
 The last two chapters ran processes. This one asks what is known of them before they run: what the
-compiler proves of a process, two programs made of many, and what it means that a program of
-processes has one meaning and many runs.
+compiler proves of a process, and what it means that a program of processes has one meaning and
+many runs.
 
 The examples are in [code/processes/](code/processes/). `go run docs/book/check.go docs/book/process-proofs.md` re-runs every block.
 
-## 63.1 What is proven
+## 59.1 What is proven
 
 Everything [chapters 44](claims.md) to [52](induction.md) said about proof holds inside
 a process, by one observation: **no other process can touch its state.** So between one
@@ -108,7 +108,7 @@ may live for ever; it may not think for ever, since while it does, nothing it wa
 
 ### A step ends
 
-The alarm program of [§61.1](processes.md#two-who-write-one-number) finished in exactly that state. The data its two writers had spoiled
+The alarm program of [§57.1](processes.md#two-who-write-one-number) finished in exactly that state. The data its two writers had spoiled
 sent it round a loop with no way out. It was running, it read nothing, and the alarms it was sent
 piled up behind it until the machine under it failed as well.
 
@@ -249,199 +249,7 @@ long: each is one comparison and one `send`. And the walker can be stopped on it
 first two forms could not offer. `'stop` waits behind one `'on` and is read after it. A walk that
 never ends has become a process that is busy and still listens.
 
-## 63.2 One process for each prime
-
-In 1968 Doug McIlroy gave a talk at Cambridge on programs made of parts that pass values to
-one another, and showed a sieve of Eratosthenes unlike the one in the textbooks. There is no
-table. There is a line of workers. The first is handed the numbers 2, 3, 4, … in turn. Each
-worker remembers the first number it was given, which is a prime, and from then on passes
-along every number that prime does not divide. Whatever reaches the end of the line is a new
-prime, and a new worker is hired for it. The example first appeared in print ten years later,
-in Tony Hoare's paper "Communicating Sequential Processes", and it has been the standard
-demonstration of every language with processes since. Dennis Ritchie wrote the first version
-McIlroy saw run.
-
-<!-- file docs/book/code/processes/primes.oro -->
-```oro
-use io
-use int
-
-set ToSieve = 'number(2..100000) ∪ 'end
-set ToMain  = 'prime(2..100000) ∪ 'done
-
-fn sieve(out ∈ Address(ToMain)) () receive ToSieve {
-    receive {
-        'end -> send(out, 'done)
-        'number(p) -> {
-            send(out, 'prime(p))
-            next = start(sieve(out))
-            loop {
-                receive {
-                    'number(n) -> { if n % p != 0 { send(next, 'number(n)) } else { () }; again() }
-                    'end -> send(next, 'end)
-                }
-            }
-        }
-    }
-}
-
-export fn main() () receive ToMain {
-    first = start(sieve(self))
-    loop n = 2 { n > 50 -> (); else -> { send(first, 'number(n)); again(n + 1) } }
-    send(first, 'end)
-    loop {
-        receive {
-            'prime(p) -> { io.print_int(p); again() }
-            'done     -> ()
-        }
-    }
-}
-```
-
-<!-- run go docs/book/code/processes/primes.oro -->
-```
-2
-3
-5
-7
-11
-13
-17
-19
-23
-29
-31
-37
-41
-43
-47
-```
-
-`sieve` waits for its first number, `p`. That is its prime: it tells `main`, and then
-`start(sieve(out))` hires the next worker. From there it is a filter, sending on what `p` does
-not divide.
-
-**A process may start another of itself.** [Chapter 9](loop.md) said a function may not
-call itself, and that still holds: `start(sieve(out))` does not call `sieve`. It writes down a
-call that a new process will make. Nothing is waiting for it to return, so nothing piles up.
-And nowhere does the program say how many processes there are. There is one for each prime
-below 50, fifteen of them, because fifteen were needed.
-
-`'end` walks down the line when the numbers are finished: each worker hands it to the next and
-ends, and the last one, who never got a number, tells `main` `'done`.
-
-It is not a fast way to find primes. [Chapter 14](tables.md)'s table is, and
-[chapter 52](induction.md) proved it. It is here because it is the clearest picture there
-is of what a process is for: each one knows one thing and does one thing, and the program is
-how they are joined.
-
-## 63.3 A room
-
-Here is a whole program: a chat room. Whoever joins is heard by everyone in it.
-
-It has three kinds of process. A **room** knows who is in it. A **member** stands for one
-person in the room. A **screen** is what that person looks at; in this program no one is
-looking, so a screen reports what it shows to `main`, which prints it.
-
-<!-- file docs/book/code/processes/room.oro -->
-```oro
-// A room where what one says every other hears (docs/concurrency-programs.md §1): a process each for the room, for who is in it, and for the screen each reads.
-use io
-use int
-
-set ToScreen = 'here(Address(ToMember)) ∪ 'line(String) ∪ 'full
-set ToMember = 'heard(String) ∪ 'typed(String) ∪ 'quit
-set ToRoom   = 'join(Address(ToScreen)) ∪ 'say(String) ∪ 'left(0..999)
-set ToMain   = 'at(0..9, Address(ToMember)) ∪ 'saw(0..9, String)
-
-fn member(me ∈ 0..999, screen ∈ Address(ToScreen), room ∈ Address(ToRoom)) () receive ToMember {
-    send(screen, 'here(self))                 // where what is typed is to be sent
-    loop {
-        receive {
-            'heard(text) -> { send(screen, 'line(text)); again() }
-            'typed(text) -> { send(room, 'say(text)); again() }
-            'quit        -> send(room, 'left(me))
-        }
-    }
-}
-
-fn room() () receive ToRoom {
-    var members := map(1000)
-    loop next = 0 {
-        receive {
-            'join(screen) ->
-                if next > 999 || len(members) >= 1000 { send(screen, 'full); again(next) }
-                else { members[next] := start(member(next, screen, self)); again(next + 1) }
-            'say(text) -> {
-                loop i = 0 { i >= next -> (); else -> { case members[i] { 'some(m) -> send(m, 'heard(text)); 'none -> () }; again(i + 1) } }
-                again(next)
-            }
-            'left(k) -> { remove(members, k); again(next) } // what is sent to one that has gone is dropped anyway
-        }
-    }
-}
-
-// a screen no one looks at: what it is told is said to main
-fn screen(k ∈ 0..9, room ∈ Address(ToRoom), to ∈ Address(ToMain)) () receive ToScreen {
-    send(room, 'join(self))
-    loop {
-        receive {
-            'here(m)    -> { send(to, 'at(k, m)); again() }
-            'line(text) -> { send(to, 'saw(k, text)); again() }
-            'full       -> ()
-        }
-    }
-}
-
-export fn main() () receive ToMain {
-    r = start(room())
-    ignore(start(screen(1, r, self)))
-    a = receive { 'at(_, m) -> m }
-    ignore(start(screen(2, r, self)))
-    b = receive { 'at(_, m) -> m }
-    send(a, 'typed("hello"))
-    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }; again(i + 1) } }
-    send(a, 'quit)
-    send(b, 'typed("anyone?"))
-    receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }
-}
-```
-
-<!-- run go docs/book/code/processes/room.oro -->
-```
-1 hello
-2 hello
-2 anyone?
-```
-
-Follow one line of text. `main` tells member `a` that its person typed "hello". The member
-tells the room `'say("hello")`. The room walks its map and sends `'heard("hello")` to every
-member. Each member tells its screen `'line("hello")`, and each screen tells `main`, which
-prints the screen's number and the text. Then `a` quits, `b` types, and only screen 2 shows
-it.
-
-Now look at what each process holds, because that is the design.
-
-- **The room** holds `members`, a map from a number to an address
-  ([chapter 21](maps.md)), in a `var`. No other process can see it. Joining and leaving are
-  messages to the room, so they happen one at a time, in some order, and the map is never
-  half changed. `remove(members, k)` takes a key out; `len(members) >= 1000` is the map's
-  promise of room, said where it is needed.
-- **A member** holds three addresses and no data. If one crashed, the room would lose nothing
-  but that member.
-- **A screen** holds its number.
-
-There are four sets of messages and each says who may be told what. A member cannot be sent
-`'join`; a screen cannot be sent `'say`. The compiler checked every `send` in the file against
-them, and the ranges inside them: `'left(me)` owes `0 <= me <= 999`, which `member`'s header
-gives.
-
-And what happens to a message for a member who has left? `'left(k)` removes the address from
-the map, so the room stops sending. If a `'heard` was already on its way, it reaches a process
-that has ended and is dropped. Nothing waits, nothing fails, and no lock was taken anywhere in
-the sixty lines.
-
-## 63.4 One meaning, many runs
+## 59.2 One meaning, many runs
 
 A program of one process has one run. A program of several has many: which of two processes
 takes its next step first is not said anywhere, and must not be, since that is what lets a
@@ -509,7 +317,7 @@ Three things about it.
   sent. In `keep.oro` the first worker reports job 1 and then dies on job 2; the second worker
   exists only because of that death, so its "a worker begins" cannot come before "job 1 is
   done", though the two lines have two senders.
-- **A message for later is on its way by itself** ([chapter 62](time.md)). Of two for later the one due first
+- **A message for later is on its way by itself** ([chapter 58](time.md)). Of two for later the one due first
   arrives first, and between one for later and one for now this law says nothing.
 - **So is a message from outside.** When the host calls is nobody's to say.
 
@@ -621,7 +429,7 @@ is. Two answers are a proof: there they are, each with a number to see it again.
 has one answer in *every* run is known the other way, by an argument. The two squares arrive
 in some order, and 9 + 16 is 16 + 9.
 
-**The room has two answers.** Ask the same of the chat room of [§63.3](#a-room):
+**The room has two answers.** Ask the same of the chat room of [§60.2](process-programs.md#a-room):
 
 <!-- orders go docs/book/code/processes/room.oro 30 -->
 ```
@@ -633,7 +441,7 @@ they differ first in line 1:
   -order=1         2 hello
 ```
 
-[§63.3](#a-room) printed "1 hello" above "2 hello", and an earlier state of this chapter said that every
+[§60.2](process-programs.md#a-room) printed "1 hello" above "2 hello", and an earlier state of this chapter said that every
 run of its programs prints the same. The room does not, and the six laws say why. The room
 tells member 1 and then member 2. From there each line goes through its own member and its own
 screen to `main`: two senders to `main`, neither of which wrote because of the other. For a
@@ -672,4 +480,4 @@ by-due.oro: one answer in 30 orders
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#processes).
 
-Next: Part 5, Hosts and targets, which begins with [chapter 64](targets.md).
+Next: [chapter 60](process-programs.md), two whole programs of processes, read closely.

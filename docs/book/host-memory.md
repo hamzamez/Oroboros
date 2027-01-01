@@ -1,20 +1,20 @@
-# 72. Memory a host gives you
+# 73. Memory a host gives you
 
-Inside a program nothing changes under a name ([chapter 71](memory.md)). A host makes no such promise:
+Inside a program nothing changes under a name ([chapter 72](memory.md)). A host makes no such promise:
 what it hands over may be its own, and may change or go away. This chapter is about memory that
 comes from a host, and what a host does with what the program gives it.
 
 The examples are in [code/memory/](code/memory/). `go run docs/book/check.go docs/book/host-memory.md` re-runs every block.
 
-## 72.1 Memory a host gives you
+## 73.1 Memory a host gives you
 
 Everything so far was the program's own memory. A host has memory too, and a call can answer a
-table that lies in it. [Chapter 64](targets.md) gave the word: such an answer is a **window**. You may look
+table that lies in it. [Chapter 65](targets.md) gave the word: such an answer is a **window**. You may look
 through it, and the host may change what is behind it.
 
 Go's scanner is the standard example. Its documentation says that the bytes it answers may be
 overwritten by the next call to `Scan`, and that it allocates nothing: that is the whole point
-of it, a way to read a large file line by line without making a table for every line. [§65.1](declarations.md#a-declaration-is-believed)
+of it, a way to read a large file line by line without making a table for every line. [§66.1](declarations.md#a-declaration-is-believed)
 refused a program that read a window after its owner had been written. A window can go wrong in
 three more ways, and each has its refusal.
 
@@ -153,7 +153,7 @@ export fn main() {
 
 The program wants to double what the buffer holds: write its own bytes onto its end. But
 `Buffer.Bytes(b)` is a window into `b`, and `Buffer.Write(b, …)` writes `b`. The call would be
-reading the memory it is writing, the overlap of [§71.4](memory.md#lending-and-two-parts-of-one-buffer) with a host on both sides:
+reading the memory it is writing, the overlap of [§72.4](memory.md#lending-and-two-parts-of-one-buffer) with a host on both sides:
 
 <!-- gen go docs/book/code/memory/no-back.oro -->
 ```
@@ -209,7 +209,7 @@ provides go shelf {
 }
 ```
 
-`look` is declared `pure`, and rightly: looking at a shelf changes nothing ([§65.1](declarations.md#a-declaration-is-believed)). But *pure*
+`look` is declared `pure`, and rightly: looking at a shelf changes nothing ([§66.1](declarations.md#a-declaration-is-believed)). But *pure*
 is a claim about what the call does, not about whose memory it answers. What `look` hands back
 is the shelf's own bytes, and the next `refill` writes over them:
 
@@ -233,7 +233,7 @@ oro: main: shelf.look is a window into the host's memory, and it is read after s
 ```
 
 So a table that a call answers out of a host's object is a window whether the call is pure or
-not, unless the declaration says the table is new. The rule of [§72.1](#memory-a-host-gives-you) applies as it stands: the
+not, unless the declaration says the table is new. The rule of [§73.1](#memory-a-host-gives-you) applies as it stands: the
 window ends at a call that can reach its owner, and at no other.
 
 <!-- file docs/book/code/memory/look.oro -->
@@ -436,7 +436,7 @@ Read, then write. The window is used while it is still true, and the refill come
 ### A function the host kept
 
 One more call can reach a shelf, and it does not have the shelf among its arguments at all.
-[§66.1](callbacks.md#a-function-the-host-calls) gave a browser a function to keep, to be called at every click. Go can keep one too. Here
+[§67.1](callbacks.md#a-function-the-host-calls) gave a browser a function to keep, to be called at every click. Go can keep one too. Here
 is a list of things to do later, three functions over a slice of Go's:
 
 <!-- file docs/book/code/memory/todo/go.oro -->
@@ -456,7 +456,7 @@ provides go todo {
 }
 ```
 
-`add` does not say `ensure f' ↦ _`, so the function is kept ([§66.1](callbacks.md#a-function-the-host-calls)). The program puts one
+`add` does not say `ensure f' ↦ _`, so the function is kept ([§67.1](callbacks.md#a-function-the-host-calls)). The program puts one
 function on the list, looks at a shelf, and then has the list done:
 
 <!-- file docs/book/code/memory/no-kept.oro -->
@@ -554,7 +554,7 @@ section's: a list of listeners is being walked to call each one, and a listener,
 itself off the list. Java finds it when the program runs, if it runs that way. Here the program
 that reads its window after the call is not compiled.
 
-## 72.2 What a host does with what you give it
+## 73.2 What a host does with what you give it
 
 The other direction. When a table goes *into* a host call, the host can do three things with it,
 and the program must know which.
@@ -568,7 +568,7 @@ and the program must know which.
 Go has a function that does the third, and says so. `bytes.NewBuffer(buf)` makes a `Buffer` that
 uses `buf` itself as its storage, and its documentation warns that "the caller should not use buf
 after this call". Here is that function declared the way Go describes it, in a small host module
-of our own ([§64.3](targets.md#writing-one) showed how to write one):
+of our own ([§65.3](targets.md#writing-one) showed how to write one):
 
 <!-- file docs/book/code/memory/held/go.oro -->
 ```oro
@@ -635,7 +635,7 @@ The program built its bytes, changed one (70 is `F`), gave them away and never l
 is the cheapest way to fill a Go buffer, and it is safe because the last use of `line` is the
 call that takes it.
 
-[Chapter 74](c.md) has the same thing for C: a struct whose address Windows keeps is taken by the call,
+[Chapter 75](c.md) has the same thing for C: a struct whose address Windows keeps is taken by the call,
 `where fr ↦ _`, and it must be a `var` that lives as long as the program does.
 
 ### An answer that holds what it was given
@@ -667,7 +667,7 @@ provides go lent {
 
 `ensure k ↦ b` reads: *the answer k holds b*. Until now the right of `↦` was always `_`,
 "whatever is in it". A name there says whose memory the new object reads. `b' == b` says the
-host does not write it. And `done` is the call that takes the reader, `where k ↦ _`, as [§73.1](points-to.md#reading)
+host does not write it. And `done` is the call that takes the reader, `where k ↦ _`, as [§74.1](points-to.md#reading)
 will read it.
 
 So between `over` and `done` two parties have the line, the program and Go, and both only
@@ -766,7 +766,7 @@ oro: main: what lent.over gives is read after lent.done, which takes it, `where 
 
 On Go, forgetting `done` would cost nothing, since the collector takes the reader in the end.
 The rule is the same on every target because on Windows it matters: there the compiler gives
-the table's memory back ([§73.2](points-to.md#when-memory-is-given-back)), and with this claim it knows not to do it before the object
+the table's memory back ([§74.2](points-to.md#when-memory-is-given-back)), and with this claim it knows not to do it before the object
 that reads it has ended. Without it, a sound would be played out of memory that was already
 given back. Windows' own functions
 for playing a sound are declared this way, in `windows/wave`.
@@ -794,4 +794,4 @@ tell its caller that the answer holds nothing.
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#memory).
 
-Next: [chapter 73](points-to.md), Reading `↦`.
+Next: [chapter 74](points-to.md), Reading `↦`.

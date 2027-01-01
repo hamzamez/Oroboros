@@ -275,7 +275,7 @@ invariant that makes it true of the large one.
 ## 56.4 The search, while compiling
 
 `search.oro` finds its answer when the program runs. But the machine, the start and the goal are
-all in the source. [Chapter 59](notations.md) has the means to ask the question earlier: a notation is computed
+all in the source. [Chapter 63](notations.md) has the means to ask the question earlier: a notation is computed
 while compiling, and may refuse its text.
 
 Put the machine and the search in a module, and give it two notations:
@@ -412,4 +412,4 @@ is: proven never to let two in, proven never to be stuck, and not proven to be f
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines).
 
-Next: Part 4, Larger designs, which begins with [chapter 57](every-set.md).
+Next: Part 4, Many at once, which begins with [chapter 57](processes.md).

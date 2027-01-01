@@ -391,7 +391,7 @@ function that does no more than move, compare for equality and store its element
 new one, so whatever was true of every element of the table is true of its answer. John Reynolds
 proved that in 1983, and Philip Wadler's 1989 paper gave it the name it goes by, *Theorems for
 free!*: from a function's header alone, with its set left open, a theorem about what it can do.
-A function that asks what its set is, as [chapter 57](every-set.md)'s do, is not covered by it, and [§58.3](every-set-more.md#what-it-costs-and-what-a-set-cannot-say) shows
+A function that asks what its set is, as [chapter 61](every-set.md)'s do, is not covered by it, and [§62.3](every-set-more.md#what-it-costs-and-what-a-set-cannot-say) shows
 the refusal.
 
 ## What to remember

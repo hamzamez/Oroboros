@@ -1,4 +1,4 @@
-# 78. Text from Windows
+# 79. Text from Windows
 
 Text that comes from Windows is Windows' own until the program has made it a text of its own, and
 what Windows lends must be given back. This chapter is about both: reading text, the clipboard,
@@ -6,9 +6,9 @@ handles that have to be closed, UTF-16, and a text the compiler frees.
 
 The examples are in [code/c/](code/c/). `go run docs/book/check.go docs/book/windows-text.md` re-runs every block.
 
-## 78.1 Text from Windows
+## 79.1 Text from Windows
 
-[§74.3](c.md#a-string-for-c) sent a string to C. The other way, Windows fills a buffer with a C string and says
+[§75.3](c.md#a-string-for-c) sent a string to C. The other way, Windows fills a buffer with a C string and says
 how long it is. `GetWindowTextA` copies a window's text into a buffer, and its page says the count
 it returns is "the length, in characters, of the copied string, not including the terminating null
 character". A C string's length is the position of its first 0, so that sentence is a claim about
@@ -25,7 +25,7 @@ the buffer, and the declaration states it as [chapter 46](proofs.md)'s `∀`:
 ```
 
 In the `ensure`, `b'` is the buffer after the call, the text Windows wrote, and a bare `b` would
-be the buffer as it was given ([§65.1](declarations.md#a-declaration-is-believed)). A length is the same either way, so `len(b)` needs no
+be the buffer as it was given ([§66.1](declarations.md#a-declaration-is-believed)). A length is the same either way, so `len(b)` needs no
 mark. When the call fails, r is 0 and the page says nothing of the buffer, so its 0 is promised
 only for r > 0.
 
@@ -144,7 +144,7 @@ its own and each failure a `case`.
 **And back to Windows.** The text can go back to Windows as it came, as the name of a file, without
 becoming a `String` on the way. What C reads at a `const char *` is the bytes before the first 0, so
 a table holding a 0 already is a C string, at the same address a string's bytes would be. A C-string
-parameter takes either: a `String` with no 0 in it ([§74.3](c.md#a-string-for-c)), or a table with one, its first 0 ending
+parameter takes either: a `String` with no 0 in it ([§75.3](c.md#a-string-for-c)), or a table with one, its first 0 ending
 the string and the bytes after it ignored. What the table owes is that it holds a 0,
 `∃ i ∈ 0..len(b) - 1 : b[i] == 0`, the `∃` of [chapter 46](proofs.md). Here the window's text names a file to
 create and then remove, and nothing tests the count:
@@ -260,7 +260,7 @@ sentence that the buffer must hold the path "including the terminating NULL char
 buffer too small is a failure. The text it reads goes into a table one byte longer than the file,
 the program stores the 0 after what `ReadFile` wrote, and `SetWindowTextA` takes that table too.
 
-A call with a part of a buffer, `t[8:40]` ([§74.1](c.md#writing-to-the-console-the-way-c-does)), gets the promise about that part: its 0 at
+A call with a part of a buffer, `t[8:40]` ([§75.1](c.md#writing-to-the-console-the-way-c-does)), gets the promise about that part: its 0 at
 `t[8 + n]`, which is proven, and not at `t[n]`, which is refused (`examples/logic/segment.oro`).
 
 ### Text that Windows lends: the clipboard
@@ -272,7 +272,7 @@ After the unlock, Windows may move it or free it, and the address the program wa
 at whatever is there next.
 
 That is a pair of calls with a rule between them, and C states the rule in prose. Here it is in
-the two declarations, with [chapter 71](memory.md)'s symbol:
+the two declarations, with [chapter 72](memory.md)'s symbol:
 
 <!-- part targets/win32/winbase.oro -->
 ```oro
@@ -491,7 +491,7 @@ stops: one process may hold a little under seventeen million handles, and after 
 opens anything fails.
 
 `CloseHandle` is declared as `ReleaseDC` was, `where h ↦ _`: it takes what a call gave. So the call
-that answers a handle has to say that it gives one. `CreateFileA` does, in [§74.4](c.md#a-handle-is-a-type-of-its-own), `ensure r ↦ _`, and
+that answers a handle has to say that it gives one. `CreateFileA` does, in [§75.4](c.md#a-handle-is-a-type-of-its-own), `ensure r ↦ _`, and
 its `'none` gave nothing and owes nothing. `GetStdHandle` says no such thing, so the console's handle
 cannot be closed, which is right: the console was there before the program, and is not the
 program's to close.
@@ -610,7 +610,7 @@ one is found, if it is found, while the program runs. A search is not alone in t
 by `HeapDestroy`, an event log by `CloseEventLog`, a watch on a folder by
 `FindCloseChangeNotification`, and the declarations here count 114 such kinds.
 
-[§74.4](c.md#a-handle-is-a-type-of-its-own) said that a handle is a type of its own, so that a window is no device context. The same
+[§75.4](c.md#a-handle-is-a-type-of-its-own) said that a handle is a type of its own, so that a window is no device context. The same
 answers this. What another function than `CloseHandle` ends is a set of its own, and no `HANDLE`:
 
 <!-- part targets/win32/heapapi.oro -->
@@ -641,7 +641,7 @@ export fn main() {
 oro: main, line 7: in argument 1 of `win/print`.print_int: in argument 1 of `windows/handleapi`.CloseHandle: a value is `windows/heapapi`.HEAP, but `windows/winnt`.HANDLE is required here
 ```
 
-It is [§74.4](c.md#a-handle-is-a-type-of-its-own)'s refusal, word for word, and nothing was added to the language for it. With the heap's
+It is [§75.4](c.md#a-handle-is-a-type-of-its-own)'s refusal, word for word, and nothing was added to the language for it. With the heap's
 own end, the program runs:
 
 <!-- file docs/book/code/c/heap.oro -->
@@ -713,7 +713,7 @@ oro: main, line 7: `windows/shlwapi`.StrCmpLogicalW's `where` is false at a call
 
 `a` is `f9` with no end, and C would have read on through memory until two zero bytes turned
 up. The part that fails is the one it says: the last unit is 57 and 0, and its first byte should be
-0 too. It is [§74.3](c.md#a-string-for-c)'s `nulfree` again, for units of two bytes.
+0 too. It is [§75.3](c.md#a-string-for-c)'s `nulfree` again, for units of two bytes.
 
 Nobody writes those tables by hand. Four definitions of `windows/stringapiset` go between a
 program's text and Windows' wide one: `wide(s)` makes the table, with its zero; `units(b)`
@@ -766,7 +766,7 @@ The name is short for *Basic string*: it came from Visual Basic, whose strings k
 length, and COM's automation took it over in the 1990s. Forgetting the second call is the
 classic leak of that whole world.
 
-`windows/bstr` declares the kind with [§73.2](points-to.md#when-memory-is-given-back)'s word on its ending call, so there is nothing to
+`windows/bstr` declares the kind with [§74.2](points-to.md#when-memory-is-given-back)'s word on its ending call, so there is nothing to
 forget:
 
 <!-- part targets/win32/bstr.oro -->

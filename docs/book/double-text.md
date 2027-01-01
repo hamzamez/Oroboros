@@ -194,7 +194,7 @@ may say no number at all, and what a function answers then is [chapter 11](data.
 shown.
 
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
-section said is no element of `F64`. [Chapter 64](targets.md) shows how such a value becomes one.
+section said is no element of `F64`. [Chapter 65](targets.md) shows how such a value becomes one.
 
 ## 41.2 A narrower grid: C's `float`
 
@@ -579,7 +579,7 @@ In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees 
 **Where a float is thirty-two bits.** In a computation it is held in a double, since that
 costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
 format says so: an argument of a C function, a field of a C struct, and a table of them on
-Windows, which takes four bytes an entry ([§15.1](table-work.md#functions-over-tables)). The first two are [chapter 74](c.md)'s.
+Windows, which takes four bytes an entry ([§15.1](table-work.md#functions-over-tables)). The first two are [chapter 75](c.md)'s.
 
 ---
 

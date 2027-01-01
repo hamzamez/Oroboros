@@ -8,6 +8,7 @@ import "os"
 import "strconv"
 import "strings"
 import "unicode/utf8"
+import "unsafe"
 
 func oroGentext(s string) string {
 	if utf8.ValidString(s) {
@@ -57,7 +58,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl72f46b3a68f7d19c___byte = []byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
+var oroGentbl72f46b3a68f7d19c___byte = [157]byte{99, 111, 110, 32, 112, 114, 110, 32, 97, 117, 120, 32, 110, 117, 108, 32, 99, 111, 110, 105, 110, 36, 32, 99, 111, 110, 111, 117, 116, 36, 32, 99, 111, 109, 49, 32, 99, 111, 109, 50, 32, 99, 111, 109, 51, 32, 99, 111, 109, 52, 32, 99, 111, 109, 53, 32, 99, 111, 109, 54, 32, 99, 111, 109, 55, 32, 99, 111, 109, 56, 32, 99, 111, 109, 57, 32, 99, 111, 109, 194, 185, 32, 99, 111, 109, 194, 178, 32, 99, 111, 109, 194, 179, 32, 108, 112, 116, 49, 32, 108, 112, 116, 50, 32, 108, 112, 116, 51, 32, 108, 112, 116, 52, 32, 108, 112, 116, 53, 32, 108, 112, 116, 54, 32, 108, 112, 116, 55, 32, 108, 112, 116, 56, 32, 108, 112, 116, 57, 32, 108, 112, 116, 194, 185, 32, 108, 112, 116, 194, 178, 32, 108, 112, 116, 194, 179, 32}
 
 func GenCalendarMonth(v0 int, v1 int) (int, int) {
 	var v8 int
@@ -108,7 +109,8 @@ func GenCalendarText(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 
 	_ = v4
 	_ = v6
 	v78 := []byte{byte((48 + (v7 / 1000))), byte((48 + ((v7 / 100) % 10))), byte((48 + ((v7 / 10) % 10))), byte((48 + (v7 % 10))), 45, byte((48 + (v3 / 10))), byte((48 + (v3 % 10))), 45, byte((48 + (v0 / 10))), byte((48 + (v0 % 10))), 32, byte((48 + (v1 / 10))), byte((48 + (v1 % 10))), 58, byte((48 + (v2 / 10))), byte((48 + (v2 % 10))), 58, byte((48 + (v5 / 10))), byte((48 + (v5 % 10)))}
-	return (string(v78[0:(0)+(19)]))
+	v81 := (unsafe.String(unsafe.SliceData(v78), len(v78)))
+	return v81
 }
 
 func GenFilesByName(v0 []string) []uint32 {
@@ -290,7 +292,8 @@ func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, 
 			v95 := ([]byte((v38[v60].Name())))
 			var v97 string
 			if (utf8.Valid(v95)) {
-				v97 = (string(v95))
+				v98 := (unsafe.String(unsafe.SliceData(v95), len(v95)))
+				v97 = v98
 			} else {
 				v97 = ""
 			}
@@ -585,7 +588,7 @@ func GenPathDevice(v0 []byte) bool {
 			v61 = false
 			break
 		}
-		v75 := oroGentbl72f46b3a68f7d19c___byte
+		v75 := oroGentbl72f46b3a68f7d19c___byte[:]
 		if (int(v75[v62]) == 32) {
 			if (v64 && (v63 == v27)) {
 				v61 = true
@@ -605,7 +608,7 @@ func GenPathDevice(v0 []byte) bool {
 				} else {
 					v110 = v100
 				}
-				v115 := oroGentbl72f46b3a68f7d19c___byte
+				v115 := oroGentbl72f46b3a68f7d19c___byte[:]
 				v97 = (v110 == int(v115[v62]))
 			} else {
 				v97 = false
@@ -774,7 +777,8 @@ func GenTextLower(v0 string) string {
 		v3[v4] = byte(e3)
 	}
 	if (utf8.Valid(v3)) {
-		return (string(v3))
+		v21 := (unsafe.String(unsafe.SliceData(v3), len(v3)))
+		return v21
 	}
 	panic("text.lower: a text that is none")
 }
@@ -788,7 +792,8 @@ func GenTextPart(v0 []byte, v1 int, v2 int) string {
 		v7[v8] = byte(e7)
 	}
 	if (utf8.Valid(v7)) {
-		return (string(v7))
+		v15 := (unsafe.String(unsafe.SliceData(v7), len(v7)))
+		return v15
 	}
 	panic("a text cut inside a character")
 }
@@ -809,7 +814,8 @@ func GenTime(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v7 int) str
 		v11[v12] = byte(e11)
 	}
 	if (utf8.Valid(v11)) {
-		return (string(v11))
+		v22 := (unsafe.String(unsafe.SliceData(v11), len(v11)))
+		return v22
 	}
 	return ""
 }

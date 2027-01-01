@@ -5,10 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentblb9589506dafe02ed___byte = []byte{1, 1, 2, 3, 3, 4, 5, 5, 5, 6, 9}
+var oroGentblb9589506dafe02ed___byte = [11]byte{1, 1, 2, 3, 3, 4, 5, 5, 5, 6, 9}
 
 func GenMain() {
-	v6 := oroGentblb9589506dafe02ed___byte
+	v6 := oroGentblb9589506dafe02ed___byte[:]
 	var v8 int = 0
 	for ; ; v8 = (v8 + 1) {
 		if (v8 < len(v6)) {

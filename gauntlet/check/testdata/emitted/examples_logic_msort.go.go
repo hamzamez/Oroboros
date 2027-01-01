@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbld198a4c5d67b3be2___byte = []byte{5, 3, 9, 1, 4, 1, 8}
+var oroGentbld198a4c5d67b3be2___byte = [7]byte{5, 3, 9, 1, 4, 1, 8}
 
 func GenMain() {
 	v1 := make([]byte, 7)
@@ -15,7 +15,7 @@ func GenMain() {
 		if (v4 >= 7) {
 			break
 		}
-		v12 := oroGentbld198a4c5d67b3be2___byte
+		v12 := oroGentbld198a4c5d67b3be2___byte[:]
 		v5[v4] = byte(int(v12[v4]))
 		continue
 	}

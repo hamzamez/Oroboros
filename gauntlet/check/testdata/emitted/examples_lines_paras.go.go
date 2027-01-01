@@ -8,7 +8,7 @@ import "flag"
 import "fmt"
 import "os"
 
-var oroGentble4bda3b7c30449d7___byte = []byte{10, 10}
+var oroGentble4bda3b7c30449d7___byte = [2]byte{10, 10}
 
 func GenMain() {
 	v3 := (flag.Bool("v", false, "the paragraphs that have not the word"))
@@ -37,7 +37,7 @@ func GenMain() {
 				}
 				break
 			}
-			v43 := oroGentble4bda3b7c30449d7___byte
+			v43 := oroGentble4bda3b7c30449d7___byte[:]
 			v44 := int(bytes.Index(v22[v26:len(v22)], v43))
 			var v47 int
 			var v48 int

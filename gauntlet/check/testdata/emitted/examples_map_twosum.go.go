@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl6438c6476a663ead___byte = []byte{2, 7, 11, 15, 1, 8}
+var oroGentbl6438c6476a663ead___byte = [6]byte{2, 7, 11, 15, 1, 8}
 
 func GenMain() {
 	v1 := make(map[int]int, 16)
@@ -15,7 +15,7 @@ func GenMain() {
 	var v10 int = -1
 	for ; ; v7 = (v7 + 1) {
 		if ((v7 < 6) && ((v7 < 16) && (v9 < 0))) {
-			v30 := oroGentbl6438c6476a663ead___byte
+			v30 := oroGentbl6438c6476a663ead___byte[:]
 			v35, ok34 := v8[(9 - int(v30[v7]))]
 			v34 := 1
 			if ok34 {
@@ -28,7 +28,7 @@ func GenMain() {
 			} else {
 				v38, v39 = v9, v10
 			}
-			v42 := oroGentbl6438c6476a663ead___byte
+			v42 := oroGentbl6438c6476a663ead___byte[:]
 			v8[int(v42[v7])] = v7
 			v9, v10 = v38, v39
 			continue
@@ -48,7 +48,7 @@ func GenMain() {
 			var v70 int = -1
 			for ; ; v67 = (v67 + 1) {
 				if ((v67 < 6) && ((v67 < 16) && (v69 < 0))) {
-					v90 := oroGentbl6438c6476a663ead___byte
+					v90 := oroGentbl6438c6476a663ead___byte[:]
 					v94, ok93 := v68[(v55 - int(v90[v67]))]
 					v93 := 1
 					if ok93 {
@@ -61,7 +61,7 @@ func GenMain() {
 					} else {
 						v97, v98 = v69, v70
 					}
-					v101 := oroGentbl6438c6476a663ead___byte
+					v101 := oroGentbl6438c6476a663ead___byte[:]
 					v68[int(v101[v67])] = v67
 					v69, v70 = v97, v98
 					continue
@@ -82,8 +82,8 @@ func GenMain() {
 							if (v120 < v109) {
 								var v127 bool
 								if (v120 < 6) {
-									v129 := oroGentbl6438c6476a663ead___byte
-									v131 := oroGentbl6438c6476a663ead___byte
+									v129 := oroGentbl6438c6476a663ead___byte[:]
+									v131 := oroGentbl6438c6476a663ead___byte[:]
 									v127 = (!((int(v129[v120]) + int(v131[v109])) == v55))
 								} else {
 									v127 = false
@@ -112,8 +112,8 @@ func GenMain() {
 						if (v163 < v109) {
 							var v170 bool
 							if (v163 < 6) {
-								v172 := oroGentbl6438c6476a663ead___byte
-								v174 := oroGentbl6438c6476a663ead___byte
+								v172 := oroGentbl6438c6476a663ead___byte[:]
+								v174 := oroGentbl6438c6476a663ead___byte[:]
 								v170 = (!((int(v172[v163]) + int(v174[v109])) == v55))
 							} else {
 								v170 = false

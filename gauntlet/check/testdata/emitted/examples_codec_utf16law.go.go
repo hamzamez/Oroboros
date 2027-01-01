@@ -165,6 +165,8 @@ func GenMain() {
 			v472[((2 * v471) + 1)] = byte(int(v454[(int(v420[v471]) & 15)]))
 			continue
 		}
+		v509 := (unsafe.String(unsafe.SliceData(v314), len(v314)))
+		v514 := (unsafe.String(unsafe.SliceData(v472), len(v472)))
 		v522 := ([]byte(nil))
 		var v525 int = 0
 		var v523 int
@@ -205,7 +207,7 @@ func GenMain() {
 		} else {
 			v621 = "no text"
 		}
-		fmt.Println((((((string(v314[0:(0)+(len(v314))])) + " ") + (string(v472[0:(0)+(len(v472))]))) + " ") + v621))
+		fmt.Println(((((v509 + " ") + v514) + " ") + v621))
 		continue
 	}
 	fmt.Println("no text")

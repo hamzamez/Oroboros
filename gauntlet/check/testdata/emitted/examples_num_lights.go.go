@@ -7,8 +7,8 @@ import "math/big"
 import "math/bits"
 import "strconv"
 
-var oroGentbl2b532106304da6cc___byte = []byte{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
-var oroGentblb3a89ee99da0c6ed___byte = []byte{2, 9, 4, 7}
+var oroGentbl2b532106304da6cc___byte = [12]byte{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
+var oroGentblb3a89ee99da0c6ed___byte = [4]byte{2, 9, 4, 7}
 
 func GenMain() {
 	var v1 int = 2
@@ -209,9 +209,9 @@ func GenMain() {
 										v309 = 0
 										break
 									}
-									v318 := oroGentbl2b532106304da6cc___byte
+									v318 := oroGentbl2b532106304da6cc___byte[:]
 									if ((v296 % int(v318[v310])) == 0) {
-										v324 := oroGentbl2b532106304da6cc___byte
+										v324 := oroGentbl2b532106304da6cc___byte[:]
 										v309 = int(v324[v310])
 										break
 									}
@@ -241,7 +241,7 @@ func GenMain() {
 												v372 = true
 												break
 											}
-											v381 := oroGentbl2b532106304da6cc___byte
+											v381 := oroGentbl2b532106304da6cc___byte[:]
 											var v385 int = int(v381[v373])
 											var v386 int = v353
 											var v387 int = 1
@@ -341,7 +341,7 @@ func GenMain() {
 										v541 = 0
 										break
 									}
-									v550 := oroGentbl2b532106304da6cc___byte
+									v550 := oroGentbl2b532106304da6cc___byte[:]
 									v551 := int(v550[v542])
 									v553 := ((v551 < v296) && (v296 == ((v296 / v551) * v551)))
 									if v553 {
@@ -507,7 +507,7 @@ func GenMain() {
 			break
 		}
 		v836 := v821[v828]
-		v837 := oroGentblb3a89ee99da0c6ed___byte
+		v837 := oroGentblb3a89ee99da0c6ed___byte[:]
 		v838 := int(v837[v828])
 		v839 := ([]byte(v836))
 		var v842 int = 0

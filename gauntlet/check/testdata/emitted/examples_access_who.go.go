@@ -2,19 +2,21 @@
 
 package gauntlet
 
+import "bytes"
 import "fmt"
 import "time"
 import "unicode/utf8"
+import "unsafe"
 
-var oroGentbl1a0fab9651a7fe65___byte = []byte{0, 0, 0, 0, 0, 0}
-var oroGentbl3b8dba91d8b36a5___byte = []byte{4, 7, 0, 1, 0, 2}
-var oroGentbl532a1acb0716cfd9___byte = []byte{0, 0, 0, 0, 0, 0, 0}
-var oroGentbl53cfc6497b9d8be5___byte = []byte{0, 1, 0, 1, 0, 0}
-var oroGentbl720286c1e7bf0065___byte = []byte{1, 2, 1, 2, 1, 1}
-var oroGentbl7fbfc07b4bcf299___byte = []byte{0}
-var oroGentbla51d3a221862eba5___byte = []byte{2, 0, 0, 0, 0, 2}
-var oroGentblbd13f74bd7532167___byte = []byte{0, 2, 0, 0, 2, 2}
-var oroGentblc500e6f7367f0ebd___byte = []byte{0, 2, 4, 4, 6}
+var oroGentbl1a0fab9651a7fe65___byte = [6]byte{0, 0, 0, 0, 0, 0}
+var oroGentbl3b8dba91d8b36a5___byte = [6]byte{4, 7, 0, 1, 0, 2}
+var oroGentbl532a1acb0716cfd9___byte = [7]byte{0, 0, 0, 0, 0, 0, 0}
+var oroGentbl53cfc6497b9d8be5___byte = [6]byte{0, 1, 0, 1, 0, 0}
+var oroGentbl720286c1e7bf0065___byte = [6]byte{1, 2, 1, 2, 1, 1}
+var oroGentbl7fbfc07b4bcf299___byte = [1]byte{0}
+var oroGentbla51d3a221862eba5___byte = [6]byte{2, 0, 0, 0, 0, 2}
+var oroGentblbd13f74bd7532167___byte = [6]byte{0, 2, 0, 0, 2, 2}
+var oroGentblc500e6f7367f0ebd___byte = [5]byte{0, 2, 4, 4, 6}
 
 func GenAfter(v0 []int, v1 []int) []int {
 	v14h, v15 := GenRelationCompose(v0, v1)
@@ -68,41 +70,38 @@ func GenCalendarMoment(v0 int, v1 int, v2 int, v3 int, v4 int, v5 int, v6 int, v
 	return (((((((int(GenCalendarDays(v7, v3, v0)) * 24) + v1) * 60) + v2) * 60000) + (v5 * 1000)) + v4)
 }
 
-func GenCalendarNumber(v0 []byte, v1 int, v2 int) int {
-	v9h, v10h := GenIntReadIn(v0, v1, v2)
-	v9 := int(v9h)
-	v10 := int(v10h)
-	if (v9 == 0) {
-		return v10
-	}
-	return -1
-}
-
 func GenCalendarRead(v0 string) (int, int, int, int, int, int, int, int, int) {
 	v1 := ([]byte(v0))
 	v2 := len(v1)
 	if (((!(v2 == 10)) && (!(v2 == 19))) || ((!(int(v1[4]) == 45)) || (!(int(v1[7]) == 45)))) {
 		return 1, 0, 0, 0, 0, 0, 0, 0, 0
 	}
-	v59 := int(GenCalendarNumber(v1, 0, 4))
-	v62 := int(GenCalendarNumber(v1, 5, 7))
-	v65 := int(GenCalendarNumber(v1, 8, 10))
-	var v68 int
-	var v69 int
-	var v70 int
+	v58 := int(GenCalendarTwo(v1, 0))
+	v60 := int(GenCalendarTwo(v1, 2))
+	var v63 int
+	if (v60 < 0) {
+		v63 = -1
+	} else {
+		v63 = ((100 * v58) + v60)
+	}
+	v71 := int(GenCalendarTwo(v1, 5))
+	v73 := int(GenCalendarTwo(v1, 8))
+	var v76 int
+	var v77 int
+	var v78 int
 	if (v2 == 10) {
-		v68, v69, v70 = 0, 0, 0
+		v76, v77, v78 = 0, 0, 0
 	} else {
 		if ((int(v1[10]) == 32) && ((int(v1[13]) == 58) && (int(v1[16]) == 58))) {
-			v68, v69, v70 = int(GenCalendarNumber(v1, 11, 13)), int(GenCalendarNumber(v1, 14, 16)), int(GenCalendarNumber(v1, 17, 19))
+			v76, v77, v78 = int(GenCalendarTwo(v1, 11)), int(GenCalendarTwo(v1, 14)), int(GenCalendarTwo(v1, 17))
 		} else {
-			v68, v69, v70 = -1, -1, -1
+			v76, v77, v78 = -1, -1, -1
 		}
 	}
-	if ((!(GenCalendarReal(v59, v62, v65))) || ((v68 < 0) || ((v68 > 23) || ((v69 < 0) || ((v69 > 59) || ((v70 < 0) || (v70 > 59))))))) {
+	if ((!(GenCalendarReal(v63, v71, v73))) || ((v76 < 0) || ((v76 > 23) || ((v77 < 0) || ((v77 > 59) || ((v78 < 0) || (v78 > 59))))))) {
 		return 1, 0, 0, 0, 0, 0, 0, 0, 0
 	}
-	return 0, v65, v68, v69, v62, 0, v70, int(GenCalendarWeekday(v59, v62, v65)), v59
+	return 0, v73, v76, v77, v71, 0, v78, int(GenCalendarWeekday(v63, v71, v73)), v63
 }
 
 func GenCalendarReal(v0 int, v1 int, v2 int) bool {
@@ -110,6 +109,15 @@ func GenCalendarReal(v0 int, v1 int, v2 int) bool {
 		return false
 	}
 	return (v2 <= int(GenCalendarLength(v0, v1)))
+}
+
+func GenCalendarTwo(v0 []byte, v1 int) int {
+	v8 := (int(v0[v1]) - 48)
+	v13 := (int(v0[(v1 + 1)]) - 48)
+	if ((v8 < 0) || ((v8 > 9) || ((v13 < 0) || (v13 > 9)))) {
+		return -1
+	}
+	return ((10 * v8) + v13)
 }
 
 func GenCalendarWeekday(v0 int, v1 int, v2 int) int {
@@ -136,43 +144,6 @@ func GenFollows(v0 []int, v1 []int) []int {
 		return (GenNextRulesRows(v51, 2))
 	}
 	panic("more follows from the policy than there is room for")
-}
-
-func GenIntNatural(v0 []byte, v1 int, v2 int) (int, int) {
-	if (v1 >= v2) {
-		return 1, 0
-	}
-	var v19 int = v1
-	var v20 int = 0
-	var v17 int
-	var v18 int
-	for ; ; v19 = (v19 + 1) {
-		if (v19 >= v2) {
-			v17, v18 = 0, v20
-			break
-		}
-		v35 := (int(v0[v19]) - 48)
-		if ((v35 < 0) || ((v35 > 9) || ((v20 > 999) || ((v20 == 999) && (v35 > 9))))) {
-			v17, v18 = 1, 0
-			break
-		}
-		v20 = ((v20 * 10) + v35)
-		continue
-	}
-	return v17, v18
-}
-
-func GenIntReadIn(v0 []byte, v1 int, v2 int) (int, int) {
-	v9h, v10h := GenIntNatural(v0, v1, v2)
-	v9 := int(v9h)
-	v10 := int(v10h)
-	if (v9 == 1) {
-		return 1, 0
-	}
-	if (v10 < 0) {
-		return 1, 0
-	}
-	return 0, v10
 }
 
 func GenLasts(v0 string, v1 int) bool {
@@ -346,9 +317,9 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 		v213 := int(v194[(2 * v191)])
 		v218 := int(v194[((2 * v191) + 1)])
 		v219 := int(v193[v191])
-		v222 := oroGentblc500e6f7367f0ebd___byte
+		v222 := oroGentblc500e6f7367f0ebd___byte[:]
 		v223 := int(v222[(v219 + 1)])
-		v224 := oroGentblc500e6f7367f0ebd___byte
+		v224 := oroGentblc500e6f7367f0ebd___byte[:]
 		var v233 int = int(v224[v219])
 		v234 := v192
 		v235 := v193
@@ -361,16 +332,16 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 			if (v233 >= v223) {
 				break
 			}
-			v249 := oroGentbl1a0fab9651a7fe65___byte
+			v249 := oroGentbl1a0fab9651a7fe65___byte[:]
 			if ((int(v249[v233]) == 1) && (!(v213 == v218))) {
 				continue
 			}
-			v270 := oroGentbl1a0fab9651a7fe65___byte
+			v270 := oroGentbl1a0fab9651a7fe65___byte[:]
 			var v274 int
 			if (int(v270[v233]) == 0) {
 				v274 = 1073741824
 			} else {
-				v279 := oroGentbl1a0fab9651a7fe65___byte
+				v279 := oroGentbl1a0fab9651a7fe65___byte[:]
 				v274 = int(v238[(((v7 * v213) + int(v279[v233])) - 1)])
 			}
 			var v292 int = v274
@@ -397,19 +368,19 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 				} else {
 					v335 = int(v296[(v292 - 1)])
 				}
-				v342 := oroGentbl3b8dba91d8b36a5___byte
+				v342 := oroGentbl3b8dba91d8b36a5___byte[:]
 				var v346 int
 				if (int(v342[v233]) == 0) {
 					v346 = 1073741824
 				} else {
-					v350 := oroGentbl53cfc6497b9d8be5___byte
+					v350 := oroGentbl53cfc6497b9d8be5___byte[:]
 					var v354 int
 					if (int(v350[v233]) == 0) {
 						v354 = v213
 					} else {
 						v354 = v318
 					}
-					v358 := oroGentbl3b8dba91d8b36a5___byte
+					v358 := oroGentbl3b8dba91d8b36a5___byte[:]
 					v346 = int(v297[(((v7 * v354) + int(v358[v233])) - 1)])
 				}
 				var v371 int = v346
@@ -436,9 +407,9 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 					} else {
 						v423 = int(v375[(v371 - 1)])
 					}
-					v432 := oroGentbl532a1acb0716cfd9___byte
+					v432 := oroGentbl532a1acb0716cfd9___byte[:]
 					v433 := int(v432[(v233 + 1)])
-					v434 := oroGentbl532a1acb0716cfd9___byte
+					v434 := oroGentbl532a1acb0716cfd9___byte[:]
 					var v437 int = int(v434[v233])
 					var v436 bool
 					for ; ; v437 = (v437 + 1) {
@@ -446,8 +417,8 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 							v436 = true
 							break
 						}
-						v444 := oroGentbl7fbfc07b4bcf299___byte
-						v446 := oroGentbl7fbfc07b4bcf299___byte
+						v444 := oroGentbl7fbfc07b4bcf299___byte[:]
+						v446 := oroGentbl7fbfc07b4bcf299___byte[:]
 						v447 := int(v446[v437])
 						var v450 int
 						if (v447 == 0) {
@@ -461,7 +432,7 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 							}
 							v450 = v455
 						}
-						v458 := oroGentbl7fbfc07b4bcf299___byte
+						v458 := oroGentbl7fbfc07b4bcf299___byte[:]
 						v459 := int(v458[v437])
 						var v462 int
 						if (v459 == 0) {
@@ -487,9 +458,9 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 						break
 					}
 					if v436 {
-						v485 := oroGentblbd13f74bd7532167___byte
+						v485 := oroGentblbd13f74bd7532167___byte[:]
 						v486 := int(v485[v233])
-						v487 := oroGentbla51d3a221862eba5___byte
+						v487 := oroGentbla51d3a221862eba5___byte[:]
 						v488 := int(v487[v233])
 						var v491 int
 						if (v488 == 0) {
@@ -503,7 +474,7 @@ func GenNextRulesFollow(v0 int, v1 []int, v2 int) (int, []int) {
 							}
 							v491 = v496
 						}
-						v499 := oroGentbl720286c1e7bf0065___byte
+						v499 := oroGentbl720286c1e7bf0065___byte[:]
 						v500 := int(v499[v233])
 						var v503 int
 						if (v500 == 0) {
@@ -1693,55 +1664,41 @@ func GenSplitCut(v0 string, v1 string) []string {
 		}
 		continue
 	}
-	var v74 int = 0
-	var v75 int = 0
-	for ; ; v74 = (v74 + 1) {
-		if (v74 >= len(v35)) {
-			break
-		}
-		var v94 int
-		if (int(v35[v74]) == 1) {
-			v94 = (v75 + 1)
-		} else {
-			v94 = v75
-		}
-		v75 = v94
-		continue
-	}
-	if (v75 > 2147483638) {
+	v72 := int(bytes.Count(v35, []byte{byte(1)}))
+	if (v72 > 2147483638) {
 		panic("split.cut: more pieces than a table holds on every target")
 	}
-	v109 := (v75 + 1)
-	v110 := make([]string, v109)
-	var v113 int = 0
-	v114 := v110
-	for ; ; v113 = (v113 + 1) {
-		if (v113 >= v109) {
+	v83 := (v72 + 1)
+	v84 := make([]string, v83)
+	var v87 int = 0
+	v88 := v84
+	for ; ; v87 = (v87 + 1) {
+		if (v87 >= v83) {
 			break
 		}
-		v114[v113] = ""
+		v88[v87] = ""
 		continue
 	}
-	var v128 int = 0
-	var v129 int = 0
-	var v130 int = 0
-	v131 := v114
+	var v102 int = 0
+	var v103 int = 0
+	var v104 int = 0
+	v105 := v88
 	for {
-		if (v128 >= v9) {
-			v147 := (GenTextPart(v7, v129, v9))
-			v131[v130] = v147
+		if (v102 >= v9) {
+			v121 := (GenTextPart(v7, v103, v9))
+			v105[v104] = v121
 			break
 		}
-		if ((int(v35[v128]) == 1) && ((v128 <= (v9 - v10)) && (v10 > 0))) {
-			v173 := (GenTextPart(v7, v129, v128))
-			v131[v130] = v173
-			v128, v129, v130 = (v128 + v10), (v128 + v10), (v130 + 1)
+		if ((int(v35[v102]) == 1) && ((v102 <= (v9 - v10)) && (v10 > 0))) {
+			v147 := (GenTextPart(v7, v103, v102))
+			v105[v104] = v147
+			v102, v103, v104 = (v102 + v10), (v102 + v10), (v104 + 1)
 			continue
 		}
-		v128 = (v128 + 1)
+		v102 = (v102 + 1)
 		continue
 	}
-	return v131
+	return v105
 }
 
 func GenSplitHere(v0 []byte, v1 []byte, v2 int) bool {
@@ -1791,7 +1748,8 @@ func GenTextPart(v0 []byte, v1 int, v2 int) string {
 		v10[v11] = byte(e10)
 	}
 	if (utf8.Valid(v10)) {
-		return (string(v10))
+		v15 := (unsafe.String(unsafe.SliceData(v10), len(v10)))
+		return v15
 	}
 	panic("a text cut inside a character")
 }

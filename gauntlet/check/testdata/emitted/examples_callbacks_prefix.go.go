@@ -6,13 +6,13 @@ import "fmt"
 import "slices"
 import "strconv"
 
-var oroGentbl311f1f779b764a8b___int = []int{3, 1, 4, 1, 5, 8, 2, 6}
-var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
+var oroGentbl311f1f779b764a8b___int = [8]int{3, 1, 4, 1, 5, 8, 2, 6}
+var oroGentbl911ffed8f0b744f2___int = [8]int{3, 1, 4, 1, 5, 9, 2, 6}
 
 func GenMain() {
 	var v3c int
-	v0 := oroGentbl911ffed8f0b744f2___int
-	v1 := oroGentbl311f1f779b764a8b___int
+	v0 := oroGentbl911ffed8f0b744f2___int[:]
+	v1 := oroGentbl311f1f779b764a8b___int[:]
 	v3c = 0
 	v3 := &v3c
 	v4 := func(v5 int, v6 int) bool {

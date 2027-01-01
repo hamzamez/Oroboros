@@ -180,46 +180,46 @@ func GenMain() int {
 					v168, v169 = (v168 - 1), (v169 >> 4)
 					continue
 				}
-				v193 := (string(v170[0:(0)+(v134)]))
-				v194 := ([]byte(v193))
-				var v198 int = 0
+				v194 := (unsafe.String(unsafe.SliceData(v170), len(v170)))
+				v195 := ([]byte(v194))
 				var v199 int = 0
-				for ; ; v198 = (v198 + 1) {
-					if (v198 >= len(v194)) {
+				var v200 int = 0
+				for ; ; v199 = (v199 + 1) {
+					if (v199 >= len(v195)) {
 						break
 					}
-					if ((int(v194[v198]) >= 128) && (int(v194[v198]) < 192)) {
+					if ((int(v195[v199]) >= 128) && (int(v195[v199]) < 192)) {
 						continue
 					}
-					v199 = (v199 + 1)
+					v200 = (v200 + 1)
 					continue
 				}
-				v227 := (8 - v199)
-				var v230 string
-				if (v227 <= 0) {
-					v230 = v193
+				v228 := (8 - v200)
+				var v231 string
+				if (v228 <= 0) {
+					v231 = v194
 				} else {
-					v234 := ([]byte(nil))
-					var v236 int = v227
-					var v235 string
+					v235 := ([]byte(nil))
+					var v237 int = v228
+					var v236 string
 					for {
-						if (v236 < 0) {
-							v241 := (unsafe.String(unsafe.SliceData(v234), len(v234)))
-							v235 = v241
+						if (v237 < 0) {
+							v242 := (unsafe.String(unsafe.SliceData(v235), len(v235)))
+							v236 = v242
 							break
 						}
-						if (v236 == 0) {
-							v234 = append(v234, v193...)
-							v236 = (v236 - 1)
+						if (v237 == 0) {
+							v235 = append(v235, v194...)
+							v237 = (v237 - 1)
 							continue
 						}
-						v234 = append(v234, "0"...)
-						v236 = (v236 - 1)
+						v235 = append(v235, "0"...)
+						v237 = (v237 - 1)
 						continue
 					}
-					v230 = v235
+					v231 = v236
 				}
-				fmt.Println((((((v230 + " ") + v40) + "  |") + v41) + "|"))
+				fmt.Println((((((v231 + " ") + v40) + "  |") + v41) + "|"))
 				continue
 			}
 			return 0

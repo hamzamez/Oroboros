@@ -6,8 +6,8 @@ import "fmt"
 import "unicode/utf8"
 import "unsafe"
 
-var oroGentbl91cc7f34c694f726___byte = []byte{90, 109, 57, 33}
-var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
+var oroGentbl91cc7f34c694f726___byte = [4]byte{90, 109, 57, 33}
+var oroGentblea3e057b8ddbbcc9___byte = [6]byte{102, 111, 111, 98, 97, 114}
 
 func GenBase64Digit(v0 int, v1 int) int {
 	if ((97 <= v0) && (v0 <= 122)) {
@@ -142,7 +142,7 @@ func GenMain() {
 		v6 := make([]byte, n6)
 		for v7 := 0; v7 < n6; v7++ {
 			var e6 int
-			v8 := oroGentblea3e057b8ddbbcc9___byte
+			v8 := oroGentblea3e057b8ddbbcc9___byte[:]
 			e6 = int(v8[v7])
 			v6[v7] = byte(e6)
 		}
@@ -241,7 +241,7 @@ func GenMain() {
 		fmt.Println((((("\"" + (GenText((GenBase64Encode(v6))))) + "\" \"") + v370) + "\""))
 		continue
 	}
-	v391 := oroGentbl91cc7f34c694f726___byte
+	v391 := oroGentbl91cc7f34c694f726___byte[:]
 	var n397 int = 256
 	v397 := make([]byte, n397)
 	for v398 := 0; v398 < n397; v398++ {

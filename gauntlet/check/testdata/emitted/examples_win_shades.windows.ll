@@ -1003,7 +1003,7 @@ entry:
   %v6 = and i64 %v4, 255
   %v8 = ashr i64 %v0, 16
   %v10 = and i64 %v8, 255
-  %v11 = call ptr @"hex.encode~653ea350b6"(i64 %v2, i64 %v6, i64 %v10)
+  %v11 = call ptr @"hex.encode~26fd72a910"(i64 %v2, i64 %v6, i64 %v10)
   %v25 = getelementptr i8, ptr %v11, i64 0
   ret ptr %v25
 }
@@ -1093,12 +1093,12 @@ entry:
   ret ptr %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~b6ac79e5e1"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~b9dd6cc00a"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s14 = alloca i64
   %.s15 = alloca ptr
   %.s19 = alloca ptr
-  %v6 = call ptr @term.lang.allocate(i64 6, i64 1)
+  %v6 = call ptr @term.lang.allocate_raw(i64 6, i64 1)
   store i64 6, ptr %v6
   %v11 = call ptr @term.lang.allocate_raw(i64 3, i64 1)
   store i64 3, ptr %v11
@@ -1170,7 +1170,7 @@ entry:
   ret ptr %v13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~653ea350b6"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~26fd72a910"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s14 = alloca i64
@@ -1232,7 +1232,7 @@ entry:
   store i64 %.k33, ptr %.s19
   br label %.tab20
 .tabdone23:
-  %v17 = call ptr @"hex.encode_by~b6ac79e5e1"(i64 %v0, i64 %v1, i64 %v2, ptr %v5)
+  %v17 = call ptr @"hex.encode_by~b9dd6cc00a"(i64 %v0, i64 %v1, i64 %v2, ptr %v5)
   ret ptr %v17
 }
 

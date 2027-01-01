@@ -57,7 +57,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbl7a73afa1cd639d8___byte = []byte{0, 1, 0}
+var oroGentbl7a73afa1cd639d8___byte = [3]byte{0, 1, 0}
 
 func GenMain() {
 	v0 := (os.Args)
@@ -400,7 +400,7 @@ func GenMain() {
 						}
 						v599 := ((v571 * 3) + v587)
 						v602 := (v543[v587] - v503[v599])
-						v603 := oroGentbl7a73afa1cd639d8___byte
+						v603 := oroGentbl7a73afa1cd639d8___byte[:]
 						v604 := int(v603[v587])
 						if (v604 == 0) {
 							v613 := uint64(0)

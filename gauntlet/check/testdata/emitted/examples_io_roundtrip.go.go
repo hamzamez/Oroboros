@@ -57,7 +57,7 @@ func oroGentext(s string) string {
 	return string(b)
 }
 
-var oroGentbla01866170374b0ae___byte = []byte{104, 105, 32, 226, 130, 172, 10}
+var oroGentbla01866170374b0ae___byte = [7]byte{104, 105, 32, 226, 130, 172, 10}
 
 func GenMain() int {
 	v0 := (os.Args)
@@ -74,7 +74,7 @@ func GenMain() int {
 		return 1
 	}
 	v16 := v2[1]
-	v17 := oroGentbla01866170374b0ae___byte
+	v17 := oroGentbla01866170374b0ae___byte[:]
 	v19 := (os.WriteFile(v16, v17, os.FileMode(438)))
 	if (v19 == nil) {
 		v24, v25 := os.ReadFile(v16)

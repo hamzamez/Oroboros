@@ -6,8 +6,8 @@ import "fmt"
 import "unicode/utf8"
 import "unsafe"
 
-var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
-var oroGentblf312c20715fce3b1___byte = []byte{77, 49, 88, 87, 54, 61, 61, 61}
+var oroGentblea3e057b8ddbbcc9___byte = [6]byte{102, 111, 111, 98, 97, 114}
+var oroGentblf312c20715fce3b1___byte = [8]byte{77, 49, 88, 87, 54, 61, 61, 61}
 
 func GenBase32Digit(v0 int) int {
 	if ((65 <= v0) && (v0 <= 90)) {
@@ -179,7 +179,7 @@ func GenMain() {
 		v6 := make([]byte, n6)
 		for v7 := 0; v7 < n6; v7++ {
 			var e6 int
-			v8 := oroGentblea3e057b8ddbbcc9___byte
+			v8 := oroGentblea3e057b8ddbbcc9___byte[:]
 			e6 = int(v8[v7])
 			v6[v7] = byte(e6)
 		}
@@ -876,7 +876,7 @@ func GenMain() {
 		fmt.Println((((((("\"" + (GenText((GenBase32Encode(v6))))) + "\" \"") + v2118) + "\" \"") + v2138) + "\""))
 		continue
 	}
-	v2159 := oroGentblf312c20715fce3b1___byte
+	v2159 := oroGentblf312c20715fce3b1___byte[:]
 	var n2161 int = 256
 	v2161 := make([]byte, n2161)
 	for v2162 := 0; v2162 < n2161; v2162++ {

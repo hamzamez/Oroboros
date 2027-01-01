@@ -3055,7 +3055,7 @@ entry:
   %v8 = udiv i64 %v0, 256
   %v10 = and i64 %v8, 255
   %v12 = and i64 %v0, 255
-  %v13 = call ptr @"hex.encode~0f688707ee"(i64 %v2, i64 %v6, i64 %v10, i64 %v12)
+  %v13 = call ptr @"hex.encode~f86c6bfbc7"(i64 %v2, i64 %v6, i64 %v10, i64 %v12)
   %v27 = getelementptr i8, ptr %v13, i64 0
   %v29 = call ptr @"lang.cat~6242a0cb30"(ptr %v27, ptr %v13)
   ret ptr %v29
@@ -3504,12 +3504,12 @@ entry:
   ret { i64, ptr } %.r13
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~f9d052ef19"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, i64 range(i64 0, 256) %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode_by~51632ee351"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, i64 range(i64 0, 256) %v3, ptr nonnull dereferenceable(8) align 8 %v4) #0 {
 entry:
   %.s17 = alloca i64
   %.s18 = alloca ptr
   %.s22 = alloca ptr
-  %v7 = call ptr @term.lang.allocate(i64 8, i64 1)
+  %v7 = call ptr @term.lang.allocate_raw(i64 8, i64 1)
   store i64 8, ptr %v7
   %v12 = call ptr @term.lang.allocate_raw(i64 4, i64 1)
   store i64 4, ptr %v12
@@ -3585,7 +3585,7 @@ entry:
   ret ptr %v14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~0f688707ee"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, i64 range(i64 0, 256) %v3) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex.encode~f86c6bfbc7"(i64 range(i64 0, 256) %v0, i64 range(i64 0, 256) %v1, i64 range(i64 0, 256) %v2, i64 range(i64 0, 256) %v3) #0 {
 entry:
   %.s4 = alloca i64
   %.s14 = alloca i64
@@ -3647,7 +3647,7 @@ entry:
   store i64 %.k33, ptr %.s19
   br label %.tab20
 .tabdone23:
-  %v18 = call ptr @"hex.encode_by~f9d052ef19"(i64 %v0, i64 %v1, i64 %v2, i64 %v3, ptr %v6)
+  %v18 = call ptr @"hex.encode_by~51632ee351"(i64 %v0, i64 %v1, i64 %v2, i64 %v3, ptr %v6)
   ret ptr %v18
 }
 

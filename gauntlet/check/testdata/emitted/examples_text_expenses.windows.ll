@@ -8326,7 +8326,7 @@ entry:
   br label %.head74
 .exit75:
   %v113 = load ptr, ptr %.s82
-  %v152 = call i64 @"occurs.count~7817c87739"(ptr %v113)
+  %v152 = call i64 @"occurs/each.count~7817c87739"(ptr %v113)
   %v154 = icmp samesign sgt i64 %v152, 2147483638
   br i1 %v154, label %.then105, label %.else106
 .then105:
@@ -67500,7 +67500,7 @@ entry:
   ret ptr %v42
 }
 
-define internal range(i64 0, 1099511627777) i64 @"occurs.count~7817c87739"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 1099511627777) i64 @"occurs/each.count~7817c87739"(ptr noalias nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64

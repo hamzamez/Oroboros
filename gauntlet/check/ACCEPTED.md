@@ -19637,3 +19637,109 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `gauntlet/differential/cases/render.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - compiler output changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+
+## 2027-01-01 — on 7551c5d2d, with uncommitted changes
+
+**Reason:** strides: a table written several places a turn is not filled with zeros first; a text of bytes that change no more is those bytes on Go; a chain of tests of one number is a switch there, and a table of constants an array; a rounding's braces in a tail may jump; a host's integer has two ends
+
+2884 runs: 1540 emitted, 1344 refused; 33140 of 33142 integer operations bounded, 11015 of 11277 loops proven. compiler pass, differential pass, tooling pass.
+
+97 change(s):
+
+- emitted text changed — `examples/access/who.oro browser`
+- compiler output changed — `examples/access/who.oro browser`
+- emitted text changed — `examples/access/who.oro go`
+- compiler output changed — `examples/access/who.oro go`
+- emitted text changed — `examples/access/who.oro java`
+- compiler output changed — `examples/access/who.oro java`
+- emitted text changed — `examples/access/who.oro windows`
+- compiler output changed — `examples/access/who.oro windows`
+- emitted text changed — `examples/big/limbs.oro go`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/prefix.oro go`
+- emitted text changed — `examples/codec/base32law.oro go`
+- emitted text changed — `examples/codec/base64law.oro go`
+- emitted text changed — `examples/codec/codefile.oro go`
+- emitted text changed — `examples/codec/hexlaw.oro go`
+- emitted text changed — `examples/codec/hexlaw.oro windows`
+- emitted text changed — `examples/codec/huffman.oro go`
+- emitted text changed — `examples/codec/utf16law.oro go`
+- emitted text changed — `examples/codec/utf16law.oro windows`
+- emitted text changed — `examples/containers/sched.oro go`
+- emitted text changed — `examples/containers/schedule.oro go`
+- emitted text changed — `examples/files/column.oro go`
+- emitted text changed — `examples/files/copy.oro go`
+- emitted text changed — `examples/files/du.oro go`
+- compiler output changed — `examples/files/du.oro go`
+- emitted text changed — `examples/files/du.oro windows`
+- emitted text changed — `examples/files/ls.oro go`
+- emitted text changed — `examples/files/photos.oro go`
+- emitted text changed — `examples/graph/fares.oro browser`
+- emitted text changed — `examples/graph/fares.oro go`
+- emitted text changed — `examples/graph/fares.oro java`
+- emitted text changed — `examples/graph/fares.oro windows`
+- emitted text changed — `examples/graph/freight.oro browser`
+- emitted text changed — `examples/graph/freight.oro go`
+- emitted text changed — `examples/graph/freight.oro java`
+- emitted text changed — `examples/graph/freight.oro windows`
+- emitted text changed — `examples/graph/ladder.oro go`
+- emitted text changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/io/hexd.oro go`
+- emitted text changed — `examples/io/objects.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/json/fleet.oro go`
+- emitted text changed — `examples/json/peg.oro go`
+- emitted text changed — `examples/json/squeeze.oro go`
+- emitted text changed — `examples/json/tasks.oro go`
+- emitted text changed — `examples/json/why.oro go`
+- emitted text changed — `examples/lines/paras.oro go`
+- emitted text changed — `examples/logic/lookup.oro go`
+- emitted text changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/msort.oro go`
+- emitted text changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/native/report-win.oro go`
+- emitted text changed — `examples/net/pages.oro go`
+- emitted text changed — `examples/num/calc.oro go`
+- emitted text changed — `examples/num/closest.oro go`
+- emitted text changed — `examples/num/lights.oro go`
+- emitted text changed — `examples/num/period.oro go`
+- emitted text changed — `examples/num/unitless.oro go`
+- emitted text changed — `examples/processes/total.oro go`
+- emitted text changed — `examples/report/tills.oro go`
+- emitted text changed — `examples/table/sudoku.oro go`
+- emitted text changed — `examples/text/alarms.oro go`
+- emitted text changed — `examples/text/expenses.oro go`
+- compiler output changed — `examples/text/expenses.oro go`
+- emitted text changed — `examples/text/expenses.oro windows`
+- emitted text changed — `examples/types/infer.oro go`
+- emitted text changed — `examples/win/acl.oro windows`
+- emitted text changed — `examples/win/roots.oro windows`
+- emitted text changed — `examples/win/shades.oro windows`
+- emitted text changed — `examples/win/stretch.oro windows`
+- emitted text changed — `examples/win/traced.oro windows`
+- emitted text changed — `gauntlet/differential/cases/asked.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits-arm.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro go`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro go`
+- new source — `lib/occurs/each.oro browser`
+- new source — `lib/occurs/each.oro go`
+- new source — `lib/occurs/each.oro java`
+- new source — `lib/occurs/each.oro windows`
+- new source — `lib/occurs/go.oro browser`
+- new source — `lib/occurs/go.oro go`
+- new source — `lib/occurs/go.oro java`
+- new source — `lib/occurs/go.oro windows`
+- new source — `lib/occurs/java.oro browser`
+- new source — `lib/occurs/java.oro go`
+- new source — `lib/occurs/java.oro java`
+- new source — `lib/occurs/java.oro windows`
+- new source — `lib/occurs/js.oro browser`
+- new source — `lib/occurs/js.oro go`
+- new source — `lib/occurs/js.oro java`
+- new source — `lib/occurs/js.oro windows`
+- new source — `lib/occurs/windows.oro browser`
+- new source — `lib/occurs/windows.oro go`
+- new source — `lib/occurs/windows.oro java`
+- new source — `lib/occurs/windows.oro windows`

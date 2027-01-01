@@ -11,6 +11,7 @@ $_load_config_used = comdat any
 @orotblf1762ea766a0d3c6_i8 = private unnamed_addr constant { i64, [20 x i8] } { i64 20, [20 x i8] [i8 45, i8 57, i8 50, i8 50, i8 51, i8 51, i8 55, i8 50, i8 48, i8 51, i8 54, i8 56, i8 53, i8 52, i8 55, i8 55, i8 53, i8 56, i8 48, i8 56] }, align 8
 declare dllimport i32 @BeginPath(ptr)
 declare dllimport i32 @CloseFigure(ptr)
+declare dllimport i32 @DeleteDC(ptr)
 declare dllimport i32 @DeleteObject(ptr)
 declare dllimport i32 @EndPath(ptr)
 declare dllimport i32 @ExcludeClipRect(ptr, i32, i32, i32, i32)
@@ -87,16 +88,16 @@ entry:
   %.cell18 = alloca i32
   %.cell35 = alloca i32
   %.cell41 = alloca i32
-  %.st79 = alloca [8 x i8], align 4
-  %.s125 = alloca i64
-  %.s134 = alloca i1
-  %.s138 = alloca i1
+  %.st77 = alloca [8 x i8], align 4
+  %.s123 = alloca i64
+  %.s132 = alloca i1
+  %.s136 = alloca i1
+  %.s138 = alloca i64
   %.s140 = alloca i64
-  %.s142 = alloca i64
-  %.cell190 = alloca i32
-  %.cell196 = alloca i32
-  %.cell208 = alloca i32
-  %.cell214 = alloca i32
+  %.cell193 = alloca i32
+  %.cell199 = alloca i32
+  %.cell211 = alloca i32
+  %.cell217 = alloca i32
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = call ptr @CreateCompatibleDC(ptr %v0)
   %v2 = icmp eq ptr %v1, null
@@ -169,9 +170,9 @@ entry:
   call void @ExitProcess(i32 %.c46)
   unreachable
 .else27:
-  %.agg47 = call { i64, ptr } @gen_windows_windowsx_SelectBitmap(ptr %v1, ptr %v34)
-  %v61 = extractvalue { i64, ptr } %.agg47, 0
-  %v62 = extractvalue { i64, ptr } %.agg47, 1
+  %.agg47 = call { i1, ptr } @"windows/windowsx.SelectBitmap~003f51c615"(ptr %v1, ptr %v34)
+  %v61 = extractvalue { i1, ptr } %.agg47, 0
+  %v62 = extractvalue { i1, ptr } %.agg47, 1
   %.c49 = trunc i64 0 to i32
   %.c50 = trunc i64 0 to i32
   %.c51 = trunc i64 100 to i32
@@ -191,231 +192,237 @@ entry:
   %v79 = icmp eq i64 %v76, 0
   br i1 %v79, label %.then64, label %.else65
 .then64:
-  %.agg67 = call { i64, ptr } @gen_windows_windowsx_SelectBrush(ptr %v1, ptr %v71)
-  %v81 = extractvalue { i64, ptr } %.agg67, 0
-  %v82 = extractvalue { i64, ptr } %.agg67, 1
-  %.agg69 = call { i64, ptr } @gen_windows_windowsx_SelectPen(ptr %v1, ptr %v77)
-  %v83 = extractvalue { i64, ptr } %.agg69, 0
-  %v84 = extractvalue { i64, ptr } %.agg69, 1
-  %.c71 = trunc i64 10 to i32
-  %.c72 = trunc i64 10 to i32
-  %.c73 = trunc i64 30 to i32
-  %.c74 = trunc i64 20 to i32
-  %.c75 = trunc i64 16711778 to i32
-  %.c76 = call i32 @PatBlt(ptr %v1, i32 %.c71, i32 %.c72, i32 %.c73, i32 %.c74, i32 %.c75)
-  %v90 = sext i32 %.c76 to i64
-  %v92 = call i64 @gen_told(ptr %v1, ptr @.str.2)
-  %.c78 = call i32 @BeginPath(ptr %v1)
-  %v93 = sext i32 %.c78 to i64
-  store [8 x i8] zeroinitializer, ptr %.st79, align 4
-  %v94 = getelementptr i8, ptr %.st79, i64 0
-  %.c80 = trunc i64 10 to i32
-  %.c81 = trunc i64 10 to i32
-  %.c82 = call i32 @MoveToEx(ptr %v1, i32 %.c80, i32 %.c81, ptr %v94)
-  %v97 = sext i32 %.c82 to i64
-  %.c83 = trunc i64 50 to i32
+  %v81 = call i64 @"windows/windowsx.SelectBrush~97d6e56538"(ptr %v1, ptr %v71)
+  %v82 = call i64 @"windows/windowsx.SelectPen~7936a5e031"(ptr %v1, ptr %v77)
+  %.c69 = trunc i64 10 to i32
+  %.c70 = trunc i64 10 to i32
+  %.c71 = trunc i64 30 to i32
+  %.c72 = trunc i64 20 to i32
+  %.c73 = trunc i64 16711778 to i32
+  %.c74 = call i32 @PatBlt(ptr %v1, i32 %.c69, i32 %.c70, i32 %.c71, i32 %.c72, i32 %.c73)
+  %v88 = sext i32 %.c74 to i64
+  %v90 = call i64 @gen_told(ptr %v1, ptr @.str.2)
+  %.c76 = call i32 @BeginPath(ptr %v1)
+  %v91 = sext i32 %.c76 to i64
+  store [8 x i8] zeroinitializer, ptr %.st77, align 4
+  %v92 = getelementptr i8, ptr %.st77, i64 0
+  %.c78 = trunc i64 10 to i32
+  %.c79 = trunc i64 10 to i32
+  %.c80 = call i32 @MoveToEx(ptr %v1, i32 %.c78, i32 %.c79, ptr %v92)
+  %v95 = sext i32 %.c80 to i64
+  %.c81 = trunc i64 50 to i32
+  %.c82 = trunc i64 10 to i32
+  %.c83 = call i32 @LineTo(ptr %v1, i32 %.c81, i32 %.c82)
+  %v100 = sext i32 %.c83 to i64
   %.c84 = trunc i64 10 to i32
-  %.c85 = call i32 @LineTo(ptr %v1, i32 %.c83, i32 %.c84)
-  %v102 = sext i32 %.c85 to i64
-  %.c86 = trunc i64 10 to i32
-  %.c87 = trunc i64 50 to i32
-  %.c88 = call i32 @LineTo(ptr %v1, i32 %.c86, i32 %.c87)
+  %.c85 = trunc i64 50 to i32
+  %.c86 = call i32 @LineTo(ptr %v1, i32 %.c84, i32 %.c85)
+  %v103 = sext i32 %.c86 to i64
+  %.c87 = call i32 @CloseFigure(ptr %v1)
+  %v104 = sext i32 %.c87 to i64
+  %.c88 = call i32 @EndPath(ptr %v1)
   %v105 = sext i32 %.c88 to i64
-  %.c89 = call i32 @CloseFigure(ptr %v1)
+  %.c89 = call i32 @FillPath(ptr %v1)
   %v106 = sext i32 %.c89 to i64
-  %.c90 = call i32 @EndPath(ptr %v1)
-  %v107 = sext i32 %.c90 to i64
-  %.c91 = call i32 @FillPath(ptr %v1)
-  %v108 = sext i32 %.c91 to i64
-  %v110 = call i64 @gen_told(ptr %v1, ptr @.str.3)
-  %.c93 = getelementptr inbounds i8, ptr @orotbl19e2b3d2aa1c9c63_i32, i64 8
-  %.c94 = load i64, ptr @orotbl19e2b3d2aa1c9c63_i32, align 8
-  %.c95 = udiv exact i64 %.c94, 2
-  %.c96 = trunc i64 %.c95 to i32
-  %.c97 = call i32 @Polygon(ptr %v1, ptr %.c93, i32 %.c96)
-  %v126 = sext i32 %.c97 to i64
-  %v128 = call i64 @gen_told(ptr %v1, ptr @.str.4)
-  %.c99 = trunc i64 0 to i32
-  %.c100 = trunc i64 0 to i32
-  %.c101 = trunc i64 50 to i32
-  %.c102 = trunc i64 80 to i32
-  %.c103 = call i32 @ExcludeClipRect(ptr %v1, i32 %.c99, i32 %.c100, i32 %.c101, i32 %.c102)
-  %v133 = sext i32 %.c103 to i64
-  %.c104 = trunc i64 0 to i32
-  %.c105 = trunc i64 0 to i32
-  %.c106 = trunc i64 100 to i32
-  %.c107 = trunc i64 80 to i32
-  %.c108 = trunc i64 16711778 to i32
-  %.c109 = call i32 @PatBlt(ptr %v1, i32 %.c104, i32 %.c105, i32 %.c106, i32 %.c107, i32 %.c108)
-  %v139 = sext i32 %.c109 to i64
-  %v141 = call i64 @gen_told(ptr %v1, ptr @.str.5)
-  %.c111 = call i32 @GetMapMode(ptr %v1)
-  %v142 = sext i32 %.c111 to i64
-  %v143 = call ptr @"lang.render~a9cd345398"(i64 %v142)
-  %.agg113 = call { ptr, ptr, i64 } @"lang.cat~ee808acebd"(ptr %v143)
-  %v145 = extractvalue { ptr, ptr, i64 } %.agg113, 0
-  %v146 = extractvalue { ptr, ptr, i64 } %.agg113, 1
-  %v147 = extractvalue { ptr, ptr, i64 } %.agg113, 2
-  %v149 = call ptr @"lang.cat~b184b8898b"(ptr %v145)
-  %.c116 = call i32 @GetPolyFillMode(ptr %v1)
-  %v150 = sext i32 %.c116 to i64
-  %v151 = call ptr @"lang.render~a9cd345398"(i64 %v150)
-  %v152 = call ptr @"lang.cat~4b4f58a693"(ptr %v149, ptr %v151)
-  %v154 = call ptr @"lang.cat~57e317c143"(ptr %v152)
-  %.c120 = call i32 @GetROP2(ptr %v1)
-  %v155 = sext i32 %.c120 to i64
-  %v156 = call ptr @"lang.render~a9cd345398"(i64 %v155)
-  %v157 = call ptr @"lang.cat~4b4f58a693"(ptr %v154, ptr %v156)
-  %v158 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v157)
-  %v161 = call ptr @"lang.reuse_fit_raw~cd9b63e44e"(i64 %v147, ptr %v146)
-  store i64 16, ptr %v161
-  store i64 0, ptr %.s125
-  br label %.tab126
-.tab126:
-  %v163 = load i64, ptr %.s125
-  %.c130 = icmp slt i64 %v163, 16
-  br i1 %.c130, label %.tabbody127, label %.tabdone129
-.tabbody127:
-  %v165 = icmp eq i64 %v163, 1
-  %v171 = icmp eq i64 %v163, 2
-  %.sel133 = select i1 %v165, i1 true, i1 %v171
-  store i1 %.sel133, ptr %.s134
-  %v166 = load i1, ptr %.s134
-  %v178 = icmp eq i64 %v163, 8
-  %v184 = icmp eq i64 %v163, 14
-  %.sel137 = select i1 %v178, i1 true, i1 %v184
-  store i1 %.sel137, ptr %.s138
-  %v179 = load i1, ptr %.s138
-  %.sel139 = select i1 %v179, i64 255, i64 0
+  %v108 = call i64 @gen_told(ptr %v1, ptr @.str.3)
+  %.c91 = getelementptr inbounds i8, ptr @orotbl19e2b3d2aa1c9c63_i32, i64 8
+  %.c92 = load i64, ptr @orotbl19e2b3d2aa1c9c63_i32, align 8
+  %.c93 = udiv exact i64 %.c92, 2
+  %.c94 = trunc i64 %.c93 to i32
+  %.c95 = call i32 @Polygon(ptr %v1, ptr %.c91, i32 %.c94)
+  %v124 = sext i32 %.c95 to i64
+  %v126 = call i64 @gen_told(ptr %v1, ptr @.str.4)
+  %.c97 = trunc i64 0 to i32
+  %.c98 = trunc i64 0 to i32
+  %.c99 = trunc i64 50 to i32
+  %.c100 = trunc i64 80 to i32
+  %.c101 = call i32 @ExcludeClipRect(ptr %v1, i32 %.c97, i32 %.c98, i32 %.c99, i32 %.c100)
+  %v131 = sext i32 %.c101 to i64
+  %.c102 = trunc i64 0 to i32
+  %.c103 = trunc i64 0 to i32
+  %.c104 = trunc i64 100 to i32
+  %.c105 = trunc i64 80 to i32
+  %.c106 = trunc i64 16711778 to i32
+  %.c107 = call i32 @PatBlt(ptr %v1, i32 %.c102, i32 %.c103, i32 %.c104, i32 %.c105, i32 %.c106)
+  %v137 = sext i32 %.c107 to i64
+  %v139 = call i64 @gen_told(ptr %v1, ptr @.str.5)
+  %.c109 = call i32 @GetMapMode(ptr %v1)
+  %v140 = sext i32 %.c109 to i64
+  %v141 = call ptr @"lang.render~a9cd345398"(i64 %v140)
+  %.agg111 = call { ptr, ptr, i64 } @"lang.cat~ee808acebd"(ptr %v141)
+  %v143 = extractvalue { ptr, ptr, i64 } %.agg111, 0
+  %v144 = extractvalue { ptr, ptr, i64 } %.agg111, 1
+  %v145 = extractvalue { ptr, ptr, i64 } %.agg111, 2
+  %v147 = call ptr @"lang.cat~b184b8898b"(ptr %v143)
+  %.c114 = call i32 @GetPolyFillMode(ptr %v1)
+  %v148 = sext i32 %.c114 to i64
+  %v149 = call ptr @"lang.render~a9cd345398"(i64 %v148)
+  %v150 = call ptr @"lang.cat~4b4f58a693"(ptr %v147, ptr %v149)
+  %v152 = call ptr @"lang.cat~57e317c143"(ptr %v150)
+  %.c118 = call i32 @GetROP2(ptr %v1)
+  %v153 = sext i32 %.c118 to i64
+  %v154 = call ptr @"lang.render~a9cd345398"(i64 %v153)
+  %v155 = call ptr @"lang.cat~4b4f58a693"(ptr %v152, ptr %v154)
+  %v156 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v155)
+  %v159 = call ptr @"lang.reuse_fit_raw~cd9b63e44e"(i64 %v145, ptr %v144)
+  store i64 16, ptr %v159
+  store i64 0, ptr %.s123
+  br label %.tab124
+.tab124:
+  %v161 = load i64, ptr %.s123
+  %.c128 = icmp slt i64 %v161, 16
+  br i1 %.c128, label %.tabbody125, label %.tabdone127
+.tabbody125:
+  %v163 = icmp eq i64 %v161, 1
+  %v169 = icmp eq i64 %v161, 2
+  %.sel131 = select i1 %v163, i1 true, i1 %v169
+  store i1 %.sel131, ptr %.s132
+  %v164 = load i1, ptr %.s132
+  %v176 = icmp eq i64 %v161, 8
+  %v182 = icmp eq i64 %v161, 14
+  %.sel135 = select i1 %v176, i1 true, i1 %v182
+  store i1 %.sel135, ptr %.s136
+  %v177 = load i1, ptr %.s136
+  %.sel137 = select i1 %v177, i64 255, i64 0
+  store i64 %.sel137, ptr %.s138
+  %v184 = load i64, ptr %.s138
+  %.sel139 = select i1 %v164, i64 3, i64 %v184
   store i64 %.sel139, ptr %.s140
-  %v186 = load i64, ptr %.s140
-  %.sel141 = select i1 %v166, i64 3, i64 %v186
-  store i64 %.sel141, ptr %.s142
-  %v173 = load i64, ptr %.s142
-  %.d143 = getelementptr inbounds i8, ptr %v161, i64 8
-  %.e144 = getelementptr inbounds i8, ptr %.d143, i64 %v163
-  %.z145 = trunc i64 %v173 to i8
-  store i8 %.z145, ptr %.e144
-  br label %.tabnext128
-.tabnext128:
-  %.k146 = add nuw nsw i64 %v163, 1
-  store i64 %.k146, ptr %.s125
-  br label %.tab126
-.tabdone129:
-  %.d147 = getelementptr inbounds i8, ptr %v161, i64 8
-  %.e148 = getelementptr inbounds i8, ptr %.d147, i64 2
-  %.b149 = load i8, ptr %.e148
-  %v192 = zext i8 %.b149 to i64
-  %.d150 = getelementptr inbounds i8, ptr %v161, i64 8
-  %.e151 = getelementptr inbounds i8, ptr %.d150, i64 3
-  %.b152 = load i8, ptr %.e151
-  %v194 = zext i8 %.b152 to i64
-  %v196 = mul nuw nsw i64 256, %v194
-  %v197 = add nuw nsw i64 %v192, %v196
-  %v199 = mul nuw nsw i64 4, %v197
-  %v201 = add nuw nsw i64 4, %v199
-  %v203 = icmp samesign sle i64 %v201, 16
-  br i1 %v203, label %.then158, label %.else159
-.then158:
-  %.c161 = getelementptr inbounds i8, ptr %v161, i64 8
-  %v205 = call ptr @CreatePalette(ptr %.c161)
-  %v206 = icmp eq ptr %v205, null
-  br i1 %v206, label %.then163, label %.else164
-.then163:
-  %v210 = call i64 @"win/print.print_str~e1d6fea583"()
-  br label %.join165
-.else164:
-  %.c167 = trunc i64 200 to i32
-  %.c168 = call i32 @GetNearestPaletteIndex(ptr %v205, i32 %.c167)
-  %v212 = zext i32 %.c168 to i64
-  %v213 = call ptr @"lang.render~51975752f6"(i64 %v212)
-  %v215 = call ptr @"lang.cat~8afe1efbbb"(ptr %v213)
-  %v217 = call ptr @"lang.cat~ebe2f9b628"(ptr %v215)
-  %.c172 = trunc i64 13107200 to i32
-  %.c173 = call i32 @GetNearestPaletteIndex(ptr %v205, i32 %.c172)
-  %v219 = zext i32 %.c173 to i64
-  %v220 = call ptr @"lang.render~51975752f6"(i64 %v219)
-  %v221 = call ptr @"lang.cat~4b4f58a693"(ptr %v217, ptr %v220)
-  %v223 = call ptr @"lang.cat~ebe2f9b628"(ptr %v221)
-  %.c177 = trunc i64 1052688 to i32
-  %.c178 = call i32 @GetNearestPaletteIndex(ptr %v205, i32 %.c177)
-  %v225 = zext i32 %.c178 to i64
-  %v226 = call ptr @"lang.render~51975752f6"(i64 %v225)
-  %v227 = call ptr @"lang.cat~4b4f58a693"(ptr %v223, ptr %v226)
-  %v228 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v227)
-  %v229 = getelementptr i8, ptr %v205, i64 0
-  %.c183 = call i32 @DeleteObject(ptr %v229)
-  %v230 = sext i32 %.c183 to i64
-  br label %.join165
-.join165:
-  br label %.join160
-.else159:
-  br label %.join160
-.join160:
+  %v171 = load i64, ptr %.s140
+  %.d141 = getelementptr inbounds i8, ptr %v159, i64 8
+  %.e142 = getelementptr inbounds i8, ptr %.d141, i64 %v161
+  %.z143 = trunc i64 %v171 to i8
+  store i8 %.z143, ptr %.e142
+  br label %.tabnext126
+.tabnext126:
+  %.k144 = add nuw nsw i64 %v161, 1
+  store i64 %.k144, ptr %.s123
+  br label %.tab124
+.tabdone127:
+  %.d145 = getelementptr inbounds i8, ptr %v159, i64 8
+  %.e146 = getelementptr inbounds i8, ptr %.d145, i64 2
+  %.b147 = load i8, ptr %.e146
+  %v190 = zext i8 %.b147 to i64
+  %.d148 = getelementptr inbounds i8, ptr %v159, i64 8
+  %.e149 = getelementptr inbounds i8, ptr %.d148, i64 3
+  %.b150 = load i8, ptr %.e149
+  %v192 = zext i8 %.b150 to i64
+  %v194 = mul nuw nsw i64 256, %v192
+  %v195 = add nuw nsw i64 %v190, %v194
+  %v197 = mul nuw nsw i64 4, %v195
+  %v199 = add nuw nsw i64 4, %v197
+  %v201 = icmp samesign sle i64 %v199, 16
+  br i1 %v201, label %.then156, label %.else157
+.then156:
+  %.c159 = getelementptr inbounds i8, ptr %v159, i64 8
+  %v203 = call ptr @CreatePalette(ptr %.c159)
+  %v204 = icmp eq ptr %v203, null
+  br i1 %v204, label %.then161, label %.else162
+.then161:
+  %v208 = call i64 @"win/print.print_str~e1d6fea583"()
+  br label %.join163
+.else162:
+  %.c165 = trunc i64 200 to i32
+  %.c166 = call i32 @GetNearestPaletteIndex(ptr %v203, i32 %.c165)
+  %v210 = zext i32 %.c166 to i64
+  %v211 = call ptr @"lang.render~51975752f6"(i64 %v210)
+  %v213 = call ptr @"lang.cat~8afe1efbbb"(ptr %v211)
+  %v215 = call ptr @"lang.cat~ebe2f9b628"(ptr %v213)
+  %.c170 = trunc i64 13107200 to i32
+  %.c171 = call i32 @GetNearestPaletteIndex(ptr %v203, i32 %.c170)
+  %v217 = zext i32 %.c171 to i64
+  %v218 = call ptr @"lang.render~51975752f6"(i64 %v217)
+  %v219 = call ptr @"lang.cat~4b4f58a693"(ptr %v215, ptr %v218)
+  %v221 = call ptr @"lang.cat~ebe2f9b628"(ptr %v219)
+  %.c175 = trunc i64 1052688 to i32
+  %.c176 = call i32 @GetNearestPaletteIndex(ptr %v203, i32 %.c175)
+  %v223 = zext i32 %.c176 to i64
+  %v224 = call ptr @"lang.render~51975752f6"(i64 %v223)
+  %v225 = call ptr @"lang.cat~4b4f58a693"(ptr %v221, ptr %v224)
+  %v226 = call i64 @"win/print.print_str~37e2a8c2ea"(ptr %v225)
+  %.c180 = call i32 @DeleteObject(ptr %v203)
+  %v227 = sext i32 %.c180 to i64
+  br label %.join163
+.join163:
+  br label %.join158
+.else157:
+  br label %.join158
+.join158:
+  br i1 %v61, label %.then181, label %.else182
+.then181:
+  br label %.join183
+.else182:
+  %v231 = call i64 @"windows/windowsx.SelectBitmap~aa8cc0e2ec"(ptr %v1, ptr %v62)
+  br label %.join183
+.join183:
+  %.c185 = call i32 @DeleteObject(ptr %v34)
+  %v232 = sext i32 %.c185 to i64
+  %.c186 = call i32 @DeleteDC(ptr %v1)
+  %v233 = sext i32 %.c186 to i64
   br label %.join66
 .else65:
-  %v234 = getelementptr i8, ptr @.str.6, i64 0
-  %v235 = load i64, ptr %v234
-  %v237 = icmp samesign sle i64 %v235, 4294967295
-  br i1 %v237, label %.then186, label %.else187
-.then186:
-  %.c189 = trunc i64 4294967284 to i32
-  %v240 = call ptr @GetStdHandle(i32 %.c189)
-  store i32 0, ptr %.cell190
-  %v241 = getelementptr i8, ptr %.cell190, i64 0
-  %.c191 = getelementptr inbounds i8, ptr %v234, i64 8
-  %.c192 = load i64, ptr %v234, align 8
-  %.c193 = trunc i64 %.c192 to i32
-  %.c194 = call i32 @WriteFile(ptr %v240, ptr %.c191, i32 %.c193, ptr %v241, ptr null)
-  %v242 = sext i32 %.c194 to i64
-  br label %.join188
-.else187:
-  br label %.join188
-.join188:
-  %.c195 = trunc i64 4294967284 to i32
-  %v248 = call ptr @GetStdHandle(i32 %.c195)
-  store i32 0, ptr %.cell196
-  %v249 = getelementptr i8, ptr %.cell196, i64 0
-  %.c197 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
-  %.c198 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
-  %.c199 = trunc i64 %.c198 to i32
-  %.c200 = call i32 @WriteFile(ptr %v248, ptr %.c197, i32 %.c199, ptr %v249, ptr null)
-  %v251 = sext i32 %.c200 to i64
-  %.c201 = trunc i64 1 to i32
-  call void @ExitProcess(i32 %.c201)
+  %v236 = getelementptr i8, ptr @.str.6, i64 0
+  %v237 = load i64, ptr %v236
+  %v239 = icmp samesign sle i64 %v237, 4294967295
+  br i1 %v239, label %.then189, label %.else190
+.then189:
+  %.c192 = trunc i64 4294967284 to i32
+  %v242 = call ptr @GetStdHandle(i32 %.c192)
+  store i32 0, ptr %.cell193
+  %v243 = getelementptr i8, ptr %.cell193, i64 0
+  %.c194 = getelementptr inbounds i8, ptr %v236, i64 8
+  %.c195 = load i64, ptr %v236, align 8
+  %.c196 = trunc i64 %.c195 to i32
+  %.c197 = call i32 @WriteFile(ptr %v242, ptr %.c194, i32 %.c196, ptr %v243, ptr null)
+  %v244 = sext i32 %.c197 to i64
+  br label %.join191
+.else190:
+  br label %.join191
+.join191:
+  %.c198 = trunc i64 4294967284 to i32
+  %v250 = call ptr @GetStdHandle(i32 %.c198)
+  store i32 0, ptr %.cell199
+  %v251 = getelementptr i8, ptr %.cell199, i64 0
+  %.c200 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %.c201 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
+  %.c202 = trunc i64 %.c201 to i32
+  %.c203 = call i32 @WriteFile(ptr %v250, ptr %.c200, i32 %.c202, ptr %v251, ptr null)
+  %v253 = sext i32 %.c203 to i64
+  %.c204 = trunc i64 1 to i32
+  call void @ExitProcess(i32 %.c204)
   unreachable
 .join66:
   br label %.join60
 .else59:
-  %v258 = getelementptr i8, ptr @.str.7, i64 0
-  %v259 = load i64, ptr %v258
-  %v261 = icmp samesign sle i64 %v259, 4294967295
-  br i1 %v261, label %.then204, label %.else205
-.then204:
-  %.c207 = trunc i64 4294967284 to i32
-  %v264 = call ptr @GetStdHandle(i32 %.c207)
-  store i32 0, ptr %.cell208
-  %v265 = getelementptr i8, ptr %.cell208, i64 0
-  %.c209 = getelementptr inbounds i8, ptr %v258, i64 8
-  %.c210 = load i64, ptr %v258, align 8
-  %.c211 = trunc i64 %.c210 to i32
-  %.c212 = call i32 @WriteFile(ptr %v264, ptr %.c209, i32 %.c211, ptr %v265, ptr null)
-  %v266 = sext i32 %.c212 to i64
-  br label %.join206
-.else205:
-  br label %.join206
-.join206:
-  %.c213 = trunc i64 4294967284 to i32
-  %v272 = call ptr @GetStdHandle(i32 %.c213)
-  store i32 0, ptr %.cell214
-  %v273 = getelementptr i8, ptr %.cell214, i64 0
-  %.c215 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
-  %.c216 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
-  %.c217 = trunc i64 %.c216 to i32
-  %.c218 = call i32 @WriteFile(ptr %v272, ptr %.c215, i32 %.c217, ptr %v273, ptr null)
-  %v275 = sext i32 %.c218 to i64
-  %.c219 = trunc i64 1 to i32
-  call void @ExitProcess(i32 %.c219)
+  %v260 = getelementptr i8, ptr @.str.7, i64 0
+  %v261 = load i64, ptr %v260
+  %v263 = icmp samesign sle i64 %v261, 4294967295
+  br i1 %v263, label %.then207, label %.else208
+.then207:
+  %.c210 = trunc i64 4294967284 to i32
+  %v266 = call ptr @GetStdHandle(i32 %.c210)
+  store i32 0, ptr %.cell211
+  %v267 = getelementptr i8, ptr %.cell211, i64 0
+  %.c212 = getelementptr inbounds i8, ptr %v260, i64 8
+  %.c213 = load i64, ptr %v260, align 8
+  %.c214 = trunc i64 %.c213 to i32
+  %.c215 = call i32 @WriteFile(ptr %v266, ptr %.c212, i32 %.c214, ptr %v267, ptr null)
+  %v268 = sext i32 %.c215 to i64
+  br label %.join209
+.else208:
+  br label %.join209
+.join209:
+  %.c216 = trunc i64 4294967284 to i32
+  %v274 = call ptr @GetStdHandle(i32 %.c216)
+  store i32 0, ptr %.cell217
+  %v275 = getelementptr i8, ptr %.cell217, i64 0
+  %.c218 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %.c219 = load i64, ptr @orotbl4568ab18181c7f18_i8, align 8
+  %.c220 = trunc i64 %.c219 to i32
+  %.c221 = call i32 @WriteFile(ptr %v274, ptr %.c218, i32 %.c220, ptr %v275, ptr null)
+  %v277 = sext i32 %.c221 to i64
+  %.c222 = trunc i64 1 to i32
+  call void @ExitProcess(i32 %.c222)
   unreachable
 .join60:
   br label %.join28
@@ -604,57 +611,6 @@ entry:
   %v22 = getelementptr i8, ptr %v16, i64 0
   %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r9 = insertvalue { i64, ptr } %.r8, ptr %v22, 1
-  ret { i64, ptr } %.r9
-}
-
-define internal { i64, ptr } @gen_windows_windowsx_SelectBitmap(ptr %v0, ptr %v1) #0 {
-entry:
-  %v2 = getelementptr i8, ptr %v1, i64 0
-  %v3 = call ptr @SelectObject(ptr %v0, ptr %v2)
-  %v4 = icmp eq ptr %v3, null
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
-  ret { i64, ptr } %.r6
-.else4:
-  %v9 = getelementptr i8, ptr %v3, i64 0
-  %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r9 = insertvalue { i64, ptr } %.r8, ptr %v9, 1
-  ret { i64, ptr } %.r9
-}
-
-define internal { i64, ptr } @gen_windows_windowsx_SelectBrush(ptr %v0, ptr %v1) #0 {
-entry:
-  %v2 = getelementptr i8, ptr %v1, i64 0
-  %v3 = call ptr @SelectObject(ptr %v0, ptr %v2)
-  %v4 = icmp eq ptr %v3, null
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
-  ret { i64, ptr } %.r6
-.else4:
-  %v9 = getelementptr i8, ptr %v3, i64 0
-  %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r9 = insertvalue { i64, ptr } %.r8, ptr %v9, 1
-  ret { i64, ptr } %.r9
-}
-
-define internal { i64, ptr } @gen_windows_windowsx_SelectPen(ptr %v0, ptr %v1) #0 {
-entry:
-  %v2 = getelementptr i8, ptr %v1, i64 0
-  %v3 = call ptr @SelectObject(ptr %v0, ptr %v2)
-  %v4 = icmp eq ptr %v3, null
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
-  ret { i64, ptr } %.r6
-.else4:
-  %v9 = getelementptr i8, ptr %v3, i64 0
-  %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r9 = insertvalue { i64, ptr } %.r8, ptr %v9, 1
   ret { i64, ptr } %.r9
 }
 
@@ -2716,6 +2672,44 @@ entry:
   %v2 = load i64, ptr %v1
   %v4 = call i1 @gen_win_print_write(ptr %v1, i64 0, i64 %v2)
   %v9 = call i1 @gen_win_print_write_2(i64 0, i64 1)
+  ret i64 0
+}
+
+define internal { i1, ptr } @"windows/windowsx.SelectBitmap~003f51c615"(ptr %v0, ptr %v1) #0 {
+entry:
+  %.s5 = alloca ptr
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  %v3 = icmp eq ptr %v2, null
+  br i1 %v3, label %.then2, label %.else3
+.then2:
+  store ptr null, ptr %.s5
+  br label %.join4
+.else3:
+  %v9 = getelementptr i8, ptr %v2, i64 0
+  store ptr %v9, ptr %.s5
+  br label %.join4
+.join4:
+  %v6 = load ptr, ptr %.s5
+  %.r7 = insertvalue { i1, ptr } undef, i1 %v3, 0
+  %.r8 = insertvalue { i1, ptr } %.r7, ptr %v6, 1
+  ret { i1, ptr } %.r8
+}
+
+define internal i64 @"windows/windowsx.SelectBitmap~aa8cc0e2ec"(ptr %v0, ptr %v1) #0 {
+entry:
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  ret i64 0
+}
+
+define internal i64 @"windows/windowsx.SelectBrush~97d6e56538"(ptr %v0, ptr %v1) #0 {
+entry:
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  ret i64 0
+}
+
+define internal i64 @"windows/windowsx.SelectPen~7936a5e031"(ptr %v0, ptr %v1) #0 {
+entry:
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
   ret i64 0
 }
 

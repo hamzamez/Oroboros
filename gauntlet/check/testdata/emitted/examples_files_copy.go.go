@@ -368,13 +368,7 @@ func GenCopy(v0 string, v1 string) bool {
 		v39, v40, v41, v42 = v198, (v199 + 1), v92, v93
 		continue
 	}
-	var n244 int = v40
-	v244 := make([]string, n244)
-	for v245 := 0; v245 < n244; v245++ {
-		var e244 string
-		e244 = v39[v245]
-		v244[v245] = e244
-	}
+	v244 := append([]string{}, v39[:v40]...)
 	var v254 int = 0
 	var v255 bool = false
 	var v256 int = 0
@@ -838,13 +832,7 @@ func GenFilesList(v0 string) (int, []int, []byte, []byte, []string, []int, int, 
 		v41, v42, v43, v44, v45, v46, v47 = 0, v17, v18, v19, v20, v21, 0
 	}
 	if v40 {
-		var n268 int = v47
-		v268 := make([]string, n268)
-		for v269 := 0; v269 < n268; v269++ {
-			var e268 string
-			e268 = v45[v269]
-			v268[v269] = e268
-		}
+		v268 := append([]string{}, v45[:v47]...)
 		v271 := (GenFilesByName(v268))
 		v275 := make([]int, v47)
 		v276 := make([]byte, v47)

@@ -43,38 +43,29 @@ func GenMain() {
 				} else {
 					v64 := (*v8)
 					v65 := len(v21)
-					v66 := make([]string, v65)
-					var v69 int = 0
-					v70 := v66
-					for ; ; v69 = (v69 + 1) {
-						if (v69 >= v65) {
-							break
-						}
-						v70[v69] = v21[v69]
-						continue
-					}
+					v68 := append([]string{}, v21[:v65]...)
 					v82 := ((v64 == uint64(0)))
 					var v83 []string
 					if v82 {
 						v85 := func(v86 int, v87 int)  {
-							v91 := v70[v86]
-							v70[v86] = v70[v87]
-							v70[v87] = v91
+							v91 := v68[v86]
+							v68[v86] = v68[v87]
+							v68[v87] = v91
 							return
 						}
 						rand.Shuffle(v65, v85)
-						v83 = v70
+						v83 = v68
 					} else {
 						v100 := (rand.NewPCG(uint64(v64), uint64(uint64(0))))
 						v101 := (rand.New(v100))
 						v102 := func(v103 int, v104 int)  {
-							v108 := v70[v103]
-							v70[v103] = v70[v104]
-							v70[v104] = v108
+							v108 := v68[v103]
+							v68[v103] = v68[v104]
+							v68[v104] = v108
 							return
 						}
 						v101.Shuffle(v65, v102)
-						v83 = v70
+						v83 = v68
 					}
 					v114 := (os.Stdout)
 					v115 := (bufio.NewWriter(v114))

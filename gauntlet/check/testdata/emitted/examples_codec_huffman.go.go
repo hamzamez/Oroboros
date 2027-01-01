@@ -24,13 +24,8 @@ func GenTable(v0 []byte) string {
 	var v19 []uint32
 	for ; ; v20 = (v20 + 1) {
 		if (v20 >= len(v0)) {
-			var n31 int = 256
-			v31 := make([]uint32, n31)
-			for v32 := 0; v32 < n31; v32++ {
-				var e31 int
-				e31 = int(v21[v32])
-				v31[v32] = uint32(e31)
-			}
+			v31 := make([]uint32, 256)
+			copy(v31, v21[:256])
 			v19 = v31
 			break
 		}

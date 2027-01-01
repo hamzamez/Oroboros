@@ -378,13 +378,7 @@ default:
 											v333 := (v330.Bytes())
 											v334 := int(v294.StatusCode)
 											v335 := len(v333)
-											var n336 int = v335
-											v336 := make([]byte, n336)
-											for v337 := 0; v337 < n336; v337++ {
-												var e336 int
-												e336 = int(v333[v337])
-												v336[v337] = byte(e336)
-											}
+											v336 := append([]byte{}, v333[:v335]...)
 											var v340 int
 											var v341 []byte
 											var v342 []byte

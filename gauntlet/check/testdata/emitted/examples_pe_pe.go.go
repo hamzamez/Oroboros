@@ -60,17 +60,8 @@ func oroGentext(s string) string {
 
 func GenBytesCopy(v0 []byte) []byte {
 	v1 := len(v0)
-	v2 := make([]byte, v1)
-	var v5 int = 0
-	v6 := v2
-	for ; ; v5 = (v5 + 1) {
-		if (v5 >= v1) {
-			break
-		}
-		v6[v5] = byte(int(v0[v5]))
-		continue
-	}
-	return v6
+	v4 := append([]byte{}, v0[:v1]...)
+	return v4
 }
 
 func GenCheck(v0 []string, v1 int, v2 int) int {
@@ -85,19 +76,10 @@ func GenCheck(v0 []string, v1 int, v2 int) int {
 		} else {
 			v46 := (GenBytesCopy(v9))
 			v50 := len(v46)
-			v51 := make([]byte, v50)
-			var v54 int = 0
-			v55 := v51
-			for ; ; v54 = (v54 + 1) {
-				if (v54 >= v50) {
-					break
-				}
-				v55[v54] = byte(int(v46[v54]))
-				continue
-			}
+			v53 := append([]byte{}, v46[:v50]...)
 			v66 := (v20 & 4294967295)
 			var v69 int = 0
-			v70 := v55
+			v70 := v53
 			for ; ; v69 = (v69 + 1) {
 				if (v69 < 4) {
 					v70[(v1 + v69)] = byte(((v66 >> (8 * v69)) & 255))

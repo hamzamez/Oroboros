@@ -464,13 +464,7 @@ func GenMain() {
 		var v762 []string
 		var v763 int
 		if v240 {
-			var n765 int = v245
-			v765 := make([]string, n765)
-			for v766 := 0; v766 < n765; v766++ {
-				var e765 string
-				e765 = v243[v766]
-				v765[v766] = e765
-			}
+			v765 := append([]string{}, v243[:v245]...)
 			v768 := len(v765)
 			v769 := make([]uint32, v768)
 			var v772 int = 0

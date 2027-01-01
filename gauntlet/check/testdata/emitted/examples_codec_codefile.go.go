@@ -91,13 +91,8 @@ func GenMain() {
 				var v40 []uint32
 				for ; ; v41 = (v41 + 1) {
 					if (v41 >= len(v16)) {
-						var n52 int = 256
-						v52 := make([]uint32, n52)
-						for v53 := 0; v53 < n52; v53++ {
-							var e52 int
-							e52 = int(v42[v53])
-							v52[v53] = uint32(e52)
-						}
+						v52 := make([]uint32, 256)
+						copy(v52, v42[:256])
 						v40 = v52
 						break
 					}

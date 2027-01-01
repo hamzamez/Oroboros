@@ -1069,13 +1069,7 @@ func GenRead(v0 int) ([]string, []int, []int, []int) {
 		GenNamesFree(v808, 1734124753)
 		v787, v788, v789 = v602, v807, (v602 + 1)
 	}
-	var n910 int = v789
-	v910 := make([]string, n910)
-	for v911 := 0; v911 < n910; v911++ {
-		var e910 string
-		e910 = v788[v911]
-		v910[v911] = e910
-	}
+	v910 := append([]string{}, v788[:v789]...)
 	var n915 int = v62
 	v915 := make([]int, n915)
 	for v916 := 0; v916 < n915; v916++ {
@@ -1180,29 +1174,11 @@ func GenRelationCompose(v0 []int, v1 []int) (int, []int) {
 			continue
 		}
 		v121 := len(v80)
-		v122 := make([]int, v121)
-		var v125 int = 0
-		v126 := v122
-		for ; ; v125 = (v125 + 1) {
-			if (v125 >= v121) {
-				break
-			}
-			v126[v125] = v80[v125]
-			continue
-		}
-		v136 := make([]int, v121)
-		var v139 int = 0
-		v140 := v136
-		for ; ; v139 = (v139 + 1) {
-			if (v139 >= v121) {
-				break
-			}
-			v140[v139] = v80[v139]
-			continue
-		}
+		v124 := append([]int{}, v80[:v121]...)
+		v138 := append([]int{}, v80[:v121]...)
 		var v153 int = 1
-		v154 := v126
-		v155 := v140
+		v154 := v124
+		v155 := v138
 		for {
 			if (v153 >= v121) {
 				break
@@ -1325,29 +1301,11 @@ func GenRelationMinus(v0 []int, v1 []int) []int {
 
 func GenRelationOf(v0 []int) []int {
 	v7 := len(v0)
-	v8 := make([]int, v7)
-	var v11 int = 0
-	v12 := v8
-	for ; ; v11 = (v11 + 1) {
-		if (v11 >= v7) {
-			break
-		}
-		v12[v11] = v0[v11]
-		continue
-	}
-	v22 := make([]int, v7)
-	var v25 int = 0
-	v26 := v22
-	for ; ; v25 = (v25 + 1) {
-		if (v25 >= v7) {
-			break
-		}
-		v26[v25] = v0[v25]
-		continue
-	}
+	v10 := append([]int{}, v0[:v7]...)
+	v24 := append([]int{}, v0[:v7]...)
 	var v39 int = 1
-	v40 := v12
-	v41 := v26
+	v40 := v10
+	v41 := v24
 	for {
 		if (v39 >= v7) {
 			break

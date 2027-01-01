@@ -72,29 +72,11 @@ func GenMain() {
 					v109 := ([]byte(v0[v101]))
 					v111 := (v97.Lookup(v109, -1))
 					v112 := len(v111)
-					v113 := make([]int, v112)
-					var v116 int = 0
-					v117 := v113
-					for ; ; v116 = (v116 + 1) {
-						if (v116 >= v112) {
-							break
-						}
-						v117[v116] = v111[v116]
-						continue
-					}
-					v127 := make([]int, v112)
-					var v130 int = 0
-					v131 := v127
-					for ; ; v130 = (v130 + 1) {
-						if (v130 >= v112) {
-							break
-						}
-						v131[v130] = v111[v130]
-						continue
-					}
+					v115 := append([]int{}, v111[:v112]...)
+					v129 := append([]int{}, v111[:v112]...)
 					var v144 int = 1
-					v145 := v117
-					v146 := v131
+					v145 := v115
+					v146 := v129
 					for {
 						if (v144 >= v112) {
 							break

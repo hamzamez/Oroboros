@@ -39,29 +39,11 @@ func GenRun(v0 int) int {
 		break
 	}
 	v151 := len(v6)
-	v152 := make([]byte, v151)
-	var v155 int = 0
-	v156 := v152
-	for ; ; v155 = (v155 + 1) {
-		if (v155 >= v151) {
-			break
-		}
-		v156[v155] = byte(int(v6[v155]))
-		continue
-	}
+	v154 := append([]byte{}, v6[:v151]...)
 	v166 := len(v6)
-	v167 := make([]byte, v166)
-	var v170 int = 0
-	v171 := v167
-	for ; ; v170 = (v170 + 1) {
-		if (v170 >= v166) {
-			break
-		}
-		v171[v170] = byte(int(v6[v170]))
-		continue
-	}
+	v169 := append([]byte{}, v6[:v166]...)
 	var v187 int = 0
-	v188 := v156
+	v188 := v154
 	for ; ; v187 = (v187 + 1) {
 		if (v187 < 4) {
 			v188[v187] = byte(((int(3735928559) >> (8 * v187)) & 255))
@@ -73,7 +55,7 @@ func GenRun(v0 int) int {
 	v223 := (v219 ^ (int(v111) & 4294967295))
 	v224 := (v223 ^ v123)
 	v225 := (v224 ^ v133)
-	v226 := (v225 ^ ((int(v188[0]) + (int(v188[3]) * 256)) + (int(v171[0]) * 65536)))
+	v226 := (v225 ^ ((int(v188[0]) + (int(v188[3]) * 256)) + (int(v169[0]) * 65536)))
 	return (v226 & 4294967295)
 }
 

@@ -10,29 +10,11 @@ func GenAnagrams(v0 []byte, v1 []byte) bool {
 	}
 	v17 := len(v0)
 	v18 := len(v0)
-	v19 := make([]byte, v18)
-	var v22 int = 0
-	v23 := v19
-	for ; ; v22 = (v22 + 1) {
-		if (v22 >= v18) {
-			break
-		}
-		v23[v22] = byte(int(v0[v22]))
-		continue
-	}
-	v33 := make([]byte, v18)
-	var v36 int = 0
-	v37 := v33
-	for ; ; v36 = (v36 + 1) {
-		if (v36 >= v18) {
-			break
-		}
-		v37[v36] = byte(int(v0[v36]))
-		continue
-	}
+	v21 := append([]byte{}, v0[:v18]...)
+	v35 := append([]byte{}, v0[:v18]...)
 	var v50 int = 1
-	v51 := v23
-	v52 := v37
+	v51 := v21
+	v52 := v35
 	for {
 		if (v50 >= v18) {
 			break
@@ -89,29 +71,11 @@ func GenAnagrams(v0 []byte, v1 []byte) bool {
 		continue
 	}
 	v158 := len(v1)
-	v159 := make([]byte, v158)
-	var v162 int = 0
-	v163 := v159
-	for ; ; v162 = (v162 + 1) {
-		if (v162 >= v158) {
-			break
-		}
-		v163[v162] = byte(int(v1[v162]))
-		continue
-	}
-	v173 := make([]byte, v158)
-	var v176 int = 0
-	v177 := v173
-	for ; ; v176 = (v176 + 1) {
-		if (v176 >= v158) {
-			break
-		}
-		v177[v176] = byte(int(v1[v176]))
-		continue
-	}
+	v161 := append([]byte{}, v1[:v158]...)
+	v175 := append([]byte{}, v1[:v158]...)
 	var v190 int = 1
-	v191 := v163
-	v192 := v177
+	v191 := v161
+	v192 := v175
 	for {
 		if (v190 >= v158) {
 			break

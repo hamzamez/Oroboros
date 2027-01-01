@@ -749,27 +749,27 @@ entry:
   %.s312 = alloca i64
   %.s316 = alloca i64
   %.s319 = alloca i1
-  %.s321 = alloca i64
-  %.s322 = alloca i64
-  %.s323 = alloca i64
-  %.s324 = alloca i64
-  %.s325 = alloca i64
-  %.s326 = alloca ptr
-  %.s327 = alloca ptr
-  %.s328 = alloca ptr
-  %.s329 = alloca ptr
-  %.s330 = alloca i64
-  %.s331 = alloca i64
-  %.s332 = alloca i64
-  %.s333 = alloca i64
-  %.s334 = alloca i64
-  %.s335 = alloca i64
-  %.s336 = alloca i64
-  %.s337 = alloca i1
-  %.s338 = alloca i64
-  %.s339 = alloca i64
-  %.s350 = alloca i64
+  %.s342 = alloca i64
+  %.s343 = alloca i64
+  %.s344 = alloca i64
+  %.s345 = alloca i64
+  %.s346 = alloca i64
+  %.s347 = alloca ptr
+  %.s348 = alloca ptr
+  %.s349 = alloca ptr
+  %.s350 = alloca ptr
   %.s351 = alloca i64
+  %.s352 = alloca i64
+  %.s353 = alloca i64
+  %.s354 = alloca i64
+  %.s355 = alloca i64
+  %.s356 = alloca i64
+  %.s357 = alloca i64
+  %.s358 = alloca i1
+  %.s359 = alloca i64
+  %.s360 = alloca i64
+  %.s371 = alloca i64
+  %.s372 = alloca i64
   %v6 = call ptr @"files/host.place~20a7d1f5c5"(ptr %v0)
   %.agg2 = call { i64, ptr, i64 } @"files/host.opened~49dfe09ac5"(ptr %v6)
   %v10 = extractvalue { i64, ptr, i64 } %.agg2, 0
@@ -893,7 +893,7 @@ entry:
   store ptr %v125, ptr %.s58
   store i64 %v127, ptr %.s59
   store i64 %v128, ptr %.s60
-  br label %.head38
+  br label %.else62
 .else67:
   %v135 = icmp samesign slt i64 %v126, 1
   br i1 %v135, label %.then69, label %.else70
@@ -919,7 +919,7 @@ entry:
   store ptr %v125, ptr %.s58
   store i64 %v127, ptr %.s59
   store i64 %v128, ptr %.s60
-  br label %.head38
+  br label %.else62
 .else70:
   store i64 0, ptr %.s73
   store i64 %v105, ptr %.s74
@@ -1555,69 +1555,90 @@ entry:
   store i64 %v128, ptr %.s60
   br label %.head38
 .else62:
-  %v472 = getelementptr i8, ptr %v122, i64 0
-  %v473 = load i64, ptr %v122
+  %v104.in320 = load i1, ptr %.s40
+  %v105.in321 = load i64, ptr %.s41
+  %v106.in322 = load i64, ptr %.s42
+  %v107.in323 = load i64, ptr %.s43
+  %v108.in324 = load i64, ptr %.s44
+  %v109.in325 = load i64, ptr %.s45
+  %v110.in326 = load ptr, ptr %.s46
+  %v111.in327 = load ptr, ptr %.s47
+  %v112.in328 = load ptr, ptr %.s48
+  %v113.in329 = load ptr, ptr %.s49
+  %v114.in330 = load i64, ptr %.s50
+  %v115.in331 = load i64, ptr %.s51
+  %v116.in332 = load i64, ptr %.s52
+  %v117.in333 = load i64, ptr %.s53
+  %v118.in334 = load i64, ptr %.s54
+  %v119.in335 = load i64, ptr %.s55
+  %v120.in336 = load i64, ptr %.s56
+  %v121.in337 = load i1, ptr %.s57
+  %v122.in338 = load ptr, ptr %.s58
+  %v123.in339 = load i64, ptr %.s59
+  %v124.in340 = load i64, ptr %.s60
+  %v472 = getelementptr i8, ptr %v122.in338, i64 0
+  %v473 = load i64, ptr %v122.in338
   %v475 = call i1 @term.lang.release(ptr %v472, i64 %v473, i64 1)
-  store i64 %v105, ptr %.s321
-  store i64 %v106, ptr %.s322
-  store i64 %v107, ptr %.s323
-  store i64 %v108, ptr %.s324
-  store i64 %v109, ptr %.s325
-  store ptr %v110, ptr %.s326
-  store ptr %v111, ptr %.s327
-  store ptr %v112, ptr %.s328
-  store ptr %v113, ptr %.s329
-  store i64 %v114, ptr %.s330
-  store i64 %v115, ptr %.s331
-  store i64 %v116, ptr %.s332
-  store i64 %v117, ptr %.s333
-  store i64 %v118, ptr %.s334
-  store i64 %v119, ptr %.s335
-  store i64 %v120, ptr %.s336
-  store i1 %v121, ptr %.s337
-  store i64 %v123, ptr %.s338
-  store i64 %v124, ptr %.s339
+  store i64 %v105.in321, ptr %.s342
+  store i64 %v106.in322, ptr %.s343
+  store i64 %v107.in323, ptr %.s344
+  store i64 %v108.in324, ptr %.s345
+  store i64 %v109.in325, ptr %.s346
+  store ptr %v110.in326, ptr %.s347
+  store ptr %v111.in327, ptr %.s348
+  store ptr %v112.in328, ptr %.s349
+  store ptr %v113.in329, ptr %.s350
+  store i64 %v114.in330, ptr %.s351
+  store i64 %v115.in331, ptr %.s352
+  store i64 %v116.in332, ptr %.s353
+  store i64 %v117.in333, ptr %.s354
+  store i64 %v118.in334, ptr %.s355
+  store i64 %v119.in335, ptr %.s356
+  store i64 %v120.in336, ptr %.s357
+  store i1 %v121.in337, ptr %.s358
+  store i64 %v123.in339, ptr %.s359
+  store i64 %v124.in340, ptr %.s360
   br label %.exit39
 .exit39:
-  %v85 = load i64, ptr %.s321
-  %v86 = load i64, ptr %.s322
-  %v87 = load i64, ptr %.s323
-  %v88 = load i64, ptr %.s324
-  %v89 = load i64, ptr %.s325
-  %v90 = load ptr, ptr %.s326
-  %v91 = load ptr, ptr %.s327
-  %v92 = load ptr, ptr %.s328
-  %v93 = load ptr, ptr %.s329
-  %v94 = load i64, ptr %.s330
-  %v95 = load i64, ptr %.s331
-  %v96 = load i64, ptr %.s332
-  %v97 = load i64, ptr %.s333
-  %v98 = load i64, ptr %.s334
-  %v99 = load i64, ptr %.s335
-  %v100 = load i64, ptr %.s336
-  %v101 = load i1, ptr %.s337
-  %v102 = load i64, ptr %.s338
-  %v103 = load i64, ptr %.s339
+  %v85 = load i64, ptr %.s342
+  %v86 = load i64, ptr %.s343
+  %v87 = load i64, ptr %.s344
+  %v88 = load i64, ptr %.s345
+  %v89 = load i64, ptr %.s346
+  %v90 = load ptr, ptr %.s347
+  %v91 = load ptr, ptr %.s348
+  %v92 = load ptr, ptr %.s349
+  %v93 = load ptr, ptr %.s350
+  %v94 = load i64, ptr %.s351
+  %v95 = load i64, ptr %.s352
+  %v96 = load i64, ptr %.s353
+  %v97 = load i64, ptr %.s354
+  %v98 = load i64, ptr %.s355
+  %v99 = load i64, ptr %.s356
+  %v100 = load i64, ptr %.s357
+  %v101 = load i1, ptr %.s358
+  %v102 = load i64, ptr %.s359
+  %v103 = load i64, ptr %.s360
   %v476 = call i64 @"files/host.close~aff8a277d3"(ptr %v11)
   %v478 = icmp eq i64 %v102, 0
-  br i1 %v478, label %.then342, label %.else343
-.then342:
+  br i1 %v478, label %.then363, label %.else364
+.then363:
   %v481 = call i64 @"files/host.folder~1b2be837b9"(ptr %v6)
   %v483 = sub nuw nsw i64 1, 0
   %v484 = icmp eq i64 %v481, %v483
-  br i1 %v484, label %.then347, label %.else348
-.then347:
-  store i64 3, ptr %.s350
-  store i64 %v103, ptr %.s351
-  br label %.join349
-.else348:
+  br i1 %v484, label %.then368, label %.else369
+.then368:
+  store i64 3, ptr %.s371
+  store i64 %v103, ptr %.s372
+  br label %.join370
+.else369:
   %v492 = call i64 @"files.fault~fbbdfa14fc"(i64 %v103)
-  store i64 %v492, ptr %.s350
-  store i64 %v103, ptr %.s351
-  br label %.join349
-.join349:
-  %v485 = load i64, ptr %.s350
-  %v486 = load i64, ptr %.s351
+  store i64 %v492, ptr %.s371
+  store i64 %v103, ptr %.s372
+  br label %.join370
+.join370:
+  %v485 = load i64, ptr %.s371
+  %v486 = load i64, ptr %.s372
   store i64 1, ptr %.s17
   store i64 %v485, ptr %.s18
   store i64 %v486, ptr %.s19
@@ -1639,7 +1660,7 @@ entry:
   store i64 %v100, ptr %.s35
   store i1 %v101, ptr %.s36
   br label %.join7
-.else343:
+.else364:
   store i64 0, ptr %.s17
   store i64 0, ptr %.s18
   store i64 0, ptr %.s19
@@ -1685,27 +1706,27 @@ entry:
   %v498 = getelementptr i8, ptr %v6, i64 0
   %v499 = getelementptr i8, ptr %v498, i64 0
   %v501 = call i1 @term.lang.text_drop(ptr %v499, i64 1)
-  %.r355 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } undef, i64 %v15, 0
-  %.r356 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r355, i64 %v16, 1
-  %.r357 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r356, i64 %v17, 2
-  %.r358 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r357, i64 %v18, 3
-  %.r359 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r358, i64 %v19, 4
-  %.r360 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r359, i64 %v20, 5
-  %.r361 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r360, i64 %v21, 6
-  %.r362 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r361, i64 %v22, 7
-  %.r363 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r362, ptr %v23, 8
-  %.r364 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r363, ptr %v24, 9
-  %.r365 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r364, ptr %v25, 10
-  %.r366 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r365, ptr %v26, 11
-  %.r367 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r366, i64 %v27, 12
-  %.r368 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r367, i64 %v28, 13
-  %.r369 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r368, i64 %v29, 14
-  %.r370 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r369, i64 %v30, 15
-  %.r371 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r370, i64 %v31, 16
-  %.r372 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r371, i64 %v32, 17
-  %.r373 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r372, i64 %v33, 18
-  %.r374 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r373, i1 %v34, 19
-  ret { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r374
+  %.r376 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } undef, i64 %v15, 0
+  %.r377 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r376, i64 %v16, 1
+  %.r378 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r377, i64 %v17, 2
+  %.r379 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r378, i64 %v18, 3
+  %.r380 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r379, i64 %v19, 4
+  %.r381 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r380, i64 %v20, 5
+  %.r382 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r381, i64 %v21, 6
+  %.r383 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r382, i64 %v22, 7
+  %.r384 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r383, ptr %v23, 8
+  %.r385 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r384, ptr %v24, 9
+  %.r386 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r385, ptr %v25, 10
+  %.r387 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r386, ptr %v26, 11
+  %.r388 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r387, i64 %v27, 12
+  %.r389 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r388, i64 %v28, 13
+  %.r390 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r389, i64 %v29, 14
+  %.r391 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r390, i64 %v30, 15
+  %.r392 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r391, i64 %v31, 16
+  %.r393 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r392, i64 %v32, 17
+  %.r394 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r393, i64 %v33, 18
+  %.r395 = insertvalue { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r394, i1 %v34, 19
+  ret { i64, i64, i64, i64, i64, i64, i64, i64, ptr, ptr, ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i1 } %.r395
 }
 
 define internal range(i64 0, 5) i64 @"files.fault~fbbdfa14fc"(i64 range(i64 0, 4294967296) %v0) #0 {

@@ -210,13 +210,7 @@ func GenValues(v0 *doc.Package, v1 string, v2 []*doc.Value) int {
 			break
 		}
 		v12 := (v2[v4].Names)
-		var n14 int = len(v12)
-		v14 := make([]string, n14)
-		for v15 := 0; v15 < n14; v15++ {
-			var e14 string
-			e14 = v12[v15]
-			v14[v15] = e14
-		}
+		v14 := append([]string{}, v12...)
 		var v18 int = 0
 		for ; ; v18 = (v18 + 1) {
 			if (v18 >= len(v14)) {

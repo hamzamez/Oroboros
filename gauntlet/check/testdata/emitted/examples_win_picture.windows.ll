@@ -8,6 +8,8 @@ $_load_config_used = comdat any
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
 @orotbl4d0b8c81ec5898dd_i64 = private unnamed_addr constant { i64, [18 x i64] } { i64 18, [18 x i64] [i64 10, i64 100, i64 1000, i64 10000, i64 100000, i64 1000000, i64 10000000, i64 100000000, i64 1000000000, i64 10000000000, i64 100000000000, i64 1000000000000, i64 10000000000000, i64 100000000000000, i64 1000000000000000, i64 10000000000000000, i64 100000000000000000, i64 1000000000000000000] }, align 8
 @orotblf1762ea766a0d3c6_i8 = private unnamed_addr constant { i64, [20 x i8] } { i64 20, [20 x i8] [i8 45, i8 57, i8 50, i8 50, i8 51, i8 51, i8 55, i8 50, i8 48, i8 51, i8 54, i8 56, i8 53, i8 52, i8 55, i8 55, i8 53, i8 56, i8 48, i8 56] }, align 8
+declare dllimport i32 @DeleteDC(ptr)
+declare dllimport i32 @DeleteObject(ptr)
 declare dllimport i32 @GetDIBits(ptr, ptr, i32, i32, ptr, ptr, i32)
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @SetDIBits(ptr, ptr, i32, i32, ptr, ptr, i32)
@@ -82,7 +84,7 @@ entry:
   %.s71 = alloca i64
   %.st85 = alloca [40 x i8], align 4
   %.st116 = alloca [40 x i8], align 4
-  %.st159 = alloca [40 x i8], align 4
+  %.st157 = alloca [40 x i8], align 4
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = call ptr @CreateCompatibleDC(ptr %v0)
   %v2 = icmp eq ptr %v1, null
@@ -257,9 +259,9 @@ entry:
   %v137 = sext i32 %.c111 to i64
   %v149 = call i64 @gen_told(ptr @.str.6, i64 %v137)
   %v150 = call i64 @"colors~32373833b8"(ptr %v121)
-  %.agg114 = call { i64, ptr } @gen_windows_windowsx_SelectBitmap(ptr %v1, ptr %v69)
-  %v151 = extractvalue { i64, ptr } %.agg114, 0
-  %v152 = extractvalue { i64, ptr } %.agg114, 1
+  %.agg114 = call { i1, ptr } @"windows/windowsx.SelectBitmap~003f51c615"(ptr %v1, ptr %v69)
+  %v151 = extractvalue { i1, ptr } %.agg114, 0
+  %v152 = extractvalue { i1, ptr } %.agg114, 1
   store [40 x i8] zeroinitializer, ptr %.st116, align 4
   %.f117 = getelementptr i8, ptr %.st116, i64 0
   store i32 40, ptr %.f117, align 4
@@ -311,60 +313,63 @@ entry:
   %v176 = load i64, ptr %v98
   %v178 = call i1 @term.lang.release(ptr %v175, i64 %v176, i64 1)
   %v180 = call i64 @gen_told(ptr @.str.7, i64 %v174)
-  %v182 = icmp eq i64 %v151, 0
-  br i1 %v182, label %.then153, label %.else154
-.then153:
-  %.agg156 = call { i64, ptr } @gen_windows_windowsx_SelectBitmap(ptr %v1, ptr %v152)
-  %v184 = extractvalue { i64, ptr } %.agg156, 0
-  %v185 = extractvalue { i64, ptr } %.agg156, 1
-  br label %.join155
-.else154:
-  br label %.join155
-.join155:
-  %v189 = call ptr @term.lang.allocate(i64 3072, i64 1)
-  store i64 3072, ptr %v189
-  store [40 x i8] zeroinitializer, ptr %.st159, align 4
-  %.f160 = getelementptr i8, ptr %.st159, i64 0
-  store i32 40, ptr %.f160, align 4
-  %.c161 = trunc i64 32 to i16
-  %.f162 = getelementptr i8, ptr %.st159, i64 14
-  store i16 %.c161, ptr %.f162, align 2
+  br i1 %v151, label %.then152, label %.else153
+.then152:
+  br label %.join154
+.else153:
+  %v183 = call i64 @"windows/windowsx.SelectBitmap~aa8cc0e2ec"(ptr %v1, ptr %v152)
+  br label %.join154
+.join154:
+  %v186 = call ptr @term.lang.allocate(i64 3072, i64 1)
+  store i64 3072, ptr %v186
+  store [40 x i8] zeroinitializer, ptr %.st157, align 4
+  %.f158 = getelementptr i8, ptr %.st157, i64 0
+  store i32 40, ptr %.f158, align 4
+  %.c159 = trunc i64 32 to i16
+  %.f160 = getelementptr i8, ptr %.st157, i64 14
+  store i16 %.c159, ptr %.f160, align 2
+  %.c161 = trunc i64 0 to i32
+  %.f162 = getelementptr i8, ptr %.st157, i64 36
+  store i32 %.c161, ptr %.f162, align 4
   %.c163 = trunc i64 0 to i32
-  %.f164 = getelementptr i8, ptr %.st159, i64 36
+  %.f164 = getelementptr i8, ptr %.st157, i64 32
   store i32 %.c163, ptr %.f164, align 4
   %.c165 = trunc i64 0 to i32
-  %.f166 = getelementptr i8, ptr %.st159, i64 32
+  %.f166 = getelementptr i8, ptr %.st157, i64 16
   store i32 %.c165, ptr %.f166, align 4
-  %.c167 = trunc i64 0 to i32
-  %.f168 = getelementptr i8, ptr %.st159, i64 16
+  %.c167 = trunc i64 24 to i32
+  %.f168 = getelementptr i8, ptr %.st157, i64 8
   store i32 %.c167, ptr %.f168, align 4
-  %.c169 = trunc i64 24 to i32
-  %.f170 = getelementptr i8, ptr %.st159, i64 8
-  store i32 %.c169, ptr %.f170, align 4
-  %.c171 = trunc i64 1 to i16
-  %.f172 = getelementptr i8, ptr %.st159, i64 12
-  store i16 %.c171, ptr %.f172, align 4
-  %.c173 = trunc i64 0 to i32
-  %.f174 = getelementptr i8, ptr %.st159, i64 20
+  %.c169 = trunc i64 1 to i16
+  %.f170 = getelementptr i8, ptr %.st157, i64 12
+  store i16 %.c169, ptr %.f170, align 4
+  %.c171 = trunc i64 0 to i32
+  %.f172 = getelementptr i8, ptr %.st157, i64 20
+  store i32 %.c171, ptr %.f172, align 4
+  %.c173 = trunc i64 32 to i32
+  %.f174 = getelementptr i8, ptr %.st157, i64 4
   store i32 %.c173, ptr %.f174, align 4
-  %.c175 = trunc i64 32 to i32
-  %.f176 = getelementptr i8, ptr %.st159, i64 4
+  %.c175 = trunc i64 0 to i32
+  %.f176 = getelementptr i8, ptr %.st157, i64 24
   store i32 %.c175, ptr %.f176, align 4
   %.c177 = trunc i64 0 to i32
-  %.f178 = getelementptr i8, ptr %.st159, i64 24
+  %.f178 = getelementptr i8, ptr %.st157, i64 28
   store i32 %.c177, ptr %.f178, align 4
+  %v198 = getelementptr i8, ptr %.st157, i64 0
   %.c179 = trunc i64 0 to i32
-  %.f180 = getelementptr i8, ptr %.st159, i64 28
-  store i32 %.c179, ptr %.f180, align 4
-  %v201 = getelementptr i8, ptr %.st159, i64 0
-  %.c181 = trunc i64 0 to i32
-  %.c182 = trunc i64 24 to i32
-  %.c183 = getelementptr inbounds i8, ptr %v189, i64 8
-  %.c184 = trunc i64 0 to i32
-  %.c185 = call i32 @GetDIBits(ptr %v1, ptr %v69, i32 %.c181, i32 %.c182, ptr %.c183, ptr %v201, i32 %.c184)
-  %v205 = sext i32 %.c185 to i64
-  %v217 = call i64 @gen_told(ptr @.str.6, i64 %v205)
-  %v218 = call i64 @"colors~32373833b8"(ptr %v189)
+  %.c180 = trunc i64 24 to i32
+  %.c181 = getelementptr inbounds i8, ptr %v186, i64 8
+  %.c182 = trunc i64 0 to i32
+  %.c183 = call i32 @GetDIBits(ptr %v1, ptr %v69, i32 %.c179, i32 %.c180, ptr %.c181, ptr %v198, i32 %.c182)
+  %v202 = sext i32 %.c183 to i64
+  %v214 = call i64 @gen_told(ptr @.str.6, i64 %v202)
+  %v215 = call i64 @"colors~32373833b8"(ptr %v186)
+  %.c186 = call i32 @DeleteDC(ptr %v1)
+  %v216 = sext i32 %.c186 to i64
+  %.c187 = call i32 @DeleteObject(ptr %v69)
+  %v217 = sext i32 %.c187 to i64
+  %.c188 = call i32 @DeleteObject(ptr %v36)
+  %v218 = sext i32 %.c188 to i64
   br label %.join51
 .join51:
   br label %.join28
@@ -476,23 +481,6 @@ entry:
   %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r13 = insertvalue { i64, ptr } %.r12, ptr %v1, 1
   ret { i64, ptr } %.r13
-}
-
-define internal { i64, ptr } @gen_windows_windowsx_SelectBitmap(ptr %v0, ptr %v1) #0 {
-entry:
-  %v2 = getelementptr i8, ptr %v1, i64 0
-  %v3 = call ptr @SelectObject(ptr %v0, ptr %v2)
-  %v4 = icmp eq ptr %v3, null
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
-  ret { i64, ptr } %.r6
-.else4:
-  %v9 = getelementptr i8, ptr %v3, i64 0
-  %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r9 = insertvalue { i64, ptr } %.r8, ptr %v9, 1
-  ret { i64, ptr } %.r9
 }
 
 define internal range(i64 -2147483648, 2147483648) i64 @gen_windows_wingdi_SetDIBits(ptr %v0, ptr %v1, i64 range(i64 0, 1) %v2, i64 range(i64 12, 13) %v3, ptr nonnull dereferenceable(8) align 8 %v4, i64 range(i64 32, 33) %v5, i64 range(i64 0, 1) %v6, i64 range(i64 0, 1) %v7, i64 range(i64 0, 1) %v8, i64 range(i64 12, 13) %v9, i64 range(i64 1, 2) %v10, i64 range(i64 0, 1) %v11, i64 range(i64 16, 17) %v12, i64 range(i64 0, 1) %v13, i64 range(i64 0, 1) %v14, i64 range(i64 0, 1) %v15) #0 {
@@ -1462,6 +1450,32 @@ entry:
   %v7 = load i64, ptr %v5
   %v9 = call i1 @term.lang.release(ptr %v6, i64 %v7, i64 1)
   %v14 = call i1 @gen_win_print_write_2(i64 0, i64 1)
+  ret i64 0
+}
+
+define internal { i1, ptr } @"windows/windowsx.SelectBitmap~003f51c615"(ptr %v0, ptr %v1) #0 {
+entry:
+  %.s5 = alloca ptr
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  %v3 = icmp eq ptr %v2, null
+  br i1 %v3, label %.then2, label %.else3
+.then2:
+  store ptr null, ptr %.s5
+  br label %.join4
+.else3:
+  %v9 = getelementptr i8, ptr %v2, i64 0
+  store ptr %v9, ptr %.s5
+  br label %.join4
+.join4:
+  %v6 = load ptr, ptr %.s5
+  %.r7 = insertvalue { i1, ptr } undef, i1 %v3, 0
+  %.r8 = insertvalue { i1, ptr } %.r7, ptr %v6, 1
+  ret { i1, ptr } %.r8
+}
+
+define internal i64 @"windows/windowsx.SelectBitmap~aa8cc0e2ec"(ptr %v0, ptr %v1) #0 {
+entry:
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
   ret i64 0
 }
 

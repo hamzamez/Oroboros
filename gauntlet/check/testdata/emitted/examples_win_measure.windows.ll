@@ -239,9 +239,9 @@ entry:
   %v66 = call i64 @"win/print.print_str~b52115ecfc"()
   br label %.join45
 .else44:
-  %.agg47 = call { i64, ptr } @gen_windows_windowsx_SelectFont(ptr %v40, ptr %v63)
-  %v67 = extractvalue { i64, ptr } %.agg47, 0
-  %v68 = extractvalue { i64, ptr } %.agg47, 1
+  %.agg47 = call { i1, ptr } @"windows/windowsx.SelectFont~07003f0721"(ptr %v40, ptr %v63)
+  %v67 = extractvalue { i1, ptr } %.agg47, 0
+  %v68 = extractvalue { i1, ptr } %.agg47, 1
   store i64 3, ptr %.s51
   br label %.head49
 .head49:
@@ -296,22 +296,19 @@ entry:
   store i64 %v100, ptr %.s51
   br label %.head49
 .exit50:
-  %v102 = icmp eq i64 %v67, 1
-  br i1 %v102, label %.then80, label %.else81
-.then80:
-  br label %.join82
-.else81:
-  %.agg83 = call { i64, ptr } @gen_windows_windowsx_SelectFont(ptr %v40, ptr %v68)
-  %v105 = extractvalue { i64, ptr } %.agg83, 0
-  %v106 = extractvalue { i64, ptr } %.agg83, 1
-  br label %.join82
-.join82:
-  %.c85 = call i32 @DeleteObject(ptr %v63)
-  %v107 = sext i32 %.c85 to i64
+  br i1 %v67, label %.then79, label %.else80
+.then79:
+  br label %.join81
+.else80:
+  %v101 = call i64 @"windows/windowsx.SelectFont~29a161739e"(ptr %v40, ptr %v68)
+  br label %.join81
+.join81:
+  %.c83 = call i32 @DeleteObject(ptr %v63)
+  %v102 = sext i32 %.c83 to i64
   br label %.join45
 .join45:
-  %.c86 = call i32 @DeleteDC(ptr %v40)
-  %v108 = sext i32 %.c86 to i64
+  %.c84 = call i32 @DeleteDC(ptr %v40)
+  %v103 = sext i32 %.c84 to i64
   br label %.join35
 .join35:
   br label %.join30
@@ -320,10 +317,10 @@ entry:
 .join30:
   br label %.join23
 .join23:
-  %v109 = call i1 @term.lang.strs_drop(ptr %v0)
-  %v110 = getelementptr i8, ptr %v0, i64 0
-  %v111 = load i64, ptr %v0
-  %v113 = call i1 @term.lang.release(ptr %v110, i64 %v111, i64 8)
+  %v104 = call i1 @term.lang.strs_drop(ptr %v0)
+  %v105 = getelementptr i8, ptr %v0, i64 0
+  %v106 = load i64, ptr %v0
+  %v108 = call i1 @term.lang.release(ptr %v105, i64 %v106, i64 8)
   ret void
 }
 
@@ -1096,23 +1093,6 @@ entry:
   %.r12 = insertvalue { i64, ptr } undef, i64 0, 0
   %.r13 = insertvalue { i64, ptr } %.r12, ptr %v1, 1
   ret { i64, ptr } %.r13
-}
-
-define internal { i64, ptr } @gen_windows_windowsx_SelectFont(ptr %v0, ptr %v1) #0 {
-entry:
-  %v2 = getelementptr i8, ptr %v1, i64 0
-  %v3 = call ptr @SelectObject(ptr %v0, ptr %v2)
-  %v4 = icmp eq ptr %v3, null
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  %.r5 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r6 = insertvalue { i64, ptr } %.r5, ptr null, 1
-  ret { i64, ptr } %.r6
-.else4:
-  %v9 = getelementptr i8, ptr %v3, i64 0
-  %.r8 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r9 = insertvalue { i64, ptr } %.r8, ptr %v9, 1
-  ret { i64, ptr } %.r9
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~0d99720594"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -3934,6 +3914,32 @@ entry:
 .join5:
   %v5 = load ptr, ptr %.s20
   ret ptr %v5
+}
+
+define internal { i1, ptr } @"windows/windowsx.SelectFont~07003f0721"(ptr %v0, ptr %v1) #0 {
+entry:
+  %.s5 = alloca ptr
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  %v3 = icmp eq ptr %v2, null
+  br i1 %v3, label %.then2, label %.else3
+.then2:
+  store ptr null, ptr %.s5
+  br label %.join4
+.else3:
+  %v9 = getelementptr i8, ptr %v2, i64 0
+  store ptr %v9, ptr %.s5
+  br label %.join4
+.join4:
+  %v6 = load ptr, ptr %.s5
+  %.r7 = insertvalue { i1, ptr } undef, i1 %v3, 0
+  %.r8 = insertvalue { i1, ptr } %.r7, ptr %v6, 1
+  ret { i1, ptr } %.r8
+}
+
+define internal i64 @"windows/windowsx.SelectFont~29a161739e"(ptr %v0, ptr %v1) #0 {
+entry:
+  %v2 = call ptr @SelectObject(ptr %v0, ptr %v1)
+  ret i64 0
 }
 
 define internal { ptr, i1 } @"windows/wingdi.CreateFontW~382993df53"(i64 range(i64 -999, 0) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {

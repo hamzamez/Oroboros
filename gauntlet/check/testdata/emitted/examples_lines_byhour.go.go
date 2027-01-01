@@ -142,29 +142,11 @@ func GenMain() {
 		}
 		sort.Slice(v177, func(i, j int) bool { return v177[i] < v177[j] })
 		v178 := len(v177)
-		v179 := make([]int, v178)
-		var v182 int = 0
-		v183 := v179
-		for ; ; v182 = (v182 + 1) {
-			if (v182 >= v178) {
-				break
-			}
-			v183[v182] = v177[v182]
-			continue
-		}
-		v193 := make([]int, v178)
-		var v196 int = 0
-		v197 := v193
-		for ; ; v196 = (v196 + 1) {
-			if (v196 >= v178) {
-				break
-			}
-			v197[v196] = v177[v196]
-			continue
-		}
+		v181 := append([]int{}, v177[:v178]...)
+		v195 := append([]int{}, v177[:v178]...)
 		var v210 int = 1
-		v211 := v183
-		v212 := v197
+		v211 := v181
+		v212 := v195
 		for {
 			if (v210 >= v178) {
 				break

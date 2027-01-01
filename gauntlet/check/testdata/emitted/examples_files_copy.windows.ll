@@ -114,10 +114,10 @@ entry:
   %.s45 = alloca i64
   %.s48 = alloca i1
   %.s51 = alloca i1
-  %.s53 = alloca i64
-  %.s54 = alloca i64
-  %.s55 = alloca i64
-  %.s56 = alloca i64
+  %.s59 = alloca i64
+  %.s60 = alloca i64
+  %.s61 = alloca i64
+  %.s62 = alloca i64
   %v2 = call ptr @gen_files_host_place(ptr %v0)
   %.agg2 = call { i64, ptr, i64 } @gen_files_host_opened(ptr %v2, i64 2147483648, i64 3, i64 134217728)
   %v6 = extractvalue { i64, ptr, i64 } %.agg2, 0
@@ -168,7 +168,7 @@ entry:
   store ptr %v44, ptr %.s21
   store i64 %v46, ptr %.s22
   store i64 %v47, ptr %.s23
-  br label %.head16
+  br label %.else25
 .else30:
   %v54 = icmp samesign slt i64 %v45, 1
   br i1 %v54, label %.then32, label %.else33
@@ -179,7 +179,7 @@ entry:
   store ptr %v44, ptr %.s21
   store i64 %v46, ptr %.s22
   store i64 %v47, ptr %.s23
-  br label %.head16
+  br label %.else25
 .else33:
   %v59 = icmp eq i64 %v39, 0
   br i1 %v59, label %.then35, label %.else36
@@ -218,35 +218,41 @@ entry:
   store i64 %v47, ptr %.s23
   br label %.head16
 .else25:
-  %v87 = getelementptr i8, ptr %v41, i64 0
-  %v88 = load i64, ptr %v41
+  %v38.in52 = load i1, ptr %.s18
+  %v39.in53 = load i64, ptr %.s19
+  %v40.in54 = load i64, ptr %.s20
+  %v41.in55 = load ptr, ptr %.s21
+  %v42.in56 = load i64, ptr %.s22
+  %v43.in57 = load i64, ptr %.s23
+  %v87 = getelementptr i8, ptr %v41.in55, i64 0
+  %v88 = load i64, ptr %v41.in55
   %v90 = call i1 @term.lang.release(ptr %v87, i64 %v88, i64 1)
-  store i64 %v39, ptr %.s53
-  store i64 %v40, ptr %.s54
-  store i64 %v42, ptr %.s55
-  store i64 %v43, ptr %.s56
+  store i64 %v39.in53, ptr %.s59
+  store i64 %v40.in54, ptr %.s60
+  store i64 %v42.in56, ptr %.s61
+  store i64 %v43.in57, ptr %.s62
   br label %.exit17
 .exit17:
-  %v34 = load i64, ptr %.s53
-  %v35 = load i64, ptr %.s54
-  %v36 = load i64, ptr %.s55
-  %v37 = load i64, ptr %.s56
-  %.agg57 = call { i64, i64 } @gen_files_host_close(ptr %v7)
-  %v91 = extractvalue { i64, i64 } %.agg57, 0
-  %v92 = extractvalue { i64, i64 } %.agg57, 1
+  %v34 = load i64, ptr %.s59
+  %v35 = load i64, ptr %.s60
+  %v36 = load i64, ptr %.s61
+  %v37 = load i64, ptr %.s62
+  %.agg63 = call { i64, i64 } @gen_files_host_close(ptr %v7)
+  %v91 = extractvalue { i64, i64 } %.agg63, 0
+  %v92 = extractvalue { i64, i64 } %.agg63, 1
   %v94 = icmp eq i64 %v36, 0
-  br i1 %v94, label %.then60, label %.else61
-.then60:
-  %.agg62 = call { i64, i64 } @gen_files_refused(ptr %v2, i64 0, i64 %v37)
-  %v97 = extractvalue { i64, i64 } %.agg62, 0
-  %v98 = extractvalue { i64, i64 } %.agg62, 1
+  br i1 %v94, label %.then66, label %.else67
+.then66:
+  %.agg68 = call { i64, i64 } @gen_files_refused(ptr %v2, i64 0, i64 %v37)
+  %v97 = extractvalue { i64, i64 } %.agg68, 0
+  %v98 = extractvalue { i64, i64 } %.agg68, 1
   store i64 1, ptr %.s10
   store i64 %v97, ptr %.s11
   store i64 %v98, ptr %.s12
   store i64 %v34, ptr %.s13
   store i64 %v35, ptr %.s14
   br label %.join7
-.else61:
+.else67:
   store i64 0, ptr %.s10
   store i64 0, ptr %.s11
   store i64 0, ptr %.s12
@@ -262,12 +268,12 @@ entry:
   %v105 = getelementptr i8, ptr %v2, i64 0
   %v106 = getelementptr i8, ptr %v105, i64 0
   %v108 = call i1 @term.lang.text_drop(ptr %v106, i64 1)
-  %.r66 = insertvalue { i64, i64, i64, i64, i64 } undef, i64 %v11, 0
-  %.r67 = insertvalue { i64, i64, i64, i64, i64 } %.r66, i64 %v12, 1
-  %.r68 = insertvalue { i64, i64, i64, i64, i64 } %.r67, i64 %v13, 2
-  %.r69 = insertvalue { i64, i64, i64, i64, i64 } %.r68, i64 %v14, 3
-  %.r70 = insertvalue { i64, i64, i64, i64, i64 } %.r69, i64 %v15, 4
-  ret { i64, i64, i64, i64, i64 } %.r70
+  %.r72 = insertvalue { i64, i64, i64, i64, i64 } undef, i64 %v11, 0
+  %.r73 = insertvalue { i64, i64, i64, i64, i64 } %.r72, i64 %v12, 1
+  %.r74 = insertvalue { i64, i64, i64, i64, i64 } %.r73, i64 %v13, 2
+  %.r75 = insertvalue { i64, i64, i64, i64, i64 } %.r74, i64 %v14, 3
+  %.r76 = insertvalue { i64, i64, i64, i64, i64 } %.r75, i64 %v15, 4
+  ret { i64, i64, i64, i64, i64 } %.r76
 }
 
 define internal { i64, i64, i64 } @"files.done~ba33cf2c5a"(i64 range(i64 0, 2) %v0, i64 range(i64 0, 4294967296) %v1) #0 {

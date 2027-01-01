@@ -83,13 +83,7 @@ func GenMain() {
 				v109[v106] = v117
 				continue
 			}
-			var n126 int = v91
-			v126 := make([]uint32, n126)
-			for v127 := 0; v127 < n126; v127++ {
-				var e126 int
-				e126 = int(v90[v127])
-				v126[v127] = uint32(e126)
-			}
+			v126 := append([]uint32{}, v90[:v91]...)
 			v82, v83, v84, v85 = v107, v108, v109, v126
 			break
 		}
@@ -337,19 +331,10 @@ func GenMain() {
 	}
 	v607 := (len(v25) >> 1)
 	v608 := len(v25)
-	v609 := make([]uint32, v608)
-	var v612 int = 0
-	v613 := v609
-	for ; ; v612 = (v612 + 1) {
-		if (v612 >= v608) {
-			break
-		}
-		v613[v612] = uint32(int(v25[v612]))
-		continue
-	}
+	v611 := append([]uint32{}, v25[:v608]...)
 	var v625 int = 0
 	var v626 int = v608
-	v627 := v613
+	v627 := v611
 	var v624 []uint32
 	for {
 		if ((v626 - v625) <= 1) {

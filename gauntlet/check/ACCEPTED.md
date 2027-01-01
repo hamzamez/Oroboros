@@ -19743,3 +19743,80 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - new source — `lib/occurs/windows.oro go`
 - new source — `lib/occurs/windows.oro java`
 - new source — `lib/occurs/windows.oro windows`
+
+## 2027-01-01 — on 0d80f47c5, with uncommitted changes
+
+**Reason:** a table filled and closed is not copied, and a copy is one operation on Go; on Windows a jump that answers its loop's first question goes to the answer, a table that only a guard names is given to no block, and the drawing programs give back what they draw with
+
+2884 runs: 1540 emitted, 1344 refused; 33140 of 33142 integer operations bounded, 11015 of 11277 loops proven. compiler pass, differential pass, tooling pass.
+
+68 change(s):
+
+- emitted text changed — `examples/access/who.oro go`
+- emitted text changed — `examples/codec/codefile.oro go`
+- emitted text changed — `examples/codec/huffman.oro go`
+- emitted text changed — `examples/files/column.oro windows`
+- emitted text changed — `examples/files/copy.oro go`
+- emitted text changed — `examples/files/copy.oro windows`
+- emitted text changed — `examples/files/du.oro go`
+- emitted text changed — `examples/files/ls.oro go`
+- emitted text changed — `examples/files/photos.oro go`
+- emitted text changed — `examples/gosrc/godoc.oro go`
+- emitted text changed — `examples/graph/fares.oro browser`
+- emitted text changed — `examples/graph/fares.oro go`
+- emitted text changed — `examples/graph/fares.oro java`
+- emitted text changed — `examples/graph/freight.oro browser`
+- emitted text changed — `examples/graph/freight.oro go`
+- emitted text changed — `examples/graph/freight.oro java`
+- emitted text changed — `examples/graph/hills.oro browser`
+- emitted text changed — `examples/graph/hills.oro go`
+- emitted text changed — `examples/graph/hills.oro java`
+- emitted text changed — `examples/graph/hills.oro windows`
+- emitted text changed — `examples/hash/near.oro go`
+- emitted text changed — `examples/json/fleet.oro windows`
+- emitted text changed — `examples/json/peg.oro windows`
+- emitted text changed — `examples/json/squeeze.oro windows`
+- emitted text changed — `examples/json/tasks.oro windows`
+- emitted text changed — `examples/json/why.oro windows`
+- emitted text changed — `examples/lines/byhour.oro go`
+- emitted text changed — `examples/lines/occur.oro go`
+- emitted text changed — `examples/lines/teams.oro go`
+- emitted text changed — `examples/lines/uuids.oro go`
+- emitted text changed — `examples/logic/anagram.oro go`
+- emitted text changed — `examples/logic/lookup.oro go`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/net/pages.oro go`
+- emitted text changed — `examples/net/pages.oro windows`
+- emitted text changed — `examples/num/calc.oro windows`
+- emitted text changed — `examples/num/unitless.oro windows`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/processes/front.oro windows`
+- emitted text changed — `examples/processes/group.oro windows`
+- emitted text changed — `examples/processes/late.oro windows`
+- emitted text changed — `examples/processes/room.oro windows`
+- emitted text changed — `examples/processes/tickets.oro windows`
+- emitted text changed — `examples/processes/total.oro windows`
+- emitted text changed — `examples/report/sales.oro go`
+- emitted text changed — `examples/runtime/sortlines.oro go`
+- emitted text changed — `examples/table/sudoku.oro go`
+- emitted text changed — `examples/text/alarms.oro windows`
+- emitted text changed — `examples/types/infer.oro go`
+- emitted text changed — `examples/types/infer.oro windows`
+- emitted text changed — `examples/win/catalog.oro windows`
+- emitted text changed — `examples/win/chart.oro windows`
+- emitted text changed — `examples/win/faces.oro windows`
+- emitted text changed — `examples/win/fold.oro windows`
+- compiler output changed — `examples/win/ink.oro browser`
+- compiler output changed — `examples/win/ink.oro go`
+- compiler output changed — `examples/win/ink.oro java`
+- emitted text changed — `examples/win/ink.oro windows`
+- emitted text changed — `examples/win/measure.oro windows`
+- emitted text changed — `examples/win/mirror.oro windows`
+- compiler output changed — `examples/win/picture.oro browser`
+- compiler output changed — `examples/win/picture.oro go`
+- compiler output changed — `examples/win/picture.oro java`
+- emitted text changed — `examples/win/picture.oro windows`
+- emitted text changed — `examples/win/uncovered.oro windows`
+- emitted text changed — `examples/win/walk.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro go`

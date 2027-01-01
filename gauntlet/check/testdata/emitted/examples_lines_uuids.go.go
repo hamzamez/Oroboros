@@ -25,13 +25,7 @@ func GenMain() {
 		if v12 {
 			v13 := (v1.Bytes())
 			v14 := len(v13)
-			var n15 int = v14
-			v15 := make([]byte, n15)
-			for v16 := 0; v16 < n15; v16++ {
-				var e15 int
-				e15 = int(v13[v16])
-				v15[v16] = byte(e15)
-			}
+			v15 := append([]byte{}, v13[:v14]...)
 			v19c = v11
 			v19 := &v19c
 			v20 := (v19.UnmarshalText((bytes.TrimSpace(v15))))

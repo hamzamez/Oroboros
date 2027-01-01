@@ -1622,13 +1622,7 @@ func GenMain() {
 				var v3044 []uint32
 				var v3045 string
 				if (v2481 < 0) {
-					var n3047 int = v2489
-					v3047 := make([]uint32, n3047)
-					for v3048 := 0; v3048 < n3047; v3048++ {
-						var e3047 int
-						e3047 = int(v2488[v3048])
-						v3047[v3048] = uint32(e3047)
-					}
+					v3047 := append([]uint32{}, v2488[:v2489]...)
 					v3044, v3045 = v3047, ""
 				} else {
 					v3054 := ([]byte(nil))
@@ -3393,24 +3387,13 @@ func GenMain() {
 							var v6738 []int
 							for ; ; v6739 = (v6739 + 1) {
 								if (v6743 == 0) {
-									var n6783 int = v6741
-									v6783 := make([]int, n6783)
-									for v6784 := 0; v6784 < n6783; v6784++ {
-										var e6783 int
-										e6783 = v6740[v6784]
-										v6783[v6784] = e6783
-									}
+									v6783 := append([]int{}, v6740[:v6741]...)
 									v6738 = v6783
 									break
 								}
 								if (v6739 >= 1048576) {
-									var n6791 int = 0
-									v6791 := make([]int, n6791)
-									for v6792 := 0; v6792 < n6791; v6792++ {
-										var e6791 int
-										e6791 = v6740[v6792]
-										v6791[v6792] = e6791
-									}
+									v6791 := make([]int, 0)
+									copy(v6791, v6740[:0])
 									v6738 = v6791
 									break
 								}

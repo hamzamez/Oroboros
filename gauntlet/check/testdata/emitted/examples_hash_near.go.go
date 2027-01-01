@@ -39,29 +39,11 @@ func GenMain() {
 	}
 	if (v9 > 0) {
 		v43 := v10[0]
-		v44 := make([]int, v9)
-		var v47 int = 0
-		v48 := v44
-		for ; ; v47 = (v47 + 1) {
-			if (v47 >= v9) {
-				break
-			}
-			v48[v47] = v10[v47]
-			continue
-		}
-		v58 := make([]int, v9)
-		var v61 int = 0
-		v62 := v58
-		for ; ; v61 = (v61 + 1) {
-			if (v61 >= v9) {
-				break
-			}
-			v62[v61] = v10[v61]
-			continue
-		}
+		v46 := append([]int{}, v10[:v9]...)
+		v60 := append([]int{}, v10[:v9]...)
 		var v75 int = 1
-		v76 := v48
-		v77 := v62
+		v76 := v46
+		v77 := v60
 		for {
 			if (v75 >= v9) {
 				break

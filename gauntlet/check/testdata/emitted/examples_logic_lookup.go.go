@@ -137,29 +137,11 @@ func GenMain() {
 
 func GenRank(v0 []uint16, v1 int) int {
 	v5 := len(v0)
-	v6 := make([]uint16, v5)
-	var v9 int = 0
-	v10 := v6
-	for ; ; v9 = (v9 + 1) {
-		if (v9 >= v5) {
-			break
-		}
-		v10[v9] = uint16(int(v0[v9]))
-		continue
-	}
-	v20 := make([]uint16, v5)
-	var v23 int = 0
-	v24 := v20
-	for ; ; v23 = (v23 + 1) {
-		if (v23 >= v5) {
-			break
-		}
-		v24[v23] = uint16(int(v0[v23]))
-		continue
-	}
+	v8 := append([]uint16{}, v0[:v5]...)
+	v22 := append([]uint16{}, v0[:v5]...)
 	var v37 int = 1
-	v38 := v10
-	v39 := v24
+	v38 := v8
+	v39 := v22
 	for {
 		if (v37 >= v5) {
 			break

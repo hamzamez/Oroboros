@@ -30,20 +30,12 @@ func GenMain() {
 		e1 = v15
 		v1[v2] = byte(e1)
 	}
-	v23 := make([]byte, 81)
-	var v26 int = 0
-	v27 := v23
-	for ; ; v26 = (v26 + 1) {
-		if (v26 >= 81) {
-			break
-		}
-		v27[v26] = byte(int(v1[v26]))
-		continue
-	}
+	v25 := make([]byte, 81)
+	copy(v25, v1[:81])
 	var v41 int = 0
 	var v42 bool = true
 	var v43 int = 10000000
-	v44 := v27
+	v44 := v25
 	var v39 bool
 	for {
 		if (v41 > 80) {

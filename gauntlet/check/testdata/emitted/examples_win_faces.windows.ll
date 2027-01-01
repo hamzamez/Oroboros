@@ -41,7 +41,7 @@ declare void @llvm.trap()
 @.str.7 = private unnamed_addr constant { i64, [17 x i8] } { i64 16, [17 x i8] c"faces: no screen\00" }, align 8
 @.str.8 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c", of points\00" }, align 8
 
-define internal i64 @"windows/wingdi.font_families~713981ff07~fn1"(ptr %v24, ptr %v25, i64 %v26, ptr %ctx) #0 {
+define internal i64 @"windows/wingdi.font_families~7eb33b6007~fn1"(ptr %v24, ptr %v25, i64 %v26, ptr %ctx) #0 {
 entry:
   %.s7 = alloca ptr
   %.s13 = alloca i64
@@ -67,10 +67,10 @@ entry:
   ret i64 1
 }
 
-define internal i32 @"windows/wingdi.font_families~713981ff07~fn1~c"(ptr %a0, ptr %a1, i32 %a2, ptr %a3) #0 {
+define internal i32 @"windows/wingdi.font_families~7eb33b6007~fn1~c"(ptr %a0, ptr %a1, i32 %a2, ptr %a3) #0 {
 entry:
   %b2 = zext i32 %a2 to i64
-  %r = call i64 @"windows/wingdi.font_families~713981ff07~fn1"(ptr %a0, ptr %a1, i64 %b2, ptr %a3)
+  %r = call i64 @"windows/wingdi.font_families~7eb33b6007~fn1"(ptr %a0, ptr %a1, i64 %b2, ptr %a3)
   %c = trunc i64 %r to i32
   ret i32 %c
 }
@@ -119,7 +119,7 @@ entry:
   %v6 = call i64 @"win/print.print_str~cdcace0685"()
   br label %.join5
 .else4:
-  %.agg7 = call { i64, i64 } @"windows/wingdi.font_families~713981ff07"(ptr %v1)
+  %.agg7 = call { i64, i64 } @"windows/wingdi.font_families~7eb33b6007"(ptr %v1)
   %v9 = extractvalue { i64, i64 } %.agg7, 0
   %v10 = extractvalue { i64, i64 } %.agg7, 1
   %v11 = getelementptr i8, ptr null, i64 0
@@ -2448,7 +2448,7 @@ entry:
   ret ptr %v20
 }
 
-define internal { i64, i64 } @"windows/wingdi.font_families~713981ff07"(ptr %v0) #0 {
+define internal { i64, i64 } @"windows/wingdi.font_families~7eb33b6007"(ptr %v0) #0 {
 entry:
   %.s2 = alloca i64
   %.st12 = alloca [92 x i8], align 4
@@ -2551,7 +2551,7 @@ entry:
   %.e65 = getelementptr inbounds { ptr }, ptr %.env64, i32 0, i32 0
   store ptr %v22, ptr %.e65
   %.c66 = trunc i64 0 to i32
-  %.c67 = call i32 @EnumFontFamiliesExW(ptr %v0, ptr %v20, ptr @"windows/wingdi.font_families~713981ff07~fn1~c", ptr %.env64, i32 %.c66)
+  %.c67 = call i32 @EnumFontFamiliesExW(ptr %v0, ptr %v20, ptr @"windows/wingdi.font_families~7eb33b6007~fn1~c", ptr %.env64, i32 %.c66)
   %v53 = sext i32 %.c67 to i64
   %v54 = load i64, ptr %v22
   %v55 = call i64 @"windows/errhandlingapi.why~c5d9191352"(i64 %v53)

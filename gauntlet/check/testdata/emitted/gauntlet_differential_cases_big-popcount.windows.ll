@@ -48078,7 +48078,7 @@ define internal range(i64 0, 1) i64 @"ones~f63ac9a42b"() #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
-  %.s8 = alloca i64
+  %.s10 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   br label %.head1
@@ -48088,15 +48088,17 @@ entry:
   %v6 = icmp eq i64 %v3, 0
   br i1 %v6, label %.then6, label %.else7
 .then6:
-  store i64 %v4, ptr %.s8
+  %v3.in8 = load i64, ptr %.s3
+  %v4.in9 = load i64, ptr %.s4
+  store i64 %v4.in9, ptr %.s10
   br label %.exit2
 .else7:
   %v13 = add nuw nsw i64 %v4, 1
   store i64 0, ptr %.s3
   store i64 %v13, ptr %.s4
-  br label %.head1
+  br label %.then6
 .exit2:
-  %v2 = load i64, ptr %.s8
+  %v2 = load i64, ptr %.s10
   ret i64 %v2
 }
 

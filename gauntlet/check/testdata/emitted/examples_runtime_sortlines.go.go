@@ -154,29 +154,20 @@ func GenSorted() int {
 	}
 	v19 := (strings.Split((strings.TrimSuffix((string(v1)), "\n")), "\n"))
 	v20 := len(v19)
-	v21 := make([]string, v20)
-	var v24 int = 0
-	v25 := v21
-	for ; ; v24 = (v24 + 1) {
-		if (v24 >= v20) {
-			break
-		}
-		v25[v24] = v19[v24]
-		continue
-	}
+	v23 := append([]string{}, v19[:v20]...)
 	v35 := (context.Background())
 	v37 := (trace.StartRegion(v35, "sort"))
-	sort.Strings(v25)
+	sort.Strings(v23)
 	v37.End()
 	v40 := (os.Stdout)
 	v41 := (bufio.NewWriter(v40))
 	if (len(v1) > 0) {
 		var v47 int = 0
 		for ; ; v47 = (v47 + 1) {
-			if (v47 >= len(v25)) {
+			if (v47 >= len(v23)) {
 				break
 			}
-			fmt.Fprintln(v41, v25[v47])
+			fmt.Fprintln(v41, v23[v47])
 			continue
 		}
 	}

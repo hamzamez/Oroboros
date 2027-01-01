@@ -2650,3 +2650,6 @@ compare slices at all.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tables). What other languages do about it is in [Coming from another language](languages.md#tables).
+
+Next: [chapter 15](state.md), State. Building a table a piece at a time, and why a table still never
+changes under you.

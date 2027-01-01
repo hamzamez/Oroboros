@@ -3254,3 +3254,5 @@ count, or as its decimal text, and it will be chosen when a program asks for one
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#calling-c). What other languages do about it is in [Coming from another language](languages.md#calling-c).
+
+Next: [chapter 28](processes.md), Processes. Many things at once, with nothing shared.

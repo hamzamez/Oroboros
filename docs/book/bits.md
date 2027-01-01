@@ -1514,3 +1514,6 @@ The compiler decides each from what is proven, the rule of [chapter 7](integers.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#bits). What other languages do about it is in [Coming from another language](languages.md#bits).
+
+Next: [chapter 9](numbers.md), Numbers with a point. What 0.1 + 0.2 is, and the one operation that is
+allowed to lose anything.

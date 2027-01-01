@@ -2183,3 +2183,6 @@ graphics card. Seven digits are few, and they are the choice of whoever made the
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#numbers-with-a-point). What other languages do about it is in [Coming from another language](languages.md#numbers-with-a-point).
+
+Next: [chapter 10](text.md), Text. What a string is made of, and why its length is a harder question than
+it looks.

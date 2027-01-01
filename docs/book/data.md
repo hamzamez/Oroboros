@@ -2068,3 +2068,5 @@ this very file is `Level` inside the block and `tank.Level` after its brace.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#tuples-and-variants). What other languages do about it is in [Coming from another language](languages.md#tuples-and-variants).
+
+Next: [chapter 12](records.md), Records. A tuple whose parts have names.

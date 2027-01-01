@@ -1088,3 +1088,6 @@ one day does about sharing code, a program's modules today are files you can see
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#modules).
+
+Next: [choice](choice.md), the first piece of data: a value that is one of two, and what a
+program does with it.

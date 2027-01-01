@@ -1016,3 +1016,5 @@ the program runs would be a dictionary, and [chapter 16](maps.md)'s maps are tha
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#records). What other languages do about it is in [Coming from another language](languages.md#records).
+
+Next: [chapter 13](loop.md), `loop`. Doing something more than once, and knowing that it stops.

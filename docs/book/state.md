@@ -2167,3 +2167,6 @@ is emitted the record is gone, and `items` is one buffer, made once.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state). What other languages do about it is in [Coming from another language](languages.md#state).
+
+Next: [chapter 16](maps.md), Maps. A table whose positions are not 0, 1, 2 but whatever you
+choose: a number, a word.

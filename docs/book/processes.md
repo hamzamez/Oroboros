@@ -1957,3 +1957,5 @@ by-due.oro: one answer in 30 orders
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#processes).
+
+Next: [chapter 29](whole.md), a whole program, read line by line.

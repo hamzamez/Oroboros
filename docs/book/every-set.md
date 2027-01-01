@@ -1190,3 +1190,5 @@ The even numbers are numbers, and `kind(Nat, 4)` is the call to write.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-function-for-every-set). What other languages do about it is in [Coming from another language](languages.md#a-function-for-every-set).
+
+Next: [chapter 22](notations.md), Notations. Text written in another language, read while compiling.

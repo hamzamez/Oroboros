@@ -1129,3 +1129,5 @@ program ever runs one.)
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#fn).
+
+Next: [definitions](def.md), what it means to give a term a name.

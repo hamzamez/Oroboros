@@ -1035,3 +1035,6 @@ is: proven never to let two in, proven never to be stuck, and not proven to be f
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#state-machines). What other languages do about it is in [Coming from another language](languages.md#state-machines).
+
+Next: [chapter 24](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
+function so that the compiler can check what you say about it.

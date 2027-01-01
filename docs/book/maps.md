@@ -1251,3 +1251,5 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#maps).
+
+Next: [chapter 17](failures.md), Failures. What a function says when it cannot do what it was asked.

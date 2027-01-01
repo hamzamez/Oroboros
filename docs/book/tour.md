@@ -1928,3 +1928,7 @@ and one for a grammar, `grammar.peg { … }` ([chapter 22](notations.md)).
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-tour). What other languages do about it is in [Coming from another language](languages.md#a-tour).
+
+Next: [`fn`](fn.md), and how staging does all of this. From there the book goes one brick at a
+time, each chapter using only what the ones before it introduced; [the book's README](README.md)
+lists the chapters and says which are written.

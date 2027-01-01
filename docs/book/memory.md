@@ -1686,3 +1686,6 @@ says what the call did to your right to read or write.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#memory). What other languages do about it is in [Coming from another language](languages.md#memory).
+
+Next: [chapter 27](c.md), Calling C. The operating system's own functions, declared as C
+declares them, and what this chapter's rules say of a pointer.

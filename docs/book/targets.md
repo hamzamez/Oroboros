@@ -2467,3 +2467,6 @@ says which.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#targets). What other languages do about it is in [Coming from another language](languages.md#targets).
+
+Next: [chapter 25](printer.md), A target of your own. The directory of files and the printer, for a host the
+compiler has never heard of.

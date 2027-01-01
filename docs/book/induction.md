@@ -1413,3 +1413,5 @@ is [chapter 24](targets.md).
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#induction). What other languages do about it is in [Coming from another language](languages.md#induction).
+
+Next: [chapter 21](every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.

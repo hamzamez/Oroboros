@@ -1383,3 +1383,6 @@ What is compared must still be one kind of thing. A host's string and a number a
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#text). What other languages do about it is in [Coming from another language](languages.md#text).
+
+Next: [chapter 11](data.md), Tuples and variants. Two values at once, and one value out of several
+kinds.

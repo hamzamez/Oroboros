@@ -1945,3 +1945,6 @@ body (chapters [18](claims.md) and [19](proofs.md)). An expression carries none:
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#integers). What other languages do about it is in [Coming from another language](languages.md#integers).
+
+Next: [chapter 8](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
+shifts, and arithmetic that wraps on purpose.

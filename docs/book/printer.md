@@ -935,3 +935,6 @@ oro: half, line 1: `/` is not bound: it is the language's, which a claim may say
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-target-of-your-own). What other languages do about it is in [Coming from another language](languages.md#a-target-of-your-own).
+
+Next: [chapter 26](memory.md), Memory. Who may write a table, until when it may be read, and
+when it is given back.

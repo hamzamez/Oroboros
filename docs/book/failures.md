@@ -1171,3 +1171,5 @@ compare per step.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#failures). What other languages do about it is in [Coming from another language](languages.md#failures).
+
+Next: [chapter 18](claims.md), Claims. How the compiler proves what a header says.

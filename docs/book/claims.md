@@ -1000,3 +1000,6 @@ or there is no program.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#claims).
+
+Next: [chapter 19](proofs.md), Proofs. Saying more than a range: what a function promises
+about its result, statements about every element of a table, and where the method stops.

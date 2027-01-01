@@ -891,3 +891,7 @@ Three later chapters meet effects again, and each adds one thing:
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#effects). What other languages do about it is in [Coming from another language](languages.md#effects).
+
+Next: [chapter 7](integers.md), Integers. Part I was about how a program is run before its inputs exist; part II
+is about what it computes with, starting with the numbers that have been standing in the examples
+since [chapter 1](tour.md).

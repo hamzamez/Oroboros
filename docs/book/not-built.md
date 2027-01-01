@@ -54,10 +54,6 @@ wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and
 
 ---
 
-Next: [`fn`](fn.md), and how staging does all of this. From there the book goes one brick at a
-time, each chapter using only what the ones before it introduced; [the book's README](README.md)
-lists the chapters and says which are written.
-
 ## `fn`
 
 Nothing this chapter teaches is waiting to be built. One limit stated above is deliberate and one
@@ -85,8 +81,6 @@ functions the host calls
 
 ---
 
-Next: [definitions](def.md), what it means to give a term a name.
-
 ## Definitions
 
 Everything in this chapter is built. What it leaves open is a matter of where, not whether: only
@@ -110,8 +104,6 @@ changes nothing
 warning is argued in [def.md §11](../spec/def.md).
 
 ---
-
-Next: [modules](modules.md), how a name in another file is reached.
 
 ## Modules
 
@@ -138,9 +130,6 @@ into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
 
 ---
 
-Next: [choice](choice.md), the first piece of data: a value that is one of two, and what a
-program does with it.
-
 ## Choice
 
 Not built: a guard chain's dead arm is not refused. `wrong_order` in [§5.8](choice.md#more-than-two-ways) compiles though two of
@@ -159,9 +148,6 @@ owes its domain where it is used, as `/` owes a divisor that is not zero
 ([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)).
 
 ---
-
-Next: [effects](effects.md), what it means for an expression to *do* something, and why that
-is the one thing staging may not move.
 
 ## Effects
 
@@ -182,10 +168,6 @@ statement whose value is a function is refused
 ([0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)).
 
 ---
-
-Next: [chapter 7](integers.md), Integers. Part I was about how a program is run before its inputs exist; part II
-is about what it computes with, starting with the numbers that have been standing in the examples
-since [chapter 1](tour.md).
 
 ## Integers
 
@@ -235,9 +217,6 @@ level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
 
 ---
 
-Next: [chapter 8](bits.md), Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
-shifts, and arithmetic that wraps on purpose.
-
 ## Bits
 
 Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
@@ -257,9 +236,6 @@ measurements of the bit operations past the word are in
 [split53-2026-11-21](../../gauntlet/results/split53-2026-11-21.md).
 
 ---
-
-Next: [chapter 9](numbers.md), Numbers with a point. What 0.1 + 0.2 is, and the one operation that is
-allowed to lose anything.
 
 ## Numbers with a point
 
@@ -300,9 +276,6 @@ innocuous?", *SIGNUM Newsletter* 30(3), 1995.
 
 ---
 
-Next: [chapter 10](text.md), Text. What a string is made of, and why its length is a harder question than
-it looks.
-
 ## Text
 
 Not built, each waiting for a program that needs it:
@@ -337,9 +310,6 @@ a C string is a string with no character 0, and that property is proven piece by
 
 ---
 
-Next: [chapter 11](data.md), Tuples and variants. Two values at once, and one value out of several
-kinds.
-
 ## Tuples and variants
 
 Not built, each waiting for a program that needs it:
@@ -371,8 +341,6 @@ a tag's several arguments are one pair, and a module's set is its definition whe
 [spec/products.md](../spec/products.md) and [spec/data.md](../spec/data.md).
 
 ---
-
-Next: [chapter 12](records.md), Records. A tuple whose parts have names.
 
 ## Records
 
@@ -407,8 +375,6 @@ Systems* (2002). TypeScript's check of a record written out at a call is its "ex
 check"; I state it from use and did not look up when it was added.
 
 ---
-
-Next: [chapter 13](loop.md), `loop`. Doing something more than once, and knowing that it stops.
 
 ## `loop`
 
@@ -449,8 +415,6 @@ Shlemiel the painter is from J. Spolsky, "Back to Basics", *Joel on Software*, 1
 2001.
 
 ---
-
-Next: [chapter 14](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.
 
 ## Tables
 
@@ -509,9 +473,6 @@ generics came with Go 1.18 on 15 March 2022. What ML, C++, Rust and Java do I st
 not look up.
 
 ---
-
-Next: [chapter 15](state.md), State. Building a table a piece at a time, and why a table still never
-changes under you.
 
 ## State
 
@@ -587,9 +548,6 @@ specification is [spec/local.md](../spec/local.md).
 
 ---
 
-Next: [chapter 16](maps.md), Maps. A table whose positions are not 0, 1, 2 but whatever you
-choose: a number, a word.
-
 ## Maps
 
 Not built, each waiting for a program that needs it:
@@ -626,8 +584,6 @@ host can decide, which today is integers and text
 
 ---
 
-Next: [chapter 17](failures.md), Failures. What a function says when it cannot do what it was asked.
-
 ## Failures
 
 Not built, each waiting for a program that needs it:
@@ -654,8 +610,6 @@ variant, `try` passes it on and `expect` gives up with a reason
 [spec/errors.md](../spec/errors.md).
 
 ---
-
-Next: [chapter 18](claims.md), Claims. How the compiler proves what a header says.
 
 ## Claims
 
@@ -690,9 +644,6 @@ refusal whose `false at:` stood under a claim that is true was finding 395 in th
 such a line now ends *for all that is known of* the function whose value it leaves free ([§19.10](proofs.md#sound-and-not-complete)).
 
 ---
-
-Next: [chapter 19](proofs.md), Proofs. Saying more than a range: what a function promises
-about its result, statements about every element of a table, and where the method stops.
 
 ## Proofs
 
@@ -742,9 +693,6 @@ free!", *Functional Programming Languages and Computer Architecture*, 1989.
 
 ---
 
-Next: [chapter 20](induction.md), Induction. Over the wall of [§19.9](proofs.md#the-edge-of-the-method): proofs with a name, and a way to
-say what a loop computes.
-
 ## Induction
 
 Not built, each waiting for a program that needs it:
@@ -776,8 +724,6 @@ associative. Steele's talk is *Organizing Functional Code for Parallel Execution
 Considered Slightly Harmful*, ICFP 2009.
 
 ---
-
-Next: [chapter 21](every-set.md), A function for every set. One function that writes out a value of any set, made while compiling.
 
 ## A function for every set
 
@@ -826,8 +772,6 @@ two and `xyzzy` were looked up for this chapter.
 
 ---
 
-Next: [chapter 22](notations.md), Notations. Text written in another language, read while compiling.
-
 ## Notations
 
 Not built, each waiting for a program that needs it:
@@ -863,8 +807,6 @@ are in ECMAScript 2015. How the passage on a guard came to say "known while comp
 394 in the [index](README.md).
 
 ---
-
-Next: [chapter 23](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.
 
 ## State machines
 
@@ -908,9 +850,6 @@ S. Turner, "An Investigation of the Therac-25 Accidents", *IEEE Computer* 26(7),
 and others, "How Amazon Web Services Uses Formal Methods", *Communications of the ACM* 58(4), 2015.
 
 ---
-
-Next: [chapter 24](targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
-function so that the compiler can check what you say about it.
 
 ## Targets
 
@@ -981,9 +920,6 @@ about Scheme?".
 
 ---
 
-Next: [chapter 25](printer.md), A target of your own. The directory of files and the printer, for a host the
-compiler has never heard of.
-
 ## A target of your own
 
 Not built: a way to run what such a target writes; a library that reads the IR's text into
@@ -1014,9 +950,6 @@ count of languages that have compiled to C, and what GCC's machine descriptions 
 printer, for the shading language of graphics cards, is in the raylib binding's repository.
 
 ---
-
-Next: [chapter 26](memory.md), Memory. Who may write a table, until when it may be read, and
-when it is given back.
 
 ## Memory
 
@@ -1077,9 +1010,6 @@ of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`; and Java's documentati
 `java.util.ConcurrentModificationException`, for its note that one thread can cause it.
 
 ---
-
-Next: [chapter 27](c.md), Calling C. The operating system's own functions, declared as C
-declares them, and what this chapter's rules say of a pointer.
 
 ## Calling C
 
@@ -1201,8 +1131,6 @@ the six floats of a matrix its page for `D2D_MATRIX_3X2_F`. What writing the sec
 
 ---
 
-Next: [chapter 28](processes.md), Processes. Many things at once, with nothing shared.
-
 ## Processes
 
 - **No shared memory, no lock, no thread.** A program cannot ask for them. How processes are
@@ -1280,8 +1208,6 @@ J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudf
 
 ---
 
-Next: [chapter 29](whole.md), a whole program, read line by line.
-
 ## A whole program
 
 What this program had to work around is in its chapters' own lists: text is examined as bytes
@@ -1295,8 +1221,6 @@ state as cells ([0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-
 portability computed ([0026](../decisions/0026-an-int-is-an-integer.md)).
 
 ---
-
-Next: [chapter 30](words.md), a second program: counting words, and an argument from 1986.
 
 ## A second program: counting words
 

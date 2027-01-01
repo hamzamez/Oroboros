@@ -584,3 +584,5 @@ and a program that waits, a text editor with a window.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#a-whole-program).
+
+Next: [chapter 30](words.md), a second program: counting words, and an argument from 1986.

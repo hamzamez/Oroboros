@@ -1035,3 +1035,6 @@ that cannot be negative they are the same, and the second is cheaper; [chapter 8
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#choice).
+
+Next: [effects](effects.md), what it means for an expression to *do* something, and why that
+is the one thing staging may not move.

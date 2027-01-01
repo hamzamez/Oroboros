@@ -1148,3 +1148,5 @@ still move, and it is not shown here.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#notations). What other languages do about it is in [Coming from another language](languages.md#notations).
+
+Next: [chapter 23](machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.

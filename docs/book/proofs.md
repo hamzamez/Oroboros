@@ -2292,3 +2292,6 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#proofs). What other languages do about it is in [Coming from another language](languages.md#proofs).
+
+Next: [chapter 20](induction.md), Induction. Over the wall of [§19.9](proofs.md#the-edge-of-the-method): proofs with a name, and a way to
+say what a loop computes.

@@ -1662,3 +1662,5 @@ runs. A `loop` over values that arrive at run time is the level that remains.
 ---
 
 What is not built yet, and the decisions behind this chapter, are in [What is not built](not-built.md#loop). What other languages do about it is in [Coming from another language](languages.md#loop).
+
+Next: [chapter 14](tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

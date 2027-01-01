@@ -3081,6 +3081,23 @@ var PlantFartherHeaderWins bool
 // TestTheRepairsGuardCatchesAWrongRepair sets it.
 var PlantFragment func(path, src string) string
 
+// PlantUnusedModuleUnsaid refuses a set of a module that is not used as no type of C's and says no more, as before (TestASetOfAModuleNotUsed).
+var PlantUnusedModuleUnsaid bool
+
+// noModule is what is wrong with a set `m.T` where m is no module the declaration uses: the name was left as it was written, and no set is called that (the raylib session's wall 58).
+func (tg *Target) noModule(set string) string {
+	m, name, of := strings.Cut(set, ".")
+	if !of || PlantUnusedModuleUnsaid || m == "" || strings.ContainsAny(m, "/({ ") || m[0] >= '0' && m[0] <= '9' || m[0] == '-' {
+		return ""
+	}
+	for t := range tg.Types {
+		if strings.HasPrefix(t, m+".") {
+			return "" // a module of that path, and it has no such set
+		}
+	}
+	return ": no module used here as " + core.ShowName(m) + " has a set " + core.ShowName(name) + ", and one is used inside the braces of the `provides`, `use PATH/" + m + "`"
+}
+
 // hostsNumber is what a declaration writes for C's `double` or `float` where it wrote a set of numbers, which is none (the raylib session's GetTime, 2026-12-25).
 func (tg *Target) hostsNumber(set, then string) string {
 	if h := tg.Types[set]; h != "double" && h != "float" {
@@ -3267,7 +3284,7 @@ func (tg *Target) cPrototypes() error {
 					}
 				case CParam:
 					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok {
-						return fmt.Errorf("%s: argument %s's set %s is no C type (ADR 0094)%s", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]), tg.hostsNumber(q.Args[c.I], ""))
+						return fmt.Errorf("%s: argument %s's set %s is no C type (ADR 0094)%s", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]), tg.noModule(q.Args[c.I])+tg.hostsNumber(q.Args[c.I], ""))
 					} else if cross == "cstr" && !hasConjunct(q.Where, "nulfree", q.Names[c.I]) && !PlantCStringFault {
 						return fmt.Errorf("%s: %s is a C string, so it needs `where nulfree(%s)` (ADR 0091)", core.ShowName(n), q.Names[c.I], q.Names[c.I])
 					}
@@ -3277,6 +3294,9 @@ func (tg *Target) cPrototypes() error {
 		}
 		for i, a := range q.Args {
 			_, cross, _, ok := tg.CType(a)
+			if not := tg.noModule(a); !ok && not != "" {
+				return fmt.Errorf("%s: argument %d's set %s is no C type%s", core.ShowName(n), i+1, core.ShowSet(a), not)
+			}
 			if !ok {
 				return fmt.Errorf("%s: argument %d's set %s is no C type: a C integer's set is its type's full "+
 					"range, −2^(w−1)..2^(w−1)−1 or 0..2^w−1 for w ∈ {8, 16, 32}, the word, or 0..2^64−1 where the target "+
@@ -3310,7 +3330,7 @@ func (tg *Target) cPrototypes() error {
 		tg.SetPrim(n, q)
 		if q.Result != "" && q.Kind != "stmt" {
 			if ll, cross, _, ok := tg.CType(q.Result); !ok || cross == "cstr" || ll == "void" && q.Result != "empty" {
-				return fmt.Errorf("%s: its result's set %s is no C type it can return (ADR 0094)%s", core.ShowName(n), core.ShowSet(q.Result), tg.hostsNumber(q.Result, ", and `num.of_double` reads a number out of it"))
+				return fmt.Errorf("%s: its result's set %s is no C type it can return (ADR 0094)%s", core.ShowName(n), core.ShowSet(q.Result), tg.noModule(q.Result)+tg.hostsNumber(q.Result, ", and `num.of_double` reads a number out of it"))
 			}
 		}
 	}

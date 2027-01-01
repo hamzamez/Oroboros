@@ -1,11 +1,9 @@
 package eval
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/hamzamez/oroboros/core"
-	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/tally"
 )
@@ -17,23 +15,24 @@ import (
 //
 // ONLY WHERE THE PROOF SEES NO MORE THAN THE TEXT: no function the host keeps yet, no lemma in the middle of its own proof, no draft, no run of claims, nobody who is to be given the proof. Elsewhere it is decided as before.
 //
-// THE LEDGER CLOSES OR IT IS DONE AGAIN. A claim may be asked nowhere but in a proof that is now read, where no code reaches it; so a compile that read a verdict and is left with a claim asked of nobody is made again with none read (keptOrNot), and what is told is that one's.
+// THE LEDGER CLOSES AS IT DID. A proof at unknowns is no code that runs, so it reaches nothing: what a body's claims owe is asked of the code that reaches them, the verdict read or not, and a claim in an arm no call takes is asked of nobody either way.
+// The header's two are all a proof alone may end, and those a verdict read ends (ledger.said).
 
-// VerdictsRead counts the verdicts read, and CompiledAnew the compiles made again with none, for tests.
-var VerdictsRead, CompiledAnew tally.N
+// VerdictsRead counts the verdicts read, for tests.
+var VerdictsRead tally.N
 
 // PlantVerdictForgotten decides each claim in every compile, as before (TestAVerdictIsKept).
 var PlantVerdictForgotten bool
 
-// PlantVerdictOfTheBodyToo takes a kept verdict for the end of what the body asserts too (TestAVerdictIsKept).
-var PlantVerdictOfTheBodyToo bool
+// PlantVerdictUntold reads a verdict and does not say that the header's claims have their end, so they are lost (TestAVerdictIsKept).
+var PlantVerdictUntold bool
 
 // PlantVerdictKeyedByName keeps a verdict by the definition's name alone: a body that is edited has its old one (TestAVerdictIsKept).
 var PlantVerdictKeyedByName bool
 
 // contextFree is whether a proof made now sees the definition's text and nothing else.
 func (p *Program) contextFree(name string) bool {
-	return !p.anew && !p.checked && len(p.run) == 0 && p.all == nil && !p.Resolved.Draft.Begins() && !p.Resolved.Draft.Runs() && ir.ProveHook == nil && onUnknowns == nil &&
+	return !p.checked && len(p.run) == 0 && p.all == nil && !p.Resolved.Draft.Begins() && !p.Resolved.Draft.Runs() && ir.ProveHook == nil && onUnknowns == nil &&
 		p.logicKind(name) == "" && len(p.inProof) == 0 && len(p.staticAt) == 0 && len(p.hostAt) == 0 && p.slots == 0 && p.cbs == 0
 }
 
@@ -46,7 +45,7 @@ func (p *Program) verdict(name string) (get func() []byte, put func([]byte)) {
 	if !PlantVerdictKeyedByName {
 		text = fmt.Sprintf("%s\x00general=%v alone=%v blocks=%v theory=%v normal=%v", p.reads(name), p.general, p.alone, p.blocks, p.theory, p.normal)
 	}
-	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictOfTheBodyToo", "eval.PlantVerdictKeyedByName")
+	return ir.Keeps(p.Target, "verdict", name, text, "eval.PlantVerdictUntold", "eval.PlantVerdictKeyedByName")
 }
 
 // heldBefore is whether name's header was proven by an earlier compile, and its loops' ends are then known too.
@@ -59,11 +58,8 @@ func (p *Program) heldBefore(name string, get func() []byte) bool {
 		return false
 	}
 	p.endsKept(name, b[1:])
-	if p.led != nil {
+	if p.led != nil && !PlantVerdictUntold {
 		put(p.led, &p.led.said, name)
-		if PlantVerdictOfTheBodyToo {
-			put(p.led, &p.led.stored, name)
-		}
 	}
 	VerdictsRead.Inc()
 	return true
@@ -89,21 +85,4 @@ func (p *Program) keepVerdict(name string, put func([]byte)) {
 		ends = make([]byte, n)
 	}
 	put(append([]byte{1}, ends...))
-}
-
-// keptOrNot compiles with the verdicts that are kept, and again with none where a claim is then asked of nobody. What is noted is the one's whose answer it is.
-func keptOrNot(tg *emit.Target, how attempt, note func(string), try func(how attempt, note func(string)) error) error {
-	var said []string
-	err := try(how, func(s string) { said = append(said, s) })
-	if errors.As(err, new(lostClaims)) {
-		said, how.anew = nil, true
-		CompiledAnew.Inc()
-		err = try(how, func(s string) { said = append(said, s) })
-	}
-	if note != nil {
-		for _, s := range said {
-			note(s)
-		}
-	}
-	return err
 }

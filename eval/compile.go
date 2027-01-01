@@ -72,13 +72,11 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}()
 	err = drafted(r.Draft, checked, note, func(checked bool, note func(string), run map[string]bool) error {
 		return attempts(tg, r.Draft, checked, note, run, func(how attempt, note func(string)) error {
-			return keptOrNot(tg, how, note, func(how attempt, note func(string)) error {
-				vs, err := compile(tg, r, prefix, checked, note, how, run, nil)
-				if err == nil {
-					us = vs
-				}
-				return err
-			})
+			vs, err := compile(tg, r, prefix, checked, note, how, run, nil)
+			if err == nil {
+				us = vs
+			}
+			return err
 		})
 	})
 	if err = unverifiedTold(tg, err, note); err != nil {
@@ -106,8 +104,7 @@ func unverifiedTold(tg *emit.Target, err error, note func(string)) error {
 
 // attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).
 // probe has an entry of closeFrom statements or more left for the closed one.
-// anew reads no verdict an earlier compile kept (verdict.go).
-type attempt struct{ general, alone, closed, probe, anew bool }
+type attempt struct{ general, alone, closed, probe bool }
 
 // closesOn says a program's definitions may be compiled once on tg: not on the plain JVM, kept until Android's is run, where a table is a byte[] to its maker and a long[] to the body it is given to.
 func closesOn(tg *emit.Target) bool {
@@ -268,7 +265,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		p.led = newLedger(p)
 	}
 	p.env, p.all, p.prefix = env, all, prefix
-	p.general, p.alone, p.probe, p.anew = p.general && how.general, how.alone, how.probe, how.anew
+	p.general, p.alone, p.probe = p.general && how.general, how.alone, how.probe
 	p.untold = p.untoldWith(how.general, checked) && all == nil || how.closed // a refusal of it is said by the attempt after
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {

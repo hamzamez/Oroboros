@@ -72,7 +72,6 @@ type Program struct {
 	untold      bool            // its refusal is told to nobody (untoldWith)
 	alone       bool            // each definition is asked whether it stands by itself, one called once too (attempt)
 	general     bool            // a block's integer arguments are values (general)
-	anew        bool            // no verdict an earlier compile kept is read (verdict.go)
 	probe       bool            // an entry of CloseFrom statements is left for the closed attempt (attempts)
 	blocks      bool            // a definition's call a block of its own (ir.Outline)
 	theory      bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface

@@ -70,6 +70,7 @@ export fn main() { n = len(os.Args()) % 100; io.print_int(low(n) + walk(n)) }
 	}
 	eval.PlantEndsOfThoseItCalls = false
 	sought := func() int {
+		t.Setenv("ORO_CACHE_DIR", t.TempDir()) // where no compile before this one has left what it found
 		was := ir.EndsSought.Get()
 		loops("other", other)
 		return ir.EndsSought.Get() - was

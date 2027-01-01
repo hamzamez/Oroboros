@@ -19933,3 +19933,12 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `examples/win/numbered.oro windows`
 - emitted text changed — `examples/win/serves.oro windows`
 - compiler output changed — `examples/win/serves.oro windows`
+
+## 2027-01-01 — on 81b127f48, with uncommitted changes
+
+**Reason:** Compile times of 2027-01-01, on a quiet machine
+
+2884 runs: 1540 emitted, 1344 refused; 33184 of 33186 integer operations bounded, 11061 of 11253 loops proven. compiler pass, differential pass, tooling skip.
+
+
+The initial compile-time baseline, the minimum of two sweeps.

@@ -1,0 +1,158 @@
+// words: the compiler's text, brackets inside brackets, as a table of its words, and what is found of each word once: where its bracket ends, and which value it is.
+//
+// A bracket is a word, a text between quotes is one, and so is anything else up to a blank or a bracket.
+use chars
+
+pub set Byte = 0..255
+// A text of 2^28 bytes is the most that is read, and the places in it are numbers of the host's with room to add to them
+pub set Bytes = set { b ∈ Array(Byte) : len(b) <= 2^28 }
+pub fn bytes(s ∈ String) (Bytes) { b = utf8_encode(s); if len(b) > 2^28 { abandon("a text of more than 2^28 bytes") } else { b } }
+// A text of 2^24 words is more than any class file can say, and is the most that is read: so every place is small, and its sum with another is a whole number of the host's.
+pub set Place = 0..2^24
+pub set Near = 0..2^25                                       // a place, or one a few words behind it
+pub set Words = set { t ∈ Array(String) : len(t) <= 2^24 }
+pub set Places = set { t ∈ Array(Place) : len(t) <= 2^24 }
+pub set Ids = set { t ∈ Array(-1..2^24) : len(t) <= 2^24 }
+
+pub fn blank(c ∈ Byte) (Bool) { c <= 32 }
+fn bracket(c ∈ Byte) (Bool) { c == 40 || c == 41 }
+
+// where the word that begins at i ends
+fn ends(b ∈ Bytes, i ∈ 0..2^28) (r ∈ 0..2^28) where i < len(b) ensure r > i && r <= len(b) {
+    if bracket(b[i]) { i + 1 } else {
+        loop j = i + 1 invariant i < j && j <= len(b) {
+            j >= len(b)                                 -> j
+            b[i] == 34 && b[j] == 92 && j + 1 < len(b)  -> again(j + 2)        // in quotes, a backslash and what it guards
+            b[i] == 34                                  -> if b[j] == 34 { j + 1 } else { again(j + 1) }
+            blank(b[j]) || bracket(b[j])                -> j
+            else                                        -> again(j + 1)
+        }
+    }
+}
+
+// the bytes from i up to j, as a text
+pub fn part(b ∈ Bytes, i ∈ 0..2^29, j ∈ 0..2^29) (String) {
+    if i < j && j <= len(b) { f = alloc(b[i:j]); if utf8_valid(f) { utf8_decode(f) } else { "?" } } else { "" }
+}
+
+fn count(b ∈ Bytes) (0..2^28) {
+    loop i = 0, n = 0 invariant 0 <= i && 0 <= n && n <= i {
+        i >= len(b) -> n
+        blank(b[i]) -> again(i + 1, n)
+        else        -> again(ends(b, i), n + 1)
+    }
+}
+
+pub fn of(s ∈ String) (Words) {
+    b = bytes(s)
+    n = loop n = count(b) { n > 2^24 -> abandon("a program of more than 2^24 words"); else -> n }
+    var t := array { "" : _ ∈ 0..n - 1 }
+    loop i = 0, k = 0 invariant 0 <= i && 0 <= k {
+        i >= len(b) || k >= n -> ()
+        blank(b[i])           -> again(i + 1, k)
+        else                  -> { e = ends(b, i); t[k] := part(b, i, e); again(e, k + 1) }
+    }
+    t
+}
+
+// For each word the place behind it, or behind all its bracket holds: a stack of the brackets that are open, as the book's chapter 25 has.
+pub fn behind(t ∈ Words) (Places) {
+    var past := array { k + 1 : k ∈ 0..len(t) - 1 }
+    var open := array { 0 : _ ∈ 0..len(t) }
+    loop k = 0, d = 0 invariant 0 <= k && 0 <= d && d <= k {
+        k >= len(t) -> ()
+        t[k] == "(" -> { open[d] := k; again(k + 1, d + 1) }
+        t[k] == ")" && d > 0 -> { o = open[d - 1]; if o < len(past) { past[o] := k + 1 } else { () }; again(k + 1, d - 1) }
+        else -> again(k + 1, d)
+    }
+    past
+}
+
+// For each word the number of the value it names, or -1. The values of a function are `%0`, `%1` …, and the next function's begin again at `%0`: here each is its own, those of one function behind the other's.
+pub fn values(t ∈ Words) (Ids) {
+    var id := array { -1 : _ ∈ 0..len(t) - 1 }
+    loop k = 0, base = 0, top = 0 invariant 0 <= k && 0 <= base && base <= 2^24 && 0 <= top && top <= 2^24 {
+        k >= len(t)    -> ()
+        t[k] == "func" -> again(k + 1, top, top)
+        else           -> {
+            n = value(t[k])
+            m = base + n
+            if n < 0 || m >= 2^24 { again(k + 1, base, top) } else { id[k] := m; again(k + 1, base, if m >= top { m + 1 } else { top }) }
+        }
+    }
+    id
+}
+fn value(s ∈ String) (-1..2^31) { number(s, 2^27) }
+// which operand a host's text has a hole for, `%2`, or -1
+pub fn hole(s ∈ String) (-1..999) { n = number(s, 99); if n > 999 { -1 } else { n } }
+fn number(s ∈ String, most ∈ 9..2^27) (-1..2^31) {
+    b = bytes(s)
+    if len(b) < 2 || len(b) > 9 || b[0] != 37 { -1 } else {
+        loop i = 1, n = 0 invariant 0 <= i && 0 <= n && n <= 2^31 {
+            i >= len(b)         -> n
+            !chars.digit(b[i]) || n > most -> -1
+            else                -> again(i + 1, n * 10 + b[i] - 48)
+        }
+    }
+}
+
+// THE TEXT AS IT IS READ: its words, where each one's bracket ends, and the values' numbers; and where the host's calls are said, and the types' spellings, 0 where they are not.
+pub set Text = record { t ∈ Words, past ∈ Places, id ∈ Ids, hosts ∈ Place, types ∈ Place }
+
+pub fn read(ir ∈ String) (Text) {
+    t = of(ir)
+    past = behind(t)
+    (h, y) = loop k = 0, h = 0, y = 0 invariant 0 <= k && 0 <= h && 0 <= y {
+        k >= len(t) -> (h, y)
+        t[k] == "hosts" && k > 0 && t[k - 1] == "(" -> again(k + 1, k, y)
+        t[k] == "types" && k > 0 && t[k - 1] == "(" -> again(k + 1, h, k)
+        else -> again(k + 1, h, y)
+    }
+    record { t : t, past : past, id : values(t), hosts : h, types : y }
+}
+
+// The word at k, or nothing where there is none; the place behind it, or behind its bracket; the value it names, or -1.
+pub fn w(p ∈ Text, k ∈ 0..2^26) (String) { if k < len(p.t) { p.t[k] } else { "" } }
+pub fn past(p ∈ Text, k ∈ 0..2^26) (r ∈ Near) ensure r > k { r = at(p.past, k); if r > k { r } else { abandon("a bracket that ends before it begins") } }
+pub fn id(p ∈ Text, k ∈ 0..2^26) (-1..2^24) { if k < len(p.id) { p.id[k] } else { -1 } }
+// A table read where it ends stops the printer, and it does not go on with nothing.
+pub fn at(t ∈ Places, k ∈ 0..2^26) (Place) { if k < len(t) { t[k] } else { abandon("a place past the end of a table") } }
+
+// A text between quotes, as it is: `\"`, `\\`, `\t`, `\n`, `\r` and `\u{1F600}` are one character each. A word without quotes is itself.
+pub fn unquoted(s ∈ String) (String) {
+    b = bytes(s)
+    if len(b) < 2 || b[0] != 34 { s } else {
+        var out := array { 0 : _ ∈ 0..len(b) - 1 }
+        put = fn(k, y) { if k < len(out) { out[k] := y } else { () } }
+        n = loop i = 1, n = 0 invariant 1 <= i && 0 <= n {
+            i >= len(b) - 1 || n >= len(b) -> n
+            b[i] != 92      -> { put(n, b[i]); again(i + 1, n + 1) }
+            b[i + 1] != 117 -> { put(n, case { b[i + 1] == 110 -> 10; b[i + 1] == 116 -> 9; b[i + 1] == 114 -> 13; else -> b[i + 1] }); again(i + 2, n + 1) }
+            else -> {
+                (j, x) = loop j = i + 3, x = 0 invariant i + 3 <= j && 0 <= x && x < 2^21 { j >= len(b) || b[j] == 125 -> (j + 1, x); else -> again(j + 1, (x * 16 + chars.value(b[j])) % 2^21) }
+                case {
+                    x < 128   -> { put(n, x); again(j, n + 1) }
+                    x < 2048  -> { put(n, 192 + x / 64); put(n + 1, 128 + x % 64); again(j, n + 2) }
+                    x < 65536 -> { put(n, 224 + x / 4096); put(n + 1, 128 + x / 64 % 64); put(n + 2, 128 + x % 64); again(j, n + 3) }
+                    else      -> { put(n, 240 + x / 262144); put(n + 1, 128 + x / 4096 % 64); put(n + 2, 128 + x / 64 % 64); put(n + 3, 128 + x % 64); again(j, n + 4) }
+                }
+            }
+        }
+        if n <= len(out) { f = alloc(out[0:n]); if utf8_valid(f) { utf8_decode(f) } else { "?" } } else { "?" }
+    }
+}
+
+// ---- numbers, as they are written --------------------------------------------
+
+pub fn minus?(s ∈ String) (Bool) { b = bytes(s); len(b) > 0 && b[0] == 45 }
+
+// A whole number without its sign, and whether it is one below 2^64.
+pub fn magnitude(s ∈ String) (0..2^64 - 1 × Bool) {
+    b = bytes(s)
+    from = if minus?(s) { 1 } else { 0 }
+    loop i = from, n = 0 invariant 0 <= i && 0 <= n && n <= 2^64 - 1 {
+        i >= len(b) -> (n, len(b) > from)
+        !chars.digit(b[i]) || n > 1844674407370955161 || n == 1844674407370955161 && b[i] > 53 -> (0, false)
+        else -> again(i + 1, n * 10 + b[i] - 48)
+    }
+}

@@ -6,47 +6,57 @@ set Int = host "J"
 set Bool = host "Z"
 set F64 = host "D"
 set String = host "Ljava/lang/String;"
+set Any = host "Ljava/lang/Object;"
 set Array(A) = host "[${A}"
 repr -2^63..2^63-1 word
 repr -128..127 host "B"
 repr 0..255 host "B" read "i2b" write "i2b"
 repr -32768..32767 host "S"
 repr -2^31..2^31-1 host "I"
+set double_array = host "[D"
+set map_string_long = host "Ljava/util/Map;"
 axiom ∀ a ∈ Array(A) : len(a) <= (2^31-1)
 
-realize `+` = jvm.add checked jvm.add_exact
-realize `-` = jvm.sub checked jvm.sub_exact
-realize `*` = jvm.mul checked jvm.mul_exact
-realize `/` = jvm.div
-realize `%` = jvm.rem
-realize `<` = jvm.lt, jvm.flt
-realize `<=` = jvm.le, jvm.fle
-realize `>` = jvm.gt, jvm.fgt
-realize `>=` = jvm.ge, jvm.fge
-realize `=` = jvm.eq, jvm.feq
-realize `!=` = jvm.ne
+realize `+` = java.`+` checked java.add_exact
+realize `-` = java.`-` checked java.sub_exact
+realize `*` = java.`*` checked java.mul_exact
+realize `/` = java.`/`
+realize `%` = java.`%`
+realize `<` = java.`<`, java.flt
+realize `<=` = java.`<=`, java.fle
+realize `>` = java.`>`, java.fgt
+realize `>=` = java.`>=`, java.fge
+realize `=` = java.`=`, java.feq
+realize abandon = java.abandon
+realize `!=` = java.`!=`
 
-module jvm {
-    pub fn add(a ∈ Int, b ∈ Int) (Int) pure { host expr "ladd ${a} ${b}" }
-    pub fn sub(a ∈ Int, b ∈ Int) (Int) pure { host expr "lsub ${a} ${b}" }
-    pub fn mul(a ∈ Int, b ∈ Int) (Int) pure { host expr "lmul ${a} ${b}" }
-    pub fn div(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "ldiv ${a} ${b}" }
-    pub fn rem(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "lrem ${a} ${b}" }
+module java {
+    pub fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "ladd ${a} ${b}" checked add_exact }
+    pub fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "lsub ${a} ${b}" checked sub_exact }
+    pub fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "lmul ${a} ${b}" checked mul_exact }
+    pub fn `/`(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "ldiv ${a} ${b}" }
+    pub fn `%`(a ∈ Int, b ∈ Int) (Int) pure where b != 0 { host expr "lrem ${a} ${b}" }
     pub fn add_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.addExact (JJ)J ${a} ${b}" }
     pub fn sub_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.subtractExact (JJ)J ${a} ${b}" }
     pub fn mul_exact(a ∈ Int, b ∈ Int) (Int) pure { host expr "invokestatic java/lang/Math.multiplyExact (JJ)J ${a} ${b}" }
 
-    pub fn lt(a ∈ Int, b ∈ Int) (Bool) pure { host expr "lt ${a} ${b}" }
-    pub fn le(a ∈ Int, b ∈ Int) (Bool) pure { host expr "le ${a} ${b}" }
-    pub fn gt(a ∈ Int, b ∈ Int) (Bool) pure { host expr "gt ${a} ${b}" }
-    pub fn ge(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ge ${a} ${b}" }
-    pub fn eq(a ∈ Int, b ∈ Int) (Bool) pure { host expr "eq ${a} ${b}" }
-    pub fn ne(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ne ${a} ${b}" }
+    pub fn `<`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "lt ${a} ${b}" }
+    pub fn `<=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "le ${a} ${b}" }
+    pub fn `>`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "gt ${a} ${b}" }
+    pub fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ge ${a} ${b}" }
+    pub fn `=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "eq ${a} ${b}" }
+    pub fn `!=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "ne ${a} ${b}" }
     pub fn flt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "lt ${a} ${b}" }
     pub fn fle(a ∈ F64, b ∈ F64) (Bool) pure { host expr "le ${a} ${b}" }
     pub fn fgt(a ∈ F64, b ∈ F64) (Bool) pure { host expr "gt ${a} ${b}" }
     pub fn fge(a ∈ F64, b ∈ F64) (Bool) pure { host expr "ge ${a} ${b}" }
     pub fn feq(a ∈ F64, b ∈ F64) (Bool) pure { host expr "eq ${a} ${b}" }
+
+    pub fn set_double(a ∈ double_array, i ∈ Int, x ∈ F64) (r ∈ double_array) ensure len(r) == len(a) { host stmt "dastore ${a} ${i} ${x}" }
+    // the end of the process, which the language's `abandon` is, with its reason
+    pub fn abandon(why ∈ String) (Any) {
+        host stmt "new java/lang/IllegalStateException / dup / invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V ${why} / athrow"
+    }
 
     // IEEE 754's four operations, each its exact result rounded to a double, ties to even
     fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "dadd ${a} ${b}" }
@@ -54,4 +64,24 @@ module jvm {
     fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "dmul ${a} ${b}" }
     fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "ddiv ${a} ${b}" }
     fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "l2d ${n}" }
+}
+
+// What the gauntlet's programs for Java call, by the same names, so that they compile here as they are written. Each says what the class file does: its instructions, and what each is given (types.oro).
+module java/String {
+    pub fn split(a ∈ String, b ∈ String) (Array(String)) pure { host expr "invokevirtual java/lang/String.split (Ljava/lang/String;)[Ljava/lang/String; ${a} ${b}" }
+}
+// Java has a println for each type, and a class file names one of them: `?` is the type of what it is given.
+module java/System {
+    pub fn out_println(a ∈ Any) (Any) { host stmt "getstatic java/lang/System.out Ljava/io/PrintStream; / invokevirtual java/io/PrintStream.println (?)V ${a}" }
+}
+module java/Map {
+    pub fn new() (map_string_long) { host expr "new java/util/HashMap / dup / invokespecial java/util/HashMap.<init> ()V" }
+    pub fn get(a ∈ map_string_long, b ∈ String) (Int) pure {
+        host expr "push ${a} ${b} / lconst_0 / invokestatic java/lang/Long.valueOf (J)Ljava/lang/Long; / invokeinterface java/util/Map.getOrDefault (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; / checkcast java/lang/Long / invokevirtual java/lang/Long.longValue ()J"
+    }
+    pub fn put(a ∈ map_string_long, b ∈ String, c ∈ Int) (map_string_long) {
+        host stmt "push ${a} ${b} / invokestatic java/lang/Long.valueOf (J)Ljava/lang/Long; ${c} / invokeinterface java/util/Map.put (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; / pop"
+    }
+    // Java's `merge(k, 1L, Long::sum)` needs an object of a class that adds, and one class file has one class: so the one is taken and put here
+    pub fn merge(a ∈ map_string_long, b ∈ String) (map_string_long) { put(a, b, get(a, b) + 1) }
 }

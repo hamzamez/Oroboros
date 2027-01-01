@@ -1,0 +1,196 @@
+// types: what a value is in a class file, its descriptor (JVM specification, 4.3) and its kind on the stack; the instructions by their names; and what a host's call is.
+use words
+
+pub set Text = words.Text
+
+// What a value is on the stack: nothing, an int (a truth, a byte, a short and a char are one), a long, a double, a reference.
+pub NONE = 0
+pub INT = 1
+pub LONG = 2
+pub DOUBLE = 3
+pub REF = 4
+pub set Kind = 0..4
+pub fn size(k ∈ Kind) (0..2) { case { k == 0 -> 0; k == 2 || k == 3 -> 2; else -> 1 } }
+
+// ---- a set of whole numbers ---------------------------------------------------
+
+// The number written at k, and ±2^40 for any that is as far from 0 or farther, an end that is not there among them.
+fn end(p ∈ Text, k ∈ words.Near, none ∈ -2^40..2^40) (-2^40..2^40) {
+    s = words.w(p, k)
+    (n, ok) = words.magnitude(s)
+    case { !ok -> none; n >= 2^40 -> if words.minus?(s) { -2^40 } else { 2^40 }; words.minus?(s) -> 0 - n; else -> n }
+}
+// The narrowest of the host's integers that holds the set at k: 1 a byte, 2 a byte read without its sign, 3 a short, 4 an int, 5 a long.
+fn width(p ∈ Text, k ∈ words.Near) (1..5) {
+    if words.w(p, k) != "(" { 5 } else {
+        lo = end(p, k + 2, -2^40)
+        hi = end(p, k + 3, 2^40)
+        case {
+            -128 <= lo && hi <= 127      -> 1
+            0 <= lo && hi <= 255         -> 2
+            -32768 <= lo && hi <= 32767  -> 3
+            -2^31 <= lo && hi <= 2^31-1  -> 4
+            else                         -> 5
+        }
+    }
+}
+
+// ---- descriptors --------------------------------------------------------------
+
+// The type at k, as the class file writes it, or "?" where this printer knows none. A table's numbers are of the narrowest width, a number by itself an int or a long.
+pub fn desc(p ∈ Text, k ∈ words.Near) (String) {
+    loop k = k, pre = "" invariant 0 <= k && k <= 2^25 {
+        k + 1 < len(p.t) && p.t[k] == "(" && (p.t[k + 1] == "array" || p.t[k + 1] == "buffer") -> again(k + 2, pre ++ "[")
+        else -> pre ++ one(p, k, pre != "")
+    }
+}
+fn one(p ∈ Text, k ∈ words.Near, inside ∈ Bool) (String) {
+    s = words.w(p, k)
+    h = if s == "(" { words.w(p, k + 1) } else { s }
+    case {
+        h == "int" -> { n = width(p, k); case { n == 5 -> "J"; n == 4 || !inside -> "I"; n == 3 -> "S"; else -> "B" } }
+        h == "f64" -> "D"
+        h == "bool" -> "Z"
+        h == "string" -> "Ljava/lang/String;"
+        h == "double-array" -> "[D"                      // two sets of the target's root, which the text names and does not spell
+        h == "map-string-long" -> "Ljava/util/Map;"
+        else -> spelled(p, h)
+    }
+}
+fn spelled(p ∈ Text, name ∈ String) (String) {
+    if p.types == 0 { "?" } else {
+        loop k = p.types + 1 invariant 0 <= k && k <= 2^25 {
+            k >= len(p.t) || words.w(p, k) != "(" -> "?"
+            words.w(p, k + 1) == name -> words.unquoted(words.w(p, k + 2))
+            else                      -> again(words.past(p, k))
+        }
+    }
+}
+// whether a table whose type is at k holds bytes that are read without their sign
+pub fn unsigned?(p ∈ Text, k ∈ words.Near) (Bool) { words.w(p, k) == "(" && words.w(p, k + 2) == "(" && width(p, k + 2) == 2 }
+
+pub fn kind_of(c ∈ 0..255) (Kind) { case { c == 74 -> LONG; c == 68 -> DOUBLE; c == 76 || c == 91 -> REF; c == 86 -> NONE; else -> INT } }
+pub fn letter(s ∈ String, i ∈ 0..999) (0..255) { b = words.bytes(s); if i < len(b) { b[i] } else { 63 } }
+pub fn kind(p ∈ Text, k ∈ words.Near) (Kind) { kind_of(letter(desc(p, k), 0)) }
+
+// the instruction that reads a table whose things have the letter c, and that which writes it is 33 past it; and that which makes one
+pub fn load(c ∈ 0..255) (46..53) { case { c == 74 -> 47; c == 68 -> 49; c == 66 || c == 90 -> 51; c == 83 -> 53; c == 67 -> 52; c == 76 || c == 91 -> 50; else -> 46 } }
+pub fn code_of(c ∈ 0..255) (0..11) { case { c == 90 -> 4; c == 67 -> 5; c == 68 -> 7; c == 66 -> 8; c == 83 -> 9; c == 73 -> 10; c == 74 -> 11; else -> 0 } }
+
+// ---- a method's type: (…)R ----------------------------------------------------
+
+// The place behind the one type that is written at i.
+fn skip(b ∈ words.Bytes, i ∈ 0..2^28) (r ∈ 1..2^29) ensure r > i {
+    loop j = i invariant i <= j { j < len(b) && b[j] == 91 -> again(j + 1); j < len(b) && b[j] == 76 -> loop m = j + 1 invariant j < m { m < len(b) && b[m] != 59 -> again(m + 1); else -> m + 1 }; else -> j + 1 }
+}
+// The letter of the n-th thing a method of the type d takes, from 0, and 41, its `)`, where there are no more; and how many there are; and how many words of the stack they are.
+pub fn takes(d ∈ String, n ∈ 0..999) (0..255) {
+    b = words.bytes(d)
+    loop i = 1, n = n invariant 0 <= i && i <= 2^29 && 0 <= n { i >= len(b) || i >= 2^28 || b[i] == 41 -> 41; n == 0 -> b[i]; else -> again(skip(b, i), n - 1) }
+}
+pub fn count(d ∈ String) (0..255) { loop n = 0 invariant 0 <= n && n <= 255 { n >= 255 || takes(d, n) == 41 -> n; else -> again(n + 1) } }
+pub fn words_taken(d ∈ String) (0..510) { loop n = 0, s = 0 invariant 0 <= n && n <= 255 && 0 <= s && s <= 2 * n { n >= 255 || takes(d, n) == 41 -> s; else -> again(n + 1, s + size(kind_of(takes(d, n)))) } }
+// The letter of what it answers, or of a field's type.
+pub fn gives(d ∈ String) (0..255) {
+    b = words.bytes(d)
+    if len(b) == 0 { 86 } else { loop i = 0 invariant 0 <= i { i + 1 >= len(b) -> b[0]; b[i] == 41 -> b[i + 1]; else -> again(i + 1) } }
+}
+
+// ---- a host's call ------------------------------------------------------------
+//
+// A declaration says what the class file does: instructions, ` / ` between two, each with its operands behind it, `%0` the first thing the call is given. `invokevirtual java/io/InputStream.read ([BII)I %0 %1 %2 %3` is one.
+// An operand is put on the stack before its instruction. `push %0 %1` puts them there and does nothing else. What is on the stack behind the last instruction is the answer; where nothing is, and something is asked, it is the
+// first thing the call was given, as a store answers the table.
+
+// What the name says to the host, or nothing where the name is no host's.
+pub fn host(p ∈ Text, name ∈ String) (String) {
+    if p.hosts == 0 { "" } else {
+        loop k = p.hosts + 1 invariant 0 <= k && k <= 2^25 {
+            k >= len(p.t) || words.w(p, k) != "(" -> ""
+            words.w(p, k + 1) == name -> words.unquoted(words.w(p, k + 2))
+            else                      -> again(words.past(p, k))
+        }
+    }
+}
+// The i-th word of s between blanks, or nothing.
+pub fn token(s ∈ String, i ∈ 0..999) (String) {
+    b = words.bytes(s)
+    loop a = 0, i = i invariant 0 <= a && a <= 2^28 + 3 && 0 <= i {
+        a >= len(b)  -> ""
+        b[a] == 32   -> again(a + 1, i)
+        else -> {
+            e = loop e = a + 1 invariant a < e && e <= 2^28 { e < len(b) && b[e] != 32 -> again(e + 1); else -> e }
+            if i == 0 { words.part(b, a, e) } else { again(e, i - 1) }
+        }
+    }
+}
+// The i-th instruction of a host's call, or nothing: what stands between two words `/`.
+pub fn part(s ∈ String, i ∈ 0..999) (String) {
+    b = words.bytes(s)
+    loop a = 0, i = i invariant 0 <= a && a <= 2^28 + 3 && 0 <= i {
+        a >= len(b) -> ""
+        else -> {
+            e = loop e = a invariant a <= e && e <= 2^28 { e + 2 < len(b) && !(b[e] == 32 && b[e + 1] == 47 && b[e + 2] == 32) -> again(e + 1); e + 2 < len(b) -> e; else -> len(b) }
+            if i == 0 { words.part(b, a, e) } else { again(e + 3, i - 1) }
+        }
+    }
+}
+// The i-th instruction of the host's call h, where a method that Java has one of for each type is said of the type at k, `println (?)V` of a long println (J)V: what the class file names is one method, and of one type.
+pub fn said(p ∈ Text, h ∈ String, i ∈ 0..999, k ∈ words.Near) (String) {
+    s = part(h, i)
+    d = token(s, 2)
+    b = words.bytes(d)
+    if len(b) < 4 || b[1] != 63 { s } else {
+        x = desc(p, k)
+        token(s, 0) ++ " " ++ token(s, 1) ++ " (" ++ (if kind_of(letter(x, 0)) == REF && x != "Ljava/lang/String;" { "Ljava/lang/Object;" } else { x }) ++ words.part(b, 2, len(b))
+    }
+}
+// The instructions that name something: of a field or a method, which have its type behind it, and of a class.
+pub fn member?(s ∈ String) (Bool) { s == "invokestatic" || s == "invokevirtual" || s == "invokeinterface" || s == "invokespecial" || s == "getstatic" || s == "putstatic" || s == "getfield" || s == "putfield" }
+pub fn class?(s ∈ String) (Bool) { s == "new" || s == "checkcast" || s == "instanceof" || s == "anewarray" }
+
+pub fn opcode(s ∈ String) (0..255) {
+    case {
+        s == "ladd" -> 97; s == "lsub" -> 101; s == "lmul" -> 105; s == "ldiv" -> 109; s == "lrem" -> 113; s == "lneg" -> 117
+        s == "iadd" -> 96; s == "isub" -> 100; s == "imul" -> 104; s == "idiv" -> 108; s == "irem" -> 112; s == "ineg" -> 116
+        s == "dadd" -> 99; s == "dsub" -> 103; s == "dmul" -> 107; s == "ddiv" -> 111; s == "drem" -> 115; s == "dneg" -> 119
+        s == "l2d" -> 138; s == "i2d" -> 135; s == "l2i" -> 136; s == "i2l" -> 133; s == "d2l" -> 143; s == "d2i" -> 142
+        s == "lconst_0" -> 9; s == "lconst_1" -> 10; s == "iconst_0" -> 3; s == "iconst_1" -> 4; s == "dconst_0" -> 14; s == "aconst_null" -> 1
+        s == "pop" -> 87; s == "pop2" -> 88; s == "dup" -> 89; s == "athrow" -> 191; s == "arraylength" -> 190
+        s == "dastore" -> 82; s == "lastore" -> 80; s == "iastore" -> 79; s == "bastore" -> 84; s == "aastore" -> 83
+        s == "invokestatic" -> 184; s == "invokevirtual" -> 182; s == "invokeinterface" -> 185; s == "invokespecial" -> 183
+        s == "getstatic" -> 178; s == "putstatic" -> 179; s == "getfield" -> 180; s == "putfield" -> 181
+        s == "new" -> 187; s == "checkcast" -> 192; s == "instanceof" -> 193; s == "anewarray" -> 189
+        else -> 0
+    }
+}
+// What one instruction leaves, and the kind of what is given it j-th of m, as the instruction's own name or the method's type says.
+pub fn left(s ∈ String) (Kind) {
+    n = token(s, 0)
+    x = letter(n, 0)
+    case {
+        member?(n) && letter(n, 0) == 112 -> NONE                                                            // putstatic, putfield
+        member?(n)                        -> kind_of(gives(token(s, 2)))
+        n == "push" || n == "pop" || n == "pop2" || n == "athrow" -> NONE
+        n == "arraylength" || n == "instanceof" -> INT
+        class?(n) || n == "aconst_null"   -> REF
+        opcode(n) >= 79 && opcode(n) <= 84 -> NONE                                                           // a store
+        letter(n, 1) == 50                -> named(letter(n, 2))                                            // l2d
+        else                              -> named(x)
+    }
+}
+fn named(c ∈ 0..255) (Kind) { case { c == 108 -> LONG; c == 100 -> DOUBLE; c == 97 -> REF; else -> INT } }
+pub fn asked(s ∈ String, j ∈ 0..999, m ∈ 0..999) (Kind) {
+    n = token(s, 0)
+    k = opcode(n)
+    case {
+        member?(n) -> { d = token(s, 2); c = count(d) + j; if c < m { REF } else { kind_of(takes(d, c - m)) } }
+        79 <= k && k <= 84 && m == 3 -> case { j == 0 -> REF; j == 1 -> INT; else -> kind_of(case { k == 80 -> 74; k == 82 -> 68; k == 83 -> 76; else -> 73 }) }
+        class?(n) || n == "arraylength" || n == "athrow" -> REF
+        n == "push" -> NONE
+        else -> named(letter(n, 0))
+    }
+}
+// What a whole call leaves. And whether it is arithmetic and nothing else, which may be done when it is wanted, and not at all where it is not.
+pub fn answer(s ∈ String) (Kind) { loop i = 0, k = 0 invariant 0 <= i && i <= 99 { i >= 99 || part(s, i) == "" -> k; else -> again(i + 1, left(part(s, i))) } }
+pub fn simple?(s ∈ String) (Bool) { k = opcode(token(s, 0)); part(s, 1) == "" && (96 <= k && k <= 119 || 133 <= k && k <= 143) }

@@ -2419,8 +2419,13 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	modes := e.partsModes(f, n, e.modes(g.Name, f))
 	as := gapped(n)
 	refused := false
-	for i, a := range t.Args {
-		at := place(i)
+	first := 0
+	if named && e.ofAPlace(g.Name, t, en) { // the place is read last, and the order of the others is as written
+		first = 1
+	}
+	for j := range t.Args {
+		i := (j + first) % len(t.Args)
+		a, at := t.Args[i], place(i)
 		_, ok := e.tried(func() Val {
 			// AN ARGUMENT'S ERROR IS REPORTED AT ITS CALL (ADR 0195): a value of another kind met while an argument is evaluated is
 			// that argument's, of the innermost call it is an argument of, `in argument 1 of f: in argument 2 of concat: …`
@@ -2485,6 +2490,21 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	return f, as
 }
 
+// A STORE IS INTO WHAT ITS PLACE HOLDS THEN (spec/eval.md §3: ⟦b[i] := e⟧ = i, V ← …; σ(ℓ) := store(σ(ℓ), i, V)): ofAPlace says t stores an entry into what a place holds, whose index and value are evaluated before the
+// place is read. Read first, the place's contents were the ones before: what the value itself wrote there, `t[0] := { t := array { 5, 6, 7 }; 3 }`, or a message run by the call it is, was written over with what
+// had been (storeorder-2027-01-01). PlantStoreReadsFirst.
+func (e *ev) ofAPlace(name string, t App, en *env) bool {
+	p, ok := e.tg.Prims.Get(name)
+	if !ok || PlantStoreReadsFirst || len(t.Args) == 0 || p.Kind != "table-set" && p.Kind != "map-insert" && p.Kind != "map-remove" {
+		return false
+	}
+	_, ok = e.placeAt(t.Args[0], en)
+	return ok
+}
+
+// PlantStoreReadsFirst reads a store's place before its index and its value, as before (TestAStoreIsIntoWhatItsPlaceHoldsThen).
+var PlantStoreReadsFirst bool
+
 // A SPREAD IS A VARIADIC CALL'S LIST (spec/variadic.md §3, ADR 0046): `xs...` passes a table as the list of a variadic call,
 // and stands only as the one argument after its fixed ones, which gather takes. One left among a call's arguments was written
 // where no list stands: refused, as the old compiler's loader refused it, where the evaluator had read it as xs (`go.text(s...)`
@@ -2522,6 +2542,9 @@ func (e *ev) component(t App, en *env) (Val, []Val, bool) {
 		return nil, nil, false
 	}
 	i, k, x := e.eval(in.Args[0], en), e.eval(t.Args[1], en), e.eval(t.Args[2], en)
+	if _, ok := e.placeAt(in.F, en); ok && !PlantStoreReadsFirst {
+		b = e.read(e.eval(in.F, en))
+	}
 	was := e.apply(b, []Val{i})
 	// A ROW IS A VALUE (the book's finding 318): an element of a table of tables is a table, which never changes, and may be held elsewhere too; `g[1][2] := 5` wrote into its storage as
 	// a buffer's, which W7 refused under -checked, and without it a bound true of the row was given as the reason. Its meaning, g := g[1 ↦ g[1][2 ↦ 5]], is decided for a table of tuples

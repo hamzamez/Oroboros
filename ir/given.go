@@ -248,8 +248,8 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 			}
 			p, ok := w.tg.Prims.Get(s.Name)
 			ours := ok && (p.Program || p.Kind == emit.ProcessKind) && !PlantOnlyHostsKeep
-			if ok && !p.HostCall() && !ours || isNull(s.Name) && !PlantNicheKeeps {
-				continue // a niche's test compares an address and keeps nothing
+			if ok && !p.HostCall() && !ours {
+				continue
 			}
 			if slices.ContainsFunc(s.Res, func(v V) bool { return names[v] }) && (p.Kind != "stmt" || PlantStatementAnswers) {
 				continue // and a statement answers nothing: its result is what it was given, by the name it has after
@@ -306,9 +306,6 @@ func paramName(p emit.Prim, k int) string {
 	}
 	return "x"
 }
-
-// PlantNicheKeeps reads the test for a host's none as a call that may keep what it tests, as before (TestALockIsGivenUpOnce).
-var PlantNicheKeeps bool
 
 // PlantMemoryBelieved takes what a function says of memory without asking its body (TestAFunctionSaysWhatItGives).
 var PlantMemoryBelieved bool

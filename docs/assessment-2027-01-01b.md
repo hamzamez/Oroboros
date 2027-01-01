@@ -33,17 +33,24 @@ The batch merged since [assessment-2027-01-01](assessment-2027-01-01.md), and th
 
 - **Step 5, ownership, is needed for right answers**: its places disagreed, and the disagreements were programs.
 - **Step 7, facts carried, buys little speed**: at most 7.5% on Windows and 2.3% on Go. Its goal, "Windows' one in ten under 5%", is a third of what it is today. What it buys is that a fact is not lost or stale between two analyses, and it is to be judged by that.
-- **Step 8, a definition decided once, buys little more speed as it was meant.** I had written here that most of a compile is the prover's, asked again for each copy of a body. The first half is true and the second is not, once it was counted. The same list, a first compile of each with the store on and empty, by the clock:
+- **Step 8, a definition decided once, buys little more speed as it was meant.** I had written here that most of a compile is the prover's, asked again for each copy of a body, and then that putting a question together costs more than answering it. Neither is true. A first compile of 80 programs on each target, the store on and empty, profiled, in parts of the processor's time (the collector's own threads are the second row, and the parts overlap where one calls another):
 
-| | Go, 46 programs | Windows, 41 |
+| | Go | Windows |
 |---|---:|---:|
-| proving, of the whole | 73% | 34% |
-| the solver itself, of the whole | 29% | 13% |
-| of the solver, questions it had answered already, under any naming | 7% | 8% |
+| proving, whole | 40% | 27% |
+| the garbage collector | 28% | 28% |
+| the solver itself | 26% | 18% |
+| the target loaded, its own terms checked for the first time | 15% | 20% |
+| answers read and written on disk | 10% | 4% |
+| what is known gathered for a question | 7% | 5% |
+| analyses | 1% | 5% |
+| the evaluator | 4% | 3% |
 
-What is built of step 8, bodies compiled apart and verdicts kept, has done its work: a question asked twice is 2% of a compile. What is left is that each question is *put together* anew, which on Go is more than answering it: the facts seen from a claim are gathered for it, and again for the next one beside it. That is the thing to take up, and it is nearer to step 7 than to step 8: **what is known at a point is known once, and every claim there asks of it.**
+A question the solver had answered already, under any naming, is 7 to 8% of the solver's time, by a count made apart. Of the memory asked for, two thirds on Go and half on Windows is the prover's.
 
-So the order is 5, then that, then what is left of 8, the printed functions on disk.
+**So no step of the redesign buys speed.** They are for right answers and for less code, and are to be judged by those. Speed is in three places that are not design: a solver that makes less garbage, the store's small files, and the first loading of a target.
+
+So the order is 5, 7, and what is left of 8, the printed functions on disk, which a second compile would read.
 
 ## 3. Has it shrunk
 
@@ -73,8 +80,8 @@ If at the end of the three steps the compiler is not smaller, a redesign of the 
 By dependence, agreed with hamza today:
 
 1. **Ownership**: one row read by every place, and the conditions that repeat it gone (step 5).
-2. **What is known at a point is gathered once**, and each claim there asks of it, the prover's half of step 7. First to be found: what of the gathering is the same from one claim to the next.
-3. **The rest of steps 7 and 8**: the printers' last analysis; the printed functions on disk.
+2. **Speed where it was found** (§2), beside the steps and not in place of them: the solver's garbage, and the store's small files.
+3. **Steps 7 and 8**: a fact said once and carried, the printers' last analysis with it; the printed functions on disk.
 4. **Objects whose methods the system calls** ([methods-research](methods-research.md)), which Android and later WinUI need.
 5. **Android**: the class-file prototype, and then the first application (ADR 0330).
 6. **Beside it, by workers**: DXGI, Direct3D 11, Direct2D with DirectWrite, a program first.

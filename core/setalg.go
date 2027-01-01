@@ -166,7 +166,7 @@ func (r region) complement() region {
 }
 
 func rangeExpr(p interval) Expr {
-	return &Apply{Fn: &Var{Name: "int"}, Args: []Expr{endExpr(p.lo, "-inf"), endExpr(p.hi, "+inf")}}
+	return &Apply{Fn: &Var{Name: "int", Made: true}, Args: []Expr{endExpr(p.lo, "-inf"), endExpr(p.hi, "+inf")}}
 }
 
 func endExpr(n *big.Int, infinite string) Expr {

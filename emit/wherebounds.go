@@ -47,7 +47,7 @@ func (tg *Target) whereBounds() {
 			if i >= len(p.Args) || lo[i] == nil || hi[i] == nil {
 				continue
 			}
-			if tg.ofDoubles(p.Args[i]) { // a double between 0 and 1 is no integer of 0..1: its conjuncts stay the obligation
+			if !tg.ofIntegers(p.Args[i]) { // a double between 0 and 1 is no integer of 0..1: its conjuncts stay the obligation
 				continue
 			}
 			l, h := lo[i], hi[i]
@@ -80,18 +80,15 @@ func (tg *Target) whereBounds() {
 	tg.whereUnions()
 }
 
-// ofDoubles is whether a parameter's set is of doubles, F64 or a format within it (`float(2, 24, -126, 127)`, ADR 0291), by its own name too: between 0 and 1 it has 0.5.
-func (tg *Target) ofDoubles(ty string) bool {
-	if PlantFormatBoundIsARange && ty != core.F64Name || PlantDoubleBoundIsARange {
-		return false
-	}
-	return core.IsF64Set(ty) || core.IsF64Set(tg.UnfoldType("", ty))
+// ofIntegers is whether a parameter's set is of integers, by its own name too, for which alone two ends are a range `lo..hi`. IT WAS ASKED THE OTHER WAY,
+// whether the set is of doubles, and named them: F64, then the formats within it (ADR 0291), and C's own `double` was the third (the raylib session's wall 65).
+func (tg *Target) ofIntegers(ty string) bool {
+	u := tg.UnfoldType("", ty)
+	_, _, ranged := core.IntRangeBig(u)
+	return ranged || u == "int" || PlantDoubleBoundIsARange
 }
 
-// PlantFormatBoundIsARange makes the bounds of a format within F64 the integers between them, as before (TestADoublesWhere).
-var PlantFormatBoundIsARange bool
-
-// PlantDoubleBoundIsARange makes a double's bounds the integers between them, as before: 0.5 was refused at `where 0 <= v && v <= 1` (TestADoublesWhere).
+// PlantDoubleBoundIsARange makes the bounds of any parameter the integers between them, as before: 0.5 was refused at `where 0 <= v && v <= 1` (TestADoublesWhere).
 var PlantDoubleBoundIsARange bool
 
 // whereUnions reads a conjunct of a host `where` that is a disjunction of
@@ -119,7 +116,7 @@ func (tg *Target) whereUnions() {
 				}
 			}
 			i, members, ok := unionBound(c, p.Names, closers)
-			ok = ok && (i >= len(p.Args) || !tg.ofDoubles(p.Args[i]))
+			ok = ok && (i >= len(p.Args) || tg.ofIntegers(p.Args[i]))
 			if ok && i < len(p.Bounds) && p.Bounds[i] != "" {
 				// A RANGE ALREADY MOVED IS CONJOINED: [l, h] ∩ (R₁ ∪ … ∪ Rₖ) is
 				// (R₁ ∩ [l, h]) ∪ … ∪ (Rₖ ∩ [l, h]), conjunction distributing

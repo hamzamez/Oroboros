@@ -120,6 +120,9 @@ type Var struct {
 	// Tag is a name written as a tag, `'c` or `alias.'c`: D spells a tag and a
 	// name alike, and a pattern needs the difference (pattern.go)
 	Tag bool
+	// Made is a word the reader writes for a construct or a set of the language's, `0..9` (int 0 9) and `Option(S)` (option S), and no name a file gives a thing:
+	// a definition `fn int(x)` of the module a set is carried from took its place (setwords-2027-01-01)
+	Made bool
 }
 
 // Lit is a literal: an integer, a float, a string, a boolean, or an integer past

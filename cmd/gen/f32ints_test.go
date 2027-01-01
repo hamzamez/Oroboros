@@ -198,7 +198,7 @@ func TestARoundingOntoATargetsSet(t *testing.T) {
 	}
 	emit.PlantRoundedNameUnread = false
 	core.PlantRoundedAtNoSet = true
-	if got := onSingle(t, renamed, ""); !strings.Contains(got, "is a number of N made from doubles and not rounded") {
+	if got := onSingle(t, renamed, ""); !strings.Contains(got, "round(s.F32, …) names s.F32, which is no set") {
 		t.Errorf("PlantRoundedAtNoSet: s.F32 is no set outside its file, and here %q", got)
 	}
 	core.PlantRoundedAtNoSet = false

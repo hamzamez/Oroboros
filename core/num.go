@@ -590,12 +590,12 @@ func floatExpr(g Grid, lo, hi *big.Rat, whole bool) Expr {
 	if !whole {
 		args = append(args, &Lit{T: Decimal(DecOfRat(lo))}, &Lit{T: Decimal(DecOfRat(hi))})
 	}
-	return &Apply{Fn: &Var{Name: FloatSetName}, Args: args}
+	return &Apply{Fn: &Var{Name: FloatSetName, Made: true}, Args: args}
 }
 
 // F64GridExpr is F64 ∩ [lo, hi] in the abstract syntax.
 func F64GridExpr(lo, hi *Dec) Expr {
-	return &Apply{Fn: &Var{Name: F64GridName}, Args: []Expr{&Lit{T: Decimal(lo)}, &Lit{T: Decimal(hi)}}}
+	return &Apply{Fn: &Var{Name: F64GridName, Made: true}, Args: []Expr{&Lit{T: Decimal(lo)}, &Lit{T: Decimal(hi)}}}
 }
 
 func isVarNamed(e Expr, name string) bool {

@@ -316,7 +316,7 @@ func hullOf(a, b Expr) (Expr, bool) {
 		if r, ok := exprRegion(&Apply{Fn: &Var{Name: "∪"}, Args: []Expr{a, b}}); ok && len(r) > 0 {
 			return rangeExpr(interval{r[0].lo, r[len(r)-1].hi}), true
 		}
-		return &Var{Name: "int"}, true
+		return &Var{Name: "int", Made: true}, true
 	}
 	ka, as, of := partsOf(a)
 	kb, bs, _ := partsOf(b)
@@ -370,7 +370,7 @@ func rangeAsks(a, x Expr) Expr {
 // rangesAsked is a set of parts with each range in it a separation of ℤ, so that what is lifted out of it is the whole of its membership.
 func rangesAsked(e Expr) Expr {
 	if isInts(e) {
-		return separate(&Var{Name: "int"}, rangeAsks(e, &Var{Name: setBinder}))
+		return separate(&Var{Name: "int", Made: true}, rangeAsks(e, &Var{Name: setBinder}))
 	}
 	if x, s, phi, ok := separation(e); ok {
 		return &Apply{Fn: &Var{Name: SepName}, Args: []Expr{&Var{Name: x}, rangesAsked(s), phi}}

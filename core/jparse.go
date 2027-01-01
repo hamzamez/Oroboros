@@ -1207,7 +1207,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		p.open(true)
 		claimed = true
 		if p.is(")") {
-			claim.Result = &Apply{Fn: &Var{Name: "tuple"}}
+			claim.Result = &Apply{Fn: &Var{Name: "tuple", Made: true}}
 		} else {
 			var parts []Expr
 			for {
@@ -1286,7 +1286,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				}
 			}
 			if len(parts) > 1 {
-				claim.Result = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
+				claim.Result = &Apply{Fn: &Var{Name: "tuple", Made: true}, Args: parts}
 			}
 		}
 		p.close()
@@ -1532,7 +1532,7 @@ func (p *parser) variant() (*VariantDecl, error) {
 					}
 					parts = append(parts, s)
 				}
-				s = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
+				s = &Apply{Fn: &Var{Name: "tuple", Made: true}, Args: parts}
 			}
 			it.Payload = p.toSet(s, "")
 			if holdsSep(it.Payload) && PlantPayloadSetRefused { // as before the shorthand: a separation refused here (ADR 0228 item 4)
@@ -1771,11 +1771,11 @@ func (p *parser) toSet(e Expr, mode string) Expr {
 	case "linear":
 		if a, ok := out.(*Apply); ok && len(a.Args) == 1 {
 			if v, ok := a.Fn.(*Var); ok && v.Name == "array" {
-				return &Apply{Fn: &Var{Name: "buffer"}, Args: a.Args}
+				return &Apply{Fn: &Var{Name: "buffer", Made: true}, Args: a.Args}
 			}
 		}
 	case "inout":
-		return &Apply{Fn: &Var{Name: "cell"}, Args: []Expr{out}}
+		return &Apply{Fn: &Var{Name: "cell", Made: true}, Args: []Expr{out}}
 	}
 	return out
 }
@@ -1814,7 +1814,7 @@ func (p *parser) set(e Expr) Expr {
 		if e.Name == NatSet {
 			// ℕ, TLA+'s Nat, is ↑0 by definition: `0..`, the core's (int 0 +inf).
 			// A set names no representation (ADR 0079), so this is ℕ and only ℕ.
-			return &Apply{Fn: &Var{Name: "int"}, Args: []Expr{&Lit{T: IntLiteral("0")}, &Var{Name: "+inf"}}}
+			return &Apply{Fn: &Var{Name: "int", Made: true}, Args: []Expr{&Lit{T: IntLiteral("0")}, &Var{Name: "+inf"}}}
 		}
 		if d, ok := p.setDefs[e.Name]; ok {
 			p.setClash(e.Name)
@@ -1831,7 +1831,7 @@ func (p *parser) set(e Expr) Expr {
 		if p.namedAt[e.Name] == 0 {
 			p.namedAt[e.Name] = p.toks[max(p.i-1, 0)].line
 		}
-		return &Var{Name: p.setName(e.Name)}
+		return p.setVar(e)
 	case *Apply:
 		v, ok := e.Fn.(*Var)
 		if !ok {
@@ -1855,7 +1855,7 @@ func (p *parser) set(e Expr) Expr {
 		if v.Name == AddressSet && p.sets[AddressSet] == AddressType && len(e.Args) == 1 && !PlantAddressCarries {
 			if x, ok := e.Args[0].(*Var); ok && p.sets[x.Name] != "" && LangSetName(p.sets[x.Name]) == "" && p.sets[x.Name] != EndingType && p.setFns[x.Name].params == nil {
 				p.hiddenSet(x.Name)
-				return &Apply{Fn: &Var{Name: AddressType}, Args: []Expr{&Var{Name: p.setName(x.Name)}}}
+				return &Apply{Fn: &Var{Name: AddressType, Made: true}, Args: []Expr{&Var{Name: p.setName(x.Name)}}}
 			}
 		}
 		if v.Name == SepName && len(e.Args) == 3 {
@@ -1899,13 +1899,13 @@ func (p *parser) set(e Expr) Expr {
 					}
 				}
 			}
-			return &Apply{Fn: &Var{Name: "int"}, Args: ends}
+			return &Apply{Fn: &Var{Name: "int", Made: true}, Args: ends}
 		case "×":
-			return &Apply{Fn: &Var{Name: "tuple"}, Args: args}
+			return &Apply{Fn: &Var{Name: "tuple", Made: true}, Args: args}
 		case "tuple":
 			return &Apply{Fn: v, Args: args}
 		}
-		return &Apply{Fn: &Var{Name: p.setName(v.Name)}, Args: args}
+		return &Apply{Fn: p.setVar(v), Args: args}
 	}
 	return e
 }
@@ -2286,6 +2286,15 @@ func (p *parser) gone() error {
 	return p.errorf("`%s` is no word of the language: %s (ADR 0268)", p.peek().text, goneWord[p.peek().text])
 }
 
+// setVar is a set's name read, the reader's own word where it names a set of the language's.
+func (p *parser) setVar(v *Var) *Var {
+	n := p.setName(v.Name)
+	return &Var{Name: n, Made: v.Made || n != v.Name && LangSetName(n) != ""}
+}
+
+// PlantMadeWordIsAName takes a word the reader wrote for a name of the file's, as before (TestASetsWordsAreTheLanguages).
+var PlantMadeWordIsAName bool
+
 // setName is a set's name in the abstract syntax: the language's and the
 // variants' by the convention's inverse, a host's as written.
 func (p *parser) setName(n string) string {
@@ -2343,7 +2352,7 @@ func (p *parser) blockUnlined() (Tail, error) {
 		if p.proof {
 			return qed(), nil
 		}
-		return &Apply{Fn: &Var{Name: "tuple"}}, nil
+		return &Apply{Fn: &Var{Name: "tuple", Made: true}}, nil
 	}
 	return p.foldStmts(stmts)
 }
@@ -2358,7 +2367,7 @@ const RemovedName = "#removed"
 const QedName = "#qed"
 
 func qed() Expr {
-	return &Apply{Fn: &Var{Name: QedName}, Args: []Expr{&Apply{Fn: &Var{Name: "tuple"}}}}
+	return &Apply{Fn: &Var{Name: QedName}, Args: []Expr{&Apply{Fn: &Var{Name: "tuple", Made: true}}}}
 }
 
 // isUnit is whether e is `()`.
@@ -2499,7 +2508,7 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 			if !isExpr {
 				// BEFORE A JUMP, WHAT A CLAIM IS: a statement (ADR 0203, 0204), the one before it, its value the unit. It was refused as long as a claim was a mark about the rest of
 				// its block, which a jump cannot be under (ADR 0056); what it proves is known to what follows it in the arm, the jump's arguments included.
-				here := &Apply{Fn: &Var{Name: RequireWhereName}, Args: []Expr{&Lit{T: Str(AssertDef)}, s.value.(Expr), &Apply{Fn: &Var{Name: "tuple"}}}}
+				here := &Apply{Fn: &Var{Name: RequireWhereName}, Args: []Expr{&Lit{T: Str(AssertDef)}, s.value.(Expr), &Apply{Fn: &Var{Name: "tuple", Made: true}}}}
 				if ts, ok := acc.(*TSeq); ok {
 					acc = &TSeq{Xs: append([]Expr{here}, ts.Xs...), Last: ts.Last}
 				} else {
@@ -3343,7 +3352,7 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			// A CONSTRUCTOR OF SEVERAL ARGUMENTS IS OF THEIR PRODUCT, 'c(a, b) = 'c((a, b)): an injection takes one value, and the product's is the one pair of
 			// a and b. A pattern is read as an expression first, so 'c(x, y) takes the pair apart (consargs-2026-12-23). PlantTagOfOneArgument.
 			if c, ok := e.(*Var); ok && c.Tag && len(args) > 1 && !PlantTagOfOneArgument {
-				args = []Expr{&Apply{Fn: &Var{Name: "tuple"}, Args: args}}
+				args = []Expr{&Apply{Fn: &Var{Name: "tuple", Made: true}, Args: args}}
 			}
 			if v, ok := e.(*Var); ok && isWord(v.Name) && langSets[v.Name] == "" {
 				for i := range args {
@@ -3585,7 +3594,7 @@ func (p *parser) primaryUnlined() (Expr, error) {
 			if p.is(")") {
 				p.close()
 				p.next()
-				return &Apply{Fn: &Var{Name: "tuple"}}, nil
+				return &Apply{Fn: &Var{Name: "tuple", Made: true}}, nil
 			}
 			e, err := p.expr()
 			if err != nil {
@@ -3605,7 +3614,7 @@ func (p *parser) primaryUnlined() (Expr, error) {
 					}
 					parts = append(parts, x)
 				}
-				e = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
+				e = &Apply{Fn: &Var{Name: "tuple", Made: true}, Args: parts}
 			} else {
 				if p.grouped == nil {
 					p.grouped = map[Expr]bool{}
@@ -3671,7 +3680,7 @@ func (p *parser) arrayUnlined() (Expr, error) {
 	p.open(true)
 	defer p.close()
 	if p.accept("}") {
-		return &Apply{Fn: &Var{Name: "array"}}, nil
+		return &Apply{Fn: &Var{Name: "array", Made: true}}, nil
 	}
 	first, err := p.expr()
 	if err != nil {
@@ -3736,7 +3745,7 @@ func (p *parser) arrayUnlined() (Expr, error) {
 		}
 		elems = append(elems, e)
 	}
-	return &Apply{Fn: &Var{Name: "array"}, Args: elems}, p.expect("}")
+	return &Apply{Fn: &Var{Name: "array", Made: true}, Args: elems}, p.expect("}")
 }
 
 // count is n from a rule's upper bound n − 1: a literal plus one, or the n of
@@ -3766,7 +3775,7 @@ func (p *parser) ifAnyUnlined() (Tail, error) {
 	if err != nil {
 		return nil, err
 	}
-	var b Tail = &Apply{Fn: &Var{Name: "tuple"}}
+	var b Tail = &Apply{Fn: &Var{Name: "tuple", Made: true}}
 	if p.proof {
 		b = qed()
 	}
@@ -4276,7 +4285,7 @@ func (p *parser) mapGraphUnlined() (Expr, error) {
 			break
 		}
 	}
-	return &Apply{Fn: &Var{Name: "map"}, Args: pairs}, p.expect("}")
+	return &Apply{Fn: &Var{Name: "map", Made: true}, Args: pairs}, p.expect("}")
 }
 
 // SepName is separation's former in the abstract syntax, `(#sep x S φ)`, the
@@ -4495,7 +4504,7 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 	zero := &Apply{Fn: &Var{Name: TableName}, Args: []Expr{sup, &Lit{T: Int(0)}}}
 	app := &Apply{Fn: f, Args: call}
 	body := &Let{Binds: []LetBind{{Pat: &PVar{Name: r}, Value: app}},
-		Body: &Apply{Fn: &Var{Name: "tuple"}, Args: []Expr{&Var{Name: o}, &Var{Name: r}}}}
+		Body: &Apply{Fn: &Var{Name: "tuple", Made: true}, Args: []Expr{&Var{Name: o}, &Var{Name: r}}}}
 	if PlantOutTableUnclaimed {
 		holds = nil
 	} else { // S's elements, claimed of what the host wrote

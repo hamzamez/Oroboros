@@ -302,6 +302,9 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 	}
 	switch t := e.(type) {
 	case *Var:
+		if t.Made && !PlantMadeWordIsAName {
+			return t, true
+		}
 		if x, ok := m[t.Name]; ok {
 			return x, true
 		}

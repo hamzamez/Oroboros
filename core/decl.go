@@ -424,7 +424,7 @@ func lentSet(set Expr) (Expr, func(Expr) Expr) {
 	case ok && v.Name == "cell":
 		return a.Args[0], func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: []Expr{s}, No: a.No} }
 	case ok && v.Name == "buffer":
-		return &Apply{Pos: a.Pos, Fn: &Var{Name: "array"}, Args: a.Args}, func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: s.(*Apply).Args, No: a.No} }
+		return &Apply{Pos: a.Pos, Fn: &Var{Name: "array", Made: true}, Args: a.Args}, func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: s.(*Apply).Args, No: a.No} }
 	}
 	return set, as
 }

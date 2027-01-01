@@ -114,8 +114,8 @@ func (p *parser) imageSet(args []Expr) (Expr, error) {
 			return nil, fmt.Errorf("a grid of numbers lies between two ends (numbers.md §2), and %s's set has none", Spell(b.x))
 		default: // the grid (1/d)ℤ between the image's ends, whose own ends are integers
 			lo, hi := ratFloor(ends.lo), ratCeil(ends.hi)
-			grid := &Apply{Fn: &Var{Name: FixedSetName}, Args: []Expr{&Lit{T: bigLiteral(d.String())},
-				&Apply{Fn: &Var{Name: "int"}, Args: []Expr{&Lit{T: bigLiteral(lo.String())}, &Lit{T: bigLiteral(hi.String())}}}}}
+			grid := &Apply{Fn: &Var{Name: FixedSetName, Made: true}, Args: []Expr{&Lit{T: bigLiteral(d.String())},
+				&Apply{Fn: &Var{Name: "int", Made: true}, Args: []Expr{&Lit{T: bigLiteral(lo.String())}, &Lit{T: bigLiteral(hi.String())}}}}}
 			var phi []Expr
 			at := func(q *big.Rat) Expr { return &Lit{T: Decimal(DecOfRat(q))} }
 			if !ends.lo.IsInt() {
@@ -289,7 +289,7 @@ func (v imageIV) shift(c *big.Rat) imageIV {
 // set is the range between v's ends, each an integer.
 func (v imageIV) set() Expr {
 	if v.lo == nil && v.hi == nil {
-		return &Var{Name: "int"}
+		return &Var{Name: "int", Made: true}
 	}
 	end := func(x *big.Rat, inf string) Expr {
 		if x == nil {
@@ -297,7 +297,7 @@ func (v imageIV) set() Expr {
 		}
 		return endExpr(x.Num(), inf)
 	}
-	return &Apply{Fn: &Var{Name: "int"}, Args: []Expr{end(v.lo, "-inf"), end(v.hi, "+inf")}}
+	return &Apply{Fn: &Var{Name: "int", Made: true}, Args: []Expr{end(v.lo, "-inf"), end(v.hi, "+inf")}}
 }
 
 func ratFloor(q *big.Rat) *big.Int { // ⌊q⌋: Div is Euclid's, the denominator positive
